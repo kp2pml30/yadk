@@ -21,7 +21,7 @@
 # one with a width, or #false
 (define (name-of-width e s) (let ((ok (filter (λ (b) (> (cdr b) 0)) e))) (if (null? ok) (values #false s) (choose s ok))))
 (define (an-op e blocks wild? s)
-	(lets ((k s (pick s 34)) (y s (any-name e s)) (z s (any-name e s)) (w s (any-name e s)) (b s (name-of-width e s))
+	(lets ((k s (pick s 46)) (y s (any-name e s)) (z s (any-name e s)) (w s (any-name e s)) (b s (name-of-width e s))
 			(k (if b k 0)) (b (or b (cons 0 1))) (n s (choose s widths))
 			(c s (choose s constants)) (r s (pick s 15000)) (c2 (if (= 0 (modulo r 3)) c (modulo r 5000))) (shift s (pick s 66)) (l s (pick s blocks))
 			(odd s (pick s 60)) (bn (if (and wild? (= odd 0)) (+ (cdr b) 1) (cdr b))))
@@ -48,6 +48,11 @@
 			((< k 31) (is (list 'bMul (N bn) (N (car b)) (N y)) (cdr b)))
 			((= k 31) (is (list 'bDivu (N (car b)) (N y)) (cdr b)))
 			((= k 32) (is (list 'bRemu (N (car b)) (N y)) (cdr b)))
+			((= k 33) (is (list 'bAshr (N bn) (N shift) (N (car b))) (cdr b)))
+			((= k 34) (is (list 'bSext (N n) (N y)) n))
+			((= k 35) (is (list 'bLts (N bn) (N (car b)) (N y)) 1))
+			((< k 39) (is (list (list-ref '(bAnd bOr bXor) (- k 36)) (N (car b)) (N y)) (cdr b)))
+			((< k 44) (is (list (list-ref '(bShlBy bLshrBy bAshrBy bDivs bRems) (- k 39)) (N bn) (N (car b)) (N y)) (cdr b)))
 			(else (is (list 'bLoad (N y) (N 8)) 64)))))
 (define (a-do e s)
 	(lets ((k s (pick s 4)) (y s (any-name e s)) (z s (any-name e s)))
@@ -96,8 +101,8 @@
 (define (width-of-op f e)
 	(define (of y) (let ((b (assv (nat->number y) e))) (if b (cdr b) 0)))
 	(case (car f)
-		((bConst bAdd bSub bMul bZext bTrunc bShl) (nat->number (cadr f)))
-		((bEq bLtu) 1) ((bLshr) (of (caddr f))) ((bDivu bRemu) (of (cadr f))) ((bLoad) (* 8 (nat->number (caddr f)))) ((bAddr bCode) 0) (else 64)))
+		((bConst bAdd bSub bMul bZext bTrunc bShl bShlBy bLshrBy bAshrBy bAshr bSext bDivs bRems) (nat->number (cadr f)))
+		((bEq bLtu bLts) 1) ((bLshr) (of (caddr f))) ((bDivu bRemu bAnd bOr bXor) (of (cadr f))) ((bLoad) (* 8 (nat->number (caddr f)))) ((bAddr bCode) 0) (else 64)))
 (define small-sizes (list 0 0 1 2 3 7 8 9 16 4000 #xFFFFFFFF #x100000000 #x2000000000000000))
 (define (with-objects program s)
 	(define (name y) (let ((n (nat->number y))) (cond ((= n 0) (num 61)) ((>= n 4093) (num 4092)) (else y))))
@@ -105,8 +110,8 @@
 	(define (renamed f)
 		(case (car f)
 			((bConst bAddr) f)
-			((bZext bTrunc bShl bLshr) (append (reverse (cdr (reverse f))) (list (name (list-ref f (- (length f) 1))))))
-			((bAdd bSub bMul) (list (car f) (cadr f) (name (caddr f)) (name (cadddr f))))
+			((bZext bTrunc bShl bLshr bAshr bSext) (append (reverse (cdr (reverse f))) (list (name (list-ref f (- (length f) 1))))))
+			((bAdd bSub bMul bShlBy bLshrBy bAshrBy bLts bDivs bRems) (list (car f) (cadr f) (name (caddr f)) (name (cadddr f))))
 			((bLoad) (list 'bLoad (name (cadr f)) (caddr f)))
 			((bStore) (list 'bStore (name (cadr f)) (caddr f) (name (cadddr f))))
 			((bCode) (list 'bCode (cadr f) (name (caddr f))))
@@ -204,89 +209,95 @@
 # Records that no program stands for, all to refuse: of another rank than the program, and a parameter `any` in rank 0. In front the
 # number of the record that is refused, and the reason
 (define any (expt 2 63))
-(define ends-with-1 (list '(26 0 0 0 0 0 0 0) '(27 64 0 1 0 0 0 1) '(48 0 0 0 1 0 0 0)))
+(define ends-with-1 (list '(37 0 0 0 0 0 0 0) '(38 64 0 1 0 0 0 1) '(59 0 0 0 1 0 0 0)))
 # Programs of rank 2 with BLOCKS blocks, whose records RS end with a mistake; behind it is no op, for another refusal if it's taken. With 30 blocks 0 to 26
 # stand for the runtime, 27 is the start, 28 a lambda, 29 isn't there yet, and what is split off begins at 30. The mistake is at the start; behind that
 # and 7 of 8 constants; in the lambda, with 8 constants; and there behind a group of V lambdas, whose name is 2
-(define (wrong blocks why rs) (cons (list (length rs) why) (raw-records blocks 2 (append rs (list '(99 0 0 0 0 0 0 0))))))
-(define (first-blocks n) (foldr (λ (i l) (append (list (list 26 0 0 0 i 0 0 0) '(27 64 0 1 0 0 0 1) '(48 0 0 0 1 0 0 0)) l)) '() (iota 0 1 n)))
+(define (wrong blocks why rs) (cons (list (length rs) why) (raw-records blocks 2 (append rs (list '(199 0 0 0 0 0 0 0))))))
+(define (first-blocks n) (foldr (λ (i l) (append (list (list 37 0 0 0 i 0 0 0) '(38 64 0 1 0 0 0 1) '(59 0 0 0 1 0 0 0)) l)) '() (iota 0 1 n)))
 (define (at-start why . rs) (wrong 30 why (append (first-blocks 27) rs)))
-(define (starts n k) (append (first-blocks n) (cons '(61 0 0 0 27 0 0 8) (map (λ (i) (list 64 0 0 0 0 i 0 5)) (iota 0 1 k)))))
+(define (starts n k) (append (first-blocks n) (cons '(83 0 0 0 27 0 0 8) (map (λ (i) (list 86 0 0 0 0 i 0 5)) (iota 0 1 k)))))
 (define (in-start why . rs) (wrong 30 why (append (starts 27 7) rs)))
-(define begun (append (starts 27 8) (list '(67 0 0 0 28 0 0 0) '(62 0 0 0 28 0 0 0))))
+(define begun (append (starts 27 8) (list '(89 0 0 0 28 0 0 0) '(84 0 0 0 28 0 0 0))))
 (define (in-body why . rs) (wrong 30 why (append begun rs)))
-(define (in-group v why . rs) (wrong 30 why (append begun (cons (list 72 0 2 2 0 0 0 v 0 0) rs))))
+(define (in-group v why . rs) (wrong 30 why (append begun (cons (list 94 0 2 2 0 0 0 v 0 0) rs))))
 (define (in-bottom why r) (cons (list 3 why) (raw-records 1 0 (list '(0 0 0 0 0 0 0 0) '(1 64 0 1 0 0 0 1) r '(22 0 0 0 1 0 0 0)))))
-(define (a-lambda c d) (list 73 0 3 0 2 c d 2 0 0 0))
+(define (a-lambda c d) (list 95 0 3 0 2 c d 2 0 0 0))
 (define odd-records
 	(list
 		# a charge that is too short; a block that isn't there; too many arguments; a list with too few names, and with one that is not set
-		(in-body 7 '(71 0 1 2 1 0 0 2 0)) (in-body 4 '(71 0 2 2 99 0 0 2 0 0)) (in-body 8 (list 71 0 2 2 1 0 0 (expt 2 28) 0 0))
-		(in-body 7 '(74 0 4 2 1 0 0 3 0 0 0 0)) (in-body 5 '(74 0 3 2 1 0 0 1 7 0 0)) (in-body 5 '(74 0 3 2 1 0 0 1 2 0 0))
-		(in-body 5 '(77 0 4 0 0 1 0 2 1 2 0 0)) (in-body 7 '(77 0 2 0 0 1 0 3 0 0))
-		(in-body 7 '(78 0 1 2 0 1 0 0 0)) (in-body 5 '(78 0 2 2 2 1 0 0 0 0)) (in-body 5 '(78 0 2 2 0 2 0 0 0 0)) (in-body 5 '(78 0 2 3 0 1 0 0 0 0))
-		(in-body 8 (list 72 0 2 2 0 0 0 (expt 2 27) 0 0)) (in-body 8 (list 69 0 0 2 0 (expt 2 27) 0 0)) (in-body 5 '(68 0 0 3 0 0 0 0))
+		(in-body 7 '(93 0 1 2 1 0 0 2 0)) (in-body 4 '(93 0 2 2 99 0 0 2 0 0)) (in-body 8 (list 93 0 2 2 1 0 0 (expt 2 28) 0 0))
+		(in-body 7 '(96 0 4 2 1 0 0 3 0 0 0 0)) (in-body 5 '(96 0 3 2 1 0 0 1 7 0 0)) (in-body 5 '(96 0 3 2 1 0 0 1 2 0 0))
+		(in-body 5 '(99 0 4 0 0 1 0 2 1 2 0 0)) (in-body 7 '(99 0 2 0 0 1 0 3 0 0))
+		(in-body 7 '(100 0 1 2 0 1 0 0 0)) (in-body 5 '(100 0 2 2 2 1 0 0 0 0)) (in-body 5 '(100 0 2 2 0 2 0 0 0 0)) (in-body 5 '(100 0 2 3 0 1 0 0 0 0))
+		(in-body 8 (list 94 0 2 2 0 0 0 (expt 2 27) 0 0)) (in-body 8 (list 91 0 0 2 0 (expt 2 27) 0 0)) (in-body 5 '(90 0 0 3 0 0 0 0))
 		# 8 octets need 2 words; a word that no small value has
-		(in-start 7 '(66 0 1 0 0 7 0 8 0)) (in-start 8 (list 64 0 0 0 0 7 0 (expt 2 31))) (in-start 8 '(65 0 0 0 0 7 0 16))
+		(in-start 7 '(88 0 1 0 0 7 0 8 0)) (in-start 8 (list 86 0 0 0 0 7 0 (expt 2 31))) (in-start 8 '(87 0 0 0 0 7 0 16))
 		# constants: too many of them, fewer than the runtime reads; not in the next slot, too few; a pair of 1 that comes later, or of itself
-		(at-start 8 (list 61 0 0 0 27 0 0 (expt 2 27))) (at-start 8 '(61 0 0 0 27 0 0 7)) (at-start 8 '(61 0 0 0 27 0 0 0))
-		(in-start 8 '(64 0 0 0 0 7 0 5) '(64 0 0 0 0 8 0 5))
-		(in-start 8 (list 64 0 0 0 0 (- (expt 2 27) 1) 0 5)) (in-start 8 '(64 0 0 0 0 0 0 5)) (in-start 8 '(65 0 0 0 0 8 0 1)) (in-start 8 '(66 0 1 0 0 8 0 0 0))
-		(in-start 3 '(67 0 0 0 28 0 0 0)) (in-start 8 '(65 0 0 0 0 7 7 1)) (in-start 8 '(65 0 0 0 7 7 0 1)) (in-start 8 (list 65 0 0 0 0 7 (expt 2 26) 1))
+		(at-start 8 (list 83 0 0 0 27 0 0 (expt 2 27))) (at-start 8 '(83 0 0 0 27 0 0 7)) (at-start 8 '(83 0 0 0 27 0 0 0))
+		(in-start 8 '(86 0 0 0 0 7 0 5) '(86 0 0 0 0 8 0 5))
+		(in-start 8 (list 86 0 0 0 0 (- (expt 2 27) 1) 0 5)) (in-start 8 '(86 0 0 0 0 0 0 5)) (in-start 8 '(87 0 0 0 0 8 0 1)) (in-start 8 '(88 0 1 0 0 8 0 0 0))
+		(in-start 3 '(89 0 0 0 28 0 0 0)) (in-start 8 '(87 0 0 0 0 7 7 1)) (in-start 8 '(87 0 0 0 7 7 0 1)) (in-start 8 (list 87 0 0 0 0 7 (expt 2 26) 1))
 		# an op of a body at the start, a body before that, no start; a constant, a 2nd start and its end in a body; a slot of `rt` that isn't there
-		(in-start 3 '(68 0 0 0 0 0 0 0)) (at-start 3 '(62 0 0 0 27 0 0 0)) (at-start 3 '(63 0 0 0 27 0 0 0)) (cons '(3 3) (raw-records 1 2 ends-with-1))
-		(in-body 3 '(64 0 0 0 0 0 0 5)) (in-body 3 '(64 0 0 0 0 8 0 5)) (in-body 3 '(67 0 0 0 28 0 0 0)) (in-body 8 '(68 0 0 2 8 0 0 0))
-		(in-body 3 '(76 0 0 0 1 0 0 0) '(61 0 0 0 29 0 0 8))
+		(in-start 3 '(90 0 0 0 0 0 0 0)) (at-start 3 '(84 0 0 0 27 0 0 0)) (at-start 3 '(85 0 0 0 27 0 0 0)) (cons '(3 3) (raw-records 1 2 ends-with-1))
+		(in-body 3 '(86 0 0 0 0 0 0 5)) (in-body 3 '(86 0 0 0 0 8 0 5)) (in-body 3 '(89 0 0 0 28 0 0 0)) (in-body 8 '(90 0 0 2 8 0 0 0))
+		(in-body 3 '(98 0 0 0 1 0 0 0) '(83 0 0 0 29 0 0 8))
 		# lambdas: without a group, 1 too many, too few; not in the next slot; in another environment
-		(in-body 3 (list 73 0 2 0 2 0 1 2 0 0)) (in-group 0 3 (a-lambda 2 1)) (in-group 1 3 (a-lambda 2 1) (a-lambda 2 2)) (in-group 1 3 '(76 0 0 0 1 0 0 0))
+		(in-body 3 (list 95 0 2 0 2 0 1 2 0 0)) (in-group 0 3 (a-lambda 2 1)) (in-group 1 3 (a-lambda 2 1) (a-lambda 2 2)) (in-group 1 3 '(98 0 0 0 1 0 0 0))
 		(in-group 1 8 (a-lambda 2 (expt 2 20))) (in-group 2 8 (a-lambda 2 2)) (in-group 2 8 (a-lambda 2 1) (a-lambda 2 1)) (in-group 1 5 (a-lambda 0 1))
-		(in-group 2 3 (a-lambda 2 1) '(76 0 0 0 1 0 0 0))
+		(in-group 2 3 (a-lambda 2 1) '(98 0 0 0 1 0 0 0))
 		# the start, a lambda and a frame as a block of the runtime, which isn't there
-		(wrong 3 4 (append ends-with-1 (list '(61 0 0 0 1 0 0 8)))) (wrong 30 4 (append (first-blocks 26) (list '(61 0 0 0 26 0 0 8))))
-		(wrong 30 4 (append (starts 26 8) (list '(67 0 0 0 28 0 0 0) '(62 0 0 0 26 0 0 0)))) (wrong 30 4 (append (starts 20 8) (list '(67 0 0 0 28 0 0 0) '(62 0 0 0 20 0 0 0))))
-		(wrong 30 4 (append (starts 26 8) (list '(67 0 0 0 28 0 0 0) '(63 0 0 0 26 0 0 0))))
+		(wrong 3 4 (append ends-with-1 (list '(83 0 0 0 1 0 0 8)))) (wrong 30 4 (append (first-blocks 26) (list '(83 0 0 0 26 0 0 8))))
+		(wrong 30 4 (append (starts 26 8) (list '(89 0 0 0 28 0 0 0) '(84 0 0 0 26 0 0 0)))) (wrong 30 4 (append (starts 20 8) (list '(89 0 0 0 28 0 0 0) '(84 0 0 0 20 0 0 0))))
+		(wrong 30 4 (append (starts 26 8) (list '(89 0 0 0 28 0 0 0) '(85 0 0 0 26 0 0 0))))
 		# blocks that the compiler splits off, in each op that names 1
-		(in-body 4 '(71 0 2 2 30 0 0 2 0 0)) (in-body 4 '(74 0 2 2 30 0 0 0 0 0)) (in-group 1 4 '(73 0 3 0 30 2 1 2 0 0 0))
-		(in-start 4 '(64 0 0 0 0 7 0 5) '(67 0 0 0 30 0 0 0))
-		(in-body 4 '(76 0 0 0 1 0 0 0) '(26 0 0 0 29 0 0 0) '(46 0 0 0 30 0 0 0)) (in-body 4 '(76 0 0 0 1 0 0 0) '(26 0 0 0 29 0 0 0) '(28 0 0 1 30 0 0 0))
-		(in-body 4 '(76 0 0 0 1 0 0 0) '(26 0 0 0 29 0 0 0) '(57 0 0 1 1 30 1 0)) (in-body 4 '(76 0 0 0 1 0 0 0) '(26 0 0 0 29 0 0 0) '(57 0 0 1 1 1 30 0))
+		(in-body 4 '(93 0 2 2 30 0 0 2 0 0)) (in-body 4 '(96 0 2 2 30 0 0 0 0 0)) (in-group 1 4 '(95 0 3 0 30 2 1 2 0 0 0))
+		(in-start 4 '(86 0 0 0 0 7 0 5) '(89 0 0 0 30 0 0 0))
+		(in-body 4 '(98 0 0 0 1 0 0 0) '(37 0 0 0 29 0 0 0) '(57 0 0 0 30 0 0 0)) (in-body 4 '(98 0 0 0 1 0 0 0) '(37 0 0 0 29 0 0 0) '(39 0 0 1 30 0 0 0))
+		(in-body 4 '(98 0 0 0 1 0 0 0) '(37 0 0 0 29 0 0 0) '(79 0 0 1 1 30 1 0)) (in-body 4 '(98 0 0 0 1 0 0 0) '(37 0 0 0 29 0 0 0) '(79 0 0 1 1 1 30 0))
 		# a block of rank 1 and of rank 2 in an arm
-		(in-body 3 '(70 0 0 2 0 0 0 0) '(75 0 0 0 2 0 0 0) '(76 0 0 0 1 0 0 0) '(26 0 0 0 29 0 0 0))
-		(in-body 3 '(70 0 0 2 0 0 0 0) '(75 0 0 0 2 0 0 0) '(76 0 0 0 1 0 0 0) '(62 0 0 0 29 0 0 0))
-		(wrong 2 3 (list '(26 0 0 0 0 0 0 0) '(27 1 0 1 0 0 0 1) '(45 0 0 0 1 0 0 0) '(48 0 0 0 1 0 0 0) '(26 0 0 0 1 0 0 0)))
+		(in-body 3 '(92 0 0 2 0 0 0 0) '(97 0 0 0 2 0 0 0) '(98 0 0 0 1 0 0 0) '(37 0 0 0 29 0 0 0))
+		(in-body 3 '(92 0 0 2 0 0 0 0) '(97 0 0 0 2 0 0 0) '(98 0 0 0 1 0 0 0) '(84 0 0 0 29 0 0 0))
+		(wrong 2 3 (list '(37 0 0 0 0 0 0 0) '(38 1 0 1 0 0 0 1) '(56 0 0 0 1 0 0 0) '(59 0 0 0 1 0 0 0) '(37 0 0 0 1 0 0 0)))
 		# ops of rank 1, 0 and the compiler's own
-		(in-body 2 '(27 64 0 1 0 0 0 1)) (in-body 2 '(1 64 0 1 0 0 0 1)) (in-body 2 '(79 0 0 0 0 0 0 0)) (in-body 2 '(83 0 0 0 0 0 0 0))
+		(in-body 2 '(38 64 0 1 0 0 0 1)) (in-body 2 '(1 64 0 1 0 0 0 1)) (in-body 2 '(101 0 0 0 0 0 0 0)) (in-body 2 '(105 0 0 0 0 0 0 0))
 		(cons '(4 2) (raw-records 2 2 (append ends-with-1 (list '(0 0 0 0 1 0 0 0)))))
-		(cons '(2 2) (raw-records 1 2 (list '(26 0 0 0 0 0 0 0) '(68 0 0 1 0 0 0 0))))
-		(cons '(1 2) (raw-records 1 1 (list '(62 0 0 0 0 0 0 0))))
+		(cons '(2 2) (raw-records 1 2 (list '(37 0 0 0 0 0 0 0) '(90 0 0 1 0 0 0 0))))
+		(cons '(1 2) (raw-records 1 1 (list '(84 0 0 0 0 0 0 0))))
 		# a block twice, in a body, and not at the start; an op outside of a block; a body and an arm without an end
-		(cons '(7 4) (raw-records 3 1 (append ends-with-1 (list '(26 0 0 0 1 0 0 0) '(27 64 0 1 0 0 0 1) '(48 0 0 0 1 0 0 0) '(26 0 0 0 1 0 0 0)))))
-		(cons '(2 3) (raw-records 2 1 (list '(26 0 0 0 0 0 0 0) '(26 0 0 0 1 0 0 0)))) (cons '(1 3) (raw-records 1 0 (list '(0 0 1 0 0 0 0 0 64))))
-		(cons '(1 3) (raw-records 2 0 (list '(0 0 0 0 1 0 0 0) '(0 0 0 0 0 0 0 0)))) (cons '(4 3) (raw-records 1 1 (append ends-with-1 (list '(27 64 0 1 0 0 0 1)))))
-		(cons '(2 3) (raw-records 1 1 (list '(26 0 0 0 0 0 0 0) '(27 64 0 1 0 0 0 1))))
-		(cons '(4 3) (raw-records 1 1 (list '(26 0 0 0 0 0 0 0) '(27 64 0 1 0 0 0 1) '(45 0 0 0 1 0 0 0) '(48 0 0 0 1 0 0 0))))
+		(cons '(7 4) (raw-records 3 1 (append ends-with-1 (list '(37 0 0 0 1 0 0 0) '(38 64 0 1 0 0 0 1) '(59 0 0 0 1 0 0 0) '(37 0 0 0 1 0 0 0)))))
+		(cons '(2 3) (raw-records 2 1 (list '(37 0 0 0 0 0 0 0) '(37 0 0 0 1 0 0 0)))) (cons '(1 3) (raw-records 1 0 (list '(0 0 1 0 0 0 0 0 64))))
+		(cons '(1 3) (raw-records 2 0 (list '(0 0 0 0 1 0 0 0) '(0 0 0 0 0 0 0 0)))) (cons '(4 3) (raw-records 1 1 (append ends-with-1 (list '(38 64 0 1 0 0 0 1)))))
+		(cons '(2 3) (raw-records 1 1 (list '(37 0 0 0 0 0 0 0) '(38 64 0 1 0 0 0 1))))
+		(cons '(4 3) (raw-records 1 1 (list '(37 0 0 0 0 0 0 0) '(38 64 0 1 0 0 0 1) '(56 0 0 0 1 0 0 0) '(59 0 0 0 1 0 0 0))))
 		# records of a higher rank than the program, and an output that there isn't
 		(cons '(0 1) (raw-records-to 2 1 0 (list '(0 0 0 0 0 0 0 0)))) (cons '(0 1) (raw-records-to 3 1 2 ends-with-1))
 		# a new end of the heap
 		(cons '(4 2) (raw-records 3 1
-			(list '(26 0 0 0 0 0 0 0) '(27 64 0 1 0 0 0 1) '(27 64 0 2 0 0 0 0) '(1 64 0 2 0 0 0 0) '(57 0 0 1 2 1 2 0)
-				(list 26 0 1 0 1 0 0 0 any) '(27 64 0 2 0 0 0 7) '(48 0 0 0 2 0 0 0) '(26 0 0 0 2 0 0 0) '(27 64 0 1 0 0 0 9) '(48 0 0 0 1 0 0 0))))
+			(list '(37 0 0 0 0 0 0 0) '(38 64 0 1 0 0 0 1) '(38 64 0 2 0 0 0 0) '(1 64 0 2 0 0 0 0) '(79 0 0 1 2 1 2 0)
+				(list 37 0 1 0 1 0 0 0 any) '(38 64 0 2 0 0 0 7) '(59 0 0 0 2 0 0 0) '(37 0 0 0 2 0 0 0) '(38 64 0 1 0 0 0 9) '(59 0 0 0 1 0 0 0))))
 		# a jump that would go 1 block too far
-		(cons '(2 2) (raw-records 3 0 (list '(0 0 0 0 0 0 0 0) '(46 0 0 0 1 0 0 0) '(0 0 0 0 1 0 0 0) '(1 64 0 1 0 0 0 1) '(22 0 0 0 1 0 0 0) '(0 0 0 0 2 0 0 0) '(1 64 0 1 0 0 0 2) '(22 0 0 0 1 0 0 0))))
+		(cons '(2 2) (raw-records 3 0 (list '(0 0 0 0 0 0 0 0) '(57 0 0 0 1 0 0 0) '(0 0 0 0 1 0 0 0) '(1 64 0 1 0 0 0 1) '(22 0 0 0 1 0 0 0) '(0 0 0 0 2 0 0 0) '(1 64 0 1 0 0 0 2) '(22 0 0 0 1 0 0 0))))
 		# products and divisions: a name that is too high in each place, and a width of 0
 		(in-bottom 5 '(23 64 0 4096 1 1 0 0)) (in-bottom 5 '(23 64 0 2 4096 1 0 0)) (in-bottom 5 '(23 64 0 2 1 4096 0 0)) (in-bottom 6 '(23 0 0 2 3 1 0 0))
 		(in-bottom 5 '(24 0 0 4096 1 1 0 0)) (in-bottom 5 '(24 0 0 2 4096 1 0 0)) (in-bottom 5 '(25 0 0 2 1 4096 0 0))
+		# the ops of 32 and 64 bits: such names, and another width than that of the operand
+		(in-bottom 5 '(26 0 0 4096 1 1 0 0)) (in-bottom 5 '(27 0 0 2 4096 1 0 0)) (in-bottom 5 '(28 0 0 2 1 4096 0 0)) (in-bottom 5 '(29 64 0 2 1 4096 0 0))
+		(in-bottom 6 '(29 32 0 2 1 1 0 0)) (in-bottom 6 '(30 32 0 2 1 1 0 0)) (in-bottom 6 '(31 0 0 2 1 1 0 0)) (in-bottom 6 '(33 32 0 2 1 1 0 0))
+		(in-bottom 5 '(32 64 0 2 4096 0 0 1)) (in-bottom 6 '(32 32 0 2 1 0 0 1)) (in-bottom 5 '(34 64 0 4096 1 0 0 0)) (in-bottom 6 '(34 65 0 2 1 0 0 0))
+		(in-bottom 5 '(35 64 0 2 4096 1 0 0)) (in-bottom 6 '(35 32 0 2 1 1 0 0)) (in-bottom 6 '(36 32 0 2 1 1 0 0))
 		# the compiler's own op for the start
-		(cons '(1 2) (raw-records 2 1 (list '(58 0 0 0 0 0 0 0) '(26 0 0 0 0 0 0 0) '(27 64 0 1 0 0 0 1) '(48 0 0 0 1 0 0 0))))
+		(cons '(1 2) (raw-records 2 1 (list '(80 0 0 0 0 0 0 0) '(37 0 0 0 0 0 0 0) '(38 64 0 1 0 0 0 1) '(59 0 0 0 1 0 0 0))))
 		(cons '(4 6) (raw-records 2 0 (list '(0 0 0 0 0 0 0 0) '(1 64 0 1 0 0 0 1) '(20 0 1 0 1 0 0 0 1) (list 0 0 1 0 1 0 0 0 any) '(3 64 0 2 1 1 0 0) '(22 0 0 0 2 0 0 0))))))
 # What an op uses, by the places of the words in its record: 1 is n, 2 the list, then a, b, c, d and v
 (define bottom-uses
 	'((0 2 4) (1 1 3 7) (2 3 4) (3 1 3 4 5) (4 1 3 4 5) (5 3 4 5) (6 3 4 5) (7 1 3 4) (8 1 3 4) (9 1 3 4 7) (10 3 4 7) (11 3 4) (12 3 4) (13 1 3 4)
-		(14 1 4 5) (15 4 5) (16 3 4 5 6) (17 3 4 5 6) (18 3 4) (19 4) (20 2 4) (21 2 4) (22 4) (23 1 3 4 5) (24 3 4 5) (25 3 4 5)))
-(define object-uses (append (map (λ (u) (cons (+ 26 (car u)) (cdr u))) bottom-uses) '((52 3) (53 3 4 5) (54 4 5 6) (55 1 3 4 5) (56 1 4 5 6) (57 2 3 4 5 6 7))))
+		(14 1 4 5) (15 4 5) (16 3 4 5 6) (17 3 4 5 6) (18 3 4) (19 4) (20 2 4) (21 2 4) (22 4) (23 1 3 4 5) (24 3 4 5) (25 3 4 5)
+		(26 3 4 5) (27 3 4 5) (28 3 4 5) (29 1 3 4 5) (30 1 3 4 5) (31 1 3 4 5) (32 1 3 4 7) (33 1 3 4 5) (34 1 3 4) (35 1 3 4 5) (36 1 3 4 5)))
+(define object-uses (append (map (λ (u) (cons (+ 37 (car u)) (cdr u))) bottom-uses) '((74 3) (75 3 4 5) (76 4 5 6) (77 1 3 4 5) (78 1 4 5 6) (79 2 3 4 5 6 7))))
 (define lisp-uses
-	'((61 4 7) (62 4) (63 2 4) (64 5 7) (65 4 5 6 7) (66 2 5 7) (67 4) (68 3 4) (69 2 3 4 5) (70 3 4) (71 2 3 4 5 7) (72 2 3 4 7) (73 2 4 5 6 7)
-		(74 2 3 4 7) (75 4) (76 4 5) (77 2 4 5 7) (78 2 3 4 5)))
+	'((83 4 7) (84 4) (85 2 4) (86 5 7) (87 4 5 6 7) (88 2 5 7) (89 4) (90 3 4) (91 2 3 4 5) (92 3 4) (93 2 3 4 5 7) (94 2 3 4 7) (95 2 4 5 6 7)
+		(96 2 3 4 7) (97 4) (98 4 5) (99 2 4 5 7) (100 2 3 4 5)))
 # a record of each op with a 1 in a field that it doesn't use, where BEFORE are the records in front of it
 (define (unused blocks rank before uses)
 	(foldr append '()
@@ -300,20 +311,20 @@
 			uses)))
 (define one-form
 	(append
-		(append (unused 1 0 '((0 0 0 0 0 0 0 0)) bottom-uses) (append (unused 1 1 '((26 0 0 0 0 0 0 0)) object-uses)
+		(append (unused 1 0 '((0 0 0 0 0 0 0 0)) bottom-uses) (append (unused 1 1 '((37 0 0 0 0 0 0 0)) object-uses)
 			(append (unused 2 2 ends-with-1 (take lisp-uses 3)) (unused 30 2 begun (list-tail lisp-uses 3)))))
 		(list
 			# words that are only paid for, and 1 word too many
-			(in-body 11 '(71 0 2 2 1 0 0 2 0 1)) (in-body 7 '(71 0 3 2 1 0 0 2 0 0 0)) (in-body 11 '(72 0 2 2 0 0 0 1 1 0)) (in-body 7 '(72 0 3 2 0 0 0 1 0 0 0))
-			(in-group 1 11 '(73 0 3 0 1 2 1 2 0 0 1)) (in-group 1 7 '(73 0 2 0 1 2 1 2 0 0)) (in-body 11 '(74 0 3 2 1 0 0 1 1 0 1)) (in-body 7 '(74 0 4 2 1 0 0 1 1 0 0 0))
-			(in-body 11 '(77 0 3 0 0 1 0 1 1 1 0)) (in-body 7 '(77 0 4 0 0 1 0 1 1 0 0 0)) (in-body 11 '(69 0 2 2 0 1 0 0 0 1))
-			(in-body 11 '(76 0 0 0 1 0 0 0) '(63 0 2 0 29 0 0 0 0 1))
+			(in-body 11 '(93 0 2 2 1 0 0 2 0 1)) (in-body 7 '(93 0 3 2 1 0 0 2 0 0 0)) (in-body 11 '(94 0 2 2 0 0 0 1 1 0)) (in-body 7 '(94 0 3 2 0 0 0 1 0 0 0))
+			(in-group 1 11 '(95 0 3 0 1 2 1 2 0 0 1)) (in-group 1 7 '(95 0 2 0 1 2 1 2 0 0)) (in-body 11 '(96 0 3 2 1 0 0 1 1 0 1)) (in-body 7 '(96 0 4 2 1 0 0 1 1 0 0 0))
+			(in-body 11 '(99 0 3 0 0 1 0 1 1 1 0)) (in-body 7 '(99 0 4 0 0 1 0 1 1 0 0 0)) (in-body 11 '(91 0 2 2 0 1 0 0 0 1))
+			(in-body 11 '(98 0 0 0 1 0 0 0) '(85 0 2 0 29 0 0 0 0 1))
 			# octets behind the last one
-			(in-start 11 '(66 0 1 0 0 7 0 0 1)) (in-start 11 '(66 0 2 0 0 7 0 9 0 256)) (in-start 11 (list 66 0 1 0 0 7 0 7 (expt 2 56)))
+			(in-start 11 '(88 0 1 0 0 7 0 0 1)) (in-start 11 '(88 0 2 0 0 7 0 9 0 256)) (in-start 11 (list 88 0 1 0 0 7 0 7 (expt 2 56)))
 			# the rest of the header
 			(cons '(0 1) (append (words '(1 1 0 0 0 0 0 1) '()) (list-tail (raw-records 1 0 '((0 0 0 0 0 0 0 0) (22 0 0 0 0 0 0 0))) 64))))))
 # L with 1 record that has the op of another rank
-(define (mixed l i) (changed-record l i (λ (r) (cons (let ((o (car r))) (if (< o 26) (+ o 26) (if (< o 52) (- o 26) (- o 52)))) (cdr r)))))
+(define (mixed l i) (changed-record l i (λ (r) (cons (let ((o (car r))) (if (< o 37) (+ o 37) (if (< o 74) (- o 37) (- o 74)))) (cdr r)))))
 
 # L, records, with a few octets changed, or cut
 (define (broken l s)

@@ -1,0 +1,16 @@
+import "idivs.mm0";
+import "sxop.mm0";
+import "split.mm0";
+import "divop.mm0";
+--| CQO: all bits of rdx get the highest one of rax
+def abl_cqoOp (R S: class) {.y: set}: wff = $ E. y (abl_fills (x_reg R x_rax) y /\ x_movEffect R S x_rdx y) $;
+theorem abl_goCqo (G: wff) (N X W: class) (p r k: set) {s s3: set} (hw: $ G -> abl_atCode N W p k $)
+  (hc: $ G -> a64_at W p mz x_rexW /\ a64_at W p u1 cpu_x99 $) (hs: $ G -> E. s3 abl_cqoOp r s3 $)
+  (hx: $ G /\ abl_cqoOp r s -> abl_go N X (pAdd p u2) s k $): $ G -> abl_go N X p r k $;
+--| `IDIV` of rdx and rax by `B`: the quotient comes to rax and the rest to rdx, with any flags
+def abl_idivOp (R S B: class) {.h .l .t: set}: wff = $ E. h E. l (abl_idivs (x_reg R x_rdx) (x_reg R x_rax) B l h /\
+  E. t (a64_arith R t x_rax l /\ x_movEffect t S x_rdx h)) $;
+theorem abl_goIdiv (G: wff) (N X W: class) (p r k: set) {s s3: set} (hw: $ G -> abl_atCode N W p k $)
+  (hc: $ G -> a64_at W p u1 cpu_xF7 /\ cpu_two W p u2 cpu_xC0 (Tb1 (Tb1 u1)) u1 $)
+  (hs: $ G -> E. s3 abl_idivOp r s3 (x_reg r u1) $)
+  (hx: $ G /\ abl_idivOp r s (x_reg r u1) -> abl_go N X (pAdd p (Tb1 u1)) s k $): $ G -> abl_go N X p r k $;

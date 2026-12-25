@@ -67,14 +67,15 @@
 
 		# -- From a jump, as the relation has it
 
-		(theorem F abj_numsIs ((G class) (bound y b t v set)) #"abp_ybNat G <-> A. y A. b (pr y b e. G -> E. t E. v (b = pr t v /\ pNat v))" 'biid)
-		(theorem F abj_typedOf ((G class) (bound y b t v set)) #"abl_typed G <-> A. y A. b (pr y b e. G -> E. t E. v b = pr t v)" 'biid)
-		(theorem F abj_typedArgs ((g x set)) #"abp_ybEnv g -> abl_typed (yb_args g x)"
+		(theorem F abj_typedOf ((G class) (bound y b t v set)) #"abl_typed G <-> A. y A. b (pr y b e. G -> (E. t E. v b = pr t v) /\ abp_narrow b)" 'biid)
+		(theorem F abj_typedArgsS ((g x set)) #"abl_typed g -> abl_typed (yb_args g x)"
 			'(Lsyl (bi2i (!! abj_typedOf y b t v)) (!! iald y (!! ialda b (Lmpd (mpbid (La1i (!! abpD_argsAt z xSetS)) anr) (!! opsElim z (exp
-				(Lsyl (!! eximi t (!! eximi v anl)) (Lmpd (Lsyl anr anr)
-					(Lsyl (!! eal b) (Lsyl (!! eal z) (Lsyl (bi1i (!! abj_numsIs z b t v)) (Lsyl anr (Lsyl anl anl))))))))))))))
+				(Lmpd (Lsyl anr anr) (Lsyl (!! eal b) (Lsyl (!! eal z) (Lsyl (bi1i (!! abj_typedOf z b t v)) (Lsyl anl anl))))))))))))
+		(theorem F abj_typedArgsCg ((G X Y class)) "X = Y -> (abl_typed (yb_args G X) <-> abl_typed (yb_args G Y))" '(:steps (by congr)))
+		(theorem F pub abj_typedArgs ((X class) (g set)) #"abl_typed g /\ xSet X -> abl_typed (yb_args g X)"
+			'(!! opsUse x anr (mpbid (Lsyl abj_typedArgsCg anr) (Lsyl abj_typedArgsS (Lsyl anl anl)))))
 		(theorem F abj_atJumpIs ((N V L Ls G J P R K class) (bound x w i n s set))
-			(s "abl_atJump N V L Ls G J P R K <-> E. x E. w ((abl_jumps N V P R K w /\\ abl_placed Ls R K (yb_args G x)) /\\ "
+			(s "abl_atJump N V L Ls G J P R K <-> E. x E. w ((abl_jumps N V P R K w /\\ (abl_placed Ls R K (yb_args G x) /\\ abl_typed (yb_args G x))) /\\ "
 				"(E. i (J = yb_jump i x /\\ pr i w e. L) \\/ E. n E. s (J = yb_jumpInd n x /\\ yb_at G n (yb_code s) w)))") 'biid)
 		(theorem F pub abj_leapHas ((N V L Ls G J class) (p r k set) (bound u set)) #"abl_atJump N V L Ls G J p r k -> E. u pr (elf_state p r k) u e. elf_regStep N"
 			`(Lsyl (!! eex x (!! eex w (Lsyl (!! abl_jumpsHas u) (iand (Lsyl anl anl) (La1i xSetS))))) (bi1i (!! abj_atJumpIs x w i n s))))
@@ -82,7 +83,7 @@
 			(s "(abp_ybEnv g /\\ " blocks ") /\\ ((abl_mem (x_len V) V m r k /\\ abl_atJump (x_len V) V L Ls g j p r k) /\\ b = yb_state m g j) -> "
 				"pr (elf_state p r k) (pr e c) e. elf_regStep (x_len V) -> " next " \\/ run_ub " step " b")
 			(let* ((g (up 2)) (is (pth g 'anr 'anr)) (at-end (pth 'anl 'anr 'anr))
-					(there `(iand ,(pth g 'anl 'anr) (iand (iand ,(pth g 'anr 'anl 'anl) (iand ,(pth 'anr 'anr) (Lsyl abj_typedArgs ,(pth g 'anl 'anl)))) (Lmpd (Lsyl anr anl) (Lsyl abl_jumpsStep ,(pth 'anr 'anl))))))
+					(there `(iand ,(pth g 'anl 'anr) (iand (iand ,(pth g 'anr 'anl 'anl) ,(pth 'anr 'anr)) (Lmpd (Lsyl anr anl) (Lsyl abl_jumpsStep ,(pth 'anr 'anl))))))
 					# in one of the 2 cases, and where the bottom has a step
 					(arm (λ (q) `(exp (abj_orStuck (Lsyl abj_someState (Lsyl ,is anl)) (Lmpd anr ,q)))))
 					(here `(iand ,(tr `(Lsyl ,is ,(up 2)) `(Lsyl abj_restCg ,(pth 'anl 'anr 'anl))) ,at-end)))

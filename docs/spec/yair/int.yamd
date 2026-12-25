@@ -5,7 +5,7 @@
 #section{Dialect int}::
 
 Arithmetic on words. A dialect of the bottom subset that a backend takes. It has no state and no event. Only division has an
-obligation (#ref{YI2.8}): every other op gives a value on all operands of the right types. The model is
+obligation (#ref{YI2.8}, #ref{YI2.14}): every other op gives a value on all operands of the right types. The model is
 #code{model/yair/bottom/int.mm0}. Terms are those of #doc-ref("yair/core")
 
 #index-sections
@@ -17,6 +17,10 @@ obligation (#ref{YI2.8}): every other op gives a value on all operands of the ri
 		#item
 			Operands are names (#ref{Y5.6}), but for the widths and counts below, which are numbers in the text of
 			the op and stand before the operand
+		#item
+			With a sign, a word #code{x} of #code{w} bits stands for #code{x - 2^w} if its highest bit is 1, else for
+			#code{x}: for a number from #code{-2^(w-1)}, the least one, to #code{2^(w-1) - 1}. Only the ops that say so read a
+			word this way, and a result with a sign is given as such a word
 
 #section{Ops}
 	#list(indexed: #t)
@@ -37,8 +41,8 @@ obligation (#ref{YI2.8}): every other op gives a value on all operands of the ri
 			of #code{x / 2^k}, for #code{x} of #code{w} bits, which is the width of the result. The count #code{k} is any
 			number, and from #code{w} on the result is 0: it is not taken modulo the width, as amd64 does
 		#item
-			Where a width does not fit #ref{YI2.1} to #ref{YI2.4}, #ref{YI2.7} or #ref{YI2.8} the program is not
-			valid (#ref{Y1.5})
+			Where a width does not fit #ref{YI2.1} to #ref{YI2.4}, #ref{YI2.7}, #ref{YI2.8} or #ref{YI2.9} to
+			#ref{YI2.14} the program is not valid (#ref{Y1.5})
 		#item
 			#code{(int_mul x y)}: #code{x * y} modulo #code{2^w}, for #code{x} and #code{y} of the same width
 			#code{w}, which is that of the result. Nothing says that it wrapped
@@ -46,9 +50,36 @@ obligation (#ref{YI2.8}): every other op gives a value on all operands of the ri
 			#code{(int_divu x y thm)}, #code{(int_remu x y thm)}: the whole part of #code{x / y} and the rest,
 			#code{x} minus #code{y} times that part, for #code{x} and #code{y} of the same width, which is that of the
 			result; obligation: #code{y} is not 0
+		#item
+			#code{(int_and x y)}, #code{(int_or x y)}, #code{(int_xor x y)}: each bit of the result is 1 where that
+			bit is 1 in both, in at least one, or in exactly one of #code{x} and #code{y}. Here and in #ref{YI2.10} to
+			#ref{YI2.14} the operands are words of 1 width #code{w}, 32 or 64, which is that of the result where nothing
+			else is said
+		#item
+			#code{(int_shlBy x y)}, #code{(int_lshrBy x y)}, #code{(int_ashrBy x y)}: #code{x} shifted by
+			#code{k}, which is #code{y} modulo #code{w}: #code{x * 2^k} modulo #code{2^w}, the whole part of
+			#code{x / 2^k}, and #code{x / 2^k} with a sign, rounded down. So a count of #code{w} shifts by 0, other than in
+			#ref{YI2.5}
+		#item
+			#code{(int_ashr k x)}: #code{x / 2^k} with a sign, rounded down. The count #code{k} is any number, and from
+			#code{w} on the result is 0, or -1 for a negative #code{x}: it is not taken modulo the width
+		#item
+			#code{(int_lts x y)}: a #code{(bv 1)}, 1 where #code{x < y} with signs, else 0
+		#item
+			#code{(int_sext k x)}: the number #code{x} with its sign as a word of #code{k} bits; #code{k} is 64 and
+			#code{x} has 32 bits
+		#item
+			#code{(int_divs x y thm)}, #code{(int_rems x y thm)}: with signs, #code{x / y} rounded to 0, and
+			#code{x} minus #code{y} times that, which is 0 or has the sign of #code{x}; obligation: #code{y} is not 0, and not
+			both #code{x} is the least number and #code{y} is -1
+		#item
+			There is no op for what 2 others do: all bits of #code{x} inverted are #code{(int_xor x m)} for the word
+			#code{m} of all ones, #code{-x} is #code{(int_sub z x)} for the word #code{z} of 0
 
 #index-sections(#f)
 
 #section{Open}
 	#list(prefix: "D")
-		#item: Shifts by a word instead of a constant, quotients and compares of signed words
+		#item
+			Ops with a sign, bits and shifts by a word at other widths than 32 and 64. An #code{int_sext} from 8 or
+			16 bits is an #code{int_zext}, an #code{int_shl} and an #code{int_ashr}

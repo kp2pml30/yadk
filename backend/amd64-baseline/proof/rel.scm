@@ -3,6 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (model yair bottom low) F) model/yair/bottom/low:)
+		(prefix (only (backend amd64-bootstrap proof sim narrow) F) backend/amd64-bootstrap/proof/sim/narrow:)
 		(prefix (only (backend amd64-bootstrap proof sx split) F) backend/amd64-bootstrap/proof/sx/split:)
 		(prefix (only (backend amd64-baseline proof export image) F) backend/amd64-baseline/proof/export/image:)
 		(prefix (only (backend amd64-baseline proof ahead) F) backend/amd64-baseline/proof/ahead:)
@@ -13,6 +14,7 @@
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/rel"))
 		(import-unit F model/yair/bottom/low:F)
+		(import-unit F backend/amd64-bootstrap/proof/sim/narrow:F)
 		(import-unit F backend/amd64-bootstrap/proof/sx/split:F)
 		(import-unit F backend/amd64-baseline/proof/export/image:F)
 		(import-unit F backend/amd64-baseline/proof/ahead:F)
@@ -26,7 +28,7 @@
 		(def F abl_names ((Ls S R K G class) (dummy y t v n set)) wff
 			#"A. y A. t A. v (yb_at G y t v -> E. n (((sx_isNat n /\ natv n = y) /\ paLT y u1000) /\ (x_word v /\ abl_held (bl_place (sx_arg1 S) n) Ls R K n v)))")
 		(def F abl_words ((E R class) (dummy y z set)) wff #"A. y A. z (sx_isNat y /\ bl_place E y = sx_pReg z -> (abl_home z /\ paLT (natv y) u1000) /\ x_word (x_reg R (natv z)))")
-		(def F abl_typed ((G class) (dummy y b t v set)) wff #"A. y A. b (pr y b e. G -> E. t E. v b = pr t v)")
+		(def F abl_typed ((G class) (dummy y b t v set)) wff #"A. y A. b (pr y b e. G -> (E. t E. v b = pr t v) /\ abp_narrow b)")
 		(def F abl_widths ((E G class) (dummy y t v n set)) wff
 			#"A. y A. t A. v A. n (yb_at G y t v /\ (sx_isNat n /\ natv n = y) -> paLT mz (natv (ab_width E n)) -> t = yb_bv (natv (ab_width E n))) /\ abl_typed G")
 		(def F abl_slotAt ((Q A Y class) (dummy b c set)) wff
@@ -43,7 +45,7 @@
 		(def F abl_placed ((Ls R K G class) (dummy s set)) wff
 			#"A. s (sx_isList sxt_BTy s /\ sxd_from1 (sxd_ty s) = yb_types G -> abl_names Ls (bl_enter s) R K G /\ abl_words (sx_arg1 (bl_enter s)) R)")
 		(def F abl_atJump ((N V L Ls G J P R K class) (dummy a b c s w set)) wff
-			(string-append #"E. a E. w ((abl_jumps N V P R K w /\ abl_placed Ls R K (yb_args G a)) /\ "
+			(string-append #"E. a E. w ((abl_jumps N V P R K w /\ (abl_placed Ls R K (yb_args G a) /\ abl_typed (yb_args G a))) /\ "
 				#"(E. b (J = yb_jump b a /\ pr b w e. L) \/ E. c E. s (J = yb_jumpInd c a /\ yb_at G c (yb_code s) w)))"))
 		(def F abl_atExit ((G J R class) (dummy c w set)) wff
 			#"E. c E. w ((J = linux_amd64_exit c /\ yb_at G c (yb_bv u40) w) /\ (x_reg R x_rax = x_exitNr /\ x_reg R x_rdi = w))")

@@ -37,16 +37,17 @@ def blv_mostBlocks: class = $ Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (
 def blv_most: class = $ Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1))))))))))))))))))) $;
 def blv_small (N T: class): wff = $ ~ paLT blv_mostBlocks N /\ ~ paLT blv_most T $;
 
---| 3. Programs of rank 0 and 1, so the runtime too. An op of rank 0 has the same number plus `H` in rank 1: `H` is 0 or 26.
+--| 3. Programs of rank 0 and 1, so the runtime too. An op of rank 0 has the same number plus `H` in rank 1: `H` is 0 or 37.
 --| `G` has the type of each name. The types are part of this, as some records have the width of an operand, so `blv_valid` says nothing
 --| of these ranks
-def blv_up: class = $ Tb0 (Tb1 (Tb0 (Tb1 u1))) $;
+def blv_up: class = $ Tb1 (Tb0 (Tb1 u4)) $;
 def blv_width (N: class): wff = $ pNat N /\ (paLT mz N /\ ~ paLT u40 N) $;
 --| How the type of a parameter is written: its width, 0 for an address in the code, `2^63` for an object
 def blv_kind (H T X: class) (.n .s: set): wff = $
   E. n (T = yb_bv n /\ (X = n /\ blv_width n)) \/ (E. s T = yb_code s /\ X = mz \/ (H = blv_up /\ T = yo_any) /\ X = u8000000000000000) $;
 --| Op `F`, whose value is the name `X`, is the record `R`, and its value has the type `T`. `P` is the program. The numbers of the ops, in this
---| order: 1; 2; 3, 4, 23, 5, 6, 24, 25; 7, 8, 9, 10; 13, 18, 16, 17; of rank 0 only 11, 12; of rank 1 only 11 + 26, 52, 12 + 26, 5 + 26, 53, 55
+--| order: 1; 2; 3, 4, 23, 5, 6, 24, 25; those of 32 and 64 bits 26, 27, 28, 29, 30, 31, 33, 35, 36, 32, 34; 7, 8, 9, 10; 13, 18, 16, 17; of
+--| rank 0 only 11, 12; of rank 1 only 11 + 37, 74, 12 + 37, 5 + 37, 75, 77
 def blv_op (P H G X F R T: class) (.a .b .c .n .m .k .s .x: set): wff = $
   E. n E. k ((F = yb_const n k /\ yb_bits n k) /\ (R = blv_put (pAdd H u1) n X mz mz mz k /\ T = yb_bv n)) \/
   E. b E. s E. k (F = yb_addr b /\ (pr b (pr s k) e. P /\ (R = blv_put (pAdd H u2) mz X b mz mz mz /\ T = yb_code s))) \/
@@ -58,6 +59,18 @@ def blv_op (P H G X F R T: class) (.a .b .c .n .m .k .s .x: set): wff = $
     F = yb_ltu a b /\ (R = blv_put (pAdd H (Tb0 (Tb1 u1))) mz X a b mz mz /\ T = yb_bv u1) \/
     F = yb_divu a b /\ (R = blv_put (pAdd H (Tb0 (Tb0 (Tb0 (Tb1 u1))))) mz X a b mz mz /\ T = yb_bv n) \/
     F = yb_remu a b /\ (R = blv_put (pAdd H (Tb1 (Tb0 (Tb0 (Tb1 u1))))) mz X a b mz mz /\ T = yb_bv n))) \/
+  E. a E. b E. n (((pr a (yb_bv n) e. G /\ pr b (yb_bv n) e. G) /\ yb_wide n) /\ (
+    F = yb_and a b /\ (R = blv_put (pAdd H (Tb0 (Tb1 (Tb0 (Tb1 u1))))) mz X a b mz mz /\ T = yb_bv n) \/
+    F = yb_or a b /\ (R = blv_put (pAdd H (Tb1 (Tb1 (Tb0 (Tb1 u1))))) mz X a b mz mz /\ T = yb_bv n) \/
+    F = yb_xor a b /\ (R = blv_put (pAdd H (Tb0 (Tb0 (Tb1 (Tb1 u1))))) mz X a b mz mz /\ T = yb_bv n) \/
+    F = yb_shlBy a b /\ (R = blv_put (pAdd H (Tb1 (Tb0 (Tb1 (Tb1 u1))))) n X a b mz mz /\ T = yb_bv n) \/
+    F = yb_lshrBy a b /\ (R = blv_put (pAdd H (Tb0 (Tb1 (Tb1 (Tb1 u1))))) n X a b mz mz /\ T = yb_bv n) \/
+    F = yb_ashrBy a b /\ (R = blv_put (pAdd H (Tb1 (Tb1 (Tb1 (Tb1 u1))))) n X a b mz mz /\ T = yb_bv n) \/
+    F = yb_lts a b /\ (R = blv_put (pAdd H (Tb1 u10)) n X a b mz mz /\ T = yb_bv u1) \/
+    F = yb_divs a b /\ (R = blv_put (pAdd H (Tb1 (Tb1 u8))) n X a b mz mz /\ T = yb_bv n) \/
+    F = yb_rems a b /\ (R = blv_put (pAdd H (Tb0 (Tb0 (Tb1 u4)))) n X a b mz mz /\ T = yb_bv n))) \/
+  E. a E. k E. n ((F = yb_ashr k a /\ (pr a (yb_bv n) e. G /\ yb_wide n)) /\ (R = blv_put (pAdd H u20) n X a mz mz k /\ T = yb_bv n)) \/
+  E. a ((F = yb_sext u40 a /\ pr a (yb_bv u20) e. G) /\ (R = blv_put (pAdd H (Tb0 (Tb1 u8))) u40 X a mz mz mz /\ T = yb_bv u40)) \/
   E. a E. m E. n (pr a (yb_bv m) e. G /\ (
     (F = yb_zext n a /\ blv_width n) /\ (R = blv_put (pAdd H (Tb1 (Tb1 u1))) n X a mz mz mz /\ T = yb_bv n) \/
     (F = yb_trunc n a /\ blv_width n) /\ (R = blv_put (pAdd H u8) n X a mz mz mz /\ T = yb_bv n) \/
@@ -75,26 +88,26 @@ def blv_op (P H G X F R T: class) (.a .b .c .n .m .k .s .x: set): wff = $
   H = blv_up /\ (
     E. a (F = yo_toAny a /\ ((pr a yo_any e. G \/ E. s pr a (yb_code s) e. G) /\
       (R = blv_put (pAdd H (Tb1 (Tb1 u2))) mz X a mz mz mz /\ T = yo_any))) \/
-    F = yo_refEmpty /\ (R = blv_put (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))) mz X mz mz mz mz /\ T = yo_any) \/
+    F = yo_refEmpty /\ (R = blv_put (Tb0 (Tb1 (Tb0 (Tb1 u4)))) mz X mz mz mz mz /\ T = yo_any) \/
     E. a (pr a yo_any e. G /\ (
       E. s (F = yo_cast s a /\ (R = blv_put (pAdd H (Tb0 (Tb0 (Tb1 u1)))) mz X a mz mz mz /\ T = yb_code s)) \/
       E. b (pr b yo_any e. G /\ (F = yo_eq a b /\ (R = blv_put (pAdd H (Tb1 u2)) mz X a b mz mz /\ T = yb_bv u1))) \/
       E. b (pr b (yb_bv u40) e. G /\ (
-        F = yo_readSlot a b /\ (R = blv_put (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u1))))) mz X a b mz mz /\ T = yo_any) \/
-        E. k ((F = yo_readOctets k a b /\ mem_raw_size k) /\ (R = blv_put (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u1))))) k X a b mz mz /\ T = yb_bv (pMul u8 k)))))))) $;
---| The same for one without a value: 14, 15; of rank 1 only 54, 56
+        F = yo_readSlot a b /\ (R = blv_put (Tb1 (Tb1 (Tb0 (Tb1 u4)))) mz X a b mz mz /\ T = yo_any) \/
+        E. k ((F = yo_readOctets k a b /\ mem_raw_size k) /\ (R = blv_put (Tb1 (Tb0 (Tb1 (Tb1 u4)))) k X a b mz mz /\ T = yb_bv (pMul u8 k)))))))) $;
+--| The same for one without a value: 14, 15; of rank 1 only 76, 78
 def blv_do (H G F R: class) (.a .b .c .k: set): wff = $
   E. a (pr a (yb_bv u40) e. G /\ (
     E. b E. k ((F = mem_raw_store a k b /\ mem_raw_size k) /\ (pr b (yb_bv (pMul u8 k)) e. G /\ R = blv_put (pAdd H (Tb0 (Tb1 (Tb1 u1)))) k mz a b mz mz)) \/
     E. b (F = mem_raw_forget a b /\ (pr b (yb_bv u40) e. G /\ R = blv_put (pAdd H (Tb1 (Tb1 (Tb1 u1)))) mz mz a b mz mz)))) \/
   H = blv_up /\ E. a E. b E. c ((pr a yo_any e. G /\ pr b (yb_bv u40) e. G) /\ (
-    F = yo_writeSlot a b c /\ (pr c yo_any e. G /\ R = blv_put (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u1))))) mz mz a b c mz) \/
-    E. k ((F = yo_writeOctets k a b c /\ mem_raw_size k) /\ (pr c (yb_bv (pMul u8 k)) e. G /\ R = blv_put (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))) k mz a b c mz)))) $;
+    F = yo_writeSlot a b c /\ (pr c yo_any e. G /\ R = blv_put (Tb0 (Tb0 (Tb1 (Tb1 u4)))) mz mz a b c mz) \/
+    E. k ((F = yo_writeOctets k a b c /\ mem_raw_size k) /\ (pr c (yb_bv (pMul u8 k)) e. G /\ R = blv_put (Tb0 (Tb1 (Tb1 (Tb1 u4)))) k mz a b c mz)))) $;
 --| What has the `E` parameters `S` can be jumped to with the names `A`
 def blv_goes (G A S E: class) (.p .x .t: set): wff = $
   (blv_isFew E /\ blv_row S u1 E) /\ A. p A. x A. t (pr p x e. A /\ pr p t e. S -> pr x t e. G) $;
 def blv_blockGoes (P G B A E: class) (.s .k: set): wff = $ E. s E. k (pr B (pr s k) e. P /\ blv_goes G A s E) $;
---| The end of a body, 1 record, with its list: 20, 21, 22, and 57. The names `A` go to block `B` in order; a new object is the 1st parameter
+--| The end of a body, 1 record, with its list: 20, 21, 22, and 79. The names `A` go to block `B` in order; a new object is the 1st parameter
 --| of block `J`, so the names behind it begin with the 2nd
 def blv_end (O P U H G K V: class) (.a .b .c .d .e .j .k .m .s .x .y: set): wff = $
   E. a E. b E. e ((K = yb_jump b a /\ blv_blockGoes P G b a e) /\
@@ -104,7 +117,7 @@ def blv_end (O P U H G K V: class) (.a .b .c .d .e .j .k .m .s .x .y: set): wff 
   E. c (K = linux_amd64_exit c /\ (pr c (yb_bv u40) e. G /\ blv_record O U (blv_put (pAdd H (Tb0 (Tb1 (Tb1 u2)))) mz mz c mz mz mz) mz V)) \/
   H = blv_up /\ E. x E. y E. j E. a E. c E. d E. e E. m ((K = yo_new x y j a c d /\ (pr x (yb_bv u40) e. G /\ pr y (yb_bv u40) e. G)) /\
     ((blv_blockGoes P G j a (ms e) /\ (blv_blockGoes P G c d m /\ E. s E. k (pr j (pr s k) e. P /\ pr u1 yo_any e. s))) /\
-      (blv_record O U (blv_put (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1))))) mz x y j c e) (pAdd e m) V /\
+      (blv_record O U (blv_put (Tb1 (Tb1 (Tb1 (Tb1 u4)))) mz x y j c e) (pAdd e m) V /\
         (blv_names O U mz a u2 e /\ blv_names O U e d u1 m)))) $;
 --| A member says: from the cursor `U` to `V` there is the body `K`, where the names have the types `G`. A branch is 19, then its arms
 def blv_isBody (U G K V: class): class = $ pr (pr U G) (pr K V) $;
@@ -116,7 +129,7 @@ def blv_bodyRule (O P H: class) (.i .y .u .v .w .g .k .j .x .f .r .t: set): clas
   E. u E. g E. x E. k E. j E. v E. w E. t (((pr x (yb_bv u1) e. g /\
       blv_record O u (blv_put (pAdd H (Tb1 (Tb1 u4))) mz mz x mz mz mz) mz w) /\ (blv_isBody w g k t e. i /\ blv_isBody t g j v e. i)) /\
     y = blv_isBody u g (yb_branch x k j) v)) $;
---| Block `B` of `P` with its record, 0 or 26, whose list has the types of its parameters: these are the names from 1 on
+--| Block `B` of `P` with its record, 0 or 37, whose list has the types of its parameters: these are the names from 1 on
 def blv_block (O P H U B V: class) (.s .k .e .j .t .x .w: set): wff = $ E. s E. k E. e E. w (
   (A. x (pr B x e. P <-> x = pr s k) /\ (blv_record O U (blv_put H mz mz B mz mz mz) e w /\ (blv_isFew e /\ blv_row s u1 e))) /\
   (A. j A. t (paLT j e /\ pr (ms j) t e. s -> E. x (blv_item O U j x /\ blv_kind H t x)) /\ sx_ind (blv_bodyRule O P H) (blv_isBody w s k V))) $;
@@ -129,15 +142,15 @@ def blv_blocks (O P H N U V: class) (.d .k .w: set): wff = $ E. w blv_record O U
   E. d (A. k (pr k mz e. d <-> paLT k N) /\ sx_ind (blv_blocksRule O P H) (pr (pr U d) V)) $;
 
 --| 4. The Lisp's dialect: rank 2. `Y` has the number of each symbol, `C` that of each block of the program, `L` the value of each slot
---| A record for the slot `S` with the value `X`: 64, a word; 65, the kind 1 or 7 with 2 parts in lower slots; 66, `n` octets, then 1 to 8
+--| A record for the slot `S` with the value `X`: 86, a word; 87, the kind 1 or 7 with 2 parts in lower slots; 88, `n` octets, then 1 to 8
 --| that are 0
 def blv_slot (O Y L U S X V: class) (.a .b .d .e .n .p .r .s .t .y .z: set): wff = $
-  E. a (lz_small Y X a /\ blv_record O U (blv_put u40 mz mz mz S mz a) mz V) \/
+  E. a (lz_small Y X a /\ blv_record O U (blv_put (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2))))) mz mz mz S mz a) mz V) \/
   E. b E. d E. y E. z (((paLT b S /\ pr b y e. L) /\ (paLT d S /\ pr d z e. L)) /\ (
-    X = lm_pair y z /\ blv_record O U (blv_put (Tb1 u20) mz mz b S d u1) mz V \/
-    X = lp_typed y z /\ blv_record O U (blv_put (Tb1 u20) mz mz b S d (Tb1 (Tb1 u1))) mz V)) \/
+    X = lm_pair y z /\ blv_record O U (blv_put (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2))))) mz mz b S d u1) mz V \/
+    X = lp_typed y z /\ blv_record O U (blv_put (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2))))) mz mz b S d (Tb1 (Tb1 u1))) mz V)) \/
   E. s E. n E. e E. r E. p E. t (((X = lp_bytes s /\ bytes_seq s n) /\ (pAdd n r = pMul u8 e /\ (paLT mz r /\ ~ paLT u8 r))) /\
-    ((U = blv_at p t /\ blv_record O U (blv_put (Tb0 (Tb1 u10)) mz mz mz S mz n) e V) /\
+    ((U = blv_at p t /\ blv_record O U (blv_put (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2))))) mz mz mz S mz n) e V) /\
       (bytes_slice O (pAdd p u40) n = s /\ bytes_slice O (pAdd (pAdd p u40) n) r = seq_rep mz r))) $;
 def blv_slotsRule (O Y L N: class) (.i .y .u .v .w .s .x: set): class = $ relationClass i y (
   E. u y = pr (pr u N) u \/
@@ -145,48 +158,48 @@ def blv_slotsRule (O Y L N: class) (.i .y .u .v .w .s .x: set): class = $ relati
 def blv_slots (O Y L N U V: class): wff = $ sx_ind (blv_slotsRule O Y L N) (pr (pr U mz) V) $;
 --| What a closure takes: twice the number of its arguments, and 1 more if it takes others too
 def blv_count (Q X: class) (.r .n: set): wff = $ E. r E. n (Q = ll_count r n /\ ((pNat n /\ (r = mz \/ r = u1)) /\ X = pAdd (pMul u2 n) r)) $;
---| The `Z` lambdas of the group `R`, each a record 73 for a slot from 1 on of the frame `X`; `N` names are taken with that one
+--| The `Z` lambdas of the group `R`, each a record 95 for a slot from 1 on of the frame `X`; `N` names are taken with that one
 def blv_groupRule (O C R X N Z: class) (.i .y .u .v .w .j .q .b .a .m: set): class = $ relationClass i y (
   E. u y = pr (pr u Z) u \/
   E. u E. j E. v E. w E. q E. b E. a E. m (((~ j = Z /\ pr j (pr q b) e. R) /\ ((pr b a e. C /\ blv_count q m) /\
-      (blv_record O u (blv_put (Tb1 (Tb0 (Tb0 (Tb1 u4)))) mz mz a X (ms j) m) N w /\ blv_zeros O u mz N))) /\ pr (pr w (ms j)) v e. i /\
+      (blv_record O u (blv_put (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u2))))) mz mz a X (ms j) m) N w /\ blv_zeros O u mz N))) /\ pr (pr w (ms j)) v e. i /\
     y = pr (pr u j) v)) $;
---| Op `F` in a body with `N` names, whose value is the name `N`, from `U` to `V`: 68, 69, 70, 71, 72, 78, 74. What makes an object has a word
+--| Op `F` in a body with `N` names, whose value is the name `N`, from `U` to `V`: 90, 91, 92, 93, 94, 100, 96. What makes an object has a word
 --| for each name in its list, a variable 1 for each environment that it goes out
 def blv_lispOp (O C L N U F V: class) (.a .b .g .i .j .m .q .r .s .w .x .e .c: set): wff = $
-  E. c E. s (F = ll_const c /\ (pr s c e. L /\ blv_record O U (blv_put (Tb0 (Tb0 (Tb1 u8))) mz N s mz mz mz) mz V)) \/
-  E. g E. i E. j (F = ll_var g i j /\ (blv_record O U (blv_put (Tb1 (Tb0 (Tb1 u8))) mz N g j mz mz) i V /\ blv_zeros O U mz i)) \/
-  E. x (F = ll_isFalse x /\ blv_record O U (blv_put (Tb0 (Tb1 (Tb1 u8))) mz N x mz mz mz) mz V) \/
+  E. c E. s (F = ll_const c /\ (pr s c e. L /\ blv_record O U (blv_put (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u2))))) mz N s mz mz mz) mz V)) \/
+  E. g E. i E. j (F = ll_var g i j /\ (blv_record O U (blv_put (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u2))))) mz N g j mz mz) i V /\ blv_zeros O U mz i)) \/
+  E. x (F = ll_isFalse x /\ blv_record O U (blv_put (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u2))))) mz N x mz mz mz) mz V) \/
   E. q E. b E. g E. a E. m (F = ll_closure q b g /\ ((pr b a e. C /\ blv_count q m) /\
-    (blv_record O U (blv_put (Tb1 (Tb1 (Tb1 u8))) mz N a g mz m) N V /\ blv_zeros O U mz N))) \/
-  E. r E. g E. m E. w (F = ll_rec r g /\ ((blv_row r mz m /\ (blv_record O U (blv_put (Tb0 (Tb0 (Tb0 (Tb1 u4)))) mz N g mz mz m) N w /\ blv_zeros O U mz N)) /\
+    (blv_record O U (blv_put (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2))))) mz N a g mz m) N V /\ blv_zeros O U mz N))) \/
+  E. r E. g E. m E. w (F = ll_rec r g /\ ((blv_row r mz m /\ (blv_record O U (blv_put (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u2))))) mz N g mz mz m) N w /\ blv_zeros O U mz N)) /\
     sx_ind (blv_groupRule O C r N (ms N) m) (pr (pr w mz) V))) \/
-  E. g E. x (F = ll_bind g x /\ (blv_record O U (blv_put (Tb0 (Tb1 (Tb1 (Tb1 u4)))) mz N g x mz mz) N V /\ blv_zeros O U mz N)) \/
-  E. b E. x E. a E. e (F = ll_frame b x /\ (pr b a e. C /\ (blv_record O U (blv_put (Tb0 (Tb1 (Tb0 (Tb1 u4)))) mz N a mz mz e) (pAdd e N) V /\
+  E. g E. x (F = ll_bind g x /\ (blv_record O U (blv_put (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))) mz N g x mz mz) N V /\ blv_zeros O U mz N)) \/
+  E. b E. x E. a E. e (F = ll_frame b x /\ (pr b a e. C /\ (blv_record O U (blv_put (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz N a mz mz e) (pAdd e N) V /\
     (blv_names O U mz x u1 e /\ blv_zeros O U e N)))) $;
 --| The names of the list `L`, as `ll_apply` has it, are the words from `J` to `E`
 def blv_argsRule (O U E: class) (.i .y .j .l .x: set): class = $ relationClass i y (
   y = pr E mz \/ E. j E. l E. x (((~ j = E /\ blv_item O U j x) /\ pr (ms j) l e. i) /\ y = pr j (pr x l))) $;
 def blv_args (O U E L: class): wff = $ sx_ind (blv_argsRule O U E) (pr mz L) $;
---| A member says: from the cursor `U` to `V` there is the body `K`, where `N` names are taken. The ends: 75 and the 2 arms, 76, 77
+--| A member says: from the cursor `U` to `V` there is the body `K`, where `N` names are taken. The ends: 97 and the 2 arms, 98, 99
 def blv_isCode (U N K V: class): class = $ pr (pr U N) (pr K V) $;
 def blv_codeRule (O C L: class) (.i .y .u .v .w .n .k .j .x .f .l .e: set): class = $ relationClass i y (
   E. u E. n E. f E. k E. v E. w ((blv_lispOp O C L n u f w /\ blv_isCode w (ms n) k v e. i) /\ y = blv_isCode u n (yb_let n f k) v) \/
-  E. u E. n E. x E. k E. j E. v E. w E. e ((blv_record O u (blv_put (Tb1 (Tb1 (Tb0 (Tb1 u4)))) mz mz x mz mz mz) mz w /\
+  E. u E. n E. x E. k E. j E. v E. w E. e ((blv_record O u (blv_put (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz x mz mz mz) mz w /\
       (blv_isCode w n k e e. i /\ blv_isCode e n j v e. i)) /\ y = blv_isCode u n (yb_branch x k j) v) \/
-  E. u E. n E. k E. x E. v (blv_record O u (blv_put (Tb0 (Tb0 (Tb1 (Tb1 u4)))) mz mz k x mz mz) mz v /\ y = blv_isCode u n (ll_return k x) v) \/
-  E. u E. n E. x E. l E. k E. e E. v ((blv_record O u (blv_put (Tb1 (Tb0 (Tb1 (Tb1 u4)))) mz mz x k mz e) (pAdd e n) v /\
+  E. u E. n E. k E. x E. v (blv_record O u (blv_put (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz k x mz mz) mz v /\ y = blv_isCode u n (ll_return k x) v) \/
+  E. u E. n E. x E. l E. k E. e E. v ((blv_record O u (blv_put (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz x k mz e) (pAdd e n) v /\
       (blv_args O u e l /\ blv_zeros O u e n)) /\ y = blv_isCode u n (ll_apply x l k) v)) $;
 def blv_code (O C L U N K V: class): wff = $ sx_ind (blv_codeRule O C L) (blv_isCode U N K V) $;
 --| The types of the parameters of a lambda's block, and of a frame's one with `N` parameters
 def blv_lambdaTypes: class = $ yb_types (ll_entry mz mz) $;
 def blv_frameTypes (N: class) (.i .t: set): class = $ relationClass i t (paLT i N /\
   ((i = u1 /\ t = ll_env \/ i = u2 /\ t = ll_cont) \/ (~ i = u1 /\ ~ i = u2) /\ t = ll_value)) $;
---| Block `B` of `W`: the record of a lambda, 62, or of a frame, 63, and the body
+--| Block `B` of `W`: the record of a lambda, 84, or of a frame, 85, and the body
 def blv_codeBlock (O W C L U B V: class) (.a .k .e .w: set): wff = $ E. a E. k E. w (pr B a e. C /\ (
-  (pr B (pr blv_lambdaTypes k) e. W /\ blv_record O U (blv_put (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1))))) mz mz a mz mz mz) mz w) /\ blv_code O C L w u2 k V \/
+  (pr B (pr blv_lambdaTypes k) e. W /\ blv_record O U (blv_put (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2))))) mz mz a mz mz mz) mz w) /\ blv_code O C L w u2 k V \/
   E. e ((pr B (pr (blv_frameTypes (pAdd e (Tb1 u1))) k) e. W /\
-    (blv_record O U (blv_put (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))) mz mz a mz mz mz) e w /\ blv_zeros O U mz e)) /\ blv_code O C L w (pAdd e (Tb1 u1)) k V))) $;
+    (blv_record O U (blv_put (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2))))) mz mz a mz mz mz) e w /\ blv_zeros O U mz e)) /\ blv_code O C L w (pAdd e (Tb1 u1)) k V))) $;
 --| From `U` to `V` there are the blocks of the set `D`, each 1 time and in any order
 def blv_codeBlocksRule (O W C L: class) (.i .y .u .v .w .b .d: set): class = $ relationClass i y (
   E. u y = pr (pr u mz) u \/
@@ -206,14 +219,14 @@ def blv_numbers (W C N: class) (.b .c .q .k: set): wff = $
 --| The `K` octets `O` are the program `P` of rank `R`
 def blv_spells (O K R P: class) (.n .t .h: set): wff = $ E. n E. t ((blv_header O n R /\ (blv_small n t /\ blv_row P mz n)) /\
   E. h ((R = mz /\ h = mz \/ R = u1 /\ h = blv_up) /\ blv_blocks O P h n (blv_at u40 mz) (blv_at K t))) $;
---| They are the program `W` of the Lisp's dialect: the runtime; the start, 61, with `s` constants; 67, that it begins with the block 0 of
+--| They are the program `W` of the Lisp's dialect: the runtime; the start, 83, with `s` constants; 89, that it begins with the block 0 of
 --| `W`; all blocks of `W`
 def blv_spellsLisp (O K W: class) (.n .t .p .s .y .c .l .u .v .w .x .b .d .k: set): wff = $
   E. n E. t E. p E. s E. y E. c E. l E. u E. v E. w E. x E. b E. d (
     ((blv_header O n u2 /\ blv_small n t) /\ (blv_runtime p /\ blv_numbers W c n)) /\
     ((lz_namesOf y /\ (lz_slotsOf l /\ (blv_row l mz s /\ ~ paLT s u8))) /\ (pr mz b e. c /\ A. k (pr k mz e. d <-> E. x pr k x e. W))) /\
-    (blv_blocks O p blv_up blv_runtimeBlocks (blv_at u40 mz) u /\ blv_record O u (blv_put (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1))))) mz mz blv_runtimeBlocks mz mz s) mz v) /\
-    ((blv_slots O y l s v w /\ blv_record O w (blv_put (Tb1 (Tb1 u10)) mz mz b mz mz mz) mz x) /\ blv_codeBlocks O W c l d x (blv_at K t))) $;
+    (blv_blocks O p blv_up blv_runtimeBlocks (blv_at u40 mz) u /\ blv_record O u (blv_put (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2))))) mz mz blv_runtimeBlocks mz mz s) mz v) /\
+    ((blv_slots O y l s v w /\ blv_record O w (blv_put (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u2))))) mz mz b mz mz mz) mz x) /\ blv_codeBlocks O W c l d x (blv_at K t))) $;
 --| A program of any rank, and that the `N` octets at `I` in the memory `M` are its records
 def blv_bottom (P: class): class = $ pr mz P $;
 def blv_objects (P: class): class = $ pr u1 P $;

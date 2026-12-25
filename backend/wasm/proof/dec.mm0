@@ -25,6 +25,19 @@ def bwd_ins (X: class): class = $
   ws_if (sx_head X = sym_wEqz32) (w32_unop w32_op_eqz u20) (
   ws_if (sx_head X = sym_wWrap) w32_wrap (
   ws_if (sx_head X = sym_wExtend) (w32_extendI32 mz) (
+  ws_if (sx_head X = sym_wAnd) (w32_binop w32_op_and u40) (
+  ws_if (sx_head X = sym_wOr) (w32_binop w32_op_or u40) (
+  ws_if (sx_head X = sym_wXor) (w32_binop w32_op_xor u40) (
+  ws_if (sx_head X = sym_wSar) (w32_binop w32_op_shr_s u40) (
+  ws_if (sx_head X = sym_wLts) (w32_relop w32_op_lt_s u40) (
+  ws_if (sx_head X = sym_wDivs) (w32_binop w32_op_div_s u40) (
+  ws_if (sx_head X = sym_wRems) (w32_binop w32_op_rem_s u40) (
+  ws_if (sx_head X = sym_wShl32) (w32_binop w32_op_shl u20) (
+  ws_if (sx_head X = sym_wShr32) (w32_binop w32_op_shr_u u20) (
+  ws_if (sx_head X = sym_wSar32) (w32_binop w32_op_shr_s u20) (
+  ws_if (sx_head X = sym_wLts32) (w32_relop w32_op_lt_s u20) (
+  ws_if (sx_head X = sym_wDivs32) (w32_binop w32_op_div_s u20) (
+  ws_if (sx_head X = sym_wRems32) (w32_binop w32_op_rem_s u20) (
   ws_if (sx_head X = sym_wLoad) (bwd_ld u40 u8 mz) (
   ws_if (sx_head X = sym_wLoad8) (bwd_ld u40 u1 mz) (
   ws_if (sx_head X = sym_wStore) (bwd_st u40 u8 mz) (
@@ -34,7 +47,7 @@ def bwd_ins (X: class): class = $
   ws_if (sx_head X = sym_wGrow) w32_memoryGrow (
   ws_if (sx_head X = sym_wCall) (w32_call (natv (sx_arg1 X))) (
   ws_if (sx_head X = sym_wTail) (w32_returnCall (natv (sx_arg1 X))) (
-  w32_returnCallIndirect (pAdd u2 (natv (sx_arg1 X)))))))))))))))))))))))))))) $;
+  w32_returnCallIndirect (pAdd u2 (natv (sx_arg1 X))))))))))))))))))))))))))))))))))))))))) $;
 --| A list of instructions
 def bwd_insE {.x: set}: class = $ sxb_fn x (bwd_ins x) $;
 def bwd_line (X: class): class = $ sxb_lst sym_Nil bwd_insE sxd_byK mz X $;

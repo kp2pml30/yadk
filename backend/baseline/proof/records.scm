@@ -30,7 +30,7 @@
 		(def F blv_mostBlocks () class #"Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1))))))))))))))))")
 		(def F blv_most () class #"Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))))))))))))))")
 		(def F blv_small ((N T class)) wff #"~ paLT blv_mostBlocks N /\ ~ paLT blv_most T")
-		(def F blv_up () class #"Tb0 (Tb1 (Tb0 (Tb1 u1)))")
+		(def F blv_up () class #"Tb1 (Tb0 (Tb1 u4))")
 		(def F blv_width ((N class)) wff #"pNat N /\ (paLT mz N /\ ~ paLT u40 N)")
 		(def F blv_kind ((H T X class) (dummy n s set)) wff #"E. n (T = yb_bv n /\ (X = n /\ blv_width n)) \/ (E. s T = yb_code s /\ X = mz \/ (H = blv_up /\ T = yo_any) /\ X = u8000000000000000)")
 		(def F blv_op ((P H G X F R T class) (dummy a b c n m k s x set)) wff
@@ -44,6 +44,18 @@
 			F = yb_ltu a b /\ (R = blv_put (pAdd H (Tb0 (Tb1 u1))) mz X a b mz mz /\ T = yb_bv u1) \/
 			F = yb_divu a b /\ (R = blv_put (pAdd H (Tb0 (Tb0 (Tb0 (Tb1 u1))))) mz X a b mz mz /\ T = yb_bv n) \/
 			F = yb_remu a b /\ (R = blv_put (pAdd H (Tb1 (Tb0 (Tb0 (Tb1 u1))))) mz X a b mz mz /\ T = yb_bv n))) \/
+			E. a E. b E. n (((pr a (yb_bv n) e. G /\ pr b (yb_bv n) e. G) /\ yb_wide n) /\ (
+			F = yb_and a b /\ (R = blv_put (pAdd H (Tb0 (Tb1 (Tb0 (Tb1 u1))))) mz X a b mz mz /\ T = yb_bv n) \/
+			F = yb_or a b /\ (R = blv_put (pAdd H (Tb1 (Tb1 (Tb0 (Tb1 u1))))) mz X a b mz mz /\ T = yb_bv n) \/
+			F = yb_xor a b /\ (R = blv_put (pAdd H (Tb0 (Tb0 (Tb1 (Tb1 u1))))) mz X a b mz mz /\ T = yb_bv n) \/
+			F = yb_shlBy a b /\ (R = blv_put (pAdd H (Tb1 (Tb0 (Tb1 (Tb1 u1))))) n X a b mz mz /\ T = yb_bv n) \/
+			F = yb_lshrBy a b /\ (R = blv_put (pAdd H (Tb0 (Tb1 (Tb1 (Tb1 u1))))) n X a b mz mz /\ T = yb_bv n) \/
+			F = yb_ashrBy a b /\ (R = blv_put (pAdd H (Tb1 (Tb1 (Tb1 (Tb1 u1))))) n X a b mz mz /\ T = yb_bv n) \/
+			F = yb_lts a b /\ (R = blv_put (pAdd H (Tb1 u10)) n X a b mz mz /\ T = yb_bv u1) \/
+			F = yb_divs a b /\ (R = blv_put (pAdd H (Tb1 (Tb1 u8))) n X a b mz mz /\ T = yb_bv n) \/
+			F = yb_rems a b /\ (R = blv_put (pAdd H (Tb0 (Tb0 (Tb1 u4)))) n X a b mz mz /\ T = yb_bv n))) \/
+			E. a E. k E. n ((F = yb_ashr k a /\ (pr a (yb_bv n) e. G /\ yb_wide n)) /\ (R = blv_put (pAdd H u20) n X a mz mz k /\ T = yb_bv n)) \/
+			E. a ((F = yb_sext u40 a /\ pr a (yb_bv u20) e. G) /\ (R = blv_put (pAdd H (Tb0 (Tb1 u8))) u40 X a mz mz mz /\ T = yb_bv u40)) \/
 			E. a E. m E. n (pr a (yb_bv m) e. G /\ (
 			(F = yb_zext n a /\ blv_width n) /\ (R = blv_put (pAdd H (Tb1 (Tb1 u1))) n X a mz mz mz /\ T = yb_bv n) \/
 			(F = yb_trunc n a /\ blv_width n) /\ (R = blv_put (pAdd H u8) n X a mz mz mz /\ T = yb_bv n) \/
@@ -61,20 +73,20 @@
 			H = blv_up /\ (
 			E. a (F = yo_toAny a /\ ((pr a yo_any e. G \/ E. s pr a (yb_code s) e. G) /\
 			(R = blv_put (pAdd H (Tb1 (Tb1 u2))) mz X a mz mz mz /\ T = yo_any))) \/
-			F = yo_refEmpty /\ (R = blv_put (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))) mz X mz mz mz mz /\ T = yo_any) \/
+			F = yo_refEmpty /\ (R = blv_put (Tb0 (Tb1 (Tb0 (Tb1 u4)))) mz X mz mz mz mz /\ T = yo_any) \/
 			E. a (pr a yo_any e. G /\ (
 			E. s (F = yo_cast s a /\ (R = blv_put (pAdd H (Tb0 (Tb0 (Tb1 u1)))) mz X a mz mz mz /\ T = yb_code s)) \/
 			E. b (pr b yo_any e. G /\ (F = yo_eq a b /\ (R = blv_put (pAdd H (Tb1 u2)) mz X a b mz mz /\ T = yb_bv u1))) \/
 			E. b (pr b (yb_bv u40) e. G /\ (
-			F = yo_readSlot a b /\ (R = blv_put (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u1))))) mz X a b mz mz /\ T = yo_any) \/
-			E. k ((F = yo_readOctets k a b /\ mem_raw_size k) /\ (R = blv_put (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u1))))) k X a b mz mz /\ T = yb_bv (pMul u8 k))))))))"))
+			F = yo_readSlot a b /\ (R = blv_put (Tb1 (Tb1 (Tb0 (Tb1 u4)))) mz X a b mz mz /\ T = yo_any) \/
+			E. k ((F = yo_readOctets k a b /\ mem_raw_size k) /\ (R = blv_put (Tb1 (Tb0 (Tb1 (Tb1 u4)))) k X a b mz mz /\ T = yb_bv (pMul u8 k))))))))"))
 		(def F blv_do ((H G F R class) (dummy a b c k set)) wff
 			(flat #"E. a (pr a (yb_bv u40) e. G /\ (
 			E. b E. k ((F = mem_raw_store a k b /\ mem_raw_size k) /\ (pr b (yb_bv (pMul u8 k)) e. G /\ R = blv_put (pAdd H (Tb0 (Tb1 (Tb1 u1)))) k mz a b mz mz)) \/
 			E. b (F = mem_raw_forget a b /\ (pr b (yb_bv u40) e. G /\ R = blv_put (pAdd H (Tb1 (Tb1 (Tb1 u1)))) mz mz a b mz mz)))) \/
 			H = blv_up /\ E. a E. b E. c ((pr a yo_any e. G /\ pr b (yb_bv u40) e. G) /\ (
-			F = yo_writeSlot a b c /\ (pr c yo_any e. G /\ R = blv_put (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u1))))) mz mz a b c mz) \/
-			E. k ((F = yo_writeOctets k a b c /\ mem_raw_size k) /\ (pr c (yb_bv (pMul u8 k)) e. G /\ R = blv_put (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))) k mz a b c mz))))"))
+			F = yo_writeSlot a b c /\ (pr c yo_any e. G /\ R = blv_put (Tb0 (Tb0 (Tb1 (Tb1 u4)))) mz mz a b c mz) \/
+			E. k ((F = yo_writeOctets k a b c /\ mem_raw_size k) /\ (pr c (yb_bv (pMul u8 k)) e. G /\ R = blv_put (Tb0 (Tb1 (Tb1 (Tb1 u4)))) k mz a b c mz))))"))
 		(def F blv_goes ((G A S E class) (dummy p x t set)) wff #"(blv_isFew E /\ blv_row S u1 E) /\ A. p A. x A. t (pr p x e. A /\ pr p t e. S -> pr x t e. G)")
 		(def F blv_blockGoes ((P G B A E class) (dummy s k set)) wff #"E. s E. k (pr B (pr s k) e. P /\ blv_goes G A s E)")
 		(def F blv_end ((O P U H G K V class) (dummy a b c d e j k m s x y set)) wff
@@ -85,7 +97,7 @@
 			E. c (K = linux_amd64_exit c /\ (pr c (yb_bv u40) e. G /\ blv_record O U (blv_put (pAdd H (Tb0 (Tb1 (Tb1 u2)))) mz mz c mz mz mz) mz V)) \/
 			H = blv_up /\ E. x E. y E. j E. a E. c E. d E. e E. m ((K = yo_new x y j a c d /\ (pr x (yb_bv u40) e. G /\ pr y (yb_bv u40) e. G)) /\
 			((blv_blockGoes P G j a (ms e) /\ (blv_blockGoes P G c d m /\ E. s E. k (pr j (pr s k) e. P /\ pr u1 yo_any e. s))) /\
-			(blv_record O U (blv_put (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1))))) mz x y j c e) (pAdd e m) V /\
+			(blv_record O U (blv_put (Tb1 (Tb1 (Tb1 (Tb1 u4)))) mz x y j c e) (pAdd e m) V /\
 			(blv_names O U mz a u2 e /\ blv_names O U e d u1 m))))"))
 		(def F blv_isBody ((U G K V class)) class #"pr (pr U G) (pr K V)")
 		(def F blv_bodyRule ((O P H class) (dummy i y u v w g k j x f r t set)) class
@@ -109,12 +121,12 @@
 			(flat #"E. w blv_record O U (blv_put H mz mz mz mz mz mz) mz w /\
 			E. d (A. k (pr k mz e. d <-> paLT k N) /\ sx_ind (blv_blocksRule O P H) (pr (pr U d) V))"))
 		(def F blv_slot ((O Y L U S X V class) (dummy a b d e n p r s t y z set)) wff
-			(flat #"E. a (lz_small Y X a /\ blv_record O U (blv_put u40 mz mz mz S mz a) mz V) \/
+			(flat #"E. a (lz_small Y X a /\ blv_record O U (blv_put (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2))))) mz mz mz S mz a) mz V) \/
 			E. b E. d E. y E. z (((paLT b S /\ pr b y e. L) /\ (paLT d S /\ pr d z e. L)) /\ (
-			X = lm_pair y z /\ blv_record O U (blv_put (Tb1 u20) mz mz b S d u1) mz V \/
-			X = lp_typed y z /\ blv_record O U (blv_put (Tb1 u20) mz mz b S d (Tb1 (Tb1 u1))) mz V)) \/
+			X = lm_pair y z /\ blv_record O U (blv_put (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2))))) mz mz b S d u1) mz V \/
+			X = lp_typed y z /\ blv_record O U (blv_put (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2))))) mz mz b S d (Tb1 (Tb1 u1))) mz V)) \/
 			E. s E. n E. e E. r E. p E. t (((X = lp_bytes s /\ bytes_seq s n) /\ (pAdd n r = pMul u8 e /\ (paLT mz r /\ ~ paLT u8 r))) /\
-			((U = blv_at p t /\ blv_record O U (blv_put (Tb0 (Tb1 u10)) mz mz mz S mz n) e V) /\
+			((U = blv_at p t /\ blv_record O U (blv_put (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2))))) mz mz mz S mz n) e V) /\
 			(bytes_slice O (pAdd p u40) n = s /\ bytes_slice O (pAdd (pAdd p u40) n) r = seq_rep mz r)))"))
 		(def F blv_slotsRule ((O Y L N class) (dummy i y u v w s x set)) class
 			(flat #"relationClass i y (
@@ -126,18 +138,18 @@
 			(flat #"relationClass i y (
 			E. u y = pr (pr u Z) u \/
 			E. u E. j E. v E. w E. q E. b E. a E. m (((~ j = Z /\ pr j (pr q b) e. R) /\ ((pr b a e. C /\ blv_count q m) /\
-			(blv_record O u (blv_put (Tb1 (Tb0 (Tb0 (Tb1 u4)))) mz mz a X (ms j) m) N w /\ blv_zeros O u mz N))) /\ pr (pr w (ms j)) v e. i /\
+			(blv_record O u (blv_put (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u2))))) mz mz a X (ms j) m) N w /\ blv_zeros O u mz N))) /\ pr (pr w (ms j)) v e. i /\
 			y = pr (pr u j) v))"))
 		(def F blv_lispOp ((O C L N U F V class) (dummy a b g i j m q r s w x e c set)) wff
-			(flat #"E. c E. s (F = ll_const c /\ (pr s c e. L /\ blv_record O U (blv_put (Tb0 (Tb0 (Tb1 u8))) mz N s mz mz mz) mz V)) \/
-			E. g E. i E. j (F = ll_var g i j /\ (blv_record O U (blv_put (Tb1 (Tb0 (Tb1 u8))) mz N g j mz mz) i V /\ blv_zeros O U mz i)) \/
-			E. x (F = ll_isFalse x /\ blv_record O U (blv_put (Tb0 (Tb1 (Tb1 u8))) mz N x mz mz mz) mz V) \/
+			(flat #"E. c E. s (F = ll_const c /\ (pr s c e. L /\ blv_record O U (blv_put (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u2))))) mz N s mz mz mz) mz V)) \/
+			E. g E. i E. j (F = ll_var g i j /\ (blv_record O U (blv_put (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u2))))) mz N g j mz mz) i V /\ blv_zeros O U mz i)) \/
+			E. x (F = ll_isFalse x /\ blv_record O U (blv_put (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u2))))) mz N x mz mz mz) mz V) \/
 			E. q E. b E. g E. a E. m (F = ll_closure q b g /\ ((pr b a e. C /\ blv_count q m) /\
-			(blv_record O U (blv_put (Tb1 (Tb1 (Tb1 u8))) mz N a g mz m) N V /\ blv_zeros O U mz N))) \/
-			E. r E. g E. m E. w (F = ll_rec r g /\ ((blv_row r mz m /\ (blv_record O U (blv_put (Tb0 (Tb0 (Tb0 (Tb1 u4)))) mz N g mz mz m) N w /\ blv_zeros O U mz N)) /\
+			(blv_record O U (blv_put (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2))))) mz N a g mz m) N V /\ blv_zeros O U mz N))) \/
+			E. r E. g E. m E. w (F = ll_rec r g /\ ((blv_row r mz m /\ (blv_record O U (blv_put (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u2))))) mz N g mz mz m) N w /\ blv_zeros O U mz N)) /\
 			sx_ind (blv_groupRule O C r N (ms N) m) (pr (pr w mz) V))) \/
-			E. g E. x (F = ll_bind g x /\ (blv_record O U (blv_put (Tb0 (Tb1 (Tb1 (Tb1 u4)))) mz N g x mz mz) N V /\ blv_zeros O U mz N)) \/
-			E. b E. x E. a E. e (F = ll_frame b x /\ (pr b a e. C /\ (blv_record O U (blv_put (Tb0 (Tb1 (Tb0 (Tb1 u4)))) mz N a mz mz e) (pAdd e N) V /\
+			E. g E. x (F = ll_bind g x /\ (blv_record O U (blv_put (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))) mz N g x mz mz) N V /\ blv_zeros O U mz N)) \/
+			E. b E. x E. a E. e (F = ll_frame b x /\ (pr b a e. C /\ (blv_record O U (blv_put (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz N a mz mz e) (pAdd e N) V /\
 			(blv_names O U mz x u1 e /\ blv_zeros O U e N))))"))
 		(def F blv_argsRule ((O U E class) (dummy i y j l x set)) class
 			(flat #"relationClass i y (
@@ -147,10 +159,10 @@
 		(def F blv_codeRule ((O C L class) (dummy i y u v w n k j x f l e set)) class
 			(flat #"relationClass i y (
 			E. u E. n E. f E. k E. v E. w ((blv_lispOp O C L n u f w /\ blv_isCode w (ms n) k v e. i) /\ y = blv_isCode u n (yb_let n f k) v) \/
-			E. u E. n E. x E. k E. j E. v E. w E. e ((blv_record O u (blv_put (Tb1 (Tb1 (Tb0 (Tb1 u4)))) mz mz x mz mz mz) mz w /\
+			E. u E. n E. x E. k E. j E. v E. w E. e ((blv_record O u (blv_put (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz x mz mz mz) mz w /\
 			(blv_isCode w n k e e. i /\ blv_isCode e n j v e. i)) /\ y = blv_isCode u n (yb_branch x k j) v) \/
-			E. u E. n E. k E. x E. v (blv_record O u (blv_put (Tb0 (Tb0 (Tb1 (Tb1 u4)))) mz mz k x mz mz) mz v /\ y = blv_isCode u n (ll_return k x) v) \/
-			E. u E. n E. x E. l E. k E. e E. v ((blv_record O u (blv_put (Tb1 (Tb0 (Tb1 (Tb1 u4)))) mz mz x k mz e) (pAdd e n) v /\
+			E. u E. n E. k E. x E. v (blv_record O u (blv_put (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz k x mz mz) mz v /\ y = blv_isCode u n (ll_return k x) v) \/
+			E. u E. n E. x E. l E. k E. e E. v ((blv_record O u (blv_put (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz x k mz e) (pAdd e n) v /\
 			(blv_args O u e l /\ blv_zeros O u e n)) /\ y = blv_isCode u n (ll_apply x l k) v))"))
 		(def F blv_code ((O C L U N K V class)) wff #"sx_ind (blv_codeRule O C L) (blv_isCode U N K V)")
 		(def F blv_lambdaTypes () class #"yb_types (ll_entry mz mz)")
@@ -159,9 +171,9 @@
 			((i = u1 /\ t = ll_env \/ i = u2 /\ t = ll_cont) \/ (~ i = u1 /\ ~ i = u2) /\ t = ll_value))"))
 		(def F blv_codeBlock ((O W C L U B V class) (dummy a k e w set)) wff
 			(flat #"E. a E. k E. w (pr B a e. C /\ (
-			(pr B (pr blv_lambdaTypes k) e. W /\ blv_record O U (blv_put (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1))))) mz mz a mz mz mz) mz w) /\ blv_code O C L w u2 k V \/
+			(pr B (pr blv_lambdaTypes k) e. W /\ blv_record O U (blv_put (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2))))) mz mz a mz mz mz) mz w) /\ blv_code O C L w u2 k V \/
 			E. e ((pr B (pr (blv_frameTypes (pAdd e (Tb1 u1))) k) e. W /\
-			(blv_record O U (blv_put (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))) mz mz a mz mz mz) e w /\ blv_zeros O U mz e)) /\ blv_code O C L w (pAdd e (Tb1 u1)) k V)))"))
+			(blv_record O U (blv_put (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2))))) mz mz a mz mz mz) e w /\ blv_zeros O U mz e)) /\ blv_code O C L w (pAdd e (Tb1 u1)) k V)))"))
 		(def F blv_codeBlocksRule ((O W C L class) (dummy i y u v w b d set)) class
 			(flat #"relationClass i y (
 			E. u y = pr (pr u mz) u \/
@@ -182,8 +194,8 @@
 			(flat #"E. n E. t E. p E. s E. y E. c E. l E. u E. v E. w E. x E. b E. d (
 			((blv_header O n u2 /\ blv_small n t) /\ (blv_runtime p /\ blv_numbers W c n)) /\
 			((lz_namesOf y /\ (lz_slotsOf l /\ (blv_row l mz s /\ ~ paLT s u8))) /\ (pr mz b e. c /\ A. k (pr k mz e. d <-> E. x pr k x e. W))) /\
-			(blv_blocks O p blv_up blv_runtimeBlocks (blv_at u40 mz) u /\ blv_record O u (blv_put (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1))))) mz mz blv_runtimeBlocks mz mz s) mz v) /\
-			((blv_slots O y l s v w /\ blv_record O w (blv_put (Tb1 (Tb1 u10)) mz mz b mz mz mz) mz x) /\ blv_codeBlocks O W c l d x (blv_at K t)))"))
+			(blv_blocks O p blv_up blv_runtimeBlocks (blv_at u40 mz) u /\ blv_record O u (blv_put (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2))))) mz mz blv_runtimeBlocks mz mz s) mz v) /\
+			((blv_slots O y l s v w /\ blv_record O w (blv_put (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u2))))) mz mz b mz mz mz) mz x) /\ blv_codeBlocks O W c l d x (blv_at K t)))"))
 		(def F blv_bottom ((P class)) class #"pr mz P")
 		(def F blv_objects ((P class)) class #"pr u1 P")
 		(def F blv_lisp ((W class)) class #"pr u2 W")

@@ -57,8 +57,8 @@ run() {
 	got=0
 	cat "$dir/runtime" "$2" | limited "$dir/$1" >"$w/out" 2>"$w/err" || got=$?
 }
-# RECORDS NAME: $w/elf is what the baseline makes of them
-compile() { limited "$dir/baseline" <"$1" >"$w/elf" || fail "$2: refused by the baseline"; }
+# RECORDS NAME: $w/elf is what the baseline makes of them: 5 s for the most records
+compile() { limited_to 1G 60 "$dir/baseline" <"$1" >"$w/elf" || fail "$2: exit $? of the baseline"; }
 # TEXT: refused, with a place in it and a reason
 refused() {
 	run reader "$1"

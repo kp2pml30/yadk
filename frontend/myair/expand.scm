@@ -39,6 +39,10 @@
 					(list 'int_eq '(value same) bit) (list 'int_ltu '(value same) bit)
 					(list 'int_zext '(number value) width) (list 'int_trunc '(number value) width)
 					(list 'int_shl '(number value) (λ (as) (cadr (cadr as)))) (list 'int_lshr '(number value) (λ (as) (cadr (cadr as))))
+					(list 'int_and '(value same) same) (list 'int_or '(value same) same) (list 'int_xor '(value same) same)
+					(list 'int_shlBy '(value same) same) (list 'int_lshrBy '(value same) same) (list 'int_ashrBy '(value same) same)
+					(list 'int_ashr '(number value) (λ (as) (cadr (cadr as)))) (list 'int_lts '(value same) bit) (list 'int_sext '(number value) width)
+					(list 'int_divs '(value same) same) (list 'int_rems '(value same) same)
 					(list 'mem_raw_load '(value number na) octets) (list 'mem_raw_store '(value number stored na) none)
 					(list 'mem_raw_forget '(value value) none)
 					(list 'code_ptr_word '(value) word) (list 'code_ptr_code '(type value) car)
@@ -61,7 +65,7 @@
 		(define tables-of (all-of 'table))
 		(define procedures-of (all-of 'procedure))
 
-		(define words '(let begin local items call return dispatch fill-table if when unless branch loop set jump jump-indirect linux_amd64_exit ref_new get field element size offset mask not addr
+		(define words '(let begin local items call return dispatch fill-table if when unless branch loop set jump jump-indirect linux_amd64_exit ref_new get field element size offset mask not int_not addr
 			invariant + - * << >> = != < > <= >=))
 		# whether NAME has a meaning at the head of a form
 		(define (word-of name g) (cond ((assq name (macros-of g)) "a macro") ((or (memq name words) (assq name ops)) "a word of M-YAIR") (else #f)))
@@ -321,6 +325,13 @@
 					((<=) (negated (λ (v w) (list 'int_ltu w v))))
 					((>=) (negated (λ (v w) (list 'int_ltu v w))))
 					((not) (let ((a (car (n-operands 1)))) (value a 1 #f at sc st (λ (v sc st) (wants-bits a v at sc 1) (no v sc st)))))
+					# all bits the other way round
+					((int_not)
+						(value (car (n-operands 1)) width #f at sc st
+							(λ (v sc st)
+								(let ((w (width-of v at sc)))
+									(check-wide h w at)
+									(literal (- (expt 2 w) 1) w #f at sc st (λ (m sc st) (made (list 'int_xor v m) (bits w) #f bind at sc st k)))))))
 					((const) (let ((as (n-operands 2))) (literal (known-here (cadr as) at sc) (known-here (car as) at sc) bind at sc st k)))
 					# the lowest N bits
 					((mask)
@@ -361,10 +372,16 @@
 				(let ((w (width-of v at sc)))
 					(check-width n at)
 					(if (if (eq? op 'int_zext) (< n w) (> n w)) (complain at (str (strip x) " has " w " bits, which " op " does not make " n)))))
+			(define (check-wide op w at) (if (not (memv w '(32 64))) (complain at (str op " takes words of 32 or 64 bits, not " w))))
 			# what only the numbers in an op can have wrong; AS are its operands, VS what they are here
 			(define (check-op op as vs at sc)
 				(case op
 					((int_zext int_trunc) (check-resize op (car vs) (cadr as) (vector-ref (cadr vs) 0) at sc))
+					((int_and int_or int_xor int_shlBy int_lshrBy int_ashrBy int_ashr int_lts int_divs int_rems)
+						(check-wide op (width-of (vector-ref (cadr vs) 0) at sc) at))
+					((int_sext)
+						(let ((w (width-of (vector-ref (cadr vs) 0) at sc)))
+							(if (not (and (= (car vs) 64) (= w 32))) (complain at (str "int_sext makes 64 bits of 32, not " (car vs) " of " w)))))
 					((mem_raw_load mem_raw_store) (if (not (memv (cadr vs) '(1 8))) (complain at (str "an access has 1 or 8 octets, not " (cadr vs)))))
 					((any-read-octets any-write-octets) (if (not (memv (car vs) '(8 64))) (complain at (str "an access has 8 or 64 bits, not " (car vs)))))
 					(else #t)))
@@ -434,6 +451,7 @@
 						((memq h '(= != < > <= >= not)) (bits 1))
 						((memq h '(field element)) (bits 64))
 						((eq? h 'mask) (first-of (cdr (operands x 2 at))))
+						((eq? h 'int_not) (first-of (operands x 1 at)))
 						((eq? h 'if) (first-of (cdr (operands x 3 at))))
 						((eq? h 'get) (let ((as (operands x 3 at))) (bits (* 8 (caddr (field-of (struct-of (cadr as) at g) (caddr as) at))))))
 						((eq? h 'addr) (let ((t (assq (strip (car (operands x 1 at))) (heads-of g)))) (and t (cons 'code (cdr t)))))

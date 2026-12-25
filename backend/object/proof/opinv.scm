@@ -60,7 +60,9 @@
 							(el-ex '(n1 z1)
 								(el-and
 									(el-or (el-ex '(a1 b1 w1 x1 y1) (el-and (apply el-or (map (λ (_) (no 1 4)) (iota 0 1 7)))))
-										(el-ex '(a1 k1 w1 x1) (el-and (el-or (no 1 4) (no 1 4) (no 1 4) (no 1 4)))))))))
+										(el-ex '(a1 k1 w1 x1) (el-and (el-or (no 1 4) (no 1 4) (no 1 4) (no 1 4))))
+									(el-ex '(a1 b1 w1 x1 y1) (el-and (apply el-or (map (λ (_) (no 1 4)) (iota 0 1 9)))))
+									(el-ex '(a1 k1 w1 x1) (el-and (el-or (no 1 4) (no 1 4)))))))))
 					(object
 						(el-ex '(a1 o1 k1 r1 b1 s1 d1)
 							(el-and
@@ -96,15 +98,15 @@
 
 		(theorem F pub obp_opConstE ((P H M G V H2 M2 E class) (n x set))
 			#"yo_op P (yb_const n x) H M G V H2 M2 E -> (yb_bits n x /\ V = pr (yb_bv n) x) /\ (H2 = H /\ (M2 = M /\ E = mz))"
-			(form-inv 'const (λ (d)
-				`(iand ,(of-form 'const '(n x) '() (λ (lf eq) (lf '(and (yb_bits n x) (= V (pr (yb_bv n) x))) (snd 'anr)))) ,(at d 1)))))
+			(named (form-inv 'const (λ (d)
+				`(iand ,(of-form 'const '(n x) '() (λ (lf eq) (lf '(and (yb_bits n x) (= V (pr (yb_bv n) x))) (snd 'anr)))) ,(at d 1))))))
 		(theorem F pub obp_opAddrE ((P H M G V H2 M2 E class) (b set) (bound s k set))
 			#"yo_op P (yb_addr b) H M G V H2 M2 E -> E. s E. k (pr b (pr s k) e. P /\ V = pr (yb_code s) b) /\ (H2 = H /\ (M2 = M /\ E = mz))"
 			(named (form-inv 'addr (λ (d)
 				`(iand ,(of-form 'addr '(b) '(s k) (λ (lf eq) (lf '(and (wcel (pr b (pr s k)) P) (= V (pr (yb_code s) b))) (snd 'anr)))) ,(at d 1))))))
 		(theorem F pub obp_opEmptyE ((P H M G V H2 M2 E class))
 			#"yo_op P yo_refEmpty H M G V H2 M2 E -> V = pr yo_any (yo_ofObj mz) /\ (H2 = H /\ (M2 = M /\ E = mz))"
-			(form-inv 'empty (λ (d) `(iand ,(snd 'anr) ,(at d 1)))))
+			(named (form-inv 'empty (λ (d) `(iand ,(snd 'anr) ,(at d 1))))))
 		(theorem F pub obp_opToAnyE ((P H M G V H2 M2 E class) (a set) (bound x s b set))
 			#"yo_op P (yo_toAny a) H M G V H2 M2 E -> (E. x (yb_at G a yo_any x /\ V = pr yo_any x) \/ E. s E. b (yb_at G a (yb_code s) b /\ V = pr yo_any (yo_ofCode s b))) /\ (H2 = H /\ (M2 = M /\ E = mz))"
 			(named (form-inv 'toAny (λ (d)
@@ -176,7 +178,7 @@
 										(snd 'anr))))))
 					(iand ,(snd (at d 3)) ,(at d 1)))))))
 		# F of the tag T in the context, and the op
-		(define (class-inv want tag real) (list 'exp (op-inv want tag (λ (d) (list 'Lsyl 'anl (up d))) 'anr real)))
+		(define (class-inv want tag real) (named (list 'exp (op-inv want tag (λ (d) (list 'Lsyl 'anl (up d))) 'anr real))))
 		(theorem F pub obp_opIntE ((P F H M G V H2 M2 E X class))
 			#"F = pr u1 X -> yo_op P F H M G V H2 M2 E -> yb_int F G V /\ (H2 = H /\ (M2 = M /\ E = mz))"
 			(class-inv 'int 1 (λ (d) `(iand anr ,(at d 1)))))

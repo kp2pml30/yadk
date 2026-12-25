@@ -5,6 +5,7 @@
 		(core mm1)
 		(only (logic nat peano logic cong) congr-lemmas)
 		(frontend sx baseline proof tac)
+		(only (backend object proof tac) named)
 		(only (backend object proof opinv) el-ex el-and el-or leaf inj)
 		(prefix (only (logic word lia) F) logic/word/lia:)
 		(prefix (only (backend amd64-bootstrap proof eff) F) backend/amd64-bootstrap/proof/eff:)
@@ -40,9 +41,11 @@
 							(leaf
 								(if (= k want) (arm)
 									`(xTag ,(num want) ,(num k) ,(ne want k) ,same ,(snd (inj (num 1) (op-set want) (num 1) (op-set k) (fst 'anr)))))))))
-				(el-ex '(n1 z1) (el-and (el-or
+				(named (el-ex '(n1 z1) (el-and (el-or
 					(el-ex '(a1 b1 w1 x1 y1) (el-and (el-or (case 0) (case 1) (case 2) (case 3) (case 8) (case 9) (case 10))))
-					(el-ex '(a1 k1 w1 x1) (el-and (el-or (case 4) (case 5) (case 6) (case 7)))))))))
+					(el-ex '(a1 k1 w1 x1) (el-and (el-or (case 4) (case 5) (case 6) (case 7))))
+					(el-ex '(a1 b1 w1 x1 y1) (el-and (apply el-or (map case (iota 11 1 20)))))
+					(el-ex '(a1 k1 w1 x1) (el-and (el-or (case 20) (case 21))))))))))
 		# the names of the operands of the case, by F = G of the tag K
 		(define (operands k)
 			(let ((q (inj V V V V (snd (inj (num k) `(xSetP ,V ,V) (num k) `(xSetP ,V ,V)
@@ -124,7 +127,7 @@
 		(theorem F skvIntI ((F G N class) (z set) (hN #"xSet N")) #"yb_bits N z /\ (yb_int2 F G N z \/ yb_int1 F G N z) -> yb_int F G (pr (yb_bv N) z)"
 			(put-names '() `((n1 hN) (z1 ,V))
 				(λ (lf eq)
-					`(iand (iand ,(eq #f '(pr (yb_bv n1) z1)) ,(lf '(yb_bits n1 z1) 'anl)) ,(lf '(or (yb_int2 F G n1 z1) (yb_int1 F G n1 z1)) 'anr)))))
+					`(iand (iand ,(eq #f '(pr (yb_bv n1) z1)) ,(lf '(yb_bits n1 z1) 'anl)) (orld (orld ,(lf '(or (yb_int2 F G n1 z1) (yb_int1 F G n1 z1)) 'anr)))))))
 		# The op at sets, by its result R in the context of the known operands and the result: INTRO shows the outcome
 		(define (int-op-of arm width intro only)
 			`(!! skvIntOp v i n e mEqId

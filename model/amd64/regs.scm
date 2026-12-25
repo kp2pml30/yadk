@@ -9,10 +9,14 @@
 		(def F cpu_x0B () class #"Tb1 (Tb1 (Tb0 u1))")
 		(def F cpu_x23 () class #"Tb1 (Tb1 (Tb0 (Tb0 (Tb0 u1))))")
 		(def F cpu_x25 () class #"Tb1 (Tb0 (Tb1 (Tb0 (Tb0 u1))))")
+		(def F cpu_x33 () class #"Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1))))")
 		(def F cpu_x43 () class #"Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 u1)))))")
+		(def F cpu_x63 () class #"Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))")
 		(def F cpu_x8D () class #"Tb1 (Tb0 (Tb1 (Tb1 u8)))")
+		(def F cpu_x99 () class #"Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u4))))")
 		(def F cpu_x9C () class #"Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u4))))")
 		(def F cpu_xAF () class #"Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))")
+		(def F cpu_xD3 () class #"Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))))")
 		(def F cpu_xE1 () class #"Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))))")
 		(def F cpu_xE9 () class #"Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1))))))")
 		(def F cpu_xF7 () class #"Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1))))))")
@@ -58,5 +62,27 @@
 			#"E. g E. b E. h E. l (((a64_at V P u1 cpu_xF7 /\ cpu_two V P u2 cpu_xC0 g b) /\ (N = pAdd P (Tb1 u1) /\ K2 = K)) /\ (((x_word h /\ x_word l) /\ E. t (a64_arith R t x_rax l /\ x_movEffect t S x_rdx h)) /\ (g = u4 /\ pMul (x_reg R x_rax) (x_reg R b) = pAdd (pMul h word_mod64) l \/ g = Tb0 (Tb1 u1) /\ (paLT h (x_reg R b) /\ pAdd (pMul (x_reg R x_rdx) word_mod64) (x_reg R x_rax) = pAdd (pMul l (x_reg R b)) h))))")
 		(def F cpu_signed ((V P R K N S K2 class) (dummy b d set)) wff
 			#"E. b (((a64_at V P mz x_escape /\ cpu_less (x_reg R x_flags) b) /\ K2 = K) /\ ((a64_at V P u1 cpu_x9C /\ a64_at V P u2 cpu_xC0) /\ (N = pAdd P (Tb1 u1) /\ cpu_low8 R S x_rax b) \/ (a64_at V P u1 cpu_x8D /\ S = R) /\ E. d (cpu_imm V P u2 u4 d /\ (b = mz /\ N = a64_wrap (pAdd (pAdd P (Tb0 (Tb1 u1))) d) \/ b = u1 /\ N = pAdd P (Tb0 (Tb1 u1))))))")
+		(def F cpu_bitXor ((X Y Z class) (dummy k a b c set)) wff
+			#"x_word Z /\ A. k (pNat k -> paLT k u40 -> E. a E. b E. c (((a64_bit a /\ a64_bit b) /\ pAdd c (pMul u2 (pMul a b)) = pAdd a b) /\ ((cpu_bit X (a64_pow2 k) a /\ cpu_bit Y (a64_pow2 k) b) /\ cpu_bit Z (a64_pow2 k) c)))")
+		(def F cpu_neg ((X class)) wff #"~ paLT X u8000000000000000")
+		(def F cpu_sar ((X C Y class) (dummy t u v set)) wff
+			#"E. t E. u E. v (((pNat v /\ (pNat t /\ paLT t (a64_pow2 C))) /\ u = pAdd (pMul v (a64_pow2 C)) t) /\ (~ cpu_neg X /\ (X = u /\ Y = v) \/ cpu_neg X /\ (ms (pAdd X u) = word_mod64 /\ ms (pAdd Y v) = word_mod64)))")
+		(def F cpu_abs ((X H C class)) wff #"paLT X H /\ C = X \/ ~ paLT X H /\ (pNat C /\ pAdd X C = pAdd H H)")
+		(def F cpu_fits ((P wff) (V Z class)) wff
+			#"~ P /\ (paLT V u8000000000000000 /\ Z = V) \/ P /\ (~ paLT u8000000000000000 V /\ (x_word Z /\ a64_wrap (pAdd V Z) = mz))")
+		(def F cpu_regXor ((V P R K N S K2 class) (dummy j b y set)) wff
+			#"E. j E. b E. y ((a64_at V P u1 cpu_x33 /\ cpu_two V P u2 cpu_xC0 j b) /\ ((cpu_bitXor (x_reg R j) (x_reg R b) y /\ a64_arith R S j y) /\ (N = pAdd P (Tb1 u1) /\ K2 = K)))")
+		(def F cpu_regSar ((V P R K N S K2 class) (dummy b c y set)) wff
+			#"E. b E. c E. y (((a64_at V P u1 cpu_xC1 /\ cpu_two V P u2 cpu_xC0 (Tb1 (Tb1 u1)) b) /\ (a64_at V P (Tb1 u1) c /\ paLT c u40)) /\ ((cpu_sar (x_reg R b) c y /\ a64_arith R S b y) /\ (N = pAdd P u4 /\ K2 = K)))")
+		(def F cpu_regShiftCl ((V P R K N S K2 class) (dummy g b c y t set)) wff
+			#"E. g E. b E. c E. y (((a64_at V P u1 cpu_xD3 /\ cpu_two V P u2 cpu_xC0 g b) /\ (pNat c /\ paRem (x_reg R x_rcx) u40 c)) /\ (((N = pAdd P (Tb1 u1) /\ K2 = K) /\ (c = mz /\ S = R \/ ~ c = mz /\ a64_arith R S b y)) /\ (g = u4 /\ y = a64_wrap (pMul (x_reg R b) (a64_pow2 c)) \/ g = Tb1 u2 /\ E. t ((pNat y /\ (pNat t /\ paLT t (a64_pow2 c))) /\ x_reg R b = pAdd (pMul y (a64_pow2 c)) t) \/ g = Tb1 (Tb1 u1) /\ cpu_sar (x_reg R b) c y)))")
+		(def F cpu_regSx ((V P R K N S K2 class) (dummy j b t x set)) wff
+			#"E. j E. b E. t E. x ((a64_at V P u1 cpu_x63 /\ cpu_two V P u2 cpu_xC0 j b) /\ (((pNat t /\ paRem (x_reg R b) u100000000 t) /\ (cpu_sx t u80000000 x /\ x_movEffect R S j x)) /\ (N = pAdd P (Tb1 u1) /\ K2 = K)))")
+		(def F cpu_cqo ((V P R K N S K2 class) (dummy y set)) wff
+			#"E. y ((a64_at V P mz x_rexW /\ a64_at V P u1 cpu_x99) /\ (((~ cpu_neg (x_reg R x_rax) /\ y = mz \/ cpu_neg (x_reg R x_rax) /\ ms y = word_mod64) /\ x_movEffect R S x_rdx y) /\ (N = pAdd P u2 /\ K2 = K)))")
+		(def F cpu_regIdiv ((V P R K N S K2 class) (dummy b m d q r h l t set)) wff
+			#"E. b E. m E. d E. q E. r E. h E. l (((a64_at V P u1 cpu_xF7 /\ cpu_two V P u2 cpu_xC0 (Tb1 (Tb1 u1)) b) /\ (N = pAdd P (Tb1 u1) /\ K2 = K)) /\ (((cpu_abs (pAdd (pMul (x_reg R x_rdx) word_mod64) (x_reg R x_rax)) (pMul u8000000000000000 word_mod64) m /\ cpu_abs (x_reg R b) u8000000000000000 d) /\ ((pNat q /\ (pNat r /\ paLT r d)) /\ m = pAdd (pMul q d) r)) /\ ((cpu_fits (~ (cpu_neg (x_reg R x_rdx) <-> cpu_neg (x_reg R b))) q l /\ cpu_fits (cpu_neg (x_reg R x_rdx)) r h) /\ E. t (a64_arith R t x_rax l /\ x_movEffect t S x_rdx h))))")
+		(def F cpu_regMore ((V P R K N S K2 class)) wff
+			#"(cpu_regXor V P R K N S K2 \/ (cpu_regSar V P R K N S K2 \/ cpu_regShiftCl V P R K N S K2)) \/ (cpu_regSx V P R K N S K2 \/ (cpu_cqo V P R K N S K2 \/ cpu_regIdiv V P R K N S K2))")
 		(def F cpu_reg ((V P R K N S K2 class)) wff
-			#"(((cpu_regReg V P R K N S K2 \/ cpu_regCell V P R K N S K2) \/ (cpu_regImm V P R K N S K2 \/ cpu_regAt V P R K N S K2)) \/ ((cpu_regOctet V P R K N S K2 \/ cpu_regShift V P R K N S K2) \/ ((cpu_regLow V P R K N S K2 \/ cpu_regWord V P R K N S K2) \/ cpu_jmp V P R K N S K2))) \/ ((cpu_regMul V P R K N S K2 \/ cpu_regWide V P R K N S K2) \/ cpu_signed V P R K N S K2)")))
+			#"(((cpu_regReg V P R K N S K2 \/ cpu_regCell V P R K N S K2) \/ (cpu_regImm V P R K N S K2 \/ cpu_regAt V P R K N S K2)) \/ ((cpu_regOctet V P R K N S K2 \/ cpu_regShift V P R K N S K2) \/ ((cpu_regLow V P R K N S K2 \/ cpu_regWord V P R K N S K2) \/ cpu_jmp V P R K N S K2))) \/ ((cpu_regMul V P R K N S K2 \/ cpu_regWide V P R K N S K2) \/ cpu_signed V P R K N S K2) \/ cpu_regMore V P R K N S K2")))

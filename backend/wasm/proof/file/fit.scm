@@ -64,7 +64,8 @@
 			`((wGet "paLT (natv A) u1000" 4096) (wSet "paLT (natv A) u1000" 4096) (wConst "paLT (natv A) word_mod64" pow) (wConst32 "paLT (natv A) u80000000" #x80000000)
 				(wLoad32 "paLT (natv A) u100000000" #x100000000) (wStore32 "paLT (natv A) u100000000" #x100000000) (wCall "paLT (natv A) u100000000" call)
 				(wTail "paLT (natv A) u100000000" #f) (wTailInd "paLT (pAdd u2 (natv A)) u100000000" #f)))
-		(define plain '(wAdd wSub wShl wShr wMul wDivu wRemu wEq wLtu wEqz32 wWrap wExtend wLoad wLoad8 wStore wStore8 wGrow))
+		(define plain '(wAdd wSub wShl wShr wMul wDivu wRemu wEq wLtu wEqz32 wWrap wExtend
+			wAnd wOr wXor wSar wLts wDivs wRems wShl32 wShr32 wSar32 wLts32 wDivs32 wRems32 wLoad wLoad8 wStore wStore8 wGrow))
 		(define tests '(((wGet wSet) (wConst) (wConst32)) ((wLoad32 wStore32 wCall wTail) (wTailInd))))
 		(define (fits-at c bound)
 			(lets ((leaf (λ (t) (if (eq? c t) `(exp (Lsyl ,bound (Lsyl anl anl))) `(exp (sylc absurd (mtbird (Lsyl Teqeq1 ,head) ,(ne c t)) anr)))))
@@ -101,8 +102,7 @@
 			`(!! sx_isWInsInd a ,@(map (λ (c)
 				(let ((set (sym-of "sx_" c "_set")) (th (sym-of name c)))
 					(if (assq c with-arg) `(sylc (!! sx_abI w u ,cg) (Lsyl ,set sx_indSet) ,th) `(ax_mp ,th (ax_mp ,set (!! sx_abI w u ,cg))))))
-				'(wAdd wSub wShl wShr wMul wDivu wRemu wEq wLtu wEqz32 wWrap wExtend wLoad wLoad8 wStore wStore8 wGrow
-					wGet wSet wConst wConst32 wLoad32 wStore32 wCall wTail wTailInd))))
+				(append plain '(wGet wSet wConst wConst32 wLoad32 wStore32 wCall wTail wTailInd)))))
 		(define (by-cases cg name) `(Lsyl (!! sx_abE w u ,cg) ,(cases cg name)))
 		(define ctx2 "sx_isNat A -> ")
 		(theorem F bwk_effCall ((A S class)) #"sx_isNat A -> ~ bw_effect (sx_wCall A) S = sx_wNo -> paLT (natv A) u100000000"

@@ -12,7 +12,7 @@
 		(define (ih cg k) `(Lsyl (!! sx_abE v w ,cg) (Lsyl sx_elOf ,(at k 3))))
 		# the ops in the order of their induction, with the numbers of their arguments
 		(define op-forms '(("Const" 2) ("Addr" 1) ("Add" 3) ("Sub" 3) ("Eq" 2) ("Ltu" 2) ("Zext" 2) ("Trunc" 2) ("Shl" 3) ("Lshr" 2)
-			("Mul" 3) ("Divu" 2) ("Remu" 2) ("Word" 1) ("Code" 2) ("Load" 2) ("Store" 3) ("Forget" 2) ("Read" 3) ("Write" 3) ("Mmap" 1) ("FdRead" 3) ("FdWrite" 3)))
+			("Mul" 3) ("Divu" 2) ("Remu" 2) ("And" 2) ("Or" 2) ("Xor" 2) ("ShlBy" 3) ("LshrBy" 3) ("AshrBy" 3) ("Ashr" 3) ("Lts" 3) ("Sext" 2) ("Divs" 3) ("Rems" 3) ("Word" 1) ("Code" 2) ("Load" 2) ("Store" 3) ("Forget" 2) ("Read" 3) ("Write" 3) ("Mmap" 1) ("FdRead" 3) ("FdWrite" 3)))
 		# those that `ab_fits_op` refuses
 		(define refused '("FdRead" "FdWrite"))
 		# sx_isBOp F -> G -> P F, where IS says that a definition is G -> P F, CG is the congruence of that definition, which keeps

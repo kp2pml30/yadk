@@ -7,12 +7,14 @@
 		(only (backend amd64-baseline proof tac) by-op)
 		(only (backend amd64-baseline proof silent) call inversion)
 		(prefix (only (backend amd64-baseline proof opnames) F) backend/amd64-baseline/proof/opnames:)
-		(prefix (only (backend amd64-baseline proof silent) F) backend/amd64-baseline/proof/silent:))
+		(prefix (only (backend amd64-baseline proof silent) F) backend/amd64-baseline/proof/silent:)
+		(prefix (only (backend amd64-baseline proof letwide) F) backend/amd64-baseline/proof/letwide:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/oplets"))
 		(import-unit F backend/amd64-baseline/proof/opnames:F)
 		(import-unit F backend/amd64-baseline/proof/silent:F)
+		(import-unit F backend/amd64-baseline/proof/letwide:F)
 		# the op is a system call, or at STEP it has no value, or it has REST
 		(define (split name types step rest)
 			(let ((h (call name)))

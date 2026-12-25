@@ -1,0 +1,18 @@
+import "records.mm0";
+import "../../object/proof/zeros.mm0";
+--| A program with its octets: `blv_spells` holds for something. The program has 1 block and ends with the status 3
+def bls_program: class = $ yb_set mz mz (pr mz (yb_let u1 (yb_const u40 (Tb1 u1)) (linux_amd64_exit u1))) $;
+--| `M` with the number `X` in the 8 octets at `A`
+def bls_put (M A X: class): class = $ seq_write M A (mem_raw_le u8 X) u8 $;
+--| 4 times 8 words: the header, the block, the constant and the exit. Each word that isn't 0 has a line
+def bls_octets: class = $
+  bls_put (bls_put (bls_put (bls_put (bls_put (bls_put (bls_put (bls_put (seq_rep mz u100)
+    mz u1)
+    u8 u1)
+    u80 u1)
+    (Tb0 (Tb0 (Tb0 (Tb1 u8)))) u40)
+    (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4))))) u1)
+    (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u2)))))) (Tb1 u1))
+    (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) (Tb0 (Tb1 (Tb1 u2))))
+    (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))))) u1 $;
+theorem bls_spells: $ blv_spells bls_octets u100 mz bls_program $;
