@@ -11,6 +11,7 @@ def lrt_kept (M N R C I J: class) (.k .l .x: set): wff =
 def lrt_blank (M R I: class) (.l: set): wff = $ A. l (lrt_part l -> lrt_slot M R I l mz) $;
 --| `W` has a pair for each step: its word, from `mz` on with a digit behind it for each step from the root, and its index
 def lrt_has (W X: class) (.q: set): wff = $ E. q pr X q e. W $;
+def lrt_lacks (W X: class): wff = $ ~ lrt_has W X $;
 def lrt_below (W C: class) (.w .i: set): wff = $ A. w A. i (pr w i e. W -> pNat i /\ paLT i C) $;
 def lrt_once (W: class) (.w .i .k: set): wff = $ A. w A. i A. k (pr w i e. W /\ pr w k e. W -> i = k) $;
 def lrt_sole (W: class) (.v .w .i: set): wff = $ A. v A. w A. i (pr v i e. W /\ pr w i e. W -> v = w) $;
@@ -19,11 +20,11 @@ def lrt_behind (W: class) (.w .j .q: set): wff = $ A. w A. j A. q (pr (pr w j) q
 def lrt_words (W Y: class) (.w .k: set): wff = $ A. w A. k (pr w k e. Y -> lrt_has W w) $;
 --| The link `J` of the step `I` with the word `V` leads to the step of the word with the digit `J` behind it, or is 0 where there is none
 def lrt_way (M R W V I J: class) (.q: set): wff =
-  $ E. q (lrt_slot M R I J (lrt_at R q) /\ pr (pr V J) q e. W) \/ (lrt_slot M R I J mz /\ ~ lrt_has W (pr V J)) $;
+  $ E. q (lrt_slot M R I J (lrt_at R q) /\ pr (pr V J) q e. W) \/ (lrt_slot M R I J mz /\ lrt_lacks W (pr V J)) $;
 def lrt_ways (M R W: class) (.w .i .j: set): wff = $ A. w A. i A. j (pr w i e. W /\ lrt_digit j -> lrt_way M R W w i j) $;
 --| The last word of a step is 1 more than the number of its word, or 0 where that has none
 def lrt_number (M R Y V I: class) (.k: set): wff =
-  $ E. k (lrt_slot M R I u4 (ms k) /\ pr V k e. Y) \/ (lrt_slot M R I u4 mz /\ ~ lrt_has Y V) $;
+  $ E. k (lrt_slot M R I u4 (ms k) /\ pr V k e. Y) \/ (lrt_slot M R I u4 mz /\ lrt_lacks Y V) $;
 def lrt_numbers (M R W Y: class) (.w .i: set): wff = $ A. w A. i (pr w i e. W -> lrt_number M R Y w i) $;
 def lrt_shape (W C: class): wff = $ pr mz mz e. W /\ ((lrt_below W C /\ lrt_behind W) /\ (lrt_once W /\ lrt_sole W)) $;
 def lrt_named (W Y D: class): wff = $ (lrt_below Y D /\ lrt_words W Y) /\ (lrt_once Y /\ lrt_sole Y) $;
@@ -34,4 +35,8 @@ def lrt_tree (M R C W Y D: class): wff =
 def lrt_step (R W V X: class) (.q: set): wff = $ E. q (X = lrt_at R q /\ pr V q e. W) $;
 --| Along a link: it is 0 and there is no such step, or it leads to that step
 theorem lrt_along (M R C W Y D X: class) (w i j: set): $ (lrt_tree M R C W Y D /\ (pr w i e. W /\ lrt_digit j)) /\ lrt_slot M R i j X ->
-  (X = mz /\ ~ lrt_has W (pr w j)) \/ (~ X = mz /\ lrt_step R W (pr w j) X) $;
+  (X = mz /\ lrt_lacks W (pr w j)) \/ (~ X = mz /\ lrt_step R W (pr w j) X) $;
+--| Reading the number of a word
+def lrt_numbered (Y V X: class) (.k: set): wff = $ E. k (X = ms k /\ pr V k e. Y) $;
+theorem lrt_reading (M R C W Y D X: class) (w i: set): $ (lrt_tree M R C W Y D /\ pr w i e. W) /\ lrt_slot M R i u4 X ->
+  (X = mz /\ lrt_lacks Y w) \/ (~ X = mz /\ lrt_numbered Y w X) $;
