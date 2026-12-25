@@ -124,6 +124,7 @@
 		(sets "l-variable" n (λ (z) (record 69 0 z 0 5 0 0))) (sets "l-outwards" (quotient n 8) (λ (z) (record-of (copies 40 0) 69 0 z 0 5 0 0)))
 		(sets "l-is-false" n (λ (z) (record 70 0 z 1 0 0 0)))
 		(sets "l-closure" few (λ (z) (record-of (copies z 0) 71 0 z 28 0 0 2)))
+		(sets "l-bind" few (λ (z) (record-of (copies z 0) 78 0 z 0 1 0 0)))
 		(sets "l-frame" few (λ (z) (record-of (append (copies 9 1) (copies z 0)) 74 0 z 28 0 0 9)))
 		(sets "l-group" few (λ (z) (all (record-of (copies z 0) 72 0 z 0 0 0 1) (record-of (copies (+ z 1) 0) 73 0 0 28 z 1 2))))
 		(bodies "l-return" n (all (record 62 0 0 29 0 0 0) leave))

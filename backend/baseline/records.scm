@@ -11,7 +11,7 @@
 (define names
 	(append bottom (append object (append '("empty" "get" "set" "get-octets" "put-octets" "new" "" "" "")
 		'("start" "lambda-block" "frame-block" "word" "two" "octets" "enter" "constant" "variable" "is-false" "closure" "group" "lambda" "frame" "branch"
-			"return" "apply")))))
+			"return" "apply" "bind")))))
 (define blocks '(0 26 61 62 63))
 (define (number n) (if (= n (expt 2 63)) "any" (number->string n 10)))
 (define (shown r)

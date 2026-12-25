@@ -1,4 +1,5 @@
-# A program of the Lisp's dialect (../../../frontend/lisp/push/datum.scm) as records of rank 2, behind the runtime's blocks as those of rank 1
+# A program of the Lisp's dialect (../../../frontend/lisp/push/datum.scm) as records of rank 2, behind the runtime's blocks as those of rank 1.
+# It may also have the op `(loBind G X)`, which the dialect in SX has not: the environment G with the value X around it
 (define-library (backend baseline tests dialect)
 	(import (owl toplevel) (bootstrap sx lang sx) (only (frontend sx source eval) from-list) (backend baseline tests records))
 	(export dialect-records-of flat)
@@ -68,6 +69,7 @@
 							((loVar) (record 69 0 z (of 1) (of 3) 0 0 (zeros (of 2)) k))
 							((loIsFalse) (record 70 0 z (of 1) 0 0 0 '() k))
 							((loClosure) (record 71 0 z (place (of 2)) (of 3) 0 (takes (cadr o)) (zeros n) k))
+							((loBind) (record 78 0 z (of 1) (of 2) 0 0 (zeros n) k))
 							((loRec)
 								(let ((ls (from-list (cadr o))))
 									(record 72 0 z (of 2) 0 0 (length ls) (zeros n)

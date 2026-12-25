@@ -70,7 +70,7 @@
 		(define (pick s n) (values (modulo (quotient s (expt 2 33)) n) (next s)))
 		(define (choose s l) (lets ((i s (pick s (length l)))) (values (list-ref l i) s)))
 		(define odd-words
-			(list 0 1 2 3 7 12 13 22 23 25 26 51 57 58 59 61 63 64 65 77 78 82 255 4085 4086 4092 4093 4095 4096 #x7FFFFFF #x8000000 #x7FFFFFFF #x80000000 #xFFFFFFFF #x100000000
+			(list 0 1 2 3 7 12 13 22 23 25 26 51 57 58 59 61 63 64 65 77 78 79 83 255 4085 4086 4092 4093 4095 4096 #x7FFFFFF #x8000000 #x7FFFFFFF #x80000000 #xFFFFFFFF #x100000000
 				#x2000000000000000 #x7FFFFFFFFFFFFFFF #x8000000000000000 #xFFFFFFFFFFFFFFFF))
 		# L with another word in 1 field of a record from the number FIRST on
 		(define (odd-field l first s)
