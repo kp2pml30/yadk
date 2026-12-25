@@ -1,0 +1,9 @@
+import "mmaps.mm0";
+import "pages.mm0";
+--| The state at the memory.grow, for the let of the op `O` with the name `N` of the octets
+theorem bwd_growI (P F X O J N: class) (a b m g k l r c q: set):
+  $ (bwd_atLet P b m g O X J k l r /\ ((sxd_op O = linux_amd64_mmap N /\ (yb_at g N (yb_bv u40) c /\ paLT c u100000000)) /\
+      ((yb_bits u20 q /\ ~ paLT (pMul q u10000) c) /\ a = bwd_growing F k (bw_body J) l r X q))) /\
+      ((ws_isSet O /\ ws_isSet X) /\ (ws_isSet J /\ ws_isSet N)) -> bwd_atGrow P F a b $;
+--| The induction over a body at a let of an mmap
+theorem bwd_letGrow (M P F X O J: class): $ bwd_ofImage M P F /\ sx_head O = sym_bMmap -> bwd_bodyOk M P F J -> bwd_bodyOk M P F (sx_bLet X O J) $;
