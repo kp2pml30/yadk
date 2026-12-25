@@ -6,6 +6,7 @@
 #   (load B C V)              the word C octets behind B is V; a new name V is a word
 #   (here K)                  K octets go to O, which `pos` says
 #   (name Y Q)                Q is the place of the name Y     (fact KEY V TEXT)   what the op KEY gives, by TEXT; without TEXT it is an equality of itself
+#   (in READY STRUCT)         A has the struct STRUCT, not `arena`: its fields are "STRUCT_FIELD", and `here`, `name` and `out` are not for it
 # and CHANGES is (out K SPAN ..), K octets of O, `pos` and the spans (B F T); (span B F T); (spans SPAN ..); or (none). ENDS has what is known at the end besides `blm_same`:
 #   (load B C TEXT), or (low C N TEXT LEMMA NATS): the N octets C behind O are those of TEXT, by LEMMA from the numbers NATS, or #false if TEXT is the word
 # The theorem NAME is of the shape of `contract` in common.scm; (needs ITEMS KEYED) puts proofs, each (ITEM-OR-ITS-HEAD . PROOF), in the order of GIVEN
@@ -56,6 +57,7 @@
 				((apart) (str "blm_apart (pAdd " (name-text (x 1)) " " (number-text (offset-of (x 2))) ") (pAdd " (name-text (x 1)) " " (number-text (offset-of (x 3))) ") (pAdd "
 					(name-text (x 4)) " " (number-text (offset-of (x 5))) ") (pAdd " (name-text (x 4)) " " (number-text (offset-of (x 6))) ")"))
 				((name) (str "cgr_sum (pAdd A blf_places) (pAdd mz (pMul u10 " (name-text (x 1)) ")) " (name-text (x 2))))
+				((in) #false)
 				((fact) (if (pair? (cdddr i)) (x 3) #false))
 				(else (error "ways: not an item" i))))
 		(define (texted items) (filter text-of (spread items)))
@@ -121,6 +123,7 @@
 					(conj-term (cons '(blm_same x x m) (map end-term ends)))
 					(λ (ask) (foldr (λ (p r) (if r `(iand ,p ,r) p)) #false (cons (ask 'same) (map (end-proof ask) ends)))))
 				(list
+					(list 'in (let ((i (find (λ (i) (eq? (car i) 'in)) items))) (if i (cdr i) '())))
 					(list 'params (map plain params)) (list 'changes changes-text) (list 'through through) (list 'bases bases) (list 'values values)
 					(list 'loads (map (λ (i) (list (arg i 1) (offset-of (arg i 2)) (plain (arg i 3)) (proof-of i))) (of 'load)))
 					(list 'subs (zip (λ (s i) (list (car s) (offset-of (cadr s)) (offset-of (caddr s)) `(La1i ,(allowed i)))) spans (iota 0 1 (length spans))))

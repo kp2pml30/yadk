@@ -1,5 +1,5 @@
-# Written by backend/baseline/tests/blocks.scm: the numbers of the source of the compiler, each (NAME . NUMBER), its table of rows,
-# each (OP . BLOCK), and its blocks, the macros expanded, each (NAME NUMBER TYPES BODY)
+# Written by backend/baseline/tests/blocks.scm: the numbers of the source of the compiler, each (NAME . NUMBER), the rows of its
+# tables, each (TABLE NUMBER . BLOCK), and its blocks, the macros expanded, each (NAME NUMBER TYPES BODY)
 (define-library (backend baseline proof code)
 	(import (owl toplevel))
 	(export baseline-numbers baseline-rows baseline-code)
@@ -19,50 +19,55 @@
 . 4096) ("blc_cell" . 0) ("blc_register" . 1) ("blc_constant" . 2) ("blc_label" . 3) ("blc_flag" . 258) ("blc_bad-input" . 1)
 ("blc_bad-rank" . 2) ("blc_bad-order" . 3) ("blc_bad-block" . 4) ("blc_bad-name" . 5) ("blc_bad-width" . 6) ("blc_bad-list" . 7)
 ("blc_bad-number" . 8) ("blc_too-long" . 9) ("blc_full" . 10) ("blc_not-zero" . 11) ("blc_in-n" . 1) ("blc_in-e" . 2) ("blc_in-a" . 4)
-("blc_in-b" . 8) ("blc_in-c" . 16) ("blc_in-d" . 32) ("blc_in-v" . 64) ("blc_block-b" . 136) ("blc_blocks-cd" . 304) ("blc_cells" .
-268435456) ("blc_most" . 264241152) ("blc_head-size" . 186) ("blc_run-no-memory" . 1) ("blc_run-enter" . 2) ("blc_run-apply" . 6)
-("blc_run-return" . 26) ("blc_run-slots" . 8) ("blc_heap" . 1099511627776) ("blc_scratch" . 4095) ("blc_other" . 0) ("blc_object" . 1)
-("blc_number" . 2) ("blc_size_header" . 64) ("blf_header_version" . 0) ("blf_header_blocks" . 8) ("blf_header_rank" . 16) ("blf_header_to"
-. 24) ("blf_header_pad" . 32) ("blc_size_record" . 64) ("blf_record_op" . 0) ("blf_record_n" . 8) ("blf_record_e" . 16) ("blf_record_a" .
-24) ("blf_record_b" . 32) ("blf_record_c" . 40) ("blf_record_d" . 48) ("blf_record_v" . 56) ("blc_size_work" . 128) ("blf_work_op" . 0)
-("blf_work_n" . 8) ("blf_work_e" . 16) ("blf_work_a" . 24) ("blf_work_b" . 32) ("blf_work_c" . 40) ("blf_work_d" . 48) ("blf_work_v" . 56)
-("blf_work_front" . 64) ("blf_work_fronts" . 72) ("blf_work_list" . 96) ("blf_work_shift" . 104) ("blf_work_pad" . 112) ("blc_size_place"
-. 16) ("blf_place_what" . 0) ("blf_place_value" . 8) ("blc_size_change" . 24) ("blf_change_place" . 0) ("blf_change_what" . 8)
-("blf_change_value" . 16) ("blc_size_word" . 8) ("blf_word_it" . 0) ("blc_size_branch" . 144) ("blf_branch_mark" . 0) ("blf_branch_gen" .
-8) ("blf_branch_scope" . 16) ("blf_branch_wide" . 24) ("blf_branch_quad" . 32) ("blf_branch_fused" . 40) ("blf_branch_ring" . 48)
-("blc_size_arena" . 208144) ("blf_stop" . 0) ("blf_next" . 8) ("blf_item" . 16) ("blf_current" . 24) ("blf_records" . 152) ("blf_rank" .
-160) ("blf_lowest" . 168) ("blf_ops" . 176) ("blf_final" . 184) ("blf_top" . 192) ("blf_stack" . 200) ("blf_blocks" . 8392)
-("blf_blocks-end" . 8400) ("blf_block-count" . 8408) ("blf_blocks-seen" . 8416) ("blf_shift" . 8424) ("blf_given" . 8432) ("blf_stage" .
-8440) ("blf_slot" . 8448) ("blf_slots" . 8456) ("blf_lambda" . 8464) ("blf_lambda-end" . 8472) ("blf_body" . 8480) ("blf_last-block" .
-8488) ("blf_gen" . 8496) ("blf_scope" . 8504) ("blf_wide" . 8512) ("blf_opens" . 8520) ("blf_open" . 8528) ("blf_opens-end" . 8536)
-("blf_change" . 8544) ("blf_changes-end" . 8552) ("blf_out" . 8560) ("blf_pos" . 8568) ("blf_out-end" . 8576) ("blf_bias" . 8584)
-("blf_longest" . 8592) ("blf_held" . 8600) ("blf_held-x" . 8608) ("blf_held-y" . 8616) ("blf_held-z" . 8624) ("blf_order" . 8632)
-("blf_head" . 8728) ("blf_ring" . 8736) ("blf_spare" . 8832) ("blf_count" . 8928) ("blf_late-count" . 8936) ("blf_moves" . 8944)
-("blf_late" . 9040) ("blf_reads" . 9136) ("blf_rows" . 9264) ("blf_used" . 9920) ("blf_head-frame" . 10544) ("blf_emit-label-frame" .
-10608) ("blf_emit-constant-frame" . 10672) ("blf_assign-frame" . 10736) ("blf_fetch-frame" . 10800) ("blf_move-frame" . 10864)
-("blf_alu-frame" . 10928) ("blf_narrow-frame" . 10992) ("blf_evict-frame" . 11056) ("blf_take-frame" . 11120) ("blf_given-frame" . 11184)
-("blf_free-frame" . 11248) ("blf_compare-frame" . 11312) ("blf_arguments-frame" . 11376) ("blf_args" . 11504) ("blf_numbers" . 11536)
-("blf_types" . 44304) ("blf_places" . 77072) ("blf_known" . 142608) ("blc_size_elf" . 192) ("blf_elf_magic" . 0) ("blf_elf_zero" . 8)
-("blf_elf_kind" . 16) ("blf_elf_entry" . 24) ("blf_elf_segments" . 32) ("blf_elf_sections" . 40) ("blf_elf_flags" . 48) ("blf_elf_counts"
-. 56) ("blf_elf_code-flags" . 64) ("blf_elf_code-from" . 72) ("blf_elf_code-at" . 80) ("blf_elf_code-at-too" . 88) ("blf_elf_code-size" .
-96) ("blf_elf_code-size-too" . 104) ("blf_elf_code-align" . 112) ("blf_elf_cells-flags" . 120) ("blf_elf_cells-from" . 128)
-("blf_elf_cells-at" . 136) ("blf_elf_cells-at-too" . 144) ("blf_elf_cells-size" . 152) ("blf_elf_cells-size-too" . 160)
-("blf_elf_cells-align" . 168) ("blf_elf_start" . 176) ("blf_elf_start-too" . 184)
+("blc_in-b" . 8) ("blc_in-c" . 16) ("blc_in-d" . 32) ("blc_in-v" . 64) ("blc_block-b" . 136) ("blc_blocks-cd" . 304) ("blc_most-input" .
+4294967296) ("blc_cells" . 268435456) ("blc_most" . 264241152) ("blc_head-size" . 186) ("blc_heap" . 1099511627776) ("blc_scratch" . 4095)
+("blc_other" . 0) ("blc_object" . 1) ("blc_number" . 2) ("blc_run-no-memory" . 1) ("blc_run-enter" . 2) ("blc_run-apply" . 6)
+("blc_run-return" . 26) ("blc_run-slots" . 8) ("blc_size_header" . 64) ("blf_header_version" . 0) ("blf_header_blocks" . 8)
+("blf_header_rank" . 16) ("blf_header_to" . 24) ("blf_header_pad" . 32) ("blc_size_record" . 64) ("blf_record_op" . 0) ("blf_record_n" .
+8) ("blf_record_e" . 16) ("blf_record_a" . 24) ("blf_record_b" . 32) ("blf_record_c" . 40) ("blf_record_d" . 48) ("blf_record_v" . 56)
+("blc_size_work" . 128) ("blf_work_op" . 0) ("blf_work_n" . 8) ("blf_work_e" . 16) ("blf_work_a" . 24) ("blf_work_b" . 32) ("blf_work_c" .
+40) ("blf_work_d" . 48) ("blf_work_v" . 56) ("blf_work_front" . 64) ("blf_work_fronts" . 72) ("blf_work_list" . 96) ("blf_work_shift" .
+104) ("blf_work_pad" . 112) ("blc_size_place" . 16) ("blf_place_what" . 0) ("blf_place_value" . 8) ("blc_size_change" . 24)
+("blf_change_place" . 0) ("blf_change_what" . 8) ("blf_change_value" . 16) ("blc_size_word" . 8) ("blf_word_it" . 0) ("blc_size_branch" .
+144) ("blf_branch_mark" . 0) ("blf_branch_gen" . 8) ("blf_branch_scope" . 16) ("blf_branch_wide" . 24) ("blf_branch_quad" . 32)
+("blf_branch_fused" . 40) ("blf_branch_ring" . 48) ("blc_size_arena" . 208144) ("blf_stop" . 0) ("blf_next" . 8) ("blf_item" . 16)
+("blf_current" . 24) ("blf_records" . 152) ("blf_rank" . 160) ("blf_lowest" . 168) ("blf_ops" . 176) ("blf_final" . 184) ("blf_top" . 192)
+("blf_stack" . 200) ("blf_blocks" . 8392) ("blf_blocks-end" . 8400) ("blf_block-count" . 8408) ("blf_blocks-seen" . 8416) ("blf_shift" .
+8424) ("blf_given" . 8432) ("blf_stage" . 8440) ("blf_slot" . 8448) ("blf_slots" . 8456) ("blf_lambda" . 8464) ("blf_lambda-end" . 8472)
+("blf_body" . 8480) ("blf_last-block" . 8488) ("blf_gen" . 8496) ("blf_scope" . 8504) ("blf_wide" . 8512) ("blf_opens" . 8520) ("blf_open"
+. 8528) ("blf_opens-end" . 8536) ("blf_change" . 8544) ("blf_changes-end" . 8552) ("blf_out" . 8560) ("blf_pos" . 8568) ("blf_out-end" .
+8576) ("blf_bias" . 8584) ("blf_longest" . 8592) ("blf_held" . 8600) ("blf_held-x" . 8608) ("blf_held-y" . 8616) ("blf_held-z" . 8624)
+("blf_order" . 8632) ("blf_head" . 8728) ("blf_ring" . 8736) ("blf_spare" . 8832) ("blf_count" . 8928) ("blf_late-count" . 8936)
+("blf_moves" . 8944) ("blf_late" . 9040) ("blf_reads" . 9136) ("blf_rows" . 9264) ("blf_used" . 9920) ("blf_head-frame" . 10544)
+("blf_emit-label-frame" . 10608) ("blf_emit-constant-frame" . 10672) ("blf_assign-frame" . 10736) ("blf_fetch-frame" . 10800)
+("blf_move-frame" . 10864) ("blf_alu-frame" . 10928) ("blf_narrow-frame" . 10992) ("blf_evict-frame" . 11056) ("blf_take-frame" . 11120)
+("blf_given-frame" . 11184) ("blf_free-frame" . 11248) ("blf_compare-frame" . 11312) ("blf_arguments-frame" . 11376) ("blf_args" . 11504)
+("blf_numbers" . 11536) ("blf_types" . 44304) ("blf_places" . 77072) ("blf_known" . 142608) ("blc_size_elf" . 192) ("blf_elf_magic" . 0)
+("blf_elf_zero" . 8) ("blf_elf_kind" . 16) ("blf_elf_entry" . 24) ("blf_elf_segments" . 32) ("blf_elf_sections" . 40) ("blf_elf_flags" .
+48) ("blf_elf_counts" . 56) ("blf_elf_code-flags" . 64) ("blf_elf_code-from" . 72) ("blf_elf_code-at" . 80) ("blf_elf_code-at-too" . 88)
+("blf_elf_code-size" . 96) ("blf_elf_code-size-too" . 104) ("blf_elf_code-align" . 112) ("blf_elf_cells-flags" . 120)
+("blf_elf_cells-from" . 128) ("blf_elf_cells-at" . 136) ("blf_elf_cells-at-too" . 144) ("blf_elf_cells-size" . 152)
+("blf_elf_cells-size-too" . 160) ("blf_elf_cells-align" . 168) ("blf_elf_start" . 176) ("blf_elf_start-too" . 184)
 ))
 		(define baseline-rows '(
-(0 . "sink-block") (1 . "sink-const") (2 . "sink-addr") (3 . "sink-add") (4 . "sink-sub") (5 . "sink-compare") (6 . "sink-compare") (7 .
-"sink-zext") (8 . "sink-trunc") (9 . "sink-shl") (10 . "sink-lshr") (11 . "sink-to-word") (12 . "sink-to-code") (13 . "sink-load") (14 .
-"sink-store") (15 . "sink-forget") (16 . "sink-read") (17 . "sink-write") (18 . "sink-mmap") (19 . "sink-branch") (20 . "sink-jump") (21 .
-"sink-jump-indirect") (22 . "sink-exit") (23 . "sink-mul") (24 . "sink-divide") (25 . "sink-divide") (26 . "row-block") (27 . "row-const")
-(28 . "row-addr") (29 . "row-lift-2") (30 . "row-lift-2") (31 . "row-lift-2") (32 . "row-lift-2") (33 . "row-lift-1") (34 . "row-lift-1")
-(35 . "row-lift-1") (36 . "row-lift-1") (37 . "row-to-any") (38 . "row-lift-1") (39 . "row-lift-1") (40 . "row-lift-do-2") (41 .
-"row-lift-do-2") (42 . "row-lift-3") (43 . "row-lift-3") (44 . "row-lift-1") (45 . "row-lift-do-1") (46 . "row-jump") (47 .
-"row-jump-indirect") (48 . "row-lift-do-1") (49 . "row-lift-2") (50 . "row-lift-2") (51 . "row-lift-2") (52 . "row-empty") (53 .
-"row-get") (54 . "row-set") (55 . "row-load") (56 . "row-store") (57 . "row-new") (58 . "row-start") (59 . "sink-arm") (60 .
-"sink-finish") (61 . "row-program") (62 . "row-body") (63 . "row-rest") (64 . "row-word") (65 . "row-two") (66 . "row-octets") (67 .
-"row-enter") (68 . "row-constant") (69 . "row-variable") (70 . "row-is-false") (71 . "row-closure") (72 . "row-group") (73 . "row-lambda")
-(74 . "row-frame") (75 . "row-lisp-branch") (76 . "row-return") (77 . "row-apply") (78 . "row-fill") (79 . "row-outwards") (80 .
-"row-load-names") (81 . "row-put-words")
+("rows" 0 . "sink-block") ("rows" 1 . "sink-const") ("rows" 2 . "sink-addr") ("rows" 3 . "sink-add") ("rows" 4 . "sink-sub") ("rows" 5 .
+"sink-compare") ("rows" 6 . "sink-compare") ("rows" 7 . "sink-zext") ("rows" 8 . "sink-trunc") ("rows" 9 . "sink-shl") ("rows" 10 .
+"sink-lshr") ("rows" 11 . "sink-to-word") ("rows" 12 . "sink-to-code") ("rows" 13 . "sink-load") ("rows" 14 . "sink-store") ("rows" 15 .
+"sink-forget") ("rows" 16 . "sink-read") ("rows" 17 . "sink-write") ("rows" 18 . "sink-mmap") ("rows" 19 . "sink-branch") ("rows" 20 .
+"sink-jump") ("rows" 21 . "sink-jump-indirect") ("rows" 22 . "sink-exit") ("rows" 23 . "sink-mul") ("rows" 24 . "sink-divide") ("rows" 25
+. "sink-divide") ("rows" 26 . "row-block") ("rows" 27 . "row-const") ("rows" 28 . "row-addr") ("rows" 29 . "row-lift-2") ("rows" 30 .
+"row-lift-2") ("rows" 31 . "row-lift-2") ("rows" 32 . "row-lift-2") ("rows" 33 . "row-lift-1") ("rows" 34 . "row-lift-1") ("rows" 35 .
+"row-lift-1") ("rows" 36 . "row-lift-1") ("rows" 37 . "row-to-any") ("rows" 38 . "row-lift-1") ("rows" 39 . "row-lift-1") ("rows" 40 .
+"row-lift-do-2") ("rows" 41 . "row-lift-do-2") ("rows" 42 . "row-lift-3") ("rows" 43 . "row-lift-3") ("rows" 44 . "row-lift-1") ("rows" 45
+. "row-lift-do-1") ("rows" 46 . "row-jump") ("rows" 47 . "row-jump-indirect") ("rows" 48 . "row-lift-do-1") ("rows" 49 . "row-lift-2")
+("rows" 50 . "row-lift-2") ("rows" 51 . "row-lift-2") ("rows" 52 . "row-empty") ("rows" 53 . "row-get") ("rows" 54 . "row-set") ("rows" 55
+. "row-load") ("rows" 56 . "row-store") ("rows" 57 . "row-new") ("rows" 58 . "row-start") ("rows" 59 . "sink-arm") ("rows" 60 .
+"sink-finish") ("rows" 61 . "row-program") ("rows" 62 . "row-body") ("rows" 63 . "row-rest") ("rows" 64 . "row-word") ("rows" 65 .
+"row-two") ("rows" 66 . "row-octets") ("rows" 67 . "row-enter") ("rows" 68 . "row-constant") ("rows" 69 . "row-variable") ("rows" 70 .
+"row-is-false") ("rows" 71 . "row-closure") ("rows" 72 . "row-group") ("rows" 73 . "row-lambda") ("rows" 74 . "row-frame") ("rows" 75 .
+"row-lisp-branch") ("rows" 76 . "row-return") ("rows" 77 . "row-apply") ("rows" 78 . "row-fill") ("rows" 79 . "row-outwards") ("rows" 80 .
+"row-load-names") ("rows" 81 . "row-put-words") ("record-rows" 0 . "record-item") ("record-rows" 1 . "go") ("record-rows" 2 .
+"record-finish")
 ))
 		(define baseline-code '(
 ("start" 0 () (oLet 1 (oB (bConst 64 4294967296)) (oLet 2 (oB (bMmap 1)) (oLet 3 (oB (bConst 64 9223372036854775808)) (oLet 4 (oB (bLtu 2
