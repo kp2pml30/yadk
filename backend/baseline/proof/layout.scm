@@ -265,7 +265,7 @@
 		(define lift-names '(s d h f r a b c j k q x))
 		(define lift-prem (is "q" "s" "d" "k" "c" "a" "x" "j" "b"))
 		(define lift-made (is "q" "s" "d" "h" "(pr f r)" "a" "x" "j" "b"))
-		(define lifted "pr (pr h (pr f r)) (pr k c) e. Rr")
+		(define lifted #"(pr (pr h (pr f r)) (pr k c) e. Rr /\ (q = u1 <-> blt_opens f))")
 		(theorem F bly_rowLift ((V Ls Z Rr En class) (i y set) (bound s d h f r a b c j k q x set))
 			(str "(" lift-prem #" e. i /\ " lifted #") /\ y = " lift-made " -> blt_showsRow V Ls Z Rr En i y") (step 5 lift-names))
 		(theorem F bly_showsLift((V Ls Z Rr En class) (bound s d h f r a b c j k q x set))
