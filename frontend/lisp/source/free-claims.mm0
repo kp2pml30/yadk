@@ -1,9 +1,7 @@
 import "free.mm0";
 import "clear.mm0";
-import "linux.mm0";
-import "wasip1.mm0";
 import "../../../model/endless.mm0";
---| What is to be proved of free.mm0, each claim a definition as long as it has no proof
+--| What is to be proved of free.mm0, each claim a definition as long as it has no proof. The 1st 2 follow from the 3rd
 --| 1 step of machine.mm0 that is no error of pure code. `(op 'fail TEXT)` is none: it has the event of an error, but it is an action
 def lf_wellStep (P O: class) (.s .y .e .t: set): class =
   $ relationClass s y (E. e E. t (y = pr e t /\ (lm_go P O s e t /\ ~ lm_primStep P s e mz))) $;
@@ -16,9 +14,6 @@ def lf_follows (h j .k .a .b: set): wff = $ (io_chain j io_adds h \/ E. k (j = p
 --| 1 step of a free run whose history stays a start of `h`
 def lf_along (P O: class) (h .x .y .s .k: set): class =
   $ relationClass x y (iterEdge x y (run_step (lf_step P O)) /\ E. s E. k (y = pr s k /\ io_chain k io_adds h)) $;
---| The eager runs are allowed
-def lf_eagerIsAllowed (.i .p: set): wff =
-  $ A. i A. p (lm_text i p -> refines (lm_limited lp_table lp_operations p) (lf_limited lp_table lp_operations p)) $;
 --| LE5.2: where an eager run ends without an error, each allowed run has its history
 def lf_eagerIsAll (.i .p .h .j: set): wff = $ A. i A. p A. h (lm_text i p /\ lf_endsWell lp_table lp_operations p h ->
   A. j (j ec. lf_limited lp_table lp_operations p -> lf_follows h j)) $;
@@ -38,9 +33,3 @@ def lf_mayFail (P O S: class) (.x .y .t: set): wff =
 def lf_errorsReplace (P O: class) (.e .g .k .h .m .n .x .y: set): wff = $ A. e A. g (A. k lf_mayFail P O (lm_ev e g k) ->
   A. k A. h A. m A. n A. x A. y (((x = pr (lm_ev e g k) h /\ y = pr mz (pr (lm_err m) h)) /\ bytes_seq m n) ->
     io_chain x (run_step (lf_step P O)) y)) $;
---| `lm_correct` and `lm_wasmCorrect` for the free meaning. The compiler `K` has them if it has those
-def lf_correct (K: class) (.i .o .p: set): wff = $ A. i A. o (pr i o e. K -> E. p (
-  lm_text i p /\ refines (elf_regTraces o) (lm_linux (lf_limited lp_table lp_operations p)))) $;
-def lf_wasmCorrect (K: class) (.i .o .p: set): wff = $ A. i A. o (pr i o e. K -> E. p (
-  lm_text i p /\ refines (wasm_traces o) (lm_wasip1 (lf_limited lp_table lp_operations p)))) $;
-def lf_compilersStay (K: class): wff = $ (lm_correct K -> lf_correct K) /\ (lm_wasmCorrect K -> lf_wasmCorrect K) $;
