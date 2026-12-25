@@ -70,11 +70,24 @@
 			(write-group . 2) (row-forms . 1))
 		(uses 'puts))
 
-	# `(... 'a 'a)`, where `quote` and `a` are as far away as they may be, and as many operands as there may be wait: its frame, the new block and
-	# that behind a cut, the 2 names, a constant and 2 ends
+	# The records of a call. Its names are at most `many-names` and the values so far. An operand that needs a frame while N values wait: the frame, the cut
+	# in it and the block behind it
 	(define most (value 'most-listed))
-	(define operand
-		(fold + 0 (list (record (+ most most)) (record most) (record (+ most 4)) (record 1) (record 0) (* 2 (record (value 'most-outwards))) (record 0) (record 0) (record 8))))
+	(define free (value 'many-names))
+	(define (frame n) (fold + 0 (map record (list (+ n n free 2) (+ n free 3) n 0 0 0))))
+	# N is another one for each operand, from 1 to most - 3, so on average it isn't more than the middle. Each operand pays for that, and for 1 word in the
+	# list of the call and 1 more name there
+	(define waits (+ 16 (- (frame (quotient (- most 2) 2)) (frame 0))))
+	# what each of these pays: a name; the parentheses of a call; a ' with its call of `quote`; the 1 operand of that call, if it is a name
+	(define name (record (value 'most-outwards)))
+	(define operand (+ name waits))
+	(define call (+ waits (frame 0) (record (+ free 1))))
+	(define mark (+ call name))
+	(define marked (+ name 48))
+	# The share S. A name is 1 octet, and so is a ', which is too little for them: `a` lacks operand - S, `'a` lacks mark + marked - 2S. Behind it is a space,
+	# which has S, or a parenthesis. That is of a call, whose 2 parentheses and first name have 3S - call - name left, for the 2 names in front of them
+	(define (per n cost) (quotient (+ cost (- n 1)) n))
+	(define result-share (max (per 5 (+ (* 2 operand) call name)) (per 7 (+ (* 2 (+ mark marked)) call name))))
 	(list
 		# ' makes 2 nodes. The root, and what may end behind the text
 		(is 'node-share (* 2 node)) (is 'node-slack (* 2 node))
@@ -87,7 +100,7 @@
 		(is 'todo-share (* 2 todo)) (is 'todo-slack (* 8 todo))
 		# a ' in a datum is 2 pairs. The first ones, each primitive, the booleans, (), and the last symbol
 		(is 'const-share (* 2 put)) (is 'const-slack (* put (+ 12 (length primitives))))
-		(is 'result-share (quotient (+ operand 2) 3)) (is 'result-slack (* 8 (record most)))))
+		(is 'result-share result-share) (is 'result-slack (* 8 (record most)))))
 
 (define (main sys)
 	(define (datums name)

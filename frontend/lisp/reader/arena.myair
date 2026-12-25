@@ -31,10 +31,10 @@
 
 # -- Symbols, by their numbers. Those of words.myair come first
 
-# where it is bound: LEVEL is how many environments are around that one, 0 if it isn't bound; INDEX is its place there; SCOPE is the number of the scope.
-# SLOT is 1 more than that of its constant, 0 if there is none
+# where it is bound: LEVEL is how many environments are around that one, 0 if it isn't bound; INDEX is its place there. SCOPE is the number of the scope that
+# bound it last. SLOT is 1 more than that of its constant, 0 if there is none
 (struct symbol level index scope slot)
-(struct undone symbol level index scope)
+(struct undone symbol level index (none 8))
 # the tree of the words: 2 bits for each step, the lowest ones of an octet first. NUMBER is 1 more than that of the word that ends here
 (struct step (links 32) number)
 

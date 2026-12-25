@@ -89,5 +89,5 @@
 (define todo-slack 512)
 (define const-share 128)
 (define const-slack 2432)
-(define result-share 6648)
+(define result-share 6196)
 (define result-slack 26112)

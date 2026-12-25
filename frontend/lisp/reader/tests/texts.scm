@@ -2,11 +2,12 @@
 #   texts.scm programs DIR COUNT SEED: DIR/N.core, DIR/N.today, its records by the pass in SX, and DIR/N.let, the same program with `#let` for its called
 #     lambdas. These are some by hand, `elves` and `ends` of ../../tests/programs.scm and COUNT random ones
 #   texts.scm taken DIR COUNT SEED: DIR/N.yes and DIR/N.no, which `lps-text` takes or not: by hand, each octet behind each start of a token, and COUNT
-#     changed ones
+#     changed ones. DIR/hereN.yes have `#let`, which only the reader takes
 #   texts.scm limits DIR: DIR/N.yes at a limit, DIR/N.no 1 beyond it
 #   texts.scm shapes DIR OCTETS: DIR/NAME, about as long, each the worst for something
 (import (owl toplevel) (ya sys) (only (bootstrap sx lang sx) nat->number) (only (frontend lisp push text) lps-text) (only (frontend lisp push read) lps-read)
-	(only (frontend lisp tests runtime) nats runtime) (only (frontend lisp tests programs) elves ends random-program) (only (frontend lisp tests push) pusher run-pushed) (only (frontend lisp source eval) calm)(only (frontend lisp expand read) read-datums)
+	(only (frontend lisp tests runtime) nats runtime) (only (frontend lisp tests programs) elves ends random-program)
+	(only (frontend lisp tests push) pusher run-pushed) (only (frontend lisp source eval) calm) (only (frontend lisp expand read) read-datums)
 	(only (frontend lisp expand scope) plain) (only (frontend lisp expand print) print-program) (only (backend baseline tests dialect) dialect-records-of)
 	(only (backend baseline tests records) pick choose next))
 
@@ -51,7 +52,8 @@
 	(append
 		(map (λ (d) (shown (str "(#quote " d ")")))
 			'("(1 . 2)" "(1 . (2 . (3 . ())))" "(1 2 . 'a)" "('a . '(b))" "''a" "(\"\" \"a\" \"12345678\" . \"123456789\")" "#u8()" "#u8(255 0 1 2 3 4 5 6 7)" "(#u8(1) . #u8(2))" "(#true #false #t . #f)"
-				"(-0 +5 -536870912 536870911 007)" "(() (()) ((() . ())))" "(#if quote define values)" "# )\n(1 # (\n2)" "\"# (\n\""))
+				"(-0 +5 -536870912 536870911 007)" "(() (()) ((() . ())))" "(#if quote define values)" "# )\n(1 # (\n2)" "\"# (\n\""
+					"('\"a\" '#u8(1 2) ''\"\" . '#u8())"))
 		(map shown
 			(list
 				(foldr (λ (i e) (called (list (name i)) (list (if (= i 0) "(#quote 0)" (if (= 0 (modulo i 7)) (str "(+ " (name (- i 1)) " (#quote 1))") (name (quotient i 2))))) e))
@@ -82,7 +84,10 @@
 				"(#letrec ('(#lambda () car)) quote)" "(#quote 'a)" "(#quote ''(a 'b))" "(#quote ('a . 'b))" "(#quote (a . #u8(1 2)))" "(#quote #u8(-0 007 255))" "(#quote #u8())"
 				"(#quote '#lambda)" "(#quote (#t #true #f #false #if))" "(#quote (+ - 1 +1 -1 -0 +a -> ... a1))" "(#quote -536870912)" "(#quote \"\")" "(#quote(\"a b\"\"c\"))"
 				"(#seq car cdr)" "(#if car car car)" "(#lambda (define car #quote) car)" "(#lambda (define values) (define values))" "((#quote 5))" "# a\n #b\n car #\n"
+				"(#quote '\"a\")" "(#quote ''#u8(1 2))" "(#quote ('\"\" . '#u8()))"
 				# none of these is an expression, or a program
+				"(#let)" "(#let x)" "(#let x car)" "(#let x car car car)" "(#let x car . x)" "(#let #if car car)" "(#let #let car car)" "(#let (x) car x)" "(#let 5 car car)"
+				"(#let 'a car car)" "(#let x x car)" "(#let x (#let y car y) y)" "#let" "(#seq #let car)" "(#lambda (#let) car)"
 				"'a" "values" "(values)" "(apply car (#quote ((1))))" "call-with-values" "()" "1" "\"a\"" "#t" "#if" "#quote" "(#quote)" "(#quote a b)" "(#quote . a)" "(#quote a . b)"
 				"(#lambda (x x) x)" "(#lambda (x . x) x)" "(#lambda (#if) car)" "(#lambda #t car)" "(#lambda (x))" "(#lambda (x) x x)" "(#lambda 5 car)" "(#lambda (5) car)" "(#lambda)"
 				"(#if car car)" "(#if car car car car)" "(#seq car)" "(#seq car car car)" "(#letrec car car)" "(#letrec ((f car)) f)" "(#letrec ((f (#lambda () f)) (f (#lambda () f))) f)"
@@ -102,8 +107,10 @@
 			"(define define car)(define main define)" "(define main car)car" "(define main car)(car)" "((define main car))" "(define f (#lambda))(define main car)" "(define f (#lambda . x))(define main car)"
 			"(define f #lambda)(define main car)" "(define utf8 car)(define Ok utf8)(define main Ok)" "(define main car)#" "(define main car)# a" "(define main car)'" "(define main car)." "(define main car)a"
 			"(define main (cons (#quote (1 . 2)) (#lambda (a b . c) (#if a (#letrec ((f (#lambda x (f #u8(1))))) \"s\") 'c))))")))
+# what the reader takes and the pass doesn't
+(define taken-here (map main-is '("(#quote #let)" "(#quote (a '#let . #let))" "(#let x car x)" "(#let car cdr car)" "(#let x car (#let x x x))")))
 # what is being read behind each of these is another thing each time; then the end of a program
-(define starts '("" "#" "# a" "(a ." "#t" "#" "+" "12" "a1" "\"a" "'" "#u8(1" "#u8" "#fals"))
+(define starts '("" "#" "# a" "(a ." "#t" "+""12" "a1" "\"a" "'" "#u8(1" "#u8" "#fals"))
 (define octet-texts
 	(foldr append '()
 		(map (λ (s) (map (λ (c) (append (string->bytes (str "(define main (#quote (b " s)) (cons c (string->bytes " c)))")))) (iota 0 1 256))) starts)))
@@ -150,7 +157,8 @@
 		# environments, as many as there may be, with a use from the inside of the outermost name
 		(cons "lets" (main-is (str "(#lambda (x) " (times (of 4500) (str "(#seq " (nested 399 "x") " ")) "x" (times (of 4500) ")") ")")))
 		(cons "far" (main-is (str "(#lambda (x quote) " (nested 380 (str (times (of 1200) (str "(#seq (x " (times 396 "'x ") ") ")) "x" (times (of 1200) ")"))) ")")))
-		(cons "far-marks" (main-is (str "(#lambda (x quote) " (nested 380 (str (times n "'") "x")) ")")))
+		(cons "far-pairs" (main-is (str "(#lambda (x quote) " (nested 380 (str (times (of 1000) (str "(#seq (x " (times 198 "'x(x)") ") ")) "x" (times (of 1000) ")"))) ")")))
+		(cons "far-marks"(main-is (str "(#lambda (x quote) " (nested 380 (str (times n "'") "x")) ")")))
 		(cons "definitions" (str (each (min 390 (of 15)) (λ (i) (str "(define a" i " car)"))) (main-is "a0")))))
 
 (define (main sys)
@@ -160,7 +168,8 @@
 		(define (numbered l f) (for-each (λ (c) (f (car c) (cdr c))) (zip cons (iota 0 1 (length l)) l)))
 		(cond
 			((string=? what "programs")
-				(lets ((count (number 2)) (seed (number 3)) (run (runtime fs)) (pushed (pusher fs))(l (append by-hand (append elves (append (map cadr ends) (filter (λ (t) (ends-soon? pushed t)) (map (λ (i) (random-program seed i)) (iota 0 1 count))))))))
+				(lets ((count (number 2)) (seed (number 3)) (run (runtime fs)) (pushed (pusher fs))
+						(random (filter (λ (t) (ends-soon? pushed t)) (map (λ (i) (random-program seed i)) (iota 0 1 count)))) (l (append by-hand (append elves (append (map cadr ends) random)))))
 					(numbered l
 						(λ (i t)
 							(save (str i ".core") (string->bytes t))
@@ -172,7 +181,8 @@
 					(define (changes n s) (if (= n 0) '() (lets ((l s (choose s bases)) (l s (changed l s))) (cons l (changes (- n 1) s)))))
 					(define l (append (map string->bytes texts) (append octet-texts (changes (number 2) (next (number 3))))))
 					(numbered l (λ (i t) (save (str i (if (takes? t) ".yes" ".no")) t)))
-					(write-stdout sys (str (length l) "\n"))))
+					(numbered taken-here (λ (i t) (save (str "here" i ".yes") (string->bytes t))))
+					(write-stdout sys (str (+ (length l) (length taken-here)) "\n"))))
 			((string=? what "limits") (for-each (λ (c) (save (str (car c) "." (cadr c)) (string->bytes (caddr c)))) limits))
 			((string=? what "shapes") (for-each (λ (c) (save (car c) (string->bytes (cdr c)))) (shapes (number 2)))))
 		0))

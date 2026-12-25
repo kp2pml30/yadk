@@ -29,8 +29,8 @@ have, and 3 times 0. The records follow, and all behind them is the text.
 **That the blocks are those of `../lower/runtime.yair` is a premise**, of the theorem to come too. The reader copies them without a look: with others the
 output may do anything. `runtime.scm` writes the right ones.
 
-The text is that of `../push/read.scm` and `text.scm`, so one that these refuse is refused here. More is taken only for `(#let NAME VALUE BODY)`, which
-means `((#lambda (NAME) BODY) VALUE)`. It is op 78, `bind`: no closure and no call.
+The text is that of `../push/read.scm` and `text.scm`, so one that these refuse is refused here. More is taken only for the word `#let`, as a
+form and, as any other word, in a quoted datum. `(#let NAME VALUE BODY)` means `((#lambda (NAME) BODY) VALUE)`. It is op 78, `bind`: no closure and no call.
 
 ## How
 
@@ -82,9 +82,9 @@ the place.
 
 ## The arena
 
-When the input is there, all memory is asked for at once, as much as `parts.scm` counts from the rows: 640 octets for each one of the text, and 6,648 more
-or 128 MiB for the records, whichever is less, with about 125,000 octets and the runtime on top. Only what is used is touched. `parts.scm` refuses if a row pushes, writes or makes more than the count knows; write
-`parts.myair` again when it does.
+When the input is there, all memory is asked for at once, as much as `parts.scm` counts from the rows: 640 octets for each one of the text, and 6,196 more
+or 128 MiB for the records, whichever is less, with about 125,000 octets and the runtime on top. Only what is used is touched. `parts.scm` refuses if a row
+pushes, writes or makes more than the count knows; write `parts.myair` again when it does.
 
 ## Files
 
@@ -93,5 +93,5 @@ or 128 MiB for the records, whichever is less, with about 125,000 octets and the
 - `main.myair`: stdin; `write.myair`: the end of `reader`; `compile.myair`: that of `both`
 - `parts.scm`: the words that the reader knows, and the shares; it writes `parts.myair`
 - `runtime.scm`: what goes in front of a text
-- `tests/check.sh [YA-ELAB [COUNT [SEED]]]`: all tests; with `SHAPES=1` how much of the arena the worst texts use. The compiled programs run with 1 GiB
-  of memory (`../tests/limited.sh`), as they have no collector. So it needs `systemd-run --user` and refuses to run without it
+- `tests/check.sh [YA-ELAB [COUNT [SEED]]]`: all tests; with `SHAPES=1` how much of the arena the worst texts use. Each compiled program runs with
+  1 GiB of memory (`elab/limited.sh`), as those that are tested have no collector. So it needs `systemd-run --user` and refuses to run without it

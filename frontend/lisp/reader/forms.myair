@@ -98,7 +98,6 @@
 			(let s (symbol-at (get v undone symbol)))
 			(set s symbol level (get v undone level))
 			(set s symbol index (get v undone index))
-			(set s symbol scope (get v undone scope))
 			(take-back v)))
 	(now! undone from)
 	(now! level (- (now level) 1))
