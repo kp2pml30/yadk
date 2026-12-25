@@ -7,7 +7,7 @@
 		(frontend sx baseline proof tac)
 		(only (frontend sx baseline proof exec) ANY BV64 look enter run-let const-op set-of-body)
 		(only (frontend lisp lower proof answers) run-to))
-	(export up-by width pow typed-lit lit lit-below then else-of after known-at put-val put-lit seen here-at const equal equal-to below split-at branch difference sum product divu remu shr shl trunc zext
+	(export up-by width pow typed-lit lit lit-below then else-of after known-at put-val put-lit seen here-at const equal equal-to below split-at branch difference sum product divu remu and64 or64 xor64 shl-by shr-by shr shl trunc zext
 		given goes base fact ready state runtime named-at looks ands args finish give-up wrong go-on known WORD equal64 dispatch
 		to-twice stores ands test as-bit once operand-of part-of halved)
 	(begin
@@ -86,6 +86,20 @@
 							(go (put-val (cadr k) 64 nat env)))))))
 		(define divu (division 'skv_opDivu))
 		(define remu (division 'skv_opRemu))
+		# RULE for an op of each bit, or a shift by a word, whose op says the width; REL is what it says of the 3 numbers
+		(define (bitwise rule operands)
+			(λ (a b nat bound rel)
+				(λ (k d env go)
+					(let ((ops (operands (cadr (caddr k)))))
+						(run-let k (word 64)
+							`(Lsyl (,rule ,(num 64)) (iand ,(stores d) (iand (iand (iand ,((seen env (car ops)) d) ,((seen env (cadr ops)) d)) (iand ,(a d) ,(b d)))
+								(iand ,(bits 64 nat bound d) (iand (La1i (ax_mp mEqId orr)) ,(rel d))))))
+							(go (put-val (cadr k) 64 nat env)))))))
+		(define and64 (bitwise 'skv_opAnd cdr))
+		(define or64 (bitwise 'skv_opOr cdr))
+		(define xor64 (bitwise 'skv_opXor cdr))
+		(define shl-by (bitwise 'skv_opShlBy cddr))
+		(define shr-by (bitwise 'skv_opLshrBy cddr))
 		(define (operand k) (let ((o (cadr (caddr k)))) (caddr o)))
 		(define (shift-by k) (cadr (cadr (caddr k))))
 		(define (shr a nat bound div)
