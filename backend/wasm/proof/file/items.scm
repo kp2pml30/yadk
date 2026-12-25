@@ -8,11 +8,13 @@
 		(only (backend object proof tac) up at same num)
 		(only (backend amd64-baseline proof tac) by-list ih)
 		(prefix (only (logic word lia) F) logic/word/lia:)
+		(prefix (only (backend amd64-bootstrap proof sx list) F) backend/amd64-bootstrap/proof/sx/list:)
 		(prefix (only (backend wasm proof file facts) F) backend/wasm/proof/file/facts:))
 	(export F lt-parts)
 	(begin
 		(define F (unit "backend/wasm/proof/file/items"))
 		(import-unit F backend/wasm/proof/file/facts:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/list:F)
 		(import-unit F logic/word/lia:F)
 		(define (nn k) `(La1i ,(sxb-isnat k)))
 
@@ -66,6 +68,9 @@
 				`(iand (Lsyl bwo_32 (iand ,n ,cr))
 					(bwr_sized (La1i sxd_natvSet) (La1i sxd_spSet) (Lsyl bwn_u32 (iand ,n (Lsyl bwi_nats ,cr))) h
 						(mEqTrd (sylc pAddEq ,same (Lsyl bws_lenOf ,r)) (mEqTrd (opsSym (Lmpd (Lsyl bwi_nats ,c) (Lsyl bws_lenApp (Lsyl bwi_nats ,r)))) (opsSym (Lsyl bws_lenOf ,cr))))))))
+		(theorem F bws_sizedApp ((C B R class)) #"(sx_isList sxt_Nat C /\ sx_isList sxt_Nat B) /\ ws_isSet R -> list_append (bw_sized C B) R = bw_sized C (list_append B R)"
+			(let ((c '(Lsyl anl anl)) (b '(Lsyl anr anl)))
+				`(mEqTrd (Lsyl bwa_32 (iand ,(len-ty c) (iand (sxn_syl3 list_appendTy ,c ,b (La1i sxt_NatSized)) anr))) (sylc bw_32Eq ,same (sxn_syl3 abs_appAss ,c ,b anr)))))
 
 		# -- Lists
 		(def F bws_times ((bound o x p set) (A (wff o x p)) (N O X P class) (dummy v set)) wff #"wb_ind (wb_timesRule o v p (E. x (v = bytes_one x /\ A))) (pr N (pr O (pr X P)))")
