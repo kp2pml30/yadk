@@ -15,6 +15,8 @@
 		(import-unit F frontend/lisp/source/free-stops:F)
 		(define (same-on a b) `(Lsyl sx_indCong (sylc xPairEq ,refl (sylc xPairEq ,a ,b))))
 
+		(define (never p) `(sylc absurd (La1i ,(ne 0 1)) ,p))
+
 		# -- What the tables of names give is related: each has 1 value for a name
 		(theorem F lfwHas ((g h x a b set)) (str "(" (same 1 'g 'h) " /\\ pr x a e. g) /\\ pr x b e. h -> " (same 0 'a 'b))
 			(open '(Lsyl lfrLookup anl)
@@ -233,4 +235,81 @@
 				(list '(n a v k)
 					(ex '(n a v k)
 						`(iand (iand ,(fst (fst 'anr)) (La1i em)) (iand (Lsyl lfwRowGives (iand ,(snd (fst 'anr)) ,(fst (snd 'anr)))) ,(snd (snd 'anr))))))))
+		(define F
+			(add-related F 'lfwCalled '((s z t w set))
+				(str "(" (same 6 's 'z) " /\\ lfwCalls s t) /\\ lfwCalls z w -> " (same 6 't 'w) " \\/ lfcTakes s")
+				'lfwMakes 'lfcOther 'rwPure 'lf_holds '(through lfwPureLooks lfwPureMakes lfrByPrim) '(back lfwMkFine) '(same lfwPureC lfcHoldsC)))
+
+		# -- From related states no step is of another kind
+		(define kinds '(("Ev" "lm_evStep") ("Rt" "lm_rtStep") ("Ap" "lm_apStep") ("Call" "lfwCalls") ("Act" "lfcActs")))
+		(define (pair-name a b) (string->symbol (str "lfwNo" (car a) (car b))))
+		(define F
+			(fold
+				(λ (u a)
+					(fold
+						(λ (u b)
+							(if (eq? a b) u
+								(add-related u (pair-name a b) '((s z t w set)) (str "(" (same 6 's 'z) " /\\ " (cadr a) " s t) /\\ " (cadr b) " z w -> mz = u1")
+									'lm_binds 'lm_isList 'lfwGives 'lfwMakes 'lfcOther '(through lfrByPrim lfwByClo lfwByApply lfwByValues lfwByCwv))))
+						u kinds))
+				F kinds))
+
+		# -- `lfpMatches`: the 1st of what free-stops.scm takes from the simulation
+		(def F local lfwKind ((S T class)) wff #"((lm_evStep S T \/ lm_rtStep S T) \/ lm_apStep S T) \/ (lfwCalls S T \/ lfcActs S T)")
+		(theorem F lfwKinds ((s t set)) #"lfcMoves s t /\ ~ t = mz -> lfwKind s t"
+			(let ((is0 (fst (at 3 1))))
+				(open 'anl
+					(list '(e1)
+						(cases* (snd 'anr)
+							(cases* 'anr
+								`(orld ,(snd 'anr))
+								`(orrd (orld (Lsyl lfwCallsOf (Lsyl lfcOutPrim (iand (iand ,is0 ,(snd (up 3))) anr))))))
+							(cases* 'anr
+								`(orrd (orrd (Lsyl lfcOutRun (iand ,is0 anr))))
+								`(sylc absurd (La1i ,(ne 0 1)) (Lsyl lfcNoEnd (iand ,is0 anr)))))))))
+		# LEAF of each kind and of how many facts its cases add
+		(define (split p leaf)
+			(cases* p
+				(cases* 'anr (cases* 'anr (leaf (list-ref kinds 0) 3) (leaf (list-ref kinds 1) 3)) (leaf (list-ref kinds 2) 2))
+				(cases* 'anr (leaf (list-ref kinds 3) 2) (leaf (list-ref kinds 4) 2))))
+		(theorem F lfwEarlyIs ((s set)) #"lfcTests s \/ lfcTakes s \/ lfcDoes s -> lf_early s" 'Lid)
+		(theorem F lfwEarlyTests ((s set)) #"lfcTests s -> lf_early s" '(Lsyl lfwEarlyIs (orld (orld Lid))))
+		(theorem F lfwEarlyTakes ((s set)) #"lfcTakes s -> lf_early s" '(Lsyl lfwEarlyIs (orld (orrd Lid))))
+		(theorem F lfwBoth ((s z w t set)) (str "(" (same 6 's 'z) " /\\ lfwKind z w) /\\ lfwKind s t -> " (same 6 't 'w) " \\/ lf_early s")
+			(split 'anr
+				(λ (a da)
+					(split (snd (fst (up da)))
+						(λ (b db)
+							(let ((given `(iand (iand ,(fst (fst (up (+ da db)))) (Lsyl anr ,(up db))) anr)))
+								(if (eq? a b)
+									(let ((call? (equal? (car a) "Call")))
+										(cases* (list 'Lsyl (if call? 'lfwCalled (string->symbol (str "lfw" (car a)))) given)
+											'(orld anr)
+											`(orrd (Lsyl ,(if call? 'lfwEarlyTakes 'lfwEarlyTests) anr))))
+									`(sylc absurd (La1i ,(ne 0 1)) (Lsyl ,(pair-name a b) ,given)))))))))
+		(theorem F lfwMatch ((s z w t set)) #"lfpMatch s z w t"
+			(cases* `(Lsyl lfwBoth (iand (iand ,(fst 'anl) (Lsyl lfwKinds ,(snd 'anl))) (Lsyl lfwKinds ,(snd 'anr))))
+				'anr
+				`(sylc absurd ,(fst (snd (up 1))) anr)))
+		(theorem F lfwMatches () #"lfpMatches" '(ax_mp tru (!! iald s (!! iald z (!! iald w (!! iald t (La1i lfwMatch)))))))
+
+		# -- `lfqWaits`: a free state has no step of its own where the eager one waits for the platform
+		(define F
+			(fold
+				(λ (u step)
+					(add-related u (car step) '((s z e t set)) (str "(" (same 6 's 'z) " /\\ lfmActs z) /\\ (e = mz /\\ " (cadr step) ") -> mz = u1")
+						'lm_binds 'lm_isList '(through lfwBySym lfcNoRow)))
+				F '((lfwIdleEv "lm_evStep s t") (lfwIdleRt "lm_rtStep s t") (lfwIdleAp "lm_apStep s t") (lfwIdlePrim "lm_primStep lp_table s e t") (lfwIdleRun "lm_runStep mz s e t")
+					(lfwIdleEnd "lm_endStep s e t"))))
+		(theorem F lfwIdle ((s z t set)) (str "(" (same 6 's 'z) " /\\ lfmActs z) /\\ lfcMoves s t -> mz = u1")
+			(let ((by (λ (d name . p) `(Lsyl ,name (iand ,(fst (up d)) (iand ,(fst (at d 1)) ,(if (null? p) 'anr (car p))))))))
+				(open 'anr
+					(list '(e1)
+						(cases* (snd 'anr)
+							(cases* 'anr
+								(cases* (snd 'anr) (cases* 'anr (by 5 'lfwIdleEv) (by 5 'lfwIdleRt)) (by 4 'lfwIdleAp))
+								(by 3 'lfwIdlePrim))
+							(cases* 'anr (by 3 'lfwIdleRun) (by 3 'lfwIdleEnd)))))))
+		(theorem F lfwWait ((s z t set)) #"lfqWait s z t" `(Lsyl inot (exp ,(never 'lfwIdle))))
+		(theorem F lfwWaits () #"lfqWaits" '(ax_mp tru (!! iald s (!! iald z (!! iald t (La1i lfwWait))))))
 	))
