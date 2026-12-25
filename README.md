@@ -28,6 +28,7 @@ nix develop
 | `backend/amd64-baseline/` | The bottom subset of YAIR → an x86-64 Linux ELF, the names of a program in registers, in SX, and its proof (`elab/corpus/check.sh --test amd64-baseline`) |
 | `backend/amd64-bootstrap/` | What `amd64-baseline` takes from an older backend: the ELF header, instructions, and a part of the proof |
 | `backend/object/` | YAIR with objects (`model/yair/object`) → its bottom subset, in SX, objects in an arena without a collector, and its proof (`elab/corpus/check.sh --test object-lower`). Its [README](backend/object/README.md) says what it refuses and what the proof leaves open |
+| `backend/wasm/` | The bottom subset of YAIR → a WASM module for WASIp1, in SX, and its proof (`elab/corpus/check.sh --test wasm-backend`) |
 | `e2e/` | Both composed: WASM → ELF |
 | `bootstrap/lisp/` | `ya-lisp`, the Scheme that all tools run on |
 | `bootstrap/sx/` | SX, the language of compilers written as MM0 definitions: its evaluator and libraries |
