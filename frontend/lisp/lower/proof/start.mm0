@@ -8,7 +8,7 @@ def lz_stopsWell (I T P X B: class) (.m: set): wff = $ A. m lz_mayGiveUp I T P X
 def lz_rtBlock (Q: class): class = $ lz_makeRt (natv (list_len (lz_consts Q))) (Tb0 (Tb1 (Tb1 u8))) $;
 --| What is asked of the output `R` of the program `Q` with the entry's block `E`
 def lz_startsBy (Q R E I T X U C B: class): wff = $
-  ((sx_isList sxt_LBlock Q /\ s_lz_lower s_lz_run Q = sx_Some R) /\ s_lz_place sx_Z (lz_places Q) = sx_Some E) /\
+  (lz_outputOf Q R /\ s_lz_place sx_Z (lz_places Q) = sx_Some E) /\
   (lz_entersWell I T (yod_prog R) X U (lz_symbolsOf (lz_symbols Q)) C (lz_constsOf (lz_consts Q)) (natv E) B /\ lz_stopsWell I T (yod_prog R) X B) $;
 --| On any platform the start is safe from there on, in the block `lz_rtBlock`, which has the number 69
 theorem lz_startsAt (Q R E I T X U C B: class): $ lz_startsBy Q R E I T X U C B ->

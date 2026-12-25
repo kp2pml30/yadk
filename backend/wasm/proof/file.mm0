@@ -1,4 +1,6 @@
 import "dec.mm0";
+import "file/sections.mm0";
+import "../../amd64-bootstrap/proof/sx/bcat.mm0";
 --| Numbers in LEB128 as `module.scm` writes them, before the octets `R`
 theorem bwf_32 (X R: class): $ (sx_isNat X /\ paLT (natv X) u100000000) /\ sx_isList sxt_Nat R ->
   wb_u u20 (sxd_bytes (bw_32 X R)) (natv X) (sxd_bytes R) $;

@@ -21,9 +21,9 @@
 
 		# -- The blocks of the output
 
-		(define q-ty 'anl)
+		(define q-ty 'lz_outputProgram)
 		(define cs-ty `(Lsyl anl (Lsyl anl (Lsyl lzpCsGood ,q-ty))))
-		(theorem F pub lz_outputSits ((Q R class)) (flat #"sx_isList sxt_LBlock Q /\ s_lz_lower s_lz_run Q = sx_Some R ->
+		(theorem F pub lz_outputSits ((Q R class)) (flat #"lz_outputOf Q R ->
 				lz_sits (yod_prog R) Q (lz_codeStart Q) (lz_consts Q) (lz_codeBlocks Q) /\ s_lz_small (list_len (lz_consts Q)) = sx_True")
 			`(iand (iand (iand (iand ,q-ty (Lsyl lznFirst ,q-ty)) ,cs-ty) lz_outputBlocks) ,(pth 'lznParts 'anl 'anl 'anl 'anl)))
 
@@ -82,7 +82,7 @@
 
 		# -- The whole start
 
-		(define given #"((sx_isList sxt_LBlock Q /\ s_lz_lower s_lz_run Q = sx_Some R) /\ s_lz_place sx_Z (lz_places Q) = sx_Some E)")
+		(define given #"(lz_outputOf Q R /\ s_lz_place sx_Z (lz_places Q) = sx_Some E)")
 		(define PP "(yod_prog R)")
 		(define YY "(lz_symbolsOf (lz_symbols Q))")
 		(define CC "(lz_codes (lpd_prog Q) (lz_places Q))")
@@ -125,7 +125,7 @@
 						`(iand
 							(Lsyl (!! lzeBodyAt b q k g s1 j k1 h m z x y1 i x1 g1 z1 a n r1 j1 b1 c ,Z sxd_natvSet) (iand
 								(iand ,(pth (up 2) 'anr 'anl 'anr) (Lsyl (!! lzeCode k) (iand ,(fst (up 2)) ,(fst (at 2 1)))))
-								(iand (iand (Lsyl anl (Lsyl lz_outputRuntime ,(pth (up 2) 'anl 'anl))) (La1i lz_codesFixed)) (iand ,(fst (at 2 1)) anr))))
+								(iand (iand (Lsyl lz_outputRuntime ,(pth (up 2) 'anl 'anl)) (La1i lz_codesFixed)) (iand ,(fst (at 2 1)) anr))))
 							anr)))))))
 		(theorem F lzeStartsC ((Q R E I T A O U class) (s g s1 g1 set)) (str "s1 = s /\\ g1 = g -> ((" (starts-at "s1" "g1") ") <-> (" (starts-at "s" "g") "))") (proof (by congr)))
 		(theorem F lzeStartsAt ((Q R E I T A O U class) (s g set) (bound s0 k d m h r y b q s1 j k1 z x y1 i x1 g1 z1 a n r1 j1 b1 c s2 g2 set)) start

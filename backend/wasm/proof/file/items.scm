@@ -8,11 +8,13 @@
 		(only (backend object proof tac) up at same num)
 		(only (backend amd64-baseline proof tac) by-list ih)
 		(prefix (only (logic word lia) F) logic/word/lia:)
+		(prefix (only (backend amd64-bootstrap proof sx list) F) backend/amd64-bootstrap/proof/sx/list:)
 		(prefix (only (backend wasm proof file facts) F) backend/wasm/proof/file/facts:))
 	(export F lt-parts)
 	(begin
 		(define F (unit "backend/wasm/proof/file/items"))
 		(import-unit F backend/wasm/proof/file/facts:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/list:F)
 		(import-unit F logic/word/lia:F)
 		(define (nn k) `(La1i ,(sxb-isnat k)))
 
@@ -66,6 +68,9 @@
 				`(iand (Lsyl bwo_32 (iand ,n ,cr))
 					(bwr_sized (La1i sxd_natvSet) (La1i sxd_spSet) (Lsyl bwn_u32 (iand ,n (Lsyl bwi_nats ,cr))) h
 						(mEqTrd (sylc pAddEq ,same (Lsyl bws_lenOf ,r)) (mEqTrd (opsSym (Lmpd (Lsyl bwi_nats ,c) (Lsyl bws_lenApp (Lsyl bwi_nats ,r)))) (opsSym (Lsyl bws_lenOf ,cr))))))))
+		(theorem F bws_sizedApp ((C B R class)) #"(sx_isList sxt_Nat C /\ sx_isList sxt_Nat B) /\ ws_isSet R -> list_append (bw_sized C B) R = bw_sized C (list_append B R)"
+			(let ((c '(Lsyl anl anl)) (b '(Lsyl anr anl)))
+				`(mEqTrd (Lsyl bwa_32 (iand ,(len-ty c) (iand (sxn_syl3 list_appendTy ,c ,b (La1i sxt_NatSized)) anr))) (sylc bw_32Eq ,same (sxn_syl3 abs_appAss ,c ,b anr)))))
 
 		# -- Lists
 		(def F bws_times ((bound o x p set) (A (wff o x p)) (N O X P class) (dummy v set)) wff #"wb_ind (wb_timesRule o v p (E. x (v = bytes_one x /\ A))) (pr N (pr O (pr X P)))")
@@ -77,6 +82,11 @@
 				(hn #"G -> pNat N") (ho #"G -> xSet O") (hx #"G -> xSet X") (hl #"G -> w32_vec L") (hq #"G -> xSet Q") (hp #"G -> xSet P") (h #"G -> S") (r #"G -> bws_times o x p A N Q L P"))
 			#"G -> bws_times o x p A (ms N) O (seq_cons X L) P"
 			'(!! bwr_times1 o v p hn ho (Lsyl bwr_oneSet hx) (Lsyl bwm_vecSet hl) (Lsyl bwm_vecSet (sylc bwd_vecCons hx hl)) hq hp (Lsyl bws_catOne hx) (!! bwr_item o x p v c ho hx hq h) r))
+		(theorem F bws_one ((G wff) (bound o x p set) (A (wff o x p)) (K O X P class) (S wff) (c #"o = O /\ (x = X /\ p = P) -> (A <-> S)")
+				(hk #"G -> K = ms mz") (ho #"G -> xSet O") (hx #"G -> xSet X") (hp #"G -> xSet P") (h #"G -> S"))
+			#"G -> bws_times o x p A K O (bytes_one X) P"
+			`(mpbird (Lsyl (!! bws_timesC o x p) (iand (iand hk ,same) (iand (mEqTrd (opsSym (Lsyl ws_appEmptyR (Lsyl w32ex_oneSeq hx))) (Lsyl bws_catOne hx)) ,same)))
+				(!! bws_times1 o x p c (La1i pZeroNat) ho hx (La1i bwd_vecNil) hp hp h (Lsyl (!! bws_times0 o x p) hp))))
 		(theorem F bws_list ((G wff) (bound o x p set) (A (wff o x p)) (K Q X P class) (hk #"G -> sx_isNat K /\ paLT (natv K) u100000000") (hq #"G -> sx_isList sxt_Nat Q")
 				(h #"G -> bws_times o x p A (natv K) (sxd_bytes Q) X P"))
 			#"G -> wb_list o x p A (sxd_bytes (bw_32 K Q)) X P"

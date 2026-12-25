@@ -2,11 +2,11 @@ import "launched.mm0";
 import "sited.mm0";
 import "bodied.mm0";
 --| The blocks of `Q` are where the places say, and there are few enough constants
-theorem lz_outputSits (Q R: class): $ sx_isList sxt_LBlock Q /\ s_lz_lower s_lz_run Q = sx_Some R ->
+theorem lz_outputSits (Q R: class): $ lz_outputOf Q R ->
   lz_sits (yod_prog R) Q (lz_codeStart Q) (lz_consts Q) (lz_codeBlocks Q) /\ s_lz_small (list_len (lz_consts Q)) = sx_True $;
 --| The program with the entry's block `E` starts as the dialect does in the state `s`, where its block 0 starts, after the calls `g`
 theorem lz_dialectStarts (Q R E I T A O U: class) (s g: set):
-  $ ((sx_isList sxt_LBlock Q /\ s_lz_lower s_lz_run Q = sx_Some R) /\ s_lz_place sx_Z (lz_places Q) = sx_Some E) /\
+  $ (lz_outputOf Q R /\ s_lz_place sx_Z (lz_places Q) = sx_Some E) /\
       (((lz_follows I T (ll_step A O (lpd_prog Q)) /\ lz_stopsAll U I T (yod_prog R) (lz_symbolsOf (lz_symbols Q)) (lz_codes (lpd_prog Q) (lz_places Q))
           (lz_constsOf (lz_consts Q)) (ll_step A O (lpd_prog Q))) /\
         lz_bodyCodes U I T (yod_prog R) (lz_symbolsOf (lz_symbols Q)) (lz_codes (lpd_prog Q) (lz_places Q)) (lz_constsOf (lz_consts Q)) (lpd_prog Q)) /\
