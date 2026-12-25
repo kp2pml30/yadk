@@ -15,7 +15,9 @@
 		(define F (unit "backend/wasm/proof/nums"))
 		(import-unit F backend/wasm/proof/only:F)
 		(import-unit F logic/word/arith/unique:F)
-		(define F (congr-lemmas F '((w32_evalBinary 5 #t) (w32_evalRel 5 #t) (w32_evalUnary 5 #t) (w32_intTrap 4 #t) (paRem 3 #t) (word_div 3 #t))))
+		(define F (congr-lemmas F '((w32_evalBinary 5 #t) (w32_evalRel 5 #t) (w32_evalUnary 5 #t) (w32_intTrap 4 #t))))
+		(theorem F bwd_remEq ((A B C D E G class)) #"A = B /\ (C = D /\ E = G) -> (paRem A C E <-> paRem B D G)" (proof (by congr)))
+		(theorem F bwd_divEq ((A B C D E G class)) #"A = B /\ (C = D /\ E = G) -> (word_div A C E <-> word_div B D G)" (proof (by congr)))
 
 		(theorem F bwd_putD ((G wff) (bound x set) (A class) (P (wff x)) (ha #"G -> ws_isSet A") (h #"G /\ x = A -> P")) #"G -> E. x P"
 			'(Lmpd ha (!! eximd x (exp h))))
@@ -81,7 +83,7 @@
 			#"O = w32_wrap -> w32_numResult O V c k z -> c = u1 /\ E. x (w32_numAt V mz u40 x /\ (k = u20 /\ paRem x (pow2 u20) z))"
 			(inverted g-wrap Z `(!! xPut x ,V (iand
 				,(back 'congr_w32_numAt (list same same `(opsSym (Lsyl ,(pth 'anr 'anr 'anl 'anl) anl)) 'anr) number)
-				(iand (Lsyl ,(pth 'anr 'anr 'anl 'anr) anl) ,(back 'congr_paRem (list 'anr same same) (pth 'anr 'anr 'anr)))))))
+				(iand (Lsyl ,(pth 'anr 'anr 'anl 'anr) anl) ,(back 'bwd_remEq (list 'anr same same) (pth 'anr 'anr 'anr)))))))
 		(theorem F bwd_invExtend ((O V class) (c k z set) (bound x set))
 			#"O = w32_extendI32 mz -> w32_numResult O V c k z -> c = u1 /\ E. x (w32_numAt V mz u20 x /\ (k = u40 /\ z = x))"
 			(inverted g-ext Z `(!! xPut x ,V (iand
@@ -120,10 +122,10 @@
 			(let ((bad (map (λ (s) `(sylc absurd (La1i ,(tag-ne t s)) anr)) divisions)))
 				`(ax_mp tru (inotda ,(alts (into first (apply alts bad)) (into (item 'anr 0 3) (car bad)))))))
 		(define (counted by) `(!! xPut k ,V (iand
-			(iand (mpbird (Lsyl bNatCong anr) (Lsyl ,(pth 'anl 'anr 'anl 'anl 'anl) anl)) (mpbird (Lsyl congr_paRem ,(eqs same same 'anr)) (Lsyl ,(pth 'anl 'anr 'anl 'anl 'anr) anl)))
+			(iand (mpbird (Lsyl bNatCong anr) (Lsyl ,(pth 'anl 'anr 'anl 'anl 'anl) anl)) (mpbird (Lsyl bwd_remEq ,(eqs same same 'anr)) (Lsyl ,(pth 'anl 'anr 'anl 'anl 'anr) anl)))
 			(mpbird ,by (Lsyl ,rest anl)))))
-		(define by-shl `(Lsyl congr_paRem ,(eqs '(Lsyl bwd_mulTo (Lsyl xPow anr)) same same)))
-		(define by-shr `(Lsyl congr_word_div ,(eqs same '(Lsyl xPow anr) same)))
+		(define by-shl `(Lsyl bwd_remEq ,(eqs '(Lsyl bwd_mulTo (Lsyl xPow anr)) same same)))
+		(define by-shr `(Lsyl bwd_divEq ,(eqs same '(Lsyl xPow anr) same)))
 		(theorem F bwd_divOne ((A K Q R class) (bound r s set)) #"pNat K -> pNat Q -> pNat R -> word_div A K Q -> word_div A K R -> Q = R"
 			`(exp (exp (exp (exp (!! word_quoUniqueD r s ,(up 4) ,(at 4 1) ,(at 4 2) ,(at 4 3) ,(at 4 4)))))))
 		(theorem F bwd_mulTo((A B C class)) #"A = B -> pMul C A = pMul C B" (proof (by congr)))
@@ -264,15 +266,15 @@
 			`(iand (La1i ,(no-trap t)) (orrd (!! opsUse h (Lsyl (!! bwd_countRest h) (iand ,y-nat ,(pth 'anl 'anr)))
 				(!! bwd_putD k (Lsyl ws_natSet (Lsyl ,y-nat anl)) (!! xPut h1 ,V (iand
 					(iand (iand (iand (mpbird (Lsyl bNatCong anlr) (Lsyl ,y-nat ,(up 3)))
-						(mpbird (Lsyl congr_paRem ,(eqs same same 'anlr)) (Lsyl ,(curried 'word_remSmall '(La1i bwd_nat40) y-nat (pth 'anl 'anr)) ,(up 3))))
+						(mpbird (Lsyl bwd_remEq ,(eqs same same 'anlr)) (Lsyl ,(curried 'word_remSmall '(La1i bwd_nat40) y-nat (pth 'anl 'anr)) ,(up 3))))
 						(mpbird (Lsyl bNatCong anr) ,(pth (up 2) 'anr 'anl)))
 						(mEqTrd (sylc pAddEq anlr anr) ,(pth (up 2) 'anr 'anr)))
 					,own)))))))
 		# the unique result: K is the count, in the context G /\ (the bits of z /\ what it is evaluated to) /\ the evaluation
 		(define (shift-one eval by one)
 			`(!! opsUse k (Lsyl (!! ,eval k) ,rest) (Lsyl ,one (iand anl (mpbid ,(by `(Lsyl bwd_countIs (iand (iand (Lsyl ,y-nat ,(up 2)) (Lsyl ,(pth 'anl 'anr) ,(up 2))) ,first))) ,rest)))))
-		(define (shl-by e) `(Lsyl congr_paRem ,(eqs `(Lsyl bwd_mulTo (Lsyl xPow ,e)) same same)))
-		(define (shr-by e) `(Lsyl congr_word_div ,(eqs same `(Lsyl xPow ,e) same)))
+		(define (shl-by e) `(Lsyl bwd_remEq ,(eqs `(Lsyl bwd_mulTo (Lsyl xPow ,e)) same same)))
+		(define (shr-by e) `(Lsyl bwd_divEq ,(eqs same `(Lsyl xPow ,e) same)))
 		(theorem F pub bwd_numShl ((V X Y Z class)) #"(bwd_two V X Y /\ paLT Y u40) /\ (yb_bits u40 Z /\ paRem (pMul X (pow2 Y)) (pow2 u40) Z) -> bwd_num (w32_binop w32_op_shl u40) V u2 u40 Z"
 			(with-names 'bwd_numBin (set-of t-shl) `(La1i ,(no-trap t-shl)) (pth 'anl 'anl) first
 				(shifted t-shl (dis-n 4 `(iand ,same (mpbird ,(shl-by 'anlr) (Lsyl ,rest ,(up 3))))))
@@ -311,11 +313,11 @@
 					(none g-un s))))
 		(theorem F pub bwd_numWrap ((V X Z class)) #"(w32_vec V /\ w32_numAt V mz u40 X) /\ (yb_bits u20 Z /\ paRem X (pow2 u20) Z) -> bwd_num w32_wrap V u1 u20 Z"
 			(one-operand (fam g-wrap Z) N40 (pth 'anl 'anl) (pth 'anl 'anr) `(iand (La1i (orl mEqId)) ,(pth 'anr 'anl))
-				`(orrd (orld (orld (iand ,same (iand (iand ,(at 2 1) ,same) (mpbird (Lsyl congr_paRem ,(eqs 'anr same same)) ,(pth (up 2) 'anr 'anr)))))))
+				`(orrd (orld (orld (iand ,same (iand (iand ,(at 2 1) ,same) (mpbird (Lsyl bwd_remEq ,(eqs 'anr same same)) ,(pth (up 2) 'anr 'anr)))))))
 				'(!! bwd_invWrap x)
 				(pth 'anr 'anr 'anl)
 				(λ (is) (curried 'word_remUnique nat-pow (pth 'anl 'anr 'anr 'anl) (pth 'anl 'anl 'anr 'anl 'anr 'anl)
-					`(mpbid (Lsyl congr_paRem ,(eqs is same same)) ,(pth 'anr 'anr 'anr)) (pth 'anl 'anl 'anr 'anr)))
+					`(mpbid (Lsyl bwd_remEq ,(eqs is same same)) ,(pth 'anr 'anr 'anr)) (pth 'anl 'anl 'anr 'anr)))
 				(none g-wrap Z)))
 		(theorem F bwd_pow64 () #"pow2 u40 = word_mod64"
 			`(Teqtr (word_powAdd ,(lia-nat 2) ,(lia-nat 32) ,(lia-nat 32))

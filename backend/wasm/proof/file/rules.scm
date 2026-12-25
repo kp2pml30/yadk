@@ -9,6 +9,7 @@
 		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:)
 		(prefix (only (bootstrap sx enc ind) F) bootstrap/sx/enc/ind:)
 		(prefix (only (backend wasm proof arities) F) backend/wasm/proof/arities:)
+		(prefix (only (backend wasm proof certs) F) backend/wasm/proof/certs:)
 		(prefix (only (model wasm wasm32 binary) F) model/wasm/wasm32/binary:))
 	(export F nat-of fin under behind)
 	(begin
@@ -16,6 +17,7 @@
 		(import-unit F model/wasm/wasm32/binary:F)
 		(import-unit F backend/wasm/proof/arities:F)
 		(import-unit F bootstrap/sx/enc/ind:F)
+		(import-unit F backend/wasm/proof/certs:F)
 		(import-unit F logic/nat/peano/logic/cong:F)
 		# besides those of the units on validity
 		(define F (congr-lemmas F '((wcel 2 #t) (pMul 2 #f) (wb_byte 3 #t) (wb_lebLast 4 #t) (w32_len 1 #f) (wb_u 4 #t) (wb_instr 3 #t))))

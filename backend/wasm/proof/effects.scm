@@ -24,7 +24,7 @@
 		(define (str . xs) (apply string-append xs))
 		(define (sym-cat . xs) (string->symbol (apply string-append (map (λ (x) (if (symbol? x) (symbol->string x) x)) xs))))
 		(define F (congr-lemmas F '((w32_binop 2 #f) (w32_relop 2 #f) (w32_unop 2 #f) (w32_storeInt 4 #f) (w32_accessWidth 2 #t)
-			(w32_localGet 1 #f) (w32_localSet 1 #f) (w32_call 1 #f) (yb_bits 2 #t) (pow2 1 #f))))
+			(w32_localGet 1 #f) (w32_localSet 1 #f) (w32_call 1 #f))))
 
 		# -- The rules of the model for 1 instruction, on the vectors N and U
 
