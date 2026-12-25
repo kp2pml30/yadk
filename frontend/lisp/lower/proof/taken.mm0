@@ -1,12 +1,13 @@
 import "gets.mm0";
 import "onread.mm0";
 import "rests.mm0";
-import "onlinux.mm0";
---| The block `get`: a read of `N` octets, 1 at least, for an action that asks for up to `l`; what it got goes to the program
-theorem lz_get (I P Y C L H M G Q W N: class) (s a c z k l: set) (hN: $ xSet N $):
-  $ (((lz_ready lz_linuxBuffer I (lz_callStep lz_linuxCalls (ll_step Q lp_operations W)) P Y C L (ll_step Q lp_operations W) /\
-        (lz_linked Y C L /\ lz_hasLinux P)) /\ (lz_running s a c /\ a = la_op ln_read (lm_one (lp_nat l)))) /\
+import "platform.mm0";
+--| The block `get` with the read `f`: a read of `N` octets, 1 at least, for an action that asks for up to `l`; what it got goes to the
+--| program
+theorem lz_get (I P Y C L H M G Q W N E0: class) (s a c z k l f: set) (hN: $ xSet N $):
+  $ (((lz_ready lz_linuxBuffer I (lz_callStep E0 (ll_step Q lp_operations W)) P Y C L (ll_step Q lp_operations W) /\
+        (lz_linked Y C L /\ lz_isGet f E0 P)) /\ (lz_running s a c /\ a = la_op ln_read (lm_one (lp_nat l)))) /\
       (((lz_world lz_linuxBuffer Y C L H M z /\ lz_cont Y C H k c) /\ (paLT mz l /\ finiteNat l)) /\
         ((pNat N /\ paLT mz N) /\ (~ paLT l N /\ ~ paLT u10000 N)))) /\
       ((skv_is G u1 (pr (yb_bv u40) N) /\ skv_is G u2 (pr yo_any k)) /\ skv_is G (Tb1 u1) (pr yo_any z)) ->
-    lz_goes lz_linuxBuffer I (lz_callStep lz_linuxCalls (ll_step Q lp_operations W)) P Y C L H M G lzb_45 s $;
+    lz_goes lz_linuxBuffer I (lz_callStep E0 (ll_step Q lp_operations W)) P Y C L H M G (lz_getBlock f) s $;

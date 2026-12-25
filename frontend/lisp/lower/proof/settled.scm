@@ -1,4 +1,4 @@
-# The refinement on Linux from the start and the 2 places where the program and the dialect meet
+# The refinement from the start and the 2 places where the program and the dialect meet
 (define-library (frontend lisp lower proof settled)
 	(import (owl toplevel)
 		(core file)
@@ -39,8 +39,8 @@
 								(Lmpd (Lmpd ,(fst (at 3 2)) (Lsyl (!! lzkStartsAt k) ,(snd (up 3))))
 									(Lsyl skr_safeEq (iand ,refl (mEqTrd (Lsyl xEq1 (opsSym ,(snd (at 3 2)))) (opsSym anr))))))))))))
 		(theorem F pub lz_beginsBy ((U T P Y C L W class)) begins (named '(!! lzkBeginsBy a b s k)))
-		(define on-linux "U (lz_callStart (ll_start W)) (lz_callStep lz_linuxCalls (ll_step lp_table lp_operations W)) P Y C L")
-		(theorem F pub lz_settled ((U P Y C L W class))
-			(str "lz_meetsWell " on-linux " /\\ lz_startsWell " on-linux " W -> refines (yo_traces P) (lm_linux (ll_traces lp_table lp_operations W))")
-			`(Lsyl (lz_linuxRefinesBy ,start-set) (iand anl (Lsyl lz_beginsBy (iand (Lsyl anl anl) anr)))))
+		(define with-calls "U (lz_callStart (ll_start W)) (lz_callStep E0 (ll_step lp_table lp_operations W)) P Y C L")
+		(theorem F pub lz_settled ((U P Y C L W E0 class))
+			(str "lz_meetsWell " with-calls " /\\ lz_startsWell " with-calls " W -> refines (yo_traces P) (lz_callsOf E0 (ll_traces lp_table lp_operations W))")
+			`(Lsyl (lz_callsRefineBy ,start-set) (iand anl (Lsyl lz_beginsBy (iand (Lsyl anl anl) anr)))))
 ))

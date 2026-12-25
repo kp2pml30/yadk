@@ -1,16 +1,16 @@
 import "carry.mm0";
 import "operate.mm0";
-import "linuxready.mm0";
+import "hostready.mm0";
 import "reads.mm0";
 import "text.mm0";
 import "unary.mm0";
---| The runner on Linux: from the block `run` with any value to `return`, to `apply` or to the end, where `write` says what the block
---| `write` does
-theorem lz_runnerGoes (I P Y C L A W: class) {s v c z r x h m k n u o p y w b i j e g: set}
-  (write: $ (((lz_hasRuntime P /\ lz_hasLinux P) /\ lz_linked Y C L) /\ (lz_running s v c /\ v = la_op ln_write (lm_one (lp_bytes b)))) /\
+--| The runner on a platform: from the block `run` with any value to `return`, to `apply` or to the end, where `write` says what the
+--| block `write` does
+theorem lz_runnerGoes (I P Y C L A W E0 V0: class) {s v c z r x h m k n u o p y w b i j e g: set}
+  (write: $ (((lz_hasRuntime P /\ lz_hosts E0 V0 P) /\ lz_linked Y C L) /\ (lz_running s v c /\ v = la_op ln_write (lm_one (lp_bytes b)))) /\
       ((lz_world lz_linuxBuffer Y C L h m z /\ lz_cont Y C h k c) /\ (lz_rep Y C h y (lp_bytes b) /\ yo_makes h u2 u8 i j)) ->
-    lz_goes lz_linuxBuffer I (lz_callStep lz_linuxCalls (ll_step A lp_operations W)) P Y C L j m
+    lz_goes lz_linuxBuffer I (lz_callStep E0 (ll_step A lp_operations W)) P Y C L j m
       (sxd_from1 (sxd_cons (pr yo_any (yo_ofObj i)) (sxd_cons (pr yo_any y) (sxd_cons (pr yo_any k) (sxd_cons (pr yo_any z) mz))))) lzb_39 s $):
-  $ (((lz_hasRuntime P /\ lz_hasLinux P) /\ lz_linked Y C L) /\ lz_running s v c) /\
+  $ (((lz_hasRuntime P /\ lz_hosts E0 V0 P) /\ lz_linked Y C L) /\ lz_running s v c) /\
       ((lz_world lz_linuxBuffer Y C L h m z /\ lz_cont Y C h r (pr lm_kRun c)) /\ lz_rep Y C h x v) ->
-    lz_goes lz_linuxBuffer I (lz_callStep lz_linuxCalls (ll_step A lp_operations W)) P Y C L h m (lz_anys3 r z x) lzb_31 s $;
+    lz_goes lz_linuxBuffer I (lz_callStep E0 (ll_step A lp_operations W)) P Y C L h m (lz_anys3 r z x) lzb_31 s $;

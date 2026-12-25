@@ -5,10 +5,15 @@ import "../lower/proof/entered.mm0";
 import "../lower/proof/everyterm.mm0";
 import "../lower/proof/apply.mm0";
 import "../lower/proof/prims.mm0";
-import "../lower/proof/linuxtexts.mm0";
+import "../lower/proof/hosttexts.mm0";
 import "../lower/proof/endings.mm0";
 import "../lower/proof/thens.mm0";
 import "../lower/proof/runs.mm0";
+import "../lower/proof/onlinux.mm0";
+--| The second pass is correct on a platform with the calls `E0` and the writes `V0`, if the output has the blocks for it
+theorem lz_hostCorrect (Q R E0 V0: class):
+  $ ((sx_isList sxt_LBlock Q /\ s_lz_lower s_lz_run Q = sx_Some R) /\ lcc_wellMade (lpd_prog Q)) /\ lz_hosts E0 V0 (yod_prog R) ->
+    refines (yo_traces (yod_prog R)) (lz_callsOf E0 (ll_traces lp_table lp_operations (lpd_prog Q))) $;
 --| The second pass is correct on Linux: the output `R` does only the calls that the events of the program `Q` allow
 theorem lz_correct (Q R: class): $ (sx_isList sxt_LBlock Q /\ s_lz_lower s_lz_run Q = sx_Some R) /\ lcc_wellMade (lpd_prog Q) ->
   refines (yo_traces (yod_prog R)) (lm_linux (ll_traces lp_table lp_operations (lpd_prog Q))) $;

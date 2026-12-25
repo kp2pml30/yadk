@@ -1,4 +1,4 @@
-# What the dialect does in the operation `write`, by the calls on Linux
+# What the dialect does in the operation `write`, by the calls of the platform
 (define-library (frontend lisp lower proof sends)
 	(import (owl toplevel)
 		(core file)
@@ -7,13 +7,13 @@
 		(frontend sx baseline proof tac)
 		(only (frontend lisp lower proof failed) symbol-set two-set)
 		(prefix (only (frontend lisp source rows) F) frontend/lisp/source/rows:)
-		(prefix (only (frontend lisp lower proof onlinux) F) frontend/lisp/lower/proof/onlinux:)
+		(prefix (only (frontend lisp lower proof hosts) F) frontend/lisp/lower/proof/hosts:)
 		(prefix (only (frontend lisp lower proof acts) F) frontend/lisp/lower/proof/acts:))
 	(export F ALL-SENT IO-ERROR one-set)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/sends"))
 		(import-unit F frontend/lisp/source/rows:F)
-		(import-unit F frontend/lisp/lower/proof/onlinux:F)
+		(import-unit F frontend/lisp/lower/proof/hosts:F)
 		(import-unit F frontend/lisp/lower/proof/acts:F)
 		(define V 'xSetS)
 		(define NIL (pS (num 0) (num 0)))
@@ -75,13 +75,13 @@
 							(Lsyl (!! lzSendRowIn b f w y) (Lsyl (!! lzSendRow c k t) (iand ,(fst is) (iand (iand ,(pth is 'anr 'anl) ,(fst 'anr)) ,(pth 'anr 'anr 'anl)))))
 							,(pth 'anr 'anr 'anr)))))))
 		# the same after the calls of the event
-		(define CALLS "lz_callStep lz_linuxCalls (ll_step Q lp_operations W)")
+		(define CALLS "lz_callStep E0 (ll_step Q lp_operations W)")
 		(define (step w h) (str "pr (pr s (pr g " h ")) (pr mz (pr " w " (pr " h " " h "))) e. "))
-		(theorem F lzSendDone ((Q W class) (v e n set) (bound s f z g h c k t b w y set))
-			(str step-of " /\\ lk_event f g h -> " (step "z" "h") CALLS)
+		(theorem F lzSendDone ((Q W E0 class) (v e n set) (bound s f z g h c k t b w y set))
+			(str step-of " /\\ pr f (pr g h) e. E0 -> " (step "z" "h") CALLS)
 			`(Lsyl (!! lz_callEvent s f z g h) (iand
 				(iand (Lsyl (!! lzSendStep c k t b f w y) anl) (mpbird (noteqd (Lsyl Teqeq1 ,(pth 'anl 'anl 'anr 'anr 'anl))) (La1i (xPairNe ,(num 2)))))
-				(Lsyl (bi2i lz_linuxCallsAt) anr))))
+				anr)))
 
 		# -- What `put` leaves to the block behind it: the steps after all writes, and after one that failed
 
@@ -94,6 +94,7 @@
 		(theorem F lzSendZC ((M Z class) (s g h z set)) (str "z = Z -> (" (step "z" "h") "M <-> " (step "Z" "h") "M)") (proof (by congr)))
 		(theorem F lzSendRtC ((A B class) (e set)) #"A = B -> lm_rt A e = lm_rt B e" (proof (by congr)))
 		(theorem F lzSendFC ((M F class) (s f z set)) #"f = F -> (pr s (pr f z) e. M <-> pr s (pr F z) e. M)" (proof (by congr)))
+		(theorem F lzSendHC ((E F G class) (k h set)) #"k = h -> (pr F (pr G k) e. E <-> pr F (pr G h) e. E)" '(Lsyl skrElL (Lsyl xEq2 xEq2)))
 		(define asked (str "(" running " /\\ bytes_seq c k)"))
 		# the premise of the step, in a context with the 5 facts what n, b, f, w and z are; ASKED, STARTS and CASE are proofs in it
 		(define (is-step asked starts case)
@@ -102,37 +103,40 @@
 				(iand (iand ,(snd asked) ,starts) (iand ,case (mpbird (noteqd (Lsyl Teqeq1 ,(at 5 4))) (La1i (xPairNe ,(num 2))))))))
 		(define (with-names value body)
 			(wits `((n ,(symbol-set "write")) (b ,(one-set (pS (num 4) V))) (f ,(pS (num 2) V V)) (w ,(one-set value)) (z ,(pS (num 1) (one-set value) V))) body))
-		(theorem F lzSendAll ((Q W class) (v e set) (bound s g h c k n b f w z t y set))
-			(str asked " /\\ lk_writes u1 c c g h -> " (step done "h") CALLS)
-			`(!! opsUse t (La1i ,V) ,(with-names ALL-SENT
+		(define platform "lz_host E0 V0")
+		(theorem F lzSendAll ((Q W E0 V0 class) (v e set) (bound s g h c k n b f w z t y k1 set))
+			(str "(" platform " /\\ " asked ") /\\ lk_writes u1 c c g h -> " (step done "h") CALLS)
+			`(!! opsUse t (La1i ,V) (!! opsUse k1 (La1i ,V) ,(with-names ALL-SENT
 				`(mpbid (Lsyl lzSendZC ,(at 5 5))
 					(Lsyl (!! lzSendDone s f z g h c k t b w y) (iand
-						,(is-step (fst (up 6))
-							`(Lsyl ioStartsAll (iand (mpbird (Lsyl ioSeqC ,(at 6 1)) (Lsyl x_seqView ,(snd (fst (up 6))))) (opsSym ,(at 6 1))))
-							`(orld (iand ,(at 6 1) ,(at 5 4))))
-						(mpbird (Lsyl lzEventC1 ,(at 5 3)) (Lsyl (!! lz_outAll c t g h) (iand (mpbird (Lsyl lzWritesU ,(at 6 1)) ,(snd (up 6))) ,(at 6 1))))))))))
+						,(is-step (pth (up 7) 'anl 'anr)
+							`(Lsyl ioStartsAll (iand (mpbird (Lsyl ioSeqC ,(at 7 1)) (Lsyl x_seqView ,(pth (up 7) 'anl 'anr 'anr))) (opsSym ,(at 7 1))))
+							`(orld (iand ,(at 7 1) ,(at 5 4))))
+						(mpbird (Lsyl skrElL (Lsyl xEq1 ,(at 5 3))) (mpbid (Lsyl lzSendHC ,(at 7 2))
+							(Lmpd (iand (mpbird (Lsyl lzWritesU ,(at 7 1)) ,(snd (up 7))) (orld (iand ,(at 7 1) ,(at 7 2))))
+								(Lsyl (!! lzHostOut c t g h k1) ,(pth (up 7) 'anl 'anl))))))))))))
 		(define left #"(~ t = c /\ io_starts c t)")
-		(theorem F lzSendLeft ((c k t i h set) (bound b n r set)) (str #"(x_seq t /\ lk_fails u1 c t i h) /\ bytes_seq c k -> " left)
-			(uses '(b n r) (snd 'anl)
+		(theorem F lzSendLeft ((V class) (c k t i h set) (bound b n r e set)) (str #"(x_seq t /\ lz_failsBy V u1 c t i h) /\ bytes_seq c k -> " left)
+			(uses '(b n r e) (snd 'anl)
 				(let ((next `(iand ,(pth (up 1) 'anl 'anl) ,(pth 'anr 'anl 'anl))))
 					`(iand (Lsyl lzNotAll (iand ,next ,(snd (up 1)))) (Lsyl lzStartsNext ,next)))))
-		(theorem F lzSendBroke ((Q W class) (v e set) (bound c k s g h n b f w z t i y set))
-			(str asked " /\\ ((lk_writes u1 c t g i /\\ lk_fails u1 c t i h) /\\ " left ") -> " (step broke "h") CALLS)
+		(theorem F lzSendBroke ((Q W E0 V0 class) (v e set) (bound c k s g h n b f w z t i y set))
+			(str "(" platform " /\\ " asked ") /\\ ((lk_writes u1 c t g i /\\ lz_failsBy V0 u1 c t i h) /\\ " left ") -> " (step broke "h") CALLS)
 			(let ((c (up 5)))
 				(with-names IO-ERROR
 					`(mpbid (Lsyl lzSendZC ,(at 5 5))
 						(Lsyl (!! lzSendDone s f z g h c k t b w y) (iand
-							,(is-step (fst c) (pth c 'anr 'anr 'anr) `(orrd (iand ,(pth c 'anr 'anr 'anl) ,(at 5 4))))
-							(Lsyl (!! lzEventOut c t i) (iand (iand ,(at 5 3) ,(pth c 'anr 'anl 'anl)) (orrd (iand ,(pth c 'anr 'anr 'anl) ,(pth c 'anr 'anl 'anr)))))))))))
-		(define ends-of (str asked " -> lz_writeEnds lz_linuxWrites (" CALLS ") s c g e"))
-		(theorem F lzSendEnds ((Q W class) (v e set) (bound c k s g h n b f w z t i y r q x v1 m0 t1 k1 t2 b1 n1 r1 g1 u k2 x1 set)) ends-of
+							,(is-step (pth c 'anl 'anr) (pth c 'anr 'anr 'anr) `(orrd (iand ,(pth c 'anr 'anr 'anl) ,(at 5 4))))
+							(mpbird (Lsyl skrElL (Lsyl xEq1 ,(at 5 3)))
+								(Lmpd (iand ,(pth c 'anr 'anl 'anl) (orrd (iand ,(pth c 'anr 'anr 'anl) ,(pth c 'anr 'anl 'anr)))) (Lsyl (!! lzHostOut c t g i h) ,(pth c 'anl 'anl))))))))))
+		(define ends-of (str platform " /\\ " asked " -> lz_writeEnds V0 (" CALLS ") s c g e"))
+		(theorem F lzSendEnds ((Q W E0 V0 class) (v e set) (bound c k s g h n b f w z t i y r q x v1 m0 t1 k1 t2 b1 n1 r1 g1 u k2 x1 set)) ends-of
 			`(!! iald h (iand
-				(exp (!! lzSendAll s g h c k n b f w z t y))
+				(exp (!! lzSendAll s g h c k n b f w z t y k1))
 				,(case-ex '(t i)
-					(note `(Lsyl (lz_linuxFails ,(num 1)) ,(snd 'anr))
-						`(Lsyl (!! lzSendBroke c k s g h n b f w z t i y) (iand ,(up 2) (iand (iand ,(fst (at 2 1)) anr)
-							(Lsyl (!! lzSendLeft q n r) (iand (iand (Lsyl (!! lzSendSeq x y v1 w m0 t1 k1 t2 b1 n1 r1 g1 u k2 x1) ,(fst (at 2 1))) anr) ,(snd (up 2))))))))))))
-		(theorem F pub lz_linuxWriteEnds ((Q W class) (v e set) (bound c k s g set)) ends-of (named `(!! lzSendEnds c k s g ,@(map (λ (i) (string->symbol (str "q" i))) (iota 1 1 25)))))
+					`(Lsyl (!! lzSendBroke c k s g h n b f w z t i y) (iand anl (iand anr
+						(Lsyl (!! lzSendLeft q n r y) (iand (iand (Lsyl (!! lzSendSeq x y v1 w m0 t1 k1 t2 b1 n1 r1 g1 u k2 x1) ,(fst 'anr)) ,(snd 'anr)) ,(pth 'anl 'anr 'anr))))))))))
+		(theorem F pub lz_hostWriteEnds ((Q W E0 V0 class) (v e set) (bound c k s g set)) ends-of (named `(!! lzSendEnds c k s g ,@(map (λ (i) (string->symbol (str "q" i))) (iota 1 1 25)))))
 
 		# -- Each of its writes is allowed
 
@@ -144,8 +148,8 @@
 									`(mpbid (Lsyl lzSendFC ,(at 5 3))
 										(Lsyl (!! lzSendStep c k t b f w y) ,(is-step (pth c 'anl 'anl) (pth c 'anl 'anr) `(,side (iand ,(snd c) ,(at 5 4)))))))))))
 				`(!! iald t (exp ,(split '(La1i em) (half ALL-SENT 'orld) (half IO-ERROR 'orrd))))))
-		(define may (str "lz_hasLinux P /\\ " asked " -> lz_mayPut lz_linuxWrites P (" CALLS ") s u1 c g"))
-		(theorem F lzSendMay ((Q W P class) (v e set) (bound s c k g t q n b f w y set)) may
-			`(Lsyl (lz_linuxMayPut ,(num 1)) (iand anl (Lsyl (!! lz_mayWriteOut s c g) (iand (Lsyl (!! lzSendOuts s c k t q n b f w y) anr) ,(snd 'anr))))))
-		(theorem F pub lz_linuxMaySend ((Q W P class) (v e set) (bound s c k g set)) may (named '(!! lzSendMay s c k g q1 q2 q3 q4 q5 q6 q7)))
+		(define may (str "lz_hosts E0 V0 P /\\ " asked " -> lz_mayPut V0 P (" CALLS ") s u1 c g"))
+		(theorem F lzSendMay ((Q W E0 V0 P class) (v e set) (bound s c k g t q n b f w y set)) may
+			`(Lsyl (!! lz_hostMayOut s c g) (iand anl (iand (Lsyl (!! lzSendOuts s c k t q n b f w y) anr) ,(snd 'anr)))))
+		(theorem F pub lz_hostMaySend ((Q W E0 V0 P class) (v e set) (bound s c k g set)) may (named '(!! lzSendMay s c k g q1 q2 q3 q4 q5 q6 q7)))
 		))

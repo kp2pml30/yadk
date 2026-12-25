@@ -389,7 +389,7 @@
 		# -- Block 39: the new object gets the octets and the continuation, and the loop starts at the 1st octet
 
 		(define MACHINE "(ll_step Q lp_operations W)")
-		(define CALLS (str "(lz_callStep lz_linuxCalls " MACHINE ")"))
+		(define CALLS (str "(lz_callStep E0 " MACHINE ")"))
 		(theorem F lzWriterWordC ((H X A class) (w set)) #"w = A -> (lz_word H X w <-> lz_word H X A)" (proof (by congr)))
 		(theorem F lzWriterWordNat ((n set)) (str "pNat n -> pNat " w-text) (proof (by lia)))
 		(theorem F lzWriterFirst ((n set)) #"pNat n -> (pNat mz /\ ~ paLT n mz) /\ paLT n (pAdd mz (ms n))" (proof (by lia)))
@@ -401,20 +401,20 @@
 		(theorem F lzWriterTakeNil ((C N class)) #"bytes_seq C N -> io_cat mz mz = seq_take C mz"
 			`(mEqTrd (La1i (ax_mp bytes_emptySeq ioCatNilL))
 				(opsSym (Lsyl sklNone (iand (Lsyl skmTakeSeq (iand Lid (Lsyl lzLineZero bytes_nat))) (La1i (iani mEqId mEqId)))))))
-		(define (write-text s) (str "(((lz_hasRuntime P /\\ lz_hasLinux P) /\\ lz_linked Y C L) /\\ (lz_running " s " v e /\\ v = la_op ln_write (lm_one (lp_bytes c)))) /\\ "
+		(define (write-text s) (str "(((lz_hasRuntime P /\\ lz_hosts E0 V0 P) /\\ lz_linked Y C L) /\\ (lz_running " s " v e /\\ v = la_op ln_write (lm_one (lp_bytes c)))) /\\ "
 			"((lz_world lz_linuxBuffer Y C L H M z /\\ lz_cont Y C H k e) /\\ (lz_rep Y C H x (lp_bytes c) /\\ yo_makes H u2 u8 o y)) -> "
 			"lz_goes lz_linuxBuffer I " CALLS " P Y C L y M (sxd_from1 (sxd_cons (pr yo_any (yo_ofObj o)) (sxd_cons (pr yo_any x) (sxd_cons (pr yo_any k) (sxd_cons (pr yo_any z) mz))))) lzb_39 " s))
 		# further facts: 1 the stores, 2 the text, 3 the buffer, 4 `put`, 5 the word, 6 the calls until now, 7 and 8 the slots
-		(theorem F lzWriterWrite ((Q W I P Y C L H M class) (v e x k z o y set)
+		(theorem F lzWriterWrite ((Q W I P Y C L H M E0 V0 class) (v e x k z o y set)
 				(bound s c g n u l w h r1 r2 j j1 v1 v2 p y1 a m d t h0 h1 a1 e1 e2 q v3 q1 p1 a2 m2 d2 t2 i1 i2 i3 i4 t1 i f t3 b m1 set))
 			(write-text "s")
 			(let*
-				((part (λ (d . path) (apply pth (cons (up d) path)))) (act (λ (d) (part d 'anl 'anr))) (linux (λ (d) (part d 'anl 'anl 'anl 'anr)))
+				((part (λ (d . path) (apply pth (cons (up d) path)))) (act (λ (d) (part d 'anl 'anr))) (host (λ (d) (part d 'anl 'anl 'anl 'anr)))
 					(octets (λ (d) (snd (at d 2)))) (buf (λ (d) (pth (at d 3) 'anr 'anl))) (in-word (λ (d) (fst (buf d))))
 					(seq (λ (d) `(Lsyl lz_copySeq ,(octets d)))) (nn (λ (d) `(Lsyl bytes_nat ,(seq d)))) (first (λ (d) `(Lsyl lzWriterFirst ,(nn d))))
 					(fixed (λ (d) `(iand
 								(iand (iand ,(part d 'anl 'anl 'anl 'anl) ,(at d 4))
-									(iand (Lsyl (!! lz_linuxMaySend s c n g) (iand ,(linux d) (iand ,(act d) ,(seq d)))) (Lsyl (!! lz_linuxWriteEnds c n s g) (iand ,(act d) ,(seq d)))))
+									(iand (Lsyl (!! lz_hostMaySend s c n g) (iand ,(host d) (iand ,(act d) ,(seq d)))) (Lsyl (!! lz_hostWriteEnds c n s g) (iand (Lsyl anl ,(host d)) (iand ,(act d) ,(seq d))))))
 								(iand (iand (iand ,(seq d) ,(pth (at d 2) 'anl 'anl)) ,(at d 5)) ,(in-word d)))))
 					(base (λ (d) `(iand (iand ,(part d 'anr 'anl 'anl) ,(part d 'anl 'anl 'anr))
 								(iand (iand ,(octets d) (mpbird (Lsyl lzWriterWordC ,(at d 5)) ,(pth (at d 2) 'anl 'anr))) (iand ,(pth (at d 3) 'anr 'anr) ,(part d 'anr 'anl 'anr))))))
@@ -422,7 +422,7 @@
 				`(!! iald g (skr_sets
 					,(uses '(n) `(Lsyl (!! lz_bytesAt n) ,(part 1 'anr 'anr 'anl))
 						(uses '(u) `(Lsyl (!! lz_worldBuffer u) (iand ,(snd (at 2 1)) ,(part 2 'anr 'anl 'anl)))
-							(uses '(l) `(Lsyl (!! lzCanPutE l) (Lsyl lz_linuxPut ,(linux 3)))
+							(uses '(l) `(Lsyl (!! lzCanPutE l) (Lsyl lz_hostPut ,(host 3)))
 								`(!! opsUse w (Lsyl abpD_natSet (Lsyl lzWriterWordNat ,(nn 4))) (!! opsUse h (La1i ,V) (mpbid (Lsyl lzWriterHistC anr)
 									,(run-consts '(0 1 8) (body-of 39) (enter (list at-o any any any)) (at 6 1) (λ (env k)
 										(do-slot 'r1 k env 1 5 0 2 2 V `(Lsyl lzMakingNew (iand ,(part 6 'anr 'anr 'anr) ,(lit 2))) (λ (k)
@@ -445,9 +445,9 @@
 																			(iand (iand (La1i ioSeqNil) (Lsyl (!! lzWriterNil t) ,(at 8 6)))
 																				(iand (iand ,(fst (first 8)) (La1i lzWriterEight)) (Lsyl lzWriterTakeNil ,(seq 8))))))
 																	(La1i (Teqcom lzNilLen))))))))))))))))))))))))
-		(theorem F lzWriterSC ((Q W I P Y C L H M class) (v e x k z o y c s s1 set)) (str "s1 = s -> ((" (write-text "s1") ") <-> (" (write-text "s") "))") (proof (by congr)))
+		(theorem F lzWriterSC ((Q W I P Y C L H M E0 V0 class) (v e x k z o y c s s1 set)) (str "s1 = s -> ((" (write-text "s1") ") <-> (" (write-text "s") "))") (proof (by congr)))
 		(define write-names '(s1 c g n u l w h r1 r2 j j1 v1 v2 p y1 a m d t h0 h1 a1 e1 e2 q v3 q1 p1 a2 m2 d2 t2 i1 i2 i3 i4 t1 i f t3 b m1))
 		(define (spare x) (if (memq x '(c)) x (string->symbol (str "z" (symbol->string x)))))
-		(theorem F pub lz_write ((Q W I P Y C L H M class) (s v e x k z o y set) (bound c set)) (write-text "s")
+		(theorem F pub lz_write ((Q W I P Y C L H M E0 V0 class) (s v e x k z o y set) (bound c set)) (write-text "s")
 			`(ax_mp tru (!! opsUse zs1 (La1i ,V) (mpbid (Lsyl lzWriterSC anr) (La1i (!! lzWriterWrite ,@(map spare write-names)))))))
 		))
