@@ -55,12 +55,12 @@
 							((fact (ltu Nx ,names)) . ,(snd name))
 							((load A ,(current "b")) . (mpbid ,(congr 'congr_mem_raw_loadRel same `(Lsyl blr_currentB ,nat-a) same same) ,(pth puts 'anr 'anr 'anr 'anr 'anl)))
 							((load A "top") . ,(fst top)) ((base Pv) . ,(pth top 'anr 'anl)) ((apart A) . ,(pth top 'anr 'anr)))))))))))))
-		(theorem F pub blr_liftDo1 ((J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Op Fn Fa Nx Fc Fd Fv E X Is Y Rn P L R N class) (b set)
-				(hM "xSet M") (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G") (hZ "xSet Z") (hT "xSet Is") (hE "xSet Y")
+		(theorem F pub blr_liftDo1 ((J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Op Fn Fa Nx Fc Fd Fv E X Is Y Un Rn P L R N class) (b set)
+				(hM "xSet M") (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G") (hZ "xSet Z") (hT "xSet Is") (hE "xSet Y") (hL "xSet Un")
 				(hI "xSet Op") (hN "xSet Fn") (hX "xSet Fa") (hY "xSet Nx") (hU "xSet Fc") (hW "xSet Fd") (hV "xSet Fv"))
-			(str #"(blr_quiet A B C S Nb Ev Eh Lo /\ blr_mayPush A Dp (blt_put " pushed #")) /\ " given " -> "
-				"blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo " head " E X Is Y "
+			(str #"(blr_quiet A B C S Nb Ev Eh Lo /\ (blr_mayPush A Dp (blt_put " pushed #") /\ blr_recounts Lo Un (pr (blt_with " head " E X) Is) (pr (blt_with (blt_put " pushed #") mz mz) Is))) /\ " given " -> "
+				"blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo " head " E X Is Y Un "
 				"(pr (blt_with (blt_put " pushed ") mz mz) Is) Y Rn " do-1-steps " mz bln_row_lift_do_1 P L R N b")
-			(named `(Lsyl (blr_liftOne hM hA hB hC hO hG hZ hT hE hI ,(num 0) ,(num 0) blm_addSet ,(num 0) ,(num 0) ,(num 0))
+			(named `(Lsyl (blr_liftOne hM hA hB hC hO hG hZ hT hE hL hI ,(num 0) ,(num 0) blm_addSet ,(num 0) ,(num 0) ,(num 0))
 				(iand anl (exp (Lsyl (blr_liftDo1Gives hM hN hX hY hU hW hV) (iand anlr anr)))))))
 ))

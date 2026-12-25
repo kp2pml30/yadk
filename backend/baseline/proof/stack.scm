@@ -168,6 +168,6 @@
 				`(mpbid (Lsyl blr_putsHeadC (iand (iand (iand ,(at 7 1) ,(at 7 2)) (iand ,(at 7 3) ,(at 7 4))) (iand (iand ,(at 7 5) ,(at 7 6)) ,(at 7 7)))) (La1i (!! blr_putsHead1 j m g h s t w hP))))))))
 		(theorem F pub blr_putsWork ((M A B C O S P I N Ax Bx Cx Dx V class) (hP "xSet P")
 				(hI "xSet I") (hN "xSet N") (hX "xSet Ax") (hY "xSet Bx") (hZ "xSet Cx") (hW "xSet Dx") (hV "xSet V"))
-			(str "(" fits #") /\ blr_puts M P I N mz Ax Bx Cx Dx V -> blt_work M (blr_apart A (pAdd P blc_size_work) S) P (blt_put I N Ax Bx Cx Dx V) mz mz")
-			(named `(iand (blr_putsHead hP hI hN hX hY hZ hW hV) (orld (iand ,same ,same)))))
+			(str "(" fits #") /\ (blr_puts M P I N mz Ax Bx Cx Dx V /\ ~ blt_lists (blt_put I N Ax Bx Cx Dx V)) -> blt_work M (blr_apart A (pAdd P blc_size_work) S) P (blt_put I N Ax Bx Cx Dx V) mz mz")
+			(named `(iand (Lsyl (blr_putsHead hP hI hN hX hY hZ hW hV) (iand anl anrl)) (orld (iand (iand ,same ,same) anrr)))))
 ))

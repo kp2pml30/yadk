@@ -38,5 +38,5 @@ theorem blr_putsHead (M A B C O S P I N E Ax Bx Cx Dx V: class) (hP: $ xSet P $)
 --| Without words that is all of it
 theorem blr_putsWork (M A B C O S P I N Ax Bx Cx Dx V: class) (hP: $ xSet P $)
   (hI: $ xSet I $) (hN: $ xSet N $) (hX: $ xSet Ax $) (hY: $ xSet Bx $) (hZ: $ xSet Cx $) (hW: $ xSet Dx $) (hV: $ xSet V $):
-  $ (bls_order A B C O S /\ blr_fitsIn A P blc_size_work) /\ blr_puts M P I N mz Ax Bx Cx Dx V ->
+  $ (bls_order A B C O S /\ blr_fitsIn A P blc_size_work) /\ (blr_puts M P I N mz Ax Bx Cx Dx V /\ ~ blt_lists (blt_put I N Ax Bx Cx Dx V)) ->
     blt_work M (blr_apart A (pAdd P blc_size_work) S) P (blt_put I N Ax Bx Cx Dx V) mz mz $;
