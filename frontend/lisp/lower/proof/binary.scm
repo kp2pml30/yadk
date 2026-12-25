@@ -12,6 +12,7 @@
 		(only (frontend lisp lower proof codes) any-of-set deeper by-iff names-in is-nat rem-of tag-lets)
 		(only (frontend lisp lower proof tests) lit-nat const-let bits-let branch eq-op ltu-op trunc-let world-cont runtime-of)
 		(prefix (only (frontend lisp lower proof pairs) F) frontend/lisp/lower/proof/pairs:)
+		(only (frontend lisp lower proof same) table)
 		(prefix (only (frontend lisp lower proof same) F) frontend/lisp/lower/proof/same:)
 		(prefix (only (frontend lisp lower proof arith) F) frontend/lisp/lower/proof/arith:)
 		(prefix (only (frontend lisp lower proof octet) F) frontend/lisp/lower/proof/octet:))
@@ -34,8 +35,9 @@
 				`(Lsyl (!! lzAsksFold v) (iand ,(fst 'anr) (iand
 					(Lmpd ,(fst (snd 'anr)) (Lsyl (!! al2imi v (exp (exp (Lmpd (mpbird ,(fst (up 1)) anr) ,(snd (up 1)))))) anlr))
 					(exp (Lmpd (mtd anr (Lsyl Lbi1 (Lsyl (!! exeq v) ,(snd (up 2))))) ,(snd (snd (snd (up 1)))))))))))
-		(define either #"(lp_binary i a b v \/ lp_arith i a b v)")
-		(define range (str "(~ paLT i " (lit 6) " /\\ paLT i " (lit 13) ")"))
+		(define either (table "i" "a" "b" "v"))
+		(define ranges (str "(paLT i " (lit 13) " \\/ ~ paLT i " (lit 26) " /\\ paLT i " (lit 31) ")"))
+		(define range (str "(~ paLT i " (lit 6) " /\\ " ranges ")"))
 		(define octet #"E. y E. n E. e ((a = lp_bytes y /\ b = lp_nat n) /\ ((x_seq y /\ bytes_at y n e) /\ v = lp_nat e))")
 		(define rows (str "(((i = lp_cons /\\ v = lm_pair a b) \\/ (i = lp_eq /\\ lp_says v (a = b /\\ lp_small a))) \\/ (i = lp_at /\\ " octet ")) \\/ (i = lp_type /\\ E. n (a = lp_sym n /\\ v = lp_typed a b))"))
 		(theorem F lzBinaryRows ((i a b v set) (bound y n e set)) (str "lp_binary i a b v -> " rows) 'Lid)
@@ -44,14 +46,20 @@
 		(theorem F lzZeroBelow6 ((i set)) (str "i = mz -> paLT i " (lit 6)) (proof (by lia :cert ((0 1)))))
 		(theorem F lzNotBelow13 ((i set)) (str "i = " (lit 20) " -> ~ paLT i " (lit 13)) (proof (by lia :cert ((0 -1)))))
 		(theorem F lzAboveFive ((i set)) (str "pNat i /\\ ~ paLT i " (lit 6) " -> paLT " (lit 5) " i") (proof (by lia :cert ((0 1)))))
-		(theorem F lzArithOnly ((i a b v set)) (str range " /\\ " either " -> lp_arith i a b v")
-			(let ((low (λ (rule) `(sylc absurd ,(pth 'anl 'anl 'anl 'anl) (Lsyl ,rule anr)))) (high (λ (rule) `(sylc absurd (Lsyl ,rule anr) ,(pth 'anl 'anl 'anl 'anr)))))
-				(split 'anr (four '(Lsyl lzBinaryNums anr) (low 'lzZeroBelow6) (low 'lzBelow6) (high 'lzNotBelow13) (high 'lzNotBelow22)) 'anr)))
+		(define (three p a b c) `(Lmpd ,p (eord (eord (exp ,a) (exp ,b)) (exp ,c))))
+		(theorem F lzArithOnly ((i a b v set)) (str range " /\\ " either #" -> lp_arith i a b v \/ lp_bits i a b v")
+			(let
+				((low (λ (rule) `(sylc absurd ,(pth 'anl 'anl 'anl 'anl) (Lsyl ,rule anr))))
+					(high (λ (rule below) (split (pth 'anl 'anl 'anl 'anr) `(sylc absurd ,(rule 'anlr) anr) `(sylc absurd ,(fst 'anr) ,(below 'anlr)))))
+					(by (λ (rule) (λ (p) `(Lsyl ,rule ,p)))))
+				(three 'anr (four '(Lsyl lzBinaryNums anr) (low 'lzZeroBelow6) (low 'lzBelow6) (high (by 'lzNotBelow13) (by 'lzIsBelow26At20)) (high (by 'lzNotBelow22) (by 'lzIsBelow26At22)))
+					'(orld anr) '(orrd anr))))
 		(theorem F lzAtOnly ((i a b v set) (bound y n e set)) (str "i = " (lit 20) " /\\ " either " -> " octet)
 			(let ((other (λ (n) `(sylc absurd (La1i ,(ne n 20)) ,(tr2 (fst 'anr) (pth 'anl 'anl 'anl))))))
-				(split 'anr
+				(three 'anr
 					(four '(Lsyl (!! lzBinaryRows y n e) anr) (other 0) (other 5) (snd 'anr) (other 22))
-					`(sylc absurd (Lsyl lzNotBelow13 ,(fst 'anl)) ,(snd '(Lsyl lzArithRange anr))))))
+					`(sylc absurd (Lsyl lzNotBelow13 ,(fst 'anl)) ,(snd '(Lsyl lzArithRange anr)))
+					`(sylc absurd ,(fst '(Lsyl lzBitsRange anr)) (Lsyl lzIsBelow26At20 ,(fst 'anl))))))
 		(theorem F lzAtRow ((i a b v set) (bound y n e set)) (str "i = " (lit 20) " /\\ " octet " -> lp_binary i a b v") '(Lsyl (!! lzBinaryFold y n e) (orld (orrd Lid))))
 		(theorem F lzAtIn ((A B class) (v set) (bound y n e u w set)) (str "E. y E. n E. e ((A = lp_bytes y /\\ B = lp_nat n) /\\ ((x_seq y /\\ bytes_at y n e) /\\ v = lp_nat e)) -> v e. lz_octetOf A B")
 			`(Lsyl (!! sx_abI u w (!! lzOctetRowC y n e) ,V) Lid))
@@ -60,11 +68,11 @@
 		(theorem F lzSumsAsks ((W S E class) (i a b set) (bound v z w set)) (moved range "lz_binaryOf i a b" "lz_sums i a b")
 			`(Lsyl (!! lzAsksMoved v) (iand anr (!! iald v (ibid
 				(exp (Lsyl (lzSumsI ,V) (Lsyl lzArithOnly (iand ,(fst 'anl) (Lsyl (!! lzBinaryHas z w) anr)))))
-				(exp (Lsyl (lz_binaryIn ,V) (orrd (Lsyl lzSumsE anr)))))))))
+				(exp (Lsyl (lz_binaryIn ,V) ,(split '(Lsyl lzSumsE anr) '(orld (orrd anr)) '(orrd anr)))))))))
 		(theorem F lzAtAsks ((W S E class) (i a b set) (bound v z w y n e u t set)) (moved (str "i = " (lit 20)) "lz_binaryOf i a b" "lz_octetOf a b")
 			`(Lsyl (!! lzAsksMoved v) (iand anr (!! iald v (ibid
 				(exp (Lsyl (!! lzAtIn y n e u t) (Lsyl (!! lzAtOnly y n e) (iand ,(fst 'anl) (Lsyl (!! lzBinaryHas z w) anr)))))
-				(exp (Lsyl (lz_binaryIn ,V) (orld (Lsyl (!! lzAtRow y n e) (iand ,(fst 'anl) (Lsyl (!! lzOctetE y n e) anr)))))))))))
+				(exp (Lsyl (lz_binaryIn ,V) (orld (orld (Lsyl (!! lzAtRow y n e) (iand ,(fst 'anl) (Lsyl (!! lzOctetE y n e) anr))))))))))))
 		(theorem F lzNameAs ((G N T A B class)) #"A = B -> (skv_is G N (pr T A) <-> skv_is G N (pr T B))" (proof (by congr)))
 		(theorem F lzTagAs ((A B class) (Q wff)) (str "A = B -> (pNat A /\\ (A = " (lit 21) " <-> Q) <-> pNat B /\\ (B = " (lit 21) " <-> Q))") (proof (by congr)))
 
@@ -75,7 +83,7 @@
 		(define names5 "(((skv_is G u1 (pr (yb_bv u40) N) /\\ skv_is G u2 (pr yo_any x)) /\\ skv_is G (Tb1 u1) (pr yo_any y)) /\\ (skv_is G u4 (pr yo_any k) /\\ skv_is G (Tb1 u2) (pr yo_any z)))")
 		(theorem F lzGivesTwo ((U I T P Y C L H M G W N R class) (s c k z x y a b i set) (hN #"xSet N") (hR #"xSet R"))
 			(str "((" asked " /\\ (lp_binary i a b R /\\ lz_isTwo N R a b)) /\\ ((" world-cont " /\\ " slots ") /\\ (pNat N /\\ paLT N word_mod64))) /\\ " names5 " -> lz_goes U I T P Y C L H M G lzb_17 s")
-			(let ((asks `(iand ,(pth 'anl 'anl 'anl) (Lsyl (lz_binaryIn hR) (orld ,(pth 'anl 'anl 'anr 'anl))))))
+			(let ((asks `(iand ,(pth 'anl 'anl 'anl) (Lsyl (lz_binaryIn hR) (orld (orld ,(pth 'anl 'anl 'anr 'anl)))))))
 				`(Lsyl (lz_asksGoes ,V hR ,V) (iand ,asks (Lsyl (lz_makesTwo hN hR) (iand (Lsyl (lz_asksStop hR ,V) ,asks)
 					(iand (iand (iand ,(pth 'anl 'anr 'anl 'anl) (iand ,(pth 'anl 'anl 'anr 'anr) ,(pth 'anl 'anr 'anl 'anr))) ,(pth 'anl 'anr 'anr)) anr)))))))
 
@@ -142,7 +150,14 @@
 					(test (λ (op k d n env go)
 							(const-let k d 64 n env (λ (k env) (bits-let k d (op 64 1 (- (cadr k) 1) nat-i (λ (_) (lit-nat n))) env (λ (k yes? env d) (branch k yes? env d (λ (k) (go k yes? env d)))))))))
 					(count (λ (env d none) (to-error 'lz_toWrongCount 7 env d (asks d) (world d) none)))
-					(says (λ (thm set d five) `(exp (Lsyl (lz_binaryIn ,set) (orld (Lsyl ,thm (iand ,(deeper five) anr))))))))
+					(says (λ (thm set d five) `(exp (Lsyl (lz_binaryIn ,set) (orld (orld (Lsyl ,thm (iand ,(deeper five) anr))))))))
+					# to `arithmetic`, where i is in one of its RANGES
+					(to-sums (λ (env d ranges)
+						(let ((name (λ (n) (look (env d) n))))
+							(all-of '(g) `(Lsyl (lz_arith ,V ,V ,V ,V ,@(map num '(1 4 5 6 7)))
+								(iand (iand (iand ,(fst (asks d)) (Lsyl (!! lzSumsAsks e h l) (iand (iand ,(at d 4) ,ranges) ,(snd (asks d)))))
+									(iand ,(world d) (iand ,(objs d) (iand ,(nat-i d) (iand (Lsyl lzAboveFive (iand ,(nat-i d) ,(at d 4))) ,ranges)))))
+									(iand (iand (iand ,(name 1) ,(name 4)) ,(name 5)) (iand ,(name 6) ,(name 7))))))))))
 				`(!! iald g (skr_sets
 					,(test eq-op (body-of 15) 1 0 env0 (λ (k yes? env d)
 						(if yes?
@@ -158,12 +173,7 @@
 													(λ (e) `(Lsyl lz_same (iand (iand (iand ,(asks d) (iand ,(says 'lzRowSame (pS (num 7) (num 0)) d five) ,(says 'lzRowOther (pS (num 1) (num 0)) d five)))
 														(iand ,(worlds d) ,(objs d))) (iand (iand ,(look e 1) ,(look e 2)) (iand ,(look e 3) ,(look e 4))))))))
 											(test ltu-op k d 13 env (λ (k yes? env d)
-												(if yes?
-													(let ((name (λ (n) (look (env d) n))))
-														(all-of '(g) `(Lsyl (lz_arith ,V ,V ,V ,V ,@(map num '(1 4 5 6 7)))
-															(iand (iand (iand ,(fst (asks d)) (Lsyl (!! lzSumsAsks e h l) (iand (iand ,(at d 4) ,(at d 5)) ,(snd (asks d)))))
-																(iand ,(world d) (iand ,(objs d) (iand ,(nat-i d) (iand (Lsyl lzAboveFive (iand ,(nat-i d) ,(at d 4))) ,(at d 5))))))
-																(iand (iand (iand ,(name 1) ,(name 4)) ,(name 5)) (iand ,(name 6) ,(name 7)))))))
+												(if yes? (to-sums env d `(orld ,(at d 5)))
 													(test eq-op k d 20 env (λ (k yes? env d)
 														(if yes?
 															(tag-lets k d env 4 nv (λ (d) `(Lsyl lz_wordBelow ,(snd (fst (objs d)))))
@@ -181,7 +191,13 @@
 																(if yes?
 																	(to-block 16 '(2 3 4 6 7) (list any-of-set any-of-set (word-of (nv d)) any-of-set any-of-set) (rt d) env d
 																		(λ (e) `(Lsyl lzTypedGoes (iand (iand (iand ,(asks d) ,(at d 7)) (iand ,(world d) (iand ,(fst (objs d)) ,(fst (snd (objs d)))))) ,(names-in e)))))
-																	(count env d `(Lsyl lzNoLast (iand (iand (iand ,(deeper (at d 2)) ,(deeper (at d 4)))
-																		(iand ,(deeper (at d 5)) (iand ,(deeper (at d 6)) ,(deeper (at d 7))))) anr)))))))))))))))))))))))))
+																	(let
+																		((none (λ (d case) `(Lsyl lzNoLast (iand (iand (iand (iand ,(deeper (at d 2)) ,(deeper (at d 4)))
+																				(iand ,(deeper (at d 5)) (iand ,(deeper (at d 6)) ,(deeper (at d 7))))) ,(deeper case)) anr)))))
+																		(test ltu-op k d 26 env (λ (k yes? env d)
+																			(if yes? (count env d (none d `(orld ,(at d 8))))
+																				(test ltu-op k d 31 env (λ (k yes? env d)
+																					(if yes? (to-sums env d `(orrd (iand ,(at d 8) ,(at d 9))))
+																						(count env d (none d `(orrd ,(at d 9)))))))))))))))))))))))))))))))))
 		(theorem F pub lz_binary ((U I T P Y C L H M G W class) (s c k z x y a b v w i set)) given15 (named `(!! lzBinaryRun ,@(map (λ (n) (string->symbol (str "q" n))) (iota 1 1 16)))))
 ))
