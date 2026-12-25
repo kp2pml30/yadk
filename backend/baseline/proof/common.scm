@@ -10,8 +10,8 @@
 		(only (backend object proof simtac) V)
 		(only (backend baseline proof blocks) mm0-name)
 		(only (backend baseline proof code) baseline-numbers)
-		(only (backend baseline proof walk) walk-block steps-of))
-	(export offset field arena-size path pre words-text leads-goal ok-goal contract contract-steps area-of frame-at)
+		(only (backend baseline proof walk) walk-block steps-of walk-text))
+	(export offset field arena-size path pre words-text leads-goal ok-goal contract contract-steps contract-text area-of frame-at)
 	(begin
 		(define str string-append)
 		# the number of `blf_NAME` or `blc_NAME`, and that of a field
@@ -59,4 +59,5 @@
 				(filter (λ (p) (not (eq? (car p) 'bases))) rest)))
 		(define (contract F . args) (walk-block F (apply spec args)))
 		(define (contract-steps . args) (steps-of (apply spec args)))
+		(define (contract-text . args) (walk-text (apply spec args)))
 ))
