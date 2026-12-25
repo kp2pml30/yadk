@@ -101,6 +101,14 @@
 			(named `(!! opsUseNat s ,(on 'anl 'anl 'anr 'anl 'anl) (!! opsUseNat l (Lsyl ,(on 'anl 'anl 'anr 'anr 'anl) anl)
 				(Lsyl (bi2i (!! blr_rankedIs s l x y hM hY)) (iand (Lsyl (!! iex s) (Lsyl (!! iex l) (mpbird (Lsyl blr_bookC (iand ,(snd (at 2 1)) ,(snd (at 2 2)))) (Lsyl anl ,(up 2))))) (Lsyl anr ,(up 2))))))))
 
+		# what a program of a higher rank knows has this in it
+		(def F blr_above ((Ev A class) (dummy m y set)) wff "A. m A. y (pr m y e. Ev -> pr m y e. blr_ranked A)")
+		(theorem F blr_aboveAll ((Ev A class) (bound m y set)) "blr_above Ev A -> A. m A. y (pr m y e. Ev -> pr m y e. blr_ranked A)" 'Lid)
+		(define (above-at m y) (str "(pr " m " " y " e. Ev -> pr " m " " y " e. blr_ranked A)"))
+		(theorem F blr_aboveC ((Ev A M Y class) (m y set)) (str #"m = M /\ y = Y -> (" (above-at "m" "y") " <-> " (above-at "M" "Y") ")") (proof (by congr)))
+		(theorem F pub blr_aboveAt ((Ev A M Y class) (hM "xSet M") (hY "xSet Y")) #"blr_above Ev A /\ pr M Y e. Ev -> pr M Y e. blr_ranked A"
+			(named `(Lmpd anr ,(wits '((m hM) (y hY)) `(mpbid (Lsyl blr_aboveC (iand ,(at 2 1) ,(at 2 2))) (Lsyl (!! eal y) (Lsyl (!! eal m) (Lsyl (!! blr_aboveAll m y) (Lsyl anl ,(up 2))))))))))
+
 		# --What a row finds for a name
 		(define F (congr-lemmas F '((blr_knownAt 6 #t))))
 		(theorem F blr_singleAll ((Y class) (bound x z w set)) #"blr_single Y -> A. x A. z A. w (pr x z e. Y /\ pr x w e. Y -> z = w)" 'Lid)

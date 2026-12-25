@@ -19,6 +19,9 @@ def blr_book (M A Y S L: class): wff = $ blr_counted M A S L /\ (blr_single Y /\
 def blr_room (M A Y: class) (.t .c: set): wff = $ E. t (mem_raw_loadRel M (pAdd A blf_block_count) u8 t /\ A. c (pr blc_names c e. Y -> pNat c /\ ~ paLT t c)) $;
 --| `Ev` of rank 1: the pairs of a memory and what is known of all names in it
 def blr_ranked (A: class) (.m .y .s .l: set): class = $ relationClass m y ((E. s E. l blr_book m A y s l) /\ blr_room m A y) $;
+--| What a program of a higher rank knows, `Ev`, has this in it
+def blr_above (Ev A: class) (.m .y: set): wff = $ A. m A. y (pr m y e. Ev -> pr m y e. blr_ranked A) $;
+theorem blr_aboveAt (Ev A M Y: class) (hM: $ xSet M $) (hY: $ xSet Y $): $ blr_above Ev A /\ pr M Y e. Ev -> pr M Y e. blr_ranked A $;
 --| What a row finds for the name `X`, of which `Y` has `Z`
 def blr_found (M A X Z: class) (.s .l: set): wff = $ E. s E. l (blr_counted M A s l /\ blr_knownAt M A s l X Z) $;
 theorem blr_knownFind (M A Y X Z: class) (hM: $ xSet M $) (hY: $ xSet Y $) (hX: $ xSet X $) (hZ: $ xSet Z $):
