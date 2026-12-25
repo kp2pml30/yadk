@@ -1,0 +1,5 @@
+import "exits.mm0";
+import "lets.mm0";
+import "../../amd64-baseline/proof/exits.mm0";
+--| The induction over a body at an exit
+theorem bwd_exit (M P F X: class): $ bwd_ofImage M P F -> bwd_bodyOk M P F (sx_bExit X) $;
