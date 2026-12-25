@@ -1,0 +1,5 @@
+import "moves.mm0";
+import "../../amd64-bootstrap/proof/valzero.mm0";
+--| The shifts by a number, which may be 64 or more
+theorem bwd_opShl (M F X B K L R A D H Z P W G I C Y: class): $ sx_isNat I /\ (sx_isNat C /\ sx_isNat Y) -> bwd_opOk M F X B K L R A D H (sx_bShl I C Y) Z P W G $;
+theorem bwd_opLshr (M F X B K L R A D H Z P W G C Y: class): $ sx_isNat C /\ sx_isNat Y -> bwd_opOk M F X B K L R A D H (sx_bLshr C Y) Z P W G $;

@@ -20,7 +20,7 @@
 		(def F bwz_fn ((T M class) (dummy x set)) class #"{x | sx_isWFunc x /\ (~ paLT (natv M) (natv (sx_arg1 x)) /\ bwk_on (sx_arg2 x) T M)}")
 		(theorem F bwz_fnC ((X Y T M class))
 			#"X = Y -> (sx_isWFunc X /\ (~ paLT (natv M) (natv (sx_arg1 X)) /\ bwk_on (sx_arg2 X) T M) <-> sx_isWFunc Y /\ (~ paLT (natv M) (natv (sx_arg1 Y)) /\ bwk_on (sx_arg2 Y) T M))"
-			`(aneqd sx_indCong (aneqd (noteqd (Lsyl congr_paLT (iand ,same (Lsyl natvEq congr_sx_arg1)))) (Lsyl bwm_onC (Lsyl ws_fstEq (Lsyl ws_sndEq sx_argsEq))))))
+			`(aneqd sx_indCong (aneqd (noteqd (Lsyl bwv_ltEq (iand ,same (Lsyl natvEq congr_sx_arg1)))) (Lsyl bwm_onC (Lsyl ws_fstEq (Lsyl ws_sndEq sx_argsEq))))))
 		(theorem F bwz_fnI ((X T M class)) #"sx_isWFunc X /\ (~ paLT (natv M) (natv (sx_arg1 X)) /\ bwk_on (sx_arg2 X) T M) -> X e. bwz_fn T M" '(sylc (!! sx_abI w u bwz_fnC) (Lsyl sx_indSet anl) Lid))
 		(theorem F bwz_fnE ((X T M class)) #"X e. bwz_fn T M -> sx_isWFunc X /\ (~ paLT (natv M) (natv (sx_arg1 X)) /\ bwk_on (sx_arg2 X) T M)" '(!! sx_abE w u bwz_fnC))
 		(theorem F bwz_allC ((X Y T M class)) #"X = Y -> ((bw_all_ok X T M = sx_True -> sx_isList (bwz_fn T M) X) <-> (bw_all_ok Y T M = sx_True -> sx_isList (bwz_fn T M) Y))"
@@ -59,7 +59,7 @@
 		(theorem F bwz_lt1000 ((A class)) (s "pNat A /\\ paLT A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))) -> paLT A u1000") (proof (by lia :cert ((0 1)))))
 		(theorem F bwz_lt20 ((A class))
 			(s "pNat A /\\ paLT A (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))))))))) -> paLT A u100000") (proof (by lia :cert ((0 1)))))
-		(define (below lemma x k h) `(Lsyl ,lemma (iand (Lsyl natvNat ,x) (mpbid (Lsyl congr_paLT (iand ,same ,(sxb-natv k))) (Lsyl bwk_lt (iand (iand ,x ,(nn k)) ,h))))))
+		(define (below lemma x k h) `(Lsyl ,lemma (iand (Lsyl natvNat ,x) (mpbid (Lsyl bwv_ltEq (iand ,same ,(sxb-natv k))) (Lsyl bwk_lt (iand (iand ,x ,(nn k)) ,h))))))
 		(theorem F bwz_tests ((M F class)) (s "bw_valid M F = sx_True -> sx_head (nat_lt M (" (sxb-lit 1000) ")) = sym_True /\\ (sx_head (nat_lt (list_len F) (" (sxb-lit #xFFFFF) ")) = sym_True /\\ "
 				"bw_all_ok F (bw_arities F " three " sx_noArity) M = sx_True)")
 			(lets ((one '(Lsyl bwk_ifTrue (Lsyl anr (Lsyl bwk_ifTrue (Lsyl anr bwk_ifFalse)))))) `(iand (Lsyl anl ,one) (Lsyl bwk_ifTrue (Lsyl anr ,one)))))

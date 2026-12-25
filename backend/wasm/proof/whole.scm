@@ -77,7 +77,7 @@
 
 		(define known "(bw_arities F (sx_B1 (sx_B1 sx_Z)) sx_noArity)")
 		(define nat3 `(La1i ,(sxb-isnat 3)))
-		(theorem F bwv_natv3 ((A class)) "pAdd (natv (sx_B1 (sx_B1 sx_Z))) A = pAdd wb_3 A" `(ax_mp tru (Lsyl congr_pAdd (iand (La1i (ax_mp tru ,(sxb-natv 3))) ,same))))
+		(theorem F bwv_natv3 ((A class)) "pAdd (natv (sx_B1 (sx_B1 sx_Z))) A = pAdd wb_3 A" `(ax_mp tru (Lsyl bwv_addEq (iand (La1i (ax_mp tru ,(sxb-natv 3))) ,same))))
 		(define checked (string-append #"(bwv_small M F /\ bw_all_ok F " known " M = sx_True)"))
 		(define (known-is p) `(sxn_syl3 bw_aritiesTy ,(list-of p) ,nat3 (La1i sx_isArities_noArity)))
 		(theorem F bwv_wholeKnown ((M F K class) (bound g set))

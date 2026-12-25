@@ -25,7 +25,10 @@
 		(def F bwv_tab ((M L R W N class) (dummy i j set)) wff #"seq_of W N seq_univ /\ A. i A. j (bytes_at W i j -> w32_rowOk M L R W i j)")
 		(def F bwv_has ((M L R X class) (dummy w n set)) wff #"E. w E. n (bwv_tab M L R w n /\ bwv_in w n X)")
 		(theorem F pub bwv_priorIn ((W H B C A Z class)) #"w32_prior W H B C A Z <-> bwv_in W H (w32_jdg B C A Z)" 'biid)
-		(define F (congr-lemmas F '((bwv_in 3 #t) (bwv_tab 5 #t) (paLT 2 #t) (xSet 1 #t))))
+		(define F (congr-lemmas F '((bwv_in 3 #t) (bwv_tab 5 #t) (xSet 1 #t))))
+		(theorem F bwv_ltEq ((A B C D class)) #"A = B /\ C = D -> (paLT A C <-> paLT B D)" (proof (by congr)))
+		(theorem F bwv_addEq ((A B C D class)) #"A = B /\ C = D -> pAdd A C = pAdd B D" (proof (by congr)))
+		(theorem F bwv_pairEq ((A B C D class)) #"A = B /\ C = D -> pr A C = pr B D" (proof (by congr)))
 		(theorem F bwv_atSet ((S I X class) (bound i x set)) #"E. i E. x (i = I /\ x = X /\ bytes_at S i x) -> xSet X"
 			'(!! eex i (!! eex x (Lsyl (!! iex x) (Lsyl anr anl)))))
 		(theorem F bwv_hasAtSet ((S I X class)) #"w32_hasAt S I X -> xSet X" '(!! bwv_atSet i x))
