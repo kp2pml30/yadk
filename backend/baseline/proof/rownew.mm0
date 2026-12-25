@@ -1,0 +1,3 @@
+import "assign.mm0";
+--| The row changes `top`, and the octets of the 25 items that it pushes at `T`
+def blw_pushed (A T: class): class = $ blm_and (blm_span (pAdd A blf_top) (pAdd A blf_stack)) (blm_span (pAdd T mz) (pAdd T (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1))))))))))))) $;
