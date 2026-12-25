@@ -156,7 +156,11 @@
 								((let at (const 64 20)) (let is-at (int_eq i at))
 									(branch is-at ((let h (int_lshr 31 v)) (let h4 (int_shl 4 h)) (let l (int_trunc 4 v)) (let l4 (int_zext 64 l)) (let g (int_add h4 l4)) (jump octet-at (a g v w k rt)))
 										((let type (const 64 22)) (let is-type (int_eq i type))
-											(branch is-type ((jump typed (a b v k rt))) ((jump wrong-count (rt)))))))))))))))
+											(branch is-type ((jump typed (a b v k rt)))
+											((let bits (const 64 26)) (let under (int_ltu i bits))
+												(branch under ((jump wrong-count (rt)))
+													((let end (const 64 31)) (let is-bits (int_ltu i end))
+														(branch is-bits ((jump arithmetic (i v w k rt))) ((jump wrong-count (rt)))))))))))))))))))
 (block typed ((a any) (b any) (v (bv 64)) (k any) (rt any))
 	(let heap (const 64 #x80000000)) (let small (int_ltu v heap)) (let low (int_trunc 3 v)) (let one (const 3 1)) (let is (int_eq low one))
 	(branch small
@@ -209,8 +213,11 @@
 										# x y + 2^58 + 2^30 - 2^29 (x + y)
 										((let p (int_mul x y)) (let c (const 64 #x400000040000000)) (let z (int_add p c))
 											(let u (int_add x y)) (let v (int_shl 29 u)) (let s (int_sub z v)) (jump result (s k rt)))
-										((let half (const 64 #x20000000)) (let by-zero (int_eq y half))
-											(branch by-zero ((jump wrong-argument (rt))) ((jump divide (i x y k rt)))))))))))))))
+										((let bits (const 64 26)) (let is-divide (int_ltu i bits))
+											(branch is-divide
+												((let half (const 64 #x20000000)) (let by-zero (int_eq y half))
+													(branch by-zero ((jump wrong-argument (rt))) ((jump divide (i x y k rt)))))
+												((jump bit-ops (i x y k rt)))))))))))))))
 # the integer s - 2^30, or it gives up where that is not small
 (block result ((s (bv 64)) (k any) (rt any))
 	(let half (const 64 #x20000000)) (let under (int_ltu s half))
@@ -536,6 +543,34 @@
 			(branch other ((let s (int_sub all q)) (jump result (s k rt))) ((let s (int_add all q)) (jump result (s k rt)))))
 		((let r (int_remu a m))
 			(branch negative ((let s (int_sub all r)) (jump result (s k rt))) ((let s (int_add all r)) (jump result (s k rt)))))))
+
+# -- Shifts and the ops of each bit, for the integers x - 2^29 and y - 2^29
+
+(block bit-ops ((i (bv 64)) (x (bv 64)) (y (bv 64)) (k any) (rt any))
+	(let half (const 64 #x20000000)) (let and (const 64 28)) (let shifts (int_ltu i and))
+	(branch shifts
+		((let negative (int_ltu y half))
+			(branch negative ((jump wrong-argument (rt)))
+				((let c (int_sub y half)) (let end (const 64 30)) (let near (int_ltu c end))
+					(branch near ((jump shift (i x c k rt))) ((jump shift-far (i x k rt)))))))
+		# the last 30 bits of both integers
+		((let p (int_xor x half)) (let q (int_xor y half)) (let is-and (int_eq i and))
+			(branch is-and ((let r (int_and p q)) (let w (int_shl 1 r)) (jump small (w k rt)))
+				((let or (const 64 29)) (let is-or (int_eq i or))
+					(branch is-or ((let r (int_or p q)) (let w (int_shl 1 r)) (jump small (w k rt)))
+						((let r (int_xor p q)) (let w (int_shl 1 r)) (jump small (w k rt)))))))))
+(block shift ((i (bv 64)) (x (bv 64)) (c (bv 64)) (k any) (rt any))
+	(let half (const 64 #x20000000)) (let all (const 64 #x40000000)) (let left (const 64 26)) (let is-left (int_eq i left))
+	(branch is-left
+		((let a (int_shlBy x c)) (let b (int_shlBy half c)) (let z (int_add a all)) (let s (int_sub z b)) (jump result (s k rt)))
+		((let a (int_lshrBy x c)) (let b (int_lshrBy half c)) (let z (int_add a all)) (let s (int_sub z b)) (jump result (s k rt)))))
+# by 30 or more: 0 stays 0 and nothing else is small, or only the sign is left
+(block shift-far ((i (bv 64)) (x (bv 64)) (k any) (rt any))
+	(let left (const 64 26)) (let is-left (int_eq i left))
+	(branch is-left
+		((let half (const 64 #x20000000)) (let is-zero (int_eq x half))
+			(branch is-zero ((let s (const 64 #x40000000)) (jump result (s k rt))) ((jump no-memory ()))))
+		((let a (int_lshr 29 x)) (let most (const 64 #x3fffffff)) (let s (int_add a most)) (jump result (s k rt)))))
 
 # the first block of the pass is here: it makes `rt` with this buffer and goes to `enter`
 (block program ((buf (bv 64))) (jump no-memory ()))

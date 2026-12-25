@@ -14,6 +14,14 @@
 	(define (part ok get) (one (λ (x) (if (ok x) (gives (get x)) 'error))))
 	(define (test ok) (one (λ (x) (gives (ok x)))))
 	(define (arith f) (two (λ (x y) (if (and (integer? x) (integer? y)) (f x y) 'error))))
+	# the bits of 2 integers of 31 bits, F of each pair of them
+	(define (bitwise f)
+		(arith (λ (x y) (let loop ((x x) (y y) (i 0) (sum 0))
+				(let ((b (f (modulo x 2) (modulo y 2))))
+					(if (= i 30) (gives (- sum (* b (expt 2 30)))) (loop (floor-half x) (floor-half y) (+ i 1) (+ sum (* b (expt 2 i))))))))))
+	(define (floor-half x) (quotient (- x (modulo x 2)) 2))
+	(define (shifted-down x n) (if (or (= n 0) (= x 0) (= x -1)) x (shifted-down (floor-half x) (- n 1))))
+	(define (shift f) (arith (λ (x n) (if (< n 0) 'error (f x n)))))
 	(define (divided f) (arith (λ (x y) (if (= y 0) 'error (sum (f x y))))))
 	(case p
 		((cons) (two (λ (x y) (gives (cons x y)))))
@@ -30,6 +38,11 @@
 		((=) (arith (λ (x y) (gives (= x y)))))
 		# `<` of ya-lisp holds of a negative integer below -2^24 and itself
 		((<) (arith (λ (x y) (gives (and (not (= x y)) (< x y))))))
+		((<<) (shift (λ (x n) (cond ((= x 0) (gives 0)) ((< n 31) (sum (* x (expt 2 n)))) (else 'gives-up)))))
+		((>>) (shift (λ (x n) (gives (shifted-down x n)))))
+		((band) (bitwise *))
+		((bior) (bitwise max))
+		((bxor) (bitwise (λ (a b) (if (= a b) 0 1))))
 		((integer?) (test integer?))
 		((symbol?) (test symbol?))
 		((boolean?) (test boolean?))
@@ -71,7 +84,15 @@
 		(for-each (λ (p) (call p '()) (call p '((1) 2)) (call p '(1 2 3)) (for-each (λ (x) (call p (list x))) values-of-each-kind)) names)
 		(for-each
 			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y))) few)) few))
-			'(cons eq? + - * quotient remainder = < at type))
+			'(cons eq? + - * quotient remainder = < at type << >> band bior bxor))
+		(for-each
+			(λ (p) (for-each (λ (x) (for-each (λ (n) (call p (list x n))) '(1 2 3 13 28 29 30 31 32 33 63 64 65 536870911 -536870912)))
+				'(0 1 2 3 5 255 -1 -2 -3 -6 65535 -65536 536870910 536870911 268435456 268435455 -268435456 -268435457 -536870911 -536870912)))
+			'(<< >>))
+		(for-each
+			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y))) '(1 -2 5 -6 255 -256 357913941 -357913942 536870910 -536870911 -536870912)))
+				'(0 1 3 -1 -3 178956970 -178956971 536870911 -536870911 -536870912)))
+			'(band bior bxor))
 		(for-each
 			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y))) '(2 -2 1 -1 3 -7 255 -256 16384 -32768 23170 23171 536870911 -536870911 -536870912)))
 				'(0 1 2 3 255 256 12345 32767 32768 23170 23171 -23171 536870910 536870911 -1 -2 -16384 -16385 -536870911 -536870912)))
