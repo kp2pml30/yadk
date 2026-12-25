@@ -42,11 +42,11 @@
 					,(lf '(seq_of V V V) (pth 'anl 'anr 'anl)))
 					(orld ,(lf '(and (and (not (paLT V (pAdd a1 n1))) V) (= V (seq_write V a1 p1 n1))) `(iand (iand anr ,same) ,same))))))))
 
-		(theorem F bwd_writtenSeq ((t a p set) (bound d set)) (string-append fitting " -> seq_of (" written ") (w32_len t) seq_univ")
+		(theorem F bwd_filledSeq ((t a p set) (bound d set)) (string-append fitting " -> seq_of (" written ") (w32_len t) seq_univ")
 			(let ((nat-a `(Lsyl anrl ,(pth 'anl 'anl))) (t-seq (pth 'anl 'anr 'anl)) (p-seq (pth 'anl 'anr 'anr)))
 				`(!! opsUse d (Lsyl (!! bwd_gap d) (iand (iand (sylc pAddNat ,nat-a (Lsyl seq_nat ,p-seq)) (Lsyl seq_nat ,t-seq)) anr))
 					(Lmpd ,rest (Lmpd (Lsyl indNatCv ,first) (Lmpd ,(old nat-a) (Lmpd ,(old p-seq) (Lsyl seq_writeSeq ,(old t-seq)))))))))
-		(theorem F bwd_writeSet ((t a p set) (bound d set)) (string-append fitting " -> ws_isSet (" written ")") '(Lsyl ws_seqSet (!! bwd_writtenSeq d)))
+		(theorem F bwd_writeSet ((t a p set) (bound d set)) (string-append fitting " -> ws_isSet (" written ")") '(Lsyl ws_seqSet (!! bwd_filledSeq d)))
 
 		# -- The element phase
 
