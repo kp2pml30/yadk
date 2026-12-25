@@ -11,6 +11,10 @@ theorem bls_moreAssigned (A B C O S W M N Z F Rg R Qu Hw: class): $ (bls_order A
   (bls_more W M A B C O Z F R Qu Hw /\ bll_open W N A B C O Z F Rg) -> bls_more W N A B C O Z F Rg Qu Hw $;
 theorem bls_moreLess (W M A B C O Z F R Qu Hw: class):
   $ bls_more W M A B C O Z F (ms R) Qu Hw /\ (pNat R /\ pNat O) -> bls_more W M A B C O Z F R Qu Hw $;
+--| Where the run goes on behind `assign`, with the places `U`, the widths `D` and room for `Rl` changes
+def blr_put (J V M A B C O S G I Q H U D E X Ls T P L R W N Wo Zo Fo Rl Qu Hw: class) (b: set) (.m: set): wff =
+  $ A. m (((bls_core J V m A B C O S G I Q H U D E X Ls T /\ bls_more Wo m A B C O Zo Fo Rl Qu Hw) /\ blm_same (bls_marks A C O blf_assign_frame) M m) ->
+      blp_leads P L R W m (sxd_from1 (cgr_w A mz)) b N) $;
 --| Where the run goes on behind a procedure that takes registers: from any state with the room `Q`, the text `X` to come, the places `U`, the widths `D`, the
 --| queue `Qu` and room for `Rl` changes, that differs from `M` only by what a procedure with the frame at `Fr` may write
 def blr_turn (J V M A B C O S G Q H U D E X Ls T Fr P L R W Rs N Wo Zo Fo Rl Qu Hw: class) (b: set) (.m .i: set): wff =

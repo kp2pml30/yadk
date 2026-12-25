@@ -3,6 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(only (model amd64 mem sem) bkM-nat bkM-lt)
+		(only (logic nat peano logic cong) congr-lemmas)
 		(only (frontend sx baseline proof blocks) number-text)
 		(backend object proof tac)
 		(only (backend object proof simtac) V mps congr)
@@ -90,6 +91,36 @@
 		(theorem F pub bls_moreLess ((W M A B C O Z F R Qu Hw class)) #"bls_more W M A B C O Z F (ms R) Qu Hw /\ (pNat R /\ pNat O) -> bls_more W M A B C O Z F R Qu Hw"
 			(named `(iand ,(on 'anl 'anl) (iand ,(on 'anl 'anr 'anl) (Lmpd ,(on 'anl 'anr 'anr) (!! eximd k (exp (iand
 				(iand ,(on 'anr 'anl 'anl) (Lsyl bll_fitsLess (iand (iand ,(on 'anr 'anl 'anr) ,(on 'anl 'anr 'anl)) ,(on 'anl 'anr 'anr)))) ,(on 'anr 'anr)))))))))
+
+		# --`assign` as 1 step: the name Y gets the place Px and the width Rw, which costs 1 change
+		(def F blr_put ((J V M A B C O S G I Q H U D E X Ls T P L R W N Wo Zo Fo Rl Qu Hw class) (b set) (dummy m set)) wff
+			(str #"A. m (((bls_core J V m A B C O S G I Q H U D E X Ls T /\ bls_more Wo m A B C O Zo Fo Rl Qu Hw) /\ blm_same (bls_marks A C O blf_assign_frame) M m) -> "
+				"blp_leads P L R W m (sxd_from1 (cgr_w A mz)) b N)"))
+		(define F (congr-lemmas F '((bls_isName 1 #t))))
+		(theorem F blr_wordsC ((M A Y class) (y set) (bound x v set)) "y = Y -> (E. x E. v bla_words M (blk_name A (natv y)) x v <-> E. x E. v bla_words M (blk_name A (natv Y)) x v)" '(:steps (by congr)))
+		(theorem F blr_wordsAt ((M A G U D class) (bound y x v w set)) #"bls_places M A G U D /\ (sx_isNat y /\ bls_isName (natv y)) -> E. x E. v bla_words M (blk_name A (natv y)) x v"
+			(named '(Lmpd (Lmpd anr (Lsyl (!! eal y) anl)) (!! eximd x (!! eximd v (La1i (!! eex w anl)))))))
+		(theorem F blr_wordsOf ((M A G U D Y class) (bound y x v w set)) #"bls_places M A G U D /\ (sx_isNat Y /\ bls_isName (natv Y)) -> E. x E. v bla_words M (blk_name A (natv Y)) x v"
+			`(!! opsUse y (Lsyl sx_indSet ,(on 'anr 'anl)) (mpbid (Lsyl blr_wordsC anr) (Lsyl (!! blr_wordsAt y x v w)
+				(iand (Lsyl anl anl) (iand (mpbird (Lsyl sx_indCong anr) ,(on 'anl 'anr 'anl)) (mpbird ,(congr 'congr_bls_isName '(Lsyl natvEq anr)) ,(on 'anl 'anr 'anr))))))))
+		(theorem F blr_assign ((J V M A B C O S G I Q H U D Dn E X Ls T Y Px Rw Kx Vx P L R W N Wo Zo Fo Rl Qu Hw class) (b set) (bound m m2 k i g j r n x v w y set)
+				(hM "xSet M") (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G") (hZ "xSet Zo") (hK "xSet Kx") (hV "xSet Vx") (hW "xSet W"))
+			(str #"((blm_ready P L M A N /\ blr_put J V M A B C O S G I Q H (bl_put U Y Px) Dn E X Ls T P L R W N Wo Zo Fo Rl Qu Hw b) /\ "
+				#"((bls_core J V M A B C O S G I Q H U D E X Ls T /\ mem_raw_loadRel M (pAdd A blf_assign_frame) u8 W) /\ (bls_more Wo M A B C O Zo Fo (ms Rl) Qu Hw /\ pNat Rl))) /\ "
+				"((" (fresh "Rw") #" /\ pNat Rw) /\ (yb_bits u40 Kx /\ yb_bits u40 Vx)) -> "
+				"blp_ok P L R bln_assign M (sxd_from1 (cgr_w A (cgr_w (blk_name A (natv Y)) (cgr_w Kx (cgr_w Vx mz))))) b (pAdd (Tb1 (Tb1 u8)) N)")
+			(let* ((base (on 'anr 'anl)) (core (pth base 'anr 'anl 'anl)) (more (pth base 'anr 'anr 'anl)) (new (on 'anr 'anr)) (name (pth new 'anl 'anl 'anl 'anl)) (own `(Lsyl bls_isOwn (Lsyl anr ,name)))
+					(up1 (λ (p) `(Lsyl ,p anl))))
+				`(Lmpd (Lsyl (!! blr_wordsOf y x v w) (iand ,(core-of (on 'anl 'anr 'anl 'anl) 'places) ,(on 'anr 'anl 'anl 'anl 'anl)))
+					(Lcom12 (!! eex x (!! eex v (exp (Lsyl (!! bll_assign m m2 k i g j hM hA hB sxd_natvSet hK hV xSetS xSetS hZ hW)
+						(iand (iand ,(pth base 'anl 'anl) (!! iald m (exp (Lmpd
+								(iand (iand
+									(Lsyl (!! bls_placed r n x v w hA hB hC hO hG hK hV) (iand (iand ,(up1 core) ,(on 'anr 'anl)) ,(up1 (pth new 'anl))))
+									(Lsyl bls_moreAssigned (iand (iand ,(up1 (core-of core 'order)) ,(on 'anr 'anl 'anl)) (iand ,(up1 more) ,(on 'anr 'anr)))))
+									,(on 'anr 'anl 'anl))
+								(Lsyl (!! eal m) ,(up1 (pth base 'anl 'anr)))))))
+							(iand (iand (iand ,(core-of core 'order) (iand ,(core-of core 'area) ,(core-of core 'opens))) (iand ,own ,(pth new 'anr)))
+								(iand (iand (Lsyl anr ,more) (iand anl ,(pth base 'anr 'anr 'anr))) ,(pth base 'anr 'anl 'anr))))))))))))
 
 		# --Where the run goes on behind a procedure that takes registers: from any state with the room Q, X to come, the places U, the widths D, the queue Qu, and
 		# room for Rl changes, which differs from M only by what a procedure with the frame at Fr may write
