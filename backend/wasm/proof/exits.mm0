@@ -1,13 +1,7 @@
 import "forks.mm0";
-import "hosted.mm0";
+import "related.mm0";
 import "memops.mm0";
 import "states.mm0";
---| The states of the module that the simulation relates to the state `b` of the bottom
-theorem bwd_toEnded (P F: class) (a b: set): $ a = mz -> a ec. abp_simTo (bwd_rel P F) b $;
-theorem bwd_toJump (P F: class) (a b: set): $ bwd_atJump F a b -> a ec. abp_simTo (bwd_rel P F) b $;
-theorem bwd_toExit (P F: class) (a b: set): $ bwd_atExit F a b -> a ec. abp_simTo (bwd_rel P F) b $;
-theorem bwd_toCall (P F: class) (a b: set): $ bwd_atCall P F a b -> a ec. abp_simTo (bwd_rel P F) b $;
-theorem bwd_toGrow (P F: class) (a b: set): $ bwd_atGrow P F a b -> a ec. abp_simTo (bwd_rel P F) b $;
 --| The code of an exit comes to the call of proc_exit, or from the code 126 on to the function that calls itself
 theorem bwd_exitDoes (M P F Z: class) (b l r: set) {m g w k: set}:
   $ ((bwv_small M F /\ sx_isNat Z) /\ (b = yb_state m g (sxd_term (sx_bExit Z)) /\ yb_at g (natv Z) (yb_bv u40) w)) /\

@@ -11,43 +11,25 @@
 		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
 		(backend wasm proof tac)
 		(prefix (only (backend wasm proof forks) F) backend/wasm/proof/forks:)
-		(prefix (only (backend wasm proof hosted) F) backend/wasm/proof/hosted:)
+		(prefix (only (backend wasm proof related) F) backend/wasm/proof/related:)
 		(prefix (only (backend wasm proof memops) F) backend/wasm/proof/memops:)
 		(prefix (only (backend wasm proof states) F) backend/wasm/proof/states:))
 	(export F)
 	(begin
 		(define F (unit "backend/wasm/proof/exits"))
 		(import-unit F backend/wasm/proof/forks:F)
-		(import-unit F backend/wasm/proof/hosted:F)
+		(import-unit F backend/wasm/proof/related:F)
 		(import-unit F backend/wasm/proof/memops:F)
 		(import-unit F backend/wasm/proof/states:F)
 		(define any '(La1i xSetS))
 		(define nil '(La1i bwd_vecNil))
 		(define wide '(La1i (orr mEqId)))
 
-		# -- The related states
-
-		(define (related a b) (string-append a #" = mz \/ (bwd_atJump F " a " " b #" \/ bwd_atExit F " a " " b #") \/ (bwd_atCall P F " a " " b #" \/ bwd_atGrow P F " a " " b ")"))
-		(theorem F bwd_relC ((P F class) (x y a b set)) (string-append #"x = a /\ y = b -> (" (related "x" "y") " <-> " (related "a" "b") ")") (proof (by congr)))
-		(theorem F bwd_relI ((P F class) (a b set) (bound x y set)) (string-append (related "a" "b") " -> a ec. abp_simTo (bwd_rel P F) b")
-			`(Lsyl (bi2i ahhToAt) (!! opsUse x ,any (!! opsUse y ,any (Lsyl (!! xRelI x y xSetS xSetS) (Lsyl (!! iex x) (Lsyl (!! iex y)
-				(iand (iand anlr anr) (mpbird (Lsyl bwd_relC (iand anlr anr)) ,(up 2))))))))))
-		(define (to state) (string-append state " -> a ec. abp_simTo (bwd_rel P F) b"))
-		(theorem F pub bwd_toEnded ((P F class) (a b set)) (to "a = mz") '(Lsyl (!! bwd_relI x y) (orld (orld Lid))))
-		(theorem F pub bwd_toJump ((P F class) (a b set)) (to "bwd_atJump F a b") '(Lsyl (!! bwd_relI x y) (orld (orrd (orld Lid)))))
-		(theorem F pub bwd_toExit ((P F class) (a b set)) (to "bwd_atExit F a b") '(Lsyl (!! bwd_relI x y) (orld (orrd (orrd Lid)))))
-		(theorem F pub bwd_toCall ((P F class) (a b set)) (to "bwd_atCall P F a b") '(Lsyl (!! bwd_relI x y) (orrd (orld Lid))))
-		(theorem F pub bwd_toGrow ((P F class) (a b set)) (to "bwd_atGrow P F a b") '(Lsyl (!! bwd_relI x y) (orrd (orrd Lid))))
-
 		# -- The state at an exit
 
 		(define few "(Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))")
 		(define bottom #"(b = yb_state m g (linux_amd64_exit e) /\ yb_at g e (yb_bv u40) w)")
 		(define called "w32_pending (w32_importId u2 wp1_module wp1_exit) (w32_sig (bytes_one u20) mz) (bytes_one (w32_val u20 w)) mz (w32_store k (bwd_table F) mz)")
-		(theorem F bwd_exitAt ((F class) (a b set) (bound m g e w k i r l n set))
-			(string-append bottom #" /\ (bytes_seq k (w32_len k) /\ paLT w " few #" /\ E. i E. r a = " called #" r \/ "
-				#"E. l E. r E. n (bwd_labels r /\ a = bwd_run F k (seq_cons (w32_returnCall u4) mz) mz l r)) -> bwd_atExit F a b")
-			'(Lsyl (!! iex m) (Lsyl (!! iex g) (Lsyl (!! iex e) (Lsyl (!! iex w) (!! iex k))))))
 		(theorem F bwd_calledBy ((F Q R class) (w k set)) (string-append "R = Q -> " called " R = " called " Q") (proof (by congr)))
 		(theorem F bwd_meetsC ((X T U class)) "T = U -> (bwd_meets X T <-> bwd_meets X U)" (proof (by congr)))
 		(theorem F bwd_calledMeets ((P F class) (b set) (bound m g e w k i r l n c set))
@@ -59,10 +41,7 @@
 		(theorem F bwd_hangBy ((F L R class) (k l r set)) #"L = l /\ R = r -> bwd_run F k (seq_cons (w32_returnCall u4) mz) mz L R = bwd_run F k (seq_cons (w32_returnCall u4) mz) mz l r" (proof (by congr)))
 		(theorem F bwd_labelsC ((R class) (r set)) "r = R -> (bwd_labels r <-> bwd_labels R)" (proof (by congr)))
 		(theorem F bwd_runCode ((F B C D V L R class)) "C = D -> bwd_run F B C V L R = bwd_run F B D V L R" (proof (by congr)))
-		(define tail-ins `(mEqTr bwv_iwTail (ax_mp (mEqTr (ax_mp sx_arg1Node natvEq) (ax_mp tru ,(sxb-natv 4))) congr_w32_returnCall)))
 		(define call-ins `(mEqTr bwv_iwCall (ax_mp (ax_mp tru ,(sxb-natv 2)) congr_w32_call)))
-		(theorem F bwd_hangCode () "bwd_code (sx_wThen (sx_wTail (sx_B0 (sx_B0 (sx_B1 sx_Z)))) sx_wEnd) = seq_cons (w32_returnCall u4) mz"
-			`(mEqTr (ax_mp sx_isWCode_wEnd (ax_mp (ax_mp ,(sxb-isnat 4) sx_isWIns_wTail) bwd_codeThen)) (ax_mp (iani ,tail-ins bwd_codeEnd) congr_seq_cons)))
 		(theorem F bwd_hangDoes ((M P F L R class) (b set) (bound m g e w k i r l n a set))
 			(string-append #"((" bottom #" /\ ws_isSet L) /\ bwd_labels R) -> bwd_does M F (abp_simTo (bwd_rel P F) b) k (sx_wThen (sx_wTail (sx_B0 (sx_B0 (sx_B1 sx_Z)))) sx_wEnd) mz L R")
 			(let ((there `(!! bwd_putD l (Lsyl ,(pth 'anl 'anr) anl) (!! bwd_putD r (Lsyl ws_seqSet (Lsyl bwd_labelsAre (Lsyl anr ,(up 2)))) (!! xPut n ,Z (iand
@@ -100,8 +79,6 @@
 
 		(generate F (λ (env mutation) (list (equation env '(bwd_codeExit (Z) ((sx_sized (sx_bExit Z)) (ws_isSet (sx_bExit Z))) (bw_body (sx_bExit Z))) 'bw_get 'bw_const 'bw_low))))
 		(define call-code "(sx_wThen (sx_wCall (sx_B0 (sx_B1 sx_Z))) sx_wEnd)")
-		(theorem F bwd_fewLow ((A class)) (string-append #"pNat A /\ paLT A " few " -> paLT A u100000000") (proof (by lia :cert ((0 1)))))
-		(theorem F bwd_fewBits ((A class)) (string-append #"pNat A /\ paLT A " few " -> yb_bits u20 A") '(sylc w32ex_bits32 anl bwd_fewLow))
 		(define (pairs . xs) (let ((r (reverse xs))) (fold (λ (t x) `(Lsyl bwd_twoSet (iand ,x ,t))) (car r) (cdr r))))
 		(theorem F bwd_exitCallDoes ((M P F L R class) (b set) (bound m g e w k i r l n c set))
 			(string-append #"((bwv_small M F /\ " bottom #") /\ (bytes_seq k (w32_len k) /\ (pNat w /\ paLT w " few #"))) /\ (ws_isSet L /\ w32_vec R) -> "
