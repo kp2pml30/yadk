@@ -1,0 +1,7 @@
+import "goals.mm0";
+import "blocks.mm0";
+import "does.mm0";
+theorem bwd_labelsAre (R: class): $ bwd_labels R -> w32_vec R $;
+--| A state of the module that is related to one of the bottom is a good one for its code
+theorem bwd_goodOf (M P F B S L G R: class):
+  $ bwd_ofImage M P F /\ ((bwd_mem B S /\ bwd_locals L G) /\ bwd_labels R) -> bwd_good M F B L R $;

@@ -1,0 +1,26 @@
+import "blocks.mm0";
+import "octets.mm0";
+import "locals.mm0";
+import "../../amd64-baseline/proof/letbody.mm0";
+import "../../amd64-baseline/proof/silent.mm0";
+--| A program that the backend takes has fewer than 2^24 blocks
+theorem bwd_imageLen (M P F: class): $ bwd_ofImage M P F -> sx_isList sxt_BBlock P /\ (sx_isNat (list_len P) /\ paLT (natv (list_len P)) u1000000) $;
+--| The locals with a word at the number of a name, for the names with that word
+theorem bwd_localsPut (L H A T S: class): $ (bwd_locals L H /\ (sx_isNat A /\ paLT (natv A) u1000)) /\ (ws_isSet T /\ yb_bits u40 S) ->
+  bwd_locals (w32_put L (natv A) (w32_val u40 S)) (yb_set H (natv A) (pr T S)) $;
+theorem bwd_widthsAre (E G: class): $ bwd_widths E G <-> abl_widths E G $;
+--| What the backend's test of a let and of a do says, for a program of `N` blocks and the widths `D`
+theorem bwd_fitsLet (X O J N D: class): $ (sx_isBTerm (sx_bLet X O J) /\ (sx_isNat N /\ sx_isList sxt_Bind D)) /\ bw_fits (sx_bLet X O J) N D = sx_True ->
+  ((sx_isNat X /\ paLT (natv X) u1000) /\ (sx_isBOp O /\ bw_fits_op O N D = sx_True)) /\
+  (sx_isBTerm J /\ bw_fits J N (sx_Cons (sx_bind X (ab_ty O D)) D) = sx_True) $;
+theorem bwd_fitsDo (O J N D: class): $ (sx_isBTerm (sx_bDo O J) /\ (sx_isNat N /\ sx_isList sxt_Bind D)) /\ bw_fits (sx_bDo O J) N D = sx_True ->
+  (sx_isBOp O /\ bw_fits_op O N D = sx_True) /\ (sx_isBTerm J /\ bw_fits J N D = sx_True) $;
+theorem bwd_opFits (O N D: class): $ ~ bwd_calls O /\ bw_fits_op O N D = sx_True -> ab_fits_op O N D = sx_True /\ ~ abl_isCall O $;
+--| The module is at the code of the body `J` with these parts, and so behind a let with its value in the local of the name
+theorem bwd_atBodyI (P F A M G J B L R D: class): $ (A = bwd_run F B (bwd_code (bw_body J)) mz L R /\ (sx_isBTerm J /\ (sx_isList sxt_Bind D /\
+  (bw_fits J (list_len P) D = sx_True /\ bwd_widths D G)))) /\ ((bwd_mem B M /\ bwd_locals L G) /\ (bwd_labels R /\ ws_isSet R)) -> bwd_atBody P F A M G J $;
+theorem bwd_letNext (P F X O J G M B L R D V T S: class): $
+  (((sx_isNat X /\ paLT (natv X) u1000) /\ sx_isBOp O) /\ (sx_isBTerm J /\ bw_fits J (list_len P) (sx_Cons (sx_bind X (ab_ty O D)) D) = sx_True)) /\
+  (((sx_isList sxt_Bind D /\ bwd_widths D G) /\ (bwd_mem B M /\ bwd_locals L G)) /\ (bwd_labels R /\ ws_isSet R)) /\
+  ((V = pr T S /\ (ws_isSet T /\ yb_bits u40 S)) /\ (paLT mz (natv (ab_ty O D)) -> T = yb_bv (natv (ab_ty O D)))) ->
+  bwd_atBody P F (bwd_run F B (bwd_code (bw_body J)) mz (w32_put L (natv X) (w32_val u40 S)) R) M (yb_set G (natv X) V) J $;

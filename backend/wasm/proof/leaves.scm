@@ -22,7 +22,6 @@
 		(theorem F congr_bw_arity ((A B C D class)) #"A = B /\ C = D -> bw_arity A C = bw_arity B D" '(sylc bw_arityEq anl anr))
 		(theorem F bwv_addTwo ((A B class)) "A = B -> pAdd u2 A = pAdd u2 B" `(Lsyl bwv_addEq (iand ,same Lid)))
 		(theorem F congr_nat_pred((A B class)) "A = B -> nat_pred A = nat_pred B" 'nat_predEq)
-		(theorem F congr_sx_head ((A B class)) "A = B -> sx_head A = sx_head B" 'sx_headEq)
 
 		# -- Tests that came out true
 
@@ -115,8 +114,8 @@
 					(Lsyl ws_natSet (Lsyl anl anr)) (Lsyl ,(pth 'anl 'anr) (Lsyl ,is-tails anl))))))
 		(theorem F bwv_tailFunc ((M As N A class) (bound g set))
 			#"bwv_tails M As N /\ (sx_isNat A /\ ~ sx_head (bw_arity As A) = sym_Z) -> (~ paLT (natv N) (natv (nat_pred (bw_arity As A))) /\ yb_bits u20 (natv A)) /\ E. g w32_funcAt M (natv A) g (w32_sig (seq_rep u40 (natv (nat_pred (bw_arity As A)))) mz)"
-			`(Lmpd anr (sylc (!! bwv_spec f ,(rw '((f . Lid)) '(imp (and (sx_isNat f) (not (= (sx_head (bw_arity V f)) V)))
-						(and (and (not (paLT V (natv (nat_pred (bw_arity V f))))) (yb_bits V (natv f))) (ex g (w32_funcAt M (natv f) g (w32_sig (seq_rep V (natv (nat_pred (bw_arity V f)))) Z))))) #f))
+			`(Lmpd anr (sylc (!! bwv_spec f (imeqd (aneqd sx_indCong (noteqd (Lsyl Teqeq1 (Lsyl sx_headEq (sylc bw_arityEq ,same Lid)))))
+					,(rw '((f . Lid)) '(and (and (not (paLT V (natv (nat_pred (bw_arity V f))))) (yb_bits V (natv f))) (ex g (w32_funcAt M (natv f) g (w32_sig (seq_rep V (natv (nat_pred (bw_arity V f)))) Z)))) #f)))
 				(Lsyl sx_indSet (Lsyl anl anr)) (Lsyl ,(pth 'anr 'anr) (Lsyl ,is-tails anl)))))
 		(theorem F bwv_tailMost ((M As N class)) "bwv_tails M As N -> paLT (natv N) u1000" `(Lsyl ,(pth 'anr 'anl) ,is-tails))
 

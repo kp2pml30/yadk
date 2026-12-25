@@ -1,5 +1,6 @@
 import "../../../../model/wasm/wasm32/binary.mm0";
 import "../arities.mm0";
 import "../../../../bootstrap/sx/enc/ind.mm0";
+import "../../../amd64-bootstrap/proof/ops.mm0";
 --| The octet in front of a sequence
 theorem bwr_byte (X S N: class): $ xSet X /\ seq_of S N seq_univ -> wb_byte (seq_cons X S) X S $;
