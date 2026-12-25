@@ -73,7 +73,7 @@
 							(mpbird (noteqd (bitrd (La1i (word_ltCongL (ws_lenOf hi_pageSeq)))
 								(Lsyl ordLtCongR (mEqTrd (Lsyl Taddeq1 ,a) (mEqTrd (Lsyl Taddeq2 anr) (La1i (Tadd01 ,(lia-nat 8))))))))
 								(La1i (mt (ordTrans ,(lia-nat 8) ,(hi-lt 8 65536)) (ordIrrefl ,(lia-nat 8)))))
-							,zero) (opsSym ,(w32ex-equal 'congr_seq_write (w32ex-refl 'hi_page) a p n))))))))
+							,zero) (opsSym ,(w32ex-equal 'w32ex_writeEq (w32ex-refl 'hi_page) a p n))))))))
 		(theorem F echo_dataStep ()
 			#"w32_bootDataStep echo_module wp1_request (w32_store hi_page mz mz) (bytes_one (w32_segment mz echo_image)) mz echo_ready"
 			(let ((seg `(xSetP ,z ,echo-image)) (i (w32ex-at 7 4)))

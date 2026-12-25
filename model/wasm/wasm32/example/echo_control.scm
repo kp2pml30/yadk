@@ -77,7 +77,7 @@
 							`(mEqTrd ,(at 2) (opsSym ,(w32ex-pairEq m j q)))
 							(w32ex-transport 'congr_w32_memLimits 'echo_limits (w32ex-refl 'echo_module) (at 9) (at 10))
 							(w32ex-transport 'congr_w32_limitsOk 'hi_limitOk (at 9) (at 10))
-							(w32ex-transport 'congr_bytes_seq `(mpbir seq_bytes ,bytes) m
+							(w32ex-transport 'w32ex_bytesEq `(mpbir seq_bytes ,bytes) m
 								`(mEqTrd (Lsyl ws_lenEq ,m) (La1i (ws_lenOf ,bytes))))
 							`(orld @ orld @ orld @ orld @ orld @ iand (mEqTrd anlr (opsSym ,m))
 								,(w32ex-transport 'echo_runEq `(echo_loadRun ,x ,bits ,fit ,count) (at 1) m (at 4) 'anr))
