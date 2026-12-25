@@ -32,9 +32,10 @@
 			(flat #"blt_at M T Q blf_work_e E /\ E. i E. n E. a E. b E. c E. d E. v (F = blt_put i n a b c d v /\
 			(((blt_at M T Q blf_work_op i /\ blt_at M T Q blf_work_n n) /\ (blt_at M T Q blf_work_a a /\ blt_at M T Q blf_work_b b)) /\
 				((blt_at M T Q blf_work_c c /\ blt_at M T Q blf_work_d d) /\ blt_at M T Q blf_work_v v)))"))
+		(def F blt_isLow ((F class) (dummy i r set)) wff #"E. i E. r (F = pr i r /\ paLT i blc_up)")
 		(def F blt_work ((M T Q F E X class) (dummy g l s set)) wff
 			(flat #"blt_head M T Q F E /\ ((E = mz /\ X = mz) \/ E. g E. l E. s (
-			((blt_at M T Q blf_work_front g /\ blt_at M T Q blf_work_list l) /\ blt_at M T Q blf_work_shift s) /\ blt_words M T Q g l s E X))"))
+			((blt_at M T Q blf_work_front g /\ blt_at M T Q blf_work_list l) /\ blt_at M T Q blf_work_shift s) /\ (blt_words M T Q g l s E X /\ (g = mz \/ blt_isLow F))))"))
 		(def F blt_record ((M T Q F E X class)) wff #"blt_head M T Q F E /\ blt_words M T Q mz (pAdd Q blc_size_record) mz E X")
 
 		# --The items in their order
@@ -113,7 +114,7 @@
 					(list "word" "Q G L Y J X" '((Q G L Y J X)) `(orimd (anim2d ,k) ,(under '(k w) `(anim2d (anim1d ,k)))))
 					(list "words" "Q G L Y E X" '((Q G L Y E X)) `(anim2d (!! alimd j (!! alimd w (imim2d (anim2d ,(sym "word")))))))
 					(list "head" "Q F E" '((Q F E)) `(animd ,k ,(under '(i n a b c d v) `(anim2d (animd (animd (animd ,k ,k) (animd ,k ,k)) (animd (animd ,k ,k) ,k))))))
-					(list "work" "Q F E X" '((Q F E X)) `(animd ,(sym "head") (orimd ,stays ,(under '(g l s) `(animd (animd (animd ,k ,k) ,k) ,(sym "words"))))))
+					(list "work" "Q F E X" '((Q F E X)) `(animd ,(sym "head") (orimd ,stays ,(under '(g l s) `(animd (animd (animd ,k ,k) ,k) (anim1d ,(sym "words")))))))
 					(list "record" "Q F E X" '((Q F E X)) `(animd ,(sym "head") ,(sym "words")))
 					(list "comesRow" "B Z Dp i y" '((B Z Dp) (i y set)) `(orimd ,stays (orimd ,(under '(q f e x r) `(anim1d (anim2d (anim2d ,(sym "record")))))
 						,(under '(p q f e x r) `(anim1d (anim2d (anim2d ,(sym "work")))))))))))

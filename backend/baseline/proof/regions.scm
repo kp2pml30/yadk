@@ -30,7 +30,7 @@
 					((and (number? x) (number? y)) `(Lsyl blm_addLe (iand (iand (iand (Lsyl bls_natA ,p) (La1i ,(bkM-nat x))) (La1i ,(bkM-nat y))) (La1i ,(le x y)))))
 					((number? x) `(Lsyl ,(cdr (assq y '((C . bls_upC) (O . bls_upO) (End . bls_upEnd)))) (iand ,p (La1i (iani ,(bkM-nat x) ,(le x arena))))))
 					((eq? x y) `(Lsyl ordIrrefl ,(nat-of p a)))
-					(else `(Lsyl ,(cdr (assoc (cons x y) '(((B . C) . bls_upB) ((C . O) . bls_upLog) ((C . End) . bls_upAll) ((O . End) . bls_upOut)))) ,p)))))
+					(else `(Lsyl ,(cdr (assoc (cons x y) '(((B . C) . bls_upB) ((C . O) . bls_upLog) ((B . End) . bls_upOpens) ((C . End) . bls_upAll) ((O . End) . bls_upOut)))) ,p)))))
 		(define (nats p s) `(iand ,(nat-of p (car s)) ,(nat-of p (cadr s))))
 		(define (all-in lemma ps) (foldr (λ (p r) (if r `(Lsyl ,lemma (iand ,p ,r)) p)) #false ps))
 		(define (pick i n) (if (= i 0) (if (= n 1) (λ (p) p) (λ (p) `(Lsyl blm_underLeft ,p))) (let ((in (pick (- i 1) (- n 1)))) (λ (p) `(Lsyl blm_underRight ,(in p))))))
