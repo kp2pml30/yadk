@@ -1,0 +1,131 @@
+# The code behind a call of fd_read or fd_write
+(define-library (backend wasm proof counted)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (logic word lia) lia-nat)
+		(only (model wasm wasm32 example hi_program) hi-lt hi-bits)
+		(only (backend object proof tac) at up pth named same)
+		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
+		(only (backend wasm proof tac) tag-ne)
+		(prefix (only (backend wasm proof forks) F) backend/wasm/proof/forks:)
+		(prefix (only (backend wasm proof memops) F) backend/wasm/proof/memops:)
+		(prefix (only (backend wasm proof names) F) backend/wasm/proof/names:))
+	(export F line-of arm-is)
+	(begin
+		(define F (unit "backend/wasm/proof/counted"))
+		(import-unit F backend/wasm/proof/forks:F)
+		(import-unit F backend/wasm/proof/memops:F)
+		(import-unit F backend/wasm/proof/names:F)
+		(define wide '(La1i (orr mEqId)))
+		(define half '(La1i (orl mEqId)))
+		(define nil '(La1i bwd_vecNil))
+		(define (old p) `(Lsyl ,p anl))
+		(define (push v width x) `(Lsyl bwd_pushVec (iand ,v (iand ,width ,x))))
+		(define (top v width x) `(iand ,(push v width x) (Lsyl bwd_numTop (iand ,v (iand ,width ,x)))))
+		(define (plain ins) `(La1i (iani ,(string->symbol (string-append "sx_isWIns_" ins)) ,(string->symbol (string-append "bwv_i" ins)))))
+
+		(theorem F bwd_popOne ((X V class)) "w32_vec V -> seq_drop (seq_cons X V) u1 = V" 'w32ex_dropCons)
+		(theorem F pub bwd_doesConst32 ((M F X B K V L R J class))
+			(string-append #"(sx_isNat J /\ yb_bits u20 (natv J)) /\ (w32_vec V /\ bwd_does M F X B K (seq_cons (w32_val u20 (natv J)) V) L R) -> "
+				"bwd_does M F X B (sx_wThen (sx_wConst32 J) K) V L R")
+			(let ((v (pth 'anr 'anl)))
+				`(Lsyl bwd_doesNum (iand (iand (Lsyl sx_isWIns_wConst32 ,(pth 'anl 'anl)) (La1i bwv_iwConst32))
+					(iand (iand ,v (Lsyl bwd_numConst (iand ,half ,(pth 'anl 'anr)))) (iand (iand ,v (Lsyl bwd_dropNone ,v)) ,(pth 'anr 'anr)))))))
+		(theorem F pub bwd_doesLow ((M F X B K V L R Y A Z class))
+			(string-append #"((sx_isNat Y /\ w32_numAt L (natv Y) u40 A) /\ (yb_bits u20 Z /\ paRem A (pow2 u20) Z)) /\ (w32_vec V /\ bwd_does M F X B K (seq_cons (w32_val u20 Z) V) L R) -> "
+				"bwd_does M F X B (bw_low Y K) V L R")
+			(lets ((v (pth 'anr 'anl)) (bits (pth 'anl 'anl 'anr 'anl 'anr)))
+				`(Lsyl bwd_doesGet (iand ,(pth 'anl 'anl) (iand ,v (Lsyl bwd_doesNum (iand ,(plain "wWrap")
+					(iand (iand ,(push v wide bits) (Lsyl bwd_numWrap (iand ,(top v wide bits) ,(pth 'anl 'anr))))
+						(iand (iand ,v (Lsyl bwd_popOne ,v)) ,(pth 'anr 'anr))))))))))
+		(theorem F pub bwd_doesSet32 ((M F X B K L R H A S class))
+			(string-append #"((sx_isNat A /\ paLT (natv A) u1000) /\ (bwd_locals L H /\ yb_bits u20 S)) /\ bwd_does M F X B K mz (w32_put L (natv A) (w32_val u40 S)) R -> "
+				"bwd_does M F X B (bw_set32 A K) (seq_cons (w32_val u20 S) mz) L R")
+			(let ((s (pth 'anl 'anr 'anr)))
+				`(Lsyl bwd_doesNum (iand ,(plain "wExtend") (iand (iand ,(push nil half s) (Lsyl bwd_numExtend ,(top nil half s)))
+					(iand (iand ,nil (Lsyl bwd_popOne ,nil))
+						(Lsyl bwd_doesName (iand (iand ,(pth 'anl 'anl) (iand ,(pth 'anl 'anr 'anl) (Lsyl bwd_bitsWide ,s))) (iand ,nil anr)))))))))
+
+		# -- An arm of an `if` as code of its own. INS are proofs that each of its instructions is one
+
+		(theorem F bwd_consRest ((X A B class)) "A = B -> seq_cons X A = seq_cons X B" (proof (by congr)))
+		(define (code-of ins) (foldr (λ (i k) `(sylc sx_isWCode_wThen ,i ,k)) '(La1i sx_isWCode_wEnd) ins))
+		(define (line-of ins) (foldr (λ (i l) `(sylc sx_isList_Cons (Lsyl sx_isWIns_el ,i) ,l)) '(La1i sx_isList_Nil) ins))
+		(define (arm-is ins)
+			(if (null? ins) '(La1i (mEqTr bwd_codeEnd (Teqcom bwd_lineNil)))
+				`(mEqTrd (sylc bwd_codeThen ,(car ins) ,(code-of (cdr ins)))
+					(mEqTrd (Lsyl bwd_consRest ,(arm-is (cdr ins))) (opsSym (sylc bwd_lineCons ,(car ins) ,(line-of (cdr ins))))))))
+
+		# -- The arms of `bw_count`
+
+		(define eight "(sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))")
+		(define name #"(sx_isNat A /\ paLT (natv A) u1000)")
+		(define label "(w32_label (w32_sig mz mz) mz (bwd_code K) mz)")
+		(define (behind l) (string-append #"(sx_isWCode K /\ w32_vec R) /\ bwd_does M F X B K mz (w32_put " l " (natv A) (w32_val u40 V)) R"))
+		(define (arm code) (string-append "bwd_does M F X B " code " mz L (seq_cons " label " R)"))
+		(define (typed ins n) `(La1i (ax_mp ,(sxb-isnat n) ,ins)))
+		(theorem F bwd_natZero () "yb_bits u20 (natv sx_Z)" `(ax_mp tru (mpbird (Lsyl xBits (iand ,same ,(sxb-natv 0))) (La1i bwd_zero32))))
+		(theorem F bwd_zeroWide () "yb_bits u40 (natv sx_Z)" '(ax_mp bwd_natZero bwd_bitsWide))
+		(theorem F bwd_eightBits () (string-append "yb_bits u20 (natv " eight ")")
+			`(ax_mp tru (mpbird (Lsyl xBits (iand ,same ,(sxb-natv 8))) (La1i (iani (iani (iani ,(lia-nat 32) ,(hi-lt 0 32)) bwd_not32)
+				(iani ,(lia-nat 8) (mpbir (ordLtCongR w32ex_pow32) ,(hi-lt 8 (expt 2 32)))))))))
+		(theorem F bwd_cellAt () (string-append "pAdd (natv sx_Z) (natv " eight ") = u8")
+			`(ax_mp tru (mEqTrd (sylc pAddEq ,(sxb-natv 0) ,(sxb-natv 8)) (La1i (Tadd01 ,(lia-nat 8))))))
+		(theorem F bwd_fourWide () "pMul u8 u4 = u20" (proof (by lia)))
+		(define count-arm (string-append "(sx_wThen (sx_wConst32 sx_Z) (sx_wThen (sx_wLoad32 " eight ") (sx_wThen sx_wExtend (sx_wThen (sx_wSet A) sx_wEnd))))"))
+		(define error-arm "(sx_wThen (sx_wConst sx_Z) (sx_wThen (sx_wGet A) (sx_wThen sx_wSub (sx_wThen (sx_wSet A) sx_wEnd))))")
+		(define leave `(Lsyl bwd_doesLeave ,(pth 'anr)))
+		(theorem F bwd_countArm ((M F X B K L R H A V class))
+			(string-append "((" name #" /\ bwd_locals L H) /\ wp1_word B u8 V) /\ (" (behind "L") ") -> " (arm count-arm))
+			(lets ((word (pth 'anl 'anr)) (bits (pth word 'anl 'anr)))
+				`(Lsyl bwd_doesConst32 (iand (La1i (iani ,(sxb-isnat 0) bwd_natZero)) (iand ,nil
+					(Lsyl bwd_doesLoad (iand (iand ,(typed 'sx_isWIns_wLoad32 8) (La1i bwv_iwLoad32))
+						(iand (iand (iand (iand (La1i (iani (iani (orl mEqId) (orl (orr mEqId))) (orl mEqId))) ,bits) (La1i (iani bwd_eightBits bwd_natZero)))
+								(mpbird (La1i (ax_mp bwd_cellAt bwd_loadsAt)) (iand ,(pth word 'anl 'anl)
+									(Lsyl bwd_loadBits (iand (Lsyl ws_natSet (Lsyl ,(pth 'anr 'anl) ,bits)) (iand (mpbird (Lsyl xBits (iand (La1i bwd_fourWide) ,same)) ,bits) ,(pth word 'anr)))))))
+							(iand ,nil (Lsyl bwd_doesSet32 (iand (iand ,(pth 'anl 'anl 'anl) (iand ,(pth 'anl 'anl 'anr) ,bits)) ,leave)))))))))))
+		(theorem F bwd_remC ((A B C D E G class)) #"A = B /\ (C = D /\ E = G) -> (paRem A C E <-> paRem B D G)" (proof (by congr)))
+		(theorem F bwd_onceWhole () "pAdd (pMul u1 word_mod64) mz = word_mod64" (proof (by lia)))
+		(theorem F bwd_remOnce () "paRem word_mod64 word_mod64 mz"
+			`(ax_mp bwd_onceWhole (ax_mp ,(hi-lt 0 (expt 2 64)) (ax_mp ,(lia-nat 1) sxa_remI))))
+		(theorem F bwd_remWhole ((T Z class)) #"T = word_mod64 /\ Z = mz -> paRem T (pow2 u40) Z"
+			`(mpbird (Lsyl bwd_remC (iand anl (iand (La1i bwd_pow64) anr))) (La1i bwd_remOnce)))
+		(theorem F bwd_errorArm ((M F X B K L R H A E V class))
+			(string-append "((" name #" /\ (bwd_locals L H /\ w32_numAt L (natv A) u40 E)) /\ (yb_bits u40 V /\ pAdd V E = word_mod64)) /\ (" (behind "L") ") -> " (arm error-arm))
+			(lets ((e (pth 'anl 'anl 'anr 'anr)) (bits (pth e 'anl 'anr)) (zero '(La1i bwd_zeroWide)) (v (pth 'anl 'anr 'anl)))
+				`(Lsyl bwd_doesConst (iand (La1i (iani ,(sxb-isnat 0) bwd_zeroWide)) (iand ,nil
+					(Lsyl bwd_doesGet (iand (iand ,(pth 'anl 'anl 'anl 'anl) ,e) (iand ,(push nil wide zero)
+						(Lsyl bwd_doesNum (iand ,(plain "wSub") (iand
+							(iand ,(push (push nil wide zero) wide bits)
+								(Lsyl bwd_numSub (iand (Lsyl bwd_operands (iand ,zero ,bits)) (iand ,v (Lsyl bwd_remWhole (iand ,(pth 'anl 'anr 'anr) ,(sxb-natv 0)))))))
+							(iand (iand ,nil (Lsyl bwd_popTwo (iand ,nil ,zero)))
+								(Lsyl bwd_doesName (iand (iand ,(pth 'anl 'anl 'anl) (iand ,(pth 'anl 'anl 'anr 'anl) ,v)) (iand ,nil ,leave)))))))))))))))
+
+		# -- `bw_count`
+
+		(define first-put "(w32_put L (natv A) (w32_val u40 E))")
+		(theorem F pub bwd_countDoes ((M F X B K L R H A E V class))
+			(string-append "((" name #" /\ (bwd_locals L H /\ yb_bits u20 E)) /\ "
+				#"(((sx_isWCode K /\ w32_vec R) /\ yb_bits u40 V) /\ ((E = mz -> wp1_word B u8 V) /\ (~ E = mz -> pAdd V E = word_mod64)))) /\ "
+				"bwd_does M F X B K mz (w32_put " first-put " (natv A) (w32_val u40 V)) R -> bwd_does M F X B (bw_count A K) (seq_cons (w32_val u20 E) mz) L R")
+			(lets ((name (pth 'anl 'anl 'anl)) (is-a (pth name 'anl)) (locals (pth 'anl 'anl 'anr 'anl)) (e (pth 'anl 'anl 'anr 'anr)) (wide-e `(Lsyl bwd_bitsWide ,e))
+					(rest (pth 'anl 'anr)) (typed-k (pth rest 'anl 'anl))
+					(put `(Lsyl bwd_localsPut (iand (iand ,locals ,name) (iand (La1i (xSetN pZeroNat)) ,wide-e))))
+					(now `(iand (iand ,wide ,wide-e) (Lsyl (!! bwd_putNew i x j) (iand (Lsyl natvNat ,is-a) (Lsyl bwd_valSet ,wide-e)))))
+					(set-a `(Lsyl sx_isWIns_wSet ,is-a))
+					(ok (list (typed 'sx_isWIns_wConst32 0) (typed 'sx_isWIns_wLoad32 8) '(La1i sx_isWIns_wExtend) set-a))
+					(bad (list (typed 'sx_isWIns_wConst 0) `(Lsyl sx_isWIns_wGet ,is-a) '(La1i sx_isWIns_wSub) set-a))
+					(fork (λ (code flag bool where does)
+						`(Lsyl bwd_doesNum (iand ,(plain "wEqz32") (iand
+							(iand ,(old (push nil half e)) (Lsyl bwd_numEqz (iand ,(old (top nil half e)) ,bool)))
+							(iand (iand ,nil (Lsyl bwd_popOne ,nil)) (Lsyl bwd_doesIf (iand
+								(iand (iand (iand (iand ,(old (line-of ok)) ,(old (line-of bad))) ,(old (pth typed-k 'anl))) (iand ,(old (code-of code)) (La1i ,flag))) ,where)
+								,does)))))))))
+				(named `(Lsyl bwd_doesSet32 (iand ,(pth 'anl 'anl) (Lsyl bwd_lowIs (iand (iand ,is-a ,now) (iand ,e (casesda
+					,(fork ok (hi-bits 1) '(orld (iand anr (La1i mEqId))) `(iand (La1i (absurd ,(tag-ne 'u1 'mz))) (exp ,(old (old (arm-is ok)))))
+						`(Lsyl bwd_countArm (iand (iand ,(old `(iand ,name ,put)) (Lmpd anr ,(old (pth rest 'anr 'anl)))) ,(old `(iand ,typed-k anr)))))
+					,(fork bad 'bwd_zero32 '(orrd (iand anr (La1i mEqId))) `(iand (exp ,(old (old (arm-is bad)))) (La1i (ax_mp mEqId absurdr)))
+						`(Lsyl bwd_errorArm (iand (iand ,(old `(iand ,name (iand ,put ,now))) (iand ,(old (pth rest 'anl 'anr)) (Lmpd anr ,(old (pth rest 'anr 'anr)))))
+							,(old `(iand ,typed-k anr))))))))))))))
+	))

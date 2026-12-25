@@ -1,0 +1,6 @@
+import "entries.mm0";
+import "related.mm0";
+import "replies.mm0";
+import "../../../logic/nat/peano/ops/summand.mm0";
+--| A step from the exit: the call of proc_exit ends the run as the bottom does, and the function that calls itself goes on
+theorem bwd_fromExit (M P F: class) (a b: set): $ bwd_ofImage M P F -> bwd_atExit F a b -> bwd_stepOk M P F a b $;
