@@ -99,7 +99,7 @@ def lp_bits (N X Y V: class) (.n .r .i: set): wff = $
     N = lp_bior /\ A. i (finiteNat i -> (lp_bit V i <-> lp_bit X i \/ lp_bit Y i)) \/
     N = lp_bxor /\ A. i (finiteNat i -> (lp_bit V i <-> ~ (lp_bit X i <-> lp_bit Y i)))) $;
 def lp_pure (N A V: class) (.x .y: set): wff = $ E. x (A = lm_one x /\ lp_unary N x V) \/
-  E. x E. y (A = lp_two x y /\ (lp_binary N x y V \/ lp_arith N x y V)) $;
+  E. x E. y (A = lp_two x y /\ (lp_binary N x y V \/ lp_arith N x y V \/ lp_bits N x y V)) $;
 --| All primitives. `(error TEXT)` ends the program with the text as its message
 def lp_table (.n .y .a .e .v .w .s .k: set): class = $ relationClass n y (E. a E. e E. v (y = pr a (pr e v) /\ (
   e = mz /\ E. w (v = lm_one w /\ lp_pure n a w) \/

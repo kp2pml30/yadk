@@ -46,8 +46,13 @@ def lt_globals: class = $
   lt_has (lp_c3 sxt_t lt_y lt_p (lp_c2 sxt_e lt_d lm_nil)) (lm_prim lp_type) (
   lt_has (lp_c3 sxt_t lt_y lt_p (lp_c3 sxt_e sxt_minus sxt_n (lp_c3 sxt_a lt_m sxt_e lm_nil))) (lm_prim lp_typeName) (
   lt_has (lp_c3 sxt_i sxt_n sxt_n (lp_c2 sxt_e lt_r lm_nil)) (lm_prim lp_inner) (
-  lt_has (lp_c3 sxt_e lt_r lt_r (lp_c2 sxt_o lt_r lm_nil)) (lm_prim lp_error)
-  mz))))))))))))))))))))))))))))) $;
+  lt_has (lp_c3 sxt_e lt_r lt_r (lp_c2 sxt_o lt_r lm_nil)) (lm_prim lp_error) (
+  lt_has (lp_c2 lr_less lr_less lm_nil) (lm_prim lp_shl) (
+  lt_has (lp_c2 sxt_greater sxt_greater lm_nil) (lm_prim lp_shr) (
+  lt_has (lp_c2 lt_b sxt_a (lp_c2 sxt_n lt_d lm_nil)) (lm_prim lp_band) (
+  lt_has (lp_c2 lt_b sxt_i (lp_c2 sxt_o lt_r lm_nil)) (lm_prim lp_bior) (
+  lt_has (lp_c2 lt_b sxt_x (lp_c2 sxt_o lt_r lm_nil)) (lm_prim lp_bxor)
+  mz)))))))))))))))))))))))))))))))))) $;
 def lt_l3 (A B C: class): class = $ lm_pair A (lp_two B C) $;
 def lt_l4 (A B C D: class): class = $ lm_pair A (lt_l3 B C D) $;
 --| Sets of names: `T` and `N`; `S` and `T`; those that `R` maps

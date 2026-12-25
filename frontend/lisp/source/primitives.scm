@@ -95,7 +95,7 @@
 					N = lp_bior /\ A. i (finiteNat i -> (lp_bit V i <-> lp_bit X i \/ lp_bit Y i)) \/
 					N = lp_bxor /\ A. i (finiteNat i -> (lp_bit V i <-> ~ (lp_bit X i <-> lp_bit Y i))))"))
 		(def F lp_pure ((N A V class) (dummy x y set)) wff
-			#"E. x (A = lm_one x /\ lp_unary N x V) \/ E. x E. y (A = lp_two x y /\ (lp_binary N x y V \/ lp_arith N x y V))")
+			#"E. x (A = lm_one x /\ lp_unary N x V) \/ E. x E. y (A = lp_two x y /\ (lp_binary N x y V \/ lp_arith N x y V \/ lp_bits N x y V))")
 		(def F lp_table ((dummy n y a e v w s k set)) class
 			(flat #"relationClass n y (E. a E. e E. v (y = pr a (pr e v) /\ (
 				e = mz /\ E. w (v = lm_one w /\ lp_pure n a w) \/

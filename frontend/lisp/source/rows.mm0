@@ -1,4 +1,4 @@
-import "primitives.mm0";
+import "bits.mm0";
 import "../../sx/source/example.mm0";
 import "../../sx/text/unique.mm0";
 --| A call of a primitive has at most 1 answer, a value or an end
