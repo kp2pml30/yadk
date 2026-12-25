@@ -129,6 +129,16 @@
 		(theorem F bwd_mulTo((A B C class)) #"A = B -> pMul C A = pMul C B" (proof (by congr)))
 		(theorem F bwd_evalAdd ((N X Y W class)) #"w32_evalBinary w32_op_add N X Y W -> paRem (pAdd X Y) (pow2 N) W" (evaluated t-add rest))
 		(theorem F bwd_evalSub ((N X Y W class)) #"w32_evalBinary w32_op_sub N X Y W -> paRem (pAdd W Y) (pow2 N) X" (evaluated t-sub rest))
+		(define t-remu '(Tb0 (ms u2)))
+		(theorem F bwd_evalMul ((N X Y W class)) #"w32_evalBinary w32_op_mul N X Y W -> paRem (pMul X Y) (pow2 N) W" (evaluated 'u2 rest))
+		(theorem F bwd_evalDivu ((N X Y W class)) #"w32_evalBinary w32_op_div_u N X Y W -> word_div X Y W" (evaluated 'u4 rest))
+		(theorem F bwd_evalRemu ((N X Y W class)) #"w32_evalBinary w32_op_rem_u N X Y W -> paRem X Y W" (evaluated t-remu rest))
+		(define (only-zero t) `(inotda ,(alts `(sylc absurd ,(pth 'anl) ,rest) (into (item 'anr 0 3) `(sylc absurd (La1i ,(tag-ne t '(ms u2))) anr)))))
+		(theorem F bwd_divuFree ((N X Y class)) #"~ Y = mz -> ~ w32_intTrap w32_op_div_u N X Y" (only-zero 'u4))
+		(theorem F bwd_remuFree ((N X Y class)) #"~ Y = mz -> ~ w32_intTrap w32_op_rem_u N X Y" (only-zero t-remu))
+		(theorem F bwd_ltNz ((A B class)) #"pNat A /\ paLT A B -> ~ B = mz" '(inotda (sylc absurd (Lsyl ordZeroLeast (Lsyl anl anl)) (mpbid (Lsyl ordLtCongR anr) (Lsyl anr anl)))))
+		(theorem F bwd_divNz ((X Y Z class) (bound r set)) #"word_div X Y Z -> ~ Y = mz"
+			(named (alone (ex '(r) `(Lsyl bwd_ltNz (iand (Lsyl indNatCv ,(item 'anr 0 3)) ,(item 'anr 1 3)))))))
 		(theorem F bwd_evalShl ((N X Y W class) (bound k set))
 			#"w32_evalBinary w32_op_shl N X Y W -> E. k ((pNat k /\ paRem Y N k) /\ paRem (pMul X (pow2 k)) (pow2 N) W)" (evaluated t-shl (counted by-shl)))
 		(theorem F bwd_evalShr ((N X Y W class) (bound k set))
@@ -161,11 +171,11 @@
 				(iand (!! iald c (!! iald n (!! iald z (exp ,unique)))) (!! iald o (!! iald n (!! iald x (!! iald y (exp ,no-trap))))))))
 		(def F bwd_num ((O V C N Z class) (dummy c n z o x y set)) wff
 			(string-append #"(bwd_fam mz O /\ (ws_isSet C /\ w32_numResult O V C N Z)) /\ (A. c A. n A. z (w32_numResult O V c n z -> (c = C /\ n = N) /\ z = Z) /\ "
-				#"A. o A. n A. x A. y (O = w32_binop o n -> ~ w32_intTrap o n x y))"))
+				#"A. o A. n A. x A. y (O = w32_binop o n /\ (w32_numAt V mz n y /\ w32_numAt V u1 n x) -> ~ w32_intTrap o n x y))"))
 		(define F (congr-lemmas F '((bwd_num 5 #t))))
 		(theorem F bwd_widthEq ((A B class)) #"A = B -> (w32_width A <-> w32_width B)" (proof (by congr)))
 		# no binop, by the clash of its group with S
-		(define (none s x) (clash same s x 'anr g-bin (pS V V)))
+		(define (none s x) (clash same s x first g-bin (pS V V)))
 		(theorem F bwd_numConstS ((A class) (m w set)) #"w32_width m /\ yb_bits m w -> bwd_num (w32_const m w) A mz m w"
 			(let ((s (pS V V)))
 				(named (num-of (fam g-const s) Z '(iand Lid (orld (orld (La1i (iani mEqId mEqId)))))
@@ -194,12 +204,13 @@
 								(mpbid (Lsyl ,eval ,(eqs same same (eq 'anr) (eq 'anl) same)) ,(pth 'anr 'anr 'anr))))))))
 						(iand (iand anl ,(pth 'anr 'anl 'anr)) ,inv))
 					(no-trap s))))
-		(theorem F bwd_numBin ((G wff) (T A B Y W class) (bound c z o n x y set) (t #"xSet T") (nt #"~ w32_intTrap T n x y")
+		(theorem F bwd_numBin ((G wff) (T A B Y W class) (bound c z o n x y set) (t #"xSet T")
+				(nt #"G /\ (w32_numAt A mz n y /\ w32_numAt A u1 n x) -> ~ w32_intTrap T n x y")
 				(two #"G -> bwd_two A B Y") (b #"G -> yb_bits u40 W") (ev #"G -> w32_evalBinary T u40 B Y W")
 				(un #"G /\ (yb_bits u40 z /\ w32_evalBinary T u40 B Y z) -> z = W"))
 			#"G -> bwd_num (w32_binop T u40) A u2 u40 W"
 			(named (two-operands g-bin 'bwd_invBin 'congr_w32_evalBinary '(orr mEqId) 'orld `(opsSym ,(at 4 1)) (λ (s)
-				`(mpbird (noteqd (Lsyl congr_w32_intTrap ,(eqs `(opsSym (Lsyl anl (xInjD t ,N40 ,V ,V ,(payload same g-bin s 'anr (pS V V))))) same same same))) (La1i nt))))))
+				`(mpbird (noteqd (Lsyl congr_w32_intTrap ,(eqs `(opsSym (Lsyl anl (xInjD t ,N40 ,V ,V ,(payload same g-bin s first (pS V V))))) same same same))) (Lsyl nt (iand anl ,rest)))))))
 		(theorem F bwd_numRel ((G wff) (T A B Y W class) (bound c z o n x y set) (t #"xSet T")
 				(two #"G -> bwd_two A B Y") (b #"G -> yb_bits u20 W") (ev #"G -> w32_evalRel T u40 B Y W")
 				(un #"G /\ (yb_bits u20 z /\ w32_evalRel T u40 B Y z) -> z = W"))
@@ -217,12 +228,27 @@
 		(define (curried f . ps) (fold (λ (f p) `(Lmpd ,p ,f)) `(Lsyl ,f ,(car ps)) (cdr ps)))
 		(define (with-names f . ps) (named (append (list '!! f 'c 'z 'o 'n 'x 'y) ps)))
 		(theorem F pub bwd_numAdd ((V X Y Z class)) #"bwd_two V X Y /\ (yb_bits u40 Z /\ paRem (pAdd X Y) (pow2 u40) Z) -> bwd_num (w32_binop w32_op_add u40) V u2 u40 Z"
-			(with-names 'bwd_numBin (set-of t-add) (no-trap t-add) 'anl first `(iand (La1i ,(no-trap t-add)) ,(dis-n 7 `(iand ,same ,rest)))
+			(with-names 'bwd_numBin (set-of t-add) `(La1i ,(no-trap t-add)) 'anl first `(iand (La1i ,(no-trap t-add)) ,(dis-n 7 `(iand ,same ,rest)))
 				(curried 'word_remUnique nat-pow z-nat (old z-nat) `(Lsyl bwd_evalAdd ,rest) (old rest))))
 		(theorem F pub bwd_numSub ((V X Y Z class)) #"bwd_two V X Y /\ (yb_bits u40 Z /\ paRem (pAdd Z Y) (pow2 u40) X) -> bwd_num (w32_binop w32_op_sub u40) V u2 u40 Z"
-			(with-names 'bwd_numBin (set-of t-sub) (no-trap t-sub) 'anl first `(iand (La1i ,(no-trap t-sub)) ,(dis-n 6 `(orrd (iand ,same ,rest))))
+			(with-names 'bwd_numBin (set-of t-sub) `(La1i ,(no-trap t-sub)) 'anl first `(iand (La1i ,(no-trap t-sub)) ,(dis-n 6 `(orrd (iand ,same ,rest))))
 				`(word_subUniqueD ,nat-pow ,(old (nat-of-at (pth 'anl 'anr 'anr))) ,z-nat ,(old z-nat) ,(old (nat-of-at (pth 'anl 'anr 'anl)))
 					,z-low ,(old z-low) (Lsyl bwd_evalSub ,rest) ,(old rest))))
+		(theorem F pub bwd_numMul ((V X Y Z class)) #"bwd_two V X Y /\ (yb_bits u40 Z /\ paRem (pMul X Y) (pow2 u40) Z) -> bwd_num (w32_binop w32_op_mul u40) V u2 u40 Z"
+			(with-names 'bwd_numBin (set-of 'u2) `(La1i ,(no-trap 'u2)) 'anl first `(iand (La1i ,(no-trap 'u2)) ,(dis-n 5 `(orrd (iand ,same ,rest))))
+				(curried 'word_remUnique nat-pow z-nat (old z-nat) `(Lsyl bwd_evalMul ,rest) (old rest))))
+		# A division, with a divisor above 0 by NZ
+		(define y-of (pth 'anl 'anr 'anl))
+		(define (division t free nz disjuncts unique)
+			(with-names 'bwd_numBin (set-of t)
+				`(Lsyl ,free (mpbird (noteqd (Lsyl Teqeq1 (Lsyl anr (Lsyl bwd_numAtOne (iand ,(pth 'anl 'anl 'anl) (iand ,first ,(old y-of))))))) (Lsyl ,nz ,(pth 'anl 'anr))))
+				'anl first `(iand (Lsyl ,free (Lsyl ,nz anr)) ,(dis-n disjuncts `(orrd (iand ,same ,rest)))) unique))
+		(theorem F pub bwd_numDivu ((V X Y Z class)) #"bwd_two V X Y /\ (yb_bits u40 Z /\ word_div X Y Z) -> bwd_num (w32_binop w32_op_div_u u40) V u2 u40 Z"
+			(division 'u4 'bwd_divuFree '(Lsyl (!! bwd_divNz r) anr) 4
+				(curried 'bwd_divOne (old (nat-of-at y-of)) z-nat (old z-nat) `(Lsyl bwd_evalDivu ,rest) (old rest))))
+		(theorem F pub bwd_numRemu ((V X Y Z class)) #"bwd_two V X Y /\ (yb_bits u40 Z /\ paRem X Y Z) -> bwd_num (w32_binop w32_op_rem_u u40) V u2 u40 Z"
+			(division t-remu 'bwd_remuFree `(Lsyl bwd_ltNz (iand ,(pth 'anl 'anr 'anl) ,(pth 'anr 'anl))) 3
+				(curried 'word_remUnique (old (nat-of-at y-of)) z-nat (old z-nat) `(Lsyl bwd_evalRemu ,rest) (old rest))))
 		# A count below 64 is what is left of it
 		(theorem F bwd_countIs ((Y K class)) #"(pNat Y /\ paLT Y u40) /\ (pNat K /\ paRem Y u40 K) -> K = Y"
 			(curried 'word_remUnique '(La1i bwd_nat40) first (pth 'anl 'anl) rest
@@ -248,11 +274,11 @@
 		(define (shl-by e) `(Lsyl congr_paRem ,(eqs `(Lsyl bwd_mulTo (Lsyl xPow ,e)) same same)))
 		(define (shr-by e) `(Lsyl congr_word_div ,(eqs same `(Lsyl xPow ,e) same)))
 		(theorem F pub bwd_numShl ((V X Y Z class)) #"(bwd_two V X Y /\ paLT Y u40) /\ (yb_bits u40 Z /\ paRem (pMul X (pow2 Y)) (pow2 u40) Z) -> bwd_num (w32_binop w32_op_shl u40) V u2 u40 Z"
-			(with-names 'bwd_numBin (set-of t-shl) (no-trap t-shl) (pth 'anl 'anl) first
+			(with-names 'bwd_numBin (set-of t-shl) `(La1i ,(no-trap t-shl)) (pth 'anl 'anl) first
 				(shifted t-shl (dis-n 4 `(iand ,same (mpbird ,(shl-by 'anlr) (Lsyl ,rest ,(up 3))))))
 				(shift-one 'bwd_evalShl shl-by (curried 'word_remUnique nat-pow (pth 'anl 'anr 'anl 'anr 'anl) (pth 'anl 'anl 'anr 'anl 'anr 'anl) 'anr (pth 'anl 'anl 'anr 'anr)))))
 		(theorem F pub bwd_numShr ((V X Y Z class)) #"(bwd_two V X Y /\ paLT Y u40) /\ (yb_bits u40 Z /\ word_div X (pow2 Y) Z) -> bwd_num (w32_binop w32_op_shr_u u40) V u2 u40 Z"
-			(with-names 'bwd_numBin (set-of t-shr) (no-trap t-shr) (pth 'anl 'anl) first
+			(with-names 'bwd_numBin (set-of t-shr) `(La1i ,(no-trap t-shr)) (pth 'anl 'anl) first
 				(shifted t-shr (dis-n 3 `(orrd (iand ,same (mpbird ,(shr-by 'anlr) (Lsyl ,rest ,(up 3)))))))
 				(shift-one 'bwd_evalShr shr-by (curried 'bwd_divOne nat-pow (pth 'anl 'anr 'anl 'anr 'anl) (pth 'anl 'anl 'anr 'anl 'anr 'anl) 'anr (pth 'anl 'anl 'anr 'anr)))))
 		(define (relation t dis eval)
@@ -324,7 +350,8 @@
 		(theorem F bwd_numIs ((O V C N Z class)) #"bwd_num O V C N Z -> bwd_fam mz O /\ (ws_isSet C /\ w32_numResult O V C N Z)" (named 'anl))
 		(theorem F bwd_numOne ((O V C N Z class) (bound c n z set)) #"bwd_num O V C N Z -> w32_numResult O V c n z -> (c = C /\ n = N) /\ z = Z"
 			(named `(Lsyl (Lsyl (Lsyl (!! eal z) (!! eal n)) (!! eal c)) ,(pth 'anr 'anl))))
-		(theorem F bwd_numNoTrap ((O V C N Z class) (bound o n x y set)) #"bwd_num O V C N Z -> O = w32_binop o n -> ~ w32_intTrap o n x y"
+		(theorem F bwd_numNoTrap ((O V C N Z class) (bound o n x y set)) 
+			#"bwd_num O V C N Z -> O = w32_binop o n /\ (w32_numAt V mz n y /\ w32_numAt V u1 n x) -> ~ w32_intTrap o n x y"
 			(named `(Lsyl (Lsyl (Lsyl (Lsyl (!! eal y) (!! eal x)) (!! eal n)) (!! eal o)) ,(pth 'anr 'anr))))
 		(theorem F bwd_numSets ((O V C N Z class)) #"w32_numResult O V C N Z -> ws_isSet N /\ ws_isSet Z"
 			(named `(iand (Lsyl ws_natSet ,(pth 'anl 'anr 'anl 'anl 'anl)) (Lsyl ws_natSet ,(pth 'anl 'anr 'anr 'anl)))))
@@ -346,7 +373,8 @@
 			(lets ((old (λ (p) (pth 'anl 'anl p)))
 					(is (λ (steps) (apply pth (cons (pth 'anl 'anr) steps))))
 					(one `(Lmpd (mpbid (Lsyl congr_w32_numResult ,(eqs (is '(anl anl)) (is '(anr anl anl anr)) same same same)) ,(pth 'anr 'anl 'anl))
-						(Lsyl bwd_numOne ,(old num)))))
+						(Lsyl bwd_numOne ,(old num))))
+					(operand (λ (i) `(mpbid (Lsyl congr_w32_numAt ,(eqs (is '(anr anl anl anr)) same same same)) ,(item 'anr i 5)))))
 				(named `(iand
 					(iand (Lsyl bwd_runSet (iand (iand (iand ,(on-store on) ,(on-code on)) (iand ,(pth 'anr 'anl) ,(on-locals on))) (iand ,(on-labels on) ,(on-calls on))))
 						(iand (mpbird (Lsyl (noteqd bwd_eqNe) ,(pth on 'anl)) (La1i bwd_runNe)) ,(dis-n 8 'bwd_numHappens)))
@@ -357,7 +385,7 @@
 									`(mEqTrd (Lsyl bwd_pushEq (iand (iand ,(pth one 'anl 'anr) ,(pth one 'anr)) (iand ,(is '(anr anl anl anr)) ,(pth one 'anl 'anl)))) (opsSym ,(old rest)))
 									(is '(anr anl anr anl)) (is '(anr anl anr anr)) (is '(anr anr)))))))
 								(ex '(o n x y) `(sylc absurd
-									(Lmpd (mEqTrd (opsSym ,(is '(anl anl))) ,(item 'anr 0 5)) (Lsyl bwd_numNoTrap ,(old num)))
+									(Lmpd (iand (mEqTrd (opsSym ,(is '(anl anl))) ,(item 'anr 0 5)) (iand ,(operand 1) ,(operand 2))) (Lsyl bwd_numNoTrap ,(old num)))
 									,(item 'anr 3 5))))
 							(iand (iand anl (sylc bwd_onFetch ,(pth 'anl on) ,first)) ,rest)))
 						(iand anl (Lmpd anr (Lsyl bwd_onNumeric (iand ,(pth 'anl on) ,(pth 'anl num-is 'anl)))))))))))))
