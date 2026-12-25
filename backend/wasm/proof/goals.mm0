@@ -1,0 +1,9 @@
+import "ahead.mm0";
+import "rel.mm0";
+--| The ops that call the host or grow the memory
+def bwd_calls (O: class): wff = $ (sx_head O = sym_bFdRead \/ sx_head O = sym_bFdWrite) \/ sx_head O = sym_bMmap $;
+--| All bodies are right, and the step from `a` is that of the bottom from `b`
+def bwd_bodiesOk (M P F: class) (.j: set): wff = $ A. j (sx_isBTerm j -> bwd_bodyOk M P F j) $;
+def bwd_stepOk (M P F: class) (a b .c .e .d: set): wff = $ (run_ub (bwd_steps M F) a -> run_ub (bwd_bottom P) b) /\
+  A. e A. c (pr a (pr e c) e. bwd_steps M F -> (e = mz /\ pr c b e. bwd_rel P F \/
+    E. d (pr b (pr e d) e. bwd_bottom P /\ abp_simAhead (bwd_steps M F) (bwd_bottom P) (bwd_rel P F) c d)) \/ run_ub (bwd_bottom P) b) $;

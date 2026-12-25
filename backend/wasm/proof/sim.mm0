@@ -1,4 +1,4 @@
-import "bodies.mm0";
+import "goals.mm0";
 --| Part 3, the code. Ops that call nothing, and the ends of bodies
 theorem bwd_let (M P F X O J: class): $ bwd_ofImage M P F /\ ~ bwd_calls O -> bwd_bodyOk M P F J -> bwd_bodyOk M P F (sx_bLet X O J) $;
 theorem bwd_do (M P F O J: class): $ bwd_ofImage M P F /\ ~ bwd_calls O -> bwd_bodyOk M P F J -> bwd_bodyOk M P F (sx_bDo O J) $;
