@@ -1,0 +1,61 @@
+# What a shift of a word left and back leaves of it
+(define-library (backend wasm proof shifts)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (backend object proof tac) up)
+		(prefix (only (backend amd64-bootstrap proof tailarith) F) backend/amd64-bootstrap/proof/tailarith:))
+	(export F)
+	(begin
+		(define F (unit "backend/wasm/proof/shifts"))
+		(import-unit F backend/amd64-bootstrap/proof/tailarith:F)
+		# in the context K layers behind G
+		(define (old p k) `(Lsyl ,p ,(up k)))
+
+		(theorem F pub bwd_remRem ((G wff) (U C N R S class) (bound q1 q2 q3 q4 r set)
+				(nu #"G -> pNat R /\ pNat S") (nc #"G -> (pNat C /\ pNat N) /\ pAdd C N = u40")
+				(h1 #"G -> paRem U (pow2 u40) R") (h2 #"G -> paRem U (pow2 N) S"))
+			#"G -> paRem R (pow2 N) S"
+			`(:steps
+				(nR #"G -> pNat R" (Lsyl anl nu))
+				(nS #"G -> pNat S" (Lsyl anr nu))
+				(nP #"G -> pNat (pow2 C)" (La1i word_powNat))
+				(nM #"G -> pNat (pow2 N)" (La1i word_powNat))
+				(hPM #"G -> pMul (pow2 C) (pow2 N) = word_mod64" (abp_pm (Lsyl anl (Lsyl anl nc)) (Lsyl anr (Lsyl anl nc)) (Lsyl anr nc)))
+				(rem1 #"G -> paRem U word_mod64 R" (mpbid (Lsyl abp_remC (La1i abp_pow64)) h1))
+				(pos #"G -> paLT mz (pow2 N)" (abp_pos nP nM (mEqTrd (Dmulcom nM nP) hPM)))
+				,(lets ((rest-at (λ (k) `(Lsyl anr (Lsyl anr ,(up k))))) (r-at (λ (k) `(Lsyl bNatCv (Lsyl anl (Lsyl anr ,(up k))))))
+						(whole `(!! opsUse q1 ,(old '(Lsyl anr rem1) 1)
+							(!! opsUse q2 (Lsyl anr ,(rest-at 1))
+								(!! abp_composeRem q3 (Lsyl bNatCv (Lsyl anl (Lsyl anr anl))) (Lsyl bNatCv (Lsyl anl anr))
+									,(old 'nP 3) ,(old 'nM 3) ,(r-at 2) ,(old 'hPM 3) (Lsyl anr (Lsyl anr anl)) (Lsyl anr anr) (Lsyl anl ,(rest-at 2)))))))
+					`(!! opsUse r (Lmpd nR (Lmpd pos (Lmpd nM (La1i word_remTotal))))
+						(!! abp_remEq3 q4
+							(Lmpd ,(old 'h2 1) (Lmpd ,whole (Lmpd ,(old 'nS 1) (Lmpd ,(r-at 0) (Lmpd ,(old 'nM 1) (La1i word_remUnique))))))
+							(Lsyl anr anr))))))
+
+		(theorem F pub bwd_shiftsBack ((G wff) (R C N Z S class) (bound t q set)
+				(nu #"G -> (pNat R /\ pNat S) /\ pNat Z") (nc #"G -> (pNat C /\ pNat N) /\ pAdd C N = u40")
+				(hz #"G -> paRem (pMul R (pow2 C)) (pow2 u40) Z") (hs #"G -> paRem R (pow2 N) S"))
+			#"G -> word_div Z (pow2 C) S"
+			`(:steps
+				(nC #"G -> pNat C" (Lsyl anl (Lsyl anl nc)))
+				(nN #"G -> pNat N" (Lsyl anr (Lsyl anl nc)))
+				(nR #"G -> pNat R" (Lsyl anl (Lsyl anl nu)))
+				(nS #"G -> pNat S" (Lsyl anr (Lsyl anl nu)))
+				(nZ #"G -> pNat Z" (Lsyl anr nu))
+				(nP #"G -> pNat (pow2 C)" (La1i word_powNat))
+				(nM #"G -> pNat (pow2 N)" (La1i word_powNat))
+				(pe #"G -> a64_pow2 C = pow2 C" (Lmpd nC (La1i abp_pow2Eq)))
+				(pos #"G -> paLT mz (pow2 C)" (abp_pos nM nP (abp_pm nC nN (Lsyl anr nc))))
+				(wrap #"G -> a64_wrap (pMul R (a64_pow2 C)) = Z"
+					(mEqTrd (Lsyl bkM_wrapCong (Lsyl Tmuleq2 pe)) (Lmpd hz (Lsyl abp_remWrap nZ))))
+				,(lets ((left '(Lsyl anl (Lsyl anr anl))) (below '(Lsyl anl (Lsyl anr (Lsyl anr anl)))) (nq '(Lsyl bNatCv (Lsyl anl anr))) (sum '(Lsyl anr anr))
+						(down `(iand ,nq (Lsyl (!! iex t) (iand (iand (Lsyl bNatCv ,left) (mpbird (Lsyl ordLtCongR ,(old 'pe 2)) ,below))
+							(mEqTrd ,(old 'wrap 2) (mEqTrd (opsSym ,sum) (Lsyl Taddeq1 (Lsyl Tmuleq2 (opsSym ,(old 'pe 2))))))))))
+						(rem `(Lmpd ,down (Lmpd ,(old '(Lsyl anr nc) 2) (Lmpd ,(old 'nN 2) (Lmpd ,(old 'nC 2) (Lmpd ,(old 'nR 2) (La1i abp_shDownRem)))))))
+						(is `(Lmpd ,(old 'hs 2) (Lmpd ,rem (Lmpd ,(old 'nS 2) (Lmpd ,nq (Lmpd ,(old 'nM 2) (La1i word_remUnique))))))))
+					`(!! opsUse t (Lmpd nZ (Lmpd pos (Lmpd nP (La1i word_remTotal))))
+						(!! opsUse q (Lsyl anr (Lsyl anr anr))
+							(Lsyl (!! iex t) (iand (iand ,left ,below) (mEqTrd (Lsyl Taddeq1 (Lsyl Tmuleq1 (opsSym ,is))) ,sum))))))))
+	))

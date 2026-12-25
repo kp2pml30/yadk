@@ -1,0 +1,11 @@
+import "layout.mm0";
+import "file.mm0";
+import "one-module.mm0";
+import "../../amd64-baseline/proof/sound.mm0";
+--| What the parts of the simulation come to: each step from a related state is right, and so is the start
+def bwd_simOk (M P F: class) (.a .b: set): wff = $
+  A. a A. b (pr a b e. bwd_rel P F -> a = mz \/ bwd_stepOk M P F a b) /\
+  A. a (a ec. wasip1_starts (bwd_module M F) -> E. b (b ec. yb_start (sxd_prog P) /\ abp_simAhead (bwd_steps M F) (bwd_bottom P) (bwd_rel P F) a b)) $;
+--| Then what the file `O` does on a WASIp1 host the program does, with the promise about the words of blocks and without it
+theorem bwd_soundBy (M P F O: class): $ (bwd_ofImage M P F /\ bw_image P = sx_Some O) /\ bwd_simOk M P F ->
+  refines (wasm_traces (sxd_bytes O)) (yb_lowTraces u100000 (sxd_prog P)) /\ refines (wasm_traces (sxd_bytes O)) (yb_traces (sxd_prog P)) $;

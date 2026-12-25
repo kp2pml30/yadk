@@ -1,0 +1,10 @@
+import "tails.mm0";
+import "../nums.mm0";
+--| The function `F` is made of entry `I` of the types `T` and of the codes `C`
+def bwg_at (T C I F: class) (.t .l .c: set): wff = $ E. t E. l E. c ((w32_hasAt T I t /\ w32_hasAt C I (pr l c)) /\ F = w32_defined t l c) $;
+--| So is each of the functions `B`
+def bwg_is (T C B: class) (.i .f: set): wff = $ A. i A. f (bytes_at B i f -> bwg_at T C i f) $;
+theorem bwg_nil: $ bwg_is mz mz mz $;
+theorem bwg_cons (A L D T C B: class): $ ((xSet A /\ (xSet L /\ xSet D)) /\ (w32_vec T /\ (w32_vec C /\ w32_vec B))) /\ bwg_is T C B ->
+  bwg_is (seq_cons A T) (seq_cons (pr L D) C) (seq_cons (w32_defined A L D) B) $;
+theorem bwg_funcs (T C B N: class): $ (seq_of T N seq_univ /\ (seq_of C N seq_univ /\ seq_of B N seq_univ)) /\ bwg_is T C B -> wb_funcs T C = B $;

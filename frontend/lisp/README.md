@@ -4,9 +4,16 @@ The language of `docs/spec/lisp`, compiled to machine code. A program goes throu
 
 1. `expand/`: source to core text, the 5 `#` forms and calls. Not verified; its output is a text that a person can read
 2. `push/`: core text to the blocks of `dialect/`, verified against the meaning in `source/`
-3. `lower/`: these blocks to YAIR, and the backend from there
+3. `lower/`: these blocks to YAIR, verified, and the verified collector and backend from there
+
+`compiler/` puts 2 and 3 together: what the ELF or the WASM file does, the meaning of the core text allows. That is
+`lm_amd64CollectedCorrect` in `collected.mm0` and `lm_wasmCollectedCorrect` in `wasmcollected.mm0`. A run may always give up or stop, and
+one that goes on in silence forever is not excluded
 
 `self/` is the compiler from core text on, 2 and 3 with the collector, as a program of this language, for Linux and WASM
+
+Trusted without a proof: the expander, and that the compiler which runs is the verified one. `cmd/lispc.sh` normally runs the compiler that
+compiled itself, and no theorem links the text of `self/` to the verified SX functions. Only tests compare the two
 
 ```sh
 cmd/lispc.sh PROGRAM.scm PROGRAM.wasm && wasmtime PROGRAM.wasm

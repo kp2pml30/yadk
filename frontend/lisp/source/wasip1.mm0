@@ -1,14 +1,16 @@
 import "linux.mm0";
 import "../../../model/wasm/wasm32/file.mm0";
---| `linux.mm0` for WASIp1. The difference: a host may tell a program that a call failed, by an errno, which no event shows, with no
---| transfer before it or after one with any result. `T` are the octets of `S` that the program was told of; the call that failed after
---| them may have moved more
-def lw_fails (F S T G H: class) (.b .n .r: set): wff = $ H = G \/ E. b E. n E. r (
-  (lk_next S T b n /\ (linux_amd64_count n r \/ linux_amd64_error r)) /\ H = pr (linux_amd64_writeEvent F b r) G) $;
+--| `linux.mm0` for WASIp1. The difference: a call fails by an errno of the host, which refuses it, or tells the program so after a
+--| transfer of any count. Both are events, so a file can't claim a failure if the host let all succeed. `T` are the octets of `S` that
+--| the program was told of, not all of them; the call that failed after them may have moved more
+def lw_fails (F S T G H: class) (.b .n .r .e: set): wff = $ E. b E. n (lk_next S T b n /\ (
+  H = pr (linux_amd64_writeEvent F b mz) G \/ E. e (wp1_errno e /\ (H = pr (w32_refusedEvent u1 F e) G \/
+    E. r (linux_amd64_count n r /\ H = pr (w32_failedEvent (linux_amd64_writeEvent F b r) e) G))))) $;
 def lw_tells (S G H: class) (.t .g: set): wff =
   $ E. t E. g (lk_writes u2 S t G g /\ (t = S /\ H = g \/ lw_fails u2 S t g H)) $;
-def lw_readFails (G H: class) (.n .r .d: set): wff = $ H = G \/ E. n E. r E. d (
-  (paLT mz n /\ (linux_amd64_count n r /\ bytes_seq d r \/ linux_amd64_error r /\ d = mz)) /\ H = pr (linux_amd64_readEvent mz n r d) G) $;
+--| A read of stdin fails: it's refused, or fails after the octets `d`, which are lost to the program
+def lw_readFails (G H: class) (.n .r .d .e: set): wff = $ E. e (wp1_errno e /\ (H = pr (w32_refusedEvent mz mz e) G \/ E. n E. r E. d (
+    (paLT mz n /\ (linux_amd64_count n r /\ bytes_seq d r)) /\ H = pr (w32_failedEvent (linux_amd64_readEvent mz n r d) e) G))) $;
 --| The history `G` goes on to `H` by the calls that stand for the event `E`, as `lk_event`: `proc_exit` with 0, 1 or 2 at the ends. A
 --| trap, and a return from `_start`, stand for none
 def lw_event (E G H: class) (.n .m .s .t .g .r: set): wff = $

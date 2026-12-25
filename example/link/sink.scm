@@ -448,5 +448,5 @@
 					(ax_mp (Lsyl maInNone anl) inot))))))
 		(theorem F pub si_ownEvents () #"yl_ownEvents si_Q si_R mz mz"
 			(named `(!! ax_gen e ,(uses '(x) '(Lsyl (!! flTag e x) (iand (La1i si_events) Lid))
-				`(Lmpd (exp ,(split 'anr `(Lsyl (maSys ,TAG ,(ne 18 0) ,(ne 18 1) ,(ne 18 60)) (iand ,(at 3 1) anr)) '(Lsyl (!! laNoEvent c y v) anr))) (La1i inot))))))
+				`(Lmpd (exp ,(split 'anr `(Lsyl (maSys ,TAG ,(ne 18 0) ,(ne 18 1) ,(ne 18 3) ,(ne 18 5) ,(ne 18 60)) (iand ,(at 3 1) anr)) '(Lsyl (!! laNoEvent c y v) anr))) (La1i inot))))))
 ))

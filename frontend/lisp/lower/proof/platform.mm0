@@ -33,3 +33,34 @@ theorem lz_letWrite (Q: wff) (I T P R H M G B X O V F A N J: class) {r v i q e d
   (go: $ Q /\ lz_outcome V F (bytes_slice M A N) N r e -> e = mz /\ skr_run I T P R H M (yb_set G X (pr (yb_bv u40) r)) J B \/
     E. d (pr B (pr e d) e. T /\ skr_run I T P R H M (yb_set G X (pr (yb_bv u40) r)) J d) $):
   $ Q -> skr_run I T P R H M G (yb_let X O J) B $;
+--| A read of `N` octets to `A` gives the result `R`, the memory `Q` and the event `D`, `mz` for no call: a count and the event of the
+--| octets read, where `E` has the calls; or a result above the count, and `E` has the call, or none, for a read that failed
+def lz_tookIn (E M A N R Q D: class) (.w .g .h: set): wff = $ pNat R /\ (
+  ~ paLT N R /\ E. w ((bytes_seq w N /\ Q = seq_write M A w N) /\ (~ D = mz /\ A. g pr (lm_in (bytes_slice w mz R)) (pr g (pr D g)) e. E)) \/
+  paLT N R /\ ((Q = M \/ E. w (bytes_seq w N /\ Q = seq_write M A w N)) /\
+    A. g A. h (D = mz /\ h = g \/ ~ D = mz /\ h = pr D g -> pr lm_inFailed (pr g h) e. E))) $;
+--| The op `O` reads into the buffer that the names 5 and 1 say, the place and the count, from the file in the name 4, 0
+def lz_readDoes (O E P H M G A N: class) (.v .i .q .e .r: set): wff = $
+  ((skv_is G u4 (pr (yb_bv u40) mz) /\ skv_is G (Tb1 u2) (pr (yb_bv u40) A)) /\ skv_is G u1 (pr (yb_bv u40) N)) /\
+    ((pNat A /\ (pNat N /\ paLT mz N)) /\ (~ paLT u10000 N /\ mem_raw_writable M A N)) ->
+  E. v E. i E. q E. e yo_op P O H M G v i q e /\ A. v A. i A. q A. e (yo_op P O H M G v i q e ->
+    E. r ((v = pr (yb_bv u40) r /\ i = H) /\ lz_tookIn E M A N r q e)) $;
+def lz_readOp (O E P: class) (.h .m .g .a .n: set): wff = $ A. h A. m A. g A. a A. n lz_readDoes O E P h m g a n $;
+--| `lzb_45` with the op `O` for its read; the block 45 of `P` is that, for an op that reads as `E` has it
+def lz_getBlock (O: class): class = $ yb_let u4 (yb_const u40 mz) (yb_let (Tb1 u2) (yo_readOctets u8 (Tb1 u1) u4) (yb_let (Tb0 (Tb1 u1)) O
+  (yb_let (Tb1 (Tb1 u1)) (yb_ltu u1 (Tb0 (Tb1 u1))) (yb_branch (Tb1 (Tb1 u1)) (yb_jump (Tb1 (Tb1 (Tb0 (Tb1 u2))))
+  (sxd_from1 (sxd_cons u2 (sxd_cons (Tb1 u1) mz)))) (yb_let u8 (yb_lshr (Tb1 u1) (Tb0 (Tb1 u1))) (yb_let (Tb1 u4) (yb_shl (Tb1 u1) u8)
+  (yb_let (Tb0 (Tb1 u2)) (yb_const u40 u10) (yb_let (Tb1 (Tb1 u2)) (yb_add (Tb1 u4) (Tb0 (Tb1 u2))) (yo_new u4 (Tb1 (Tb1 u2)) (Tb0 (Tb1
+  (Tb1 (Tb1 u2)))) (sxd_from1 (sxd_from1 (sxd_cons (Tb0 (Tb1 u1)) (sxd_cons (Tb1 u2) (sxd_cons u2 (sxd_cons (Tb1 u1) mz)))))) u1
+  (sxd_from1 mz)))))))))) $;
+def lz_isGet (O E P: class): wff = $ skv_is P (Tb1 (Tb0 (Tb1 (Tb1 u2)))) (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons yo_any (sxd_cons
+  yo_any mz)))) (lz_getBlock O)) /\ lz_readOp O E P $;
+def lz_canGet (E P: class) (.o: set): wff = $ E. o lz_isGet o E P $;
+--| A let of such an op, where the run goes on from each outcome
+theorem lz_letGet (Q: wff) (I T P R H M G B X O E A N J: class) {r v i q e d: set} (hX: $ xSet X $) (hO: $ xSet O $) (hJ: $ xSet J $)
+  (op: $ Q -> lz_readOp O E P $)
+  (at: $ Q -> ((skv_is G u4 (pr (yb_bv u40) mz) /\ skv_is G (Tb1 u2) (pr (yb_bv u40) A)) /\ skv_is G u1 (pr (yb_bv u40) N)) /\
+    ((pNat A /\ (pNat N /\ paLT mz N)) /\ (~ paLT u10000 N /\ mem_raw_writable M A N)) $)
+  (go: $ Q /\ lz_tookIn E M A N r q e -> e = mz /\ skr_run I T P R H q (yb_set G X (pr (yb_bv u40) r)) J B \/
+    E. d (pr B (pr e d) e. T /\ skr_run I T P R H q (yb_set G X (pr (yb_bv u40) r)) J d) $):
+  $ Q -> skr_run I T P R H M G (yb_let X O J) B $;

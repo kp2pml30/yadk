@@ -1,0 +1,28 @@
+import "rules.mm0";
+import "types.mm0";
+--| `J` is an instruction that takes the stack `S` of the checker to `R`
+def bwv_go (M L B J S R: class): wff = $ (bwv_low S -> bwv_low R) /\
+  (bwv_low S /\ bwv_on R -> bwv_on S /\ bwv_step M L B J (bwv_vs S) (bwv_vs R)) $;
+--| The same if its effect is to pop `N` and to push `U`
+def bwv_shape (M L B J N U S R: class): wff = $ (bwv_low S -> bwv_low R) /\
+  ((bwv_low S /\ bwv_on R) /\ w32_effect M L B J N U -> bwv_on S /\ bwv_step M L B J (bwv_vs S) (bwv_vs R)) $;
+theorem bwv_goOf (M L B J N U S R: class): $ bwv_shape M L B J N U S R /\ w32_effect M L B J N U -> bwv_go M L B J S R $;
+theorem bwv_goIf (M L B J N U S R C: class):
+  $ (sx_isBool C /\ bwv_shape M L B J N U S R) /\ (C = sx_True -> w32_effect M L B J N U) -> bwv_go M L B J S (bw_if C R) $;
+theorem bwv_goNo (M L B J S: class): $ bwv_go M L B J S sx_wNo $;
+theorem bwv_goEq (M L B J K S R T: class): $ (J = K /\ R = T) /\ bwv_go M L B K S T -> bwv_go M L B J S R $;
+theorem bwv_shPush64 (M L B J S: class): $ sx_isWStack S -> bwv_shape M L B J mz (seq_cons u40 mz) S (bw_push sx_wI64 S) $;
+theorem bwv_shPush32 (M L B J S: class): $ sx_isWStack S -> bwv_shape M L B J mz (seq_cons u20 mz) S (bw_push sx_wI32 S) $;
+theorem bwv_shPop64 (M L B J S: class): $ sx_isWStack S -> bwv_shape M L B J (seq_cons u40 mz) mz S (bw_pop sx_wI64 S) $;
+theorem bwv_shPop32 (M L B J S: class): $ sx_isWStack S -> bwv_shape M L B J (seq_cons u20 mz) mz S (bw_pop sx_wI32 S) $;
+theorem bwv_shBin (M L B J S: class): $ sx_isWStack S -> bwv_shape M L B J (seq_cons u40 (seq_cons u40 mz)) (seq_cons u40 mz) S
+  (bw_push sx_wI64 (bw_pop sx_wI64 (bw_pop sx_wI64 S))) $;
+theorem bwv_shCmp (M L B J S: class): $ sx_isWStack S -> bwv_shape M L B J (seq_cons u40 (seq_cons u40 mz)) (seq_cons u20 mz) S
+  (bw_push sx_wI32 (bw_pop sx_wI64 (bw_pop sx_wI64 S))) $;
+theorem bwv_sh32 (M L B J S: class): $ sx_isWStack S -> bwv_shape M L B J (seq_cons u20 mz) (seq_cons u20 mz) S (bw_push sx_wI32 (bw_pop sx_wI32 S)) $;
+theorem bwv_shWrap (M L B J S: class): $ sx_isWStack S -> bwv_shape M L B J (seq_cons u40 mz) (seq_cons u20 mz) S (bw_push sx_wI32 (bw_pop sx_wI64 S)) $;
+theorem bwv_shExtend (M L B J S: class): $ sx_isWStack S -> bwv_shape M L B J (seq_cons u20 mz) (seq_cons u40 mz) S (bw_push sx_wI64 (bw_pop sx_wI32 S)) $;
+theorem bwv_shStore (M L B J S: class): $ sx_isWStack S -> bwv_shape M L B J (seq_cons u40 (seq_cons u20 mz)) mz S (bw_pop sx_wI32 (bw_pop sx_wI64 S)) $;
+theorem bwv_shStore32 (M L B J S: class): $ sx_isWStack S -> bwv_shape M L B J (seq_cons u20 (seq_cons u20 mz)) mz S (bw_pop sx_wI32 (bw_pop sx_wI32 S)) $;
+theorem bwv_shCall (M L B J S: class): $ sx_isWStack S -> bwv_shape M L B J (seq_cons u20 (seq_cons u20 (seq_cons u20 (seq_cons u20 mz)))) (seq_cons u20 mz) S
+  (bw_push sx_wI32 (bw_pop sx_wI32 (bw_pop sx_wI32 (bw_pop sx_wI32 (bw_pop sx_wI32 S))))) $;

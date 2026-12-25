@@ -1,0 +1,12 @@
+import "valid.mm0";
+import "goals.mm0";
+import "../../../bootstrap/sx/rec/lind.mm0";
+--| The function of the block `H` of the bottom
+def bwd_blockFn (H: class): class = $ sx_wFunc (nat_inc (list_len (sx_arg1 H))) (bw_body (sx_arg2 H)) $;
+--| Function `I` of `S` is that of the block `H`, which fits a program of `N` blocks and has fewer than `M` parameters
+def bwd_here (S N M I H: class): wff = $ (sx_isBBlock H /\ w32_hasAt S I (bwd_func (bwd_blockFn H))) /\
+  (bw_fits (sx_arg2 H) N (ab_params (sx_arg1 H) (sx_B1 sx_Z)) = sx_True /\ nat_le (nat_inc (list_len (sx_arg1 H))) M = sx_True) $;
+--| The module of a program that the backend takes is within the limits of the checker
+theorem bwd_imageSmall (M P F: class): $ bwd_ofImage M P F -> bwv_small M F $;
+--| Block `i` has function `i + 2` behind `_start` and `hang`
+theorem bwd_blockAt (M P F: class) (i h: set): $ bwd_ofImage M P F /\ pr i h e. sxd_elems P -> bwd_here (bwd_funcs F) (list_len P) M (ms (ms i)) h $;

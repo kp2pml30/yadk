@@ -1,0 +1,16 @@
+import "masks.mm0";
+import "arms.mm0";
+--| Code that goes on in the arm of an `if`, with `S` on the top, where the labels are 1 more. `D` is the arm as code of its own
+theorem bwd_doesFork (M F X B U W D L R S: class):
+  $ ((sx_isWCode U /\ sx_isWCode W) /\ yb_bits u20 S) /\
+    (((S = mz -> D = W) /\ (~ S = mz -> D = U)) /\ bwd_does M F X B D mz L (seq_cons (w32_label (w32_sig mz mz) mz mz mz) R)) ->
+    bwd_does M F X B (sx_wFork U W) (seq_cons (w32_val u20 S) mz) L R $;
+theorem bwd_doesIf (M F X B P Q K D L R S: class):
+  $ ((((sx_isList sxt_WIns P /\ sx_isList sxt_WIns Q) /\ sx_isWCode K) /\ (sx_isWCode D /\ yb_bits u20 S)) /\
+      ((S = mz -> bwd_code D = bwd_line Q) /\ (~ S = mz -> bwd_code D = bwd_line P))) /\
+      bwd_does M F X B D mz L (seq_cons (w32_label (w32_sig mz mz) mz (bwd_code K) mz) R) ->
+    bwd_does M F X B (sx_wIf P Q K) (seq_cons (w32_val u20 S) mz) L R $;
+--| The end of the arm, and the code behind the `if`
+theorem bwd_doesLeave (M F X B K L R: class): $ (sx_isWCode K /\ w32_vec R) /\ bwd_does M F X B K mz L R ->
+  bwd_does M F X B sx_wEnd mz L (seq_cons (w32_label (w32_sig mz mz) mz (bwd_code K) mz) R) $;
+theorem bwd_labelsMore (R X: class): $ (bwd_labels R /\ w32_vec R) /\ ws_isSet X -> bwd_labels (seq_cons X R) $;

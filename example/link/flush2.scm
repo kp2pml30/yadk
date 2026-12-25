@@ -232,7 +232,7 @@
 					(ax_mp (Lsyl maInNone anl) inot))))))
 		(theorem F f2OwnEvents () #"yl_ownEvents f2_Q f2_R si_Q si_R"
 			(named `(!! ax_gen e ,(uses '(x) '(!! f2Tag x)
-				`(inotda ,(split 'anr `(Lsyl (maSys ,TAG ,(ne 20 0) ,(ne 20 1) ,(ne 20 60)) (iand ,(at 3 1) anr))
+				`(inotda ,(split 'anr `(Lsyl (maSys ,TAG ,(ne 20 0) ,(ne 20 1) ,(ne 20 3) ,(ne 20 5) ,(ne 20 60)) (iand ,(at 3 1) anr))
 					(uses '(y) '(Lsyl (!! flTag e y) (iand (La1i si_events) anr)) (clash 18 20 'anr (at 4 1)))))))))
 		(theorem F f2NoRow ((Q wff) (bound b d s r c set)) #"E. b E. d E. s E. r E. c (pr b (pr s c) e. f2_N /\ pr d (pr r c) e. si_N) -> Q"
 			(named (el-ex '(b d s r c) (clash 20 18 (snd `(Lsyl (f2NOut ,V) anl)) (snd `(Lsyl (siNOut ,V) anr))))))

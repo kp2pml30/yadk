@@ -1,0 +1,26 @@
+import "facts.mm0";
+--| The module of `M` and `F` with the memory `B`, the locals `L` and the labels `R`
+def bwd_good (M F B L R: class): wff = $ (bwv_small M F /\ bytes_seq B (w32_len B)) /\ (seq_of L u1000 seq_univ /\ w32_vec R) $;
+--| From the code `C` with the operands `V` it is sure to come to `X`
+def bwd_does (M F X B C V L R: class): wff = $ sx_isWCode C /\ bwd_good M F B L R -> bwd_ok M F X (bwd_run F B (bwd_code C) V L R) $;
+--| So it does from code with 1 more instruction in front: a name comes onto the operands `V`, and a name gets the top one
+theorem bwd_doesGet (M F X B K V L R J N Y: class):
+  $ (sx_isNat J /\ w32_numAt L (natv J) N Y) /\ (w32_vec V /\ bwd_does M F X B K (seq_cons (w32_val N Y) V) L R) ->
+    bwd_does M F X B (sx_wThen (sx_wGet J) K) V L R $;
+theorem bwd_doesSet (M F X B K V L R J N Y Z: class):
+  $ ((sx_isNat J /\ paLT (natv J) u1000) /\ (yb_bits N Y /\ w32_numAt L (natv J) N Z)) /\
+    (w32_vec V /\ bwd_does M F X B K V (w32_put L (natv J) (w32_val N Y)) R) ->
+    bwd_does M F X B (sx_wThen (sx_wSet J) K) (seq_cons (w32_val N Y) V) L R $;
+--| A numeric instruction that leaves `Q` of the operands
+theorem bwd_doesNum (M F X B K V L R I O C N Z Q: class):
+  $ (sx_isWIns I /\ bwd_ins I = O) /\ ((w32_vec V /\ bwd_num O V C N Z) /\ ((w32_vec Q /\ seq_drop V C = Q) /\ bwd_does M F X B K (seq_cons (w32_val N Z) Q) L R)) ->
+    bwd_does M F X B (sx_wThen I K) V L R $;
+--| A load and a store in the bounds of the memory
+theorem bwd_doesLoad (M F X B K V L R I N T O A Z: class):
+  $ (sx_isWIns I /\ bwd_ins I = bwd_ld N T O) /\ ((((w32_loadWidth N T mz /\ yb_bits N Z) /\ (yb_bits u20 O /\ yb_bits u20 A)) /\
+      (w32_fits B (pAdd A O) T /\ w32_loadBits B (pAdd A O) T N mz Z)) /\ (w32_vec V /\ bwd_does M F X B K (seq_cons (w32_val N Z) V) L R)) ->
+    bwd_does M F X B (sx_wThen I K) (seq_cons (w32_val u20 A) V) L R $;
+theorem bwd_doesStore (M F X B K V L R I N T O A Y: class):
+  $ (sx_isWIns I /\ bwd_ins I = bwd_st N T O) /\ ((((w32_accessWidth N T /\ yb_bits N Y) /\ (yb_bits u20 O /\ yb_bits u20 A)) /\ w32_fits B (pAdd A O) T) /\
+      (w32_vec V /\ bwd_does M F X (seq_write B (pAdd A O) (mem_raw_le T Y) T) K V L R)) ->
+    bwd_does M F X B (sx_wThen I K) (seq_cons (w32_val N Y) (seq_cons (w32_val u20 A) V)) L R $;

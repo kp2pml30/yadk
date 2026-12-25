@@ -213,15 +213,54 @@
 					(leaf `(Lsyl (maRead hD n0 ,V ,V ,V) (iand ,(fst (up 3)) ,(snd 'anr))))
 					(leaf `(Lsyl (maWrite hD n1 ,V ,V) (iand ,(fst (up 3)) ,(fst (snd 'anr))))))))
 				(leaf `(sylc absurd (La1i (xPairNe hD)) ,(tr2 (fst (up 2)) (snd (snd 'anr)))))))))))
-		(theorem F maSys ((e y set) (D class) (Q wff) (hD #"xSet D") (n0 #"~ D = mz") (n1 #"~ D = u1") (n60 #"~ D = Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))")) #"e = pr D y /\ (e = mz \/ yl_sys e) -> Q"
+		(theorem F maSliceBit ((A S K class) (t set) (bound i b j set))
+			#"t ec. bytes_slice A S K -> E. i E. b (zOp i b t /\ (word_below K i /\ E. j (pAdd S i = j /\ bytes_at A j b)))"
+			'(bi1i relationBit))
+		(theorem F maSliceSet ((K class) (w set) (bound s t i b j set)) #"xSet (bytes_slice w mz K)"
+			`(ax_mp (!! ax_gen t ,(el '(!! maSliceBit i b j) (el-ex '(i b) (el-and (el-and (el-ex '(j) (leaf
+					`(Lsyl (bi1i mMember) (sylc bsAtMember ,(at 3 1)
+						(mpbid (Lsyl edgeL (Lsyl (bi1i mSetEq) (mEqTrd (opsSym ,(fst 'anr)) (Dadd01 (word_belowNat ,(at 3 2)))))) ,(snd 'anr)))))))))))
+				(!! bsSep s t)))
+		# An event of a call of WASIp1 has 1 of 4 tags. P proves that it is a pair of TAG and a set REST, D facts behind the goal's
+		(define (tagged d no tag rest p) `(sylc absurd (La1i ,no) ,(fst (inj 'hD V (num tag) rest (tr2 (fst (up d)) p)))))
+		(theorem F maGot ((f w n s l y set) (D class) (Q wff) (hD #"xSet D") (n0 #"~ D = mz")) #"l = pr D y /\ wp1_event mz f w n s l -> Q"
+			(named (el (snd 'anr) (el-or
+				(leaf (tagged 1 'n0 0 (pS V V V 'maSliceSet) (snd 'anr)))
+				(leaf `(sylc absurd (La1i ,(ne 0 1)) ,(fst 'anr)))))))
+		(theorem F maPut ((m f a n s l y set) (D class) (Q wff) (hD #"xSet D") (n1 #"~ D = u1"))
+			#"l = pr D y /\ (mem_raw_readable m a n /\ wp1_event u1 f (bytes_slice m a n) n s l) -> Q"
+			(named (el (snd (snd 'anr)) (el-or
+				(leaf `(sylc absurd (La1i ,(ne 1 0)) ,(fst 'anr)))
+				(leaf `(!! opsUse z (Lsyl abp_scSliceSet ,(fst (snd (up 1))))
+					,(tagged 2 'n1 1 (pS V V V) `(mEqTrd ,(snd (at 2 1)) (Lsyl xEq2 (Lsyl xEq2 (Lsyl xEq1 (opsSym anr))))))))))))
+		(theorem F maWasi ((o g m v k e y set) (D class) (Q wff) (bound f a n x p c r z w s l set)
+				(hD #"xSet D") (n0 #"~ D = mz") (n1 #"~ D = u1") (n3 #"~ D = Tb1 u1") (n5 #"~ D = Tb1 u2"))
+			#"e = pr D y /\ wasip1_op o g m v k e -> Q"
+			(let
+				((refused (λ (dir p) (el-ex '(z) (leaf (tagged 4 'n3 3 (pS (num dir) V V) p)))))
+					# REPLY proves the reply, and P what LEMMA needs beside the transfer's own event
+					(moved (λ (reply lemma p) (el reply (el-or
+									(leaf `(Lsyl ,lemma (iand (mEqTrd (opsSym ,(snd 'anr)) ,(fst (up 5))) ,p)))
+									(el-ex '(z) (leaf (tagged 5 'n5 5 (pS V V) (snd 'anr)))))))))
+				(named (el 'anr (el-ex '(f a n x p c r) (el-and (el-or
+					(el-and (el-and (el-or
+						(refused 0 (snd (snd 'anr)))
+						(el-ex '(w s l) (leaf (moved (snd (snd 'anr)) '(maGot hD n0) (fst (snd (at 5 4)))))))))
+					(el-and (leaf (el (snd (fst 'anr)) (el-or
+						(refused 1 (snd 'anr))
+						(el-ex '(s l) (leaf (moved (snd 'anr) '(maPut hD n1) `(iand ,(snd (fst (fst (at 5 3)))) ,(fst (at 5 4)))))))))))))))))
+		(theorem F maSys ((e y set) (D class) (Q wff) (hD #"xSet D") (n0 #"~ D = mz") (n1 #"~ D = u1") (n3 #"~ D = Tb1 u1") (n5 #"~ D = Tb1 u2")
+				(n60 #"~ D = Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))")) #"e = pr D y /\ (e = mz \/ yl_sys e) -> Q"
 			(named (el 'anr (el-or
 				(leaf `(sylc absurd (La1i (xPairNe hD)) ,(tr2 (fst (up 1)) 'anr)))
 				(el-or
-					(el-ex '(f g m v n) (leaf `(Lsyl (!! maOp n1 c1 r1 f1 a1 x1 p1 hD n0 n1) (iand ,(fst (up 1)) anr))))
+					(el-ex '(f g m v n) (el-or
+						(leaf `(Lsyl (!! maOp n1 c1 r1 f1 a1 x1 p1 hD n0 n1) (iand ,(fst (up 1)) anr)))
+						(leaf `(Lsyl (maWasi hD n0 n1 n3 n5) (iand ,(fst (up 1)) anr)))))
 					(el-ex '(w) (leaf `(sylc absurd (La1i n60) ,(fst (inj 'hD V (num 60) V (tr2 (fst (up 1)) 'anr)))))))))))
 		(theorem F maLow ((e y set) (Q wff)) #"e = pr u10 y /\ yl_low mz mz e -> Q"
 			(named (el 'anr (el-or
-				(leaf `(Lsyl (maSys ,(num 16) ,(ne 16 0) ,(ne 16 1) ,(ne 16 60)) (iand ,(fst (up 1)) anr)))
+				(leaf `(Lsyl (maSys ,(num 16) ,(ne 16 0) ,(ne 16 1) ,(ne 16 3) ,(ne 16 5) ,(ne 16 60)) (iand ,(fst (up 1)) anr)))
 				(el-ex '(c x) (el-or (leaf (no-mz 'anr)) (el-ex '(v) (leaf (no-mz 'anr)))))))))
 		(theorem F maOwnEvents ((J F class)) #"yl_ownEvents (ac_Q J) (ac_R J F) mz mz"
 			(named `(!! ax_gen e ,(uses '(y) '(Lsyl (!! maEvent y c x v) Lid) '(Lmpd (exp (Lsyl maLow (iand (Lsyl anr anl) anr))) (La1i inot))))))

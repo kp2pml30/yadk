@@ -1,0 +1,25 @@
+import "fetch.mm0";
+import "../../../model/wasm/wasm32/effects.mm0";
+--| `S` is a running state of these parts whose code is the instruction `O` before `K`
+def bwd_at (S O K G C V L B R: class): wff = $ S = w32_run G C V L B R /\ (C = seq_cons O K /\ (ws_isSet O /\ w32_vec K)) $;
+theorem bwd_atOp (S O K: class) (g c v l b r i h k w m a q: set): $ bwd_at S O K g c v l b r -> w32_fetch S i h k w m a q -> i = O $;
+theorem bwd_notEnd (S O K: class) (g c v l b r h w m a q: set) (Q: wff): $ bwd_at S O K g c v l b r -> S = w32_run h mz w m a q -> Q $;
+--| The instruction `O` is of family `N`: 0 numeric, 1 memory, 2 control, 3 variable, 4 call
+def bwd_fam (N O: class) (.y: set): wff = $ E. y O = pr N y $;
+theorem bwd_famNumeric (M S O K E T: class) (g c v l b r: set): $ bwd_at S O K g c v l b r -> w32_numericStep M S E T -> bwd_fam mz O $;
+theorem bwd_famMemory (M S O K E T: class) (g c v l b r: set): $ bwd_at S O K g c v l b r -> w32_memoryStep M S E T -> bwd_fam u1 O $;
+theorem bwd_famVariable (M S O K E T: class) (g c v l b r: set): $ bwd_at S O K g c v l b r -> w32_variableStep M S E T -> bwd_fam (Tb1 u1) O $;
+theorem bwd_famControl (M S O K E T: class) (g c v l b r: set): $ bwd_at S O K g c v l b r -> w32_controlStep M S E T -> bwd_fam u2 O $;
+theorem bwd_famCall (M S O K E T: class) (g c v l b r: set): $ bwd_at S O K g c v l b r -> w32_callStep M S E T -> bwd_fam u4 O $;
+theorem bwd_famReturn (M S O K E T: class) (g c v l b r: set): $ bwd_at S O K g c v l b r -> w32_returnStep M S E T -> O = w32_return $;
+--| So a step is one by the rule of the family
+theorem bwd_stepNumeric (M H S O K E T: class) (g c v l b r: set):
+  $ bwd_at S O K g c v l b r /\ bwd_fam mz O -> w32_step M H S E T -> w32_numericStep M S E T $;
+theorem bwd_stepMemory (M H S O K E T: class) (g c v l b r: set):
+  $ bwd_at S O K g c v l b r /\ bwd_fam u1 O -> w32_step M H S E T -> w32_memoryStep M S E T $;
+theorem bwd_stepVariable (M H S O K E T: class) (g c v l b r: set):
+  $ bwd_at S O K g c v l b r /\ bwd_fam (Tb1 u1) O -> w32_step M H S E T -> w32_variableStep M S E T $;
+theorem bwd_stepControl (M H S O K E T: class) (g c v l b r: set):
+  $ (bwd_at S O K g c v l b r /\ bwd_fam u2 O) /\ ~ O = w32_return -> w32_step M H S E T -> w32_controlStep M S E T $;
+theorem bwd_stepCall (M H S O K E T: class) (g c v l b r: set):
+  $ bwd_at S O K g c v l b r /\ bwd_fam u4 O -> w32_step M H S E T -> w32_callStep M S E T $;

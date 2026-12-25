@@ -107,13 +107,13 @@
 		(theorem F echoj_room () #"~ paLT word_mod64 (pAdd u1 u1000)"
 			`(mt (mpi (mpbir (word_ltCongL ,(lia-add 1 4096)) ,(hi-lt 4097 18446744073709551616))
 				(ordTrans word_mod64Nat)) (ordIrrefl word_mod64Nat)))
-		(define (result count) `(iani (iani hi_one64 echoj_room) (orl ,count)))
+		(define (result count) `(iani (iani hi_one64 echoj_room) ,count))
 		(theorem F echoj_readEvent () #"wp1_event mz mz echo_byte u1 u1 (linux_amd64_readEvent mz u1 u1 echo_byte)"
-			`(iani ,(result 'echoj_count) (orl (iani mEqId (orl (iani echoj_count
-				(ax_mp tru ,(w32ex-pairEq zero zero unit unit (given '(Teqcom (ws_takeAll echo_byteSeq)))))))))))
+			`(iani ,(result 'echoj_count) (orl (iani mEqId
+				(ax_mp tru ,(w32ex-pairEq zero zero unit unit (given '(Teqcom (ws_takeAll echo_byteSeq)))))))))
 		(theorem F echoj_eofEvent () #"wp1_event mz mz (bytes_slice echo_before u8 u1) u1 mz (linux_amd64_readEvent mz u1 mz mz)"
-			`(iani ,(result 'echoj_zeroCount) (orl (iani mEqId (orl (iani echoj_zeroCount
-				(ax_mp tru ,(w32ex-pairEq zero zero unit zero (given '(Teqcom ws_takeZero))))))))))
+			`(iani ,(result 'echoj_zeroCount) (orl (iani mEqId
+				(ax_mp tru ,(w32ex-pairEq zero zero unit zero (given '(Teqcom ws_takeZero))))))))
 		(theorem F echoj_writeEvent () #"wp1_event u1 u1 echo_byte u1 u1 (linux_amd64_writeEvent u1 echo_byte u1)"
 			`(iani ,(result 'echoj_count) (orr (iani mEqId mEqId))))
 
@@ -127,27 +127,27 @@
 			(success 'echoj_count 'echo_fullFits 1))
 
 		# Join first, then store the successful count, keeping the Linux event separate.
-		(define (transfer d f b t e ws rs cs event join success)
-			(let ((w (w32ex-at 4 1)) (n (w32ex-at 4 2)) (r (w32ex-at 4 3)) (c (w32ex-at 4 4)))
-				(closed `((w (ws_seqSet ,ws)) (n ,one) (r ,rs) (c (ws_seqSet ,cs)))
-					`(iand ,(w32ex-transport 'congr_wp1_event event d f w n r e)
+		(define (transfer d f b t es ws rs cs event join success)
+			(let ((w (w32ex-at 5 1)) (n (w32ex-at 5 2)) (r (w32ex-at 5 3)) (c (w32ex-at 5 4)))
+				(closed `((w (ws_seqSet ,ws)) (n ,one) (r ,rs) (c (ws_seqSet ,cs)) (l ,es))
+					`(iand ,(w32ex-transport 'congr_wp1_event event d f w n r 'anr)
 						(orld (iand
 							(orld ,(w32ex-transport 'congr_wp1_join join d b zero unit w n c))
-							(orld ,(w32ex-transport 'congr_wp1_success success c (w32ex-refl 'u10) n r t
-								(w32ex-refl '(wp1_return mz))))))))))
+							(orld (iand ,(w32ex-transport 'congr_wp1_success success c (w32ex-refl 'u10) n r t
+								(w32ex-refl '(wp1_return mz))) (opsSym anr)))))))))
 		(theorem F pub echo_readTransfer () #"wp1_transfer mz mz echo_before mz u1 u10 echo_full (linux_amd64_readEvent mz u1 u1 echo_byte) (wp1_return mz)"
 			(with-dummies (aux1)
 				(transfer zero zero (w32ex-refl 'echo_before) (w32ex-refl 'echo_full)
-					(w32ex-refl '(linux_amd64_readEvent mz u1 u1 echo_byte))
+					(w32ex-pairs z z one one '(ws_seqSet echo_byteSeq))
 					'echo_byteSeq one 'echo_scatterSeq 'echoj_readEvent 'echoj_readJoin 'echoj_readSuccess)))
 		(theorem F pub echo_eofTransfer () #"wp1_transfer mz mz echo_before mz u1 u10 echo_empty (linux_amd64_readEvent mz u1 mz mz) (wp1_return mz)"
 			(with-dummies (aux1)
 				(transfer zero zero (w32ex-refl 'echo_before) (w32ex-refl 'echo_empty)
-					(w32ex-refl '(linux_amd64_readEvent mz u1 mz mz))
+					(w32ex-pairs z z one z z)
 					'echoj_eofPayload z 'echo_beforeSeq 'echoj_eofEvent 'echoj_eofJoin 'echoj_eofSuccess)))
 		(theorem F pub echo_writeTransfer () #"wp1_transfer u1 u1 echo_full mz u1 u10 echo_after (linux_amd64_writeEvent u1 echo_byte u1) (wp1_return mz)"
 			(with-dummies (aux1)
 				(transfer unit unit (w32ex-refl 'echo_full) (w32ex-refl 'echo_after)
-					(w32ex-refl '(linux_amd64_writeEvent u1 echo_byte u1))
+					(w32ex-pairs one one '(ws_seqSet echo_byteSeq) one)
 					'echo_byteSeq one 'echo_fullSeq 'echoj_writeEvent 'echoj_writeJoin 'echoj_writeSuccess)))
 	))

@@ -1,0 +1,5 @@
+import "shifts.mm0";
+--| The low `N` bits of a difference of words are the difference of `N` bits
+theorem bwd_lowSub (G: wff) (Q A B C N S: class) {q1 q2 q3 q4 r u v: set} (nu: $ G -> (pNat Q /\ pNat S) /\ (pNat A /\ pNat B) $)
+  (nc: $ G -> (pNat C /\ pNat N) /\ pAdd C N = u40 $) (lt: $ G -> paLT S (pow2 N) $)
+  (h1: $ G -> paRem (pAdd Q B) (pow2 u40) A $) (h2: $ G -> paRem (pAdd S B) (pow2 N) A $): $ G -> paRem Q (pow2 N) S $;

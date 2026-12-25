@@ -852,17 +852,17 @@
 					(write (el-and (list 'abpD_andL (el-and (el-and (el-or (lx 7 7) (lx 7 7)))))))
 					(mmap (el-and (list 'abpD_andL (el-or (el-and (lx 5 4)) (el-and (lx 5 4))))))
 					(linux (el-ex '(n1 c1 r1) (el-and (el-or (el-ex '(f1 a1 x1 p1) (el-and (el-or read write))) mmap))))
-					# a call of WASIp1: its value is an error, or the count or the error of a reply
+					# a call of WASIp1: its value is an error, or the count of a reply
 					(fx (λ (d nat) (leaf (val w64 (snd (snd (at d 1))) nat))))
-					(error (λ (d) (el-and (fx d (fst (at d (- d 1)))))))
-					(reply (el-or (el-and (fx 7 `(mpbird (Lsyl abpD_natC ,(at 7 7)) ,(fst (at 7 6))))) (fx 6 (fst (at 6 6)))))
-					(fd-read (el-and (el-and (el-or (error 5) (el-ex '(w1 s1) (el-and (el-and reply)))))))
-					(fd-write (el-and (list 'abpD_andL (el-and (el-or (error 6) (el-ex '(s1) (el-and reply)))))))
+					(error (λ (d) (el-ex '(e1) (el-and (fx d (fst (at d (- d 1))))))))
+					(reply (el-or (el-and (fx 7 `(mpbird (Lsyl abpD_natC ,(at 7 6)) ,(fst (snd (fst (at 7 5))))))) (error 7)))
+					(fd-read (el-and (el-and (el-or (error 5) (el-ex '(w1 s1 l1) (el-and (el-and reply)))))))
+					(fd-write (el-and (list 'abpD_andL (el-and (el-or (error 6) (el-ex '(s1 l1) (el-and reply)))))))
 					(fd (el-ex '(f1 a1 n1 x1 p1 c1 r1) (el-and (el-or fd-read fd-write)))))
 				(el 'anr (el-or (list 'abpD_andL (el-or (el-or const addr) int cptr)) mem (el-or linux fd)))))
 		(theorem F abpD_opVal ((P L class) (f g m v n e set) (bound t z set))
 			#"yb_layout P L /\ abp_ybNat g -> ~ v = mz -> yb_op P L f g m v n e -> E. t E. z (v = pr t z /\ pNat z)"
-			(with-dummies (q1 q2 q3 q4 q5 q6 q7 q8 q9 q10) `(exp @ exp ,val-tree)))
+			(with-dummies (q1 q2 q3 q4 q5 q6) `(exp @ exp ,val-tree)))
 		(theorem F abpD_envC ((A B class)) #"A = B -> (abp_ybEnv A <-> abp_ybEnv B)" (proof (by congr)))
 		(def F abp_ybStateEnv ((S class) (dummy m g k set)) wff #"A. m A. g A. k (S = yb_state m g k -> abp_ybEnv g)")
 		(theorem F abpD_stEnvC ((A B class)) #"A = B -> (abp_ybStateEnv A <-> abp_ybStateEnv B)" (proof (by congr)))

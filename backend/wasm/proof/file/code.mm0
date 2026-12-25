@@ -1,0 +1,8 @@
+import "app.mm0";
+import "../../../../bootstrap/sx-compiler/decode/nat/xlen.mm0";
+--| An octet that ends code; the octets `O` before `R` are the code `D` up to that octet
+def bwm_end (E: class): wff = $ (natv E = wb_else \/ natv E = wb_end) /\ E e. abs_byte $;
+def bwm_is (O D E R: class): wff = $ sx_isList abs_byte O /\ wb_ind wb_codeRule (pr (natv E) (pr (sxd_bytes O) (pr D (sxd_bytes R)))) $;
+--| The octets of code that the checker takes are the code that dec.mm0 says
+theorem bwm_code (C A M E R: class): $ sx_isWCode C /\ ((bwm_end E /\ sx_isList abs_byte R) /\ (bwk_env A M /\ bwk_on C A M)) ->
+  bwm_is (bw_code C E R) (bwd_code C) E R $;

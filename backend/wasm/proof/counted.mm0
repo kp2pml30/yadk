@@ -1,0 +1,20 @@
+import "forks.mm0";
+import "memops.mm0";
+import "names.mm0";
+theorem bwd_doesConst32 (M F X B K V L R J: class):
+  $ (sx_isNat J /\ yb_bits u20 (natv J)) /\ (w32_vec V /\ bwd_does M F X B K (seq_cons (w32_val u20 (natv J)) V) L R) ->
+    bwd_does M F X B (sx_wThen (sx_wConst32 J) K) V L R $;
+--| The low 32 bits of the name `Y` come onto the operands `V`
+theorem bwd_doesLow (M F X B K V L R Y A Z: class):
+  $ ((sx_isNat Y /\ w32_numAt L (natv Y) u40 A) /\ (yb_bits u20 Z /\ paRem A (pow2 u20) Z)) /\ (w32_vec V /\ bwd_does M F X B K (seq_cons (w32_val u20 Z) V) L R) ->
+    bwd_does M F X B (bw_low Y K) V L R $;
+--| The only operand, of 32 bits, goes to the name `A`
+theorem bwd_doesSet32 (M F X B K L R H A S: class):
+  $ ((sx_isNat A /\ paLT (natv A) u1000) /\ (bwd_locals L H /\ yb_bits u20 S)) /\ bwd_does M F X B K mz (w32_put L (natv A) (w32_val u40 S)) R ->
+    bwd_does M F X B (bw_set32 A K) (seq_cons (w32_val u20 S) mz) L R $;
+--| What a call left, the errno `E`, becomes the value `V` of the name `A`: the count at address 8 or 2^64 - E
+theorem bwd_countDoes (M F X B K L R H A E V: class):
+  $ (((sx_isNat A /\ paLT (natv A) u1000) /\ (bwd_locals L H /\ yb_bits u20 E)) /\
+      (((sx_isWCode K /\ w32_vec R) /\ yb_bits u40 V) /\ ((E = mz -> wp1_word B u8 V) /\ (~ E = mz -> pAdd V E = word_mod64)))) /\
+      bwd_does M F X B K mz (w32_put (w32_put L (natv A) (w32_val u40 E)) (natv A) (w32_val u40 V)) R ->
+    bwd_does M F X B (bw_count A K) (seq_cons (w32_val u20 E) mz) L R $;

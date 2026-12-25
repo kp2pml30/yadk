@@ -1,0 +1,13 @@
+import "nums.mm0";
+theorem bwd_putSeq (L N J X: class): $ (seq_of L N seq_univ /\ ws_isSet X) /\ (pNat J /\ paLT J N) -> seq_of (w32_put L J X) N seq_univ $;
+--| A number on a stack of operands
+theorem bwd_pushVec (V N X: class): $ w32_vec V /\ (w32_width N /\ yb_bits N X) -> w32_vec (seq_cons (w32_val N X) V) $;
+theorem bwd_numTop (V N X: class): $ w32_vec V /\ (w32_width N /\ yb_bits N X) -> w32_numAt (seq_cons (w32_val N X) V) mz N X $;
+theorem bwd_numNext (V N X K Y: class):
+  $ w32_vec V /\ (w32_width N /\ yb_bits N X) -> w32_numAt (seq_cons (w32_val K Y) (seq_cons (w32_val N X) V)) u1 N X $;
+--| `local.get` and `local.set` have 1 step
+theorem bwd_onlyGet (M S J K G V L B R N X: class): $ (bwd_on S (w32_localGet J) K G V L B R /\ (w32_vec V /\ w32_vec L)) /\
+  (pNat J /\ w32_numAt L J N X) -> bwd_only M S (w32_run G K (seq_cons (w32_val N X) V) L B R) $;
+theorem bwd_onlySet (M S J K G V L B R Q N X Y: class):
+  $ (bwd_on S (w32_localSet J) K G (seq_cons (w32_val N Y) V) L B R /\ (w32_vec V /\ seq_of L Q seq_univ)) /\
+    (((pNat J /\ paLT J Q) /\ yb_bits N Y) /\ w32_numAt L J N X) -> bwd_only M S (w32_run G K V (w32_put L J (w32_val N Y)) B R) $;

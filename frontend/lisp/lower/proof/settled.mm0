@@ -5,8 +5,8 @@ def lz_startsWell (U I T P Y C L W: class) (.s .k: set): wff = $ E. s s ec. ll_s
   A. k (ll_enters W mz ll_first k -> skr_safe I T (yo_step P) (lz_sim U P Y C L) lz_startOf (pr (ll_run ll_first k) (pr mz mz))) $;
 theorem lz_beginsBy (U T P Y C L W: class):
   $ lz_hasRuntime P /\ lz_startsWell U (lz_callStart (ll_start W)) T P Y C L W -> lz_beginsWell U (lz_callStart (ll_start W)) T P Y C L lz_startOf $;
---| The output `P` does on Linux only what the program `W` does, if it is so at its start and wherever it meets the dialect
-theorem lz_settled (U P Y C L W: class):
-  $ lz_meetsWell U (lz_callStart (ll_start W)) (lz_callStep lz_linuxCalls (ll_step lp_table lp_operations W)) P Y C L /\
-      lz_startsWell U (lz_callStart (ll_start W)) (lz_callStep lz_linuxCalls (ll_step lp_table lp_operations W)) P Y C L W ->
-    refines (yo_traces P) (lm_linux (ll_traces lp_table lp_operations W)) $;
+--| The output `P` does by the calls `E0` only what the program `W` does, if it is so at its start and wherever it meets the dialect
+theorem lz_settled (U P Y C L W E0: class):
+  $ lz_meetsWell U (lz_callStart (ll_start W)) (lz_callStep E0 (ll_step lp_table lp_operations W)) P Y C L /\
+      lz_startsWell U (lz_callStart (ll_start W)) (lz_callStep E0 (ll_step lp_table lp_operations W)) P Y C L W ->
+    refines (yo_traces P) (lz_callsOf E0 (ll_traces lp_table lp_operations W)) $;

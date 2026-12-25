@@ -11,14 +11,14 @@
 		(only (frontend lisp lower proof tests) stores lit-nat width put const-let bits-let branch eq-op ltu-op trunc-let)
 		(only (frontend lisp lower proof carry) slot-let load-let test-let)
 		(prefix (only (frontend lisp lower proof talk) F) frontend/lisp/lower/proof/talk:)
-		(prefix (only (frontend lisp lower proof onlinux) F) frontend/lisp/lower/proof/onlinux:)
+		(prefix (only (frontend lisp lower proof hosts) F) frontend/lisp/lower/proof/hosts:)
 		(prefix (only (frontend lisp lower proof carry) F) frontend/lisp/lower/proof/carry:)
 		(prefix (only (frontend lisp lower proof tells) F) frontend/lisp/lower/proof/tells:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/text"))
 		(import-unit F frontend/lisp/lower/proof/talk:F)
-		(import-unit F frontend/lisp/lower/proof/onlinux:F)
+		(import-unit F frontend/lisp/lower/proof/hosts:F)
 		(import-unit F frontend/lisp/lower/proof/carry:F)
 		(import-unit F frontend/lisp/lower/proof/tells:F)
 		(define V 'xSetS)
@@ -28,9 +28,8 @@
 		(define head-seq '(ax_mp lz_headIs anr))
 		(define types5 (set-of-types (list ANY BV64 BV64 BV64 ANY)))
 
-		(theorem F pub lz_mayQuit ((M class) (s set)) #"lz_mayStop M s -> lz_canQuit (lz_callStep lz_linuxCalls M) s"
-			(named `(!! iald q1 (!! iald q2 (!! iald q3 (!! iald q4 (exp
-				(Lsyl (lz_exitsWith ,(pS (num 4) (num 0)) ,(num 2) (xPairNe ,(num 4))) (iand anl (Lsyl lz_gaveUpAfter anr))))))))))
+		(theorem F pub lz_mayQuit ((E0 M class) (s set)) #"lz_hasEnds E0 /\ lz_mayStop M s -> lz_canQuit (lz_callStep E0 M) s"
+			(named '(!! iald q1 (!! iald q2 (!! iald q3 (!! iald q4 (exp (!! lz_exitsQuit q1 q2 q3 q4))))))))
 
 		# -- What the dialect may do, by the value
 
@@ -108,22 +107,22 @@
 												`(Lsyl (!! lzTextStart s c g x z n u w j y e d t h)
 													(iand ,(fst (up 2)) (iand (iand ,(order 2) (iand ,(buf 2 'anl) ,(word 2))) ,(snd 'anr))))))))))))))))))
 
-		# -- The blocks 56 and 55 on Linux
+		# -- The blocks 56 and 55 on a platform
 
-		(define T "(lz_callStep lz_linuxCalls W)")
-		(define fixed "((((lz_hasRuntime P /\\ lz_hasLinux P) /\\ lz_linked Y C L) /\\ lz_tellsText W s v) /\\ lz_world lz_linuxBuffer Y C L y m z)")
+		(define T "(lz_callStep E0 W)")
+		(define fixed "((((lz_hasRuntime P /\\ lz_hosts E0 V0 P) /\\ lz_linked Y C L) /\\ lz_tellsText W s v) /\\ lz_world lz_linuxBuffer Y C L y m z)")
 		(define (fact . path) (λ (d) (apply pth `(,(up d) anl ,@path))))
 		(define runtime (fact 'anl 'anl 'anl 'anl))
-		(define linux (fact 'anl 'anl 'anl 'anr))
+		(define host (fact 'anl 'anl 'anl 'anr))
 		(define linked (fact 'anl 'anl 'anr))
 		(define tells (fact 'anl 'anr))
 		(define world (fact 'anr))
 		(define (once d) `(Lsyl anl (Lsyl anl (Lsyl lzWorldE ,(world d)))))
 		(define (goes env n) (str " -> lz_goes lz_linuxBuffer I " T " P Y C L y m " env " lzb_" n " s"))
 		(define (wrong rt env d fails)
-			(all-of '(g) `(Lsyl (!! lz_goWrongArgument s ,(num rt)) (iand (iand ,(runtime d) (Lsyl (!! lz_linuxCanTell s) (iand ,(linux d) ,fails))) (iand ,(world d) ,(look (env d) rt))))))
+			(all-of '(g) `(Lsyl (!! lz_goWrongArgument s ,(num rt)) (iand (iand ,(runtime d) (Lsyl (!! lz_hostCanTell s) (iand ,(host d) ,fails))) (iand ,(world d) ,(look (env d) rt))))))
 		(define slots "(skv_is G u1 (pr yo_any x) /\\ skv_is G u2 (pr yo_any z))")
-		(theorem F lzTextOctets ((I P Y C L W class) (bound s v x z y m g r c n u w e j d t h a b set))
+		(theorem F lzTextOctets ((I P Y C L W E0 V0 class) (bound s v x z y m g r c n u w e j d t h a b set))
 			(str "(" fixed " /\\ ((v = lp_typed ln_utf8 b /\\ lz_rep Y C y a b) /\\ lz_word y a w))" (goes "(sxd_from1 (sxd_cons (pr yo_any a) (sxd_cons (pr (yb_bv u40) w) (sxd_cons (pr yo_any z) mz))))" 56))
 			(let*
 				((q (λ path (λ (d) (apply pth `(,(up d) anr ,@path))))) (typed (q 'anl 'anl)) (rep (q 'anl 'anr)) (word (q 'anr)) (nw (λ (d) `(Lsyl lz_wordNat ,(word d))))
@@ -153,15 +152,15 @@
 																						`(Lsyl (!! lzTextError s c g a z n u w y m e j d t h)
 																							(iand
 																								(iand
-																									(iand (iand ,(runtime e) (Lsyl lz_linuxPut ,(linux e)))
+																									(iand (iand ,(runtime e) (Lsyl lz_hostPut ,(host e)))
 																										(iand
-																											(Lsyl (!! lz_linuxTell s c g) (iand ,(linux e) (iand (Lsyl (!! lzTextMay c n) (iand ,(tells e) (iand ,(l whole) ,(l seq)))) ,(l seq))))
-																											(Lsyl lz_mayQuit (Lsyl lzTextStop ,(tells e)))))
+																											(Lsyl (!! lz_hostTell s c g) (iand ,(host e) (iand (Lsyl (!! lzTextMay c n) (iand ,(tells e) (iand ,(l whole) ,(l seq)))) ,(l seq))))
+																											(Lsyl lz_mayQuit (iand (Lsyl lz_hostEnds ,(host e)) (Lsyl lzTextStop ,(tells e))))))
 																									(iand (iand ,(pth (at e d) 'anl 'anl) ,(word e))
 																										(iand (Lsyl lz_wordOnce (iand ,(once e) (iand ,(word e) ,is-n))) (iand ,(snd (at e d)) ,(l seq)))))
 																								anr)))))))))
 															(wrong 3 env d (no-bytes d `(mtd anr (exp (mpbird (Lsyl ,(iff d (at d 3)) anl) anr))))))))))))))))))))))))))
-		(theorem F lzTextSay ((I P Y C L W G class) (bound s v x z y m g r c n u w e j d t h a b o w1 w2 q set))
+		(theorem F lzTextSay ((I P Y C L W G E0 V0 class) (bound s v x z y m g r c n u w e j d t h a b o w1 w2 q set))
 			(str "(" fixed " /\\ (lz_rep Y C y x v /\\ " slots "))" (goes "G" 55))
 			(let* ((rep (λ (d) (pth (up d) 'anr 'anl))) (env0 (λ (d) (list (list 1 (pth (up d) 'anr 'anr 'anl) #false) (list 2 (pth (up d) 'anr 'anr 'anr) #false)))) (object (λ (d p i) `(iand ,(once d) (iand ,p ,(at d i))))))
 				`(!! iald g (skr_sets
@@ -188,8 +187,8 @@
 																		(wrong 2 env d
 																			`(Lsyl (!! lzTextOther t n) (iand (iand ,(tells d) ,(at d dt)) (mtd anr (exp (mpbird (Lsyl ,(iff d) anl) anr))))))))))))))))))
 										(wrong 2 env d `(Lsyl (!! lzTextUntyped t n) (iand ,(tells d) ,(typed d)))))))))))))))))
-		(theorem F pub lz_sayText ((I P Y C L W G class) (bound s v x z h m set))
-			(str "(((lz_hasRuntime P /\\ lz_hasLinux P) /\\ lz_linked Y C L) /\\ lz_tellsText W s v) /\\ ((lz_world lz_linuxBuffer Y C L h m z /\\ lz_rep Y C h x v) /\\ " slots ") -> "
+		(theorem F pub lz_sayText ((I P Y C L W G E0 V0 class) (bound s v x z h m set))
+			(str "(((lz_hasRuntime P /\\ lz_hosts E0 V0 P) /\\ lz_linked Y C L) /\\ lz_tellsText W s v) /\\ ((lz_world lz_linuxBuffer Y C L h m z /\\ lz_rep Y C h x v) /\\ " slots ") -> "
 				"lz_goes lz_linuxBuffer I " T " P Y C L h m G lzb_55 s")
 			`(Lsyl (!! lzTextSay s v x z h m g r c n u w e j d t y a b o w1 w2 q) (iand (iand anl ,(pth 'anr 'anl 'anl)) (iand ,(pth 'anr 'anl 'anr) ,(snd 'anr)))))
 		))

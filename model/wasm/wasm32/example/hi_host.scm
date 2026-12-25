@@ -50,7 +50,7 @@
 				(iand (opsSym (Lsyl seq_oneCong (Lsyl xEq2 anr))) ,(w32ex-transport 'xBits 'w32ex_bitsZero (w32ex-refl 'u20) 'anr))
 				(orld @ iand (iand ,page (opsSym (Lsyl xEq2 anr))) (opsSym (Lsyl xEq2 anr)))))
 		(define (octets s b t len)
-			`(mpbird (Lsyl congr_bytes_seq (iand ,b (mEqTrd (Lsyl ws_lenEq ,t) (La1i (ws_lenOf ,len)))))
+			`(mpbird (Lsyl w32ex_bytesEq (iand ,b (mEqTrd (Lsyl ws_lenEq ,t) (La1i (ws_lenOf ,len)))))
 				(La1i (mpbir seq_bytes ,s))))
 		(define (write-reply)
 			(let ((at (lambda (n) (w32ex-at 10 n))))
@@ -81,17 +81,18 @@
 			#"w32_hostReply wp1_host (w32_hostInput (w32_importId u1 wp1_module wp1_exit) wp1_exitSig hi_status hi_after mz) hi_after (linux_amd64_exitEvent mz) (w32_hostExit mz)"
 			(with-dummies (n d o f p k q) (dispatch #false)))
 
+		(theorem F hi_transferIO ((E class) (t #"w32_hostTransfer E")) #"w32_hostIO E" (with-dummies (x1 d1 f1 l1) '(orl @ orr t)))
 		(theorem F hi_ioEvent () #"w32_hostIO hi_write"
 			(let ((f (w32ex-at 4 1)) (n (w32ex-at 4 2)) (b 'anlr) (r 'anr))
-				`(orr @ ax_mp tru ,(w32ex-puts `((f ,one) (n ,three) (b ,hi-text) (r ,three))
+				`(hi_transferIO @ ax_mp tru ,(w32ex-puts `((f ,one) (n ,three) (b ,hi-text) (r ,three))
 					(w32ex-ands
 						(w32ex-transport 'xBits 'hi_one64 (w32ex-refl 'u40) f)
 						(w32ex-transport 'xBits 'hi_three64 (w32ex-refl 'u40) n)
-						`(orrd @ iand (iand (opsSym ,(w32ex-pairEq u f b r))
-							,(w32ex-transport 'congr_bytes_seq '(mpbir seq_bytes hi_textSeq) b n))
-							(orld @ iand (mpbird (Lsyl bNatCong anr) (La1i ,(lia-nat 3)))
-								(mpbird (noteqd (bitrd (Lsyl word_ltCongL ,n) (Lsyl ordLtCongR anr)))
-									(La1i (ordIrrefl ,(lia-nat 3)))))))))))
+						`(iand (mpbird (Lsyl bNatCong anr) (La1i ,(lia-nat 3)))
+							(mpbird (noteqd (bitrd (Lsyl word_ltCongL ,n) (Lsyl ordLtCongR anr)))
+								(La1i (ordIrrefl ,(lia-nat 3)))))
+						`(orrd @ iand (opsSym ,(w32ex-pairEq u f b r))
+							,(w32ex-transport 'w32ex_bytesEq '(mpbir seq_bytes hi_textSeq) b n)))))))
 		(theorem F hi_returned ()
 			#"w32_resume hi_module (w32_store hi_after mz mz) (hi_back hi_exitCode) hi_status (hi_run hi_after hi_exitCode hi_status)"
 			(let* ((v (w32ex-pairs (w32ex-nset 32) z)) (at (lambda (n) (w32ex-at 5 n))))

@@ -17,7 +17,7 @@ def lz_beginsWell (U I T P Y C L A: class) (.a .b: set): wff = $
   A. a (a ec. yo_start P <-> a = A) /\ E. b (b ec. I /\ skr_safe I T (yo_step P) (lz_sim U P Y C L) A b) $;
 theorem lz_refinesBy (U I T P Y C L A: class) (hA: $ xSet A $):
   $ lz_meetsWell U I T P Y C L /\ lz_beginsWell U I T P Y C L A -> refines (yo_traces P) (traces I T) $;
---| On Linux, for a machine `M` with events of the language
-theorem lz_linuxRefinesBy (U I M P Y C L A: class) (hA: $ xSet A $):
-  $ lz_meetsWell U (lz_callStart I) (lz_callStep lz_linuxCalls M) P Y C L /\ lz_beginsWell U (lz_callStart I) (lz_callStep lz_linuxCalls M) P Y C L A ->
-    refines (yo_traces P) (lm_linux (traces I M)) $;
+--| For a machine `M` with events of the language, and the calls `E` for them
+theorem lz_callsRefineBy (U I E M P Y C L A: class) (hA: $ xSet A $):
+  $ lz_meetsWell U (lz_callStart I) (lz_callStep E M) P Y C L /\ lz_beginsWell U (lz_callStart I) (lz_callStep E M) P Y C L A ->
+    refines (yo_traces P) (lz_callsOf E (traces I M)) $;

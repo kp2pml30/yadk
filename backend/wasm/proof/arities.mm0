@@ -1,0 +1,17 @@
+import "looks.mm0";
+theorem bwv_putArity (N A L K: class): $ (sx_isNat N /\ sx_isArities A) /\ (sx_isNat L /\ sx_isNat K) ->
+  (K = L /\ bw_arity (bw_put_arity A L N) K = N) \/ bw_arity (bw_put_arity A L N) K = bw_arity A K $;
+--| Entry K of S is a function with the type of P parameters
+def bwv_defAt (S K P: class) (.l .c: set): wff = $ E. l E. c w32_hasAt S K (w32_defined (pAdd u2 P) l c) $;
+--| Number K is that of a function of X, the first with number L; it takes 1 parameter less than V, not more than M
+def bwv_from (X L K V M: class) (.k: set): wff = $
+  E. k ((pNat k /\ natv K = pAdd (natv L) k) /\ (~ paLT (natv M) (natv (nat_pred V)) /\ bwv_defAt (bwd_funcs X) k (natv (nat_pred V)))) $;
+theorem bwv_headDef (H R: class): $ sx_isWFunc H /\ sx_isList sxt_WFunc R -> bwv_defAt (bwd_funcs (sx_Cons H R)) mz (natv (sx_arg1 H)) $;
+theorem bwv_allOkCons (H R T M: class):
+  $ ((sx_isWFunc H /\ sx_isList sxt_WFunc R) /\ (sx_isArities T /\ sx_isNat M)) /\ bw_all_ok (sx_Cons H R) T M = sx_True ->
+    nat_le (sx_arg1 H) M = sx_True /\ (bw_ok (sx_arg2 H) (sx_wIs sx_Nil) T M = sx_True /\ bw_all_ok R T M = sx_True) $;
+--| An arity that the checker knows is that of a function
+theorem bwv_arityOf (K T M X L: class):
+  $ ((sx_isNat K /\ sx_isNat M) /\ (sx_isArities T /\ sx_isList sxt_WFunc X)) /\
+    ((sx_isNat L /\ bw_all_ok X T M = sx_True) /\ ~ sx_head (bw_arity (bw_arities X L sx_noArity) K) = sym_Z) ->
+    bwv_from X L K (bw_arity (bw_arities X L sx_noArity) K) M $;

@@ -82,6 +82,6 @@
 									,(w32ex-ands
 										(w32ex-transport 'congr_w32_numResult 'w32ex_addResult (idx 1) (idx 4) (idx 8) 'anlr 'anr)
 										zero `(opsSym ,(w32ex-equal 'congr_w32_run (idx 2) (idx 3)
-											(w32ex-equal 'congr_seq_cons (w32ex-pairEq 'anlr 'anr)
+											(w32ex-equal 'w32ex_consEq (w32ex-pairEq 'anlr 'anr)
 												`(mEqTrd ,(w32ex-equal 'congr_seq_drop (idx 4) (idx 8)) (La1i (w32ex_dropTwo ,val ,addr))))
 											(idx 5) (idx 6) (idx 7))))))))))))))

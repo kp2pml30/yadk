@@ -20,23 +20,32 @@
 		(import-unit F frontend/lisp/source/machine:F)
 		(define F (congr-lemmas F '((lk_event 3 #t) (lm_rt 2 #f) (la_op 2 #f) (lm_one 1 #f) (lp_nat 1 #f) (lp_ok 1 #f) (lm_in 1 #f) (io_moved 2 #t) (linux_amd64_error 1 #t))))
 		(define V 'xSetS)
-		(define T "(lz_callStep lz_linuxCalls M)")
+		(define T "(lz_callStep Z M)")
 
 		# -- The machine of the calls
 
-		(theorem F lzEventSteps ((M S F X A E class) (bound s f t g h e i set) (hS #"xSet S") (hF #"xSet F") (hX #"xSet X") (hA #"xSet A") (hE #"xSet E"))
-			(str "(pr S (pr F X) e. M /\\ ~ F = mz) /\\ (~ E = mz /\\ lk_event F A (pr E A)) -> pr (pr S (pr A A)) (pr E (pr S (pr A (pr E A)))) e. " T
+		(theorem F lzEventSteps ((Z M S F X A E class) (bound s f t g h e i set) (hS #"xSet S") (hF #"xSet F") (hX #"xSet X") (hA #"xSet A") (hE #"xSet E"))
+			(str "(pr S (pr F X) e. M /\\ ~ F = mz) /\\ (~ E = mz /\\ pr F (pr A (pr E A)) e. Z) -> pr (pr S (pr A A)) (pr E (pr S (pr A (pr E A)))) e. " T
 				" /\\ pr (pr S (pr A (pr E A))) (pr mz (pr X (pr (pr E A) (pr E A)))) e. " T)
 			(with-sets '((s (La1i hS)) (f (La1i hF)) (t (La1i hX)) (g (La1i hA)) (h (La1i hA)) (e (La1i hE)) (i (La1i (xSetP hE hA))))
 				(λ (d lf rl eq)
 					(let*
 						((c (up d)) (step `(iand ,(rl '(wcel (pr s (pr f t)) M) (pth c 'anl 'anl)) ,(rl '(not (= f mz)) (pth c 'anl 'anr))))
-							(event `(Lsyl (bi2i lz_linuxCallsAt) ,(rl '(lk_event f g i) (pth c 'anr 'anr)))))
+							(event (rl '(wcel (pr f (pr g i)) Z) (pth c 'anr 'anr))))
 						`(iand
-							,(lf '(wcel (pr (pr s (pr g h)) (pr e (pr s (pr g i)))) (lz_callStep lz_linuxCalls M))
+							,(lf '(wcel (pr (pr s (pr g h)) (pr e (pr s (pr g i)))) (lz_callStep Z M))
 								`(Lsyl (!! lz_callLast s f t g h e i) (iand ,step (iand (iand ,(rl '(not (= e mz)) (pth c 'anr 'anl)) ,(rl '(= i (pr e h)) refl)) ,event))))
-							,(lf '(wcel (pr (pr s (pr g i)) (pr mz (pr t (pr i i)))) (lz_callStep lz_linuxCalls M))
+							,(lf '(wcel (pr (pr s (pr g i)) (pr mz (pr t (pr i i)))) (lz_callStep Z M))
 								`(Lsyl (!! lz_callEvent s f t g i) (iand ,step ,event))))))))
+		(theorem F lzSilentStep ((Z M S F X A class) (bound s f t g h set) (hS #"xSet S") (hF #"xSet F") (hX #"xSet X") (hA #"xSet A"))
+			(str "(pr S (pr F X) e. M /\\ ~ F = mz) /\\ pr F (pr A A) e. Z -> pr (pr S (pr A A)) (pr mz (pr X (pr A A))) e. " T)
+			(with-sets '((s (La1i hS)) (f (La1i hF)) (t (La1i hX)) (g (La1i hA)) (h (La1i hA)))
+				(λ (d lf rl eq)
+					(let ((c (up d)))
+						(lf '(wcel (pr (pr s (pr g h)) (pr mz (pr t (pr h h)))) (lz_callStep Z M))
+							`(Lsyl (!! lz_callEvent s f t g h) (iand
+								(iand ,(rl '(wcel (pr s (pr f t)) M) (pth c 'anl 'anl)) ,(rl '(not (= f mz)) (pth c 'anl 'anr)))
+								,(rl '(wcel (pr f (pr g h)) Z) (snd c)))))))))
 		(theorem F lzAheadRuns ((I T P R H N G K A B class) (hA #"xSet A") (hB #"xSet B"))
 			#"pr A (pr mz B) e. T /\ skr_run I T P R H N G K B -> skr_run I T P R H N G K A"
 			`(exp (Lsyl (lzOnC hA hB) (iand ,(fst 'anl) (Lmpd (iand ,(fst 'anr) (iand ,(pth 'anr 'anr 'anl) (La1i hB))) ,(snd 'anl))))))
@@ -47,16 +56,22 @@
 		(theorem F lzCallToC ((B E A T class) (d set)) #"d = A -> (pr B (pr E d) e. T <-> pr B (pr E A) e. T)" '(Lsyl skrElL (Lsyl xEq2 xEq2)))
 		(theorem F lzRunToC ((I T P R H N G K A class) (d set)) #"d = A -> (skr_run I T P R H N G K d <-> skr_run I T P R H N G K A)" (proof (by congr)))
 		(define goes-text
-			(str "((pr S (pr F X) e. M /\\ ~ F = mz) /\\ (~ E = mz /\\ lk_event F A (pr E A))) /\\ lz_goes U I " T " P Y C L H N G K X -> "
+			(str "((pr S (pr F X) e. M /\\ ~ F = mz) /\\ (~ E = mz /\\ pr F (pr A (pr E A)) e. Z)) /\\ lz_goes U I " T " P Y C L H N G K X -> "
 				"E. d (pr (pr S (pr A A)) (pr E d) e. " T " /\\ skr_run I " T " P (lz_sim U P Y C L) H N G K d)"))
-		(theorem F lzEventGoes ((U I P Y C L H N G K M S F X A E class) (bound d g s f t h e i set) (hS #"xSet S") (hF #"xSet F") (hX #"xSet X") (hA #"xSet A") (hE #"xSet E")) goes-text
+		(define silent-text (str "((pr S (pr F X) e. M /\\ ~ F = mz) /\\ pr F (pr A A) e. Z) /\\ lz_goes U I " T " P Y C L H N G K X -> skr_run I " T " P (lz_sim U P Y C L) H N G K (pr S (pr A A))"))
+		(theorem F lzSilentGoes((U I Z P Y C L H N G K M S F X A class) (bound g s f t h set) (hS #"xSet S") (hF #"xSet F") (hX #"xSet X") (hA #"xSet A")) silent-text
+			'(Lsyl (lzAheadRuns (xSetP hS (xSetP hA hA)) (xSetP hX (xSetP hA hA)))
+				(iand (Lsyl (!! lzSilentStep s f t g h hS hF hX hA) anl) (Lsyl (!! lzGoesFrom g hA) anr))))
+		(theorem F pub lz_silentGoes ((U I Z P Y C L H N G K M S F X A class) (hS #"xSet S") (hF #"xSet F") (hX #"xSet X") (hA #"xSet A")) silent-text
+			(named '(!! lzSilentGoes q1 q2 q3 q4 q5 hS hF hX hA)))
+		(theorem F lzEventGoes ((U I Z P Y C L H N G K M S F X A E class) (bound d g s f t h e i set) (hS #"xSet S") (hF #"xSet F") (hX #"xSet X") (hA #"xSet A") (hE #"xSet E")) goes-text
 			(let ((now '(xSetP hE hA)) (steps `(Lsyl (!! lzEventSteps s f t g h e i hS hF hX hA hE) ,(fst 'anl))))
 				(put-as 'd `(xSetP hS (xSetP hA ,now))
 					`(iand (mpbird (Lsyl lzCallToC anr) ,(fst steps))
 						(mpbird (Lsyl lzRunToC anr)
 							(Lsyl (lzAheadRuns (xSetP hS (xSetP hA ,now)) (xSetP hX (xSetP ,now ,now)))
 								(iand ,(snd steps) (Lsyl (!! lzGoesFrom g ,now) ,(snd 'anl)))))))))
-		(theorem F pub lz_eventGoes ((U I P Y C L H N G K M S F X A E class) (bound d set) (hS #"xSet S") (hF #"xSet F") (hX #"xSet X") (hA #"xSet A") (hE #"xSet E")) goes-text
+		(theorem F pub lz_eventGoes ((U I Z P Y C L H N G K M S F X A E class) (bound d set) (hS #"xSet S") (hF #"xSet F") (hX #"xSet X") (hA #"xSet A") (hE #"xSet E")) goes-text
 			(named '(!! lzEventGoes d q1 q2 q3 q4 q5 q6 q7 hS hF hX hA hE)))
 
 		# -- The row of `read`

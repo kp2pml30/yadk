@@ -1,0 +1,16 @@
+import "asks.mm0";
+import "callops.mm0";
+import "lets.mm0";
+import "related.mm0";
+--| `bwd_atCall` with its parts: the op `O`, of the names `Y`, `S` and `N` with the values `U`, `V` and `W`, calls function `D`, the
+--| import of `Q`, with their low halves `Z`, `H` and `I`
+def bwd_callIs (P F A B M G O X J K L R Y S N U V W Q D H I Z: class): wff = $
+  (bwd_atLet P B M G O X J K L R /\
+    ((sxd_op O = wasip1_read Y S N /\ (D = mz /\ Q = wp1_read) \/ sxd_op O = wasip1_write Y S N /\ (D = u1 /\ Q = wp1_write)) /\
+      ((yb_at G Y (yb_bv u40) U /\ yb_at G S (yb_bv u40) V) /\ yb_at G N (yb_bv u40) W))) /\
+  (((paRem V u100000000 H /\ wp1_word K mz H) /\ (paRem W u100000000 I /\ wp1_word K u4 I)) /\
+    (paRem U u100000000 Z /\ A = w32_pending (w32_importId D wp1_module Q) wp1_ioSig (bwd_fourArgs Z) mz
+      (w32_store K (bwd_table F) mz) (w32_toCaller (bwd_code (bw_count X (bw_body J))) mz L R w32_afterRequest))) $;
+--| A let with an fd_read or fd_write
+theorem bwd_letIo (M P F X O J: class): $ bwd_ofImage M P F /\ (sx_head O = sym_bFdRead \/ sx_head O = sym_bFdWrite) -> bwd_bodyOk M P F (sx_bLet X O J) $;
+theorem bwd_doCall (M P F O J: class): $ bwd_ofImage M P F /\ bwd_calls O -> bwd_bodyOk M P F (sx_bDo O J) $;

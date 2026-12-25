@@ -1,0 +1,13 @@
+import "certs.mm0";
+import "../../../model/wasm/wasm32/example/hi_cert.mm0";
+import "../../../bootstrap/sx-compiler/decode/bytes.mm0";
+--| Stacks of the model, vectors of types with the top first
+def bwv_tys (.t: set): class = $ {t | t = mz \/ w32_width t} $;
+theorem bwv_widthSet (T: class): $ w32_width T -> xSet T $;
+theorem bwv_tysNil: $ seq_of mz mz bwv_tys $;
+theorem bwv_tysCons (T A N: class): $ w32_width T /\ seq_of A N bwv_tys -> seq_of (seq_cons T A) (ms N) bwv_tys $;
+theorem bwv_stackOf (A N: class): $ seq_of A N bwv_tys /\ paLT N u10000 -> w32_stack A $;
+theorem bwv_stackSeq (A: class): $ w32_stack A -> seq_of A (w32_len A) bwv_tys $;
+theorem bwv_catNil (K: class): $ w32_stack K -> w32_cat mz K = K $;
+theorem bwv_catCons (X S T: class): $ (xSet X /\ w32_stack S) /\ w32_stack T -> w32_cat (seq_cons X S) T = seq_cons X (w32_cat S T) $;
+theorem bwv_popCat (N K: class): $ w32_stack N /\ w32_stack K -> w32_pop (w32_cat N K) N K $;

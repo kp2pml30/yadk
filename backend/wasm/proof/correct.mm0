@@ -1,6 +1,14 @@
-import "file.mm0";
-import "valid.mm0";
-import "sim.mm0";
+import "joins.mm0";
+import "induct.mm0";
+import "quits.mm0";
+import "ends.mm0";
+import "boot.mm0";
+import "jumps.mm0";
+import "grants.mm0";
+import "branches.mm0";
+import "lands.mm0";
+import "callets.mm0";
+import "returns.mm0";
 --| The backend is correct: what the file does on a WASIp1 host the program does, and the file is a valid module, or it would have no
 --| history. With the promise that the words of blocks are below 2^20, and without it
 theorem bwd_lowSound (B O: class): $ sx_isList sxt_BBlock B /\ bw_image B = sx_Some O ->

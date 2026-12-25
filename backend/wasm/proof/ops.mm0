@@ -1,0 +1,21 @@
+import "memops.mm0";
+import "../../amd64-baseline/proof/dos.mm0";
+import "../../amd64-baseline/proof/oplets.mm0";
+--| A value with a type that is a word of at most 64 bits
+def bwd_word (V: class) (.t .w: set): wff = $ E. t E. w (V = pr t w /\ yb_bits u40 w) $;
+--| What the op `O` takes from the program `Q` of `Z` blocks and from the names `H` of the bottom
+def bwd_opIn (Q O Z D L H: class): wff = $ (bwd_locals L H /\ ab_fits_op O Z D = sx_True) /\ (sx_isNat Z /\ paLT (natv Z) u1000000) $;
+--| An op with a value that calls nothing is silent and leaves the bottom's memory; its value is a word
+theorem bwd_opGives (O P Q Z D L H M V N E: class): $ sx_isBOp O -> bwd_opIn Q O Z D L H /\ yb_op P (bwd_words Q) (sxd_op O) H M V N E ->
+  (abl_isCall O \/ V = mz) \/ ((N = M /\ E = mz) /\ bwd_word V) $;
+--| Its code comes to where the code behind it comes with that value
+theorem bwd_opDoes (O M F X B K L R A D H Z P Q G: class) (p q r: set): $ sx_isBOp O -> (bwd_mem B G /\ bwd_opIn Q O Z D L H) /\
+  (bwd_opHere L A D H O Z /\ (yb_op P (bwd_words Q) (sxd_op O) H G p q r /\ bwd_next M F X B K L R A p)) ->
+  (abl_isCall O \/ p = mz) \/ bwd_does M F X B (bw_op A O K) mz L R $;
+--| An op without a value: the bottom has 1 that the module follows, and its code comes to where the code behind it comes
+theorem bwd_opFine (O P W L Z D H E: class) (m o: set) {n: set}: $ sx_isBOp O ->
+  bwd_locals L H /\ (((sx_isList sxt_Bind D /\ abl_widths D H) /\ ab_fits_op O Z D = sx_True) /\ yb_op P W (sxd_op O) H m mz o E) ->
+  E. n (yb_op P W (sxd_op O) H m mz n mz /\ abl_fine O m n) $;
+theorem bwd_opRuns (O M F X B K L R A D H Z P W: class) (m n: set): $ sx_isBOp O ->
+  (bwd_mem B m /\ (bwd_locals L H /\ ab_fits_op O Z D = sx_True)) /\ (yb_op P W (sxd_op O) H m mz n mz /\ abl_fine O m n) ->
+  bwd_follows M F X B (bw_op A O K) K L R n $;

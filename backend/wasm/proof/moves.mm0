@@ -1,0 +1,11 @@
+import "alus.mm0";
+theorem bwd_opConst (M F X B K L R A D H Z P W G I C: class): $ sx_isNat I /\ sx_isNat C -> bwd_opOk M F X B K L R A D H (sx_bConst I C) Z P W G $;
+--| The word of a block is a word of 64 bits
+theorem bwd_opAddr (M F X B K L R A D H Z P Q G I: class):
+  $ sx_isNat I /\ yb_bits u40 (pAdd wb_3 (natv I)) -> bwd_opOk M F X B K L R A D H (sx_bAddr I) Z P (bwd_words Q) G $;
+theorem bwd_opZext (M F X B K L R A D H Z P W G I Y: class): $ sx_isNat I /\ sx_isNat Y -> bwd_opOk M F X B K L R A D H (sx_bZext I Y) Z P W G $;
+theorem bwd_opWord (M F X B K L R A D H Z P W G Y: class): $ sx_isNat Y -> bwd_opOk M F X B K L R A D H (sx_bWord Y) Z P W G $;
+theorem bwd_opCode (M F X B K L R A D H Z P W G I Y: class): $ sx_isNat Y -> bwd_opOk M F X B K L R A D H (sx_bCode I Y) Z P W G $;
+theorem bwd_opTrunc (M F X B K L R A D H Z P W G I Y: class): $ sx_isNat I /\ sx_isNat Y -> bwd_opOk M F X B K L R A D H (sx_bTrunc I Y) Z P W G $;
+theorem bwd_opEq (M F X B K L R A D H Z P W G Y C: class): $ sx_isNat Y /\ sx_isNat C -> bwd_opOk M F X B K L R A D H (sx_bEq Y C) Z P W G $;
+theorem bwd_opLtu (M F X B K L R A D H Z P W G Y C: class): $ sx_isNat Y /\ sx_isNat C -> bwd_opOk M F X B K L R A D H (sx_bLtu Y C) Z P W G $;

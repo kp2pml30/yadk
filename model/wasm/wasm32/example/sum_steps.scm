@@ -47,7 +47,7 @@
 						(effective x o)
 						`(orld ,(w32ex-ands
 							(w32ex-transport 'congr_w32_fits '(w32ex_pageFits w32ex_pageSeq) b 'anr k)
-							zero `(opsSym ,(w32ex-equal 'congr_seq_write b 'anr (w32ex-equal 'congr_mem_raw_le k 'anlr) k))
+							zero `(opsSym ,(w32ex-equal 'w32ex_writeEq b 'anr (w32ex-equal 'congr_mem_raw_le k 'anlr) k))
 							`(La1i (Teqcom (w32ex_dropTwo ,addr ,empty))))))))))
 		(theorem F w32ex_readRun ()
 			#"w32_loadRun (w32_load u20 u4 mz mz mz) w32ex_written w32ex_pointer mz (seq_cons (w32_val u20 u2) mz)"
@@ -63,7 +63,7 @@
 						`(orld @ iand ,(w32ex-transport 'congr_w32_fits '(w32ex_pageFits w32ex_writtenSeq) b 'anr k)
 							(!! xPut z ,two ,(w32ex-ands
 								(w32ex-transport 'congr_w32_loadBits 'w32ex_readBack b 'anlr (inner 2) (inner 1) (inner 3) 'anr)
-								zero `(opsSym ,(w32ex-equal 'congr_seq_cons (w32ex-pairEq (inner 1) 'anr)
+								zero `(opsSym ,(w32ex-equal 'w32ex_consEq (w32ex-pairEq (inner 1) 'anr)
 									`(La1i (w32ex_dropCons ,empty))))))))))))
 
 		# Keep the live frame; only the page, operand stack and code tail vary.
@@ -81,7 +81,7 @@
 								`(mEqTrd ,(idx 2) (opsSym ,(w32ex-pairEq m j q)))
 								(w32ex-transport 'congr_w32_memLimits 'w32ex_sumMem (w32ex-refl 'w32ex_success) a h)
 								(w32ex-transport 'congr_w32_limitsOk 'w32ex_pageLimits a h)
-								(w32ex-transport 'congr_bytes_seq `(mpbir seq_bytes ,bytes) m
+								(w32ex-transport 'w32ex_bytesEq `(mpbir seq_bytes ,bytes) m
 									`(mEqTrd (Lsyl ws_lenEq ,m) (La1i (ws_lenOf ,bytes))))
 								`(orld @ orld @ orld @ orld ,run)
 								`(orld @ iand ,zero (opsSym ,(w32ex-equal 'congr_w32_run (w32ex-pairEq 'anlr j q)

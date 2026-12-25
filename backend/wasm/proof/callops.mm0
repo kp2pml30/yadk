@@ -1,0 +1,9 @@
+import "names.mm0";
+--| The ops that call the host or grow the memory, by their heads
+theorem bwd_isMmap (O: class): $ sx_isBOp O -> sx_head O = sym_bMmap -> sx_isNat (sx_arg1 O) /\ O = sx_bMmap (sx_arg1 O) $;
+theorem bwd_isFdRead (O: class): $ sx_isBOp O -> sx_head O = sym_bFdRead ->
+  (sx_isNat (sx_arg1 O) /\ (sx_isNat (sx_arg2 O) /\ sx_isNat (sx_arg3 O))) /\ O = sx_bFdRead (sx_arg1 O) (sx_arg2 O) (sx_arg3 O) $;
+theorem bwd_isFdWrite (O: class): $ sx_isBOp O -> sx_head O = sym_bFdWrite ->
+  (sx_isNat (sx_arg1 O) /\ (sx_isNat (sx_arg2 O) /\ sx_isNat (sx_arg3 O))) /\ O = sx_bFdWrite (sx_arg1 O) (sx_arg2 O) (sx_arg3 O) $;
+--| An op of Linux or of WASIp1 gives a word of 64 bits
+theorem bwd_callType (O X D: class): $ sx_isBOp O -> sxd_op O = pr u4 X \/ sxd_op O = pr u10 X -> natv (ab_ty O D) = u40 $;

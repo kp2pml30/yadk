@@ -1,0 +1,9 @@
+import "steps.mm0";
+import "../../../bootstrap/sx-compiler/decode/nat/pow.mm0";
+import "../../object/proof/bools.mm0";
+--| What the instructions need of the module and of the types of the locals: a memory, 4096 locals of 64 bits, the imports
+def bwv_env (M L: class) (.l .h .j .f: set): wff = $
+  (E. l E. h (w32_memLimits M l h /\ w32_limitsOk l h) /\ A. j (pNat j -> paLT j u1000 -> w32_hasAt L j u40)) /\
+  ((E. f w32_funcAt M mz f wp1_ioSig /\ E. f w32_funcAt M u1 f wp1_ioSig) /\ E. f w32_funcAt M u2 f wp1_exitSig) $;
+--| Each instruction takes the stack of the checker as `bw-effect` says
+theorem bwv_insGo (M L B X S: class): $ (bwv_env M L /\ sx_isWStack S) /\ sx_isWIns X -> bwv_go M L B (bwd_ins X) S (bw_effect X S) $;

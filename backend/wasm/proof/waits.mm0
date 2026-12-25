@@ -1,0 +1,16 @@
+import "fours.mm0";
+import "replies.mm0";
+--| The call of fd_read or fd_write, import `J` with the name `Q`, waits for the host with its token `O`; the module's code behind it is `V`
+def bwd_waits (J Z Q O K G V L R: class): class =
+  $ w32_pending (w32_importId J wp1_module Q) wp1_ioSig (bwd_fourArgs Z) O (w32_store K G mz) (w32_toCaller V mz L R w32_afterRequest) $;
+--| The module behind that call, with the errno `Y` as the only operand
+def bwd_back (K G V Y L R: class): class = $ w32_run (w32_store K G mz) V (seq_cons (w32_val u20 Y) mz) L R w32_afterRequest $;
+--| A step of the waiting state is an answer `x` of the host with the memory `c`
+theorem bwd_ioSteps (M S: class) (z j q o k g v l r e t: set) {c x y: set}: $ S = bwd_waits j z q o k g v l r /\ wp1_direction q j ->
+  w32_step M wp1_host S e t -> E. c E. x ((bytes_seq c (w32_len k) /\ wp1_io j z k mz u1 u8 o c e x) /\
+    (((x = w32_hostAbort -> t = mz) /\ (x = w32_hostContinue u2 -> t = bwd_waits j z q u2 c g v l r)) /\ A. y (x = wp1_return y -> t = bwd_back c g v y l r))) $;
+--| The host may always end the run in silence, and that is all it does with the token `u2`
+theorem bwd_abortStep (M S: class) (z j q o k g v l r: set): $ (S = bwd_waits j z q o k g v l r /\ wp1_direction q j) /\
+  ((o = mz \/ o = u2) /\ (bytes_seq k (w32_len k) /\ yb_bits u20 z)) -> w32_step M wp1_host S mz mz $;
+theorem bwd_lastSteps (M S: class) (z j q o k g v l r e t: set): $ (S = bwd_waits j z q o k g v l r /\ wp1_direction q j) /\ o = u2 ->
+  w32_step M wp1_host S e t -> e = mz /\ t = mz $;

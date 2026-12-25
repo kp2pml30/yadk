@@ -81,7 +81,7 @@
 						(w32ex-ands `(mEqTrd anr (opsSym ,(w32ex-pairEq p r)))
 							(w32ex-transport 'echo_blockEq '(iani w32ex_emptySig (orl (iani mEqId (orl mEqId)))) p r)
 							`(mEqTrd ,u (opsSym ,(rev r)))
-							(w32ex-transport 'congr_w32_prior 'yes w h (w32ex-equal 'congr_seq_cons q b) 'anlr (rev p) u)
+							(w32ex-transport 'congr_w32_prior 'yes w h (w32ex-equal 'w32ex_consEq q b) 'anlr (rev p) u)
 							(w32ex-transport 'congr_w32_pop `(w32ex_popAll (w32ex_vecOf ,(seq 1)) w32ex_i32Stack) result n k)
 							(w32ex-transport 'congr_w32_prior 'tail w h b zero
 								`(mEqTrd (sylc ws_appEq ,u ,k) (La1i (ws_appEmptyR (! seq_emptySeq seq_univ)))) zero)
@@ -89,9 +89,9 @@
 								,(w32ex-ands
 									`(opsSym ,(w32ex-pairEq (w32ex-refl 'u2) (w32ex-refl 'u4) 'anlr (hit 7) 'anr))
 									`(mEqTrd ,(hit 6) (opsSym ,(hit 4)))
-									`(mEqTrd ,(hit 3) (opsSym (mEqTrd ,(w32ex-equal 'congr_seq_cons (w32ex-refl 'u20) (rev (hit 1)))
+									`(mEqTrd ,(hit 3) (opsSym (mEqTrd ,(w32ex-equal 'w32ex_consEq (w32ex-refl 'u20) (rev (hit 1)))
 										(La1i (w32ex_consOne ,t)))))
-									(w32ex-transport 'congr_w32_prior 'no w h (w32ex-equal 'congr_seq_cons (hit 6) b) 'anr (rev (hit 1)) (hit 4))))))))))
+									(w32ex-transport 'congr_w32_prior 'no w h (w32ex-equal 'w32ex_consEq (hit 6) b) 'anr (rev (hit 1)) (hit 4))))))))))
 
 		# The arms share the final call row (1). Row 9 uses both arms (6,7)
 		# and the empty outer suffix (8); the root is the last row (15).

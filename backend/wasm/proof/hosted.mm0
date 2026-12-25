@@ -1,0 +1,19 @@
+import "facts.mm0";
+import "does.mm0";
+--| Function `I` of the module is the import of `N` from `A` with the parameters `P` and the results `W`, and no other
+def bwd_from (M I A N J P W: class) (.f .y: set): wff = $ (ws_isSet I /\ w32_funcAt M I (w32_import A N J) (w32_sig P W)) /\
+  A. f A. y (w32_funcAt M I f y -> f = w32_import A N J /\ y = w32_sig P W) $;
+def bwd_host (M I A N P W: class) (.a .n .j .p .w: set): wff = $ E. a E. n E. j E. p E. w (
+  bwd_from M I a n j p w /\ (A = a /\ (N = n /\ (P = p /\ W = w)))) $;
+--| `T` and the ended run, as a call of the host may end in silence, are in `X`
+def bwd_meets (X T: class) (.c: set): wff = $ A. c (c = T \/ c = mz -> c ec. X) $;
+--| A call of an import waits for the host with the arguments `Z`, or the run ends
+theorem bwd_doesHost (M F X B J I A N P W K V L R Z: class): $ (((sx_isWIns J /\ bwd_ins J = w32_call I) /\ bwd_host (bwd_module M F) I A N P W) /\
+    (w32_takeTyped V P Z /\ (w32_vec V /\ w32_vec (seq_drop V (w32_len P))))) /\
+    bwd_meets X (w32_pending (w32_importId I A N) (w32_sig P W) Z mz (w32_store B (bwd_table F) mz)
+      (w32_toCaller (bwd_code K) (seq_drop V (w32_len P)) L R w32_afterRequest)) ->
+  bwd_does M F X B (sx_wThen J K) V L R $;
+--| The 3 imports of the module
+theorem bwd_hostRead (M F: class): $ bwv_small M F -> bwd_host (bwd_module M F) mz wp1_module wp1_read (seq_rep u20 u4) (bytes_one u20) $;
+theorem bwd_hostWrite (M F: class): $ bwv_small M F -> bwd_host (bwd_module M F) u1 wp1_module wp1_write (seq_rep u20 u4) (bytes_one u20) $;
+theorem bwd_hostExit (M F: class): $ bwv_small M F -> bwd_host (bwd_module M F) u2 wp1_module wp1_exit (bytes_one u20) mz $;

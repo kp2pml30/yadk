@@ -1,0 +1,24 @@
+import "counted.mm0";
+import "lets.mm0";
+--| What memory.grow left, the page `P` or 2^32 - 1, becomes the value `V` of the name `A`: the address of the page or 2^64 - 12
+theorem bwd_addressDoes (M F X B K L R H A P V: class):
+  $ (((sx_isNat A /\ paLT (natv A) u1000) /\ (bwd_locals L H /\ yb_bits u20 P)) /\
+      (((sx_isWCode K /\ w32_vec R) /\ yb_bits u40 V) /\
+        ((~ ms P = u100000000 -> paRem (pMul P (pow2 u10)) (pow2 u40) V) /\ (ms P = u100000000 -> pAdd V (Tb0 (Tb0 (Tb1 u1))) = word_mod64)))) /\
+      bwd_does M F X B K mz (w32_put (w32_put L (natv A) (w32_val u40 P)) (natv A) (w32_val u40 V)) R ->
+    bwd_does M F X B (bw_address A K) mz (w32_put L (natv A) (w32_val u40 P)) R $;
+--| The module is at the memory.grow of `Q` pages for the name `A`
+def bwd_growing (F B K L R A Q: class): class =
+  $ bwd_run F B (seq_cons w32_memoryGrow (bwd_line (sx_Cons sx_wExtend (sx_Cons (sx_wSet A) sx_Nil)))) (bytes_one (w32_val u20 Q)) L
+    (seq_cons (w32_label (w32_sig mz mz) mz (bwd_code (bw_address A K)) mz) R) $;
+--| The code of an mmap of the octets that the name `N` says, below 2^32, comes there
+theorem bwd_growDoes (M F X B K L R N A C E Q: class) {a: set}:
+  $ (((sx_isNat N /\ w32_numAt L (natv N) u40 C) /\ sx_isNat A) /\ ((sx_isWCode K /\ w32_vec R) /\ paLT C u100000000)) /\
+      (((yb_bits u20 Q /\ (pNat E /\ ms E = u10000)) /\ word_div (pAdd C E) (pow2 u10) Q) /\ A. a (a = bwd_growing F B K L R A Q -> a ec. X)) ->
+    bwd_does M F X B (bw_grow N A K) mz L R $;
+--| That of as many octets or more fails without a call, for the word `P` below 2^32
+theorem bwd_growFails (M F X B K L R H N A C P V: class):
+  $ (((sx_isNat N /\ w32_numAt L (natv N) u40 C) /\ ~ paLT C u100000000) /\ ((sx_isNat A /\ paLT (natv A) u1000) /\ bwd_locals L H)) /\
+      ((((sx_isWCode K /\ w32_vec R) /\ (pNat P /\ ms P = u100000000)) /\ (yb_bits u40 V /\ pAdd V (Tb0 (Tb0 (Tb1 u1))) = word_mod64)) /\
+        bwd_does M F X B K mz (w32_put (w32_put L (natv A) (w32_val u40 P)) (natv A) (w32_val u40 V)) R) ->
+    bwd_does M F X B (bw_grow N A K) mz L R $;

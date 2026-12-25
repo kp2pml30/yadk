@@ -1,0 +1,14 @@
+import "mem.mm0";
+--| memory.grow of `N` pages, the only operand: it may always say 2^32 - 1, here `X`
+theorem bwd_growSays (M W S K B T H V L R Q N X: class) {p: set}:
+  $ ((bwd_on S w32_memoryGrow K (w32_store B T H) V L R Q /\ bwd_machine M B T H) /\ ((w32_vec V /\ (w32_numAt V mz u20 N /\ seq_drop V u1 = mz)) /\
+      E. p w32_memPages B p)) /\ (yb_bits u20 X /\ ms X = u100000000) ->
+    w32_step M W S mz (w32_run (w32_store B T H) K (seq_cons (w32_val u20 X) mz) L R Q) $;
+--| What it leaves: the memory `c` and the operands `w`
+def bwd_grew (B N C W: class) (.p .f: set): wff = $ E. p (w32_memPages B p /\ (
+  E. f ((yb_bits u20 f /\ ms f = u100000000) /\ (C = B /\ W = seq_cons (w32_val u20 f) mz)) \/
+  ~ paLT u10000 (pAdd p N) /\ (C = w32_cat B (seq_rep mz (pMul N u10000)) /\ W = seq_cons (w32_val u20 p) mz))) $;
+theorem bwd_growSteps (M X S K B T H V L R Q N E D: class) {c w: set}:
+  $ ((bwd_on S w32_memoryGrow K (w32_store B T H) V L R Q /\ bwd_machine M B T H) /\ (w32_vec V /\ (w32_numAt V mz u20 N /\ seq_drop V u1 = mz))) /\
+      w32_step M X S E D ->
+    E = mz /\ E. c E. w (bwd_grew B N c w /\ D = w32_run (w32_store c T H) K w L R Q) $;

@@ -1,0 +1,18 @@
+import "facts.mm0";
+import "frames.mm0";
+import "blocks.mm0";
+import "../../amd64-baseline/proof/params.mm0";
+--| The 4096 locals of the block `H` when it is called with the operands `V`
+def bwd_frame (V H: class): class = $ w32_cat (w32_rev V) (w32_zeros (seq_rep u40 (natv (nat_sub (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))) (sx_arg1 (bwd_blockFn H)))))) $;
+--| Function `i + 5` runs the body of block `i`, with 1 operand more than the block has parameters
+theorem bwd_blockEnters (M P F V: class) (i h: set): $ (bwd_ofImage M P F /\ (pNat i /\ pr i h e. sxd_elems P)) /\
+  (w32_typed V (seq_rep u40 (w32_len V)) /\ w32_len V = ms (natv (list_len (sx_arg1 h)))) ->
+    bwd_enters (bwd_module M F) (pAdd wb_5 i) V (bwd_code (bw_body (sx_arg2 h))) (bwd_frame V h) $;
+theorem bwd_blockLocals (M P F V G A: class) (i h: set): $ ((bwd_ofImage M P F /\ (pNat i /\ pr i h e. sxd_elems P)) /\
+  (w32_typed V (seq_rep u40 (w32_len V)) /\ w32_len V = ms (natv (list_len (sx_arg1 h))))) /\ bwd_args V G A ->
+    bwd_locals (bwd_frame V h) (yb_args G A) $;
+--| Where the names `G` have the types of the block's parameters, the module at the start of its body is ahead of the bottom there
+theorem bwd_land (M P F L G: class) (a b k m i h: set):
+  $ ((bwd_ofImage M P F /\ (pNat i /\ pr i h e. sxd_elems P)) /\ (yb_types G = sxd_from1 (sxd_ty (sx_arg1 h)) /\ abl_typed G)) /\
+    ((bwd_mem k m /\ bwd_locals L G) /\ a = bwd_run F k (bwd_code (bw_body (sx_arg2 h))) mz L (bytes_one (w32_funcLabel mz))) ->
+  (bwd_bodiesOk M P F /\ ws_isSet G) /\ b = yb_state m G (sxd_term (sx_arg2 h)) -> abp_simAhead (bwd_steps M F) (bwd_bottom P) (bwd_rel P F) a b $;

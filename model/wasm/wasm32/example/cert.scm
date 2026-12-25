@@ -12,7 +12,7 @@
 		(define F (unit "model/wasm/wasm32/example/cert"))
 		(import-unit F vec:F)
 		(import-unit F cong:F)
-		(define F (congr-lemmas F '((pr 2 #f) (bytes_one 1 #f) (seq_drop 2 #f)
+		(define F (congr-lemmas F '((bytes_one 1 #f) (seq_drop 2 #f)
 			(w32_hasAt 3 #t) (w32_jdg 4 #f) (w32_prior 6 #t) (w32_frameOk 6 #t) (w32_cat 2 #f) (w32_pop 3 #t) (w32_effect 6 #t)
 			(w32_structured 8 #t) (w32_suffixOk 10 #t) (w32_rowOk 6 #t))))
 

@@ -40,9 +40,11 @@
 							(w32ex_begin ,@fields ,s (w32ex_alloc c lim b size)))
 						(w32ex_advance ,s))
 					(w32ex_enter ,@fields ,s c (w32ex_atZero ,(w32ex-fset 'c))))))
-		(define F (congr-lemmas F '((w32_fetch 8 #t) (w32_val 2 #f) (seq_cons 2 #f) (w32_numAt 4 #t) (w32_numResult 5 #t))))
-		(define F (congr-lemmas F '((w32_fits 3 #t) (seq_write 4 #f) (bytes_seq 2 #t)
-			(w32_takeTyped 3 #t) (w32_loadRun 5 #t))))
+		(define F (congr-lemmas F '((w32_fetch 8 #t) (w32_val 2 #f) (w32_numAt 4 #t) (w32_numResult 5 #t))))
+		(define F (congr-lemmas F '((w32_fits 3 #t) (w32_takeTyped 3 #t) (w32_loadRun 5 #t))))
+		(theorem F w32ex_consEq ((A B C D class)) #"A = B /\ C = D -> seq_cons A C = seq_cons B D" (proof (by congr)))
+		(theorem F w32ex_writeEq ((A B C D E G H I class)) #"A = B /\ (C = D /\ (E = G /\ H = I)) -> seq_write A C E H = seq_write B D G I" (proof (by congr)))
+		(theorem F w32ex_bytesEq ((A B C D class)) #"A = B /\ C = D -> (bytes_seq A C <-> bytes_seq B D)" (proof (by congr)))
 		(theorem F pub w32ex_fetch ((I G K V L B R N class) (ins #"xSet I") (k #"seq_of K N seq_univ"))
 			#"w32_fetch (w32_run G (seq_cons I K) V L B R) I G K V L B R"
 			`(ax_mp tru @ !! xPut c (ws_seqSet (w32ex_consSeq ins k))
@@ -77,6 +79,6 @@
 									,(w32ex-ands
 										(w32ex-transport 'congr_w32_numResult '(w32ex_literal bits) (idx 1) (idx 4) (idx 8) 'anlr 'anr)
 										zero `(opsSym ,(w32ex-equal 'congr_w32_run (idx 2) (idx 3)
-											(w32ex-equal 'congr_seq_cons (w32ex-pairEq 'anlr 'anr)
+											(w32ex-equal 'w32ex_consEq (w32ex-pairEq 'anlr 'anr)
 												`(mEqTrd ,(w32ex-equal 'congr_seq_drop (idx 4) (idx 8)) (La1i (w32ex_dropZero sv))))
 											(idx 5) (idx 6) (idx 7))))))))))))))

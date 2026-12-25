@@ -1,0 +1,16 @@
+# As `put-names` of backend/object/proof/tac.scm, where the terms are sets only in the context, by the proofs in SPECS
+(define-library (backend wasm proof file names)
+	(import (owl toplevel)
+		(only (backend object proof tac) at up)
+		(only (backend wasm proof valtac) rw))
+	(export get-names get-more)
+	(begin
+		(define (get-more given specs body)
+			(let* ((d (length specs)) (is (iota 1 1 (+ d 1)))
+					(eqs (append (map (λ (g) (cons (car g) (list 'Lsyl (cdr g) (up d)))) given) (zip (λ (s i) (cons (car s) (at d i))) specs is)))
+					(lf (λ (t p) `(mpbird ,(rw eqs t #f) (Lsyl ,p ,(up d)))))
+					(eq (λ (x t)
+						(cond ((not x) `(opsSym ,(rw eqs t #t))) (t `(mEqTrd ,(cdr (assq x eqs)) (opsSym ,(rw eqs t #t)))) (else (cdr (assq x eqs)))))))
+				(foldr (λ (si p) `(Lmpd (Lsyl ,(cadr (car si)) ,(up (- (cdr si) 1))) (!! eximd ,(car (car si)) (exp ,p))))
+					(body lf eq) (zip cons specs is))))
+		(define (get-names specs body) (get-more '() specs body))))

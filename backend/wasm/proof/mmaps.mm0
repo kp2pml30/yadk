@@ -1,0 +1,36 @@
+import "callops.mm0";
+import "growth.mm0";
+import "related.mm0";
+import "../../object/proof/calls.mm0";
+import "../../object/proof/memops.mm0";
+--| A name that is put twice has the later value
+theorem bwd_putTwice (L G X V W: class): $ (bwd_locals L G /\ (sx_isNat X /\ paLT (natv X) u1000)) /\ (yb_bits u40 V /\ yb_bits u40 W) ->
+  w32_put (w32_put L (natv X) (w32_val u40 V)) (natv X) (w32_val u40 W) = w32_put L (natv X) (w32_val u40 W) $;
+--| The module and the types at a let of an op of 64 bits, for the names `G` of the bottom with the widths `D`
+def bwd_wordLet (M P F X O J D G L R: class): wff = $
+  (bwd_ofImage M P F /\ ((((sx_isNat X /\ paLT (natv X) u1000) /\ sx_isBOp O) /\
+    (sx_isBTerm J /\ bw_fits J (list_len P) (sx_Cons (sx_bind X (ab_ty O D)) D) = sx_True)) /\ natv (ab_ty O D) = u40)) /\
+  ((sx_isList sxt_Bind D /\ bwd_widths D G) /\ (bwd_locals L G /\ (bwd_labels R /\ ws_isSet R))) $;
+theorem bwd_wordLetOf (M P F X O J D G L R Y: class): $ (bwd_ofImage M P F /\ (sxd_op O = pr u4 Y \/ sxd_op O = pr u10 Y)) /\
+  ((sx_isBTerm (sx_bLet X O J) /\ (sx_isList sxt_Bind D /\ (bw_fits (sx_bLet X O J) (list_len P) D = sx_True /\ bwd_widths D G))) /\
+    (bwd_locals L G /\ (bwd_labels R /\ ws_isSet R))) -> bwd_wordLet M P F X O J D G L R $;
+--| The module at the body behind the let, with the value `V` and the memory `B`
+def bwd_there (F B J L X V R: class): class = $ bwd_run F B (bwd_code (bw_body J)) mz (w32_put L (natv X) (w32_val u40 V)) R $;
+theorem bwd_atThere (M P F X O J D G L R B K V: class): $ bwd_wordLet M P F X O J D G L R /\ (bwd_mem B K /\ yb_bits u40 V) ->
+  bwd_atBody P F (bwd_there F B J L X V R) K (yb_set G (natv X) (pr (yb_bv u40) V)) J /\ ws_isSet (bwd_there F B J L X V R) $;
+--| The module behind the memory.grow, which said `W`
+def bwd_said (F B J L X W R: class): class = $ bwd_run F B (bwd_line (sx_Cons sx_wExtend (sx_Cons (sx_wSet X) sx_Nil))) (seq_cons (w32_val u20 W) mz) L
+  (seq_cons (w32_label (w32_sig mz mz) mz (bwd_code (bw_address X (bw_body J))) mz) R) $;
+--| The value `V` for what memory.grow said
+def bwd_addressIs (W V: class): wff = $ (~ ms W = u100000000 -> paRem (pMul W (pow2 u10)) (pow2 u40) V) /\
+  (ms W = u100000000 -> pAdd V (Tb0 (Tb0 (Tb1 u1))) = word_mod64) $;
+--| The step of the bottom at an mmap, and what the module does behind the memory.grow
+theorem bwd_mmapStep (P X O J N V: class) (b c m g k n: set) (hN: $ xSet N $):
+  $ ((b = yb_state m g (yb_let (natv X) (sxd_op O) (sxd_term J)) /\ (sxd_op O = linux_amd64_mmap N /\ yb_at g N (yb_bv u40) k)) /\ ws_isSet V) /\
+      (linux_amd64_mmapRel m k V n /\ c = yb_state n (yb_set g (natv X) (pr (yb_bv u40) V)) (sxd_term J)) ->
+    pr b (pr mz c) e. bwd_bottom P $;
+theorem bwd_growEnds (M P F X O J D L R N B K W V: class) (a b m g k: set) {c: set} (hN: $ xSet N $):
+  $ ((bwd_wordLet M P F X O J D g L R /\ bwd_bodyOk M P F J) /\ (b = yb_state m g (yb_let (natv X) (sxd_op O) (sxd_term J)) /\
+        (sxd_op O = linux_amd64_mmap N /\ yb_at g N (yb_bv u40) k))) /\
+      (((bwd_mem B K /\ ws_isSet K) /\ (yb_bits u20 W /\ yb_bits u40 V)) /\ (bwd_addressIs W V /\ (linux_amd64_mmapRel m k V K /\ a = bwd_said F B J L X W R))) ->
+    E. c (pr b (pr mz c) e. bwd_bottom P /\ abp_simAhead (bwd_steps M F) (bwd_bottom P) (bwd_rel P F) a c) $;

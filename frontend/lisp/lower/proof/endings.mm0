@@ -1,5 +1,5 @@
 import "returns.mm0";
 import "ended.mm0";
---| The premise of `lz_return` about the end, on Linux
-theorem lz_linuxEnds (Q O W U I P Y C L: class):
-  $ lz_hasRuntime P /\ lz_codesOf C -> lz_endTurns U I (lz_callStep lz_linuxCalls (ll_step Q O W)) P Y C L $;
+--| The premise of `lz_return` about the end
+theorem lz_hostEndTurns (Q O W U I P Y C L E0: class):
+  $ (lz_hasRuntime P /\ lz_hasEnds E0) /\ lz_codesOf C -> lz_endTurns U I (lz_callStep E0 (ll_step Q O W)) P Y C L $;

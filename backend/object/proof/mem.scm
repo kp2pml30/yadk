@@ -103,8 +103,8 @@
 					(Lsyl obl_wrote (iand anll anrr)))))
 		(theorem F pub obl_fdWriteOut ((N M W F A K R E class))
 			#"obl_split N M W /\ pNat A -> mem_raw_readable M A K -> (wasip1_writeRel N F A K R E <-> wasip1_writeRel M F A K R E)"
-			`(exp @ aneqd (aneq2d ,same-seq) (oreq2d @ !! exeqd s @ aneq1d @
-				Lsyl congr_wp1_event (iand ,same (iand ,same (iand ,same-window (iand ,same (iand ,same ,same))))))))
+			(named `(exp @ aneqd (aneq2d ,same-seq) (oreq2d @ !! exeqd s @ !! exeqd l @ aneq1d @
+				Lsyl congr_wp1_event (iand ,same (iand ,same (iand ,same-window (iand ,same (iand ,same ,same)))))))))
 		(theorem F pub obl_writeOut ((N M W F A K R E class))
 			#"obl_split N M W /\ pNat A -> mem_raw_readable M A K -> (linux_amd64_writeRel N F A K R E <-> linux_amd64_writeRel M F A K R E)"
 			`(exp @ aneqd ,same-seq (aneq1d (Lsyl Teqeq2 (Lsyl congr_linux_amd64_writeEvent (iand ,same (iand ,same-window ,same)))))))

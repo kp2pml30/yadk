@@ -6,16 +6,14 @@ def wp1_errno (X: class): wff = $
   yb_bits u20 X /\ paLT mz X /\ ~ paLT (pAdd u40 (pAdd u8 u4)) X $;
 --| Return a single i32 to the caller, in declaration order.
 def wp1_return (X: class): class = $ w32_hostReturn (bytes_one (w32_val u20 X)) $;
---| Read/write at most N bytes. Even the greatest count is below every encoded Linux error.
+--| Read/write at most N bytes, R of them. Even the greatest count is below every encoded Linux error.
 def wp1_result (N R: class): wff = $
-  yb_bits u40 N /\ ~ paLT word_mod64 (pAdd N u1000) /\
-  (linux_amd64_count N R \/ linux_amd64_error R) $;
---| Reads expose the returned prefix only; writes expose the whole joined request even on error.
+  yb_bits u40 N /\ ~ paLT word_mod64 (pAdd N u1000) /\ linux_amd64_count N R $;
+--| Reads expose the prefix that was read only; writes expose the whole joined request. A host whose own call fails refuses, or fails
+--| after a transfer of zero bytes: no event has a Linux error.
 def wp1_event (D F W N R E: class): wff = $
   wp1_result N R /\ (
-    (D = mz /\ (
-      (linux_amd64_count N R /\ E = linux_amd64_readEvent F N R (bytes_slice W mz R)) \/
-      (linux_amd64_error R /\ E = linux_amd64_readEvent F N R mz))) \/
+    (D = mz /\ E = linux_amd64_readEvent F N R (bytes_slice W mz R)) \/
     (D = u1 /\ E = linux_amd64_writeEvent F W R)) $;
 --| A successful ABI return stores the count last, after any changes to read buffers.
 def wp1_success (C Q N R T X: class): wff = $
@@ -25,16 +23,17 @@ def wp1_success (C Q N R T X: class): wff = $
 def wp1_fault (B P K Q: class) (.j: set): wff = $
   ~ paRem P u4 mz \/ ~ paRem Q u4 mz \/ ~ w32_fits B Q u4 \/
   ~ w32_fits B P (pMul u8 K) \/ E. j (word_below K j /\ wp1_badNext B B P j) $;
---| Keep effects C but skip the count store. Only a fault in B can issue the visible-trap token.
-def wp1_failed (B P K Q C T X: class) (.e: set): wff = $
+--| After the transfer L, keep effects C but skip the count store. An errno shows in the event. Only a fault in B can issue the
+--| visible-trap token.
+def wp1_failed (B P K Q L C T E X: class) (.e: set): wff = $
   T = C /\ (
-    E. e (wp1_errno e /\ X = wp1_return e) \/
-    (wp1_fault B P K Q /\ X = w32_hostContinue u1) \/ X = w32_hostContinue u2) $;
---| One logical transfer. Even a Linux success can precede a WASI failure.
-def wp1_transfer (D F B P K Q T E X: class) (.w .n .r .c: set): wff = $
-  E. w E. n E. r E. c (wp1_event D F w n r E /\ (
-    (wp1_ioJoin D B P K w n r c /\ (wp1_success c Q n r T X \/ wp1_failed B P K Q c T X)) \/
-    (D = mz /\ wp1_failedCopy B P K w n r c /\ wp1_failed B P K Q c T X))) $;
+    E. e (wp1_errno e /\ E = w32_failedEvent L e /\ X = wp1_return e) \/
+    E = L /\ (wp1_fault B P K Q /\ X = w32_hostContinue u1 \/ X = w32_hostContinue u2)) $;
+--| One logical transfer. Even one that moved all octets can precede a WASI failure.
+def wp1_transfer (D F B P K Q T E X: class) (.w .n .r .c .l: set): wff = $
+  E. w E. n E. r E. c E. l (wp1_event D F w n r l /\ (
+    (wp1_ioJoin D B P K w n r c /\ (wp1_success c Q n r T X /\ E = l \/ wp1_failed B P K Q l c T E X)) \/
+    (D = mz /\ wp1_failedCopy B P K w n r c /\ wp1_failed B P K Q l c T E X))) $;
 --| Trap with no further I/O and no memory change.
 def wp1_trap (B T E X: class): wff = $ T = B /\ E = w32_trapEvent /\ X = w32_hostTrap $;
 --| A host abort ends the run silently, preserving any earlier transfer event.
@@ -42,7 +41,7 @@ def wp1_abort (B T E X: class): wff = $ T = B /\ E = mz /\ X = w32_hostAbort $;
 --| Only fresh calls inspect memory. Continuations deliver the selected outcome without repeating I/O.
 def wp1_io (D F B P K Q O T E X: class) (.e: set): wff = $
   (O = mz /\ (
-    (E. e (wp1_errno e /\ T = B /\ E = mz /\ X = wp1_return e)) \/
+    (E. e (wp1_errno e /\ T = B /\ E = w32_refusedEvent D F e /\ X = wp1_return e)) \/
     (wp1_fault B P K Q /\ wp1_trap B T E X) \/ wp1_abort B T E X \/
     wp1_transfer D F B P K Q T E X)) \/
   (O = u1 /\ wp1_trap B T E X) \/ (O = u2 /\ wp1_abort B T E X) $;

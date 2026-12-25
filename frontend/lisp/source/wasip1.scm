@@ -10,12 +10,14 @@
 		(define F (unit "frontend/lisp/source/wasip1"))
 		(import-unit F frontend/lisp/source/linux:F)
 		(import-unit F model/wasm/wasm32/file:F)
-		(def F lw_fails ((F S T G H class) (dummy b n r set)) wff
-			#"H = G \/ E. b E. n E. r ((lk_next S T b n /\ (linux_amd64_count n r \/ linux_amd64_error r)) /\ H = pr (linux_amd64_writeEvent F b r) G)")
+		(def F lw_fails ((F S T G H class) (dummy b n r e set)) wff
+			(flat #"E. b E. n (lk_next S T b n /\ (H = pr (linux_amd64_writeEvent F b mz) G \/ E. e (wp1_errno e /\ (H = pr (w32_refusedEvent u1 F e) G \/
+				E. r (linux_amd64_count n r /\ H = pr (w32_failedEvent (linux_amd64_writeEvent F b r) e) G)))))"))
 		(def F lw_tells ((S G H class) (dummy t g set)) wff
 			#"E. t E. g (lk_writes u2 S t G g /\ (t = S /\ H = g \/ lw_fails u2 S t g H))")
-		(def F lw_readFails ((G H class) (dummy n r d set)) wff
-			#"H = G \/ E. n E. r E. d ((paLT mz n /\ (linux_amd64_count n r /\ bytes_seq d r \/ linux_amd64_error r /\ d = mz)) /\ H = pr (linux_amd64_readEvent mz n r d) G)")
+		(def F lw_readFails ((G H class) (dummy n r d e set)) wff
+			(flat #"E. e (wp1_errno e /\ (H = pr (w32_refusedEvent mz mz e) G \/ E. n E. r E. d (
+				(paLT mz n /\ (linux_amd64_count n r /\ bytes_seq d r)) /\ H = pr (w32_failedEvent (linux_amd64_readEvent mz n r d) e) G)))"))
 		(def F lw_event ((E G H class) (dummy n m s t g r set)) wff
 			(flat #"E = lm_ok /\ H = pr (linux_amd64_exitEvent mz) G \/
 				E. m E. g ((E = lm_err m /\ lw_tells (lk_said m) G g) /\ H = pr (linux_amd64_exitEvent u1) g) \/

@@ -1,0 +1,6 @@
+import "calls.mm0";
+import "../../source/wasip1.mm0";
+--| The calls of WASIp1 for the events of the language, as `lz_callStep` takes them
+def lz_wasip1Calls (.x .e .g .h: set): class = $ {x | E. e E. g E. h (x = pr e (pr g h) /\ lw_event e g h)} $;
+theorem lz_wasip1CallsAt (e g h: set): $ pr e (pr g h) e. lz_wasip1Calls <-> lw_event e g h $;
+theorem lz_wasip1Is (H: class): $ lz_callsOf lz_wasip1Calls H = lm_wasip1 H $;

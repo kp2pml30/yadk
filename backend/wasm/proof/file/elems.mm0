@@ -1,0 +1,9 @@
+import "tails.mm0";
+import "../exports.mm0";
+--| The item of the section with the table's elements, before the octets `R`
+theorem bwq_elem (F R: class): $ (sx_isList sxt_WFunc F /\ paLT (natv (list_len F)) u100000) /\ sx_isList abs_byte R ->
+  sx_isList abs_byte (bw_32 sx_Z (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))
+    (bw_32 (sx_B1 sx_Z) (sx_Cons (sx_B1 (sx_B1 (sx_B0 (sx_B1 sx_Z)))) (bw_32 (list_len F) (bw_numbers F (sx_B1 (sx_B1 sx_Z)))))))) /\
+  wb_elem (sxd_bytes (list_append (bw_32 sx_Z (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))
+    (bw_32 (sx_B1 sx_Z) (sx_Cons (sx_B1 (sx_B1 (sx_B0 (sx_B1 sx_Z)))) (bw_32 (list_len F) (bw_numbers F (sx_B1 (sx_B1 sx_Z)))))))) R))
+    (bwd_elem (natv (list_len F))) (sxd_bytes R) $;

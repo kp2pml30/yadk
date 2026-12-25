@@ -1,0 +1,6 @@
+import "argued.mm0";
+import "counted.mm0";
+import "related.mm0";
+--| The induction over a body: jumps
+theorem bwd_jump (M P F L A: class): $ bwd_ofImage M P F -> bwd_bodyOk M P F (sx_bJump L A) $;
+theorem bwd_jumpInd (M P F X A: class): $ bwd_ofImage M P F -> bwd_bodyOk M P F (sx_bJumpInd X A) $;

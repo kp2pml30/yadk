@@ -1,0 +1,7 @@
+import "imports.mm0";
+--| The names of the exports are unique; F has the function that `_start` is
+theorem bwv_exportsAre (F T: class) {v: set}: $ E. v w32_hasAt F wb_3 v -> w32_exportsOk F T (w32_limits u10 u10000) mz bwd_exports $;
+theorem bwv_expMemory: $ w32_hasAt bwd_exports mz (w32_export wp1_memory u2 mz) $;
+theorem bwv_expStart: $ w32_hasAt bwd_exports u1 (w32_export wp1_start mz wb_3) $;
+theorem bwv_limitsOk: $ w32_limitsOk u10 u10000 $;
+theorem bwv_resources (N: class): $ pNat N /\ paLT N u100000000 -> w32_resourcesOk (w32_some N) (w32_limits u10 u10000) $;

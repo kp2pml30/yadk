@@ -1,0 +1,9 @@
+import "forks.mm0";
+import "related.mm0";
+import "memops.mm0";
+import "states.mm0";
+--| The code of an exit comes to the call of proc_exit, or from the code 126 on to the function that calls itself
+theorem bwd_exitDoes (M P F Z: class) (b l r: set) {m g w k: set}:
+  $ ((bwv_small M F /\ sx_isNat Z) /\ (b = yb_state m g (sxd_term (sx_bExit Z)) /\ yb_at g (natv Z) (yb_bv u40) w)) /\
+    ((bytes_seq k (w32_len k) /\ bwd_locals l g) /\ bwd_labels r) ->
+    bwd_does M F (abp_simTo (bwd_rel P F) b) k (bw_body (sx_bExit Z)) mz l r $;

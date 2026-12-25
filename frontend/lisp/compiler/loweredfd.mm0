@@ -1,0 +1,10 @@
+import "lowered.mm0";
+import "wasm.mm0";
+import "../lower/proof/outputfd.mm0";
+import "../lower/proof/onwasip1.mm0";
+--| The second pass is correct on WASIp1: the output `R` does only the calls that the events of the program `Q` allow
+theorem lz_wasip1Correct (Q R: class): $ (sx_isList sxt_LBlock Q /\ s_lz_lower s_lz_run_wasip1 Q = sx_Some R) /\ lcc_wellMade (lpd_prog Q) ->
+  refines (yo_traces (yod_prog R)) (lm_wasip1 (ll_traces lp_table lp_operations (lpd_prog Q))) $;
+--| The second pass for WASIp1: `lz-lower` with the runtime for that host
+def lcc_lowerWasip1 (.q .p: set): class = $ relationClass q p (sx_isList sxt_LBlock q /\ s_lz_lower s_lz_run_wasip1 q = sx_Some p) $;
+theorem lcc_lowerWasip1Correct: $ lcc_lowersWasip1 lcc_lowerWasip1 $;

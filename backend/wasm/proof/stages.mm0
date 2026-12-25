@@ -1,0 +1,5 @@
+import "phases.mm0";
+import "fills.mm0";
+--| The boot goes in silence through its phases to the end of the data, with zero memory and the table of the functions
+theorem bwd_bootPhases (M F X: class): $ bwv_small M F ->
+  bwd_ok M F X (w32_boot wp1_request (w32_bootData (w32_store (seq_rep mz (pMul u10 u10000)) (bwd_table F) mz) mz)) -> bwd_ok M F X (w32_boot wp1_request mz) $;

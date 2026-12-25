@@ -1,0 +1,16 @@
+import "memops.mm0";
+import "../../../model/wasm/wasm32/wasi_iovec.mm0";
+--| `K` octets `T` written in the bounds of the memory leave it as long, and the words apart from them as they are
+theorem bwd_pourSeq (B A T K: class): $ (bytes_seq B (w32_len B) /\ w32_fits B A K) /\ bytes_seq T K -> bytes_seq (seq_write B A T K) (w32_len B) $;
+theorem bwd_pourFits (B A T K P N: class): $ ((bytes_seq B (w32_len B) /\ w32_fits B A K) /\ bytes_seq T K) /\ w32_fits B P N ->
+  w32_fits (seq_write B A T K) P N $;
+theorem bwd_pourWord (B A T K P X: class): $ (((bytes_seq B (w32_len B) /\ w32_fits B A K) /\ bytes_seq T K) /\
+  (~ paLT P (pAdd A K) \/ ~ paLT A (pAdd P u4))) /\ wp1_word B P X -> wp1_word (seq_write B A T K) P X $;
+--| A word below 2^20 is no memory of the bottom
+def bwd_cell (A: class): wff = $ pNat A /\ ~ paLT u100000 (pAdd A u4) $;
+theorem bwd_cellFits (B M A: class): $ bwd_mem B M /\ bwd_cell A -> yb_bits u20 A /\ w32_fits B A u4 $;
+theorem bwd_cellPut (B M A Y: class): $ (bwd_mem B M /\ bwd_cell A) /\ yb_bits u20 Y ->
+  bwd_mem (seq_write B A (mem_raw_le u4 Y) u4) M /\ wp1_word (seq_write B A (mem_raw_le u4 Y) u4) A Y $;
+--| The host fills `N` octets of the bottom's, or none at any address
+theorem bwd_memPour (B M A H W N: class): $ (bwd_mem B M /\ (pNat A /\ mem_raw_readable M A N)) /\ (bytes_seq W N /\ (N = mz \/ H = A)) ->
+  wp1_buffer B H N /\ bwd_mem (seq_write B H W N) (seq_write M A W N) $;

@@ -34,6 +34,31 @@
 			"example-swapped",
 			"E. o pr (sxd_bytes lce_text) o e. lcc_amd64",
 			"E. o pr o (sxd_bytes lce_text) e. lcc_amd64"
+		],
+		[
+			"any-octets-for-wasm",
+			"E. b (cg_program cgc_wasm p = sx_Some b /\\ bw_image b = sx_Some o)",
+			"E. b (cg_program cgc_wasm p = sx_Some b /\\ sx_isList sxt_Nat o)"
+		],
+		[
+			"any-output-of-the-second-pass-for-wasm",
+			"(sx_isList sxt_LBlock q /\\ s_lz_lower s_lz_run_wasip1 q = sx_Some p)",
+			"(sx_isList sxt_LBlock q /\\ sx_isList sxt_OBlock p)"
+		],
+		[
+			"wasm-refines-swapped",
+			"refines (wasm_traces o) (lm_wasip1 (lm_limited lp_table lp_operations p))",
+			"refines (lm_wasip1 (lm_limited lp_table lp_operations p)) (wasm_traces o)"
+		],
+		[
+			"a-write-that-fails-in-silence",
+			"~ t = s /\\ lw_fails u1 s t g H",
+			"~ t = s /\\ H = g"
+		],
+		[
+			"only-the-backend-for-wasm",
+			"$ lm_wasmCorrect lcc_wasmCollected $",
+			"$ lm_wasmCorrect lcc_collectedWasm $"
 		]
 	],
 	"source": [
@@ -48,6 +73,19 @@
 			],
 			"frontend/lisp/compiler/amd64",
 			"lm_amd64Correct",
+			"do not unify"
+		],
+		[
+			"wasm-by-its-backend",
+			[
+				[
+					"frontend/lisp/compiler/wasmcollected.scm",
+					"'(ax_mp lcc_lowerWasip1Correct lcc_collectedWasmBy)",
+					"'lcc_collectedWasmBy"
+				]
+			],
+			"frontend/lisp/compiler/wasmcollected",
+			"lcc_wasmCollectedBy",
 			"do not unify"
 		],
 		[

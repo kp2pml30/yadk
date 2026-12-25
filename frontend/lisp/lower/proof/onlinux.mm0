@@ -1,12 +1,11 @@
-import "fails.mm0";
+import "hosts.mm0";
+import "onread.mm0";
 --| What 1 write may do on Linux: the result is a count or an error, and each write is a call
 def lz_linuxWrites (.x .f .b .n .r: set): class = $ {x | E. f E. b E. n E. r (
   x = pr (pr f (pr b n)) (pr r (linux_amd64_writeEvent f b r)) /\ (linux_amd64_count n r \/ linux_amd64_error r))} $;
 theorem lz_linuxFails (F S T: class) (g h: set) (hF: $ xSet F $): $ lz_failsBy lz_linuxWrites F S T g h -> lk_fails F S T g h $;
 theorem lz_linuxTells (S: class) (g h: set): $ lz_tellsBy lz_linuxWrites S g h -> lk_tells S g h $;
 theorem lz_linuxPut (P: class): $ lz_hasLinux P -> lz_canPut lz_linuxWrites P $;
-theorem lz_linuxMayPut (P T F S: class) (s g: set) (hF: $ xSet F $): $ lz_hasLinux P /\ lz_mayWrite T s F S g -> lz_mayPut lz_linuxWrites P T s F S g $;
---| Where the machine may end with an error, Linux has the calls that tell it and exit with 1
-theorem lz_linuxTell (P M L: class) {s c g: set}: $ lz_hasLinux P /\ (pr s (pr (lm_err c) mz) e. M /\ bytes_seq c L) ->
-  lz_mayTell lz_linuxWrites P (lz_callStep lz_linuxCalls M) s c g $;
-theorem lz_linuxCanTell (P M: class) {s: set}: $ lz_hasLinux P /\ lz_mayFail M s -> lz_canTell lz_linuxWrites P (lz_callStep lz_linuxCalls M) s $;
+--| Linux is such a platform
+theorem lz_linuxHost: $ lz_host lz_linuxCalls lz_linuxWrites $;
+theorem lz_linuxHosts (P: class): $ lz_hasLinux P -> lz_hosts lz_linuxCalls lz_linuxWrites P $;

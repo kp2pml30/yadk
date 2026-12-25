@@ -1,0 +1,13 @@
+import "effects.mm0";
+--| The code C takes the stack S of the checker to the empty one, in a certificate
+def bwv_runs (M L R B C S: class): wff = $ bwv_on S /\ bwv_has M L R (w32_jdg B C (bwv_vs S) mz) $;
+theorem bwv_notF (X: class) (P: wff): $ X = sx_False -> X = sx_True -> P $;
+theorem bwv_spec {y: set} (A: class) (P: wff y) (q: wff): $ y = A -> (P <-> q) $ > $ xSet A -> A. y P -> q $;
+theorem bwv_emptyOk (S: class): $ sx_isWStack S -> bw_empty S = sx_True -> bwv_on S /\ bwv_vs S = mz $;
+--| No code, and an instruction before the code C
+theorem bwv_runsEnd (M L R B S: class): $ (w32_vec B /\ sx_isWStack S) /\ bw_empty S = sx_True -> bwv_runs M L R B mz S $;
+theorem bwv_runsThen (M L R B X C S: class): $ (((bwv_env M L /\ w32_vec B) /\ (sx_isWStack S /\ bwv_low S)) /\ (sx_isWIns X /\ w32_vec C)) /\
+  (sx_isWStack (bw_effect X S) /\ bwv_low (bw_effect X S) -> bwv_runs M L R B C (bw_effect X S)) -> bwv_runs M L R B (seq_cons (bwd_ins X) C) S $;
+--| A line that the checker takes
+theorem bwv_lineRuns (M L R B X S: class): $ (((bwv_env M L /\ w32_vec B) /\ sx_isList sxt_WIns X) /\ (sx_isWStack S /\ bwv_low S)) /\ bw_line X S = sx_True ->
+  bwv_runs M L R B (bwd_line X) S $;
