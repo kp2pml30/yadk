@@ -1,0 +1,13 @@
+import "types.mm0";
+import "pairs.mm0";
+--| `N` numbers, or `N` codes, are `X`, between the octets `O` and `P`
+def bwj_nums (N O X P: class) (.o .x .p: set): wff = $ bws_times o x p (wb_u u20 o x p) N O X P $;
+def bwj_codes (N O X P: class) (.o .x .p: set): wff = $ bws_times o x p (wb_code o x p) N O X P $;
+--| The types `T` and the codes `C` of the functions `F`, before the octets `R` and `Q`
+def bwj_ok (F T C R Q: class): wff = $
+  ((sx_isList abs_byte (bw_types_of F) /\ bwj_nums (natv (list_len F)) (sxd_bytes (list_append (bw_types_of F) R)) T (sxd_bytes R)) /\
+    (sx_isList abs_byte (bw_funcs F) /\ bwj_codes (natv (list_len F)) (sxd_bytes (list_append (bw_funcs F) Q)) C (sxd_bytes Q))) /\
+  ((seq_of T (natv (list_len F)) seq_univ /\ seq_of C (natv (list_len F)) seq_univ) /\ bwg_is T C (bwd_funcs F)) $;
+theorem bwj_all (F A M R Q: class) {t c: set}:
+  $ ((bwk_env A M /\ sx_isList (bwz_fn A M) F) /\ (sx_isList abs_byte R /\ sx_isList abs_byte Q)) /\ bws_lt (bw_funcs F) -> E. t E. c bwj_ok F t c R Q $;
+theorem bwj_funcs (F T C R Q: class): $ sx_isList sxt_WFunc F /\ bwj_ok F T C R Q -> wb_funcs T C = bwd_funcs F $;
