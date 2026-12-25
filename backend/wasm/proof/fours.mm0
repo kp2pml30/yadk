@@ -1,0 +1,7 @@
+import "hosted.mm0";
+--| The 4 operands of a call of fd_read or fd_write, in the order of the stack, are its arguments, and they are all that the stack has
+def bwd_four (Z: class): class = $ seq_cons (w32_val u20 u8) (seq_cons (w32_val u20 u1) (seq_cons (w32_val u20 mz) (seq_cons (w32_val u20 Z) mz))) $;
+def bwd_fourArgs (Z: class): class = $ seq_cons (w32_val u20 Z) (seq_cons (w32_val u20 mz) (seq_cons (w32_val u20 u1) (bytes_one (w32_val u20 u8)))) $;
+theorem bwd_takeFour (z: set) {n i v w x: set}: $ yb_bits u20 z -> w32_takeTyped (bwd_four z) (seq_rep u20 u4) (bwd_fourArgs z) $;
+theorem bwd_dropFour (z: set): $ seq_drop (bwd_four z) (w32_len (seq_rep u20 u4)) = mz $;
+theorem bwd_fourVec (z: set): $ w32_vec (bwd_four z) $;

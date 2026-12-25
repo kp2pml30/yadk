@@ -8,7 +8,7 @@
 		(only (model wasm wasm32 example body) w32ex-nset)
 		(prefix (only (model wasm wasm32 example program) F) program:)
 		(prefix (only (model wasm wasm32 example i32) F) i32:))
-	(export F)
+	(export F hi-cases hi-seq hi-at hi-len4 hi-rev-proof hi-width-set hi-val-set)
 	(begin
 		(define F (unit "model/wasm/wasm32/example/hi_vectors"))
 		(import-unit F program:F)
