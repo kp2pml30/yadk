@@ -1,0 +1,6 @@
+import "names.mm0";
+import "moves.mm0";
+import "../../object/proof/layouts.mm0";
+import "../../amd64-baseline/proof/lofset.mm0";
+--| The numbers of the functions of the blocks are a layout, which keeps the promise about the words of blocks
+theorem bwd_layout (M P F: class): $ bwd_ofImage M P F -> (yb_layout (sxd_prog P) (bwd_words P) /\ yb_low u100000 (bwd_words P)) /\ ws_isSet (bwd_words P) $;
