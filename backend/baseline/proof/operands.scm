@@ -7,6 +7,7 @@
 		(only (frontend sx baseline proof blocks) number-text)
 		(backend object proof tac)
 		(only (backend object proof simtac) V mps congr)
+		(only (bootstrap sx enc gen) sx-sym-ne)
 		(only (bootstrap sx lib context) tr sym mp*)
 		(only (backend baseline proof walk) le)
 		(only (backend baseline proof relate) core-of)
@@ -87,4 +88,28 @@
 							(exp ,(either 3 ((some 'r 'g 'v) `(iand (iand (Lsyl ,known anl) ,(on 'anr 'anl)) ,(on 'anr 'anr 'anl))))))))))))))))))))
 		(theorem F pub blr_placedOf ((M A G U D Y class) (hY "xSet Y")) #"bls_places M A G U D /\ blr_operand U Y -> blr_placed M A G U Y"
 			(of-names '((y hY)) '(imp (and (bls_places M A G U D) (blr_operand U y)) (blr_placed M A G U y)) '(!! blr_placedAt y x v w g r t n)))
+		(theorem F pub blr_kinds ((M A G U D Y class) (bound y x v w g r t n set)) #"bls_places M A G U D /\ blr_operand U Y -> blr_placed M A G U Y"
+			`(!! opsUse y (Lsyl sx_indSet ,(on 'anr 'anl 'anl)) (mpbid ,(congr 'congr_blr_placed same same same same 'anr)
+				(Lsyl (!! blr_placedAt y x v w g r t n) (iand anll (mpbird ,(congr 'congr_blr_operand same 'anr) anlr))))))
+
+		# --What the code that reads an operand is, by its place
+		(define head-is (tr '(Lsyl sx_headEq Lid) '(La1i sx_headNode)))
+		(define arg-is (tr '(Lsyl sxx_arg1Eq Lid) '(La1i sx_arg1Node)))
+		# the branch of the place C in a function that asks for pReg, pCell and pConst in this order, as far as LAST
+		(define (chosen c last)
+			(let loop ((os '(pReg pCell pConst)) (acc #false))
+				(define (then p) (if acc (tr acc p) p))
+				(if (eq? (car os) c) (then `(Lsyl ws_ifT ,head-is))
+					(let ((p (then `(Lsyl ws_ifF (mtbird (Lsyl Teqeq1 ,head-is) (La1i ,(sx-sym-ne c (car os)))))))) (if (eq? (car os) last) p (loop (cdr os) p))))))
+		(define mov8B "(sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))")
+		(define (when-place p) (str "bl_place U Y = " p " -> "))
+		(theorem F blr_movReg ((U R Y X C class)) (str (when-place "sx_pReg C") "bl_mov U R Y X = bl_rr " mov8B " R C X") (tr (chosen 'pReg 'pReg) (mp* 'bl_rrEq same same arg-is same)))
+		(theorem F blr_movCell ((U R Y X class)) (str (when-place "sx_pCell") "bl_mov U R Y X = bl_rc " mov8B " R Y X") (chosen 'pCell 'pCell))
+		(theorem F blr_movConst ((U R Y X C class)) (str (when-place "sx_pConst C") "bl_mov U R Y X = bl_const R C X") (tr (chosen 'pConst 'pConst) (mp* 'bl_constEq same arg-is same)))
+		(theorem F blr_loadReg ((U R Y X C class)) (str (when-place "sx_pReg C") "bl_load U Y R X = X") (chosen 'pReg 'pReg))
+		(theorem F blr_loadCell ((U R Y X class)) (str (when-place "sx_pCell") "bl_load U Y R X = bl_rc " mov8B " R Y X") (tr (chosen 'pCell 'pReg) 'blr_movCell))
+		(theorem F blr_loadConst ((U R Y X C class)) (str (when-place "sx_pConst C") "bl_load U Y R X = bl_const R C X") (tr (chosen 'pConst 'pReg) 'blr_movConst))
+		(theorem F blr_regReg ((U R Y C class)) (str (when-place "sx_pReg C") "bl_reg U Y R = C") (tr (chosen 'pReg 'pReg) arg-is))
+		(theorem F blr_regCell ((U R Y class)) (str (when-place "sx_pCell") "bl_reg U Y R = R") (chosen 'pCell 'pReg))
+		(theorem F blr_regConst ((U R Y C class)) (str (when-place "sx_pConst C") "bl_reg U Y R = R") (chosen 'pConst 'pReg))
 ))

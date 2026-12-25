@@ -13,3 +13,4 @@ def blr_isConst (M A G U Y: class) (.j .a: set): wff = $ E. j E. a (blr_typed M 
 def blr_inOther (M A G U Y: class) (.k .g .v: set): wff = $ E. k E. g E. v ((blr_known M A Y k g v /\ ~ g = G) /\ bl_place U Y = sx_pCell) $;
 def blr_placed (M A G U Y: class): wff = $ (blr_inReg M A G U Y \/ blr_inCell M A G U Y) \/ (blr_isConst M A G U Y \/ blr_inOther M A G U Y) $;
 theorem blr_placedOf (M A G U D Y: class) (hY: $ xSet Y $): $ bls_places M A G U D /\ blr_operand U Y -> blr_placed M A G U Y $;
+theorem blr_kinds (M A G U D Y: class) {y x v w g r t n: set}: $ bls_places M A G U D /\ blr_operand U Y -> blr_placed M A G U Y $;
