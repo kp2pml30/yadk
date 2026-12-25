@@ -340,7 +340,7 @@
 				`(orrd ,(open 'anr (list '(e g s t) (ex '(e g s t) `(iand ,(fst 'anr) (iand ,(fst (snd 'anr)) (Lsyl lfsRanOn (iand ,(snd (snd 'anr)) ,(snd (up 2))))))))))))
 		(theorem F lfsAimHalts ((e u set)) #"e = lm_rt (lm_one u) mz -> lfsHalts e"
 			`(orld (!! opsUse v (La1i ,one-u) (Lsyl lfcBackEnd (iand (La1i mEqId) ,(tr 'anl `(sylc xPairEq ,refl (sylc xPairEq ,(sym 'anr) ,refl))))))))
-		(theorem F lfsPartGoes ((x c u k t z e w y set))
+		(theorem F lfsPartGoes ((x c u k z e w y set))
 			#"((lfsMove x c /\ lfpAim (lm_one u) c) /\ lfsWaits k x u z) /\ ((iterEdge x y lfmFree /\ lfcS k y w) /\ lfmToward e z) -> lfsAfter e w"
 			(open '(Lsyl anr (Lsyl anl anl))
 				(list '(e1)
@@ -350,4 +350,100 @@
 								(Lsyl lfsInPart (iand (iand ,(snd 'anr) ,(snd (fst (snd (up 2)))))
 									(iand ,(ex '(e1) `(iand ,(fst (at 2 1)) (Lsyl lfsTowardE (iand ,(snd (fst 'anr)) ,(fst (fst 'anr))))))
 										(Lsyl lfsWaitsOn (iand ,(snd (fst (up 2))) ,(fst (fst (snd (up 2))))))))))))))))
+		# at the end of the part
+		(def F local lfsReady ((K X T U class) (dummy b set)) wff (str "E. b ((X = lm_rt b mz /\\ T = lm_rt b K) /\\ (" (same 0 'b '(lm_one U)) " /\\ " (tidy 7 'b) "))"))
+		(theorem F lfsAtEnd ((k x t c u set)) #"((lfsMine x c /\ lfpAim (lm_one u) c) /\ lfcS k x t) /\ lfcEnd x -> lfsReady k x t u"
+			(open `(Lsyl lfsGives (iand (iand (Lmpd (orld (orld anr)) ,(fst (fst 'anl))) anr) ,(snd (fst 'anl))))
+				(list '(b) (ex '(b) `(iand (iand ,(fst 'anr) (Lsyl lfcAtEnd (iand (iand (La1i lfcOfTo) ,(snd (fst (up 1)))) ,(fst 'anr)))) ,(snd 'anr))))))
+		(theorem F lfsReadyBehind ((k x t z u set)) #"lfsReady k x t u /\ lfsBehind k u z -> lfsOwn t z"
+			(open 'anl (list '(b) `(Lsyl lfsBehindOwn (iand (iand ,(snd 'anr) ,(snd (fst 'anr))) ,(snd (up 1)))))))
+		(theorem F lfsReadyNo ((k x t z u set)) #"(lfsReady k x t u /\ lfsLooks k x z) /\ lfsStill t -> mz = u1"
+			(open (fst 'anl)
+				(list '(b)
+					(open (snd (fst (up 1)))
+						(list '(e g s s1)
+							(open `(Lsyl lfzOneOf ,(snd (at 2 1)))
+								(list '(v)
+									`(!! opsUse r (La1i ,(tset '(12 e . g))) (!! opsUse w (La1i ,(num-set 0))
+										,(note
+											(tr (snd (fst (at 5 1)))
+												`(sylc xPairEq ,refl (sylc xPairEq ,(fst (at 3 1))
+														,(tr (fst (fst (at 4 1))) `(sylc xPairEq (sylc xPairEq ,refl (sylc xPairEq ,(sym (at 2 1)) ,refl)) ,refl)))))
+											(let ((no (λ (d p) (never `(Lsyl lfsLookNo (iand ,(at (+ d 1) 1) ,p))))))
+												(cases* (snd (up 6))
+													(cases* 'anr
+														(no 2 '(orld (orld anr)))
+														`(sylc absurd anr (Lsyl (!! lfsLookSteps v r s) (iand ,(at 3 1)
+																(mpbird (Lsyl lfcLooksC (iand ,(at 5 1) (iand ,(at 4 1) (iand ,refl ,refl)))) ,(snd (fst (at 7 1))))))))
+													(cases* 'anr (no 2 '(orld (orrd anr))) (no 2 '(orrd anr)))))))))))))))
+		(theorem F lfsPartMine ((x c u k t z set)) #"((lfsMine x c /\ lfpAim (lm_one u) c) /\ (lfcS k x t /\ lfsWaits k x u z)) /\ lfsStill t -> lfsOwn t z"
+			(cases* '(La1i (! em (lfcEnd x)))
+				(note `(Lsyl lfsAtEnd (iand (iand ,(fst (fst (up 1))) ,(fst (snd (fst (up 1))))) anr))
+					(cases* (snd (snd (fst (up 2))))
+						'(Lsyl lfsReadyBehind (iand (Lsyl anr anl) anr))
+						(never `(Lsyl lfsReadyNo (iand (iand ,(at 2 1) anr) ,(snd (up 3)))))))
+				(note `(Lsyl lfsStillOf (iand (iand ,(fst (snd (fst (up 1)))) anr) ,(snd (up 1))))
+					`(sylc absurd ,(at 2 1) (Lsyl lfsStillEnds (iand (iand (Lmpd anr ,(fst (fst (fst (up 2))))) anr) ,(snd (fst (fst (up 2))))))))))
+		# what looked goes on with the value
+		(define F (add-tidy F 'lfsTidyOne '((b v set)) (str (tidy 7 'b) " /\\ b = lm_one v -> " (tidy 0 'v)) '(through lfyOfList)))
+		(theorem F lfsRanFrom ((e g x y set)) #"lfsRan e g x /\ y = lm_ev e g mz -> io_chain y lfmFree x"
+			(open 'anl
+				(list '(y1 x1) `(mpbid (bitrd (Lsyl ioRC (Lsyl (bi1i mSetEq) ,(snd (fst 'anr)))) (Lsyl lfmFromC (Lsyl (bi1i mSetEq) ,(tr (fst (fst 'anr)) (sym (snd (up 1))))))) ,(snd 'anr)))))
+		(theorem F lfsNoBad ((s z u set)) (str (same 6 's 'z) " /\\ lfpAim (lm_one u) z -> ~ lfpBad s")
+			`(!! opsUse v (La1i ,one-u)
+				(Lsyl lfpPartial (iand (La1i (ax_mp lfvPlaces (ax_mp lfwMatches ian)))
+					(Lsyl lfkStops (iand (Lsyl lfpAimed (mpbird (Lsyl lfpAimC (iand anr (La1i (ax_mp mEqId (bi1i mSetEq))))) ,(snd 'anl))) ,(fst 'anl)))))))
+		(theorem F lfsLooked ((k x t u z w set)) (str "(lfsReady k x t u /\\ lfsLooks k x z) /\\ (iterEdge t w lfmFree /\\ ~ lfcWakes t w) -> " "lfsOwn w z")
+			(open (fst 'anl)
+				(list '(b)
+					(open (snd (fst (up 1)))
+						(list '(e g s s1)
+							`(!! opsUse r (La1i ,(tset '(12 e . g)))
+								,(open `(Lsyl lfpTold (iand (iand
+												,(tr (snd (fst (at 3 1))) `(sylc xPairEq ,refl (sylc xPairEq ,refl ,(tr (fst (fst (at 2 1))) `(sylc xPairEq (sylc xPairEq ,refl (sylc xPairEq ,(sym 'anr) ,refl)) ,refl)))))
+												,(fst (snd (up 3)))) ,(snd (snd (up 3)))))
+									(list '(v)
+										(open `(Lsyl lfpPlaced (iand (La1i lfvPlaces) (iand ,(snd (fst (snd (at 3 1)))) ,(snd 'anr))))
+											(list '(u3)
+												(open `(Lsyl lfpSusRuns (Lsyl lfrOfSus (mpbid ,(same-on (at 3 1) refl) ,(fst 'anr))))
+													(list '(x2 z2)
+														`(iand
+															(Lmpd (Lsyl lfpOnes (iand ,(fst (fst (at 3 1)))
+																,(cases*
+																	`(Lsyl lfpRightOne (iand (iand ,(snd (fst 'anr)) ,(snd 'anr))
+																		(iand ,(fst (fst (at 6 1))) (Lsyl lfsRanFrom (iand ,(snd (snd (at 5 1))) ,(fst (fst 'anr)))))))
+																	'anr
+																	`(sylc absurd (Lsyl lfsNoBad (iand ,(snd (fst (at 2 1))) ,(snd (at 2 1)))) anr))))
+																,(snd (at 2 1)))
+															(Lsyl lfyLookedAt (iand (iand ,(snd (at 3 1)) ,(at 4 1))
+																(iand (Lsyl lfsTidyOne (iand ,(snd (snd (at 6 1))) ,(fst (fst (at 3 1))))) ,(fst (fst (snd (at 5 1))))))))))))))))))))
+		(theorem F lfsPartStep ((x c u k t z e w set))
+			#"((lfsMove x c /\ lfpAim (lm_one u) c) /\ (lfcS k x t /\ lfsWaits k x u z)) /\ ((lfsHalts e /\ lfmToward e z) /\ iterEdge t w lfmFree) -> lfsAfter e w"
+			(let ((moves (λ (d) (fst (fst (fst (up d)))))) (aims (λ (d) (snd (fst (fst (up d)))))) (behind (λ (d) (fst (snd (fst (up d)))))) (waits (λ (d) (snd (snd (fst (up d))))))
+						(goal (λ (d) (fst (snd (up d))))) (edge (λ (d) (snd (snd (up d))))))
+				(cases* `(Lsyl lfmOneBack (iand ,(behind 0) ,(edge 0)))
+					(open 'anr
+						(list '(y) `(Lsyl lfsPartGoes (iand (iand (iand ,(moves 2) ,(aims 2)) ,(waits 2)) (iand anr ,(snd (goal 2)))))))
+					(note `(Lsyl lfsAtEnd (iand (iand (iand ,(snd (fst (moves 1))) ,(aims 1)) ,(behind 1))
+								,(open (fst 'anr) (list '(a) `(Lsyl lfcBackEnd (iand (La1i mEqId) ,(fst 'anr)))))))
+						(cases* (waits 2)
+							`(Lsyl lfsOwnSteps (iand (iand (Lsyl lfsReadyBehind (iand ,(at 2 1) anr)) ,(goal 3)) ,(edge 3)))
+							`(Lsyl lfsReaches (iand ,(snd (goal 3)) (Lsyl lfsInOwn (Lsyl lfsLooked (iand (iand ,(at 2 1) anr) (iand ,(edge 3) (Lsyl lfpOffNo ,(at 3 1)))))))))))))
+		# so for all
+		(theorem F lfsPartMove ((t z set)) #"lfsPartOf t z -> lfsMove t z"
+			(open 'Lid
+				(list '(x c u k)
+					(note `(iand (iand ,(fst (fst 'anr)) (Lsyl lfsAimOut ,(fst (snd 'anr)))) (iand ,(snd (fst 'anr)) ,(snd (snd 'anr))))
+						`(iand
+							(iand (Lsyl lfsInPart (iand (iand ,(fst (fst (fst (fst 'anr)))) ,(fst (snd 'anr))) (iand ,(snd (fst 'anr)) ,(snd (snd 'anr)))))
+								(exp (Lsyl lfsPartMine (iand (iand (iand ,(snd (fst (fst (fst (snd 'anl))))) ,(snd (fst (snd 'anl)))) ,(snd (snd 'anl))) anr))))
+							(!! iald e (!! iald w (exp (Lsyl lfsPartStep (iand ,(snd 'anl) anr))))))))))
+		(theorem F lfsMoveAll ((X class)) #"sx_ind lfsRule X -> X e. lfsMovers"
+			`(!! sx_indInd2 i y z1 (exp (Lsyl lfsMoverIn (!! iald t (!! iald z (exp
+				(Lsyl (eor lfsOwnMove lfsPartMove) (Lsyl (!! lfsRowOf z1) (iand (iand ,(fst 'anl) (Lsyl (bi1i lfsRowAt) ,(snd 'anl))) anr))))))))))
+		(theorem F lfsMoves1 ((t z set)) #"lfsStands t z -> lfsMove t z" '(Lsyl lfsMoveUse lfsMoveAll))
+		# T goes on as the eager run does, and stands for Z by itself where it does no quiet step
+		(theorem F lfsStep ((t z e w set)) #"(lfsStands t z /\ (lfsHalts e /\ lfmToward e z)) /\ iterEdge t w lfmFree -> lfsAfter e w"
+			`(Lsyl lfsGoesUse (iand (Lsyl anr (Lsyl lfsMoves1 ,(fst 'anl))) (iand ,(snd 'anl) anr))))
+		(theorem F lfsStops ((t z set)) #"lfsStands t z /\ lfsStill t -> lfsOwn t z" '(Lmpd anr (Lsyl anr (Lsyl anl (Lsyl lfsMoves1 anl)))))
 	))
