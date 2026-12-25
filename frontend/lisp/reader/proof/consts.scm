@@ -40,16 +40,16 @@
 		(theorem F lrnOpensNot ((C L K class)) #"(L = K /\ ~ K = lp_c2 lt_c8 sxt_u lm_nil) /\ lr_opensOctets C L -> ~ C = C"
 			`(sylc absurd ,(snd 'anl) ,(tr (sym (fst 'anl)) (snd 'anr))))
 		(theorem F lrnNotOpens ((C L K class)) #"L = K /\ ~ K = lp_c2 lt_c8 sxt_u lm_nil -> ~ lr_opensOctets C L" '(lrnNotOf lrnOpensNot))
-		(theorem F lrnStopConst ((Y T I V L B class) (c l k q y set) (hb #"xSet B") (hv #"xSet V"))
+		(theorem F lrnStopConst ((Y T I V L B class) (c l k q set) (hb #"xSet B") (hv #"xSet V"))
 			(str "((paLT c u80 /\\ ~ lr_inner c) /\\ (l = L /\\ ~ L = lp_c2 lt_c8 sxt_u lm_nil)) /\\ ((lrn_onto L lm_nil B /\\ lr_hashed B V) /\\ lrn_symbol Y I V) -> "
-				"lrnStop Y T c (lr_const l) k mz I q y")
+				"lrnStop Y T c (lr_const l) k mz I q")
 			`(Lsyl (lrnStopPut hv) (iand (orld (iand ,refl ,(snd 'anr)))
-				(Lsyl (!! lhtHeldHeld r1) (iand
+				(!! lrnGoHeldAll y1 (Lsyl (!! lhtHeldHeld r1) (iand
 					(Lsyl (!! lhtStays r1 xSetS (xSetP ,(num-set 19) xSetS) xSetS (xSetP ,(num-set 22) (xSetP (xSetP xSetS ,nil-set) ,hash-set)) xSetS)
 						(iand ,(fst (fst 'anl)) (Lsyl (lhtEndConst xSetS) (iand ,(snd (fst 'anl)) (Lsyl lrnNotOpens ,(snd 'anl))))))
 					(!! opsUse t (La1i hb) (Lsyl (!! lhtRunHeld r1 xSetS) (Lsyl (lrnTurnRun ,nil-set ,hash-set hv) (iand
 						(mpbird (Lsyl lrnOntoC (iand ,(down (fst (snd 'anl))) (iand ,refl anr))) ,(down (fst (fst 'anr))))
-						(Lsyl lrnMadeHash (mpbird (Lsyl lrnHashedC anr) ,(down (snd (fst 'anr))))))))))))))
+						(Lsyl lrnMadeHash (mpbird (Lsyl lrnHashedC anr) ,(down (snd (fst 'anr)))))))))))))))
 
 		# -- The words: number, characters, datum, number of the symbol, the place among the datums of `lr_hashed`
 		(define (form . place) (λ (p) `(orld (orrd (iand ,refl ,(foldr (λ (s p) (list s p)) refl place))))))
@@ -107,8 +107,8 @@
 		(define (value-set n cs) (case n ((19 20) (tset '(7 . 0))) ((21 22) (tset '(1 . 0))) (else (tset (cons 10 (letters (cons 35 cs)))))))
 		(define (add-end u w)
 			(let* ((n (car w)) (cs (string->list (cadr w))) (value (list-ref w 2)) (as (list-ref w 3)) (named (whole (word-of as))) (owns (snd 'anl)))
-				(add-theorem u (cat "lrnConst" n) '((Y T class) (c l w m k q y set))
-					(str "((paLT c u80 /\\ ~ lr_inner c) /\\ lrn_owns Y) /\\ " (statement-of n) " -> lrnStop Y T c (lr_const l) k mz " (number as) " q y")
+				(add-theorem u (cat "lrnConst" n) '((Y T class) (c l w m k q set))
+					(str "((paLT c u80 /\\ ~ lr_inner c) /\\ lrn_owns Y) /\\ " (statement-of n) " -> lrnStop Y T c (lr_const l) k mz " (number as) " q")
 					`(Lsyl (lrnStopConst ,(tset (letters cs)) ,(value-set n cs))
 						(iand (iand ,(fst 'anl) (iand ,(chars-of n cs owns 'anr) (La1i ,(cat "lrnNoOctets" n))))
 							(iand (La1i (iani ,(turned (reverse cs) '()) ,(cat "lrnHashed" n)))

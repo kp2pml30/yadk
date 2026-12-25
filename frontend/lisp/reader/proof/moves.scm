@@ -1,5 +1,4 @@
-# What is open changes in the arena as in the machine: a list is opened, a datum comes into it, and it is closed. O is the state in
-# which the run of the machine ends
+# What is open changes in the arena as in the machine: a list is opened, a datum comes into it, and it is closed
 (define-library (frontend lisp reader proof moves)
 	(import (owl toplevel)
 		(core file)
@@ -72,15 +71,33 @@
 			`(orrd (!! xPut z1 xSetS (!! xPut d1 xSetS (!! xPut l1 xSetS
 				(iand (iand (Lsyl lrnAtC (iand ,refl ,(sym (at 3 1)))) ,(pair refl (pair (sym (at 3 2)) (sym (at 3 3)))))
 					(mpbird (Lsyl lrnLastOfC (iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3)))) ,(up 3))))))))
-		# Y is the state in which a run ends
-		(def F local lrnMoved ((M B Q O L E V K J class) (y set)) wff #"lrn_top M B Q O L E J /\ lhtRun V K lr_none J y")
-		(def F local lrnMoves ((M B Q O L E V K class) (y set) (dummy j set)) wff #"E. j lrnMoved M B Q O L E V K j y")
-		(theorem F lrnMovedC ((M B Q O L E V K J H class) (y set)) #"J = H -> (lrnMoved M B Q O L E V K J y <-> lrnMoved M B Q O L E V K H y)" (proof (by congr)))
-		(theorem F lrnMovesPut ((M B Q O L E V K J class) (y set) (bound j set) (hj #"xSet J")) #"lrnMoved M B Q O L E V K J y -> lrnMoves M B Q O L E V K y"
+		# -- Runs of the machine to any end: one that looks at no octet, one that looks at C, and one that takes C
+		(def F lrn_reaches ((S class) (y set) (dummy s set)) wff #"E. s (s = S /\ io_chain s lr_step y)")
+		(def F lrn_go ((M K N J class) (dummy r y set)) wff #"A. y A. r (lrn_reaches (lr_at3 r N J) y -> lrn_reaches (lr_at3 r M K) y)")
+		(def F lrn_goHeld ((C M K N J class) (dummy r y set)) wff #"A. y A. r (lrn_reaches (lr_at3 (lp_c C r) N J) y -> lrn_reaches (lr_at3 (lp_c C r) M K) y)")
+		(def F lrn_goPath ((C M K N J class) (dummy r y set)) wff #"A. y A. r (lrn_reaches (lr_at3 r N J) y -> lrn_reaches (lr_at3 (lp_c C r) M K) y)")
+		(theorem F lrnGoAt ((M K N J class) (bound y set)) #"lrn_go M K N J -> lhtRun M K N J y" (with-dummies (r1) '(!! eal y)))
+		(theorem F lrnGoHeldAt ((C M K N J class) (bound y set)) #"lrn_goHeld C M K N J -> lhtHeld C M K N J y" (with-dummies (r1) '(!! eal y)))
+		(theorem F lrnGoPathAt ((C M K N J class) (bound y set)) #"lrn_goPath C M K N J -> lhtPath C M K N J y" (with-dummies (r1) '(!! eal y)))
+		(theorem F lrnGoAll ((G wff) (M K N J class) (bound y set) (h #"G -> lhtRun M K N J y")) #"G -> lrn_go M K N J" (with-dummies (r1) '(!! iald y h)))
+		(theorem F lrnGoHeldAll ((G wff) (C M K N J class) (bound y set) (h #"G -> lhtHeld C M K N J y")) #"G -> lrn_goHeld C M K N J" (with-dummies (r1) '(!! iald y h)))
+		(theorem F lrnGoPathAll ((G wff) (C M K N J class) (bound y set) (h #"G -> lhtPath C M K N J y")) #"G -> lrn_goPath C M K N J" (with-dummies (r1) '(!! iald y h)))
+		(define (behind all both first second) `(!! ,all y (Lsyl (!! ,both r) (iand (Lsyl (!! ,first y) anl) (Lsyl (!! ,second y) anr)))))
+		(theorem F pub lrn_goMore ((M K N J O P class) (bound r y set)) #"lrn_go M K N J /\ lrn_go N J O P -> lrn_go M K O P" (behind 'lrnGoAll 'lhtRunRun 'lrnGoAt 'lrnGoAt))
+		(theorem F pub lrn_goHeldMore ((C M K N J O P class) (bound r y set)) #"lrn_goHeld C M K N J /\ lrn_goHeld C N J O P -> lrn_goHeld C M K O P" (behind 'lrnGoHeldAll 'lhtHeldHeld 'lrnGoHeldAt 'lrnGoHeldAt))
+		(theorem F pub lrn_goHeldPath ((C M K N J O P class) (bound r y set)) #"lrn_goHeld C M K N J /\ lrn_goPath C N J O P -> lrn_goPath C M K O P" (behind 'lrnGoPathAll 'lhtHeldPath 'lrnGoHeldAt 'lrnGoPathAt))
+		(theorem F pub lrn_goPathMore ((C M K N J O P class) (bound r y set)) #"lrn_goPath C M K N J /\ lrn_go N J O P -> lrn_goPath C M K O P" (behind 'lrnGoPathAll 'lhtPathRun 'lrnGoPathAt 'lrnGoAt))
+		(theorem F lrnGoHeldOf ((C M K N J class) (bound r y set) (hc #"xSet C")) #"lrn_go M K N J -> lrn_goHeld C M K N J" '(!! lrnGoHeldAll y (Lsyl (!! lhtRunHeld r hc) (!! lrnGoAt y))))
+		(theorem F lrnGoId ((M K class) (bound r y set)) #"lrn_go M K M K" '(ax_mp tru (!! lrnGoAll y (La1i (!! lrnRunId r)))))
+
+		(def F local lrnMoved ((M B Q O L E V K J class)) wff #"lrn_top M B Q O L E J /\ lrn_go V K lr_none J")
+		(def F local lrnMoves ((M B Q O L E V K class) (dummy j set)) wff #"E. j lrnMoved M B Q O L E V K j")
+		(theorem F lrnMovedC ((M B Q O L E V K J H class)) #"J = H -> (lrnMoved M B Q O L E V K J <-> lrnMoved M B Q O L E V K H)" (proof (by congr)))
+		(theorem F lrnMovesPut ((M B Q O L E V K J class) (bound j set) (hj #"xSet J")) #"lrnMoved M B Q O L E V K J -> lrnMoves M B Q O L E V K"
 			'(!! xPut j hj (mpbird (Lsyl lrnMovedC anr) anl)))
 		(theorem F lrnGiveRunC ((V K J N H class) (y set)) #"K = J -> (lhtRun V K N H y <-> lhtRun V J N H y)" (proof (by congr)))
-		(theorem F lrnTakesGiven ((M B Q K class) (o x e d c y set))
-			#"lrn_given M B Q o x e d K /\ ((lrn_slot M B o mz c /\ ~ c = u8) /\ (c = Tb1 u2 -> lrnOctet d)) -> lrnMoves M B Q o (lrn_at B x) e (lr_give d) K y"
+		(theorem F lrnTakesGiven ((M B Q K class) (o x e d c set))
+			#"lrn_given M B Q o x e d K /\ ((lrn_slot M B o mz c /\ ~ c = u8) /\ (c = Tb1 u2 -> lrnOctet d)) -> lrnMoves M B Q o (lrn_at B x) e (lr_give d) K"
 			(open (fst 'anl) (list '(f j) (open (fst (fst 'anr)) (list '(k v a)
 				(let* ((slots (fst 'anr)) (o (fst (fst (snd 'anr)))) (seg (snd (fst (snd 'anr)))) (holds (snd (snd 'anr)))
 						(top (up 2)) (c (snd top)) (c-is `(Lsyl lrnSlotOne (iand ,(fst slots) ,(fst (fst c))))) (outer (snd (fst (at 2 1)))) (k-is (snd (at 2 1))) (node (snd (fst top))))
@@ -90,8 +107,8 @@
 								(Lsyl (lrnTopPut xSetS xSetS ,(tset '(2 d . a)) xSetS) (iand
 									(iand ,(down slots) (iand ,(down o) (Lsyl lrnPartPut (iand ,(down seg) ,(down node)))))
 									(iand (Lsyl anl anr) ,(down outer))))
-								(mpbird (Lsyl lrnGiveRunC ,(down k-is))
-									(Lsyl (!! lhtAlone r1 ,(tset '(23 . d)) (xSetP xSetS xSetS) ,(num-set 0) (xSetP xSetS xSetS)) (Lsyl anr anr)))))))))))))
+								(!! lrnGoAll y1 (mpbird (Lsyl lrnGiveRunC ,(down k-is))
+									(Lsyl (!! lhtAlone r1 ,(tset '(23 . d)) (xSetP xSetS xSetS) ,(num-set 0) (xSetP xSetS xSetS)) (Lsyl anr anr))))))))))))))
 
 		# -- A list is opened: the node E, which is linked to the list O
 		(define joined (λ (body) (open (fst 'anl) (list '(f i) body))))

@@ -142,12 +142,12 @@
 		(theorem F lrnMadeOctets ((t c set)) #"lp_octets t c -> lr_made lt_c8 t (lp_bytes c)"
 			`(orrd (orrd (!! xPut o1 xSetS (!! xPut s1 xSetS (iand (mpbird (Lsyl lhoOctetsC (iand ,(at 2 1) ,(at 2 2))) ,(up 2))
 				(orrd (iand ,refl (iand ,(at 2 1) ,(pair refl (sym (at 2 2))))))))))))
-		(def F local lrnDoneAs ((M N B Q O E K D J class) (y set)) wff #"lrnGiven M N B Q O E D J /\ lhtPath sxt_close lr_none K (lr_give D) J y")
-		(def F local lrnDone ((M N B Q O E K class) (y set) (dummy d j set)) wff #"E. d E. j lrnDoneAs M N B Q O E K d j y")
-		(theorem F lrnDoneC ((M N B Q O E K D J C I class) (y set)) #"D = C /\ J = I -> (lrnDoneAs M N B Q O E K D J y <-> lrnDoneAs M N B Q O E K C I y)" (proof (by congr)))
-		(theorem F lrnDonePut ((M N B Q O E K D class) (j y set) (hd #"xSet D")) #"lrnDoneAs M N B Q O E K D j y -> lrnDone M N B Q O E K y"
+		(def F local lrnDoneAs ((M N B Q O E K D J class)) wff #"lrnGiven M N B Q O E D J /\ lrn_goPath sxt_close lr_none K (lr_give D) J")
+		(def F local lrnDone ((M N B Q O E K class) (dummy d j set)) wff #"E. d E. j lrnDoneAs M N B Q O E K d j")
+		(theorem F lrnDoneC ((M N B Q O E K D J C I class)) #"D = C /\ J = I -> (lrnDoneAs M N B Q O E K D J <-> lrnDoneAs M N B Q O E K C I)" (proof (by congr)))
+		(theorem F lrnDonePut ((M N B Q O E K D class) (j set) (hd #"xSet D")) #"lrnDoneAs M N B Q O E K D j -> lrnDone M N B Q O E K"
 			`(!! xPut d1 hd (!! xPut j1 xSetS (mpbird (Lsyl lrnDoneC (iand ,(at 2 1) ,(at 2 2))) ,(up 2)))))
-		(theorem F lrnDoneOpenC ((M N B Q O E K J class) (y set)) #"K = J -> (lrnDone M N B Q O E K y <-> lrnDone M N B Q O E J y)" (proof (by congr)))
+		(theorem F lrnDoneOpenC ((M N B Q O E K J class)) #"K = J -> (lrnDone M N B Q O E K <-> lrnDone M N B Q O E J)" (proof (by congr)))
 		(define opened '(:steps (by decide lrn_some lrn_each)))
 		(theorem F lrnOpenedList ((f a set)) #"lrn_opens (Tb1 u1) f a -> f = lr_open mz a" opened)
 		(theorem F lrnOpenedOctets ((f a set)) #"lrn_opens (Tb1 u2) f a -> f = lr_open lt_c8 a /\ lrn_each a" opened)
@@ -179,21 +179,21 @@
 			(open '(Lsyl anl anl) (list '(c v a f j) `(mpbird (Lsyl lrnDoneOpenC ,(tr (snd 'anr) (pair is-open refl))) ,@rest))))
 		(define (shut-given w node) `(Lsyl lrnShutGiven (iand (iand (iand ,(down outer) ,(down (not-text w))) ,(down shuts)) ,node)))
 		(define before-node `(iand (iand ,(down nat-o) ,(down (snd slots))) ,(down shuts)))
-		(theorem F lrn_closesList ((M N B Q class) (o l e k y set))
-			#"(lrn_top M B Q o l e k /\ lrn_slot M B o mz (Tb1 u1)) /\ lrn_shuts M N B o e (Tb1 u1) -> lrnDone M N B Q o e k y"
+		(theorem F lrn_closesList ((M N B Q class) (o l e k set))
+			#"(lrn_top M B Q o l e k /\ lrn_slot M B o mz (Tb1 u1)) /\ lrn_shuts M N B o e (Tb1 u1) -> lrnDone M N B Q o e k"
 			(closed-top 3 `(Lsyl lrnOpenedList ,opens)
 				(open `(Lsyl (!! lrnWhole u1) ,part) (list '(t) `(Lsyl (lrnDonePut xSetS) (iand
 					,(shut-given 3 `(Lsyl lrnShutIs3 (iand ,before-node ,(fst 'anr))))
-					(Lsyl (lrnCloseRun ,(tset '((0 0 . a) . j)) ,nil-set ,(num-set 0) xSetS) (iand (iand ,(snd 'anr) (La1i lrnMadeList))
-						(La1i (ax_mp (iani mEqId ,(ne 0 1)) (lhtClose ,(num-set 0) xSetS xSetS)))))))))))
-		(theorem F lrn_closesOctets ((M N B Q class) (o l e k y set))
-			#"(lrn_top M B Q o l e k /\ lrn_slot M B o mz (Tb1 u2)) /\ lrn_shuts M N B o e (Tb1 u2) -> lrnDone M N B Q o e k y"
+					(!! lrnGoPathAll y1 (Lsyl (lrnCloseRun ,(tset '((0 0 . a) . j)) ,nil-set ,(num-set 0) xSetS) (iand (iand ,(snd 'anr) (La1i lrnMadeList))
+						(La1i (ax_mp (iani mEqId ,(ne 0 1)) (lhtClose ,(num-set 0) xSetS xSetS))))))))))))
+		(theorem F lrn_closesOctets ((M N B Q class) (o l e k set))
+			#"(lrn_top M B Q o l e k /\ lrn_slot M B o mz (Tb1 u2)) /\ lrn_shuts M N B o e (Tb1 u2) -> lrnDone M N B Q o e k"
 			(closed-top 5 `(Lsyl anl (Lsyl lrnOpenedOctets ,opens))
 				(open `(Lsyl (!! lrnWhole u1) ,part) (list '(t)
 					(open `(Lsyl (!! lrnOctetsPlain b) (iand ,(snd 'anr) (Lsyl anr (Lsyl lrnOpenedOctets ,(down opens))))) (list '(b)
 						`(Lsyl (lrnDonePut ,(tset '(4 . b))) (iand
 							(Lsyl lrnShutGiven (iand (iand (iand ,(downs 2 outer) ,(downs 2 (not-text 5))) ,(downs 2 shuts))
 								(Lsyl lrnShutOctets (iand ,(down before-node) (iand anr ,(fst (at 2 1)))))))
-							(Lsyl (lrnCloseRun ,(tset '((0 56 . a) . j)) ,nil-set ,(num-set 56) ,(tset '(4 . b))) (iand (iand ,(snd (at 2 1)) (Lsyl lrnMadeOctets anr))
-								(La1i (ax_mp (iani mEqId ,(ne 56 1)) (lhtClose ,(num-set 56) xSetS xSetS)))))))))))))
+							(!! lrnGoPathAll y1 (Lsyl (lrnCloseRun ,(tset '((0 56 . a) . j)) ,nil-set ,(num-set 56) ,(tset '(4 . b))) (iand (iand ,(snd (at 2 1)) (Lsyl lrnMadeOctets anr))
+								(La1i (ax_mp (iani mEqId ,(ne 56 1)) (lhtClose ,(num-set 56) xSetS xSetS))))))))))))))
 ))

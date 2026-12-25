@@ -35,14 +35,14 @@
 		(define (ends-by n nat-c p) `(Lsyl lrn_ends (iand (iand ,nat-c (La1i ,(nat n))) (iand ,p (La1i ,(lt n 4))))))
 
 		# -- The octet C is taken: the token becomes that of the row R, and what is open J
-		(def F local lrnWent ((T P R G N S W C X K Z J class) (y set)) wff #"lrn_token T P R G N S W Z /\ lhtPath C X K Z J y")
-		(def F local lrnGoes ((T P R G N S W C X K J class) (y set) (dummy z set)) wff #"E. z lrnWent T P R G N S W C X K z J y")
-		(theorem F lrnWentC ((T P R G N S W C X K Z J Y class) (y set)) #"Z = Y -> (lrnWent T P R G N S W C X K Z J y <-> lrnWent T P R G N S W C X K Y J y)" (proof (by congr)))
-		(theorem F lrnGoesPut ((T P R G N S W C X K Z J class) (y set) (hz #"xSet Z")) #"lrnWent T P R G N S W C X K Z J y -> lrnGoes T P R G N S W C X K J y"
+		(def F local lrnWent ((T P R G N S W C X K Z J class)) wff #"lrn_token T P R G N S W Z /\ lrn_goPath C X K Z J")
+		(def F local lrnGoes ((T P R G N S W C X K J class) (dummy z set)) wff #"E. z lrnWent T P R G N S W C X K z J")
+		(theorem F lrnWentC ((T P R G N S W C X K Z J Y class)) #"Z = Y -> (lrnWent T P R G N S W C X K Z J <-> lrnWent T P R G N S W C X K Y J)" (proof (by congr)))
+		(theorem F lrnGoesPut ((T P R G N S W C X K Z J class) (hz #"xSet Z")) #"lrnWent T P R G N S W C X K Z J -> lrnGoes T P R G N S W C X K J"
 			'(!! xPut z1 hz (mpbird (Lsyl lrnWentC anr) anl)))
 		# from what is the token M to N, with J open
 		(define (goes m n j token ascii take)
-			`(Lsyl (lrnGoesPut ,n) (iand ,token (Lsyl (!! lhtTakes r1 xSetS ,m xSetS ,n ,j) (iand ,ascii ,take)))))
+			`(Lsyl (lrnGoesPut ,n) (iand ,token (!! lrnGoPathAll y1 (Lsyl (!! lhtTakes r1 xSetS ,m xSetS ,n ,j) (iand ,ascii ,take))))))
 		(define (goes-stay m n token ascii take) (goes m n 'xSetS token ascii take))
 		(define (plain-token r) `(Lsyl ,(cat "lrnTokenPut" r) ,refl))
 		(define (token r p) `(Lsyl ,(cat "lrnTokenPut" r) ,p))
@@ -50,16 +50,16 @@
 		# TAKE for the token X of the arena, which is M by P, and N by Q
 		(define (taking p q take) `(mpbird (Lsyl lhtTakeC (iand ,refl (iand ,p (iand ,refl (iand ,q ,refl))))) ,take))
 		(define goes-to
-			(λ (row p fields m j) (str "lrnGoes T " p " " (number row) " " fields " c " m " k " j " y")))
+			(λ (row p fields m j) (str "lrnGoes T " p " " (number row) " " fields " c " m " k " j)))
 		(define nat-c (fst 'anl))
 		(define nat-kind #"(pNat c /\ lrn_class c ")
 
 		# -- 0: nothing
-		(theorem F lrnAt0White ((T P G N S W class) (c r k y set))
+		(theorem F lrnAt0White ((T P G N S W class) (c r k set))
 			(str #"(pNat c /\ pNat r) /\ (lrn_class c r /\ paLT r u2) -> " (goes-to 0 "P" "G N S W" "lr_none" "k"))
 			(goes-stay none-set none-set (plain-token 0) '(Lsyl anr lrn_white) '(Lsyl lhtWhite (Lsyl anl lrn_white))))
 		(define (at0 u name n row out-set j j-set take)
-			(add-theorem u name '((T P G N S W class) (c k y set)) (str nat-kind (number n) ") -> " (goes-to row "P" "G N S W" "lr_none" j))
+			(add-theorem u name '((T P G N S W class) (c k set)) (str nat-kind (number n) ") -> " (goes-to row "P" "G N S W" "lr_none" j))
 				(goes none-set out-set j-set (plain-token row) (is-number (list-ref '(0 0 40 0 0 0 0 35 39 46 34) n) (kind n 'anr)) `(Lsyl ,take ,(kind n 'anr)))))
 		(define F (at0 F 'lrnAt0Open 2 0 none-set "(pr (lr_open mz lm_nil) k)" `(xSetP ,(tset '(0 0 0 . 0)) xSetS) 'lhtOpen))
 		(define F (at0 F 'lrnAt0Hash 7 2 (tset '(8 . 0)) "k" 'xSetS 'lhtHash))
@@ -78,7 +78,7 @@
 		(define digit-small `(Lsyl lrnDigitSmall (iand ,decimal anr)))
 		(define digit-ascii `(Lsyl lrnDecimalAscii (iand ,nat-c ,decimal)))
 		(theorem F lrnPlusSigned () #"lrn_signed mz sxt_plus" `(ax_mp tru (orld (iand ,refl ,refl))))
-		(theorem F lrnAt0Digit ((T P G W class) (c d k y set)) (str nat-kind "u4) /\\ " digit " -> " (goes-to 6 "P" "G d mz W" "lr_none" "k"))
+		(theorem F lrnAt0Digit ((T P G W class) (c d k set)) (str nat-kind "u4) /\\ " digit " -> " (goes-to 6 "P" "G d mz W" "lr_none" "k"))
 			(goes-stay none-set (tagged 2 `(xSetP ,(num-set 43) xSetS)) (token 6 `(Lsyl (lrnNumFrom ,(num-set 43)) (iand (La1i lrnPlusSigned) (iand ,(fst 'anr) ,digit-small))))
 				digit-ascii `(Lsyl (lhtDigit xSetS) ,digit-is)))
 
@@ -104,10 +104,10 @@
 		(define (char-set l) (tset `(2 (8 . c) . ,l)))
 		(define one-char (tset '(2 (8 . c) 0 . 0)))
 		(define word-set (λ (l) (tagged 5 l)))
-		(theorem F lrnAt0Sign ((T P G N S class) (c w k y set)) (str nat-kind #"(Tb1 u2)) /\ (lrn_signed S c /\ lrn_four mz c w) -> " (goes-to 5 "P" "G N S w" "lr_none" "k"))
+		(theorem F lrnAt0Sign ((T P G N S class) (c w k set)) (str nat-kind #"(Tb1 u2)) /\ (lrn_signed S c /\ lrn_four mz c w) -> " (goes-to 5 "P" "G N S w" "lr_none" "k"))
 			(goes-stay none-set (tagged 1 'xSetS) (token 5 `(Lsyl lrnSignPut (iand ,(fst 'anr) (Lsyl lrnSpellsOne ,(snd 'anr)))))
 				`(Lsyl lrnSignAscii ,(kind 5 (snd 'anl))) `(Lsyl lhtSign ,(kind 5 (snd 'anl)))))
-		(theorem F lrnAt0Word ((T P G N S class) (c w k y set)) (str nat-kind #"(Tb0 (Tb1 u1))) /\ lrn_four mz c w -> " (goes-to 7 "P" "G N S w" "lr_none" "k"))
+		(theorem F lrnAt0Word ((T P G N S class) (c w k set)) (str nat-kind #"(Tb0 (Tb1 u1))) /\ lrn_four mz c w -> " (goes-to 7 "P" "G N S w" "lr_none" "k"))
 			(let ((fine `(Lsyl lrnLetterFine (iand ,nat-c ,(kind 6 (snd 'anl))))))
 				(goes-stay none-set (word-set one-char) (token 7 `(Lsyl (lrnWordPut ,one-char) (iand (Lsyl lrnSpellsOne anr) (Lsyl lrnPlainOne
 							(Lsyl lrnLetterlyWord (iand ,nat-c ,(kind 6 (snd 'anl))))))))
@@ -115,23 +115,23 @@
 
 		(theorem F lrnNoneOver ((g set)) #"pNat g -> ms g = pAdd (ms g) mz" (proof (by lia)))
 		# a string: G is the place of its "
-		(theorem F lrnAt0String ((T N S W class) (c g k y set)) (str nat-kind #"(Tb0 (Tb1 u2))) /\ pNat g -> " (goes-to 8 "(ms g)" "g N S W" "lr_none" "k"))
+		(theorem F lrnAt0String ((T N S W class) (c g k set)) (str nat-kind #"(Tb0 (Tb1 u2))) /\ pNat g -> " (goes-to 8 "(ms g)" "g N S W" "lr_none" "k"))
 			(goes-stay none-set (text-set nil-set)
 				(token 8 `(Lsyl (lrnQuotedPut ,nil-set ,none-set) (iand (iand (La1i ,(nat 0)) (Lsyl lrnNoneOver anr)) (La1i lrn_runNone))))
 				(is-number 34 (kind 10 (snd 'anl))) `(Lsyl lhtDouble ,(kind 10 (snd 'anl)))))
 
 		# -- 1: a comment
 		(define line-set (tset '(9 . 0)))
-		(theorem F lrnAt1Line ((T P G N S W class) (c k y set)) (str nat-kind "mz) -> " (goes-to 0 "P" "G N S W" "lr_line" "k"))
+		(theorem F lrnAt1Line ((T P G N S W class) (c k set)) (str nat-kind "mz) -> " (goes-to 0 "P" "G N S W" "lr_line" "k"))
 			(goes-stay line-set none-set (plain-token 0) (snd (ends-by 0 'anl 'anr)) `(Lsyl lhtLineEnd ,(kind 0 'anr))))
-		(theorem F lrnAt1More ((T P G N S W class) (c r k y set)) (str #"((pNat c /\ lrn_class c r) /\ ~ r = mz) /\ paLT c u80 -> " (goes-to 1 "P" "G N S W" "lr_line" "k"))
+		(theorem F lrnAt1More ((T P G N S W class) (c r k set)) (str #"((pNat c /\ lrn_class c r) /\ ~ r = mz) /\ paLT c u80 -> " (goes-to 1 "P" "G N S W" "lr_line" "k"))
 			(goes-stay line-set line-set (plain-token 1) 'anr '(Lsyl lhtLineMore (Lsyl lrn_notLine anl))))
 
 		# -- 2: behind #
 		(define hash-set (tset '(8 . 0)))
-		(theorem F lrnAt2Line ((T P G N S W class) (c k y set)) (str nat-kind "mz) -> " (goes-to 0 "P" "G N S W" "lr_hash" "k"))
+		(theorem F lrnAt2Line ((T P G N S W class) (c k set)) (str nat-kind "mz) -> " (goes-to 0 "P" "G N S W" "lr_hash" "k"))
 			(goes-stay hash-set none-set (plain-token 0) (snd (ends-by 0 'anl 'anr)) `(Lsyl lhtHashLine ,(kind 0 'anr))))
-		(theorem F lrnAt2Space ((T P G N S W class) (c k y set)) (str "c = sxt_space -> " (goes-to 1 "P" "G N S W" "lr_hash" "k"))
+		(theorem F lrnAt2Space ((T P G N S W class) (c k set)) (str "c = sxt_space -> " (goes-to 1 "P" "G N S W" "lr_hash" "k"))
 			(goes-stay hash-set line-set (plain-token 1) (is-number 32 'Lid) '(Lsyl lhtHashSpace Lid)))
 		(theorem F lrnSmallAscii ((c set)) #"pNat c /\ sxt_from sxt_a c sxt_z -> paLT c u80" (proof (by lia :cert ((1 1)))))
 		(theorem F lrnBehindMoreIs ((X H L M class) (hx #"xSet X") (hl #"xSet L") (hm #"xSet M")) #"lrn_behind H L M -> lrn_behind H (lm_pair X L) (lm_pair X M)"
@@ -143,7 +143,7 @@
 				(mpbid (Lsyl lrnBehindFromC anr) (La1i lrn_behindNone))))))
 		(theorem F lrnBehindFirst ((c set)) #"lrn_behind sxt_hash (lp_c c lm_nil) (lp_c2 c sxt_hash lm_nil)"
 			`(ax_mp lrnBehindHash (lrnBehindMoreIs ,(tset '(8 . c)) ,nil-set ,(tset '(2 (8 . 35) 0 . 0)))))
-		(theorem F lrnAt2Letter ((T P G N S class) (c v w k y set))
+		(theorem F lrnAt2Letter ((T P G N S class) (c v w k set))
 			(str #"(pNat c /\ sxt_from sxt_a c sxt_z) /\ (lrn_four mz sxt_hash v /\ lrn_four v c w) -> " (goes-to 4 "P" "G N S w" "lr_hash" "k"))
 			(goes-stay hash-set (tagged 19 one-char)
 				(token 4 `(Lsyl (lrnConstPut ,one-char ,(tset '(2 (8 . c) 2 (8 . 35) 0 . 0))) (iand
@@ -152,12 +152,12 @@
 
 		# -- 3: behind a dot, whose end the machine sees before the octet
 		(define ends #"((pNat c /\ pNat r) /\ (lrn_class c r /\ paLT r u4))")
-		(theorem F lrnAt3End ((M B Q O L E class) (c r k a j y set))
-			(str ends #" /\ lrn_pointed M B Q O L E k a j -> lrn_top M B Q O L E (pr (lr_tail a) j) /\ lhtHeld c lr_dot k lr_none (pr (lr_tail a) j) y")
-			`(iand ,(snd 'anr) ,(open (snd (fst 'anr)) (list '(d l)
+		(theorem F lrnAt3End ((M B Q O L E class) (c r k a j set))
+			(str ends #" /\ lrn_pointed M B Q O L E k a j -> lrn_top M B Q O L E (pr (lr_tail a) j) /\ lrn_goHeld c lr_dot k lr_none (pr (lr_tail a) j)")
+			`(iand ,(snd 'anr) (!! lrnGoHeldAll y1 ,(open (snd (fst 'anr)) (list '(d l)
 				`(Lsyl (!! lhtStays r1 xSetS ,(tset '(6 . 0)) xSetS ,none-set (xSetP ,(tagged 1 'xSetS) xSetS)) (iand ,(down '(Lsyl anr (Lsyl lrn_ends anl)))
 					(mpbird (Lsyl lhtStayC (iand ,refl (iand ,refl (iand ,(down (fst (fst 'anr))) (iand ,refl ,refl)))))
-						(Lsyl (lhtEndDot xSetS xSetS xSetS) (iand ,(down '(Lsyl anl (Lsyl lrn_ends anl))) anr)))))))))
+						(Lsyl (lhtEndDot xSetS xSetS xSetS) (iand ,(down '(Lsyl anl (Lsyl lrn_ends anl))) anr))))))))))
 
 		# -- 4 to 8: the token of the arena is X
 		(define (token-is row p fields) (str "lrn_token T " p " " (number row) " " fields " x"))
@@ -167,7 +167,7 @@
 		(define (on-ascii p) (fst (snd `(Lsyl lrn_goesOn ,p))))
 		(define (more-set l) (tset `(2 (8 . c) . ,l)))
 		(define given (up 1))
-		(theorem F lrnAt4More ((T P G N S A H O I class) (c r w v x k y set))
+		(theorem F lrnAt4More ((T P G N S A H O I class) (c r w v x k set))
 			(str "(" (token-is 4 "P" "G N S w") #" /\ lrn_four w c v) /\ " on " -> " (goes-to 4 "A" "H O I v" "x" "k"))
 			(open `(Lsyl lrnTokenOf4 ,(fst 'anl)) (list '(l m)
 				(goes-stay 'xSetS (tagged 19 (more-set 'l))
@@ -178,14 +178,14 @@
 		(theorem F lrnLetterlySigns () #"lrn_letterly sxt_plus /\ lrn_letterly sxt_minus" (proof (by ground)))
 		(theorem F lrnSignLetterly ((S class) (s set)) #"lrn_signed S s -> lrn_letterly s"
 			(cases* '(Lsyl lrnSignedOf Lid) `(mpbird (Lsyl lrnLetterlyC anr) (La1i (ax_mp lrnLetterlySigns anl))) `(mpbird (Lsyl lrnLetterlyC anr) (La1i (ax_mp lrnLetterlySigns anr)))))
-		(theorem F lrnAt5Digit ((T P G N S W A H V class) (c d x k y set))
+		(theorem F lrnAt5Digit ((T P G N S W A H V class) (c d x k set))
 			(str "(" nat-kind #"u4) /\ " digit #") /\ " (token-is 5 "P" "G N S W") " -> " (goes-to 6 "A" "H d S V" "x" "k"))
 			(open '(Lsyl lrnTokenOf5 anr) (list '(s)
 				(let ((sub (λ (p) `(Lsyl (Lsyl ,p anl) anl))))
 					(goes-stay 'xSetS (tagged 2 '(xSetP xSetS xSetS))
 						(token 6 `(Lsyl lrnNumPut (iand ,(fst (snd 'anr)) (iand ,(sub (fst 'anr)) ,(sub digit-small)))))
 						(sub digit-ascii) (taking (fst 'anr) refl `(Lsyl (lhtSignDigit xSetS xSetS) ,(sub digit-is))))))))
-		(theorem F lrnAt5Word ((T P G N S A H O I class) (c r w v x k y set))
+		(theorem F lrnAt5Word ((T P G N S A H O I class) (c r w v x k set))
 			(str "(" (token-is 5 "P" "G N S w") #" /\ lrn_four w c v) /\ (" on #" /\ ~ r = u4) -> " (goes-to 7 "A" "H O I v" "x" "k"))
 			(open `(Lsyl lrnTokenOf5 ,(fst 'anl)) (list '(s)
 				(let ((goes-on (fst (snd given))) (one (tset '(2 (8 . s) 0 . 0))) (two (tset '(2 (8 . c) 2 (8 . s) 0 . 0))))
@@ -195,7 +195,7 @@
 							(Lsyl (lrnPlainMoreIs ,one) (iand ,(on-letterly goes-on) (Lsyl lrnPlainOne (Lsyl lrnSignLetterly ,(fst (snd 'anr)))))))))
 						(on-ascii goes-on)
 						(taking (fst 'anr) refl `(Lsyl (lhtSignWord xSetS) (iand ,(on-inner goes-on) (mpd ,(snd (snd given)) ,(snd (snd `(Lsyl lrn_goesOn ,goes-on))))))))))))
-		(theorem F lrnAt6More ((T P G N S W A H V class) (c d m x k y set))
+		(theorem F lrnAt6More ((T P G N S W A H V class) (c d m x k set))
 			(str "((" nat-kind #"u4) /\ " digit #") /\ (m = pAdd (pMul lr_ten N) d /\ (pNat m /\ ~ paLT u20000000 m))) /\ " (token-is 6 "P" "G N S W") " -> "
 				(goes-to 6 "A" "H m S V" "x" "k"))
 			(open '(Lsyl lrnTokenOf6 anr) (list '(s n)
@@ -205,7 +205,7 @@
 						(sub digit-ascii)
 						(taking (fst (fst 'anr)) (pair refl (pair refl (tr (fst m) `(Lsyl lhtMoreC (iand ,(snd (fst 'anr)) ,refl)))))
 							`(Lsyl (lhtNumber xSetS xSetS xSetS) ,(sub digit-is))))))))
-		(theorem F lrnAt7More ((T P G N S A H O I class) (c r w v x k y set))
+		(theorem F lrnAt7More ((T P G N S A H O I class) (c r w v x k set))
 			(str "(" (token-is 7 "P" "G N S w") #" /\ lrn_four w c v) /\ " on " -> " (goes-to 7 "A" "H O I v" "x" "k"))
 			(open `(Lsyl lrnTokenOf7 ,(fst 'anl)) (list '(l)
 				(goes-stay 'xSetS (word-set (more-set 'l))
@@ -214,7 +214,7 @@
 					(on-ascii (snd given))
 					(taking (fst 'anr) refl `(Lsyl (lhtWordMore xSetS) (iand ,(on-inner (snd given)) (Lsyl (ax_mp anr con3) (Lsyl anr (Lsyl lrn_plainNames ,(snd (snd 'anr))))))))))))
 		(theorem F lrnPlaceMore ((G p n k set)) #"(pNat G /\ pNat n) /\ (p = pAdd (ms G) n /\ k = ms n) -> pNat k /\ ms p = pAdd (ms G) k" (proof (by lia :cert (#false ((1 -1) (0 1))))))
-		(theorem F lrnAt8More ((T N S W O I V class) (c g p x k y set))
+		(theorem F lrnAt8More ((T N S W O I V class) (c g p x k set))
 			(str "((pNat g /\\ " (token-is 8 "p" "g N S W") #") /\ (pr p c e. T /\ pNat c)) /\ (paLT c u80 /\ (~ c = lr_double /\ ~ c = lr_escapes)) -> "
 				(goes-to 8 "(ms p)" "g O I V" "x" "k"))
 			(open `(Lsyl lrnTokenOf8 ,(snd (fst 'anl))) (list '(l n)
@@ -227,11 +227,11 @@
 							ascii (taking is refl `(Lsyl (lhtTextMore xSetS) ,(snd (snd (up 2)))))))))))
 
 		# -- The ends of 4 to 8. V is the number of the word, or the value of the leaf
-		(theorem F lrnStopFromC ((Y T C M X J K V Q class) (y set)) #"M = X -> (lrnStop Y T C M J K V Q y <-> lrnStop Y T C X J K V Q y)" (proof (by congr)))
+		(theorem F lrnStopFromC ((Y T C M X J K V Q class)) #"M = X -> (lrnStop Y T C M J K V Q <-> lrnStop Y T C X J K V Q)" (proof (by congr)))
 		(define (stops is p) `(mpbird (Lsyl lrnStopFromC ,is) ,p))
 		(define (ends-at p) `(iand (Lsyl anr (Lsyl lrn_ends ,p)) (Lsyl anl (Lsyl lrn_ends ,p))))
-		(theorem F lrnAt5End ((Y T P G N S class) (c r w v x k q y set))
-			(str "(" (token-is 5 "P" "G N S w") #" /\ pr w v e. Y) /\ " ends " -> lrnStop Y T c x k mz v q y")
+		(theorem F lrnAt5End ((Y T P G N S class) (c r w v x k q set))
+			(str "(" (token-is 5 "P" "G N S w") #" /\ pr w v e. Y) /\ " ends " -> lrnStop Y T c x k mz v q")
 			(open `(Lsyl lrnTokenOf5 ,(fst 'anl)) (list '(s)
 				(stops (fst 'anr) `(Lsyl lrnEndsSign (iand (iand ,(ends-at (snd given)) (Lsyl lrnSignedOf ,(fst (snd 'anr)))) (iand ,(snd (fst given)) ,(snd (snd 'anr)))))))))
 		(theorem F lrnWordOfC ((S C N V class)) #"S = C -> (lrn_wordOf S N V <-> lrn_wordOf C N V)" (proof (by congr)))
@@ -243,23 +243,23 @@
 					(cases* (down 'anr) `(mpbird (Lsyl lrnWordOfC (Lsyl anr anr)) ,(down (snd 'anr))) (clash (down (fst 'anr)) (fst 'anr)))
 					(cases* (down 'anr) (clash (fst 'anr) (down (fst 'anr))) `(mpbird (Lsyl lrnWordOfC (Lsyl anr anr)) ,(down (snd 'anr)))))))
 		(theorem F lrnWordNumberC ((S N M V class)) #"N = M -> (lrn_wordOf S N V <-> lrn_wordOf S M V)" (proof (by congr)))
-		(theorem F lrnAt6End ((Y T P G N S W class) (c r v x k q y set) (bound d m set))
-			(str "(" (token-is 6 "P" "G N S W") #" /\ lrnWorth S N v) /\ " ends " -> lrnStop Y T c x k u1 v q y")
+		(theorem F lrnAt6End ((Y T P G N S W class) (c r v x k q set) (bound d m set))
+			(str "(" (token-is 6 "P" "G N S W") #" /\ lrnWorth S N v) /\ " ends " -> lrnStop Y T c x k u1 v q")
 			(open `(Lsyl lrnTokenOf6 ,(fst 'anl)) (list '(s n)
 				(stops (fst (fst 'anr)) `(Lsyl (!! lrnEndsNumber d m) (iand (iand ,(ends-at (snd given)) ,(fst (snd (snd 'anr))))
 					(mpbid (Lsyl lrnWordNumberC ,(snd (fst 'anr))) (Lsyl lrnWorthOf (iand ,(snd (fst given)) ,(fst (snd 'anr)))))))))))
-		(theorem F lrnAt7End ((Y T P G N S class) (c r w v x k q y set) (bound t set))
+		(theorem F lrnAt7End ((Y T P G N S class) (c r w v x k q set) (bound t set))
 			(str "((" (token-is 7 "P" "G N S w") #" /\ pr w v e. Y) /\ (lrn_owns Y /\ "
-				#"(paLT v (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u1))))) \/ paLT (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1))))) v))) /\ " ends " -> lrnStop Y T c x k mz v q y")
+				#"(paLT v (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u1))))) \/ paLT (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1))))) v))) /\ " ends " -> lrnStop Y T c x k mz v q")
 			(open `(Lsyl lrnTokenOf7 ,(fst (fst 'anl))) (list '(l)
 				(let ((named `(iand ,(snd (fst (fst given))) ,(fst (snd 'anr)))))
 					(stops (fst 'anr) `(Lsyl (!! lrnEndsWord t) (iand (iand ,(ends-at (snd given))
 						(iand ,(snd (snd 'anr)) (Lsyl lrn_noUnit (iand ,(snd (fst given)) ,named)))) ,named)))))))
 		(theorem F lrnSameLength ((G p n v set)) #"(pNat G /\ (pNat n /\ pNat v)) /\ (p = pAdd (ms G) n /\ p = pAdd (ms G) v) -> n = v" (proof (by lia :cert ((1 1) (0 -1)))))
-		(def F local lrnQuoteStop ((Y T C X V Q K D class) (y set)) wff #"lrn_leafy Y T u2 V Q D /\ lhtPath C X K (lr_give D) K y")
-		(theorem F lrnQuoteStopC ((Y T C X V Q K D Z W E class) (y set)) #"X = Z /\ (V = W /\ D = E) -> (lrnQuoteStop Y T C X V Q K D y <-> lrnQuoteStop Y T C Z W Q K E y)" (proof (by congr)))
-		(theorem F lrnAt8End ((Y T N S W class) (c g p v x k y set) (bound t s d e set))
-			(str "((pNat g /\\ " (token-is 8 "p" "g N S W") #") /\ (pNat v /\ p = pAdd (ms g) v)) /\ c = lr_double -> E. d lrnQuoteStop Y T c x v g k d y")
+		(def F local lrnQuoteStop ((Y T C X V Q K D class)) wff #"lrn_leafy Y T u2 V Q D /\ lrn_goPath C X K (lr_give D) K")
+		(theorem F lrnQuoteStopC ((Y T C X V Q K D Z W E class)) #"X = Z /\ (V = W /\ D = E) -> (lrnQuoteStop Y T C X V Q K D <-> lrnQuoteStop Y T C Z W Q K E)" (proof (by congr)))
+		(theorem F lrnAt8End ((Y T N S W class) (c g p v x k set) (bound t s d e set))
+			(str "((pNat g /\\ " (token-is 8 "p" "g N S W") #") /\ (pNat v /\ p = pAdd (ms g) v)) /\ c = lr_double -> E. d lrnQuoteStop Y T c x v g k d")
 			(open `(Lsyl lrnTokenOf8 ,(snd (fst 'anl))) (list '(l n)
 				(let* ((is (fst 'anr)) (v (snd (fst given)))
 						(same `(Lsyl lrnSameLength (iand (iand ,(fst (fst (fst given))) (iand ,(fst (snd is)) ,(fst v))) (iand ,(snd (snd is)) ,(snd v))))))
@@ -326,13 +326,13 @@
 
 		# the own words behind #
 		(define (add-const u n as)
-			(add-theorem u (cat "lrnAt4End" n) '((Y T P G N S class) (c r w x k q y set))
-				(str "((" (token-is 4 "P" "G N S w") " /\\ pr w " (number n) " e. Y) /\\ lrn_owns Y) /\\ " ends " -> lrnStop Y T c x k mz " (number as) " q y")
+			(add-theorem u (cat "lrnAt4End" n) '((Y T P G N S class) (c r w x k q set))
+				(str "((" (token-is 4 "P" "G N S w") " /\\ pr w " (number n) " e. Y) /\\ lrn_owns Y) /\\ " ends " -> lrnStop Y T c x k mz " (number as) " q")
 				(open `(Lsyl lrnTokenOf4 ,(fst (fst 'anl))) (list '(l m)
 					(stops (fst 'anr) `(Lsyl ,(cat "lrnConst" n) (iand (iand ,(ends-at (snd given)) ,(snd (fst given)))
 						(iand (iand ,(snd (fst (fst given))) ,(fst (snd 'anr))) ,(snd (snd 'anr))))))))))
 		(define F (fold (λ (u n) (add-const u n (case n ((20) 19) ((22) 21) (else n)))) F (iota 13 1 23)))
-		(theorem F lrnAt4Octets ((Y T P G N S A H O I W class) (c w x k y set))
+		(theorem F lrnAt4Octets ((Y T P G N S A H O I W class) (c w x k set))
 			(str "((" (token-is 4 "P" "G N S w") " /\\ pr w " (number 23) #" e. Y) /\ lrn_owns Y) /\ (pNat c /\ lrn_class c u2) -> "
 				(goes-to 0 "A" "H O I W" "x" "(pr (lr_open lt_c8 lm_nil) k)"))
 			(open `(Lsyl lrnTokenOf4 ,(fst (fst 'anl))) (list '(l m)

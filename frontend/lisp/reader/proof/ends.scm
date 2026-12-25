@@ -70,23 +70,23 @@
 			`(!! xPut w1 hw (!! xPut l1 hl (iand (iand (mpbird (Lsyl lrnWordInC ,(at 2 1)) ,(fst (fst (up 2))))
 					(mpbird (Lsyl lrnSpellsC (iand ,(at 2 1) ,(at 2 2))) ,(snd (fst (up 2)))))
 				(mpbird (Lsyl lrnNamedC (iand ,(at 2 2) ,refl)) ,(snd (up 2)))))))
-		(def F local lrnStopAt ((Y T C M J K V Q D class) (y set)) wff #"lrn_leafy Y T K V Q D /\ lhtHeld C M J (lr_give D) J y")
-		(def F local lrnStop ((Y T C M J K V Q class) (y set) (dummy d set)) wff #"E. d lrnStopAt Y T C M J K V Q d y")
-		(theorem F lrnStopAtC ((Y T C M J K V Q D E class) (y set)) #"D = E -> (lrnStopAt Y T C M J K V Q D y <-> lrnStopAt Y T C M J K V Q E y)" (proof (by congr)))
-		(theorem F lrnStopPut ((Y T C M J K V Q D class) (y set) (hd #"xSet D")) #"lrnStopAt Y T C M J K V Q D y -> lrnStop Y T C M J K V Q y"
+		(def F local lrnStopAt ((Y T C M J K V Q D class)) wff #"lrn_leafy Y T K V Q D /\ lrn_goHeld C M J (lr_give D) J")
+		(def F local lrnStop ((Y T C M J K V Q class) (dummy d set)) wff #"E. d lrnStopAt Y T C M J K V Q d")
+		(theorem F lrnStopAtC ((Y T C M J K V Q D E class)) #"D = E -> (lrnStopAt Y T C M J K V Q D <-> lrnStopAt Y T C M J K V Q E)" (proof (by congr)))
+		(theorem F lrnStopPut ((Y T C M J K V Q D class) (hd #"xSet D")) #"lrnStopAt Y T C M J K V Q D -> lrnStop Y T C M J K V Q"
 			'(!! xPut d1 hd (mpbird (Lsyl lrnStopAtC anr) anl)))
 		(define here #"((paLT c u80 /\ ~ lr_inner c) /\ ")
 		(define ascii (fst (fst 'anl)))
 		(define not-inner (snd (fst 'anl)))
-		(define (held m n end) `(Lsyl (!! lhtStays r1 xSetS ,m xSetS ,n xSetS) (iand ,ascii ,end)))
+		(define (held m n end) `(!! lrnGoHeldAll y1 (Lsyl (!! lhtStays r1 xSetS ,m xSetS ,n xSetS) (iand ,ascii ,end))))
 		(theorem F lrnOneOnto ((s set)) #"lrn_onto (lp_c s lm_nil) lm_nil (lp_c s lm_nil)"
 			`(ax_mp tru (!! opsUse d (La1i ,nil-set) (!! opsUse t (La1i ,(tset '(2 (8 . s) 0 . 0))) (!! opsUse a (La1i ,nil-set)
 				(mpbid (Lsyl lrnOntoC (iand ,(pair refl (pair refl (at 3 3))) (iand ,(at 3 1) ,(at 3 2)))) (Lsyl lrnNatMore
 					(mpbird (Lsyl lrnOntoC (iand ,(at 3 3) (iand ,(tr (pair refl (pair refl (at 3 1))) (sym (at 3 2))) ,refl))) (La1i lrn_ontoNil)))))))))
 		(theorem F lrnSignTrue ((s set)) #"lp_c s lm_nil = lrn_true -> ~ s = s" (proof (by decide)))
 		(theorem F lrnSignFalse ((s set)) #"lp_c s lm_nil = lrn_false -> ~ s = s" (proof (by decide)))
-		(theorem F lrnEndsSign ((Y T class) (c s w v q k y set))
-			(str here #"(s = sxt_plus \/ s = sxt_minus)) /\ (pr w v e. Y /\ lrn_spells mz w (lp_c s lm_nil)) -> lrnStop Y T c (lr_sign s) k mz v q y")
+		(theorem F lrnEndsSign ((Y T class) (c s w v q k set))
+			(str here #"(s = sxt_plus \/ s = sxt_minus)) /\ (pr w v e. Y /\ lrn_spells mz w (lp_c s lm_nil)) -> lrnStop Y T c (lr_sign s) k mz v q")
 			`(Lsyl (lrnStopPut ,(tset '(10 2 (8 . s) 0 . 0))) (iand
 				(orld (iand ,refl (Lsyl (lrnSymbolPut xSetS ,(tset '(2 (8 . s) 0 . 0))) (iand anr (Lsyl (lrnNamedPut ,(tset '(2 (8 . s) 0 . 0))) (iand
 					(La1i (iani (ax_mp tru (lrnNotOf (Lsyl lrnSignTrue anr))) (ax_mp tru (lrnNotOf (Lsyl lrnSignFalse anr))))) (iand (La1i lrnOneOnto) ,refl)))))))
@@ -97,33 +97,33 @@
 		(theorem F lrnSpellsFromC ((A B W L class)) #"A = B -> (lrn_spells A W L <-> lrn_spells B W L)" (proof (by congr)))
 		(theorem F lrnRootOctets ((w l set)) #"lrn_spells mz w l -> lrn_each l"
 			`(!! opsUse a (La1i ,(num-set 0)) (Lsyl lrn_spellsOctets (mpbird (Lsyl lrnSpellsFromC anr) anl))))
-		(theorem F lrnEndsNumber ((Y T class) (c s n v q k y set) (bound d m set))
-			(str here #"pNat n) /\ lrn_wordOf s n v -> lrnStop Y T c (lr_num s n) k u1 v q y")
+		(theorem F lrnEndsNumber ((Y T class) (c s n v q k set) (bound d m set))
+			(str here #"pNat n) /\ lrn_wordOf s n v -> lrnStop Y T c (lr_num s n) k u1 v q")
 			(open `(Lsyl (!! lrn_numbered d m) ,(snd 'anl)) (list '(d)
 				`(Lsyl (lrnStopPut xSetS) (iand
 					(orrd (orld (iand ,refl (Lsyl lrnIntegerPut (iand (iand ,(down (snd 'anl)) ,(down 'anr)) anr)))))
-					(Lsyl (!! lhtStays r1 xSetS ,(tagged 2 '(xSetP xSetS xSetS)) xSetS ,(give-set 'xSetS) xSetS)
-						(iand ,(down ascii) (Lsyl (lhtEndNumber xSetS xSetS xSetS) (iand ,(down not-inner) anr)))))))))
+					(!! lrnGoHeldAll y1 (Lsyl (!! lhtStays r1 xSetS ,(tagged 2 '(xSetP xSetS xSetS)) xSetS ,(give-set 'xSetS) xSetS)
+						(iand ,(down ascii) (Lsyl (lhtEndNumber xSetS xSetS xSetS) (iand ,(down not-inner) anr))))))))))
 		(theorem F lrnDecodesC ((L K M class)) #"L = K -> (lp_decodes L M <-> lp_decodes K M)" (proof (by congr)))
 		(theorem F lrnUtf8C ((A B class)) #"A = B -> lp_utf8 A = lp_utf8 B" (proof (by congr)))
 		(theorem F lrnMadeSymbol ((t set)) #"lr_made lr_bar t (lp_sym t)" (with-dummies (o1 s1) `(ax_mp tru (orld (orrd (iand ,refl ,refl))))))
 		(theorem F lrnMadeString ((t s set)) #"lp_octets t s /\ lp_decodes t t -> lr_made lr_double t (lp_utf8 s)"
 			`(orrd (orrd (!! xPut o1 xSetS (!! xPut s1 xSetS (iand (mpbird (Lsyl lhoOctetsC (iand ,(at 2 1) ,(at 2 2))) ,(fst (up 2)))
 				(orld (iand ,refl (iand (mpbird (Lsyl lrnDecodesC ,(at 2 1)) ,(snd (up 2))) (Lsyl lrnUtf8C ,(sym (at 2 2))))))))))))
-		(theorem F lrnEndsWord ((Y T class) (c w v l q k y set) (bound t set))
-			(str here #"(lrn_plain l /\ ~ lr_unit l)) /\ (pr w v e. Y /\ lrn_spells mz w l) -> lrnStop Y T c (lr_word l) k mz v q y")
+		(theorem F lrnEndsWord ((Y T class) (c w v l q k set) (bound t set))
+			(str here #"(lrn_plain l /\ ~ lr_unit l)) /\ (pr w v e. Y /\ lrn_spells mz w l) -> lrnStop Y T c (lr_word l) k mz v q")
 			(let ((plain '(Lsyl lrn_plainNames (Lsyl anl (Lsyl anr (Lsyl anl anl))))))
 				(open `(!! opsUse d1 (La1i ,nil-set) (mpbid (Lsyl lrnTurnedToC anr) (Lsyl (!! lrn_turned t) (Lsyl lrnRootOctets ,(down (snd 'anr)))))) (list '(t)
 					`(Lsyl (lrnStopPut (xSetP ,(num-set 10) xSetS)) (iand
 						(orld (iand ,refl (Lsyl (lrnSymbolPut xSetS xSetS) (iand ,(down 'anr) (Lsyl (lrnNamedPut xSetS) (iand ,(fst plain) (iand anr ,refl)))))))
-						(Lsyl (!! lhtHeldHeld r1) (iand
+						(!! lrnGoHeldAll y1 (Lsyl (!! lhtHeldHeld r1) (iand
 							(Lsyl (!! lhtStays r1 xSetS ,(tagged 5 'xSetS) xSetS ,(turn-set 'xSetS nil-set (num-set 124)) xSetS)
 								(iand ,(down ascii) (Lsyl (lhtEndWord xSetS) (iand ,(down not-inner) ,(down (snd (snd 'anl)))))))
-							(Lsyl (!! lhtRunHeld r1 xSetS) (Lsyl (lrnTurnRun ,nil-set ,(num-set 124) (xSetP ,(num-set 10) xSetS)) (iand anr (La1i lrnMadeSymbol))))))))))))
+							(Lsyl (!! lhtRunHeld r1 xSetS) (Lsyl (lrnTurnRun ,nil-set ,(num-set 124) (xSetP ,(num-set 10) xSetS)) (iand anr (La1i lrnMadeSymbol)))))))))))))
 
 		# -- A string
-		(def F local lrnTextStop ((T C L V Q K D class) (y set)) wff #"lrn_string T V Q D /\ lhtPath C (lr_text lr_double L) K (lr_give D) K y")
-		(theorem F lrnTextStopC ((T C L V Q K D E class) (y set)) #"D = E -> (lrnTextStop T C L V Q K D y <-> lrnTextStop T C L V Q K E y)" (proof (by congr)))
+		(def F local lrnTextStop ((T C L V Q K D class)) wff #"lrn_string T V Q D /\ lrn_goPath C (lr_text lr_double L) K (lr_give D) K")
+		(theorem F lrnTextStopC ((T C L V Q K D E class)) #"D = E -> (lrnTextStop T C L V Q K D <-> lrnTextStop T C L V Q K E)" (proof (by congr)))
 		(theorem F lrnStretchC ((T Q N L P class)) #"Q = P -> (lrn_stretch T Q N L <-> lrn_stretch T P N L)" (proof (by congr)))
 		(theorem F lrnStretchGood ((T class) (q n l t set)) #"lrn_stretch T (ms q) n l /\ lrn_onto l lm_nil t -> lrn_each l /\ lp_decodes t t"
 			(let ((is `(mpbird (Lsyl lrnStretchC anr) ,(fst (up 1)))))
@@ -136,14 +136,14 @@
 		(theorem F lrnStringPut ((T Q N class) (l b s set)) #"(lrn_stretch T (ms Q) N l /\ lrn_onto l lm_nil b) /\ lp_octets b s -> lrn_string T N Q (lp_utf8 s)"
 			`(!! xPut l1 xSetS (!! xPut b1 xSetS (!! xPut s1 xSetS (iand
 				(mpbird (Lsyl lrnStringC (iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3)))) ,(up 3)) (Lsyl lrnUtf8C ,(sym (at 3 3))))))))
-		(theorem F lrnEndsString ((T class) (c l n q k y set) (bound t s d set)) #"c = lr_double /\ lrn_stretch T (ms q) n l -> E. d lrnTextStop T c l n q k d y"
+		(theorem F lrnEndsString ((T class) (c l n q k set) (bound t s d set)) #"c = lr_double /\ lrn_stretch T (ms q) n l -> E. d lrnTextStop T c l n q k d"
 			(let ((good '(Lsyl lrnStretchGood (iand (Lsyl anr anl) anr))) (utf8 (tset '(11 (10 2 (8 . 117) 2 (8 . 116) 2 (8 . 102) 2 (8 . 56) 0 . 0) 4 . s))))
 				(open '(Lsyl (!! lrnStretchTurned t) anr) (list '(t)
 					(open `(Lsyl (!! lrnOctetsPlain s) (iand anr ,(fst good))) (list '(s)
 						`(!! xPut d ,utf8 (mpbird (Lsyl lrnTextStopC anr) (Lsyl (iand
 							(Lsyl lrnStringPut (iand (iand ,(downs 2 'anr) ,(down 'anr)) anr))
-							(Lsyl (!! lhtPathRun r1) (iand
+							(!! lrnGoPathAll y1 (Lsyl (!! lhtPathRun r1) (iand
 								(Lsyl (!! lhtTakes r1 xSetS ,(tagged 11 `(xSetP ,(num-set 34) xSetS)) xSetS ,(turn-set 'xSetS nil-set (num-set 34)) xSetS)
 									(iand (mpbird (Lsyl lhtLtC ,(downs 2 'anl)) (La1i ,(lt 34 128))) (Lsyl (lhtTextEnd xSetS) ,(downs 2 'anl))))
-								(Lsyl (lrnTurnRun ,nil-set ,(num-set 34) ,utf8) (iand ,(down 'anr) (Lsyl lrnMadeString (iand anr ,(down (snd good))))))))) anl)))))))))
+								(Lsyl (lrnTurnRun ,nil-set ,(num-set 34) ,utf8) (iand ,(down 'anr) (Lsyl lrnMadeString (iand anr ,(down (snd good)))))))))) anl)))))))))
 ))

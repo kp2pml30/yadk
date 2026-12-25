@@ -134,14 +134,14 @@
 		(define kind '(Lsyl anr (Lsyl anl anl)))
 		(define shuts '(Lsyl anr anl))
 		(define not-text `(mtand (La1i ,(ne 4 6)) (Lsyl lrnSlotOne (iand ,(down kind) anr))))
-		(theorem F lrn_closesDot ((M N B Q class) (o l e k z t y set))
-			#"(lrn_dotted M B Q o l e k z t /\ lrn_slot M B o mz u4) /\ lrn_shuts M N B o e u4 -> lrnDone M N B Q o e k y"
+		(theorem F lrn_closesDot ((M N B Q class) (o l e k z t set))
+			#"(lrn_dotted M B Q o l e k z t /\ lrn_slot M B o mz u4) /\ lrn_shuts M N B o e u4 -> lrnDone M N B Q o e k"
 			(open '(Lsyl anl anl) (list '(v a d h c j) `(mpbird (Lsyl lrnDoneOpenC ,k-is)
 				,(open `(Lsyl (!! lrnClosedPairAt u1 ,(num-set 4)) (iand ,(fst (snd nodes)) (Lsyl lrnLastAt ,tail))) (list '(r)
 					`(Lsyl (lrnDonePut xSetS) (iand
 						(Lsyl lrnShutGiven (iand (iand (iand ,(down outer) ,(down not-text)) ,(down shuts))
 							(Lsyl (lrnShutIsOf ,(num-set 4) (ax_mp mEqId (ax_mp tru (exp (orrd anr))))) (iand (iand (iand ,(down (snd slots-o)) ,(down (fst slots-o))) ,(down shuts)) ,(fst 'anr)))))
-						(Lsyl lrnDotRun ,(snd 'anr))))))))))
+						(!! lrnGoPathAll y1 (Lsyl lrnDotRun ,(snd 'anr)))))))))))
 
 		# -- The nodes of the list behind the dot become its own
 		(def F lrn_splices ((M N B O E W Z P class)) wff
@@ -174,9 +174,9 @@
 			`(!! opsUse s1 (La1i lrnSuccSet) (Lsyl lrn_listNode (iand (iand
 				(iand ,(fst (fst (fst (up 1)))) (iand ,(snd (fst (fst (up 1)))) (mpbird (Lsyl lrnLtRightC anr) (Lsyl ordLtSuccSelf ,(snd (fst (fst (up 1)))))))) ,(snd (fst (up 1))))
 				(mpbird (Lsyl lrnListC (iand ,refl (iand ,refl (iand anr (iand ,refl ,refl))))) ,(snd (up 1)))))))
-		(theorem F lrn_closesTail ((M N B Q class) (o l e k z t w p y set))
+		(theorem F lrn_closesTail ((M N B Q class) (o l e k z t w p set))
 			(flat #"((lrn_dotted M B Q o l e k z t /\ lrn_slot M B o mz u4) /\ ((lrn_slot M B t mz w /\ lrn_slot M B t u1 p) /\ (lrn_listed w /\ lrn_leaves Q))) /\
-				lrn_splices M N B o e w z p -> lrnDone M N B Q o e k y")
+				lrn_splices M N B o e w z p -> lrnDone M N B Q o e k")
 			(open '(Lsyl anl (Lsyl anl anl)) (list '(v a d h c j)
 				(let* ((facts '(Lsyl anr (Lsyl anl anl))) (splices '(Lsyl anr anl)) (kept (fst (fst splices))) (kind '(Lsyl anr (Lsyl anl (Lsyl anl anl))))
 						(o (snd slots-o)) (value `(Lsyl lrnStays (iand ,(snd (fst (snd splices))) ,(fst slots-o))))
@@ -188,5 +188,5 @@
 							(list '(r) `(Lsyl (lrnDonePut xSetS) (iand
 								(Lsyl lrnPutGiven (iand (iand (iand ,(down outer) ,(down not-text)) (iand ,(down (fst kept)) ,(down (snd (snd splices)))))
 									(Lsyl lrnListNodeUp (iand (iand (iand ,(down (fst (snd facts))) ,(down o)) (iand ,(down (fst (fst (snd splices)))) ,(down value))) ,(fst 'anr)))))
-								(Lsyl lrnDotRun ,(snd 'anr)))))))))))
+								(!! lrnGoPathAll y1 (Lsyl lrnDotRun ,(snd 'anr))))))))))))
 ))
