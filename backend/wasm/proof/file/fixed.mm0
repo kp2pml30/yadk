@@ -1,0 +1,16 @@
+import "items.mm0";
+import "../exports.mm0";
+--| `N` imports, or `N` exports, are `X`, between the octets `O` and `P`
+def bwh_imps (N O X P: class) (.o .x .p: set): wff = $ bws_times o x p (wb_import o x p) N O X P $;
+def bwh_exps (N O X P: class) (.o .x .p: set): wff = $ bws_times o x p (wb_export o x p) N O X P $;
+theorem bwh_imports (R: class): $ sx_isList abs_byte R -> sx_isList abs_byte bw_imports /\
+  bwh_imps (natv (sx_B1 (sx_B1 sx_Z))) (sxd_bytes (list_append bw_imports R)) bwd_imports (sxd_bytes R) $;
+theorem bwh_exports (R: class): $ sx_isList abs_byte R -> sx_isList abs_byte bw_exports /\
+  bwh_exps (natv (sx_B0 (sx_B1 sx_Z))) (sxd_bytes (list_append bw_exports R)) bwd_exports (sxd_bytes R) $;
+--| The table with `K` entries, and the memory
+theorem bwh_table (K R: class): $ (sx_isNat K /\ paLT (natv K) u100000000) /\ sx_isList abs_byte R ->
+  sx_isList abs_byte (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons sx_Z (bw_32 K sx_Nil))) /\
+  wb_table (sxd_bytes (list_append (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons sx_Z (bw_32 K sx_Nil))) R)) (natv K) (sxd_bytes R) $;
+theorem bwh_mem (R: class): $ sx_isList abs_byte R ->
+  sx_isList abs_byte (sx_Cons sx_Z (bw_32 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) sx_Nil)) /\
+  wb_mem (sxd_bytes (list_append (sx_Cons sx_Z (bw_32 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) sx_Nil)) R)) u10 (sxd_bytes R) $;
