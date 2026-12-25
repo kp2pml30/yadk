@@ -32,12 +32,12 @@
 			#"E. b E. l E. r ((A = bwd_run F b (bwd_code (bw_body J)) mz l r /\ bwd_fits P J G) /\ ((bwd_mem b M /\ bwd_locals l G) /\ bwd_labels r))")
 
 		(def F bwd_args ((V G A class) (dummy i z t x set)) wff
-			#"w32_typed V (seq_rep u40 (w32_len V)) /\ (A. i (E. z pr i z e. A <-> ~ i = mz /\ word_below (w32_len V) i) /\ A. i A. t A. x (yb_at (yb_args G A) i t x -> w32_hasAt (w32_rev V) i (w32_val u40 x)))")
-		(def F bwd_atJump ((F A B class) (dummy m g j a w k v u l r x c s set)) wff
+			#"((w32_typed V (seq_rep u40 (w32_len V)) /\ ~ V = mz) /\ A. i A. z (pr i z e. yb_args G A -> E. t E. x z = pr t x)) /\ (A. i (E. z pr i z e. A <-> ~ i = mz /\ word_below (w32_len V) i) /\ A. i A. t A. x (yb_at (yb_args G A) i t x -> w32_hasAt (w32_rev V) i (w32_val u40 x)))")
+		(def F bwd_atJump ((F A B class) (dummy m g j a w k v u l r x c s t y set)) wff
 			(st #"E. m E. g E. j E. a E. w E. k E. v E. u E. l E. r E. x ("
 				#"((B = yb_state m g j /\ A = bwd_run F k (seq_cons x mz) v l r) /\ ((bwd_mem k m /\ bwd_labels r) /\ bwd_args u g a)) /\ ("
 				#"j = yb_jump w a /\ (x = w32_returnCall (pAdd wb_5 w) /\ v = u) \/"
-				#"E. c E. s (j = yb_jumpInd c a /\ yb_at g c (yb_code s) w) /\"
+				#"E. c E. s (j = yb_jumpInd c a /\ (yb_at g c (yb_code s) w /\ A. t A. y (yb_at g c t y -> y = w))) /\"
 				#"(x = w32_returnCallIndirect (pAdd u2 (w32_len u)) /\ E. c (paRem w u100000000 c /\ v = seq_cons (w32_val u20 c) u))))"))
 		(def F bwd_atExit ((F A B class) (dummy m g c w k i r l n set)) wff
 			(st #"E. m E. g E. c E. w E. k ("
