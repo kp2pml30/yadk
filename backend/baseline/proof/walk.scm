@@ -469,7 +469,7 @@
 											(mps `(blp_codeJump ,hm ,hg ,(num x) ,(num a) ,(types-set types) ,(names-set names) ,(set w))
 												`(iand ,layout (iand ,(at a) ,(types-are (map (λ (b) (cdr (entry b))) names))))
 												(args-of (at-in (cons code now)) entry names)
-												`(Lsyl (blp_leadsTo ,(num (cadr (block-of (arg 4))))) (iand ,(lift (fst (word-of (arg 4)))) ,(enter-next (arg 4) (arg 5) kept load hm))))))
+												`(Lsyl (!! blp_leadsTo i ,(num (cadr (block-of (arg 4))))) (iand ,(lift (fst (word-of (arg 4)))) ,(enter-next (arg 4) (arg 5) kept load hm))))))
 									((jump) (mps `(blp_jump ,hm ,hg ,(num (arg 0)) ,(names-set (arg 1))) `(iand ,layout ,(args-of at entry (arg 1))) ((the 'end) ask)))
 									((go)
 										(let* ((x (arg 0)) (a (arg 1)) (types (map type-of (arg 2))) (names (arg 3)) (w (caddr (entry a))) (code (list x (list 'code types) w)))
