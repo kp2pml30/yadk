@@ -1,0 +1,9 @@
+import "octets.mm0";
+import "effects.mm0";
+--| The memory `B` with `N` octets more, which are 0, holds that of the bottom with the first `C` of them mapped
+theorem bwd_memGrow (B M N C: class) {p: set}: $ ((bwd_mem B M /\ (pNat N /\ pNat C)) /\ (~ paLT N C /\ ~ paLT u100000000 (pAdd (w32_len B) N))) /\
+  E. p w32_memPages (w32_cat B (seq_rep mz N)) p -> bwd_mem (w32_cat B (seq_rep mz N)) (seq_write M (w32_len B) (seq_rep mz C) C) $;
+--| Linux may give the bottom that address, and it may always say that there is no memory
+theorem bwd_mmapHere (B M C: class): $ (bwd_mem B M /\ pNat C) /\ ~ paLT u800000000000 (pAdd (w32_len B) C) ->
+  linux_amd64_mmapRel M C (w32_len B) (seq_write M (w32_len B) (seq_rep mz C) C) $;
+theorem bwd_mmapNone (M C E: class): $ pNat E /\ pAdd E (Tb0 (Tb0 (Tb1 u1))) = word_mod64 -> linux_amd64_mmapRel M C E M $;
