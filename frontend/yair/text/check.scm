@@ -9,8 +9,8 @@
 	(begin
 		(define-sx sx-yair-check (sx-yair-program)
 			# the first block has parameters or is not there; more than 4095 names, or 4092 next to objects; a width that is not 1 to
-			# 64, an access that is not of 1 or 8 octets, a constant that does not fit its width; a zext to fewer bits or a trunc to
-			# more; an operand of another type; arguments that are not those of the block; a `let` of an op without a value, an op alone
+			# 64, an access that is not of 1 or 8 octets, a constant that does not fit its width; a zext to fewer bits, a trunc to
+			# more or a sext to other than 64; an operand of another type; arguments that are not those of the block; a `let` of an op without a value, an op alone
 			# that has one; an op of `code_ptr` next to objects; an op that is not there yet; a constant above 2^61 - 3 as the index of
 			# a slot
 			(define-type YkWhy
@@ -58,6 +58,8 @@
 			(define-fn (yk-any (x Nat) (e (YMap OTy))) Bool (match (yr-at e x) (('Some 'oAny) 'True) (_ 'False)))
 			(define-fn (yk-pair (x Nat) (y Nat) (e (YMap OTy))) Bool
 				(let ((n (yk-width x e))) (bool-and (nat-lt 0 n) (yk-is n y e))))
+			# X is a word of 32 or 64 bits
+			(define-fn (yk-full (x Nat) (e (YMap OTy))) Bool (if (yk-is 32 x e) 'True (yk-is 64 x e)))
 			# XS as arguments for the types TS
 			(define-fn (yk-args (xs (List Nat)) (ts (List OTy)) (e (YMap OTy))) Bool
 				(match xs
@@ -86,6 +88,11 @@
 					(('bZext n y) (let ((v (yk-width y e))) (if (nat-eq v 0) '(ykBad ykType) (yk-resize n (nat-le v n)))))
 					(('bTrunc n y) (let ((w (yk-width y e))) (if (nat-eq w 0) '(ykBad ykType) (yk-resize n (nat-le n w)))))
 					((or ('bShl _ _ y) ('bLshr _ y)) (let ((u (yk-width y e))) (yk-gives (nat-lt 0 u) `(oBv ,u))))
+					((or ('bAnd y z) ('bOr y z) ('bXor y z) ('bShlBy _ y z) ('bLshrBy _ y z) ('bAshrBy _ y z) ('bDivs _ y z) ('bRems _ y z))
+						(yk-gives (bool-and (yk-full y e) (yk-pair y z e)) `(oBv ,(yk-width y e))))
+					(('bLts _ y z) (yk-gives (bool-and (yk-full y e) (yk-pair y z e)) '(oBv 1)))
+					(('bAshr _ _ y) (yk-gives (yk-full y e) `(oBv ,(yk-width y e))))
+					(('bSext n y) (if (nat-eq n 64) (yk-gives (yk-is 32 y e) '(oBv 64)) '(ykBad ykResize)))
 					(('bWord y)
 						(if o '(ykBad ykCodePtr) (match (yr-at e y) (('Some ('oCodeOf _)) `(ykIs (oBv ,(yk-word)))) (_ '(ykBad ykType)))))
 					(('bCode s y)

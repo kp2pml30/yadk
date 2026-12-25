@@ -75,6 +75,8 @@
 		(int_add name name) (int_sub name name) (int_eq name name) (int_ltu name name)
 		(int_zext number name) (int_trunc number name) (int_shl number name) (int_lshr number name)
 		(int_mul name name) (int_divu name name thm) (int_remu name name thm)
+		(int_and name name) (int_or name name) (int_xor name name) (int_shlBy name name) (int_lshrBy name name) (int_ashrBy name name)
+		(int_ashr number name) (int_lts name name) (int_sext number name) (int_divs name name thm) (int_rems name name thm)
 		(mem_raw_load name number name thm) (mem_raw_store name number name name thm) (mem_raw_forget name name thm)
 		(code_ptr_word name) (code_ptr_code type name thm)
 		(linux_amd64_read name name name thm) (linux_amd64_write name name name thm) (linux_amd64_mmap name)

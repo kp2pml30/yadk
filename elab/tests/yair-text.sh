@@ -60,6 +60,10 @@ END
 "$s/yc.elf" <elab/tests/yair-text/ops.yair >"$s/ops"
 chmod +x "$s/ops"
 ends 0 "$s/ops"
+"$lisp" -I . elab/tests/yair-text/ints.scm "$s/ints.yair"
+"$s/yc.elf" <"$s/ints.yair" >"$s/ints"
+chmod +x "$s/ints"
+ends 0 "$s/ints"
 rm -f "$s"/run/*.{yair,status}
 mkdir -p "$s/run"
 "$lisp" -I . elab/tests/yair-text/random.scm 200 2 "$s/run"
@@ -79,6 +83,8 @@ erase '(let x (const 64 #x1F)) (jump-indirect x (x) thm)' || fail "the eraser re
 [[ $(<"$s/raw") == '(block a () (let x (const 64 31)) (jump-indirect x (x)))' ]] || fail "erased: $(<"$s/raw")"
 erase '(let x (int_mul a b)) (let y (int_divu x b thm)) (let z (int_remu x b thm)) (linux_amd64_exit z)' || fail "the eraser refuses arithmetic"
 [[ $(<"$s/raw") == '(block a () (let x (int_mul a b)) (let y (int_divu x b)) (let z (int_remu x b)) (linux_amd64_exit z))' ]] || fail "erased: $(<"$s/raw")"
+erase '(let x (int_shlBy a b)) (let y (int_divs x b thm)) (let z (int_rems x b thm)) (linux_amd64_exit z)' || fail "the eraser refuses signs"
+[[ $(<"$s/raw") == '(block a () (let x (int_shlBy a b)) (let y (int_divs x b)) (let z (int_rems x b)) (linux_amd64_exit z))' ]] || fail "erased: $(<"$s/raw")"
 erase '(let y (cast (code any) x thm)) (any-write-octets 8 x y y thm) (ref_new x y (ok (x) () thm) (fail () (g) thm))' || fail "the eraser refuses objects"
 [[ $(<"$s/raw") == '(block a () (let y (cast (code any) x)) (any-write-octets 8 x y y) (ref_new x y (ok (x)) (fail ())))' ]] || fail "erased: $(<"$s/raw")"
 end='(linux_amd64_exit x)'
@@ -88,6 +94,8 @@ while read -r items; do
 done <<END
 (let x (int_divu a b)) $end
 (let x (int_mul a b thm)) $end
+(let x (int_rems a b)) $end
+(let x (int_ashrBy a b thm)) $end
 (branch c ($end) ($end) ((z)) junk)
 (branch c ($end) ($end) ($end))
 (branch c ($end) ($end)) $end
