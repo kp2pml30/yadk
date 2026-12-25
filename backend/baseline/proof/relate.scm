@@ -13,7 +13,7 @@
 		(prefix (only (backend baseline proof texts) F) backend/baseline/proof/texts:)
 		(prefix (only (backend baseline proof ring) F) backend/baseline/proof/ring:)
 		(prefix (only (backend baseline proof spans) F) backend/baseline/proof/spans:))
-	(export F core-of marks rest in-struct)
+	(export F core-of writes marks logs tables in-struct)
 	(begin
 		(define F (unit "backend/baseline/proof/relate"))
 		(import-unit F backend/baseline/proof/texts:F)
@@ -50,6 +50,7 @@
 		(theorem F bls_upLog ((A B C O S class)) (str order " -> ~ paLT O C") (on 'anr 'anr 'anl))
 		(theorem F bls_upOut ((A B C O S class)) (str order " -> ~ paLT (pAdd A S) O") (on 'anr 'anr 'anr))
 		(theorem F bls_upAll ((A B C O S class)) (sized (str open-order " -> ~ paLT (pAdd A S) C")) (proof (by lia :cert ((2 1) (3 1)))))
+		(theorem F bls_upOpens ((A B C O S class)) (sized (str open-order " -> ~ paLT (pAdd A S) B")) (proof (by lia :cert ((1 1) (2 1) (3 1)))))
 		(theorem F blr_fieldNat ((A K class)) #"pNat A /\ pNat K -> pNat (pAdd A K)" '(imp pAddNat))
 
 		# --Spans within spans
@@ -69,6 +70,12 @@
 					(Lsyl blm_underAt (iand ,(on 'anr 'anl) (iand (iand ,(pth first 'anl 'anl) ,(pth second 'anl 'anr)) (iand
 						(Lsyl blk_less1 (iand (iand (iand (iand ,(pth first 'anl 'anl 'anl) ,(pth first 'anl 'anr 'anl)) ,(pth second 'anl 'anr 'anl)) ,(pth second 'anr 'anl)) ,(pth first 'anr 'anl)))
 						(Lsyl blk_less1 (iand (iand (iand (iand ,(pth second 'anl 'anr 'anr) ,(pth first 'anl 'anr 'anr)) ,(pth first 'anl 'anl 'anr)) ,(pth first 'anr 'anr)) ,(pth second 'anr 'anr))))))))))))))))))
+		(theorem F blm_farLess ((S T U class)) #"blm_far S T /\ blm_less U T -> blm_far S U"
+			(let* ((a (λ (p) `(Lsyl ,p anl))) (up2 (λ (p) `(Lsyl ,p anll))) (far '(Lsyl (!! blm_farAt1 x y u z) (iand (Lsyl anl anll) (iand (Lsyl anrl anl) anrl)))) (under (on 'anr 'anr)))
+				(named `(!! iald x (!! iald y (!! iald v (!! iald w (exp (Lmpd (Lsyl (!! blm_lessAt1 v w) (iand ,(on 'anl 'anr) anrr)) (!! opsElim u (!! opsElim z (exp
+					(iand (iand ,(pth far 'anl 'anl) ,(pth under 'anl 'anl)) (Lmpd ,(snd far) (orimd
+						(exp (Lsyl blk_less1 (iand (iand (iand (iand ,(a (pth under 'anl 'anl 'anl)) ,(a (pth under 'anl 'anr 'anl))) ,(a (pth far 'anl 'anl 'anr))) anr) ,(a (pth under 'anr 'anl)))))
+						(exp (Lsyl blk_less1 (iand (iand (iand (iand ,(a (pth far 'anl 'anl 'anl)) ,(a (pth under 'anl 'anr 'anr))) ,(a (pth under 'anl 'anl 'anr))) ,(a (pth under 'anr 'anr))) anr))))))))))))))))))
 		(theorem F blm_lessRight ((S T R class)) "blm_less S T -> blm_less S (blm_and R T)"
 			(named '(!! iald x (!! iald y (exp (Lsyl blm_underRight (Lsyl (!! blm_lessAt1 x y) Lid)))))))
 		(theorem F blm_lessLeft ((S T R class)) "blm_less S T -> blm_less S (blm_and T R)"
@@ -84,13 +91,13 @@
 		(define emits (list pos-part frames '(O End)))
 		(define marks (list log-part '("places" "arena") '(C O)))
 		(define base '(("stop" "change") ("changes-end" "pos") ("out-end" "held") ("order" "head") ("spare" "head-frame") ("args" "places")))
-		(define rest '(("stop" "pos") ("out-end" "head-frame") ("args" O)))
-		(define tables '(("stop" "next") ("rank" "top") ("blocks" "block-count") ("shift" "stage") ("bias" "held") ("order" "head") ("rows" "head-frame") ("numbers" "types")))
+		(define logs '(("open" "opens-end") ("change" "changes-end") ("places" O)))
+		(define tables '(("stop" "next") ("rank" "lowest") ("final" "top") ("blocks" "block-count") ("shift" "stage") ("bias" "held") ("order" "head") ("rows" "head-frame") ("numbers" "types")))
 		(def F bls_writes ((A C S class)) class (region-text writes))
 		(def F bls_emits ((A O S F class)) class (str "blm_and (blm_span (pAdd A blf_pos) (pAdd A blf_out_end)) (blm_and (blm_span (pAdd A blf_head_frame) (pAdd A F)) (blm_span O (pAdd A S)))"))
 		(def F bls_marks ((A C O F class)) class (str "blm_and (blm_span (pAdd A blf_head_frame) (pAdd A F)) " (region-text marks)))
 		(def F bls_base ((A class)) class (region-text base))
-		(def F bls_rest ((A O class)) class (region-text rest))
+		(def F bls_logs ((A O class)) class (region-text logs))
 		(def F bls_tables ((A class)) class (region-text tables))
 		(define F (congr-lemmas F '((bls_emits 4 #f) (bls_marks 4 #f))))
 		(theorem F bls_farBase ((A B C O S class)) (str order " -> blm_far (bls_writes A C S) (bls_base A)") (region-far 'Lid writes base))
@@ -106,7 +113,7 @@
 		(theorem F pub bls_marksMore ((A B C O S F K class) (hF "pNat F") (hK "pNat K") (hL "~ paLT K F")) (str order " -> blm_less (bls_marks A C O F) (bls_marks A C O K)")
 			`(Lsyl blm_lessAnd (iand (Lsyl blm_lessSpan (Lsyl blm_underLeft (Lsyl (blm_underIn ,(bkM-nat hf) hF ,(bkM-nat hf) hK ,(le hf hf) hL) bls_natA))) (Lsyl blm_lessRight ,(region-less 'Lid marks marks)))))
 		(theorem F bls_tablesBase ((A B C O S class)) (str order " -> blm_less (bls_tables A) (bls_base A)") (region-less 'Lid tables base))
-		(theorem F pub bls_farRest ((A B C O S class)) (str order " -> blm_far (bls_emits A O S blf_args) (bls_rest A O)") (region-far 'Lid emits rest))
+		(theorem F pub bls_farLogs ((A B C O S class)) (str order " -> blm_far (bls_emits A O S blf_args) (bls_logs A O)") (region-far 'Lid emits logs))
 
 		# --The ground
 		(def F bls_set ((J M A class) (dummy b x set)) wff
@@ -144,25 +151,31 @@
 				(else (error "relate: no such part" k))))
 		(define core "bls_core J V M A B C O S G I Q H U D E X Ls T")
 
-		(theorem F bls_nameFrom ((A Q K class)) (sized #"((pNat A /\ pNat Q) /\ pNat K) /\ ~ paLT Q (pAdd A @places@) -> ~ paLT (pAdd Q K) (pAdd A @args@)") (proof (by lia :cert ((0 1)))))
+		(theorem F bls_nameFrom ((A Q K class)) (sized #"((pNat A /\ pNat Q) /\ pNat K) /\ ~ paLT Q (pAdd A @places@) -> ~ paLT (pAdd Q K) (pAdd A @places@)") (proof (by lia :cert ((0 1)))))
 		(theorem F bls_nameTo ((A O Q E K class)) #"(((pNat A /\ pNat Q) /\ pNat O) /\ (pNat E /\ (pNat K /\ ~ paLT u10 K))) /\ (~ paLT (pAdd A E) (pAdd Q u10) /\ ~ paLT O (pAdd A E)) -> ~ paLT O (pAdd Q K)" (proof (by lia :cert ((1 1) (0 1) (2 1)))))
 		(theorem F bls_name16 ((Q class)) "pNat Q -> pAdd Q u10 = pAdd (pAdd Q u8) u8" (proof (by lia)))
 		(theorem F bls_nameUnder1 ((A O Q class))
 			(sized (str #"((pNat A /\ pNat Q) /\ pNat O) /\ ((~ paLT Q (pAdd A @places@) /\ ~ paLT (pAdd A @arena@) (pAdd Q u10)) /\ ~ paLT O (pAdd A @arena@)) -> "
-				#"(~ paLT Q (pAdd A @args@) /\ ~ paLT O (pAdd Q u8)) /\ (~ paLT (pAdd Q u8) (pAdd A @args@) /\ ~ paLT O (pAdd (pAdd Q u8) u8))"))
+				#"(~ paLT Q (pAdd A @places@) /\ ~ paLT O (pAdd Q u8)) /\ (~ paLT (pAdd Q u8) (pAdd A @places@) /\ ~ paLT O (pAdd (pAdd Q u8) u8))"))
 			(let* ((q (on 'anl 'anl 'anr)) (from (λ (k) `(Lsyl bls_nameFrom (iand (iand ,(on 'anl 'anl) (La1i ,(bkM-nat k))) ,(on 'anr 'anl 'anl)))))
 					(to (λ (k) `(Lsyl bls_nameTo (iand (iand anl (La1i (iani ,(bkM-nat arena) (iani ,(bkM-nat k) ,(le k 16))))) (iand ,(on 'anr 'anl 'anr) ,(on 'anr 'anr)))))))
 				`(iand (iand (mpbird (noteqd ,(congr 'congr_paLT `(Lsyl blm_zero ,q) same)) ,(from 0)) ,(to 8)) (iand ,(from 8) (mpbid (noteqd ,(congr 'congr_paLT same `(Lsyl bls_name16 ,q))) ,(to 16))))))
-		(theorem F bls_nameClear ((A B C O S N class))
-			(str order #" /\ blk_isName N -> pNat (blk_name A N) /\ (blm_clear (blk_name A N) (bls_emits A O S blf_args) /\ blm_clear (pAdd (blk_name A N) u8) (bls_emits A O S blf_args))")
-			(let* ((a '(Lsyl bls_natA anl)) (o '(Lsyl bls_natO anl)) (q `(Lsyl blk_nameNat (iand ,a anrl))) (q8 `(sylc pAddNat ,q (La1i ,(bkM-nat 8))))
-					(ends `(Lsyl bls_nameUnder1 (iand (iand (iand ,a ,q) ,o) (iand (Lsyl blk_inTable (iand ,a anr)) (Lsyl bls_upO (iand anl (La1i (iani ,(bkM-nat arena) ,(le arena arena)))))))))
-					(clear (λ (at at8 ps) `(Lsyl blm_farClear (iand (Lsyl bls_farRest anl) (iand ,at (Lsyl blm_underRight (Lsyl blm_underRight (Lsyl blm_underEnds
-						(iand (iand (iand ,at ,at8) (iand (Lsyl blr_fieldNat (iand ,a (La1i ,(bkM-nat (field "args"))))) ,o)) ,ps))))))))))
-				`(iand ,q (iand ,(clear q q8 (fst ends)) ,(clear q8 `(sylc pAddNat ,q8 (La1i ,(bkM-nat 8))) (snd ends))))))
+		# what is far from the tables of the names, the places and what is known of them, keeps their words
+		(define names '(("places" O)))
+		(define far-names (str "(" order #" /\ (blm_far Sx " (region-text names) #" /\ blm_same Sx M N))"))
+		(theorem F bls_nameWords ((A B C O S Sx M N T X Y class) (hX "xSet X") (hY "xSet Y"))
+			(str far-names #" /\ blk_isName T -> bla_words M (blk_name A T) X Y -> bla_words N (blk_name A T) X Y")
+			(let* ((order (on 'anl 'anl)) (far (on 'anl 'anr 'anl)) (a `(Lsyl bls_natA ,order)) (o `(Lsyl bls_natO ,order)) (up8 (λ (p) `(sylc pAddNat ,p (La1i ,(bkM-nat 8)))))
+					(q `(Lsyl blk_nameNat (iand ,a anrl))) (q8 (up8 q))
+					(ends `(Lsyl bls_nameUnder1 (iand (iand (iand ,a ,q) ,o) (iand (Lsyl blk_inTable (iand ,a anr)) (Lsyl bls_upO (iand ,order (La1i (iani ,(bkM-nat arena) ,(le arena arena)))))))))
+					(clear (λ (at ps) `(Lsyl blm_farClear (iand ,far (iand ,at (Lsyl blm_underEnds
+						(iand (iand (iand ,at ,(up8 at)) (iand (Lsyl blr_fieldNat (iand ,a (La1i ,(bkM-nat (field "places"))))) ,o)) ,ps))))))))
+				`(Lsyl (blk_sameWords blm_addSet hX hY) (iand ,(on 'anl 'anr 'anr) (iand ,q (iand ,(clear q (fst ends)) ,(clear q8 (snd ends))))))))
+		(theorem F bls_placesFar ((M N Sx A B C O S G U D class)) (str far-names #" /\ bls_places M A G U D -> bls_places N A G U D")
+			(named `(imp (!! bls_keep n x v (Lsyl (bls_nameWords xSetS xSetS) (iand anl (Lsyl bls_isOwn anr)))))))
 		(theorem F pub bls_placesKeep ((M N A B C O S G U D class))
 			(str "(" order #" /\ blm_same (bls_emits A O S blf_args) M N) /\ bls_places M A G U D -> bls_places N A G U D")
-			(named `(imp (!! bls_keep n x v (Lsyl (blk_sameWords blm_addSet xSetS xSetS) (iand anlr (Lsyl bls_nameClear (iand anll (Lsyl bls_isOwn anr)))))))))
+			`(Lsyl bls_placesFar (iand (iand anll (iand ,(region-far 'anll emits names) anlr)) anr)))
 
 		# --Octets
 		(theorem F bls_beforePos ((A O J K class)) (sized #"((pNat A /\ pNat O) /\ (pNat J /\ pNat K)) /\ (~ paLT O (pAdd A @arena@) /\ ~ paLT @arena@ K) -> ~ paLT (pAdd O J) (pAdd A K)") (proof (by lia :cert ((1 1) (0 1)))))

@@ -1,5 +1,5 @@
-# ya-elab -I . -I elab backend/baseline/tests/blocks.scm TEXT [--write]: whether the proofs have the blocks of the compiler as they are in TEXT,
-# the expansion of its macros, in ../proof/code.scm on the host and in ../proof/blocks.mm0 as terms, or writes them
+# ya-elab -I . -I elab backend/baseline/tests/blocks.scm TEXT FILE.. [--write]: whether the proofs have the blocks of the compiler as they are in TEXT,
+# the expansion of its FILEs, and the numbers in these, in ../proof/code.scm on the host and in ../proof/blocks.mm0 as terms, or writes them
 (import (owl toplevel) (ya sys) (bootstrap sx lang sx) (only (core form) def-text assert-text) (only (frontend sx text read) rd-text)
 	(only (frontend yair text program) yr-program) (only (frontend yair text check) yk-program) (only (frontend sx baseline run) yo-host)
 	(only (frontend lisp tests runtime) nats) (only (frontend lisp expand read) read-datums) (only (frontend myair expand) strip) (only (backend baseline proof blocks) baseline-statements))
@@ -37,11 +37,12 @@
 		(zip (λ (name ib) (cons name (cons (car ib) (cdr (cdr ib))))) names
 			(let loop ((i 0) (bs (yo-host (cadr p)))) (if (null? bs) '() (cons (cons i (car bs)) (loop (+ i 1) (cdr bs))))))))
 
-# -- The numbers of the source DS: each `define`, each field and size of a struct, and the rows as (NUMBER . BLOCK)
+# -- The numbers of the source DS: each `define`, each field and size of a struct, and the rows as (TABLE NUMBER BLOCK)
 
 (define (named tag ds) (filter (λ (d) (and (pair? d) (eq? (car d) tag))) ds))
 (define (octets-of v f) (if (pair? f) (v (cadr f)) 8))
-(define (rows-of ds v) (map (λ (r) (cons (v (car r)) (symbol->string (cadr r)))) (cddr (car (filter (λ (t) (eq? (cadr t) 'rows)) (named 'code-table ds))))))
+(define (table-of ds x) (find (λ (t) (eq? (cadr t) x)) (named 'code-table ds)))
+(define (rows-of ds v) (foldr append '() (map (λ (t) (map (λ (r) (list (cadr t) (v (car r)) (cadr r))) (cddr t))) (named 'code-table ds))))
 (define (value-in ds)
 	(define (of tag x) (let ((l (filter (λ (d) (eq? (cadr d) x)) (named tag ds)))) (if (null? l) (error "blocks: not there:" x) (cddr (last l #false)))))
 	(define (v x)
@@ -52,7 +53,7 @@
 			((eq? (car x) '*) (fold * 1 (map v (cdr x))))
 			((eq? (car x) '-) (- (v (cadr x)) (v (caddr x))))
 			((eq? (car x) '<<) (* (v (cadr x)) (expt 2 (v (caddr x)))))
-			((and (eq? (car x) 'size) (eq? (cadr x) 'rows)) (length (rows-of ds v)))
+			((and (eq? (car x) 'size) (table-of ds (cadr x))) => (λ (t) (length (cddr t))))
 			((eq? (car x) 'size) (fold (λ (n f) (+ n (octets-of v f))) 0 (of 'struct (cadr x))))
 			(else (error "blocks: no number:" x))))
 	v)
@@ -72,11 +73,11 @@
 (define (table name items)
 	(cons (str "\t\t(define " name " '(\n") (append (wrap (foldr (λ (x r) (if (equal? r "") x (str x " " r))) "" items) "") (list "))\n"))))
 (define (code-text numbers rows bs)
-	(joined (cons "# Written by backend/baseline/tests/blocks.scm: the numbers of the source of the compiler, each (NAME . NUMBER), its table of rows,\n"
-		(cons "# each (OP . BLOCK), and its blocks, the macros expanded, each (NAME NUMBER TYPES BODY)\n"
+	(joined (cons "# Written by backend/baseline/tests/blocks.scm: the numbers of the source of the compiler, each (NAME . NUMBER), the rows of its\n"
+		(cons "# tables, each (TABLE NUMBER . BLOCK), and its blocks, the macros expanded, each (NAME NUMBER TYPES BODY)\n"
 			(cons "(define-library (backend baseline proof code)\n\t(import (owl toplevel))\n\t(export baseline-numbers baseline-rows baseline-code)\n\t(begin\n"
 				(append (table "baseline-numbers" (map (λ (n) (str "(\"" (car n) "\" . " (cdr n) ")")) numbers))
-					(append (table "baseline-rows" (map (λ (r) (str "(" (car r) " . \"" (cdr r) "\")")) rows))
+					(append (table "baseline-rows" (map (λ (r) (str "(\"" (car r) "\" " (cadr r) " . \"" (caddr r) "\")")) rows))
 						(cons "\t\t(define baseline-code '(\n"
 							(foldr append '("))))\n") (map (λ (b) (wrap (str "(\"" (car b) "\" " (cadr b) " " (caddr b) " " (cadddr b) ")") "  ")) bs))))))))))
 (define (statement d)
@@ -87,10 +88,9 @@
 			(foldr append '() (map (λ (d) (wrap (statement d) "  ")) (baseline-statements numbers bs)))))))
 
 (define (main sys)
-	(let* ((args (cdr (command-line sys))) (fs (sys-fs sys)) (write? (member "--write" args)) (bs (blocks (read-file-string fs (car args)))))
-		(define ds
-			(foldr append '()
-				(map (λ (f) (map strip (read-datums f (string->bytes (read-file-string fs (str "backend/baseline/" f ".myair")))))) '("parts" "arena" "amd64" "lisp" "objects"))))
+	(let* ((args (cdr (command-line sys))) (fs (sys-fs sys)) (write? (member "--write" args)) (files (filter (λ (a) (not (equal? a "--write"))) args))
+			(bs (blocks (read-file-string fs (car files)))))
+		(define ds (foldr append '() (map (λ (f) (map strip (read-datums f (string->bytes (read-file-string fs f))))) (cdr files))))
 		(define numbers (numbers-of ds))
 		(let loop
 			((files (list (cons "backend/baseline/proof/code.scm" (code-text numbers (rows-of ds (value-in ds)) bs))

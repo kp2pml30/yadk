@@ -40,20 +40,22 @@
 		(define (at-memory t) (cadr (names-by #false '((m . Lid)) '() (λ (lf eq back) (back t #false)))))
 
 		# the walk of a contract. VARS are names of classes, each with the set hypothesis of its name; HYPS more binders. POST is
-		# (TEXT TERM PROOF), PROOF from ASK as in walk.scm; REST the other parts of the spec, whose bases have the arena besides
+		# (TEXT TERM PROOF), PROOF from ASK as in walk.scm; REST the other parts of the spec, whose bases have the arena besides, and
+		# (in (READY STRUCT)) for a struct at A that isn't `arena`: READY is as `blm_ready` with its size
 		(define (spec name block vars hyps goal pre-text post rest)
 			(define (hyp v) (string->symbol (str "h" (symbol->string v))))
 			(define all (append '(M A) vars))
 			(define (the k) (let ((p (assq k rest))) (if p (cadr p) '())))
 			(define values (map (λ (v) (list v (symbol->string v) (hyp v))) vars))
+			(define in (if (null? (the 'in)) '("blm_ready" "arena") (the 'in)))
 			(append
 				(list
 					(list 'name name) (list 'block block)
 					(list 'binders (append (list (append '(P L R N) all '(class)) '(b set) '(bound m set)) (map (λ (v) (list (hyp v) (str "xSet " (symbol->string v)))) all) hyps))
 					(list 'hyps (append (map hyp all) (map car hyps))) (list 'bound '(m))
-					(list 'given (str "(blm_ready P L M A N /\\ ((A. m (" (car post) " -> " (car goal) ")) /\\ (" pre-text ")))"))
+					(list 'given (str "(" (car in) " P L M A N /\\ ((A. m (" (car post) " -> " (car goal) ")) /\\ (" pre-text ")))"))
 					(list 'memory "M") (list 'memory-set 'hM) (list 'layout (part-of 'layout)) (list 'has (part-of 'has)) (list 'nat-n (part-of 'nat-n))
-					(list 'bases (cons (list 'A "A" 'hA arena-size area-of) (the 'bases)))
+					(list 'bases (cons (list 'A "A" 'hA (offset (str "blc_size_" (cadr in))) area-of) (the 'bases)))
 					(list 'end (λ (ask)
 						`(sylc (!! blm_forAll m ,(ask 'set) ,(at-memory (cadr post)) ,(at-memory (cdr goal))) ,((ask 'lift) (part-of 'next)) ,((caddr post) ask)))))
 				(filter (λ (p) (not (eq? (car p) 'bases))) rest)))

@@ -9,5 +9,5 @@ def bll_known (W M A B C O Z F R: class) (.k: set): wff =
   $ E. k ((mem_raw_loadRel M (pAdd A blf_change) u8 (blu_at F k) /\ bll_fits C O F k R) /\
     ((Z = B /\ k = mz) \/ (~ Z = B /\ (blk_log M A F k /\ bll_since W M A F k)))) $;
 def bll_open (W M A B C O Z F R: class): wff = $ mem_raw_loadRel M (pAdd A blf_open) u8 Z /\ bll_known W M A B C O Z F R $;
-theorem bll_stays (A B C O S W M N Z F R: class) (hZ: $ xSet Z $):
-  $ (bls_order A B C O S /\ blm_same (bls_emits A O S blf_args) M N) /\ bll_open W M A B C O Z F R -> bll_open W N A B C O Z F R $;
+theorem bll_stays (A B C O S Sx W M N Z F R: class) (hZ: $ xSet Z $):
+  $ (bls_order A B C O S /\ (blm_far Sx (bls_logs A O) /\ blm_same Sx M N)) /\ bll_open W M A B C O Z F R -> bll_open W N A B C O Z F R $;

@@ -15,7 +15,7 @@
 		(backend baseline proof regions)
 		(only (backend baseline proof relate) core-of marks in-struct)
 		(prefix (only (backend baseline proof assigns) F) backend/baseline/proof/assigns:))
-	(export F turns-far)
+	(export F turns-far idle)
 	(begin
 		(define F (unit "backend/baseline/proof/turns"))
 		(import-unit F backend/baseline/proof/assigns:F)
@@ -24,6 +24,7 @@
 		(define same '(La1i mEqId))
 		(define (n k) `(La1i ,(bkM-nat k)))
 		(define args (field "args"))
+		(define places (field "places"))
 		(define hf (field "head-frame"))
 		(define arena (offset "blc_size_arena"))
 		(define order "bls_order A B C O S")
@@ -38,7 +39,7 @@
 		(define (emits-to f) (list pos-part (list "head-frame" f) '(O End)))
 		(define (marks-to f) (cons (list "head-frame" f) marks))
 		(define pos-list (list pos-part))
-		(define output '(("args" O)))
+		(define output '(("places" O)))
 		(define writes (list pos-part '("head-frame" "args") '("change" "changes-end") '("held" "order") '("head" "spare") '("places" "arena") '(C End)))
 		(def F bls_kept ((A class)) class (region-text idle))
 		(def F bls_turns ((A C O S F class)) class "blm_and (bls_emits A O S F) (blm_and (bls_marks A C O F) (bls_kept A))")
@@ -98,21 +99,9 @@
 		(define emitted (str "(" order #" /\ blm_same (bls_emits A O S blf_args) M N)"))
 		(theorem F pub bls_moreStays ((A B C O S W M N Z F Rg Qu Hw class) (hZ "xSet Z")) (str emitted #" /\ bls_more W M A B C O Z F Rg Qu Hw -> bls_more W N A B C O Z F Rg Qu Hw")
 			(let ((far `(iand ,(on 'anl 'anl) (iand (Lsyl bls_emitsFar ,(on 'anl 'anl)) ,(on 'anl 'anr)))))
-				`(iand (iand (Lsyl bls_queueKeep (iand ,far ,(on 'anr 'anl 'anl))) (Lsyl bls_waitsKeep (iand ,far ,(on 'anr 'anl 'anr)))) (Lsyl (bll_stays hZ) (iand anl anrr)))))
+				`(iand (iand (Lsyl bls_queueKeep (iand ,far ,(on 'anr 'anl 'anl))) (Lsyl bls_waitsKeep (iand ,far ,(on 'anr 'anl 'anr)))) (Lsyl (bll_stays hZ) (iand (iand anll (iand (Lsyl bls_farLogs anll) anlr)) anrr)))))
 
 		# --A place is assigned
-		(theorem F bls_nameWords ((A B C O S N class)) (str order #" /\ blk_isName N -> pNat (blk_name A N) /\ "
-				#"(blm_under (blk_name A N) (pAdd (blk_name A N) u8) (blm_span (pAdd A blf_args) O) /\ blm_under (pAdd (blk_name A N) u8) (pAdd (pAdd (blk_name A N) u8) u8) (blm_span (pAdd A blf_args) O))")
-			(let* ((a '(Lsyl bls_natA anl)) (o '(Lsyl bls_natO anl)) (q `(Lsyl blk_nameNat (iand ,a anrl))) (q8 `(sylc pAddNat ,q ,(n 8)))
-					(ends `(Lsyl bls_nameUnder1 (iand (iand (iand ,a ,q) ,o) (iand (Lsyl blk_inTable (iand ,a anr)) (Lsyl bls_upO (iand anl (La1i (iani ,(bkM-nat arena) ,(le arena arena)))))))))
-					(under (λ (at at8 ps) `(Lsyl blm_underEnds (iand (iand (iand ,at ,at8) (iand (Lsyl blr_fieldNat (iand ,a ,(n args))) ,o)) ,ps)))))
-				`(iand ,q (iand ,(under q q8 (fst ends)) ,(under q8 `(sylc pAddNat ,q8 ,(n 8)) (snd ends))))))
-		# what is far from the table keeps all places
-		(theorem F bls_placesFar ((M N Sx A B C O S G U D class))
-			(str "(" order #" /\ (blm_far Sx (blm_span (pAdd A blf_args) O) /\ blm_same Sx M N)) /\ bls_places M A G U D -> bls_places N A G U D")
-			(let* ((words '(Lsyl bls_nameWords (iand anll (Lsyl bls_isOwn anr)))) (at8 `(sylc pAddNat ,(fst words) ,(n 8))) (far (on 'anl 'anr 'anl))
-					(clear (λ (at under) `(Lsyl blm_farClear (iand ,far (iand ,at ,under))))))
-				(named `(imp (!! bls_keep n x v (Lsyl (blk_sameWords blm_addSet xSetS xSetS) (iand ,(on 'anl 'anr 'anr) (iand ,(fst words) (iand ,(clear (fst words) (pth words 'anr 'anl)) ,(clear at8 (pth words 'anr 'anr)))))))))))
 		(theorem F bll_othersAt ((M N A T K X Y class) (hK "xSet K") (hX "xSet X") (hY "xSet Y"))
 			#"bll_others M N A T /\ (blk_isName K /\ ~ blk_name A T = blk_name A K) -> bla_words M (blk_name A K) X Y -> bla_words N (blk_name A K) X Y"
 			(of-names '((n hK) (x hX) (y hY)) '(imp (and (bll_others M N A T) (and (blk_isName n) (not (= (blk_name A T) (blk_name A n))))) (imp (bla_words M (blk_name A n) x y) (bla_words N (blk_name A n) x y)))
@@ -158,8 +147,9 @@
 		(define (above c d less) `(Lsyl blm_addLe (iand (iand (iand bls_natA ,c) ,d) (La1i ,less))))
 		(theorem F bls_idleFar ((A B C O S F class) (hF #"pNat F /\ ~ paLT blf_args F")) (str order " -> blm_far (bls_idle A F) (blm_span (pAdd A blf_pos) (pAdd A blf_out_end))")
 			(frames-far pos-list (at-a (n (field "pos"))) (at-a (n (field "out-end"))) `(orrd ,(above (n (field "out-end")) (n hf) (le (field "out-end") hf)))))
-		(theorem F bls_idleOut ((A B C O S F class) (hF #"pNat F /\ ~ paLT blf_args F")) (str order " -> blm_far (bls_idle A F) (blm_span (pAdd A blf_args) O)")
-			(frames-far output (at-a (n args)) 'bls_natO `(orld ,(above hF-nat (n args) '(ax_mp hF anr)))))
+		(theorem F bls_idleOut ((A B C O S F class) (hF #"pNat F /\ ~ paLT blf_args F")) (str order " -> blm_far (bls_idle A F) (blm_span (pAdd A blf_places) O)")
+			(frames-far output (at-a (n places)) 'bls_natO
+				`(orld ,(above hF-nat (n places) `(ax_mp (iani (iani (iani (iani ,(bkM-nat places) ,(bkM-nat args)) (ax_mp hF anl)) (ax_mp hF anr)) ,(le args places)) blk_less1)))))
 		(theorem F pub bls_idled ((J V M N A B C O S G I Q H U D E X Ls T F class) (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G") (hF #"pNat F /\ ~ paLT blf_args F"))
 			(str core #" /\ blm_same (bls_idle A F) M N -> bls_core J V N A B C O S G I Q H U D E X Ls T")
 			(let ((order (core-of 'anl 'order)))

@@ -19,7 +19,7 @@ build() {
 }
 build baseline backend/baseline/parts.myair
 # the proofs are about these blocks
-"$lisp" -I . -I elab backend/baseline/tests/blocks.scm "$dir/baseline.yair" || fail "the blocks in the proofs are others: write them with --write"
+"$lisp" -I . -I elab backend/baseline/tests/blocks.scm "$dir/baseline.yair" backend/baseline/{parts,arena,main,loop,amd64,objects,lisp}.myair || fail "the blocks in the proofs are others: write them with --write"
 sed -E 's/^(\(define [a-z]+-share(-large)?) .*/\1 1)/' backend/baseline/parts.myair >"$dir/tight.myair"
 cmp -s "$dir/tight.myair" backend/baseline/parts.myair && fail "no other share"
 build tight "$dir/tight.myair"
