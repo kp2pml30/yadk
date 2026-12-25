@@ -113,7 +113,7 @@
 		(theorem F pub lz_startsWith ((Q R E I T X U C B H M A class) (hA #"xSet A"))
 			(str by #" /\ ((lz_storeOnce H /\ lz_storeOk H) /\ (pr M A e. U /\ yb_bits u40 A)) -> skr_run I T (yod_prog R) X H M " env " (lz_rtBlock Q) B")
 			(let* ((given `(iand ,(pth 'anr 'anr) ,(pth 'anl 'anl))) (g (λ (p) `(Lsyl ,p ,given))) (n (g `(Lsyl natvNat ,count-ty))))
-				`(skr_sets (Lsyl (lz_opens hA sxd_natvSet ,(num 70) lzoTermSet) (iand ,(pth 'anl 'anr) (iand
+				`(skr_sets (Lsyl (lz_opens hA sxd_natvSet lzrNextSet lzoTermSet) (iand ,(pth 'anl 'anr) (iand
 					(iand
 						(Lsyl skxBits (iand ,n (Lsyl lzqLess (iand (iand ,n ,(g few)) (La1i ,(bkM-lt (expt 2 27) (expt 2 64)))))))
 						(iand (Lmpd ,(g (of-by (pth lies 'anr 'anl 'anl 'anr))) (La1i (ax_mp (iani (iani mEqId lzrNext) mEqId) skv_isEq))) ,(g block-1)))
