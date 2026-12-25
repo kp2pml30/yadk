@@ -1,7 +1,8 @@
 import "steps.mm0";
 import "../../amd64-baseline/proof/queue.mm0";
 --| `I` behind the head `H` of the ring is its entry `J`; the head goes from `H` to `K`
-def bls_turn (H I J: class): wff = $ (pNat J /\ paLT J (Tb0 (Tb0 (Tb1 u1)))) /\ (J = pAdd H I \/ pAdd J (Tb0 (Tb0 (Tb1 u1))) = pAdd H I) $;
+def bls_turn (H I J: class): wff =
+  $ ((pNat J /\ paLT J (Tb0 (Tb0 (Tb1 u1)))) /\ (J = pAdd H I \/ pAdd J (Tb0 (Tb0 (Tb1 u1))) = pAdd H I)) /\ paLT I (Tb0 (Tb0 (Tb1 u1))) $;
 def bls_step (H K: class): wff = $ (K = ms H /\ paLT K (Tb0 (Tb0 (Tb1 u1)))) \/ (K = mz /\ ms H = Tb0 (Tb0 (Tb1 u1))) $;
 def bls_entry (A J: class): class = $ pAdd (pAdd A blf_ring) (pMul u8 J) $;
 def bls_word (D X: class): class = $ pAdd (pMul u1000 (natv D)) (natv X) $;
@@ -19,3 +20,13 @@ theorem bls_ringAt (M A H Q D Y B C J: class): $ (bls_ring M A H Q /\ (ws_isSet 
 theorem bls_ringTurn (S M W A H K R D X Y: class): $ ((sx_isList sxt_Slot R /\ (sx_isNat D /\ (sx_isNat X /\ sx_isNat Y))) /\ natv (list_len R) = Tb1 (Tb1 u2)) /\
   (((pNat H /\ pNat K) /\ bls_step H K) /\ (bls_ring M A H (sx_Cons (sx_slot D Y) R) /\ bls_moved S M W A H (bls_word D X))) ->
   bls_ring W A K (list_append R (sx_Cons (sx_slot D X) sx_Nil)) $;
+--| The entries of `M` are those of `W` from the head `H` on: so the 2nd arm of a branch gets the ring that was saved
+def bls_sees (W M P Q: class) (.x: set): wff = $ A. x (mem_raw_loadRel W P u8 x -> mem_raw_loadRel M Q u8 x) $;
+def bls_back (W M A H: class) (.i .j: set): wff =
+  $ A. i ((pNat i /\ paLT i (Tb0 (Tb0 (Tb1 u1)))) -> E. j (bls_turn H i j /\ bls_sees W M (bls_entry A j) (bls_entry A i))) $;
+theorem bls_ringBack (W M A H Q: class): $ bls_ring W A H Q /\ bls_back W M A H -> bls_ring M A mz Q $;
+--| The ring with its head is the queue `Q`; at a fork it is that again
+def bls_queue (M A Q: class) (.h: set): wff =
+  $ E. h ((pNat h /\ paLT h (Tb0 (Tb0 (Tb1 u1)))) /\ (mem_raw_loadRel M (pAdd A blf_head) u8 h /\ bls_ring M A h Q)) $;
+def bls_given (W M A: class) (.h: set): wff = $ A. h (mem_raw_loadRel W (pAdd A blf_head) u8 h -> bls_back W M A h) $;
+theorem bls_queueBack (W M A Q: class): $ bls_queue W A Q /\ (mem_raw_loadRel M (pAdd A blf_head) u8 mz /\ bls_given W M A) -> bls_queue M A Q $;

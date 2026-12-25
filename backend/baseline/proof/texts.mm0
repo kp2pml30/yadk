@@ -14,3 +14,7 @@ theorem blo_doMask (V M O I H E N R J L T K: class):
   $ ((blo_to V M O I H E (bl_mask N R J) L T /\ (abl_num R /\ sx_isNat N)) /\ ((pNat K /\ pAdd K (natv N) = u40) /\ paLT (natv N) u40)) /\
   (blm_low M (pAdd O I) u4 (blo_shift u4 (abl_hi R) (abl_lo R) K) /\ blm_low M (pAdd (pAdd O I) u4) u4 (blo_shift (Tb1 u2) (abl_hi R) (abl_lo R) K)) ->
   blo_to V M O (pAdd I u8) H E J L T $;
+--| `REX.W O /r` of the registers `8 U + V` and `8 S + T`: `bl_rr`
+def blo_rr (O U V S T: class): class = $ blo_four (pAdd (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (pAdd (pMul u4 U) S)) O (pAdd (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) (pAdd (pMul u8 V) T)) mz $;
+theorem blo_doRR (V M O I H E Op D B J L T: class): $ (blo_to V M O I H E (bl_rr Op D B J) L T /\ (abl_num D /\ abl_num B)) /\
+  blm_low M (pAdd O I) (Tb1 u1) (blo_rr (natv Op) (abl_hi D) (abl_lo D) (abl_hi B) (abl_lo B)) -> blo_to V M O (pAdd I (Tb1 u1)) H E J L T $;

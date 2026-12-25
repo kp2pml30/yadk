@@ -100,7 +100,7 @@
 
 		# --The ring
 		# I behind the head H of the ring is its entry J; the head goes from H to K
-		(def F bls_turn ((H I J class)) wff (str "(pNat J /\\ paLT J " k12 ") /\\ (J = pAdd H I \\/ pAdd J " k12 " = pAdd H I)"))
+		(def F bls_turn ((H I J class)) wff (str "((pNat J /\\ paLT J " k12 ") /\\ (J = pAdd H I \\/ pAdd J " k12 " = pAdd H I)) /\\ paLT I " k12))
 		(def F bls_step ((H K class)) wff (str "(K = ms H /\\ paLT K " k12 ") \\/ (K = mz /\\ ms H = " k12 ")"))
 		(def F bls_entry ((A J class)) class "pAdd (pAdd A blf_ring) (pMul u8 J)")
 		(def F bls_word ((D X class)) class "pAdd (pMul u1000 (natv D)) (natv X)")
@@ -110,7 +110,7 @@
 		# from M to W only the octets of S change; the entry H gets V, and no other one is in S
 		(def F bls_moved ((S M W A H V class) (dummy j set)) wff
 			(str #"(mem_raw_loadRel W (bls_entry A H) u8 V /\ blm_same S M W) /\ A. j (((pNat j /\ paLT j " k12 ") /\\ ~ j = H) -> pNat (bls_entry A j) /\\ blm_clear (bls_entry A j) S)"))
-		(define F (congr-lemmas F '((bls_turn 3 #t) (bls_entry 2 #f) (bls_word 2 #f))))
+		(define F (congr-lemmas F '((bls_ring 4 #t) (bls_turn 3 #t) (bls_entry 2 #f) (bls_word 2 #f))))
 
 		(define nums (str #"(((pNat H /\ pNat I) /\ (pNat J /\ pNat K)) /\ (paLT I " k11 #" /\ paLT J " k12 ")) /\\ "))
 		(define ends (str #"((pNat H /\ (pNat J /\ pNat K)) /\ paLT J " k12 ") /\\ "))
@@ -135,18 +135,19 @@
 			`(Lmpd ,step (eord
 				(exp (Lmpd ,(under 1 at) (eord (exp ,a) (exp ,b))))
 				(exp (Lmpd ,(under 1 at) (eord (exp ,c) (exp ,d)))))))
+		(theorem F blg_upLt ((I class)) (str #"pNat I /\ paLT I " k11 " -> paLT (ms I) " k12) (proof (by lia :cert ((0 1)))))
 		(theorem F blg_up ((H I J K class)) (str #"(((pNat H /\ pNat K) /\ bls_step H K) /\ (pNat I /\ paLT I " k11 #")) /\ bls_turn K I J -> bls_turn H (ms I) J /\ ~ J = H")
-			(let* ((j-ok (on 'anl 'anl 'anr 'anl))
+			(let* ((j-ok (on 'anl 'anl 'anr 'anl 'anl))
 					(all `(iand (iand (iand ,(on 'anl 'anl 'anl 'anl 'anl 'anl) ,(on 'anl 'anl 'anl 'anr 'anl)) (iand (Lsyl anl ,j-ok) ,(on 'anl 'anl 'anl 'anl 'anl 'anr)))
 						(iand ,(on 'anl 'anl 'anl 'anr 'anr) (Lsyl anr ,j-ok))))
-					(use (λ (lemma case side) (let ((p `(Lsyl ,lemma (iand ,all (iand ,case anr))))) `(iand (iand ,j-ok (,side (Lsyl anl ,p))) (Lsyl anr ,p))))))
-				(by-step (on 'anl 'anl 'anr) (on 'anr 'anr) (use 'blg_up1 next 'orld) (use 'blg_up2 next 'orrd) (use 'blg_up3 back 'orrd)
+					(use (λ (lemma case side) (let ((p `(Lsyl ,lemma (iand ,all (iand ,case anr))))) `(iand (iand (iand ,j-ok (,side (Lsyl anl ,p))) (Lsyl blg_upLt ,(on 'anl 'anl 'anl 'anr))) (Lsyl anr ,p))))))
+				(by-step (on 'anl 'anl 'anr) (on 'anr 'anl 'anr) (use 'blg_up1 next 'orld) (use 'blg_up2 next 'orrd) (use 'blg_up3 back 'orrd)
 					`(sylc absurd (Lsyl blg_no4 (iand ,all ,back)) anr))))
 		(theorem F blg_last ((H J K class)) (str #"((pNat H /\ pNat K) /\ bls_step H K) /\ bls_turn K " k11 " J -> J = H")
-			(let* ((j-ok (on 'anl 'anl 'anr 'anl))
+			(let* ((j-ok (on 'anl 'anl 'anr 'anl 'anl))
 					(all `(iand (iand ,(on 'anl 'anl 'anl 'anl 'anl) (iand (Lsyl anl ,j-ok) ,(on 'anl 'anl 'anl 'anl 'anr))) (Lsyl anr ,j-ok)))
 					(no (λ (lemma case) `(sylc absurd (Lsyl ,lemma (iand ,all ,case)) anr))))
-				(by-step (on 'anl 'anr) (on 'anr 'anr) (no 'blg_no1 next) `(Lsyl blg_last2 (iand ,all (iand ,next anr))) `(Lsyl blg_last3 (iand ,all (iand ,back anr))) (no 'blg_no4last back))))
+				(by-step (on 'anl 'anr) (on 'anr 'anl 'anr) (no 'blg_no1 next) `(Lsyl blg_last2 (iand ,all (iand ,next anr))) `(Lsyl blg_last3 (iand ,all (iand ,back anr))) (no 'blg_no4last back))))
 
 		(theorem F blg_natSet ((A class) (bound a set)) "pNat A -> xSet A" '(!! eximi a anr))
 		(theorem F pub bls_ringAt ((M A H Q D Y B C J class))
@@ -154,7 +155,7 @@
 				"mem_raw_loadRel M (bls_entry A J) u8 (bls_word D Y)")
 			(named (let* ((d (at 5 1)) (y (at 5 2)) (b (at 5 3)) (c (at 5 4)) (j (at 5 5)) (g (up 5)) (split (pth g 'anr 'anl)))
 				`(!! opsUse d ,(on 'anl 'anr 'anl) (!! opsUse y ,(on 'anl 'anl 'anr 'anr) (!! opsUse b (Lsyl sx_indSet ,(pth (up 2) 'anr 'anl 'anl 'anl)) (!! opsUse c (Lsyl sx_indSet ,(pth (up 3) 'anr 'anl 'anl 'anr))
-					(!! opsUse j (Lsyl blg_natSet,(pth (up 4) 'anr 'anr 'anl 'anl))
+					(!! opsUse j (Lsyl blg_natSet,(pth (up 4) 'anr 'anr 'anl 'anl 'anl))
 						(mpbid ,(congr 'congr_mem_raw_loadRel same (congr 'congr_bls_entry same j) same (congr 'congr_bls_word d y))
 							(Lmpd (iand (iand (iand (mpbird (Lsyl sx_indCong ,b) ,(pth split 'anl 'anl)) (mpbird (Lsyl sx_indCong ,c) ,(pth split 'anl 'anr)))
 									,(tr (snd split) `(opsSym (sylc list_appendEq ,b (sylc sx_Cons_eq (sylc sx_slot_eq ,d ,y) ,c)))))
@@ -178,5 +179,39 @@
 								(iand (iand (iand ,(cons-t y-slot b-in) ,(on 'anr 'anl)) ,(tr (cons-r (on 'anr 'anr)) (sym (mp* 'blg_catCons (cons-t y-slot b-in) (end-set (on 'anr 'anl))))))
 									(mpbird ,(congr 'congr_bls_turn same `(Lsyl blg_lenCons (iand ,y-slot ,b-in)) same) (Lsyl anl ,up)))))
 							(Lsyl (blm_sameLoad blm_addSet blm_addSet) (iand ,(under 3 (on 'anr 'anr 'anr 'anl 'anr))
-								(Lmpd (iand ,(under 2 (on 'anr 'anr 'anl)) (Lsyl anr ,up)) (Lsyl (!! eal j) ,(under 3 (on 'anr 'anr 'anr 'anr)))))))))))))))))))))))
+								(Lmpd (iand ,(under 2 (on 'anr 'anr 'anl 'anl)) (Lsyl anr ,up)) (Lsyl (!! eal j) ,(under 3 (on 'anr 'anr 'anr 'anr)))))))))))))))))))))))
+
+		# --At a fork the ring is saved from its head on, and the 2nd arm has it back with the head 0
+		(def F bls_sees ((W M P Q class) (dummy x set)) wff "A. x (mem_raw_loadRel W P u8 x -> mem_raw_loadRel M Q u8 x)")
+		(theorem F bls_seesAt ((W M P Q X class) (hX "xSet X")) "bls_sees W M P Q -> mem_raw_loadRel W P u8 X -> mem_raw_loadRel M Q u8 X"
+			(let ((load (congr 'congr_mem_raw_loadRel same same same (on 'anl 'anr))))
+				(named `(!! opsUse x (La1i hX) (exp (mpbid ,load (Lmpd (mpbird ,load anr) (Lsyl (!! eal x) ,(on 'anl 'anl)))))))))
+		(def F bls_back ((W M A H class) (dummy i j set)) wff
+			(str #"A. i ((pNat i /\ paLT i " k12 #") -> E. j (bls_turn H i j /\ bls_sees W M (bls_entry A j) (bls_entry A i)))"))
+		(theorem F blg_home1 ((I J class)) #"pNat I /\ J = pAdd mz I -> I = J" (proof (by lia :cert ((0 -1)))))
+		(theorem F blg_home2 ((I J class)) (str #"((pNat I /\ pNat J) /\ paLT I " k12 ") -> ~ pAdd J " k12 " = pAdd mz I") (proof (by lia :cert (gt ((0 1))))))
+		(theorem F blg_home ((I J class)) #"pNat I /\ bls_turn mz I J -> I = J"
+			`(Lmpd ,(on 'anr 'anl 'anr) (eord
+				(exp (Lsyl blg_home1 (iand ,(on 'anl 'anl) anr)))
+				(exp (sylc absurd (Lsyl blg_home2 (iand (iand ,(on 'anl 'anl) ,(on 'anl 'anr 'anl 'anl 'anl)) ,(on 'anl 'anr 'anr))) anr)))))
+		(theorem F pub bls_ringBack ((W M A H Q class)) #"bls_ring W A H Q /\ bls_back W M A H -> bls_ring M A mz Q"
+			(named (let* ((lists (on 'anr 'anl 'anl)) (turn (on 'anr 'anr)) (home `(Lsyl blg_home (iand (Lsyl blg_lenNat (Lsyl anl ,lists)) ,turn))))
+				`(!! iald d (!! iald y (!! iald b (!! iald c (!! iald j (exp
+					(Lmpd (Lmpd ,(on 'anr 'anr 'anl 'anl) (Lsyl (!! eal j) ,(on 'anl 'anr))) (!! opsElim k (exp
+						(Lmpd (Lsyl bls_ringAt (iand (iand ,(on 'anl 'anl 'anl) (La1i (iani ws_setSet ws_setSet)))
+								(iand ,(on 'anl 'anr 'anl) (mpbird ,(congr 'congr_bls_turn same `(Lsyl ,home anl) same) ,(on 'anr 'anl)))))
+							(Lsyl (bls_seesAt blm_addSet) ,(on 'anr 'anr)))))))))))))))
+
+		(def F bls_queue ((M A Q class) (dummy h set)) wff
+			(str #"E. h ((pNat h /\ paLT h " k12 #") /\ (mem_raw_loadRel M (pAdd A blf_head) u8 h /\ bls_ring M A h Q))"))
+		(theorem F bls_queueIs ((M A Q class) (bound h set))
+			(str #"bls_queue M A Q <-> E. h ((pNat h /\ paLT h " k12 #") /\ (mem_raw_loadRel M (pAdd A blf_head) u8 h /\ bls_ring M A h Q))") 'biid)
+		(theorem F bls_queueZero ((M A Q class) (bound h set)) #"mem_raw_loadRel M (pAdd A blf_head) u8 mz /\ bls_ring M A mz Q -> bls_queue M A Q"
+			`(Lsyl (bi2i (!! bls_queueIs h)) (!! abl_put h (Lsyl (!! blg_natSet h) (La1i pZeroNat)) (iand
+				(iand (mpbird (Lsyl bNatCong anr) (La1i pZeroNat)) (mpbird ,(congr 'congr_paLT 'anr same) (La1i ,(bkM-lt 0 12))))
+				(iand (mpbird ,(congr 'congr_mem_raw_loadRel same same same 'anr) ,(on 'anl 'anl)) (mpbird ,(congr 'congr_bls_ring same same 'anr same) ,(on 'anl 'anr)))))))
+		(def F bls_given ((W M A class) (dummy h set)) wff "A. h (mem_raw_loadRel W (pAdd A blf_head) u8 h -> bls_back W M A h)")
+		(theorem F pub bls_queueBack ((W M A Q class)) #"bls_queue W A Q /\ (mem_raw_loadRel M (pAdd A blf_head) u8 mz /\ bls_given W M A) -> bls_queue M A Q"
+			(named `(Lmpd (Lsyl (bi1i (!! bls_queueIs h)) anl) (!! opsElim h (exp (Lsyl (!! bls_queueZero h) (iand ,(on 'anl 'anr 'anl)
+				(Lsyl bls_ringBack (iand ,(on 'anr 'anr 'anr) (Lmpd ,(on 'anr 'anr 'anl) (Lsyl (!! eal h) ,(on 'anl 'anr 'anr))))))))))))
 ))

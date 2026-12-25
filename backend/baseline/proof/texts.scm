@@ -84,4 +84,17 @@
 					(two `(Lsyl blo_doShift (iand (iand ,one (iand (iand ,(num8 5) ,num) ,nD))
 						(mpbid ,(congr 'congr_blm_low same `(Lsyl blo_there (iand ,nats ,n4)) same (word 5)) ,(on 'anr 'anr))))))
 				`(mpbid ,(congr 'congr_blo_to same same same `(Lsyl blo_twice (Lsyl anr ,nats)) same same same same same) ,two)))
+
+		# --REX.W O /r of the registers 8 U + V and 8 S + T: `bl_rr`
+		(def F blo_rr ((O U V S T class)) class
+			"blo_four (pAdd (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (pAdd (pMul u4 U) S)) O (pAdd (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) (pAdd (pMul u8 V) T)) mz")
+		(theorem F pub blo_doRR ((V M O I H E Op D B J L T class))
+			(str #"(blo_to V M O I H E (bl_rr Op D B J) L T /\ (abl_num D /\ abl_num B)) /\ "
+				#"blm_low M (pAdd O I) (Tb1 u1) (blo_rr (natv Op) (abl_hi D) (abl_lo D) (abl_hi B) (abl_lo B)) -> blo_to V M O (pAdd I (Tb1 u1)) H E J L T")
+			(let* ((nI (on 'anl 'anl 'anl 'anr 'anr)) (nums (on 'anl 'anr)) (n3 `(La1i ,(nat 3))) (sets (on 'anl 'anl 'anr 'anl 'anr))
+					(raw `(Lsyl abl_raw3 (iand (iand ,nI ,(on 'anl 'anl 'anr 'anl)) ,(on 'anl 'anl 'anr 'anr)))) (obs (fst raw)))
+				`(iand (iand (Lsyl blo_more3 (iand (iand ,(on 'anl 'anl 'anl) anr) (iand (mpbid (sylc abs_wObCg ,same (Lsyl abl_rexV ,nums)) ,(fst obs))
+							(iand ,(fst (snd obs)) (mpbid (sylc abs_wObCg ,same ,(tr `(Lsyl abl_modrmV (iand ,(is 192) ,nums)) `(sylc pAddEq ,(natv-of 192) ,same))) ,(snd (snd obs)))))))
+						(iand ,(on 'anl 'anl 'anl 'anr 'anl) (sylc pAddNat ,nI ,n3)))
+					(iand (iand ,(fst (snd raw)) ,sets) (Lsyl abl_textOn (iand (iand ,nI ,n3) ,(snd (snd raw))))))))
 ))

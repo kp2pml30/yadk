@@ -25,7 +25,6 @@
 		(define (small k p) `(Lsyl blm_bitsOf (Lsyl blo_smallWord (iand ,p (La1i (iani ,(bkM-nat k) ,(le k (expt 2 64))))))))
 		(define (value v name hyp k . at) (let ((p (apply pre at))) (list v name hyp (small k p) k p)))
 
-		(def F blo_rr ((O U V S T class)) class (str "blo_four (pAdd " (number-text #x48) " (pAdd (pMul u4 U) S)) O (pAdd " (number-text 192) " (pAdd (pMul u8 V) T)) mz"))
 		(theorem F blo_rrMov ((U V S T class)) (str #"(pNat U /\ pNat V) /\ (pNat S /\ pNat T) -> (pAdd " (number-text (+ 72 35584 (* 192 65536)))
 				" (pAdd (pMul u4 U) (pAdd (pMul " (number-text (* 8 65536)) " V) (pAdd S (pMul " (number-text 65536) " T))))) = blo_rr " (number-text #x8B) " U V S T")
 			(proof (by lia)))
