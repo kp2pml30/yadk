@@ -67,6 +67,19 @@
 				(list (const 1 #xFEDCBA9876543210) (const 2 1000003) '(3 (oB (bMul 64 1 2))) '(4 (oB (bDivu 1 2))) '(5 (oB (bRemu 1 2)))
 					'(6 (oB (bDivu 2 1))) '(7 (oB (bRemu 2 1))))
 				(show '(3 4 5 6 7))))
+		(list 'signs
+			(block '()
+				(list (const 1 #xFEDCBA9876543210) (const 2 1000003) '(3 (oB (bAnd 1 2))) '(4 (oB (bOr 1 2))) '(5 (oB (bXor 1 2)))
+					'(6 (oB (bShlBy 64 1 2))) '(7 (oB (bLshrBy 64 1 2))) '(8 (oB (bAshrBy 64 1 2))) '(9 (oB (bAshr 64 12 1))) '(10 (oB (bLts 64 1 2)))
+					'(10 (oB (bZext 64 10))) '(11 (oB (bDivs 64 1 2))) '(12 (oB (bRems 64 1 2))))
+				(show '(3 4 5 6 7 8 9 10 11 12))))
+		(list 'signs-32
+			(block '()
+				(list '(1 (oB (bConst 32 #xFEDCBA98))) '(2 (oB (bConst 32 1003))) '(3 (oB (bAnd 1 2))) '(4 (oB (bShlBy 32 1 2))) '(5 (oB (bLshrBy 32 1 2)))
+					'(6 (oB (bAshrBy 32 1 2))) '(7 (oB (bAshr 32 12 1))) '(8 (oB (bLts 32 2 1))) '(9 (oB (bDivs 32 1 2))) '(10 (oB (bRems 32 1 2)))
+					'(3 (oB (bSext 64 3))) '(4 (oB (bSext 64 4))) '(5 (oB (bSext 64 5))) '(6 (oB (bSext 64 6))) '(7 (oB (bSext 64 7)))
+					'(8 (oB (bZext 64 8))) '(9 (oB (bSext 64 9))) '(10 (oB (bSext 64 10))) '(11 (oB (bSext 64 1))))
+				(show '(3 4 5 6 7 8 9 10 11))))
 		# a list of 1000 cells made in a loop, then its sum
 		(list 'loop
 			(block '() (list (const 1 1000) '(2 oEmpty)) '(oJump 1 (1 2)))
@@ -99,7 +112,9 @@
 	(let ((u (pick ks word? c)) (v (pick ks word? d)) (x (pick ks any? c)) (y (pick ks any? d)) (a (modulo a 10)))
 		(cond
 			((or (= a 0) (not u)) (add (list 'num (modulo b 4)) (const n (modulo b 4))))
-			((= a 1) (add '(word) (list n `(oB (,(list-ref '(bAdd bSub bMul) (modulo b 3)) 64 ,(car u) ,(car v))))))
+			((= a 1)
+				(let ((f (list-ref '(bAdd bSub bMul bShlBy bLshrBy bAshrBy bAnd bOr bXor) (modulo b 9))))
+					(add '(word) (list n `(oB (,f ,@(if (memq f '(bAnd bOr bXor)) '() '(64)) ,(car u) ,(car v)))))))
 			((= a 2) (add '(word) (list (+ n 1) `(oB (,(if (even? b) 'bEq 'bLtu) ,(car u) ,(car v)))) (list n `(oB (bZext 64 ,(+ n 1))))))
 			((not o) (keep))
 			((= a 3) (index 8 (caddr (cdr o)) (λ (i op) (apply keep (append op (list `((oStore 8 ,(car o) ,i ,(car u)))))))))
