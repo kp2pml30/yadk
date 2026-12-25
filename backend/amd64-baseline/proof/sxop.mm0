@@ -1,0 +1,13 @@
+import "signcpu.mm0";
+import "aluop.mm0";
+--| MOVSXD of register `B` to `J`
+def abl_sxOp (R S J B: class) {.t .x: set}: wff = $ E. t E. x ((pNat t /\ paRem (x_reg R B) u100000000 t) /\ (cpu_sx t u80000000 x /\ x_movEffect R S J x)) $;
+theorem abl_goSx (G: wff) (N X W J B: class) (p r k: set) {s s3: set} (hw: $ G -> abl_atCode N W p k $)
+  (hc: $ G -> (a64_at W p u1 cpu_x63 /\ cpu_two W p u2 cpu_xC0 J B) /\ (pNat J /\ pNat B) $)
+  (hs: $ G -> E. s3 abl_sxOp r s3 J B $)
+  (hx: $ G /\ abl_sxOp r s J B -> abl_go N X (pAdd p (Tb1 u1)) s k $): $ G -> abl_go N X p r k $;
+--| `bl_sx`: register `D` gets the name `Y` of 32 or 64 bits with its sign
+theorem abl_doSx (G: wff) (N X V E L T Q W D Y J A: class) (r k: set) {s: set}
+  (hr: $ G -> (abl_num D /\ abl_has L Q r k Y A) /\ ((sx_isNat W /\ yb_wide (natv W)) /\ yb_bits (natv W) A) $)
+  (hx: $ G /\ (abl_others (natv D) r s /\ abp_wideOf (natv W) A (x_reg s (natv D))) -> abl_does N X V E L T J s k $):
+  $ G -> abl_does N X V E L T (bl_sx Q W D Y J) r k $;
