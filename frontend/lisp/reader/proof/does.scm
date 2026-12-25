@@ -164,4 +164,35 @@
 								,(downs 2 `(Lsyl (lraOnlyAt xSetS ,(tset '(c2 q1 e1 (1 r . g) . u)))
 									(iand ,(fst (fst (up 3)))
 										(Lsyl (lraMateIsAt ,@(sets 11) ,(tset '((1 r . g) . u))) (iand ,(fst (snd 'anr)) (iand ,(snd (snd 'anr)) ,(snd (fst (up 3))))))))))))))))))))))
+		(define inner-scope `(Lsyl lraScopeInGroup (iand (iand ,(side (fst (fst 'anr))) ,(side (fst (snd (fst 'anr))))) ,(snd 'anr))))
+		(define F
+			(fold add-does F
+				(list (list 'lraDoGroup '(r d v z e j t)
+					(str "lraTask n t (lm_rec z e) /\\ (((lraNamed v z /\\ lt_lambdas (lt_both n v) d z) /\\ (lraMates B r d n v s z /\\ lraAll d r)) /\\ "
+						"lraDoes P B (lra_group r d n v s) e f k (ms f) j)")
+					"t" "yb_let f (ll_rec r g) j" '(t (3 z . e) (5 f (15 3 r . g) . j)) 'anl
+					`(Lsyl (lpbRecAt ,@(sets 7) smMsSet xSetS)
+						(iand (iand (Lsyl lraGroupIs (iand (iand ,(fst 'anr) ,inner-scope) ,(side (snd (fst 'anr))))) ,refl)
+							(Lsyl (lraDoesOf ,(tset '((1 r . z) . t1))) (iand ,(side (snd 'anr)) (iand ,(fst 'anr) ,inner-scope)))))))))
+
+		# -- What is left of a call, L: rows as those of a task
+		(define (add-rest F row)
+			(lets ((name (list-ref row 0)) (names (list-ref row 1)) (trees (list-ref row 5)))
+				(add-theorem F name (list '(P B class) (append names '(g k f w u o n s p set)))
+					(str "(" (list-ref row 2) ") /\\ (lra_plug o (" (list-ref row 4) ") p " goes-on ") -> lraSays P B (lraAt (pr (lra_args (" (list-ref row 3) ") g k f w) u) o n s)")
+					`(Lsyl (lraArgsInAt ,(tset (car trees)) ,@(sets 8) ,(tset (cadr trees)) ,(tset (caddr trees)) xSetS)
+						(iand (iand (Lsyl ,(list-ref row 6) anl) (iand ,(fst 'anr) (!! iald t1 (exp (Lsyl ,(list-ref row 7) (anim1 anl)))))) ,(snd 'anr))))))
+		(define F
+			(fold add-rest F
+				(list
+					(list 'lraDoEnd '(h r) "lpg_order w mz (pr h r)" "lm_nil" "ll_apply h r k" '((0 . 0) (6 . 0) (14 h r . k)) '(La1i lraNil) `(Lsyl lpbEnd ,(side 'Lid)))
+					(list 'lraDoArg '(a d e2 e3 x j) "(lt_expr n a e2 /\\ lraGives B s e2 g x) /\\ (lraSpine n d e3 /\\ lraDoesRest P B s e3 g k (ms f) (pr w f) j)"
+						"lm_pair a d" "yb_let f x j" '((2 a . d) (7 e2 . e3) (5 f x . j)) `(Lsyl lraArg (iand ,(fst 'anl) ,(fst 'anr)))
+						`(Lsyl (lpbArgAt ,@(sets 8) smMsSet xSetS) (iand (iand ,(op (snd 'anl)) ,refl) ,(rest (snd 'anr)))))
+					(list 'lraDoArgFrame '(a d e2 e3 z y q r m j)
+						(str "((lpg_saves g k w y q r /\\ lpg_block P z (lpg_rest q) j) /\\ (lt_expr n a e2 /\\ lraDoes P B s e2 g f (ms f) m)) /\\ "
+							"(lraSpine n d e3 /\\ lraDoesRest P B s e3 u1 u2 q (pr r mz) j)")
+						"lm_pair a d" "yb_let f (ll_frame z y) m" '((2 a . d) (7 e2 . e3) (5 f (15 4 z . y) . m)) `(Lsyl lraArg (iand ,(fst (snd 'anl)) ,(fst 'anr)))
+						`(Lsyl (lpbArgFrameAt ,@(sets 7) smMsSet ,@(sets 6))
+							(iand (iand ,(side (fst 'anl)) ,refl) (iand ,(body (snd (snd 'anl))) ,(rest (snd 'anr)))))))))
 	))
