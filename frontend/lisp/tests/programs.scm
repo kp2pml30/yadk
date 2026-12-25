@@ -68,6 +68,8 @@
 							(cons (quotient 7 2) (cons (remainder 7 2) (cons (quotient 6 2) (remainder 6 2)))) (cons (quotient 536870911 2) (remainder 536870911 2))
 							(cons (quotient 12345 256) (cons (remainder 12345 256) (cons (quotient 255 256) (remainder 256 256)))) (cons (quotient 536870911 256) (remainder 536870911 256))
 							(cons (* 2 3) (cons (* -32768 16384) (* -3 -5))) (cons (quotient -7 2) (cons (remainder -7 2) (cons (quotient 7 -2) (remainder 7 -2)))) (cons (quotient -7 -2) (remainder -7 -2))
+							(cons (<< 67108863 3) (cons (<< -1 29) (<< 0 536870911))) (cons (>> 536870911 28) (cons (>> -536870912 29) (>> 536870911 30))) (cons (>> -7 1) (>> -5 536870911))
+							(cons (band -3 6) (cons (bior -536870912 536870911) (bxor -1 536870911))) (cons (band -536870912 -1) (cons (bior 5 -8) (bxor -7 -9)))
 							# only false is false
 							(if 0 1 2) (if '() 1 2) (if #f 1 2) (if 'false 1 2) (if car 1 2) (if "" 1 2) (if #() 1 2) (seq 1 2) (seq (cons 1 2) (seq car 3))
 							# eq? is true of small integers, symbols, () and the 2 truths
@@ -97,6 +99,7 @@
 						(5 1) ('a) (#f) ('(1) 2) ("a") (#(1) 0) ((lambda (x) x)) ((lambda () 0) 1) ((lambda (x) x) 1 2) ((lambda (x y) x) 1) (car) (car '(1) 2) (cons 1) (cons 1 2 3) (eq? 1)
 						(+ 1) (null?) (error) (error "a" 1) (typed 'a) (inner) (null? 1 2) (+ 1 2 3)
 						(car 5) (car '()) (cdr 'a) (cdr car) (car "a") (+ 1 'a) (+ 'a 1) (- '(1) 1) (< 1 #f) (= 'a 'a) (* 'a 1) (quotient 1 0) (remainder 1 0) (quotient 1 'a)
+						(<< 0 -1) (>> 1 -536870912) (<< 1 'a) (>> 'a 1) (band 1 #f) (bior '() 1) (bxor "a" 1) (<< 1) (bxor 1 2 3)
 						(list->bytevector 5) (list->bytevector '(256)) (list->bytevector '(-1)) (list->bytevector (cons 1 2)) (list->bytevector '(a)) (bytevector-length "a") (bytevector-u8-ref #(1) 1)
 						(bytevector-u8-ref #(1) -1) (bytevector-u8-ref #() 0) (typed 5 1) (typed "a" 1) (type-name 5) (inner #(1)) (inner '(1))
 						(error 5) (error 'a) (error '(65)) (error #(65)) (error "") (error "no such thing") (error (typed 'utf8 '(65))) (error (typed 'a #(65)))
@@ -116,6 +119,7 @@
 						((even (lambda (n) (if (= n 0) 69 (odd (- n 1))))) (odd (lambda (n) (if (= n 0) 79 (even (- n 1))))) (a (even 9)) (f (lambda (x) (cons a (cons x '())))) (main (send (f (odd 9)))))))
 				(map (λ (e) (list 'gave-up (program e)))
 					'((+ 536870911 1) (+ 536870911 536870911) (- (- 0 536870911) 2) (- 0 -536870912) (* 32768 16384) (* -536870912 -1) (quotient -536870912 -1)
+						(<< 1 29) (<< -1 30) (<< 1 64) (<< 1 536870911)
 						(bind (send '(65 66)) (lambda (r) (+ 536870911 1)))))))
 
 		# (END WORLD IN CHUNK FAIL TEXT): the world of eval.scm, and the same for yo-run. The 1st system call maps the buffer
