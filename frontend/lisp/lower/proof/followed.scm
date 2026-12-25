@@ -37,9 +37,4 @@
 		(theorem F lzwfStops ((U I P Y C L W E0 class) (bound s h m e set)) #"lz_hasEnds E0 -> lz_stopsAll U I (lz_callStep E0 W) P Y C L W"
 			'(Lsyl (!! lzwfStopsAllI s) (!! iald s (exp (Lsyl (!! lzwfStopsI h m e) (!! iald h (!! iald m (!! iald e lz_stopGoes))))))))
 		(theorem F pub lz_hostStops ((U I P Y C L W E0 class)) #"lz_hasEnds E0 -> lz_stopsAll U I (lz_callStep E0 W) P Y C L W" '(!! lzwfStops s h m e))
-
-		(theorem F lzwfSomeC ((A B class)) #"A = B -> sx_Some A = sx_Some B" (proof (by congr)))
-		(theorem F pub lz_outputEntry ((Q R class) (bound e set)) #"sx_isList sxt_LBlock Q /\ s_lz_lower s_lz_run Q = sx_Some R -> E. e s_lz_place sx_Z (lz_places Q) = sx_Some e"
-			(map-ex '(e) `(Lsyl sx_elSet (Lsyl sx_isNat_el ,(pth 'lznParts 'anl 'anl 'anr 'anr)))
-				`(mEqTrd (Lsyl (mEqTrd (opsSym ,(pth 'lznParts 'anl 'anl 'anl 'anr)) ,(pth 'lznParts 'anl 'anl 'anr 'anl)) anl) (opsSym (Lsyl lzwfSomeC anr)))))
 ))

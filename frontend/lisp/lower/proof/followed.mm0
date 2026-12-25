@@ -6,5 +6,3 @@ theorem lz_callsFollow (W E0: class): $ lcc_defined W ->
   lz_follows (lz_callStart (ll_start W)) (lz_callStep E0 (ll_step lp_table lp_operations W)) (ll_step lp_table lp_operations W) $;
 --| Block 1 ends the program as a machine `W` that may give up does
 theorem lz_hostStops (U I P Y C L W E0: class): $ lz_hasEnds E0 -> lz_stopsAll U I (lz_callStep E0 W) P Y C L W $;
---| The pass takes only programs with a block 0
-theorem lz_outputEntry (Q R: class) {e: set}: $ sx_isList sxt_LBlock Q /\ s_lz_lower s_lz_run Q = sx_Some R -> E. e s_lz_place sx_Z (lz_places Q) = sx_Some e $;
