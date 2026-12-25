@@ -31,6 +31,17 @@ are seen from outside a program. The model is #code{model/yair/bottom/linux_amd6
 		#item
 			A program handles both a short count and an error: no op promises that a call works, and
 			#code{linux_amd64_mmap} may always fail
+		#item
+			#emph{A known hole}: the model says that only the program's own stores and calls change its memory, and
+			nothing checks it. On a real Linux these change it too
+			#list(style: "-")
+				#item
+					A write of the program itself to #code{/proc/self/mem}, once it can open files and seek. With the ops
+					above alone it cannot
+				#item: Another process or a debugger, by #code{/proc/PID/mem} or #code{ptrace}
+				#item: A write to a raw device, as root
+
+			The theorems about a program say nothing about such a run
 
 #section{Trace}
 	#list(indexed: #t)
