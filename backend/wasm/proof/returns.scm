@@ -5,7 +5,6 @@
 		(core mm1)
 		(only (logic word lia) lia-nat)
 		(only (model wasm wasm32 example hi_program) hi-lt hi-bits)
-		(only (model wasm wasm32 example body) w32ex-nset)
 		(only (backend object proof tac) at ne up pth pS named)
 		(only (bootstrap sx lib context) tr sym mp*)
 		(only (backend wasm proof tac) ex eqs same first rest set-of V Z)
@@ -41,21 +40,15 @@
 					(mp* 'word_remSmall big nU `(mpbid (Lsyl ordLtCongR (La1i w32ex_pow32)) ,(pth 'anr 'anr 'anr))))))
 		(theorem F bwd_errnoLow ((Y class)) #"pNat Y /\ ~ paLT (pAdd u40 (pAdd u8 u4)) Y -> ~ paLT word_mod64 Y" (proof (by lia :cert ((0 1)))))
 		(theorem F bwd_errnoTurn ((Y R class)) #"((pNat Y /\ pNat R) /\ paLT mz Y) /\ pAdd Y R = word_mod64 -> pAdd R Y = word_mod64 /\ paLT R word_mod64" (proof (by lia :cert (((0 1)) ((0 1) (1 1))))))
-		(theorem F bwd_errorC ((R X Y class)) #"X = Y -> (wp1_errno X /\ pAdd R X = word_mod64 <-> wp1_errno Y /\ pAdd R Y = word_mod64)" (proof (by congr)))
-		(theorem F bwd_errorOf ((r y set)) #"wp1_errno y /\ (pNat r /\ pAdd r y = word_mod64) -> wasip1_error r"
-			(named `(iand ,(pth 'anr 'anl) (!! xPut e ,V (mpbird (Lsyl bwd_errorC anr) ,(old `(iand anl ,(pth 'anr 'anr))))))))
+		(theorem F bwd_errorOf ((r y set)) #"wp1_errno y /\ (pNat r /\ pAdd r y = word_mod64) -> wasip1_error r y"
+			`(iand ,(pth 'anr 'anl) (iand anl ,(pth 'anr 'anr))))
 		(theorem F bwd_notNone ((Y class)) "paLT mz Y -> ~ Y = mz" `(Lsyl inot (exp (sylc absurd (La1i (ordIrrefl pZeroNat)) (mpbid (Lsyl ordLtCongR anr) anl)))))
-		(define err-word #"((yb_bits u40 r /\ wasip1_error r) /\ (~ y = mz /\ pAdd r y = word_mod64))")
+		(define err-word #"((yb_bits u40 r /\ wasip1_error r y) /\ (~ y = mz /\ pAdd r y = word_mod64))")
 		(theorem F bwd_errWord ((y set) (bound r set)) (s "wp1_errno y -> E. r " err-word)
 			(lets ((nY (pth 'anl 'anl 'anr 'anl)) (nR '(Lsyl indNatCv (Lsyl anl anr))) (turn `(Lsyl bwd_errnoTurn (iand (iand (iand ,(old nY) ,nR) ,(old (pth 'anl 'anr))) (Lsyl anr anr)))))
 				(named `(Lmpd (Lsyl (!! bwd_gap r) (iand (iand ,nY (La1i ,(lia-nat (expt 2 64)))) (Lsyl bwd_errnoLow (iand ,nY anr)))) (!! eximd r (exp
 					(iand (iand (Lsyl bwd_wordBits (iand ,nR (Lsyl anr ,turn))) (Lsyl bwd_errorOf (iand anl (iand ,nR (Lsyl anl ,turn)))))
 						(iand ,(old `(Lsyl bwd_notNone ,(pth 'anl 'anr))) (Lsyl anl ,turn)))))))))
-		(theorem F bwd_oneLow ((Y class)) "Y = u1 -> ~ paLT (pAdd u40 (pAdd u8 u4)) Y" (proof (by lia :cert ((0 1)))))
-		(theorem F bwd_oneErrno ((y set)) "y = u1 -> wp1_errno y"
-			`(iand (iand (mpbird bwd_bitsAs (La1i ,(hi-bits 1))) (mpbird ordLtCongR (La1i ,(hi-lt 0 1)))) bwd_oneLow))
-		(theorem F bwd_someError ((bound r y set)) #"E. r (yb_bits u40 r /\ wasip1_error r)"
-			`(ax_mp tru (!! opsUse y (La1i ,(w32ex-nset 1)) (Lmpd (Lsyl (!! bwd_errWord r) (Lsyl bwd_oneErrno anr)) (La1i (!! eximi r anl))))))
 
 		# -- The step of the bottom
 
@@ -137,35 +130,36 @@
 
 		# -- After an errno, after a count, and in a state that waits for the host again
 
-		(define done #"(bwd_ioAsked m u p c /\ ((d = mz \/ d = u1) /\ (e = mz /\ k = m \/ E. s bwd_ioMoved d m u p c s k e)))")
-		(theorem F bwd_relTo ((J M U P C R N E K L class)) #"N = K /\ E = L -> (bwd_ioRel J M U P C R N E <-> bwd_ioRel J M U P C R K L)" (proof (by congr)))
-		(theorem F bwd_ioFails ((d m u p c r k e set) (bound s set)) (s done #" /\ wasip1_error r -> bwd_ioRel d m u p c r k e")
+		(define done (s #"(bwd_ioAsked m u p c /\ ((d = mz \/ d = u1) /\ (e = w32_refusedEvent d u y /\ k = m \/ "
+			#"E. s E. l2 (bwd_ioMoved d m u p c s k l2 /\ e = w32_failedEvent l2 y))))"))
+		(theorem F bwd_relTo ((J M U P C R N E K class)) "N = K -> (bwd_ioRel J M U P C R N E <-> bwd_ioRel J M U P C R K E)" (proof (by congr)))
+		(theorem F bwd_ioFails ((d m u p c r k e set) (bound y s l2 set)) (s done #" /\ wasip1_error r y -> bwd_ioRel d m u p c r k e")
 			(let ((asked (pth 'anl 'anl)))
 				(named `(Lmpd ,(pth 'anl 'anr 'anr) (eord
-					(exp (mpbird (Lsyl bwd_relTo (iand ,(pth 'anr 'anr) ,(pth 'anr 'anl))) ,(old `(Lsyl bwd_ioRefused (iand (iand ,(pth 'anl 'anr 'anl) ,asked) anr)))))
-					(Lsyl (!! opsElim s (exp (Lsyl bwd_ioTold (iand (iand ,(old 'anl) anr) (orrd ,(old 'anr)))))) (iand ,asked anr)))))))
+					(exp (mpbird (Lsyl bwd_relTo ,(pth 'anr 'anr))
+						(Lsyl (!! bwd_ioRefused y) (iand ,(old `(iand ,(pth 'anl 'anr 'anl) ,asked)) (iand ,(old 'anr) ,(pth 'anr 'anl))))))
+					(Lsyl (!! opsElim s (!! opsElim l2 (exp (Lsyl (!! bwd_ioTold s l2) (iand (iand ,(old 'anl) ,(pth 'anr 'anl))
+						(orrd (Lsyl (!! iex y) (iand ,(old 'anr) ,(pth 'anr 'anr)))))))))
+						(iand ,asked anr)))))))
 		(define (back-at b w) (s "(bwd_back " b " (bwd_table F) (bwd_code (bw_count X (bw_body J))) " w " l r)"))
-		(theorem F bwd_afterErrno ((M P F X O J D class) (g l r b m f a2 n u p c d q k e t h y set) (bound z v s set))
+		(theorem F bwd_afterErrno ((M P F X O J D class) (g l r b m f a2 n u p c d q k e t h set) (bound z v y s l2 set))
 			(s "(" site #" /\ " done #") /\ ((bwd_mem h k /\ wp1_errno y) /\ t = " (back-at "h" "y") ") -> " goes)
 			(named `(Lmpd (Lsyl (!! bwd_errWord v) ,(pth 'anr 'anl 'anr)) (!! opsElim v (exp
 				(Lsyl (!! bwd_callLands z) (iand ,(old (pth 'anl 'anl)) (iand
 					(iand (iand ,(old (pth 'anr 'anl 'anl)) (iand ,(old (pth 'anr 'anl 'anr 'anl 'anl)) ,(pth 'anr 'anl 'anl)))
 						(iand (exp (sylc absurd ,(old (pth 'anr 'anr 'anl)) anr)) (a1d ,(pth 'anr 'anr 'anr))))
-					(iand (Lsyl (!! bwd_ioFails s) (iand ,(old (pth 'anl 'anr)) ,(pth 'anr 'anl 'anr))) ,(old (pth 'anr 'anr)))))))))))
+					(iand (Lsyl (!! bwd_ioFails y s l2) (iand ,(old (pth 'anl 'anr)) ,(pth 'anr 'anl 'anr))) ,(old (pth 'anr 'anr)))))))))))
 		(theorem F bwd_wordOn ((B C A V class)) "B = C -> (wp1_word B A V <-> wp1_word C A V)" (proof (by congr)))
 		(define stored "seq_write B u8 (mem_raw_le u4 v) u4")
-		(theorem F bwd_movedOf ((J M U P C S Q N E class)) "S = Q -> (bwd_ioMoved J M U P C S N E <-> bwd_ioMoved J M U P C Q N E)" (proof (by congr)))
-		(theorem F bwd_countAs ((N S Q class)) "S = Q -> (linux_amd64_count N S <-> linux_amd64_count N Q)" (proof (by congr)))
 		(theorem F bwd_afterCount ((M P F X O J D B class) (g l r b m f a2 n u p c d q k e t h v set) (bound z set))
 			(s "((" site #" /\ bwd_ioAsked m u p c) /\ ((bwd_mem B k /\ bwd_ioMoved d m u p c v k e) /\ (((linux_amd64_count c v /\ yb_bits u20 v) /\ h = " stored ") /\\ t = "
 				(back-at "h" "mz") "))) -> " goes)
-			(lets ((moved (pth 'anr 'anl 'anr)) (count (pth 'anr 'anr 'anl 'anl 'anl)) (bits (pth 'anr 'anr 'anl 'anl 'anr)) (is (pth 'anr 'anr 'anl 'anr))
+			(lets ((bits (pth 'anr 'anr 'anl 'anl 'anr)) (is (pth 'anr 'anr 'anl 'anr))
 					(put `(Lsyl bwd_cellPut (iand (iand ,(pth 'anr 'anl 'anl) (La1i bwd_cellEight)) ,bits))))
 				`(Lsyl (!! bwd_callLands z) (iand ,(pth 'anl 'anl) (iand
 					(iand (iand (mpbird (Lsyl bwd_memAs ,is) (Lsyl anl ,put)) (iand (La1i ,(hi-bits 0)) (Lsyl bwd_bitsWide ,bits)))
 						(iand (a1d (mpbird (Lsyl bwd_wordOn ,is) (Lsyl anr ,put))) (exp (sylc absurd anr ,same))))
-					(iand (!! opsUse s (La1i ,V) (Lsyl (!! bwd_ioTold s) (iand (iand ,(old (pth 'anl 'anr)) (mpbird (Lsyl bwd_movedOf anr) ,(old moved)))
-						(orld (iand (mpbird (Lsyl bwd_countAs anr) ,(old count)) (opsSym anr)))))) ,(pth 'anr 'anr 'anr)))))))
+					(iand (Lsyl bwd_ioCounts (iand ,(pth 'anl 'anr) ,(pth 'anr 'anl 'anr))) ,(pth 'anr 'anr 'anr)))))))
 
 		# -- The module that waits, for its table T and its code V
 
@@ -214,11 +208,13 @@
 		(theorem F bwd_backC ((T V Y W class) (h l r t x set)) "Y = W -> ((x = wp1_return Y -> t = bwd_back h T V Y l r) <-> (x = wp1_return W -> t = bwd_back h T V W l r))" (proof (by congr)))
 		(theorem F bwd_backAt ((T V W class) (h l r t x set) (bound y set)) #"ws_isSet W /\ A. y (x = wp1_return y -> t = bwd_back h T V y l r) -> x = wp1_return W -> t = bwd_back h T V W l r"
 			'(sylc (!! bwv_spec y bwd_backC) anl anr))
-		(theorem F bwd_afterWait ((M P F X O J D class) (g l r b m f a2 n u p c d q k e t h set) (bound z v s y p1 e1 c1 g1 v1 o1 set))
-			(s "(" site #" /\ " done #") /\ (((t = " (our-waits "u" "h" "u2") #" /\ wp1_direction q d) /\ (bytes_seq h (w32_len h) /\ yb_bits u20 u)) /\ " our-sets ") -> " goes)
-			`(Lmpd (La1i (!! bwd_someError v y)) (!! opsElim v (exp (!! bwd_putD z (La1i (ax_mp (ax_mp xSetS bwd_behindSet) Lid)) (iand
-				(Lsyl bwd_ioStep (iand (Lsyl ,(pth 'anl 'anl 'anr) ,(up 2)) (iand (Lsyl (!! bwd_ioFails s) (iand (Lsyl ,(pth 'anl 'anr) ,(up 2)) (Lsyl ,(pth 'anr 'anr) ,(up 1)))) anr)))
-				(Lsyl (!! bwd_waitAhead p1 e1 c1 g1 v1 o1) (Lsyl anr ,(up 2)))))))))
+		# the run ends in silence after a transfer, which the bottom takes for one that told its count V
+		(theorem F bwd_afterWait ((M P F X O J D class) (g l r b m f a2 n u p c d q k e t h v set) (bound z p1 e1 c1 g1 v1 o1 set))
+			(s "((" site #" /\ bwd_ioAsked m u p c) /\ bwd_ioMoved d m u p c v k e) /\ (((t = " (our-waits "u" "h" "u2")
+				#" /\ wp1_direction q d) /\ (bytes_seq h (w32_len h) /\ yb_bits u20 u)) /\ " our-sets ") -> " goes)
+			`(!! bwd_putD z (La1i (ax_mp (ax_mp xSetS bwd_behindSet) Lid)) (iand
+				(Lsyl bwd_ioStep (iand (Lsyl ,(pth 'anl 'anl 'anl 'anr) ,(up 1)) (iand (Lsyl bwd_ioCounts (Lsyl (iand ,(pth 'anl 'anl 'anr) ,(pth 'anl 'anr)) ,(up 1))) anr)))
+				(Lsyl (!! bwd_waitAhead p1 e1 c1 g1 v1 o1) (Lsyl anr ,(up 1))))))
 		(define (heard-of low) (s #"((((bwd_mem k m /\ pNat p) /\ bwd_ioAsked m u p c) /\ ((paRem p u100000000 " low #" /\ wp1_word k mz " low #") /\ wp1_word k u4 c)) /\ (d = mz \/ d = u1))"))
 		(define says (s #"((bytes_seq h (w32_len k) /\ wp1_io d u k mz u1 u8 mz h e x) /\ (((x = w32_hostAbort -> t = mz) /\ (x = w32_hostContinue u2 -> t = " (our-waits "u" "h" "u2")
 			#")) /\ A. y (x = wp1_return y -> t = bwd_back h " our-table " " our-code " y l r)))"))
@@ -227,22 +223,28 @@
 		(define (says-at d . path) `(Lsyl ,(apply pth (cons 'anr path)) ,(up d)))
 		(define (done-at d how) `(iand ,(from d 'anl 'anr 'anl 'anl 'anr) (iand ,(from d 'anl 'anr 'anr) ,how)))
 		(define (back-from d W set x) `(Lmpd ,x (Lsyl (!! bwd_backAt y) (iand (La1i ,set) ,(says-at d 'anr 'anr)))))
-		(theorem F bwd_callGoes ((M P F X O J D class) (g l r b m f a2 n u p c d q k e t h i x set) (bound z v s b2 n2 y y1 p1 e1 c1 g1 v1 o1 set))
+		(theorem F bwd_movedBy ((J M U P C S N L K class)) "L = K -> (bwd_ioMoved J M U P C S N L <-> bwd_ioMoved J M U P C S N K)" (proof (by congr)))
+		(theorem F bwd_callGoes ((M P F X O J D class) (g l r b m f a2 n u p c d q k e t h i x set) (bound z v s l2 b2 n2 y y1 p1 e1 c1 g1 v1 o1 set))
 			(s standing #" /\ " says #" -> (e = mz /\ t = mz) \/ " goes)
-			(lets ((errno (λ (d mem how) `(orrd (Lsyl (!! bwd_afterErrno z v s) (iand (iand ,(from d 'anl 'anl) ,(done-at d how)) (iand (iand ,mem ,(pth 'anr 'anl)) ,(back-from d 'y1 V (pth 'anr 'anr))))))))
-					(moved (λ (d) `(orrd (Lsyl (!! iex s) (Lsyl ,(pth 'anr 'anl 'anr) ,(up d))))))
+			(lets ((errno (λ (d mem how) `(orrd (Lsyl (!! bwd_afterErrno z v y1 s l2)
+						(iand (iand ,(from d 'anl 'anl) ,(done-at d how)) (iand (iand ,mem ,(pth 'anr 'anl 'anl)) ,(back-from d 'y1 V (pth 'anr 'anr))))))))
+					(event (pth 'anr 'anl 'anr))
+					(moved (λ (d) `(Lsyl ,(pth 'anr 'anl 'anr) ,(up d))))
+					(tells (λ (d) `(mpbird (Lsyl bwd_movedBy ,(pth 'anr 'anr)) ,(moved d))))
 					(mem2 (λ (d) `(mpbird (Lsyl bwd_memAs (Lsyl ,(pth 'anr 'anl) ,(up d))) (Lsyl ,(pth 'anr 'anl 'anl) ,(up (+ d 1)))))))
-				`(Lmpd (Lsyl (!! bwd_ioHeard s b2 n2) (iand ,(pth 'anl 'anl 'anr) ,(pth 'anr 'anl 'anr))) (eord
+				`(Lmpd (Lsyl (!! bwd_ioHeard s l2 b2 n2) (iand ,(pth 'anl 'anl 'anr) ,(pth 'anr 'anl 'anr))) (eord
 					(exp (Lmpd ,(pth 'anr 'anr) (eord
-						(exp (orld (iand (Lsyl ,(pth 'anr 'anl 'anr) anl) (Lmpd anr ,(says-at 2 'anr 'anl 'anl)))))
-						(!! opsElim y1 (exp ,(errno 2 `(mpbird (Lsyl bwd_memAs (Lsyl ,(pth 'anr 'anl 'anl) anl)) ,(from 2 'anl 'anr 'anl 'anl 'anl 'anl)) `(orld (iand (Lsyl ,(pth 'anr 'anl 'anr) anl) ,same))))))))
-					(!! opsElim s (!! opsElim b2 (!! opsElim n2 (exp (Lmpd ,(pth 'anr 'anr) (eord
-						(exp (orrd (Lsyl (!! bwd_afterCount z) (iand (iand ,(from 2 'anl 'anl) ,(from 2 'anl 'anr 'anl 'anl 'anr)) (iand (Lsyl ,(pth 'anr 'anl) anl)
-							(iand (iand (iand ,(pth 'anr 'anl 'anl 'anl 'anl) ,(pth 'anr 'anl 'anl 'anl 'anr)) ,(pth 'anr 'anl 'anr)) ,(back-from 2 'mz Z (pth 'anr 'anr))))))))
+						(exp (orld (iand ,(pth 'anr 'anr) (Lmpd ,(pth 'anr 'anl) ,(says-at 2 'anr 'anl 'anl)))))
+						(!! opsElim y1 (exp ,(errno 2 `(mpbird (Lsyl bwd_memAs (Lsyl ,(pth 'anr 'anl) anl)) ,(from 2 'anl 'anr 'anl 'anl 'anl 'anl)) `(orld (iand ,event ,same))))))))
+					(!! opsElim s (!! opsElim l2 (!! opsElim b2 (!! opsElim n2 (exp (Lmpd ,(pth 'anr 'anr) (eord
+						(exp (orrd (Lsyl (!! bwd_afterCount z) (iand (iand ,(from 2 'anl 'anl) ,(from 2 'anl 'anr 'anl 'anl 'anr))
+							(iand (iand (Lsyl ,(pth 'anr 'anl 'anl) anl) ,(tells 1))
+								(iand (iand (iand ,(pth 'anr 'anl 'anl 'anl 'anl 'anl) ,(pth 'anr 'anl 'anl 'anl 'anl 'anr)) ,(pth 'anr 'anl 'anl 'anr)) ,(back-from 2 'mz Z (pth 'anr 'anl 'anr))))))))
 						(exp (Lmpd ,(pth 'anr 'anr) (eord
-							(exp (orrd (Lsyl (!! bwd_afterWait z v s y p1 e1 c1 g1 v1 o1) (iand (iand ,(from 3 'anl 'anl) ,(done-at 3 (moved 2)))
-								(iand (iand (iand (Lmpd anr ,(says-at 3 'anr 'anl 'anr)) ,(from 3 'anr 'anl)) (iand (Lsyl bwd_memOctets ,(mem2 1)) ,(from 3 'anl 'anr 'anl 'anl 'anr 'anl 'anl))) ,(from 3 'anr 'anr))))))
-							(!! opsElim y1 (exp ,(errno 3 (mem2 1) (moved 2)))))))))))))))))
+							(exp (orrd (Lsyl (!! bwd_afterWait z p1 e1 c1 g1 v1 o1) (iand (iand (iand ,(from 3 'anl 'anl) ,(from 3 'anl 'anr 'anl 'anl 'anr)) ,(tells 2))
+								(iand (iand (iand (Lmpd ,(pth 'anr 'anl) ,(says-at 3 'anr 'anl 'anr)) ,(from 3 'anr 'anl))
+									(iand (Lsyl bwd_memOctets ,(mem2 1)) ,(from 3 'anl 'anr 'anl 'anl 'anr 'anl 'anl))) ,(from 3 'anr 'anr))))))
+							(!! opsElim y1 (exp ,(errno 3 (mem2 1) `(orrd (Lsyl (!! iex s) (Lsyl (!! iex l2) (iand ,(moved 2) ,event)))))))))))))))))))))
 
 		# -- The state at a call
 
@@ -282,14 +284,14 @@
 
 		(define next "E. p3 pr b p3 e. bwd_bottom P")
 		(define hears '(!! bwd_callHeard p3 s3 e2 t3 v k2 x j x2 p2 c2 r2))
-		(theorem F bwd_callMoves ((M P F X O J D class) (a b m g k l r f a2 n u p c d q h i z e t set) (bound z1 v s b2 n2 y y1 p1 e1 c1 g1 v1 o1 h1 x p3 s3 e2 t3 k2 j x2 p2 c2 r2 set))
+		(theorem F bwd_callMoves ((M P F X O J D class) (a b m g k l r f a2 n u p c d q h i z e t set) (bound z1 v s l2 b2 n2 y y1 p1 e1 c1 g1 v1 o1 h1 x p3 s3 e2 t3 k2 j x2 p2 c2 r2 set))
 			(s "((" ours #" /\ " is-call #") /\ " its-fits #") /\ (" next #" /\ w32_step (bwd_module M F) wp1_host a e t) -> (e = mz /\ t = mz) \/ E. z1 (pr b (pr e z1) e. bwd_bottom P /\ " ahead " t z1)")
 			(lets ((site '(Lsyl bwd_callSite anl)) (state `(Lsyl bwd_callState ,(pth 'anl 'anl))) (heard `(Lsyl ,hears (iand (iand ,site ,(pth 'anl 'anl 'anr)) (Lsyl anl anr))))
 					(way (pth state 'anl 'anl 'anr)) (sets (pth state 'anl 'anr)))
 				`(Lmpd (Lsyl (!! bwd_waitSteps g1 v1 o1 h1 x y) (iand (iand (iand (mEqTrd ,(pth state 'anl 'anl 'anl) (Lsyl bwd_waitsTo (Lsyl anr ,heard))) ,way) ,sets) ,(pth 'anr 'anr)))
-					(!! opsElim h1 (!! opsElim x (exp (Lsyl (!! bwd_callGoes z1 v s b2 n2 y y1 p1 e1 c1 g1 v1 o1) (iand ,(old `(iand (iand ,site (Lsyl anl ,heard)) (iand ,way (Lsyl anl ,sets)))) anr))))))))
-		(define step-names '(z1 v s b2 n2 y y1 p1 e1 c1 g1 v1 o1 h1 x p3 s3 e2 t3 k2 j x2 p2 c2 r2))
-		(theorem F bwd_callStep ((M P F X O J class) (a b m g k l r f a2 n u p c d q h i z set) (bound w e t z1 v s b2 n2 y y1 p1 e1 c1 g1 v1 o1 h1 x p3 s3 e2 t3 k2 j x2 p2 c2 r2 set))
+					(!! opsElim h1 (!! opsElim x (exp (Lsyl (!! bwd_callGoes z1 v s l2 b2 n2 y y1 p1 e1 c1 g1 v1 o1) (iand ,(old `(iand (iand ,site (Lsyl anl ,heard)) (iand ,way (Lsyl anl ,sets)))) anr))))))))
+		(define step-names '(z1 v s l2 b2 n2 y y1 p1 e1 c1 g1 v1 o1 h1 x p3 s3 e2 t3 k2 j x2 p2 c2 r2))
+		(theorem F bwd_callStep ((M P F X O J class) (a b m g k l r f a2 n u p c d q h i z set) (bound w e t z1 v s l2 b2 n2 y y1 p1 e1 c1 g1 v1 o1 h1 x p3 s3 e2 t3 k2 j x2 p2 c2 r2 set))
 			(s ours #" /\ " is-call " -> bwd_stepOk M P F a b")
 			(lets ((state '(Lsyl bwd_callState anl)))
 				`(Lmpd ,(pth 'anr 'anl 'anl 'anl 'anr 'anr) (!! opsElim w (exp (iand
