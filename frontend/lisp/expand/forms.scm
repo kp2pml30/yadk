@@ -1,5 +1,6 @@
 # The forms of the prelude. An expression of the core is `(var OUT)`, `(quote DATUM)`, `(lambda PARAMETERS E)`, `(if E E E)`,
-# `(letrec ((OUT LAMBDA) ...) E)`, `(seq E E)` or `(call E ...)`; a form makes it at once, so nothing that a program hides is in it
+# `(letrec ((OUT LAMBDA) ...) E)`, `(seq E E)`, `(call E ...)` or `(let (OUT ...) E VALUE ...)`, whose values see none of the names OUT, as
+# these are new in the scopes around it; a form makes it at once, so nothing that a program hides is in it
 (define-library (frontend lisp expand forms)
 	(import (owl toplevel) (only (frontend lisp expand read) peel place-of put-at) (frontend lisp expand scope) (frontend lisp expand rules))
 	(export start scan layers)
@@ -10,7 +11,8 @@
 		(define forms
 			'(quote lambda if letrec define let let* letrec* begin cond case and or when unless case-lambda quasiquote define-record-type define-syntax
 				syntax-rules do))
-		(define core-forms (map (lambda (s) (cons (string->symbol (str "#" s)) s)) '(quote lambda if letrec seq)))
+		(define core-forms
+			(cons (cons (string->symbol "#let") 'core-let) (map (lambda (s) (cons (string->symbol (str "#" s)) s)) '(quote lambda if letrec seq))))
 		(define lambda-forms (list 'lambda 'case-lambda (string->symbol "#lambda")))
 		(define start
 			(outermost
@@ -35,7 +37,7 @@
 			(let* ((names (map (lambda (s) (make-name s 0 -1)) hints)) (d (bind-names names c))) (k (map (lambda (x) (out-name x d)) names) d)))
 		# (K E' C'), where E' stands for the value of E and may be used often; HINT is a name for it
 		(define (naming hint e c k)
-			(if (simple? e) (k e c) (with-own (list hint) c (lambda (outs d) (list 'call (list 'lambda outs (k (list 'var (car outs)) d)) e)))))
+			(if (simple? e) (k e c) (with-own (list hint) c (lambda (outs d) (list 'let outs (k (list 'var (car outs)) d) e)))))
 		# the lambda whose body K makes of its parameters
 		(define (procedure hints c k)
 			(with-own hints c (lambda (outs d) (list 'lambda outs (k (map (lambda (o) (list 'var o)) outs))))))
@@ -56,7 +58,7 @@
 		(define (shape x from to c)
 			(if (and (list? x) (<= from (length x)) (or (not to) (<= (length x) to))) x
 				(wrong c (str "not the shape of " (if (and (pair? x) (name? (car x))) (spelled (peel (car x))) "a call")))))
-		(define (core-shape x form c) (let ((n (case form ((if) 4) ((quote) 2) (else 3)))) (shape x n n c)))
+		(define (core-shape x form c) (let ((n (case form ((if core-let) 4) ((quote) 2) (else 3)))) (shape x n n c)))
 		(define (list-of x c) (let ((l (peel x))) (if (list? l) l (wrong (at x c) "not a list where one has to be"))))
 		(define (clause x c) (let ((l (list-of x c))) (if (null? l) (wrong (at x c) "an empty clause") l)))
 		(define (pairs l) (if (pair? l) (+ 1 (pairs (cdr l))) 0))
@@ -73,7 +75,7 @@
 			(case (car e)
 				((quote) e)
 				((if) (or (constant-of (caddr e)) (constant-of (cadddr e))))
-				((seq letrec) (constant-of (caddr e)))
+				((seq letrec let) (constant-of (caddr e)))
 				((call) (and (eq? (car (cadr e)) 'lambda) (constant-of (caddr (cadr e)))))
 				(else #f)))
 		(define (small-integer? x) (and (integer? x) (<= -536870912 x) (<= x 536870911)))
@@ -156,13 +158,16 @@
 					((let)
 						(let ((x (shape x 3 #f c)))
 							(if (name? (cadr x)) (named-let (cadr x) (bindings (caddr (shape x 4 #f c)) c) (cdr (cdr (cdr x))) c)
-								(let ((bs (bindings (cadr x) c))) (cons 'call (cons (make-lambda (map car bs) (cdr (cdr x)) c) (all-of (map cadr bs) c)))))))
+								(let ((bs (bindings (cadr x) c))) (cons 'let (append (cdr (make-lambda (map car bs) (cdr (cdr x)) c)) (all-of (map cadr bs) c)))))))
+					((core-let)
+						(let* ((e (expand (caddr x) c)) (d (bind-names (list (cadr x)) c)))
+							(list 'let (list (out-name (cadr x) d)) (expand (cadddr x) (placed-as c d)) e)))
 					((let*)
 						(let ((x (shape x 3 #f c)))
 							(let loop ((bs (bindings (cadr x) c)) (c c))
 								(if (null? bs) (body (cdr (cdr x)) c)
 									(let* ((e (expand (cadr (car bs)) c)) (d (bind-names (list (car (car bs))) c)))
-										(list 'call (list 'lambda (list (out-name (car (car bs)) d)) (loop (cdr bs) d)) e))))))
+										(list 'let (list (out-name (car (car bs)) d)) (loop (cdr bs) d) e))))))
 					((letrec)
 						(let* ((x (shape x 3 #f c)) (bs (bindings (cadr x) c)) (d (bind-names (map car bs) c)))
 							(list 'letrec
@@ -247,7 +252,7 @@
 						(else (cons (list #f (made (car ds) (before ds))) (loop (cdr ds)))))))
 			(define (within ds c k)
 				(foldr
-					(lambda (l e) (if (car l) (list 'letrec (cdr l) e) (list 'call (list 'lambda (list (car (cadr l))) e) (cadr (cadr l)))))
+					(lambda (l e) (if (car l) (list 'letrec (cdr l) e) (list 'let (list (car (cadr l))) e (cadr (cadr l)))))
 					(k c) (layers ds c)))
 			(define (body xs c)
 				(scan xs (inside c)

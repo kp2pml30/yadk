@@ -34,7 +34,7 @@ trap 'rm -rf -- "$dir"; [[ -z $new ]] || rm -f -- "$new"' EXIT
 
 library=("$root"/frontend/lisp/library/{list,io}.scm)
 status=0
-"$lisp" -I "$root" "$root/frontend/lisp/expand/main.scm" "${library[@]}" "$in" >"$dir/core" || status=$?
+"$lisp" -I "$root" "$root/frontend/lisp/expand/main.scm" --called-lambdas "${library[@]}" "$in" >"$dir/core" || status=$?
 ((status <= 1)) || err "the expander ended with $status" 3
 ((status == 0)) || exit 1
 

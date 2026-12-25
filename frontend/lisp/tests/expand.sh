@@ -30,7 +30,7 @@ echo "expand: $count texts are refused with their lines: OK"
 [[ -d $lower/frontend/lisp/lower ]] || { echo "expand: no frontend/lisp/lower in $lower, so no ELFs"; exit 0; }
 # build NAME: programs/NAME.scm as $dir/NAME
 build() {
-	expand "${library[@]}" "frontend/lisp/tests/programs/$1.scm" >"$dir/$1.core"
+	expand --called-lambdas "${library[@]}" "frontend/lisp/tests/programs/$1.scm" >"$dir/$1.core"
 	(cd "$lower" && "$lisp" -I "$root/elab" -I "$root" -I . "$root/frontend/lisp/tests/core-elf.scm" "$dir/$1.core" "$dir/$1")
 	chmod +x "$dir/$1"
 }

@@ -19,6 +19,7 @@
 				((quote) '())
 				((lambda) (variables (caddr e)))
 				((letrec) (append (joined (map (lambda (b) (variables (cadr b))) (cadr e))) (variables (caddr e))))
+				((let) (joined (map variables (cdr (cdr e)))))
 				(else (joined (map variables (cdr e))))))
 		# the definitions DS that ROOTS need. A name of a top definition is that of nothing else around its uses
 		(define (needed roots ds)
