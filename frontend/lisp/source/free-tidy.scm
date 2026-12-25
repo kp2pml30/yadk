@@ -26,7 +26,7 @@
 		(define rows
 			'((Pair 0 (lm_pair a d) (2 a . d) (a d) ((0 a) (0 d)))
 				(Clo 0 (lm_clo q b r g) (3 (q . b) r . g) (q b r g) ((2 r) (1 g) (3 b)))
-				(Typed 0 (lp_typed n x) (11 n . x) (n x) ((0 n) (0 x)))
+				(Typed 0 (lp_typed (lp_sym n) x) (11 (10 . n) . x) (n x) ((0 x)))
 				(Sus 0 (lf_sus e g) (12 e . g) (e g) ((3 e) (1 g)))
 				(Env0 1 (mz) 0 () ())
 				(EnvSet 1 (yb_set g x v) (set g x v) (g x v) ((1 g) (0 v)))
@@ -125,10 +125,11 @@
 					name (sets ns) (str (tidy k form) " -> " like) (by-inverse from))))
 		(define (add-inverse u r) (add-inversion u (named "lfyOf" r) (names r) (kind r) (form r) (conj (map (λ (p) (tidy (car p) (cadr p))) (parts r)))))
 		(define invertible
-			(filter (λ (r) (memq (car r) '(Pair Clo Typed Sus Const Lam Rec If Call Seq Arg KIf KRecv KSeq KThen Cons Ap Stack Open Tail Shut Mark))) rows))
+			(filter (λ (r) (memq (car r) '(Pair Clo Sus Const Lam Rec If Call Seq Arg KIf KRecv KSeq KThen Cons Ap Stack Open Tail Shut Mark))) rows))
 		(define F (fold add-inverse F invertible))
 		(define (either . ss) (foldr (λ (s l) (if (equal? l "") s (str s " \\/ " l))) "" ss))
-		(define top-parts '((b g k) (r s)))
+		(def F local lfyNamed ((N X class) (dummy m set)) wff (str "E. m N = lp_sym m /\\ " (tidy 0 'X)))
+		(define F (add-inversion F 'lfyOfTyped '(n x) 0 '(lp_typed n x) "lfyNamed n x"))
 		(def F local lfyTop ((D K class) (dummy b g r e s set)) wff
 			(either (str "(" (tidy 9 'D) " /\\ " (tidy 5 'K) ")")
 				(str "E. b E. g (D = lm_kArg b g /\\ ((" (tidy 4 'b) " /\\ " (tidy 1 'g) ") /\\ " (tidy 6 'K) "))")
@@ -160,7 +161,7 @@
 					(if (memq r invertible) (add-lifted u (named "lfyBy" r) (named "lfyOf" r) (names r) is all) u))))
 		(define F (fold add-class-rule F (filter (λ (r) (pair? (names r))) rows)))
 		(define two-names
-			(ilist (list 'lfyByTop'lfyOfTop '(d k) 5 '(pr d k) "lfyTop") (list 'lfyByWants 'lfyOfWants '(d k) 6 '(pr d k) "lfyWants")
+			(ilist (list 'lfyByTyped 'lfyOfTyped '(n x) 0 '(lp_typed n x) "lfyNamed") (list 'lfyByTop 'lfyOfTop '(d k) 5 '(pr d k) "lfyTop") (list 'lfyByWants 'lfyOfWants '(d k) 6 '(pr d k) "lfyWants")
 				(list 'lfyByEv 'lfyOfEv '(e g k) 8 '(lm_ev e g k) "lfyEvs") (list 'lfyByRt 'lfyOfRt '(a k) 8 '(lm_rt a k) "lfyRts")
 				(map (λ (s) (list (named "lfyBy" s) (named "lfyOf" s) '(l) (cadr s) 'l (str (named "lfy" s)))) shapes)))
 		(define F
