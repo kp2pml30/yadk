@@ -1,0 +1,53 @@
+import "primitives.mm0";
+--| The meaning of a ya-lisp program with a free strategy: the machine of machine.mm0, which may also pass an argument unevaluated.
+--| What it may do is a class of runs, and the runs of machine.mm0, eager from left to right, are some of them.
+--| Suspensions are only here, to say which rewrites of a program are right: what a compiler makes evaluates its arguments
+--| The order of arguments and interleaving need no rule: pure code has no event, so all that can be seen of the arguments of a call
+--| is that 1 of them fails or doesn't end, whatever became of the others, and passing the others unevaluated gives just that
+--| A suspension: the expression `E` in the environment `G`. It is where a value may be, and no value of the language: each other value
+--| is a head form, whose parts may be suspensions
+def lf_sus (E G: class): class = $ pr (Tb0 (Tb0 (Tb1 u1))) (pr E G) $;
+--| `M` is the list `L` with `V` in 1 place of `S`: a part, or all that is left of the list
+def lf_put (S V L M: class): class = $ pr (pr S V) (pr L M) $;
+def lf_putRule (.i .y .s .v .a .l .m: set): class = $ relationClass i y (E. s E. v (y = lf_put s v s v \/
+  E. l y = lf_put s v (lm_pair s l) (lm_pair v l) \/
+  E. a E. l E. m (lf_put s v l m e. i /\ y = lf_put s v (lm_pair a l) (lm_pair a m)))) $;
+def lf_inList (S V L M: class): wff = $ sx_ind lf_putRule (lf_put S V L M) $;
+--| The same for the arguments `A` of a primitive or an operation: 1 of them, or the octets of a text that is the only one
+def lf_inArgs (S V A B: class): wff = $ lf_inList S V A B \/ (A = lm_one (lp_typed ln_utf8 S) /\ B = lm_one (lp_typed ln_utf8 V)) $;
+--| The same for what a call of `F` looks at: also the parts of a list that is the last argument of `apply` or `list->bytevector`
+def lf_inCall (F S V A B: class) (.g .l .m: set): wff = $ E. l E. m (lf_inList S V l m /\ (
+  (F = lm_prim lp_ofList /\ (A = lm_one l /\ B = lm_one m)) \/ E. g (F = lm_apply /\ (A = lp_two g l /\ B = lp_two g m)))) \/
+  E. g (F = lm_prim g /\ lf_inArgs S V A B) $;
+--| The same for what the runner looks at of an action `A`: the inside, the name of an operation, its arguments
+def lf_inAction (S V A B: class) (.n .a .b: set): wff = $ E. n (A = lp_typed n S /\ B = lp_typed n V) \/
+  E. a (A = la_op S a /\ B = la_op V a) \/ E. n E. a E. b (lf_inArgs S V a b /\ (A = la_op n a /\ B = la_op n b)) $;
+--| The state `T` looks at `S`, in the place of an operator, of what a call looks at or of what the runner looks at; `U` has `V` there
+def lf_looks (S V T U: class) (.f .a .b .k: set): wff = $ E. a E. k ((T = lm_ap S a k /\ U = lm_ap V a k) \/
+  E. f E. b (lf_inCall f S V a b /\ (T = lm_ap f a k /\ U = lm_ap f b k)) \/
+  E. b (lf_inAction S V a b /\ (T = lm_rt (lm_one a) (pr lm_kRun k) /\ U = lm_rt (lm_one b) (pr lm_kRun k)))) $;
+--| 1 more waiting form: for the head form of `S`, at which the state `T` looks
+def lf_kLook (S T: class): class = $ pr u8 (pr S T) $;
+--| What the machine may do besides: pass an argument as a suspension; evaluate a suspension that was given back, or 1 that a state
+--| looks at, and go on in that state with the head form
+def lf_lazyStep (S T: class) (.a .b .e .g .k .r .t .u .v: set): wff = $
+  E. a E. b E. g E. k (S = lm_ev (lm_arg a b) g k /\ T = lm_ev b g (pr (lm_kRest (lf_sus a g)) k)) \/
+  E. e E. g E. k (S = lm_rt (lm_one (lf_sus e g)) k /\ T = lm_ev e g k) \/
+  E. e E. g E. u (lf_looks (lf_sus e g) mz S u /\ T = lm_ev e g (pr (lf_kLook (lf_sus e g) S) mz)) \/
+  E. r E. t E. v (S = lm_rt (lm_one v) (pr (lf_kLook r t) mz) /\ (~ E. e E. g v = lf_sus e g /\ lf_looks r v t T)) $;
+--| Where machine.mm0 would take a suspension for a value: as a test, as the 1st part of `#seq`, as an argument of a primitive that is
+--| no maker, or of an operation. There it is evaluated first
+def lf_holds (A: class) (.e .g .b: set): wff = $ E. e E. g E. b lf_inList (lf_sus e g) mz A b $;
+def lf_early (S: class) (.a .b .c .e .g .h .k .n: set): wff = $
+  E. e E. g E. k (S = lm_rt (lm_one (lf_sus e g)) k /\ E. b E. c E. h E. n (k = pr (lm_kIf b c h) n \/ k = pr (lm_kSeq b h) n)) \/
+  E. n E. a E. k ((S = lm_ap (lm_prim n) a k /\ ~ (n = lp_cons \/ n = lp_type)) /\ lf_holds a) \/
+  E. n E. a E. k (S = lm_rt (lm_one (la_op n a)) (pr lm_kRun k) /\ lf_holds a) $;
+def lf_go (P O S E T: class): wff = $ (~ lf_early S /\ lm_go P O S E T) \/ (E = mz /\ lf_lazyStep S T) $;
+--| An error of pure code: a state with no step, or a primitive that ends the program, as `error` does. It may have any message. So
+--| an expression that has a run to an error may be replaced by any error: there is no rule for it
+def lf_fails (P O S: class) (.e .t: set): wff = $ (~ S = mz /\ ~ E. e E. t lf_go P O S e t) \/ E. e lm_primStep P S e mz $;
+--| 1 step, and at any moment the program may give up for lack of memory
+def lf_step (P O: class) (.s .y .e .t .m .n: set): class = $ relationClass s y (E. e E. t (y = pr e t /\ (lf_go P O s e t \/
+  t = mz /\ (lf_fails P O s /\ E. m E. n (bytes_seq m n /\ e = lm_err m) \/ ~ s = mz /\ e = lm_gaveUp)))) $;
+--| The histories that the program `E` may have
+def lf_limited (P O E: class): class = $ traces (lm_start E) (lf_step P O) $;

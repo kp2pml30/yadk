@@ -1,0 +1,21 @@
+import "free-leads.mm0";
+import "example.mm0";
+import "text-example.mm0";
+--| `(define main (typed (#quote pure) (#quote 0)))`: a text for which the premises of free-leads.mm0 hold
+def lfi_text: class = $ (seq_cons sxt_open (seq_cons lt_d (seq_cons sxt_e (seq_cons sxt_f (seq_cons sxt_i (seq_cons sxt_n
+  (seq_cons sxt_e (seq_cons sxt_space (seq_cons lt_m (seq_cons sxt_a (seq_cons sxt_i (seq_cons sxt_n (seq_cons sxt_space
+  (seq_cons sxt_open (seq_cons sxt_t (seq_cons lt_y (seq_cons lt_p (seq_cons sxt_e (seq_cons lt_d (seq_cons sxt_space (seq_cons
+  sxt_open (seq_cons sxt_hash (seq_cons sxt_q (seq_cons sxt_u (seq_cons sxt_o (seq_cons sxt_t (seq_cons sxt_e (seq_cons
+  sxt_space (seq_cons lt_p (seq_cons sxt_u (seq_cons lt_r (seq_cons sxt_e (seq_cons sxt_close (seq_cons sxt_space (seq_cons
+  sxt_open (seq_cons sxt_hash (seq_cons sxt_q (seq_cons sxt_u (seq_cons sxt_o (seq_cons sxt_t (seq_cons sxt_e (seq_cons
+  sxt_space (seq_cons sxt_c0 (seq_cons sxt_close (seq_cons sxt_close (seq_cons sxt_close
+  bytes_empty)))))))))))))))))))))))))))))))))))))))))))))) $;
+def lfi_program: class = $ lt_let (lp_sym (lp_c3 lt_m sxt_a sxt_i (lp_c sxt_n lm_nil)))
+  (lm_call (lm_arg (lm_const (lm_prim lp_type)) (lm_arg (lm_const ln_pure) (lm_arg (lm_const (lp_nat mz)) lm_end))))
+  (lm_var (lp_sym (lp_c3 lt_m sxt_a sxt_i (lp_c sxt_n lm_nil)))) $;
+theorem lfi_isText: $ lm_text lfi_text lfi_program $;
+--| Its eager run ends without an error, with 1 event, and there no step is undefined
+theorem lfi_endsWell: $ lf_endsWell lp_table lp_operations lfi_program (pr lm_ok mz) $;
+theorem lfi_noUb (s: set): $ s = mz -> ~ run_ub (lf_wellStep lp_table lp_operations) s $;
+--| So each allowed run does the same, or gives up
+theorem lfi_isAll (p h j: set): $ (p = lfi_program /\ h = pr lm_ok mz) /\ j ec. lf_limited lp_table lp_operations p -> lf_follows h j $;
