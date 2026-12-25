@@ -27,6 +27,15 @@ echo "myair: $count texts are refused with their lines"
 # without macros nothing changes
 "$lisp" -I elab -I . frontend/myair/tests/unchanged.scm example/yair/*.yair elab/tests/yair-text/ops.yair backend/collector/tests/*.yair frontend/lisp/lower/runtime.yair
 
+# an expression more gives the made blocks no other names
+names() {
+	printf '%s\n' "(macro (set-up x) (any-write-octets 64 x 0 1))" "(macro (twice x) (loop up ((i 0)) (when (< i 2) (set-up x) (up (+ i 1)))))" \
+		"(block go ((o any) a) $1 (when (= a 1) (set-up o)) (twice o) (if (= a 2) (set-up o) (twice o)) (linux_amd64_exit a))" >"$dir/made.myair"
+	expand "$dir/made.myair" | grep -o "^(block [^ ]*"
+}
+names "" >"$dir/out"
+names "(let b (+ (* a 8) 3)) (any-write-octets 64 o 0 (+ b 1))" | cmp - "$dir/out" || fail "a made block has another name"
+
 build() {
 	expand "frontend/myair/tests/$1.myair" >"$dir/$1.yair"
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/$1.yair" "$dir/$1"

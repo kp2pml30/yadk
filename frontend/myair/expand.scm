@@ -102,20 +102,21 @@
 											((and (name? (car xs)) (or (memv i plain) (and word (= i 0)))) (cons (of (peel (car xs)) #f) (loop (cdr xs) (+ i 1))))
 											(else (cons (walk (car xs)) (loop (cdr xs) (+ i 1)))))))))
 						(else t)))))
-		# (X . N): X with the macros at its head opened. A name that a macro sets gets a number from N on, so that it is another one for each
-		# use; USED? says which names can't be taken, a loop has BLOCK in its name too
-		(define (opened-from x n used? block at g)
+		# (X N L): X with the macros at its head opened. A name that a macro sets gets a number from N on, so that it is another one for each
+		# use; USED? says which names can't be taken. A loop has BLOCK in its name and a number from L on
+		(define (opened-from x n l used? block at g)
 			(let ((m (and (head x) (assq (head x) (macros-of g)))) (at (place-of x at)))
-				(if (not m) (cons x n)
+				(if (not m) (list x n l)
 					(lets ((args (cdr (peel x))) (names (set-by (caddr m) (cadr m))))
-						(define (numbered n) (map (λ (s) (cons (car s) (string->symbol (str (if (cdr s) (str block "-") "") (car s) "+" n)))) names))
+						(define (numbered n) (map (λ (s) (cons (car s) (string->symbol (if (cdr s) (str block "-" (car s) "+" l) (str (car s) "+" n))))) names))
 						(if (not (= (count args) (count (cadr m))))
 							(complain at (str "the macro " (car m) " takes " (count (cadr m)) " datums, here are " (count args))))
 						(let loop ((n n))
 							(let ((own (numbered n)))
 								(if (find (λ (b) (used? (cdr b))) own) (loop (+ n 1))
-									(opened-from (instance m (zip cons (cadr m) args) (append own (constants-of g)) at g) (+ n 1) used? block at g))))))))
-		(define (opened x at g) (car (opened-from x 0 (λ (_) #f) 'loop at g)))
+									(opened-from (instance m (zip cons (cadr m) args) (append own (constants-of g)) at g) (+ n 1) (if (find cdr names) (+ l 1) l) used?
+										block at g))))))))
+		(define (opened x at g) (car (opened-from x 0 1 (λ (_) #f) 'loop at g)))
 
 		(define arithmetic
 			(list (cons '+ (λ (l) (fold + 0 l))) (cons '* (λ (l) (fold * 1 l)))
@@ -169,17 +170,20 @@
 			(let ((d (peel x))) (if (or (null? d) (pair? d)) (map (λ (p) (param p (place-of x at))) d) (complain (place-of x at) "a list of parameters has to be here"))))
 
 		# -- The state of an expansion, which goes from body to body: a counter for names, the new blocks, the last one first, what is said
-		# of loops, the name of the block of the text
+		# of loops, the name of the block of the text, a counter for the names of new blocks, which other names don't change
 		# PASSED has the names from outside that a loop of the name passes on, as far as they are known
-		(define-record-type state (state-of n blocks notes name passed) state?
-			(n st-n) (blocks st-blocks) (notes st-notes) (name st-name) (passed st-passed))
+		(define-record-type state (state-of n blocks notes name made passed) state?
+			(n st-n) (blocks st-blocks) (notes st-notes) (name st-name) (made st-made) (passed st-passed))
 		(define-record-type block (make-block name params items place) block? (name block-name) (params block-params) (items block-items) (place block-place))
-		(define (with-n st n) (state-of n (st-blocks st) (st-notes st) (st-name st) (st-passed st)))
-		(define (with-blocks st bs) (state-of (st-n st) bs (st-notes st) (st-name st) (st-passed st)))
-		(define (with-passed st name vs) (state-of (st-n st) (st-blocks st) (st-notes st) (st-name st) (cons (cons name vs) (st-passed st))))
+		(define (with-n st n) (state-of n (st-blocks st) (st-notes st) (st-name st) (st-made st) (st-passed st)))
+		(define (with-blocks st bs) (state-of (st-n st) bs (st-notes st) (st-name st) (st-made st) (st-passed st)))
+		(define (with-passed st name vs) (state-of (st-n st) (st-blocks st) (st-notes st) (st-name st) (st-made st) (cons (cons name vs) (st-passed st))))
 		# ST with what the later state LATER knows of loops
-		(define (knowing st later) (state-of (st-n st) (st-blocks st) (st-notes st) (st-name st) (st-passed later)))
-		(define (with-note st x) (state-of (st-n st) (st-blocks st) (cons x (st-notes st)) (st-name st) (st-passed st)))
+		(define (knowing st later) (state-of (st-n st) (st-blocks st) (st-notes st) (st-name st) (st-made st) (st-passed later)))
+		(define (with-note st x) (state-of (st-n st) (st-blocks st) (cons x (st-notes st)) (st-name st) (st-made st) (st-passed st)))
+		(define (with-made st m) (state-of (st-n st) (st-blocks st) (st-notes st) (st-name st) m (st-passed st)))
+		# (K NAME STATE) for a new block
+		(define (new-block st k) (let ((m (+ (st-made st) 1))) (k (string->symbol (str (st-name st) "+" m)) (with-made st m))))
 
 		# -- The scope at a place of a body. VARS are (NAME . VALUE), LOOPS those around it, ITEMS the output of this body, the last one
 		# first. VALUES has (VALUE TYPE CONSTANT) for each name of the output that can be used, CONSTANT is (WIDTH . N) or #f
@@ -199,7 +203,7 @@
 			(let loop ((n (+ (st-n st) 1)))
 				(let ((v (string->symbol (str x "+" n))))
 					(if (assq v (sc-values sc)) (loop (+ n 1))
-						(k v (state-of n (st-blocks st) (st-notes st) (st-name st) (st-passed st)))))))
+						(k v (with-n st n))))))
 		(define (free-name x sc st k) (if (assq x (sc-values sc)) (fresh x sc st k) (k x st)))
 
 		(define (cddddr l) (cdr (cdddr l)))
@@ -426,12 +430,12 @@
 			# an arm; EXTRA are parameters in front, (VALUE . TYPE)
 
 			(define (behind extra more at sc st k)
-				(lets ((inner (fold (λ (sc e) (add-value sc (car e) (cdr e) #f)) (emptied sc) extra))
-						(r (more inner (with-blocks st '())))
-						(vs (filter (λ (v) (not (assq (car v) extra))) (taken (car r) (sc-values sc))))
-						(params (append extra (map (λ (v) (cons (car v) (cadr v))) (values-only vs)))) (names (map car (values-only vs))))
-					(fresh (st-name st) inner (cdr r)
-						(λ (name st2)
+				(new-block st
+					(λ (name st)
+						(lets ((inner (fold (λ (sc e) (add-value sc (car e) (cdr e) #f)) (emptied sc) extra))
+								(r (more inner (with-blocks st '()))) (st2 (cdr r))
+								(vs (filter (λ (v) (not (assq (car v) extra))) (taken (car r) (sc-values sc))))
+								(params (append extra (map (λ (v) (cons (car v) (cadr v))) (values-only vs)))) (names (map car (values-only vs))))
 							(k (λ (first sc st at) (ended sc (list 'jump name (append first names)) at st))
 								(with-blocks st2 (st-blocks st))
 								(λ (st) (with-blocks st (append (st-blocks st2) (cons (make-block name params (constants-again vs (car r) at) at) (st-blocks st))))))))))
@@ -498,7 +502,8 @@
 			(define (body items at sc st fall)
 				(if (null? items)
 					(if fall ((cdr fall) sc st) (complain at "a body has to end in a jump or an exit"))
-					(lets ((new (opened-from (car items) (+ (st-n st) 1) (λ (s) (assq s (sc-vars sc))) (st-name st) at g)) (x (car new)) (st (with-n st (- (cdr new) 1))) (at (place-of x at)) (h (head x)) (rest (cdr items)) (as (if h (cdr (peel x)) '())))
+					(lets ((new (opened-from (car items) (+ (st-n st) 1) (+ (st-made st) 1) (λ (s) (assq s (sc-vars sc))) (st-name st) at g)) (x (car new))
+							(st (with-made (with-n st (- (cadr new) 1)) (- (caddr new) 1))) (at (place-of x at)) (h (head x)) (rest (cdr items)) (as (if h (cdr (peel x)) '())))
 						(define (n-operands n) (operands x n at))
 						(define (go sc st) (body rest at sc st fall))
 						(define (behind-with sc) (and (or (pair? rest) fall) (λ (inner st) (body rest at (names-from sc inner) st fall))))
@@ -690,14 +695,13 @@
 					(arguments (car p) (items-of (cadr as) at) (cdr (assq (car p) (heads-of g))) at sc st
 						(λ (vs sc st)
 							(free-name (or result 'none) sc st
-								(λ (r st)
+								(λ (r st) (new-block st (λ (name st)
 									(lets ((base (car vs)) (extra (cons (cons base (bits 64)) (if result (list (cons r (cadddr p))) '())))
 											(inner (fold (λ (sc e) (add-value sc (car e) (cdr e) #f)) (emptied sc) extra))
 											(b ((more r) inner (with-blocks st '())))
 											(used (filter (λ (v) (not (assq (car v) extra))) (taken (car b) (sc-values sc)))) (kept (values-only used)) (size (* 8 (+ 1 (count kept)))))
-										(fresh (st-name st) sc (with-note (cdr b) (list 'call (car p) size at))
-											(λ (name st2)
-												(lets ((front (each-kept kept-again kept base (+ (cadr p) 8) at (scope-of '() '() '() (map (λ (e) (list (car e) (cdr e) #f)) extra)) st2 (λ (sc st) (cons (reverse (sc-items sc)) st))))
+												(lets ((st2 (with-note (cdr b) (list 'call (car p) size at)))
+														(front (each-kept kept-again kept base (+ (cadr p) 8) at (scope-of '() '() '() (map (λ (e) (list (car e) (cdr e) #f)) extra)) st2 (λ (sc st) (cons (reverse (sc-items sc)) st))))
 														(there (make-block name extra (append (car front) (constants-again used (car b) at)) at))
 														(st3 (with-blocks (cdr front) (append (st-blocks st2) (cons there (st-blocks st))))))
 													(value-plus base (cadr p) #f at sc st3
@@ -764,7 +768,7 @@
 
 			(let loop ((l ps)) (if (pair? l) (begin (if (assq (car (car l)) (cdr l)) (complain at (str "set before: " (car (car l))))) (loop (cdr l)))))
 			(lets ((sc (scope-of (map (λ (p) (cons (car p) (car p))) ps) '() '() (reverse (map (λ (p) (list (car p) (cdr p) #f)) ps))))
-					(r (body items at sc (state-of 0 '() '() name '()) #f)) (st (cdr r)))
+					(r (body items at sc (state-of 0 '() '() name 0 '()) #f)) (st (cdr r)))
 				(list (cons (make-block name ps (car r) at) (reverse (st-blocks st))) (reverse (st-notes st)))))
 
 		# -- Lowerings: (lowering NAME RANK (PARAM ...) FIRST ITEMS LAST), where ITEMS is (PUSH ...) or (if C ITEMS ITEMS). The pushes are made from the
@@ -774,7 +778,7 @@
 		(define (pushes l r block at g)
 			(foldr
 				(λ (x r)
-					(lets ((at (place-of x at)) (o (car (opened-from x (count r) (λ (_) #f) block at g))) (h (head o)))
+					(lets ((at (place-of x at)) (o (car (opened-from x (count r) (count r) (λ (_) #f) block at g))) (h (head o)))
 						(if (or (not h) (memq h '(loop let if when unless branch jump jump-indirect dispatch return linux_amd64_exit ref_new)))
 							(complain at (str "not 1 push: " (strip x))))
 						(if (eq? h 'items) (pushes (cdr (peel o)) r block at g) (cons (put-at at (list 'local x)) r))))
