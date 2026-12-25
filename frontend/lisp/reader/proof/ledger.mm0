@@ -1,0 +1,17 @@
+import "table.mm0";
+--| After `K` octets of the text there are `U` nodes, `A` steps of the tree and `V` symbols, and what is being read may still take `P` nodes
+--| and `H` steps, and has `W` octets that no symbol has paid with yet
+def lrn_paid (K U A V P H W: class): wff = $ ((pNat K /\ pNat U) /\ (pNat A /\ pNat V)) /\ (~ paLT (pAdd (pMul u2 K) u1) (pAdd U P) /\
+  (~ paLT (pAdd (pMul u4 K) (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 u1))))))))))) (pAdd A H) /\
+    ~ paLT (pAdd K (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1))))))) (pAdd (pMul u2 V) W))) $;
+--| By the row `R` of the token: # waits for the octet that begins its word, and what ends before the next octet has its node to come
+def lrn_ledger (K R U A V: class): wff = $ (((R = mz \/ R = u1) \/ (R = Tb1 u1 \/ R = u8)) /\ lrn_paid K U A V mz mz mz \/ R = u2 /\ lrn_paid K U A V mz u4 mz) \/
+  ((R = u4 \/ R = Tb0 (Tb1 u1)) /\ lrn_paid K U A V u1 mz mz \/ (R = Tb1 u2 \/ R = Tb1 (Tb1 u1)) /\ lrn_paid K U A V u1 mz u1) $;
+--| At the start there are the root of the nodes, and the steps of the 58 own words
+theorem lrn_ledgerStart (A: class): $ pNat A /\ ~ paLT (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 u1)))))))))) A ->
+  lrn_ledger mz mz u1 A (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1))))) $;
+--| For a text of `N` octets the parts of the arena have 64 N + 64, 160 N + 58280 and 16 N + 1888 octets, of 32, 40 and 32 for each
+def lrn_rooms (N U A V: class): wff = $ ~ paLT (pAdd (pMul u40 N) u40) (pMul u20 U) /\
+  (~ paLT (pAdd (pMul (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) N) (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))))))))))) (pMul (Tb0 (Tb0 (Tb0 (Tb1 u2)))) A) /\
+    ~ paLT (pAdd (pMul u10 N) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1))))))))))) (pMul u20 V)) $;
+theorem lrn_ledgerFits (K R N U A V: class): $ lrn_ledger K R U A V /\ (pNat N /\ ~ paLT N K) -> lrn_rooms N U A V $;
