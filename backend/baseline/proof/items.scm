@@ -33,9 +33,11 @@
 			(((blt_at M T Q blf_work_op i /\ blt_at M T Q blf_work_n n) /\ (blt_at M T Q blf_work_a a /\ blt_at M T Q blf_work_b b)) /\
 				((blt_at M T Q blf_work_c c /\ blt_at M T Q blf_work_d d) /\ blt_at M T Q blf_work_v v)))"))
 		(def F blt_isLow ((F class) (dummy i r set)) wff #"E. i E. r (F = pr i r /\ paLT i blc_up)")
+		(def F blt_lists ((F class) (dummy i r set)) wff
+			(flat #"E. i E. r (F = pr i r /\ (i = blc_any_block \/ (i = blc_any_jump \/ (i = pAdd blc_up blc_op_jump_indirect \/ i = blc_op_new))))"))
 		(def F blt_work ((M T Q F E X class) (dummy g l s set)) wff
-			(flat #"blt_head M T Q F E /\ ((E = mz /\ X = mz) \/ E. g E. l E. s (
-			((blt_at M T Q blf_work_front g /\ blt_at M T Q blf_work_list l) /\ blt_at M T Q blf_work_shift s) /\ (blt_words M T Q g l s E X /\ (g = mz \/ blt_isLow F))))"))
+			(flat #"blt_head M T Q F E /\ (((E = mz /\ X = mz) /\ ~ blt_lists F) \/ E. g E. l E. s (
+			((blt_at M T Q blf_work_front g /\ blt_at M T Q blf_work_list l) /\ blt_at M T Q blf_work_shift s) /\ (blt_words M T Q g l s E X /\ ((g = mz /\ paLT s blc_names) \/ blt_isLow F))))"))
 		(def F blt_record ((M T Q F E X class)) wff #"blt_head M T Q F E /\ blt_words M T Q mz (pAdd Q blc_size_record) mz E X")
 
 		# --The items in their order

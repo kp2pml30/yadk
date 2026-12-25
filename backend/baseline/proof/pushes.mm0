@@ -6,9 +6,9 @@ theorem blr_headAt (M T P I N Ax Bx Cx Dx V E: class)
 --| The sets of a higher rank don't depend on what the loop, a push or a row of rank 0 writes, which keeps all that `Eh` wants
 def blr_quiet (A B C S Nb Ev Eh Lo: class) (.m .n .y: set): wff = $ A. m A. n A. y ((blm_same (blr_walks A B C S) m n /\ blr_blocks m n A Nb) ->
   ((pr m y e. Ev -> (pr n y e. Ev /\ pr y (pr m n) e. Eh)) /\ (pr m y e. Lo -> pr n y e. Lo))) $;
---| The item `F` may be at each place of the stack
+--| The item `F` may be at each place of the stack, also without words
 def blr_mayPush (A Dp F: class) (.p: set): wff =
-  $ A. p (((pNat p /\ ~ paLT p (pAdd A blf_stack)) /\ ~ paLT (pAdd A blf_blocks) (pAdd p blc_size_work)) -> pr p F e. Dp) $;
+  $ ~ blt_lists F /\ A. p (((pNat p /\ ~ paLT p (pAdd A blf_stack)) /\ ~ paLT (pAdd A blf_blocks) (pAdd p blc_size_work)) -> pr p F e. Dp) $;
 --| What the ways of the block `Bl` have to give: it pushes 1 item without words and goes to `next`
 def blr_gives (M A Bl Oi Ni Ax Bx Cx Dx Vx Kt P L R N: class) (b: set) (.p .m: set): wff =
   $ A. p ((mem_raw_loadRel M (pAdd A blf_top) u8 p /\

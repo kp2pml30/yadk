@@ -69,8 +69,9 @@
 			(wits '((m hM) (n hN) (y hY))
 				`(mpbid (Lsyl blr_quietC (iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3)))) (Lsyl (!! eal y) (Lsyl (!! eal n) (Lsyl (!! eal m) (Lsyl (!! blr_quietAll m n y) ,(up 3))))))))
 		(define may #"((pNat p /\ ~ paLT p (pAdd A blf_stack)) /\ ~ paLT (pAdd A blf_blocks) (pAdd p blc_size_work)) -> pr p F e. Dp")
-		(def F blr_mayPush ((A Dp F class) (dummy p set)) wff (str "A. p (" may ")"))
-		(theorem F blr_mayAll ((A Dp F class) (bound p set)) (str "blr_mayPush A Dp F -> A. p (" may ")") 'Lid)
+		(def F blr_mayPush ((A Dp F class) (dummy p set)) wff (str #"~ blt_lists F /\ A. p (" may ")"))
+		(theorem F blr_mayAll ((A Dp F class) (bound p set)) (str "blr_mayPush A Dp F -> A. p (" may ")") (named 'anr))
+		(theorem F blr_mayBare ((A Dp F class)) "blr_mayPush A Dp F -> ~ blt_lists F" (named 'anl))
 		(define room "mem_raw_loadRel M (pAdd A blf_top) u8 p -> ~ paLT (pAdd A blf_blocks) (pAdd p blr_deepest)")
 		(theorem F blr_roomyAll ((M A class) (bound p set)) (str "blr_roomy M A -> A. p (" room ")") 'Lid)
 		(theorem F blr_roomOne ((P W class)) (str #"(pNat P /\ pNat W) /\ ~ paLT W (pAdd P " (number-text (* item (offset "blc_most-pushes"))) ") -> ~ paLT W (pAdd P " (number-text item) ")") (proof (by lia :cert ((0 1)))))
@@ -130,7 +131,7 @@
 								(Lsyl (blr_stackPush xSetS xSetS ,F-set ,(num 0) ,(num 0) hT) (iand ,order (iand
 									(iand (Lsyl blr_stackKeep (iand ,stack (Lsyl blm_sameLess (iand (Lsyl blr_pushedFree (iand ,order ,fits)) ,same-in)))) ,above)
 									(iand (Lmpd (iand ,(fst fits) ,above) (Lsyl (!! eal p) (Lsyl (!! blr_mayAll p) ,(on 'anl 'anl 'anl 'anr))))
-										(Lsyl (blr_putsWork xSetS hI hN hX hY hU hW hV) (iand (iand ,order ,fits) ,(on 'anr 'anr 'anr)))))))))
+										(Lsyl (blr_putsWork xSetS hI hN hX hY hU hW hV) (iand (iand ,order ,fits) (iand ,(on 'anr 'anr 'anr) (Lsyl blr_mayBare ,(on 'anl 'anl 'anl 'anr)))))))))))
 							,(fst kept))
 						(!! iald u ,(snd (quiet 'xSetS)))))))))
 
