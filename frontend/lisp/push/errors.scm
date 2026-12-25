@@ -38,7 +38,7 @@
 				(list '(v0 w0 u0 k0)
 					(let* ((it (λ (d) (at d 1))) (behind (λ (is p) (tr is `(sylc xPairEq ,refl (sylc xPairEq ,refl ,p)))))
 							(goes (λ (n set) `(Lsyl (lqeRtIn ,set) (iand ,(behind (fst (it n)) (fst (snd 'anr))) (Lsyl lqwEnters ,(fst (fst (fst 'anr)))))))))
-						(split (fold cons 1 (iota 2 1 7)) `(Lsyl lpcOut ,(snd (snd (snd (it 1)))))
+						(split (fold cons 1 (iota 2 1 8)) `(Lsyl lpcOut ,(snd (snd (snd (it 1)))))
 							(λ (i p d)
 								(let ((n (+ d 2)))
 									(case i
@@ -51,7 +51,16 @@
 												`(Lsyl lqeRun (iand (iand
 													(iand ,(behind (fst (it n)) (fst (snd 'anr))) ,(behind (fst (snd (it n))) (snd (snd 'anr)))) ,(fst (snd (snd (it n)))))
 													,(snd (up n)))))))
-										(else (open p (list '(f1 g1 u1 k1) `(Lsyl lqeThen ,(behind (fst (it n)) (fst (snd 'anr)))))))))))))))
+										((6) (open p (list '(f1 g1 u1 k1) `(Lsyl lqeThen ,(behind (fst (it n)) (fst (snd 'anr)))))))
+										(else (open p (list '(a1 a2 a3 a4 a5 a6 a7 a8 a9) (goes n (tset '(5 3 (15 6 1 . 0) . a5))))))))))))))
+		(theorem F lqeCut ((Q O P M class) (x y set)) #"lpjCut P M x y -> ll_goes Q O P x"
+			(with-dummies (b1)
+				(open 'Lid
+					(list '(v0 u0)
+						(open (snd 'anr)
+							(list '(b0 d0 j0)
+								`(Lsyl (lqeRtIn xSetS) (iand ,(tr (fst (at 2 1)) `(sylc xPairEq ,refl (sylc xPairEq ,refl ,(fst 'anr))))
+									(Lsyl lqwEnters ,(fst (snd 'anr)))))))))))
 
 		# -- A call
 		(def F local lqeCtl ((W class)) wff #"W = lm_values \/ (W = lm_cwv \/ W = lm_apply)")
@@ -135,7 +144,7 @@
 		(theorem F lqeGoes ((P M class) (x y f t set))
 			#"(lpg_lambdas P M /\ pr x y e. lpm_states P M) /\ lm_go lp_table lp_operations y f t -> ll_goes lp_table lp_operations P x"
 			(let ((lambdas (λ (d) (fst (fst (up d))))))
-				(split (fold cons 1 (iota 2 1 8)) `(Lsyl lpjCases ,(snd 'anl))
+				(split (fold cons 1 (iota 2 1 11)) `(Lsyl lpjCases ,(snd 'anl))
 					(λ (i p d)
 						(case i
 							((1) `(Lsyl lqwRun (iand ,(lambdas d) ,p)))
@@ -144,4 +153,7 @@
 							((4) `(Lsyl lqwBranch ,p))
 							((5) `(Lsyl lqeRt (iand ,p ,(snd (up d)))))
 							((6) `(Lsyl lqeAp (iand (iand ,(lambdas d) ,p) ,(snd (up d)))))
-							(else `(sylc absurd (La1i ,(ne 0 1)) (Lsyl lqeNoGo (iand ,(snd p) ,(snd (up d)))))))))))))
+							((7) `(sylc absurd (La1i ,(ne 0 1)) (Lsyl lqeNoGo (iand ,(snd p) ,(snd (up d))))))
+							((8) `(Lsyl lqwBefore ,p))
+							((9) `(Lsyl lqwLost ,p))
+							(else `(Lsyl lqeCut ,p)))))))))
