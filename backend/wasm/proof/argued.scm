@@ -29,15 +29,15 @@
 			'(imeqd (Lsyl seq_belowCong (bi1i mSetEq)) (!! exeqd z abj_posCg)))
 		(theorem F bwd_totalAt ((X class) (k set) (bound j z set)) (s "bwd_total X -> " (body "k"))
 			'(sylc (!! bwv_spec j (!! bwd_totalBody z)) (La1i xSetS) (bi1i (!! bwd_totalIs j z))))
-		(theorem F bwd_belowC ((A B class) (i set)) "A = B -> (word_below A i <-> word_below B i)" (proof (by congr)))
+		(theorem F bwd_countBelowC ((A B class) (i set)) "A = B -> (word_below A i <-> word_below B i)" (proof (by congr)))
 		(theorem F bwd_ltBack ((J N class)) #"(pNat J /\ pNat N) /\ paLT (ms J) (ms N) -> paLT J N" (proof (by lia :cert ((0 1)))))
 		(theorem F bwd_belowPred ((N class) (i j set)) #"i = ms j /\ pNat N -> pNat j -> word_below (ms N) i -> word_below N j"
 			`(exp (exp (iand (Lsyl bwv_finOf ,(pth 'anl 'anr)) (Lsyl bwd_ltBack (iand (iand ,(pth 'anl 'anr) ,(pth 'anl 'anl 'anr))
 				(mpbid (Lsyl word_ltCongL ,(pth 'anl 'anl 'anl)) (Lsyl anr anr))))))))
 		(theorem F bwd_totalNil () "bwd_total sx_Nil"
-			(named '(ax_mp (!! ax_gen j (sylc absurd (Lsyl ordZeroLeast (word_belowNat Lid)) (Lsyl anr (bi1i (ax_mp bwv_lenNil bwd_belowC))))) (bi2i (!! bwd_totalIs j z)))))
+			(named '(ax_mp (!! ax_gen j (sylc absurd (Lsyl ordZeroLeast (word_belowNat Lid)) (Lsyl anr (bi1i (ax_mp bwv_lenNil bwd_countBelowC))))) (bi2i (!! bwd_totalIs j z)))))
 		(theorem F bwd_totalNext ((X T class) (bound i j k x y z set)) #"(sx_isNat X /\ sx_isList sxt_Nat T) /\ bwd_total T -> bwd_total (sx_Cons X T)"
-			(lets ((below `(mpbid (Lsyl bwd_belowC (Lsyl anr (Lsyl abl_lenNext ,(pth 'anl 'anl)))) anr)) (nat-n `(Lsyl anl (Lsyl abl_lenNext ,(pth 'anl 'anl)))) (g (up 2)))
+			(lets ((below `(mpbid (Lsyl bwd_countBelowC (Lsyl anr (Lsyl abl_lenNext ,(pth 'anl 'anl)))) anr)) (nat-n `(Lsyl anl (Lsyl abl_lenNext ,(pth 'anl 'anl)))) (g (up 2)))
 				`(Lsyl (bi2i (!! bwd_totalIs j z)) (!! iald j (exp (casesda
 					(!! xPut z sxd_natvSet (mpbird (Lsyl abj_edge (iand anlr anr)) (Lsyl abj_natsHead ,(pth 'anl 'anl 'anl 'anl))))
 					(Lmpd (Lmpd anr (Lsyl (!! rec_pdNz x y k) (Lsyl (word_belowNat anr) anl))) (!! opsElim k (exp
@@ -67,7 +67,7 @@
 							(mpbird (Lsyl abl_ltCg (iand ,is (Lsyl bwd_argsLen ,g))) (Lsyl abl_ltNext (iand (iand ,nat-j (Lsyl ,len-ty ,g)) ,(pth at-j 'anl 'anr))))))))))))
 		(theorem F bwd_argsHave ((L X W class) (i set) (bound j k z x y set)) (s pushed " -> " below " -> E. z pr i z e. " args)
 			(lets ((g (pth 'anl 'anl)) (nat-n `(Lsyl ,len-ty ,g))
-					(in `(mpbid (Lsyl bwd_belowC (Lsyl bwd_argsLen ,g)) ,(pth 'anl 'anr 'anr)))
+					(in `(mpbid (Lsyl bwd_countBelowC (Lsyl bwd_argsLen ,g)) ,(pth 'anl 'anr 'anr)))
 					(at `(Lmpd ,in (Lmpd ,(pth 'anr 'anl) (Lsyl bwd_belowPred (iand ,(pth 'anr 'anr) ,nat-n))))))
 				`(exp (Lmpd (Lmpd ,(pth 'anr 'anl) (Lmpd (Lsyl (word_belowNat Lid) ,(pth 'anr 'anr)) (La1i (!! rec_pdNz x y j)))) (!! opsElim j (exp
 					(Lmpd (Lmpd ,at (Lsyl (!! bwd_totalAt k z) (Lsyl bwd_totalAll ,(pth g 'anl))))
@@ -76,7 +76,7 @@
 		# -- The arguments, each with its value
 
 		(define world (s "((" pushed #") /\ bwd_locals L G) /\ abl_typed G"))
-		(theorem F bwd_localsVec ((L G class)) "bwd_locals L G -> w32_vec L" (named `(Lsyl w32ex_vecOf ,(pth 'anl 'anl))))
+		(theorem F bwd_slotsVec ((L G class)) "bwd_locals L G -> w32_vec L" (named `(Lsyl w32ex_vecOf ,(pth 'anl 'anl))))
 		(theorem F bwd_argsGet ((L G X W class) (i set) (bound t x y j k n w z set))
 			(s "(" world #") /\ yb_at (yb_args G " args ") i t x -> w32_hasAt (w32_rev W) i (w32_val u40 x)")
 			(lets ((in (λ (d . steps) `(Lsyl ,(apply pth (append '(anl anl) steps)) ,(up d))))
@@ -85,7 +85,7 @@
 					(Lmpd (Lmpd ,(pth 'anr 'anr) (Lsyl (!! bwd_pushedValue k n w) (iand ,(in 2 'anl 'anr) (La1i (iani xSetS xSetS))))) (!! opsElim w (exp
 						(mpbid (Lsyl congr_w32_hasAt ,(eqs same
 								(tr '(sylc pAddEq (La1i bwd_baseLen) (La1i mEqId)) `(Lsyl bwd_onePlus ,nat-j) (sym (pth 'anl 'anr 'anl)))
-								`(Lsyl bwd_hasOne (iand (Lsyl bwd_localsVec ,(in 3 'anr))
+								`(Lsyl bwd_hasOne (iand (Lsyl bwd_slotsVec ,(in 3 'anr))
 									(iand ,(pth 'anr 'anl) (sylc (!! bwd_nameHas y t x) ,(in 3 'anr) (Lsyl ,(pth 'anr 'anr) ,(up 2))))))))
 							,(pth 'anr 'anr)))))))))))))
 		(theorem F pub bwd_argsOf ((L G X W class)) (s world " -> bwd_args W G " args)
