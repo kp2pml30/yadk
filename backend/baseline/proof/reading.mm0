@@ -22,5 +22,5 @@ theorem blr_nextRecord (P L R I M A Q E C K O W N: class) (b: set) {m: set} (hM:
   $ (yb_layout P L /\ pr I (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_next_record) e. P) /\
       ((blr_ready M A Q E C K /\ ~ K = u2) /\ (blr_head M E Q O W /\ pNat N)) ->
     A. m (mem_raw_storeRel M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4)))))) u8 (pAdd C u1) m ->
-      blp_ok P L R bln_next_record_234 m (sxd_from1 (cgr_w A (cgr_w Q (cgr_w W (cgr_w O mz))))) b N) ->
+      blp_ok P L R bln_next_record_235 m (sxd_from1 (cgr_w A (cgr_w Q (cgr_w W (cgr_w O mz))))) b N) ->
     blp_ok P L R I M (sxd_from1 (cgr_w A mz)) b (pAdd (Tb0 (Tb1 (Tb1 (Tb1 u1)))) N) $;

@@ -35,7 +35,7 @@
 		(define (tied m w f e) (str "pr " m " (pr " w " (pr " f " " e ")) e. Br"))
 		(define first-item "(pr (blt_with Fi E X) Is)")
 		(define (bodied m z bw is js y un q g) (sp "blr_body" m "A C S" z "Zs Dp Ev Lo Co Cc Cb" bw is js y un q g))
-		(define at-item (λ (m) (str "(blr_work " m #" A S Fi E X /\ blr_placed " m " A Dp Fi)")))
+		(define at-item (λ (m) (str "(blr_work " m #" A S Fi E X /\ blr_allowed " m " A Dp Fi)")))
 		(define outer "J Vf M A B C O S G I H Sr D W Z F Rg Ls Ad Nb Zs Dp Ev Lo Co Cc Cb Bw Is Js Y Un")
 		(define (from-parts v k q) (str (all v "M" "G" "I" q "H" "Sr" "D" "W" "Z" "F" "Rg" "mz" k) #" /\ " (bodied "M" "Z" "Bw" "Is" "Js" "Y" "Un" q "Rg")))
 		(def F blr_from ((J Vf M A B C O S G I H Sr D W Z F Rg Ls Ad Nb Zs Dp Ev Lo Co Cc Cb Bw Is Js Y Un class) (dummy v k q set)) wff
@@ -137,17 +137,17 @@
 		(theorem F blr_workKeep ((M N A B C O S Fi E X class)) (str keeps " -> blr_work M A S Fi E X -> blr_work N A S Fi E X")
 			(named '(orimd (anim2d (!! blr_itemKeep p t x)) (anim2d (!! blr_highKeep l s x)))))
 		(define placed #"mem_raw_loadRel M (pAdd A blf_top) u8 p -> pr p Fi e. Dp")
-		(theorem F blr_placedAll ((M A Dp Fi class) (bound p set)) (str "blr_placed M A Dp Fi -> A. p (" placed ")") (named 'Lid))
-		(theorem F blr_placedC ((Fi Dp class) (p r set)) "p = r -> (pr p Fi e. Dp <-> pr r Fi e. Dp)" (proof (by congr)))
+		(theorem F blr_allowedAll ((M A Dp Fi class) (bound p set)) (str "blr_allowed M A Dp Fi -> A. p (" placed ")") (named 'Lid))
+		(theorem F blr_allowedC ((Fi Dp class) (p r set)) "p = r -> (pr p Fi e. Dp <-> pr r Fi e. Dp)" (proof (by congr)))
 		(theorem F blr_topHas ((M A S Zs Dp Is class) (bound p q set)) "blr_coming M A S Zs Dp Is -> E. p mem_raw_loadRel M (pAdd A blf_top) u8 p"
 			(named '(!! eximi p (!! eex q (Lsyl anl (Lsyl anl anl))))))
-		(theorem F blr_placedAt ((M N A B C O S Dp Fi class) (p set) (bound r x set))
-			(str "((" keeps #" /\ blr_placed M A Dp Fi) /\ mem_raw_loadRel N (pAdd A blf_top) u8 p) /\ mem_raw_loadRel M (pAdd A blf_top) u8 r -> pr p Fi e. Dp")
-			`(mpbird (Lsyl blr_placedC (sylc abp_loadUniq ,(on 'anl 'anr) ,((word-stays (on 'anl 'anl 'anl 'anl) (on 'anl 'anl 'anl 'anr) '(("top" "stack"))) "top" 'anr)))
-				(Lmpd anr (Lsyl (!! eal r) (Lsyl (!! blr_placedAll r) ,(on 'anl 'anl 'anr))))))
-		(theorem F blr_placedKeep ((M N A B C O S Zs Dp Is Fi class) (bound p r q x set)) (str keeps #" /\ (blr_coming M A S Zs Dp Is /\ blr_placed M A Dp Fi) -> blr_placed N A Dp Fi")
+		(theorem F blr_allowedAt ((M N A B C O S Dp Fi class) (p set) (bound r x set))
+			(str "((" keeps #" /\ blr_allowed M A Dp Fi) /\ mem_raw_loadRel N (pAdd A blf_top) u8 p) /\ mem_raw_loadRel M (pAdd A blf_top) u8 r -> pr p Fi e. Dp")
+			`(mpbird (Lsyl blr_allowedC (sylc abp_loadUniq ,(on 'anl 'anr) ,((word-stays (on 'anl 'anl 'anl 'anl) (on 'anl 'anl 'anl 'anr) '(("top" "stack"))) "top" 'anr)))
+				(Lmpd anr (Lsyl (!! eal r) (Lsyl (!! blr_allowedAll r) ,(on 'anl 'anl 'anr))))))
+		(theorem F blr_allowedKeep ((M N A B C O S Zs Dp Is Fi class) (bound p r q x set)) (str keeps #" /\ (blr_coming M A S Zs Dp Is /\ blr_allowed M A Dp Fi) -> blr_allowed N A Dp Fi")
 			(named `(!! iald p (exp (!! opsUse r (Lsyl (!! blr_topHas r q) ,(on 'anl 'anr 'anl))
-				(Lsyl (!! blr_placedAt r x) (iand (iand (iand ,(on 'anl 'anl 'anl) ,(on 'anl 'anl 'anr 'anr)) ,(on 'anl 'anr)) anr)))))))
+				(Lsyl (!! blr_allowedAt r x) (iand (iand (iand ,(on 'anl 'anl 'anl) ,(on 'anl 'anl 'anr 'anr)) ,(on 'anl 'anr)) anr)))))))
 
 		# --The rooms: all changes are free again, and so is the branch
 		(theorem F blr_moreRoom ((I K Q X R class)) #"((pNat I /\ pNat K) /\ (pNat Q /\ pNat X)) /\ (pAdd Q X = R /\ ~ paLT Q (pAdd I K)) -> ~ paLT R (pAdd I K)" (proof (by lia :cert ((1 1) (0 1)))))
@@ -212,7 +212,7 @@
 					(both (both (far writes) (far (list blocks))) (both (far opened) `(Lsyl blm_farLeft (iand ,(far '((B C))) (Lsyl blr_openedLess ,(on 'anl 'anl)))))) body-words))))))))
 
 		# --From a shape for all its variables to that for terms: NAME_all, NAME_c and NAME_in are the steps to NAME. INNER are those that TEXT binds itself
-		(define (big v) (str "W"(symbol->string v)))
+		(define (big v) (str "W" (symbol->string v)))
 		(define (ands ps) (foldr (λ (p r) (if r `(iand ,p ,r) p)) #false ps))
 		(define (sym . xs) (string->symbol (apply str xs)))
 		(define (at-terms F name params sets head vars inner text)
