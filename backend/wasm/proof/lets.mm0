@@ -1,0 +1,21 @@
+import "names.mm0";
+import "ops.mm0";
+import "states.mm0";
+import "../../amd64-baseline/proof/lets.mm0";
+--| For the induction over a body: to show it from each state at the body where the bottom has a step
+theorem bwd_bodyBy (G: wff) (M P F J: class) {a b m g p: set}
+  (h: $ (G /\ (b = yb_state m g (sxd_term J) /\ bwd_atBody P F a m g J)) /\ E. p pr b p e. bwd_bottom P ->
+    abp_simAhead (bwd_steps M F) (bwd_bottom P) (bwd_rel P F) a b $): $ G -> bwd_bodyOk M P F J $;
+--| The hypothesis for the body `J` behind an op, at the state `S` of the module
+theorem bwd_bodyAt (M P F S N G J: class) (c: set) {d: set}: $ bwd_bodyOk M P F J /\
+  ((c = yb_state N G (sxd_term J) /\ (ws_isSet N /\ ws_isSet G)) /\ bwd_atBody P F S N G J) ->
+  A. d (d = S -> abp_simAhead (bwd_steps M F) (bwd_bottom P) (bwd_rel P F) d c) $;
+--| The bottom goes from `b` to `c` in silence, and the module from `S` to `T`
+theorem bwd_onward (M F P S T: class) (a b c: set) {d q: set}: $ ((a = S /\ ws_isSet T) /\ pr b (pr mz c) e. bwd_bottom P) /\
+  (A. d (d = T -> abp_simAhead (bwd_steps M F) (bwd_bottom P) (bwd_rel P F) d c) /\
+    A. q (bwd_ok M F (abp_simTo (bwd_rel P F) q) T -> bwd_ok M F (abp_simTo (bwd_rel P F) q) S)) ->
+  abp_simAhead (bwd_steps M F) (bwd_bottom P) (bwd_rel P F) a b $;
+theorem bwd_goodSet (M F B C L R: class): $ sx_isWCode C /\ bwd_good M F B L R -> ws_isSet (bwd_run F B (bwd_code C) mz L R) $;
+--| The first 2 bodies of the induction
+theorem bwd_let (M P F X O J: class): $ bwd_ofImage M P F /\ ~ bwd_calls O -> bwd_bodyOk M P F J -> bwd_bodyOk M P F (sx_bLet X O J) $;
+theorem bwd_do (M P F O J: class): $ bwd_ofImage M P F /\ ~ bwd_calls O -> bwd_bodyOk M P F J -> bwd_bodyOk M P F (sx_bDo O J) $;
