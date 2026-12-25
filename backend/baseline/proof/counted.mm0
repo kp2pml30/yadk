@@ -1,0 +1,22 @@
+import "../../collector/proof/walk.mm0";
+--| `A` goes on to a state that `R` relates to `B` in exactly `N` steps, each the only one that its state has, from wherever `A` was reached
+def blp_expand (S R N: class) (.a .b .z .k .c .m: set): class = $ relationClass a b (pNat N /\
+  A. z A. k (finiteNat k /\ foldVal z (obl_det S) k a -> E. c E. m (m = pAdd k N /\ (foldVal z (obl_det S) m c /\ pr c b e. R)))) $;
+theorem blp_count (S R N: class) (a b: set) {c m: set}:
+  $ pr a b e. blp_expand S R N -> E. c E. m (m = N /\ (foldVal a (obl_det S) m c /\ pr c b e. R)) $;
+--| `cgr_goes` and `cgr_ok` with the number of the steps
+def blp_goes (P L R M G K B N: class): wff = $ abp_ybEnv G -> pr (yb_state M G K) B e. blp_expand (yb_step P L) R N $;
+def blp_ok (P L R I M G B N: class) (.j: set): wff = $ E. j (pr I (pr (yb_types G) j) e. P /\ blp_goes P L R M G j B N) $;
+theorem blp_enter (P L R I M G J N: class) (b: set) (hJ: $ xSet J $):
+  $ pr I (pr (yb_types G) J) e. P -> blp_goes P L R M G J b N -> blp_ok P L R I M G b N $;
+theorem blp_let (P L R M G X F J U Y N: class) (b: set) (hM: $ xSet M $) (hG: $ xSet G $) (hX: $ xSet X $) (hF: $ xSet F $)
+  (hJ: $ xSet J $) (hU: $ xSet U $) (hY: $ xSet Y $): $ yb_layout P L /\ obl_does P L F G M U Y ->
+    blp_goes P L R M (yb_set G X (pr U Y)) J b N -> blp_goes P L R M G (yb_let X F J) b (ms N) $;
+theorem blp_do (P L R M N G F J K: class) (b: set) (hM: $ xSet M $) (hN: $ xSet N $) (hG: $ xSet G $) (hF: $ xSet F $) (hJ: $ xSet J $):
+  $ yb_layout P L /\ (abp_ybFunOp F /\ yb_op P L F G M mz N mz) -> blp_goes P L R N G J b K -> blp_goes P L R M G (yb_do F J) b (ms K) $;
+theorem blp_yes (P L R M G C I J N: class) (b: set) (hM: $ xSet M $) (hG: $ xSet G $) (hC: $ xSet C $) (hI: $ xSet I $) (hJ: $ xSet J $):
+  $ yb_layout P L /\ yb_at G C (yb_bv u1) u1 -> blp_goes P L R M G I b N -> blp_goes P L R M G (yb_branch C I J) b (ms N) $;
+theorem blp_no (P L R M G C I J N: class) (b: set) (hM: $ xSet M $) (hG: $ xSet G $) (hC: $ xSet C $) (hI: $ xSet I $) (hJ: $ xSet J $):
+  $ yb_layout P L /\ yb_at G C (yb_bv u1) mz -> blp_goes P L R M G J b N -> blp_goes P L R M G (yb_branch C I J) b (ms N) $;
+theorem blp_jump (P L R M G K B E N: class) (b: set) (hM: $ xSet M $) (hG: $ xSet G $) (hK: $ xSet K $) (hB: $ xSet B $):
+  $ yb_layout P L /\ (abp_ybEnv G -> cgr_args G B E) -> blp_ok P L R K M E b N -> blp_goes P L R M G (yb_jump K B) b (ms N) $;
