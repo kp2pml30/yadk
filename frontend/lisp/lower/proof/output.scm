@@ -144,7 +144,7 @@
 
 		# -- A runtime counts in the output only by its length
 
-		(define runtime-is #"sx_isList sxt_OBlock X /\ (list_len (s_lz_lower_kept X) = sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) /\ lz_hasRuntime (yod_prog (s_lz_lower_kept X)))")
+		(define runtime-is #"sx_isList sxt_OBlock X /\ (list_len (s_lz_lower_kept X) = lz_runtimeLen /\ lz_hasRuntime (yod_prog (s_lz_lower_kept X)))")
 		(def F lz_isRuntime ((X class)) wff runtime-is)
 		(theorem F pub lz_linuxRuntime () "lz_isRuntime s_lz_run" '(iani s_lz_runTy (iani lz_runLen lz_runKept)))
 		(def F lz_makes ((X Q R class)) wff #"lz_isRuntime X /\ (sx_isList sxt_LBlock Q /\ s_lz_lower X Q = sx_Some R)")

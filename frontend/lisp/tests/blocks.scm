@@ -32,7 +32,8 @@
 (define (mm0-text blocks)
 	(str "import \"../../../sx/baseline/proof/blocks.mm0\";\n"
 		"--| Written by `frontend/lisp/tests/blocks.scm`: `lzb_N` is the body of the block `N` of `../runtime.yair`, for all but the last one,\n"
-		"--| and `P` has these blocks with their types: by `lz_hasLinux` those that read and write, `get` and `put`, by `lz_hasRuntime` the others\n"
+		"--| and `P` has these blocks with their types: by `lz_hasLinux` those that read and write, `get` and `put`, by `lz_hasRuntime` the others.\n"
+		"--| There are `lz_runtimeBlocks` of them, `lz_runtimeLen` as a number of SX. The start of the program has that number, its entry follows\n"
 		(fold (λ (out d) (str out (wrap (def-line d) "  "))) "" (runtime-statements blocks))))
 # data of SX with its numbers as literals
 (define (literals x)

@@ -8,7 +8,7 @@ def lz_codeBlocks (Q: class): class = $ sx_arg1 (s_lz_blocks Q (lz_codeStart Q) 
 --| The jump to the dialect's start, with `rt` and the entry's block `E`
 def lz_callEntry (E: class): class = $ yb_let (Tb1 u1) (yb_addr E) (yb_jump u2 (sxd_from1 (sxd_cons u2 (sxd_cons (Tb1 u1) mz)))) $;
 --| The blocks `X` are a runtime for some platform: all but the last one have the numbers and the bodies that the proofs are about
-def lz_isRuntime (X: class): wff = $ sx_isList sxt_OBlock X /\ (list_len (s_lz_lower_kept X) = sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) /\
+def lz_isRuntime (X: class): wff = $ sx_isList sxt_OBlock X /\ (list_len (s_lz_lower_kept X) = lz_runtimeLen /\
   lz_hasRuntime (yod_prog (s_lz_lower_kept X))) $;
 theorem lz_linuxRuntime: $ lz_isRuntime s_lz_run $;
 --| The pass makes `R` of the program `Q` with the runtime `X`, and with any runtime
