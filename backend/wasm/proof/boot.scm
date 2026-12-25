@@ -1,0 +1,128 @@
+# From its boot the module comes to the body of block 0, where the bottom starts
+(define-library (backend wasm proof boot)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(logic word lia)
+		(only (backend object proof tac) up at pth pS named)
+		(only (bootstrap sx lib context) tr sym mp*)
+		(only (backend amd64-baseline proof tac) by-list)
+		(only (bootstrap sx enc gen) sx-sym-ne)
+		(only (bootstrap sx-compiler decode bridge) sxb-isnat)
+		(only (model wasm wasm32 example body) w32ex-nset)
+		(backend wasm proof tac)
+		(prefix (only (backend wasm proof launches) F) backend/wasm/proof/launches:)
+		(prefix (only (backend wasm proof starts) F) backend/wasm/proof/starts:))
+	(export F)
+	(begin
+		(define F (unit "backend/wasm/proof/boot"))
+		(import-unit F backend/wasm/proof/launches:F)
+		(import-unit F backend/wasm/proof/starts:F)
+		(define (s . l) (apply string-append l))
+
+		# -- Block 0 has no parameters
+
+		(define (first-of x) (s "E. h (pr mz h e. sxd_elems " x #" /\ sx_arg1 h = sx_Nil)"))
+		(define (first-if x) (s "(ab_start " x " = sx_True -> " (first-of x) ")"))
+		(theorem F bwd_firstC ((X Y class) (bound h set)) (s "X = Y -> (" (first-if "X") " <-> " (first-if "Y") ")") (proof (by congr)))
+		(theorem F bwd_startNot () "~ ab_start sx_Nil = sx_True" '(mpbir (noteqi (ax_mp (ax_mp sx_headNode ws_ifT) Teqeq1)) bwd_falseNot))
+		(theorem F bwd_nilOf ((T X class)) #"sx_isList T X /\ sx_head X = sym_Nil -> X = sx_Nil"
+			`(Lmpd (Lsyl sx_isListInv anl) (eord (exp anr) (exp (sylc absurd (La1i ,(sx-sym-ne 'Nil 'Cons)) ,(tr '(opsSym anlr) '(Lsyl anl anr)))))))
+		(theorem F bwd_arg1C ((X Y class)) "X = Y -> sx_arg1 X = sx_arg1 Y" (proof (by congr)))
+		(theorem F bwd_firstCons ((H R class) (bound h i j set)) (s #"sx_isBBlock H /\ sx_isList sxt_BBlock R -> " (first-if "(sx_Cons H R)"))
+			(let ((empty '(Lsyl bwv_ifYes (mEqTrd (opsSym (Lsyl bwd_startCons (Lsyl (sylc sx_isList_Cons (Lsyl sx_isBBlock_el anl) anr) anl))) anr))))
+				`(exp (!! bwv_put h (Lsyl sx_indSet ,(pth 'anl 'anl)) (iand
+					(!! opsUse i (La1i ,Z) (mpbid (Lsyl abj_posCg anr) (mpbird (Lsyl bwd_elemsX (Lsyl (sylc sxd_elemsCons anl anr) ,(up 3)))
+						(Lsyl (bi2i (!! sxd_consAt j)) (orld (iand anr ,(at 2 1)))))))
+					(mEqTrd (Lsyl bwd_arg1C anr) (Lsyl bwd_nilOf (iand (Lsyl anl (Lsyl anr (Lsyl sx_isBBlockInv ,(pth 'anl 'anl 'anl)))) (Lsyl anl (Lsyl ,empty anl))))))))))
+		(theorem F bwd_firstOf ((P class) (bound h set)) (s "sx_isList sxt_BBlock P -> " (first-if "P"))
+			(named `(ax_mp tru ,(by-list '(!! bwd_firstC h) '(La1i (absurd bwd_startNot)) `(Lsyl (!! bwd_firstCons h i j) (iand (Lsyl sx_isBBlock_elE (Lsyl sx_elOf ,(at 3 1))) ,(at 3 2)))))))
+		(theorem F bwd_firstBlock ((M P F class) (bound h set)) (s "bwd_ofImage M P F -> " (first-of "P"))
+			(named `(Lmpd (Lsyl ,(pth 'anl 'anl) bwd_imageOk) (Lsyl (!! bwd_firstOf h) ,(pth 'anl 'anl)))))
+
+		# -- The memory of the boot: 16 pages of zeros
+
+		(define size "(pMul u10 u10000)")
+		(define zeros (s "(seq_rep mz " size ")"))
+		(theorem F bwd_octetLow () "paLT mz word_mod8" (proof (by lia)))
+		(theorem F bwd_octetZero ((x set)) "x = mz -> x ec. seq_octets"
+			`(Lsyl (bi2i seq_octetsAt) (iand (Lsyl bwv_finOf (mpbird abj_natCg (La1i pZeroNat))) (mpbird word_ltCongL (La1i bwd_octetLow)))))
+		(theorem F bwd_zeroOctets ((N class) (bound x set)) "pNat N -> seq_of (seq_rep mz N) N seq_octets"
+			`(!! opsUse x (La1i ,Z) (mpbid (Lsyl seq_ofCong (Lsyl sxb_repX anr)) (sylc seq_repSeq anl (Lsyl bwd_octetZero anr)))))
+		(theorem F bwd_sixteen () (s "pNat " size) (proof (by lia)))
+		(define (fits n) (s "(~ paLT " n " u100000 /\\ ~ paLT u100000000 " n ")"))
+		(theorem F bwd_sizeFits () (fits size) (proof (by lia)))
+		(theorem F bwd_fitsMemC ((A B class)) (s "A = B -> (" (fits "A") " <-> " (fits "B") ")") (proof (by congr)))
+		(theorem F bwd_pagesLow () "paLT u10 u100000000" (proof (by lia)))
+		(theorem F bwd_memPagesC ((A B N K class)) #"A = B /\ N = K -> (yb_bits u20 N /\ w32_len A = pMul N u10000 <-> yb_bits u20 K /\ w32_len B = pMul K u10000)" (proof (by congr)))
+		(theorem F bwd_zeroSeq0 ((bound x set)) (s "seq_of " zeros " " size " seq_octets") '(ax_mp bwd_sixteen (!! bwd_zeroOctets x)))
+		(theorem F bwd_zerosLen () (s "w32_len " zeros " = " size) (named '(ax_mp bwd_zeroSeq0 w32ex_lenOf)))
+		(theorem F bwd_bootBytes () (s "bytes_seq " zeros " (w32_len " zeros ")")
+			(named '(ax_mp (mpbir (ax_mp bwd_zerosLen seq_lenCong) bwd_zeroSeq0) (bi2i seq_bytes))))
+		(theorem F bwd_bootMem () (s "bwd_mem " zeros " mz")
+			(named `(iani (iani bwd_bootBytes (mpbir (ax_mp bwd_zerosLen bwd_fitsMemC) bwd_sizeFits)) (iani
+				(ax_mp tru (!! bwv_put p (La1i ,(w32ex-nset 16)) (mpbird (Lsyl bwd_memPagesC (iand (La1i mEqId) anr)) (La1i (iani (ax_mp bwd_pagesLow (ax_mp ,(lia-nat 16) w32ex_bits32)) bwd_zerosLen)))))
+				(!! ax_gen i (!! ax_gen o (ax_mp bytes_emptyAt absurd)))))))
+
+		# -- No names
+
+		(theorem F bwd_inNone ((A class) (Q wff)) "A e. mz -> Q" '(Lsyl xNone (iand (La1i mEqId) Lid)))
+		(theorem F bwd_typesNone () "yb_types mz = mz"
+			(named '(ax_mp tru (Lsyl (bi2i (!! df_cleq x)) (!! iald x (ibid
+				(exp (Lsyl (!! eex a (!! eex b (Lsyl (!! eex v bwd_inNone) anr))) (Lsyl (bi1i relationBit) anr)))
+				(exp (sylc absurd (La1i mNoBits) anr))))))))
+		(theorem F bwd_typedNone () "abl_typed mz" (named '(!! ax_gen y (!! ax_gen b bwd_inNone))))
+		(theorem F bwd_firstTypes ((h set)) "sx_arg1 h = sx_Nil -> yb_types mz = sxd_from1 (sxd_ty (sx_arg1 h))"
+			`(mEqTrd (La1i bwd_typesNone) (opsSym (mEqTrd (Lsyl sxd_from1Eq (Lsyl sxb_trEq Lid)) (La1i (mEqTr (ax_mp sxd_tyNil sxd_from1Eq) sxd_from1Z))))))
+		(define label "(bytes_one (w32_funcLabel mz))")
+		(define operands "(seq_cons (w32_val u40 (natv sx_Z)) mz)")
+		(define block #"((bwd_ofImage M P F /\ (i = mz /\ pr i h e. sxd_elems P)) /\ sx_arg1 h = sx_Nil)")
+		(define ty (pth '(Lsyl bwd_blockAt (iand anl (Lsyl anr anr))) 'anl 'anl))
+		(define called`(iand (Lsyl bwd_blockIs anl) (iand ,(pth 'anr 'anl) (mEqTrd ,(pth 'anr 'anr) (opsSym (Lsyl bwd_fnCount (Lsyl ,ty anl)))))))
+		(theorem F bwd_firstLocals ((M P F class) (i h set)) (s block " -> bwd_locals (bwd_frame " operands " h) mz")
+			(named `(iand (iand (Lsyl bwd_frameSeq (iand (La1i (ax_mp bwd_startTyped bwd_typedVec)) (Lsyl (Lsyl bwd_callFit ,called) bwd_startBlock)))
+					(La1i (ax_mp bwd_startTyped bwd_frameAll)))
+				(La1i (!! ax_gen y (!! ax_gen t (!! ax_gen v bwd_inNone)))))))
+
+		# -- Function 0 is _start
+
+		(define start-code "(bw_const sx_Z (sx_wThen (sx_wTail (sx_B1 (sx_B0 (sx_B1 sx_Z)))) sx_wEnd))")
+		(define start-fn (s "(sx_wFunc sx_Z " start-code ")"))
+		(define c4096 "sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))")
+		(define more (s "(natv (nat_sub (" c4096 ") (sx_arg1 " start-fn ")))"))
+		(define params (s "(natv (sx_arg1 " start-fn "))"))
+		(theorem F bwd_notBelow ((N class)) "pNat N -> ~ paLT N mz" (proof (by lia)))
+		(theorem F bwd_startFn ((M P F class))
+			(s "bwd_ofImage M P F -> ((bwv_small M F /\\ pNat mz) /\\ sx_isWFunc " start-fn ") /\\ (~ paLT (natv M) " params " /\\ w32_hasAt (bwd_funcs F) mz (bwd_func " start-fn "))")
+			(lets ((p '(Lsyl anl (Lsyl anr bwd_imageTyped))) (f '(Lsyl anr (Lsyl anr bwd_imageTyped))) (set (λ (t) `(La1i (ax_mp ,t bwd_funcSet)))))
+				`(iand (iand (iand bwd_imageSmall (La1i pZeroNat)) (La1i bwd_startTy))
+					(iand (mpbird (La1i (ax_mp (mEqTr (ax_mp sx_arg1Node natvEq) natv_Z) bwd_lessC)) (Lsyl bwd_notBelow(Lsyl natvNat (Lsyl ,(pth 'anl 'anl) bwd_imageSmall))))
+						(mpbird (Lsyl congr_w32_hasAt ,(eqs (tr `(Lsyl bwd_funcsX ,f) `(Lsyl bwd_compileFuncs ,p)) same same))
+							(Lsyl bwv_hasHead (iand ,(set 'bwd_startTy) (Lsyl bwv_consVec (iand ,(set 'bwd_hangTy) (Lsyl w32ex_vecOf (Lsyl bwd_funcsVec (Lsyl bw_blocksTy ,p))))))))))))
+		(define (to q) (s "(abp_simTo (bwd_rel P F) " q ")"))
+		(define (locals z) (s "(w32_cat mz (w32_zeros " z "))"))
+		(define at-data (s "(w32_boot wp1_request (w32_bootData (w32_store " zeros " (bwd_table F) mz) mz))"))
+		(define slots (s "(seq_rep u40 " more ")"))
+		(theorem F bwd_zerosX ((A B class)) "A = B -> w32_zeros A = w32_zeros B" (proof (by congr)))
+		(theorem F bwd_threeMore () "pAdd wb_3 mz = wb_3" (proof (by lia)))
+		(theorem F bwd_noParams () (s "seq_rep u40 " params " = mz")
+			'(mEqTr (ax_mp (iani mEqId (mEqTr (ax_mp sx_arg1Node natvEq) natv_Z)) congr_seq_rep) bwv_repNil))
+		(define start-ty `(ax_mp (ax_mp sx_isWCode_wEnd (ax_mp (ax_mp ,(sxb-isnat 5) sx_isWIns_wTail) sx_isWCode_wThen)) (ax_mp ,(sxb-isnat 0) bw_constTy)))
+		(theorem F bwd_startGood ((M P F class) (z set)) (s "bwd_ofImage M P F /\\ z = " slots " -> bwd_good M F " zeros " " (locals "z") " " label)
+			(lets ((parts '(Lsyl bwd_fnParts (Lsyl bwd_startFn anl))) (none (tr '(La1i ws_lenEmpty) (sym '(La1i (mEqTr (ax_mp sx_arg1Node natvEq) natv_Z))))))
+				`(iand (iand (Lsyl bwd_imageSmall anl) (La1i bwd_bootBytes))
+					(iand (mpbird (Lsyl seq_ofCong (Lsyl congr_w32_cat (iand ,(sym '(La1i bwd_revNil)) (Lsyl bwd_zerosX anr))))
+							(Lsyl bwd_frameSeq (iand (La1i bwd_vecNil) (iand (Lsyl ,(pth 'anl 'anr) ,parts) (mpbird (Lsyl bwd_sumOf ,none) (Lsyl anr ,parts))))))
+						(La1i (ax_mp (ax_mp bwd_lastSet w32ex_oneSeq) w32ex_vecOf))))))
+		(theorem F bwd_enterStart ((M P F class) (p j z q set))
+			(s "((bwd_ofImage M P F /\\ (p = (seq_rep u40 " params ") /\\ j = pAdd u2 " params ")) /\\ z = " slots ") /\\ bwd_does M F " (to "q") " " zeros " " start-code " mz " (locals "z") " " label
+				" -> bwd_ok M F " (to "q") " " at-data)
+			(lets ((old (λ (p) `(Lsyl ,p anl))) (image (old (pth 'anl 'anl))) (good (old `(Lsyl bwd_startGood (iand ,(pth 'anl 'anl) anr)))) (small (pth image 'bwd_imageSmall))
+					(code `(iand (La1i ,start-ty) ,good)))
+				`(Lmpd (Lmpd ,code (Lsyl (bi1i bwd_doesIs) anr)) (Lsyl bwd_launch (iand (iand
+					(iand ,small (Lsyl bwd_storeSet (iand (La1i (ax_mp bwd_bootBytes (ax_mp (bi1i seq_bytes) (imim2i ws_seqSet)))) (iand (Lsyl bwd_tableSet (Lsyl ,(pth 'anl 'anr) ,small)) (La1i ,Z)))))
+					(iand (mpbird (Lsyl congr_bwd_def ,(eqs same '(La1i (Teqcom bwd_threeMore)) (old (pth 'anl 'anr 'anl)) (old (pth 'anl 'anr 'anr)) (old 'anr) '(La1i (Teqcom (ax_mp sx_arg2Node sxb_trEq)))))
+							(Lsyl bwd_fnDef (Lsyl bwd_startFn ,image)))
+						,(tr (old (pth 'anl 'anr 'anl)) '(La1i bwd_noParams))))
+					(Lsyl bwd_goodSet ,code))))))
+	))
