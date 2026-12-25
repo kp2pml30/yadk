@@ -16,7 +16,7 @@ platform is proven to provide them. A direction; the contracts are not written a
 		#item: #code{yart} is made of parts, each with contracts of its own
 		#item: #code{yart_entry}: how a program starts, what it is handed, and how it ends (#ref{YT2})
 		#item: #code{yart_io}: sinks and sources of octets (#ref{YT3})
-		#item: #code{yart_fs}: files. Its contracts are not designed (#ref{YTD7})
+		#item: #code{yart_fs}: files and directories (#ref{YT5})
 		#item: There is no clock for now, neither a part nor a slot of #ref{YT2.4}
 
 #section{Entry}
@@ -32,15 +32,17 @@ platform is proven to provide them. A direction; the contracts are not written a
 			The #code{pre} says what each slot holds. A slot gives an #code{any}, so a #code{code} value taken
 			from one is cast with a proof from it (#ref{Y6.12})
 		#item
-			The slots
+			The slots, with the numbers 0 to 5 in this order; a later one goes to the end
 			#list(style: "-")
 				#item
 					#code{ok}, #code{fail}: #code{code} values, the ways to end. A jump to one ends the instance and is the
 					last event of the trace (#ref{Y7.4}). #code{fail} takes no argument; on Linux it is always #code{exit(1)}
-				#item: #code{args}: the arguments of the program
-				#item: #code{env}: its environment
+				#item: #code{args}: the arguments of the program, as octets with a 0 behind each
+				#item: #code{env}: its environment, in the same form
 				#item: #code{file_streams}: an object with a stream per slot; 0, 1 and 2 are stdin, stdout and stderr, as always
-				#item: #code{preopened_dirs}: the directories that were handed over. They are not among the streams
+				#item
+					#code{preopened_dirs}: an object with a directory per slot, those that were handed over (#ref{YT5.2}). They
+					are not among the streams
 		#item
 			So a program can neither write nor compare them, and cannot observe whether the platform shares 1
 			object between 2 places. Their kind is the same on every platform
@@ -63,12 +65,35 @@ platform is proven to provide them. A direction; the contracts are not written a
 		#item(n: 4)
 			#code{yart_io_flush} gives a result: whether all that was accepted has reached what is behind the
 			sink, for a stream of the system the system. Only it promises that
-		#item(n: 5): #code{yart_io_read} takes an #code{rw} span and gives the count of octets read
+		#item(n: 5)
+			#code{yart_io_read} takes an #code{rw} span and gives the count of octets read. The count 0 is the end
+			of the input
 		#item(n: 6)
 			A program that ends without #code{flush} may lose output: neither #code{ok} nor #code{fail} knows
 			the sinks
+		#item(n: 8)
+			What fails gives an error in place of its result, 1 of these, the same on every platform: #code{none}, no
+			such file; #code{exists}, also a directory that is not empty; #code{denied}; #code{kind}, a directory or not one;
+			#code{full}; #code{closed}; #code{io}, any other
 
-#section{Layers}
+#section(n: 5){Files}
+	#list(indexed: #t)
+		#item
+			A path is octets, and always relative to a directory that the program was handed. There is no
+			global open
+		#item
+			A directory that was handed over has a name, which may be empty. #code{wasip1} hands over those that its host
+			opened. #code{linux-amd64} hands over 1, with the empty name: a path in it means what it means to the system, also an
+			absolute one, so that platform confines no program
+		#item: On a directory: open a file or a directory, remove a file, make and remove a directory, rename
+		#item
+			An open file is a source or a sink (#ref{YT3}) that can also be synced and closed. An open directory
+			can be listed and closed
+		#item
+			There is no seek. On Linux a program could write to its own memory with it, through a file of the
+			system, and the contract of a write says that memory stays the same
+
+#section(n: 4){Layers}
 	#code(lang: "plain")
 		graph LR
 			yart["yart<br/>contracts, the same everywhere"]
@@ -117,19 +142,7 @@ platform is proven to provide them. A direction; the contracts are not written a
 			Proposed: #code{yart-impl}, which made the objects of #ref{YT2.2} and may write them, does not do so after
 			the start. Else what a program read of them is not known to hold after its next call
 		#item: Proposed: a part that a program needs and the platform lacks is a link error
-		#item
-			Proposed: #code{yart_fs} opens only relative to a directory that was handed over; there is no
-			global open
-		#item(n: 9)
-			Proposed: the slots of #ref{YT2.4} have the numbers 0 to 5 in the order written there, and a later one
-			goes to the end
-		#item(n: 12)
-			The form of #code{args}, of #code{env} and of an entry of #code{preopened_dirs}, such as whether
-			it has a name; what #code{linux-amd64}, which hands over no directories, puts there
-		#item
-			The type of the result of #code{flush}, 1 bit or an error value; what #code{read} and
-			#code{write} give at the end of input and on an error (#ref{ADR20.38})
-		#item
+		#item(n: 14)
 			A stream of another module emits no event of its own, one of the system does (#ref{Y2.5}): how 1
 			contract over #code{T} serves a program whose theorem speaks of the trace. Proposed: an event belongs to a level,
 			and linking maps the event of a call to the events of its implementation, possibly none
