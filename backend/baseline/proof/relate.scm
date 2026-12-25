@@ -13,7 +13,7 @@
 		(prefix (only (backend baseline proof texts) F) backend/baseline/proof/texts:)
 		(prefix (only (backend baseline proof ring) F) backend/baseline/proof/ring:)
 		(prefix (only (backend baseline proof spans) F) backend/baseline/proof/spans:))
-	(export F core-of)
+	(export F core-of marks rest)
 	(begin
 		(define F (unit "backend/baseline/proof/relate"))
 		(import-unit F backend/baseline/proof/texts:F)
