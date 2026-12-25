@@ -45,7 +45,7 @@ allowed runs. This set is there only to say which optimizations are right. The f
 			needs no store. An implementation may keep the result
 		#item
 			Evaluation never goes under a #code{#lambda} before the closure is called, nor into an arm of #code{#if}
-			before the test has chosen it. #emph{Proposed} reading: no run fails or does not end by such an evaluation.
+			before the test has chosen it: no run fails or does not end by such an evaluation.
 			Where that is proved nobody can tell, so #code{(lambda () (+ 1 2))} may become #code{(lambda () 3)}
 
 #section{What Forces}
