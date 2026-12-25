@@ -25,6 +25,14 @@ done
 ends "$dir/want" integers
 head -n 100 "$dir/in" >"$dir/some"
 ends "$dir/some" constants
+# counts for `read`
+bash cmd/lispc.sh frontend/lisp/tests/programs/counts.scm "$dir/counts.elf" --target amd64 2>"$dir/err" || fail "counts: $(<"$dir/err")"
+bash cmd/lispc.sh frontend/lisp/tests/programs/counts.scm "$dir/counts.wasm" 2>"$dir/err" || fail "counts: $(<"$dir/err")"
+for run in "$dir/counts.elf" "$WASMTIME $dir/counts.wasm"; do
+	got=0
+	out=$(echo -n abc | $run 2>"$dir/err") || got=$?
+	[[ $got == 1 && $out == abc ]] || fail "counts: exit $got, $out, $(<"$dir/err")"
+done
 # made NAME HALF GROW: $dir/NAME-small.elf, whose collector has these KiB (core-elf.scm)
 made() {
 	"$YA_ELAB" -I . frontend/lisp/expand/main.scm frontend/lisp/library/{list,io}.scm "$dir/$1.scm" >"$dir/core"
