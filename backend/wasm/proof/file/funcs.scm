@@ -30,7 +30,7 @@
 		# -- The body of 1 function: 1 group of locals, and its code
 		(def F local bwj_locals ((O X P class) (dummy o x p set)) wff "wb_lists o x p (wb_locals o x p) O X P")
 		(theorem F bwj_localsIs ((O X P class) (bound o x p set)) "bwj_locals O X P <-> wb_lists o x p (wb_locals o x p) O X P" 'biid)
-		(define F (congr-lemmas F '((bwj_locals 3 #t) (wb_expr 3 #t))))
+		(define F (congr-lemmas F '((bwj_locals 3 #t))))
 		(define oct-7E "(sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))))")
 		(define eleven "(sx_B1 (sx_B1 (sx_B0 (sx_B1 sx_Z))))")
 		(define k4096 "(sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))))))))")

@@ -77,6 +77,11 @@
 				(hn #"G -> pNat N") (ho #"G -> xSet O") (hx #"G -> xSet X") (hl #"G -> w32_vec L") (hq #"G -> xSet Q") (hp #"G -> xSet P") (h #"G -> S") (r #"G -> bws_times o x p A N Q L P"))
 			#"G -> bws_times o x p A (ms N) O (seq_cons X L) P"
 			'(!! bwr_times1 o v p hn ho (Lsyl bwr_oneSet hx) (Lsyl bwm_vecSet hl) (Lsyl bwm_vecSet (sylc bwd_vecCons hx hl)) hq hp (Lsyl bws_catOne hx) (!! bwr_item o x p v c ho hx hq h) r))
+		(theorem F bws_one ((G wff) (bound o x p set) (A (wff o x p)) (K O X P class) (S wff) (c #"o = O /\ (x = X /\ p = P) -> (A <-> S)")
+				(hk #"G -> K = ms mz") (ho #"G -> xSet O") (hx #"G -> xSet X") (hp #"G -> xSet P") (h #"G -> S"))
+			#"G -> bws_times o x p A K O (bytes_one X) P"
+			`(mpbird (Lsyl (!! bws_timesC o x p) (iand (iand hk ,same) (iand (mEqTrd (opsSym (Lsyl ws_appEmptyR (Lsyl w32ex_oneSeq hx))) (Lsyl bws_catOne hx)) ,same)))
+				(!! bws_times1 o x p c (La1i pZeroNat) ho hx (La1i bwd_vecNil) hp hp h (Lsyl (!! bws_times0 o x p) hp))))
 		(theorem F bws_list ((G wff) (bound o x p set) (A (wff o x p)) (K Q X P class) (hk #"G -> sx_isNat K /\ paLT (natv K) u100000000") (hq #"G -> sx_isList sxt_Nat Q")
 				(h #"G -> bws_times o x p A (natv K) (sxd_bytes Q) X P"))
 			#"G -> wb_list o x p A (sxd_bytes (bw_32 K Q)) X P"
