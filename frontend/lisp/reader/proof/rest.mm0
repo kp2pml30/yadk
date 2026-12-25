@@ -1,0 +1,21 @@
+import "table.mm0";
+import "../../lower/proof/octet-list.mm0";
+import "../../push/reads.mm0";
+import "../../../../logic/seq/ops.mm0";
+import "../../../../logic/bytes/empty.mm0";
+--| The octets of the text `T` from the place `P` on are `S`, and the list `R` is what is left there
+def lrn_from (S T P: class) (.i .b: set): wff = $ A. i A. b (pNat i -> (pr i b e. S <-> pr (pAdd P i) b e. T)) $;
+def lrn_rest (T P R: class) (.s: set): wff = $ E. s (lp_octets R s /\ lrn_from s T P) $;
+--| With an octet at `P` that is the first one of the rest, and without one nothing is left
+theorem lrn_restNext (T P: class) (r c: set) {l: set}: $ (pNat P /\ lrn_rest T P r) /\ pr P c e. T -> E. l (r = lp_c c l /\ lrn_rest T (ms P) l) $;
+theorem lrn_restEnd (T P: class) (r: set) {c: set}: $ (pNat P /\ lrn_rest T P r) /\ ~ E. c pr P c e. T -> r = lm_nil $;
+--| The machine that has read the text `T` before the place `P` has the token `X`, and `K` is open: what it ends in from there, it ends in from the begin
+def lrn_back (L R X K: class) (.y: set): wff = $ A. y (lrn_reaches (lr_at3 R X K) y -> lrn_reaches (lr_at3 L lr_none (pr (lr_open u1 lm_nil) mz)) y) $;
+def lrn_sofar (T P X K: class) (.l .r: set): wff = $ E. l E. r ((lp_octets l T /\ lrn_rest T P r) /\ lrn_back l r X K) $;
+theorem lrn_sofarStart (I: class): $ x_seq I -> lrn_sofar (io_cat I (bytes_one sxt_lf)) mz lr_none (pr (lr_open u1 lm_nil) mz) $;
+theorem lrn_sofarHeld (T P X K Z J: class) (c: set): $ ((pNat P /\ lrn_sofar T P X K) /\ pr P c e. T) /\ lrn_goHeld c X K Z J -> lrn_sofar T P Z J $;
+theorem lrn_sofarPath (T P X K Z J: class) (c: set): $ ((pNat P /\ lrn_sofar T P X K) /\ pr P c e. T) /\ lrn_goPath c X K Z J -> lrn_sofar T (ms P) Z J $;
+theorem lrn_sofarGo (T P X K Z J: class): $ lrn_sofar T P X K /\ lrn_go X K Z J -> lrn_sofar T P Z J $;
+theorem lrn_sofarEnds (I P K: class) (d: set) {c: set}: $
+  ((x_seq I /\ (pNat P /\ ~ E. c pr P c e. io_cat I (bytes_one sxt_lf))) /\ lrn_sofar (io_cat I (bytes_one sxt_lf)) P lr_none K) /\
+    lrn_goEnd lr_none K (lr_give d) mz -> lr_reads I d $;
