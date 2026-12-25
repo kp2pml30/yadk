@@ -89,9 +89,6 @@ platform is proven to provide them. A direction; the contracts are not written a
 		#item
 			An open file is a source or a sink (#ref{YT3}) that can also be synced and closed. An open directory
 			can be listed and closed
-		#item
-			There is no seek. On Linux a program could write to its own memory with it, through a file of the
-			system, and the contract of a write says that memory stays the same
 
 #section(n: 4){Layers}
 	#code(lang: "plain")
