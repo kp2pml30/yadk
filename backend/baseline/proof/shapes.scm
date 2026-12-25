@@ -3,6 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(only (model amd64 mem sem) bkM-nat)
+		(only (frontend sx baseline proof blocks) number-text)
 		(backend object proof tac)
 		(only (backend baseline proof walk) le)
 		(only (backend baseline proof common) field ok-goal)
@@ -122,22 +123,54 @@
 						(Lmpd ,(on 'anr 'anr) (Lsyl blt_comesKeep (iand ,(on 'anl 'anr) ,(on 'anr 'anl 'anr 'anr))))))))))))
 
 		# --The rows of the higher ranks, and the bodies
-		(def F blr_lift ((J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Ev Lo Fi E X Is Y Js Yn Rn Kt Kc Bl P L R N class) (b set) (dummy m u set)) wff
+		(def F blr_inner ((A B S Z class)) class "blm_and (blm_span (pAdd A blf_stop) B) (blm_span Z (pAdd A S))")
+		(def F blr_between ((B C Z class)) wff #"pNat Z /\ (~ paLT Z B /\ ~ paLT C Z)")
+		(define (ends p) `(Lsyl bls_natEnd ,p))
+		(define (start p) `(Lsyl blr_fieldNat (iand (Lsyl bls_natA ,p) (La1i ,(bkM-nat (field "stop"))))))
+		(define arena (number-text (at-end "arena")))
+		(theorem F blr_upB ((A B C O S K class))
+			(str #"(((pNat A /\ pNat B) /\ (pNat C /\ (pNat O /\ pNat S))) /\ ((~ paLT B (pAdd A " arena #") /\ ~ paLT C B) /\ (~ paLT O C /\ ~ paLT (pAdd A S) O))) /\ "
+				#"(pNat K /\ ~ paLT " arena " K) -> ~ paLT B (pAdd A K)")
+			(proof (by lia :cert ((4 1) (0 1)))))
+		# a span below B, and that from X on where X is not below Z, given the order at P
+		(define (below p) (λ (s)
+			(let* ((a (at-end (car s))) (e (at-end (cadr s))) (nat (λ (k) `(Lsyl blr_fieldNat (iand (Lsyl bls_natA ,p) (La1i ,(bkM-nat k)))))) (b `(Lsyl bls_natB ,p)) (all (at-end "arena")))
+				`(Lsyl blm_lessSpan (Lsyl blm_underLeft (Lsyl blm_underEnds (iand (iand (iand ,(nat a) ,(if (eq? e 'B) b (nat e))) (iand ,(start p) ,b))
+					(iand (Lsyl blm_addLe (iand (iand (iand (Lsyl bls_natA ,p) (La1i ,(bkM-nat (field "stop")))) (La1i ,(bkM-nat a))) (La1i ,(le (field "stop") a))))
+						,(if (eq? e 'B) `(Lsyl ordIrrefl ,b) `(Lsyl blr_upB (iand ,p (La1i (iani ,(bkM-nat e) ,(le e all))))))))))))))
+		(define (behind p x z le) `(Lsyl blm_lessSpan (Lsyl blm_underRight (Lsyl blm_underEnds (iand (iand (iand ,x ,(ends p)) (iand ,z ,(ends p))) (iand ,le (Lsyl ordIrrefl ,(ends p))))))))
+		(define (less-all ps) (foldr (λ (p r) (if r `(Lsyl blm_lessAnd (iand ,p ,r)) p)) #false ps))
+		(theorem F pub blr_innerWrites ((A B C O S Z class)) #"bls_order A B C O S /\ blr_between B C Z -> blm_less (blt_writes A B C S) (blr_inner A B S Z)"
+			(named (less-all (list (less-all (append (map (below 'anl) (filter (λ (s) (string? (car s))) writes)) (list (behind 'anl '(Lsyl bls_natC anl) (on 'anr 'anl) (on 'anr 'anr 'anr)))))
+				((below 'anl) '("arena" B))))))
+		(theorem F pub blr_innerMore ((A B C O S Z X class))
+			#"(bls_order A B C O S /\ (blr_between B C Z /\ blr_between B C X)) /\ ~ paLT X Z -> blm_less (blr_inner A B S X) (blr_inner A B S Z)"
+			(named (less-all (list ((below 'anll) '("stop" B)) (behind 'anll (on 'anl 'anr 'anr 'anl) (on 'anl 'anr 'anl 'anl) 'anr)))))
+		(theorem F pub blr_branchStays ((M N A B C O S Z Q X class) (bound x set) (hQ "xSet Q"))
+			(str #"((bls_order A B C O S /\ blr_between B C Z) /\ (pNat Q /\ (~ paLT Q B /\ ~ paLT Z (pAdd Q u8)))) /\ "
+				#"blm_same (blr_inner A B S Z) M N -> mem_raw_loadRel M Q u8 X -> mem_raw_loadRel N Q u8 X")
+			(let* ((order (on 'anl 'anl 'anl)) (z (on 'anl 'anl 'anr 'anl)) (b `(Lsyl bls_natB ,order)) (q (on 'anl 'anr 'anl)) (frame `(iand ,b ,z)))
+				(named `(Lsyl (!! blt_loadStays x hQ) (iand anr (iand ,q (Lsyl blm_farClear (iand
+					(Lsyl blm_farAnd (iand (Lsyl blm_farSpan (iand (iand (iand ,(start order) ,b) ,frame) (orld (Lsyl ordIrrefl ,b))))
+						(Lsyl blm_farSpan (iand (iand (iand ,z ,(ends order)) ,frame) (orrd (Lsyl ordIrrefl ,z))))))
+					(iand ,q (Lsyl blm_underEnds (iand (iand (iand ,q (sylc pAddNat ,q (La1i ,(bkM-nat 8)))) ,frame) ,(on 'anl 'anr 'anr))))))))))))
+		(def F blr_kept ((A B S Z Eh Y M N class)) wff #"blm_same (blr_inner A B S Z) M N /\ pr Y (pr M N) e. Eh")
+		(def F blr_lift ((J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Ev Eh Lo Fi E X Is Y Js Yn Rn Kt Kc Bl P L R N class) (b set) (dummy m u set)) wff
 			(str #"(((blm_ready P L M A N /\ blr_item M A B C S Fi E X) /\ blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K) /\ "
 				#"((blr_coming M A B C S Zs Is /\ pr M Y e. Ev) /\ (Rg = pAdd Kc Rn /\ pNat Rn))) /\ "
-				#"A. m ((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ ((blr_coming m A B C S Zs Js /\ pr m Yn e. Ev) /\ A. u (pr M u e. Lo -> pr m u e. Lo))) -> "
+				#"A. m (((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_kept A B S Z Eh Y M m) /\ ((blr_coming m A B C S Zs Js /\ pr m Yn e. Ev) /\ A. u (pr M u e. Lo -> pr m u e. Lo))) -> "
 				"blp_ok P L R bln_next m " run " b N) -> blp_ok P L R Bl M " run " b (pAdd Kt N)"))
 		(def F blr_pays ((C Is Q class) (dummy n set)) wff #"E. n (blt_sum C Is n /\ ~ paLT Q n)")
 		(def F blr_body ((M A B C S Zs Ev Lo Co Cc Is Js Y Un Q Rg class)) wff
 			(str #"(blr_coming M A B C S Zs Is /\ (mem_raw_loadRel M (pAdd A blf_body) u8 u1 /\ "
 				#"(pr M Y e. Ev /\ pr M Un e. Lo))) /\ (blr_pays Co Js Q /\ blr_pays Cc Js Rg)"))
-		(def F blr_ends ((J Vf A B C O S G Ij H W Z F Ls Ad Nb Zs Ev Lo Co Cc Js Un P L R N class) (b set) (dummy m v k s d q g y set)) wff
-			(str #"A. m A. v A. k A. s A. d A. q A. g A. y ((blr_all J v Vf m A B C O S G Ij q H s d W Z F g mz Ls Ad Nb k /\ blr_body m A B C S Zs Ev Lo Co Cc Js Js y Un q g) -> "
+		(def F blr_ends ((J Vf M A B C O S G Ij H W Z F Ls Ad Nb Zs Ev Eh Lo Co Cc Y Js Un P L R N class) (b set) (dummy m v k s d q g y set)) wff
+			(str #"A. m A. v A. k A. s A. d A. q A. g A. y (((blr_all J v Vf m A B C O S G Ij q H s d W Z F g mz Ls Ad Nb k /\ blr_kept A B S Z Eh Y M m) /\ blr_body m A B C S Zs Ev Lo Co Cc Js Js y Un q g) -> "
 				"blp_ok P L R bln_ended m " run " b N)"))
-		(def F blr_runs ((J Vf A B C O S G H W Z F Ls Ad Nb Kw Zs Ev Lo Co Cc Ct Sr D Y Fi E X Is I Xb Js Ij Na Nc P L R N class) (b set) (dummy m v k h s d i q g n o r u set)) wff
+		(def F blr_runs ((J Vf A B C O S G H W Z F Ls Ad Nb Kw Zs Ev Eh Lo Co Cc Ct Sr D Y Fi E X Is I Xb Js Ij Na Nc P L R N class) (b set) (dummy m v k h s d i q g n o r u set)) wff
 			(str #"A. m A. v A. k A. h A. s A. d A. i A. q A. g A. n A. o A. r A. u (((((blm_ready P L m A N /\ blr_item m A B C S Fi E X) /\ "
-				#"(blt_sum Ct (pr (blt_with Fi E X) Is) Na /\ blt_sum Ct Js Nc)) /\ "
+				#"(blr_between B C Z /\ (blt_sum Ct (pr (blt_with Fi E X) Is) Na /\ blt_sum Ct Js Nc))) /\ "
 				#"((blr_all J v Vf m A B C O S G i q H s d W Z F g h Ls Ad Nb k /\ blr_due Vf Ls Kw h s d i q g n Sr D I o r (pAdd Na N)) /\ "
 				#"blr_body m A B C S Zs Ev Lo Co Cc Is (pr (blt_with Fi E X) Is) Y u o r)) /\ "
-				"blr_ends J Vf A B C O S G Ij H W Z F Ls Ad Nb Zs Ev Lo Co Cc Js (blm_and u Xb) P L R (pAdd Nc N) b) -> blp_ok P L R bln_go m " run " b n)"))
+				"blr_ends J Vf m A B C O S G Ij H W Z F Ls Ad Nb Zs Ev Eh Lo Co Cc Y Js (blm_and u Xb) P L R (pAdd Nc N) b) -> blp_ok P L R bln_go m " run " b n)"))
 	))
