@@ -60,19 +60,19 @@
 					(list 'x (λ (b) `(iand ,(load-at (fst (fst (snd (fst b)))) (snd base))
 						(mpbid (Lsyl congr_cpu_set2 (iand ,same (iand ,same (iand ,same (iand ,same (iand ,same ,(top b))))))) ,(snd b)))))))))
 		(theorem F pub abp_sPopRax ((V P R K N S K2 class) (bound x t set))
-			#"abp_cPopRax V P -> abp_base R abp_slot -> cpu_ins V P R K N S K2 -> (N = pAdd P u1 /\ K2 = K) /\ (abp_regs S /\ E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S x_rax x cpu_rsp (pAdd u10000000 u10000)))"
+			#"abp_cPopRax V P -> abp_base R abp_slot -> cpu_ins V P R K N S K2 -> (N = pAdd P u1 /\ K2 = K) /\ (abp_regs S /\ E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S x_rax x cpu_rsp (pAdd elf_cells u10000)))"
 			(pop-reg 'abp_popRax 0))
 		(theorem F pub abp_sPopRdi ((V P R K N S K2 class) (bound x t set))
-			#"abp_cPopRdi V P -> abp_base R abp_slot -> cpu_ins V P R K N S K2 -> (N = pAdd P u1 /\ K2 = K) /\ (abp_regs S /\ E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S x_rdi x cpu_rsp (pAdd u10000000 u10000)))"
+			#"abp_cPopRdi V P -> abp_base R abp_slot -> cpu_ins V P R K N S K2 -> (N = pAdd P u1 /\ K2 = K) /\ (abp_regs S /\ E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S x_rdi x cpu_rsp (pAdd elf_cells u10000)))"
 			(pop-reg 'abp_popRdi 7))
 		(theorem F pub abp_sPopRsi ((V P R K N S K2 class) (bound x t set))
-			#"abp_cPopRsi V P -> abp_base R abp_slot -> cpu_ins V P R K N S K2 -> (N = pAdd P u1 /\ K2 = K) /\ (abp_regs S /\ E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S x_rsi x cpu_rsp (pAdd u10000000 u10000)))"
+			#"abp_cPopRsi V P -> abp_base R abp_slot -> cpu_ins V P R K N S K2 -> (N = pAdd P u1 /\ K2 = K) /\ (abp_regs S /\ E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S x_rsi x cpu_rsp (pAdd elf_cells u10000)))"
 			(pop-reg 'abp_popRsi 6))
 		(theorem F pub abp_sPopRdx ((V P R K N S K2 class) (bound x t set))
-			#"abp_cPopRdx V P -> abp_base R abp_slot -> cpu_ins V P R K N S K2 -> (N = pAdd P u1 /\ K2 = K) /\ (abp_regs S /\ E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S x_rdx x cpu_rsp (pAdd u10000000 u10000)))"
+			#"abp_cPopRdx V P -> abp_base R abp_slot -> cpu_ins V P R K N S K2 -> (N = pAdd P u1 /\ K2 = K) /\ (abp_regs S /\ E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S x_rdx x cpu_rsp (pAdd elf_cells u10000)))"
 			(pop-reg 'abp_popRdx 2))
 		(theorem F pub abp_sPopR8 ((V P R K N S K2 class) (bound x t set))
-			#"abp_cPopR8 V P -> abp_base R abp_slot -> cpu_ins V P R K N S K2 -> (N = pAdd P u2 /\ K2 = K) /\ (abp_regs S /\ E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S cpu_r8 x cpu_rsp (pAdd u10000000 u10000)))"
+			#"abp_cPopR8 V P -> abp_base R abp_slot -> cpu_ins V P R K N S K2 -> (N = pAdd P u2 /\ K2 = K) /\ (abp_regs S /\ E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S cpu_r8 x cpu_rsp (pAdd elf_cells u10000)))"
 			(pop-reg 'abp_popR8 8))
 		# the displacement octet at `P + 2` is 0, so is `d`, and the next rip is `P + 3`
 		(define (d-zero b)

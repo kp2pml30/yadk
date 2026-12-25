@@ -3,9 +3,10 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
+		(only (backend amd64-bootstrap proof layout) elf-cells)
 		(only (model amd64 mem sem) bkM-nat bkM-add bkM-lt bkM-mul bkM-suc bkM-ne)
 		(prefix (only (backend amd64-bootstrap proof opstore1) F) backend/amd64-bootstrap/proof/opstore1:)
-		(only (backend amd64-bootstrap proof prog) on-data in-cell)
+		(only (backend amd64-bootstrap proof prog) on-data in-seg in-cell)
 		(prefix (only (backend amd64-bootstrap proof progadd) F) backend/amd64-bootstrap/proof/progadd:)
 		(prefix (only (backend amd64-bootstrap proof valstore1) F) backend/amd64-bootstrap/proof/valstore1:))
 	(export F)
@@ -63,7 +64,7 @@
 		(define (modrm base g b)
 			`(mEqTrd (Taddeq2d (mEqTrd (Lsyl Taddeq1 (La1i ,(bkM-mul 8 g))) (La1i ,(bkM-add (* 8 g) b))))
 				(La1i ,(bkM-add base (+ (* 8 g) b)))))
-		(define (cell-nat y) `(sylc pAddNat ,(nat #x10000000) (sylc pMulNat ,(nat 8) ,y)))
+		(define (cell-nat y) `(sylc pAddNat ,(nat elf-cells) (sylc pMulNat ,(nat 8) ,y)))
 		# `cpu_ea` with the ModRM of reg G at I, at MODRM-AT, then DISP; the base rbx
 		(define (ea-of w i g modrm-at disp rbx)
 			(let* ((disp2 `(mpbid (Lsyl abpP_dispC (La1i (Teqcom ,(bkM-add i 1)))) ,disp))
@@ -123,7 +124,7 @@
 						,(w 'm)))))
 		# MOV cl, [cell Y], the cell's octet loadable and rcx a natural
 		(theorem F pub abp_pMovCl ((V Y X class) (p r k set) (bound q s m set))
-			#"pNat p -> abp_cMovCl V p -> abp_disp V p u2 Y -> x_reg r cpu_rbx = u10000000 -> pNat (x_reg r x_rcx) -> mem_raw_loadRel k (abp_cell Y) u1 X -> E. q E. s E. m (cpu_ins V p r k q s m /\ m = k)"
+			#"pNat p -> abp_cMovCl V p -> abp_disp V p u2 Y -> x_reg r cpu_rbx = elf_cells -> pNat (x_reg r x_rcx) -> mem_raw_loadRel k (abp_cell Y) u1 X -> E. q E. s E. m (cpu_ins V p r k q s m /\ m = k)"
 			(progress 5 `(,(x-load (λ (d) (at d 5)))
 					(o use ,(λ (d) `(Lmpd ,(at d 4) (La1i (ax_mp ,(bkM-lt 0 256) (ax_mp ,(bkM-nat 256) (!! word_remTotal o)))))))
 					(g use ,(λ (d) (snd (snd (at d 7)))))
@@ -156,7 +157,7 @@
 		(define then1 #"(p1 = pAdd q (Tb1 (Tb1 u1)) /\ (cpu_ins W q r k p1 s1 m1 /\ elf_image m1 N = W))")
 		(define then2 #"(p2 = pAdd q (Tb1 (Tb0 (Tb1 u1))) /\ (cpu_ins W p1 s1 m1 p2 s2 m2 /\ elf_image m2 N = W))")
 		(define pre #" -> abp_regs r -> abp_mem N k M -> ")
-		(define nb #"pNat N /\ ~ paLT u10000000 (pAdd u400000 N)")
+		(define nb #"pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N)")
 		(define lds #" -> pNat (x_reg r x_rcx) -> mem_raw_loadRel k (abp_cell Y) u8 x -> mem_raw_loadRel k (abp_cell V) u1 y -> pNat x -> mem_raw_readable M x u1 -> ")
 		(define goal #"w = pr a h -> ~ run_ub (elf_step N) a")
 		# the octets of the op from its hypothesis H
@@ -174,6 +175,11 @@
 		(define (mov d) (ap '(!! abp_sMovCl a2 x2 d2) `(mpbird (Lsyl abp_cMovClC ,(p1q d)) ,(cmov (up d)))
 			`(mpbird (Lsyl abp_dispC ,(p1q d)) ,(dv (up d))) (base1 d) (fst (snd (at d 4)))))
 		(define (m2k d) `(mEqTrd ,(snd (fst (mov d))) ,(m1k d)))
+		# `in-cell` for the first octet of the cell
+		(define (in-cell1 nb dy)
+			(let* ((ny (fst (snd dy))) (nA (cell-nat ny)))
+				(in-seg nb nA `(mtd ,(snd `(sylc abp_cellIn ,ny ,(snd (snd dy)))) (exp (Lmpd (anwl (Lmpd (La1i ,(bkM-lt 1 8)) (sylc ordAddL ,(nat 1) ,nA)))
+					(Lmpd anr (Lsyl ordTrans (sylc pAddNat ,(nat elf-cells) ,(nat #x10000))))))))))
 		(theorem F abp_s1Ub0 ((N W Y V M class) (q r k a h w x y set))
 			(str ops pre #"elf_image k N = W -> " nb #" -> xSet W" lds #"w = pr (elf_state q r k) mz -> " goal)
 			(let* ((h (up 12))
@@ -185,7 +191,7 @@
 					(rcx `(mpbird (Lsyl bNatCong ,(snd (fst (snd (get1 d))))) ,(at d 6)))
 					(ld `(mpbird (Lsyl congr_mem_raw_loadRel (iand ,(m1k d) (iand ,same (iand ,same ,same)))) ,(at d 8)))
 					(ins (on-data '(!! abp_pMovCl qq ss mm) '() (rip-nat (p1q d) 7 d) `(mpbird (Lsyl abp_cMovClC ,(p1q d)) ,(cmov h))
-						`(mpbird (Lsyl abp_dispC ,(p1q d)) ,(dv h)) (fst (base1 d)) rcx `(Load ,(in-cell (at d 4) (dv h)) ,ld))))
+						`(mpbird (Lsyl abp_dispC ,(p1q d)) ,(dv h)) (fst (base1 d)) rcx `(Load ,(in-cell1 (at d 4) (dv h)) ,ld))))
 				(exps d (ub (at d 5) img ins (at d 11) (at d 12)))))
 		(theorem F abp_s1Ub2 ((N W Y V M class) (q r k a h w x y p1 s1 m1 p2 s2 m2 set))
 			(str ops pre then1 " -> " then2 " -> " nb #" -> xSet W" lds #"w = pr (elf_state p2 s2 m2) mz -> " goal)

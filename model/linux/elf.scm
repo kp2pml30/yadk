@@ -32,7 +32,7 @@
 		(def F elf_codeEnd () class "u80000000")
 		(def F elf_file ((X class)) wff
 			#"(x_seq X /\ elf_header X) /\ ((elf_segment X x_elf78 (Tb1 u2) u400000 (x_len X) (x_len X) /\ elf_segment X u40 (Tb0 (Tb1 u1)) elf_cells mz u10000) /\ (paLT elf_entry (x_addr (x_len X)) /\ ~ paLT elf_codeEnd (x_addr (x_len X))))")
-		(def F elf_memory ((X class)) class #"seq_write (seq_write mz elf_cells(seq_rep mz u10000) u10000) u400000 X (x_len X)")
+		(def F elf_memory ((X class)) class #"seq_write (seq_write mz elf_cells (seq_rep mz u10000) u10000) u400000 X (x_len X)")
 		(def F elf_start ((X class) (dummy s r set)) class
 			#"{s | E. r ((elf_file X /\ x_state X elf_entry r) /\ s = elf_state elf_entry r (elf_memory X))}")
 		(def F elf_traces ((X class)) class #"traces (elf_start X) (elf_step (x_len X))")

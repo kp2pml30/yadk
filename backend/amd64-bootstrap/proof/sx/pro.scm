@@ -4,6 +4,7 @@
 		(core file)
 		(core mm1)
 		(only (bootstrap sx lib context) tr sym mp*)
+		(only (backend amd64-bootstrap proof layout) elf-cells octets4)
 		(backend amd64-bootstrap proof sx lits)
 		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:)
 		(prefix (only (backend amd64-bootstrap proof sx oat) F) backend/amd64-bootstrap/proof/sx/oat:)
@@ -69,12 +70,12 @@
 		(define eEntry `(ax_mp (mEqTr (ax_mp ,(add #x20 #x10) Taddeq2) ,(add #x80 #x30)) Taddeq2))
 		(define (immOf j vs eP target)
 			(lets ((f (imm j vs)) (dg (cdr (ev (dig (car vs) (dig (cadr vs) (dig (caddr vs) (cadddr vs)))))))
-					(dgEq (mtr dg (and target `(ax_mp ,(add #x10000000 #x10000) Teqcom)))))
+					(dgEq (mtr dg (and target `(ax_mp ,(add elf-cells #x10000) Teqcom)))))
 				`(mpbird (Lsyl abs_pImmC ,eP) (iand (Lsyl anl ,f) ,(tr `(Lsyl anr ,f) `(La1i ,dgEq))))))
 		(theorem F pub abs_pro ((S R class))
 			#"sx_isNat S -> sx_isList abs_byte R -> abp_kPro (sxd_bytes (ab_head (ab_quad S) R)) elf_entry"
 				(lets ((e1 `(La1i ,eEntry))
 						(e2 (tr `(Lsyl Taddeq1 ,e1) `(Daddass ,(pn #x400000) ,(pn 176) ,(pn 5)) `(Lsyl Taddeq2 (La1i ,(add 176 5))))))
 					`(exp (iand
-						(iand (mpbird (Lsyl abs_pA64C ,e1) ,(a64 176 #xBB)) ,(immOf 176 '(0 0 0 #x10) e1 #f))
-						(iand (mpbird (Lsyl abs_pA64C ,e2) ,(a64 181 #xBC)) ,(immOf 181 '(0 0 1 #x10) e2 #t))))))))
+						(iand (mpbird (Lsyl abs_pA64C ,e1) ,(a64 176 #xBB)) ,(immOf 176 (octets4 elf-cells) e1 #f))
+						(iand (mpbird (Lsyl abs_pA64C ,e2) ,(a64 181 #xBC)) ,(immOf 181 (octets4 (+ elf-cells #x10000)) e2 #t))))))))

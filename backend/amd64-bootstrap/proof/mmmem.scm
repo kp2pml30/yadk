@@ -3,6 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
+		(only (backend amd64-bootstrap proof layout) elf-cells)
 		(only (model amd64 mem sem) bkM-nat bkM-lt)
 		(prefix (only (backend amd64-bootstrap proof mem) F) backend/amd64-bootstrap/proof/mem:)
 		(prefix (only (backend amd64-bootstrap proof exist) F) backend/amd64-bootstrap/proof/exist:))
@@ -67,9 +68,9 @@
 				`(!! alimd i @ !! alimd o @ !! alimd p @ exp @ exp @ exp @ casesd ,win ,out)))
 		(theorem F abp_mmMemRF ((G wff) (N K M R C class) (bound i o p set)
 				(nr #"G -> pNat R") (mem #"G -> abp_mem N K M") (fr #"G -> abp_mmFresh K R C"))
-			#"G -> mem_raw_readable (seq_write K R (seq_rep mz C) C) u10000000 u10000 /\ A. i A. o A. p (bytes_at (seq_write K R (seq_rep mz C) C) i o -> bytes_at (seq_write K R (seq_rep mz C) C) i p -> o = p)"
+			#"G -> mem_raw_readable (seq_write K R (seq_rep mz C) C) elf_cells u10000 /\ A. i A. o A. p (bytes_at (seq_write K R (seq_rep mz C) C) i o -> bytes_at (seq_write K R (seq_rep mz C) C) i p -> o = p)"
 			(let ((rd (fst (fst 'mem))))
-				(with-dummies (i1 o1 p1 i2 o2 p2) `(iand (mpbird (Lsyl xSeqC (abp_mmSliceEq ,(nat #x10000000) ,rd fr)) ,rd)
+				(with-dummies (i1 o1 p1 i2 o2 p2) `(iand (mpbird (Lsyl xSeqC (abp_mmSliceEq ,(nat elf-cells) ,rd fr)) ,rd)
 					(Lmpd ,(snd (fst 'mem)) (abp_mmFun nr))))))
 		(theorem F abp_mmMemKeep ((N K M R C class))
 			#"pNat R -> abp_mem N K M -> abp_mmFresh K R C -> abp_mem N (seq_write K R (seq_rep mz C) C) M"
@@ -105,7 +106,7 @@
 					(im `(exp (!! opsUse j ,(sub (nat #x400000) (l 'nn 2))
 						,(off 'z 3 `(mpbid (abp_ix anrl anrr) ,sk)))))
 					(rd `(Lsyl anl (Lsyl anl ,(l 'mem 3))))
-					(sg `(exp (!! opsUse j ,(sub (nat #x10000000) (nat #x10000))
+					(sg `(exp (!! opsUse j ,(sub (nat elf-cells) (nat #x10000))
 						(!! opsUse o (sylc (!! seq_total o) (Lsyl (bi1i seq_bytes) ,rd) anrl)
 							,(off 'o 4 `(mpbid (abp_ix (Lsyl anrl anl) (Lsyl anrr anl)) anr))))))
 					(fw `(exp (Lmpd anr (eord ,im ,sg)))))
@@ -120,7 +121,7 @@
 					(out `(exp (iand (mpbird (Lsyl seq_writeOut ,(h 7)) ,(fst pk)) ,(snd pk)))))
 				(with-dummies (p1 p2) (exps 4 `(iand (abp_mmMemRF ,(at 4 1) ,(at 4 2) ,(at 4 3))
 					(Lmpd ,(snd (at 4 2)) (!! alimd y @ !! alimd z @ exp @ exp (casesd ,win ,out))))))))
-		(define (cell-nat y) `(sylc pAddNat ,(nat #x10000000) (sylc pMulNat ,(nat 8) ,y)))
+		(define (cell-nat y) `(sylc pAddNat ,(nat elf-cells) (sylc pMulNat ,(nat 8) ,y)))
 		(theorem F abp_mmLoad ((K R C W A L X class))
 			#"pNat A -> abp_mmFresh K R C -> mem_raw_loadRel K A L X -> mem_raw_loadRel (seq_write K R W C) A L X"
 			(let ((e '(abp_mmSliceEq anll (Lsyl anlr anr) anlr)))

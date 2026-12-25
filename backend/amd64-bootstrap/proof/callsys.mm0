@@ -33,7 +33,7 @@ def abp_scOp (N W Q M K0 F B L C A H: class) (.p .r .k .e .c .s .m: set): wff = 
 --| there is an event
 theorem abp_scAfter (N W M K0 F B L C S K2 E: class): $ abp_scCall N W M K0 F B L C S K2 E -> (C = mz \/ C = u1) ->
   mem_raw_readable M B L -> yb_bits (pMul u8 u8) L ->
-  (abp_regs S /\ elf_image K2 N = W) /\ ((mem_raw_readable K2 u10000000 u10000 /\ abp_cellsEq K0 K2) /\
+  (abp_regs S /\ elf_image K2 N = W) /\ ((mem_raw_readable K2 elf_cells u10000 /\ abp_cellsEq K0 K2) /\
     (yb_bits (pMul u8 u8) (x_reg S x_rax) /\ ~ E = mz)) $;
 --| The bottom's read and write from `m` with its result and event, the bottom's memory after it in the ELF's
 theorem abp_scReadB (N W K0 F B L S K2 E: class) (m: set) {n: set}: $ abp_scCall N W m K0 F B L mz S K2 E ->

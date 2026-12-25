@@ -1,16 +1,16 @@
 import "bottom.mm0";
 --| The cell of name `X`, 8 octets at `rbx + 8 X`
-def abp_cell (X: class): class = $ pAdd u10000000 (pMul u8 X) $;
+def abp_cell (X: class): class = $ pAdd elf_cells (pMul u8 X) $;
 --| The image, `N` octets at `0x400000`, and the second segment: cells, then the stack
-def abp_frame (N A: class): wff = $ (~ paLT A u400000 /\ paLT A (pAdd u400000 N)) \/ (~ paLT A u10000000 /\ paLT A (pAdd u10000000 u10000)) $;
+def abp_frame (N A: class): wff = $ (~ paLT A u400000 /\ paLT A (pAdd u400000 N)) \/ (~ paLT A elf_cells /\ paLT A (pAdd elf_cells u10000)) $;
 --| The registers `R` that the code keeps: rbx at the cells, rsp at the top of the stack
-def abp_regs (R: class): wff = $ x_reg R cpu_rbx = u10000000 /\ x_reg R cpu_rsp = pAdd u10000000 u10000 $;
+def abp_regs (R: class): wff = $ x_reg R cpu_rbx = elf_cells /\ x_reg R cpu_rsp = pAdd elf_cells u10000 $;
 --| The names of `G` have their types in `T`; every name is a number below 4096 and in its cell in the memory `K`
 def abp_cells (K G T: class) (.y .t .v: set): wff = $ A. y A. t A. v (yb_at G y t v -> (pr y t e. T /\ (pNat y /\ paLT y u1000)) /\ mem_raw_loadRel K (abp_cell y) u8 v) $;
 --| The memory `K` has 1 octet at an address at most and the second segment, and it has the octets of the bottom's memory
 --| `M`, which is apart from the frame
 def abp_mem (N K M: class) (.i .o .p: set): wff = $
-  (mem_raw_readable K u10000000 u10000 /\ A. i A. o A. p (bytes_at K i o -> bytes_at K i p -> o = p)) /\
+  (mem_raw_readable K elf_cells u10000 /\ A. i A. o A. p (bytes_at K i o -> bytes_at K i p -> o = p)) /\
   A. i A. o (bytes_at M i o -> bytes_at K i o /\ ~ abp_frame N i) $;
 --| ELF state `A` at the start of the code of the body of bottom state `B`. The image is `W`; `C` holds `<j, <T, <Q, D>>>`
 --| where the code of body `j` for the types `T` of the names starts at `Q` and its first op, or its end, takes `D` octets
