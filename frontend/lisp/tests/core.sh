@@ -23,6 +23,9 @@ ends() {
 ends 0 '' '' "(define main (typed (#quote pure) (#quote 0)))"
 ends 0 'Hi\n' '' "(define main (typed (#quote op) (cons (#quote write) (cons (#quote #u8(72 105 10)) (#quote ())))))"
 ends 1 '' 'error: wrong value\n' "(define main (car (#quote ())))"
-# the runtime has no product yet
-ends 2 '' '' "(define main (typed (#quote pure) (* (#quote 2) (#quote 3))))"
+ends 0 'AFGH' '' "(define main (typed (#quote op) (cons (#quote write) (cons (list->bytevector (cons (* (#quote 5) (#quote 13)) (cons (quotient (#quote -141) (#quote -2)) (cons (remainder (#quote 171) (#quote -100)) (cons (* (#quote -9) (#quote -8)) (#quote ())))))) (#quote ())))))"
+# a product and a quotient outside of the integers
+ends 2 '' '' "(define main (typed (#quote pure) (* (#quote 32768) (#quote 16384))))"
+ends 2 '' '' "(define main (typed (#quote pure) (quotient (#quote -536870912) (#quote -1))))"
+ends 1 '' 'error: wrong value\n' "(define main (typed (#quote pure) (quotient (#quote 1) (#quote 0))))"
 echo "core: $count texts as ELFs: OK"

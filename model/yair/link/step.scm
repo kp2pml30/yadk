@@ -105,7 +105,7 @@
 									(el-ex '(n1 x1) (leaf (clash 1 0 same (rest (pS (num 0) V V)))))
 									(el-ex '(n1 z1)
 										(el-and
-											(el-or (el-ex '(a1 b1 w1 x1 y1) (el-and (el-or (no 1 4) (no 1 4) (no 1 4) (no 1 4))))
+											(el-or (el-ex '(a1 b1 w1 x1 y1) (el-and (apply el-or (map (λ (_) (no 1 4)) (iota 0 1 7)))))
 												(el-ex '(a1 k1 w1 x1) (el-and (el-or (no 1 4) (no 1 4) (no 1 4) (no 1 4)))))))))
 							(el-and2
 								(el-ex '(a1 o1 k1 r1 b1 s1 d1)

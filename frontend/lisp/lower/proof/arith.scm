@@ -1,4 +1,4 @@
-# The primitives of 2 integers in the runtime: `arithmetic`, `compute`, `divide`, `halve` and `cut-octet`
+# The primitives of 2 integers in the runtime: `arithmetic`, `compute`, `divide`, `divide-by` and `divided`
 (define-library (frontend lisp lower proof arith)
 	(import (owl toplevel)
 		(core file)
@@ -6,6 +6,7 @@
 		(only (model amd64 mem sem) bkM-nat bkM-lt bkM-add)
 		(frontend sx baseline proof tac)
 		(only (frontend sx baseline proof exec) BV64 enter)
+		(only (frontend sx baseline proof blocks) number-text)
 		(only (frontend lisp lower proof makes) body-of)
 		(only (frontend lisp lower proof answers) run-to BIT)
 		(frontend lisp lower proof lets)
@@ -32,43 +33,176 @@
 		(define (given-sums facts) (given "(lz_sums i A B)" facts))
 		(define (sums-in hv row) `(Lsyl (lzSumsI ,hv) ,row))
 
-		# -- `halve` and `cut-octet`
+		# the names 1, 2 .. of a block with the types and values ROWS, how a proof looks them up, and their proofs
+		(define (frame-text rows)
+			(let ((is (zip (λ (r i) (str "skv_is G " (number-text i) " (pr " (car r) " " (cadr r) ")")) rows (iota 1 1 (+ 1 (length rows))))))
+				(foldr (λ (a s) (if s (str a " /\\ (" s ")") a)) #f is)))
+		(define (framed n) (λ (look) (ands (map look (iota 1 1 (+ n 1))))))
+		(define (frame-env n)
+			(let loop ((i 1) (path '(anr)))
+				(if (= i n) (list (here-at i (apply base path)))
+					(cons (here-at i (apply base (append path '(anl)))) (loop (+ i 1) (append path '(anr)))))))
+		(define W64 "(yb_bv u40)")
+		(define W1 "(yb_bv u1)")
+		(define rest-rows '(("yo_any" "K") ("yo_any" "Z")))
+		(define (self nat low) (λ (d) `(Lsyl skxRemSelf (iand ,(nat d) ,(low d)))))
+		(define (wider nat low) (λ (d) `(Lsyl lzWide1 (iand ,(nat d) ,(low d)))))
+		# the entry K of ENV with the value that the equality at depth E gives
+		(define (entry-as k e env)
+			(map (λ (r) (if (= (car r) k) (here-at k (λ (d) `(mpbid (Lsyl sklIsC ,(at d e)) ,((cadr r) d)))) r)) env))
+		(define all-of-it (* 2 half))
+		(define product-c (+ (expt 2 58) all-of-it))
 
-		(define (n4 look) `(iand (iand ,(look 1) ,(look 2)) (iand ,(look 3) ,(look 4))))
-		(define at4 "((skv_is G u1 (pr (yb_bv u1) b) /\\ skv_is G u2 (pr (yb_bv u40) a)) /\\ (skv_is G (Tb1 u1) (pr yo_any K) /\\ skv_is G u4 (pr yo_any Z)))")
-		(define which "(i = lp_quotient /\\ b = u1 \\/ i = lp_remainder /\\ b = mz)")
-		(define (dividing m) (str "(lp_diff A a mz /\\ lp_diff B " m " mz) /\\ (paLT a u20000000 /\\ " which ")"))
-		(define cut-nats "((pNat X /\\ (pNat Q /\\ pNat R)) /\\ (X = pAdd (pMul ")
-		(theorem F lzHalfLow ((X Q R class)) (str cut-nats "u2 Q) R /\\ paLT R u2)) /\\ paLT X u20000000 -> paLT Q u20000000") (proof (by lia :cert ((0 -1) (2 1)))))
-		(theorem F lzHalfRest ((X Q R class)) (str cut-nats "u2 Q) R /\\ paLT R u2)) /\\ paLT X u20000000 -> paLT R u20000000") (proof (by lia :cert ((0 -1) (2 1)))))
-		(theorem F lzOctetLow ((X Q R class)) (str cut-nats "u100 Q) R /\\ paLT R u100)) /\\ paLT X u20000000 -> paLT Q u20000000") (proof (by lia :cert ((0 -1) (2 1)))))
-		(theorem F lzOctetRest ((X Q R class)) (str cut-nats "u100 Q) R /\\ paLT R u100)) /\\ paLT X u20000000 -> paLT R u20000000") (proof (by lia :cert ((0 -1) (2 1)))))
-		# the block with the body K for the shift by N, the lemmas LOW for the quotient and REST
-		(define (divided body n low rest)
+		(theorem F lzMinus ((X Y class) (bound k set)) #"pNat X /\ (pNat Y /\ ~ paLT X Y) -> E. k (finiteNat k /\ pAdd k Y = X)"
+			(split `(Lmpd ,(fst 'anr) (Lmpd anl (La1i word_compare)))
+				(map-ex '(k) '(Lsyl (!! lzLeE k) anr) `(iand ,(fst 'anr) (mEqTrd (Lsyl lzPlusTurn (iand (Lsyl indNatCv ,(fst 'anr)) ,(pth 'anl 'anl 'anr 'anl))) ,(snd 'anr))))
+				`(sylc absurd ,(pth 'anl 'anr 'anr) anr)))
+		(theorem F lzUnder ((Y M class)) #"(pNat Y /\ pNat M) /\ paLT Y M -> ~ paLT M Y" (proof (by lia :cert ((0 1)))))
+		(theorem F lzLeast ((M class)) #"pNat M /\ paLT mz M -> ~ paLT M u1" (proof (by lia :cert ((0 1)))))
+		(theorem F lzMulSplit ((A B K M class)) #"((pNat A /\ pNat B) /\ pNat K) /\ pAdd K B = M -> pAdd (pMul A K) (pMul A B) = pMul A M"
+			`(mEqTrd (opsSym (Dmuladd ,(pth 'anl 'anl 'anl) ,(pth 'anl 'anr) ,(pth 'anl 'anl 'anr))) (Lsyl Tmuleq2 anr)))
+		(theorem F lzMulLow_ ((A P K class)) #"((pNat A /\ pNat P) /\ pNat K) /\ (pAdd K P = pMul A u40000000 /\ paLT A u40000000) -> paLT P u1000000000000000"
+			(proof (by lia :cert ((0 1) (1 1073741824)))))
+		(define low-product #"(pNat X /\ pNat Y) /\ (paLT X u40000000 /\ paLT Y u40000000) -> paLT (pMul X Y) u1000000000000000")
+		(theorem F lzMulLow1 ((X Y class) (bound k set)) low-product
+			(let ((x (λ (d) (pth (up d) 'anl 'anl))) (y (λ (d) (pth (up d) 'anl 'anr))) (big `(La1i ,(bkM-nat all-of-it))))
+				(named (uses '(k) `(Lsyl (!! lzMinus k) (iand ,big (iand ,(y 0) (Lsyl lzUnder (iand (iand ,(y 0) ,big) ,(pth 'anr 'anr))))))
+					(let ((k `(Lsyl indNatCv ,(fst 'anr))))
+						`(Lsyl lzMulLow_ (iand (iand (iand ,(x 1) (sylc pMulNat ,(x 1) ,(y 1))) (sylc pMulNat ,(x 1) ,k))
+							(iand (Lsyl lzMulSplit (iand (iand (iand ,(x 1) ,(y 1)) ,k) ,(snd 'anr))) ,(pth (up 1) 'anr 'anl)))))))))
+		(theorem F lzMulLow ((X Y class)) low-product (named 'lzMulLow1))
+		(theorem F lzMulGe_ ((Q P K class)) #"((pNat Q /\ pNat P) /\ pNat K) /\ pAdd K (pMul Q u1) = P -> ~ paLT P Q" (proof (by lia :cert ((0 1)))))
+		(define not-less #"(pNat M /\ pNat Q) /\ paLT mz M -> ~ paLT (pMul M Q) Q")
+		(theorem F lzMulGe1 ((M Q class) (bound k set)) not-less
+			(let ((m (λ (d) (pth (up d) 'anl 'anl))) (q (λ (d) (pth (up d) 'anl 'anr))) (one `(La1i ,(bkM-nat 1))))
+				(named (uses '(k) `(Lsyl (!! lzMinus k) (iand ,(m 0) (iand ,one (Lsyl lzLeast (iand ,(m 0) anr)))))
+					(let ((k `(Lsyl indNatCv ,(fst 'anr))))
+						`(Lsyl lzMulGe_ (iand (iand (iand ,(q 1) (sylc pMulNat ,(m 1) ,(q 1))) (sylc pMulNat ,(q 1) ,k))
+							(mEqTrd (Lsyl lzMulSplit (iand (iand (iand ,(q 1) ,one) ,k) ,(snd 'anr))) (Dmulcom ,(q 1) ,(m 1))))))))))
+		(theorem F lzMulGe ((M Q class)) not-less (named 'lzMulGe1))
+
+		# -- `result` with a number that is too big
+
+		(theorem F lzPast ((X class)) #"pNat X /\ ~ paLT X (pAdd u40000000 u20000000) -> ~ paLT X u20000000" (proof (by lia :cert ((0 1)))))
+		(theorem F lzPastC ((X M N class)) #"M = N -> (~ paLT X M <-> ~ paLT X N)" (proof (by congr)))
+		(theorem F lzTooBig ((U I T P Y C L H M G W S K Z E R X class) (bound g set) (hK #"xSet K") (hZ #"xSet Z") (hE #"xSet E") (hS #"xSet S"))
+			(str (given "R" #"pNat X /\ ~ paLT X (pAdd u40000000 u20000000)") " /\\ (" (frame-text (cons (list W64 "X") rest-rows)) ")" (goes 22))
+			(let* ((k (body-of 22)) (nat (fact 'anl)) (last (* 3 half)) (no (else-of (after 2 k))))
+				`(!! iald g (skr_sets ,((const 64 half) k 1 (frame-env 3) (λ (env)
+					((below 0 nat (lit half) (λ (d) `(Lsyl lzPast ,((fact) d)))) (after 1 k) 1 env (λ (env) (branch (after 2 k) 1 env 0
+						((const 64 last) no 1 env (λ (env)
+							((below 0 nat (lit last) (λ (d) `(mpbid (La1i (ax_mp ,(bkM-add all-of-it half) lzPastC)) ,((fact 'anr) d)))) (after 1 no) 1 env (λ (env)
+								(branch (after 2 no) 1 env 0 (give-up 1)))))))))))))))
+
+		# -- `divided`
+
+		(theorem F lzQuoLow ((A P Q R class)) #"((pNat P /\ pNat Q) /\ (pNat R /\ pNat A)) /\ ((A = pAdd P R /\ ~ paLT P Q) /\ paLT A u40000000) -> paLT Q u40000000"
+			(proof (by lia :cert ((0 -1) (1 1) (2 1)))))
+		(theorem F lzRestLow ((A P R class)) #"(pNat P /\ (pNat R /\ pNat A)) /\ (A = pAdd P R /\ paLT A u40000000) -> paLT R u40000000" (proof (by lia :cert ((0 -1) (1 1)))))
+		(theorem F lzRaisedBy ((N class)) #"pNat N /\ paLT N u40000000 -> paLT (pAdd u40000000 N) word_mod64" (proof (by lia :cert ((0 1)))))
+		(theorem F lzPartWide ((S V N class)) #"((pNat S /\ pNat V) /\ pNat N) /\ (pAdd S V = N /\ paLT N word_mod64) -> paLT S word_mod64" (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F lzSignedBit ((C V N class)) #"lz_signed C V N -> C = mz \/ C = u1" (split 'Lid '(orld (Lsyl anl anr)) '(orrd (Lsyl anl anr))))
+		(theorem F lzDifferBit ((C E O class)) #"lz_differ C E O /\ (E = mz \/ E = u1) -> O = mz \/ O = u1"
+			(split 'anl
+				(split (snd 'anl) `(orld (mEqTrd ,(snd 'anlr) anr)) `(orrd (mEqTrd ,(snd 'anlr) anr)))
+				(split (snd 'anr) `(orrd ,(snd 'anr)) `(orld ,(snd 'anr)))))
+		(define which "(i = lp_quotient \\/ i = lp_remainder)")
+		(define divided-facts (str "((lz_signed c A a /\\ lz_signed e B m) /\\ (lz_differ c e w /\\ ((pNat a /\\ paLT a u40000000) /\\ (pNat m /\\ paLT mz m)))) /\\ " which))
+		# 2 the cut, 3 and 4 the quotient and the rest, 5 which one, 6 its sign
+		(define divided
 			(let*
-				((m (expt 2 n)) (nat-a (λ (d) `(Lsyl anl (Lsyl lzDiffNats ,((fact 'anl 'anl) d))))) (cut (up-by 3 'anr)) (part (λ path (λ (d) (apply pth (cons (cut d) path)))))
-					(fin-q (part 'anl 'anl)) (fin-r (part 'anl 'anr)) (nat (λ (fin) (λ (d) `(Lsyl indNatCv ,(fin d))))) (is (part 'anr))
-					(low-of (λ (thm) (λ (d) `(Lsyl ,thm (iand (iand (iand ,(nat-a d) (iand ,((nat fin-q) d) ,((nat fin-r) d))) ,(is d)) ,((fact 'anr 'anl) d))))))
-					(row (λ (d side) `(mpbird (Lsyl lzArithC (iand ,(fst (at d 2)) ,refl)) (Lsyl ,side (Lsyl (lz_divideRow ,(num m)) (iand ,((fact 'anl) d) ,(cut d)))))))
-					(env (λ (bit)
-						(named-at (λ (d) `(mpbid (Lsyl sklIsC ,(snd (at d 2))) ,((base 'anr 'anl 'anl) d))) (base 'anr 'anl 'anr) (base 'anr 'anr 'anl) (base 'anr 'anr 'anr))))
-					(double (λ (k env fin less side) (to-twice k 3 env fin less (sums-in `(xSetP ,(num 8) ,V) (row 3 side)))))
-					(wide (λ (fin less) (λ (d) `(Lsyl lzWide1 (iand ,((nat fin) d) (Lsyl lzWider (iand ,((nat fin) d) ,(less d))))))))
-					(cut-by (λ (go) (uses '(r q) `(Lsyl (!! lz_cutSome q r) (iand ,(nat-a 2) (La1i (iani ,(bkM-nat m) ,(bkM-lt 0 m))))) go)))
-					(yes (then body)) (no (else-of body)))
-				`(!! iald g (skr_sets ,(split ((fact 'anr 'anr) 1)
-					(cut-by (branch body 3 (env 1) 1
-						((shr nat-a (nat fin-q) (wide fin-q (low-of low)) (λ (d) `(Lsyl lz_cutDiv (iand (iand ,((lit m) d) (iand ,((nat fin-q) d) ,(fin-r d))) ,(is d)))))
-							yes 3 (env 1) (λ (env) (double (after 1 yes) env fin-q (low-of low) 'anl)))))
-					(cut-by (branch body 3 (env 0) 0
-						((trunc 64 nat-a (nat fin-r) (λ (d) (snd (is d))) (λ (d) `(Lsyl lz_cutRem (iand (iand ,((lit m) d) (iand ,(fin-q d) ,((nat fin-r) d))) ,(is d)))))
-							no 3 (env 0) (λ (env)
-								((zext n (nat fin-r) (wide fin-r (low-of rest))) (after 1 no) 3 env
-									(λ (env) (double (after 2 no) env fin-r (low-of rest) 'anr))))))))))))
-		(theorem F lzHalve ((U I T P Y C L H M G W S K Z E A B class) (i a b set) (bound g q r set) (hK #"xSet K") (hZ #"xSet Z") (hE #"xSet E") (hS #"xSet S"))
-			(str (given-sums (dividing "u2")) " /\\ " at4 (goes 67)) (divided (body-of 67) 1 'lzHalfLow 'lzHalfRest))
-		(theorem F lzCutOctet ((U I T P Y C L H M G W S K Z E A B class) (i a b set) (bound g q r set) (hK #"xSet K") (hZ #"xSet Z") (hE #"xSet E") (hS #"xSet S"))
-			(str (given-sums (dividing "u100")) " /\\ " at4 (goes 68)) (divided (body-of 68) 8 'lzOctetLow 'lzOctetRest))
+				((k (body-of 68)) (signs (fact 'anl 'anl)) (differ (fact 'anl 'anr 'anl)) (nat-a (fact 'anl 'anr 'anr 'anl 'anl)) (low-a (fact 'anl 'anr 'anr 'anl 'anr))
+					(nat-m (fact 'anl 'anr 'anr 'anr 'anl)) (some-m (fact 'anl 'anr 'anr 'anr 'anr)) (cut (λ (d) (snd (at d 2))))
+					(fin-q (λ (d) (pth (at d 2) 'anl 'anl))) (fin-r (λ (d) (pth (at d 2) 'anl 'anr))) (nat-q (λ (d) `(Lsyl indNatCv ,(fin-q d)))) (nat-r (λ (d) `(Lsyl indNatCv ,(fin-r d))))
+					(times (λ (d) `(sylc pMulNat ,(nat-m d) ,(nat-q d))))
+					(low-q (λ (d) `(Lsyl lzQuoLow (iand (iand (iand ,(times d) ,(nat-q d)) (iand ,(nat-r d) ,(nat-a d)))
+						(iand (iand ,(fst (cut d)) (Lsyl lzMulGe (iand (iand ,(nat-m d) ,(nat-q d)) ,(some-m d)))) ,(low-a d))))))
+					(low-r (λ (d) `(Lsyl lzRestLow (iand (iand ,(times d) (iand ,(nat-r d) ,(nat-a d))) (iand ,(fst (cut d)) ,(low-a d))))))
+					(rows (λ (d) `(Lsyl (lz_divideRow ,V ,V) (iand (iand ,(signs d) (iand ,(differ d) (iand ,(at d 3) ,(at d 4)))) (iand (iand ,(nat-m d) (iand ,(nat-q d) ,(nat-r d))) ,(cut d))))))
+					(bit-c (λ (d) `(Lsyl lzSignedBit ,(fst (signs d))))) (bit-w (λ (d) `(Lsyl lzDifferBit (iand ,(differ d) (Lsyl lzSignedBit ,(snd (signs d)))))))
+					(big (lit all-of-it))
+					# the run where i is LIT, whose number is N, with the integer at depth E, by the op OP and with the sign at the name NAME
+					(side (λ (bit lit-i nat-n low-n e op part name bit-of)
+						(let*
+							((wide (wider nat-n low-n)) (nat-i (λ (d) `(mpbird (Lsyl bNatCong ,(at d 5)) (La1i ,(bkM-nat lit-i)))))
+								(is-9 (λ (d) (if (= bit 1) (at d 5) `(mpbird (noteqd (Lsyl Teqeq1 ,(at d 5))) (La1i ,(ne lit-i 9))))))
+								(start (after 3 k)) (go ((if (= bit 1) then else-of) start)) (end (after 1 go))
+								(done (λ (k d env nat low case)
+									(finish 'lz_toResult k d env V (sums-in V `(mpbird (Lsyl lzArithC (iand ,(at d 5) ,refl)) (Lsyl ,part ,(rows d))))
+										`(iand (Lsyl lz_signedShift (iand ,(at d e) (iand (iand ,(nat-n d) ,(nat d)) ,case))) (iand ,(nat d) ,(low d))))))
+								(up (λ (env)
+									(let ((nat (λ (d) `(sylc pAddNat ,(big d) ,(nat-n d)))) (low (λ (d) `(Lsyl lzRaisedBy (iand ,(nat-n d) ,(low-n d))))) (k (else-of end)))
+										((sum 64 big nat-n nat low (self nat low)) k 6 env (λ (env) (done (after 1 k) 6 env nat low `(orld (iand ,(at 6 6) ,refl))))))))
+								(down (λ (env)
+									(let* ((is (λ (d) (snd (at d 7)))) (nat (λ (d) `(Lsyl indNatCv ,(fst (at d 7))))) (wide-big (lit-below all-of-it (expt 2 64))) (k (then end))
+											(low (λ (d) `(Lsyl lzPartWide (iand (iand (iand ,(nat d) ,(nat-n d)) ,(big d)) (iand ,(is d) ,(wide-big d)))))))
+										(uses '(s) `(Lsyl (!! lzMinus s) (iand ,(big 6) (iand ,(nat-n 6) (Lsyl lzUnder (iand (iand ,(nat-n 6) ,(big 6)) ,(low-n 6))))))
+											((difference big nat-n nat low (λ (d) `(mpbird (Lsyl skxRemC ,(is d)) ,((self big wide-big) d)))) k 7 env
+												(λ (env) (done (after 1 k) 7 env nat low `(orrd (iand ,(at 7 6) ,(is 7))))))))))
+								(run (λ (sign)
+									((const 64 all-of-it) k 6 (entry-as name 6 (frame-env 7)) (λ (env) ((const 64 9) (after 1 k) 6 env (λ (env)
+										((equal64 bit nat-i (lit 9) is-9) (after 2 k) 6 env (λ (env) (branch start 6 env bit
+											((op nat-a nat-m nat-n wide) go 6 env (λ (env) (branch end 6 env sign (if (= sign 1) (down env) (up env)))))))))))))))
+							(split (bit-of 5) (run 0) (run 1))))))
+				`(!! iald g (skr_sets ,(uses '(r q) `(Lsyl (!! lz_cutSome q r) (iand ,(nat-a 1) (iand ,(nat-m 1) ,(some-m 1))))
+					(uses '(z) `(Lsyl (!! lz_signedSome z) (iand ,(bit-w 2) ,(nat-q 2))) (uses '(v) `(Lsyl (!! lz_signedSome v) (iand ,(bit-c 3) ,(nat-r 3)))
+						(split ((fact 'anr) 4)
+							(side 1 9 nat-q low-q 3 (λ (a m n wide) (divu a m n wide (λ (d) `(Lsyl lz_cutDiv (iand (iand ,(nat-m d) (iand ,(nat-q d) ,(fin-r d))) ,(cut d)))))) 'anl 3 bit-w)
+							(side 0 10 nat-r low-r 4 (λ (a m n wide) (remu a m n wide (λ (d) `(Lsyl lz_cutRem (iand (iand ,(nat-m d) (iand ,(fin-q d) ,(nat-r d))) ,(cut d)))))) 'anr 2 bit-c)))))))))
+		(define divided-rows `((,W64 "i") (,W1 "c") (,W1 "w") (,W64 "a") (,W64 "m") ,@rest-rows))
+		(theorem F lzDivided ((U I T P Y C L H M G W S K Z E A B c e w class) (i a m set) (bound g r q z s v set) (hK #"xSet K") (hZ #"xSet Z") (hE #"xSet E") (hS #"xSet S"))
+			(str (given-sums divided-facts) " /\\ (" (frame-text divided-rows) ")" (goes 68)) divided)
+
+		# -- `divide-by`
+
+		(theorem F lzTopShift ((A X class)) #"(pNat A /\ pNat X) /\ pAdd A u20000000 = X -> pAdd X mz = pAdd A u20000000" (proof (by lia :cert ((0 -1)))))
+		(theorem F lzLowShift ((A X class)) #"(pNat A /\ pNat X) /\ pAdd A X = u20000000 -> pAdd X A = pAdd mz u20000000" (proof (by lia :cert ((0 1)))))
+		(theorem F lzTopLow ((A X class)) #"((pNat A /\ pNat X) /\ pAdd A u20000000 = X) /\ paLT X u40000000 -> paLT A u40000000" (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F lzLowLow ((A X class)) #"((pNat A /\ pNat X) /\ pAdd A X = u20000000) /\ paLT X u40000000 -> paLT A u40000000" (proof (by lia :cert ((0 1)))))
+		(theorem F lzLowSome ((A X class)) #"((pNat A /\ pNat X) /\ pAdd A X = u20000000) /\ paLT X u20000000 -> paLT mz A" (proof (by lia :cert ((0 -1) (1 1)))))
+		(theorem F lzTopNone_ ((A X class)) #"((pNat A /\ pNat X) /\ pAdd A u20000000 = X) /\ A = mz -> X = u20000000" (proof (by lia :cert ((0 -1) (1 1)))))
+		(theorem F lzTopSome ((A X class)) #"((pNat A /\ pNat X) /\ pAdd A u20000000 = X) /\ ~ X = u20000000 -> paLT mz A"
+			`(Lsyl sklPos (iand ,(pth 'anl 'anl 'anl) (mtd anr (exp (Lsyl lzTopNone_ (iand ,(pth 'anl 'anl) anr)))))))
+		(theorem F lzDifferI ((C E O class)) #"C = mz /\ O = E \/ C = u1 /\ (E = mz /\ O = u1 \/ E = u1 /\ O = mz) -> lz_differ C E O" 'Lid)
+		# the number without its sign, where depth E says what it is with the number NAT below 2^30, and the sign BIT: a natural, how the
+		# runtime gets it, below 2^30, and `lz_signed` from the integer DIFF
+		(define (unsigned e bit nat low diff)
+			(let*
+				((n (λ (d) `(Lsyl indNatCv ,(fst (at d e))))) (is (λ (d) (snd (at d e)))) (known (λ (d) `(iand (iand ,(n d) ,(nat d)) ,(is d)))) (h (lit half)) (zero (lit 0))
+					(less (λ (d) `(Lsyl ,(if (= bit 1) 'lzLowLow 'lzTopLow) (iand ,(known d) ,(low d)))))
+					(minus (if (= bit 1) (difference h nat n (wider n less) (λ (d) `(mpbird (Lsyl skxRemC ,(is d)) ,((self h (lit-below half (expt 2 64))) d))))
+						(difference nat h n (wider n less) (λ (d) `(mpbird (Lsyl skxRemC ,(is d)) ,((self nat (wider nat low)) d)))))))
+				(list n minus less known
+					(λ (d) `(Lsyl lzSignedI ,(if (= bit 1) `(orrd (iand ,refl (Lsyl lz_diffShift (iand ,(diff d) (iand (iand ,(zero d) ,(n d)) (Lsyl lzLowShift ,(known d)))))))
+						`(orld (iand ,refl (Lsyl lz_diffShift (iand ,(diff d) (iand (iand ,(n d) ,(zero d)) (Lsyl lzTopShift ,(known d)))))))))))))
+		# the number of NAT without its sign, a new name N, in the context of depth D that ends with whether it is below 2^29
+		(define (without-sign n d nat bit body)
+			(uses (list n) (if (= bit 1) `(Lsyl (!! lzMinus ,n) (iand ,((lit half) d) (iand ,(nat d) (Lsyl lzUnder (iand (iand ,(nat d) ,((lit half) d)) anr)))))
+				`(Lsyl (!! lzMinus ,n) (iand ,(nat d) (iand ,((lit half) d) anr)))) body))
+		(define (known-bit b) (cons BIT `(La1i ,(num b))))
+		(define by-facts (str "((lz_signed c A a /\\ (pNat a /\\ paLT a u40000000)) /\\ ((lp_diff B y u20000000 /\\ paLT y u40000000) /\\ ~ y = u20000000)) /\\ " which))
+		(define divide-by
+			(let*
+				((k (body-of 67)) (sign (fact 'anl 'anl 'anl)) (diff (fact 'anl 'anr 'anl 'anl)) (nat (λ (d) `(Lsyl anl (Lsyl lzDiffNats ,(diff d))))) (low (fact 'anl 'anr 'anl 'anr))
+					(run (λ (c e)
+						(let* ((u (unsigned 4 e nat low diff)) (u (λ (i) (list-ref u i))) (same (if (= c e) 1 0)) (other (- 1 same)) (end (after 5 k)) (go ((if (= e 1) then else-of) end))
+								(bit-is (λ (a b) (λ (d) (if (= a b) refl `(La1i ,(ne a b)))))))
+							(without-sign 'm 3 nat e
+								((const 64 half) k 4 (entry-as 2 2 (frame-env 6)) (λ (env) ((below e nat (lit half) (λ (d) (at d 3))) (after 1 k) 4 env (λ (env)
+									((equal 1 same (lit c) (lit e) (bit-is c e)) (after 2 k) 4 env (λ (env) ((const 1 0) (after 3 k) 4 env (λ (env)
+										((equal 1 other (lit same) (lit 0) (bit-is same 0)) (after 4 k) 4 env (λ (env) (branch end 4 env e
+											((u 1) go 4 env (λ (env)
+												(go-on '(lzDivided g r q z s v) (after 1 go) 4 env (list WORD (known-bit c) (known-bit other) WORD WORD (known 'hK) (known 'hZ))
+													`(iand (iand (iand (Lsyl lzSignedI (,(if (= c 0) 'orld 'orrd) (iand ,refl (Lsyl ,(if (= c 0) 'lzSigned0 'lzSigned1) (iand ,(sign 4) ,(at 4 2)))))) ,((u 4) 4))
+															(iand (Lsyl lzDifferI ,(if (= c 0) `(orld (iand ,refl ,refl)) `(orrd (iand ,refl (,(if (= e 0) 'orld 'orrd) (iand ,refl ,refl))))))
+																(iand ,((fact 'anl 'anl 'anr) 4) (iand ,((u 0) 4)
+																	(Lsyl ,(if (= e 1) 'lzLowSome 'lzTopSome) (iand ,((u 3) 4) ,(if (= e 1) (at 4 3) ((fact 'anl 'anr 'anr) 4))))))))
+														,((fact 'anr) 4))
+													(framed 7))))))))))))))))))))
+				`(!! iald g (skr_sets ,(split `(Lsyl lzSignedBit ,(sign 1)) (split '(La1i em) (run 0 1) (run 0 0)) (split '(La1i em) (run 1 1) (run 1 0)))))))
+		(define by-rows `((,W64 "i") (,W1 "c") (,W64 "a") (,W64 "y") ,@rest-rows))
+		(theorem F lzDivideBy ((U I T P Y C L H M G W S K Z E A B c class) (i a y set) (bound g m r q z s v set) (hK #"xSet K") (hZ #"xSet Z") (hE #"xSet E") (hS #"xSet S"))
+			(str (given-sums by-facts) " /\\ (" (frame-text by-rows) ")" (goes 67)) divide-by)
 
 		# -- `divide`
 
@@ -83,56 +217,23 @@
 		(define (nat-y d) `(Lsyl anl (Lsyl lzDiffNats ,((fact 'anl 'anl 'anr) d))))
 		(define low-x (fact 'anl 'anr 'anl))
 		(define low-y (fact 'anl 'anr 'anr))
-		(define (wider nat low) (λ (d) `(Lsyl lzWide1 (iand ,(nat d) ,(low d)))))
-		(theorem F lzWhich ((i set) (bound b set)) (str "i = lp_quotient \\/ i = lp_remainder -> E. b " which)
-			(split 'Lid (put-as 'b (num 1) '(orld (iand anlr anr))) (put-as 'b (num 0) '(orrd (iand anlr anr)))))
-		(theorem F lzWhichBit ((i b set)) (str which " -> i = lp_quotient /\\ b = u1 \\/ ~ i = lp_quotient /\\ b = mz")
-			(split 'Lid '(orld anr) `(orrd (iand (mpbird (noteqd (Lsyl Teqeq1 ,(fst 'anr))) (La1i ,(ne 10 9))) ,(snd 'anr)))))
-		(theorem F lzWhichNat ((i b set)) (str which " -> pNat i")
-			(split 'Lid `(mpbird (Lsyl bNatCong ,(fst 'anr)) (La1i ,(bkM-nat 9))) `(mpbird (Lsyl bNatCong ,(fst 'anr)) (La1i ,(bkM-nat 10)))))
-		(theorem F lzMinus ((X Y class) (bound k set)) #"pNat X /\ (pNat Y /\ ~ paLT X Y) -> E. k (finiteNat k /\ pAdd k Y = X)"
-			(split `(Lmpd ,(fst 'anr) (Lmpd anl (La1i word_compare)))
-				(map-ex '(k) '(Lsyl (!! lzLeE k) anr) `(iand ,(fst 'anr) (mEqTrd (Lsyl lzPlusTurn (iand (Lsyl indNatCv ,(fst 'anr)) ,(pth 'anl 'anl 'anr 'anl))) ,(snd 'anr))))
-				`(sylc absurd ,(pth 'anl 'anr 'anr) anr)))
-		(theorem F lzTopLow ((A X class)) #"((pNat A /\ pNat X) /\ pAdd A u20000000 = X) /\ paLT X u40000000 -> paLT A u20000000" (proof (by lia :cert ((0 1) (1 1)))))
-		(theorem F lzTopShift ((A X class)) #"(pNat A /\ pNat X) /\ pAdd A u20000000 = X -> pAdd X mz = pAdd A u20000000" (proof (by lia :cert ((0 -1)))))
-		(theorem F lzByTwo ((Y class)) #"pNat Y /\ Y = Tb0 (Tb1 u8000000) -> pAdd Y mz = pAdd u2 u20000000" (proof (by lia :cert ((0 1)))))
-		(theorem F lzByOctet ((Y class)) #"pNat Y /\ Y = Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u100000)))))))) -> pAdd Y mz = pAdd u100 u20000000" (proof (by lia :cert ((0 1)))))
-		(define k66 (body-of 66))
-		(define (to-zero p nat eq) `(Lsyl lz_diffShift (iand ,p (iand (iand ,nat ,((lit 0) 0)) ,eq))))
-		(define (dividing-side small?)
-			(let*
-				((fin (λ (d) (if small? (fst (fst (at d 4))) (fst (at d 4))))) (nat-a (λ (d) `(Lsyl indNatCv ,(fin d)))) (is (λ (d) (snd (at d 4))))
-					(top (λ (d) `(iand (iand ,(nat-a d) ,(nat-x d)) ,(is d)))) (low (λ (d) `(Lsyl lzTopLow (iand ,(top d) ,(low-x d)))))
-					(bit (if small? 1 0))
-					(op8 (if small? (difference nat-x (lit half) nat-a (λ (d) (snd (fst (at d 4)))) is)
-							(difference nat-x (lit half) nat-a (wider nat-a (λ (d) `(Lsyl lzWider (iand ,(nat-a d) ,(low d)))))
-								(λ (d) `(mpbird (Lsyl skxRemC ,(is d)) (Lsyl skxRemSelf (iand ,(nat-x d) ,((wider nat-x low-x) d))))))))
-					(to (λ (thm by m) (λ (k d env)
-						(go-on thm k d env (list (cons BIT `(La1i ,V)) WORD (known 'hK) (known 'hZ))
-							`(iand (iand ,(to-zero ((fact 'anl 'anl 'anl) d) (nat-a d) `(Lsyl lzTopShift ,(top d)))
-									,(to-zero ((fact 'anl 'anl 'anr) d) ((lit m) d) `(Lsyl ,by (iand ,(nat-y d) anr))))
-								(iand ,(low d) ,(at d 2)))
-							n4)))))
-				((const 64 half) k66 4 env5 (λ (env) ((below bit nat-x (lit half) (λ (d) (at d 3))) (after 1 k66) 4 env (λ (env)
-					(op8 (after 2 k66) 4 env (λ (env) ((const 64 9) (after 3 k66) 4 env (λ (env)
-						((equal-to V (λ (d) `(Lsyl lzWhichNat ,(at d 2))) (lit 9) (λ (d) `(Lsyl lzWhichBit ,(at d 2)))) (after 4 k66) 4 env (λ (env)
-							(branch (after 5 k66) 4 env bit
-								(if small? (give-up 4)
-									(dispatch (list (cons (+ half 2) (to '(lzHalve g q r) 'lzByTwo 2)) (cons (+ half 256) (to '(lzCutOctet g q r) 'lzByOctet 256))) nat-y (else-of (after 5 k66)) 4 env
-										(λ (k d env) (give-up d)))))))))))))))))
-		(theorem F lzDivide ((U I T P Y C L H M G W S K Z E A B class) (i x y set) (bound g a b q r set) (hK #"xSet K") (hZ #"xSet Z") (hE #"xSet E") (hS #"xSet S"))
-			(str (given-sums (str two-ints " /\\ (i = lp_quotient \\/ i = lp_remainder)")) " /\\ " at5 (goes 66))
-			`(!! iald g (skr_sets ,(uses '(b) `(Lsyl (!! lzWhich b) ,((fact 'anr) 1)) (split '(La1i em)
-				(uses '(a) `(Lsyl (!! lz_subSome a) (iand (iand ,(nat-x 3) ,((wider nat-x low-x) 3)) (La1i (iani ,(bkM-nat half) ,(bkM-lt half (expt 2 64)))))) (dividing-side #t))
-				(uses '(a) `(Lsyl (!! lzMinus a) (iand ,(nat-x 3) (iand ,((lit half) 3) anr))) (dividing-side #f)))))))
+		(define (dividing bit)
+			(let* ((k (body-of 66)) (u (unsigned 3 bit nat-x low-x (fact 'anl 'anl 'anl))) (u (λ (i) (list-ref u i))) (go ((if (= bit 1) then else-of) (after 2 k))))
+				(without-sign 'a 2 nat-x bit
+					((const 64 half) k 3 env5 (λ (env) ((below bit nat-x (lit half) (λ (d) (at d 2))) (after 1 k) 3 env (λ (env) (branch (after 2 k) 3 env bit
+						((u 1) go 3 env (λ (env)
+							(go-on '(lzDivideBy g m r q z s v) (after 1 go) 3 env (list WORD (known-bit bit) WORD WORD (known 'hK) (known 'hZ))
+								`(iand (iand (iand ,((u 4) 3) (iand ,((u 0) 3) ,((u 2) 3))) (iand (iand ,((fact 'anl 'anl 'anr) 3) ,(low-y 3)) ,((fact 'anr 'anl) 3))) ,((fact 'anr 'anr) 3))
+								(framed 6))))))))))))
+		(theorem F lzDivide ((U I T P Y C L H M G W S K Z E A B class) (i x y set) (bound g a m r q z s v set) (hK #"xSet K") (hZ #"xSet Z") (hE #"xSet E") (hS #"xSet S"))
+			(str (given-sums (str two-ints " /\\ (~ y = u20000000 /\\ " which ")")) " /\\ " at5 (goes 66))
+			`(!! iald g (skr_sets ,(split '(La1i em) (dividing 1) (dividing 0)))))
 
 		# -- `compute`
 
 		(define nat-i (fact 'anr 'anl))
 		# the row RULE of the primitive that depth E says I to be, at depth D
 		(define (row-of rule d e case) `(mpbird (Lsyl lzArithC (iand ,(at d e) ,refl)) (Lsyl ,rule (iand ,((fact 'anl 'anl) d) ,case))))
-		(define (self nat low) (λ (d) `(Lsyl skxRemSelf (iand ,(nat d) ,(low d)))))
 		(define two-nats "(pNat X /\\ pNat Y) /\\ ")
 		(theorem F lzSumWide ((X Y class)) (str two-nats "(paLT X u40000000 /\\ paLT Y u40000000) -> paLT (pAdd X Y) word_mod64") (proof (by lia :cert ((1 1) (0 1)))))
 		(theorem F lzRaised ((X class)) #"pNat X /\ paLT X u40000000 -> paLT (pAdd X u40000000) word_mod64" (proof (by lia :cert ((0 1)))))
@@ -171,6 +272,51 @@
 					(uses '(s) `(Lsyl (!! lzMinus s) (iand ,(nat e) (iand ,(nat-y e) (Lsyl lzNoBorrow (iand ,(nats e) ,(low-y e))))))
 						((difference nat nat-y nat-s low-s (λ (d) `(mpbird (Lsyl skxRemC ,(is d)) ,((self nat low) d)))) (after 2 k) (+ e 1) env
 							(λ (env) (to-result (after 3 k) (+ e 1) env nat-s low-s (λ (d) (row-of 'lz_subRow d e `(iand anr ,(is d))))))))))))))
+		# the product: P the one of the numbers, Z it and C, V their sum by 2^29; Z - V may be from below 0
+		(theorem F lzMulWide ((P class)) #"pNat P /\ paLT P u1000000000000000 -> paLT P word_mod64" (proof (by lia :cert ((0 1)))))
+		(theorem F lzMulRaised ((P class)) (str #"pNat P /\ paLT P u1000000000000000 -> paLT (pAdd P " (number-text product-c) ") word_mod64") (proof (by lia :cert ((0 1)))))
+		(theorem F lzMulShift ((X Y class)) (str two-nats "(paLT X u40000000 /\\ paLT Y u40000000) -> paLT (pMul u20000000 (pAdd X Y)) u1000000000000000")
+			(proof (by lia :cert ((0 536870912) (1 536870912)))))
+		(theorem F lzMulTurn ((X class)) #"pNat X -> pMul X u20000000 = pMul u20000000 X" (proof (by lia)))
+		(define wrapped "((pNat S /\\ pNat T) /\\ (pNat V /\\ pNat N)) /\\ ((pAdd T N = V /\\ pAdd S T = word_mod64) /\\ ")
+		(theorem F lzWrapSum ((S T V N class)) (str wrapped "paLT N V) -> pAdd S V = pAdd word_mod64 N") (proof (by lia :cert ((0 -1) (1 1)))))
+		(theorem F lzWrapLow ((S T V N class)) (str wrapped "paLT N V) -> paLT S word_mod64") (proof (by lia :cert ((0 -1) (1 1) (2 1)))))
+		(theorem F lzWrapHigh ((S T V N class)) (str wrapped "paLT V u1000000000000000) -> ~ paLT S (pAdd u40000000 u20000000)") (proof (by lia :cert ((0 1) (1 -1) (2 1)))))
+		(theorem F lzWrapDiff ((T V N class)) #"((pNat T /\ pNat V) /\ pNat N) /\ (pAdd T N = V /\ paLT V u1000000000000000) -> ~ paLT word_mod64 T" (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F lzOnce ((N class)) #"pNat N -> pAdd (pMul u1 word_mod64) N = pAdd word_mod64 N" (proof (by lia)))
+		(theorem F lzWrapRem1 ((X N class) (bound q set)) #"(pNat N /\ paLT N word_mod64) /\ X = pAdd word_mod64 N -> paRem X word_mod64 N"
+			`(iand ,(snd 'anl) ,(put-as 'q (num 1) `(iand (Lsyl lit_fin (mpbird (Lsyl bNatCong anr) (La1i ,(bkM-nat 1))))
+				(mEqTrd (Lsyl Taddeq1 (Lsyl Tmuleq1 anr)) (mEqTrd (Lsyl lzOnce ,(pth 'anl 'anl 'anl)) (opsSym anlr)))))))
+		(theorem F lzWrapRem ((X N class)) #"(pNat N /\ paLT N word_mod64) /\ X = pAdd word_mod64 N -> paRem X word_mod64 N" (named 'lzWrapRem1))
+		(define (multiply k e env)
+			(let*
+				((nat-p (λ (d) `(sylc pMulNat ,(nat-x d) ,(nat-y d)))) (low-p (λ (d) `(Lsyl lzMulLow (iand ,(nats d) (iand ,(low-x d) ,(low-y d)))))) (known-p (λ (d) `(iand ,(nat-p d) ,(low-p d))))
+					(wide-p (λ (d) `(Lsyl lzMulWide ,(known-p d)))) (nat-z (λ (d) `(sylc pAddNat ,(nat-p d) ,((lit product-c) d)))) (low-z (λ (d) `(Lsyl lzMulRaised ,(known-p d))))
+					(nat-u (λ (d) `(sylc pAddNat ,(nat-x d) ,(nat-y d)))) (low-u (λ (d) `(Lsyl lzSumWide (iand ,(nats d) (iand ,(low-x d) ,(low-y d))))))
+					(nat-v (λ (d) `(sylc pMulNat ,((lit half) d) ,(nat-u d)))) (low-v (λ (d) `(Lsyl lzMulShift (iand ,(nats d) (iand ,(low-x d) ,(low-y d)))))) (wide-v (λ (d) `(Lsyl lzMulWide (iand ,(nat-v d) ,(low-v d)))))
+					(f (+ e 1)) (k5 (after 5 k))
+					(nat-at (λ (i) (λ (d) `(Lsyl indNatCv ,(fst (at d (+ f i))))))) (is (λ (i) (λ (d) (snd (at d (+ f i))))))
+					(split-c `(La1i (Taddeq2 (Teqcom ,(bkM-add (expt 2 58) all-of-it)))))
+					(fits (λ (env)
+						(let* ((nat-s (nat-at 1)) (low-s (λ (d) `(Lsyl lzPartWide (iand (iand (iand ,(nat-s d) ,(nat-v d)) ,(nat-z d)) (iand ,((is 1) d) ,(low-z d)))))))
+							(uses '(s) `(Lsyl (!! lzMinus s) (iand ,(nat-z f) (iand ,(nat-v f) anr)))
+								((difference nat-z nat-v nat-s low-s (λ (d) `(mpbird (Lsyl skxRemC ,((is 1) d)) ,((self nat-z low-z) d)))) k5 (+ f 1) env
+									(λ (env) (to-result (after 1 k5) (+ f 1) env nat-s low-s (λ (d) (row-of 'lz_mulRow d e `(iand anr (mEqTrd ,((is 1) d) ,split-c)))))))))))
+					(wraps (λ (env)
+						(let*
+							((nat-t (nat-at 1)) (nat-s (nat-at 2)) (d (+ f 2)) (top (λ (d) `(La1i ,(bkM-nat (expt 2 64)))))
+								(sums (λ (d last) `(iand (iand (iand ,(nat-s d) ,(nat-t d)) (iand ,(nat-v d) ,(nat-z d))) (iand (iand ,((is 1) d) ,((is 2) d)) ,last)))) (less (λ (d) (at d f))))
+							(uses '(t) `(Lsyl (!! lzMinus t) (iand ,(nat-v f) (iand ,(nat-z f) (Lsyl lzUnder (iand (iand ,(nat-z f) ,(nat-v f)) anr)))))
+								(uses '(s) `(Lsyl (!! lzMinus s) (iand ,(top (+ f 1)) (iand ,(nat-t (+ f 1)) (Lsyl lzWrapDiff (iand (iand (iand ,(nat-t (+ f 1)) ,(nat-v (+ f 1))) ,(nat-z (+ f 1))) (iand ,((is 1) (+ f 1)) ,(low-v (+ f 1))))))))
+									((difference nat-z nat-v nat-s (λ (d) `(Lsyl lzWrapLow ,(sums d (less d))))
+											(λ (d) `(Lsyl (lzRemPow abp_pow64) (Lsyl lzWrapRem (iand (iand ,(nat-z d) ,(low-z d)) (Lsyl lzWrapSum ,(sums d (less d))))))))
+										k5 d env (λ (env)
+											(go-on '(lzTooBig g) (after 1 k5) d env (list WORD (known 'hK) (known 'hZ))
+												`(iand ,(nat-s d) (Lsyl lzWrapHigh ,(sums d (low-v d)))) (framed 3))))))))))
+				((product nat-x nat-y nat-p wide-p (self nat-p wide-p)) k e env (λ (env) ((const 64 product-c) (after 1 k) e env (λ (env)
+					((sum 64 nat-p (lit product-c) nat-z low-z (self nat-z low-z)) (after 2 k) e env (λ (env) ((sum 64 nat-x nat-y nat-u low-u (self nat-u low-u)) (after 3 k) e env (λ (env)
+						((shl nat-u nat-v wide-v (λ (d) `(Lsyl lzMulTurn ,(nat-u d)))) (after 4 k) e env (λ (env)
+							(split '(La1i em) (wraps env) (fits env))))))))))))))
 		# a test by OP, with its row RULE
 		(define (answer op rule)
 			(λ (k e env)
@@ -180,16 +326,16 @@
 									(finish 'lz_toAnswer (after 1 k) (+ e 1) env hv (sums-in hv (row-of rule (+ e 1) e `(,or (iand ,refl anr)))) `(,or (iand ,refl ,refl)))))))))
 					(split '(La1i em) (side 1 7 'orld) (side 0 1 'orrd)))))
 		(define (last-two d) `(Lsyl lzLastTwo (iand ,((fact 'anr) d) ,(ands (map (λ (e) (at d e)) '(2 3 4 5 6))))))
-		(define compute-rows (list (cons 6 add) (cons 7 subtract) (cons 11 (answer equal64 'lz_equalRow)) (cons 12 (answer below 'lz_lessRow)) (cons 8 (λ (k d env) (give-up d)))))
+		(define compute-rows (list (cons 6 add) (cons 7 subtract) (cons 11 (answer equal64 'lz_equalRow)) (cons 12 (answer below 'lz_lessRow)) (cons 8 multiply)))
 		(define some-primitive "(pNat i /\\ (paLT (Tb1 u2) i /\\ paLT i (Tb1 (Tb0 (Tb1 u1)))))")
-		(theorem F lzCompute ((U I T P Y C L H M G W S K Z E A B class) (i x y set) (bound g v z s a b q r set) (hK #"xSet K") (hZ #"xSet Z") (hE #"xSet E") (hS #"xSet S"))
+		(theorem F lzCompute ((U I T P Y C L H M G W S K Z E A B class) (i x y set) (bound g v z s a m q r t set) (hK #"xSet K") (hZ #"xSet Z") (hE #"xSet E") (hS #"xSet S"))
 			(str (given-sums (str two-ints " /\\ " some-primitive)) " /\\ " at5 (goes 21))
 			`(!! iald g (skr_sets ,(dispatch compute-rows nat-i (body-of 21) 1 env5
 				(λ (k d env) (dispatch
 					(list (cons half (λ (k d env) (wrong k d env
 						`(Lsyl (!! lzSumZero v) (iand ,(last-two d) (mpbid (Lsyl lzDiffFrom anr) ,((fact 'anl 'anl 'anr) d))))))))
 					nat-y k d env
-					(λ (k d env) (go-on '(lzDivide g a b q r) k d env (list WORD WORD WORD (known 'hK) (known 'hZ)) `(iand ,((fact 'anl) d) ,(last-two d)) n5))))))))
+					(λ (k d env) (go-on '(lzDivide g a m r q z s v) k d env (list WORD WORD WORD (known 'hK) (known 'hZ)) `(iand ,((fact 'anl) d) (iand ,(at d d) ,(last-two d))) n5))))))))
 
 		# -- `arithmetic`
 
@@ -229,7 +375,7 @@
 		(define (both-ints k env)
 			(let ((l1 (lifted-by left 6)) (l2 (lifted-by right 7)))
 				((const 30 half) k 7 env (λ (env) ((lift l1) (after 1 k) 7 env (λ (env) ((lift l2) (after 5 k) 7 env (λ (env)
-					(go-on '(lzCompute g v z s t u q r) (after 9 k) 7 env (list WORD WORD WORD (known 'hK) (known 'hZ))
+					(go-on '(lzCompute g v z s t u q r p) (after 9 k) 7 env (list WORD WORD WORD (known 'hK) (known 'hZ))
 						`(iand (iand (iand ,(snd ((list-ref l1 3) 7)) ,(snd ((list-ref l2 3) 7))) (iand ,((list-ref l1 1) 7) ,((list-ref l2 1) 7))) ,((fact 'anr) 7)) n5)))))))))
 		(theorem F lzArithmetic ((U I T P Y C L H M G W S K Z E V1 V2 class) (i x y A B set) (bound g q r p s c e k m v z t u set) (hK #"xSet K") (hZ #"xSet Z") (hE #"xSet E") (hS #"xSet S"))
 			(str (given-sums (str (two-words "A" "B") " /\\ " some-primitive)) " /\\ " (at5-of "u1" "u2" "(Tb1 u1)" "u4" "(Tb1 u2)" "V1" "V2") (goes 20))

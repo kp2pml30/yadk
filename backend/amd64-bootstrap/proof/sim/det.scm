@@ -391,6 +391,11 @@
 		(theorem F abpD_remMulC ((X K W X2 K2 W2 Z class))
 			#"(X = X2 /\ K = K2) /\ W = W2 -> (paRem (pMul X (pow2 K)) (pow2 W) Z <-> paRem (pMul X2 (pow2 K2)) (pow2 W2) Z)"
 			(proof (by congr)))
+		(theorem F abpD_remProdC ((X Y W X2 Y2 W2 Z class))
+			#"(X = X2 /\ Y = Y2) /\ W = W2 -> (paRem (pMul X Y) (pow2 W) Z <-> paRem (pMul X2 Y2) (pow2 W2) Z)"
+			(proof (by congr)))
+		(theorem F abpD_quoC ((X Y X2 Y2 Z class)) #"X = X2 /\ Y = Y2 -> (word_div X Y Z <-> word_div X2 Y2 Z)" (proof (by congr)))
+		(theorem F abpD_restC ((X Y X2 Y2 Z class)) #"X = X2 /\ Y = Y2 -> (paRem X Y Z <-> paRem X2 Y2 Z)" (proof (by congr)))
 		(theorem F abpD_ltC ((X Y X2 Y2 class)) #"X = X2 /\ Y = Y2 -> (paLT X Y <-> paLT X2 Y2)" (proof (by congr)))
 		(theorem F abpD_atTC ((G B X K K2 class))
 			#"K = K2 -> (yb_at G B (yb_bv (pMul u8 K)) X <-> yb_at G B (yb_bv (pMul u8 K2)) X)" (proof (by congr)))
@@ -418,7 +423,7 @@
 							(ex (n z)
 								(and1
 									(or
-										(ex (a b w x y) (and1 (or (op 1 0 ,v2) (op 1 1 ,v2) (op 1 2 ,v2) (op 1 3 ,v2))))
+										(ex (a b w x y) (and1 (or (op 1 0 ,v2) (op 1 1 ,v2) (op 1 2 ,v2) (op 1 3 ,v2) (op 1 8 ,v2) (op 1 9 ,v2) (op 1 10 ,v2))))
 										(ex (a k w x) (and1 (or (op 1 4 ,v2) (op 1 5 ,v2) (op 1 6 ,v2) (op 1 7 ,v2)))))))
 							(ex (a s w) (or (op 3 0 ,V) (op 3 1 ,v2)))))
 					(and2 (ex (a p k b x) (and1 (or (op 2 0 ,v2) (op 2 1 ,v3) (op 2 2 ,v2)))))
@@ -605,6 +610,30 @@
 						(int-fin d p1 p2 (via (fst r1) (list-ref q 3) (fst r2))
 							`(!! word_quoUniqueD rd1 rd2 (Lsyl abpD_divNat ,(snd r1)) ,(fst (snd (bits d p1))) ,(fst (snd (bits d p2))) ,(snd r1)
 								(mpbird (Lsyl abpD_divC (iand ,(list-ref q 2) ,(list-ref q 4))) ,(snd r2))))))))
+		(theorem F abpD_mulFun ((P L G M class) (a1 b1 set))
+			#"yb_layout P L /\ abp_ybEnv G -> abp_ybOpFun P L (yb_mul a1 b1) G M"
+			(int2-fun 8
+				(λ (d p1 p2 part)
+					(lets ((q (part d)) (r1 (list-ref q 0)) (r2 (list-ref q 1)) (wq (list-ref q 4)))
+						(int-fin d p1 p2 (via (fst r1) wq (fst r2))
+							(rem-eq (bits d p1) (bits d p2) `(sylc abpD_powNat ,(bits d p1) ,(fst r1)) (snd r1)
+								`(mpbird (Lsyl abpD_remProdC (iand (iand ,(list-ref q 2) ,(list-ref q 3)) ,wq)) ,(snd r2))))))))
+		(theorem F abpD_divuFun ((P L G M class) (a1 b1 set))
+			#"yb_layout P L /\ abp_ybEnv G -> abp_ybOpFun P L (yb_divu a1 b1) G M"
+			(int2-fun 9
+				(λ (d p1 p2 part)
+					(lets ((q (part d)) (r1 (list-ref q 0)) (r2 (list-ref q 1)))
+						(int-fin d p1 p2 (via (fst r1) (list-ref q 4) (fst r2))
+							`(!! word_quoUniqueD rd1 rd2 (Lsyl abpD_divNat ,(snd r1)) ,(fst (snd (bits d p1))) ,(fst (snd (bits d p2))) ,(snd r1)
+								(mpbird (Lsyl abpD_quoC (iand ,(list-ref q 2) ,(list-ref q 3))) ,(snd r2))))))))
+		(theorem F abpD_remuFun ((P L G M class) (a1 b1 set))
+			#"yb_layout P L /\ abp_ybEnv G -> abp_ybOpFun P L (yb_remu a1 b1) G M"
+			(int2-fun 10
+				(λ (d p1 p2 part)
+					(lets ((q (part d)) (r1 (list-ref q 0)) (r2 (list-ref q 1)))
+						(int-fin d p1 p2 (via (fst r1) (list-ref q 4) (fst r2))
+							(rem-eq (bits d p1) (bits d p2) `(sylc abpD_ltNat ,(fst (snd (bits d p1))) ,(fst (snd r1))) (snd r1)
+								`(mpbird (Lsyl abpD_restC (iand ,(list-ref q 2) ,(list-ref q 3))) ,(snd r2))))))))
 		(theorem F abpD_storeFun ((P L G M class) (a1 k1 b1 set))
 			#"yb_layout P L /\ abp_ybEnv G -> abp_ybOpFun P L (mem_raw_store a1 k1 b1) G M"
 			(op-fun (list 2 1 (pS V V V))
@@ -760,7 +789,7 @@
 						`(iand (iand ,(via (vv l1) (cong2 `(Lsyl abpD_bvC ,kq) xq) (vv l2)) ,(same (mm l1) (mm l2)))
 							,(same (at d (car p1)) (at d (car p2))))))))
 		(def F abp_ybFunOp ((F class) (dummy a b k s set)) wff
-			#"E. a E. b F = yb_const a b \/ E. b F = yb_addr b \/ E. a F = code_ptr_word a \/ E. s E. a F = code_ptr_code s a \/ E. a E. b F = yb_add a b \/ E. a E. b F = yb_sub a b \/ E. a E. b F = yb_eq a b \/ E. a E. b F = yb_ltu a b \/ E. k E. a F = yb_zext k a \/ E. k E. a F = yb_trunc k a \/ E. k E. a F = yb_shl k a \/ E. k E. a F = yb_lshr k a \/ E. a E. k E. b F = mem_raw_store a k b \/ E. a E. k F = mem_raw_load a k")
+			#"E. a E. b F = yb_const a b \/ E. b F = yb_addr b \/ E. a F = code_ptr_word a \/ E. s E. a F = code_ptr_code s a \/ E. a E. b F = yb_add a b \/ E. a E. b F = yb_sub a b \/ E. a E. b F = yb_eq a b \/ E. a E. b F = yb_ltu a b \/ E. k E. a F = yb_zext k a \/ E. k E. a F = yb_trunc k a \/ E. k E. a F = yb_shl k a \/ E. k E. a F = yb_lshr k a \/ E. a E. k E. b F = mem_raw_store a k b \/ E. a E. k F = mem_raw_load a k \/ E. a E. b F = yb_mul a b \/ E. a E. b F = yb_divu a b \/ E. a E. b F = yb_remu a b")
 		(theorem F pub abp_ybOpFunI ((P L F G M class))
 			#"yb_layout P L -> abp_ybEnv G -> abp_ybFunOp F -> abp_ybOpFun P L F G M"
 			(let ((case (λ (names lem) (el-ex names (leaf `(mpbird (Lsyl abp_ybOpFunC anr) (Lsyl ,lem ,(fst (up 1)))))))))
@@ -770,7 +799,8 @@
 							(case '(s a) 'abpD_codeFun) (case '(a b) 'abpD_addFun) (case '(a b) 'abpD_subFun) (case '(a b) 'abpD_eqFun)
 							(case '(a b) 'abpD_ltuFun) (case '(k a) 'abpD_zextFun) (case '(k a) 'abpD_truncFun) (case '(k a) 'abpD_shlFun)
 							(case '(k a) 'abpD_lshrFun)
-							(case '(a k b) 'abpD_storeFun) (case '(a k) 'abpD_loadFun))))))
+							(case '(a k b) 'abpD_storeFun) (case '(a k) 'abpD_loadFun)
+							(case '(a b) 'abpD_mulFun) (case '(a b) 'abpD_divuFun) (case '(a b) 'abpD_remuFun))))))
 
 		# Runs keep `abp_ybEnv`. Values from ops have numbers as contents
 		(theorem F abpD_natSet ((A class)) #"pNat A -> xSet A" '(!! eximi a anr))

@@ -1,6 +1,6 @@
 # What no error is to be made of (tests/errors.sh has mm0-c judge the MMB): definitions that unfold to
-# a variable, and a word of refine-extra-args after ! and !!
-(import (core file) (core main) (prefix (tests steps logic) logic:))
+# a variable, a word of refine-extra-args after ! and !!, and a procedure of any number of arguments in a term
+(import (core file) (core main) (only (core tactic) by refine) (prefix (tests steps logic) logic:))
 (define F (proof-file "tests/steps/logic.mm0"))
 (import-unit F logic:F)
 (def F local ign ((z a wff)) wff #"a")
@@ -19,4 +19,5 @@
 (set-option F extra-args (λ (e ps) (if (equal? (caddr (car ps)) 'dropping) (list 'ax_mp 'ax_1 e) (fold (λ (acc p) (list 'ax_mp acc p)) e ps))))
 (theorem F m26 ((a b wff) (h #"a")) #"b -> a /\ a" '(! ax_an a a h h dropping))
 (theorem F m27 ((a b wff) (h #"a")) #"b -> a /\ a" (proof (!! ax_an h h dropping)))
+(theorem F m28 ((a b wff) (h #"b")) #"a -> b" (list 'ax_mp (λ xs (apply (by (refine 'ax_1)) xs)) 'h))
 (define main (proof-main F))

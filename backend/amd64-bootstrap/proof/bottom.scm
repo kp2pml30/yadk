@@ -60,10 +60,10 @@
 					(iand
 						,(by (cg 'yb_at (w 'g) (w 'a1) (cg 'yb_bv (w 'w1)) (w 'x1)) (fst (fst hyp)))
 						,(by (cg 'yb_at (w 'g) (w 'b1) (cg 'yb_bv (w 'w1)) (w 'y)) (snd (fst hyp))))
-					(orld (orld (orld
+					(orld (orld (orld (orld (orld (orld
 						(iand ,(to (w 'f) (cg 'yb_add (w 'a1) (w 'b1)))
 							(iand ,(same 'n1 'w1)
-								,(by (cg 'paRem (cg 'pAdd (w 'x1) (w 'y)) (cg 'pow2 (w 'w1)) (w 'z)) (fst (snd hyp)))))))))))
+								,(by (cg 'paRem (cg 'pAdd (w 'x1) (w 'y)) (cg 'pow2 (w 'w1)) (w 'z)) (fst (snd hyp))))))))))))))
 		(define int
 			(ex '(n1 z)
 				`(iand

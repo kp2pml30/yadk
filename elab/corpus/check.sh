@@ -28,7 +28,7 @@
 # - ya-elab writes the run's cache entries before these checks; a verdict never rests on them, as the
 #   MMB of every run is judged
 # - negative controls: the last theorem of the last file with 2 theorems (of the closure, or the
-#   headline first) proved by the proof of the theorem before it, rejected by ya-elab; the last
+#   headline and its imports first) proved by the proof of the theorem before it, rejected by ya-elab; the last
 #   theorem of the joined .mm0 stated as the one before it, rejected by mm0-c against our MMB
 # - a committed task's elab/corpus/TASK.controls (controls.py): named spec edits of the joined
 #   .mm0, well-formed to mm0-rs, rejected by mm0-c, named source edits (.scm, .mm0) rejected by ya-elab in their theorem (a
@@ -44,6 +44,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 source elab/proof-gate.sh
+source elab/memory.sh
 args=("$@")
 proof_options "$@"
 set -- "${rest[@]}"
@@ -99,7 +100,14 @@ fi
 time=${TIME:-/run/current-system/sw/bin/time}
 export RUST_MIN_STACK=67108864 PYTHONDONTWRITEBYTECODE=1
 s=$(mktemp -d)
-trap 'rm -rf -- "$s"' EXIT
+# the MMU pass that mmu_ahead started, if it is not waited for yet
+mmu_pid=
+stop_mmu() {
+	[[ -n $mmu_pid ]] || return 0
+	kill -- "-$mmu_pid" 2>/dev/null || kill "$mmu_pid" 2>/dev/null || :
+	wait "$mmu_pid" 2>/dev/null || :
+}
+trap 'stop_mmu; rm -rf -- "$s"' EXIT
 if ((${#cold[@]})); then
 	CACHE=$s/cache
 	cpus=$(nproc)
@@ -136,13 +144,28 @@ rs-failed() {
 	fail "$1: mm0-rs $3 failed, exit $2"
 }
 
-# mmu TASK: $o/out.mmu, for a check of the MMU: the converted one, or one made now, of which
-# mm0-rs makes the judged MMB
+# mmu_pass [PREFIX ...]: a run of ya-elab that writes $o/out.mmu; it has no use for the MMB run's entries
+mmu_pass() {
+	"$@" "$time" -a -o "$s/T.time" -f "ya-elab-mmu %e" "$lisp" "$o/top.scm" check --out "$o/out.mmu" "${opts[@]}" >"$o/mmu.out" 2>&1
+}
+
+# mmu_ahead: with --update the MMU pass starts beside the MMB's, for mmu to wait for, if 24 GB of memory are
+# left, enough for both of the largest task; it is a process group of its own, for stop_mmu
+mmu_ahead() {
+	[[ -n $update && $out_format == mmb ]] && (($(memory_left) >= 24 << 20)) || return 0
+	mmu_pass exec setsid &
+	mmu_pid=$!
+}
+
+# mmu TASK: $o/out.mmu, for a check of the MMU: the converted one, or that of mmu_ahead or of a pass
+# now, of which mm0-rs makes the judged MMB
 mmu() {
+	local code=0
 	[[ $out_format != mmu ]] || return 0
-	"$lisp" "$o/top.scm" check --out "$o/out.mmu" "${opts[@]}" >"$o/mmu.out" 2>&1 &&
-		compare_stripped_mmb "$o/out.mmu" "$o/out.stripped.mmb" ||
-		fail "$1: our MMU is not the judged MMB's" "$(tail -2 "$o/mmu.out")"
+	if [[ -n $mmu_pid ]]; then wait "$mmu_pid" || code=$?; else mmu_pass || code=$?; fi
+	mmu_pid=
+	((code == 0)) || fail "$1: elaboration to MMU: exit $code" "$(grep -m5 'error' "$o/mmu.out")" "$(tail -2 "$o/mmu.out")"
+	compare_stripped_mmb "$o/out.mmu" "$o/out.stripped.mmb" || fail "$1: our MMU is not the judged MMB's"
 }
 
 # The copy of the roots' tracked files all tasks read: transpiled ones stage in it
@@ -218,9 +241,11 @@ for t in "${tasks[@]}"; do
 	ln -s "$PWD/elab/core" "$PWD/elab/mm0" "$PWD/elab/out" "$o/"
 	bash elab/libraries.sh "$s/tree" "$o" "${libs[@]}" >"$s/T.dirs" || fail "$t: the committed libraries it reaches"
 	mapfile -t -O "${#dirs[@]}" dirs <"$s/T.dirs"
-	# committed: the last file with 2 theorems, the headline first, then those of its directory, then of its root
+	# committed: the headline, then the units it imports, as few others rest on them, then the files of its directory and of its root
 	[[ $mode == transpiled ]] ||
-		mapfile -t cands < <(echo "$head.scm" && (cd "$o" && for r in "${head%/*}" "${head%%/*}"; do find "$r" -name '*.scm' ! -path "$head.scm" | sort -r; done))
+		mapfile -t cands < <(cd "$o" && echo "$head.scm" &&
+			{ grep -oP '\(only \(\K[^()]+(?=\) F\))' "$head.scm" || true; } | tac | sed 's| |/|g; s|$|.scm|' &&
+			for r in "${head%/*}" "${head%%/*}"; do find "$r" -name '*.scm' ! -path "$head.scm" | sort -r; done)
 	rel=$(realpath -s --relative-to="$o" "$mm0")
 	printf '(import (core file) (core main) (prefix (only (%s) F) top:))\n(define P (proof-file "%s"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
 		"$(tr / ' ' <<<"$lib")" "$rel" >"$o/top.scm"
@@ -230,6 +255,7 @@ for t in "${tasks[@]}"; do
 	fi
 	cp -r "$o" "$o.bad"
 	[[ ! -e $d/$t.controls ]] || cp -r "$o" "$o.ctl"
+	mmu_ahead
 	code=0
 	timed ya-elab "$lisp" "$o/top.scm" check --out "$o/out.$out_format" "${opts[@]}" >"$o/elab.out" 2>&1 || code=$?
 	((code == 0)) || fail "$t: elaboration:" "$(grep -m5 'error' "$o/elab.out")" "$(tail -2 "$o/elab.out")"
@@ -341,7 +367,9 @@ for t in "${tasks[@]}"; do
 		n=0
 		while read -r cn cf; do
 			[[ $cn != '!' ]] || fail "$t: $d/$t.controls unreadable"
-			"${rs[@]}" compile -q "$cf" >"$cf.log" 2>&1 || fail "$t: spec control $cn: the edit is no well-formed .mm0:" "$(grep -m1 -A3 error "$cf.log")"
+			# an unknown token is only a warning, which -q would hide
+			"${rs[@]}" compile "$cf" >"$cf.log" 2>&1 && ! grep -qF '(MM0 mode)' "$cf.log" ||
+				fail "$t: spec control $cn: the edit is no well-formed .mm0:" "$(grep -m1 -A3 'error\|(MM0 mode)' "$cf.log")"
 			code=0
 			"$c" "$o/out.mmb" <"$cf" >"$cf.log" 2>&1 || code=$?
 			((code == 255)) || fail "$t: spec control $cn: mm0-c exit $code, not 255"

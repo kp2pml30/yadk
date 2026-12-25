@@ -31,7 +31,8 @@ def abp_ybFunOp (F: class) (.a .b .k .s: set): wff = $
   E. a E. b F = yb_const a b \/ E. b F = yb_addr b \/ E. a F = code_ptr_word a \/ E. s E. a F = code_ptr_code s a \/
   E. a E. b F = yb_add a b \/ E. a E. b F = yb_sub a b \/ E. a E. b F = yb_eq a b \/ E. a E. b F = yb_ltu a b \/
   E. k E. a F = yb_zext k a \/ E. k E. a F = yb_trunc k a \/ E. k E. a F = yb_shl k a \/ E. k E. a F = yb_lshr k a \/
-  E. a E. k E. b F = mem_raw_store a k b \/ E. a E. k F = mem_raw_load a k $;
+  E. a E. k E. b F = mem_raw_store a k b \/ E. a E. k F = mem_raw_load a k \/
+  E. a E. b F = yb_mul a b \/ E. a E. b F = yb_divu a b \/ E. a E. b F = yb_remu a b $;
 theorem abp_ybOpFunI (P L F G M: class): $ yb_layout P L -> abp_ybEnv G -> abp_ybFunOp F -> abp_ybOpFun P L F G M $;
 --| The environment of the state `S` is of `abp_ybEnv`; the end `mz` has none
 def abp_ybStateEnv (S: class) (.m .g .k: set): wff = $ A. m A. g A. k (S = yb_state m g k -> abp_ybEnv g) $;

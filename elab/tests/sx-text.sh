@@ -9,6 +9,14 @@ cd "$(dirname "$0")/../.."
 mkdir -p "$s"
 ulimit -c 0
 fail() { echo "sx-text: $*" >&2; exit 1; }
+# the commit of the last certified ELF (cmd/README.md), which makes it again; without it the bootstrap below starts from the
+# compiler's own ELF, or it is an error if YA_NEED_CERTIFIED is set
+certified=34117c9c42857d58e5ee0d4189f40abc583895d2 certifies=
+if git cat-file -e "$certified^{commit}" 2>/dev/null; then
+	certifies=1
+elif [[ -n ${YA_NEED_CERTIFIED:-} ]]; then
+	fail "commit $certified of the certified ELF isn't here"
+fi
 
 # the reader and the compiler that the proofs are about are the ones of their sources
 "$lisp" -I . -I elab frontend/sx/text/export/mm0.scm
@@ -29,9 +37,8 @@ elf bootstrap/sx-compiler/src/sx/verified.scm sx-top-verified sxv-main "$s/self"
 chmod +x "$s/self.elf"
 "$s/self.elf" <"$s/self.sx" >"$s/self2.elf"
 cmp "$s/self.elf" "$s/self2.elf"
-# the last certified ELF (cmd/README.md), which its commit makes again; without that commit the compiler's own ELF
-certified=34117c9c42857d58e5ee0d4189f40abc583895d2 first=$s/self.elf from="itself, as commit 34117c9c isn't here"
-if git cat-file -e "$certified^{commit}" 2>/dev/null; then
+first=$s/self.elf from="itself, as commit ${certified::8} isn't here"
+if [[ -n $certifies ]]; then
 	first=$s/certified.elf from="the last certified ELF"
 	mkdir -p "$s/certified"
 	git archive "$certified" | tar -C "$s/certified" -xf -

@@ -1,0 +1,9 @@
+import "rooted.mm0";
+import "picks.mm0";
+--| The roots `Z` at the end of a collection, by the names of the ghost before it, are roots `z` by those after it
+theorem cgr_rootsNew (W L F I V A X Z R: class) {z: set}:
+  $ (cgc_sent W L F X Z R /\ cgc_fills Z R) /\ (cgf_heap F I V /\ cgc_addrs V A) ->
+    E. z (cgf_slots F Z z /\ (cgc_sent W L A X z R /\ cgc_fills z R)) $;
+theorem cgr_rootedNew (F I V Z Y J K E G: class): $ (cgf_heap F I V /\ cgf_slots F Z Y) /\ (cgf_env F E G /\ cgr_rooted Z J K E) ->
+  cgr_rooted Y J K G $;
+theorem cgr_othersNew (L A F B E G H: class): $ cgr_shown L A E H /\ cgf_env F E G -> cgr_others L B G H $;

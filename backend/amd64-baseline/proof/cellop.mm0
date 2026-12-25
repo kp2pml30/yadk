@@ -6,10 +6,10 @@ def abl_rcAt (V P O J A: class): wff = $ (a64_at V P u1 O /\ cpu_two V P u2 mz J
   ((a64_at V P (Tb1 u1) cpu_x25 /\ (cpu_four V P u4 /\ cpu_d4 V P u4 = A)) /\ (paLT A u80000000 /\ (pNat O /\ (pNat J /\ pNat A)))) $;
 theorem abl_rcIs (V P O J A: class): $ abl_rcAt V P O J A -> cpu_cellAt V P O J A $;
 theorem abl_rcOnly (V P O J A C D B: class): $ abl_rcAt V P O J A /\ cpu_cellAt V P C D B -> (C = O /\ D = J) /\ B = A $;
---| An op of `cpu_quadOp` on the word `Y` there, and the store of `J`
+--| An op of `cpu_quadOp` on the word `Y` there, and the store of `J`, both outside of the code
 theorem abl_goLoad (G: wff) (N X W O J A Y: class) (p r k: set) {s s3: set} (hw: $ G -> abl_atCode N W p k $)
-  (hc: $ G -> abl_rcAt W p O J A /\ abl_quad O $) (hy: $ G -> xSet Y /\ mem_raw_loadRel k A u8 Y $) (hs: $ G -> E. s3 cpu_quadOp r s3 O J Y $)
+  (hc: $ G -> abl_rcAt W p O J A /\ abl_quad O $) (hy: $ G -> xSet Y /\ mem_raw_loadRel (elf_data k N) A u8 Y $) (hs: $ G -> E. s3 cpu_quadOp r s3 O J Y $)
   (hx: $ G /\ cpu_quadOp r s O J Y -> abl_go N X (pAdd p u8) s k $): $ G -> abl_go N X p r k $;
 theorem abl_goStore (G: wff) (N X W J A: class) (p r k: set) {m m3: set} (hw: $ G -> abl_atCode N W p k $)
-  (hc: $ G -> abl_rcAt W p cpu_x89 J A $) (hs: $ G -> E. m3 (mem_raw_storeRel k A u8 (x_reg r J) m3 /\ elf_image m3 N = W) $)
+  (hc: $ G -> abl_rcAt W p cpu_x89 J A $) (hs: $ G -> E. m3 mem_raw_storeRel (elf_data k N) A u8 (x_reg r J) m3 $)
   (hx: $ G /\ (mem_raw_storeRel k A u8 (x_reg r J) m /\ elf_image m N = W) -> abl_go N X (pAdd p u8) r m $): $ G -> abl_go N X p r k $;

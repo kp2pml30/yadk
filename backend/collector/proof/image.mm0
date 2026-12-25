@@ -1,0 +1,7 @@
+import "kept.mm0";
+--| `R` gives each name 1 thing at most
+def cgc_one (R: class) (.w .d .e: set): wff = $ A. w A. d A. e (pr w d e. R -> pr w e e. R -> d = e) $;
+--| What `R` gives to the names on the right of the pairs of a set
+def cgc_image (M R: class) (.w .e .v: set): class = $ relationClass w e (E. v (pr v w e. M /\ pr w e e. R)) $;
+theorem cgc_imageAt (M R: class) (w e: set) {v: set}: $ pr w e e. cgc_image M R <-> E. v (pr v w e. M /\ pr w e e. R) $;
+theorem cgc_imageSet (R: class) (m: set) {s: set}: $ cgc_one R -> E. s s = cgc_image m R $;

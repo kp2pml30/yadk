@@ -1,0 +1,20 @@
+import "state.mm0";
+--| The memory of the output at the first block of the program: a part is the arena, from `P` to `Q`, and the rest is the ghost's
+def cgp_arena (M L C S P Q: class) (.e: set): wff = $
+  E. e (obl_store M e obl_void L obl_nowhere P Q /\ cgm_extra e L C S obl_nowhere obl_void P Q) $;
+--| All is the ghost's: so it is if `mmap` is refused, or gives memory below the words of blocks
+theorem cgp_noArena (L C S: class) (m: set): $ obl_under m /\ cgc_low L obl_void C -> cgp_arena m L C S mz mz $;
+--| `N` has the `2^16 + 2 S` octets from `R` on, all 0. The halves start at `O` and `T`; of the first one `G` octets are free, and
+--| `K` come after the word at their end `Q`
+def cgp_fresh (R S G K O T Q N: class): wff = $
+  ((((pNat R /\ pNat S) /\ (pNat G /\ pNat K)) /\ (pNat O /\ (pNat T /\ pNat Q))) /\
+    ((O = pAdd R u10000 /\ (T = pAdd O S /\ Q = pAdd O G)) /\
+      (pAdd (pAdd G u8) K = S /\ ~ paLT u800000000000 (pAdd R (pAdd u10000 (pMul u2 S)))))) /\
+  N = seq_write mz R (seq_rep mz (pAdd u10000 (pMul u2 S))) (pAdd u10000 (pMul u2 S)) $;
+theorem cgp_freshUnder (R S G K O T Q N: class): $ cgp_fresh R S G K O T Q N -> obl_under N $;
+--| The start stores the address of the half in front of it, and that of the memory at the end of the free part
+theorem cgp_stores (R S G K O T Q: class) (n: set) {u m: set}: $ cgp_fresh R S G K O T Q n ->
+  E. u E. m (mem_raw_storeRel n R u8 O u /\ mem_raw_storeRel u Q u8 R m) $;
+theorem cgp_mapped (S G Q L C: class) (r k o t n u m: set) (hG: $ xSet G $):
+  $ cgp_fresh r S G k o t Q n /\ (~ paLT r C /\ cgc_low L obl_void C) ->
+    mem_raw_storeRel n r u8 o u /\ mem_raw_storeRel u Q u8 r m -> cgp_arena m L C S o Q $;
