@@ -1,0 +1,5 @@
+import "gets.mm0";
+import "../../amd64-baseline/proof/jumpargs.mm0";
+--| The operands that the code of a jump leaves are the arguments of the bottom's jump
+theorem bwd_argsOf (L G X W: class): $ ((sx_isList sxt_Nat X /\ bwd_pushed L (seq_cons (w32_val u40 (natv sx_Z)) mz) X W) /\ bwd_locals L G) /\ abl_typed G ->
+  bwd_args W G (sxd_from1 (sxd_nats X)) $;

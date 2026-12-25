@@ -1,0 +1,8 @@
+import "grows.mm0";
+import "grown.mm0";
+import "ends.mm0";
+--| `Q` pages more after `P`, no more than 2^16 in all
+theorem bwd_pagesMore (B P Q: class) {p: set}: $ (bytes_seq B (w32_len B) /\ w32_memPages B P) /\ (pNat Q /\ ~ paLT u10000 (pAdd P Q)) ->
+  E. p w32_memPages (w32_cat B (seq_rep mz (pMul Q u10000))) p $;
+--| A step from the memory.grow: the pages that the module has are octets that the bottom maps, or both fail
+theorem bwd_fromGrow (M P F: class) (a b: set): $ bwd_ofImage M P F /\ bwd_bodiesOk M P F -> bwd_atGrow P F a b -> bwd_stepOk M P F a b $;

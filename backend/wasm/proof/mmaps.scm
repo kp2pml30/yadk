@@ -129,7 +129,7 @@
 						(mpbird (Lsyl bwd_opWith (iand (Lsyl ,(pth 'anl 'anl 'anr 'anl) ,g) anr))
 							(Lsyl (obl_ybMmap hN) (iand (Lsyl ,(pth 'anl 'anl 'anr 'anr) ,g) (mpbird (Lsyl bwd_mmapC anlr) (Lsyl ,(pth 'anr 'anl) ,g)))))
 						(La1i (xPairNe ,bv-set))))))))))
-		(theorem F bwd_stateC ((N K G J class)) "N = K -> yb_state N G J = yb_state K G J" (proof (by congr)))
+		(theorem F bwd_memoryC ((N K G J class)) "N = K -> yb_state N G J = yb_state K G J" (proof (by congr)))
 		(theorem F bwd_leftC ((M K V N W class)) "N = W -> (linux_amd64_mmapRel M K V N <-> linux_amd64_mmapRel M K V W)" (proof (by congr)))
 		(define v-set `(Lsyl ws_natSet ,(pth 'anr 'anl 'anr 'anr 'anr 'anl)))
 		(theorem F bwd_behindSet ((A V J class) (n g set)) "ws_isSet V -> ws_isSet (yb_state n (yb_set g (natv A) (pr (yb_bv u40) V)) (sxd_term J))"
@@ -148,6 +148,6 @@
 					(Lsyl (bwd_mmapStep hN) (iand (iand ,(late 'anl 'anr) ,(late v-set)) (iand (mpbird (Lsyl bwd_leftC anlr) ,(late more 'anr 'anl)) anr)))
 					(Lsyl (!! bwd_aheadBy d q) (iand (iand ,(late more 'anr 'anr) ,(late there 'anr)) (iand
 						(Lsyl (!! bwd_bodyAt d) (iand ,(late 'anl 'anl 'anr) (iand
-							(iand (mEqTrd anr (Lsyl bwd_stateC anlr)) (iand ,(late mem 'anr) ,(late `(Lsyl bwd_namesSet ,v-set)))) ,(late there 'anl))))
+							(iand (mEqTrd anr (Lsyl bwd_memoryC anlr)) (iand ,(late mem 'anr) ,(late `(Lsyl bwd_namesSet ,v-set)))) ,(late there 'anl))))
 						(!! iald q ,(late `(Lsyl bwd_growBack (iand ,word (iand (iand ,(pth mem 'anl) ,bits) ,(pth more 'anl)))))))))))))))
 	))

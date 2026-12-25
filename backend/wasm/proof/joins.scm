@@ -34,11 +34,11 @@
 				(!! iald a hb))))
 
 		(theorem F bwd_memSet ((X T class) (bound x set)) "X e. T -> ws_isSet X" '(!! eximi x anl))
-		(theorem F bwd_inC ((X Y T class)) "X = Y -> (X e. T <-> Y e. T)" (proof (by congr)))
+		(theorem F bwd_memberC ((X Y T class)) "X = Y -> (X e. T <-> Y e. T)" (proof (by congr)))
 		(theorem F bwd_someIn ((T O class) (bound x set)) "sx_isOption T (sx_Some O) -> ws_isSet O"
 			`(Lsyl (!! bwd_memSet x) (Lsyl (ax_mp tru (eord
 				(La1i (sylc absurd (La1i ,(sx-sym-ne 'None 'Some)) ,(tr (sym '(La1i sx_headNode)) '(Lsyl sx_headEq (opsSym Lid)) '(La1i sx_headNode))))
-				(La1i (Lsyl (bi1i (ax_mp sx_arg1Node bwd_inC)) anr)))) sx_isOptionInv)))
+				(La1i (Lsyl (bi1i (ax_mp sx_arg1Node bwd_memberC)) anr)))) sx_isOptionInv)))
 		(theorem F bwd_imageC ((X Y T class)) "X = Y -> (sx_isOption T X <-> sx_isOption T Y)" (proof (by congr)))
 		(theorem F bwd_ofImageIs ((M P F class) (bound o set))
 			#"bwd_ofImage M P F <-> (sx_isList sxt_BBlock P /\ (M = nat_inc (bw_most P) /\ F = bw_compile P)) /\ E. o bw_image P = sx_Some o" 'biid)

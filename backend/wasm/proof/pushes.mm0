@@ -1,0 +1,6 @@
+import "../../amd64-baseline/proof/natlists.mm0";
+import "starts.mm0";
+--| The operands `W` are `V` with the values of the names `X` in the locals `L` on top, the last name's highest
+def bwd_pushed (L V X W: class) (.i .v .j .y .w: set): wff = $ (w32_typed W (seq_rep u40 (w32_len W)) /\ w32_len W = pAdd (w32_len V) (natv (list_len X))) /\
+  (A. i A. v (w32_hasAt (w32_rev V) i v -> w32_hasAt (w32_rev W) i v) /\
+    A. j A. y (pr j y e. sxd_nats X -> E. w (w32_hasAt L y w /\ w32_hasAt (w32_rev W) (pAdd (w32_len V) j) w))) $;
