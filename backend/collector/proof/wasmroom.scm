@@ -1,0 +1,26 @@
+# The room that the compiler takes on WASM
+(define-library (backend collector proof wasmroom)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (bootstrap sx-compiler decode bridge) sxb-natv sxb-isnat)
+		(backend object proof tac)
+		(prefix (only (backend collector proof correct) F) backend/collector/proof/correct:))
+	(export F)
+	(begin
+		(define F (unit "backend/collector/proof/wasmroom"))
+		(import-unit F backend/collector/proof/correct:F)
+		(define (digits n) (if (= n 0) "sx_Z" (str "(" (if (even? n) "sx_B0" "sx_B1") " " (digits (quotient n 2)) ")")))
+		(define words (expt 2 20))
+		(define room (list words #x7FE00000 #x4000000 1))
+		(def F cgc_wasm () class (str "sx_room" (foldr (λ (n r) (str " " (digits n) r)) "" room)))
+		(theorem F pub cgc_wasmRoom () "sx_isRoom cgc_wasm" (fold (λ (p n) `(ax_mp ,(sxb-isnat n) ,p)) 'sx_isRoom_room room))
+		(theorem F cgwLowC ((A B P T class)) "A = B -> (refines (yb_lowTraces A P) T <-> refines (yb_lowTraces B P) T)" '(:steps (by congr)))
+		(theorem F cgwLower ((P B class) (bound l set))
+			#"sx_isList sxt_OBlock P /\ cg_program cgc_wasm P = sx_Some B -> sx_isList sxt_BBlock B /\ refines (yb_lowTraces u100000 (sxd_prog B)) (yo_traces (yod_prog P))"
+			(let ((lowered '(sylc (!! cgc_lower l) (iand (La1i cgc_wasmRoom) anl) anr)))
+				`(iand ,(pth lowered 'anl 'anl) (mpbid (Lsyl cgwLowC ,(sxb-natv words)) ,(snd lowered)))))
+		(theorem F pub cgc_lowerWasm ((P B class))
+			#"sx_isList sxt_OBlock P /\ cg_program cgc_wasm P = sx_Some B -> sx_isList sxt_BBlock B /\ refines (yb_lowTraces u100000 (sxd_prog B)) (yo_traces (yod_prog P))"
+			(named '(!! cgwLower l)))
+))
