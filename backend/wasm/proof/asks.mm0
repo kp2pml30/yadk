@@ -1,0 +1,17 @@
+import "cells.mm0";
+import "fours.mm0";
+import "counted.mm0";
+--| The memory with the descriptor of the only buffer at address 0: `I` octets from address `H`
+def bwd_asked (B H I: class): class = $ seq_write (seq_write B mz (mem_raw_le u4 H) u4) u4 (mem_raw_le u4 I) u4 $;
+theorem bwd_askedMem (B M H I: class): $ bwd_mem B M /\ (yb_bits u20 H /\ yb_bits u20 I) ->
+  bwd_mem (bwd_asked B H I) M /\ (wp1_word (bwd_asked B H I) mz H /\ wp1_word (bwd_asked B H I) u4 I) $;
+--| The name `Y` has the value `A`, and `Z` is its low 32 bits
+def bwd_lowOf (L Y A Z: class): wff = $ (sx_isNat Y /\ w32_numAt L (natv Y) u40 A) /\ (yb_bits u20 Z /\ paRem A (pow2 u20) Z) $;
+--| The code of fd_read and fd_write up to the call: function `D` of the module, the import of `Q`
+theorem bwd_ioDoes (M F X B N I D Q Y A E P C H J S K L R: class) (z: set): $
+  (((sx_isNat I /\ bwd_ins (sx_wCall I) = w32_call D) /\ bwd_host (bwd_module M F) D wp1_module Q (seq_rep u20 u4) (bytes_one u20)) /\
+    ((bwd_lowOf L Y A z /\ (bwd_lowOf L P C H /\ bwd_lowOf L E N J)) /\ bwd_mem B S)) /\
+  bwd_meets X (w32_pending (w32_importId D wp1_module Q) wp1_ioSig (bwd_fourArgs z) mz (w32_store (bwd_asked B H J) (bwd_table F) mz)
+    (w32_toCaller (bwd_code K) mz L R w32_afterRequest)) ->
+  bwd_does M F X B (bw_const32 sx_Z (bw_low P (sx_wThen (sx_wStore32 sx_Z) (bw_const32 sx_Z (bw_low E (sx_wThen (sx_wStore32 (sx_B0 (sx_B0 (sx_B1 sx_Z))))
+    (bw_low Y (bw_const32 sx_Z (bw_const32 (sx_B1 sx_Z) (bw_const32 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) (sx_wThen (sx_wCall I) K))))))))))) mz L R $;
