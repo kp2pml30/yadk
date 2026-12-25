@@ -10,6 +10,9 @@ facility used by the sampled runners, not necessarily every instruction in its f
 not an admission policy. O marks an optional optimization. In nondeterministic execution D fixes the allowed
 behaviors, not the choice of a host reply
 
+Of this document only the instructions of #ref{WG2.2} are a goal of the frontend for now, with ordinary WASM semantics and in
+1 mode. The rest says what else a replacement of the engine would need
+
 #index-sections
 
 #section{Scope And Evidence}

@@ -29,7 +29,7 @@ WASM to #doc-ref("yair/core") (F1, R3.1)
 		#item
 			#code{funcref}: index into the function table of the instance; #code{externref}: opaque
 			#code{(bv 64)} given by the host
-		#item: #code{v128}: later, #code{(bv 128)} and a #code{simd} dialect
+		#item: #code{v128}: #code{(bv 128)}, ops of a #code{simd} dialect
 
 #section{Instance State}
 	YAIR state is block parameters and memories only, so everything else of an instance lives in memories, except
@@ -117,9 +117,10 @@ WASM to #doc-ref("yair/core") (F1, R3.1)
 #section{Scope}
 	#list(indexed: #t)
 		#item
-			First: WASM 1.0, multi-value, sign extension, saturating truncation, bulk memory, multi-memory,
-			tail calls
-		#item: Later: SIMD, threads, exceptions, memory64
+			First: WASM 1.0 with its floats, multi-value, sign extension, saturating truncation, bulk memory, reference
+			types, tail calls, fixed SIMD and multi-memory. This has every instruction that GenVM takes, #doc-ref("frontend/wasm-genvm"),
+			with the semantics of the WASM specification
+		#item: Later: relaxed SIMD, threads, exceptions, memory64
 		#item: Not planned: GC, the Component Model; host components are a separate YAIR design
 
 #index-sections(#f)
