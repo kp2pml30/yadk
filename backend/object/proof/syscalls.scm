@@ -57,9 +57,9 @@
 			#"pNat A /\ mem_raw_writable M A K -> wasip1_readRel N F A K R X E -> E. y (wasip1_readRel M F A K R y E /\ (obl_split N M W -> obl_split X y W))"
 			(let ((asks (λ (p) `(iand (iand ,(pth (up 2) 'anr 'anl 'anl) ,(pth (up 2) 'anl 'anr)) ,p))) (none (at 2 1)))
 				(named `(exp (Lmpd (Lsyl anr anr) (eord
-					(exp ,(next-is '(La1i hM) (asks `(orld (iand ,(fst none) (iand anr ,(pth none 'anr 'anr)))))
+					,(elim '(e) (next-is '(La1i hM) (asks `(orld ,(ex '(e) `(iand ,(fst none) (iand anr ,(pth none 'anr 'anr))))))
 						(cons (pth (at 3 1) 'anr 'anl) 'anr)))
-					,(moved '(w s) (λ (p) (asks `(orrd ,p))))))))))
+					,(moved '(w s l) (λ (p) (asks `(orrd ,p))))))))))
 
 		# --Results
 		(define nat64 `(iani (iani ,(bkM-nat 64) ,(bkM-lt 0 64)) (ordIrrefl ,(bkM-nat 64))))
@@ -78,18 +78,20 @@
 				(eord (exp (sylc obl_countBits ,(up 3) anrl)) (exp (Lsyl obl_errorBits anrl)))))))))))
 		(theorem F pub obl_writeBits ((M F A K R E class)) #"yb_bits u40 K -> linux_amd64_writeRel M F A K R E -> yb_bits u40 R"
 			`(exp (Lmpd (Lsyl anr anrr) (eord (exp (sylc obl_countBits anll anr)) (exp (Lsyl obl_errorBits anr))))))
-		(theorem F obl_fdErrorBits ((R class)) #"wasip1_error R -> yb_bits u40 R"
-			(named `(Lsyl obl_ltBits (iand anl (Lmpd anr (!! opsElim e (exp
-				(sylc obl_errorLt (iand anll (iand ,(pth 'anr 'anl 'anl 'anl 'anr 'anl) ,(pth 'anr 'anl 'anl 'anr))) anrr))))))))
-		(theorem F obl_replyBits ((K S R class)) #"yb_bits u40 K -> wasip1_reply K S R -> yb_bits u40 R"
-			`(exp (Lmpd anr (eord
-				(exp (mpbird (Lsyl congr_yb_bits (iand ,same anrr)) (sylc obl_countBits anll anrl))) (exp (Lsyl obl_fdErrorBits anr))))))
+		(theorem F obl_fdErrorBits ((R X class)) #"wasip1_error R X -> yb_bits u40 R"
+			`(Lsyl obl_ltBits (iand anl
+				(sylc obl_errorLt (iand anl (iand ,(pth 'anr 'anl 'anl 'anl 'anr 'anl) ,(pth 'anr 'anl 'anl 'anr))) ,(pth 'anr 'anr)))))
+		(theorem F obl_eventCount ((D F W K S L class)) #"wp1_event D F W K S L -> linux_amd64_count K S" (pth 'anl 'anr))
+		(theorem F obl_replyBits ((K S L R E class)) #"yb_bits u40 K /\ linux_amd64_count K S -> wasip1_reply S L R E -> yb_bits u40 R"
+			(named `(exp (Lmpd anr (eord
+				(exp (mpbird (Lsyl congr_yb_bits (iand ,same anrl)) (sylc obl_countBits ,(pth 'anl 'anl 'anl) ,(pth 'anl 'anl 'anr))))
+				,(elim '(e) '(Lsyl obl_fdErrorBits anrl)))))))
 		(theorem F pub obl_fdReadBits ((M F A K R X E class)) #"yb_bits u40 K -> wasip1_readRel M F A K R X E -> yb_bits u40 R"
-			(named `(exp (Lmpd (Lsyl anr anr) (eord (exp (Lsyl obl_fdErrorBits anrl))
-				(!! opsElim w (!! opsElim s (exp (sylc obl_replyBits anll (Lsyl anrr anr))))))))))
+			(named `(exp (Lmpd (Lsyl anr anr) (eord ,(elim '(e) '(Lsyl obl_fdErrorBits anrl))
+				,(elim '(w s l) `(sylc obl_replyBits (iand anll (Lsyl obl_eventCount ,(pth 'anr 'anr 'anl))) ,(pth 'anr 'anr 'anr))))))))
 		(theorem F pub obl_fdWriteBits ((M F A K R E class)) #"yb_bits u40 K -> wasip1_writeRel M F A K R E -> yb_bits u40 R"
-			(named `(exp (Lmpd (Lsyl anr anr) (eord (exp (Lsyl obl_fdErrorBits anrl))
-				(!! opsElim s (exp (sylc obl_replyBits anll anrr))))))))
+			(named `(exp (Lmpd (Lsyl anr anr) (eord ,(elim '(e) '(Lsyl obl_fdErrorBits anrl))
+				,(elim '(s l) '(sylc obl_replyBits (iand anll (Lsyl obl_eventCount anrl)) anrr)))))))
 		(theorem F obl_mmapLt ((K R class)) #"(pNat K /\ pNat R) -> ~ paLT u800000000000 (pAdd R K) -> paLT R u10000000000000000" (proof (by lia :cert ((0 1)))))
 		(theorem F pub obl_mmapBits ((M K R X class)) #"yb_bits u40 K -> linux_amd64_mmapRel M K R X -> yb_bits u40 R"
 			(named `(exp (Lmpd anr (eord (exp (Lsyl obl_errorBits anrl))
