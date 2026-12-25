@@ -1,0 +1,14 @@
+import "mem.mm0";
+import "tails.mm0";
+import "whole.mm0";
+--| What the steps need of the module `bwd_module M F` within the limits of the checker: its memory
+theorem bwd_moduleMachine (M F B: class): $ bwv_small M F /\ bytes_seq B (w32_len B) -> bwd_machine (bwd_module M F) B (bwd_table F) mz $;
+--| Function `K` of `F`, with the code `C`, is function `K + 3`, where its type is number `J`
+theorem bwd_moduleDef (M F K J Z C P: class): $ ((bwv_small M F /\ pNat K) /\ (ws_isSet Z /\ ws_isSet C)) /\
+  (w32_hasAt (bwd_funcs F) K (w32_defined J Z C) /\ w32_hasAt (bwd_types (natv M)) J (w32_sig P mz)) ->
+    bwd_def (bwd_module M F) (pAdd wb_3 K) P J Z C $;
+--| It is entry `K + 1` of the table, for a call with its type
+theorem bwd_moduleEntry (M F K J Z C P N B H: class): $ (((bwv_small M F /\ pNat K) /\ (ws_isSet Z /\ ws_isSet C)) /\
+  (w32_hasAt (bwd_funcs F) K (w32_defined J Z C) /\ w32_hasAt (bwd_types (natv M)) J (w32_sig P mz))) /\
+    (w32_hasAt (bwd_types (natv M)) N (w32_sig P mz) /\ (ws_isSet B /\ ws_isSet H)) ->
+    bwd_entry (bwd_module M F) (w32_store B (bwd_table F) H) N (ms K) (pAdd wb_3 K) $;
