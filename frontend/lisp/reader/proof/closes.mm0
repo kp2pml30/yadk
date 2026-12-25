@@ -1,0 +1,4 @@
+import "moves.mm0";
+--| The open list `O` is complete, of the kind `W`, and is nothing's next one yet
+def lrn_shuts (M N B O E W: class): wff = $ (lrn_kept M N B mz O O /\ lrn_kept M N B (ms O) E E) /\
+  ((lrn_slot N B O mz W /\ lrn_stays M N B O u1) /\ lrn_slot N B O u2 mz) $;
