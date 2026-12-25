@@ -28,6 +28,7 @@ echo "expand: $count texts are refused with their lines: OK"
 
 [[ -z ${2:-} || -d $lower/frontend/lisp/lower ]] || fail "no frontend/lisp/lower in $lower"
 [[ -d $lower/frontend/lisp/lower ]] || { echo "expand: no frontend/lisp/lower in $lower, so no ELFs"; exit 0; }
+source frontend/lisp/tests/limited.sh
 # build NAME: programs/NAME.scm as $dir/NAME
 build() {
 	expand --called-lambdas "${library[@]}" "frontend/lisp/tests/programs/$1.scm" >"$dir/$1.core"
@@ -37,7 +38,7 @@ build() {
 # ends NAME STATUS OUT ERR: with stdin as its input
 ends() {
 	local got=0
-	timeout 60 "$dir/$1" >"$dir/out" 2>"$dir/err" || got=$?
+	limited "$dir/$1" >"$dir/out" 2>"$dir/err" || got=$?
 	[[ $got == "$2" && $(<"$dir/out") == "$3" && $(<"$dir/err") == "$4" ]] ||
 		fail "$1: exit $got, stdout $(head -c 2000 "$dir/out"), stderr $(head -c 300 "$dir/err")"
 }

@@ -11,26 +11,22 @@ export YA_ELAB WASMTIME YA_LISPC=${3:-$dir/none}
 note='^lispc: '
 [[ -z ${3:-} ]] || note='^$'
 fail() { echo "lispc: $*" >&2; exit 1; }
+source frontend/lisp/tests/limited.sh
+lispc() { timeout 300 cmd/lispc.sh "$@"; }
 
 # ends STATUS OUT ERR COMMAND ...: with stdin as its input
 ends() {
 	local got=0 status=$1 out=$2 err=$3
 	shift 3
-	timeout 300 "$@" >"$dir/out" 2>"$dir/err" || got=$?
+	"$@" >"$dir/out" 2>"$dir/err" || got=$?
 	[[ $got == "$status" && $(<"$dir/out") == "$out" && $(grep -v "$note" "$dir/err") == "$err" ]] ||
 		fail "$*: exit $got, stdout $(head -c 500 "$dir/out"), stderr $(head -c 500 "$dir/err")"
 }
 # collects COMMAND ...: programs/garbage.scm, in at most 512 MiB of real memory
 collects() {
-	local pid now got=0
-	"$@" >"$dir/out" 2>"$dir/err" </dev/null &
-	pid=$!
-	# an ended process has no VmHWM
-	while now=$(grep VmHWM "/proc/$pid/status" 2>/dev/null); do
-		((${now//[^0-9]/} <= 524288)) || { kill "$pid"; wait "$pid" || true; fail "$*: more than 512 MiB of memory"; }
-		sleep 0.05
-	done
-	wait "$pid" || got=$?
+	local got=0
+	limited_to 512M 60 "$@" >"$dir/out" 2>"$dir/err" </dev/null || got=$?
+	((got != 137)) || fail "$*: more than 512 MiB of memory"
 	[[ $got == 0 && $(<"$dir/out") == 'all is what it was' ]] || fail "$*: exit $got, $(head -c 300 "$dir/out" "$dir/err")"
 }
 queens=$'.Q....\n...Q..\n.....Q\nQ.....\n..Q...\n....Q.\n
@@ -39,10 +35,11 @@ queens=$'.Q....\n...Q..\n.....Q\nQ.....\n..Q...\n....Q.\n
 ....Q.\n..Q...\nQ.....\n.....Q\n...Q..\n.Q....\n
 4 solutions'
 for target in wasm amd64; do
-	run=() option=(--target "$target")
+	host=() option=(--target "$target")
 	# wasm is what it takes without the option
-	[[ $target == amd64 ]] || { run=("$WASMTIME"); option=(); }
-	for p in sort queens brackets; do ends 0 '' '' cmd/lispc.sh "example/lisp/$p.scm" "$dir/$p" "${option[@]}" </dev/null; done
+	[[ $target == amd64 ]] || { host=("$WASMTIME"); option=(); }
+	run=(limited "${host[@]}")
+	for p in sort queens brackets; do ends 0 '' '' lispc "example/lisp/$p.scm" "$dir/$p" "${option[@]}" </dev/null; done
 	[[ $target == amd64 ]] && for p in sort queens brackets; do [[ -x $dir/$p ]] || fail "$p is not executable"; done
 	LC_ALL=C sort frontend/lisp/expand/scope.scm >"$dir/sorted"
 	ends 0 "$(<"$dir/sorted")" '' "${run[@]}" "$dir/sort" <frontend/lisp/expand/scope.scm
@@ -54,14 +51,14 @@ for target in wasm amd64; do
 	ends 1 '' 'error: line 2: a ] that ends nothing' "${run[@]}" "$dir/brackets" <<<'(a
 		b]'
 	ends 1 '' 'error: line 1: no ) for it' "${run[@]}" "$dir/brackets" <<<'(a'
-	ends 0 '' '' cmd/lispc.sh frontend/lisp/tests/programs/garbage.scm "$dir/garbage" "${option[@]}" </dev/null
-	collects "${run[@]}" "$dir/garbage"
+	ends 0 '' '' lispc frontend/lisp/tests/programs/garbage.scm "$dir/garbage" "${option[@]}" </dev/null
+	collects "${host[@]}" "$dir/garbage"
 	echo "lispc: the programs for $target: OK"
 done
 
 # refused STATUS ERR ARG ...: and leaves what was in $dir/old
 echo old >"$dir/old"
-refused() { ends "$1" '' "$2" cmd/lispc.sh "${@:3}" </dev/null; [[ $(<"$dir/old") == old ]] || fail "$*: OUT is not the old one"; }
+refused() { ends "$1" '' "$2" lispc "${@:3}" </dev/null; [[ $(<"$dir/old") == old ]] || fail "$*: OUT is not the old one"; }
 usage='usage: lispc.sh IN.scm OUT [--target wasm|amd64], wasm if not given'
 printf '(define main\n\t(print x))\n' >"$dir/bad name.scm"
 refused 1 "error: $dir/bad name.scm:2: not bound: x" "$dir/bad name.scm" "$dir/old"

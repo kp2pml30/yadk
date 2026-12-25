@@ -9,6 +9,7 @@ self=${2:-$PWD}
 dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 fail() { echo "core-collector: $*" >&2; exit 1; }
+source frontend/lisp/tests/limited.sh
 [[ -z ${2:-} || -f $self/frontend/lisp/self/compile.scm ]] || fail "no frontend/lisp/self/compile.scm in $self"
 
 # built TEXT: as $dir/arena and as $dir/collector
@@ -23,7 +24,7 @@ built() {
 }
 # run ELF: its exit status, and in $dir/peak the most KiB of real memory that it had
 run() {
-	python3 -c 'if True:
+	limited_to 2G 60 python3 -c 'if True:
 		import resource, subprocess, sys
 		got = subprocess.run(sys.argv[1:2], stdin=subprocess.DEVNULL, timeout=60).returncode
 		open(sys.argv[2], "w").write(str(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss))
