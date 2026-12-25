@@ -8,7 +8,7 @@
 (define out-share 1024)
 (define out-share-large 4096)
 (define change-share 1024)
-(define change-share-large 4096)
+(define change-share-large 2048)
 (define branch-share 256)
 (define out-slack 956)
 (define change-slack 816)
