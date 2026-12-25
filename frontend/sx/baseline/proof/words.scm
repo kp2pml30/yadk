@@ -2,6 +2,7 @@
 (define-library (frontend sx baseline proof words)
 	(import (owl toplevel)
 		(core file)
+		(only (core form) assert-text)
 		(core mm1)
 		(only (logic nat peano logic cong) congr-lemmas)
 		(frontend sx baseline proof tac)
@@ -54,12 +55,16 @@
 		# a value of the case at a name known to have the value AT: its width and its word
 		(define (value-of at p)
 			(let ((q `(Lsyl (skvTyped ,BV ,V ,BV ,V) (iand ,at ,p)))) (list (snd (inj (num 0) V (num 0) V (fst q))) (snd q))))
-		(define (values2 k)
-			(renamed (zip cons '(a1 b1) (operands k))
-				(λ (lf rl eq)
-					(let ((x (value-of (pth (up 3) 'anl 'anl) (lf '(yb_at G a1 (yb_bv w1) x1) (fst (at 3 2)))))
-							(y (value-of (pth (up 3) 'anl 'anr) (lf '(yb_at G b1 (yb_bv w1) y1) (snd (at 3 2))))))
-						(zip cons '(w1 x1 y1) (list (car x) (cadr x) (cadr y)))))))
+		# BOTH are the values of the operands
+		(define (values-by both)
+			(λ (k)
+				(renamed (zip cons '(a1 b1) (operands k))
+					(λ (lf rl eq)
+						(let ((x (value-of (pth (up 3) 'anl 'anl) (lf '(yb_at G a1 (yb_bv w1) x1) (fst both))))
+								(y (value-of (pth (up 3) 'anl 'anr) (lf '(yb_at G b1 (yb_bv w1) y1) (snd both)))))
+							(zip cons '(w1 x1 y1) (list (car x) (cadr x) (cadr y))))))))
+		(define values2 (values-by (at 3 2)))
+		(define values-wide (values-by (snd (at 3 2))))
 		# v = <bv N, Z> of the case's value, by the equalities of the width and of the word
 		(define (value-is n z) `(mEqTrd ,(fst (at 3 1)) ,(cong2 `(Lsyl xEq2 ,n) z)))
 		(define (value1 k)
@@ -132,7 +137,7 @@
 		(define (int-op-of arm width intro only)
 			`(!! skvIntOp v i n e mEqId
 				(iand anl (iand (La1i ,(pS `(xSetP ,(num 0) ,width) V))
-					(Lsyl (skvIntI ,width) (iand ,(pth 'anr 'anr 'anl) (,(if (= arm 2) 'orld 'orrd) ,intro)))))
+					(Lsyl (,(if (= arm 3) 'skvWideI 'skvIntI) ,width) (iand ,(pth 'anr 'anr 'anl) ,(case arm ((1) `(orrd ,intro)) ((2) `(orld ,intro)) (else intro))))))
 				(Lcom12 (Lsyl (Lcom12 ,only) (iand ,(pth 'anr 'anl 'anl) ,(snd 'anr))))))
 		(define (int-op arm intro only) (int-op-of arm V intro only))
 		(define at2-given `(iand (Lsyl skv_val ,(pth 'anr 'anl 'anl 'anl)) (Lsyl skv_val ,(pth 'anr 'anl 'anl 'anr))))
@@ -249,4 +254,37 @@
 			(at-names (append unary-names `((x ,(nat-of 'anr 'anl 'anr 'anl))))
 				'(and (and (xSet H) (xSet M)) (and (and (skv_is G a (pr (yb_bv w) x)) (and (pNat x) (not (paLT k w)))) (yb_bits k x)))
 				'(skv_op P (yb_zext k a) H M G (pr (yb_bv k) x) H M) '(!! skvZextS v i n e)))
+
+		# -- The ops of words of 32 and 64 bits
+
+		(define wides
+			'(("And" 11 yb_and abp_isAnd abp_andOne abp_wide2And) ("Or" 12 yb_or abp_isOr abp_orOne abp_wide2Or)
+				("Xor" 13 yb_xor abp_isXor abp_xorOne abp_wide2Xor) ("ShlBy" 14 yb_shlBy abp_isShl abp_shlOne abp_wide2ShlBy)
+				("LshrBy" 15 yb_lshrBy abp_isLshr abp_lshrOne abp_wide2LshrBy)))
+		(define (add u kind name binders stmt proof)
+			(put u 'decls (cons (list 'theorem name kind (assert-text "theorem" name binders stmt) (cons proof binders)) (get u 'decls '()))))
+		(define (wide-rel rel w x y z) (str "(yb_wide " w " /\\ " rel " " w " " x " " y " " z ")"))
+		(define (name a b) (string->symbol (str a b)))
+		(define z1-bits (λ (n) `(iand ,(fst known-bits) (iand ,z1-nat (mpbid (Lsyl abpD_ltPowC ,n) ,(pth (at 3 1) 'anr 'anr 'anr))))))
+		(theorem F skvWideI ((F G N class) (z set) (hN #"xSet N")) #"yb_bits N z /\ yb_wide2 F G N z -> yb_int F G (pr (yb_bv N) z)"
+			(put-names '() `((n1 hN) (z1 ,V))
+				(λ (lf eq)
+					`(iand (iand ,(eq #f '(pr (yb_bv n1) z1)) ,(lf '(yb_bits n1 z1) 'anl)) (orld (orrd ,(lf '(yb_wide2 F G n1 z1) 'anr)))))))
+		(define F
+			(fold
+				(λ (u w)
+					(apply
+						(λ (n tag op rel one intro)
+							(let* ((e (name (str "skv" n) "E")) (s (name (str "skv" n) "S"))
+									(u (add u 'local e '((G class) (a b w x y z v set)) (fun2 (str op) "w" (wide-rel rel "w" "x" "y" "z"))
+											(outcome values-wide tag 'w1 `(,rel w1 x1 y1 z1)
+												(λ (n p) `(Lmpd ,(pth known 'anr 'anr) (Lmpd ,p (Lsyl ,one (iand ,(z1-bits n) ,known-bits))))))))
+									(u (add u 'local s '((P H M G class) (a b w x y z set) (bound v i n e set)) (op2 (str op) "w" (wide-rel rel "w" "x" "y" "z"))
+											(int-op 3 `(Lsyl ,intro (iand (iand ,at2-given ,(pth 'anr 'anr 'anr 'anl)) ,(pth 'anr 'anr 'anr 'anr))) e))))
+								(add u 'pub (name "skv_op" n) '((P H M G A B W X Y Z class) (hW #"xSet W"))
+									(str "(xSet H /\\ xSet M) /\\ (((skv_is G A (pr (yb_bv W) X) /\\ skv_is G B (pr (yb_bv W) Y)) /\\ (pNat X /\\ pNat Y)) /\\ (yb_bits W Z /\\ "
+										(wide-rel rel "W" "X" "Y" "Z") ")) -> skv_op P (" op " A B) H M G (pr (yb_bv W) Z) H M")
+									(public2 op 'w `(and (yb_wide w) (,rel w x y z)) `(!! ,s v i n e)))))
+						w))
+				F wides))
 ))
