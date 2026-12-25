@@ -15,7 +15,7 @@
 		(define (label k) (string-append "(w32_label (w32_sig mz mz) mz " k " mz)"))
 		(define after-set `(La1i ,(pS (set-of 'u2) Z)))
 
-		(theorem F bwd_codeEq ((A B class)) "A = B -> bwd_code A = bwd_code B" (proof (by congr)))
+		(theorem F bwd_codeOf ((A B class)) "A = B -> bwd_code A = bwd_code B" (proof (by congr)))
 		(theorem F bwd_ifSet ((A B class)) #"ws_isSet A /\ ws_isSet B -> ws_isSet (w32_if (w32_sig mz mz) A B)"
 			`(!! opsUse a anl (!! opsUse b (Lsyl anr anl) (!! opsUse s (La1i ,(pS (set-of 'u2) (set-of 'u4) (pS Z Z) V V))
 				(Lsyl (!! iex s) (mEqTrd anr ,(tuple-eq same same same (at 3 1) (at 3 2))))))))
@@ -58,7 +58,7 @@
 					(iand
 						(iand (mEqTrd (sylc bwd_codeFork ,u ,w) (La1i (!! sxb_oneCons i b j))) (iand (La1i bwd_vecNil) (iand ,(set-of-code u) ,(set-of-code w))))
 						(iand (iand (casesd ,(is zero w) ,(is more u)) ,(pth 'anl 'anr))
-							(iand (Lsyl (imim2i bwd_codeEq) ,zero) (Lsyl (imim2i bwd_codeEq) ,more))))
+							(iand (Lsyl (imim2i bwd_codeOf) ,zero) (Lsyl (imim2i bwd_codeOf) ,more))))
 					,(pth 'anr 'anr)))))
 		(theorem F pub bwd_doesIf ((M F X B P Q K D L R S class))
 			(string-append #"((((sx_isList sxt_WIns P /\ sx_isList sxt_WIns Q) /\ sx_isWCode K) /\ (sx_isWCode D /\ yb_bits u20 S)) /\ "
