@@ -87,8 +87,12 @@ platform is proven to provide them. A direction; the contracts are not written a
 			absolute one, so that platform confines no program
 		#item: On a directory: open a file or a directory, remove a file, make and remove a directory, rename
 		#item
-			An open file is a source or a sink (#ref{YT3}) that can also be synced and closed. An open directory
-			can be listed and closed
+			An open file is a source or a sink (#ref{YT3}) that can also be synced, sought and closed. An open
+			directory can be listed and closed
+		#item
+			Seek takes an offset, which may be negative, from the start, the current position or the end, and gives
+			the new position, so the size of a file is a seek to its end. What has no position, as a pipe, gives an error. A
+			file opened to append is written at its end wherever it was sought
 
 #section(n: 4){Layers}
 	#code(lang: "plain")
