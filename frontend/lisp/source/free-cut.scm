@@ -320,6 +320,7 @@
 			(proof (by decide lfcK lfcS lfcTo (through lfcOfMarked lfcEmptied) (same lfcKC lfcSC lfcToC))))
 		# S comes to V, and V with K behind is a state of the run z
 		(def F local lfcHere ((k s z v set) (dummy w set)) wff #"io_chain s lfrFree v /\ E. w (w es. z /\ lfcS k v w)")
+		(theorem F lfcChain ((k s z v set)) #"lfcHere k s z v -> io_chain s lfrFree v" (with-dummies (d1) 'anl))
 		(theorem F lfcHereC ((k s z a b set) (bound w set)) #"a =s b -> (lfcHere k s z a <-> lfcHere k s z b)"
 			`(aneqd ioRC (!! exeqd w (aneq2d (Lsyl lfcSC (iand ,refl (iand (Lsyl (bi2i mSetEq) Lid) ,refl)))))))
 		(def F local lfcSoFar ((k s z set) (dummy v set)) class #"{v | lfcHere k s z v}")
@@ -334,8 +335,11 @@
 								(open `(Lsyl lfcStep (iand (iand ,(snd (at 2 1)) ,(snd (snd (up 2)))) (iand ,free (Lsyl lfcAlive (iand ,(fst (up 2)) (iand ,(fst 'anr) ,free))))))
 									(list '(x1)
 										(let ((edge `(Lsyl (bi2i lfrFreeAt) ,(fst 'anr))))
-											`(Lsyl (!! iex x1) (iand (Lsyl (bi2i (!! lfcSoFarAt a b c)) (iand (Lsyl ioRS (iand ,(fst (fst (snd (up 3)))) ,edge))
+											`(Lsyl (!! iex x1) (iand (Lsyl (bi2i (!! lfcSoFarAt a b c)) (iand (Lsyl ioRS (iand (Lsyl lfcChain ,(fst (snd (up 3)))) ,edge))
 															,(ex '(y1) `(iand ,(fst (at 3 2)) ,(snd 'anr))))) ,edge)))))))))))
+		(def F local lfcOnRun ((x set) (dummy z set)) wff #"E. z (x es. z /\ run_on lfrFree z)")
+		(theorem F lfcOutOn ((x set)) #"run_endless lfrFree x -> lfcOnRun x" 'Lid)
+		(theorem F lfcToOn ((x set) (bound z set)) #"x es. z /\ run_on lfrFree z -> run_endless lfrFree x" '(!! iex z))
 		# S gives the value a, and K goes on with it without an end
 		(def F local lfcAfter ((k s set) (dummy a v w set)) wff
 			#"E. a E. v E. w ((io_chain s lfrFree v /\ v = lm_rt a mz) /\ (w = lm_rt a k /\ run_endless lfrFree w))")
@@ -348,21 +352,30 @@
 							(open (snd (at 2 1))
 								(list '(a1)
 									(ex '(a1 v1 w1)
-										`(iand (iand ,(fst (fst (at 3 1))) anr)
-											(iand (Lsyl lfcAtEnd (iand (iand (La1i lfcOfTo) ,(snd (at 3 2))) anr)) (Lsyl (!! iex z) (iand ,(fst (at 3 2)) ,(fst (up 3))))))))))))))
+										`(iand (iand (Lsyl lfcChain ,(fst (at 3 1))) anr)
+											(iand (Lsyl lfcAtEnd (iand (iand (La1i lfcOfTo) ,(snd (at 3 2))) anr)) (Lsyl (!! lfcToOn z) (iand ,(fst (at 3 2)) ,(fst (up 3))))))))))))))
 		(theorem F lfcStart ((k s t z set)) #"t es. z /\ lfcS k s t -> lfcHere k s z s"
 			`(iand (La1i (ax_mp mEqId ioR0)) (!! xPut w1 xSetS (iand (mpbird (Lsyl elemEq (Lsyl (bi1i mSetEq) anr)) ,(fst (up 1)))
 						(mpbird (Lsyl lfcSC (iand ,refl (iand ,refl anr))) ,(snd (up 1)))))))
 		(theorem F lfcNotBoth ((a b wff)) #"~ (a /\ b) /\ a -> ~ b" '(sylc con3 (Lsyl ian anr) anl))
 		(theorem F lfcCut ((k s t set) (bound a b c set)) #"lfcS k s t /\ run_endless lfrFree t -> run_endless lfrFree s \/ lfcAfter k s"
-			(open 'anr
+			(open '(Lsyl lfcOutOn anr)
 				(list '(z1)
-					(cases* '(La1i (! em (lfcGaveIt (cv k) (cv s) (cv z1))))
+					(cases* '(La1i (! em (lfcGaveIt k s z1)))
 						`(orrd (Lsyl (!! lfcThen z1) (iand ,(snd (at 2 1)) anr)))
 						`(orld (Lsyl (!! run_endlessIn v1 x1)
 								(iand (Lsyl (bi2i (!! lfcSoFarAt a b c)) (Lsyl lfcStart (iand ,(fst (at 2 1)) ,(fst (up 2)))))
 									(!! iald v1 (exp
-										(Lsyl lfcGoes (iand ,(snd (at 3 1))
+										(Lsyl (!! lfcGoes a b c) (iand ,(snd (at 3 1))
 											,(note '(Lsyl (bi1i (!! lfcSoFarAt a b c)) anr)
 												`(iand anr (Lsyl lfcNotBoth (iand (sylc con3 (La1i (!! iex v1)) ,(at 4 2)) anr)))))))))))))))
+		(theorem F lfcOnC ((x y set)) #"x =s y -> (run_endless lfrFree x <-> run_endless lfrFree y)" (with-dummies (d1 d2) '(!! exeqd z (aneq1d elemEq))))
+		# So where the relation of free-relation.scm has a suspension, an endless run of it before K is one of K after its value
+		(theorem F lfcGives ((e g k s t set)) #"(lfrStops e g /\ (s = lm_ev e g mz /\ t = lm_ev e g k)) /\ run_endless lfrFree t -> lfcAfter k s"
+			(let ((is-s (fst (snd 'anl))) (is-t (snd (snd 'anl))))
+				(cases*
+					`(Lsyl (!! lfcCut a b c)
+						(iand (mpbird (Lsyl lfcSC (iand ,refl (iand ,is-s ,is-t))) (Lsyl lfcMkEv (iand ,(all-sets '(e g 0 k k)) (La1i lfcInEmpty)))) anr))
+					`(sylc absurd ,(inst '(s1) '(s) (fst (fst (up 1))) (λ (p) `(mpbid (Lsyl noteq (Lsyl lfcOnC (Lsyl (bi1i mSetEq) anr))) (Lmpd ,(tr 'anr (downs 2 is-s)) ,p)))) anr)
+					'anr)))
 	))
