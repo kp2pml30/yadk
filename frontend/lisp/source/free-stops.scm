@@ -24,7 +24,7 @@
 		(theorem F lfqWaited ((s z t set)) (str "lfqWaits /\\ (" (same 6 's 'z) " /\\ lfmActs z) -> ~ lfcMoves s t")
 			(inst '(s1 z1 t1) '(s z t) 'anl (λ (p) `(Lmpd ,(snd (up 3)) (mpbid (Lsyl lfqWaitC (iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3)))) ,p)))))
 		(def F local lfqLooked ((S T class) (dummy e g v set)) wff #"E. e E. g E. v lf_looks (lf_sus e g) v S T")
-		(def F local lfqLook ((z set) (dummy s t set)) class (str "relationClass s t ((" (same 6 's 'z) " /\\ " (same 6 't 'z) ") /\\ lfqLooked s t)"))
+		(def F local lfqLook ((Z class) (dummy s t set)) class (str "relationClass s t ((" (same 6 's 'Z) " /\\ " (same 6 't 'Z) ") /\\ lfqLooked s t)"))
 		(theorem F lfqLookedC ((S T A B class)) #"S = A /\ T = B -> (lfqLooked S T <-> lfqLooked A B)" (proof (by congr)))
 		(theorem F lfqLookAt ((z s t set)) (str "iterEdge s t (lfqLook z) <-> (" (same 6 's 'z) " /\\ " (same 6 't 'z) ") /\\ lfqLooked s t")
 			`(!! relationAt a b (exp (aneqd (aneqd ,(same-on (eqs 'anl) refl) ,(same-on (eqs 'anr) refl)) (Lsyl lfqLookedC (iand ,(eqs 'anl) ,(eqs 'anr)))))))
@@ -158,4 +158,133 @@
 																(Lsyl lfpFineRest (iand (Lsyl lfqFineTo (iand (Lsyl lfrRight6 (Lsyl lfrRightAll ,(related 5))) anr)) ,(fst (snd (at 5 4)))))))
 														(iand ,(snd (fst (fst (at 5 1)))) ,(fst (snd (at 5 4))))))
 												(endless 5))))))))))
+		# a look: the state that looked goes on without an end, with a head form in 1 place more
+		(def F local lfqNext ((z s set) (dummy w set)) wff (str "E. w ((" (same 6 'w 'z) " /\\ lfqLooked s w) /\\ run_endless lfmFree w)"))
+		(theorem F lfqAsking ((s t z set)) (case-of "lfcAsks s t" "lfqNext z s")
+			(open (step 0)
+				(list '(c g u0)
+					`(!! opsUse k (La1i ,(tset '((8 (12 c . g) . s) . 0))) (!! opsUse x (La1i ,(tset '(0 c g . 0))) (!! opsUse r (La1i ,(tset '(12 c . g))) (!! opsUse n (La1i ,(num-set 0))
+						,(note `(Lsyl lfpEvAt (iand ,(at 5 3) ,(tr (snd (at 5 1)) `(sylc xPairEq ,refl (sylc xPairEq ,refl (sylc xPairEq ,refl ,(sym (at 5 2))))))))
+							(cases* `(Lsyl lfmCut (iand anr ,(endless 6)))
+								(open `(Lsyl lfpPlaced (iand ,(snd (right 7)) (iand ,(related 7)
+												(mpbird (Lsyl lfcLooksC (iand ,(at 7 4) (iand ,(at 7 5) (iand ,refl ,refl)))) ,(fst (at 7 1))))))
+									(list '(u3)
+										`(sylc absurd (Lsyl lfqStopped (iand (Lsyl lfqLikeStops (Lsyl lfrOfSus (mpbid ,(same-on (at 8 4) refl) ,(fst 'anr)))) ,(at 8 3))) ,(at 8 7))))
+								(open '(Lsyl lfqLeft anr)
+									(list '(w b c1 u1)
+										(open `(Lsyl lfpTold (iand (iand
+														,(tr (snd (fst (fst 'anr))) `(sylc xPairEq ,refl (sylc xPairEq ,refl ,(tr (at 8 2) `(sylc xPairEq (sylc xPairEq ,refl (sylc xPairEq ,(sym (at 8 4)) ,refl)) ,refl)))))
+														,(fst (fst (snd 'anr)))) ,(snd (fst (snd 'anr)))))
+											(list '(u2)
+												(open `(Lsyl lfpPlaced (iand ,(snd (right 9)) (iand ,(related 9) ,(snd 'anr))))
+													(list '(u3)
+														(ex '(w)
+															`(iand
+																(iand
+																	(Lmpd
+																		(Lsyl lfpOnes (iand ,(fst (at 10 9))
+																			(Lsyl lfqValue (iand
+																				(iand ,(right 10) (iand (Lsyl lfrOfSus (mpbid ,(same-on (at 10 4) refl) ,(fst 'anr))) ,(at 10 3)))
+																				(iand ,(fst (fst (fst (at 10 8)))) ,(snd (fst (at 10 8))))))))
+																		,(snd 'anr))
+																	,(ex '(c g u2) `(mpbid (Lsyl lfcLooksC (iand ,(at 10 4) (iand ,refl (iand ,refl ,refl)))) ,(snd (at 10 9)))))
+																,(snd (snd (at 10 8))))))))))))))))))))
+
+		# a suspension that was given back: S is then a state with its value, whose next step is no such evaluation
+		(def F local lfqWoken ((z set) (dummy y w set)) wff
+			(str "E. y E. w ((" (same 6 'y 'z) " /\\ (iterEdge y w lfmFree /\\ ~ lfcWakes y w)) /\\ run_endless lfmFree w)"))
+		(theorem F lfqWaking ((s t z set)) (case-of "lfcWakes s t" "lfqWoken z")
+			(open `(Lsyl lfpWakeOf (iand ,(related 0) ,(step 0)))
+				(list '(c g k u l)
+					`(!! opsUse x (La1i ,(tset '(0 c g . 0)))
+						,(note `(Lsyl lfpEvAt (iand anr ,(fst (fst (at 2 1)))))
+							(cases* `(Lsyl lfmCut (iand anr ,(endless 3)))
+								`(sylc absurd (Lsyl lfqStopped (iand (Lsyl lfqLikeStops ,(fst (snd (at 4 1)))) ,(at 4 2))) anr)
+								(open '(Lsyl lfqLeft anr)
+									(list '(w b c1 u1)
+										(note
+											`(Lsyl lfqValue (iand
+													(iand ,(right 5) (iand ,(fst (snd (at 5 1))) ,(at 5 2)))
+													(iand ,(fst (fst (fst 'anr))) ,(snd (fst 'anr)))))
+											(ex '(u1 w)
+												`(iand
+													(iand
+														(Lsyl lfpWoken (iand (iand anr ,(snd (snd (at 6 1)))) (iand ,(snd (fst (fst (at 6 5)))) ,(snd (fst (at 6 1))))))
+														,(fst (snd (at 6 5))))
+													,(snd (snd (at 6 5))))))))))))))
+
+		# -- Any step but that one leads down in the eager run, or to a look; and there are finitely many looks
+		(theorem F lfqStep ((s t z set)) (case-of "~ lfcWakes s t" "lfqMore z \\/ lfqNext z s")
+			(let ((as (λ (d x) `(iand ,(fst (up d)) (iand ,(edge d) ,x)))))
+				(cases* `(Lsyl lfpKinds (Lsyl anl (Lsyl (bi1i lfmFreeAt) ,(edge 0))))
+					`(orld (Lsyl lfqOwn ,(as 1 'anr)))
+					(cases* 'anr
+						(cases* 'anr
+							(cases* 'anr `(orld (Lsyl lfqPassing ,(as 4 'anr))) `(sylc absurd ,(step 4) anr))
+							`(orrd (Lsyl lfqAsking ,(as 3 'anr))))
+						(never `(Lsyl lfpNoTold (iand ,(related 2) anr)))))))
+		(def F local lfqWakes ((s set) (dummy t set)) wff #"E. t lfcWakes s t")
+		(theorem F lfqNoWakeAt ((s w t set)) #"lfqLooked s w /\ lfcWakes w t -> mz = u1" (proof (by decide lf_inCall lf_inArgs lf_inList)))
+		(def F local lfqStill ((z set) (dummy v set)) class (str "{v | (" (same 6 'v 'z) " /\\ run_endless lfmFree v) /\\ ~ lfqWakes v}"))
+		(theorem F lfqWakesC ((S T A B class)) #"S = A /\ T = B -> (lfcWakes S T <-> lfcWakes A B)" (proof (by congr)))
+		(theorem F lfqStillAt ((z v set) (bound a b set)) (str "v ec. lfqStill z <-> (" (same 6 'v 'z) " /\\ run_endless lfmFree v) /\\ ~ lfqWakes v")
+			`(!! lvBeta a b (aneqd (aneqd ,(same-on '(bi2i mSetEq) refl) lfpOnC) (noteqd (!! exeqd t (Lsyl lfqWakesC (iand (bi2i mSetEq) ,refl)))))))
+		(define still '(!! lfqStillAt a b))
+		(define known "(lfqGiven /\\ (lfmOk z /\\ ~ run_endless lfmEager z))")
+		(theorem F lfqToStill ((z s w set)) (str "(" (same 6 'w 'z) " /\\ lfqLooked s w) /\\ run_endless lfmFree w -> w ec. lfqStill z")
+			`(Lsyl (bi2i ,still) (iand (iand ,(fst 'anl) anr) (Lsyl inot (exp ,(open 'anr (list '(t) (never `(Lsyl lfqNoWakeAt (iand ,(snd (fst (up 2))) anr))))))))))
+		(theorem F lfqLooksOn ((z set)) (str known " /\\ ~ lfqMore z -> lfmAllFar (lfqLook z) (lfqStill z)")
+			`(!! iald c (exp ,(note `(Lsyl (bi1i ,still) anr)
+						(open `(Lsyl lfmRunNext ,(snd (fst 'anr)))
+							(list '(t)
+								(cases*
+									`(Lsyl lfqStep (iand (iand ,(fst (up 3)) (iand ,(fst (fst (at 3 2))) ,(snd 'anr)))
+											(iand ,(fst 'anr) (sylc con3 (exp ,(ex '(t) 'anr)) ,(snd (at 3 2))))))
+									`(sylc absurd ,(snd (up 4)) anr)
+									(open 'anr
+										(list '(w)
+											(ex '(w)
+												`(iand (Lsyl lfqToStill anr)
+													(Lsyl lfpFarOf (iand
+														(Lsyl (bi2i lfqLookAt) (iand (iand ,(fst (fst (at 5 2))) ,(fst (fst 'anr))) ,(snd (fst 'anr))))
+														(La1i (ax_mp mEqId ioR0)))))))))))))))
+		(theorem F lfqLookC ((Y Z class) (s set)) #"Y = Z -> (run_endless (lfqLook Y) s <-> run_endless (lfqLook Z) s)" (proof (by congr)))
+		(theorem F lfqLooksEnd ((s z set)) #"lfqGiven -> ~ run_endless (lfqLook z) s"
+			(inst '(s1 z1) '(s z) '(Lsyl anr anr)
+				(λ (p) `(sylc con3 (exp (mpbird (Lsyl lfqLookC ,(at 3 2)) (mpbird (Lsyl lfpOnC (Lsyl (bi1i mSetEq) ,(at 3 1))) anr))) ,p))))
+		(theorem F lfqStillNot ((z w set)) (str "(" known " /\\ ~ lfqMore z) /\\ w ec. lfqStill z -> mz = u1")
+			`(sylc absurd (Lsyl lfqLooksEnd ,(fst (fst 'anl))) (Lsyl lfmEndless (iand anr (Lsyl lfqLooksOn anl)))))
+		(theorem F lfqSettles ((s t z set)) (str "(" known " /\\ ~ lfqMore z) /\\ ((" (same 6 's 'z) " /\\ (iterEdge s t lfmFree /\\ ~ lfcWakes s t)) /\\ run_endless lfmFree t) -> mz = u1")
+			(cases* `(Lsyl lfqStep (iand (iand ,(fst 'anl) (iand ,(fst (fst 'anr)) ,(snd 'anr))) ,(snd (fst 'anr))))
+				(never `(sylc absurd ,(snd (fst (up 1))) anr))
+				(open 'anr (list '(w) `(Lsyl lfqStillNot (iand ,(fst (up 2)) (Lsyl lfqToStill anr)))))))
+		(theorem F lfqTrapped ((z set)) #"(lfqGiven /\ ~ run_endless lfmEager z) /\ lfqTrap z -> lfqMore z"
+			(cases* '(La1i (! em (lfqMore z)))
+				'anr
+				(note `(iand (iand ,(fst (fst (up 1))) (iand ,(fst (snd (up 1))) ,(snd (fst (up 1))))) anr)
+					(open (snd (snd (up 2)))
+						(list '(s)
+							(open `(Lsyl lfmRunNext ,(snd 'anr))
+								(list '(t)
+									(cases* '(La1i (! em (lfcWakes s t)))
+										(open `(Lsyl lfqWaking (iand (iand ,(fst (at 5 2)) (iand ,(fst (at 5 3)) ,(snd (at 5 4)))) (iand ,(fst (at 5 4)) anr)))
+											(list '(y w) (never `(Lsyl lfqSettles (iand ,(at 6 2) anr)))))
+										(never `(Lsyl lfqSettles (iand ,(at 5 2) (iand (iand ,(fst (at 5 3)) (iand ,(fst (at 5 4)) anr)) ,(snd (at 5 4))))))))))))))
+
+		# -- So where the eager run goes on well and ends, no run from a related state is endless
+		(def F local lfqTraps ((dummy v set)) class #"{v | ~ run_endless (lfmDown lfmEager) v /\ lfqTrap v}")
+		(theorem F lfqTrapAt ((v set) (bound a b set)) #"v ec. lfqTraps <-> ~ run_endless (lfmDown lfmEager) v /\ lfqTrap v" '(!! lvBeta a b (aneqd (noteqd lfpOnC) lfqTrapC)))
+		(define traps '(!! lfqTrapAt a b))
+		(theorem F lfqTrapsOn () #"lfqGiven -> lfmAllFar (lfmDown lfmEager) lfqTraps"
+			`(!! iald c (exp ,(note `(Lsyl (bi1i ,traps) anr)
+						(open `(Lsyl lfqTrapped (iand (iand ,(fst (up 1)) (sylc con3 (exp (Lsyl lfpDownRuns anr)) ,(fst 'anr))) ,(snd 'anr)))
+							(list '(w) (ex '(w) `(iand (Lsyl (bi2i ,traps) (iand (Lsyl lfpStays (iand ,(fst (at 2 1)) ,(fst 'anr))) ,(snd 'anr))) ,(fst 'anr)))))))))
+		(theorem F lfqEnds ((s z set))
+			(str "(lfqGiven /\\ (lfmOk z /\\ ~ run_endless lfmEager z)) /\\ " (same 6 's 'z) " -> ~ run_endless lfmFree s")
+			`(Lsyl inot (exp ,(note `(sylc con3 (exp (Lsyl lfmDescend (iand (La1i lfmEagerFrames) anr))) ,(snd (snd (fst (up 1)))))
+						`(sylc absurd anr (Lsyl lfmEndless (iand
+							(Lsyl (bi2i ,traps) (iand anr (iand ,(fst (snd (fst (up 2))))
+								(!! xPut s1 (! xSetS s) (iand (mpbird ,(same-on 'anr refl) ,(snd (up 3)))
+									(mpbird (Lsyl lfpOnC (Lsyl (bi1i mSetEq) anr)) ,(at 3 1)))))))
+							(Lsyl lfqTrapsOn ,(fst (fst (up 2)))))))))))
 	))
