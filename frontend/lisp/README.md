@@ -99,5 +99,5 @@ Besides those of the specification:
 
 - `define-library` and `import`
 - The expander can't compile itself yet: besides those 2 it needs `string->symbol` and `symbol->string`
-- Every compiled result of more than 30 bits gives up
+- Proofs for the compiled integers that aren't small (`lower/bigint.myair`), and for such constants in `lower/lower.scm`
 - The reader of `push/` refuses names with dots or octets outside of ASCII, which the expander lets through

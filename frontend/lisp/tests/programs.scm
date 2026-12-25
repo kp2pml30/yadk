@@ -1,7 +1,7 @@
 # Texts for lower.scm: what a program is made of, every error and every way to give up; and random ones
 (define-library (frontend lisp tests programs)
 	(import (owl toplevel) (only (frontend lisp source eval) calm) (only (frontend lisp tests random) mix random-texts))
-	(export ends outside swept refusals elves random-program)
+	(export ends outside swept elves random-program)
 	(begin
 		# -- The texts are written as data: `lambda` is `#lambda`, a constant other than a symbol needs no quote, and `#(N ...)` are octets
 
@@ -118,8 +118,8 @@
 				(map (λ (e) (list 'ended (shown e)))
 					'((+ 536870911 1) (+ 536870911 536870911) (- (- 0 536870911) 2) (- 0 -536870912) (* 32768 16384) (* -536870912 -1) (quotient -536870912 -1)
 						(- (+ 536870911 1) 1) 536870912 -536870913 (quotient (* 123456789 987654321) 987654321) (remainder (* 123456789 987654321) 10000)
-						(integer? 536870912) (eq? 536870912 536870912) (= 536870912 536870912) (< -536870913 -536870912) (cons 4294967296 '(1000000007 . -1000000007))))
-				(map (λ (e) (list 'ended (program e))) '((bytevector-u8-ref #(1 2) 4294967296) (list->bytevector '(4294967296)) (car 536870912) (536870912)))))
+						(integer? 536870912) (eq? 536870912 536870912) (= 536870912 536870912) (< -536870913 -536870912) (cons 4294967296 (cons 1000000007 -1000000007))))
+				(map (λ (e) (list 'ended (program e))) '('(1 (536870912)) 340282366920938463463374607431768211456 (bytevector-u8-ref #(1 2) 4294967296) (list->bytevector '(4294967296)) (car 536870912) (536870912)))))
 
 		# (END WORLD IN CHUNK FAIL TEXT): the world of eval.scm, and the same for yo-run. The 1st system call maps the buffer
 		(define (letters n) (map (λ (i) (+ 97 (modulo i 26))) (iota 0 1 n)))
@@ -148,9 +148,8 @@
 			(map program
 				'((then (send (cons 65 '(66))) (op 'write (inner "bc"))) (car 1) (letrec ((f (lambda (x) (if (null? x) (pure x) (g x)))) (g (lambda (y) (f (cdr y))))) (f '(1 "ab" a)))
 					((lambda (k) (k (k 5))) (lambda (x) (+ x 1))) (bind (op 'read 5) (lambda (r) (op 'write (car (cdr r))))))))
-		(define refusals (map program '(536870912 -536870913 '(1 (536870912)) 340282366920938463463374607431768211456)))
 
-		# as ELFs, in the order of lower.sh: cat, an error with its message, a loop, a give up; as much output as the buffer of the runtime
+		# as ELFs, in the order of lower.sh: cat, an error with its message, a loop, a large product; as much output as the buffer of the runtime
 		# holds, 1 octet more, and several times as much
 		(define elves
 			(append
@@ -161,7 +160,7 @@
 								(main (bind (op 'read 65536) cat)))))
 					(program '(then (send '(65 10)) (op 'fail "no such thing")))
 					(shown '((lambda (f) (cons (f 300000 0) (f 5 -5))) (letrec ((go (lambda (n a) (if (= n 0) a (go (- n 1) (+ a 1)))))) go)))
-					(program '(+ 536870911 1)))
+					(shown '(* 32768 -65536)))
 				(map (λ (n) (program `(send (grow ,n '())))) '(65536 65537 200000))))
 
 		(define text-of (random-texts (forms shows) '("0" "1" "-1" "2" "3" "10" "536870911" "-536870912")))
