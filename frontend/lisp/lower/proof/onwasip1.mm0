@@ -2,10 +2,10 @@ import "onlinux.mm0";
 import "fdsys.mm0";
 import "fdcalls.mm0";
 import "wasip1ops.mm0";
---| What 1 write may do on WASIp1: the host refuses it, with no call; or there is a call, and the program is told its result, or an
---| error whatever the result was
-def lz_wasip1Wrote (F B N R E: class) (.s: set): wff = $
-  wasip1_error R /\ E = mz \/ E. s (wp1_event u1 F B N s E /\ wasip1_reply N s R) $;
+--| What 1 write may do on WASIp1: the host refuses it; or it moves octets, and the program is told their count, or an error whatever
+--| the count was. Each is an event
+def lz_wasip1Wrote (F B N R E: class) (.s .l .e: set): wff = $
+  E. e (wasip1_error R e /\ E = w32_refusedEvent u1 F e) \/ E. s E. l (wp1_event u1 F B N s l /\ wasip1_reply s l R E) $;
 def lz_wasip1Writes (.x .f .b .n .r .e: set): class = $ {x | E. f E. b E. n E. r E. e (
   x = pr (pr f (pr b n)) (pr r e) /\ lz_wasip1Wrote f b n r e)} $;
 theorem lz_wasip1WritesAt (F: class) (b n r e: set) (hF: $ xSet F $):
