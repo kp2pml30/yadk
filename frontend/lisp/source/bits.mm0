@@ -1,0 +1,22 @@
+import "primitives.mm0";
+import "../../sx/source/example.mm0";
+import "../../../backend/amd64-bootstrap/proof/sim/signs.mm0";
+--| 2 integers have at most 1 result, and they have one, a count from 0 on
+theorem lp_bitsOnce (n x y v w: set): $ lp_bits n x y v /\ lp_bits n x y w -> v = w $;
+theorem lp_bitsSome (n x y: set) {v: set}: $ (lp_isInt x /\ lp_isInt y) /\ ((n = lp_band \/ n = lp_bior) \/ n = lp_bxor) ->
+  E. v (lp_isInt v /\ lp_bits n x y v) $;
+theorem lp_shiftSome (n x k: set) {v: set}: $ (lp_isInt x /\ finiteNat k) /\ (n = lp_shl \/ n = lp_shr) ->
+  E. v (lp_isInt v /\ lp_bits n x (lp_nat k) v) $;
+--| No count is negative, and all operands are integers
+theorem lp_shiftNeg (n x k v: set): $ n = lp_shl \/ n = lp_shr -> ~ lp_bits n x (lp_neg k) v $;
+theorem lp_bitsInts (n x y v: set): $ lp_bits n x y v -> (lp_isInt x /\ lp_isInt y) /\ lp_isInt v $;
+--| Shifted to the left and back; the bits of a shift to the right; the bits of `-1 - x`
+theorem lp_shiftBack (x y v: set): $ lp_bits lp_shl x y v -> lp_bits lp_shr v y x $;
+theorem lp_shrBit (x k v i: set): $ lp_bits lp_shr x (lp_nat k) v /\ finiteNat i -> (lp_bit v i <-> lp_bit x (pAdd i k)) $;
+theorem lp_notBit (x v i: set): $ lp_arith lp_sub (lp_neg mz) x v /\ finiteNat i -> (lp_bit v i <-> ~ lp_bit x i) $;
+--| -3 << 2 = -12, -7 >> 1 = -4, and -3 with 6: `band` 4, `bior` -1, `bxor` -5
+theorem lp_shlMinus: $ lp_bits lp_shl (lp_neg u2) (lp_nat u2) (lp_neg (Tb1 (Tb1 u2))) $;
+theorem lp_shrMinus: $ lp_bits lp_shr (lp_neg (Tb0 (Tb1 u1))) (lp_nat u1) (lp_neg (Tb1 u1)) $;
+theorem lp_bandMinus: $ lp_bits lp_band (lp_neg u2) (lp_nat (Tb0 (Tb1 u1))) (lp_nat u4) $;
+theorem lp_biorMinus: $ lp_bits lp_bior (lp_neg u2) (lp_nat (Tb0 (Tb1 u1))) (lp_neg mz) $;
+theorem lp_bxorMinus: $ lp_bits lp_bxor (lp_neg u2) (lp_nat (Tb0 (Tb1 u1))) (lp_neg u4) $;
