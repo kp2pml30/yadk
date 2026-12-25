@@ -41,9 +41,8 @@ at fae981bae14809d91f9bc2d63852d461f331d161][abi].
   errors. Only a count fitting u32 can produce ABI success. The model does
   not emulate implementation-specific overflow or syscall limits.
 - Writes gather from pre-call memory. Reads scatter a joined vector in list
-  order (later entries win); only the first R octets are known on a count R,
-  none on Linux error. The event reports that prefix or empty error data,
-  not the final contents of possibly overlapping buffers. Each descriptor
+  order (later entries win); only the first R octets are known. The event
+  reports that prefix, not the final contents of possibly overlapping buffers. Each descriptor
   can be cached from the original memory or fetched from the evolving one.
   This deliberately allows side effects even on error, not arbitrary changes
   outside read destinations. The successful four-byte count store is last,
@@ -51,6 +50,10 @@ at fae981bae14809d91f9bc2d63852d461f331d161][abi].
   can still change. See `tools/witx-docs.md:40-58`, `tools/witx/src/abi.rs:748-782`.
 - Before or after I/O, the host may return any nonzero Preview 1 errno
   (1-76), independently of Linux error numbering, or abort silently.
+  An errno always shows: `w32_refusedEvent` has the direction, the fd and
+  the errno, `w32_failedEvent` the event of the transfer and the errno.
+  A transfer always has a count. A host whose own call fails refuses, or
+  fails after a transfer of zero bytes if it changed the read buffers.
   `w32_hostAbort` ends the run with no event, not a return, trap or exit.
   Neither rejection nor abort erases a preceding I/O event or its effects.
 - Visible fd traps are permitted exactly for `wp1_fault` at call time:
@@ -85,7 +88,7 @@ and [Wasmtime v35.0.0][wt] `crates/wasi/src/preview1.rs`.
 - Wazero iterates descriptors; Wasmtime:1097-1125,633-638,1670-1680 can use
   just the first nonempty buffer, even reading before copying. An inaccessible
   suffix permits a joined prefix event: `wp1_ioJoin` allows lazy success even
-  at zero bytes or a Linux error; `wp1_shortCopy` allows a fitting short copy
+  at zero bytes; `wp1_shortCopy` allows a fitting short copy
   when the requested range does not fit. For a detected fault, allow rejection
   or a real prefix operation followed by `wp1_failed`. Count processed
   entries, not bytes: even an empty first buffer can reach a writer (wazero

@@ -3,7 +3,7 @@ import "match.mm0";
 def yl_eventOf (Q R E: class) (.c .x .v: set): wff = $ E. c E. x (pr c (pr x E) e. Q \/ E. v pr c (pr x (pr E v)) e. R) $;
 --| The events of the linked machine: silence, the calls of the system and the events of `Q` and `R`
 def yl_sys (E: class) (.f .g .m .v .n .w: set): wff = $
-  E. f E. g E. m E. v E. n linux_amd64_op f g m v n E \/ E. w E = linux_amd64_exitEvent w $;
+  E. f E. g E. m E. v E. n (linux_amd64_op f g m v n E \/ wasip1_op f g m v n E) \/ E. w E = linux_amd64_exitEvent w $;
 def yl_low (Q R E: class): wff = $ (E = mz \/ yl_sys E) \/ yl_eventOf Q R E $;
 --| An interface speaks of its own contracts only, and one that never comes back has no answer
 def yl_own (N X Q R: class) (.b .s .c: set): wff = $
