@@ -59,6 +59,17 @@
 					(up (λ (k p x) (index-is k `(sylc p4Q_oS ,p ,x)))))
 				`(iand (iand (sylc p4Q_o0 ,a ,n1) ,(up 1 `(sylc p4Q_o0 ,b ,n2) a))
 					(iand ,(up 2 (up 1 `(sylc p4Q_o0 ,c ,n3) b) a) ,(up 3 (up 2 (up 1 `(Lsyl p4Q_o7 ,d) c) b) a)))))
+		# one of 3, as abl_raw3 has it
+		(theorem F pub blo_more3 ((V M O I H A B C class))
+			(str #"((blo_has V M O I H /\ (pNat O /\ pNat I)) /\ blm_low M (pAdd O I) (Tb1 u1) (blo_four A B C mz)) /\ "
+				#"(abs_ob V (pAdd I mz) A /\ (abs_ob V (pAdd I u1) B /\ abs_ob V (pAdd I u2) C)) -> blo_has V M O (pAdd I (Tb1 u1)) H")
+			(let* ((obs (list (on 'anr 'anl) (on 'anr 'anr 'anl) (on 'anr 'anr 'anr))) (digs (map snd obs)) (nats (on 'anl 'anl 'anr))
+					(four `(Lsyl blo_fourAt (iand (iand ,(list-ref digs 0) ,(list-ref digs 1)) (iand ,(list-ref digs 2) (La1i (iani pZeroNat ,(bkM-lt 0 256)))))))
+					(ats (list (fst (fst four)) (snd (fst four)) (fst (snd four)))))
+				(let loop ((k 0) (has `(mpbid ,(congr 'congr_blo_has same same same `(Lsyl blm_zero ,(snd nats)) same) ,(on 'anl 'anl 'anl))))
+					(if (= k 3) has
+						(loop (+ k 1) `(Lsyl (blo_step ,(bkM-nat k) ,(bkM-suc k)) (iand (iand ,has ,nats)
+							(iand (Lmpd ,(list-ref ats k) (Lsyl blo_octetAt (iand ,(on 'anl 'anr) (La1i (iani (iani ,(bkM-nat k) ,(bkM-nat 3)) (iani ,(bkM-lt k 3) ,(le 3 8))))))) ,(list-ref obs k)))))))))
 		# an instruction of 4 octets, as abl_raw4 has it
 		(theorem F pub blo_more4 ((V M O I H A B C D class))
 			(str #"((blo_has V M O I H /\ (pNat O /\ pNat I)) /\ blm_low M (pAdd O I) u4 (blo_four A B C D)) /\ "
@@ -70,4 +81,18 @@
 					(if (= k 4) has
 						(loop (+ k 1) `(Lsyl (blo_step ,(bkM-nat k) ,(bkM-suc k)) (iand (iand ,has ,nats)
 							(iand (Lmpd ,(list-ref ats k) (Lsyl blo_octetAt (iand ,(on 'anl 'anr) (La1i (iani (iani ,(bkM-nat k) ,(bkM-nat 4)) (iani ,(bkM-lt k 4) ,(le 4 8))))))) ,(list-ref obs k)))))))))
+
+		# --A hole at h is filled, by the end of an arm or at a label
+		(def F blo_and ((H E class) (dummy h set)) class #"{h | h ec. H \/ h = E}")
+		(theorem F blo_andAt ((H E class) (h set)) #"h ec. blo_and H E <-> h ec. H \/ h = E" (named '(!! mBeta x (oreqd xClel (Lsyl Teqeq1 (bi2i mSetEq))))))
+		(theorem F blo_holeAnd ((H E J class) (bound h set)) #"blo_hole (blo_and H E) J -> blo_hole H J \/ (~ paLT J E /\ paLT J (pAdd E u4))"
+			`(!! eex h (Lmpd (Lsyl (bi1i blo_andAt) anl) (eord
+				(exp (orld (Lsyl (!! iex h) (iand anr (Lsyl anr anl)))))
+				(exp (orrd (iand (mpbid (noteqd (Lsyl ordLtCongR anr)) ,(on 'anl 'anr 'anl)) (mpbid (Lsyl ordLtCongR (Lsyl Taddeq1 anr)) ,(on 'anl 'anr 'anr)))))))))
+		(def F blo_filled ((V M O E class) (dummy j b set)) wff #"A. j A. b ((~ paLT j E /\ paLT j (pAdd E u4)) -> abs_ob V j b -> pr (pAdd O j) b e. M)")
+		(theorem F pub blo_fill ((V M O I H E class)) #"blo_has V M O I (blo_and H E) /\ blo_filled V M O E -> blo_has V M O I H"
+			(named `(!! iald j (!! iald b (exp (casesd
+				(exp (Lmpd anr (Lsyl (!! eal b) (Lsyl (!! eal j) ,(on 'anl 'anl 'anr)))))
+				(exp (Lmpd (iand ,(on 'anl 'anr 'anl) (mtd ,(on 'anl 'anr 'anr) (exp (Lmpd (Lsyl (!! blo_holeAnd h) anr) (eord (La1i Lid) (exp (sylc absurd ,(on 'anl 'anl 'anr) anr)))))))
+					(Lsyl (!! eal b) (Lsyl (!! eal j) ,(on 'anl 'anl 'anl)))))))))))
 ))
