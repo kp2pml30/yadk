@@ -1,0 +1,9 @@
+import "boots.mm0";
+import "nums.mm0";
+--| A call of proc_exit with a status that a host takes: the only step ends the run with the event of the status
+theorem bwd_exitSteps (M S: class) (k d r w e t: set):
+  $ S = w32_pending (w32_importId u2 wp1_module wp1_exit) (w32_sig (bytes_one u20) mz) (bytes_one (w32_val u20 w)) mz (w32_store k d mz) r /\
+    paLT w (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))) -> w32_step M wp1_host S e t -> e = linux_amd64_exitEvent w /\ t = mz $;
+theorem bwd_exitStep (M S: class) (k d r w: set):
+  $ S = w32_pending (w32_importId u2 wp1_module wp1_exit) (w32_sig (bytes_one u20) mz) (bytes_one (w32_val u20 w)) mz (w32_store k d mz) r /\
+    (bytes_seq k (w32_len k) /\ yb_bits u20 w) -> w32_step M wp1_host S (linux_amd64_exitEvent w) mz $;
