@@ -1,0 +1,18 @@
+import "entries.mm0";
+import "masks.mm0";
+import "lets.mm0";
+theorem bwd_typedMore (V X: class): $ w32_typed V (seq_rep u40 (w32_len V)) /\ yb_bits u40 X ->
+  w32_typed (seq_cons (w32_val u40 X) V) (seq_rep u40 (w32_len (seq_cons (w32_val u40 X) V))) $;
+--| Code that is only a tail call comes to where the function that it enters does
+theorem bwd_doesTail (M F X B N V L R C D: class): $ ((sx_isNat N /\ ws_isSet V) /\ bwd_labels R) /\
+  (bwd_enters (bwd_module M F) (natv N) V C D /\ bwd_ok M F X (bwd_run F B C mz D (bytes_one (w32_funcLabel mz)))) ->
+    bwd_does M F X B (sx_wThen (sx_wTail N) sx_wEnd) V L R $;
+theorem bwd_startTyped: $ w32_typed (seq_cons (w32_val u40 (natv sx_Z)) mz) (seq_rep u40 (w32_len (seq_cons (w32_val u40 (natv sx_Z)) mz))) $;
+theorem bwd_startBlock (M P F: class) (i h: set): $ ((bwd_ofImage M P F /\ (i = mz /\ pr i h e. sxd_elems P)) /\ sx_arg1 h = sx_Nil) ->
+  (bwd_ofImage M P F /\ (pNat i /\ pr i h e. sxd_elems P)) /\
+    (w32_typed (seq_cons (w32_val u40 (natv sx_Z)) mz) (seq_rep u40 (w32_len (seq_cons (w32_val u40 (natv sx_Z)) mz))) /\
+      w32_len (seq_cons (w32_val u40 (natv sx_Z)) mz) = ms (natv (list_len (sx_arg1 h)))) $;
+--| The code of `_start` enters block 0 with the operand 0
+theorem bwd_startRuns (M P F X B L: class) (i h: set): $ ((bwd_ofImage M P F /\ (i = mz /\ pr i h e. sxd_elems P)) /\ sx_arg1 h = sx_Nil) /\
+  bwd_ok M F X (bwd_run F B (bwd_code (bw_body (sx_arg2 h))) mz (bwd_frame (seq_cons (w32_val u40 (natv sx_Z)) mz) h) (bytes_one (w32_funcLabel mz))) ->
+    bwd_does M F X B (bw_const sx_Z (sx_wThen (sx_wTail (sx_B1 (sx_B0 (sx_B1 sx_Z)))) sx_wEnd)) mz L (bytes_one (w32_funcLabel mz)) $;
