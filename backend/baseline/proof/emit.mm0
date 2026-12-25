@@ -2,5 +2,5 @@ import "assign.mm0";
 --| The word of 4 octets, the lowest first; that of SHL (`G` = 4) or SHR (5) of the register `8 Q + S` by `K`
 def blo_four (A B C D: class): class = $ pAdd A (pMul u100 (pAdd B (pMul u100 (pAdd C (pMul u100 D))))) $;
 def blo_shift (G Q S K: class): class = $ blo_four (pAdd (Tb0 (Tb0 (Tb0 (Tb1 u4)))) Q) (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) (pAdd (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) (pAdd (pMul u8 G) S)) K $;
---| Only `pos` and the 16 octets at `O` change
-def blo_out (A O: class): class = $ blm_and (blm_span (pAdd A blf_pos) (pAdd A blf_out_end)) (blm_span (pAdd O mz) (pAdd O u10)) $;
+--| Only `pos` and the `K` octets at `O` change
+def blo_out (A O K: class): class = $ blm_and (blm_span (pAdd A blf_pos) (pAdd A blf_out_end)) (blm_span (pAdd O mz) (pAdd O K)) $;

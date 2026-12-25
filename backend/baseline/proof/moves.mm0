@@ -1,0 +1,3 @@
+import "texts.mm0";
+--| `REX.W O /r` of the registers `8 U + V` and `8 S + T`
+def blo_rr (O U V S T: class): class = $ blo_four (pAdd (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (pAdd (pMul u4 U) S)) O (pAdd (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) (pAdd (pMul u8 V) T)) mz $;

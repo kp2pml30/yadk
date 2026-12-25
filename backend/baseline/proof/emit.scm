@@ -22,8 +22,8 @@
 		(def F blo_four ((A B C D class)) class "pAdd A (pMul u100 (pAdd B (pMul u100 (pAdd C (pMul u100 D)))))")
 		(def F blo_shift ((G Q S K class)) class (str "blo_four (pAdd " (number-text #x48) " Q) " (number-text #xC1) " (pAdd " (number-text 192) " (pAdd (pMul u8 G) S)) K"))
 		(define F (congr-lemmas F '((blm_low 4 #t))))
-		# only pos and the 16 octets at O
-		(def F blo_out ((A O class)) class "blm_and (blm_span (pAdd A blf_pos) (pAdd A blf_out_end)) (blm_span (pAdd O mz) (pAdd O u10))")
+		# only pos and the K octets at O
+		(def F blo_out ((A O K class)) class "blm_and (blm_span (pAdd A blf_pos) (pAdd A blf_out_end)) (blm_span (pAdd O mz) (pAdd O K))")
 
 		(theorem F blo_smallWord ((X D class)) (str #"(pNat X /\ paLT X D) /\ (pNat D /\ ~ paLT " (number-text (expt 2 64)) " D) -> pNat X /\\ paLT X " (number-text (expt 2 64)))
 			(proof (by lia :cert (#false ((0 1) (1 1))))))
@@ -39,13 +39,13 @@
 			(contract F "blo_narrow" "narrow" '(Q S K T O) '() (ok-goal "narrow+7" '("A"))
 				(str #"((pNat Q /\ paLT Q u2) /\ ((pNat S /\ paLT S u8) /\ (pNat K /\ paLT K u40))) /\ "
 					#"((blm_area M O u10 /\ mem_raw_loadRel M (pAdd A blf_pos) u8 O) /\ ((yb_bits u40 T /\ (pAdd K T = u40 /\ paLT T u40)) /\ blm_apart (pAdd A mz) (pAdd A blc_size_arena) (pAdd O mz) (pAdd O u10)))")
-				(list #"blm_same (blo_out A O) M m /\ ((blm_low m O u4 (blo_shift u4 Q S K) /\ blm_low m (pAdd O u4) u4 (blo_shift (Tb1 u2) Q S K)) /\ mem_raw_loadRel m (pAdd A blf_pos) u8 (pAdd O u8))"
-					'(and (blm_same (blo_out A O) M m) (and (and (blm_low m O (u4) (blo_shift (u4) Q S K)) (blm_low m (pAdd O (u4)) (u4) (blo_shift (Tb1 (u2)) Q S K))) (mem_raw_loadRel m (pAdd A (blf_pos)) (u8) (pAdd O (u8)))))
+				(list #"blm_same (blo_out A O u10) M m /\ ((blm_low m O u4 (blo_shift u4 Q S K) /\ blm_low m (pAdd O u4) u4 (blo_shift (Tb1 u2) Q S K)) /\ mem_raw_loadRel m (pAdd A blf_pos) u8 (pAdd O u8))"
+					'(and (blm_same (blo_out A O (u10)) M m) (and (and (blm_low m O (u4) (blo_shift (u4) Q S K)) (blm_low m (pAdd O (u4)) (u4) (blo_shift (Tb1 (u2)) Q S K))) (mem_raw_loadRel m (pAdd A (blf_pos)) (u8) (pAdd O (u8)))))
 					(λ (ask)
 						(define (low c name) `(mpbid ,(congr 'congr_blm_low same same same `(Lsyl ,name ,((ask 'lift) nats))) ,((ask 'octets) 'O c 4)))
 						`(iand ,(ask 'same) (iand (iand ,(low 0 'blo_shift4) ,(low 4 'blo_shift5)) ,((ask 'load) 'A pos)))))
 				(list
-					(list 'params '((at A 0) (lin 0 (8 Q) (1 S)) T)) (list 'changes "(blo_out A O)")
+					(list 'params '((at A 0) (lin 0 (8 Q) (1 S)) T)) (list 'changes "(blo_out A O u10)")
 					(list 'bases (list (list 'O "O" 'hO 16 (pre 'anr 'anl 'anl))))
 					(list 'values
 						(list (list 'Q "Q" 'hQ (small 2 (pre 'anl 'anl)) 2 (pre 'anl 'anl)) (list 'S "S" 'hS (small 8 (pre 'anl 'anr 'anl)) 8 (pre 'anl 'anr 'anl))
