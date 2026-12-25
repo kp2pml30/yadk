@@ -40,7 +40,7 @@
 		(define (marks-to f) (cons (list "head-frame" f) marks))
 		(define pos-list (list pos-part))
 		(define output '(("places" O)))
-		(define writes (list pos-part '("head-frame" "args") '("change" "changes-end") '("held" "order") '("head" "spare") '("places" "arena") '(C End)))
+		(define writes (list pos-part '("head-frame" "args") '("change" "changes-end") '("held" "order") '("head" "spare") '("places" "known") '(C End)))
 		(def F bls_kept ((A class)) class (region-text idle))
 		(def F bls_turns ((A C O S F class)) class "blm_and (bls_emits A O S F) (blm_and (bls_marks A C O F) (bls_kept A))")
 		(def F bls_idle ((A F class)) class "blm_and (blm_span (pAdd A blf_head_frame) (pAdd A F)) (bls_kept A)")
@@ -93,13 +93,13 @@
 			(named `(Lmpd anr (eord (exp (orld (iand ,(word 'anll "held" '(xSetN pZeroNat) 'anrl) anrr)))
 				(exp (orrd (Lmpd anr (Lsyl (!! eximd x (!! eximd y (!! eximd z (exp (Lsyl bls_comparedKeep (iand anll anr)))))) anl))))))))
 
-		# --With the log: W is the memory at the start of the arm, F the end of the log there, and Rg more changes fit
-		(def F bls_more ((W M A B C O Z F Rg Qu Hw class)) wff #"(bls_queue M A Qu /\ bls_waits M A Hw) /\ bll_open W M A B C O Z F Rg")
+		# --With the log: W is the memory at the start of the arm, F the end of the log there with where the changes have to end, and Rg more changes fit
+		(def F bls_more ((W M A B C O Z F Rg Qu Hw class)) wff #"(bls_queue M A Qu /\ bls_waits M A Hw) /\ bll_within W M A B C O Z F Rg")
 		(define F (congr-lemmas F '((bls_more 11 #t))))
 		(define emitted (str "(" order #" /\ blm_same (bls_emits A O S blf_args) M N)"))
 		(theorem F pub bls_moreStays ((A B C O S W M N Z F Rg Qu Hw class) (hZ "xSet Z")) (str emitted #" /\ bls_more W M A B C O Z F Rg Qu Hw -> bls_more W N A B C O Z F Rg Qu Hw")
 			(let ((far `(iand ,(on 'anl 'anl) (iand (Lsyl bls_emitsFar ,(on 'anl 'anl)) ,(on 'anl 'anr)))))
-				`(iand (iand (Lsyl bls_queueKeep (iand ,far ,(on 'anr 'anl 'anl))) (Lsyl bls_waitsKeep (iand ,far ,(on 'anr 'anl 'anr)))) (Lsyl (bll_stays hZ) (iand (iand anll (iand (Lsyl bls_farLogs anll) anlr)) anrr)))))
+				`(iand (iand (Lsyl bls_queueKeep (iand ,far ,(on 'anr 'anl 'anl))) (Lsyl bls_waitsKeep (iand ,far ,(on 'anr 'anl 'anr)))) (Lsyl (bll_withinStays hZ) (iand (iand anll (iand (Lsyl bls_farLogs anll) anlr)) anrr)))))
 
 		# --A place is assigned
 		(theorem F bll_othersAt ((M N A T K X Y class) (hK "xSet K") (hX "xSet X") (hY "xSet Y"))
@@ -118,7 +118,7 @@
 		(define (struct to) (in-struct 'anll 'anrl (cons (bkM-nat (field to)) (le (field to) arena))))
 		(theorem F bls_afterMarks ((A B C O S I class)) (str order #" /\ pNat I -> blo_after O I (bls_marks A C O blf_assign_frame)")
 			(named `(!! iald j (exp (Lsyl blm_freeBoth (iand ,(struct "assign-frame") (Lsyl blm_freeBoth (iand ,(struct "changes-end") (Lsyl blm_freeBoth (iand
-				,(in-struct 'anll 'anrl (cons (bkM-nat arena) (le arena arena))) (Lsyl blk_free (orld (Lsyl bls_afterO ,(nat-j))))))))))))))
+				,(struct "known") (Lsyl blk_free (orld (Lsyl bls_afterO ,(nat-j))))))))))))))
 		(theorem F bls_afterIdle ((A B C O S I F class) (hF #"pNat F /\ ~ paLT blf_args F")) (str order #" /\ pNat I -> blo_after O I (bls_idle A F)")
 			(named `(!! iald j (exp (Lsyl blm_freeBoth (iand
 				,(in-struct 'anll 'anrl `((ax_mp hF anl) . (ax_mp (iani (iani (ax_mp hF anl) (ax_mp hF anl)) (iani (ax_mp (ax_mp hF anl) ordIrrefl) (ax_mp hF anr))) bls_inStruct)))

@@ -154,7 +154,7 @@
 		(def F blr_pays ((C K Is Q class) (dummy n set)) wff #"E. n (blt_sum C Is n /\ ~ paLT Q (pAdd n K))")
 		(def F blr_body ((M A C S Z Zs Dp Ev Lo Co Cc Cb Is Js Y Un Q Rg class) (dummy r set)) wff
 			(str #"(blr_coming M A S Zs Dp Is /\ (mem_raw_loadRel M (pAdd A blf_body) u8 u1 /\ (pr M Y e. Ev /\ pr M Un e. Lo))) /\ "
-				#"((blr_pays Co blc_most_octets Js Q /\ blr_pays Cc blc_most_changes Js Rg) /\ E. r (pAdd Z r = C /\ blr_pays Cb mz Js r))"))
+				#"((blr_pays Co blc_most_octets Js Q /\ blr_pays Cc blc_most_changes Js Rg) /\ E. r (pAdd Z r = C /\ blr_pays Cb blc_branch_slack Js r))"))
 		(def F blr_placed ((M A Dp Fi class) (dummy p set)) wff "A. p (mem_raw_loadRel M (pAdd A blf_top) u8 p -> pr p Fi e. Dp)")
 		(def F blr_ends ((J Vf M A B C O S G Ij H W Z F Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Y Js Un P L R N class) (b set) (dummy m v k s d q g y set)) wff
 			(str #"A. m A. v A. k A. s A. d A. q A. g A. y (((blr_all J v Vf m A B C O S G Ij q H s d W Z F g mz Ls Ad Nb k /\ blr_kept A B S Z Eh Y M m) /\ blr_body m A C S Z Zs Dp Ev Lo Co Cc Cb Js Js y Un q g) -> "

@@ -84,13 +84,16 @@
 			(str marked #" /\ (" (fresh "Rw") #" /\ pNat Rw) -> bls_core J V N A B C O S G I Q H (bl_put U Y Px) Dn E X Ls T")
 			`(!! opsUse r (Lsyl abl_natSet ,(on 'anr 'anr)) (Lsyl (!! bls_assigned n x v w hA hB hC hO hG hK hV xSetS) (iand anll (mpbird (Lsyl bls_freshC anr) ,(on 'anl 'anr 'anl))))))
 		(theorem F pub bls_moreAssigned ((A B C O S W M N Z F Rg R Qu Hw class))
-			(str "(" order #" /\ blm_same (bls_marks A C O blf_assign_frame) M N) /\ (bls_more W M A B C O Z F R Qu Hw /\ bll_open W N A B C O Z F Rg) -> bls_more W N A B C O Z F Rg Qu Hw")
+			(str "(" order #" /\ blm_same (bls_marks A C O blf_assign_frame) M N) /\ (bls_more W M A B C O Z F R Qu Hw /\ bll_within W N A B C O Z F Rg) -> bls_more W N A B C O Z F Rg Qu Hw")
 			(let* ((af (field "assign-frame")) (args (field "args")) (ord (on 'anl 'anl))
 					(far `(iand ,ord (iand (Lsyl bls_marksFar ,ord) (Lsyl blm_sameLess (iand (Lsyl (bls_marksMore ,(bkM-nat af) ,(bkM-nat args) ,(le af args)) ,ord) ,(on 'anl 'anr)))))))
 				`(iand (iand (Lsyl bls_queueKeep (iand ,far ,(on 'anr 'anl 'anl 'anl))) (Lsyl bls_waitsKeep (iand ,far ,(on 'anr 'anl 'anl 'anr)))) ,(on 'anr 'anr))))
+		(theorem F bll_openLess ((W M A B C O Z F R class)) #"bll_open W M A B C O Z F (ms R) /\ (pNat R /\ pNat O) -> bll_open W M A B C O Z F R"
+			(named `(iand anll (Lmpd anlr (!! eximd k (exp (iand
+				(iand ,(on 'anr 'anl 'anl) (Lsyl bll_fitsLess (iand (iand ,(on 'anr 'anl 'anr) ,(on 'anl 'anr 'anl)) ,(on 'anl 'anr 'anr)))) ,(on 'anr 'anr))))))))
 		(theorem F pub bls_moreLess ((W M A B C O Z F R Qu Hw class)) #"bls_more W M A B C O Z F (ms R) Qu Hw /\ (pNat R /\ pNat O) -> bls_more W M A B C O Z F R Qu Hw"
-			(named `(iand ,(on 'anl 'anl) (iand ,(on 'anl 'anr 'anl) (Lmpd ,(on 'anl 'anr 'anr) (!! eximd k (exp (iand
-				(iand ,(on 'anr 'anl 'anl) (Lsyl bll_fitsLess (iand (iand ,(on 'anr 'anl 'anr) ,(on 'anl 'anr 'anl)) ,(on 'anl 'anr 'anr)))) ,(on 'anr 'anr)))))))))
+			(named `(iand ,(on 'anl 'anl) (Lmpd ,(on 'anl 'anr) (!! eximd f (!! eximd t (exp (iand ,(on 'anr 'anl)
+				(Lsyl bll_openLess (iand ,(on 'anr 'anr) (iand ,(on 'anl 'anr 'anl) ,(on 'anr 'anl 'anr 'anl))))))))))))
 
 		# --`assign` as 1 step: the name Y gets the place Px and the width Rw, which costs 1 change
 		(def F blr_put ((J V M A B C O S G I Q H U D E X Ls T P L R W N Wo Zo Fo Rl Qu Hw class) (b set) (dummy m set)) wff
@@ -103,24 +106,26 @@
 		(theorem F blr_wordsOf ((M A G U D Y class) (bound y x v w set)) #"bls_places M A G U D /\ (sx_isNat Y /\ bls_isName (natv Y)) -> E. x E. v bla_words M (blk_name A (natv Y)) x v"
 			`(!! opsUse y (Lsyl sx_indSet ,(on 'anr 'anl)) (mpbid (Lsyl blr_wordsC anr) (Lsyl (!! blr_wordsAt y x v w)
 				(iand (Lsyl anl anl) (iand (mpbird (Lsyl sx_indCong anr) ,(on 'anl 'anr 'anl)) (mpbird ,(congr 'congr_bls_isName '(Lsyl natvEq anr)) ,(on 'anl 'anr 'anr))))))))
-		(theorem F blr_assign ((J V M A B C O S G I Q H U D Dn E X Ls T Y Px Rw Kx Vx P L R W N Wo Zo Fo Rl Qu Hw class) (b set) (bound m m2 k i g j r n x v w y set)
+		(theorem F blr_assign ((J V M A B C O S G I Q H U D Dn E X Ls T Y Px Rw Kx Vx P L R W N Wo Zo Fo Rl Qu Hw class) (b set) (bound m m2 k i g j r n x v w y f t set)
 				(hM "xSet M") (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G") (hZ "xSet Zo") (hK "xSet Kx") (hV "xSet Vx") (hW "xSet W"))
 			(str #"((blm_ready P L M A N /\ blr_put J V M A B C O S G I Q H (bl_put U Y Px) Dn E X Ls T P L R W N Wo Zo Fo Rl Qu Hw b) /\ "
 				#"((bls_core J V M A B C O S G I Q H U D E X Ls T /\ mem_raw_loadRel M (pAdd A blf_assign_frame) u8 W) /\ (bls_more Wo M A B C O Zo Fo (ms Rl) Qu Hw /\ pNat Rl))) /\ "
 				"((" (fresh "Rw") #" /\ pNat Rw) /\ (yb_bits u40 Kx /\ yb_bits u40 Vx)) -> "
 				"blp_ok P L R bln_assign M (sxd_from1 (cgr_w A (cgr_w (blk_name A (natv Y)) (cgr_w Kx (cgr_w Vx mz))))) b (pAdd (Tb1 (Tb1 u8)) N)")
-			(let* ((base (on 'anr 'anl)) (core (pth base 'anr 'anl 'anl)) (more (pth base 'anr 'anr 'anl)) (new (on 'anr 'anr)) (name (pth new 'anl 'anl 'anl 'anl)) (own `(Lsyl bls_isOwn (Lsyl anr ,name)))
-					(up1 (λ (p) `(Lsyl ,p anl))))
+			# in the context with the words of before, and that with the mark f and the end t of the log
+			(let* ((base (on 'anl 'anr 'anl)) (core (pth base 'anr 'anl 'anl)) (more (pth base 'anr 'anr 'anl)) (new (on 'anl 'anr 'anr)) (name (pth new 'anl 'anl 'anl 'anl)) (own `(Lsyl bls_isOwn (Lsyl anr ,name)))
+					(up1 (λ (p) `(Lsyl ,p anl))) (open (on 'anr 'anr)) (upto `(iand ,(core-of core 'order) ,(on 'anr 'anl 'anr))) (order `(Lsyl bll_orderTo ,upto))
+					(step `(Lsyl blm_sameLess (iand (Lsyl bll_marksUpTo ,(up1 upto)) (Lsyl blm_sameLess (iand (Lsyl bll_marksNames (iand ,(up1 order) ,(up1 `(Lsyl anr ,name)))) ,(on 'anr 'anl 'anl)))))))
 				`(Lmpd (Lsyl (!! blr_wordsOf y x v w) (iand ,(core-of (on 'anl 'anr 'anl 'anl) 'places) ,(on 'anr 'anl 'anl 'anl 'anl)))
-					(Lcom12 (!! eex x (!! eex v (exp (Lsyl (!! bll_assign m m2 k i g j hM hA hB sxd_natvSet hK hV xSetS xSetS hZ hW)
+					(Lcom12 (!! eex x (!! eex v (exp (Lmpd (Lsyl (!! bll_withinIs f t) ,(on 'anr 'anl 'anr 'anr 'anl 'anr)) (!! opsElim f (!! opsElim t (exp (Lsyl (!! bll_assign m m2 k i g j hM hA hB sxd_natvSet hK hV xSetS xSetS hZ hW)
 						(iand (iand ,(pth base 'anl 'anl) (!! iald m (exp (Lmpd
 								(iand (iand
-									(Lsyl (!! bls_placed r n x v w hA hB hC hO hG hK hV) (iand (iand ,(up1 core) ,(on 'anr 'anl)) ,(up1 (pth new 'anl))))
-									(Lsyl bls_moreAssigned (iand (iand ,(up1 (core-of core 'order)) ,(on 'anr 'anl 'anl)) (iand ,(up1 more) ,(on 'anr 'anr)))))
-									,(on 'anr 'anl 'anl))
+									(Lsyl (!! bls_placed r n x v w hA hB hC hO hG hK hV) (iand (iand ,(up1 core) (iand ,step ,(on 'anr 'anl 'anr))) ,(up1 (pth new 'anl))))
+									(Lsyl bls_moreAssigned (iand (iand ,(up1 (core-of core 'order)) ,step) (iand ,(up1 more) (Lsyl (!! bll_withinSet f t) (iand ,(up1 (on 'anr 'anl)) ,(on 'anr 'anr)))))))
+									,step)
 								(Lsyl (!! eal m) ,(up1 (pth base 'anl 'anr)))))))
-							(iand (iand (iand ,(core-of core 'order) (iand ,(core-of core 'area) ,(core-of core 'opens))) (iand ,own ,(pth new 'anr)))
-								(iand (iand (Lsyl anr ,more) (iand anl ,(pth base 'anr 'anr 'anr))) ,(pth base 'anr 'anl 'anr))))))))))))
+							(iand (iand (iand ,order (iand ,(core-of core 'area) ,(core-of core 'opens))) (iand ,own ,(pth new 'anr)))
+								(iand (iand ,open (iand anll ,(pth base 'anr 'anr 'anr))) ,(pth base 'anr 'anl 'anr))))))))))))))))
 
 		# --Where the run goes on behind a procedure that takes registers: from any state with the room Q, X to come, the places U, the widths D, the queue Qu, and
 		# room for Rl changes, which differs from M only by what a procedure with the frame at Fr may write
