@@ -1,0 +1,15 @@
+import "signcpu.mm0";
+--| CQO fills `D` with the sign of `A`
+def abl_fills (A D: class): wff = $ ~ cpu_neg A /\ D = mz \/ cpu_neg A /\ ms D = word_mod64 $;
+--| What `cpu_regIdiv` says of rdx `D`, rax `A` and the divisor `B`, for the quotient `L` and the rest `H`
+def abl_idivs (D A B L H: class) {.m .d .q .r: set}: wff = $ E. m E. d E. q E. r (
+  ((cpu_abs (pAdd (pMul D word_mod64) A) (pMul u8000000000000000 word_mod64) m /\ cpu_abs B u8000000000000000 d) /\
+    ((pNat q /\ (pNat r /\ paLT r d)) /\ m = pAdd (pMul q d) r)) /\
+  (cpu_fits (~ (cpu_neg D <-> cpu_neg B)) q L /\ cpu_fits (cpu_neg D) r H)) $;
+--| The same in the bottom's terms
+def abl_divided (A B L H: class) {.v .r: set}: wff = $ E. v E. r (abp_parts u40 A B v r /\ ((x_word L /\ x_word H) /\
+  (yb_signed u40 (~ (yb_neg u40 A <-> yb_neg u40 B)) v L /\ yb_signed u40 (yb_neg u40 A) r H))) $;
+theorem abl_idivOut (D A B L H: class): $ ((x_word A /\ x_word B) /\ (pNat D /\ abl_fills A D)) /\ abl_idivs D A B L H -> abl_divided A B L H $;
+def abl_idivAny (D A B: class) {.l .h: set}: wff = $ E. l E. h abl_idivs D A B l h $;
+theorem abl_idivIn (D A B: class) {q r: set}: $ ((x_word A /\ x_word B) /\ (pNat D /\ abl_fills A D)) /\
+  (abp_parts u40 A B q r /\ ~ yb_overflows u40 A B) -> abl_idivAny D A B $;

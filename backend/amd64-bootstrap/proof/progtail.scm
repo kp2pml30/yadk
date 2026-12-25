@@ -128,7 +128,7 @@
 		(define (str . xs) (fold string-append "" xs))
 		(define (ub d xw img ex w0 w) (ap '(!! abp_ubAt qq ss mm) xw img w0 w ex))
 		(theorem F abpT_uGet ((N W Y class) (p r k a h w x set))
-			(str #"pNat p /\ (abp_cGet W p /\ abp_disp W p (Tb1 u1) Y) -> x_reg r cpu_rbx = u10000000 -> elf_image k N = W -> (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) /\ xSet W -> mem_raw_loadRel k (abp_cell Y) u8 x -> w = pr (elf_state p r k) mz -> w = pr a h -> ~ run_ub (elf_step N) a")
+			(str #"pNat p /\ (abp_cGet W p /\ abp_disp W p (Tb1 u1) Y) -> x_reg r cpu_rbx = elf_cells -> elf_image k N = W -> (pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N)) /\ xSet W -> mem_raw_loadRel k (abp_cell Y) u8 x -> w = pr (elf_state p r k) mz -> w = pr a h -> ~ run_ub (elf_step N) a")
 			(let* ((h (up 6)) (dy (snd (snd h))))
 				(exps 6 (ub 6 (snd (at 6 3)) (at 6 2) (on-data '(!! abp_pGet qq ss mm) '() (fst h) (fst (snd h)) dy (at 6 1)
 					`(Load ,(in-cell (fst (at 6 3)) dy) ,(at 6 4))) (at 6 5) (at 6 6)))))
@@ -143,17 +143,17 @@
 				(exps 7 (ub 7 (at 7 5) (at 7 4)
 					(on-data '(!! abpT_pShr qq ss mm) '() (fst h) (fst (snd h)) (snd (snd h)) (at 7 1) (at 7 2) (at 7 3)) (at 7 6) (at 7 7)))))
 		(theorem F abpT_uAdd ((N W Z class) (p r k a h w y set))
-			#"pNat p /\ (abp_cAdd W p /\ abp_disp W p (Tb1 u1) Z) -> x_reg r cpu_rbx = u10000000 -> elf_image k N = W -> (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) /\ xSet W -> mem_raw_loadRel k (abp_cell Z) u8 y -> w = pr (elf_state p r k) mz -> w = pr a h -> ~ run_ub (elf_step N) a"
+			#"pNat p /\ (abp_cAdd W p /\ abp_disp W p (Tb1 u1) Z) -> x_reg r cpu_rbx = elf_cells -> elf_image k N = W -> (pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N)) /\ xSet W -> mem_raw_loadRel k (abp_cell Z) u8 y -> w = pr (elf_state p r k) mz -> w = pr a h -> ~ run_ub (elf_step N) a"
 			(let* ((h (up 6)) (dz (snd (snd h))))
 				(exps 6 (ub 6 (snd (at 6 3)) (at 6 2) (on-data '(!! abp_pAdd qq ss mm) '() (fst h) (fst (snd h)) dz (at 6 1)
 					`(Load ,(in-cell (fst (at 6 3)) dz) ,(at 6 4))) (at 6 5) (at 6 6)))))
 		(theorem F abpT_uSub ((N W Z class) (p r k a h w y set))
-			#"pNat p /\ (abp_cSub W p /\ abp_disp W p (Tb1 u1) Z) -> x_reg r cpu_rbx = u10000000 -> x_word (x_reg r x_rax) -> elf_image k N = W -> (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) /\ xSet W -> mem_raw_loadRel k (abp_cell Z) u8 y -> w = pr (elf_state p r k) mz -> w = pr a h -> ~ run_ub (elf_step N) a"
+			#"pNat p /\ (abp_cSub W p /\ abp_disp W p (Tb1 u1) Z) -> x_reg r cpu_rbx = elf_cells -> x_word (x_reg r x_rax) -> elf_image k N = W -> (pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N)) /\ xSet W -> mem_raw_loadRel k (abp_cell Z) u8 y -> w = pr (elf_state p r k) mz -> w = pr a h -> ~ run_ub (elf_step N) a"
 			(let* ((h (up 7)) (dz (snd (snd h))))
 				(exps 7 (ub 7 (snd (at 7 4)) (at 7 3) (on-data '(!! abp_pSub qq ss mm) '() (fst h) (fst (snd h)) dz (at 7 1)
 					`(Load ,(in-cell (fst (at 7 4)) dz) ,(at 7 5)) (at 7 2)) (at 7 6) (at 7 7)))))
 		(theorem F abpT_uPut ((N W X M class) (p r k a h w set))
-			#"pNat p /\ (abp_cPut W p /\ abp_disp W p (Tb1 u1) X) -> x_reg r cpu_rbx = u10000000 -> abp_mem N k M -> (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) -> elf_image k N = W -> xSet W -> yb_bits (pMul u8 u8) (x_reg r x_rax) -> w = pr (elf_state p r k) mz -> w = pr a h -> ~ run_ub (elf_step N) a"
+			#"pNat p /\ (abp_cPut W p /\ abp_disp W p (Tb1 u1) X) -> x_reg r cpu_rbx = elf_cells -> abp_mem N k M -> (pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N)) -> elf_image k N = W -> xSet W -> yb_bits (pMul u8 u8) (x_reg r x_rax) -> w = pr (elf_state p r k) mz -> w = pr a h -> ~ run_ub (elf_step N) a"
 			(let* ((h (up 8))
 					(ins (on-data '(!! abp_pPut qq ss mm) '() (fst h) (fst (snd h)) (snd (snd h)) (at 8 1)
 						`(Read ,(in-seg-all (at 8 3)) (Lsyl abp_psMemRd ,(at 8 2))) (at 8 6))))
@@ -182,7 +182,7 @@
 		(define (nc-of h) (let ((a (ashl h))) `(mpbid (Lsyl bNatCong ,(snd a)) ,(snd (fst (fst a))))))
 		# the core of the progress of the truncate, with `a64_pow2` the bottom's `pow2` as a hypothesis
 		(theorem F abpT_progTrunc ((N W Y X M C class) (q r k z n w a h x set))
-			(str trunc-ops #" -> paLT C u40 -> a64_pow2 C = pow2 C -> (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) -> xSet W -> abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz -> foldVal z (abp_go N q (Tb0 (Tb1 (Tb1 u2)))) n w -> w = pr a h -> mem_raw_loadRel k (abp_cell Y) u8 x -> ~ run_ub (elf_step N) a")
+			(str trunc-ops #" -> paLT C u40 -> a64_pow2 C = pow2 C -> (pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N)) -> xSet W -> abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz -> foldVal z (abp_go N q (Tb0 (Tb1 (Tb1 u2)))) n w -> w = pr a h -> mem_raw_loadRel k (abp_cell Y) u8 x -> ~ run_ub (elf_step N) a")
 			(with-dummies (z1 n1 r1 z2 n2 r2) (let* ((d0 11) (hh (λ (e) (up e)))
 					(T (λ (e i) (at e (+ d0 i)))) (cpu (λ (e i) (fst (snd (T e i))))) (img (λ (e i) (snd (snd (T e i))))) (peq (λ (e i) (fst (T e i))))
 					(at-p (λ (i c h e) `(mpbird (Lsyl ,c ,(peq e i)) ,h)))
@@ -208,7 +208,7 @@
 						(Lsyl (!! abp_runCopyN p1 s1 m1 p2 s2 m2 p3 s3 m3) (iand ,(pq (hh 11)) (iand ,(cget (hh 11)) (iand ,(cshl (hh 11)) (iand ,(cshr (hh 11)) ,(cput (hh 11))))))))))))
 				(exps 11 `(Lmpd ,run ,(chain (list leaf0 leaf1 leaf2 leaf3)))))))
 		(theorem F pub abp_progTrunc ((N W Y X M C class) (q r k z n w a h x set))
-			(str trunc-ops #" -> paLT C u40 -> (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) -> xSet W -> abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz -> foldVal z (abp_go N q (Tb0 (Tb1 (Tb1 u2)))) n w -> w = pr a h -> mem_raw_loadRel k (abp_cell Y) u8 x -> ~ run_ub (elf_step N) a")
+			(str trunc-ops #" -> paLT C u40 -> (pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N)) -> xSet W -> abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz -> foldVal z (abp_go N q (Tb0 (Tb1 (Tb1 u2)))) n w -> w = pr a h -> mem_raw_loadRel k (abp_cell Y) u8 x -> ~ run_ub (elf_step N) a")
 			(exps 10 (apply ap (append (list 'abpT_progTrunc (up 10) (at 10 1) `(Lsyl abp_pow2Eq ,(nc-of (up 10)))) (map (λ (i) (at 10 i)) '(2 3 4 5 6 7 8 9 10))))))
 		# rax after ADD of a load to a load is a word
 		(theorem F abpT_addWord ((K K2 A B S S2 class) (bound t set))
@@ -218,7 +218,7 @@
 		(define (t-cget h) (fst (fst (fst (fst (snd h)))))) (define (t-dy h) (snd (fst (fst (fst (snd h))))))
 		(define (t-cop h) (fst (snd (fst (fst (snd h)))))) (define (t-dz h) (snd (snd (fst (fst (snd h))))))
 		(define (tail-ops op) (string-append #"pNat q /\ ((((abp_cGet W q /\ abp_disp W q (Tb1 u1) Y) /\ (" op #" W (pAdd q (Tb1 (Tb1 u1))) /\ abp_disp W (pAdd q (Tb1 (Tb1 u1))) (Tb1 u1) Z)) /\ (abp_cShl W (pAdd q (Tb0 (Tb1 (Tb1 u1)))) /\ a64_at W (pAdd q (Tb0 (Tb1 (Tb1 u1)))) (Tb1 u1) C)) /\ ((abp_cShr W (pAdd q (Tb0 (Tb1 u4))) /\ a64_at W (pAdd q (Tb0 (Tb1 u4))) (Tb1 u1) C) /\ (abp_cPut W (pAdd q (Tb0 (Tb1 (Tb1 u2)))) /\ abp_disp W (pAdd q (Tb0 (Tb1 (Tb1 u2)))) (Tb1 u1) X)))"))
-		(define tail-rest #" -> paLT C u40 -> a64_pow2 C = pow2 C -> (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) -> xSet W -> abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz -> foldVal z (abp_go N q (Tb1 (Tb0 (Tb1 (Tb1 u1))))) n w -> w = pr a h -> mem_raw_loadRel k (abp_cell Y) u8 x /\ mem_raw_loadRel k (abp_cell Z) u8 y -> ~ run_ub (elf_step N) a")
+		(define tail-rest #" -> paLT C u40 -> a64_pow2 C = pow2 C -> (pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N)) -> xSet W -> abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz -> foldVal z (abp_go N q (Tb1 (Tb0 (Tb1 (Tb1 u1))))) n w -> w = pr a h -> mem_raw_loadRel k (abp_cell Y) u8 x /\ mem_raw_loadRel k (abp_cell Z) u8 y -> ~ run_ub (elf_step N) a")
 		# the core of the progress of the add or sub tail: KIND is `add` or `sub`
 		(define (tail-proof kind)
 			(let* ((add? (eq? kind 'add)) (d0 11) (hh (λ (e) (up e)))
@@ -263,7 +263,7 @@
 			(with-dummies (z1 n1 r1 z2 n2 r2) (tail-proof 'add)))
 		(define (tail-pub core)
 			(exps 10 (apply ap (append (list core (up 10) (at 10 1) `(Lsyl abp_pow2Eq ,(nc-of (up 10)))) (map (λ (i) (at 10 i)) '(2 3 4 5 6 7 8 9 10))))))
-		(define tail-pub-rest #" -> paLT C u40 -> (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) -> xSet W -> abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz -> foldVal z (abp_go N q (Tb1 (Tb0 (Tb1 (Tb1 u1))))) n w -> w = pr a h -> mem_raw_loadRel k (abp_cell Y) u8 x /\ mem_raw_loadRel k (abp_cell Z) u8 y -> ~ run_ub (elf_step N) a")
+		(define tail-pub-rest #" -> paLT C u40 -> (pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N)) -> xSet W -> abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz -> foldVal z (abp_go N q (Tb1 (Tb0 (Tb1 (Tb1 u1))))) n w -> w = pr a h -> mem_raw_loadRel k (abp_cell Y) u8 x /\ mem_raw_loadRel k (abp_cell Z) u8 y -> ~ run_ub (elf_step N) a")
 		(theorem F pub abp_progAddN ((N W Y Z X M C class) (q r k z n w a h x y set))
 			(str (tail-ops #"abp_cAdd") tail-pub-rest)
 			(tail-pub 'abpT_progAddN))

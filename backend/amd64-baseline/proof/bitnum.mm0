@@ -1,0 +1,14 @@
+import "../../../logic/nat/peano/ops/addend.mm0";
+import "signcpu.mm0";
+import "valop.mm0";
+--| The CPU's AND, OR and XOR of words are the bottom's of 64 bits
+theorem abl_andIs (X Y Z: class): $ (pNat X /\ pNat Y) /\ cpu_and X Y Z -> abp_isAnd u40 X Y Z $;
+theorem abl_orIs (X Y Z: class): $ (pNat X /\ pNat Y) /\ cpu_or X Y Z -> abp_isOr u40 X Y Z $;
+theorem abl_xorIs (X Y Z: class): $ (pNat X /\ pNat Y) /\ cpu_bitXor X Y Z -> abp_isXor u40 X Y Z $;
+theorem abl_andBy (X Y Z: class): $ (pNat X /\ pNat Y) /\ (x_word Z /\ abp_isAnd u40 X Y Z) -> cpu_and X Y Z $;
+theorem abl_orBy (X Y Z: class): $ (pNat X /\ pNat Y) /\ (x_word Z /\ abp_isOr u40 X Y Z) -> cpu_or X Y Z $;
+theorem abl_xorBy (X Y Z: class): $ (pNat X /\ pNat Y) /\ (x_word Z /\ abp_isXor u40 X Y Z) -> cpu_bitXor X Y Z $;
+--| Those of fewer bits are those of 64
+theorem abl_andWide (W X Y Z: class): $ ((yb_bits W X /\ yb_bits W Y) /\ yb_bits W Z) /\ abp_isAnd W X Y Z -> abp_isAnd u40 X Y Z $;
+theorem abl_orWide (W X Y Z: class): $ ((yb_bits W X /\ yb_bits W Y) /\ yb_bits W Z) /\ abp_isOr W X Y Z -> abp_isOr u40 X Y Z $;
+theorem abl_xorWide (W X Y Z: class): $ ((yb_bits W X /\ yb_bits W Y) /\ yb_bits W Z) /\ abp_isXor W X Y Z -> abp_isXor u40 X Y Z $;

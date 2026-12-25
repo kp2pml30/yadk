@@ -77,4 +77,19 @@
 			(λ (y k z) (str pre "E. x E. p E. c E. b ((((yb_at G " y #" (yb_bv u40) x /\ yb_at G " k #" (yb_bv u40) p) /\ yb_at G " z #" (yb_bv u40) c) /\ " rel #") /\ V = pr (yb_bv u40) b)")))
 		(define F (inversion F 'abl_ivcRead 'abl_invRead 'abp_opReadE three '(x p c b) (op "linux_amd64_read") (call "" "linux_amd64_readRel M x p c b N E")))
 		(define F (inversion F 'abl_ivcWrite 'abl_invWrite 'abp_opWriteE three '(x p c b) (op "linux_amd64_write") (call #"N = M /\ " "linux_amd64_writeRel M x p c b E")))
+
+		# the ops of 32 and 64 bits: of 2 words with a word of the same width, by the relation REL
+		(define (wide2 rel)
+			(λ (y z) (str silent "E. w E. a E. b E. s (V = pr (yb_bv w) s" #" /\ ((yb_bits w s /\ (yb_at G " y #" (yb_bv w) a /\ yb_at G " z #" (yb_bv w) b)) /\ (yb_wide w /\ " rel " w a b s)))")))
+		(define F
+			(fold (λ (u name) (inversion u (string->symbol (str "abl_ivc" name)) (string->symbol (str "abl_inv" name)) (string->symbol (str "abp_op" name "E")) two '(w a b s)
+					(op (cdr (assoc name '(("And" . "yb_and") ("Or" . "yb_or") ("Xor" . "yb_xor") ("ShlBy" . "yb_shlBy") ("LshrBy" . "yb_lshrBy") ("AshrBy" . "yb_ashrBy") ("Divs" . "yb_divs") ("Rems" . "yb_rems")))))
+					(wide2 (cdr (assoc name '(("And" . "abp_isAnd") ("Or" . "abp_isOr") ("Xor" . "abp_isXor") ("ShlBy" . "abp_isShl") ("LshrBy" . "abp_isLshr") ("AshrBy" . "abp_isAshr") ("Divs" . "abp_isDivs") ("Rems" . "abp_isRems")))))))
+				F '("And" "Or" "Xor" "ShlBy" "LshrBy" "AshrBy" "Divs" "Rems")))
+		(define F (inversion F 'abl_ivcAshr 'abl_invAshr 'abp_opAshrE two '(w a s) (op "yb_ashr")
+			(λ (y z) (str silent "E. w E. a E. s (V = pr (yb_bv w) s" #" /\ ((yb_bits w s /\ yb_at G " z #" (yb_bv w) a) /\ (yb_wide w /\ yb_sar w " y " a s)))"))))
+		(define F (inversion F 'abl_ivcLts 'abl_invLts 'abp_opLtsE two '(w a b s) (op "yb_lts")
+			(λ (y z) (str silent "E. w E. a E. b E. s (V = pr (yb_bv u1) s" #" /\ ((yb_at G " y #" (yb_bv w) a /\ yb_at G " z #" (yb_bv w) b) /\ (yb_wide w /\ abp_isLts w a b s)))"))))
+		(define F (inversion F 'abl_ivcSext 'abl_invSext 'abp_opSextE two '(w a s) (op "yb_sext")
+			(λ (y z) (str silent "E. w E. a E. s (V = pr (yb_bv " y #") s /\ ((yb_bits " y #" s /\ yb_at G " z #" (yb_bv w) a) /\ (yb_wide w /\ abp_isSext w " y " a s)))"))))
 ))

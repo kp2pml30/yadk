@@ -20,7 +20,7 @@
 		(define elf "(elf_regStep (x_len V))")
 		(define next (s "E. y (pr b (pr e y) e. " step " /\\ abp_simAhead " elf " " step " (abl_rel (x_len V) V B L Ls) c y)"))
 		(define outcome (s "(E. w pr (elf_state p r k) w e. " elf " /\\ (pr (elf_state p r k) (pr e c) e. " elf " -> " next ")) \\/ run_ub " step " b"))
-		(define base "((abl_bodiesOk V B L Ls /\\ ((sx_isLabels Ls /\\ abs_lb Ls) /\\ (pNat (x_len V) /\\ ~ paLT u10000000 (pAdd u400000 (x_len V))))) /\\ xSet V)")
+		(define base "((abl_bodiesOk V B L Ls /\\ ((sx_isLabels Ls /\\ abs_lb Ls) /\\ (pNat (x_len V) /\\ ~ paLT elf_codeEnd (pAdd u400000 (x_len V))))) /\\ xSet V)")
 		(define known (s "(" base " /\\ (abp_ybEnv g /\\ (abl_mem (x_len V) V m r k /\\ (abp_cSys V p /\\ pNat p))))"))
 		(define site (s "(((sx_isNat x /\\ paLT (natv x) u1000) /\\ abl_fits B j P E) /\\ "
 			"(((abl_names Ls P r k (abl_but g (natv x)) /\\ abl_widths E (abl_but g (natv x))) /\\ natv (ab_width E x) = u40) /\\ "

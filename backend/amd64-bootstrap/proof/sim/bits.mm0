@@ -1,0 +1,19 @@
+import "../../../../logic/word/arith/unique.mm0";
+import "../../../../logic/word/pow.mm0";
+import "../../../../logic/word/lia.mm0";
+import "../../../../model/yair/bottom/example.mm0";
+--| A rest and a quotient from the sum
+theorem abw_remI (Q R M X: class): $ pNat Q /\ (paLT R M /\ pAdd (pMul Q M) R = X) -> paRem X M R $;
+theorem abw_divI (Q R M X: class): $ pNat R /\ (paLT R M /\ pAdd (pMul Q M) R = X) -> word_div X M Q $;
+theorem abw_divOne (X M Q R: class): $ (pNat M /\ (pNat Q /\ pNat R)) /\ (word_div X M Q /\ word_div X M R) -> Q = R $;
+theorem abw_two (R: class): $ pNat R /\ paLT R u2 -> R = mz \/ R = u1 $;
+theorem abw_half (Q: class) {a: set}: $ pNat Q -> E. a (pNat a /\ (Q = pMul u2 a \/ Q = ms (pMul u2 a))) $;
+--| The bit `N` of `X` by its quotient, and by the rests of `X` by 2^N and by 2^(N + 1)
+theorem abw_bitAt (X N R Q: class):
+  $ (pNat Q /\ pNat R) /\ (paLT R (pow2 N) /\ pAdd (pMul Q (pow2 N)) R = X) -> (yb_bit X N <-> paRem Q u2 u1) $;
+theorem abw_remNext (X N R: class): $ (pNat N /\ pNat R) /\ paRem X (pow2 N) R ->
+  ((yb_bit X N /\ paRem X (pow2 (ms N)) (pAdd (pow2 N) R)) \/ (~ yb_bit X N /\ paRem X (pow2 (ms N)) R)) $;
+--| Words of `W` bits that are the same are equal
+def abp_sameBits (W X Y: class) (.i: set): wff = $ A. i (word_below W i -> (yb_bit X i <-> yb_bit Y i)) $;
+theorem abp_bitsEq (W X Y: class): $ (pNat W /\ (pNat X /\ pNat Y)) /\ (paLT X (pow2 W) /\ paLT Y (pow2 W)) ->
+  abp_sameBits W X Y -> X = Y $;

@@ -2,6 +2,7 @@
 #   lisp.scm make DIR COUNT SEED: DIR/N.lisp, and what `lz-lower` makes of it, DIR/N.want1, that after `ol-program`, DIR/N.want0. No
 #     DIR/N.want1 is there if it has to be refused. DIR/N.broken has 1 other word in a record of rank 2. The first ones are
 #     `elves` of frontend/lisp/tests/programs.scm, e0 and on; COUNT random ones and `ends` of there follow if COUNT isn't 0
+#     DIR/N.bind have the op `bind`, which `lz-lower` doesn't know: `binds` prints a text, the other ones are at the limit of the names
 #   lisp.scm compare DIR: DIR/N.out1 and DIR/N.out0 of the compiler with these
 (import (owl toplevel) (ya sys) (only (bootstrap sx lang sx) number->nat) (only (frontend lisp push text) lps-text) (only (frontend lisp lower lower) lz-lower)
 	(only (backend object lower) ol-program) (only (frontend lisp tests runtime) nats runtime) (frontend lisp tests programs)
@@ -25,14 +26,30 @@
 		# splits in both arms, and behind each other in 1
 		(list "arms" #true (long 3 (λ (n) (list 'ltBranch (num 2) (list 'ltBranch (num 1) (closure n) (list 'ltLet (num n) (list 'loFrame (num 0) (sx-list (list (num 2) (num 0)))) (closure (+ n 1)))) (a-branch n)))))))
 
+(define (symbol s) (list 'ldSym (nats (string->bytes s))))
+(define (pair a b) (list 'ldPair a b))
+(define (binding n g x k) (list 'ltLet (num n) (list 'loBind (num g) (num x)) k))
+(define (bind n) (binding n 0 (- n 1) (return n)))
+(define (constant n d k) (list 'ltLet (num n) (list 'loConst (list 'lvDatum d)) k))
+# the action that prints is 1 frame out, between 2 others
+(define binds
+	(sx-list (list (list 'lbBody (num 0)
+		(constant 2 'ldNil
+			(binding 3 0 2
+				(constant 4 (list 'ldTyped (nats (string->bytes "op")) (pair (symbol "write") (pair (list 'ldBytes (nats (string->bytes "bound\n"))) 'ldNil)))
+					(binding 5 3 4
+						(binding 6 5 2
+							(list 'ltLet (num 7) (list 'loVar (num 6) (num 1) (num 0)) (list 'ltReturn (num 1) (num 7))))))))))))
+(define with-bind (list (cons "binds" binds) (cons "long-bind" (long 4085 bind)) (cons "too-long-bind" (long 4086 bind))))
+
 # a program of rank 1 with a block in an open arm, whose 2nd arm uses what is known from before the branch; and its blocks in a row
 (define any (expt 2 63))
 (define nested
 	(raw-records 3 1
-		(list '(26 0 0 0 0 0 0 0) '(27 64 0 1 0 0 0 3) '(52 0 0 2 0 0 0 0) '(31 0 0 3 1 1 0 0) '(45 0 0 0 3 0 0 0)
-			'(57 0 1 1 1 2 1 1 1) (list 26 0 2 0 2 0 0 0 any 64) '(27 64 0 1 0 0 0 5) '(37 0 0 3 2 0 0 0) '(48 0 0 0 1 0 0 0)
-			'(53 0 0 4 2 1 0 0) '(37 0 0 5 2 0 0 0) '(48 0 0 0 1 0 0 0)
-			'(26 0 0 0 1 0 0 0) '(27 64 0 1 0 0 0 2) '(48 0 0 0 1 0 0 0))))
+		(list '(37 0 0 0 0 0 0 0) '(38 64 0 1 0 0 0 3) '(74 0 0 2 0 0 0 0) '(42 0 0 3 1 1 0 0) '(56 0 0 0 3 0 0 0)
+			'(79 0 1 1 1 2 1 1 1) (list 37 0 2 0 2 0 0 0 any 64) '(38 64 0 1 0 0 0 5) '(48 0 0 3 2 0 0 0) '(59 0 0 0 1 0 0 0)
+			'(75 0 0 4 2 1 0 0) '(48 0 0 5 2 0 0 0) '(59 0 0 0 1 0 0 0)
+			'(37 0 0 0 1 0 0 0) '(38 64 0 1 0 0 0 2) '(59 0 0 0 1 0 0 0))))
 (define (o-let x f k) (list 'oLet (num x) f k))
 (define (o-const n) (list 'oB (list 'bConst (num 64) (num n))))
 (define exit-1 (list 'oExit (num 1)))
@@ -61,7 +78,7 @@
 							(let ((rs (dialect-records-of run q)))
 								(write-file fs (file name ".lisp") rs)
 								# the mistake is behind the runtime
-								(lets ((low high (take-while (λ (r) (< (car r) 61)) (split-records (list-tail (numbers rs) 8))))
+								(lets ((low high (take-while (λ (r) (< (car r) 83)) (split-records (list-tail (numbers rs) 8))))
 										(m s (odd-field rs (length low) (next (+ seed (fold + 0 (string->bytes name)))))))
 									(write-file fs (file name ".broken") m)))
 							(if taken?
@@ -79,6 +96,7 @@
 			(write-file fs (file "nested" ".want1") (object-records-of in-a-row))
 			(write-file fs (file "nested" ".want0") (records-of (cadr (ol-program in-a-row))))
 			(for-each (λ (c) (if (not (write (car c) (caddr c) (cadr c))) (error "lisp: refused by the pass:" (car c)))) by-hand)
+			(for-each (λ (c) (write-file fs (file (car c) ".bind") (dialect-records-of run (cdr c)))) with-bind)
 			(let ((n (length (filter write-text texts))))
 				(write-stdout sys (string-append (number->string n 10) " programs of the Lisp, of " (number->string (length texts) 10) "\n"))))
 		(define (compare)

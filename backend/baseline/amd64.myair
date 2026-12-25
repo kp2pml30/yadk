@@ -1,9 +1,9 @@
 # The sink for amd64: the ELF of ../amd64-baseline/{select,image}.scm, octet for octet. rax and rcx are scratch, cell x is the word at
-# 0x10000000 + 8 x, and those from 4096 on are for jumps
+# `cells` + 8 x, and those from 4096 on are for jumps
 
-(define cells #x10000000)
-# the octets before the code would reach the cells
-(define most (- cells #x400000))
+(define cells #x200000)
+# the octets before the code would reach 2^31
+(define most (- #x80000000 #x400000))
 
 # -- Octets. A store is of 8, of which the next one overwrites those that are too many
 
@@ -15,6 +15,8 @@
 (macro (emit-cell o r x) (emit (+ (rex r 0) (<< o 8) (<< (modrm 0 r 4) 16) (+ (<< #x25 24) (<< cells 32)) (<< x 35)) 8))
 (macro (emit-immediate g r i) (emit (+ (rex 0 r) #x8100 (<< (modrm 192 g r) 16) (<< i 24)) 7))
 (macro (emit-shift g r k) (emit (+ (rex 0 r) #xC100 (<< (modrm 192 g r) 16) (<< k 24)) 4))
+# SETcc al; MOVZX r, al
+(macro (emit-bit j r) (emit (+ (+ #x0F (<< #xC0 16) (<< #xB60F 32)) (<< j 8) (<< (rex r 0) 24) (<< (modrm 192 r 0) 48)) 7))
 (macro (emit-low r i) (begin (when (>= r 8) (emit #x41 1)) (emit (+ #xB8 (mask 3 r) (<< i 8)) 5)))
 
 # the 4 octets of the address of block L, or if FAR is 1 of the distance to it
@@ -205,6 +207,85 @@
 	(emit-registers #x8B r 0)
 	(taken (item a) n))
 
+# -- Of words of 32 and 64 bits
+
+# register R := y, one of 32 bits with its sign
+(procedure signed (arena signed-frame) none (A r y n)
+	(when (!= n 32) (call move (A r y)) (return))
+	(let b (call fetch (A y r)))
+	(emit-registers #x63 r b)
+	(return))
+(macro (as-wide)
+	(begin
+		(let width (item n))
+		(a-name (item a)) (a-name (item b)) (a-name (item c)) (a-width width)
+		(wanted (= (width-of (item b)) width) bad-width)))
+(macro (bits g)
+	(begin
+		(a-name (item a)) (a-name (item b)) (a-name (item c))
+		(let n (width-of (item b)))
+		(let r (call take (A)))
+		(call move (A r (item b)))
+		(call alu (A r (item c) g))
+		(taken (item a) n)))
+(block sink-and (A) (bits 4))
+(block sink-or (A) (bits 1))
+(block sink-xor (A)
+	(a-name (item a)) (a-name (item b)) (a-name (item c))
+	(let n (width-of (item b)))
+	(let r (call take (A)))
+	(call move (A r (item b)))
+	(let b (call fetch (A (item c) 1)))
+	(emit-registers #x33 r b)
+	(taken (item a) n))
+# SHL, SHR or SAR by cl, which is taken modulo the width
+(block sink-shift-by (A)
+	(as-wide)
+	(let r (call take (A)))
+	(call move (A 1 (item c)))
+	(when (= (item n) 32) (emit-immediate 4 1 31))
+	(if (= (item op) op-ashr-by) (call signed (A r (item b) (item n))) (call move (A r (item b))))
+	(let g (if (= (item op) op-shl-by) 4 (if (= (item op) op-lshr-by) 5 7)))
+	(emit (+ (rex 0 r) #xD300 (<< (modrm 192 g r) 16)) 3)
+	(when (!= (item op) op-lshr-by) (call narrow (A r (item n))))
+	(taken (item a) (item n)))
+(block sink-ashr (A)
+	(let n (item n))
+	(a-name (item a)) (a-name (item b)) (a-width n)
+	(wanted (= (width-of (item b)) n) bad-width)
+	(let r (call take (A)))
+	(call signed (A r (item b) (item n)))
+	(let k (if (< (item v) 64) (item v) 63))
+	(emit-shift 7 r k)
+	(call narrow (A r (item n)))
+	(taken (item a) (item n)))
+(block sink-less (A)
+	(as-wide)
+	(let r (call take (A)))
+	(call signed (A 0 (item b) (item n)))
+	(call signed (A 1 (item c) (item n)))
+	(emit-registers #x3B 0 1)
+	(emit-bit #x9C r)
+	(taken (item a) 1))
+(block sink-sext (A)
+	(a-name (item a)) (a-name (item b)) (a-width (item n))
+	(let r (call take (A)))
+	(call signed (A r (item b) 32))
+	(taken (item a) (item n)))
+# as sink-divide, by CQO; IDIV rcx
+(block sink-divide-signed (A)
+	(as-wide)
+	(let r (call take (A)))
+	(call signed (A 1 (item c) (item n)))
+	(call signed (A 0 (item b) (item n)))
+	(emit-registers #x8B r 2)
+	(emit #xF9F7489948 5)
+	(when (= (item op) op-rems) (emit-registers #x8B 0 2))
+	(emit-registers #x8B 2 r)
+	(emit-registers #x8B r 0)
+	(call narrow (A r (item n)))
+	(taken (item a) (item n)))
+
 (block sink-zext (A)
 	(a-width (item n))
 	(jump copy (A (item n))))
@@ -257,12 +338,11 @@
 	(let r (call fetch (A (state held-y) 0)))
 	(call alu (A r (state held-z) 7))
 	(return))
-# SETcc al; MOVZX r, al
 (block flush (A)
 	(let r (call take (A)))
 	(call compare (A))
 	(let j (if (= (state held) op-eq) #x94 #x92))
-	(emit (+ (+ #x0F (<< #xC0 16) (<< #xB60F 32)) (<< j 8) (<< (rex r 0) 24) (<< (modrm 192 r 0) 48)) 7)
+	(emit-bit j r)
 	(state! held 0)
 	(call given (A (state held-x) 1))
 	(jump go (A)))
@@ -493,12 +573,12 @@
 				(parameters (+ i 1)))))
 	(jump next (A)))
 
-# -- The ELF: 2 segments, the code and 65,536 octets for the cells; it starts by MOV ebx, 0x10000000; MOV esp, 0x10010000
+# -- The ELF: 2 segments, 65,536 octets for the cells and the code; it starts by MOV ebx, the cells; MOV esp, their end
 
 (define head-size #xBA)
 (struct elf magic zero kind entry segments sections flags counts
-	code-flags code-from code-at code-at-too code-size code-size-too code-align
-	cells-flags cells-from cells-at cells-at-too cells-size cells-size-too cells-align start start-too)
+	cells-flags cells-from cells-at cells-at-too cells-size cells-size-too cells-align
+	code-flags code-from code-at code-at-too code-size code-size-too code-align start start-too)
 (macro (head! f x) (set (state out) elf f x))
 (procedure head (arena head-frame) none (A)
 	(head! magic #x00010102464C457F)
@@ -521,8 +601,9 @@
 	(head! cells-size 0)
 	(head! cells-size-too #x10000)
 	(head! cells-align 4096)
-	(head! start #x0000BC10000000BB)
-	(head! start-too #x1001)
+	(let end (+ cells #x10000))
+	(head! start (+ #xBB (<< cells 8) (<< #xBC 40) (<< (mask 16 end) 48)))
+	(head! start-too (>> end 16))
 	(state! pos (+ (state out) head-size))
 	(return))
 (block sink-finish (A)

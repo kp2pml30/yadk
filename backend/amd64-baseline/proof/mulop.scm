@@ -33,10 +33,10 @@
 				(hx #"G /\ a64_arith r s J (a64_wrap (pMul (x_reg r J) (x_reg r B))) -> abl_go N X (pAdd p u4) s k"))
 			#"G -> abl_go N X p r k"
 			`(!! abl_goKeep q s m q2 s2 m2 s3 hw (sylc pAddNat (Lsyl anr hw) ,(n 4)) hs
-				(orrd (orld (orld ,(put 'j `(Lsyl ,(hc 'anr 'anl) anl) (put 'b `(Lsyl ,(hc 'anr 'anr) ,(up 2))
+				(orld (orrd (orld (orld ,(put 'j `(Lsyl ,(hc 'anr 'anl) anl) (put 'b `(Lsyl ,(hc 'anr 'anr) ,(up 2))
 					`(iand
 						(iand (Lsyl ,(hc 'anl 'anl) ,(up 3)) (mpbird ,(cg 'congr_cpu_two same same same same (at 2 1) (at 2 2)) (Lsyl ,(hc 'anl 'anr) ,(up 3))))
-						(iand (mpbird ,(effect (at 2 1) (at 2 2)) (Lsyl anr ,(up 2))) (iand ,same ,same))))))))
+						(iand (mpbird ,(effect (at 2 1) (at 2 2)) (Lsyl anr ,(up 2))) (iand ,same ,same)))))))))
 				,(cases-ex '(Lmpd anr (Lsyl abl_regMulOf (Lsyl (Lsyl anl hc) anl))) '(j b)
 					(let ((regs `(Lsyl (ax_mp ,(nat 192) abl_twoOne) (iand ,(pth 'anr 'anl 'anr) (Lsyl ,(hc 'anl 'anr) ,(pth 'anl 'anl))))))
 						`(iand ,(pth 'anr 'anr 'anr) (mpbid ,(effect (fst regs) (snd regs)) ,(pth 'anr 'anr 'anl)))))

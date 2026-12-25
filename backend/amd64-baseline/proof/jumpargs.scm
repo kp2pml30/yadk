@@ -32,7 +32,7 @@
 		(theorem F abl_memsI ((N V M R K class)) "ws_isSet K -> abl_mem N V M R K -> K e. abl_mems N V M R" '(!! sx_abI x v abl_memsCg))
 		(theorem F abl_freeIs ((W class) (bound k y u m set))
 			#"abj_free W <-> A. k A. y A. u A. m ((k e. W /\ (pNat y /\ paLT y u2000)) /\ mem_raw_storeRel k (abp_cell y) u8 u m -> m e. W)" 'biid)
-		(theorem F abl_memsFree ((N V M R class)) #"pNat N /\ ~ paLT u10000000 (pAdd u400000 N) -> abj_free (abl_mems N V M R)"
+		(theorem F abl_memsFree ((N V M R class)) #"pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N) -> abj_free (abl_mems N V M R)"
 			`(Lsyl (bi2i (!! abl_freeIs k y u m)) (!! iald k (!! iald y (!! iald u (!! ialda m (sylc abl_memsI (La1i ws_setSet)
 				(Lsyl abl_memStore (iand (iand (Lsyl abl_memsE ,(pth 'anr 'anl 'anl)) anl) (iand ,(pth 'anr 'anl 'anr) ,(pth 'anr 'anr)))))))))))
 
@@ -51,7 +51,7 @@
 				(mpbid (Lsyl abl_staysCg anr) (Lsyl (!! eal n) (Lsyl (Lsyl ,(pth 'anl 'anr) (bi1i (!! abl_landedIs n))) anl))))))
 		(theorem F abl_landedRax ((L Q R K X S H class)) "abj_landed L Q R K X S H -> pNat (x_reg R x_rax) -> pNat (x_reg S x_rax)" `(Lsyl ,(pth 'anl 'anl) (bi1i (!! abl_landedIs n))))
 		(theorem F pub abl_jumpArgs ((G wff) (N V C E2 L T E M D X J class) (r k set) (bound q t set)
-				(hs #"G -> (abl_mem N V M r k /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N))) /\ (sx_isPlaces E /\ ws_isSet J)")
+				(hs #"G -> (abl_mem N V M r k /\ (pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N))) /\ (sx_isPlaces E /\ ws_isSet J)")
 				(hk #"G -> (abl_known L E r k D /\ abl_typed D) /\ ((sx_isList sxt_Nat X /\ paLT (natv (list_len X)) u1000) /\ yb_argsOk D (sxd_from1 (sxd_nats X)))")
 				(h #"G /\ ((abl_mem N V M q t /\ x_reg q x_rcx = x_reg r x_rcx) /\ abl_placed L q t (yb_args D (sxd_from1 (sxd_nats X)))) -> abl_does N C V E2 L T J q t"))
 			"G -> abl_does N C V E2 L T (bl_args E X J) r k"
@@ -100,7 +100,7 @@
 
 		# -- The instruction of a jump, where the process is compared
 
-		(define (leaps w a j) (s "((abl_jumps N V P R K " w " /\\ abl_placed Ls R K (yb_args G " a ")) /\\ " j ")"))
+		(define (leaps w a j) (s "((abl_jumps N V P R K " w " /\\ (abl_placed Ls R K (yb_args G " a ") /\\ abl_typed (yb_args G " a "))) /\\ " j ")"))
 		(define (to-block b w a) (s "(J = yb_jump " b " " a " /\\ pr " b " " w " e. L)"))
 		(define (to-code c t w a) (s "(J = yb_jumpInd " c " " a " /\\ yb_at G " c " (yb_code " t ") " w ")"))
 		(define (either w a) (s "(E. b " (to-block "b" w a) " \\/ E. c E. s " (to-code "c" "s" w a) ")"))

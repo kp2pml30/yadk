@@ -66,7 +66,7 @@
 		(define (form-in p) `(orld (orrd (iand ,refl ,p))))
 		(define symbols
 			`(("quote" (orld (orld (orld ,refl)))) ("lambda" (orld (orld (orrd ,refl)))) ("if" (orld (orrd (orld ,refl)))) ("letrec" (orld (orrd (orrd ,refl))))
-				("seq" (orrd ,refl))))
+				("seq" (orrd (orld ,refl)))))
 		(define words
 			(append
 				`(("t" "sx_ldTrue" sx_isLDatum_ldTrue lpd_datumTrue "lp_true" ,(true-in `(orld ,refl))) ("true" "sx_ldTrue" sx_isLDatum_ldTrue lpd_datumTrue "lp_true" ,(true-in `(orrd ,refl)))

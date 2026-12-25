@@ -1,0 +1,6 @@
+# The N octets of records at P go to the baseline compiler, whose `compiled` writes the ELF, or `refused` its reason
+(block text-is-read (R p n)
+	(let room (need n 1))
+	(let A (linux_amd64_mmap room))
+	(did-work A)
+	(jump compile (A p n room)))

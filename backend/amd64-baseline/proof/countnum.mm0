@@ -1,0 +1,12 @@
+import "bitnum.mm0";
+--| The rest by 32 is `& 31`
+theorem abl_and31 (B R: class): $ (pNat B /\ pNat R) /\ paRem B u20 R -> abp_isAnd u40 B (Tb1 (Tb1 (Tb1 (Tb1 u1)))) R $;
+--| rcx has `V` for the count `B` of a shift of `W` bits, and the CPU takes it by 64
+def abl_countAs (W B V: class): wff = $ pNat V /\ (W = u20 /\ paRem B u20 V \/ W = u40 /\ V = B) $;
+theorem abl_count32 (B: class) {r: set}: $ pNat B -> E. r (x_word r /\ (abp_isAnd u40 B (Tb1 (Tb1 (Tb1 (Tb1 u1)))) r /\ abl_countAs u20 B r)) $;
+theorem abl_countIs (W B V C: class): $ pNat B /\ (abl_countAs W B V /\ (pNat C /\ paRem V u40 C)) -> paRem B W C $;
+theorem abl_countBy (W B V K: class): $ pNat B /\ (abl_countAs W B V /\ (pNat K /\ paRem B W K)) -> paRem V u40 K $;
+theorem abl_sarWord (X C Y: class): $ (x_word X /\ pNat C) /\ cpu_sar X C Y -> x_word Y $;
+--| From 63 on all counts of `SAR` do the same
+theorem abl_sarDeep (X K Y: class): $ ((x_word X /\ pNat Y) /\ (pNat K /\ ~ paLT K u40)) /\ yb_sar u40 K X Y ->
+  yb_sar u40 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))) X Y $;

@@ -3,6 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
+		(only (backend amd64-bootstrap proof layout) elf-cells)
 		(only (model amd64 mem sem) bkM-nat bkM-add bkM-lt bkM-mul)
 		(prefix (only (backend amd64-bootstrap proof prog) F) backend/amd64-bootstrap/proof/prog:)
 		(prefix (only (backend amd64-bootstrap proof top) F) backend/amd64-bootstrap/proof/top:))
@@ -24,10 +25,10 @@
 			`(mEqTrd (Taddeq2d (mEqTrd (Lsyl Taddeq1 (La1i ,(bkM-mul 8 g))) (La1i ,(bkM-add (* 8 g) b))))
 				(La1i ,(bkM-add base (+ (* 8 g) b)))))
 		(define (exps n p) (if (= n 0) p `(exp ,(exps (- n 1) p))))
-		(theorem F abp_pmvLt ((T class)) #"pNat T -> ~ paLT (pAdd u10000000 u10000) (pAdd T u8) -> paLT (pAdd T u8) word_mod64"
+		(theorem F abp_pmvLt ((T class)) #"pNat T -> ~ paLT (pAdd elf_cells u10000) (pAdd T u8) -> paLT (pAdd T u8) word_mod64"
 			(let* ((nT8 `(sylc pAddNat anl ,(nat 8)))
-					(nH `(sylc pAddNat ,(nat #x10000000) ,(nat #x10000)))
-					(hLt `(mpbird (Lsyl word_ltCongL (La1i ,(bkM-add #x10000000 #x10000))) (La1i ,(bkM-lt #x10010000 (expt 2 64))))))
+					(nH `(sylc pAddNat ,(nat elf-cells) ,(nat #x10000)))
+					(hLt `(mpbird (Lsyl word_ltCongL (La1i ,(bkM-add elf-cells #x10000))) (La1i ,(bkM-lt (+ elf-cells #x10000) (expt 2 64))))))
 				`(exp @ Lmpd (sylc word_compare ,nH ,nT8) @ eord
 					(exp @ Lmpd (bytes_leCases (anwl ,nT8) anr) @ eord
 						(exp @ mpbird (Lsyl word_ltCongL anr) ,hLt)
@@ -47,7 +48,7 @@
 		(theorem F abp_pmvWrapSet ((X class)) #"xSet (a64_wrap X)" (with-dummies (r1) '(ax_mp pTheNat abpD_natSet)))
 		(define j6 (closed-nat 1 1 4))
 		(define (nat-set p) `(Lsyl abpD_natSet ,p))
-		(define (cell-nat y) `(sylc pAddNat ,(nat #x10000000) (sylc pMulNat ,(nat 8) ,y)))
+		(define (cell-nat y) `(sylc pAddNat ,(nat elf-cells) (sylc pMulNat ,(nat 8) ,y)))
 		(define (ea-of w i g modrm-at disp rbx beq)
 			(let* ((disp2 `(mpbid (Lsyl abp_pmvDispC (La1i (Teqcom ,(bkM-add i 1)))) ,disp))
 					(sx `(mpbird (Lsyl congr_cpu_sx (iand ,same (iand ,same ,(w 'd)))) (Lsyl abp_pmvDispSx ,disp2)))
@@ -101,7 +102,7 @@
 					(mEqTrd (Lsyl bkM_wrapCong (Lsyl Taddeq1 ,(w 't))) (mEqTrd (sylc bkM_wrapId ,(sylc-nat8 d) ,(lt8 d)) (opsSym ,rsp))))
 				(iand ,(st-eq (w 'm) (w 't) (w 'x)) ,(w 's)))))
 		(theorem F pub abp_pPushAt ((V Y X T class) (p r k set) (bound q s m set))
-			#"pNat p -> abp_cPush V p -> abp_disp V p u2 Y -> x_reg r cpu_rbx = u10000000 -> x_reg r cpu_rsp = pAdd T u8 -> pNat T /\ (~ paLT T u10000000 /\ ~ paLT (pAdd u10000000 u10000) (pAdd T u8)) -> mem_raw_readable k u10000000 u10000 -> mem_raw_loadRel k (abp_cell Y) u8 X -> E. q E. s E. m (cpu_ins V p r k q s m /\ mem_raw_storeRel k T u8 X m)"
+			#"pNat p -> abp_cPush V p -> abp_disp V p u2 Y -> x_reg r cpu_rbx = elf_cells -> x_reg r cpu_rsp = pAdd T u8 -> pNat T /\ (~ paLT T elf_cells /\ ~ paLT (pAdd elf_cells u10000) (pAdd T u8)) -> mem_raw_readable k elf_cells u10000 -> mem_raw_loadRel k (abp_cell Y) u8 X -> E. q E. s E. m (cpu_ins V p r k q s m /\ mem_raw_storeRel k T u8 X m)"
 			(progress 7 (append (list (x-load (λ (d) (at d 7))) t-entry (q-at j6) s-push
 						`(m ex ,(store-t (λ (d) (fst (snd (at d 7)))))))
 					(rm-wits (λ (d) (fst (snd (at d 2)))) j6) (list (b-rbx)))
@@ -112,7 +113,7 @@
 								(iand ,(ld-eq (h 7) (w 'a) (w 'x)) ,(push-of w d (h 4)))))))
 					`(iand ,(ins-path '(orld orld orld orld) (ex '(a j b x) op)) ,(w 'm))))))
 		(theorem F pub abp_pPush32At ((V T class) (p r k set) (bound q s m set))
-			#"pNat p -> abp_cPush32 V p -> cpu_four V p u1 -> paLT (cpu_d4 V p u1) u80000000 -> x_reg r cpu_rsp = pAdd T u8 -> pNat T /\ (~ paLT T u10000000 /\ ~ paLT (pAdd u10000000 u10000) (pAdd T u8)) -> mem_raw_readable k u10000000 u10000 -> E. q E. s E. m (cpu_ins V p r k q s m /\ mem_raw_storeRel k T u8 (cpu_d4 V p u1) m)"
+			#"pNat p -> abp_cPush32 V p -> cpu_four V p u1 -> paLT (cpu_d4 V p u1) u80000000 -> x_reg r cpu_rsp = pAdd T u8 -> pNat T /\ (~ paLT T elf_cells /\ ~ paLT (pAdd elf_cells u10000) (pAdd T u8)) -> mem_raw_readable k elf_cells u10000 -> E. q E. s E. m (cpu_ins V p r k q s m /\ mem_raw_storeRel k T u8 (cpu_d4 V p u1) m)"
 			(let* ((nX (λ (d) `(Lsyl abp_d4Nat ,(at d 2))))
 					(bits (λ (d) `(Lsyl abp_wordBits (iand ,(nX d)
 						(Lmpd (La1i ,(bkM-lt #x80000000 (expt 2 64))) (Lmpd ,(at d 3) (Lsyl ordTrans ,(nX d)))))))))
@@ -124,7 +125,7 @@
 								(iand (iand ,imm (mEqTrd ,(w 'q) (opsSym (Lsyl Taddeq2 ,(w 'w))))) ,(push-of w d (h 4))))))
 							,(w 'm)))))))
 		(theorem F pub abp_pPopAt ((V Y X T class) (p r k set) (bound q s m set))
-			#"pNat p -> abp_cPop V p -> abp_disp V p u2 Y -> abp_base r T -> mem_raw_readable k u10000000 u10000 -> mem_raw_loadRel k T u8 X -> E. q E. s E. m (cpu_ins V p r k q s m /\ mem_raw_storeRel k (abp_cell Y) u8 X m)"
+			#"pNat p -> abp_cPop V p -> abp_disp V p u2 Y -> abp_base r T -> mem_raw_readable k elf_cells u10000 -> mem_raw_loadRel k T u8 X -> E. q E. s E. m (cpu_ins V p r k q s m /\ mem_raw_storeRel k (abp_cell Y) u8 X m)"
 			(progress 5 (append (list (x-load (λ (d) (at d 5))) `(t use ,(λ (d) '(La1i abp_pmvWrapSet))) (q-at j6)
 						`(s ex ,(λ (d) `(La1i (!! abp_movSet s (! xSetS r) (xSetN ,(bkM-nat 4)) (! xSetS t)))))
 						`(m ex ,(store-cell (λ (d) (fst (snd (at d 5)))) (λ (d) (snd (at d 2))) (λ (d) (at d 4)))))

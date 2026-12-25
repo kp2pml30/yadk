@@ -1,0 +1,6 @@
+import "free-whole.mm0";
+--| The first 3 claims of free-claims.mm0, for each text: a free run goes the way of the eager one and doesn't go on forever before the
+--| last event of it
+theorem lf_leads: $ lf_eagerLeads $;
+theorem lf_isAll: $ lf_eagerIsAll $;
+theorem lf_endsAll: $ lf_eagerEndsAll $;

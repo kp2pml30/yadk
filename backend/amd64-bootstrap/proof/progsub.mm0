@@ -2,7 +2,7 @@ import "opsub.mm0";
 import "prog.mm0";
 --| A successor of `SUB rax, [cell Y]`, with the cell loadable and rax a word
 theorem abp_pSub (V Y X: class) (p r k: set) {q s m: set}: $ pNat p -> abp_cSub V p -> abp_disp V p (Tb1 u1) Y ->
-  x_reg r cpu_rbx = u10000000 -> mem_raw_loadRel k (abp_cell Y) u8 X -> x_word (x_reg r x_rax) ->
+  x_reg r cpu_rbx = elf_cells -> mem_raw_loadRel k (abp_cell Y) u8 X -> x_word (x_reg r x_rax) ->
   E. q E. s E. m (cpu_ins V p r k q s m /\ m = k) $;
 --| Within the code of MOV rax, [cell Y]; SUB rax, [cell Z]; MOV [cell X], rax, with the 2 cells loadable and the code a set,
 --| every state the ELF reaches has a step
@@ -10,7 +10,7 @@ theorem abp_progSub64 (N W Y Z X M: class) (q r k z n w a h x y: set):
   $ pNat q /\ (((abp_cGet W q /\ abp_disp W q (Tb1 u1) Y) /\ (abp_cSub W (pAdd q (Tb1 (Tb1 u1))) /\
       abp_disp W (pAdd q (Tb1 (Tb1 u1))) (Tb1 u1) Z)) /\
       (abp_cPut W (pAdd q (Tb0 (Tb1 (Tb1 u1)))) /\ abp_disp W (pAdd q (Tb0 (Tb1 (Tb1 u1)))) (Tb1 u1) X)) ->
-    (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) -> xSet W ->
+    (pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N)) -> xSet W ->
     abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz ->
     foldVal z (abp_go N q (Tb1 (Tb0 (Tb1 u2)))) n w -> w = pr a h ->
     mem_raw_loadRel k (abp_cell Y) u8 x /\ mem_raw_loadRel k (abp_cell Z) u8 y -> ~ run_ub (elf_step N) a $;

@@ -4,9 +4,13 @@
 (define-library (backend amd64-bootstrap select)
 	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (model yair bottom syntax)
 		(backend amd64-bootstrap ins))
-	(export sx-ab-select ab-op ab-branch ab-end)
+	(export sx-ab-select ab-code-end ab-op ab-branch ab-end)
 	(begin
 		(define-sx sx-ab-select (sx-ab-ins)
+			# elf_cells and elf_codeEnd of model/linux/elf
+			(define-fn (ab-cells) Nat #x200000)
+			(define-fn (ab-code-end) Nat #x80000000)
+
 			(define-fn (nat-8 (x Nat)) Nat (match x ('Z 0) (_ `(B0 (B0 (B0 ,x))))))
 			# octets O ending in a ModRM of [rbx + disp32], then the displacement of cell y
 			(define-fn (ab-cell (o (List Nat)) (y Nat) (is (List Ins))) (List Ins) `(Cons (iRaw ,o) (Cons (iQuad ,(nat-8 y)) ,is)))
@@ -34,6 +38,12 @@
 			# z to rcx by MOV rcx, rax, y in rax, then the octets O, whose result is in rax
 			(define-fn (ab-wide-op (o (List Nat)) (n Nat) (y Nat) (z Nat) (x Nat)) (List Ins)
 				(ab-get z (ab-raw '(Cons #x48 (Cons #x8B (Cons #xC8 Nil))) (ab-get y (ab-raw o (ab-mask n (ab-put x)))))))
+			# before the octets O, of words of 32 bits: MOVSXD rax, eax; MOVSXD rcx, ecx
+			(define-fn (ab-signs (w Nat) (o (List Nat))) (List Nat)
+				(if (nat-eq w 32) `(Cons #x48 (Cons #x63 (Cons #xC0 (Cons #x48 (Cons #x63 (Cons #xC9 ,o)))))) o))
+			# also: AND rcx, 31
+			(define-fn (ab-count (w Nat) (o (List Nat))) (List Nat)
+				(if (nat-eq w 32) `(Cons #x48 (Cons #x81 (Cons #xE1 (Cons 31 (Cons 0 (Cons 0 (Cons 0 ,o))))))) o))
 			# system call C on names, by rdi, rsi and rdx
 			(define-fn (ab-sys (c Nat) (f Nat) (p Nat) (n Nat) (x Nat)) (List Ins)
 				(ab-push f (ab-raw '(Cons #x5F Nil) (ab-push p (ab-raw '(Cons #x5E Nil) (ab-push n
@@ -60,6 +70,29 @@
 						(ab-wide-op
 							'(Cons #xBA (Cons 0 (Cons 0 (Cons 0 (Cons 0 (Cons #x48 (Cons #xF7 (Cons #xF1 (Cons #x48 (Cons #x8B (Cons #xC2 Nil)))))))))))
 							64 y z x))
+					# AND, OR or XOR rax, rcx
+					(('bAnd y z) (ab-wide-op '(Cons #x48 (Cons #x23 (Cons #xC1 Nil))) 64 y z x))
+					(('bOr y z) (ab-wide-op '(Cons #x48 (Cons #x0B (Cons #xC1 Nil))) 64 y z x))
+					(('bXor y z) (ab-wide-op '(Cons #x48 (Cons #x33 (Cons #xC1 Nil))) 64 y z x))
+					# SHL, SHR or SAR rax, cl
+					(('bShlBy w y z) (ab-wide-op (ab-count w '(Cons #x48 (Cons #xD3 (Cons #xE0 Nil)))) w y z x))
+					(('bLshrBy w y z) (ab-wide-op (ab-count w '(Cons #x48 (Cons #xD3 (Cons #xE8 Nil)))) 64 y z x))
+					(('bAshrBy w y z) (ab-wide-op (ab-signs w (ab-count w '(Cons #x48 (Cons #xD3 (Cons #xF8 Nil))))) w y z x))
+					# SAR rax, by 63 at most
+					(('bAshr w k y)
+						(ab-get y (ab-raw (ab-signs w `(Cons #x48 (Cons #xC1 (Cons #xF8 (Cons ,(if (nat-lt k 64) k 63) Nil))))) (ab-mask w (ab-put x)))))
+					# CMP rax, rcx; SETL al; MOVZX eax, al
+					(('bLts w y z)
+						(ab-wide-op
+							(ab-signs w '(Cons #x48 (Cons #x3B (Cons #xC1 (Cons #x0F (Cons #x9C (Cons #xC0 (Cons #x0F (Cons #xB6 (Cons #xC0 Nil))))))))))
+							64 y z x))
+					(('bSext _ y) (ab-get y (ab-raw (ab-signs 32 'Nil) (ab-put x))))
+					# CQO; IDIV rcx; for the rest MOV rax, rdx
+					(('bDivs w y z) (ab-wide-op (ab-signs w '(Cons #x48 (Cons #x99 (Cons #x48 (Cons #xF7 (Cons #xF9 Nil)))))) w y z x))
+					(('bRems w y z)
+						(ab-wide-op
+							(ab-signs w '(Cons #x48 (Cons #x99 (Cons #x48 (Cons #xF7 (Cons #xF9 (Cons #x48 (Cons #x8B (Cons #xC2 Nil)))))))))
+							w y z x))
 					(('bLoad y k)
 						(match k
 							((or 'Z ('B1 _)) (ab-get y (ab-raw '(Cons #x0F (Cons #xB6 (Cons #x00 Nil))) (ab-put x))))

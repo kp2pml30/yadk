@@ -47,6 +47,13 @@
 				E. a E. b E. s E. g E. k E. f E. n E. j E. m ((lpg_isE a s g f (ms f) m e. i /\
 						(lpg_block P n (lpg_rest (Tb1 u1)) j /\ lpg_isE b s u1 u2 (Tb1 u1) j e. i)) /\
 					y = lpg_isE (lm_seq a b) s g k f (yb_let f (ll_frame n (yb_set (yb_set mz u1 g) u2 k)) m)) \/
+				E. x E. a E. b E. s E. g E. k E. f E. o E. j ((lpg_op M s a g o /\ lpg_isE b (lpr_args (lm_qArg x lm_qEnd) s) (ms f) k (ms (ms f)) j e. i) /\
+					y = lpg_isE (lt_let x a b) s g k f (yb_let f o (yb_let (ms f) (ll_bind g f) j))) \/
+				E. x E. a E. b E. s E. g E. k E. f E. n E. j E. m ((lpg_isE a s g f (ms f) m e. i /\
+						(lpg_block P n (lpg_rest (Tb1 u1)) (yb_let (Tb1 u1) (ll_bind u1 mz) j) /\ lpg_isE b (lpr_args (lm_qArg x lm_qEnd) s) (Tb1 u1) u2 u4 j e. i)) /\
+					y = lpg_isE (lt_let x a b) s g k f (yb_let f (ll_frame n (yb_set (yb_set mz u1 g) u2 k)) m)) \/
+				E. e E. s E. g E. k E. f E. n E. j ((lpg_block P n (lpg_rest (Tb1 u1)) j /\ lpg_isE e s u1 u2 (Tb1 u1) j e. i) /\
+					y = lpg_isE e s g k f (yb_let f (ll_frame n (yb_set (yb_set mz u1 g) u2 k)) (yb_let (ms f) (ll_const lm_nil) (ll_return f (ms f))))) \/
 				E. e E. s E. g E. k E. f E. r E. t E. j ((lpg_group M s r t /\ lpg_isE e (lpr_group r t s) f k (ms f) j e. i) /\
 					y = lpg_isE (lm_rec t e) s g k f (yb_let f (ll_rec r g) j)) \/
 				E. s E. g E. k E. f E. l E. h E. r (lpg_order l mz (pr h r) /\ y = lpg_isA lm_end s g k f l (ll_apply h r k)) \/
@@ -55,7 +62,7 @@
 				E. e E. a E. s E. g E. k E. f E. l E. j E. m E. n E. p E. q E. r ((lpg_isE e s g f (ms f) m e. i /\ (lpg_saves g k l p q r /\
 						(lpg_block P n (lpg_rest q) j /\ lpg_isA a s u1 u2 q (pr r mz) j e. i))) /\
 					y = lpg_isA (lm_arg e a) s g k f l (yb_let f (ll_frame n p) m))"))
-		(def F lpg_rule ((P M class) (dummy i y a b c e f g h j k l m n o p q r s t set)) class (string-append "relationClass i y (" rule ")"))
+		(def F lpg_rule ((P M class) (dummy i x y a b c e f g h j k l m n o p q r s t set)) class (string-append "relationClass i y (" rule ")"))
 		(def F lpg_expr ((P M E S G K F J class)) wff #"sx_ind (lpg_rule P M) (lpg_isE E S G K F J)")
 		(def F lpg_spine ((P M E S G K F L J class)) wff #"sx_ind (lpg_rule P M) (lpg_isA E S G K F L J)")
 		(def F lpg_only ((P class) (dummy b x y set)) wff #"A. b A. x A. y (pr b x e. P /\ pr b y e. P -> x = y)")

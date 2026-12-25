@@ -42,3 +42,25 @@ theorem abl_invRead (P L G M V N E Y K Z: class) {x p c b: set}: $ ((pNat Y /\ p
   E. x E. p E. c E. b ((((yb_at G Y (yb_bv u40) x /\ yb_at G K (yb_bv u40) p) /\ yb_at G Z (yb_bv u40) c) /\ linux_amd64_readRel M x p c b N E) /\ V = pr (yb_bv u40) b) $;
 theorem abl_invWrite (P L G M V N E Y K Z: class) {x p c b: set}: $ ((pNat Y /\ pNat K) /\ pNat Z) /\ yb_op P L (linux_amd64_write Y K Z) G M V N E ->
   N = M /\ E. x E. p E. c E. b ((((yb_at G Y (yb_bv u40) x /\ yb_at G K (yb_bv u40) p) /\ yb_at G Z (yb_bv u40) c) /\ linux_amd64_writeRel M x p c b E) /\ V = pr (yb_bv u40) b) $;
+theorem abl_invAnd (P L G M V N E Y Z: class) {w a b s: set}: $ (pNat Y /\ pNat Z) /\ yb_op P L (yb_and Y Z) G M V N E -> (N = M /\ E = mz) /\
+  E. w E. a E. b E. s (V = pr (yb_bv w) s /\ ((yb_bits w s /\ (yb_at G Y (yb_bv w) a /\ yb_at G Z (yb_bv w) b)) /\ (yb_wide w /\ abp_isAnd w a b s))) $;
+theorem abl_invOr (P L G M V N E Y Z: class) {w a b s: set}: $ (pNat Y /\ pNat Z) /\ yb_op P L (yb_or Y Z) G M V N E -> (N = M /\ E = mz) /\
+  E. w E. a E. b E. s (V = pr (yb_bv w) s /\ ((yb_bits w s /\ (yb_at G Y (yb_bv w) a /\ yb_at G Z (yb_bv w) b)) /\ (yb_wide w /\ abp_isOr w a b s))) $;
+theorem abl_invXor (P L G M V N E Y Z: class) {w a b s: set}: $ (pNat Y /\ pNat Z) /\ yb_op P L (yb_xor Y Z) G M V N E -> (N = M /\ E = mz) /\
+  E. w E. a E. b E. s (V = pr (yb_bv w) s /\ ((yb_bits w s /\ (yb_at G Y (yb_bv w) a /\ yb_at G Z (yb_bv w) b)) /\ (yb_wide w /\ abp_isXor w a b s))) $;
+theorem abl_invShlBy (P L G M V N E Y Z: class) {w a b s: set}: $ (pNat Y /\ pNat Z) /\ yb_op P L (yb_shlBy Y Z) G M V N E -> (N = M /\ E = mz) /\
+  E. w E. a E. b E. s (V = pr (yb_bv w) s /\ ((yb_bits w s /\ (yb_at G Y (yb_bv w) a /\ yb_at G Z (yb_bv w) b)) /\ (yb_wide w /\ abp_isShl w a b s))) $;
+theorem abl_invLshrBy (P L G M V N E Y Z: class) {w a b s: set}: $ (pNat Y /\ pNat Z) /\ yb_op P L (yb_lshrBy Y Z) G M V N E -> (N = M /\ E = mz) /\
+  E. w E. a E. b E. s (V = pr (yb_bv w) s /\ ((yb_bits w s /\ (yb_at G Y (yb_bv w) a /\ yb_at G Z (yb_bv w) b)) /\ (yb_wide w /\ abp_isLshr w a b s))) $;
+theorem abl_invAshrBy (P L G M V N E Y Z: class) {w a b s: set}: $ (pNat Y /\ pNat Z) /\ yb_op P L (yb_ashrBy Y Z) G M V N E -> (N = M /\ E = mz) /\
+  E. w E. a E. b E. s (V = pr (yb_bv w) s /\ ((yb_bits w s /\ (yb_at G Y (yb_bv w) a /\ yb_at G Z (yb_bv w) b)) /\ (yb_wide w /\ abp_isAshr w a b s))) $;
+theorem abl_invDivs (P L G M V N E Y Z: class) {w a b s: set}: $ (pNat Y /\ pNat Z) /\ yb_op P L (yb_divs Y Z) G M V N E -> (N = M /\ E = mz) /\
+  E. w E. a E. b E. s (V = pr (yb_bv w) s /\ ((yb_bits w s /\ (yb_at G Y (yb_bv w) a /\ yb_at G Z (yb_bv w) b)) /\ (yb_wide w /\ abp_isDivs w a b s))) $;
+theorem abl_invRems (P L G M V N E Y Z: class) {w a b s: set}: $ (pNat Y /\ pNat Z) /\ yb_op P L (yb_rems Y Z) G M V N E -> (N = M /\ E = mz) /\
+  E. w E. a E. b E. s (V = pr (yb_bv w) s /\ ((yb_bits w s /\ (yb_at G Y (yb_bv w) a /\ yb_at G Z (yb_bv w) b)) /\ (yb_wide w /\ abp_isRems w a b s))) $;
+theorem abl_invAshr (P L G M V N E Y Z: class) {w a s: set}: $ (pNat Y /\ pNat Z) /\ yb_op P L (yb_ashr Y Z) G M V N E ->
+  (N = M /\ E = mz) /\ E. w E. a E. s (V = pr (yb_bv w) s /\ ((yb_bits w s /\ yb_at G Z (yb_bv w) a) /\ (yb_wide w /\ yb_sar w Y a s))) $;
+theorem abl_invLts (P L G M V N E Y Z: class) {w a b s: set}: $ (pNat Y /\ pNat Z) /\ yb_op P L (yb_lts Y Z) G M V N E ->
+  (N = M /\ E = mz) /\ E. w E. a E. b E. s (V = pr (yb_bv u1) s /\ ((yb_at G Y (yb_bv w) a /\ yb_at G Z (yb_bv w) b) /\ (yb_wide w /\ abp_isLts w a b s))) $;
+theorem abl_invSext (P L G M V N E Y Z: class) {w a s: set}: $ (pNat Y /\ pNat Z) /\ yb_op P L (yb_sext Y Z) G M V N E ->
+  (N = M /\ E = mz) /\ E. w E. a E. s (V = pr (yb_bv Y) s /\ ((yb_bits Y s /\ yb_at G Z (yb_bv w) a) /\ (yb_wide w /\ abp_isSext w Y a s))) $;

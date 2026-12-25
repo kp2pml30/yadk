@@ -1,0 +1,27 @@
+import "../../push/builds.mm0";
+--| `P` with the lambdas `M` has the blocks `Z` that are written, and the lambdas `L` that are named, whose blocks may be still to come
+def lrk_has (Z L P M: class) (.x .b .u: set): wff = $ A. x (x ec. Z -> x ec. P) /\ A. b A. u (pr b u e. L -> lpr_only M b u) $;
+--| A body that is good in each such program: `lpg_expr` and `lpg_spine`, whatever is written later
+def lrk_expr (Z L E S G K F J: class) (.p .m: set): wff = $ A. p A. m (lrk_has Z L p m -> lpg_expr p m E S G K F J) $;
+def lrk_spine (Z L E S G K F Q J: class) (.p .m: set): wff = $ A. p A. m (lrk_has Z L p m -> lpg_spine p m E S G K F Q J) $;
+--| Each lambda of `L` has its block in `Z`, with a good body
+def lrk_done (Z L: class) (.b .u .n .q .e .s .t .j: set): wff = $ A. b A. u (pr b u e. L -> E. n E. q E. e E. s E. t E. j (
+  (u = lpr_lambda n q e s /\ lpg_takes q n t) /\ (lpg_block Z b lpd_body j /\ lrk_expr Z L e (lpr_args t s) mz u1 u2 j))) $;
+--| `P` has them, 1 body for each block, and no other lambdas
+def lrk_whole (Z L P M: class) (.b .u: set): wff = $ (lpg_only P /\ lrk_has Z L P M) /\ A. b A. u (pr b u e. M -> pr b u e. L) $;
+--| `Y` and `N` have what `Z` and `L` have
+def lrk_less (Z L Y N: class) (.x .b .u: set): wff = $ A. x (x ec. Z -> x ec. Y) /\ A. b A. u (pr b u e. L -> pr b u e. N) $;
+theorem lrk_ifFrame (Z L: class) (a b c s g k f n j h m r q: set):
+  $ (lpg_block Z n (lpg_rest (Tb1 u1)) (lpg_choose mz (Tb1 u1) j h) /\ (r = ms f /\ q = yb_set (yb_set mz u1 g) u2 k)) /\
+    (lrk_expr Z L a s g f r m /\ (lrk_expr Z L b s u1 u2 u4 j /\ lrk_expr Z L c s u1 u2 u4 h)) ->
+    lrk_expr Z L (lm_if a b c) s g k f (yb_let f (ll_frame n q) m) $;
+theorem lrk_argFrame (Z L: class) (e a s g k f l c j m n q o r: set):
+  $ ((lpg_saves g k l q o r /\ lpg_block Z n (lpg_rest o) j) /\ c = ms f) /\ (lrk_expr Z L e s g f c m /\ lrk_spine Z L a s u1 u2 o (pr r mz) j) ->
+    lrk_spine Z L (lm_arg e a) s g k f l (yb_let f (ll_frame n q) m) $;
+--| The closure of a lambda that is only named so far
+theorem lrk_lambda (Z L: class) (l q e s g k f n o: set) {b u: set}:
+  $ ((o = ll_closure n b g /\ l = lm_lam q e) /\ u = lpr_lambda n q e s) /\ pr b u e. L -> lrk_expr Z L l s g k f (yb_let f o (ll_return k f)) $;
+theorem lrk_more (Z L Y N E S G K F J: class): $ lrk_less Z L Y N /\ lrk_expr Z L E S G K F J -> lrk_expr Y N E S G K F J $;
+--| All written, that is a program for `E`, though its lambdas may call each other in any order
+theorem lrk_program (Z L: class) (e: set) {p m j: set}:
+  $ (lrk_whole Z L p m /\ lrk_done Z L) /\ (lpg_block Z mz lpd_body j /\ lrk_expr Z L e mz mz u1 u2 j) -> lpg_program p e $;

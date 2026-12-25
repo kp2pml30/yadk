@@ -40,4 +40,4 @@
 				(append (map (λ (c) (form-row env 'sx_isOTerm "obl_form" c)) '(oLet oDo oBranch oJump oJumpInd oExit oNew))
 					(map (λ (c) (form-row env 'sx_isOOp "obl_form" c)) '(oB oAddr oToAny oCast oSame oGet oSet oLoad oStore))
 					(map (λ (c) (form-row env 'sx_isBOp "obl_formB" c))
-						'(bConst bAddr bAdd bSub bEq bLtu bZext bTrunc bShl bLshr bMul bDivu bRemu bLoad bStore bForget bRead bWrite bMmap bFdRead bFdWrite)))))))
+						'(bConst bAddr bAdd bSub bEq bLtu bZext bTrunc bShl bLshr bMul bDivu bRemu bAnd bOr bXor bShlBy bLshrBy bAshrBy bAshr bLts bSext bDivs bRems bLoad bStore bForget bRead bWrite bMmap bFdRead bFdWrite)))))))

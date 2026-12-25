@@ -7,14 +7,14 @@
 	(begin
 		(define F (unit "backend/amd64-bootstrap/proof/rel"))
 		(import-unit F backend/amd64-bootstrap/proof/bottom:F)
-		(def F abp_cell ((X class)) class #"pAdd u10000000 (pMul u8 X)")
+		(def F abp_cell ((X class)) class #"pAdd elf_cells (pMul u8 X)")
 		(def F abp_frame ((N A class)) wff
-			#"(~ paLT A u400000 /\ paLT A (pAdd u400000 N)) \/ (~ paLT A u10000000 /\ paLT A (pAdd u10000000 u10000))")
-		(def F abp_regs ((R class)) wff #"x_reg R cpu_rbx = u10000000 /\ x_reg R cpu_rsp = pAdd u10000000 u10000")
+			#"(~ paLT A u400000 /\ paLT A (pAdd u400000 N)) \/ (~ paLT A elf_cells /\ paLT A (pAdd elf_cells u10000))")
+		(def F abp_regs ((R class)) wff #"x_reg R cpu_rbx = elf_cells /\ x_reg R cpu_rsp = pAdd elf_cells u10000")
 		(def F abp_cells ((K G T class) (dummy y t v set)) wff
 			#"A. y A. t A. v (yb_at G y t v -> (pr y t e. T /\ (pNat y /\ paLT y u1000)) /\ mem_raw_loadRel K (abp_cell y) u8 v)")
 		(def F abp_mem ((N K M class) (dummy i o p set)) wff
-			#"(mem_raw_readable K u10000000 u10000 /\ A. i A. o A. p (bytes_at K i o -> bytes_at K i p -> o = p)) /\ A. i A. o (bytes_at M i o -> bytes_at K i o /\ ~ abp_frame N i)")
+			#"(mem_raw_readable K elf_cells u10000 /\ A. i A. o A. p (bytes_at K i o -> bytes_at K i p -> o = p)) /\ A. i A. o (bytes_at M i o -> bytes_at K i o /\ ~ abp_frame N i)")
 		(def F abp_at ((N W C A B Q D class) (dummy r k m g j t set)) wff
 			#"E. r E. k E. m E. g E. j E. t (((A = elf_state Q r k /\ B = yb_state m g j) /\ (elf_image k N = W /\ (pr j (pr t (pr Q D)) e. C /\ paLT mz D))) /\ (abp_regs r /\ (abp_cells k g t /\ abp_mem N k m)))")
 		(def F abp_pre ((N W C A B Q D class) (dummy r k j e set)) wff

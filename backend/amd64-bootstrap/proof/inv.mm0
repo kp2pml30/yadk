@@ -21,6 +21,35 @@ theorem abp_opDivuE (P L G M V M2 E: class) (y z: set) {w a b s: set}: $ yb_op P
 theorem abp_opRemuE (P L G M V M2 E: class) (y z: set) {w a b s: set}: $ yb_op P L (yb_remu y z) G M V M2 E ->
   (M2 = M /\ E = mz) /\ E. w E. a E. b E. s (V = pr (yb_bv w) s /\
     ((yb_bits w s /\ (yb_at G y (yb_bv w) a /\ yb_at G z (yb_bv w) b)) /\ paRem a b s)) $;
+--| The ops of 32 and 64 bits
+theorem abp_opAndE (P L G M V M2 E: class) (y z: set) {w a b s: set}: $ yb_op P L (yb_and y z) G M V M2 E ->
+  (M2 = M /\ E = mz) /\ E. w E. a E. b E. s (V = pr (yb_bv w) s /\
+    ((yb_bits w s /\ (yb_at G y (yb_bv w) a /\ yb_at G z (yb_bv w) b)) /\ (yb_wide w /\ abp_isAnd w a b s))) $;
+theorem abp_opOrE (P L G M V M2 E: class) (y z: set) {w a b s: set}: $ yb_op P L (yb_or y z) G M V M2 E ->
+  (M2 = M /\ E = mz) /\ E. w E. a E. b E. s (V = pr (yb_bv w) s /\
+    ((yb_bits w s /\ (yb_at G y (yb_bv w) a /\ yb_at G z (yb_bv w) b)) /\ (yb_wide w /\ abp_isOr w a b s))) $;
+theorem abp_opXorE (P L G M V M2 E: class) (y z: set) {w a b s: set}: $ yb_op P L (yb_xor y z) G M V M2 E ->
+  (M2 = M /\ E = mz) /\ E. w E. a E. b E. s (V = pr (yb_bv w) s /\
+    ((yb_bits w s /\ (yb_at G y (yb_bv w) a /\ yb_at G z (yb_bv w) b)) /\ (yb_wide w /\ abp_isXor w a b s))) $;
+theorem abp_opShlByE (P L G M V M2 E: class) (y z: set) {w a b s: set}: $ yb_op P L (yb_shlBy y z) G M V M2 E ->
+  (M2 = M /\ E = mz) /\ E. w E. a E. b E. s (V = pr (yb_bv w) s /\
+    ((yb_bits w s /\ (yb_at G y (yb_bv w) a /\ yb_at G z (yb_bv w) b)) /\ (yb_wide w /\ abp_isShl w a b s))) $;
+theorem abp_opLshrByE (P L G M V M2 E: class) (y z: set) {w a b s: set}: $ yb_op P L (yb_lshrBy y z) G M V M2 E ->
+  (M2 = M /\ E = mz) /\ E. w E. a E. b E. s (V = pr (yb_bv w) s /\
+    ((yb_bits w s /\ (yb_at G y (yb_bv w) a /\ yb_at G z (yb_bv w) b)) /\ (yb_wide w /\ abp_isLshr w a b s))) $;
+theorem abp_opAshrByE (P L G M V M2 E: class) (y z: set) {w a b s: set}: $ yb_op P L (yb_ashrBy y z) G M V M2 E ->
+  (M2 = M /\ E = mz) /\ E. w E. a E. b E. s (V = pr (yb_bv w) s /\
+    ((yb_bits w s /\ (yb_at G y (yb_bv w) a /\ yb_at G z (yb_bv w) b)) /\ (yb_wide w /\ abp_isAshr w a b s))) $;
+theorem abp_opLtsE (P L G M V M2 E: class) (y z: set) {w a b s: set}: $ yb_op P L (yb_lts y z) G M V M2 E ->
+  (M2 = M /\ E = mz) /\ E. w E. a E. b E. s (V = pr (yb_bv u1) s /\
+    ((yb_at G y (yb_bv w) a /\ yb_at G z (yb_bv w) b) /\ (yb_wide w /\ abp_isLts w a b s))) $;
+theorem abp_opDivsE (P L G M V M2 E: class) (y z: set) {w a b s: set}: $ yb_op P L (yb_divs y z) G M V M2 E ->
+  (M2 = M /\ E = mz) /\ E. w E. a E. b E. s (V = pr (yb_bv w) s /\
+    ((yb_bits w s /\ (yb_at G y (yb_bv w) a /\ yb_at G z (yb_bv w) b)) /\ (yb_wide w /\ abp_isDivs w a b s))) $;
+theorem abp_opRemsE (P L G M V M2 E: class) (y z: set) {w a b s: set}: $ yb_op P L (yb_rems y z) G M V M2 E ->
+  (M2 = M /\ E = mz) /\ E. w E. a E. b E. s (V = pr (yb_bv w) s /\
+    ((yb_bits w s /\ (yb_at G y (yb_bv w) a /\ yb_at G z (yb_bv w) b)) /\ (yb_wide w /\ abp_isRems w a b s))) $;
+--| Those of 1 operand
 theorem abp_opZextE (P L G M V M2 E: class) (k y: set) {w s: set}: $ yb_op P L (yb_zext k y) G M V M2 E ->
   (M2 = M /\ E = mz) /\ E. w E. s (V = pr (yb_bv k) s /\ ((yb_bits k s /\ yb_at G y (yb_bv w) s) /\ ~ paLT k w)) $;
 theorem abp_opTruncE (P L G M V M2 E: class) (k y: set) {w x s: set}: $ yb_op P L (yb_trunc k y) G M V M2 E ->
@@ -31,6 +60,12 @@ theorem abp_opShlE (P L G M V M2 E: class) (k y: set) {w x s: set}: $ yb_op P L 
     ((yb_bits w s /\ yb_at G y (yb_bv w) x) /\ paRem (pMul x (pow2 k)) (pow2 w) s)) $;
 theorem abp_opLshrE (P L G M V M2 E: class) (k y: set) {w x s: set}: $ yb_op P L (yb_lshr k y) G M V M2 E ->
   (M2 = M /\ E = mz) /\ E. w E. x E. s (V = pr (yb_bv w) s /\ ((yb_bits w s /\ yb_at G y (yb_bv w) x) /\ word_div x (pow2 k) s)) $;
+theorem abp_opAshrE (P L G M V M2 E: class) (k y: set) {w x s: set}: $ yb_op P L (yb_ashr k y) G M V M2 E ->
+  (M2 = M /\ E = mz) /\ E. w E. x E. s (V = pr (yb_bv w) s /\
+    ((yb_bits w s /\ yb_at G y (yb_bv w) x) /\ (yb_wide w /\ yb_sar w k x s))) $;
+theorem abp_opSextE (P L G M V M2 E: class) (k y: set) {w x s: set}: $ yb_op P L (yb_sext k y) G M V M2 E ->
+  (M2 = M /\ E = mz) /\ E. w E. x E. s (V = pr (yb_bv k) s /\
+    ((yb_bits k s /\ yb_at G y (yb_bv w) x) /\ (yb_wide w /\ abp_isSext w k x s))) $;
 --| A constant, the address of a block, and the word and code of a code value
 theorem abp_opConstE (P L G M V M2 E: class) (n x: set): $ yb_op P L (yb_const n x) G M V M2 E ->
   (M2 = M /\ E = mz) /\ (yb_bits n x /\ V = pr (yb_bv n) x) $;

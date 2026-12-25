@@ -5,6 +5,7 @@
 		(prefix (only (backend wasm proof dec) F) backend/wasm/proof/dec:)
 		(prefix (only (backend wasm proof export image) F) backend/wasm/proof/export/image:)
 		(prefix (only (backend amd64-bootstrap proof sim halts) F) backend/amd64-bootstrap/proof/sim/halts:)
+		(prefix (only (backend amd64-bootstrap proof sim narrow) F) backend/amd64-bootstrap/proof/sim/narrow:)
 		(prefix (only (model yair bottom low) F) model/yair/bottom/low:))
 	(export F)
 	(begin
@@ -12,6 +13,7 @@
 		(import-unit F backend/wasm/proof/dec:F)
 		(import-unit F backend/wasm/proof/export/image:F)
 		(import-unit F backend/amd64-bootstrap/proof/sim/halts:F)
+		(import-unit F backend/amd64-bootstrap/proof/sim/narrow:F)
 		(import-unit F model/yair/bottom/low:F)
 		(define (st . lines) (fold (λ (s l) (string-append s " " l)) (car lines) (cdr lines)))
 
@@ -21,7 +23,7 @@
 		(def F bwd_locals ((L G class) (dummy i v y t x set)) wff
 			#"(seq_of L u1000 seq_univ /\ A. i A. v (bytes_at L i v -> E. x w32_valRel v u40 x)) /\ A. y A. t A. v (yb_at G y t v -> w32_hasAt L y (w32_val u40 v))")
 		(def F bwd_widths ((E G class) (dummy y b t v n set)) wff
-			#"A. y A. b (pr y b e. G -> E. t E. v b = pr t v) /\ A. y A. t A. v A. n (yb_at G y t v /\ (sx_isNat n /\ natv n = y) -> paLT mz (natv (ab_width E n)) -> t = yb_bv (natv (ab_width E n)))")
+			#"A. y A. b (pr y b e. G -> (E. t E. v b = pr t v) /\ abp_narrow b) /\ A. y A. t A. v A. n (yb_at G y t v /\ (sx_isNat n /\ natv n = y) -> paLT mz (natv (ab_width E n)) -> t = yb_bv (natv (ab_width E n)))")
 		(def F bwd_labels ((R class) (dummy j set)) wff #"E. j ((finiteNat j /\ ms j = w32_len R) /\ w32_hasAt R j (w32_funcLabel mz))")
 		(def F bwd_table ((F class) (dummy i y set)) class
 			#"relationClass i y (word_below (ms (natv (list_len F))) i /\ (i = mz /\ y = mz \/ ~ i = mz /\ y = w32_some (pAdd u2 i)))")
@@ -32,7 +34,7 @@
 			#"E. b E. l E. r ((A = bwd_run F b (bwd_code (bw_body J)) mz l r /\ bwd_fits P J G) /\ ((bwd_mem b M /\ bwd_locals l G) /\ bwd_labels r))")
 
 		(def F bwd_args ((V G A class) (dummy i z t x set)) wff
-			#"((w32_typed V (seq_rep u40 (w32_len V)) /\ ~ V = mz) /\ A. i A. z (pr i z e. yb_args G A -> E. t E. x z = pr t x)) /\ (A. i (E. z pr i z e. A <-> ~ i = mz /\ word_below (w32_len V) i) /\ A. i A. t A. x (yb_at (yb_args G A) i t x -> w32_hasAt (w32_rev V) i (w32_val u40 x)))")
+			#"((w32_typed V (seq_rep u40 (w32_len V)) /\ ~ V = mz) /\ A. i A. z (pr i z e. yb_args G A -> (E. t E. x z = pr t x) /\ abp_narrow z)) /\ (A. i (E. z pr i z e. A <-> ~ i = mz /\ word_below (w32_len V) i) /\ A. i A. t A. x (yb_at (yb_args G A) i t x -> w32_hasAt (w32_rev V) i (w32_val u40 x)))")
 		(def F bwd_atJump ((F A B class) (dummy m g j a w k v u l r x c s t y set)) wff
 			(st #"E. m E. g E. j E. a E. w E. k E. v E. u E. l E. r E. x ("
 				#"((B = yb_state m g j /\ A = bwd_run F k (seq_cons x mz) v l r) /\ ((bwd_mem k m /\ bwd_labels r) /\ bwd_args u g a)) /\ ("

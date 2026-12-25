@@ -5,14 +5,14 @@ def lz_entersWell (I T P X U Y C L E B: class) (.h .m .g .z: set): wff =
 --| Without memory, block 1 is
 def lz_stopsWell (I T P X B: class) (.m: set): wff = $ A. m lz_mayGiveUp I T P X m B $;
 --| The block that a platform goes to with its buffer
-def lz_rtBlock (Q: class): class = $ lz_makeRt (natv (list_len (lz_consts Q))) (Tb0 (Tb1 (Tb1 u8))) $;
+def lz_rtBlock (Q: class): class = $ lz_makeRt (natv (list_len (lz_consts Q))) (ms lz_runtimeBlocks) $;
 --| What is asked of the output `R` of the program `Q` with the entry's block `E`
 def lz_startsBy (Q R E I T X U C B: class): wff = $
   (lz_outputOf Q R /\ s_lz_place sx_Z (lz_places Q) = sx_Some E) /\
   (lz_entersWell I T (yod_prog R) X U (lz_symbolsOf (lz_symbols Q)) C (lz_constsOf (lz_consts Q)) (natv E) B /\ lz_stopsWell I T (yod_prog R) X B) $;
---| On any platform the start is safe from there on, in the block `lz_rtBlock`, which has the number 69
+--| On any platform the start is safe from there on, in the block `lz_rtBlock`, behind those of the runtime
 theorem lz_startsAt (Q R E I T X U C B: class): $ lz_startsBy Q R E I T X U C B ->
-  skv_is (yod_prog R) (Tb1 (Tb0 (Tb1 u8))) (pr lz_wordType (lz_rtBlock Q)) $;
+  skv_is (yod_prog R) lz_runtimeBlocks (pr lz_wordType (lz_rtBlock Q)) $;
 theorem lz_startsWith (Q R E I T X U C B H M A: class) (hA: $ xSet A $):
   $ lz_startsBy Q R E I T X U C B /\ ((lz_storeOnce H /\ lz_storeOk H) /\ (pr M A e. U /\ yb_bits u40 A)) ->
     skr_run I T (yod_prog R) X H M (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (lz_rtBlock Q) B $;

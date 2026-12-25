@@ -31,7 +31,7 @@
 		(define (hc . path) `(Lsyl ,(apply pth path) hc))
 		(define (g d p) `(Lsyl ,p ,(up d)))
 		(define (next k) `(sylc pAddNat (Lsyl anr hw) ,(n k)))
-		(define (octet-form body) `(orld (orrd (orld (orld ,body)))))
+		(define (octet-form body) `(orld (orld (orrd (orld (orld ,body))))))
 		# G /\ `cpu_regOctet` /\ the names j, b and x of a form with the ModRM at I: the registers are J and B by TWO
 		(define (regs m two given) `(Lsyl (ax_mp ,(nat m) abl_twoOne) (iand ,two ,given)))
 		(define (value two) (cg 'congr_x_reg same (snd two)))

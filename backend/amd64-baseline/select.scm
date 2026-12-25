@@ -1,6 +1,6 @@
 # Instruction selection of the baseline backend, 1 op at a time, in 1 pass forward. A register is its number in the
 # encoding; names live in the 12 of `bl-order`, rax and rcx are scratch, rsp and r12 unused. Cell x is the word at
-# 0x10000000 + 8 x, by its absolute address
+# `ab-cells` + 8 x, by its absolute address
 
 (define-library (backend amd64-baseline select)
 	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (model yair bottom syntax)
@@ -94,7 +94,7 @@
 			(define-fn (bl-rm (o Nat) (r Nat) (b Nat) (is (List Ins))) (List Ins)
 				(ab-raw `(Cons ,(bl-rex r b) (Cons ,o (Cons ,(bl-modrm 64 r b) (Cons 0 Nil)))) is))
 			(define-fn (bl-rc (o Nat) (r Nat) (y Nat) (is (List Ins))) (List Ins)
-				(ab-raw `(Cons ,(bl-rex r 0) (Cons ,o (Cons ,(bl-modrm 0 r 4) (Cons #x25 Nil)))) `(Cons (iQuad ,(nat-add #x10000000 (nat-8 y))) ,is)))
+				(ab-raw `(Cons ,(bl-rex r 0) (Cons ,o (Cons ,(bl-modrm 0 r 4) (Cons #x25 Nil)))) `(Cons (iQuad ,(nat-add (ab-cells) (nat-8 y))) ,is)))
 			# the immediate I of 4 octets, sign-extended; G selects the operation
 			(define-fn (bl-ri (g Nat) (r Nat) (i Ins) (is (List Ins))) (List Ins)
 				(ab-raw `(Cons ,(bl-rex 0 r) (Cons #x81 (Cons ,(bl-modrm 192 g r) Nil))) `(Cons ,i ,is)))
@@ -156,6 +156,17 @@
 				(bl-mov e 1 z (bl-mov e 0 y (bl-rr #x8B d 2 (bl-const 2 0 (ab-raw '(Cons #x48 (Cons #xF7 (Cons #xF1 Nil))) is))))))
 			# rdx := D, D := rax
 			(define-fn (bl-swap (d Nat)) (List Ins) (bl-rr #x8B 2 d (bl-rr #x8B d 0 'Nil)))
+			# R := y, of 32 bits by MOVSXD, else of 64
+			(define-fn (bl-sx (e Places) (w Nat) (r Nat) (y Nat) (is (List Ins))) (List Ins)
+				(if (nat-eq w 32) (bl-load e y r (bl-rr #x63 r (bl-reg e y r) is)) (bl-mov e r y is)))
+			# rcx := z, of 32 bits modulo 32; the shift of R by cl that G selects
+			(define-fn (bl-count (e Places) (w Nat) (z Nat) (is (List Ins))) (List Ins)
+				(bl-mov e 1 z (if (nat-eq w 32) (bl-ri 4 1 '(iQuad 31) is) is)))
+			(define-fn (bl-by (g Nat) (r Nat) (is (List Ins))) (List Ins)
+				(ab-raw `(Cons ,(bl-rex 0 r) (Cons #xD3 (Cons ,(bl-modrm 192 g r) Nil))) is))
+			# as `bl-div`, with signs: CQO; IDIV rcx
+			(define-fn (bl-idiv (e Places) (w Nat) (d Nat) (y Nat) (z Nat) (is (List Ins))) (List Ins)
+				(bl-sx e w 1 z (bl-sx e w 0 y (bl-rr #x8B d 2 (ab-raw '(Cons #x48 (Cons #x99 (Cons #x48 (Cons #xF7 (Cons #xF9 Nil))))) is)))))
 			# F to register D, which holds no name of E
 			(define-fn (bl-to (e Places) (d Nat) (f BOp)) (List Ins)
 				(match f
@@ -170,6 +181,17 @@
 					(('bMul n y z) (bl-mov e d y (bl-load e z 1 (bl-mul d (bl-reg e z 1) (bl-mask n d 'Nil)))))
 					(('bDivu y z) (bl-div e d y z (bl-swap d)))
 					(('bRemu y z) (bl-div e d y z (bl-rr #x8B 0 2 (bl-swap d))))
+					(('bAnd y z) (bl-mov e d y (bl-alu e #x23 4 d z 'Nil)))
+					(('bOr y z) (bl-mov e d y (bl-alu e #x0B 1 d z 'Nil)))
+					(('bXor y z) (bl-mov e d y (bl-load e z 1 (bl-rr #x33 d (bl-reg e z 1) 'Nil))))
+					(('bShlBy w y z) (bl-count e w z (bl-mov e d y (bl-by 4 d (bl-mask w d 'Nil)))))
+					(('bLshrBy w y z) (bl-count e w z (bl-mov e d y (bl-by 5 d 'Nil))))
+					(('bAshrBy w y z) (bl-count e w z (bl-sx e w d y (bl-by 7 d (bl-mask w d 'Nil)))))
+					(('bAshr w k y) (bl-sx e w d y (bl-shift 7 d (if (nat-lt k 64) k 63) (bl-mask w d 'Nil))))
+					(('bLts w y z) (bl-sx e w 0 y (bl-sx e w 1 z (bl-rr #x3B 0 1 (bl-bit #x9C d)))))
+					(('bSext _ y) (bl-sx e 32 d y 'Nil))
+					(('bDivs w y z) (bl-idiv e w d y z (bl-rr #x8B 2 d (bl-rr #x8B d 0 (bl-mask w d 'Nil)))))
+					(('bRems w y z) (bl-idiv e w d y z (bl-rr #x8B 0 2 (bl-rr #x8B 2 d (bl-rr #x8B d 0 (bl-mask w d 'Nil))))))
 					(('bLoad y k)
 						(let ((b (bl-reg e y 1)))
 							(bl-load e y 1

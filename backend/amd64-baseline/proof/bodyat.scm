@@ -38,11 +38,11 @@
 		# the code lies at I, after the places S and widths D, with the sizes Z, and ends at E, whose address is Q
 		(def F abj_site ((V B Ls M G J I R K S D E Q Z class)) wff
 			(s "(((abl_mem (x_len V) V M R K /\\ pNat I) /\\ (abl_fits B J S D /\\ abl_widths D G)) /\\ (abl_names Ls S R K G /\\ abl_words (sx_arg1 S) R)) /\\ "
-				"(((sx_isNat Q /\\ sx_isSizes Z) /\\ (natv Q = pAdd u400000 E /\\ paLT (natv Q) u10000000)) /\\ "
+				"(((sx_isNat Q /\\ sx_isSizes Z) /\\ (natv Q = pAdd u400000 E /\\ paLT (natv Q) elf_codeEnd)) /\\ "
 				"(abl_arms Z (bl_sizes J S) /\\ abl_text V E (bl_code J S Z Ls Q) I mz))"))
 		(theorem F pub abj_siteIs ((V B Ls M G J I R K S D E Q Z class))
 			(s "abj_site V B Ls M G J I R K S D E Q Z <-> (((abl_mem (x_len V) V M R K /\\ pNat I) /\\ (abl_fits B J S D /\\ abl_widths D G)) /\\ (abl_names Ls S R K G /\\ abl_words (sx_arg1 S) R)) /\\ "
-				"(((sx_isNat Q /\\ sx_isSizes Z) /\\ (natv Q = pAdd u400000 E /\\ paLT (natv Q) u10000000)) /\\ "
+				"(((sx_isNat Q /\\ sx_isSizes Z) /\\ (natv Q = pAdd u400000 E /\\ paLT (natv Q) elf_codeEnd)) /\\ "
 				"(abl_arms Z (bl_sizes J S) /\\ abl_text V E (bl_code J S Z Ls Q) I mz))") 'biid)
 		(theorem F pub abj_siteAt ((H wff) (V B L Ls M G J X class) (i r k set) (bound s d e q z set)
 				(hf "H -> abj_facts V B L Ls")

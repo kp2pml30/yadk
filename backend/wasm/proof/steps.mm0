@@ -19,6 +19,8 @@ theorem bwv_shBin (M L B J S: class): $ sx_isWStack S -> bwv_shape M L B J (seq_
   (bw_push sx_wI64 (bw_pop sx_wI64 (bw_pop sx_wI64 S))) $;
 theorem bwv_shCmp (M L B J S: class): $ sx_isWStack S -> bwv_shape M L B J (seq_cons u40 (seq_cons u40 mz)) (seq_cons u20 mz) S
   (bw_push sx_wI32 (bw_pop sx_wI64 (bw_pop sx_wI64 S))) $;
+theorem bwv_shBin32 (M L B J S: class): $ sx_isWStack S -> bwv_shape M L B J (seq_cons u20 (seq_cons u20 mz)) (seq_cons u20 mz) S
+  (bw_push sx_wI32 (bw_pop sx_wI32 (bw_pop sx_wI32 S))) $;
 theorem bwv_sh32 (M L B J S: class): $ sx_isWStack S -> bwv_shape M L B J (seq_cons u20 mz) (seq_cons u20 mz) S (bw_push sx_wI32 (bw_pop sx_wI32 S)) $;
 theorem bwv_shWrap (M L B J S: class): $ sx_isWStack S -> bwv_shape M L B J (seq_cons u40 mz) (seq_cons u20 mz) S (bw_push sx_wI32 (bw_pop sx_wI64 S)) $;
 theorem bwv_shExtend (M L B J S: class): $ sx_isWStack S -> bwv_shape M L B J (seq_cons u20 mz) (seq_cons u40 mz) S (bw_push sx_wI64 (bw_pop sx_wI32 S)) $;

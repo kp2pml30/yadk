@@ -217,9 +217,12 @@
 		(define (other tag d) (leaf (clash 0 tag (fst (up d)) (fst 'anr))))
 		(theorem F xNoInt ((F G V Y class) (Q wff)) #"F = pr mz Y /\ yb_int F G V -> Q"
 			(let ((o (other 1 3)))
-				(el 'anr
-					(el-ex '(n z)
-						(el-and (el-or (el-ex '(a b w x y) (el-and (el-or o o o o o o o))) (el-ex '(a k w x) (el-and (el-or o o o o)))))))))
+				(with-dummies (i m)
+					(el 'anr
+						(el-ex '(n z)
+							(el-and
+								(el-or (el-ex '(a b w x y) (el-and (el-or o o o o o o o))) (el-ex '(a k w x) (el-and (el-or o o o o)))
+									(el-ex '(a b w x y) (el-and (el-or o o o o o o o o o))) (el-ex '(a k w x) (el-and (el-or o o))))))))))
 		(theorem F xNoCptr ((P L F G V Y class) (Q wff)) #"F = pr mz Y /\ code_ptr_op P L F G V -> Q"
 			(with-dummies (k) (el 'anr (el-ex '(a s w) (el-or (other 3 1) (other 3 1))))))
 		(theorem F xNoMem ((F G M V M2 Y class) (Q wff)) #"F = pr mz Y /\ mem_raw_op F G M V M2 -> Q"
