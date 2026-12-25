@@ -19,7 +19,10 @@
 
 		(def F wo_buffer ((B P A N Q class)) wff
 			#"((wp1_word B P A /\ wp1_word B (pAdd P u4) N) /\ wp1_buffer B A N) /\ ((paRem P u4 mz /\ paRem Q u4 mz) /\ w32_fits B Q u4)")
-		(def F wo_noCount ((A X class) (dummy e set)) wff #"X = A \/ E. e (wp1_errno e /\ X = wp1_return e)")
+		(def F wo_refused ((D F E X class) (dummy e set)) wff
+			#"X = w32_hostAbort /\ E = mz \/ E. e (wp1_errno e /\ E = w32_refusedEvent D F e /\ X = wp1_return e)")
+		(def F wo_failed ((L E X class) (dummy e set)) wff
+			#"X = w32_hostContinue u2 /\ E = L \/ E. e (wp1_errno e /\ E = w32_failedEvent L e /\ X = wp1_return e)")
 
 		# -- A descriptor is 1 pair of words
 		(theorem F woBitsC ((X N M class)) #"N = M -> (yb_bits N X <-> yb_bits M X)" (proof (by congr)))
@@ -173,36 +176,38 @@
 		# the disjunctions as definitions, as a fact with a bound name in it can't stay while its cases are opened
 		(def F local woMore ((D B P W M R C class) (dummy j set)) wff
 			(flat #"E. j (paLT j u1 /\ paLT mz j /\ wp1_join D B P j W M C /\ wp1_badNext B C P j) \/
-				(D = mz /\ linux_amd64_count M R /\ wp1_shortCopy B P u1 W M R C) \/ (D = mz /\ linux_amd64_error R /\ wp1_shortCopy B P u1 W M mz C)"))
+				(D = mz /\ linux_amd64_count M R /\ wp1_shortCopy B P u1 W M R C)"))
 		(theorem F woNoMore ((D B P A N Q W M R C class) (ph wff)) #"wo_buffer B P A N Q /\ woMore D B P W M R C -> ph"
-			(let ((short (list '() `(Lsyl woNoShort (iand ,(fst 'anl) ,(snd 'anr))))) (j (fst 'anr)))
+			(let ((j (fst 'anr)))
 				(open 'anr
 					(list '(j) `(sylc absurd (Lsyl woNot (iand (Lsyl woJoinNat ,(snd j)) ,(fst (fst j)))) ,(snd (fst j))))
-					short short)))
+					(list '() `(Lsyl woNoShort (iand ,(fst 'anl) ,(snd 'anr)))))))
 		(theorem F woJoined ((D B P A N Q W M R C class)) #"wo_buffer B P A N Q /\ wp1_ioJoin D B P u1 W M R C -> bytes_seq W M /\ (M = N /\ wp1_chunk D B A N W C)"
 			(with-dummies (n1) (open 'anr
 				(list '() `(Lsyl woJoinOne (iand ,(fst 'anl) anr)))
 				(list '() `(Lsyl woNoMore (iand ,(fst 'anl) ,(snd 'anr)))))))
-		(theorem F woFailed ((B P A N Q C T X class)) #"wo_buffer B P A N Q /\ wp1_failed B P u1 Q C T X -> T = C /\ wo_noCount (w32_hostContinue u2) X"
+		(theorem F woFailed ((B P A N Q L C T E X class)) #"wo_buffer B P A N Q /\ wp1_failed B P u1 Q L C T E X -> T = C /\ wo_failed L E X"
 			(with-dummies (n1 n2 n3)
 				`(iand ,(fst 'anr) ,(open (snd 'anr)
 					(list '() '(orrd anr))
-					(list '() `(Lsyl woNoFault (iand ,(fst 'anl) ,(fst 'anr))))
-					(list '() '(orld anr))))))
-		(theorem F woEnd ((A X class)) #"X = A -> wo_noCount A X" (with-dummies (n1) '(orld Lid)))
-		(def F local woTransfer ((D F B P A N Q w n r c T E X class)) wff
-			#"(wp1_event D F w n r E /\ (bytes_seq w n /\ (n = N /\ wp1_chunk D B A N w c))) /\ (wp1_success c Q n r T X \/ T = c /\ wo_noCount (w32_hostContinue u2) X)")
+					(list '()
+						(open (snd 'anr)
+							(list '() `(Lsyl woNoFault (iand ,(fst (fst 'anl)) ,(fst 'anr))))
+							(list '() `(orld (iand anr ,(downs 1 (fst 'anr)))))))))))
+		(theorem F woSilent ((D F E X class)) #"X = w32_hostAbort /\ E = mz -> wo_refused D F E X" (with-dummies (n1) '(orld Lid)))
+		(def F local woTransfer ((D F B P A N Q w n r c l T E X class)) wff
+			#"(wp1_event D F w n r l /\ (bytes_seq w n /\ (n = N /\ wp1_chunk D B A N w c))) /\ (wp1_success c Q n r T X /\ E = l \/ T = c /\ wo_failed l E X)")
 		(def F local woNow ((D F B P Q T E X class) (dummy e set)) wff
-			(flat #"E. e (wp1_errno e /\ T = B /\ E = mz /\ X = wp1_return e) \/ (wp1_fault B P u1 Q /\ wp1_trap B T E X) \/ wp1_abort B T E X \/
-				wp1_transfer D F B P u1 Q T E X"))
-		(define (io-to given) (flat (string-append "wo_buffer B P A N Q /\\ " given #" -> (T = B /\ E = mz) /\ wo_noCount w32_hostAbort X \/
-				E. w E. n E. r E. c woTransfer D F B P A N Q w n r c T E X")))
+			(flat #"E. e (wp1_errno e /\ T = B /\ E = w32_refusedEvent D F e /\ X = wp1_return e) \/ (wp1_fault B P u1 Q /\ wp1_trap B T E X) \/
+				wp1_abort B T E X \/ wp1_transfer D F B P u1 Q T E X"))
+		(define (io-to given) (flat (string-append "wo_buffer B P A N Q /\\ " given #" -> T = B /\ wo_refused D F E X \/
+				E. w E. n E. r E. c E. l woTransfer D F B P A N Q w n r c l T E X")))
 		# as `open`, with a last case E. NAMES, which gives the last part of the goal; its KEPT names are those of the goal
 		(define (open-to p names kept body . cases)
 			(el p (el-or (append (map (λ (c) (el-ex (car c) (leaf (cadr c)))) cases)
 				(list `(Lcom12 (syl6 orr ,(foldr (λ (x k) (if (memq x kept) `(!! eximd ,x ,k) `(Lcom12 (!! eex ,x (Lcom12 ,k))))) `(exp ,body) names))))))))
-		(theorem F woIoNow ((D F B P A N Q T E X class) (bound e w n r c set)) (io-to "woNow D F B P Q T E X")
-			(let ((b (fst (up 1))) (names '(w n r c)))
+		(theorem F woIoNow ((D F B P A N Q T E X class) (bound e w n r c l set)) (io-to "woNow D F B P Q T E X")
+			(let ((b (fst (up 1))) (names '(w n r c l)))
 				(open-to 'anr names names
 					(open (snd 'anr)
 						(list '()
@@ -211,13 +216,14 @@
 									(list '() '(orld anr))
 									(list '() `(orrd (Lsyl woFailed (iand ,(downs 2 b) anr))))))))
 						(list '() `(Lsyl woNoFailed (iand ,(downs 1 b) ,(snd (fst 'anr))))))
-					(list '(e) `(orld (iand (iand ,(snd (fst (fst 'anr))) ,(snd (fst 'anr))) (orrd (Lsyl (!! iex e) (iand ,(fst (fst (fst 'anr))) ,(snd 'anr)))))))
+					(list '(e) `(orld (iand ,(snd (fst (fst 'anr)))
+						(orrd (Lsyl (!! iex e) (iand (iand ,(fst (fst (fst 'anr))) ,(snd (fst 'anr))) ,(snd 'anr)))))))
 					(list '() `(Lsyl woNoFault (iand ,b ,(fst 'anr))))
-					(list '() `(orld (iand ,(fst 'anr) (Lsyl woEnd ,(snd 'anr))))))))
-		(theorem F woIo ((D F B P A N Q T E X class) (bound w n r c set)) (io-to "wp1_io D F B P u1 Q mz T E X")
+					(list '() `(orld (iand ,(fst (fst 'anr)) (Lsyl woSilent (iand ,(snd 'anr) ,(snd (fst 'anr))))))))))
+		(theorem F woIo ((D F B P A N Q T E X class) (bound w n r c l set)) (io-to "wp1_io D F B P u1 Q mz T E X")
 			(with-dummies (n1)
 				(open 'anr
-					(list '() `(Lsyl (!! woIoNow n2 w n r c) (iand ,(fst 'anl) ,(snd 'anr))))
+					(list '() `(Lsyl (!! woIoNow n2 w n r c l) (iand ,(fst 'anl) ,(snd 'anr))))
 					(list '() `(sylc absurd (La1i ,(ne 0 1)) ,(fst 'anr)))
 					(list '() `(sylc absurd (La1i ,(ne 0 2)) ,(fst 'anr))))))
 		(theorem F woReadMem ((B A N W C class)) #"wp1_chunk mz B A N W C -> C = seq_write B A W N"
@@ -226,20 +232,20 @@
 			(open '(Lsyl anr Lid) (list '() `(sylc absurd (La1i ,(ne 1 0)) ,(fst 'anr))) (list '() `(iand ,(snd (fst 'anr)) ,(snd 'anr)))))
 		(theorem F woEventC ((D F W V N M R E class)) #"W = V /\ N = M -> (wp1_event D F W N R E <-> wp1_event D F V M R E)" (proof (by congr)))
 		(theorem F woOctetsC ((W N M class)) #"N = M -> (bytes_seq W N <-> bytes_seq W M)" (proof (by congr)))
-		(theorem F woDoneC ((C D Q N M R T X Y class))
-			#"C = D /\ N = M -> (wp1_success C Q N R T X \/ T = C /\ wo_noCount Y X <-> wp1_success D Q M R T X \/ T = D /\ wo_noCount Y X)" (proof (by congr)))
+		(theorem F woDoneC ((C D Q N M R L T E X class))
+			#"C = D /\ N = M -> (wp1_success C Q N R T X /\ E = L \/ T = C /\ wo_failed L E X <-> wp1_success D Q M R T X /\ E = L \/ T = D /\ wo_failed L E X)" (proof (by congr)))
 		(define moved (fst 'anr))
 		(define count= (fst (snd (snd moved))))
 		(define chunk (snd (snd (snd moved))))
 		(define (event w=) `(mpbid (Lsyl woEventC (iand ,w= ,count=)) ,(fst moved)))
 		(define (done c=) `(mpbid (Lsyl woDoneC (iand ,c= ,count=)) ,(snd 'anr)))
-		(define (cases-of kept p) (open-to '(!! woIo w n s c) '(w n s c) kept p (list '() '(orld anr))))
-		(define (call d) (string-append "wo_buffer B P A N Q /\\ wp1_io " d #" F B P u1 Q mz T E X -> (T = B /\ E = mz) /\ wo_noCount w32_hostAbort X \/ "))
-		(theorem F pub wo_read ((F B P A N Q T E X class) (bound w s set))
-			(string-append (call "mz") (flat #"E. w E. s ((bytes_seq w N /\ wp1_event mz F w N s E) /\
-				(wp1_success (seq_write B A w N) Q N s T X \/ T = seq_write B A w N /\ wo_noCount (w32_hostContinue u2) X))"))
-			(cases-of '(w s) `(iand (iand (mpbid (Lsyl woOctetsC ,count=) ,(fst (snd moved))) ,(event refl)) ,(done `(Lsyl woReadMem ,chunk)))))
-		(theorem F pub wo_write ((F B P A N Q T E X class) (bound s set))
-			(string-append (call "u1") (flat #"E. s (wp1_event u1 F (bytes_slice B A N) N s E /\
-				(wp1_success B Q N s T X \/ T = B /\ wo_noCount (w32_hostContinue u2) X))"))
-			(let ((is `(Lsyl woWriteMem ,chunk))) (cases-of '(s) `(iand ,(event (fst is)) ,(done (snd is))))))))
+		(define (cases-of kept p) (open-to '(!! woIo w n s c l) '(w n s c l) kept p (list '() '(orld anr))))
+		(define (call d) (string-append "wo_buffer B P A N Q /\\ wp1_io " d #" F B P u1 Q mz T E X -> T = B /\ wo_refused " d #" F E X \/ "))
+		(theorem F pub wo_read ((F B P A N Q T E X class) (bound w s l set))
+			(string-append (call "mz") (flat #"E. w E. s E. l ((bytes_seq w N /\ wp1_event mz F w N s l) /\
+				(wp1_success (seq_write B A w N) Q N s T X /\ E = l \/ T = seq_write B A w N /\ wo_failed l E X))"))
+			(cases-of '(w s l) `(iand (iand (mpbid (Lsyl woOctetsC ,count=) ,(fst (snd moved))) ,(event refl)) ,(done `(Lsyl woReadMem ,chunk)))))
+		(theorem F pub wo_write ((F B P A N Q T E X class) (bound s l set))
+			(string-append (call "u1") (flat #"E. s E. l (wp1_event u1 F (bytes_slice B A N) N s l /\
+				(wp1_success B Q N s T X /\ E = l \/ T = B /\ wo_failed l E X))"))
+			(let ((is `(Lsyl woWriteMem ,chunk))) (cases-of '(s l) `(iand ,(event (fst is)) ,(done (snd is))))))))
