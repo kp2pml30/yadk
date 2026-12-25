@@ -21,7 +21,7 @@
 		(define same '(La1i mEqId))
 		(define (n k) `(La1i ,(nat k)))
 		# apart, as a theorem has at most 55 bound variables
-		(define F (congr-lemmas F '((yb_op 8 #t) (sxd_op 1 #f))))
+		(define F (congr-lemmas F '((sxd_op 1 #f))))
 
 		# what `by-op` closes an op with that the backend refuses
 		(theorem F abl_fitsNot ((A class) (p wff)) #"A = sx_False /\ A = sx_True -> p" `(sylc absurd (La1i obq_neFT) ,(tr (sym 'anl) 'anr)))

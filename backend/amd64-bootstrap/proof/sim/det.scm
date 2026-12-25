@@ -5,7 +5,7 @@
 		(core file)
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat bkM-suc bkM-lt bkM-mul)
-		(only (logic nat peano logic cong) congr-name)
+		(only (logic nat peano logic cong) congr-name congr-lemmas)
 		(prefix (only (backend amd64-bootstrap proof sim wides) F) backend/amd64-bootstrap/proof/sim/wides:))
 	(export F)
 	(begin
@@ -1070,4 +1070,7 @@
 			'(!! iald s @ !! iald j @ !! iald v @ exp @ exp @ Lsyl (!! eximi d @ !! eximi x anl) @
 				Lmpd (Lsyl (bi2i (abpD_argsAt xSetS)) (Lsyl (!! iex j) (iand (Lsyl anr anl) anr))) @
 				Lsyl (abpD_natV xSetS xSetS) @ Lsyl anr @ Lsyl (abpD_stEnvAt xSetS hg xSetS) @ Lsyl anl anl))
+
+		# for the units on this one, as a theorem has at most 55 bound variables
+		(define F (congr-lemmas F '((yb_op 8 #t))))
 	))
