@@ -4,7 +4,7 @@
 		(core file)
 		(only (frontend sx baseline proof blocks) number-text)
 		(only (backend baseline proof blocks) mm0-name)
-		(only (backend baseline proof common) leads-goal ok-goal)
+		(only (backend baseline proof common) cells leads-goal ok-goal)
 		(only (backend baseline proof ways) way way-go sum-text)
 		(prefix (only (backend baseline proof spell) F) backend/baseline/proof/spell:))
 	(export F fetch-reg fetch-cell fetch-const fetch-other fetch-back move-reg move-cell move-const move-other move-back place-items other-items cell-low cell-nats)
@@ -26,8 +26,8 @@
 
 		# `REX.W OP /r` between the register 8 U + V and the cell of Y
 		(define (nest . xs) (foldr (λ (x r) (if r (str "(pAdd " x " (pMul u100 " r "))") x)) #false xs))
-		(define (cell-low op) (nest "(pAdd (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (pMul u4 U))" (number-text op) "(pAdd u4 (pMul u8 V))" (number-text 37) (str "(pAdd " (number-text (expt 2 28)) " (pMul u8 Y))")))
-		(define (cell-sum op) (sum-text (+ (+ (expt 2 60) (* 37 (expt 2 24))) (+ 72 (+ (* 256 op) (* 4 65536)))) '(4 U) (list (* 8 65536) 'V) (list (expt 2 35) 'Y)))
+		(define (cell-low op) (nest "(pAdd (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (pMul u4 U))" (number-text op) "(pAdd u4 (pMul u8 V))" (number-text 37) (str "(pAdd " (number-text cells) " (pMul u8 Y))")))
+		(define (cell-sum op) (sum-text (+ (+ (* cells (expt 2 32)) (* 37 (expt 2 24))) (+ 72 (+ (* 256 op) (* 4 65536)))) '(4 U) (list (* 8 65536) 'V) (list (expt 2 35) 'Y)))
 		(define cell-nats '(U V Y))
 		(theorem F blw_getText ((U V Y class)) (str #"pNat U /\ (pNat V /\ pNat Y) -> " (cell-sum #x8B) " = " (cell-low #x8B)) (proof (by lia)))
 		(define rr-text (str "(blo_rr " (number-text #x8B) " U V S T)"))

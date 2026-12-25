@@ -77,7 +77,7 @@
 			(lets ((mem (pth 'anr 'anl)) (bits (pth 'anr 'anr)))
 				`(iand
 					(Lsyl bwd_letNext (iand (iand ,types (iand (iand ,(pth at-let 'anr 'anl) (iand ,mem ,locals)) ,labels))
-						(iand (iand ,same (iand (La1i ,bv-set) ,bits)) (a1d (Lsyl bwd_bvOf (opsSym ,(pth at-let 'anl 'anr 'anr)))))))
+						(iand (iand (iand ,same (iand (La1i ,bv-set) ,bits)) (Lsyl abp_narrowBig (Lsyl ws_natSet ,(pth bits 'anr 'anl)))) (a1d (Lsyl bwd_bvOf (opsSym ,(pth at-let 'anl 'anr 'anr)))))))
 					(Lsyl bwd_goodSet (iand ,code-ty (Lsyl bwd_goodOf (iand ,image (iand
 						(iand ,mem (Lsyl bwd_localsPut (iand (iand ,locals ,its-name) (iand (La1i ,bv-set) ,bits)))) ,(pth labels 'anl)))))))))
 

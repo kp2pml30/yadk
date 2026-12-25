@@ -58,6 +58,7 @@
 				E. x E. d E. q E. t ((pr d (pr q t) e. i /\ (lt_free x /\ ~ x ec. t)) /\ y = pr (lm_pair x d) (pr (lm_qArg x q) (lt_add t x)))"))
 		(def F lt_paramsRule ((dummy i y x d q t set)) class (rule params-rule))
 		(def F lt_params ((D Q T class)) wff #"sx_ind lt_paramsRule (pr D (pr Q T))")
+		(def F lt_let ((N A B class)) class #"lm_call (lm_arg (lm_lam (lm_qArg N lm_qEnd) B) (lm_arg A lm_end))")
 		(def F lt_isE ((S D E class)) class #"pr mz (pr S (pr D E))")
 		(def F lt_isA ((S D E class)) class #"pr u1 (pr S (pr D E))")
 		(def F lt_isR ((S D E class)) class #"pr u2 (pr S (pr D E))")
@@ -71,6 +72,8 @@
 				E. s E. a E. b E. c E. e E. f E. g ((lt_isE s a e e. i /\ (lt_isE s b f e. i /\ lt_isE s c g e. i)) /\
 					y = lt_isE s (lt_l4 lt_if a b c) (lm_if e f g)) \/
 				E. s E. a E. b E. e E. f ((lt_isE s a e e. i /\ lt_isE s b f e. i) /\ y = lt_isE s (lt_l3 lt_seq a b) (lm_seq e f)) \/
+				E. s E. x E. a E. b E. e E. f (((lt_free x /\ lt_isE s a e e. i) /\ lt_isE (lt_add s x) b f e. i) /\
+					y = lt_isE s (lt_l4 lt_letWord x a b) (lt_let x e f)) \/
 				E. s E. a E. d E. e (lt_isA s (lm_pair a d) e e. i /\ y = lt_isE s (lm_pair a d) (lm_call e)) \/
 				E. s y = lt_isA s lm_nil lm_end \/
 				E. s E. a E. d E. e E. f ((lt_isE s a e e. i /\ lt_isA s d f e. i) /\ y = lt_isA s (lm_pair a d) (lm_arg e f)) \/
@@ -80,7 +83,6 @@
 		(def F lt_exprRule ((dummy i y s x v a b c d e f g q r t set)) class (rule expr-rule))
 		(def F lt_expr ((S D E class)) wff #"sx_ind lt_exprRule (lt_isE S D E)")
 		(def F lt_lambdas ((S D R class)) wff #"sx_ind lt_exprRule (lt_isR S D R)")
-		(def F lt_let ((N A B class)) class #"lm_call (lm_arg (lm_lam (lm_qArg N lm_qEnd) B) (lm_arg A lm_end))")
 		(def F lt_defines ((T X A class)) wff #"T = lt_l3 lt_define X A")
 		(def F lt_isLambda ((A class) (dummy b set)) wff #"E. b A = lm_pair lt_lambda b")
 		(define group-rule

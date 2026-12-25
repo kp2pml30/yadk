@@ -2,15 +2,15 @@ import "prog.mm0";
 import "top.mm0";
 --| Of PUSH of the cell of `Y` and PUSH imm32, rsp at `T + 8` within the second segment
 theorem abp_pPushAt (V Y X T: class) (p r k: set) {q s m: set}: $ pNat p -> abp_cPush V p -> abp_disp V p u2 Y ->
-  x_reg r cpu_rbx = u10000000 -> x_reg r cpu_rsp = pAdd T u8 -> pNat T /\ (~ paLT T u10000000 /\ ~ paLT (pAdd u10000000 u10000) (pAdd T u8)) ->
-  mem_raw_readable k u10000000 u10000 -> mem_raw_loadRel k (abp_cell Y) u8 X ->
+  x_reg r cpu_rbx = elf_cells -> x_reg r cpu_rsp = pAdd T u8 -> pNat T /\ (~ paLT T elf_cells /\ ~ paLT (pAdd elf_cells u10000) (pAdd T u8)) ->
+  mem_raw_readable k elf_cells u10000 -> mem_raw_loadRel k (abp_cell Y) u8 X ->
   E. q E. s E. m (cpu_ins V p r k q s m /\ mem_raw_storeRel k T u8 X m) $;
 theorem abp_pPush32At (V T: class) (p r k: set) {q s m: set}: $ pNat p -> abp_cPush32 V p -> cpu_four V p u1 ->
-  paLT (cpu_d4 V p u1) u80000000 -> x_reg r cpu_rsp = pAdd T u8 -> pNat T /\ (~ paLT T u10000000 /\ ~ paLT (pAdd u10000000 u10000) (pAdd T u8)) ->
-  mem_raw_readable k u10000000 u10000 -> E. q E. s E. m (cpu_ins V p r k q s m /\ mem_raw_storeRel k T u8 (cpu_d4 V p u1) m) $;
+  paLT (cpu_d4 V p u1) u80000000 -> x_reg r cpu_rsp = pAdd T u8 -> pNat T /\ (~ paLT T elf_cells /\ ~ paLT (pAdd elf_cells u10000) (pAdd T u8)) ->
+  mem_raw_readable k elf_cells u10000 -> E. q E. s E. m (cpu_ins V p r k q s m /\ mem_raw_storeRel k T u8 (cpu_d4 V p u1) m) $;
 --| Of POP from rsp `T` to the cell of `Y`, and of RET
 theorem abp_pPopAt (V Y X T: class) (p r k: set) {q s m: set}: $ pNat p -> abp_cPop V p -> abp_disp V p u2 Y ->
-  abp_base r T -> mem_raw_readable k u10000000 u10000 -> mem_raw_loadRel k T u8 X ->
+  abp_base r T -> mem_raw_readable k elf_cells u10000 -> mem_raw_loadRel k T u8 X ->
   E. q E. s E. m (cpu_ins V p r k q s m /\ mem_raw_storeRel k (abp_cell Y) u8 X m) $;
 theorem abp_pRet (V X: class) (p r k: set) {q s m: set}: $ abp_kRet V p -> mem_raw_loadRel k (x_reg r cpu_rsp) u8 X ->
   E. q E. s E. m (cpu_ins V p r k q s m /\ m = k) $;

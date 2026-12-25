@@ -1,0 +1,13 @@
+import "../../../model/wasm/wasm32/numeric.mm0";
+import "../../amd64-baseline/proof/countnum.mm0";
+--| `Z` is `X` shifted by `K` as WASM says it: the quotient by `2^K` has `h` = `N` - `K` bits and is extended by its sign
+def bwd_sarAs (N K X Z: class) (.h .q: set): wff = $
+  E. h E. q ((pNat h /\ pAdd K h = N) /\ (word_div X (pow2 K) q /\ w32_signExtend h N q Z)) $;
+theorem bwd_sarAsI (N K H X Q Z: class):
+  $ ((pNat H /\ pAdd K H = N) /\ (word_div X (pow2 K) Q /\ w32_signExtend H N Q Z)) -> bwd_sarAs N K X Z $;
+theorem bwd_sarAsOne (N K X Y Z: class): $ pNat K -> bwd_sarAs N K X Y -> bwd_sarAs N K X Z -> Y = Z $;
+--| A shift by `M` = `N` - 1 or more leaves the sign alone
+theorem bwd_sarDeep (N M K X Z: class):
+  $ ((pNat M /\ N = ms M) /\ (pNat K /\ ~ paLT K M)) /\ ((pNat X /\ pNat Z) /\ yb_sar N K X Z) -> yb_sar N M X Z $;
+--| The shift of YAIR is that of WASM
+theorem bwd_sarAsOf (N K X Z: class): $ (pNat K /\ paLT K N) /\ ((yb_bits N X /\ yb_bits N Z) /\ yb_sar N K X Z) -> bwd_sarAs N K X Z $;

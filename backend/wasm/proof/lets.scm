@@ -124,11 +124,11 @@
 		(define let-code (s "(bwd_run F k (bwd_code (bw_body " let-body ")) mz l r)"))
 		(define let-value #"(v = pr t w /\ (yb_bits u40 w /\ (paLT mz (natv (ab_ty O d)) -> t = yb_bv (natv (ab_ty O d)))))")
 		(theorem F bwd_letBehind ((M P F X O J class) (a k l r d m g v n t w set))
-			(s "((" ours #" /\ (" (site let-body) #")) /\ n = m) /\ " let-value " -> bwd_atBody P F " behind #" n (yb_set g (natv X) v) J /\ ws_isSet " behind)
+			(s "((" ours #" /\ (" (site let-body) #")) /\ (n = m /\ abp_narrow v)) /\ " let-value " -> bwd_atBody P F " behind #" n (yb_set g (natv X) v) J /\ ws_isSet " behind)
 			(lets ((facts `(Lsyl bwd_letFacts ,(up 2))) (types `(Lsyl anl ,facts)) (site (pth (up 2) 'anr)) (world (pth site 'anr 'anl)) (labels (pth site 'anr 'anr)) (bits (pth 'anr 'anr 'anl)))
 				`(iand (Lsyl bwd_letNext (iand (iand ,types (iand (iand (iand ,(pth site 'anl 'anr 'anr 'anl) ,(pth site 'anl 'anr 'anr 'anr 'anr))
-							(iand (mpbird (Lsyl bwd_memC ,(pth 'anl 'anr)) (Lsyl anl ,world)) (Lsyl anr ,world))) (iand ,labels (La1i xSetS))))
-						(iand (iand (Lsyl anl anr) (iand (La1i xSetS) ,bits)) ,(pth 'anr 'anr 'anr))))
+							(iand (mpbird (Lsyl bwd_memC ,(pth 'anl 'anr 'anl))(Lsyl anl ,world)) (Lsyl anr ,world))) (iand ,labels (La1i xSetS))))
+						(iand (iand (iand (Lsyl anl anr) (iand (La1i xSetS) ,bits)) ,(pth 'anl 'anr 'anr)) ,(pth 'anr 'anr 'anr))))
 					(Lsyl bwd_goodSet (iand (Lsyl bw_bodyTy ,(pth types 'anr 'anl)) (Lsyl bwd_goodOf (iand ,(pth (up 2) 'anl 'anl) (iand (iand (Lsyl anl ,world)
 						(Lsyl bwd_localsPut (iand (iand (Lsyl anr ,world) ,(pth types 'anl 'anl)) (iand (La1i (! xSetS t)) ,bits)))) ,labels))))))))
 		(theorem F bwd_letDoes ((M P F X O J class) (a k l r d m g t w q set) (bound v n e set))
@@ -149,7 +149,7 @@
 		(theorem F bwd_letGoes ((M P F X O J class) (a b k l r d m g p c set) (bound v n e t w q d2 set))
 			(s "((" ours #" /\ (" (site let-body) #")) /\ bwd_bodyOk M P F J) /\ ((pr b p e. bwd_bottom P /\ p = pr e c) /\ ((" (op "v" "n" "e")
 				#" /\ ~ v = mz) /\ c = yb_state n (yb_set g (natv X) v) (sxd_term J))) -> " ahead " a b")
-			(lets ((world (pth (up 2) 'anl 'anl)) (silent (pth 'anl 'anr 'anl)) (next `(Lsyl bwd_letBehind (iand (iand ,world (Lsyl anl ,silent)) anr))))
+			(lets ((world (pth (up 2) 'anl 'anl)) (silent (pth 'anl 'anr 'anl)) (next `(Lsyl bwd_letBehind (iand (iand ,world (iand (Lsyl anl ,silent) (Lsyl abp_opNarrow ,(pth (up 2) 'anr 'anr 'anl 'anl)))) anr))))
 				`(Lmpd (Lsyl bwd_letGives (iand ,(pth 'anl 'anl) ,(pth 'anr 'anr 'anl))) (exp (Lmpd (Lsyl (!! bwd_wordTyped t w) ,(pth 'anr 'anr)) (!! opsElim t (!! opsElim w (exp
 					(Lsyl (!! bwd_onward d2 q) (iand
 						(iand (iand ,(pth world 'anr 'anl 'anl) (Lsyl anr ,next)) (sylc xElL (Lsyl xEq2 ,(tr (pth (up 2) 'anr 'anl 'anr) `(sylc xPairEq (Lsyl anr ,silent) ,same))) ,(pth (up 2) 'anr 'anl 'anl)))

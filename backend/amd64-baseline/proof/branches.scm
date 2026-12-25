@@ -87,7 +87,7 @@
 			`(Lsyl (!! abl_contAt s m) (iand (Lsyl (!! abl_contBody s m i p e q z)
 				(iand (iand (iand ,(pth 'anr 'anl 'anl) ,e-set) ,(pth 'anr 'anl 'anr)) (iand (iand (iand ,q ,sizes) ,ends) ,arms))) ,(pth 'anr 'anr))))
 		(define (of lemma . path) `(Lsyl ,(apply pth (cons `(Lsyl ,lemma Lid) path)) anl))
-		(theorem F abj_forkSpan ((V Ls T J U S W P Y R Q E I class)) (s fork " -> sx_isNat Q /\\ (natv Q = pAdd u400000 E /\\ paLT (natv Q) u10000000)") (pth 'anl 'anr 'anr))
+		(theorem F abj_forkSpan ((V Ls T J U S W P Y R Q E I class)) (s fork " -> sx_isNat Q /\\ (natv Q = pAdd u400000 E /\\ paLT (natv Q) elf_codeEnd)") (pth 'anl 'anr 'anr))
 		(theorem F abj_forkSecond ((N X V B Ls T J U S W P Y R Q E I M G D class) (r k set))
 			(s fork " /\\ " (arm-of "W" "P" "D") " -> abl_does N X V E Ls " fork-second " sx_Nil r k")
 			(body-does "E" `(Lsyl abl_natSet ,(of 'abj_forkEnd)) (of 'abj_forkSpan 'anl) (of 'abj_forkTypes 'anl 'anr) (of 'abj_forkArms 'anr) (of 'abj_forkSpan 'anr)))

@@ -5,20 +5,20 @@ import "sim/det.mm0";
 --| A load has 1 outcome
 theorem abp_loadUniq (M A K X Y: class): $ mem_raw_loadRel M A K X -> mem_raw_loadRel M A K Y -> X = Y $;
 --| The slot of a PUSH from the top of the stack, 8 octets below it
-def abp_slot: class = $ pAdd u10000000 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))))) $;
-theorem abp_slotIs (T: class): $ x_word T -> a64_wrap (pAdd T u8) = pAdd u10000000 u10000 -> T = abp_slot $;
-theorem abp_slotUp: $ a64_wrap (pAdd abp_slot u8) = pAdd u10000000 u10000 $;
-theorem abp_pushTop (K R X K2 S: class): $ x_reg R cpu_rsp = pAdd u10000000 u10000 -> cpu_push K R X K2 S ->
+def abp_slot: class = $ pAdd elf_cells (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))))) $;
+theorem abp_slotIs (T: class): $ x_word T -> a64_wrap (pAdd T u8) = pAdd elf_cells u10000 -> T = abp_slot $;
+theorem abp_slotUp: $ a64_wrap (pAdd abp_slot u8) = pAdd elf_cells u10000 $;
+theorem abp_pushTop (K R X K2 S: class): $ x_reg R cpu_rsp = pAdd elf_cells u10000 -> cpu_push K R X K2 S ->
   mem_raw_storeRel K abp_slot u8 X K2 /\ x_movEffect R S cpu_rsp abp_slot $;
 --| The slot and the cells of names below 4096 are in the second segment, and apart
-theorem abp_slotIn: $ ~ paLT abp_slot u10000000 /\ ~ paLT (pAdd u10000000 u10000) (pAdd abp_slot u8) $;
+theorem abp_slotIn: $ ~ paLT abp_slot elf_cells /\ ~ paLT (pAdd elf_cells u10000) (pAdd abp_slot u8) $;
 theorem abp_cellIn (Y: class): $ pNat Y -> paLT Y u1000 ->
-  ~ paLT (abp_cell Y) u10000000 /\ ~ paLT (pAdd u10000000 u10000) (pAdd (abp_cell Y) u8) $;
+  ~ paLT (abp_cell Y) elf_cells /\ ~ paLT (pAdd elf_cells u10000) (pAdd (abp_cell Y) u8) $;
 theorem abp_slotCell (Y: class): $ pNat Y -> paLT Y u1000 -> ~ paLT abp_slot (pAdd (abp_cell Y) u8) $;
 theorem abp_cellCell (X Y: class): $ (pNat X /\ paLT X u1000) /\ (pNat Y /\ paLT Y u1000) -> ~ Y = X ->
   ~ paLT (abp_cell Y) (pAdd (abp_cell X) u8) \/ ~ paLT (abp_cell X) (pAdd (abp_cell Y) u8) $;
 --| A store of 8 octets in the second segment keeps `abp_mem`
-theorem abp_memStore (N K M A X K2: class): $ pNat A -> ~ paLT A u10000000 /\ ~ paLT (pAdd u10000000 u10000) (pAdd A u8) ->
+theorem abp_memStore (N K M A X K2: class): $ pNat A -> ~ paLT A elf_cells /\ ~ paLT (pAdd elf_cells u10000) (pAdd A u8) ->
   abp_mem N K M -> mem_raw_storeRel K A u8 X K2 -> abp_mem N K2 M $;
 --| `K2` has the cells of `K`, all of them or all but that of `X`
 def abp_cellsEq (K K2: class) (.y .v: set): wff = $ A. y A. v ((pNat y /\ paLT y u1000) ->

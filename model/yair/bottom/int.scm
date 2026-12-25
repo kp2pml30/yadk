@@ -21,5 +21,33 @@
 			#"E. a E. b E. w E. x E. y ((yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ (F = yb_add a b /\ (N = w /\ paRem (pAdd x y) (pow2 w) Z) \/ F = yb_sub a b /\ (N = w /\ paRem (pAdd Z y) (pow2 w) x) \/ F = yb_eq a b /\ (N = u1 /\ (x = y /\ Z = u1 \/ ~ x = y /\ Z = mz)) \/ F = yb_ltu a b /\ (N = u1 /\ (paLT x y /\ Z = u1 \/ ~ paLT x y /\ Z = mz)) \/ F = yb_mul a b /\ (N = w /\ paRem (pMul x y) (pow2 w) Z) \/ F = yb_divu a b /\ (N = w /\ word_div x y Z) \/ F = yb_remu a b /\ (N = w /\ paRem x y Z)))")
 		(def F yb_int1 ((F G N Z class) (dummy a k w x set)) wff
 			#"E. a E. k E. w E. x (yb_at G a (yb_bv w) x /\ (F = yb_zext k a /\ (N = k /\ ~ paLT k w /\ Z = x) \/ F = yb_trunc k a /\ (N = k /\ ~ paLT w k /\ paRem x (pow2 k) Z) \/ F = yb_shl k a /\ (N = w /\ paRem (pMul x (pow2 k)) (pow2 w) Z) \/ F = yb_lshr k a /\ (N = w /\ word_div x (pow2 k) Z)))")
+		(def F yb_and ((A B class)) class #"pr u1 (pr (Tb1 (Tb1 u2)) (pr A B))")
+		(def F yb_or ((A B class)) class #"pr u1 (pr (Tb0 (Tb0 (Tb1 u1))) (pr A B))")
+		(def F yb_xor ((A B class)) class #"pr u1 (pr (Tb1 (Tb0 (Tb1 u1))) (pr A B))")
+		(def F yb_shlBy ((A B class)) class #"pr u1 (pr (Tb0 (Tb1 (Tb1 u1))) (pr A B))")
+		(def F yb_lshrBy ((A B class)) class #"pr u1 (pr (Tb1 (Tb1 (Tb1 u1))) (pr A B))")
+		(def F yb_ashrBy ((A B class)) class #"pr u1 (pr u10 (pr A B))")
+		(def F yb_lts ((A B class)) class #"pr u1 (pr (Tb1 u8) (pr A B))")
+		(def F yb_divs ((A B class)) class #"pr u1 (pr (Tb0 (Tb1 u4)) (pr A B))")
+		(def F yb_rems ((A B class)) class #"pr u1 (pr (Tb1 (Tb1 u4)) (pr A B))")
+		(def F yb_ashr ((K A class)) class #"pr u1 (pr (Tb0 (Tb0 (Tb1 u2))) (pr K A))")
+		(def F yb_sext ((N A class)) class #"pr u1 (pr (Tb1 (Tb0 (Tb1 u2))) (pr N A))")
+		(def F yb_wide ((W class)) wff #"W = u20 \/ W = u40")
+		(def F yb_bit ((X I class) (dummy q set)) wff #"E. q (pNat q /\ (word_div X (pow2 I) q /\ paRem q u2 u1))")
+		(def F yb_neg ((W X class)) wff #"~ paLT (pAdd X X) (pow2 W)")
+		(def F yb_abs ((W X A class)) wff #"pNat A /\ (~ yb_neg W X /\ A = X \/ yb_neg W X /\ pAdd X A = pow2 W)")
+		(def F yb_below ((W X Y class)) wff #"yb_neg W X /\ ~ yb_neg W Y \/ (yb_neg W X <-> yb_neg W Y) /\ paLT X Y")
+		(def F yb_sar ((W K X Z class) (dummy u v set)) wff
+			#"~ yb_neg W X /\ word_div X (pow2 K) Z \/ yb_neg W X /\ E. u E. v (((pNat u /\ pNat v) /\ (pAdd (ms X) u = pow2 W /\ pAdd (ms Z) v = pow2 W)) /\ word_div u (pow2 K) v)")
+		(def F yb_signed ((W class) (P wff) (V Z class)) wff #"~ P /\ Z = V \/ P /\ paRem (pAdd V Z) (pow2 W) mz")
+		(def F yb_quos ((W X Y Z class) (dummy c d v set)) wff
+			#"E. c E. d E. v (((yb_abs W X c /\ yb_abs W Y d) /\ pNat v) /\ (word_div c d v /\ yb_signed W (~ (yb_neg W X <-> yb_neg W Y)) v Z))")
+		(def F yb_rests ((W X Y Z class) (dummy c d v set)) wff
+			#"E. c E. d E. v (((yb_abs W X c /\ yb_abs W Y d) /\ pNat v) /\ (paRem c d v /\ yb_signed W (yb_neg W X) v Z))")
+		(def F yb_overflows ((W X Y class)) wff #"pAdd X X = pow2 W /\ ms Y = pow2 W")
+		(def F yb_wide2 ((F G N Z class) (dummy a b w x y i k set)) wff
+			#"E. a E. b E. w E. x E. y ((yb_wide w /\ (yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y)) /\ (F = yb_and a b /\ (N = w /\ A. i (word_below w i -> (yb_bit Z i <-> yb_bit x i /\ yb_bit y i))) \/ F = yb_or a b /\ (N = w /\ A. i (word_below w i -> (yb_bit Z i <-> yb_bit x i \/ yb_bit y i))) \/ F = yb_xor a b /\ (N = w /\ A. i (word_below w i -> (yb_bit Z i <-> ~ (yb_bit x i <-> yb_bit y i)))) \/ F = yb_shlBy a b /\ (N = w /\ E. k ((pNat k /\ paRem y w k) /\ paRem (pMul x (pow2 k)) (pow2 w) Z)) \/ F = yb_lshrBy a b /\ (N = w /\ E. k ((pNat k /\ paRem y w k) /\ word_div x (pow2 k) Z)) \/ F = yb_ashrBy a b /\ (N = w /\ E. k ((pNat k /\ paRem y w k) /\ yb_sar w k x Z)) \/ F = yb_lts a b /\ (N = u1 /\ (yb_below w x y /\ Z = u1 \/ ~ yb_below w x y /\ Z = mz)) \/ F = yb_divs a b /\ (N = w /\ (~ yb_overflows w x y /\ yb_quos w x y Z)) \/ F = yb_rems a b /\ (N = w /\ (~ yb_overflows w x y /\ yb_rests w x y Z))))")
+		(def F yb_wide1 ((F G N Z class) (dummy a k w x set)) wff
+			#"E. a E. k E. w E. x ((yb_wide w /\ yb_at G a (yb_bv w) x) /\ (F = yb_ashr k a /\ (N = w /\ yb_sar w k x Z) \/ F = yb_sext k a /\ (N = k /\ ((w = u20 /\ k = u40) /\ (~ yb_neg w x /\ Z = x \/ yb_neg w x /\ pAdd Z (pow2 w) = pAdd x (pow2 k))))))")
 		(def F yb_int ((F G V class) (dummy n z set)) wff
-			#"E. n E. z (V = pr (yb_bv n) z /\ yb_bits n z /\ (yb_int2 F G n z \/ yb_int1 F G n z))")))
+			#"E. n E. z (V = pr (yb_bv n) z /\ yb_bits n z /\ (yb_int2 F G n z \/ yb_int1 F G n z \/ yb_wide2 F G n z \/ yb_wide1 F G n z))")))

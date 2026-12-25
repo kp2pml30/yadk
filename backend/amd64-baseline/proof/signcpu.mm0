@@ -1,0 +1,11 @@
+import "../../amd64-bootstrap/proof/sim/signs.mm0";
+import "../../amd64-bootstrap/proof/tailarith.mm0";
+import "jumpar.mm0";
+--| The CPU's numbers with a sign are the bottom's of 64 bits
+theorem abl_negIs (X: class): $ pNat X -> (cpu_neg X <-> yb_neg u40 X) $;
+theorem abl_wordBits (X: class): $ x_word X -> yb_bits u40 X $;
+theorem abl_bitsWord64 (X: class): $ yb_bits u40 X -> x_word X $;
+theorem abl_sxWide (T X: class): $ pNat T /\ cpu_sx T u80000000 X -> abp_wideOf u20 T X $;
+theorem abl_sarTo (X C Y: class): $ ((pNat X /\ pNat Y) /\ pNat C) /\ cpu_sar X C Y -> yb_sar u40 C X Y $;
+theorem abl_sarFrom (X C Y: class): $ ((pNat X /\ pNat Y) /\ pNat C) /\ yb_sar u40 C X Y -> cpu_sar X C Y $;
+theorem abl_ltIs (A C: class): $ x_word A /\ x_word C -> (cpu_signedLt A C <-> yb_below u40 A C) $;

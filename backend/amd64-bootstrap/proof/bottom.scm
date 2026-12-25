@@ -68,7 +68,7 @@
 			(ex '(n1 z)
 				`(iand
 					(iand ,(to (w 'v) (cg 'pr (cg 'yb_bv (w 'n1)) (w 'z))) ,(by (cg 'yb_bits (w 'n1) (w 'z)) (snd (snd hyp))))
-					(orld ,int2))))
+					(orld (orld (orld ,int2))))))
 		(define body
 			(ex '(s t)
 				`(iand (iand ,(w 's) ,(w 't))

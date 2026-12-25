@@ -4,11 +4,23 @@
 	(import (owl toplevel))
 	(export yair-status)
 	(begin
-		# a word is (WIDTH . NUMBER), the `code` value of a block is its name; #false for a division by 0
+		# OP of each of the N lowest bits of A and B
+		(define (bitwise op n a b)
+			(if (= n 0) 0
+				(+ (if (op (= (modulo a 2) 1) (= (modulo b 2) 1)) 1 0) (* 2 (bitwise op (- n 1) (quotient a 2) (quotient b 2))))))
+		# a word is (WIDTH . NUMBER), the `code` value of a block is its name; #false where an obligation of a division is false
 		(define (value f e)
 			(define at (λ (x) (cdr (assq x e))))
 			(define num (λ (x) (cdr (at x))))
 			(define (word n v) (cons n (modulo v (expt 2 n))))
+			(define (width x) (car (at x)))
+			(define (signed x) (let ((n (width x)) (v (num x))) (if (< v (expt 2 (- n 1))) v (- v (expt 2 n)))))
+			# X / 2^K rounded down
+			(define (down x k) (let ((d (expt 2 k))) (if (< x 0) (- 0 (quotient (+ (- 0 x) (- d 1)) d)) (quotient x d))))
+			# F of the numbers without their signs, then the sign
+			(define (division f x y negative?)
+				(let ((v (f (abs x) (abs y)))) (if negative? (- 0 v) v)))
+			(define (divides? x y) (not (or (= (num y) 0) (and (= (signed y) -1) (= (num x) (expt 2 (- (width x) 1)))))))
 			(lets ((a (cadr f)) (b (if (null? (cddr f)) #false (caddr f))))
 				(case (car f)
 					((const) (word a b))
@@ -23,8 +35,19 @@
 					((int_zext int_trunc) (word a (num b)))
 					((int_shl) (word (car (at b)) (* (num b) (expt 2 a))))
 					((int_lshr) (word (car (at b)) (quotient (num b) (expt 2 a))))
+					((int_and) (word (width a) (bitwise (λ (p q) (and p q)) (width a) (num a) (num b))))
+					((int_or) (word (width a) (bitwise (λ (p q) (or p q)) (width a) (num a) (num b))))
+					((int_xor) (word (width a) (bitwise (λ (p q) (not (eq? p q))) (width a) (num a) (num b))))
+					((int_shlBy) (word (width a) (* (num a) (expt 2 (modulo (num b) (width a))))))
+					((int_lshrBy) (word (width a) (quotient (num a) (expt 2 (modulo (num b) (width a))))))
+					((int_ashrBy) (word (width a) (down (signed a) (modulo (num b) (width a)))))
+					((int_ashr) (word (width b) (down (signed b) a)))
+					((int_lts) (word 1 (if (< (signed a) (signed b)) 1 0)))
+					((int_sext) (word a (signed b)))
+					((int_divs) (and (divides? a b) (word (width a) (division quotient (signed a) (signed b) (not (eq? (< (signed a) 0) (< (signed b) 0)))))))
+					((int_rems) (and (divides? a b) (word (width a) (division remainder (signed a) (signed b) (< (signed a) 0)))))
 					(else (error "yair-status: not an op of the core or int:" f)))))
-		# the status that a shell sees of the program FORMS, or #false when it takes more than FUEL items or divides by 0
+		# the status that a shell sees of the program FORMS, or #false when it takes more than FUEL items or a division fails
 		(define (yair-status forms fuel)
 			(define blocks (filter (λ (f) (eq? (car f) 'block)) forms))
 			(define (enter b args)

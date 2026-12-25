@@ -3,7 +3,7 @@ The backend for the bottom subset (backend/amd64-baseline) against the CPU: prog
 by an interpreter that follows model/yair/bottom, and as ELFs, which must write the same octets and end the same way.
 
 - every op at boundary values and at widths 1, 8, 13 and 64, with name 0 in every place; products, quotients and rests at every
-  width
+  width; those of words of 32 and 64 bits at both, also on random operands
 - random programs: names bound again, name 0 in every role, branches, jumps whose arguments permute, few names and more
   than there are registers
 - accesses outside the memory, which raise SIGSEGV; divisions by 0, which raise SIGFPE; system calls that fail
@@ -26,6 +26,8 @@ SIZE = 65536
 SEGV = -signal.SIGSEGV
 FPE = -signal.SIGFPE
 SEEDS = 150
+# random operands for each op of 32 and 64 bits
+RANDOM = 500
 
 
 class Stuck(Exception):
@@ -49,6 +51,38 @@ def typed(blocks):
 	return [tuple(types) for types, _ in blocks]
 
 
+# the ops of 32 and 64 bits on 2 names, without the width in front and with it
+BITS = ('bAnd', 'bOr', 'bXor')
+SIGNED = ('bShlBy', 'bLshrBy', 'bAshrBy', 'bLts', 'bDivs', 'bRems')
+
+
+def signed(w, x):
+	return x - 2**w if x >= 2 ** (w - 1) else x
+
+
+def wide_op(k, w, x, y):
+	a, b, count = signed(w, x), signed(w, y), y % w
+	if k == 'bLts':
+		return 1, int(a < b)
+	if k in ('bDivs', 'bRems'):
+		if b == 0 or (a, b) == (-(2 ** (w - 1)), -1):
+			raise Stuck
+		q = abs(a) // abs(b) * (1 if (a < 0) == (b < 0) else -1)
+		return w, (q if k == 'bDivs' else a - q * b) % 2**w
+	return w, {
+		'bAnd': x & y,
+		'bOr': x | y,
+		'bXor': x ^ y,
+		'bShlBy': x << count,
+		'bLshrBy': x >> count,
+		'bAshrBy': a >> count,
+	}[k] % 2**w
+
+
+def on_two(k, n, y, z):
+	return (k, y, z) if k in BITS else (k, n, y, z)
+
+
 def int_op(op, env):
 	k, *a = op
 	if k in ('bAdd', 'bSub', 'bEq', 'bLtu', 'bMul', 'bDivu', 'bRemu'):
@@ -66,7 +100,17 @@ def int_op(op, env):
 			return w, x // y if k == 'bDivu' else x % y
 		assert n == w
 		return w, {'bAdd': x + y, 'bSub': x - y, 'bMul': x * y}[k] % 2**w
+	if k in BITS or k in SIGNED:
+		(w, x), (v, y) = env[a[-2]], env[a[-1]]
+		assert w == v and w in (32, 64) and a[0] == (a[-2] if k in BITS else w)
+		return wide_op(k, w, x, y)
 	w, x = env[a[-1]]
+	if k == 'bAshr':
+		assert w in (32, 64) and a[0] == w
+		return w, (signed(w, x) >> a[1]) % 2**w
+	if k == 'bSext':
+		assert w == 32 and a[0] == 64
+		return 64, signed(32, x) % WORD
 	if k == 'bZext':
 		assert a[0] >= w
 		return a[0], x
@@ -257,9 +301,35 @@ def boundary():
 
 	def pairs(f, n):
 		half = 2 ** (n - 1)
-		for a, b in itertools.product(sorted({0, 1, half - 1, half, 2 * half - 1}), repeat=2):
-			if b or f[0] not in ('bDivu', 'bRemu'):
+		edge = {0, 1, half - 1, half, 2 * half - 1}
+		seconds = edge | {n - 1, n, n + 1, 2 * n - 1, half + 5} if f[0] in SIGNED else edge
+		firsts = edge | {7, 2 * half - 7} if f[0] in BITS + SIGNED else edge
+		for a, b in itertools.product(sorted(firsts), sorted(seconds)):
+			if f[0] in ('bDivs', 'bRems') and (a, b) == (half, 2 * half - 1):
+				continue
+			if b or f[0] not in ('bDivu', 'bRemu', 'bDivs', 'bRems'):
 				yield a, b
+
+	def read(n, a, b, f):
+		"""
+		F on names 2 and 3, A and B of N bits from memory, as the backend knows the constants
+		"""
+		return [
+			(1, ('bConst', 64, SIZE - 8)),
+			(1, ('bAdd', 64, 50, 1)),
+			*(
+				step
+				for x, v in ((2, a), (3, b))
+				for step in (
+					(x, ('bConst', 64, v)),
+					(('bStore', 1, 8, x),),
+					(x, ('bLoad', 1, 8)),
+					(x, ('bTrunc', n, x)),
+				)
+			),
+			(4, f),
+			(59, ('bZext', 64, 4)),
+		]
 
 	for n, (x, y, z) in itertools.product((1, 8, 13, 64), PLACES):
 		for f in (
@@ -276,28 +346,43 @@ def boundary():
 				[(y, ('bConst', n, a)), (z, ('bConst', n, b)), (x, f), (59, ('bZext', 64, x))]
 				for a, b in pairs(f, n)
 			)
-	# from memory, as the backend knows the constants
 	for n in range(1, 65):
 		yield program(
-			[
-				(1, ('bConst', 64, SIZE - 8)),
-				(1, ('bAdd', 64, 50, 1)),
-				*(
-					step
-					for x, v in ((2, a), (3, b))
-					for step in (
-						(x, ('bConst', 64, v)),
-						(('bStore', 1, 8, x),),
-						(x, ('bLoad', 1, 8)),
-						(x, ('bTrunc', n, x)),
-					)
-				),
-				(4, f),
-				(59, ('bZext', 64, 4)),
-			]
+			read(n, a, b, f)
 			for f in (('bMul', n, 2, 3), ('bDivu', 2, 3), ('bRemu', 2, 3))
 			for a, b in pairs(f, n)
 		)
+	for n, k in itertools.product((32, 64), BITS + SIGNED):
+		for x, y, z in PLACES:
+			f = on_two(k, n, y, z)
+			yield program(
+				[(y, ('bConst', n, a)), (z, ('bConst', n, b)), (x, f), (59, ('bZext', 64, x))]
+				for a, b in pairs(f, n)
+				# with the operands the same name, only 1 value is there
+				if y != z
+			)
+		f = on_two(k, n, 2, 3)
+		yield program(read(n, a, b, f) for a, b in pairs(f, n))
+		r = random.Random(f'{n} {k}')
+		chosen = []
+		while len(chosen) < RANDOM:
+			a, b = (r.getrandbits(n) >> r.choice((0, 0, r.randrange(n))) for _ in range(2))
+			try:
+				wide_op(k, n, a, b)
+			except Stuck:
+				continue
+			chosen.append((a, b))
+		for i in range(0, RANDOM, 100):
+			yield program(read(n, a, b, f) for a, b in chosen[i : i + 100])
+	for n, (x, y) in itertools.product((32, 64), ((3, 4), (3, 3), (0, 4), (3, 0), (0, 0))):
+		ops = [('bAshr', n, k, y) for k in (0, 1, 3, n - 1, n, n + 1, 63, 64, 65, 200)]
+		ops += [('bSext', 64, y)] if n == 32 else []
+		yield program(
+			[(y, ('bConst', n, a)), (x, f), (59, ('bZext', 64, x))]
+			for a in values(n)
+			for f in ops
+		)
+		yield program(read(n, a, 0, (*f[:-1], 2)) for a in values(n) for f in ops)
 	for n, (x, y) in itertools.product(
 		(1, 8, 13, 64), ((3, 4), (40, 33), (3, 3), (0, 4), (3, 0), (0, 0))
 	):
@@ -469,20 +554,22 @@ def calls():
 
 def crowded():
 	"""
-	13 times the same product, quotient or rest next to 13 parameters, which are in every register and a cell: the results go to
-	each register in turn, and all parameters stay as they are
+	13 times the same op of 2 operands next to 13 parameters, which are in every register and a cell: the results go to each
+	register in turn, and all parameters stay as they are
 	"""
 	params = range(1, 14)
-	for k, (y, z) in itertools.product(
-		('bMul', 'bDivu', 'bRemu'),
+	for k, n, (y, z) in itertools.product(
+		('bMul', 'bDivu', 'bRemu', *BITS, *SIGNED),
+		(32, 64),
 		((1, 8), (8, 1), (8, 8), (8, 13), (13, 8), (12, 13), (3, 9)),
 	):
-		f = (k, 64, y, z) if k == 'bMul' else (k, y, z)
-		steps = [*mapped(14), *((x, ('bConst', 64, WORD // (x * x + 1))) for x in params)]
+		f = on_two(k, n, y, z) if k in BITS + SIGNED else (k, n, y, z) if k == 'bMul' else (k, y, z)
+		steps = [*mapped(14), *((x, ('bConst', n, (-1) ** x * (2**n // (x * x + 1)) % 2**n)) for x in params)]
 		results = [(20 + i, f) for i in range(13)]
+		seen = [(34 + i, ('bZext', 64, x)) for i, x in enumerate([*params, *range(20, 33)])]
 		yield [
 			([], let(steps, ('bJump', 1, [*range(1, 15)]))),
-			([64] * 14, let(results, shown(14, [*params, *range(20, 33)], EXIT))),
+			([n] * 13 + [64], let([*results, *seen], shown(14, range(34, 60), EXIT))),
 		]
 
 
@@ -507,7 +594,7 @@ def random_program(r, many):
 				continue
 			kind = r.randrange(12)
 			if kind < 3 or not words:
-				n = r.choice((1, 8, 13, 64, 64, 64, 64))
+				n = r.choice((1, 8, 13, 32, 32, 64, 64, 64, 64))
 				steps.append((x, ('bConst', n, r.choice(values(n)))))
 				types[x] = n
 			elif kind < 6:
@@ -522,13 +609,19 @@ def random_program(r, many):
 						(('bLtu', y, z), 1),
 						(('bDivu', y, 81), n),
 						(('bRemu', y, 81), n),
+						*(
+							(on_two(k, n, y, 81 if k in ('bDivs', 'bRems') else z), 1 if k == 'bLts' else n)
+							for k in BITS + SIGNED
+							if n in (32, 64)
+						),
 					)
 				)
 				if f[-1] == 81:
-					# 2 z + 1 is not 0
+					# 4 z + 1 is not 0, and not -1 at more than 1 bit
 					steps += [
 						(80, ('bConst', n, 1)),
 						(81, ('bAdd', n, z, z)),
+						(81, ('bAdd', n, 81, 81)),
 						(81, ('bAdd', n, 81, 80)),
 					]
 				steps.append((x, f))
@@ -542,6 +635,8 @@ def random_program(r, many):
 						(('bTrunc', 1, y), 1),
 						(('bShl', n, k, y), n),
 						(('bLshr', k, y), n),
+						*([(('bAshr', n, k, y), n)] if n in (32, 64) else []),
+						*([(('bSext', 64, y), 64)] if n == 32 else []),
 					)
 				)
 				steps.append((x, f))
@@ -641,6 +736,12 @@ def edges():
 				('bSub', 1, 1, 1),
 				('bMul', 64, 1, 1),
 				('bShl', 64, 1, 1),
+				('bAshr', 64, 1, 1),
+				('bShlBy', 64, 1, 1),
+				('bLts', 32, 1, 1),
+				('bRems', 64, 1, 1),
+				('bAnd', 1, 4096),
+				('bSext', 65, 1),
 				('bTrunc', 0, 1),
 				('bZext', 65, 1),
 				('bLoad', 1, 2),
@@ -707,6 +808,9 @@ def main():
 		)
 	for n, k in itertools.product((8, 64), ('bDivu', 'bRemu')):
 		steps = [(1, ('bConst', n, 3)), (2, ('bConst', n, 0)), (1, (k, 1, 2))]
+		tests.append(([([], let(steps, EXIT))], b'', b'', FPE))
+	for k, (n, a, b) in itertools.product(('bDivs', 'bRems'), ((32, 3, 0), (64, 3, 0), (64, 2**63, WORD - 1))):
+		steps = [(1, ('bConst', n, a)), (2, ('bConst', n, b)), (1, (k, n, 1, 2))]
 		tests.append(([([], let(steps, EXIT))], b'', b'', FPE))
 	good = len(tests)
 	blocks, stdin, out, status = tests[0]

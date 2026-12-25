@@ -7,41 +7,41 @@ theorem abp_elfGo (N V: class) (p r k q s m d: set): $ xSet V -> elf_image k N =
 --| So where one runs without the code the ELF has a step
 theorem abp_elfHas (N V: class) (p r k: set) {q s d w: set}: $ xSet V /\ elf_image k N = V ->
   E. q E. s E. d cpu_ins V p r (elf_data k N) q s d -> E. w pr (elf_state p r k) w e. elf_step N $;
---| A window at `0x10000000` or above is outside of the code
-theorem abp_segOut (N A W: class) {i: set}: $ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) /\ (pNat A /\ ~ paLT A u10000000) ->
+--| A window that ends by the end of the second segment is outside of the code
+theorem abp_segOut (N A W: class) {i: set}: $ (pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N)) /\ (pNat A /\ ~ paLT (pAdd elf_cells u10000) (pAdd A W)) ->
   A. i (seq_win A W i -> ~ seq_win u400000 N i) $;
---| A store at `0x10000000` or above keeps an image that ends by there
-theorem abp_storeImage (N K A X K2: class): $ pNat N -> ~ paLT u10000000 (pAdd u400000 N) -> pNat A ->
-  ~ paLT A u10000000 -> mem_raw_storeRel K A u8 X K2 -> elf_image K2 N = elf_image K N $;
+--| A store that ends there keeps the image of the code
+theorem abp_storeImage (N K A X K2: class): $ pNat N -> ~ paLT elf_codeEnd (pAdd u400000 N) -> pNat A ->
+  ~ paLT (pAdd elf_cells u10000) (pAdd A u8) -> mem_raw_storeRel K A u8 X K2 -> elf_image K2 N = elf_image K N $;
 --| A window within a readable one is readable
 theorem abp_winRead (K C L A W: class): $ pNat C -> pNat A -> pNat W -> ~ paLT A C -> ~ paLT (pAdd C L) (pAdd A W) ->
   mem_raw_readable K C L -> mem_raw_readable K A W $;
 --| A store of a word of 64 bits in the second segment has a successor memory
 theorem abp_wordBits (X: class): $ x_word X -> yb_bits (pMul u8 u8) X $;
-theorem abp_winStore (A X: class) (k: set) {m: set}: $ mem_raw_readable k u10000000 u10000 -> pNat A ->
-  ~ paLT A u10000000 /\ ~ paLT (pAdd u10000000 u10000) (pAdd A u8) -> yb_bits (pMul u8 u8) X -> E. m mem_raw_storeRel k A u8 X m $;
+theorem abp_winStore (A X: class) (k: set) {m: set}: $ mem_raw_readable k elf_cells u10000 -> pNat A ->
+  ~ paLT A elf_cells /\ ~ paLT (pAdd elf_cells u10000) (pAdd A u8) -> yb_bits (pMul u8 u8) X -> E. m mem_raw_storeRel k A u8 X m $;
 --| A successor of `MOV [rbx + 8 Y], rax`
 theorem abp_pPut (V Y: class) (p r k: set) {q s m: set}: $ pNat p -> abp_cPut V p -> abp_disp V p (Tb1 u1) Y ->
-  x_reg r cpu_rbx = u10000000 -> mem_raw_readable k u10000000 u10000 -> yb_bits (pMul u8 u8) (x_reg r x_rax) ->
+  x_reg r cpu_rbx = elf_cells -> mem_raw_readable k elf_cells u10000 -> yb_bits (pMul u8 u8) (x_reg r x_rax) ->
   E. q E. s E. m (cpu_ins V p r k q s m /\ mem_raw_storeRel k (abp_cell Y) u8 (x_reg r x_rax) m) $;
 --| Of `PUSH imm8` of a byte below 0x80, from the top of the stack
 theorem abp_pPush8 (V B: class) (p r k: set) {q s m: set}: $ pNat p -> abp_cPush8 V p -> a64_at V p u1 B -> paLT B u80 ->
-  abp_regs r -> mem_raw_readable k u10000000 u10000 -> E. q E. s E. m (cpu_ins V p r k q s m /\ mem_raw_storeRel k abp_slot u8 B m) $;
+  abp_regs r -> mem_raw_readable k elf_cells u10000 -> E. q E. s E. m (cpu_ins V p r k q s m /\ mem_raw_storeRel k abp_slot u8 B m) $;
 --| Of `PUSH imm32` of a number below 0x80000000
 theorem abp_pPush32 (V: class) (p r k: set) {q s m: set}: $ pNat p -> abp_cPush32 V p -> cpu_four V p u1 ->
-  paLT (cpu_d4 V p u1) u80000000 -> abp_regs r -> mem_raw_readable k u10000000 u10000 ->
+  paLT (cpu_d4 V p u1) u80000000 -> abp_regs r -> mem_raw_readable k elf_cells u10000 ->
   E. q E. s E. m (cpu_ins V p r k q s m /\ mem_raw_storeRel k abp_slot u8 (cpu_d4 V p u1) m) $;
 --| Of MOV and ADD of rax and the cell of `Y`, which holds `X`
 theorem abp_pGet (V Y X: class) (p r k: set) {q s m: set}: $ pNat p -> abp_cGet V p -> abp_disp V p (Tb1 u1) Y ->
-  x_reg r cpu_rbx = u10000000 -> mem_raw_loadRel k (abp_cell Y) u8 X -> E. q E. s E. m (cpu_ins V p r k q s m /\ m = k) $;
+  x_reg r cpu_rbx = elf_cells -> mem_raw_loadRel k (abp_cell Y) u8 X -> E. q E. s E. m (cpu_ins V p r k q s m /\ m = k) $;
 theorem abp_pAdd (V Y X: class) (p r k: set) {q s m: set}: $ pNat p -> abp_cAdd V p -> abp_disp V p (Tb1 u1) Y ->
-  x_reg r cpu_rbx = u10000000 -> mem_raw_loadRel k (abp_cell Y) u8 X -> E. q E. s E. m (cpu_ins V p r k q s m /\ m = k) $;
+  x_reg r cpu_rbx = elf_cells -> mem_raw_loadRel k (abp_cell Y) u8 X -> E. q E. s E. m (cpu_ins V p r k q s m /\ m = k) $;
 --| Of PUSH of the cell of `Y` from the top of the stack, and POP from the slot to the cell of `Y`
 theorem abp_pPush (V Y X: class) (p r k: set) {q s m: set}: $ pNat p -> abp_cPush V p -> abp_disp V p u2 Y -> abp_regs r ->
-  mem_raw_readable k u10000000 u10000 -> mem_raw_loadRel k (abp_cell Y) u8 X ->
+  mem_raw_readable k elf_cells u10000 -> mem_raw_loadRel k (abp_cell Y) u8 X ->
   E. q E. s E. m (cpu_ins V p r k q s m /\ mem_raw_storeRel k abp_slot u8 X m) $;
 theorem abp_pPop (V Y X: class) (p r k: set) {q s m: set}: $ pNat p -> abp_cPop V p -> abp_disp V p u2 Y ->
-  abp_base r abp_slot -> mem_raw_readable k u10000000 u10000 -> mem_raw_loadRel k abp_slot u8 X ->
+  abp_base r abp_slot -> mem_raw_readable k elf_cells u10000 -> mem_raw_loadRel k abp_slot u8 X ->
   E. q E. s E. m (cpu_ins V p r k q s m /\ mem_raw_storeRel k (abp_cell Y) u8 X m) $;
 --| Of POP of rax, rdx, rsi, rdi and r8 from the slot
 theorem abp_pPopRax (V X: class) (p r k: set) {q s m: set}: $ pNat p -> abp_cPopRax V p -> abp_base r abp_slot ->

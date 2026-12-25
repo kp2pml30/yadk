@@ -1,6 +1,6 @@
 import "bodies.mm0";
 --| What every case of the induction over a body knows: the labels, the bounds on the file, and where the blocks are
-def abj_facts (V B L Ls: class): wff = $ ((sx_isLabels Ls /\ abs_lb Ls) /\ (pNat (x_len V) /\ ~ paLT u10000000 (pAdd u400000 (x_len V)))) /\
+def abj_facts (V B L Ls: class): wff = $ ((sx_isLabels Ls /\ abs_lb Ls) /\ (pNat (x_len V) /\ ~ paLT elf_codeEnd (pAdd u400000 (x_len V)))) /\
   (sx_isList sxt_BBlock B /\ abl_placedOk V B L Ls) $;
 theorem abj_factsAre (V B L Ls: class): $ abj_facts V B L Ls <->
-  ((sx_isLabels Ls /\ abs_lb Ls) /\ (pNat (x_len V) /\ ~ paLT u10000000 (pAdd u400000 (x_len V)))) /\ (sx_isList sxt_BBlock B /\ abl_placedOk V B L Ls) $;
+  ((sx_isLabels Ls /\ abs_lb Ls) /\ (pNat (x_len V) /\ ~ paLT elf_codeEnd (pAdd u400000 (x_len V)))) /\ (sx_isList sxt_BBlock B /\ abl_placedOk V B L Ls) $;

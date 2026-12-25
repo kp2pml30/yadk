@@ -14,7 +14,7 @@
 		(only (backend amd64-baseline proof maskop) num8)
 		(prefix (only (logic word lia) F) logic/word/lia:)
 		(prefix (only (backend amd64-baseline proof mulop) F) backend/amd64-baseline/proof/mulop:))
-	(export F)
+	(export F kept has no-free reg named value mov8B)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/divop"))
 		(import-unit F backend/amd64-baseline/proof/mulop:F)
@@ -51,11 +51,11 @@
 			(let ((regs `(Lsyl (ax_mp ,(nat 192) abl_twoOne) (iand ,(pth 'anr 'anl 'anl 'anr) (Lsyl ,(hc 'anr) ,(pth 'anl 'anl))))))
 				(with-dummies (t)
 					`(!! abl_goKeep q s m q2 s2 m2 s3 hw (sylc pAddNat (Lsyl anr hw) ,(n 3)) hs
-						(orrd (orld (orrd ,(put 'g (n 6) (put 'b (n 1) `(Lmpd ,(at 3 1) (!! eximd h (!! eximd l (exp (iand
+						(orld (orrd (orld (orrd ,(put 'g (n 6) (put 'b (n 1) `(Lmpd ,(at 3 1) (!! eximd h (!! eximd l (exp (iand
 							(iand (iand (Lsyl ,(hc 'anl) ,(up 4)) (mpbird ,(cg 'congr_cpu_two same same same same (at 4 2) (at 4 3)) (Lsyl ,(hc 'anr) ,(up 4))))
 								(iand ,same ,same))
-							(iand ,(pth 'anr 'anl) (orrd (iand ,(at 4 2) (mpbird (Lsyl abl_divSumBy ,(cg 'congr_x_reg same (at 4 3))) ,(pth 'anr 'anr)))))))))))))))
-						,(cases-ex '(Lmpd anr (Lsyl abl_regWideOf (Lsyl hc anl))) '(g b h l)
+							(iand ,(pth 'anr 'anl) (orrd (iand ,(at 4 2) (mpbird (Lsyl abl_divSumBy ,(cg 'congr_x_reg same (at 4 3))) ,(pth 'anr 'anr))))))))))))))))
+						,(cases-ex `(Lmpd anr (Lsyl abl_regWideOf (iand (Lsyl hc anl) ,(ne 6 7)))) '(g b h l)
 							`(iand ,(pth 'anr 'anl 'anr) (Lmpd ,(pth 'anr 'anr 'anr) (eord
 								(exp (sylc absurd ,(ne 4 6) ,(tr '(opsSym (Lsyl anl anr)) `(Lsyl ,(fst regs) anl))))
 								(exp (Lsyl (!! abl_divOpI h l t2) (iand (Lsyl ,(pth 'anr 'anr 'anl) anl)
@@ -113,8 +113,10 @@
 		# -- The registers before it, from R, and after it
 
 		(def F local abl_butRdx ((D R S class) (dummy i set)) wff #"A. i (~ abl_free i D -> ~ i = u2 -> x_reg S i = x_reg R i)")
+		# J has the old rdx
+		(def F local abl_saved ((J R S class)) wff #"(~ J = u2 -> x_reg S J = x_reg R u2) /\ abl_butRdx J R S")
 		(def F local abl_setup ((J A B R S class)) wff
-			#"((x_reg S mz = A /\ x_reg S u1 = B) /\ (x_reg S u2 = mz /\ (~ J = u2 -> x_reg S J = x_reg R u2))) /\ abl_butRdx J R S")
+			#"((x_reg S mz = A /\ x_reg S u1 = B) /\ x_reg S u2 = mz) /\ abl_saved J R S")
 		(define (kept mov k no) `(Lsyl abl_movKeep (iand ,mov (iand ,k ,no))))
 		(define (has mov) `(Lsyl abl_movHas ,mov))
 		# I is not the K-th of `abl_free`, from NOT that it is one
@@ -127,11 +129,11 @@
 				`(iand (iand
 						(iand ,(tr (kept (m 4 0) '(La1i pZeroNat) (ne 0 2)) (kept (m 3 0) '(La1i pZeroNat) (flip j0)) (has (m 2 0)))
 							,(tr (kept (m 4 0) (n 1) (ne 1 2)) (kept (m 3 0) (n 1) (flip j1)) (kept (m 2 0) (n 1) (ne 1 0)) (has (m 1 0))))
-						(iand ,(has (m 4 0))
-							(exp ,(tr (kept (m 4 1) (pth 'anl 'anl 'anl) 'anr) (has (m 3 1)) (kept (m 2 1) (n 2) (ne 2 0)) (kept (m 1 1) (n 2) (ne 2 1))))))
-					(!! ialda i (exp ,(tr (moved 4 'anr) (moved 3 (no-free not 0)) (moved 2 (no-free not 1)) (moved 1 (no-free not 2))))))))
-		(theorem F abl_swapped ((J A B R S T P Q class) (bound i set))
-			(string-append #"((pNat J /\ (~ J = mz /\ ~ J = x_flags)) /\ abl_setup J A B R S) /\ ((abl_mid S T /\ pNat (x_reg T mz)) /\ (x_movEffect T P u2 (x_reg T J) /\ x_movEffect P Q J (x_reg P mz)))"
+						,(has (m 4 0)))
+					(iand (exp ,(tr (kept (m 4 1) (pth 'anl 'anl 'anl) 'anr) (has (m 3 1)) (kept (m 2 1) (n 2) (ne 2 0)) (kept (m 1 1) (n 2) (ne 2 1))))
+						(!! ialda i (exp ,(tr (moved 4 'anr) (moved 3 (no-free not 0)) (moved 2 (no-free not 1)) (moved 1 (no-free not 2)))))))))
+		(theorem F abl_swapped ((J R S T P Q class) (bound i set))
+			(string-append #"((pNat J /\ (~ J = mz /\ ~ J = x_flags)) /\ abl_saved J R S) /\ ((abl_mid S T /\ pNat (x_reg T mz)) /\ (x_movEffect T P u2 (x_reg T J) /\ x_movEffect P Q J (x_reg P mz)))"
 				#" -> abl_spare J R Q /\ x_reg Q J = x_reg T mz")
 			(let* ((g (λ (d . path) `(Lsyl ,(apply pth path) ,(up d)))) (nJ (λ (d) (g d 'anl 'anl 'anl))) (j0 (λ (d) (g d 'anl 'anl 'anr 'anl)))
 					(m1 (λ (d) (g d 'anr 'anr 'anl))) (m2 (λ (d) (g d 'anr 'anr 'anr)))
@@ -142,7 +144,7 @@
 						(!! ialda i (casesda
 							,(tr '(Lsyl abl_regOf anr) (kept (m2 2) (n 2) (flip j2)) (has (m1 2))
 								`(Lsyl (!! abl_midAt i) (iand ,(g 2 'anr 'anl 'anl) (iand ,(nJ 2) (iand ,(j0 2) (iand ,j2 ,(g 2 'anl 'anl 'anr 'anr))))))
-								`(Lmpd ,j2 ,(g 2 'anl 'anr 'anl 'anr 'anr)) '(Lsyl abl_regOf (opsSym anr)))
+								`(Lmpd ,j2 ,(g 2 'anl 'anr 'anl)) '(Lsyl abl_regOf (opsSym anr)))
 							,(tr `(Lsyl abl_movAt (iand ,(m2 2) ,(no-free not 0))) `(Lsyl abl_movAt (iand ,(m1 2) anr))
 								`(Lmpd (iand ,(no-free not 1) (iand anr ,(no-free not 3))) (Lsyl (!! eal i) ,(g 2 'anr 'anl 'anl)))
 								`(Lmpd anr (Lmpd ,not (Lsyl (!! eal i) ,(g 2 'anl 'anr 'anr)))))))
@@ -197,12 +199,12 @@
 							(!! abl_doConst d (iand ,(reg 2) (iand (La1i ,(sxb-isnat 0)) (mpbird (Lsyl word_ltCongL ,(sxb-natv 0)) (La1i ,(lt 0 (expt 2 64))))))
 								(!! abl_doDiv s s3
 									(mpbird (!! exeqd s3 ,by-b) (Lsyl (!! abl_exDiv h l t s3) (iand ,(hu4 'anl) (iand ,(hu4 'anr 'anl)
-										,(tr (hu4 'anr 'anr) (sym `(Lsyl abl_noHigh (iand (Lsyl anl ,(word 4 'anl)) (iand ,(setup-at 'anl 'anr 'anl) ,(setup-at 'anl 'anl 'anl))))))))))
+										,(tr (hu4 'anr 'anr) (sym `(Lsyl abl_noHigh (iand (Lsyl anl ,(word 4 'anl)) (iand ,(setup-at 'anl 'anr) ,(setup-at 'anl 'anl 'anl))))))))))
 									(Lsyl hx (iand ,(up 5) (iand (Lsyl ,setup anl) (mpbid (Lsyl ,by-b anl) anr)))))))))))
-		(theorem F abl_doSwap ((G wff) (N X V E L T Q D A B class) (r d t k set) (bound m set)
-				(hr #"G -> (abl_clear Q D /\ abl_setup (natv D) A B r d) /\ (abl_mid d t /\ pNat (x_reg t mz))")
-				(hx #"G /\ (abl_spare (natv D) r m /\ x_reg m (natv D) = x_reg t mz) -> abl_does N X V E L T sx_Nil m k"))
-			(string-append "G -> abl_does N X V E L T " mov8B " (sx_B0 (sx_B1 sx_Z)) D " mov8B " D sx_Z sx_Nil)) t k")
+		(theorem F abl_doSwap ((G wff) (N X V E L T Q D J class) (r d t k set) (bound m set)
+				(hr #"G -> (abl_clear Q D /\ abl_saved (natv D) r d) /\ (abl_mid d t /\ pNat (x_reg t mz))")
+				(hx #"G /\ (abl_spare (natv D) r m /\ x_reg m (natv D) = x_reg t mz) -> abl_does N X V E L T J m k"))
+			(string-append "G -> abl_does N X V E L T " mov8B " (sx_B0 (sx_B1 sx_Z)) D " mov8B " D sx_Z J)) t k")
 			(let ((home (λ (d) (h d 'anl 'anl 'anl))))
 				`(!! abl_doMov u (iand ,(reg 2) (Lsyl anl ,(home 0)))
 					(!! abl_doMov m (iand (Lsyl anl ,(home 1)) ,(reg 0))
@@ -214,7 +216,7 @@
 		(define (wide . path) `(Lsyl (Lsyl ,(apply pth path) hr) anl))
 		(define (left d . path) `(Lsyl ,(apply pth path) (Lsyl (!! abl_divOf h l i) (Lsyl ,(pth 'anr 'anr) ,(up d)))))
 		(define (start d . path) `(Lsyl ,(apply pth path) (Lsyl ,(pth 'anr 'anl) ,(up d))))
-		(define (sum d) `(iand ,(left d 'anr 'anr 'anl) ,(tr (sym `(Lsyl abl_noHigh (iand (Lsyl ,(wide 'anl 'anr 'anl 'anl 'anl) (Lsyl anl ,(up d))) (iand ,(start d 'anl 'anr 'anl) ,(start d 'anl 'anl 'anl))))) (left d 'anr 'anr 'anr))))
+		(define (sum d) `(iand ,(left d 'anr 'anr 'anl) ,(tr (sym `(Lsyl abl_noHigh (iand (Lsyl ,(wide 'anl 'anr 'anl 'anl 'anl) (Lsyl anl ,(up d))) (iand ,(start d 'anl 'anr) ,(start d 'anl 'anl 'anl))))) (left d 'anr 'anr 'anr))))
 		(define (result lemma d)
 			`(Lsyl ,lemma (iand (iand (Lsyl ,(wide 'anl 'anr 'anr 'anl 'anl) (Lsyl anl ,(up d))) (Lsyl ,(wide 'anr 'anr 'anl) (Lsyl anl ,(up d))))
 				(iand (iand ,(left d 'anr 'anl 'anl 'anl) ,(left d 'anr 'anl 'anr 'anl)) (iand (Lsyl (Lsyl hu anl) (Lsyl anl ,(up d))) ,(sum d))))))
@@ -227,7 +229,7 @@
 				(let ((nq `(Lsyl indNatCv ,(pth 'anr 'anl 'anl))) (lt (pth 'anr 'anl 'anr)))
 					`(!! abl_doDivide d s (iand ,(wide 'anl) ,(wide 'anr 'anl))
 						(iand (iand ,(wide 'anr 'anr) (iand ,nq ,(mp* 'ordTrans nq lt (wide 'anl 'anr 'anr 'anl 'anr)))) (iand ,lt ,(pth 'anr 'anr)))
-						(!! abl_doSwap m (iand (iand (Lsyl ,(wide 'anl 'anl) anl) (Lsyl anl anr)) (iand ,(left 0 'anl) ,(left 0 'anr 'anl 'anl 'anl)))
+						(!! abl_doSwap m (iand (iand (Lsyl ,(wide 'anl 'anl) anl) (Lsyl anr (Lsyl anl anr))) (iand ,(left 0 'anl) ,(left 0 'anr 'anl 'anl 'anl)))
 							(Lsyl hx (iand (Lsyl anl (Lsyl anl anl)) (iand (Lsyl anl anr) ,(tr '(Lsyl anr anr) (result '(!! abl_quoIs h l) 1)))))))))))
 		(theorem F pub abl_toRemu ((G wff) (N X V E L T Q D Y Z A B U class) (r k set) (bound m set)
 				(hr #"G -> (abl_clear Q D /\ (abl_has L Q r k Y A /\ abl_has L Q r k Z B)) /\ (sx_isNat Y /\ x_word U)")
@@ -240,7 +242,7 @@
 						(iand (iand (iand ,nq (Lsyl (!! abl_quoBound i) (iand (iand (iand ,nq ,(wide 'anl 'anr 'anr 'anl 'anl)) (iand ,(wide 'anr 'anr 'anl) ,(n (expt 2 64))))
 								(iand ,lt (mpbird (Lsyl word_ltCongL (Lsyl anr anr)) ,(wide 'anl 'anr 'anl 'anl 'anr)))))) ,(wide 'anr 'anr)) (iand ,lt (Lsyl anr anr)))
 						(!! abl_doMov t (iand ,(reg 0) ,(reg 2))
-							(!! abl_doSwap m (iand (iand (Lsyl ,(wide 'anl 'anl) ,(up 2)) (Lsyl ,(pth 'anr 'anl) anl))
+							(!! abl_doSwap m (iand (iand (Lsyl ,(wide 'anl 'anl) ,(up 2)) (Lsyl ,(pth 'anr 'anl 'anr) anl))
 									(iand (Lsyl (!! abl_midMov i) (iand ,(left 1 'anl) ,(mov 1))) (mpbird (Lsyl bNatCong ,(rax 1)) ,(left 1 'anr 'anl 'anr 'anl))))
 								(Lsyl hx (iand (Lsyl anl ,(up 3)) (iand (Lsyl anl anr) ,(tr '(Lsyl anr anr) (rax 2) (result '(!! abl_restIs h) 2))))))))))))
 ))

@@ -150,6 +150,12 @@
 			(proof (by decide ll_enters ll_look yb_at lpr_value lpg_lambdas lpg_takes lpg_expr lpr_only (through lpoGoodAt lpoGoodBlock lpoVarLooks lpoVarCan lpoClosureCan)
 				(back lpoConstCan) (same lpoCanDoC lptAtC lptEntersC lpiOnlyC lpoValueC lpoEnvC lpoVarSameC lpoLookC))))
 
+		# -- The op of a `#let`
+		(theorem F lpoBindIn ((P class) (d f z g x a v set))
+			#"(f = ll_bind g x /\ z = pr ll_env (lm_pair (ll_args (lm_one v)) a)) /\ (yb_at d g ll_env a /\ yb_at d x ll_value v) -> ll_op P d f z" op-in)
+		(theorem F lpoBindCan ((P class) (d g x a v set)) #"yb_at d g ll_env a /\ yb_at d x ll_value v -> lpoCanDo P d (ll_bind g x)"
+			(named-op '(15 6 g . x) '((4 . 0) 2 (0 2 v 0 . 0) . a) 'lpoBindIn))
+
 		# -- The op of a group
 		(def F local lpoAllEnter ((P R class) (dummy i n b k set)) wff #"A. i A. n A. b (pr i (pr n b) e. R -> E. k ll_enters P b (ll_entry mz mz) k)")
 		(theorem F lpoAllEnterC ((P Q R class)) #"Q = R -> (lpoAllEnter P Q <-> lpoAllEnter P R)" (proof (by congr)))

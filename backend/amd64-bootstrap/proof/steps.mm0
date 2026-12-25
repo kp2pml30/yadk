@@ -9,19 +9,19 @@ theorem abp_sPush32 (V P R K N S K2 B: class) {x: set}: $ abp_cPush32 V P -> (cp
 --| POP of rax, rdi, rsi, rdx and r8 from the slot
 theorem abp_sPopRax (V P R K N S K2: class) {x t: set}: $ abp_cPopRax V P -> abp_base R abp_slot ->
   cpu_ins V P R K N S K2 -> (N = pAdd P u1 /\ K2 = K) /\ (abp_regs S /\
-    E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S x_rax x cpu_rsp (pAdd u10000000 u10000))) $;
+    E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S x_rax x cpu_rsp (pAdd elf_cells u10000))) $;
 theorem abp_sPopRdi (V P R K N S K2: class) {x t: set}: $ abp_cPopRdi V P -> abp_base R abp_slot ->
   cpu_ins V P R K N S K2 -> (N = pAdd P u1 /\ K2 = K) /\ (abp_regs S /\
-    E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S x_rdi x cpu_rsp (pAdd u10000000 u10000))) $;
+    E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S x_rdi x cpu_rsp (pAdd elf_cells u10000))) $;
 theorem abp_sPopRsi (V P R K N S K2: class) {x t: set}: $ abp_cPopRsi V P -> abp_base R abp_slot ->
   cpu_ins V P R K N S K2 -> (N = pAdd P u1 /\ K2 = K) /\ (abp_regs S /\
-    E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S x_rsi x cpu_rsp (pAdd u10000000 u10000))) $;
+    E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S x_rsi x cpu_rsp (pAdd elf_cells u10000))) $;
 theorem abp_sPopRdx (V P R K N S K2: class) {x t: set}: $ abp_cPopRdx V P -> abp_base R abp_slot ->
   cpu_ins V P R K N S K2 -> (N = pAdd P u1 /\ K2 = K) /\ (abp_regs S /\
-    E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S x_rdx x cpu_rsp (pAdd u10000000 u10000))) $;
+    E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S x_rdx x cpu_rsp (pAdd elf_cells u10000))) $;
 theorem abp_sPopR8 (V P R K N S K2: class) {x t: set}: $ abp_cPopR8 V P -> abp_base R abp_slot ->
   cpu_ins V P R K N S K2 -> (N = pAdd P u2 /\ K2 = K) /\ (abp_regs S /\
-    E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S cpu_r8 x cpu_rsp (pAdd u10000000 u10000))) $;
+    E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S cpu_r8 x cpu_rsp (pAdd elf_cells u10000))) $;
 --| PUSH of the word at rax to the slot, and POP from there to the word at rax
 theorem abp_sPushInd (V P R K N S K2: class) {a x d: set}: $ abp_cPushInd V P -> a64_at V P u2 mz -> abp_regs R ->
   cpu_ins V P R K N S K2 -> (N = pAdd P (Tb1 u1) /\ abp_base S abp_slot) /\

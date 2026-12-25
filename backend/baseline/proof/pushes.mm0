@@ -9,6 +9,8 @@ def blr_quiet (A B C S Nb Ev Eh Lo: class) (.m .n .y: set): wff = $ A. m A. n A.
 --| The item `F` may be at each place of the stack, also without words
 def blr_mayPush (A Dp F: class) (.p: set): wff =
   $ ~ blt_lists F /\ A. p (((pNat p /\ ~ paLT p (pAdd A blf_stack)) /\ ~ paLT (pAdd A blf_blocks) (pAdd p blc_size_work)) -> pr p F e. Dp) $;
+--| The items `Js` make as many blocks as `Is`, as `Lo` counts them
+def blr_recounts (Lo Un Is Js: class) (.m: set): wff = $ A. m (pr m (pr Un Is) e. Lo -> pr m (pr Un Js) e. Lo) $;
 --| What the ways of the block `Bl` have to give: it pushes 1 item without words and goes to `next`
 def blr_gives (M A Bl Oi Ni Ax Bx Cx Dx Vx Kt P L R N: class) (b: set) (.p .m: set): wff =
   $ A. p ((mem_raw_loadRel M (pAdd A blf_top) u8 p /\
@@ -16,10 +18,11 @@ def blr_gives (M A Bl Oi Ni Ax Bx Cx Dx Vx Kt P L R N: class) (b: set) (.p .m: s
     (A. m ((blm_same (blr_pushed A p blc_size_work) M m /\ (mem_raw_loadRel m (pAdd A blf_top) u8 (pAdd p blc_size_work) /\
       blr_puts m p Oi Ni mz Ax Bx Cx Dx Vx)) -> blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b N) -> blp_ok P L R Bl M (sxd_from1 (cgr_w A mz)) b (pAdd Kt N))) $;
 --| A row that pushes 1 item without words, and changes nothing else
-theorem blr_liftOne (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Rn Kt Bl Oi Ni Ax Bx Cx Dx Vx P L R N: class) (b: set) (hM: $ xSet M $)
-  (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hT: $ xSet Is $) (hE: $ xSet Y $)
+theorem blr_liftOne (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Rn Kt Bl Oi Ni Ax Bx Cx Dx Vx P L R N: class) (b: set) (hM: $ xSet M $)
+  (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hT: $ xSet Is $) (hE: $ xSet Y $) (hL: $ xSet Un $)
   (hI: $ xSet Oi $) (hN: $ xSet Ni $) (hX: $ xSet Ax $) (hY: $ xSet Bx $) (hU: $ xSet Cx $) (hW: $ xSet Dx $) (hV: $ xSet Vx $):
-  $ (blr_quiet A B C S Nb Ev Eh Lo /\ blr_mayPush A Dp (blt_put Oi Ni Ax Bx Cx Dx Vx)) /\
+  $ (blr_quiet A B C S Nb Ev Eh Lo /\ (blr_mayPush A Dp (blt_put Oi Ni Ax Bx Cx Dx Vx) /\
+        blr_recounts Lo Un (pr (blt_with Fi E X) Is) (pr (blt_with (blt_put Oi Ni Ax Bx Cx Dx Vx) mz mz) Is))) /\
       ((blm_ready P L M A N /\ blr_high M A S Fi E X) -> blr_gives M A Bl Oi Ni Ax Bx Cx Dx Vx Kt P L R N b) ->
-    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un
       (pr (blt_with (blt_put Oi Ni Ax Bx Cx Dx Vx) mz mz) Is) Y Rn Kt mz Bl P L R N b $;

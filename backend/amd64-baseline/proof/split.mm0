@@ -1,4 +1,6 @@
 import "does.mm0";
---| 3 octets and the rest of a raw instruction, as 2 raw instructions
+--| 3 octets, or 2, and the rest of a raw instruction, as 2 raw instructions
 theorem abl_doSplit (N X V E L T A B C Q J R K: class): $ abl_does N X V E L T (ab_raw (sx_Cons A (sx_Cons B (sx_Cons C sx_Nil))) (ab_raw Q J)) R K ->
   abl_does N X V E L T (ab_raw (sx_Cons A (sx_Cons B (sx_Cons C Q))) J) R K $;
+theorem abl_doSplit2 (N X V E L T A B Q J R K: class): $ abl_does N X V E L T (ab_raw (sx_Cons A (sx_Cons B sx_Nil)) (ab_raw Q J)) R K ->
+  abl_does N X V E L T (ab_raw (sx_Cons A (sx_Cons B Q)) J) R K $;

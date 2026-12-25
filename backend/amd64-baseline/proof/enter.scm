@@ -66,7 +66,7 @@
 		(define (block i h)
 			(s "(pr " i " " h " e. sxd_elems B -> E. n E. w E. j ("
 				"((sx_isNat n /\\ natv n = " i ") /\\ (A. b (pr " i " b e. L <-> b = w) /\\ (abl_fourI Ls (sx_iLab n) w /\\ natv (bl_address (ab_quad_at Ls n)) = w))) /\\ "
-				"(((pNat j /\\ w = x_addr j) /\\ paLT w u10000000) /\\ "
+				"(((pNat j /\\ w = x_addr j) /\\ paLT w elf_codeEnd) /\\ "
 				"(abl_code V Ls sx_Nil (sx_arg2 " h ") (bl_enter (sx_arg1 " h ")) j mz /\\ abl_fits B (sx_arg2 " h ") (bl_enter (sx_arg1 " h ")) (ab_params (sx_arg1 " h ") (sx_B1 sx_Z))))))"))
 		(theorem F abj_blocksIs ((V B L Ls class) (bound i h n w j b set)) (s "abl_placedOk V B L Ls <-> A. i A. h " (block "i" "h")) 'biid)
 		(theorem F abj_blockCg ((V B L Ls I J H T class) (bound n w j b set)) (s "I = J /\\ H = T -> (" (block "I" "H") " <-> " (block "J" "T") ")") '(:steps (by congr)))

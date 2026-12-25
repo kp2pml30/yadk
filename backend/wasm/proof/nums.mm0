@@ -9,6 +9,8 @@ def bwd_num (O V C N Z: class) (.c .n .z .o .x .y: set): wff = $ (bwd_fam mz O /
 theorem bwd_numConst (V N X: class): $ w32_width N /\ yb_bits N X -> bwd_num (w32_const N X) V mz N X $;
 --| `X` is below the top, `Y` on it, and the last premise is what the op says of `Z`
 def bwd_two (V X Y: class): wff = $ w32_vec V /\ (w32_numAt V mz u40 Y /\ w32_numAt V u1 u40 X) $;
+--| The same with operands of `M` bits
+def bwd_twoAt (M V X Y: class): wff = $ w32_vec V /\ (w32_numAt V mz M Y /\ w32_numAt V u1 M X) $;
 theorem bwd_numAdd (V X Y Z: class): $ bwd_two V X Y /\ (yb_bits u40 Z /\ paRem (pAdd X Y) (pow2 u40) Z) ->
   bwd_num (w32_binop w32_op_add u40) V u2 u40 Z $;
 theorem bwd_numSub (V X Y Z: class): $ bwd_two V X Y /\ (yb_bits u40 Z /\ paRem (pAdd Z Y) (pow2 u40) X) ->

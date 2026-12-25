@@ -6,7 +6,7 @@ theorem abp_progStore8 (N W Y V M: class) (q r k z n w a h x y: set):
   $ pNat q /\ ((abp_cGet W q /\ abp_disp W q (Tb1 u1) Y) /\ ((abp_cPush W (pAdd q (Tb1 (Tb1 u1))) /\
       abp_disp W (pAdd q (Tb1 (Tb1 u1))) u2 V) /\ (abp_cPopInd W (pAdd q (Tb1 (Tb0 (Tb1 u1)))) /\
       a64_at W (pAdd q (Tb1 (Tb0 (Tb1 u1)))) u2 mz))) ->
-    (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) -> xSet W ->
+    (pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N)) -> xSet W ->
     abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz ->
     foldVal z (abp_go N q u10) n w -> w = pr a h ->
     mem_raw_loadRel k (abp_cell Y) u8 x /\ (mem_raw_loadRel k (abp_cell V) u8 y /\

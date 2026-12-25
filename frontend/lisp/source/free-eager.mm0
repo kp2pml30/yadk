@@ -1,0 +1,12 @@
+import "free.mm0";
+import "linux.mm0";
+import "wasip1.mm0";
+import "one-program.mm0";
+import "rows.mm0";
+--| The eager runs of a text are allowed
+theorem lf_eagerIsAllowed (i p: set): $ lm_text i p -> refines (lm_limited lp_table lp_operations p) (lf_limited lp_table lp_operations p) $;
+--| `lm_correct` and `lm_wasmCorrect` for the free meaning
+def lf_correct (K: class) (.i .o .p: set): wff = $ A. i A. o (pr i o e. K -> E. p (
+  lm_text i p /\ refines (elf_regTraces o) (lm_linux (lf_limited lp_table lp_operations p)))) $;
+def lf_wasmCorrect (K: class) (.i .o .p: set): wff = $ A. i A. o (pr i o e. K -> E. p (
+  lm_text i p /\ refines (wasm_traces o) (lm_wasip1 (lf_limited lp_table lp_operations p)))) $;

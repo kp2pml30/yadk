@@ -18,7 +18,7 @@
 		(only (backend baseline proof relate) core-of)
 		(prefix (only (backend baseline proof relate) F) backend/baseline/proof/relate:)
 		(prefix (only (backend baseline proof spell) F) backend/baseline/proof/spell:))
-	(export F emission more-steps with-args core-text back-text call-text call-binders given-of)
+	(export F emission more-steps with-args core-text args-text back-text call-text call-binders given-of)
 	(begin
 		(define F (unit "backend/baseline/proof/calls"))
 		(import-unit F backend/baseline/proof/relate:F)

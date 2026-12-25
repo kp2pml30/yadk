@@ -80,14 +80,15 @@
 			(cons #"(pNat Op /\ paLT Op blc_up)" (λ (p op) (list (cons '(below Zv) p) (cons (list 'fact (list 'sub 'Xv up-by)) `(iand ,same (iand (Lsyl blm_loadBits ,op) ,(below-word up-by p))))))))
 
 		# the row NAME from GIVES, which proves `gives-text`
-		(define lift-classes '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo E X Is Y Rn P L R N))
-		(define lift-sets '((hM "xSet M") (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G") (hZ "xSet Z") (hIs "xSet Is") (hY "xSet Y")))
+		(define lift-classes '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo E X Is Y Un Rn P L R N))
+		(define lift-sets '((hM "xSet M") (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G") (hZ "xSet Z") (hIs "xSet Is") (hY "xSet Y") (hUn "xSet Un")))
 		(define (row F name block steps head pushed given gives)
+			(define made (str "(pr (blt_with " (item-text pushed) " mz mz) Is)"))
 			(add-public F name `((,@lift-classes ,@(vars-of head pushed) class) (b set) ,@lift-sets ,@(set-binders (vars-of head pushed)))
-				(str #"(blr_quiet A B C S Nb Ev Eh Lo /\ blr_mayPush A Dp " (item-text pushed) #") /\ " (conj (map car given)) " -> "
-					"blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo " (item-text head) " E X Is Y "
-					"(pr (blt_with " (item-text pushed) " mz mz) Is) Y Rn " steps " mz bln_" (mm0-name block) " P L R N b")
-				(named `(Lsyl (blr_liftOne hM hA hB hC hO hG hZ hIs hY ,@(map field-set pushed))
+				(str #"(blr_quiet A B C S Nb Ev Eh Lo /\ (blr_mayPush A Dp " (item-text pushed) #" /\ blr_recounts Lo Un (pr (blt_with " (item-text head) " E X) Is) " made #")) /\ " (conj (map car given)) " -> "
+					"blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo " (item-text head) " E X Is Y Un "
+					made " Y Rn " steps " mz bln_" (mm0-name block) " P L R N b")
+				(named `(Lsyl (blr_liftOne hM hA hB hC hO hG hZ hIs hY hUn ,@(map field-set pushed))
 					(iand anl (exp (Lsyl ,gives (iand anlr anr))))))))
 		(define (row-of-way F name the-way head pushed given)
 			(let ((g (string->symbol (str (symbol->string name) "_gives"))))
@@ -113,13 +114,13 @@
 		(define any-forget (+ up-by 15))
 		(define any-store (offset "blc_any-store"))
 		(def F blr_anyForget () class (number-text any-forget))
-		(define do-2-end "row-lift-do-2+62")
+		(define do-2-end "row-lift-do-2+63")
 		(define forget (push-way "blw_liftForget" "row-lift-do-2" (list do-2-end) (append (list (list 'load 'A "current" any-forget) (list 'load 'A (current "n") 'Fn)) two-names) `(15 Fn . ,two-lifted)))
 		(define F (apply way (cons F forget)))
 		(define F (row-of-way F 'blr_liftForget forget (list (cons "blr_anyForget" (num any-forget)) 'Fn 'Fa 'Bx 'Cx 'Fd 'Fv)
 			(list (cons "blt_opForget" (num 15)) 'Fn nothing (lifted 'Bx) (lifted 'Cx) nothing nothing) (list (operand 'Bx) (operand 'Cx))))
 		(define (store-way n)
-			(push-way (str "blw_liftStore" (number->string n)) "row-lift-do-2" (list "row-lift-do-2+74" do-2-end)
+			(push-way (str "blw_liftStore" (number->string n)) "row-lift-do-2" (list "row-lift-do-2+75" do-2-end)
 				(append (list (list 'load 'A "current" any-store) (list 'load 'A (current "n") n)) two-names) `(14 ,n . ,two-lifted)))
 		(define store-1 (store-way 1))
 		(define store-8 (store-way 8))

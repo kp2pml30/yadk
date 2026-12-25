@@ -1,5 +1,6 @@
 # The expander ../expand on small programs, whose core text runs on the machine of the meaning (../source/eval.scm): what the 2 languages
-# agree on gives what ya-lisp gives, and the rest what is said here
+# agree on gives what ya-lisp gives, and the rest what is said here. The machine has no `#let`, so each runs with called lambdas: 1 for a
+# `let`, and 1 for each of its names, which is what the `#let`s mean
 # Usage: expand.scm, from the root of the tree
 (import (owl toplevel) (ya sys) (only (frontend lisp expand program) expand-files) (only (frontend lisp expand print) print-program)
 	(only (frontend lisp source reader) program) (only (frontend lisp source eval) gives value->int))
@@ -72,6 +73,8 @@
 		# names of primitives and of the library at the top
 		'((1 (3)) "(list (car 5) (cdr '(2 3)))" "(define (car x) 1)") '((1 2) "(append 1 2)" "(define (append a b) (list a b))") '((1 . 4) "(cons 1 (let ((car 4)) car))" "(define (list x) x)")
 		'(3 "(cond (#f 1) (else (if 1 2)))" "(define (if a b) (+ a b))") '((3 4) "(let ((x~1 3)) (define x 4) (let ((y x)) (let ((x x~1)) (list x y))))" "(define x 1)")
+		# the core form, and values that name what their `let` binds
+		'(3 "(#let x 1 (+ x 2))") '((1 2) "(let ((x 1)) (#let y x (#let x 2 (list y x))))") '((2 1 (2 1)) "(let ((x 1) (y 2)) (let ((x y) (y x)) (list x y (let ((x x) (y y)) (list x y)))))")
 		# records
 		'((typed point (1 2)) "(point 1 2)" "(define-record-type point (point x y) point? (x px) (y py))")
 		'((#true #false #false 1 2) "(let ((p (make 2 1))) (list (point? p) (point? 5) (point? \"a\") (px p) (py p)))" "(define-record-type point (make y x) point? (x px) (y py))")
@@ -109,8 +112,16 @@
 		'() forms))
 # the core text of the expression E behind the forms BEFORE
 (define (texts fs) (map (λ (f) (cons f (string->bytes (read-file-string fs f)))) '("frontend/lisp/library/list.scm" "frontend/lisp/library/io.scm")))
-(define (core library e before)
-	(print-program (expand-files (append library (list (cons "test" (string->bytes (str (foldr (λ (a b) (str a "\n" b)) "" before) "(define main " e ")\n"))))))))
+(define (definitions library e before)
+	(expand-files (append library (list (cons "test" (string->bytes (str (foldr (λ (a b) (str a "\n" b)) "" before) "(define main " e ")\n")))))))
+# E with a `let` for each name
+(define (single e)
+	(case (car e)
+		((var quote) e)
+		((lambda) (list 'lambda (cadr e) (single (caddr e))))
+		((letrec) (list 'letrec (map (λ (b) (list (car b) (single (cadr b)))) (cadr e)) (single (caddr e))))
+		((let) (foldr (λ (b body) (list 'let (list (car b)) body (single (cdr b)))) (single (caddr e)) (zip cons (cadr e) (cdr (cddr e)))))
+		(else (cons (car e) (map single (cdr e))))))
 (define (value core)
 	(let ((p (program (string->bytes core))))
 		(if (eq? (car p) 'no) (list 'no-program (cdr p)) (let ((v (gives p 100000))) (if v (datum v) 'no-value)))))
@@ -118,8 +129,11 @@
 (define (main sys)
 	(let ((library (texts (sys-fs sys))))
 		(define (check library e before want)
-			(lets ((text (core library e before)) (got (value text)))
-				(or (equal? got want) (begin (debug-print "expand: " e " gives " (str* got) ", not " (str* want) "\n" text) #false))))
+			(let ((ds (definitions library e before)))
+				(define (gives? ds)
+					(lets ((text (print-program ds #true)) (got (value text)))
+						(or (equal? got want) (begin (debug-print "expand: " e " gives " (str* got) ", not " (str* want) "\n" text) #false))))
+				(and (gives? ds) (gives? (map (λ (d) (list (car d) (single (cadr d)))) ds)))))
 		(define results
 			(append (map (λ (c) (check library (written (car c)) '() (cdr c))) agreed)
 				(append (map (λ (c) (check library (cadr c) (cddr c) (car c))) said) (map (λ (c) (check '() (car c) '() (cdr c))) renamed))))

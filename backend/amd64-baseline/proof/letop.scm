@@ -6,6 +6,7 @@
 		(only (backend object proof tac) at up pth fst snd)
 		(only (bootstrap sx enc gen) sx-sym-ne)
 		(only (bootstrap sx lib context) tr sym mp*)
+		(only (backend amd64-bootstrap proof layout) elf-cells)
 		(only (backend amd64-bootstrap proof sx lits) nat)
 		(prefix (only (backend amd64-bootstrap proof prog) F) backend/amd64-bootstrap/proof/prog:)
 		(prefix (only (backend amd64-baseline proof names) F) backend/amd64-baseline/proof/names:))
@@ -53,10 +54,10 @@
 		(theorem F abl_doesAsk ((G wff) (N X V E L T J R K class) (h #"G /\ abl_set N V L T K -> abl_does N X V E L T J R K")) #"G -> abl_does N X V E L T J R K"
 			'(Lsyl (bi2i (!! abl_doesIs i)) (exp (Lmpd anr (Lsyl (bi1i (!! abl_doesIs i)) (Lsyl h (iand anl (Lsyl anl anr))))))))
 		(theorem F abl_memStore ((N V M R K Y U H class))
-			#"(abl_mem N V M R K /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N))) /\ ((pNat Y /\ paLT Y u2000) /\ mem_raw_storeRel K (abp_cell Y) u8 U H) -> abl_mem N V M R H"
-			(let* ((old (pth 'anl 'anl)) (in `(Lsyl abl_cellIn ,(pth 'anr 'anl))) (cell `(sylc pAddNat ,(n #x10000000) (sylc pMulNat ,(n 8) ,(pth 'anr 'anl 'anl)))))
+			#"(abl_mem N V M R K /\ (pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N))) /\ ((pNat Y /\ paLT Y u2000) /\ mem_raw_storeRel K (abp_cell Y) u8 U H) -> abl_mem N V M R H"
+			(let* ((old (pth 'anl 'anl)) (in `(Lsyl abl_cellIn ,(pth 'anr 'anl))) (cell `(sylc pAddNat ,(n elf-cells) (sylc pMulNat ,(n 8) ,(pth 'anr 'anl 'anl)))))
 				`(iand (iand (iand ,(pth old 'anl 'anl 'anl)
-							,(tr (mp* 'abp_storeImage (pth 'anl 'anr 'anl) (pth 'anl 'anr 'anr) cell (fst in) (pth 'anr 'anr)) (pth old 'anl 'anl 'anr)))
+							,(tr (mp* 'abp_storeImage (pth 'anl 'anr 'anl) (pth 'anl 'anr 'anr) cell (snd in) (pth 'anr 'anr)) (pth old 'anl 'anl 'anr)))
 						,(mp* 'abp_memStore cell in (pth old 'anl 'anr) (pth 'anr 'anr)))
 					,(pth old 'anr))))
 		(theorem F abl_letIs ((S F class))

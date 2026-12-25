@@ -1,0 +1,26 @@
+import "wides.mm0";
+--| `A` is the word of 64 bits with the same number with a sign as `X` of `W` bits
+def abp_wideOf (W X A: class): wff = $
+  pNat A /\ (~ yb_neg W X /\ A = X \/ yb_neg W X /\ pAdd A (pow2 W) = pAdd X (pow2 u40)) $;
+theorem abp_wideNeg (W X A: class): $ (yb_wide W /\ yb_bits W X) /\ abp_wideOf W X A -> yb_bits u40 A /\ (yb_neg u40 A <-> yb_neg W X) $;
+theorem abp_wideAbs (W X A C: class): $ ((yb_wide W /\ yb_bits W X) /\ abp_wideOf W X A) /\ yb_abs W X C -> yb_abs u40 A C $;
+theorem abp_wideOver (W X Y A B: class): $ (((yb_wide W /\ yb_bits W X) /\ abp_wideOf W X A) /\ ((yb_wide W /\ yb_bits W Y) /\ abp_wideOf W Y B)) /\
+  yb_overflows u40 A B -> yb_overflows W X Y $;
+theorem abp_wideBelow (W X Y A B: class): $ ((yb_wide W /\ yb_bits W X) /\ abp_wideOf W X A) /\ ((yb_wide W /\ yb_bits W Y) /\ abp_wideOf W Y B) ->
+  (yb_below u40 A B <-> yb_below W X Y) $;
+--| The low `W` bits of `V` with a sign
+theorem abp_signedLow (W V U L: class) (P: wff): $ ((yb_wide W /\ (pNat V /\ yb_bits W U)) /\ pNat L) /\
+  (yb_signed W P V U /\ yb_signed u40 P V L) -> paRem L (pow2 W) U $;
+--| Without their signs, `X` by `Y` has the quotient `Q` and the rest `R`
+def abp_parts (W X Y Q R: class) {.c .d: set}: wff = $
+  E. c E. d ((yb_abs W X c /\ yb_abs W Y d) /\ ((pNat Q /\ (pNat R /\ paLT R d)) /\ c = pAdd (pMul Q d) R)) $;
+def abp_quosBy (W X Y U: class) {.v .r: set}: wff = $ E. v E. r (abp_parts W X Y v r /\ yb_signed W (~ (yb_neg W X <-> yb_neg W Y)) v U) $;
+def abp_restsBy (W X Y U: class) {.v .r: set}: wff = $ E. v E. r (abp_parts W X Y v r /\ yb_signed W (yb_neg W X) r U) $;
+theorem abp_quosParts (W X Y U: class): $ yb_quos W X Y U -> abp_quosBy W X Y U $;
+theorem abp_restsParts (W X Y U: class): $ yb_rests W X Y U -> abp_restsBy W X Y U $;
+theorem abp_wideParts (W X Y A B Q R: class): $ (((yb_wide W /\ yb_bits W X) /\ abp_wideOf W X A) /\ ((yb_wide W /\ yb_bits W Y) /\ abp_wideOf W Y B)) /\
+  abp_parts W X Y Q R -> abp_parts u40 A B Q R $;
+theorem abp_partsOne (W A B Q R S T: class): $ (pNat A /\ pNat B) /\ (abp_parts W A B Q R /\ abp_parts W A B S T) -> Q = S /\ R = T $;
+--| The shift of `A` has the low bits of that of `X`
+def abp_sarBy (W K A U: class) {.y: set}: wff = $ E. y (yb_bits u40 y /\ (yb_sar u40 K A y /\ paRem y (pow2 W) U)) $;
+theorem abp_wideSar (W K X A U: class) {y: set}: $ (((yb_wide W /\ yb_bits W X) /\ abp_wideOf W X A) /\ yb_bits W U) /\ yb_sar W K X U -> abp_sarBy W K A U $;

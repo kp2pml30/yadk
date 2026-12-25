@@ -22,7 +22,7 @@
 		# `abp_ybFunOp`, whose form I has NAMES, of (OP . ARGS), variables
 		(define (fun i op . args)
 			(let ((names (take '(c d e) (length args))))
-				(named (dis i 17 (put-names '() (map (λ (n) (list n V)) names) (λ (lf eq) (lf `(= (,op . ,args) (,op . ,names)) same)))))))
+				(named (dis i 28 (put-names '() (map (λ (n) (list n V)) names) (λ (lf eq) (lf `(= (,op . ,args) (,op . ,names)) same)))))))
 		(theorem F obl_funConst ((a b set)) #"T. -> abp_ybFunOp (yb_const a b)" (fun 0 'yb_const 'a 'b))
 		(theorem F obl_funWord ((a set)) #"T. -> abp_ybFunOp (code_ptr_word a)" (fun 2 'code_ptr_word 'a))
 		(theorem F obl_funCode ((s a set)) #"T. -> abp_ybFunOp (code_ptr_code s a)" (fun 3 'code_ptr_code 's 'a))

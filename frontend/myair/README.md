@@ -23,6 +23,7 @@ the width that its place needs, 64 if nothing says so, and 1 constant serves all
   The width of the result is that of the operand: a field of 1 octet is `(bv 8)` and needs `(int_zext 64 X)` before it is shifted into a
   word. A shift by the width or more is refused in `<<`, `>>` and `*`
 - `(= X Y) (!= X Y) (< X Y) (<= X Y) (> X Y) (>= X Y) (not X)`: 1 bit, without signs. As a condition the negated ones swap the arms
+- `(int_not X)`: each bit of X the other way round, by `int_xor`; X has 32 or 64 bits
 - `(field P S F)`: the address of a field; `(element P S I)`: that of element I of an array; `(get P S F)`: the value of a field
 - `(if C X Y)`
 - every op of YAIR with a value, its operands expressions again

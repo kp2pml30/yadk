@@ -55,6 +55,17 @@ theorem abs_obLshr (X K Y: class): $ sx_isNat X -> sx_isNat K -> sx_isNat Y -> s
 theorem abs_obMul (X N Y Z: class): $ sx_isNat X -> sx_isNat N -> sx_isNat Y -> sx_isNat Z -> sx_isList abs_ins (ab_op X (sx_bMul N Y Z)) $;
 theorem abs_obDivu (X Y Z: class): $ sx_isNat X -> sx_isNat Y -> sx_isNat Z -> sx_isList abs_ins (ab_op X (sx_bDivu Y Z)) $;
 theorem abs_obRemu (X Y Z: class): $ sx_isNat X -> sx_isNat Y -> sx_isNat Z -> sx_isList abs_ins (ab_op X (sx_bRemu Y Z)) $;
+theorem abs_obAnd (X Y Z: class): $ sx_isNat X -> sx_isNat Y -> sx_isNat Z -> sx_isList abs_ins (ab_op X (sx_bAnd Y Z)) $;
+theorem abs_obOr (X Y Z: class): $ sx_isNat X -> sx_isNat Y -> sx_isNat Z -> sx_isList abs_ins (ab_op X (sx_bOr Y Z)) $;
+theorem abs_obXor (X Y Z: class): $ sx_isNat X -> sx_isNat Y -> sx_isNat Z -> sx_isList abs_ins (ab_op X (sx_bXor Y Z)) $;
+theorem abs_obShlBy (X W Y Z: class): $ sx_isNat X -> sx_isNat W -> sx_isNat Y -> sx_isNat Z -> sx_isList abs_ins (ab_op X (sx_bShlBy W Y Z)) $;
+theorem abs_obLshrBy (X W Y Z: class): $ sx_isNat X -> sx_isNat W -> sx_isNat Y -> sx_isNat Z -> sx_isList abs_ins (ab_op X (sx_bLshrBy W Y Z)) $;
+theorem abs_obAshrBy (X W Y Z: class): $ sx_isNat X -> sx_isNat W -> sx_isNat Y -> sx_isNat Z -> sx_isList abs_ins (ab_op X (sx_bAshrBy W Y Z)) $;
+theorem abs_obAshr (X W K Y: class): $ sx_isNat X -> sx_isNat W -> sx_isNat K -> sx_isNat Y -> sx_isList abs_ins (ab_op X (sx_bAshr W K Y)) $;
+theorem abs_obLts (X W Y Z: class): $ sx_isNat X -> sx_isNat W -> sx_isNat Y -> sx_isNat Z -> sx_isList abs_ins (ab_op X (sx_bLts W Y Z)) $;
+theorem abs_obSext (X N Y: class): $ sx_isNat X -> sx_isNat N -> sx_isNat Y -> sx_isList abs_ins (ab_op X (sx_bSext N Y)) $;
+theorem abs_obDivs (X W Y Z: class): $ sx_isNat X -> sx_isNat W -> sx_isNat Y -> sx_isNat Z -> sx_isList abs_ins (ab_op X (sx_bDivs W Y Z)) $;
+theorem abs_obRems (X W Y Z: class): $ sx_isNat X -> sx_isNat W -> sx_isNat Y -> sx_isNat Z -> sx_isList abs_ins (ab_op X (sx_bRems W Y Z)) $;
 theorem abs_obWord (X Y: class): $ sx_isNat X -> sx_isNat Y -> sx_isList abs_ins (ab_op X (sx_bWord Y)) $;
 theorem abs_obCode (X S Y: class): $ sx_isNat X -> sx_isList sxt_BTy S -> sx_isNat Y -> sx_isList abs_ins (ab_op X (sx_bCode S Y)) $;
 theorem abs_obLoad (X Y K: class): $ sx_isNat X -> sx_isNat Y -> sx_isNat K -> sx_isList abs_ins (ab_op X (sx_bLoad Y K)) $;

@@ -7,11 +7,14 @@
 # joined .mm0 whose theorem states another value (spec) or 1 of whose pieces is another (piece), and the
 # pruned pair with an axiom dropped, added or weakened (ax-*). YA_PROVE is the ya-prove to run, else the
 # flake's; the times and sizes of each run go to the log of the case in the scratch directory.
+# Needs `systemd-run --user`, for the limit of memory of the compiled programs (elab/limited.sh). Without it the gate refuses to start,
+# which is better than a program that takes down the PC; there is no CI that would need it otherwise
 # Too long for every run, to be run before a release: frontend/lisp/tests/self.sh, 13 minutes and 4 GB, and
 # frontend/lisp/tests/whole.sh, 3 minutes and 1.5 GB, with the ELF that cmd/sxv-bootstrap.sh makes
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source elab/signals.sh
+source elab/limited.sh
 prove=${YA_PROVE:-$(nix build --no-link --print-out-paths .#ya-prove)/bin/ya-prove}
 source elab/roots.sh
 t=cmd
@@ -136,10 +139,10 @@ rejected x-pinned 'def Tb0 is not the expected one' extract "$s/x-pinned.joined.
 # sxv-bootstrap.sh --certify: the compiler from its sources, by it the text of cat to its ELF, and by sxv.sh that this ELF copies,
 # a theorem without premises about the run
 "$lisp" -I elab -I . "$t/sxtext.scm" "$t/sx/cat.scm" cat "$s/copy.sx"
-YA_ELAB=$lisp MM0_C=$mm0c bash "$t/sxv-bootstrap.sh" "$s/boot" --certify "$s/copy.sx" bootstrap/sx-compiler/top/cat-says >"$s/copy.log" 2>&1 || { cat "$s/copy.log" >&2; fail copy; }
+YA_ELAB=$lisp MM0_C=$mm0c limited_to 16G 3600 bash "$t/sxv-bootstrap.sh" "$s/boot" --certify "$s/copy.sx" bootstrap/sx-compiler/top/cat-says >"$s/copy.log" 2>&1 || { cat "$s/copy.log" >&2; fail copy; }
 mv "$s/boot/run" "$s/copy"
 mv "$s/boot/program.elf" "$s/copy.elf"
-echo hello | "$s/copy.elf" | cmp - <(echo hello) || fail "copy: not its input, or not exit 0"
+echo hello | limited "$s/copy.elf" | cmp - <(echo hello) || fail "copy: not its input, or not exit 0"
 grep -q '^theorem sx_cmd_t0: \$ sx_isList abs_byte (' "$s/copy/run/joined.mm0" || fail "copy: no typing of its input"
 grep -A 1 '^theorem sxv_cat_says ' "$s/copy/joined.mm0" | grep -q '^  \$ sx_isList abs_byte X -> (h ec\. elf_regTraces (sxd_bytes sxv_out) ' || fail "copy: no sxv_cat_says"
 echo "ok: copy"
@@ -244,6 +247,7 @@ else
 	bash backend/baseline/tests/parts.sh "$lisp" 1000
 	echo "pending: large inputs (BASELINE_LARGE=1)"
 fi
+bash frontend/lisp/reader/tests/check.sh "$lisp" 20
 # lispc.sh and what it runs: the quick set of the compiled Lisp, all of it with LISP_ALL=1
 quick=--quick
 [[ -z ${LISP_ALL:-} ]] || quick=

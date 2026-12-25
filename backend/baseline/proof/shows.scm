@@ -31,18 +31,24 @@
 			I = blt_opTrunc /\ (blt_isWidth N /\ (G = sx_bTrunc m Y /\ W = N)) \/ (
 			I = blc_op_shl /\ ((blt_isWidth N /\ pr (natv Y) N e. D) /\ (G = sx_bShl m k Y /\ W = N)) \/ (
 			I = blc_op_lshr /\ (pr (natv Y) W e. D /\ G = sx_bLshr k Y) \/ (
+			I = blc_op_ashr /\ ((yb_wide N /\ pr (natv Y) N e. D) /\ (G = sx_bAshr m k Y /\ W = N)) \/ (
+			I = blc_op_sext /\ ((N = u40 /\ pr (natv Y) u20 e. D) /\ (G = sx_bSext m Y /\ W = N)) \/ (
 			I = blc_op_to_word /\ (G = sx_bWord Y /\ W = u40) \/ (
 			I = blt_opCode /\ (E. t (sx_isList sxt_BTy t /\ G = sx_bCode t Y) /\ W = mz) \/ (
 			I = blc_op_load /\ (blt_isSize N /\ (G = sx_bLoad Y m /\ W = pMul u8 N)) \/
-			I = blc_op_mmap /\ (G = sx_bMmap Y /\ W = u40)))))))))"))
+			I = blc_op_mmap /\ (G = sx_bMmap Y /\ W = u40)))))))))))"))
 		(def F blt_binary ((D I N Y X G W class) (dummy m set)) wff (flat #"E. m ((sx_isNat m /\ natv m = N) /\ (
 			I = blc_op_add /\ ((blt_isWidth N /\ pr (natv Y) N e. D) /\ (G = sx_bAdd m Y X /\ W = N)) \/ (
 			I = blc_op_sub /\ ((blt_isWidth N /\ pr (natv Y) N e. D) /\ (G = sx_bSub m Y X /\ W = N)) \/ (
 			I = blc_op_mul /\ ((blt_isWidth N /\ pr (natv Y) N e. D) /\ (G = sx_bMul m Y X /\ W = N)) \/ (
 			I = blc_op_divu /\ (pr (natv Y) W e. D /\ G = sx_bDivu Y X) \/ (
 			I = blc_op_remu /\ (pr (natv Y) W e. D /\ G = sx_bRemu Y X) \/ (
+			(yb_wide W /\ pr (natv Y) W e. D) /\ (I = blc_op_and /\ G = sx_bAnd Y X \/ (I = blc_op_or /\ G = sx_bOr Y X \/ I = blc_op_xor /\ G = sx_bXor Y X)) \/ (
+			(yb_wide N /\ pr (natv Y) N e. D) /\ (W = N /\ (I = blc_op_shl_by /\ G = sx_bShlBy m Y X \/ (I = blc_op_lshr_by /\ G = sx_bLshrBy m Y X \/
+				(I = blc_op_ashr_by /\ G = sx_bAshrBy m Y X \/ (I = blc_op_divs /\ G = sx_bDivs m Y X \/ I = blc_op_rems /\ G = sx_bRems m Y X)))) \/
+				I = blc_op_lts /\ (G = sx_bLts m Y X /\ W = u1)) \/ (
 			I = blc_op_eq /\ (G = sx_bEq Y X /\ W = u1) \/
-			I = blc_op_ltu /\ (G = sx_bLtu Y X /\ W = u1))))))))"))
+			I = blc_op_ltu /\ (G = sx_bLtu Y X /\ W = u1))))))))))"))
 		(def F blt_ternary ((I Y X U G W class)) wff #"(I = blt_opRead /\ G = sx_bRead Y X U \/ I = blt_opWrite /\ G = sx_bWrite Y X U) /\ W = u40")
 		(def F blt_let ((D F X G W class) (dummy i n b c d v y x u set)) wff
 			(flat #"E. i E. n E. b E. c E. d E. v ((F = blt_put i n (natv X) b c d v /\ blt_isName X) /\ (

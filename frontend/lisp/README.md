@@ -2,9 +2,12 @@
 
 The language of `docs/spec/lisp`, compiled to machine code. A program goes through
 
-1. `expand/`: source to core text, the 5 `#` forms and calls. Not verified; its output is a text that a person can read
+1. `expand/`: source to core text, the `#` forms and calls. Not verified; its output is a text that a person can read. `push/` doesn't
+   know `#let` yet, so for it the expander writes called lambdas instead (`--called-lambdas`)
 2. `push/`: core text to the blocks of `dialect/`, verified against the meaning in `source/`
 3. `lower/`: these blocks to YAIR, verified, and the verified collector and backend from there
+
+`reader/` is to replace 2, for `backend/baseline` instead of 3. It is written in M-YAIR, linear in the text, knows `#let`, and isn't proved yet
 
 `compiler/` puts 2 and 3 together: what the ELF or the WASM file does, the meaning of the core text allows. That is
 `lm_amd64CollectedCorrect` in `collected.mm0` and `lm_wasmCollectedCorrect` in `wasmcollected.mm0`. A run may always give up or stop, and
@@ -27,7 +30,7 @@ Programs to start from are in `example/lisp/`. The head comment of `lispc.sh` sa
 Its steps, one by one and without the collector:
 
 ```sh
-ya-lisp -I . frontend/lisp/expand/main.scm frontend/lisp/library/list.scm frontend/lisp/library/io.scm PROGRAM.scm >PROGRAM.core
+ya-lisp -I . frontend/lisp/expand/main.scm --called-lambdas frontend/lisp/library/list.scm frontend/lisp/library/io.scm PROGRAM.scm >PROGRAM.core
 ya-elab -I elab -I . frontend/lisp/tests/core-elf.scm PROGRAM.core PROGRAM
 ```
 

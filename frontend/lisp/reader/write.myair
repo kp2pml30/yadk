@@ -1,0 +1,9 @@
+# The N octets of records at P go to stdout
+(block text-is-read (R p n)
+	(loop write-more ((i 0))
+		(when (< i n)
+			(let sent (linux_amd64_write 1 (+ p i) (- n i)))
+			(did-work sent)
+			(linux-did (!= sent 0))
+			(write-more (+ i sent))))
+	(linux_amd64_exit 0))

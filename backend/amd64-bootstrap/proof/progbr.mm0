@@ -1,7 +1,7 @@
 import "progcmp.mm0";
 --| Of CMP of the cell of `Y`, which holds `X`, with 0
 theorem abp_pCmpZ (V Y X: class) (p r k: set) {q s m: set}: $ pNat p -> abp_cCmpZ V p -> abp_disp V p (Tb1 u1) Y ->
-  a64_at V p (Tb1 (Tb1 u1)) mz -> x_reg r cpu_rbx = u10000000 -> mem_raw_loadRel k (abp_cell Y) u8 X ->
+  a64_at V p (Tb1 (Tb1 u1)) mz -> x_reg r cpu_rbx = elf_cells -> mem_raw_loadRel k (abp_cell Y) u8 X ->
   E. q E. s E. m (cpu_ins V p r k q s m /\ m = k) $;
 --| Of JE rel32 with the bit of ZF `b`, taken if it is 1 and kept if it is 0
 theorem abp_pJe (V: class) (p r k b: set) {q s m: set}: $ pNat p -> abp_cJe V p -> cpu_four V p u2 -> paLT (cpu_d4 V p u2) u80000000 ->

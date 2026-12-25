@@ -1,0 +1,39 @@
+import "terms.mm0";
+--| From the items `R` to `Rn`, with `H` known of the names of rank 2: the body and the blocks of its arms `X = pr T G` with `Q = 0`, the blocks `X` with `Q = 1`,
+--| and with `Q = 2` blocks and then a body, as the 2nd arm of a branch has it
+def blz_is (Q H R X Rn: class): class = $ pr (pr Q (pr H R)) (pr X Rn) $;
+--| As `blt_showsRule`, for the items of rank 1: `Rr` has the items that one of rank 2 becomes, and `En` those that start a block with what they make known
+def blz_showsRule (Rr En: class) (.i .y .h .f .e .x .r .t .g .n .o .j .u .q .m .v .k .c: set): class = $ relationClass i y (
+  E. h E. f E. e E. x E. r E. t (blz_end f e x t /\ y = blz_is mz h (pr (blt_with f e x) r) (pr t mz) r) \/ (
+  E. h E. f E. e E. x E. r E. t E. g E. n E. o E. j ((blz_is mz h r (pr t g) j e. i /\ blz_let f n o) /\ y = blz_is mz h (pr (blt_with f e x) r) (pr (sx_oLet n o t) g) j) \/ (
+  E. h E. f E. e E. x E. r E. t E. g E. o E. j ((blz_is mz h r (pr t g) j e. i /\ blz_do f o) /\ y = blz_is mz h (pr (blt_with f e x) r) (pr (sx_oDo o t) g) j) \/ (
+  E. h E. f E. e E. x E. r E. t E. g E. n E. j E. u E. q E. m ((blz_is mz h r (pr t g) j e. i /\ (blz_is u2 h j (pr u q) m e. i /\ blz_branch f n)) /\
+    y = blz_is mz h (pr (blt_with f e x) r) (pr (sx_oBranch n t u) (blm_and g q)) m) \/ (
+  E. h E. r E. j E. u E. q E. m E. v ((blz_is u1 h r q j e. i /\ (blz_is mz h j (pr u v) m e. i /\ T.)) /\ y = blz_is u2 h r (pr u (blm_and q v)) m) \/ (
+  E. h E. f E. x E. r E. j E. q E. k E. c ((blz_is q k c x j e. i /\ (pr (pr h (pr f r)) (pr k c) e. Rr /\ (q = u1 <-> blt_opens f))) /\ y = blz_is q h (pr f r) x j) \/ (
+  E. h E. r (T. /\ y = blz_is u1 h r mz r) \/ (
+  E. h E. f E. e E. x E. r E. t E. g E. n E. o E. j E. m E. v E. k (
+    (blz_is mz v r (pr t g) j e. i /\ (blz_is u1 h j m n e. i /\ ((blz_starts f o /\ blz_kinds k e x) /\ pr (blt_with f e x) v e. En))) /\
+      y = blz_is u1 h (pr (blt_with f e x) r) (blm_and (blz_block o k t) (blm_and g m)) n))))))))) $;
+def blz_shows (Rr En X: class): wff = $ sx_ind (blz_showsRule Rr En) X $;
+theorem blz_showsEnd (Rr En H F E X R T: class) (hH: $ xSet H $) (hF: $ xSet F $) (hE: $ xSet E $) (hX: $ xSet X $) (hR: $ xSet R $) (hT: $ xSet T $):
+  $ blz_end F E X T -> blz_shows Rr En (blz_is mz H (pr (blt_with F E X) R) (pr T mz) R) $;
+theorem blz_showsLet (Rr En H F E X R T G N O J: class) (hH: $ xSet H $) (hF: $ xSet F $) (hE: $ xSet E $) (hX: $ xSet X $) (hR: $ xSet R $) (hT: $ xSet T $) (hG: $ xSet G $)
+  (hN: $ xSet N $) (hO: $ xSet O $) (hJ: $ xSet J $):
+  $ (blz_shows Rr En (blz_is mz H R (pr T G) J) /\ blz_let F N O) -> blz_shows Rr En (blz_is mz H (pr (blt_with F E X) R) (pr (sx_oLet N O T) G) J) $;
+theorem blz_showsDo (Rr En H F E X R T G O J: class) (hH: $ xSet H $) (hF: $ xSet F $) (hE: $ xSet E $) (hX: $ xSet X $) (hR: $ xSet R $) (hT: $ xSet T $) (hG: $ xSet G $)
+  (hO: $ xSet O $) (hJ: $ xSet J $):
+  $ (blz_shows Rr En (blz_is mz H R (pr T G) J) /\ blz_do F O) -> blz_shows Rr En (blz_is mz H (pr (blt_with F E X) R) (pr (sx_oDo O T) G) J) $;
+theorem blz_showsBranch (Rr En H F E X R T G N J U Q M: class) (hH: $ xSet H $) (hF: $ xSet F $) (hE: $ xSet E $) (hX: $ xSet X $) (hR: $ xSet R $) (hT: $ xSet T $) (hG: $ xSet G $)
+  (hN: $ xSet N $) (hJ: $ xSet J $) (hU: $ xSet U $) (hQ: $ xSet Q $) (hM: $ xSet M $):
+  $ (blz_shows Rr En (blz_is mz H R (pr T G) J) /\ (blz_shows Rr En (blz_is u2 H J (pr U Q) M) /\ blz_branch F N)) ->
+    blz_shows Rr En (blz_is mz H (pr (blt_with F E X) R) (pr (sx_oBranch N T U) (blm_and G Q)) M) $;
+theorem blz_showsArm (Rr En H R J U Q M V: class) (hH: $ xSet H $) (hR: $ xSet R $) (hJ: $ xSet J $) (hU: $ xSet U $) (hQ: $ xSet Q $) (hM: $ xSet M $) (hV: $ xSet V $):
+  $ (blz_shows Rr En (blz_is u1 H R Q J) /\ (blz_shows Rr En (blz_is mz H J (pr U V) M) /\ T.)) -> blz_shows Rr En (blz_is u2 H R (pr U (blm_and Q V)) M) $;
+theorem blz_showsLift (Rr En H F X R J Q K C: class) (hH: $ xSet H $) (hF: $ xSet F $) (hX: $ xSet X $) (hR: $ xSet R $) (hJ: $ xSet J $) (hQ: $ xSet Q $) (hK: $ xSet K $) (hC: $ xSet C $):
+  $ (blz_shows Rr En (blz_is Q K C X J) /\ (pr (pr H (pr F R)) (pr K C) e. Rr /\ (Q = u1 <-> blt_opens F))) -> blz_shows Rr En (blz_is Q H (pr F R) X J) $;
+theorem blz_showsNone (Rr En H R: class) (hH: $ xSet H $) (hR: $ xSet R $): $ T. -> blz_shows Rr En (blz_is u1 H R mz R) $;
+theorem blz_showsBlock (Rr En H F E X R T G N O J M V K: class) (hH: $ xSet H $) (hF: $ xSet F $) (hE: $ xSet E $) (hX: $ xSet X $) (hR: $ xSet R $) (hT: $ xSet T $) (hG: $ xSet G $)
+  (hN: $ xSet N $) (hO: $ xSet O $) (hJ: $ xSet J $) (hM: $ xSet M $) (hV: $ xSet V $) (hK: $ xSet K $):
+  $ (blz_shows Rr En (blz_is mz V R (pr T G) J) /\ (blz_shows Rr En (blz_is u1 H J M N) /\ ((blz_starts F O /\ blz_kinds K E X) /\ pr (blt_with F E X) V e. En))) ->
+    blz_shows Rr En (blz_is u1 H (pr (blt_with F E X) R) (blm_and (blz_block O K T) (blm_and G M)) N) $;

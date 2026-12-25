@@ -7,14 +7,14 @@ theorem abp_pStoreCl (V: class) (p r k: set) {o q s m: set}: $ pNat p -> abp_cSt
   E. o E. q E. s E. m (cpu_ins V p r k q s m /\ mem_raw_storeRel k (x_reg r x_rax) u1 o m) $;
 --| Of MOV cl, [cell Y], with the octet at the cell loadable and rcx a natural
 theorem abp_pMovCl (V Y X: class) (p r k: set) {q s m: set}: $ pNat p -> abp_cMovCl V p -> abp_disp V p u2 Y ->
-  x_reg r cpu_rbx = u10000000 -> pNat (x_reg r x_rcx) -> mem_raw_loadRel k (abp_cell Y) u1 X ->
+  x_reg r cpu_rbx = elf_cells -> pNat (x_reg r x_rcx) -> mem_raw_loadRel k (abp_cell Y) u1 X ->
   E. q E. s E. m (cpu_ins V p r k q s m /\ m = k) $;
 --| Within the code of MOV rax, [cell Y]; MOV cl, [cell V]; MOV [rax], cl, with rcx a natural, the cells loadable, the octet at
 --| the address of cell Y readable in the bottom's memory `M` and the code a set, every state the ELF reaches has a step
 theorem abp_progStore1 (N W Y V M: class) (q r k z n w a h x y: set):
   $ pNat q /\ (((abp_cGet W q /\ abp_disp W q (Tb1 u1) Y) /\ (abp_cMovCl W (pAdd q (Tb1 (Tb1 u1))) /\
       abp_disp W (pAdd q (Tb1 (Tb1 u1))) u2 V)) /\ abp_cStoreCl W (pAdd q (Tb1 (Tb0 (Tb1 u1))))) ->
-    (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) -> xSet W ->
+    (pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N)) -> xSet W ->
     abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz ->
     foldVal z (abp_go N q (Tb1 (Tb1 (Tb1 u1)))) n w -> w = pr a h -> pNat (x_reg r x_rcx) ->
     mem_raw_loadRel k (abp_cell Y) u8 x /\ (mem_raw_loadRel k (abp_cell V) u1 y /\

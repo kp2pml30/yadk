@@ -88,8 +88,11 @@
 
 		# --Words
 		(theorem F cgf_intSim ((A F G T V class)) #"cgf_env A G T -> yb_int F G V -> yb_int F T V"
-			(let ((at-word `(cgf_envWord ,V ,V)) (exs (λ (names p) (foldr (λ (x p) `(!! eximd ,x ,p)) p names))))
-				(exs '(n z) `(anim2d (orimd ,(exs '(a b w x y) `(anim1d (animd ,at-word ,at-word))) ,(exs '(a k w x) `(anim1d ,at-word)))))))
+			(let* ((at-word `(cgf_envWord ,V ,V)) (exs (λ (names p) (foldr (λ (x p) `(!! eximd ,x ,p)) p names)))
+					(two (λ (of) (exs '(a b w x y) `(anim1d ,(of `(animd ,at-word ,at-word))))))
+					(one (λ (of) (exs '(a k w x) `(anim1d ,(of at-word)))))
+					(all (λ (p) p)) (wide (λ (p) `(anim2d ,p))))
+				(named (exs '(n z) `(anim2d (orimd (orimd (orimd ,(two all) ,(one all)) ,(two wide)) ,(one wide)))))))
 		(theorem F cgf_intIs ((A F G V class)) #"yb_int F G V -> cgf_val A V V"
 			`(!! eex n (!! eex z ,(let ((is (pth 'anl 'anl)))
 				`(mpbird ,(congr 'congr_cgf_val same same is) (sylc (cgf_valIs ,(pS (num 0) V) ,V) (La1i (cgf_bvNe ,V)) ,is))))))
