@@ -12,10 +12,10 @@ def blu_had (M C K Q X Y: class) (.i: set): wff =
 def blu_kept (M N C K: class) (.i .p .x .y: set): wff =
   $ A. i ((pNat i /\ paLT i K) -> A. p A. x A. y (blu_entry M C i p x y -> blu_entry N C i p x y)) $;
 --| A change of `P` that is logged, and the last one undone: at the mark each place has what it had
-theorem blu_hadMore (M N C K P U W Q X Y: class) {i: set} (hK: $ xSet K $) (hP: $ xSet P $) (hU: $ xSet U $) (hW: $ xSet W $) (hQ: $ xSet Q $) (hX: $ xSet X $) (hY: $ xSet Y $):
+theorem blu_hadMore (M N C K P U W Q X Y: class) (hK: $ xSet K $) (hP: $ xSet P $) (hU: $ xSet U $) (hW: $ xSet W $) (hQ: $ xSet Q $) (hX: $ xSet X $) (hY: $ xSet Y $):
   $ (pNat K /\ blu_kept M N C K) /\ (blu_entry N C K P U W /\ (bla_words M P U W /\ (~ P = Q -> bla_words M Q X Y -> bla_words N Q X Y))) ->
     blu_had M C K Q X Y -> blu_had N C (ms K) Q X Y $;
-theorem blu_hadLess (M N C K P U W Q X Y: class) {i: set} (hQ: $ xSet Q $) (hX: $ xSet X $) (hY: $ xSet Y $):
+theorem blu_hadLess (M N C K P U W Q X Y: class) (hQ: $ xSet Q $) (hX: $ xSet X $) (hY: $ xSet Y $):
   $ (pNat K /\ blu_kept M N C K) /\ (blu_entry M C K P U W /\ (bla_words N P U W /\ (~ P = Q -> bla_words M Q X Y -> bla_words N Q X Y))) ->
     blu_had M C (ms K) Q X Y -> blu_had N C K Q X Y $;
-theorem blu_hadNow (M C Q X Y: class) {i: set}: $ blu_had M C mz Q X Y <-> bla_words M Q X Y $;
+theorem blu_hadNow (M C Q X Y: class): $ blu_had M C mz Q X Y <-> bla_words M Q X Y $;

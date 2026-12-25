@@ -30,7 +30,7 @@
 		# --Numbers
 		(theorem F blu_ltOr ((J K class)) #"((pNat J /\ pNat K) /\ paLT J (ms K)) /\ ~ paLT J K -> J = K"
 			(let ((j (pth 'Lid 'anl 'anl 'anl 'anl)) (k (pth 'Lid 'anl 'anl 'anl 'anr)))
-				`(Lmpd (sylc ordSuccBound ,(pth 'Lid 'anl 'anl 'anl)(Lsyl anr anl)) (eord
+				`(Lmpd (sylc ordSuccBound ,(pth 'Lid 'anl 'anl 'anl) (Lsyl anr anl)) (eord
 					(exp (mpbid (sylc pPeano2 ,j ,k) anr))
 					(exp (sylc absurd anlr (mpbid (sylc ordSucc ,j ,k) anr)))))))
 		(theorem F blu_ltUp ((J K class)) #"(pNat J /\ pNat K) /\ paLT J K -> paLT J (ms K)" (proof (by lia :cert ((0 1)))))
@@ -81,7 +81,7 @@
 
 		# --1 change more, and 1 undone. `had` at the place Q, where the change is of P
 		(define keeps #"(~ P = Q -> bla_words M Q X Y -> bla_words N Q X Y)")
-		(theorem F pub blu_hadMore ((M N C K P U W Q X Y class) (bound i set) (hK "xSet K") (hP "xSet P") (hU "xSet U") (hW "xSet W") (hQ "xSet Q") (hX "xSet X") (hY "xSet Y"))
+		(theorem F pub blu_hadMore ((M N C K P U W Q X Y class)(hK "xSet K") (hP "xSet P") (hU "xSet U") (hW "xSet W") (hQ "xSet Q") (hX "xSet X") (hY "xSet Y"))
 			(str #"(pNat K /\ blu_kept M N C K) /\ (blu_entry N C K P U W /\ (bla_words M P U W /\ " keeps #")) -> blu_had M C K Q X Y -> blu_had N C (ms K) Q X Y")
 			(let* ((g (λ xs (apply on (append '(anl anl) xs)))) (nat (g 'anl 'anl))
 					(none (λ (kept nat p) (mps 'blu_noneKept `(iand (iand ,kept ,nat) (iand ,nat (Lsyl blu_leSelf ,nat))) p)))
@@ -100,7 +100,7 @@
 							`(iand (iand (iand ,i (Lsyl blu_ltUp (iand (iand ,i ,nat) ,lt)))
 									,(mps '(!! blu_keptAt i2 p2 x2 y2 xSetS hQ hX hY) `(iand ,kept (iand ,i ,lt)) (on 'anr 'anl 'anr)))
 								,(mps 'blu_noneKept `(iand (iand ,kept ,nat) (iand ,i (Lsyl blu_ltNot (iand (iand ,i ,nat) ,lt)))) (on 'anr 'anr)))))))))))))
-		(theorem F pub blu_hadLess ((M N C K P U W Q X Y class) (bound i set) (hQ "xSet Q") (hX "xSet X") (hY "xSet Y"))
+		(theorem F pub blu_hadLess ((M N C K P U W Q X Y class)(hQ "xSet Q") (hX "xSet X") (hY "xSet Y"))
 			(str #"(pNat K /\ blu_kept M N C K) /\ (blu_entry M C K P U W /\ (bla_words N P U W /\ " keeps #")) -> blu_had M C (ms K) Q X Y -> blu_had N C K Q X Y")
 			(let* ((g (λ xs (apply on (cons 'anl xs)))) (nat (g 'anl 'anl)) (kept (g 'anl 'anr))
 					(less `(Lsyl blu_noneLess (iand ,nat ,(on 'anr 'anl))))
@@ -118,7 +118,7 @@
 								(exp (orld (iand ,(none kept nat `(mpbid ,(congr 'congr_blu_none same same is same) ,(it 'anr)))
 									(mpbid ,(congr 'congr_bla_words same (fst once) (fst (snd once)) (snd (snd once))) ,(g 'anr 'anr 'anl)))))))))))))
 		# --At the mark
-		(theorem F pub blu_hadNow ((M C Q X Y class) (bound i set)) "blu_had M C mz Q X Y <-> bla_words M Q X Y"
+		(theorem F pub blu_hadNow ((M C Q X Y class)) "blu_had M C mz Q X Y <-> bla_words M Q X Y"
 			(named '(ibii
 				(eori anr (!! eex i (sylc absurd (Lsyl blu_ltNone (Lsyl anl anll)) (Lsyl anr anll))))
 				(orld (iand (La1i (ax_mp tru blu_noneAny)) Lid)))))
