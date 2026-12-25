@@ -99,8 +99,8 @@ fi
 if [[ -n $test_mode ]]; then
 	bash tools/pins.sh
 	lisp=$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab
-	# mm0-rs on 1 CPU: on more it can hang in a race (DECISIONS.md), and a hang fails after 20 min
-	rs=(timeout 1200 taskset -c 0 "$(readlink -e tools/bin/mm0-rs)")
+	# mm0-rs on 1 CPU: on more it can hang in a race (DECISIONS.md), and a hang fails after YA_RS_LIMIT seconds
+	rs=(timeout "${YA_RS_LIMIT:-1200}" taskset -c 0 "$(readlink -e tools/bin/mm0-rs)")
 	c=$(readlink -e tools/bin/mm0-c)
 else
 	[[ -z $switch$update$key ]] || { echo '--switch, --update and --key require --test' >&2; exit 2; }
