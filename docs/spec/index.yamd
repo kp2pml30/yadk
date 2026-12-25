@@ -8,7 +8,7 @@ with a verified WASM frontend first and every proof checked by MM0
 
 Ids are stable and referenced across documents: #code{Y*} in YAIR, #code{YM*} in #code{mem_raw}, #code{YW*} in
 #code{wasm_mem}, #code{YC*} in #code{code_ptr}, #code{YR*} in the dialect of references, #code{YS*} in spans,
-#code{YU*} in untrusted YAIR, #code{YT*} in #code{yart}, #code{WF*} in the WASM frontend, #code{L*} in the VM of ya-lisp and #code{LV*}, #code{LF*}, #code{LE*}, #code{LQ*}, #code{LM*}, #code{LR*}, #code{LP*} in its language, #code{SX*} in SX, #code{EL*} in the elaborator, #code{TB*} in the trusted base, #code{BS*} in the bootstrap, #code{ADR*} in the decision records; ids ending in
+#code{YU*} in untrusted YAIR, #code{YT*} in #code{yart}, #code{WF*} in the WASM frontend, #code{WG*} in its GenVM profile, #code{L*} in the VM of ya-lisp and #code{LV*}, #code{LF*}, #code{LE*}, #code{LQ*}, #code{LM*}, #code{LR*}, #code{LP*} in its language, #code{SX*} in SX, #code{EL*} in the elaborator, #code{TB*} in the trusted base, #code{BS*} in the bootstrap, #code{ADR*} in the decision records; ids ending in
 #code{D} plus a number are open decisions. #code{WB*} was the WASM backend, whose document is removed. Bare ids
 of other prefixes (#code{P}, #code{A}, #code{B}, #code{F}, #code{K}, #code{Q}, #code{R}) point into the project
 roadmap, which is kept outside this specification
