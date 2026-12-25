@@ -10,6 +10,8 @@
 		(prefix (only (backend wasm proof boot) F) backend/wasm/proof/boot:)
 		(prefix (only (backend wasm proof jumps) F) backend/wasm/proof/jumps:)
 		(prefix (only (backend wasm proof grants) F) backend/wasm/proof/grants:)
+		(prefix (only (backend wasm proof branches) F) backend/wasm/proof/branches:)
+		(prefix (only (backend wasm proof lands) F) backend/wasm/proof/lands:)
 		(prefix (only (backend wasm proof callets) F) backend/wasm/proof/callets:))
 	(export F)
 	(begin
@@ -21,6 +23,8 @@
 		(import-unit F backend/wasm/proof/boot:F)
 		(import-unit F backend/wasm/proof/jumps:F)
 		(import-unit F backend/wasm/proof/grants:F)
+		(import-unit F backend/wasm/proof/branches:F)
+		(import-unit F backend/wasm/proof/lands:F)
 		(import-unit F backend/wasm/proof/callets:F)
 		(theorem F bwd_simulated ((M P F class)) "bwd_ofImage M P F -> bwd_simOk M P F"
 			'(Lsyl (!! bwd_simBy a b bwd_fromJump bwd_fromExit bwd_fromCall bwd_fromGrow (!! bwd_boot b))
