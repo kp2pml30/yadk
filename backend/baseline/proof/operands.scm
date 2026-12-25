@@ -1,0 +1,90 @@
+# The 2 words of the place of an operand, by the kind of the place: what each procedure that reads an operand starts from
+(define-library (backend baseline proof operands)
+	(import (owl toplevel)
+		(core file)
+		(only (model amd64 mem sem) bkM-nat bkM-mul)
+		(only (logic nat peano logic cong) congr-lemmas)
+		(only (frontend sx baseline proof blocks) number-text)
+		(backend object proof tac)
+		(only (backend object proof simtac) V mps congr)
+		(only (bootstrap sx lib context) tr sym mp*)
+		(only (backend baseline proof walk) le)
+		(only (backend baseline proof relate) core-of)
+		(prefix (only (backend baseline proof calls) F) backend/baseline/proof/calls:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/operands"))
+		(import-unit F backend/baseline/proof/calls:F)
+		(define str string-append)
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define same '(La1i mEqId))
+		(define (n k) `(La1i ,(bkM-nat k)))
+		(define max48 (number-text (expt 2 48)))
+
+		# the word K + 2^16 H with the value V; and one of the kind T, J bits wide
+		(def F blr_known ((M A Y K H V class)) wff
+			(str #"bla_words M (blk_name A (natv Y)) (pAdd K (pMul u10000 H)) V /\ ((pNat K /\ paLT K u10000) /\ (pNat H /\ paLT H " max48 "))"))
+		(def F blr_typed ((M A Y T J G V class)) wff #"blr_known M A Y (pAdd T (pMul u100 J)) G V /\ (pNat J /\ paLT J u100)")
+		# a name of the sink whose place is no label, and if a register, 1 of the 16
+		(def F blr_homed ((U Y class) (dummy a set)) wff #"A. a ((bl_place U Y = sx_pReg a -> abl_num a) /\ ~ bl_place U Y = sx_pLab a)")
+		(def F blr_operand ((U Y class)) wff #"(sx_isNat Y /\ bls_isName (natv Y)) /\ blr_homed U Y")
+		(def F blr_inReg ((M A G U Y class) (dummy j a set)) wff #"E. j E. a (blr_typed M A Y u1 j G (natv a) /\ (abl_num a /\ bl_place U Y = sx_pReg a))")
+		(def F blr_inCell ((M A G U Y class) (dummy j v set)) wff #"E. j E. v (blr_typed M A Y mz j G v /\ bl_place U Y = sx_pCell)")
+		(def F blr_isConst ((M A G U Y class) (dummy j a set)) wff #"E. j E. a (blr_typed M A Y u2 j G (natv a) /\ (sx_isNat a /\ bl_place U Y = sx_pConst a))")
+		(def F blr_inOther ((M A G U Y class) (dummy k g v set)) wff #"E. k E. g E. v ((blr_known M A Y k g v /\ ~ g = G) /\ bl_place U Y = sx_pCell)")
+		(def F blr_placed ((M A G U Y class)) wff #"(blr_inReg M A G U Y \/ blr_inCell M A G U Y) \/ (blr_isConst M A G U Y \/ blr_inOther M A G U Y)")
+		(define F (congr-lemmas F '((blr_known 6 #t) (blr_typed 7 #t) (blr_homed 2 #t) (blr_operand 2 #t)
+			(blr_inReg 5 #t) (blr_inCell 5 #t) (blr_isConst 5 #t) (blr_inOther 5 #t) (blr_placed 5 #t))))
+
+		(theorem F blr_genBound ((K H X class)) (str #"((pNat K /\ pNat H) /\ X = pAdd K (pMul u10000 H)) /\ paLT X u10000000000000000 -> paLT H " max48)
+			(mp* 'abs_ltDiv (on 'anl 'anl 'anl) (on 'anl 'anl 'anr) (n (expt 2 48)) (n 65536)
+				`(mpbird (Lsyl ordLtCongR (La1i ,(bkM-mul 65536 (expt 2 48)))) (mpbid (Lsyl word_ltCongL ,(on 'anl 'anr)) anr))))
+		(theorem F blr_widthBound ((T J R class)) #"((pNat T /\ pNat J) /\ R = pAdd T (pMul u100 J)) /\ paLT R u10000 -> paLT J u100"
+			(mp* 'abs_ltDiv (on 'anl 'anl 'anl) (on 'anl 'anl 'anr) (n 256) (n 256)
+				`(mpbird (Lsyl ordLtCongR (La1i ,(bkM-mul 256 256))) (mpbid (Lsyl word_ltCongL ,(on 'anl 'anr)) anr))))
+		(theorem F blr_wordLess ((M Q X class)) "mem_raw_loadRel M Q u8 X -> paLT X u10000000000000000" '(mpbid (La1i (ordLtCongR blm_pow64)) (Lsyl (Lsyl anr anr) blm_loadBits)))
+		(theorem F blr_knownOf ((M A Y X V K H class))
+			#"bla_words M (blk_name A (natv Y)) X V /\ (((pNat H /\ pNat K) /\ paLT K u10000) /\ X = pAdd K (pMul u10000 H)) -> blr_known M A Y K H V"
+			`(iand (mpbid ,(congr 'congr_bla_words same same (on 'anr 'anr) same) anl) (iand (iand ,(on 'anr 'anl 'anl 'anr) ,(on 'anr 'anl 'anr)) (iand ,(on 'anr 'anl 'anl 'anl)
+				(Lsyl blr_genBound (iand (iand (iand ,(on 'anr 'anl 'anl 'anr) ,(on 'anr 'anl 'anl 'anl)) ,(on 'anr 'anr)) (Lsyl blr_wordLess (Lsyl anl anl))))))))
+		(theorem F blr_typedOf ((M A Y K H V T J G S class))
+			#"(blr_known M A Y K H V /\ H = G) /\ (((((pNat T /\ pNat J) /\ paLT T u100) /\ K = pAdd T (pMul u100 J)) /\ T = S)) -> blr_typed M A Y S J G V"
+			`(iand (mpbid ,(congr 'congr_blr_known same same same `(mEqTrd ,(on 'anr 'anl 'anr) (sylc pAddEq ,(on 'anr 'anr) ,same)) (on 'anl 'anr) same) ,(on 'anl 'anl))
+				(iand ,(on 'anr 'anl 'anl 'anl 'anr) (Lsyl blr_widthBound (iand (iand ,(on 'anr 'anl 'anl 'anl) ,(on 'anr 'anl 'anr)) ,(on 'anl 'anl 'anr 'anl 'anr))))))
+
+		# --By the kind
+		(define (parts-of r w) (str #"((pNat t /\ pNat " w #") /\ paLT t u100) /\ " r " = pAdd t (pMul u100 " w ")"))
+		(define (cases-of y v)
+			(let ((place (str "bl_place U " y)))
+				(str #"((t = blc_cell /\ " place #" = sx_pCell) \/ E. n ((sx_isNat n /\ natv n = " v #") /\ "
+					#"(t = blc_register /\ " place #" = sx_pReg n \/ (t = blc_constant /\ " place #" = sx_pConst n \/ t = blc_label /\ " place " = sx_pLab n))))")))
+		(define (some . names) (λ (p) (foldr (λ (x p) `(Lsyl (!! iex ,x) ,p)) p names)))
+		(define (either i p) (case i ((0) `(orld (orld ,p))) ((1) `(orld (orrd ,p))) ((2) `(orrd (orld ,p))) (else `(orrd (orrd ,p)))))
+		# the kinds of this block
+		(theorem F blr_byKind ((M A G H U class) (r t y set) (bound n v w set))
+			(str #"((blr_known M A y r H v /\ H = G) /\ blr_operand U y) /\ (" (parts-of "r" "w") ") -> " (cases-of "y" "v") " -> blr_placed M A G U y")
+			(let* ((known (on 'anl 'anl)) (typed (λ (eq) `(Lsyl blr_typedOf (iand (Lsyl ,known ,(car eq)) (iand (Lsyl anr ,(car eq)) ,(cdr eq))))))
+					(at-v (λ (p is) `(mpbird ,(congr 'congr_blr_typed same same same same same same is) ,p))))
+				`(eord
+					(exp ,(either 1 ((some 'w 'v) `(iand ,(typed (cons 'anl (on 'anr 'anl))) ,(on 'anr 'anr)))))
+					(Lcom12 (!! eex n (exp
+						(Lmpd ,(on 'anl 'anr) (eord
+							(exp ,(either 0 ((some 'w 'n) `(iand ,(at-v (typed (cons '(Lsyl anr anl) (on 'anr 'anl))) (on 'anl 'anl 'anl 'anr))
+								(iand (Lmpd ,(on 'anr 'anr) (Lsyl anl (Lsyl (!! eal n) ,(on 'anl 'anr 'anl 'anr 'anr)))) ,(on 'anr 'anr))))))
+							(exp (Lmpd anr (eord
+								(exp ,(either 2 ((some 'w 'n) `(iand ,(at-v (typed (cons '(Lsyl anr anll) (on 'anr 'anl))) (on 'anl 'anl 'anl 'anl 'anr))
+									(iand ,(on 'anl 'anl 'anl 'anl 'anl) ,(on 'anr 'anr))))))
+								(exp (sylc absurd (Lsyl anr (Lsyl (!! eal n) ,(on 'anl 'anl 'anr 'anl 'anr 'anr))) ,(on 'anr 'anr))))))))))))))
+		(theorem F blr_kindIs ((U V W R Y class) (bound t n set)) (str "bls_kind R V (bl_place U Y) W -> E. t ((" (parts-of "R" "W") #") /\ " (cases-of "Y" "V") ")") 'Lid)
+		(theorem F blr_placedAt ((M A G U D class) (bound y x v w g r t n set)) #"bls_places M A G U D /\ blr_operand U y -> blr_placed M A G U y"
+			(let ((known `(Lsyl blr_knownOf (iand ,(on 'anr 'anl 'anl) ,(on 'anl 'anl)))))
+				`(Lmpd (Lmpd ,(on 'anr 'anl) (Lsyl (!! eal y) anl)) (Lcom12 (!! eex x (!! eex v (!! eex w (exp
+					(Lmpd ,(on 'anl 'anr 'anl) (Lcom12 (!! eex g (!! eex r (exp
+						(Lmpd ,(on 'anl 'anr) (eord
+							(exp (Lmpd (Lsyl (!! blr_kindIs t n) ,(on 'anr 'anr)) (Lcom12 (!! eex t (exp
+								(Lmpd anlr (Lsyl (!! blr_byKind n)
+									(iand (iand (iand (Lsyl ,known ,(on 'anr 'anl)) ,(on 'anr 'anr 'anl)) ,(on 'anr 'anl 'anr 'anr 'anr)) anll))))))))
+							(exp ,(either 3 ((some 'r 'g 'v) `(iand (iand (Lsyl ,known anl) ,(on 'anr 'anl)) ,(on 'anr 'anr 'anl))))))))))))))))))))
+		(theorem F pub blr_placedOf ((M A G U D Y class) (hY "xSet Y")) #"bls_places M A G U D /\ blr_operand U Y -> blr_placed M A G U Y"
+			(of-names '((y hY)) '(imp (and (bls_places M A G U D) (blr_operand U y)) (blr_placed M A G U y)) '(!! blr_placedAt y x v w g r t n)))
+))
