@@ -5,16 +5,12 @@
 		(core file)
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat bkM-suc bkM-lt bkM-mul)
-		(only (logic nat peano logic cong) congr-name congr-lemmas)
+		(only (logic nat peano logic cong) congr-name)
 		(prefix (only (backend amd64-bootstrap proof sim wides) F) backend/amd64-bootstrap/proof/sim/wides:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-bootstrap/proof/sim/det"))
 		(import-unit F backend/amd64-bootstrap/proof/sim/wides:F)
-		(define F
-			(congr-lemmas F
-				'((abp_isAnd 4 #t) (abp_isOr 4 #t) (abp_isXor 4 #t) (abp_isShl 4 #t) (abp_isLshr 4 #t) (abp_isAshr 4 #t) (abp_isLts 4 #t)
-					(abp_isDivs 4 #t) (abp_isRems 4 #t) (yb_sar 4 #t) (abp_isSext 4 #t))))
 
 		# A context is G /\ P1 /\ ... /\ Pd; `(at d i)` proves Pi in it, `(up k)` drops the last k
 		(define (up k) (if (= k 1) 'anl (list 'Lsyl (up (- k 1)) 'anl)))

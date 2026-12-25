@@ -15,8 +15,6 @@
 		(define F
 			(congr-lemmas F
 				'((yb_int2 4 #t) (yb_int1 4 #t) (yb_wide2 4 #t) (yb_wide1 4 #t) (yb_wide 1 #t)
-					(abp_isAnd 4 #t) (abp_isOr 4 #t) (abp_isXor 4 #t) (abp_isShl 4 #t) (abp_isLshr 4 #t) (abp_isAshr 4 #t) (abp_isLts 4 #t)
-					(abp_isDivs 4 #t) (abp_isRems 4 #t) (yb_sar 4 #t) (abp_isSext 4 #t)
 					(yb_and 2 #f) (yb_or 2 #f) (yb_xor 2 #f) (yb_shlBy 2 #f) (yb_lshrBy 2 #f) (yb_ashrBy 2 #f) (yb_lts 2 #f)
 					(yb_divs 2 #f) (yb_rems 2 #f) (yb_ashr 2 #f) (yb_sext 2 #f) (yb_sub 2 #f) (yb_eq 2 #f) (yb_ltu 2 #f) (yb_zext 2 #f) (yb_trunc 2 #f) (yb_shl 2 #f)
 					(yb_lshr 2 #f) (yb_mul 2 #f) (yb_divu 2 #f) (yb_remu 2 #f)

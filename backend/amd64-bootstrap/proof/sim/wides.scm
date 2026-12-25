@@ -4,6 +4,7 @@
 		(core file)
 		(core mm1)
 		(only (backend object proof tac) up at fst snd pth same)
+		(only (logic nat peano logic cong) congr-lemmas)
 		(prefix (only (backend amd64-bootstrap proof sim bits) F) backend/amd64-bootstrap/proof/sim/bits:))
 	(export F)
 	(begin
@@ -24,6 +25,10 @@
 		(def F abp_isRems ((W X Y Z class)) wff #"~ yb_overflows W X Y /\ yb_rests W X Y Z")
 		(def F abp_isSext ((W K X Z class)) wff
 			#"(W = u20 /\ K = u40) /\ (~ yb_neg W X /\ Z = X \/ yb_neg W X /\ pAdd Z (pow2 W) = pAdd X (pow2 K))")
+		(define F
+			(congr-lemmas F
+				'((abp_isAnd 4 #t) (abp_isOr 4 #t) (abp_isXor 4 #t) (abp_isShl 4 #t) (abp_isLshr 4 #t) (abp_isAshr 4 #t) (abp_isLts 4 #t)
+					(abp_isDivs 4 #t) (abp_isRems 4 #t) (yb_sar 4 #t) (abp_isSext 4 #t))))
 
 		# the parts of `yb_bits W Z /\ yb_bits W U`: the width, then a word and its bound
 		(define (width h) `(Lsyl ,(pth 'anl 'anl 'anl 'anl) ,h))
