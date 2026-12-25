@@ -11,13 +11,13 @@
 		(only (frontend lisp source fine) add-theorem add-lifted)
 		(only (frontend lisp source once) grows)
 		(prefix (only (frontend lisp source free-relation) F) frontend/lisp/source/free-relation:)
-		(prefix (only (frontend lisp push recs) F) frontend/lisp/push/recs:)
+		(prefix (only (frontend lisp source rec-set) F) frontend/lisp/source/rec-set:)
 		(prefix (only (model follow) F) model/follow:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/source/free-cut"))
 		(import-unit F frontend/lisp/source/free-relation:F)
-		(import-unit F frontend/lisp/push/recs:F)
+		(import-unit F frontend/lisp/source/rec-set:F)
 		(import-unit F model/follow:F)
 
 		# -- The rules. A frame is a waiting form but `lf_kLook`, behind which nothing waits
@@ -141,14 +141,15 @@
 		(define (ev k) (list 'lm_ev 'e 'g k))
 		(define (rt k) (list 'lm_rt 'a k))
 		(define (ap k) (list 'lm_ap 'f 'a k))
-		(define F
-			(fold (λ (u row) (apply add-over (cons u row))) F
-				(append
-					(list (list "Ev" ev (λ (k) (ilist 0 'e 'g k)) 'lfcMkEv '(e g) '()) (list "Rt" rt (λ (k) (ilist 1 'a k)) 'lfcMkRt '(a) '())
-						(list "RtRun" rt (λ (k) (ilist 1 'a k)) 'lfcMkRt '(a) '((6 . 0) (7 . b))) (list "Ap" ap (λ (k) (ilist 2 'f 'a k)) 'lfcMkAp '(f a) '())
-						(list "RtRun0" rt (λ (k) (ilist 1 'a k)) 'lfcMkRt '(a) '((6 . 0)))
-						(list "ApRecv" ap (λ (k) (ilist 2 'f 'a k)) 'lfcMkAp '(f a) '((4 . b))) (list "ApRun" ap (λ (k) (ilist 2 'f 'a k)) 'lfcMkAp '(f a) '((6 . 0))))
-					(map (λ (d) (list (str "Ev" (car d)) ev (λ (k) (ilist 0 'e 'g k)) 'lfcMkEv '(e g) (list d))) '((0 . 0) (1 . b) (2 . b) (3 . b) (5 . b))))))
+		# the rows for `add-over` and `add-under`
+		(define ways
+			(append
+				(list (list "Ev" ev (λ (k) (ilist 0 'e 'g k)) 'lfcMkEv '(e g) '()) (list "Rt" rt (λ (k) (ilist 1 'a k)) 'lfcMkRt '(a) '())
+					(list "RtRun" rt (λ (k) (ilist 1 'a k)) 'lfcMkRt '(a) '((6 . 0) (7 . b))) (list "Ap" ap (λ (k) (ilist 2 'f 'a k)) 'lfcMkAp '(f a) '())
+					(list "RtRun0" rt (λ (k) (ilist 1 'a k)) 'lfcMkRt '(a) '((6 . 0)))
+					(list "ApRecv" ap (λ (k) (ilist 2 'f 'a k)) 'lfcMkAp '(f a) '((4 . b))) (list "ApRun" ap (λ (k) (ilist 2 'f 'a k)) 'lfcMkAp '(f a) '((6 . 0))))
+				(map (λ (d) (list (str "Ev" (car d)) ev (λ (k) (ilist 0 'e 'g k)) 'lfcMkEv '(e g) (list d))) '((0 . 0) (1 . b) (2 . b) (3 . b) (5 . b)))))
+		(define F (fold (λ (u row) (apply add-over (cons u row))) F ways))
 		(theorem F lfcOfLook ((e g r s t k y set)) #"(lfcTo y /\ lfcS k s t) /\ (y = lm_ev e g (pr (lf_kLook r t) mz) /\ ~ lfcEnd s) -> lfcOver k (lm_ev e g (pr (lf_kLook r s) mz)) y"
 			`(!! xPut x ,(tset '(0 e g (8 r . s) . 0))
 				(iand anr (mpbird (Lsyl lfcSC (iand ,refl (iand anr ,(fst (snd 'anl)))))
@@ -163,7 +164,7 @@
 		(theorem F lfcRtC ((A B K class)) #"A = B -> lm_rt A K = lm_rt B K" (proof (by congr)))
 		(theorem F lfcRecSetC ((A B C D class)) #"A = C /\ B = D -> (xSet (lm_recEnv A B) <-> xSet (lm_recEnv C D))" (proof (by congr)))
 		(theorem F lfcRecSet ((R G class) (hr #"xSet R") (hg #"xSet G")) #"xSet (lm_recEnv R G)"
-			'(ax_mp tru (!! opsUse r (La1i hr) (!! opsUse g (La1i hg) (mpbid (Lsyl lfcRecSetC (iand (Lsyl anr anl) anr)) (La1i lpbSet))))))
+			'(ax_mp tru (!! opsUse r (La1i hr) (!! opsUse g (La1i hg) (mpbid (Lsyl lfcRecSetC (iand (Lsyl anr anl) anr)) (La1i lrsSet))))))
 
 		# -- A step of T, which is S with K put behind, is one of S, unless S has given its value
 		(define (add-cut u name binders stmt . more)
@@ -275,13 +276,14 @@
 				(lfcCall . ,(λ (p) `(orld (orrd (Lsyl lfcToPrim (iand anr ,p)))))) (lfcAct . ,(λ (p) `(orrd (orld (Lsyl lfcToRun (iand anr ,p))))))))
 		(define lazy
 			`((lfcPass . ,(λ (p) `(orld (orld (orld ,p))))) (lfcWake . ,(λ (p) `(orld (orld (orrd ,p))))) (lfcAsk . ,(λ (p) `(orld (orrd ,p)))) (lfcTell . ,(λ (p) `(orrd ,p)))))
-		(define (add-gos u rows given has)
+		(define (add-gos-to u go to made rows given has)
 			(fold
 				(λ (u row)
-					(add-theorem u (string->symbol (str (car row) "Go")) '((k s y set)) (str given " /\\ " (car row) "To k s y -> lfcStepTo k s y")
+					(add-theorem u (string->symbol (str (car row) go)) '((k s y set)) (str given " /\\ " (car row) to " k s y -> " made " k s y")
 						(open 'anr
 							(list '(x1) `(Lsyl (!! iex x1) (iand (!! xPut e ,(num-set 0) (iand anr ,(has ((cdr row) (fst (at 2 1)))))) ,(snd 'anr)))))))
 				u rows))
+		(define (add-gos u rows given has) (add-gos-to u "Go" "To" "lfcStepTo" rows given has))
 		(define F (add-gos F machine "~ lf_early s" (λ (p) `(orld (iand ,(fst (up 2)) ,p)))))
 		(define F (add-gos F lazy "mz = mz" (λ (p) `(orrd (iand anr (Lsyl lfcToLazy ,p))))))
 		(theorem F lfcLate ((k s t set)) #"lfcS k s t /\ ~ lf_early t -> ~ lf_early s" '(sylc con3 (Lsyl (exp lfcEarly) anl) anr))
@@ -305,7 +307,124 @@
 									`(sylc absurd (La1i ,(ne 0 1)) (Lsyl lfcNoEnd (iand ,(is0 4) anr)))))
 							(cases* `(Lsyl lfcOutLazy ,(snd 'anr)) (cases* 'anr (cases* 'anr (free 'lfcPass 5) (free 'lfcWake 5)) (free 'lfcAsk 4)) (free 'lfcTell 3)))))))
 
-		# -- The cut. An endless run of T is one of S alone, or S gives a value after which what waits goes on without an end
+		# -- The other direction: a step of S is one of T, which is S with K put behind
+		(def F local lfcUnder ((K X Y class) (dummy y set)) wff #"E. y (y = Y /\ lfcS K X y)")
+		# the mark of the state after the step, which is not to be taken apart
+		(def F local lfcNew ((Y class)) wff #"Y = Y")
+		(theorem F lfcNewC ((X Y class)) #"X = Y -> (lfcNew X <-> lfcNew Y)" (proof (by congr)))
+		(define (add-under u name form tuple in names frames)
+			(lets ((push (λ (last) (foldr (λ (d l) (list 'pr (list 'pr (lref tags (car d)) (if (number? (cdr d)) 'mz (cdr d))) l)) last frames)))
+					(push-set (λ (last) (foldr cons last frames)))
+					(all (append names (append (filter symbol? (map cdr frames)) '(k u w y)))) (from (string->symbol (str "lfcFor" name)))
+					(given (λ (on) (str "((lfcNew " (on 'y) " /\\ lfcK " (on 'k) " " (on 'u) " " (on 'w) ") /\\ " (on 'y) " = " (text (on (form (push 'u)))) ")")))
+					(made (λ (on) (str "lfcUnder " (on 'k) " " (on 'y) " " (text (on (form (push 'w)))))))
+					(frame (λ (d) `(La1i (ax_mp mEqId ,(tag-name (if (number? (cdr d)) 'lfcBare 'lfcFrame) (car d))))))
+					(waits
+						(let loop ((ds frames))
+							(if (null? ds)
+								(snd '(Lsyl anl anl))
+								`(Lsyl lfcMkFrame (iand ,(all-sets (list (car ds) (foldr cons 'u (cdr ds)) (foldr cons 'w (cdr ds)) 'k)) (iand ,(loop (cdr ds)) ,(frame (car ds))))))))
+					(u (add-theorem u from (list (append all '(set))) (str (given (λ (t) t)) " -> " (made (λ (t) t)))
+							`(!! xPut x ,(tset (tuple (push-set 'w)))
+								(iand anr (mpbird (Lsyl lfcSC (iand ,refl (iand ,(snd 'anl) anr)))
+									(Lsyl ,in (iand ,(all-sets (append names (list (push-set 'u) (push-set 'w) 'k))) ,waits))))))))
+				(add-raised u (string->symbol (str "lfcTo" name)) from all given made)))
+		(define F (fold (λ (u row) (apply add-under (cons u row))) F ways))
+		(theorem F lfcForLook ((e g r s t k y set)) #"(lfcNew y /\ lfcS k s t) /\ (y = lm_ev e g (pr (lf_kLook r s) mz) /\ ~ lfcEnd s) -> lfcUnder k y (lm_ev e g (pr (lf_kLook r t) mz))"
+			`(!! xPut x ,(tset '(0 e g (8 r . t) . 0))
+				(iand anr (mpbird (Lsyl lfcSC (iand ,refl (iand ,(fst (snd 'anl)) anr)))
+					(Lsyl lfcMkEv (iand ,(all-sets '(e g ((8 r . s) . 0) ((8 r . t) . 0) k)) (Lsyl lfcInLook (iand ,(snd '(Lsyl anl anl)) ,(snd (snd 'anl))))))))))
+		(define F
+			(add-raised F 'lfcToLook 'lfcForLook '(e g r s t k y)
+				(λ (on) (str "((lfcNew " (on 'y) " /\\ lfcS " (on 'k) " " (on 's) " " (on 't) ") /\\ (" (on 'y) " = " (text (on '(lm_ev e g (pr (lf_kLook r s) mz)))) " /\\ ~ lfcEnd " (on 's) "))"))
+				(λ (on) (str "lfcUnder " (on 'k) " " (on 'y) " " (text (on '(lm_ev e g (pr (lf_kLook r t) mz))))))))
+		(define (add-forth-for u name params given step . more)
+			(lets ((under (λ (tag) (foldr append '() (map cdr (filter (λ (x) (and (pair? x) (eq? (car x) tag))) more))))) (ends (string->symbol (str name "On")))
+					(args (foldr (λ (x s) (str x " " s)) "" params)))
+				(add-theorem
+					(put u 'decls
+						(cons (list 'def ends 'local
+							(def-text ends (append (if (null? params) '() (list (append (map upper params) '(class)))) '((K T X class) (dummy y set))) 'wff
+								(str "E. y (" (apply step (ilist "T" "y" (map upper params))) " /\\ lfcS K X y)")) #false) (get u 'decls '())))
+					(string->symbol (str name "Forth")) (list (append params '(k s t x set)))
+					(str "(lfcS k s t /\\ (lfcTo s /\\ lfcNew x)) /\\ " given (apply step (ilist "s" "x" params)) (if (equal? given "") "" ")") " -> " ends " " args "k t x")
+					`(:steps (by decide lfcEnd lfcK lfcS lfcTo lfcNew ,@(remove pair? more)
+						(through lfcOfMarked lfcByPop lfcToEv lfcToEv0 lfcToEv1 lfcToEv2 lfcToEv3 lfcToEv5 lfcToRt lfcToRtRun lfcToRtRun0 lfcToAp lfcToApRecv lfcToApRun lfcToLook ,@(under 'through))
+						(back ,@(under 'back)) (sets lfcRecSet) (same lfcEndC lfcKC lfcSC lfcToC lfcNewC ,@(under 'same)))))))
+		(define (add-forth u name step . more) (apply add-forth-for (ilist u name '() "" step more)))
+		(define F (add-forth F 'lfcEv (λ (s t) (str "lm_evStep " s " " t))))
+		(define F (add-forth F 'lfcRt (λ (s t) (str "lm_rtStep " s " " t))))
+		(define F (add-forth F 'lfcAp (λ (s t) (str "lm_apStep " s " " t)) 'lm_binds 'lm_isList '(same lfrBindsC lfcListC)))
+		(define F (add-forth F 'lfcCall (λ (s t) (str "lfcCalls " s " " t))))
+		(define F (add-forth F 'lfcAct (λ (s t) (str "lfcActs " s " " t))))
+		(define F (add-forth F 'lfcPass (λ (s t) (str "lfcPasses " s " " t))))
+		(define F (add-forth F 'lfcWake (λ (s t) (str "lfcWakes " s " " t))))
+		(define alive "(~ lfcEnd s /\\ ")
+		(define F (add-forth-for F 'lfcLook '(r v) alive (λ (s t r v) (str "lf_looks " r " " v " " s " " t)) 'lf_inCall 'lf_inAction '(same lfcInCallC lfcInActionC)))
+		(theorem F lfcLooksOn ((r v k s t x set)) #"(lfcS k s t /\ ~ lfcEnd s) /\ lf_looks r v s x -> lfcLookOn r v k t x"
+			'(Lsyl lfcLookForth (iand (iand (Lsyl anl anl) (La1i (ax_mp mEqId (ax_mp lfcOfTo ian)))) (iand (Lsyl anr anl) anr))))
+		(define F
+			(add-lifted F 'lfcToLooks 'lfcLooksOn '(r v k s t x)
+				(λ (on) (str "((lfcS " (on 'k) " " (on 's) " " (on 't) " /\\ ~ lfcEnd " (on 's) ") /\\ lf_looks " (on 'r) " " (on 'v) " " (on 's) " " (on 'x) ")"))
+				(λ (on) (str "lfcLookOn " (on 'r) " " (on 'v) " " (on 'k) " " (on 't) " " (on 'x)))))
+		(define F (add-forth-for F 'lfcAsk '() alive (λ (s t) (str "lfcAsks " s " " t)) 'lf_looks '(through lfcToLooks) '(same lfcLooksC)))
+		(define F (add-forth-for F 'lfcTell '() alive (λ (s t) (str "lfcTold " s " " t)) 'lf_looks 'lfcHead '(through lfcToLooks) '(same lfcLooksC lfcHeadC)))
+		# The parts of `lf_early` from T to S
+		(define F
+			(fold
+				(λ (u of)
+					(add-theorem u (string->symbol (str of "Of")) '((k s t set)) (str "((lfcS k s t /\\ lfcTo s) /\\ ~ lfcEnd s) /\\ " of " t -> " of " s")
+						'(:steps (by decide lfcEnd lfcK lfcS lfcTo lf_holds lfcOther (through lfcOfMarked lfcByPush) (back lfcBackEnd) (same lfcEndC lfcKC lfcSC lfcToC lfcHoldsC lfcOtherC)))))
+				F '("lfcTests" "lfcTakes" "lfcDoes")))
+		(theorem F lfcEarliesOf ((k s t set)) #"(lfcS k s t /\ ~ lfcEnd s) /\ (lfcTests t \/ lfcTakes t \/ lfcDoes t) -> lfcTests s \/ lfcTakes s \/ lfcDoes s"
+			(let ((by (λ (of d) `(Lsyl ,of (iand (iand (iand ,(fst (fst (up d))) (La1i lfcOfTo)) ,(snd (fst (up d)))) anr)))))
+				(cases* 'anr `(orld ,(cases* 'anr `(orld ,(by 'lfcTestsOf 2)) `(orrd ,(by 'lfcTakesOf 2)))) `(orrd ,(by 'lfcDoesOf 1)))))
+		(theorem F lfcEarlyOf ((k s t set)) #"(lfcS k s t /\ ~ lfcEnd s) /\ lf_early t -> lf_early s" 'lfcEarliesOf)
+		# A step of the machine itself, as in `lm_quiet`
+		(def F local lfcMoves ((S T class) (dummy e set)) wff #"E. e (e = mz /\ lm_go lp_table mz S e T)")
+		(def F local lfcMoveOn ((K T X class) (dummy y set)) wff #"E. y (lfcMoves T y /\ lfcS K X y)")
+		(def F local lfcStepOn ((K T X class) (dummy y set)) wff #"E. y (lfrFreeP T y /\ lfcS K X y)")
+		(define F (add-gos-to F "Move" "On" "lfcMoveOn" machine "mz = mz" (λ (p) p)))
+		(define F (add-gos-to F "Step" "On" "lfcStepOn" lazy "mz = mz" (λ (p) `(orrd (iand anr (Lsyl lfcToLazy ,p))))))
+		(theorem F lfcOwnC ((P O S A B T class)) #"A = B -> (lm_go P O S A T <-> lm_go P O S B T)" (proof (by congr)))
+		(theorem F lfcGoC ((P O S A B T class)) #"A = B -> (lf_go P O S A T <-> lf_go P O S B T)" (proof (by congr)))
+		(theorem F lfcMoveForth ((k s t x set)) #"lfcS k s t /\ (lfcMoves s x /\ ~ x = mz) -> lfcMoveOn k t x"
+			(let ((is0 (λ (d) (fst (at d 1))))
+					(own (λ (name d p) `(Lsyl ,(string->symbol (str name "Move")) (iand (La1i mEqId)
+									(Lsyl ,(string->symbol (str name "Forth")) (iand (iand ,(fst (up d)) (La1i (ax_mp mEqId (ax_mp lfcOfTo ian)))) ,p)))))))
+				(open (fst 'anr)
+					(list '(e1)
+						(cases* (snd 'anr)
+							(cases* 'anr
+								(cases* (snd 'anr) (cases* 'anr (own 'lfcEv 5 'anr) (own 'lfcRt 5 'anr)) (own 'lfcAp 4 'anr))
+								(own 'lfcCall 3 `(Lsyl lfcOutPrim (iand (iand ,(is0 3) ,(snd (snd (up 3)))) anr))))
+							(cases* 'anr
+								(own 'lfcAct 3 `(Lsyl lfcOutRun (iand ,(is0 3) anr)))
+								`(sylc absurd (La1i ,(ne 0 1)) (Lsyl lfcNoEnd (iand ,(is0 3) anr)))))))))
+		(theorem F lfcMoveFree ((k t x set)) #"~ lf_early t /\ lfcMoveOn k t x -> lfcStepOn k t x"
+			(open 'anr
+				(list '(y1)
+					(open (fst 'anr)
+						(list '(e1)
+							`(Lsyl (!! iex y1) (iand (!! xPut e xSetS (iand ,(tr 'anr (fst (at 2 1)))
+								(mpbird (Lsyl lfcGoC anr) (orld (iand ,(fst (up 3)) ,(snd (at 2 1))))))) ,(snd (at 2 1)))))))))
+		(theorem F lfcEndWakes ((s x set)) #"lfcEnd s /\ lfrFreeP s x -> lfcWakes s x" (proof (by decide lf_early lm_binds lm_isList lf_inCall lf_inAction)))
+		(theorem F lfcForth ((k s t x set)) #"lfcS k s t /\ (lfrFreeP s x /\ ~ x = mz) -> lfcStepOn k t x"
+			(let ((free (λ (name d p) `(Lsyl ,(string->symbol (str name "Step")) (iand (La1i mEqId)
+									(Lsyl ,(string->symbol (str name "Forth")) (iand (iand ,(fst (up d)) (La1i (ax_mp mEqId (ax_mp lfcOfTo ian)))) ,p)))))))
+				(cases* '(La1i (! em (lfcEnd s)))
+					(free 'lfcWake 1 `(Lsyl lfcEndWakes (iand anr ,(fst (snd (up 1))))))
+					(open (fst (snd (up 1)))
+						(list '(e1)
+							(cases* (snd 'anr)
+								`(Lsyl lfcMoveFree (iand
+										(sylc con3 (Lsyl (exp lfcEarlyOf) (iand ,(fst (up 3)) ,(at 3 1))) ,(fst 'anr))
+										(Lsyl lfcMoveForth (iand ,(fst (up 3)) (iand (!! xPut e xSetS (iand ,(tr 'anr (fst (at 3 1))) (mpbird (Lsyl lfcOwnC anr) ,(snd (at 2 1))))) ,(snd (snd (up 3))))))))
+								(cases* `(Lsyl lfcOutLazy ,(snd 'anr))
+									(cases* 'anr (cases* 'anr (free 'lfcPass 6 'anr) (free 'lfcWake 6 'anr)) (free 'lfcAsk 5 `(iand ,(at 5 1) anr)))
+									(free 'lfcTell 4 `(iand ,(at 4 1) anr)))))))))
+
+		# -- The cut.An endless run of T is one of S alone, or S gives a value after which what waits goes on without an end
 		(theorem F lfcDead ((s y set)) #"s = mz /\ lfrFreeP s y -> mz = u1" (proof (by decide lf_early lm_binds lm_isList lf_inCall lf_inAction)))
 		(theorem F lfcNext ((R class) (z w set) (bound x set)) #"run_on R z /\ w es. z -> E. x (x es. z /\ iterEdge w x R)"
 			(inst '(y1) '(w) 'anl
