@@ -138,16 +138,12 @@
 		(define (ends p) `(Lsyl bls_natEnd ,p))
 		(define (start p) `(Lsyl blr_fieldNat (iand (Lsyl bls_natA ,p) (La1i ,(bkM-nat (field "stop"))))))
 		(define arena (number-text (at-end "arena")))
-		(theorem F blr_upB ((A B C O S K class))
-			(str #"(((pNat A /\ pNat B) /\ (pNat C /\ (pNat O /\ pNat S))) /\ ((~ paLT B (pAdd A " arena #") /\ ~ paLT C B) /\ (~ paLT O C /\ ~ paLT (pAdd A S) O))) /\ "
-				#"(pNat K /\ ~ paLT " arena " K) -> ~ paLT B (pAdd A K)")
-			(proof (by lia :cert ((4 1) (0 1)))))
 		# a span below B, and that from X on where X is not below Z, given the order at P
 		(define (below p) (λ (s)
 			(let* ((a (at-end (car s))) (e (at-end (cadr s))) (nat (λ (k) `(Lsyl blr_fieldNat (iand (Lsyl bls_natA ,p) (La1i ,(bkM-nat k)))))) (b `(Lsyl bls_natB ,p)) (all (at-end "arena")))
 				`(Lsyl blm_lessSpan (Lsyl blm_underLeft (Lsyl blm_underEnds (iand (iand (iand ,(nat a) ,(if (eq? e 'B) b (nat e))) (iand ,(start p) ,b))
 					(iand (Lsyl blm_addLe (iand (iand (iand (Lsyl bls_natA ,p) (La1i ,(bkM-nat (field "stop")))) (La1i ,(bkM-nat a))) (La1i ,(le (field "stop") a))))
-						,(if (eq? e 'B) `(Lsyl ordIrrefl ,b) `(Lsyl blr_upB (iand ,p (La1i (iani ,(bkM-nat e) ,(le e all))))))))))))))
+						,(if (eq? e 'B) `(Lsyl ordIrrefl ,b) `(Lsyl bls_upBranches (iand ,p (La1i (iani ,(bkM-nat e) ,(le e all))))))))))))))
 		(define (behind p x z le) `(Lsyl blm_lessSpan (Lsyl blm_underRight (Lsyl blm_underEnds (iand (iand (iand ,x ,(ends p)) (iand ,z ,(ends p))) (iand ,le (Lsyl ordIrrefl ,(ends p))))))))
 		(define (less-all ps) (foldr (λ (p r) (if r `(Lsyl blm_lessAnd (iand ,p ,r)) p)) #false ps))
 		(theorem F pub blr_innerWrites ((A B C O S Z class)) #"bls_order A B C O S /\ blr_between B C Z -> blm_less (blt_writes A B C S) (blr_inner A B S Z)"

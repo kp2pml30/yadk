@@ -28,7 +28,7 @@
 			(let ((x (at-end a)) (y (at-end b)))
 				(cond
 					((and (number? x) (number? y)) `(Lsyl blm_addLe (iand (iand (iand (Lsyl bls_natA ,p) (La1i ,(bkM-nat x))) (La1i ,(bkM-nat y))) (La1i ,(le x y)))))
-					((number? x) `(Lsyl ,(cdr (assq y '((C . bls_upC) (O . bls_upO) (End . bls_upEnd)))) (iand ,p (La1i (iani ,(bkM-nat x) ,(le x arena))))))
+					((number? x) `(Lsyl ,(cdr (assq y '((B . bls_upBranches) (C . bls_upC) (O . bls_upO) (End . bls_upEnd)))) (iand ,p (La1i (iani ,(bkM-nat x) ,(le x arena))))))
 					((eq? x y) `(Lsyl ordIrrefl ,(nat-of p a)))
 					(else `(Lsyl ,(cdr (assoc (cons x y) '(((B . C) . bls_upB) ((C . O) . bls_upLog) ((B . End) . bls_upOpens) ((C . End) . bls_upAll) ((O . End) . bls_upOut)))) ,p)))))
 		(define (nats p s) `(iand ,(nat-of p (car s)) ,(nat-of p (cadr s))))
