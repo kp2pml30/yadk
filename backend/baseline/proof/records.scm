@@ -182,11 +182,10 @@
 		(def F blv_header ((O N R class)) wff
 			(flat #"(blv_word O mz mz u1 /\ (blv_word O mz u1 N /\ blv_word O mz u2 R)) /\
 			(blv_word O mz (Tb1 u1) mz /\ (blv_word O mz u4 mz /\ (blv_word O mz (Tb1 u2) mz /\ (blv_word O mz (Tb0 (Tb1 u1)) mz /\ blv_word O mz (Tb1 (Tb1 u1)) mz))))"))
-		(def F blv_runtimeBlocks () class #"Tb1 (Tb0 (Tb1 u8))")
-		(def F blv_runtime ((P class)) wff #"(lz_hasRuntime P /\ lz_hasLinux P) /\ blv_row P mz blv_runtimeBlocks")
+		(def F blv_runtime ((P class)) wff #"(lz_hasRuntime P /\ lz_hasLinux P) /\ blv_row P mz lz_runtimeBlocks")
 		(def F blv_numbers ((W C N class) (dummy b c q k set)) wff
 			(flat #"(A. b (E. q pr b q e. C <-> E. k pr b k e. W) /\ A. b A. q A. k (pr b q e. C /\ pr b k e. C -> q = k)) /\
-			(A. b A. c A. q (pr b q e. C /\ pr c q e. C -> b = c) /\ A. q (E. b pr b q e. C <-> paLT blv_runtimeBlocks q /\ paLT q N))"))
+			(A. b A. c A. q (pr b q e. C /\ pr c q e. C -> b = c) /\ A. q (E. b pr b q e. C <-> paLT lz_runtimeBlocks q /\ paLT q N))"))
 		(def F blv_spells ((O K R P class) (dummy n t h set)) wff
 			(flat #"E. n E. t ((blv_header O n R /\ (blv_small n t /\ blv_row P mz n)) /\
 			E. h ((R = mz /\ h = mz \/ R = u1 /\ h = blv_up) /\ blv_blocks O P h n (blv_at u40 mz) (blv_at K t)))"))
@@ -194,7 +193,7 @@
 			(flat #"E. n E. t E. p E. s E. y E. c E. l E. u E. v E. w E. x E. b E. d (
 			((blv_header O n u2 /\ blv_small n t) /\ (blv_runtime p /\ blv_numbers W c n)) /\
 			((lz_namesOf y /\ (lz_slotsOf l /\ (blv_row l mz s /\ ~ paLT s u8))) /\ (pr mz b e. c /\ A. k (pr k mz e. d <-> E. x pr k x e. W))) /\
-			(blv_blocks O p blv_up blv_runtimeBlocks (blv_at u40 mz) u /\ blv_record O u (blv_put (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2))))) mz mz blv_runtimeBlocks mz mz s) mz v) /\
+			(blv_blocks O p blv_up lz_runtimeBlocks (blv_at u40 mz) u /\ blv_record O u (blv_put (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2))))) mz mz lz_runtimeBlocks mz mz s) mz v) /\
 			((blv_slots O y l s v w /\ blv_record O w (blv_put (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u2))))) mz mz b mz mz mz) mz x) /\ blv_codeBlocks O W c l d x (blv_at K t)))"))
 		(def F blv_bottom ((P class)) class #"pr mz P")
 		(def F blv_objects ((P class)) class #"pr u1 P")

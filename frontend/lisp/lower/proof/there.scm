@@ -7,7 +7,7 @@
 		(only (frontend sx baseline proof sim-steps) add)
 		(only (frontend sx baseline proof tac) num pS)
 		(only (frontend sx baseline proof exec) type-set set-of-body)
-		(only (frontend lisp lower proof blocks) types number-text shared-blocks platform-blocks)
+		(only (frontend lisp lower proof blocks) types number-text sx-number shared-blocks platform-blocks)
 		(only (frontend lisp lower proof code) runtime-code)
 		(prefix (only (bootstrap sx eval lemmas) F) bootstrap/sx/eval/lemmas:)
 		(prefix (only (frontend sx baseline proof exec) F) frontend/sx/baseline/proof/exec:)
@@ -64,7 +64,7 @@
 				(map (λ (d) (cons 'local (cdr d)))
 					(sx-eval-goals env (name pre "v")
 						`((,(name pre "Prog") (yod_prog (s_lz_but_last (,run))))
-							(,(name pre "Len") (list_len (s_lz_but_last (,run))) (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_Z)))))))))) options)))
+							(,(name pre "Len") (list_len (s_lz_but_last (,run))) ,(sx-number (length runtime-code)))) options)))
 			(put F 'decls (cons (list 'generate #f 'pub "" values-of) (get F 'decls '()))))
 
 		# -- Block N of them
@@ -94,5 +94,5 @@
 		(define F (with-blocks F "lzt" 's_lz_run runtime-code set-of-body (λ (n) (str "lzb_" n))))
 		(theorem F pub lz_runKept () #"lz_hasRuntime (yod_prog (s_lz_lower_kept s_lz_run))" (blocks-in "lzt" (shared-blocks count)))
 		(theorem F pub lz_runLinux () #"lz_hasLinux (yod_prog (s_lz_lower_kept s_lz_run))" (blocks-in "lzt" platform-blocks))
-		(theorem F pub lz_runLen () #"list_len (s_lz_lower_kept s_lz_run) = sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))" 'lztLen)
+		(theorem F pub lz_runLen () #"list_len (s_lz_lower_kept s_lz_run) = lz_runtimeLen" 'lztLen)
 ))

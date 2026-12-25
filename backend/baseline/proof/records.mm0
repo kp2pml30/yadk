@@ -209,13 +209,12 @@ def blv_codeBlocks (O W C L D U V: class): wff = $ sx_ind (blv_codeBlocksRule O 
 --| 5. The whole. The header has the version 1, `N` blocks and the rank `R`. The output is an ELF, so all else is 0
 def blv_header (O N R: class): wff = $ (blv_word O mz mz u1 /\ (blv_word O mz u1 N /\ blv_word O mz u2 R)) /\
   (blv_word O mz (Tb1 u1) mz /\ (blv_word O mz u4 mz /\ (blv_word O mz (Tb1 u2) mz /\ (blv_word O mz (Tb0 (Tb1 u1)) mz /\ blv_word O mz (Tb1 (Tb1 u1)) mz)))) $;
---| `../../../frontend/lisp/lower/runtime.yair`: 69 blocks, of rank 1
-def blv_runtimeBlocks: class = $ Tb1 (Tb0 (Tb1 u8)) $;
-def blv_runtime (P: class): wff = $ (lz_hasRuntime P /\ lz_hasLinux P) /\ blv_row P mz blv_runtimeBlocks $;
---| `C` has a number for each block of `W`: all from 70 on that are below `N`, each for 1 block. The start of the program is 69
+--| `../../../frontend/lisp/lower/runtime.yair`, of rank 1
+def blv_runtime (P: class): wff = $ (lz_hasRuntime P /\ lz_hasLinux P) /\ blv_row P mz lz_runtimeBlocks $;
+--| `C` has a number for each block of `W`: all behind the start, `lz_runtimeBlocks`, that are below `N`, each for 1 block
 def blv_numbers (W C N: class) (.b .c .q .k: set): wff = $
   (A. b (E. q pr b q e. C <-> E. k pr b k e. W) /\ A. b A. q A. k (pr b q e. C /\ pr b k e. C -> q = k)) /\
-  (A. b A. c A. q (pr b q e. C /\ pr c q e. C -> b = c) /\ A. q (E. b pr b q e. C <-> paLT blv_runtimeBlocks q /\ paLT q N)) $;
+  (A. b A. c A. q (pr b q e. C /\ pr c q e. C -> b = c) /\ A. q (E. b pr b q e. C <-> paLT lz_runtimeBlocks q /\ paLT q N)) $;
 --| The `K` octets `O` are the program `P` of rank `R`
 def blv_spells (O K R P: class) (.n .t .h: set): wff = $ E. n E. t ((blv_header O n R /\ (blv_small n t /\ blv_row P mz n)) /\
   E. h ((R = mz /\ h = mz \/ R = u1 /\ h = blv_up) /\ blv_blocks O P h n (blv_at u40 mz) (blv_at K t))) $;
@@ -225,7 +224,7 @@ def blv_spellsLisp (O K W: class) (.n .t .p .s .y .c .l .u .v .w .x .b .d .k: se
   E. n E. t E. p E. s E. y E. c E. l E. u E. v E. w E. x E. b E. d (
     ((blv_header O n u2 /\ blv_small n t) /\ (blv_runtime p /\ blv_numbers W c n)) /\
     ((lz_namesOf y /\ (lz_slotsOf l /\ (blv_row l mz s /\ ~ paLT s u8))) /\ (pr mz b e. c /\ A. k (pr k mz e. d <-> E. x pr k x e. W))) /\
-    (blv_blocks O p blv_up blv_runtimeBlocks (blv_at u40 mz) u /\ blv_record O u (blv_put (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2))))) mz mz blv_runtimeBlocks mz mz s) mz v) /\
+    (blv_blocks O p blv_up lz_runtimeBlocks (blv_at u40 mz) u /\ blv_record O u (blv_put (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2))))) mz mz lz_runtimeBlocks mz mz s) mz v) /\
     ((blv_slots O y l s v w /\ blv_record O w (blv_put (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u2))))) mz mz b mz mz mz) mz x) /\ blv_codeBlocks O W c l d x (blv_at K t))) $;
 --| A program of any rank, and that the `N` octets at `I` in the memory `M` are its records
 def blv_bottom (P: class): class = $ pr mz P $;
