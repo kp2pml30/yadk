@@ -32,5 +32,5 @@
 				(λ (n) (case n ((45) "(lz_getBlock (wasip1_read u4 (Tb1 u2) u1))") ((49) "(lz_putBlock (wasip1_write u1 u2 (Tb1 u1)))") (else (str "lzb_" n))))))
 		(theorem F pub lz_wasip1RunKept () "lz_hasRuntime (yod_prog (s_lz_lower_kept s_lz_run_wasip1))" (blocks-in "lzu" (shared-blocks (length runtime-code))))
 		(theorem F pub lz_wasip1RunCalls () "lz_hasWasip1 (yod_prog (s_lz_lower_kept s_lz_run_wasip1))" (blocks-in "lzu" platform-blocks))
-		(theorem F pub lz_wasip1RunLen () "list_len (s_lz_lower_kept s_lz_run_wasip1) = sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))" 'lzuLen)
+		(theorem F pub lz_wasip1RunLen () "list_len (s_lz_lower_kept s_lz_run_wasip1) = lz_runtimeLen" 'lzuLen)
 ))
