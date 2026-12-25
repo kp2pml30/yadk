@@ -55,7 +55,9 @@
 
 		# -- What the whole program knows, a list for each kind: a constant is (NAME . N), a structure (NAME SIZE (FIELD OFFSET OCTETS) ...) with
 		# its start in the offsets, a macro (NAME ARGS TEMPLATE PLACE), a block (NAME . TYPES), a table (NAME BLOCK ...), a procedure (NAME
-		# OFFSET OCTETS RESULT) with the place of its frame
+		# OFFSET OCTETS RESULT) with the place of its frame, an open declaration (NAME KIND PLACE FORM), (NAME . FORM) in `last` with the last
+		# form that adds to it, an enum (NAME (MEMBER . PLACE) ...) in the order of the numbers. The member M of E is the constant E.M, the
+		# section T of the open structure S is the structure S.T; no name that a program gives has a dot, so there is no other one like it
 		(define (all-of kind) (λ (g) (get g kind '())))
 		(define (with g kind x) (put g kind (cons x (get g kind '()))))
 		(define constants-of (all-of 'constant))
@@ -64,6 +66,9 @@
 		(define heads-of (all-of 'head))
 		(define tables-of (all-of 'table))
 		(define procedures-of (all-of 'procedure))
+		(define opens-of (all-of 'open))
+		(define enums-of (all-of 'enum))
+		(define (dotted a b) (string->symbol (str a "." b)))
 
 		(define words '(let begin local items call return dispatch fill-table if when unless branch loop set jump jump-indirect linux_amd64_exit ref_new get field element size offset mask not int_not addr
 			invariant + - * << >> = != < > <= >=))
@@ -123,7 +128,10 @@
 				(cons '<< (λ (l) (and (= (count l) 2) (* (car l) (expt 2 (cadr l))))))
 				(cons '>> (λ (l) (and (= (count l) 2) (quotient (car l) (expt 2 (cadr l))))))))
 		(define (struct-of x at g)
-			(or (and (name? x) (assq (peel x) (structs-of g))) (complain (place-of x at) (str "no structure: " (strip x)))))
+			(or (and (name? x) (assq (peel x) (structs-of g)))
+				(let ((o (and (name? x) (assq (peel x) (opens-of g)))))
+					(complain (place-of x at)
+						(if (and o (eq? (cadr o) 'open-struct)) (str "a part of " (car o) " stands behind this") (str "no structure: " (strip x)))))))
 		# the name that has got a number in `opened-from`, as it stands in the macro
 		(define (written s)
 			(let loop ((l (reverse (string->list (symbol->string s)))) (digits? #f))
@@ -141,7 +149,7 @@
 					((symbol? d) (let ((c (and (not (hidden? d)) (assq d (constants-of g))))) (and c (cdr c))))
 					((not h) #f)
 					((eq? h 'size)
-						(lets ((s (car (operands x 1 at))) (t (and (name? s) (assq (peel s) (tables-of g))))) (if t (count (cdr t)) (cadr (struct-of s at g)))))
+						(lets ((s (car (operands x 1 at))) (t (and (name? s) (or (assq (peel s) (tables-of g)) (assq (peel s) (enums-of g)))))) (if t (count (cdr t)) (cadr (struct-of s at g)))))
 					((eq? h 'offset) (let ((as (operands x 2 at))) (cadr (field-of (struct-of (car as) at g) (cadr as) at))))
 					((assq h arithmetic) =>
 						(λ (f)
@@ -796,18 +804,125 @@
 
 		# -- Programs
 
+		(define (check-new name g at)
+			(if (find (λ (l) (assq name l)) (list (structs-of g) (tables-of g) (opens-of g)))
+				(complain at (str "2 enums, tables or structures are named " name))))
+		(define (shape x at why) (let ((d (peel x))) (if (and (pair? d) (not (= (count d) 2))) (complain (place-of x at) why))))
+		# the structure NAME with the fields FS from START on
+		(define (with-struct g name start fs at)
+			(let loop ((fs fs) (here start) (r '()))
+				(if (null? fs)
+					(with g 'struct (cons name (cons (- here start) (reverse r))))
+					(lets ((f (car fs)) (at (place-of f at)) (_ (shape f at "a field is NAME or (NAME OCTETS)")) (d (peel f)) (field (new-name (if (pair? d) (car d) f) at)) (n (if (pair? d) (number-here (cadr d) at g) 8)))
+						(if (assq field r) (complain at (str "2 fields are named " field)))
+						(if (= n 0) (complain at (str "the field " field " has no octets")))
+						(loop (cdr fs) (+ here n) (cons (list field here n) r))))))
 		(define (add-struct g x at)
-			(define (shape x at why) (let ((d (peel x))) (if (and (pair? d) (not (= (count d) 2))) (complain (place-of x at) why))))
 			(shape (cadr (peel x)) at "a structure is (struct NAME FIELD ...) or (struct (NAME START) FIELD ...)")
 			(lets ((as (cdr (peel x))) (d (peel (car as))) (name (new-name (if (pair? d) (car d) (car as)) at)) (start (if (pair? d) (number-here (cadr d) at g) 0)))
-				(if (or (assq name (structs-of g)) (assq name (tables-of g))) (complain at (str "2 tables or structures are named " name)))
-				(let loop ((fs (cdr as)) (here start) (r '()))
-					(if (null? fs)
-						(with g 'struct (cons name (cons (- here start) (reverse r))))
-						(lets ((f (car fs)) (at (place-of f at)) (_ (shape f at "a field is NAME or (NAME OCTETS)")) (d (peel f)) (field (new-name (if (pair? d) (car d) f) at)) (n (if (pair? d) (number-here (cadr d) at g) 8)))
-							(if (assq field r) (complain at (str "2 fields are named " field)))
-							(if (= n 0) (complain at (str "the field " field " has no octets")))
-							(loop (cdr fs) (+ here n) (cons (list field here n) r)))))))
+				(check-new name g at)
+				(with-struct g name start (cdr as) at)))
+
+		# -- Open declarations. The numbers of enums and the rows of tables are joined before the other forms are read, in which they are known
+		# everywhere. The sections of a structure get their offsets in the order of the text
+
+		(define (open-kind x) (let ((h (head x))) (and (memq h '(open-enum open-struct open-table)) h)))
+		(define (add-open g x)
+			(lets ((at (place-of x #f)) (as (operands x (if (eq? (head x) 'open-table) 2 1) at)) (name (new-name (car as) at)))
+				(check-new name g at)
+				(with g 'open (list name (head x) at x))))
+		# the open declaration to which X adds
+		(define (extended x g)
+			(let ((as (cdr (peel x))) (at (place-of x #f)))
+				(if (or (null? as) (null? (cdr as)) (not (name? (car as)))) (complain at "an extension is (extend NAME PART ...)"))
+				(or (assq (peel (car as)) (opens-of g)) (complain (place-of (car as) at) (str (peel (car as)) " is not open")))))
+
+		# whether X is made of numerals and names of G
+		(define (plain-number? x g)
+			(let ((d (peel x)))
+				(or (integer? d) (and (symbol? d) (assq d (constants-of g))) (and (assq (head x) arithmetic) (every (λ (a) (plain-number? a g)) (cdr d))))))
+		# (ENUM MEMBER NUMBER PLACE) of each member in the order of the text, NUMBER is #f if it isn't fixed
+		(define (members-of ds g)
+			(define (one e x at known)
+				(lets ((at (place-of x at)) (d (peel x)) (why "a member is NAME or (NAME NUMBER)"))
+					(if (null? d) (complain at why))
+					(shape x at why)
+					(if (and (pair? d) (not (plain-number? (cadr d) known))) (complain (place-of (cadr d) at) (str "not a number that is known here: " (strip (cadr d)))))
+					(list e (new-name (if (pair? d) (car d) x) at) (and (pair? d) (number-here (cadr d) at known)) at)))
+			(let loop ((ds ds) (known empty) (r '()))
+				(if (null? ds) (reverse r)
+					(lets ((x (car ds)) (h (head x)) (as (if h (cdr (peel x)) '())))
+						(cond
+							((and (eq? h 'define) (= (count as) 2) (name? (car as)) (plain-number? (cadr as) known))
+								(loop (cdr ds) (with known 'constant (cons (peel (car as)) (number-here (cadr as) (place-of x #f) known))) r))
+							((and (eq? h 'extend) (eq? (cadr (extended x g)) 'open-enum))
+								(loop (cdr ds) known (fold (λ (r m) (cons (one (peel (car as)) m (place-of x #f) known) r)) r (cdr as))))
+							(else (loop (cdr ds) known r)))))))
+		# those that aren't fixed get the numbers that are left, from 0 on
+		(define (add-enum g e ms)
+			(let ((n (count ms)))
+				(let loop ((ms ms) (names '()) (fixed '()))
+					(if (pair? ms)
+						(lets ((m (cdr (car ms))) (name (car m)) (k (cadr m)) (at (caddr m)))
+							(cond
+								((memq name names) (complain at (str "2 members of " e " are named " name)))
+								((and k (>= k n)) (complain at (str name " has the number " k ", but " e " has only " n " members")))
+								((and k (memv k fixed)) (complain at (str "2 members of " e " have the number " k))))
+							(loop (cdr ms) (cons name names) (if k (cons k fixed) fixed)))))
+				(let loop ((i 0) (free (filter (λ (m) (not (caddr m))) ms)) (g g) (r '()))
+					(if (= i n) (with g 'enum (cons e (reverse r)))
+						(lets ((there (find (λ (m) (equal? (caddr m) i)) ms)) (m (or there (car free))))
+							(loop (+ i 1) (if there free (cdr free)) (with g 'constant (cons (dotted e (cadr m)) i)) (cons (cons (cadr m) (cadddr m)) r)))))))
+		(define (add-rows g o ds)
+			(lets ((name (car o)) (at (caddr o)) (x (caddr (peel (cadddr o)))) (e (and (name? x) (assq (peel x) (enums-of g))))
+					(rows
+						(foldr
+							(λ (x r)
+								(if (and (eq? (head x) 'extend) (eq? (car (extended x g)) name))
+									(foldr (λ (p r) (cons (put-at (place-of p (place-of x #f)) (peel p)) r)) r (cddr (peel x)))
+									r))
+							'() ds)))
+				(if (not e) (complain (place-of x at) (str "no open enum: " (strip x))))
+				(let loop ((rows rows) (r '()))
+					(if (pair? rows)
+						(lets ((d (peel (car rows))) (at (place-of (car rows) at)))
+							(if (not (and (pair? d) (= (count d) 2) (every name? d))) (complain at "a row is (MEMBER BLOCK)"))
+							(let ((m (peel (car d))))
+								(if (not (assq m (cdr e))) (complain at (str "the enum " (car e) " has no member " m)))
+								(if (assq m r) (complain at (str "2 rows for " m)))
+								(loop (cdr rows) (cons (cons m (put-at at (peel (cadr d)))) r))))
+						(let ((bs (map (λ (m) (let ((b (assq (car m) r))) (if b (cdr b) (complain (cdr m) (str "the table " name " has no row for " (car m)))))) (cdr e))))
+							(if (null? bs) (complain at (str "the table " name " is empty")))
+							(with (with g 'table (cons name (map peel bs))) 'places (list name bs)))))))
+		(define (joined ds)
+			(lets ((g (fold add-open empty (filter open-kind ds)))
+					(tables (reverse (filter (λ (o) (eq? (cadr o) 'open-table)) (opens-of g))))
+					(enums (reverse (filter (λ (o) (eq? (cadr o) 'open-enum)) (opens-of g))))
+					(ms (members-of ds g))
+					(g (fold (λ (g e) (add-enum g (car e) (filter (λ (m) (eq? (car m) (car e))) ms))) g enums))
+					(g (fold (λ (g t) (add-rows g t ds)) g tables)))
+				(fold (λ (g x) (with g 'last (cons (car (extended x g)) x))) g (filter (λ (x) (eq? (head x) 'extend)) ds))))
+
+		(define (sections-of g name) (let ((l (assq name (get g 'sections '())))) (if l (cdr l) '())))
+		(define (eighths n) (* 8 (quotient (+ n 7) 8)))
+		(define (end-of-sections l) (if (null? l) 0 (eighths (+ (cadr (car l)) (caddr (car l))))))
+		# the last form that belongs to a structure makes the whole one, whose fields are its sections
+		(define (whole g name x)
+			(let ((l (sections-of g name)) (last (assq name (get g 'last '()))))
+				(if (eq? x (if last (cdr last) x)) (with g 'struct (cons name (cons (end-of-sections l) (reverse l)))) g)))
+		# each section starts at a multiple of 8
+		(define (add-sections g name x at)
+			(whole
+				(fold
+					(λ (g s)
+						(lets ((at (place-of s at)) (d (peel s)) (l (sections-of g name)))
+							(if (not (and (pair? d) (pair? (cdr d)))) (complain at "a section is (NAME FIELD ...)"))
+							(lets ((section (new-name (car d) at)) (_ (if (assq section l) (complain at (str "2 sections of " name " are named " section))))
+									(start (end-of-sections l)) (g (with-struct g (dotted name section) start (cdr d) at)))
+								(with g 'sections (cons name (cons (list section start (cadr (car (structs-of g)))) l))))))
+					g (cddr (peel x)))
+				name x))
+
 		(define (add-macro g x at)
 			(lets ((as (operands x 2 at)) (h (peel (car as))))
 				(if (not (and (pair? h) (every name? h))) (complain at "a macro is (macro (NAME ARG ...) TEMPLATE)"))
@@ -843,7 +958,7 @@
 									(cons (number-here (car d) at g) (put-at at (cadr d)))))
 							(cdr as))))
 				(if (null? es) (complain at (str "the table " name " is empty")))
-				(if (or (assq name (tables-of g)) (assq name (structs-of g))) (complain at (str "2 tables or structures are named " name)))
+				(check-new name g at)
 				(let loop ((n 0) (es es) (r '()))
 					(if (null? es)
 						(let ((bs (reverse r))) (with (with g 'table (cons name (map peel bs))) 'places (list name bs)))
@@ -875,18 +990,25 @@
 					((procedure)
 						(let ((as (cdr (peel x))))
 							(if (< (count as) 4) (complain at "a procedure is (procedure NAME (STRUCT FIELD) RESULT (PARAM ...) ITEM ...)"))
-							(lets ((place (peel (cadr as))) (result (if (eq? (peel (caddr as)) 'none) #f (type-here (caddr as) at))) (g (add-head g (car as) (cadddr as) at)) (ps (params-of (cadddr as) at)))
-								(if (not (and (pair? place) (= (count place) 2))) (complain (place-of (cadr as) at) "the place of a frame is (STRUCT FIELD)"))
-								(if (not (and (pair? ps) (equal? (cdr (car ps)) (bits 64)))) (complain at "the 1st parameter of a procedure is the address of its structure"))
-								(let ((f (field-of (struct-of (car place) at g) (cadr place) at)))
-									(for-each
-										(λ (p)
-											(if (and (equal? (cadr p) (cadr f)) (eq? (list-ref p 4) (peel (car place))))
-												(complain (place-of (cadr as) at) (str "the procedure " (car p) " has its frame in the same field"))))
-										(procedures-of g))
-									(with g 'procedure (list (peel (car as)) (cadr f) (caddr f) result (peel (car place)) at))))))
+							(add-head g (car as) (cadddr as) at)))
 					((code-table) (add-table g x at))
+					((open-enum open-table) g)
+					((open-struct) (whole g (strip (cadr (peel x))) x))
+					((extend) (let ((o (extended x g))) (if (eq? (cadr o) 'open-struct) (add-sections g (car o) x at) g)))
 					(else (complain at (str "no form of a program: " h))))))
+		# a procedure may stand in front of the structure with its frame
+		(define (add-procedure g x)
+			(lets ((as (cdr (peel x))) (at (place-of x #f)) (place (peel (cadr as))) (result (if (eq? (peel (caddr as)) 'none) #f (type-here (caddr as) at))) (ps (params-of (cadddr as) at)))
+				(if (not (and (pair? place) (= (count place) 2))) (complain (place-of (cadr as) at) "the place of a frame is (STRUCT FIELD)"))
+				(if (not (and (pair? ps) (equal? (cdr (car ps)) (bits 64)))) (complain at "the 1st parameter of a procedure is the address of its structure"))
+				(let ((f (field-of (struct-of (car place) at g) (cadr place) at)))
+					(if (assq (peel (car place)) (opens-of g)) (complain (place-of (cadr as) at) "the frame has to be a field of a section"))
+					(for-each
+						(λ (p)
+							(if (and (equal? (cadr p) (cadr f)) (eq? (list-ref p 4) (peel (car place))))
+								(complain (place-of (cadr as) at) (str "the procedure " (car p) " has its frame in the same field"))))
+						(procedures-of g))
+					(with g 'procedure (list (peel (car as)) (cadr f) (caddr f) result (peel (car place)) at)))))
 
 		(define (append-all ls) (foldr append '() ls))
 		(define-record-type output (output-of blocks notes) output? (blocks blocks-of) (notes notes-of))
@@ -945,11 +1067,16 @@
 								((memq (car todo) seen) (loop (cdr todo) seen))
 								(else (loop (append (cdr (assq (car todo) edges)) (cdr todo)) (cons (car todo) seen))))))
 					(reverse (procedures-of g)))))
+		(define (enum-note e) (cons 'enum (cons (car e) (zip (λ (m n) (list (car m) n)) (cdr e) (iota 0 1 (count (cdr e)))))))
+		(define (table-note o g)
+			(let ((e (peel (caddr (peel (cadddr o))))))
+				(cons 'table (cons (car o) (cons e (zip (λ (m b) (list (car m) b)) (cdr (assq e (enums-of g))) (cdr (assq (car o) (tables-of g)))))))))
 		# the blocks of the program DS, each before those that are made of it, and what is known of its forms:
+		# (enum NAME (MEMBER NUMBER) ...), (table NAME ENUM (MEMBER BLOCK) ...) for an open one, (block NAME NUMBER) with its place in the output,
 		# (struct NAME SIZE (FIELD OFFSET OCTETS) ...), (loop NAME ((VALUE . TYPE) ...) INVARIANT), (procedure NAME OFFSET OCTETS RESULT STRUCT),
 		# (dispatch BLOCK TABLE), (lowering NAME RANK MOST COUNTS) with the number of pushes of each arm
 		(define (expand-program ds)
-			(lets ((g (fold add empty ds)) (_ (check-macros (macros-of g))) (_ (check-sets g)) (_ (for-each (λ (t) (check-table g t)) (tables-of g)))
+			(lets ((g (fold add (joined ds) ds)) (g (fold add-procedure g (filter (λ (x) (eq? (head x) 'procedure)) ds))) (_ (check-macros (macros-of g))) (_ (check-sets g)) (_ (for-each (λ (t) (check-table g t)) (tables-of g)))
 					(rs (filter self (map (λ (x) (expand-form g x)) ds))) (blocks (append-all (map car rs))))
 				(let loop ((bs blocks) (names '()))
 					(if (pair? bs)
@@ -959,5 +1086,11 @@
 				(check-calls g rs)
 				(check-frames g (append-all (map cadr rs)))
 				(output-of blocks
-					(append (map (λ (s) (cons 'struct s)) (reverse (structs-of g)))
-						(append (map (λ (p) (list 'procedure (car p) (cadr p) (caddr p) (or (cadddr p) 'none) (list-ref p 4))) (reverse (procedures-of g))) (filter (λ (n) (not (eq? (car n) 'call))) (append-all (map cadr rs))))))))))
+					(append-all
+						(list
+							(map enum-note (reverse (enums-of g)))
+							(map (λ (s) (cons 'struct s)) (reverse (structs-of g)))
+							(map (λ (o) (table-note o g)) (reverse (filter (λ (o) (eq? (cadr o) 'open-table)) (opens-of g))))
+							(map (λ (p) (list 'procedure (car p) (cadr p) (caddr p) (or (cadddr p) 'none) (list-ref p 4))) (reverse (procedures-of g)))
+							(filter (λ (n) (not (eq? (car n) 'call))) (append-all (map cadr rs)))
+							(zip (λ (b i) (list 'block (block-name b) i)) blocks (iota 0 1 (count blocks))))))))))

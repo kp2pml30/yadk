@@ -1,0 +1,14 @@
+# A loop over a stack of items: the loop is in core.myair, int.myair and list.myair add ops, state and rows. This file stands in front of
+# all that it uses. Exits with 0, or with the number of the first check that fails
+(dialect int)
+(dialect mem_raw)
+(dialect code_ptr)
+(dialect linux_amd64)
+
+(block start ()
+	(let a (linux_amd64_mmap (size state)))
+	(fill-table rows (field a state.core table))
+	(call push (a op.end 0))
+	(call push (a op.twice 5))
+	(call push (a op.number 1))
+	(jump next (a)))

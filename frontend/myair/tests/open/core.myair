@@ -1,0 +1,42 @@
+# The loop, and what is open. An item is an op of a component and its value
+(open-enum op)
+(open-table rows op)
+(open-struct state)
+# nothing adds to these
+(open-enum no-op)
+(open-struct no-state)
+(extend op (end 0))
+(extend rows (end row-end))
+(struct item op value)
+(extend state (core depth (frame 48) (table (* 8 (size rows))) (items (* 32 (size item)))))
+
+(macro (check n x) (unless x (linux_amd64_exit n)))
+(macro (top a) (element (field a state.core items) item (get a state.core depth)))
+(macro (push-item a o v)
+	(begin
+		(let p (top a))
+		(set p item op o)
+		(set p item value v)
+		(set a state.core depth (+ (get a state.core depth) 1))))
+
+(block next (a)
+	(set a state.core depth (- (get a state.core depth) 1))
+	(let p (top a))
+	(dispatch rows (field a state.core table) (get p item op) (a (get p item value))))
+(procedure push (state.core frame) none (a o v)
+	(local (push-item a o v))
+	(return))
+
+# 1, then 5 + 100 + 5
+(block row-end (a v)
+	(check 1 (= (get a state.core depth) 0))
+	(check 2 (= (get a state.int total) 111))
+	(check 3 (= (get a state.int seen) 1))
+	(check 4 (= (get a state.list last) 5))
+	(check 5 (= (get a state.list count) 1))
+	(check 6 (= (size op) 4))
+	(check 7 (= op.add 3))
+	(check 8 (= (field a state int) (field a state.int total)))
+	(check 9 (= (mask 3 (offset state list)) 0))
+	(check 10 (= (+ a (size no-op) (size no-state)) a))
+	(linux_amd64_exit 0))

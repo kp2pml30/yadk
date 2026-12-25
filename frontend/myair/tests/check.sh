@@ -50,4 +50,49 @@ expand frontend/myair/tests/arena.myair frontend/myair/tests/machine.myair >"$di
 chmod +x "$dir/machine"
 "$dir/machine" || fail "the check $? of machine.myair fails"
 expand --notes frontend/myair/tests/arena.myair frontend/myair/tests/machine.myair | grep "^(lowering" | cmp - <(printf "(lowering double 1 3 (3))\n(lowering triple 2 6 (2 0 6))\n")
+
+# the parts of open declarations, with the files in 3 orders, each with its own numbers
+open() {
+	local files=("${@/#/frontend/myair/tests/open/}")
+	expand "${files[@]/%/.myair}" >"$dir/open.yair"
+	"$lisp" -I elab -I . cmd/yc.scm "$dir/open.yair" "$dir/open"
+	chmod +x "$dir/open"
+	"$dir/open" || fail "the check $? of $* fails"
+	expand --notes "${files[@]/%/.myair}" >"$dir/notes"
+	grep -E "^\((enum op|table|struct state|block (start|next|row-end) )" "$dir/notes" >"$dir/numbers"
+	diff - "$dir/numbers" || fail "other numbers of $*"
+}
+open start core int list <<-'END'
+	(enum op (end 0) (number 1) (twice 2) (add 3))
+	(struct state.core 600 (depth 0 8) (frame 8 48) (table 56 32) (items 88 512))
+	(struct state.int 9 (total 600 8) (seen 608 1))
+	(struct state.list 64 (last 616 1) (pad 617 7) (count 624 8) (frame 632 48))
+	(struct state 680 (core 0 600) (int 600 9) (list 616 64))
+	(table rows op (end row-end) (number row-number) (twice row-twice) (add row-add))
+	(block start 0)
+	(block next 4)
+	(block row-end 6)
+END
+open start core list int <<-'END'
+	(enum op (end 0) (twice 1) (number 2) (add 3))
+	(struct state.core 600 (depth 0 8) (frame 8 48) (table 56 32) (items 88 512))
+	(struct state.list 64 (last 600 1) (pad 601 7) (count 608 8) (frame 616 48))
+	(struct state.int 9 (total 664 8) (seen 672 1))
+	(struct state 680 (core 0 600) (list 600 64) (int 664 9))
+	(table rows op (end row-end) (twice row-twice) (number row-number) (add row-add))
+	(block start 0)
+	(block next 4)
+	(block row-end 6)
+END
+open start list int core <<-'END'
+	(enum op (end 0) (twice 1) (number 2) (add 3))
+	(struct state.list 64 (last 0 1) (pad 1 7) (count 8 8) (frame 16 48))
+	(struct state.int 9 (total 64 8) (seen 72 1))
+	(struct state.core 600 (depth 80 8) (frame 88 48) (table 136 32) (items 168 512))
+	(struct state 680 (list 0 64) (int 64 9) (core 80 600))
+	(table rows op (end row-end) (twice row-twice) (number row-number) (add row-add))
+	(block start 0)
+	(block next 12)
+	(block row-end 14)
+END
 echo "myair: programs as ELFs: OK"

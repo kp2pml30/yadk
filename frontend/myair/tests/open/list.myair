@@ -1,0 +1,15 @@
+# An op that becomes ops of int.myair. The procedure stands in front of the part with its frame
+(procedure note (state.list frame) none (a v)
+	(set a state.list last (int_trunc 8 v))
+	(set a state.list count (+ (get a state.list count) 1))
+	(return))
+(block row-twice (a v)
+	(call note (a v))
+	(call push (a op.number v))
+	(call push (a op.add 0))
+	(call push (a op.number v))
+	(jump next (a)))
+
+(extend state (list (last 1) (pad 7) count (frame 48)))
+(extend rows (twice row-twice))
+(extend op twice)

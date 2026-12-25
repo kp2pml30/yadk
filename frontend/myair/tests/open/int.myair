@@ -1,0 +1,12 @@
+# Numbers and their sum; the number of `add` is fixed
+(extend op number (add 3))
+(extend rows (add row-add) (number row-number))
+(extend state (int total (seen 1)))
+
+(block row-number (a v)
+	(set a state.int total (+ (get a state.int total) v))
+	(set a state.int seen 1)
+	(jump next (a)))
+(block row-add (a v)
+	(set a state.int total (+ (get a state.int total) 100))
+	(jump next (a)))
