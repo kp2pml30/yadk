@@ -89,21 +89,31 @@
 		# --What is apart from a place, from all places
 		(theorem F blk_spanIs ((X Y class) (u v set)) "pr u v e. blm_span X Y -> u = X /\\ v = Y"
 			(named '(Lsyl (!! eex a (!! eex b (iand (mEqTrd (opsSym anll) anrl) (mEqTrd (opsSym anlr) anrr)))) (!! xRelE a b xSetS xSetS))))
-		(theorem F blk_clear ((B X Y class)) #"~ paLT B Y \/ ~ paLT X (pAdd B u8) -> blm_clear B (blm_span X Y)"
+		(define apart-span
 			(let ((is '(Lsyl blk_spanIs anr)))
 				(named `(!! iald u (!! iald v (exp (mpbird (oreqd (noteqd ,(congr 'congr_paLT same (snd is))) (noteqd ,(congr 'congr_paLT (fst is) same))) anl)))))))
+		(theorem F blk_clear ((B X Y class)) #"~ paLT B Y \/ ~ paLT X (pAdd B u8) -> blm_clear B (blm_span X Y)"
+			apart-span)
+		(theorem F blk_free ((B X Y class)) #"~ paLT B Y \/ ~ paLT X (pAdd B u1) -> blm_free B (blm_span X Y)" apart-span)
 		(theorem F blk_logWord ((A C I O class)) #"blk_behind A C /\ (pNat I /\ pNat O) -> pNat (pAdd (blu_at C I) O) /\ blm_clear (pAdd (blu_at C I) O) (blk_table A)"
 			`(Lmpd (Lsyl blk_logUp (iand Lid (La1i ,arena-is))) (exp (iand anrl (Lsyl blk_clear (orld anrr))))))
 		(theorem F blk_inTable ((A N class)) #"pNat A /\ blk_isName N -> ~ paLT (blk_name A N) (pAdd A blf_places) /\ ~ paLT (pAdd A blf_known) (pAdd (blk_name A N) blc_size_place)"
 			`(Lsyl blk_nameIn1 (iand (iand (iand anl anrl) anrr) (La1i (iani ,table-is ,(bkM-nat names))))))
 		(theorem F blk_less1 ((B Y W class)) #"(((pNat B /\ pNat Y) /\ pNat W) /\ ~ paLT Y W) /\ ~ paLT B Y -> ~ paLT B W" (proof (by lia :cert ((0 1) (1 1)))))
 		(theorem F blk_less2 ((B X V class)) #"(((pNat B /\ pNat X) /\ pNat V) /\ ~ paLT V X) /\ ~ paLT X (pAdd B u8) -> ~ paLT V (pAdd B u8)" (proof (by lia :cert ((1 1) (0 1)))))
-		(theorem F blk_less ((B X Y V W class)) #"((pNat B /\ (pNat X /\ pNat Y)) /\ (pNat V /\ pNat W)) /\ ((~ paLT V X /\ ~ paLT Y W) /\ (~ paLT B Y \/ ~ paLT X (pAdd B u8))) -> ~ paLT B W \/ ~ paLT V (pAdd B u8)"
+		(theorem F blk_less3 ((B X V class)) #"(((pNat B /\ pNat X) /\ pNat V) /\ ~ paLT V X) /\ ~ paLT X (pAdd B u1) -> ~ paLT V (pAdd B u1)" (proof (by lia :cert ((1 1) (0 1)))))
+		(define (less-span under)
 			`(Lmpd ,(on 'anr 'anr) (eord
 				(exp (orld (Lsyl blk_less1 (iand (iand (iand (iand ,(on 'anl 'anl 'anl 'anl) ,(on 'anl 'anl 'anl 'anr 'anr)) ,(on 'anl 'anl 'anr 'anr)) ,(on 'anl 'anr 'anl 'anr)) anr))))
-				(exp (orrd (Lsyl blk_less2 (iand (iand (iand (iand ,(on 'anl 'anl 'anl 'anl) ,(on 'anl 'anl 'anl 'anr 'anl)) ,(on 'anl 'anl 'anr 'anl)) ,(on 'anl 'anr 'anl 'anl)) anr)))))))
-		(theorem F blk_clearAt ((B S U V class) (hU "xSet U") (hV "xSet V")) #"blm_clear B S /\ pr U V e. S -> ~ paLT B V \/ ~ paLT U (pAdd B u8)"
-			(of-names '((u hU) (v hV)) '(imp (and (blm_clear B S) (wcel (pr u v) S)) (or (not (paLT B v)) (not (paLT u (pAdd B (u8)))))) '(imp (Lsyl (!! eal v) (!! eal u)))))
+				(exp (orrd (Lsyl ,under (iand (iand (iand (iand ,(on 'anl 'anl 'anl 'anl) ,(on 'anl 'anl 'anl 'anr 'anl)) ,(on 'anl 'anl 'anr 'anl)) ,(on 'anl 'anr 'anl 'anl)) anr)))))))
+		(theorem F blk_less ((B X Y V W class)) #"((pNat B /\ (pNat X /\ pNat Y)) /\ (pNat V /\ pNat W)) /\ ((~ paLT V X /\ ~ paLT Y W) /\ (~ paLT B Y \/ ~ paLT X (pAdd B u8))) -> ~ paLT B W \/ ~ paLT V (pAdd B u8)"
+			(less-span 'blk_less2))
+		(theorem F blk_lessOctet ((B X Y V W class)) #"((pNat B /\ (pNat X /\ pNat Y)) /\ (pNat V /\ pNat W)) /\ ((~ paLT V X /\ ~ paLT Y W) /\ (~ paLT B Y \/ ~ paLT X (pAdd B u1))) -> ~ paLT B W \/ ~ paLT V (pAdd B u1)"
+			(less-span 'blk_less3))
+		(define (at-span clear n)
+			(of-names '((u hU) (v hV)) `(imp (and (,clear B S) (wcel (pr u v) S)) (or (not (paLT B v)) (not (paLT u (pAdd B ,n))))) '(imp (Lsyl (!! eal v) (!! eal u)))))
+		(theorem F blk_clearAt ((B S U V class) (hU "xSet U") (hV "xSet V")) #"blm_clear B S /\ pr U V e. S -> ~ paLT B V \/ ~ paLT U (pAdd B u8)" (at-span 'blm_clear '(u8)))
+		(theorem F blk_freeAt ((B S U V class) (hU "xSet U") (hV "xSet V")) #"blm_free B S /\ pr U V e. S -> ~ paLT B V \/ ~ paLT U (pAdd B u1)" (at-span 'blm_free '(u1)))
 		# what changes only the octets from V to W changes only those from X to Y
 		(theorem F blk_sameMore ((X Y V W M N class) (hX "xSet X") (hY "xSet Y"))
 			#"((pNat X /\ pNat Y) /\ (pNat V /\ pNat W)) /\ (~ paLT V X /\ ~ paLT Y W) -> blm_same (blm_span V W) M N -> blm_same (blm_span X Y) M N"
@@ -112,7 +122,11 @@
 					(iand anrl (Lsyl blk_clear (Lsyl blk_less (iand (iand (iand anrl ,(on 'anl 'anl 'anl 'anl)) ,(on 'anl 'anl 'anl 'anr))
 						(iand ,(on 'anl 'anl 'anr) (Lsyl (blk_clearAt hX hY) (iand anrr (La1i (blm_spanHas hX hY)))))))))
 					(Lsyl (!! eal x) (Lsyl (!! eal b) ,(on 'anl 'anr 'anl)))))))
-				(Lsyl anr anr)))))
+				(iand (Lsyl (Lsyl anl anr) anr)
+					(!! iald b (!! iald x (exp (Lmpd
+						(iand anrl (Lsyl blk_free (Lsyl blk_lessOctet (iand (iand (iand anrl ,(on 'anl 'anl 'anl 'anl)) ,(on 'anl 'anl 'anl 'anr))
+							(iand ,(on 'anl 'anl 'anr) (Lsyl (blk_freeAt hX hY) (iand anrr (La1i (blm_spanHas hX hY)))))))))
+						(Lsyl (!! eal x) (Lsyl (!! eal b) ,(on 'anl 'anr 'anr 'anr))))))))))))
 		(theorem F blk_sameWords ((S M N Q X Y class) (hQ "xSet Q") (hX "xSet X") (hY "xSet Y"))
 			#"blm_same S M N /\ (pNat Q /\ (blm_clear Q S /\ blm_clear (pAdd Q u8) S)) -> bla_words M Q X Y -> bla_words N Q X Y"
 			`(exp (iand

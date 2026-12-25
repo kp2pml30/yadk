@@ -89,16 +89,19 @@
 					(exp (orrd (Lsyl blm_offFar2 (iand (iand ,(q 'anl) ,(r 'anl)) (iand anr (iand ,(r 'anr 'anl) ,(q 'anr 'anr))))))))))))
 
 		# --What a part of the compiler does to the memory, kept through a store
-		(def F blm_sub ((S Q class) (dummy b set)) wff #"A. b (blm_clear b S -> pNat b -> blm_off b Q)")
+		(def F blm_sub ((S Q class) (dummy b set)) wff #"A. b (blm_clear b S -> pNat b -> blm_off b Q) /\ A. b (blm_free b S -> pNat b -> blm_beside b Q)")
 		(theorem F blm_meetUp ((X Y Q B class)) #"(((pNat X /\ pNat Y) /\ pNat Q) /\ pNat B) /\ (~ paLT Y (pAdd Q u8) /\ ~ paLT B Y) -> ~ paLT B (pAdd Q u8)" (proof (by lia :cert ((0 1) (1 1)))))
 		(theorem F blm_meetDown ((X Y Q B class)) #"(((pNat X /\ pNat Y) /\ pNat Q) /\ pNat B) /\ (~ paLT Q X /\ ~ paLT X (pAdd B u8)) -> ~ paLT Q (pAdd B u8)" (proof (by lia :cert ((1 1) (0 1)))))
-		(theorem F blm_meet ((X Y Q B class)) #"(blm_in X Y Q /\ pNat B) /\ (~ paLT B Y \/ ~ paLT X (pAdd B u8)) -> blm_off B Q"
+		(theorem F blm_meetDown1 ((X Y Q B class)) #"(((pNat X /\ pNat Y) /\ pNat Q) /\ pNat B) /\ (~ paLT Q X /\ ~ paLT X (pAdd B u1)) -> ~ paLT Q (pAdd B u1)" (proof (by lia :cert ((1 1) (0 1)))))
+		(define (meet down)
 			(let ((way (λ (lemma or end) `(exp (,or (Lsyl ,lemma (iand (iand ,(pth 'anl 'anl 'anl 'anl) ,(pth 'anl 'anl 'anr)) (iand ,(pth 'anl 'anl 'anl 'anr end) anr))))))))
-				`(Lmpd anr (eord ,(way 'blm_meetUp 'orld 'anr) ,(way 'blm_meetDown 'orrd 'anl)))))
+				`(Lmpd anr (eord ,(way 'blm_meetUp 'orld 'anr) ,(way down 'orrd 'anl)))))
+		(theorem F blm_meet ((X Y Q B class)) #"(blm_in X Y Q /\ pNat B) /\ (~ paLT B Y \/ ~ paLT X (pAdd B u8)) -> blm_off B Q" (meet 'blm_meetDown))
+		(theorem F blm_meet1 ((X Y Q B class)) #"(blm_in X Y Q /\ pNat B) /\ (~ paLT B Y \/ ~ paLT X (pAdd B u1)) -> blm_beside B Q" (meet 'blm_meetDown1))
 		(define F (congr-lemmas F '((blm_in 3 #t) (blm_clear 2 #t) (blm_same 3 #t))))
 		(theorem F blm_subAt1 ((S Q class) (bound x y b set)) #"pr x y e. S /\ blm_in x y Q -> blm_sub S Q"
-			'(!! iald b (exp (exp (Lsyl blm_meet (iand (iand (Lsyl anr anll) anr)
-				(Lmpd (Lsyl anl anll) (Lsyl (!! eal y) (Lsyl (!! eal x) anlr)))))))))
+			(let ((all (λ (lemma) `(!! iald b (exp (exp (Lsyl ,lemma (iand (iand (Lsyl anr anll) anr) (Lmpd (Lsyl anl anll) (Lsyl (!! eal y) (Lsyl (!! eal x) anlr)))))))))))
+				`(iand ,(all 'blm_meet) ,(all 'blm_meet1))))
 		(theorem F pub blm_subAt ((S Q X Y class) (hX "xSet X") (hY "xSet Y")) #"pr X Y e. S /\ blm_in X Y Q -> blm_sub S Q"
 			(of-names '((x hX) (y hY)) '(imp (and (wcel (pr x y) S) (blm_in x y Q)) (blm_sub S Q)) '(!! blm_subAt1 x y b)))
 		(theorem F pub blm_spanHas ((X Y class) (hX "xSet X") (hY "xSet Y")) "pr X Y e. blm_span X Y"
@@ -107,18 +110,23 @@
 		(define (part-in or) (named `(ax_mp h (Lsyl (bi2i (!! df_clel z)) (Lsyl (!! eximi z (iand anl (Lsyl blm_andAt (,or anr)))) (bi1i (!! df_clel z)))))))
 		(theorem F pub blm_andLeft ((S T A class) (h "A e. S")) "A e. blm_and S T" (part-in 'orld))
 		(theorem F pub blm_andRight ((S T A class) (h "A e. T")) "A e. blm_and S T" (part-in 'orrd))
-		(theorem F pub blm_same0 ((S M class)) "T. -> blm_same S M M" (named '(iand (!! iald b (!! iald x (La1i (exp anr)))) (!! iald b (!! iald l (La1i Lid))))))
+		(theorem F pub blm_same0 ((S M class)) "T. -> blm_same S M M" (named '(iand (!! iald b (!! iald x (La1i (exp anr)))) (iand (!! iald b (!! iald l (La1i Lid))) (!! iald b (!! iald x (La1i (exp anr))))))))
 		(define (same-load p) `(Lsyl (!! eal x) (Lsyl (!! eal b) (Lsyl anl ,p))))
-		(define (same-read p) `(Lsyl (!! eal l) (Lsyl (!! eal b) (Lsyl anr ,p))))
+		(define (same-read p) `(Lsyl (!! eal l) (Lsyl (!! eal b) (Lsyl anl (Lsyl anr ,p)))))
+		(define (same-octet p) `(Lsyl (!! eal x) (Lsyl (!! eal b) (Lsyl anr (Lsyl anr ,p)))))
 		(theorem F pub blm_samePut ((S M N Q V class)) #"blm_same S M N /\ blm_sub S Q -> blm_same S M (blm_put N Q V)"
 			(named `(iand
 				(!! iald b (!! iald x (exp (syld (Lmpd anr ,(same-load 'anll))
-					(Lsyl blm_putKeep (iand anrl (Lmpd anrl (Lmpd anrr (Lsyl (!! eal b) anlr)))))))))
-				(!! iald b (!! iald l (syld ,(same-read 'anl) (La1i blm_putRead)))))))
+					(Lsyl blm_putKeep (iand anrl (Lmpd anrl (Lmpd anrr (Lsyl (!! eal b) (Lsyl anl anlr))))))))))
+				(iand (!! iald b (!! iald l (syld ,(same-read 'anl) (La1i blm_putRead))))
+					(!! iald b (!! iald x (exp (syld (Lmpd anr ,(same-octet 'anll))
+						(Lsyl blm_putOctet (iand anrl (Lmpd anrl (Lmpd anrr (Lsyl (!! eal b) (Lsyl anr anlr))))))))))))))
 		(theorem F blm_sameLoad1 ((S M N class) (bound b x set)) #"blm_same S M N /\ (pNat b /\ blm_clear b S) -> mem_raw_loadRel M b u8 x -> mem_raw_loadRel N b u8 x"
 			(named `(Lmpd anr ,(same-load 'anl))))
 		(theorem F pub blm_sameLoad ((S M N B X class) (hB "xSet B") (hX "xSet X")) #"blm_same S M N /\ (pNat B /\ blm_clear B S) -> mem_raw_loadRel M B u8 X -> mem_raw_loadRel N B u8 X"
 			(of-names '((b hB) (x hX)) '(imp (and (blm_same S M N) (and (pNat b) (blm_clear b S))) (imp (mem_raw_loadRel M b (u8) x) (mem_raw_loadRel N b (u8) x))) '(!! blm_sameLoad1 b x)))
+		(theorem F blm_sameOctet ((S M N class) (bound b x set)) #"blm_same S M N /\ (pNat b /\ blm_free b S) -> bytes_at M b x -> bytes_at N b x"
+			(named `(Lmpd anr ,(same-octet 'anl))))
 		(theorem F blm_sameRead1 ((S M N class) (bound b l set)) "blm_same S M N -> mem_raw_readable M b l -> mem_raw_readable N b l" (named (same-read 'Lid)))
 		(theorem F pub blm_sameRead ((S M N B K class) (hB "xSet B") (hK "xSet K")) "blm_same S M N -> mem_raw_readable M B K -> mem_raw_readable N B K"
 			(of-names '((b hB) (l hK)) '(imp (blm_same S M N) (imp (mem_raw_readable M b l) (mem_raw_readable N b l))) '(!! blm_sameRead1 b l)))
@@ -126,7 +134,8 @@
 			'(iand (Lsyl anl anr) (sylc (blm_sameRead hB hK) anl (Lsyl anr anr))))
 		(theorem F blm_sameThen1 ((S M N O class) (bound b x l set)) #"blm_same S M N /\ blm_same S N O -> blm_same S M O"
 			`(iand (!! iald b (!! iald x (exp (syld (Lsyl (!! blm_sameLoad1 b x) (iand anll anr)) (Lsyl (!! blm_sameLoad1 b x) (iand anlr anr))))))
-				(!! iald b (!! iald l (syld (Lsyl (!! blm_sameRead1 b l) anl) (Lsyl (!! blm_sameRead1 b l) anr))))))
+				(iand (!! iald b (!! iald l (syld (Lsyl (!! blm_sameRead1 b l) anl) (Lsyl (!! blm_sameRead1 b l) anr))))
+					(!! iald b (!! iald x (exp (syld (Lsyl (!! blm_sameOctet b x) (iand anll anr)) (Lsyl (!! blm_sameOctet b x) (iand anlr anr)))))))))
 		(theorem F pub blm_sameThen ((S M N O class)) #"blm_same S M N /\ blm_same S N O -> blm_same S M O" (named '(!! blm_sameThen1 b x l)))
 
 		# --Ops

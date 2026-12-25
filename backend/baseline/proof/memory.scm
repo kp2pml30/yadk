@@ -63,6 +63,16 @@
 		(theorem F pub blm_putKeep ((M Q V B X class)) #"(pNat B /\ blm_off B Q) -> mem_raw_loadRel M B u8 X -> mem_raw_loadRel (blm_put M Q V) B u8 X"
 			(kept (mps 'abp_loadKeep '(Lsyl (Lsyl anl anl) anr) '(Lsyl anl anll) '(Lsyl anr anll) '(Lsyl blm_stored anr) 'anlr)
 				(congr 'congr_mem_raw_loadRel same-memory same same same)))
+		(def F blm_beside ((B Q class)) wff #"~ paLT B (pAdd Q u8) \/ ~ paLT Q (pAdd B u1)")
+		(theorem F blm_notUp ((B Q J class)) #"((pNat B /\ pNat Q) /\ (pNat J /\ paLT J u8)) /\ ~ paLT B (pAdd Q u8) -> ~ pAdd Q J = B" (proof (by lia :cert (lt ((1 1) (0 1))))))
+		(theorem F blm_notDown ((B Q J class)) #"((pNat B /\ pNat Q) /\ (pNat J /\ paLT J u8)) /\ ~ paLT Q (pAdd B u1) -> ~ pAdd Q J = B" (proof (by lia :cert (gt ((1 1))))))
+		(theorem F blm_notIn1 ((B Q J class)) #"((pNat B /\ pNat Q) /\ blm_beside B Q) /\ (pNat J /\ paLT J u8) -> ~ pAdd Q J = B"
+			'(Lmpd (Lsyl anr anl) (eord (exp (Lsyl blm_notUp (iand (iand (Lsyl anl anll) anlr) anr))) (exp (Lsyl blm_notDown (iand (iand (Lsyl anl anll) anlr) anr))))))
+		(theorem F blm_notIn ((Q class) (b set)) #"(pNat b /\ pNat Q) /\ blm_beside b Q -> ~ seq_win Q u8 b"
+			(named '(mtd (La1i (ax_mp tru notnot1)) (!! opsElim j (exp (sylc absurd (Lsyl blm_notIn1 (iand anl (iand (word_belowNat (Lsyl anl anr)) (Lsyl anr (Lsyl anl anr))))) (Lsyl anr anr)))))))
+		(theorem F pub blm_putOctet ((M Q V class) (b x set)) #"pNat b /\ blm_beside b Q -> bytes_at M b x -> bytes_at (blm_put M Q V) b x"
+			(kept '(Lmpd anlr (Lsyl bi2 (sylc abp_atKeep (Lsyl blm_notIn (iand (iand (Lsyl anl anll) (Lsyl (Lsyl anl anl) anr)) (Lsyl anr anll))) (Lsyl blm_stored anr))))
+				'(Lsyl bkM_atCongM (Lsyl ws_ifF anr))))
 
 		# --Places in the arena at A
 		# the word at Q starts at A + C or behind it, or ends at A + E or before it
@@ -137,8 +147,10 @@
 		# --What a part of the compiler does to the memory
 		# S has pairs of a start and an end; all words apart from those octets are the same in N as in M, and N has the octets of M
 		(def F blm_clear ((B S class) (dummy u v set)) wff #"A. u A. v (pr u v e. S -> ~ paLT B v \/ ~ paLT u (pAdd B u8))")
+		(def F blm_free ((B S class) (dummy u v set)) wff #"A. u A. v (pr u v e. S -> ~ paLT B v \/ ~ paLT u (pAdd B u1))")
 		(def F blm_same ((S M N class) (dummy b x l set)) wff
-			#"A. b A. x ((pNat b /\ blm_clear b S) -> mem_raw_loadRel M b u8 x -> mem_raw_loadRel N b u8 x) /\ A. b A. l (mem_raw_readable M b l -> mem_raw_readable N b l)")
+			(str #"A. b A. x ((pNat b /\ blm_clear b S) -> mem_raw_loadRel M b u8 x -> mem_raw_loadRel N b u8 x) /\ "
+				#"(A. b A. l (mem_raw_readable M b l -> mem_raw_readable N b l) /\ A. b A. x ((pNat b /\ blm_free b S) -> bytes_at M b x -> bytes_at N b x))"))
 		(def F blm_span ((Q E class) (dummy u v set)) class #"relationClass u v (u = Q /\ v = E)")
 		(def F blm_and ((S T class) (dummy z set)) class #"{z | z ec. S \/ z ec. T}")
 ))

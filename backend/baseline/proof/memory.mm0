@@ -20,6 +20,8 @@ theorem blm_putRead (M Q V B N: class): $ mem_raw_readable M B N -> mem_raw_read
 --| The words at `B` and `Q` have no octet in common
 def blm_off (B Q: class): wff = $ ~ paLT B (pAdd Q u8) \/ ~ paLT Q (pAdd B u8) $;
 theorem blm_putKeep (M Q V B X: class): $ (pNat B /\ blm_off B Q) -> mem_raw_loadRel M B u8 X -> mem_raw_loadRel (blm_put M Q V) B u8 X $;
+def blm_beside (B Q: class): wff = $ ~ paLT B (pAdd Q u8) \/ ~ paLT Q (pAdd B u1) $;
+theorem blm_putOctet (M Q V: class) (b x: set): $ pNat b /\ blm_beside b Q -> bytes_at M b x -> bytes_at (blm_put M Q V) b x $;
 --| The word at `Q` starts `C` octets behind `A` or later, or ends `E` octets behind `A` or before
 def blm_from (A Q C: class): wff = $ pNat Q /\ ~ paLT Q (pAdd A C) $;
 def blm_below (A Q E: class): wff = $ pNat Q /\ ~ paLT (pAdd A E) (pAdd Q u8) $;
@@ -44,11 +46,12 @@ theorem blm_doesAddr (P L G M B S K: class) (hB: $ xSet B $) (hS: $ xSet S $) (h
   $ yb_layout P L /\ pr B (pr S K) e. P -> obl_does P L (yb_addr B) G M (yb_code S) (blm_word L B) $;
 theorem blm_leads (P L R B S K M G N: class) (b: set) (hB: $ xSet B $) (hS: $ xSet S $) (hK: $ xSet K $):
   $ yb_layout P L /\ pr B (pr S K) e. P -> blp_ok P L R B M G b N -> blp_leads P L R (blm_word L B) M G b N $;
---| `S` has pairs of a start and an end. What a part of the compiler does to the memory: all words apart from the octets of `S` are the same in
---| `N` as in `M`, and `N` has the octets of `M`
+--| `S` has pairs of a start and an end. What a part of the compiler does to the memory: all words and octets apart from those of `S` are the same
+--| in `N` as in `M`, and `N` has all that `M` has
 def blm_clear (B S: class) (.u .v: set): wff = $ A. u A. v (pr u v e. S -> ~ paLT B v \/ ~ paLT u (pAdd B u8)) $;
+def blm_free (B S: class) (.u .v: set): wff = $ A. u A. v (pr u v e. S -> ~ paLT B v \/ ~ paLT u (pAdd B u1)) $;
 def blm_same (S M N: class) (.b .x .l: set): wff =
   $ A. b A. x ((pNat b /\ blm_clear b S) -> mem_raw_loadRel M b u8 x -> mem_raw_loadRel N b u8 x) /\
-    A. b A. l (mem_raw_readable M b l -> mem_raw_readable N b l) $;
+    (A. b A. l (mem_raw_readable M b l -> mem_raw_readable N b l) /\ A. b A. x ((pNat b /\ blm_free b S) -> bytes_at M b x -> bytes_at N b x)) $;
 def blm_span (Q E: class) (.u .v: set): class = $ relationClass u v (u = Q /\ v = E) $;
 def blm_and (S T: class) (.z: set): class = $ {z | z ec. S \/ z ec. T} $;

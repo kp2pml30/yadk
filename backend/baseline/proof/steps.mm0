@@ -24,7 +24,7 @@ theorem blm_within (B Q C E D G: class) (hC: $ pNat C $) (hE: $ pAdd C u8 = E $)
   (hL: $ ~ paLT C D $) (hH: $ ~ paLT G E $): $ pNat B /\ Q = pAdd B C -> blm_in (pAdd B D) (pAdd B G) Q $;
 theorem blm_offFar (X Y V W Q R: class): $ (blm_in X Y Q /\ blm_in V W R) /\ blm_apart X Y V W -> pNat Q /\ blm_off Q R $;
 --| `S` allows a change of the word at `Q`
-def blm_sub (S Q: class) (.b: set): wff = $ A. b (blm_clear b S -> pNat b -> blm_off b Q) $;
+def blm_sub (S Q: class) (.b: set): wff = $ A. b (blm_clear b S -> pNat b -> blm_off b Q) /\ A. b (blm_free b S -> pNat b -> blm_beside b Q) $;
 theorem blm_subAt (S Q X Y: class) (hX: $ xSet X $) (hY: $ xSet Y $): $ pr X Y e. S /\ blm_in X Y Q -> blm_sub S Q $;
 theorem blm_spanHas (X Y: class) (hX: $ xSet X $) (hY: $ xSet Y $): $ pr X Y e. blm_span X Y $;
 theorem blm_andLeft (S T A: class) (h: $ A e. S $): $ A e. blm_and S T $;
