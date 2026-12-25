@@ -99,7 +99,7 @@
 		(theorem F bwd_count32 ((J X Z class)) (count-stmt "u20" c32 c31) (count-proof 32 'bwd_countC32 'bwd_top32))
 		(theorem F bwd_count64 ((J X Z class)) (count-stmt "u40" c64 c63) (count-proof 64 'bwd_countC64 'bwd_top64))
 
-		(theorem F bwd_lowBits ((Y class)) #"pNat Y /\ paLT Y u20 -> yb_bits u20 Y"
+		(theorem F bwd_smallCount ((Y class)) #"pNat Y /\ paLT Y u20 -> yb_bits u20 Y"
 			`(sylc w32ex_bits32 anl (Lmpd (La1i ,(hi-lt 32 (expt 2 32))) (Lmpd anr (Lsyl ordTrans anl)))))
 		(define nY (pth 'anl 'anr))
 		(define (at-y p) `(Lsyl bwd_placed (iand (iand ,(pth 'anl 'anl 'anl 'anl) ,nY) ,p)))
@@ -109,7 +109,7 @@
 				"bwd_does M F X B " code " mz L R"))
 		(define its-count `(iand (Lsyl natvNat ,(pth 'anr 'anr 'anl)) ,(pth 'anr 'anr 'anr 'anl)))
 		(theorem F bwd_sarLowIs ((M F X B K L R A D H O Z Y V T S E class) (w a set)) (sar-code "u20" "(bw_low Y (bw_const32 E (sx_wThen sx_wSar32 (bw_set32 A K))))")
-			(lets ((ba (pth 'anr 'anl 'anr 'anl)) (bs (pth 'anr 'anl 'anr 'anr)) (be `(Lsyl bwd_lowBits ,its-count)) (one (one-of half ba)))
+			(lets ((ba (pth 'anr 'anl 'anr 'anl)) (bs (pth 'anr 'anl 'anr 'anr)) (be `(Lsyl bwd_smallCount ,its-count)) (one (one-of half ba)))
 				`(Lsyl bwd_doesLow (iand (iand (iand ,nY ,(at-y (pth 'anr 'anl 'anl))) (iand ,ba (Lsyl bwd_remOwn ,ba))) (iand ,nil
 					(Lsyl bwd_doesConst32 (iand (iand ,(pth 'anr 'anr 'anl) ,be) (iand ,one
 						(Lsyl bwd_doesNum (iand (La1i (iani sx_isWIns_wSar32 bwv_insSar32))
