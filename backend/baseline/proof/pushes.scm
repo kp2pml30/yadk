@@ -59,13 +59,13 @@
 
 		# --What a push leaves of the higher rank
 		(define quiet
-			#"blm_same (blr_pushes A) m n -> ((pr m y e. Ev -> (pr n y e. Ev /\ pr y (pr m n) e. Eh)) /\ (pr m y e. Lo -> pr n y e. Lo))")
+			#"(blm_same (blr_walks A B C S) m n /\ blr_blocks m n A Nb) -> ((pr m y e. Ev -> (pr n y e. Ev /\ pr y (pr m n) e. Eh)) /\ (pr m y e. Lo -> pr n y e. Lo))")
 		(define quiet-at
-			#"blm_same (blr_pushes A) M N -> ((pr M Y e. Ev -> (pr N Y e. Ev /\ pr Y (pr M N) e. Eh)) /\ (pr M Y e. Lo -> pr N Y e. Lo))")
-		(def F blr_quiet ((A Ev Eh Lo class) (dummy m n y set)) wff (str "A. m A. n A. y (" quiet ")"))
-		(theorem F blr_quietAll ((A Ev Eh Lo class) (bound m n y set)) (str "blr_quiet A Ev Eh Lo -> A. m A. n A. y (" quiet ")") 'Lid)
-		(theorem F blr_quietC ((A Ev Eh Lo M N Y class) (m n y set)) (str #"m = M /\ (n = N /\ y = Y) -> ((" quiet ") <-> (" quiet-at "))") (proof (by congr)))
-		(theorem F blr_quietAt ((A Ev Eh Lo M N Y class) (bound m n y set) (hM "xSet M") (hN "xSet N") (hY "xSet Y")) (str "blr_quiet A Ev Eh Lo -> (" quiet-at ")")
+			#"(blm_same (blr_walks A B C S) M N /\ blr_blocks M N A Nb) -> ((pr M Y e. Ev -> (pr N Y e. Ev /\ pr Y (pr M N) e. Eh)) /\ (pr M Y e. Lo -> pr N Y e. Lo))")
+		(def F blr_quiet ((A B C S Nb Ev Eh Lo class) (dummy m n y set)) wff (str "A. m A. n A. y (" quiet ")"))
+		(theorem F blr_quietAll ((A B C S Nb Ev Eh Lo class) (bound m n y set)) (str "blr_quiet A B C S Nb Ev Eh Lo -> A. m A. n A. y (" quiet ")") 'Lid)
+		(theorem F blr_quietC ((A B C S Nb Ev Eh Lo M N Y class) (m n y set)) (str #"m = M /\ (n = N /\ y = Y) -> ((" quiet ") <-> (" quiet-at "))") (proof (by congr)))
+		(theorem F blr_quietAt ((A B C S Nb Ev Eh Lo M N Y class) (bound m n y set) (hM "xSet M") (hN "xSet N") (hY "xSet Y")) (str "blr_quiet A B C S Nb Ev Eh Lo -> (" quiet-at ")")
 			(wits '((m hM) (n hN) (y hY))
 				`(mpbid (Lsyl blr_quietC (iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3)))) (Lsyl (!! eal y) (Lsyl (!! eal n) (Lsyl (!! eal m) (Lsyl (!! blr_quietAll m n y) ,(up 3))))))))
 		(define may #"((pNat p /\ ~ paLT p (pAdd A blf_stack)) /\ ~ paLT (pAdd A blf_blocks) (pAdd p blc_size_work)) -> pr p F e. Dp")
@@ -91,7 +91,7 @@
 		(theorem F blr_zeroPlus ((X class)) "pNat X -> pAdd mz X = X" (proof (by lia)))
 		(theorem F blr_allLeft ((J V Vf M A B C O S G I Q H Sr D W Z F Rg Rn Hw Ls Ad Nb K class)) (str #"(Rg = pAdd mz Rn /\ pNat Rn) /\ " (all "M" "Rg") " -> " (all "M" "Rn"))
 			'(mpbid (Lsyl blr_allC (mEqTrd anll (Lsyl blr_zeroPlus anlr))) anr))
-		(define keeps (str #"((blr_quiet A Ev Eh Lo /\ blr_mayPush A Dp " pushed #") /\ (" (all "M" "Rg") #" /\ (pr M Y e. Ev /\ (Rg = pAdd mz Rn /\ pNat Rn))))"))
+		(define keeps (str #"((blr_quiet A B C S Nb Ev Eh Lo /\ blr_mayPush A Dp " pushed #") /\ (" (all "M" "Rg") #" /\ (pr M Y e. Ev /\ (Rg = pAdd mz Rn /\ pNat Rn))))"))
 		(define stands (str "(" (loads "p" "q") #" /\ blr_roomy M A)"))
 		(define (post m) (str "(blm_same (blr_pushed A p blc_size_work) M " m #" /\ (mem_raw_loadRel " m #" (pAdd A blf_top) u8 (pAdd p blc_size_work) /\ blr_puts " m " p " puts "))"))
 		(define items (str "(pr (blt_with " pushed " mz mz) Is)"))
@@ -116,7 +116,8 @@
 		(define F (add-theorem F 'blr_pushAfter `(,classes (bound p q m u x set) ,@all-sets) (str "(" keeps #" /\ " stands #") /\ " (post "m") " -> " after)
 			(let* ((same-in (on 'anr 'anl))
 					(pushes `(Lsyl blm_sameLess (iand (Lsyl blr_pushedLess (iand ,order ,fits)) ,same-in)))
-					(quiet (λ (set) `(Lmpd ,pushes (Lsyl (blr_quietAt hM xSetS ,set) ,(on 'anl 'anl 'anl 'anl)))))
+					(blocks `(Lsyl blr_blocksFar (iand (iand ,order (iand ,(region-far order '(("top" "blocks")) '(("arena" B))) ,pushes)) ,(on 'anl 'anl 'anr 'anl 'anr 'anr 'anl))))
+					(quiet (λ (set) `(Lmpd (iand (Lsyl blm_sameLess (iand (Lsyl blr_pushesWalks ,order) ,pushes)) ,blocks) (Lsyl (blr_quietAt hM xSetS ,set) ,(on 'anl 'anl 'anl 'anl)))))
 					(kept `(Lmpd ,(on 'anl 'anl 'anr 'anr 'anl) (Lsyl anl ,(quiet 'hE))))
 					(stays (λ (name p) `(Lmpd ,p (Lsyl (!! blt_loadStays x blm_addSet) (iand ,pushes (iand ,(at-field order name) ,(region-far-word order name (region-far order '(("top" "blocks")) words) words))))))))
 				(named `(iand
@@ -165,7 +166,7 @@
 		(theorem F pub blr_liftOne ((J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Rn Kt Bl Oi Ni Ax Bx Cx Dx Vx P L R N class) (b set)
 				(hM "xSet M") (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G") (hZ "xSet Z") (hT "xSet Is") (hE "xSet Y")
 				(hI "xSet Oi") (hN "xSet Ni") (hX "xSet Ax") (hY "xSet Bx") (hU "xSet Cx") (hW "xSet Dx") (hV "xSet Vx"))
-			(str #"(blr_quiet A Ev Eh Lo /\ blr_mayPush A Dp " pushed #") /\ ((blm_ready P L M A N /\ blr_high M A S Fi E X) -> " gives-of ") -> "
+			(str #"(blr_quiet A B C S Nb Ev Eh Lo /\ blr_mayPush A Dp " pushed #") /\ ((blm_ready P L M A N /\ blr_high M A S Fi E X) -> " gives-of ") -> "
 				"blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y " items " Y Rn Kt mz Bl P L R N b")
 			(let* ((now (λ steps (apply on (cons 'anr (cons 'anl steps))))) (ready (now 'anl 'anl 'anl)))
 				(named `(exp (Lmpd

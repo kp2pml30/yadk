@@ -33,6 +33,6 @@ def blr_makes (M A S Zs Dp Is Js Oc Bl Kt P L R N: class) (b: set) (.p .m: set):
 --| A row that pushes several items, also with words, and changes nothing else
 theorem blr_liftMany (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Js Rn Kt Oc Bl P L R N: class) (b: set)
   (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hE: $ xSet Y $):
-  $ (blr_quiet A Ev Eh Lo /\ (pNat Oc /\ ~ paLT blr_deepest Oc)) /\ (((blm_ready P L M A N /\ blr_high M A S Fi E X) /\ (bls_order A B C O S /\ pr M Y e. Ev)) ->
+  $ (blr_quiet A B C S Nb Ev Eh Lo /\ (pNat Oc /\ ~ paLT blr_deepest Oc)) /\ (((blm_ready P L M A N /\ blr_high M A S Fi E X) /\ (bls_order A B C O S /\ pr M Y e. Ev)) ->
       blr_makes M A S Zs Dp Is Js Oc Bl Kt P L R N b) ->
     blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Js Y Rn Kt mz Bl P L R N b $;

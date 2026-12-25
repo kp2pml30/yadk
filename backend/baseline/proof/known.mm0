@@ -19,6 +19,12 @@ def blr_book (M A Y S L: class): wff = $ blr_counted M A S L /\ (blr_single Y /\
 def blr_room (M A Y: class) (.t .c: set): wff = $ E. t (mem_raw_loadRel M (pAdd A blf_block_count) u8 t /\ A. c (pr blc_names c e. Y -> pNat c /\ ~ paLT t c)) $;
 --| `Ev` of rank 1: the pairs of a memory and what is known of all names in it
 def blr_ranked (A: class) (.m .y .s .l: set): class = $ relationClass m y ((E. s E. l blr_book m A y s l) /\ blr_room m A y) $;
+--| What a row finds for the name `X`, of which `Y` has `Z`
+def blr_found (M A X Z: class) (.s .l: set): wff = $ E. s E. l (blr_counted M A s l /\ blr_knownAt M A s l X Z) $;
+theorem blr_knownFind (M A Y X Z: class) (hM: $ xSet M $) (hY: $ xSet Y $) (hX: $ xSet X $) (hZ: $ xSet Z $):
+  $ pr M Y e. blr_ranked A /\ (blr_isKnown X /\ pr X Z e. Y) -> blr_found M A X Z $;
+theorem blr_knownPlace (M A X: class): $ blm_area M A blc_size_arena /\ blr_isKnown X ->
+  blm_area M (blr_knownName A X) blc_size_place /\ cgr_sum (pAdd A blf_known) (pAdd mz (pMul u10 X)) (blr_knownName A X) $;
 --| `Eh` of rank 1: from the 1st to the 2nd memory the number of the last block doesn't get smaller, nor that of the blocks
 def blr_numbered (M N A: class) (.k .l: set): wff = $ E. k E. l ((mem_raw_loadRel M (pAdd A blf_last_block) u8 k /\ mem_raw_loadRel N (pAdd A blf_last_block) u8 l) /\
   ((pNat k /\ ~ paLT l k) /\ blr_isBlock l)) $;
@@ -35,9 +41,11 @@ theorem blr_rankedAgain (M N A Y: class) (hM: $ xSet M $) (hN: $ xSet N $) (hY: 
 --| All that writes none of these words keeps both
 theorem blr_rankedKeep (A B C O S Sx M N Y: class) (hM: $ xSet M $) (hN: $ xSet N $) (hY: $ xSet Y $):
   $ (bls_order A B C O S /\ (blm_far Sx (blr_reads A) /\ blm_same Sx M N)) -> pr M Y e. blr_ranked A -> (pr N Y e. blr_ranked A /\ pr Y (pr M N) e. blr_later A) $;
---| So a push does, where the set `Lo` of the blocks that were read allows it
-def blr_loStays (A Lo: class) (.m .n .y: set): wff = $ A. m A. n A. y (blm_same (blr_pushes A) m n -> pr m y e. Lo -> pr n y e. Lo) $;
-theorem blr_rankedQuiet (A Lo: class): $ pNat A /\ blr_loStays A Lo -> blr_quiet A (blr_ranked A) (blr_later A) Lo $;
+--| So do the loop, the pushes and the rows of rank 0, where the set `Lo` of the blocks that were read allows it
+def blr_loStays (A B C S Nb Lo: class) (.m .n .y: set): wff =
+  $ A. m A. n A. y (blm_same (blr_walks A B C S) m n /\ blr_blocks m n A Nb -> pr m y e. Lo -> pr n y e. Lo) $;
+theorem blr_rankedQuiet (A B C O S Nb Lo: class):
+  $ bls_order A B C O S /\ blr_loStays A B C S Nb Lo -> blr_quiet A B C S Nb (blr_ranked A) (blr_later A) Lo $;
 --| `Dp`: an item of rank 0 may be at each place of the stack, one of a higher rank only where there is room for all that its row pushes
 def blr_places (A: class) (.p .f: set): class = $ relationClass p f (blt_isLow f \/ ~ paLT (pAdd A blf_blocks) (pAdd p blr_deepest)) $;
 theorem blr_placesIs (A P F: class) (hP: $ xSet P $) (hF: $ xSet F $): $ pr P F e. blr_places A <-> (blt_isLow F \/ ~ paLT (pAdd A blf_blocks) (pAdd P blr_deepest)) $;

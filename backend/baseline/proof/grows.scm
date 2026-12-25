@@ -261,7 +261,7 @@
 		(define (all r m) (str "blr_all J V Vf " m " A B C O S G I Q H Sr D W Z F " r " Hw Ls Ad Nb K"))
 		(define (loads p q)
 			(str "(((mem_raw_loadRel M (pAdd A blf_top) u8 " p #" /\ mem_raw_loadRel M (pAdd A blf_next) u8 " q #") /\ mem_raw_loadRel M (pAdd A blf_stop) u8 Zs) /\ blr_stack M A S Zs Dp Is " p " " q ")"))
-		(define keeps (str #"((blr_quiet A Ev Eh Lo /\ (pNat Oc /\ ~ paLT blr_deepest Oc)) /\ (" (all "Rg" "M") #" /\ (pr M Y e. Ev /\ (Rg = pAdd mz Rn /\ pNat Rn))))"))
+		(define keeps (str #"((blr_quiet A B C S Nb Ev Eh Lo /\ (pNat Oc /\ ~ paLT blr_deepest Oc)) /\ (" (all "Rg" "M") #" /\ (pr M Y e. Ev /\ (Rg = pAdd mz Rn /\ pNat Rn))))"))
 		(define stands (str "(" (loads "p" "q") #" /\ blr_roomy M A)"))
 		(define (post m) (str "(blm_same (blr_pushed A p Oc) M " m #" /\ (mem_raw_loadRel " m #" (pAdd A blf_top) u8 (pAdd p Oc) /\ blr_grows " m " A S Zs Dp p (pAdd p Oc) Is Js))"))
 		(define after
@@ -283,7 +283,8 @@
 		(define F (add-theorem F 'blr_manyAfter `(,classes (bound p q m u x set) ,@all-sets) (str "(" keeps #" /\ " stands #") /\ " (post "m") " -> " after)
 			(let* ((order '(Lsyl blr_manyOrder anl)) (fits '(Lsyl blr_manyFits anl)) (stack (on 'anl 'anr 'anl 'anr)) (same-in (on 'anr 'anl))
 					(pushes `(Lsyl blm_sameLess (iand (Lsyl blr_pushedLess (iand ,order ,fits)) ,same-in)))
-					(quiet (λ (set) `(Lmpd ,pushes (Lsyl (blr_quietAt hM xSetS ,set) ,(on 'anl 'anl 'anl 'anl)))))
+					(blocks `(Lsyl blr_blocksFar (iand (iand ,order (iand ,(region-far order '(("top" "blocks")) '(("arena" B))) ,pushes)) ,(on 'anl 'anl 'anr 'anl 'anr 'anr 'anl))))
+					(quiet (λ (set) `(Lmpd (iand (Lsyl blm_sameLess (iand (Lsyl blr_pushesWalks ,order) ,pushes)) ,blocks) (Lsyl (blr_quietAt hM xSetS ,set) ,(on 'anl 'anl 'anl 'anl)))))
 					(kept `(Lmpd ,(on 'anl 'anl 'anr 'anr 'anl) (Lsyl anl ,(quiet 'hE))))
 					(stays (λ (name p) `(Lmpd ,p (Lsyl (!! blt_loadStays x blm_addSet) (iand ,pushes (iand ,(at-field order name) ,(region-far-word order name (region-far order '(("top" "blocks")) words) words))))))))
 				(named `(iand
@@ -324,7 +325,7 @@
 					(Lmpd (iand (iand ,(on 'anl 'anl 'anl 'anl) ,fits) (Lsyl blr_placeMany (iand (iand ,(g 'anl 'anl 'anr 'anl) (Lsyl blr_manyOrder ,both)) ,fits)))
 						(Lsyl (!! eal p) (Lsyl (!! blr_makesAll p m) ,(g 'anl 'anr))))))))))))
 		(define F (add-public F 'blr_liftMany `((J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Js Rn Kt Oc Bl P L R N class) (b set) ,@all-sets)
-			(str #"(blr_quiet A Ev Eh Lo /\ (pNat Oc /\ ~ paLT blr_deepest Oc)) /\ (((blm_ready P L M A N /\ blr_high M A S Fi E X) /\ (bls_order A B C O S /\ pr M Y e. Ev)) -> " makes-of ") -> "
+			(str #"(blr_quiet A B C S Nb Ev Eh Lo /\ (pNat Oc /\ ~ paLT blr_deepest Oc)) /\ (((blm_ready P L M A N /\ blr_high M A S Fi E X) /\ (bls_order A B C O S /\ pr M Y e. Ev)) -> " makes-of ") -> "
 				"blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Js Y Rn Kt mz Bl P L R N b")
 			(let* ((now (λ steps (apply on (cons 'anr (cons 'anl steps))))) (ready (now 'anl 'anl 'anl)))
 				(named `(exp (Lmpd

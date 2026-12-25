@@ -4,14 +4,14 @@ import "spans.mm0";
 --| The parts of the `S` octets at `A` in their order: the struct, the blocks, the open branches from `B` on, the log from `C` on, the output from `O` on
 def bls_order (A B C O S: class): wff = $ ((pNat A /\ pNat B) /\ (pNat C /\ (pNat O /\ pNat S))) /\
   ((~ paLT B (pAdd A blc_size_arena) /\ ~ paLT C B) /\ (~ paLT O C /\ ~ paLT (pAdd A S) O)) $;
---| What a row may write; what the emission of octets may write, with the frames before `F`; and what `assign` may write
+--| What a row may write; what the emission of octets may write, with the frames before `F`; and what `assign` may write, all for names of the sink only
 def bls_writes (A C S: class): class = $ blm_and (blm_span (pAdd A blf_pos) (pAdd A blf_out_end)) (blm_and (blm_span (pAdd A blf_head_frame) (pAdd A blf_args))
   (blm_and (blm_span (pAdd A blf_change) (pAdd A blf_changes_end)) (blm_and (blm_span (pAdd A blf_held) (pAdd A blf_order))
-    (blm_and (blm_span (pAdd A blf_head) (pAdd A blf_spare)) (blm_and (blm_span (pAdd A blf_places) (pAdd A blc_size_arena)) (blm_span C (pAdd A S))))))) $;
+    (blm_and (blm_span (pAdd A blf_head) (pAdd A blf_spare)) (blm_and (blm_span (pAdd A blf_places) (pAdd A blf_known)) (blm_span C (pAdd A S))))))) $;
 def bls_emits (A O S F: class): class =
   $ blm_and (blm_span (pAdd A blf_pos) (pAdd A blf_out_end)) (blm_and (blm_span (pAdd A blf_head_frame) (pAdd A F)) (blm_span O (pAdd A S))) $;
 def bls_marks (A C O F: class): class = $ blm_and (blm_span (pAdd A blf_head_frame) (pAdd A F))
-  (blm_and (blm_span (pAdd A blf_change) (pAdd A blf_changes_end)) (blm_and (blm_span (pAdd A blf_places) (pAdd A blc_size_arena)) (blm_span C O))) $;
+  (blm_and (blm_span (pAdd A blf_change) (pAdd A blf_changes_end)) (blm_and (blm_span (pAdd A blf_places) (pAdd A blf_known)) (blm_span C O))) $;
 --| What no row writes, and what no emission writes
 def bls_base (A: class): class = $ blm_and (blm_span (pAdd A blf_stop) (pAdd A blf_change)) (blm_and (blm_span (pAdd A blf_changes_end) (pAdd A blf_pos))
   (blm_and (blm_span (pAdd A blf_out_end) (pAdd A blf_held)) (blm_and (blm_span (pAdd A blf_order) (pAdd A blf_head))

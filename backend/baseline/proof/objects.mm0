@@ -3,7 +3,7 @@ import "pushes.mm0";
 theorem blr_liftDo1 (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo E X Is Y Rn P L R N Fn Fa Bx Fc Fd Fv Op: class) (b: set)
   (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $)
   (hFn: $ xSet Fn $) (hFa: $ xSet Fa $) (hBx: $ xSet Bx $) (hFc: $ xSet Fc $) (hFd: $ xSet Fd $) (hFv: $ xSet Fv $) (hOp: $ xSet Op $):
-  $ (blr_quiet A Ev Eh Lo /\ blr_mayPush A Dp (blt_put Op mz mz (pAdd u2 Bx) mz mz mz)) /\ ((pNat Op /\ paLT Op blc_up) /\ (pNat Bx /\ paLT Bx blc_names)) ->
+  $ (blr_quiet A B C S Nb Ev Eh Lo /\ blr_mayPush A Dp (blt_put Op mz mz (pAdd u2 Bx) mz mz mz)) /\ ((pNat Op /\ paLT Op blc_up) /\ (pNat Bx /\ paLT Bx blc_names)) ->
     blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo (blt_put (pAdd Op blc_up) Fn Fa Bx Fc Fd Fv) E X Is Y
       (pr (blt_with (blt_put Op mz mz (pAdd u2 Bx) mz mz mz) mz mz) Is) Y Rn (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) mz bln_row_lift_do_1 P L R N b $;
 --| The same with 2 operands: `forget`, and `store` with its size
@@ -11,12 +11,12 @@ def blr_anyForget: class = $ (Tb1 (Tb0 (Tb0 (Tb1 u2)))) $;
 theorem blr_liftForget (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo E X Is Y Rn P L R N Fn Fa Bx Cx Fd Fv: class) (b: set)
   (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $)
   (hFn: $ xSet Fn $) (hFa: $ xSet Fa $) (hBx: $ xSet Bx $) (hCx: $ xSet Cx $) (hFd: $ xSet Fd $) (hFv: $ xSet Fv $):
-  $ (blr_quiet A Ev Eh Lo /\ blr_mayPush A Dp (blt_put blt_opForget Fn mz (pAdd u2 Bx) (pAdd u2 Cx) mz mz)) /\ ((pNat Bx /\ paLT Bx blc_names) /\ (pNat Cx /\ paLT Cx blc_names)) ->
+  $ (blr_quiet A B C S Nb Ev Eh Lo /\ blr_mayPush A Dp (blt_put blt_opForget Fn mz (pAdd u2 Bx) (pAdd u2 Cx) mz mz)) /\ ((pNat Bx /\ paLT Bx blc_names) /\ (pNat Cx /\ paLT Cx blc_names)) ->
     blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo (blt_put blr_anyForget Fn Fa Bx Cx Fd Fv) E X Is Y
       (pr (blt_with (blt_put blt_opForget Fn mz (pAdd u2 Bx) (pAdd u2 Cx) mz mz) mz mz) Is) Y Rn (Tb1 (Tb0 (Tb0 (Tb1 u4)))) mz bln_row_lift_do_2 P L R N b $;
 theorem blr_liftStore (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo E X Is Y Rn P L R N Fn Fa Bx Cx Fd Fv: class) (b: set)
   (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $)
   (hFn: $ xSet Fn $) (hFa: $ xSet Fa $) (hBx: $ xSet Bx $) (hCx: $ xSet Cx $) (hFd: $ xSet Fd $) (hFv: $ xSet Fv $):
-  $ (blr_quiet A Ev Eh Lo /\ blr_mayPush A Dp (blt_put blc_op_store Fn mz (pAdd u2 Bx) (pAdd u2 Cx) mz mz)) /\ (blt_isSize Fn /\ ((pNat Bx /\ paLT Bx blc_names) /\ (pNat Cx /\ paLT Cx blc_names))) ->
+  $ (blr_quiet A B C S Nb Ev Eh Lo /\ blr_mayPush A Dp (blt_put blc_op_store Fn mz (pAdd u2 Bx) (pAdd u2 Cx) mz mz)) /\ (blt_isSize Fn /\ ((pNat Bx /\ paLT Bx blc_names) /\ (pNat Cx /\ paLT Cx blc_names))) ->
     blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo (blt_put blc_any_store Fn Fa Bx Cx Fd Fv) E X Is Y
       (pr (blt_with (blt_put blc_op_store Fn mz (pAdd u2 Bx) (pAdd u2 Cx) mz mz) mz mz) Is) Y Rn (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2))))) mz bln_row_lift_do_2 P L R N b $;

@@ -11,3 +11,9 @@ def bll_known (W M A B C O Z F R: class) (.k: set): wff =
 def bll_open (W M A B C O Z F R: class): wff = $ mem_raw_loadRel M (pAdd A blf_open) u8 Z /\ bll_known W M A B C O Z F R $;
 theorem bll_stays (A B C O S Sx W M N Z F R: class) (hZ: $ xSet Z $):
   $ (bls_order A B C O S /\ (blm_far Sx (bls_logs A O) /\ blm_same Sx M N)) /\ bll_open W M A B C O Z F R -> bll_open W N A B C O Z F R $;
+theorem bll_orderTo (A B C O S T: class): $ bls_order A B C O S /\ (pNat T /\ (~ paLT T C /\ ~ paLT O T)) -> bls_order A B C T S $;
+--| Here `F` is a pair of the mark and of where the changes have to end, so that an arm has no more to undo than its items were paid for
+def bll_within (W M A B C O Z F R: class) (.f .t: set): wff =
+  $ E. f E. t ((F = pr f t /\ (pNat t /\ (~ paLT t C /\ ~ paLT O t))) /\ bll_open W M A B C t Z f R) $;
+theorem bll_withinStays (A B C O S Sx W M N Z F R: class) (hZ: $ xSet Z $):
+  $ (bls_order A B C O S /\ (blm_far Sx (bls_logs A O) /\ blm_same Sx M N)) /\ bll_within W M A B C O Z F R -> bll_within W N A B C O Z F R $;

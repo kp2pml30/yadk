@@ -12,7 +12,7 @@
 		(only (backend baseline proof common) field offset ok-goal)
 		(only (backend baseline proof ways) way way-steps needs below-word)
 		(prefix (only (backend baseline proof pushes) F) backend/baseline/proof/pushes:))
-	(export F)
+	(export F current conj part add-public at-work a-name fields field-text field-hyp field-set item-text vars-of set-binders nothing lifted operand current-name)
 	(begin
 		(define F (unit "backend/baseline/proof/objects"))
 		(import-unit F backend/baseline/proof/pushes:F)
@@ -84,7 +84,7 @@
 		(define lift-sets '((hM "xSet M") (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G") (hZ "xSet Z") (hIs "xSet Is") (hY "xSet Y")))
 		(define (row F name block steps head pushed given gives)
 			(add-public F name `((,@lift-classes ,@(vars-of head pushed) class) (b set) ,@lift-sets ,@(set-binders (vars-of head pushed)))
-				(str #"(blr_quiet A Ev Eh Lo /\ blr_mayPush A Dp " (item-text pushed) #") /\ " (conj (map car given)) " -> "
+				(str #"(blr_quiet A B C S Nb Ev Eh Lo /\ blr_mayPush A Dp " (item-text pushed) #") /\ " (conj (map car given)) " -> "
 					"blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo " (item-text head) " E X Is Y "
 					"(pr (blt_with " (item-text pushed) " mz mz) Is) Y Rn " steps " mz bln_" (mm0-name block) " P L R N b")
 				(named `(Lsyl (blr_liftOne hM hA hB hC hO hG hZ hIs hY ,@(map field-set pushed))

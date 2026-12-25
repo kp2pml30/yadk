@@ -8,6 +8,7 @@
 		(only (frontend sx text terms) eqs)
 		(backend object proof tac)
 		(only (backend object proof simtac) congr)
+		(only (backend baseline proof walk) le)
 		(only (backend baseline proof common) field offset)
 		(only (backend baseline proof items) wits)
 		(backend baseline proof regions)
@@ -99,6 +100,33 @@
 		(theorem F blr_bookIn ((M A Y S L class) (hM "xSet M") (hY "xSet Y")) #"blr_book M A Y S L /\ blr_room M A Y -> pr M Y e. blr_ranked A"
 			(named `(!! opsUseNat s ,(on 'anl 'anl 'anr 'anl 'anl) (!! opsUseNat l (Lsyl ,(on 'anl 'anl 'anr 'anr 'anl) anl)
 				(Lsyl (bi2i (!! blr_rankedIs s l x y hM hY)) (iand (Lsyl (!! iex s) (Lsyl (!! iex l) (mpbird (Lsyl blr_bookC (iand ,(snd (at 2 1)) ,(snd (at 2 2)))) (Lsyl anl ,(up 2))))) (Lsyl anr ,(up 2))))))))
+
+		# --What a row finds for a name
+		(define F (congr-lemmas F '((blr_knownAt 6 #t))))
+		(theorem F blr_singleAll ((Y class) (bound x z w set)) #"blr_single Y -> A. x A. z A. w (pr x z e. Y /\ pr x w e. Y -> z = w)" 'Lid)
+		(theorem F blr_knowsAll ((M A S L Y class) (bound x z set)) #"blr_knows M A S L Y -> A. x (blr_isKnown x -> E. z (blr_knownAt M A S L x z /\ pr x z e. Y))" 'Lid)
+		(define (finds x w) (str #"((blr_single Y /\ blr_knows M A S L Y) /\ (blr_isKnown " x #" /\ pr " x " " w " e. Y) -> blr_knownAt M A S L " x " " w ")"))
+		(theorem F blr_findsSet ((M A S L Y class) (bound x w z set)) (finds "x" "w")
+			(named `(Lmpd (Lmpd ,(on 'anr 'anl) (Lsyl (!! eal x) (Lsyl (!! blr_knowsAll x z) ,(on 'anl 'anr)))) (!! opsElim z (exp (mpbid
+				,(congr 'congr_blr_knownAt same same same same same `(Lmpd (iand anrr ,(on 'anl 'anr 'anr)) (Lsyl (!! eal w) (Lsyl (!! eal z) (Lsyl (!! eal x) (Lsyl (!! blr_singleAll x z w) ,(on 'anl 'anl 'anl)))))))
+				anrl))))))
+		(theorem F blr_findsC ((M A S L Y X Z class) (x w set)) (str #"x = X /\ w = Z -> (" (finds "x" "w") " <-> " (finds "X" "Z") ")") (proof (by congr)))
+		(theorem F blr_finds ((M A S L Y X Z class) (bound x w set) (hX "xSet X") (hZ "xSet Z")) (finds "X" "Z")
+			(named `(ax_mp tru ,(wits '((x hX) (w hZ)) `(mpbid (Lsyl blr_findsC (iand ,(at 2 1) ,(at 2 2))) (La1i (!! blr_findsSet x w z)))))))
+		(def F blr_found ((M A X Z class) (dummy s l set)) wff #"E. s E. l (blr_counted M A s l /\ blr_knownAt M A s l X Z)")
+		(theorem F blr_foundOf ((M A X Z class) (bound s l set)) #"blr_counted M A s l /\ blr_knownAt M A s l X Z -> blr_found M A X Z" (named (ex '(s l) 'Lid)))
+		(theorem F pub blr_knownFind ((M A Y X Z class) (hM "xSet M") (hY "xSet Y") (hX "xSet X") (hZ "xSet Z"))
+			#"pr M Y e. blr_ranked A /\ (blr_isKnown X /\ pr X Z e. Y) -> blr_found M A X Z"
+			(named `(Lmpd ,(fst '(Lsyl (bi1i (!! blr_rankedIs s l x y hM hY)) anl)) (!! opsElim s (!! opsElim l (exp (Lsyl (!! blr_foundOf s l) (iand anrl
+				(Lsyl (!! blr_finds x w hX hZ) (iand anrr anlr))))))))))
+		# its place
+		(theorem F blr_knownIn ((A X class)) (str #"pNat A /\ (pNat X /\ paLT X " (number-text (offset "blc_names")) ") -> ~ paLT " at-x #" A /\ ~ paLT (pAdd A "
+			(number-text arena) ") (pAdd " at-x " " (number-text 16) ")") (proof (by lia :cert (#false ((0 16))))))
+		(theorem F blr_knownSum ((A X class)) (str #"pNat A /\ pNat X -> pAdd (pAdd A " (number-text (field "known")) ") (pAdd mz (pMul u10 X)) = " at-x) (proof (by lia)))
+		(theorem F pub blr_knownPlace ((M A X class)) #"blm_area M A blc_size_arena /\ blr_isKnown X -> blm_area M (blr_knownName A X) blc_size_place /\ cgr_sum (pAdd A blf_known) (pAdd mz (pMul u10 X)) (blr_knownName A X)"
+			(let* ((a (on 'anl 'anl 'anl 'anl)) (within `(Lsyl blr_knownIn (iand ,a anr)))
+					(area `(Lsyl blk_part (iand anl (iand (iand (Lsyl blr_knownNat (iand ,a anrl)) ,(n 16)) ,within)))))
+				`(iand ,area (iand (Lsyl blr_knownSum (iand ,a anrl)) (Lsyl blm_baseBits ,area)))))
 
 		# --What a body leaves: the last number of a block and how many blocks there are only grow
 		(def F blr_numbered ((M N A class) (dummy k l set)) wff
@@ -201,18 +229,26 @@
 			(let ((was `(Lsyl (bi1i (!! blr_rankedIs s l x y hM hY)) anr)))
 				(named `(exp (Lmpd ,(fst was) (Lsyl (!! opsElim s (!! opsElim l (exp (blr_bookKeep hM hN hY)))) (iand anl ,(snd was))))))))
 
-		# --A push keeps it, where that is said of the blocks that were read
-		(define lo "blm_same (blr_pushes A) m n -> pr m y e. Lo -> pr n y e. Lo")
-		(def F blr_loStays ((A Lo class) (dummy m n y set)) wff (str "A. m A. n A. y (" lo ")"))
-		(theorem F blr_loAll ((A Lo class) (bound m n y set)) (str "blr_loStays A Lo -> A. m A. n A. y (" lo ")") 'Lid)
-		(define end "(pAdd A blc_size_arena)")
-		(theorem F blr_orderOf ((A class)) (str "pNat A -> bls_order A " end " " end " " end " blc_size_arena")
-			(let ((e `(sylc pAddNat Lid ,(n arena))))
-				`(iand (iand (iand Lid ,e) (iand ,e (iand ,e ,(n arena)))) (iand (iand (Lsyl ordIrrefl ,e) (Lsyl ordIrrefl ,e)) (iand (Lsyl ordIrrefl ,e) (Lsyl ordIrrefl ,e))))))
-		(theorem F pub blr_rankedQuiet ((A Lo class)) #"pNat A /\ blr_loStays A Lo -> blr_quiet A (blr_ranked A) (blr_later A) Lo"
-			(let ((order `(Lsyl blr_orderOf ,(on 'anl 'anl))))
+		# --The loop, the pushes and the rows of rank 0 keep it, where that is said of the blocks that were read
+		(define lo #"blm_same (blr_walks A B C S) m n /\ blr_blocks m n A Nb -> pr m y e. Lo -> pr n y e. Lo")
+		(def F blr_loStays ((A B C S Nb Lo class) (dummy m n y set)) wff (str "A. m A. n A. y (" lo ")"))
+		(theorem F blr_loAll ((A B C S Nb Lo class) (bound m n y set)) (str "blr_loStays A B C S Nb Lo -> A. m A. n A. y (" lo ")") 'Lid)
+		(define sink-writes '(("pos" "out-end") ("head-frame" "args") ("change" "changes-end") ("held" "order") ("head" "spare") ("places" "known") (C End)))
+		(define others '(("next" "rank") ("lowest" "final") ("top" "blocks") ("body" "last-block") ("open" "opens-end")))
+		(theorem F blr_branchesFar ((A B C O S class)) "bls_order A B C O S -> blm_far (blm_span B C) (blr_reads A)"
+			(let* ((end (λ (k) `(Lsyl blr_fieldNat (iand (Lsyl bls_natA Lid) ,(n k))))) (b '(Lsyl bls_natB Lid))
+					(one (λ (s) (let ((from (at-end (car s))) (to (at-end (cadr s))))
+						`(Lsyl blm_farSpan (iand (iand (iand ,b (Lsyl bls_natC Lid)) (iand ,(end from) ,(end to)))
+							(orrd (Lsyl blk_less1 (iand (iand (iand (iand ,b ,(end arena)) ,(end to))
+								(Lsyl blm_addLe (iand (iand (iand (Lsyl bls_natA Lid) ,(n to)) ,(n arena)) (La1i ,(le to arena))))) ,(on 'anr 'anl 'anl))))))))))
+				(foldr (λ (s r) (if r `(Lsyl blm_farBoth (iand ,(one s) ,r)) (one s))) #false reads)))
+		(theorem F blr_walksFar ((A B C O S class)) "bls_order A B C O S -> blm_far (blr_walks A B C S) (blr_reads A)"
+			(let ((both (λ (p q) `(Lsyl blm_farAnd (iand ,p ,q)))) (far (λ (s) (region-far 'Lid s reads))))
+				(both (both (far sink-writes) (far '(("arena" B)))) (foldr (λ (s r) (both (far (list s)) r)) 'blr_branchesFar others))))
+		(theorem F pub blr_rankedQuiet ((A B C O S Nb Lo class)) #"bls_order A B C O S /\ blr_loStays A B C S Nb Lo -> blr_quiet A B C S Nb (blr_ranked A) (blr_later A) Lo"
+			(let ((order (on 'anl 'anl)))
 				(named `(!! iald m (!! iald n (!! iald y (exp (iand
-					(Lsyl (blr_rankedKeep xSetS xSetS xSetS) (iand ,order (iand ,(region-far order '(("top" "blocks")) reads) anr)))
+					(Lsyl (blr_rankedKeep xSetS xSetS xSetS) (iand ,order (iand (Lsyl blr_walksFar ,order) anrl)))
 					(Lmpd anr (Lsyl (!! eal y) (Lsyl (!! eal n) (Lsyl (!! eal m) (Lsyl (!! blr_loAll m n y) ,(on 'anl 'anr))))))))))))))
 
 		# --Where an item may be: one of rank 0 at each place, one of a higher rank only where there is room for all that its row pushes

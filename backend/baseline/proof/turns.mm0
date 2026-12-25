@@ -12,7 +12,7 @@ def bls_compared (M A Hw X Y Z: class): wff = $ ((sx_isNat X /\ (sx_isNat Y /\ s
 def bls_waits (M A Hw: class) (.x .y .z: set): wff =
   $ (mem_raw_loadRel M (pAdd A blf_held) u8 mz /\ Hw = mz) \/ E. x E. y E. z bls_compared M A Hw x y z $;
 --| What a row's state has besides `bls_core`: the queue `Qu`, what waits, and the log since the start `W` of the arm, with room for `Rg` changes more
-def bls_more (W M A B C O Z F Rg Qu Hw: class): wff = $ (bls_queue M A Qu /\ bls_waits M A Hw) /\ bll_open W M A B C O Z F Rg $;
+def bls_more (W M A B C O Z F Rg Qu Hw: class): wff = $ (bls_queue M A Qu /\ bls_waits M A Hw) /\ bll_within W M A B C O Z F Rg $;
 theorem bls_moreStays (A B C O S W M N Z F Rg Qu Hw: class) (hZ: $ xSet Z $): $ (bls_order A B C O S /\ blm_same (bls_emits A O S blf_args) M N) /\
   bls_more W M A B C O Z F Rg Qu Hw -> bls_more W N A B C O Z F Rg Qu Hw $;
 --| `Dn` has the widths that `D` has for all names but `T`
