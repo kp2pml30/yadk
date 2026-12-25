@@ -161,10 +161,17 @@
 		(theorem F lfaNextFrom ((a b j y set)) #"a = b -> (lfaNext a j y <-> lfaNext b j y)" '(!! exeqd e (!! exeqd f (!! exeqd u (!! exeqd c (aneq1d (aneqd (Lsyl lfmFromC (bi1i mSetEq)) biidd)))))))
 		(theorem F lfaNextOf ((a j y set)) #"lfaNexts a j y -> lfaNext a j y"
 			(open 'Lid (list '(d) `(mpbid (Lsyl lfaNextC (Lsyl (bi1i mSetEq) ,(fst 'anr))) ,(snd 'anr)))))
-		(theorem F lfaPhase ((x a j y s h set)) (str "(x = pr a j /\\ io_chain x " wells " y) /\\ " end " -> h = j \\/ lfaNext a j y")
+		(theorem F lfaToEnd ((a b set)) #"io_chain a lfmEager b /\ b = mz -> a = mz"
+			(cases* '(Lsyl lfhTail anl)
+				`,(tr (sym 'anr) (snd (up 1)))
+				(open 'anr (list '(v) `(sylc absurd ,(snd '(Lsyl (bi1i lfmEagerAt) (Lsyl anr anr))) ,(snd (up 2)))))))
+		(theorem F lfaPhase ((x a j y s h set)) (str "(x = pr a j /\\ io_chain x " wells " y) /\\ " end " -> (h = j /\\ (s = mz -> a = mz)) \\/ lfaNext a j y")
 			(cases* '(Lsyl lfaSplitAll anl)
 				(cases* 'anr
-					(open 'anr (list '(b) `(orld ,(snd (parts (tr2 (fst (snd (up 3))) (fst 'anr)))))))
+					(open 'anr
+						(list '(b)
+							(let ((is (λ (d) (parts (tr2 (fst (snd (up (+ d 3)))) (fst (at (+ d 1) 1)))))))
+								`(orld (iand ,(snd (is 0)) (exp (Lsyl lfaToEnd (iand ,(snd (at 2 1)) ,(tr2 (fst (is 1)) 'anr)))))))))
 					'(orrd (Lsyl lfaNextOf anr)))
 				(open 'anr
 					(list '(b k)
@@ -185,11 +192,19 @@
 							`(Lsyl (!! lfaAtIn e f u c z)
 								(iand (iand (Lsyl lfsInOwn ,(fst (fst (at 2 1)))) (iand ,(snd (fst (at 2 1))) ,(fst (fst 'anr))))
 									(iand ,(snd (fst 'anr)) ,(snd 'anr)))))))))
-		(theorem F lfaBegins ((t a x j y s h set)) (str "((lfsOwn t a /\\ " (fine 6 'a) ") /\\ (x = pr a j /\\ io_chain x " wells " y)) /\\ " end " -> h = j \\/ lfaOwn t j y")
-			`(sylc orim2 (exp (!! xPut z (! xSetS a) (iand
-					(iand (mpbird (Lsyl lfsOwnC (iand ,refl anr)) ,(fst (fst (fst (up 2))))) (mpbird (Lsyl sx_indCong (sylc xPairEq ,refl anr)) ,(snd (fst (fst (up 2))))))
-					(mpbird (Lsyl lfaNextFrom anr) ,(at 2 1)))))
-				(Lsyl lfaPhase (anim1 anr))))
+		(define F
+			(add-theorem F 'lfaEndFrom '((t x1 j1 set) (bound z1 set)) #"(A. z1 (z1 es. j1 -> z1 ec. sxuOf lfrRule) /\ lfrStep j1 x1) /\ x1 = pr (Tb0 (Tb1 u1)) (pr t mz) -> t = mz"
+				'(:steps (by decide lfrGives lfrStops (same lfrGivesC lfrStopsC lfrIsRecC lfPlainC)))))
+		(theorem F lfaEndIs ((t set)) (str (same 6 't 'mz) " -> t = mz")
+			`(!! sxuInv x1 j1 z1 lfrMono (Lsyl (!! lfaEndFrom z1) (iand (iand ,(fst 'anl) (Lsyl (bi1i lfrStepAt) ,(snd 'anl))) anr))))
+		(theorem F lfaOfEnd ((t a set)) (str (same 6 't 'a) " /\\ a = mz -> t = mz")
+			`(Lsyl lfaEndIs (mpbid (Lsyl sx_indCong (sylc xPairEq ,refl (sylc xPairEq ,refl anr))) anl)))
+		(theorem F lfaBegins ((t a x j y s h set)) (str "((lfsOwn t a /\\ " (fine 6 'a) ") /\\ (x = pr a j /\\ io_chain x " wells " y)) /\\ " end " -> (h = j /\\ (s = mz -> t = mz)) \\/ lfaOwn t j y")
+			(cases* '(Lsyl lfaPhase (anim1 anr))
+				`(orld (iand ,(fst 'anr) (exp (Lsyl lfaOfEnd (iand ,(fst (fst (fst (fst (up 2))))) (Lmpd anr ,(snd (at 2 1))))))))
+				`(orrd (!! xPut z (! xSetS a) (iand
+							(iand (mpbird (Lsyl lfsOwnC (iand ,refl anr)) ,(fst (fst (fst (up 2))))) (mpbird (Lsyl sx_indCong (sylc xPairEq ,refl anr)) ,(snd (fst (fst (up 2))))))
+							(mpbird (Lsyl lfaNextFrom anr) ,(at 2 1)))))))
 
 		# -- An event of the free run where the eager one has its next event
 		(theorem F lfaGoOf ((s e t set)) #"lfdEvent s e t -> lm_go lp_table lp_operations s e t"
@@ -211,8 +226,10 @@
 		# -- What a free run may be: on its way, or as far as the eager one, or it gave up, or was told something else
 		(def F local lfaGave ((j h set) (dummy k set)) wff #"E. k (j = pr lm_gaveUp k /\ io_chain k io_adds h)")
 		(def F local lfaParts ((h j set) (dummy k a b set)) wff #"E. k E. a E. b ((lm_did k a h /\ lm_did k b j) /\ (lm_alike a b /\ ~ a = b))")
-		(def F local lfaDone ((t j h set)) wff #"(io_chain h io_adds j \/ (t = mz /\ lfaGave j h)) \/ lfaParts h j")
-		(def F local lfaIs ((t j y h set)) wff #"lfaAt t j y \/ lfaDone t j h")
+		# where the eager one ended, so did the free one
+		(def F local lfaOver ((t j s h set)) wff #"io_chain h io_adds j /\ (s = mz -> t = mz /\ j = h)")
+		(def F local lfaDone ((t j s h set)) wff #"(lfaOver t j s h \/ (t = mz /\ lfaGave j h)) \/ lfaParts h j")
+		(def F local lfaIs ((t j y s h set)) wff #"lfaAt t j y \/ lfaDone t j s h")
 		(theorem F lfaGaveIn ((bound k set) (j h set)) #"j = pr lm_gaveUp k /\ io_chain k io_adds h -> lfaGave j h" '(!! iex k))
 		(theorem F lfaPartsIn ((bound k a b set) (h j set)) #"(lm_did k a h /\ lm_did k b j) /\ (lm_alike a b /\ ~ a = b) -> lfaParts h j" (ex '(k a b) 'Lid))
 		(theorem F lfaDidIn ((bound p set) (h a j set)) #"p = pr a h /\ io_chain p io_adds j -> lm_did h a j" '(!! iex p))
@@ -247,10 +264,11 @@
 					`(!! opsUse p (La1i (xSetP xSetS xSetS))
 						(Lsyl lfhFrom (iand anr
 							(Lsyl lfaGrows (iand (iand ,(tr (fst (snd (snd (at 2 1)))) `(sylc xPairEq ,refl ,(sym 'anr))) ,(snd (snd (snd (at 2 1))))) ,(snd (up 2))))))))))
-		(theorem F lfaDoneOn ((t e x j k h set)) #"(lfaDone t j h /\ lfdKind t e x) /\ lfaAdds e j k -> lfaDone x k h"
+		(theorem F lfaDoneOn ((t e x j k s h set)) #"(lfaDone t j s h /\ lfdKind t e x) /\ lfaAdds e j k -> lfaDone x k s h"
 			(cases* '(Lsyl anl anl)
 				(cases* 'anr
-					`(orld (orld (Lsyl lfaLog (iand anr ,(snd (up 2))))))
+					`(orld (orld (iand (Lsyl lfaLog (iand ,(fst 'anr) ,(snd (up 2))))
+							(exp ,(never `(Lsyl lfaNoKind (iand ,(snd (fst (up 3))) ,(fst `(Lmpd anr ,(snd (at 2 1)))))))))))
 					(never `(Lsyl lfaNoKind (iand ,(snd (fst (up 2))) ,(fst 'anr)))))
 				(open 'anr
 					(list '(l a b)
@@ -275,7 +293,7 @@
 		# the platform told the free run E after the history J, and the eager one something else
 		(def F local lfaTold ((h k j e set) (dummy f set)) wff #"E. f ((lm_did j f h /\ lm_did j e k) /\ (lm_alike f e /\ ~ f = e))")
 		(theorem F lfaAtEvent ((t j y e x k s h set))
-			(str "((lfaAt t j y /\\ " end ") /\\ lfdEvent t e x) /\\ lfaAdds e j k -> (h = k \\/ lfaOwn x k y) \\/ lfaTold h k j e")
+			(str "((lfaAt t j y /\\ " end ") /\\ lfdEvent t e x) /\\ lfaAdds e j k -> ((h = k /\\ (s = mz -> x = mz)) \\/ lfaOwn x k y) \\/ lfaTold h k j e")
 			(open '(Lsyl anl (Lsyl anl anl))
 				(list '(f g u c z)
 					(note `(Lsyl lfaMeets (iand ,(fst 'anr) (Lsyl lfaStill ,(snd (fst (up 1))))))
@@ -304,7 +322,9 @@
 			`(!! xPut l (! xSetS j)
 				(iand ,(tr `(Lsyl lfaAdd (iand ,(snd (fst (up 1))) (Lsyl inot (exp ,(never `(Lsyl lfaGaveReal (iand ,(fst (fst (up 2))) anr))))))) `(sylc xPairEq ,(fst (fst (up 1))) ,(sym 'anr)))
 					(mpbird (Lsyl lfhFromC anr) ,(snd (up 1))))))
-		(theorem F lfaIsStep ((t j y s h x k set)) (str "((lfaIs t j y h /\\ " end ") /\\ lfaSteps " free " t j x k) -> lfaIs x k y h")
+		(theorem F lfaOverIn ((t j s h set)) #"h = j /\ (s = mz -> t = mz) -> lfaOver t j s h"
+			`(iand (Lsyl ioR0 ,(sym 'anl)) (exp (iand (Lmpd anr ,(snd 'anl)) ,(sym (fst 'anl))))))
+		(theorem F lfaIsStep ((t j y s h x k set)) (str "((lfaIs t j y s h /\\ " end ") /\\ lfaSteps " free " t j x k) -> lfaIs x k y s h")
 			(open 'anr
 				(list '(e)
 					(note '(Lsyl lfdKinds (Lsyl anl anr))
@@ -314,7 +334,7 @@
 									`(orld (Lsyl lfaAtQuiet (iand (iand ,(at 3 1) ,(snd 'anr)) (Lsyl lfaNoAdd (iand ,(snd (at 5 1)) ,(fst 'anr))))))
 									(cases* `(Lsyl lfaAtEvent (iand (iand (iand ,(at 3 1) ,(snd (fst (up 5)))) anr) ,(snd (at 5 1))))
 										(cases* 'anr
-											`(orrd (orld (orld (Lsyl ioR0 ,(sym 'anr)))))
+											'(orrd (orld (orld (Lsyl lfaOverIn anr))))
 											'(orld (Lsyl lfaOwnAt anr)))
 										(open 'anr (list '(f) '(orrd (orrd (Lsyl lfaPartsAt anr)))))))
 								(cases* (snd 'anr)
@@ -322,11 +342,11 @@
 									`(orrd (orld (orrd (iand ,(fst (at 2 1))
 										(Lsyl lfaGaveUp (iand (iand ,(snd 'anr) ,(snd (at 5 1))) (Lsyl lfaAtGrows (iand ,(at 3 1) ,(fst (snd (fst (up 5))))))))))))))
 							`(orrd (Lsyl lfaDoneOn (iand (iand anr ,(at 2 1)) ,(snd (at 3 1))))))))))
-		(def F local lfaRuns ((y h set) (V class) (dummy t j set)) wff #"E. t E. j (V = pr t j /\ lfaIs t j y h)")
-		(def F local lfaRunning ((y h set) (dummy v set)) class #"{v | lfaRuns y h v}")
-		(theorem F lfaRunsC ((y h set) (V W class)) #"V = W -> (lfaRuns y h V <-> lfaRuns y h W)" (proof (by congr)))
-		(theorem F lfaRunsAt ((y h v set)) #"v ec. lfaRunning y h <-> lfaRuns y h v" '(ax_mp mEqId (!! indBeta v1 lfaRunsC)))
-		(theorem F lfaRunsStep ((y s h v w set)) (str "(" end " /\\ v ec. lfaRunning y h) /\\ iterEdge v w " frees " -> w ec. lfaRunning y h")
+		(def F local lfaRuns ((y s h set) (V class) (dummy t j set)) wff #"E. t E. j (V = pr t j /\ lfaIs t j y s h)")
+		(def F local lfaRunning ((y s h set) (dummy v set)) class #"{v | lfaRuns y s h v}")
+		(theorem F lfaRunsC ((y s h set) (V W class)) #"V = W -> (lfaRuns y s h V <-> lfaRuns y s h W)" (proof (by congr)))
+		(theorem F lfaRunsAt ((y s h v set)) #"v ec. lfaRunning y s h <-> lfaRuns y s h v" '(ax_mp mEqId (!! indBeta v1 lfaRunsC)))
+		(theorem F lfaRunsStep ((y s h v w set)) (str "(" end " /\\ v ec. lfaRunning y s h) /\\ iterEdge v w " frees " -> w ec. lfaRunning y s h")
 			(open '(Lsyl (bi1i lfaRunsAt) (Lsyl anr anl))
 				(list '(t j)
 					(open `(Lsyl lfaTaken (iand ,(fst 'anr) ,(snd (up 1))))
