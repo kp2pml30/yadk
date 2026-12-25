@@ -508,4 +508,54 @@
 															(never
 																`(Lsyl lfmNoAct (iand (Lsyl lfmCalmAll (iand (Lsyl lfmCalmStart ,(at 10 1)) ,(fst (at 10 6))))
 																	(Lsyl lfmActsOf (iand (iand ,(snd (at 10 7)) ,(at 10 9)) anr)))))))))))))))))))
+
+		# -- An eager run that gives a value is the only one from there
+		(theorem F lfmChainMore ((R Q class) (x y set) (bound v w set) (h #"iterEdge v w R -> iterEdge v w Q")) #"io_chain x R y -> io_chain x Q y"
+			`(Lsyl (bi1i (!! lfmReachAt a b)) (Lsyl (!! ioInd v w (Lsyl (bi2i (!! lfmReachAt a b)) (Lsyl ioRS (iand (Lsyl (bi1i (!! lfmReachAt a b)) ,(snd 'anl)) (Lsyl h anr)))))
+				(iand (iand (La1i tru) (Lsyl (bi2i (!! lfmReachAt a b)) (La1i (ax_mp mEqId ioR0)))) Lid))))
+		(theorem F lfmEagerQuiet ((x y set)) #"io_chain x lfmEager y -> io_chain x (lm_quiet lp_table) y"
+			'(!! lfmChainMore v w (Lsyl (bi2i (!! lmQuietAt e)) (Lsyl anl (bi1i lfmEagerAt)))))
+		(theorem F lfmDeadE ((s t set)) #"s = mz /\ lfcMoves s t -> mz = u1" (proof (by decide lm_binds lm_isList)))
+		(def F local lfmAlive ((x set) (dummy v set)) class #"{v | v = mz \/ io_chain x lfmEager v}")
+		(theorem F lfmAliveAt ((x v set) (bound a b set)) #"v ec. lfmAlive x <-> v = mz \/ io_chain x lfmEager v" '(!! lvBeta a b (oreqd (Lsyl Teqeq1 (bi2i mSetEq)) ioRC)))
+		(define alive-at '(!! lfmAliveAt a b))
+		(theorem F lfmQuietEager ((x y set)) #"io_chain x (lm_quiet lp_table) y -> y = mz \/ io_chain x lfmEager y"
+			`(Lsyl (bi1i ,alive-at)
+				(Lsyl
+					(!! ioInd v w (Lsyl (bi2i ,alive-at)
+							,(cases* '(La1i (! em (wceq (cv w) (mz))))
+									'(orld anr)
+									(cases* `(Lsyl (bi1i ,alive-at) ,(snd (fst (up 1))))
+										`(sylc absurd (La1i ,(ne 0 1)) (Lsyl lfmDeadE (iand anr (Lsyl (bi1i (!! lmQuietAt e)) ,(snd (up 2))))))
+										`(orrd (Lsyl ioRS (iand anr (Lsyl lfmEagerStep (iand (Lsyl (bi1i (!! lmQuietAt e)) ,(snd (up 2))) ,(at 2 1))))))))))
+					(iand (iand (La1i tru) (Lsyl (bi2i ,alive-at) (orrd (La1i (ax_mp mEqId ioR0))))) Lid))))
+		(theorem F lfmEndMoves ((s t set)) #"lfcEnd s /\ lfcMoves s t -> mz = u1" (proof (by decide lm_binds lm_isList)))
+		(theorem F lfmEndStuck ((s t set)) #"lfcEnd s /\ iterEdge s t lfmEager -> mz = u1" '(Lsyl lfmEndMoves (anim2 (Lsyl anl (bi1i lfmEagerAt)))))
+		# What is fine and still goes to E
+		(def F local lfmToward ((e v set)) wff (str (fine 6 'v) " /\\ io_chain v lfmEager e"))
+		(theorem F lfmTowardC ((e v w set)) #"v =s w -> (lfmToward e v <-> lfmToward e w)" `(aneqd (Lsyl sx_indCong (sylc xPairEq ,refl (bi2i mSetEq))) lfmFromC))
+		(def F local lfmTowards ((e set) (dummy v set)) class #"{v | lfmToward e v}")
+		(theorem F lfmTowardAt ((e v set) (bound a b set)) #"v ec. lfmTowards e <-> lfmToward e v" '(!! lvBeta a b lfmTowardC))
+		(define toward '(!! lfmTowardAt a b))
+		(theorem F lfmTowardOn ((e v w set)) #"(lfcEnd e /\ lfmToward e v) /\ iterEdge v w lfmEager -> lfmToward e w"
+			`(iand (Lsyl lfmFineOn (iand ,(fst (snd 'anl)) anr))
+				,(cases* `(Lsyl lfmHead ,(snd (snd 'anl)))
+					`(sylc absurd (La1i ,(ne 0 1)) (Lsyl lfmEndStuck (iand ,(fst (fst (up 1))) (mpbird (Lsyl edgeL (Lsyl (bi1i mSetEq) anr)) ,(snd (up 1))))))
+					(open 'anr
+						(list '(u)
+							`(mpbid (Lsyl lfmFromC (Lsyl (bi1i mSetEq) (Lsyl lfmEagerOnce (iand ,(fst (snd (fst (up 2)))) (iand ,(fst 'anr) ,(snd (up 2))))))) ,(snd 'anr)))))))
+		(theorem F lfmStillTo ((s e x set)) #"(lfcEnd e /\ lfmToward e s) /\ io_chain s lfmEager x -> lfmToward e x"
+			`(Lsyl (bi1i ,toward) (Lsyl (!! ioInd v w (Lsyl (bi2i ,toward) (Lsyl lfmTowardOn (iand (iand ,(fst 'anl) (Lsyl (bi1i ,toward) ,(snd 'anl))) anr))))
+					(iand (iand ,(fst 'anl) (Lsyl (bi2i ,toward) ,(snd 'anl))) anr))))
+		(theorem F lfmOkTo ((s e set)) #"lfcEnd e /\ lfmToward e s -> lfmOk s"
+			`(!! iald x (exp ,(note '(Lsyl lfmStillTo Lid)
+						(cases* `(Lsyl lfmHead ,(snd 'anr))
+							`(orld (orld (mpbid (Lsyl lfcEndC anr) ,(fst (fst (up 2))))))
+							(open 'anr (list '(u) `(orld (orrd (!! xPut x1 xSetS (!! xPut u1 (! xSetS u) (iand ,(at 2 1)
+													(mpbird (Lsyl edgeL (Lsyl (bi1i mSetEq) ,(at 2 1))) (mpbird (Lsyl edgeR (Lsyl (bi1i mSetEq) anr)) ,(fst (at 3 1))))))))))))))))
+		(def F local lfmNextRun ((R class) (x set) (dummy w set)) wff #"E. w (iterEdge x w R /\ run_endless R w)")
+		(theorem F lfmRunNext ((R class) (x set)) #"run_endless R x -> lfmNextRun R x"
+			(open '(Lsyl lfmOutRuns Lid)
+				(list '(z) (open `(Lsyl lfcNext (iand ,(snd 'anr) ,(fst 'anr)))
+						(list '(u) (ex '(u) `(iand ,(snd 'anr) (Lsyl (!! lfmToRuns z) (iand ,(fst 'anr) ,(snd (at 2 1)))))))))))
 	))
