@@ -14,7 +14,7 @@ def lf_follows (h j .k .a .b: set): wff = $ (io_chain j io_adds h \/ E. k (j = p
 --| 1 step of a free run whose history stays a start of `h`
 def lf_along (P O: class) (h .x .y .s .k: set): class =
   $ relationClass x y (iterEdge x y (run_step (lf_step P O)) /\ E. s E. k (y = pr s k /\ io_chain k io_adds h)) $;
---| LE5.2: where an eager run ends without an error, each allowed run has its history
+--| LE4.2: where an eager run ends without an error, each allowed run has its history
 def lf_eagerIsAll (.i .p .h .j: set): wff = $ A. i A. p A. h (lm_text i p /\ lf_endsWell lp_table lp_operations p h ->
   A. j (j ec. lf_limited lp_table lp_operations p -> lf_follows h j)) $;
 --| There no allowed run goes on forever

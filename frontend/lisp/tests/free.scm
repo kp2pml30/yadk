@@ -250,7 +250,7 @@
 		(define middle (below (* 10 few)))
 		(define together (map (λ (p) (checked p 'together)) small))
 		(define all-of-them (map (λ (p) (checked p 'all)) small))
-		# by LE5.2 alone, and by the ends that are written
+		# by LE4.2 alone, and by the ends that are written
 		(define (caught mode)
 			(let ((bs (filter self (map (λ (p) (bad p (shown (ends p mode)))) middle))))
 				(debug-print (str "the wrong rule " mode ": " (length (filter (λ (b) (equal? b "it has not only the end of the eager run")) bs)) " programs break the theorem, " (length bs) " differ"))
