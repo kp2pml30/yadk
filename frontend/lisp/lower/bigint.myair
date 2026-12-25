@@ -1,0 +1,237 @@
+# Integers that aren't small, for runtime.myair. One is an object without slots: its word is 2^31 + 16 n + 2 for the number N and
+# 2^31 + 16 n + 10 for -1 - N, then N has n digits of 32 bits, the lowest one first, each in 8 octets. The last digit isn't 0, and N is
+# 2^29 or more, so each integer has 1 form. While a result is made, its word is 0 and its last digits may be 0; `trim` ends that
+
+(define heap #x80000000)
+(define small-end #x20000000)
+(define small-mask #x3FFFFFFF)
+(define low-mask #xFFFFFFFF)
+# counts of digits are below this
+(define most #x8000000)
+
+(macro (digit o i) (any-read-octets 64 o (<< (+ i 1) 3)))
+(macro (put-digit o i x) (any-write-octets 64 o (<< (+ i 1) 3) x))
+(macro (low x) (int_and x low-mask))
+# digit I of the digits of O turned to the left by S bits, S below 32, as if they went on below digit 0 with the word at octet 0
+(macro (turned-digit o i s) (int_or (int_shlBy (digit o i) s) (int_lshrBy (any-read-octets 64 o (<< i 3)) (- 32 s))))
+(macro (room n) (unless (< n most) (jump no-memory ())))
+# of the word of an integer: how many digits it has, and 1 if it is negative
+(macro (count-of v) (if (< v heap) 1 (mask 27 (>> v 4))))
+(macro (sign-bit v) (mask 1 (>> v 3)))
+(macro (sign-of v) (if (< v heap) (>> v 30) (sign-bit v)))
+
+# -- Results
+
+# the integer S - 2^30, S modulo 2^64, which isn't small
+(block wide (s (k any) (rt any)) (ref_new 0 24 (made-wide (s k rt)) (no-memory ())))
+(block made-wide ((o any) s (k any) (rt any))
+	(let v (- s #x40000000))
+	(let negative (>> v 63))
+	(let n (int_xor v (- 0 negative)))
+	(put-digit o 0 (low n))
+	(put-digit o 1 (>> n 32))
+	(jump trim (o 2 negative k rt)))
+
+# O has N digits, 1 or more: it becomes that number, or -1 minus it
+(block trim ((o any) n negative (k any) (rt any))
+	(when (!= n 1)
+		(let m (- n 1))
+		(when (= (digit o m) 0) (jump trim (o m negative k rt))))
+	(when (= n 1)
+		(let d (digit o 0))
+		(when (< d small-end)
+			(jump small ((<< (int_xor d (int_and (- 0 negative) small-mask)) 1) k rt))))
+	(any-write-octets 64 o 0 (+ heap (<< n 4) (<< negative 3) 2))
+	(jump return (o k rt)))
+
+# as `trim`, or minus the number
+(block signed ((o any) n negative (k any) (rt any))
+	(when (= negative 0) (jump trim (o n 0 k rt)))
+	(loop less ((i 0))
+		(when (= i n) (jump small (0 k rt)))
+		(let d (digit o i))
+		(when (= d 0) (put-digit o i low-mask) (less (+ i 1)))
+		(put-digit o i (- d 1)))
+	(jump trim (o n 1 k rt)))
+
+# -- The primitive I of the integers A and B with the words V and W, not both small
+
+(block big (i (a any) (b any) v w (k any) (rt any))
+	(when (= i 11)
+		(if (= v w) (jump same-digits (a b (mask 27 (>> v 4)) k rt)) (jump answer ((const 1 0) k rt))))
+	(when (< v heap) (ref_new 0 16 (first-digit (i v b w k rt)) (no-memory ())))
+	(when (< w heap) (ref_new 0 16 (second-digit (i a v w k rt)) (no-memory ())))
+	(jump strings (i a (count-of v) (sign-of v) b (count-of w) (sign-of w) k rt)))
+# a small integer as 1 digit, which may be 0
+(macro (put-small o v) (put-digit o 0 (int_xor (>> v 1) (int_and (- 0 (>> v 30)) small-mask))))
+(block first-digit ((o any) i v (b any) w (k any) (rt any))
+	(put-small o v)
+	(jump strings (i o 1 (>> v 30) b (mask 27 (>> w 4)) (mask 1 (>> w 3)) k rt)))
+(block second-digit ((o any) i (a any) v w (k any) (rt any))
+	(put-small o w)
+	(jump strings (i a (mask 27 (>> v 4)) (mask 1 (>> v 3)) o 1 (>> w 30) k rt)))
+
+(block same-digits ((a any) (b any) n (k any) (rt any))
+	(loop match ((i 0))
+		(when (!= i n)
+			(when (!= (digit a i) (digit b i)) (jump answer ((const 1 0) k rt)))
+			(match (+ i 1))))
+	(jump answer ((const 1 1) k rt)))
+
+# A is N digits, or -1 minus them where P is 1, and B so M digits with Q
+(block strings (i (a any) n p (b any) m q (k any) (rt any))
+	(when (= i 6) (jump sum (a n p b m q 0 k rt)))
+	(when (= i 7) (jump sum (a n p b m (int_xor q 1) 1 k rt)))
+	(when (= i 12)
+		(unless (= p q) (jump answer ((int_trunc 1 p) k rt)))
+		(if (= p 0) (jump below (a n b m k rt)) (jump below (b m a n k rt))))
+	(jump magnitudes (i a n p b m q k rt)))
+
+# what of the macro comes for A below B, for the same number, for B below A; an M is no more than 1 where the last digit is 0
+(macro (ordered a n b m under same over)
+	(begin
+		(when (< n m) under)
+		(when (< m n) over)
+		(loop look ((j n))
+			(when (= j 0) same)
+			(let i (- j 1))
+			(let x (digit a i))
+			(let y (digit b i))
+			(when (< x y) under)
+			(when (< y x) over)
+			(look i))))
+(block below ((a any) n (b any) m (k any) (rt any))
+	(ordered a n b m (jump answer ((const 1 1) k rt)) (jump answer ((const 1 0) k rt)) (jump answer ((const 1 0) k rt))))
+
+# -- Sums: A + B, and 1 more if ONE is 1
+
+(block sum ((a any) n p (b any) m q one (k any) (rt any))
+	(when (= p q)
+		(let c (int_xor p one))
+		(if (< n m) (jump add (b m a n c p k rt)) (jump add (a n b m c p k rt))))
+	(if (= p 0) (jump minus (a n b m one k rt)) (jump minus (b m a n one k rt))))
+# the digits of A and B and C, M is no more than N
+(block add ((a any) n (b any) m c negative (k any) (rt any))
+	(let all (+ n 1))
+	(room all)
+	(ref_new 0 (<< (+ n 2) 3) (added (a n b m c negative k rt)) (no-memory ())))
+(block added ((o any) (a any) n (b any) m c negative (k any) (rt any))
+	(loop add-both ((i 0) (c c))
+		(if (!= i m)
+			(begin (let s (+ (digit a i) (digit b i) c)) (put-digit o i (low s)) (add-both (+ i 1) (>> s 32)))
+			(loop add-one ((i i) (c c))
+				(if (!= i n)
+					(begin (let s (+ (digit a i) c)) (put-digit o i (low s)) (add-one (+ i 1) (>> s 32)))
+					(put-digit o n c)))))
+	(jump trim (o (+ n 1) negative k rt)))
+# A - 1 - B, and 1 more if ONE is 1
+(block minus ((a any) n (b any) m one (k any) (rt any))
+	(ordered a n b m (jump subtract (b m a n one 1 k rt))
+		(if (= one 0) (jump small (#x7FFFFFFE k rt)) (jump small (0 k rt)))
+		(jump subtract (a n b m (- 1 one) 0 k rt))))
+# the digits of A without those of B and C, which are no more
+(block subtract ((a any) n (b any) m c negative (k any) (rt any))
+	(ref_new 0 (<< (+ n 1) 3) (subtracted (a n b m c negative k rt)) (no-memory ())))
+(macro (base-more x) (+ x #x100000000))
+(block subtracted ((o any) (a any) n (b any) m c negative (k any) (rt any))
+	(loop take-both ((i 0) (c c))
+		(if (!= i m)
+			(begin (let d (- (- (base-more (digit a i)) (digit b i)) c)) (put-digit o i (low d)) (take-both (+ i 1) (- 1 (>> d 32))))
+			(loop take-one ((i i) (c c))
+				(when (!= i n)
+					(let d (- (base-more (digit a i)) c))
+					(put-digit o i (low d))
+					(take-one (+ i 1) (- 1 (>> d 32)))))))
+	(jump trim (o n negative k rt)))
+
+# -- Products and quotients are of numbers without their signs
+
+(block magnitudes (i (a any) n p (b any) m q (k any) (rt any))
+	(when (= p 0) (jump other-magnitude (i a n 0 b m q k rt)))
+	(room (+ n 1))
+	(ref_new 0 (<< (+ n 2) 3) (magnitude (i a n b m q k rt)) (no-memory ())))
+# O := the N digits of A and 1 more, then NEXT, where ALL is how many digits that has
+(macro (one-more o a n all next)
+	(loop up ((j 0) (c 1))
+		(if (!= j n)
+			(begin
+				(let s (+ (digit a j) c))
+				(put-digit o j (low s))
+				(up (+ j 1) (>> s 32)))
+			(begin (put-digit o n c) (let all (+ n c)) next))))
+(block magnitude ((o any) i (a any) n (b any) m q (k any) (rt any))
+	(one-more o a n all (jump other-magnitude (i o all 1 b m q k rt))))
+(block other-magnitude (i (a any) n p (b any) m q (k any) (rt any))
+	(when (= q 0) (jump operate (i a n p b m 0 k rt)))
+	(room (+ m 1))
+	(ref_new 0 (<< (+ m 2) 3) (made-magnitude (i a n p b m k rt)) (no-memory ())))
+(block made-magnitude ((o any) i (a any) n p (b any) m (k any) (rt any))
+	(one-more o b m all (jump operate (i a n p o all 1 k rt))))
+(block operate (i (a any) n p (b any) m q (k any) (rt any))
+	(if (= i 8)
+		(begin
+			(let all (+ n m))
+			(room all)
+			(ref_new 0 (<< (+ all 1) 3) (product (a n b m (int_xor p q) k rt)) (no-memory ())))
+		(begin
+			(let top (digit b (- m 1)))
+			(when (= top 0) (jump wrong-argument (rt)))
+			(loop normal ((s 0) (x top))
+				(when (< x heap) (normal (+ s 1) (<< x 1)))
+				(let more (if (< n m) m n))
+				(room (+ more 1))
+				(ref_new 0 (<< (+ more 2) 3) (rest-made (i a n p b m q s more k rt)) (no-memory ()))))))
+
+(block product ((o any) (a any) n (b any) m negative (k any) (rt any))
+	(loop row ((j 0))
+		(when (!= j m)
+			(let y (digit b j))
+			(loop column ((i 0) (c 0))
+				(let to (+ i j))
+				(if (!= i n)
+					(begin
+						(let s (+ (int_mul (digit a i) y) (digit o to) c))
+						(put-digit o to (low s))
+						(column (+ i 1) (>> s 32)))
+					(put-digit o to c)))
+			(row (+ j 1))))
+	(jump signed (o (+ n m) negative k rt)))
+
+# R becomes a copy of A with 1 digit more than A and B have, 0
+(block rest-made ((r any) i (a any) n p (b any) m q s more (k any) (rt any))
+	(loop copy ((j 0)) (when (!= j n) (put-digit r j (digit a j)) (copy (+ j 1))))
+	(let places (+ (- more m) 1))
+	(ref_new 0 (<< (+ places 1) 3) (divided-by (i r p b m q s more places k rt)) (no-memory ())))
+# T is 1 more than the 32 bits of B from its first 1 on, and the window of R is the 64 bits at the same place, so their quotient times B is
+# never too much. It is taken off as often as it isn't 0, then once more if the rest is still as large as B
+(block divided-by ((o any) i (r any) p (b any) m q s more places (k any) (rt any))
+	(let last (- m 1))
+	(let t (+ (if (= last 0) (int_shlBy (digit b 0) s) (low (turned-digit b last s))) 1))
+	(loop place ((j places))
+		(when (!= j 0)
+			(let at (- j 1))
+			(let top (+ at m))
+			(loop round ((d 0))
+				(let window (int_or (int_shlBy (digit r top) (+ s 32)) (turned-digit r (- top 1) s)))
+				(let e (int_divu window t))
+				(when (= e 0)
+					(when (= (digit r top) 0)
+						(loop compare ((h m))
+							(when (!= h 0)
+								(let g (- h 1))
+								(let x (digit r (+ at g)))
+								(let y (digit b g))
+								(when (< x y) (put-digit o at d) (place at))
+								(when (= x y) (compare g))))))
+				(let f (if (= e 0) 1 e))
+				(loop off ((g 0) (c 0))
+					(let to (+ at g))
+					(if (!= g m)
+						(begin
+							(let times (+ (int_mul f (digit b g)) c))
+							(let x (- (base-more (digit r to)) (low times)))
+							(put-digit r to (low x))
+							(off (+ g 1) (+ (>> times 32) (- 1 (>> x 32)))))
+						(put-digit r to (- (digit r to) c))))
+				(round (+ d f)))))
+	(if (= i 9) (jump signed (o places (int_xor p q) k rt)) (jump signed (r (+ more 1) p k rt))))

@@ -4,17 +4,15 @@
 (import (owl toplevel) (ya sys) (only (frontend lisp tests runtime) runtime) (frontend lisp tests by-hand))
 
 (define (octet-list? l) (if (pair? l) (and (integer? (car l)) (<= 0 (car l) 255) (octet-list? (cdr l))) (null? l)))
-(define (fits x) (if (<= -536870912 x 536870911) x 'gives-up))
-# `(gives . VALUE)`, `(says . LIST)`, `error` or `gives-up`
+# `(gives . VALUE)`, `(says . LIST)` or `error`
 (define (model p as)
 	(define (gives x) (cons 'gives x))
-	(define (sum x) (let ((y (fits x))) (if (eq? y 'gives-up) y (gives y))))
 	(define (one f) (if (= (length as) 1) (f (car as)) 'error))
 	(define (two f) (if (= (length as) 2) (f (car as) (cadr as)) 'error))
 	(define (part ok get) (one (λ (x) (if (ok x) (gives (get x)) 'error))))
 	(define (test ok) (one (λ (x) (gives (ok x)))))
 	(define (arith f) (two (λ (x y) (if (and (integer? x) (integer? y)) (f x y) 'error))))
-	(define (divided f) (arith (λ (x y) (if (= y 0) 'error (sum (f x y))))))
+	(define (divided f) (arith (λ (x y) (if (= y 0) 'error (gives (f x y))))))
 	(case p
 		((cons) (two (λ (x y) (gives (cons x y)))))
 		((car) (part pair? car))
@@ -22,9 +20,9 @@
 		((null?) (test null?))
 		((pair?) (test pair?))
 		((eq?) (two (λ (x y) (gives (and (small? x) (small? y) (equal? x y))))))
-		((+) (arith (λ (x y) (sum (+ x y)))))
-		((-) (arith (λ (x y) (sum (- x y)))))
-		((*) (arith (λ (x y) (sum (* x y)))))
+		((+) (arith (λ (x y) (gives (+ x y)))))
+		((-) (arith (λ (x y) (gives (- x y)))))
+		((*) (arith (λ (x y) (gives (* x y)))))
 		((quotient) (divided quotient))
 		((remainder) (divided remainder))
 		((=) (arith (λ (x y) (gives (= x y)))))
@@ -49,7 +47,9 @@
 		(else (error "primitives: no model of" p))))
 
 # for all pairs of them
-(define few (list 0 2 -1 536870911 -536870912 '() #false 'a '(1 . a) (vector 'prim 1) (octets '(0 255 7)) (typed 'a 5)))
+(define few (list 0 2 -1 536870911 -536870912 536870912 -536870913 -18446744073709551616 '() #false 'a '(1 . a) (vector 'prim 1) (octets '(0 255 7)) (typed 'a 5)))
+(define large
+	(list 7 4294967295 4294967296 18446744073709551615 18446744073709551616 (- (expt 2 95) 1) (- (expt 2 96) (expt 2 32)) (+ (expt 2 127) 1) (- (expt 2 160) 1)))
 (define (built-error l) (say (built (octets l))))
 
 (define (main sys)
@@ -63,7 +63,6 @@
 		(define (check e want)
 			(cond
 				((eq? want 'error) (must e want fails))
-				((eq? want 'gives-up) (must e want (λ (got) (and (= (car got) 2) (null? (caddr got))))))
 				((eq? (car want) 'says) (must e want (says (cdr want))))
 				(else (for-each (λ (p) (must (say (list 'of-list (list 'cons (list 'if p 84 70) ''()))) want (says '(84)))) (probes e (cdr want))))))
 		(define (call p as) (check (cons p (map built as)) (model p as)))
@@ -76,6 +75,10 @@
 			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y))) '(2 -2 1 -1 3 -7 255 -256 16384 -32768 23170 23171 536870911 -536870911 -536870912)))
 				'(0 1 2 3 255 256 12345 32767 32768 23170 23171 -23171 536870910 536870911 -1 -2 -16384 -16385 -536870911 -536870912)))
 			'(* quotient remainder))
+		# integers of 2 to 5 digits, where an estimate of the quotient is too small, and a carry or a borrow goes through all digits
+		(for-each
+			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y)) (call p (list (- 0 x) y)) (call p (list x (- -1 y)))) large)) large))
+			'(+ - * quotient remainder = <))
 		# lengths around the 8 octets of a word
 		(for-each
 			(λ (n) (let ((l (map (λ (i) (modulo (+ 250 i) 256)) (iota 0 1 n)))) (call 'of-list (list l)) (call 'error (list (typed 'utf8 (octets l))))))
@@ -90,10 +93,18 @@
 			(λ (c) (let ((got (end (replaced #x7ffffff 3 (lowered run (built-error (car c)))) 4096 plenty))) (if (not (= (car got) (cdr c))) (wrong 'count c got))))
 			'(((65 66 67) . 1) ((65 66 67 68) . 2)))
 		# no memory for each object in turn
-		(let* ((p (lowered run (built-error '(65 66)))) (new (cadddr (end p 4096 plenty))))
+		(define (each-room e)
+			(let* ((p (lowered run e)) (all (end p 4096 plenty)) (new (cadddr all)))
+				(for-each
+					(λ (room)
+						(let ((got (end p 4096 room)))
+							(if (not (if (< room new) (and (= (car got) 2) (null? (caddr got))) (equal? got all))) (wrong (list 'room e) room got))))
+					(iota 0 1 (+ new 1)))))
+		(each-room (built-error '(65 66)))
+		(let ((a (- -1 (expt 2 95))) (b (- 5 (expt 2 64))))
 			(for-each
-				(λ (room) (let ((got (end p 4096 room))) (if (not (= (car got) (if (< room new) 2 1))) (wrong 'room room got))))
-				(iota 0 1 (+ new 1))))
+				(λ (e) (each-room (say (list 'of-list (list 'cons (list 'if (list '= e (list 'quote (cdr (model (car e) (list a b))))) 84 70) ''())))))
+				(map (λ (p) (list p (list 'quote a) (list 'quote b))) '(+ - * quotient remainder))))
 		(write-file (sys-fs sys) (str (cadr (command-line sys)) "/text.elf") (elf (lowered run (built-error (string->bytes "λ on Linux")))))
 		(debug-print "primitives: " (length numbers) " on " (length values-of-each-kind) " values: OK")
 		0))

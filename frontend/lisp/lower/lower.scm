@@ -2,7 +2,7 @@
 # A block is straight code, cut at each op that makes an object: `ref_new` ends a block, and the next one gets the object at
 # position 1, `rt` at 2 and all names so far. The name X of the dialect is at X + 3
 #
-# Refused: an integer of more than 30 bits, a number above 255 among octets, a block that is not there, a `let` whose name is not the
+# Refused: an integer of 2^27 digits or more, a number above 255 among octets, a block that is not there, a `let` whose name is not the
 # next one, and 2^27 or more octets, constants, parameters, arguments, names of a frame or lambdas of a group. Names and types are not
 # looked at: a program where they are wrong has no meaning
 
@@ -287,6 +287,15 @@
 							(('Some j) `(zMade 2 8 ,(lz-tag 1 (lz-heap h 0) 3 4 (lz-get 4 2 i 3 (lz-set 1 0 4 3 (lz-get 4 2 j 3 (lz-set 1 1 4 3 k)))))))
 							('None 'zBad)))
 					('None 'zBad)))
+			# an integer that isn't small: N or -1 - N, by its digits of 32 bits
+			(define-fn (lz-count-digits (n Nat)) Nat (if (nat-eq n 0) 0 (nat-inc (lz-count-digits (nat-shr n 32)))))
+			(define-fn (lz-digits (n Nat) (i Nat) (k OTerm)) OTerm
+				(if (nat-eq n 0) k
+					(let ((h (nat-shr n 32)))
+						(lz-num 3 i (lz-num 4 (nat-sub n (nat-shl h 32)) `(oDo (oStore 8 1 3 4) ,(lz-digits h (nat-add 8 i) k)))))))
+			(define-fn (lz-big (kind Nat) (n Nat) (k OTerm)) LzMade
+				(let ((c (lz-count-digits n)))
+					(if (lz-small c) `(zMade 0 ,(nat-shl (nat-inc c) 3) ,(lz-tag 1 (lz-heap kind c) 3 4 (lz-digits n 8 k))) 'zBad)))
 			(define-fn (lz-const (c LConst) (cs (List LConst)) (ns (List (List Nat))) (k OTerm)) LzMade
 				(match c
 					(('lvDatum ('ldPair a r)) (lz-of-two 1 a r cs k))
@@ -296,7 +305,8 @@
 							(if (lz-are-octets l)
 								(if (lz-small n) `(zMade 0 ,(nat-add 16 (nat-shl (nat-shr n 3) 3)) ,(lz-tag 1 (lz-heap 5 n) 3 4 (lz-octets l 8 0 0 k))) 'zBad)
 								'zBad)))
-					(_ (match (lz-word c ns) (('Some w) `(zMade 0 8 ,(lz-tag 1 w 3 4 k))) ('None 'zBad)))))
+					(_ (match (lz-word c ns) (('Some w) `(zMade 0 8 ,(lz-tag 1 w 3 4 k)))
+							('None (match c (('lvDatum ('ldInt n)) (lz-big 2 n k)) (('lvDatum ('ldNeg m)) (lz-big 10 m k)) (_ 'zBad)))))))
 			(define-type LzStart (or 'zStop ('zStart OTerm (List OBlock))))
 			# the constants TODO go to the slots from I on, the first one is made by a jump to the block L; then the program is entered at P
 			(define-fn (lz-start (todo (List LConst)) (i Nat) (l Nat) (p Nat) (cs (List LConst)) (ns (List (List Nat)))) LzStart

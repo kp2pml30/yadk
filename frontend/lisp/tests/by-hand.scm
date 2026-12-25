@@ -17,9 +17,9 @@
 			'((cons . 0) (car . 1) (cdr . 2) (null? . 3) (pair? . 4) (eq? . 5) (+ . 6) (- . 7) (* . 8) (quotient . 9) (remainder . 10) (= . 11) (< . 12)
 				(integer? . 13) (symbol? . 14) (boolean? . 15) (procedure? . 16) (bytes? . 17) (of-list . 18) (length . 19) (at . 20) (typed? . 21) (type . 22)
 				(type-name . 23) (inner . 24) (error . 25)))
-		(define (small? x) (or (integer? x) (symbol? x) (null? x) (boolean? x)))
+		(define (small? x) (or (and (integer? x) (<= -536870912 x 536870911)) (symbol? x) (null? x) (boolean? x)))
 		(define values-of-each-kind
-			(list 0 1 -1 2 536870911 -536870912 '() #true #false 'a 'utf8 '(1 . a) '(65 66) '(65 . 66) '(65 256) '(-1) '(65 a) (vector 'prim 1)
+			(list 0 1 -1 2 536870911 -536870912 536870912 -536870913 18446744073709551616 -340282366920938463463374607431768211456 '() #true #false 'a 'utf8 '(1 . a) '(65 66) '(65 . 66) '(65 256) '(-1) '(65 a) (vector 'prim 1)
 				(octets '()) (octets '(0 255 7)) (octets '(1 2 3 4 5 6 7 8)) (typed 'a 5) (typed 'utf8 (octets '(65 206 187))) (typed 'utf8 '(65))
 				(typed 'a (octets '(65))) (typed 'utf8 (vector 'prim 2))))
 
@@ -101,7 +101,7 @@
 					(let ((l (vector-ref x 1)))
 						(cons (list '= (list 'length e) (length l)) (zip (λ (i b) (list '= (list 'at e i) b)) (iota 0 1 (length l)) l))))
 				((prim? x) (list (list 'procedure? e)))
-				(else (list (list 'eq? e (list 'quote x))))))
+				(else (list (list (if (small? x) 'eq? '=) e (list 'quote x))))))
 		(define (said l) (append (string->bytes "error: ") (append l '(10))))
 		(define (say e) (list 'error (list 'type ''utf8 e)))
 		(define (starts? a b) (or (null? a) (and (pair? b) (= (car a) (car b)) (starts? (cdr a) (cdr b)))))

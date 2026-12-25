@@ -7,9 +7,12 @@
 # octets that are UTF-8 as a text; nothing looks whether they are
 (define (bytes->string l) (typed 'utf8 (list->bytevector l)))
 
-# The octets of an integer in decimal before those of L. All sums are of negative numbers, whose range is the wider one, and there is
-# no division
-(define (decimal n l) (if (< n 0) (cons #\- (digits n (powers n -1 '()) l)) (digits (- 0 n) (powers (- 0 n) -1 '()) l)))
+# The octets of an integer in decimal before those of L. All sums are of negative numbers, whose range of small ones is the wider one
+(define (decimal n l) (if (< n 0) (cons #\- (decimal-below n l)) (decimal-below (- 0 n) l)))
+# those of -N, 8 digits at a time
+(define (decimal-below n l)
+	(if (< -100000000 n) (digits n (powers n -1 '()) l)
+		(decimal-below (quotient n 100000000) (digits (remainder n 100000000) (powers -99999999 -1 '()) l))))
 # the powers of 10 that go into N, the biggest one first, from P on
 (define (powers n p l)
 	(let loop ((k 9) (s p) (r (- n p)))

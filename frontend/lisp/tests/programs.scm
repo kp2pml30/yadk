@@ -114,9 +114,12 @@
 				(map (λ (l) (list 'ended (forms (append actions l))))
 					'(((a (cons 1 2)) (b a) (main (send (cons (+ 64 (car b)) '())))) ((a (car 5)) (b (error "b")) (main (pure 1))) ((a (error "a")) (main (error "main")))
 						((even (lambda (n) (if (= n 0) 69 (odd (- n 1))))) (odd (lambda (n) (if (= n 0) 79 (even (- n 1))))) (a (even 9)) (f (lambda (x) (cons a (cons x '())))) (main (send (f (odd 9)))))))
-				(map (λ (e) (list 'gave-up (program e)))
+				# integers that aren't small; `show` gives the first of 9 digits as another octet where 9 are too few
+				(map (λ (e) (list 'ended (shown e)))
 					'((+ 536870911 1) (+ 536870911 536870911) (- (- 0 536870911) 2) (- 0 -536870912) (* 32768 16384) (* -536870912 -1) (quotient -536870912 -1)
-						(bind (send '(65 66)) (lambda (r) (+ 536870911 1)))))))
+						(- (+ 536870911 1) 1) 536870912 -536870913 (quotient (* 123456789 987654321) 987654321) (remainder (* 123456789 987654321) 10000)
+						(integer? 536870912) (eq? 536870912 536870912) (= 536870912 536870912) (< -536870913 -536870912) (cons 4294967296 '(1000000007 . -1000000007))))
+				(map (λ (e) (list 'ended (program e))) '((bytevector-u8-ref #(1 2) 4294967296) (list->bytevector '(4294967296)) (car 536870912) (536870912)))))
 
 		# (END WORLD IN CHUNK FAIL TEXT): the world of eval.scm, and the same for yo-run. The 1st system call maps the buffer
 		(define (letters n) (map (λ (i) (+ 97 (modulo i 26))) (iota 0 1 n)))
