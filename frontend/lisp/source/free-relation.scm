@@ -7,7 +7,7 @@
 		(only (core form) def-text)
 		(frontend sx text terms)
 		(only (frontend sx source tac) tset inst)
-		(only (frontend lisp source fine) fine show add-theorem makes takes)
+		(only (frontend lisp source fine) fine show add-theorem add-lifted)
 		(only (frontend lisp source keeps) add-decided)
 		(only (frontend lisp source once) grows)
 		(prefix (only (frontend lisp source free-eager) F) frontend/lisp/source/free-eager:)
@@ -29,7 +29,7 @@
 		(def F local lfrStops ((E G class) (dummy s set)) wff #"A. s (s = lm_ev E G mz -> ~ run_endless lfrFree s)")
 
 		# -- The rules, by the kinds of fine.scm: NAME KIND FORM TUPLE PARTS, a part being `(KIND NAME)` for 2 that are related, `(fine KIND
-		# NAME)` or `(any NAME)` for the same in both. The 2nd of NAME is NAME2
+		# NAME)` or `(any NAME)` for the same in both. The 2nd of NAME is NAMEw
 		(define rows
 			'((Pair 0 (lm_pair a d) (2 a . d) ((0 a) (0 d)))
 				(Clo 0 (lm_clo q b r g) (3 (q . b) r . g) ((any q) (fine 2 r) (fine 3 b) (1 g)))
@@ -54,7 +54,7 @@
 		(define (form r) (list-ref r 2))
 		(define (parts r) (list-ref r 4))
 		(define (related r) (filter (λ (p) (number? (car p))) (parts r)))
-		(define (second x) (string->symbol (str x "2")))
+		(define (second x) (string->symbol (str x "w")))
 		(define (name-of p) (if (eq? (car p) 'fine) (caddr p) (cadr p)))
 		(define (names r) (map name-of (parts r)))
 		(define (new-names r) (map (λ (p) (second (cadr p))) (related r)))
@@ -79,7 +79,7 @@
 		(define all-rows (append first-rows (map row-text rows)))
 		(define count (length all-rows))
 		(def F local lfrIsRec ((Y R G H class) (dummy h j set)) wff #"E. h E. j ((h = lm_recEnv R G /\ j = lm_recEnv R H) /\ Y = pr u1 (pr h j))")
-		(def F local lfrStep ((i y set) (dummy a a2 b d d2 e f f2 g g2 k k2 n n2 q r v v2 x x2 set)) wff
+		(def F local lfrStep ((i y set) (dummy a aw b d dw e f fw g g2 gw k kw n nw q r v v2 vw x xw set)) wff
 			(foldr (λ (s l) (if (equal? l "") s (str s " \\/ " l))) "" all-rows))
 		(def F local lfrRule ((dummy i y set)) class #"relationClass i y (lfrStep i y)")
 		(theorem F lfrStepC ((i y j x set)) #"i = j /\ y = x -> (lfrStep i y <-> lfrStep j x)" (proof (by congr)))
@@ -149,9 +149,9 @@
 				(str "(((((((((" (fine 3 'e) " /\\ " (fine 0 'v2) ") /\\ (lfrGives e g2 v2 /\\ lfrStops e g)) /\\ " (same 1 'g 'g2) ") /\\ x = " (two 1 'g 'g2) ") /\\ z = " (two 1 'g 'g2)
 					") /\\ w = " (two 1 'g 'g2) ") /\\ y = " (two 0 '(lf_sus e g) 'v2) ") /\\ x es. i) /\\ z es. i) /\\ w es. i -> lfrStep i y")
 				`(:steps (by decide ,@closed))))
-		(theorem F lfrInSus ((e g g2 v2 set))
-			(str "((" (fine 3 'e) " /\\ " (fine 0 'v2) ") /\\ (lfrGives e g2 v2 /\\ lfrStops e g)) /\\ " (same 1 'g 'g2) " -> " (same 0 '(lf_sus e g) 'v2))
-			`(!! lfrClose x z w y i ,(tset '(0 (12 e . g) . v2)) (iand anr (iand anr anr)) lfrAtSus))
+		(theorem F lfrInSus ((e g h v set))
+			(str "((" (fine 3 'e) " /\\ " (fine 0 'v) ") /\\ (lfrGives e h v /\\ lfrStops e g)) /\\ " (same 1 'g 'h) " -> " (same 0 '(lf_sus e g) 'v))
+			`(!! lfrClose x z w y i ,(tset '(0 (12 e . g) . v)) (iand anr (iand anr anr)) lfrAtSus))
 		(define F
 			(add-3 F 'lfrAtRec '(r g g2 y0 x z w y i)
 				(str "((((((((" (fine 2 'r) " /\\ " (same 1 'g 'g2) ") /\\ lfrIsRec y0 r g g2) /\\ x = " (two 1 'g 'g2) ") /\\ z = " (two 1 'g 'g2) ") /\\ w = " (two 1 'g 'g2)
@@ -191,7 +191,7 @@
 						(str "(A. z1 (z1 es. j1 -> z1 ec. sxuOf lfrRule) /\\ lfrStep j1 x1) /\\ x1 = " (two k form 'y) " -> " like) `(:steps (by decide ,@open-names)))
 					name (list (append ns '(y set))) (str (same k form 'y) " -> " like) (by-inverse from))))
 		(define (add-def u name ns new value)
-			(put u 'decls (cons (list 'def name 'local (def-text name (cons (append ns '(y set)) (if (null? new) '() (list (cons 'dummy (append new '(set)))))) 'wff value) #false) (get u 'decls '()))))
+			(put u 'decls (cons (list 'def name 'local (def-text name (cons (append ns '(y class)) (if (null? new) '() (list (cons 'dummy (append new '(set)))))) 'wff value) #false) (get u 'decls '()))))
 		(define (add-inverse u r)
 			(lets ((like (named "lfrLike" r)) (ns (names r)) (new (new-names r)))
 				(add-inversion
@@ -447,6 +447,13 @@
 					(tr `(Lmpd (mpbird (Lsyl lfPlainC ,(at 2 1)) (La1i (ax_mp mEqId lfrNilPlain)))
 							(Lsyl lfrOfPlain (mpbird (Lsyl sx_indCong (sylc xPairEq ,refl (sylc xPairEq ,is ,refl))) ,(up 2))))
 						is))))
+		(define F (add-theorem F 'lfrPrimPlain '() #"mz = mz -> lfPlain (Tb0 (Tb1 u1))" '(:steps (by decide))))
+		(theorem F lfrOfPrim ((n y set)) (str (same 0 '(lm_prim n) 'y) " -> y = lm_prim n")
+			(gets 0 (list (list 'm `(La1i ,(num-set 6))))
+				(let ((is `(sylc xPairEq ,(at 1 1) ,refl)))
+					(tr `(Lmpd (mpbird (Lsyl lfPlainC ,(at 1 1)) (La1i (ax_mp mEqId lfrPrimPlain)))
+							(Lsyl lfrOfPlain (mpbird ,(both-of is refl) ,(up 1))))
+						is))))
 		(define F
 			(add-decided F 'lfrBoundStep '((i y q a g h b k set) (bound z set))
 				(str "((A. z (z es. i -> z ec. lfrBounds) /\\ klRows i y) /\\ y = lm_bind q a g h) /\\ (" same-args ") -> lfrTied q b k h")
@@ -455,4 +462,111 @@
 			`(!! sx_indInd2 i y z (exp (Lsyl lfrBoundIn (!! iald q (!! iald a (!! iald g (!! iald h (!! iald b (!! iald k (exp (exp
 				(Lsyl (!! lfrBoundStep z) (iand (iand (iand ,(fst (fst 'anl)) (Lsyl (bi1i klRowsAt) ,(snd (fst 'anl)))) ,(snd 'anl)) anr))))))))))))))
 		(theorem F lfrBinds ((q a g h b k set)) (str "lm_binds q a g h /\\ (" same-args ") -> lfrTied q b k h") '(Lsyl lfrBoundUse (anim1 lfrBoundAll)))
+		(theorem F lfrBindsRec ((q a r g h b k set)) (str "lm_binds q a (lm_recEnv r g) h /\\ (" (fine 2 'r) " /\\ (" same-args ")) -> lfrTied q b (lm_recEnv r k) h")
+			(lets ((fine-r (fst (snd (up 2)))) (args (snd (snd (up 2)))) (rec-set `(Lsyl lfRecEnvSet ,(fst '(Lsyl anr anl)))))
+				`(!! opsUse d (Lsyl lfRecEnvSet ,(fst 'anr)) (!! opsUse m ,rec-set
+					(mpbid (Lsyl lfrTiedC (iand ,refl (iand ,refl (iand ,(at 2 2) ,refl))))
+						(Lsyl lfrBinds (iand
+							(mpbird (Lsyl lmBindsC (iand (iand ,refl ,refl) (iand ,(at 2 1) ,refl))) ,(fst (up 2)))
+							(iand ,(fst args) (mpbird ,(both-of (at 2 1) (at 2 2)) (Lsyl lfrInRec (iand ,fine-r ,(snd args))))))))))))
+
+		# -- The same for classes that are sets, as `decide` wants them: `lfrMkNAME` and `lfrByNAME`
+		(define (given-on r on)
+			(str "(" (conj (map (λ (p) (fine (cadr p) (on (caddr p)))) (filter (λ (p) (eq? (car p) 'fine)) (parts r)))) " /\\ "
+				(conj (map (λ (p) (same (car p) (on (cadr p)) (on (caddr p)))) (pairs r))) ")"))
+		(define F
+			(fold
+				(λ (u r)
+					(add-lifted u (named "lfrMk" r) (named "lfrIn" r) (append (names r) (new-names r)) (λ (on) (given-on r on))
+						(λ (on) (same (kind r) (on (form r)) (on (other r (form r)))))))
+				F (filter inner? rows)))
+		(define (add-by u name xs k form conclusion)
+			(add-lifted u (string->symbol (str "lfrBy" name)) (string->symbol (str "lfrOf" name)) (append xs '(y)) (λ (on) (same k (on form) (on 'y))) conclusion))
+		(define (like-on name xs) (λ (on) (foldr (λ (x s) (str x " " s)) (str (on 'y)) (cons (str "lfrLike" name) (map on xs)))))
+		(define invertible (remove (λ (r) (= (kind r) 1)) rows))
+		(define F (fold (λ (u r) (add-by u (car r) (names r) (kind r) (form r) (like-on (car r) (names r)))) F invertible))
+		(define F (add-by F "Sus" '(e g) 0 '(lf_sus e g) (like-on "Sus" '(e g))))
+		(define F (add-by F "Nil" '() 0 'lm_nil (λ (on) (str (on 'y) " = lm_nil"))))
+		(define F (add-by F "Prim" '(n) 0 '(lm_prim n) (λ (on) (str (on 'y) " = lm_prim " (on 'n)))))
+		(define F (add-by F "Plain"'(n x) 0 '(pr n x) (λ (on) (str "(lfPlain " (on 'n) " -> " (on 'y) " = " (show (on '(pr n x))) ")"))))
+		(define F
+			(add-lifted F 'lfrMkPlain 'lfrInPlain '(n x) (λ (on) (str "lfPlain " (on 'n))) (λ (on) (same 0 (on '(pr n x)) (on '(pr n x))))))
+		(define F
+			(add-lifted F 'lfrMkSus 'lfrInSus '(e g h v)
+				(λ (on) (str "(((" (fine 3 (on 'e)) " /\\ " (fine 0 (on 'v)) ") /\\ (" (show (on '(lfrGives e h v))) " /\\ " (show (on '(lfrStops e g))) ")) /\\ " (same 1 (on 'g) (on 'h)) ")"))
+				(λ (on) (same 0 (on '(lf_sus e g)) (on 'v)))))
+		(define by-likes (map (each "lfrBy") (append '(Sus Nil) (map car invertible))))
+		(define by-forms (append '(lfrMkPlain) (map (λ (r) (named (if (inner? r) "lfrMk" "lfrIn") r)) rows)))
+		# a theorem by `decide` with all that is known of related things
+		(define (add-related u name binders stmt . more)
+			(let ((under (λ (tag) (foldr append '() (map cdr (filter (λ (x) (and (pair? x) (eq? (car x) tag))) more))))))
+				(add-theorem u name binders stmt
+					`(:steps (by decide lfrGives lfrStops lfPlain ,@(remove pair? more) (through ,@(under 'through) ,@by-likes) (back ,@(under 'back) ,@by-forms)
+						(same lfrGivesC lfrStopsC lfPlainC ,@(under 'same)))))))
+
+		# -- Steps of the machine from related states: the eager one has a step to what the free one went to
+		(theorem F lfrBindsC ((Q A G H R B J K class)) #"Q = R /\ (A = B /\ (G = J /\ H = K)) -> (lm_binds Q A G H <-> lm_binds R B J K)" (proof (by congr)))
+		(define goes-ap (str "E. u (lm_apStep z u /\\ " (same 6 't 'u) ")"))
+		(def F local lfrCalled ((Z T class) (dummy c h k q r g a set)) wff
+			(str "E. q E. c E. r E. g E. a E. k E. h ((Z = lm_ap (lm_clo q c r g) a k /\\ lm_binds q a (lm_recEnv r g) h) /\\ " (same 6 'T '(lm_ev c h k)) ")"))
+		(define F
+			(add-related F 'lfrCallParts '((s z t q b r g a k set))
+				(str "(" (same 6 's 'z) " /\\ s = lm_ap (lm_clo q b r g) a k) /\\ lm_apStep s t -> lfrCalled z t")
+				'(through lfrBindsRec) '(same lfrBindsC lfrTiedC)))
+		(define F
+			(add-related F 'lfrCallStep '((z q c r g a h k u set)) "(z = lm_ap (lm_clo q c r g) a k /\\ lm_binds q a (lm_recEnv r g) h) /\\ u = lm_ev c h k -> lm_apStep z u" 'lm_binds
+				'(same lfrBindsC)))
+		# from a u that is the class T by its set, and from what is related to T
+		(define (to-state set step near)
+			`(!! xPut u ,set (iand ,step (mpbird (Lsyl sx_indCong (sylc xPairEq ,refl (sylc xPairEq ,refl ,(at 1 1)))) ,near))))
+		(theorem F lfrCall ((s z t q b r g a k set) (bound u set))
+			(str "(" (same 6 's 'z) " /\\ s = lm_ap (lm_clo q b r g) a k) /\\ lm_apStep s t -> " goes-ap)
+			(open 'lfrCallParts
+				(list '(q1 c1 r1 g1 a1 k1 h1) (to-state (tset '(0 c1 h1 . k1)) `(Lsyl lfrCallStep (iand ,(fst (at 2 1)) anr)) (snd (at 2 1))))))
+
+		(def F local lfrCarIs ((A E V class) (dummy x d set)) wff #"E. x E. d (A = lm_one (lm_pair x d) /\ (E = mz /\ V = lm_one x))")
+		(define F
+			(add-decided F 'lfrCarRow '((n y a e v set)) #"(n = lp_car /\ rwRow n y) /\ y = pr a (pr e v) -> lfrCarIs a e v" 'lp_diff 'lp_divides 'lp_octets 'lp_says 'bytes_seq))
+		(define F
+			(add-decided F 'lfrRowCar '((n y x d set)) #"n = lp_car /\ y = pr (lm_one (lm_pair x d)) (pr mz (lm_one x)) -> rwRow n y"))
+		(theorem F lfrCarOut ((n a e v set)) #"n = lp_car /\ pr n (pr a (pr e v)) e. lp_table -> lfrCarIs a e v"
+			`(!! opsUse y1 (La1i (xSetP xSetS (xSetP xSetS xSetS)))
+				(Lsyl lfrCarRow (iand (iand ,(fst 'anl) (Lsyl (bi1i rwRowAt) (Lsyl (bi2i xEdge) (sylc xElL (sylc xPairEq ,refl ,(sym 'anr)) ,(snd 'anl))))) anr))))
+		(theorem F lfrCarIn ((x d set)) #"mz = mz -> pr lp_car (pr (lm_one (lm_pair x d)) (pr mz (lm_one x))) e. lp_table"
+			`(!! opsUse n (La1i ,(num-set 1)) (!! opsUse y1 (La1i ,(tset '((2 (2 x . d) 0 . 0) 0 2 x 0 . 0)))
+				(sylc xElL (sylc xPairEq ,(at 2 1) ,(at 2 2)) (Lsyl (bi1i xEdge) (Lsyl (bi2i rwRowAt) (Lsyl lfrRowCar (iand ,(at 2 1) ,(at 2 2)))))))))
+		(def F local lfrOnPair ((Z T class) (dummy x d k set)) wff
+			(str "E. x E. d E. k (Z = lm_ap (lm_prim lp_car) (lm_one (lm_pair x d)) k /\\ " (same 6 'T '(lm_rt (lm_one x) k)) ")"))
+		(define F
+			(add-related F 'lfrCarParts '((s z e t a k set))
+				(str "(" (same 6 's 'z) " /\\ s = lm_ap (lm_prim lp_car) a k) /\\ lm_primStep lp_table s e t -> lfrOnPair z t")
+				'(through lfrByPrim lfrCarOut)))
+		(theorem F lfrCarStep ((z x d k e u set)) #"(z = lm_ap (lm_prim lp_car) (lm_one (lm_pair x d)) k /\ e = mz) /\ u = lm_rt (lm_one x) k -> lm_primStep lp_table z e u"
+			(lets ((n (at 4 1)) (a (at 4 2)) (v (at 4 3)) (l (at 4 4)) (given (up 4)) (e (snd (fst given))))
+				`(!! xPut n1 ,(num-set 1) (!! xPut a1 ,(tset '(2 (2 x . d) 0 . 0)) (!! xPut v1 ,(tset '(2 x 0 . 0)) (!! xPut l1 (! xSetS k)
+					(iand
+						(iand ,(tr (fst (fst given)) `(sylc xPairEq ,refl (sylc xPairEq (sylc xPairEq ,refl ,(sym n)) (sylc xPairEq ,(sym a) ,(sym l)))))
+							(sylc xElL (sylc xPairEq ,(sym n) (sylc xPairEq ,(sym a) (sylc xPairEq ,(sym e) ,(sym v)))) (La1i (ax_mp mEqId lfrCarIn))))
+						(orrd (iand (Lsyl inot (exp (sylc absurd (La1i (xPairNe ,(num-set 2))) ,(tr2 (list 'Lsyl v 'anl) 'anr))))
+							,(tr (snd given) `(sylc xPairEq ,refl (sylc xPairEq ,(sym v) ,(sym l)))))))))))))
+		(theorem F lfrCar ((s z e t a k set) (bound f u set))
+			(str "(" (same 6 's 'z) " /\\ s = lm_ap (lm_prim lp_car) a k) /\\ lm_primStep lp_table s e t -> E. f E. u ((f = mz /\\ lm_primStep lp_table z f u) /\\ " (same 6 't 'u) ")")
+			(open 'lfrCarParts
+				(list '(x1 d1 k1)
+					`(!! xPut f ,(num-set 0) (!! xPut u ,(tset '(1 (2 x1 0 . 0) . k1))
+						(iand (iand ,(at 3 2) (Lsyl lfrCarStep (iand (iand ,(fst (at 3 1)) ,(at 3 2)) ,(at 3 3))))
+							(mpbird (Lsyl sx_indCong (sylc xPairEq ,refl (sylc xPairEq ,refl ,(at 3 3)))) ,(snd (at 3 1)))))))))
+
+		# passing an argument as a suspension, where the eager run has its value
+		(define F
+			(add-related F 'lfrPass '((a b g k g2 k2 v set))
+				(str "((" (fine 3 'a) " /\\ " (fine 3 'b) ") /\\ (" (same 1 'g 'g2) " /\\ " (same 4 'k 'k2) ")) /\\ (" (fine 0 'v) " /\\ (lfrGives a g2 v /\\ lfrStops a g)) -> "
+					(same 6 '(lm_ev b g (pr (lm_kRest (lf_sus a g)) k)) '(lm_ev b g2 (pr (lm_kRest v) k2))))
+				'(through lfrInSus)))
+		# and evaluating one that was given back: the eager run was once in a related state, and has its value now
+		(def F local lfrOnce ((E G K Z class) (dummy h v l set)) wff
+			(str "E. h E. v E. l ((Z = lm_rt (lm_one v) l /\\ " (same 6 '(lm_ev E G K) '(lm_ev E h l)) ") /\\ lfrGives E h v)"))
+		(define F
+			(add-related F 'lfrForce '((e g k z set)) (str (same 6 '(lm_rt (lm_one (lf_sus e g)) k) 'z) " -> lfrOnce e g k z")
+				'(through lfrInSus)))
 	))
