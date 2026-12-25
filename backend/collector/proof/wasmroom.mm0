@@ -1,0 +1,14 @@
+import "correct.mm0";
+--| The room on WASM: words of blocks below 2^20, halves of 2^31 - 2^21 octets, a growth of 2^26 and half of what is in use. The halves
+--| leave 2^22 of the 2^32 octets of a memory for the module and the buffer of the runtime
+def cgc_wasm: class = $ sx_room
+  (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))))))))))))))))
+  (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0
+    (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))))))))))))))))))))))))))))
+  (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0
+    (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))))))))))))))))))))))
+  (sx_B1 sx_Z) $;
+theorem cgc_wasmRoom: $ sx_isRoom cgc_wasm $;
+--| `cgc_lower` in that room
+theorem cgc_lowerWasm (P B: class): $ sx_isList sxt_OBlock P /\ cg_program cgc_wasm P = sx_Some B ->
+  sx_isList sxt_BBlock B /\ refines (yb_lowTraces u100000 (sxd_prog B)) (yo_traces (yod_prog P)) $;
