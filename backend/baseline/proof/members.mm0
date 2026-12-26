@@ -4,9 +4,9 @@ theorem blz_lambdaDoes (U I T A O W Y C L K S Lm Ln J Qc Bc Rr En H D Dn Nn Mn W
   (hK: $ xSet K $) (hJ: $ xSet J $) (hQc: $ xSet Qc $) (hBc: $ xSet Bc $) (hH: $ xSet H $) (hD: $ xSet D $) (hDn: $ xSet Dn $) (hNn: $ xSet Nn $) (hMn: $ xSet Mn $)
   (hWn: $ xSet Wn $) (hQn: $ xSet Qn $) (hGn: $ xSet Gn $) (hIn: $ xSet In $) (hSn: $ xSet Sn $) (hXa: $ xSet Xa $) (hXt: $ xSet Xt $) (hIs: $ xSet Is $) (hRe: $ xSet Re $):
   $ ((((sx_isNat Nn /\ sx_isNat Mn) /\ ((sx_isNat Wn /\ sx_isNat Qn) /\ (sx_isNat Gn /\ sx_isNat In))) /\
-      (bls_isName (lz_free (natv Nn)) /\ (bls_isName (ms (lz_free (natv Nn))) /\ bls_isName (lz_free (natv Gn))))) /\
-      (blt_names (ms (natv Nn)) Xa (s_lz_seq (nat_inc Nn) (sx_B0 (sx_B1 sx_Z))) /\ (blz_kinds (sx_Cons sx_oAny (sx_Cons sx_oAny Sn)) (ms (ms (natv Nn))) Xt /\
-        pr (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt) Dn e. En)) /\
+      (blz_isName (lz_free (natv Nn)) /\ (blz_isName (ms (lz_free (natv Nn))) /\ blz_isName (lz_free (natv Gn))))) /\
+      (blz_names (ms (natv Nn)) Xa (s_lz_seq (nat_inc Nn) (sx_B0 (sx_B1 sx_Z))) /\ (blz_kinds (sx_Cons sx_oAny (sx_Cons sx_oAny Sn)) (ms (ms (natv Nn))) Xt /\
+        pr (pr H (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt)) Dn e. En)) /\
       ((sx_isList sxt_OTy Sn /\ (natv Nn = ms (natv Gn) /\ (natv In = ms J /\ yod_ty Sn = yb_set S (natv Gn) yo_any))) /\
         (pr J (pr Qc Bc) e. Lm /\ (lz_cloWord Qc (natv Wn) /\ pr (lz_ofBody Bc) (natv Qn) e. C)))) /\
     blz_groups Rr En U I T A O W Y C L H Dn (natv Gn) S Lm Ln (ms J) Is K Re ->
