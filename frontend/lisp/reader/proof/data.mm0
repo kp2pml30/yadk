@@ -35,7 +35,7 @@ def lrc_doesLast (M B Q H W: class) (.a .t .g .s .n .m: set): wff = $
     lrc_loop W u4 (lrn_at B a) t g s m) $;
 --| An element waits for its datum and for the pair with what was made before; the pair
 def lrc_doesElement (M B Q H W: class) (.a .t .g .s .z .n .m: set): wff = $
-  A. a A. t A. g A. s A. z A. n A. m ((lrc_at W (lrc_item (Tb1 (Tb1 u2)) (lrn_at B a) mz (lrc_item (Tb1 (Tb0 (Tb1 u1))) mz z t)) g s z n /\ lrc_fits n m) ->
+  A. a A. t A. g A. s A. z A. n A. m ((((pNat a /\ paLT a H) /\ lrc_at W (lrc_item (Tb1 (Tb1 u2)) (lrn_at B a) mz (lrc_item (Tb1 (Tb0 (Tb1 u1))) mz z t)) g s z n) /\ lrc_fits n m) ->
     lrc_at W (lrc_item (Tb0 (Tb0 (Tb1 u1))) (lrn_at B a) mz t) g s z m) $;
 def lrc_doesPair (M B Q H W: class) (.y .c .d .t .g .s .z .n .m: set): wff = $
   A. y A. c A. d A. t A. g A. s A. z A. n A. m (((pr z c e. g /\ pr y d e. g) /\ (lrc_after W t g s (lm_pair c d) n /\ lrc_fits n m)) ->
