@@ -1,0 +1,3 @@
+import "walkruns.mm0";
+--| `step` is at the step of the word `U`
+def lrt_stepIs (M A Q Z U: class) (.s: set): wff = $ E. s (lrc_field M A blf_reader_step s /\ lrt_step (lrc_steps_at A Q) Z U s) $;
