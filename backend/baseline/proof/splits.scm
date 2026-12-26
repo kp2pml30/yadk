@@ -14,7 +14,7 @@
 		(only (backend baseline proof highs) not-listed)
 		(backend baseline proof regions)
 		(prefix (only (backend baseline proof highs) F) backend/baseline/proof/highs:))
-	(export F pushed-chain made-text stored-text splitting-spans recording-spans grouping-spans)
+	(export F pushed-chain made-text stored-text splitting-spans recording-spans grouping-spans value item-values listed? count-of words-of)
 	(begin
 		(define F (unit "backend/baseline/proof/splits"))
 		(import-unit F backend/baseline/proof/highs:F)
