@@ -18,7 +18,7 @@
 		(only (frontend lisp reader proof rowrests) add-beside add-outside rest-part)
 		(only (frontend lisp reader proof rowlinks) open-changes)
 		(prefix (only (frontend lisp reader proof rowlinks) F) frontend/lisp/reader/proof/rowlinks:))
-	(export F)
+	(export F at-classes)
 	(begin
 		(define F (unit "frontend/lisp/reader/proof/rowopens"))
 		(import-unit F frontend/lisp/reader/proof/rowlinks:F)
