@@ -1,0 +1,13 @@
+import "stack.mm0";
+--| The words of an item on the stack, both ways, and its way off the stack and onto it
+theorem lrl_itemWords (M U: class) (c n g k f x y: set): $ pNat U /\ lrl_holds M U (lrl_todo c n g k f x y) ->
+  mem_raw_loadRel M U u8 c /\ (mem_raw_loadRel M (pAdd U u8) u8 n /\ (mem_raw_loadRel M (pAdd U u10) u8 g /\ (mem_raw_loadRel M (pAdd U (Tb0 (Tb0 (Tb0 (Tb1 u1))))) u8 k /\
+  (mem_raw_loadRel M (pAdd U u20) u8 f /\ (mem_raw_loadRel M (pAdd U (Tb0 (Tb0 (Tb0 (Tb1 u2))))) u8 x /\ mem_raw_loadRel M (pAdd U (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) u8 y))))) $;
+theorem lrl_holdsWords (M U C N G K F X Y: class) (hC: $ xSet C $) (hN: $ xSet N $) (hG: $ xSet G $) (hK: $ xSet K $) (hF: $ xSet F $) (hX: $ xSet X $) (hY: $ xSet Y $): $ pNat U /\
+  (mem_raw_loadRel M U u8 C /\ (mem_raw_loadRel M (pAdd U u8) u8 N /\ (mem_raw_loadRel M (pAdd U u10) u8 G /\ (mem_raw_loadRel M (pAdd U (Tb0 (Tb0 (Tb0 (Tb1 u1))))) u8 K /\
+  (mem_raw_loadRel M (pAdd U u20) u8 F /\ (mem_raw_loadRel M (pAdd U (Tb0 (Tb0 (Tb0 (Tb1 u2))))) u8 X /\ mem_raw_loadRel M (pAdd U (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) u8 Y)))))) ->
+  lrl_holds M U (lrl_todo C N G K F X Y) $;
+theorem lrl_itemPop (M B U R S: class) (hR: $ xSet R $) (hS: $ xSet S $): $ pNat U /\ lrl_stack M B (pAdd U u40) (pr R S) -> lrl_holds M U R /\ lrl_stack M B U S $;
+theorem lrl_itemPush (M B R K P S: class) (hR: $ xSet R $) (hK: $ xSet K $) (hP: $ xSet P $) (hS: $ xSet S $):
+  $ ((pNat P /\ lrl_holds M P R) /\ K = pAdd P u40) /\ lrl_stack M B P S -> lrl_stack M B K (pr R S) $;
+theorem lrl_itemsKept (X M N B P S: class) (hP: $ xSet P $) (hS: $ xSet S $): $ (blm_same X M N /\ blm_far X (blm_span B P)) /\ lrl_stack M B P S -> lrl_stack N B P S $;
