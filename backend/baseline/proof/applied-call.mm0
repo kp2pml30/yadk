@@ -22,4 +22,4 @@ theorem blz_applyDoes (U I T A O W Y C L Rr En H D Dn Nn Mn Bn Cn Ln Sn Xa Xt Yn
       (pr (blt_with (blt_put blc_op_fill mz mz mz mz (lz_free (natv Nn)) u1) (natv (list_len Ln)) Yn)
       (pr (blt_with (blt_put blc_any_jump mz mz (Tb0 (Tb1 u1)) mz mz mz) u4
         (blr_lispTyped (blr_lispTyped (blr_lispTyped (blr_lispTyped mz mz (lz_free (natv Bn))) u1 u1) u2 (lz_free (natv Cn))) (Tb1 u1) u2)) Is)))))))))
-      (ll_apply (natv Bn) (sxd_from1 (sxd_nats Ln)) (natv Cn)) Re $;
+      (ll_apply (natv Bn) (lpd_list Ln) (natv Cn)) Re $;

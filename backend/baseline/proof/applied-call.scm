@@ -109,14 +109,14 @@
 
 		# --How that runs, in FACTS and then the world and the blocks
 		(define facts (str "(" call-given #" /\ sx_isList sxt_OTy Sn)"))
-		(define op "(ll_apply (natv Bn) (sxd_from1 (sxd_nats Ln)) (natv Cn))")
+		(define op "(ll_apply (natv Bn) (lpd_list Ln) (natv Cn))")
 		(define (known-at . steps) (apply on (append '(anl anl anl) steps)))
 		(define n-is (known-at 'anl 'anl 'anl))
 		(define m-is (known-at 'anl 'anl 'anr))
 		(define b-is (known-at 'anl 'anr 'anl))
 		(define c-is (known-at 'anl 'anr 'anr 'anl))
 		(define l-is (known-at 'anl 'anr 'anr 'anr))
-		(define few (known-at 'anr 'anr 'anr 'anr 'anr 'anr))
+		(define few (known-at 'anr 'anr 'anr 'anr 'anr 'anr 'anr))
 		(define list-is (on 'anl 'anr))
 		(define rules `(Lsyl blz_worldRules ,(on 'anr 'anl)))
 		(define len (length-of l-is))
