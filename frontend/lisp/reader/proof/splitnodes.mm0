@@ -1,0 +1,6 @@
+import "again.mm0";
+--| The link of a proper list gives its tail. The head is nonempty; the two spans together fit in the original node budget.
+theorem lrl_takePair (M B V E Z D: class) (p c: set) {r i j: set} (hD: $ xSet D $):
+  $ (pNat B /\ pNat E) /\ lrl_nodes M B V E p Z (lm_pair c D) ->
+    E. r E. i E. j ((lrl_next M B E p r /\ (lrl_node M B V E p i c /\ lrl_nodes M B V E r j D)) /\
+      (paLT mz i /\ ~ paLT Z (pAdd i j))) $;
