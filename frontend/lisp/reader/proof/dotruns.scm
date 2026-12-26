@@ -115,13 +115,13 @@
 						(exp (!! iald a1 (exp (Lsyl (!! lrwTailStep m1 c1 y1 g1 i1 hM) (iand (iand ,(up 3) (iand ,(snd (up 2)) ,(snd (up 1)))) anr)))))))))
 
 		# -- With its end, which sets the link of z to what the list t has
-		(define total (steps "e" (str "(pAdd " end-steps " N)")))
+		(define (total n) (steps "e" (str "(pAdd " end-steps " " n ")")))
 		(define (behind k)
 			(str "A. m (blm_same (blm_span (pAdd " (node "z") " " (number-text 16) ") (pAdd " (node "z") " " (number-text 24) #")) M m /\ mem_raw_loadRel m (pAdd " (node "z") " " (number-text 16) ") u8 V -> blp_leads P L R W m "
 				(words-text (list "A" k)) " b N)"))
 		(define links (str "(lrn_slot M " nodes " z u2 " (node "t") #" /\ (lrn_slot M " nodes #" t u1 V /\ " (field "dot-frame" "W") "))"))
 		(define F (add-theorem F 'lrw_tailRuns `((,@binders V W class) (a z t e b set) (bound m set) (hM "xSet M"))
-				(str "((" ready #" /\ (" tail #" /\ yb_bits u40 K)) /\ (" links #" /\ " (behind "K") #")) /\ lrn_ahead M " nodes " Y a z -> " (ok "a" total))
+				(str "((" ready #" /\ (" tail #" /\ yb_bits u40 K)) /\ (" links #" /\ " (behind "K") #")) /\ lrn_ahead M " nodes " Y a z -> " (ok "a" (total "N")))
 				(let* ((g (on 'anl 'anl)) (rdy (pth g 'anl 'anl)) (nat-n (pth g 'anl 'anr 'anl)) (room-e (pth g 'anl 'anr 'anr)) (tails (pth g 'anr 'anl)) (t (pth tails 'anl 'anl)) (e (pth tails 'anl 'anr)) (word-k (pth g 'anr 'anr))
 						(links (on 'anl 'anr 'anl)) (le '(Lsyl lrnAheadLe anr)) (a (pth le 'anl 'anl)) (z (pth le 'anl 'anr)) (sized `(Lsyl lrc_readyNats ,rdy)) (nat-b `(Lsyl lrc_nat_nodes ,sized))
 						(z-e `(Lsyl lrwTailIn (iand (iand (iand ,z ,z) ,(fst tails)) (iand (Lsyl ordIrrefl ,z) ,(snd tails)))))
@@ -134,12 +134,12 @@
 						(iand (iand (iand ,rdy (iand (Lsyl lrwEndNat ,nat-n) ,room-e)) ,(snd g)) ,here))))))))
 
 		# -- From the call on, for the list t of the kind K
-		(define (dot-steps name) (str "(pAdd " (number-text (steps-of name)) " " total ")"))
+		(define (dot-steps name n) (str "(pAdd " (number-text (steps-of name)) " " (total n) ")"))
 		(define (dot-run F l)
 				(define name (car l)) (define k (number-text (cadr l)))
 				(add-theorem F (cat name "Runs") `((P L R M A Q Y I N V W class) (o a z t e b set) (bound m n set) (hM "xSet M"))
 					(str "((" ready #" /\ (((pNat o /\ pNat e) /\ paLT o e) /\ ((pNat t /\ pNat e) /\ paLT t e))) /\ ((lrn_looksFrom M " nodes #" Y o z t a /\ (" (field "last" (node "t")) #" /\ lrn_slot M " nodes " t mz " k #")) /\ ((lrn_slot M "
-						nodes #" t u1 V /\ " (field "dot-frame" "W") #") /\ " (behind k) "))) -> blp_ok P L R bln_without_dot M " (words-text (list "A" (node "o"))) " b " (dot-steps name))
+						nodes #" t u1 V /\ " (field "dot-frame" "W") #") /\ " (behind k) "))) -> blp_ok P L R bln_without_dot M " (words-text (list "A" (node "o"))) " b " (dot-steps name "N"))
 					(let* ((rdy (on 'anl 'anl 'anl)) (nums (on 'anl 'anl 'anr)) (o-in (on 'anl 'anr 'anl)) (t-in (on 'anl 'anr 'anr)) (looks (on 'anr 'anl 'anl)) (last (on 'anr 'anl 'anr 'anl)) (kind (on 'anr 'anl 'anr 'anr)) (rest (on 'anr 'anr))
 							(sized `(Lsyl lrc_readyNats ,rdy)) (nat-b `(Lsyl lrc_nat_nodes ,sized)) (o (pth o-in 'anl 'anl)) (e (pth o-in 'anl 'anr)) (t (pth t-in 'anl 'anl)) (first (pth looks 'anl 'anl)) (link (pth looks 'anr 'anl)) (z-t (pth looks 'anr 'anr 'anr))
 							(loaded `(Lsyl lrwSlotTo0 (iand (iand ,nat-b ,t) ,kind)))
