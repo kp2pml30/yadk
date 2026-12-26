@@ -81,7 +81,8 @@
 		(theorem F lzTurningE ((E D I class) (bound s v set)) (str "lz_turning E D I -> " turning-text) 'Lid)
 		(theorem F lzTurningI ((E D I class) (bound s v set)) (str turning-text " -> lz_turning E D I") 'Lid)
 		(theorem F lzTurningC ((E D I J class)) "I = J -> (lz_turning E D I <-> lz_turning E D J)" (proof (by congr)))
-		(theorem F lzTurningOneC ((E D I A B class) (s v set)) (str #"s = A /\ v = B -> (((lz_digits E I s /\ lz_digits D I v) /\ (lz_inverse u1 s (lz_weight I) v /\ lz_digitsFrom E D I)) <-> "
+		(theorem F lzTurningFromC ((E D class)) "E = D -> (lz_turning E E mz <-> lz_turning E D mz)" (proof (by congr)))
+		(theorem F lzTurningOneC((E D I A B class) (s v set)) (str #"s = A /\ v = B -> (((lz_digits E I s /\ lz_digits D I v) /\ (lz_inverse u1 s (lz_weight I) v /\ lz_digitsFrom E D I)) <-> "
 			#"((lz_digits E I A /\ lz_digits D I B) /\ (lz_inverse u1 A (lz_weight I) B /\ lz_digitsFrom E D I)))") (proof (by congr)))
 		(theorem F lzTurningIn ((E D I A B class) (bound s v set)) #"(lz_digits E I A /\ lz_digits D I B) /\ (lz_inverse u1 A (lz_weight I) B /\ lz_digitsFrom E D I) -> lz_turning E D I"
 			(let ((nat-of (λ (p) `(Lsyl anl (Lsyl anr (Lsyl lz_digitsNat ,p))))))
@@ -199,4 +200,11 @@
 																					(run-do k (fst 'anr) `(skr_sets ,(next (after 1 k) (shifted env 9)))))))))))))))))))))))))))))
 
 		(define F (induct F 'lzTurnLoop `(,classes ,@set-hyps) fixed '(t d i) `(,@ns ,@step-names) (str "(" given ")") `(!! lzTurnLoop0 ,@ns ,@hyps) `(!! lzTurnLoopS ,@ns ,@step-names ,@hyps)))
+		(theorem F lzTurnHas ((U I T P Y C L H M S E N B V F G O Z X class) (K class) (hO #"xSet O") (hZ #"xSet Z") (hX #"xSet X")) (str "(" given ") -> pNat K -> lzTurnLoopAll" all-args "K")
+			(with-dummies (c1 c2 c3 c4 c5 c6 c7 c8 c9 d1 d2 d3 d4 d5 d6 d7 d8 d9 e1 e2 e3 e4 e5 e6) '(lzTurnLoopOf hO hZ hX)))
+		(theorem F lzTurnAll ((U I T P Y C L H M S E N B V F G O Z X class) (t d set) (bound t1 d1 i1 j b s v set) (hO #"xSet O") (hZ #"xSet Z") (hX #"xSet X"))
+			(str "((" given #") /\ E = d) /\ lz_madeAt H t N d X -> " (goes "t" (env89 "mz") 89))
+			(let ((g (part 'anl 'anl)))
+				`(Lmpd (iand (iand ,(nat 0) (Dadd02 ,((nat-n g) 0))) (iand anr (mpbid (Lsyl lzTurningFromC anlr) (La1i (!! lzTurningNone j b s v)))))
+					(Lsyl (!! lzTurnLoopAt t1 d1 i1 ,V ,V ,(num 0)) (Lmpd ,((nat-n g) 0) (Lsyl (lzTurnHas hO hZ hX) ,(g 0)))))))
 ))
