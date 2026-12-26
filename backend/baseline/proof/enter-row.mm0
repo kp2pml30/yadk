@@ -14,7 +14,7 @@ def blr_entersOn (Lo M A Un Js Nx Tx Bc Sl: class) (.m: set): wff =
 theorem blr_enterStarts (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo E X Is Un Rn P L R N Fn An Bv Cv Dv Vv Nn Xt Bc Sl: class) (b: set)
   (hM: $ xSet M $) (hA: $ xSet A $) (hIs: $ xSet Is $) (hXt: $ xSet Xt $) (hNn: $ xSet Nn $) (hBv: $ xSet Bv $) (hBc: $ xSet Bc $)
   (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $):
-  $ ((pNat Nn /\ paLT Nn (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))) /\
+  $ ((pNat Nn /\ ~ paLT blc_names (ms (ms Nn))) /\
       (pr M (pr Un (pr (blt_with (blt_put blc_op_enter Fn An Bv Cv Dv Vv) E X) Is)) e. Lo -> blr_entersOn Lo M A Un (blr_enterItems Bv Is) Nn Xt Bc Sl)) ->
     blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispNames A) (blr_lispLater A) Lo
       (blt_put blc_op_enter Fn An Bv Cv Dv Vv) E X Is (pr Nn Xt) Un (blr_enterItems Bv Is) (pr Nn Xt) Rn
