@@ -57,6 +57,14 @@
 				(let ((p `(Lsyl ,quo (iand (Lsyl indNatCv ,(fst 'anr)) ,(snd 'anr))))) `(lzRemOfQuo ,(fst p) ,(snd p) (La1i ,(bkM-lt 1 2))))))
 		(theorem F lzOddQuo1 ((W class) (bound q set)) #"paRem W u8 u1 -> paRem W u2 u1" (odd 'lzQuoOf1))
 		(theorem F lzOddQuo3 ((W class) (bound q set)) #"paRem W u8 (Tb1 u1) -> paRem W u2 u1" (odd 'lzQuoOf3))
+		(theorem F lzQuoHigh3 ((Q W class)) #"pNat Q /\ pAdd (pMul Q u10) (Tb1 u1) = W -> pNat (pAdd (pMul u8 Q) u1) /\ pAdd (pMul (pAdd (pMul u8 Q) u1) u2) u1 = W"
+			(proof (by lia :cert (#false ((0 1))))))
+		(theorem F lzQuoHigh5 ((Q W class)) #"pNat Q /\ pAdd (pMul Q u10) (Tb1 u2) = W -> pNat (pAdd (pMul u8 Q) u2) /\ pAdd (pMul (pAdd (pMul u8 Q) u2) u2) u1 = W"
+			(proof (by lia :cert (#false ((0 1))))))
+		(theorem F lzOddQuoHigh3 ((W class) (bound q set)) #"paRem W u10 (Tb1 u1) -> paRem W u2 u1" (odd 'lzQuoHigh3))
+		(theorem F lzOddQuoHigh5 ((W class) (bound q set)) #"paRem W u10 (Tb1 u2) -> paRem W u2 u1" (odd 'lzQuoHigh5))
+		(theorem F lzOddHigh3 ((W class)) #"paRem W u10 (Tb1 u1) -> paRem W u2 u1" (named 'lzOddQuoHigh3))
+		(theorem F lzOddHigh5 ((W class)) #"paRem W u10 (Tb1 u2) -> paRem W u2 u1" (named 'lzOddQuoHigh5))
 		(theorem F lzOdd1 ((W class)) #"paRem W u8 u1 -> paRem W u2 u1" (named 'lzOddQuo1))
 		(theorem F lzOdd3 ((W class)) #"paRem W u8 (Tb1 u1) -> paRem W u2 u1" (named 'lzOddQuo3))
 
@@ -77,6 +85,7 @@
 			`(!! opsUse k (Lsyl lzWordSet (Lsyl pSuccNat anl))
 				,(is-int (num 0) 'xSetS `(Lsyl (!! lzNegDiff n) (iand ,(up 3) (iand (mpbird (Lsyl bNatCong anlr) ,(nat 0))
 					(mEqTrd anr (mEqTrd ,(snd (up 2)) (mEqTrd (opsSym (Dadd01 (Lsyl pSuccNat ,(fst (up 3))))) (opsSym (Lsyl Taddeq1 anlr)))))))))))
+		(theorem F lzDigitsNumber ((D N X class)) "lz_digits D N X -> pNat X" '(Lsyl anr anl))
 		(theorem F lzEvenNat ((N W class)) #"pNat N /\ W = pMul u2 N -> pNat N /\ pAdd (pMul N u2) mz = W" (proof (by lia :cert (#false ((0 -1))))))
 		(theorem F lzEvenNeg ((N D W class))
 			#"(pNat N /\ pNat D) /\ (pAdd W (pMul u2 (ms N)) = u80000000 /\ (pAdd (ms N) D = u20000000 /\ pNat W)) -> pNat (pAdd D u20000000) /\ pAdd (pMul (pAdd D u20000000) u2) mz = W"
@@ -103,11 +112,13 @@
 			'(("Nil" "v = lm_nil" #false 5) ("False" "v = lm_false" #false 13) ("True" "v = lp_true" #false 21)
 				("Prim" "lzAPrim v" #false #false) ("Sym" "lzASym v" #false #false) ("Int" "lp_isInt v" #false #false)
 				("Pair" "lz_aPair v" #true "lz_isPair") ("Typed" "lz_aTyped v" #true "lz_isTyped")
-				("Bytes" "lzABytes v" #true #false) ("Clo" "lzAClo v" #true #false)))
+				("Bytes" "lzABytes v" #true #false) ("Clo" "lzAClo v" #true #false) ("Wide" "lp_isInt v" #true #false)))
+		(define (integer? name) (or (string=? name "Int") (string=? name "Wide")))
+		(define (same-kind? a b) (or (string=? a b) (and (integer? a) (integer? b))))
 		(define (word-text w) (if (number? w) (lit w) w))
 		(define (kind-text k)
 			(let ((name (car k)) (word (cadddr k)))
-				(str "((" (cadr k) ") /\\ " (if (string=? name "Int") (str "(" (region #false) " /\\ paRem W u2 mz)") (facts name (caddr k) (if word (str "W = " (word-text word)) none))) ")")))
+				(str "((" (cadr k) ") /\\ " (if (integer? name) (str "(" (region (caddr k)) " /\\ paRem W u2 mz)") (facts name (caddr k) (if word (str "W = " (word-text word)) none))) ")")))
 		(define (any-of texts) (fold (λ (a b) (str a " \\/ " b)) (car texts) (cdr texts)))
 		(define all-kinds (any-of (map kind-text kinds)))
 		(define (index name) (let loop ((l kinds) (i 0)) (if (string=? (caar l) name) i (loop (cdr l) (+ i 1)))))
@@ -148,6 +159,23 @@
 			`(!! eex r (!! eex n ,(note
 				(let ((n (fst (snd (fst 'anl))))) (split (snd (snd 'anl)) `(Lsyl lzCountNat0 (iand ,n anr)) `(Lsyl lzCountNat1 (iand ,n anr))))
 				`(iand (Lsyl lzHeapHigh (iand (iand anr ,(nat 3)) ,(snd 'anl))) (iand (Lsyl lzRemsClo (iand anr ,(snd 'anl))) (La1i tru)))))))
+		(define (wide-even last)
+			(let ((q (str "(pAdd u40000000 (pAdd (pMul u8 N) " last "))")))
+				(str "W = pAdd u80000000 (pAdd (pMul u10 N) (pAdd u2 (pMul u8 P))) -> pNat " q #" /\ pAdd (pMul " q " u2) mz = W")))
+		(theorem F lzWideQuo0 ((N P W class)) (str #"(pNat N /\ P = mz) /\ " (wide-even "u1")) (proof (by lia :cert (#false ((0 -8) (1 -1))))))
+		(theorem F lzWideQuo1 ((N P W class)) (str #"(pNat N /\ P = u1) /\ " (wide-even "(Tb1 u2)")) (proof (by lia :cert (#false ((0 -8) (1 -1))))))
+		(theorem F lzWideKindOf ((H X W class) (v set) (bound n m b p d x y k set)) (str #"lz_wide H X v W -> lp_isInt v /\ (" (region #true) #" /\ paRem W u2 mz)")
+			(let*
+				((digits (pth 'anl 'anr 'anl)) (nat-n `(Lsyl lzDigitsCount ,digits)) (signs (pth 'anl 'anr 'anr)) (word (pth 'anr 'anl 'anr)) (in (λ (p) `(Lsyl ,p anl)))
+					(even (λ (thm) (let ((q `(Lsyl ,thm (iand (iand ,(in nat-n) ,(fst 'anr)) ,(in word))))) `(lzRemOfQuo ,(fst q) ,(snd q) (La1i ,(bkM-lt 0 2)))))))
+				(foldr (λ (x p) `(!! eex ,x ,p))
+					`(iand
+						,(let ((nat-b `(Lsyl lzDigitsNumber ,(in digits)))) (split signs `(Lsyl (!! lzNatInt b x y) (iand ,nat-b ,(snd 'anr))) `(Lsyl (!! lzNegInt b x y k) (iand ,nat-b ,(snd 'anr)))))
+						(iand
+							(Lsyl lzHeapHigh (iand (iand ,nat-n (sylc pAddNat ,(nat 2) (sylc pMulNat ,(nat 8) (Lsyl lzSignNat ,signs)))) ,word))
+							,(split signs (even 'lzWideQuo0) (even 'lzWideQuo1))))
+					'(n m b p d))))
+		(theorem F lzWideKind ((H X W class) (v set)) (str #"lz_wide H X v W -> lp_isInt v /\ (" (region #true) #" /\ paRem W u2 mz)") (named '(!! lzWideKindOf q1 q2 q3 q4 q5 q6 q7 q8)))
 		(define (ways p cases) `(Lmpd ,p ,(fold (λ (a b) `(eord ,a ,b)) (car cases) (cdr cases))))
 		(theorem F lzKindOf ((Y H X W class) (v set) (bound n m d a b k s r g r1 n1 set)) (str "pNat W /\\ lz_kind Y H X v W -> " all-kinds)
 			(let*
@@ -157,7 +185,8 @@
 				(ways 'anr (list
 					'(exp (Lsyl (!! lzSmallKind n m d a b k) (iand (Lsyl anl anl) anr))) (one "Pair" 1) (one "Typed" 7)
 					(case-ex '(s n) (heap "Bytes" 5 `(Lsyl (!! lzBytesI s) ,(ex '(s) (pth 'anr 'anl 'anl))) `(Lsyl lzOctetsNat ,(pth 'anr 'anl 'anr 'anr)) (snd 'anr) '(La1i tru)))
-					(case-ex '(n b r g) (as "Clo" `(iand (Lsyl (!! lzCloI n b r g) ,(ex '(n b r g) (fst 'anr))) (Lsyl (!! lzCountOdd r1 n1) ,(snd 'anr)))))))))
+					(case-ex '(n b r g) (as "Clo" `(iand (Lsyl (!! lzCloI n b r g) ,(ex '(n b r g) (fst 'anr))) (Lsyl (!! lzCountOdd r1 n1) ,(snd 'anr)))))
+					`(exp ,(as "Wide" '(Lsyl lzWideKind anr)))))))
 
 		# -- The tests
 
@@ -169,8 +198,8 @@
 		(define (high? k) (caddr k))
 		# what is known of the word: (region HIGH? PROOF), (rem M R PROOF), (is N PROOF)
 		(define (of-kind k p)
-			(if (string=? (car k) "Int")
-				(list (list 'region #false (fst p)) (list 'rem 2 0 (snd p)))
+			(if (integer? (car k))
+				(list (list 'region (high? k) (fst p)) (list 'rem 2 0 (snd p)))
 				(let ((r (cddddr (entry (car k)))) (word (cadddr k)))
 					(append (list (list 'region (high? k) (fst p)) (list 'rem 2 1 (pth p 'anr 'anl 'anl)) (list 'rem (car r) (cadr r) (pth p 'anr 'anl 'anr)))
 						(if (number? word) (list (list 'is word (pth p 'anr 'anr))) '())))))
@@ -218,7 +247,7 @@
 					(else
 						(let ((r (rem (pth p 'anr 'anr))))
 							(append (list (list 'rem (if (eq? way 'low) 8 16) n r))
-								(if (eq? way 'low) (list (list 'rem 2 1 `(Lsyl ,(sym "lzOdd" (str n)) ,r))) '())))))))
+								(list (list 'rem 2 1 `(Lsyl ,(sym (if (eq? way 'low) "lzOdd" "lzOddHigh") (str n)) ,r)))))))))
 		(define (equal way n kind)
 			(case way
 				((is) (let ((w (cadddr (kind-of kind)))) (str "W = " (word-text w))))
@@ -229,7 +258,7 @@
 					(lets ((name (car test)) (p (cadr test)) (way (caddr test)) (n (cadddr test)) (kind (car (cddddr test)))
 							(pre (λ (d) (under '(Lsyl anr anl) d)))
 							# the kinds that the premise alone doesn't exclude
-							(others (filter (λ (k) (not (or (string=? (car k) kind) (clash (of-given way 'anr) (of-kind k 'anr))))) kinds))
+							(others (filter (λ (k) (not (or (same-kind? (car k) kind) (clash (of-given way 'anr) (of-kind k 'anr))))) kinds))
 							(no (sym "lzNo" name))
 							(u(add-theorem u no '((v set)) (str "(" (any-of (map (λ (k) (str "(" (cadr k) ")")) others)) ") /\\ (" p ") -> mz = u1") '(:steps (by decide))))
 							(place (λ (k q) (dis (let loop ((l others) (i 0)) (if (eq? (car l) k) i (loop (cdr l) (+ i 1)))) (length others) q)))
@@ -239,7 +268,7 @@
 									(let* ((of (λ (d) (of-kind k (snd (under 'anr d))))) (value (fst '(Lsyl anr anl))) (excluded (clash (of-given way (pre 0)) (of 0))))
 										(cond
 											(excluded excluded)
-											((string=? (car k) kind)
+											((same-kind? (car k) kind)
 												`(ibid (exp (Lsyl ,yes ,value))
 													(exp ,(if (eq? way 'is) (snd (snd (snd '(Lsyl anr anl))))
 														(let ((r (find (λ (x) (and (eq? (car x) 'rem) (= (cadr x) (case way ((even) 2) ((low) 8) (else 16))))) (of 1)))

@@ -14,10 +14,6 @@
 		(import-unit F backend/object/proof/zeros:F)
 		(define (nat n) `(La1i ,(bkM-nat n)))
 
-		(def F lz_base () class "u100000000")
-		(def F lz_digitPlace ((I class)) class "pMul u8 (ms I)")
-		(def F lz_room ((N class)) class "pMul u8 (ms N)")
-		(def F lz_digitAt ((D I X class)) wff #"(pNat I /\ (pNat X /\ paLT X lz_base)) /\ mem_raw_loadRel D (lz_digitPlace I) u8 X")
 		(define room-text #"E. q (bytes_seq D q /\ (pNat N /\ ~ paLT q (lz_room N)))")
 		(def F lz_roomFor ((D N class) (dummy q set)) wff room-text)
 		(define but-text #"A. j A. d (~ j = I /\ lz_digitAt D j d -> lz_digitAt E j d)")

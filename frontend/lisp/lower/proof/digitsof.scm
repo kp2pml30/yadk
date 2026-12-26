@@ -22,12 +22,7 @@
 		(define (sym p) `(opsSym ,p))
 		(define (tr . l) (let loop ((l l)) (if (null? (cdr l)) (car l) `(mEqTrd ,(car l) ,(loop (cdr l))))))
 
-		(def F lz_weight ((N class)) class "word_pow lz_base N")
-		(define step-text #"E. k E. x E. c ((s = pr k x /\ t = pr (ms k) (pAdd x (pMul c (lz_weight k)))) /\ (pNat x /\ lz_digitAt D k c))")
-		(def F lz_digitStep ((D class) (dummy s t k x c set)) class (str "relationClass s t (" step-text ")"))
 		(define fold-text #"E. z E. n E. v (((z = pr mz mz /\ n = N) /\ v = pr N X) /\ foldVal z (lz_digitStep D) n v)")
-		(def F lz_digitFold ((D N X class) (dummy z n v set)) wff fold-text)
-		(def F lz_digits ((D N X class)) wff #"(pNat N /\ pNat X) /\ lz_digitFold D N X")
 		(theorem F lzSomeFoldE ((D N X class) (bound z n v set)) (str "lz_digitFold D N X -> " fold-text) 'Lid)
 		(theorem F lzSomeFold ((D N X class) (bound z n v set)) (str fold-text " -> lz_digitFold D N X") 'Lid)
 		(def F local lzStepIs ((D S T class) (dummy k x c set)) wff #"E. k E. x E. c ((S = pr k x /\ T = pr (ms k) (pAdd x (pMul c (lz_weight k)))) /\ (pNat x /\ lz_digitAt D k c))")

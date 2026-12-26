@@ -24,7 +24,6 @@
 		# -- Reads
 
 		(define has-text "E. o E. r E. b E. s (X = yo_ofObj o /\\ yo_has H o yo_refKind r b s D)")
-		(def F lz_hasOctets ((H X D class) (dummy o r b s set)) wff has-text)
 		(theorem F lzHasOctetsE ((H X D class) (bound o r b s set)) (str "lz_hasOctets H X D -> " has-text) 'Lid)
 		(theorem F lzHasOctetsI ((H X D class) (bound o r b s set)) (str has-text " -> lz_hasOctets H X D") 'Lid)
 		(theorem F lzHasOctetsKeep ((H G X class) (d set) (bound o r b s v set)) #"lz_hasOctets H X d /\ lz_grows H G -> lz_hasOctets G X d"

@@ -1,8 +1,7 @@
 import "digitsof.mm0";
 import "cuts.mm0";
 import "ops.mm0";
---| The object `X` of the store `H` has the octets `D`, and so in a store with more objects; the read of a digit
-def lz_hasOctets (H X D: class) (.o .r .b .s: set): wff = $ E. o E. r E. b E. s (X = yo_ofObj o /\ yo_has H o yo_refKind r b s D) $;
+--| An object has its octets in a store with more objects too; the read of a digit
 theorem lz_hasOctetsKeep (H G X: class) (d: set): $ lz_hasOctets H X d /\ lz_grows H G -> lz_hasOctets G X d $;
 theorem lz_opDigit (P H M G A B X I V: class) (d: set) (hA: $ xSet A $) (hB: $ xSet B $):
   $ ((xSet H /\ xSet M) /\ lz_storeOnce H) /\ ((skv_is G A (pr yo_any X) /\ skv_is G B (pr (yb_bv u40) (lz_digitPlace I))) /\

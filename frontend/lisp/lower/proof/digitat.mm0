@@ -1,11 +1,6 @@
 import "partly.mm0";
 import "../../../../backend/object/proof/zeros.mm0";
---| Where the octets of an object have the digits of an integer (`../bigint.myair`): the only unit that knows it. A digit is below `lz_base`,
---| digit `I` is at `lz_digitPlace I`, and an object with room for `N` of them has `lz_room N` octets. The word of the object is at octet 0
-def lz_base: class = $ u100000000 $;
-def lz_digitPlace (I: class): class = $ pMul u8 (ms I) $;
-def lz_room (N: class): class = $ pMul u8 (ms N) $;
-def lz_digitAt (D I X: class): wff = $ (pNat I /\ (pNat X /\ paLT X lz_base)) /\ mem_raw_loadRel D (lz_digitPlace I) u8 X $;
+--| Digits read and written: the only unit that knows where they are. `D` has room for `N` of them
 def lz_roomFor (D N: class) (.q: set): wff = $ E. q (bytes_seq D q /\ (pNat N /\ ~ paLT q (lz_room N))) $;
 --| `E` has all digits of `D` but digit `I`
 def lz_digitsBut (D E I: class) (.j .d: set): wff = $ A. j A. d (~ j = I /\ lz_digitAt D j d -> lz_digitAt E j d) $;

@@ -65,7 +65,6 @@
 
 		# -- Signs
 
-		(def F lz_signs ((X N P class)) wff #"P = mz /\ X = lp_nat N \/ P = u1 /\ X = lp_neg N")
 		(theorem F lbdNotOne ((P class)) #"P = mz -> ~ P = u1" `(mpbird (noteqd Teqeq1) (La1i ,(ne 0 1))))
 		(theorem F lbdNotZero ((P class)) #"P = u1 -> ~ P = mz" `(mpbird (noteqd Teqeq1) (La1i ,(ne 1 0))))
 		# the case of a fact FACT about the sign P, which NOT excludes, or the other one

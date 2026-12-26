@@ -10,8 +10,6 @@ theorem lz_leftRound (B P K S C X J A Q D: class): $ ((((pNat B /\ pNat P) /\ (p
 theorem lz_rightRound (B P K T S L X R A Q D U: class): $ ((((pNat P /\ pNat K) /\ (pNat T /\ pNat S)) /\ ((pNat L /\ pNat R) /\ (pNat D /\ pNat U))) /\ B = pMul T K) /\
     (X = pAdd (pMul (pAdd S (pMul L P)) K) R /\ (A = pAdd (pMul D K) U /\ Q = pAdd (pMul U T) L)) ->
   pAdd X (pMul A (pMul P B)) = pAdd (pMul (pAdd (pAdd S (pMul Q P)) (pMul D (pMul P B))) K) R $;
---| `X` is the number `N`, or `-1 - N` where `P` is 1
-def lz_signs (X N P: class): wff = $ P = mz /\ X = lp_nat N \/ P = u1 /\ X = lp_neg N $;
 --| The rows of the shifts: to the left ones come in from the right where the integer is negative
 theorem lz_shlBig (X V N C J P: class): $ ((pNat N /\ pNat C) /\ pNat J) /\ ((lz_signs X N P /\ lz_signs V (pAdd (pMul N (pow2 C)) J) P) /\
     (P = mz /\ J = mz \/ P = u1 /\ pAdd u1 J = pow2 C)) -> lp_bits lp_shl X (lp_nat C) V $;
