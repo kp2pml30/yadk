@@ -1,0 +1,22 @@
+import "tops.mm0";
+import "headcall.mm0";
+import "nextway.mm0";
+--| 7. What `next-item` leaves for a row: the item `R` is taken off the stack and lies at `U`, and all else is the state `X`, which weighs `W` with it
+def lrl_atItem (P L M A Q O Y T F X W U R: class) (.s .i .o .n .z .v .b: set): wff = $ E. s E. i E. o E. n E. z E. v E. b (
+  (X = lra_st i o n z v b /\ lrl_rest P L M A Q O Y T F W (pr R s) i o n z v b) /\
+  (((lrc_top M A U /\ pNat U) /\ ~ paLT (lrc_consts_at A Q) (pAdd U u40)) /\ (lrl_holds M U R /\ lrl_stack M (lrc_todos A Q) U s))) $;
+def lrl_taken (P L M A Q O Y T F X W C: class) (.u .n .g .k .f .x .y: set): wff = $
+  E. u E. n E. g E. k E. f E. x E. y lrl_atItem P L M A Q O Y T F X W u (lrl_todo C n g k f x y) $;
+--| The steps for the row itself, before the loop goes on with less, which takes the rest
+def lrl_own (Q: class): class = $ pMul u100000000 (ms (pAdd Q (lrc_mostSteps Q))) $;
+def lrl_left (Q W K: class): class = $ pAdd (pMul (lrl_cost Q) W) K $;
+--| The row `C`, whose block is `B`, holds if it does from there on
+theorem lrl_rowTaken (P L R A Q O Y T F K C B: class) (b: set) {m x w: set} (hC: $ xSet C $) (hA: $ xSet A $) (hK: $ pNat K $) (hL: $ pNat C /\ paLT C (Tb1 (Tb1 (Tb1 u1))) $)
+  (hB: $ lrc_rows m L A -> lrc_row m L A C B $)
+  (h: $ lrl_taken P L m A Q O Y T F x w C /\ (lrl_goesOn P L R A Q O Y T F x w K b /\ lrl_refuses P L R A Q K b) ->
+    blp_leads P L R (blm_word L B) m (sxd_from1 (cgr_w A mz)) b (pAdd (lrl_own Q) (lrl_left Q w K)) $): $ lrl_row P L R A Q O Y T F K C b $;
+--| What comes behind a row: a state that weighs less, or a refusal
+theorem lrl_rowGoes (P L R A Q O Y T F X K: class) (b y w v: set) {m: set} (hK: $ pNat K $):
+  $ lrl_goesOn P L R A Q O Y T F X w K b /\ ((lrl_state P L m A Q O Y T F y v /\ paLT v w) /\ (y = X \/ lra_step X y)) ->
+    blp_ok P L R lrc_next m (sxd_from1 (cgr_w A mz)) b (lrl_left Q w K) $;
+theorem lrl_rowRefuses (P L R A Q W K: class) (b: set) (hK: $ pNat K $): $ ((pNat Q /\ pNat W) /\ lrl_refuses P L R A Q K b) -> lrl_refuses P L R A Q (lrl_left Q W K) b $;
