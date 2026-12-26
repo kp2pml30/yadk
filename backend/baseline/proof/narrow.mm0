@@ -1,0 +1,6 @@
+import "records.mm0";
+import "items.mm0";
+import "made.mm0";
+--| A body of the Lisp's program that is valid has few names at each let, and so have the bodies in it
+theorem blp_narrowLet (W: class) (n g f k: set) {t: set}: $ blv_fine W n g (yb_let n f k) -> paLT n blv_mostNames /\ E. t blv_fine W (ms n) (yb_set g n t) k $;
+theorem blp_narrowBranch (W: class) (n g x k j: set): $ blv_fine W n g (yb_branch x k j) -> blv_fine W n g k /\ blv_fine W n g j $;

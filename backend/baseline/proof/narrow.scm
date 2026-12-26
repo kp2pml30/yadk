@@ -1,0 +1,77 @@
+# A body of the Lisp's program that is valid has few names at each let, and so have the bodies in it
+(define-library (backend baseline proof narrow)
+	(import (owl toplevel)
+		(core file)
+		(only (bootstrap sx lib context) tr)
+		(only (frontend lisp source machine) flat)
+		(only (frontend sx text terms) eqs open)
+		(backend object proof tac)
+		(only (backend object proof simtac) congr)
+		(only (backend baseline proof made) with)
+		(prefix (only (backend baseline proof records) F) backend/baseline/proof/records:)
+		(prefix (only (backend baseline proof items) F) backend/baseline/proof/items:)
+		(prefix (only (backend baseline proof made) F) backend/baseline/proof/made:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/narrow"))
+		(import-unit F backend/baseline/proof/records:F)
+		(import-unit F backend/baseline/proof/items:F)
+		(import-unit F backend/baseline/proof/made:F)
+		(define (str . parts) (flat (apply string-append parts)))
+		(define (from d . steps) (apply pth (cons (up d) steps)))
+		(define V 'xSetS)
+
+		(define let-row #"E. n E. g E. f E. k E. t (((paLT n blv_mostNames /\ blv_fits W g f t) /\ blv_isFine (ms n) (yb_set g n t) k e. I) /\ Y = blv_isFine n g (yb_let n f k))")
+		(define branch-row #"E. n E. g E. x E. k E. j ((pr x (yb_bv u1) e. g /\ (blv_isFine n g k e. I /\ blv_isFine n g j e. I)) /\ Y = blv_isFine n g (yb_branch x k j))")
+		(define return-row #"E. n E. g E. k E. x ((pr k ll_cont e. g /\ pr x ll_value e. g) /\ Y = blv_isFine n g (ll_return k x))")
+		(define apply-row #"E. n E. g E. x E. l E. k E. e (((pr k ll_cont e. g /\ pr x ll_value e. g) /\ (blv_isFew e /\ blv_values g e l)) /\ Y = blv_isFine n g (ll_apply x l k))")
+		(def F local blp_narrowRow ((W I Y class) (dummy n g f k j t x l e set)) wff (str let-row #" \/ " branch-row #" \/ " return-row #" \/ " apply-row))
+		(theorem F blp_narrowRowC ((W I J X Y class)) #"I = J /\ X = Y -> (blp_narrowRow W I X <-> blp_narrowRow W J Y)" (proof (by congr)))
+		(theorem F blp_narrowAt ((W class) (i y set)) "iterEdge i y (blv_fineRule W) <-> blp_narrowRow W i y"
+			(named `(!! relationAt i1 y1 (exp (Lsyl blp_narrowRowC (iand ,(eqs 'anl) ,(eqs 'anr)))))))
+		(theorem F blp_narrowUp ((W J Y class) (i set) (bound z set)) "A. z (z es. i -> z ec. J) -> blp_narrowRow W i Y -> blp_narrowRow W J Y"
+			(let ((goes '(!! sxuSub z)) (each (λ (names p) (foldr (λ (x p) `(!! eximd ,x ,p)) p names))))
+				(named `(orimd (orimd (orimd
+					,(each '(n g f k t) `(anim1d (anim2d ,goes)))
+					,(each '(n g x k j) `(anim1d (anim2d (animd ,goes ,goes)))))
+					(La1i Lid)) (La1i Lid)))))
+		(theorem F blp_narrowMono ((W class) (bound z set)) "sx_mono (blv_fineRule W)"
+			(named '(!! ax_gen r @ !! ax_gen s @ !! iald y @ exp @ Lsyl (bi2i blp_narrowAt) @ sylc (!! blp_narrowUp z) (Lsyl (bi2i (!! aleqi z (imeq2i mMember))) anl) (Lsyl (bi1i blp_narrowAt) anr))))
+		(def F local blp_narrowSet ((W class) (dummy p set)) class "{p | sx_ind (blv_fineRule W) p}")
+		(theorem F blp_narrowSetAt ((W T class)) "T e. blp_narrowSet W -> sx_ind (blv_fineRule W) T" (named '(!! sx_abE p v sx_indCong)))
+		(theorem F blp_narrowSetAll ((W class) (j set) (bound z set)) "A. z (z es. j -> sx_ind (blv_fineRule W) z) -> A. z (z es. j -> z ec. blp_narrowSet W)"
+			(named '(bi2i (!! aleqi z (imeq2i (ax_mp mEqId (!! indBeta p sx_indCong)))))))
+		(theorem F blp_narrowOpen ((W T class) (bound j y z set)) "sx_ind (blv_fineRule W) T -> blp_narrowRow W (blp_narrowSet W) T"
+			(named (with 'y '(ax_mp (!! blp_narrowMono z) (!! sx_indInv y j z)) (with 'j '(Lsyl anr anr)
+				`(mpbid (Lsyl blp_narrowRowC (iand ,same (Lsyl anl anlr)))
+					(sylc (!! blp_narrowUp z) (Lsyl (!! blp_narrowSetAll z) (Lsyl anl anr)) (Lsyl (bi1i blp_narrowAt) (Lsyl anr anr))))))))
+
+		# --A let, and both arms of a branch
+		(theorem F blp_narrowC ((W N M G H K J class)) #"(N = M /\ G = H) /\ K = J -> (blv_fine W N G K <-> blv_fine W M H J)" (proof (by congr)))
+		(theorem F blp_setNamedC ((N M G H class) (t set)) #"N = M /\ G = H -> yb_set G N t = yb_set H M t" (proof (by congr)))
+		(define two (pS V V))
+		(define three (pS V V V))
+		(define tags '((let . 5) (branch . 7) (return . 13) (apply . 14)))
+		(define (tag k) (cdr (assq k tags)))
+		(define (shape k) (pS (num (tag k)) (if (eq? k 'return) two three)))
+		# from the shape HERE in front and that of the row, THERE: names and types alike, and the bodies
+		(define (halves here there) `(xInjD ,two ,(shape here) ,two ,(shape there) anrr))
+		(define (names-of-row here there) `(xInjD ,V ,V ,V ,V ,(fst (halves here there))))
+		(define (parts here) `(Lsyl anr (xInjD ,(num (tag here)) ,three ,(num (tag here)) ,three ,(snd (halves here here)))))
+		(define (no here there names)
+			(list names `(sylc absurd (La1i ,(ne (tag here) (tag there))) (Lsyl anl (xInjD ,(num (tag here)) ,three ,(num (tag there)) ,(if (eq? there 'return) two three) ,(snd (halves here there)))))))
+		(def F local blp_narrowNext ((W class) (n g k set) (dummy t set)) wff "E. t blv_fine W (ms n) (yb_set g n t) k")
+		(theorem F blp_narrowLetIn ((W class) (n g f k set)) #"blv_fine W n g (yb_let n f k) -> paLT n blv_mostNames /\ blp_narrowNext W n g k"
+			(let* ((same-n (fst (names-of-row 'let 'let))) (same-g (snd (names-of-row 'let 'let))) (body `(xInjD ,V ,two ,V ,two ,(parts 'let))) (same-k `(Lsyl anr (xInjD ,V ,V ,V ,V ,(snd body)))))
+				(named (open '(!! blp_narrowOpen j y z)
+					(list '(n1 g1 f1 k1 t) `(iand (mpbird ,(congr 'congr_paLT same-n same) ,(from 0 'anr 'anl 'anl 'anl)) (Lsyl (!! iex t)
+						(mpbird (Lsyl blp_narrowC (iand (iand ,(congr 'congr_ms same-n) (Lsyl blp_setNamedC (iand ,same-n ,same-g))) ,same-k)) (Lsyl blp_narrowSetAt ,(from 0 'anr 'anl 'anr))))))
+					(no 'let 'branch '(n1 g1 x1 k1 j1)) (no 'let 'return '(n1 g1 k1 x1)) (no 'let 'apply '(n1 g1 x1 l1 k1 e1))))))
+		(theorem F pub blp_narrowLet ((W class) (n g f k set) (bound t set)) #"blv_fine W n g (yb_let n f k) -> paLT n blv_mostNames /\ E. t blv_fine W (ms n) (yb_set g n t) k" 'blp_narrowLetIn)
+		(theorem F pub blp_narrowBranch ((W class) (n g x k j set)) #"blv_fine W n g (yb_branch x k j) -> blv_fine W n g k /\ blv_fine W n g j"
+			(let* ((arms `(xInjD ,V ,V ,V ,V (Lsyl anr (xInjD ,V ,two ,V ,two ,(parts 'branch))))) (goes (λ (arm st) `(mpbird (Lsyl blp_narrowC (iand ,(names-of-row 'branch 'branch) ,(arm arms))) (Lsyl blp_narrowSetAt ,(from 0 'anr 'anl 'anr st))))))
+				(named (open '(!! blp_narrowOpen j2 y z)
+					(no 'branch 'let '(n1 g1 f1 k1 t))
+					(list '(n1 g1 x1 k1 j1) `(iand ,(goes fst 'anl) ,(goes snd 'anr)))
+					(no 'branch 'return '(n1 g1 k1 x1)) (no 'branch 'apply '(n1 g1 x1 l1 k1 e1))))))
+	))
