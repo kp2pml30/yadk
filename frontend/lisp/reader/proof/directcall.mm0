@@ -1,0 +1,11 @@
+import "headcall.mm0";
+import "consts.mm0";
+--| `D` is a name, a quoted datum or a lambda, by its first datum: 1 op
+def lrl_isDirect (Y D: class) (.w .d: set): wff = $ E. w lrn_symbol Y w D \/ E. d (D = lm_pair lt_quote d \/ D = lm_pair lt_lambda d) $;
+theorem lrl_directIs (P L R A Q M N Y T C X Z D: class) (b: set) {m: set} (hM: $ xSet M $) (hA: $ xSet A $) (hX: $ xSet X $) (hZ: $ xSet Z $) (hD: $ xSet D $):
+  $ ((lrc_ready P L M A Q N /\ lrl_symbols M A Q Y) /\ ((lrc_field M A blf_reader_is_frame C /\ lrn_is M (lrc_nodes A Q) (lrn_leafs Y T) X Z D) /\
+      ~ paLT (pAdd (pMul u2 Q) u2) Z)) /\
+    (A. m (blm_same (blm_span (pAdd A blf_reader_shape_frame) (pAdd A blf_reader_variable_frame)) M m ->
+        (lrl_isDirect Y D -> blp_leads P L R C m (sxd_from1 (cgr_w A (cgr_w u1 mz))) b N) /\
+        (~ lrl_isDirect Y D -> blp_leads P L R C m (sxd_from1 (cgr_w A (cgr_w mz mz))) b N)) /\ lrl_refuses P L R A Q N b) ->
+    blp_ok P L R bln_is_direct M (sxd_from1 (cgr_w A (cgr_w (lrn_at (lrc_nodes A Q) X) mz))) b (pAdd u80 N) $;
