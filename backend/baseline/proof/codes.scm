@@ -23,36 +23,36 @@
 		(define runtime-is #"(M = lz_atEnd /\ K = lz_finishBlock \/ (M = lz_atRun /\ K = lz_runBlock \/ M = lz_atThen /\ K = lz_thenBlock))")
 		(def F local blz_codeRest ((W M B class) (dummy t set)) wff #"E. t (M = lz_ofBlock B t /\ lz_hasRest W B t)")
 		(def F local blz_codeOf ((W M B class)) wff #"M = lz_ofBody B /\ lz_hasBody W B \/ blz_codeRest W M B")
-		(def F blz_codeAt ((W N M K class) (dummy b t set)) wff
+		(def F blz_numberAt ((W N M K class) (dummy b t set)) wff
 			(str runtime-is #" \/ E. b (pr b K e. N /\ (M = lz_ofBody b /\ lz_hasBody W b \/ E. t (M = lz_ofBlock b t /\ lz_hasRest W b t)))"))
-		(def F blz_codes ((W N class) (dummy m k set)) class #"relationClass m k (blz_codeAt W N m k)")
-		(theorem F blz_codeAtC ((W N A B C D class)) #"A = C /\ B = D -> (blz_codeAt W N A B <-> blz_codeAt W N C D)" (proof (by congr)))
-		(theorem F blz_codesAt ((W N class) (m k set)) #"pr m k e. blz_codes W N <-> blz_codeAt W N m k"
-			(named '(ax_mp (!! relationAt a b (exp (Lsyl blz_codeAtC (iand (Lsyl (bi2i mSetEq) anl) (Lsyl (bi2i mSetEq) anr))))) (ax_mp (ax_mp xEdge bicom) bitr))))
-		(theorem F blz_codesIn ((W N M K class) (hm #"xSet M") (hk #"xSet K")) #"pr M K e. blz_codes W N <-> blz_codeAt W N M K"
+		(def F blz_codes ((W N class) (dummy m k set)) class #"relationClass m k (blz_numberAt W N m k)")
+		(theorem F blz_numberAtC ((W N A B C D class)) #"A = C /\ B = D -> (blz_numberAt W N A B <-> blz_numberAt W N C D)" (proof (by congr)))
+		(theorem F blz_codesAt ((W N class) (m k set)) #"pr m k e. blz_codes W N <-> blz_numberAt W N m k"
+			(named '(ax_mp (!! relationAt a b (exp (Lsyl blz_numberAtC (iand (Lsyl (bi2i mSetEq) anl) (Lsyl (bi2i mSetEq) anr))))) (ax_mp (ax_mp xEdge bicom) bitr))))
+		(theorem F blz_codesIn ((W N M K class) (hm #"xSet M") (hk #"xSet K")) #"pr M K e. blz_codes W N <-> blz_numberAt W N M K"
 			(named `(ax_mp tru (!! opsUse m (La1i hm) (!! opsUse k (La1i hk)
-				(bitrd (bicomd (Lsyl lzcPairC (iand ,(at 2 1) ,(at 2 2)))) (bitrd (La1i blz_codesAt) (Lsyl blz_codeAtC (iand ,(at 2 1) ,(at 2 2))))))))))
+				(bitrd (bicomd (Lsyl lzcPairC (iand ,(at 2 1) ,(at 2 2)))) (bitrd (La1i blz_codesAt) (Lsyl blz_numberAtC (iand ,(at 2 1) ,(at 2 2))))))))))
 
 		# --What an entry tells
-		(theorem F blz_inC ((A B K N class)) "A = B -> (pr A K e. N <-> pr B K e. N)" (proof (by congr)))
+		(theorem F blz_numberInC ((A B K N class)) "A = B -> (pr A K e. N <-> pr B K e. N)" (proof (by congr)))
 		(define row '(:steps (by decide lz_hasBody lz_hasRest (same lzcBodyC lzcRestC))))
-		(theorem F blz_endRow ((W N class) (q set)) "blz_codeAt W N lz_atEnd q -> q = lz_finishBlock" row)
-		(theorem F blz_runRow ((W N class) (q set)) "blz_codeAt W N lz_atRun q -> q = lz_runBlock" row)
-		(theorem F blz_thenRow ((W N class) (q set)) "blz_codeAt W N lz_atThen q -> q = lz_thenBlock" row)
-		(theorem F blz_bodyRow ((W N class) (b q set)) #"blz_codeAt W N (lz_ofBody b) q -> pr b q e. N /\ lz_hasBody W b" row)
-		(theorem F blz_restRow ((W N class) (b t q set)) #"blz_codeAt W N (lz_ofBlock b t) q -> pr b q e. N /\ lz_hasRest W b t" row)
+		(theorem F blz_endRow ((W N class) (q set)) "blz_numberAt W N lz_atEnd q -> q = lz_finishBlock" row)
+		(theorem F blz_runRow ((W N class) (q set)) "blz_numberAt W N lz_atRun q -> q = lz_runBlock" row)
+		(theorem F blz_thenRow ((W N class) (q set)) "blz_numberAt W N lz_atThen q -> q = lz_thenBlock" row)
+		(theorem F blz_bodyRow ((W N class) (b q set)) #"blz_numberAt W N (lz_ofBody b) q -> pr b q e. N /\ lz_hasBody W b" row)
+		(theorem F blz_restRow ((W N class) (b t q set)) #"blz_numberAt W N (lz_ofBlock b t) q -> pr b q e. N /\ lz_hasRest W b t" row)
 
 		# --The entries
 		(theorem F blz_codeOfC ((W M A B class)) "A = B -> (blz_codeOf W M A <-> blz_codeOf W M B)" (proof (by congr)))
 		(theorem F blz_restC ((B S T class)) "S = T -> lz_ofBlock B S = lz_ofBlock B T" (proof (by congr)))
-		(theorem F blz_blockAt ((W N M class) (b q set) (bound b1 set)) #"pr b q e. N /\ blz_codeOf W M b -> blz_codeAt W N M q"
-			(named `(orrd (!! xPut b1 ,S (iand (mpbird (Lsyl blz_inC anr) (Lsyl anl anl)) (mpbird (Lsyl blz_codeOfC anr) (Lsyl anr anl)))))))
+		(theorem F blz_numberOf ((W N M class) (b q set) (bound b1 set)) #"pr b q e. N /\ blz_codeOf W M b -> blz_numberAt W N M q"
+			(named `(orrd (!! xPut b1 ,S (iand (mpbird (Lsyl blz_numberInC anr) (Lsyl anl anl)) (mpbird (Lsyl blz_codeOfC anr) (Lsyl anr anl)))))))
 		(theorem F blz_restOf ((W class) (b t set) (bound t1 set)) "lz_hasRest W b t -> blz_codeOf W (lz_ofBlock b t) b"
 			(named `(orrd (!! xPut t1 ,S (iand (opsSym (Lsyl blz_restC anr)) (mpbird (Lsyl lzcRestC (iand ,same anr)) anl))))))
 		(theorem F pub blz_codesBody ((W N class) (b q set)) #"pr (lz_ofBody b) q e. blz_codes W N <-> pr b q e. N /\ lz_hasBody W b"
-			(named `(ax_mp (ibii blz_bodyRow (Lsyl (!! blz_blockAt b1) (iand anl (orld (iand ,same anr))))) (ax_mp (blz_codesIn ,body-set ,S) bitr))))
+			(named `(ax_mp (ibii blz_bodyRow (Lsyl (!! blz_numberOf b1) (iand anl (orld (iand ,same anr))))) (ax_mp (blz_codesIn ,body-set ,S) bitr))))
 		(theorem F pub blz_codesRest ((W N class) (b t q set)) #"pr (lz_ofBlock b t) q e. blz_codes W N <-> pr b q e. N /\ lz_hasRest W b t"
-			(named `(ax_mp (ibii blz_restRow (Lsyl (!! blz_blockAt b1) (iand anl (Lsyl (!! blz_restOf t1) anr)))) (ax_mp (blz_codesIn ,rest-set ,S) bitr))))
+			(named `(ax_mp (ibii blz_restRow (Lsyl (!! blz_numberOf b1) (iand anl (Lsyl (!! blz_restOf t1) anr)))) (ax_mp (blz_codesIn ,rest-set ,S) bitr))))
 
 		# --All that the simulation asks
 		# the entry M of the runtime is at K alone, IN is the place of this in the def
