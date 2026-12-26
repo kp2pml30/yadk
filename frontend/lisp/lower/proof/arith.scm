@@ -18,7 +18,8 @@
 		(prefix (only (frontend lisp lower proof result) F) frontend/lisp/lower/proof/result:)
 		(prefix (only (frontend lisp lower proof shiftcount) F) frontend/lisp/lower/proof/shiftcount:)
 		(prefix (only (frontend lisp lower proof bigbits) F) frontend/lisp/lower/proof/bigbits:)
-		(prefix (only (frontend lisp lower proof orwords) F) frontend/lisp/lower/proof/orwords:))
+		(prefix (only (frontend lisp lower proof orwords) F) frontend/lisp/lower/proof/orwords:)
+		(prefix (only (frontend lisp lower proof bigcmp) F) frontend/lisp/lower/proof/bigcmp:))
 	(export F some-primitive)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/arith"))
@@ -30,6 +31,7 @@
 		(import-unit F frontend/lisp/lower/proof/shiftcount:F)
 		(import-unit F frontend/lisp/lower/proof/bigbits:F)
 		(import-unit F frontend/lisp/lower/proof/orwords:F)
+		(import-unit F frontend/lisp/lower/proof/bigcmp:F)
 		(define V 'xSetS)
 		(define half (expt 2 29))
 
@@ -631,13 +633,14 @@
 					(go-on '(lzCompute g v z s t u q r p) (after 9 k) 10 env (list WORD WORD WORD (known 'hK) (known 'hZ))
 						`(iand (iand (iand ,(snd ((list-ref l1 3) 10)) ,(snd ((list-ref l2 3) 10))) (iand ,((list-ref l1 1) 10) ,((list-ref l2 1) 10))) ,((fact 'anr 'anl) 10)) n5)))))))))
 		(define (to-big k env)
-			(split ((fact 'anr 'anr) 8)
-				`(sylc absurd ,((list-ref both 8) 9) anr)
-				(run-to 76 (map num (args k)) (looks env 9 (args k)) (vals20 9) (runtime 9)
-					(all-of '(g) `(Lsyl (lz_toBig hS hE hK hZ) (iand ,(ready 9) (iand ,(state 9)
-						(iand (iand ,((fact 'anl) 9) (iand (iand ,((list-ref left 10) 9) ,((list-ref right 10) 9)) ,((list-ref both 8) 9))) anr))))))))
+			(let
+				((by (λ (thm) `(Lsyl (,thm hS hE hK hZ) (iand ,(ready 10) (iand ,(state 10)
+						(iand (iand ,((fact 'anl) 10) (iand (iand ,((list-ref left 10) 10) ,((list-ref right 10) 10)) ,((list-ref both 8) 10))) anr)))))))
+				(split ((fact 'anr 'anr) 8)
+					`(sylc absurd ,((list-ref both 8) 9) anr)
+					(run-to 76 (map num (args k)) (looks env 9 (args k)) (vals20 9) (runtime 9) (all-of '(g) (split 'anr (by 'lz_toBig) (by 'lz_bigCompare)))))))
 		# of 2 integers of which 1 is in an object: these primitives alone, so far
-		(define some-big #"((i = lp_add \/ i = lp_sub) \/ ((i = lp_shl \/ i = lp_shr) \/ ((i = lp_band \/ i = lp_bior) \/ i = lp_bxor)))")
+		(define some-big #"((((i = lp_add \/ i = lp_sub) \/ i = lp_mul) \/ ((i = lp_shl \/ i = lp_shr) \/ ((i = lp_band \/ i = lp_bior) \/ i = lp_bxor))) \/ (i = lp_equal \/ i = lp_less))")
 		(define (asked a b) (str (two-words a b) " /\\ (" some-primitive #" /\ ((paLT V1 u80000000 /\ paLT V2 u80000000) \/ " some-big "))"))
 		(theorem F lzArithmetic ((U I T P Y C L H M G W S K Z E V1 V2 class) (i x y A B set) (bound g q r p s c e k m v z t u o a b set) (hK #"xSet K") (hZ #"xSet Z") (hE #"xSet E") (hS #"xSet S"))
 			(str (given-sums (asked "A" "B")) " /\\ (" (frame-text rows20) ")" (goes 20))
