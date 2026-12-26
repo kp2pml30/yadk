@@ -55,7 +55,7 @@
 						(goes `(Lsyl (!! blr_goesOf ,@(take pool 6) ,(frame-is "emit-label")) (iand ,(given-of 'back) (iand ,(core 'order) ,(core 'nat-i)))))
 						(next `(Lsyl (!! blr_labelNext ,@(take pool 16)) (iand (iand (iand ,(core 'to) ,owed) ,(any-given 'labels)) ,pre))))
 					`(Lsyl (!! blr_emitLabelAt ,@(take pool label-used) ,@all-sets sxd_natvSet) (iand (iand (iand ,(given-of 'ready) ,goes) ,(on 'anl 'anr))
-						(iand (iand ,rest ,(fst next)) (iand (iand ,(snd pre) (Lsyl blr_behindStart ,(pth owed 'anl 'anr))) ,(snd next))))))))
+						(iand (iand ,rest ,(fst next)) (iand (iand ,(snd pre) (Lsyl blr_behindStart (Lsyl blr_owedFrom ,owed))) ,(snd next))))))))
 
 		# --By the kind of the place
 		(define (nested ps) (foldr (λ (x r) (if r `(iand ,x ,r) x)) #false ps))
@@ -72,7 +72,7 @@
 			(define old-most (list-ref old 3))
 			(define core (given-of 'core))
 			(define placed-text (str "(" pre #") /\ blr_placed M A G D U Y"))
-			(define F
+			(define with-placed
 				(add-theorem F (sub "_placed") (any-binders classes used) (any-text block args room text most results placed-text)
 					(let* ((back `(Lsyl (!! blr_goingBack ,@(take pool 5) hV hK ,(frame-is block)) (iand (iand ,(given-of 'back) ,core) ,(any-given 'rest))))
 							(operand `(iand ,(named (fst given)) (Lsyl (!! blr_placedNot ,@(take pool 4)) ,(snd given))))
@@ -81,7 +81,7 @@
 							(Lsyl (!! blr_more ,(car pool) ,(cadr pool) hM ,(bkM-nat most) ,(bkM-nat old-most) ,(le old-most most))
 								(iand (Lsyl ,(string->symbol (str "blr_args" (number->string (length nat-args)))) ,(nested nat-args)) ,(given-of 'nat-n)))))))
 			(define fresh (list (list-ref pool used) (list-ref pool (+ used 1))))
-			(add-theorem F (string->symbol name) (any-binders classes (+ used 2)) (any-text block args room text most results pre)
+			(add-theorem with-placed (string->symbol name) (any-binders classes (+ used 2)) (any-text block args room text most results pre)
 				`(Lmpd (Lsyl (!! blr_kindsAny ,@(take pool 8)) (iand ,(core-of core 'places) ,(named given))) (eord
 					(exp ,(by-theorem (sub "_placed") used with-last))
 					(Lcom12 ,(some fresh (by-theorem (sub "_label") used `(iand (Lsyl anl anr) (iand ,(on 'anr 'anr 'anl) (iand ,(on 'anr 'anr 'anr) anl))))))))))
@@ -90,10 +90,10 @@
 		(define (reg-of st) (snd (base-of st)))
 		(define label-is (the-place "label"))
 		(define (label-parts named) (name-proofs "label" (λ (st) (named (base-of st)))))
+		(define (the-case st) (snd (has st 'pre)))
 		# what `emit-label` needs of the number of the block
 		(define (label-near named)
 			(λ (st) `(iand ,(the-number st) (Lsyl (!! blr_labelBelow ,@(take pool 4)) (iand ,(has st 'labels) (iand ,(fst (fst (named (base-of st)))) ,(snd (the-case st))))))))
-		(define (the-case st) (snd (has st 'pre)))
 		(define (register-is lemma) (λ (st) `(Lsyl natvEq (Lsyl ,lemma ,(label-is st)))))
 
 		# --fetch

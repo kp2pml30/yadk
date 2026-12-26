@@ -193,7 +193,7 @@
 											(cons '(fact (sub X (lin 4 (1 Hr)))) (facts 'anl)) (cons '(fact (trunc 32 Dw)) (facts 'anr 'anr))))))
 							`(Lsyl (!! blr_labelKnown m v k a c d e ,@with-hyps) (iand (Lsyl ,(up1 (behind-of ext)) anl) (iand (Lsyl ,(up1 four) anl) anr)))))))))))
 		(theorem F blr_smallPlace ((I class)) (str "pNat I /\\ paLT I " max31 " -> pNat I /\\ paLT I " (number-text (expt 2 64))) (proof (by lia :cert (#false ((0 1))))))
-		(theorem F blr_owedFrom ((V Vf Ls Z K I class)) "blt_owed V Vf Ls Z K I -> ~ paLT I blc_head_size" (named (on 'anl 'anr)))
+		(theorem F blr_owedFrom ((V Vf Ls Z K I class)) "blt_owed V Vf Ls Z K I -> ~ paLT I blc_head_size" (named (on 'anl 'anr 'anl)))
 		(theorem F blr_addTurn ((I O class)) #"pNat I /\ pNat O -> pAdd I O = pAdd O I" (proof (by lia)))
 		(define links (str "((pNat Pw /\\ mem_raw_loadRel M " word #" u8 (pMul u2 Pw)) /\ (Pw = mz \/ ~ paLT I (pAdd Pw u4)))"))
 		(define wait-names '(v k a c d e f g h j l p q u w x y))

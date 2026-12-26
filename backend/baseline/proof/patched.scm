@@ -118,9 +118,10 @@
 						`(!! eximd a (!! eximd b (!! eximd c (!! eximd d (exp (iand ,(on 'anr 'anl) (iand (iand ,(ob 0 'anl 'anl) ,(ob 1 'anl 'anr)) (iand ,(ob 2 'anr 'anl) ,(ob 3 'anr 'anr)))))))))))))
 		(define F (owed-same F 'blt_owedAt 'blt_fourOwed "V" "Vf" 'mpbid))
 		(define F (owed-same F 'blt_owedBack 'blt_fourBack "Vf" "V" 'mpbird))
+		(theorem F blt_owedAlone ((V Vf Ls Z K I class)) #"blt_owed V Vf Ls Z K I -> ~ paLT I blc_head_size /\ blt_alone K" (named (on 'anl 'anr)))
 		(theorem F pub blt_owedOn ((V Vf Ls Z K I P class)) (str #"blt_owed V Vf Ls Z K I /\ " at-end " -> blt_owed V Vf Ls Z K P")
 			(let ((old '(Lmpd anr (Lsyl anr anl))))
-				(named `(iand (iand ,(on 'anl 'anl 'anl) (Lsyl blt_behindHead (iand anr (iand (La1i ,(bkM-nat (offset "blc_head-size"))) ,(on 'anl 'anl 'anr)))))
+				(named `(iand (iand ,(on 'anl 'anl 'anl) (iand (Lsyl blt_behindHead (iand anr (iand (La1i ,(bkM-nat (offset "blc_head-size"))) (Lsyl anl (Lsyl blt_owedAlone anl))))) (Lsyl anr (Lsyl blt_owedAlone anl))))
 					(Lmpd ,(on 'anl 'anr) (Lsyl (!! alimd p (!! alimd u (exp (exp
 						(iand (iand ,(pth old 'anl 'anl) (Lsyl blt_laterPlace (iand ,(on 'anl 'anl) (iand ,(pth old 'anl 'anl 'anl) ,(pth old 'anl 'anr))))) ,(pth old 'anr)))))) anr))))))
 
