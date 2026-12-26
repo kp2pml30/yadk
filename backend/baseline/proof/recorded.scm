@@ -25,7 +25,7 @@
 		(define (with x e body) `(Lmpd ,e (Lcom12 (!! eex ,x (Lcom12 (exp ,body))))))
 
 		# --A word of the input
-		(def F ble_input ((M T I N O class)) wff #"(pNat I /\ bytes_seq O N) /\ (bytes_slice M I N = O /\ blm_under I (pAdd I N) T)")
+		(def F ble_input ((M T I N O class)) wff #"(pNat I /\ bytes_seq O N) /\ (bytes_slice M I N = O /\ (blm_under I (pAdd I N) T /\ ~ paLT u800000000000 (pAdd I N)))")
 		(theorem F ble_natIs ((A class) (x set)) "x = A -> (finiteNat x <-> pNat A)" '(bitrd (La1i (ibii indNatCv lit_fin)) obl_natC))
 		(theorem F ble_belowIs ((A B class) (x set)) #"x = A /\ (pNat A /\ paLT A B) -> word_below B x"
 			'(iand (mpbird (Lsyl ble_natIs anl) (Lsyl anl anr)) (mpbird (Lsyl word_ltCongL anl) (Lsyl anr anr))))
@@ -53,7 +53,12 @@
 				(named `(iand
 					(Lmpd (mpbird (Lsyl ble_loadC ,(on 'anl 'anr 'anl)) ,(on 'anr 'anr))
 						(Lsyl ble_loadSame (Lsyl (!! skmSliceSlice i b t j k q) (iand ,i (iand (iand ,p ,(nat 8)) (iand ,n ,reach))))))
-					(iand (sylc pAddNat ,i ,p) (Lsyl ble_inside (iand (iand (iand ,i ,n) (iand ,p (iand ,(nat 8) ,reach))) ,(on 'anl 'anr 'anr))))))))
+					(iand (sylc pAddNat ,i ,p) (Lsyl ble_inside (iand (iand (iand ,i ,n) (iand ,p (iand ,(nat 8) ,reach))) ,(on 'anl 'anr 'anr 'anl))))))))
+		(theorem F ble_underLia ((I N P class)) #"((pNat I /\ pNat N) /\ pNat P) /\ (~ paLT N (pAdd P u8) /\ ~ paLT u800000000000 (pAdd I N)) -> ~ paLT u800000000000 (pAdd (pAdd I P) u8)" (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F ble_loadLow ((M T I N O P X class)) #"ble_input M T I N O /\ (pNat P /\ mem_raw_loadRel O P u8 X) -> ~ paLT u800000000000 (pAdd (pAdd I P) u8)"
+			(let ((seq (on 'anl 'anl 'anr)) (p (on 'anr 'anl)))
+				(named `(Lsyl ble_underLia (iand (iand (iand ,(on 'anl 'anl 'anl) (Lsyl ble_seqNat ,seq)) ,p)
+					(iand (Lsyl (!! ble_reach i b j) (iand (iand ,seq ,p) ,(on 'anr 'anr 'anl 'anr))) ,(on 'anl 'anr 'anr 'anr)))))))
 
 		# --The word J of the record at p, which is K behind its start
 		(define at-record #"((ble_input M T I N O /\ pNat p) /\ Q = pAdd I p)")
@@ -103,15 +108,17 @@
 					(!! iald i (!! iald b (!! ialda c (exp (Lsyl (bi1i mSetEq) (sylc abp_loadUniq (Lsyl anr ,(at '(Lsyl anr anl))) (Lsyl anr ,(at 'anr)))))))))))))
 		(theorem F ble_listSum ((I p Q k class)) #"((pNat I /\ pNat p) /\ pNat k) /\ Q = pAdd I p -> pAdd I (pAdd p (pMul u8 (pAdd u8 k))) = pAdd (pAdd Q u40) (pMul u8 k)" (proof (by lia :cert ((0 -1)))))
 		(theorem F ble_listNat ((p k class)) #"pNat p /\ pNat k -> pNat (pAdd p (pMul u8 (pAdd u8 k)))" (proof (by lia)))
-		(theorem F ble_listWord ((M T I N O Q class) (p k x set)) (str at-record #" /\ (pNat k /\ blv_word O p (pAdd u8 k) x) -> blt_at M T (pAdd Q blc_size_record) (pMul u8 k) x")
-			(let ((p (on 'anl 'anl 'anr)) (k (on 'anr 'anl)))
-				`(mpbid (Lsyl ble_thereC (Lsyl ble_listSum (iand (iand (iand ,(on 'anl 'anl 'anl 'anl 'anl) ,p) ,k) ,(on 'anl 'anr))))
-					(Lsyl ble_load (iand ,(on 'anl 'anl 'anl) (iand (Lsyl ble_listNat (iand ,p ,k)) ,(on 'anr 'anr)))))))
-		(define (behind l y) (str "(pNat " l #" /\ pAdd mz " l #" = k) /\ (blt_at M T L (pMul u8 " l ") " y #" /\ x = pAdd " y " mz)"))
+		(define (low-word q k x) (str "(blt_at M T " q " (pMul u8 " k ") " x #" /\ ~ paLT u800000000000 (pAdd (pAdd " q " (pMul u8 " k ")) u8))"))
+		(theorem F ble_underC ((A B class)) "A = B -> (~ paLT u800000000000 (pAdd A u8) <-> ~ paLT u800000000000 (pAdd B u8))" (proof (by congr)))
+		(theorem F ble_listWord ((M T I N O Q class) (p k x set)) (str at-record #" /\ (pNat k /\ blv_word O p (pAdd u8 k) x) -> " (low-word "(pAdd Q blc_size_record)" "k" "x"))
+			(let* ((p (on 'anl 'anl 'anr)) (k (on 'anr 'anl)) (sum `(Lsyl ble_listSum (iand (iand (iand ,(on 'anl 'anl 'anl 'anl 'anl) ,p) ,k) ,(on 'anl 'anr))))
+					(loaded `(iand ,(on 'anl 'anl 'anl) (iand (Lsyl ble_listNat (iand ,p ,k)) ,(on 'anr 'anr)))))
+				`(iand (mpbid (Lsyl ble_thereC ,sum) (Lsyl ble_load ,loaded)) (mpbid (Lsyl ble_underC ,sum) (Lsyl ble_loadLow ,loaded)))))
+		(define (behind l y) (str "(pNat " l #" /\ pAdd mz " l #" = k) /\ (" (low-word "L" l y) #" /\ x = pAdd " y " mz)"))
 		(theorem F ble_behindC ((M T L class) (k x l y set)) (str #"l = k /\ y = x -> ((" (behind "l" "y") ") <-> (" (behind "k" "x") "))") (proof (by congr)))
-		(theorem F ble_wordIn ((M T Q L class) (k x set)) #"pNat k /\ blt_at M T L (pMul u8 k) x -> blt_word M T Q mz L mz k x"
+		(theorem F ble_wordIn ((M T Q L class) (k x set)) (str #"pNat k /\ " (low-word "L" "k" "x") " -> blt_word M T Q mz L mz k x")
 			(named `(orrd (!! xPut l xSetS (!! xPut y xSetS (mpbird (Lsyl ble_behindC (iand ,(at 2 1) ,(at 2 2)))
-				(Lsyl (iand (iand anl (Dadd01 anl)) (iand anr (Lsyl blm_zero (Lsyl ble_atNat anr)))) ,(up 2))))))))
+				(Lsyl (iand (iand anl (Dadd01 anl)) (iand anr (Lsyl blm_zero (Lsyl ble_atNat (Lsyl anl anr))))) ,(up 2))))))))
 		(theorem F ble_words ((M T I N O Q E class) (p s set)) (str at-record #" /\ (s = ble_list O p E /\ ble_full O p E) -> blt_words M T Q mz (pAdd Q blc_size_record) mz E s")
 			(let ((is '(Lsyl ble_listIs (Lsyl anl (Lsyl anr anl)))))
 				(named `(iand (!! ialda k (Lmpd (Lmpd anr (Lsyl (!! eal k) (Lsyl anr (Lsyl anr anl)))) (!! eximd x (exp (mpbird (Lsyl ble_listIs (Lsyl anl (Lsyl anr (Lsyl anl anl)))) (iand (Lsyl anr anl) anr))))))

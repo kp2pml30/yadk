@@ -1,8 +1,8 @@
 import "../../../frontend/sx/baseline/proof/buffer.mm0";
 import "shapes.mm0";
 import "records.mm0";
---| The `N` octets `O` of the input are at `I` in the memory `M`, in a span of `T`
-def ble_input (M T I N O: class): wff = $ (pNat I /\ bytes_seq O N) /\ (bytes_slice M I N = O /\ blm_under I (pAdd I N) T) $;
+--| The `N` octets `O` of the input are at `I` in the memory `M`, in a span of `T` and below 2^47
+def ble_input (M T I N O: class): wff = $ (pNat I /\ bytes_seq O N) /\ (bytes_slice M I N = O /\ (blm_under I (pAdd I N) T /\ ~ paLT u800000000000 (pAdd I N))) $;
 --| The record at the octet `p` of the input is what an item is at `Q` in the memory, and the next one follows
 theorem ble_head (M T I N O Q R E V: class) (p t: set): $ ((ble_input M T I N O /\ pNat p) /\ Q = pAdd I p) /\ blv_record O (blv_at p t) R E V ->
   (blt_head M T Q R E /\ pNat E) /\ V = blv_at (pAdd (pAdd p u40) (pMul u8 E)) (pAdd t (ms E)) $;

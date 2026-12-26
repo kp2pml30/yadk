@@ -13,7 +13,7 @@
 		(prefix (only (backend baseline proof ledger) F) backend/baseline/proof/ledger:)
 		(prefix (only (backend baseline proof lengths) F) backend/baseline/proof/lengths:)
 		(prefix (only (backend baseline proof recorded) F) backend/baseline/proof/recorded:))
-	(export F on from same sym with ands cases nest text priced short tested)
+	(export F on from same sym with use-at ands cases nest text priced short tested)
 	(begin
 		(define F (unit "backend/baseline/proof/made"))
 		(import-unit F backend/baseline/proof/listed:F)
@@ -26,6 +26,8 @@
 		(define same '(La1i mEqId))
 		(define (sym p) `(opsSym ,p))
 		(define (with x e body) `(Lmpd ,e (Lcom12 (!! eex ,x (Lcom12 (exp ,body))))))
+		# from HYP : G -> A. w P with BODY : P /\ w = T -> Q, where IS-SET proves that T is a set
+		(define (use-at w is-set hyp body) `(Lsyl (!! eex ,w Lid) (Lmpd (La1i ,is-set) (Lsyl (!! exim ,w) (Lsyl (!! alimi ,w (exp ,body)) ,hyp)))))
 		(define (ands ps) (if (null? (cdr ps)) (car ps) `(iand ,(car ps) ,(ands (cdr ps)))))
 		(define (cases p ks) `(Lmpd ,p ,(fold (λ (l r) `(eord ,l ,r)) `(exp ,(car ks)) (map (λ (k) `(exp ,k)) (cdr ks)))))
 		# the disjunct I of N in `a \/ (b \/ (c ..`
