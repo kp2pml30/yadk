@@ -69,8 +69,8 @@
 		(theorem F lbsCount ((B C y class)) #"(pNat C /\ pAdd C u20000000 = y) /\ lp_diff B y u20000000 -> B = lp_nat C"
 			`(Lsyl lz_diffOnce (iand anr (Lsyl lbiDiffI (iand (iand (iand ,(first-nat 'anr) ,half) ,(fst 'anl)) (orld (iand ,refl (Lsyl lbsTurn anl))))))))
 		(define count `(iand ,nat-c (Lsyl lbsCount (iand ,(snd 'anl) ,diff-b))))
-		(theorem F pub lz_shlRow ((A B V C x y s class))
-			(str ints "(lp_diff V s u40000000 /\\ pAdd s (pMul u20000000 (pow2 C)) = pAdd (pMul x (pow2 C)) u40000000) -> lp_bits lp_shl A B V")
+		(theorem F pub lz_shlRow ((A B V C D x y s class))
+			(str ints "(lp_diff V s D /\\ pAdd s (pMul u20000000 (pow2 C)) = pAdd (pMul x (pow2 C)) D) -> lp_bits lp_shl A B V")
 			(let ((scaled (mul (first-nat diff-a) pow2n)))
 				(row 0 `(Lsyl lbiLeftI (iand ,count (Lsyl lbiScaledI (iand ,diff-a
 					,(moved (fst 'anr) (add scaled (nat 0)) (mul half pow2n) (tr (snd 'anr) `(Lsyl Taddeq1 ,(sym `(Dadd02 ,scaled))))))))))))
