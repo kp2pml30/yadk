@@ -81,7 +81,7 @@
 
 		# -- 1 turn of the loop over the octets
 		(def F lrc_nextOctet ((M B Q P E C class) (dummy a r b o g t set)) wff
-			(flat #"E. a E. r E. b E. o E. g E. t (((P = lrn_at B a /\ pNat a) /\ (lrn_slot M B a u2 r /\ lrc_octetAt M B a b)) /\
+			(flat #"E. a E. r E. b E. o E. g E. t (((P = lrn_at B a /\ (pNat a /\ paLT a o)) /\ (lrn_slot M B a u2 r /\ lrc_octetAt M B a b)) /\
 				((word_below word_mod8 b /\ C = seq_cons b t) /\ (lrn_list M B Q (Tb1 u1) r o E g /\ lp_octets g t)))"))
 		(theorem F lrcPairParts ((d h g k l set)) #"d = lm_pair h g /\ d = lm_pair (lp_nat k) l -> h = lp_nat k /\ g = l" '(:steps (by decide)))
 		(def F local lrcOctetsMore ((D C class) (dummy b l s set)) wff #"E. b E. l E. s ((lp_octets l s /\ word_below word_mod8 b) /\ (D = lm_pair (lp_nat b) l /\ C = seq_cons b s))")
@@ -95,7 +95,7 @@
 					(open 'anr (list '(b l t)
 						(let* ((first (snd (up 2))) (parts `(Lsyl lrcPairParts (iand ,(snd (snd first)) ,(fst (snd 'anr))))))
 							(ex '(a r b o l t) `(iand
-								(iand ,(fst (fst first)) (iand ,(snd (fst first)) (Lsyl lrcNatIs (iand ,(fst (fst (snd first))) ,(fst parts)))))
+								(iand (iand ,(fst (fst (fst first))) (iand ,(snd (fst (fst first))) (Lsyl anr (Lsyl lrn_isEnds ,(fst (fst (snd first))))))) (iand ,(snd (fst first)) (Lsyl lrcNatIs (iand ,(fst (fst (snd first))) ,(fst parts)))))
 								(iand (iand ,(snd (fst 'anr)) ,(snd (snd 'anr)))
 									(iand (mpbid (Lsyl lrnListC (iand ,refl (iand ,refl (iand ,refl (iand ,refl ,(snd parts)))))) ,(snd (fst (snd first)))) ,(fst (fst 'anr)))))))))))))
 		(theorem F lrcNilPair ((D A C class) (x l set)) #"D = lm_nil /\ D = lm_pair (lp_nat x) l -> A = C" '(:steps (by decide)))
