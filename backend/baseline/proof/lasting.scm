@@ -57,10 +57,12 @@
 		(theorem F blp_wordNat ((T L class)) (str #"pNat T /\ pNat L -> pNat " (word-at "T" "L")) (proof (by lia)))
 		(theorem F blp_wordIn ((T B K L class)) (str #"((pNat T /\ pNat B) /\ " (fits "T") #") /\ (pNat L /\ paLT L K) -> ((pNat " (word-at "T" "L") #" /\ pNat (pAdd " (word-at "T" "L")
 			#" u8)) /\ (pNat T /\ pNat B)) /\ (~ paLT " (word-at "T" "L") #" T /\ ~ paLT B (pAdd " (word-at "T" "L") " u8))") (proof (by lia :cert (#false (#false ((0 1) (1 8)))))))
-		(define table-given (str "(" given #" /\ " (fits table) ")"))
+		# for the words of the table nothing else has to stay
+		(define table-given (str #"((bls_order A B C O S /\ (blm_far X (blm_span " table #" B) /\ blm_same X M N)) /\ " (fits table) ")"))
+		(define (for-table g fit) `(iand (iand ,(pth g 'anl) (iand ,(spare g 6) ,(pth g 'anr 'anr))) ,fit))
 		(theorem F blp_wordLast ((A B C O S X M N K L Y class) (bound x set)) (str "(" table-given #" /\ (pNat L /\ paLT L K)) /\ " (load "M" table "L") " -> " (load "N" table "L"))
 			(let* ((g (on 'anl 'anl 'anl)) (nat-t (nat-at g (offset "blc_size_arena"))) (nat `(Lsyl blp_wordNat (iand ,nat-t ,(on 'anl 'anr 'anl)))))
-				(named `(Lmpd anr (Lsyl (!! blt_loadStays x blm_addSet) (iand ,(pth g 'anr 'anr) (iand ,nat (Lsyl blm_farClear (iand ,(spare g 6) (iand ,nat
+				(named `(Lmpd anr (Lsyl (!! blt_loadStays x blm_addSet) (iand ,(pth g 'anr 'anr) (iand ,nat (Lsyl blm_farClear (iand ,(pth g 'anr 'anl) (iand ,nat
 					(Lsyl blm_underEnds (Lsyl blp_wordIn (iand (iand (iand ,nat-t (Lsyl bls_natB ,(pth g 'anl))) ,(on 'anl 'anl 'anr)) ,(on 'anl 'anr))))))))))))))
 		# from IN, what is given with a number below K, and from P, that its word has a property
 		(define (some-word in p) `(Lmpd ,p ,(eximds '(e) `(iand (Lsyl (!! blp_wordLast x1) (iand (Lsyl ,in anl) ,(on 'anr 'anl))) ,(on 'anr 'anr)))))
@@ -78,7 +80,7 @@
 		(theorem F pub blp_blocksLast ((A B C O S X M N K U E R T class) (hK "xSet K") (hR "xSet R"))
 			(str "(" given #" /\ (blp_course E K R T /\ " (fits table) #")) /\ blp_blocks A K M U T -> blp_blocks A K N U T")
 			(let ((counted `(Lsyl (blp_courseCount hK hR xSetS xSetS xSetS (xSetP xSetS (xSetP xSetS xSetS))) (mpbid (Lsyl blp_courseC (iand ,same ,(on 'anr 'anl))) ,(on 'anl 'anl 'anr 'anl)))))
-				(named `(iand (Lsyl (!! blp_knownLast l1 e1) (iand (iand ,(on 'anl 'anl) ,(on 'anl 'anr 'anr)) ,(on 'anr 'anl)))
+				(named `(iand (Lsyl (!! blp_knownLast l1 e1) (iand ,(for-table (on 'anl 'anl) (on 'anl 'anr 'anr)) ,(on 'anr 'anl)))
 					(Lmpd ,(on 'anr 'anr) ,(eximds '(c s g j w d) `(iand ,(on 'anr 'anl) (iand ,(on 'anr 'anr 'anl)
-						(Lsyl (!! blp_openLast l1 e1) (iand (iand (iand ,(on 'anl 'anl 'anl) ,(on 'anl 'anl 'anr 'anr)) (iand ,counted ,(on 'anr 'anr 'anl))) ,(on 'anr 'anr 'anr)))))))))))
+						(Lsyl (!! blp_openLast l1 e1) (iand (iand ,(for-table (on 'anl 'anl 'anl) (on 'anl 'anl 'anr 'anr)) (iand ,counted ,(on 'anr 'anr 'anl))) ,(on 'anr 'anr 'anr)))))))))))
 	))
