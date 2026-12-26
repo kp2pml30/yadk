@@ -32,8 +32,8 @@
 		(theorem F blz_insideRow ((H F R Y class) (bound h f r y set) (hH "xSet H") (hF "xSet F") (hR "xSet R") (hY "xSet Y"))
 			#"~ blt_opens F -> E. h E. f E. r E. y (pr (pr H (pr F R)) Y = pr (pr h (pr f r)) y /\ ~ blt_opens f)"
 			(let ((eq (λ (i) `(opsSym ,(at 4 i)))))
-				`(!! opsUse h (La1i hH) (!! opsUse f (La1i hF) (!! opsUse r (La1i hR) (!! opsUse y (La1i hY)
-					,(ex '(h f r y) `(iand (sylc xPairEq (sylc xPairEq ,(eq 1) (sylc xPairEq ,(eq 2) ,(eq 3))) ,(eq 4)) (mpbid (noteqd (Lsyl blz_opensEq ,(eq 2))) ,(up 4))))))))))
+				`(!! xPut h hH (!! xPut f hF (!! xPut r hR (!! xPut y hY
+					(iand (sylc xPairEq (sylc xPairEq ,(eq 1) (sylc xPairEq ,(eq 2) ,(eq 3))) ,(eq 4)) (mpbid (noteqd (Lsyl blz_opensEq ,(eq 2))) ,(up 4)))))))))
 		(theorem F pub blz_insideIn ((Rr H F R Y class) (hH "xSet H") (hF "xSet F") (hR "xSet R") (hY "xSet Y"))
 			#"pr (pr H (pr F R)) Y e. Rr /\ ~ blt_opens F -> pr (pr H (pr F R)) Y e. blz_inside Rr"
 			(named '(Lsyl (ax_mp (xSetP (xSetP hH (xSetP hF hR)) hY) (!! sx_abI z v (!! blz_insideC h f r y))) (iand anl (Lsyl (!! blz_insideRow h f r y hH hF hR hY) anr)))))
@@ -42,7 +42,7 @@
 		(define (blocks h r x j) (str "blz_shows Rr En (blz_is u1 " h " " r " " x " " j ")"))
 		(define (step h r x j) (str "(" (blocks h j "W" "C") " -> " (blocks h r (str "(blm_and " x " W)") "C") ")"))
 		(define (join-at z) (str "blz_shows Rr En " z #" /\ A. h A. r A. x A. j (" z " = blz_is u1 h r x j -> " (step "h" "r" "x" "j") ")"))
-		(def F blz_joins ((Rr En W C class) (dummy z h r x j set)) class (str "{z | " (join-at "z") "}"))
+		(def F local blz_joins ((Rr En W C class) (dummy z h r x j set)) class (str "{z | " (join-at "z") "}"))
 		(theorem F blz_joinsC ((Rr En W C Z class) (z set) (bound h r x j set)) (str "z = Z -> (" (join-at "z") " <-> " (join-at "Z") ")") (proof (by congr)))
 		(theorem F blz_joinsOut ((Rr En W C Z class) (bound h r x j set)) (str "Z e. blz_joins Rr En W C -> " (join-at "Z")) (named '(!! sx_abE z v (!! blz_joinsC h r x j))))
 		(theorem F blz_joinsIn ((Rr En W C Z class) (bound h r x j set)) (str (join-at "Z") " -> Z e. blz_joins Rr En W C")
@@ -149,13 +149,13 @@
 			(str "g = G -> ((" row ") <-> (" (tells-row "R" "Re" "G" "V" "Z") "))") (proof (by congr)))
 		(theorem F blz_tellsOf ((Rr En U I T A O W Y C L H R Re V Z G class) (bound p set) (hG "xSet G")) (str (tells-row "R" "Re" "G" "V" "Z") " -> " (tells "Rr" "R" "Re" "V" "Z"))
 			(named `(!! opsUse g (La1i hG) ,(ex '(g) `(mpbird (Lsyl (!! blz_tellsC p) ,(at 1 1)) ,(up 1))))))
-		# P is in both classes: LEFT and RIGHT have the facts on the 2 parts, HAS that P has the blocks, and WITH adds the world to that
-		(define (in-both left right has with) `(Lsyl (blz_bothIn xSetS) (iand
-			(Lmpd ,(with `(Lsyl blz_hasLeft ,has)) (Lsyl (!! eal p) ,left)) (Lmpd ,(with `(Lsyl blz_hasRight ,has)) (Lsyl (!! eal p) ,right)))))
+		# each program is in both classes: LEFT and RIGHT have the facts on the 2 parts, HAS that it has the blocks, and WITH adds the world to that
+		(define (in-both left right has with) `(sylc (!! al2imi p (exp (exp (Lsyl (blz_bothIn xSetS) (iand
+			(Lmpd ,(with `(Lsyl blz_hasLeft ,has)) ,(on 'anl 'anl)) (Lmpd ,(with `(Lsyl blz_hasRight ,has)) ,(on 'anl 'anr))))))) ,left ,right))
 		(theorem F pub blz_tellsThen ((Rr En U I T A O W Y C L H R Re Rz V Z Va Za class) (hH "xSet H") (hR "xSet R") (hRe "xSet Re") (hRz "xSet Rz"))
 			(str (tells "(blz_inside Rr)" "R" "Re" "V" "Z") #" /\ " (tells "Rr" "Re" "Rz" "Va" "Za") " -> " (tells "Rr" "R" "Rz" "(blz_both V Va)" "(blz_both Z Za)"))
 			(named `(Lmpd (Lsyl (!! blz_tellsOut g p) anr) (Lmpd (Lsyl (!! blz_tellsOut u p) anl) (!! opsElim u (exp (!! opsElim g (exp
 				(Lsyl (!! blz_tellsOf p (blz_andSet xSetS xSetS)) (iand (Lsyl (blz_showsThen hH hR xSetS hRe xSetS hRz) (iand ,(on 'anl 'anr 'anl) ,(on 'anr 'anl)))
-					(iand (!! ialda p ,(in-both (on 'anl 'anl 'anr 'anr 'anl) (on 'anl 'anr 'anr 'anl) 'anr (λ (x) x)))
-						(!! ialda p ,(in-both (on 'anl 'anl 'anr 'anr 'anr) (on 'anl 'anr 'anr 'anr) (on 'anr 'anr) (λ (x) `(iand ,(on 'anr 'anl) ,x)))))))))))))))
+					(iand ,(in-both (on 'anl 'anr 'anr 'anl) (on 'anr 'anr 'anl) 'anr (λ (x) x))
+						,(in-both (on 'anl 'anr 'anr 'anr) (on 'anr 'anr 'anr) (on 'anr 'anr) (λ (x) `(iand ,(on 'anr 'anl) ,x))))))))))))))
 	))
