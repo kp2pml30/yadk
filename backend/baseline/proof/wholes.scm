@@ -82,8 +82,10 @@
 		(define free-g (list 'g 'blm_addSet (str "(pAdd (Tb1 u1) " g ")") (str "(lz_free " g ")")))
 		(define slot '(v sxd_natvSet "(natv Vn)"))
 		(define known (str "(pr " n " Xt)"))
-		(define d (str "(pr u1 " known ")"))
-		(define (d-set n-set x-set) (pS (num 1) n-set x-set))
+		# what the loop knows is `Y`, then what the row makes known
+		(define (made known) (str "(yb_set Y blr_lispKey " known ")"))
+		(define d-same (made known))
+		(define (made-set n-set x-set) `(blz_madeSet hY ,n-set ,x-set))
 
 		# --What a name may be: (TYPE WORD WORD-SET KIND IS-TYPE IS-KIND TYPE-IS)
 		(define any-kind (list "sx_oAny" "blc_any_type" (num (offset "blc_any-type")) "yo_any" '(La1i sx_isOTy_oAny) '(Lsyl blz_kindAny (La1i tru)) '(La1i yod_tyAny)))
@@ -129,18 +131,17 @@
 			(define record (record-of item (car count)))
 			(define types (str "(blr_lispTyped Xt " after " " (list-ref kind 1) ")"))
 			(define types-set `(blz_typedSet hXt (ax_mp (ax_mp sxd_natvSet skvSucSet) skvSucSet) ,(list-ref kind 2)))
-			(define known-then (str "(pr " next " " types ")"))
-			(define d-then (str "(pr u1 " known-then ")"))
-			(define then-set (d-set 'sxd_natvSet types-set))
+			(define d-then (made (str "(pr " next " " types ")")))
+			(define then-set (made-set 'sxd_natvSet types-set))
 			(define lift (lifts op item (car count) js steps))
-			(define ranked (lift "blr_lispRanked" "blr_lispGrows" "Y" (str "(yb_set Y blr_lispKey " known-then ")")))
+			(define ranked (lift "blr_lispRanked" "blr_lispGrows" "Y" d-then))
 			(define means
 				(str (does-of "Hk" d-then next (str "(yod_ty (s_lz_types Sn " (car kind) "))") "Is" "Ki" "Re") " -> "
-					(does-of "Hk" d n "(yod_ty Sn)" (str "(pr " record " Is)") (str "(yb_let " n " " does-op " Ki)") "Re")))
+					(does-of "Hk" "Y" n "(yod_ty Sn)" (str "(pr " record " Is)") (str "(yb_let " n " " does-op " Ki)") "Re")))
 			(define given
 				(str "((blz_named Nn Sn Xt /\\ (paLT " n " " (number-text few) " /\\ " nums ")) /\\ (pr blr_lispKey " known " e. Y /\\ (pr M (pr Un (pr " record " Is)) e. Lo -> "
 					(if slots-ok "(" "") "blr_namesOn Lo M A Un " js " " next " " types " Bc" (if slots-ok (str " /\\ " slots-ok ")") "") "))) /\\ "
-					"(" meaning " /\\ pr (pr " d " (pr " record " Is)) (pr " d-then " " js ") e. Rr)"))
+					"(" meaning " /\\ pr (pr Y (pr " record " Is)) (pr " d-then " " js ") e. Rr)"))
 			(define (next-is k) (tr `(Lsyl blz_oneMore ,(nat-n k)) (sym (inc k))))
 			(define (typed-is k) `(Lsyl blz_typedC (Lsyl blz_twoMore ,(nat-n k))))
 			(define (the-goes p) `(mpbird (Lsyl blz_goesC (iand ,(next-is 1) ,(typed-is 1))) ,p))
@@ -162,7 +163,7 @@
 									(iand ,(row-at 0 'anl) (a1d (mpbird (Lsyl blz_roomC ,(inc 0)) (Lsyl blz_room ,(low 0))))))))))
 					(F (let ((text (str given " -> " means)))
 						(add-theorem F (called "Means") `((,@(classes-of text) class) ,@(sets-of text)) text
-							`(exp (Lsyl (blz_doesLift ,(d-set 'sxd_natvSet 'hXt) ,then-set (xSetP ,op-set ,top-set) hIs ,(caddr joined))
+							`(exp (Lsyl (blz_doesLift hY ,then-set(xSetP ,op-set ,top-set) hIs ,(caddr joined))
 								(iand
 									(mpbird (Lsyl blz_doesItemsC (Lsyl ,(called "Texts") ,(ands (equal (nat-n 1) (rest-at 1)))))
 										(Lsyl ,(does then-set) (iand
@@ -240,14 +241,14 @@
 			(define item (item-of op fields))
 			(define record (record-of item "Ew"))
 			(define lift (lifts op item "Ew" js steps))
-			(define ranked (lift "blr_lispRanked" "blr_lispGrows" "Y" (str "(yb_set Y blr_lispKey " known ")")))
-			(define means (str behind " -> " (does-of "Hk" d n "(yod_ty Sn)" (str "(pr " record " Is)") does-op "Re")))
+			(define ranked (lift "blr_lispRanked" "blr_lispGrows" "Y" d-same))
+			(define means (str behind " -> " (does-of "Hk" "Y" n"(yod_ty Sn)" (str "(pr " record " Is)") does-op "Re")))
 			(define given
 				(str "((blz_named Nn Sn Xt /\\ (paLT " n " " (number-text few) " /\\ " nums ")) /\\ (pr blr_lispKey " known " e. Y /\\ (pr M (pr Un (pr " record " Is)) e. Lo -> "
-					"blr_namesOn Lo M A Un " js " " n " Xt Bc))) /\\ pr (pr " d " (pr " record " Is)) (pr " d " " js ") e. Rr"))
+					"blr_namesOn Lo M A Un " js " " n " Xt Bc))) /\\ pr (pr Y (pr " record " Is)) (pr " d-same " " js ") e. Rr"))
 			(define fields-set (apply pS (map cdr fields)))
 			(define top-set '(xSetP hEw hX))
-			(define same-set (d-set 'sxd_natvSet 'hXt))
+			(define same-set (made-set 'sxd_natvSet 'hXt))
 			(let* ((F (list-ref joined 3))
 					(F (let ((text (str given " -> " ranked)))
 						(add-theorem F (called "Lift") `((,@(classes-of text) class) (b set) ,@(sets-of text)) text
@@ -255,7 +256,7 @@
 								(Lsyl (blr_liftNames hM hY sxd_natvSet hXt sxd_natvSet hXt) (iand ,(row-at 0 'anl) (a1d (Lsyl blz_roomHere ,(low 0)))))))))
 					(F (let ((text (str given " -> " means)))
 						(add-theorem F (called "Means") `((,@(classes-of text) class) ,@(sets-of text)) text
-							`(exp (Lsyl (blz_doesLift ,same-set ,same-set (xSetP (xSetP ,(num (offset (str "blc_" op))) ,fields-set) ,top-set) hIs ,(caddr joined))
+							`(exp (Lsyl (blz_doesLift hY ,same-set(xSetP (xSetP ,(num (offset (str "blc_" op))) ,fields-set) ,top-set) hIs ,(caddr joined))
 								(iand
 									(mpbird (Lsyl blz_doesItemsC (Lsyl ,(called "Texts") ,(equal #true (rest-at 1)))) (Lsyl ,(does same-set) (iand ,(facts (n-is 1) (low 1) (rest-at 1)) anr)))
 									(iand ,(mean-at 1) ,(opens-not op fields-set top-set)))))))))
@@ -270,7 +271,7 @@
 			(ending F "branch" "op-lisp-branch" (append end-front (list (cons g 'sxd_natvSet) '("Cv" . hCv)) record-back)
 				(list '("any-branch" 0 0 g 0 0 0)) (list free-g)
 				(λ (texts? rest) (if texts? (rank-1 (nat-of (rest 'anl))) (below-is (rest))))
-				old-text (str "(" (does-of d d n "(yod_ty Sn)" "Is" "Ki" "Ra") #" /\ " (does-of "Hk" d n "(yod_ty Sn)" "Ra" "Ei" "Re") ")")
+				old-text (str "(" (does-of d-same d-same n "(yod_ty Sn)" "Is" "Ki" "Ra") #" /\ " (does-of "Hk" d-same n"(yod_ty Sn)" "Ra" "Ei" "Re") ")")
 				(str "(yb_branch " g " Ki Ei)") (number-text 46) 'blr_branch
 				(λ (same) `(blz_branchDoes sxd_natvSet hKi hEi ,same hRa hGn hIs))
 				(λ (n-is new rest) `(iand ,(rest 'anl) ,(old-is (rest) new)))))

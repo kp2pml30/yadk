@@ -67,6 +67,7 @@
 		# an item from `op-fill` on gets words of the item at work and needs more room. A unit with such items or with words in `args` imports `laters`
 		(define most-kept (- most (* 3 item)))
 		(theorem F blr_keptRoom ((A K class)) (str #"(pNat A /\ pNat K) /\ ~ paLT " (number-text most-kept) " K -> ~ paLT " (numeral-field "blocks") " (pAdd " slot " blr_partRoom)") (proof (by lia :cert ((0 1)))))
+		(theorem F blr_keptFirst ((A class)) (str "pNat A -> ~ paLT " (numeral-field "blocks") " (pAdd " (numeral-field "stack") " blr_partRoom)") (proof (by lia)))
 		# NAME: the words of ITEMS in m make them of what was to come. VARS are the names in the items, with those of their words
 		(define (pushed-chain F name items vars)
 			(define count (length items))
@@ -97,7 +98,7 @@
 						(place
 							(if (later? xs)
 								`(Lsyl (!! blr_partPlace j k blm_addSet ,(car fs) ,rest) (iand (iand ,(pth (fits a) 'anl 'anl) ,(at-field ordered "blocks"))
-									(iand (La1i ,(le (offset "blc_op-fill") (op-of xs))) (Lsyl blr_keptRoom (iand (iand ,nat-a ,(n a)) (La1i ,(le a most-kept)))))))
+									(iand (La1i ,(le (offset "blc_op-fill") (op-of xs))) ,(if (= a 0) `(Lsyl blr_keptFirst ,nat-a) `(Lsyl blr_keptRoom (iand (iand ,nat-a ,(n a)) (La1i ,(le a most-kept))))))))
 								`(Lsyl (blr_highPlace blm_addSet ,(car fs) ,rest) (iand (La1i (iani ,(bkM-lt (op-of xs) (offset "blc_op-program")) ,(bkM-lt (op-of xs) (offset "blc_op-fill")))) ,(room a)))))
 						(puts (foldr (λ (at r) (if r `(iand ,(word i at) ,r) (word i at))) #false '(0 8 16 24 32 40 48 56)))
 						(next

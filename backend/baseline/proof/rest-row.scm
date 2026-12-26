@@ -54,7 +54,7 @@
 		(theorem F blr_restsLow1 ((En class)) (str #"pNat En /\ paLT En " most " -> paLT (pAdd En " (number-text 3) ") " small) (proof (by lia :cert ((0 1)))))
 		(theorem F blr_restsLow2 ((En class)) (str #"pNat En /\ paLT En " most " -> paLT (pAdd u2 (pAdd En " (number-text 3) ")) " small) (proof (by lia :cert ((0 1)))))
 		(theorem F blr_restsMany ((En class)) (str #"pNat En -> ~ paLT (pAdd u2 (pAdd En " (number-text 3) ")) " (number-text 3)) (proof (by lia)))
-		(theorem F blr_restsBefore ((N K class)) (str #"(pNat K /\ paLT (pAdd K u1) " small ") -> paLT K " small) (proof (by lia :cert ((0 1)))))
+		(theorem F blr_restsBefore ((K class)) (str #"(pNat K /\ paLT (pAdd K u1) " small ") -> paLT K " small) (proof (by lia :cert ((0 1)))))
 		(theorem F blr_restsFew ((En class)) (str #"pNat En /\ paLT En " most " -> paLT En " (number-text (expt 2 48))) (proof (by lia :cert ((0 1)))))
 		(define nv-is (on 'anr 'anr 'anl))
 		(theorem F blr_restsNv ((En Nv Nm class)) (str counted " -> paLT Nv " small #" /\ paLT (pAdd u2 Nv) " small)
@@ -89,7 +89,7 @@
 		(theorem F blr_restsTypes ((A B C O S class)) (str order " -> blm_less " types-region " " (region-text fresh-spans)) (named (region-less 'Lid types-spans fresh-spans)))
 		(define numbers-region "(blm_span (pAdd A blf_numbers) (pAdd A blf_types))")
 		(theorem F blr_restsApart ((A B C O S class) (bound x y set)) (str order " -> blm_less " numbers-region " (blr_apart A " stack " S)")
-			(named '(Lsyl (!! blm_lessThen x y) (iand blr_numbersIn (Lsyl blm_lessSpan blr_listsApart)))))
+			(named '(!! iald x (!! iald y (exp (Lsyl blm_underLess (iand (Lsyl (!! blm_lessAt1 x y) (iand (Lsyl blr_numbersIn anl) anr)) (Lsyl blm_lessSpan (Lsyl blr_listsApart anl)))))))))
 
 		# --The item at work
 		(define record "(blt_put blc_op_rest Fn An Bv Cv Dv Vv)")
@@ -188,8 +188,12 @@
 							(list (cons at-work (stays here (field "item") (fst (of 'item)))) (cons (list 'load 'A (current "e")) (stays here (current "e") (of 'e-load)))
 								(cons '(fact (ltu En En)) `(Lsyl ordIrrefl ,(of 'nat-e))) (cons (list 'below 'Nv names) nv)
 								(cons '(fact (add En 3)) `(iand (opsSym ,(eq-nv (of 'counted))) ,(below-word names nv))))))))))))))
-		(theorem F blr_restsAny ((P L R M A E K class) (b set) (bound y w set))
-			(str "A. y (blm_same mz M y -> " (ok-loop "y" "E" "K") ") -> A. w (blm_same mz M w -> " (ok-loop "w" "E" "K") ")") (named '(!! iald w (Lsyl (!! eal w) Lid))))
+		(define (goes-on w) (str "A. " w " (blm_same mz M " w " -> " (ok-loop w "E" "K") ")"))
+		(def F local blr_restsGoes ((P L R M A E K class) (b set) (dummy m set)) wff (goes-on "m"))
+		(theorem F blr_restsGoesAll ((P L R M A E K class) (b set) (bound w set)) (str "blr_restsGoes P L R M A E K b -> " (goes-on "w")) (named 'Lid))
+		(theorem F blr_restsGoesOf ((P L R M A E K class) (b set) (bound y set)) (str (goes-on "y") " -> blr_restsGoes P L R M A E K b") (named 'Lid))
+		(theorem F blr_restsAny ((P L R M A E K class) (b set) (bound y w set)) (str (goes-on "y") " -> " (goes-on "w"))
+			(named '(Lsyl (!! blr_restsGoesAll w) (!! blr_restsGoesOf y))))
 
 		# --The whole block
 		(define (turned e) (str "(pAdd (pMul " (number-text turn-steps) " " e ") " over-rest ")"))
