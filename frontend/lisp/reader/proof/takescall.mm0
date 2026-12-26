@@ -1,0 +1,13 @@
+import "countall.mm0";
+import "../../../../backend/baseline/proof/records.mm0";
+--| The parameters `D` are different names, or this is a refusal; no name changes its level, and none has the scope `j` that is the last one then. `v` is
+--| what the records have for them
+theorem lrl_takesOf (P L R A Q M N Y T H E S C X Z D: class) (b: set) {m v j q c r t w: set}
+  (hM: $ xSet M $) (hA: $ xSet A $) (hX: $ xSet X $) (hZ: $ xSet Z $) (hD: $ xSet D $):
+  $ ((lrc_ready P L M A Q N /\ lrl_symbols M A Q Y) /\ ((lrl_scopeIs M A Q Y H E S mz /\ (pNat H /\ paLT H u400000000000000)) /\
+      ((lrc_field M A blf_reader_takes_frame C /\ lrn_is M (lrc_nodes A Q) (lrn_leafs Y T) X Z D) /\ ~ paLT (pAdd (pMul u2 Q) u2) Z))) /\
+    (A. m A. v A. j A. q A. c A. r A. t A. w (((blm_same (lrl_takesWrites A Q) M m /\ lrl_scopeIs m A Q Y (ms H) E j mz) /\
+          (lrl_levels m (lrc_symbols A Q) Y = lrl_levels M (lrc_symbols A Q) Y /\
+            (lrl_takesNode M (lrc_nodes A Q) (lrc_symbols A Q) (lrn_at (lrc_nodes A Q) X) /\ (lrl_binds D mz q c r t w /\ blv_count c v)))) ->
+        blp_leads P L R C m (sxd_from1 (cgr_w A (cgr_w v mz))) b N) /\ lrl_refuses P L R A Q N b) ->
+    blp_ok P L R bln_takes_of M (sxd_from1 (cgr_w A (cgr_w (lrn_at (lrc_nodes A Q) X) mz))) b (pAdd (lrc_turn Z) N) $;
