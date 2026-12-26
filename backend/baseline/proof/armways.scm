@@ -26,7 +26,7 @@
 			(list "blw_secondArm" "second-arm"
 				`((base Z ,branch) (load A "open" (at Z ,branch)) (fact (sub (at Z ,branch) ,branch) (at Z 0) ,(let ((end (str "(pAdd Z " (number-text branch) ")"))) (str "pAdd Z " (number-text branch) " = " end #" /\ " (bits end "Z"))))
 					(load Z 0 K) (load A "change" E))
-				'((at A 0)) '() '(none) '() (ok-goal "undo" '("E" "A" "Z" "K"))))
+				'((at A 0)) '() '(still) '() (ok-goal "undo" '("E" "A" "Z" "K"))))
 
 		# --From the end of `undo`: the word Od at the hole gets the distance D to Ps, the end of the output, and is then T
 		(define saved
@@ -48,7 +48,7 @@
 				`((below G ,(expt 2 40)) (below V 4096) (load Z 8 G) (load Z 40 (lin 1 (1 V))) (fact (eq (lin 1 (1 V)) 0) no "~ pAdd u1 V = mz")
 					(fact (sub (lin 1 (1 V)) 1) V ,(str #"pAdd V u1 = pAdd u1 V /\ " (bits "(pAdd u1 V)" "V"))) (name V Nm))
 				'() (append spans '((A "head-frame" "args"))) (append ends '((load A "assign-frame" (word "sink-arm+48")))) (ok-goal "assign" (list "A" "Nm" arm-kind "mz"))))
-		(define arm-back (list "blw_armBack" "sink-arm+48" '((load A "body" 1)) '((at A 0)) '("sink-arm+34") '(none) '() (ok-goal "go" '("A"))))
+		(define arm-back (list "blw_armBack" "sink-arm+48" '((load A "body" 1)) '((at A 0)) '("sink-arm+34") '(still) '() (ok-goal "go" '("A"))))
 		(define F (fold (λ (F w) (apply way (cons F w))) F (list arm-start arm-back arm-plain arm-fused)))
 		(define F (apply way-go (cons F arm-back)))
 ))

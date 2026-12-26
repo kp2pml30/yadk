@@ -105,10 +105,9 @@
 		(define undone '(iand (Lsyl anr gL) gU))
 		(define change-m (pth 'gF 'anl 'anl 'anl))
 		(define branch-saved (pth 'gF 'anr 'anr))
-		(define all-text "blr_all J Vn Vf Fm A B C O S G Im Qm H Sr D W Z F Rn mz Ls Ad Nb Kn")
-		(define F (extend F 'blr_armAll all-text
-			`(Lsyl blr_allLess (iand (Lsyl (blr_rearmed hA hB hC hO hK) (iand (iand (iand (iand gM gE) (iand gB ,undone))
-				(iand (iand ,near ,armed) (iand (iand ,change-m fC) (iand fO (iand fG fH))))) (iand (iand ,branch-saved ,copied) ,filled))) gN))))
+		(define F (extend F 'blr_armAll "blr_all J Vn Vf Fm A B C O S G Im Qm H Sr D W Z F (ms Rn) mz Ls Ad Nb Kn"
+			`(Lsyl (blr_rearmed hA hB hC hO hK) (iand (iand (iand (iand gM gE) (iand gB ,undone))
+				(iand (iand ,near ,armed) (iand (iand ,change-m fC) (iand fO (iand fG fH))))) (iand (iand ,branch-saved ,copied) ,filled)))))
 		(define F (extend F 'blr_armSame #"blm_same (blr_arming A B C S) E Fm /\ blr_blocks E Fm A Nb"
 			`(iand (Lsyl blm_sameLess (iand (Lsyl blr_armedArming ,order-e) ,armed)) (Lsyl blr_blocksBack (iand (iand ,order-e ,armed) ,(pth rest-e 'anr 'anl))))))
 		# the names of a higher rank are back, as all places are; and so are the 2 words of the block
@@ -121,9 +120,10 @@
 			`(iand (!! iald n (!! iald x (!! iald y (exp (Lsyl (blr_wordsBack hK xSetS xSetS xSetS) (iand (iand (Lsyl ,rewound anl) (Lsyl ,behind anl)) anrl))))))
 				(!! iald u (iand ,(seen (pth 'gF 'anl 'anr 'anr 'anl) 'gX 'fX) ,(seen (pth 'gF 'anl 'anr 'anr 'anr) 'gY 'fY))))))
 		(define (use name) `(!! ,name n x y u ,@given))
-		# the goal for the memory FM
-		(define (arm-goal fm)
-			(str "(blr_all J Vn Vf " fm " A B C O S G Im Qm H Sr D W Z F Rn mz Ls Ad Nb Kn /\\ ((blm_same (blr_arming A B C S) E " fm #" /\ blr_blocks E " fm " A Nb) /\\ "
+		# the goal for the memory FM, with the state S, the widths D and room for R changes
+		(define (arm-goal fm s d r)
+			(str "(blr_all J Vn Vf " fm " A B C O S G Im Qm H " s " " d " W Z F " r #" mz Ls Ad Nb Kn /\ ((blm_same (blr_arming A B C S) E " fm #" /\ blr_blocks E " fm " A Nb) /\\ "
 				"(blr_again M " fm #" A /\ mem_raw_loadRel " fm " (pAdd A blf_body) u8 u1)))"))
-		(define F (add-theorem F 'blr_armState binders (str "Gi -> " (arm-goal "Fm")) (named `(iand ,(use 'blr_armAll) (iand ,(use 'blr_armSame) (iand ,(use 'blr_armAgain) fB))))))
+		(define F (add-theorem F 'blr_armFull binders (str "Gi -> " (arm-goal "Fm" "Sr" "D" "(ms Rn)")) (named `(iand ,(use 'blr_armAll) (iand ,(use 'blr_armSame) (iand ,(use 'blr_armAgain) fB))))))
+		(define F (add-theorem F 'blr_armState binders (str "Gi -> " (arm-goal "Fm" "Sr" "D" "Rn")) `(Lsyl (iand (Lsyl blr_allLess (iand anll anr)) anlr) (iand (blr_armFull ,@given) gN))))
 ))
