@@ -1,0 +1,11 @@
+import "quoted.mm0";
+import "copydown.mm0";
+--| What holds in the memory `O` in the middle of a turn that began in `M` with the constants `G` below `S`, and now has `H` below `R`
+def lrc_midst (P L M O A Q K I Y T C G S H R V: class): wff = $ ((blm_same (lrc_writes A Q I) M O /\ lrc_ready P L O A Q K) /\
+  (lrc_consts O A Q Y T H R V /\ lrc_count O A C V)) /\ (lrc_more G S H R /\ lrc_top O A I) $;
+--| From any memory where `made` is a slot of `D` and the items below `I` are as in `M`, all goes well in `N` steps; so do refusals
+def lrc_then (P L R M A Q I Y T C G S D N: class) (b: set) (.o .h .r .v .z: set): wff = $
+  A. o A. h A. r A. v A. z (((blm_same (lrc_writes A Q I) M o /\ (lrc_consts o A Q Y T h r v /\ lrc_count o A C v)) /\
+    ((lrc_more G S h r /\ pr z D e. h) /\ (lrc_top o A I /\ lrc_made o A z))) -> blp_ok P L R lrc_next o (sxd_from1 (cgr_w A mz)) b N) $;
+def lrc_stops (P L R M A Q I N: class) (b: set) (.o .w: set): wff = $
+  A. o A. w ((blm_same (lrc_writes A Q I) M o /\ yb_bits u40 w) -> blp_ok P L R lrc_unreadable o (lrc_two A w) b N) $;
