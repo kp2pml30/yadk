@@ -92,6 +92,13 @@
 			(named `(!! iald p (exp (mpbid
 				(noteqd ,(congr 'congr_paLT same (congr 'congr_pAdd `(sylc abp_loadUniq (Lmpd ,(on 'anl 'anr 'anl) ,(loads-stay (on 'anl 'anl 'anl) (on 'anl 'anl 'anr) "top")) anr) same)))
 				(Lmpd ,(on 'anl 'anr 'anl) (Lsyl (!! eal q) (Lsyl (!! blr_roomyAll q) ,(on 'anl 'anr 'anr)))))))))
+		(theorem F blr_allowedAll ((M A Dp Fi class) (bound p set)) "blr_allowed M A Dp Fi -> A. p (mem_raw_loadRel M (pAdd A blf_top) u8 p -> pr p Fi e. Dp)" 'Lid)
+		(theorem F blr_allowedC ((Dp Fi class) (q p set)) "q = p -> (pr q Fi e. Dp <-> pr p Fi e. Dp)" (proof (by congr)))
+		(theorem F blr_allowedKeep ((M N A B C O S Dp Fi class) (bound q p x set))
+			(str "(" keeps #") /\ (mem_raw_loadRel M (pAdd A blf_top) u8 q /\ blr_allowed M A Dp Fi) -> blr_allowed N A Dp Fi")
+			(named `(!! iald p (exp (mpbid
+				(Lsyl blr_allowedC (sylc abp_loadUniq (Lmpd ,(on 'anl 'anr 'anl) ,(loads-stay (on 'anl 'anl 'anl) (on 'anl 'anl 'anr) "top")) anr))
+				(Lmpd ,(on 'anl 'anr 'anl) (Lsyl (!! eal q) (Lsyl (!! blr_allowedAll q) ,(on 'anl 'anr 'anr)))))))))
 
 		# --What the rows with `known!` need of the sets of a higher rank, for each name of rank 1 that gets a value
 		(define learns1 (str #"((blm_same (blr_grasp A B C S) m n /\ blr_blocks m n A Nb) /\ (blr_isKnown x /\ pr m y e. Ev)) /\ (pr n (yb_set y x v) e. blr_ranked A /\ blr_grown m n A) -> "
@@ -119,11 +126,11 @@
 			(str "blr_learns A B C S Nb Ev Eh Lo -> (" learnt3 ")")
 			(wits '((m hM) (n hN) (o hK) (y hY) (x hX) (v hV)) `(mpbid (Lsyl blr_learnsC3 (iand (iand ,(at 6 1) (iand ,(at 6 2) ,(at 6 3))) (iand ,(at 6 4) (iand ,(at 6 5) ,(at 6 6)))))
 				,(eals '(m n o y x v) `(Lsyl anr (Lsyl (!! blr_learnsAll m n o y x v) ,(up 6)))))))
-		(define lo-at #"blm_same (blr_grasp A B C S) M N /\ blr_blocks M N A Nb -> pr M y e. Lo -> pr N y e. Lo")
-		(theorem F blr_loC2 ((A B C S Nb Lo M N class) (m n y set)) (str #"m = M /\ n = N -> ((" learns2 ") <-> (" lo-at "))") (proof (by congr)))
-		(theorem F blr_learnsLo ((A B C S Nb Ev Eh Lo M N class) (bound m n o y x v set) (hM "xSet M") (hN "xSet N")) (str "blr_learns A B C S Nb Ev Eh Lo -> (" lo-at ")")
-			(wits '((m hM) (n hN)) `(mpbid (Lsyl blr_loC2 (iand ,(at 2 1) ,(at 2 2)))
-				,(eals '(m n y) `(Lsyl (!! blr_loAll2 m n y) (Lsyl anr (Lsyl anl (Lsyl (!! blr_learnsAll m n o y x v) ,(up 2)))))))))
+		(define lo-at #"blm_same (blr_grasp A B C S) M N /\ blr_blocks M N A Nb -> pr M Y e. Lo -> pr N Y e. Lo")
+		(theorem F blr_loC2 ((A B C S Nb Lo M N Y class) (m n y set)) (str #"m = M /\ (n = N /\ y = Y) -> ((" learns2 ") <-> (" lo-at "))") (proof (by congr)))
+		(theorem F blr_learnsLo ((A B C S Nb Ev Eh Lo M N Y class) (bound m n o y x v set) (hM "xSet M") (hN "xSet N") (hY "xSet Y")) (str "blr_learns A B C S Nb Ev Eh Lo -> (" lo-at ")")
+			(wits '((m hM) (n hN) (y hY)) `(mpbid (Lsyl blr_loC2 (iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3))))
+				,(eals '(m n y) `(Lsyl (!! blr_loAll2 m n y) (Lsyl anr (Lsyl anl (Lsyl (!! blr_learnsAll m n o y x v) ,(up 3)))))))))
 		(theorem F pub blr_rankedLearns ((A B C S Nb Lo class)) "blr_loLearns A B C S Nb Lo -> blr_learns A B C S Nb (blr_ranked A) (blr_later A) Lo"
 			(named '(iand (iand (!! iald m (!! iald n (!! iald y (!! iald x (!! iald v (La1i (iand anrl (Lsyl (bi2i (blr_laterIs xSetS xSetS xSetS)) anrr)))))))) Lid)
 				(!! iald m (!! iald n (!! iald o (!! iald y (!! iald x (!! iald v (La1i (Lsyl (bi2i (blr_laterIs xSetS xSetS xSetS)) (Lsyl blr_grownThen
