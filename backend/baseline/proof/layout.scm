@@ -288,7 +288,7 @@
 		(define block-names '(s d h f e x r a b t g n c j k l m w))
 		(define block-1 (is "mz" "(bl_enter k)" "l" "w" "r" "a" "(pr t g)" "j" "c"))
 		(define block-2 (is "u1" "s" "d" "h" "j" "c" "m" "n" "b"))
-		(define block-side #"((E. o (blt_starts f o /\ blt_address Ls o (pAdd Z a)) /\ blt_params k e x l) /\ pr (blt_with f e x) w e. En)")
+		(define block-side #"((E. o (blt_starts f o /\ blt_address Ls o (pAdd Z a)) /\ blt_params k e x l) /\ pr (pr h (blt_with f e x)) w e. En)")
 		(define block-made (is "u1" "s" "d" "h" item "a" "(blm_and (blt_block f k t) (blm_and g m))" "n" "b"))
 		(theorem F bly_rowBlock ((V Ls Z Rr En class) (i y set) (bound s d h f e x r a b t g n c j k l m w o set))
 			(str "((" block-1 #" e. i /\ " block-2 #" e. i) /\ " block-side #") /\ y = " block-made " -> blt_showsRow V Ls Z Rr En i y") (named (deep 7 (ex block-names 'Lid))))

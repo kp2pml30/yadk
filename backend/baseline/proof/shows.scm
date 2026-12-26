@@ -108,7 +108,7 @@
 			E. s E. d E. h E. r E. a (pNat a /\ y = " none-made #") \/
 			E. s E. d E. h E. f E. e E. x E. r E. a E. b E. t E. g E. n E. c E. j E. k E. l E. m E. v (
 				((blt_is mz (bl_enter k) l v r a (pr t g) j c e. i /\ blt_is u1 s d h j c m n b e. i) /\ ((E. o (blt_starts f o /\ blt_address Ls o (pAdd Z a)) /\ blt_params k e x l) /\
-					pr (blt_with f e x) v e. En)) /\ y = blt_is u1 s d h (pr (blt_with f e x) r) a (blm_and (blt_block f k t) (blm_and g m)) n b)))))))")))
+					pr (pr h (blt_with f e x)) v e. En)) /\ y = blt_is u1 s d h (pr (blt_with f e x) r) a (blm_and (blt_block f k t) (blm_and g m)) n b)))))))")))
 		(def F blt_showsRule ((V Ls Z Rr En class) (dummy i y s d h f e x r a b t g n o w c j k l m p q u v z set)) class (str "relationClass i y (" rows ")"))
 		(def F blt_shows ((V Ls Z Rr En X class)) wff "sx_ind (blt_showsRule V Ls Z Rr En) X")
 		(def F local blt_showsRow ((V Ls Z Rr En class) (i y set) (dummy s d h f e x r a b t g n o w c j k l m p q u v z set)) wff rows)
