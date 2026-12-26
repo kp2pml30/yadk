@@ -62,6 +62,7 @@
 
 # for all pairs of them
 (define few (list 0 2 -1 536870911 -536870912 536870912 -536870913 -18446744073709551616 '() #false 'a '(1 . a) (vector 'prim 1) (octets '(0 255 7)) (typed 'a 5)))
+(define fewer '(0 -1 536870912 -18446744073709551616 a))
 (define large
 	(list 4294967295 18446744073709551615 18446744073709551616 (- (expt 2 95) 1) (- (expt 2 96) (expt 2 32)) (- (expt 2 160) 1)))
 (define (built-error l) (say (built (octets l))))
@@ -85,14 +86,16 @@
 		(for-each (λ (p) (call p '()) (call p '((1) 2)) (call p '(1 2 3)) (for-each (λ (x) (call p (list x))) values-of-each-kind)) names)
 		(for-each
 			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y))) few)) few))
-			'(cons eq? + - * quotient remainder = < at type << >> band bior bxor))
+			'(cons eq? + - * quotient remainder = < at type))
 		(for-each
-			(λ (p) (for-each (λ (x) (for-each (λ (n) (call p (list x n))) '(1 2 3 13 28 29 30 31 32 33 63 64 65 536870911 -536870912)))
-				'(0 1 2 3 5 255 -1 -2 -3 -6 65535 -65536 536870910 536870911 268435456 268435455 -268435456 -268435457 -536870911 -536870912)))
+			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y))) fewer)) fewer))
+			'(<< >> band bior bxor))
+		(for-each
+			(λ (p) (for-each (λ (x) (for-each (λ (n) (call p (list x n))) '(1 2 28 29 30 31 32 63 64 536870911 -536870912)))
+				'(1 5 -6 65535 268435456 -268435457 536870911 -536870912)))
 			'(<< >>))
 		(for-each
-			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y))) '(1 -2 5 -6 255 -256 357913941 -357913942 536870910 -536870911 -536870912)))
-				'(0 1 3 -1 -3 178956970 -178956971 536870911 -536870911 -536870912)))
+			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y))) '(1 -6 255 -357913942 536870910 -536870912))) '(3 -3 178956970 -178956971 536870911 -536870912)))
 			'(band bior bxor))
 		(for-each
 			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y))) '(2 -2 1 -1 3 -7 255 -256 16384 -32768 23170 23171 536870911 -536870911 -536870912)))
@@ -101,9 +104,14 @@
 		# integers of 2 to 5 digits, where an estimate of the quotient is too small, and a carry or a borrow goes through all digits
 		(for-each
 			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y)) (call p (list (- 0 x) y)) (call p (list x (- -1 y)))) large)) large))
-			'(+ - * quotient remainder = < band bior bxor))
+			'(+ - * quotient remainder = <))
+		# the ops of each bit, where bits.sh tries many more
+		(define digits (list 4294967295 18446744073709551616 (- (expt 2 96) (expt 2 32))))
 		(for-each
-			(λ (p) (for-each (λ (x) (for-each (λ (n) (call p (list x n)) (call p (list (- -1 x) n))) '(0 1 31 32 33 64 95 96 160 161 4294967296))) large))
+			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y)) (call p (list (- 0 x) y)) (call p (list x (- -1 y)))) digits)) digits))
+			'(band bior bxor))
+		(for-each
+			(λ (p) (for-each (λ (x) (for-each (λ (n) (call p (list x n)) (call p (list (- -1 x) n))) '(0 1 31 32 33 64 95 96 97 4294967296))) digits))
 			'(<< >>))
 		# lengths around the 8 octets of a word
 		(for-each
