@@ -1,0 +1,17 @@
+import "../../amd64-baseline/proof/letop.mm0";
+import "../../amd64-baseline/proof/after.mm0";
+import "evicts.mm0";
+import "labelsput.mm0";
+--| The name of the first slot of the queue of `S`, and the slots behind it
+def blr_leaves (S: class): class = $ sx_arg2 (sx_arg1 (sx_arg2 S)) $;
+def blr_behindIt (S: class): class = $ sx_arg2 (sx_arg2 S) $;
+theorem blr_firstSlot (S: class): $ (abl_regsOk S /\ natv (list_len (sx_arg2 S)) = Tb0 (Tb0 (Tb1 u1))) ->
+  sx_arg2 S = sx_Cons (sx_slot (abl_next S) (blr_leaves S)) (blr_behindIt S) /\
+  (((sx_isNat (blr_leaves S) /\ sx_isList sxt_Slot (blr_behindIt S)) /\ natv (list_len (blr_behindIt S)) = Tb1 (Tb1 u2)) /\ abl_num (abl_next S)) $;
+--| The names of a row are names of the places, before and behind the register is made free, and so are the labels
+theorem blr_namedLeft (S Y: class): $ abl_regsOk S /\ (sx_isNat Y /\ bls_isName (natv Y)) -> blr_named (sx_arg1 S) Y /\ blr_named (abl_left S) Y $;
+theorem blr_labelsLeft (S Ls Nb: class) {m: set}: $ abl_regsOk S /\ blr_labels (sx_arg1 S) Ls Nb -> blr_labels (abl_left S) Ls Nb $;
+--| The registers behind `bl-take`
+theorem blr_takeQueue (S X: class): $ abl_regsOk S -> sx_arg2 (bl_take S X) = list_append (blr_behindIt S) (sx_Cons (sx_slot (abl_next S) X) sx_Nil) $;
+theorem blr_takeRegs (S X Ls Nb: class) {m: set}: $ ((abl_regsOk S /\ natv (list_len (sx_arg2 S)) = Tb0 (Tb0 (Tb1 u1))) /\ sx_isNat X) /\ blr_labels (sx_arg1 S) Ls Nb ->
+  ((abl_regsOk (bl_take S X) /\ natv (list_len (sx_arg2 (bl_take S X))) = Tb0 (Tb0 (Tb1 u1))) /\ blr_labels (sx_arg1 (bl_take S X)) Ls Nb) $;
