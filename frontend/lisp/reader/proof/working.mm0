@@ -1,6 +1,7 @@
 import "again.mm0";
 import "writes.mm0";
 import "adding.mm0";
+import "freely.mm0";
 --| 10. The middle of a row, whose item is off the stack. `S` are the records below it with those that the row has put there since, for the items `I`, which weigh
 --| `V` and have the parts `H`. The block at work ends at `U`; it has the body `J` and the parts `C` so far. When the row is done these are `H`
 def lrl_workWritten (M A Q Y T G E U C H S I J Z K: class) (.h .w .a .v .n .c .t: set): wff = $ E. h E. w E. a E. v E. n E. c E. t (
