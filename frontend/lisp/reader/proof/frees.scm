@@ -1,0 +1,147 @@
+# What a datum may change, `lrc_writes`, and what may change besides, `lrc_free`: they are far from what stays, and within the arena
+(define-library (frontend lisp reader proof frees)
+	(import (owl toplevel)
+		(core file)
+		(only (model amd64 mem sem) bkM-nat)
+		(only (logic nat peano logic cong) congr-lemmas)
+		(backend object proof tac)
+		(only (backend object proof simtac) mps congr)
+		(only (backend baseline proof common) offset)
+		(only (backend baseline proof walk) le)
+		(only (frontend lisp reader proof orders) between)
+		(prefix (only (frontend lisp reader proof kept) F) frontend/lisp/reader/proof/kept:)
+		(prefix (only (frontend lisp reader proof stays) F) frontend/lisp/reader/proof/stays:))
+	(export F joined far-of less-of fixed state slot symbol)
+	(begin
+		(define F (unit "frontend/lisp/reader/proof/frees"))
+		(import-unit F frontend/lisp/reader/proof/kept:F)
+		(import-unit F frontend/lisp/reader/proof/stays:F)
+		(define str string-append)
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define (up1 p) `(Lsyl ,p anl))
+		(define sizes #"pNat A /\ pNat Q")
+
+		# -- The octets of the symbols against spans, and against each other
+		(theorem F lrcFarFlip ((S T class)) "blm_far S T -> blm_far T S"
+			(named '(!! iald x (!! iald y (!! iald v (!! iald w (exp (Lsyl (iand (iand (Lsyl anr anl) (Lsyl anl anl)) (Lsyl orcom anr)) (Lsyl (!! blm_farAt1 v w x y) (iand anl (iand anrr anrl)))))))))))
+		(theorem F lrcSymLia ((B O W K E x y class))
+			#"(((pNat B /\ pNat O) /\ (pNat W /\ ~ paLT O (pAdd B (pMul u20 (ms W))))) /\ ((pNat K /\ pNat E) /\ ~ paLT u20 E)) /\ (x = pAdd (pAdd B (pMul u20 W)) K /\ y = pAdd (pAdd B (pMul u20 W)) E) -> (pNat x /\ pNat y) /\ (~ paLT x B /\ ~ paLT O y)"
+			(proof (by lia :cert (#false (((0 -1)) ((1 1) (2 1) (3 1)))))))
+		(theorem F lrcSymIn ((A Q K E class) (x y set) (hK "pNat K") (hE "pNat E") (hL "~ paLT u20 E"))
+			(str "(" sizes #") /\ pr x y e. lrc_inSymbols A Q K E -> (pNat x /\ pNat y) /\ (~ paLT x (lrc_symbols A Q) /\ ~ paLT (lrc_undones A Q) y)")
+			(named '(Lmpd (Lsyl (!! lrc_inSymbolsOf w) anr) (!! opsElim w (exp (Lsyl lrcSymLia (iand (iand (iand (Lsyl (iand lrc_nat_symbols lrc_nat_undones) (Lsyl anl anl)) anrl) (La1i (iani (iani hK hE) hL))) anrr)))))))
+		(theorem F lrcSymFar ((A Q K E X Y class) (hK "pNat K") (hE "pNat E") (hL "~ paLT u20 E"))
+			(str "((" sizes #") /\ (pNat X /\ pNat Y)) /\ (~ paLT (lrc_symbols A Q) Y \/ ~ paLT X (lrc_undones A Q)) -> blm_far (lrc_inSymbols A Q K E) (blm_span X Y)")
+			(let* ((s `(Lsyl (lrcSymIn hK hE hL) (iand ,(on 'anl 'anl 'anl) anrl))) (t '(Lsyl blk_spanIs anrr)) (nat (λ (e) `(Lsyl bNatCong ,e))) (xy (on 'anl 'anl 'anr)) (base (up1 (on 'anl 'anl 'anl))))
+				(named `(!! iald x (!! iald y (!! iald v (!! iald w (exp (mpbird
+					(aneqd (aneqd (La1i Lbiid) (aneqd ,(nat (fst t)) ,(nat (snd t)))) (oreqd (noteqd ,(congr 'congr_paLT (fst t) same)) (noteqd ,(congr 'congr_paLT same (snd t)))))
+					(iand (iand ,(fst s) ,xy) (Lmpd ,(on 'anl 'anr) (eord
+						(exp (orrd (Lsyl lrcPartsUpTo (iand (iand (iand ,(up1 (snd xy)) (Lsyl lrc_nat_symbols ,base)) ,(up1 (pth s 'anl 'anl))) (iand anr ,(up1 (pth s 'anr 'anl)))))))
+						(exp (orld (Lsyl lrcPartsUpTo (iand (iand (iand ,(up1 (pth s 'anl 'anr)) (Lsyl lrc_nat_undones ,base)) ,(up1 (fst xy))) (iand ,(up1 (pth s 'anr 'anr)) anr)))))))))))))))))
+		(define two-symbols #"((pNat B /\ (pNat a /\ pNat b)) /\ pNat K) /\ ((v = pAdd (pAdd B (pMul u20 a)) mz /\ w = pAdd (pAdd B (pMul u20 a)) K) /\ (x = pAdd (pAdd B (pMul u20 b)) K /\ y = pAdd (pAdd B (pMul u20 b)) u20))")
+		(theorem F lrcFieldLess ((B v w x y a b K class)) (str "(" two-symbols #") /\ ~ paLT b a -> ~ paLT x w") (proof (by lia :cert ((1 1) (4 32) (2 -1)))))
+		(theorem F lrcFieldOver ((B v w x y a b K class)) (str "(" two-symbols #") /\ paLT b a -> ~ paLT v y") (proof (by lia :cert ((3 1) (4 32) (0 -1)))))
+		(theorem F lrcFieldNats ((B v w x y a b K class)) (str two-symbols #" -> (pNat v /\ pNat w) /\ (pNat x /\ pNat y)") (proof (by lia)))
+		(theorem F lrcFieldFar ((A Q K class) (hK "pNat K")) (str sizes " -> blm_far (lrc_inSymbols A Q mz K) (lrc_inSymbols A Q K blc_size_symbol)")
+			(let ((of (λ (k) `(Lsyl (!! lrc_inSymbolsOf ,k) ,(on 'anr (if (eq? k 'a) 'anl 'anr))))))
+				(named `(!! iald v (!! iald w (!! iald x (!! iald y (exp (Lmpd ,(of 'a) (!! opsElim a (exp (Lmpd (Lsyl ,(of 'b) anl) (!! opsElim b (exp
+					(Lsyl (iand lrcFieldNats (Lmpd (La1i em) (eord (exp (orrd lrcFieldOver)) (exp (orld lrcFieldLess)))))
+						(iand (iand (iand (Lsyl lrc_nat_symbols ,(on 'anl 'anl 'anl)) (iand ,(on 'anl 'anr 'anl 'anl) ,(on 'anr 'anl 'anl))) (La1i hK)) (iand ,(on 'anl 'anr 'anr) ,(on 'anr 'anr))))))))))))))))))
+		(define F (congr-lemmas F '((blm_less 2 #t))))
+		(theorem F lrcSymLess ((A Q Z K E class) (hZ "xSet Z") (hK "pNat K") (hE "pNat E") (hL "~ paLT u20 E")) (str "(" sizes #") /\ (pNat Z /\ ~ paLT Z (lrc_undones A Q)) -> blm_less (lrc_inSymbols A Q K E) (blm_span (pAdd A mz) Z)")
+			(let* ((base (on 'anl 'anl)) (s `(Lsyl (lrcSymIn hK hE hL) (iand ,base anr))) (z (on 'anl 'anr)) (start `(sylc pAddNat ,(fst base) (La1i ,(bkM-nat 0)))))
+				(named `(!! iald x (!! iald y (exp (Lsyl (blm_underSpan blm_addSet hZ) (iand (iand ,(fst s) (iand ,start ,(fst z))) (iand
+					(Lsyl lrcPartsUpTo (iand (iand (iand ,start (Lsyl lrc_nat_symbols ,base)) ,(pth s 'anl 'anl))
+						(iand (Lsyl lrc_up_symbols (iand ,base (La1i (iani ,(bkM-nat 0) ,(le 0 (offset "blc_size_reader")))))) ,(pth s 'anr 'anl))))
+					(Lsyl lrcPartsUpTo (iand (iand (iand ,(pth s 'anl 'anr) (Lsyl lrc_nat_undones ,base)) ,(fst z)) (iand ,(pth s 'anr 'anr) ,(snd z)))))))))))))
+
+		# -- A set of octets is a list of spans, and of the octets (K E) of all symbols behind them. BY is of `between`, from its order
+		(define slot (offset "blf_symbol_slot")) (define symbol (offset "blc_size_symbol"))
+		(define fixed '(("text" "at") ("symbols" "symbol-count") ("todos" "const") ("consts" "low") ("out-end" "level") ("primitives" "classes") ("rows" "words")))
+		(define state '(("const" "consts") ("slots" "blocks") (consts_at out)))
+		(define (joined lemma ps) (foldr (λ (p r) (if r `(Lsyl ,lemma (iand ,p ,r)) p)) #false ps))
+		(define (symbol-far by of s)
+			`(Lsyl (lrcSymFar ,(bkM-nat (car of)) ,(bkM-nat (cadr of)) ,(le (cadr of) symbol)) (iand (iand anl (iand ,((by 'nat) 'Lid (car s)) ,((by 'nat) 'Lid (cadr s))))
+				,(if (and (symbol? (car s)) (not (memq (car s) '(steps_at nodes symbols)))) `(orrd ,((by 'order) 'Lid 'undones (car s))) `(orld ,((by 'order) 'Lid (cadr s) 'symbols))))))
+		# `blm_far` of the spans S, and of the symbols' octets OF if they aren't #false, from the spans T
+		(define (far-of by s of t)
+			(joined 'blm_farAnd (append (map (λ (a) ((by 'far) 'Lid (list a) t)) s) (if of (list (joined 'blm_farBoth (map (λ (b) (symbol-far by of b)) t))) '()))))
+		# `blm_less` of the same from the span of A and Z, an end with the hypothesis HZ
+		(define (less-of by s of z hz)
+			`(mpbird ,(congr 'congr_blm_less same (congr 'congr_blm_span '(Lsyl blm_zero (Lsyl anl anl)) same))
+				,(joined 'blm_lessAnd (append (map (λ (a) ((by 'less) 'Lid (list a) (list (list 0 z)))) s)
+					(if of (list `(Lsyl (lrcSymLess ,hz ,(bkM-nat (car of)) ,(bkM-nat (cadr of)) ,(le (cadr of) symbol)) (iand anl (iand ,((by 'nat) 'Lid z) ,((by 'order) 'Lid 'undones z))))) '())))))
+
+		# -- Both are far from what they may not change, and within the arena: U is between `todos` and `consts_at`, and Z behind all parts
+		(define datums (between F "lrc_datums" '((U todos consts_at) (Z out #false))))
+		(define F (car datums)) (define ordered (cadr datums)) (define by-ends (caddr datums))
+		(define writes '(("begun" "number") ("todo" "todos") ("const" "consts") ("slots" "blocks") ("count" "primitives") ("const-frame" "bind-frame") ("octets-frame" "is-frame") (U out)))
+		(define free '(("at" "symbols") ("symbol-count" "todos") ("low" "out-end") ("level" "slots") ("blocks" "primitives") ("classes" "rows") ("words" steps_at) (steps_at nodes) (undones consts_at) (out Z)))
+		(define slots (list slot symbol)) (define levels (list 0 slot))
+		(theorem F lrc_writesFar ((A Q U Z class)) (str ordered " -> blm_far (lrc_writes A Q U) (lrc_fixed A)") (far-of by-ends writes slots fixed))
+		(theorem F lrc_freeFar ((A Q U Z class)) (str ordered " -> blm_far (lrc_free A Q Z) (lrc_state A Q)")
+			(joined 'blm_farBoth (append (list (far-of by-ends free levels fixed)) (map (λ (s) (far-of by-ends free levels (list s))) state)
+				(list (joined 'blm_farAnd (append (map (λ (a) `(Lsyl lrcFarFlip ,(symbol-far by-ends slots a))) free) (list `(Lsyl (lrcFieldFar ,(bkM-nat slot)) anl))))))))
+		(theorem F lrc_writesNodes ((A Q U Z class)) (str ordered " -> blm_far (lrc_writes A Q U) (blm_span (lrc_nodes A Q) (lrc_symbols A Q))") (far-of by-ends writes slots '((nodes symbols))))
+		(theorem F lrc_freeNodes ((A Q U Z class)) (str ordered " -> blm_far (lrc_free A Q Z) (blm_span (lrc_nodes A Q) (lrc_symbols A Q))") (far-of by-ends free levels '((nodes symbols))))
+		(theorem F lrc_writesLess ((A Q U Z class) (hZ "xSet Z")) (str ordered " -> blm_less (lrc_writes A Q U) (blm_span A Z)") (less-of by-ends writes slots 'Z 'hZ))
+		(theorem F lrc_freeLess ((A Q U Z class) (hZ "xSet Z")) (str ordered " -> blm_less (lrc_free A Q Z) (blm_span A Z)") (less-of by-ends free levels 'Z 'hZ))
+
+		# -- What was there stays: `lrc_ready`, the constants and the nodes
+		(theorem F lrcOneEnd ((M A Q Z class) (z set)) "lrc_ends M A Q Z /\\ lrc_ends M A Q z -> z = Z" '(Lsyl (imp abp_loadUniq) (iand (Lsyl anl anr) (Lsyl anl anl))))
+		(theorem F lrcNodeLia ((B S Q E i j class))
+			#"((((pNat B /\ pNat Q) /\ pNat E) /\ (~ paLT (pAdd (pMul u2 Q) u2) E /\ S = pAdd B (pAdd (pMul u40 Q) u40))) /\ (pNat i /\ paLT i E)) /\ (pNat j /\ paLT j u4) -> ((pNat (pAdd (pAdd B (pMul u20 i)) (pMul u8 j)) /\ pNat (pAdd (pAdd (pAdd B (pMul u20 i)) (pMul u8 j)) u8)) /\ (pNat B /\ pNat S)) /\ (~ paLT (pAdd (pAdd B (pMul u20 i)) (pMul u8 j)) B /\ ~ paLT S (pAdd (pAdd (pAdd B (pMul u20 i)) (pMul u8 j)) u8))"
+			(proof (by lia :cert (#false (#false ((3 8) (2 32) (0 -1) (1 32)))))))
+		(define nodes-same #"blm_same W M N /\ blm_far W (blm_span (lrc_nodes A Q) (lrc_symbols A Q))")
+		(theorem F lrcNodesKept ((W M N A Q E Y class) (x set)) (str "((" sizes #") /\ (" nodes-same #")) /\ (pNat E /\ ~ paLT (pAdd (pMul u2 Q) u2) E) -> lrn_kept M N (lrc_nodes A Q) x E Y")
+			(let ((lia `(Lsyl lrcNodeLia (iand (iand (iand (iand (iand (Lsyl lrc_nat_nodes ,(on 'anl 'anl 'anl)) ,(on 'anl 'anl 'anl 'anr)) ,(on 'anl 'anr 'anl)) (iand ,(on 'anl 'anr 'anr) (La1i mEqId)))
+						(iand ,(on 'anr 'anl 'anl 'anl 'anl) ,(on 'anr 'anl 'anl 'anr))) ,(on 'anr 'anl 'anr)))) (same-mem (on 'anl 'anl 'anr)))
+				(named `(!! iald i (!! iald j (!! iald v (exp (orrd (Lmpd ,(on 'anr 'anr) (Lsyl (blm_sameLoad blm_addSet xSetS) (iand ,(fst same-mem) (iand ,(pth lia 'anl 'anl 'anl)
+					(Lsyl blm_farClear (iand ,(snd same-mem) (iand ,(pth lia 'anl 'anl 'anl) (Lsyl blm_underEnds ,lia))))))))))))))))
+		(theorem F lrcLessSame ((R class)) "lrn_less R R" (named '(ax_mp tru (!! iald z (La1i Lid)))))
+		(define node-text (λ (m x e d) (str "lrn_is " m " (lrc_nodes A Q) R " x " " e " " d)))
+		(theorem F lrcNodeStays ((W M N A Q R class) (x e d set))
+			(str "((" sizes #") /\ (" nodes-same #")) /\ (" (node-text "M" "x" "e" "d") #" /\ ~ paLT (pAdd (pMul u2 Q) u2) e) -> " (node-text "N" "x" "e" "d"))
+			`(Lsyl lrn_isStays (iand anrl (iand (Lsyl lrcNodesKept (iand anl (iand (Lsyl ,(pth 'lrn_isEnds 'anl 'anr) anrl) anrr))) (La1i lrcLessSame)))))
+		(define (stays-text x e d) (str "((" sizes #") /\ (" nodes-same #")) /\ (" (node-text "M" x e d) #" /\ ~ paLT (pAdd (pMul u2 Q) u2) " e ") -> " (node-text "N" x e d)))
+		(theorem F lrcStaysCongr ((W M N A Q R X E D x e d class)) (str #"x = X /\ (e = E /\ d = D) -> ((" (stays-text "x" "e" "d") ") <-> (" (stays-text "X" "E" "D") "))") (proof (by congr)))
+		(theorem F lrc_nodeStays ((W M N A Q R X E D class) (hX "xSet X") (hE "xSet E") (hD "xSet D")) (stays-text "X" "E" "D")
+			(named `(ax_mp tru (!! opsUse x (La1i hX) (!! opsUse e (La1i hE) (!! opsUse d (La1i hD) (mpbid (Lsyl lrcStaysCongr (iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3)))) (La1i lrcNodeStays))))))))
+
+		# -- As others use it: what a datum that waits at U changed, and what is free
+		(theorem F lrcWaitLia ((C U class)) #"(pNat C /\ pNat U) /\ ~ paLT C (pAdd U blc_size_todo) -> ~ paLT C U" (proof (by lia :cert ((0 1)))))
+		(define node-there (str (node-text "M" "X" "E" "D") #" /\ ~ paLT (pAdd (pMul u2 Q) u2) E"))
+		(define writes-given #"(lrc_ready P L M A Q K /\ (lrc_waits M A Q U V /\ blm_same (lrc_writes A Q U) M N))")
+		(define free-given #"(lrc_ready P L M A Q K /\ (lrc_ends M A Q Z /\ blm_same (lrc_free A Q Z) M N))")
+		(define sized '(Lsyl lrc_readyNats anl)) (define waits (on 'anr 'anl 'anl)) (define same-now (on 'anr 'anr))
+		(theorem F lrc_writesOrder ((P L M N A Q K U V class)) (str writes-given #" -> (pNat A /\ pNat Q) /\ (((pNat U /\ ~ paLT U (lrc_todos A Q)) /\ ~ paLT (lrc_consts_at A Q) U) /\ (pNat (lrc_out A Q) /\ ~ paLT (lrc_out A Q) (lrc_out A Q)))")
+			`(iand ,sized (iand (iand ,(fst waits) (Lsyl lrcWaitLia (iand (iand (Lsyl lrc_nat_consts_at ,sized) ,(pth waits 'anl 'anl)) ,(snd waits)))) (iand (Lsyl lrc_nat_out ,sized) (Lsyl ordIrrefl (Lsyl lrc_nat_out ,sized))))))
+		(theorem F lrc_freeOrder ((P L M N A Q K Z class)) (str free-given #" -> (pNat A /\ pNat Q) /\ (((pNat (lrc_todos A Q) /\ ~ paLT (lrc_todos A Q) (lrc_todos A Q)) /\ ~ paLT (lrc_consts_at A Q) (lrc_todos A Q)) /\ (pNat Z /\ ~ paLT Z (lrc_out A Q)))")
+			(let ((todos `(Lsyl lrc_nat_todos ,sized))) `(iand ,sized (iand (iand (iand ,todos (Lsyl ordIrrefl ,todos)) (Lsyl lrc_todos_to_consts_at ,sized)) ,(on 'anr 'anl 'anr)))))
+		(theorem F pub lrc_writesReady ((P L M N A Q K U V class) (hA "xSet A")) (str writes-given " -> lrc_ready P L N A Q K")
+			`(Lsyl (lrc_readyStays hA) (iand anl (iand ,same-now (Lsyl lrc_writesFar lrc_writesOrder)))))
+		(theorem F pub lrc_writesIs ((P L M N A Q K U V R X E D class) (hX "xSet X") (hE "xSet E") (hD "xSet D"))
+			(str writes-given #" /\ (" node-there ") -> " (node-text "N" "X" "E" "D"))
+			`(Lsyl (lrc_nodeStays hX hE hD) (iand (iand (Lsyl ,sized anl) (iand (Lsyl ,same-now anl) (Lsyl lrc_writesNodes (Lsyl lrc_writesOrder anl)))) anr)))
+		(theorem F pub lrc_freeStill ((P L M N A Q K Z class) (hZ "xSet Z")) (str free-given " -> lrc_still (lrc_free A Q Z) M N A Q")
+			(let ((ends (on 'anr 'anl)))
+				(named `(iand ,same-now (iand (Lsyl lrc_freeFar lrc_freeOrder) (!! iald z (exp
+					(mpbird ,(congr 'congr_blm_less same (congr 'congr_blm_span same `(Lsyl lrcOneEnd (iand (Lsyl ,ends anl) anr)))) (Lsyl (lrc_freeLess hZ) (Lsyl lrc_freeOrder anl))))))))))
+		(theorem F pub lrc_freeReady ((P L M N A Q K Z class) (hA "xSet A")) (str free-given " -> lrc_ready P L N A Q K")
+			`(Lsyl (lrc_readyStays hA) (iand anl (iand ,same-now (Lsyl lrcFarLeft (Lsyl lrc_freeFar lrc_freeOrder))))))
+		(theorem F pub lrc_freeIs ((P L M N A Q K Z R X E D class) (hX "xSet X") (hE "xSet E") (hD "xSet D"))
+			(str free-given #" /\ (" node-there ") -> " (node-text "N" "X" "E" "D"))
+			`(Lsyl (lrc_nodeStays hX hE hD) (iand (iand (Lsyl ,sized anl) (iand (Lsyl ,same-now anl) (Lsyl lrc_freeNodes (Lsyl lrc_freeOrder anl)))) anr)))
+
+		# -- The steps of a datum
+		(theorem F lrcMulLe ((T X Y class) (bound d set)) #"(pNat T /\ (pNat X /\ pNat Y)) /\ ~ paLT Y X -> ~ paLT (pMul T Y) (pMul T X)"
+			(let ((t (on 'anl 'anl 'anl)) (x (on 'anl 'anl 'anr 'anl)) (d '(Lsyl indNatCv anrl)))
+				`(Lmpd ,(mps '(!! cgc_left d) '(Lsyl anr anl) 'anr) (!! opsElim d (exp
+					(mpbird (noteqd ,(congr 'congr_paLT `(mEqTrd (Lsyl Tmuleq2 (opsSym anrr)) (Dmuladd ,t ,x ,d)) same)) (Lsyl lrcBehind (iand (sylc pMulNat ,t ,x) (sylc pMulNat ,t ,d)))))))))
+		(theorem F lrcTurnNat ((Q class)) "pNat Q -> pNat (lrc_turn Q)" `(sylc pMulNat (La1i ,(bkM-nat 4096)) pSuccNat))
+		(theorem F lrcFive ((Q E class)) #"(pNat Q /\ pNat E) /\ ~ paLT (pAdd (pMul u2 Q) u2) E -> (pNat (pMul (Tb1 u2) E) /\ pNat (pMul (Tb1 u2) (pAdd (pMul u2 Q) u2))) /\ ~ paLT (pMul (Tb1 u2) (pAdd (pMul u2 Q) u2)) (pMul (Tb1 u2) E)"
+			(proof (by lia :cert (#false ((0 5))))))
+		(theorem F pub lrc_stepsNat ((Q E class)) #"pNat Q /\ pNat E -> pNat (lrc_steps Q E)" `(sylc pMulNat (Lsyl lrcTurnNat anl) (sylc pMulNat (La1i ,(bkM-nat 5)) anr)))
+		(theorem F pub lrc_stepsMost ((Q E class)) #"(pNat Q /\ pNat E) /\ ~ paLT (pAdd (pMul u2 Q) u2) E -> ~ paLT (lrc_mostSteps Q) (lrc_steps Q E)"
+			'(Lsyl (!! lrcMulLe d) (iand (iand (Lsyl lrcTurnNat anll) (Lsyl anl lrcFive)) (Lsyl anr lrcFive))))
+))

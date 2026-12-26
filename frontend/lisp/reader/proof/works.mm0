@@ -1,0 +1,17 @@
+import "carried.mm0";
+import "ways.mm0";
+--| The records of the body at work, from the cursor `W` on, where `N` names are taken. A member says: with the hole as in `lra_plug` they go up to
+--| a cursor, and there is the number of names taken in the hole, and the list of those in each 2nd arm that is still to come, from the inside out
+def lrl_workRule (M C L W N: class) (.i .y .o .f .v .w .n .k .x .j .e: set): class = $ relationClass i y (
+  y = pr mz (pr W (pr N mz)) \/
+  E. o E. f E. v E. w E. n E. k ((pr o (pr v (pr n k)) e. i /\ blv_lispOp M C L n v f w) /\ y = pr (lra_let n f o) (pr w (pr (ms n) k))) \/
+  E. o E. x E. v E. w E. n E. k ((pr o (pr v (pr n k)) e. i /\ blv_record M v (blv_put (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz x mz mz mz) mz w) /\
+    y = pr (lra_one x o) (pr w (pr n (pr n k)))) \/
+  E. o E. x E. v E. w E. n E. k E. j E. e (((pr o (pr v (pr n k)) e. i /\ blv_record M v (blv_put (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz x mz mz mz) mz w) /\
+    blv_code M C L w n j e) /\ y = pr (lra_two x j o) (pr e (pr n k)))) $;
+def lrl_work (M C L W N O V H K: class): wff = $ sx_ind (lrl_workRule M C L W N) (pr O (pr V (pr H K))) $;
+--| What `P`, the hole filled, is with the records up to `E`: the whole body, or a body whose next hole is the 2nd arm of the innermost branch
+def lrl_worked (M C L W N K P E: class) (.q .x .j .o .h .k: set): wff = $ E. q (P = lra_got q /\ (K = mz /\ blv_code M C L W N q E)) \/
+  E. x E. j E. o E. h E. k (P = lra_two x j o /\ (K = pr h k /\ lrl_work M C L W N (lra_two x j o) E h k)) $;
+theorem lrl_workFilled (M C L: class) (w n o v h k j e p: set):
+  $ lrl_work M C L w n o v h k /\ (blv_code M C L v h j e /\ lra_plug o j p) -> lrl_worked M C L w n k p e $;

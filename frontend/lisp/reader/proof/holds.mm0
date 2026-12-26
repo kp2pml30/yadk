@@ -1,0 +1,76 @@
+import "../../source/text.mm0";
+import "puts.mm0";
+import "names.mm0";
+import "firsts.mm0";
+import "smallway.mm0";
+--| The field `K` octets behind `A` is `X`. The symbol with the number `W`, and that there is room for it
+def lrc_field (M A K X: class): wff = $ mem_raw_loadRel M (pAdd A K) u8 X $;
+def lrc_symbol (A Q W: class): class = $ pAdd (lrc_symbols A Q) (pMul blc_size_symbol W) $;
+def lrc_isSymbol (A Q W: class): wff = $ pNat W /\ ~ paLT (lrc_undones A Q) (lrc_symbol A Q (ms W)) $;
+--| The program with the reader in the layout `L`, and the arena at `A` for a text of `Q` octets, up to its end, with the table of `do-rows`
+def lrc_ends (M A Q Z: class): wff = $ lrc_field M A blf_reader_out_end Z /\ (pNat Z /\ ~ paLT Z (lrc_out A Q)) $;
+def lrc_room (M A Z: class) (.k: set): wff = $ E. k (pAdd A k = Z /\ blm_area M A k) $;
+def lrc_row (M L A I B: class): wff = $ lrc_field M (pAdd A blf_reader_rows) (pMul u8 I) (blm_word L B) $;
+def lrc_rows (M L A: class): wff = $
+  lrc_row M L A mz bln_row_expression /\ (lrc_row M L A u1 bln_row_operands /\ (lrc_row M L A u2 bln_row_choice /\
+  (lrc_row M L A (Tb1 u1) bln_row_second /\ (lrc_row M L A u4 bln_row_let /\ (lrc_row M L A (Tb1 u2) bln_row_forms /\
+  (lrc_row M L A (Tb0 (Tb1 u1)) bln_row_define /\ (lrc_row M L A (Tb1 (Tb1 u1)) bln_row_rest_of /\ (lrc_row M L A u8 bln_row_body_of /\
+  (lrc_row M L A (Tb1 u4) bln_row_leave /\ (lrc_row M L A (Tb0 (Tb1 u2)) bln_row_end /\ (lrc_row M L A (Tb1 (Tb1 u2)) bln_row_datum /\
+  (lrc_row M L A (Tb0 (Tb0 (Tb1 u1))) bln_row_element /\ (lrc_row M L A (Tb1 (Tb0 (Tb1 u1))) bln_row_pair /\
+  lrc_row M L A (Tb0 (Tb1 (Tb1 u1))) bln_row_fill_in))))))))))))) $;
+def lrc_ready (P L M A Q N: class) (.z: set): wff =
+  $ ((((yb_layout P L /\ blb_has P) /\ pNat N) /\ pNat Q) /\ lrc_rows M L A) /\ E. z (lrc_ends M A Q z /\ lrc_room M A z) $;
+--| What stays as it is: the starts and ends of the parts, and the text, whose octets `T` lie apart from the arena
+def lrc_fields (M A Q: class): wff = $ lrc_field M A blf_reader_symbols (lrc_symbols A Q) /\
+  ((lrc_field M A blf_reader_todos (lrc_todos A Q) /\ lrc_field M A blf_reader_todo_end (lrc_consts_at A Q)) /\
+    (lrc_field M A blf_reader_consts (lrc_consts_at A Q) /\ lrc_field M A blf_reader_const_end (lrc_out A Q))) $;
+def lrc_octets (M X Q T: class) (.i .b .c: set): wff = $ A. i A. b A. c (pr i c e. T /\ b = pAdd X i -> (pNat i /\ paLT i Q) /\ bytes_at M b c) $;
+def lrc_text (M A Q T: class) (.x .z: set): wff = $ E. x E. z (((lrc_field M A blf_reader_text x /\ pNat x) /\ lrc_ends M A Q z) /\
+  ((~ paLT A (pAdd x Q) \/ ~ paLT x z) /\ lrc_octets M x Q T)) $;
+--| Only the own words with a # have one in front
+def lrc_plain (Y: class) (.v .d: set): wff = $ A. v A. d (lrn_symbol Y v d /\ (paLT v blc_first_hash \/ paLT blc_last_hash v) -> lt_free d) $;
+def lrc_words (Y: class): wff = $ ((lrt_once Y /\ lrt_sole Y) /\ (lrc_knows Y /\ lrn_owns Y)) /\ lrc_plain Y $;
+--| The word `X` of a symbol or a primitive is 1 more than the slot of `D`, or 0
+def lrc_slotOf (X G D: class) (.s: set): wff = $ E. s ((X = ms s /\ pNat s) /\ pr s D e. G) $;
+def lrc_known (M A Q Y G: class) (.v .w .x .d: set): wff = $ A. v A. w (pr v w e. Y -> lrc_isSymbol A Q w /\
+  E. x (lrc_field M (lrc_symbol A Q w) blf_symbol_slot x /\ (x = mz \/ E. d (lrn_symbol Y w d /\ lrc_slotOf x G d)))) $;
+def lrc_prims (M A G: class) (.n .x: set): wff = $ A. n (pNat n /\ paLT n blc_primitive_count ->
+  E. x (lrc_field M (pAdd A blf_reader_primitives) (pMul u8 n) x /\ (x = mz \/ lrc_slotOf x G (lm_prim n)))) $;
+--| The constants `G` are in the slots below `S`, and their records go up to `U`: `J` instructions and list words
+def lrc_filled (M A Q Y G S J U: class): wff = $
+  ((lrc_field M A blf_reader_const U /\ lrc_field M A blf_reader_slots S) /\ ((pNat U /\ ~ paLT U (lrc_consts_at A Q)) /\ ~ paLT (lrc_out A Q) U)) /\
+  (((pNat S /\ pNat J) /\ ~ paLT J S) /\ (blv_row G mz S /\ lrc_run M (lrc_names Y) G S (blv_at (lrc_consts_at A Q) mz) mz (blv_at U J))) $;
+--| The state of the constants, also before the first 10 are there, and behind them. `count` has `C` more than these
+def lrc_has (M A Q Y T G S J: class) (.u: set): wff = $
+  ((lrc_fields M A Q /\ lrc_text M A Q T) /\ lrc_words Y) /\ ((lrc_known M A Q Y G /\ lrc_prims M A G) /\ E. u lrc_filled M A Q Y G S J u) $;
+def lrc_consts (M A Q Y T G S J: class): wff = $ lrc_has M A Q Y T G S J /\ lrc_less lrc_firsts G $;
+def lrc_count (M A C J: class): wff = $ lrc_field M A blf_reader_count (pAdd C J) /\ ((pNat C /\ pNat J) /\ ~ paLT blv_most (pAdd C J)) $;
+--| At `U` waits the item for the datum of the node at `V`, and it is the next one
+def lrc_waits (M A Q U V: class): wff = $ ((pNat U /\ ~ paLT U (lrc_todos A Q)) /\ ~ paLT (lrc_consts_at A Q) (pAdd U blc_size_todo)) /\
+  (lrc_field M A blf_reader_todo (pAdd U blc_size_todo) /\ (lrc_field M U blf_todo_what (Tb1 (Tb1 u2)) /\ lrc_field M U blf_todo_node V)) $;
+def lrc_top (M A U: class): wff = $ lrc_field M A blf_reader_todo U $;
+def lrc_made (M A Z: class): wff = $ lrc_field M A blf_reader_made Z $;
+--| The octets from `K` to `E` of each symbol. What a datum that waits at `U` may change; what may change without a change of the constants or of
+--| what `lrc_ready` says, in an arena up to `Z`
+def lrc_inSymbols (A Q K E: class) (.u .v .w: set): class = $ relationClass u v (
+  E. w (lrc_isSymbol A Q w /\ (u = pAdd (lrc_symbol A Q w) K /\ v = pAdd (lrc_symbol A Q w) E))) $;
+def lrc_writes (A Q U: class): class = $
+  blm_and (blm_span (pAdd A blf_reader_begun) (pAdd A blf_reader_number)) (blm_and (blm_span (pAdd A blf_reader_todo) (pAdd A blf_reader_todos)) (
+  blm_and (blm_span (pAdd A blf_reader_const) (pAdd A blf_reader_consts)) (blm_and (blm_span (pAdd A blf_reader_slots) (pAdd A blf_reader_blocks)) (
+  blm_and (blm_span (pAdd A blf_reader_count) (pAdd A blf_reader_primitives)) (blm_and (blm_span (pAdd A blf_reader_const_frame) (pAdd A blf_reader_bind_frame)) (
+  blm_and (blm_span (pAdd A blf_reader_octets_frame) (pAdd A blf_reader_is_frame)) (blm_and (blm_span U (lrc_out A Q)) (
+  lrc_inSymbols A Q blf_symbol_slot blc_size_symbol)))))))) $;
+def lrc_free (A Q Z: class): class = $
+  blm_and (blm_span (pAdd A blf_reader_at) (pAdd A blf_reader_symbols)) (blm_and (blm_span (pAdd A blf_reader_symbol_count) (pAdd A blf_reader_todos)) (
+  blm_and (blm_span (pAdd A blf_reader_low) (pAdd A blf_reader_out_end)) (blm_and (blm_span (pAdd A blf_reader_level) (pAdd A blf_reader_slots)) (
+  blm_and (blm_span (pAdd A blf_reader_blocks) (pAdd A blf_reader_primitives)) (blm_and (blm_span (pAdd A blf_reader_classes) (pAdd A blf_reader_rows)) (
+  blm_and (blm_span (pAdd A blf_reader_words) (lrc_steps_at A Q)) (blm_and (blm_span (lrc_steps_at A Q) (lrc_nodes A Q)) (
+  blm_and (blm_span (lrc_undones A Q) (lrc_consts_at A Q)) (blm_and (blm_span (lrc_out A Q) Z) (
+  lrc_inSymbols A Q blf_symbol_level blf_symbol_slot)))))))))) $;
+--| A datum starts and ends in front of `next-item`, or ends in a refusal. Its nodes end at `E`; a text has no more than `2 * Q + 2`
+def lrc_next: class = $ bln_next_item $;
+def lrc_unreadable: class = $ bln_unreadable $;
+def lrc_two (A W: class): class = $ sxd_from1 (cgr_w A (cgr_w W mz)) $;
+def lrc_turn (Q: class): class = $ pMul u1000 (ms Q) $;
+def lrc_steps (Q E: class): class = $ pMul (lrc_turn Q) (pMul (Tb1 u2) E) $;
+def lrc_mostSteps (Q: class): class = $ lrc_steps Q (pAdd (pMul u2 Q) u2) $;

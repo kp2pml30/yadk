@@ -1,0 +1,31 @@
+import "lams.mm0";
+--| How the second loop finds a name: `B` has for each name, that is for the datum of each symbol, its level and its place, as the arena has
+--| them. The level is how many environments are around that one, 0 for a name that isn't bound. The scope `S` with the names `N` has `L` of them
+def lrl_named (L N S X K J: class) (.i: set): wff = $ (K = mz /\ ~ X e. N) \/
+  ((~ K = mz /\ X e. N) /\ E. i ((pNat i /\ pNat K) /\ (pAdd K i = L /\ lra_at S X i J))) $;
+def lrl_names (B L N S: class) (.x .k .j: set): wff = $ A. x A. k A. j (pr x (pr k j) e. B -> lrl_named L N S x k j) $;
+--| `A` is `B` after the names of `W` were bound to their places at the level `L`
+def lrl_after (A B L W: class) (.x .k .j: set): wff = $
+  A. x A. k A. j (pr x (pr k j) e. A -> (k = L /\ pr x j e. W) \/ (pr x (pr k j) e. B /\ ~ x e. lt_names W)) $;
+--| 1 name after another, from the place `J` on: the parameters `D` are `Q` with the names `T`, and take `C`, as in `lra_lam`; `W` has the places
+def lrl_bound (D J Q C R T W: class): class = $ pr (pr D J) (pr (pr Q (pr C R)) (pr T W)) $;
+def lrl_boundRule (.i .y .j .x .d .q .o .n .r .t .w: set): class = $ relationClass i y (
+  E. j (pNat j /\ y = lrl_bound lm_nil j lm_qEnd (ll_count mz mz) lm_qEnd mz mz) \/
+  E. j E. x ((pNat j /\ lt_free x) /\ y = lrl_bound x j (lm_qRest x) (ll_count u1 mz) (lm_qArg x lm_qEnd) (lt_add mz x) (yb_set mz x j)) \/
+  E. j E. x E. d E. q E. o E. n E. r E. t E. w ((lrl_bound d (ms j) q (ll_count o n) r t w e. i /\ ((pNat j /\ pNat n) /\ (lt_free x /\ ~ x e. t))) /\
+    y = lrl_bound (lm_pair x d) j (lm_qArg x q) (ll_count o (ms n)) (lm_qArg x r) (lt_add t x) (yb_set w x j))) $;
+def lrl_binds (D J Q C R T W: class): wff = $ sx_ind lrl_boundRule (lrl_bound D J Q C R T W) $;
+--| The same for the lambdas of the list `D`, whose names are `V`
+def lrl_mate (D J V W: class): class = $ pr (pr D J) (pr V W) $;
+def lrl_mateRule (.i .y .j .x .a .d .v .w: set): class = $ relationClass i y (
+  E. j (pNat j /\ y = lrl_mate lm_nil j mz mz) \/
+  E. j E. x E. a E. d E. v E. w ((lrl_mate d (ms j) v w e. i /\ (pNat j /\ (lt_free x /\ ~ x e. v))) /\
+    y = lrl_mate (lm_pair (lp_two x a) d) j (lt_add v x) (yb_set w x j))) $;
+def lrl_mates (D J V W: class): wff = $ sx_ind lrl_mateRule (lrl_mate D J V W) $;
+theorem lrl_bindsAre (d j q c r t w: set): $ lrl_binds d j q c r t w -> lt_params d q t /\ lpg_takes q c r $;
+--| The scope behind parameters, and behind a group, has their names 1 level further in
+theorem lrl_namesArgs (A B: class) (d q c r t w l n s: set):
+  $ ((lrl_names B l n s /\ pNat l) /\ lrl_binds d mz q c r t w) /\ lrl_after A B (ms l) w -> lrl_names A (ms l) (lt_both n t) (lpr_args r s) $;
+theorem lrl_namesGroup (A B: class) (d r m v w l n s: set):
+  $ ((lrl_names B l n s /\ pNat l) /\ lrl_mates d mz v w) /\ lrl_after A B (ms l) w -> lrl_names A (ms l) (lt_both n v) (lra_group r d m v s) $;
+theorem lrl_namesNone (L: class): $ lrl_names mz L mz mz $;

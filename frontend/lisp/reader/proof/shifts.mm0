@@ -1,0 +1,5 @@
+import "slots.mm0";
+--| The cursor `I` octets behind `P` and `J` words behind `T`
+def lrl_at (P T I J: class): class = $ blv_at (pAdd P I) (pAdd T J) $;
+--| `E` octets at `P` in `O` are those at `D` in `Q`. The words are counted from `T` on there, and from `S` on here
+def lrl_moves (O Q P D E T S: class): wff = $ lrc_moved O Q P D E /\ (pNat T /\ pNat S) $;
