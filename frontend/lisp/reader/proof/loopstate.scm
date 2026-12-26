@@ -32,24 +32,24 @@
 		(def F lrt_blanks ((M A Q V class) (dummy v set)) wff #"A. v (pNat v /\ paLT v V -> lrt_blank4 M (lrc_symbol A Q v))")
 
 		# -- The fields
-		(def F lrt_reads ((M A Q X K R G J S class)) wff
-			(flat (both (both (both (field "text" "X") (field "at" "(pAdd X K)")) (field "stop" "(pAdd X Q)"))
-				(both (both (field "token" "R") (both (field "begun" "(pAdd X G)") "pNat G")) (both (field "number" "J") (field "minus" "S"))))))
-		(def F lrt_makes ((M A Q O F E C V class)) wff
-			(flat (both
-				(both (both (field "open" "(lrn_at (lrc_nodes A Q) O)") (field "last" "F"))
-					(both (field "root" "(lrc_nodes A Q)") (both (field "node" "(lrn_at (lrc_nodes A Q) E)") (field "nodes-end" "(lrc_symbols A Q)"))))
-				(both (both (field "free-step" "(lrt_at (lrc_steps_at A Q) C)") (field "steps-end" "(lrc_nodes A Q)")) (both (field "symbol-count" "V") (field "symbol-end" "(lrc_undones A Q)"))))))
+		(def F lrt_reads ((M A X K R G J S class)) wff
+			(flat (both (both (field "at" "(pAdd X K)") (both (field "token" "R") (both (field "begun" "(pAdd X G)") "pNat G"))) (both (field "number" "J") (field "minus" "S")))))
+		(def F lrt_makes ((M A Q O F E class)) wff
+			(flat (both (both (field "open" "(lrn_at (lrc_nodes A Q) O)") (field "last" "F")) (field "node" "(lrn_at (lrc_nodes A Q) E)"))))
 		(def F lrt_spelt ((R class)) wff #"R = u4 \/ (R = Tb1 u2 \/ R = Tb1 (Tb1 u1))")
 		(def F lrt_stepped ((M A Q Z R W class) (dummy x set)) wff (str "E. x (" (field "step" "x") #" /\ (lrt_spelt R -> lrt_step (lrc_steps_at A Q) Z W x))"))
-		(def F lrt_tables ((M L A class)) wff #"lrt_rows M L A /\ lrt_classes M A")
-		(def F lrt_wordsAt ((M A Q Y Z C V class)) wff #"(lrt_tree M (lrc_steps_at A Q) C Z Y V /\ lrt_blanks M A Q V) /\ lrc_words Y")
+		(def F lrt_wordsAt ((M A Q Y Z C V class)) wff
+			(flat (both (both "lrt_tree M (lrc_steps_at A Q) C Z Y V" (field "free-step" "(lrt_at (lrc_steps_at A Q) C)")) (both (both "lrt_blanks M A Q V" (field "symbol-count" "V")) "lrc_words Y"))))
 
-		(def F lrt_state ((L M A Q I X K Y Z R G J S W O F E C V class)) wff
-			(str #"(((bytes_seq I Q /\ (pNat K /\ ~ paLT (ms Q) K)) /\ (lrc_text M A Q I /\ lrc_fields M A Q)) /\ (lrt_tables M L A /\ lrt_wordsAt M A Q Y Z C V)) /\ "
-				#"(((lrt_reads M A Q X K R G J S /\ lrt_makes M A Q O F E C V) /\ lrt_stepped M A Q Z R W) /\ "
-				#"(lrn_ready (lrt_lined I) K M (lrc_nodes A Q) Y R G J S W O F E /\ lrn_ledger K R E C V))"))
-		(def F lrt_token ((L M A Q I X K Y Z O F E C V class) (dummy r g j s w set)) wff "E. r E. g E. j E. s E. w lrt_state L M A Q I X K Y Z r g j s w O F E C V")
-		(def F lrt_loop ((P L M A Q I K N class) (dummy x y z o f e c v set)) wff
-			#"lrc_ready P L M A Q N /\ E. x E. y E. z E. o E. f E. e E. c E. v lrt_token L M A Q I x K y z o f e c v")
+		# -- What the first loop never changes, and all of it
+		(def F lrt_ends ((M A Q X class)) wff
+			(flat (both (both (field "text" "X") (field "stop" "(pAdd X Q)"))
+				(both (both (field "root" "(lrc_nodes A Q)") (field "nodes-end" "(lrc_symbols A Q)")) (both (field "steps-end" "(lrc_nodes A Q)") (field "symbol-end" "(lrc_undones A Q)"))))))
+		(def F lrt_firm ((P L M A Q I X N class)) wff
+			#"(lrc_ready P L M A Q N /\ (bytes_seq I Q /\ (lrc_text M A Q I /\ lrc_fields M A Q))) /\ ((lrt_rows M L A /\ lrt_classes M A) /\ lrt_ends M A Q X)")
+		(def F lrt_state ((P L M A Q I X K Y Z R G J S W O F E C V N class)) wff
+			(str #"(lrt_firm P L M A Q I X N /\ ((pNat K /\ ~ paLT (ms Q) K) /\ lrn_ledger K R E C V)) /\ "
+				#"((lrt_reads M A X K R G J S /\ (lrt_stepped M A Q Z R W /\ lrt_wordsAt M A Q Y Z C V)) /\ (lrt_makes M A Q O F E /\ lrn_ready (lrt_lined I) K M (lrc_nodes A Q) Y R G J S W O F E))"))
+		(def F lrt_token ((P L M A Q I X K Y Z O F E C V N class) (dummy r g j s w set)) wff "E. r E. g E. j E. s E. w lrt_state P L M A Q I X K Y Z r g j s w O F E C V N")
+		(def F lrt_loop ((P L M A Q I K N class) (dummy x y z o f e c v set)) wff "E. x E. y E. z E. o E. f E. e E. c E. v lrt_token P L M A Q I x K y z o f e c v N")
 ))
