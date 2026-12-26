@@ -87,7 +87,7 @@
 			(define (room a) (if (= a 0) `(Lsyl blr_firstRoom (iand (iand ,nat-a ,(n deepest)) (La1i ,(le deepest deepest)))) `(Lsyl blr_slotRoom ,(inner a))))
 			(define (step i xs grown made)
 				(let* ((a (* item i)) (fs (map cdr (item-values xs))) (rest (apply pS (cdr fs))) (at (λ (f) (word i (offset (str "blf_work_" f)))))
-						(place `(Lsyl (blr_highPlace blm_addSet ,(car fs) ,rest) (iand (La1i ,(bkM-lt (op-of xs) (offset "blc_op-program"))) ,(room a))))
+						(place `(Lsyl (blr_highPlace blm_addSet ,(car fs) ,rest) (iand (La1i (iani ,(bkM-lt (op-of xs) (offset "blc_op-program")) ,(bkM-lt (op-of xs) (offset "blc_op-fill")))) ,(room a))))
 						(puts (foldr (λ (at r) (if r `(iand ,(word i at) ,r) (word i at))) #false '(0 8 16 24 32 40 48 56)))
 						(next
 							(if (listed? xs)
@@ -101,7 +101,7 @@
 			(define (with-item xs made)
 				(pS (pS (apply pS (map cdr (item-values xs))) (if (listed? xs) (pS (cdr (value (count-of xs))) (hyp-of (words-of xs))) (pS (num 0) (num 0)))) made))
 			(add-theorem F name `((A B C O S Zs Is ,@vars class) (m set) (bound g l s j k set) (hIs "xSet Is") ,@(map (λ (v) (list (hyp-of v) (str "xSet " (symbol->string v)))) vars))
-				(str "(" order #" /\ " (conj (map (λ (i) (list-words (list-ref items i))) with-words)) #") /\ " (stored-text items) " -> blr_grows m A S Zs (blr_lispPlaces A) " bottom " " (place-text (* item count)) " Is " (made-text items))
+				(str "(" order #" /\ " (or (conj (map (λ (i) (list-words (list-ref items i))) with-words)) "T.") #") /\ " (stored-text items) " -> blr_grows m A S Zs (blr_lispPlaces A) " bottom " " (place-text (* item count)) " Is " (made-text items))
 				(let loop ((i 0) (xs items) (grown '(Lsyl blr_growsNone (La1i tru))) (made 'hIs))
 					(if (null? xs) grown (loop (+ i 1) (cdr xs) (step i (car xs) grown made) (with-item (car xs) made))))))
 
@@ -109,8 +109,8 @@
 		(define (end-at k) (str "(pAdd (pAdd A blf_types) (pMul u8 " k "))"))
 		(define (end-n k) (str "(pAdd " (numeral-field "types") " (pMul u8 " k "))"))
 		(define end (end-at "K"))
-		(define others '(("top" "stack") ("stack" "blocks") ("block-count" "blocks-seen") ("wide" "opens")))
-		(def F local blr_wrote((A K class)) class (str "blm_and (blm_span " end " (pAdd " end " u8)) " (region-text others)))
+		(define others '(("top" "stack") ("stack" "blocks") ("block-count" "blocks-seen") ("wide" "opens") ("args" "numbers")))
+		(def F local blr_wrote ((A K class)) class (str "blm_and (blm_span " end " (pAdd " end " u8)) " (region-text others)))
 		(define wrote "(blr_wrote A K)")
 		(define fits-k (str order #" /\ (pNat K /\ paLT K blc_names)"))
 		(define nats `(iand (Lsyl bls_natA anl) anrl))
@@ -125,8 +125,9 @@
 		(define (own-nats nats) `(iand (Lsyl blr_endNat ,nats) (Lsyl blr_ownNat ,nats)))
 		(theorem F blr_wroteSplit ((A B C O S K class)) (str fits-k " -> blm_less " wrote " (blr_splitting A)")
 			(named `(Lsyl blm_lessAnd (iand
-				(Lsyl blm_lessSpan (Lsyl blm_underRight (Lsyl blm_underRight (Lsyl blm_underRight (Lsyl blm_underRight (Lsyl blm_underEnds
-					(iand (iand ,(own-nats nats) (iand ,(at-field 'anl "types") ,(at-field 'anl "places"))) (iand (Lsyl blr_ownLow ,nats) (Lsyl blr_ownEnd (iand ,nats anrr))))))))))
+				(Lsyl blm_lessSpan ,(foldr (λ (_ p) `(Lsyl blm_underRight ,p))
+					`(Lsyl blm_underEnds (iand (iand ,(own-nats nats) (iand ,(at-field 'anl "types") ,(at-field 'anl "places"))) (iand (Lsyl blr_ownLow ,nats) (Lsyl blr_ownEnd (iand ,nats anrr)))))
+					others))
 				,(region-less 'anl others (append others '(("types" "places"))))))))
 		(define numbers-region "(blm_span (pAdd A blf_numbers) (pAdd A blf_types))")
 		(define (types-region k) (str "(blm_span (pAdd A blf_types) " (end-at k) ")"))
@@ -142,7 +143,7 @@
 						(Lsyl blm_lessSpan (Lsyl blm_underEnds (iand (iand ,types (iand ,(at-field 'anl "types") ,(at-field 'anl "places")))
 							(iand (Lsyl ordIrrefl ,(at-field 'anl "types")) (Lsyl blr_endBelow (iand ,nats (Lsyl blr_leOf anr))))))))))))))
 
-		# --The names after it: 1 more, whose type is that of any value
+		# --The names after it: 1 more, of the type Tn
 		(define (types-are m k x) (str "blt_words " m " " (types-region k) " mz mz (pAdd A blf_types) mz " k " " x))
 		(theorem F blr_typesC ((M A K J X class)) (str "K = J -> (" (types-are "M" "K" "X") " <-> " (types-are "M" "J" "X") ")") (proof (by congr)))
 		(theorem F blr_twoMore ((N class)) "pNat N -> ms (ms N) = pAdd u2 N" (proof (by lia)))
@@ -153,11 +154,11 @@
 		(theorem F blr_ownUnder ((A K class))
 			(str "(" small-k #") /\ ~ paLT u800000000000 (pAdd A " (number-text (offset "blc_size_arena")) ") -> ~ paLT u800000000000 (pAdd " (end-n "K") " u8)") (proof (by lia :cert ((0 8) (1 1)))))
 		(define k-now "(pAdd u2 Nn)")
-		(define typed (str "(blr_lispTyped X " k-now ")"))
+		(define typed (str "(blr_lispTyped X " k-now " Tn)"))
 		(define low-arena #"~ paLT u800000000000 (pAdd A blc_size_arena)")
 		(define after
 			(str "((" order #" /\ (pNat Nn /\ paLT Nn " few #")) /\ " low-arena #") /\ ((blm_same (blr_wrote A " k-now #") M N /\ blr_lispBook M A Nn X) /\ (mem_raw_loadRel N (pAdd A blf_wide) u8 (pAdd u1 Nn) /\ mem_raw_loadRel N "
-				(end-at k-now) " u8 blc_any_type))"))
+				(end-at k-now) " u8 Tn))"))
 		(define ordered (on 'anl 'anl 'anl))
 		(define nat-n (on 'anl 'anl 'anr 'anl))
 		(define k-fits `(iand (Lsyl blr_twoNat ,nat-n) (Lsyl blr_twoBelow ,(on 'anl 'anl 'anr))))
@@ -166,9 +167,9 @@
 		(define kept (on 'anr 'anl 'anl))
 		(define book (on 'anr 'anl 'anr))
 		(define old-types `(mpbid (Lsyl blr_typesC (Lsyl blr_twoMore ,nat-n)) ,(pth book 'anr 'anr)))
-		(theorem F blr_typesStayed ((A B C O S M N Nn X class)) (str after " -> " (types-are "N" k-now "X"))
+		(theorem F blr_typesStayed ((A B C O S M N Nn X Tn class)) (str after " -> " (types-are "N" k-now "X"))
 			`(Lmpd ,old-types (Lsyl blt_words_keep (iand ,kept (Lsyl blr_farTypes ,fitting)))))
-		(theorem F blr_typesNew ((A B C O S M N Nn X class) (bound j w k z set)) (str after " -> " (types-are "N" (str "(ms " k-now ")") typed))
+		(theorem F blr_typesNew ((A B C O S M N Nn X Tn class) (bound j w k z set)) (str after " -> " (types-are "N" (str "(ms " k-now ")") typed))
 			(let ((types (at-field ordered "types")))
 				`(Lsyl (!! blr_typedWords j w k z) (iand
 					(iand blr_typesStayed (iand ,(fst k-fits) (Lsyl blm_lessSpan (Lsyl blm_underEnds (iand (iand (iand ,types (Lsyl blr_endNat ,a-k)) (iand ,types (Lsyl blr_endNat (iand ,(fst a-k) (Lsyl blp_natUp ,(fst k-fits))))))
@@ -177,10 +178,10 @@
 						(iand (Lsyl blr_ownLow ,a-k) (Lsyl blr_ownNext ,a-k))))))
 						(Lsyl blr_ownUnder (iand (iand ,a-k ,(snd k-fits)) ,(on 'anl 'anr))))))))
 		(define new-types "(!! blr_typesNew j w k z)")
-		(define F (add-theorem F 'blr_lispGrown `((A B C O S M N Nn X class) (bound j w k z set)) (str after " -> blr_lispBook N A (pAdd u1 Nn) " typed)
+		(define F (add-theorem F 'blr_lispGrown `((A B C O S M N Nn X Tn class) (bound j w k z set)) (str after " -> blr_lispBook N A (pAdd u1 Nn) " typed)
 			(named `(iand ,(on 'anr 'anr 'anl) (iand (Lmpd ,(pth book 'anr 'anl) (Lsyl blt_words_keep (iand ,kept (Lsyl blr_farNumbers ,fitting))))
 				(mpbird (Lsyl blr_typesC (Lsyl blr_nextTwo ,nat-n)) (!! blr_typesNew j w k z)))))))
-		(theorem F blr_typedSet ((A B C O S M N Nn X class) (bound t a c i v k w j z o p q s set)) (str after " -> xSet " typed)
+		(theorem F blr_typedSet ((A B C O S M N Nn X Tn class) (bound t a c i v k w j z o p q s set)) (str after " -> xSet " typed)
 			'(Lsyl (!! blr_pairsSet t i v o p q s) (Lsyl (!! blr_typedPairs t a c i v k w) (!! blr_typesNew j w k z))))
 
 		# --They are later ones: the number is not smaller, and the types of the first names stay
@@ -193,7 +194,7 @@
 		(theorem F blr_notLess ((N class)) "pNat N -> ~ paLT (pAdd u1 N) N" (proof (by lia)))
 		(theorem F blr_oneNat ((N class)) "pNat N -> pNat (pAdd u1 N)" (proof (by lia)))
 		(theorem F blr_belowTwo ((K I N class)) "I = N -> (paLT K (ms (ms I)) <-> paLT K (ms (ms N)))" (proof (by congr)))
-		(theorem F blr_typesLast ((A B C O S M N Nn X class) (bound i k w x set)) (str after " -> blr_typesStay M N A")
+		(theorem F blr_typesLast ((A B C O S M N Nn X Tn class) (bound i k w x set)) (str after " -> blr_typesStay M N A")
 			(let* ((up (λ steps (apply on (cons 'anl steps)))) (lift (λ (p) `(Lsyl ,p anl))) (nat-j (on 'anr 'anr 'anl)) (is-n `(sylc abp_loadUniq ,(on 'anr 'anl) ,(lift (fst book)))) (a-j `(iand ,(lift (fst a-k)) ,nat-j))
 					(below `(mpbid ,(congr 'congr_paLT same `(Lsyl blr_twoMore ,(lift nat-n))) (mpbid (Lsyl blr_belowTwo ,is-n) ,(on 'anr 'anr 'anr)))))
 				(named `(!! iald i (!! iald k (!! iald w (exp (Lsyl (!! blt_loadStays x blm_addSet) (iand ,(lift kept) (iand (Lsyl blr_endNat ,a-j)
@@ -201,9 +202,10 @@
 						(Lsyl blm_underEnds (iand (iand ,(own-nats a-j) (iand ,(lift (at-field ordered "types")) ,(lift `(Lsyl blr_endNat ,a-k))))
 							(iand (Lsyl blr_ownLow ,a-j) (Lsyl blr_ownIn (iand (iand ,(lift (fst a-k)) (iand ,nat-j ,(lift (fst k-fits)))) ,below))))))))))))))))))
 		(define later "pr Y (pr M N) e. (blr_lispLater A)")
-		(define (later-of m n) (str #"xSet Y -> (blr_widens " m " " n #" A /\ blr_typesStay " m " " n " A) -> pr Y (pr " m " " n ") e. (blr_lispLater A)"))
-		(theorem F blr_laterSet ((A Y Z class) (bound m n set)) #"Z = pr m n /\ (blr_widens m n A /\ blr_typesStay m n A) -> blr_lispLaterAt A Y Z" (named (ex '(m n) 'Lid)))
-		(theorem F blr_bothC ((A M N J K class)) #"J = M /\ K = N -> ((blr_widens J K A /\ blr_typesStay J K A) <-> (blr_widens M N A /\ blr_typesStay M N A))" (proof (by congr)))
+		(define (stays-of m n) (str "(blr_firm " m " " n #" A /\ (blr_widens " m " " n #" A /\ blr_typesStay " m " " n " A))"))
+		(define (later-of m n) (str "xSet Y -> " (stays-of m n) " -> pr Y (pr " m " " n ") e. (blr_lispLater A)"))
+		(theorem F blr_laterSet ((A Y Z class) (bound m n set)) (str #"Z = pr m n /\ " (stays-of "m" "n") " -> blr_lispLaterAt A Y Z") (named (ex '(m n) 'Lid)))
+		(theorem F blr_bothC ((A M N J K class)) (str #"J = M /\ K = N -> (" (stays-of "J" "K") " <-> " (stays-of "M" "N") ")") (proof (by congr)))
 		(theorem F blr_laterMade ((A Y class) (m n set) (bound u v set)) (later-of "m" "n")
 			(named `(exp (mpbird (Lsyl blr_lispLaterIs (iand anl (La1i (xSetP xSetS xSetS))))
 				(!! opsUse u (La1i xSetS) (!! opsUse v (La1i xSetS) (Lsyl (!! blr_laterSet u v) (iand (sylc xPairEq (opsSym anlr) (opsSym anr))
@@ -212,11 +214,11 @@
 		(theorem F blr_lispLaterOf ((A Y M N class) (bound m n u v set) (hM "xSet M") (hN "xSet N")) (later-of "M" "N")
 			(named `(ax_mp tru ,(wits '((m hM) (n hN)) `(mpbid (Lsyl blr_laterMadeC (iand ,(at 2 1) ,(at 2 2))) (La1i (!! blr_laterMade u v)))))))
 		(define F (add-theorem F 'blr_lispLast `((A B C O S M N Nn X Y class) (bound m n u v i j k w x set) (hM "xSet M") (hN "xSet N") (hNn "xSet Nn"))
-			(str "xSet Y /\\ (" after ") -> pr Y (pr M N) e. (blr_lispLater A)")
+			(str #"(xSet Y /\ blr_firm M N A) /\ (" after ") -> pr Y (pr M N) e. (blr_lispLater A)")
 			(let ((lift (λ (p) `(Lsyl ,p anr))))
-				(named `(Lmpd (iand
+				(named `(Lmpd (iand anlr (iand
 					(Lsyl (!! blr_widensOf i j hNn blm_addSet) (iand (iand ,(lift (fst book)) ,(lift (on 'anr 'anr 'anl)))
 						(iand (iand ,(lift nat-n) (Lsyl blr_oneNat ,(lift nat-n))) (Lsyl blr_notLess ,(lift nat-n)))))
-					(Lsyl (!! blr_typesLast i k w x) anr))
-					(Lsyl (!! blr_lispLaterOf m n u v hM hN) anl))))))
+					(Lsyl (!! blr_typesLast i k w x) anr)))
+					(Lsyl (!! blr_lispLaterOf m n u v hM hN) anll))))))
 	))

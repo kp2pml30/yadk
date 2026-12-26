@@ -63,9 +63,9 @@
 		(theorem F blr_belowNext ((K class)) "pNat K -> paLT K (ms K)" (proof (by lia)))
 		(theorem F blr_zeroMore ((K class)) "pNat K -> pAdd mz K = K" (proof (by lia)))
 		(define V '(La1i xSetS))
-		(define typed "(blr_lispTyped X K)")
-		(theorem F blr_typedWords ((M T U Q R L K X class) (bound j w k z set))
-			(str #"(blt_words M T Q mz L mz K X /\ (pNat K /\ blm_less T U)) /\ (blt_at M U L (pMul u8 K) blc_any_type /\ ~ paLT u800000000000 (pAdd (pAdd L (pMul u8 K)) u8)) -> blt_words M U R mz L mz (ms K) " typed)
+		(define typed "(blr_lispTyped X K Tn)")
+		(theorem F blr_typedWords ((M T U Q R L K X Tn class) (bound j w k z set))
+			(str #"(blt_words M T Q mz L mz K X /\ (pNat K /\ blm_less T U)) /\ (blt_at M U L (pMul u8 K) Tn /\ ~ paLT u800000000000 (pAdd (pAdd L (pMul u8 K)) u8)) -> blt_words M U R mz L mz (ms K) " typed)
 			(let* ((up (λ (k . steps) (apply on (append (map (λ (_) 'anl) (iota 0 1 k)) steps)))) (nat-k (λ (k) (up k 'anl 'anr 'anl))) (words (λ (k) (up k 'anl 'anl))) (less (λ (k) (up k 'anl 'anr 'anr)))
 					(comes (λ (p) `(mpbird (Lsyl blr_lispTypedIs (iand ,V ,V)) ,p))) (goes (λ (p) `(mpbid (Lsyl blr_lispTypedIs (iand ,V ,V)) ,p)))
 					(old `(Lmpd anr (Lsyl (!! blr_wordOf j w) ,(words 2)))) (moved `(Lmpd anr (Lsyl (!! blr_wordOf j w) (Lsyl blr_wordsFrom (iand ,(words 2) ,(less 2)))))))
@@ -77,7 +77,7 @@
 						(exp (iand (iand ,(pth old 'anl 'anl) (Lsyl blr_belowMore (iand (iand ,(pth old 'anl 'anl) ,(nat-k 2)) ,(pth old 'anl 'anr)))) ,(snd moved)))
 						(exp (iand
 							(iand (mpbird (Lsyl bNatCong anrl) ,(nat-k 2)) (mpbird ,(congr 'congr_paLT 'anrl same) (Lsyl blr_belowNext ,(nat-k 2))))
-							(Lmpd (iand (iand ,(nat-k 2) (mEqTrd (Lsyl blr_zeroMore ,(nat-k 2)) (opsSym anrl))) (iand ,(up 2 'anr) (mEqTrd anrr (opsSym (Lsyl blr_addNone ,(n (offset "blc_any-type")))))))
+							(Lmpd (iand (iand ,(nat-k 2) (mEqTrd (Lsyl blr_zeroMore ,(nat-k 2)) (opsSym anrl))) (iand ,(up 2 'anr) (mEqTrd anrr (opsSym (Lsyl blr_addNone (Lsyl blr_atNat ,(up 2 'anr 'anl)))))))
 								(Lsyl (!! blr_backAt k z) (iand (Lsyl abl_natSet ,(nat-k 2)) (La1i blm_addSet)))))))))))))))
 
 		# --The lists of the arena are where no row but one of a record of rank 2 writes

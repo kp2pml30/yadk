@@ -25,27 +25,30 @@
 		(define item (offset "blc_size_work"))
 
 		# --Where such a row writes
-		(define spans '(("top" "stack") ("stack" "blocks") ("block-count" "blocks-seen") ("wide" "opens") ("types" "places")))
+		(define spans '(("top" "stack") ("stack" "blocks") ("block-count" "blocks-seen") ("wide" "opens") ("args" "numbers") ("types" "places")))
+		(define all-spans (cons '("stage" "body") spans))
 		(define held
 			'(("stop" "next") ("rank" "lowest") ("final" "top") ("blocks" "block-count") ("shift" "stage") ("gen" "scope") ("opens" "spare") ("rows" "head-frame") ("numbers" "types") ("places" End)))
 		(define order "bls_order A B C O S")
 		(def F pub blr_splitting ((A class)) class (region-text spans))
-		(theorem F blr_splitHeld ((A B C O S class)) (str order " -> blm_far (blr_splitting A) (blr_held A S)") (named (region-far 'Lid spans held)))
-		(theorem F blr_splitInner ((A B C O S Z class)) (str order " -> blm_less (blr_splitting A) (blr_inner A B S Z)") (named (region-less 'Lid spans '(("stop" B) (B End)))))
-		(theorem F blr_splitArena ((A B C O S class)) (str order " -> blm_less (blr_splitting A) (blr_arena A S)")
-			(named (region-less 'Lid spans '(("stop" "stack") ("stack" "args") ("args" "places") ("places" End)))))
+		(def F pub blr_recording ((A class)) class (region-text all-spans))
+		(theorem F blr_splitRecording ((A B C O S class)) (str order " -> blm_less (blr_splitting A) (blr_recording A)") (named (region-less 'Lid spans all-spans)))
+		(theorem F blr_splitHeld ((A B C O S class)) (str order " -> blm_far (blr_recording A) (blr_held A S)") (named (region-far 'Lid all-spans held)))
+		(theorem F blr_splitInner ((A B C O S Z class)) (str order " -> blm_less (blr_recording A) (blr_inner A B S Z)") (named (region-less 'Lid all-spans '(("stop" B) (B End)))))
+		(theorem F blr_splitArena ((A B C O S class)) (str order " -> blm_less (blr_recording A) (blr_arena A S)")
+			(named (region-less 'Lid all-spans '(("stop" "stack") ("stack" "args") ("args" "places") ("places" End)))))
 
 		# --The item at work was the first one of all
 		(define only #"pr p Fi e. Dp -> p = pAdd A blf_stack")
-		(def F pub blr_first ((A Dp Fi class) (dummy p set)) wff (str "A. p (" only ")"))
-		(theorem F blr_firstAll ((A Dp Fi class) (bound p set)) (str "blr_first A Dp Fi -> A. p (" only ")") (named 'Lid))
+		(def F pub blr_onlyFirst ((A Dp Fi class) (dummy p set)) wff (str "A. p (" only ")"))
+		(theorem F blr_firstAll ((A Dp Fi class) (bound p set)) (str "blr_onlyFirst A Dp Fi -> A. p (" only ")") (named 'Lid))
 		(define placed "mem_raw_loadRel M (pAdd A blf_top) u8 p -> pr p Fi e. Dp")
 		(theorem F blr_allowedEach ((M A Dp Fi class) (bound p set)) (str "blr_allowed M A Dp Fi -> A. p (" placed ")") (named 'Lid))
 		(define bottom "(pAdd A blf_stack)")
 		(define top-then (str "(pAdd " bottom " Oc)"))
 		(define (loads p q)
 			(str "(((mem_raw_loadRel M (pAdd A blf_top) u8 " p #" /\ mem_raw_loadRel M (pAdd A blf_next) u8 " q #") /\ mem_raw_loadRel M (pAdd A blf_stop) u8 Zs) /\ blr_stack M A S Zs Dp Is " p " " q ")"))
-		(theorem F blr_firstLoads ((M A S Zs Dp Is Fi class) (bound p q set)) (str #"blr_coming M A S Zs Dp Is /\ (blr_allowed M A Dp Fi /\ blr_first A Dp Fi) -> E. q " (loads bottom "q"))
+		(theorem F blr_firstLoads ((M A S Zs Dp Is Fi class) (bound p q set)) (str #"blr_coming M A S Zs Dp Is /\ (blr_allowed M A Dp Fi /\ blr_onlyFirst A Dp Fi) -> E. q " (loads bottom "q"))
 			(let ((placed `(Lmpd ,(on 'anr 'anl 'anl 'anl) (Lsyl (!! eal p) (Lsyl (!! blr_allowedEach p) ,(on 'anl 'anr 'anl))))))
 				`(Lmpd (Lsyl (!! blr_comingOut p q) anl) (!! opsElim p (!! eximd q (exp
 					(mpbid (Lsyl blr_loadsC (iand (Lmpd ,placed (Lsyl (!! eal p) (Lsyl (!! blr_firstAll p) ,(on 'anl 'anr 'anr)))) ,same)) anr)))))))
@@ -54,7 +57,7 @@
 		(define run "(sxd_from1 (cgr_w A mz))")
 		(define (goal block m steps) (str "blp_ok P L R " block " " m " " run " b " steps))
 		(define (post m)
-			(str "((blm_same (blr_splitting A) M " m #" /\ (mem_raw_loadRel " m " (pAdd A blf_top) u8 " top-then #" /\ blr_grows " m " A S Zs Dp " bottom " " top-then #" Is Js)) /\ ((pr "
+			(str "((blm_same (blr_recording A) M " m #" /\ (mem_raw_loadRel " m " (pAdd A blf_top) u8 " top-then #" /\ blr_grows " m " A S Zs Dp " bottom " " top-then #" Is Js)) /\ ((pr "
 				m #" Yn e. Ev /\ pr Y (pr M " m #") e. Eh) /\ pr " m " (pr Un Js) e. Lo))"))
 		(define way-in
 			(str "(mem_raw_loadRel M (pAdd A blf_top) u8 " bottom #" /\ (blr_fitsIn A " bottom #" Oc /\ (blm_area M " bottom #" Oc /\ blm_apart (pAdd A mz) (pAdd A blf_stack) (pAdd " bottom " mz) " top-then ")))"))
@@ -73,7 +76,7 @@
 		(define row-names '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Is Js Y Yn Un Rn Oc))
 		(define words '(("stop" "item")))
 		(define (order-of p) (core-of (pth p 'anl 'anl 'anl) 'order))
-		(theorem F blr_splitWords ((A B C O S class)) (str order " -> blm_far (blr_splitting A) " (region-text words)) (named (region-far 'Lid spans words)))
+		(theorem F blr_splitWords ((A B C O S class)) (str order " -> blm_far (blr_recording A) " (region-text words)) (named (region-far 'Lid all-spans words)))
 		(define F (add-theorem F 'blr_firstAfter `((,@row-names class) (bound q m x set) ,@all-sets)
 			(str "(" stands #" /\ " (loads bottom "q") #") /\ " (post "m") " -> " after)
 			(let* ((order (order-of (on 'anl 'anl 'anl))) (same-in (on 'anr 'anl 'anl)) (loaded (on 'anl 'anr))
@@ -110,7 +113,7 @@
 						(Lsyl (!! blr_splitsAll m) ,(g 'anl 'anr))))))))))
 		(define at-work "(pr (blt_with Fi E X) Is)")
 		(define F (add-public F 'blr_liftFirst `((J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Rn Kt Oc Bl P L R N class) (b set) ,@all-sets)
-			(str #"(blr_first A Dp Fi /\ " octets #") /\ (((blm_ready P L M A N /\ blr_high M A S Fi E X) /\ (bls_order A B C O S /\ (pr M Y e. Ev /\ pr M (pr Un " at-work ") e. Lo))) -> " splits-of
+			(str #"(blr_onlyFirst A Dp Fi /\ " octets #") /\ (((blm_ready P L M A N /\ blr_high M A S Fi E X) /\ (bls_order A B C O S /\ (pr M Y e. Ev /\ pr M (pr Un " at-work ") e. Lo))) -> " splits-of
 				") -> blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Rn Kt mz Bl P L R N b")
 			(let* ((now (λ steps (apply on (cons 'anr (cons 'anl steps))))) (ready (now 'anl 'anl 'anl)) (all (now 'anl 'anr)))
 				(named `(exp (Lmpd
