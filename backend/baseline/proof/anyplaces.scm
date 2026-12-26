@@ -21,6 +21,12 @@
 		(define (own-place y t) (strs (list "((pNat " t #" /\ paLT " t #" u100) /\ " (loads y (strs (list "(pAdd " t " (pAdd (pMul u100 W) (pMul u10000 G)))"))) ")")))
 		# the place of Y is one of the block H in front, and K are its kind and width
 		(define (old-place y k h) (strs (list "(((pNat " k #" /\ paLT " k #" u10000) /\ (pNat " h #" /\ paLT " h #" G)) /\ " (loads y (strs (list "(pAdd " k " (pMul u10000 " h "))"))) ")")))
+		# Rebind the generation and word after opening blr_isOut: its witnesses must be fresh for the conclusion of blr_anyWord.
+		(theorem F blr_oldPlaceC ((M A G Y K H class) (g r set))
+			(strs (list #"g = H /\ r = K -> (" (old-place "Y" "r" "g") " <-> " (old-place "Y" "K" "H") ")")) (proof (by congr)))
+		(theorem F blr_oldPlaceIn ((M A G Y class) (k h set) (bound g r set))
+			(strs (list (old-place "Y" "k" "h") " -> E. g E. r " (old-place "Y" "r" "g")))
+			'(!! xPut g xSetS (!! xPut r xSetS (mpbird (Lsyl blr_oldPlaceC (iand anlr anr)) anll))))
 		(theorem F pub blr_anyWord ((M A G U D Y W class) (bound t g r set) (hW "xSet W"))
 			(strs (list #"((bls_places M A G U D /\ (sx_isNat Y /\ bls_isName (natv Y))) /\ blr_single D) /\ pr (natv Y) W e. D -> (E. t ((pNat W /\ paLT W u100) /\ "
 				(own-place "Y" "t") #")) \/ (W = mz /\ E. g E. r " (old-place "Y" "r" "g") ")"))
@@ -37,12 +43,12 @@
 										,(in load)))))))))
 				(define old
 					`(iand ,(tr `(opsSym ,eq) (on 'anr 'anr 'anr))
-						(Lsyl (!! iex g) (Lsyl (!! iex r) (iand (iand (iand ,(snd nats) ,(snd nums)) (iand ,(fst nats) ,(on 'anr 'anl)))
-							(mpbid ,(congr 'congr_mem_raw_loadRel same same same word) ,load))))))
+						(Lsyl (!! blr_oldPlaceIn g r) (iand (iand (iand ,(snd nats) ,(snd nums)) (iand ,(fst nats) ,(on 'anr 'anl)))
+							(mpbid ,(congr 'congr_mem_raw_loadRel same same same word) ,load)))))
 				(named `(Lmpd (Lmpd ,(on 'anl 'anl 'anr) (Lsyl (!! blr_placeAt n x v w) (iand ,(on 'anl 'anl 'anl) ,(on 'anl 'anl 'anr 'anl))))
 					(Lcom12 (!! eex x (!! eex v (!! eex w (exp
 						(Lmpd (Lmpd (iand ,(on 'anl 'anr 'anr) ,(on 'anr 'anr)) (Lsyl (Lsyl (!! blr_singlePair i j k sxd_natvSet xSetS hW) ,(on 'anl 'anr)) anr))
-							(exp (Lmpd (Lsyl (!! blr_isOut g r) ,(on 'anl 'anl 'anr 'anl)) (Lcom12 (!! eex g (!! eex r (exp
+							(exp (Lmpd (Lsyl (!! blr_isOut g1 r1) ,(on 'anl 'anl 'anr 'anl)) (Lcom12 (!! eex g1 (!! eex r1 (exp
 								(Lmpd ,(on 'anl 'anr) (eord
 									(exp (orld ,own)) (exp (orrd ,old))))))))))))))))))))
 ))

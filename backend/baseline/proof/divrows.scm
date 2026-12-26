@@ -77,8 +77,9 @@
 		(define pre (strs (list names #" /\ (blr_single D /\ pr (natv Cb) Wd e. D)")))
 		(define width #"(pNat Wd /\ paLT Wd u100)")
 		(define own-pre (strs (list "(" names #" /\ " width #") /\ " (place-of "Cb" "Wd"))))
-		(define old-pre (strs (list "(" names #" /\ " width #") /\ (Wd = mz /\ " (old-place "(natv Cb)" "Ko" "Ho") ")")))
-		(define used 50)
+		(define old-pre (strs (list "(" names #" /\ " width #") /\ (Wd = mz /\ " (old-place "Cb" "Ko" "Ho") ")")))
+		# The row also binds b, p, t and the three place witnesses h, i, j.
+		(define used 49)
 		(define two (fst (num8 2)))
 		(define zero `(iand (La1i ,(sxb-isnat 0)) (mpbird (Lsyl word_ltCongL ,(sxb-natv 0)) (La1i ,(bkM-lt 0 (expt 2 64))))))
 
@@ -145,7 +146,8 @@
 						(define (by s bounds known)
 							`(exp (Lsyl (!! ,(string->symbol (run s)) ,@(take pool used) ,@(map car set-hyps) ,@(map car hyps) hJ)
 								(iand (Lsyl ,context ,bounds) (iand (iand (iand (Lsyl ,(fst base) ,bounds) ,(car known)) ,(cadr known)) (Lsyl ,(snd pre) ,bounds))))))
-						(define none '(Lsyl anl anlr))
+						(define none 'anlr)
 						`(Lmpd ,word (eord (!! opsElim h ,(by "Own" 'anl '((Lsyl anl anr) (Lsyl anr anr))))
-							(exp (Lmpd anrr (!! opsElim i (!! opsElim j ,(by "Old" 'anll `((Lsyl blr_width0 ,none) (iand ,none anr)))))))))))))
+							(exp (Lmpd anrr (Lsyl (!! opsElim i (!! opsElim j ,(by "Old" 'anll `((Lsyl blr_width0 ,none) (iand ,none anr)))))
+								(iand anl anrl))))))))))
 ))
