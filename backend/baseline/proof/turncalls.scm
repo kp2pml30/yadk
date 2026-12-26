@@ -129,13 +129,14 @@
 
 		# --Where the run goes on behind a procedure that takes registers: from any state with the room Q, X to come, the places U, the widths D, the queue Qu, and
 		# room for Rl changes, which differs from M only by what a procedure with the frame at Fr may write
-		(def F blr_turn ((J V M A B C O S G Q H U D E X Ls T Fr P L R W Rs N Wo Zo Fo Rl Qu Hw class) (b set) (dummy m i set)) wff
-			(str #"A. m A. i (((bls_core J V m A B C O S G i Q H U D E X Ls T /\ bls_more Wo m A B C O Zo Fo Rl Qu Hw) /\ blm_same (bls_turns A C O S Fr) M m) -> "
+		(def F blr_turn ((J V M A B C O S G I Q H U D E X Ls T Fr P L R W Rs N Wo Zo Fo Rl Qu Hw class) (b set) (dummy m i set)) wff
+			(str #"A. m A. i (((bls_core J V m A B C O S G i Q H U D E X Ls T /\ bls_more Wo m A B C O Zo Fo Rl Qu Hw) /\ (blm_same (bls_turns A C O S Fr) M m /\ ~ paLT i I)) -> "
 				"blp_leads P L R W m Rs b N)"))
-		(theorem F blr_turnTo ((J V M A B C O S G I Q H U D E X Ls T Fr P L R W Rs N Wo Zo Fo Rl Qu Hw class) (b set) (bound m i set))
-			(str #"blr_turn J V M A B C O S G Q H U D E X Ls T Fr P L R W Rs N Wo Zo Fo Rl Qu Hw b /\ ((bls_core J V m A B C O S G I Q H U D E X Ls T /\ "
-				#"bls_more Wo m A B C O Zo Fo Rl Qu Hw) /\ blm_same (bls_turns A C O S Fr) M m) -> blp_leads P L R W m Rs b N")
+		(theorem F blr_turnTo ((J V M A B C O S G I Ij Q H U D E X Ls T Fr P L R W Rs N Wo Zo Fo Rl Qu Hw class) (b set) (bound m i set))
+			(str #"blr_turn J V M A B C O S G I Q H U D E X Ls T Fr P L R W Rs N Wo Zo Fo Rl Qu Hw b /\ ((bls_core J V m A B C O S G Ij Q H U D E X Ls T /\ "
+				#"bls_more Wo m A B C O Zo Fo Rl Qu Hw) /\ (blm_same (bls_turns A C O S Fr) M m /\ ~ paLT Ij I)) -> blp_leads P L R W m Rs b N")
 			`(!! opsUseNat i ,(core-of (on 'anr 'anl 'anl) 'nat-i) (Lmpd
-				(iand (iand (mpbird ,(apply congr (cons 'congr_bls_core (map (λ (i) (if (= i 9) '(Lsyl anr anr) same)) (iota 0 1 18)))) ,(on 'anl 'anr 'anl 'anl)) ,(on 'anl 'anr 'anl 'anr)) ,(on 'anl 'anr 'anr))
+				(iand (iand (mpbird ,(apply congr (cons 'congr_bls_core (map (λ (i) (if (= i 9) '(Lsyl anr anr) same)) (iota 0 1 18)))) ,(on 'anl 'anr 'anl 'anl)) ,(on 'anl 'anr 'anl 'anr))
+					(iand ,(on 'anl 'anr 'anr 'anl) (mpbird (noteqd ,(congr 'congr_paLT '(Lsyl anr anr) same)) ,(on 'anl 'anr 'anr 'anr))))
 				(Lsyl (!! eal i) (Lsyl (!! eal m) ,(on 'anl 'anl))))))
 ))

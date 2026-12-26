@@ -1,0 +1,31 @@
+import "relate.mm0";
+--| The register `D` has the parameter `K`, for the first 12
+def blr_orderIs (K D: class): wff = $ ((K = mz /\ D = (Tb1 u1)) \/ ((K = u1 /\ D = (Tb1 u2)) \/ ((K = u2 /\ D = (Tb1 (Tb0 (Tb1 u1)))) \/
+  ((K = (Tb1 u1) /\ D = (Tb0 (Tb1 (Tb1 u1)))) \/ ((K = u4 /\ D = (Tb1 (Tb1 (Tb1 u1)))) \/ ((K = (Tb1 u2) /\ D = (Tb0 (Tb1 u1))) \/
+  ((K = (Tb0 (Tb1 u1)) /\ D = (Tb1 (Tb1 u1))) \/ ((K = (Tb1 (Tb1 u1)) /\ D = u2) \/ ((K = u8 /\ D = u8) \/ ((K = (Tb1 u4) /\ D = (Tb1 u4)) \/
+  ((K = (Tb0 (Tb1 u2)) /\ D = (Tb0 (Tb1 u2))) \/ (K = (Tb1 (Tb1 u2)) /\ D = (Tb1 (Tb1 u2)))))))))))))) $;
+--| What `compile` writes once: `J` is the memory in which the rows start, and no row changes these words. This is the same for all inputs that give an ELF
+def blr_fixed (J A: class) (.i .d: set): wff =
+  $ ((mem_raw_loadRel J (pAdd A blf_final) u8 blc_up /\ mem_raw_loadRel J (pAdd A blf_longest) u8 blc_most) /\
+      (mem_raw_loadRel J (pAdd (pAdd A blf_types) (pMul u8 mz)) u8 blc_any_type /\ mem_raw_loadRel J (pAdd (pAdd A blf_types) (pMul u8 u1)) u8 blc_any_type)) /\
+    (A. i ((pNat i /\ paLT i blc_names) -> mem_raw_loadRel J (pAdd (pAdd A blf_numbers) (pMul u8 i)) u8 i) /\
+      A. i A. d (blr_orderIs i d -> mem_raw_loadRel J (pAdd (pAdd A blf_order) (pMul u8 i)) u8 d)) $;
+--| The table of the rows, also of those that no input has: `L` is where the blocks of the compiler are
+def blr_rowed (J A L: class) (.i .d: set): wff = $ A. i A. d (blb_row i d -> mem_raw_loadRel J (pAdd (pAdd A blf_rows) (pMul u8 i)) u8 (blm_word L d)) $;
+--| What depends on the header: the rank, the blocks that it has, how many there may be, and by how much their numbers are shifted
+def blr_headed (J A Rk Gv Be: class): wff =
+  $ ((mem_raw_loadRel J (pAdd A blf_rank) u8 Rk /\ mem_raw_loadRel J (pAdd A blf_given) u8 Gv) /\ mem_raw_loadRel J (pAdd A blf_blocks_end) u8 Be) /\
+    ((Rk = mz /\ mem_raw_loadRel J (pAdd A blf_shift) u8 mz) \/ (~ Rk = mz /\ mem_raw_loadRel J (pAdd A blf_shift) u8 u1)) $;
+--| How a row reads them
+theorem blr_rowAt (J M A B C O S G L K Bn: class) (hK: $ xSet K $) (hB: $ xSet Bn $):
+  $ (bls_ground J M A B C O S G /\ blr_rowed J A L) /\ (blb_row K Bn /\ (pNat K /\ paLT K (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))))))) ->
+    mem_raw_loadRel M (pAdd (pAdd A blf_rows) (pMul u8 K)) u8 (blm_word L Bn) $;
+theorem blr_orderAt (J M A B C O S G K D: class) (hK: $ xSet K $) (hD: $ xSet D $):
+  $ (bls_ground J M A B C O S G /\ blr_fixed J A) /\ (blr_orderIs K D /\ (pNat K /\ paLT K (Tb0 (Tb0 (Tb1 u1))))) -> mem_raw_loadRel M (pAdd (pAdd A blf_order) (pMul u8 K)) u8 D $;
+theorem blr_numberAt (J M A B C O S G K: class) (hK: $ xSet K $):
+  $ (bls_ground J M A B C O S G /\ blr_fixed J A) /\ (pNat K /\ paLT K blc_names) -> mem_raw_loadRel M (pAdd (pAdd A blf_numbers) (pMul u8 K)) u8 K $;
+--| The words for the start of a 2nd arm and for the end
+theorem blr_armRow (J M A B C O S G L: class): $ bls_ground J M A B C O S G /\ blr_rowed J A L ->
+  mem_raw_loadRel M (pAdd (pAdd A blf_rows) (pMul u8 blc_op_arm)) u8 (blm_word L bln_sink_arm) $;
+theorem blr_finishRow (J M A B C O S G L: class): $ bls_ground J M A B C O S G /\ blr_rowed J A L ->
+  mem_raw_loadRel M (pAdd (pAdd A blf_rows) (pMul u8 blc_op_finish)) u8 (blm_word L bln_sink_finish) $;

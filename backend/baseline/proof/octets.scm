@@ -24,17 +24,25 @@
 		(define (on . steps) (apply pth (cons 'Lid steps)))
 
 		(def F blo_hole ((H J class) (dummy h set)) wff #"E. h (h ec. H /\ (~ paLT J h /\ paLT J (pAdd h u4)))")
-		(def F blo_has ((V M O I H class) (dummy j b set)) wff
+		(def F blo_text ((V M O I H class) (dummy j b set)) wff
 			#"A. j A. b (((pNat j /\ paLT j I) /\ ~ blo_hole H j) -> abs_ob V j b -> pr (pAdd O j) b e. M)")
+		(def F blo_blank ((M O I H class) (dummy j set)) wff #"A. j ((pNat j /\ blo_hole H j) -> (paLT j I /\ pr (pAdd O j) mz e. M))")
+		(def F blo_has ((V M O I H class)) wff #"blo_text V M O I H /\ blo_blank M O I H")
 		(define F (congr-lemmas F '((blo_hole 2 #t) (abs_ob 3 #t) (blo_has 5 #t))))
 
 		# --1 octet more
 		(theorem F blo_oneOb ((V I A B class)) #"abs_ob V I A /\ abs_ob V I B -> A = B" '(mEqTrd (opsSym (Lsyl anr (Lsyl anl anl))) (Lsyl anr (Lsyl anl anr))))
-		(theorem F blo_more1 ((V M O I H A class)) #"(blo_has V M O I H /\ pNat I) /\ (pr (pAdd O I) A e. M /\ abs_ob V I A) -> blo_has V M O (ms I) H"
+		(theorem F blo_moreText ((V M O I H A class)) #"(blo_text V M O I H /\ pNat I) /\ (pr (pAdd O I) A e. M /\ abs_ob V I A) -> blo_text V M O (ms I) H"
 			(named `(!! iald j (!! iald b (exp (Lmpd ,(mps 'xi_ltSuccOr (on 'anr 'anl 'anl) (on 'anl 'anl 'anr) (on 'anr 'anl 'anr)) (eord
 				(exp (exp (Lmpd ,(on 'anl 'anl 'anl 'anr 'anl) (Lsyl xElL (sylc xPairEq (Lsyl Taddeq2 (opsSym anlr))
 					(Lsyl blo_oneOb (iand ,(on 'anl 'anl 'anl 'anr 'anr) (mpbid ,(congr 'congr_abs_ob same 'anlr same) anr))))))))
 				(exp (Lmpd (iand (iand ,(on 'anl 'anr 'anl 'anl) anr) ,(on 'anl 'anr 'anr)) (Lsyl (!! eal b) (Lsyl (!! eal j) ,(on 'anl 'anl 'anl 'anl))))))))))))
+		(theorem F blo_ltMore ((J I class)) #"(pNat J /\ pNat I) /\ paLT J I -> paLT J (ms I)" (proof (by lia :cert ((0 1)))))
+		(theorem F blo_moreBlank ((M O I H class)) #"blo_blank M O I H /\ pNat I -> blo_blank M O (ms I) H"
+			(let ((old '(Lmpd anr (Lsyl (!! eal j) anll))))
+				(named `(!! iald j (exp (iand (Lsyl blo_ltMore (iand (iand anrl anlr) ,(fst old))) ,(snd old)))))))
+		(theorem F blo_more1 ((V M O I H A class)) #"(blo_has V M O I H /\ pNat I) /\ (pr (pAdd O I) A e. M /\ abs_ob V I A) -> blo_has V M O (ms I) H"
+			`(iand (Lsyl blo_moreText (iand (iand ,(on 'anl 'anl 'anl) anlr) anr)) (Lsyl blo_moreBlank (iand ,(on 'anl 'anl 'anr) anlr))))
 		(theorem F blo_next ((I K L class)) #"(pNat I /\ pNat K) /\ ms K = L -> ms (pAdd I K) = pAdd I L" (proof (by lia :cert ((0 1)))))
 		(theorem F blo_there ((O I K class)) #"(pNat O /\ pNat I) /\ pNat K -> pAdd (pAdd O I) K = pAdd O (pAdd I K)" (proof (by lia)))
 		(theorem F blo_step ((V M O I H A K L class) (hK "pNat K") (hL "ms K = L"))
@@ -90,7 +98,9 @@
 				(exp (orld (Lsyl (!! iex h) (iand anr (Lsyl anr anl)))))
 				(exp (orrd (iand (mpbid (noteqd (Lsyl ordLtCongR anr)) ,(on 'anl 'anr 'anl)) (mpbid (Lsyl ordLtCongR (Lsyl Taddeq1 anr)) ,(on 'anl 'anr 'anr)))))))))
 		(def F blo_filled ((V M O E class) (dummy j b set)) wff #"A. j A. b ((~ paLT j E /\ paLT j (pAdd E u4)) -> abs_ob V j b -> pr (pAdd O j) b e. M)")
-		(theorem F pub blo_fill ((V M O I H E class)) #"blo_has V M O I (blo_and H E) /\ blo_filled V M O E -> blo_has V M O I H"
+		(theorem F blo_holeMore ((H E J class) (bound h set)) #"blo_hole H J -> blo_hole (blo_and H E) J"
+			'(!! eex h (Lsyl (!! iex h) (iand (Lsyl (bi2i blo_andAt) (orld anl)) anr))))
+		(theorem F pub blo_fill ((V M O I H E class)) #"blo_text V M O I (blo_and H E) /\ blo_filled V M O E -> blo_text V M O I H"
 			(named `(!! iald j (!! iald b (exp (casesd
 				(exp (Lmpd anr (Lsyl (!! eal b) (Lsyl (!! eal j) ,(on 'anl 'anl 'anr)))))
 				(exp (Lmpd (iand ,(on 'anl 'anr 'anl) (mtd ,(on 'anl 'anr 'anr) (exp (Lmpd (Lsyl (!! blo_holeAnd h) anr) (eord (La1i Lid) (exp (sylc absurd ,(on 'anl 'anl 'anr) anr)))))))

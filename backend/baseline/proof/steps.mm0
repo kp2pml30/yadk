@@ -43,6 +43,12 @@ theorem blm_doesTrunc (P L G M A K D X Z: class) (hA: $ xSet A $) (hK: $ xSet K 
   $ yb_at G A (yb_bv u40) X -> pNat Z /\ paRem X D Z -> obl_does P L (yb_trunc K A) G M (yb_bv K) Z $;
 theorem blm_doesZext (P L G M A K X: class) (hA: $ xSet A $) (hK: $ xSet K $) (hX: $ xSet X $) (hB: $ ~ paLT u40 K $):
   $ yb_at G A (yb_bv K) X -> yb_bits u40 X -> obl_does P L (yb_zext u40 A) G M (yb_bv u40) X $;
+--| Sums and differences modulo 2^64
+theorem blm_doesAddWrap (P L G M A B X Y Z: class) (hA: $ xSet A $) (hB: $ xSet B $) (hX: $ xSet X $) (hY: $ xSet Y $) (hZ: $ xSet Z $):
+  $ yb_at G A (yb_bv u40) X /\ yb_at G B (yb_bv u40) Y -> paRem (pAdd X Y) (pow2 u40) Z /\ yb_bits u40 Z -> obl_does P L (yb_add A B) G M (yb_bv u40) Z $;
+theorem blm_doesSubWrap (P L G M A B X Y Z: class) (hA: $ xSet A $) (hB: $ xSet B $) (hX: $ xSet X $) (hY: $ xSet Y $) (hZ: $ xSet Z $):
+  $ yb_at G A (yb_bv u40) X /\ yb_at G B (yb_bv u40) Y -> paRem (pAdd Z Y) (pow2 u40) X /\ (yb_bits u40 X /\ yb_bits u40 Z) ->
+    obl_does P L (yb_sub A B) G M (yb_bv u40) Z $;
 theorem blm_doesWord (P L G M A B S K: class) (hA: $ xSet A $) (hB: $ xSet B $) (hS: $ xSet S $) (hK: $ xSet K $):
   $ (yb_layout P L /\ pr B (pr S K) e. P) /\ yb_at G A (yb_code S) (blm_word L B) ->
     obl_does P L (code_ptr_word A) G M (yb_bv u40) (blm_word L B) $;

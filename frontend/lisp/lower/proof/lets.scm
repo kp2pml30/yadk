@@ -133,7 +133,7 @@
 		(define (finish rule k d env hv member case)
 			(let ((in `(iand ,(ready d) ,member)) (ns (args k)) (ps (looks env d (args k))))
 				(all-of '(g) `(Lsyl (lz_asksGoes hS ,hv hE) (iand ,in
-					(Lsyl (,rule ,@(map num ns) hK hZ ,hv hE) (iand (Lsyl (lz_asksStop ,hv hE) ,in)
+					(Lsyl (,rule ,@(map num ns) hK hZ ,hv hE) (iand ,(if (eq? rule 'lz_toAnswer) `(Lsyl lz_readyTruths ,(fst (ready d))) `(Lsyl (lz_asksStop ,hv hE) ,in))
 						(iand (iand ,(state d) ,case) (iand (iand ,(car ps) ,(cadr ps)) ,(caddr ps))))))))))
 		# the shift by 1 and the jump to `small` with the number of FIN, below 2^29 by LESS, which MEMBER proves one of R
 		(define (to-twice k d env fin less member)

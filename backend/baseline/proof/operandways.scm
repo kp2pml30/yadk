@@ -4,7 +4,7 @@
 		(core file)
 		(only (frontend sx baseline proof blocks) number-text)
 		(only (backend baseline proof blocks) mm0-name)
-		(only (backend baseline proof common) cells leads-goal ok-goal)
+		(only (backend baseline proof common) cells saved leads-goal ok-goal)
 		(only (backend baseline proof ways) way way-go sum-text)
 		(prefix (only (backend baseline proof spell) F) backend/baseline/proof/spell:))
 	(export F fetch-reg fetch-cell fetch-const fetch-other fetch-back move-reg move-cell move-const move-other move-back place-items other-items cell-low cell-nats)
@@ -47,9 +47,9 @@
 		(define fetch-other (from-cell "blw_fetchOther" other-items))
 		(define fetch-const
 			(list "blw_fetchConst" "fetch" (append (cons '(below Rv 16) (place-items 2 'V)) (list (frame "fetch"))) '((at A 0) Y Rv) same-block (within "fetch")
-				'((load A "emit-constant-frame" (word "fetch+64")) (load A 10680 Rv) (load A "fetch-frame" W)) (ok-goal "emit-constant" '("A" "Rv" "V"))))
+				`((load A "emit-constant-frame" (word "fetch+64")) (load A ,(saved "emit-constant" 1) Rv) (load A "fetch-frame" W)) (ok-goal "emit-constant" '("A" "Rv" "V"))))
 		(define fetch-back
-			(list "blw_fetchBack" "fetch+64" (list '(load A 10680 Rv) (frame "fetch")) '((at A 0)) '("fetch+30") (within "fetch") '() (leads-goal '("A" "Rv"))))
+			(list "blw_fetchBack" "fetch+64" (list `(load A ,(saved "emit-constant" 1) Rv) (frame "fetch")) '((at A 0)) '("fetch+30") (within "fetch") '() (leads-goal '("A" "Rv"))))
 
 		# --move: Y to the register R
 		(define move-reg

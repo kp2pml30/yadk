@@ -1,10 +1,7 @@
 import "steps.mm0";
---| `add` where the sum may be 2^64 and more
-theorem blr_doesAddRem (P L G M A B X Y Z: class) (hA: $ xSet A $) (hB: $ xSet B $) (hX: $ xSet X $) (hY: $ xSet Y $) (hZ: $ xSet Z $):
-  $ yb_at G A (yb_bv u40) X /\ yb_at G B (yb_bv u40) Y -> paRem (pAdd X Y) (pow2 u40) Z /\ yb_bits u40 Z -> obl_does P L (yb_add A B) G M (yb_bv u40) Z $;
 --| `eq` of 2 bits
 theorem blr_doesEqBit (P L G M A B X Y Z: class) (hA: $ xSet A $) (hB: $ xSet B $) (hX: $ xSet X $) (hY: $ xSet Y $) (hZ: $ xSet Z $):
   $ yb_at G A (yb_bv u1) X /\ yb_at G B (yb_bv u1) Y -> X = Y /\ Z = u1 \/ ~ X = Y /\ Z = mz -> obl_does P L (yb_eq A B) G M (yb_bv u1) Z $;
---| There is always such a sum, and an exact one is it
+--| There is always a sum modulo 2^64, and an exact one is it
 theorem blr_sumRem (X Y: class) {z: set}: $ pNat X /\ pNat Y -> E. z (paRem (pAdd X Y) (pow2 u40) z /\ yb_bits u40 z) $;
 theorem blr_sumExact (X Y Z: class): $ pAdd X Y = Z /\ yb_bits u40 Z -> paRem (pAdd X Y) (pow2 u40) Z /\ yb_bits u40 Z $;

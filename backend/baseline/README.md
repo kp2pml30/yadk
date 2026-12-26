@@ -129,8 +129,8 @@ the type of objects, 49 takes such an address back.
 
 First 83, which is there once, then exactly `v` constants for the slots 0, 1 and so on, then 89, then the blocks 84 and 85. The runtime's blocks may
 stand before 83 and between the blocks. Blocks 0 to 26 are those of `frontend/lisp/lower/runtime.yair` in their order, as the output jumps to 1, 2, 6 and 26
-by number, so 83 to 85 only take higher ones. The slots 0 to 7 have the constants of `lz-known` in `frontend/lisp/lower/lower.scm`, which the runtime
-reads, so `v` is at least 8. In a body the names are counted from 0 without a gap; the lambda's or
+by number, so 83 to 85 only take higher ones. The slots 0 to 9 have the constants of `lz-known` in `frontend/lisp/lower/lower.scm`, which the runtime
+reads, so `v` is at least 10, `run-slots`. In a body the names are counted from 0 without a gap; the lambda's or
 frame's own ones come first.
 
 | Op | Uses | |
@@ -180,7 +180,8 @@ Refused although `ol-program` takes it: `forget` in rank 1 (52) with a name from
 - `arena.myair`: the input, the ops, the state, the limits, the used fields of each op
 - `loop.myair`: the loop, the blocks and arms, and the output as records
 - `amd64.myair`, `objects.myair`, `lisp.myair`: the rows of rank 0, 1 and 2
-- `main.myair`: stdin, stdout, exits
+- `start.myair`: stdin; `alone.myair`: from there to the compiler, or to the reader by `../../frontend/lisp/reader/compile.myair` in its place, with as many blocks;
+  `main.myair`: stdout, exits. The proofs are about that 1 program, and the blocks from `compiled` on have the same numbers in both
 - `parts.myair`: the sizes of the arena's parts, written by `parts.scm` from the rows. An ELF from rank 0 or 1 gets 36 octets of address space for each octet of
   the input, all else 100
 - `lisp.sh`, `records.scm`, `hello.scm`: a program of the Lisp through all of it. `records.scm` takes the encoder of the tests

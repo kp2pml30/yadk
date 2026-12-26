@@ -1,0 +1,3 @@
+import "rows.mm0";
+--| If the second loop comes to its end, the text is a program, and the blocks are good for it
+theorem lra_program (l z b: set) {e: set}: $ lra_ends z b (lra_start l) -> E. e (lt_forms l e /\ lpg_program z e) $;

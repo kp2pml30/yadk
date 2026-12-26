@@ -11,13 +11,15 @@
 		(only (frontend lisp push opens) mp*)
 		(prefix (only (frontend lisp push picks) F) frontend/lisp/push/picks:)
 		(prefix (only (frontend lisp push exits) F) frontend/lisp/push/exits:)
-		(prefix (only (frontend lisp push onlys) F) frontend/lisp/push/onlys:))
+		(prefix (only (frontend lisp push onlys) F) frontend/lisp/push/onlys:)
+		(prefix (only (frontend lisp push others) F) frontend/lisp/push/others:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/push/codes"))
 		(import-unit F frontend/lisp/push/picks:F)
 		(import-unit F frontend/lisp/push/exits:F)
 		(import-unit F frontend/lisp/push/onlys:F)
+		(import-unit F frontend/lisp/push/others:F)
 		(define (cat . xs) (string->symbol (foldr str "" xs)))
 
 		# `lpc_good` from the modes, each with its code behind the scope and the numbers
@@ -110,40 +112,8 @@
 			'(!! opsUse j1 (La1i hj) (Lsyl (!! lcnGoodSet m j1) (mpbird (Lsyl lcnGoodC anr) anl))))
 
 		(theorem F lcnFromC ((M L P R U D S N B Z class)) #"M = L /\ P = R -> (lpc_here P M U D N B S Z <-> lpc_here R L U D N B S Z)" (proof (by congr)))
-		# the congruence of the rule by hand, with 1 name for each variable on both sides
-		(theorem F lcnRelC ((bound i y set) (G wff) (P Q (wff i y)) (h #"G -> (P <-> Q)")) #"G -> relationClass i y P = relationClass i y Q"
-			'(!! mAbsCond x1 (!! exeqd i (!! exeqd y (aneq2d h)))))
-		(theorem F lcnHasC ((P R B T J class)) #"P = R -> (lpg_block P B T J <-> lpg_block R B T J)" (proof (by congr)))
-		(theorem F lcnOpC ((M L S E G J class)) #"M = L -> (lpg_op M S E G J <-> lpg_op L S E G J)" (proof (by congr)))
-		(theorem F lcnGroupC ((M L S R T class)) #"M = L -> (lpg_group M S R T <-> lpg_group L S R T)" (proof (by congr)))
-		(define same '(La1i biid))
-		(define op-c '(Lsyl lcnOpC anl))
-		(define group-c '(Lsyl lcnGroupC anl))
-		(define has-c '(Lsyl lcnHasC anr))
-		(define (case-c names p) (all names `(aneqd ,p ,same)))
-		(theorem F lcnRuleC ((M L P R class) (bound i y a b c e f g h j k l m n o p q r s t x set)) #"M = L /\ P = R -> lpg_rule P M = lpg_rule R L"
-			`(!! lcnRelC i y
-				,(fold (λ (before p) (if before `(oreqd ,before ,p) p)) #false
-					(list
-						(case-c '(e s g k f o) op-c)
-						same
-						(case-c '(a b c s g k f o j h) `(aneqd ,op-c ,same))
-						(case-c '(a b c s g k f n j h m) `(aneqd ,same (aneqd ,has-c ,same)))
-						(case-c '(a b s g k f o j) `(aneqd ,op-c ,same))
-						(case-c '(a b s g k f n j m) `(aneqd ,same (aneqd ,has-c ,same)))
-						(case-c '(x a b s g k f o j) `(aneqd ,op-c ,same))
-						(case-c '(x a b s g k f n j m) `(aneqd ,same (aneqd ,has-c ,same)))
-						(case-c '(e s g k f n j) `(aneqd ,has-c ,same))
-						(case-c '(e s g k f r t j) `(aneqd ,group-c ,same))
-						same
-						(case-c '(e a s g k f l o j) `(aneqd ,op-c ,same))
-						(case-c '(e a s g k f l j m n p q r) `(aneqd ,same (aneqd ,same (aneqd ,has-c ,same))))))))
-		(theorem F lcnIndC ((A B X class)) #"A = B -> (sx_ind A X <-> sx_ind B X)" (proof (by congr)))
-		(theorem F lcnDoesC ((M L P R E Z G K F J class)) #"M = L /\ P = R -> (lpg_expr P M E Z G K F J <-> lpg_expr R L E Z G K F J)" 
-			'(Lsyl lcnIndC (!! lcnRuleC i1 y1 a1 b1 c1 e1 f1 g1 h1 j1 k1 l1 m1 n1 o1 p1 q1 r1 s1 t1 x1)))
 		(theorem F lcnBodyC ((M L P R B X class) (bound n q e s t j set)) #"M = L /\ P = R -> (ljBody P M B X <-> ljBody R L B X)"
 			(all '(n q e s t j) '(aneqd (La1i biid) (aneqd (Lsyl lcnHasC anr) lcnDoesC))))
-		(theorem F lcnOnlyByC ((M L B X class)) #"M = L -> (lpr_only M B X <-> lpr_only L B X)" (proof (by congr)))
 		(theorem F lcnAllC ((M L P R U class) (bound b u set)) #"M = L /\ P = R -> (ljAll P M U <-> ljAll R L U)"
 			'(!! aleqd b (!! aleqd u (imeqd (La1i biid) (aneqd (Lsyl lcnOnlyByC anl) (!! lcnBodyC n1 q1 e1 s1 t1 j1))))))
 		(theorem F lcnIsAll ((P M U class)) #"lpc_lambdas P M U -> ljAll P M U" 'Lid)

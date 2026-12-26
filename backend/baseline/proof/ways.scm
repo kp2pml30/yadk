@@ -6,6 +6,7 @@
 #   (load B C V)              the word C octets behind B is V; a new name V is a word
 #   (here K)                  K octets go to O, which `pos` says
 #   (name Y Q)                Q is the place of the name Y     (fact KEY V TEXT)   what the op KEY gives, by TEXT; without TEXT it is an equality of itself
+#                                                          and with `wrap` behind it the add or sub goes round, as walk.scm says
 #   (in READY STRUCT)         A has the struct STRUCT, not `arena`: its fields are "STRUCT_FIELD", and `here`, `name` and `out` are not for it
 # and CHANGES is (out K SPAN ..), K octets of O, `pos` and the spans (B F T); (span B F T); (spans SPAN ..); (none); or (still), where the memory at the end is `M` itself. ENDS has what is known at the end besides `blm_same`:
 #   (load B C TEXT), or (low C N TEXT LEMMA NATS): the N octets C behind O are those of TEXT, by LEMMA from the numbers NATS, or #false if TEXT is the word
@@ -132,7 +133,7 @@
 					(list 'facts
 						(append
 							(map (λ (i) (list (list 'add (list 'at 'A (field "places")) (list 'lin 0 (list 16 (arg i 1)))) (list 'at (arg i 2) 0) (proof-of i))) (of 'name))
-							(map (λ (i) (list (arg i 1) (arg i 2) (proof-of i))) (of 'fact))
+							(map (λ (i) (append (list (arg i 1) (arg i 2) (proof-of i)) (drop (cdr i) 4))) (of 'fact))
 							(map (λ (i) (list (cadr i) (caddr i) same)) (filter (λ (i) (and (eq? (car i) 'fact) (null? (cdddr i)))) items))))
 					(list 'octets (map (λ (e) (list 'O (cadr e) (caddr e))) (filter (λ (e) (eq? (car e) 'low)) ends)))
 					(list 'keep (map (λ (e) (list (cadr e) (offset-of (caddr e)))) (filter (λ (e) (eq? (car e) 'load)) ends))))))

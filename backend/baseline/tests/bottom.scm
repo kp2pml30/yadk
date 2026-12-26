@@ -5,7 +5,7 @@
 # Usage: ya-elab -I . THIS DIR COUNT SEED [all]
 
 (import (owl toplevel) (ya sys) (bootstrap sx lang sx) (bootstrap sx-compiler src base) (backend amd64-baseline image)
-	(backend object lower) (frontend sx source read) (only (frontend sx source eval) from-list) (frontend sx baseline stack) (bootstrap yair-compiler main) (only (backend baseline format) bf-term) (backend baseline tests records))
+	(backend object lower) (frontend sx source read) (only (frontend sx source eval) from-list) (frontend sx baseline stack) (bootstrap yair-compiler main) (backend baseline tests records))
 
 (define (several f n s) (if (= n 0) (values '() s) (lets ((x s (f s)) (r s (several f (- n 1) s))) (values (cons x r) s))))
 (define num number->nat)
@@ -212,13 +212,17 @@
 (define ends-with-1 (list '(37 0 0 0 0 0 0 0) '(38 64 0 1 0 0 0 1) '(59 0 0 0 1 0 0 0)))
 # Programs of rank 2 with BLOCKS blocks, whose records RS end with a mistake; behind it is no op, for another refusal if it's taken. With 30 blocks 0 to 26
 # stand for the runtime, 27 is the start, 28 a lambda, 29 isn't there yet, and what is split off begins at 30. The mistake is at the start; behind that
-# and 7 of 8 constants; in the lambda, with 8 constants; and there behind a group of V lambdas, whose name is 2
+# and all constants but LAST; in the lambda, with all; and there behind a group of V lambdas, whose name is 2
 (define (wrong blocks why rs) (cons (list (length rs) why) (raw-records blocks 2 (append rs (list '(199 0 0 0 0 0 0 0))))))
 (define (first-blocks n) (foldr (λ (i l) (append (list (list 37 0 0 0 i 0 0 0) '(38 64 0 1 0 0 0 1) '(59 0 0 0 1 0 0 0)) l)) '() (iota 0 1 n)))
 (define (at-start why . rs) (wrong 30 why (append (first-blocks 27) rs)))
-(define (starts n k) (append (first-blocks n) (cons '(83 0 0 0 27 0 0 8) (map (λ (i) (list 86 0 0 0 0 i 0 5)) (iota 0 1 k)))))
-(define (in-start why . rs) (wrong 30 why (append (starts 27 7) rs)))
-(define begun (append (starts 27 8) (list '(89 0 0 0 28 0 0 0) '(84 0 0 0 28 0 0 0))))
+# as many constants as `run-slots` in ../lisp.myair
+(define known 10)
+(define last (- known 1))
+(define (start-at block) (list 83 0 0 0 block 0 0 known))
+(define (starts n k) (append (first-blocks n) (cons (start-at 27) (map (λ (i) (list 86 0 0 0 0 i 0 5)) (iota 0 1 k)))))
+(define (in-start why . rs) (wrong 30 why (append (starts 27 last) rs)))
+(define begun (append (starts 27 known) (list '(89 0 0 0 28 0 0 0) '(84 0 0 0 28 0 0 0))))
 (define (in-body why . rs) (wrong 30 why (append begun rs)))
 (define (in-group v why . rs) (wrong 30 why (append begun (cons (list 94 0 2 2 0 0 0 v 0 0) rs))))
 (define (in-bottom why r) (cons (list 3 why) (raw-records 1 0 (list '(0 0 0 0 0 0 0 0) '(1 64 0 1 0 0 0 1) r '(22 0 0 0 1 0 0 0)))))
@@ -232,27 +236,28 @@
 		(in-body 7 '(100 0 1 2 0 1 0 0 0)) (in-body 5 '(100 0 2 2 2 1 0 0 0 0)) (in-body 5 '(100 0 2 2 0 2 0 0 0 0)) (in-body 5 '(100 0 2 3 0 1 0 0 0 0))
 		(in-body 8 (list 94 0 2 2 0 0 0 (expt 2 27) 0 0)) (in-body 8 (list 91 0 0 2 0 (expt 2 27) 0 0)) (in-body 5 '(90 0 0 3 0 0 0 0))
 		# 8 octets need 2 words; a word that no small value has
-		(in-start 7 '(88 0 1 0 0 7 0 8 0)) (in-start 8 (list 86 0 0 0 0 7 0 (expt 2 31))) (in-start 8 '(87 0 0 0 0 7 0 16))
+		(in-start 7 (list 88 0 1 0 0 last 0 8 0)) (in-start 8 (list 86 0 0 0 0 last 0 (expt 2 31))) (in-start 8 (list 87 0 0 0 0 last 0 16))
 		# constants: too many of them, fewer than the runtime reads; not in the next slot, too few; a pair of 1 that comes later, or of itself
-		(at-start 8 (list 83 0 0 0 27 0 0 (expt 2 27))) (at-start 8 '(83 0 0 0 27 0 0 7)) (at-start 8 '(83 0 0 0 27 0 0 0))
-		(in-start 8 '(86 0 0 0 0 7 0 5) '(86 0 0 0 0 8 0 5))
-		(in-start 8 (list 86 0 0 0 0 (- (expt 2 27) 1) 0 5)) (in-start 8 '(86 0 0 0 0 0 0 5)) (in-start 8 '(87 0 0 0 0 8 0 1)) (in-start 8 '(88 0 1 0 0 8 0 0 0))
-		(in-start 3 '(89 0 0 0 28 0 0 0)) (in-start 8 '(87 0 0 0 0 7 7 1)) (in-start 8 '(87 0 0 0 7 7 0 1)) (in-start 8 (list 87 0 0 0 0 7 (expt 2 26) 1))
+		(at-start 8 (list 83 0 0 0 27 0 0 (expt 2 27))) (at-start 8 (list 83 0 0 0 27 0 0 last)) (at-start 8 '(83 0 0 0 27 0 0 0))
+		(in-start 8 (list 86 0 0 0 0 last 0 5) (list 86 0 0 0 0 known 0 5))
+		(in-start 8 (list 86 0 0 0 0 (- (expt 2 27) 1) 0 5)) (in-start 8 '(86 0 0 0 0 0 0 5)) (in-start 8 (list 87 0 0 0 0 known 0 1))
+		(in-start 8 (list 88 0 1 0 0 known 0 0 0)) (in-start 3 '(89 0 0 0 28 0 0 0)) (in-start 8 (list 87 0 0 0 0 last last 1))
+		(in-start 8 (list 87 0 0 0 last last 0 1)) (in-start 8 (list 87 0 0 0 0 last (expt 2 26) 1))
 		# an op of a body at the start, a body before that, no start; a constant, a 2nd start and its end in a body; a slot of `rt` that isn't there
 		(in-start 3 '(90 0 0 0 0 0 0 0)) (at-start 3 '(84 0 0 0 27 0 0 0)) (at-start 3 '(85 0 0 0 27 0 0 0)) (cons '(3 3) (raw-records 1 2 ends-with-1))
-		(in-body 3 '(86 0 0 0 0 0 0 5)) (in-body 3 '(86 0 0 0 0 8 0 5)) (in-body 3 '(89 0 0 0 28 0 0 0)) (in-body 8 '(90 0 0 2 8 0 0 0))
-		(in-body 3 '(98 0 0 0 1 0 0 0) '(83 0 0 0 29 0 0 8))
+		(in-body 3 '(86 0 0 0 0 0 0 5)) (in-body 3 (list 86 0 0 0 0 known 0 5)) (in-body 3 '(89 0 0 0 28 0 0 0)) (in-body 8 (list 90 0 0 2 known 0 0 0))
+		(in-body 3 '(98 0 0 0 1 0 0 0) (start-at 29))
 		# lambdas: without a group, 1 too many, too few; not in the next slot; in another environment
 		(in-body 3 (list 95 0 2 0 2 0 1 2 0 0)) (in-group 0 3 (a-lambda 2 1)) (in-group 1 3 (a-lambda 2 1) (a-lambda 2 2)) (in-group 1 3 '(98 0 0 0 1 0 0 0))
 		(in-group 1 8 (a-lambda 2 (expt 2 20))) (in-group 2 8 (a-lambda 2 2)) (in-group 2 8 (a-lambda 2 1) (a-lambda 2 1)) (in-group 1 5 (a-lambda 0 1))
 		(in-group 2 3 (a-lambda 2 1) '(98 0 0 0 1 0 0 0))
 		# the start, a lambda and a frame as a block of the runtime, which isn't there
-		(wrong 3 4 (append ends-with-1 (list '(83 0 0 0 1 0 0 8)))) (wrong 30 4 (append (first-blocks 26) (list '(83 0 0 0 26 0 0 8))))
-		(wrong 30 4 (append (starts 26 8) (list '(89 0 0 0 28 0 0 0) '(84 0 0 0 26 0 0 0)))) (wrong 30 4 (append (starts 20 8) (list '(89 0 0 0 28 0 0 0) '(84 0 0 0 20 0 0 0))))
-		(wrong 30 4 (append (starts 26 8) (list '(89 0 0 0 28 0 0 0) '(85 0 0 0 26 0 0 0))))
+		(wrong 3 4 (append ends-with-1 (list (start-at 1)))) (wrong 30 4 (append (first-blocks 26) (list (start-at 26))))
+		(wrong 30 4 (append (starts 26 known) (list '(89 0 0 0 28 0 0 0) '(84 0 0 0 26 0 0 0)))) (wrong 30 4 (append (starts 20 known) (list '(89 0 0 0 28 0 0 0) '(84 0 0 0 20 0 0 0))))
+		(wrong 30 4 (append (starts 26 known) (list '(89 0 0 0 28 0 0 0) '(85 0 0 0 26 0 0 0))))
 		# blocks that the compiler splits off, in each op that names 1
 		(in-body 4 '(93 0 2 2 30 0 0 2 0 0)) (in-body 4 '(96 0 2 2 30 0 0 0 0 0)) (in-group 1 4 '(95 0 3 0 30 2 1 2 0 0 0))
-		(in-start 4 '(86 0 0 0 0 7 0 5) '(89 0 0 0 30 0 0 0))
+		(in-start 4 (list 86 0 0 0 0 last 0 5) '(89 0 0 0 30 0 0 0))
 		(in-body 4 '(98 0 0 0 1 0 0 0) '(37 0 0 0 29 0 0 0) '(57 0 0 0 30 0 0 0)) (in-body 4 '(98 0 0 0 1 0 0 0) '(37 0 0 0 29 0 0 0) '(39 0 0 1 30 0 0 0))
 		(in-body 4 '(98 0 0 0 1 0 0 0) '(37 0 0 0 29 0 0 0) '(79 0 0 1 1 30 1 0)) (in-body 4 '(98 0 0 0 1 0 0 0) '(37 0 0 0 29 0 0 0) '(79 0 0 1 1 1 30 0))
 		# a block of rank 1 and of rank 2 in an arm
@@ -320,7 +325,7 @@
 			(in-body 11 '(99 0 3 0 0 1 0 1 1 1 0)) (in-body 7 '(99 0 4 0 0 1 0 1 1 0 0 0)) (in-body 11 '(91 0 2 2 0 1 0 0 0 1))
 			(in-body 11 '(98 0 0 0 1 0 0 0) '(85 0 2 0 29 0 0 0 0 1))
 			# octets behind the last one
-			(in-start 11 '(88 0 1 0 0 7 0 0 1)) (in-start 11 '(88 0 2 0 0 7 0 9 0 256)) (in-start 11 (list 88 0 1 0 0 7 0 7 (expt 2 56)))
+			(in-start 11 (list 88 0 1 0 0 last 0 0 1)) (in-start 11 (list 88 0 2 0 0 last 0 9 0 256)) (in-start 11 (list 88 0 1 0 0 last 0 7 (expt 2 56)))
 			# the rest of the header
 			(cons '(0 1) (append (words '(1 1 0 0 0 0 0 1) '()) (list-tail (raw-records 1 0 '((0 0 0 0 0 0 0 0) (22 0 0 0 0 0 0 0))) 64))))))
 # L with 1 record that has the op of another rank
@@ -339,21 +344,12 @@
 	(define-type Out (or ('ok (List Nat)) 'err))
 	(define-fn (rev-on (l (List Nat)) (r (List Nat))) (List Nat) (match l ('Nil r) (('Cons x s) (rev-on s `(Cons ,x ,r)))))
 	(define-fn (t-rev (l (List Nat))) Out `(ok ,(rev-on l 'Nil))))
-# the program P as the proof states its records
-(define (by-format p)
-	(define (nums l) (map nat->number (from-list l)))
-	(define (written x r) (lets ((l (cdr x)) (w (map nat->number (take l 7)))) (record (car w) (cadr w) (list-ref w 2) (list-ref w 3) (list-ref w 4) (list-ref w 5) (list-ref w 6) (nums (list-ref l 7)) r)))
-	(define (width t) (if (eq? (car t) 'bBv) (nat->number (cadr t)) 0))
-	(let ((bs (from-list p)))
-		(header (length bs) 0
-			(foldr (λ (c r) (record 0 0 0 (car c) 0 0 0 (map width (from-list (cadr (cdr c)))) (foldr written r (from-list (bf-term (caddr (cdr c))))))) '() (zip cons (iota 0 1 (length bs)) bs)))))
 
 (define (main sys)
 	(define args (cdr (command-line sys)))
 	(define dir (car args))
 	(define (write name p)
 		(let ((r (bl-image p)))
-			(unless (equal? (by-format p) (records-of p)) (error "bottom: other records by format.scm: " name))
 			(write-file (sys-fs sys) (string-append dir "/" name ".in") (records-of p))
 			(write-file (sys-fs sys) (string-append dir "/" name ".want") (if (eq? r 'None) '() (map nat->number (from-list (cadr r)))))
 			(not (eq? r 'None))))

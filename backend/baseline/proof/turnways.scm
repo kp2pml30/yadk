@@ -3,7 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(only (frontend sx baseline proof blocks) number-text)
-		(only (backend baseline proof common) cells field leads-goal ok-goal)
+		(only (backend baseline proof common) cells field saved leads-goal ok-goal)
 		(only (backend baseline proof ways) way way-go sum-text)
 		(only (backend baseline proof operandways) place-items other-items cell-low cell-nats)
 		(prefix (only (backend baseline proof aluways) F) backend/baseline/proof/aluways:))
@@ -45,9 +45,9 @@
 		(define head-item '((below Hd 12)))
 		(define take-first
 			(list "blw_take" "take" (append (append register '((below Y 4096))) (entry-items head-item 'Y)) '((at A 0)) '() (within "take")
-				`((load A "evict-frame" (word "take+13")) (load A 11064 ,(entry-value 'Y))) (ok-goal "evict" (list "A" (entry-text 'Y)))))
+				`((load A "evict-frame" (word "take+13")) (load A ,(saved "evict" 1) ,(entry-value 'Y))) (ok-goal "evict" (list "A" (entry-text 'Y)))))
 		(define take-back
-			(list "blw_takeBack" "take+13" (append (append register '((below Y 4096))) (list (list 'load 'A 11064 (entry-value 'Y)) (frame "take"))) '((at A 0)) '() (within "take") '()
+			(list "blw_takeBack" "take+13" (append (append register '((below Y 4096))) (list (list 'load 'A (saved "evict" 1) (entry-value 'Y)) (frame "take"))) '((at A 0)) '() (within "take") '()
 				(leads-goal (list "A" reg-text))))
 
 		# --given: the entry gets the name X, of Tn bits, whose place is at Q; the next one is the first, behind the last one the entry 0

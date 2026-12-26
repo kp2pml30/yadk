@@ -18,7 +18,7 @@
 			(str "((lz_mayFail W " s " /\\ lz_world U Y C L " h " " m " " z ") /\\ skv_is " e " u1 (pr yo_any " z ")) -> lz_goes U I T P Y C L " h " " m " " e " J " s))
 		(def F lz_refuses ((U I T P Y C L W J class) (dummy s h m z e set)) wff (str "A. s A. h A. m A. z A. e (" (refused "s" "h" "m" "z" "e") ")"))
 		(def F lz_ready ((U I T P Y C L W class) (dummy s set)) wff
-			(str "(lz_quiet T W /\\ lz_hasRuntime P) /\\ (A. s (lz_mayStop W s -> lz_stops U I T P Y C L s) /\\ "
+			(str "((lz_quiet T W /\\ lz_hasRuntime P) /\\ lz_truthsOf L) /\\ (A. s (lz_mayStop W s -> lz_stops U I T P Y C L s) /\\ "
 				"(lz_refuses U I T P Y C L W lzb_51 /\\ lz_refuses U I T P Y C L W lzb_52))"))
 		(define (allowed v) (str "pr S (pr mz (lm_rt (lm_one " v ") E)) e. W /\\ lz_mayStop W (lm_rt (lm_one " v ") E)"))
 		(def F lz_asks ((W S E R class) (dummy v set)) wff
@@ -31,8 +31,10 @@
 		(define given-back (pS (num 1) (pS (num 2) 'hV (num 0) (num 0)) 'hE))
 		(define stops-all "A. s (lz_mayStop W s -> lz_stops U I T P Y C L s)")
 		(define errors "(lz_refuses U I T P Y C L W lzb_51 /\\ lz_refuses U I T P Y C L W lzb_52)")
-		(theorem F lzReadyE ((U I T P Y C L W class) (bound s set)) (str ready " -> (lz_quiet T W /\\ lz_hasRuntime P) /\\ (" stops-all " /\\ " errors ")") 'Lid)
-		(theorem F pub lz_readyHas ((U I T P Y C L W class)) (str ready " -> lz_quiet T W /\\ lz_hasRuntime P") (named '(Lsyl anl (!! lzReadyE q1))))
+		(theorem F lzReadyE ((U I T P Y C L W class) (bound s set)) (str ready " -> ((lz_quiet T W /\\ lz_hasRuntime P) /\\ lz_truthsOf L) /\\ (" stops-all " /\\ " errors ")") 'Lid)
+		(theorem F pub lz_readyHas ((U I T P Y C L W class)) (str ready " -> lz_quiet T W /\\ lz_hasRuntime P") (named (fst (fst '(!! lzReadyE q1)))))
+		(theorem F pub lz_readyTruths ((U I T P Y C L W class)) (str ready " -> lz_hasRuntime P /\\ lz_truthsOf L")
+			(named `(iand (Lsyl anr lz_readyHas) ,(snd (fst '(!! lzReadyE q1))))))
 		(theorem F lzReadyErrors ((U I T P Y C L W class)) (str ready " -> " errors) (named (snd (snd '(!! lzReadyE q1)))))
 
 		# -- The values

@@ -1,6 +1,6 @@
 import "relate.mm0";
 import "spell.mm0";
 --| The run goes on at the word `W` with the results `Rs`, from any state with room for `Q` octets, the instructions `X` to come and the places `U`, that
---| differs from `M` only by the emission of octets and by frames before `F`
-def blr_back (J V M A B C O S G Q H U D E X Ls T F P L R W Rs N: class) (b: set) (.m .i: set): wff =
-  $ A. m A. i ((bls_core J V m A B C O S G i Q H U D E X Ls T /\ blm_same (bls_emits A O S F) M m) -> blp_leads P L R W m Rs b N) $;
+--| differs from `M` only by the emission of octets and by frames before `F`, and has no less than the `I` octets of `M`
+def blr_back (J V M A B C O S G I Q H U D E X Ls T F P L R W Rs N: class) (b: set) (.m .i: set): wff =
+  $ A. m A. i ((bls_core J V m A B C O S G i Q H U D E X Ls T /\ (blm_same (bls_emits A O S F) M m /\ ~ paLT i I)) -> blp_leads P L R W m Rs b N) $;
