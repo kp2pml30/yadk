@@ -206,11 +206,11 @@
 		(define body-word '(("body" "last-block")))
 		(def F blr_bodyStays ((M N A class) (dummy x set)) wff (str "A. x (" body-stays ")"))
 		(theorem F blr_bodyAll ((M N A class) (bound x set)) (str "blr_bodyStays M N A -> A. x (" body-stays ")") 'Lid)
-		(theorem F pub blr_bodyFar ((M N A B C O S Sx class) (bound x y set))
+		(theorem F pub blr_bodyFar ((M N A B C O S Sx class))
 			(str #"bls_order A B C O S /\ (blm_far Sx " (region-text body-word) #" /\ blm_same Sx M N) -> blr_bodyStays M N A")
 			(named `(!! iald x (Lsyl (!! blt_loadStays y blm_addSet) (iand anrr (iand (Lsyl blr_fieldNat (iand (Lsyl bls_natA anl) (La1i ,(bkM-nat (field "body")))))
 				,(region-far-word 'anl "body" 'anrl body-word)))))))
-		(theorem F pub blr_bodyThen ((M N O A class) (bound x set)) #"blr_bodyStays M N A /\ blr_bodyStays N O A -> blr_bodyStays M O A"
+		(theorem F pub blr_bodyThen ((M N O A class)) #"blr_bodyStays M N A /\ blr_bodyStays N O A -> blr_bodyStays M O A"
 			(let ((of (λ (p) `(Lsyl (!! eal x) (Lsyl (!! blr_bodyAll x) ,p))))) (named `(!! iald x (exp (Lmpd (Lmpd anr ,(of 'anll)) ,(of 'anlr)))))))
 		(def F blr_remains ((A B S Z Eh Y M N class)) wff #"blr_kept A B S Z Eh Y M N /\ blr_bodyStays M N A")
 		(def F blr_outer ((M A S E X class) (dummy l set)) wff
