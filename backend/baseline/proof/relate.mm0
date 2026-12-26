@@ -1,6 +1,6 @@
 import "texts.mm0";
 import "ring.mm0";
-import "spans.mm0";
+import "links.mm0";
 --| The parts of the `S` octets at `A` in their order: the struct, the blocks, the open branches from `B` on, the log from `C` on, the output from `O` on
 def bls_order (A B C O S: class): wff = $ ((pNat A /\ pNat B) /\ (pNat C /\ (pNat O /\ pNat S))) /\
   ((~ paLT B (pAdd A blc_size_arena) /\ ~ paLT C B) /\ (~ paLT O C /\ ~ paLT (pAdd A S) O)) $;

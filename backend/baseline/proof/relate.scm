@@ -12,13 +12,13 @@
 		(backend baseline proof regions)
 		(prefix (only (backend baseline proof texts) F) backend/baseline/proof/texts:)
 		(prefix (only (backend baseline proof ring) F) backend/baseline/proof/ring:)
-		(prefix (only (backend baseline proof spans) F) backend/baseline/proof/spans:))
+		(prefix (only (backend baseline proof links) F) backend/baseline/proof/links:))
 	(export F core-of writes marks logs tables in-struct)
 	(begin
 		(define F (unit "backend/baseline/proof/relate"))
 		(import-unit F backend/baseline/proof/texts:F)
 		(import-unit F backend/baseline/proof/ring:F)
-		(import-unit F backend/baseline/proof/spans:F)
+		(import-unit F backend/baseline/proof/links:F)
 		(define str string-append)
 		(define (on . steps) (apply pth (cons 'Lid steps)))
 		(define same '(La1i mEqId))
@@ -52,18 +52,8 @@
 		(theorem F bls_upOut ((A B C O S class)) (str order " -> ~ paLT (pAdd A S) O") (on 'anr 'anr 'anr))
 		(theorem F bls_upAll ((A B C O S class)) (sized (str open-order " -> ~ paLT (pAdd A S) C")) (proof (by lia :cert ((2 1) (3 1)))))
 		(theorem F bls_upOpens ((A B C O S class)) (sized (str open-order " -> ~ paLT (pAdd A S) B")) (proof (by lia :cert ((1 1) (2 1) (3 1)))))
-		(theorem F blr_fieldNat ((A K class)) #"pNat A /\ pNat K -> pNat (pAdd A K)" '(imp pAddNat))
 
 		# --Spans within spans
-		(define F (congr-lemmas F '((blm_span 2 #f))))
-		(theorem F blm_underEnds ((X Y V W class)) #"((pNat X /\ pNat Y) /\ (pNat V /\ pNat W)) /\ (~ paLT X V /\ ~ paLT W Y) -> blm_under X Y (blm_span V W)"
-			(let ((v `(Lsyl blm_natIs ,(on 'anl 'anr 'anl))) (w `(Lsyl blm_natIs ,(on 'anl 'anr 'anr))))
-				`(mpbid ,(congr 'congr_blm_under same same (congr 'congr_blm_span v w))
-					(Lsyl (blm_underSpan (blm_setSet) (blm_setSet)) (iand (iand ,(on 'anl 'anl) (iand (mpbird (Lsyl bNatCong ,v) ,(on 'anl 'anr 'anl)) (mpbird (Lsyl bNatCong ,w) ,(on 'anl 'anr 'anr))))
-						(iand (mpbird (noteqd (Lsyl ordLtCongR ,v)) ,(on 'anr 'anl)) (mpbird (noteqd ,(congr 'congr_paLT w same)) ,(on 'anr 'anr))))))))
-		(theorem F blr_wordEnd ((A C E class)) #"(pNat A /\ pNat C) /\ pAdd C u8 = E -> pAdd A E = pAdd (pAdd A C) u8" (proof (by lia :cert ((0 -1)))))
-		(theorem F blm_underWord ((A C E T class) (h "pAdd C u8 = E")) #"(pNat A /\ pNat C) /\ blm_under (pAdd A C) (pAdd A E) T -> blm_under (pAdd A C) (pAdd (pAdd A C) u8) T"
-			`(mpbid ,(congr 'congr_blm_under same '(Lsyl blr_wordEnd (iand anl (La1i h))) same) anr))
 		(theorem F blm_underLess ((X Y S T class)) #"blm_under X Y S /\ blm_less S T -> blm_under X Y T"
 			(let* ((a (λ (p) `(Lsyl ,p anl))) (up2 (λ (p) `(Lsyl ,p anll))) (in (λ (p) `(Lsyl ,p anr)))
 					(first (a (on 'anr 'anr))) (second (on 'anr 'anr)))
