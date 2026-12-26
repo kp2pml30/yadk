@@ -12,6 +12,7 @@
 		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
 		(only (backend baseline proof walk) add-theorem)
 		(only (backend baseline proof ways) way-steps sum-text below-word)
+		(only (backend baseline proof common) field)
 		(only (backend baseline proof relate) core-of)
 		(only (backend baseline proof calls) given-of)
 		(only (backend baseline proof links) name-at)
@@ -22,7 +23,7 @@
 		(prefix (only (backend baseline proof fetches) F) backend/baseline/proof/fetches:)
 		(prefix (only (backend baseline proof turncalls) F) backend/baseline/proof/turncalls:)
 		(prefix (only (backend baseline proof turnways) F) backend/baseline/proof/turnways:))
-	(export F evict-contract entry-is entry-nat)
+	(export F evict-contract evict-quiet entry-is entry-nat)
 	(begin
 		(define F (unit "backend/baseline/proof/evicts"))
 		(import-unit F backend/baseline/proof/fetches:F)
@@ -31,6 +32,30 @@
 		(define str string-append)
 		(define (on . steps) (apply pth (cons 'Lid steps)))
 		(define same '(La1i mEqId))
+
+		# --What a procedure may write that leaves alone the ring and `spare`, and where the run goes on behind it
+		(define order "bls_order A B C O S")
+		(def F blr_quiet ((A C O S F class)) class "blm_and (bls_emits A O S F) (bls_marks A C O F)")
+		(theorem F blr_emitsQuiet ((A B C O S F K class) (hF "pNat F") (hK "pNat K") (hL "~ paLT K F")) (str order " -> blm_less (bls_emits A O S F) (blr_quiet A C O S K)") '(Lsyl blm_lessLeft (bls_emitsMore hF hK hL)))
+		(theorem F blr_marksQuiet ((A B C O S F K class) (hF "pNat F") (hK "pNat K") (hL "~ paLT K F")) (str order " -> blm_less (bls_marks A C O F) (blr_quiet A C O S K)") '(Lsyl blm_lessRight (bls_marksMore hF hK hL)))
+		(theorem F blr_quietMore ((A B C O S F K class) (hF "pNat F") (hK "pNat K") (hL "~ paLT K F")) (str order " -> blm_less (blr_quiet A C O S F) (blr_quiet A C O S K)")
+			'(Lsyl blm_lessAnd (iand (blr_emitsQuiet hF hK hL) (blr_marksQuiet hF hK hL))))
+		(theorem F blr_quietTurns ((A B C O S F K class) (hF "pNat F") (hK "pNat K") (hL "~ paLT K F")) (str order " -> blm_less (blr_quiet A C O S F) (bls_turns A C O S K)")
+			'(Lsyl blm_lessAnd (iand (bls_emitsTurns hF hK hL) (bls_marksTurns hF hK hL))))
+		(define (goes-to name) (str name " J V M A B C O S G I Q H U D E X Ls T Fr P L R W Rs N Wo Zo Fo Rl Qu Hw b"))
+		(define (at-place i region)
+			(str "((bls_core J V m A B C O S G " i #" Q H U D E X Ls T /\ bls_more Wo m A B C O Zo Fo Rl Qu Hw) /\ (blm_same (" region #" A C O S Fr) M m /\ ~ paLT " i " I))"))
+		(def F blr_quietly ((J V M A B C O S G I Q H U D E X Ls T Fr P L R W Rs N Wo Zo Fo Rl Qu Hw class) (b set) (dummy m i set)) wff (str "A. m A. i (" (at-place "i" "blr_quiet") " -> blp_leads P L R W m Rs b N)"))
+		(theorem F blr_quietTo ((J V M A B C O S G I Ij Q H U D E X Ls T Fr P L R W Rs N Wo Zo Fo Rl Qu Hw class) (b set) (bound m i set))
+			(str (goes-to "blr_quietly") #" /\ " (at-place "Ij" "blr_quiet") " -> blp_leads P L R W m Rs b N")
+			`(!! opsUseNat i ,(core-of (on 'anr 'anl 'anl) 'nat-i) (Lmpd
+				(iand (iand (mpbird ,(apply congr (cons 'congr_bls_core (map (λ (i) (if (= i 9) '(Lsyl anr anr) same)) (iota 0 1 18)))) ,(on 'anl 'anr 'anl 'anl)) ,(on 'anl 'anr 'anl 'anr))
+					(iand ,(on 'anl 'anr 'anr 'anl) (mpbird (noteqd ,(congr 'congr_paLT '(Lsyl anr anr) same)) ,(on 'anl 'anr 'anr 'anr))))
+				(Lsyl (!! eal i) (Lsyl (!! eal m) ,(on 'anl 'anl))))))
+		(theorem F blr_turnQuiet ((J V M A B C O S G I Q H U D E X Ls T Fr P L R W Rs N Wo Zo Fo Rl Qu Hw class) (b set) (bound m i set) (hF "pNat Fr")) (str order #" /\ " (goes-to "blr_turn") " -> " (goes-to "blr_quietly"))
+			(named `(!! iald m (!! iald i (exp (Lmpd
+				(iand ,(on 'anr 'anl) (iand (Lsyl blm_sameLess (iand (Lsyl (blr_quietTurns hF hF (ordIrrefl hF)) ,(on 'anl 'anl)) ,(on 'anr 'anr 'anl))) ,(on 'anr 'anr 'anr)))
+				(Lsyl (!! eal i) (Lsyl (!! eal m) ,(on 'anl 'anr)))))))))
 
 		# --Whether the name is still in the register
 		(define (head-not c) `(mtbird (Lsyl Teqeq1 (La1i sx_headNode)) (La1i ,(sx-sym-ne c 'pReg))))
@@ -81,7 +106,7 @@
 		(define evict-text "(bl_spill U Rg Y X)")
 		(define (evict-case F kind chain)
 			(define c (assoc kind kinds))
-			(add-turn F (str "blr_evict_" kind) (append '(Y Rg Qu) (caddr c)) "evict" evict-args 8 evict-text "Qu" evict-to 1 '("A") (str "(" base #") /\ (" (cadr c) ")") evict-most evict-used
+			(add-quiet F (str "blr_evict_" kind) (append '(Y Rg Qu) (caddr c)) "evict" evict-args 8 evict-text "Qu" evict-to 1 '("A") (str "(" base #") /\ (" (cadr c) ")") evict-most evict-used
 				(list (λ (pre) (entry-nat (pth pre 'anl 'anr) (pth pre 'anl 'anl 'anl 'anl)))) (list #false (λ (pre) (entry-is (pth pre 'anl 'anr) (pth pre 'anl 'anl 'anl 'anl)))) chain))
 		(define (types-of st) `(iand (iand ,(core-of (has st 'core) 'places-type) (Lsyl anl ,(num-of st))) ,(nat-of st)))
 		(define (as-parts num p) `(mpbid ,(congr 'congr_mem_raw_loadRel same same same (reg-is num)) ,p))
@@ -154,7 +179,12 @@
 		(define by-reg
 			`(Lmpd (Lsyl blr_awayOr anl) (eord (exp ,(use "away" 'anr)) (exp ,(use "own" 'anr)))))
 		(define F (let ((all (turn-binders '(Y Rg Qu)(+ evict-used 8))))
-			(add-theorem F 'blr_evict all (turn-text "evict" evict-args 8 evict-text "Qu" evict-to 1 evict-most '("A") base)
+			(add-theorem F 'blr_evictQuiet all (turn-text-as "blr_quietly" "evict" evict-args 8 evict-text "Qu" evict-to 1 evict-most '("A") base)
 				`(Lmpd (Lsyl (!! blr_kindsAny ,@names) (iand ,(core-of (given-of 'core) 'places) ,(on 'anr 'anr 'anl)))
 					(eord (eord (eord ,(some 2 by-reg) ,(some 2 (plain "cell"))) (eord ,(some 2 (plain "const")) ,(some 3 (plain "other")))) ,(some 2 (plain "label")))))))
+		(define evict-quiet (cons 'blr_evictQuiet (cdr evict-contract)))
+		(define F (let ((back (given-of 'back)) (names (take pool (+ evict-used 8))))
+			(add-theorem F 'blr_evict (turn-binders '(Y Rg Qu) (+ evict-used 8)) (turn-text "evict" evict-args 8 evict-text "Qu" evict-to 1 evict-most '("A") base)
+				`(Lsyl (!! blr_evictQuiet ,@names hM hA hB hC hO hG hZ) (iand (iand (iand ,(on 'anl 'anl 'anl)
+					(Lsyl (!! blr_turnQuiet ,(car names) ,(cadr names) ,(bkM-nat (field "evict-frame"))) (iand ,(core-of (given-of 'core) 'order) ,back))) ,(on 'anl 'anr)) anr)))))
 ))

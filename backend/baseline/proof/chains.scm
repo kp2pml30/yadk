@@ -26,8 +26,8 @@
 		(only (backend baseline proof assigns) assign-steps)
 		(only (backend baseline proof calls) call-text given-of core-text)
 		(only (backend baseline proof links) args-text with-results pool set-all has word-at name-at words-behind area-behind joined via link passing returned known with-extra exchange add-linked))
-	(export via-way via-emission via-call via-store via-assign via-turn passing returned retext replace requeue known with-extra word-at finish has order-of add-chain add-turn chain-binders turn-binders
-		turn-text turn-given pool start add-by less split rest-nat contract-frame bound)
+	(export via-way via-emission via-call via-store via-assign via-turn passing returned retext replace requeue known with-extra word-at finish has order-of add-chain add-turn add-quiet chain-binders turn-binders
+		turn-text turn-text-as turn-given pool start start-turn quiet-far add-by less split rest-nat contract-frame bound)
 	(begin
 		(define str string-append)
 		(define sets '(hA hB hC hO hG))
@@ -47,6 +47,12 @@
 		(define (start-turn own-name room left)
 			(set-all (start own-name room) 'more (turn-given 'more) 'nat-r (turn-given 'nat-r) 'pre (turn-given 'pre) 'left left))
 		(define (less lemma f to) `(,lemma ,(bkM-nat f) ,(bkM-nat to) ,(le f to)))
+		# a quiet procedure writes neither the ring nor `spare`: from the lemma for `bls_turns` that for `blr_quiet`, and `blm_far` of that and T
+		(define (quiet? st) (let ((p (assq 'quiet st))) (and p (cdr p))))
+		(define (by-region st lemma)
+			(if (quiet? st) (cdr (assq lemma '((bls_emitsTurns . blr_emitsQuiet) (bls_marksTurns . blr_marksQuiet) (bls_turnsMore . blr_quietMore) (blr_turnTo . blr_quietTo)))) lemma))
+		(define (quiet-far p f t)
+			`(Lsyl blm_farAnd (iand ,(region-far p (list '("pos" "out-end") (list "head-frame" f) '(O End)) t) ,(region-far p (cons (list "head-frame" f) marks) t))))
 		# that there are no less octets than at the start, behind a step from IN to CORE where MORE says so, or is #false as none are written
 		(define (onward in core more)
 			(cond ((not more) (has in 'ahead)) ((not (has in 'ahead)) more)
@@ -56,7 +62,7 @@
 			(if (not (has in 'more)) after
 				(let ((ord (order-of in)) (own (has in 'own)))
 					(define (to lemma f k) `(Lsyl blm_sameLess (iand (Lsyl ,(less lemma f k) ,ord) ,step)))
-					(set-all after 'more `(Lsyl (bls_moreStays hZ) (iand (iand ,ord ,(to 'bls_emitsMore own frames-end)) ,(has in 'more))) 'same (joined in (to 'bls_emitsTurns own own))))))
+					(set-all after 'more `(Lsyl (bls_moreStays hZ) (iand (iand ,ord ,(to 'bls_emitsMore own frames-end)) ,(has in 'more))) 'same (joined in (to (by-region in 'bls_emitsTurns) own own))))))
 		# behind a step from IN to the memory HERE, a name, that gives CORE. STEP is `blm_same` for the area, and OWN-STEP for the caller; FIRST is that of what FAR proves apart
 		# from the words from F on, before which none stays
 		(define (behind st in here f core step own-step first far grows)
@@ -140,7 +146,7 @@
 			(let ((f (field "assign-frame")) (step '(Lsyl anr anr)))
 				(link assign-steps 14
 					(λ (st) (λ (in)
-						(set-all (taken (behind st in (name-at st 0) f the-core step `(Lsyl blm_sameLess (iand (Lsyl ,(less 'bls_marksTurns f (has st 'own)) ,(order-of in)) ,step)) step
+						(set-all (taken (behind st in (name-at st 0) f the-core step `(Lsyl blm_sameLess (iand (Lsyl ,(less (by-region in 'bls_marksTurns) f (has st 'own)) ,(order-of in)) ,step)) step
 								(λ (ord args-region) (region-far ord (cons (list "head-frame" f) marks) args-region)) #false) 3)
 							'more the-more 'left (spend st 1))))
 					(λ (st ready rest)
@@ -153,8 +159,8 @@
 			(let* ((room (list-ref contract 2)) (frame-name (contract-frame contract)) (f (field frame-name)) (changes (list-ref contract 5)))
 				(link (list-ref contract 3) (list-ref contract 4)
 					(λ (st) (λ (in)
-						(set-all (taken (behind st in (name-at st 0) f the-core the-same `(Lsyl blm_sameLess (iand (Lsyl ,(less 'bls_turnsMore f (has st 'own)) ,(order-of in)) ,the-same)) the-same
-								(λ (ord args-region) (turns-far ord frame-name args-region)) the-growth) 3)
+						(set-all (taken (behind st in (name-at st 0) f the-core the-same `(Lsyl blm_sameLess (iand (Lsyl ,(less (by-region in 'bls_turnsMore) f (has st 'own)) ,(order-of in)) ,the-same)) the-same
+								(λ (ord args-region) ((if (quiet? in) quiet-far turns-far) ord frame-name args-region)) the-growth) 3)
 							'more the-more 'room (- (has st 'room) room) 'left (spend st changes))))
 					(λ (st ready rest)
 						`(Lsyl (!! ,(car contract) ,@(bound st (list-ref contract 4)) ,(has st 'mem) ,@sets hZ)
@@ -170,7 +176,7 @@
 				(let* ((nq (has st 'nat-q)) (cut `(Lsyl bls_coreCut (iand (iand ,(has st 'core) ,nq) (Lsyl blr_roomOver (iand ,(n (has st 'room)) ,nq)))))
 						(more (and (has st 'more) (if (= (has st 'left) 0) (has st 'more) `(Lsyl bls_moreLess (iand ,(has st 'more) (iand ,(has st 'nat-r) (Lsyl bls_natO ,(order-of st))))))))
 						(step `(iand ,(has st 'same) ,(or (has st 'ahead) `(Lsyl ordIrrefl ,(has st 'nat-0)))))
-						(back (if more `(Lsyl (!! blr_turnTo ,(has st 'here) ,(name-at st 0)) (iand ,(has st 'back) (iand (iand ,cut ,more) ,step)))
+						(back (if more `(Lsyl (!! ,(by-region st 'blr_turnTo) ,(has st 'here) ,(name-at st 0)) (iand ,(has st 'back) (iand (iand ,cut ,more) ,step)))
 							`(Lsyl (!! blr_backTo ,(has st 'here) ,(name-at st 0)) (iand ,(has st 'back) (iand ,cut ,step))))))
 					(list (with-results (map (λ (r) (and r (r st))) results) back) '() (+ (has st 'next) 2)))))
 
@@ -189,14 +195,19 @@
 		# QUEUE, for at most LEFT changes
 		(define (turn-binders classes used)
 			(let ((all (chain-binders classes used))) (cons (append '(Wo Zo Fo Rl Hw) (car all)) (append (cdr all) (list '(hZ "xSet Zo"))))))
-		(define (turn-text block args room text queue to left steps results pre)
+		(define (turn-text-as goal block args room text queue to left steps results pre)
 			(define f (number-text (field (str block "-frame"))))
 			(define (more r q) (str "bls_more Wo M A B C O Zo Fo " r " " q " Hw"))
 			(define (more-left k) (if (= k 0) "Rl" (str "(ms " (more-left (- k 1)) ")")))
-			(str #"((blm_ready P L M A N /\ blr_turn J V M A B C O S G I Q H " (car to) " " (cadr to) " E X Ls T " f " P L R W " (args-text results) " N Wo Zo Fo Rl " (caddr to) #" Hw b) /\ (("
+			(str #"((blm_ready P L M A N /\ " goal " J V M A B C O S G I Q H " (car to) " " (cadr to) " E X Ls T " f " P L R W " (args-text results) " N Wo Zo Fo Rl " (caddr to) #" Hw b) /\ (("
 				(core-text "M" "I" (str "(pAdd " (number-text room) " Q)") text) #" /\ pNat Q) /\ mem_raw_loadRel M (pAdd A " f #") u8 W)) /\ ((" (more (more-left left) queue) #" /\ pNat Rl) /\ (" pre "))"
 				" -> blp_ok P L R bln_" (mm0-name block) " M " (args-text args) " b (pAdd " (number-text steps) " N)"))
+		(define (turn-text . args) (apply turn-text-as (cons "blr_turn" args)))
 		(define (add-turn F name classes block args room text queue to left results pre most used nats equal chain)
 			(add-by F name (turn-binders classes used) (turn-text block args room text queue to left most results pre) most used nats equal (turn-given 'pre)
 				(start-turn (str block "-frame") room left) chain))
+		# the same for one that is quiet, where `blr_quietly` takes the place of `blr_turn`
+		(define (add-quiet F name classes block args room text queue to left results pre most used nats equal chain)
+			(add-by F name (turn-binders classes used) (turn-text-as "blr_quietly" block args room text queue to left most results pre) most used nats equal (turn-given 'pre)
+				(set-all (start-turn (str block "-frame") room left) 'quiet #true) chain))
 ))
