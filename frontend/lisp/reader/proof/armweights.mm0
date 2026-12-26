@@ -1,0 +1,7 @@
+import "splitnodes.mm0";
+--| The two expressions put on the stack by row-choice. Even when both acquire a cut, their combined weight strictly decreases.
+theorem lrl_choiceItems (M B V E G K F X Y I W: class) (p: set) {c e r a b: set}:
+  $ (pNat B /\ pNat E) /\ lrl_does M B V E u2 p G K F X Y I W ->
+    E. c E. e E. r E. a E. b ((I = lra_arms c e G K F X /\ lrl_next M B E p r) /\
+      ((lrl_does M B V E mz p G K (ms F) mz mz (lra_do (lra_ex c) G K (ms F)) a /\
+        lrl_does M B V E mz r G K (ms F) mz mz (lra_do (lra_ex e) G K (ms F)) b) /\ paLT (pAdd a b) W)) $;
