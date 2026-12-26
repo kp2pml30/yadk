@@ -48,9 +48,10 @@ theorem bld_octetsFit: $ T. -> bld_fits bld_octets0 u1 u10 $;
 theorem bld_changesFit: $ T. -> bld_fits bld_changes0 blc_size_change u10 $;
 theorem bld_opensFit: $ T. -> bld_fits bld_opens0 u1 u4 $;
 --| The parts of the arena for the `N` octets at `I`, the header first: there is room for what is there before, for all items, and for the most that is asked for
---| before each of them
+--| before each of them, and 16 octets that a last store may write besides
 theorem bld_outRoom (N I J R M: class): $ (((pNat N /\ pNat I) /\ (pNat J /\ pNat R)) /\ (pAdd (pMul u40 J) R = N /\ paLT R u40)) /\
-  bld_bound u1 u10 (pAdd I N) (pAdd I u40) M -> ~ paLT (pAdd (pMul (pAdd J u1) blc_out_share) blc_out_slack) (pAdd blc_head_size (pAdd M blc_most_octets)) $;
+  bld_bound u1 u10 (pAdd I N) (pAdd I u40) M -> ~ paLT (pAdd (pMul (pAdd J u1) blc_out_share) blc_out_slack)
+    (pAdd (pAdd blc_head_size (pAdd M blc_most_octets)) u10) $;
 theorem bld_changeRoom (N I J R M: class): $ (((pNat N /\ pNat I) /\ (pNat J /\ pNat R)) /\ (pAdd (pMul u40 J) R = N /\ paLT R u40)) /\
   bld_bound blc_size_change u10 (pAdd I N) (pAdd I u40) M ->
     ~ paLT (pAdd (pMul (pAdd J u1) blc_change_share) blc_change_slack) (pMul blc_size_change (pAdd M blc_most_changes)) $;

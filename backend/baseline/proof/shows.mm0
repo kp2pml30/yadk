@@ -73,7 +73,8 @@ def blt_fork (V Ls X J I C N: class) (.m .u: set): wff =
 def blt_is (Q S D Y R I X Rn J: class): class = $ pr (pr (pr Q (pr S (pr D Y))) (pr R I)) (pr X (pr Rn J)) $;
 def blt_block (F K T: class) (.z .o: set): class = $ {z | E. o (blt_starts F o /\ z = pr o (pr K T))} $;
 --| `Z` is the address of octet 0. An item of a higher rank is other items instead: `Rr` has the pairs of `Y` and the items before and after, and `En` has the
---| items that start a block with the `Y` they give. These 2 are what ranks 1 and 2 add. An item that opens a body is never within one
+--| pairs of the `Y` before a block and the item that starts it, with the `Y` they give. These 2 are what ranks 1 and 2 add. An item
+--| that opens a body is never within one
 def blt_showsRule (V Ls Z Rr En: class) (.i .y .s .d .h .f .e .x .r .a .b .t .g .n .o .w .c .j .k .l .m .p .q .u .v .z: set): class = $ relationClass i y (
   E. s E. d E. h E. f E. e E. x E. r E. a E. b E. t E. p ((blt_end f e x t /\ ((sx_isNat p /\ natv p = pAdd Z b) /\ blt_text V Ls (bl_end s t Ls p) a b)) /\
     y = blt_is mz s d h (pr (blt_with f e x) r) a (pr t mz) r b) \/ (
@@ -95,7 +96,7 @@ def blt_showsRule (V Ls Z Rr En: class) (.i .y .s .d .h .f .e .x .r .a .b .t .g 
   E. s E. d E. h E. r E. a (pNat a /\ y = blt_is u1 s d h r a mz r a) \/
   E. s E. d E. h E. f E. e E. x E. r E. a E. b E. t E. g E. n E. c E. j E. k E. l E. m E. v (
     ((blt_is mz (bl_enter k) l v r a (pr t g) j c e. i /\ blt_is u1 s d h j c m n b e. i) /\ ((E. o (blt_starts f o /\ blt_address Ls o (pAdd Z a)) /\ blt_params k e x l) /\
-      pr (blt_with f e x) v e. En)) /\ y = blt_is u1 s d h (pr (blt_with f e x) r) a (blm_and (blt_block f k t) (blm_and g m)) n b)))))))) $;
+      pr (pr h (blt_with f e x)) v e. En)) /\ y = blt_is u1 s d h (pr (blt_with f e x) r) a (blm_and (blt_block f k t) (blm_and g m)) n b)))))))) $;
 def blt_shows (V Ls Z Rr En X: class): wff = $ sx_ind (blt_showsRule V Ls Z Rr En) X $;
 --| No block, and a body that is only its end
 theorem blt_showsNone (V Ls Z Rr En: class) {s d h r a: set}: $ pNat a -> blt_shows V Ls Z Rr En (blt_is u1 s d h r a mz r a) $;

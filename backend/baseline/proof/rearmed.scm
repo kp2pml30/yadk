@@ -53,7 +53,7 @@
 		(define all-m "blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K")
 		(define all-e "blr_all J Vn Vf E A B C O S Ga Im Qm (blo_and H Eh) Se De M Zn (pr Cm Tm) Re mz Ls Ad Nb Kn")
 		(define bounds #"((pNat Tm /\ (~ paLT Tm C /\ ~ paLT O Tm)) /\ bll_fits C Tm Cm Jm Re)")
-		(define undone #"(bll_since M E A Cm Jm /\ blk_undone E N A Cm Jm)")
+		(define undone #"(bll_since M E A C Cm Jm /\ blk_undone E N A Cm Jm)")
 		(define near (str "(blm_far Sx " (region-text '(("places" O))) #" /\ blm_same Sx N R)"))
 		(define words (str "((" (word "M" "change" "Cm") #" /\ " (word "R" "change" "Cm") #") /\ (" (word "R" "open" "Z") #" /\ (" (word "R" "gen" "G") #" /\ " (word "R" "head" "mz") ")))"))
 		(define given (str "((((" all-m #" /\ " all-e #") /\ (" bounds #" /\ " undone #")) /\ ((" near #" /\ blm_same (blr_armed A O S) E R) /\ " words
@@ -72,7 +72,7 @@
 		(define words-at (λ path (apply on (append '(anl anr anr) path))))
 		(define before `(Lsyl blr_markBefore (iand (iand (Lsyl bls_natO ,order) (iand ,(pth bounds-at 'anl 'anl) ,(pth bounds-at 'anl 'anr 'anr))) ,(snd bounds-at))))
 		(define rewound `(iand (iand ,order ,near-at) (iand ,undone-at (iand ,(pth bounds-at 'anr 'anl 'anr 'anl) ,before))))
-		(define behind `(Lsyl bll_behind (iand (Lsyl bll_orderTo (iand ,order ,(fst bounds-at))) ,(snd bounds-at))))
+		(define behind `(iand (Lsyl bll_behind (iand (Lsyl bll_orderTo (iand ,order ,(fst bounds-at))) ,(snd bounds-at))) ,(pth bounds-at 'anr 'anr 'anl)))
 		(define changed `(iand ,order ,armed-at))
 		(theorem F blr_coreBack ((J V Vn Vf W M E N R A B C O S Sx G Ga I Im Q Qm H Eh Sr Se D De Z Zn F Cm Tm Jm Rg Re Hw Ls Ad Nb K Kn class)
 				(hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hF "xSet Cm"))

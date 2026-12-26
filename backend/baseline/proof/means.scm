@@ -65,7 +65,7 @@
 		(theorem F blz_codedAt ((U I T A O W Y C L P B Q class) (bound e set) (hB "xSet B") (hQ "xSet Q")) (coded "(lz_ofBody B)" "Q") `(!! blz_codeAt e (xSetP ,(num 2) hB) hQ))
 
 		# --A number or a name: (TERM SET NUMBER SET TYPE EQUAL NAME), the last 3 from the context
-		(theorem F blz_nameC ((A B class)) "A = B -> (bls_isName A <-> bls_isName B)" (proof (by congr)))
+		(theorem F blz_nameC ((A B class)) "A = B -> (blz_isName A <-> blz_isName B)" (proof (by congr)))
 		(define (at-value i v) (list-ref v i))
 		(define (const k) (list (digits k) `(ax_mp ,(is-nat k) sx_indSet) (number-text k) (num k) `(La1i ,(is-nat k)) `(La1i ,(value k)) #false))
 		(define (own x type) (list (symbol->string x) (string->symbol (str "h" (symbol->string x))) (str "(natv " (symbol->string x) ")") 'sxd_natvSet type same #false))
@@ -76,8 +76,8 @@
 			(list (str "(nat_inc " (car v) ")") (sets-to 'nat_incSet (at-value 1 v)) (str "(ms " (at-value 2 v) ")") (sets-to 'skvSucSet (at-value 3 v))
 				`(Lsyl nat_incTy ,(at-value 4 v)) `(mEqTrd (Lsyl sxa_incV ,(at-value 4 v)) (Lsyl Tsuceq ,(at-value 5 v))) name))
 		(define (num-is v) `(iand ,(at-value 4 v) ,(at-value 5 v)))
-		(define (name-is v) `(iand (iand ,(at-value 4 v) (mpbird (Lsyl blz_nameC ,(at-value 5 v)) ,(at-value 6 v))) ,(at-value 5 v)))
-		(define new-object (append (take (const 1) 6) (list `(La1i (iani ,(bkM-nat 1) ,(bkM-lt 1 (offset "blc_names")))))))
+		(define (name-is v) `(iand (iand ,(at-value 4 v) ,(at-value 6 v)) ,(at-value 5 v)))
+		(define new-object (append (take (const 1) 6) (list `(La1i (iani ,(bkM-nat 1) (iani ,(ne 1 0) ,(bkM-lt 1 4093)))))))
 
 		# --The items from the last to the first. A state is (PROOF TERM-SET ITEMS ITEMS-SET); KNOWN has the sets of what is known, of the blocks and of what is behind
 		(define set-of (λ (v) (at-value 1 v)))
@@ -119,14 +119,14 @@
 			(let* ((o new-object) (item (item-of "op-put-octets" eight nothing o x y nothing)) (op (sets-to 'sx_oStore_set (set-of eight) (set-of o) (set-of x) (set-of y))) (three (list o x y)))
 				(a-num known (a-num known
 					(a-do known st item op `(Lsyl (blz_doOctets ,(item-set item) ,op ,(nat-set eight) ,@(map nat-set three) ,(set-of eight) ,@(map set-of three))
-						(iand (iand ,(num-is eight) ,(apply all (map name-is three))) (iand ,same ,same)))) y w) x (const 0))))
+						(iand (iand (iand ,(num-is eight) (orrd ,same)) ,(apply all (map name-is three))) (iand ,same ,same)))) y w) x (const 0))))
 		(define (put-code known st l x y) (an-addr known (any-of known (put-slot known st new-object (const 0) x y) y x) x l))
 
 		# --A row that makes an object: what is behind it is a block of its own, M, whose names are those of the N before and the object
-		(theorem F blz_namesC ((E X S T class)) "S = T -> (blt_names E X S <-> blt_names E X T)" (proof (by congr)))
+		(theorem F blz_namesC ((E X S T class)) "S = T -> (blz_names E X S <-> blz_names E X T)" (proof (by congr)))
 		(theorem F blz_namesAll ((E X S class) (bound b x c set))
-			#"blt_names E X S -> (sx_isList sxt_Nat S /\ natv (list_len S) = E) /\ A. b A. x A. c (S = list_append b (sx_Cons x c) -> pr (natv (list_len b)) (natv x) e. X /\ blt_isName x)" 'Lid)
-		(theorem F blz_namesList ((E X S class)) #"blt_names E X S -> sx_isList sxt_Nat S /\ natv (list_len S) = E" (named '(Lsyl anl (!! blz_namesAll b x c))))
+			#"blz_names E X S -> (sx_isList sxt_Nat S /\ natv (list_len S) = E) /\ A. b A. x A. c (S = list_append b (sx_Cons x c) -> pr (natv (list_len b)) (natv x) e. X /\ (sx_isNat x /\ blz_isName (natv x)))" 'Lid)
+		(theorem F blz_namesList ((E X S class)) #"blz_names E X S -> sx_isList sxt_Nat S /\ natv (list_len S) = E" (named '(Lsyl anl (!! blz_namesAll b x c))))
 		(define n-ty (on 'anl 'anl 'anl 'anl 'anl))
 		(define m-ty (on 'anl 'anl 'anl 'anl 'anr))
 		(define nn (own 'Nn n-ty))
@@ -144,8 +144,8 @@
 		(define start (with-text start-item more (cons "Xt" 'hXt)))
 		# what is given: the numbers, the names, the words of the lists; SPECS has the other numbers of the row, OTHERS its other names
 		(define (given specs others)
-			(str #"(((sx_isNat Nn /\ sx_isNat Mn) /\ " specs #") /\ (bls_isName (lz_free (natv Nn)) /\ (bls_isName (ms (lz_free (natv Nn))) /\ " others #"))) /\ "
-				"(blt_names (ms (natv Nn)) Xa " seq #" /\ (blz_kinds " kinds #" (ms (ms (natv Nn))) Xt /\ pr " start " Dn e. En))"))
+			(str #"(((sx_isNat Nn /\ sx_isNat Mn) /\ " specs #") /\ (blz_isName (lz_free (natv Nn)) /\ (blz_isName (ms (lz_free (natv Nn))) /\ " others #"))) /\ "
+				"(blz_names (ms (natv Nn)) Xa " seq #" /\ (blz_kinds " kinds #" (ms (ms (natv Nn))) Xt /\ pr (pr H " start ") Dn e. En))"))
 		(define words (on 'anl 'anr))
 		# the state before the row from that of the block's start: the end of the body and the numbers before it, the first one SLOTS of the object
 		(define (cut opened slots)
@@ -171,7 +171,7 @@
 		(define qn (own 'Qn (spec 'anr 'anl)))
 		(define gn (own 'Gn (spec 'anr 'anr)))
 		(define env (free gn (named-by 'anr 'anr)))
-		(define closure-given (given #"(sx_isNat Wn /\ (sx_isNat Qn /\ sx_isNat Gn))" "bls_isName (lz_free (natv Gn))"))
+		(define closure-given (given #"(sx_isNat Wn /\ (sx_isNat Qn /\ sx_isNat Gn))" "blz_isName (lz_free (natv Gn))"))
 		(define inside '(hDn xSetS xSetS))
 		(define rest (list (on 'anr 'anl) 'hTn "Is" 'hIs))
 		(define behind (tag inside (put-code inside (put-slot inside (any-of inside rest x new-object) new-object (const 1) x env) qn x y) wn x y))
@@ -247,7 +247,7 @@
 			(mp* 's_lz_newTy `(La1i ,(is-nat 2)) `(La1i ,(is-nat 8)) 'anr 'anl))
 		# the rest's term is a set variable where the theorem has it from `blz_doesOut`
 		(define (with-rest p) (cond ((eq? p 'hTn) 'xSetS) ((pair? p) (cons (with-rest (car p)) (with-rest (cdr p)))) (else p)))
-		(define run-classes '(En Dn Nn Mn Wn Qn Gn Sn Xa Xt Tn))
+		(define run-classes '(En H Dn Nn Mn Wn Qn Gn Sn Xa Xt Tn))
 		(define run-sets '(hNn hMn hWn hQn hGn hSn hTn))
 		(define (program p g)(str "(blz_world U I T A O W Y C L " p #" /\ blz_has " p " " g ")"))
 		(define (runs-of p n s k t) (str "lz_runs U I T " p " (lz_sim U " p " Y C L) Y C L " n " " s " " k " (yod_term " t ")"))
