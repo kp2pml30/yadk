@@ -1,0 +1,8 @@
+import "items.mm0";
+--| With an empty stack the next item is a record, and those behind it start where it ends
+theorem blt_comesRecord (M T U B Z Dp Q F E X R: class) (hB: $ xSet B $) (hZ: $ xSet Z $) (hQ: $ xSet Q $) (hF: $ xSet F $) (hE: $ xSet E $) (hX: $ xSet X $) (hR: $ xSet R $):
+  $ blt_comes M T U B Z Dp B Q (pr (blt_with F E X) R) ->
+    blt_comes M T U B Z Dp B (pAdd (pAdd Q blc_size_record) (pMul u8 E)) R /\ (pr mz F e. Dp /\ blt_record M U Q F E X) $;
+--| The input has room for it
+theorem blt_recordRoom (M T U B Z Dp Q F E X R: class) (hB: $ xSet B $) (hZ: $ xSet Z $) (hQ: $ xSet Q $) (hF: $ xSet F $) (hE: $ xSet E $) (hX: $ xSet X $) (hR: $ xSet R $):
+  $ (pNat Z /\ pNat Q) /\ blt_comes M T U B Z Dp B Q (pr (blt_with F E X) R) -> ~ paLT Z (pAdd (pAdd Q blc_size_record) (pMul u8 E)) $;

@@ -17,17 +17,22 @@
 		(define (within i m) (str "pr " i " " m " e. W"))
 
 		# W has (I, M) if the loop may be at I with the memory M: a lap goes on with the next number, in any memory that W has with it
-		(define one-lap
-			(str #"(((pNat i /\ paLT i H) /\ (j = pAdd i u1 /\ pNat k)) /\ (" (within "i" "m") #" /\ A. w (" (within "j" "w") " -> " (ok "j" "w" "k") "))) -> " (ok "i" "m" "(pAdd T k)")))
-		(define all-laps (str "A. i A. j A. m A. k (" one-lap ")"))
-		(def F blr_lap ((P L R B W X H T class) (b set) (dummy i j m k w set)) wff all-laps)
+		(define onward (str "A. w (" (within "J" "w") " -> " (ok "J" "w" "K") ")"))
+		(define (goes-on j k) (str "blr_lapsGo P L R B W X " j " " k " b"))
+		(def F blr_lapsGo ((P L R B W X J K class) (b set) (dummy w set)) wff onward)
+		(theorem F blr_lapsGoAll ((P L R B W X J K class) (b set) (bound w set)) (str (goes-on "J" "K") " -> " onward) (named 'Lid))
+		(theorem F pub blr_lapsGoIs ((P L R B W X J K class) (b set) (bound w set)) (str onward " -> " (goes-on "J" "K")) (named 'Lid))
+		(theorem F pub blr_lapsGoAt ((P L R B W X J K class) (b set) (bound w set)) (str (goes-on "J" "K") " -> " (within "J" "w") " -> " (ok "J" "w" "K")) (named '(Lsyl (!! eal w) (!! blr_lapsGoAll w))))
+		(define all-laps
+			(str #"A. i A. j A. m A. k ((((pNat i /\ paLT i H) /\ (j = pAdd i u1 /\ pNat k)) /\ (" (within "i" "m") #" /\ " (goes-on "j" "k") ")) -> " (ok "i" "m" "(pAdd T k)") ")"))
+		(def F blr_lap ((P L R B W X H T class) (b set) (dummy i j m k set)) wff all-laps)
 		(define each-left (str #"A. i A. m (((pNat i /\ pAdd i K = H) /\ " (within "i" "m") ") -> " (ok "i" "m" (steps "K")) ")"))
 		(def F local blr_lapsLeft ((P L R B W X H T N K class) (b set) (dummy i m set)) wff each-left)
 		(define lap "blr_lap P L R B W X H T b")
 		(define (left k) (str "blr_lapsLeft P L R B W X H T N " k " b"))
-		(theorem F blr_lapAll ((P L R B W X H T class) (b set) (bound i j m k w set)) (str lap " -> " all-laps) (named 'Lid))
-		(theorem F pub blr_lapIs ((P L R B W X H T class) (b set) (bound i j m k w set)) (str all-laps " -> " lap) (named 'Lid))
-		(theorem F blr_leftAll ((P L R B W X H T N K class) (b set) (bound i m set)) (str (left "K") " -> " each-left) (named 'Lid))
+		(theorem F blr_lapAll ((P L R B W X H T class) (b set) (bound i j m k set)) (str lap " -> " all-laps) (named 'Lid))
+		(theorem F pub blr_lapIs ((P L R B W X H T class) (b set) (bound i j m k set))(str all-laps " -> " lap) (named 'Lid))
+		(theorem F blr_lapsLeftAll ((P L R B W X H T N K class) (b set) (bound i m set)) (str (left "K") " -> " each-left) (named 'Lid))
 		(theorem F blr_lapsLeftC ((P L R B W X H T N K J class) (b set)) (str "K = J -> (" (left "K") " <-> " (left "J") ")") (proof (by congr)))
 		(theorem F blr_lapOkC ((P L R B X I J U V E D class) (b set)) (str #"(I = J /\ U = V) /\ E = D -> (" (ok "I" "U" "E") " <-> " (ok "J" "V" "D") ")") (proof (by congr)))
 		(theorem F blr_lapInC ((W I J U V class)) (str #"I = J /\ U = V -> (" (within "I" "U") " <-> " (within "J" "V") ")") (proof (by congr)))
@@ -44,16 +49,13 @@
 		(theorem F blr_lapsNat ((T K N class)) (str #"(pNat T /\ pNat K) /\ pNat N -> pNat " (steps "K")) '(sylc pAddNat (sylc pMulNat anll anlr) anr))
 
 		# --From the last lap to the first
-		(define behind (str "A. m (" (within "H" "m") " -> " (ok "H" "m" "N") ")"))
-		(def F blr_lapsEnd ((P L R B W X H N class) (b set) (dummy m set)) wff behind)
-		(theorem F blr_endAll ((P L R B W X H N class) (b set) (bound m set)) (str "blr_lapsEnd P L R B W X H N b -> " behind) (named 'Lid))
-		(define given (str #"(((pNat H /\ pNat N) /\ pNat T) /\ (" lap #" /\ blr_lapsEnd P L R B W X H N b))"))
-		(theorem F blr_leftNone ((P L R B W X H T N class) (b set) (bound i m set)) (str given " -> " (left "mz"))
+		(define given (str #"(((pNat H /\ pNat N) /\ pNat T) /\ (" lap #" /\ " (goes-on "H" "N") "))"))
+		(theorem F blr_lapsLeftNone ((P L R B W X H T N class) (b set) (bound i m set)) (str given " -> " (left "mz"))
 			(let ((i-is `(Lsyl blr_lapLast (iand (iand ,(on 'anr 'anl 'anl) ,(on 'anl 'anl 'anl 'anl)) ,(on 'anr 'anl 'anr)))))
 				(named `(!! iald i (!! iald m (exp
 					(mpbird (Lsyl blr_lapOkC (iand (iand ,i-is ,same) (Lsyl blr_lapsNone (iand ,(on 'anl 'anl 'anr) ,(on 'anl 'anl 'anl 'anr)))))
-						(Lmpd (mpbid (Lsyl blr_lapInC (iand ,i-is ,same)) ,(on 'anr 'anr)) (Lsyl (!! eal m) (Lsyl (!! blr_endAll m) ,(on 'anl 'anr 'anr)))))))))))
-		(theorem F blr_leftMore ((P L R B W X H T N K class) (b set) (bound i j m k w set)) (str given #" /\ pNat K -> " (left "K") " -> " (left "(ms K)"))
+						(Lmpd (mpbid (Lsyl blr_lapInC (iand ,i-is ,same)) ,(on 'anr 'anr)) (Lsyl (!! blr_lapsGoAt m) ,(on 'anl 'anr 'anr))))))))))
+		(theorem F blr_lapsLeftMore ((P L R B W X H T N K class) (b set) (bound i j m k w set)) (str given #" /\ pNat K -> " (left "K") " -> " (left "(ms K)"))
 			# in ((((GIVEN /\ K) /\ those left) /\ of i) /\ j = i + 1) /\ k = the steps of the rest, and behind that the memory w
 			(let* ((g (λ (d . path) (apply on (append (map (λ (_) 'anl) (iota 0 1 d)) path))))
 					(of (λ (d . path) (apply g (cons (+ d 3) (cons 'anl (cons 'anl path))))))
@@ -65,13 +67,13 @@
 					(mpbird (Lsyl blr_lapOkC (iand (iand ,same ,same) (mEqTrd (Lsyl blr_lapsMore ,(three 0)) (opsSym (Lsyl Taddeq2 ,(k-is 0))))))
 						(Lmpd
 							(iand (iand (iand ,(nat-i 0) (Lsyl blr_lapBelow (iand ,(nats 0) ,(i-is 0)))) (iand ,(j-is 0) (mpbird (Lsyl bNatCong ,(k-is 0)) (Lsyl blr_lapsNat ,(three 0)))))
-								(iand ,(in 0) (!! iald w (exp
+								(iand ,(in 0) (Lsyl (!! blr_lapsGoIs w) (!! iald w (exp
 									(mpbird (Lsyl blr_lapOkC (iand (iand ,same ,same) ,(k-is 1)))
 										(Lmpd (iand (iand (mpbird (Lsyl bNatCong ,(j-is 1)) (Lsyl blr_lapNext ,(nat-i 1))) (Lsyl blr_lapThen (iand ,(nats 1) (iand ,(i-is 1) ,(j-is 1))))) anr)
-											(Lsyl (!! eal w) (Lsyl (!! eal j) (Lsyl (!! blr_leftAll j w) ,(rest 1))))))))))
-							(Lsyl (!! eal k) (Lsyl (!! eal m) (Lsyl (!! eal j) (Lsyl (!! eal i) (Lsyl (!! blr_lapAll i j m k w) ,(of 0 'anr 'anl)))))))))))))))))
-		(theorem F blr_leftIs ((P L R B W X H T N K class) (b set) (bound c d i j m k w set)) (str given " -> pNat K -> " (left "K"))
-			(named '(!! interpIndD c d blr_lapsLeftC blr_lapsLeftC blr_lapsLeftC blr_lapsLeftC (!! blr_leftNone i m) (!! blr_leftMore i j m k w))))
+											(Lsyl (!! eal w) (Lsyl (!! eal j) (Lsyl (!! blr_lapsLeftAll j w) ,(rest 1)))))))))))
+							(Lsyl (!! eal k) (Lsyl (!! eal m) (Lsyl (!! eal j) (Lsyl (!! eal i) (Lsyl (!! blr_lapAll i j m k),(of 0 'anr 'anl)))))))))))))))))
+		(theorem F blr_lapsLeftIs ((P L R B W X H T N K class) (b set) (bound c d i j m k w set)) (str given " -> pNat K -> " (left "K"))
+			(named '(!! interpIndD c d blr_lapsLeftC blr_lapsLeftC blr_lapsLeftC blr_lapsLeftC (!! blr_lapsLeftNone i m) (!! blr_lapsLeftMore i j m k w))))
 		(theorem F pub blr_laps ((P L R B W X H T N M class) (b set) (bound c d i j m k w set) (hM "xSet M"))
 			(str given #" /\ " (within "mz" "M") " -> " (ok "mz" "M" (steps "H")))
 			(let ((at-start `(iand ,(on 'anl 'anr) anr)) (nat-h (on 'anl 'anl 'anl 'anl 'anl 'anl)))
@@ -80,5 +82,5 @@
 						(Lmpd
 							(iand (iand (mpbird (Lsyl bNatCong ,(on 'anl 'anr)) (La1i ,(bkM-nat 0))) (mEqTrd (Lsyl Taddeq1 ,(on 'anl 'anr)) (Lsyl blr_lapZero ,nat-h)))
 								(mpbird (Lsyl blr_lapInC ,at-start) ,(on 'anl 'anl 'anr)))
-							(Lsyl (!! eal m) (Lsyl (!! eal i) (Lsyl (!! blr_leftAll i m) (Lmpd ,nat-h (Lsyl (!! blr_leftIs c d i j m k w) ,(on 'anl 'anl 'anl)))))))))))))
+							(Lsyl (!! eal m) (Lsyl (!! eal i) (Lsyl (!! blr_lapsLeftAll i m) (Lmpd ,nat-h (Lsyl (!! blr_lapsLeftIs c d i j m k w) ,(on 'anl 'anl 'anl)))))))))))))
 ))
