@@ -1,9 +1,11 @@
 import "gathered.mm0";
 import "placed.mm0";
---| A valid input `P` of rank 0 at `I`: its records are items to come, all paid for, and for some labels there is code for them as blocks, from any place `A` and state
---| on, with at most 135 octets for each of the most instructions
-theorem ble_bottomShown (M I N P T U B Dp Z Rr En A: class) (s g h: set) {r x j l: set} (hB: $ xSet B $) (hP: $ xSet P $):
-  $ ((blv_records M I N (blv_bottom P) /\ (pNat I /\ (blm_under I (pAdd I N) U /\ ~ paLT u800000000000 (pAdd I N)))) /\ (ble_allows Dp B /\ ble_enters En)) /\
+--| The labels `L` have an address for each block below `N`
+def ble_reaches (L N: class) (.b .x: set): wff = $ A. b ((pNat b /\ paLT b N) -> E. x blt_address L b x) $;
+--| A valid input `P` of rank 0 at `I`, with `Nb` blocks: its records are items to come, all paid for, and for some labels there is code for them as blocks, from any
+--| place `A` and state on, with at most 135 octets for each of the most instructions
+theorem ble_bottomShown (M I N P T U B Nb Dp Z Rr En A: class) (s g h: set) {r x j l: set} (hB: $ xSet B $) (hP: $ xSet P $):
+  $ ((blv_records M I N (blv_bottom P) /\ (pNat I /\ (blm_under I (pAdd I N) U /\ ~ paLT u800000000000 (pAdd I N)))) /\ (mem_raw_loadRel M (pAdd I u8) u8 Nb /\ (ble_allows (ble_upto Nb) Dp B /\ ble_enters En))) /\
     ((pNat Z /\ pNat A) /\ paLT (pAdd Z (pAdd A (pMul (Tb1 (Tb1 (Tb1 u10))) blv_most))) u100000000) ->
     E. r E. x E. j E. l ((ble_due M T U B (pAdd I N) Dp (pAdd I u40) r /\ (pNat j /\ ~ paLT (pAdd A (pMul (Tb1 (Tb1 (Tb1 u10))) blv_most)) j)) /\
-      (bly_labels l /\ bly_code l Z Rr En (blt_is u1 s g h r A x mz j) A j)) $;
+      ((bly_labels l /\ ble_reaches l Nb) /\ bly_code l Z Rr En (blt_is u1 s g h r A x mz j) A j)) $;
