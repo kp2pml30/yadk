@@ -21,13 +21,13 @@
 		(define (sym p) `(opsSym ,p))
 		(define (ialls names p) (foldr (λ (x p) `(!! iald ,x ,p)) p names))
 
-		(theorem F blz_insideC ((A B class) (z y set)) "z = y -> ((z ec. A -> z ec. B) <-> (y ec. A -> y ec. B))" '(imeqd (Lsyl xClel (bi1i mSetEq)) (Lsyl xClel (bi1i mSetEq))))
+		(theorem F blz_smallerC ((A B class) (z y set)) "z = y -> ((z ec. A -> z ec. B) <-> (y ec. A -> y ec. B))" '(imeqd (Lsyl xClel (bi1i mSetEq)) (Lsyl xClel (bi1i mSetEq))))
 		(theorem F blz_keptC ((A class) (a b d y set)) #"d = y -> ((d es. a <-> d es. b /\ d ec. A) <-> (y es. a <-> y es. b /\ y ec. A))"
 			(let ((el '(Lsyl elemEq (bi1i mSetEq)))) `(bieqd ,el (aneqd ,el (Lsyl xClel (bi1i mSetEq))))))
 		(theorem F blz_smallerSet((A B class) (bound z b a y d set)) #"A. z (z ec. A -> z ec. B) /\ xSet B -> xSet A"
 			`(!! opsUse b anr (Lmpd (La1i (! separate b a d #"d ec. A")) (!! eximd a (exp (Lsyl (bi2i (!! df_cleq y)) (!! iald y
 				(bitrd (La1i mMember) (bitrd (sylc (!! skqSpec d blz_keptC) (La1i ,S) anr) (ibid (La1i anr) (exp (iand (Lsyl blz_inSet (iand ,(pth 'anl 'anl 'anr)
-					(Lmpd anr (sylc (!! skqSpec z blz_insideC) (La1i ,S) ,(pth 'anl 'anl 'anl 'anl))))) anr))))))))))))
+					(Lmpd anr (sylc (!! skqSpec z blz_smallerC) (La1i ,S) ,(pth 'anl 'anl 'anl 'anl))))) anr))))))))))))
 
 		# --The block of an element is at its place alone
 		(define (alone x i g) (str "(pr " i " " g " e. sxd_elems " x " -> skv_is (yod_prog " x ") " i " (yod_block " g "))"))

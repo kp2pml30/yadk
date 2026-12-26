@@ -22,7 +22,7 @@
 
 		(define runtime-is #"(M = lz_atEnd /\ K = lz_finishBlock \/ (M = lz_atRun /\ K = lz_runBlock \/ M = lz_atThen /\ K = lz_thenBlock))")
 		(def F local blz_codeRest ((W M B class) (dummy t set)) wff #"E. t (M = lz_ofBlock B t /\ lz_hasRest W B t)")
-		(def F local blz_codeOf ((W M B class)) wff #"M = lz_ofBody B /\ lz_hasBody W B \/ blz_codeRest W M B")
+		(def F local blz_numbered ((W M B class)) wff #"M = lz_ofBody B /\ lz_hasBody W B \/ blz_codeRest W M B")
 		(def F blz_numberAt ((W N M K class) (dummy b t set)) wff
 			(str runtime-is #" \/ E. b (pr b K e. N /\ (M = lz_ofBody b /\ lz_hasBody W b \/ E. t (M = lz_ofBlock b t /\ lz_hasRest W b t)))"))
 		(def F blz_codes ((W N class) (dummy m k set)) class #"relationClass m k (blz_numberAt W N m k)")
@@ -43,11 +43,11 @@
 		(theorem F blz_restRow ((W N class) (b t q set)) #"blz_numberAt W N (lz_ofBlock b t) q -> pr b q e. N /\ lz_hasRest W b t" row)
 
 		# --The entries
-		(theorem F blz_codeOfC ((W M A B class)) "A = B -> (blz_codeOf W M A <-> blz_codeOf W M B)" (proof (by congr)))
+		(theorem F blz_numberedC ((W M A B class)) "A = B -> (blz_numbered W M A <-> blz_numbered W M B)" (proof (by congr)))
 		(theorem F blz_restC ((B S T class)) "S = T -> lz_ofBlock B S = lz_ofBlock B T" (proof (by congr)))
-		(theorem F blz_numberOf ((W N M class) (b q set) (bound b1 set)) #"pr b q e. N /\ blz_codeOf W M b -> blz_numberAt W N M q"
-			(named `(orrd (!! xPut b1 ,S (iand (mpbird (Lsyl blz_numberInC anr) (Lsyl anl anl)) (mpbird (Lsyl blz_codeOfC anr) (Lsyl anr anl)))))))
-		(theorem F blz_restOf ((W class) (b t set) (bound t1 set)) "lz_hasRest W b t -> blz_codeOf W (lz_ofBlock b t) b"
+		(theorem F blz_numberOf ((W N M class) (b q set) (bound b1 set)) #"pr b q e. N /\ blz_numbered W M b -> blz_numberAt W N M q"
+			(named `(orrd (!! xPut b1 ,S (iand (mpbird (Lsyl blz_numberInC anr) (Lsyl anl anl)) (mpbird (Lsyl blz_numberedC anr) (Lsyl anr anl)))))))
+		(theorem F blz_restOf ((W class) (b t set) (bound t1 set)) "lz_hasRest W b t -> blz_numbered W (lz_ofBlock b t) b"
 			(named `(orrd (!! xPut t1 ,S (iand (opsSym (Lsyl blz_restC anr)) (mpbird (Lsyl lzcRestC (iand ,same anr)) anl))))))
 		(theorem F pub blz_codesBody ((W N class) (b q set)) #"pr (lz_ofBody b) q e. blz_codes W N <-> pr b q e. N /\ lz_hasBody W b"
 			(named `(ax_mp (ibii blz_bodyRow (Lsyl (!! blz_numberOf b1) (iand anl (orld (iand ,same anr))))) (ax_mp (blz_codesIn ,body-set ,S) bitr))))
