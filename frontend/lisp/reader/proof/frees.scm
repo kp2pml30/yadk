@@ -11,7 +11,7 @@
 		(only (frontend lisp reader proof orders) between)
 		(prefix (only (frontend lisp reader proof kept) F) frontend/lisp/reader/proof/kept:)
 		(prefix (only (frontend lisp reader proof stays) F) frontend/lisp/reader/proof/stays:))
-	(export F joined far-of less-of fixed state slot symbol)
+	(export F joined far-of less-of fixed state free slot symbol)
 	(begin
 		(define F (unit "frontend/lisp/reader/proof/frees"))
 		(import-unit F frontend/lisp/reader/proof/kept:F)
