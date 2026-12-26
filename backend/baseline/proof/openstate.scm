@@ -74,8 +74,8 @@
 		(theorem F blr_openQueue ((M N A B C O S Qu class)) (str moved #" /\ bls_queue M A Qu -> bls_queue N A Qu")
 			(let ((a-turn `(Lmpd anr (Lsyl (!! eal j) (Lsyl (!! eal c) (Lsyl (!! eal b) (Lsyl (!! eal y) (Lsyl (!! eal d) ,(on 'anl 'anr 'anr 'anr)))))))))
 				(named `(Lmpd anr (!! eximd h (exp (iand ,(on 'anr 'anl) (iand ,(kept-word (on 'anl 'anl 'anl) (on 'anl 'anl 'anr) "head" 'xSetS (on 'anr 'anr 'anl))
-					(!! iald d (!! iald y (!! iald b (!! iald c (!! iald j (exp (Lmpd ,a-turn
-						(Lsyl (blr_openEntry blm_addSet) (iand ,(on 'anl 'anl 'anl) ,(on 'anr 'anr 'anl 'anl))))))))))))))))))
+					(!! iald d (!! iald y (!! iald b (!! iald c (!! iald j (exp (iand (Lmpd ,(fst a-turn)
+						(Lsyl (blr_openEntry blm_addSet) (iand ,(on 'anl 'anl 'anl) ,(on 'anr 'anr 'anl 'anl)))) ,(snd a-turn))))))))))))))))
 		# the entries of the log that are before O, of a mark that is not before C
 		(theorem F blr_openFrom ((D I W C class)) (sized #"((pNat D /\ pNat I) /\ (pNat W /\ pNat C)) /\ ~ paLT D C -> ~ paLT (pAdd (pAdd D (pMul @ I)) W) C") (proof (by lia :cert ((0 1)))))
 		(theorem F blr_openEntries ((M N A B C O S D K class)) (str "(" moved #" /\ ((blk_behind A D /\ ~ paLT D C) /\ pNat K)) /\ ~ paLT O (blu_at D K) -> blu_kept M N D K")
@@ -142,13 +142,14 @@
 		(theorem F blr_holesOpen ((V Vf Ls Ad H K I E N class) (bound h p u set))
 			(str #"(blr_holes H K I /\ blt_owed V Vf Ls Ad K I) /\ " placed " -> blr_holes (blo_and H E) K N")
 			(let* ((old (on 'anl 'anl)) (nats (on 'anl 'anr 'anl 'anl)) (end `(mEqTrd (opsSym (La1i mEqId)) ,(on 'anl 'anr 'anr))) (nat-n `(mpbid (Lsyl bNatCong ,(on 'anl 'anr 'anr)) (sylc pAddNat ,(snd nats) ,(n 4))))
+					(owed `(Lmpd anr (Lsyl (!! eal u) (Lsyl (!! eal p) (Lsyl ,(on 'anl 'anl 'anr 'anr) anll)))))
 					(more `(Lsyl blr_holesMore (iand ,(pth old 'anl) (iand (iand ,(fst nats) ,nat-n) (Lsyl blr_holeUp ,(on 'anl 'anr)))))) (up2 (λ (p) `(Lsyl ,p anll))))
 				(named `(!! iald h (exp (Lmpd (Lsyl (bi1i blo_andAt) anr) (eord
 					(exp (Lmpd anr (Lsyl (!! eal h) (Lsyl ,more anl))))
 					(exp (iand (iand (mpbird (Lsyl bNatCong anr) (Lsyl ,(snd nats) anl))
 							(mpbird (noteqd ,(congr 'congr_paLT same `(mEqTrd (Lsyl Taddeq1 anr) (Lsyl ,end anl)))) (Lsyl ordIrrefl (Lsyl ,nat-n anl))))
 						(!! iald p (!! iald u (exp (orld (mpbird (noteqd ,(congr 'congr_paLT 'anlr same)) (Lsyl blr_holeAfter (iand ,(up2 (on 'anl 'anr 'anl))
-							(Lsyl anl (Lmpd anr (Lsyl (!! eal u) (Lsyl (!! eal p) ,(up2 (on 'anl 'anl 'anr 'anr))))))))))))))))))))))
+							(iand ,(pth owed 'anl 'anl 'anl) ,(pth owed 'anl 'anr))))))))))))))))))
 
 		# --All of it
 		(theorem F blr_openRoom ((E O I Q In Qn class))
