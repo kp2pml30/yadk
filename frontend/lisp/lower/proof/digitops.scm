@@ -72,6 +72,8 @@
 			(uses '(q) `(Lsyl (!! lzOnlyE q) ,(pth 'anr 'anl))
 				`(iand (Lsyl lz_newStore (iand (Lsyl anl anl) (iand ,(fst 'anr) (Lsyl lzZeroSlots ,(snd 'anr))))) (Lsyl lzGrowsNew ,(pth (up 1) 'anl 'anr 'anl)))))
 		(theorem F pub lz_countingStore ((H G N D class) (o set)) #"lz_counting H G N D o -> (lz_storeOnce G /\ lz_storeOk G) /\ lz_grows H G" (named '(!! lzCountingStore q)))
+		(theorem F pub lz_countingLess ((H G N M D class) (o set)) #"lz_counting H G N D o /\ (pNat M /\ ~ paLT N M) -> lz_counting H G M D o"
+			(named `(iand ,(fst 'anl) (iand ,(pth 'anl 'anr 'anl) (Lsyl lz_roomLess (iand ,(pth 'anl 'anr 'anr) anr))))))
 		(theorem F lzHasOctetsC ((G D R Q S class) (o p r b s set)) (str #"(p = o /\ r = R) /\ (b = Q /\ s = S) -> "
 				#"((yo_ofObj o = yo_ofObj p /\ yo_has G p yo_refKind r b s D) <-> (yo_ofObj o = yo_ofObj o /\ yo_has G o yo_refKind R Q S D))") (proof (by congr)))
 		(theorem F lzOwnOctets ((G D class) (o q set) (bound p r b s set)) (str "yo_has G o yo_refKind mz q " none " D -> lz_hasOctets G (yo_ofObj o) D")
@@ -174,7 +176,7 @@
 		# the read of the digit that IS says, in the octets that HAS says; ONCE is of the store
 		(define (read-digit once has is)
 			(λ (k d env go)
-				(let ((o (cdr (caddr k))))
+				(let ((o (caddr k)))
 					(run-let k BV64
 						`(Lsyl (lz_opDigit ,(num (caddr o)) ,(num (cadddr o)))
 							(iand (iand ,(at d 1) ,(once d)) (iand (iand ,((seen env (caddr o)) d) ,((seen env (cadddr o)) d)) (iand ,(has d) ,(is d)))))

@@ -21,6 +21,7 @@ theorem lz_digitHead (D I X E W: class): $ (pNat I /\ mem_raw_storeRel D (lz_dig
 theorem lz_headDigit (D W E I X: class): $ mem_raw_storeRel D mz u8 W E /\ lz_digitAt D I X -> lz_digitAt E I X $;
 --| The word fits too, and both stores leave the octets as many as they are
 theorem lz_digitPlaceNat (I: class): $ pNat I -> pNat (lz_digitPlace I) $;
+theorem lz_roomLess (D N M: class): $ lz_roomFor D N /\ (pNat M /\ ~ paLT N M) -> lz_roomFor D M $;
 theorem lz_digitSeq (D N I X E Q: class): $ ((lz_roomFor D N /\ (pNat I /\ paLT I N)) /\ mem_raw_storeRel D (lz_digitPlace I) u8 X E) /\ bytes_seq D Q ->
   bytes_seq E Q $;
 theorem lz_headFits (D N W: class) {e: set} (hD: $ xSet D $): $ lz_roomFor D N /\ (pNat W /\ paLT W word_mod64) -> E. e mem_raw_storeRel D mz u8 W e $;

@@ -15,6 +15,7 @@ theorem lz_countingMade (H J N Q: class) (o: set): $ ((lz_storeOnce H /\ lz_stor
   lz_counting H J N (seq_rep mz Q) o $;
 --| It is in order at any time
 theorem lz_countingStore (H G N D: class) (o: set): $ lz_counting H G N D o -> (lz_storeOnce G /\ lz_storeOk G) /\ lz_grows H G $;
+theorem lz_countingLess (H G N M D: class) (o: set): $ lz_counting H G N D o /\ (pNat M /\ ~ paLT N M) -> lz_counting H G M D o $;
 theorem lz_countingOctets (H G N D: class) (o: set): $ lz_counting H G N D o -> lz_hasOctets G (yo_ofObj o) D $;
 --| The store of digit `I`, and of the word
 theorem lz_countingDigit (P H J M G A B C N I X: class) (d o: set) {e i: set} (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $):
