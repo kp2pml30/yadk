@@ -13,8 +13,7 @@ values of the language (#ref{LM4.3})
 #section(n: 0){Principles}
 	#list(indexed: #t)
 		#item
-			There is no way from pure code to an effect: no #code{unsafePerformIO}. The 1 exception in practice is
-			#code{debug-print} (#ref{LED2})
+			There is no way from pure code to an effect: no #code{unsafePerformIO}, and no #code{debug-print} (#ref{LED2})
 		#item
 			An action is plain data, the same for every monad. Making one has no effect, so anyone may make any
 			action

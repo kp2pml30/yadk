@@ -102,8 +102,8 @@ belonged to the draft that #ref{ADR22} replaced and are not used again
 			A jump of many ways is a #code{code} value taken from a slot by its number
 		#item
 			A set of values handed to a program is 1 object with them in its slots. Of #doc-ref("yart/index")
-			the parameter of #code{yart_entry} is such an object, and so is a sink, with the #code{code} values of
-			#code{write} and #code{flush}. Both are opaque (#ref{YR9.5})
+			the parameter of #code{yart_entry} is such an object, and so is a handle with its table of operations (#ref{YT6}). They
+			are opaque (#ref{YR9.5})
 		#item
 			Types belong to the frontend. Java: slot 0 is the class object, whose slots hold #code{code}
 			values, and a test of the class is 1 #code{any-eq}; a Lisp may keep a number in the octets instead. A field
@@ -160,6 +160,36 @@ belonged to the draft that #ref{ADR22} replaced and are not used again
 			an opaque one, handed over with the right to read alone (#ref{YR9.5})
 		#item: Proposed: a small number kept in a slot without an object; a value of a host
 
+#section{Sealed Objects}
+	For what a module hands out and takes back, and nobody else may look into (#ref{ADR26}). The names and forms of the ops
+	are proposed
+
+	#list(indexed: #t)
+		#item
+			A list of unsealers is declared in the program: #code{(ref_unsealers u P (b ...))}. Only the blocks #code{b} may
+			unseal, and #code{P} is a formula over an object and a state that they rely on. 2 lists are never the same, also not with the same
+			blocks in them
+		#item
+			#code{(ref_seal u o (ok (args) (ghost-args) thm) (fail (args) (ghost-args) thm))}: a terminator as
+			#code{ref_new} (#ref{YR9.1}), which gives a new sealed object that holds #code{o} and names #code{u}. Any block may use it. Obligation:
+			#code{P} holds of #code{o} now and in every later state, as a right does (#ref{Y6.15})
+		#item
+			#code{(ref_unseal u x (ok (args) (ghost-args) thm) (fail (args) (ghost-args) thm))}: only in a block of
+			#code{u}, by validation. If #code{x} is a sealed object that names #code{u}, it jumps to #code{ok} with the object inside, of which
+			#code{P} holds; for every other #code{any} it takes #code{fail}. It has no obligation, so a caller has nothing to prove about
+			#code{x}. Where a proof says which way it goes, no test is left
+		#item
+			All sealed objects have 1 kind, with none of the 4 bits of #ref{Y2.8}. It tells that an object is sealed and
+			not by whom
+		#item
+			A sealed object is never written. What it holds can be, by who has the right: #code{P} speaks of what stays,
+			such as rights and counts, and not of what the octets are at the moment (#ref{YD22})
+		#item
+			The same object may be sealed twice, and a block may unseal several objects
+		#item
+			Lowering: an object with 1 slot and a word that stands for #code{u}, so unsealing is a test of the kind and
+			of that word
+
 #index-sections(#f)
 
 #section{Open}
@@ -170,6 +200,3 @@ belonged to the draft that #ref{ADR22} replaced and are not used again
 		#item(n: 6): A frame object per call, unless a layer proves that frames obey a stack
 		#item: Entry from a host: where the context comes from when YAIR is entered again, a root outside YAIR
 		#item: Atomic access to slots and octets, and a compare and swap of a slot (#ref{YD27})
-		#item(n: 10)
-			A sealed type of a module: how the right to make an object of it is kept apart from the right
-			to test for it

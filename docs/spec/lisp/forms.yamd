@@ -38,7 +38,7 @@ the core the names people know. The reader of today is #ref{L1}; this document s
 		#item: #emph{Proposed}: #code{#n} and #code{#null} are not read; the empty list is #code{()}
 
 #section{Core Forms}
-	An expression after expansion is a variable or 1 of these 6
+	An expression after expansion is a variable or 1 of these 7
 	#list(indexed: #t)
 		#item: #code{(#quote DATUM)}: the value that the datum writes; pairs, symbols, integers, booleans, the empty list, octets
 		#item
@@ -52,12 +52,17 @@ the core the names people know. The reader of today is #ref{L1}; this document s
 			#code{(#seq A B)}: the value of #code{B}, after #code{A} was brought to its #ref{lisp-head-form}. The 1
 			form that promises evaluation (#doc-ref("lisp/evaluation"))
 		#item: #code{(F ARG ...)}: a call
+		#item
+			#code{(#let NAME VALUE BODY)}: #code{BODY} with #code{NAME} bound to #code{VALUE}, which does not see the name.
+			It means the same as #code{((#lambda (NAME) BODY) VALUE)}, with the same freedom of #doc-ref("lisp/evaluation"). It is a
+			form of its own for the compiler: a name is bound in the dialect of the Lisp with no closure and no call
 
 #section{Prelude}
 	#list(indexed: #t)
 		#item
 			#code{quote}, #code{lambda}, #code{if}, #code{letrec} are macros of the prelude that expand to the core
-			form of the same name. #code{#seq} has no such macro
+			form of the same name. #code{#seq} has no such macro, and #code{let} gives 1 #code{#let} per name, with new names
+			where a value would see another one. A named #code{let} is a #code{#letrec}
 		#item
 			#emph{Proposed}: a macro of the prelude expands to core forms directly, not to other macros, so a program that hides
 			#code{if} does not change what #code{cond} means

@@ -15,8 +15,8 @@ platform is proven to provide them. A direction; the contracts are not written a
 	#list(indexed: #t)
 		#item: #code{yart} is made of parts, each with contracts of its own
 		#item: #code{yart_entry}: how a program starts, what it is handed, and how it ends (#ref{YT2})
-		#item: #code{yart_io}: sinks and sources of octets (#ref{YT3})
-		#item: #code{yart_fs}: files. Its contracts are not designed (#ref{YTD7})
+		#item: #code{yart_io}: handles, and octets that are read and written (#ref{YT6}, #ref{YT7})
+		#item: #code{yart_fs}: files and directories, which are handles too (#ref{YT5})
 		#item: There is no clock for now, neither a part nor a slot of #ref{YT2.4}
 
 #section{Entry}
@@ -26,49 +26,128 @@ platform is proven to provide them. A direction; the contracts are not written a
 			an object, as a plain #code{any}
 		#item
 			The object and those below it that #code{yart} defines are opaque (#ref{Y2.8}). The #code{pre} gives the
-			right to read them (#ref{Y6.15}), their counts and their contents, and no other right. #code{yart} adds no type and no
+			right to read them (#ref{Y6.15}), says that they have at least these slots and what is in them, and gives no other right. #code{yart} adds no type and no
 			op for this
 		#item
 			The #code{pre} says what each slot holds. A slot gives an #code{any}, so a #code{code} value taken
 			from one is cast with a proof from it (#ref{Y6.12})
 		#item
-			The slots
+			The slots, with the numbers 0 to 5 in this order; a later one goes to the end
 			#list(style: "-")
 				#item
 					#code{ok}, #code{fail}: #code{code} values, the ways to end. A jump to one ends the instance and is the
 					last event of the trace (#ref{Y7.4}). #code{fail} takes no argument; on Linux it is always #code{exit(1)}
-				#item: #code{args}: the arguments of the program
-				#item: #code{env}: its environment
+				#item: #code{args}: the arguments of the program, as octets with a 0 behind each
+				#item: #code{env}: its environment, in the same form
 				#item: #code{file_streams}: an object with a stream per slot; 0, 1 and 2 are stdin, stdout and stderr, as always
-				#item: #code{preopened_dirs}: the directories that were handed over. They are not among the streams
+				#item
+					#code{preopened_dirs}: an object with a directory per slot, those that were handed over (#ref{YT5.2}). They
+					are not among the streams
 		#item
 			So a program can neither write nor compare them, and cannot observe whether the platform shares 1
 			object between 2 places. Their kind is the same on every platform
 
-#section{IO}
+#section(n: 6){Handles}
+	What stood here as YT3 is replaced (#ref{ADR26})
+
 	#list(indexed: #t)
 		#item
-			A sink is an opaque object whose slots hold the #code{code} values of #code{write} and
-			#code{flush}, a source one that holds that of #code{read}. The object is the 1st argument of each (#ref{ADR21.5})
-		#item(n: 7)
-			Its contract gives the right to read it, and fixes its counts and what each slot holds. A slot that
-			holds state of the module behind it holds an opaque value, of which the contract says no more and gives no
-			right: an ordinary one would give its rights to everyone
-		#item(n: 2)
-			The contracts are generic over a type #code{T}: the streams of the system are over one #code{T},
-			those of another module over another. How #code{T} enters them is open (#ref{YTD1}, #ref{YTD2})
-		#item(n: 3)
-			#code{yart_io_write} takes an #code{ro} span and gives the count of octets accepted. It promises no
-			output
-		#item(n: 4)
-			#code{yart_io_flush} gives a result: whether all that was accepted has reached what is behind the
-			sink, for a stream of the system the system. Only it promises that
-		#item(n: 5): #code{yart_io_read} takes an #code{rw} span and gives the count of octets read
-		#item(n: 6)
-			A program that ends without #code{flush} may lose output: neither #code{ok} nor #code{fail} knows
-			the sinks
+			A stream, a file and a directory are handles of 1 layout: an object with
+			#list(style: "-")
+				#item: slot 0, #code{sealed_descr}: a sealed object (#ref{YR13}) that holds the state of the module behind the handle
+				#item
+					slot 1, #code{vtable}: an object with the operations as #code{code} values, the same one for all handles
+					that a module makes of a kind
+		#item
+			The slots of a vtable
+			#list(style: "-")
+				#item: for every handle: 0 #code{close}, 1 #code{get_info}, 2 #code{sync}
+				#item: for octets: 3 #code{read}, 4 #code{write}, 5 #code{flush}, 6 #code{seek}
+				#item
+					for directories: 7 #code{list}, 8 #code{open}, 9 #code{remove}, 10 #code{mkdir}, 11 #code{rmdir}, 12
+					#code{rename}
+		#item
+			Every slot holds an operation. One that a handle cannot do gives an error: #code{kind} for #code{read} of a
+			directory or #code{list} of a file
+		#item
+			A contract says that an object has at least these slots, as a later operation goes to the end
+		#item
+			The handle and its vtable may be read, are opaque as what is below #ref{YT2.2}, and are never written once
+			they are made. The descriptor of a system or the flag that a handle is closed is in the state, which nobody sees
+		#item
+			A call: #code{op (sealed_descr args ... k kctx)}, where #code{k} is a #code{code} value. It returns by a jump
+			to #code{k} with #code{kctx} and the result: 1 word, a count or an error. #code{open} gives an #code{any} too, the
+			new handle, or #code{(ref_empty)} with an error
+		#item
+			An operation unseals what it gets. For anything but a handle of its own module, also as the 2nd directory
+			of #code{rename}, it gives an error, so no caller proves whose handle it has
+		#item
+			After #code{close} each operation is still defined and gives #code{closed}. There are no finalizers: a handle
+			that nobody closes stays open until the program ends
+		#item
+			2 handles may stand for 1 file, opened twice or handed over so. Closing one leaves the other open
+		#item
+			#code{get_info} fills a struct into octets of an object that the caller passes, as #code{read} does, at most
+			as many as asked for, and gives their count. A later field goes to the end, so a program that asks for fewer is not
+			touched by it. The fields, their numbers proposed
+			#list(style: "-")
+				#item
+					octet 0, the kind: 0 something else, as a pipe or a terminal, 1 a file, 2 a directory; 3 is kept for a symbolic
+					link. A program expects others too
+				#item
+					octet 1, what the handle can do, in bits: 0 read, 1 write, 2 seek, 3 that it writes at the end only. So a
+					handle that only goes forward lacks bit 2, one that is read only lacks bit 1
+				#item: octets 2 to 7: 0
+				#item: octets 8 to 15: the size of a file, a word; 0 for all else
+		#item
+			Nothing of the struct belongs to 1 system: no inode, no number of a device, no owner, no permission bits, as
+			#code{wasip1} has taken some of from Unix. So it does not tell whether 2 handles stand for 1 file
+		#item
+			The kind and the bits 0 to 2 of a handle never change. The size does, and another process that shares the file can
+			change bit 3
+		#item
+			What fails gives 1 of these errors, the same on every platform: #code{none}, no such file; #code{exists},
+			also a directory that is not empty; #code{denied}; #code{kind}, a directory or not one; #code{full}; #code{closed};
+			#code{memory}, none for a new handle; #code{io}, any other
 
-#section{Layers}
+#section(n: 7){IO}
+	#list(indexed: #t)
+		#item
+			#code{read} and #code{write} take an object, an offset in its octets and a count, with the right to write or
+			to read it. So a program without raw memory can call them. Proposed: the same over spans, as operations of their own
+		#item: #code{write} gives the count of octets accepted. It promises no output
+		#item: #code{read} gives the count of octets read. The count 0 is the end of the input
+		#item
+			#code{flush}: whether all that was accepted has reached what is behind the handle, for a stream of the system
+			the system. Only it promises that
+		#item: #code{sync}: whether it has reached the storage. On a directory it is about the names in it
+		#item
+			#code{seek} takes an offset, which may be negative, from the start, the current position or the end, and gives
+			the new position, so the size of a file is a seek to its end. What has no position, as a pipe, gives an error. A
+			file opened to append is written at its end wherever it was sought
+		#item
+			A program that ends without #code{flush} may lose output: neither #code{ok} nor #code{fail} knows
+			the handles
+
+#section(n: 5){Files}
+	#list(indexed: #t)
+		#item
+			A path is octets, and always relative to a directory, one that the program was handed or that it opened.
+			There is no global open
+		#item
+			A directory that was handed over has a name, which may be empty; the octets of #code{preopened_dirs} are the
+			names, with a 0 behind each. #code{wasip1} hands over those that its host opened. #code{linux-amd64} hands over 1, with
+			the empty name: a path in it means what it means to the system, also an absolute one, so that platform confines no program
+		#item
+			#code{open} takes a path and a mode: to read; to write, from empty; to append; a new file only; to read and
+			write a file that exists; a directory. The last one succeeds for a directory only, and those that write only for
+			what is none, so after them the kind is known without #code{get_info}
+		#item: #code{list} gives names with their kinds in 1 format on every platform. A kind may be unknown there
+		#item
+			A platform may refuse a path that another takes: #code{wasip1} refuses absolute ones and those that lead out
+			of the directory
+
+#section(n: 4){Layers}
 	#code(lang: "plain")
 		graph LR
 			yart["yart<br/>contracts, the same everywhere"]
@@ -104,12 +183,9 @@ platform is proven to provide them. A direction; the contracts are not written a
 
 	#list(prefix: "D")
 		#item
-			Proposed: a sink over #code{T} is #code{T}, a relation #code{holds(t, s)} between a #code{t} and the
-			octets #code{s} accepted so far, and #code{write} and #code{flush}, whose contracts mention only #code{s}. Each
-			instance adds what its #code{flush} promises
-		#item
-			Proposed: by default #code{T} is hidden in the object, in 1 slot next to the #code{code} values
-			(#ref{YT3.7})
+			What a contract says about contents: that a file in memory gives back what was written, whichever of its
+			handles was used, and what a call of other code leaves as it is (#ref{YD22}). Safety needs none of it (#ref{YR13.3}), and
+			theorems about the files of a system speak of the calls in the trace
 		#item(n: 4)
 			Imports are to be redesigned: what an #code{import} states, so that what is proven against it stays
 			true with an implementation in its place, and whether a host may hand one out (#ref{YU3.3}, #ref{YU4.3}, #ref{WF8.1})
@@ -117,22 +193,11 @@ platform is proven to provide them. A direction; the contracts are not written a
 			Proposed: #code{yart-impl}, which made the objects of #ref{YT2.2} and may write them, does not do so after
 			the start. Else what a program read of them is not known to hold after its next call
 		#item: Proposed: a part that a program needs and the platform lacks is a link error
-		#item
-			Proposed: #code{yart_fs} opens only relative to a directory that was handed over; there is no
-			global open
-		#item(n: 9)
-			Proposed: the slots of #ref{YT2.4} have the numbers 0 to 5 in the order written there, and a later one
-			goes to the end
-		#item(n: 12)
-			The form of #code{args}, of #code{env} and of an entry of #code{preopened_dirs}, such as whether
-			it has a name; what #code{linux-amd64}, which hands over no directories, puts there
-		#item
-			The type of the result of #code{flush}, 1 bit or an error value; what #code{read} and
-			#code{write} give at the end of input and on an error (#ref{ADR20.38})
-		#item
+		#item(n: 14)
 			A stream of another module emits no event of its own, one of the system does (#ref{Y2.5}): how 1
-			contract over #code{T} serves a program whose theorem speaks of the trace. Proposed: an event belongs to a level,
+			contract for both serves a program whose theorem speaks of the trace. Proposed: an event belongs to a level,
 			and linking maps the event of a call to the events of its implementation, possibly none
 		#item(n: 16)
 			Ways around #ref{YT2.5}: #code{choose} takes any formula (#ref{Y6.7}), so it gives identity and contents with
-			no right (#ref{YD13}); the word of a #code{code} value (#ref{YC2.1}) tells whether 2 sinks share a block
+			no right (#ref{YD13}); the word of a #code{code} value (#ref{YC2.1}) tells whether 2 handles share a block
+		#item: Which words are the errors of #ref{YT6.13}, apart from every count and position
