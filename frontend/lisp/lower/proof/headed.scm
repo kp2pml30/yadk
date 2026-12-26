@@ -40,7 +40,7 @@
 		(theorem F lhdNext ((K N class)) #"pNat K /\ pAdd (ms mz) K = N -> N = ms K" (proof (by lia :cert ((0 -1)))))
 		(theorem F lhdIn ((K N M class)) #"((pNat K /\ pNat M) /\ N = ms K) /\ ~ paLT M N -> paLT K M" (proof (by lia :cert ((0 -1) (1 1)))))
 		(theorem F lhdUnderC ((D N C B class)) "C = B -> (lz_under D N C <-> lz_under D N B)" (proof (by congr)))
-		(theorem F lhdSome ((D M R N class) (bound c e k j set)) #"lz_digits D M R /\ (pNat N /\ ~ paLT M N) -> E. c lz_under D N c"
+		(theorem F lhdHas ((D M R N class) (bound c e k j set)) #"lz_digits D M R /\ (pNat N /\ ~ paLT M N) -> E. c lz_under D N c"
 			`(casesd
 				(exp ,(put-as 'c (num 0) `(Lsyl (!! lhdUnderI k) (orld (iand ,(snd (up 1)) anr)))))
 				(exp ,(uses '(k) `(Lsyl (!! lzLeE k) (Lsyl lhdOne (iand ,(pth 'anl 'anr 'anl) anr)))
@@ -49,7 +49,7 @@
 						(uses '(e) `(Lsyl (!! lz_digitsRead e) (iand ,(given 'anl) (iand ,nat-k
 								(Lsyl lhdIn (iand (iand (iand ,nat-k (Lsyl anl (Lsyl lz_digitsNat ,(given 'anl)))) ,is) ,(given 'anr 'anr))))))
 							(put-as 'c V `(mpbird (Lsyl lhdUnderC anr) (Lsyl (Lsyl (!! lhdUnderI k) (orrd (Lsyl (!! iex k) (iand (Lsyl ,is anl) anr)))) anl)))))))))
-		(theorem F pub lz_underSome ((D M R N class) (bound c set)) #"lz_digits D M R /\ (pNat N /\ ~ paLT M N) -> E. c lz_under D N c" (named '(!! lhdSome c q1 q2 q3)))
+		(theorem F pub lz_underSome ((D M R N class) (bound c set)) #"lz_digits D M R /\ (pNat N /\ ~ paLT M N) -> E. c lz_under D N c" (named '(!! lhdHas c q1 q2 q3)))
 
 		(define read-text
 			(str #"((xSet H /\ xSet M) /\ lz_storeOnce H) /\ ((skv_is G A (pr yo_any X) /\ skv_is G B (pr (yb_bv u40) (pMul u8 N))) /\ (lz_hasOctets H X d /\ ("

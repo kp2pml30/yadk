@@ -95,14 +95,14 @@
 		(theorem F lzEndsE ((U I T P Y C L H M S X O Z N R F A B J class) (bound m a v set)) (str "lz_sumEnds " ends-names " N R F A B J -> " ends-text) 'Lid)
 		(theorem F lzEndsAre ((U I T P Y C L H M S X O Z N R F A B J K G V class) (m a v set)) (str #"(m = K /\ a = G) /\ v = V -> ((lz_sumIs N R F A B J m a v -> lz_trimsTo " ends-names
 				" m a v) <-> (lz_sumIs N R F A B J K G V -> lz_trimsTo " ends-names " K G V))") (proof (by congr)))
-		(theorem F lzEndsAt ((U I T P Y C L H M S X O Z N R F A B J K G V class) (bound m a v set))
+		(theorem F ldrEnds ((U I T P Y C L H M S X O Z N R F A B J K G V class) (bound m a v set))
 			(str #"((pNat K /\ pNat G) /\ pNat V) /\ (lz_sumEnds " ends-names #" N R F A B J /\ lz_sumIs N R F A B J K G V) -> lz_trimsTo " ends-names " K G V")
 			`(Lmpd ,(pth 'anr 'anr) (!! opsUseNat m ,(pth 'anl 'anl 'anl) (!! opsUseNat a ,(pth (up 1) 'anl 'anl 'anr) (!! opsUseNat v ,(pth (up 2) 'anl 'anr)
 				(mpbid (Lsyl lzEndsAre (iand (iand ,(snd (at 3 1)) ,(snd (at 3 2))) ,(snd 'anr))) (Lsyl (!! eal v) (Lsyl (!! eal a) (Lsyl (!! eal m) (Lsyl (!! lzEndsE m a v) ,(pth (up 3) 'anr 'anl)))))))))))
 
 		# -- The state of a round
 
-		(theorem F lzRestNext ((H G N E F R J X M I D C A Q S K class) (d set) (bound o y set))
+		(theorem F ldrRestNext ((H G N E F R J X M I D C A Q S K class) (d set) (bound o y set))
 			(str #"((X = yo_ofObj o /\ lz_counting H G (ms N) D o) /\ (lz_digits F M y /\ (lz_summed d E R J I C y /\ (lz_digitsBut d D I /\ lz_digitAt D I Q)))) /\ "
 				#"((lz_digitAt E I A /\ lz_inverse R mz lz_base S) /\ (pNat K /\ pAdd (pAdd A S) C = pAdd Q (pMul K lz_base))) -> lz_adding H G N E F R J X M (ms I) D K")
 			`(Lsyl (!! lzAddingI o y) ,(ex '(o y) `(iand ,(pth 'anl 'anl 'anl) (iand ,(pth 'anl 'anl 'anr) (iand ,(pth 'anl 'anr 'anl)
@@ -162,7 +162,7 @@
 					(let ((k (after 3 k88))) (branch k d env bit (go ((if (= bit 1) then else-of) k) d env))))))))))
 		(define (later n f) (λ (d) (f (+ d n))))
 		(define (trims g d m-nat g-nat v-nat is)
-			`(Lsyl (!! lzEndsAt m j1 b1) (iand (iand (iand ,m-nat ,g-nat) ,v-nat) (iand ,((part-of g 'anr) d) ,is))))
+			`(Lsyl (!! ldrEnds m j1 b1) (iand (iand (iand ,m-nat ,g-nat) ,v-nat) (iand ,((part-of g 'anr) d) ,is))))
 
 		(theorem F lzRestLoop0 ((U I T P Y C L H M S A N W R J F O Z X Q NA NB class) (p q t d i c set) (bound g o y s x z m a v f h n b t1 d1 i1 j1 b1 set)
 				(hA #"xSet A") (hO #"xSet O") (hZ #"xSet Z") (hX #"xSet X")) (str given " -> (" (at-p "mz" "t" "d" "i" "c") ")")
@@ -244,7 +244,7 @@
 									`(Lmpd
 										(iand (iand (iand ,(nat-next 11) (mEqTrd (Lsyl lzAddShift (iand (iand ,(nat-k 11) ,(nat-i 11)) ,(is-n 11))) ,(total 11))) ,(word-u 11))
 											(mpbird (Lsyl lzAddingC (iand ,refl ,(is-n 11)))
-												(Lsyl (!! lzRestNext o y) (iand
+												(Lsyl (!! ldrRestNext o y) (iand
 													(iand (iand ,(is-x 11) ,(fst wrote)) (iand ,(fst (state 11)) (iand ,(snd (state 11)) (iand ,(pth wrote 'anr 'anr) ,(pth wrote 'anr 'anl)))))
 													(iand (iand ,(digit 11) (Lsyl lz_onesDigit ,((ones g) 11)))
 														(iand ,(nat-u 11) (mEqTrd (opsSym ,(is-v 11)) (Lsyl lzCutTurn (iand (iand ,nat-base (iand ,(nat-u 11) ,(nat-r 11))) ,(fst (cut 11)))))))))))
@@ -285,7 +285,7 @@
 		(define (rest-body t d i c) (str "((pNat " i #" /\ " i #" = W) /\ (pNat " c #" /\ paLT " c #" u2)) /\ lz_adding H " t " N p q R J X W " i " " d " " c " -> " (goes t (env88 i c) 88)))
 		(theorem F lzAddRestI ((U I T P Y C L H M S A N W R J F O Z X Q class) (p q set) (bound t d i c set)) (str "A. t A. d A. i A. c (" (rest-body "t" "d" "i" "c") ") -> lzAddRestAll " rest-args " W") 'Lid)
 		(theorem F lzRestTotal ((K I M N class)) #"((pNat K /\ pNat M) /\ I = M) /\ pAdd M K = N -> pAdd K I = N" `(mEqTrd (Lsyl Taddeq2 ,(pth 'anl 'anr)) (mEqTrd (Daddcom ,(pth 'anl 'anl 'anl) ,(pth 'anl 'anl 'anr)) anr)))
-		(theorem F lzRestAll ((U I T P Y C L H M S A N W R J F O Z X Q NA NB class) (p q set) (bound t d i c k t1 d1 i1 c1 set) (hA #"xSet A") (hO #"xSet O") (hZ #"xSet Z") (hX #"xSet X"))
+		(theorem F ldrRestAll ((U I T P Y C L H M S A N W R J F O Z X Q NA NB class) (p q set) (bound t d i c k t1 d1 i1 c1 set) (hA #"xSet A") (hO #"xSet O") (hZ #"xSet Z") (hX #"xSet X"))
 			(str "(" given #") /\ ~ paLT N W -> lzAddRestAll " rest-args " W")
 			(let* ((g (part 'anl)) (nat-of-w (λ (d) `(Lsyl anl (Lsyl lz_digitsNat ,((digits-b g) d))))))
 				(uses '(k) `(Lsyl (!! lzLeE k) ,(split `(sylc word_compare ,((nat-n g) 0) ,(nat-of-w 0)) 'anr '(sylc absurd anlr anr)))

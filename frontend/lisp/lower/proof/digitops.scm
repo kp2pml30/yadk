@@ -58,14 +58,14 @@
 		(theorem F lzCountingC ((H G I N D class) (o set)) #"G = I -> (lz_counting H G N D o <-> lz_counting H I N D o)" (proof (by congr)))
 
 		(theorem F lzOnlyC ((J D Q class) (o q set)) (str "q = Q -> ((skv_obj J o mz q " none #" D /\ bytes_seq D q) <-> (skv_obj J o mz Q " none #" D /\ bytes_seq D Q))") (proof (by congr)))
-		(theorem F lzOnlyAt ((J D Q class) (o set) (bound q set)) (str "pNat Q /\\ (skv_obj J o mz Q " none #" D /\ bytes_seq D Q) -> lz_onlyOctets J D o")
+		(theorem F ldoOnly ((J D Q class) (o set) (bound q set)) (str "pNat Q /\\ (skv_obj J o mz Q " none #" D /\ bytes_seq D Q) -> lz_onlyOctets J D o")
 			`(!! opsUseNat q anl (Lsyl (!! lzOnlyI q) ,(ex '(q) `(mpbird (Lsyl lzOnlyC anrr) (Lsyl anr anl))))))
 		(define made-text #"((lz_storeOnce H /\ lz_storeOk H) /\ yo_makes H mz Q o J) /\ ((pNat Q /\ pNat N) /\ ~ paLT Q (lz_room N)) -> lz_counting H J N (seq_rep mz Q) o")
 		(theorem F pub lz_countingMade ((H J N Q class) (o set)) made-text
 			(let ((nat-q (pth 'anr 'anl 'anl)) (makes (pth 'anl 'anr)) (some '(mtd (Lsyl lz_roomSome anr) (exp (Lsyl anr anr)))))
 				(named `(iand (iand ,(pth 'anl 'anl) (Lsyl lz_newMade (iand ,makes ,some)))
 					(iand
-						(Lsyl (!! lzOnlyAt q) (iand ,nat-q (iand (Lsyl skv_made (iand ,makes (iand ,some (iand ,nat0 ,nat-q)))) (Lsyl lzRepOctets ,nat-q))))
+						(Lsyl (!! ldoOnly q) (iand ,nat-q (iand (Lsyl skv_made (iand ,makes (iand ,some (iand ,nat0 ,nat-q)))) (Lsyl lzRepOctets ,nat-q))))
 						(Lsyl lz_digitsNew anr))))))
 		(theorem F lzCountingStore ((H G N D class) (o set) (bound q set)) #"lz_counting H G N D o -> (lz_storeOnce G /\ lz_storeOk G) /\ lz_grows H G"
 			(uses '(q) `(Lsyl (!! lzOnlyOctetsE q) ,(pth 'anr 'anl))
@@ -94,7 +94,7 @@
 					(mpbird (Lsyl lzCountingC anr) (iand
 						(iand ,(pth (up 1) 'anl 'anl 'anl) (iand (Lsyl lz_newSet ,(pth (up 1) 'anl 'anl 'anr 'anl)) ,(pth (up 1) 'anl 'anl 'anr 'anr)))
 						(iand
-							(Lsyl (!! lzOnlyAt p) (iand (Lsyl bytes_nat ,(pth (up 1) 'anr 'anr 'anl)) (iand
+							(Lsyl (!! ldoOnly p) (iand (Lsyl bytes_nat ,(pth (up 1) 'anr 'anr 'anl)) (iand
 								(iand (iand (La1i ,V) (iand (La1i (iani ,(num 0) ,V)) (La1i (iani ,none-set ,V)))) (Lsyl skv_here (iand (La1i ,V) ,object-set)))
 								,(pth (up 1) 'anr 'anr 'anl))))
 							,(pth (up 1) 'anr 'anr 'anr)))))))

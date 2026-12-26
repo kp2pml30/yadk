@@ -115,7 +115,7 @@
 		(theorem F lcySizes ((E K J N class))
 			#"((pNat E /\ pNat K) /\ pNat J) /\ ((pAdd J K = E /\ ~ paLT u8000000 E) /\ N = ms K) -> (pAdd K J = E /\ pAdd N J = ms E) /\ ((paLT N u100000000 /\ paLT (ms E) u100000000) /\ (paLT K u100000000 /\ paLT E u100000000))"
 			(proof (by lia :cert ((((0 1)) ((0 1) (1 1))) ((((1 1) (0 1) (2 1)) ((2 1))) (((0 1) (2 1)) ((2 1))))))))
-		(theorem F lcyCount ((E N J class)) #"(((pNat E /\ pNat N) /\ pNat J) /\ (~ paLT E N /\ ~ paLT u8000000 E)) /\ paLT J N -> paLT N u100000000 /\ paLT J (ms E)" (proof (by lia :cert (((0 1) (1 1)) ((2 1) (0 1))))))
+		(theorem F lcyHowMany ((E N J class)) #"(((pNat E /\ pNat N) /\ pNat J) /\ (~ paLT E N /\ ~ paLT u8000000 E)) /\ paLT J N -> paLT N u100000000 /\ paLT J (ms E)" (proof (by lia :cert (((0 1) (1 1)) ((2 1) (0 1))))))
 		(theorem F lcyBelow ((J N class)) #"(pNat J /\ pNat N) /\ (paLT J N /\ paLT N u100000000) -> paLT J u100000000" (proof (by lia :cert ((0 1) (1 1)))))
 		(theorem F lcyNext ((E class)) #"pNat E /\ ~ paLT u8000000 E -> paLT (ms E) u100000000" (proof (by lia :cert ((0 1)))))
 		(theorem F lcyNotNone ((N K class)) #"pNat K /\ N = ms K -> ~ N = mz" (proof (by lia :cert (gt ((0 -1))))))
@@ -153,7 +153,7 @@
 		(define (of ps) (λ (n d) ((cdr (assq n ps)) d)))
 		(define (value-j p) (λ (d) `(Lsyl pSuccNat ,(p 'nat-jp d))))
 		(define (value-n p) (count (λ (d) (p 'digits-a d))))
-		(define (counts p nat-j less) (λ (d) `(Lsyl lcyCount (iand (iand (iand (iand ,(p 'nat-e d) ,((value-n p) d)) ,(nat-j d)) (iand ,(p 'over-a d) ,(p 'low-e d))) ,(less d)))))
+		(define (counts p nat-j less) (λ (d) `(Lsyl lcyHowMany (iand (iand (iand (iand ,(p 'nat-e d) ,((value-n p) d)) ,(nat-j d)) (iand ,(p 'over-a d) ,(p 'low-e d))) ,(less d)))))
 		(define (runtime-of p) (λ (d) (fst (p 'runs d))))
 
 		# -- The loop `copy`
