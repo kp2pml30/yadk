@@ -105,7 +105,7 @@
 		(define stands (str "(" (loads "p" "q") #" /\ blr_roomy M A)"))
 		(define (post m) (str "(blm_same (blr_pushed A p blc_size_work) M " m #" /\ (mem_raw_loadRel " m #" (pAdd A blf_top) u8 (pAdd p blc_size_work) /\ blr_puts " m " p " puts "))"))
 		(define after
-			(str "((" (all "m" "Rn") #" /\ blr_kept A B S Z Eh Y M m) /\ (blr_coming m A S Zs Dp " items #" /\ (pr m Y e. Ev /\ pr m (pr Un " items ") e. Lo)))"))
+			(str "((" (all "m" "Rn") #" /\ blr_remains A B S Z Eh Y M m) /\ (blr_coming m A S Zs Dp " items #" /\ (pr m Y e. Ev /\ pr m (pr Un " items ") e. Lo)))"))
 		(define item-sets '((hI "xSet Oi") (hN "xSet Ni") (hX "xSet Ax") (hY "xSet Bx") (hU "xSet Cx") (hW "xSet Dx") (hV "xSet Vx")))
 		(define all-sets (append '((hM "xSet M") (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G") (hZ "xSet Z") (hT "xSet Is") (hE "xSet Y") (hL "xSet Un")) item-sets))
 		(define the-sets (map car all-sets))
@@ -135,7 +135,8 @@
 				(named `(iand
 					(iand (Lsyl blr_allLeft (iand ,(on 'anl 'anl 'anr 'anr 'anr)
 							(Lsyl (blr_allHeld hA hB hC hO hG hZ) (iand ,(on 'anl 'anl 'anr 'anl) (iand (Lsyl blr_pushesHeld ,order) ,pushes)))))
-						(iand (Lsyl blm_sameLess (iand (Lsyl blr_pushesInner ,order) ,pushes)) ,(snd kept)))
+						(iand (iand (Lsyl blm_sameLess (iand (Lsyl blr_pushesInner ,order) ,pushes)) ,(snd kept))
+							(Lsyl blr_bodyFar (iand ,order (iand ,(region-far order '(("top" "blocks")) '(("body" "last-block"))) ,pushes)))))
 					(iand
 						(Lsyl (blr_comingOf blm_addSet xSetS) (iand
 								(iand (iand ,(on 'anr 'anr 'anl) ,(stays "next" (on 'anl 'anr 'anl 'anl 'anl 'anr))) ,(stays "stop" (on 'anl 'anr 'anl 'anl 'anr)))

@@ -98,6 +98,12 @@ def blr_walks (A B C S: class): class = $ blm_and (blt_writes A B C S) (blm_and 
 theorem blr_pushesWalks (A B C O S: class): $ bls_order A B C O S -> blm_less (blr_pushes A) (blr_walks A B C S) $;
 --| What stays from `M` to `N` within a body: also what the higher rank wants, `Eh`, of which each member has the names in `M` and the 2 memories
 def blr_kept (A B S Z Eh Y M N: class): wff = $ blm_same (blr_inner A B S Z) M N /\ pr Y (pr M N) e. Eh $;
+--| A row of a higher rank also leaves the word that says whether a body is open. `ended` doesn't, so it is no part of `blr_kept`
+def blr_bodyStays (M N A: class) (.x: set): wff = $ A. x (mem_raw_loadRel M (pAdd A blf_body) u8 x -> mem_raw_loadRel N (pAdd A blf_body) u8 x) $;
+theorem blr_bodyFar (M N A B C O S Sx: class):
+  $ bls_order A B C O S /\ (blm_far Sx (blm_span (pAdd A blf_body) (pAdd A blf_last_block)) /\ blm_same Sx M N) -> blr_bodyStays M N A $;
+theorem blr_bodyThen (M N O A: class): $ blr_bodyStays M N A /\ blr_bodyStays N O A -> blr_bodyStays M O A $;
+def blr_remains (A B S Z Eh Y M N: class): wff = $ blr_kept A B S Z Eh Y M N /\ blr_bodyStays M N A $;
 --| The words of the item at `current` are outside of the arena, and nothing is added to them
 def blr_outer (M A S E X: class) (.l: set): wff =
   $ E = mz \/ E. l ((mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_list) u8 l /\ mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_shift) u8 mz) /\
@@ -114,7 +120,7 @@ theorem blr_mayKeep (M N A B C O S Dp Fi E X P: class):
 def blr_lift (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Rn Kt Kc Bl P L R N: class) (b: set) (.m: set): wff =
   $ (((blm_ready P L M A N /\ ((blr_high M A S Fi E X /\ blr_allowed M A S Dp Fi E X) /\ blr_roomy M A)) /\ blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K) /\
       ((blr_coming M A S Zs Dp Is /\ (pr M Y e. Ev /\ pr M (pr Un (pr (blt_with Fi E X) Is)) e. Lo)) /\ (Rg = pAdd Kc Rn /\ pNat Rn))) /\
-    A. m (((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_kept A B S Z Eh Y M m) /\
+    A. m (((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_remains A B S Z Eh Y M m) /\
         (blr_coming m A S Zs Dp Js /\ (pr m Yn e. Ev /\ pr m (pr Un Js) e. Lo))) ->
       blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b N) -> blp_ok P L R Bl M (sxd_from1 (cgr_w A mz)) b (pAdd Kt N) $;
 --| There is room for what the items `Is` cost, and for `K` more: `C` has the most that each takes
