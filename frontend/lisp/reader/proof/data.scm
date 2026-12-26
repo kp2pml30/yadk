@@ -45,7 +45,7 @@
 				(list "List" '(w p x t g s z n m)
 					(str "((" (below "x") #" /\ (lrn_listed w /\ (lrn_slot M B x mz w /\ lrn_slot M B x u1 p))) /\ (lrc_loop W w p t g s n /\ lrc_fits n m)) -> " node-at))
 				(list "Octets" '(p i e d c x t g s z n m)
-					(str "(((" (below "x") #" /\ ~ paLT H e) /\ (lp_octets d c /\ ((lrn_slot M B x mz (Tb1 u2) /\ lrn_slot M B x u1 p) /\ lrn_list M B Q (Tb1 u1) p i e d))) /\ "
+					(str "(((" (below "x") #" /\ (paLT x i /\ ~ paLT H e)) /\ (lp_octets d c /\ ((lrn_slot M B x mz (Tb1 u2) /\ lrn_slot M B x u1 p) /\ lrn_list M B Q (Tb1 u1) p i e d))) /\ "
 						#"(lrc_after W t g s (lp_bytes c) n /\ ((pNat n /\ pNat m) /\ paLT (pAdd n e) (pAdd m i)))) -> " node-at))
 				(list "End" '(w t g s z n m) #"((z = u1 /\ lrc_at W t g s z n) /\ lrc_fits n m) -> lrc_loop W w mz t g s m")
 				(list "Step" '(w a r t g s n m)
@@ -53,7 +53,7 @@
 				(list "Last" '(a t g s n m)
 					(str "((" (below "a") #" /\ lrn_slot M B a u2 mz) /\ (lrc_loop W u4 mz " (item datum "a") #" g s n /\ lrc_fits n m)) -> lrc_loop W u4 (lrn_at B a) t g s m"))
 				(list "Element" '(a t g s z n m)
-					(str "(lrc_at W " (node-item datum "a" (item a-pair "z")) #" g s z n /\ lrc_fits n m) -> lrc_at W " (item element "a") " g s z m"))
+					(str "((" (below "a") #" /\ lrc_at W " (node-item datum "a" (item a-pair "z")) #" g s z n) /\ lrc_fits n m) -> lrc_at W " (item element "a") " g s z m"))
 				(list "Pair" '(y c d t g s z n m)
 					(str #"((pr z c e. g /\ pr y d e. g) /\ (lrc_after W t g s (lm_pair c d) n /\ lrc_fits n m)) -> lrc_at W " (item a-pair "y") " g s z m"))))
 		(define (text-of name) (let ((r (assoc name rules))) (str (foldr (λ (v s) (str "A. " v " " s)) "" (cadr r)) "(" (caddr r) ")")))
@@ -209,13 +209,13 @@
 			(after-all `(Lmpd (iand (iand ,(snd 'anr) ,(less (fst (fst (snd (up 1)))) (fst 'anr)))
 				(iand (Lsyl lrcAfterOn (iand ,(snd (fst (snd (up 1)))) ,(fst 'anr))) ,(snd (snd (up 1))))) ,(turn-of 'Pair (fst (up 1))))))
 		(theorem F lrcElementAfter ((M B Q H W class) (a b c d t g s n j k m set))
-			(str #"(lrc_turns M B Q H W /\ lrcNodeAll B W a b c) /\ (((pr u1 lm_nil e. g /\ pNat s) /\ lrc_after W t g s (lm_pair c d) n) /\ ((lrc_fits n j /\ "
+			(str #"(lrc_turns M B Q H W /\ (" (below "a") #" /\ lrcNodeAll B W a b c)) /\ (((pr u1 lm_nil e. g /\ pNat s) /\ lrc_after W t g s (lm_pair c d) n) /\ ((lrc_fits n j /\ "
 				(both-nat "j" "k" (node-room "a" "b" "j" "k")) #") /\ lrc_fits k m)) -> lrc_after W " (item element "a") " g s d m")
 			(let* ((h (up 1)) (go (fst (snd h))) (room (snd (snd h))) (grown (fst 'anr)))
-				(after-all `(Lmpd (iand
+				(after-all `(Lmpd (iand (iand ,(fst (snd (fst h)))
 					(Lmpd (iand (iand (iand (Lsyl lrcLessNil (iand ,(fst grown) ,(fst (fst go)))) ,(snd (fst (snd grown))))
 						(Lsyl lrcPairAfter (iand ,(fst (fst h)) (iand (iand ,(snd 'anr) (Lsyl lrcAfterOn (iand ,(snd go) ,grown))) ,(fst (fst room))))))
-						,(snd (fst room))) (Lsyl (lrcNodeOn ,(tset '((13 0 0 0 0 z2 . 0) . t)) xSetS) ,(snd (fst h))))
+						,(snd (fst room))) (Lsyl (lrcNodeOn ,(tset '((13 0 0 0 0 z2 . 0) . t)) xSetS) ,(snd (snd (fst h))))))
 					,(snd room)) ,(turn-of 'Element (fst (fst h)))))))
 
 		# -- A node from its parts. In the context of a proof there are the parts, `lrc_turns` and what goes on behind it
@@ -244,7 +244,7 @@
 			`(exp ,(note row-of
 				(let* ((facts (fst (fst (up 1)))) (row 'anr) (x-i (snd (fst facts))) (listed (fst (snd (snd row)))) (over `(Lsyl lrcNodeOver (iand ,x-i ,(fst row)))))
 					`(iand ,over (iand (Lsyl lrn_octetsNode (iand ,facts ,listed)) (exp ,(node-all
-						`(Lmpd (iand (iand (iand (Lsyl lrcNodeBelow (iand ,(downs 2 over) ,(snd (up 1)))) ,(snd (snd (up 1)))) (iand ,(downs 2 (fst (fst facts))) (iand ,(downs 2 (snd facts)) ,(downs 2 listed))))
+						`(Lmpd (iand (iand (iand (Lsyl lrcNodeBelow (iand ,(downs 2 over) ,(snd (up 1)))) (iand ,(downs 2 (snd x-i)) ,(snd (snd (up 1))))) (iand ,(downs 2 (fst (fst facts))) (iand ,(downs 2 (snd facts)) ,(downs 2 listed))))
 							(iand ,(snd (go-of 0)) (Lsyl lrcOctetsRoom (iand (iand ,(downs 2 x-i) ,(downs 2 (fst row))) ,(room-of 0))))) ,(turn-of 'Octets (snd (up 3))))))))))))
 
 		# -- A list from its parts
@@ -291,7 +291,7 @@
 							(open `(Lsyl (!! lrcMoreRoom j k o q) (iand (iand (iand ,(downs 2 (fst node)) ,(downs 2 (fst row))) ,(downs 2 from)) ,(room-of 0))) (list '(j k o q)
 								`(mpbird (Lsyl lrcLoopC (iand ,refl (iand ,(downs h is-at) ,refl))) (Lmpd
 									(iand (iand (Lsyl lrcNodeBelow (iand ,(downs h (fst node)) ,to-b)) (iand ,(downs h (snd facts)) ,(downs h (fst (snd row))))) (iand
-										(Lmpd (iand (iand ,(fst (go-of 1)) (Lsyl lrcElementAfter (iand (iand ,(snd (up 5)) (Lmpd ,to-b ,(downs h (snd (snd node))))) (iand ,(go-of 1) ,(fst 'anr))))) ,(fst (snd 'anr)))
+										(Lmpd (iand (iand ,(fst (go-of 1)) (Lsyl lrcElementAfter (iand (iand ,(snd (up 5)) (iand (Lsyl lrcNodeBelow (iand ,(downs h (fst node)) ,to-b)) (Lmpd ,to-b ,(downs h (snd (snd node)))))) (iand ,(go-of 1) ,(fst 'anr))))) ,(fst (snd 'anr)))
 											(Lsyl (lrcRowOn ,(tset (node-items 12 't3))) (Lmpd ,(snd (up 2)) ,(downs h (snd (snd (snd row)))))))
 										,(snd (snd 'anr))))
 									,(turn-of 'Step (snd (up 5)))))))))))))))))

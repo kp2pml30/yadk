@@ -117,6 +117,8 @@
 			(add-theorem F (string->symbol (str "lrcSlotTo" (number->string f))) '((M B I X class)) (str "lrn_slot M B I " (number-text f) " X -> mem_raw_loadRel M (pAdd (lrn_at B I) " (number-text (* 8 f)) ") u8 X")
 				`(mpbid ,(congr 'congr_mem_raw_loadRel same `(La1i (Taddeq2 ,(bkM-mul 8 f))) same same) Lid)))
 		(define F (slot-to (slot-to (slot-to F 1) 2) 3))
+		(theorem F lrcTextWord ((P L M A Q K H class)) #"lrc_ready P L M A Q K /\ lrc_field M A blf_reader_text H -> mem_raw_loadRel M A u8 H"
+			`(mpbid ,(congr 'congr_mem_raw_loadRel same '(opsSym (Lsyl blm_zero (Lsyl anl (Lsyl lrc_readyNats anl)))) same same) anr))
 		(define at-place (str "(pAdd " node-at " " (number-text 24) ")"))
 		(define turned #"(paRem (pAdd h c) (pow2 u40) d /\ yb_bits u40 d)")
 		(theorem F lrcTurned ((X class) (bound d set)) "pNat X -> E. d (paRem X (pow2 u40) d /\\ yb_bits u40 d)"
@@ -137,7 +139,7 @@
 			(let* ((here `(iand ,ready ,there)) (nat-x `(Lsyl anl (Lsyl lrcNodeIn ,here))))
 				(append (if kind `(((load X 0) . (Lsyl lrcSlotTo0 (iand ,nat-x ,kind))) ((load X 8) . (Lsyl lrcSlotTo1 ,value))) '())
 					`(((base X) . (Lsyl lrc_nodeArea ,here)) ((fact (eq (at X 0) 0)) . (Lsyl lrc_nodeNot0 ,here)) ((word H) . (Lsyl blm_loadBits ,text)) ((word C) . (Lsyl blm_loadBits ,place)) ((word B) . ,(snd turned))
-						((load A "reader_text") . ,text) ((load X 24) . ,place) ((fact (add H C)) . ,turned)
+						((load A "reader_text") . (Lsyl lrcTextWord (iand ,ready ,text))) ((load X 24) . ,place) ((fact (add H C)) . ,turned)
 						((apart A 0 "reader_primitives" X) . (orrd (Lsyl lrcZeroBehind (iand ,nat-x (Lsyl lrc_nodeBehind (iand ,here ,prim-in))))))))))
 
 		# -- Each turn takes less than `lrc_turn Q`: from STEPS for N steps behind it

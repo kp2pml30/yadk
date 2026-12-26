@@ -1,0 +1,10 @@
+import "midst.mm0";
+--| What waits up to `J`, from `B` on: whole records, or only the first item of a datum, of which nothing else is known
+def lrc_pile (M B J T: class) (.x: set): wff = $ lrl_stack M B J T \/ E. x ((J = pAdd B u40 /\ T = lrc_item (Tb1 (Tb1 u2)) x mz mz) /\
+  (mem_raw_loadRel M B u8 (Tb1 (Tb1 u2)) /\ mem_raw_loadRel M (pAdd B u8) u8 x)) $;
+--| The state in front of a turn of a datum that began in `M`. The next item is in front of `J`, and `Z` is in `made`
+def lrc_running (M M1 A Q U Y T C J G S Z V: class): wff = $ (blm_same (lrc_writes A Q U) M M1 /\ (lrc_consts M1 A Q Y T G S V /\ lrc_count M1 A C V)) /\
+  ((lrc_placed A Q U J /\ lrc_top M1 A J) /\ lrc_made M1 A Z) $;
+--| All goes well from where the items `X` wait up to `J` and `D` was made
+def lrc_onward (P L R M A Q U Y T C J X G S D N: class) (b: set) (.o .h .r .v .z: set): wff = $ A. o A. h A. r A. v A. z (
+  ((lrc_more G S h r /\ pr z D e. h) /\ (lrc_running M o A Q U Y T C J h r z v /\ lrl_stack o U J X)) -> blp_ok P L R lrc_next o (sxd_from1 (cgr_w A mz)) b N) $;

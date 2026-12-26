@@ -1,0 +1,13 @@
+import "worlds.mm0";
+import "itemrows.mm0";
+import "octetsrow.mm0";
+--| All goes well from where the datum `D` was made that waited at `U` in `M`
+def lrc_behind (P L R M A Q U Y T C G S D N: class) (b: set) (.m .g .s .j .z: set): wff = $
+  A. m A. g A. s A. j ((((blm_same (lrc_writes A Q U) M m /\ (lrc_consts m A Q Y T g s j /\ lrc_count m A C j)) /\ lrc_more G S g s) /\
+    (lrc_top m A U /\ E. z (lrc_made m A z /\ pr z D e. g))) -> blp_ok P L R lrc_next m (sxd_from1 (cgr_w A mz)) b N) $;
+--| The datum of a whole node becomes 1 constant, in a number of steps that its nodes bound, or the reader refuses
+theorem lrc_datum (P L R M A Q U Y T C N G S J X E D: class) (b: set) (hM: $ xSet M $) (hG: $ xSet G $) (hD: $ xSet D $):
+  $ ((lrc_ready P L M A Q N /\ (lrc_consts M A Q Y T G S J /\ lrc_count M A C J)) /\
+      ((lrn_is M (lrc_nodes A Q) (lrn_leafs Y T) X E D /\ ~ paLT (pAdd (pMul u2 Q) u2) E) /\ lrc_waits M A Q U (lrn_at (lrc_nodes A Q) X))) /\
+    (lrc_behind P L R M A Q U Y T C G S D N b /\ lrc_stops P L R M A Q U N b) ->
+    blp_ok P L R lrc_next M (sxd_from1 (cgr_w A mz)) b (pAdd (lrc_steps Q E) N) $;
