@@ -26,7 +26,8 @@
 		(theorem F blr_suffixAt ((X V class) (j w set)) #"pr j w e. blr_suffix X V <-> pNat j /\ pr (pAdd V j) w e. X"
 			(named `(bitr3 xEdge (!! relationAt x1 y1 (exp (Lsyl blr_suffixC (iand ,(eqs 'anl) ,(eqs 'anr))))))))
 		(theorem F blr_rowMoved ((I J W X class)) "I = J -> (pr I W e. X <-> pr J W e. X)" (proof (by congr)))
-		(theorem F blr_atMovedC ((M T I J X class)) #"I = J -> (mem_raw_loadRel M I u8 X /\ (pNat I /\ blm_under I (pAdd I u8) T) <-> mem_raw_loadRel M J u8 X /\ (pNat J /\ blm_under J (pAdd J u8) T))" (proof (by congr)))
+		(define (at-place i) (string-append "mem_raw_loadRel M " i #" u8 X /\ ((pNat " i #" /\ blm_under " i " (pAdd " i #" u8) T) /\ ~ paLT u800000000000 (pAdd " i " u8))"))
+		(theorem F blr_atMovedC ((M T I J X class)) (string-append "I = J -> (" (at-place "I") " <-> " (at-place "J") ")") (proof (by congr)))
 		(theorem F blr_atMoved ((M T L K Q J X class)) "pAdd L K = pAdd Q J -> (blt_at M T L K X <-> blt_at M T Q J X)" 'blr_atMovedC)
 
 		(theorem F blr_inFirst ((J V E class)) #"((pNat J /\ pNat V) /\ pNat E) /\ (paLT J V /\ ~ paLT E V) -> paLT J E" (proof (by lia :cert ((0 1) (1 1)))))
@@ -45,21 +46,21 @@
 			#"blt_words M T Q mz L S E X /\ (((pNat L /\ pNat V) /\ pNat D) /\ pAdd D V = E) -> blt_words M T Q mz (pAdd L (pMul u8 V)) S D (blr_suffix X V)"
 			# K deep behind what is given and the row
 			(let* ((given (λ (k . steps) (apply pth (cons (up (+ k 1)) steps)))) (row (λ (k) (at (+ k 1) 1))) (nat-l (λ (k) (given k 'anr 'anl 'anl 'anl))) (nat-v (λ (k) (given k 'anr 'anl 'anl 'anr))) (nat-d (λ (k) (given k 'anr 'anl 'anr)))
-					(nats (λ (k j) `(iand (iand ,j ,(nat-v k)) ,(nat-d k)))) (less (λ (k i) (congr 'congr_paLT i (given k 'anr 'anr)))) (nat-i (λ (p) `(mpbird (Lsyl bNatCong ,p) (sylc pAddNat ,(nat-v 1) ,(fst (row 1))))))
-					(is (λ (k) `(Lsyl (bi1i blr_suffixAt) ,(row k)))) (nat-j (λ (k) (fst (is k)))) (nat-sum `(mpbird (Lsyl bNatCong anr) (sylc pAddNat ,(nat-v 1) ,(nat-j 1))))
-					(word `(Lmpd (mpbird (Lsyl blr_rowMoved anr) ,(snd (is 1))) (Lsyl (!! blr_wordOf i w) ,(given 1 'anl))))
+					(nats (λ (k j) `(iand (iand ,j ,(nat-v k)) ,(nat-d k)))) (below (congr 'congr_paLT 'anrr `(opsSym ,(given 1 'anr 'anr))))
+					(is (λ (k) `(Lsyl (bi1i blr_suffixAt) ,(row k)))) (nat-j (λ (k) (fst (is k))))
+					(word `(Lmpd (mpbird (Lsyl blr_rowMoved anrr) ,(snd (is 1))) (Lsyl (!! blr_wordOf i w) ,(given 1 'anl))))
 					(back (λ steps (apply pth (cons (at 3 2) steps))))
 					(place `(Lsyl blr_behindPlace (iand (iand (iand ,(nat-l 3) ,(nat-v 3)) (iand ,(back 'anl 'anl) (mpbird (Lsyl bNatCong anr) ,(nat-j 3))))
-						(mEqTrd ,(back 'anl 'anr) (mEqTrd ,(at 3 1) (opsSym (Lsyl Taddeq2 anr))))))))
+						(mEqTrd ,(back 'anl 'anr) (mEqTrd ,(snd (at 3 1)) (opsSym (Lsyl Taddeq2 anr))))))))
 				(named `(iand
 					(!! iald j (exp (!! opsUseNat i (sylc pAddNat ,(nat-v 0) anrl)
-						(Lmpd (Lmpd (iand ,(nat-i 'anr) (mpbird ,(less 1 'anr) (mpbid ,(congr 'congr_paLT same same) (Lsyl blr_behindBelow (iand ,(nats 1 (fst (row 1))) ,(snd (row 1))))))) (Lsyl (!! blr_wordHas i w) ,(given 1 'anl)))
-							(!! eximd w (exp (Lsyl (bi2i blr_suffixAt) (iand ,(fst (row 2)) (mpbid (Lsyl blr_rowMoved anlr) anr)))))))))
+						(Lmpd (Lmpd (iand anrl (mpbird ,below (Lsyl blr_behindBelow (iand ,(nats 1 (fst (row 1))) ,(snd (row 1)))))) (Lsyl (!! blr_wordHas i w) ,(given 1 'anl)))
+							(!! eximd w (exp (Lsyl (bi2i blr_suffixAt) (iand ,(fst (row 2)) (mpbid (Lsyl blr_rowMoved ,(on 'anl 'anr 'anr)) anr)))))))))
 					(!! iald j (!! iald w (exp (iand
 						(iand ,(nat-j 0) (!! opsUseNat i (sylc pAddNat ,(nat-v 0) ,(nat-j 0))
-							(Lsyl blr_behindLess (iand ,(nats 1 (nat-j 1)) (mpbid ,(congr 'congr_paLT 'anr `(opsSym ,(given 1 'anr 'anr))) ,(pth word 'anl 'anr))))))
+							(Lsyl blr_behindLess (iand ,(nats 1 (nat-j 1)) (mpbid ,below ,(pth word 'anl 'anr))))))
 						(!! opsUseNat i (sylc pAddNat ,(nat-v 0) ,(nat-j 0)) (Lmpd (Lsyl (!! blr_wordOut k v) ,(snd word)) (eord
-							(exp (sylc absurd (Lsyl blr_notBelow (Lsyl ,nat-sum anl)) anrl))
+							(exp (sylc absurd (Lsyl blr_notBelow (Lsyl anrl anl)) anrl))
 							(!! opsElim k (!! opsElim v (exp (!! opsUse h (La1i xSetS) (Lsyl (!! blr_wordBack h v) (iand
 								(iand (mpbird (Lsyl bNatCong anr) ,(nat-j 3)) (mEqTrd (Lsyl blr_zeroPlus (mpbird (Lsyl bNatCong anr) ,(nat-j 3))) anr))
 								(iand (iand (mpbid (Lsyl blr_atMoved ,place) ,(back 'anr 'anl 'anl)) (mpbid (noteqd ,(congr 'congr_paLT same `(Lsyl Taddeq1 ,place))) ,(back 'anr 'anl 'anr)))

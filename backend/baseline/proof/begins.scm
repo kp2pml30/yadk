@@ -91,7 +91,7 @@
 			(str "(((blm_ready P L " m #" A N /\ ((blr_high " m #" A S Fi E X /\ blr_allowed " m #" A S Dp Fi E X) /\ blr_roomy " m #" A)) /\ " (all m r) #") /\ ((blr_coming " m #" A S Zs Dp Is /\ (pr " m " " y #" e. Ev /\ pr "
 				m " (pr Un (pr (blt_with Fi E X) Is)) e. " lo #")) /\ (" r " = pAdd " kc " " rn #" /\ pNat " rn ")))"))
 		(define (post-text m y o ye rn lo)
-			(str "((" (all o rn) #" /\ blr_kept A B S Z Eh " y " " m " " o #") /\ (blr_coming " o #" A S Zs Dp Js /\ (pr " o " " ye #" e. Ev /\ pr " o " (pr Un Js) e. " lo ")))"))
+			(str "((" (all o rn) #" /\ blr_remains A B S Z Eh " y " " m " " o #") /\ (blr_coming " o #" A S Zs Dp Js /\ (pr " o " " ye #" e. Ev /\ pr " o " (pr Un Js) e. " lo ")))"))
 		(define (end m y lo) (str "A. o (" (post-text m y "o" "Ye" "Rn" lo) " -> blp_ok P L R bln_next o (sxd_from1 (cgr_w A mz)) b N)"))
 		(define classes '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Rn Kc L P N))
 		(define start "(blr_args mz mz Y)")
@@ -99,7 +99,7 @@
 		(define items-set '(xSetP hUn (xSetP (xSetP hFi (xSetP hE hX)) hIs)))
 		(define F (add-theorem F 'blr_blockBegun `((,@classes class) (n set) (l set) (bound p q x y a b c d set) ,@sets)
 			(str "((((blr_renews A Nb Ev Eh /\\ blr_above Ev A) /\\ blr_between B C Z) /\\ " (state-text "M" "Y" "Rg" "Rn" "Kc" "Lo") #") /\ ((blm_same (blr_counts A) M n /\ blr_blocks M n A Nb) /\ ("
-				(was "M" "l") #" /\ " (now "n" "l") #"))) /\ pr n (pr Un Js) e. Lo -> (" (state-text "n" start "Rg" "Rn" "Kc" fixed) #" /\ blr_kept A B S Z Eh Y M n)")
+				(was "M" "l") #" /\ " (now "n" "l") #"))) /\ pr n (pr Un Js) e. Lo -> (" (state-text "n" start "Rg" "Rn" "Kc" fixed) #" /\ blr_remains A B S Z Eh Y M n)")
 			(let* ((given (on 'anl 'anl 'anl)) (st (on 'anl 'anl 'anr)) (step (on 'anl 'anr)) (ready (pth st 'anl 'anl 'anl)) (high (pth st 'anl 'anl 'anr)) (all (pth st 'anl 'anr)) (coming (pth st 'anr 'anl 'anl))
 					(ev (pth st 'anr 'anl 'anr 'anl)) (order (core-of (pth all 'anl 'anl 'anl) 'order)) (step-same (pth step 'anl 'anl))
 					(behind-same `(iand ,order (Lsyl blm_sameLess (iand (Lsyl blr_countsBehind ,order) ,step-same))))
@@ -116,16 +116,18 @@
 						(iand (iand (Lmpd ,coming (Lsyl blr_comingKeep ,behind-same))
 								(iand ,(fst then) (Lsyl (bi2i (!! blr_firstLoIs p q xSetS ,items-set)) anr)))
 							,(pth st 'anr 'anr)))
-					(iand (Lsyl blm_sameLess (iand (Lsyl blr_countsInner (iand ,order ,(snd given))) ,step-same)) ,(snd then))))))
+					(iand (iand (Lsyl blm_sameLess (iand (Lsyl blr_countsInner (iand ,order ,(snd given))) ,step-same)) ,(snd then))
+						(Lsyl blr_bodyFar (iand ,order (iand ,(region-far order counts '(("body" "last-block"))) ,step-same))))))))
 		# what is shown behind the row is shown from there on
 		(define end-sets (filter (λ (h) (memq (car h) '(hM hY hUn hJs))) sets))
 		(define end-classes (filter (λ (x) (not (memq x '(Rg Kc Fi E X Is)))) classes))
 		(define F (add-theorem F 'blr_blockBegunEnd `((,@end-classes Ye R class) (b set) (n set) (bound o a c d e set) ,@end-sets)
-			(str #"(blr_renews A Nb Ev Eh /\ blr_kept A B S Z Eh Y M n) /\ " (end "M" "Y" "Lo") " -> " (end "n" start fixed))
-			(let ((kept1 (on 'anl 'anr)) (kept2 (on 'anr 'anl 'anr)))
+			(str #"(blr_renews A Nb Ev Eh /\ blr_remains A B S Z Eh Y M n) /\ " (end "M" "Y" "Lo") " -> " (end "n" start fixed))
+			(let ((kept1 (on 'anl 'anr 'anl)) (kept2 (on 'anr 'anl 'anr 'anl)))
 				`(Lmpd anr (Lsyl (!! alimd o (imim1d (exp
 					(iand
-						(iand ,(on 'anr 'anl 'anl) (iand (Lsyl blm_sameThen (iand ,(fst kept1) ,(fst kept2)))
-							(Lmpd (iand ,(snd kept1) ,(snd kept2)) (Lsyl (!! blr_renewsThen a c d e hM xSetS xSetS hY) ,(on 'anl 'anl)))))
+						(iand ,(on 'anr 'anl 'anl) (iand (iand (Lsyl blm_sameThen (iand ,(fst kept1) ,(fst kept2)))
+								(Lmpd (iand ,(snd kept1) ,(snd kept2)) (Lsyl (!! blr_renewsThen a c d e hM xSetS xSetS hY) ,(on 'anl 'anl))))
+							(Lsyl blr_bodyThen (iand ,(on 'anl 'anr 'anr) ,(on 'anr 'anl 'anr 'anr)))))
 						(iand ,(on 'anr 'anr 'anl) (iand ,(on 'anr 'anr 'anr 'anl) (Lsyl (bi1i (!! blr_firstLoIs a c xSetS (xSetP hUn hJs))) ,(on 'anr 'anr 'anr 'anr)))))))) anl)))))
 	))

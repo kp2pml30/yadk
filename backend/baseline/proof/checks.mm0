@@ -1,1 +1,3 @@
 import "blockways.mm0";
+--| No word of the list is one of the 3 names that `new` keeps for itself
+def blr_lowWords (X: class) (.i .v: set): wff = $ A. i A. v (pr i v e. X -> paLT v (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))) $;

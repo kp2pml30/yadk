@@ -189,6 +189,6 @@
 			(add-theorem F name `((,@kinds-classes class) (b set) (bound m g j z set) ,@kinds-sets) (str "(" kinds-given #" /\ " more ") -> " (flagged f) " -> " names-flagged)
 				`(exp (Lmpd (iand (exp ,here-end) (exp ,other-end)) (Lsyl (!! blr_newKinds m g j ,@(map car kinds-sets)) ,flag-given)))))
 		(define (by-sizes name more) `(Lmpd ,(at 2 1) (Lsyl (!! ,name m g j z ,@(map car sizes-sets)) (iand ,sizes-from ,more))))
-		(define F (add-flag F 'blr_newKnown known-sizes 1 (by-sizes 'blr_sizesSmall (pth (up 2) 'anr 'anr)) `(sylc absurd anr ,(pth (up 2) 'anr 'anl))))
-		(define F (add-flag F 'blr_newUnknown (str "~ " known-sizes) 0 (by-sizes 'blr_sizesNot `(mtd ,(pth (up 2) 'anr) (exp (iand ,(on 'anl 'anr) anr)))) (by-sizes 'blr_sizesFree '(La1i tru))))
+		(define F (add-flag F 'blr_sizesTold known-sizes 1 (by-sizes 'blr_sizesSmall (pth (up 2) 'anr 'anr)) `(sylc absurd anr ,(pth (up 2) 'anr 'anl))))
+		(define F (add-flag F 'blr_sizesUntold (str "~ " known-sizes) 0 (by-sizes 'blr_sizesNot `(mtd ,(pth (up 2) 'anr) (exp (iand ,(on 'anl 'anr) anr)))) (by-sizes 'blr_sizesFree '(La1i tru))))
 	))

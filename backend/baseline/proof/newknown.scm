@@ -1,0 +1,16 @@
+# The way of `row-new` that pushes 8 items
+(define-library (backend baseline proof newknown)
+	(import (owl toplevel)
+		(core file)
+		(only (backend baseline proof ways) way)
+		(only (backend baseline proof several) makes)
+		(only (backend baseline proof checks) new-head)
+		(only (backend baseline proof kinds) flag-args)
+		(only (backend baseline proof newitems) known-way known-pushed known-given)
+		(prefix (only (backend baseline proof newitems) F) backend/baseline/proof/newitems:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/newknown"))
+		(import-unit F backend/baseline/proof/newitems:F)
+		(define F (makes (apply way (cons F known-way)) 'blr_newKnownMakes known-way new-head known-pushed known-given '(Vb) 0 (flag-args 1)))
+	))
