@@ -1,0 +1,12 @@
+import "recorded.mm0";
+import "course.mm0";
+--| As `ble_gathers`, for the records of rank 2
+def blp_gathersLisp (O Fs: class) (.p .t .f .e .q .m .x .r: set): wff = $ A. p A. t A. f A. e A. q A. m A. x A. r (
+  ((blv_record O (blv_at p t) f e (blv_at q m) /\ pNat p) /\ (ble_full O p e /\ blr_isRecord f)) /\ (x = ble_list O p e /\ pr q r e. Fs) -> pr p (pr (blt_with f e x) r) e. Fs) $;
+theorem blp_gatherLisp (O Fs: class) {p t f e q m x r: set}: $ blp_gathersLisp O Fs ->
+  ((blv_record O (blv_at p t) f e (blv_at q m) /\ pNat p) /\ (ble_full O p e /\ blr_isRecord f)) /\ (x = ble_list O p e /\ pr q r e. Fs) -> pr p (pr (blt_with f e x) r) e. Fs $;
+--| Each record of rank 2 may be one, and `Fs` are the pairs of a place in the `N` octets at `I` and the items to come from there on
+def blp_allowsLisp (Dp: class) (.f: set): wff = $ A. f (blr_isRecord f -> pr mz f e. Dp) $;
+def blp_isComings (M T U B I N Dp Fs: class) (.p .r: set): wff = $ A. p A. r (pr p r e. Fs <-> (pNat p /\ blt_comes M T U B (pAdd I N) Dp B (pAdd I p) r)) $;
+theorem blp_gatheredLisp (M T U B I N O Dp Fs: class) (hB: $ xSet B $):
+  $ blp_isComings M T U B I N Dp Fs /\ (ble_input M U I N O /\ blp_allowsLisp Dp) -> blp_gathersLisp O Fs $;
