@@ -57,7 +57,7 @@
 			(named `(!! ialda k ,(with 't `(Lsyl (!! ble_rowHas k t w) (iand ,(from 0 'anl 'anl 'anl 'anr) ,(from 0 'anr 'anr)))
 				`(Lmpd (Lsyl (!! ble_typeAt k z s xSetS) (iand ,(from 1 'anl) (iand ,(from 1 'anr) (mpbid (Lsyl ble_elClass (Lsyl ble_afterOne ,(from 1 'anr 'anl))) ,(from 0 'anr)))))
 					(La1i (!! eximi z anl)))))))
-		(theorem F ble_fewNat((S E class)) (str few " -> pNat E") '(Lsyl anl anl))
+		(theorem F ble_fewNat ((S E class)) (str few " -> pNat E") '(Lsyl anl anl))
 		(theorem F ble_fewLia ((J E class)) #"(pNat E /\ ~ paLT (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))))) E) /\ (pNat J /\ paLT J E) -> pNat (ms J) /\ ~ paLT (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) (ms J)" (proof (by lia :cert (#false ((1 1) (0 1))))))
 		(theorem F ble_nameSame ((X Y class)) "X = Y -> (blv_isName X <-> blv_isName Y)" (proof (by congr)))
 

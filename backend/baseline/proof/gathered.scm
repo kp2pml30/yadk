@@ -7,6 +7,7 @@
 		(only (bootstrap sx lib context) tr)
 		(only (frontend sx text terms) eqs)
 		(backend object proof tac)
+		(only (backend baseline proof made) with)
 		(prefix (only (backend baseline proof bodied) F) backend/baseline/proof/bodied:))
 	(export F)
 	(begin
@@ -16,7 +17,6 @@
 		(define (from d . steps) (apply pth (cons (up d) steps)))
 		(define same '(La1i mEqId))
 		(define (sym p) `(opsSym ,p))
-		(define (with x e body) `(Lmpd ,e (Lcom12 (!! eex ,x (Lcom12 (exp ,body))))))
 		(define V 'xSetS)
 
 		# --An op with a price is in each table: 34 is what a word of its list costs in octets
@@ -74,7 +74,7 @@
 				`(iand (La1i (blt_comesNone hB hZ)) (iand ,(none 1 16) (iand ,(none 24 16) ,(none 1 4))))))
 
 		# --A record before items to come
-		(theorem F ble_nextSum ((I p e X q class)) #"((pNat I /\ pNat p) /\ pNat e) /\ q = pAdd (pAdd p u40) (pMul u8 e) -> pAdd I q = pAdd (pAdd (pAdd I p) u40) (pMul u8 e)" (proof (by lia)))
+		(theorem F ble_nextSum ((I p e q class)) #"((pNat I /\ pNat p) /\ pNat e) /\ q = pAdd (pAdd p u40) (pMul u8 e) -> pAdd I q = pAdd (pAdd (pAdd I p) u40) (pMul u8 e)" (proof (by lia :cert ((0 1)))))
 		(theorem F ble_recordSame ((M U Q class) (f e x s set)) "x = s -> (blt_record M U Q f e x <-> blt_record M U Q f e s)" (proof (by congr)))
 		(def F ble_allows ((Dp B class) (dummy f set)) wff "A. f (ble_low f -> pr B f e. Dp)")
 		(theorem F pub ble_gathered ((M T U B I N O Dp class) (hB "xSet B")) #"ble_input M U I N O /\ ble_allows Dp B -> ble_gathers O (ble_comings M T U B I N Dp)"
