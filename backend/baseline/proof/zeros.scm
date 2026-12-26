@@ -73,7 +73,7 @@
 		(define loads (str at-text #" /\ (" (load "M" "e" "Nn") #" /\ (" (load "M" "front" "mz") #" /\ (" (load "M" "list" "Lk") #" /\ " (load "M" "shift" "Sh") ")))"))
 		(def F local blr_zeroed ((M A Nn Lk Sh T Qc X class)) wff (str "(" loads #") /\ ((pNat Nn /\ paLT Nn " (number-text names) #") /\ (" listed "))"))
 		# or En words, any number that a list has, where Nn is only a number of names
-		(define most (expt 2 47))
+		(define most (expt 2 48))
 		(def F local blr_zeroedMany ((M A Nn En Lk Sh T Qc X class)) wff
 			(str "(" at-text #" /\ (" (load "M" "e" "En") #" /\ (" (load "M" "front" "mz") #" /\ (" (load "M" "list" "Lk") #" /\ " (load "M" "shift" "Sh") #")))) /\ ((pNat En /\ paLT En " (number-text most)
 				#") /\ ((blt_words M T Qc mz Lk Sh En X /\ blr_zeros X) /\ (pNat Nn /\ paLT Nn " (number-text names) ")))"))
