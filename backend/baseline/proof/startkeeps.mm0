@@ -1,0 +1,3 @@
+import "steps.mm0";
+--| `H` has all names below `K` as `G` has them
+def blm_keeps (K G H: class) (.a .w: set): wff = $ A. a A. w ((pNat a /\ paLT a K) -> pr a w e. G -> pr a w e. H) $;

@@ -1,0 +1,20 @@
+import "saved.mm0";
+import "filltables.mm0";
+--| The words of `used` for the first `N` ops are in `U` once more, 37 ops higher
+def blr_usedTwice (M U A N: class) (.l .w: set): wff = $ A. l A. w ((pNat l /\ paLT l N) -> mem_raw_loadRel M (pAdd (pAdd A blf_used) (pMul u8 l)) u8 w ->
+  mem_raw_loadRel U (pAdd (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))))))))) (pMul u8 l)) u8 w) $;
+--| `(i, m)` for the memories `m` that have them for the first `i` ops, and are else as `M`
+def blr_lifting (M A: class) (.i .m: set): class = $ relationClass i m (
+  blm_same (blm_span (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))))))))) (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))))))))) M m /\
+  blr_usedTwice M m A i) $;
+--| The table `used` is whole, and `head` returns to `compile`
+def blr_lifted (M U A L: class) (.i .d: set): wff = $
+  (blm_same (blm_span (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))))))))) (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))))))))) M U /\
+    A. i A. d (blb_used i d -> mem_raw_loadRel U (pAdd (pAdd A blf_used) (pMul u8 i)) u8 d)) /\ mem_raw_loadRel U (pAdd A blf_head_frame) u8 (blm_word L bln_compile_921) $;
+--| The run goes on at `head` from each such memory
+def blr_usedLifted (P L R M A N: class) (b: set) (.m: set): wff = $ A. m (blr_lifted M m A L -> blp_ok P L R bln_head m (sxd_from1 (cgr_w A mz)) b N) $;
+--| Then it gets there from `lift-used`, with 54 steps for each of the 37 ops and 132 more
+theorem blr_liftUsed (P L R M A Ov N: class) (b: set) {c d i j m k u l w x y p: set} (hM: $ xSet M $) (hA: $ xSet A $): $
+  ((blm_ready P L M A N /\ yb_bits u40 Ov) /\ blr_usedTo M A (Tb1 (Tb0 (Tb1 u4)))) /\ blr_usedLifted P L R M A N b ->
+  blp_ok P L R bln_compile_lift_used_635 M (sxd_from1 (cgr_w mz (cgr_w A (cgr_w mz (cgr_w Ov mz))))) b
+    (pAdd (pMul (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u1))))) (Tb1 (Tb0 (Tb1 u4)))) (pAdd (Tb0 (Tb0 (Tb1 u10))) N)) $;

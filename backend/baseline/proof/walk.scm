@@ -3,7 +3,8 @@
 # A value is a number, `(at B C)`, C octets behind the base B, `(word NAME)`, that of a block, or a name of VALUES. A SPEC has, by name:
 #   name binders given     the theorem NAME: GIVEN -> blp_ok P L R bln_BLOCK MEMORY PARAMS b (pAdd STEPS N), its BINDERS without the dummies.
 #                          All proofs below are in the context GIVEN; HYPS are the names of the hypotheses in BINDERS, in their order
-#   block params           the block, and the value of each parameter, or (WIDTH VALUE)
+#   block params           the block, and the value of each parameter, or (WIDTH VALUE). As (BLOCK keeps), for a block whose names live long, a piece
+#                          has 1 proof for the names from before it, `blm_keeps` of keeps.scm, in place of 1 for each name and each let
 #   memory changes         the text of the memory and its set; the text of `S` of `blm_same`, the only octets that it may change
 #   still                  #true: the walk writes nothing, and (ASK 'same) proves that MEMORY is the memory there, in place of `blm_same`
 #   layout has nat-n       proofs of `yb_layout P L`, `blb_has P` and `pNat N`
@@ -101,7 +102,10 @@
 		(define (block-set name) (let ((b (block-of name))) (list (num (cadr b)) (types-set (map type-of (caddr b))) (body-set (cadddr b)))))
 
 		# --Values
-		(define (walker spec)
+		(define (walker given-spec)
+			(define asked (cadr (assq 'block given-spec)))
+			(define keeps? (pair? asked))
+			(define spec (if keeps? (cons (list 'block (car asked)) given-spec) given-spec))
 			(define (the k) (let ((p (assq k spec))) (if p (cadr p) (error "walk: the spec lacks" k))))
 			(define (maybe k) (let ((p (assq k spec))) (if p (cadr p) '())))
 			(define (still?) (eq? (maybe 'still) #true))
@@ -418,11 +422,22 @@
 				(define env-names (map car env))
 				(define env-type-set (λ (e) (xSetP-of e)))
 				(define (xSetP-of e) `(xSetP ,(type-set (cadr e)) ,(set (caddr e))))
+				# the first name that the piece binds, if it asks for `blm_keeps` and all names from before are below it, as all others are not
+				(define least
+					(let ((xs (map (λ (op) (list-ref op 5)) (filter (λ (op) (eq? (car op) 'let)) ops))))
+						(and keeps? (pair? xs) (null? (filter (λ (x) (< x (car xs))) xs)) (null? (filter (λ (a) (>= a (car xs))) env-names)) (car xs))))
+				# that the environment of NOW has the names below LEAST as that of the start has them
+				(define (keeps-in now)
+					(if (null? now) '(La1i (ax_mp tru blm_keepsSelf)) `(Lsyl blm_keepsSet (iand ,(keeps-in (cdr now)) (La1i ,(le least (car (car now))))))))
+				# the name A from before, by KEEPS, in a context UP above that of the piece
+				(define (kept-name a keeps up)
+					(mps `(blm_keepsAt ,(num a) ,(xSetP-of (assv a env))) `(iand ,keeps (La1i (iani ,(bkM-nat a) ,(bkM-lt a least)))) (up (part (index a env-names) m env-in))))
 				# AT in the environment of NOW, the newest names first
 				(define (at-in now)
 					(λ (a)
 						(let loop ((now now))
 							(cond
+								((and least (pair? now) (pair? (cdr now)) (assv a env)) (kept-name a (keeps-in now) (λ (p) p)))
 								((null? now) (let ((j (index a env-names))) (if j (part j m env-in) (error "walk: a name is lost" a))))
 								((= (car (car now)) a) `(La1i (cgr_here ,(num a) ,(xSetP-of (car now)))))
 								(else (let ((e (or (assv a now) (assv a env))))
@@ -514,7 +529,6 @@
 								(let ((behind (load-behind runs past))) (with-runs runs past (all-proofs (map (λ (w) (if (eq? (car (car w)) 'low) (lift (load (car w))) (behind (car w) (cdr w)))) (cdr next)))))))
 						(if (null? ops)
 							`(Lsyl ,(piece-at (+ i 1) hm hg)
-								(iand anl (iand ,kept (iand ,(words-next) ,(all-proofs (map (λ (e) (at (car e))) (car next)))))))
 							(let* ((op (car ops)) (arg (λ (j) (list-ref op (+ j 5)))) (rest (λ () (body-set (chain (cdr ops) i)))))
 								(case (car op)
 									((let)

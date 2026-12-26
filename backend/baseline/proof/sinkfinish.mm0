@@ -1,0 +1,8 @@
+import "whole.mm0";
+import "elfwhole.mm0";
+--| From the state between 2 items, with no hole, nothing that waits and all octets of the ELF `Vf`, the run gets to `compiled` as it was told
+theorem blr_sinkFinish (P L R E J V Vf M A B C O S G I Q Sr D W Z F Rg Hw Ls Ad Nb Jf N: class) (b: set) {m c d i j o p u x: set}
+  (hM: $ xSet M $) (hA: $ xSet A $) (hO: $ xSet O $) (hI: $ xSet I $):
+  $ (blm_ready P L M A N /\ (blr_all J V Vf M A B C O S G I Q mz Sr D W Z F Rg Hw Ls Ad Nb mz /\ (I = x_len Vf /\ (bly_elf Vf Jf /\ paLT I blc_most)))) /\
+    (blm_same (blm_span A (pAdd A S)) E M /\ blt_done P L R E A S Vf N b) ->
+  blp_ok P L R bln_sink_finish M (sxd_from1 (cgr_w A mz)) b (pAdd (Tb1 (Tb0 (Tb1 u2))) N) $;
