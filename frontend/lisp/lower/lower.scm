@@ -288,15 +288,22 @@
 							(('Some j) `(zMade 2 8 ,(lz-tag 1 (lz-heap h 0) 3 4 (lz-get 4 2 i 3 (lz-set 1 0 4 3 (lz-get 4 2 j 3 (lz-set 1 1 4 3 k)))))))
 							('None 'zBad)))
 					('None 'zBad)))
-			# an integer that isn't small: N or -1 - N, by its digits of 32 bits
-			(define-fn (lz-count-digits (n Nat)) Nat (if (nat-eq n 0) 0 (nat-inc (lz-count-digits (nat-shr n 32)))))
-			(define-fn (lz-digits (n Nat) (i Nat) (k OTerm)) OTerm
-				(if (nat-eq n 0) k
-					(let ((h (nat-shr n 32)))
-						(lz-num 3 i (lz-num 4 (nat-sub n (nat-shl h 32)) `(oDo (oStore 8 1 3 4) ,(lz-digits h (nat-add 8 i) k)))))))
+			# the digits of 32 bits of W + U N, the lowest one first; U is the unit of the next bit of N, W has the bits before it
+			(define-fn (lz-digits (n Nat) (u Nat) (w Nat)) (List Nat)
+				(match n
+					('Z (if (nat-eq w 0) 'Nil `(Cons ,w Nil)))
+					(('B0 r) (if (nat-eq u #x80000000) `(Cons ,w ,(lz-digits r 1 0)) (lz-digits r (nat-dbl u) w)))
+					(('B1 r)
+						(let ((v (nat-add w u))) (if (nat-eq u #x80000000) `(Cons ,v ,(lz-digits r 1 0)) (lz-digits r (nat-dbl u) v))))))
+			# the digits L from octet I of the object at 1 on
+			(define-fn (lz-put-digits (l (List Nat)) (i Nat) (k OTerm)) OTerm
+				(match l
+					('Nil k)
+					(('Cons d r) (lz-num 3 i (lz-num 4 d `(oDo (oStore 8 1 3 4) ,(lz-put-digits r (nat-add 8 i) k)))))))
+			# an integer that isn't small: N or -1 - N
 			(define-fn (lz-big (kind Nat) (n Nat) (k OTerm)) LzMade
-				(let ((c (lz-count-digits n)))
-					(if (lz-small c) `(zMade 0 ,(nat-shl (nat-inc c) 3) ,(lz-tag 1 (lz-heap kind c) 3 4 (lz-digits n 8 k))) 'zBad)))
+				(let* ((l (lz-digits n 1 0)) (c (list-len l)))
+					(if (lz-small c) `(zMade 0 ,(nat-shl (nat-inc c) 3) ,(lz-tag 1 (lz-heap kind c) 3 4 (lz-put-digits l 8 k))) 'zBad)))
 			(define-fn (lz-const (c LConst) (cs (List LConst)) (ns (List (List Nat))) (k OTerm)) LzMade
 				(match c
 					(('lvDatum ('ldPair a r)) (lz-of-two 1 a r cs k))
