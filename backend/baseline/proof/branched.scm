@@ -62,7 +62,8 @@
 			(list (list 'hN "Gi -> pNat N") (list 'hKu "Gi -> pNat Ku") (list 'hTb "Gi -> pNat Tb") (list 'hTc "Gi -> pNat Tc") (list 'hTe "Gi -> pNat Te")
 				(list 'hTa "Gi -> pNat Ta") (list 'hKa "Gi -> pNat Ka") (list 'hKm "Gi -> pNat Km") (list 'hKe "Gi -> pNat Ke") (list 'hNr "Gi -> pNat Rn") (list 'hRg "Gi -> Rg = ms Rn")
 				(list 'hReady "Gi -> blm_ready P L M A N") (list 'hOrder "Gi -> bls_order A B C O S") (list 'hBz "Gi -> blr_between B C Z") (list 'hBn (str "Gi -> blr_between B C " next-end))
-				(list 'hStay (str "Gi -> blr_stays A B S " next-end " Br")) (list 'hLink "Gi -> blr_links Eh") (list 'hUn "Gi -> blr_undoes A B C S Nb Ev Eh Lo") (list 'hEv "Gi -> pr M Y e. Ev")
+				(list 'hStay (str "Gi -> blr_stays A B S " next-end " Br")) (list 'hLink "Gi -> blr_links Eh") (list 'hUn "Gi -> blr_undoes A B C S Nb Ev Eh Lo Cr") (list 'hEv "Gi -> pr M Y e. Ev")
+				(list 'hCr (str "Gi -> pr (pr U Ra) (pr " u2s " " later ") e. Cr"))
 				(list 'hQuiet "Gi -> blr_quiet A B C S Nb Ev Eh Lo")
 				(list 'hEnd (sp "Gi -> blr_ends J Vf M A B C O S G Ij H W Z F Ls Ad Nb Ku" ends "Y Re (blm_and U (blm_and Ua (blm_and Ub Uc))) Rg Te P L R N b"))
 				(list 'hTwo (sp "Gi -> blr_works J Vf A B C O S G Im Ij H Sb Db W Z F Ls Ad Nb Ku" ends "Y Fc Ec Wc Rd Re Uc Tc Te P L R" n-end "b"))
@@ -77,7 +78,7 @@
 				(list 'hRooms (sp "Gi -> blr_rooms C" next-end "Co Cc Cb Ra Qn Rn"))
 				(list 'sM "xSet M") (list 'sY "xSet Y") (list 'sG "xSet G") (list 'sU "xSet U") (list 'sUa "xSet Ua") (list 'sUb "xSet Ub") (list 'sRn "xSet Rn") (list 'sX "xSet Ax") (list 'sV "xSet Av") (list 'sQn "xSet Qn")
 				(list 'sRa "xSet Ra") (list 'sRb "xSet Rb") (list 'sRc (str "xSet " later))))
-		(define class-names '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Co Cc Cb Y U Ua Ub Uc Fi E X Xc Jc Sa Da Sb Db In Ib Im Ij Qn Rn Ra Rb Fc Ec Wc Rd Re Br
+		(define class-names '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Cr Co Cc Cb Y U Ua Ub Uc Fi E X Xc Jc Sa Da Sb Db In Ib Im Ij Qn Rn Ra Rb Fc Ec Wc Rd Re Br
 			Ta Tb Tc Te Ko Ka Ke Km Ku Bl P L R N Ax Av))
 		# the words of a text
 		(define blanks (string->list " ()"))
@@ -168,7 +169,7 @@
 		(define (nat-go g) (nats (g 'hTc) (nat-end g)))
 		(define (nat-meet g) (nats (g 'hKm) (nats (g 'hKa) (nat-end g))))
 		(define (times g x) `(sylc pMulNat ,(g 'hKu) ,x))
-		(define arm-hyps (append go-hyps '(hOrder hBz hArm hUn hEv hReady hTc sX sRc)))
+		(define arm-hyps (append go-hyps '(hOrder hBz hArm hUn hEv hLo hCr hReady hTc sX sRa sRc)))
 		(define F (station F 'blr_atArm arm-hyps '(m a s d y g)
 			(str #"Gi /\ ((" (inv "m") #" /\ " (inner "m" "a" "Im" "s" "d" "g" "mz" "Rd" later "y" u2s) #") /\ (" (at-item "m") #" /\ " (gone "Ax" "g" "Rn") ")) -> "
 				(goal "bln_second_arm" "m" (n-arm "Ax")))
@@ -176,8 +177,8 @@
 					(all1 (before 'anr 'anl)) (body1 (before 'anr 'anr)) (known1 (fst body1)) (kept0 (deep 'anr 'anl 'anl 'anl)) (item (deep 'anr 'anr 'anl)) (gone1 (deep 'anr 'anr 'anr))
 					(all0 (on 'anr 'anl)) (same-arm (on 'anr 'anr 'anl 'anl)) (blocks (on 'anr 'anr 'anl 'anr)) (again (on 'anr 'anr 'anr 'anl)) (open (on 'anr 'anr 'anr 'anr))
 					(order (g 'hOrder)) (keeps `(iand ,order (Lsyl blm_sameLess (iand (Lsyl blr_armingBehind ,order) ,same-arm))))
-					(undo (λ (set) `(Lmpd (iand ,same-arm ,blocks) (Lsyl (blr_undoesAt sM xSetS xSetS ,set) ,(g 'hUn)))))
-					(names `(Lmpd (iand (iand ,(g 'hEv) ,(snd kept0)) ,again) ,(fst (undo 'sY)))))
+					(undo (λ (from set) `(Lmpd (iand ,same-arm ,blocks) (Lsyl (blr_undoesAt sM xSetS xSetS ,from ,set) ,(g 'hUn)))))
+					(names `(Lmpd (iand (iand ,(g 'hEv) ,(snd kept0)) ,again) ,(fst (undo 'sY 'sY)))) (reads `(Lmpd (iand ,again (iand ,(g 'hLo) ,(g 'hCr))) ,(snd (undo '(xSetP sU sRa) `(xSetP ,set-2 sRc))))))
 				(named (open-from (on 'anr 'anl 'anr)
 					`(Lmpd (iand (iand ,(ready-by (before 'anl) (nat-go h) (before 'anr 'anl 'anr)) ,(before 'anr 'anr 'anr))
 							(iand (iand ,(on 'anr 'anl) ,(before 'anr 'anl 'anl 'anr)) (!! iald n (!! iald o (!! iald r (exp
@@ -187,7 +188,7 @@
 									(iand (iand (Lsyl blm_sameThen (iand ,(fst kept0) (Lsyl blm_sameLess (iand (Lsyl blr_armingInner (iand ,order ,(g 'hBz))) ,same-arm)))) ,(snd names))
 										(Lsyl (!! blr_fromSet o r q) (iand ,all0 (iand
 											(iand (Lmpd ,(fst known1) (Lsyl blr_comingKeep ,keeps))
-												(iand ,open (iand ,(fst names) (Lmpd ,(snd (snd (snd known1))) ,(snd (undo `(xSetP ,set-2 sRc)))))))
+												(iand ,open (iand ,(fst names) (Lmpd ,(snd (snd (snd known1))) ,reads))))
 											(Lsyl (!! blr_roomsBack r2 i2 t2) (iand (iand (Lsyl anl ,(g 'hBz)) (iand (iand (Lsyl blr_allNat ,all1) ,(fst gone1)) ,(snd gone1))) ,(snd body1))))))))))))))))
 						(Lsyl (blr_armsAt xSetS xSetS xSetS xSetS xSetS xSetS xSetS xSetS xSetS xSetS xSetS sX) ,(h 'hArm))))))))
 
@@ -237,7 +238,7 @@
 					(Lsyl (blr_nextsAt xSetS sU sRn) ,(g 'hOne))))))
 
 		# --The start, and the branch as a whole
-		(define start-hyps (append one-hyps '(hQuiet hCome hLo hRooms sRa sQn)))
+		(define start-hyps (append one-hyps '(hQuiet hCome hRooms sQn)))
 		(define F (station F 'blr_atStart start-hyps '(m)
 			(str "Gi /\\ (" (sp "blr_all J v Vf m A B C O S G In Qn" log-in "Sa Da w" next-end "f Rn mz Ls Ad Nb k") #" /\ ((blm_same (blr_opening A B C S Z) M m /\ blr_blocks M m A Nb) /\ pr m (pr w (pr f e)) e. Br)) -> "
 				(goal "bln_next" "m" n-all))
@@ -251,7 +252,7 @@
 							(iand (Lsyl blr_openingBody (iand (iand ,between ,same-open) ,(snd (g 'hCome)))) (iand ,(fst names) (Lmpd ,(g 'hLo) ,(snd (quiet '(xSetP sU sRa)))))))
 						,(g 'hRooms))))))))) 'v 'k))
 		(theorem F pub blr_branched ((Gi wff)
-				(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Co Cc Cb Y U Ua Ub Uc Fi E X Xc Jc Sa Da Sb Db In Ib Im Ij Qn Rn Ra Rb Fc Ec Wc Rd Re Br
+				(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Cr Co Cc Cb Y U Ua Ub Uc Fi E X Xc Jc Sa Da Sb Db In Ib Im Ij Qn Rn Ra Rb Fc Ec Wc Rd Re Br
 					Ta Tb Tc Te Ko Ka Ke Km Ku Bl P L R N class) (b set) (bound w f e set)
 				(sM "xSet M") (sY "xSet Y") (sG "xSet G") (sU "xSet U") (sUa "xSet Ua") (sUb "xSet Ub") (sQn "xSet Qn") (sRn "xSet Rn") (sRa "xSet Ra") (sRb "xSet Rb")
 				(sRc "xSet (pr (blt_with Fc Ec Wc) Rd)")
@@ -260,8 +261,9 @@
 				(hReady "Gi -> blm_ready P L M A N") (hOrder "Gi -> bls_order A B C O S") (hBz "Gi -> blr_between B C Z") (hBn "Gi -> blr_between B C (pAdd Z blc_size_branch)")
 				(hStart #"Gi -> ((blr_item M A S Fi E X /\ (blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K /\ blt_fork Vf Ls Xc Jc I In Im)) /\ (pAdd I Q = pAdd In Qn /\ pNat Qn))")
 				(hCome #"Gi -> (blr_coming M A S Zs Dp Ra /\ mem_raw_loadRel M (pAdd A blf_body) u8 u1)") (hEv "Gi -> pr M Y e. Ev") (hLo "Gi -> pr M (pr U Ra) e. Lo")
+				(hCr "Gi -> pr (pr U Ra) (pr (blm_and (blm_and U Ua) Ub) (pr (blt_with Fc Ec Wc) Rd)) e. Cr")
 				(hRooms "Gi -> blr_rooms C (pAdd Z blc_size_branch) Co Cc Cb Ra Qn Rn")
-				(hStay "Gi -> blr_stays A B S (pAdd Z blc_size_branch) Br") (hLink "Gi -> blr_links Eh") (hUn "Gi -> blr_undoes A B C S Nb Ev Eh Lo") (hQuiet "Gi -> blr_quiet A B C S Nb Ev Eh Lo")
+				(hStay "Gi -> blr_stays A B S (pAdd Z blc_size_branch) Br") (hLink "Gi -> blr_links Eh") (hUn "Gi -> blr_undoes A B C S Nb Ev Eh Lo Cr") (hQuiet "Gi -> blr_quiet A B C S Nb Ev Eh Lo")
 				(hOpen "Gi -> blr_opens J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Fi E X Xc Jc Sa Da In Im Qn Rn Br Ko Bl P L R (pAdd Ta (pAdd Ke (pAdd Km (pAdd Ka (pAdd Ku N))))) b")
 				(hOne "Gi -> blr_nexts J Vf A B C O S G In Ib (blo_and H e) Sa Da w (pAdd Z blc_size_branch) f Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Ra Rb Ua Ta Tb P L R (pAdd Ke (pAdd Km (pAdd Ka (pAdd Ku N)))) b")
 				(hClose "Gi -> blr_closes J Vf A B C O S Ib (blo_and H e) w (pAdd Z blc_size_branch) f Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Ke P L R b")

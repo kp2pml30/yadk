@@ -63,8 +63,10 @@ def blr_arms (J Vf M A B C O S G Im H Sb Db W Z F Ls Ad Nb Rn Br Ka Ku P L R N: 
     blp_ok P L R bln_second_arm m (sxd_from1 (cgr_w A mz)) b (pAdd (pAdd Ka (pMul Ku x)) N)) $;
 --| `Br` depends on nothing that the 1st arm and the blocks change
 def blr_stays (A B S Z Br: class) (.m .n .x: set): wff = $ A. m A. n A. x (blm_same (blr_inner A B S Z) m n -> pr m x e. Br -> pr n x e. Br) $;
---| What the names of a higher rank need for a 2nd arm: from `m` on the 1st arm came to `n`, and `o` has the words of `m` again. And `Eh` can be chained
-def blr_undoes (A B C S Nb Ev Eh Lo: class) (.m .n .o .y: set): wff =
-  $ A. m A. n A. o A. y ((blm_same (blr_arming A B C S) n o /\ blr_blocks n o A Nb) ->
-    (((pr m y e. Ev /\ pr y (pr m n) e. Eh) /\ blr_again m o A) -> (pr o y e. Ev /\ pr y (pr m o) e. Eh)) /\ (pr n y e. Lo -> pr o y e. Lo)) $;
+--| What the names of a higher rank need for a 2nd arm: from `m` on the 1st arm came to `n`, and `o` has the words of `m` again. `Cr` has the pairs of the blocks read
+--| and the items to come at the start of a 1st arm and at that of the 2nd one. And `Eh` can be chained
+def blr_undoes (A B C S Nb Ev Eh Lo Cr: class) (.m .n .o .x .y: set): wff =
+  $ A. m A. n A. o A. x A. y ((blm_same (blr_arming A B C S) n o /\ blr_blocks n o A Nb) ->
+    (((pr m y e. Ev /\ pr y (pr m n) e. Eh) /\ blr_again m o A) -> (pr o y e. Ev /\ pr y (pr m o) e. Eh)) /\
+      ((blr_again m o A /\ (pr m x e. Lo /\ pr x y e. Cr)) -> (pr n y e. Lo -> pr o y e. Lo))) $;
 def blr_links (Eh: class) (.m .n .o .y .z: set): wff = $ A. m A. n A. o A. y A. z ((pr y (pr m n) e. Eh /\ pr z (pr n o) e. Eh) -> pr y (pr m o) e. Eh) $;
