@@ -90,15 +90,15 @@
 			(str #"Hw = mz /\ (((Sn = Sr /\ Dn = D) /\ (In = I /\ Qn = Q)) /\ (Rn = Rg /\ Nn = N)) \/ "
 				#"E. x E. f E. r (((Hw = pr x f /\ r = Sr) /\ ((Sn = bl_after r x f /\ Dn = yb_set D (natv x) u1) /\ blt_text V Ls (bl_op r f) I In)) /\ "
 				#"(pAdd I Q = pAdd In Qn /\ (Rg = pAdd u2 Rn /\ N = pAdd Kw Nn)))"))
-		(theorem F pub blr_dueNone ((V Ls Kw Sr D I Q Rg N class)) "T. -> blr_due V Ls Kw mz Sr D I Q Rg N Sr D I Q Rg N"
-			(named `(orld (iand ,same (iand (iand (iand ,same ,same) (iand ,same ,same)) (iand ,same ,same))))))
+		(theorem F pub blr_dueNone ((V Ls Kw Sr D I Q Rg N class)) #"T. -> mz = mz /\ blr_due V Ls Kw mz Sr D I Q Rg N Sr D I Q Rg N"
+			(named `(iand ,same (orld (iand ,same (iand (iand (iand ,same ,same) (iand ,same ,same)) (iand ,same ,same)))))))
 		(def F blr_item ((M A S Fi E X class) (dummy p t set)) wff
 			#"E. p E. t ((mem_raw_loadRel M (pAdd A blf_item) u8 p /\ blm_far (blr_behind A S) t) /\ blt_work M t p Fi E X)")
 
 		# --The rows of rank 0
 		(define (from v k h s d i q g n)
 			(str "((blr_all J " v " Vf m A B C O S G " i " " q " H " s " " d " W Z F " g " " h " Ls Ad Nb " k #" /\ "
-				"blr_due Vf Ls Kw " h " " s " " d " " i " " q " " g " " n #" Sn Dn In Qn Rn N) /\ (blm_same (blt_writes A B C S) M m /\ blr_blocks M m A Nb))"))
+				"(" h #" = mz /\ blr_due Vf Ls Kw " h " " s " " d " " i " " q " " g " " n #" Sn Dn In Qn Rn N)) /\ (blm_same (blt_writes A B C S) M m /\ blr_blocks M m A Nb))"))
 		(define (leads v k h s d i q g n) (str (from v k h s d i q g n) " -> blp_ok P L R Y m " run " b " n))
 		(define any (leads "v" "k" "h" "s" "d" "i" "q" "g" "n"))
 		(def F blr_then ((J Vf M A B C O S G H W Z F Ls Ad Nb Kw Sn Dn In Qn Rn Y P L R N class) (b set) (dummy m v k h s d i q g n set)) wff
