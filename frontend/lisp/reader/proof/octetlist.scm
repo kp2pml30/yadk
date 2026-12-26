@@ -70,7 +70,7 @@
 		(define F (within F 'lrc_framesAdds "(blm_span (pAdd A blf_reader_const_frame) (pAdd A blf_reader_slot_frame))" "(lrc_adds A U E)" '(("const-frame" "slot-frame")) spans))
 
 		# -- A source is one of another memory too, and apart from less
-		(theorem F lrcOctetMoves ((M N S R H X C Y class) (hX "xSet X")) #"(blm_same S M N /\ blm_less R S) /\ lrc_octetAt M S H X C Y -> lrc_octetAt N R H X C Y"
+		(theorem F lrcOctetMoves ((M N S R H X C Y class) (hX "xSet X")) #"(blm_same S M N /\ blm_less R S) /\ lrc_octetFrom M S H X C Y -> lrc_octetFrom N R H X C Y"
 			(let* ((same-mem (on 'anl 'anl 'anl)) (is (on 'anr 'anl)) (in (λ steps (apply on (cons 'anr (cons 'anr steps)))))
 					(area `(Lsyl (blk_sameArea hX) (iand ,same-mem ,(in 'anl 'anl)))) (far (λ (p) `(Lsyl lrcFarFlip (Lsyl blm_farLess (iand (Lsyl lrcFarFlip ,p) ,(on 'anl 'anl 'anr)))))))
 				`(Lmpd anr (eord

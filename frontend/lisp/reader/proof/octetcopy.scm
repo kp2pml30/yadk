@@ -32,9 +32,9 @@
 			#"((blm_area M X u1 /\ mem_raw_loadRel M X u1 C) /\ (blm_far S (blm_span X (pAdd X u1)) /\ Y = pAdd X u1))")
 		(def F lrc_inNode ((M S X C Y class)) wff
 			#"((blm_area M X u20 /\ (mem_raw_loadRel M (pAdd X u8) u8 (pMul u2 C) /\ mem_raw_loadRel M (pAdd X u10) u8 Y)) /\ blm_far S (blm_span X (pAdd X u20)))")
-		(def F lrc_octetAt ((M S H X C Y class)) wff #"(H = mz /\ lrc_inText M S X C Y) \/ (H = u1 /\ lrc_inNode M S X C Y)")
+		(def F lrc_octetFrom ((M S H X C Y class)) wff #"(H = mz /\ lrc_inText M S X C Y) \/ (H = u1 /\ lrc_inNode M S X C Y)")
 		(def F lrc_source ((M S E H W Z class) (dummy i x c y set)) wff
-			#"A. i A. x ((paLT i E /\ pr i x e. W) -> E. c E. y (bytes_at Z i c /\ (lrc_octetAt M S H x c y /\ pr (pAdd u1 i) y e. W)))")
+			#"A. i A. x ((paLT i E /\ pr i x e. W) -> E. c E. y (bytes_at Z i c /\ (lrc_octetFrom M S H x c y /\ pr (pAdd u1 i) y e. W)))")
 		(def F lrc_copying ((M Q E W Z I X N class)) wff
 			#"(blm_same (blm_span Q (pAdd Q E)) M N /\ lrc_fill N Q Z I) /\ (pr I X e. W /\ yb_bits u40 X)")
 
@@ -82,7 +82,7 @@
 			(lifted F 'lrcFarOf '(S X Y) '((hX "xSet X") (hY "xSet Y")) '((x U) (y V))
 				(λ (u v) (str #"blm_far S (blm_span X Y) /\ pr " u " " v #" e. S -> ((pNat " u #" /\ pNat " v #") /\ (pNat X /\ pNat Y)) /\ (~ paLT X " v #" \/ ~ paLT " u " Y)")) '(!! lrcFarAt x y v w hX hY)))
 		(theorem F lrcSourceAt ((M S E H W Z class) (bound i x c y set))
-			#"lrc_source M S E H W Z /\ (paLT i E /\ pr i x e. W) -> E. c E. y (bytes_at Z i c /\ (lrc_octetAt M S H x c y /\ pr (pAdd u1 i) y e. W))" (named '(imp (Lsyl (!! eal x) (!! eal i)))))
+			#"lrc_source M S E H W Z /\ (paLT i E /\ pr i x e. W) -> E. c E. y (bytes_at Z i c /\ (lrc_octetFrom M S H x c y /\ pr (pAdd u1 i) y e. W))" (named '(imp (Lsyl (!! eal x) (!! eal i)))))
 
 		# 1 turn of either way: I, the place X and the next one Y, and the octet C
 		(define turn-text (str "(" given #" /\ ((pNat i /\ paLT i E) /\ pNat K)) /\ " (then "(pAdd u1 i)" "K")))
