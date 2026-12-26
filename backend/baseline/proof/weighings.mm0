@@ -16,3 +16,4 @@ theorem blt_putBegin (I R X Is N: class) (hI: $ xSet I $) (hIs: $ xSet Is $) (hN
   $ blt_awaits blt_weights Is (ms N) /\ pNat N -> blt_awaits blt_weights (pr (pr (pr I R) X) Is) N $;
 theorem blt_putEnd (I R X Is N: class) (hI: $ xSet I $) (hIs: $ xSet Is $) (hN: $ xSet N $) (h: $ blt_opEnds I $):
   $ blt_awaits blt_weights Is N /\ pNat N -> blt_awaits blt_weights (pr (pr (pr I R) X) Is) (ms N) $;
+theorem blt_awaitsNat (R N: class) (hR: $ xSet R $) (hN: $ xSet N $): $ blt_awaits blt_weights R N -> pNat N $;

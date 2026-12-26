@@ -1,0 +1,50 @@
+# The rows of both ranks, by the ops of the items that each makes, for any operands and words: these items end and begin as many bodies as the row's own item.
+# The texts of the rows are pairs of this form, so each is an instance
+(define-library (backend baseline proof weighed-rows)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (frontend sx baseline proof blocks) number-text)
+		(backend object proof tac)
+		(only (backend object proof simtac) congr)
+		(only (backend baseline proof walk) add-theorem)
+		(only (backend baseline proof terms) str)
+		(only (backend baseline proof weighings) weigh-by)
+		(prefix (only (backend baseline proof weighings) F) backend/baseline/proof/weighings:))
+	(export F row-weighs)
+	(begin
+		(define F (unit "backend/baseline/proof/weighed-rows"))
+		(import-unit F backend/baseline/proof/weighings:F)
+		(define (sym . ts) (string->symbol (apply str ts)))
+		(define (awaits r n) (str "blt_awaits blt_weights " r " " n))
+
+		# --(OWN OPS): the op of the row's item and those of its items, from the 1st on
+		# those that split the block for an object, and set its words by the items OPS
+		(define (split . ops) (append '(38 38 79 37 38 38 78) ops))
+		(define rows (append
+			(map (λ (k) (list (+ k 37) (list k))) (iota 0 1 37))
+			`((48 (7)) (74 (1)) (75 (1 4 13)) (75 (1 3 9 4 13)) (76 (1 4 14)) (76 (1 3 9 4 14)) (77 (13)) (77 (3 13)) (78 (14)) (78 (3 14))
+				(79 (1 3 6 19 20 1 3 20)) (79 (10 10 3 1 5 19 3 5 19 20 1 3 10 3 9 3 6 19 20 1 3 9 3 20 20))
+				(80 (0 1 18 3 6 19 1 20 20))
+				(83 (37 38 38 79 37 38 78 48)) (84 (37 48)) (85 (37 103))
+				(86 ,(split 38 76)) (87 ,(split 38 75 38 76 38 75 38 76 38 76)) (88 ,(split 104 38 76)) (89 (39 57))
+				(90 (38 75)) (91 (102)) (92 (38 77 38 42))
+				(93 ,(split 39 48 38 76 38 76 48)) (94 ,(split 38 76 48)) (95 ,(split 39 48 38 76 38 76 38 76)) (96 ,(split 39 48 38 76 101 48))
+				(97 (56)) (98 (57)) (99 ,(split 101 57)) (100 ,(split 38 76 38 76 48))
+				(101 ()) (101 (38 76 101)) (102 (38 75)) (102 (38 75 102)) (103 ()) (103 (38 75 103)) (104 ()) (104 (38 38 78 104)))))
+		(define (row-name own ops) (apply sym (cons "blt_row" (cons (number->string own) (foldr (λ (k r) (cons "_" (cons (number->string k) r))) '() ops)))))
+		(define (item k r x rest) (str "(pr (pr (pr " (number-text k) " " r ") " x ") " rest ")"))
+		(define (nth c i) (str c (number->string i)))
+		(define (add-row F own ops)
+			(let ((is (iota 1 1 (+ (length ops) 1))))
+				(add-theorem F (row-name own ops) `((,@(map (λ (i) (string->symbol (nth "R" i))) is) ,@(map (λ (i) (string->symbol (nth "X" i))) is) Rw Xw Is N class) (hIs "xSet Is") (hN "xSet N"))
+					(str (awaits (foldr (λ (k-i rest) (item (car k-i) (nth "R" (cdr k-i)) (nth "X" (cdr k-i)) rest)) "Is" (zip cons ops is)) "N") " -> " (awaits (item own "Rw" "Xw" "Is") "N"))
+					(named (weigh-by own ops 'hIs 'hN 'Lid)))))
+		(define F (fold (λ (F row) (add-row F (car row) (cadr row))) F rows))
+
+		# --The use: HF proves in the context that the front of the row's item is a pair of OWN, HJ that the items are pairs with the ops OPS
+		(define (counted f j) (str "(" (awaits j "N") " -> " (awaits (str "(pr (pr " f " X) Is)") "N") ")"))
+		(theorem F blt_rowC ((F G J T X Is N class)) (str #"F = G /\ J = T -> (" (counted "F" "J") " <-> " (counted "G" "T") ")") (proof (by congr)))
+		(define (row-weighs own ops his hn hf hj)
+			(if (member (list own ops) rows) `(mpbird (Lsyl blt_rowC (iand ,hf ,hj)) (La1i (,(row-name own ops) ,his ,hn))) (error "row-weighs: no such row" (cons own ops))))
+	))

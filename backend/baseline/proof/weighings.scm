@@ -3,6 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
+		(only (model amd64 mem sem) bkM-nat)
 		(only (frontend sx text terms) el-ex leaf)
 		(only (frontend sx baseline proof blocks) number-text)
 		(backend object proof tac)
@@ -10,7 +11,7 @@
 		(only (backend baseline proof terms) str add-public)
 		(only (backend baseline proof weights) ends begins still-of)
 		(prefix (only (backend baseline proof weights) F) backend/baseline/proof/weights:))
-	(export F weigh-row weigh-by kind-of)
+	(export F weigh-by)
 	(begin
 		(define F (unit "backend/baseline/proof/weighings"))
 		(import-unit F backend/baseline/proof/weights:F)
@@ -56,6 +57,17 @@
 		(define F (add F 'blt_putBegin "blt_opBegins" '() (str (awaits "Is" "(ms N)") nat " -> " (awaits item "N")) (in (step 'blt_beginIn))))
 		(define F (add F 'blt_putEnd "blt_opEnds" '() (str (awaits "Is" "N") nat " -> " (awaits item "(ms N)")) (in (step 'blt_endIn))))
 
+		# --What is still to end is a number
+		(theorem F blt_pairNat ((F A B class) (hF "xSet F") (hA "xSet A") (hB "xSet B")) "pr F (pr A B) e. blt_weights -> pNat A"
+			(let* ((p-is (snd `(xInjD hF (xSetP hA hB) ,(pS (pS S S) S) xSetS ,(on 'anl 'anl))))
+					(kind (λ (a b) `(exp (mpbird (Lsyl blt_natC ,(fst `(xInjD hA hB ,(num a) ,(num b) (mEqTrd ,p-is ,(on 'anr 'anr))))) (La1i ,(bkM-nat a)))))))
+				(named `(Lsyl ,(el-ex '(i r x p) `(Lmpd anr (eord ,(kind 1 0) (eord ,(kind 0 1) ,(kind 0 0))))) (!! blt_weightsOut i r x p)))))
+		(theorem F pub blt_awaitsNat ((R N class) (hR "xSet R") (hN "xSet N")) (str (awaits "R" "N") " -> pNat N")
+			(let ((n-is (λ (a b eq) `(mpbird (Lsyl blt_natC ,(snd `(xInjD hR hN ,a ,b ,eq)))))))
+				(named `(Lsyl (eori ,(append (n-is (num 0) (num 0) 'Lid) (list `(La1i ,(bkM-nat 0))))
+						,(el-ex '(f r a b j) (append (n-is (pS S S) 'blm_addSet 'anr) (list `(sylc pAddNat ,(on 'anl 'anr) (Lsyl (blt_pairNat xSetS xSetS xSetS) ,(on 'anl 'anl 'anr)))))))
+					(Lsyl anr (Lsyl (!! blt_countsOut f r a b j) blt_countsAll))))))
+
 		# --The kind of each op
 		(define (among k ks) (cond ((not (= k (car ks))) `(orrd ,(among k (cdr ks)))) ((null? (cdr ks)) 'Lid) (else '(orld Lid))))
 		(define (ruled word) (λ (F k) (add-theorem F (sym "blt_" word (number->string k)) '() (str "blt_op" word " " (number-text k)) `(ax_mp mEqId ,(among k (if (equal? word "Ends") ends begins))))))
@@ -91,10 +103,5 @@
 							(else
 								(let ((p `(Lsyl ,(call (if (eq? kind 'still) 'blt_passStill 'blt_passBegin) k r (more s j)) ,aw)))
 									(go r (fst p) s (or nat (snd p)) (if (eq? kind 'still) j (+ j 1)) eq)))))))
-			(go ops aw hn #false 0 #false))
-		# The theorem NAME for the items TEXT, of the classes CLASSES, behind which are `Is`
-		(define (weigh-row F name own ops classes text)
-			(add-public F name `((,@classes Rw Xw Is N class) ,@rest-sets)
-				(str (awaits (str "(" text ")") "N") " -> " (awaits (str "(pr (pr (pr " (number-text own) " Rw) Xw) Is)") "N"))
-				(named (weigh-by own ops 'hIs 'hN 'Lid))))
+			(go ops aw hn (if (null? ops) `(Lsyl (blt_awaitsNat ,his ,hn) ,aw) #false) 0 #false))
 	))
