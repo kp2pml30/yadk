@@ -1,1 +1,11 @@
 import "leftmade.mm0";
+--| The block `right-made`: `A` has the `Q + R` digits of `X`, and `O` is a new object with room for `R`. The machine goes on in `trim` with
+--| `X` divided by `2^(B + 32 Q)`, rounded down
+theorem lz_rightMade (U I T P Y C L H M S A N X G Q B R V O F Z: class) (b h d: set)
+  (hA: $ xSet A $) (hN: $ xSet N $) (hG: $ xSet G $) (hQ: $ xSet Q $) (hB: $ xSet B $) (hR: $ xSet R $) (hO: $ xSet O $) (hF: $ xSet F $) (hZ: $ xSet Z $):
+  $ ((((lz_hasRuntime P /\ (lz_hasOctets H A b /\ lz_digits b N X)) /\
+        (((pNat Q /\ pNat R) /\ (pAdd Q R = N /\ paLT N u20000000)) /\ (pNat B /\ paLT B u20))) /\ paLT mz R) /\
+      ((pNat V /\ word_div X (pMul (pow2 B) (lz_weight Q)) V) /\ lz_trimsTo U I T P Y C L H M S O F Z R G V)) /\
+      lz_madeAt H h R d O ->
+    lz_goes U I T P Y C L h M (sxd_from1 (sxd_cons (pr yo_any O) (sxd_cons (pr yo_any A) (sxd_cons (pr (yb_bv u40) N) (sxd_cons (pr (yb_bv u40) G)
+      (sxd_cons (pr (yb_bv u40) Q) (sxd_cons (pr (yb_bv u40) B) (sxd_cons (pr yo_any F) (sxd_cons (pr yo_any Z) mz))))))))) lzb_126 S $;
