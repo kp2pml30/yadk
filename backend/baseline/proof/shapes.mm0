@@ -57,6 +57,12 @@ def blr_row (J V Vf M A B C O S G I Q H Sr D W Z F Rg Ls Ad Nb K Kw Fi E X Sn Dn
   $ (((blm_ready P L M A N /\ (blr_item M A S Fi E X /\ blr_labelled M A Nb Fi)) /\ blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg mz Ls Ad Nb K) /\
       ((pAdd I Q = pAdd In Qn /\ pNat Qn) /\ (Rg = pAdd Kc Rn /\ pNat Rn))) /\
     blr_then J Vf M A B C O S G H W Z F Ls Ad Nb Kw Sn Dn In Qn Rn bln_next P L R N b -> blp_ok P L R Y M (sxd_from1 (cgr_w A mz)) b (pAdd Kt N) $;
+--| What is proved of the row of a comparison, which only notes that `Of` for the name `Cx` waits: all else that is known stays. `blr_row` follows from it, and the
+--| branch behind it needs the state as it is
+def blr_holds (J V Vf M A B C O S G I Q H Sr D W Z F Rg Ls Ad Nb K Fi E X Cx Of Kt Y P L R N: class) (b: set) (.m: set): wff =
+  $ (((blm_ready P L M A N /\ blr_item M A S Fi E X) /\ blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg mz Ls Ad Nb K) /\
+    A. m ((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rg (pr Cx Of) Ls Ad Nb K /\ (blm_same (blt_writes A B C S) M m /\ blr_blocks M m A Nb)) ->
+      blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b N)) -> blp_ok P L R Y M (sxd_from1 (cgr_w A mz)) b (pAdd Kt N) $;
 --| How each row ends: any state that will be the 2nd one of `blr_due` will do
 theorem blr_thenAt (J Vf M A B C O S G H W Z F Ls Ad Nb Kw Sn Dn In Qn Rn Y P L R N Va Ka Ha Sa Da Ia Qa Ra Na: class) (b: set) {m v k h s d i q g n: set}
   (hV: $ xSet Va $) (hK: $ xSet Ka $) (hH: $ xSet Ha $) (hS: $ xSet Sa $) (hD: $ xSet Da $) (hI: $ xSet Ia $) (hQ: $ xSet Qa $) (hR: $ xSet Ra $) (hN: $ xSet Na $):
