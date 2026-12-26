@@ -102,6 +102,12 @@
 		(theorem F pub lz_digitPlaceNat ((I class)) "pNat I -> pNat (lz_digitPlace I)" (named 'lzPlaceNat))
 		(theorem F lzSeqOne ((D Q R class)) #"bytes_seq D Q /\ bytes_seq D R -> Q = R" '(mEqTrd (opsSym (Lsyl x_seqLength anl)) (Lsyl x_seqLength anr)))
 		(theorem F lzRoomNat ((D N class) (bound q set)) "lz_roomFor D N -> pNat N" (uses '(q) '(!! lzRoomForE q) (pth 'anr 'anr 'anl)))
+		(theorem F lzRoomSmaller ((Q N M class)) #"((pNat Q /\ pNat N) /\ pNat M) /\ (~ paLT Q (pMul u8 (ms N)) /\ ~ paLT N M) -> ~ paLT Q (pMul u8 (ms M))" (proof (by lia :cert ((0 1) (1 8)))))
+		(theorem F lzRoomLess ((D N M class) (bound q set)) #"lz_roomFor D N /\ (pNat M /\ ~ paLT N M) -> lz_roomFor D M"
+			(uses '(q) `(Lsyl (!! lzRoomForE q) anl)
+				`(Lsyl (!! lzRoomForI q) ,(ex '(q) `(iand ,(fst 'anr) (iand ,(pth (up 1) 'anr 'anl)
+					(Lsyl lzRoomSmaller (iand (iand (iand (Lsyl bytes_nat ,(fst 'anr)) ,(pth 'anr 'anr 'anl)) ,(pth (up 1) 'anr 'anl)) (iand ,(pth 'anr 'anr 'anr) ,(pth (up 1) 'anr 'anr))))))))))
+		(theorem F pub lz_roomLess ((D N M class)) #"lz_roomFor D N /\ (pNat M /\ ~ paLT N M) -> lz_roomFor D M" (named '(!! lzRoomLess q)))
 		(theorem F lzRoomPast ((Q N A class)) #"((pNat Q /\ pNat N) /\ pNat A) /\ (~ paLT Q (pMul u8 (ms N)) /\ ~ paLT (pMul u8 (ms N)) (pAdd A u8)) -> ~ paLT Q (pAdd A u8)"
 			(proof (by lia :cert ((0 1) (1 1)))))
 		(define stored #"(pNat A /\ ~ paLT (lz_room N) (pAdd A u8)) /\ (lz_roomFor D N /\ mem_raw_storeRel D A u8 X E)")
