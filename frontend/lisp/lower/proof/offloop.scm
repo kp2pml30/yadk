@@ -48,8 +48,8 @@
 			#"(((pNat L /\ pNat W) /\ pNat X) /\ (pNat K /\ pNat Z)) /\ ((paLT X u100000000 /\ pAdd L W = pAdd X u100000000) /\ W = pAdd (pMul u100000000 K) Z) -> ~ paLT u1 K"
 			`(mt2d ,(pth 'anr 'anl 'anl) (exp (Lsyl ltkBitOver (iand (Lsyl anl anl) (iand (iand ,(pth 'anl 'anr 'anl 'anr) ,(pth 'anl 'anr 'anr)) anr))))))
 		(theorem F ltkBitLow ((K class)) #"pNat K /\ ~ paLT u1 K -> paLT K word_mod64" (proof (by lia :cert ((0 1)))))
-		(theorem F ltkSome () "paLT mz u100000000" (bkM-lt 0 base-number))
-		(theorem F ltkBaseSome () "paLT mz lz_base" 'ltkSome)
+		(theorem F ltkBaseSome1 () "paLT mz u100000000" (bkM-lt 0 base-number))
+		(theorem F ltkBaseSome () "paLT mz lz_base" 'ltkBaseSome1)
 		(theorem F ltkRound ((S H L X W K Z E Q class))
 			(str #"(((pNat S /\ pNat H) /\ (pNat L /\ pNat X)) /\ ((pNat W /\ pNat K) /\ ((pNat Z /\ pNat E) /\ pNat Q))) /\ "
 				#"(((S = pAdd (pMul u100000000 H) L /\ pAdd L W = pAdd X u100000000) /\ W = pAdd (pMul u100000000 K) Z) /\ (pAdd K E = u1 /\ Q = pAdd H E)) -> "
