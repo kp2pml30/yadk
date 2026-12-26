@@ -1,0 +1,27 @@
+# The rows of the ops that end a body or fork it: `row-lisp-branch` and `row-return`
+(define-library (backend baseline proof ends-row)
+	(import (owl toplevel)
+		(core file)
+		(only (model amd64 mem sem) bkM-nat)
+		(backend object proof tac)
+		(only (backend baseline proof ways) way)
+		(only (backend baseline proof headways) free)
+		(only (backend baseline proof steadies) steady-way steady-row jump-to)
+		(prefix (only (backend baseline proof steadies) F) backend/baseline/proof/steadies:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/ends-row"))
+		(import-unit F backend/baseline/proof/steadies:F)
+		(define branched '((Bv . "b")))
+		(define (branch-items _) (list (list "any-branch" 0 0 (free 'Bv 0) 0 0 0)))
+		(define branch-way (steady-way "blr_branch_way" "row-lisp-branch" branched '() (branch-items #false)))
+		(define F (apply way (cons F branch-way)))
+		(define F (steady-row F "branch" 97 branch-way branched '() branch-items))
+		# the block of the runtime takes the value, the continuation and `rt`
+		(define returned '((Bv . "b") (Cv . "c")))
+		(define (return-items words) (list (jump-to 26 3 words)))
+		(define return-way (steady-way "blr_return_way" "row-return" returned (list (free 'Cv 0) (free 'Bv 0) 2) (return-items #false)))
+		(define F (apply way (cons F return-way)))
+		(define F (steady-row F "return" 98 return-way returned
+			(list '("(pAdd (Tb1 u1) Cv)" . blm_addSet) '("(pAdd (Tb1 u1) Bv)" . blm_addSet) (cons "u2" (num 2))) return-items))
+	))

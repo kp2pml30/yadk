@@ -1,0 +1,53 @@
+# The way of `row-program`: it sets what is known of the constants, counts a block and pushes what makes `rt`
+(define-library (backend baseline proof programs)
+	(import (owl toplevel)
+		(core file)
+		(only (frontend sx baseline proof blocks) number-text)
+		(only (backend baseline proof common) field offset ok-goal)
+		(only (backend baseline proof ways) way way-steps)
+		(only (backend baseline proof zeros) current at-work)
+		(only (backend baseline proof cutways) num-of words-of size-of)
+		(prefix (only (backend baseline proof zeros) F) backend/baseline/proof/zeros:))
+	(export F program-way program-items program-steps many fewest blocks backs-at args-at)
+	(begin
+		(define F (unit "backend/baseline/proof/programs"))
+		(import-unit F backend/baseline/proof/zeros:F)
+		(define str string-append)
+		(define item (offset "blc_size_work"))
+		(define blocks (expt 2 40))
+		# the constants, and the slots of `rt` that every program has
+		(define many (expt 2 27))
+		(define fewest 10)
+		(define any-type (offset "blc_any-type"))
+		(define (args-at k) (+ (field "args") (* 8 k)))
+
+		# --Items in the order of the pushes, as in `cutways`; the block `Lv` gets the object and its octets, and `Bv` the word that the program starts with
+		(define program-items
+			(list '("any-to-any" 0 2 1 0 0 0) '("op-put-octets" 8 0 1 3 2 0) (num-of 3 0)
+				(list "any-block" 0 0 'Lv 0 0 0 2 (list 'at 'A (args-at 1)) 0)
+				(list "op-new" 0 2 3 'Lv 1 1 1 (list 'at 'A (field "numbers")) 1)
+				(num-of 3 8) (num-of 2 'Vv)
+				(list "any-block" 0 0 'Bv 0 0 0 1 (list 'at 'A (args-at 0)) 0)))
+		(define octets (size-of program-items))
+		# `push-put` goes back from the top to its item
+		(define back-at item)
+		(define backs-at (list back-at))
+		(define (at-top k) (if (= k 0) "Pv" (str "(pAdd Pv " (number-text k) ")")))
+		(define (back k) (let ((to (at-top (+ k item))) (from (at-top k))) (str "(pAdd " from " " (number-text item) " = " to #" /\ (yb_bits u40 " to #" /\ yb_bits u40 " from "))")))
+		(define program-way
+			(list "blr_program_way" "row-program"
+				(append (list '(grouped) at-work (list 'below 'Vv many) (list 'load 'A (current "v") 'Vv) (list 'fact (list 'ltu 'Vv many) 'yes (str "paLT Vv " (number-text many)))
+						(list 'fact (list 'ltu 'Vv fewest) 'no (str "~ paLT Vv " (number-text fewest))) (list 'load 'A (current "b") 'Bv))
+					(append (map (λ (k) (list 'fact (list 'sub (list 'at 'Pv (+ k item)) item) (list 'at 'Pv k) (back k))) backs-at)
+						(list (list 'below 'Bc blocks) '(load A "block-count" Bc) '(load A "shift" Sh) '(load A "blocks-end" Be) '(word Lv)
+							'(fact (sub Bc Sh) Lv "(pAdd Lv Sh = Bc /\\ (yb_bits u40 Bc /\\ yb_bits u40 Lv))") '(fact (ltu Bc Be) yes "paLT Bc Be")
+							'(load A "top" (at Pv 0)) (list 'base 'Pv octets) (list 'apart 'A 0 "stack" 'Pv 0 octets) (list 'apart 'A "blocks" "numbers" 'Pv 0 octets))))
+				'((at A 0)) '()
+				(list 'spans '(A "top" "stack") (list 'Pv 0 octets) '(A "block-count" "blocks-seen") '(A "stage" "lambda") '(A "wide" "opens") '(A "args" "numbers"))
+				(append (list (list 'load 'A "top" (list 'at 'Pv octets)) '(load A "block-count" (lin 1 (1 Bc))) '(load A "stage" 1) '(load A "slot" 0) '(load A "slots" Vv) '(load A "wide" 0)
+						(list 'load 'A (args-at 0) 64) (list 'load 'A (args-at 1) any-type) (list 'load 'A (args-at 2) 64))
+					(foldr append '() (zip (λ (i xs) (map (λ (w) (list 'load 'Pv (+ (* item i) (car w)) (cdr w))) (words-of xs))) (iota 0 1 (length program-items)) program-items)))
+				(ok-goal "next" '("A"))))
+		(define program-steps (apply way-steps program-way))
+		(define F (apply way (cons F program-way)))
+	))

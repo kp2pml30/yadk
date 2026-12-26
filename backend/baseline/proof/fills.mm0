@@ -2,16 +2,16 @@ import "behinds.mm0";
 import "means.mm0";
 --| The `E` words `X` are the numbers of the names in the list `S`, which are names also behind the 3 kept ones
 def blz_slots (E X S: class) (.b .x .c: set): wff = $ (sx_isList sxt_Nat S /\ natv (list_len S) = E) /\ A. b A. x A. c (sx_isList sxt_Nat b /\ S = list_append b (sx_Cons x c) ->
-  pr (natv (list_len b)) (natv x) e. X /\ (sx_isNat x /\ bls_isName (lz_free (natv x)))) $;
+  pr (natv (list_len b)) (natv x) e. X /\ (sx_isNat x /\ blz_isName (lz_free (natv x)))) $;
 --| The lifted items `Rr` have the turns of `fill`, with any names `h` known and before any items `r`: 1 slot of the object at a time, and in the end the items `r`
 def blz_fillTurns (Rr: class) (.h .d .v .x .r .k .w: set): wff = $ A. h A. d A. v A. x A. r (
-  A. k A. w ((bls_isName d /\ (pNat v /\ paLT v u10000000000)) /\ (pNat k /\ (pr mz w e. x /\ bls_isName w)) ->
+  A. k A. w ((blz_isName d /\ (pNat v /\ paLT v u10000000000)) /\ (pNat k /\ (pr mz w e. x /\ bls_isName w)) ->
     pr (pr h (pr (blt_with (blt_put blc_op_fill mz mz mz mz d v) (ms k) x) r)) (pr h (pr (blt_with (blt_put blc_any_const u40 d mz mz mz v) mz mz)
       (pr (blt_with (blt_put blc_op_set mz mz u1 d (pAdd (Tb1 u1) w) mz) mz mz) (pr (blt_with (blt_put blc_op_fill mz mz mz mz d (pAdd u1 v)) k (blt_later x)) r)))) e. Rr) /\
-  (bls_isName d /\ (pNat v /\ paLT v u10000000000) -> pr (pr h (pr (blt_with (blt_put blc_op_fill mz mz mz mz d v) mz x) r)) (pr h r) e. Rr)) $;
+  (blz_isName d /\ (pNat v /\ paLT v u10000000000) -> pr (pr h (pr (blt_with (blt_put blc_op_fill mz mz mz mz d v) mz x) r)) (pr h r) e. Rr)) $;
 --| So the item of `fill` before items that are the term `Tn` is this term behind the slots of the whole list `Ln`, from `In` on
 theorem blz_fillShows (Rr En H Is Tn G J Ln In Dn E X: class) (hH: $ xSet H $) (hIs: $ xSet Is $) (hTn: $ xSet Tn $) (hG: $ xSet G $) (hJ: $ xSet J $) (hDn: $ xSet Dn $)
   (hIn: $ xSet In $) (hE: $ xSet E $) (hX: $ xSet X $):
-  $ (blz_fillTurns Rr /\ ((sx_isNat Dn /\ bls_isName (natv Dn)) /\ blz_shows Rr En (blz_is mz H Is (pr Tn G) J))) ->
+  $ (blz_fillTurns Rr /\ ((sx_isNat Dn /\ blz_isName (natv Dn)) /\ blz_shows Rr En (blz_is mz H Is (pr Tn G) J))) ->
     (sx_isNat In /\ (blz_slots E X Ln /\ paLT (pAdd (natv In) E) u10000000000) ->
       blz_shows Rr En (blz_is mz H (pr (blt_with (blt_put blc_op_fill mz mz mz mz (natv Dn) (natv In)) E X) Is) (pr (s_lz_fill Ln In Dn Tn) G) J)) $;

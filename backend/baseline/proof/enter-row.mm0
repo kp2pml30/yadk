@@ -1,0 +1,21 @@
+import "cuts.mm0";
+import "steadies.mm0";
+--| What `row-enter` makes: the address of the 1st block of the Lisp, and the jump to the runtime's block that runs it, with `rt` and this address
+def blr_enterItems (Bv Is: class): class =
+  $ (pr (blt_with (blt_put blc_any_addr mz (Tb1 u1) Bv mz mz mz) mz mz)
+    (pr (blt_with (blt_put blc_any_jump mz mz u2 mz mz mz) u2 (blr_lispTyped (blr_lispTyped mz mz u2) u1 (Tb1 u1))) Is)) $;
+--| What `Lo` has to give to `row-enter`: all `Sl` constants are there, and the items `Js` are right at the stage of the bodies
+def blr_entersOn (Lo M A Un Js Nx Tx Bc Sl: class) (.m: set): wff =
+  $ (mem_raw_loadRel M (pAdd A blf_block_count) u8 Bc /\ (mem_raw_loadRel M (pAdd A blf_slot) u8 Sl /\ mem_raw_loadRel M (pAdd A blf_slots) u8 Sl)) /\
+    A. m ((blm_same (blr_recording A) M m /\ (mem_raw_loadRel m (pAdd A blf_block_count) u8 Bc /\
+      ((mem_raw_loadRel m (pAdd A blf_stage) u8 u2 /\ (mem_raw_loadRel m (pAdd A blf_slot) u8 Sl /\ mem_raw_loadRel m (pAdd A blf_slots) u8 Sl)) /\
+        blr_lispBook m A Nx Tx))) -> pr m (pr Un Js) e. Lo) $;
+--| `row-enter`: it makes these items of the record at work, and the names stay as they are
+theorem blr_enterStarts (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo E X Is Un Rn P L R N Fn An Bv Cv Dv Vv Nn Xt Bc Sl: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hIs: $ xSet Is $) (hXt: $ xSet Xt $) (hNn: $ xSet Nn $) (hBv: $ xSet Bv $) (hBc: $ xSet Bc $)
+  (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $):
+  $ ((pNat Nn /\ ~ paLT blc_names (ms (ms Nn))) /\
+      (pr M (pr Un (pr (blt_with (blt_put blc_op_enter Fn An Bv Cv Dv Vv) E X) Is)) e. Lo -> blr_entersOn Lo M A Un (blr_enterItems Bv Is) Nn Xt Bc Sl)) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispNames A) (blr_lispLater A) Lo
+      (blt_put blc_op_enter Fn An Bv Cv Dv Vv) E X Is (pr Nn Xt) Un (blr_enterItems Bv Is) (pr Nn Xt) Rn
+      (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2))))) mz bln_row_enter P L R N b $;

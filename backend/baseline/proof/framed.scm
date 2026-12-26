@@ -29,10 +29,10 @@
 		(theorem F blz_filledSame ((Rr En H Is Tn G J Ln In Dn E X A B V W class)) (str #"A = B /\ V = W -> (" (filled "A" "V") " <-> " (filled "B" "W") ")") (proof (by congr)))
 		(define small (number-text (expt 2 40)))
 		(theorem F blz_filledLow ((V E W class)) (str #"V = W /\ paLT (pAdd V E) " small " -> paLT (pAdd W E) " small) `(mpbid ,(congr 'congr_paLT `(Lsyl Taddeq1 anl) same) anr))
-		(theorem F blz_filledName ((A B class)) #"bls_isName A /\ A = B -> bls_isName B" '(mpbid (Lsyl blz_nameC anr) anl))
+		(theorem F blz_filledName ((A B class)) #"blz_isName A /\ A = B -> blz_isName B" '(mpbid (Lsyl blz_nameC anr) anl))
 		(define fill-sets '((hH "xSet H") (hIs "xSet Is") (hTn "xSet Tn") (hG "xSet G") (hJ "xSet J") (hDn "xSet Dn") (hIn "xSet In") (hE "xSet E") (hX "xSet X")))
 		(define F (add-theorem F 'blz_fillNamed `((Rr En H Is Tn G J Ln In Dn E X D V class) ,@fill-sets)
-			(str #"((blz_fillTurns Rr /\ ((sx_isNat Dn /\ bls_isName D) /\ natv Dn = D)) /\ ((sx_isNat In /\ natv In = V) /\ (blz_slots E X Ln /\ paLT (pAdd V E) " small #"))) /\ "
+			(str #"((blz_fillTurns Rr /\ ((sx_isNat Dn /\ blz_isName D) /\ natv Dn = D)) /\ ((sx_isNat In /\ natv In = V) /\ (blz_slots E X Ln /\ paLT (pAdd V E) " small #"))) /\ "
 				(shows "Is" "Tn") " -> " (filled "D" "V"))
 			(let ((d-is (on 'anl 'anl 'anr 'anr)) (v-is (on 'anl 'anr 'anl 'anr)))
 				(named `(mpbid (Lsyl blz_filledSame (iand ,d-is ,v-is)) (sylc
@@ -134,7 +134,7 @@
 		(define (body p) `(Lsyl (Lsyl ,p anl) anl))
 		(define (program p g) (str "(blz_world U I T A O W Y C L " p #" /\ blz_has " p " " g ")"))
 		(define (runs-of p n s k t) (str "lz_runs U I T " p " (lz_sim U " p " Y C L) Y C L " n " " s " " k " (yod_term " t ")"))
-		(define run-classes '(Rr En Dn Nn Mn Qn Ln Sn Xa Xt Yn Tn))
+		(define run-classes '(Rr En H Dn Nn Mn Qn Ln Sn Xa Xt Yn Tn))
 		(define run-sets '(hNn hMn hQn hLn hSn hTn))
 		(define frame-runs
 			`(Lmpd (Lsyl anl (Lsyl (!! blz_frameAtAll t k) ,(snd (snd extra)))) (!! opsElim t (exp

@@ -1,8 +1,9 @@
 import "told.mm0";
 import "splits.mm0";
---| What is known, `Ev`, has behind the names of rank 1 those of rank 2: at `blr_lispKey` their number and their types. There is room for them and the 2 behind
+--| What is known, `Ev`, has behind the names of rank 1 those of rank 2: at `blr_lispKey` their number and their types. There is room for them and the 2 behind, and the first 2 are `any`
 def blr_lispKey: class = $ ms blc_names $;
-def blr_lispRankedAt (A M Y: class) (.n .x: set): wff = $ pr M Y e. blr_ranked A /\ E. n E. x (pr blr_lispKey (pr n x) e. Y /\ (blr_lispBook M A n x /\ ~ paLT blc_names (ms (ms n)))) $;
+def blr_lispRankedAt (A M Y: class) (.n .x: set): wff = $ pr M Y e. blr_ranked A /\ E. n E. x (pr blr_lispKey (pr n x) e. Y /\ (blr_lispBook M A n x /\
+  (~ paLT blc_names (ms (ms n)) /\ (pr mz blc_any_type e. x /\ pr u1 blc_any_type e. x)))) $;
 def blr_lispRanked (A: class) (.j .w: set): class = $ relationClass j w (blr_lispRankedAt A j w) $;
 theorem blr_lispAbove (A: class): $ T. -> blr_above (blr_lispRanked A) A $;
 --| `Eh` within a body: the names of rank 2 only grow in number, and their types stay. From body to body it is `blr_later`
@@ -14,12 +15,14 @@ theorem blr_liftLater (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs
 --| A row that is about its own names alone, `Nn` of the types `Xn` and then `Nx` of `Tx`, is one for all that is known
 theorem blr_liftNames (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Lo Fi E X Is Y Un Js Rn Kt Kc Bl P L R N Nn Xn Nx Tx: class) (b: set)
   (hM: $ xSet M $) (hY: $ xSet Y $) (hNn: $ xSet Nn $) (hXn: $ xSet Xn $) (hNx: $ xSet Nx $) (hTx: $ xSet Tx $):
-  $ (pr blr_lispKey (pr Nn Xn) e. Y /\ (blr_lispBook M A Nn Xn -> ~ paLT blc_names (ms (ms Nx)))) ->
+  $ (pr blr_lispKey (pr Nn Xn) e. Y /\ ((blr_lispBook M A Nn Xn -> ~ paLT blc_names (ms (ms Nx))) /\
+      ((pr mz blc_any_type e. Xn /\ pr u1 blc_any_type e. Xn) -> (pr mz blc_any_type e. Tx /\ pr u1 blc_any_type e. Tx)))) ->
     blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp (blr_lispNames A) (blr_lispLater A) Lo Fi E X Is (pr Nn Xn) Un Js (pr Nx Tx) Rn Kt Kc Bl P L R N b ->
     blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp (blr_lispRanked A) (blr_lispGrows A) Lo Fi E X Is Y Un Js (yb_set Y blr_lispKey (pr Nx Tx)) Rn Kt Kc Bl P L R N b $;
 --| And so is one that sets the names back at the start of a body
 theorem blr_liftFresh (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Lo Fi E X Is Y Un Js Rn Kt Kc Bl P L R N Nn Xn Nx Tx: class) (b: set)
   (hM: $ xSet M $) (hY: $ xSet Y $) (hNn: $ xSet Nn $) (hXn: $ xSet Xn $) (hNx: $ xSet Nx $) (hTx: $ xSet Tx $):
-  $ (pr blr_lispKey (pr Nn Xn) e. Y /\ (blr_lispBook M A Nn Xn -> ~ paLT blc_names (ms (ms Nx)))) ->
+  $ (pr blr_lispKey (pr Nn Xn) e. Y /\ ((blr_lispBook M A Nn Xn -> ~ paLT blc_names (ms (ms Nx))) /\
+      ((pr mz blc_any_type e. Xn /\ pr u1 blc_any_type e. Xn) -> (pr mz blc_any_type e. Tx /\ pr u1 blc_any_type e. Tx)))) ->
     blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp (blr_lispNames A) (blr_lispFresh A) Lo Fi E X Is (pr Nn Xn) Un Js (pr Nx Tx) Rn Kt Kc Bl P L R N b ->
     blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp (blr_lispRanked A) (blr_later A) Lo Fi E X Is Y Un Js (yb_set Y blr_lispKey (pr Nx Tx)) Rn Kt Kc Bl P L R N b $;
