@@ -169,4 +169,7 @@
 						(split ((facts 'rows) 1)
 							(split 'anr ((by and64 28 3 '(28) 131 '(lbmTurns g1) 'lbmAnd 'ldbSignand) k env) ((by or64 29 3 '(28 29) 130 '(lbmTurnsOn g1 g2) 'lbmOr 'ldbSignor) k env))
 							((by xor64 30 2 '(28 29) 130 '(lbmTurnsOn g1 g2) 'lbmXor 'ldbSignxor) k env))))))))))
+		(theorem F pub lz_bitsMade ((U I T P Y C L H M S O Q A N B G F Z R W X1 X2 P1 P2 I1 I2 I3 class) (a b h d set)
+				(hO #"xSet O") (hQ #"xSet Q") (hA #"xSet A") (hN #"xSet N") (hB #"xSet B") (hG #"xSet G") (hF #"xSet F") (hZ #"xSet Z") (hR #"xSet R") (hP1 #"xSet P1") (hP2 #"xSet P2"))
+			(str given " -> " (goes "h" (apply env-of tail) 129)) `(!! lbmMade q1 q2 q3 q4 q5 q6 q7 q8 q9 r1 r2 r3 r4 r5 r6 ,@hyps))
 ))
