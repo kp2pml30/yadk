@@ -142,6 +142,6 @@
 					(iand (iand (Lsyl anl ,fits) (iand ,(g 'anr 'anl) ,(pth fits 'anr 'anr 'anr))) (iand ,(g 'anr 'anr) (Lsyl (!! blr_highOf g l s ,(num 0) hL hS) (iand
 						(Lsyl (blr_putsHead hT ,@item-hyps) (iand ,fits anrl))
 						(iand (iand (iand ,(own "blf_work_front" 'anl 'anl) ,(own "blf_work_list" 'anl 'anr)) ,(own "blf_work_shift" 'anr))
-							(iand (Lsyl blr_wordsFrom (iand ,(fst words) (Lsyl blr_apartTop ,fits))) (iand ,same ,(snd words))))))))
+							(iand (Lsyl blr_wordsSame ,(fst words)) (iand ,same ,(snd words))))))))
 					(Lsyl (blr_growsSome hT ,(apply pS item-hyps) hE hJ) ,(on 'anl 'anr 'anr)))))))
 	))

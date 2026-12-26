@@ -39,15 +39,19 @@
 				`(eori ,(ne (offset "blc_any-block") 'Lid) (eori ,(ne (offset "blc_any-jump") 'Lid)
 					(eori ,(ne (+ up indirect) `(mEqTrd Lid (La1i ,(bkM-add up indirect)))) ,(ne (offset "blc_op-new") 'Lid))))))
 
-		# --Words of another item, in a larger region
-		(theorem F blr_wordsFrom ((M T U Q R L S E X class) (bound j w k z set))
-			#"blt_words M T Q mz L S E X /\ blm_less T U -> blt_words M U R mz L S E X"
-			(let ((was '(Lmpd anr (Lsyl (!! blr_wordOf j w) anll))))
-				(named `(iand (Lsyl anl (Lsyl (!! blr_wordsAll j w) anl))
+		# --Words of another item, also in a larger region. WORDS has those of the 1st item, AT gets the place of each into the region
+		(define (words-moved words at)
+			(let ((was `(Lmpd anr (Lsyl (!! blr_wordOf j w) (Lsyl ,words anl)))))
+				(named `(iand (Lsyl anl (Lsyl (!! blr_wordsAll j w) ,words))
 					(!! iald j (!! iald w (exp (iand ,(fst was) (Lmpd ,(snd was) (exp (Lmpd (Lsyl (!! blr_wordOut k z) anr) (eord
 						(exp (sylc absurd (Lsyl blr_notBelow (Lsyl ,(pth was 'anl 'anl) anll)) anrl))
 						(!! opsElim k (!! opsElim z (exp (Lsyl (!! blr_wordBack k z) (iand ,(on 'anr 'anl)
-							(iand (iand (Lsyl blr_atLess (iand ,(on 'anr 'anr 'anl 'anl) ,(on 'anl 'anl 'anl 'anr))) ,(on 'anr 'anr 'anl 'anr)) ,(on 'anr 'anr 'anr)))))))))))))))))))
+							(iand (iand ,(at (on 'anr 'anr 'anl 'anl)) ,(on 'anr 'anr 'anl 'anr)) ,(on 'anr 'anr 'anr)))))))))))))))))))
+		(theorem F blr_wordsFrom ((M T U Q R L S E X class) (bound j w k z set))
+			#"blt_words M T Q mz L S E X /\ blm_less T U -> blt_words M U R mz L S E X"
+			(words-moved 'anl (λ (p) `(Lsyl blr_atLess (iand ,p ,(on 'anl 'anl 'anl 'anr))))))
+		(theorem F blr_wordsSame ((M T Q R L S E X class) (bound j w k z set))
+			"blt_words M T Q mz L S E X -> blt_words M T R mz L S E X" (words-moved 'Lid (λ (p) p)))
 
 		# --The next type is that of any value
 		(define (back k z) (str "((pNat " k #" /\ pAdd mz " k #" = J) /\ ((blt_at M T L (pMul u8 " k ") " z #" /\ ~ paLT u800000000000 (pAdd (pAdd L (pMul u8 " k #")) u8)) /\ X = pAdd " z " S))"))
@@ -55,10 +59,10 @@
 		(theorem F blr_backC ((M T Q L S J X K Z class) (k z set)) (str #"k = K /\ z = Z -> ((" (backs "k" "z") ") <-> (" (backs "K" "Z") "))") (proof (by congr)))
 		(theorem F blr_backAt ((M T Q L S J X K Z class) (bound k z set)) (str #"xSet K /\ xSet Z -> (" (backs "K" "Z") ")")
 			'(!! opsUse k anl (!! opsUse z (Lsyl anr anl) (mpbid (Lsyl blr_backC (iand anlr anr)) (La1i (!! blr_wordBack k z))))))
-		(theorem F blr_lastIs ((J K class)) #"(pNat J /\ pNat K) /\ ms J = ms K -> J = K" (proof (by lia :cert ((0 1)))))
+		(theorem F blr_lastTypeIs ((J K class)) #"(pNat J /\ pNat K) /\ ms J = ms K -> J = K" (proof (by lia :cert ((0 1)))))
 		(theorem F blr_lastOver ((J K class)) #"(pNat J /\ pNat K) /\ word_le K J -> ~ paLT (ms J) (ms K)" (proof (by lia :cert ((0 1)))))
 		(theorem F blr_isLast ((J K class)) #"(pNat J /\ pNat K) /\ (paLT J (ms K) /\ word_le K J) -> J = K"
-			'(Lmpd (sylc ordSuccBound anll anrl) (eord (exp (Lsyl blr_lastIs (iand anll anr))) (exp (sylc absurd (Lsyl blr_lastOver (iand anll (Lsyl anrr anl))) anr)))))
+			'(Lmpd (sylc ordSuccBound anll anrl) (eord (exp (Lsyl blr_lastTypeIs (iand anll anr))) (exp (sylc absurd (Lsyl blr_lastOver (iand anll (Lsyl anrr anl))) anr)))))
 		(theorem F blr_belowMore ((J K class)) #"(pNat J /\ pNat K) /\ paLT J K -> paLT J (ms K)" (proof (by lia :cert ((0 1)))))
 		(theorem F blr_belowNext ((K class)) "pNat K -> paLT K (ms K)" (proof (by lia)))
 		(theorem F blr_zeroMore ((K class)) "pNat K -> pAdd mz K = K" (proof (by lia)))
@@ -98,12 +102,12 @@
 
 		# --The item of rank 1 at Q: no word in front, and a shift below the number of names
 		(define (high-text g l s)
-			(str #"blt_head M T Q Fi E /\ (((blt_at M T Q blf_work_front " g #" /\ blt_at M T Q blf_work_list " l #") /\ blt_at M T Q blf_work_shift " s #") /\ (blt_words M T Q " g " " l " " s
-				#" E X /\ (" g #" = mz /\ paLT " s " blc_names))) -> blt_work M T Q Fi E X"))
-		(theorem F blr_highSet ((M T Q Fi E X class) (bound g l s set)) (high-text "g" "l" "s")
-			(named `(iand anl (orrd ,(ex '(g l s) `(iand anrl (iand ,(on 'anr 'anr 'anl) (orld ,(on 'anr 'anr 'anr)))))))))
-		(theorem F blr_highC ((M T Q Fi E X G L W class) (g l s set)) (str #"(g = G /\ l = L) /\ s = W -> ((" (high-text "g" "l" "s") ") <-> (" (high-text "G" "L" "W") "))") (proof (by congr)))
-		(theorem F blr_highOf ((M T Q Fi E X G L W class) (bound g l s set) (hG "xSet G") (hL "xSet L") (hW "xSet W")) (high-text "G" "L" "W")
+			(str #"blt_head M T Q Fi E /\ (((blt_at M T Q blf_work_front " g #" /\ blt_at M T Q blf_work_list " l #") /\ blt_at M T Q blf_work_shift " s #") /\ (blt_words M U Q " g " " l " " s
+				#" E X /\ (" g #" = mz /\ paLT " s " blc_names))) -> blt_held M T U Q Fi E X"))
+		(theorem F blr_highSet ((M T U Q Fi E X class) (bound g l s set)) (high-text "g" "l" "s")
+			(named `(iand anl (orrd ,(ex '(g l s) `(iand anrl (orrd ,(on 'anr 'anr))))))))
+		(theorem F blr_highC ((M T U Q Fi E X G L W class) (g l s set)) (str #"(g = G /\ l = L) /\ s = W -> ((" (high-text "g" "l" "s") ") <-> (" (high-text "G" "L" "W") "))") (proof (by congr)))
+		(theorem F blr_highOf ((M T U Q Fi E X G L W class) (bound g l s set) (hG "xSet G") (hL "xSet L") (hW "xSet W")) (high-text "G" "L" "W")
 			(named `(ax_mp tru ,(wits '((g hG) (l hL) (s hW)) `(mpbid (Lsyl blr_highC (iand (iand ,(at 3 1) ,(at 3 2)) ,(at 3 3))) (La1i (!! blr_highSet g l s)))))))
 
 		# --An item with such words is pushed; and one without, where only this one may be
@@ -128,7 +132,7 @@
 					(iand ,(ready '(anl anl)) (iand ,(on 'anl 'anl 'anr 'anr) (Lsyl (!! blr_highOf g l s ,(num 0) hL hS) (iand
 						(Lsyl (blr_putsHead hT hI hN hX hY hU hW hV) (iand ,fits anrl))
 						(iand (iand (iand ,(own "blf_work_front" 'anl 'anl) ,(own "blf_work_list" 'anl 'anr)) ,(own "blf_work_shift" 'anr))
-							(iand (Lsyl blr_wordsFrom (iand ,(pth words 'anl) (Lsyl blm_lessSpan (Lsyl blm_underLess (iand (Lsyl blr_listsApart (Lsyl anl ,fits)) (Lsyl blr_apartTop ,fits))))))
+							(iand (Lsyl blr_wordsFrom (iand ,(pth words 'anl) (Lsyl blm_lessSpan (Lsyl blr_listsApart (Lsyl anl ,fits)))))
 								(iand ,same ,(pth words 'anr))))))))
 					(Lsyl (blr_growsSome hT ,F-set hE hJ) ,(on 'anl 'anr 'anr)))))))
 	))
