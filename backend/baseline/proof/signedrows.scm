@@ -104,7 +104,7 @@
 						(giving way (λ (st) (new-in (base-of st))) (λ (st) ((caddr new) (base-of st))) (cat "abl_after" name)
 							(list `(ax_mp ,after (ax_mp hX (ax_mp hS bl_afterSet))) `(abp_setSet hD (xSetP sxd_natvSet ,(cadr new)))))))
 					((b-of) b-of) ((c-of) c-of) ((less-of) less-of) ((width-of) width-of)))
-			(define used 40)
+			(define used 50)
 			(define (steps ways calls) (fold + 0 (append (map (λ (w) (apply way-steps w)) ways) (map (λ (c) (list-ref c 3)) (append (list take-contract given-contract) calls)))))
 			(define most (fold max 0 (map (λ (r) (steps (list-ref r 1) (list-ref r 2))) runs)))
 			(define title (str "blr_sink" name))
@@ -129,7 +129,7 @@
 									,(if kx?
 										(let ((one (λ (r) `(exp ,(by r '(Lsyl anl anll) '(Lsyl anr anl) `(iand (Lsyl anr anll) (iand (Lsyl ,(snd rest) (Lsyl anl anll)) anr)))))))
 											`(casesd ,(one (car runs)) ,(one (cadr runs))))
-										(by (car runs) 'anll 'anr 'anlr))))))))))))))
+										(by (car runs) 'anll 'anr 'anlr)))))))))))))
 
 		(define (way ways i) (list-ref ways i))
 		(define of-item (list width 'sxd_natvSet (λ (base) (width-below (width-in base)))))
