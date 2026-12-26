@@ -24,8 +24,10 @@ def lrl_nestedItem (Y S J P H W G V N C: class) (.c .p .g .k .f .x .z .i .q: set
   Y = lrl_nest (pr (lrl_todo c p g k f x z) S) (pr i J) q H W G V N C) $;
 def lrl_nestedDatum (M B V E Y S J P H W G U N C: class) (.p .z .d .x: set): wff = $ E. p E. z E. d E. x (lrl_node M B V E p z d /\
   Y = lrl_nest (pr (lrl_todo (Tb1 (Tb1 u2)) p mz mz mz mz mz) (pr (lrl_todo (Tb0 (Tb1 (Tb1 u1))) mz mz mz mz x mz) S)) J P (lt_add H (pr x d)) W G U N C) $;
+--| All holes are in records in front of `X`
+def lrl_under (H X: class) (.p .x: set): wff = $ A. p A. x (pr p x e. H -> pNat p /\ ~ paLT X (pAdd p u40)) $;
 --| Behind the block at work, up to `X`, a block begins; `O` is what the first one has so far. The start of the program has none
-def lrl_around (M L P H W V N C X O D: class) (.e: set): wff = $ E. e (lrl_begun M L W X H V N O P e /\ D = pAdd C e) $;
+def lrl_around (M L P H W V N C X O D: class) (.e: set): wff = $ E. e ((lrl_begun M L W X H V N O P e /\ lrl_under H X) /\ ((pNat C /\ pNat e) /\ D = pAdd C e)) $;
 def lrl_outer (M L S P H W G V N C X O D: class): wff = $ ~ paLT X G /\ ((S = mz /\ X = W) /\ (O = mz /\ D = C) \/
   ~ S = mz /\ lrl_around M L P H W V N C X O D) $;
 def lrl_nestedEnd (M L Y S J P H W G V N C: class) (.x .b .t .o .d .n .g .v: set): wff = $ E. x E. b E. t E. o E. d E. n E. g E. v (
