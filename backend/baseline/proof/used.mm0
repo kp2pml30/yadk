@@ -1,0 +1,52 @@
+import "../../../frontend/sx/baseline/proof/blocks.mm0";
+--| Written by `backend/baseline/tests/blocks.scm`: a record of the op `K` uses the fields `D`, as the compiler has it in the table `used`. A record names no other op
+def blb_used (K D: class) : wff = $ ((K = mz /\ D = (Tb0 (Tb1 (Tb0 (Tb1 u8))))) \/ ((K = u1 /\ D = (Tb1 (Tb0 (Tb1 u8)))) \/ ((K = u2 /\ D
+  = (Tb0 (Tb0 (Tb1 (Tb1 u8))))) \/ ((K = (Tb1 u1) /\ D = (Tb1 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = u4 /\ D = (Tb1 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K
+  = (Tb1 u2) /\ D = (Tb0 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb0 (Tb1 u1)) /\ D = (Tb0 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb1 (Tb1 u1)) /\ D =
+  (Tb1 (Tb0 (Tb1 u1)))) \/ ((K = u8 /\ D = (Tb1 (Tb0 (Tb1 u1)))) \/ ((K = (Tb1 u4) /\ D = (Tb1 (Tb0 (Tb1 (Tb1 u4))))) \/ ((K = (Tb0 (Tb1
+  u2)) /\ D = (Tb0 (Tb0 (Tb1 (Tb1 u4))))) \/ ((K = (Tb1 (Tb1 u2)) /\ D = (Tb0 (Tb0 (Tb1 u1)))) \/ ((K = (Tb0 (Tb0 (Tb1 u1))) /\ D = (Tb0
+  (Tb0 (Tb1 u1)))) \/ ((K = (Tb1 (Tb0 (Tb1 u1))) /\ D = (Tb1 (Tb0 (Tb1 u1)))) \/ ((K = (Tb0 (Tb1 (Tb1 u1))) /\ D = (Tb1 (Tb0 (Tb0 (Tb1
+  u1))))) \/ ((K = (Tb1 (Tb1 (Tb1 u1))) /\ D = (Tb0 (Tb0 (Tb0 (Tb1 u1))))) \/ ((K = u10 /\ D = (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))) \/ ((K =
+  (Tb1 u8) /\ D = (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))) \/ ((K = (Tb0 (Tb1 u4)) /\ D = (Tb0 (Tb0 (Tb1 u1)))) \/ ((K = (Tb1 (Tb1 u4)) /\ D =
+  u8) \/ ((K = (Tb0 (Tb0 (Tb1 u2))) /\ D = (Tb0 (Tb1 (Tb0 (Tb1 u8))))) \/ ((K = (Tb1 (Tb0 (Tb1 u2))) /\ D = (Tb0 (Tb1 u2))) \/ ((K = (Tb0
+  (Tb1 (Tb1 u2))) /\ D = u8) \/ ((K = (Tb1 (Tb1 (Tb1 u2))) /\ D = (Tb1 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb0 (Tb0 (Tb0 (Tb1 u1)))) /\ D =
+  (Tb0 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb1 (Tb0 (Tb0 (Tb1 u1)))) /\ D = (Tb0 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb0 (Tb1 (Tb0 (Tb1 u1))))
+  /\ D = (Tb0 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb1 (Tb1 (Tb0 (Tb1 u1)))) /\ D = (Tb0 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb0 (Tb0 (Tb1 (Tb1
+  u1)))) /\ D = (Tb0 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb1 (Tb0 (Tb1 (Tb1 u1)))) /\ D = (Tb1 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb0 (Tb1 (Tb1
+  (Tb1 u1)))) /\ D = (Tb1 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb1 (Tb1 (Tb1 (Tb1 u1)))) /\ D = (Tb1 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = u20 /\ D
+  = (Tb1 (Tb0 (Tb1 (Tb1 u4))))) \/ ((K = (Tb1 u10) /\ D = (Tb1 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb0 (Tb1 u8)) /\ D = (Tb1 (Tb0 (Tb1 u1))))
+  \/ ((K = (Tb1 (Tb1 u8)) /\ D = (Tb1 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb0 (Tb0 (Tb1 u4))) /\ D = (Tb1 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K =
+  (Tb1 (Tb0 (Tb1 u4))) /\ D = (Tb0 (Tb1 (Tb0 (Tb1 u8))))) \/ ((K = (Tb0 (Tb1 (Tb1 u4))) /\ D = (Tb1 (Tb0 (Tb1 u8)))) \/ ((K = (Tb1 (Tb1
+  (Tb1 u4))) /\ D = (Tb0 (Tb0 (Tb1 (Tb1 u8))))) \/ ((K = (Tb0 (Tb0 (Tb0 (Tb1 u2)))) /\ D = (Tb1 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb1 (Tb0
+  (Tb0 (Tb1 u2)))) /\ D = (Tb1 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb0 (Tb1 (Tb0 (Tb1 u2)))) /\ D = (Tb0 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb1
+  (Tb1 (Tb0 (Tb1 u2)))) /\ D = (Tb0 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb0 (Tb0 (Tb1 (Tb1 u2)))) /\ D = (Tb1 (Tb0 (Tb1 u1)))) \/ ((K = (Tb1
+  (Tb0 (Tb1 (Tb1 u2)))) /\ D = (Tb1 (Tb0 (Tb1 u1)))) \/ ((K = (Tb0 (Tb1 (Tb1 (Tb1 u2)))) /\ D = (Tb1 (Tb0 (Tb1 (Tb1 u4))))) \/ ((K = (Tb1
+  (Tb1 (Tb1 (Tb1 u2)))) /\ D = (Tb0 (Tb0 (Tb1 (Tb1 u4))))) \/ ((K = (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) /\ D = (Tb0 (Tb0 (Tb1 u1)))) \/ ((K =
+  (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) /\ D = (Tb0 (Tb0 (Tb1 u1)))) \/ ((K = (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) /\ D = (Tb1 (Tb0 (Tb1 u1)))) \/
+  ((K = (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) /\ D = (Tb1 (Tb0 (Tb0 (Tb1 u1))))) \/ ((K = (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))) /\ D = (Tb0 (Tb0
+  (Tb0 (Tb1 u1))))) \/ ((K = (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u1))))) /\ D = (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))) \/ ((K = (Tb0 (Tb1 (Tb1 (Tb0 (Tb1
+  u1))))) /\ D = (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))) \/ ((K = (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u1))))) /\ D = (Tb0 (Tb0 (Tb1 u1)))) \/ ((K = (Tb0
+  (Tb0 (Tb0 (Tb1 (Tb1 u1))))) /\ D = u8) \/ ((K = (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1))))) /\ D = (Tb0 (Tb1 (Tb0 (Tb1 u8))))) \/ ((K = (Tb0 (Tb1
+  (Tb0 (Tb1 (Tb1 u1))))) /\ D = (Tb0 (Tb1 u2))) \/ ((K = (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1))))) /\ D = u8) \/ ((K = (Tb0 (Tb0 (Tb1 (Tb1 (Tb1
+  u1))))) /\ D = (Tb1 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1))))) /\ D = (Tb0 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb0
+  (Tb1 (Tb1 (Tb1 (Tb1 u1))))) /\ D = (Tb0 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))) /\ D = (Tb0 (Tb0 (Tb1 (Tb1
+  u1))))) \/ ((K = u40 /\ D = (Tb0 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb1 u20) /\ D = (Tb0 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb0 (Tb1 u10))
+  /\ D = (Tb1 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb1 (Tb1 u10)) /\ D = (Tb1 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb0 (Tb0 (Tb1 u8))) /\ D = (Tb1
+  (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb1 (Tb0 (Tb1 u8))) /\ D = (Tb1 (Tb0 (Tb1 (Tb1 u4))))) \/ ((K = (Tb0 (Tb1 (Tb1 u8))) /\ D = (Tb1 (Tb0
+  (Tb1 (Tb1 u1))))) \/ ((K = (Tb1 (Tb1 (Tb1 u8))) /\ D = (Tb1 (Tb0 (Tb1 u1)))) \/ ((K = (Tb0 (Tb0 (Tb0 (Tb1 u4)))) /\ D = (Tb1 (Tb0 (Tb1
+  (Tb1 u1))))) \/ ((K = (Tb1 (Tb0 (Tb0 (Tb1 u4)))) /\ D = (Tb1 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb0 (Tb1 (Tb0 (Tb1 u4)))) /\ D = u4) \/
+  ((K = (Tb1 (Tb1 (Tb0 (Tb1 u4)))) /\ D = (Tb0 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb0 (Tb0 (Tb1 (Tb1 u4)))) /\ D = (Tb0 (Tb0 (Tb0 (Tb1 (Tb1
+  u1)))))) \/ ((K = (Tb1 (Tb0 (Tb1 (Tb1 u4)))) /\ D = (Tb1 (Tb0 (Tb1 (Tb1 u1))))) \/ ((K = (Tb0 (Tb1 (Tb1 (Tb1 u4)))) /\ D = (Tb1 (Tb0
+  (Tb0 (Tb1 (Tb1 u1)))))) \/ ((K = (Tb1 (Tb1 (Tb1 (Tb1 u4)))) /\ D = (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u2)))))))) \/ ((K = (Tb1 (Tb1 (Tb0
+  (Tb0 (Tb1 u2))))) /\ D = (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))))) \/ ((K = (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2))))) /\ D = (Tb0 (Tb0 (Tb0
+  (Tb1 u8))))) \/ ((K = (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2))))) /\ D = (Tb0 (Tb1 (Tb0 (Tb1 u8))))) \/ ((K = (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2))))) /\ D
+  = (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) \/ ((K = (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2))))) /\ D = (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))))) \/ ((K =
+  (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2))))) /\ D = (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))) \/ ((K = (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u2))))) /\ D = (Tb0 (Tb0
+  (Tb0 (Tb1 u8))))) \/ ((K = (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u2))))) /\ D = (Tb0 (Tb0 (Tb1 u1)))) \/ ((K = (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u2))))) /\ D
+  = (Tb0 (Tb1 (Tb1 (Tb1 u1))))) \/ ((K = (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u2))))) /\ D = (Tb0 (Tb0 (Tb1 u1)))) \/ ((K = (Tb1 (Tb0 (Tb1 (Tb1 (Tb1
+  u2))))) /\ D = (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u1)))))))) \/ ((K = (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u2))))) /\ D = (Tb0 (Tb1 (Tb1 (Tb1
+  u4))))) \/ ((K = (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u2))))) /\ D = (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) \/ ((K = (Tb0 (Tb0 (Tb0 (Tb0 (Tb0
+  (Tb1 u1)))))) /\ D = (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))))) \/ ((K = (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) /\ D = u8) \/ ((K =
+  (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) /\ D = (Tb0 (Tb0 (Tb0 (Tb1 u1))))) \/ ((K = (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) /\ D = (Tb0
+  (Tb1 (Tb0 (Tb1 (Tb1 u2)))))) \/ (K = (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))) /\ D = (Tb0 (Tb1 (Tb1 (Tb1
+  u1)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) $;
