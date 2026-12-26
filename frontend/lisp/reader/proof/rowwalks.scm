@@ -17,7 +17,7 @@
 		(only (frontend lisp reader proof walks) walk-bound)
 		(only (frontend lisp reader proof rowstate) add-quiet)
 		(prefix (only (frontend lisp reader proof rowtokens) F) frontend/lisp/reader/proof/rowtokens:))
-	(export F)
+	(export F spell-steps spell-bounds)
 	(begin
 		(define F (unit "frontend/lisp/reader/proof/rowwalks"))
 		(import-unit F frontend/lisp/reader/proof/rowtokens:F)
@@ -188,6 +188,27 @@
 		(define F (apply way (cons F hash-middle)))
 		(define F (apply way-go (cons F hash-middle)))
 
+		# the way to `walk` of the row with the parts AT of `spell-rows`, the one behind it, and the steps of all with N behind them
+		(define (spell-ways at)
+			(define name (at 0)) (define kind (at 4)) (define minus (at 5)) (define back (at 8)) (define token? (at 9))
+			(define begun? (= (at 2) 0)) (define hash? (= (at 2) 2)) (define root? (or begun? hash?))
+			(define ends (list (str "lrw_spell" name "Back") back `(,ready-in (load A "reader_at" T)) '((at A 0)) '() (if token? '(span A "reader_token" "reader_begun") '(still)) (if token? `((load A "reader_token" ,(at 3))) '()) (ok-goal "next-octet" '("A"))))
+			(define ranged (cond (kind '()) (hash? `((word V) (fact (sub C 97) V ,letter-is))) (else `((word V) (fact (sub D 4) V ,range-is)))))
+			(define high (cond (kind '()) (hash? `((fact (ltu 25 V) no ,(str "~ paLT " (number-text 25) " V")))) (else '((fact (ltu 2 V) no "~ paLT u2 V")))))
+			(define starts
+				(list (str "lrw_spell" name) (at 1)
+					`(,ready-in (word C) ,@(if kind '() '((word D))) ,@(map car (at 6)) ,@ranged ,@high ,@(if begun? begins '((load A "reader_begun" G))) (load A "reader_number" J)
+						,@(if (eq? minus 'S) '((load A "reader_minus" S)) '()) ,@(if root? '() '((load A "reader_step" O))))
+					`((at A 0) C ,(or kind 'D)) '() enter-spans
+					`(,@(entered (if begun? 'B 'G) minus (if root? root 'O) (if hash? "row-hash+40" back)) ,@(if hash? '((load A 3256 C)) '())) (ok-goal "walk" (list "A" (if hash? (number-text 35) "C")))))
+			(define (after w x) (str "(pAdd " (number-text (apply way-steps w)) " " x ")"))
+			(define total (let ((end (walk-bound (after ends "N")))) (if hash? (walk-bound (after hash-middle end)) end)))
+			(list starts ends (after starts total)))
+		# the steps of the row NAME, with N behind them
+		(define (spell-steps name)
+			(let ((row (find (λ (r) (equal? (car r) name)) (spell-rows 'Lid 'Lid 'Lid 'Lid 'Lid)))) (caddr (spell-ways (λ (k) (list-ref row k))))))
+		# the bound names of its theorem `Runs`; FIRST are those of what is opened
+		(define (spell-bounds first) `(,@first m1 m2 z2 e2 m3 m4 z4 e4 m5 c1 r1 ,@walk-names n1 n2 n3 n4 n5 n6 n7 n8))
 		(define (spell-row F spec)
 			(define (at i) (list-ref (spec 'Lid 'Lid 'Lid 'Lid 'Lid) i))
 			(define name (at 0)) (define block (at 1)) (define r (at 2)) (define next (at 3)) (define kind (at 4)) (define minus (at 5)) (define given-text (at 7)) (define back (at 8)) (define token? (at 9))
@@ -195,24 +216,14 @@
 			(define d (if kind (number-text kind) "q"))
 			(define from (if root? "mz" "u")) (define h-from (if root? (num 0) 'xSetS)) (define h-minus (if (eq? minus 'S) 'xSetS (num minus)))
 			(define way-name (str "lrw_spell" name)) (define back-name (str "lrw_spell" name "Back"))
-			(define ends (list back-name back `(,ready-in (load A "reader_at" T)) '((at A 0)) '() (if token? '(span A "reader_token" "reader_begun") '(still)) (if token? `((load A "reader_token" ,next)) '()) (ok-goal "next-octet" '("A"))))
-			(define ranged (cond (kind '()) (hash? `((word V) (fact (sub C 97) V ,letter-is))) (else `((word V) (fact (sub D 4) V ,range-is)))))
-			(define high (cond (kind '()) (hash? `((fact (ltu 25 V) no ,(str "~ paLT " (number-text 25) " V")))) (else '((fact (ltu 2 V) no "~ paLT u2 V")))))
-			(define starts
-				(list (str "lrw_spell" name) block
-					`(,ready-in (word C) ,@(if kind '() '((word D))) ,@(map car (at 6)) ,@ranged ,@high ,@(if begun? begins '((load A "reader_begun" G))) (load A "reader_number" J)
-						,@(if (eq? minus 'S) '((load A "reader_minus" S)) '()) ,@(if root? '() '((load A "reader_step" O))))
-					`((at A 0) C ,(or kind 'D)) '() enter-spans
-					`(,@(entered (if begun? 'B 'G) minus (if root? root 'O) (if hash? "row-hash+40" back)) ,@(if hash? '((load A 3256 C)) '())) (ok-goal "walk" (list "A" (if hash? (number-text 35) "C")))))
-			(define (after w x) (str "(pAdd " (number-text (apply way-steps w)) " " x ")"))
-			(define total (let ((end (walk-bound (after ends "N")))) (if hash? (walk-bound (after hash-middle end)) end)))
+			(define ways (spell-ways at)) (define starts (car ways)) (define ends (cadr ways))
 			(define v-text (if hash? "a = pAdd i sxt_a" "q = pAdd i u4"))
 			(define extra-text (cond (kind (or given-text "T.")) (else (str "(" given-text #" /\ (pNat i /\ " v-text "))"))))
 			(define step-text (if root? "T." #"(lrc_field M A blf_reader_step p /\ lrt_step (lrc_steps_at A Q) z u p)"))
 			(define four-text (if hash? #"(lrn_four mz sxt_hash h /\ lrn_four h a w)" (str "lrn_four " from " a w")))
 			(define row-text (str "lrt_rowAt P L M A Q I x k y z " (number-text r) " g j s u o f e c v H a " d))
 			(define (statement given)
-				(str (if given (str "(" row-text #" /\ " given ")") row-text) #" /\ (pNat N /\ lrwGoesOn P L R M A Q I (ms k) H N b) -> blp_ok P L R bln_" (mm0-name block) " M " (words-text (list "A" "a" d)) " b " (after starts total)))
+				(str (if given (str "(" row-text #" /\ " given ")") row-text) #" /\ (pNat N /\ lrwGoesOn P L R M A Q I (ms k) H N b) -> blp_ok P L R bln_" (mm0-name block) " M " (words-text (list "A" "a" d)) " b " (caddr ways)))
 			(define sets `(x y z g j s u o f e c v a k ,@(if kind '() '(q)))) (define binders '(P L R M A Q I H N class))
 			(define opened `(,@(if kind '() '(i)) ,@(if root? '() '(p)) ,@(if hash? '(h) '()) w))
 			(define bounds `(m1 m2 z2 e2 m3 m4 z4 e4 m5 c1 r1 ,@walk-names))
