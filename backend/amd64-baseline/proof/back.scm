@@ -5,11 +5,13 @@
 		(core mm1)
 		(only (backend object proof tac) at up pth fst snd num pS)
 		(only (bootstrap sx lib context) tr sym mp*)
-		(prefix (only (backend amd64-baseline proof after) F) backend/amd64-baseline/proof/after:))
+		(prefix (only (backend amd64-baseline proof after) F) backend/amd64-baseline/proof/after:)
+		(prefix (only (backend amd64-baseline proof lies) F) backend/amd64-baseline/proof/lies:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/back"))
 		(import-unit F backend/amd64-baseline/proof/after:F)
+		(import-unit F backend/amd64-baseline/proof/lies:F)
 		(define same '(La1i mEqId))
 		(define (s . xs) (string-concatenate xs))
 		(define step "(yb_step (sxd_prog B) L)")
@@ -38,24 +40,20 @@
 
 		# -- The result of the call goes from rax to the register of the new name
 
-		(theorem F abj_codeIs ((V Ls Js J S I K class) (bound e q z set))
-			(s "abl_code V Ls Js J S I K <-> sx_isList abs_ins Js /\\ E. e E. q E. z (((sx_isNat q /\\ sx_isSizes z) /\\ (natv q = pAdd u400000 e /\\ paLT (natv q) elf_codeEnd)) /\\ "
-				"(abl_arms z (bl_sizes J S) /\\ abl_text V e (ab_puts Js Ls (bl_code J S z Ls q)) I K))") 'biid)
-		(theorem F abj_doBack ((G wff) (N X V Ls D J S class) (p i s k set) (bound t n u e q z set)
+		(theorem F abj_doBack ((G wff) (N X V Ls D J S class) (p i s k set) (bound t n u e set)
 				(h0 #"G -> (((sx_isLabels Ls /\ abs_lb Ls) /\ (pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N))) /\ ((xSet V /\ elf_image k N = V) /\ mem_raw_readable k elf_cells u10000)) /\ (((abl_num D /\ (sx_isBTerm J /\ sx_isRegs S)) /\ (pNat i /\ p = x_addr i)) /\ abl_code V Ls (bl_rr (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) D sx_Z sx_Nil) J S i u2)")
 				(hx #"G /\ (x_movEffect s t (natv D) (x_reg s (natv sx_Z)) /\ (pNat n /\ abl_code V Ls sx_Nil J S n mz)) -> abl_go N X (x_addr n) t k"))
 			#"G -> abl_go N X (pAdd p u2) s k"
-			(let* ((own (λ steps `(Lsyl ,(apply pth (cons 'h0 steps)) ,(up 2)))) (nums (pth 'anr 'anl 'anl)) (arms (pth 'anr 'anr 'anl))
-					(bytes `(Lmpd ,(own 'anl 'anl 'anl 'anr) (Lsyl abg_codeB (iand (iand ,(own 'anr 'anl 'anl 'anr 'anl) (iand ,(own 'anr 'anl 'anl 'anr 'anr) ,(snd nums)))
-						(iand (iand ,(own 'anl 'anl 'anl 'anl) ,(fst nums)) ,arms)))))
-					(set `(iand (iand ,(own 'anl 'anr 'anl) (iand ,(own 'anl 'anr 'anr) ,(own 'anl 'anl 'anr))) (iand ,(own 'anl 'anl 'anl) ,bytes)))
-					(rest `(Lsyl (bi2i (!! abj_codeIs e q z)) (iand ,(pth 'anr 'anl 'anr) (Lsyl (!! iex e) (Lsyl (!! iex q) (Lsyl (!! iex z)
-						(iand ,(pth (up 2) 'anr 'anl) (iand (Lsyl ,arms ,(up 2)) ,(pth 'anr 'anr 'anr)))))))))
+			(let* ((own (λ steps `(Lsyl ,(apply pth (cons 'h0 steps)) ,(up 2))))
+					(set `(iand (iand ,(own 'anl 'anr 'anl) (iand ,(own 'anl 'anr 'anr) ,(own 'anl 'anl 'anr))) (iand ,(own 'anl 'anl 'anl) (La1i sx_isList_Nil))))
+					(nN (pth 'anr 'anr 'anl 'anl)) (ls-set `(Lsyl sx_indSet (Lsyl ,(own 'anl 'anl 'anl 'anl) ,(up 2))))
+					(end (tr (sym `(Dadd02 ,nN)) `(Lsyl abl_textNone (iand (iand ,ls-set (iand ,nN (La1i pZeroNat))) ,(pth 'anr 'anr 'anr)))))
+					(rest `(Lsyl abl_codeHere (iand (iand ,ls-set ,nN) (mpbird (Lsyl abl_liesC (iand ,same (iand ,same ,end))) ,(pth (up 2) 'anr 'anr)))))
 					(does `(!! abl_doMov t (iand ,(own 'anr 'anl 'anl 'anl) (La1i (ax_mp abl_numLit anl))) (!! abl_doesI n u
 						(mpbird (Lsyl abl_goEq (iand ,(pth 'anr 'anr 'anl 'anr) (iand ,same ,same)))
 							(Lsyl hx (iand ,(up 4) (iand anlr (iand ,(pth 'anr 'anr 'anl 'anl) ,rest)))))))))
-				`(Lmpd (Lsyl (bi1i (!! abj_codeIs e q z)) ,(pth 'h0 'anr 'anr)) (impd (exp (!! opsElim e (!! opsElim q (!! opsElim z (exp
-					,(mp* 'abl_doesOn does `(iand (iand ,set anlr) (iand (iand ,(own 'anr 'anl 'anr) (La1i ,(cadr (num 2)))) ,(pth 'anr 'anr 'anr)))))))))))))
+				`(Lmpd (Lsyl (bi1i (!! abl_codeIs e)) ,(pth 'h0 'anr 'anr)) (impd (exp (!! opsElim e (exp
+					,(mp* 'abl_doesOn does `(iand (iand ,set anlr) (iand (iand ,(own 'anr 'anl 'anr) (La1i ,(cadr (num 2)))) anrl))))))))))
 		(theorem F abj_goSure ((N X P R K class) (c set) (bound a set)) #"abl_go N X P R K /\ c = elf_state P R K -> abp_simSure (elf_regStep N) X c"
 			`(!! opsUse a (La1i xSetS) (mpbid (Lsyl ahhSureC (Lsyl (bi1i mSetEq) anr)) (Lmpd ,(tr 'anr (pth 'anl 'anr)) (Lsyl (!! eal a) (Lsyl (bi1i (!! abj_goIs a)) ,(pth 'anl 'anl)))))))
 		(theorem F abj_movCg ((R S J V W class)) #"V = W -> (x_movEffect R S J V <-> x_movEffect R S J W)" '(:steps (by congr)))
@@ -92,5 +90,5 @@
 				`(Lmpd (iand (iand ,(pth 'anl 'anl 'anl 'anl) (iand ,(pth typed 'anl 'anl)
 							(La1i (abp_setSet xSetS (xSetP sxd_natvSet (xSetP ,(pS (num 0) (num 64)) abl_regSet)))))) ,(pth 'anr 'anr))
 					(!! abj_viaBody q i2 r2 k2 (Lsyl (!! abj_goSure a) (iand
-						(!! abj_doBack t y u e w z (Lsyl ,h0 anl) (Lmpd ,at-body (Lsyl (!! abj_bodyGo i2 r2 k2) anlr)))
+						(!! abj_doBack t y u e (Lsyl ,h0 anl) (Lmpd ,at-body (Lsyl (!! abj_bodyGo i2 r2 k2) anlr)))
 						(Lsyl ,(pth back 'anl 'anl) anl)))))))))

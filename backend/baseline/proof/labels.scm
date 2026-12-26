@@ -31,8 +31,10 @@
 			(flat #"E. x E. w ((blt_address Ls B x /\ blt_four V P w) /\
 			(F = mz /\ w = x \/ F = u1 /\ (pAdd w (pAdd (pAdd Z P) u4) = x \/ pAdd w (pAdd (pAdd Z P) u4) = pAdd x u100000000)))"))
 		(def F blt_inHole ((K J class) (dummy p u set)) wff #"E. p E. u (pr p u e. K /\ (~ paLT J p /\ paLT J (pAdd p u4)))")
+		(define alone #"(pr p u e. K /\ pr q w e. K) -> ((p = q /\ u = w) \/ (~ paLT p (pAdd q u4) \/ ~ paLT q (pAdd p u4)))")
+		(def F blt_alone ((K class) (dummy p u q w set)) wff (str "A. p A. u A. q A. w (" alone ")"))
 		(def F blt_owed ((V W Ls Z K I class) (dummy j b p u l f set)) wff
-			(flat #"(A. j A. b ((pNat j /\ ~ blt_inHole K j) -> (abs_ob V j b <-> abs_ob W j b)) /\ ~ paLT I blc_head_size) /\
+			(flat #"(A. j A. b ((pNat j /\ ~ blt_inHole K j) -> (abs_ob V j b <-> abs_ob W j b)) /\ (~ paLT I blc_head_size /\ blt_alone K)) /\
 			A. p A. u (pr p u e. K -> ((pNat p /\ ~ paLT p blc_head_size) /\ ~ paLT I (pAdd p u4)) /\ E. l E. f (u = pr l f /\ blt_means W Ls Z p l f))"))
 		(define chain-rows (flat #"y = pr mz mz \/ E. p E. q E. f E. d (((pr q d e. i /\ ((pNat p /\ pNat q) /\ (~ p = mz /\ ~ paLT p (pAdd q u4)))) /\
 			((blt_four V p (pAdd f (pMul u2 q)) /\ (f = mz \/ f = u1)) /\ pr p (pr B f) e. K)) /\ y = pr p (yb_set d p f))"))
@@ -43,7 +45,9 @@
 			E. p E. d (((pNat p /\ E = pMul u2 p) /\ blt_chain V K B p d) /\ A. q A. f (pr q f e. d <-> pr q (pr B f) e. K))"))
 		(define (word l) (str "(pAdd (pAdd A blc_size_arena) (pMul u8 " l "))"))
 		(define (each-word what) (str #"A. l ((pNat l /\ paLT l N) -> " what ")"))
-		(def F blt_table ((M A N V Ls Z K class) (dummy l e set)) wff (each-word (str "E. e (mem_raw_loadRel M " (word "l") #" u8 e /\ blt_entry V Ls Z K l e)")))
+		(define low-place #"pr p (pr l f) e. K -> (pNat l /\ paLT l N)")
+		(def F blt_lows ((K N class) (dummy p l f set)) wff (str "A. p A. l A. f (" low-place ")"))
+		(def F blt_table ((M A N V Ls Z K class) (dummy l e set)) wff (str (each-word (str "E. e (mem_raw_loadRel M " (word "l") #" u8 e /\ blt_entry V Ls Z K l e)")) #" /\ blt_lows K N"))
 		(def F blt_writes ((A B C S class)) class "blm_and (bls_writes A C S) (blm_span (pAdd A blc_size_arena) B)")
 
 		# --Nothing waits
@@ -51,8 +55,15 @@
 		(theorem F blt_inC ((D E X class)) "D = E -> (X e. D <-> X e. E)" (proof (by congr)))
 		(theorem F blt_noIff ((D X Y class) (bound u set)) "D = mz -> (X e. D <-> Y e. mz)"
 			'(ibid (exp (Lsyl (!! blt_noEl u) (mpbid (Lsyl blt_inC anl) anr))) (exp (Lsyl (!! blt_noEl u) anr))))
+		(theorem F blt_aloneAll ((K class) (bound p u q w set)) (str "A. p A. u A. q A. w (" alone ") -> blt_alone K") (named 'Lid))
+		(theorem F blt_aloneAt ((K class) (bound p u q w set)) (str "blt_alone K -> " alone) (named '(Lsyl (!! eal w) (Lsyl (!! eal q) (Lsyl (!! eal u) (!! eal p))))))
+		(theorem F blt_aloneNone ((Q wff) (bound p u q w v set)) "Q -> blt_alone mz"
+			'(Lsyl (!! blt_aloneAll p u q w) (!! iald p (!! iald u (!! iald q (!! iald w (exp (Lsyl (!! blt_noEl v) (Lsyl anl anr)))))))))
+		(theorem F blt_lowsAll ((K N class) (bound p l f set)) (str "A. p A. l A. f (" low-place ") -> blt_lows K N") (named 'Lid))
+		(theorem F blt_lowsAt ((K N class) (bound p l f set)) (str "blt_lows K N -> " low-place) (named '(Lsyl (!! eal f) (Lsyl (!! eal l) (!! eal p)))))
+		(theorem F blt_lowsNone ((N class) (Q wff) (bound p l f v set)) "Q -> blt_lows mz N" '(Lsyl (!! blt_lowsAll p l f) (!! iald p (!! iald l (!! iald f (La1i (!! blt_noEl v)))))))
 		(theorem F pub blt_owedNone ((V Ls Z I class)) "~ paLT I blc_head_size -> blt_owed V V Ls Z mz I"
-			(named '(iand (iand (!! iald j (!! iald b (La1i (a1i biid)))) Lid) (!! iald p (!! iald u (La1i (!! blt_noEl u1)))))))
+			(named '(iand (iand (!! iald j (!! iald b (La1i (a1i biid)))) (iand Lid (!! blt_aloneNone u2 u3 u4 u5 u6))) (!! iald p (!! iald u (La1i (!! blt_noEl u1)))))))
 		(def F local blt_chainRow ((V K B class) (i y set) (dummy p q f d set)) wff chain-rows)
 		(theorem F blt_chainRowC ((V K B class) (i y j z set)) #"i = j /\ y = z -> (blt_chainRow V K B i y <-> blt_chainRow V K B j z)" (proof (by congr)))
 		(theorem F blt_chainAt ((V K B class) (i y set)) #"iterEdge i y (blt_chainRule V K B) <-> blt_chainRow V K B i y"
@@ -77,13 +88,13 @@
 		(theorem F blt_wordNone ((M Q V Ls Z B class) (bound e p d q f u set)) "mem_raw_loadRel M Q u8 mz -> blt_wordHas M Q V Ls Z mz B"
 			(wits `((e ,(num 0))) `(Lsyl (!! blt_wordIs e) (iand (mpbird (Lsyl blt_loadC anr) anl) (Lsyl (!! blt_entryNone p d q f u) anr)))))
 		(theorem F pub blt_tableNone ((M A N V Ls Z class)) "blt_clear M A N -> blt_table M A N V Ls Z mz"
-			(named '(!! alimi l (Limim2 (!! blt_wordNone e p d q f u)))))
+			(named '(iand (!! alimi l (Limim2 (!! blt_wordNone e p d q f u))) (!! blt_lowsNone p1 l1 f1 u1))))
 
 		# --What keeps the words of the blocks
 		(define order "bls_order A B C O S")
 		(theorem F bls_natB ((A B C O S class)) (str order " -> pNat B") (on 'anl 'anl 'anr))
 		(theorem F bls_upB ((A B C O S class)) (str order " -> ~ paLT C B") (on 'anr 'anl 'anr))
-		(define writes (list '("pos" "out-end") '("head-frame" "args") '("change" "changes-end") '("held" "order") '("head" "spare") '("places" "known") '(C End)))
+		(define writes (list '("pos" "out-end") '("head-frame" "args") '("change" "changes-end") '("held" "order") '("head" "rows") '("places" "known") '(C End)))
 		(theorem F blt_farTable ((A B C O S class)) (str order " -> blm_far (bls_writes A C S) (blm_span (pAdd A blc_size_arena) B)") (region-far 'Lid writes '(("arena" B))))
 		(define arena (number-text (offset "blc_size_arena")))
 		(define (near text) (str #"((pNat A /\ pNat B) /\ (pNat N /\ pNat L)) /\ (~ paLT B (pAdd (pAdd A " arena #") (pMul u8 N)) /\ paLT L N) -> " text))
@@ -102,7 +113,7 @@
 						(iand (Lsyl blt_wordFrom ,near) (Lsyl blt_wordEnds ,near))))))))))))
 		(theorem F blt_tableStays ((M W A B C O S Sx N V Ls Z K class))
 			(str "(" order #" /\ (blm_far Sx (blm_span (pAdd A blc_size_arena) B) /\ blm_same Sx M W)) /\ " size " -> blt_table M A N V Ls Z K -> blt_table W A N V Ls Z K")
-			(named '(!! alimd l (Lsyl ax_2 (exp (!! eximd e (anim1d blt_wordStays)))))))
+			(named '(anim1d (!! alimd l (Lsyl ax_2 (exp (!! eximd e (anim1d blt_wordStays))))))))
 		(theorem F pub blt_tableKeep ((M W A B C O S N V Ls Z K class))
 			(str "((" order #" /\ blm_same (bls_writes A C S) M W) /\ " size #") /\ blt_table M A N V Ls Z K -> blt_table W A N V Ls Z K")
 			`(Lmpd anr (Lsyl blt_tableStays (iand (iand ,(on 'anl 'anl 'anl) (iand (Lsyl blt_farTable ,(on 'anl 'anl 'anl)) ,(on 'anl 'anl 'anr))) ,(on 'anl 'anr)))))
