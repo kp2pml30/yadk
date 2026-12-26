@@ -11,7 +11,7 @@
 		(only (frontend lisp lower proof digitloop) env-of any word)
 		(only (frontend lisp lower proof strings) digit-ops string-ops object word-at env0 part-of ready state fact nat-of is-or-not)
 		(only (frontend lisp lower proof wideword) count-of sign-of)
-		(only (frontend lisp lower proof bigwide) past-tests each-op)
+		(only (frontend lisp lower proof bigwide) past-tests each-op tight-of)
 		(only (frontend lisp lower proof smalldigit) put-small new-one)
 		(prefix (only (frontend lisp lower proof bigwide) F) frontend/lisp/lower/proof/bigwide:)
 		(prefix (only (frontend lisp lower proof smalldigit) F) frontend/lisp/lower/proof/smalldigit:)
@@ -30,7 +30,7 @@
 		(define (stores d) `(Lsyl anl (Lsyl lzWorldE ,(fst (state d)))))
 		(theorem F lzOpNat ((i set)) (str string-ops " -> pNat i")
 			(let ((is (λ (n) `(mpbiri ,(bkM-nat n) bNatCong))))
-				`(eori (eori (eori ,(is 6) ,(is 7)) ,(is 8)) (eori (eori ,(is 28) ,(is 29)) ,(is 30)))))
+				`(eori (eori (eori (eori ,(is 6) ,(is 7)) ,(is 8)) (eori ,(is 9) ,(is 10))) (eori (eori ,(is 28) ,(is 29)) ,(is 30)))))
 
 		# -- The small integer X in the word J, and the integer O2 of the object B in the word D
 
@@ -65,7 +65,7 @@
 													(iand ,(both `(La1i ,(bkM-lt 1 (expt 2 27))) (p 'anr 'anl 'anl))
 														,(both `(La1i ,(bkM-lt 0 1)) `(Lsyl lzWidePos (iand ,(nat-n 1) ,(p 'anr 'anr 'anr 'anl)))))))
 											,(both ((half 'anr 'anr 'anl 'anl) 1) (p 'anl 'anr 'anr)))
-										,((abs (fact 'anr)) 1)))))
+										(iand ,(both `(Lsyl lmgTight1 ,refl) (tight-of row 1)) ,((abs (fact 'anr)) 1))))))
 								(end (λ (k env)
 									(let ((names (caddr k)))
 										(run-to 84 (map num names) (map (λ (x) ((seen env x) 1)) names) vals ((abs runtime) 1)

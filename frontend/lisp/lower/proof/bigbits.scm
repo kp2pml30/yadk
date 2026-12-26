@@ -13,6 +13,7 @@
 		(only (frontend lisp lower proof digitloop) env-of any word)
 		(only (frontend lisp lower proof strings) digit-ops object word-at env0 part-of ready state fact)
 		(only (frontend lisp lower proof wideword) count-of sign-of)
+		(only (frontend lisp lower proof bigwide) tight-of)
 		(only (frontend lisp lower proof bigsmall) all-names small-wide make-by nat-j nat-d over less object-of int-of number wide-by)
 		(prefix (only (frontend lisp lower proof bigsmall) F) frontend/lisp/lower/proof/bigsmall:)
 		(prefix (only (frontend lisp lower proof shiftcount) F) frontend/lisp/lower/proof/shiftcount:))
@@ -103,7 +104,7 @@
 					(facts
 						`(iand ,(ready 3) (iand ,(state 3) (iand
 							(iand (iand ,(both 'anl 'anl 'anl) (iand ,(both 'anl 'anr 'anl) (iand ,(both 'anr 'anl 'anl) (iand ,(positive 2) ,(positive 3))))) ,(both 'anl 'anr 'anr))
-							,(string-op 3))))))
+							(iand (iand ,(tight-of (row 2) 3) ,(tight-of (row 3) 3)) ,(string-op 3)))))))
 				`(!! iald g (skr_sets
 					,(uses '(n m b p d) `(Lsyl (!! lzWideParts n m b p d) ,((fact 'anl 'anl) 1)) (uses '(n1 m1 b1 p1 d1) `(Lsyl (!! lzWideParts n1 m1 b1 p1 d1) ,((fact 'anl 'anr) 2))
 						(past 3 (env0 (λ (d) (list (word-at nat-i d) (object 'hA) (object 'hB) (word-at (nat-w 'anl) d) (word-at (nat-w 'anr) d) (object 'hK) (object 'hZ)))) (λ (k env)
