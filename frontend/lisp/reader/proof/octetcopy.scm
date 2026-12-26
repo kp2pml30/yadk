@@ -27,14 +27,14 @@
 		(define (n k) `(La1i ,(bkM-nat k)))
 		(define size (number-text (expt 2 29)))
 
-		# -- Where an octet comes from: from the text for H 0, else from a node with the number C
-		(def F lrc_inText ((M Q E X C Y class)) wff
-			#"((blm_area M X u1 /\ mem_raw_loadRel M X u1 C) /\ (blm_far (blm_span Q (pAdd Q E)) (blm_span X (pAdd X u1)) /\ Y = pAdd X u1))")
-		(def F lrc_inNode ((M Q E X C Y class)) wff
-			#"((blm_area M X u20 /\ (mem_raw_loadRel M (pAdd X u8) u8 (pMul u2 C) /\ mem_raw_loadRel M (pAdd X u10) u8 Y)) /\ blm_far (blm_span Q (pAdd Q E)) (blm_span X (pAdd X u20)))")
-		(def F lrc_octetAt ((M Q E H X C Y class)) wff #"(H = mz /\ lrc_inText M Q E X C Y) \/ (H = u1 /\ lrc_inNode M Q E X C Y)")
-		(def F lrc_source ((M Q E H W Z class) (dummy i x c y set)) wff
-			#"A. i A. x ((paLT i E /\ pr i x e. W) -> E. c E. y (bytes_at Z i c /\ (lrc_octetAt M Q E H x c y /\ pr (pAdd u1 i) y e. W)))")
+		# -- Where an octet comes from, apart from S: from the text for H 0, else from a node with the number C
+		(def F lrc_inText ((M S X C Y class)) wff
+			#"((blm_area M X u1 /\ mem_raw_loadRel M X u1 C) /\ (blm_far S (blm_span X (pAdd X u1)) /\ Y = pAdd X u1))")
+		(def F lrc_inNode ((M S X C Y class)) wff
+			#"((blm_area M X u20 /\ (mem_raw_loadRel M (pAdd X u8) u8 (pMul u2 C) /\ mem_raw_loadRel M (pAdd X u10) u8 Y)) /\ blm_far S (blm_span X (pAdd X u20)))")
+		(def F lrc_octetAt ((M S H X C Y class)) wff #"(H = mz /\ lrc_inText M S X C Y) \/ (H = u1 /\ lrc_inNode M S X C Y)")
+		(def F lrc_source ((M S E H W Z class) (dummy i x c y set)) wff
+			#"A. i A. x ((paLT i E /\ pr i x e. W) -> E. c E. y (bytes_at Z i c /\ (lrc_octetAt M S H x c y /\ pr (pAdd u1 i) y e. W)))")
 		(def F lrc_copying ((M Q E W Z I X N class)) wff
 			#"(blm_same (blm_span Q (pAdd Q E)) M N /\ lrc_fill N Q Z I) /\ (pr I X e. W /\ yb_bits u40 X)")
 
@@ -63,7 +63,7 @@
 		(define F (add-def F 'lrcCopyThen (list '(P L R M A E H S Q W Z I K class) '(b set) '(dummy m x set)) 'wff (str "A. m A. x (lrc_copying M Q E W Z I x m -> " (ok "m" "I" "x" "H" "K") ")")))
 		(define (then i k) (str "lrcCopyThen P L R M A E H S Q W Z " i " " k " b"))
 		(define given
-			(str #"(lrw_ready P L M A N /\ ((yb_bits u40 S /\ (pNat E /\ paLT E " size #")) /\ ((bytes_seq Z E /\ lrc_source M Q E H W Z) /\ blm_area M Q E)))"))
+			(str #"(lrw_ready P L M A N /\ ((yb_bits u40 S /\ (pNat E /\ paLT E " size #")) /\ ((bytes_seq Z E /\ lrc_source M (blm_span Q (pAdd Q E)) E H W Z) /\ blm_area M Q E)))"))
 		(theorem F lrcCopyThenAt ((P L R M A E H S Q W Z I K class) (b set) (bound m x set)) (str (then "I" "K") #" /\ lrc_copying M Q E W Z I x m -> " (ok "m" "I" "x" "H" "K")) (named '(imp (Lsyl (!! eal x) (!! eal m)))))
 		(theorem F lrcCopyOkC ((P L R M A E H S Q I J X Y G K class) (b set)) (str #"(I = J /\ X = Y) /\ H = G -> (" (ok "M" "I" "X" "H" "K") " <-> " (ok "M" "J" "Y" "G" "K") ")") (proof (by congr)))
 
@@ -81,8 +81,8 @@
 		(define F
 			(lifted F 'lrcFarOf '(S X Y) '((hX "xSet X") (hY "xSet Y")) '((x U) (y V))
 				(λ (u v) (str #"blm_far S (blm_span X Y) /\ pr " u " " v #" e. S -> ((pNat " u #" /\ pNat " v #") /\ (pNat X /\ pNat Y)) /\ (~ paLT X " v #" \/ ~ paLT " u " Y)")) '(!! lrcFarAt x y v w hX hY)))
-		(theorem F lrcSourceAt ((M Q E H W Z class) (bound i x c y set))
-			#"lrc_source M Q E H W Z /\ (paLT i E /\ pr i x e. W) -> E. c E. y (bytes_at Z i c /\ (lrc_octetAt M Q E H x c y /\ pr (pAdd u1 i) y e. W))" (named '(imp (Lsyl (!! eal x) (!! eal i)))))
+		(theorem F lrcSourceAt ((M S E H W Z class) (bound i x c y set))
+			#"lrc_source M S E H W Z /\ (paLT i E /\ pr i x e. W) -> E. c E. y (bytes_at Z i c /\ (lrc_octetAt M S H x c y /\ pr (pAdd u1 i) y e. W))" (named '(imp (Lsyl (!! eal x) (!! eal i)))))
 
 		# 1 turn of either way: I, the place X and the next one Y, and the octet C
 		(define turn-text (str "(" given #" /\ ((pNat i /\ paLT i E) /\ pNat K)) /\ " (then "(pAdd u1 i)" "K")))
@@ -127,7 +127,7 @@
 			(define up-to (string->symbol (str (symbol->string name) "Steps")))
 			(let* ((F (add-theorem F up-to '((K class)) (str "pNat K -> pNat " (more T) #" /\ ~ paLT " (more T) " " (more t)) '(:steps (by lia)))))
 				(add-theorem F name (append '((P L R M A E H S Q W Z N K class) (b m set) (bound i x c y o set)) hyps)
-					(str "(" base #") /\ (H = " h #" /\ " source " M Q E x c y) -> " (ok "m" "i" "x" "H" (more T)))
+					(str "(" base #") /\ (H = " h #" /\ " source " M (blm_span Q (pAdd Q E)) x c y) -> " (ok "m" "i" "x" "H" (more T)))
 					(let* ((b (λ (p) `(Lsyl ,p anl))) (h-is (on 'anr 'anl)) (m-same (b (pth old 'anl 'anl))) (nat-x (from-text 'anl 'anl 'anl 'anl 'anl)) (octet `(sylc bytes_bound ,(b z-seq) ,(on 'anl 'anr 'anl)))
 							(nats `(iand (iand ,(b (fst i-in)) ,(b `(Lsyl anl (Lsyl anr ,(pth old 'anr 'anr))))) (iand (iand ,(b (fst e-in)) ,(n k)) (iand ,(b (pth ready 'anr 'anl 'anl 'anl)) (iand ,(b `(Lsyl anl (Lsyl anr ,(pth rest 'anl 'anl)))) ,(b nat-q)))))))
 						(named `(mpbird (Lsyl lrcCopyOkC (iand (iand ,same ,same) ,h-is))

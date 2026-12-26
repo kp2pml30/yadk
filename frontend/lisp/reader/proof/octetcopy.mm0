@@ -1,13 +1,12 @@
 import "../../../../backend/baseline/proof/relate.mm0";
 import "octetzero.mm0";
---| The octet `C` is read at `X`, apart from the `E` octets from `Q` on, and `Y` is the next place: from the text for `H` 0, else from a node with the number `C`
-def lrc_inText (M Q E X C Y: class): wff =
-  $ (blm_area M X u1 /\ mem_raw_loadRel M X u1 C) /\ (blm_far (blm_span Q (pAdd Q E)) (blm_span X (pAdd X u1)) /\ Y = pAdd X u1) $;
-def lrc_inNode (M Q E X C Y: class): wff = $ (blm_area M X u20 /\ (mem_raw_loadRel M (pAdd X u8) u8 (pMul u2 C) /\
-  mem_raw_loadRel M (pAdd X u10) u8 Y)) /\ blm_far (blm_span Q (pAdd Q E)) (blm_span X (pAdd X u20)) $;
-def lrc_octetAt (M Q E H X C Y: class): wff = $ H = mz /\ lrc_inText M Q E X C Y \/ H = u1 /\ lrc_inNode M Q E X C Y $;
---| `W` has the pairs of an index in `Z` and its place
-def lrc_source (M Q E H W Z: class) (.i .x .c .y: set): wff = $ A. i A. x ((paLT i E /\ pr i x e. W) ->
-  E. c E. y (bytes_at Z i c /\ (lrc_octetAt M Q E H x c y /\ pr (pAdd u1 i) y e. W))) $;
+--| The octet `C` is read at `X`, apart from `S`, and `Y` is the next place: from the text for `H` 0, else from a node with the number `C`
+def lrc_inText (M S X C Y: class): wff = $ (blm_area M X u1 /\ mem_raw_loadRel M X u1 C) /\ (blm_far S (blm_span X (pAdd X u1)) /\ Y = pAdd X u1) $;
+def lrc_inNode (M S X C Y: class): wff = $ (blm_area M X u20 /\ (mem_raw_loadRel M (pAdd X u8) u8 (pMul u2 C) /\
+  mem_raw_loadRel M (pAdd X u10) u8 Y)) /\ blm_far S (blm_span X (pAdd X u20)) $;
+def lrc_octetAt (M S H X C Y: class): wff = $ H = mz /\ lrc_inText M S X C Y \/ H = u1 /\ lrc_inNode M S X C Y $;
+--| `W` has the pairs of an index in `Z` and its place, for `E` octets
+def lrc_source (M S E H W Z: class) (.i .x .c .y: set): wff = $ A. i A. x ((paLT i E /\ pr i x e. W) ->
+  E. c E. y (bytes_at Z i c /\ (lrc_octetAt M S H x c y /\ pr (pAdd u1 i) y e. W))) $;
 def lrc_copying (M Q E W Z I X N: class): wff =
   $ (blm_same (blm_span Q (pAdd Q E)) M N /\ lrc_fill N Q Z I) /\ (pr I X e. W /\ yb_bits u40 X) $;
