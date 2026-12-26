@@ -174,14 +174,14 @@
 		# the read of the digit that IS says, in the octets that HAS says; ONCE is of the store
 		(define (read-digit once has is)
 			(λ (k d env go)
-				(let ((o (caddr k)))
+				(let ((o (cdr (caddr k))))
 					(run-let k BV64
 						`(Lsyl (lz_opDigit ,(num (cadr o)) ,(num (caddr o)))
 							(iand (iand ,(at d 1) ,(once d)) (iand (iand ,((seen env (cadr o)) d) ,((seen env (caddr o)) d)) (iand ,(has d) ,(is d)))))
 						(go (put-val (cadr k) 64 (λ (d) `(Lsyl ,(pth 'anl 'anr 'anl) ,(is d))) env))))))
 		# what the write K gives by COUNTING, that the digit is one of the object by IN, and that the word is one by WORD, as in lz_countingDigit
 		(define (write-digit e i k d env counting in word)
-			(let ((o (cadr k)))
+			(let ((o (cdr (cadr k))))
 				`(Lsyl (!! lz_countingDigit ,e ,i ,(num (cadr o)) ,(num (caddr o)) ,(num (cadddr o)))
 					(iand (iand (iand ,(counting d) ,(at d 1)) (iand ,(in d) ,(word d)))
 						(iand (iand ,((seen env (cadr o)) d) ,((seen env (caddr o)) d)) ,((seen env (cadddr o)) d))))))
