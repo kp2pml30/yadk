@@ -16,7 +16,7 @@ def blr_put (J V M A B C O S G I Q H U D E X Ls T P L R W N Wo Zo Fo Rl Qu Hw: c
   $ A. m (((bls_core J V m A B C O S G I Q H U D E X Ls T /\ bls_more Wo m A B C O Zo Fo Rl Qu Hw) /\ blm_same (bls_marks A C O blf_assign_frame) M m) ->
       blp_leads P L R W m (sxd_from1 (cgr_w A mz)) b N) $;
 --| Where the run goes on behind a procedure that takes registers: from any state with the room `Q`, the text `X` to come, the places `U`, the widths `D`, the
---| queue `Qu` and room for `Rl` changes, that differs from `M` only by what a procedure with the frame at `Fr` may write
-def blr_turn (J V M A B C O S G Q H U D E X Ls T Fr P L R W Rs N Wo Zo Fo Rl Qu Hw: class) (b: set) (.m .i: set): wff =
-  $ A. m A. i (((bls_core J V m A B C O S G i Q H U D E X Ls T /\ bls_more Wo m A B C O Zo Fo Rl Qu Hw) /\ blm_same (bls_turns A C O S Fr) M m) ->
+--| queue `Qu` and room for `Rl` changes, that differs from `M` only by what a procedure with the frame at `Fr` may write, and has no less octets
+def blr_turn (J V M A B C O S G I Q H U D E X Ls T Fr P L R W Rs N Wo Zo Fo Rl Qu Hw: class) (b: set) (.m .i: set): wff =
+  $ A. m A. i (((bls_core J V m A B C O S G i Q H U D E X Ls T /\ bls_more Wo m A B C O Zo Fo Rl Qu Hw) /\ (blm_same (bls_turns A C O S Fr) M m /\ ~ paLT i I)) ->
       blp_leads P L R W m Rs b N) $;

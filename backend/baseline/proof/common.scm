@@ -11,12 +11,14 @@
 		(only (backend baseline proof blocks) mm0-name)
 		(only (backend baseline proof code) baseline-numbers)
 		(only (backend baseline proof walk) walk-block steps-of walk-text walk-leads))
-	(export offset field arena-size cells path pre words-text leads-goal ok-goal contract contract-steps contract-text contract-leads area-of frame-at)
+	(export offset field saved arena-size cells path pre words-text leads-goal ok-goal contract contract-steps contract-text contract-leads area-of frame-at)
 	(begin
 		(define str string-append)
 		# the number of `blf_NAME` or `blc_NAME`, and that of a field
 		(define (offset name) (cdr (or (assoc name baseline-numbers) (error "common: no such number" name))))
 		(define (field name) (offset (str "blf_" name)))
+		# where the frame of a procedure has its Ith value, behind the block to return to
+		(define (saved name i) (+ (field (str name "-frame")) (* 8 i)))
 		(define arena-size (offset "blc_size_arena"))
 		# the address of the 1st cell in the ELF
 		(define cells (offset "blc_cells"))

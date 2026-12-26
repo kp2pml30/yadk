@@ -3,7 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(only (frontend sx baseline proof blocks) number-text)
-		(only (backend baseline proof common) cells leads-goal ok-goal)
+		(only (backend baseline proof common) cells saved leads-goal ok-goal)
 		(only (backend baseline proof ways) way way-go sum-text)
 		(only (backend baseline proof operandways) place-items other-items)
 		(prefix (only (backend baseline proof spell) F) backend/baseline/proof/spell:))
@@ -54,9 +54,9 @@
 		(define alu-large
 			(list "blw_aluLarge" "alu" (cons '(below Rv 16) (append op-items (append (place-items 2 'C) `((fact (ltu C ,max31) no ,(str "~ " less31)) ,(frame "alu"))))) '((at A 0) Rv Y Gv)
 				'("alu+190") '(span A "head-frame" "alu-frame")
-				`((load A "emit-constant-frame" (word "alu+177")) (load A 10680 Rv) (load A 10688 ,op-value)) (ok-goal "emit-constant" '("A" "u1" "C"))))
+				`((load A "emit-constant-frame" (word "alu+177")) (load A ,(saved "emit-constant" 1) Rv) (load A ,(saved "emit-constant" 2) ,op-value)) (ok-goal "emit-constant" '("A" "u1" "C"))))
 		(define alu-last
-			(list "blw_aluLast" "alu+177" (append register (append op-items `((load A 10680 ,reg-value) (load A 10688 ,op-value) (here 16) ,(frame "alu")))) '((at A 0)) '("alu+26") '(out 16)
+			(list "blw_aluLast" "alu+177" (append register (append op-items `((load A ,(saved "emit-constant" 1) ,reg-value) (load A ,(saved "emit-constant" 2) ,op-value) (here 16) ,(frame "alu")))) '((at A 0)) '("alu+26") '(out 16)
 				`((low 0 3 ,last-low blw_lastText (U V Gv)) (load A "pos" (at O 3))) (leads-goal '("A"))))
 
 		# --narrow
