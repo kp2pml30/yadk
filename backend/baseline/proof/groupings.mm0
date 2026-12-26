@@ -1,0 +1,37 @@
+import "means.mm0";
+import "../../../frontend/lisp/lower/proof/grouped.mm0";
+--| The body `X` writes the closures of the lambdas `Lm` from the number `J` on, in the frame that is the name `N`, and does `K` behind the last of the `Ln`
+def blz_groupGoes (U I T W P Y C L N S Lm Ln J K X: class) (.q: set): wff =
+  $ E. q (lz_runs U I T P (lz_sim U P Y C L) Y C L (ms N) (yb_set S N yo_any) K q /\ sx_ind (lz_groupRule P C W N S Lm Ln q) (pr J X)) $;
+theorem blz_groupGoesOf (U I T W P Y C L N S Lm Ln J K X Q: class) (hQ: $ xSet Q $):
+  $ lz_runs U I T P (lz_sim U P Y C L) Y C L (ms N) (yb_set S N yo_any) K Q /\ sx_ind (lz_groupRule P C W N S Lm Ln Q) (pr J X) ->
+    blz_groupGoes U I T W P Y C L N S Lm Ln J K X $;
+--| Such are the items from `R` to `Re`, in each program that has their blocks: what `blz_does` can't say between the frame and its last lambda
+def blz_groups (Rr En U I T A O W Y C L H D N S Lm Ln J R K Re: class) (.v .g .p: set): wff =
+  $ E. v E. g ((sx_isOTerm v /\ blz_code Rr En H D R v g Re) /\
+    A. p ((blz_world U I T A O W Y C L p /\ blz_has p g) -> blz_groupGoes U I T W p Y C L N S Lm Ln J K (yod_term v))) $;
+--| The items behind the last lambda, which know the frame as a name
+theorem blz_groupsEnd (Rr En U I T A O W Y C L H D N S Lm Ln R K Re: class) (hLn: $ xSet Ln $):
+  $ blz_does Rr En U I T A O W Y C L H D (ms N) (yb_set S N yo_any) R K Re -> blz_groups Rr En U I T A O W Y C L H D N S Lm Ln Ln R K Re $;
+--| `row-group`: before items that write all closures and do `K` with the frame as the next name, what it pushes does the group and then `K`
+theorem blz_groupDoes (U I T A O W Y C L K Lm Rr En H D Dn Nn Mn Ln Gn Sn Xa Xt Is Re: class)
+  (hK: $ xSet K $) (hLm: $ xSet Lm $) (hH: $ xSet H $) (hD: $ xSet D $) (hDn: $ xSet Dn $) (hNn: $ xSet Nn $) (hMn: $ xSet Mn $) (hLn: $ xSet Ln $)
+  (hGn: $ xSet Gn $) (hSn: $ xSet Sn $) (hXa: $ xSet Xa $) (hXt: $ xSet Xt $) (hIs: $ xSet Is $) (hRe: $ xSet Re $):
+  $ ((((sx_isNat Nn /\ sx_isNat Mn) /\ (sx_isNat Ln /\ sx_isNat Gn)) /\
+      (bls_isName (lz_free (natv Nn)) /\ (bls_isName (ms (lz_free (natv Nn))) /\ bls_isName (lz_free (natv Gn))))) /\
+      (blt_names (ms (natv Nn)) Xa (s_lz_seq (nat_inc Nn) (sx_B0 (sx_B1 sx_Z))) /\ (blz_kinds (sx_Cons sx_oAny (sx_Cons sx_oAny Sn)) (ms (ms (natv Nn))) Xt /\
+        pr (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt) Dn e. En)) /\
+      (sx_isList sxt_OTy Sn /\ lz_lams Lm (natv Ln))) /\
+    blz_groups Rr En U I T A O W Y C L H Dn (natv Nn) (yod_ty Sn) Lm (natv Ln) mz Is K Re ->
+    blz_does Rr En U I T A O W Y C L H D (natv Nn) (yod_ty Sn)
+      (pr (blt_with (blt_put blc_any_const u40 (lz_free (natv Nn)) mz mz mz (ms (natv Ln))) mz mz)
+      (pr (blt_with (blt_put blc_any_const u40 (ms (lz_free (natv Nn))) mz mz mz u8) mz mz)
+      (pr (blt_with (blt_put blc_op_new mz (lz_free (natv Nn)) (ms (lz_free (natv Nn))) (natv Mn) u1 (ms (natv Nn))) (ms (natv Nn)) Xa)
+      (pr (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt)
+      (pr (blt_with (blt_put blc_any_const u40 (lz_free (natv Nn)) mz mz mz mz) mz mz)
+      (pr (blt_with (blt_put blc_any_const u40 (ms (lz_free (natv Nn))) mz mz mz (Tb1 (Tb1 (Tb0 (Tb1 u8000000))))) mz mz)
+      (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (lz_free (natv Nn)) (ms (lz_free (natv Nn))) mz) mz mz)
+      (pr (blt_with (blt_put blc_any_const u40 (lz_free (natv Nn)) mz mz mz mz) mz mz)
+      (pr (blt_with (blt_put blc_op_set mz mz u1 (lz_free (natv Nn)) (lz_free (natv Gn)) mz) mz mz)
+      (pr (blt_with (blt_put blc_any_to_any mz (lz_free (natv Nn)) u1 mz mz mz) mz mz) Is))))))))))
+      (yb_let (natv Nn) (ll_rec Lm (natv Gn)) K) Re $;
