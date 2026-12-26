@@ -2,6 +2,7 @@ import "../../dialect/machine.mm0";
 import "../../../../model/yair/object/machine.mm0";
 import "../../../sx/baseline/proof/safe.mm0";
 import "../../../../backend/amd64-bootstrap/proof/sx/dec.mm0";
+import "numerals.mm0";
 --| How the values of the dialect lie in the store `H` of a compiled program (`../runtime.yair`). `Y` maps the list of code points of
 --| a symbol to the symbol's number. `C` maps the names of code below to the blocks of the program: a block `B` of the dialect that is
 --| the body of a lambda; one that takes a value and names of the types `T`; the end of the program; the runner, which carries out an
@@ -42,6 +43,14 @@ def lz_isTyped: class = $ lz_heap (Tb1 (Tb1 u1)) mz $;
 def lz_isArgs (N: class): class = $ lz_heap (Tb1 u4) N $;
 def lz_isGroup: class = $ lz_heap (Tb1 (Tb1 u2)) mz $;
 def lz_isCont: class = $ lz_heap (Tb1 (Tb0 (Tb1 u1))) mz $;
+--| `D` are all octets of the object `X`. An integer that is no small value is `N`, or `-1 - N` where `P` is 1, by its digits, the highest
+--| of which is not 0
+def lz_hasOctets (H X D: class) (.o .r .b .s: set): wff = $ E. o E. r E. b E. s (X = yo_ofObj o /\ yo_has H o yo_refKind r b s D) $;
+def lz_signs (X N P: class): wff = $ P = mz /\ X = lp_nat N \/ P = u1 /\ X = lp_neg N $;
+def lz_isWide (N P: class): class = $ lz_heap (pAdd u2 (pMul u8 P)) N $;
+def lz_wide (H X V W: class) (.n .m .b .p .d: set): wff = $ E. n E. m E. b E. p E. d (
+  ((lz_hasOctets H X d /\ mem_raw_loadRel d mz u8 W) /\ (lz_digits d n b /\ lz_signs V b p)) /\
+  ((paLT n u8000000 /\ W = lz_isWide n p) /\ (~ paLT b u20000000 /\ (n = ms m /\ ~ paLT b (lz_weight m))))) $;
 --| The 5 relations, as the members of 1 inductive class; a row says when `T` is one if those of `I` are. `X` is the value `V`; the
 --| environment `G`; the continuation `K`; its slots from `P` on are the values of the list `A`; what the map `D` has for the names
 --| from `P` on, each in the slot of its number. Name 0 of a continuation is the value that comes back: `ll_frame` saves none there,
@@ -59,7 +68,8 @@ def lz_valueRow (Y C H I T: class) (.x .v .w .z .a .c .n .b .r .g .h: set): wff 
     ((lz_slot H x mz a /\ lz_mValue a v e. I) /\ (lz_slot H x u1 c /\ lz_mValue c w e. I))) \/
   E. v E. n (T = lz_mValue x (lp_bytes v) /\ ((paLT n u8000000 /\ lz_word H x (lz_isBytes n)) /\ lz_octets H x v n)) \/
   E. n E. b E. r E. g E. h E. z E. c ((T = lz_mValue x (lm_clo n b r g) /\ lz_takes H x n) /\
-    ((lz_slot H x mz c /\ lz_code C (lz_ofBody b) c) /\ (ll_within r g h /\ (lz_slot H x u1 z /\ lz_mEnv z h e. I))))) $;
+    ((lz_slot H x mz c /\ lz_code C (lz_ofBody b) c) /\ (ll_within r g h /\ (lz_slot H x u1 z /\ lz_mEnv z h e. I)))) \/
+  E. v E. w (T = lz_mValue x v /\ lz_wide H x v w)) $;
 --| The frame of a group has a closure for each lambda, and each of these points back to the frame. That cycle is why this row only
 --| says what the slots are: as members `lz_mValue` they would need the frame first, and the least class would have no group
 def lz_member (C H X J N B: class) (.z .c: set): wff = $ E. z E. c ((lz_slot H X (ms J) z /\ lz_takes H z N) /\

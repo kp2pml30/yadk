@@ -1,12 +1,7 @@
 import "digitat.mm0";
 import "digits.mm0";
 import "../../../../backend/object/proof/leword.mm0";
---| The first `N` digits in the octets `D`, digit 0 the lowest, are those of the number `X`
-def lz_weight (N: class): class = $ word_pow lz_base N $;
-def lz_digitStep (D: class) (.s .t .k .x .c: set): class = $ relationClass s t (E. k E. x E. c (
-  (s = pr k x /\ t = pr (ms k) (pAdd x (pMul c (lz_weight k)))) /\ (pNat x /\ lz_digitAt D k c))) $;
-def lz_digitFold (D N X: class) (.z .n .v: set): wff = $ E. z E. n E. v (((z = pr mz mz /\ n = N) /\ v = pr N X) /\ foldVal z (lz_digitStep D) n v) $;
-def lz_digits (D N X: class): wff = $ (pNat N /\ pNat X) /\ lz_digitFold D N X $;
+--| The number of no digits, and of 1 digit more
 theorem lz_digitsNone (D: class): $ lz_digits D mz mz $;
 theorem lz_digitsMore (D N X C: class): $ lz_digits D N X /\ lz_digitAt D N C -> lz_digits D (ms N) (pAdd X (pMul C (lz_weight N))) $;
 theorem lz_digitsLast (D N X: class) {x c: set}: $ pNat N /\ lz_digits D (ms N) X ->

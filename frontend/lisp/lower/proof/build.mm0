@@ -3,6 +3,7 @@ import "open.mm0";
 --| What the store has at the object `X` makes it the value of the row
 theorem lz_smallIs (Y C H X V W: class) (hX: $ xSet X $) (hV: $ xSet V $) (hW: $ xSet W $):
   $ lz_word H X W /\ lz_small Y V W -> lz_rep Y C H X V $;
+theorem lz_wideIs (Y C H X V W: class) (hX: $ xSet X $) (hV: $ xSet V $) (hW: $ xSet W $): $ lz_wide H X V W -> lz_rep Y C H X V $;
 theorem lz_pairIs (Y C H X V W: class) (hX: $ xSet X $) (hV: $ xSet V $) (hW: $ xSet W $):
   $ lz_word H X lz_isPair /\ (lz_repIn Y C H X mz V /\ lz_repIn Y C H X u1 W) -> lz_rep Y C H X (lm_pair V W) $;
 theorem lz_typedIs (Y C H X V W: class) (hX: $ xSet X $) (hV: $ xSet V $) (hW: $ xSet W $):

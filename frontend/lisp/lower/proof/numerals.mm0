@@ -1,0 +1,15 @@
+import "../../../../logic/nat/fold.mm0";
+import "../../../../logic/word/pow.mm0";
+import "../../../../model/yair/object/machine.mm0";
+--| Where the octets of an object have the digits of an integer (`../bigint.myair`): only `digitat.scm` knows it. A digit is below `lz_base`,
+--| digit `I` is at `lz_digitPlace I`, and an object with room for `N` of them has `lz_room N` octets. The word of the object is at octet 0
+def lz_base: class = $ u100000000 $;
+def lz_digitPlace (I: class): class = $ pMul u8 (ms I) $;
+def lz_room (N: class): class = $ pMul u8 (ms N) $;
+def lz_digitAt (D I X: class): wff = $ (pNat I /\ (pNat X /\ paLT X lz_base)) /\ mem_raw_loadRel D (lz_digitPlace I) u8 X $;
+--| The first `N` digits in the octets `D`, digit 0 the lowest, are those of the number `X`
+def lz_weight (N: class): class = $ word_pow lz_base N $;
+def lz_digitStep (D: class) (.s .t .k .x .c: set): class = $ relationClass s t (E. k E. x E. c (
+  (s = pr k x /\ t = pr (ms k) (pAdd x (pMul c (lz_weight k)))) /\ (pNat x /\ lz_digitAt D k c))) $;
+def lz_digitFold (D N X: class) (.z .n .v: set): wff = $ E. z E. n E. v (((z = pr mz mz /\ n = N) /\ v = pr N X) /\ foldVal z (lz_digitStep D) n v) $;
+def lz_digits (D N X: class): wff = $ (pNat N /\ pNat X) /\ lz_digitFold D N X $;

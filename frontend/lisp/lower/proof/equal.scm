@@ -81,15 +81,23 @@
 		# -- The kinds of value
 
 		(theorem F lzRowNoProc ((v set)) #"lp_small v /\ lp_isProc v -> mz = u1" '(:steps (by decide)))
-		(define heap #"(lz_aPair v \/ lz_aTyped v \/ lzABytes v \/ lzAClo v)")
-		(theorem F lzRowNoHeap ((v set)) (str heap " /\\ lp_small v -> mz = u1") '(:steps (by decide)))
+		(define a-wide #"E. b ((v = lp_nat b \/ v = lp_neg b) /\ ~ paLT b u20000000)")
+		(def F local lzAWide ((v set) (dummy b set)) wff a-wide)
+		(theorem F lzAWideI ((v set) (bound b set)) (str a-wide " -> lzAWide v") 'Lid)
+		(theorem F lzWideBig ((H X W class) (v set) (bound n m b p d set)) "lz_wide H X v W -> lzAWide v"
+			(foldr (λ (x p) `(!! eex ,x ,p))
+				`(Lsyl (!! lzAWideI b) ,(ex '(b) `(iand ,(split (pth 'anl 'anr 'anr) `(orld ,(snd 'anr)) `(orrd ,(snd 'anr))) ,(pth 'anr 'anr 'anl))))
+				'(n m b p d)))
+		(define heap #"(lz_aPair v \/ lz_aTyped v \/ lzABytes v \/ lzAClo v \/ lzAWide v)")
+		(theorem F lzRowNoHeap ((v set)) (str heap " /\\ lp_small v -> mz = u1") '(:steps (by decide (same lzWideLessC))))
 		(theorem F lzKindSplit ((Y H X W class) (v set) (bound s n b r g r1 n1 set)) (str "lz_kind Y H X v W -> lz_small Y v W \\/ ~ paLT W u80000000 /\\ " heap)
 			(let*
-				((high (λ (i value n last word) `(orrd (iand (Lsyl lzHeapHigh (iand (iand ,n ,(nat last)) ,word)) ,(dis i 4 value))))) (one (λ (i last) `(exp ,(high i (fst 'anr) (nat 0) last (snd 'anr)))))
+				((high (λ (i value n last word) `(orrd (iand (Lsyl lzHeapHigh (iand (iand ,n ,(nat last)) ,word)) ,(dis i 5 value))))) (one (λ (i last) `(exp ,(high i (fst 'anr) (nat 0) last (snd 'anr)))))
 					(ways (λ (cases) `(Lmpd Lid ,(fold (λ (a b) `(eord ,a ,b)) (car cases) (cdr cases))))))
 				(ways (list '(exp (orld anr)) (one 0 1) (one 1 7)
 					(case-ex '(s n) (high 2 `(Lsyl (!! lzBytesI s) ,(ex '(s) (pth 'anr 'anl 'anl))) `(Lsyl lzOctetsNat ,(pth 'anr 'anl 'anr 'anr)) 5 (snd 'anr)))
-					(case-ex '(n b r g) `(orrd (iand ,(fst `(Lsyl (!! lzCountOdd r1 n1) ,(snd 'anr))) ,(dis 3 4 `(Lsyl (!! lzCloI n b r g) ,(ex '(n b r g) (fst 'anr)))))))))))
+					(case-ex '(n b r g) `(orrd (iand ,(fst `(Lsyl (!! lzCountOdd r1 n1) ,(snd 'anr))) ,(dis 3 5 `(Lsyl (!! lzCloI n b r g) ,(ex '(n b r g) (fst 'anr)))))))
+					`(exp (orrd (iand (Lsyl anl (Lsyl anr (Lsyl lzWideKind anr))) ,(dis 4 5 '(Lsyl (!! lzWideBig n b s r g) anr)))))))))
 		(define object #"(lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x w))")
 		(theorem F lzObjectKind ((Y C H class) (x v w set)) (str object " -> lz_small Y v w \\/ ~ paLT w u80000000 /\\ " heap) (named '(Lsyl (!! lzKindSplit q1 q2 q3 q4 q5 q6 q7) lz_repKind)))
 		(theorem F lzLowSmall ((Y C H class) (x v w set)) (str object " /\\ paLT w u80000000 -> lz_small Y v w")

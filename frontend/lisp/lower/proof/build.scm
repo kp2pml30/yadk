@@ -12,7 +12,7 @@
 		(define F (unit "frontend/lisp/lower/proof/build"))
 		(import-unit F frontend/lisp/lower/proof/made:F)
 		(define F (congr-lemmas F
-			'((lz_rep 5 #t) (lz_repIn 6 #t) (lz_word 3 #t) (lz_octets 4 #t) (lz_small 3 #t) (lz_isBytes 1 #f) (lm_pair 2 #f) (lp_typed 2 #f) (lp_bytes 1 #f))))
+			'((lz_rep 5 #t) (lz_repIn 6 #t) (lz_word 3 #t) (lz_wide 4 #t) (lz_octets 4 #t) (lz_small 3 #t) (lz_isBytes 1 #f) (lm_pair 2 #f) (lp_typed 2 #f) (lp_bytes 1 #f))))
 		(define V 'xSetS)
 
 		# -- The rows of values
@@ -26,10 +26,11 @@
 					((lz_slot H x mz a /\ lz_mValue a v e. I) /\ (lz_slot H x u1 c /\ lz_mValue c w e. I))) \/
 				E. v E. n (T = lz_mValue x (lp_bytes v) /\ ((paLT n u8000000 /\ lz_word H x (lz_isBytes n)) /\ lz_octets H x v n)) \/
 				E. n E. b E. r E. g E. h E. z E. c ((T = lz_mValue x (lm_clo n b r g) /\ lz_takes H x n) /\
-					((lz_slot H x mz c /\ lz_code C (lz_ofBody b) c) /\ (ll_within r g h /\ (lz_slot H x u1 z /\ lz_mEnv z h e. I))))) ->
+					((lz_slot H x mz c /\ lz_code C (lz_ofBody b) c) /\ (ll_within r g h /\ (lz_slot H x u1 z /\ lz_mEnv z h e. I)))) \/
+				E. v E. w (T = lz_mValue x v /\ lz_wide H x v w)) ->
 				lz_valueRow Y C H I T") 'Lid)
-		# row I of 5, with the witnesses NAMES
-		(define (row i names p) `(Lsyl (bi2i lzRowAt) (orld (orld (Lsyl (!! lzValueRow x v w z a c n b r g h) ,(ex '(x) (dis i 5 (ex names p))))))))
+		# row I of 6, with the witnesses NAMES
+		(define (row i names p) `(Lsyl (bi2i lzRowAt) (orld (orld (Lsyl (!! lzValueRow x v w z a c n b r g h) ,(ex '(x) (dis i 6 (ex names p))))))))
 		(define (is-set v) `(La1i (xSetP ,(num 0) (xSetP ,V ,v))))
 		(define (alone i names v) `(Lmpd ,(is-set v) (!! sx_indI0c y (exp (!! iald i ,(row i names `(iand anr ,(up 1))))))))
 		(theorem F lzSmallIs ((Y C H class) (bound x v w z a c n b r g h i y set)) #"lz_word H x w /\ lz_small Y v w -> lz_rep Y C H x v"
@@ -37,6 +38,7 @@
 		(theorem F lzBytesIs ((Y C H class) (bound x v w z a c n b r g h i y set))
 			#"(paLT n u8000000 /\ lz_word H x (lz_isBytes n)) /\ lz_octets H x v n -> lz_rep Y C H x (lp_bytes v)"
 			(alone 3 '(v n) `(xSetP ,(num 4) ,V)))
+		(theorem F lzWideIs ((Y C H class) (bound x v w z a c n b r g h i y set)) "lz_wide H x v w -> lz_rep Y C H x v" (alone 5 '(v w) V))
 		(define two-text #" /\ ((lz_slot H x mz a /\ lz_rep Y C H a v) /\ (lz_slot H x u1 c /\ lz_rep Y C H c w)) -> lz_rep Y C H x ")
 		(define (two i tag)
 			(let ((in (λ (e p) `(Lsyl sktMem (iand ,(at 5 e) ,(at 5 p))))))
@@ -60,6 +62,8 @@
 		(theorem F lzSmallClass ((Y C H X V W class) (bound x v w z a c n b r g h i y set) (hX #"xSet X") (hV #"xSet V") (hW #"xSet W"))
 			#"lz_word H X W /\ lz_small Y V W -> lz_rep Y C H X V"
 			(at-sets 'w '(lz_rep Y C H x v) '(and (lz_word H x w) (lz_small Y v w)) '(!! lzSmallIs x v w z a c n b r g h i y)))
+		(theorem F lzWideClass ((Y C H X V W class) (bound x v w z a c n b r g h i y set) (hX #"xSet X") (hV #"xSet V") (hW #"xSet W")) "lz_wide H X V W -> lz_rep Y C H X V"
+			(at-sets 'w '(lz_rep Y C H x v) '(lz_wide H x v w) '(!! lzWideIs x v w z a c n b r g h i y)))
 		(theorem F lzPairClass ((Y C H X V W class) (bound x v w z a c n b r g h i x1 z1 y set) (hX #"xSet X") (hV #"xSet V") (hW #"xSet W"))
 			#"lz_word H X lz_isPair /\ (lz_repIn Y C H X mz V /\ lz_repIn Y C H X u1 W) -> lz_rep Y C H X (lm_pair V W)"
 			(at-sets 'w '(lz_rep Y C H x (lm_pair v w)) '(and (lz_word H x lz_isPair) (and (lz_repIn Y C H x mz v) (lz_repIn Y C H x u1 w)))
@@ -74,6 +78,7 @@
 				'(!! lzBytesIs x v w z a c n b r g h i y)))
 		(theorem F pub lz_smallIs ((Y C H X V W class) (hX #"xSet X") (hV #"xSet V") (hW #"xSet W")) #"lz_word H X W /\ lz_small Y V W -> lz_rep Y C H X V"
 			(named '(lzSmallClass hX hV hW)))
+		(theorem F pub lz_wideIs ((Y C H X V W class) (hX #"xSet X") (hV #"xSet V") (hW #"xSet W")) "lz_wide H X V W -> lz_rep Y C H X V" (named '(lzWideClass hX hV hW)))
 		(theorem F pub lz_pairIs ((Y C H X V W class) (hX #"xSet X") (hV #"xSet V") (hW #"xSet W"))
 			#"lz_word H X lz_isPair /\ (lz_repIn Y C H X mz V /\ lz_repIn Y C H X u1 W) -> lz_rep Y C H X (lm_pair V W)" (named '(lzPairClass hX hV hW)))
 		(theorem F pub lz_typedIs ((Y C H X V W class) (hX #"xSet X") (hV #"xSet V") (hW #"xSet W"))
