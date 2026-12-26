@@ -134,7 +134,7 @@
 						(core `(iand ,(now 'ground) (iand (iand ,(now 'to) ,(now 'pos)) (iand ,room (iand ,(now 'places-type) ,(now 'places)))))))
 					(if (not (= (has st 'left) 0)) (error "rowchains: changes left" (has st 'left)))
 					(list `(Lmpd (iand (iand (iand (iand (iand ,core ,(has st 'more)) ,(regs st)) ,(car done)) (La1i (ax_mp tru blr_dueNone)))
-								(iand ,(since st) ,(snd (cdr done))))
+								(iand (Lsyl blm_sameLess (iand (Lsyl blr_writesTurned ,ord) ,(pth (cdr done) 'anl 'anl))) ,(snd (cdr done))))
 							(Lsyl (!! blr_thenAt ,(has st 'here) ,@(map (λ (i) (name-at st i)) (iota 0 1 9)) ,(has st 'hv) ,(has st 'hk) ,(num 0) ,@sets hQ hR hN) ,(has st 'then)))
 						'() (+ (has st 'next) 9)))))
 
