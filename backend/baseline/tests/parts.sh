@@ -49,7 +49,7 @@ build() {
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/$1.yair" "$dir/$1"
 	chmod +x "$dir/$1"
 }
-build usage $src/{parts,arena}.myair $src/tests/usage.myair "${sources[@]}"
+build usage $src/{parts,arena,start,alone}.myair $src/tests/usage.myair "${sources[@]}"
 build shape $src/tests/shape.myair
 
 count=0

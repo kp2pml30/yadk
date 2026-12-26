@@ -1,0 +1,8 @@
+# The compiler alone: the input is its records. With the reader in front, ../../frontend/lisp/reader/compile.myair takes the place of this file
+(block loaded (input n)
+	# behind the input are zeros
+	(let large (is-large (get input header rank) (get input header to)))
+	(let room (need n large))
+	(let A (linux_amd64_mmap room))
+	(worked A)
+	(jump compile (A input n room)))
