@@ -1,0 +1,12 @@
+import "sumset.mm0";
+import "totals.mm0";
+import "signless.mm0";
+import "magnitudes.mm0";
+--| The block `strings` for `*`: the objects `A` and `B` have the digits and the signs of the integers `V1` and `V2`
+theorem lz_stringsTimes (U I T P Y C L H M A B N J F Q E K Z NA NB W S V1 V2: class) (p q i: set) (hA: $ xSet A $) (hB: $ xSet B $) (hJ: $ xSet J $) (hF: $ xSet F $)
+  (hQ: $ xSet Q $) (hS: $ xSet S $) (hE: $ xSet E $) (hK: $ xSet K $) (hZ: $ xSet Z $):
+  $ (lz_ready U I T P Y C L W /\ lz_asks W S E (lz_sums i V1 V2)) /\ ((lz_world U Y C L H M Z /\ lz_cont Y C H K E) /\
+      ((((lz_hasOctets H A p /\ lz_hasOctets H B q) /\ ((lz_digits p N NA /\ lz_digits q J NB) /\ ((paLT N u8000000 /\ paLT J u8000000) /\ (paLT mz N /\ paLT mz J)))) /\
+        (lz_signs V1 NA F /\ lz_signs V2 NB Q)) /\ i = lp_mul)) ->
+    lz_goes U I T P Y C L H M (sxd_from1 (sxd_cons (pr (yb_bv u40) i) (sxd_cons (pr yo_any A) (sxd_cons (pr (yb_bv u40) N) (sxd_cons (pr (yb_bv u40) F)
+      (sxd_cons (pr yo_any B) (sxd_cons (pr (yb_bv u40) J) (sxd_cons (pr (yb_bv u40) Q) (sxd_cons (pr yo_any K) (sxd_cons (pr yo_any Z) mz)))))))))) lzb_84 S $;
