@@ -4,9 +4,11 @@ import "../../amd64-baseline/proof/does.mm0";
 import "../../amd64/layout/oct64.mm0";
 --| `J` is in a hole of 4 octets that starts at an element of `H`
 def blo_hole (H J: class) (.h: set): wff = $ E. h (h ec. H /\ (~ paLT J h /\ paLT J (pAdd h u4))) $;
---| The first `I` octets of the ELF `V` lie at `O` in `M`, apart from the holes
-def blo_has (V M O I H: class) (.j .b: set): wff =
+--| The first `I` octets of the ELF `V` lie at `O` in `M`, apart from the holes, whose octets are 0
+def blo_text (V M O I H: class) (.j .b: set): wff =
   $ A. j A. b (((pNat j /\ paLT j I) /\ ~ blo_hole H j) -> abs_ob V j b -> pr (pAdd O j) b e. M) $;
+def blo_blank (M O I H: class) (.j: set): wff = $ A. j ((pNat j /\ blo_hole H j) -> (paLT j I /\ pr (pAdd O j) mz e. M)) $;
+def blo_has (V M O I H: class): wff = $ blo_text V M O I H /\ blo_blank M O I H $;
 theorem blo_more3 (V M O I H A B C: class): $ ((blo_has V M O I H /\ (pNat O /\ pNat I)) /\ blm_low M (pAdd O I) (Tb1 u1) (blo_four A B C mz)) /\
   (abs_ob V (pAdd I mz) A /\ (abs_ob V (pAdd I u1) B /\ abs_ob V (pAdd I u2) C)) -> blo_has V M O (pAdd I (Tb1 u1)) H $;
 theorem blo_more4 (V M O I H A B C D: class): $ ((blo_has V M O I H /\ (pNat O /\ pNat I)) /\ blm_low M (pAdd O I) u4 (blo_four A B C D)) /\
@@ -15,4 +17,4 @@ theorem blo_more4 (V M O I H A B C D: class): $ ((blo_has V M O I H /\ (pNat O /
 def blo_and (H E: class) (.h: set): class = $ {h | h ec. H \/ h = E} $;
 def blo_filled (V M O E: class) (.j .b: set): wff =
   $ A. j A. b ((~ paLT j E /\ paLT j (pAdd E u4)) -> abs_ob V j b -> pr (pAdd O j) b e. M) $;
-theorem blo_fill (V M O I H E: class): $ blo_has V M O I (blo_and H E) /\ blo_filled V M O E -> blo_has V M O I H $;
+theorem blo_fill (V M O I H E: class): $ blo_text V M O I (blo_and H E) /\ blo_filled V M O E -> blo_text V M O I H $;

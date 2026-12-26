@@ -28,7 +28,7 @@ def blt_body (V A O I J H S D G C E T Kt P L R N: class) (b: set) (.w .m .k: set
     A. m A. k ((pNat k /\ blt_over V w m A O J H C k) -> blp_ok P L R bln_ended m (sxd_from1 (cgr_w A mz)) b N) ->
     blp_ok P L R bln_next w (sxd_from1 (cgr_w A mz)) b (pAdd Kt N)) $;
 --| What `undo` and `sink-arm` leave: the hole at `E` is filled, and the ring is that of `W` with the head 0
-def blt_armed (V W M A O J H E G: class): wff = $ ((blo_has V M O J (blo_and H E) /\ blo_filled V M O E) /\ pNat J) /\
+def blt_armed (V W M A O J H E G: class): wff = $ (((blo_text V M O J (blo_and H E) /\ blo_blank M O J H) /\ blo_filled V M O E) /\ pNat J) /\
   ((mem_raw_loadRel M (pAdd A blf_out) u8 O /\ mem_raw_loadRel M (pAdd A blf_pos) u8 (pAdd O J)) /\
    ((mem_raw_loadRel M (pAdd A blf_gen) u8 G /\ mem_raw_loadRel M (pAdd A blf_held) u8 mz) /\ (mem_raw_loadRel M (pAdd A blf_head) u8 mz /\ bls_given W M A))) $;
 --| The 2nd arm starts in the state of the 1st one: `W` is the memory at the start of that, `N` at its end, `M` after `undo` and `sink-arm`
