@@ -14,11 +14,13 @@
 		(only (frontend lisp push intro) close-0 close-1)
 		(only (frontend lisp reader proof owns) letters hash-shape)
 		(prefix (only (frontend lisp reader proof owns) F) frontend/lisp/reader/proof/owns:)
+		(prefix (only (frontend lisp reader proof names) F) frontend/lisp/reader/proof/names:)
 		(prefix (only (frontend lisp source decide) F) frontend/lisp/source/decide:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/reader/proof/begins"))
 		(import-unit F frontend/lisp/reader/proof/owns:F)
+		(import-unit F frontend/lisp/reader/proof/names:F)
 		(import-unit F frontend/lisp/source/decide:F)
 		(define (cat . xs) (string->symbol (foldr (λ (x s) (str x s)) "" xs)))
 		(define own-words
@@ -180,6 +182,8 @@
 		(theorem F lrn_begunOwns ((Y class)) (str #"(lrt_once Y /\ lrt_sole Y) /\ lrn_begun Y " (number many) " -> lrn_owns Y")
 			(lets ((hashes k (owns-of hash-shape 13)))
 				`(iand anl (Lsyl (iand ,hashes (iand ,(own 12) (iand (iand ,(own 54) ,(own 55)) (iand ,(own 56) ,(own 57))))) anr))))
+		(theorem F lrc_begunKnows ((Y class)) (str "lrn_begun Y " (number many) " -> lrc_knows Y")
+			(lets ((names k (owns-of '((((#t . #t) . (#t . #t)) . ((#t . #t) . #t)) . ((#t . #t) . #t)) 0))) names))
 
 		# -- Their octets, each word with a space behind it: the word N has begun with the characters P, the last first, and R is what is left
 		(def F local lrnLeftEdge ((i y set) (dummy n c p r set)) wff

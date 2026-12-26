@@ -28,10 +28,15 @@
 		(def F lrn_row ((W P S E D class)) class #"pr u1 (pr W (pr P (pr S (pr E D))))")
 		(def F lrn_listed ((W class)) wff #"W = Tb1 u1 \/ W = u4")
 		(theorem F lrnListedC ((W V class)) #"W = V -> (lrn_listed W <-> lrn_listed V)" (proof (by congr)))
+		(def F lrn_some ((A class) (dummy x a set)) wff #"E. x E. a A = lm_pair x a")
+		(def F lrn_listing ((W D class)) wff #"lrn_listed W /\ (W = u4 -> lrn_some D)")
+		(theorem F lrnListingC ((W D V C class)) #"W = V /\ D = C -> (lrn_listing W D <-> lrn_listing V C)" (proof (by congr)))
+		(theorem F lrnSomeOf ((d c set)) #"lrn_some (lm_pair d c)"
+			`(ax_mp tru (!! xPut x1 xSetS (!! xPut a1 xSetS (sylc xPairEq ,refl (sylc xPairEq ,(sym (at 2 1)) ,(sym (at 2 2))))))))
 		(def F lrn_nodeEdge((M B Q class) (i y set) (dummy x e d k v q w p s c set)) wff
 			(flat #"E. x E. e E. d E. k E. v E. q (((pr k (pr v (pr q d)) e. Q /\ ((pNat x /\ pNat e) /\ paLT x e)) /\
 					(lrn_slot M B x mz k /\ (lrn_slot M B x u1 v /\ lrn_slot M B x (Tb1 u1) q))) /\ y = lrn_node x e d) \/
-				(E. x E. e E. d E. w E. p E. s (((lrn_listed w /\ (pNat x /\ paLT x s)) /\
+				(E. x E. e E. d E. w E. p E. s (((lrn_listing w d /\ (pNat x /\ paLT x s)) /\
 					((lrn_slot M B x mz w /\ lrn_slot M B x u1 p) /\ lrn_row w p s e d e. i)) /\ y = lrn_node x e d) \/
 				E. x E. e E. d E. p E. s E. c (((lp_octets d c /\ (pNat x /\ paLT x s)) /\
 					((lrn_slot M B x mz (Tb1 u2) /\ lrn_slot M B x u1 p) /\ lrn_row (Tb1 u1) p s e d e. i)) /\ y = lrn_node x e (lp_bytes c)))"))
@@ -48,7 +53,7 @@
 		(theorem F lrnStepC ((M B Q class) (i y j x set)) #"i = j /\ y = x -> (lrnStep M B Q i y <-> lrnStep M B Q j x)" (proof (by congr)))
 		(theorem F lrnAt ((M B Q class) (i y set)) #"iterEdge i y (lrn_rule M B Q) <-> lrnStep M B Q i y"
 			`(!! relationAt i1 y1 @ exp @ Lsyl lrnStepC (iand ,(eqs 'anl) ,(eqs 'anr))))
-		(define (decided . more) `(:steps (by decide lrn_slot lrn_listed lp_octets ,@more (same lrnSlotC lrnAtC lrnListedC lrnOctetsC))))
+		(define (decided . more) `(:steps (by decide lrn_slot lrn_listing lp_octets ,@more (same lrnSlotC lrnAtC lrnListingC lrnOctetsC))))
 		(theorem F lrnOctetsC ((A B C D class)) #"A = C /\ B = D -> (lp_octets A B <-> lp_octets C D)" (proof (by congr)))
 		(theorem F lrnMore ((M B Q class) (r s y set) (bound z set)) #"A. z (z es. r -> z ec. s) /\ lrnStep M B Q r y -> lrnStep M B Q s y" (decided))
 		(theorem F lrnMono ((M B Q class)) #"sx_mono (lrn_rule M B Q)" (grows 'lrnAt 'lrnMore))
@@ -60,7 +65,7 @@
 			(flat #"(pr k (pr v (pr q d)) e. Q /\ ((pNat x /\ pNat e) /\ paLT x e)) /\ (lrn_slot M B x mz k /\ (lrn_slot M B x u1 v /\ lrn_slot M B x (Tb1 u1) q))"))
 		(theorem F lrnLeafStep ((M B Q class) (x e d k v q y i set)) (step-0 leaf-facts "lrn_node x e d") (decided))
 		(theorem F pub lrn_leaf ((M B Q class) (x e d k v q set)) (str leaf-facts " -> lrn_is M B Q x e d") (close-0 'lrnAt 'lrnLeafStep '(0 x e . d)))
-		(define list-facts #"(lrn_listed w /\ (pNat x /\ paLT x s)) /\ (lrn_slot M B x mz w /\ lrn_slot M B x u1 p)")
+		(define list-facts #"(lrn_listing w d /\ (pNat x /\ paLT x s)) /\ (lrn_slot M B x mz w /\ lrn_slot M B x u1 p)")
 		(theorem F lrnListStep ((M B Q class) (x e d w p s u z y i set)) (step-2 list-facts "lrn_row w p s e d" "lrn_row w p s e d" "lrn_node x e d") (decided))
 		(theorem F pub lrn_listNode ((M B Q class) (x e d w p s set)) (str "(" list-facts #") /\ lrn_list M B Q w p s e d -> lrn_is M B Q x e d")
 			(close-1 'lrnAt 'lrnListStep '(0 x e . d) 'anl 'anr))

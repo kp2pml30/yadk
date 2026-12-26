@@ -102,8 +102,8 @@
 					(mpbird (Lsyl lrnListC (iand (Lsyl lrnSlotOne (iand ,(down (fst mine)) ,(down (fst slots)))) (iand (Lsyl lrnSlotOne (iand ,(down (snd mine)) ,(down (snd slots)))) ,refl4))) ,(snd (fst (up 1)))))))))
 		(theorem F lrnTailStep ((M B Q class) (x e d w p i z set) (bound u set))
 			(str "((A. u (u es. i -> u ec. sxuOf (lrn_rule M B Q)) /\\ lrnStep M B Q i z) /\\ z = lrn_node x e d) /\\ (" tail-facts ") -> lrnTail M B Q w p x e d")
-			'(:steps (by decide lrn_slot lrn_is lrn_list lrn_listed lrn_leaves lp_octets lrnTail (through lrnIsOut lrnListOut lrnTailLeaf lrnTailOctets lrnTailList)
-				(same lrnTailC lrnSlotC lrnAtC lrnIsC lrnListC lrnListedC))))
+			'(:steps (by decide lrn_slot lrn_is lrn_list lrn_listed lrn_listing lrn_leaves lp_octets lrnTail (through lrnIsOut lrnListOut lrnTailLeaf lrnTailOctets lrnTailList)
+				(same lrnTailC lrnSlotC lrnAtC lrnIsC lrnListC lrnListedC lrnListingC))))
 		(theorem F lrnTailOf ((M B Q class) (x e d w p set)) (str "lrn_is M B Q x e d /\\ (" tail-facts ") -> lrnTail M B Q w p x e d")
 			'(imp (!! sxuInv z i u lrnMono (exp (Lsyl (!! lrnTailStep u) (anim1 (anim1 (anim2 (bi1i lrnAt)))))))))
 
@@ -140,7 +140,8 @@
 				,(open `(Lsyl (!! lrnClosedPairAt u1 ,(num-set 4)) (iand ,(fst (snd nodes)) (Lsyl lrnLastAt ,tail))) (list '(r)
 					`(Lsyl (lrnDonePut xSetS) (iand
 						(Lsyl lrnShutGiven (iand (iand (iand ,(down outer) ,(down not-text)) ,(down shuts))
-							(Lsyl (lrnShutIsOf ,(num-set 4) (ax_mp mEqId (ax_mp tru (exp (orrd anr))))) (iand (iand (iand ,(down (snd slots-o)) ,(down (fst slots-o))) ,(down shuts)) ,(fst 'anr)))))
+							(Lsyl (lrnShutIsOf ,(num-set 4)) (iand (iand (iand (iand ,(down (snd slots-o)) ,(down (fst slots-o))) ,(down shuts)) ,(fst 'anr))
+								(iand (La1i (ax_mp mEqId (ax_mp tru (exp (orrd anr))))) (Lsyl ax_1 (Lsyl lrnOntoPair ,(snd 'anr))))))))
 						(!! lrnGoPathAll y1 (Lsyl lrnDotRun ,(snd 'anr)))))))))))
 
 		# -- The nodes of the list behind the dot become its own
@@ -170,7 +171,7 @@
 							(Lsyl lrn_listStays (iand (Lsyl lrn_listFrom (iand ,list-m (iand ,c ,s-c))) (iand
 								(Lsyl lrnNarrow (iand ,kept (iand (iand (iand ,mso ,e) (iand ,c ,e)) (iand (iand ,c-o ,(self e)) (orld ,z-c))))) ,less)))))))))))))
 		(theorem F lrnListNodeUp ((M B Q class) (o e t w v set))
-			#"((lrn_listed w /\ pNat o) /\ (lrn_slot M B o mz w /\ lrn_slot M B o u1 v)) /\ lrn_list M B Q w v (ms o) e t -> lrn_is M B Q o e t"
+			#"((lrn_listing w t /\ pNat o) /\ (lrn_slot M B o mz w /\ lrn_slot M B o u1 v)) /\ lrn_list M B Q w v (ms o) e t -> lrn_is M B Q o e t"
 			`(!! opsUse s1 (La1i lrnSuccSet) (Lsyl lrn_listNode (iand (iand
 				(iand ,(fst (fst (fst (up 1)))) (iand ,(snd (fst (fst (up 1)))) (mpbird (Lsyl lrnLtRightC anr) (Lsyl ordLtSuccSelf ,(snd (fst (fst (up 1)))))))) ,(snd (fst (up 1))))
 				(mpbird (Lsyl lrnListC (iand ,refl (iand ,refl (iand anr (iand ,refl ,refl))))) ,(snd (up 1)))))))
@@ -187,6 +188,6 @@
 								(iand ,(snd kept) ,(snd (fst splices)))))
 							(list '(r) `(Lsyl (lrnDonePut xSetS) (iand
 								(Lsyl lrnPutGiven (iand (iand (iand ,(down outer) ,(down not-text)) (iand ,(down (fst kept)) ,(down (snd (snd splices)))))
-									(Lsyl lrnListNodeUp (iand (iand (iand ,(down (fst (snd facts))) ,(down o)) (iand ,(down (fst (fst (snd splices)))) ,(down value))) ,(fst 'anr)))))
+									(Lsyl lrnListNodeUp (iand (iand (iand (iand ,(down (fst (snd facts))) (Lsyl ax_1 (Lsyl lrnOntoPair ,(snd 'anr)))) ,(down o)) (iand ,(down (fst (fst (snd splices)))) ,(down value))) ,(fst 'anr)))))
 								(!! lrnGoPathAll y1 (Lsyl lrnDotRun ,(snd 'anr))))))))))))
 ))

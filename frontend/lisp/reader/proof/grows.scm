@@ -15,8 +15,8 @@
 		(import-unit F frontend/lisp/lower/proof/names:F)
 		(import-unit F frontend/lisp/reader/proof/slots:F)
 
-		(def F lrc_more ((L N X class)) class "lt_add L (pr N X)")
-		(theorem F lrcAddAt ((L class) (n x i w set)) #"pr i w e. lrc_more L n x <-> (pr i w e. L \/ i = n /\ w = x)"
+		(def F lrc_plus ((L N X class)) class "lt_add L (pr N X)")
+		(theorem F lrcAddAt ((L class) (n x i w set)) #"pr i w e. lrc_plus L n x <-> (pr i w e. L \/ i = n /\ w = x)"
 			`(ax_mp tru (bitrd (La1i (lnAddAt ,(tset '(i . w)))) (oreqd (La1i biid) (La1i (ibii (xInjD xSetS xSetS xSetS xSetS Lid) (sylc xPairEq anl anr)))))))
 
 		# -- A row from 0 on
@@ -47,17 +47,17 @@
 			`(Lsyl lrcBelowIs (iand ,(snd 'anl) (Lmpd anr (Lsyl lrcWhereUse ,(fst 'anl))))))
 		(theorem F lrcRowSlot ((L class) (n k set)) #"lrcFulls L n /\ (pNat k /\ paLT k n) -> lrcOne L k"
 			`(mpbid (Lsyl lrcOneC (Lsyl lrcFromZero ,(fst 'anr))) (Lmpd ,(snd 'anr) (Lsyl lrcFullUse anl))))
-		(theorem F lrcAddOld ((L class) (n x k set)) #"lrcOne L k /\ ~ k = n -> lrcOne (lrc_more L n x) k"
+		(theorem F lrcAddOld ((L class) (n x k set)) #"lrcOne L k /\ ~ k = n -> lrcOne (lrc_plus L n x) k"
 			(open 'anl (list '(t) (ex '(t) `(!! iald w (bitrd (La1i lrcAddAt) (bitrd
 				(ibid (exp ,(cases* 'anr 'anr `(sylc absurd ,(snd (up 3)) ,(fst 'anr)))) (exp (orld anr))) (Lsyl lrcOnlyUse anr))))))))
-		(theorem F lrcAddNew ((L class) (n x k set)) #"(lrcWheres L n /\ pNat n) /\ k = n -> lrcOne (lrc_more L n x) k"
+		(theorem F lrcAddNew ((L class) (n x k set)) #"(lrcWheres L n /\ pNat n) /\ k = n -> lrcOne (lrc_plus L n x) k"
 			(let ((under `(mpbid (Lsyl lzLessLeft ,(snd (up 3))) ,(snd `(Lsyl lrcRowMember (iand ,(fst (up 3)) anr))))))
 				`(!! xPut t1 xSetS (!! iald w (bitrd (La1i lrcAddAt) (ibid
 					(exp ,(cases* 'anr
 						`(sylc absurd (Lsyl lrcNotSelf (iand ,(snd (fst (up 3))) ,under)) ,refl)
 						(tr (snd 'anr) (sym (snd (up 2))))))
 					(exp (orrd (iand ,(snd (up 2)) ,(tr 'anr (snd (up 1))))))))))))
-		(theorem F lrcRowNext ((L class) (n x set)) #"(lrcWheres L n /\ lrcFulls L n) /\ pNat n -> lrcWheres (lrc_more L n x) (ms n) /\ lrcFulls (lrc_more L n x) (ms n)"
+		(theorem F lrcRowNext ((L class) (n x set)) #"(lrcWheres L n /\ lrcFulls L n) /\ pNat n -> lrcWheres (lrc_plus L n x) (ms n) /\ lrcFulls (lrc_plus L n x) (ms n)"
 			(let* ((nat-k `(Lsyl lzUnderNat (iand ,(snd 'anl) anr))) (last `(Lsyl lrcLastBelow (iand ,(snd (up 3)) anr))))
 				`(iand
 					(!! iald i (!! iald w (exp ,(cases* '(Lsyl (bi1i lrcAddAt) anr)
@@ -69,13 +69,13 @@
 						,(cases* '(La1i em) `(Lsyl lrcAddNew (iand (iand ,(fst (fst (up 2))) ,(snd (up 2))) anr))
 							`(Lsyl lrcAddOld (iand (Lsyl lrcRowSlot (iand ,(snd (fst (up 2))) (iand ,(down nat-k)
 								(Lsyl lzLastOr (iand (iand ,(snd (up 2)) ,(down nat-k)) (iand ,(down 'anr) anr)))))) anr)))))))))
-		(theorem F pub lrc_rowMore ((L class) (n x set)) #"blv_row L mz n /\ pNat n -> blv_row (lrc_more L n x) mz (ms n)"
+		(theorem F pub lrc_rowMore ((L class) (n x set)) #"blv_row L mz n /\ pNat n -> blv_row (lrc_plus L n x) mz (ms n)"
 			'(Lsyl lrcRowPut (Lsyl lrcRowNext (anim1 lrcRowOf))))
 
 		# -- What L has, it has with 1 more
-		(theorem F pub lrc_lessMore ((L class) (n x set)) "lrc_less L (lrc_more L n x)"
+		(theorem F pub lrc_lessMore ((L class) (n x set)) "lrc_less L (lrc_plus L n x)"
 			'(!! ax_gen s (!! ax_gen y (Lsyl (bi2i lrcAddAt) (orld Lid)))))
-		(theorem F pub lrc_moreIn ((L N X class) (hn #"xSet N") (hx #"xSet X")) "pr N X e. lrc_more L N X"
+		(theorem F pub lrc_plusIn ((L N X class) (hn #"xSet N") (hx #"xSet X")) "pr N X e. lrc_plus L N X"
 			`(ax_mp tru (Lsyl (bi2i (lnAddAt (xSetP hn hx))) (orrd ,refl))))
 		(theorem F pub lrc_lessTrans ((L K M class)) #"lrc_less L K /\ lrc_less K M -> lrc_less L M"
 			`(!! iald s (!! iald y (exp (Lmpd (Lmpd anr (Lsyl lrcLessUse ,(fst (up 1)))) (Lsyl lrcLessUse ,(snd (up 1))))))))

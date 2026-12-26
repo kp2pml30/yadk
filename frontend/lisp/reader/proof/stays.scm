@@ -85,10 +85,10 @@
 					(La1i Lid))))
 
 		# -- Each way in which a node or a list comes about
-		(define parts '(lrn_slot lrn_listed lp_octets lrn_kept lrn_less lrn_is lrn_list lrnKeepNode lrnKeepRow))
+		(define parts '(lrn_slot lrn_listing lp_octets lrn_kept lrn_less lrn_is lrn_list lrnKeepNode lrnKeepRow))
 		(theorem F lrnListC ((M B Q W P S E D V O T F C class))
 			#"W = V /\ (P = O /\ (S = T /\ (E = F /\ D = C))) -> (lrn_list M B Q W P S E D <-> lrn_list M B Q V O T F C)" (proof (by congr)))
-		(define same '(same lrnListC lrnSlotC lrnAtC lrnListedC lrnOctetsC lrnKeepNodeC lrnKeepRowC))
+		(define same '(same lrnListC lrnSlotC lrnAtC lrnListingC lrnOctetsC lrnKeepNodeC lrnKeepRowC))
 		(define (decided . more) `(:steps (by decide ,@parts ,@more ,same)))
 		(theorem F lrnLessIn ((X Q R class) (bound z y set)) #"A. z (z ec. Q -> z ec. R) /\ X e. Q -> X e. R"
 			(open '(Lsyl (bi1i (!! df_clel y)) anr)
@@ -103,7 +103,7 @@
 			(decided '(through lrnOwnKind lrnOwnValue lrnOwnPlace lrnLessAt lrn_leaf)))
 		(theorem F lrnKeepLeaf ((M N B Q R class) (x e d k v q set)) (str leaf-facts " -> lrnKeepNode M N B Q R x e d")
 			`(iand ,(snd 'anl) (exp lrnStaysLeaf)))
-		(define list-facts #"((lrn_listed w /\ (pNat x /\ paLT x s)) /\ (lrn_slot M B x mz w /\ lrn_slot M B x u1 p)) /\ lrnKeepRow M N B Q R w p s e d")
+		(define list-facts #"((lrn_listing w d /\ (pNat x /\ paLT x s)) /\ (lrn_slot M B x mz w /\ lrn_slot M B x u1 p)) /\ lrnKeepRow M N B Q R w p s e d")
 		(define octets-facts
 			#"((lp_octets d c /\ (pNat x /\ paLT x s)) /\ (lrn_slot M B x mz (Tb1 u2) /\ lrn_slot M B x u1 p)) /\ lrnKeepRow M N B Q R (Tb1 u1) p s e d")
 		(define list-ends

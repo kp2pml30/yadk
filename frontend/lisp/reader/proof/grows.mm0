@@ -1,9 +1,9 @@
 import "../../lower/proof/names.mm0";
 import "slots.mm0";
 --| The constants `L` and `X` in the slot `N`: a row of 1 more
-def lrc_more (L N X: class): class = $ lt_add L (pr N X) $;
-theorem lrc_rowMore (L: class) (n x: set): $ blv_row L mz n /\ pNat n -> blv_row (lrc_more L n x) mz (ms n) $;
-theorem lrc_lessMore (L: class) (n x: set): $ lrc_less L (lrc_more L n x) $;
-theorem lrc_moreIn (L N X: class) (hn: $ xSet N $) (hx: $ xSet X $): $ pr N X e. lrc_more L N X $;
+def lrc_plus (L N X: class): class = $ lt_add L (pr N X) $;
+theorem lrc_rowMore (L: class) (n x: set): $ blv_row L mz n /\ pNat n -> blv_row (lrc_plus L n x) mz (ms n) $;
+theorem lrc_lessMore (L: class) (n x: set): $ lrc_less L (lrc_plus L n x) $;
+theorem lrc_plusIn (L N X: class) (hn: $ xSet N $) (hx: $ xSet X $): $ pr N X e. lrc_plus L N X $;
 theorem lrc_lessTrans (L K M: class): $ lrc_less L K /\ lrc_less K M -> lrc_less L M $;
 theorem lrc_slotsLess (L K: class): $ lrc_less L K /\ lz_slotsOf L -> lz_slotsOf K $;

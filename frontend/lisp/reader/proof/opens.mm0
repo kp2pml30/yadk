@@ -1,6 +1,5 @@
 import "segs.mm0";
 --| What is open in the list `O` behind which the node `X` is the last one: the list has the kind `K`, and the datums `A` before `X`
-def lrn_some (A: class) (.x .a: set): wff = $ E. x E. a A = lm_pair x a $;
 def lrn_holds (K F A: class): wff = $
   ((K = Tb0 (Tb1 u1) /\ F = lr_open u1 A \/ K = Tb1 u1 /\ F = lr_open mz A) \/ (K = Tb1 u2 /\ (F = lr_open lt_c8 A /\ lrn_each A) \/
     K = u4 /\ (F = lr_tail A /\ lrn_some A))) \/ K = u8 /\ (F = lr_mark lr_quote /\ A = lm_pair lr_quote lm_nil) $;

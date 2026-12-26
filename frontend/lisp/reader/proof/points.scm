@@ -34,8 +34,6 @@
 							(iand (mpbird (Lsyl lrnKeptFromC anr) ,(down kept)) (iand (iand ,(down z) ,(down e)) (iand (mpbird (noteqd (Lsyl lrnLtRightC anr)) ,(down z-o)) ,(down z-e))))
 							,(down (snd (snd 'anr))))))))))
 
-		(theorem F lrnSomeOf ((d c set)) #"lrn_some (lm_pair d c)"
-			`(ax_mp tru (!! xPut x1 xSetS (!! xPut a1 xSetS ,(pair refl (pair (sym (at 2 1)) (sym (at 2 2))))))))
 		(theorem F lrnPointedC ((N B Q O L E K A J C I class)) #"A = C /\ J = I -> (lrn_pointed N B Q O L E K A J <-> lrn_pointed N B Q O L E K C I)" (proof (by congr)))
 		(theorem F lrnPointedPut ((N B Q O L E K class) (x y set) (bound a j set)) #"lrn_pointed N B Q O L E K x y -> E. a E. j lrn_pointed N B Q O L E K a j"
 			`(!! xPut a xSetS (!! xPut j xSetS (mpbird (Lsyl lrnPointedC (iand ,(at 2 1) ,(at 2 2))) ,(up 2)))))

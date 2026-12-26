@@ -17,7 +17,6 @@
 		(define (field j) `(ax_mp tru (iand (La1i ,(nat j)) (La1i ,(lt j 4)))))
 
 		# -- The rule
-		(def F lrn_some ((A class) (dummy x a set)) wff #"E. x E. a A = lm_pair x a")
 		(def F lrn_holds ((K F A class)) wff
 			(flat #"((K = Tb0 (Tb1 u1) /\ F = lr_open u1 A \/ K = Tb1 u1 /\ F = lr_open mz A) \/ (K = Tb1 u2 /\ (F = lr_open lt_c8 A /\ lrn_each A) \/
 				K = u4 /\ (F = lr_tail A /\ lrn_some A))) \/ K = u8 /\ (F = lr_mark lr_quote /\ A = lm_pair lr_quote lm_nil)"))
