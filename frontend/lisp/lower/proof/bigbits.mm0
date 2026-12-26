@@ -7,10 +7,10 @@ theorem lz_bigBits (U I T P Y C L H M D1 D2 E K Z W S: class) (i x y a b: set) (
         ((i = lp_shl \/ i = lp_shr) \/ ((i = lp_band \/ i = lp_bior) \/ i = lp_bxor)))) ->
     lz_goes U I T P Y C L H M (sxd_from1 (sxd_cons (pr (yb_bv u40) i) (sxd_cons (pr yo_any x) (sxd_cons (pr yo_any y) (sxd_cons (pr (yb_bv u40) D1)
       (sxd_cons (pr (yb_bv u40) D2) (sxd_cons (pr yo_any K) (sxd_cons (pr yo_any Z) mz)))))))) lzb_115 S $;
---| The block `big` for `+`, `-`, the shifts and the bit ops of 2 integers of which 1 at least is in an object
+--| The block `big` for the sums, `*`, the divisions, the shifts and the bit ops of 2 integers of which 1 at least is in an object
 theorem lz_toBig (U I T P Y C L H M D1 D2 E K Z W S: class) (i x y a b: set) (hS: $ xSet S $) (hE: $ xSet E $) (hK: $ xSet K $) (hZ: $ xSet Z $):
   $ (lz_ready U I T P Y C L W /\ lz_asks W S E (lz_sums i a b)) /\ ((lz_world U Y C L H M Z /\ lz_cont Y C H K E) /\
       ((((lz_rep Y C H x a /\ lz_word H x D1) /\ (lz_rep Y C H y b /\ lz_word H y D2)) /\ ((lp_isInt a /\ lp_isInt b) /\ ~ (paLT D1 u80000000 /\ paLT D2 u80000000))) /\
-        ((i = lp_add \/ i = lp_sub) \/ ((i = lp_shl \/ i = lp_shr) \/ ((i = lp_band \/ i = lp_bior) \/ i = lp_bxor))))) ->
+        ((((i = lp_add \/ i = lp_sub) \/ i = lp_mul) \/ (i = lp_quotient \/ i = lp_remainder)) \/ ((i = lp_shl \/ i = lp_shr) \/ ((i = lp_band \/ i = lp_bior) \/ i = lp_bxor))))) ->
     lz_goes U I T P Y C L H M (sxd_from1 (sxd_cons (pr (yb_bv u40) i) (sxd_cons (pr yo_any x) (sxd_cons (pr yo_any y) (sxd_cons (pr (yb_bv u40) D1)
       (sxd_cons (pr (yb_bv u40) D2) (sxd_cons (pr yo_any K) (sxd_cons (pr yo_any Z) mz)))))))) lzb_76 S $;

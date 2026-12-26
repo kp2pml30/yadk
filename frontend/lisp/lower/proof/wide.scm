@@ -1,0 +1,193 @@
+# The blocks `wide` and `made-wide`: an integer of a word becomes 2 digits in a new object, which `trim` makes a value
+(define-library (frontend lisp lower proof wide)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (model amd64 mem sem) bkM-nat bkM-lt bkM-add)
+		(frontend sx baseline proof tac)
+		(only (frontend sx baseline proof exec) ANY BV64 look enter run-do set-of-body)
+		(only (frontend sx baseline proof blocks) number-text)
+		(only (frontend lisp lower proof makes) run-make body-of has)
+		(only (frontend lisp lower proof answers) run-to statement runtime state condition names)
+		(only (frontend lisp lower proof lets) const difference and64 xor64 shr after seen lit pow known-at here-at put-lit)
+		(only (frontend lisp lower proof digitops) write-digit)
+		(only (frontend lisp lower proof digitloop) env-of any word made-env shifted)
+		(only (frontend lisp lower proof strings) object word-at env0 part-of)
+		(prefix (only (frontend lisp lower proof smalldigit) F) frontend/lisp/lower/proof/smalldigit:))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/lower/proof/wide"))
+		(import-unit F frontend/lisp/lower/proof/smalldigit:F)
+		(define V 'xSetS)
+		(define (nat n) `(La1i ,(bkM-nat n)))
+		(define (below a b) `(La1i ,(bkM-lt a b)))
+		(define M64 (expt 2 64))
+		(define full (- M64 1))
+		(define mask 4294967295)
+		(define half-text (number-text (expt 2 63)))
+		(define (cut x m q r) (str x " = pAdd (pMul " m " " q ") " r #" /\ paLT " r " " m))
+
+		# -- The integer as a number and a sign
+
+		(define (is-word x) (str "(pNat " x #" /\ paLT " x " word_mod64)"))
+		(define (row n v s q)
+			(str "(((" (is-word n) #" /\ " (is-word v) #") /\ ((pNat " s #" /\ paLT " s #" u2) /\ " (is-word q) #")) /\ ((lz_signs V " n " " s #" /\ paRem (pAdd " v #" u40000000) (pow2 u40) X) /\ "
+				"((word_div " v " " half-text " " s #" /\ paRem (pAdd " q " " s #") (pow2 u40) mz) /\ abp_isXor u40 " v " " q " " n ")))"))
+		(define no-wrap (str #"lp_diff V X u40000000 /\ (pNat X /\ paLT X " half-text ")"))
+		(define wrapped (str #"lp_diff V X (pAdd word_mod64 u40000000) /\ ((pNat X /\ paLT X word_mod64) /\ ~ paLT X (pAdd " half-text " u40000000))"))
+		(define lifted-text (str no-wrap #" \/ " wrapped))
+		(def F lz_lifted ((V X class)) wff lifted-text)
+		(theorem F lwdLiftedE ((V X class)) (str "lz_lifted V X -> " lifted-text) 'Lid)
+		(theorem F lwdLiftedI ((V X class)) (str lifted-text " -> lz_lifted V X") 'Lid)
+		(theorem F lwdLiftedNat ((V X class)) "lz_lifted V X -> pNat X" `(Lsyl (eori ,(pth 'Lid 'anr 'anl) ,(pth 'Lid 'anr 'anl 'anl)) lwdLiftedE))
+		(theorem F lwdLess ((N X class)) (str #"(pNat N /\ pNat X) /\ u40000000 = pAdd X (ms N) -> paLT N " half-text) (proof (by lia :cert ((0 -1)))))
+		(theorem F lwdPlus ((N X class)) (str #"((pNat N /\ pNat X) /\ paLT X " half-text #") /\ X = pAdd u40000000 N -> (paLT N word_mod64 /\ ("
+				(cut "pAdd N u40000000" "word_mod64" "mz" "X") #")) /\ (" (cut "N" half-text "mz" "N") ")") (proof (by lia :cert ((((0 -1) (1 1)) (((0 -1)) ((1 1)))) (#false ((0 -1) (1 1)))))))
+		(define turned (str "(pAdd " half-text " T)"))
+		(theorem F lwdMinus ((N T X class))
+			(str #"((pNat N /\ pNat T) /\ pNat X) /\ (pAdd (ms N) T = " half-text #" /\ u40000000 = pAdd X (ms N)) -> ((paLT N word_mod64 /\ paLT " turned #" word_mod64) /\ ("
+				(cut (str "pAdd " turned " u40000000") "word_mod64" "u1" "X") #")) /\ ((" (cut turned half-text "u1" "T") #") /\ ms (pAdd " turned " N) = word_mod64)")
+			(proof (by lia :cert (((((0 1)) ((0 1))) (((1 1) (0 1)) ((1 -1)))) ((#false ((0 1))) ((0 1)))))))
+		(theorem F lwdTooHigh ((N X class)) #"(pNat N /\ pNat X) /\ X = pAdd (pAdd word_mod64 u40000000) N -> ~ paLT X word_mod64" (proof (by lia :cert ((0 -1)))))
+		(theorem F lwdWrapLess ((N X class)) (str #"(pNat N /\ pNat X) /\ (pAdd word_mod64 u40000000 = pAdd X (ms N) /\ ~ paLT X (pAdd " half-text " u40000000)) -> paLT N " half-text) (proof (by lia :cert ((0 -1) (1 1)))))
+		(theorem F lwdWrap ((N T X class))
+			(str #"((pNat N /\ pNat T) /\ pNat X) /\ (pAdd (ms N) T = " half-text #" /\ (pAdd word_mod64 u40000000 = pAdd X (ms N) /\ paLT X word_mod64)) -> ((paLT N word_mod64 /\ paLT " turned #" word_mod64) /\ ("
+				(cut (str "pAdd " turned " u40000000") "word_mod64" "mz" "X") #")) /\ ((" (cut turned half-text "u1" "T") #") /\ ms (pAdd " turned " N) = word_mod64)")
+			(proof (by lia :cert (((((0 1)) ((0 1))) (((1 1) (0 1)) ((2 1)))) ((#false ((0 1))) ((0 1)))))))
+		(theorem F lwdCutC((X M Q K R class)) "Q = K -> (lz_cut X M Q R <-> lz_cut X M K R)" (proof (by congr)))
+		(theorem F lwdRem ((X M Q R class) (bound q set)) #"((pNat M /\ pNat Q) /\ pNat R) /\ lz_cut X M Q R -> paRem X M R"
+			`(!! opsUseNat q ,(pth 'anl 'anl 'anr) (Lsyl lz_cutRem (iand (iand (Lsyl ,(pth 'anl 'anl 'anl) anl) (iand ,(fst 'anr) (Lsyl ,(pth 'anl 'anr) anl)))
+				(mpbird (Lsyl lwdCutC ,(snd 'anr)) ,(snd 'anl))))))
+		(theorem F lwdRowC ((V X N W S Q class) (n v s q set)) (str #"(n = N /\ v = W) /\ (s = S /\ q = Q) -> (" (row "n" "v" "s" "q") " <-> " (row "N" "W" "S" "Q") ")") (proof (by congr)))
+		(define half (nat (expt 2 63)))
+		(define (rem64 q nat-q nat-r cut) `(Lsyl (lzRemPow ,(pow 64)) (Lsyl (!! lwdRem ,q) (iand (iand (iand ,(nat M64) ,nat-q) ,nat-r) ,cut))))
+		# the row for the numbers, 2 of them by the sets S-SET and Q-SET: V-IS says what the 2nd is, and P proves it in the context DEEP above
+		(define (put-row v-is s-set q-set deep p)
+			(put-as 'n V (put-as 'v V (put-as 's s-set (put-as 'q q-set
+				`(mpbird (Lsyl lwdRowC (iand (iand ,(at 4 1) ,v-is) (iand ,(at 4 3) ,(at 4 4)))) (Lsyl ,p ,(up deep))))))))
+		(define some-row (str " -> E. n E. v E. s E. q " (row "n" "v" "s" "q")))
+		(define (nat-k d) `(Lsyl indNatCv ,(fst (at d 1))))
+		(define (nat-t d) `(Lsyl indNatCv ,(fst (at d 3))))
+		# the negative integer -1-k, in a context of depth 2 where LESS says that k is below 2^63; then NUMBERS gives the facts, with TOP the quotient of v + 2^30
+		(define (negative nat-x less numbers top)
+			(uses '(t) `(Lsyl (!! lzLtE t) ,less)
+				(note numbers
+					(let* ((k (nat-k 4)) (t (nat-t 4)) (v `(sylc pAddNat ,half ,t)))
+						`(!! opsUseNat w ,v ,(put-row `(mEqTrd ,(at 4 2) ,(pth (up 4) 'anr 'anr)) (num 1) (num full) 5
+							`(iand
+								(iand (iand (iand ,k ,(pth 'anr 'anl 'anl 'anl)) (iand ,v ,(pth 'anr 'anl 'anl 'anr))) (La1i (iani (iani ,(bkM-nat 1) ,(bkM-lt 1 2)) (iani ,(bkM-nat full) ,(bkM-lt full M64)))))
+								(iand (iand (orrd (iand ,refl ,(fst (at 4 2)))) ,(rem64 'q (nat top) (nat-x 4) (pth 'anr 'anl 'anr)))
+									(iand (iand (Lsyl (!! lsdDiv r) (iand (iand (iand ,half ,(nat 1)) ,t) ,(pth 'anr 'anr 'anl)))
+											(mpbird (Lsyl skxRemC (La1i ,(bkM-add full 1))) (La1i (!! lzWholeRem r))))
+										(Lsyl (!! lzXorLow i) (iand (iand (iand ,v ,k) (mEqTrd ,(pth 'anr 'anr 'anr) (La1i (Teqcom ,(pow 64)))))
+											(La1i (iani lzMask64 ,(bkM-nat 64))))))))))))))
+		(theorem F lwdSomeWrap ((V X class) (bound k t n v s q r i w set)) (str wrapped some-row)
+			(uses '(k) '(Lsyl anr (Lsyl (!! lzDiffE k) anl))
+				(let ((nat-x (λ (d) (pth (up d) 'anr 'anl 'anl))) (low-x (λ (d) (pth (up d) 'anr 'anl 'anr))))
+					(split (snd 'anr)
+						`(sylc absurd (Lsyl lwdTooHigh (iand (iand ,(nat-k 2) ,(nat-x 2)) ,(snd 'anr))) ,(low-x 2))
+						(negative nat-x `(Lsyl lwdWrapLess (iand (iand ,(nat-k 2) ,(nat-x 2)) (iand ,(snd 'anr) ,(pth (up 2) 'anr 'anr))))
+							`(Lsyl lwdWrap (iand (iand (iand ,(nat-k 3) ,(nat-t 3)) ,(nat-x 3)) (iand ,(snd (at 3 3)) (iand ,(snd (at 3 2)) ,(low-x 3))))) 0)))))
+		(theorem F lwdSomePlain ((V X class) (bound k t n v s q r i w set)) (str no-wrap some-row)
+			(uses '(k) '(Lsyl anr (Lsyl (!! lzDiffE k) anl))
+				(let ((nat-x (λ (d) (pth (up d) 'anr 'anl))))
+					(split (snd 'anr)
+						(note `(Lsyl lwdPlus (iand (iand (iand ,(nat-k 2) ,(nat-x 2)) ,(pth (up 2) 'anr 'anr)) ,(snd 'anr)))
+							(let ((k (nat-k 3)) (x (nat-x 3)))
+								(put-row (at 4 2) (num 0) (num 0) 4
+									`(iand
+										(iand (iand (iand ,k ,(pth 'anr 'anl 'anl)) (iand ,k ,(pth 'anr 'anl 'anl))) (La1i (iani (iani ,(bkM-nat 0) ,(bkM-lt 0 2)) (iani ,(bkM-nat 0) ,(bkM-lt 0 M64)))))
+										(iand (iand (orld (iand ,refl ,(fst (at 3 2)))) ,(rem64 'q (nat 0) x (pth 'anr 'anl 'anr)))
+											(iand (iand (Lsyl (!! lsdDiv r) (iand (iand (iand ,half ,(nat 0)) ,k) ,(snd 'anr)))
+													(mpbird (Lsyl skxRemC (La1i ,(bkM-add 0 0))) (La1i (ax_mp (iani ,(bkM-nat 0) ,(bkM-lt 0 M64)) skxRemSelf))))
+												(La1i (ax_mp mEqId (!! lzXorZero i)))))))))
+						(negative nat-x `(Lsyl lwdLess (iand (iand ,(nat-k 2) ,(nat-x 2)) ,(snd 'anr)))
+							`(Lsyl lwdMinus (iand (iand (iand ,(nat-k 3) ,(nat-t 3)) ,(nat-x 3)) (iand ,(snd (at 3 3)) ,(snd (at 3 2))))) 1)))))
+		(theorem F lwdSome ((V X class) (bound k t n v s q r i w set)) (str "lz_lifted V X" some-row)
+			'(Lsyl (eori (!! lwdSomePlain k t n v s q r i w) (!! lwdSomeWrap k t n v s q r i w)) lwdLiftedE))
+
+		# -- Its 2 digits
+
+		(theorem F lwdNotLow ((N Q R class)) #"((pNat N /\ pNat Q) /\ pNat R) /\ (N = pAdd (pMul u100000000 Q) R /\ ~ paLT Q u100000000) -> ~ paLT N word_mod64" (proof (by lia :cert ((0 -1) (1 4294967296)))))
+		(theorem F lwdHigh ((N Q R class)) #"((pNat N /\ paLT N word_mod64) /\ (pNat Q /\ pNat R)) /\ N = pAdd (pMul u100000000 Q) R -> paLT Q u100000000"
+			(split '(La1i em) 'anr `(sylc absurd
+				(Lsyl lwdNotLow (iand (iand (iand ,(pth (up 1) 'anl 'anl 'anl) ,(pth (up 1) 'anl 'anr 'anl)) ,(pth (up 1) 'anl 'anr 'anr)) (iand ,(snd (up 1)) anr)))
+				,(pth (up 1) 'anl 'anl 'anr))))
+		(theorem F lwdPlaceOne () "u10 = lz_digitPlace u1" (named 'lsdRoom1))
+		(theorem F lwdRoom1 () "(Tb0 (Tb0 (Tb0 (Tb1 u1)))) = pMul u8 (ms u2)" (proof (by lia)))
+		(theorem F lwdRoom () "(Tb0 (Tb0 (Tb0 (Tb1 u1)))) = lz_room u2" (named 'lwdRoom1))
+		(theorem F lwdTwo () "ms u1 = u2" (proof (by lia)))
+		(theorem F lwdOneBase () "pMul (ms mz) u100000000 = u100000000" (proof (by lia)))
+		(theorem F lwdWeight () "lz_weight u1 = u100000000"
+			(named `(Teqtr (ax_mp Tb10 lzWeightC) (Teqtr (ax_mp ,(bkM-nat 0) lzWeightNext) (Teqtr (Tmuleq1 lzWeightNone) lwdOneBase)))))
+		(theorem F lwdSum1 ((N Q R class)) #"(pNat Q /\ pNat R) /\ N = pAdd (pMul u100000000 Q) R -> pAdd R (pMul Q u100000000) = N" (proof (by lia :cert ((0 -1)))))
+		(theorem F lwdSumC ((Q R W B class)) "W = B -> pAdd R (pMul Q W) = pAdd R (pMul Q B)" (proof (by congr)))
+		(theorem F lwdDigits ((D G N Q R class)) #"((pNat Q /\ pNat R) /\ N = pAdd (pMul u100000000 Q) R) /\ (lz_digitAt D mz R /\ (lz_digitAt G u1 Q /\ lz_digitsBut D G u1)) -> lz_digits G u2 N"
+			`(mpbid (Lsyl ldsC (iand (La1i lwdTwo) (mEqTrd (La1i (ax_mp lwdWeight lwdSumC)) (Lsyl lwdSum1 anl))))
+				(Lsyl ldsKept (iand (Lsyl lsdOnlyDigit ,(fst 'anr)) (iand ,(pth 'anr 'anr 'anr) ,(pth 'anr 'anr 'anl))))))
+		(theorem F lwdBit ((S class)) #"pNat S /\ paLT S u2 -> paLT S word_mod64" (proof (by lia :cert ((0 1)))))
+		(theorem F lwdWord ((R class)) #"pNat R /\ paLT R u100000000 -> paLT R word_mod64" (proof (by lia :cert ((0 1)))))
+
+		# -- `made-wide`
+
+		(define at-end "(lm_rt (lm_one V) E)")
+		(define made-given (str #"(((lz_hasRuntime P /\ lz_stops U I T P Y C L " at-end #") /\ (lz_world U Y C L H M Z /\ lz_cont Y C H K E)) /\ lz_lifted V X) /\ lz_madeAt H J u2 d0 O"))
+		(define (given . path) (apply part-of (cons up path)))
+		(define k70 (body-of 70))
+		# the write K of the digit that HERE says to be the number I, whose place is PLACE, at depth D; GO is 1 deeper than OFF
+		(define (put-one names k d env object-is place counting i word go)
+			(let*
+				((addr (cadr (cddr (cadr k)))) (env2 (made-env env 1 object-is)) (there (here-at addr (λ (d) `(mpbid (La1i (ax_mp ,place lzWordValueIs)) ,((seen env addr) d))))) (off (+ d 1)))
+				(uses names (write-digit (car names) (cadr names) k d (cons there env2) counting (λ (_) `(La1i (iani ,(bkM-nat i) ,(bkM-lt i 2)))) word)
+					(run-do k (fst 'anr) `(skr_sets ,(go (after 1 k) (shifted env off)))))))
+		(define made-names '(o n v s q t r e i e2 i2 k9 t9 r9 m9 w9))
+		(theorem F lzMadeWide ((U I T P Y C L H J M Z K E V X O class) (d0 set) (bound g o n v s q t r e i e2 i2 k9 t9 r9 m9 w9 set)
+				(hO #"xSet O") (hK #"xSet K") (hZ #"xSet Z") (hV #"xSet V") (hE #"xSet E"))
+			(str made-given " -> lz_goes U I T P Y C L J M " (env-of (any "O") (word "X") (any "K") (any "Z")) " lzb_70 " at-end)
+			(let*
+				((nat-x (λ (d) `(Lsyl lwdLiftedNat ,((given 'anl 'anr) d)))) (is-o (λ (d) (fst (at d 2)))) (r (λ path (λ (d) (apply pth (cons (at d 3) path))))) (cut-of (λ (d) (at d 4)))
+					(nat-n (r 'anl 'anl 'anl 'anl)) (low-n (r 'anl 'anl 'anl 'anr)) (nat-v (r 'anl 'anl 'anr 'anl)) (low-v (r 'anl 'anl 'anr 'anr)) (bit (r 'anl 'anr 'anl)) (nat-s (part-of bit 'anl))
+					(nat-q (r 'anl 'anr 'anr 'anl)) (low-q (r 'anl 'anr 'anr 'anr)) (nat-t (λ (d) `(Lsyl indNatCv ,(pth (cut-of d) 'anl 'anl)))) (nat-r (λ (d) `(Lsyl indNatCv ,(pth (cut-of d) 'anl 'anr))))
+					(is-n (λ (d) (snd (cut-of d)))) (low-r (λ (d) (snd (is-n d)))) (two (λ (d) `(iand ,(nat-t d) ,(nat-r d))))
+					(low-t (λ (d) `(Lsyl lwdHigh (iand (iand (iand ,(nat-n d) ,(low-n d)) ,(two d)) ,(fst (is-n d))))))
+					(late (λ (f n) (λ (d) (f (+ d n))))))
+				`(!! iald g (skr_sets ,(uses '(o) `(Lsyl (!! ldlMadeE o) ,((given 'anr) 1)) (uses '(n v s q) `(Lsyl (!! lwdSome k9 t9 n v s q r9 m9 w9) ,((given 'anl 'anr) 2))
+					(uses '(r t) `(Lsyl (!! lz_cutSome t r) (iand ,(nat-n 3) (La1i (iani ,(bkM-nat (expt 2 32)) ,(bkM-lt 0 (expt 2 32))))))
+						((const 64 (expt 2 30)) k70 4 (env0 (λ (d) (list (object 'hO) (word-at nat-x d) (object 'hK) (object 'hZ)))) (λ (env)
+							((difference nat-x (lit (expt 2 30)) nat-v low-v (r 'anr 'anl 'anr)) (after 1 k70) 4 env (λ (env)
+								((shr nat-v nat-s (λ (d) `(Lsyl lwdBit ,(bit d))) (r 'anr 'anr 'anl 'anl)) (after 2 k70) 4 env (λ (env) ((const 64 0) (after 3 k70) 4 env (λ (env)
+									((difference (lit 0) nat-s nat-q low-q (r 'anr 'anr 'anl 'anr)) (after 4 k70) 4 env (λ (env)
+										((xor64 nat-v nat-q nat-n low-n (r 'anr 'anr 'anr)) (after 5 k70) 4 env (λ (env)
+											((const 64 8) (after 6 k70) 4 env (λ (env) ((const 64 mask) (after 7 k70) 4 env (λ (env)
+												((and64 nat-n (lit mask) nat-r (λ (d) `(Lsyl lwdWord (iand ,(nat-r d) ,(low-r d)))) (λ (d) `(Lsyl lz_maskAnd (iand ,(two d) ,(is-n d))))) (after 8 k70) 4 env (λ (env)
+													(put-one '(e i) (after 9 k70) 4 env is-o 'lzPlaceZero (λ (d) (snd (at d 2))) 0 (λ (d) `(iand ,(nat-r d) ,(low-r d))) (λ (k env)
+														((const 64 16) k 1 env (λ (env)
+															((shr (late nat-n 5) (late nat-t 5) (λ (d) `(Lsyl lwdWord (iand ,(nat-t (+ d 5)) ,(low-t (+ d 5)))))
+																	(λ (d) (let ((d (+ d 5))) `(Lsyl lz_cutDiv (iand (iand ,(nat (expt 2 32)) (iand ,(nat-t d) ,(pth (cut-of d) 'anl 'anr))) ,(is-n d)))))) (after 1 k) 1 env (λ (env)
+																(put-one '(e2 i2) (after 2 k) 1 env (late is-o 5) 'lwdPlaceOne (λ (d) (fst (snd (at (+ d 5) 5)))) 1 (λ (d) `(iand ,(nat-t (+ d 5)) ,(low-t (+ d 5)))) (λ (k env)
+																	((const 64 2) k 1 env (λ (env)
+																		(let* ((names (caddr (after 1 k))) (d 8) (first (snd (at d 5))) (last (snd (at d 7))) (runs ((given 'anl 'anl 'anl) d)))
+																			(run-to 71 (map num names) (map (λ (x) ((seen env x) 1)) names)
+																				(list (object 'hO) (word-at (lit 2) d) (word-at nat-s d) (object 'hK) (object 'hZ)) (fst runs)
+																				(all-of '(g) `(Lsyl (!! ldlEndsAt i2 e2) (iand
+																					(Lsyl (lz_toTrim hV hE hK hZ hO) (iand (iand ,runs (iand ,((given 'anl 'anl 'anr) d) ,((r 'anr 'anl 'anl) d))) (La1i (iani ,(ne 2 0) ,(bkM-lt 2 (expt 2 32))))))
+																					(iand (Lsyl (!! ldlMadeI o) ,(ex '(o) `(iand ,(is-o d) ,(fst last))))
+																						(Lsyl lwdDigits (iand (iand ,(two d) ,(fst (is-n d))) (iand ,(pth first 'anr 'anl) ,(snd last)))))))))))))))))))))))))))))))))))))))))))))
+
+		# -- `wide`
+
+		(define goal (statement "lz_lifted V X" "u40" "X" (number-text 69)))
+		(theorem F lzToWide ((U I T P Y C L H M G N A B X K Z V E class) (bound g f j d0 o n v s q t r e i e2 i2 k9 t9 r9 m9 w9 set) (hN #"xSet N") (hA #"xSet A") (hB #"xSet B")
+				(hK #"xSet K") (hZ #"xSet Z") (hV #"xSet V") (hE #"xSet E")) goal
+			(let* ((vals (λ (d) (list (word-at (λ (d) `(Lsyl lwdLiftedNat ,(condition d))) d) (object 'hK) (object 'hZ)))) (k69 (body-of 69)))
+				`(!! iald g (skr_sets ,(run-to 69 '(hN hA hB) (names 1) (vals 1) (fst (runtime 1))
+					((const 64 0) k69 1 (env0 vals) (λ (env) ((const 64 24) (after 1 k69) 1 env (λ (env)
+						(run-make 'f 'j (after 2 k69) (known-at env 1) (num 0) (num 24) (vals 1) (set-of-body (body-of 70)) (has 70 (fst (runtime 1))) (has 1 (fst (runtime 1)))
+							(all-of '(g) `(Lsyl lz_stopsAt ,(snd (runtime 1))))
+							(uses '(d0) `(Lsyl (!! lnwE d0) (Lsyl lz_newDigitsMade (iand (iand (Lsyl anl (Lsyl lzWorldE ,(fst (state 2)))) anr) (La1i (iani ,(bkM-nat 2) lwdRoom)))))
+								(all-of '(g) `(Lsyl (!! lzMadeWide g ,@made-names (xSetP ,(num 1) ,V) hK hZ hV hE)
+									(iand (iand (iand ,(runtime 3) ,(state 3)) ,(condition 3)) ,(fst 'anr)))))))))))))))
+		(theorem F pub lz_toWide ((U I T P Y C L H M G N A B X K Z V E class) (hN #"xSet N") (hA #"xSet A") (hB #"xSet B")
+				(hK #"xSet K") (hZ #"xSet Z") (hV #"xSet V") (hE #"xSet E")) goal
+			(with-dummies (a1 a2 a3 a4 a5 a6 a7 a8 a9 c1 c2 c3 c4 c5 c6 c7 c8 c9 f1 f2) '(lzToWide hN hA hB hK hZ hV hE)))
+))

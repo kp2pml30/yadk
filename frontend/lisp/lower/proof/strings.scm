@@ -16,13 +16,18 @@
 		(only (frontend lisp source fine) add-theorem)
 		(prefix (only (frontend lisp lower proof totals) F) frontend/lisp/lower/proof/totals:)
 		(prefix (only (frontend lisp lower proof bitsasked) F) frontend/lisp/lower/proof/bitsasked:)
-		(prefix (only (frontend lisp lower proof sumset) F) frontend/lisp/lower/proof/sumset:))
-	(export F string-ops object word-at env0 part-of ready state fact nat-of is-or-not)
+		(prefix (only (frontend lisp lower proof sumset) F) frontend/lisp/lower/proof/sumset:)
+		(only (frontend lisp lower proof products) strings-goal)
+		(prefix (only (frontend lisp lower proof products) F) frontend/lisp/lower/proof/products:)
+		(prefix (only (frontend lisp lower proof quotients) F) frontend/lisp/lower/proof/quotients:))
+	(export F digit-ops string-ops object word-at env0 part-of ready state fact nat-of is-or-not)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/strings"))
 		(import-unit F frontend/lisp/lower/proof/totals:F)
 		(import-unit F frontend/lisp/lower/proof/bitsasked:F)
 		(import-unit F frontend/lisp/lower/proof/sumset:F)
+		(import-unit F frontend/lisp/lower/proof/products:F)
+		(import-unit F frontend/lisp/lower/proof/quotients:F)
 		(define V 'xSetS)
 		(define (object h) (cons ANY `(La1i ,h)))
 		(define (word-at nat d) (cons BV64 `(Lsyl abpD_natSet ,(nat d))))
@@ -33,18 +38,13 @@
 		(define state (part-of up 'anr 'anl))
 		(define (fact . path) (apply part-of (append (list up 'anr 'anr) path)))
 
-		(theorem F lzSignIsBit ((X N P class)) "lz_signs X N P -> lz_bit P" (split 'Lid '(orld (Lsyl anl anr)) '(orrd (Lsyl anl anr))))
 		(theorem F lzAddNoBits ((i set)) (str "i = " (number-text 6) " -> ~ paLT " (number-text 27) " i") (proof (by lia :cert ((0 1)))))
 		(theorem F lzSubNoBits ((i set)) (str "i = " (number-text 7) " -> ~ paLT " (number-text 27) " i") (proof (by lia :cert ((0 1)))))
 
-		(define env84 (env-of (word "i") (any "A") (word "N") (word "F") (any "B") (word "J") (word "Q") (any "K") (any "Z")))
 		(define sum-ops #"(i = lp_add \/ i = lp_sub)")
 		(define bit-ops #"((i = lp_band \/ i = lp_bior) \/ i = lp_bxor)")
-		(define string-ops (str "(" sum-ops #" \/ " bit-ops ")"))
-		(define facts (str #"(((lz_hasOctets H A p /\ lz_hasOctets H B q) /\ ((lz_digits p N NA /\ lz_digits q J NB) /\ ((paLT N u8000000 /\ paLT J u8000000) /\ (paLT mz N /\ paLT mz J)))) /\ "
-			#"(lz_signs V1 NA F /\ lz_signs V2 NB Q)) /\ "))
-		(define (goal ops) (str"((lz_ready U I T P Y C L W /\\ lz_asks W S E (lz_sums i V1 V2)) /\\ ((lz_world U Y C L H M Z /\\ lz_cont Y C H K E) /\\ (" facts ops "))) -> "
-			"lz_goes U I T P Y C L H M " env84 " lzb_84 S"))
+		(define digit-ops (str "((" sum-ops #" \/ i = lp_mul) \/ (i = lp_quotient \/ i = lp_remainder))"))
+		(define string-ops (str "(" digit-ops #" \/ " bit-ops ")"))
 		(define octets (fact 'anl 'anl 'anl))
 		(define numbers (fact 'anl 'anl 'anr))
 		(define signs (fact 'anl 'anr))
@@ -93,8 +93,8 @@
 									((xor64 nat-q (lit 1) (nat-bit bit) (λ (d) `(Lsyl lzBitWide ,(bit d))) (λ (d) `(Lsyl lz_differsXor ,(differs d)))) (after 1 k3) 4 env (λ (env)
 										(to-sum (after 2 k3) 4 env V bit 1 (arith-by (at 4 2) `(Lsyl lz_totalSub (iand (iand ,(signed 4) ,(differs 4)) ,(at 4 4))))))))))))))))))))))))))))
 		(theorem F lzToStrings ((U I T P Y C L H M A B N J F Q E K Z NA NB W S V1 V2 class) (p q i set) (bound g x r set)
-				(hA #"xSet A") (hB #"xSet B") (hF #"xSet F") (hQ #"xSet Q") (hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z")) (goal sum-ops)
-			`(!! iald g (skr_sets ,(split ((fact 'anr) 1) add subtract))))
+				(hA #"xSet A") (hB #"xSet B") (hF #"xSet F") (hQ #"xSet Q") (hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z")) (strings-goal sum-ops)
+			`(!! iald g (skr_sets ,(split ((fact 'anr 'anr) 1) add subtract))))
 
 		# -- The bit ops
 
@@ -121,11 +121,11 @@
 						(add-theorem u (string->symbol (str "lzToBits" n))
 							'((U I T P Y C L H M A B N J F Q E K Z NA NB W S V1 V2 class) (p q i set) (bound g x s t set)
 								(hA #"xSet A") (hB #"xSet B") (hF #"xSet F") (hQ #"xSet Q") (hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z"))
-							(goal (str "i = " (cadr op)))
+							(strings-goal (str "i = " (cadr op)))
 							(let*
 								((env (env0 (vals n))) (k (then (after 2 k84))) (ns (caddr k)) (is-op (λ (d) (foldr (λ (side p) `(,side ,p)) (at d 2) (caddr op))))
 									(in `(iand ,(ready 3) ,(sums-in V `(orrd ,(at 3 3))))))
-								`(!! iald g (skr_sets ,(note ((fact 'anr) 1)
+								`(!! iald g (skr_sets ,(note ((fact 'anr 'anr) 1)
 									(uses '(x) `(Lsyl (!! lzBitsSome x s t) (iand ,(signed 2) ,(is-op 2)))
 										((const 64 27) k84 3 env (λ (env) ((below 1 (lit 27) (nat-of n) (λ (d) `(Lsyl ,past ,(at d 2)))) (after 1 k84) 3 env (λ (env)
 											(branch (after 2 k84) 3 env 1
@@ -137,14 +137,16 @@
 				F '((28 "lp_band" (orld orld)) (29 "lp_bior" (orld orrd)) (30 "lp_bxor" (orrd)))))
 
 		(theorem F lzToAll ((U I T P Y C L H M A B N J F Q E K Z NA NB W S V1 V2 class) (p q i set) (bound g x r s t set)
-				(hA #"xSet A") (hB #"xSet B") (hF #"xSet F") (hQ #"xSet Q") (hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z")) (goal string-ops)
+				(hA #"xSet A") (hB #"xSet B") (hJ #"xSet J") (hF #"xSet F") (hQ #"xSet Q") (hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z")) (strings-goal string-ops)
 			(let*
-				((g (λ (d . path) (apply pth (cons (up d) path)))) (hyps '(hA hB hF hQ hS hE hK hZ))
-					(by (λ (thm names d) `(Lsyl (!! ,thm ,@names ,@hyps) (iand ,(g d 'anl) (iand ,(g d 'anr 'anl) (iand ,(g d 'anr 'anr 'anl) anr))))))
-					(bits (λ (thm d) (by thm '(g x s t) d))))
-				(split (pth 'anr 'anr 'anr) (by 'lzToStrings '(g x r) 1)
+				((g (λ (d . path) (apply pth (cons (up d) path)))) (with (λ (d) `(iand ,(g d 'anl) (iand ,(g d 'anr 'anl) (iand ,(g d 'anr 'anr 'anl) (iand ,(g d 'anr 'anr 'anr 'anl) anr))))))
+					(by (λ (thm names d) `(Lsyl (!! ,thm ,@names hA hB hF hQ hS hE hK hZ) ,(with d)))) (bits (λ (thm d) (by thm '(g x s t) d))))
+				(split (pth 'anr 'anr 'anr 'anr)
+					(split 'anr
+						(split 'anr (by 'lzToStrings '(g x r) 3) `(Lsyl (lz_stringsTimes hA hB hJ hF hQ hS hE hK hZ) ,(with 3)))
+						`(Lsyl (lz_stringsDivide hA hB hJ hF hQ hS hE hK hZ) ,(with 2)))
 					(split 'anr (split 'anr (bits 'lzToBits28 3) (bits 'lzToBits29 3)) (bits 'lzToBits30 2)))))
 		(theorem F pub lz_toStrings ((U I T P Y C L H M A B N J F Q E K Z NA NB W S V1 V2 class) (p q i set)
-				(hA #"xSet A") (hB #"xSet B") (hF #"xSet F") (hQ #"xSet Q") (hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z")) (goal string-ops)
-			(named '(!! lzToAll q1 q2 q3 q4 q5 hA hB hF hQ hS hE hK hZ)))
+				(hA #"xSet A") (hB #"xSet B") (hJ #"xSet J") (hF #"xSet F") (hQ #"xSet Q") (hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z")) (strings-goal string-ops)
+			(named '(!! lzToAll q1 q2 q3 q4 q5 hA hB hJ hF hQ hS hE hK hZ)))
 ))

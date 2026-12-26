@@ -1,0 +1,21 @@
+import "digitcmp.mm0";
+import "totals.mm0";
+import "numbers.mm0";
+import "bigwide.mm0";
+--| `A` says whether the integer with the number `N` and the sign `P` is below the one of `M` and `Q`
+def lz_lessBy (N P M Q: class) (A: wff): wff = $ ((P = u1 /\ Q = mz) /\ A \/ (P = mz /\ Q = u1) /\ ~ A) \/
+  ((P = mz /\ Q = mz) /\ (A <-> paLT N M) \/ (P = u1 /\ Q = u1) /\ (A <-> paLT M N)) $;
+theorem lz_lessBig (N P M Q X Y V: class) (A: wff): $ ((pNat N /\ pNat M) /\ (lz_signs X N P /\ lz_signs Y M Q)) /\ (lp_says V A /\ lz_lessBy N P M Q A) ->
+  lp_arith lp_less X Y V $;
+theorem lz_lessUnder (N P M Q: class): $ ((lz_bit P /\ lz_bit Q) /\ (pNat N /\ pNat M)) /\ paLT N M -> lz_lessBy N P M Q (Q = mz) $;
+theorem lz_lessOver (N P M Q: class): $ ((lz_bit P /\ lz_bit Q) /\ (pNat N /\ pNat M)) /\ paLT M N -> lz_lessBy N P M Q (P = u1) $;
+theorem lz_lessSigns (N P M Q: class): $ (lz_bit P /\ lz_bit Q) /\ ~ P = Q -> lz_lessBy N P M Q (P = u1) $;
+theorem lz_lessPlus (N P M Q: class): $ (P = Q /\ lz_bit P) /\ ~ P = u1 -> lz_lessBy N P M Q (paLT N M) $;
+theorem lz_lessMinus (N P M Q: class): $ P = Q /\ P = u1 -> lz_lessBy N P M Q (paLT M N) $;
+theorem lz_equalInts (X Y V: class): $ (lp_isInt X /\ lp_isInt Y) /\ lp_says V (X = Y) -> lp_arith lp_equal X Y V $;
+--| An integer has 1 word, whose digits and sign say which one it is
+theorem lz_smallParts (V W: class) {n p: set}: $ lz_number V W -> E. n E. p (((pNat n /\ paLT n u20000000) /\ lz_bit p) /\ lz_signs V n p) $;
+theorem lz_smallNotWide (H B X Y V W: class): $ lz_number X V /\ lz_wide H B Y W -> ~ X = Y $;
+theorem lz_wideNotSame (H G A B X Y V W: class): $ (lz_wide H A X V /\ lz_wide G B Y W) /\ ~ V = W -> ~ X = Y $;
+theorem lz_wideSame (N P M Q B C X Y V W: class): $ (((pNat N /\ paLT N u8000000) /\ (lz_signs X B P /\ V = lz_isWide N P)) /\
+    ((pNat M /\ paLT M u8000000) /\ (lz_signs Y C Q /\ W = lz_isWide M Q))) /\ ((pNat B /\ pNat C) /\ V = W) -> (N = M /\ P = Q) /\ (X = Y <-> B = C) $;

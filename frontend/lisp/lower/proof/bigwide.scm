@@ -10,11 +10,11 @@
 		(only (frontend lisp lower proof answers) run-to)
 		(only (frontend lisp lower proof lets) const below equal64 branch after seen else-of lit given)
 		(only (frontend lisp lower proof digitloop) env-of any word)
-		(only (frontend lisp lower proof strings) object word-at env0 part-of ready state fact nat-of is-or-not)
+		(only (frontend lisp lower proof strings) digit-ops object word-at env0 part-of ready state fact nat-of is-or-not)
 		(only (frontend lisp lower proof wideword) count-of sign-of)
 		(prefix (only (frontend lisp lower proof strings) F) frontend/lisp/lower/proof/strings:)
 		(prefix (only (frontend lisp lower proof wideword) F) frontend/lisp/lower/proof/wideword:))
-	(export F past-tests)
+	(export F past-tests each-op tight-of)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/bigwide"))
 		(import-unit F frontend/lisp/lower/proof/strings:F)
@@ -29,6 +29,19 @@
 			`(Lsyl sklPos (iand anl (mtd (La1i (! smMsNe m)) (exp (mEqTrd (opsSym anr) ,(snd 'anl)))))))
 		(theorem F lzAddUnder ((i set)) (str "i = " (number-text 6) " -> ~ paLT " (number-text 25) " i") (proof (by lia :cert ((0 1)))))
 		(theorem F lzSubUnder ((i set)) (str "i = " (number-text 7) " -> ~ paLT " (number-text 25) " i") (proof (by lia :cert ((0 1)))))
+		(theorem F lzMulUnder ((i set)) (str "i = " (number-text 8) " -> ~ paLT " (number-text 25) " i") (proof (by lia :cert ((0 1)))))
+		(theorem F lzQuoUnder ((i set)) (str "i = " (number-text 9) " -> ~ paLT " (number-text 25) " i") (proof (by lia :cert ((0 1)))))
+		(theorem F lzRemUnder ((i set)) (str "i = " (number-text 10) " -> ~ paLT " (number-text 25) " i") (proof (by lia :cert ((0 1)))))
+		# (SIDE NUMBER LEMMA) for each of `digit-ops`, with the op in the context
+		(define (each-op side)
+			`(Lmpd ,((fact 'anr) 1) (eord
+				(eord (eord (exp ,(side 6 'lzAddUnder)) (exp ,(side 7 'lzSubUnder))) (exp ,(side 8 'lzMulUnder)))
+				(eord (exp ,(side 9 'lzQuoUnder)) (exp ,(side 10 'lzRemUnder))))))
+		(theorem F lguCounts ((D N X class)) #"lz_digits D N X -> pNat N /\ pNat X" '(iand (Lsyl anl lz_digitsNat) (Lsyl anl (Lsyl anr lz_digitsNat))))
+		(theorem F lzWideTight ((N B class) (m set)) #"((pNat N /\ pNat B) /\ N = ms m) /\ ~ paLT B (lz_weight m) -> lz_tight N B"
+			(let ((is-n '(Lsyl anr anl)))
+				`(Lsyl lmgTight2 (mpbird (noteqd (Lsyl ordLtCongR (mEqTrd (Lsyl lqoWeightC ,is-n) (Lsyl lzWeightNext (Lsyl lzPredNat (mpbid (Lsyl bNatCong ,is-n) ,(pth 'anl 'anl 'anl)))))))
+					(Lsyl lz_timesKeep (iand (iand (iand ,(pth 'anl 'anl 'anr) (La1i lzWeightNat)) (La1i lzBaseNat)) anr))))))
 
 		# the tests on i, which is KNOWN and has no bits by LOW, from the block K on to the one for 2 numbers
 		(define (past-tests known low k d env go)
@@ -40,7 +53,7 @@
 					(branch (after 2 k) d env 0 (go (else-of (after 2 k)) env)))))))))))
 
 		(define env76 (env-of (word "i") (any "A") (any "B") (word "D1") (word "D2") (any "K") (any "Z")))
-		(define goal (str (given "(lz_sums i V1 V2)" #"(lz_wide H A V1 D1 /\ lz_wide H B V2 D2) /\ (i = lp_add \/ i = lp_sub)")
+		(define goal (str (given "(lz_sums i V1 V2)" (str #"(lz_wide H A V1 D1 /\ lz_wide H B V2 D2) /\ " digit-ops))
 			" -> lz_goes U I T P Y C L H M " env76 " lzb_76 S"))
 		(define (nat-w side) (λ (d) `(Lsyl lz_wordNat (Lsyl lzWideWord ,((fact 'anl side) d)))))
 		(define (row e) (λ (d) (at d e)))
@@ -49,6 +62,9 @@
 		(define (nat-p e) (λ (d) `(Lsyl anl (Lsyl lzTrimSign ,((part-of (row e) 'anl 'anr 'anr) d)))))
 		(define (over e) (λ (d) `(Lsyl lzWideOver (iand (iand ,((nat-n e) d) ,((nat-p e) d)) ,((part-of (row e) 'anr 'anl 'anr) d)))))
 		(define (positive e d) `(Lsyl lzWidePos (iand ,((nat-n e) d) ,((part-of (row e) 'anr 'anr 'anr 'anl) d))))
+		# from the row of `lzWideParts` that ROW gives
+		(define (tight-of row d)
+			`(Lsyl lzWideTight (iand (iand (Lsyl lguCounts ,((part-of row 'anl 'anr 'anl) d)) ,((part-of row 'anr 'anr 'anr 'anl) d)) ,((part-of row 'anr 'anr 'anr 'anr) d))))
 		(define heap (expt 2 31))
 		(define (side known low)
 			(let*
@@ -56,7 +72,7 @@
 					(both (λ (path) `(iand ,((apply part-of (cons (row 3) path)) 4) ,((apply part-of (cons (row 4) path)) 4))))
 					(given `(iand ,(ready 4) (iand ,(state 4) (iand
 						(iand (iand ,(both '(anl anl anl)) (iand ,(both '(anl anr anl)) (iand ,(both '(anr anl anl)) (iand ,(positive 3 4) ,(positive 4 4))))) ,(both '(anl anr anr)))
-						(orld ,((fact 'anr) 4)))))))
+						(iand (iand ,(tight-of (row 3) 4) ,(tight-of (row 4) 4)) (orld ,((fact 'anr) 4))))))))
 				(uses '(n m b p d) `(Lsyl (!! lzWideParts n m b p d) ,((fact 'anl 'anl) 2)) (uses '(n1 m1 b1 p1 d1) `(Lsyl (!! lzWideParts n1 m1 b1 p1 d1) ,((fact 'anl 'anr) 3))
 					(past-tests known low (body-of 76) 4 env (λ (k env)
 						((const 64 heap) k 4 env (λ (env) ((below 0 (nat-w 'anl) (lit heap) (over 3)) (after 1 k) 4 env (λ (env) (branch (after 2 k) 4 env 0
@@ -69,10 +85,10 @@
 													(run-to 84 (map num ns) (map (λ (n) ((seen env n) 4)) ns)
 														(list (word-at (nat-of known) 4) (object 'hA) (word-at (nat-n 3) 4) (word-at (nat-p 3) 4) (object 'hB) (word-at (nat-n 4) 4) (word-at (nat-p 4) 4) (object 'hK) (object 'hZ))
 														`(Lsyl anr (Lsyl lz_readyHas ,(fst (ready 4))))
-														(all-of '(g) `(Lsyl (lz_toStrings hA hB ,V ,V hS hE hK hZ) ,given))))))))))))))))))))))))))))
+														(all-of '(g) `(Lsyl (lz_toStrings hA hB ,V ,V ,V hS hE hK hZ) ,given))))))))))))))))))))))))))))
 		(theorem F lzBigWide ((U I T P Y C L H M A B D1 D2 E K Z W S V1 V2 class) (i set) (bound g n m b p d n1 m1 b1 p1 d1 set)
 				(hA #"xSet A") (hB #"xSet B") (hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z")) goal
-			`(!! iald g (skr_sets ,(split ((fact 'anr) 1) (side 6 'lzAddUnder) (side 7 'lzSubUnder)))))
+			`(!! iald g (skr_sets ,(each-op side))))
 		(theorem F pub lz_bigWide ((U I T P Y C L H M A B D1 D2 E K Z W S V1 V2 class) (i set)
 				(hA #"xSet A") (hB #"xSet B") (hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z")) goal
 			(with-dummies (x1 x2 x3 x4 x5 x6 x7 x8 x9 y1 y2) '(lzBigWide hA hB hS hE hK hZ)))

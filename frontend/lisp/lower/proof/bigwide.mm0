@@ -1,9 +1,9 @@
 import "strings.mm0";
 import "wideword.mm0";
---| The block `big` for `+` and `-` of 2 integers in objects
+--| The block `big` for the sums, `*` and the divisions of 2 integers in objects
 theorem lz_bigWide (U I T P Y C L H M A B D1 D2 E K Z W S V1 V2: class) (i: set) (hA: $ xSet A $) (hB: $ xSet B $)
   (hS: $ xSet S $) (hE: $ xSet E $) (hK: $ xSet K $) (hZ: $ xSet Z $):
   $ (lz_ready U I T P Y C L W /\ lz_asks W S E (lz_sums i V1 V2)) /\ ((lz_world U Y C L H M Z /\ lz_cont Y C H K E) /\
-      ((lz_wide H A V1 D1 /\ lz_wide H B V2 D2) /\ (i = lp_add \/ i = lp_sub))) ->
+      ((lz_wide H A V1 D1 /\ lz_wide H B V2 D2) /\ (((i = lp_add \/ i = lp_sub) \/ i = lp_mul) \/ (i = lp_quotient \/ i = lp_remainder)))) ->
     lz_goes U I T P Y C L H M (sxd_from1 (sxd_cons (pr (yb_bv u40) i) (sxd_cons (pr yo_any A) (sxd_cons (pr yo_any B) (sxd_cons (pr (yb_bv u40) D1)
       (sxd_cons (pr (yb_bv u40) D2) (sxd_cons (pr yo_any K) (sxd_cons (pr yo_any Z) mz)))))))) lzb_76 S $;

@@ -1,0 +1,11 @@
+import "digitbits.mm0";
+import "cuts.mm0";
+--| `R` has the bits of `X` and `Y`
+def lz_orOf (R X Y: class) (.i: set): wff = $ A. i (finiteNat i -> (yb_bit R i <-> yb_bit X i \/ yb_bit Y i)) $;
+theorem lz_orSome (X Y: class) {r: set}: $ pNat X /\ pNat Y -> E. r (finiteNat r /\ lz_orOf r X Y) $;
+theorem lz_orIs (R X Y: class): $ lz_orOf R X Y -> abp_isOr u40 X Y R $;
+theorem lz_orWord (R X Y: class): $ (pNat R /\ (pNat X /\ pNat Y)) /\ lz_orOf R X Y -> (paLT R word_mod64 <-> paLT X word_mod64 /\ paLT Y word_mod64) $;
+theorem lz_orSmall (R X Y: class): $ (pNat R /\ (pNat X /\ pNat Y)) /\ lz_orOf R X Y -> (paLT R u80000000 <-> paLT X u80000000 /\ paLT Y u80000000) $;
+--| By the last bits: `R` is even just where both numbers are
+theorem lz_orEven (R X Y P Q S A B C: class): $ (((pNat P /\ pNat A) /\ lz_cut R u2 P A) /\ (((pNat Q /\ pNat B) /\ lz_cut X u2 Q B) /\
+  ((pNat S /\ pNat C) /\ lz_cut Y u2 S C))) /\ lz_orOf R X Y -> (A = mz <-> B = mz /\ C = mz) $;

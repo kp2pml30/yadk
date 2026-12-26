@@ -1,0 +1,13 @@
+import "rests.mm0";
+import "sums.mm0";
+import "signed.mm0";
+import "multiplied.mm0";
+import "digitturn.mm0";
+--| The octets `D` have the digits of `E` less 1, up to digit `I`; `C` is 0 where 1 is still to be taken from the rest, which is as it was
+def lz_lessened (E D I C: class) (.s .v: set): wff = $ E. s E. v ((lz_digits E I s /\ lz_digits D I v) /\
+  (ms (pAdd v (pMul C (lz_weight I))) = pAdd s (lz_weight I) /\ lz_digitsFrom E D I)) $;
+--| The block `signed`: an object with the digits of the number `R` becomes the integer `R` or `-R`, as the sign `G` has it, which the program
+--| gives to `return`, or it gives up
+theorem lz_toSigned (U I T P Y C L H M X E A Z R G O N: class) (hX: $ xSet X $) (hE: $ xSet E $) (hA: $ xSet A $) (hZ: $ xSet Z $) (hO: $ xSet O $):
+  $ ((lz_hasRuntime P /\ lz_stops U I T P Y C L (lm_rt (lm_one X) E)) /\ ((lz_world U Y C L H M Z /\ lz_cont Y C H A E) /\ lz_signed G X R)) /\
+      (~ N = mz /\ paLT N u100000000) -> lz_signsTo U I T P Y C L H M (lm_rt (lm_one X) E) O A Z N G R $;
