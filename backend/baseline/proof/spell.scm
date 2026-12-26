@@ -178,6 +178,21 @@
 					(end (spell (car one) `(mpbid ,(congr 'congr_blo_tail same `(Lsyl blo_nextAt (iand ,nO ,nI)) same same) ,(tail-of (on 'anr 'anr) 5)) 5 (list (op-is num)) (nat-of nN))))
 				(moved (fst (quad `(Lsyl blo_ended (iand ,(car end) ,(snd start))) nN (cdr end) 4)) `(Lsyl blo_past2 ,nI))))
 
+		# the same up to the number, with any instruction F in place of it
+		(theorem F blo_step1 ((I class)) "pNat I -> ms I = pAdd I u1" (proof (by lia)))
+		(theorem F blo_step2 ((I class)) "pNat I -> ms (ms I) = pAdd I u2" (proof (by lia)))
+		(theorem F blo_step3 ((I class)) "pNat I -> ms (ms (ms I)) = pAdd I (Tb1 u1)" (proof (by lia)))
+		(define (does-head text conds lows k) (str "(blo_to V M O I H E " text #" L T /\ " conds #") /\ " lows " -> blo_to V M O (pAdd I " (number-text k) ") H E (sx_Cons F J) L T"))
+		(define (head-end end start k nats) (moved `(Lsyl blo_ended (iand ,(car end) ,(snd start))) `(Lsyl ,(string->symbol (str "blo_step" (number->string k))) ,nats)))
+		(theorem F blo_doLowHead ((V M O I H E R F J L T class)) (does-head "(bl_low R F J)" (str #"(abl_num R /\ " below8 ")") (low-text here 1 (nest op-text "mz")) 1)
+			(let* ((num (on 'anl 'anr 'anl)) (start `(Lsyl blo_start ,(for-text to `(Lsyl blo_rawC (Lsyl ws_ifT ,(on 'anl 'anr 'anr)))))))
+				(head-end (spell (fst start) (tail-of 'anr 1) 1 (list (op-is num)) zero) start 1 nI)))
+		(theorem F blo_doLowHighHead ((V M O I H E R F J L T class))
+			(does-head "(bl_low R F J)" (str #"(abl_num R /\ ~ " below8 ")") (str "(" (low-text here 1 (nest (number-text 65) "mz")) #" /\ " (low-text (str "(pAdd " here " u1)") 1 (nest op-text "mz")) ")") 2)
+			(let* ((num (on 'anl 'anr 'anl)) (start `(Lsyl blo_start ,(for-text to `(Lsyl blo_rawC (Lsyl ws_ifF ,(on 'anl 'anr 'anr))))))
+					(one (spell (fst start) (tail-of (on 'anr 'anl) 1) 1 (list (lits 65)) zero)))
+				(head-end (spell (car one) `(mpbid ,(congr 'congr_blo_tail same `(Lsyl blo_nextAt (iand ,nO ,nI)) same same) ,(tail-of (on 'anr 'anr) 1)) 1 (list (op-is num)) zero) start 2 nI)))
+
 		# R := cell Y and cell Y := R, by the opcode
 		(theorem F pub blo_doRC ((V M O I H E Op R Y J L T class))
 			(does-text "(bl_rc Op R Y J)" #"((sx_isNat Op /\ abl_num R) /\ sx_isNat Y)"
@@ -190,17 +205,21 @@
 						`(sylc pAddNat ,(n cells) ,(times 8 (nat-of nY))))))
 				(moved (fst (quad `(Lsyl blo_ended (iand ,(car end) ,(snd start))) cell `(mpbid ,(congr 'congr_blo_tail same same same `(Lsyl Teqcom (Lsyl blo_cellV ,nY))) ,(cdr end)) 4)) `(Lsyl blo_past4 ,nI))))
 
-		# the operation G with a number of 4 octets
+		# the operation G with a number of 4 octets, and up to that; NUM-G says that G is below 8 too
+		(define rex-text "(pAdd (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (abl_hi R))")
+		(define modrm-text (str "(pAdd " (number-text 192) " (pAdd (pMul u8 (natv G)) (abl_lo R)))"))
+		(define (ri-octets num-g num)
+			(list (cons `(sylc pAddNat ,(n 72) (Lsyl abl_hiNat ,num)) `(Lsyl blo_rexB ,num)) (lits 129)
+				(cons `(sylc pAddNat ,(n 192) (sylc pAddNat (sylc pMulNat ,(n 8) (Lsyl natvNat (Lsyl anl (Lsyl anl ,num-g)))) (Lsyl abl_loNat ,num)))
+					(tr `(Lsyl abl_modrmV (iand ,(is 192) (iand (Lsyl anl ,num-g) ,num))) `(sylc pAddEq ,(sxb-natv 192) (sylc pAddEq (sylc pMulEq ,same (Lsyl blo_loSmall ,num-g)) ,same))))))
 		(theorem F pub blo_doRI ((V M O I H E G R N J L T class))
 			(does-text "(bl_ri G R (sx_iQuad N) J)" (str #"(((abl_num G /\ nat_lt G " eight #" = sx_True) /\ abl_num R) /\ sx_isNat N)")
-				(low-text here 7 (nest "(pAdd (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (abl_hi R))" (number-text 129) (str "(pAdd " (number-text 192) " (pAdd (pMul u8 (natv G)) (abl_lo R)))") "(natv N)")) 7)
-			(let* ((num-g (on 'anl 'anr 'anl 'anl)) (num (on 'anl 'anr 'anl 'anr)) (nN (on 'anl 'anr 'anr)) (start `(Lsyl blo_start ,to))
-					(end (spell (fst start) (tail-of 'anr 7) 7
-						(list (cons `(sylc pAddNat ,(n 72) (Lsyl abl_hiNat ,num)) `(Lsyl blo_rexB ,num)) (lits 129)
-							(cons `(sylc pAddNat ,(n 192) (sylc pAddNat (sylc pMulNat ,(n 8) (Lsyl natvNat (Lsyl anl (Lsyl anl ,num-g)))) (Lsyl abl_loNat ,num)))
-								(tr `(Lsyl abl_modrmV (iand ,(is 192) (iand (Lsyl anl ,num-g) ,num))) `(sylc pAddEq ,(sxb-natv 192) (sylc pAddEq (sylc pMulEq ,same (Lsyl blo_loSmall ,num-g)) ,same)))))
-						(nat-of nN))))
+				(low-text here 7 (nest rex-text (number-text 129) modrm-text "(natv N)")) 7)
+			(let* ((nN (on 'anl 'anr 'anr)) (start `(Lsyl blo_start ,to)) (end (spell (fst start) (tail-of 'anr 7) 7 (ri-octets (on 'anl 'anr 'anl 'anl) (on 'anl 'anr 'anl 'anr)) (nat-of nN))))
 				(moved (fst (quad `(Lsyl blo_ended (iand ,(car end) ,(snd start))) nN (cdr end) 4)) `(Lsyl blo_past3 ,nI))))
+		(theorem F blo_doRIHead ((V M O I H E G R F J L T class))
+			(does-head "(bl_ri G R F J)" (str #"((abl_num G /\ nat_lt G " eight #" = sx_True) /\ abl_num R)") (low-text here 3 (nest rex-text (number-text 129) modrm-text "mz")) 3)
+			(let ((start `(Lsyl blo_start ,to))) (head-end (spell (fst start) (tail-of 'anr 3) 3 (ri-octets (on 'anl 'anr 'anl) (on 'anl 'anr 'anr)) zero) start 3 nI)))
 
 		# any word
 		(define nat-max (number-text (expt 2 32)))

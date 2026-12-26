@@ -1,0 +1,32 @@
+import "anys.mm0";
+import "cuts.mm0";
+import "programs.mm0";
+import "steadies.mm0";
+--| What `row-program` makes: the block `Bv`, a new object of `Vv` slots and 8 octets, the next block with the label `Lv`, and in it the size of nothing given out,
+--| 0, in the octets of the object, which is then `rt`
+def blr_programItems (Bv Vv Lv Is: class): class =
+  $ (pr (blt_with (blt_put blc_any_block mz mz Bv mz mz mz) u1 (blr_lispTyped mz mz u40))
+    (pr (blt_with (blt_put blc_any_const u40 u2 mz mz mz Vv) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz u8) mz mz)
+    (pr (blt_with (blt_put blc_op_new mz u2 (Tb1 u1) Lv u1 u1) u1 (blr_namesFrom u1 u1))
+    (pr (blt_with (blt_put blc_any_block mz mz Lv mz mz mz) u2 (blr_lispTyped (blr_lispTyped mz mz blc_any_type) u1 u40))
+    (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz mz) mz mz)
+    (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (Tb1 u1) u2 mz) mz mz)
+    (pr (blt_with (blt_put blc_any_to_any mz u2 u1 mz mz mz) mz mz) Is)))))))) $;
+--| What `Lo` has to give to `row-program`: as `blr_splitsOff`, and that the items `Js` are right at the 1st of `Sl` constants, with no name
+def blr_splitsRun (Lo M A Un Js Bc Sh Be Lv Sl: class) (.m: set): wff =
+  $ (((mem_raw_loadRel M (pAdd A blf_block_count) u8 Bc /\ (pNat Bc /\ paLT Bc u10000000000)) /\ (mem_raw_loadRel M (pAdd A blf_shift) u8 Sh /\ (pNat Lv /\ pAdd Lv Sh = Bc))) /\
+      (mem_raw_loadRel M (pAdd A blf_blocks_end) u8 Be /\ paLT Bc Be)) /\
+    A. m ((blm_same (blr_recording A) M m /\ (mem_raw_loadRel m (pAdd A blf_block_count) u8 (pAdd u1 Bc) /\
+      ((mem_raw_loadRel m (pAdd A blf_stage) u8 u1 /\ (mem_raw_loadRel m (pAdd A blf_slot) u8 mz /\ mem_raw_loadRel m (pAdd A blf_slots) u8 Sl)) /\
+        blr_lispBook m A mz (blr_anyTypes (ms (ms mz)))))) -> pr m (pr Un Js) e. Lo) $;
+--| `row-program`: it makes these items of the record at work, for `Vv` constants, of which every program has 10
+theorem blr_programStarts (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo E X Is Un Rn P L R N Fn An Bv Cv Dv Vv Nn Xt Bc Sh Be Lv: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hIs: $ xSet Is $) (hXt: $ xSet Xt $) (hNn: $ xSet Nn $) (hBv: $ xSet Bv $) (hVv: $ xSet Vv $) (hLv: $ xSet Lv $)
+  (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $):
+  $ (((pr mz blc_any_type e. Xt /\ pr u1 blc_any_type e. Xt) /\ ((pNat Vv /\ paLT Vv u8000000) /\ ~ paLT Vv (Tb0 (Tb1 u2)))) /\
+      (pr M (pr Un (pr (blt_with (blt_put blc_op_program Fn An Bv Cv Dv Vv) E X) Is)) e. Lo ->
+        blr_splitsRun Lo M A Un (blr_programItems Bv Vv Lv Is) Bc Sh Be Lv Vv)) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispNames A) (blr_lispFresh A) Lo
+      (blt_put blc_op_program Fn An Bv Cv Dv Vv) E X Is (pr Nn Xt) Un (blr_programItems Bv Vv Lv Is) (pr mz (blr_anyTypes (ms (ms mz)))) Rn
+      (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u8))))) mz bln_row_program P L R N b $;

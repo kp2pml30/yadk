@@ -1,8 +1,9 @@
 # ya-elab -I . -I elab backend/baseline/tests/blocks.scm TEXT FILE.. [--write]: whether the proofs have the blocks of the compiler as they are in TEXT,
-# the expansion of its FILEs, and the numbers in these, in ../proof/code.scm on the host and in ../proof/blocks.mm0 as terms, or writes them
+# the expansion of its FILEs, and the numbers in these, in ../proof/code.scm on the host, in ../proof/blocks.mm0 as terms, and its table `used` in ../proof/used.mm0, or writes them
 (import (owl toplevel) (ya sys) (bootstrap sx lang sx) (only (core form) def-text assert-text) (only (frontend sx text read) rd-text)
 	(only (frontend yair text program) yr-program) (only (frontend yair text check) yk-program) (only (frontend sx baseline run) yo-host)
-	(only (frontend lisp tests runtime) nats) (only (frontend lisp expand read) read-datums) (only (frontend myair expand) strip) (only (backend baseline proof blocks) baseline-statements))
+	(only (frontend lisp tests runtime) nats) (only (frontend lisp expand read) read-datums) (only (frontend myair expand) strip) (only (backend baseline proof blocks) baseline-statements)
+	(only (backend baseline proof used) used-statements))
 
 (define width 138)
 (define (words s)
@@ -95,6 +96,11 @@
 		(cons "--| Written by `backend/baseline/tests/blocks.scm`: the number and the body of each block of the compiler, its macros expanded, and that `P` has all\n"
 			(foldr append '() (map (λ (d) (wrap (statement d) "  ")) (baseline-statements numbers (map (λ (r) (cons (str (car r)) (cons (cadr r) (str (caddr r))))) rows) bs)))))))
 
+(define (used-text numbers bs)
+	(joined (cons "import \"../../../frontend/sx/baseline/proof/blocks.mm0\";\n"
+		(cons "--| Written by `backend/baseline/tests/blocks.scm`: a record of the op `K` uses the fields `D`, as the compiler has it in the table `used`. A record names no other op\n"
+			(foldr append '() (map (λ (d) (wrap (statement d) "  ")) (used-statements numbers bs)))))))
+
 (define (main sys)
 	(let* ((args (cdr (command-line sys))) (fs (sys-fs sys)) (write? (member "--write" args)) (files (filter (λ (a) (not (equal? a "--write"))) args))
 			(bs (blocks (read-file-string fs (car files)))))
@@ -103,7 +109,8 @@
 		(define rows (rows-of ds (value-in ds)))
 		(let loop
 			((files (list (cons "backend/baseline/proof/code.scm" (code-text numbers rows bs))
-					(cons "backend/baseline/proof/blocks.mm0" (mm0-text numbers rows bs)))) (bad 0))
+					(cons "backend/baseline/proof/blocks.mm0" (mm0-text numbers rows bs))
+					(cons "backend/baseline/proof/used.mm0" (used-text numbers bs)))) (bad 0))
 			(cond
 				((null? files) (write-stdout sys (str "baseline as terms: " (length bs) " blocks, " bad " files differ\n")) (if (= bad 0) 0 1))
 				(write? (write-file-string fs (car (car files)) (cdr (car files))) (loop (cdr files) bad))

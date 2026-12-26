@@ -1,0 +1,6 @@
+import "shapes.mm0";
+--| The spans apart from a region are a set, as their ends are numbers: `blr_item` takes no class
+theorem blr_apartSet (A P S: class): $ xSet (blr_apart A P S) $;
+theorem blr_outsideSet (A S: class): $ xSet (blr_outside A S) $;
+theorem blr_itemOf (M A S Fi E X P T: class) (hP: $ xSet P $) (hT: $ xSet T $):
+  $ (mem_raw_loadRel M (pAdd A blf_item) u8 P /\ blm_far (blr_behind A S) T) /\ blt_work M T P Fi E X -> blr_item M A S Fi E X $;

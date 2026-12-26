@@ -4,9 +4,11 @@ import "../../amd64-baseline/proof/does.mm0";
 import "../../amd64/layout/oct64.mm0";
 --| `J` is in a hole of 4 octets that starts at an element of `H`
 def blo_hole (H J: class) (.h: set): wff = $ E. h (h ec. H /\ (~ paLT J h /\ paLT J (pAdd h u4))) $;
---| The first `I` octets of the ELF `V` lie at `O` in `M`, apart from the holes, whose octets are 0
+--| The first `I` octets of the ELF `V` lie at `O` in `M`, apart from the holes, whose octets are 0, and the 2 words with the length of the ELF: these are written
+--| only at its end
+def blo_gap (H J: class): wff = $ blo_hole H J \/ (~ paLT J blf_elf_code_size /\ paLT J blf_elf_code_align) $;
 def blo_text (V M O I H: class) (.j .b: set): wff =
-  $ A. j A. b (((pNat j /\ paLT j I) /\ ~ blo_hole H j) -> abs_ob V j b -> pr (pAdd O j) b e. M) $;
+  $ A. j A. b (((pNat j /\ paLT j I) /\ ~ blo_gap H j) -> abs_ob V j b -> pr (pAdd O j) b e. M) $;
 def blo_blank (M O I H: class) (.j: set): wff = $ A. j ((pNat j /\ blo_hole H j) -> (paLT j I /\ pr (pAdd O j) mz e. M)) $;
 def blo_has (V M O I H: class): wff = $ blo_text V M O I H /\ blo_blank M O I H $;
 theorem blo_more3 (V M O I H A B C: class): $ ((blo_has V M O I H /\ (pNat O /\ pNat I)) /\ blm_low M (pAdd O I) (Tb1 u1) (blo_four A B C mz)) /\

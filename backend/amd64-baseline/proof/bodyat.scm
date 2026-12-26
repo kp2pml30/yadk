@@ -7,10 +7,11 @@
 		(only (bootstrap sx lib context) tr sym mp*)
 		(prefix (only (backend amd64-baseline proof opstate) F) backend/amd64-baseline/proof/opstate:)
 		(prefix (only (backend amd64-baseline proof facts) F) backend/amd64-baseline/proof/facts:)
+		(prefix (only (backend amd64-baseline proof lies) F) backend/amd64-baseline/proof/lies:)
 		(prefix (only (backend amd64-baseline proof meets) F) backend/amd64-baseline/proof/meets:))
-	(export F site-mem site-place site-fits site-widths site-names site-words site-end site-sizes site-below site-arms site-text site-regs world-labels world-quads)
+	(export F site-mem site-place site-fits site-widths site-names site-words site-lies site-regs ends-site ends-num ends-below ends-span world-labels world-quads)
 	(begin
-		# from G -> `abj_site`, its parts; the types of the places; from G -> `abj_facts`, those of the labels
+		# from G -> `abj_site`, its parts; the types of the places; from G -> `abj_ends`, its parts; from G -> `abj_facts`, those of the labels
 		(define (part . path) (λ (g) (apply pth (cons `(Lsyl (bi1i abj_siteIs) ,g) path))))
 		(define site-mem (part 'anl 'anl 'anl 'anl))
 		(define site-place (part 'anl 'anl 'anl 'anr))
@@ -18,12 +19,13 @@
 		(define site-widths (part 'anl 'anl 'anr 'anr))
 		(define site-names (part 'anl 'anr 'anl))
 		(define site-words (part 'anl 'anr 'anr))
-		(define site-end (part 'anr 'anl 'anl 'anl))
-		(define site-sizes (part 'anr 'anl 'anl 'anr))
-		(define site-below (part 'anr 'anl 'anr))
-		(define site-arms (part 'anr 'anr 'anl))
-		(define site-text (part 'anr 'anr 'anr))
+		(define site-lies (part 'anr))
 		(define (site-regs g) (pth `(Lsyl (bi1i abl_regsParts) ,(pth `(Lsyl abj_fitsE ,(site-fits g)) 'anr 'anr)) 'anl 'anl))
+		(define (end-part . path) (λ (g) (apply pth (cons `(Lsyl (bi1i abj_endsIs) ,g) path))))
+		(define ends-site (end-part 'anl))
+		(define ends-num (end-part 'anr 'anl 'anl))
+		(define ends-below (end-part 'anr 'anl 'anr))
+		(define ends-span (end-part 'anr 'anr))
 		(define (world-labels g) (pth `(Lsyl (bi1i abj_factsAre) ,g) 'anl 'anl 'anl))
 		(define (world-quads g) (pth `(Lsyl (bi1i abj_factsAre) ,g) 'anl 'anl 'anr))
 
@@ -31,43 +33,35 @@
 		(import-unit F backend/amd64-baseline/proof/opstate:F)
 		(import-unit F backend/amd64-baseline/proof/facts:F)
 		(import-unit F backend/amd64-baseline/proof/meets:F)
-		(define same '(La1i mEqId))
-		(define nil-t '(La1i sx_isList_Nil))
+		(import-unit F backend/amd64-baseline/proof/lies:F)
 		(define (s . xs) (string-concatenate xs))
 
-		# the code lies at I, after the places S and widths D, with the sizes Z, and ends at E, whose address is Q
-		(def F abj_site ((V B Ls M G J I R K S D E Q Z class)) wff
-			(s "(((abl_mem (x_len V) V M R K /\\ pNat I) /\\ (abl_fits B J S D /\\ abl_widths D G)) /\\ (abl_names Ls S R K G /\\ abl_words (sx_arg1 S) R)) /\\ "
-				"(((sx_isNat Q /\\ sx_isSizes Z) /\\ (natv Q = pAdd u400000 E /\\ paLT (natv Q) elf_codeEnd)) /\\ "
-				"(abl_arms Z (bl_sizes J S) /\\ abl_text V E (bl_code J S Z Ls Q) I mz))"))
-		(theorem F pub abj_siteIs ((V B Ls M G J I R K S D E Q Z class))
-			(s "abj_site V B Ls M G J I R K S D E Q Z <-> (((abl_mem (x_len V) V M R K /\\ pNat I) /\\ (abl_fits B J S D /\\ abl_widths D G)) /\\ (abl_names Ls S R K G /\\ abl_words (sx_arg1 S) R)) /\\ "
-				"(((sx_isNat Q /\\ sx_isSizes Z) /\\ (natv Q = pAdd u400000 E /\\ paLT (natv Q) elf_codeEnd)) /\\ "
-				"(abl_arms Z (bl_sizes J S) /\\ abl_text V E (bl_code J S Z Ls Q) I mz))") 'biid)
-		(theorem F pub abj_siteAt ((H wff) (V B L Ls M G J X class) (i r k set) (bound s d e q z set)
+		# the code lies at I, after the places S and widths D
+		(define site-is (s "(((abl_mem (x_len V) V M R K /\\ pNat I) /\\ (abl_fits B J S D /\\ abl_widths D G)) /\\ (abl_names Ls S R K G /\\ abl_words (sx_arg1 S) R)) /\\ "
+			"abl_lies V Ls J S I"))
+		(def F abj_site ((V B Ls M G J I R K S D class)) wff site-is)
+		(theorem F pub abj_siteIs ((V B Ls M G J I R K S D class)) (s "abj_site V B Ls M G J I R K S D <-> " site-is) 'biid)
+		(theorem F pub abj_siteAt ((H wff) (V B L Ls M G J X class) (i r k set) (bound s d set)
 				(hf "H -> abj_facts V B L Ls")
-				(h "H /\\ abj_site V B Ls M G J i r k s d e q z -> abl_go (x_len V) X (x_addr i) r k"))
+				(h "H /\\ abj_site V B Ls M G J i r k s d -> abl_go (x_len V) X (x_addr i) r k"))
 			"H -> abl_atBody (x_len V) V B Ls M G J i r k -> abl_go (x_len V) X (x_addr i) r k"
-			(let* ((facts `(Lsyl (Lsyl (bi1i abj_factsAre) hf) ,(up 3))) (place (pth 'anl 'anr 'anl)) (body (pth 'anl 'anr 'anr))
-					(typed `(Lsyl abj_fitsE ,(pth body 'anl 'anl))) (regs (pth `(Lsyl (bi1i abl_regsParts) ,(pth typed 'anr 'anr)) 'anl 'anl)) (labels (pth facts 'anl 'anl 'anl))
-					(code (pth place 'anr 'anr)) (nums (pth 'anr 'anl 'anl)) (set (λ (p) `(Lsyl sx_indSet ,p)))
-					(octets (mp* 'bl_codeSet (set (pth typed 'anl 'anl)) (set regs) (set (snd nums)) (set labels) (set (fst nums))))
-					(text `(mpbid (Lsyl abl_textEq ,(mp* 'abs_oxPutsN (set labels) octets)) ,(pth 'anr 'anr 'anr))))
+			(let* ((labels (pth `(Lsyl (Lsyl (bi1i abj_factsAre) hf) ,(up 2)) 'anl 'anl 'anl)) (place (pth 'anr 'anl)) (body (pth 'anr 'anr)))
 				`(exp (Lmpd (Lsyl (bi1i (!! abj_atIs s d)) anr) (!! opsElim s (!! opsElim d (exp
-					(Lmpd (Lsyl anr (Lsyl (bi1i (!! abj_codeIs e q z)) ,(pth 'anr 'anl 'anr 'anr))) (!! opsElim e (!! opsElim q (!! opsElim z (exp
-						(Lsyl h (iand ,(up 3) (Lsyl (bi2i abj_siteIs) (iand
-							(iand (iand (iand ,(fst place) ,(pth place 'anr 'anl)) ,(fst body)) ,(snd body))
-							(iand ,(pth 'anr 'anl) (iand ,(pth 'anr 'anr 'anl) ,text))))))))))))))))))
-		(theorem F pub abj_siteGo ((V B L Ls M G J X A T I R K S D E Q Z class))
-			(s "((abj_facts V B L Ls /\\ abj_site V B Ls M G J I R K S D E Q Z) /\\ (bl_code J S Z Ls Q = ab_puts A Ls T /\\ (sx_isList abs_ins A /\\ sx_isList abs_byte T))) /\\ "
-				"abl_does (x_len V) X V E Ls T A R K -> abl_go (x_len V) X (x_addr I) R K")
-			(let* ((facts `(Lsyl (bi1i abj_factsAre) ,(pth 'anl 'anl 'anl))) (world (fst facts)) (site `(Lsyl (bi1i abj_siteIs) ,(pth 'anl 'anl 'anr)))
-					(mem `(Lsyl abj_memE ,(pth site 'anl 'anl 'anl 'anl))) (code (pth 'anl 'anr)))
+					(Lsyl h (iand ,(up 2) (Lsyl (bi2i abj_siteIs) (iand
+						(iand (iand (iand ,(fst place) ,(pth place 'anr 'anl)) ,(fst body)) ,(snd body))
+						(Lsyl abl_codeLies (iand (iand (Lsyl sx_indSet ,labels) ,(pth place 'anr 'anl)) ,(pth place 'anr 'anr))))))))))))))
+		(theorem F pub abj_siteGo ((V B L Ls M G J X A I R K S D E class))
+			(s "((abj_facts V B L Ls /\\ abj_site V B Ls M G J I R K S D) /\\ abl_span V Ls A I E) /\\ abl_does (x_len V) X V E Ls sx_Nil A R K -> abl_go (x_len V) X (x_addr I) R K")
+			(let* ((world (pth `(Lsyl (bi1i abj_factsAre) ,(pth 'anl 'anl 'anl)) 'anl)) (mem `(Lsyl abj_memE ,(site-mem (pth 'anl 'anl 'anr)))) (span (pth 'anl 'anr)))
 				`(Lmpd (iand
-						(iand (iand (iand ,(pth mem 'anl 'anl) (iand (Lsyl abp_memRd ,(pth mem 'anl 'anr)) ,(snd world))) (iand ,(fst world) ,(pth code 'anr 'anr)))
-							,(pth code 'anr 'anl))
-						(iand ,(pth site 'anl 'anl 'anl 'anr) (mpbid (Lsyl abl_textEq ,(fst code)) ,(pth site 'anr 'anr 'anr))))
+						(iand (iand (iand ,(pth mem 'anl 'anl) (iand (Lsyl abp_memRd ,(pth mem 'anl 'anr)) ,(snd world))) (iand ,(fst world) (La1i sx_isList_Nil)))
+							,(pth span 'anl 'anr))
+						(iand ,(pth span 'anl 'anl 'anl) ,(pth span 'anr)))
 					(Lsyl abl_doesAt anr))))
+		# the code is that of an end, up to E, whose address is Q
+		(define ends-is (s "abj_site V B Ls M G J I R K S D /\\ ((sx_isNat Q /\\ (natv Q = pAdd u400000 E /\\ paLT (natv Q) elf_codeEnd)) /\\ abl_span V Ls (bl_end S J Ls Q) I E)"))
+		(def F abj_ends ((V B Ls M G J I R K S D E Q class)) wff ends-is)
+		(theorem F pub abj_endsIs ((V B Ls M G J I R K S D E Q class)) (s "abj_ends V B Ls M G J I R K S D E Q <-> " ends-is) 'biid)
 
 		# -- The process at an instruction where it is compared with the bottom
 
@@ -103,13 +97,13 @@
 			`(Lsyl (bi2i (!! abj_bodyIs m g b u i r k)) (!! iald m (!! iald g (!! iald b (exp (!! xPut u xSetS (iand (Lsyl abp_simSilent0 anr)
 				(mpbird (Lsyl (!! abj_waitCg i r k) anr) (Lsyl (casesda (orrd (!! iald i (!! iald r (!! iald k h))))
 					(orld (Lsyl (!! abj_ubI w) (iand (Lsyl abj_someState (Lsyl anr anl)) anr)))) anl))))))))))
-		(theorem F pub abj_endAt ((H wff) (V B L Ls J class) (bound m g b w s d e q z i r k set)
+		(theorem F pub abj_endAt ((H wff) (V B L Ls J class) (bound m g b w s d e q i r k set)
 				(hf #"H -> abj_facts V B L Ls /\ sx_isBTerm J")
-				(hc #"H /\ abj_site V B Ls m g J i r k s d e q z -> bl_code J s z Ls q = ab_puts (bl_end s J Ls q) Ls sx_Nil")
-				(h #"((H /\ b = yb_state m g (sxd_term J)) /\ E. w pr b w e. yb_step (sxd_prog B) L) /\ abj_site V B Ls m g J i r k s d e q z -> abl_does (x_len V) (abp_simTo (abl_rel (x_len V) V B L Ls) b) V e Ls sx_Nil (bl_end s J Ls q) r k"))
+				(hj #"H -> sx_head J = sym_bJump \/ (sx_head J = sym_bJumpInd \/ sx_head J = sym_bExit)")
+				(h #"((H /\ b = yb_state m g (sxd_term J)) /\ E. w pr b w e. yb_step (sxd_prog B) L) /\ abj_ends V B Ls m g J i r k s d e q -> abl_does (x_len V) (abp_simTo (abl_rel (x_len V) V B L Ls) b) V e Ls sx_Nil (bl_end s J Ls q) r k"))
 			"H -> abl_bodyOk (x_len V) V B L Ls J"
-			(let* ((g (up 3)) (site '(Lsyl (bi1i abj_siteIs) anr)) (regs (pth `(Lsyl (bi1i abl_regsParts) (Lsyl ,(pth 'anr 'anr) (Lsyl abj_fitsE ,(pth site 'anl 'anl 'anr 'anl)))) 'anl 'anl)))
-				`(!! abj_bodyAt m g b w i r k (!! abj_siteAt s d e q z (Lsyl (Lsyl anl hf) ,(up 2))
-					(Lsyl abj_siteGo (iand (iand (iand (Lsyl (Lsyl anl hf) ,g) anr) (iand (Lsyl hc (iand ,g anr))
-						(iand ,(mp* 'abl_endIns regs `(Lsyl (Lsyl anr hf) ,g) `(Lsyl ,(pth 'anl 'anl 'anl) (Lsyl (bi1i abj_factsAre) (Lsyl (Lsyl anl hf) ,g))) (pth site 'anr 'anl 'anl 'anl)) ,nil-t))) h))))))
+			`(!! abj_bodyAt m g b w i r k (!! abj_siteAt s d (Lsyl (Lsyl anl hf) ,(up 2))
+				(Lmpd (Lsyl (!! abl_liesEnd q e) (iand (iand (iand (Lsyl sx_indSet (Lsyl (Lsyl anr hf) ,(up 3))) (La1i (iani ws_setSet ws_setSet))) ,(site-lies 'anr)) (Lsyl hj ,(up 3))))
+					(!! opsElim q (!! opsElim e (exp (Lsyl abj_siteGo (iand (iand (iand (Lsyl (Lsyl anl hf) ,(up 4)) ,(pth 'anl 'anr)) ,(pth 'anr 'anr))
+						(Lsyl h (iand (Lsyl anl anl) (Lsyl (bi2i abj_endsIs) (iand ,(pth 'anl 'anr) anr)))))))))))))
 ))

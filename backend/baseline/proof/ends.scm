@@ -88,8 +88,11 @@
 			(row '(s d h f e x r a b t g o c j) plain item (pS (syntax 'sx_bDo_set S S) S) eq
 				(then (text (on 'anr 'anl 'anr)) (part plain two (on 'anr 'anl 'anl 'anl)))))
 		(define branch-row (row '(s d h f e x r a b t g n c j k l m p q u v) plain item (pS branch arms-set) arms-eq (arms-order plain plain)))
+		(define waiting (pS (num 2) (pS S S S) S S))
+		(define fused-let (syntax 'sx_bLet_set S S branch))
+		(define wait-row (row '(s d h f e x r a b t g n o w j u) plain item (pS fused-let S) eq (part waiting (pS fused-let S) (on 'anr 'anl 'anl))))
 		(define fused-row
-			(row '(s d h f e x z r a b t g n o w c j k l m p q u v) plain (pS with-set (pS (pS S Z0 Z0) S)) (pS (syntax 'sx_bLet_set S S branch) arms-set) arms-eq
+			(row '(s d h z r a b t g n o c j k l m p q u v) waiting (pS (pS S Z0 Z0) S) (pS fused-let arms-set) arms-eq
 				(arms-order (state Z0 (constant 1) (widths (num 1))) (state Z0 (constant 0) (widths (num 1))))))
 		(define lift-row (row '(s d h f r a b c j k q x) (state S S S) two S eq (part (state S S S) S (on 'anr 'anl 'anl))))
 		(define none-row (row '(s d h r a) blocks S Z0 eq `(Lsyl bly_orderSame ,(on 'anr 'anl))))
@@ -103,7 +106,7 @@
 					(iand (Lsyl bly_andSets (iand (Lsyl (!! eex o (Lsyl bly_blockSet anl)) ,(on 'anr 'anl 'anr 'anl 'anl)) (La1i ,(both S S)))) ,eq)
 					,(then (part (pS Z0 (syntax 'bl_enterSet S) S S) two (on 'anr 'anl 'anl 'anl)) (part blocks S (on 'anr 'anl 'anl 'anr))))))))
 		(theorem F bly_endsRow ((V Ls Z Rr En class) (i y set) (bound o1 set)) #"blt_showsRow V Ls Z Rr En i y -> A. o1 (o1 es. i -> o1 ec. bly_ends) -> y ec. bly_ends"
-			(named (foldr (λ (r rest) (if rest `(eori ,r ,rest) r)) #false (list end-row let-row do-row branch-row fused-row lift-row none-row block-row))))
+			(named (foldr (λ (r rest) (if rest `(eori ,r ,rest) r)) #false (list end-row let-row do-row branch-row wait-row fused-row lift-row none-row block-row))))
 		(theorem F bly_endsAll ((V Ls Z Rr En X class)) "blt_shows V Ls Z Rr En X -> X e. bly_ends"
 			(named '(!! sx_indInd2 i y o1 (Lcom12 (Lsyl (!! bly_endsRow o1) (bi1i blt_showsAt))))))
 		(theorem F pub bly_showsOrder ((V Ls Z Rr En Q W D Y R I X N J class) (hQ "xSet Q") (hW "xSet W") (hD "xSet D") (hY "xSet Y") (hR "xSet R") (hI "xSet I") (hX "xSet X") (hN "xSet N") (hJ "xSet J"))

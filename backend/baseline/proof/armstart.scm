@@ -28,7 +28,7 @@
 		# --The word of `change`
 		(define change (number-text (field "change")))
 		(theorem F blr_changeIn ((A B C O S class))
-			(str #"((pNat A /\ pNat B) /\ (pNat C /\ (pNat O /\ pNat S))) /\ ((~ paLT B (pAdd A blc_size_arena) /\ ~ paLT C B) /\ (~ paLT O C /\ ~ paLT (pAdd A S) O)) -> "
+			(str #"((pNat A /\ pNat B) /\ (pNat C /\ (pNat O /\ pNat S))) /\ ((~ paLT B (pAdd A blc_size_arena) /\ ~ paLT C B) /\ (~ paLT O C /\ (~ paLT (pAdd A S) O /\ ~ paLT u800000000000 (pAdd A S)))) -> "
 				"pNat (pAdd A " change #") /\ (~ paLT (pAdd A " change #") A /\ ~ paLT (pAdd A S) (pAdd (pAdd A " change ") u8))")
 			(proof (by lia :cert (#false (() ((0 1) (1 1) (2 1) (3 1)))))))
 

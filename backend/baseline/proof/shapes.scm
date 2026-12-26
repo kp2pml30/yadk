@@ -108,8 +108,12 @@
 				#"(pNat b /\ paLT b Nb) /\ E. t (mem_raw_loadRel M (pAdd A blf_block_count) u8 t /\ paLT b t))"))
 		(def F blr_row ((J V Vf M A B C O S G I Q H Sr D W Z F Rg Ls Ad Nb K Kw Fi E X Sn Dn In Qn Rn Kt Kc Y P L R N class) (b set)) wff
 			(str #"(((blm_ready P L M A N /\ (blr_item M A S Fi E X /\ blr_labelled M A Nb Fi)) /\ blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg mz Ls Ad Nb K) /\ "
-				#"((pAdd I Q = pAdd In Qn /\ pNat Qn) /\ (Rg = pAdd Kc Rn /\ pNat Rn))) /\ "
+				#"((pAdd I Q = pAdd In Qn /\ (pNat Qn /\ ~ paLT Qn blc_most_octets)) /\ (Rg = pAdd Kc Rn /\ pNat Rn))) /\ "
 				"blr_then J Vf M A B C O S G H W Z F Ls Ad Nb Kw Sn Dn In Qn Rn bln_next P L R N b -> blp_ok P L R Y M " run " b (pAdd Kt N)"))
+		(def F blr_holds ((J V Vf M A B C O S G I Q H Sr D W Z F Rg Ls Ad Nb K Fi E X Cx Of Kt Y P L R N class) (b set) (dummy m set)) wff
+			(str #"(((blm_ready P L M A N /\ blr_item M A S Fi E X) /\ blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg mz Ls Ad Nb K) /\ "
+				#"A. m ((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rg (pr Cx Of) Ls Ad Nb K /\ (blm_same (blt_writes A B C S) M m /\ blr_blocks M m A Nb)) -> "
+				"blp_ok P L R bln_next m " run " b N)) -> blp_ok P L R Y M " run " b (pAdd Kt N)"))
 		(define then "blr_then J Vf M A B C O S G H W Z F Ls Ad Nb Kw Sn Dn In Qn Rn Y P L R N b")
 		(theorem F blr_thenAll ((J Vf M A B C O S G H W Z F Ls Ad Nb Kw Sn Dn In Qn Rn Y P L R N class) (b set) (bound m v k h s d i q g n set))
 			(str then " -> A. m A. v A. k A. h A. s A. d A. i A. q A. g A. n (" any ")") 'Lid)
@@ -193,14 +197,25 @@
 					(Lsyl blm_farAnd (iand (Lsyl blm_farSpan (iand (iand (iand ,(start order) ,b) ,frame) (orld (Lsyl ordIrrefl ,b))))
 						(Lsyl blm_farSpan (iand (iand (iand ,z ,(ends order)) ,frame) (orrd (Lsyl ordIrrefl ,z))))))
 					(iand ,q (Lsyl blm_underEnds (iand (iand (iand ,q (sylc pAddNat ,q (La1i ,(bkM-nat 8)))) ,frame) ,(on 'anl 'anr 'anr))))))))))))
-		(define walked (append writes '(("next" "rank") ("top" "blocks") ("body" "last-block") ("open" "opens-end") (B C))))
+		(define walked (append writes '(("item" "rank") ("top" "blocks") ("body" "last-block") ("open" "opens-end") (B C))))
 		(def F blr_walks ((A B C S class)) class (str "blm_and (blt_writes A B C S) " (region-text (drop walked (length writes)))))
 		(theorem F pub blr_pushesWalks ((A B C O S class)) "bls_order A B C O S -> blm_less (blr_pushes A) (blr_walks A B C S)"
 			(named `(Lsyl blm_lessSpan (Lsyl blm_underRight ,(region-under 'Lid '("top" "blocks") (drop walked (length writes)))))))
 		(def F blr_kept ((A B S Z Eh Y M N class)) wff #"blm_same (blr_inner A B S Z) M N /\ pr Y (pr M N) e. Eh")
-		(def F blr_outer ((M A S E X class) (dummy l s set)) wff
-			(str #"E = mz \/ E. l E. s ((mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_list) u8 l /\ mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_shift) u8 s) /\ "
-				"blt_words M (blr_outside A S) (pAdd A blf_current) mz l s E X)"))
+		(define body-stays "mem_raw_loadRel M (pAdd A blf_body) u8 x -> mem_raw_loadRel N (pAdd A blf_body) u8 x")
+		(define body-word '(("body" "last-block")))
+		(def F blr_bodyStays ((M N A class) (dummy x set)) wff (str "A. x (" body-stays ")"))
+		(theorem F blr_bodyAll ((M N A class) (bound x set)) (str "blr_bodyStays M N A -> A. x (" body-stays ")") 'Lid)
+		(theorem F pub blr_bodyFar ((M N A B C O S Sx class))
+			(str #"bls_order A B C O S /\ (blm_far Sx " (region-text body-word) #" /\ blm_same Sx M N) -> blr_bodyStays M N A")
+			(named `(!! iald x (Lsyl (!! blt_loadStays y blm_addSet) (iand anrr (iand (Lsyl blr_fieldNat (iand (Lsyl bls_natA anl) (La1i ,(bkM-nat (field "body")))))
+				,(region-far-word 'anl "body" 'anrl body-word)))))))
+		(theorem F pub blr_bodyThen ((M N O A class)) #"blr_bodyStays M N A /\ blr_bodyStays N O A -> blr_bodyStays M O A"
+			(let ((of (λ (p) `(Lsyl (!! eal x) (Lsyl (!! blr_bodyAll x) ,p))))) (named `(!! iald x (exp (Lmpd (Lmpd anr ,(of 'anll)) ,(of 'anlr)))))))
+		(def F blr_remains ((A B S Z Eh Y M N class)) wff #"blr_kept A B S Z Eh Y M N /\ blr_bodyStays M N A")
+		(def F blr_outer ((M A S E X class) (dummy l set)) wff
+			(str #"E = mz \/ E. l ((mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_list) u8 l /\ mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_shift) u8 mz) /\ "
+				"blt_words M (blr_outside A S) (pAdd A blf_current) mz l mz E X)"))
 		(def F blr_mayBe ((M A S Dp Fi E X P class)) wff
 			#"pr P Fi e. Dp \/ ((P = pAdd A blf_stack /\ pr mz Fi e. Dp) /\ (blt_isLow Fi \/ blr_outer M A S E X))")
 		(def F blr_allowed ((M A S Dp Fi E X class) (dummy p set)) wff "A. p (mem_raw_loadRel M (pAdd A blf_top) u8 p -> blr_mayBe M A S Dp Fi E X p)")
@@ -217,18 +232,18 @@
 				`(exp (mpbird ,load (Lmpd (mpbid ,load anr) (Lsyl (!! blt_loadStays x blm_addSet) (iand anlr
 					(iand (Lsyl ,(field-nat at) anl) (Lsyl ,(region-far-word 'anl at (region-far 'anl behind-words top-words) top-words) anl)))))))))
 		(theorem F blr_outerKeep ((M N A B C O S E X class)) #"bls_order A B C O S /\ blm_same (blr_behind A S) M N -> blr_outer M A S E X -> blr_outer N A S E X"
-			(named `(orimd (La1i Lid) (!! eximd l (!! eximd s (animd (animd ,(current-stays "list" 'blr_currentsList) ,(current-stays "shift" 'blr_currentsShift))
+			(named `(orimd (La1i Lid) (!! eximd l (animd (animd ,(current-stays "list" 'blr_currentsList) ,(current-stays "shift" 'blr_currentsShift))
 				(Lsyl blt_words_keep (iand
 					(Lsyl blm_sameLess (iand (Lsyl blr_behindFree (iand anl (iand ,(field-nat "stack") (Lsyl blm_addLe (iand
 						(iand (iand (Lsyl bls_natA anl) (La1i ,(bkM-nat (field "stack")))) (La1i ,(bkM-nat (field "blocks")))) (La1i ,(le (field "stack") (field "blocks")))))))) anr))
-					(Lsyl blr_freeOutside (iand ,(field-nat "stack") (Lsyl ordIrrefl ,(field-nat "stack"))))))))))))
+					(Lsyl blr_freeOutside (iand ,(field-nat "stack") (Lsyl ordIrrefl ,(field-nat "stack")))))))))))
 		(theorem F pub blr_mayKeep ((M N A B C O S Dp Fi E X P class))
 			#"bls_order A B C O S /\ blm_same (blr_behind A S) M N -> blr_mayBe M A S Dp Fi E X P -> blr_mayBe N A S Dp Fi E X P"
 			(named '(orimd (La1i Lid) (anim2d (orimd (La1i Lid) blr_outerKeep)))))
 		(def F blr_lift ((J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Rn Kt Kc Bl P L R N class) (b set) (dummy m set)) wff
 			(str #"(((blm_ready P L M A N /\ ((blr_high M A S Fi E X /\ blr_allowed M A S Dp Fi E X) /\ blr_roomy M A)) /\ blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K) /\ "
 				#"((blr_coming M A S Zs Dp Is /\ (pr M Y e. Ev /\ pr M (pr Un (pr (blt_with Fi E X) Is)) e. Lo)) /\ (Rg = pAdd Kc Rn /\ pNat Rn))) /\ "
-				#"A. m (((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_kept A B S Z Eh Y M m) /\ (blr_coming m A S Zs Dp Js /\ (pr m Yn e. Ev /\ pr m (pr Un Js) e. Lo))) -> "
+				#"A. m (((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_remains A B S Z Eh Y M m) /\ (blr_coming m A S Zs Dp Js /\ (pr m Yn e. Ev /\ pr m (pr Un Js) e. Lo))) -> "
 				"blp_ok P L R bln_next m " run " b N) -> blp_ok P L R Bl M " run " b (pAdd Kt N)"))
 		(def F blr_pays ((C K Is Q class) (dummy n set)) wff #"E. n ((pNat n /\ blt_sum C Is n) /\ ~ paLT Q (pAdd n K))")
 		(def F blr_rooms ((C Z Co Cc Cb Js Q Rg class) (dummy r set)) wff

@@ -408,7 +408,10 @@
 				(str "blr_splits M A S Zs (blr_lispPlaces A) Is " post-items " " (number-text octets) " (blr_lispNames A) (blr_lispLater A) Lo " old-names " " new-names " Un " block-id " " row-steps " P L R N b"))
 			(define lift-classes (append '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo X Is Un Rn P L R N) item-classes '(Xt Bc Sh Be Lv) more))
 			(define lift-sets (append lift-sets-too (map set-of '(B C O G Z))))
-			(define lift-bound '(w m y q g l s j k z i t a c v o p x n u h d f))
+			# the list of the item and its shift, which are classes of a row that has its words in the end
+			(define own-list (if kept 'e 'l))
+			(define own-shift (if kept 'r 's))
+			(define lift-bound (append '(w m y q g l s j k z i t a c v o p x n u h d f) (if-kept (list own-list own-shift))))
 			(define lift-text
 				(str "(" nums #" /\ (" (if kept #"(blr_saves X Vv Nn /\ blr_keeps Yn Vv X)" "blr_zeros X") #" /\ (pr M (pr Un " at-work-text ") e. Lo -> " off "))) -> blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispNames A) (blr_lispLater A) Lo "
 					put-text " " words-count " X Is " old-names " Un " post-items " " new-names " Rn " row-steps " mz " block-id " P L R N b"))
@@ -421,7 +424,7 @@
 								# the words of the item at work, which are not in the arena, and then without a shift
 								(own-words (λ ()
 									`(Lmpd (iand ,(placed-back "list" (listed 'anl 'anr 'anl)) ,(placed-back "shift" (listed 'anl 'anr 'anr)))
-										(Lsyl (!! eal s) (Lsyl (!! eal l) (Lsyl (!! blr_ownAll l s) (Lsyl (!! blr_outerOwn i k q g j w) (iand ,high ,(in 'anr 'anr 'anr 'anr)))))))))
+										(Lsyl (!! eal ,own-shift) (Lsyl (!! eal ,own-list) (Lsyl (!! blr_ownAll ,own-list ,own-shift) (Lsyl (!! blr_outerOwn i k q g j w) (iand ,high ,(in 'anr 'anr 'anr 'anr)))))))))
 								(all-loads (λ ()
 									(foldr (λ (p r) (if r `(iand ,p ,r) p)) #false
 										(append (map (λ (i) (part i (length item-loads) one-load)) (iota 0 1 (length item-loads)))
@@ -433,8 +436,8 @@
 								(iand (La1i (ax_mp (ax_mp (iani ,(le (offset "blc_op-program") op) ,(bkM-lt op (offset "blc_op-fill"))) (blr_recordOf ,op-set ,rest)) (blr_recordFirst ,op-set ,rest ,(le (offset "blc_up") op))))
 									(iand ,(n octets) (La1i ,(le octets (* item (offset "blc_most-pushes"))))))
 								(exp (Lmpd
-									(Lsyl (!! ,(sym "List") l s) (iand (iand ,(nat-a (on 'anr 'anl 'anl)) ,(on 'anr 'anl 'anr)) ,((the 'nonzero) (num-in (on 'anl 'anl)))))
-									(!! opsElim l (!! opsElim s (exp (Lsyl (!! ,(sym "Split") m) (exp (exp
+									(Lsyl (!! ,(sym "List") ,own-list ,own-shift) (iand (iand ,(nat-a (on 'anr 'anl 'anl)) ,(on 'anr 'anl 'anr)) ,((the 'nonzero) (num-in (on 'anl 'anl)))))
+									(!! opsElim ,own-list (!! opsElim ,own-shift (exp (Lsyl (!! ,(sym "Split") m) (exp (exp
 										(Lsyl (!! ,(sym "Row") l s w m y q g j k z i t a c v o p x n u h d f ,@(map (λ (h) (if (eq? h 'hLk) 'xSetS h)) set-names))
 											,(let ((given
 													`(iand (iand (iand ,ready ,(in 'anr 'anl)) ,(if kept (all-loads) one-load))

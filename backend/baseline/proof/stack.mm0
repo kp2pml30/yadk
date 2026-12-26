@@ -12,12 +12,15 @@ theorem blr_apartHas (A P S X Y: class) (hX: $ xSet X $) (hY: $ xSet Y $):
 theorem blr_outsideHas (A S X Y: class) (hX: $ xSet X $) (hY: $ xSet Y $):
   $ (pNat X /\ pNat Y) /\ blm_far (blr_arena A S) (blm_span X Y) -> blm_under X Y (blr_outside A S) $;
 theorem blr_farOutside (A S: class): $ T. -> blm_far (blr_arena A S) (blr_outside A S) $;
---| Of these what lies behind the stack: only a row of a record of rank 2 writes the arguments and the types there. All that a row of rank 0 writes is there
+--| The spans of an item at `p` of the stack are apart from all that is free behind it, so they stay when the ones above are taken off; those for `mz` from all of the stack
+def blr_aparts (A S: class) (.p .s: set): class =
+  $ relationClass p s ((p = mz /\ s e. blr_apart A (pAdd A blf_stack) S) \/ (~ p = mz /\ s e. blr_apart A (pAdd p blc_size_work) S)) $;
+--| Of what is free what lies behind the stack: only a row of a record of rank 2 writes the arguments and the types there. All that a row of rank 0 writes is there
 def blr_behind (A S: class): class = $ blm_and (blm_span (pAdd A blf_blocks) (pAdd A blf_args)) (blm_span (pAdd A blf_places) (pAdd A S)) $;
 theorem blr_writesBehind (A B C O S: class): $ bls_order A B C O S -> blm_less (blt_writes A B C S) (blr_behind A S) $;
 --| The items to come are `Is`: from the top `P` of the stack, and the next record `Q`, on
 def blr_stack (M A S Zs Dp Is P Q: class): wff =
-  $ (pNat P /\ (~ paLT P (pAdd A blf_stack) /\ ~ paLT (pAdd A blf_blocks) P)) /\ blt_comes M (blr_apart A P S) (blr_outside A S) (pAdd A blf_stack) Zs Dp P Q Is $;
+  $ (pNat P /\ (~ paLT P (pAdd A blf_stack) /\ ~ paLT (pAdd A blf_blocks) P)) /\ blt_comes M (blr_aparts A S) (blr_outside A S) (pAdd A blf_stack) Zs Dp P Q Is $;
 def blr_coming (M A S Zs Dp Is: class) (.p .q: set): wff = $ E. p E. q (((mem_raw_loadRel M (pAdd A blf_top) u8 p /\ mem_raw_loadRel M (pAdd A blf_next) u8 q) /\
   mem_raw_loadRel M (pAdd A blf_stop) u8 Zs) /\ blr_stack M A S Zs Dp Is p q) $;
 theorem blr_stackKeep (M N A S Zs Dp Is P Q: class): $ blr_stack M A S Zs Dp Is P Q /\ blm_same (blr_free A P S) M N -> blr_stack N A S Zs Dp Is P Q $;
@@ -26,10 +29,10 @@ theorem blr_stackFirst (M N A S Zs Dp Is Q: class) (hQ: $ xSet Q $) (hI: $ xSet 
   $ blr_stack M A S Zs Dp Is (pAdd A blf_stack) Q /\ blm_same (blr_arena A S) M N -> blr_stack N A S Zs Dp Is (pAdd A blf_stack) Q $;
 theorem blr_comingKeep (M N A B C O S Zs Dp Is: class):
   $ bls_order A B C O S /\ blm_same (blr_behind A S) M N -> blr_coming M A S Zs Dp Is -> blr_coming N A S Zs Dp Is $;
---| An item is pushed: its words may be there and are apart from all that is free then
+--| An item is pushed: it may be there, its words are apart from all that is free then, and those of one of a higher rank from all of the stack
 theorem blr_stackPush (M A B C O S Zs Dp Is P Q F E X: class) (hP: $ xSet P $) (hQ: $ xSet Q $) (hF: $ xSet F $) (hE: $ xSet E $) (hX: $ xSet X $) (hI: $ xSet Is $):
   $ bls_order A B C O S /\ ((blr_stack M A S Zs Dp Is P Q /\ ~ paLT (pAdd A blf_blocks) (pAdd P blc_size_work)) /\
-    (pr P F e. Dp /\ blt_work M (blr_apart A (pAdd P blc_size_work) S) P F E X)) -> blr_stack M A S Zs Dp (pr (blt_with F E X) Is) (pAdd P blc_size_work) Q $;
+    (pr P F e. Dp /\ blt_held M (blr_apart A (pAdd P blc_size_work) S) (blr_apart A (pAdd A blf_stack) S) P F E X)) -> blr_stack M A S Zs Dp (pr (blt_with F E X) Is) (pAdd P blc_size_work) Q $;
 --| What the push of items of `K` octets writes, and where all pushes do
 def blr_pushed (A P K: class): class = $ blm_and (blm_span (pAdd A blf_top) (pAdd A blf_stack)) (blm_span (pAdd P mz) (pAdd P K)) $;
 def blr_pushes (A: class): class = $ blm_span (pAdd A blf_top) (pAdd A blf_blocks) $;
@@ -37,6 +40,7 @@ def blr_fitsIn (A P K: class): wff = $ (pNat P /\ ~ paLT P (pAdd A blf_stack)) /
 theorem blr_pushedLess (A B C O S P K: class): $ bls_order A B C O S /\ blr_fitsIn A P K -> blm_less (blr_pushed A P K) (blr_pushes A) $;
 theorem blr_pushedFree (A B C O S P K: class): $ bls_order A B C O S /\ blr_fitsIn A P K -> blm_less (blr_pushed A P K) (blr_free A P S) $;
 theorem blr_pushesHeld (A B C O S: class): $ bls_order A B C O S -> blm_far (blr_pushes A) (blr_held A S) $;
+theorem blr_pushedLow (A B C O S P K: class): $ bls_order A B C O S /\ blr_fitsIn A P K -> ~ paLT u800000000000 (pAdd P K) $;
 --| The 8 words that each push stores are the item `blt_put I N Ax Bx Cx Dx V` with `E` words
 def blr_puts (M P I N E Ax Bx Cx Dx V: class): wff = $ mem_raw_loadRel M P u8 I /\ (mem_raw_loadRel M (pAdd P blf_work_n) u8 N /\
   (mem_raw_loadRel M (pAdd P blf_work_e) u8 E /\ (mem_raw_loadRel M (pAdd P blf_work_a) u8 Ax /\ (mem_raw_loadRel M (pAdd P blf_work_b) u8 Bx /\
@@ -49,4 +53,4 @@ theorem blr_putsHead (M A B C O S P I N E Ax Bx Cx Dx V: class) (hP: $ xSet P $)
 theorem blr_putsWork (M A B C O S P I N Ax Bx Cx Dx V: class) (hP: $ xSet P $)
   (hI: $ xSet I $) (hN: $ xSet N $) (hX: $ xSet Ax $) (hY: $ xSet Bx $) (hZ: $ xSet Cx $) (hW: $ xSet Dx $) (hV: $ xSet V $):
   $ (bls_order A B C O S /\ blr_fitsIn A P blc_size_work) /\ (blr_puts M P I N mz Ax Bx Cx Dx V /\ ~ blt_lists (blt_put I N Ax Bx Cx Dx V)) ->
-    blt_work M (blr_apart A (pAdd P blc_size_work) S) P (blt_put I N Ax Bx Cx Dx V) mz mz $;
+    blt_held M (blr_apart A (pAdd P blc_size_work) S) (blr_apart A (pAdd A blf_stack) S) P (blt_put I N Ax Bx Cx Dx V) mz mz $;
