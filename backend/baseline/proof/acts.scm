@@ -44,7 +44,7 @@
 			(define all (cons 'Nn nums))
 			(define given (append all more))
 			(define count (length all))
-			(define naming (str "(" (conj (map (λ (v) (str "sx_isNat " (symbol->string v))) all)) #" /\ " (conj (map (λ (x) (if (pair? x) (car x) (str "bls_isName " x))) names)) ")"))
+			(define naming (str "(" (conj (map (λ (v) (str "sx_isNat " (symbol->string v))) all)) #" /\ " (conj (map (λ (x) (if (pair? x) (car x) (str "blz_isName " x))) names)) ")"))
 			(define facts (str "(" naming #" /\ " extra ")"))
 			(define (numbers-at . steps) (parts (apply on (append steps '(anl))) count))
 			(define items-of (state '(hD hG hJn) (list 'anr 'hTn "Is" 'hIs) (numbers-at 'anl) (parts (on 'anl 'anr) (length names))))
@@ -100,7 +100,7 @@
 			(let ((item (m:item-of "op-get-octets" eight x y z m:nothing m:nothing)) (op (m:sets-to 'sx_oLoad_set (m:set-of eight)(m:set-of y) (m:set-of z))))
 				(m:a-let known st item x op
 					(m:meant 'blz_letOctets item (cons (m:set-of x) (cons op (append (map m:nat-set (list eight x y z)) (map m:set-of (list eight y z)))))
-						(m:name-is x) (m:num-is eight) (m:name-is y) (m:name-is z)))))
+						(m:name-is x) `(iand ,(m:num-is eight) (orrd ,same)) (m:name-is y) (m:name-is z)))))
 		(define false-word 13)
 		(define load-text (str "(sx_oLoad " (digits 8) " (s_lz_to Gn) " y-text ")"))
 		(define eq-text (str "(sx_oB (sx_bEq " z-text " " y-text "))"))
@@ -127,7 +127,7 @@
 				(λ (follows n one-name rest) `(Lsyl (lz_falseRuns sxd_natvSet hK sxd_trSet sxd_natvSet) (iand (iand (iand ,follows ,n) ,one-name) ,rest)))))
 
 		# --`row-constant`: the slot of `rt`, whose name is 2
-		(define rt (append (take (m:const 2) 6) (list `(La1i (iani ,(bkM-nat 2) ,(bkM-lt 2 (offset "blc_names")))))))
+		(define rt (append (take (m:const 2) 6) (list `(La1i (iani ,(bkM-nat 2) (iani ,(ne 2 0) ,(bkM-lt 2 4093)))))))
 		(define (get-slot known st x y z)
 			(let ((item (m:item-of "op-get" m:nothing x y z m:nothing m:nothing)) (op (m:sets-to 'sx_oGet_set (m:set-of y) (m:set-of z))))
 				(m:a-let known st item x op
@@ -159,7 +159,7 @@
 				"yb_bits u40 (ms (natv Vn))" '(Xw) "(ll_var (natv Gn) (natv In) (natv Vn))" "yo_any"
 				(λ (known rest at name)
 					(let* ((x (x-of at name)) (y (y-of at name)) (g (m:free (m:own 'Gn (at 1)) (name 2))) (item (m:item-of "op-outwards" m:nothing x g (m:own 'Vn (at 3)) y m:nothing))
-							(e '("(natv In)" . sxd_natvSet)) (words '("Xw" . hXw)) (is (λ (v) (snd (m:num-is v)))) (named-nat (λ (v) (fst (m:name-is v)))))
+							(e '("(natv In)" . sxd_natvSet)) (words '("Xw" . hXw)) (is (λ (v) (snd (m:num-is v)))) (named-nat (λ (v) `(iand ,(list-ref v 4) (mpbird (Lsyl blz_nameC ,(list-ref v 5)) ,(list-ref v 6))))))
 						(list
 							`(mpbid (Lsyl blz_varItemC (iand ,(is x) (iand ,(is g) ,(is y))))
 								(Lmpd (iand ,(at 2) ,(named-nat g))
