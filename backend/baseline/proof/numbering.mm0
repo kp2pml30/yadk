@@ -1,0 +1,54 @@
+import "course.mm0";
+--| The numbers of the blocks that the rows of rank 2 split off, and the entries `E` of all blocks of rank 1: `pr b (pr s (pr n x))`, that the block `b` starts with the
+--| `n` names of rank 2 of the types `x`. They come from the records alone, and numbers and labels are those of rank 1, 1 less than those of the sink
+--| 1. An item `F` splits `Y` blocks off, 1 or 0. Where the items `R` are to come, and there will be `K` blocks, those below `A` have their numbers
+def blp_splitsAt (F Y: class) (.i .n .x: set): wff = $ E. i E. n E. x (F = pr (pr i n) x /\ ((blp_splits i \/ i = blc_op_program) /\ Y = u1 \/
+  ~ (blp_splits i \/ i = blc_op_program) /\ Y = mz)) $;
+def blp_splitsOff (.f .y: set): class = $ relationClass f y (blp_splitsAt f y) $;
+def blp_left (K R A: class) (.n: set): wff = $ E. n (blt_sum blp_splitsOff R n /\ pAdd A n = K) $;
+--| 2. What the entries say. The words of `E` names that may all be any value
+def blp_anyWordAt (E J W: class): wff = $ (pNat J /\ paLT J E) /\ W = blc_any_type $;
+def blp_anyWords (E: class) (.j .w: set): class = $ relationClass j w (blp_anyWordAt E j w) $;
+def blp_entry (E B N X: class) (.s: set): wff = $ E. s pr B (pr s (pr N X)) e. E $;
+--| Each is for 1 of the `K` blocks and has few names, behind 2 others that may be any value
+def blp_entries (E K: class) (.b .s .n .x: set): wff = $ blr_single E /\ A. b A. s A. n A. x (pr b (pr s (pr n x)) e. E ->
+  (pNat b /\ paLT b K) /\ ((pNat n /\ paLT n (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))) /\
+    (pr mz blc_any_type e. x /\ pr u1 blc_any_type e. x))) $;
+--| 3. The op `F` where `N` names of the types `X` are known: its value has the type `W`, and it splits the blocks from `A` to `B` off, a group 1 more than it has lambdas
+def blp_opSplits (E N X F A W B: class) (.c .g .i .j .q .b .a .r .m .k .x: set): wff = $
+  ((E. c F = ll_const c \/ E. g E. i E. j F = ll_var g i j) /\ (W = blc_any_type /\ B = A)) \/ (
+  (E. x F = ll_isFalse x /\ (W = u1 /\ B = A)) \/ (
+  ((E. q E. b E. g F = ll_closure q b g \/ (E. g E. x F = ll_bind g x \/ E. b E. a F = ll_frame b a)) /\
+    (W = blc_any_type /\ (B = ms A /\ blp_entry E A (ms N) (blr_lispTyped X (ms (ms N)) blc_any_type)))) \/
+  E. r E. g E. m ((F = ll_rec r g /\ blv_row r mz m) /\ (W = blc_any_type /\ (B = pAdd A (ms m) /\
+    A. k (paLT k (ms m) -> blp_entry E (pAdd A k) (ms N) (blr_lispTyped X (ms (ms N)) blc_any_type))))))) $;
+--| As `blv_codeRule`: the body `K` from the cursor `U` to `V`, with `N` names of the types `X`, splits the blocks from `A` to `B` off
+def blp_isSplit (U N K V X A B: class): class = $ pr (blv_isCode U N K V) (pr X (pr A B)) $;
+def blp_splitRule (O C L E: class) (.i .y .u .v .w .n .k .j .y1 .f .l .e .x .t .a .b .c: set): class = $ relationClass i y (
+  E. u E. n E. f E. k E. v E. w E. x E. t E. a E. b E. c (((blv_lispOp O C L n u f w /\ blp_opSplits E n x f a t c) /\
+      blp_isSplit w (ms n) k v (blr_lispTyped x (ms (ms n)) t) c b e. i) /\ y = blp_isSplit u n (yb_let n f k) v x a b) \/ (
+  E. u E. n E. y1 E. k E. j E. v E. w E. e E. x E. a E. b E. c ((blv_record O u (blv_put (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz y1 mz mz mz) mz w /\
+      (blp_isSplit w n k e x a c e. i /\ blp_isSplit e n j v x c b e. i)) /\ y = blp_isSplit u n (yb_branch y1 k j) v x a b) \/ (
+  E. u E. n E. k E. y1 E. v E. x E. a ((blv_record O u (blv_put (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz k y1 mz mz) mz v /\ pNat a) /\
+    y = blp_isSplit u n (ll_return k y1) v x a a) \/
+  E. u E. n E. y1 E. l E. k E. e E. v E. x E. a (((blv_record O u (blv_put (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz y1 k mz e) (pAdd e n) v /\
+      (blv_args O u e l /\ blv_zeros O u e n)) /\ (pNat a /\ blp_entry E a n x)) /\ y = blp_isSplit u n (ll_apply y1 l k) v x a (ms a))))) $;
+def blp_bodySplits (O C L E U N K V X A B: class): wff = $ sx_ind (blp_splitRule O C L E) (blp_isSplit U N K V X A B) $;
+--| 4. As `blv_codeBlock` and `blv_codeBlocks`: each block has its entry, and those of the set `D` split the blocks from `A` to `Z` off, in the order of the records
+def blp_blockSplits (O W C L E U B V A Z: class) (.a .k .e .w: set): wff = $ E. a E. k E. w (pr B a e. C /\ (
+  ((pr B (pr blv_lambdaTypes k) e. W /\ blv_record O U (blv_put (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2))))) mz mz a mz mz mz) mz w) /\
+    (blp_entry E a u2 (blp_anyWords (ms (ms u2))) /\ blp_bodySplits O C L E w u2 k V (blp_anyWords (ms (ms u2))) A Z)) \/
+  E. e ((pr B (pr (blv_frameTypes (pAdd e (Tb1 u1))) k) e. W /\
+      (blv_record O U (blv_put (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2))))) mz mz a mz mz mz) e w /\ blv_zeros O U mz e)) /\
+    (blp_entry E a (pAdd e (Tb1 u1)) (blp_anyWords (ms (ms (pAdd e (Tb1 u1))))) /\
+      blp_bodySplits O C L E w (pAdd e (Tb1 u1)) k V (blp_anyWords (ms (ms (pAdd e (Tb1 u1))))) A Z)))) $;
+def blp_blocksRule (O W C L E: class) (.i .y .u .v .w .b .d .a .c .z: set): class = $ relationClass i y (
+  E. u E. a (pNat a /\ y = pr (pr (pr u mz) u) (pr a a)) \/
+  E. u E. b E. d E. v E. w E. a E. c E. z (((~ pr b mz e. d /\ blp_blockSplits O W C L E u b w a c) /\ pr (pr (pr w d) v) (pr c z) e. i) /\
+    y = pr (pr (pr u (yb_set d b mz)) v) (pr a z))) $;
+--| 5. The blocks of the runtime, the start and what `program` and the `S` slots split off, from the number `N` on, know no name, all with the same words
+def blp_noNames (E N S: class) (.b .i: set): wff = $ A. b ((pNat b /\ ~ paLT lz_runtimeBlocks b) -> blp_entry E b mz (blp_anyWords u2)) /\
+  A. i ((pNat i /\ ~ paLT S i) -> blp_entry E (pAdd N i) mz (blp_anyWords u2)) $;
+--| The records of a program with `N` blocks and `S` constants, whose blocks `D` are from the cursor `U` to `V`, make `K` blocks, and `E` has the entry of each
+def blz_books (O W C L E N S D U V K: class): wff = $ (pNat K /\ blp_entries E K) /\
+  (blp_noNames E N S /\ sx_ind (blp_blocksRule O W C L E) (pr (pr (pr U D) V) (pr (pAdd (ms N) S) K))) $;
