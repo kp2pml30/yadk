@@ -1,5 +1,6 @@
 # A theorem on set variables for classes that are sets: `(lifted F NAME FIXED BINDERS SPECS TEXT PROOF)` proves TEXT of the names of the classes, from PROOF
-# of TEXT of those of the sets. A spec is (SET CLASS), FIXED has the other classes, BINDERS more binders; the hypothesis of the class X is `hX: xSet X`
+# of TEXT of those of the sets. A spec is (SET CLASS), FIXED has the other classes, BINDERS more binders; the hypothesis of the class X is `hX: xSet X`.
+# With (SET CLASS NAT) there is none: TEXT is an implication, and NAT proves `pNat CLASS` from what it assumes
 (define-library (frontend lisp reader proof lifts)
 	(import (owl toplevel)
 		(backend object proof tac)
@@ -17,6 +18,9 @@
 			(define variables (filter (λ (b) (not (string? (cadr b)))) binders)) (define hyps (filter (λ (b) (string? (cadr b))) binders))
 			(define F1
 				(add-theorem F congruence (append (list (append fixed classes '(class))) variables (list (append sets '(set)))) (str equal " -> ((" (of sets) ") <-> (" (of classes) "))") '(:steps (by congr))))
-			(add-theorem F1 name (append (list (append fixed classes '(class))) variables hyps (map (λ (c) (list (cat "h" (symbol->string c)) (str "xSet " (symbol->string c)))) classes)) (of classes)
-				(named `(ax_mp tru ,(foldr (λ (s p) `(!! opsUse ,(car s) (La1i ,(cat "h" (symbol->string (cadr s)))) ,p)) `(mpbid (Lsyl ,congruence ,equals) (La1i ,proof)) specs)))))
+			(define numbers? (find (λ (s) (pair? (cddr s))) specs)) (define closed (map cadr (filter (λ (s) (null? (cddr s))) specs)))
+			(define (set-of s i) (if (null? (cddr s)) `(La1i ,(cat "h" (symbol->string (cadr s)))) `(Lsyl abl_natSet (Lsyl ,(caddr s) ,(up i)))))
+			(define all (foldr (λ (s p) (λ (i) `(!! opsUse ,(car s) ,(set-of s i) ,(p (+ i 1))))) (λ (i) `(mpbid (Lsyl ,congruence ,equals) (La1i ,proof))) specs))
+			(add-theorem F1 name (append (list (append fixed classes '(class))) variables hyps (map (λ (c) (list (cat "h" (symbol->string c)) (str "xSet " (symbol->string c)))) closed)) (of classes)
+				(named (if numbers? `(Lmpd Lid ,(all 0)) `(ax_mp tru ,(all 0))))))
 ))

@@ -11,7 +11,7 @@
 		(only (frontend lisp reader proof lifts) lifted)
 		(only (frontend lisp reader proof frees) joined far-of less-of fixed slot symbol)
 		(prefix (only (frontend lisp reader proof frees) F) frontend/lisp/reader/proof/frees:))
-	(export F)
+	(export F spans ordered by-ends)
 	(begin
 		(define F (unit "frontend/lisp/reader/proof/adds"))
 		(import-unit F frontend/lisp/reader/proof/frees:F)
@@ -98,7 +98,7 @@
 			(put-lemma F 'lrcAdded '((hA "xSet A")) (apply new-text six)
 				(named `(iand (lrcAddFixed hA) (iand lrcAddKnown (!! xPut w xSetS (mpbird (Lsyl lrcFilledC anr) (Lsyl lrcAddFilled anl))))))))
 		(define F
-			(lifted F 'lrcAddedAt '(P L M N A Q R Y T G) '((hA "xSet A")) '((s S) (x X) (j J) (i I) (u U) (e E)) (λ xs (str (apply all-text xs) " -> " (apply new-text xs))) '(lrcAdded hA)))
+			(lifted F 'lrcAddedAt '(P L M N A Q R Y T G) '((hA "xSet A")) `((s S ,nat-s) (x X) (j J ,(pth filled 'anr 'anl 'anl 'anr)) (i I ,(fst i-in)) (u U ,(fst u-from)) (e E ,(pth e-in 'anl 'anl))) (λ xs (str (apply all-text xs) " -> " (apply new-text xs))) '(lrcAdded hA)))
 		(define seven '("S" "X" "J" "I" "U" "E"))
-		(theorem F pub lrc_added ((P L M N A Q R Y T G S X J I U E class) (hA "xSet A") (hS "xSet S") (hX "xSet X") (hJ "xSet J") (hI "xSet I") (hU "xSet U") (hE "xSet E")) (str (apply all-text seven) " -> " (apply new-text seven)) '(lrcAddedAt hA hS hX hJ hI hU hE))
+		(theorem F pub lrc_added ((P L M N A Q R Y T G S X J I U E class) (hA "xSet A") (hX "xSet X")) (str (apply all-text seven) " -> " (apply new-text seven)) '(lrcAddedAt hA hX))
 ))
