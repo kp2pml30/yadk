@@ -1,0 +1,16 @@
+import "../../object/proof/leword.mm0";
+import "rearmed.mm0";
+import "branches.mm0";
+--| The branch at `Z` that is open in `N`, as its start has left it: `M` is the memory before it, `K` the mark in the log, `E` the hole of the jump, and `Fu` is 0
+--| or 1 more than the name of the comparison that the jump has fused
+def blr_branch (M N A Z G O K E Fu: class): wff =
+  $ ((mem_raw_loadRel M (pAdd A blf_change) u8 K /\ mem_raw_loadRel N (pAdd Z blf_branch_mark) u8 K) /\ (mem_raw_loadRel N (pAdd Z blf_branch_gen) u8 G /\
+      (bls_sees M N (pAdd A blf_scope) (pAdd Z blf_branch_scope) /\ bls_sees M N (pAdd A blf_wide) (pAdd Z blf_branch_wide)))) /\
+    ((mem_raw_loadRel N (pAdd Z blf_branch_quad) u8 (pAdd O E) /\ mem_raw_loadRel N (pAdd Z blf_branch_fused) u8 Fu) /\ blr_ringSaved M N A Z) $;
+--| What a 2nd arm needs, as `Br`: the 1st one starts at `In` with the log at its mark and room for `Rn` changes, and its memory `w` is `M`
+def blr_saved (M A Z G O In Fu Rn: class) (.m .y .k .e: set): class = $ relationClass m y (E. k E. e (y = pr M (pr (pr k (blu_at k (ms Rn))) e) /\
+  ((pNat e /\ pAdd e u4 = In) /\ blr_branch M m A Z G O k e Fu))) $;
+theorem blr_savedOut (M A Z G O In Fu Rn: class) (m w f e: set) {k: set} (hM: $ xSet M $): $ pr m (pr w (pr f e)) e. blr_saved M A Z G O In Fu Rn ->
+  E. k ((w = M /\ f = pr k (blu_at k (ms Rn))) /\ ((pNat e /\ pAdd e u4 = In) /\ blr_branch M m A Z G O k e Fu)) $;
+theorem blr_savedStays (M A B C O S Z G Oo In Fu Rn: class): $ bls_order A B C O S /\ (blr_between B C Z /\ blr_between B C (pAdd Z blc_size_branch)) ->
+  blr_stays A B S (pAdd Z blc_size_branch) (blr_saved M A Z G Oo In Fu Rn) $;

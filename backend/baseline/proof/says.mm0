@@ -1,0 +1,20 @@
+import "coded.mm0";
+--| The ops whose `b` is a block; `blc_op_new` has 2 others, `c` and `d`
+def ble_refers (I: class): wff = $ (I = blc_op_block \/ (I = blc_op_addr \/ I = blc_op_jump)) \/ ((I = blc_any_block \/ (I = blc_any_addr \/ I = blc_any_jump)) \/
+  ((I = blc_op_program \/ (I = blc_op_body \/ I = blc_op_rest)) \/ (I = blc_op_enter \/ (I = Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2)))) \/ (I = blc_op_lambda \/ I = Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))) ) $;
+--| Each block that the item `F` names is one of `D`
+def ble_says (D F: class) (.i .n .a .b .c .d .v: set): wff = $ A. i A. n A. a A. b A. c A. d A. v (F = blt_put i n a b c d v ->
+  (ble_refers i -> bly_has D b) /\ (i = blc_op_new -> bly_has D c /\ bly_has D d)) $;
+theorem ble_saysPut (D R I N X B C K V: class) (hI: $ xSet I $) (hN: $ xSet N $) (hX: $ xSet X $) (hB: $ xSet B $) (hC: $ xSet C $) (hK: $ xSet K $) (hV: $ xSet V $):
+  $ R = blt_put I N X B C K V /\ ((ble_refers I -> bly_has D B) /\ (I = blc_op_new -> bly_has D C /\ bly_has D K)) -> ble_says D R $;
+theorem ble_saysLess (D E F: class) {o: set}: $ ble_says D F /\ A. o (bly_has D o -> bly_has E o) -> ble_says E F $;
+--| The blocks below `N`
+def ble_upto (N: class) (.b .w: set): class = $ relationClass b w ((pNat b /\ paLT b N) /\ w = mz) $;
+theorem ble_uptoHas (N: class) (b: set): $ bly_has (ble_upto N) b <-> pNat b /\ paLT b N $;
+--| So it is with each record of a program `P` of rank 0 or 1
+theorem ble_opSays (P G F R T: class) (x: set): $ blv_op P mz G x F R T -> ble_says P R $;
+theorem ble_opSaysUp (P G F R T: class) (x: set): $ blv_op P blv_up G x F R T -> ble_says P R $;
+theorem ble_doSays (P G F R: class): $ blv_do mz G F R -> ble_says P R $;
+theorem ble_doSaysUp (P G F R: class): $ blv_do blv_up G F R -> ble_says P R $;
+theorem ble_endSays (O P G K V F E W: class) (p t: set): $ blv_record O (blv_at p t) F E W /\ blv_end O P (blv_at p t) mz G K V -> ble_says P F $;
+theorem ble_endSaysUp (O P G K V F E W: class) (p t: set): $ blv_record O (blv_at p t) F E W /\ blv_end O P (blv_at p t) blv_up G K V -> ble_says P F $;

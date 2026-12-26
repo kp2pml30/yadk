@@ -7,4 +7,4 @@ def blr_starts (A Nb Lo Un Is Js: class) (.m .l .n: set): wff = $ A. m (pr m (pr
     A. n (((blm_same (blr_counts A) m n /\ blr_blocks m n A Nb) /\ (mem_raw_loadRel n (pAdd A blf_last_block) u8 (pAdd u1 l) /\ mem_raw_loadRel n (pAdd A blf_scope) u8 (pAdd u1 l))) ->
       pr n (pr Un Js) e. Lo))) $;
 --| `Lo` behind that block: the items to come are fixed, so it only has to stay
-def blr_first (Lo Un Js: class) (.m .y: set): class = $ relationClass m y (pr m (pr Un Js) e. Lo) $;
+def blr_firstLo (Lo Un Js: class) (.m .y: set): class = $ relationClass m y (pr m (pr Un Js) e. Lo) $;

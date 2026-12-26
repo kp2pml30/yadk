@@ -39,28 +39,28 @@
 			(wits '((m hM)) `(mpbid (Lsyl (!! blr_startsC l n) ,(at 1 1)) (Lsyl (!! eal m) (Lsyl (!! blr_startsAll m l n) ,(up 1))))))
 
 		# --From there on the items to come are fixed: `Lo` only has to stay
-		(def F blr_first ((Lo Un Js class) (dummy m y set)) class "relationClass m y (pr m (pr Un Js) e. Lo)")
-		(theorem F blr_firstC ((Lo Un Js class) (m y v w set)) #"m = v /\ y = w -> (pr m (pr Un Js) e. Lo <-> pr v (pr Un Js) e. Lo)" (proof (by congr)))
-		(theorem F blr_firstAt ((Lo Un Js class) (m y set)) "pr m y e. blr_first Lo Un Js <-> pr m (pr Un Js) e. Lo"
-			(named `(bitr3 xEdge (!! relationAt x1 y1 @ exp @ Lsyl blr_firstC (iand ,(eqs 'anl) ,(eqs 'anr))))))
-		(define (first-is m y) (str "(pr " m " " y " e. blr_first Lo Un Js <-> pr " m " (pr Un Js) e. Lo)"))
-		(theorem F blr_firstD ((Lo Un Js M Y class) (m y set)) (str #"m = M /\ y = Y -> (" (first-is "m" "y") " <-> " (first-is "M" "Y") ")") (proof (by congr)))
-		(theorem F blr_firstIs ((Lo Un Js M Y class) (bound m y set) (hM "xSet M") (hY "xSet Y")) (first-is "M" "Y")
-			`(ax_mp tru ,(wits '((m hM) (y hY)) `(mpbid (Lsyl blr_firstD (iand ,(at 2 1) ,(at 2 2))) (La1i blr_firstAt)))))
+		(def F blr_firstLo ((Lo Un Js class) (dummy m y set)) class "relationClass m y (pr m (pr Un Js) e. Lo)")
+		(theorem F blr_firstLoC ((Lo Un Js class) (m y v w set)) #"m = v /\ y = w -> (pr m (pr Un Js) e. Lo <-> pr v (pr Un Js) e. Lo)" (proof (by congr)))
+		(theorem F blr_firstLoAt ((Lo Un Js class) (m y set)) "pr m y e. blr_firstLo Lo Un Js <-> pr m (pr Un Js) e. Lo"
+			(named `(bitr3 xEdge (!! relationAt x1 y1 @ exp @ Lsyl blr_firstLoC (iand ,(eqs 'anl) ,(eqs 'anr))))))
+		(define (first-is m y) (str "(pr " m " " y " e. blr_firstLo Lo Un Js <-> pr " m " (pr Un Js) e. Lo)"))
+		(theorem F blr_firstLoD ((Lo Un Js M Y class) (m y set)) (str #"m = M /\ y = Y -> (" (first-is "m" "y") " <-> " (first-is "M" "Y") ")") (proof (by congr)))
+		(theorem F blr_firstLoIs ((Lo Un Js M Y class) (bound m y set) (hM "xSet M") (hY "xSet Y")) (first-is "M" "Y")
+			`(ax_mp tru ,(wits '((m hM) (y hY)) `(mpbid (Lsyl blr_firstLoD (iand ,(at 2 1) ,(at 2 2))) (La1i blr_firstLoAt)))))
 		# IS proves `pr m Z e. Lo -> pr n Z e. Lo` for each Z that is a set, from 1 more in the context
-		(define (first-stays is) `(exp (Lsyl (bi2i blr_firstAt) (Lmpd (Lsyl (bi1i blr_firstAt) anr) (Lsyl ,is anl)))))
-		(define fixed "(blr_first Lo Un Js)")
-		(theorem F blr_firstQuiet ((A B C S Nb Ev Eh Lo Un Js class) (bound m n y a b c set) (hUn "xSet Un") (hJs "xSet Js")) (str "blr_quiet A B C S Nb Ev Eh Lo -> blr_quiet A B C S Nb Ev Eh " fixed)
+		(define (first-stays is) `(exp (Lsyl (bi2i blr_firstLoAt) (Lmpd (Lsyl (bi1i blr_firstLoAt) anr) (Lsyl ,is anl)))))
+		(define fixed "(blr_firstLo Lo Un Js)")
+		(theorem F blr_firstLoQuiet ((A B C S Nb Ev Eh Lo Un Js class) (bound m n y a b c set) (hUn "xSet Un") (hJs "xSet Js")) (str "blr_quiet A B C S Nb Ev Eh Lo -> blr_quiet A B C S Nb Ev Eh " fixed)
 			`(!! iald m (!! iald n (!! iald y (exp (iand
 				,(fst '(Lmpd anr (Lsyl (!! blr_quietAt a b c xSetS xSetS xSetS) anl)))
 				,(first-stays (snd '(Lmpd anr (Lsyl (!! blr_quietAt a b c xSetS xSetS (xSetP hUn hJs)) anl))))))))))
-		(theorem F blr_firstLearns ((A B C S Nb Ev Eh Lo Un Js class) (bound m n o y x v a b c d e f set) (hUn "xSet Un") (hJs "xSet Js"))
+		(theorem F blr_firstLoLearns ((A B C S Nb Ev Eh Lo Un Js class) (bound m n o y x v a b c d e f set) (hUn "xSet Un") (hJs "xSet Js"))
 			(str "blr_learns A B C S Nb Ev Eh Lo -> blr_learns A B C S Nb Ev Eh " fixed)
 			`(iand (iand (Lsyl anl (Lsyl anl (!! blr_learnsAll m n o y x v)))
 					(!! iald m (!! iald n (!! iald y (exp ,(first-stays '(Lmpd anr (Lsyl (!! blr_learnsLo a b c d e f xSetS xSetS (xSetP hUn hJs)) anl))))))))
 				(Lsyl anr (!! blr_learnsAll m n o y x v))))
-		(theorem F blr_firstRecounts ((Lo Un Js K1 K2 class) (bound m p q set) (hUn "xSet Un") (h1 "xSet K1") (h2 "xSet K2")) (str "blr_recounts " fixed " Un K1 K2")
-			'(!! ax_gen m (Lsyl (bi2i (!! blr_firstIs p q xSetS (xSetP hUn h2))) (bi1i (!! blr_firstIs p q xSetS (xSetP hUn h1))))))
+		(theorem F blr_firstLoRecounts ((Lo Un Js K1 K2 class) (bound m p q set) (hUn "xSet Un") (h1 "xSet K1") (h2 "xSet K2")) (str "blr_recounts " fixed " Un K1 K2")
+			'(!! ax_gen m (Lsyl (bi2i (!! blr_firstLoIs p q xSetS (xSetP hUn h2))) (bi1i (!! blr_firstLoIs p q xSetS (xSetP hUn h1))))))
 
 		# --The sets of a higher rank then
 		(define news #"((blm_same (blr_counts A) m n /\ blr_blocks m n A Nb) /\ pr m y e. Ev) /\ (pr n (blr_args mz mz y) e. blr_ranked A /\ blr_grown m n A) -> pr n (blr_args mz mz y) e. Ev /\ pr y (pr m n) e. Eh")
@@ -88,7 +88,7 @@
 		# --The state, as `blr_lift` has it, and what is shown behind the row
 		(define (all m r) (str "blr_all J V Vf " m " A B C O S G I Q H Sr D W Z F " r " Hw Ls Ad Nb K"))
 		(define (state-text m y r rn kc lo)
-			(str "(((blm_ready P L " m #" A N /\ ((blr_high " m #" A S Fi E X /\ blr_allowed " m #" A Dp Fi) /\ blr_roomy " m #" A)) /\ " (all m r) #") /\ ((blr_coming " m #" A S Zs Dp Is /\ (pr " m " " y #" e. Ev /\ pr "
+			(str "(((blm_ready P L " m #" A N /\ ((blr_high " m #" A S Fi E X /\ blr_allowed " m #" A S Dp Fi E X) /\ blr_roomy " m #" A)) /\ " (all m r) #") /\ ((blr_coming " m #" A S Zs Dp Is /\ (pr " m " " y #" e. Ev /\ pr "
 				m " (pr Un (pr (blt_with Fi E X) Is)) e. " lo #")) /\ (" r " = pAdd " kc " " rn #" /\ pNat " rn ")))"))
 		(define (post-text m y o ye rn lo)
 			(str "((" (all o rn) #" /\ blr_kept A B S Z Eh " y " " m " " o #") /\ (blr_coming " o #" A S Zs Dp Js /\ (pr " o " " ye #" e. Ev /\ pr " o " (pr Un Js) e. " lo ")))"))
@@ -97,7 +97,7 @@
 		(define start "(blr_args mz mz Y)")
 		(define sets '((hM "xSet M") (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G") (hZ "xSet Z") (hY "xSet Y") (hUn "xSet Un") (hFi "xSet Fi") (hE "xSet E") (hX "xSet X") (hIs "xSet Is") (hJs "xSet Js")))
 		(define items-set '(xSetP hUn (xSetP (xSetP hFi (xSetP hE hX)) hIs)))
-		(define F (add-theorem F 'blr_begun `((,@classes class) (n set) (l set) (bound p q x y a b c d set) ,@sets)
+		(define F (add-theorem F 'blr_blockBegun `((,@classes class) (n set) (l set) (bound p q x y a b c d set) ,@sets)
 			(str "((((blr_renews A Nb Ev Eh /\\ blr_above Ev A) /\\ blr_between B C Z) /\\ " (state-text "M" "Y" "Rg" "Rn" "Kc" "Lo") #") /\ ((blm_same (blr_counts A) M n /\ blr_blocks M n A Nb) /\ ("
 				(was "M" "l") #" /\ " (now "n" "l") #"))) /\ pr n (pr Un Js) e. Lo -> (" (state-text "n" start "Rg" "Rn" "Kc" fixed) #" /\ blr_kept A B S Z Eh Y M n)")
 			(let* ((given (on 'anl 'anl 'anl)) (st (on 'anl 'anl 'anr)) (step (on 'anl 'anr)) (ready (pth st 'anl 'anl 'anl)) (high (pth st 'anl 'anl 'anr)) (all (pth st 'anl 'anr)) (coming (pth st 'anr 'anl 'anl))
@@ -109,22 +109,22 @@
 					(iand
 						(iand
 							(iand (iand ,(fst ready) (Lsyl (blk_sameArea hA) (iand ,step-same ,(snd ready))))
-								(iand (iand (Lmpd ,(pth high 'anl 'anl) (Lsyl blr_highStays ,behind-same))
+								(iand (iand (Lmpd ,(pth high 'anl 'anl) (Lsyl blr_highKeep ,behind-same))
 										(Lsyl (!! blr_allowedNow p q x y) (iand ,behind-same (iand ,coming ,(pth high 'anl 'anr)))))
 									(Lsyl (!! blr_roomyNow p q x y) (iand ,behind-same (iand ,coming ,(snd high))))))
 							(Lsyl (blr_allHeld hA hB hC hO hG hZ) (iand ,all (iand (Lsyl blr_countsHeld ,order) ,step-same))))
 						(iand (iand (Lmpd ,coming (Lsyl blr_comingKeep ,behind-same))
-								(iand ,(fst then) (Lsyl (bi2i (!! blr_firstIs p q xSetS ,items-set)) anr)))
+								(iand ,(fst then) (Lsyl (bi2i (!! blr_firstLoIs p q xSetS ,items-set)) anr)))
 							,(pth st 'anr 'anr)))
 					(iand (Lsyl blm_sameLess (iand (Lsyl blr_countsInner (iand ,order ,(snd given))) ,step-same)) ,(snd then))))))
 		# what is shown behind the row is shown from there on
 		(define end-sets (filter (λ (h) (memq (car h) '(hM hY hUn hJs))) sets))
-		(define F (add-theorem F 'blr_begunEnd `((,@classes Ye R class) (b set) (n set) (bound o a c d e set) ,@end-sets)
+		(define F (add-theorem F 'blr_blockBegunEnd `((,@classes Ye R class) (b set) (n set) (bound o a c d e set) ,@end-sets)
 			(str #"(blr_renews A Nb Ev Eh /\ blr_kept A B S Z Eh Y M n) /\ " (end "M" "Y" "Lo") " -> " (end "n" start fixed))
 			(let ((kept1 (on 'anl 'anr)) (kept2 (on 'anr 'anl 'anr)))
 				`(Lmpd anr (Lsyl (!! alimd o (imim1d (exp
 					(iand
 						(iand ,(on 'anr 'anl 'anl) (iand (Lsyl blm_sameThen (iand ,(fst kept1) ,(fst kept2)))
 							(Lmpd (iand ,(snd kept1) ,(snd kept2)) (Lsyl (!! blr_renewsThen a c d e hM xSetS xSetS hY) ,(on 'anl 'anl)))))
-						(iand ,(on 'anr 'anr 'anl) (iand ,(on 'anr 'anr 'anr 'anl) (Lsyl (bi1i (!! blr_firstIs a c xSetS (xSetP hUn hJs))) ,(on 'anr 'anr 'anr 'anr)))))))) anl)))))
+						(iand ,(on 'anr 'anr 'anl) (iand ,(on 'anr 'anr 'anr 'anl) (Lsyl (bi1i (!! blr_firstLoIs a c xSetS (xSetP hUn hJs))) ,(on 'anr 'anr 'anr 'anr)))))))) anl)))))
 	))

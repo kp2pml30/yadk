@@ -1,0 +1,8 @@
+import "armways.mm0";
+import "filled.mm0";
+import "saved.mm0";
+--| Where `sink-arm` and `restore` write: 5 spans of the struct, the frames, and the 8 octets at the hole `E`
+def blr_wrote (A O E: class): class = $ blm_and (blm_span (pAdd A blf_body) (pAdd A blf_last_block)) (blm_and (blm_span (pAdd A blf_gen) (pAdd A blf_opens))
+  (blm_and (blm_span (pAdd A blf_change) (pAdd A blf_changes_end)) (blm_and (blm_span (pAdd A blf_open) (pAdd A blf_opens_end))
+    (blm_and (blm_span (pAdd A blf_head) (pAdd A blf_spare)) (blm_and (blm_span (pAdd A blf_head_frame) (pAdd A blf_args))
+      (blm_span (pAdd (pAdd O E) mz) (pAdd (pAdd O E) u8))))))) $;
