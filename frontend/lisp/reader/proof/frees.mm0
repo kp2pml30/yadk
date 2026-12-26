@@ -1,0 +1,19 @@
+import "kept.mm0";
+import "stays.mm0";
+--| What a datum that waits at `U` changed leaves the arena ready, and the complete nodes with an end of at most `2 * Q + 2`
+theorem lrc_writesReady (P L M N A Q K U V: class) (hA: $ xSet A $):
+  $ (lrc_ready P L M A Q K /\ (lrc_waits M A Q U V /\ blm_same (lrc_writes A Q U) M N)) -> lrc_ready P L N A Q K $;
+theorem lrc_writesIs (P L M N A Q K U V R X E D: class) (hX: $ xSet X $) (hE: $ xSet E $) (hD: $ xSet D $):
+  $ (lrc_ready P L M A Q K /\ (lrc_waits M A Q U V /\ blm_same (lrc_writes A Q U) M N)) /\ (lrn_is M (lrc_nodes A Q) R X E D /\ ~ paLT (pAdd (pMul u2 Q) u2) E) ->
+    lrn_is N (lrc_nodes A Q) R X E D $;
+--| So do changes of what is free. `lrc_constsStays` then has the constants
+theorem lrc_freeStill (P L M N A Q K Z: class) (hZ: $ xSet Z $):
+  $ (lrc_ready P L M A Q K /\ (lrc_ends M A Q Z /\ blm_same (lrc_free A Q Z) M N)) -> lrc_still (lrc_free A Q Z) M N A Q $;
+theorem lrc_freeReady (P L M N A Q K Z: class) (hA: $ xSet A $):
+  $ (lrc_ready P L M A Q K /\ (lrc_ends M A Q Z /\ blm_same (lrc_free A Q Z) M N)) -> lrc_ready P L N A Q K $;
+theorem lrc_freeIs (P L M N A Q K Z R X E D: class) (hX: $ xSet X $) (hE: $ xSet E $) (hD: $ xSet D $):
+  $ (lrc_ready P L M A Q K /\ (lrc_ends M A Q Z /\ blm_same (lrc_free A Q Z) M N)) /\ (lrn_is M (lrc_nodes A Q) R X E D /\ ~ paLT (pAdd (pMul u2 Q) u2) E) ->
+    lrn_is N (lrc_nodes A Q) R X E D $;
+--| The steps of a datum
+theorem lrc_stepsNat (Q E: class): $ pNat Q /\ pNat E -> pNat (lrc_steps Q E) $;
+theorem lrc_stepsMost (Q E: class): $ (pNat Q /\ pNat E) /\ ~ paLT (pAdd (pMul u2 Q) u2) E -> ~ paLT (lrc_mostSteps Q) (lrc_steps Q E) $;
