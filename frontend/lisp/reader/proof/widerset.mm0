@@ -1,0 +1,4 @@
+import "closing.mm0";
+--| The records of the blocks `D` are the same when `Z` has the block `b` more, which it didn't have
+theorem lrl_blocksGrown (O C L Z X D U V: class) (b: set) {w: set} (hD: $ xSet D $) (hU: $ xSet U $) (hV: $ xSet V $):
+  $ ~ (E. w pr b w e. Z) /\ blv_codeBlocks O Z C L D U V -> blv_codeBlocks O (yb_set Z b X) C L D U V $;
