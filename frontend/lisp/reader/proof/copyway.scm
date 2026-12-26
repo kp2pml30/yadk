@@ -6,7 +6,7 @@
 		(only (backend baseline proof common) ok-goal)
 		(only (backend baseline proof ways) way)
 		(prefix (only (frontend lisp reader proof smallway) F) frontend/lisp/reader/proof/smallway:))
-	(export F)
+	(export F turns)
 	(begin
 		(define F (unit "frontend/lisp/reader/proof/copyway"))
 		(import-unit F frontend/lisp/reader/proof/smallway:F)
@@ -21,7 +21,7 @@
 					(fact (sub (at D 8) 8) (at D 0) ,(back "D")) (fact (sub (at E 8) 8) (at E 0) ,(back "E")))
 				`((at D 8) (at E 8) (at A 0) ,@kept F) '() '(span E 0 8) '((load E 0 X))
 				(ok-goal block `("D" "E" "A" ,@words "F"))))
-		(define F
-			(fold (λ (F t) (apply way (cons F t))) F
-				(list (turn "lrw_copyRow" "row-end-copy-down+10" '() '()) (turn "lrw_copyConsts" "blocks-done-copy-down+42" '(H) '("H")) (turn "lrw_copyRuntime" "blocks-done-copy-down+93" '() '()))))
+		(define turns
+			(list (turn "lrw_copyRow" "row-end-copy-down+10" '() '()) (turn "lrw_copyConsts" "blocks-done-copy-down+42" '(H) '("H")) (turn "lrw_copyRuntime" "blocks-done-copy-down+93" '() '())))
+		(define F (fold (λ (F t) (apply way (cons F t))) F turns))
 ))
