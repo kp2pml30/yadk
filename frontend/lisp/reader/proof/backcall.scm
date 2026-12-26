@@ -123,9 +123,9 @@
 			(let ((nat (λ (x) ((by-lists 'nat) 'anr x))) (above (λ (x y) ((by-lists 'order) 'anr x y))))
 				`(Lsyl lrc_areaOf (iand anl (iand (iand ,(nat 'todos) ,(n 0)) (iand (Lsyl lrcUpZero (iand (iand ,(on 'anr 'anl 'anl) ,(nat 'todos)) ,(above 0 'todos)))
 					(mpbid (noteqd ,(congr 'congr_paLT same `(Lsyl blm_zero ,(nat 'todos)))) ,(above 'todos 'out))))))))
-		(theorem F lrlEndLia ((U T class)) #"(pNat U /\ pNat T) /\ (~ paLT T U /\ paLT T u10000000000000000) -> pNat U /\ paLT U u10000000000000000" (proof (by lia :cert (#false ((0 1) (1 1))))))
+		(theorem F lrlEndLow ((U T class)) #"(pNat U /\ pNat T) /\ (~ paLT T U /\ paLT T u10000000000000000) -> pNat U /\ paLT U u10000000000000000" (proof (by lia :cert (#false ((0 1) (1 1))))))
 		(theorem F lrlEndBits ((U T class)) #"(pNat U /\ pNat T) /\ (~ paLT T U /\ yb_bits u40 T) -> yb_bits u40 U"
-			`(Lsyl blm_bitsOf (Lsyl lrlEndLia (iand anl (iand ,(on 'anr 'anl) (mpbid (La1i (ordLtCongR abp_pow64)) ,(on 'anr 'anr 'anr 'anr)))))))
+			`(Lsyl blm_bitsOf (Lsyl lrlEndLow (iand anl (iand ,(on 'anr 'anl) (mpbid (La1i (ordLtCongR abp_pow64)) ,(on 'anr 'anr 'anr 'anr)))))))
 		(define (bits-to x p-ready p-order) `(Lsyl lrlEndBits (iand (iand ,((by-lists 'nat) p-order x) ,((by-lists 'nat) p-order 'todos))
 			(iand ,((by-lists 'order) p-order x 'todos) (Lsyl blm_baseBits (Lsyl lrlTodosArea (iand ,p-ready ,p-order)))))))
 		(theorem F lrlBackLastAt ((P L R A Q M N Y H class) (bound m set) (b n u j r q e s c set)) (str "(" here #" /\ (u = r /\ j = q)) /\ " (long "u" "r" "c") " -> " (ok-at "n" "u" "r" "c"))

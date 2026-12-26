@@ -1,3 +1,3 @@
 import "nested.mm0";
---| No record begins at the cursor that an empty stack has, so an item of a block or a leave is never alone there, whatever its parts `P` are
-theorem lrl_nowhere (M L: class) (r s w g p l o d: set) (H: wff) (hM: $ xSet M $) (hL: $ xSet L $): $ lrl_outer M L (pr r s) p mz w g mz mz mz l o d -> H $;
+--| No record begins at the cursor that an empty stack has, so an item `R` of a block or a leave is never alone there, whatever its parts `P` are
+theorem lrl_nowhere (M L R S: class) (w g p l o d: set) (H: wff) (hM: $ xSet M $) (hL: $ xSet L $) (hR: $ xSet R $): $ lrl_outer M L (pr R S) p mz w g mz mz mz l o d -> H $;

@@ -39,21 +39,21 @@
 		(define groups '((M C L class)))
 		(define (tuple vs) (str "pr " (car vs) " (pr " (cadr vs) " (pr " (caddr vs) " " (car (cdddr vs)) "))"))
 		(define (claim vs) (str (cadr vs) " = mz"))
-		(define F (with-class F "lrlStill" groups '(o v h k) tuple '(o v h . k) claim))
-		(theorem F lrlStillKept ((M C L class) (i o v h k set) (bound z set))
-			#"A. z (z es. i -> z ec. lrlStillAll M C L) /\ pr o (pr v (pr h k)) e. i -> pr o (pr v (pr h k)) e. lrlStillAll M C L" '(:steps (by decide lrlStillAll)))
-		(theorem F lrlStillStep ((M C L class) (i y o v h k set) (bound z set))
-			#"(A. z (z es. i -> z ec. lrlStillAll M C L) /\ lrlWorkEdge M C L mz mz i y) /\ y = pr o (pr v (pr h k)) -> v = mz"
-			(let ((no (λ (member some) `(sylc absurd ,some (Lsyl lrlStillUse (Lsyl (!! lrlStillKept z) (iand ,(fst (fst 'anl)) ,member)))))) (facts (fst 'anr)))
+		(define F (with-class F "lrlNoStart" groups '(o v h k) tuple '(o v h . k) claim))
+		(theorem F lrlNoStartKept ((M C L class) (i o v h k set) (bound z set))
+			#"A. z (z es. i -> z ec. lrlNoStartAll M C L) /\ pr o (pr v (pr h k)) e. i -> pr o (pr v (pr h k)) e. lrlNoStartAll M C L" '(:steps (by decide lrlNoStartAll)))
+		(theorem F lrlNoStartStep ((M C L class) (i y o v h k set) (bound z set))
+			#"(A. z (z es. i -> z ec. lrlNoStartAll M C L) /\ lrlWorkEdge M C L mz mz i y) /\ y = pr o (pr v (pr h k)) -> v = mz"
+			(let ((no (λ (member some) `(sylc absurd ,some (Lsyl lrlNoStartUse (Lsyl (!! lrlNoStartKept z) (iand ,(fst (fst 'anl)) ,member)))))) (facts (fst 'anr)))
 				(open (snd 'anl)
 					(list '() ((at-of (meet '(o v h . k) '(0 0 0 . 0) (tr (sym (snd 'anl)) 'anr))) 'v))
 					(list '(o1 f1 v1 w1 n1 k1) (no (fst facts) `(Lsyl lrlOpSome ,(snd facts))))
 					(list '(o1 x1 v1 w1 n1 k1) (no (fst facts) `(Lsyl lrlRecordSome ,(snd facts))))
 					(list '(o1 x1 v1 w1 n1 k1 j1 e1) (no (fst (fst facts)) `(Lsyl lrlRecordSome ,(snd (fst facts))))))))
-		(define F (in-class F "lrlStill" groups '(o v h k) tuple claim "lrl_workRule M C L mz mz" 'lrlWorkAt))
+		(define F (in-class F "lrlNoStart" groups '(o v h k) tuple claim "lrl_workRule M C L mz mz" 'lrlWorkAt))
 		(define place '(La1i (xSetP xSetS xSetS)))
 		(theorem F lrlWorkNowhere ((M C L class) (o l e h k set) (H wff)) "lrl_work M C L mz mz o (blv_at l e) h k -> H"
-			`(!! opsUse v1 ,place (sylc absurd (Lsyl lrlPlaceSome anr) (Lsyl lrlStillEach (mpbird (Lsyl lrlWorkC (iand ,refl (iand anr (iand ,refl ,refl)))) anl)))))
+			`(!! opsUse v1 ,place (sylc absurd (Lsyl lrlPlaceSome anr) (Lsyl lrlNoStartEach (mpbird (Lsyl lrlWorkC (iand ,refl (iand anr (iand ,refl ,refl)))) anl)))))
 		(theorem F lrlCodeNowhere ((M C L class) (k l e set) (H wff)) "blv_code M C L mz mz k (blv_at l e) -> H"
 			`(!! opsUse u1 (La1i ,(num-set 0)) (!! opsUse n1 (La1i ,(num-set 0)) (!! opsUse v1 ,place
 				(sylc absurd (Lsyl lrlCodeSome (mpbird (Lsyl lrlCodeC (iand ,(at 3 1) (iand ,(at 3 2) (iand ,refl ,(at 3 3))))) ,(up 3))) ,(at 3 1))))))
@@ -68,6 +68,6 @@
 			(open 'Lid (list '(e1) (cases* (fst 'anr)
 				(open 'anr (list '(g1 k1) `(Lsyl (lrlPendingNowhere hM hL) ,(snd 'anr))))
 				`(Lsyl lrlWorkedNowhere (Lsyl (lrlDoneClasses hM (ax_mp tru lrlNumbersSet) hL) ,(snd 'anr)))))))
-		(theorem F pub lrl_nowhere ((M L class) (r s w g p l o d set) (H wff) (hM "xSet M") (hL "xSet L")) "lrl_outer M L (pr r s) p mz w g mz mz mz l o d -> H"
-			(cases* 'anr `(sylc absurd (La1i (xPairNe xSetS)) ,(fst (fst 'anr))) `(Lsyl (lrlAroundNowhere hM hL) ,(snd 'anr))))
+		(theorem F pub lrl_nowhere ((M L R S class) (w g p l o d set) (H wff) (hM "xSet M") (hL "xSet L") (hR "xSet R")) "lrl_outer M L (pr R S) p mz w g mz mz mz l o d -> H"
+			(cases* 'anr `(sylc absurd (La1i (xPairNe hR)) ,(fst (fst 'anr))) `(Lsyl (lrlAroundNowhere hM hL) ,(snd 'anr))))
 ))

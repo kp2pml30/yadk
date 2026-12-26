@@ -1,0 +1,5 @@
+import "again.mm0";
+import "nowhere.mm0";
+import "backcall.mm0";
+--| 9. The row `leave`: the names of a scope get back what they had before, and the state has the scope around it
+theorem lrl_rowLeave (P L R A Q O Y T F K: class) (b: set) (hA: $ xSet A $) (hK: $ pNat K $): $ lrl_row P L R A Q O Y T F K (Tb1 u4) b $;
