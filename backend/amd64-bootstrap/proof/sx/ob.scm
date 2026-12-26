@@ -166,7 +166,7 @@
 					`(sxn_syl3 abs_obMoves ,(cdr (assq (cadr e) lists)) ,(nat-of (caddr e) facts) ,(walk (cadddr e) facts lists conds)))
 				(else (error "ob: no instructions" e))))
 		# --Per form: GOALS (name vars types term), each type (pred var); nat and list of sxt_Nat facts, abs_ins lists
-		(define unfolds '(ab_cell ab_raw ab_get ab_put ab_push ab_pop ab_shift ab_mask ab_alu ab_cmp ab_shl ab_wide_op ab_signs ab_count ab_sys ab_ret ab_branch))
+		(define unfolds '(ab_cell ab_raw ab_get ab_put ab_push ab_pop ab_shift ab_mask ab_alu ab_cmp ab_shl ab_wide_op ab_signs ab_count ab_sys ab_sys4 ab_ret ab_branch))
 		(define fns '("ab_moves" "nat_shr" "nat_low" "nat_pred" "nat_subb" "list_append" "list_len" "nat_inc" "nat_add" "nat_cmp" "nat_eq"))
 		(define options
 			(list
@@ -237,6 +237,8 @@
 				(op "Mmap" '(N) '(nat) '(sx_bMmap N))
 				(op "FdRead" '(D P N) '(nat nat nat) '(sx_bFdRead D P N))
 				(op "FdWrite" '(D P N) '(nat nat nat) '(sx_bFdWrite D P N))
+				(op "Ask" '(C D P N W) '(nat nat nat nat nat) '(sx_bAsk C D P N W))
+				(op "List" '(D P N) '(nat nat nat) '(sx_bList D P N))
 				'(abs_obBranch (C N) ((nat C) (nat N)) (ab_branch C N))
 				'(abs_obExit (C) ((nat C)) (ab_end (sx_bExit C)))
 				'(abs_obPush (Y E) ((nat Y) (ins E)) (ab_push Y E))
@@ -302,9 +304,9 @@
 						(lets ((ps (map (λ (k) `(Lsyl ,(h k n) anl)) (iota 1 1 (+ n 1))))
 								(body (fold (λ (acc p) `(Lmpd ,p ,acc)) `(Lsyl ,(sym "abs_ob" form) anr) ps)))
 							(exps n `(sylc ,abI ,(set n (sym "sx_b" form "_set")) (exp ,body)))))))
-				`(exp (Lmpd anl (Lsyl ,ihE (Lsyl (!! sx_isBOpInd a b c
+				`(exp (Lmpd anl (Lsyl ,ihE (Lsyl (!! sx_isBOpInd a b c d e
 					,(case "Const" 2) ,(case "Addr" 1) ,(case "Add" 3) ,(case "Sub" 3) ,(case "Eq" 2) ,(case "Ltu" 2)
 					,(case "Zext" 2) ,(case "Trunc" 2) ,(case "Shl" 3) ,(case "Lshr" 2) ,(case "Mul" 3) ,(case "Divu" 2) ,(case "Remu" 2)
 					,(case "And" 2) ,(case "Or" 2) ,(case "Xor" 2) ,(case "ShlBy" 3) ,(case "LshrBy" 3) ,(case "AshrBy" 3) ,(case "Ashr" 3)
 					,(case "Lts" 3) ,(case "Sext" 2) ,(case "Divs" 3) ,(case "Rems" 3)
-					,(case "Word" 1) ,(case "Code" 2) ,(case "Load" 2) ,(case "Store" 3) ,(case "Forget" 2) ,(case "Read" 3) ,(case "Write" 3) ,(case "Mmap" 1) ,(case "FdRead" 3) ,(case "FdWrite" 3)) anr))))))))
+					,(case "Word" 1) ,(case "Code" 2) ,(case "Load" 2) ,(case "Store" 3) ,(case "Forget" 2) ,(case "Read" 3) ,(case "Write" 3) ,(case "Mmap" 1) ,(case "FdRead" 3) ,(case "FdWrite" 3) ,(case "Ask" 5) ,(case "List" 3)) anr))))))))

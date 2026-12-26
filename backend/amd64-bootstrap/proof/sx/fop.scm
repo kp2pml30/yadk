@@ -82,7 +82,9 @@
 				(op "Write" '(D P W) '(sx_bWrite D P W))
 				(op "Mmap" '(W) '(sx_bMmap W))
 				(op "FdRead" '(D P W) '(sx_bFdRead D P W))
-				(op "FdWrite" '(D P W) '(sx_bFdWrite D P W))))
+				(op "FdWrite" '(D P W) '(sx_bFdWrite D P W))
+				(op "Ask" '(C D P L W) '(sx_bAsk C D P L W))
+				(op "List" '(D P W) '(sx_bList D P W))))
 		(define print? #f)
 		(generate F
 			(λ (env mutation)

@@ -21,7 +21,8 @@
 					('bWord Nat) ('bCode (List BTy) Nat)
 					('bLoad Nat Nat) ('bStore Nat Nat Nat) ('bForget Nat Nat)
 					('bRead Nat Nat Nat) ('bWrite Nat Nat Nat) ('bMmap Nat)
-					('bFdRead Nat Nat Nat) ('bFdWrite Nat Nat Nat)))
+					('bFdRead Nat Nat Nat) ('bFdWrite Nat Nat Nat)
+					('bAsk Nat Nat Nat Nat Nat) ('bList Nat Nat Nat)))
 			# the arguments X1, X2, ... of a jump go to the positions 1, 2, ...: no block has a parameter at position 0
 			(define-type BTerm
 				(or ('bLet Nat BOp BTerm) ('bDo BOp BTerm) ('bBranch Nat BTerm BTerm) ('bJump Nat (List Nat)) ('bJumpInd Nat (List Nat))

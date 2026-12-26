@@ -31,6 +31,7 @@
 					(cpu_mov32 7 #t) (cpu_flagsAny 2 #t) (cpu_immOp 7 #t) (cpu_quadImm 7 #t) (cpu_storeCl 7 #t) (cpu_pushM 7 #t)
 					(cpu_set2 6 #t) (cpu_popR 7 #t) (cpu_popM 7 #t) (cpu_movzx 7 #t) (x_callEffect 3 #t) (linux_amd64_readRel 7 #t)
 					(linux_amd64_writeRel 6 #t) (linux_amd64_mmapRel 4 #t) (elf_mmapAsk 1 #t) (elf_syscall 5 #t)
+					(linux_amd64_listRel 7 #t) (linux_amd64_askRel 8 #t)
 					(linux_amd64_exitEvent 1 #f))))
 		(theorem F abp_insC ((V W P Q R T K M N S K2 class))
 			#"(V = W /\ P = Q) /\ (R = T /\ K = M) -> (cpu_ins V P R K N S K2 <-> cpu_ins W Q T M N S K2)" (proof (by congr)))

@@ -229,7 +229,8 @@
 			(let ((o (other 2 2))) (el 'anr (el-ex '(a p k b x) (el-and (el-or o o o))))))
 		(theorem F xNoSys ((F G M V M2 E Y class) (Q wff)) #"F = pr mz Y /\ linux_amd64_op F G M V M2 E -> Q"
 			(el 'anr
-				(el-ex '(n c r) (el-and (el-or (el-ex '(f a x p) (el-and (el-or (other 4 3) (other 4 3)))) (other 4 2))))))
+				(el-ex '(n c r) (el-and (el-or (el-ex '(f a x p) (el-and (el-or (el-or (other 4 3) (other 4 3))
+					(el-or (other 4 3) (el-ex '(k j y) (el-and (other 4 4))))))) (other 4 2))))))
 		(theorem F xNoWasi ((F G M V M2 E Y class) (Q wff)) #"F = pr mz Y /\ wasip1_op F G M V M2 E -> Q"
 			(let ((o (other 16 2))) (el 'anr (el-ex '(f a n x p c r) (el-and (el-or o o))))))
 		(theorem F xConstV((P L F G V class) (c set)) #"F = yb_const u40 c /\ yb_core P L F G V -> V = pr (yb_bv u40) c"

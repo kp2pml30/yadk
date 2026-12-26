@@ -120,7 +120,11 @@
 						((and (< k 16) (pair? v))
 							(lets ((s x (pick s v))) (values s (list 'bStore (position p) (number->nat bytes) (position x)) (list 'mem_raw_store (caddr p) bytes (caddr x) 'na) #false)))
 						((= k 16) (values s (list 'bForget (position p) (position q)) (list 'mem_raw_forget (caddr p) (caddr q)) #false))
-						((= k 17) (three 'bRead 'linux_amd64_read)) ((= k 18) (three 'bWrite 'linux_amd64_write))
+						((= k 17) (if (= one 0) (three 'bRead 'linux_amd64_read) (three 'bList 'linux_amd64_list)))
+						((and (= k 18) (= one 0)) (three 'bWrite 'linux_amd64_write))
+						((= k 18)
+							(values s (list 'bAsk (number->nat c) (position p) (position q) (position r) (position p))
+								(list 'linux_amd64_ask c (caddr p) (caddr q) (caddr r) (caddr p)) 64))
 						((= k 19) (values s (list 'bMmap (position p)) (list 'linux_amd64_mmap (caddr p)) 64))
 						(else (constant))))))))
 
@@ -146,7 +150,7 @@
 					(cons (list 'let (d (+ k 3)) (list 'int_sub (d (+ k 2)) (d k)))
 						(cons (list 'let (d (+ k 2)) (list 'int_shl 5 (d k))) (cons (list 'let (d (+ k 1)) (list 'int_zext 64 (caddr (car l)))) out))))))))
 
-(define (sx-op f) (if (and (pair? f) (memq (car f) '(bConst bAdd bSub bEq bLtu bZext bTrunc bShl bLshr bMul bDivu bRemu bAnd bOr bXor bShlBy bLshrBy bAshrBy bAshr bLts bSext bDivs bRems bWord bCode bLoad bStore bForget bRead bWrite bMmap))) (list 'oB f) f))
+(define (sx-op f) (if (and (pair? f) (memq (car f) '(bConst bAdd bSub bEq bLtu bZext bTrunc bShl bLshr bMul bDivu bRemu bAnd bOr bXor bShlBy bLshrBy bAshrBy bAshr bLts bSext bDivs bRems bWord bCode bLoad bStore bForget bRead bWrite bMmap bAsk bList))) (list 'oB f) f))
 # (values S B XS) for a block that takes names in scope behind the types FIRST, B #false if the one that S picks does not
 (define (a-target s first heads e)
 	(lets ((s b (rnd s (length heads))) (ts (list-ref heads b)) (k (length first)))

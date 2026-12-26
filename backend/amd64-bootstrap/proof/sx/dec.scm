@@ -118,6 +118,7 @@
 				(linux_amd64_read (pr u4 (pr mz (pr 1 (pr 2 3))))) (linux_amd64_write (pr u4 (pr u1 (pr 1 (pr 2 3)))))
 				(wasip1_read (pr u10 (pr mz (pr 1 (pr 2 3))))) (wasip1_write (pr u10 (pr u1 (pr 1 (pr 2 3)))))
 				(linux_amd64_mmap (pr u4 (pr u2 1))) (linux_amd64_exit (pr u4 (pr (Tb1 u1) 1)))
+				(linux_amd64_ask (pr u4 (pr u4 (pr 1 (pr 2 (pr 3 (pr 4 5))))))) (linux_amd64_list (pr u4 (pr (Tb1 u2) (pr 1 (pr 2 3)))))
 				(yb_let (pr (Tb1 u2) (pr 1 (pr 2 3)))) (yb_do (pr (Tb0 (Tb1 u1)) (pr 1 2))) (yb_branch (pr (Tb1 (Tb1 u1)) (pr 1 (pr 2 3))))
 				(yb_jump (pr u8 (pr 1 2))) (yb_jumpInd (pr (Tb1 u4) (pr 1 2)))))
 		(define (num-nat t)
@@ -140,7 +141,7 @@
 		(define (anrs k) (Ll (rep 'anr k)))
 		# `G -> sx_argJ X = sx_argJ Y` from `h: G -> X = Y`; `sx_argJ Y = A` from `ye: G -> Y = sx_node S (ws_pr ..)`; `sx_head Y = S`
 		(define (aq j h) (let loop ((k (- j 1)) (p `(Lsyl sx_argsEq ,h))) (if (= k 0) `(Lsyl ws_fstEq ,p) (loop (- k 1) `(Lsyl ws_sndEq ,p)))))
-		(define (sxd-arg j ye) `(mEqTrd ,(aq j ye) (La1i ,(list-ref '(sx_arg1Node sx_arg2Node sx_arg3Node) (- j 1)))))
+		(define (sxd-arg j ye) `(mEqTrd ,(aq j ye) (La1i ,(list-ref '(sx_arg1Node sx_arg2Node sx_arg3Node sx_arg4Node sx_arg5Node) (- j 1)))))
 		(define (hd ye) `(mEqTrd (Lsyl sx_headEq ,ye) (La1i sx_headNode)))
 		# `ws_if (sx_head Y = S1) A1 (ws_if .. D) = V` at head K: clauses ((S . proof of A = V) ..), `dflt` the proof of D = V
 		(define (sxd-case ye k clauses dflt)
@@ -271,7 +272,8 @@
 				(bRems yb_rems 3 2 3) (bWord code_ptr_word 1 1)
 				(bCode code_ptr_code 2 s 2) (bLoad mem_raw_load 2 1 2) (bStore mem_raw_store 3 1 2 3) (bForget mem_raw_forget 2 1 2)
 				(bRead linux_amd64_read 3 1 2 3) (bWrite linux_amd64_write 3 1 2 3) (bFdRead wasip1_read 3 1 2 3)
-				(bFdWrite wasip1_write 3 1 2 3) (bMmap linux_amd64_mmap 1 1)))
+				(bFdWrite wasip1_write 3 1 2 3) (bMmap linux_amd64_mmap 1 1)
+				(bAsk linux_amd64_ask 5 1 2 3 4 5) (bList linux_amd64_list 3 1 2 3)))
 		(define (str . xs) (apply string-append (map (λ (x) (cond ((symbol? x) (symbol->string x)) ((number? x) (number->string x)) (else x))) xs)))
 		(define (join sep l) (if (null? (cdr l)) (car l) (str (car l) sep (join sep (cdr l)))))
 		(define (op-leaf o x)
@@ -333,6 +335,8 @@
 		(theorem F pub sxd_opFdRead ((X1 X2 X3 class)) (op-stmt 'bFdRead) (op-proof 'bFdRead))
 		(theorem F pub sxd_opFdWrite ((X1 X2 X3 class)) (op-stmt 'bFdWrite) (op-proof 'bFdWrite))
 		(theorem F pub sxd_opMmap ((X1 class)) (op-stmt 'bMmap) (op-proof 'bMmap))
+		(theorem F pub sxd_opAsk ((X1 X2 X3 X4 X5 class)) (op-stmt 'bAsk) (op-proof 'bAsk))
+		(theorem F pub sxd_opList ((X1 X2 X3 class)) (op-stmt 'bList) (op-proof 'bList))
 		# lists: `Nil` to `mz`, `Cons` to `sxd_cons`
 		(def F sxd_consK ((dummy a d set)) class #"sxb_fn2 a d (sxd_cons a d)")
 		(theorem F sxd_consKAt ((A D class)) #"ws_isSet A -> ws_isSet D -> sxb_ap sxd_consK (ws_pr A D) = sxd_cons A D"
