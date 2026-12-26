@@ -157,6 +157,8 @@
 			(define field-classes (foldr (λ (v r) (if (memq v r) r (cons v r))) '() fields))
 			(define item-sets (map set-of field-classes))
 			(define item-classes (append (if (memq 'Nn field-classes) field-classes (cons 'Nn field-classes)) (if-kept '(En))))
+			# those that the item itself has
+			(define own-classes (if kept (append field-classes '(En)) item-classes))
 			(define count-sets (if (memq 'Nn field-classes) '() (list (set-of 'Nn))))
 			(define listing
 				(str "((" (load "M" "front" "mz") #" /\ (" (load "M" "list" "l") #" /\ " (load "M" "shift" "s") #")) /\ blt_words M (blr_apart A (pAdd A blf_stack) S) (pAdd A blf_current) mz l s " words-count " X)"))
@@ -207,11 +209,11 @@
 				(let* ((F (pushed-chain F (sym "Pushed") pushed-items (append vars (cons 'Xn (append (if-kept '(Lk)) (if-handed '(Ws)))))))
 						(F (put F 'decls
 							(cons (list 'def (sym "Items") 'pub (def-text (sym "Items") `((,@vars Is class)) 'class (made-text (with-words items (append (if handed (list (string->symbol (cadr handed))) '()) (append (if-kept '(Yn)) (list 'Xt (string->symbol next-names))))))) #false) (get F 'decls '()))))
-						(F (add-theorem F (sym "Loads") `((M A S ,@item-classes X class) ,@item-sets) (str #"pNat A /\ " high " -> " (conj item-loads))
+						(F (add-theorem F (sym "Loads") `((M A S ,@own-classes X class) ,@item-sets) (str #"pNat A /\ " high " -> " (conj item-loads))
 							(let* ((puts `(Lsyl (blr_headAt ,(num op) ,@(map hyp-of fields)) (iand ,(at-field 'anl "current") ,(on 'anr 'anr 'anl))))
 									(field-at (λ (f i) (placed f (apply pth (append (cons puts (map (λ (_) 'anr) (iota 0 1 i))) (if (= i 7) '() '(anl))))))))
 								(named `(iand ,(on 'anr 'anl) (iand ,(field-at "e" 2) (iand ,(field-at "a" 3) (iand ,(field-at "b" 4) (iand ,(field-at "c" 5) (iand ,(field-at "d" 6) ,(field-at "v" 7)))))))))))
-						(F (add-theorem F (sym "List") `((M A S ,@item-classes X W class) (bound l s set)) (str #"(pNat A /\ " high #") /\ (pNat W /\ paLT W " words-count ") -> E. l E. s " listing)
+						(F (add-theorem F (sym "List") `((M A S ,@own-classes X W class) (bound l s set)) (str #"(pNat A /\ " high #") /\ (pNat W /\ paLT W " words-count ") -> E. l E. s " listing)
 							(let ((at (λ (f p) `(mpbid ,(congr 'congr_mem_raw_loadRel same `(Lsyl ,(place-name f) (Lsyl anl (Lsyl anl anl))) same same) ,p))))
 								(named `(Lmpd ,(on 'anl 'anr 'anr 'anr) (eord
 									(exp (sylc absurd (Lsyl blr_notBelow ,(on 'anl 'anr 'anl)) (mpbid ,(congr 'congr_paLT same (on 'anr 'anl 'anl)) ,(on 'anl 'anr 'anr))))
