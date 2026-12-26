@@ -15,7 +15,7 @@
 		(prefix (only (backend baseline proof objects) F) backend/baseline/proof/objects:)
 		(prefix (only (backend baseline proof known) F) backend/baseline/proof/known:)
 		(prefix (only (backend baseline proof grows) F) backend/baseline/proof/grows:))
-	(export F may-low at-the-item fields-of froms-of listed-set with-listed words-text words-items makes-text all-of several-way makes made-text with-item size-of names-of-items add-new sets-of hyps-of known-as known-at here elsewhere)
+	(export F may-low at-the-item fields-of from-of froms-of listed-set with-listed words-text words-items makes-text all-of several-way makes made-text with-item size-of names-of-items add-new sets-of hyps-of known-as known-at here elsewhere)
 	(begin
 		(define F (unit "backend/baseline/proof/several"))
 		(import-unit F backend/baseline/proof/objects:F)
@@ -58,7 +58,8 @@
 		(define (names-in v) (cond ((symbol? v) (list v)) ((pair? v) (map cadr (cddr v))) (else '())))
 		(define (add-new vs new) (fold (λ (vs v) (if (memq v vs) vs (append vs (list v)))) vs new))
 		(define (names-of-items items)
-			(fold (λ (vs xs) (fold (λ (vs v) (add-new vs (names-in v))) vs (if (listed? xs) (list (caddr xs) (list-of xs) (shift-of xs)) (cdr xs)))) '() items))
+			(fold (λ (vs xs) (fold (λ (vs v) (add-new vs (names-in v))) vs
+				(if (listed? xs) (append (list (caddr xs) (list-of xs) (shift-of xs)) (if (and (from-of xs) (not (eq? (cadr (from-of xs)) 'E))) (list (cadr (from-of xs))) '())) (cdr xs)))) '() items))
 		(define (hyps-of vs) (map field-hyp vs))
 		(define zero (num 0))
 		(define (sets-of fs) (map field-set fs))
@@ -145,7 +146,7 @@
 									`(iand
 										(iand ,(before a xs fs grown) (iand ,(low xs fs) (iand
 											(iand (iand ,(n f) (La1i ,(le f 3))) (iand ,(if p (pth p 'anr 'anl) (n 0)) (iand ,(n u) ,nat-w)))
-											(iand ,(if p (fst p) '(La1i (ax_mp tru blr_wordsNone))) ,(cond ((not p) `(orrd ,same)) ((= u 0) `(orld (Lsyl blr_shiftZero ,nat-w))) (else `(orld ,same)))))))
+											(iand ,(if p (fst p) '(La1i (ax_mp tru blr_noneFrom))) ,(cond ((not p) `(orrd ,same)) ((= u 0) `(orld (Lsyl blr_shiftZero ,nat-w))) (else `(orld ,same)))))))
 										(iand ,(puts i (λ (w) (if p w `(mpbid ,(congr 'congr_mem_raw_loadRel same same same bare-count) ,w))))
 											(iand (iand (iand ,(word i (offset "blf_work_front")) ,(word i (offset "blf_work_list"))) ,(word i (offset "blf_work_shift")))
 												,(all-of (map (λ (k) (word i (+ fronts-at (* 8 k)))) '(0 1 2)))))))
@@ -166,15 +167,18 @@
 						(loop (+ a item) (cdr xs) (step a (car xs) grown made) (made-with (car xs) made))))))
 
 		# --From a way to `blr_makes`
-		(define (several-way name block through items pushed)
+		# PARAMS are those of the block, if there are others than the arena
+		(define (several-way name block through items pushed . params)
 			(define octets (size-of pushed))
-			(list name block (cons at-work (append items (list '(load A "top" (at Pv 0)) (list 'base 'Pv octets) (list 'apart 'A 0 "stack" 'Pv 0 octets)))) '((at A 0)) through
+			(list name block (cons at-work (append items (list '(load A "top" (at Pv 0)) (list 'base 'Pv octets) (list 'apart 'A 0 "stack" 'Pv 0 octets)))) (if (null? params) '((at A 0)) (car params)) through
 				(list 'spans '(A "top" "stack") (list 'Pv 0 octets))
 				(cons (list 'load 'A "top" (list 'at 'Pv octets))
 					(foldr append '() (zip (λ (i xs) (map (λ (w) (list 'load 'Pv (+ (* item i) (car w)) (cdr w))) (words-of xs))) (iota 0 1 (length pushed)) pushed)))
 				(ok-goal "next" '("A"))))
-		(define (makes-text pushed block steps)
-			(str "blr_makes M A S Zs Dp Is " (made-text pushed) " " (number-text (size-of pushed)) " bln_" (mm0-name block) " " (number-text steps) " P L R N b"))
+		# ARGS is the text of those of the block for `blr_makesAt` of newrow.scm
+		(define (makes-text pushed block steps . args)
+			(str (if (null? args) "blr_makes" "blr_makesAt") " M A S Zs Dp Is " (made-text pushed) " " (number-text (size-of pushed)) " bln_" (mm0-name block) " "
+				(if (null? args) "" (str (car args) " ")) (number-text steps) " P L R N b"))
 		(theorem F blr_makesMore ((M A S Zs Dp Is Js Oc Bl Kt Km P L R N class) (b set) (bound p m g j set) (hM "xSet M") (hS "pNat Kt") (hK "pNat Km") (hL "~ paLT Km Kt"))
 			#"(pNat A /\ pNat N) /\ blr_makes M A S Zs Dp Is Js Oc Bl Kt P L R N b -> blr_makes M A S Zs Dp Is Js Oc Bl Km P L R N b"
 			(named `(!! iald p (exp (exp (Lmpd
@@ -183,10 +187,11 @@
 		(define makes-classes '(M A B C O S Zs Dp Is E X P L R N))
 		(define (at-the-item head) (str "(blm_ready P L M A N /\\ blr_high M A S " (item-text head) " E X)"))
 		# WAY pushes PUSHED with the item HEAD at work, from GIVEN, each (TEXT . KEYED) with KEYED from its proof, and that of the area of the state, to what `needs` wants.
-		# OF are the other names in GIVEN, MOST the steps to count. Where an item has words of the one at work, `words-text` of Lk and Wk is given before the others
+		# OF are the other names in GIVEN, MOST the steps to count. Where an item has words of the one at work, `words-text` of Lk and Wk is given before the others.
+		# With ARGS it is `blr_makesAt` in the steps of the way, under NAME_own
 		(define most-words (expt 2 48))
 		(define words-items (list (list 'load 'A (current "e") 'E) (list 'below 'E most-words) (list 'load 'A (current "list") 'Lk) (list 'load 'A (current "shift") 'Wk) (list 'below 'Wk names)))
-		(define (makes F name the-way head pushed others of most)
+		(define (makes F name the-way head pushed others of most . args)
 			(let* ((froms (froms-of pushed)) (given (if (null? froms) others (cons (cons (words-text "Lk" "Wk") (λ (p area) '())) others)))
 					(called (λ (s) (string->symbol (str (symbol->string name) s)))) (chained (called "_chain")) (own (called "_own")) (F (chain F chained pushed))
 					(vars (add-new (filter symbol? head) (names-of-items pushed))) (all (on 'anl 'anl 'anl)) (ready (on 'anl 'anl 'anr 'anl 'anl)) (high (on 'anl 'anl 'anr 'anl 'anr))
@@ -210,14 +215,15 @@
 						(Lsyl (,chained hIs hDp ,@(hyps-of (names-of-items pushed))) (iand ,(if (null? froms) bounds `(iand ,bounds ,(all-of (map stay froms)))) ,(on 'anr 'anr 'anr)))))))) anl))
 					(classes `(,@makes-classes ,@(add-new vars of) class)) (hyps `((hM "xSet M") (hIs "xSet Is") ,may-low ,@(set-binders vars)))
 					(before (str (conj (map car given)) #" /\ (" (at-the-item head) #" /\ bls_order A B C O S) -> "))
-					(F (add-theorem F own `(,classes (b set) (bound p m set) ,@hyps) (str before (makes-text pushed (cadr the-way) steps))
+					(F (add-theorem F own `(,classes (b set) (bound p m set) ,@hyps) (str before (apply makes-text (append (list pushed (cadr the-way) steps) args)))
 						(named `(!! iald p (exp (exp (Lsyl (,(string->symbol (str (car the-way) "_in")) hM) (iand ,ready (iand (Lmpd anr ,post)
 							,(needs (list-ref the-way 2)
 								(append keyed (append loads
 									`(((load A "item") . ,(fst high)) ((load A "top") . ,(pth top 'anl 'anl)) ((base Pv) . ,(pth top 'anr 'anl)) ((apart A) . ,(pth top 'anr 'anr))))))))))))))))
-				(add-theorem F name `(,classes (b set) ,@hyps) (str before (makes-text pushed (cadr the-way) most))
-					(named `(Lsyl (blr_makesMore hM ,(bkM-nat steps) ,(bkM-nat most) ,(le steps most))
-						(iand (iand ,(on 'anr 'anl 'anl 'anr 'anl 'anl 'anl) ,(on 'anr 'anl 'anl 'anl 'anr)) (,own hM hIs hDp ,@(hyps-of vars))))))))
+				(if (pair? args) F
+					(add-theorem F name `(,classes (b set) ,@hyps) (str before (makes-text pushed (cadr the-way) most))
+						(named `(Lsyl (blr_makesMore hM ,(bkM-nat steps) ,(bkM-nat most) ,(le steps most))
+							(iand (iand ,(on 'anr 'anl 'anl 'anr 'anl 'anl 'anl) ,(on 'anr 'anl 'anl 'anl 'anr)) (,own hM hIs hDp ,@(hyps-of vars)))))))))
 
 		# --What the words of a known name say
 		(define looked-words #"((bla_words M (blr_knownName A X) (pAdd r (pMul u10000 g)) v /\ (pNat g /\ paLT g u10000000000)) /\ (mem_raw_loadRel M (pAdd A blf_scope) u8 s /\ (pNat r /\ paLT r u10000)))")

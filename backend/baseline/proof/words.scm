@@ -99,7 +99,8 @@
 				(named `(Lsyl (!! blr_pairsSet t i v o p q s) (!! iald t (exp (Lmpd (Lsyl (bi1i (!! relationBit a b)) anr) (!! opsElim a (!! opsElim b (exp
 					(!! opsUseNat i ,(fst nats) (!! opsUseNat v (Lsyl ,(snd nats) anl) (Lsyl (!! blr_pairOf i v)
 						(iand (iand ,(in 1 'anr 'anl) anrl) (mEqTrd (Lsyl (bi1i xOp) ,(in 2 'anr 'anl)) (sylc xPairEq (opsSym ,(in 1 'anr 'anr)) (opsSym anrr)))))))))))))))))
-		(theorem F blr_noWords () "T. -> blt_words mz mz mz mz mz mz mz mz" (named 'blr_wordsNone))
+		(theorem F blr_noneFrom ((M T class)) "T. -> blt_words M T mz mz mz mz mz mz" (named 'blr_wordsNone))
+		(theorem F blr_noWords () "T. -> blt_words mz mz mz mz mz mz mz mz" 'blr_noneFrom)
 		(theorem F blr_listedNone ((G X0 X1 X2 class)) #"pNat G /\ (pNat X0 /\ (pNat X1 /\ pNat X2)) -> xSet (blr_listed G X0 X1 X2 mz mz)"
 			`(Lsyl blr_listedSet (iand (iand Lid ,(let ((zero (n 0))) `(iand ,zero ,zero))) (La1i (ax_mp tru blr_noWords)))))
 
