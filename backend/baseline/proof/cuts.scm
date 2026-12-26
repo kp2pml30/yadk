@@ -89,6 +89,11 @@
 		(theorem F blr_labelBelow ((L S B class)) (str #"((pNat L /\ pNat S) /\ pAdd L S = B) /\ paLT B " (number-text blocks) " -> paLT L " (number-text blocks)) (proof (by lia :cert ((0 1) (1 1)))))
 		(theorem F blr_startPlus ((A class)) "pNat A -> ~ paLT (pAdd A mz) A" (proof (by lia)))
 		(theorem F blr_belowNames ((K class)) (str #"pNat K /\ paLT K " last " -> paLT K " (number-text names)) (proof (by lia :cert ((0 1)))))
+		(theorem F blr_typesLess ((A B C O S K class))
+			(str order #" /\ (pNat K /\ paLT K blc_names) -> blm_less (blm_span (pAdd A blf_types) (pAdd (pAdd A blf_types) (pMul u8 K))) (blm_span (pAdd A blf_types) (pAdd A blf_places))")
+			(let* ((nat-a '(Lsyl bls_natA anl)) (nats `(iand ,nat-a anrl)) (types (at-field nat-a "types")))
+				`(Lsyl blm_lessSpan (Lsyl blm_underEnds (iand (iand (iand ,types (Lsyl blr_endNat ,nats)) (iand ,types ,(at-field nat-a "places")))
+					(iand (Lsyl ordIrrefl ,types) (Lsyl blr_endBelow (iand ,nats (Lsyl blr_leOf anr)))))))))
 		(define bottom "(pAdd A blf_stack)")
 		(define run "(sxd_from1 (cgr_w A mz))")
 
