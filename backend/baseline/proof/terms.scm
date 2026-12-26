@@ -12,7 +12,7 @@
 		(only (backend baseline proof items) wits ind-one ind-none)
 		(prefix (only (backend baseline proof shows) F) backend/baseline/proof/shows:)
 		(prefix (only (backend object proof dec) F) backend/object/proof/dec:))
-	(export F str V conj or-of deep for-classes add-public)
+	(export F str V conj or-of deep upper big hyp for-classes add-public)
 	(begin
 		(define F (unit "backend/baseline/proof/terms"))
 		(import-unit F backend/baseline/proof/shows:F)
