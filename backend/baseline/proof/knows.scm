@@ -122,9 +122,9 @@
 			(str "A. m (" (conj (stashed "m" '(Sv Sw))) " -> " lift ")"))
 		(theorem F blr_oneLess ((K R class)) #"pNat K /\ pNat R -> pAdd (pAdd u1 K) R = ms (pAdd K R)" (proof (by lia)))
 		(theorem F blr_countUp ((K1 K2 N class)) (str #"pNat K1 /\ (pNat K2 /\ pNat N) -> pAdd (pAdd K1 (pAdd " (number-text assign-steps) " K2)) N = pAdd K1 (pAdd " (number-text assign-steps) " (pAdd K2 N))") (proof (by lia)))
-		(theorem F blr_wordLow ((K G class)) (str #"(pNat K /\ paLT K u10000) /\ (pNat G /\ paLT G u10000000000) -> pNat (pAdd K (pMul u10000 G)) /\ paLT (pAdd K (pMul u10000 G)) " (number-text (expt 2 64))) (proof (by lia :cert (#false ((0 1) (1 65536))))))
+		(theorem F blr_knownWordLow ((K G class)) (str #"(pNat K /\ paLT K u10000) /\ (pNat G /\ paLT G u10000000000) -> pNat (pAdd K (pMul u10000 G)) /\ paLT (pAdd K (pMul u10000 G)) " (number-text (expt 2 64))) (proof (by lia :cert (#false ((0 1) (1 65536))))))
 		(theorem F blr_wordBits ((K G class)) #"(pNat K /\ paLT K u10000) /\ (pNat G /\ paLT G u10000000000) -> yb_bits u40 (pAdd K (pMul u10000 G))"
-			`(iand (La1i (iani (iani ,(bkM-nat 64) ,(bkM-lt 0 64)) ,(le 64 64))) (iand (Lsyl anl blr_wordLow) (Lsyl (bi2i (ordLtCongR blm_pow64)) (Lsyl anr blr_wordLow)))))
+			`(iand (La1i (iani (iani ,(bkM-nat 64) ,(bkM-lt 0 64)) ,(le 64 64))) (iand (Lsyl anl blr_knownWordLow) (Lsyl (bi2i (ordLtCongR blm_pow64)) (Lsyl anr blr_knownWordLow)))))
 
 		(define back-steps "(pAdd Kb N)")
 		(define assigned-steps (str "(pAdd " (number-text assign-steps) " " back-steps ")"))

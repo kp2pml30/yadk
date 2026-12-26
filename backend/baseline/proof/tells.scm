@@ -81,10 +81,10 @@
 			`(Lsyl (!! blt_loadStays x blm_addSet) (iand anr (iand (sylc pAddNat ,(at-field 'anl "current") ,(n (offset f))) (mpbird ,(congr 'congr_blm_clear `(Lsyl ,lemma (Lsyl bls_natA anl)) same)
 				,(region-far-word 'anl c (region-far 'anl behind stack-words) stack-words)))))))
 		(define F (fold (λ (F f) (add-theorem F (car f) '((A class)) (str "pNat A -> " (at-current (cdr f)) " = pAdd A " (number-text (+ current (offset (cdr f))))) '(:steps (by lia))))
-			F '((blr_frontAt . "blf_work_front") (blr_listAt . "blf_work_list") (blr_shiftAt . "blf_work_shift"))))
+			F '((blr_currentFrontAt . "blf_work_front") (blr_currentListAt . "blf_work_list") (blr_currentShiftAt . "blf_work_shift"))))
 		(theorem F blr_highKeep ((M N A B C O S Fi E X class)) (str keeps " -> blr_high M A S Fi E X -> blr_high N A S Fi E X")
 			(named `(animd ,(loads-stay 'anl 'anr "item") (animd (Lsyl blt_head_keep (iand anr ,(region-far 'anl behind '(("current" "records")))))
-				(orimd (La1i Lid) (!! eximd l (!! eximd s (animd (animd ,(current-stays "blf_work_front" 'blr_frontAt) (animd ,(current-stays "blf_work_list" 'blr_listAt) ,(current-stays "blf_work_shift" 'blr_shiftAt))) (anim1d
+				(orimd (La1i Lid) (!! eximd l (!! eximd s (animd (animd ,(current-stays "blf_work_front" 'blr_currentFrontAt) (animd ,(current-stays "blf_work_list" 'blr_currentListAt) ,(current-stays "blf_work_shift" 'blr_currentShiftAt))) (anim1d
 					(Lsyl blt_words_keep (iand (Lsyl blm_sameLess (iand (Lsyl blr_behindFree (iand anl (iand ,(at-field 'anl "stack")
 						(Lsyl blm_addLe (iand (iand (iand (Lsyl bls_natA anl) ,(n (field "stack"))) ,(n (field "blocks"))) (La1i ,(le (field "stack") (field "blocks")))))))) anr))
 						(La1i (ax_mp tru blr_farApart)))))))))))))
