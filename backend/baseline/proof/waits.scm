@@ -169,8 +169,8 @@
 				(iand (Lmpd ,(on 'anr 'anl 'anl) (Lsyl (blt_linkKeep (xSetP hB xSetS)) (iand anl ,(on 'anr 'anr)))) ,(on 'anr 'anl 'anr)) (Lmpd ,(on 'anr 'anr) (Lsyl (blt_setKeeps (xSetP hB xSetS)) ,(on 'anl 'anr))))))))))))))
 		(theorem F blt_chainPut ((V W P X K U B Q D class) (hB "xSet B")) (str patched " -> blt_chain V K B Q D -> blt_chain W (yb_set K P U) B Q D")
 			(named '(!! blt_indLess c x i y (exp (Lsyl (bi2i blt_chainAt) (Lmpd (Lsyl (bi1i blt_chainAt) anr) (Lsyl (blt_chainRowPut hB) anl)))))))
-		(define link #"((pNat p /\ pNat q) /\ ~ p = mz) /\ ((blt_four V p (pAdd f (pMul u2 q)) /\ (f = mz \/ f = u1)) /\ pr p (pr B f) e. K)")
-		(define (link-row p q f d) (str "(((pr " q " " d #" e. i /\ ((pNat " p #" /\ pNat " q #") /\ ~ " p #" = mz)) /\ ((blt_four V " p " (pAdd " f " (pMul u2 " q #")) /\ (" f #" = mz \/ " f #" = u1)) /\ "
+		(define link #"((pNat p /\ pNat q) /\ (~ p = mz /\ ~ paLT p (pAdd q u4))) /\ ((blt_four V p (pAdd f (pMul u2 q)) /\ (f = mz \/ f = u1)) /\ pr p (pr B f) e. K)")
+		(define (link-row p q f d) (str "(((pr " q " " d #" e. i /\ ((pNat " p #" /\ pNat " q #") /\ (~ " p #" = mz /\ ~ paLT " p " (pAdd " q " u4)))) /\\ ((blt_four V " p " (pAdd " f " (pMul u2 " q #")) /\ (" f #" = mz \/ " f #" = u1)) /\ "
 			"pr " p " (pr B " f #") e. K)) /\ y = pr " p " (yb_set " d " " p " " f "))"))
 		(theorem F blt_linkCong ((V K B class) (p q f d p1 q1 f1 d1 i y set)) (str #"((p1 = p /\ q1 = q) /\ f1 = f) /\ d1 = d -> (" (link-row "p1" "q1" "f1" "d1") " <-> " (link-row "p" "q" "f" "d") ")")
 			'(:steps (by congr)))
@@ -203,7 +203,7 @@
 		(theorem F blt_addressNat ((Ls B X class)) "blt_address Ls B X -> pNat X"
 			(named `(!! eex m (!! eex n (mpbid (Lsyl bNatCong ,(on 'anl 'anr 'anl 'anr)) (Lsyl natvNat ,(on 'anl 'anr 'anl 'anl)))))))
 		(define F (congr-lemmas F '((blt_chain 5 #t) (blt_entry 6 #t) (blt_means 6 #t))))
-		(define new-place #"((blt_patch V W p (pAdd f (pMul u2 q)) /\ (blt_early K p /\ pNat p)) /\ ((pNat q /\ ~ p = mz) /\ (f = mz \/ f = u1)))")
+		(define new-place #"((blt_patch V W p (pAdd f (pMul u2 q)) /\ (blt_early K p /\ pNat p)) /\ ((pNat q /\ (~ p = mz /\ ~ paLT p (pAdd q u4))) /\ (f = mz \/ f = u1)))")
 		(theorem F blt_entryNew ((V W K Ls Z B class) (p q f set) (bound x p0 d0 p1 e a g set) (hB "xSet B"))
 			(str new-place " -> blt_entry V Ls Z K B (pMul u2 q) -> blt_entry W Ls Z (yb_set K p (pr B f)) B (pMul u2 p)")
 			(let* ((old (at 3 1)) (is-p (at 3 2)) (is-e (at 3 3)) (pre (λ path (apply pth (cons (up 3) path)))) (keeps (pre 'anl))

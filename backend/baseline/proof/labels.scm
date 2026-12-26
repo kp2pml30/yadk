@@ -34,7 +34,7 @@
 		(def F blt_owed ((V W Ls Z K I class) (dummy j b p u l f set)) wff
 			(flat #"(A. j A. b ((pNat j /\ ~ blt_inHole K j) -> (abs_ob V j b <-> abs_ob W j b)) /\ ~ paLT I blc_head_size) /\
 			A. p A. u (pr p u e. K -> ((pNat p /\ ~ paLT p blc_head_size) /\ ~ paLT I (pAdd p u4)) /\ E. l E. f (u = pr l f /\ blt_means W Ls Z p l f))"))
-		(define chain-rows (flat #"y = pr mz mz \/ E. p E. q E. f E. d (((pr q d e. i /\ ((pNat p /\ pNat q) /\ ~ p = mz)) /\
+		(define chain-rows (flat #"y = pr mz mz \/ E. p E. q E. f E. d (((pr q d e. i /\ ((pNat p /\ pNat q) /\ (~ p = mz /\ ~ paLT p (pAdd q u4)))) /\
 			((blt_four V p (pAdd f (pMul u2 q)) /\ (f = mz \/ f = u1)) /\ pr p (pr B f) e. K)) /\ y = pr p (yb_set d p f))"))
 		(def F blt_chainRule ((V K B class) (dummy i y p q f d set)) class (str "relationClass i y (" chain-rows ")"))
 		(def F blt_chain ((V K B P D class)) wff "sx_ind (blt_chainRule V K B) (pr P D)")
