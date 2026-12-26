@@ -1,0 +1,9 @@
+import "compares.mm0";
+import "rowchains.mm0";
+import "branchfacts.mm0";
+--| The row of a branch where no comparison waits, with any place of the condition
+theorem blr_opensPlain (J V Vf M A B C O S G I Q H Sr D W Z F Rg Rn Ls Ad Nb K Cx Fi E X In Im Qn P L R N: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hV: $ xSet V $) (hK: $ xSet K $):
+  $ blt_branch Fi Cx /\ paLT Im u100000000 ->
+    blr_opens J V Vf M A B C O S G I Q H Sr D W Z F Rg mz Ls Ad Nb K Fi E X (bl_test Sr (sx_bWord Cx)) (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) Sr D In Im Qn Rn
+      (blr_forked J Vf M A B C O S G H Sr D W Z F Rn Ls Ad Nb (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) In Im mz) (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4))))))) bln_sink_branch P L R N b $;

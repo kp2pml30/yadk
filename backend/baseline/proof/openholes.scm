@@ -8,12 +8,14 @@
 		(only (backend object proof simtac) mps congr)
 		(only (backend baseline proof walk) le)
 		(prefix (only (backend baseline proof filled) F) backend/baseline/proof/filled:)
-		(prefix (only (backend baseline proof armjump) F) backend/baseline/proof/armjump:))
+		(prefix (only (backend baseline proof armjump) F) backend/baseline/proof/armjump:)
+		(prefix (only (backend baseline proof comes) F) backend/baseline/proof/comes:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/openholes"))
 		(import-unit F backend/baseline/proof/filled:F)
 		(import-unit F backend/baseline/proof/armjump:F)
+		(import-unit F backend/baseline/proof/comes:F)
 		(define str string-append)
 		(define same '(La1i mEqId))
 		(define (on . steps) (apply pth (cons 'Lid steps)))
@@ -41,9 +43,9 @@
 		(theorem F blh_openText ((V M O E H class) (bound h j b set) (hE "xSet E")) (str last-given " -> blo_text V M O (pAdd E u4) (blo_and H E)")
 			(let ((hole (on 'anl 'anr 'anr)))
 				(named `(!! iald j (!! iald b (exp (casesd
-					(exp (Lmpd (iand (iand ,(on 'anl 'anr 'anl 'anl) anr) (mtd ,hole (La1i (!! blo_holeMore h))))
+					(exp (Lmpd (iand (iand ,(on 'anl 'anr 'anl 'anl) anr) (mtd ,hole (La1i (!! blo_gapMore h))))
 						(Lsyl (!! eal b) (Lsyl (!! eal j) ,(on 'anl 'anl 'anl 'anl 'anl)))))
-					(exp (sylc absurd ,hole (Lsyl (!! blh_holeLast h hE) (iand anr ,(on 'anl 'anr 'anl 'anr))))))))))))
+					(exp (sylc absurd ,hole (orld (Lsyl (!! blh_holeLast h hE) (iand anr ,(on 'anl 'anr 'anl 'anr)))))))))))))
 		(theorem F blh_openBlank ((V M O E H class) (bound h i j set) (hE "xSet E")) (str last-given " -> blo_blank M O (pAdd E u4) (blo_and H E)")
 			(let* ((nat-e (on 'anl 'anl 'anl 'anr 'anr)) (nat-j (on 'anl 'anr 'anl)) (old `(Lmpd (iand ,nat-j anr) (Lsyl (!! eal j) ,(on 'anl 'anl 'anl 'anl 'anr))))
 					(up1 (λ (p) `(Lsyl ,p anl))) (i-nat `(Lsyl indNatCv ,(on 'anr 'anl))) (i-sum (on 'anr 'anr)))
@@ -69,16 +71,6 @@
 				#"(abs_ob V (pAdd I mz) A /\ abs_ob V (pAdd I u1) B) -> blo_has V M O (pAdd (pAdd I u2) u4) (blo_and H (pAdd I u2))")
 			`(Lsyl (blh_openHole blm_addSet) (iand (iand (Lsyl blh_jumpHas (iand (iand ,(on 'anl 'anl) ,(on 'anl 'anr 'anl)) anr))
 				(iand ,(on 'anl 'anl 'anr 'anl) (sylc pAddNat ,(on 'anl 'anl 'anr 'anr) ,(n 2)))) ,(on 'anl 'anr 'anr))))
-
-		# --What is to come behind all places that wait is as in the whole ELF
-		(theorem F pub blt_owedText ((V Vf Ls Z K I P E L class))
-			#"blt_owed V Vf Ls Z K I /\ ((pNat I /\ pNat P) /\ ~ paLT P I) -> abl_text Vf E L P mz -> abl_text V E L P mz"
-			(let ((ends (on 'anl 'anl 'anr)) (more `(sylc pAddNat (La1i pZeroNat) ,(on 'anr 'anl))))
-				(named `(exp (iand ,(on 'anr 'anl) (iand
-					(Lmpd ,(on 'anr 'anr 'anl) (Lsyl (!! alimd j (exp (exp (Lsyl (!! blt_owedBack j1 b p u a) (iand
-						(iand ,(on 'anl 'anl 'anl) (iand (iand ,(pth ends 'anl 'anl) (sylc pAddNat ,(pth ends 'anl 'anr) ,more)) (Lsyl blt_moreEnd (iand ,ends ,more))))
-						(Lmpd anr ,(on 'anl 'anr))))))) anl))
-					,(on 'anr 'anr 'anr)))))))
 
 		# --The jump in the ELF
 		(define fifteen

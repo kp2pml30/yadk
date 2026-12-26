@@ -69,7 +69,7 @@
 					(cons 'f4 (own 32 "(pAdd (pAdd O Mi) u2)")) (cons 'f5 (own 40 "Fu")))
 				(list (cons 'fR "blr_ringTo Ma Mb A Z Hh (Tb0 (Tb0 (Tb1 u1)))"))
 				(list
-					(cons 'fC (str "blm_same (blo_out A (pAdd O " hole ") u10) Mb Mc")) (cons 'fL (str "blm_low Mc (pAdd O " hole ") u8 mz")) (cons 'fE (word "Mc" "pos" (str "(pAdd (pAdd O " hole ") u4)"))))
+					(cons 'fC (str "blm_same (blm_and (blo_out A (pAdd O " hole ") u10) (blm_span (pAdd A blf_head_frame) (pAdd A blf_args))) Mb Mc")) (cons 'fL (str "blm_low Mc (pAdd O " hole ") u8 mz")) (cons 'fE (word "Mc" "pos" (str "(pAdd (pAdd O " hole ") u4)"))))
 				(list (cons 'fH (word "Mc" "held" "mz")))))
 		(define (open-bind facts) (map (λ (f) (list (car f) (str "Gi -> " (cdr f)))) facts))
 		(define all-facts (append open-facts (foldr append '() open-ends)))
@@ -92,7 +92,7 @@
 		(define at-mi `(iand ,spots ,nat-mi))
 		(define at-hole `(iand ,spots ,nat-hole))
 		(define started `(Lsyl blm_sameLess (iand (Lsyl (!! blm_lessThen x y) (iand (Lsyl blr_startLate (iand ,at-mi ,(fst rooms))) (Lsyl blr_lateOpened ,at-mi))) fA)))
-		(define ended `(Lsyl blm_sameLess (iand (Lsyl blr_outBefore (iand ,at-hole ,(snd rooms))) fC)))
+		(define ended `(Lsyl blm_sameLess (iand (Lsyl blr_lastBefore (iand ,at-hole ,(snd rooms))) fC)))
 		(define chain `(iand (iand ,spots (iand gS ,started)) (iand fR ,ended)))
 		(define there `(Lsyl blo_there (iand (iand ,nat-o ,nat-mi) ,(n 2))))
 		(define F (extend F 'blr_openHas "blo_has V Mc O In (blo_and H (pAdd Mi u2))"

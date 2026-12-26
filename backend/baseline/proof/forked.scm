@@ -63,12 +63,12 @@
 				(!! eximd r (!! opsElim z (exp (iand ,(on 'anr 'anr 'anl) (mpbid ,(congr 'congr_wcel (congr 'congr_pr same 'anlr) same) ,(on 'anr 'anr 'anr))))))))))
 
 		# --It stays while the 1st arm is written
-		(theorem F blr_staysAt ((A B S Z Br class) (bound m n y set)) "blr_stays A B S Z Br -> blm_same (blr_inner A B S Z) m n -> pr m y e. Br -> pr n y e. Br" (named '(Lsyl (!! eal y) (Lsyl (!! eal n) (!! eal m)))))
+		(theorem F blr_staysPair ((A B S Z Br class) (bound m n y set)) "blr_stays A B S Z Br -> blm_same (blr_inner A B S Z) m n -> pr m y e. Br -> pr n y e. Br" (named '(Lsyl (!! eal y) (Lsyl (!! eal n) (!! eal m)))))
 		(define next-end "(pAdd Z blc_size_branch)")
 		(define spots (str #"(blr_between B C Z /\ blr_between B C " next-end ")"))
 		(theorem F blr_forkedStays ((J Vf M A B C O S G H Sr D W Z F Rn Ls Ad Nb Jc In Im Fu class) (bound m n y r z set)) (str #"bls_order A B C O S /\ " spots " -> blr_stays A B S " next-end " (" forked ")")
 			(named `(!! iald m (!! iald n (!! iald y (exp (exp (mpbird (La1i (!! blr_forkedAt r z)) (Lmpd (Lsyl (bi1i (!! blr_forkedAt r z)) anr) (!! eximd r (!! eximd z (exp
-				(iand ,(on 'anr 'anl) (iand ,(on 'anr 'anr 'anl) (Lmpd ,(on 'anr 'anr 'anr) (Lmpd ,(on 'anl 'anl 'anr) (Lsyl (!! blr_staysAt m n y) (Lsyl blr_savedStays ,(on 'anl 'anl 'anl)))))))))))))))))))
+				(iand ,(on 'anr 'anl) (iand ,(on 'anr 'anr 'anl) (Lmpd ,(on 'anr 'anr 'anr) (Lmpd ,(on 'anl 'anl 'anr) (Lsyl (!! blr_staysPair m n y) (Lsyl blr_savedStays ,(on 'anl 'anl 'anl)))))))))))))))))))
 
 		# --The start of the 2nd arm, from that for the memory r
 		(define (post w)

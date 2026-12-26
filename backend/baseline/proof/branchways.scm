@@ -34,7 +34,7 @@
 			(list "blw_branchHeld" "sink-branch" '((word Hd) (load A "held" Hd) (fact (eq Hd 0) no "~ Hd = mz")) '((at A 0)) '() '(span A "head-frame" "args")
 				'((load A "compare-frame" (word "sink-branch+73"))) (ok-goal "compare" '("A"))))
 		(define (fused-way name held items jump)
-			(list name "sink-branch+73" `(,@items (load A "held" ,held) (apart A 0 ,(offset "blc_size_arena") Qb 0 8) ,@item) '((at A 0)) '("sink-branch+70") '(span A "held" "order")
+			(list name "sink-branch+73" `(,@items (load A "held" ,held) (apart A "held" "order" Qb 0 8) ,@item) '((at A 0)) '("sink-branch+70") '(spans (A "held" "order"))
 				'((load A "held" 0)) (ok-goal "first-arm" (list "A" (number-text jump) "(pAdd u1 X)"))))
 		(define op-eq (offset "blc_op-eq"))
 		(define branch-eq (fused-way "blw_branchEq" op-eq '() #x85))

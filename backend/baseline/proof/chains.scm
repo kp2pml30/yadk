@@ -128,7 +128,7 @@
 							(step `(Lsyl blm_sameLess (iand ,(foldr (λ (s r) (let ((p (to-idle s))) (if r `(Lsyl blm_lessAnd (iand ,p ,r)) p))) #false (cdr (list-ref way 5))) ,(post 0))))
 							(after (behind st in m own `(Lsyl (bls_idled ,@sets ,(own-word st)) (iand ,(has in 'core) ,step)) step
 								`(Lsyl blm_sameLess (iand (Lsyl ,(less 'bls_idleTurns own own) ,ord) ,step)) step (λ (ord args-region) (region-far ord (idle-to own) args-region)) #false)))
-						(with-words (set-all (taken after 3) 'more ((more in) post)) (new-words (list-ref way 6) post)))))
+						(with-words (set-all (taken after 3) 'area (area-behind in (post 0)) 'more ((more in) post)) (new-words (list-ref way 6) post)))))
 				next))
 		# the room for R changes more is `ms` of that for those behind the next one
 		(define (left-nat st k) (let loop ((k k)) (if (= k 0) (has st 'nat-r) `(Lsyl pSuccNat ,(loop (- k 1))))))

@@ -1,0 +1,78 @@
+# `ended`, `blr_closes`: from there on no body is open
+(define-library (backend baseline proof closes)
+	(import (owl toplevel)
+		(core file)
+		(only (model amd64 mem sem) bkM-nat)
+		(only (frontend sx baseline proof blocks) number-text)
+		(backend object proof tac)
+		(only (backend baseline proof walk) add-theorem)
+		(only (backend baseline proof common) ok-goal)
+		(only (backend baseline proof ways) way way-steps needs)
+		(only (backend baseline proof relate) core-of)
+		(only (backend baseline proof held) held)
+		(only (backend baseline proof regions) region-far region-less)
+		(prefix (only (backend baseline proof turncalls) F) backend/baseline/proof/turncalls:)
+		(prefix (only (backend baseline proof branches) F) backend/baseline/proof/branches:))
+	(export F ended-steps)
+	(begin
+		(define F (unit "backend/baseline/proof/closes"))
+		(import-unit F backend/baseline/proof/turncalls:F)
+		(import-unit F backend/baseline/proof/branches:F)
+		(define str string-append)
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define items '((load A "gen" G)))
+		(define ended (list "blw_ended" "ended" items '((at A 0)) '() '(span A "body" "last-block") '((load A "body" 0)) (ok-goal "next" '("A"))))
+		(define F (apply way (cons F ended)))
+		(define body '(("body" "last-block")))
+		(define walked '(("next" "rank") ("top" "blocks") ("body" "last-block") ("open" "opens-end") (B C)))
+
+		(theorem F blr_bodyHeld ((A B C O S class)) "bls_order A B C O S -> blm_far (blm_span (pAdd A blf_body) (pAdd A blf_last_block)) (blr_held A S)" (region-far 'Lid body held))
+		(theorem F blr_bodyWalks ((A B C O S class)) "bls_order A B C O S -> blm_less (blm_span (pAdd A blf_body) (pAdd A blf_last_block)) (blr_walks A B C S)" `(Lsyl blm_lessRight ,(region-less 'Lid body walked)))
+		(theorem F blr_bodyInner ((A B C O S Z class)) "bls_order A B C O S -> blm_less (blm_span (pAdd A blf_body) (pAdd A blf_last_block)) (blr_inner A B S Z)" `(Lsyl blm_lessLeft ,(region-less 'Lid body '(("stop" B)))))
+		(theorem F blr_bodyBehind ((A B C O S class)) "bls_order A B C O S -> blm_less (blm_span (pAdd A blf_body) (pAdd A blf_last_block)) (blr_behind A S)" (region-less 'Lid body '(("blocks" "args") ("places" End))))
+
+		# --Where the run goes on, in any memory
+		(define next-classes '(J Vf M A B C O S I H D W Z F Rg Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Sr Is Y Un P L R N))
+		(define (goes-on n)
+			(str "((blr_from J Vf " n " A B C O S G I H Sr D W Z F Rg Ls Ad Nb Zs Dp Ev Lo Co Cc Cb mz Is Is Y Un /\\ blr_kept A B S Z Eh Y M " n ") -> blp_ok P L R bln_next " n " (sxd_from1 (cgr_w A mz)) b N)"))
+		(def F local blr_passesOn ((J Vf M A B C O S I H D W Z F Rg Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Sr Is Y Un P L R N G class) (b set) (dummy n set)) wff (str "A. n " (goes-on "n")))
+		(define any-next (str "blr_passesOn" (foldr (λ (c r) (str " " (symbol->string c) r)) " G b" next-classes)))
+		(define F (add-theorem F 'blr_passesOnC`((,@next-classes G class) (b n w set)) (str "n = w -> (" (goes-on "n") " <-> " (goes-on "w") ")") '(:steps (by congr))))
+		(define F
+			(add-theorem F 'blr_passesOnAt `((,@next-classes G class) (b w set) (bound n set)) (str any-next " -> " (goes-on "w"))
+				(named '(!! opsUse n (La1i xSetS) (mpbid (Lsyl blr_passesOnC anr) (Lsyl (!! eal n) anl))))))
+		(define F (add-theorem F 'blr_passesOnIs `((,@next-classes G class) (b set) (bound n set)) (str "A. n " (goes-on "n") " -> " any-next) (named 'Lid)))
+
+		# --In m, with v, k and q, and behind the way in n
+		(define outer '(m u g a s d y r z))
+		(define given '(Lsyl anr anl))
+		(define all-m (on 'anr 'anl))
+		(define body-m (on 'anr 'anr))
+		(define order (core-of (pth all-m 'anl 'anl 'anl) 'order))
+		(define (up1 p) `(Lsyl ,p anl))
+		(define ord (up1 order))
+		(define same-n (on 'anr 'anl))
+		(define (within lemma) `(Lsyl blm_sameLess (iand (Lsyl ,lemma ,ord) ,same-n)))
+		(define blocks `(Lsyl blr_blocksFar (iand (iand ,ord (iand ,(region-far ord body '(("arena" B))) ,same-n)) ,(up1 (pth all-m 'anr 'anr 'anl)))))
+		(define (quiet set) `(Lmpd (iand ,(within 'blr_bodyWalks) ,blocks) (Lsyl (blr_quietAt xSetS xSetS ,set) ,(up1 (on 'anl 'anl)))))
+		(define names `(Lmpd ,(up1 (pth body-m 'anl 'anr 'anr 'anl)) ,(fst (quiet 'xSetS))))
+		(define after
+			`(Lmpd (iand
+					(Lsyl (!! blr_fromSet v k q) (iand
+						(Lsyl (blr_allHeld hA hB hC hO xSetS hZ) (iand ,(up1 all-m) (iand (Lsyl blr_bodyHeld ,ord) ,same-n)))
+						(iand (iand (Lmpd ,(up1 (pth body-m 'anl 'anl)) (Lsyl blr_comingKeep (iand ,ord ,(within 'blr_bodyBehind))))
+								(iand ,(on 'anr 'anr) (iand ,(fst names) (Lmpd ,(up1 (pth body-m 'anl 'anr 'anr 'anr)) ,(snd (quiet '(xSetP xSetS xSetS)))))))
+							,(up1 (snd body-m)))))
+					(iand ,(within 'blr_bodyInner) ,(snd names)))
+				(Lsyl (!! blr_passesOnAt n) (Lsyl (!! blr_passesOnIs n) ,(up1 (pth given 'anr 'anr))))))
+		(define ended-steps (apply way-steps ended))
+		(define F
+			(add-theorem F 'blr_endedCloses
+				`((J Vf A B C O S I H W Z F Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb P L R class) (b set) (bound ,@outer v k q n w set) (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hZ "xSet Z"))
+				(str "blr_quiet A B C S Nb Ev Eh Lo -> blr_closes J Vf A B C O S I H W Z F Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb " (number-text ended-steps) " P L R b")
+				(named (foldr (λ (v r) `(!! iald ,v ,r))
+					`(exp (Lmpd (Lsyl (!! blr_fromOut v k q) ,(on 'anr 'anr 'anl)) (!! opsElim v (!! opsElim k (!! opsElim q (exp
+						(Lsyl (!! blw_ended_in w xSetS) (iand ,(pth given 'anl)
+							(iand (!! iald w (exp ,after)) ,(needs items (list (cons '(load A "gen") (core-of (pth all-m 'anl 'anl 'anl) 'gen)))))))))))))
+					outer))))
+))

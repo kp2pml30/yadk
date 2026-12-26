@@ -1,0 +1,8 @@
+import "labels.mm0";
+def blr_tallyRule (Vf Ls Ad B: class) (.i .y .p .q .f .n: set): class =
+  $ relationClass i y (y = pr mz mz \/ E. p E. q E. f E. n (((pr q n e. i /\ (((pNat p /\ pNat q) /\ ~ paLT p (pAdd q u4)) /\ pNat n)) /\ blt_means Vf Ls Ad p B f) /\ y = pr p (ms n))) $;
+--| `P` is the place in the whole ELF of a label of `B`, or 0 for none, and `N` places, the last of which is `P`, name `B`, each behind the one before it
+def blr_tally (Vf Ls Ad B P N: class): wff = $ sx_ind (blr_tallyRule Vf Ls Ad B) (pr P N) $;
+theorem blr_tallyNone (Vf Ls Ad B: class): $ blr_tally Vf Ls Ad B mz mz $;
+theorem blr_tallyMore (Vf Ls Ad B: class) {p q f n: set}:
+  $ (blr_tally Vf Ls Ad B q n /\ (((pNat p /\ pNat q) /\ ~ paLT p (pAdd q u4)) /\ pNat n)) /\ blt_means Vf Ls Ad p B f -> blr_tally Vf Ls Ad B p (ms n) $;
