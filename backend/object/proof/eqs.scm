@@ -47,7 +47,8 @@
 				("Divs" (N Y Z) (sx_bDivs N Y Z)) ("Rems" (N Y Z) (sx_bRems N Y Z))
 				("Word" (Y) (sx_bWord Y)) ("Code" (S Y) (sx_bCode S Y)) ("Load" (Y K) (sx_bLoad Y K)) ("Store" (Y K Z) (sx_bStore Y K Z)) ("Forget" (Y Z) (sx_bForget Y Z))
 				("Read" (Y Z W) (sx_bRead Y Z W)) ("Write" (Y Z W) (sx_bWrite Y Z W)) ("Mmap" (Y) (sx_bMmap Y))
-				("FdRead" (Y Z W) (sx_bFdRead Y Z W)) ("FdWrite" (Y Z W) (sx_bFdWrite Y Z W))))
+				("FdRead" (Y Z W) (sx_bFdRead Y Z W)) ("FdWrite" (Y Z W) (sx_bFdWrite Y Z W))
+				("Ask" (C Y Z W U) (sx_bAsk C Y Z W U)) ("List" (Y Z W) (sx_bList Y Z W))))
 		(define goals
 			(append
 				(list-rows "obq_xs" '(sxt_Nat) (λ (l) `(ol_xs ,l)) '() '() '(("Cons" (X R) (sx_Cons X R))))

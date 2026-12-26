@@ -88,6 +88,25 @@
 		(theorem F pub obl_writeDoes ((P D Q L X A N V H2 M2 class) (t m g h n v p q e set) (hX #"xSet X") (hA #"xSet A") (hN #"xSet N"))
 			#"obl_fitsEnv g /\ (obl_store m n h L v p q /\ obl_env L v g t p q) -> yo_op Q (linux_amd64_write X A N) h n g V H2 M2 e -> obl_callDoes P D Q L (linux_amd64_write (ms (ms X)) (ms (ms A)) (ms (ms N))) (linux_amd64_write X A N) t m g h n v p q"
 			(write-does 'obl_sysDown fst 'obl_writeOf 'obl_writeOut 'obl_writeBits 'obl_ybWrite 'obl_yoWrite 'congr_linux_amd64_writeRel))
+		(theorem F pub obl_listDoes ((P D Q L X A N V H2 M2 class) (t m g h n v p q e set) (hX #"xSet X") (hA #"xSet A") (hN #"xSet N"))
+			#"obl_fitsEnv g /\ (obl_store m n h L v p q /\ obl_env L v g t p q) -> yo_op Q (linux_amd64_list X A N) h n g V H2 M2 e -> obl_callDoes P D Q L (linux_amd64_list (ms (ms X)) (ms (ms A)) (ms (ms N))) (linux_amd64_list X A N) t m g h n v p q"
+			(read-does 'obl_sysDown (λ (p) `(Lsyl obl_listWindow ,p)) 'obl_listOf 'obl_listAny 'obl_listBits 'obl_ybList 'obl_yoList 'congr_linux_amd64_listRel))
+		# the other calls, with a 4th name: their paths are the same in both memories
+		(theorem F pub obl_askDoes ((P D Q L K X A N J V H2 M2 class) (t m g h n v p q e set) (hK #"xSet K") (hX #"xSet X") (hA #"xSet A") (hN #"xSet N") (hJ #"xSet J"))
+			#"obl_fitsEnv g /\ (obl_store m n h L v p q /\ obl_env L v g t p q) -> yo_op Q (linux_amd64_ask K X A N J) h n g V H2 M2 e -> obl_callDoes P D Q L (linux_amd64_ask K (ms (ms X)) (ms (ms A)) (ms (ms N)) (ms (ms J))) (linux_amd64_ask K X A N J) t m g h n v p q"
+			(let* ((sets '(hX hA hN hJ)) (ups (map ms2-set sets)) (paths `((anl . ,at-x) (anl . ,at-a) (anl . ,at-n) (anl anl anr)))
+					(ups-of (λ (d) (let ((w (zip (λ (set path) (up-word d set (word d path))) sets paths))) `(iand (iand (iand ,(car w) ,(cadr w)) ,(caddr w)) ,(cadddr w)))))
+					(nat-of (λ (d i) `(Lsyl anl (Lsyl anr ,(bits-of d (list-ref sets i) (word d (list-ref paths i)))))))
+					(same-paths (λ (d) `(iand (Lsyl obl_askIn ,(memory d 'anl 'anl)) (iand ,(nat-of d 1) ,(nat-of d 3)))))
+					(moved (λ (d i) (zip (λ (set path) (one d set nat64 (apply more (cons d (cons i path))) (word d path))) sets paths))))
+				(named (call-does (λ (body) (known (snd (of-call 'obl_sysDown `(!! obl_askOf x3 p3 c3 y3 r3 hK . ,sets))) '(x3 p3 c3 y3 r3) body))
+					(call-can V `(Lsyl (obl_ybAsk hK . ,ups) (iand ,(ups-of 0) ,(mps 'ask_relIn (same-paths 0) (rel 0)))))
+					`(Lmpd (Lsyl (!! obl_askOf x4 p4 c4 y4 r4 hK . ,ups) anr) (obl_leftIn ,(elim '(x4 p4 c4 y4 r4)
+						`(Lmpd ,(mps 'ask_relBack `(iand ,(same-paths 3) ,(rel 3))
+								`(mpbid ,(apply congr (append (list 'congr_linux_amd64_askRel same same) (moved 3 3) (list same same))) ,(more 3 3 'anl 'anr)))
+							(exp ,(call-end (more 4 3 'anr) '(Lsyl obl_askBits anr)
+								`(Lsyl (obl_yoAsk hK . ,sets) (iand ,(asked 4 'anl 'anl) anr))
+								`(mpbird ,(congr 'congr_obl_store (more 4 2) same same same same same same) ,(store 4))))))))))))
 		(theorem F pub obl_fdReadDoes ((P D Q L X A N V H2 M2 class) (t m g h n v p q e set) (hX #"xSet X") (hA #"xSet A") (hN #"xSet N"))
 			#"obl_fitsEnv g /\ (obl_store m n h L v p q /\ obl_env L v g t p q) -> yo_op Q (wasip1_read X A N) h n g V H2 M2 e -> obl_callDoes P D Q L (wasip1_read (ms (ms X)) (ms (ms A)) (ms (ms N))) (wasip1_read X A N) t m g h n v p q"
 			(read-does 'obl_fdDown fd-window 'obl_fdReadOf 'obl_fdReadAny 'obl_fdReadBits 'obl_ybFdRead 'obl_yoFdRead 'congr_wasip1_readRel))

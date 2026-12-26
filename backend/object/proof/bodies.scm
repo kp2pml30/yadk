@@ -23,12 +23,12 @@
 		(define do-refused
 			'(("bConst" 2) ("bAddr" 1) ("bAdd" 3) ("bSub" 3) ("bEq" 2) ("bLtu" 2) ("bZext" 2) ("bTrunc" 2) ("bShl" 3) ("bLshr" 2)
 				("bMul" 3) ("bDivu" 2) ("bRemu" 2) ("bAnd" 2) ("bOr" 2) ("bXor" 2) ("bShlBy" 3) ("bLshrBy" 3) ("bAshrBy" 3) ("bAshr" 3) ("bLts" 3) ("bSext" 2) ("bDivs" 3) ("bRems" 3)
-				("bWord" 1) ("bCode" 2) ("bLoad" 2) ("bRead" 3) ("bWrite" 3) ("bMmap" 1) ("bFdRead" 3) ("bFdWrite" 3) ("oEmpty" 0) ("oAddr" 1) ("oToAny" 1) ("oCast" 2) ("oKind" 1)
+				("bWord" 1) ("bCode" 2) ("bLoad" 2) ("bRead" 3) ("bWrite" 3) ("bMmap" 1) ("bFdRead" 3) ("bFdWrite" 3) ("bAsk" 5) ("bList" 3) ("oEmpty" 0) ("oAddr" 1) ("oToAny" 1) ("oCast" 2) ("oKind" 1)
 				("oSame" 2) ("oSlots" 1) ("oOctets" 1) ("oGet" 2) ("oLoad" 3)))
 		(define (name . xs) (string->symbol (string-concatenate xs)))
 		(define (refusal prefix fits)
 			(λ (f)
-				(let* ((ys (take '(Y1 Y2 Y3 Y4) (cadr f))) (op (cons (name "sx_" (car f)) ys)))
+				(let* ((ys (take '(Y1 Y2 Y3 Y4 Y5) (cadr f))) (op (cons (name "sx_" (car f)) ys)))
 					(list (name prefix (car f)) ys '() (list fits (if (equal? (substring (car f) 0 1) "b") (list 'sx_oB op) op))))))
 		(generate F (λ (env mutation)
 			(map (λ (r) (equation env r))
@@ -59,8 +59,8 @@
 		(define (no-let form) (of-b form (cadr (assoc form let-refused)) `(La1i (obl_refusedLetAt ,(name "obq_noLet" form)))))
 		(define (no-do form) (of-b form (cadr (assoc form do-refused)) `(La1i (obl_refusedDoAt ,(name "obq_noDo" form)))))
 
-		(theorem F obl_onLetB1 ((P D Q L F class) (x k set) (bound a b c u v set)) #"sx_isBOp F -> obl_onLet P D Q L x (sx_oB F) k"
-			(by-forms 'sx_isBOpInd '(a b c) '(Lsyl obl_onLetC sx_oB_eq)
+		(theorem F obl_onLetB1 ((P D Q L F class) (x k set) (bound a b c d e u v set)) #"sx_isBOp F -> obl_onLet P D Q L x (sx_oB F) k"
+			(by-forms 'sx_isBOpInd '(a b c d e) '(Lsyl obl_onLetC sx_oB_eq)
 				(list (of-b "bConst" 2 (ready 'obl_letConst)) (of-b "bAddr" 1 'obl_letBAddr)
 					(of-b "bAdd" 3 (ready 'obl_letAdd)) (of-b "bSub" 3 (ready 'obl_letSub))
 					(of-b "bEq" 2 (ready 'obl_letEq)) (of-b "bLtu" 2 (ready 'obl_letLtu))
@@ -73,14 +73,15 @@
 					(of-b "bDivs" 3 (ready 'obl_letDivs)) (of-b "bRems" 3 (ready 'obl_letRems))
 					(no-let "bWord") (no-let "bCode") (of-b "bLoad" 2 (ready 'obl_letBLoad)) (no-let "bStore") (no-let "bForget")
 					(of-b "bRead" 3 (ready 'obl_letBRead)) (of-b "bWrite" 3 (ready 'obl_letBWrite)) (of-b "bMmap" 1 (ready 'obl_letBMmap))
-					(of-b "bFdRead" 3 (ready 'obl_letBFdRead)) (of-b "bFdWrite" 3 (ready 'obl_letBFdWrite)))))
+					(of-b "bFdRead" 3 (ready 'obl_letBFdRead)) (of-b "bFdWrite" 3 (ready 'obl_letBFdWrite))
+					(of-b "bAsk" 5 (ready 'obl_letBAsk)) (of-b "bList" 3 (ready 'obl_letBList)))))
 		(theorem F obl_onLetB ((P D Q L F class) (x k set)) #"sx_isBOp F -> obl_onLet P D Q L x (sx_oB F) k" (named 'obl_onLetB1))
-		(theorem F obl_onDoB1 ((P D Q L F class) (k set) (bound a b c u v set)) #"sx_isBOp F -> obl_onDo P D Q L (sx_oB F) k"
-			(by-forms 'sx_isBOpInd '(a b c) '(Lsyl obl_onDoC sx_oB_eq)
+		(theorem F obl_onDoB1 ((P D Q L F class) (k set) (bound a b c d e u v set)) #"sx_isBOp F -> obl_onDo P D Q L (sx_oB F) k"
+			(by-forms 'sx_isBOpInd '(a b c d e) '(Lsyl obl_onDoC sx_oB_eq)
 				(append (map no-do '("bConst" "bAddr" "bAdd" "bSub" "bEq" "bLtu" "bZext" "bTrunc" "bShl" "bLshr" "bMul" "bDivu" "bRemu"
 						"bAnd" "bOr" "bXor" "bShlBy" "bLshrBy" "bAshrBy" "bAshr" "bLts" "bSext" "bDivs" "bRems" "bWord" "bCode" "bLoad"))
 					(list (of-b "bStore" 3 (ready 'obl_doBStore)) (of-b "bForget" 2 (ready 'obl_doBForget)))
-					(map no-do '("bRead" "bWrite" "bMmap" "bFdRead" "bFdWrite")))))
+					(map no-do '("bRead" "bWrite" "bMmap" "bFdRead" "bFdWrite" "bAsk" "bList")))))
 		(theorem F obl_onDoB ((P D Q L F class) (k set)) #"sx_isBOp F -> obl_onDo P D Q L (sx_oB F) k" (named 'obl_onDoB1))
 
 		(theorem F obl_onLet1 ((P D Q L F class) (x k set) (bound a b c d u v set)) #"sx_isOOp F -> obl_onLet P D Q L x F k"

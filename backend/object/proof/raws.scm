@@ -51,6 +51,11 @@
 			(sim-call (list (num 4) (num 0)) (list n2-set n2-set n2-set) (list nat nat nat) 'obl_formBRead '(y z w) '(sx_bRead (ol_x y) (ol_x z) (ol_x w)) 'sxd_opRead 'obq_bottomRead 'obq_resultRead 'obl_readDoes))
 		(met-let F obl_simBWrite obl_letBWrite ((P D Q L class) (x y z w k set)) "yb_layout P D" "x (sx_oB (sx_bWrite y z w)) k"
 			(sim-call (list (num 4) (num 1)) (list n2-set n2-set n2-set) (list nat nat nat) 'obl_formBWrite '(y z w) '(sx_bWrite (ol_x y) (ol_x z) (ol_x w)) 'sxd_opWrite 'obq_bottomWrite 'obq_resultWrite 'obl_writeDoes))
+		(met-let F obl_simBList obl_letBList ((P D Q L class) (x y z w k set)) "yb_layout P D" "x (sx_oB (sx_bList y z w)) k"
+			(sim-call (list (num 4) (num 5)) (list n2-set n2-set n2-set) (list nat nat nat) 'obl_formBList '(y z w) '(sx_bList (ol_x y) (ol_x z) (ol_x w)) 'sxd_opList 'obq_bottomList 'obq_resultList 'obl_listDoes))
+		(met-let F obl_simBAsk obl_letBAsk ((P D Q L class) (x c y z w u k set)) "yb_layout P D" "x (sx_oB (sx_bAsk c y z w u)) k"
+			(sim-call (list (num 4) (num 4)) (list nat n2-set n2-set n2-set n2-set) (list nat nat nat nat nat) 'obl_formBAsk '(c y z w u)
+				'(sx_bAsk c (ol_x y) (ol_x z) (ol_x w) (ol_x u)) 'sxd_opAsk 'obq_bottomAsk 'obq_resultAsk 'obl_askDoes))
 		(met-let F obl_simBFdRead obl_letBFdRead ((P D Q L class) (x y z w k set)) "yb_layout P D" "x (sx_oB (sx_bFdRead y z w)) k"
 			(sim-call (list (num 16) (num 0)) (list n2-set n2-set n2-set) (list nat nat nat) 'obl_formBFdRead '(y z w) '(sx_bFdRead (ol_x y) (ol_x z) (ol_x w)) 'sxd_opFdRead 'obq_bottomFdRead 'obq_resultFdRead 'obl_fdReadDoes))
 		(met-let F obl_simBFdWrite obl_letBFdWrite ((P D Q L class) (x y z w k set)) "yb_layout P D" "x (sx_oB (sx_bFdWrite y z w)) k"
