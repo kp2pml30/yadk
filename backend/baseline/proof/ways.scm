@@ -139,9 +139,9 @@
 					(list 'keep (map (λ (e) (list (cadr e) (offset-of (caddr e)))) (filter (λ (e) (eq? (car e) 'load)) ends))))))
 		# TEXT with the names in place of its words, each (WORD . NAME)
 		(define (renamed text names)
-			(let loop ((cs (string->list text)) (word '()) (out ""))
-				(define (done) (let* ((w (list->string (reverse word))) (n (assoc w names))) (str out (if n (cdr n) w))))
-				(cond ((null? cs) (done)) ((memv (car cs) '(#\space #\( #\))) (loop (cdr cs) '() (str (done) (list->string (list (car cs))))))
+			(define (done word out) (let ((n (assoc (list->string (reverse word)) names))) (append (if n (reverse (string->list (cdr n))) word) out)))
+			(let loop ((cs (string->list text)) (word '()) (out '()))
+				(cond ((null? cs) (list->string (reverse (done word out)))) ((memv (car cs) '(#\space #\( #\))) (loop (cdr cs) '() (cons (car cs) (done word out))))
 					(else (loop (cdr cs) (cons (car cs) word) out)))))
 		# the way NAME, and NAME_in, the same for classes that need not be known as sets: its GIVEN says that they are numbers
 		(define (way F . args)
