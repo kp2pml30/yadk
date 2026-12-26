@@ -1,0 +1,8 @@
+import "../../source/rows.mm0";
+import "../../lower/proof/octet-list.mm0";
+import "leaves.mm0";
+--| `S` has the `N` octets of the text `T` from `Q` on
+def lrc_copied (T Q N S: class) (.i .c: set): wff = $ A. i (paLT i N -> E. c (lrn_textAt T Q i c /\ bytes_at S i c)) $;
+theorem lrc_copiedAt (T Q N S: class) (i: set) {c: set}: $ lrc_copied T Q N S /\ paLT i N -> E. c (lrn_textAt T Q i c /\ bytes_at S i c) $;
+theorem lrc_textOf (T Q: class) (n l b s: set): $ (lrn_stretch T Q n l /\ lrn_onto l lm_nil b) /\ lp_octets b s -> bytes_seq s n /\ lrc_copied T Q n s $;
+theorem lrc_stringOf (T Q D: class) (v: set) {s: set}: $ lrn_string T v Q D -> E. s (D = lp_utf8 s /\ (bytes_seq s v /\ lrc_copied T (ms Q) v s)) $;
