@@ -1,0 +1,13 @@
+import "digitsof.mm0";
+--| What the loops of a sum have written. `Z` is `Y`, or with `T` what `Y` lacks to `P - 1`
+def lz_inverse (T Y P Z: class): wff = $ pNat Z /\ (T = mz /\ Z = Y \/ T = u1 /\ ms (pAdd Y Z) = P) $;
+theorem lz_inverseNext (T Y P Z B M X: class): $ ((pNat Y /\ pNat B) /\ pNat P) /\ (lz_inverse T Y P Z /\ lz_inverse T B M X) ->
+  lz_inverse T (pAdd Y (pMul B P)) (pMul P M) (pAdd Z (pMul X P)) $;
+--| The first `J` digits in `D` and the carry `C` are the sum of those in `E`, of `Y`, turned by `T`, and of `I`
+def lz_summed (D E T I J C Y: class) (.s .x .z: set): wff = $ ((pNat Y /\ pNat C) /\ pNat I) /\ E. s E. x E. z ((lz_digits D J s /\ lz_digits E J x) /\
+  (lz_inverse T Y (lz_weight J) z /\ pAdd s (pMul C (lz_weight J)) = pAdd (pAdd x z) I)) $;
+theorem lz_summedNone (D E T I: class): $ pNat I /\ (T = mz \/ T = u1) -> lz_summed D E T I mz I mz $;
+--| 1 round: `Q` is written, `A` and `B` are read, and `R` is carried
+theorem lz_summedNext (D G E T I J C Y Q A B X R: class): $ (lz_summed D E T I J C Y /\ (lz_digitsBut D G J /\ lz_digitAt G J Q)) /\
+    ((lz_digitAt E J A /\ (pNat B /\ lz_inverse T B lz_base X)) /\ (pNat R /\ pAdd (pAdd A X) C = pAdd Q (pMul R lz_base))) ->
+  lz_summed G E T I (ms J) R (pAdd Y (pMul B (lz_weight J))) $;

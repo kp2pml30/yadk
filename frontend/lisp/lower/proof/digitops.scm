@@ -5,15 +5,20 @@
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat)
 		(frontend sx baseline proof tac)
+		(only (frontend sx baseline proof exec) BV64 run-let)
+		(only (frontend lisp lower proof lets) after lit put-val seen shl sum)
 		(prefix (only (frontend lisp lower proof ops) F) frontend/lisp/lower/proof/ops:)
+		(prefix (only (frontend lisp lower proof cuts) F) frontend/lisp/lower/proof/cuts:)
 		(prefix (only (frontend lisp lower proof digitsof) F) frontend/lisp/lower/proof/digitsof:))
-	(export F)
+	(export F to-place next-digit read-digit write-digit)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/digitops"))
 		(import-unit F frontend/lisp/lower/proof/digitsof:F)
+		(import-unit F frontend/lisp/lower/proof/cuts:F)
 		(import-unit F frontend/lisp/lower/proof/ops:F)
 		(define V 'xSetS)
-		(define nat0 `(La1i ,(bkM-nat 0)))
+		(define (nat n) `(La1i ,(bkM-nat n)))
+		(define nat0 (nat 0))
 		(define object-set `(La1i (ax_mp ,V lzObjectSet)))
 
 		# -- Reads
@@ -141,4 +146,43 @@
 				`(Lsyl lz_headSeq (iand (iand (Lsyl ,room ,(fst 'anl)) ,(snd 'anl)) anr))))
 		(theorem F pub lz_countingWord ((P H J M G A B C N W class) (d o set) (bound e i set) (hA #"xSet A") (hB #"xSet B") (hC #"xSet C")) word-text
 			(named '(!! lzCountingWord e i q p j k hA hB hC)))
+
+		# -- Steps with digits, as those of `lets.scm`: facts are procedures from the depth of the context. NAT and LOW say that the number
+		# of the digit is one, below 2^27
+
+		(theorem F lzPlaceNumber ((I class)) "pNat I -> pAdd I u1 = ms I" (proof (by lia)))
+		(theorem F lzPlaceTimes ((I class)) "pNat I -> pMul (ms I) u8 = lz_digitPlace I" (named `(Dmulcom pSuccNat ,(nat 8))))
+		(theorem F lzPlaceLow1 ((I class)) #"pNat I /\ paLT I u8000000 -> paLT (pMul u8 (ms I)) word_mod64" (proof (by lia :cert ((0 8)))))
+		(theorem F lzPlaceLowDigit ((I class)) #"pNat I /\ paLT I u8000000 -> paLT (lz_digitPlace I) word_mod64" (named 'lzPlaceLow1))
+		(theorem F lzPlaceLowNext ((I class)) #"pNat I /\ paLT I u8000000 -> paLT (ms I) word_mod64" (proof (by lia :cert ((0 1)))))
+		(theorem F lzPlaceNext2 ((I J class)) #"pNat I /\ J = ms I -> pNat J /\ pAdd I u1 = J"
+			`(iand (mpbird (Lsyl bNatCong anr) (Lsyl pSuccNat anl)) (mEqTrd (Lsyl lzPlaceNumber anl) (opsSym anr))))
+		(theorem F lzPlaceLowNext2 ((I J class)) #"(pNat I /\ paLT I u8000000) /\ J = ms I -> paLT J word_mod64" `(mpbird (Lsyl word_ltCongL anr) (Lsyl lzPlaceLowNext anl)))
+		# the sum with 1 is J, by IS
+		(define (next-digit nat low is)
+			(let ((next (λ (d) `(Lsyl lzPlaceNext2 (iand ,(nat d) ,(is d))))) (below (λ (d) `(Lsyl lzPlaceLowNext2 (iand (iand ,(nat d) ,(low d)) ,(is d))))))
+				(sum 64 nat (lit 1) (λ (d) (fst (next d))) below
+					(λ (d) `(mpbird (Lsyl skxRemC ,(snd (next d))) (Lsyl skxRemSelf (iand ,(fst (next d)) ,(below d))))))))
+		# the 2 lets of the place of digit I
+		(define (to-place nat low)
+			(λ (k d env go)
+				((next-digit nat low (λ (d) refl)) k d env
+					(λ (env)
+						((shl (λ (d) `(Lsyl pSuccNat ,(nat d))) (λ (d) `(Lsyl lz_digitPlaceNat ,(nat d))) (λ (d) `(Lsyl lzPlaceLowDigit (iand ,(nat d) ,(low d))))
+								(λ (d) `(Lsyl lzPlaceTimes ,(nat d))))
+							(after 1 k) d env go)))))
+		# the read of the digit that IS says, in the octets that HAS says; ONCE is of the store
+		(define (read-digit once has is)
+			(λ (k d env go)
+				(let ((o (caddr k)))
+					(run-let k BV64
+						`(Lsyl (lz_opDigit ,(num (cadr o)) ,(num (caddr o)))
+							(iand (iand ,(at d 1) ,(once d)) (iand (iand ,((seen env (cadr o)) d) ,((seen env (caddr o)) d)) (iand ,(has d) ,(is d)))))
+						(go (put-val (cadr k) 64 (λ (d) `(Lsyl ,(pth 'anl 'anr 'anl) ,(is d))) env))))))
+		# what the write K gives by COUNTING, that the digit is one of the object by IN, and that the word is one by WORD, as in lz_countingDigit
+		(define (write-digit e i k d env counting in word)
+			(let ((o (cadr k)))
+				`(Lsyl (!! lz_countingDigit ,e ,i ,(num (cadr o)) ,(num (caddr o)) ,(num (cadddr o)))
+					(iand (iand (iand ,(counting d) ,(at d 1)) (iand ,(in d) ,(word d)))
+						(iand (iand ,((seen env (cadr o)) d) ,((seen env (caddr o)) d)) ,((seen env (cadddr o)) d))))))
 ))
