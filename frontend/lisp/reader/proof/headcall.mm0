@@ -1,0 +1,10 @@
+import "bindcall.mm0";
+import "kinds.mm0";
+--| `V` is 1 more than the number of the symbol that the list `D` begins with, or 0
+def lrl_head (Y D V: class) (.a .d .w: set): wff = $ E. a E. d E. w (D = lm_pair a d /\ (lrn_symbol Y w a /\ V = ms w)) \/
+  (V = mz /\ ~ E. a E. d E. w (D = lm_pair a d /\ lrn_symbol Y w a)) $;
+theorem lrl_headOf (P L R A Q M N Y T C X Z D: class) (b: set) {v: set} (hM: $ xSet M $) (hX: $ xSet X $) (hZ: $ xSet Z $) (hD: $ xSet D $):
+  $ ((lrc_ready P L M A Q N /\ lrl_symbols M A Q Y) /\ ((lrc_field M A blf_reader_shape_frame C /\ lrn_is M (lrc_nodes A Q) (lrn_leafs Y T) X Z D) /\
+      ~ paLT (pAdd (pMul u2 Q) u2) Z)) /\
+    (A. v (lrl_head Y D v -> blp_leads P L R C M (sxd_from1 (cgr_w A (cgr_w v mz))) b N) /\ lrl_refuses P L R A Q N b) ->
+    blp_ok P L R bln_head_of M (sxd_from1 (cgr_w A (cgr_w (lrn_at (lrc_nodes A Q) X) mz))) b (pAdd u40 N) $;

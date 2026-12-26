@@ -15,7 +15,7 @@
 		(only (frontend lisp reader proof nameways) name-way)
 		(prefix (only (frontend lisp reader proof nameways) F) frontend/lisp/reader/proof/nameways:)
 		(prefix (only (frontend lisp reader proof hides) F) frontend/lisp/reader/proof/hides:))
-	(export F walked walked-in refused-by upto)
+	(export F walked walked-in refused-by upto upto-in)
 	(begin
 		(define F (unit "frontend/lisp/reader/proof/bindcall"))
 		(import-unit F frontend/lisp/reader/proof/nameways:F)
@@ -32,12 +32,14 @@
 				(iand (!! iald m (exp ,behind)) ,(needs (list-ref (name-way name) 2) keyed)))))
 		(define (walked name ready keyed behind) (walked-in name `(Lsyl lrlStepsNat ,ready) 'hM ready keyed behind))
 		(define (ands ps) (foldr (λ (p r) (if r `(iand ,p ,r) p)) #false ps))
-		# one of STEPS, for all of MOST; NATS are those of the arguments
-		(define (upto name most ready nats p)
+		# one of STEPS, for all of MOST; NATS are those of the arguments, and SET is for the memory
+		(define (upto-in set name most ready nats p)
 			(let ((steps (apply way-steps (name-way name))))
-				`(Lmpd ,p (Lsyl (!! blr_upto x9 x8 hM) (iand (Lsyl ,(string->symbol (str "blr_args" (number->string (length nats)))) ,(ands nats))
+				`(Lmpd ,p (Lsyl (!! blr_upto x9 x8 ,set) (iand (Lsyl ,(string->symbol (str "blr_args" (number->string (length nats)))) ,(ands nats))
 					(Lsyl lrcMoreSteps (iand (La1i (iani (iani ,(bkM-nat steps) ,(bkM-nat most)) ,(le steps most))) (Lsyl lrlStepsNat ,ready))))))))
+		(define (upto name most ready nats p) (upto-in 'hM name most ready nats p))
 		(theorem F lrlStepsNat ((P L M A Q N class)) "lrc_ready P L M A Q N -> pNat N" (named (on 'anl 'anl 'anl 'anr)))
+		(define F (lifted F 'lrlNumberNat '() '() '((x E)) (λ (x) (str "pNat (ms " x ") -> pNat " x)) '(!! obl_msNat x n1 i1)))
 		(theorem F lrlReadyStepsC ((P L M A Q K N class)) "K = N -> (lrc_ready P L M A Q K <-> lrc_ready P L M A Q N)" (proof (by congr)))
 		(theorem F lrlReadyMemC ((P L M m A Q K class)) "M = m -> (lrc_ready P L M A Q K <-> lrc_ready P L m A Q K)" (proof (by congr)))
 		(define (refuse-text w) (str #"lrl_refuses P L R A Q K b /\ ((lrc_ready P L m A Q N /\ pNat N) /\ yb_bits u40 " w ") -> blp_ok P L R lrc_unreadable m (sxd_from1 (cgr_w A (cgr_w " w " mz))) b K"))

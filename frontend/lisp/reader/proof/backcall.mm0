@@ -1,0 +1,9 @@
+import "bindcall.mm0";
+import "unmoved.mm0";
+--| A scope with the list from `B` up to `U` is taken back: its names have what they had before, `K`, and the level is 1 less
+theorem lrl_takeBack (P L R A Q M N Y H B U K E S J: class) (b: set) {m: set} (hM: $ xSet M $) (hA: $ xSet A $) (hU: $ xSet U $) (hK: $ xSet K $) (hE: $ xSet E $) (hJ: $ xSet J $):
+  $ ((lrc_ready P L M A Q N /\ lrl_symbols M A Q Y) /\ ((lrl_scopeIs M A Q Y H (ms E) S mz /\ (pNat B /\ ~ paLT B (lrc_undones A Q))) /\
+      ((J = lrl_levels M (lrc_symbols A Q) Y /\ lrl_hidden M Y B K U J) /\ ~ paLT (lrc_todos A Q) U))) /\
+    A. m ((blm_same (lrl_backWrites A Q) M m /\ (lrc_field m A blf_reader_undone B /\ (lrl_scopeIs m A Q Y H E S mz /\ lrl_levels m (lrc_symbols A Q) Y = K))) ->
+      blp_ok P L R lrc_next m (sxd_from1 (cgr_w A mz)) b N) ->
+    blp_ok P L R bln_take_back M (sxd_from1 (cgr_w U (cgr_w A (cgr_w B mz)))) b (pAdd (pAdd U u40) N) $;
