@@ -104,7 +104,7 @@
 		(define (count k) `(ax_mp ,k skvSucSet))
 		(define (sized p) `(Lsyl (ax_mp sxt_NatSized sx_isListSized) ,p))
 		(define (set-by p) `(Lsyl sx_indSet ,p))
-		(define low-name (λ (k) (append (take (const k) 6) (list `(La1i (iani ,(bkM-nat k) ,(bkM-lt k (offset "blc_names"))))))))
+		(define low-name (λ (k) (append (take (const k) 6) (list `(La1i (iani ,(bkM-nat k) (iani ,(ne k 0) ,(bkM-lt k 4093))))))))
 		(define eight (const 8))
 		(define known-sets '(hH hG hJ))
 		# before the state ST: the word V to the octets from I on
@@ -112,7 +112,7 @@
 			(let* ((o (low-name 1)) (x (low-name 3)) (y (low-name 4)) (three (list o x y)) (item (item-of "op-put-octets" eight nothing o x y nothing)) (op (sets-to 'sx_oStore_set (set-of eight) (set-of o) (set-of x) (set-of y))))
 				(a-num known-sets (a-num known-sets
 					(a-do known-sets st item op `(Lsyl (blz_doOctets ,(item-set item) ,op ,(nat-set eight) ,@(map nat-set three) ,(set-of eight) ,@(map set-of three))
-						(iand (iand ,(num-is eight) ,(apply all (map name-is three))) (iand ,same ,same)))) y v) x i)))
+						(iand (iand (iand ,(num-is eight) (orrd ,same)) ,(apply all (map name-is three))) (iand ,same ,same)))) y v) x i)))
 		# in ((C /\ the bound I) ..): the turn of the word V, a natural number of the text and set V-TEXT and V-SET, before the state ST, whose term is that of TERM-IS
 		(define (turned st v-text v-set v-nat word-is k nat-k term-is)
 			(let* ((given 'anr) (i-nat (on 'anr 'anr 'anl)) (nat-i `(Lsyl natvNat ,i-nat)) (roomy (on 'anr 'anr 'anr)) (v (list v-text v-set (str "(natv " v-text ")") 'sxd_natvSet v-nat same #false))
