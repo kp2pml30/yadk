@@ -51,14 +51,14 @@
 		(def F blt_placed ((V Ls X I J class) (dummy z a set)) wff #"A. z (z e. X -> E. a ((pNat a /\ (~ paLT a I /\ paLT a J)) /\ blt_lain V Ls z a))")
 		(def F blt_apart ((Ls X class) (dummy y z w set)) wff #"A. y A. z A. w ((y e. X /\ z e. X) /\ (blt_home Ls y w /\ blt_home Ls z w) -> y = z)")
 		(def F blt_zone ((V Ls X I J class)) wff #"blt_placed V Ls X I J /\ blt_apart Ls X")
-		(theorem F blt_placedAt ((V Ls X I J class) (z set) (bound a set)) #"blt_placed V Ls X I J /\ z e. X -> E. a ((pNat a /\ (~ paLT a I /\ paLT a J)) /\ blt_lain V Ls z a)"
+		(theorem F blt_placedAt ((V Ls X I J class) (bound z a set)) #"blt_placed V Ls X I J /\ z e. X -> E. a ((pNat a /\ (~ paLT a I /\ paLT a J)) /\ blt_lain V Ls z a)"
 			(named '(imp (!! eal z))))
-		(theorem F blt_apartAt ((Ls X class) (y z w set)) #"blt_apart Ls X /\ ((y e. X /\ z e. X) /\ (blt_home Ls y w /\ blt_home Ls z w)) -> y = z"
+		(theorem F blt_apartAt ((Ls X class) (bound y z w set)) #"blt_apart Ls X /\ ((y e. X /\ z e. X) /\ (blt_home Ls y w /\ blt_home Ls z w)) -> y = z"
 			(named '(imp (Lsyl (!! eal w) (Lsyl (!! eal z) (!! eal y))))))
 		(theorem F pub blt_zoneNone ((V Ls I J class)) "blt_zone V Ls mz I J"
 			(named `(iani (!! ax_gen z (ax_mp obl_noPair absurd)) (!! ax_gen y (!! ax_gen z (!! ax_gen w (sylc absurd (La1i obl_noPair) ,(on 'anl 'anl))))))))
 		(theorem F blt_wide ((I J K M A class)) #"(((pNat I /\ pNat J) /\ (pNat K /\ pNat M)) /\ (~ paLT K I /\ ~ paLT J M)) /\ (pNat A /\ (~ paLT A K /\ paLT A M)) -> ~ paLT A I /\ paLT A J"
-			(proof (by lia)))
+			(proof (by lia :cert (((0 1) (2 1)) ((3 1) (1 1))))))
 		(define wider #"(((pNat I /\ pNat J) /\ (pNat K /\ pNat M)) /\ (~ paLT K I /\ ~ paLT J M))")
 		(theorem F blt_placedMore ((V Ls X I J K M class)) (str wider #" /\ blt_placed V Ls X K M -> blt_placed V Ls X I J")
 			(named `(!! ialda z (Lmpd (Lsyl blt_placedAt (iand ,(on 'anl 'anr) anr)) (!! eximd a (exp
@@ -69,8 +69,8 @@
 			(named
 				(let ((at (λ (side) `(exp (Lsyl blt_placedAt (iand ,(on 'anl 'anl side) anr))))))
 					`(!! ialda z (Lmpd (Lsyl blh_inBoth anr) (eord ,(at 'anl) ,(at 'anr)))))))
-		(theorem F blt_farNot ((A C K class)) #"((pNat A /\ paLT A K) /\ (pNat C /\ ~ paLT C K)) /\ pNat K -> ~ pAdd u400000 A = pAdd u400000 C" (proof (by lia)))
-		(theorem F blt_crossed ((V Ls X Y I J K class) (y z w set))
+		(theorem F blt_farNot ((A C K class)) #"((pNat A /\ paLT A K) /\ (pNat C /\ ~ paLT C K)) /\ pNat K -> ~ pAdd u400000 A = pAdd u400000 C" (proof (by lia :cert (lt ((0 1) (1 1))))))
+		(theorem F blt_crossed ((V Ls X Y I J K class) (bound y z w set))
 			#"((blt_placed V Ls X I K /\ blt_placed V Ls Y K J) /\ pNat K) /\ ((y e. X /\ z e. Y) /\ (blt_home Ls y w /\ blt_home Ls z w)) -> y = z"
 			(named
 				(let ((g (λ steps (apply pth (cons '(Lsyl anl anl) steps)))))
@@ -100,15 +100,18 @@
 
 		# --1 block alone
 		(theorem F blt_oneAt ((A class)) #"pNat A -> pNat A /\ (~ paLT A A /\ paLT A (ms A))" (proof (by lia)))
+		(define (lain-at a) (str "((pNat " a #" /\ (~ paLT " a #" I /\ paLT " a #" J)) /\ blt_lain V Ls Z " a ")"))
+		(theorem F blt_lainC ((V Ls I J Z A B class)) (str "A = B -> (" (lain-at "A") " <-> " (lain-at "B") ")") (proof (by congr)))
+		(theorem F blt_lainPut ((V Ls I J Z A class) (bound a set) (hA "xSet A")) (str (lain-at "A") " -> E. a " (lain-at "a")) '(!! xPut a hA (mpbird (Lsyl blt_lainC anr) anl)))
 		(define block "(blt_block f k t)")
 		(theorem F blt_blockIn ((f k t o z set)) (str #"blt_starts f o /\ z e. " block " -> z = pr o (pr k t)")
-			(named (withs '(o1) `(Lsyl (!! bly_blockAt o1) (Lsyl (bi2i mMember) (Lsyl sx_elAt anr)))
+			(named (withs '(o1) `(Lsyl (!! bly_blockAt o1) (Lsyl sx_elAt anr))
 				(tr (on 'anr 'anr) `(sylc xPairEq (Lsyl bly_startsOne (iand ,(on 'anr 'anl) ,(on 'anl 'anl))) ,same)))))
-		(theorem F pub blt_zoneOne ((V Ls class) (f k t o a set))
+		(theorem F pub blt_zoneOne ((V Ls class) (f set) (bound k t o set) (a set))
 			(str #"((blt_starts f o /\ blt_address Ls o (pAdd u400000 a)) /\ pNat a) /\ (sx_isList sxt_BTy k /\ abl_lies V Ls t (bl_enter k) a) -> blt_zone V Ls " block " a (ms a)")
 			(named
 				(let ((is (λ (steps) `(Lsyl blt_blockIn (iand ,(down (on 'anl 'anl 'anl)) ,steps)))))
-					`(iand (!! ialda z (Lsyl (!! iex a) (iand (Lsyl blt_oneAt ,(on 'anl 'anl 'anr))
+					`(iand (!! ialda z (Lsyl (!! blt_lainPut a1 xSetS) (iand (Lsyl blt_oneAt ,(on 'anl 'anl 'anr))
 							(Lsyl (!! iex o) (Lsyl (!! iex k) (Lsyl (!! iex t) (iand (iand ,(is 'anr) ,(on 'anl 'anl 'anl 'anr)) ,(on 'anl 'anr))))))))
 						(!! iald y (!! iald z (!! ialda w ,(tr (is (on 'anr 'anl 'anl)) (sym (is (on 'anr 'anl 'anr)))))))))))
 	))

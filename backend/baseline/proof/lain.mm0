@@ -3,7 +3,7 @@ import "../../amd64-baseline/proof/fuses.mm0";
 import "zones.mm0";
 import "../../../logic/word/lia.mm0";
 --| The blocks `X` have typed bodies and parameters
-def blt_typed (X: class) (.z .o .k .t: set): wff = $ A. z (z e. X -> E. o E. k E. t (z = pr o (pr k t) /\ (sx_isList sxt_BTy k /\ sx_isBTerm t))) $;
+def blt_typed (X: class) (.o .x .k .t: set): wff = $ A. o A. x (pr o x e. X -> E. k E. t (x = pr k t /\ (sx_isList sxt_BTy k /\ sx_isBTerm t))) $;
 --| What a member of `blt_showsRule` says of the ELF `V`, if all is typed and ends in front of the objects: from `A` to `B` are the body `T`, from the registers
 --| `S` on, and behind its start the blocks `G`; and there are the blocks `X`
 def blt_bodyLies (V Ls S A T G B: class): wff = $ ((pNat A /\ pNat B) /\ ~ paLT B A) /\

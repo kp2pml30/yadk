@@ -15,5 +15,5 @@ theorem blt_zoneNone (V Ls I J: class): $ blt_zone V Ls mz I J $;
 theorem blt_zoneWiden (V Ls X I J K M: class): $ (((pNat I /\ pNat J) /\ (pNat K /\ pNat M)) /\ (~ paLT K I /\ ~ paLT J M)) /\ blt_zone V Ls X K M -> blt_zone V Ls X I J $;
 theorem blt_zoneAnd (V Ls X Y I J K: class): $ (((pNat I /\ pNat J) /\ pNat K) /\ (~ paLT K I /\ ~ paLT J K)) /\ (blt_zone V Ls X I K /\ blt_zone V Ls Y K J) ->
   blt_zone V Ls (blm_and X Y) I J $;
-theorem blt_zoneOne (V Ls: class) (f k t o a: set): $ ((blt_starts f o /\ blt_address Ls o (pAdd u400000 a)) /\ pNat a) /\ (sx_isList sxt_BTy k /\ abl_lies V Ls t (bl_enter k) a) ->
+theorem blt_zoneOne (V Ls: class) (f: set) {k t o: set} (a: set): $ ((blt_starts f o /\ blt_address Ls o (pAdd u400000 a)) /\ pNat a) /\ (sx_isList sxt_BTy k /\ abl_lies V Ls t (bl_enter k) a) ->
   blt_zone V Ls (blt_block f k t) a (ms a) $;

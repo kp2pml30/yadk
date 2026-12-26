@@ -28,18 +28,19 @@
 		(define (withs xs e body) `(Lmpd ,e (Lcom12 ,(el-ex xs (leaf body)))))
 
 		# --Blocks with typed bodies
-		(def F blt_typed ((X class) (dummy z o k t set)) wff #"A. z (z e. X -> E. o E. k E. t (z = pr o (pr k t) /\ (sx_isList sxt_BTy k /\ sx_isBTerm t)))")
+		(def F blt_typed ((X class) (dummy o x k t set)) wff #"A. o A. x (pr o x e. X -> E. k E. t (x = pr k t /\ (sx_isList sxt_BTy k /\ sx_isBTerm t)))")
 		(theorem F blt_typedAnd ((X Y class)) #"blt_typed (blm_and X Y) -> blt_typed X /\ blt_typed Y"
 			(named
-				(let ((side (λ (in) `(!! ialda z (Lmpd (Lsyl ,in anr) (Lsyl (!! eal z) anl))))))
+				(let ((side (λ (in) `(!! iald o (!! ialda x (Lmpd (Lsyl ,in anr) (Lsyl (!! eal x) (Lsyl (!! eal o) anl))))))))
 					`(iand ,(side 'blm_inLeft) ,(side 'blm_inRight)))))
 		(theorem F blt_blockC ((F K T Z Y class) (bound o set)) #"Z = Y -> (E. o (blt_starts F o /\ Z = pr o (pr K T)) <-> E. o (blt_starts F o /\ Y = pr o (pr K T)))" (proof (by congr)))
-		(theorem F blt_blockHas ((f k t o set)) "blt_starts f o -> pr o (pr k t) e. blt_block f k t"
-			(named `(sylc (!! sx_abI z v (!! blt_blockC o1)) (La1i (xSetP xSetS (xSetP xSetS xSetS))) (Lsyl (!! iex o) (iand Lid ,same)))))
-		(theorem F blt_typedOne ((f k t o set)) #"blt_starts f o /\ blt_typed (blt_block f k t) -> sx_isList sxt_BTy k /\ sx_isBTerm t"
+		(theorem F blt_startsC ((F A B class)) "A = B -> (blt_starts F A <-> blt_starts F B)" (proof (by congr)))
+		(theorem F blt_blockHas ((f k t set) (bound o set)) "blt_starts f o -> pr o (pr k t) e. blt_block f k t"
+			(named `(sylc (!! sx_abI z v (!! blt_blockC o1)) (La1i (xSetP xSetS (xSetP xSetS xSetS))) (!! xPut o1 xSetS (iand (mpbird (Lsyl blt_startsC anr) anl) (sylc xPairEq ,(sym 'anr) ,same))))))
+		(theorem F blt_typedOne ((f k t set) (bound o set)) #"blt_starts f o /\ blt_typed (blt_block f k t) -> sx_isList sxt_BTy k /\ sx_isBTerm t"
 			(named
-				`(!! opsUse z (La1i (xSetP xSetS (xSetP xSetS xSetS))) ,(withs '(o1 k1 t1) `(Lmpd (sylc xElL (opsSym anr) (Lsyl blt_blockHas ,(on 'anl 'anl))) (Lsyl (!! eal z) ,(on 'anl 'anr)))
-					(let ((is `(xInjD xSetS xSetS xSetS xSetS ,(snd `(xInjD xSetS (xSetP xSetS xSetS) xSetS (xSetP xSetS xSetS) ,(tr (sym (on 'anl 'anr)) (on 'anr 'anl)))))))
+				`(!! opsUse x (La1i (xSetP xSetS xSetS)) ,(withs '(k1 t1) `(Lmpd (sylc xElL (sylc xPairEq ,same (opsSym anr)) (Lsyl blt_blockHas ,(on 'anl 'anl))) (Lsyl (!! eal x) (Lsyl (!! eal o) ,(on 'anl 'anr))))
+					(let ((is `(xInjD xSetS xSetS xSetS xSetS ,(tr (sym (on 'anl 'anr)) (on 'anr 'anl)))))
 						`(iand (mpbird (Lsyl sx_indCong ,(fst is)) ,(on 'anr 'anr 'anl)) (mpbird (Lsyl sx_indCong ,(snd is)) ,(on 'anr 'anr 'anr))))))))
 
 		# --What a member of the rule says
@@ -52,32 +53,32 @@
 
 		# --Order
 		(define nats3 #"((pNat A /\ pNat C) /\ pNat B)")
-		(theorem F blt_orderOn ((A B C class)) (str nats3 #" /\ (~ paLT C A /\ ~ paLT B C) -> ~ paLT B A") (proof (by lia)))
-		(theorem F blt_lessOn ((A B C class)) (str nats3 #" /\ (~ paLT C A /\ paLT C B) -> paLT A B") (proof (by lia)))
+		(theorem F blt_orderOn ((A B C class)) (str nats3 #" /\ (~ paLT C A /\ ~ paLT B C) -> ~ paLT B A") (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F blt_lessOn ((A B C class)) (str nats3 #" /\ (~ paLT C A /\ paLT C B) -> paLT A B") (proof (by lia :cert ((0 1) (1 1)))))
 		# that the part from K to M is within that from I to J
 		(define (within i j k m) (str "(((pNat " i #" /\ pNat " j #") /\ (pNat " k #" /\ pNat " m #")) /\ (~ paLT " k " " i #" /\ ~ paLT " j " " m "))"))
 		(define (between i j k) (str "(((pNat " i #" /\ pNat " j #") /\ pNat " k #") /\ (~ paLT " k " " i #" /\ ~ paLT " j " " k "))"))
-		(theorem F blt_behindWithin ((A B C class)) (str nats3 #" /\ ~ paLT C A -> " (within "(ms A)" "B" "(ms C)" "B")) (proof (by lia)))
+		(theorem F blt_behindWithin ((A B C class)) (str nats3 #" /\ ~ paLT C A -> " (within "(ms A)" "B" "(ms C)" "B")) (proof (by lia :cert (#false (((0 1)) #false)))))
 		(theorem F blt_forkOrder ((A D C U N class)) #"((((pNat A /\ pNat D) /\ ~ paLT D A) /\ ((pNat D /\ pNat C) /\ ~ paLT C D)) /\ pNat U) /\ pAdd C U = N -> ((pNat A /\ pNat C) /\ pNat N) /\ (~ paLT C A /\ ~ paLT N C)"
-			(proof (by lia)))
+			(proof (by lia :cert (#false (((1 1) (2 1)) ((0 1)))))))
 		(define nats5 #"(((pNat A /\ pNat C) /\ (pNat K /\ pNat M)) /\ pNat B)")
 		(define order5 #"((~ paLT C A /\ ~ paLT K C) /\ (~ paLT M K /\ ~ paLT B M))")
 		(define arms5 (str "(" nats5 #" /\ " order5 ")"))
 		(theorem F blt_arms5 ((A C K M B class))
 			(str #"(((pNat A /\ pNat C) /\ pNat M) /\ (~ paLT C A /\ ~ paLT M C)) /\ (((pNat C /\ pNat K) /\ ~ paLT K C) /\ (((pNat K /\ pNat M) /\ ~ paLT M K) /\ ((pNat M /\ pNat B) /\ ~ paLT B M))) -> " arms5)
 			`(iand (iand (iand ,(on 'anl 'anl 'anl) ,(on 'anr 'anr 'anl 'anl)) ,(on 'anr 'anr 'anr 'anl 'anr)) (iand (iand ,(on 'anl 'anr 'anl) ,(on 'anr 'anl 'anr)) (iand ,(on 'anr 'anr 'anl 'anr) ,(on 'anr 'anr 'anr 'anr)))))
-		(theorem F blt_armsOrder ((A C K M B class)) (str arms5 #" -> (pNat A /\ pNat B) /\ ~ paLT B A") (proof (by lia)))
-		(theorem F blt_armsNear ((A C K M B class)) (str arms5 #" -> ~ paLT B K /\ ~ paLT B M") (proof (by lia)))
-		(theorem F blt_armsLess ((A C K M B class)) (str arms5 #" /\ paLT C K -> paLT A B") (proof (by lia)))
-		(theorem F blt_armsFirst ((A C K M B class)) (str arms5 " -> " (within "(ms A)" "K" "(ms C)" "K")) (proof (by lia)))
-		(theorem F blt_armsAll ((A C K M B class)) (str arms5 #" /\ paLT C K -> " (between "(ms A)" "B" "K")) (proof (by lia)))
+		(theorem F blt_armsOrder ((A C K M B class)) (str arms5 #" -> (pNat A /\ pNat B) /\ ~ paLT B A") (proof (by lia :cert (#false ((0 1) (1 1) (2 1) (3 1))))))
+		(theorem F blt_armsNear ((A C K M B class)) (str arms5 #" -> ~ paLT B K /\ ~ paLT B M") (proof (by lia :cert (((2 1) (3 1)) ((3 1))))))
+		(theorem F blt_armsLess ((A C K M B class)) (str arms5 #" /\ paLT C K -> paLT A B") (proof (by lia :cert ((0 1) (4 1) (2 1) (3 1)))))
+		(theorem F blt_armsFirst ((A C K M B class)) (str arms5 " -> " (within "(ms A)" "K" "(ms C)" "K")) (proof (by lia :cert (#false (((0 1)) #false)))))
+		(theorem F blt_armsAll ((A C K M B class)) (str arms5 #" /\ paLT C K -> " (between "(ms A)" "B" "K")) (proof (by lia :cert (#false (((0 1) (4 1)) ((2 1) (3 1)))))))
 		(theorem F blt_armsSecond ((A C K M B class)) (str arms5 " -> " (within "M" "B" "(ms M)" "B")) (proof (by lia)))
-		(theorem F blt_armsRest ((A C K M B class)) (str arms5 " -> " (between "K" "B" "M")) (proof (by lia)))
-		(theorem F blt_blockFirst ((A C B class)) (str nats3 #" /\ (paLT A C /\ ~ paLT B C) -> " (between "A" "B" "(ms A)")) (proof (by lia)))
-		(theorem F blt_blockRest ((A C B class)) (str nats3 #" /\ (paLT A C /\ ~ paLT B C) -> " (between "(ms A)" "B" "C")) (proof (by lia)))
-		(theorem F blt_belowEnd ((C B class)) #"((pNat C /\ pNat B) /\ ~ paLT B C) /\ paLT (pAdd u400000 B) elf_codeEnd -> paLT (pAdd u400000 C) elf_codeEnd" (proof (by lia)))
-		(theorem F blt_sumOrder ((A N B class)) #"(pNat A /\ pNat N) /\ pAdd (pAdd A mz) N = B -> pNat B /\ ~ paLT B A" (proof (by lia)))
-		(theorem F blt_sumLess ((A N B class)) #"((pNat A /\ pNat N) /\ ~ N = mz) /\ pAdd (pAdd A mz) N = B -> paLT A B" (proof (by lia)))
+		(theorem F blt_armsRest ((A C K M B class)) (str arms5 " -> " (between "K" "B" "M")) (proof (by lia :cert (#false (((2 1)) ((3 1)))))))
+		(theorem F blt_blockFirst ((A C B class)) (str nats3 #" /\ (paLT A C /\ ~ paLT B C) -> " (between "A" "B" "(ms A)")) (proof (by lia :cert (#false (#false ((0 1) (1 1)))))))
+		(theorem F blt_blockRest ((A C B class)) (str nats3 #" /\ (paLT A C /\ ~ paLT B C) -> " (between "(ms A)" "B" "C")) (proof (by lia :cert (#false (((0 1)) ((1 1)))))))
+		(theorem F blt_belowEnd ((C B class)) #"((pNat C /\ pNat B) /\ ~ paLT B C) /\ paLT (pAdd u400000 B) elf_codeEnd -> paLT (pAdd u400000 C) elf_codeEnd" (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F blt_sumOrder ((A N B class)) #"(pNat A /\ pNat N) /\ pAdd (pAdd A mz) N = B -> pNat B /\ ~ paLT B A" (proof (by lia :cert (#false ((0 1))))))
+		(theorem F blt_sumLess ((A N B class)) #"((pNat A /\ pNat N) /\ paLT mz N) /\ pAdd (pAdd A mz) N = B -> paLT A B" (proof (by lia :cert ((0 1) (1 1)))))
 		(define (known-to c b order p) `(iand ,(fst p) (Lsyl blt_belowEnd (iand (iand (iand ,c ,b) ,order) ,(snd p)))))
 
 		# --Code between 2 places
@@ -87,21 +88,21 @@
 			`(iand ,(on 'anl 'anl) (Lsyl anr (Lsyl blt_sumOrder (iand (iand ,(on 'anl 'anl 'anl) ,(length-of 'Lid)) ,(on 'anr 'anr 'anr))))))
 		(theorem F blt_forkParts ((V Ls X J I C N class) (bound m u set))
 			#"blt_fork V Ls X J I C N -> E. m E. u (((abl_span V Ls X I m /\ abl_span V Ls (abl_jcc J u) m C) /\ (sx_isNat u /\ pAdd C (natv u) = N)) /\ (((pNat I /\ pNat C) /\ pNat N) /\ (~ paLT C I /\ ~ paLT N C)))"
-			(named (withs '(m1 u1) 'Lid `(Lsyl (!! iex m1) (Lsyl (!! iex u1) (iand anr (Lsyl blt_forkOrder (iand
-				(iand (iand (Lsyl blt_textOrder ,(on 'anr 'anl 'anl)) (Lsyl blt_textOrder ,(on 'anr 'anl 'anr))) (Lsyl natvNat ,(on 'anr 'anr 'anl))) ,(on 'anr 'anr 'anr)))))))))
+			(named `(Lmpd Lid (!! eximd m (!! eximd u (exp (iand anr (Lsyl blt_forkOrder (iand
+				(iand (iand (Lsyl blt_textOrder ,(on 'anr 'anl 'anl)) (Lsyl blt_textOrder ,(on 'anr 'anl 'anr))) (Lsyl natvNat ,(on 'anr 'anr 'anl))) ,(on 'anr 'anr 'anr))))))))))
 
 		# --The rows for bodies
 		(theorem F blt_endForm ((F E X T class)) "blt_end F E X T -> abg_isEnd T" (named (withs '(i1 n1 a1 b1 c1 d1 v1 m1) 'Lid
 			(let ((is (λ steps `(mEqTrd (Lsyl sx_headEq ,(apply on steps)) (La1i sx_headNode)))))
 				`(Lmpd ,(on 'anr 'anr) (eord
-					(exp ,(withs '(s1) 'anr `(Lmpd ,(on 'anr 'anr) (eord (exp (orld ,(is 'anr 'anr))) (exp (orrd (orld ,(is 'anr 'anr 'anr))))))))
+					(exp (Lsyl ,(el-ex '(s1) `(Lmpd anr (eord (exp (orld ,(is 'anr 'anr))) (exp (orrd (orld ,(is 'anr 'anr 'anr))))))) anr))
 					(exp (orrd (orrd ,(is 'anr 'anr 'anr))))))))))
-		(theorem F blt_lieEnd ((V Ls class) (s f e x t p a b set))
+		(theorem F blt_lieEnd ((V Ls class) (s f e x t a set) (bound p b set))
 			#"blt_end f e x t /\ ((sx_isNat p /\ natv p = pAdd u400000 b) /\ blt_text V Ls (bl_end s t Ls p) a b) -> blt_bodyLies V Ls s a t mz b"
 			(let* ((text (on 'anr 'anr)) (p-is (on 'anr 'anl)) (labels (on 'anr 'anl 'anl)) (regs (on 'anr 'anr 'anl)) (ty (on 'anr 'anr 'anr 'anl)) (form `(Lsyl blt_endForm ,(on 'anl 'anl))))
 				(named `(iand (Lsyl blt_textOrder ,text) (exp (iand
-					(Lsyl blt_sumLess (iand (iand (iand ,(down (pth text 'anl 'anl 'anl)) ,(length-of (down (pth text 'anr))))
-							(Lsyl anr (Lsyl abg_endLen (iand (iand (iand ,regs ,ty) ,form) (iand (iand ,(fst labels) ,(down (fst p-is))) (iand ,(fst labels) ,(down (fst p-is))))))))
+					(Lsyl blt_sumLess (iand (iand (iand ,(down (pth text 'anl 'anl 'anl)) ,(length-of (down text)))
+							(sylc ordNonzero ,(length-of (down text)) (Lsyl anr (Lsyl abg_endLen (iand (iand (iand ,regs ,ty) ,form) (iand (iand ,(fst labels) ,(down (fst p-is))) (iand ,(fst labels) ,(down (fst p-is)))))))))
 						,(down (pth text 'anr 'anr 'anr))))
 					(iand (Lsyl abl_liesEndI (iand (iand (La1i (iani xSetS (iani xSetS xSetS))) ,form)
 							(Lsyl (!! iex p) (Lsyl (!! iex b) (iand (iand ,(down (fst p-is)) (iand ,(down (snd p-is)) (mpbird (Lsyl abs_lfLtL ,(down (snd p-is))) ,(on 'anr 'anl 'anr)))) (Lsyl blt_spanIs ,(down text)))))))
@@ -180,7 +181,7 @@
 
 		# --The rows for blocks
 		(theorem F blt_lieNone ((V Ls class) (a set)) "pNat a -> blt_blocksLie V Ls mz a a" '(iand (iand (iand Lid Lid) ordIrrefl) (La1i (La1i blt_zoneNone))))
-		(theorem F blt_lieBlock ((V Ls class) (f k t o g i a b c set))
+		(theorem F blt_lieBlock ((V Ls class) (f set) (bound k t o set) (g i a b c set))
 			(str #"(blt_bodyLies V Ls (bl_enter k) a t g c /\ blt_blocksLie V Ls i c b) /\ (blt_starts f o /\ blt_address Ls o (pAdd u400000 a)) -> "
 				"blt_blocksLie V Ls (blm_and (blt_block f k t) (blm_and g i)) a b")
 			(let* ((n-a (on 'anl 'anl 'anl 'anl 'anl)) (n-c (on 'anl 'anl 'anl 'anl 'anr)) (n-b (on 'anl 'anr 'anl 'anl 'anr)) (nats `(iand (iand ,n-a ,n-c) ,n-b)) (end (on 'anl 'anr 'anl 'anr))
@@ -192,4 +193,8 @@
 					(Lsyl blt_zoneAnd (iand (Lsyl blt_blockFirst ,order) (iand
 						(Lsyl blt_zoneOne (iand (iand ,(far (on 'anr)) ,(far n-a)) (iand ,(own (fst one)) ,(on 'anl 'anr 'anr 'anl))))
 						(Lsyl blt_zoneAnd (iand (Lsyl blt_blockRest ,order) (iand ,(on 'anl 'anr 'anr 'anr) anr)))))))))))))))
+		(theorem F blt_lieSomeBlock ((V Ls class) (f set) (bound k t o set) (g i a b c set))
+			(str #"(blt_bodyLies V Ls (bl_enter k) a t g c /\ blt_blocksLie V Ls i c b) /\ E. o (blt_starts f o /\ blt_address Ls o (pAdd u400000 a)) -> "
+				"blt_blocksLie V Ls (blm_and (blt_block f k t) (blm_and g i)) a b")
+			'(imp (Lcom12 (!! eex o (Lcom12 (exp (!! blt_lieBlock k t o)))))))
 	))
