@@ -1,17 +1,17 @@
 import "items.mm0";
 --| The run goes on at the block `B` with the first parameter `J`, the others are `X`, in at most `K` steps from any memory `w` for which `W` has `(J, w)`
-def blr_onward (P L R B W X J K: class) (b: set) (.w: set): wff = $ A. w (pr J w e. W -> blp_ok P L R B w (sxd_from1 (cgr_w J X)) b K) $;
-theorem blr_onwardIs (P L R B W X J K: class) (b: set) {w: set}:
-  $ A. w (pr J w e. W -> blp_ok P L R B w (sxd_from1 (cgr_w J X)) b K) -> blr_onward P L R B W X J K b $;
-theorem blr_onwardAt (P L R B W X J K: class) (b: set) {w: set}: $ blr_onward P L R B W X J K b -> pr J w e. W -> blp_ok P L R B w (sxd_from1 (cgr_w J X)) b K $;
+def blr_lapsGo (P L R B W X J K: class) (b: set) (.w: set): wff = $ A. w (pr J w e. W -> blp_ok P L R B w (sxd_from1 (cgr_w J X)) b K) $;
+theorem blr_lapsGoIs (P L R B W X J K: class) (b: set) {w: set}:
+  $ A. w (pr J w e. W -> blp_ok P L R B w (sxd_from1 (cgr_w J X)) b K) -> blr_lapsGo P L R B W X J K b $;
+theorem blr_lapsGoAt (P L R B W X J K: class) (b: set) {w: set}: $ blr_lapsGo P L R B W X J K b -> pr J w e. W -> blp_ok P L R B w (sxd_from1 (cgr_w J X)) b K $;
 --| 1 lap of the loop at `B`, whose first parameter counts up to `H`: it takes `T` steps at most from `i` to the next number
 def blr_lap (P L R B W X H T: class) (b: set) (.i .j .m .k: set): wff = $
-  A. i A. j A. m A. k ((((pNat i /\ paLT i H) /\ (j = pAdd i u1 /\ pNat k)) /\ (pr i m e. W /\ blr_onward P L R B W X j k b)) ->
+  A. i A. j A. m A. k ((((pNat i /\ paLT i H) /\ (j = pAdd i u1 /\ pNat k)) /\ (pr i m e. W /\ blr_lapsGo P L R B W X j k b)) ->
     blp_ok P L R B m (sxd_from1 (cgr_w i X)) b (pAdd T k)) $;
 theorem blr_lapIs (P L R B W X H T: class) (b: set) {i j m k: set}: $
-  A. i A. j A. m A. k ((((pNat i /\ paLT i H) /\ (j = pAdd i u1 /\ pNat k)) /\ (pr i m e. W /\ blr_onward P L R B W X j k b)) ->
+  A. i A. j A. m A. k ((((pNat i /\ paLT i H) /\ (j = pAdd i u1 /\ pNat k)) /\ (pr i m e. W /\ blr_lapsGo P L R B W X j k b)) ->
     blp_ok P L R B m (sxd_from1 (cgr_w i X)) b (pAdd T k)) -> blr_lap P L R B W X H T b $;
 --| All `H` laps, and `N` steps for what is behind them
 theorem blr_laps (P L R B W X H T N M: class) (b: set) {c d i j m k w: set} (hM: $ xSet M $): $
-  (((pNat H /\ pNat N) /\ pNat T) /\ (blr_lap P L R B W X H T b /\ blr_onward P L R B W X H N b)) /\ pr mz M e. W ->
+  (((pNat H /\ pNat N) /\ pNat T) /\ (blr_lap P L R B W X H T b /\ blr_lapsGo P L R B W X H N b)) /\ pr mz M e. W ->
     blp_ok P L R B M (sxd_from1 (cgr_w mz X)) b (pAdd (pMul T H) N) $;
