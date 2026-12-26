@@ -1,4 +1,4 @@
-# The ELF of a plan does what its blocks say: the premise `helf` of `blt_lispOf`
+# The ELF of a plan does what its blocks say
 (define-library (backend baseline proof does)
 	(import (owl toplevel)
 		(core file)

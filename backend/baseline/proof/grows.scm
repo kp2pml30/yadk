@@ -117,7 +117,7 @@
 		(theorem F blr_wordBack ((M T Q G L S J X class) (bound k w set)) (str word-back " -> " word-at) (named `(orrd ,(ex '(k w) 'Lid))))
 		(theorem F blr_atNat ((M T Q K X class)) "blt_at M T Q K X -> pNat X" (fst (snd '(Lsyl blm_loadBits anl))))
 		(theorem F blr_atLess ((M T U Q K X class)) #"blt_at M T Q K X /\ blm_less T U -> blt_at M U Q K X"
-			`(iand ,(on 'anl 'anl) (iand ,(on 'anl 'anr 'anl) (Lsyl blm_underLess (iand ,(on 'anl 'anr 'anr) anr)))))
+			`(iand ,(on 'anl 'anl) (iand (iand ,(on 'anl 'anr 'anl 'anl) (Lsyl blm_underLess (iand ,(on 'anl 'anr 'anl 'anr) anr))) ,(on 'anl 'anr 'anr))))
 		(theorem F blr_wordNat ((M T Q G L S J X class) (bound k w set)) (str word-at #" /\ pNat S -> pNat X")
 			`(Lmpd (Lsyl (!! blr_wordOut k w) anl) (eord (exp (Lsyl blr_atNat anrr))
 				(!! opsElim k (!! opsElim w (exp (mpbird (Lsyl bNatCong ,(on 'anr 'anr 'anr)) (sylc pAddNat (Lsyl blr_atNat ,(on 'anr 'anr 'anl 'anl)) ,(on 'anl 'anr)))))))))
@@ -193,13 +193,17 @@
 		(theorem F blr_endIn ((T K class)) (str #"(pNat T /\ pNat K) /\ ~ paLT " (number-text item) " (pAdd K u8) -> ~ paLT (pAdd T " (number-text item) ") (pAdd (pAdd T K) u8)") (proof (by lia :cert ((0 1)))))
 		(theorem F blr_ownAt ((M A B C O S T K X class) (hT "xSet T"))
 			(str "((" fits #") /\ (pNat K /\ ~ paLT blc_size_work (pAdd K u8))) /\ mem_raw_loadRel M (pAdd T K) u8 X -> blt_at M (blr_apart A (pAdd T blc_size_work) S) T K X")
-			(let* ((t (on 'anl 'anl 'anr 'anl 'anl)) (k (on 'anl 'anr 'anl)) (t-k `(iand ,t ,k)) (tk `(Lsyl blr_fieldNat ,t-k)))
-				`(iand anr (iand ,tk (Lsyl blm_underLess (iand
-					(Lsyl blm_underEnds (iand (iand (iand ,tk (Lsyl blr_fieldNat (iand ,tk ,(n 8)))) (iand ,t (Lsyl blr_fieldNat (iand ,t ,(n item))))) (iand (Lsyl bls_afterO ,t-k) (Lsyl blr_endIn (iand ,t-k ,(on 'anl 'anr 'anr))))))
-					(Lsyl (blr_putsApart hT) anll)))))))
+			(let* ((t (on 'anl 'anl 'anr 'anl 'anl)) (k (on 'anl 'anr 'anl)) (t-k `(iand ,t ,k)) (tk `(Lsyl blr_fieldNat ,t-k))
+					(tk8 `(Lsyl blr_fieldNat (iand ,tk ,(n 8)))) (end `(Lsyl blr_fieldNat (iand ,t ,(n item)))) (in-item `(Lsyl blr_endIn (iand ,t-k ,(on 'anl 'anr 'anr)))))
+				`(iand anr (iand
+					(iand ,tk (Lsyl blm_underLess (iand
+						(Lsyl blm_underEnds (iand (iand (iand ,tk ,tk8) (iand ,t ,end)) (iand (Lsyl bls_afterO ,t-k) ,in-item)))
+						(Lsyl (blr_putsApart hT) anll))))
+					(Lsyl blk_less1 (iand (iand (iand (iand ,(n (expt 2 47)) ,end) ,tk8) ,in-item) (Lsyl blr_pushedLow anll)))))))
 		(theorem F blr_atSum ((M T Q K R J X class)) #"pAdd Q K = pAdd R J /\ blt_at M T Q K X -> blt_at M T R J X"
-			`(iand (mpbid ,(congr 'congr_mem_raw_loadRel same 'anl same same) anrl) (iand (mpbid (Lsyl bNatCong anl) ,(on 'anr 'anr 'anl))
-				(mpbid ,(congr 'congr_blm_under 'anl '(Lsyl Taddeq1 anl) same) ,(on 'anr 'anr 'anr)))))
+			`(iand (mpbid ,(congr 'congr_mem_raw_loadRel same 'anl same same) anrl) (iand
+				(iand (mpbid (Lsyl bNatCong anl) ,(on 'anr 'anr 'anl 'anl)) (mpbid ,(congr 'congr_blm_under 'anl '(Lsyl Taddeq1 anl) same) ,(on 'anr 'anr 'anl 'anr)))
+				(mpbid (noteqd ,(congr 'congr_paLT same '(Lsyl Taddeq1 anl))) ,(on 'anr 'anr 'anr)))))
 		(define worked "blt_head M T Q Fi E")
 		(define (at-three g l s) (str "(((blt_at M T Q blf_work_front " g #" /\ blt_at M T Q blf_work_list " l #") /\ blt_at M T Q blf_work_shift " s #") /\ (blt_words M T Q " g " " l " " s #" E X /\ blt_isLow Fi))"))
 		(theorem F blr_workSet ((M T Q Fi E X class) (bound g l s set)) (str worked #" /\ " (at-three "g" "l" "s") " -> blt_work M T Q Fi E X")

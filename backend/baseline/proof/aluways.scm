@@ -7,7 +7,7 @@
 		(only (backend baseline proof ways) way way-go sum-text)
 		(only (backend baseline proof operandways) place-items other-items)
 		(prefix (only (backend baseline proof spell) F) backend/baseline/proof/spell:))
-	(export F alu-reg alu-cell alu-other alu-small alu-large alu-last narrow-less narrow-all)
+	(export F alu-reg alu-cell alu-other alu-small alu-label alu-label-back alu-large alu-last narrow-less narrow-all)
 	(begin
 		(define F (unit "backend/baseline/proof/aluways"))
 		(import-unit F backend/baseline/proof/spell:F)
@@ -51,6 +51,13 @@
 		(define alu-other (from-cell "blw_aluOther" (map (λ (i) (if (equal? i '(load Q 8 V)) '(load Q 8 X) i)) other-items)))
 		(define alu-small
 			(alu-way "blw_aluSmall" (append op-items (cons `(below C ,max31) (append (place-items 2 'C) `((fact (ltu C ,max31) yes ,less31))))) `(low 0 7 ,small-low blw_opSmallText (U V Gv C))))
+		# up to the number, and then `emit-label` writes the address of the block Bl
+		(define label-low (nest (str rex-text "U)") (number-text 129) (str "(pAdd " (number-text 192) " (pAdd (pMul u8 Gv) V))") "mz"))
+		(theorem F blw_opLabelText ((U V Gv class)) (str #"pNat U /\ (pNat V /\ pNat Gv) -> " (sum-text (+ (+ 72 33024) (* 192 third)) '(1 U) (list third 'V) (list (* 8 third) 'Gv)) " = " label-low) (proof (by lia)))
+		(define alu-label
+			(list "blw_aluLabel" "alu" (append register (append op-items (append (place-items 3 'Bl) (list '(here 16) (frame "alu"))))) `((at A 0) ,reg-value Y Gv) '("alu+190") '(out 16 (A "head-frame" "alu-frame"))
+				`((low 0 3 ,label-low blw_opLabelText (U V Gv)) (load A "emit-label-frame" (word "alu+114")) (load A "pos" (at O 3))) (ok-goal "emit-label" '("A" "Bl" "mz"))))
+		(define alu-label-back (list "blw_aluLabelBack" "alu+114" (list (frame "alu")) '((at A 0)) '("alu+26") '(span A "head-frame" "alu-frame") '() (leads-goal '("A"))))
 		(define alu-large
 			(list "blw_aluLarge" "alu" (cons '(below Rv 16) (append op-items (append (place-items 2 'C) `((fact (ltu C ,max31) no ,(str "~ " less31)) ,(frame "alu"))))) '((at A 0) Rv Y Gv)
 				'("alu+190") '(span A "head-frame" "alu-frame")
@@ -68,6 +75,6 @@
 		(define narrow-all
 			(list "blw_narrowAll" "narrow" (list '(below Rv 16) (frame "narrow")) '((at A 0) Rv 64) '("narrow+7") '(span A "head-frame" "narrow-frame") '() (leads-goal '("A"))))
 
-		(define F (fold (λ (F w) (apply way (cons F w))) F (list alu-reg alu-cell alu-other alu-small alu-large alu-last narrow-less narrow-all)))
-		(define F (apply way-go (cons F alu-last)))
+		(define F (fold (λ (F w) (apply way (cons F w))) F (list alu-reg alu-cell alu-other alu-small alu-label alu-label-back alu-large alu-last narrow-less narrow-all)))
+		(define F (fold (λ (F w) (apply way-go (cons F w))) F (list alu-label-back alu-last)))
 ))

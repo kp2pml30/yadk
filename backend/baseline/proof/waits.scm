@@ -161,6 +161,18 @@
 			'(exp (mtand (Lsyl anr (Lsyl (!! blt_earlyAt q u hY) (iand (Lsyl anl anl) anr))) (Lsyl blt_atSelf (iand (Lsyl anr (Lsyl anl anl)) anr)))))
 		(theorem F blt_setKeeps ((K P U Y class) (bound q u set) (hY "xSet Y")) (str at-new " -> pr q Y e. K -> pr q Y e. yb_set K P U")
 			`(exp (mpbird (La1i (obl_setAt ,V hY)) (orrd (iand (Lmpd anr (Lsyl (!! blt_notAt q u hY) anl)) anr)))))
+		# a place behind all others is alone too
+		(theorem F blt_aloneMore ((K P U class) (bound p u q w c set)) (str #"blt_alone K /\ " at-new " -> blt_alone (yb_set K P U)")
+			(let* ((old (on 'anl 'anl 'anl)) (one (on 'anl 'anr)) (cases (λ (member a b) `(Lmpd (mpbid (La1i (obl_setAt ,V ,V)) ,member) (eord (exp ,a) (exp ,b)))))
+					(is (λ (p q) (tr p (sym q)))) (behind (λ (at member) `(Lsyl anr (Lsyl (!! blt_earlyAt ,at c ,V) (iand ,(pth old 'anr 'anl) (Lsyl anr ,member)))))))
+				`(Lsyl (!! blt_aloneAll p u q w) (!! iald p (!! iald u (!! iald q (!! iald w (exp ,(cases (on 'anr 'anl)
+					(cases (on 'anl 'anr 'anr)
+						`(orld (iand ,(is (pth one 'anl) (on 'anr 'anl)) ,(is (pth one 'anr) (on 'anr 'anr))))
+						`(orrd (orld (mpbird (noteqd ,(congr 'congr_paLT (pth one 'anl) same)) ,(behind 'q 'anr)))))
+					(cases (on 'anl 'anr 'anr)
+						`(orrd (orrd (mpbird (noteqd ,(congr 'congr_paLT (on 'anr 'anl) same)) ,(behind 'p one))))
+						`(Lmpd (iand (Lsyl anr ,one) ,(on 'anr 'anr)) (Lsyl (!! blt_aloneAt p u q w) ,(pth old 'anl)))))))))))))
+		(theorem F blt_alonePut ((K P U class)) (str #"blt_alone K /\ " at-new " -> blt_alone (yb_set K P U)") (named '(!! blt_aloneMore p u q w c)))
 		(define patched (str #"(blt_patch V W P X /\ " at-new ")"))
 		(theorem F blt_linkKeep ((V W P X K U Y class) (bound p u a b c d j set) (hU "xSet U")) (str "(" patched #" /\ pr p U e. K) -> blt_four V p Y -> blt_four W p Y")
 			(let ((e `(Lsyl (!! blt_earlyAt p u hU) (iand ,(on 'anl 'anr 'anl) anr)))) `(Lsyl (!! blt_fourKeep a b c d j)(iand ,(on 'anl 'anl) (iand (Lsyl anl ,e) (iand ,(on 'anl 'anr 'anr) (Lsyl anr ,e)))))))
@@ -169,8 +181,8 @@
 				(iand (Lmpd ,(on 'anr 'anl 'anl) (Lsyl (blt_linkKeep (xSetP hB xSetS)) (iand anl ,(on 'anr 'anr)))) ,(on 'anr 'anl 'anr)) (Lmpd ,(on 'anr 'anr) (Lsyl (blt_setKeeps (xSetP hB xSetS)) ,(on 'anl 'anr))))))))))))))
 		(theorem F blt_chainPut ((V W P X K U B Q D class) (hB "xSet B")) (str patched " -> blt_chain V K B Q D -> blt_chain W (yb_set K P U) B Q D")
 			(named '(!! blt_indLess c x i y (exp (Lsyl (bi2i blt_chainAt) (Lmpd (Lsyl (bi1i blt_chainAt) anr) (Lsyl (blt_chainRowPut hB) anl)))))))
-		(define link #"((pNat p /\ pNat q) /\ ~ p = mz) /\ ((blt_four V p (pAdd f (pMul u2 q)) /\ (f = mz \/ f = u1)) /\ pr p (pr B f) e. K)")
-		(define (link-row p q f d) (str "(((pr " q " " d #" e. i /\ ((pNat " p #" /\ pNat " q #") /\ ~ " p #" = mz)) /\ ((blt_four V " p " (pAdd " f " (pMul u2 " q #")) /\ (" f #" = mz \/ " f #" = u1)) /\ "
+		(define link #"((pNat p /\ pNat q) /\ (~ p = mz /\ ~ paLT p (pAdd q u4))) /\ ((blt_four V p (pAdd f (pMul u2 q)) /\ (f = mz \/ f = u1)) /\ pr p (pr B f) e. K)")
+		(define (link-row p q f d) (str "(((pr " q " " d #" e. i /\ ((pNat " p #" /\ pNat " q #") /\ (~ " p #" = mz /\ ~ paLT " p " (pAdd " q " u4)))) /\\ ((blt_four V " p " (pAdd " f " (pMul u2 " q #")) /\ (" f #" = mz \/ " f #" = u1)) /\ "
 			"pr " p " (pr B " f #") e. K)) /\ y = pr " p " (yb_set " d " " p " " f "))"))
 		(theorem F blt_linkCong ((V K B class) (p q f d p1 q1 f1 d1 i y set)) (str #"((p1 = p /\ q1 = q) /\ f1 = f) /\ d1 = d -> (" (link-row "p1" "q1" "f1" "d1") " <-> " (link-row "p" "q" "f" "d") ")")
 			'(:steps (by congr)))
@@ -203,7 +215,7 @@
 		(theorem F blt_addressNat ((Ls B X class)) "blt_address Ls B X -> pNat X"
 			(named `(!! eex m (!! eex n (mpbid (Lsyl bNatCong ,(on 'anl 'anr 'anl 'anr)) (Lsyl natvNat ,(on 'anl 'anr 'anl 'anl)))))))
 		(define F (congr-lemmas F '((blt_chain 5 #t) (blt_entry 6 #t) (blt_means 6 #t))))
-		(define new-place #"((blt_patch V W p (pAdd f (pMul u2 q)) /\ (blt_early K p /\ pNat p)) /\ ((pNat q /\ ~ p = mz) /\ (f = mz \/ f = u1)))")
+		(define new-place #"((blt_patch V W p (pAdd f (pMul u2 q)) /\ (blt_early K p /\ pNat p)) /\ ((pNat q /\ (~ p = mz /\ ~ paLT p (pAdd q u4))) /\ (f = mz \/ f = u1)))")
 		(theorem F blt_entryNew ((V W K Ls Z B class) (p q f set) (bound x p0 d0 p1 e a g set) (hB "xSet B"))
 			(str new-place " -> blt_entry V Ls Z K B (pMul u2 q) -> blt_entry W Ls Z (yb_set K p (pr B f)) B (pMul u2 p)")
 			(let* ((old (at 3 1)) (is-p (at 3 2)) (is-e (at 3 3)) (pre (λ path (apply pth (cons (up 3) path)))) (keeps (pre 'anl))
@@ -237,8 +249,14 @@
 							(Lsyl (!! eal e) (Lsyl (!! eal l) ,(on 'anl 'anl 'anl 'anl 'anl 'anr))))))
 						(mpbird ,(congr 'congr_blt_entry same same same same same 'anr) (Lmpd ,(on 'anl 'anr 'anr)
 							(Lsyl (blt_entryOther hB ,V) (iand ,(on 'anl 'anl 'anl 'anl 'anl 'anl 'anl) ,(on 'anl 'anl 'anr)))))))))))))))
+		(theorem F blt_lowsPut ((K N B class) (p f set) (bound q l g set) (hB "xSet B")) #"(pNat B /\ paLT B N) /\ blt_lows K N -> blt_lows (yb_set K p (pr B f)) N"
+			(let ((is `(Lsyl anl (xInjD ,V ,V hB ,V ,(on 'anr 'anr)))))
+				`(Lsyl (!! blt_lowsAll q l g) (!! iald q (!! iald l (!! iald g (exp (Lmpd (mpbid (La1i (obl_setAt ,V (xSetP ,V ,V))) anr) (eord
+					(exp (iand (mpbird (Lsyl bNatCong ,is) ,(on 'anl 'anl 'anl 'anl)) (mpbird ,(congr 'congr_paLT is same) ,(on 'anl 'anl 'anl 'anr))))
+					(exp (Lmpd ,(on 'anr 'anr) (Lsyl (!! blt_lowsAt q l g) ,(on 'anl 'anl 'anr)))))))))))))
 		(theorem F pub blt_tablePut ((M N A Nb V W K Ls Z B class) (p q f set) (hB "xSet B"))
-			(str word-put " -> blt_table M A Nb V Ls Z K -> blt_table N A Nb W Ls Z (yb_set K p (pr B f))") (named '(!! alimd l (Lsyl ax_2 (exp (!! blt_wordPut l hB))))))
+			(str "(" word-put #" /\ (pNat B /\ paLT B Nb)) -> blt_table M A Nb V Ls Z K -> blt_table N A Nb W Ls Z (yb_set K p (pr B f))")
+			(named `(animd (Lsyl (!! alimd l (Lsyl ax_2 (exp (!! blt_wordPut l hB)))) anl) (Lsyl (exp (!! blt_lowsPut q1 l1 g1 hB)) anr))))
 
 		# --What is owed
 		(define at-end #"((pNat I /\ pNat P) /\ ~ paLT P I)")
@@ -273,12 +291,13 @@
 					(old `(Lmpd ,(on 'anr 'anr) (Lsyl (!! eal u) (Lsyl (!! eal p) ,(on 'anl 'anl 'anl 'anl 'anl 'anr))))))
 				(with-dummies ,(names-of 20) `(!! iald p (!! iald u (exp (Lmpd (mpbid (La1i (obl_setAt ,V ,V)) anr) (eord
 					(exp (iand (iand (iand (mpbird (Lsyl bNatCong ,p-is) ,nP)
-							(mpbird (noteqd ,(congr 'congr_paLT p-is same)) (Lsyl blt_behindHead (iand ,(end) (iand ,head-nat ,(on 'anl 'anl 'anl 'anl 'anl 'anl 'anr)))))) (mpbird (noteqd ,(congr 'congr_paLT same `(Lsyl Taddeq1 ,p-is))) (Lsyl ordIrrefl (sylc pAddNat ,nP ,four-more))))
+							(mpbird (noteqd ,(congr 'congr_paLT p-is same)) (Lsyl blt_behindHead (iand ,(end) (iand ,head-nat ,(on 'anl 'anl 'anl 'anl 'anl 'anl 'anr 'anl)))))) (mpbird (noteqd ,(congr 'congr_paLT same `(Lsyl Taddeq1 ,p-is))) (Lsyl ordIrrefl (sylc pAddNat ,nP ,four-more))))
 						(!! opsUse l (La1i hB) (!! opsUse f (La1i hF) ,(ex '(l f) `(iand ,(tr (l2 u-is) `(sylc xPairEq ,(sym (on 'anl 'anr)) ,(sym 'anr)))
 							(mpbird ,(congr 'congr_blt_means same same same (l2 p-is) (on 'anl 'anr) 'anr) ,(on 'anl 'anl 'anl 'anl 'anr))))))))
 					(exp (iand (iand ,(pth old 'anl 'anl) (Lsyl blt_laterEnd (iand ,(end) ,(place-ends (pth old 'anl))))) ,(pth old 'anr)))))))))))
 		(theorem F pub blt_owedPut ((V W Vf Ls Z K I P X B F class) (hB "xSet B") (hF "xSet F"))
 			(str #"((blt_owed V Vf Ls Z K I /\ blt_patch V W P X) /\ " at-end #") /\ blt_means Vf Ls Z P B F -> blt_owed W Vf Ls Z " new-k " (pAdd P u4)")
-			(named `(iand (iand (Lsyl (!! blt_owedFirst j b hB hF) anl) (Lsyl blt_overHead (iand ,(on 'anl 'anr) (iand ,head-nat ,(on 'anl 'anl 'anl 'anl 'anr)))))
+			(named `(iand (iand (Lsyl (!! blt_owedFirst j b hB hF) anl) (iand (Lsyl blt_overHead (iand ,(on 'anl 'anr) (iand ,head-nat ,(on 'anl 'anl 'anl 'anl 'anr 'anl))))
+					(Lsyl blt_alonePut (iand ,(on 'anl 'anl 'anl 'anl 'anr 'anr) (Lsyl blt_earlyOf (iand ,(on 'anl 'anl 'anl) ,(on 'anl 'anr)))))))
 				(!! blt_owedSecond p u hB hF))))
 	))
