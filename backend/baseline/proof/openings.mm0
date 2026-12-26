@@ -1,0 +1,37 @@
+import "loads.mm0";
+import "stretches.mm0";
+import "../../../frontend/lisp/lower/proof/sited.mm0";
+--| A block and the items of its body `J` are blocks; what a program has for sure is that block, `V` follows from it and `Z` from it and the blocks behind
+theorem blz_blockTells (Rr En U I T A O W Y C L H Dn Qn K E Xt J R G Re V Z: class) {p: set} (hH: $ xSet H $) (hDn: $ xSet Dn $) (hK: $ xSet K $) (hE: $ xSet E $)
+  (hXt: $ xSet Xt $) (hJ: $ xSet J $) (hR: $ xSet R $) (hRe: $ xSet Re $):
+  $ ((blz_kinds K E Xt /\ pr (pr H (blt_with (blt_put blc_any_block mz mz (natv Qn) mz mz mz) E Xt)) Dn e. En) /\ blz_code Rr En H Dn R J G Re) /\
+      (A. p (skv_is p (natv Qn) (pr (sxd_from1 (yod_ty K)) (yod_term J)) -> p e. V) /\
+        A. p (((blz_world U I T A O W Y C L p /\ blz_has p G) /\ skv_is p (natv Qn) (pr (sxd_from1 (yod_ty K)) (yod_term J))) -> p e. Z)) ->
+    blz_tells Rr En U I T A O W Y C L H (pr (blt_with (blt_put blc_any_block mz mz (natv Qn) mz mz mz) E Xt) R) Re V Z $;
+--| The programs whose block `Qn` is one of 3 values
+def blz_hasCode (Qn: class) (.p .e: set): class = $ {p | E. e skv_is p (natv Qn) (pr lz_sig e)} $;
+theorem blz_hasCodeOut (Qn X: class) {e: set}: $ X e. blz_hasCode Qn -> E. e skv_is X (natv Qn) (pr lz_sig e) $;
+--| Those whose block `Qn` does `K` with the names 0 and 1, which it has from its 3 values
+def blz_bodyRuns (U I T Y C L Qn K: class) (.p .j: set): class = $ {p | E. j (skv_is p (natv Qn) (pr lz_types3 (yb_let u4 (yo_toAny u1) j)) /\
+  lz_runs U I T p (lz_sim U p Y C L) Y C L u2 (yod_ty (s_lz_anys (sx_B0 (sx_B1 sx_Z)))) K j)} $;
+theorem blz_bodyRunsOut (U I T Y C L Qn K X: class) {j: set}: $ X e. blz_bodyRuns U I T Y C L Qn K -> E. j (skv_is X (natv Qn) (pr lz_types3 (yb_let u4 (yo_toAny u1) j)) /\
+  lz_runs U I T X (lz_sim U X Y C L) Y C L u2 (yod_ty (s_lz_anys (sx_B0 (sx_B1 sx_Z)))) K j) $;
+--| Those whose block `Qn` reads the names below `Cn` + 1 from its frame and does `K` with them
+def blz_restRuns (U I T Y C L Qn Cn K: class) (.p .f .j: set): class = $ {p | E. f E. j ((skv_is p (natv Qn) (pr lz_types3 j) /\ lz_loads (ms (natv Cn)) f u1 j) /\
+  lz_runs U I T p (lz_sim U p Y C L) Y C L (ms (natv Cn)) (yod_ty (s_lz_anys (nat_inc Cn))) K f)} $;
+theorem blz_restRunsOut (U I T Y C L Qn Cn K X: class) {f j: set}: $ X e. blz_restRuns U I T Y C L Qn Cn K -> E. f E. j ((skv_is X (natv Qn) (pr lz_types3 j) /\
+  lz_loads (ms (natv Cn)) f u1 j) /\ lz_runs U I T X (lz_sim U X Y C L) Y C L (ms (natv Cn)) (yod_ty (s_lz_anys (nat_inc Cn))) K f) $;
+--| `row-body`, before items that do `K`
+theorem blz_bodyTells (Rr En U I T A O W Y C L H Dn Qn Xt Is Re K: class) (hH: $ xSet H $) (hDn: $ xSet Dn $) (hXt: $ xSet Xt $) (hIs: $ xSet Is $) (hRe: $ xSet Re $):
+  $ ((sx_isNat Qn /\ blz_kinds s_lz_code (Tb1 u1) Xt) /\ pr (pr H (blt_with (blt_put blc_any_block mz mz (natv Qn) mz mz mz) (Tb1 u1) Xt)) Dn e. En) /\
+      blz_does Rr En U I T A O W Y C L H Dn u2 (yod_ty (s_lz_anys (sx_B0 (sx_B1 sx_Z)))) Is K Re ->
+    blz_tells Rr En U I T A O W Y C L H (pr (blt_with (blt_put blc_any_block mz mz (natv Qn) mz mz mz) (Tb1 u1) Xt)
+      (pr (blt_with (blt_put blc_any_to_any mz u4 u1 mz mz mz) mz mz) Is)) Re (blz_hasCode Qn) (blz_bodyRuns U I T Y C L Qn K) $;
+--| `row-rest`, before items that do `K`
+theorem blz_restTells (Rr En U I T A O W Y C L H Dn Qn Cn Xa Xt Is Re K: class) (hH: $ xSet H $) (hDn: $ xSet Dn $) (hCn: $ xSet Cn $) (hXa: $ xSet Xa $) (hXt: $ xSet Xt $)
+  (hIs: $ xSet Is $) (hRe: $ xSet Re $):
+  $ (((((sx_isNat Qn /\ sx_isNat Cn) /\ blz_isName (lz_free (ms (natv Cn)))) /\ blz_loadTurns Rr) /\ blz_kinds s_lz_code (Tb1 u1) Xt) /\
+        pr (pr H (blt_with (blt_put blc_any_block mz mz (natv Qn) mz mz mz) (Tb1 u1) Xt)) Dn e. En) /\
+      blz_does Rr En U I T A O W Y C L H Dn (ms (natv Cn)) (yod_ty (s_lz_anys (nat_inc Cn))) Is K Re ->
+    blz_tells Rr En U I T A O W Y C L H (pr (blt_with (blt_put blc_any_block mz mz (natv Qn) mz mz mz) (Tb1 u1) Xt)
+      (pr (blt_with (blt_put blc_op_load_names mz mz mz mz (lz_free (ms (natv Cn))) u1) (natv Cn) Xa) Is)) Re (blz_hasCode Qn) (blz_restRuns U I T Y C L Qn Cn K) $;
