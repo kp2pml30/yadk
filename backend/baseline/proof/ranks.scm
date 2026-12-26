@@ -130,7 +130,7 @@
 		(define row-classes '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Rn Kt Kc Bl P L R N))
 		(define (lift-text ev eh y yn) (str "blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp " ev " " eh " Lo Fi E X Is " y " Un Js " yn " Rn Kt Kc Bl P L R N b"))
 		(define (before-text ev y)
-			(str #"(((blm_ready P L M A N /\ ((blr_high M A S Fi E X /\ blr_allowed M A Dp Fi) /\ blr_roomy M A)) /\ blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K) /\ "
+			(str #"(((blm_ready P L M A N /\ ((blr_high M A S Fi E X /\ blr_allowed M A S Dp Fi E X) /\ blr_roomy M A)) /\ blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K) /\ "
 				#"((blr_coming M A S Zs Dp Is /\ (pr M " y " e. " ev #" /\ pr M (pr Un (pr (blt_with Fi E X) Is)) e. Lo)) /\ (Rg = pAdd Kc Rn /\ pNat Rn)))"))
 		(define (after-text ev eh y yn m)
 			(str "(((blr_all J V Vf " m #" A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_kept A B S Z " eh " " y " M " m #") /\ (blr_coming " m #" A S Zs Dp Js /\ (pr " m " " yn " e. " ev

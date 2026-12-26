@@ -155,17 +155,20 @@
 			(str #"(bls_order A B C O S /\ blm_same (blr_recording A) M N) /\ (" (counts "I" "J") #" /\ ~ paLT J I) -> blr_firm M N A")
 			(named `(Lsyl (blr_firmFar hJ) (iand (iand ,(on 'anl 'anl) (iand ,(region-far '(Lsyl anl anl) all-spans firm-reads) ,(on 'anl 'anr))) anr)))))
 
-		# --Where an item may be: that of a record of rank 2 only at the bottom of the stack
+		# --Where an item may be: that of a record of rank 2 never on the stack
 		(def F pub blr_isRecord ((F class) (dummy i r set)) wff #"E. i E. r (F = pr i r /\ (~ paLT i blc_op_program /\ paLT i blc_op_fill))")
 		# the row of a part of these pushes items above its own place, and there it is again with 1 word less
 		(def F pub blr_isPart ((F class) (dummy i r set)) wff #"E. i E. r (F = pr i r /\ ~ paLT i blc_op_fill)")
 		(def F pub blr_partRoom () class (number-text (* (+ (offset "blc_most-pushes") 3) (offset "blc_size_work"))))
 		(define near #"blt_isLow F \/ ~ paLT (pAdd A blf_blocks) (pAdd P blr_deepest)")
 		(def F pub blr_lispPlace ((A P F class)) wff
-			(str "((" near #") /\ (blr_isRecord F -> P = pAdd A blf_stack)) /\ (blr_isPart F -> ~ paLT (pAdd A blf_blocks) (pAdd P blr_partRoom))"))
+			(str "((" near #") /\ (blr_isRecord F -> P = mz)) /\ (blr_isPart F -> ~ paLT (pAdd A blf_blocks) (pAdd P blr_partRoom))"))
 		(define F (related F 'blr_lispPlaces '(A) 'blr_lispPlace))
-		(theorem F blr_recordFirst ((A F class) (hF "xSet F")) "blr_isRecord F -> blr_onlyFirst A (blr_lispPlaces A) F"
-			(named `(!! iald p (exp (Lmpd anl (Lsyl (Lsyl anr anl) ,(goes 'blr_lispPlacesIs V '(La1i hF) 'anr)))))))
+		(theorem F blr_highRecord ((I R class) (bound i r set) (hI "xSet I") (hR "xSet R") (h "~ paLT I blc_up")) "~ blt_isLow (pr I R)"
+			(named `(ax_mp tru (inotda (Lmpd (Lsyl (!! blr_lowOut i r) anr) (!! opsElim i (!! opsElim r (exp
+				(sylc absurd (La1i h) (mpbid ,(congr 'congr_paLT '(Lsyl anl (xInjD xSetS xSetS hI hR (opsSym anrl))) same) ,(on 'anr 'anr)))))))))))
+		(theorem F blr_recordFirst ((A I R class) (hI "xSet I") (hR "xSet R") (h "~ paLT I blc_up")) "blr_isRecord (pr I R) -> blr_onlyFirst (blr_lispPlaces A) (pr I R)"
+			(named `(iand (!! iald p (exp (Lmpd anl (Lsyl (Lsyl anr anl) ,(goes 'blr_lispPlacesIs V '(La1i (xSetP hI hR)) 'anr))))) (La1i (blr_highRecord hI hR h)))))
 		(theorem F blr_recordC ((F I R class) (f i r set)) #"f = F /\ (i = I /\ r = R) -> ((f = pr i r /\ (~ paLT i blc_op_program /\ paLT i blc_op_fill) -> blr_isRecord f) <-> (F = pr I R /\ (~ paLT I blc_op_program /\ paLT I blc_op_fill) -> blr_isRecord F))" (proof (by congr)))
 		(theorem F blr_recordSet ((f set) (bound i r set)) #"f = pr i r /\ (~ paLT i blc_op_program /\ paLT i blc_op_fill) -> blr_isRecord f" (named (ex '(i r) 'Lid)))
 		(theorem F blr_recordOf ((I R class) (bound f i r set) (hI "xSet I") (hR "xSet R")) #"~ paLT I blc_op_program /\ paLT I blc_op_fill -> blr_isRecord (pr I R)"
