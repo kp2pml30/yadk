@@ -22,6 +22,7 @@
 		(only (backend baseline proof takes) take-contract given-contract)
 		(only (backend baseline proof fetches) reg-parts reg-is as-parts)
 		(only (backend baseline proof links) name-at word-at)
+		(only (backend baseline proof bundles) bundled)
 		(only (backend baseline proof chains) via-way via-emission via-call passing returned has pool)
 		(only (backend baseline proof anychains) via-any)
 		(only (backend baseline proof rowchains) set-hyps item-proofs)
@@ -123,7 +124,7 @@
 				(append (reg-parts (next-reg st) 'U 'V) (append (reg-parts (fetched st) 'S 'T)
 					(cons (cons (list 'load 'A kept) (as-parts (next-reg st) (word-at st kept))) (with-item st (if own? (text-proofs st 'Qn "n") (text-proofs st 'Qa "a")))))))
 			(define (from-way i words next)
-				(if (and emit (= i 3)) (via-emission (way i) text-words (λ (in) (λ (to post) (emit to (next-reg in) (fetched in) (post 1)))) next) (via-way (way i) words next)))
+				(if (and emit (= i 3)) (via-emission (way i) text-words (λ (in) (λ (to post) (emit to (next-reg in) (fetched in) (post 1)))) (bundled next)) (via-way (way i) words (bundled next))))
 			(define (from-regs next) (if emit (passing (list #false (λ (st) (sym (reg-is (next-reg st)))) #false) next) next))
 			(define end
 				(from-way to-given (if own? (field-words fa fn) (field-words fa))
@@ -133,23 +134,23 @@
 				(from-way i (field-words fn)
 					(from-regs (via-call narrow-contract
 						(λ (st) (let ((n (sized-of st))) `(iand (iand ,(next-reg st) ,(fst n)) (Lsyl blr_widthUpTo (iand ,(snd n) ,(width-of st))))))
-						(returned (way to-given) end)))))
-			(define (behind-operand next) (returned (way 3) (if emit (passing (list #false (λ (st) (reg-is (fetched st)))) next) next)))
+						(bundled (returned (way to-given) end))))))
+			(define (behind-operand next) (bundled (returned (way 3) (if emit (passing (list #false (λ (st) (reg-is (fetched st)))) next) next))))
 			(define behind-move
-				(if trunc? (returned (way 2) (narrowed 2))
-					(returned (way 2) (via-way (way 2) (field-words fc)
+				(if trunc? (bundled (returned (way 2) (narrowed 2)))
+					(bundled (returned (way 2) (via-way (way 2) (field-words fc) (bundled
 						(if emit
 							(passing (list #false #false (λ (st) (sym (sxb-natv 1))))
 								(via-any fetch-few (λ (st) `(iand ,(named-left st (c-of st)) ,num1)) (behind-operand (if own? (narrowed 3) end))))
 							(passing (list #false #false #false (λ (st) (sym (sxb-natv (caddr spec)))))
 								(via-any alu-few (λ (st) `(iand (iand ,(named-left st (c-of st)) ,(next-reg st)) (La1i (ax_mp tru ,(cat "blr_aluOf" o)))))
-									(behind-operand (if own? (narrowed 3) end)))))))))
+									(behind-operand (if own? (narrowed 3) end)))))))))))
 			(define chain
 				(opened (cat "abl_op" o)
 					(via-way (way 0) start-words
-						(taking (way 1) (inner (cat "abl_toIs" o)
+						(bundled (taking (way 1) (inner (cat "abl_toIs" o)
 							(via-way (way 1) (field-words fb)
-								(via-any move-few (λ (st) `(iand ,(named-left st (b-of st)) ,(next-reg st))) behind-move)))))))
+								(bundled (via-any move-few (λ (st) `(iand ,(named-left st (b-of st)) ,(next-reg st))) behind-move)))))))))
 			(define most
 				(fold + 0 (append (map (λ (w) (apply way-steps w)) ways) (map (λ (c) (list-ref c 3)) (append (list take-contract move-few given-contract) (append (cond (emit (list fetch-few)) (alu? (list alu-few)) (else '())) (if own? (list narrow-contract) '())))))))
 			(define used 50)

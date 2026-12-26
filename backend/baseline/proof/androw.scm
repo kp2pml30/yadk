@@ -1,0 +1,15 @@
+# The row `and`, by alurows.scm
+(define-library (backend baseline proof androw)
+	(import (owl toplevel)
+		(core file)
+		(only (backend baseline proof alurows) add-alu)
+		(only (backend baseline proof bitwalks) and-row-ways)
+		(prefix (only (backend baseline proof alurows) F) backend/baseline/proof/alurows:)
+		(prefix (only (backend baseline proof bitwalks) F) backend/baseline/proof/bitwalks:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/androw"))
+		(import-unit F backend/baseline/proof/alurows:F)
+		(import-unit F backend/baseline/proof/bitwalks:F)
+		(define F (add-alu F "And" "and" and-row-ways))
+))

@@ -6,7 +6,8 @@
 #   (taking BACK NEXT)                     the call of `take`; BACK is the first way behind it. The places are `abl_left Sr` then, and the register is `abl_next Sr`
 #   (giving BACK NEW WIDTH AFTER SETS)     the call of `given`, `next` and the end: (NEW STATE) proves `blt_isName Cx`, (WIDTH STATE) that the width is a number below 256, AFTER is
 #                                          the theorem `bl_after Sr Cx OP = bl_take Sr Cx`, and SETS that the state and the widths behind it are sets
-#   (next-reg STATE)                       `abl_num (abl_next Sr)`, and (named-left STATE P) from P, that Y is a name, `blr_named (abl_left Sr) Y`
+#                                          IS and AFTER may also be procedures from the state to a proof
+#   (next-reg STATE)                      `abl_num (abl_next Sr)`, and (named-left STATE P) from P, that Y is a name, `blr_named (abl_left Sr) Y`
 (define-library (backend baseline proof letrows)
 	(import (owl toplevel)
 		(core file)
@@ -15,6 +16,7 @@
 		(only (bootstrap sx lib context) tr sym mp*)
 		(only (backend baseline proof relate) core-of)
 		(only (backend baseline proof links) name-at)
+		(only (backend baseline proof bundles) bundled)
 		(only (backend baseline proof chains) via-way via-turn returned retext replace requeue has)
 		(only (backend baseline proof anychains) relabel)
 		(only (backend baseline proof takes) take-contract given-contract)
@@ -80,13 +82,14 @@
 				`(iand (iand (iand ,nat (Lsyl (!! blr_homedIn a) (iand (Lsyl anr (Lsyl (bi1i abl_regsParts) anl)) ,nat))) ,(pth slot 'anr 'anr)) ,(pth slot 'anr 'anl 'anl 'anr))))
 
 		# --The steps
+		(define (proof-in is st) (if (procedure? is) (is st) `(La1i ,is)))
 		(define (opened is next)
-			(retext (λ (st) (tr `(La1i ,is) `(Lsyl abl_letIs ,(ok-of st))))
-				(requeue (λ (st) (fst (slot-of st))) next)))
+			(retext (λ (st) (tr (proof-in is st) `(Lsyl abl_letIs ,(ok-of st))))
+				(requeue (λ (st) (fst (slot-of st))) (bundled next))))
 		(define (inner is next) (retext (λ (st) `(La1i ,is)) next))
 		(define (taking back next)
 			(via-turn take-contract (λ (st) `(Lsyl (!! blr_takePre ,(name-at st 0)) ,(fst (regs-of st))))
-				(relabel (λ (st) `(Lsyl (!! blr_labelsLeft ,(name-at st 0)) (iand ,(ok-of st) ,(snd (regs-of st))))) (returned back next))))
+				(relabel (λ (st) `(Lsyl (!! blr_labelsLeft ,(name-at st 0)) (iand ,(ok-of st) ,(snd (regs-of st))))) (bundled (returned back next)))))
 		(theorem F blr_behindC ((S T Ls Nb class))
 			(let ((of (λ (s) (str #"((abl_regsOk " s #" /\ natv (list_len (sx_arg2 " s #")) = Tb0 (Tb0 (Tb1 u1))) /\ blr_labels (sx_arg1 " s ") Ls Nb)"))))
 				(str "S = T -> (" (of "S") " <-> " (of "T") ")")) (proof (by congr)))
@@ -94,13 +97,13 @@
 		(theorem F blr_thenTo ((J Vf M A B C O S G H W Z F Ls Ad Nb Kw T D I Qn Rn E P L R N X class) (b set))
 			#"blr_then J Vf M A B C O S G H W Z F Ls Ad Nb Kw T D I Qn Rn E P L R N b /\ T = X -> T = X" 'anr)
 		(define (giving back new width after sets)
-			(let ((after (λ (st) `(Lsyl blr_thenTo (iand ,(has st 'then) (La1i ,after))))))
+			(let ((after (λ (st) `(Lsyl blr_thenTo (iand ,(has st 'then) ,(proof-in after st))))))
 				(via-turn given-contract
 					(λ (st) (let ((slot (snd (slot-of st)))) `(iand (iand (iand ,(new st) ,(width st)) ,(snd slot)) ,(fst slot))))
-					(returned back (via-way back (λ (st) '())
+					(bundled (returned back (via-way back (λ (st) '())
 						(replace 'places (λ (st) (sym (tr `(Lsyl sxx_arg1Eq ,(after st)) `(Lsyl abl_takeIs ,(ok-of st)))))
 							(requeue (λ (st) (sym (tr `(Lsyl sxx_arg2Eq ,(after st)) `(Lsyl blr_takeQueue ,(ok-of st)))))
-								(ended (finish-row (append sets '(hJ))
+								(bundled (ended (finish-row (append sets '(hJ))
 									(λ (st) `(mpbird (Lsyl blr_behindC ,(after st))
-										(Lsyl (!! blr_takeRegs ,(name-at st 0)) (iand (iand ,(fst (regs-of st)) ,(fst (new st))) ,(snd (regs-of st)))))))))))))))
+										(Lsyl (!! blr_takeRegs ,(name-at st 0)) (iand (iand ,(fst (regs-of st)) ,(fst (new st))) ,(snd (regs-of st)))))))))))))))))
 ))
