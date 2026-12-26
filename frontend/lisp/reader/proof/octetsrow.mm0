@@ -1,0 +1,7 @@
+import "octetnodes.mm0";
+import "stringrow.mm0";
+--| The pairs of an index in the `F` octets `Z` and the place of its node
+def lrc_places (M B Q E Z F: class) (.i .x: set): class = $ relationClass i x (lrc_rest M B Q E Z F i x) $;
+--| `count-octets` goes well in `K` steps from the index `I` on. `H` is above the nodes of the `E` octets `Z`, and `V` is the first one
+def lrc_counts (P L R M O A Q H Y T V Z E I K: class) (b: set) (.x: set): wff = $
+  A. x (lrc_rest M (lrc_nodes A Q) (lrn_leafs Y T) H Z E I x -> blp_ok P L R bln_count_octets O (sxd_from1 (cgr_w x (cgr_w I (cgr_w A (cgr_w V mz))))) b K) $;

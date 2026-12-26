@@ -1,7 +1,7 @@
 # A loop that counts up to E, in T steps for each turn and N behind it. `(climb F TAG WORDS T THEN GIVEN NATS TURN . HYPS)` has the theorem
 #   TAG: GIVEN /\ THEN E N -> THEN mz (T * E + N)
 # THEN is a procedure from the texts of a count I and of steps K: from every state of the turn I, all goes well in K steps. WORDS are the classes in it and
-# in GIVEN, with E and N, which only GIVEN speaks of; NATS proves `pNat E /\ pNat N` from GIVEN. TURN is the proof, with the classes I and K behind WORDS, of
+# in GIVEN, with E and N, and N is only in GIVEN; NATS proves `pNat E /\ pNat N` from GIVEN. TURN is the proof, with the classes I and K behind WORDS, of
 #   (GIVEN /\ ((pNat I /\ paLT I E) /\ pNat K)) /\ THEN (pAdd u1 I) K -> THEN I (pAdd T K)
 # HYPS are the hypotheses that it needs
 (define-library (frontend lisp reader proof climbs)
@@ -27,10 +27,16 @@
 			(define (vars . more) (append words (append more '(class))))
 			(define behind (str "(" given #" /\ " (then "E" "N") ")"))
 			(define (at i k) (str "(pNat " i #" /\ pAdd " i " " k " = E)"))
+			(define spoken
+				(let loop ((cs (string->list (then "I" "K"))) (word '()) (all '()))
+					(cond
+						((null? cs) (cons (list->string (reverse word)) all)) ((mem eq? '(#\space #\( #\) #\newline) (car cs)) (loop (cdr cs) '() (cons (list->string (reverse word)) all)))
+						(else (loop (cdr cs) (cons (car cs) word) all)))))
+			(define (in-then? v) (mem equal? spoken (symbol->string v)))
 			(let* ((F (add-def F (cat "All") (list (vars 'K) '(b set) '(dummy i set)) 'wff (str "A. i (" (at "i" "K") " -> " (then "i" (steps "K")) ")")))
 					(F (add-def F (cat "Goes") (list (vars 'K) '(b set)) 'wff (str behind " -> " (all "K"))))
 					(F (add-theorem F (cat "GoesC") (list (vars 'K 'K1) '(b set)) (str "K = K1 -> (" (goes "K") " <-> " (goes "K1") ")") '(:steps (by congr))))
-					(F (add-theorem F (cat "ThenC") (list (filter (λ (v) (not (eq? v 'N))) (vars 'I 'I1 'K 'K1)) '(b set)) (str #"I = I1 /\ K = K1 -> (" (then "I" "K") " <-> " (then "I1" "K1") ")") '(:steps (by congr))))
+					(F (add-theorem F (cat "ThenC") (list (append (filter in-then? words) '(I I1 K K1 class)) '(b set)) (str #"I = I1 /\ K = K1 -> (" (then "I" "K") " <-> " (then "I1" "K1") ")") '(:steps (by congr))))
 					(F (add-theorem F (cat "At1") (list (vars 'K) '(b set) '(bound i set)) (str (all "K") " -> (" (at "i" "K") " -> " (then "i" (steps "K")) ")") (named '(!! eal i))))
 					(F (lifted F (cat "At") (append words '(K)) '((b set)) `((i I ,(on 'anr 'anl)))
 							(λ (i) (str (all "K") #" /\ " (at i "K") " -> " (then i (steps "K")))) `(imp (!! ,(cat "At1") i))))
