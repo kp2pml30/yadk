@@ -2,12 +2,14 @@ import "typed.mm0";
 import "bodied.mm0";
 --| The blocks that `D` has with 0
 def ble_those (D: class) (.b .w: set): class = $ relationClass b w (pr b mz e. D /\ w = mz) $;
---| For each state, and wherever it begins with room below `L`, there is code for the blocks `X`, which are the items from `R` to `Y` and the instructions `T` to
---| `M` of the program. Labels can be changed on the blocks `D` alone, so that it has the addresses
-def ble_row (Z Rr En L D R X Y T M: class) (.s .g .h .a .j .l: set): wff = $ A. s A. g A. h A. a (
-  (pNat a /\ ~ paLT (pAdd L (pMul (Tb1 (Tb1 (Tb1 u10))) T)) (pAdd a (pMul (Tb1 (Tb1 (Tb1 u10))) M))) ->
-  E. j ((pNat j /\ ~ paLT (pAdd a (pMul (Tb1 (Tb1 (Tb1 u10))) M)) (pAdd j (pMul (Tb1 (Tb1 (Tb1 u10))) T))) /\
-    bly_laid (ble_those D) l (bly_code l Z Rr En (blt_is u1 s g h R a X Y j) a j))) $;
+--| The code for the blocks `X`, which are the items from `R` to `Y` and the instructions `T` to `M` of the program, goes from `A` to `J`. Labels can be changed
+--| on the blocks `D` alone, so that it has the addresses
+def ble_rowing (Z Rr En D R X Y T M S G H A J: class) (.l: set): wff = $
+  (pNat J /\ ~ paLT (pAdd A (pMul (Tb1 (Tb1 (Tb1 u10))) M)) (pAdd J (pMul (Tb1 (Tb1 (Tb1 u10))) T))) /\
+  bly_laid (ble_those D) l (bly_code l Z Rr En (blt_is u1 S G H R A X Y J) A J) $;
+--| It is there for each state, and wherever it begins with room below `L`
+def ble_row (Z Rr En L D R X Y T M: class) (.s .g .h .a .j: set): wff = $ A. s A. g A. h A. a (
+  (pNat a /\ ~ paLT (pAdd L (pMul (Tb1 (Tb1 (Tb1 u10))) T)) (pAdd a (pMul (Tb1 (Tb1 (Tb1 u10))) M))) -> E. j ble_rowing Z Rr En D R X Y T M s g h a j) $;
 --| From the octet `P`, before which there are `T` instructions, to the cursor `V` there are the blocks `D`
 def ble_rows (Z Rr En Fs L D V P T: class) (.q .m .y .r .x: set): wff = $ E. q E. m ((V = blv_at q m /\ (pNat q /\ pNat m)) /\
   A. y (pr q y e. Fs -> E. r E. x ((pr P r e. Fs /\ ~ paLT m T) /\ ble_row Z Rr En L D r x y T m))) $;
