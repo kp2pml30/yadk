@@ -1,0 +1,9 @@
+import "measured.mm0";
+--| Whether 2 numbers of `N` digits are equal, from the block `same-digits`: at most 32 N + 26 steps, and no octets
+theorem lz_samePaid (P N G: class):
+  $ (lz_hasRuntime P /\ ((pNat N /\ paLT N u8000000) /\ ~ N = mz)) /\ skv_is G (Tb1 u1) (pr (yb_bv u40) N) ->
+    skc_run P lz_halted (pMul u20 N) (Tb0 (Tb1 (Tb0 (Tb1 u1)))) mz G lzb_79 $;
+--| Whether a number of `N` digits is below another, from the block `below`: at most 32 N + 28 steps, and no octets
+theorem lz_belowPaid (P N G: class):
+  $ (lz_hasRuntime P /\ (pNat N /\ paLT N u100000000)) /\ skv_is G u2 (pr (yb_bv u40) N) ->
+    skc_run P lz_halted (pMul u20 N) (Tb0 (Tb0 (Tb1 (Tb1 u1)))) mz G lzb_82 $;

@@ -10,7 +10,7 @@
 		(only (frontend lisp lower proof lets) lit equal64 below shl here-at)
 		(only (frontend lisp lower proof charged) start pay value known-let test-on argument name-is numeral body-of same-cost go-on not-below new-object leaves depth env-of vals-of with root)
 		(prefix (only (frontend lisp lower proof charged) F) frontend/lisp/lower/proof/charged:))
-	(export F)
+	(export F counted loop-in frame-of runs is parts part known-of envs-of enter at-end not-end again name-of at-root deeper times plus pays nat0 nat-k nat-more all-names)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/measured"))
 		(import-unit F frontend/lisp/lower/proof/charged:F)
@@ -74,12 +74,14 @@
 
 		# The premise: N digits, 1 or more, of which a round counts I up, with K rounds left. N is at the name N-AT, and MORE may be known
 		(define (is g n x) (str "skv_is " g " " (numeral n) " (pr (yb_bv u40) " x ")"))
-		(define frame #"((lz_hasRuntime P /\ (pNat W /\ ~ paLT W u8)) /\ ((pNat N /\ paLT N u8000000) /\ ~ N = mz))")
+		(define (frame-of floor) (str #"((lz_hasRuntime P /\ (pNat W /\ ~ paLT W " floor #")) /\ ((pNat N /\ paLT N u8000000) /\ ~ N = mz))"))
+		(define frame (frame-of "u8"))
 		(define (runs block budget j w g) (str "skc_run P lz_halted (pMul u20 " budget ") " (numeral j) " " w " " g " lzb_" (number->string block)))
-		(define (loop-text block tail j n-at more)
+		(define (loop-in frame block tail j n-at more)
 			(λ (k g i)
 				(let ((group (str "((pNat " i #" /\ pAdd " i " " k #" = N) /\ (" (is g 1 i) #" /\ " (is g n-at "N") "))")))
 					(str frame #" /\ " (if more (str "(" group #" /\ " (more g i) ")") group) " -> " (runs block (str "(pAdd " k " " tail ")") j "W" g)))))
+		(define (loop-text block tail j n-at more) (loop-in frame block tail j n-at more))
 		# The proofs of its parts, for the premise at PATH and with MORE or not; ROUNDS proves the number of rounds a natural
 		(define (parts path more? rounds)
 			(let* ((of (λ p (apply at-root (append path p)))) (group (λ p (apply of (append (if more? '(anr anl) '(anr)) p)))) (i (group 'anl 'anl)) (sum (group 'anl 'anr)) (low (of 'anl 'anr 'anl 'anr)))
@@ -266,4 +268,23 @@
 				(body-of 85) 104)))
 		(theorem F lmcSumShort1 ((P W N M L G class)) (str "(" given #") /\ paLT N M -> " (sum-runs 104)) (with-dummies ,(names-of (length all-names)) '(lmcSumShort)))
 		(theorem F pub lz_sumPaid ((P W N M L G class)) (str given " -> " (sum-runs 104)) (split '(La1i em) 'lmcSumShort1 'lmcSumLong))
+
+		# -- `strings` with the numbers of `+` and of `-`
+
+		(define (op-given op) (str "(" (sum-given "L") #" /\ ((pNat L /\ paLT L u8000000) /\ (((pNat N /\ ~ N = mz) /\ (pNat M /\ ~ M = mz)) /\ (~ paLT L N /\ ~ paLT L M)))) /\ (" (is "G" 1 (numeral op)) #" /\ (" (is "G" 3 "N") #" /\ " (is "G" 6 "M") "))"))
+		(define (op-text op) (str (op-given op) " -> skc_run P lz_halted " (whole 116) " W G lzb_84"))
+		(define (known-test test op bit a b case) (list test (known-let (op bit (lit a) (lit b) (λ (_) `(La1i ,case))) (value #f '() bit))))
+		(define (from-strings op tests)
+			(let ((of at-root))
+				(pay (start (of 'anl 'anl 'anl) (list (here-at 1 (of 'anr 'anl)) (here-at 3 (of 'anr 'anr 'anl)) (here-at 6 (of 'anr 'anr 'anr))) '()
+						(cons (known-test 11 below 0 27 op (not-below 27 op)) tests)
+						(leaves (list 85 (λ (st xs j)
+							(let* ((d (depth st)) (whole `(sylc pMulNat (La1i ,(bkM-nat 96)) ,((of 'anl 'anr 'anl 'anl) d))))
+								(go-on whole ((of 'anl 'anl 'anr 'anl) d) 104 (same-cost whole j 104)
+									`(Lsyl lz_sumPaid (iand ,((of 'anl) d) (iand ,(name-is st xs 2) ,(name-is st xs 5))))))))))
+					(body-of 84) 116)))
+		(define F (add-theorem F 'lmcPlus `((P W N M L G class) (bound ,@all-names set)) (op-text 6) (from-strings 6 (list (known-test 13 equal64 1 6 6 'mEqId)))))
+		(define F (add-theorem F 'lmcMinus `((P W N M L G class) (bound ,@all-names set)) (op-text 7) (from-strings 7 (list (known-test 13 equal64 0 7 6 (ne 7 6)) (known-test 15 equal64 1 7 7 'mEqId)))))
+		(theorem F pub lz_plusPaid ((P W N M L G class)) (op-text 6) (with-dummies ,(names-of (length all-names)) '(lmcPlus)))
+		(theorem F pub lz_minusPaid ((P W N M L G class)) (op-text 7) (with-dummies ,(names-of (length all-names)) '(lmcMinus)))
 ))
