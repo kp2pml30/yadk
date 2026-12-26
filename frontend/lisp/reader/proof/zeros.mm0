@@ -1,0 +1,12 @@
+import "copydown.mm0";
+import "writeways.mm0";
+--| `N` is `M` but for `K` words from `P` on, which are 0
+def lrl_zeroed (M N P K: class) (.i: set): wff = $ blm_same (blm_span P (pAdd P (pMul u8 K))) M N /\
+  A. i ((pNat i /\ paLT i K) -> mem_raw_loadRel N (pAdd P (pMul u8 i)) u8 mz) $;
+--| What the loop of `write-record` needs in `M`: the record at `D` with room for `E` words behind it. From `W` on all goes well if these are 0
+def lrl_zeroing (P L R M A D E W N: class) (b: set) (.m: set): wff = $
+  ((lrw_ready P L M A N /\ blm_area M D (pAdd u40 (pMul u8 E))) /\ (((pNat E /\ paLT E u100000000) /\ ~ paLT D (pAdd A blc_size_reader)) /\
+    mem_raw_loadRel M (pAdd A blf_reader_put_frame) u8 W)) /\
+  A. m (lrl_zeroed M m (pAdd D u40) E -> blp_leads P L R W m (sxd_from1 (cgr_w A (cgr_w D mz))) b N) $;
+theorem lrl_zeros (P L R M A D E W N: class) (b: set) (hM: $ xSet M $) (hA: $ xSet A $) (hD: $ xSet D $) (hW: $ xSet W $): $ lrl_zeroing P L R M A D E W N b ->
+  blp_ok P L R bln_write_record_no_words_26 M (sxd_from1 (cgr_w mz (cgr_w A (cgr_w E (cgr_w D mz))))) b (pAdd (pMul (Tb1 (Tb1 u2)) E) (pAdd (Tb0 (Tb1 u2)) N)) $;

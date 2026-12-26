@@ -65,7 +65,7 @@
 			`(Lsyl lrlWorkNowhere (Lmpd (La1i (ax_mp tru lrl_fillsNone)) (!! opsUse m1 (La1i hM) (!! opsUse c1 (La1i (ax_mp tru lrlNumbersSet)) (!! opsUse l1 (La1i hL)
 				(mpbid (Lsyl lrl_pendingC (iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3)))) (Lsyl lrl_pendingUse ,(up 3)))))))))
 		(theorem F lrlAroundNowhere ((M L class) (w p l o d set) (H wff) (hM "xSet M") (hL "xSet L")) "lrl_around M L p mz w mz mz mz l o d -> H"
-			(open 'Lid (list '(e1) (cases* (fst 'anr)
+			(open 'Lid (list '(e1) (cases* (fst (fst 'anr))
 				(open 'anr (list '(g1 k1) `(Lsyl (lrlPendingNowhere hM hL) ,(snd 'anr))))
 				`(Lsyl lrlWorkedNowhere (Lsyl (lrlDoneClasses hM (ax_mp tru lrlNumbersSet) hL) ,(snd 'anr)))))))
 		(theorem F pub lrl_nowhere ((M L R S class) (w g p l o d set) (H wff) (hM "xSet M") (hL "xSet L") (hR "xSet R")) "lrl_outer M L (pr R S) p mz w g mz mz mz l o d -> H"

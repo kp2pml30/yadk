@@ -35,7 +35,7 @@
 		(def F lrc_rows ((M L A class)) wff
 			(flat (all-of (zip (λ (i b) (str "lrc_row M L A " i " bln_row_" (mm0-name b))) numbers rows))))
 		(def F lrc_ready ((P L M A Q N class) (dummy z set)) wff
-			#"((((yb_layout P L /\ blb_has P) /\ pNat N) /\ (pNat Q /\ paLT Q u10000000)) /\ lrc_rows M L A) /\ E. z (lrc_ends M A Q z /\ lrc_room M A z)")
+			#"((((yb_layout P L /\ blb_has P) /\ pNat N) /\ (pNat Q /\ paLT Q blc_most_text)) /\ lrc_rows M L A) /\ E. z (lrc_ends M A Q z /\ lrc_room M A z)")
 
 		# -- What stays as it is: the starts and ends of the parts, and the text, which lies apart from the arena
 		(def F lrc_fields ((M A Q class)) wff

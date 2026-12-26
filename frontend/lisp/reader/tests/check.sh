@@ -4,6 +4,8 @@
 # Usage: check.sh [YA-ELAB [COUNT [SEED]]]
 set -euo pipefail
 lisp=${1:-ya-elab} count=${2:-60} seed=${3:-1}
+# how many of the texts by hand are taken, and how many aren't
+expected="40 140"
 cd "$(dirname "$0")/../../../.."
 dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
@@ -152,7 +154,7 @@ limits() {
 	done
 	# octets, a program with blanks behind it, without a file of this size
 	blanks() { cat "$dir/runtime"; printf '(define main car)'; head -c $(($1 - 17)) /dev/zero | tr '\0' ' '; }
-	most=$((2 ** 28 - 1))
+	most=$((2 ** 27 - 1))
 	local got=0
 	blanks "$most" | limited "$dir/reader" >"$w/out" 2>"$w/err" || got=$?
 	((got == 0)) || fail "$most octets: exit $got: $(<"$w/err")"
@@ -213,9 +215,12 @@ pids=($!)
 texts taken "$dir/taken" "$((count * 50))" "$seed" >"$dir/taken.count" &
 pids+=($!)
 all_of "${pids[@]}"
-programs=$(<"$dir/programs.count") all=$(<"$dir/taken.count")
+programs=$(<"$dir/programs.count")
+read -r all by_hand <"$dir/taken.count"
 files=("$dir"/taken/*)
 ((${#files[@]} == all)) || fail "${#files[@]} of $all texts are there"
+# a text by hand that changes sides is seen here
+[[ $by_hand == "$expected" ]] || fail "$by_hand texts by hand are taken and refused, not $expected"
 
 pids=()
 # COMMAND ...: as a part of its own
@@ -236,4 +241,4 @@ cat "$dir"/part*/tight >"$dir/tight"
 for part in "${shares[@]}" same; do grep -qx "$part" "$dir/tight" || fail "no text that shows a tight arena: $part"; done
 yes=("$dir"/taken/*.yes)
 echo "reader: $programs programs do the same by 2 ways each, $(grep -cvx same "$dir/tight") of $(wc -l <"$dir/tight") times a tight arena is full;" \
-	"${#yes[@]} of $all texts taken; $(cat "$dir"/part*/heads | wc -l) heads and $(cat "$dir"/part*/shapes | wc -l) shapes: OK"
+	"${#yes[@]} of $all texts taken, $((all - ${#yes[@]})) refused, by hand ${expected/ / and }; $(cat "$dir"/part*/heads | wc -l) heads and $(cat "$dir"/part*/shapes | wc -l) shapes: OK"

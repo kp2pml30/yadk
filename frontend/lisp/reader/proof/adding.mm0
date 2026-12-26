@@ -1,0 +1,18 @@
+import "nested.mm0";
+import "../../../../backend/amd64-baseline/proof/regop.mm0";
+--| The octets from `A` on have the block at work, up to `U` in `M` and to `V` in `N`, which has `D` more instructions. With the parts `C` and the body `J`
+--| there it has the parts `K` and the body `I` here, wherever it begins and whatever holes it has
+def lrl_workStep (M N L A U C J V D K I: class) (.w .h .v .n .e: set): wff = $ A. w A. h A. v A. n A. e (
+  (((pNat w /\ ~ paLT w A) /\ (~ paLT U w /\ pNat e)) /\ (lrl_begun M L w U h v n J C e /\ lrl_under h U)) -> lrl_begun N L w V h v n I K (pAdd e D)) $;
+--| At `U` in `N` is the op `X` for the name `F`, up to `V`, wherever the count of instructions stands
+def lrl_opAt (N L F U X V D: class) (.t: set): wff = $ A. t (pNat t -> blv_lispOp N lrl_numbers L F (blv_at U t) X (blv_at V (pAdd t D))) $;
+--| and the record of a branch by `X`
+def lrl_branchAt (N U X V: class) (.t: set): wff = $ A. t (pNat t ->
+  blv_record N (blv_at U t) (blv_put (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz X mz mz mz) mz (blv_at V (pAdd t u1))) $;
+--| Nothing new, 1 op more, and a branch
+theorem lrl_stepStay (M N L A U C J: class): $ lrl_but M N A U mz /\ (pNat A /\ pNat U) -> lrl_workStep M N L A U C J U mz C J $;
+theorem lrl_stepOp (M N L A U J X V D Z: class) (f p: set) (hJ: $ xSet J $) (hX: $ xSet X $):
+  $ ((lrl_but M N A U mz /\ (pNat A /\ pNat U)) /\ ((pNat Z /\ pNat D) /\ V = pAdd U Z)) /\ (lrl_opAt N L f U X V D /\ pNat f) ->
+    lrl_workStep M N L A U (pr f p) J V D (pr (ms f) p) (lra_let f X J) $;
+theorem lrl_stepOne (M N L A U J X V: class) (f p: set) (hJ: $ xSet J $) (hX: $ xSet X $):
+  $ ((lrl_but M N A U mz /\ (pNat A /\ pNat U)) /\ V = pAdd U u40) /\ lrl_branchAt N U X V -> lrl_workStep M N L A U (pr f p) J V u1 (pr f (pr f p)) (lra_one X J) $;

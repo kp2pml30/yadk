@@ -40,7 +40,7 @@
 ("blc_do-element" . 12) ("blc_do-pair" . 13) ("blc_do-fill" . 14) ("blc_no-runtime" . 32) ("blc_bad-octet" . 33) ("blc_bad-word" . 34)
 ("blc_too-large" . 35) ("blc_unmatched" . 36) ("blc_bad-shape" . 37) ("blc_bad-binding" . 38) ("blc_unbound" . 39) ("blc_beyond" . 40)
 ("blc_no-room" . 41) ("blc_most-listed" . 400) ("blc_most-blocks" . 250000) ("blc_most-instructions" . 2000000) ("blc_most-outwards" .
-400) ("blc_many-names" . 64) ("blc_most-runtime" . 4294967296) ("blc_most-text" . 268435456) ("blc_a-line" . 0) ("blc_a-space" . 1)
+400) ("blc_many-names" . 64) ("blc_most-runtime" . 4294967296) ("blc_most-text" . 134217728) ("blc_a-line" . 0) ("blc_a-space" . 1)
 ("blc_an-open" . 2) ("blc_a-close" . 3) ("blc_a-digit" . 4) ("blc_a-sign" . 5) ("blc_an-inner" . 6) ("blc_a-hash" . 7) ("blc_a-quote" . 8)
 ("blc_a-dot" . 9) ("blc_a-double" . 10) ("blc_a-bad" . 11) ("blc_pair-kind" . 1) ("blc_typed-kind" . 7) ("blc_nil-slot" . 1)
 ("blc_nil-word" . 5) ("blc_false-word" . 13) ("blc_true-word" . 21) ("blc_size_header" . 64) ("blf_header_version" . 0)
@@ -4388,17 +4388,17 @@
   14 8)) (oLet 16 (oB (bConst 64 250000)) (oLet 17 (oB (bLtu 15 16)) (oBranch 17 (oLet 18 (oB (bConst 64 4294967296)) (oLet 19 (oB (bLtu 5
   18)) (oJump 449 (19 1 2 5)))) (oLet 18 (oB (bConst 1 0)) (oJump 449 (18 1 2 5))))))))) (oLet 13 (oB (bConst 1 0)) (oJump 450 (13 1 2
   5)))))))) (oLet 9 (oB (bConst 1 0)) (oJump 451 (9 1 2 5)))))))))))
-("input-is-there+100" 449 ((oBv 1) (oBv 64) (oBv 64) (oBv 64)) (oJump 450 (1 2 3 4)))
-("input-is-there+93" 450 ((oBv 1) (oBv 64) (oBv 64) (oBv 64)) (oJump 451 (1 2 3 4)))
-("input-is-there+87" 451 ((oBv 1) (oBv 64) (oBv 64) (oBv 64)) (oBranch 1 (oLet 5 (oB (bConst 64 64)) (oLet 6 (oB (bAdd 64 5 4)) (oLet 7
+("input-is-there+96" 449 ((oBv 1) (oBv 64) (oBv 64) (oBv 64)) (oJump 450 (1 2 3 4)))
+("input-is-there+89" 450 ((oBv 1) (oBv 64) (oBv 64) (oBv 64)) (oJump 451 (1 2 3 4)))
+("input-is-there+83" 451 ((oBv 1) (oBv 64) (oBv 64) (oBv 64)) (oBranch 1 (oLet 5 (oB (bConst 64 64)) (oLet 6 (oB (bAdd 64 5 4)) (oLet 7
   (oB (bLtu 3 6)) (oLet 8 (oB (bConst 1 0)) (oLet 9 (oB (bEq 7 8)) (oJump 452 (9 2 3 4))))))) (oLet 5 (oB (bConst 1 0)) (oJump 452 (5 2 3
   4)))))
-("input-is-there+80" 452 ((oBv 1) (oBv 64) (oBv 64) (oBv 64)) (oBranch 1 (oLet 5 (oB (bTrunc 3 4)) (oLet 6 (oB (bZext 64 5)) (oLet 7 (oB
+("input-is-there+76" 452 ((oBv 1) (oBv 64) (oBv 64) (oBv 64)) (oBranch 1 (oLet 5 (oB (bTrunc 3 4)) (oLet 6 (oB (bZext 64 5)) (oLet 7 (oB
   (bConst 64 0)) (oLet 8 (oB (bEq 6 7)) (oJump 453 (8 2 3 4)))))) (oLet 5 (oB (bConst 1 0)) (oJump 453 (5 2 3 4)))))
-("input-is-there+74" 453 ((oBv 1) (oBv 64) (oBv 64) (oBv 64)) (oLet 5 (oB (bConst 64 64)) (oLet 6 (oB (bAdd 64 5 4)) (oLet 7 (oB (bSub 64
-  3 6)) (oBranch 1 (oLet 8 (oB (bConst 64 268435456)) (oLet 9 (oB (bLtu 7 8)) (oJump 454 (9 2 3 4 1 7)))) (oLet 8 (oB (bConst 1 0)) (oJump
+("input-is-there+70" 453 ((oBv 1) (oBv 64) (oBv 64) (oBv 64)) (oLet 5 (oB (bConst 64 64)) (oLet 6 (oB (bAdd 64 5 4)) (oLet 7 (oB (bSub 64
+  3 6)) (oBranch 1 (oLet 8 (oB (bConst 64 134217728)) (oLet 9 (oB (bLtu 7 8)) (oJump 454 (9 2 3 4 1 7)))) (oLet 8 (oB (bConst 1 0)) (oJump
   454 (8 2 3 4 1 7))))))))
-("input-is-there+70" 454 ((oBv 1) (oBv 64) (oBv 64) (oBv 64) (oBv 1) (oBv 64)) (oLet 7 (oB (bConst 64 32)) (oLet 8 (oB (bConst 64 64))
+("input-is-there+66" 454 ((oBv 1) (oBv 64) (oBv 64) (oBv 64) (oBv 1) (oBv 64)) (oLet 7 (oB (bConst 64 32)) (oLet 8 (oB (bConst 64 64))
   (oBranch 1 (oLet 9 (oB (bMul 64 6 8)) (oLet 10 (oB (bAdd 64 9 8)) (oLet 11 (oB (bConst 64 6064)) (oLet 12 (oB (bAdd 64 11 10)) (oLet 13
   (oB (bConst 64 160)) (oLet 14 (oB (bMul 64 6 13)) (oLet 15 (oB (bConst 64 58280)) (oLet 16 (oB (bAdd 64 14 15)) (oLet 17 (oB (bAdd 64 12
   16)) (oLet 18 (oB (bConst 64 16)) (oLet 19 (oB (bMul 64 6 18)) (oLet 20 (oB (bConst 64 1888)) (oLet 21 (oB (bAdd 64 19 20)) (oLet 22 (oB
@@ -4408,14 +4408,13 @@
   6196)) (oLet 36 (oB (bMul 64 6 35)) (oLet 37 (oB (bConst 64 26112)) (oLet 38 (oB (bAdd 64 36 37)) (oLet 39 (oB (bConst 64 128000000))
   (oLet 40 (oB (bLtu 38 39)) (oBranch 40 (oLet 41 (oB (bMul 64 6 35)) (oLet 42 (oB (bAdd 64 41 37)) (oJump 455 (42 2 3 4 5 6 1 34))))
   (oJump 455 (39 2 3 4 5 6 1 34))))))))))))))))))))))))))))))))))) (oLet 9 (oB (bConst 64 6064)) (oJump 456 (9 2 3 4 5 1)))))))
-("input-is-there+66" 455 ((oBv 64) (oBv 64) (oBv 64) (oBv 64) (oBv 1) (oBv 64) (oBv 1) (oBv 64)) (oLet 9 (oB (bConst 64 128)) (oLet 10 (oB
+("input-is-there+62" 455 ((oBv 64) (oBv 64) (oBv 64) (oBv 64) (oBv 1) (oBv 64) (oBv 1) (oBv 64)) (oLet 9 (oB (bConst 64 128)) (oLet 10 (oB
   (bConst 64 2432)) (oLet 11 (oB (bConst 64 26112)) (oLet 12 (oB (bMul 64 6 9)) (oLet 13 (oB (bAdd 64 12 10)) (oLet 14 (oB (bAdd 64 1 13))
   (oLet 15 (oB (bAdd 64 14 4)) (oLet 16 (oB (bAdd 64 15 11)) (oLet 17 (oB (bAdd 64 8 16)) (oJump 456 (17 2 3 4 5 7))))))))))))
-("input-is-there+26" 456 ((oBv 64) (oBv 64) (oBv 64) (oBv 64) (oBv 1) (oBv 1)) (oLet 7 (oB (bConst 64 32)) (oLet 8 (oB (bMmap 1)) (oLet 9
-  (oB (bConst 64 9223372036854775808)) (oLet 10 (oB (bLtu 8 9)) (oBranch 10 (oDo (oB (bStore 8 8 2)) (oLet 11 (oB (bConst 64 56)) (oLet 12
-  (oB (bAdd 64 8 11)) (oDo (oB (bStore 12 8 2)) (oBranch 6 (oJump 514 (8 2 3 4)) (oBranch 5 (oLet 13 (oB (bConst 64 40)) (oJump 457 (13
-  8))) (oJump 457 (7 8)))))))) (oLet 11 (oB (bConst 64 2)) (oExit 11))))))))
-("input-is-there+23" 457 ((oBv 64) (oBv 64)) (oJump 458 (2 1)))
+("input-is-there+22" 456 ((oBv 64) (oBv 64) (oBv 64) (oBv 64) (oBv 1) (oBv 1)) (oLet 7 (oB (bConst 64 32)) (oLet 8 (oB (bMmap 1)) (oLet 9
+  (oB (bConst 64 9223372036854775808)) (oLet 10 (oB (bLtu 8 9)) (oBranch 10 (oBranch 6 (oJump 514 (8 2 3 4)) (oBranch 5 (oLet 11 (oB
+  (bConst 64 40)) (oJump 457 (11 8))) (oJump 457 (7 8)))) (oLet 11 (oB (bConst 64 2)) (oExit 11))))))))
+("input-is-there+19" 457 ((oBv 64) (oBv 64)) (oJump 458 (2 1)))
 ("unreadable" 458 ((oBv 64) (oBv 64)) (oLet 3 (oB (bConst 64 2752)) (oLet 4 (oB (bAdd 64 1 3)) (oLet 5 (oB (bConst 64 0)) (oLet 6 (oB
   (bConst 64 56)) (oLet 7 (oB (bAdd 64 1 6)) (oLet 8 (oB (bLoad 7 8)) (oLet 9 (oB (bLoad 1 8)) (oLet 10 (oB (bSub 64 8 9)) (oLet 11 (oB
   (bShl 64 8 10)) (oLet 12 (oB (bAdd 64 11 2)) (oJump 459 (5 12 4)))))))))))))

@@ -3,7 +3,7 @@
 
 (define most-runtime (<< 1 32))
 # so the number of a symbol fits a small word
-(define most-text (<< 1 28))
+(define most-text (<< 1 27))
 (macro (linux-did c) (unless c (linux_amd64_exit 2)))
 # Linux gives -4095 to -1 for an error
 (macro (did-work x) (linux-did (< x (<< 1 63))))
@@ -20,8 +20,7 @@
 	(let room (if is-short (needed-of octets runtime) (size reader)))
 	(let R (linux_amd64_mmap room))
 	(did-work R)
-	(now! text input)
-	(now! begun input)
+	# R is all zeros, so the place is 0
 	(needs is-short (if is-right beyond no-runtime))
 	(jump read-text (R input n runtime)))
 # 16 hexadecimal digits to stderr: how many octets of the text are before the place, and in the last 2 the reason
