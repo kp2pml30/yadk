@@ -87,7 +87,7 @@
 		(define all-sets (sets-of '(M A B C O G Z X Is Y Fn Nn Mn Wn Qn Gn Sn Fd Vv Xt Hk Ki Qc Bd Re)))
 		# each half has only the classes that it names
 		(define (no xs ys) (filter (λ (y) (not (memq y xs))) ys))
-		(define only-means '(Ui Ii Ti Ai Oi Wi Yi Li Hk Ki Re))
+		(define only-means '(Ui Ii Ti Ai Oi Wi Yi Li Ki Re))
 		(define only-lifts '(J V Vf B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Rn P L R N))
 		(define lift-sets (sets-of '(M A B C O G Z X Is Y Fn Nn Mn Wn Qn Gn Sn Fd Vv Xt Qc Bd)))
 		(define mean-sets (sets-of '(M A X Is Y Fn Nn Mn Wn Qn Gn Sn Fd Vv Xt Hk Ki Qc Bd Re)))
@@ -105,7 +105,7 @@
 		(define given
 			(str #"((blz_named Nn Sn Xt /\ " nums #") /\ (pr blr_lispKey " known #" e. Y /\ (blr_zeros X /\ (pr M (pr Un (pr " whole " Is)) e. Lo -> " (splits-off next types) #")))) /\ "
 				#"((lz_cloWord Qc (natv Wn) /\ pr (lz_ofBody Bd) (natv Qn) e. Ci) /\ (pr (pr " d " (pr " whole " Is)) (pr " d-then " " items #") e. Rr /\ "
-				"pr (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) " after " Xt) " d-then " e. En))"))
+				"pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) " after " Xt)) " d-then " e. En))"))
 		(define (named-at k . steps) (apply from (append (list k 'anl 'anl 'anl) steps)))
 		(define (nums-at k . steps) (apply from (append (list k 'anl 'anl 'anr) steps)))
 		(define (row-at k . steps) (apply from (append (list k 'anl 'anr) steps)))
@@ -153,18 +153,22 @@
 			"R = J -> (blz_does Rr En U I T A O W Y C L H D N S R K Re <-> blz_does Rr En U I T A O W Y C L H D N S J K Re)" (proof (by congr)))
 		(theorem F blz_setC ((S N M V W class)) #"N = M /\ V = W -> yb_set S N V = yb_set S M W" (proof (by congr)))
 		(define (name-lia name text cert) (λ (F) (add-theorem F name '((N class)) (str #"pNat N /\ paLT N " (number-text few) " -> " text) (if cert `(:steps (by lia :cert ,cert)) '(:steps (by lia))))))
-		(define F ((name-lia 'blz_freeLow "paLT (pAdd N (Tb1 u1)) blc_names" '((0 1))) F))
-		(define F ((name-lia 'blz_freeNext "paLT (ms (pAdd N (Tb1 u1))) blc_names" '((0 1))) F))
-		(define F ((name-lia 'blz_seqFits (str "~ paLT " (number-text (- (offset "blc_names") 2)) " (ms N)") '((0 1))) F))
+		(define F ((name-lia 'blz_freeLow (str "paLT (pAdd N (Tb1 u1)) " (number-text 4093)) '((0 1))) F))
+		(define F ((name-lia 'blz_freeNext (str "paLT (ms (pAdd N (Tb1 u1))) " (number-text 4093)) '((0 1))) F))
+		(define F ((name-lia 'blz_seqFits (str "~ paLT " (number-text (- (offset "blc_names") 5)) " (ms N)") '((0 1))) F))
+		(theorem F blz_freeSome ((N class)) "pNat N -> ~ pAdd N (Tb1 u1) = mz" (proof (by lia)))
+		(theorem F blz_nextSome ((N class)) "pNat N -> ~ ms (pAdd N (Tb1 u1)) = mz" (proof (by lia)))
+		(theorem F blz_freeName ((N class)) (str #"pNat N /\ paLT N " (number-text few) " -> blz_isName (lz_free N)") '(iand (sylc pAddNat anl (La1i tu3)) (iand (Lsyl blz_freeSome anl) blz_freeLow)))
+		(theorem F blz_nextName ((N class)) (str #"pNat N /\ paLT N " (number-text few) " -> blz_isName (ms (lz_free N))")
+			'(iand (Lsyl blp_natUp (sylc pAddNat anl (La1i tu3))) (iand (Lsyl blz_nextSome anl) blz_freeNext)))
 		(theorem F blz_lessThan ((N K E class)) #"((pNat N /\ pNat K) /\ pNat E) /\ (paLT N K /\ paLT K E) -> paLT N E" (proof (by lia :cert ((0 1) (1 1)))))
-		(define (free-name p) `(iand (sylc pAddNat ,(fst p) (La1i tu3)) (Lsyl blz_freeLow ,p)))
 		(define (n-low k) `(iand ,(nat-n k) ,(nums-at k 'anl 'anr 'anr)))
 		(define (g-low k) `(iand ,(nat-g k) (Lsyl blz_lessThan (iand (iand (iand ,(nat-g k) ,(nat-n k)) (La1i ,(bkM-nat few))) ,(nums-at k 'anl 'anr)))))
 		(define list-is (named-at 1 'anl 'anr 'anl))
 		(define facts
 			`(iand (iand
 					(iand (iand (iand ,(n-is 1) ,(nums-at 1 'anl 'anl 'anl)) ,(nums-at 1 'anl 'anl 'anr))
-						(iand ,(free-name (n-low 1)) (iand (iand (Lsyl blp_natUp ,(fst (free-name (n-low 1)))) (Lsyl blz_freeNext ,(n-low 1))) ,(free-name (g-low 1)))))
+						(iand (Lsyl blz_freeName ,(n-low 1)) (iand (Lsyl blz_nextName ,(n-low 1)) (Lsyl blz_freeName ,(g-low 1)))))
 					(iand (Lsyl blz_seqNames (iand (iand (Lsyl nat_incTy ,(n-is 1)) ,(inc 1)) (iand (Lsyl blp_natUp ,(nat-n 1)) (Lsyl blz_seqFits ,(n-low 1)))))
 						(iand ,(named-at 1 'anr) ,(mean-at 1 'anr 'anr))))
 				(iand ,list-is ,(mean-at 1 'anl))))

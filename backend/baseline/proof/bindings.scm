@@ -29,7 +29,7 @@
 		(define env (free (own 'Gn (on 'anl 'anl 'anl 'anr 'anl)) (named-by 'anr 'anr 'anl)))
 		(define bound-value (free (own 'Vn (on 'anl 'anl 'anl 'anr 'anr)) (named-by 'anr 'anr 'anr)))
 		(define word (+ (expt 2 31) (+ 16 9)))
-		(define bind-given (given #"(sx_isNat Gn /\ sx_isNat Vn)" #"(bls_isName (lz_free (natv Gn)) /\ bls_isName (lz_free (natv Vn)))"))
+		(define bind-given (given #"(sx_isNat Gn /\ sx_isNat Vn)" #"(blz_isName (lz_free (natv Gn)) /\ blz_isName (lz_free (natv Vn)))"))
 		(define inside '(hDn xSetS xSetS))
 		(define behind (tag inside (put-slot inside (put-slot inside (any-of inside (list (on 'anr 'anl) 'hTn "Is" 'hIs) x new-object) new-object one x bound-value) new-object (const 0) x env) (const word) x y))
 		(define opened (opened-by behind))
@@ -93,7 +93,7 @@
 			(Lsyl (blz_hasOne sxd_natvSet ,kinds-set ,behind-set) (Lsyl blz_hasLeft (Lsyl blz_hasRight ,has)))))
 		(define (program p g) (str "(blz_world U I T A O W Y C L " p #" /\ blz_has " p " " g ")"))
 		(define (runs-of n s k t) (str "lz_runs U I T P (lz_sim U P Y C L) Y C L " n " " s " " k " (yod_term " t ")"))
-		(define run-classes '(En Dn Nn Mn Gn Vn Sn Xa Xt Tn))
+		(define run-classes '(En H Dn Nn Mn Gn Vn Sn Xa Xt Tn))
 		(define run-sets '(hNn hMn hGn hVn hSn hTn))
 		(define F (add-theorem F 'blz_bindEach `((U I T A O W Y C L K P G ,@run-classes class) (hK "xSet K") ,@(filter (λ (b) (memq (car b) run-sets)) row-sets))
 			(str "((" facts #" /\ sx_isOTerm Tn) /\ " (program "P" (all-blocks "Tn" "G")) #") /\ (" (program "P" "G") " -> " (runs-of later-names later-types "K" "Tn") ") -> "

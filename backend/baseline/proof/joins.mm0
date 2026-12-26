@@ -15,7 +15,7 @@ theorem blz_closureRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Z
       ((lz_cloWord Qc (natv Wn) /\ pr (lz_ofBody Bd) (natv Qn) e. Ci) /\
         (pr (pr (pr u1 (pr (natv Nn) Xt)) (pr (blt_with (blt_put blc_op_closure Fn (natv Nn) (natv Qn) (natv Gn) Fd Vv) (natv Nn) X) Is))
             (pr (pr u1 (pr (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type))) (blr_closureItems (natv Nn) (natv Qn) (natv Gn) Vv (natv Mn) Xt Is)) e. Rr /\
-          pr (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt) (pr u1 (pr (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type))) e. En)) ->
+          pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt)) (pr u1 (pr (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type))) e. En)) ->
     blz_named (nat_inc Nn) (s_lz_types Sn sx_oAny) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type) /\
       (blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_lispGrows A) Lo (blt_put blc_op_closure Fn (natv Nn) (natv Qn) (natv Gn) Fd Vv) (natv Nn) X Is
           Y Un (blr_closureItems (natv Nn) (natv Qn) (natv Gn) Vv (natv Mn) Xt Is) (yb_set Y blr_lispKey (pr (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type))) Rn

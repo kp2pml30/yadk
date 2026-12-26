@@ -76,7 +76,7 @@
 		(define lift-classes '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo X Is Y Un Rn P L R N Fn An Nn Mn Wn Qn Gn In Sn Vv Xt Bc Sh Be Le))
 		(define mean-classes '(Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Ki Ss Lm Ln Jn Qc Bd Re))
 		# each half has only the classes that it names
-		(define only-means '(Ui Ii Ti Ai Oi Wi Yi Li Hk Ki Ln Re))
+		(define only-means '(Ui Ii Ti Ai Oi Wi Yi Li Ki Ln Re))
 		(define only-lifts '(J V Vf B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Rn P L R N))
 		(define shared '(X Is Y Fn An Nn Mn Wn Qn Gn In Sn Vv Xt))
 		(define lift-sets (sets-of (append '(M A B C O G Z) (append shared '(Jn Qc Bd)))))
@@ -94,7 +94,7 @@
 				#"((mem_raw_loadRel M (pAdd A blf_lambda) u8 " i #" /\ mem_raw_loadRel M (pAdd A blf_lambda_end) u8 Le) /\ "
 				"blr_splitsGroup Lo M A Un " items " " n " Xt Bc Sh Be (natv Mn) (pAdd u1 " i #") Le))))) /\ "
 				#"((pr Jn (pr Qc Bd) e. Lm /\ (lz_cloWord Qc (natv Wn) /\ pr (lz_ofBody Bd) (natv Qn) e. Ci)) /\ ((" i #" = ms Jn /\ yod_ty Sn = yb_set Ss " g #" yo_any) /\ "
-				"(pr (pr " d " (pr " whole " Is)) (pr " d " " items #") e. Rr /\ pr (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) " after " Xt) " d " e. En)))"))
+				"(pr (pr " d " (pr " whole " Is)) (pr " d " " items #") e. Rr /\ pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) " after " Xt)) " d " e. En)))"))
 		(define (named-at k . steps) (apply from (append (list k 'anl 'anl 'anl) steps)))
 		(define (nums-at k . steps) (apply from (append (list k 'anl 'anl 'anr) steps)))
 		(define (row-at k . steps) (apply from (append (list k 'anl 'anr) steps)))
@@ -131,13 +131,12 @@
 		# the meaning's half, for the item of the row itself
 		(theorem F blz_groupsItemsC ((Rr En U I T A O W Y C L H D N S Lm Ln J R X K Re class))
 			"R = X -> (blz_groups Rr En U I T A O W Y C L H D N S Lm Ln J R K Re <-> blz_groups Rr En U I T A O W Y C L H D N S Lm Ln J X K Re)" (proof (by congr)))
-		(define (free-name p) `(iand (sylc pAddNat ,(fst p) (La1i tu3)) (Lsyl blz_freeLow ,p)))
 		(define n-low `(iand ,(nat (n-is 1)) ,(n-small 1)))
 		(define g-low `(iand ,(nat (g-is 1)) (Lsyl blz_lessThan (iand (iand (iand ,(nat (g-is 1)) ,(nat (n-is 1))) (La1i ,(bkM-nat (- (offset "blc_names") 10)))) (iand ,(g-below 1) ,(n-small 1))))))
 		(define facts
 			`(iand (iand
 					(iand (iand (iand ,(n-is 1) ,(nums-at 1 'anl 'anl)) (iand (iand ,(nums-at 1 'anl 'anr 'anl) ,(nums-at 1 'anl 'anr 'anr 'anl)) (iand ,(g-is 1) ,(i-is 1))))
-						(iand ,(free-name n-low) (iand (iand (Lsyl blp_natUp ,(fst (free-name n-low))) (Lsyl blz_freeNext ,n-low)) ,(free-name g-low))))
+						(iand (Lsyl blz_freeName ,n-low) (iand (Lsyl blz_nextName ,n-low) (Lsyl blz_freeName ,g-low))))
 					(iand (Lsyl blz_seqNames (iand (iand (Lsyl nat_incTy ,(n-is 1)) (Lsyl sxa_incV ,(n-is 1))) (iand (Lsyl blp_natUp ,(nat (n-is 1))) (Lsyl blz_seqFits ,n-low))))
 						(iand ,(named-at 1 'anr) ,(mean-at 1 'anr 'anr 'anr))))
 				(iand (iand ,(named-at 1 'anl 'anr 'anl) (iand ,(last-is 1) ,(mean-at 1 'anr 'anl))) ,(mean-at 1 'anl))))
