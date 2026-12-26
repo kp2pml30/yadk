@@ -185,7 +185,7 @@
 		(theorem F lrlFinishedIs ((M A G E Z L T K class)) "lrl_finished M A G E Z L T K <-> lrlFinishedAs M A G E Z L T K" 'biid)
 		(theorem F lrlDoneGoes ((M N G Z O class) (d u r set))
 			#"(((pNat u /\ (pNat O /\ pNat r)) /\ ~ paLT O u) /\ lrl_but M N u O mz) /\ lrlBlocksDone M G Z d u O r -> lrlBlocksDone N G Z d u O r"
-			(with-dummies (q1 q2) (let* ((nums (fst (fst 'anl))) (u (fst nums)) (o (fst (snd nums))))
+			(with-dummies (q1 q2 q3 q4) (let* ((nums (fst (fst 'anl))) (u (fst nums)) (o (fst (snd nums))))
 				`(iand ,(fst 'anr) (Lsyl (lrlBlocksSame xSetS) (iand (iand (iand (iand (iand ,u ,o) (iand ,u ,(snd nums))) ,(snd 'anl)) (iand (Lsyl ordIrrefl ,u) (iand ,(snd (fst 'anl)) (Lsyl ordIrrefl ,o)))) ,(snd 'anr)))))))
 		(theorem F lrlTotalSum ((T R K E S X class)) #"((pNat T /\ pNat R) /\ pNat E) /\ ((K = pAdd T R /\ S = pAdd K E) /\ X = pAdd T E) -> S = pAdd X R" (proof (by lia :cert ((2 -1) (0 1) (1 1)))))
 
