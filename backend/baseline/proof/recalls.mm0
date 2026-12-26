@@ -1,0 +1,23 @@
+import "several.mm0";
+import "named.mm0";
+--| `to any`: the name `Bx` is known to be an object, or is not
+theorem blr_liftAnyObject (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo E X Is Y Un Rn P L R N Fo Fn Ax Bx Cx Dx Fv Ov: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hE: $ xSet E $) (hX: $ xSet X $) (hDp: $ blr_pushesLow A Dp $) (hFo: $ xSet Fo $) (hFn: $ xSet Fn $) (hAx: $ xSet Ax $) (hBx: $ xSet Bx $) (hCx: $ xSet Cx $) (hDx: $ xSet Dx $)
+  (hFv: $ xSet Fv $) (hOv: $ xSet Ov $):
+  $ ((blr_quiet A B C S Nb Ev Eh Lo /\ blr_learns A B C S Nb Ev Eh Lo) /\ (blr_above Ev A /\ blr_between B C Z)) /\
+      (blr_recounts Lo Un (pr (blt_with (blt_put Fo Fn Ax Bx Cx Dx Fv) E X) Is) (pr (blt_with (blt_put blc_op_zext u40 (pAdd u2 Ax) (pAdd u2 Bx) mz mz mz) mz mz) Is) /\
+        (blr_isNew Ax /\ ((pNat Bx /\ paLT Bx blc_names) /\ pr Bx (pr u1 Ov) e. Y))) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo (blt_put Fo Fn Ax Bx Cx Dx Fv) E X Is Y Un
+      (pr (blt_with (blt_put blc_op_zext u40 (pAdd u2 Ax) (pAdd u2 Bx) mz mz mz) mz mz) Is) (yb_set Y Ax (pr u1 mz)) Rn (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u4))))) u1
+      bln_row_to_any P L R N b $;
+theorem blr_liftAnyWord (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo E X Is Y Un Rn P L R N Fo Fn Ax Bx Cx Dx Fv Ok Ov: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hE: $ xSet E $) (hX: $ xSet X $) (hDp: $ blr_pushesLow A Dp $) (hFo: $ xSet Fo $) (hFn: $ xSet Fn $) (hAx: $ xSet Ax $) (hBx: $ xSet Bx $) (hCx: $ xSet Cx $) (hDx: $ xSet Dx $)
+  (hFv: $ xSet Fv $) (hOk: $ xSet Ok $) (hOv: $ xSet Ov $):
+  $ ((blr_quiet A B C S Nb Ev Eh Lo /\ blr_learns A B C S Nb Ev Eh Lo) /\ (blr_above Ev A /\ blr_between B C Z)) /\
+      (blr_recounts Lo Un (pr (blt_with (blt_put Fo Fn Ax Bx Cx Dx Fv) E X) Is) (pr (blt_with (blt_put blc_op_to_word mz (pAdd u2 Ax) (pAdd u2 Bx) mz mz mz) mz mz) Is) /\
+        (blr_isNew Ax /\ ((pNat Bx /\ paLT Bx blc_names) /\ (pr Bx (pr Ok Ov) e. Y /\ ~ Ok = u1)))) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo (blt_put Fo Fn Ax Bx Cx Dx Fv) E X Is Y Un
+      (pr (blt_with (blt_put blc_op_to_word mz (pAdd u2 Ax) (pAdd u2 Bx) mz mz mz) mz mz) Is) (yb_set Y Ax (pr u1 mz)) Rn (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u4))))) u1
+      bln_row_to_any P L R N b $;
