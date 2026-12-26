@@ -1,0 +1,5 @@
+import "openways.mm0";
+import "armsteps.mm0";
+--| The branch at `Z` has the first `K` entries of the ring in `E` from the head `H` on, and from `E` to `M` nothing else changes
+def blr_ringTo (E M A Z H K: class) (.i .j: set): wff = $ blm_same (blm_span (pAdd Z blf_branch_ring) (pAdd Z blc_size_branch)) E M /\
+  A. i ((pNat i /\ paLT i K) -> E. j (bls_turn H i j /\ bls_sees E M (bls_entry A j) (pAdd (pAdd Z blf_branch_ring) (pMul u8 i)))) $;

@@ -11,12 +11,15 @@
 		(only (backend baseline proof relate) core-of marks)
 		(only (backend baseline proof regions) region-far)
 		(prefix (only (backend baseline proof turncalls) F) backend/baseline/proof/turncalls:)
-		(prefix (only (backend baseline proof shapes) F) backend/baseline/proof/shapes:))
+		(only (bootstrap sx lib context) tr)
+		(prefix (only (backend baseline proof shapes) F) backend/baseline/proof/shapes:)
+		(prefix (only (backend baseline proof labelsput) F) backend/baseline/proof/labelsput:))
 	(export F flag-kind)
 	(begin
 		(define F (unit "backend/baseline/proof/flagged"))
 		(import-unit F backend/baseline/proof/turncalls:F)
 		(import-unit F backend/baseline/proof/shapes:F)
+		(import-unit F backend/baseline/proof/labelsput:F)
 		(define str string-append)
 		(define same '(La1i mEqId))
 		(define (on . steps) (apply pth (cons 'Lid steps)))
@@ -36,16 +39,21 @@
 		(define not-reg `(mtbird (Lsyl Teqeq1 (La1i sx_headNode)) (La1i ,(sx-sym-ne 'pConst 'pReg))))
 		(define put-core "bls_core J V m A B C O S G I Q H (bl_put (sx_arg1 Sr) Cx (sx_pConst Ck)) (yb_set D (natv Cx) u1) I sx_Nil Ls sx_Nil")
 		(define put-more "bls_more W m A B C O Z F Rn (sx_arg2 Sr) mz")
-		(theorem F blr_flaggedAll ((J V Vf M A B C O S G I Q H Sr D W Z F Rn Ls Ad Nb K Cx Ck class) (m set))
+		(theorem F blr_labelsC ((U T Ls Nb class)) "U = T -> (blr_labels U Ls Nb <-> blr_labels T Ls Nb)" (proof (by congr)))
+		(theorem F blr_constFits ((C Nb class) (bound m set)) #"T. -> A. m (sx_pConst C = sx_pLab m -> (pNat (natv m) /\ paLT (natv m) Nb))"
+			`(!! iald m (exp (sylc absurd (La1i ,(sx-sym-ne 'pConst 'pLab)) ,(tr '(opsSym (La1i sx_headNode)) '(Lsyl sx_headEq anr) '(La1i sx_headNode))))))
+		(theorem F blr_flaggedAll ((J V Vf M A B C O S G I Q H Sr D W Z F Rn Ls Ad Nb K Cx Ck class) (m set) (bound r set))
 			(str "((blr_all J V Vf M A B C O S G I Q H Sr D W Z F (ms Rn) mz Ls Ad Nb K /\\ (sx_isNat Cx /\\ sx_isNat Ck)) /\\ ((" put-core #" /\ " put-more #") /\ blm_same (bls_marks A C O blf_assign_frame) M m)) -> "
 				"blr_all J V Vf m A B C O S G I Q H (bl_set Sr Cx (sx_pConst Ck)) (yb_set D (natv Cx) u1) W Z F Rn mz Ls Ad Nb K")
 			(let* ((old (on 'anl 'anl)) (core (pth old 'anl 'anl 'anl)) (regs (pth old 'anl 'anr)) (rest (pth old 'anr)) (size (pth rest 'anr 'anl)) (order (core-of core 'order))
-					(args '(La1i blr_setArgs)))
+					(args '(La1i blr_setArgs)) (name (on 'anl 'anr 'anl)) (const `(Lsyl sx_isPlace_pConst ,(on 'anl 'anr 'anr))))
 				`(iand
 					(iand (iand (mpbird ,(apply congr (cons 'congr_bls_core (map (λ (i) (if (= i 12) (fst args) same)) (iota 0 1 18)))) ,(on 'anr 'anl 'anl))
 							(mpbird ,(apply congr (cons 'congr_bls_more (map (λ (i) (if (= i 9) (snd args) same)) (iota 0 1 11)))) ,(on 'anr 'anl 'anr)))
-						(iand (Lsyl abl_setOk (iand (iand ,(fst regs) ,(on 'anl 'anr 'anl)) (iand (Lsyl sx_isPlace_pConst ,(on 'anl 'anr 'anr)) ,not-reg)))
-							(mEqTrd (Lsyl natvEq (Lsyl list_lenEq ,(snd args))) ,(snd regs))))
+						(iand (iand (Lsyl abl_setOk (iand (iand ,(pth regs 'anl 'anl) ,name) (iand ,const ,not-reg)))
+								(mEqTrd (Lsyl natvEq (Lsyl list_lenEq ,(snd args))) ,(pth regs 'anl 'anr)))
+							(mpbird (Lsyl blr_labelsC ,(fst args)) (Lsyl (!! blr_labelsPut r)
+								(iand (iand ,(core-of core 'places-type) (iand ,name ,const)) (iand ,(snd regs) (La1i (ax_mp tru (!! blr_constFits r)))))))))
 					(iand ,(fst rest) (iand ,size
 						(Lmpd ,(pth rest 'anr 'anr) (Lsyl blt_tableStays (iand (iand ,order (iand ,(region-far order to-assign '(("arena" B))) ,(on 'anr 'anr))) ,size))))))))
 
@@ -60,7 +68,7 @@
 			(let* ((core (pth 'gS 'anl 'anl 'anl)) (gen (core-of core 'gen-below)))
 				(named `(Lsyl (!! blr_assign m m2 k i g j r n x v w y f t hM hA hB hC hO hG hZ blm_addSet hV hW)
 					(iand
-						(iand (iand gP (!! iald m (exp (Lmpd (iand (Lsyl blr_flaggedAll (iand (Lsyl (iand gS (iand ,(fst 'gX) ,(pth 'gC 'anl 'anl))) anl) anr)) ,(on 'anr 'anr)) (Lsyl (Lsyl (!! eal m) gN) anl)))))
+						(iand (iand gP (!! iald m (exp (Lmpd (iand (Lsyl (!! blr_flaggedAll r) (iand (Lsyl (iand gS (iand ,(fst 'gX) ,(pth 'gC 'anl 'anl))) anl) anr)) ,(on 'anr 'anr)) (Lsyl (Lsyl (!! eal m) gN) anl)))))
 							(iand (iand ,core gW) (iand ,(pth 'gS 'anl 'anl 'anr) gR)))
 						(iand (iand (iand (iand gX (Lsyl sx_isPlace_pConst ,(pth 'gC 'anl 'anl)))
 								(iand (Lsyl (!! blr_flagIs g r t n) (iand (iand ,(fst gen) ,(pth 'gC 'anl 'anl)) ,(pth 'gC 'anl 'anr)))
