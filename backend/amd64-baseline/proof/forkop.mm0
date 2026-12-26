@@ -1,12 +1,13 @@
 import "doesconst.mm0";
 import "jccop.mm0";
+import "lies.mm0";
 --| The octets of 2 lists lie 1 after the other
 theorem abl_textSplit (V E A B I K: class): $ ((pNat I /\ pNat K) /\ (sx_isList abs_byte A /\ sx_isList abs_byte B)) /\ abl_text V E (list_append A B) I K ->
   abl_text V (pAdd (pAdd I K) (natv (list_len A))) A I K /\ abl_text V E B I (pAdd K (natv (list_len A))) $;
---| The jump of `bl_fork` on the condition `J` over the `M` octets of the first arm `A`, which ends at `D`, to the second, `B`
-theorem abl_doFork (G: wff) (N X V E L J M A B D: class) (r k: set)
-  (hr: $ G -> ((cpu_taken (natv J) (x_reg r x_flags) \/ cpu_kept (natv J) (x_reg r x_flags)) /\ (sx_isNat M /\ natv M = natv (list_len A))) /\
-    ((sx_isList abs_byte A /\ sx_isList abs_byte B) /\ ((pNat D /\ pAdd D (natv (list_len B)) = E) /\ paLT (pAdd u400000 E) u80000000)) $)
-  (ht: $ G /\ cpu_taken (natv J) (x_reg r x_flags) -> abl_does N X V E L B sx_Nil r k $)
-  (hk: $ G /\ cpu_kept (natv J) (x_reg r x_flags) -> abl_does N X V D L A sx_Nil r k $): $ G ->
-  abl_does N X V E L (list_append A B) (ab_raw (sx_Cons (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))) (sx_Cons J sx_Nil)) (sx_Cons (sx_iQuad M) sx_Nil)) r k $;
+--| The jump on the condition `J` that ends at `E`, over `M` octets to `D`
+theorem abl_doJcc (G: wff) (N X V E L J M D: class) (r k: set)
+  (hr: $ G -> (cpu_taken (natv J) (x_reg r x_flags) \/ cpu_kept (natv J) (x_reg r x_flags)) /\
+    ((sx_isNat M /\ pAdd E (natv M) = D) /\ paLT (pAdd u400000 D) elf_codeEnd) $)
+  (ht: $ G /\ cpu_taken (natv J) (x_reg r x_flags) -> abl_go N X (x_addr D) r k $)
+  (hk: $ G /\ cpu_kept (natv J) (x_reg r x_flags) -> abl_go N X (x_addr E) r k $):
+  $ G -> abl_does N X V E L sx_Nil (abl_jcc J M) r k $;

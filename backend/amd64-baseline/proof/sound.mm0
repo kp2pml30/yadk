@@ -2,6 +2,13 @@ import "values.mm0";
 import "lofset.mm0";
 import "meets.mm0";
 import "starts.mm0";
+--| The file `V` is an ELF that starts and has the blocks `B` at the words `L` and the labels `Ls`, block 0 behind the header, with each body ahead of the bottom
+def abl_isShown (V B L Ls: class) (.s .h: set): wff =
+  $ ((((abl_bodiesOk V B L Ls /\ ((sx_isLabels Ls /\ abs_lb Ls) /\ (pNat (x_len V) /\ ~ paLT elf_codeEnd (pAdd u400000 (x_len V))))) /\ xSet V) /\
+      (sx_isList sxt_BBlock B /\ abl_placedOk V B L Ls)) /\ yb_layout (sxd_prog B) L) /\
+    ((elf_file V /\ abp_kPro V elf_entry) /\ (E. s s ec. elf_start V /\ E. h ((pr mz h e. sxd_elems B /\ sx_arg1 h = sx_Nil) /\
+      pr mz (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz))))))))))))))))))))))) e. L))) $;
+theorem abl_refinesAt (V B L Ls: class): $ abl_isShown V B L Ls /\ xSet L -> refines (elf_regTraces V) (yb_traces (sxd_prog B)) $;
 --| The backend is sound, with the promise of `yb_low` about the words of blocks and without it: the process of the image of
 --| `B` has only histories that `B` has, on the machine of `linux/regs.mm0`. `h` is what the induction over the bodies gives
 theorem abl_lowSoundOf (C B O: class)

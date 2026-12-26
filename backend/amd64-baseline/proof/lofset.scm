@@ -3,7 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (backend object proof tac) at up pth fst snd)
+		(only (backend object proof tac) at up pth fst snd named)
 		(only (bootstrap sx lib context) tr sym mp*)
 		(prefix (only (backend amd64-bootstrap proof sim det) F) backend/amd64-bootstrap/proof/sim/det:)
 		(prefix (only (backend amd64-bootstrap proof sx hset) F) backend/amd64-bootstrap/proof/sx/hset:)
@@ -54,16 +54,19 @@
 		(theorem F abj_lofDom((B class) (i w set) (bound n h h2 set)) #"pr i w e. abg_Lof B -> E. h2 pr i h2 e. sxd_elems B"
 			`(Lsyl (!! eex n (!! eex h (!! xPut h2 xSetS (mpbird (Lsyl abj_inElems anr) ,(pth 'anl 'anr 'anl))))) (bi1i (!! abg_LofAt n h))))
 		(theorem F abj_entryCg ((Z I W L class)) #"Z = pr I W -> (Z e. L <-> pr I W e. L)" '(:steps (by congr)))
-		(theorem F abj_lofFrom ((B class) (m set) (bound z y a b i h k n h2 h3 x set))
-			(s "m = sxd_elems B -> A. z (z ec. abg_Lof B -> E. y (y es. m /\\ E. i E. h E. k (y = pr i h /\\ (z = pr i k /\\ pr i k e. abg_Lof B))))")
+		# any layout of pairs that has numbers of the list only
+		(theorem F abj_layoutFrom ((B L class) (m set) (bound z y a b i h k h2 x set) (pair "z ec. L -> E. a E. b z = pr a b") (dom "pr a b e. L -> E. h2 pr a h2 e. sxd_elems B"))
+			(s "m = sxd_elems B -> A. z (z ec. L -> E. y (y es. m /\\ " (img "y" "z" "i" "h" "k") "))")
 			(let ((in '(Lsyl (!! abj_classIn x) (Lsyl anr anl))))
-				`(!! iald z (exp (Lmpd (Lsyl (!! abj_lofPair a b n h3) anr) (!! opsElim a (!! opsElim b (exp
-					(Lmpd (Lsyl (!! abj_lofDom n h3 h2) (mpbid (Lsyl abj_entryCg anr) ,in)) (!! opsElim h2 (exp
+				`(!! iald z (exp (Lmpd (Lsyl pair anr) (!! opsElim a (!! opsElim b (exp
+					(Lmpd (Lsyl dom (mpbid (Lsyl abj_entryCg anr) ,in)) (!! opsElim h2 (exp
 						(Lmpd (Lsyl (bi1i (!! df_clel y)) anr) (!! eximd y (exp (iand
 							(mpbird (syl5bb (bicom mMember) (Lsyl bCEval ,(up 4))) (Lsyl anr anr))
 							(!! xPut i xSetS (!! xPut h xSetS (!! xPut k xSetS (mpbird (Lsyl abj_fromCg (iand (iand (iand ,same ,same) ,(at 3 1)) (iand ,(at 3 2) ,(at 3 3))))
 								(Lsyl (iand (Lsyl anl anr) (iand ,(pth 'anl 'anl 'anr) (mpbid (Lsyl abj_entryCg ,(pth 'anl 'anl 'anr)) (Lsyl ,in ,(up 2))))) ,(up 3)))))))))))))))))))))
+		(theorem F pub abj_layoutSet ((P B L class) (bound z a b h set) (pair "z ec. L -> E. a E. b z = pr a b") (dom "pr a b e. L -> E. h pr a h e. sxd_elems B")) "yb_layout P L -> xSet L"
+			(named '(!! opsUse m (La1i abs_hsEl) (Lmpd (Lsyl (!! abj_layoutFrom z y a b i h1 k h x pair dom) anr)
+				(Lmpd (!! iald y (Lsyl (!! abj_imgMost x z v i h1 k i2 h2 k2 b1 c d) anl)) (La1i (!! abs_hsRep x y z t)))))))
 		(theorem F pub abj_lofSet ((B class)) #"abg_small B -> xSet (abg_Lof B)"
-			'(!! opsUse m (La1i abs_hsEl) (Lmpd (Lsyl (!! abj_lofFrom z y a b i h k n h2 h3 x) anr)
-				(Lmpd (!! iald y (Lsyl (!! abj_imgMost x z v i h k i2 h2 k2 b c d) (Lsyl abg_layout anl))) (La1i (!! abs_hsRep x y z t))))))
+			'(Lsyl (!! abj_layoutSet z a b h2 (!! abj_lofPair a b n h) (!! abj_lofDom n h h2)) abg_layout))
 ))

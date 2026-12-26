@@ -249,8 +249,14 @@
 							(Lsyl (!! eal e) (Lsyl (!! eal l) ,(on 'anl 'anl 'anl 'anl 'anl 'anr))))))
 						(mpbird ,(congr 'congr_blt_entry same same same same same 'anr) (Lmpd ,(on 'anl 'anr 'anr)
 							(Lsyl (blt_entryOther hB ,V) (iand ,(on 'anl 'anl 'anl 'anl 'anl 'anl 'anl) ,(on 'anl 'anl 'anr)))))))))))))))
+		(theorem F blt_lowsPut ((K N B class) (p f set) (bound q l g set) (hB "xSet B")) #"(pNat B /\ paLT B N) /\ blt_lows K N -> blt_lows (yb_set K p (pr B f)) N"
+			(let ((is `(Lsyl anl (xInjD ,V ,V hB ,V ,(on 'anr 'anr)))))
+				`(Lsyl (!! blt_lowsAll q l g) (!! iald q (!! iald l (!! iald g (exp (Lmpd (mpbid (La1i (obl_setAt ,V (xSetP ,V ,V))) anr) (eord
+					(exp (iand (mpbird (Lsyl bNatCong ,is) ,(on 'anl 'anl 'anl 'anl)) (mpbird ,(congr 'congr_paLT is same) ,(on 'anl 'anl 'anl 'anr))))
+					(exp (Lmpd ,(on 'anr 'anr) (Lsyl (!! blt_lowsAt q l g) ,(on 'anl 'anl 'anr)))))))))))))
 		(theorem F pub blt_tablePut ((M N A Nb V W K Ls Z B class) (p q f set) (hB "xSet B"))
-			(str word-put " -> blt_table M A Nb V Ls Z K -> blt_table N A Nb W Ls Z (yb_set K p (pr B f))") (named '(!! alimd l (Lsyl ax_2 (exp (!! blt_wordPut l hB))))))
+			(str "(" word-put #" /\ (pNat B /\ paLT B Nb)) -> blt_table M A Nb V Ls Z K -> blt_table N A Nb W Ls Z (yb_set K p (pr B f))")
+			(named `(animd (Lsyl (!! alimd l (Lsyl ax_2 (exp (!! blt_wordPut l hB)))) anl) (Lsyl (exp (!! blt_lowsPut s1 l1 g1 hB)) anr))))
 
 		# --What is owed
 		(define at-end #"((pNat I /\ pNat P) /\ ~ paLT P I)")

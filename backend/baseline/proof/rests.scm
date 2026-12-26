@@ -46,7 +46,7 @@
 		(define (has l) (str "blt_wordHas M " (word l) " V Ls Ad K " l))
 		(define (below l) (str "(pNat " l #" /\ paLT " l " Nb)"))
 		(theorem F blr_wordC ((M A V Ls Ad K Nb Bl class) (l set)) (str "l = Bl -> ((" (below "l") " -> " (has "l") ") <-> (" (below "Bl") " -> " (has "Bl") "))") (proof (by congr)))
-		(theorem F blr_wordAt ((M A V Ls Ad K Nb class) (bound l set)) (str "blt_table M A Nb V Ls Ad K -> " (below "l") " -> " (has "l")) (named '(!! eal l)))
+		(theorem F blr_wordAt ((M A V Ls Ad K Nb class) (bound l set)) (str "blt_table M A Nb V Ls Ad K -> " (below "l") " -> " (has "l")) (named '(Lsyl (!! eal l) anl)))
 		(theorem F blr_wordOf ((M A V Ls Ad K Nb Bl class) (bound l set)) (str #"blt_table M A Nb V Ls Ad K /\ " (below "Bl") " -> " (has "Bl"))
 			`(!! opsUse l (Lsyl abl_natSet ,(on 'anr 'anl)) (Lmpd ,(on 'anl 'anr) (mpbid (Lsyl blr_wordC anr) (Lsyl (!! blr_wordAt l) ,(on 'anl 'anl))))))
 		(define (address-of p) `(Lsyl natvEq (Lsyl bl_addressEq ,p)))

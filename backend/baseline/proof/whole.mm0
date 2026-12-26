@@ -6,7 +6,7 @@ import "fits.mm0";
 import "known.mm0";
 import "../../object/proof/export/lower.mm0";
 import "../../../frontend/lisp/compiler/linux.mm0";
---| The compiler as a whole, for a program of the Lisp's dialect: what is to be proved, and that it follows from what each part of the proof says
+--| The compiler as a whole, for a program of the Lisp's dialect: what is to be proved, and what each part of the proof says
 --| The octets that `need` gives for an input of rank 2 of `N` octets, which are `J` times 64 and less than 64 more
 def blt_part (J S T: class): class = $ pAdd (pMul (pAdd J u1) S) T $;
 def blt_records (N J: class) (.k: set): wff = $ E. k ((pNat J /\ pNat k) /\ (pAdd (pMul u40 J) k = N /\ paLT k u40)) $;
@@ -89,20 +89,3 @@ def blt_loopRuns (P L Rn M A I N K Nb Y Dp Ev Lo Co Cc Cb R Ls V T Kf Nx: class)
 --| 5. All steps together are linear in the octets of the input
 def blt_linear (N T Kc Kf Rt Bs: class): wff =
   $ ((pNat Kc /\ pNat (pAdd T Kf)) /\ pNat (pAdd (pMul Rt N) Bs)) /\ ~ paLT (pAdd (pMul Rt N) Bs) (pAdd Kc (pAdd T Kf)) $;
---| It is so if each part of the proof is. `hsource` and `hlayout` choose, and say what the blocks with objects and those of the bottom do; the others hold for all that
---| these 2 may choose. The steps `Ct` of an item may depend on the ELF: a block takes some for each place that waits for it. `k` is the number of blocks, and `e` what else the sets of the ranks 1 and 2 and what is known at the start take from the input
-theorem blt_lispOf (P L Rn M A I N K W Co Cc Cb Kc Kf Rt Bs Nx: class) {r q x j l v n k e: set} (b: set) (Rr En Y Dp Ev Lo: class k e) (Ct: class k e l v)
-  (hM: $ xSet M $) (hA: $ xSet A $) (hI: $ xSet I $) (hN: $ xSet N $) (hK: $ xSet K $)
-  (hsource: $ blt_given P L M A I N K W Nx -> E. r E. q E. k E. e (blt_source M A I N K k Rr En Y Dp Ev Lo r q /\
-    refines (yo_traces (blt_objects q)) (lm_linux (ll_traces lp_table lp_operations W))) $)
-  (hlayout: $ blt_given P L M A I N K W Nx /\ blt_source M A I N K k Rr En Y Dp Ev Lo r q -> E. v E. x E. l E. j E. n (blt_layout N k Rr En Y Co Cc Cb Ct r x j l v n /\
-    refines (yb_traces (blt_bottom x)) (yo_traces (blt_objects q))) $)
-  (hopen: $ blt_plan P L M A I N K W k Rr En Y Dp Ev Lo Co Cc Cb Ct r q x j l v n Nx -> blt_compileRuns P L Rn M A I N K k Y Dp Ev Lo Co Cc Cb r l v n Kc Kf Nx b $)
-  (hloop: $ blt_plan P L M A I N K W k Rr En Y Dp Ev Lo Co Cc Cb Ct r q x j l v n Nx -> blt_loopRuns P L Rn M A I N K k Y Dp Ev Lo Co Cc Cb r l v n Kf Nx b $)
-  (hsum: $ blt_plan P L M A I N K W k Rr En Y Dp Ev Lo Co Cc Cb Ct r q x j l v n Nx -> blt_linear N n Kc Kf Rt Bs $)
-  (helf: $ blt_plan P L M A I N K W k Rr En Y Dp Ev Lo Co Cc Cb Ct r q x j l v n Nx -> refines (elf_regTraces v) (yb_traces (blt_bottom x)) $):
-  $ blt_given P L M A I N K W Nx -> blt_translates P L Rn M A I N K W Rt Bs Nx b $;
---| With a pass in front that makes `W` of the text `X`, as the reader does: what `lm_correct` asks of a text and an ELF
-theorem blt_textOf (P L Rn M A I N K W X Rt Bs Nx: class) {v p: set} (b: set):
-  $ (lm_text X p /\ refines (ll_traces lp_table lp_operations W) (lm_limited lp_table lp_operations p)) /\ blt_translates P L Rn M A I N K W Rt Bs Nx b ->
-    E. v (E. p (lm_text X p /\ refines (elf_regTraces v) (lm_linux (lm_limited lp_table lp_operations p))) /\ blt_compiles P L Rn M A I N K v Rt Bs Nx b) $;
