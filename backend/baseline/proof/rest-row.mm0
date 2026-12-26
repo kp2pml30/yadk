@@ -1,6 +1,6 @@
 import "cuts.mm0";
 import "laters.mm0";
-import "rests.mm0";
+import "rest-ways.mm0";
 import "variable-row.mm0";
 --| `row-rest`: it starts the block `Bv` of a frame, whose names are the `Nv` first of the names from now on: the value, the environment, the continuation and
 --| `En` more, 1 for each word of its list, all of which are 0. 1 item loads those names. What was known of the names before is gone, as with `blr_bodyStarts`

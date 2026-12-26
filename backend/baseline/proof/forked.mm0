@@ -1,0 +1,8 @@
+import "secondarm.mm0";
+--| The row of a branch started in `M`, and `R` is its memory behind the test: the state is still that of the start, with any text and any places that wait, and the
+--| jump on `Jc` over the 1st arm comes next
+def blr_tested (J Vf M A B C O S G H Sr D W Z F Rn Ls Ad Nb Jc In Im R: class) (.v .i .q .k: set): wff = $ E. v E. i E. q E. k (
+  (blr_all J v Vf R A B C O S G i q H Sr D W Z F (ms Rn) mz Ls Ad Nb k /\ blt_fork Vf Ls sx_Nil Jc i In Im) /\ blr_again M R A) $;
+--| What a 2nd arm needs, as `Br`, where the test may have left places that wait: `blr_saved` for the memory behind the test
+def blr_forked (J Vf M A B C O S G H Sr D W Z F Rn Ls Ad Nb Jc In Im Fu: class) (.m .y .r .z: set): class = $ relationClass m y (E. r E. z (y = pr r z /\
+  (blr_tested J Vf M A B C O S G H Sr D W Z F Rn Ls Ad Nb Jc In Im r /\ pr m y e. blr_saved r A Z G O In Fu Rn))) $;

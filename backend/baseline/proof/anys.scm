@@ -69,11 +69,12 @@
 		(theorem F blr_anyWordsMore ((M A B C O S K class) (bound j w k z set))
 			(str "((" order #" /\ " low-arena #") /\ (pNat K /\ paLT K blc_names)) /\ (" (any-words "M" "K") #" /\ " (load "M" "K") ") -> " (any-words "M" "(ms K)"))
 			(let* ((ordered (on 'anl 'anl 'anl)) (k (on 'anl 'anr 'anl)) (a-k `(iand (Lsyl bls_natA ,ordered) ,k)) (own `(iand (Lsyl blr_endNat ,a-k) (Lsyl blr_ownNat ,a-k)))
-					(base (at-field ordered "types")) (next `(Lsyl blr_endNat (iand (Lsyl bls_natA ,ordered) (Lsyl blp_natUp ,k)))))
+					(base (at-field ordered "types")) (next `(Lsyl blr_endNat (iand (Lsyl bls_natA ,ordered) (Lsyl blp_natUp ,k))))
+					(below `(Lsyl blr_ownUnder (iand (iand ,a-k ,(on 'anl 'anr 'anr)) ,(on 'anl 'anl 'anr)))))
 				(named `(mpbird (Lsyl blr_anyWordsC (Lsyl (!! blr_anyTyped j w) ,k)) (Lsyl (!! blr_typedWords j w k z) (iand
 					(iand ,(on 'anr 'anl) (iand ,k (Lsyl blm_lessSpan (Lsyl blm_underEnds (iand (iand (iand ,base (Lsyl blr_endNat ,a-k)) (iand ,base ,next)) (iand (Lsyl ordIrrefl ,base) (Lsyl blr_ownMore ,a-k)))))))
-					(iand (iand ,(on 'anr 'anr) (iand (Lsyl blr_endNat ,a-k) (Lsyl blm_underEnds (iand (iand ,own (iand ,base ,next)) (iand (Lsyl blr_ownLow ,a-k) (Lsyl blr_ownNext ,a-k))))))
-						(Lsyl blr_ownUnder (iand (iand ,a-k ,(on 'anl 'anr 'anr)) ,(on 'anl 'anl 'anr))))))))))
+					(iand (iand ,(on 'anr 'anr) (iand (iand (Lsyl blr_endNat ,a-k) (Lsyl blm_underEnds (iand (iand ,own (iand ,base ,next)) (iand (Lsyl blr_ownLow ,a-k) (Lsyl blr_ownNext ,a-k))))) ,below))
+						,below))))))))
 		(theorem F blr_anyFewer ((M T Q L K J class) (bound j w set))
 			#"blt_words M T Q mz L mz K (blr_anyTypes K) /\ ((pNat K /\ pNat J) /\ ~ paLT K J) -> blt_words M T Q mz L mz J (blr_anyTypes J)"
 			(let* ((nats (on 'anl 'anr 'anl)) (mine (says 'anr)) (at (fst mine)))

@@ -1,0 +1,31 @@
+import "cuts.mm0";
+import "laters.mm0";
+import "savings.mm0";
+import "keeping.mm0";
+import "steadies.mm0";
+import "applies.mm0";
+--| What `row-apply` makes: 2 words at the end of the block, `op-new`, the next block with the label `Lv` and the types `Xt`, and in it the head, the `Vv` names `Yn` from the word 1 on,
+--| and the jump to the runtime with the closure `Bv`, the new frame, the continuation `Cv` and `rt`
+def blr_applyItems (Nn Bv Cv Vv Yn Lv Xt Is: class): class =
+  $ (pr (blt_with (blt_put blc_any_const u40 (pAdd (Tb1 u1) Nn) mz mz mz (pAdd u2 Vv)) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 Nn) mz mz mz u8) mz mz)
+    (pr (blt_with (blt_put blc_op_new mz (pAdd (Tb1 u1) Nn) (pAdd u4 Nn) Lv u1 (pAdd u1 Nn)) (pAdd u1 Nn) (blr_namesFrom (pAdd u1 Nn) u2))
+    (pr (blt_with (blt_put blc_any_block mz mz Lv mz mz mz) (pAdd u2 Nn) Xt)
+    (pr (blt_with (blt_put blc_any_const u40 (pAdd (Tb1 u1) Nn) mz mz mz mz) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 Nn) mz mz mz (pAdd (Tb1 (Tb0 (Tb0 (Tb1 u8000000)))) (pMul u10 Vv))) mz mz)
+    (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (pAdd (Tb1 u1) Nn) (pAdd u4 Nn) mz) mz mz)
+    (pr (blt_with (blt_put blc_op_fill mz mz mz mz (pAdd (Tb1 u1) Nn) u1) Vv Yn)
+    (pr (blt_with (blt_put blc_any_jump mz mz (Tb0 (Tb1 u1)) mz mz mz) u4
+      (blr_lispTyped (blr_lispTyped (blr_lispTyped (blr_lispTyped mz mz (pAdd (Tb1 u1) Bv)) u1 u1) u2 (pAdd (Tb1 u1) Cv)) (Tb1 u1) u2)) Is))))))))) $;
+--| `row-apply`: it makes these items of the item at work, whose words are the `Vv` names `Yn` and then 1 of 0 for each name that there is, and no name
+theorem blr_apply (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo X Is Un Rn P L R N Nn Fn An Bv Cv Dv Vv En Xt Bc Sh Be Lv Yn: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hIs: $ xSet Is $) (hXt: $ xSet Xt $) (hNn: $ xSet Nn $) (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $)
+  (hLv: $ xSet Lv $) (hYn: $ xSet Yn $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $):
+  $ ((((((pNat Bv /\ paLT Bv Nn) /\ (pNat Cv /\ paLT Cv Nn)) /\ (pNat Vv /\ paLT Vv u8000000)) /\ (pNat Nn /\ paLT Nn (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))) /\
+        paLT mz Nn) /\ pAdd Vv Nn = En) /\
+      ((blr_saves X Vv Nn /\ blr_keeps Yn Vv X) /\ (pr M (pr Un (pr (blt_with (blt_put blc_op_apply Fn An Bv Cv Dv Vv) En X) Is)) e. Lo ->
+        blr_splitsOff Lo M A Un (blr_applyItems Nn Bv Cv Vv Yn Lv Xt Is) Nn Xt Bc Sh Be Lv)) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispNames A) (blr_lispLater A) Lo (blt_put blc_op_apply Fn An Bv Cv Dv Vv) En X Is
+      (pr Nn Xt) Un (blr_applyItems Nn Bv Cv Vv Yn Lv Xt Is) (pr Nn Xt) Rn
+      (pAdd (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u1))))) (pAdd (pAdd (pMul (Tb0 (Tb0 (Tb0 (Tb1 u2)))) Vv) (pAdd (Tb1 (Tb0 (Tb1 u1))) (pMul (Tb0 (Tb0 (Tb1 (Tb1 u2)))) Nn)))
+        (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u4)))))))) mz bln_row_apply P L R N b $;

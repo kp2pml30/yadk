@@ -160,6 +160,10 @@
 			`(Lsyl blm_lessAnd (iand (Lsyl blm_lessSpan (Lsyl blm_underLeft ,(region-under 'anl '("top" "stack") '(("stop" "stack")))))
 				,(middle `(iand (iand ,p0 ,pk) (iand ,p ,(at-field 'anl "args"))) `(iand ,(from-zero (irrefl p)) ,(below "args"))))))
 		(theorem F pub blr_pushesHeld ((A B C O S class)) (str order " -> blm_far (blr_pushes A) (blr_held A S)") (region-far 'Lid '(("top" "blocks")) held))
+		(define low-nat (n (expt 2 47)))
+		(theorem F pub blr_pushedLow ((A B C O S P K class)) (str fits " -> ~ paLT u800000000000 (pAdd P K)")
+			(over low-nat (at-field 'anl "blocks") pk high (over low-nat '(Lsyl bls_natEnd anl) (at-field 'anl "blocks")
+				`(Lsyl bls_upEnd (iand anl (La1i (iani ,(bkM-nat (field "blocks")) ,(le (field "blocks") (offset "blc_size_arena")))))) '(Lsyl bls_upLow anl))))
 
 		# --The words of a pushed item
 		(define fields '("n" "e" "a" "b" "c" "d" "v"))
@@ -183,11 +187,14 @@
 		(define given (str "(" fits #") /\ blr_puts M P I N E Ax Bx Cx Dx V"))
 		# the word F of it as `blt_at`, by LOAD
 		(define (put-at f load)
-			(let* ((k (offset-of f)) (up (λ (p) `(Lsyl ,p anl))) (p (up p)) (at `(iand ,p ,(n k))) (pk `(Lsyl blr_fieldNat ,at)))
+			(let* ((k (offset-of f)) (up (λ (p) `(Lsyl ,p anl))) (p (up p)) (at `(iand ,p ,(n k))) (pk `(Lsyl blr_fieldNat ,at))
+					(pk8 `(Lsyl blr_fieldNat (iand ,pk ,(n 8)))) (end `(Lsyl blr_fieldNat (iand ,p ,(n item)))) (in-item `(Lsyl ,(end-name k) ,p)))
 				`(iand ,(if (= k 0) `(mpbid ,(congr 'congr_mem_raw_loadRel same `(Lsyl blm_zero ,p) same same) ,load) load)
-					(iand ,pk (Lsyl blm_underLess (iand
-						(Lsyl blm_underEnds (iand (iand (iand ,pk (Lsyl blr_fieldNat (iand ,pk ,(n 8)))) (iand ,p (Lsyl blr_fieldNat (iand ,p ,(n item))))) (iand (Lsyl bls_afterO ,at) (Lsyl ,(end-name k) ,p))))
-						(Lsyl (blr_putsApart hP) anl)))))))
+					(iand
+						(iand ,pk (Lsyl blm_underLess (iand
+							(Lsyl blm_underEnds (iand (iand (iand ,pk ,pk8) (iand ,p ,end)) (iand (Lsyl bls_afterO ,at) ,in-item)))
+							(Lsyl (blr_putsApart hP) anl))))
+						,(over low-nat end pk8 in-item '(Lsyl blr_pushedLow anl))))))
 		(define (load i) (let loop ((i i) (p 'anr) (left 8)) (if (= i 0) (if (= left 1) p (fst p)) (loop (- i 1) (snd p) (- left 1)))))
 		(define (put i) (put-at (list-ref (cons "op" fields) i) (load i)))
 		(define head "blt_head M (blr_apart A (pAdd P blc_size_work) S) P ")

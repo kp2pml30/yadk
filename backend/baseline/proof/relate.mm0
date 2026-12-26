@@ -1,9 +1,10 @@
 import "texts.mm0";
 import "ring.mm0";
 import "links.mm0";
---| The parts of the `S` octets at `A` in their order: the struct, the blocks, the open branches from `B` on, the log from `C` on, the output from `O` on
+--| The parts of the `S` octets at `A` in their order: the struct, the blocks, the open branches from `B` on, the log from `C` on, the output from `O` on,
+--| all of them below 2^47
 def bls_order (A B C O S: class): wff = $ ((pNat A /\ pNat B) /\ (pNat C /\ (pNat O /\ pNat S))) /\
-  ((~ paLT B (pAdd A blc_size_arena) /\ ~ paLT C B) /\ (~ paLT O C /\ ~ paLT (pAdd A S) O)) $;
+  ((~ paLT B (pAdd A blc_size_arena) /\ ~ paLT C B) /\ (~ paLT O C /\ (~ paLT (pAdd A S) O /\ ~ paLT u800000000000 (pAdd A S)))) $;
 --| What a row may write; what the emission of octets may write, with the frames before `F`; and what `assign` may write, all for names of the sink only
 def bls_writes (A C S: class): class = $ blm_and (blm_span (pAdd A blf_pos) (pAdd A blf_out_end)) (blm_and (blm_span (pAdd A blf_head_frame) (pAdd A blf_args))
   (blm_and (blm_span (pAdd A blf_change) (pAdd A blf_changes_end)) (blm_and (blm_span (pAdd A blf_held) (pAdd A blf_order))
@@ -16,9 +17,6 @@ def bls_marks (A C O F: class): class = $ blm_and (blm_span (pAdd A blf_head_fra
 def bls_base (A: class): class = $ blm_and (blm_span (pAdd A blf_stop) (pAdd A blf_change)) (blm_and (blm_span (pAdd A blf_changes_end) (pAdd A blf_pos))
   (blm_and (blm_span (pAdd A blf_out_end) (pAdd A blf_held)) (blm_and (blm_span (pAdd A blf_order) (pAdd A blf_head))
     (blm_and (blm_span (pAdd A blf_spare) (pAdd A blf_head_frame)) (blm_span (pAdd A blf_args) (pAdd A blf_places)))))) $;
---| The log with its words, and the places with what it is the log of
-def bls_logs (A O: class): class =
-  $ blm_and (blm_span (pAdd A blf_open) (pAdd A blf_opens_end)) (blm_and (blm_span (pAdd A blf_change) (pAdd A blf_changes_end)) (blm_span (pAdd A blf_places) O)) $;
 --| The words that stay as `compile` has set them: the start `J` knows them, so that a later fact on them needs no other relation
 def bls_tables (A: class): class = $ blm_and (blm_span (pAdd A blf_stop) (pAdd A blf_next)) (blm_and (blm_span (pAdd A blf_rank) (pAdd A blf_lowest))
   (blm_and (blm_span (pAdd A blf_final) (pAdd A blf_top)) (blm_and (blm_span (pAdd A blf_blocks) (pAdd A blf_block_count))
@@ -31,7 +29,6 @@ theorem bls_emitsMore (A B C O S F K: class) (hF: $ pNat F $) (hK: $ pNat K $) (
   $ bls_order A B C O S -> blm_less (bls_emits A O S F) (bls_emits A O S K) $;
 theorem bls_marksMore (A B C O S F K: class) (hF: $ pNat F $) (hK: $ pNat K $) (hL: $ ~ paLT K F $):
   $ bls_order A B C O S -> blm_less (bls_marks A C O F) (bls_marks A C O K) $;
-theorem bls_farLogs (A B C O S: class): $ bls_order A B C O S -> blm_far (bls_emits A O S blf_args) (bls_logs A O) $;
 def bls_set (J M A: class) (.b .x: set): wff =
   $ A. b A. x ((pNat b /\ blm_under b (pAdd b u8) (bls_tables A)) -> mem_raw_loadRel J b u8 x -> mem_raw_loadRel M b u8 x) $;
 --| The ground of all rows, in the block `G`; no row changes it

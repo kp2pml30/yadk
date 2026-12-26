@@ -7,9 +7,9 @@ theorem blr_lispLearnsLater (A B C O S Nb Lo: class): $ bls_order A B C O S /\ b
 --| What is known from 1 memory to the next is known by steps
 theorem blr_lispLinks (A: class): $ T. -> blr_links (blr_lispGrows A) $;
 theorem blr_laterLinks (A: class): $ T. -> blr_links (blr_later A) $;
---| It doesn't matter to `Lo` what the start of a 2nd arm writes
-def blr_loArms (A B C S Nb Lo: class) (.m .n .y: set): wff =
-  $ A. m A. n A. y (blm_same (blr_arming A B C S) m n /\ blr_blocks m n A Nb -> pr m y e. Lo -> pr n y e. Lo) $;
+--| It doesn't matter to `Lo` what the start of a 2nd arm writes, if the names of a higher rank have the words of the branch again and `Cr` has the pair of both arms
+def blr_loArms (A B C S Nb Lo Cr: class) (.m .n .o .x .y: set): wff =
+  $ A. m A. n A. o A. x A. y ((blm_same (blr_arming A B C S) n o /\ blr_blocks n o A Nb) -> (blr_again m o A /\ (pr m x e. Lo /\ pr x y e. Cr)) -> (pr n y e. Lo -> pr o y e. Lo)) $;
 --| The 2nd arm knows of the names of rank 1, and of those of rank 2, what was known in front of the branch
-theorem blr_rankedUndoes (A B C O S Nb Lo: class): $ bls_order A B C O S /\ blr_loArms A B C S Nb Lo -> blr_undoes A B C S Nb (blr_ranked A) (blr_later A) Lo $;
-theorem blr_lispUndoes (A B C O S Nb Lo: class): $ bls_order A B C O S /\ blr_loArms A B C S Nb Lo -> blr_undoes A B C S Nb (blr_lispRanked A) (blr_lispGrows A) Lo $;
+theorem blr_rankedUndoes (A B C O S Nb Lo Cr: class): $ bls_order A B C O S /\ blr_loArms A B C S Nb Lo Cr -> blr_undoes A B C S Nb (blr_ranked A) (blr_later A) Lo Cr $;
+theorem blr_lispUndoes (A B C O S Nb Lo Cr: class): $ bls_order A B C O S /\ blr_loArms A B C S Nb Lo Cr -> blr_undoes A B C S Nb (blr_lispRanked A) (blr_lispGrows A) Lo Cr $;

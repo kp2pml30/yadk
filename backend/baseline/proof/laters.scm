@@ -79,7 +79,7 @@
 					(exp (sylc absurd (Lsyl blr_notBelow ,(low (pth was 'anl 'anl))) anrl))
 					(!! opsElim k (!! eximd z (exp (iand
 						(iand (mpbid ,(congr 'congr_mem_raw_loadRel same place same same) ,(fst at)) (iand (mpbid (noteqd ,(congr 'congr_paLT same `(Lsyl Taddeq1 ,place))) ,(back 'anr 'anl 'anr))
-							(mpbid ,(congr 'congr_blm_under place `(Lsyl Taddeq1 ,place) same) ,(pth at 'anr 'anr))))
+							(mpbid ,(congr 'congr_blm_under place `(Lsyl Taddeq1 ,place) same) ,(pth at 'anr 'anl 'anr))))
 						(mEqTrd (opsSym ,(low 'anr)) ,(back 'anr 'anr)))))))))))))
 		(theorem F blr_someBelow ((K class)) "pNat K -> paLT mz (ms K)" (proof (by lia)))
 		(theorem F blr_firstHas ((M T Q L S K X class) (bound j w set)) #"blt_words M T Q mz L S (ms K) X /\ pNat K -> E. w pr mz w e. X"

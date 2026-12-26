@@ -20,7 +20,7 @@ theorem blz_lambdaRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs
       ((pr Jn (pr Qc Bd) e. Lm /\ (lz_cloWord Qc (natv Wn) /\ pr (lz_ofBody Bd) (natv Qn) e. Ci)) /\ ((natv In = ms Jn /\ yod_ty Sn = yb_set Ss (natv Gn) yo_any) /\
         (pr (pr (pr u1 (pr (natv Nn) Xt)) (pr (blt_with (blt_put blc_op_lambda Fn An (natv Qn) (natv Gn) (natv In) Vv) (natv Nn) X) Is))
             (pr (pr u1 (pr (natv Nn) Xt)) (blr_lambdaItems (natv Nn) (natv Qn) (natv Gn) (natv In) Vv (natv Mn) Xt Is)) e. Rr /\
-          pr (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt) (pr u1 (pr (natv Nn) Xt)) e. En))) ->
+          pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt)) (pr u1 (pr (natv Nn) Xt)) e. En))) ->
     blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_lispGrows A) Lo (blt_put blc_op_lambda Fn An (natv Qn) (natv Gn) (natv In) Vv) (natv Nn) X Is
         Y Un (blr_lambdaItems (natv Nn) (natv Qn) (natv Gn) (natv In) Vv (natv Mn) Xt Is) (yb_set Y blr_lispKey (pr (natv Nn) Xt)) Rn
         (pAdd (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) (pAdd (pMul (Tb0 (Tb1 (Tb1 (Tb1 u2)))) (natv Nn)) (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))))))))) mz bln_row_lambda P L R N b /\

@@ -1,0 +1,19 @@
+import "rests.mm0";
+import "saved.mm0";
+
+--| What a row writes that opens a branch at `Z`: the end of the ELF, the words of the work, those of the open branches and the new one of them
+def blr_opened (A C O S Z: class): class = $ blm_and (blm_span Z C) (blm_and (blm_span (pAdd A blf_pos) (pAdd A blf_out_end)) (blm_and (blm_span (pAdd A blf_head_frame) (pAdd A blf_args))
+  (blm_and (blm_span (pAdd A blf_held) (pAdd A blf_order)) (blm_and (blm_span (pAdd A blf_open) (pAdd A blf_opens_end)) (blm_span O (pAdd A S)))))) $;
+--| The state where the 1st arm starts, in `N`, from that where the row starts, in `M`: the hole `E` ends the text, 1 more branch is open, and the log starts at `X`
+theorem blr_openAll (J V Vf M N A B C O S G I Q H E Sr D W T Z F X Rn Hw Ls Ad Nb K In Qn: class)
+  (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hX: $ xSet X $):
+  $ (((blr_all J V Vf M A B C O S G I Q H Sr D W T F (ms Rn) Hw Ls Ad Nb K /\ pNat Rn) /\ (blr_between B C Z /\ blm_same (blr_opened A C O S Z) M N)) /\
+      ((((((pNat I /\ pNat E) /\ ~ paLT E I) /\ pAdd E u4 = In) /\ (pAdd I Q = pAdd In Qn /\ pNat Qn)) /\
+        (blo_has V N O In (blo_and H E) /\ (sx_isList abs_ins sx_Nil /\ abl_text V In (ab_puts sx_Nil Ls sx_Nil) In mz))) /\
+      ((mem_raw_loadRel M (pAdd A blf_change) u8 X /\ mem_raw_loadRel N (pAdd A blf_pos) u8 (pAdd O In)) /\
+        (mem_raw_loadRel N (pAdd A blf_open) u8 (pAdd Z blc_size_branch) /\ mem_raw_loadRel N (pAdd A blf_held) u8 mz)))) ->
+    blr_all J V Vf N A B C O S G In Qn (blo_and H E) Sr D M (pAdd Z blc_size_branch) (pr X (blu_at X (ms Rn))) (ms Rn) mz Ls Ad Nb K $;
+--| What it writes is part of what the shape of `sink-branch` lets it
+theorem blr_openSame (A B C O S Z M N Nb: class):
+  $ ((bls_order A B C O S /\ blr_between B C Z) /\ blm_same (blr_opened A C O S Z) M N) /\ (pNat Nb /\ ~ paLT B (pAdd (pAdd A blc_size_arena) (pMul u8 Nb))) ->
+    blm_same (blr_opening A B C S Z) M N /\ blr_blocks M N A Nb $;
