@@ -37,6 +37,8 @@
 		# --Where the output is
 		(define ordered (str #"(((pNat A /\ pNat B) /\ (pNat C /\ (pNat O /\ pNat S))) /\ ((~ paLT B (pAdd A " (number-text arena) #") /\ ~ paLT C B) /\ (~ paLT O C /\ (~ paLT (pAdd A S) O /\ ~ paLT u800000000000 (pAdd A S)))))"))
 		(define head (number-text (offset "blc_head-size")))
+		# Project once: unfolding `blt_owed` at every use would exhaust the dummy names in `blr_sinkFinish`.
+		(theorem F blr_sinkLong ((V Vf Ls Ad I class)) "blt_owed V Vf Ls Ad mz I -> ~ paLT I blc_head_size" (named (on 'anl 'anr 'anl)))
 		(theorem F blr_sinkPlace ((A B C O S I Q class)) (str ordered #" /\ ((pNat I /\ pNat Q) /\ (~ paLT (pAdd A S) (pAdd (pAdd (pAdd O I) Q) u10) /\ ~ paLT I " head #")) -> "
 				#"((~ paLT O A /\ ~ paLT (pAdd A S) (pAdd O I)) /\ ~ paLT (pAdd A S) (pAdd O " t3 #")) /\ ~ paLT (pAdd O mz) (pAdd A " (number-text arena) ")")
 			(proof (by lia :cert (((((0 1) (1 1) (2 1)) ((5 1))) ((5 1) (6 1))) ((0 1) (1 1) (2 1))))))
@@ -76,7 +78,7 @@
 			(let* ((ready (on 'anl 'anl)) (all (on 'anl 'anr 'anl)) (is (on 'anl 'anr 'anr 'anl)) (elf (on 'anl 'anr 'anr 'anr 'anl)) (less (on 'anl 'anr 'anr 'anr 'anr))
 					(core (pth all 'anl 'anl 'anl)) (ground (pth core 'anl)) (order (pth ground 'anl 'anl)) (area (pth ground 'anl 'anr 'anl)) (load-out (pth ground 'anr 'anr 'anr 'anr 'anl))
 					(nat (λ (x) `(Lsyl ,x ,order))) (nat-a (nat 'bls_natA)) (nat-o (nat 'bls_natO)) (nat-s (nat 'bls_natS))
-					(to (pth core 'anr 'anl 'anl)) (load-pos (pth core 'anr 'anl 'anr)) (nat-i (pth to 'anl 'anr 'anr)) (room (pth core 'anr 'anr 'anl)) (owed (pth all 'anr 'anl 'anl 'anl)) (long (pth owed 'anl 'anr 'anl))
+					(to (pth core 'anr 'anl 'anl)) (load-pos (pth core 'anr 'anl 'anr)) (nat-i (pth to 'anl 'anr 'anr)) (room (pth core 'anr 'anr 'anl)) (owed (pth all 'anr 'anl 'anl 'anl)) (long `(Lsyl blr_sinkLong ,owed))
 					(place `(Lsyl blr_sinkPlace (iand ,order (iand (iand ,nat-i ,(fst room)) (iand ,(snd room) ,long)))))
 					(low (pth place 'anl 'anl 'anl)) (far (snd place)) (file `(Lsyl blr_fileLengths ,elf))
 					(part (λ (nat-k up) `(Lsyl blk_part (iand ,area (iand (iand ,nat-o ,nat-k) (iand ,low ,up))))))
