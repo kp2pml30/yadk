@@ -1,0 +1,41 @@
+import "firsts.mm0";
+import "known.mm0";
+--| The words of a list of `E` numbers from `S` on
+def blr_namesFromAt (E S J W: class): wff = $ (pNat J /\ paLT J E) /\ W = pAdd J S $;
+def blr_namesFrom (E S: class) (.j .w: set): class = $ relationClass j w (blr_namesFromAt E S j w) $;
+--| The words `X`, and behind them, at `K`, the type `T`
+def blr_lispTypedAt (X K T J W: class): wff = $ pr J W e. X \/ (J = K /\ W = T) $;
+def blr_lispTyped (X K T: class) (.j .w: set): class = $ relationClass j w (blr_lispTypedAt X K T j w) $;
+--| The names of rank 2 in a memory: their number `N`, the types `X` of these and of the 2 names before them, and at `numbers` all names
+def blr_lispBook (M A N X: class): wff = $ mem_raw_loadRel M (pAdd A blf_wide) u8 N /\
+  (blt_words M (blm_span (pAdd A blf_numbers) (pAdd A blf_types)) mz mz (pAdd A blf_numbers) mz blc_names (blr_namesFrom blc_names mz) /\
+    blt_words M (blm_span (pAdd A blf_types) (pAdd (pAdd A blf_types) (pMul u8 (ms (ms N))))) mz mz (pAdd A blf_types) mz (ms (ms N)) X) $;
+def blr_lispAt (A M Y: class) (.n .x: set): wff = $ E. n E. x (Y = pr n x /\ blr_lispBook M A n x) $;
+--| `Ev` of rank 2
+def blr_lispNames (A: class) (.j .w: set): class = $ relationClass j w (blr_lispAt A j w) $;
+--| `Eh` of rank 2: the number of the names doesn't get smaller, and the types of the first ones stay
+def blr_typesStay (M N A: class) (.i .k .w: set): wff = $ A. i A. k A. w ((mem_raw_loadRel M (pAdd A blf_wide) u8 i /\ (pNat k /\ paLT k (ms (ms i)))) ->
+  mem_raw_loadRel M (pAdd (pAdd A blf_types) (pMul u8 k)) u8 w -> mem_raw_loadRel N (pAdd (pAdd A blf_types) (pMul u8 k)) u8 w) $;
+def blr_widens (M N A: class) (.i .j: set): wff = $ E. i E. j ((mem_raw_loadRel M (pAdd A blf_wide) u8 i /\ mem_raw_loadRel N (pAdd A blf_wide) u8 j) /\
+  ((pNat i /\ pNat j) /\ ~ paLT j i)) $;
+--| A row of rank 2 writes nothing that rank 1 knows, but may count a block
+def blr_firm (M N A: class) (.s .i: set): wff = $ blr_restored M N A /\ (A. s (mem_raw_loadRel M (pAdd A blf_last_block) u8 s -> mem_raw_loadRel N (pAdd A blf_last_block) u8 s) /\
+  A. s (mem_raw_loadRel M (pAdd A blf_block_count) u8 s -> E. i (mem_raw_loadRel N (pAdd A blf_block_count) u8 i /\ ~ paLT i s))) $;
+def blr_lispLaterAt (A Y Z: class) (.m .n: set): wff = $ E. m E. n (Z = pr m n /\ (blr_firm m n A /\ (blr_widens m n A /\ blr_typesStay m n A))) $;
+def blr_lispLater (A: class) (.j .w: set): class = $ relationClass j w (blr_lispLaterAt A j w) $;
+--| In its place for the rows that start a body: these set the names back
+def blr_lispFreshAt (A Y Z: class) (.m .n: set): wff = $ E. m E. n (Z = pr m n /\ blr_firm m n A) $;
+def blr_lispFresh (A: class) (.j .w: set): class = $ relationClass j w (blr_lispFreshAt A j w) $;
+--| So does each row of a record, if it counts no less
+theorem blr_recordFirm (A B C O S M N I J: class) (hJ: $ xSet J $):
+  $ (bls_order A B C O S /\ blm_same (blr_recording A) M N) /\ ((mem_raw_loadRel M (pAdd A blf_block_count) u8 I /\ mem_raw_loadRel N (pAdd A blf_block_count) u8 J) /\ ~ paLT J I) ->
+    blr_firm M N A $;
+--| The records of rank 2, but for `lambda`'s parts, which only its rows push
+def blr_isRecord (F: class) (.i .r: set): wff = $ E. i E. r (F = pr i r /\ (~ paLT i blc_op_program /\ paLT i blc_op_fill)) $;
+--| The parts of a row that are done word by word: such an item comes again at its place, below others that its row pushes
+def blr_isPart (F: class) (.i .r: set): wff = $ E. i E. r (F = pr i r /\ ~ paLT i blc_op_fill) $;
+def blr_partRoom: class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))))))))) $;
+--| `Dp` of rank 2: as `blr_places`, such a record only at the bottom of the stack, and such a part only with room for 3 more items
+def blr_lispPlace (A P F: class): wff = $ ((blt_isLow F \/ ~ paLT (pAdd A blf_blocks) (pAdd P blr_deepest)) /\ (blr_isRecord F -> P = pAdd A blf_stack)) /\
+  (blr_isPart F -> ~ paLT (pAdd A blf_blocks) (pAdd P blr_partRoom)) $;
+def blr_lispPlaces (A: class) (.j .w: set): class = $ relationClass j w (blr_lispPlace A j w) $;
