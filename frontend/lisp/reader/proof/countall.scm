@@ -10,7 +10,7 @@
 		(only (frontend sx source tac) tset)
 		(only (frontend sx text terms) open cases*)
 		(only (frontend lisp push ops) use-all)
-		(only (frontend lisp reader proof countcall) count-fixed memory-text here-text count-goes count-ok most-steps part count-run node node-nats)
+		(only (frontend lisp reader proof countcall) names-text count-fixed memory-text here-text count-goes count-ok most-steps part count-run node node-nats)
 		(only (frontend lisp reader proof headcall) fits)
 		(prefix (only (frontend lisp reader proof countcall) F) frontend/lisp/reader/proof/countcall:))
 	(export F)
@@ -28,17 +28,19 @@
 
 		# -- 1 name more
 		(define new-name #"(lt_free h /\ ~ h e. g)")
-		(theorem F lrlCountGoesMore ((P L R A Q M N Y H E S C class) (b d k g h c set) (bound m v set))
-			(str "((" new-name #" /\ (pNat k /\ d = lm_pair h c)) /\ " (count-goes "d" "k" "g") ") -> " (count-goes "c" "(ms k)" "(lt_add g h)"))
-			(named `(!! iald m (!! iald v (exp (Lmpd (iand anrl (mpbird (Lsyl lrlCountedOfC ,(on 'anl 'anl 'anr 'anr))
-				(Lsyl lrl_countedMore (iand (iand ,(on 'anl 'anl 'anr 'anl) ,(on 'anl 'anl 'anl)) anrr)))) (Lsyl (!! lrlCountEnd m xSetS) anlr)))))))
+		(theorem F lrlCountGoesMore ((P L R A Q M N Y H E S C class) (b d k g h c p r set) (bound m v set))
+			(str "((" new-name #" /\ (pNat k /\ d = lm_pair h c)) /\ (" (count-goes "d" "k" "g" "p") #" /\ (" (names-text "r") " -> " (names-text "p") "))) -> " (count-goes "c" "(ms k)" "(lt_add g h)" "r"))
+			(named `(!! iald m (!! iald v (exp (Lmpd (iand anrl (iand (mpbird (Lsyl lrlCountedOfC ,(on 'anl 'anl 'anr 'anr))
+				(Lsyl lrl_countedMore (iand (iand ,(on 'anl 'anl 'anr 'anl) ,(on 'anl 'anl 'anl)) ,(on 'anr 'anr 'anl)))) (Lmpd ,(on 'anr 'anr 'anr) ,(on 'anl 'anr 'anr))))
+				(Lsyl (!! lrlCountEnd m xSetS) ,(on 'anl 'anr 'anl))))))))
 		(define (next i k g t) (str "lrlCountNext P L R A Q M Y H E S " i " " k " " g " w " t " b"))
 		(theorem F lrlCountOneMore ((K class)) (str #"pNat K /\ paLT (ms K) " small " -> pNat (pAdd u1 K) /\\ paLT (pAdd u1 K) " small) (proof (by lia :cert (#false ((0 1))))))
 		(theorem F lrlCountOneLess ((K class)) (str #"pNat K /\ paLT (ms K) " small " -> pNat K /\\ paLT K " small) (proof (by lia :cert (#false ((0 1))))))
 
 		# -- The name behind the dot is the last one
-		(theorem F lrlCountLast1 ((P L R A Q M N Y H E S C class) (b n w e k g h set) (bound m set) (hA "xSet A"))
-			(str "((((" count-fixed #" /\ w = u4) /\ (pNat k /\ paLT (ms k) " small #")) /\ " new-name ") /\\ " (count-goes "h" "k" "g") ") /\\ " (memory-text "n" "(lt_add g h)") " -> "
+		(define last-goes (str "(" (count-goes "h" "k" "g" "p") " /\\ " (names-text "p") ")"))
+		(theorem F lrlCountLast1 ((P L R A Q M N Y H E S C class) (b n w e k g h p set) (bound m set) (hA "xSet A"))
+			(str "((((" count-fixed #" /\ w = u4) /\ (pNat k /\ paLT (ms k) " small #")) /\ " new-name ") /\\ " last-goes ") /\\ " (memory-text "n" "(lt_add g h)") " -> "
 				(count-ok "n" "mz" "(pAdd u1 k)" "w" one))
 			(let* ((fixed (on 'anl 'anl 'anl 'anl 'anl)) (nat-k (on 'anl 'anl 'anl 'anr)) (now `(iand ,fixed anrl)) (both `(Lsyl (lrlCountReady hA) ,now)) (rdy (fst both))
 					(count `(Lsyl lrlCountOneMore ,nat-k)) (odd (below-word (expt 2 59) `(Lsyl lrlOddLia (Lsyl lrlCountOneLess ,nat-k)))) (twice (below-word (expt 2 59) `(Lsyl lrlTwiceLia ,count))))
@@ -46,10 +48,10 @@
 					,(count-run "lrw_countDotted" `(Lsyl lrlStepsNat ,rdy) (list (n 0) (fst count) `(Lsyl anl (Lsyl lrc_readyNats ,rdy)) (n 4)) rdy
 						`(((below C) . ,count) ((word V) . ,odd) ((fact (sub (lin 0 (2 C)) 1)) . (iand (Lsyl lrlDottedLia ,(fst nat-k)) (iand ,twice ,odd)))
 							((load A "reader_takes-frame") . (Lsyl lrlCountFrame ,now)))
-						`(Lsyl (!! lrlCountReturn m blm_addSet) (iand ,(under (on 'anl 'anr)) (iand (iand ,(under 'anr) anr)
-							(Lsyl lrl_countedLast (iand ,(under (fst nat-k)) ,(under (on 'anl 'anl 'anr))))))))))))
-		(theorem F lrlCountLastNext ((P L R A Q M N Y H E S C class) (b w e k g h set) (bound n m set) (hA "xSet A"))
-			(str "(((" count-fixed #" /\ w = u4) /\ (pNat k /\ paLT (ms k) " small #")) /\ " new-name ") /\\ " (count-goes "h" "k" "g") " -> " (next "mz" "(pAdd u1 k)" "(lt_add g h)" one))
+						`(Lsyl (!! lrlCountReturn m blm_addSet) (iand ,(under (on 'anl 'anr 'anl)) (iand (iand ,(under 'anr) anr)
+							(iand (Lsyl lrl_countedLast (iand ,(under (fst nat-k)) ,(under (on 'anl 'anl 'anr)))) ,(under (on 'anl 'anr 'anr)))))))))))
+		(theorem F lrlCountLastNext ((P L R A Q M N Y H E S C class) (b w e k g h p set) (bound n m set) (hA "xSet A"))
+			(str "(((" count-fixed #" /\ w = u4) /\ (pNat k /\ paLT (ms k) " small #")) /\ " new-name ") /\\ " last-goes " -> " (next "mz" "(pAdd u1 k)" "(lt_add g h)" one))
 			(named '(!! iald n (exp (!! lrlCountLast1 m hA)))))
 
 		# -- All of them, with U as the bound
@@ -73,14 +75,14 @@
 		(define rest-list "lrn_list M (lrc_nodes A Q) (lrn_leafs Y T) w r o e c")
 		(theorem F lrlCountNumberC ((P L R A U V X T class) (b n r set)) (str "U = V -> (" (count-ok "n" "r" "U" "X" "T") " <-> " (count-ok "n" "r" "V" "X" "T") ")") (proof (by congr)))
 		(theorem F lrlCountRest1 ((P L R A Q M N Y T H E S C class) (b n w e k g h r o c t set))
-			(str "((((" count-fixed #" /\ " rest-list #") /\ ((pNat k /\ (pNat (ms k) /\ ~ paLT o (ms k))) /\ paLT e (pAdd o t))) /\ " (count-goes "c" "(ms k)" "(lt_add g h)") #") /\ lrlCounts " all " t b w e) /\\ "
+			(str "((((" count-fixed #" /\ " rest-list #") /\ ((pNat k /\ (pNat (ms k) /\ ~ paLT o (ms k))) /\ paLT e (pAdd o t))) /\ " (count-goes "c" "(ms k)" "(lt_add g h)" "r") #") /\ lrlCounts " all " t b w e) /\\ "
 				(memory-text "n" "(lt_add g h)") " -> " (count-ok "n" "r" "(pAdd u1 k)" "w" (steps "t")))
 			(let ((counted (on 'anl 'anl 'anl 'anr)))
 				(named `(mpbird (Lsyl lrlCountNumberC (Lsyl lrlMoreLia ,(fst (fst counted))))
 					(Lmpd (iand ,(snd counted) (iand (iand ,(on 'anl 'anl 'anl 'anl 'anl) (iand anr (iand ,(on 'anl 'anl 'anl 'anl 'anr) ,(snd (fst counted))))) ,(on 'anl 'anl 'anr)))
 						(Lsyl (lrlCountsAt smMsSet (lnAddSet xSetS xSetS)) anlr))))))
 		(theorem F lrlCountRest ((P L R A Q M N Y T H E S C class) (b w e k g h r o c t set) (bound n set))
-			(str "(((" count-fixed #" /\ " rest-list #") /\ ((pNat k /\ (pNat (ms k) /\ ~ paLT o (ms k))) /\ paLT e (pAdd o t))) /\ " (count-goes "c" "(ms k)" "(lt_add g h)") #") /\ lrlCounts " all " t b w e -> "
+			(str "(((" count-fixed #" /\ " rest-list #") /\ ((pNat k /\ (pNat (ms k) /\ ~ paLT o (ms k))) /\ paLT e (pAdd o t))) /\ " (count-goes "c" "(ms k)" "(lt_add g h)" "r") #") /\ lrlCounts " all " t b w e -> "
 				(next "r" "(pAdd u1 k)" "(lt_add g h)" (steps "t")))
 			(named '(!! iald n (exp lrlCountRest1))))
 
@@ -121,7 +123,9 @@
 					`(Lsyl (!! lrlCountRest n9) (iand (iand (iand (iand ,(under (pth given 'anl 'anl)) ,(under (on 'anr 'anr 'anl 'anr)))
 							(iand (iand ,(under (part 'nat-k given)) ,(under up-k))
 								,(under `(Lsyl lrlFuelLia (iand (iand (iand ,(pth listed 'anl 'anr) (iand ,(pth listed 'anl 'anl) ,(on 'anl 'anl 'anl))) ,(fst ends)) (iand (iand ,(on 'anl 'anr 'anl) ,(on 'anr 'anl 'anl 'anr 'anr)) ,(snd ends)))))))
-							(Lsyl (!! lrlCountGoesMore m n9) (iand (iand anr (iand ,(under (part 'nat-k given)) ,(under (on 'anr 'anr 'anr)))) ,(under (part 'goes given))))) ,(under (on 'anl 'anl 'anr))))
+							(Lsyl (!! lrlCountGoesMore m n9) (iand (iand anrl (iand ,(under (part 'nat-k given)) ,(under (on 'anr 'anr 'anr)))) (iand ,(under (part 'goes given))
+								(exp (Lsyl lrlNamesNext (iand (iand ,(under (under `(iand ,(part 'ready given) (iand ,is lrlMoreFits))))
+									(iand ,(under (under `(iand ,(on 'anr 'anl 'anl 'anl) ,(on 'anr 'anl 'anr)))) ,(under 'anrr))) anr))))))) ,(under (on 'anl 'anl 'anr))))
 					(node-of (on 'anr 'anl 'anr) is 'lrlMoreFits)))))
 		(define final (str "(((p = " at-a #" /\ (pNat a /\ ~ paLT a s)) /\ lrn_slot M (lrc_nodes A Q) a u2 mz) /\ (lrn_is M (lrc_nodes A Q) (lrn_leafs Y T) a o d /\ (pNat e /\ ~ paLT e o)))"))
 		(theorem F lrlTurnFinal ((P L R A Q M N Y T H E S C class) (b n w e p k s d g t a o set) (bound m n9 set) (hA "xSet A")) (str turn " /\\ (w = u4 /\\ " final ") -> " done)
@@ -133,7 +137,8 @@
 					(p `(iand (iand ,given ,(pth row 'anl 'anl)) (iand (iand ,(pth row 'anl 'anr) ,is) ,fit))))
 				(named `(Lsyl lrlCountLift (iand (iand (iand ,(pth row 'anl 'anl 'anl) (Lsyl (lrlCountNats hA) ,p)) (iand ,(fst (fst (all-nats 'anl))) ,(snd (snd (all-nats 'anl)))))
 					(Lsyl (!! lrlCountTurn m hA ,(tset 0)) (iand ,p (iand (Lsyl lrlOneSteps ,nat-n)
-						(exp (Lsyl (!! lrlCountLastNext n9 m hA) (iand (iand (iand (iand ,(under (pth given 'anl 'anl)) ,(under 'anrl)) (iand ,(under (part 'nat-k given)) ,(under (snd low)))) anr) ,(under (part 'goes given)))))))))))))
+						(exp (Lsyl (!! lrlCountLastNext n9 m hA) (iand (iand (iand (iand ,(under (pth given 'anl 'anl)) ,(under 'anrl)) (iand ,(under (part 'nat-k given)) ,(under (snd low)))) anrl) (iand ,(under (part 'goes given))
+							(Lsyl lrlNamesLast (iand ,(under `(iand ,(part 'ready given) (iand ,is ,fit))) (iand ,(under `(iand ,(pth row 'anl 'anl 'anl) ,(pth row 'anl 'anr))) anrr)))))))))))))))
 		(theorem F lrlCountsTurn ((P L R A Q M N Y T H E S C class) (b n w e p k s d g t set) (bound m n9 set) (hA "xSet A")) (str turn " -> " done)
 			(named (cases* `(Lsyl lrl_rowedOf ,(part 'list (on 'anr 'anr)))
 				'(!! lrlTurnNone m hA)

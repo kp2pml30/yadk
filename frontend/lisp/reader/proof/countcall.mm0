@@ -2,3 +2,4 @@ import "newscope.mm0";
 import "hashed.mm0";
 import "rowed.mm0";
 import "counted.mm0";
+import "onlynames.mm0";
