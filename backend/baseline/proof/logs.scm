@@ -28,14 +28,14 @@
 		(define (sized text) (foldr (λ (c r) (str (if (eqv? c #\@) (number-text change) (list->string (list c))) r)) "" (string->list text)))
 
 		# --What is known
-		(def F bll_since ((W M A F K class) (dummy c j n x y set)) wff
-			(str #"A. c A. j (((pNat j /\ F = blu_at c j) /\ blk_behind A c) -> blu_kept W M c j /\ "
+		(def F bll_since ((W M A C F K class) (dummy c j n x y set)) wff
+			(str #"A. c A. j (((pNat j /\ F = blu_at c j) /\ (blk_behind A c /\ ~ paLT c C)) -> blu_kept W M c j /\ "
 				"A. n A. x A. y (blk_isName n -> blu_had W c j (blk_name A n) x y -> blu_had M c (pAdd j K) (blk_name A n) x y))"))
 		# K changes behind F and R more are among those from C to before O
 		(def F bll_fits ((C O F K R class)) wff #"(pNat F /\ (pNat K /\ pNat R)) /\ (~ paLT F C /\ ~ paLT O (blu_at F (pAdd K R)))")
 		(def F bll_known ((W M A B C O Z F R class) (dummy k set)) wff
 			(str #"E. k ((mem_raw_loadRel M (pAdd A blf_change) u8 (blu_at F k) /\ bll_fits C O F k R) /\ "
-				#"((Z = B /\ k = mz) \/ (~ Z = B /\ (blk_log M A F k /\ bll_since W M A F k))))"))
+				#"((Z = B /\ k = mz) \/ (~ Z = B /\ (blk_log M A F k /\ bll_since W M A C F k))))"))
 		(def F bll_open ((W M A B C O Z F R class)) wff #"mem_raw_loadRel M (pAdd A blf_open) u8 Z /\ bll_known W M A B C O Z F R")
 		(define F (congr-lemmas F '((bla_log 2 #f))))
 
@@ -109,10 +109,10 @@
 				`(iand (sylc pAddNat ,j ,k) (Lsyl bll_markTo (iand (iand (iand (iand (iand ,(on 'anr 'anr 'anl 'anr) ,j) ,(on 'anl 'anr 'anl 'anr)) (Lsyl bls_natO ,(on 'anl 'anl))) ,(on 'anr 'anl 'anr)) ,(on 'anl 'anr 'anr 'anr))))))
 		(define (since-at c j) `(Lmpd ,c (Lsyl (!! eal j) (Lsyl (!! eal c) ,j))))
 		(theorem F bll_sinceStays ((A B C O S Sx W M N F K R class))
-			(str "((" emitted #") /\ bll_fits C O F K R) /\ bll_since W M A F K -> bll_since W N A F K")
-			(let* ((all (on 'anl 'anl 'anl)) (mark 'anr) (j (on 'anr 'anl 'anl)) (k (on 'anl 'anl 'anr 'anl 'anr 'anl)) (since (since-at 'anr (on 'anl 'anr)))
-					(fits `(Lsyl bll_markFits (iand (iand (Lsyl anl ,all) ,(on 'anl 'anl 'anr)) anr)))
-					(kept `(Lsyl bll_entriesStay (iand (iand ,all (iand ,(on 'anr 'anr) ,(fst fits))) ,(snd fits)))))
+			(str "((" emitted #") /\ bll_fits C O F K R) /\ bll_since W M A C F K -> bll_since W N A C F K")
+			(let* ((all (on 'anl 'anl 'anl)) (behind (on 'anr 'anr 'anl)) (j (on 'anr 'anl 'anl)) (k (on 'anl 'anl 'anr 'anl 'anr 'anl)) (since (since-at 'anr (on 'anl 'anr)))
+					(fits `(Lsyl bll_markFits (iand (iand (Lsyl anl ,all) ,(on 'anl 'anl 'anr)) (iand anrl ,behind))))
+					(kept `(Lsyl bll_entriesStay (iand (iand ,all (iand ,behind ,(fst fits))) ,(snd fits)))))
 				(named `(!! iald c (!! iald j (exp (iand
 					(Lsyl blu_keptThen (iand ,(fst since) (Lsyl blu_keptLess (iand (iand ,j ,k) ,kept))))
 					(!! iald n (!! iald x (!! iald y (exp (syld

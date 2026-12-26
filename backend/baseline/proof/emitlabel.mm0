@@ -1,0 +1,7 @@
+import "calls.mm0";
+import "blockwords.mm0";
+import "labelways.mm0";
+--| The run goes on at the word `W` behind the 4 octets of a label, from any state that has the text `X` to come: the ELF so far and what waits may be others than before
+def blr_goes (J Vf M A B C O S G I Q H U D E X Ls T Ad Nb F P L R W Rs N: class) (b: set) (.m .v .k: set): wff =
+  $ A. m A. v A. k (((bls_core J v m A B C O S G (pAdd I u4) Q H U D E X Ls T /\ blr_rest J v Vf m A B O (pAdd I u4) H Ls Ad Nb k) /\
+    (blm_same (blm_and (bls_emits A O S F) (blm_span (pAdd A blc_size_arena) B)) M m /\ blr_blocks M m A Nb)) -> blp_leads P L R W m Rs b N) $;
