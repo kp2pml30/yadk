@@ -200,9 +200,11 @@
 						(iand (iand (Lsyl abl_setOk (iand (iand ,(pth (regs st) 'anl 'anl) ,cx) (iand ,(is-place st) (Lsyl abl_knownNot ,(side-of st))))) (mEqTrd (Lsyl natvEq (Lsyl list_lenEq ,(snd args))) ,(pth (regs st) 'anl 'anr)))
 							(mpbird (Lsyl blr_labelsEq ,(fst args)) (Lsyl (!! blr_labelsPut ,(x 0))
 								(iand (iand ,(types st) (iand ,cx ,(is-place st))) (iand ,(snd (regs st)) (Lsyl (!! blr_copyLabels ,(x 1) ,(x 2) ,(x 3) ,(x 0)) (iand ,(snd (regs st)) ,(fst (b-of st))))))))))))
-			# room for 1 change that is not made
+			# Allow for 1 unused change. No text was emitted: give `ended` the reflexive bound to transport from I to In.
 			(define (unspent next)
-				(λ (st) (next (set-all st 'left (- (has st 'left) 1) 'more `(Lsyl bls_moreLess (iand ,(has st 'more) (iand ,(has st 'nat-r) ,(core-of (has st 'core) 'nat-o))))))))
+				(λ (st) (next (set-all st 'left (- (has st 'left) 1)
+					'ahead `(Lsyl ordIrrefl ,(has st 'nat-0))
+					'more `(Lsyl bls_moreLess (iand ,(has st 'more) (iand ,(has st 'nat-r) ,(core-of (has st 'core) 'nat-o))))))))
 			(define (known-chain way)
 				(retext (by-side "silent")
 					(via-way way (start-words known-words)
