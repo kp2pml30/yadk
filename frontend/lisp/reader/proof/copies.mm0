@@ -1,0 +1,5 @@
+import "../../../../backend/baseline/proof/forks.mm0";
+--| `N` has at `T` the `K` words that `M` has at `S`, and nothing else is changed. The words may lie over their old places, if `T` isn't below `S`
+def lrw_words (M N S T K: class) (.i .x: set): wff =
+  $ A. i A. x ((pNat i /\ paLT i K) -> mem_raw_loadRel M (pAdd S (pMul u8 i)) u8 x -> mem_raw_loadRel N (pAdd T (pMul u8 i)) u8 x) $;
+def lrw_copied (M N S T K: class): wff = $ blm_same (blm_span T (pAdd T (pMul u8 K))) M N /\ lrw_words M N S T K $;

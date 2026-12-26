@@ -1,0 +1,127 @@
+# The loop `copy-down` as a whole, in each of its 3 places: K words go from S to T, which isn't below S, in a constant number of steps for each
+(define-library (frontend lisp reader proof copydown)
+	(import (owl toplevel)
+		(core file)
+		(only (model amd64 mem sem) bkM-nat bkM-mul)
+		(only (logic nat peano logic cong) congr-lemmas)
+		(only (frontend sx baseline proof blocks) number-text)
+		(backend object proof tac)
+		(only (backend object proof simtac) V congr)
+		(only (backend baseline proof blocks) mm0-name)
+		(only (backend baseline proof common) ok-goal)
+		(only (backend baseline proof ways) way-steps)
+		(only (frontend lisp reader proof rounds) add-def)
+		(only (frontend lisp source fine) add-theorem)
+		(only (frontend lisp reader proof copyway) turns)
+		(prefix (only (frontend lisp reader proof copies) F) frontend/lisp/reader/proof/copies:)
+		(prefix (only (frontend lisp reader proof copyway) F) frontend/lisp/reader/proof/copyway:)
+		(prefix (only (backend object proof leword) F) backend/object/proof/leword:))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/reader/proof/copydown"))
+		(import-unit F frontend/lisp/reader/proof/copies:F)
+		(import-unit F frontend/lisp/reader/proof/copyway:F)
+		(import-unit F backend/object/proof/leword:F)
+		(define str string-append)
+		(define (cat . xs) (string->symbol (apply str (map (λ (x) (if (symbol? x) (symbol->string x) x)) xs))))
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define same '(La1i mEqId))
+		(define (n k) `(La1i ,(bkM-nat k)))
+
+		# -- Numbers and octets
+		(theorem F lrwNext ((S K class)) #"pNat S /\ pNat K -> pAdd S (pMul u8 (ms K)) = pAdd (pAdd S (pMul u8 K)) u8" (proof (by lia)))
+		(theorem F lrwNotFirst ((S K class)) #"pNat S /\ pNat K -> ~ pAdd (pAdd S (pMul u8 K)) u8 = S" (proof (by lia)))
+		(theorem F lrwLastPart ((S K class)) #"pNat S /\ pNat K -> ~ paLT (pAdd S (pMul u8 K)) S /\ ~ paLT (pAdd S (pMul u8 (ms K))) (pAdd (pAdd S (pMul u8 K)) u8)" (proof (by lia)))
+		(theorem F lrwTimes ((K class)) "pNat K -> pNat (pMul u8 K)" (proof (by lia)))
+		(theorem F lrwBack ((M D class)) #"blm_area M D u8 -> pAdd D u8 = pAdd D u8 /\ (yb_bits u40 (pAdd D u8) /\ yb_bits u40 D)"
+			`(iand ,same (iand (blm_atBits ,(bkM-nat 8) (ordIrrefl ,(bkM-nat 8))) blm_baseBits)))
+		(theorem F lrwLoadHas ((M Q class) (bound x set)) "mem_raw_readable M Q u8 -> E. x mem_raw_loadRel M Q u8 x"
+			`(Lmpd (!! obl_wordOf x) (!! eximd x (exp (iand (iand (La1i (ax_mp mEqId orr)) anl)
+				(iand (mpbird ,(congr 'congr_yb_bits `(La1i ,(bkM-mul 8 8)) same) anrl) anrr))))))
+
+		(define F (congr-lemmas F '((lrw_copied 5 #t))))
+
+		# -- What each turn needs: the struct, and both places with K words
+		(def F lrw_copyRoom ((M S T K class)) wff #"(blm_area M S (pMul u8 K) /\ blm_area M T (pMul u8 K)) /\ ~ paLT T S")
+		(theorem F lrwAreaLast ((M S K class)) #"pNat K /\ blm_area M S (pMul u8 (ms K)) -> blm_area M (pAdd S (pMul u8 K)) u8"
+			(let ((sk `(iand ,(on 'anr 'anl 'anl 'anl) anl)))
+				`(Lsyl blk_part (iand anr (iand (iand (Lsyl lrwPlaceNat ,sk) ,(n 8)) (Lsyl lrwLastPart ,sk))))))
+		(theorem F lrwAreaRest ((M S K class)) #"pNat K /\ blm_area M S (pMul u8 (ms K)) -> blm_area M S (pMul u8 K)"
+			(let ((s (on 'anr 'anl 'anl 'anl)))
+				`(Lsyl blk_part (iand anr (iand (iand ,s (Lsyl lrwTimes anl)) (Lsyl lrwRest (iand ,s anl)))))))
+		(theorem F lrwRoomNext ((X W M S T K class) (hS "xSet S") (hT "xSet T")) #"(pNat K /\ blm_same X W M) /\ lrw_copyRoom W S T (ms K) -> lrw_copyRoom M S T K"
+			(let ((next (λ (h p) `(Lsyl (blk_sameArea ,h) (iand anlr (Lsyl lrwAreaRest (iand anll ,p)))))))
+				`(iand (iand ,(next 'hS (on 'anr 'anl 'anl)) ,(next 'hT (on 'anr 'anl 'anr))) ,(on 'anr 'anr))))
+		(theorem F lrwReadyNext ((X W M P L A N J class) (hA "xSet A")) #"(lrw_ready P L W A N /\ pNat J) /\ blm_same X W M -> lrw_ready P L M A J"
+			`(iand (iand ,(on 'anl 'anl 'anl 'anl) ,(on 'anl 'anr)) (Lsyl (blk_sameArea hA) (iand anr ,(on 'anl 'anl 'anr)))))
+
+		# -- The loop in the place of TURN; KEPT are the names of what it keeps besides S
+		(define (loop-of F turn tag kept)
+			(define (named-by . xs) (apply cat (cons "lrw_" (cons tag xs))))
+			(define T (apply way-steps turn))
+			(define kept-text (foldr (λ (v r) (str (symbol->string v) " " r)) "" kept))
+			(define (args p q) (str "(sxd_from1 (cgr_w " p " (cgr_w " q " (cgr_w A " (foldr (λ (v r) (str "(cgr_w " (symbol->string v) " " r ")")) "(cgr_w S mz)" kept) "))))"))
+			(define (goal m p q steps) (str "blp_ok P L R bln_" (mm0-name (cadr turn)) " " m " " (args p q) " b " steps))
+			(define (steps k) (str "(pAdd (pMul " (number-text T) " " k ") N)"))
+			(define (place s k) (str "(pAdd " s " (pMul u8 " k "))"))
+			(define (at m k) (goal m (place "S" k) (place "T" k) (steps k)))
+			(define words (append '(P L R A) (append kept '(S T N))))
+			(define all-bits (cons 'S kept))
+			(define bits (foldr (λ (v r) (let ((t (str "yb_bits u40 " (symbol->string v)))) (if r (str "(" t #" /\ " r ")") t))) #false all-bits))
+			(define then-is (named-by "Then")) (define loops-is (named-by "Loops"))
+			(define (then w k) (str (symbol->string then-is) " P L R A " kept-text "S T N " k " " w " b"))
+			(define (loops k) (str (symbol->string loops-is) " P L R A " kept-text "S T N " k " b"))
+			(define (given w k) (str "((lrw_ready P L " w #" A N /\ " bits #") /\ lrw_copyRoom " w " S T " k ")"))
+			(define hyps (map (λ (v) (list (cat "h" v) (str "xSet " (symbol->string v)))) (append '(A) (append kept '(S T)))))
+			(define (vars . more) (append words (append more '(class))))
+			(define ends (append '("S" "T" "A") (append (map symbol->string kept) '("S"))))
+			(define then-at1 (named-by "ThenAt1")) (define then-at (named-by "ThenAt")) (define ok-c (named-by "OkC")) (define loops-c (named-by "LoopsC")) (define loops-at (named-by "LoopsAt"))
+			(define then-next (named-by "ThenNext")) (define turn-next (named-by "TurnNext")) (define no-turn (named-by "NoTurn"))
+			(let* ((F (add-def F then-is (list (vars 'K 'W) '(b set) '(dummy m set)) 'wff (str "A. m (lrw_copied W m S T K -> " (goal "m" "S" "T" "N") ")")))
+					(F (add-def F loops-is (list (vars 'K) '(b set) '(dummy w set)) 'wff (str "A. w (" (given "w" "K") #" /\ " (then "w" "K") " -> " (at "w" "K") ")")))
+					(F (add-theorem F loops-c (list (vars 'K 'J) '(b set)) (str "K = J -> (" (loops "K") " <-> " (loops "J") ")") '(:steps (by congr))))
+					(F (add-theorem F ok-c (list (append '(M X Y U V E D P L R A) (append kept '(S class))) '(b set))
+							(str #"X = Y /\ (U = V /\ E = D) -> (" (goal "M" "X" "U" "E") " <-> " (goal "M" "Y" "V" "D") ")") '(:steps (by congr))))
+					(F (add-theorem F then-at1 (list (vars 'K 'W) '(b set) '(bound m set)) (str (then "W" "K") #" /\ lrw_copied W m S T K -> " (goal "m" "S" "T" "N")) (named '(imp (!! eal m)))))
+					(F (add-theorem F then-at (list (vars 'K 'W 'M) '(b set) '(hM "xSet M")) (str (then "W" "K") #" /\ lrw_copied W M S T K -> " (goal "M" "S" "T" "N"))
+							(of-names '((m hM)) `(imp (and (,then-is P L R A ,@kept S T N K W b) (lrw_copied W m S T K)) ,(cdr (ok-goal (cadr turn) ends))) `(!! ,then-at1 m))))
+					(F (add-theorem F loops-at (list (vars 'K) '(b set) '(bound w set)) (str (loops "K") #" /\ (" (given "w" "K") #" /\ " (then "w" "K") ") -> " (at "w" "K")) (named '(imp (!! eal w)))))
+
+					# nothing to copy, and 1 word more
+					(F (add-theorem F (named-by "StepsNone") '((N class)) (str "pNat N -> " (steps "mz") " = N") '(:steps (by lia))))
+					(F (add-theorem F (named-by "StepsNext") '((K N class)) (str #"pNat K /\ pNat N -> " (steps "(ms K)") " = pAdd " (number-text T) " " (steps "K")) '(:steps (by lia))))
+					(F (add-theorem F (named-by "StepsNat") '((K N class)) (str #"pNat K /\ pNat N -> pNat " (steps "K")) '(:steps (by lia))))
+					(turned (str #"((((pNat S /\ pNat T) /\ pNat K) /\ ~ paLT T S) /\ (mem_raw_loadRel W " (place "S" "K") #" u8 X /\ (blm_same (blm_span (pAdd " (place "T" "K") " mz) (pAdd " (place "T" "K")
+						#" u8)) W M /\ mem_raw_loadRel M " (place "T" "K") " u8 X)))"))
+					(F (add-theorem F no-turn (list (vars) '(b set)) (loops "mz")
+							(named `(ax_mp tru (!! iald w (La1i (mpbird
+								(Lsyl ,ok-c (iand (Lsyl lrwNoneAt ,(on 'anl 'anr 'anl 'anl 'anl 'anl 'anl)) (iand (Lsyl lrwNoneAt ,(on 'anl 'anr 'anl 'anr 'anl 'anl 'anl)) (Lsyl ,(named-by "StepsNone"),(on 'anl 'anl 'anl 'anl 'anr)))))
+								(Lsyl (,then-at xSetS) (iand anr (La1i (ax_mp tru lrw_copyNone)))))))))))
+					(F (add-theorem F then-next (list (vars 'K 'W 'M 'X) '(b set) '(hT "xSet T") '(hX "xSet X"))
+							(str "(" turned #") /\ " (then "W" "(ms K)") " -> " (then "M" "K"))
+							(named `(!! iald z (exp (Lsyl (,then-at xSetS) (iand anlr (Lsyl (lrw_copyMore hT hX) (iand anll anr)))))))))
+					(F (add-theorem F turn-next (append (list (vars 'K 'W) '(b x set)) (cons '(hW "xSet W") hyps))
+							(str "((pNat K /\\ " (loops "K") ") /\\ (" (given "W" "(ms K)") " /\\ " (then "W" "(ms K)") ")) /\\ mem_raw_loadRel W " (place "S" "K") " u8 x -> " (at "W" "(ms K)"))
+							(let* ((k (on 'anl 'anl 'anl)) (giv (on 'anl 'anr 'anl)) (ready (pth giv 'anl 'anl)) (all (pth giv 'anl 'anr)) (room (snd giv)) (nat-n (pth ready 'anl 'anr))
+									(area-s (pth room 'anl 'anl)) (area-t (pth room 'anl 'anr)) (s (pth area-s 'anl 'anl 'anl)) (t (pth area-t 'anl 'anl 'anl)) (g (λ (p) `(Lsyl ,p anl)))
+									(last-s `(Lsyl lrwAreaLast (iand ,k ,area-s))) (last-t `(Lsyl lrwAreaLast (iand ,k ,area-t))) (moved (on 'anr 'anl))
+									(bits-of (let loop ((vs all-bits) (p all)) (if (null? (cdr vs)) (list p) (cons (fst p) (loop (cdr vs) (snd p)))))))
+								(named `(mpbird (Lsyl ,ok-c (iand (Lsyl lrwNext (iand ,s ,k)) (iand (Lsyl lrwNext (iand ,t ,k)) (Lsyl ,(named-by "StepsNext") (iand ,k ,nat-n)))))
+									(Lsyl (!! ,(string->symbol (car turn)) m hW hA blm_addSet blm_addSet hS ,@(map (λ (v) (cat "h" v)) kept) xSetS)
+										(iand (iand (iand ,(pth ready 'anl 'anl) (Lsyl ,(named-by "StepsNat") (iand ,k ,nat-n))) ,(snd ready))
+											(iand
+												(!! iald m (exp (Lsyl (!! ,loops-at m) (iand ,(g (on 'anl 'anl 'anr)) (iand
+													(iand (iand (Lsyl (lrwReadyNext hA) (iand (iand ,(g ready) ,(g nat-n)) ,moved)) ,(g all))
+														(Lsyl (lrwRoomNext hS hT) (iand (iand ,(g k) ,moved) ,(g room))))
+													(Lsyl (,then-next hT xSetS) (iand
+														(iand (iand (iand (iand ,(g s) ,(g t)) ,(g k)) ,(g (snd room))) (iand ,(g 'anr) anr)) ,(g (on 'anl 'anr 'anr)))))))))
+												,(foldr (λ (p r) (if r `(iand ,p ,r) p)) #false
+													(append bits-of (list last-s last-t 'anr `(Lsyl lrwNotFirst (iand ,s ,k)) `(Lsyl lrwBack ,last-s) `(Lsyl lrwBack ,last-t))))))))))))
+					# all turns
+					(F (add-theorem F (named-by "Loop") (append (list (vars 'K) '(b set)) hyps) (str "pNat K -> " (loops "K"))
+							(named `(!! interpInd k1 y1 ,loops-c ,loops-c ,loops-c ,loops-c ,no-turn
+								(exp (!! iald w (exp (Lmpd (Lsyl lrwLoadHas ,(snd `(Lsyl lrwAreaLast (iand ,(on 'anl 'anl) ,(on 'anr 'anl 'anr 'anl 'anl)))))
+									(!! opsElim x (exp (,turn-next xSetS ,@(map car hyps)))))))))))))
+				F))
+		(define F (fold (λ (F l) (apply loop-of (cons F l))) F (zip cons turns '(("row" ()) ("consts" (H)) ("runtime" ())))))
+))

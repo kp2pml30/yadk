@@ -1,0 +1,7 @@
+import "slots.mm0";
+--| 8 words at `p`, those that `constant` writes for the word `v`, are the record of the constant `X` in the slot `S`
+theorem lrc_smallPut (M Y L S X: class) (p t: set) {v: set} (hS: $ xSet S $): $ (lz_small Y X v /\ (pNat p /\ pNat t)) /\
+  (mem_raw_loadRel M p u8 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2))))) /\ (mem_raw_loadRel M (pAdd p u8) u8 mz /\ (mem_raw_loadRel M (pAdd p u10) u8 mz /\
+    (mem_raw_loadRel M (pAdd p (Tb0 (Tb0 (Tb0 (Tb1 u1))))) u8 mz /\ (mem_raw_loadRel M (pAdd p u20) u8 mz /\
+      (mem_raw_loadRel M (pAdd p (Tb0 (Tb0 (Tb0 (Tb1 u2))))) u8 S /\ (mem_raw_loadRel M (pAdd p (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) u8 mz /\
+        mem_raw_loadRel M (pAdd p (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))) u8 v))))))) -> blv_slot M Y L (blv_at p t) S X (blv_at (pAdd p u40) (ms t)) $;
