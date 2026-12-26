@@ -124,7 +124,7 @@
 
 		# --The end, from the last word on
 		(define news "(pr (pAdd u1 Nn) (blr_lispTyped Xt (pAdd u2 Nn) blc_any_type))")
-		(define goes (str "blr_goesOn Lo M A Un " to-come " (pAdd u1 Nn) (blr_lispTyped Xt (pAdd u2 Nn) blc_any_type) Bc"))
+		(define goes (str "blr_namesOn Lo M A Un " to-come " (pAdd u1 Nn) (blr_lispTyped Xt (pAdd u2 Nn) blc_any_type) Bc"))
 		(define nums (str #"((pNat Nn /\ paLT Nn " few #") /\ ((pNat Bv /\ paLT Bv Nn) /\ (pNat Cv /\ paLT Cv " (number-text many) ")))"))
 		(define way-in
 			(str "(mem_raw_loadRel M (pAdd A blf_top) u8 " stack #" /\ (blr_fitsIn A " stack " " oc #" /\ (blm_area M " stack " " oc #" /\ blm_apart (pAdd A mz) (pAdd A blf_stack) (pAdd " stack " mz) (pAdd " stack " " oc "))))"))
@@ -164,7 +164,7 @@
 							(cons (list 'load 'A (current "list")) (kept "list" (fst listed)))
 							(cons '(fact (eq Nn Nn)) same) (cons (list 'fact (list 'ltu 'Nn last-name)) (snd nn)) (cons '(base Tv) area-t)
 							(cons (list 'fact (list 'add (list 'at 'A (field "types")) '(lin 16 (8 Nn)))) `(iand (Lsyl blr_headSum (iand ,nat-a ,(fst nn))) (Lsyl blm_baseBits ,area-t)))
-							(cons '(apart A 0 "numbers") `(orrd (Lsyl blr_headOver ,a-k))) (cons '(load A "block-count") (in-arena "block-count" `(Lsyl anl (Lsyl (!! blr_goesOnAll m) ,goes))))
+							(cons '(apart A 0 "numbers") `(orrd (Lsyl blr_headOver ,a-k))) (cons '(load A "block-count") (in-arena "block-count" `(Lsyl anl (Lsyl (!! blr_namesOnAll m) ,goes))))
 							(cons '(load A "top") (in-arena "top" (fst way-p))) (cons '(base Pv) area-p) (cons '(apart A 0 "stack") (pth way-p 'anr 'anr 'anr))
 							(cons '(apart A "blocks" "args") `(orld (Lsyl blr_headUnder ,a-oc))) (cons '(apart Tv 0 8) `(orld (Lsyl blr_headPast (iand ,a-oc ,k-nat)))))))))))))))
 
@@ -215,19 +215,19 @@
 		(define lift-sets (append row-sets (sets-of '(Fn Dv B C O G Z))))
 		(define lift-bound (append '(y h g l r m) post-bound '(n)))
 		(define lift-text
-			(str "(((" nums #" /\ blr_zeros X) /\ blr_ownWords M A S En X) /\ (pr M (pr Un (pr (blt_with " record " En X) Is)) e. Lo -> " goes ")) -> blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs "
+			(str "((" nums #" /\ blr_zeros X) /\ (pr M (pr Un (pr (blt_with " record " En X) Is)) e. Lo -> " goes ")) -> blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs "
 				places " (blr_lispNames A) (blr_lispLater A) Lo " record " En X Is (pr Nn Xt) Un " to-come " " news " Rn " row-steps " mz bln_row_variable P L R N b"))
 		(define F (add-theorem F 'blr_varLift `((,@lift-classes class) (b set) (bound ,@lift-bound set) ,@lift-sets) lift-text
 			(let* ((rest (apply pS (cdr record-hyps))) (h (λ steps (apply on (append '(anl anl anl anl) steps)))) (in (λ steps (apply on (append '(anl anl anl anr) steps)))) (ready (in 'anl 'anl)))
 				(named `(Lsyl (blr_liftFirst hA hB hC hO hG hZ hIs) (iand
 					(iand (La1i (ax_mp (ax_mp (iani ,(le (offset "blc_op-program") op-variable) ,(bkM-lt op-variable fill)) (blr_recordOf ,(num op-variable) ,rest)) (blr_recordFirst ,(num op-variable) ,rest ,(le (offset "blc_up") op-variable))))
 						(iand ,(n octets) (La1i ,(le octets deepest))))
-					(exp (Lmpd (Lsyl (!! blr_varWords n s) (iand (iand ,(on 'anr 'anl 'anl 'anr) ,(on 'anr 'anl 'anr)) ,(on 'anl 'anl 'anr))) (!! opsElim n (exp (Lsyl (!! blr_varSplit m) (exp (exp
+					(exp (Lmpd (Lsyl (!! blr_varWords n s) (iand (iand ,(on 'anr 'anl 'anl 'anr) ,(on 'anr 'anl 'anr)) (Lsyl (!! blr_outerOwn l s i k j w) (iand ,(on 'anr 'anl 'anr) ,(on 'anr 'anr 'anr 'anr 'anr))))) (!! opsElim n (exp (Lsyl (!! blr_varSplit m) (exp (exp
 						(Lsyl (!! blr_varRow y h g l r m ,@post-bound ,@(map car row-sets) xSetS) (iand (iand
 							(iand
 								(iand (iand ,ready ,(in 'anr 'anl)) (Lsyl (blr_varLoads ,@(cdr record-hyps)) (iand ,(pth ready 'anr 'anl 'anl 'anl) ,(in 'anl 'anr))))
-								(iand (iand ,(h 'anl 'anl 'anl) (iand (Lsyl (!! blr_lispKnows j x hM hNn hXt) ,(in 'anr 'anr 'anl)) (Lmpd ,(in 'anr 'anr 'anr 'anl) ,(h 'anr))))
+								(iand (iand ,(h 'anl 'anl) (iand (Lsyl (!! blr_lispKnows j x hM hNn hXt) ,(in 'anr 'anr 'anl)) (Lmpd ,(in 'anr 'anr 'anr 'anl) ,(h 'anr))))
 									(iand anlr (Lsyl (!! blr_headEndingOf m) anr))))
-							,(on 'anl 'anl 'anr)) ,(h 'anl 'anl 'anr))))))))))))))))
+							,(on 'anl 'anl 'anr)) ,(h 'anl 'anr))))))))))))))))
 		(define F (add-public F 'blr_variable `((,@lift-classes class) (b set) ,@lift-sets) lift-text (with-dummies ,(names-of (length lift-bound)) (cons 'blr_varLift (map car lift-sets)))))
 	))
