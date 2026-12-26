@@ -47,7 +47,7 @@
 			(let* ((given (on 'anl 'anl)) (b `(Lsyl lrc_nat_nodes ,(fst given))) (o (pth given 'anr 'anl 'anl)) (e (pth given 'anr 'anl 'anr)) (o-e (pth given 'anr 'anr)) (l1 (λ (p) `(Lsyl ,p anl)))
 					(i (on 'anr 'anl 'anl 'anl 'anl)) (low (on 'anr 'anl 'anl 'anl 'anr)) (high (on 'anr 'anl 'anl 'anr)) (field (on 'anr 'anl 'anr))
 					(kept (λ (i-e not-o) `(!! iald i (!! iald j (!! iald x (exp (orrd (Lmpd ,(on 'anr 'anr)
-						(Lsyl lrwShutKeeps (iand (iand ,(l1 'anl) (iand (iand ,i ,i-e) ,field)) (iand (orld ,not-o) (orld ,not-o)))))))))))
+						(Lsyl lrwShutKeeps (iand (iand ,(l1 'anl) (iand (iand ,i ,i-e) ,field)) (iand (orld ,not-o) (orld ,not-o))))))))))))
 					(slot (λ (f load) `(Lsyl ,f (iand (iand ,b ,o) ,load)))))
 				(named `(iand
 					(iand ,(kept `(Lsyl lrwLtTrans (iand (iand (iand ,i ,(l1 o)) ,(l1 e)) (iand ,high ,(l1 o-e)))) `(Lsyl lrwNeBefore (iand (iand ,i ,(l1 o)) ,high)))
