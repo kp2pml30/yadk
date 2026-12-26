@@ -10,7 +10,7 @@ def blr_knowsOn (A Bs Ev Lo: class) (.m .h .y .u .r .b .e .x .k: set): wff = $ A
   ((pr m (blr_args e x y) e. Ev /\ (blr_room m A h /\ blr_single h)) /\
     (pr m (pr u (pr (blt_with (blt_put blc_op_block mz mz (pAdd u1 b) mz mz mz) (pAdd u2 e) (blr_listed u2 u40 u40 mz x mz)) r)) e. Lo /\ blp_knows Bs h e x b k)) ->
   pr m k e. Ev) $;
-theorem blr_liftKnown (J V Vf M A B C O S G I Q Sr D W Z F Rg Hw Ls Ad Nb Kb Zs Dp Ev Eh Lo Fi Un Rn Kt Kc Bl P L R N H Y Is Bx E X K Bs Hd: class) (b: set)
+theorem blr_openKnown (J V Vf M A B C O S G I Q Sr D W Z F Rg Hw Ls Ad Nb Kb Zs Dp Ev Eh Lo Fi Un Rn Kt Kc Bl P L R N H Y Is Bx E X K Bs Hd: class) (b: set)
   (hM: $ xSet M $) (hH: $ xSet H $) (hY: $ xSet Y $) (hUn: $ xSet Un $) (hIs: $ xSet Is $) (hBx: $ xSet Bx $) (hE: $ xSet E $) (hX: $ xSet X $) (hK: $ xSet K $):
   $ blr_lift J V Vf M A B C O S G I Q Hd Sr D W Z F Rg Hw Ls Ad Nb Kb Zs Dp Ev Eh Lo Fi E X Is Y Un
       (pr (blt_with (blt_put blc_op_block mz mz (pAdd u1 Bx) mz mz mz) (pAdd u2 E) (blr_listed u2 u40 u40 mz X mz)) Is) (blr_args E X Y) Rn Kt Kc Bl P L R N b /\

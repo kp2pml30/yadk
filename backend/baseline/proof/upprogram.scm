@@ -45,17 +45,17 @@
 
 		# --The blocks X are those below N
 		(define (one-block i x y) (str "(pr " i " " x #" e. X /\ pr " i " " y " e. X -> " x " = " y ")"))
-		(def F blp_counts ((X N class) (dummy i x y set)) wff
+		(def F blp_programCounts ((X N class) (dummy i x y set)) wff
 			(str #"(A. i A. x (pr i x e. X -> pNat i /\ paLT i N) /\ A. i (paLT i N -> E. x pr i x e. X)) /\ A. i A. x A. y " (one-block "i" "x" "y")))
 		(theorem F blp_countsBelowC ((X N I J Y Z class)) #"J = I /\ Y = Z -> ((pr J Y e. X -> pNat J /\ paLT J N) <-> (pr I Z e. X -> pNat I /\ paLT I N))" (proof (by congr)))
-		(theorem F blp_countsBelow ((X N I class) (x set) (hI "xSet I")) #"blp_counts X N /\ pr I x e. X -> pNat I /\ paLT I N"
+		(theorem F blp_countsBelow ((X N I class) (x set) (hI "xSet I")) #"blp_programCounts X N /\ pr I x e. X -> pNat I /\ paLT I N"
 			(named `(!! opsUse i1 (La1i hI) (!! opsUse y1 (La1i ,V) (Lmpd ,(from 2 'anr) (mpbid (Lsyl blp_countsBelowC (iand ,(at 2 1) ,(at 2 2)))
 				(Lsyl (!! eal y1) (Lsyl (!! eal i1) ,(from 2 'anl 'anl 'anl)))))))))
 		(theorem F blp_countsHasC ((X N class) (i j set) (bound x set)) "j = i -> ((paLT j N -> E. x pr j x e. X) <-> (paLT i N -> E. x pr i x e. X))" (proof (by congr)))
-		(theorem F blp_countsHas ((X N class) (i set) (bound x set)) #"blp_counts X N /\ paLT i N -> E. x pr i x e. X"
+		(theorem F blp_countsHas ((X N class) (i set) (bound x set)) #"blp_programCounts X N /\ paLT i N -> E. x pr i x e. X"
 			(named `(!! opsUse i1 (La1i ,V) (Lmpd ,(from 1 'anr) (mpbid (Lsyl (!! blp_countsHasC x) anr) (Lsyl (!! eal i1) ,(from 1 'anl 'anl 'anr)))))))
 		(theorem F blp_countsOneC ((X I Y Z A B C class)) (str #"A = I /\ (B = Y /\ C = Z) -> (" (one-block "A" "B" "C") " <-> " (one-block "I" "Y" "Z") ")") (proof (by congr)))
-		(theorem F blp_countsOne ((X N I Y Z class) (hI "xSet I") (hY "xSet Y") (hZ "xSet Z")) #"blp_counts X N /\ (pr I Y e. X /\ pr I Z e. X) -> Y = Z"
+		(theorem F blp_countsOne ((X N I Y Z class) (hI "xSet I") (hY "xSet Y") (hZ "xSet Z")) #"blp_programCounts X N /\ (pr I Y e. X /\ pr I Z e. X) -> Y = Z"
 			(named `(!! opsUse i1 (La1i hI) (!! opsUse y1 (La1i hY) (!! opsUse w1 (La1i hZ) (Lmpd ,(from 3 'anr) (mpbid (Lsyl blp_countsOneC (iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3))))
 				(Lsyl (!! eal w1) (Lsyl (!! eal y1) (Lsyl (!! eal i1) ,(from 3 'anl 'anr)))))))))))
 		(define fine #"(sx_isList sxt_OTy k /\ blp_fitTerm t)")
@@ -103,7 +103,7 @@
 		(theorem F blp_partRowC ((X M B I J Y Z class)) (str #"I = J /\ Y = Z -> (" (part-row "I" "Y") " <-> " (part-row "J" "Z") ")") (proof (by congr)))
 		(theorem F blp_partRow ((X M N B I Y class) (hI "xSet I") (hY "xSet Y")) (str "blp_part X M N B -> " (part-row "I" "Y"))
 			(named `(!! opsUse i1 (La1i hI) (!! opsUse x1 (La1i hY) (mpbid (Lsyl blp_partRowC (iand ,(at 2 1) ,(at 2 2))) (Lsyl (!! eal x1) (Lsyl (!! eal i1) ,(from 2 'anr))))))))
-		(define more-given (str #"((pNat m /\ blp_counts X N) /\ " fine #") /\ (pr m (pr k t) e. X /\ blp_part X (ms m) n l)"))
+		(define more-given (str #"((pNat m /\ blp_programCounts X N) /\ " fine #") /\ (pr m (pr k t) e. X /\ blp_part X (ms m) n l)"))
 		(theorem F blp_partCons ((X N class) (m n k t l set)) (str more-given " -> blp_part X m (ms n) " longer)
 			(let* ((nat-m (λ (d) (from d 'anl 'anl 'anl))) (counts (λ (d) (from d 'anl 'anl 'anr))) (here (λ (d) (from d 'anr 'anl))) (rest (λ (d) (from d 'anr 'anr))) (ok `(Lsyl blp_partOk ,(rest 0)))
 					(typ (λ (d) `(iand (iand ,(from d 'anl 'anr 'anl) ,(from d 'anl 'anr 'anr 'anl)) ,(fst (fst `(Lsyl blp_partOk ,(rest d)))))))
@@ -132,11 +132,11 @@
 		(theorem F blp_stretchRowC ((X N K M L class) (bound b set)) (str "M = L -> (" (parts-row "M") " <-> " (parts-row "L") ")") (proof (by congr)))
 		(theorem F blp_stretchAt ((X N K M class) (bound b set) (hM "xSet M")) #"blp_stretch X N K /\ (pNat M /\ pAdd M K = N) -> E. b blp_part X M K b"
 			(named `(!! opsUse m1 (La1i hM) (Lmpd ,(from 1 'anr) (mpbid (Lsyl (!! blp_stretchRowC b) anr) (Lsyl (!! eal m1) ,(from 1 'anl)))))))
-		(theorem F blp_stretchNone ((X N class)) "blp_counts X N -> blp_stretch X N mz"
+		(theorem F blp_stretchNone ((X N class)) "blp_programCounts X N -> blp_stretch X N mz"
 			(named `(!! ialda m (!! xPut b sx_Nil_set (mpbird (Lsyl blp_partC anr) (iand (iand (iand (La1i sx_isList_Nil) (La1i (ax_mp sx_isList_Nil obq_fitsAllNil))) (La1i obl_lenNil))
 				(!! iald i (!! iald x (ibid (exp (Lsyl blp_elemNil anr))
 					(exp (sylc absurd (Lsyl blp_progNotLess (iand (iand ,(from 2 'anr 'anl) (Lsyl anl anr)) ,(from 2 'anr 'anr))) (Lsyl anr (Lsyl (blp_countsBelow blm_addSet) (iand ,(from 2 'anl) (Lsyl anr anr)))))))))))))))
-		(theorem F blp_stretchMore ((X N class) (n set)) #"(blp_counts X N /\ blp_fitBlocks X) /\ pNat n -> blp_stretch X N n -> blp_stretch X N (ms n)"
+		(theorem F blp_stretchMore ((X N class) (n set)) #"(blp_programCounts X N /\ blp_fitBlocks X) /\ pNat n -> blp_stretch X N n -> blp_stretch X N (ms n)"
 			(let* ((given (λ (d . path) (apply from (append (list d 'anl 'anl 'anl) path)))) (nats (λ (d) `(iand ,(from d 'anr 'anl) ,(from d 'anl 'anl 'anr)))) (sum (λ (d) (from d 'anr 'anr))))
 				(named `(exp (!! ialda m
 					,(with 'x1 `(Lsyl (!! blp_countsHas x1) (iand ,(given 0 'anl) (Lsyl blp_progLess (iand ,(nats 0) ,(sum 0)))))
@@ -144,11 +144,11 @@
 							(with 'b1 `(Lsyl (!! blp_stretchAt b1 (obl_msSetC ,V)) (iand ,(from 3 'anl 'anr) (iand (Lsyl pSuccNat ,(from 3 'anr 'anl)) (Lsyl blp_progMoved (iand ,(nats 3) ,(sum 3))))))
 								`(!! xPut b ,cons-set (mpbird (Lsyl blp_partC anr) (Lsyl blp_partCons (iand (iand (iand ,(from 5 'anr 'anl) ,(given 5 'anl)) ,(from 2 'anr 'anr))
 									(iand (sylc xElL (Lsyl xEq2 ,(from 2 'anr 'anl)) ,(from 4 'anr)) ,(from 1 'anr))))))))))))))
-		(theorem F blp_stretchAll ((X N class)) #"blp_counts X N /\ blp_fitBlocks X -> pNat N -> blp_stretch X N N"
+		(theorem F blp_stretchAll ((X N class)) #"blp_programCounts X N /\ blp_fitBlocks X -> pNat N -> blp_stretch X N N"
 			(named '(!! interpIndD x1 y1 blp_stretchC blp_stretchC blp_stretchC blp_stretchC (Lsyl blp_stretchNone anl) blp_stretchMore)))
 
 		# --That of all blocks is a program
-		(theorem F blp_partStarts ((X N class) (t b set)) #"(blp_part X mz N b /\ blp_counts X N) /\ (pr mz (pr sx_Nil t) e. X /\ (pNat N /\ paLT (ms N) word_mod64)) -> ol_starts b = sx_True"
+		(theorem F blp_partStarts ((X N class) (t b set)) #"(blp_part X mz N b /\ blp_programCounts X N) /\ (pr mz (pr sx_Nil t) e. X /\ (pNat N /\ paLT (ms N) word_mod64)) -> ol_starts b = sx_True"
 			(let* ((part (λ (d) (from d 'anl 'anl))) (row (λ (d x-set) `(Lsyl (blp_partRow ,z ,x-set) ,(part d)))) (start-set `(xSetP sx_Nil_set ,V))
 					(kind '(Lsyl anl anr)) (is '(Lsyl anr anr))
 					(typ `(iand (iand (Lsyl sx_isList__OTyInst ,(pth kind 'anl 'anl)) ,(pth kind 'anl 'anr)) ,(snd kind)))
@@ -167,15 +167,15 @@
 		(theorem F blp_partProgram ((b set) (bound p set)) #"sx_isList sxt_OBlock b /\ (ol_starts b = sx_True /\ ol_fits_all b = sx_True) -> E. p ol_program b = sx_Some p"
 			`(!! ble_putOn p (Lsyl sx_indSet (sylc sx_isList_Cons (La1i (ax_mp (ax_mp ,(sxb-isnat (expt 2 40)) ol_startTy) sx_isBBlock_el)) (Lsyl ol_blocksTy anl)))
 				(mEqTrd (Lsyl ws_ifT (mEqTrd (sylc bool_andEq ,(from 1 'anr 'anl) ,(from 1 'anr 'anr)) (La1i obq_bothTrue))) (Lsyl sx_Some_eq ,(sym 'anr)))))
-		(def F blp_takes ((X class) (dummy b p i x h set)) wff
+		(def F blp_programTakes ((X class) (dummy b p i x h set)) wff
 			(str #"E. b ((sx_isList sxt_OBlock b /\ E. p ol_program b = sx_Some p) /\ A. i A. x (pr i x e. X <-> E. h (pr i h e. sxd_elems b /\ x = " pair ")))"))
-		(theorem F blp_takesPut ((X class) (bound b p i x set)) #"(sx_isList sxt_OBlock b /\ E. p ol_program b = sx_Some p) /\ A. i A. x (pr i x e. X <-> blp_elem b i x) -> blp_takes X" (named '(!! iex b)))
-		(theorem F blp_partWhole ((X N class) (b i x set)) #"blp_part X mz N b /\ blp_counts X N -> (pr i x e. X <-> blp_elem b i x)"
+		(theorem F blp_takesPut ((X class) (bound b p i x set)) #"(sx_isList sxt_OBlock b /\ E. p ol_program b = sx_Some p) /\ A. i A. x (pr i x e. X <-> blp_elem b i x) -> blp_programTakes X" (named '(!! iex b)))
+		(theorem F blp_partWhole ((X N class) (b i x set)) #"blp_part X mz N b /\ blp_programCounts X N -> (pr i x e. X <-> blp_elem b i x)"
 			(let ((nat-i `(Lsyl anl (Lsyl (blp_countsBelow ,V) (iand ,(from 1 'anr) anr)))) (row `(Lsyl (blp_partRow ,V ,V) ,(from 1 'anl))))
 				`(ibid (exp (mpbird ,row (iand ,nat-i (sylc xElL (Lsyl xEq1 ,(sym `(Lsyl blp_progNonePlus ,nat-i))) anr))))
 					(exp (sylc xElL (Lsyl xEq1 (Lsyl blp_progNonePlus ,(fst `(mpbid ,row anr)))) ,(snd `(mpbid ,row anr)))))))
-		(theorem F pub blp_programTakes ((X N class) (t set))
-			#"((blp_counts X N /\ blp_fitBlocks X) /\ (pNat N /\ paLT (ms N) word_mod64)) /\ pr mz (pr sx_Nil t) e. X -> blp_takes X"
+		(theorem F pub blp_programTakesAll ((X N class) (t set))
+			#"((blp_programCounts X N /\ blp_fitBlocks X) /\ (pNat N /\ paLT (ms N) word_mod64)) /\ pr mz (pr sx_Nil t) e. X -> blp_programTakes X"
 			(named (with 'b1 `(Lsyl (!! blp_stretchAt b1 ,z) (iand (sylc blp_stretchAll ,(pth 'anl 'anl) ,(pth 'anl 'anr 'anl)) (iand (La1i pZeroNat) (Lsyl blp_progNonePlus ,(pth 'anl 'anr 'anl)))))
 				(let ((counts (from 1 'anl 'anl 'anl)) (list-ty '(Lsyl anl (Lsyl anl (Lsyl blp_partOk anr)))))
 					`(Lsyl (!! blp_takesPut b1 p1 i1 x1) (iand (iand ,list-ty (Lsyl blp_partProgram (iand ,list-ty (iand

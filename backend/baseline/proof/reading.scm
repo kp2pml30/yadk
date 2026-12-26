@@ -26,10 +26,10 @@
 		(def F blr_fields ((M A Q E C K class)) wff
 			(str #"(mem_raw_loadRel M A u8 E /\ mem_raw_loadRel M (pAdd A u8) u8 Q) /\ (mem_raw_loadRel M (pAdd A " count-at #") u8 C /\ mem_raw_loadRel M (pAdd A " rank-at ") u8 K)"))
 		(define behind (str "(pAdd A " (number-text 208144) ")"))
-		(def F blr_apart ((A Q E class)) wff (str "~ paLT Q " behind #" \/ ~ paLT A E"))
+		(def F blr_readApart ((A Q E class)) wff (str "~ paLT Q " behind #" \/ ~ paLT A E"))
 		(define end "(pAdd (pAdd Q u40) (pMul u8 W))")
 		(def F blr_head ((M E Q O W class)) wff (str #"(pNat W /\ ~ paLT E " end #") /\ (mem_raw_loadRel M Q u8 O /\ mem_raw_loadRel M (pAdd Q u10) u8 W)"))
-		(def F blr_ready ((M A Q E C K class)) wff #"((blr_low A /\ (pNat Q /\ blr_low E)) /\ blr_low C) /\ (blr_fields M A Q E C K /\ blr_apart A Q E)")
+		(def F blr_ready ((M A Q E C K class)) wff #"((blr_low A /\ (pNat Q /\ blr_low E)) /\ blr_low C) /\ (blr_fields M A Q E C K /\ blr_readApart A Q E)")
 
 		# --Sums and differences
 		# A sum is a set, as in model/wasm/extended/sound/calls.scm
@@ -84,7 +84,7 @@
 			(proof (by lia :cert (((0 1) (1 1)) ((0 1) (1 1))))))
 		(define (clear b) (str "(~ paLT " b " (pAdd " counted-at #" u8) \/ ~ paLT " counted-at " (pAdd " b " u8))"))
 		(theorem F blr_clear ((A Q E W class))
-			(str #"((pNat A /\ pNat Q) /\ (pNat E /\ pNat W)) /\ (blr_apart A Q E /\ ~ paLT E " end ") -> " (clear "Q") #" /\ " (clear "(pAdd Q u10)"))
+			(str #"((pNat A /\ pNat Q) /\ (pNat E /\ pNat W)) /\ (blr_readApart A Q E /\ ~ paLT E " end ") -> " (clear "Q") #" /\ " (clear "(pAdd Q u10)"))
 			(let ((above `(Lsyl blr_above (iand ,(pth (up 1) 'anl 'anl) anr))) (below `(Lsyl blr_below (iand ,(pth (up 1) 'anl) (iand anr ,(pth (up 1) 'anr 'anr))))))
 				`(Lmpd (Lsyl anl anr) (eord
 					(exp (iand (orld ,(fst above)) (orld ,(snd above))))

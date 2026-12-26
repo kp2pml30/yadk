@@ -255,7 +255,7 @@
 				(list '("any-branch" 0 0 g 0 0 0)) (list free-g)
 				(λ (texts? rest) (if texts? (rank-1 (nat-of (rest 'anl))) (below-is (rest))))
 				old-text (str "(" (does-of d-same d-same n "(yod_ty Sn)" "Is" "Ki" "Ra") #" /\ " (does-of "Hk" d-same n"(yod_ty Sn)" "Ra" "Ei" "Re") ")")
-				(str "(yb_branch " g " Ki Ei)") (number-text 46) 'blr_branch
+				(str "(yb_branch " g " Ki Ei)") (number-text 46) 'blr_branchRow
 				(λ (same) `(blz_branchDoes sxd_natvSet hKi hEi ,same hRa hGn hIs))
 				(λ (n-is new rest) `(iand ,(rest 'anl) ,(old-is (rest) new)))))
 

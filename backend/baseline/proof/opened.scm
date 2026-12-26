@@ -56,7 +56,7 @@
 		(define js (starts-with "E" "X" "Bx" "Is"))
 		(define (lift yn) (str "blr_lift J V Vf M A B C O S G I Q Hd Sr D W Z F Rg Hw Ls Ad Nb Kb Zs Dp Ev Eh Lo Fi E X Is Y Un " js " " yn " Rn Kt Kc Bl P L R N b"))
 		(define needs #"((blr_knowsOn A Bs Ev Lo /\ blr_atLeast Eh A) /\ ((pr M Y e. Ev -> blr_room M A H /\ blr_single H) /\ blp_knows Bs H E X Bx K))")
-		(define F (add-public F 'blr_liftKnown `((,@row-classes Hd class) (b set) ,@given-sets) (str (lift "(blr_args E X Y)") #" /\ " needs " -> " (lift "K"))
+		(define F (add-public F 'blr_openKnown `((,@row-classes Hd class) (b set) ,@given-sets) (str (lift "(blr_args E X Y)") #" /\ " needs " -> " (lift "K"))
 			(let* ((need (λ (k . steps) (apply pth (cons (up k) (cons 'anr steps))))) (post (λ steps (apply pth (cons 'anr steps))))
 					(wide `(Lsyl anr (Lsyl (blr_atLeastAt hM xSetS hY) (iand ,(need 2 'anl 'anr) ,(post 'anl 'anr 'anl 'anr)))))
 					(room `(Lmpd ,(pth (up 1) 'anr 'anl 'anr 'anl 'anr 'anl) ,(need 2 'anr 'anl))))

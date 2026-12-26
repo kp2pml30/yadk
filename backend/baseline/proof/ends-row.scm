@@ -16,7 +16,7 @@
 		(define (branch-items _) (list (list "any-branch" 0 0 (free 'Bv 0) 0 0 0)))
 		(define branch-way (steady-way "blr_branch_way" "row-lisp-branch" branched '() (branch-items #false)))
 		(define F (apply way (cons F branch-way)))
-		(define F (steady-row F "branch" 97 branch-way branched '() branch-items))
+		(define F (steady-row F "branchRow" 97 branch-way branched '() branch-items))
 		# the block of the runtime takes the value, the continuation and `rt`
 		(define returned '((Bv . "b") (Cv . "c")))
 		(define (return-items words) (list (jump-to 26 3 words)))

@@ -8,13 +8,13 @@ def blr_low (X: class): wff = $ pNat X /\ paLT X u800000000000 $;
 def blr_fields (M A Q E C K: class): wff = $ (mem_raw_loadRel M A u8 E /\ mem_raw_loadRel M (pAdd A u8) u8 Q) /\
   (mem_raw_loadRel M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4)))))) u8 C /\ mem_raw_loadRel M (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) u8 K) $;
 --| The 208,144 octets of the struct `arena` at `A` have none of the input from `Q` to `E`
-def blr_apart (A Q E: class): wff =
+def blr_readApart (A Q E: class): wff =
   $ ~ paLT Q (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))))))))))))))) \/ ~ paLT A E $;
 --| At `Q` there is a record with the op `O` and `W` words, whole before `E`
 def blr_head (M E Q O W: class): wff = $ (pNat W /\ ~ paLT E (pAdd (pAdd Q u40) (pMul u8 W))) /\
   (mem_raw_loadRel M Q u8 O /\ mem_raw_loadRel M (pAdd Q u10) u8 W) $;
 def blr_ready (M A Q E C K: class): wff =
-  $ ((blr_low A /\ (pNat Q /\ blr_low E)) /\ blr_low C) /\ (blr_fields M A Q E C K /\ blr_apart A Q E) $;
+  $ ((blr_low A /\ (pNat Q /\ blr_low E)) /\ blr_low C) /\ (blr_fields M A Q E C K /\ blr_readApart A Q E) $;
 --| The head of a record is read, in at most 30 steps: in rank 0 and 1 the block `next-record`, `I` here, counts the record and goes on to
 --| `next-record_234` with its place, its words and its op, and it does not refuse
 theorem blr_nextRecord (P L R I M A Q E C K O W N: class) (b: set) {m: set} (hM: $ xSet M $) (hA: $ xSet A $) (hQ: $ xSet Q $) (hE: $ xSet E $)

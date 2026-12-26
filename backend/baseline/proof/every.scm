@@ -54,7 +54,7 @@
 				`(Lmpd (Lsyl (!! blr_liftBlock k r ,@block-sets) (iand ,(on 'anl 'anl) (iand (iand (Lmpd (La1i (ax_mp tru (!! bpr_isAny q ,rest-set))) ,(on 'anl 'anr 'anl)) ,(on 'anr 'anl 'anl)) ,(on 'anr 'anl 'anr))))
 					(!! opsElim k (exp (Lsyl (!! bpr_made r o q g h c g1 j hM ,(num any-block) ,rest-set ,block-set ,V hE)
 						(iand (iand (iand (La1i ,(row-is any-block)) (orld (iand ,same ,same))) (iand ,(on 'anr 'anl) (exp (Lsyl (iand bpr_blockSteps bpr_blockMost) anr))))
-							(!! iald r (Lsyl (blr_liftKnown hM hHk hY hUn hIs hBx hE hX hYn) (iand (Lsyl (!! eal r) ,(on 'anr 'anr)) ,(on 'anl 'anr 'anr))))))))))))
+							(!! iald r (Lsyl (blr_openKnown hM hHk hY hUn hIs hBx hE hX hYn) (iand (Lsyl (!! eal r) ,(on 'anr 'anr)) ,(on 'anl 'anr 'anr))))))))))))
 
 		# --What a pair is
 		(define pair-args "Bs Y Fi E X Is Yn Js")
