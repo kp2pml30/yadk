@@ -1,0 +1,3 @@
+import "insides.mm0";
+import "stores.mm0";
+theorem blz_storeInside (Rr: class): $ blz_storeTurns Rr -> blz_storeTurns (blz_inside Rr) $;

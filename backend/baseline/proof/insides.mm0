@@ -1,0 +1,7 @@
+import "outs.mm0";
+import "stretches.mm0";
+import "typelists.mm0";
+--| The items that work through a list start no block, so that their turns are also among the lifted items that `blz_showsThen` wants
+theorem blz_fillInside (Rr: class): $ blz_fillTurns Rr -> blz_fillTurns (blz_inside Rr) $;
+theorem blz_loadInside (Rr: class): $ blz_loadTurns Rr -> blz_loadTurns (blz_inside Rr) $;
+theorem blz_outInside (Rr: class): $ blz_outTurns Rr -> blz_outTurns (blz_inside Rr) $;
