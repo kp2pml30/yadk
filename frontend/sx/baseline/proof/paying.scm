@@ -93,6 +93,12 @@
 
 		# -- The rules
 
+		(theorem F skcGiven ((Q A B C wff) (h #"Q /\ B -> A /\ B -> C")) #"Q -> A /\ B -> C" `(exp (Lmpd anr (Lsyl h (iand anl ,(snd 'anr))))))
+		(theorem F pub skc_given ((Q wff) (P R N J W G K class) (go #"Q /\ xSet G -> skc_run P R N J W G K")) #"Q -> skc_run P R N J W G K" (named '(skcGiven go)))
+		(theorem F skcAnywhere ((Q wff) (P R N J W G K class) (bound g set) (go "Q -> skc_run P R N J W g K")) #"Q /\ xSet G -> skc_run P R N J W G K"
+			`(!! opsUse g anr (mpbid (Lsyl congr_skc_run (iand ,refl (iand ,refl (iand ,refl (iand ,refl (iand ,refl (iand anr ,refl))))))) (Lsyl go ,(fst (up 1))))))
+		(theorem F pub skc_anywhere ((Q wff) (P R N J W G K class) (bound g set) (go "Q -> skc_run P R N J W g K")) #"Q -> skc_run P R N J W G K"
+			'(skc_given (!! skcAnywhere g go)))
 		(theorem F skcNoMore ((W class)) #"pNat W -> (pNat mz /\ pNat W) /\ ~ paLT W (pAdd mz W)" (proof (by lia)))
 		(define names '(h m g w e z))
 		(define (no-ask tag set) `(Lsyl (!! skcAskNone ,@ask-names ,(num tag) ,set ,(ne tag 12)) anr))

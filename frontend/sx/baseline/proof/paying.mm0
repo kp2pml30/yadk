@@ -1,4 +1,8 @@
 import "paid.mm0";
+--| An environment is a set
+theorem skc_given (Q: wff) (P R N J W G K: class) (go: $ Q /\ xSet G -> skc_run P R N J W G K $): $ Q -> skc_run P R N J W G K $;
+--| What holds from any environment holds from this one, whatever names its values have
+theorem skc_anywhere (Q: wff) (P R N J W G K: class) {g: set} (go: $ Q -> skc_run P R N J W g K $): $ Q -> skc_run P R N J W G K $;
 --| The rules of `run.mm0` for `skc_run`, which count `I` down to `J`. A let of a value that isn't known: the rest for any
 theorem skc_letAny (Q: wff) (P R N J I W G X F K: class) {v: set} (hX: $ xSet X $) (hF: $ xSet F $) (hK: $ xSet K $)
   (hJ: $ pNat J $) (hj: $ pAdd J u1 = I $) (go: $ Q -> skc_run P R N J W (yb_set G X v) K $):
