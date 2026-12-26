@@ -35,10 +35,33 @@ def abl_regsOk (S: class) {.a .y .z .b .c: set}: wff = $ (sx_isRegs S /\ sx_head
 --| Sizes `Z` have the arms of `W`, all that `bl_code` takes of them
 def abl_arms (Z W: class): wff =
   $ sx_head W = sym_fork -> sx_head Z = sym_fork /\ (sx_arg2 Z = sx_arg2 W /\ sx_arg3 Z = sx_arg3 W) $;
---| In the file `V`, at `I + K`, are the instructions `Js` and after them the code of the body `J` from the registers `S` on
-def abl_code (V Ls Js J S I K: class) {.e .q .z: set}: wff = $ sx_isList abs_ins Js /\ E. e E. q E. z (
-  ((sx_isNat q /\ sx_isSizes z) /\ (natv q = pAdd u400000 e /\ paLT (natv q) elf_codeEnd)) /\
-  (abl_arms z (bl_sizes J S) /\ abl_text V e (ab_puts Js Ls (bl_code J S z Ls q)) I K)) $;
+--| The file `V` has the instructions `X` from `I` up to `J`
+def abl_span (V Ls X I J: class): wff = $ ((pNat I /\ pNat J) /\ sx_isList abs_ins X) /\ abl_text V J (ab_puts X Ls sx_Nil) I mz $;
+--| The jump on the condition `J` over `U` octets
+def abl_jcc (J U: class): class = $ sx_Cons (sx_iRaw (sx_Cons (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))) (sx_Cons J sx_Nil))) (sx_Cons (sx_iQuad U) sx_Nil) $;
+--| How the code of a body lies in `V` from `I` on, where `P` has the bodies with the registers before them and the places of their code. The end
+--| `J`; the instructions `X` and behind them the body `J`; the test `X` with the jump on `K` over all between it and the second arm `W`, and the arm `U`
+def abl_layEnd (V Ls J S I: class) {.q .e: set}: wff =
+  $ E. q E. e ((sx_isNat q /\ (natv q = pAdd u400000 e /\ paLT (natv q) elf_codeEnd)) /\ abl_span V Ls (bl_end S J Ls q) I e) $;
+def abl_layOp (V Ls P X J S I: class) {.m: set}: wff = $ E. m (abl_span V Ls X I m /\ pr J (pr S m) e. P) $;
+def abl_layFork (V Ls P X K U S W R I: class) {.c .u .m .n: set}: wff = $ E. c E. u E. m E. n (
+  ((abl_span V Ls X I c /\ abl_span V Ls (abl_jcc K u) c m) /\ ((sx_isNat u /\ pAdd m (natv u) = n) /\ paLT (pAdd u400000 n) elf_codeEnd)) /\
+  (pr U (pr S m) e. P /\ pr W (pr R n) e. P)) $;
+def abl_layLet (V Ls P X F J S I: class): wff = $ sx_head (bl_fuse X F J) = sym_Z /\ abl_layOp V Ls P (bl_op S F) J (bl_after S X F) I $;
+def abl_layFuse (V Ls P X F J S I: class): wff = $ ~ sx_head (bl_fuse X F J) = sym_Z /\
+  abl_layFork V Ls P (bl_test S F) (bl_fuse X F J) (sx_arg2 J) (bl_set S X (sx_pConst (sx_B1 sx_Z))) (sx_arg3 J) (bl_set S X (sx_pConst sx_Z)) I $;
+def abl_layBody (V Ls P J S I: class): wff = $
+  ((sx_head J = sym_bJump \/ (sx_head J = sym_bJumpInd \/ sx_head J = sym_bExit)) /\ abl_layEnd V Ls J S I \/
+   sx_head J = sym_bLet /\ (abl_layLet V Ls P (sx_arg1 J) (sx_arg2 J) (sx_arg3 J) S I \/ abl_layFuse V Ls P (sx_arg1 J) (sx_arg2 J) (sx_arg3 J) S I)) \/
+  (sx_head J = sym_bDo /\ abl_layOp V Ls P (bl_op S (sx_arg1 J)) (sx_arg2 J) S I \/
+   sx_head J = sym_bBranch /\ abl_layFork V Ls P (bl_test S (sx_bWord (sx_arg1 J))) (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))
+     (sx_arg2 J) S (sx_arg3 J) S I) $;
+def abl_layEdge (V Ls P Y: class) {.j .s .a: set}: wff = $ E. j E. s E. a (Y = pr j (pr s a) /\ abl_layBody V Ls P j s a) $;
+def abl_layRule (V Ls: class) {.i .y: set}: class = $ relationClass i y (abl_layEdge V Ls i y) $;
+--| In the file `V`, at `I`, is the code of the body `J` from the registers `S` on
+def abl_lies (V Ls J S I: class): wff = $ sx_ind (abl_layRule V Ls) (pr J (pr S I)) $;
+--| At `I + K` are the instructions `Js`, and after them that code
+def abl_code (V Ls Js J S I K: class) {.m: set}: wff = $ sx_isList abs_ins Js /\ E. m (abl_text V m (ab_puts Js Ls sx_Nil) I K /\ abl_lies V Ls J S m) $;
 --| The body `J` fits the program `B` where the names have the widths `E`
 def abl_fits (B J S E: class): wff = $ (sx_isBTerm J /\ sx_isList sxt_Bind E) /\ (ab_fits J (list_len B) E = sx_True /\ abl_regsOk S) $;
 --| The names of `G` are where a block has its parameters

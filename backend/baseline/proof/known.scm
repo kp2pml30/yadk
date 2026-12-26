@@ -58,7 +58,6 @@
 		(def F blr_knownAt ((M A S L X Z class) (dummy r g v set)) wff
 			(str "E. r E. g E. v ((bla_words M (blr_knownName A X) " half #" v /\ ((pNat r /\ paLT r u10000) /\ (pNat g /\ ~ paLT L g))) /\ "
 				#"((g = S /\ Z = pr r v) \/ (~ g = S /\ Z = pr mz mz)))"))
-		(def F blr_single ((Y class) (dummy x z w set)) wff #"A. x A. z A. w (pr x z e. Y /\ pr x w e. Y -> z = w)")
 		(def F blr_isBlock ((L class)) wff #"pNat L /\ paLT L u10000000000")
 		(def F blr_counted ((M A S L class)) wff (str "(" (word "M" "scope" "S") #" /\ " (word "M" "last_block" "L") #") /\ ((pNat S /\ ~ paLT L S) /\ blr_isBlock L)"))
 		(def F blr_knows ((M A S L Y class) (dummy x z set)) wff #"A. x (blr_isKnown x -> E. z (blr_knownAt M A S L x z /\ pr x z e. Y))")
@@ -241,8 +240,8 @@
 		(define lo #"blm_same (blr_walks A B C S) m n /\ blr_blocks m n A Nb -> pr m y e. Lo -> pr n y e. Lo")
 		(def F blr_loStays ((A B C S Nb Lo class) (dummy m n y set)) wff (str "A. m A. n A. y (" lo ")"))
 		(theorem F blr_loAll ((A B C S Nb Lo class) (bound m n y set)) (str "blr_loStays A B C S Nb Lo -> A. m A. n A. y (" lo ")") 'Lid)
-		(define sink-writes '(("pos" "out-end") ("head-frame" "args") ("change" "changes-end") ("held" "order") ("head" "spare") ("places" "known") (C End)))
-		(define others '(("next" "rank") ("top" "blocks") ("body" "last-block") ("open" "opens-end")))
+		(define sink-writes '(("pos" "out-end") ("head-frame" "args") ("change" "changes-end") ("held" "order") ("head" "rows") ("places" "known") (C End)))
+		(define others '(("item" "rank") ("top" "blocks") ("body" "last-block") ("open" "opens-end")))
 		(theorem F blr_branchesFar ((A B C O S class)) "bls_order A B C O S -> blm_far (blm_span B C) (blr_reads A)"
 			(let* ((end (λ (k) `(Lsyl blr_fieldNat (iand (Lsyl bls_natA Lid) ,(n k))))) (b '(Lsyl bls_natB Lid))
 					(one (λ (s) (let ((from (at-end (car s))) (to (at-end (cadr s))))

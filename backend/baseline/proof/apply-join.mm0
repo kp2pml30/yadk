@@ -1,0 +1,28 @@
+import "joins.mm0";
+import "apply-row.mm0";
+import "applied-call.mm0";
+--| Both halves of `row-apply`: the row pushes its items and names nothing new, and what these do is `ll_apply` of the closure `Bn` with the list `Ln` and the continuation `Cn`.
+--| The premises: the numbers of the record fit, its words are the names of the list and then 1 of 0 for each name there is, `Lo` lets the row split a block off, and `Rr` and `En` have the row's pairs.
+--| A call ends its body, so for the meaning only the blocks `Uc` behind it count
+theorem blz_applyRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo X Is Y Un Rn P L R N Fn An Nn Mn Bn Cn Ln Sn Dv Wc Yn Xt Bc Sh Be Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Dn Uc Re: class)
+  (b: set) (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hY: $ xSet Y $)
+  (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hNn: $ xSet Nn $) (hMn: $ xSet Mn $) (hBn: $ xSet Bn $) (hCn: $ xSet Cn $) (hLn: $ xSet Ln $) (hSn: $ xSet Sn $) (hDv: $ xSet Dv $) (hWc: $ xSet Wc $)
+  (hYn: $ xSet Yn $) (hXt: $ xSet Xt $) (hHk: $ xSet Hk $) (hDn: $ xSet Dn $) (hUc: $ xSet Uc $) (hRe: $ xSet Re $):
+  $ ((blz_named Nn Sn Xt /\ ((sx_isNat Mn /\ ((sx_isNat Bn /\ sx_isNat Cn) /\ sx_isList sxt_Nat Ln)) /\
+        (((paLT (natv Bn) (natv Nn) /\ paLT (natv Cn) (natv Nn)) /\
+          (paLT (natv (list_len Ln)) u8000000 /\ (paLT mz (natv Nn) /\ paLT (natv Nn) (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))))) /\ pAdd (natv (list_len Ln)) (natv Nn) = Wc))) /\
+      (pr blr_lispKey (pr (natv Nn) Xt) e. Y /\ ((blr_saves X (natv (list_len Ln)) (natv Nn) /\ blr_keeps Yn (natv (list_len Ln)) X) /\
+        (pr M (pr Un (pr (blt_with (blt_put blc_op_apply Fn An (natv Bn) (natv Cn) Dv (natv (list_len Ln))) Wc X) Is)) e. Lo ->
+          blr_splitsOff Lo M A Un (blr_applyItems (natv Nn) (natv Bn) (natv Cn) (natv (list_len Ln)) Yn (natv Mn) Xt Is) (natv Nn) Xt Bc Sh Be (natv Mn))))) /\
+      ((blz_fillTurns Rr /\ blz_slots (natv (list_len Ln)) Yn Ln) /\
+        (pr (pr Y (pr (blt_with (blt_put blc_op_apply Fn An (natv Bn) (natv Cn) Dv (natv (list_len Ln))) Wc X) Is))
+            (pr (yb_set Y blr_lispKey (pr (natv Nn) Xt)) (blr_applyItems (natv Nn) (natv Bn) (natv Cn) (natv (list_len Ln)) Yn (natv Mn) Xt Is)) e. Rr /\
+          pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt)) Dn e. En)) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_lispGrows A) Lo
+        (blt_put blc_op_apply Fn An (natv Bn) (natv Cn) Dv (natv (list_len Ln))) Wc X Is Y Un (blr_applyItems (natv Nn) (natv Bn) (natv Cn) (natv (list_len Ln)) Yn (natv Mn) Xt Is)
+        (yb_set Y blr_lispKey (pr (natv Nn) Xt)) Rn
+        (pAdd (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u1))))) (pAdd (pAdd (pMul (Tb0 (Tb0 (Tb0 (Tb1 u2)))) (natv (list_len Ln))) (pAdd (Tb1 (Tb0 (Tb1 u1))) (pMul (Tb0 (Tb0 (Tb1 (Tb1 u2)))) (natv Nn))))
+          (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u4)))))))) mz bln_row_apply P L R N b /\
+      (blz_shows Rr En (blz_is u1 Hk Is Uc Re) ->
+        blz_does Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Y (natv Nn) (yod_ty Sn)
+          (pr (blt_with (blt_put blc_op_apply Fn An (natv Bn) (natv Cn) Dv (natv (list_len Ln))) Wc X) Is) (ll_apply (natv Bn) (lpd_list Ln) (natv Cn)) Re) $;

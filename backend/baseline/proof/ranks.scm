@@ -12,7 +12,7 @@
 		(only (backend baseline proof lisps) related)
 		(prefix (only (backend baseline proof told) F) backend/baseline/proof/told:)
 		(prefix (only (backend baseline proof splits) F) backend/baseline/proof/splits:))
-	(export F)
+	(export F row-classes lift-text before-text after-text goes without)
 	(begin
 		(define F (unit "backend/baseline/proof/ranks"))
 		(import-unit F backend/baseline/proof/told:F)
@@ -23,10 +23,14 @@
 		(define names (offset "blc_names"))
 		(define names-nat (bkM-nat names))
 
-		# --What is known has, behind the names of rank 1, also those of rank 2: their number and their types. There is room for them and the 2 behind
+		# --What is known has, behind the names of rank 1, also those of rank 2: their number and their types. There is room for them and the 2 behind, and the first 2
+		# are always `any`
 		(def F pub blr_lispKey () class "ms blc_names")
 		(define key-set `(xSetN (ax_mp ,names-nat blp_natUp)))
-		(define (own-text y n x) (str "(pr blr_lispKey (pr " n " " x ") e. " y #" /\ (blr_lispBook M A " n " " x #" /\ ~ paLT blc_names (ms (ms " n "))))"))
+		(define (lows x) (str "(pr mz blc_any_type e. " x #" /\ pr u1 blc_any_type e. " x ")"))
+		(define (own-text y n x) (str "(pr blr_lispKey (pr " n " " x ") e. " y #" /\ (blr_lispBook M A " n " " x #" /\ (~ paLT blc_names (ms (ms " n #")) /\ " (lows x) ")))"))
+		(theorem F blr_lowsTyped ((X K T class)) (str (lows "X") " -> " (lows "(blr_lispTyped X K T)"))
+			(let ((stays (λ (i p) `(mpbird (Lsyl blr_lispTypedIs (La1i (iani ,(num i) ,(num (offset "blc_any-type"))))) (orld ,p))))) `(iand ,(stays 0 'anl) ,(stays 1 'anr))))
 		(def F pub blr_lispRankedAt ((A M Y class) (dummy n x set)) wff (str #"pr M Y e. blr_ranked A /\ E. n E. x " (own-text "Y" "n" "x")))
 		(define F (related F 'blr_lispRanked '(A) 'blr_lispRankedAt))
 		(theorem F blr_rankAll ((A M Y class) (bound n x set)) (str #"blr_lispRankedAt A M Y -> pr M Y e. blr_ranked A /\ E. n E. x " (own-text "Y" "n" "x")) 'Lid)
@@ -73,9 +77,10 @@
 				(Lsyl (!! eal w) (Lsyl (!! eal z) (Lsyl (!! eal x) (Lsyl (!! blr_singleAll x z w) (Lsyl anl ,(up 3)))))))))))
 		(theorem F blr_rankSingle ((M A Y class) (hM "xSet M") (hY "xSet Y")) "pr M Y e. blr_ranked A -> blr_single Y"
 			(named `(Lmpd ,(fst ranks) (!! opsElim s (!! opsElim l (exp ,(on 'anr 'anr 'anl)))))))
-		(theorem F blr_roomC ((N X M A N1 X1 class)) #"N = N1 /\ X = X1 -> ((blr_lispBook M A N X /\ ~ paLT blc_names (ms (ms N))) <-> (blr_lispBook M A N1 X1 /\ ~ paLT blc_names (ms (ms N1))))" (proof (by congr)))
+		(define (book n x) (str "(blr_lispBook M A " n " " x #" /\ (~ paLT blc_names (ms (ms " n #")) /\ " (lows x) "))"))
+		(theorem F blr_roomC ((N X M A N1 X1 class)) (str #"N = N1 /\ X = X1 -> (" (book "N" "X") " <-> " (book "N1" "X1") ")") (proof (by congr)))
 		(theorem F blr_ownBook ((A M Y N X class) (hM "xSet M") (hY "xSet Y") (hN "xSet N") (hX "xSet X"))
-			#"pr M Y e. (blr_lispRanked A) /\ pr blr_lispKey (pr N X) e. Y -> blr_lispBook M A N X /\ ~ paLT blc_names (ms (ms N))"
+			(str #"pr M Y e. (blr_lispRanked A) /\ pr blr_lispKey (pr N X) e. Y -> " (book "N" "X"))
 			(let ((out '(Lsyl (!! blr_rankOut n x hM hY) anl)))
 				(named `(Lmpd ,(snd out) (!! opsElim n (!! opsElim x (exp (mpbid
 					(Lsyl blr_roomC (xInjD xSetS xSetS hN hX (Lsyl (blr_singleThen ,key-set (xSetP xSetS xSetS) (xSetP hN hX)) (iand (Lsyl (blr_rankSingle hM hY) (Lsyl ,(fst out) anl)) (iand anrl anlr)))))
@@ -120,7 +125,7 @@
 			(named '(Lsyl (blr_rankedAgain hM hN hY) (iand (iand anl (Lsyl (Lsyl anl (!! blr_firmOut s i)) anr)) (blr_firmGrown hM hY)))))
 		(define later-y "(yb_set Y blr_lispKey (pr Nx Tx))")
 		(theorem F blr_nextRanked ((M N A Y Nx Tx class) (hM "xSet M") (hN "xSet N") (hY "xSet Y") (hNx "xSet Nx") (hTx "xSet Tx"))
-			(str #"(pr M Y e. blr_ranked A /\ ~ paLT blc_names (ms (ms Nx))) /\ (blr_firm M N A /\ pr N (pr Nx Tx) e. (blr_lispNames A)) -> pr N " later-y " e. (blr_lispRanked A)")
+			(str #"(pr M Y e. blr_ranked A /\ (~ paLT blc_names (ms (ms Nx)) /\ " (lows "Tx") #")) /\ (blr_firm M N A /\ pr N (pr Nx Tx) e. (blr_lispNames A)) -> pr N " later-y " e. (blr_lispRanked A)")
 			(named `(Lsyl (blr_rankIn hN (abp_setSet hY (xSetP ,key-set (xSetP hNx hTx))) hNx hTx) (iand
 				(Lsyl (blr_rankedKey hN hY (xSetP hNx hTx)) (Lsyl (blr_firmRanked hM hN hY) (iand anll anrl)))
 				(iand (Lsyl (!! blr_putIn i j ,key-set (xSetP hNx hTx)) (orld (iand ,same ,same))) (iand (Lsyl (!! blr_lispKnows n x hN hNx hTx) anrr) anlr))))))
@@ -133,7 +138,7 @@
 			(str #"(((blm_ready P L M A N /\ ((blr_high M A S Fi E X /\ blr_allowed M A S Dp Fi E X) /\ blr_roomy M A)) /\ blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K) /\ "
 				#"((blr_coming M A S Zs Dp Is /\ (pr M " y " e. " ev #" /\ pr M (pr Un (pr (blt_with Fi E X) Is)) e. Lo)) /\ (Rg = pAdd Kc Rn /\ pNat Rn)))"))
 		(define (after-text ev eh y yn m)
-			(str "(((blr_all J V Vf " m #" A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_kept A B S Z " eh " " y " M " m #") /\ (blr_coming " m #" A S Zs Dp Js /\ (pr " m " " yn " e. " ev
+			(str "(((blr_all J V Vf " m #" A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_remains A B S Z " eh " " y " M " m #") /\ (blr_coming " m #" A S Zs Dp Js /\ (pr " m " " yn " e. " ev
 				#" /\ pr " m " (pr Un Js) e. Lo))) -> blp_ok P L R bln_next " m " " run " b N)"))
 		(define goal (str "blp_ok P L R Bl M " run " b (pAdd Kt N)"))
 		(define (without xs ys) (filter (λ (y) (not (memq y xs))) ys))
@@ -154,28 +159,28 @@
 		# what is more in a body, where the names only grow in number, is not known from body to body
 		(theorem F blr_goesLater ((J V Vf M A B C O S G I Q H Sr D W Z F Hw Ls Ad Nb K Zs Dp Ev Lo Y Un Js Yn Rn P L R N class) (b set) (bound m set) (hM "xSet M") (hY "xSet Y"))
 			(str (goes "Ev" "(blr_later A)" "Y" "Yn") " -> " (after-text "Ev" "(blr_lispGrows A)" "Y" "Yn" "m"))
-			(let ((kept (on 'anr 'anl 'anr)))
-				(named `(exp (Lmpd (iand (iand ,(on 'anr 'anl 'anl) (iand ,(fst kept) (Lsyl (bi2i (blr_laterIs hM xSetS hY)) (Lsyl anl (Lsyl (blr_lispGrowsOut hM xSetS hY) ,(snd kept)))))) ,(on 'anr 'anr))
+			(let ((kept (on 'anr 'anl 'anr 'anl)))
+				(named `(exp (Lmpd (iand (iand ,(on 'anr 'anl 'anl) (iand (iand ,(fst kept) (Lsyl (bi2i (blr_laterIs hM xSetS hY)) (Lsyl anl (Lsyl (blr_lispGrowsOut hM xSetS hY) ,(snd kept))))) ,(on 'anr 'anl 'anr 'anr))) ,(on 'anr 'anr))
 					(Lsyl (!! eal m) (Lsyl (!! blr_goesAll m) anl)))))))
 		(define F (add-public F 'blr_liftLater `((,@(without '(Eh) row-classes) class) (b set) (hM "xSet M") (hY "xSet Y"))
 			(str (lift-text "Ev" "(blr_lispGrows A)" "Y" "Yn") " -> " (lift-text "Ev" "(blr_later A)" "Y" "Yn"))
 			(named '(Lsyl blr_liftIn (exp (Lsyl blr_liftOut (iand anl (iand anrl (Lsyl (!! blr_goesOf m) (!! iald m (Lsyl (!! blr_goesLater m hM hY) anrr)))))))))))
 
 		(define lifted-sets '((hM "xSet M") (hY "xSet Y") (hNn "xSet Nn") (hXn "xSet Xn") (hNx "xSet Nx") (hTx "xSet Tx")))
-		(define given #"(pr blr_lispKey (pr Nn Xn) e. Y /\ (blr_lispBook M A Nn Xn -> ~ paLT blc_names (ms (ms Nx))))")
+		(define given (str #"(pr blr_lispKey (pr Nn Xn) e. Y /\ ((blr_lispBook M A Nn Xn -> ~ paLT blc_names (ms (ms Nx))) /\ (" (lows "Xn") " -> " (lows "Tx") ")))"))
 		(define before (before-text "(blr_lispRanked A)" "Y"))
 		# OLD is the `Eh` of the row, NEW that of the loop, HOLDS what is new of 2 memories from what the row left and what grows
 		(define (lifted F name old new holds)
 			(let* ((classes (append (without '(Ev Eh Yn) row-classes) '(Nn Xn Nx Tx))) (left (str "(" old " A)"))
 					(old-post (λ (m) (after-text "(blr_lispNames A)" left "(pr Nn Xn)" "(pr Nx Tx)" m)))
 					# below: in the context ((GIVEN /\ BEFORE) /\ the loop goes on)
-					(rank (on 'anl 'anr 'anr 'anl 'anr 'anl)) (own `(Lsyl (blr_ownBook hM hY hNn hXn) (iand ,rank ,(on 'anl 'anl 'anl)))) (bound-x `(Lmpd ,(fst own) ,(on 'anl 'anl 'anr)))
+					(rank (on 'anl 'anr 'anr 'anl 'anr 'anl)) (own `(Lsyl (blr_ownBook hM hY hNn hXn) (iand ,rank ,(on 'anl 'anl 'anl)))) (bound-x `(iand (Lmpd ,(fst own) ,(on 'anl 'anl 'anr 'anl)) (Lmpd ,(snd (snd own)) ,(on 'anl 'anl 'anr 'anr))))
 					(F (add-theorem F (sym name "Goes") `((,@(without '(Kt Bl) classes) class) (b set) (bound m set) ,@lifted-sets)
 						(str "((" given #" /\ " before #") /\ " (goes "(blr_lispRanked A)" new "Y" later-y) ") -> " (old-post "m"))
-						(let* ((kept (on 'anr 'anl 'anr)) (row `(Lsyl (,(sym old "Out") hM xSetS (xSetP hNn hXn)) ,(snd kept))) (firm (if (equal? old "blr_lispFresh") row (fst row)))
+						(let* ((kept (on 'anr 'anl 'anr 'anl)) (row `(Lsyl (,(sym old "Out") hM xSetS (xSetP hNn hXn)) ,(snd kept))) (firm (if (equal? old "blr_lispFresh") row (fst row)))
 								(was `(Lsyl (Lsyl anl (!! blr_rankOut n x hM hY)) (Lsyl ,rank anl))))
 							(named `(exp (Lmpd
-								(iand (iand ,(on 'anr 'anl 'anl) (iand ,(fst kept) ,(holds row `(Lsyl (blr_firmGrown hM hY) (iand ,was ,firm)))))
+								(iand (iand ,(on 'anr 'anl 'anl) (iand (iand ,(fst kept) ,(holds row `(Lsyl (blr_firmGrown hM hY) (iand ,was ,firm)))) ,(on 'anr 'anl 'anr 'anr)))
 									(iand ,(on 'anr 'anr 'anl) (iand (Lsyl (blr_nextRanked hM xSetS hY hNx hTx) (iand (iand ,was (Lsyl ,bound-x anl)) (iand ,firm ,(on 'anr 'anr 'anr 'anl)))) ,(on 'anr 'anr 'anr 'anr))))
 								(Lsyl (!! eal m) (Lsyl (!! blr_goesAll m) anlr))))))))
 					(F (add-public F (sym name) `((,@classes class) (b set) ,@lifted-sets)

@@ -119,7 +119,7 @@
 							(iand (iand (iand ,ready (!! iald ,(name-at st 0) (!! iald ,(name-at st 1) (exp ,rest))))
 								(iand (iand ,(split st room) ,(rest-nat st room)) ,(word-at st (contract-frame contract)))) ,(pre st))))
 					next)))
-		(define (idle-to f) (list (list "head-frame" f) '("held" "order") '("head" "spare")))
+		(define (idle-to f) (list (list "head-frame" f) '("held" "order") '("head" "rows")))
 		(define (via-store way keyed more next)
 			(via way (with-gen keyed)
 				(λ (st) (λ (in m post)

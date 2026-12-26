@@ -56,7 +56,7 @@
 				`(iand (iand (iand (iand (iand ,g ,half-nat) (Lsyl ,(name "bls_half") ,below)) ,(sym `(Lsyl ,(name "blr_sum") (iand ,j ,g))))
 					(iand ,same (iand (iand (iand ,kind-nat ,j) (La1i ,(bkM-lt t 256))) ,same))) ,(if cell? same `(iand ,same (iand (iand anr ,same) ,same)))))
 			(define (eqs i) (if (= i 1) (at count 1) `(iand ,(eqs (- i 1)) ,(at count i))))
-			(add-theorem F3 (name "bls_isOf") (list '(G J D class) (cons 'bound (append sets '(set))))
+			(add-theorem F3 (name "bls_isOf") (list (if cell? '(G J class) '(G J D class)) (cons 'bound (append sets '(set))))
 				(str #"(pNat G /\ (pNat J /\ paLT J u100))" (if cell? "" #" /\ sx_isNat D") " -> bls_is G " word " " value " " place " J")
 				(foldr (λ (x p) `(!! opsUse ,(car x) (Lsyl ,(cdr x) ,(up (car (cddr (assq (car x) '((g 0 0) (r 0 1) (t 0 2) (n 0 3))))))) ,p))
 					`(Lsyl (!! ,(name "bls_isE") ,@sets) (mpbird (Lsyl ,(name "bls_isC") ,(eqs count)) (Lsyl ,parts ,(up count))))

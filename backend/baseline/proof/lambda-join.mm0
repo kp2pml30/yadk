@@ -7,10 +7,10 @@ theorem blz_groupsLift (Rr En U I T A O W Y C L H D Dn N S Lm Ln J K F R Js Re: 
   $ blz_groups Rr En U I T A O W Y C L H Dn N S Lm Ln J Js K Re /\ (pr (pr D (pr F R)) (pr Dn Js) e. Rr /\ ~ blt_opens F) -> blz_groups Rr En U I T A O W Y C L H D N S Lm Ln J (pr F R) K Re $;
 --| Both halves of `row-lambda`: the row pushes its items and no name is new, and what these do is that the item writes the lambda `Jn` of the group.
 --| The premises: the numbers of the record fit, the frame is the last name, `Lo` lets the row split a block off and says that it's the turn of this lambda, and `Rr` and `En` have the row's pairs
-theorem blz_lambdaRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo X Is Y Un Rn P L R N Fn An Nn Mn Wn Qn Gn In Sn Vv Xt Bc Sh Be Le Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Ki Ss Lm Ln Jn Qc Bd Re: class)
+theorem blz_lambdaRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo X Is Y Un Rn P L R N Fn An Nn Mn Wn Qn Gn In Sn Vv Xt Bc Sh Be Le Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Dn Ki Ss Lm Ln Jn Qc Bd Re: class)
   (b: set) (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hY: $ xSet Y $)
   (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hNn: $ xSet Nn $) (hMn: $ xSet Mn $) (hWn: $ xSet Wn $) (hQn: $ xSet Qn $) (hGn: $ xSet Gn $) (hIn: $ xSet In $) (hSn: $ xSet Sn $) (hVv: $ xSet Vv $) (hXt: $ xSet Xt $)
-  (hHk: $ xSet Hk $) (hKi: $ xSet Ki $) (hJn: $ xSet Jn $) (hQc: $ xSet Qc $) (hBd: $ xSet Bd $) (hRe: $ xSet Re $):
+  (hHk: $ xSet Hk $) (hDn: $ xSet Dn $) (hKi: $ xSet Ki $) (hJn: $ xSet Jn $) (hQc: $ xSet Qc $) (hBd: $ xSet Bd $) (hRe: $ xSet Re $):
   $ ((blz_named Nn Sn Xt /\ ((sx_isNat Mn /\ (sx_isNat Wn /\ (sx_isNat Qn /\ (sx_isNat Gn /\ sx_isNat In)))) /\
         ((paLT (natv Nn) (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) /\ paLT (natv In) u10000000000) /\
           ((pNat Vv /\ paLT Vv u10000000) /\ (natv Wn = (pAdd (Tb1 (Tb1 u20000000)) (pMul u10 Vv)) /\ natv Nn = ms (natv Gn)))))) /\
@@ -18,12 +18,12 @@ theorem blz_lambdaRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs
         ((mem_raw_loadRel M (pAdd A blf_lambda) u8 (natv In) /\ mem_raw_loadRel M (pAdd A blf_lambda_end) u8 Le) /\
           blr_splitsGroup Lo M A Un (blr_lambdaItems (natv Nn) (natv Qn) (natv Gn) (natv In) Vv (natv Mn) Xt Is) (natv Nn) Xt Bc Sh Be (natv Mn) (pAdd u1 (natv In)) Le))))) /\
       ((pr Jn (pr Qc Bd) e. Lm /\ (lz_cloWord Qc (natv Wn) /\ pr (lz_ofBody Bd) (natv Qn) e. Ci)) /\ ((natv In = ms Jn /\ yod_ty Sn = yb_set Ss (natv Gn) yo_any) /\
-        (pr (pr (pr u1 (pr (natv Nn) Xt)) (pr (blt_with (blt_put blc_op_lambda Fn An (natv Qn) (natv Gn) (natv In) Vv) (natv Nn) X) Is))
-            (pr (pr u1 (pr (natv Nn) Xt)) (blr_lambdaItems (natv Nn) (natv Qn) (natv Gn) (natv In) Vv (natv Mn) Xt Is)) e. Rr /\
-          pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt)) (pr u1 (pr (natv Nn) Xt)) e. En))) ->
+        (pr (pr Y (pr (blt_with (blt_put blc_op_lambda Fn An (natv Qn) (natv Gn) (natv In) Vv) (natv Nn) X) Is))
+            (pr (yb_set Y blr_lispKey (pr (natv Nn) Xt)) (blr_lambdaItems (natv Nn) (natv Qn) (natv Gn) (natv In) Vv (natv Mn) Xt Is)) e. Rr /\
+          pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt)) Dn e. En))) ->
     blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_lispGrows A) Lo (blt_put blc_op_lambda Fn An (natv Qn) (natv Gn) (natv In) Vv) (natv Nn) X Is
         Y Un (blr_lambdaItems (natv Nn) (natv Qn) (natv Gn) (natv In) Vv (natv Mn) Xt Is) (yb_set Y blr_lispKey (pr (natv Nn) Xt)) Rn
         (pAdd (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) (pAdd (pMul (Tb0 (Tb1 (Tb1 (Tb1 u2)))) (natv Nn)) (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))))))))) mz bln_row_lambda P L R N b /\
-      (blz_groups Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk (pr u1 (pr (natv Nn) Xt)) (natv Gn) Ss Lm Ln (ms Jn) Is Ki Re ->
-        blz_groups Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk (pr u1 (pr (natv Nn) Xt)) (natv Gn) Ss Lm Ln Jn
+      (blz_groups Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Dn (natv Gn) Ss Lm Ln (ms Jn) Is Ki Re ->
+        blz_groups Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Y (natv Gn) Ss Lm Ln Jn
           (pr (blt_with (blt_put blc_op_lambda Fn An (natv Qn) (natv Gn) (natv In) Vv) (natv Nn) X) Is) Ki Re) $;

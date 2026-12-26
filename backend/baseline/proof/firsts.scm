@@ -82,7 +82,7 @@
 
 		# --What is left to show for the lift
 		(define (all r m) (str "blr_all J V Vf " m " A B C O S G I Q H Sr D W Z F " r " Hw Ls Ad Nb K"))
-		(define after (str "((" (all "Rn" "m") #" /\ blr_kept A B S Z Eh Y M m) /\ (blr_coming m A S Zs Dp Js /\ (pr m Yn e. Ev /\ pr m (pr Un Js) e. Lo)))"))
+		(define after (str "((" (all "Rn" "m") #" /\ blr_remains A B S Z Eh Y M m) /\ (blr_coming m A S Zs Dp Js /\ (pr m Yn e. Ev /\ pr m (pr Un Js) e. Lo)))"))
 		(define stands (str "(" (all "Rg" "M") #" /\ (Rg = pAdd mz Rn /\ pNat Rn))"))
 		(define all-sets '((hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G") (hZ "xSet Z") (hT "xSet Is")))
 		(define set-names (map car all-sets))
@@ -90,6 +90,8 @@
 		(define words '(("stop" "item")))
 		(define (order-of p) (core-of (pth p 'anl 'anl 'anl) 'order))
 		(theorem F blr_splitWords ((A B C O S class)) (str order " -> blm_far (blr_recording A) " (region-text words)) (named (region-far 'Lid all-spans words)))
+		(define body-word '(("body" "last-block")))
+		(theorem F blr_splitBody ((A B C O S class)) (str order " -> blm_far (blr_recording A) " (region-text body-word)) (named (region-far 'Lid all-spans body-word)))
 		(define F (add-theorem F 'blr_firstAfter `((,@row-names class) (bound q m x set) ,@all-sets)
 			(str "(" stands #" /\ " (loads bottom "q") #") /\ " (post "m") " -> " after)
 			(let* ((order (order-of (on 'anl 'anl 'anl))) (same-in (on 'anr 'anl 'anl)) (loaded (on 'anl 'anr))
@@ -97,7 +99,8 @@
 						,(region-far-word order name `(Lsyl blr_splitWords ,order) words))))))))
 				(named `(iand
 					(iand (Lsyl blr_allLeft (iand ,(on 'anl 'anl 'anr) (Lsyl (blr_allHeld hA hB hC hO hG hZ) (iand ,(on 'anl 'anl 'anl) (iand (Lsyl blr_splitHeld ,order) ,same-in)))))
-						(iand (Lsyl blm_sameLess (iand (Lsyl blr_splitInner ,order) ,same-in)) ,(on 'anr 'anr 'anl 'anr)))
+						(iand (iand (Lsyl blm_sameLess (iand (Lsyl blr_splitInner ,order) ,same-in)) ,(on 'anr 'anr 'anl 'anr))
+							(Lsyl blr_bodyFar (iand ,order (iand (Lsyl blr_splitBody ,order) ,same-in)))))
 					(iand
 						(Lsyl (blr_comingOf blm_addSet xSetS) (iand
 							(iand (iand ,(on 'anr 'anl 'anr 'anl) ,(stays "next" (pth loaded 'anl 'anl 'anr))) ,(stays "stop" (pth loaded 'anl 'anr)))

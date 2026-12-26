@@ -6,6 +6,7 @@
 		(only (backend object proof tac) at up pth fst snd)
 		(only (bootstrap sx lib context) tr sym mp*)
 		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
+		(only (backend amd64-baseline proof bodyat) site-mem site-fits site-widths site-names site-words site-lies)
 		(prefix (only (backend amd64-baseline proof oplets) F) backend/amd64-baseline/proof/oplets:)
 		(prefix (only (backend amd64-baseline proof onward) F) backend/amd64-baseline/proof/onward:))
 	(export F)
@@ -47,30 +48,23 @@
 		(theorem F abl_atStepI ((N X V E Ls T S A Z D H M F R K P L W O J class))
 			(s #"(((abl_regsOk S /\ ((abl_names Ls S R K H /\ abl_words (sx_arg1 S) R) /\ abl_mem N V M R K)) /\ (sx_isNat A /\ paLT (natv A) u1000)) /\ ((sx_isList sxt_Bind D /\ abl_widths D H) /\ ab_fits_op F Z D = sx_True)) /\ "
 				#"(yb_op P L (sxd_op F) H M W O J /\ abl_cont N X V E Ls T (sx_arg1 (bl_after S A F)) (yb_set H (natv A) W) O) -> abl_atStep N X V E Ls T S A Z D H M F R K P L W O J") 'Lid)
-		(theorem F abl_armsOf ((Z A B class)) "A = B -> (abl_arms Z A <-> abl_arms Z B)" '(:steps (by congr)))
-		(theorem F abl_letSite ((V B L Ls X F J Y O class) (g m v n i r k set) (bound s d e q z a b c f h o t set))
+		(theorem F abl_letSite ((V B L Ls X F J Y O class) (g m v n i r k set) (bound s d e a b c f h o t set))
 			(s "((" of-let #" /\ " stepped #") /\ abl_onBody (x_len V) Y V B Ls n (yb_set g (natv X) v) J) -> "
 				"abl_atBody (x_len V) V B Ls m g (sx_bLet X F J) i r k -> abl_go (x_len V) Y (x_addr i) r k")
-			(let* ((letf (λ path (apply pth (append '(anl anl anl) path)))) (facts (letf 'anl 'anl)) (types (letf 'anl 'anr)) (nX (pth types 'anl)) (tF (pth types 'anr 'anl)) (tJ (pth types 'anr 'anr))
-					(op (pth 'anl 'anl 'anr 'anl)) (world `(Lsyl (bi1i abj_factsAre) ,facts)) (labels (pth world 'anl 'anl 'anl)) (blocks (pth world 'anr 'anl))
-					(site '(Lsyl (bi1i abj_siteIs) anr)) (fits (pth site 'anl 'anl 'anr 'anl)) (widths (pth site 'anl 'anl 'anr 'anr)) (nums (pth site 'anr 'anl))
-					(typed `(Lsyl abj_fitsE ,fits)) (regs-ok (pth typed 'anr 'anr)) (binds `(iand ,(pth typed 'anl 'anr) ,widths))
-					(rest `(Lsyl abl_letFits (iand (iand ,fits ,blocks) ,types))) (is-op (pth rest 'anl 'anr)) (after `(Lsyl abj_fitsE ,(snd rest)))
-					(regs (λ (ok) (pth `(Lsyl (bi1i abl_regsParts) ,ok) 'anl 'anl)))
-					(sized (λ (t) (list `(Lsyl sx_isBTermSized ,t) `(Lsyl sx_indSet ,t)))) (let-t (pth typed 'anl 'anl)) (fuse (letf 'anr 'anr))
-					(code (apply mp* `(abg_codeLet ,@(sized let-t) ,set ,set (Lsyl sx_indSet ,labels) ,set ,fuse)))
-					(arms `(Lsyl abg_armsMore (mpbid (Lsyl abl_armsOf ,(apply mp* `(abg_sizesLet ,@(sized let-t) ,set ,fuse))) ,(pth site 'anr 'anr 'anl))))
-					(octets `(Lmpd ,(pth world 'anl 'anl 'anr) (Lsyl abg_codeB (iand (iand ,tJ (iand ,(regs (pth after 'anr 'anr)) ,(pth nums 'anl 'anr))) (iand (iand ,labels ,(pth nums 'anl 'anl)) ,arms)))))
+			(let* ((letf (λ path (apply pth (append '(anl anl anl anl) path)))) (facts (letf 'anl 'anl)) (types (letf 'anl 'anr)) (nX (pth types 'anl)) (tF (pth types 'anr 'anl))
+					(op (pth 'anl 'anl 'anl 'anr 'anl)) (blocks (pth `(Lsyl (bi1i abj_factsAre) ,facts) 'anr 'anl))
+					(at-site (pth 'anl 'anr)) (fits (site-fits at-site)) (typed `(Lsyl abj_fitsE ,fits)) (binds `(iand ,(pth typed 'anl 'anr) ,(site-widths at-site)))
+					(rest `(Lsyl abl_letFits (iand (iand ,fits ,blocks) ,types))) (is-op (pth rest 'anl 'anr))
 					# a P that is so unless the op is a system call or has no value
-					(but (λ (p) `(Lmpd ,p (eord (exp (Lmpd anr (eord (exp (sylc absurd (Lsyl ,(letf 'anr 'anl) ,(up 2)) anr)) (exp (sylc absurd (Lsyl ,(pth 'anl 'anl 'anr 'anr) ,(up 2)) anr))))) (exp anr)))))
+					(but (λ (p) `(Lmpd ,p (eord (exp (Lmpd anr (eord (exp (sylc absurd (Lsyl ,(letf 'anr 'anl) ,(up 2)) anr)) (exp (sylc absurd (Lsyl ,(pth 'anl 'anl 'anl 'anr 'anr) ,(up 2)) anr))))) (exp anr)))))
 					(named (but (mp* 'abl_opNamed tF `(iand (iand ,binds ,is-op) ,op))))
-					(cont `(Lsyl (!! abl_contBody a b c f h o t) (iand (iand (iand ,(pth 'anl 'anr) (La1i xSetS)) (iand ,(snd rest) (Lsyl (!! abl_widthsNew a b) (iand (iand ,binds (iand ,nX ,tF)) (iand ,named (Lsyl abp_opNarrow ,op))))))
-						(iand ,nums ,arms))))
-					(now `(iand (iand ,(pth site 'anl 'anr 'anl) ,(pth site 'anl 'anr 'anr)) ,(pth site 'anl 'anl 'anl 'anl)))
-					(step `(Lsyl abl_atStepI (iand (iand (iand (iand ,regs-ok ,now) (iand ,nX ,(pth rest 'anl 'anl))) (iand ,binds ,is-op)) (iand ,op ,cont))))
+					(cont `(Lsyl abl_contBody (iand (iand ,(pth 'anl 'anl 'anr) (iand ,(snd rest) (Lsyl (!! abl_widthsNew a b) (iand (iand ,binds (iand ,nX ,tF)) (iand ,named (Lsyl abp_opNarrow ,op)))))) ,(pth 'anr 'anr))))
+					(now `(iand (iand ,(site-names at-site) ,(site-words at-site)) ,(site-mem at-site)))
+					(step `(Lsyl abl_atStepI (iand (iand (iand (iand ,(pth typed 'anr 'anr) ,now) (iand ,nX ,(pth rest 'anl 'anl))) (iand ,binds ,is-op)) (iand ,op ,cont))))
 					(does (but (mp* 'abl_opDoes tF `(iand (Lsyl (!! abl_addrFrom a b c d e f h o t),facts) ,step)))))
-				`(!! abj_siteAt s d e q z ,(pth 'anl 'anl 'anl 'anl)
-					(Lsyl abj_siteGo (iand (iand (iand ,facts anr) (iand ,code (iand (sylc abl_opIns ,(regs regs-ok) ,tF) ,octets))) ,does)))))
+				`(!! abj_siteAt s d ,(pth 'anl 'anl 'anl 'anl)
+					(Lmpd (Lsyl (!! abl_liesLet y1) (iand (iand (iand (Lsyl sx_indSet ,(pth `(Lsyl abj_fitsE ,(site-fits 'anr)) 'anl 'anl)) (La1i (iani ws_setSet ws_setSet))) ,(site-lies 'anr)) ,(pth 'anl 'anl 'anl 'anr 'anr)))
+						(!! opsElim y1 (exp (Lsyl abj_siteGo (iand (iand (iand ,facts ,at-site) ,(pth 'anr 'anl)) ,does))))))))
 
 		# -- The step of the bottom
 
@@ -96,7 +90,7 @@
 					(term `(Lsyl abj_restCg (sxn_syl3 sxd_termLet ,(pth 'anl 'anl 'anl 'anl 'anr 'anl) ,(pth 'anl 'anl 'anl 'anl 'anr 'anr 'anl) ,(pth 'anl 'anl 'anl 'anl 'anr 'anr 'anr))))
 					(silent `(Lmpd ,(mp* '(!! abl_takenSilent d) (g 'anr 'anr) `(iand ,(types 'anr 'anl) ,op)) (eord (exp (sylc absurd (Lsyl ,(g 'anl 'anl 'anl 'anr 'anl) anl) anr)) (exp anr)))))
 				`(Lmpd (Lsyl (!! abl_letOpened e c v n x j (ax_mp sxd_opSet Lid) sxd_natvSet (ax_mp sxd_trSet Lid)) (iand ,(tr (pth 'anl 'anr) term) anrl)) (!! opsElim e (!! opsElim c (impd
-					(exp (!! opsElim v (!! opsElim n (exp (Lsyl (!! abl_onward q i r k (!! abl_letSite s d w x z a f h o t u j)) (iand
+					(exp (!! opsElim v (!! opsElim n (exp (Lsyl (!! abl_onward q i r k (!! abl_letSite s d w a f h o t u j)) (iand
 						(iand ,(g 'anl 'anl 'anl) (iand ,op ,(pth 'anr 'anr 'anl)))
 						(iand (iand ,(g 'anl 'anl 'anr) (iand (La1i (abp_setSet xSetS (xSetP sxd_natvSet xSetS))) ,(pth 'anr 'anr 'anr)))
 							(sylc xElL (Lsyl xEq2 ,(tr (pth 'anl 'anr) `(sylc xPairEq ,silent ,same))) ,(g 'anr 'anl)))))))))))))))

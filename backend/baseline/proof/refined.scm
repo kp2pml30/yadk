@@ -1,0 +1,248 @@
+# An ELF that `blt_shows` relates to blocks does what these say on the bottom layer
+(define-library (backend baseline proof refined)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (bootstrap sx lib context) tr mp*)
+		(only (bootstrap sx enc gen) sx-sym-ne)
+		(only (backend amd64-bootstrap proof layout) elf-code-end)
+		(only (backend amd64-bootstrap proof sx lits) add nat lt)
+		(only (frontend sx text terms) el-ex leaf)
+		(backend object proof tac)
+		(prefix (only (logic word lia) F) logic/word/lia:)
+		(prefix (only (backend amd64-baseline proof sound) F) backend/amd64-baseline/proof/sound:)
+		(prefix (only (backend amd64-baseline proof induct) F) backend/amd64-baseline/proof/induct:)
+		(prefix (only (backend amd64-baseline proof jumps) F) backend/amd64-baseline/proof/jumps:)
+		(prefix (only (backend baseline proof filed) F) backend/baseline/proof/filed:)
+		(prefix (only (backend baseline proof fits) F) backend/baseline/proof/fits:)
+		(prefix (only (backend baseline proof shown) F) backend/baseline/proof/shown:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/refined"))
+		(import-unit F backend/amd64-baseline/proof/sound:F)
+		(import-unit F backend/amd64-baseline/proof/induct:F)
+		(import-unit F backend/amd64-baseline/proof/jumps:F)
+		(import-unit F backend/baseline/proof/filed:F)
+		(import-unit F backend/baseline/proof/fits:F)
+		(import-unit F backend/baseline/proof/shown:F)
+		(import-unit F logic/word/lia:F)
+		(define str string-append)
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define (sym p) `(opsSym ,p))
+		(define (down p) `(Lsyl ,p anl))
+		(define (withs xs e body) `(Lmpd ,e (Lcom12 ,(el-ex xs (leaf body)))))
+		(define S 'xSetS)
+		(define S* '(La1i ws_setSet))
+		(define (is-set ty) `(Lsyl sx_indSet ,ty))
+		(define c4 #x400000)
+		(define (tb n) (if (= n 0) "mz" (str (if (even? n) "(Tb0 " "(Tb1 ") (tb (quotient n 2)) ")")))
+
+		# --The list that the blocks X are
+		(def F blt_listed ((X B class) (dummy i x h set)) wff
+			(str #"(sx_isList sxt_BBlock B /\ (ab_start B = sx_True /\ ab_fits_all B (list_len B) = sx_True)) /\ "
+				#"A. i A. x (pr i x e. X <-> E. h (pr i h e. sxd_elems B /\ x = pr (sx_arg1 h) (sx_arg2 h)))"))
+		(theorem F blt_fitsOf ((X class) (bound b set)) "blt_fits X -> E. b blt_listed X b" (named 'Lid))
+		(theorem F blt_listedFits ((X B class)) #"blt_listed X B -> sx_isList sxt_BBlock B /\ abg_fits B = sx_True"
+			(named `(iand ,(on 'anl 'anl) ,(tr `(Lsyl ws_ifT (mEqTrd (Lsyl sx_headEq ,(on 'anl 'anr 'anl)) (La1i sx_headNode))) (on 'anl 'anr 'anr)))))
+		(theorem F blt_listedList ((X B class)) "blt_listed X B -> sx_isList sxt_BBlock B" (named (on 'anl 'anl)))
+		(define (list-of listed) `(Lsyl blt_listedList ,listed))
+		# E. K E. T of a goal, from sets K1 and T1 for the classes that S1 and S2 have; BODY gets the 2 equalities
+		(define (put-two k s1 t s2 body)
+			`(!! opsUse k1 ,s1 (!! opsUse t1 ,(down s2) (!! xPut ,k ,S (!! xPut ,t ,S ,(body (tr (at 4 3) (at 4 1)) (tr (at 4 4) (at 4 2))))))))
+		(theorem F blt_elemTy ((B class) (bound i set) (h set)) #"sx_isList sxt_BBlock B /\ pr i h e. sxd_elems B -> sx_isList sxt_BTy (sx_arg1 h) /\ sx_isBTerm (sx_arg2 h)"
+			'(Lsyl anr (Lsyl sx_isBBlockInv (Lsyl sx_isBBlock_elE (imp (!! abs_elTy i))))))
+		(define (elem-ty listed el) `(Lsyl (!! blt_elemTy i) (iand ,(list-of listed) ,el)))
+		(define (both-set ty) `(sylc sxd_prSet ,(is-set (fst ty)) ,(is-set (snd ty))))
+		(theorem F blt_listedIn ((X B class) (bound i h set)) #"blt_listed X B /\ pr i h e. sxd_elems B -> pr i (pr (sx_arg1 h) (sx_arg2 h)) e. X"
+			(named `(!! opsUse x ,(both-set (elem-ty 'anl 'anr)) (sylc xElL (sylc xPairEq ,same anr)
+				(mpbird (Lsyl (!! eal x) (Lsyl (!! eal i) ,(down (on 'anl 'anr)))) (Lsyl (!! iex h) (iand ,(down 'anr) anr)))))))
+		(theorem F blt_listedOut ((X B class) (bound i x h set)) #"blt_listed X B /\ pr i x e. X -> E. h (pr i h e. sxd_elems B /\ x = pr (sx_arg1 h) (sx_arg2 h))"
+			(named `(mpbid (Lsyl (!! eal x) (Lsyl (!! eal i) ,(on 'anl 'anr))) anr)))
+		(theorem F blt_listedTyped ((X B class)) "blt_listed X B -> blt_typed X"
+			(named
+				(let* ((one `(Lsyl (!! blt_elemTy o) (iand ,(list-of (on 'anl 'anl)) ,(on 'anr 'anl)))) (ty `(Lsyl ,one ,(up 4))))
+					`(!! iald o (!! ialda x ,(withs '(h) '(Lsyl (!! blt_listedOut o x h) (iand anl anr))
+						(put-two 'k (is-set (fst one)) 't (is-set (snd one)) (λ (k-is t-is)
+							`(iand ,(tr `(Lsyl ,(on 'anr 'anr) ,(up 4)) `(sylc xPairEq ,(sym k-is) ,(sym t-is)))
+								(iand (mpbird (Lsyl sx_indCong ,k-is) ,(fst ty)) (mpbird (Lsyl sx_indCong ,t-is) ,(snd ty))))))))))))
+
+		# --Where the code of an element is
+		(define (place t k) (str #"((pNat a /\ paLT a J) /\ (blt_address Ls i (pAdd u400000 a) /\ abl_lies V Ls " t " (bl_enter " k ") a))"))
+		(theorem F blt_enterC ((V Ls A K T K1 T1 class)) #"K = K1 /\ T = T1 -> (abl_lies V Ls T (bl_enter K) A <-> abl_lies V Ls T1 (bl_enter K1) A)"
+			`(Lsyl sx_indCong (sylc xPairEq anr (sylc xPairEq (Lsyl bl_enterEq anl) ,same))))
+		(theorem F blt_placeSet ((V Ls X I J class) (i k t set) (bound a set)) (str #"blt_placed V Ls X I J /\ pr i (pr k t) e. X -> E. a " (place "t" "k"))
+			(named `(!! opsUse z (La1i (xSetP xSetS (xSetP xSetS xSetS))) (Lmpd (Lsyl (!! blt_placedAt z a) (iand (Lsyl anl anl) (sylc xElL ,(sym 'anr) (Lsyl anr anl)))) (!! eximd a (exp
+				,(withs '(o1 k1 t1) (on 'anr 'anr)
+					(let* ((one `(xInjD ,S (xSetP ,S ,S) ,S (xSetP ,S ,S) ,(tr (sym (on 'anl 'anl 'anr)) (on 'anr 'anl 'anl)))) (two `(xInjD ,S ,S ,S ,S ,(snd one))))
+						`(iand (iand ,(on 'anl 'anr 'anl 'anl) ,(on 'anl 'anr 'anl 'anr 'anr))
+							(iand (mpbird (Lsyl blt_addressC ,(fst one)) ,(on 'anr 'anl 'anr)) (mpbird (Lsyl blt_enterC ,two) ,(on 'anr 'anr 'anr))))))))))))
+		(theorem F blt_placeOf ((V Ls X I J B class) (bound i h a set)) (str #"(blt_listed X B /\ blt_placed V Ls X I J) /\ pr i h e. sxd_elems B -> E. a " (place "(sx_arg2 h)" "(sx_arg1 h)"))
+			(named (let ((ty (elem-ty '(Lsyl anl anl) 'anr)))
+				`(!! opsUse k ,(is-set (fst ty)) (!! opsUse t ,(down (is-set (snd ty)))
+					(Lmpd (Lsyl (!! blt_placeSet a) (iand (Lsyl (Lsyl anr anl) ,(up 2)) (sylc xElL (sylc xPairEq ,same (sylc xPairEq ,(sym (at 2 1)) ,(sym (at 2 2))))
+							(Lsyl (!! blt_listedIn i h) (Lsyl (iand (Lsyl anl anl) anr) ,(up 2))))))
+						(!! eximd a (exp (iand ,(on 'anr 'anl) (iand ,(on 'anr 'anr 'anl) (mpbid (Lsyl blt_enterC (iand ,(down (at 2 1)) ,(down (at 2 2)))) ,(on 'anr 'anr 'anr))))))))))))
+
+		# --The words of the blocks are their addresses
+		(theorem F blt_addressTo ((Ls B X Y class)) "X = Y -> (blt_address Ls B X <-> blt_address Ls B Y)" (proof (by congr)))
+		(theorem F blt_addressOf ((Ls B X class) (bound m set)) #"blt_address Ls B X -> E. m ((sx_isNat m /\ natv m = B) /\ (abl_fourI Ls (sx_iLab m) X /\ natv (bl_address (ab_quad_at Ls m)) = X))"
+			(named `(Lmpd Lid (!! eximd m (Lcom12 (!! eex n ,(leaf
+				(let* ((n-is (on 'anr 'anl 'anr 'anl)) (low `(iand ,(fst n-is) (mpbird (Lsyl blt_lessC ,(snd n-is)) ,(on 'anr 'anl 'anr 'anr)))) (quad (on 'anr 'anr)))
+					`(iand ,(on 'anr 'anl 'anl) (iand (mpbid (Lsyl abg_fourCg ,(snd n-is)) (Lsyl abl_fourLab (iand (La1i ws_setSet) (iand ,low ,quad))))
+						,(tr `(Lsyl natvEq (Lsyl bl_addressEq ,quad)) `(Lsyl abg_addressIs ,low) (snd n-is))))))))))))
+		(define (entry i w) (str "(blt_address Ls " i " " w #" /\ E. h pr " i " h e. sxd_elems B)"))
+		(def F blt_addresses ((Ls B class) (dummy i w h set)) class (str "relationClass i w " (entry "i" "w")))
+		(theorem F blt_entryC ((Ls B I J V W class) (bound h set)) (str #"I = J /\ V = W -> (" (entry "I" "V") " <-> " (entry "J" "W") ")") (proof (by congr)))
+		(theorem F blt_wordsAt ((Ls B class) (i w set) (bound h set)) (str "pr i w e. blt_addresses Ls B <-> " (entry "i" "w"))
+			(named '(ax_mp (!! relationAt a b (exp (Lsyl (!! blt_entryC h) (iand (Lsyl (bi2i mSetEq) anl) (Lsyl (bi2i mSetEq) anr))))) (ax_mp (ax_mp xEdge bicom) bitr))))
+		(theorem F blt_wordsPut ((Ls B I W class) (bound h set)) (str #"(ws_isSet I /\ ws_isSet W) /\ " (entry "I" "W") " -> pr I W e. blt_addresses Ls B")
+			(named `(!! opsUse i (Lsyl anl anl) (!! opsUse w ,(down '(Lsyl anr anl)) (sylc xElL (sylc xPairEq ,(at 2 1) ,(at 2 2))
+				(Lsyl (bi2i (!! blt_wordsAt h)) (mpbird (Lsyl (!! blt_entryC h) (iand ,(at 2 1) ,(at 2 2))) (Lsyl anr ,(up 2)))))))))
+		(define (address-of p) `(Lsyl anl (Lsyl (bi1i (!! blt_wordsAt h)) ,p)))
+		(theorem F blt_wordOnly ((Ls B class) (i w set) (bound b h set)) (str (entry "i" "w") " -> A. b (pr i b e. blt_addresses Ls B <-> b = w)")
+			`(!! iald b (ibid (exp (Lsyl blt_addressOne (iand ,(address-of 'anr) ,(on 'anl 'anl)))) (exp (mpbird (Lsyl abg_pairCg anr) (Lsyl (bi2i (!! blt_wordsAt h)) anl))))))
+
+		# --Each block is placed, and the words are a layout
+		(theorem F blt_underEnd ((A J class)) #"((pNat A /\ pNat J) /\ paLT A J) /\ paLT J blc_most -> paLT (pAdd u400000 A) elf_codeEnd" (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F blt_endUnder ((J class)) #"pNat J /\ paLT J blc_most -> paLT (pAdd u400000 J) elf_codeEnd" (proof (by lia :cert ((0 1)))))
+		(define laid #"((blt_listed X B /\ blt_zone V Ls X I J) /\ ((bly_labels Ls /\ pNat J) /\ paLT J blc_most))")
+		(define (laid-placed p) `(iand ,(pth p 'anl 'anl) ,(pth p 'anl 'anr 'anl)))
+		(define (number a) `(sylc pAddNat (La1i ,(nat c4)) ,a))
+		(theorem F blt_placedOk ((V Ls X I J B class)) (str laid " -> abl_placedOk V B (blt_addresses Ls B) Ls")
+			(named `(!! iald i (!! ialda h ,(withs '(a2) `(Lsyl (!! blt_placeOf i h a2) (iand ,(laid-placed 'anl) anr))
+				(let* ((all (up 5)) (el (at 5 1)) (at-a (at 5 2)) (at-n (at 5 3)) (w-is (at 5 4)) (a-is (at 5 5)))
+					`(Lmpd (Lsyl (!! blt_addressOf n) ,(on 'anr 'anr 'anl)) (!! eximd n (exp
+						(Lmpd (Lsyl ws_natSet ,(number (on 'anl 'anr 'anl 'anl))) (!! eximd w (exp (!! xPut a ,S
+							(iand (iand ,(fst at-n) (iand
+									(Lsyl (!! blt_wordOnly b h) (iand (mpbird (Lsyl blt_addressTo ,w-is) ,(pth at-a 'anr 'anl)) (Lsyl (!! iex h) ,el)))
+									(iand (mpbird (Lsyl abg_fourCg ,w-is) ,(pth at-n 'anr 'anl)) ,(tr (pth at-n 'anr 'anr) (sym w-is)))))
+								(iand (iand (iand (mpbird (Lsyl abg_natCg ,a-is) ,(pth at-a 'anl 'anl)) ,(tr w-is `(Lsyl Taddeq2 ,(sym a-is)))) (mpbird (Lsyl abs_lfLtL ,w-is)
+										(Lsyl blt_underEnd (iand (iand (iand ,(pth at-a 'anl 'anl) ,(pth all 'anr 'anl 'anr)) ,(pth at-a 'anl 'anr)) ,(pth all 'anr 'anr)))))
+									(iand (mpbird (Lsyl abg_codeCg ,a-is) (Lsyl abl_codeHere (iand (iand ,(is-set (pth all 'anr 'anl 'anl 'anl)) ,(pth at-a 'anl 'anl)) ,(pth at-a 'anr 'anr))))
+										(Lsyl (!! abg_fitsIn i a1 c) (iand (Lsyl blt_listedFits ,(pth all 'anl 'anl)) ,el))))))))))))))))))
+		(theorem F blt_hasWord ((V Ls X I J B class) (bound b w set) (d set)) (str laid #" /\ pr b d e. sxd_prog B -> E. w (pr b w e. blt_addresses Ls B /\ word_below word_mod64 w)")
+			(named (withs '(h) `(Lsyl (imp (!! abs_progEl h)) (iand ,(list-of (on 'anl 'anl 'anl)) anr))
+				(withs '(a) `(Lsyl (!! blt_placeOf b h a) (iand ,(laid-placed '(Lsyl anl anl)) ,(on 'anr 'anl)))
+					(let ((x-n (number (on 'anr 'anl 'anl))) (all (on 'anl 'anl 'anl)))
+						`(Lmpd ,x-n (!! eximd w (exp (iand
+							(Lsyl (bi2i (!! blt_wordsAt h)) (iand (mpbird (Lsyl blt_addressTo ,(on 'anr 'anr)) ,(on 'anl 'anr 'anr 'anl)) (Lsyl (!! iex h) ,(on 'anl 'anl 'anr 'anl))))
+							(iand ,(on 'anr 'anl) (mpbird (Lsyl abg_ltL ,(on 'anr 'anr)) ,(down (mp* 'ordTrans x-n
+								`(Lsyl blt_underEnd (iand (iand (iand ,(on 'anr 'anl 'anl) ,(pth all 'anr 'anl 'anr)) ,(on 'anr 'anl 'anr)) ,(pth all 'anr 'anr)))
+								`(La1i ,(lt elf-code-end (expt 2 64))))))))))))))))
+		(theorem F blt_homePut ((Ls K T class) (y w set) (bound o set)) #"(ws_isSet (pr K T) /\ y = pr o (pr K T)) /\ blt_address Ls o w -> blt_home Ls y w"
+			(named `(!! opsUse u (Lsyl anl anl) ,(ex '(o u) `(iand ,(tr (down '(Lsyl anr anl)) `(sylc xPairEq ,same ,(sym 'anr))) ,(down 'anr))))))
+		(theorem F blt_pairsOne ((K T K1 T1 class) (b c set)) #"((ws_isSet K /\ ws_isSet T) /\ (ws_isSet K1 /\ ws_isSet T1)) /\ pr b (pr K T) = pr c (pr K1 T1) -> K = K1 /\ T = T1"
+			(named `(!! opsUse k (Lsyl ,(on 'anl 'anl) anl) (!! opsUse t (Lsyl (Lsyl ,(on 'anl 'anr) anl) anl) (!! opsUse k2 (Lsyl (Lsyl ,(on 'anr 'anl) anl) ,(up 2)) (!! opsUse t2 (Lsyl (Lsyl ,(on 'anr 'anr) anl) ,(up 3))
+				,(let ((two `(xInjD ,S ,S ,S ,S ,(snd `(xInjD ,S (xSetP ,S ,S) ,S (xSetP ,S ,S)
+							,(tr `(sylc xPairEq ,same (sylc xPairEq ,(at 4 1) ,(at 4 2))) `(Lsyl anr ,(up 4)) (sym `(sylc xPairEq ,same (sylc xPairEq ,(at 4 3) ,(at 4 4))))))))))
+					`(iand ,(tr (sym (at 4 1)) (fst two) (at 4 3)) ,(tr (sym (at 4 2)) (snd two) (at 4 4))))))))))
+		(theorem F blt_blockArgs ((H K class)) #"sx_arg1 H = sx_arg1 K /\ sx_arg2 H = sx_arg2 K -> sxd_block H = sxd_block K"
+			'(sylc xPairEq (Lsyl sxd_from1Eq (Lsyl sxb_trEq anl)) (Lsyl sxb_trEq anr)))
+		(theorem F blt_wordSame ((V Ls X I J B class) (bound b c w set) (d e set))
+			(str laid #" /\ ((pr b w e. blt_addresses Ls B /\ pr c w e. blt_addresses Ls B) /\ (pr b d e. sxd_prog B /\ pr c e e. sxd_prog B)) -> d = e")
+			(let* ((list-b (list-of (on 'anl 'anl 'anl))) (prog (λ (p) `(iand ,list-b ,p))) (all (on 'anl 'anl 'anl)) (listed (pth all 'anl 'anl)) (words (on 'anl 'anl 'anr 'anl))
+					(ty (λ (b el) `(Lsyl (!! blt_elemTy ,b) (iand ,(list-of listed) ,el)))) (one (ty 'b (on 'anl 'anr 'anl))) (two (ty 'c (on 'anr 'anl))) (sets (λ (t) `(iand ,(is-set (fst t)) ,(is-set (snd t)))))
+					(whole (λ (t) `(sylc sxd_prSet ,S* ,(both-set t)))) (in (λ (b h el) `(Lsyl (!! blt_listedIn ,b ,h) (iand ,listed ,el))))
+					(home (λ (b t is word) `(Lsyl (!! blt_homePut ,b) (iand (iand (Lsyl ,(both-set t) ,(up 2)) ,is) (Lsyl ,(address-of word) ,(up 2)))))))
+				(named (withs '(h) `(Lsyl (imp (!! abs_progEl h)) ,(prog (on 'anr 'anr 'anl))) (withs '(k) `(Lsyl (imp (!! abs_progEl k)) ,(down (prog (on 'anr 'anr 'anr))))
+					(tr (on 'anl 'anr 'anr)
+						`(Lsyl blt_blockArgs (Lsyl blt_pairsOne (iand (iand ,(sets one) ,(sets two))
+							(!! opsUse y ,(whole one) (!! opsUse z ,(down (whole two)) ,(tr (sym (at 2 1))
+								`(Lsyl (!! blt_apartAt y z w) (iand (Lsyl ,(pth all 'anl 'anr 'anr) ,(up 2)) (iand
+									(iand (sylc xElL ,(sym (at 2 1)) (Lsyl ,(in 'b 'h (on 'anl 'anr 'anl)) ,(up 2))) (sylc xElL ,(sym (at 2 2)) (Lsyl ,(in 'c 'k (on 'anr 'anl)) ,(up 2))))
+									(iand ,(home 'b one (at 2 1) (fst words)) ,(home 'c two (at 2 2) (snd words))))))
+								(at 2 2)))))))
+						(sym (on 'anr 'anr))))))))
+		(theorem F blt_wordsLaid ((V Ls X I J B class)) (str laid " -> yb_layout (sxd_prog B) (blt_addresses Ls B)")
+			(named `(iand (iand
+				(!! iald b (!! ialda d (!! blt_hasWord b w)))
+				(!! iald b (!! iald c (!! iald d (La1i (exp (Lsyl blt_addressOne (iand ,(address-of 'anl) ,(address-of 'anr)))))))))
+				(!! iald b (!! iald c (!! iald w (!! iald d (!! iald e (exp (exp (exp (exp (Lsyl (!! blt_wordSame b c w)
+					(iand ,(up 4) (iand (iand ,(at 4 1) ,(at 4 2)) (iand ,(at 4 3) ,(at 4 4)))))))))))))))))
+		(theorem F blt_wordsSet ((V Ls X I J B class)) (str laid " -> xSet (blt_addresses Ls B)")
+			(named '(Lsyl (!! abj_layoutSet z a b h (Lsyl (!! eximi a (!! eximi b (Lsyl (bi1i xOp) anl))) (bi1i (!! relationBit a b))) (Lsyl anr (bi1i (!! blt_wordsAt h)))) blt_wordsLaid)))
+
+		# --The program of the list says what the blocks X do
+		(define (block-of k t) (str "pr (sxd_from1 (sxd_ty " k ")) (sxd_term " t ")"))
+		(define (shown-at z b k t) (str "(pr " b " (pr " k " " t #") e. X /\ " z " = pr " b " (" (block-of k t) "))"))
+		(define bottom (str "{z | E. b E. k E. t " (shown-at "z" "b" "k" "t") "}"))
+		(theorem F blt_bottomC ((X Z Y class) (bound b k t set)) (str "Z = Y -> (E. b E. k E. t " (shown-at "Z" "b" "k" "t") " <-> E. b E. k E. t " (shown-at "Y" "b" "k" "t") ")") (proof (by congr)))
+		(theorem F blt_bottomAt ((X class) (x set) (bound z b k t set)) (str "x ec. " bottom " <-> E. b E. k E. t " (shown-at "x" "b" "k" "t"))
+			'(!! mBeta z (Lsyl (!! blt_bottomC b k t) (bi2i mSetEq))))
+		(theorem F blt_sameEl ((A B class) (bound x set)) "A = B -> (x ec. A <-> x ec. B)" (named '(Lsyl (!! eal x) (bi1i (!! df_cleq x)))))
+		(theorem F blt_consPairs ((V M class) (x set) (bound b d set)) "x ec. sxd_cons V M -> E. b E. d x = pr b d"
+			(named '(Lsyl (!! eximi b (!! eximi d (Lsyl (bi1i xOp) anl))) (bi1i (!! relationBit b d)))))
+		(theorem F blt_blockKT ((H K T class)) (str #"K = sx_arg1 H /\ T = sx_arg2 H -> " (block-of "K" "T") " = sxd_block H")
+			'(sylc xPairEq (Lsyl sxd_from1Eq (Lsyl sxb_trEq anl)) (Lsyl sxb_trEq anr)))
+		(theorem F blt_blockTwo ((K T K1 T1 class)) (str #"K = K1 /\ T = T1 -> " (block-of "K" "T") " = " (block-of "K1" "T1"))
+			'(sylc xPairEq (Lsyl sxd_from1Eq (Lsyl sxb_trEq anl)) (Lsyl sxb_trEq anr)))
+		(theorem F blt_bottomPut ((X K T class) (x c set) (bound z b k t set)) (str #"(ws_isSet K /\ ws_isSet T) /\ " (shown-at "x" "c" "K" "T") " -> x ec. " bottom)
+			(named `(Lsyl (bi2i (!! blt_bottomAt z b k t)) (!! xPut b ,S ,(put-two 'k (down '(Lsyl anl anl)) 't (down '(Lsyl anr anl)) (λ (k-is t-is)
+				(let ((b-is `(Lsyl anr ,(up 4))) (given (λ (p) `(Lsyl ,p ,(up 5)))))
+					`(iand (sylc xElL (sylc xPairEq ,(sym b-is) (sylc xPairEq ,(sym k-is) ,(sym t-is))) ,(given (on 'anr 'anl)))
+						,(tr (given (on 'anr 'anr)) (sym `(sylc xPairEq ,b-is (Lsyl blt_blockTwo (iand ,k-is ,t-is)))))))))))))
+		(theorem F blt_progTo ((X B class) (bound x set) (bound z b k t set)) (str #"blt_listed X B /\ x ec. sxd_prog B -> x ec. " bottom)
+			(let* ((start '(Lsyl (imp abs_hgStart) (Lsyl blt_listedFits anl))) (cons-is (tr `(Lsyl sxb_spEq ,(fst (snd start))) `(sylc sxd_progCons (Lsyl sx_isBBlock_elE ,(fst (fst start))) ,(snd (fst start))))))
+				(named (withs '(c d) `(Lsyl (!! blt_consPairs c d) (mpbid (Lsyl (!! blt_sameEl x) ,cons-is) anr))
+					(withs '(h) `(Lsyl (imp (!! abs_progEl h)) (iand ,(list-of (on 'anl 'anl)) (sylc xElL anr (Lsyl sx_elOf ,(on 'anl 'anr)))))
+						(let ((ty `(Lsyl (!! blt_elemTy c) (iand ,(list-of (on 'anl 'anl 'anl)) ,(on 'anr 'anl)))))
+							`(Lsyl (!! blt_bottomPut z b k t) (iand (iand ,(is-set (fst ty)) ,(is-set (snd ty))) (iand
+								(Lsyl (!! blt_listedIn c h) (iand ,(on 'anl 'anl 'anl) ,(on 'anr 'anl)))
+								,(tr (on 'anl 'anr) `(sylc xPairEq ,same ,(on 'anr 'anr))))))))))))
+		(theorem F blt_pairKT ((K T class) (k t set)) #"(ws_isSet K /\ ws_isSet T) /\ pr k t = pr K T -> k = K /\ t = T"
+			(named `(!! opsUse k2 (Lsyl anl anl) (!! opsUse t2 ,(down '(Lsyl anr anl))
+				,(let ((two `(xInjD ,S ,S ,S ,S ,(tr `(Lsyl anr ,(up 2)) (sym `(sylc xPairEq ,(at 2 1) ,(at 2 2)))))))
+					`(iand ,(tr (fst two) (at 2 1)) ,(tr (snd two) (at 2 2))))))))
+		(theorem F blt_progOne ((X B class) (x set) (bound b set) (k t set)) (str #"blt_listed X B /\ " (shown-at "x" "b" "k" "t") " -> x ec. sxd_prog B")
+			(named `(!! opsUse y (La1i (xSetP xSetS xSetS)) ,(withs '(h) `(Lsyl (!! blt_listedOut b y h) (iand ,(on 'anl 'anl) (sylc xElL (sylc xPairEq ,same ,(sym 'anr)) ,(on 'anl 'anr 'anl))))
+				(let ((list-b `(Lsyl ,(list-of 'anl) ,(up 3))) (el `(Lsyl ,(on 'anr 'anl) anl)))
+					`(!! opsUse w (La1i sxd_blockSet)
+						(sylc sx_elEq ,(tr `(Lsyl ,(on 'anr 'anr) ,(up 3)) `(sylc xPairEq ,same ,(tr
+								`(Lsyl blt_blockKT (Lsyl blt_pairKT (iand (Lsyl (iand (Lsyl sx_indSet anl) (Lsyl sx_indSet anr)) (Lsyl (!! blt_elemTy b) (iand ,list-b ,el)))
+									,(tr (sym (at 3 1)) `(Lsyl ,(on 'anr 'anr) anl)))))
+								(sym 'anr))))
+							,(mp* 'sxd_progAt list-b el 'anr))))))))
+		(theorem F blt_progFrom ((X B class) (x set) (bound z b k t set)) (str #"blt_listed X B /\ x ec. " bottom " -> x ec. sxd_prog B")
+			'(Lsyl (imp (Lcom12 (!! eex b (!! eex k (!! eex t (Lcom12 (exp (!! blt_progOne b)))))))) (iand anl (Lsyl (bi1i (!! blt_bottomAt z b k t)) anr))))
+		(theorem F blt_progIs ((X B class) (bound z b k t set)) (str "blt_listed X B -> sxd_prog B = " bottom)
+			(named '(Lsyl (bi2i (!! df_cleq x)) (!! iald x (ibid (exp (!! blt_progTo x z b k t)) (exp (!! blt_progFrom z b k t)))))))
+
+		# --The ELF
+		(define header "(Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2))))))")
+		(define filed (str #"((bly_labels Ls /\ bly_elf V J) /\ (paLT J blc_most /\ blt_address Ls mz (pAdd u400000 " header ")))"))
+		(define relates (str "((" filed #" /\ xSet V) /\ (blt_listed X B /\ blt_blocksLie V Ls X " header " J))"))
+		(define elf (on 'anl 'anl 'anl 'anr 'anl 'anl))
+		(theorem F blt_laidOut ((V Ls J X B class)) (str relates #" -> (blt_listed X B /\ blt_zone V Ls X " header #" J) /\ ((bly_labels Ls /\ pNat J) /\ paLT J blc_most)")
+			(let ((labels (on 'anl 'anl 'anl 'anl)) (few (on 'anl 'anl 'anr 'anl)) (length-n (on 'anr 'anr 'anl 'anl 'anr)))
+				`(iand (iand ,(on 'anr 'anl) (Lmpd (iand (iand ,labels (Lsyl blt_endUnder (iand ,length-n ,few))) (Lsyl blt_listedTyped ,(on 'anr 'anl))) ,(on 'anr 'anr 'anr)))
+					(iand (iand ,labels ,length-n) ,few))))
+		(theorem F blt_firstAt ((V Ls J X B class) (bound h set)) (str relates " -> E. h ((pr mz h e. sxd_elems B /\\ sx_arg1 h = sx_Nil) /\\ pr mz (pAdd u400000 " header ") e. blt_addresses Ls B)")
+			(named `(Lmpd (Lsyl (!! abg_firstElem h j n w) (Lsyl blt_listedFits ,(on 'anr 'anl))) (!! eximd h (exp (iand anr
+				(Lsyl (!! blt_wordsPut h) (iand (La1i (ian (ax_mp pZeroNat ws_natSet) (ax_mp (ax_mp ,(nat #xBA) (ax_mp ,(nat c4) pAddNat)) ws_natSet)))
+					(iand ,(on 'anl 'anl 'anl 'anr 'anr) (Lsyl (!! iex h) (Lsyl anl anr)))))))))))
+		(theorem F blt_startWord () (str "pr mz (pAdd u400000 " header ") = pr mz " (tb (+ c4 #xBA))) `(ax_mp ,(add c4 #xBA) xEq2))
+		(theorem F blt_factsAre ((V Ls J X B class)) (str relates " -> abj_facts V B (blt_addresses Ls B) Ls")
+			`(iand (iand ,(on 'anl 'anl 'anl 'anl) (Lsyl elf_fileLen ,(fst elf))) (iand ,(list-of (on 'anr 'anl)) (Lsyl blt_placedOk blt_laidOut))))
+		(theorem F blt_shownAs ((V Ls J X B class)) (str relates " -> abl_isShown V B (blt_addresses Ls B) Ls")
+			(named (let ((facts 'blt_factsAre))
+				`(iand (iand (iand (iand (iand (Lsyl (!! abl_everyBody a c abl_jumpOk abl_jumpIndOk) ,facts) (Lsyl anl ,facts)) ,(on 'anl 'anr)) (Lsyl anr ,facts)) (Lsyl blt_wordsLaid blt_laidOut))
+					(iand ,elf (iand (Lsyl (!! abp_topStart s) ,(fst elf))
+						(Lmpd (!! blt_firstAt h) (!! eximd h (exp (iand ,(on 'anr 'anl) (sylc xElL (La1i blt_startWord) ,(on 'anr 'anr))))))))))))
+		(theorem F blt_refinesTo ((T A B class)) "A = B -> (refines T (yb_traces A) <-> refines T (yb_traces B))" (proof (by congr)))
+		(theorem F blt_refinedList ((V Ls J X B class) (bound z b k t set)) (str relates " -> refines (elf_regTraces V) (yb_traces " bottom ")")
+			`(mpbid (Lsyl blt_refinesTo (Lsyl (!! blt_progIs z b k t) ,(on 'anr 'anl))) (Lsyl abl_refinesAt (iand blt_shownAs (Lsyl blt_wordsSet blt_laidOut)))))
+
+		# also where Y is no set
+		(theorem F blt_pairNone ((A Y class)) "~ xSet Y -> pr A Y = pr A A"
+			(named '(Lsyl (bi2i (!! df_cleq x)) (!! iald x (bitr4d (La1i (!! xMemC y)) (bitrd (La1i (!! xMemC y))
+				(oreq2d (!! aleqd y (bieq2d (bitr4d (La1i oridm) (Lsyl bior2 (!! abpD_notA y))))))))))))
+		(theorem F pub blt_pairSet ((A Y class) (hA "xSet A")) "xSet (pr A Y)"
+			'(cases abpD_prSet (sylc sxb_setEq (Lsyl Teqcom blt_pairNone) (La1i (xSetP hA hA)))))
+		(theorem F pub blt_refined ((Ls Rr En W M R N class) (v x j set) (bound z b k t set) (hW "xSet W") (hM "xSet M") (hR "xSet R") (hN "xSet N"))
+			(str #"((bly_labels Ls /\ bly_elf v j) /\ (paLT j blc_most /\ blt_address Ls mz (pAdd u400000 " header #"))) /\ (blt_fits x /\ "
+				"blt_shows v Ls u400000 Rr En (pr (pr (pr u1 (pr W M)) (pr R " header ")) (pr x (pr N j)))) -> "
+				"refines (elf_regTraces v) (yb_traces {z | E. b E. k E. t (pr b (pr k t) e. x /\\ z = pr b (" (block-of "k" "t") "))})")
+			(named (withs '(b1) `(Lsyl (!! blt_fitsOf b1) ,(on 'anr 'anl))
+				`(Lsyl (!! blt_refinedList z b k t) (iand (iand ,(on 'anl 'anl) (La1i xSetS))
+					(iand anr (Lsyl (blt_shownBlocks hW hM hR (xSetN ,(nat #xBA)) xSetS hN xSetS) ,(on 'anl 'anr 'anr))))))))
+	))

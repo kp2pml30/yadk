@@ -12,15 +12,18 @@
 		(only (backend baseline proof blocks) mm0-name)
 		(only (backend baseline proof common) offset)
 		(only (backend baseline proof terms) add-public)
+		(only (backend baseline proof calms) key-set)
 		(prefix (only (backend baseline proof captures) F) backend/baseline/proof/captures:)
 		(prefix (only (backend baseline proof typelists) F) backend/baseline/proof/typelists:)
-		(prefix (only (backend baseline proof ranks) F) backend/baseline/proof/ranks:))
+		(prefix (only (backend baseline proof ranks) F) backend/baseline/proof/ranks:)
+		(prefix (only (backend baseline proof looping) F) backend/baseline/proof/looping:))
 	(export F join-items)
 	(begin
 		(define F (unit "backend/baseline/proof/joins"))
 		(import-unit F backend/baseline/proof/captures:F)
 		(import-unit F backend/baseline/proof/typelists:F)
 		(import-unit F backend/baseline/proof/ranks:F)
+		(import-unit F backend/baseline/proof/looping:F)
 		(define str string-append)
 		(define (from d . steps) (apply pth (cons (up d) steps)))
 		(define same '(La1i mEqId))
@@ -82,30 +85,30 @@
 		(define known (str "(pr " n " Xt)"))
 		(define known-then (str "(pr " next " " types ")"))
 		(define lift-classes '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo X Is Y Un Rn P L R N Fn Nn Mn Wn Qn Gn Sn Fd Vv Xt Bc Sh Be))
-		(define mean-classes '(Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Ki Qc Bd Re))
+		(define mean-classes '(Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Dn Ki Qc Bd Re))
 		(define sets-of (λ (names) (map (λ (v) (list (string->symbol (str "h" (symbol->string v))) (str "xSet " (symbol->string v)))) names)))
-		(define all-sets (sets-of '(M A B C O G Z X Is Y Fn Nn Mn Wn Qn Gn Sn Fd Vv Xt Hk Ki Qc Bd Re)))
+		(define all-sets (sets-of '(M A B C O G Z X Is Y Fn Nn Mn Wn Qn Gn Sn Fd Vv Xt Hk Dn Ki Qc Bd Re)))
 		# each half has only the classes that it names
 		(define (no xs ys) (filter (λ (y) (not (memq y xs))) ys))
 		(define only-means '(Ui Ii Ti Ai Oi Wi Yi Li Ki Re))
 		(define only-lifts '(J V Vf B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Rn P L R N))
 		(define lift-sets (sets-of '(M A B C O G Z X Is Y Fn Nn Mn Wn Qn Gn Sn Fd Vv Xt Qc Bd)))
-		(define mean-sets (sets-of '(M A X Is Y Fn Nn Mn Wn Qn Gn Sn Fd Vv Xt Hk Ki Qc Bd Re)))
+		(define mean-sets (sets-of '(M A X Is Y Fn Nn Mn Wn Qn Gn Sn Fd Vv Xt Hk Dn Ki Qc Bd Re)))
 		(define few (- (offset "blc_names") 10))
 		(define (lift known-as grown y js y-then)
 			(str "blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (" known-as " A) (" grown " A) Lo " item " " n " X Is " y " Un " js " " y-then
 				" Rn (pAdd " (number-text 41) " (pAdd (pMul " (number-text 44) " " n ") " (number-text 401) ")) mz bln_row_closure P L R N b"))
 		(define (splits-off n-then x-then) (str "blr_splitsOff Lo M A Un " items " " n-then " " x-then " Bc Sh Be (natv Mn)"))
 		(define (does d n s r k) (str "blz_does Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk " d " " n " " s " " r " " k " Re"))
-		(define d (str "(pr u1 " known ")"))
-		(define d-then (str "(pr u1 " known-then ")"))
+		# what the loop knows is `Y`, then what the row makes known, and from the new block on what `En` has there
+		(define made (str "(yb_set Y blr_lispKey " known-then ")"))
 		(define types-then "(yod_ty (s_lz_types Sn sx_oAny))")
 		(define nums
 			(str #"(((sx_isNat Mn /\ (sx_isNat Wn /\ (sx_isNat Qn /\ sx_isNat Gn))) /\ (paLT " g " " n #" /\ paLT " n " " (number-text few) #")) /\ ((pNat Vv /\ paLT Vv " (number-text (expt 2 28)) #") /\ natv Wn = " word "))"))
 		(define given
 			(str #"((blz_named Nn Sn Xt /\ " nums #") /\ (pr blr_lispKey " known #" e. Y /\ (blr_zeros X /\ (pr M (pr Un (pr " whole " Is)) e. Lo -> " (splits-off next types) #")))) /\ "
-				#"((lz_cloWord Qc (natv Wn) /\ pr (lz_ofBody Bd) (natv Qn) e. Ci) /\ (pr (pr " d " (pr " whole " Is)) (pr " d-then " " items #") e. Rr /\ "
-				"pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) " after " Xt)) " d-then " e. En))"))
+				#"((lz_cloWord Qc (natv Wn) /\ pr (lz_ofBody Bd) (natv Qn) e. Ci) /\ (pr (pr Y (pr " whole " Is)) (pr " made " " items #") e. Rr /\ "
+				"pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) " after " Xt)) Dn e. En))"))
 		(define (named-at k . steps) (apply from (append (list k 'anl 'anl 'anl) steps)))
 		(define (nums-at k . steps) (apply from (append (list k 'anl 'anl 'anr) steps)))
 		(define (row-at k . steps) (apply from (append (list k 'anl 'anr) steps)))
@@ -137,14 +140,14 @@
 		(theorem F blz_room ((N class)) (str #"pNat N /\ paLT N " (number-text few) " -> ~ paLT blc_names (ms (ms (ms N)))") (proof (by lia :cert ((0 1)))))
 		(define (next-is k) (tr (is-one k) (sym (inc k))))
 		(define (typed-is k) `(Lsyl blz_typedC ,(is-two k)))
-		(define F (add-theorem F 'blz_closureLift `((,@lift-classes ,@(no only-means mean-classes) class) (b set) ,@lift-sets) (str given " -> " (lift "blr_lispRanked" "blr_lispGrows" "Y" items (str "(yb_set Y blr_lispKey " known-then ")")))
+		(define F (add-theorem F 'blz_closureLift `((,@lift-classes ,@(no only-means mean-classes) class) (b set) ,@lift-sets) (str given " -> " (lift "blr_lispRanked" "blr_lispGrows" "Y" items made))
 			`(Lmpd
 				(mpbid (Lsyl blz_liftC (sylc xPairEq ,(next-is 0) ,(typed-is 0)))
 					(Lsyl (blr_closure hM hA hIs hXt hFn sxd_natvSet sxd_natvSet sxd_natvSet hFd hVv sxd_natvSet hB hC hO hG hZ)
 						(iand (iand (iand (iand ,(nat-g 0) ,(nums-at 0 'anl 'anr 'anl)) (iand ,(nat-n 0) ,(nums-at 0 'anl 'anr 'anr))) ,(nums-at 0 'anr 'anl))
 							(iand ,(row-at 0 'anr 'anl) (exp (mpbird (Lsyl blz_offC (iand ,(next-is 1) ,(typed-is 1))) (Lmpd anr ,(row-at 1 'anr 'anr))))))))
 				(Lsyl (blr_liftNames hM hY sxd_natvSet hXt sxd_natvSet ,types-set)
-					(iand ,(row-at 0 'anl) (a1d (mpbird (Lsyl blz_roomC ,(inc 0)) (Lsyl blz_room (iand ,(nat-n 0) ,(nums-at 0 'anl 'anr 'anr))))))))))
+					(iand ,(row-at 0 'anl) (iand (a1d (mpbird (Lsyl blz_roomC ,(inc 0)) (Lsyl blz_room (iand ,(nat-n 0) ,(nums-at 0 'anl 'anr 'anr))))) (La1i blr_lowsTyped)))))))
 
 		# the meaning's half, for the item of the row itself
 		(theorem F blz_doesNamesC ((Rr En U I T A O W Y C L H D N M S V R K Re class))
@@ -174,13 +177,14 @@
 				(iand ,list-is ,(mean-at 1 'anl))))
 		(define op-rest-set (pS 'hFn 'sxd_natvSet 'sxd_natvSet 'sxd_natvSet 'hFd 'hVv))
 		(define top-set '(xSetP sxd_natvSet hX))
-		(define d-sets (λ (k) (pS (num 1) (car k) (cdr k))))
+		(theorem F blz_madeSet ((Y N X class) (hY "xSet Y") (hN "xSet N") (hX "xSet X")) "xSet (yb_set Y blr_lispKey (pr N X))" `(abp_setSet hY (xSetP ,key-set (xSetP hN hX))))
+		(define made-set `(blz_madeSet hY sxd_natvSet ,types-set))
 		(define F (add-theorem F 'blz_closureMeans `((,@(no only-lifts lift-classes) ,@mean-classes class) ,@mean-sets)
-			(str given " -> " (does d-then next types-then "Is" "Ki") " -> " (does d n "(yod_ty Sn)" (str "(pr " whole " Is)") (str "(yb_let " n " (ll_closure Qc Bd " g ") Ki)")))
-			`(exp (Lsyl (blz_doesLift ,(d-sets '(sxd_natvSet . hXt)) ,(d-sets (cons 'sxd_natvSet types-set)) (xSetP (xSetP ,(num op) ,op-rest-set) ,top-set) hIs ,(caddr joined))
+			(str given " -> " (does "Dn" next types-then "Is" "Ki") " -> " (does "Y" n "(yod_ty Sn)" (str "(pr " whole " Is)") (str "(yb_let " n " (ll_closure Qc Bd " g ") Ki)")))
+			`(exp (Lsyl (blz_doesLift hY ,made-set (xSetP (xSetP ,(num op) ,op-rest-set) ,top-set) hIs ,(caddr joined))
 				(iand
 					(mpbird (Lsyl blz_doesItemsC (Lsyl blz_closureSame (iand (iand ,(n-is 1) ,(g-is 1)) ,(nums-at 1 'anr 'anr))))
-						(Lsyl (blz_closureDoes hKi hQc hBd hHk ,(d-sets (cons 'sxd_natvSet types-set)) ,(d-sets (cons 'sxd_natvSet types-set)) hNn hMn hWn hQn hGn hSn ,from-set hXt hIs hRe) (iand ,facts
+						(Lsyl (blz_closureDoes hKi hQc hBd hHk ,made-set hDn hNn hMn hWn hQn hGn hSn ,from-set hXt hIs hRe) (iand ,facts
 							(mpbid (Lsyl blz_doesNamesC (iand ,(inc 1)
 									,(tr `(Lsyl lz_typesOf (iand ,list-is (La1i sx_isOTy_oAny))) `(Lsyl blz_setC (iand ,(named-at 1 'anl 'anr 'anr) (La1i yod_tyAny))))))
 								anr))))
@@ -188,8 +192,24 @@
 						(Lsyl (blz_opensNot ,(num op) ,op-rest-set ,top-set ,@(map (λ (o) (ne op (offset o))) '("blc_op-block" "blc_any-block" "blc_op-start")) ,(bkM-lt (offset "blc_op-rest") op)) (La1i tru))))))))
 
 		(define F (add-public F 'blz_closureRow `((,@lift-classes ,@mean-classes class) (b set) ,@all-sets)
-			(str given " -> blz_named (nat_inc Nn) (s_lz_types Sn sx_oAny) " types #" /\ (" (lift "blr_lispRanked" "blr_lispGrows" "Y" items (str "(yb_set Y blr_lispKey " known-then ")")) #" /\ ("
-				(does d-then next types-then "Is" "Ki") " -> " (does d n "(yod_ty Sn)" (str "(pr " whole " Is)") (str "(yb_let " n " (ll_closure Qc Bd " g ") Ki)")) "))")
+			(str given " -> blz_named (nat_inc Nn) (s_lz_types Sn sx_oAny) " types #" /\ (" (lift "blr_lispRanked" "blr_lispGrows" "Y" items made) #" /\ ("
+				(does "Dn" next types-then "Is" "Ki") " -> " (does "Y" n "(yod_ty Sn)" (str "(pr " whole " Is)") (str "(yb_let " n " (ll_closure Qc Bd " g ") Ki)")) "))")
 			`(iand (Lsyl (blz_namedNext ,any-set) (iand ,(named-at 0) (iand (La1i sx_isOTy_oAny) (Lsyl blz_kindAny (La1i tru)))))
 				(iand (blz_closureLift ,@(map car lift-sets)) (blz_closureMeans ,@(map car mean-sets))))))
+
+		# --That the loop can use both halves at once: the same `Y` is in what the items show and in what the memory has in front of the row
+		(define shut `(Lsyl blz_notOpens (Lsyl (blz_opensNot ,(num op) ,op-rest-set ,top-set ,@(map (λ (o) (ne op (offset o))) '("blc_op-block" "blc_any-block" "blc_op-start")) ,(bkM-lt (offset "blc_op-rest") op)) (La1i tru))))
+		(define show-sets (sets-of '(Sa Da Ia Tx Ja Nd)))
+		(define (shown known js) (str "blt_shows Vs Lq Zq Rr En (blt_is mz Sa Da " known " " js " Ia Tx Ja Nd)"))
+		(define F (add-public F 'blz_closureShown `((,@(no only-lifts lift-classes) ,@mean-classes Vs Lq Zq Sa Da Ia Tx Ja Nd class) ,@mean-sets ,@show-sets)
+			(str given " -> " (shown made items) " -> " (shown "Y" (str "(pr " whole " Is)")))
+			`(exp (Lsyl (blt_showsLift hSa hDa hY (xSetP (xSetP ,(num op) ,op-rest-set) ,top-set) hIs hIa hNd ,(caddr joined) hJa ,made-set ,(num 0) hTx)
+				(iand anr (iand ,(mean-at 1 'anr 'anl) ,shut))))))
+		(define (state m room) (str "blr_all J V Vf " m " A B C O S G I Q H Sr D W Z F " room " Hw Ls Ad Nb K"))
+		(define F (add-public F 'blz_closureLoops `((,@lift-classes ,@(no only-means mean-classes) Co Cc Cb Bw Qx Rx class) (b set) (bound m set) ,@lift-sets)
+			(str "(" given #" /\ ((((blm_ready P L M A N /\ ((blr_high M A S " item " " n #" X /\ blr_allowed M A S (blr_lispPlaces A) " item " " n #" X) /\ blr_roomy M A)) /\ " (state "M" "Rg") #") /\ "
+				"blr_body M A C S Z Zs (blr_lispPlaces A) (blr_lispRanked A) Lo Co Cc Cb Bw Is (pr " whole #" Is) Y Un Qx Rx) /\ (Rg = pAdd mz Rn /\ pNat Rn))) /\ "
+				"A. m (((" (state "m" "Rn") #" /\ blr_remains A B S Z (blr_lispGrows A) Y M m) /\ (blr_coming m A S Zs (blr_lispPlaces A) " items #" /\ (pr m " made #" e. (blr_lispRanked A) /\ pr m (pr Un " items ") e. Lo))) -> "
+				"blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b N) -> blp_ok P L R bln_row_closure M (sxd_from1 (cgr_w A mz)) b (pAdd (pAdd " (number-text 41) " (pAdd (pMul " (number-text 44) " " n ") " (number-text 401) ")) N)")
+			`(Lsyl (!! blr_liftLoops m) (iand (iand (Lsyl (blz_closureLift ,@(map car lift-sets)) (Lsyl anl anl)) (Lsyl anr anl)) anr))))
 	))
