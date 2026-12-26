@@ -1,0 +1,19 @@
+import "working.mm0";
+--| The item popped before the call is no longer in the stack invariant. Its nodes still survive both the frame and the record.
+theorem lrl_itemSpare (D P L M N A Q O Y T F U C V W J Z B R G K H X Y1 I S: class) (h s i n x p: set) (hA: $ xSet A $):
+  $ ((blm_same D M N /\ blm_less D (lrl_spare A Q)) /\ lrl_working P L M A Q O Y T F U C h V W s i J n x Z B) /\
+    lrl_does M (lrc_nodes A Q) (lrn_leafs Y T) (lrc_symbols A Q) R p G K H X Y1 I S ->
+    lrl_working P L N A Q O Y T F U C h V W s i J n x Z B /\
+    lrl_does N (lrc_nodes A Q) (lrn_leafs Y T) (lrc_symbols A Q) R p G K H X Y1 I S $;
+--| The continuation receives both the new working state and the old item's meaning in the new memory
+theorem lrl_itemRecord (P L R M A Q O Y T F U C V W J Z B E G Xo Xa Xb Xc Xd Xv K D N R1 G1 K1 H1 X1 Y1 I S: class)
+  (b h s i n x p: set) {m: set} (hM: $ xSet M $) (hA: $ xSet A $) (hF: $ pNat F $):
+  $ (((lrl_working P L M A Q O Y T F U C h V W s i J n x Z B /\ lrl_recordStep P L M A Q O Y T F U C J E Xo Xa Xb Xc Xd Xv K D) /\ pNat N) /\
+      (((yb_bits u40 Xo /\ (pNat E /\ paLT E u100000000)) /\ ((yb_bits u40 Xa /\ yb_bits u40 Xb) /\ (yb_bits u40 Xc /\ (yb_bits u40 Xd /\ yb_bits u40 Xv)))) /\
+        lrc_field M A blf_reader_put_frame G)) /\
+    (lrl_does M (lrc_nodes A Q) (lrn_leafs Y T) (lrc_symbols A Q) R1 p G1 K1 H1 X1 Y1 I S /\
+      ((A. m ((blm_same (lrl_recordWrites A U E) M m /\ lrl_working P L m A Q O Y T F (lrl_wrote U E) K h V W s i D n x Z B) /\
+        lrl_does m (lrc_nodes A Q) (lrn_leafs Y T) (lrc_symbols A Q) R1 p G1 K1 H1 X1 Y1 I S ->
+        blp_leads P L R G m (sxd_from1 (cgr_w A (cgr_w U mz))) b N)) /\ lrl_refuses P L R A Q N b)) ->
+    blp_ok P L R bln_write_record M (sxd_from1 (cgr_w A (cgr_w Xo (cgr_w E (cgr_w Xa (cgr_w Xb (cgr_w Xc (cgr_w Xd (cgr_w Xv mz))))))))) b
+      (pAdd (pAdd u100 (pMul u20 E)) N) $;
