@@ -42,22 +42,26 @@
 					(iand ,(c 'places-type) ,(c 'places)))))))
 
 		# --Where the run goes on
-		(def F blr_back ((J V M A B C O S G Q H U D E X Ls T F P L R W Rs N class) (b set) (dummy m i set)) wff
-			(str "A. m A. i ((" (core-text "m" "i" "Q" "X") #" /\ blm_same (bls_emits A O S F) M m) -> blp_leads P L R W m Rs b N)"))
-		(define (back-text f rs n x) (str "blr_back J V M A B C O S G Q H U D E " x " Ls T " f " P L R W " rs " " n " b"))
-		(theorem F blr_backTo ((J V M A B C O S G I Q H U D E X Ls T F P L R W Rs N class) (b set) (bound m i set))
-			(str (back-text "F" "Rs" "N" "X") #" /\ (" (core-text "m" "I" "Q" "X") #" /\ blm_same (bls_emits A O S F) M m) -> blp_leads P L R W m Rs b N")
+		(def F blr_back ((J V M A B C O S G I Q H U D E X Ls T F P L R W Rs N class) (b set) (dummy m i set)) wff
+			(str "A. m A. i ((" (core-text "m" "i" "Q" "X") #" /\ (blm_same (bls_emits A O S F) M m /\ ~ paLT i I)) -> blp_leads P L R W m Rs b N)"))
+		(define (back-text f rs n x) (str "blr_back J V M A B C O S G I Q H U D E " x " Ls T " f " P L R W " rs " " n " b"))
+		(theorem F blr_backTo ((J V M A B C O S G I Ij Q H U D E X Ls T F P L R W Rs N class) (b set) (bound m i set))
+			(str (back-text "F" "Rs" "N" "X") #" /\ (" (core-text "m" "Ij" "Q" "X") #" /\ (blm_same (bls_emits A O S F) M m /\ ~ paLT Ij I)) -> blp_leads P L R W m Rs b N")
 			`(!! opsUseNat i ,(core-of (on 'anr 'anl) 'nat-i) (Lmpd
-				(iand (mpbird ,(congr 'congr_bls_core same same same same same same same same same '(Lsyl anr anr) same same same same same same same same) ,(on 'anl 'anr 'anl)) ,(on 'anl 'anr 'anr))
+				(iand (mpbird ,(congr 'congr_bls_core same same same same same same same same same '(Lsyl anr anr) same same same same same same same same) ,(on 'anl 'anr 'anl))
+					(iand ,(on 'anl 'anr 'anr 'anl) (mpbird (noteqd ,(congr 'congr_paLT '(Lsyl anr anr) same)) ,(on 'anl 'anr 'anr 'anr))))
 				(Lsyl (!! eal i) (Lsyl (!! eal m) ,(on 'anl 'anl))))))
+		(theorem F blr_onward ((I K class)) #"pNat I /\ pNat K -> ~ paLT (pAdd I K) I" (proof (by lia)))
+		(theorem F blr_further ((I K L class)) #"((pNat I /\ pNat K) /\ pNat L) /\ (~ paLT K I /\ ~ paLT L K) -> ~ paLT L I" (proof (by lia :cert ((0 1) (1 1)))))
 		# behind K of at most Kx octets
 		(theorem F blr_emit ((J V M A B C O S G I Q H U D E Y X Ls T F P L R W Rs N Kx K Wd class) (b set) (bound m i set) (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G")
 				(hK "pNat K") (hX "pNat Kx") (hL "~ paLT Kx K") (hW #"pNat Wd /\ ~ paLT u10 Wd") (hF #"pNat F /\ ~ paLT blf_args F"))
 			(str "((" (core-text "M" "I" "(pAdd Kx Q)" "Y") #" /\ pNat Q) /\ " (back-text "F" "Rs" "N" "X") #") /\ ((blm_same (blo_out A (pAdd O I) Wd) M m /\ "
 				#"mem_raw_loadRel m (pAdd A blf_pos) u8 (pAdd (pAdd O I) K)) /\ blo_to V m O (pAdd I K) H E X Ls T) -> blp_leads P L R W m Rs b N")
 			(let ((nQ (on 'anl 'anl 'anr)))
-				`(Lsyl (!! blr_backTo m i) (iand ,(on 'anl 'anr) (Lsyl (bls_emitted hA hB hC hO hG hW hF) (iand (iand
-					(Lsyl bls_coreCut (iand (iand ,(on 'anl 'anl 'anl) (sylc pAddNat (La1i hK) ,nQ)) (Lsyl blr_cut (iand (iand (La1i (iani hX hK)) ,nQ) (La1i hL))))) (iand (La1i hK) ,nQ)) anr))))))
+				`(Lmpd (Lsyl (bls_emitted hA hB hC hO hG hW hF) (iand (iand
+					(Lsyl bls_coreCut (iand (iand ,(on 'anl 'anl 'anl) (sylc pAddNat (La1i hK) ,nQ)) (Lsyl blr_cut (iand (iand (La1i (iani hX hK)) ,nQ) (La1i hL))))) (iand (La1i hK) ,nQ)) anr))
+					(exp (Lsyl (!! blr_backTo m i) (iand ,(on 'anl 'anl 'anr) (iand anrl (iand anrr (Lsyl blr_onward (iand ,(core-of (on 'anl 'anl 'anl 'anl) 'nat-i) (La1i hK)))))))))))
 
 		# --Arguments that are known as numbers, and more steps
 		(define (args-text xs) (str "(sxd_from1 " (foldr (λ (x r) (str "(cgr_w " x " " r ")")) "mz" xs) ")"))

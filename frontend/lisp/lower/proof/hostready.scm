@@ -33,12 +33,13 @@
 
 		(theorem F lzStopsI ((U I T P Y C L S class) (bound h m e set)) "A. h A. m A. e lz_goes U I T P Y C L h m e lzb_1 S -> lz_stops U I T P Y C L S" 'Lid)
 		(theorem F lzReadyI ((U I T P Y C L W class) (bound s set))
-			(str "(lz_quiet T W /\\ lz_hasRuntime P) /\\ (A. s (lz_mayStop W s -> lz_stops U I T P Y C L s) /\\ "
+			(str "((lz_quiet T W /\\ lz_hasRuntime P) /\\ lz_truthsOf L) /\\ (A. s (lz_mayStop W s -> lz_stops U I T P Y C L s) /\\ "
 				"(lz_refuses U I T P Y C L W lzb_51 /\\ lz_refuses U I T P Y C L W lzb_52)) -> lz_ready U I T P Y C L W") 'Lid)
-		(define ready (str has " -> lz_ready lz_linuxBuffer I " steps " P Y C L W"))
+		(define ready (str "(" has ") /\\ lz_linked Y C L -> lz_ready lz_linuxBuffer I " steps " P Y C L W"))
+		(theorem F lzLinkedTruths ((Y C L class)) #"lz_linked Y C L -> lz_truthsOf L" (pth 'Lid 'anr 'anr 'anr 'anr 'anr))
 		(theorem F lzHostReadyAt ((I P Y C L W E0 V0 class) (bound s h m z e set)) ready
-			`(Lsyl (!! lzReadyI s) (iand (iand (La1i lz_quietCalls) anl) (iand
-				(!! iald s (exp (Lsyl (!! lzStopsI h m e) ,(every '(h m e) `(Lsyl lz_stopGoes (iand (Lsyl lz_hostEnds ,(snd 'anl)) anr))))))
-				(iand (!! lzRefuses51 s h m z e) (!! lzRefuses52 s h m z e))))))
+			`(Lsyl (!! lzReadyI s) (iand (iand (iand (La1i lz_quietCalls) ,(fst 'anl)) (Lsyl lzLinkedTruths anr)) (iand
+				(!! iald s (exp (Lsyl (!! lzStopsI h m e) ,(every '(h m e) `(Lsyl lz_stopGoes (iand (Lsyl lz_hostEnds ,(pth 'anl 'anl 'anr)) anr))))))
+				(iand (Lsyl (!! lzRefuses51 s h m z e) anl) (Lsyl (!! lzRefuses52 s h m z e) anl))))))
 		(theorem F pub lz_hostReady ((I P Y C L W E0 V0 class)) ready (named '(!! lzHostReadyAt q1 q2 q3 q4 q5)))
 ))

@@ -7,11 +7,11 @@
 		(only (bootstrap sx lib context) tr)
 		(only (frontend sx text terms) eqs)
 		(backend object proof tac)
-		(prefix (only (backend baseline proof bodies) F) backend/baseline/proof/bodies:))
+		(prefix (only (backend baseline proof bodied) F) backend/baseline/proof/bodied:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/gathered"))
-		(import-unit F backend/baseline/proof/bodies:F)
+		(import-unit F backend/baseline/proof/bodied:F)
 		(define str string-append)
 		(define (from d . steps) (apply pth (cons (up d) steps)))
 		(define same '(La1i mEqId))

@@ -1,0 +1,42 @@
+import "bodies.mm0";
+import "../../amd64-bootstrap/proof/sx/lsite.mm0";
+import "../../../frontend/lisp/lower/proof/cutting.mm0";
+--| The items from `R` to `Re` are the term `T`, whose block knows `D`, and the blocks behind it, which know `H`: `G` has these and those of the arms of `T`
+def blz_code (Rr En H D R T G Re: class) (.a .j .u: set): wff =
+  $ E. a E. j E. u ((blz_shows Rr En (blz_is mz D R (pr T a) j) /\ blz_shows Rr En (blz_is u1 H j u Re)) /\ G = blm_and a u) $;
+theorem blz_codeOf (Rr En H D R T G Re A J U: class) (hA: $ xSet A $) (hJ: $ xSet J $) (hU: $ xSet U $):
+  $ (blz_shows Rr En (blz_is mz D R (pr T A) J) /\ blz_shows Rr En (blz_is u1 H J U Re)) /\ G = blm_and A U -> blz_code Rr En H D R T G Re $;
+--| What a program `P` has besides the blocks of the items: the rules of the Lisp's steps, the block for no memory, and a block where `C` has the code of a body
+def blz_world (U I T A O W Y C L P: class) (.b .r .e: set): wff =
+  $ ((lz_follows I T (ll_step A O W) /\ lz_stopsAll U I T P Y C L (ll_step A O W)) /\ skv_is P u1 (pr (sxd_from1 mz) lzb_1)) /\
+    A. b A. r (pr (lz_ofBody b) r e. C -> E. e skv_is P r (pr lz_sig e)) $;
+--| The items from `R` to `Re` do what the Lisp's `K` does with the names below `N`, of the types `S`: in each program that has their blocks
+def blz_does (Rr En U I T A O W Y C L H D N S R K Re: class) (.v .g .p: set): wff =
+  $ E. v E. g ((sx_isOTerm v /\ blz_code Rr En H D R v g Re) /\
+    A. p ((blz_world U I T A O W Y C L p /\ blz_has p g) -> lz_runs U I T p (lz_sim U p Y C L) Y C L N S K (yod_term v))) $;
+--| `row-closure`: before items that do `K` with the closure as the next name, what it pushes does the closure and then `K`
+theorem blz_closureDoes (U I T A O W Y C L K Qc Bc Rr En H D Dn Nn Mn Wn Qn Gn Sn Xa Xt Is Re: class)
+  (hK: $ xSet K $) (hQc: $ xSet Qc $) (hBc: $ xSet Bc $) (hH: $ xSet H $) (hD: $ xSet D $) (hDn: $ xSet Dn $) (hNn: $ xSet Nn $) (hMn: $ xSet Mn $) (hWn: $ xSet Wn $)
+  (hQn: $ xSet Qn $) (hGn: $ xSet Gn $) (hSn: $ xSet Sn $) (hXa: $ xSet Xa $) (hXt: $ xSet Xt $) (hIs: $ xSet Is $) (hRe: $ xSet Re $):
+  $ ((((sx_isNat Nn /\ sx_isNat Mn) /\ (sx_isNat Wn /\ (sx_isNat Qn /\ sx_isNat Gn))) /\
+      (bls_isName (lz_free (natv Nn)) /\ (bls_isName (ms (lz_free (natv Nn))) /\ bls_isName (lz_free (natv Gn))))) /\
+      (blt_names (ms (natv Nn)) Xa (s_lz_seq (nat_inc Nn) (sx_B0 (sx_B1 sx_Z))) /\ (blz_kinds (sx_Cons sx_oAny (sx_Cons sx_oAny Sn)) (ms (ms (natv Nn))) Xt /\
+        pr (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt) Dn e. En)) /\
+      (sx_isList sxt_OTy Sn /\ (lz_cloWord Qc (natv Wn) /\ pr (lz_ofBody Bc) (natv Qn) e. C))) /\
+    blz_does Rr En U I T A O W Y C L H Dn (ms (natv Nn)) (yb_set (yod_ty Sn) (natv Nn) yo_any) Is K Re ->
+    blz_does Rr En U I T A O W Y C L H D (natv Nn) (yod_ty Sn)
+      (pr (blt_with (blt_put blc_any_const u40 (lz_free (natv Nn)) mz mz mz u2) mz mz)
+      (pr (blt_with (blt_put blc_any_const u40 (ms (lz_free (natv Nn))) mz mz mz u8) mz mz)
+      (pr (blt_with (blt_put blc_op_new mz (lz_free (natv Nn)) (ms (lz_free (natv Nn))) (natv Mn) u1 (ms (natv Nn))) (ms (natv Nn)) Xa)
+      (pr (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt)
+      (pr (blt_with (blt_put blc_any_const u40 (lz_free (natv Nn)) mz mz mz mz) mz mz)
+      (pr (blt_with (blt_put blc_any_const u40 (ms (lz_free (natv Nn))) mz mz mz (natv Wn)) mz mz)
+      (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (lz_free (natv Nn)) (ms (lz_free (natv Nn))) mz) mz mz)
+      (pr (blt_with (blt_put blc_any_addr mz (lz_free (natv Nn)) (natv Qn) mz mz mz) mz mz)
+      (pr (blt_with (blt_put blc_any_to_any mz (ms (lz_free (natv Nn))) (lz_free (natv Nn)) mz mz mz) mz mz)
+      (pr (blt_with (blt_put blc_any_const u40 (lz_free (natv Nn)) mz mz mz mz) mz mz)
+      (pr (blt_with (blt_put blc_op_set mz mz u1 (lz_free (natv Nn)) (ms (lz_free (natv Nn))) mz) mz mz)
+      (pr (blt_with (blt_put blc_any_const u40 (lz_free (natv Nn)) mz mz mz u1) mz mz)
+      (pr (blt_with (blt_put blc_op_set mz mz u1 (lz_free (natv Nn)) (lz_free (natv Gn)) mz) mz mz)
+      (pr (blt_with (blt_put blc_any_to_any mz (lz_free (natv Nn)) u1 mz mz mz) mz mz) Is))))))))))))))
+      (yb_let (natv Nn) (ll_closure Qc Bc (natv Gn)) K) Re $;

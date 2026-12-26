@@ -1,5 +1,5 @@
 import "typed.mm0";
-import "bodies.mm0";
+import "bodied.mm0";
 --| The blocks that `D` has with 0
 def ble_those (D: class) (.b .w: set): class = $ relationClass b w (pr b mz e. D /\ w = mz) $;
 --| For each state, and wherever it begins with room below `L`, there is code for the blocks `X`, which are the items from `R` to `Y` and the instructions `T` to

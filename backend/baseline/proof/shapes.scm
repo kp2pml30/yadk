@@ -31,9 +31,14 @@
 				#"(abl_regsOk Sr /\ natv (list_len (sx_arg2 Sr)) = Tb0 (Tb0 (Tb1 u1)))"))
 		(define (hole i) (str #"(pNat h /\ ~ paLT " i #" (pAdd h u4)) /\ A. p A. u (pr p u e. K -> ~ paLT h (pAdd p u4) \/ ~ paLT p (pAdd h u4))"))
 		(def F blr_holes ((H K I class) (dummy h p u set)) wff (str "A. h (h ec. H -> " (hole "I") ")"))
+		(def F blr_linked ((J Vf A O Ad class) (dummy w set)) wff
+			(str #"E. w ((mem_raw_loadRel J (pAdd A blf_blocks) u8 (pAdd A blc_size_arena) /\ mem_raw_loadRel J (pAdd A blf_bias) u8 w) /\ paRem (pAdd O w) (pow2 u40) Ad) /\ "
+				#"(~ paLT u80000000 (x_len Vf) /\ paLT (pAdd Ad (x_len Vf)) u100000000)"))
+		(def F blr_rest ((J V Vf M A B O I H Ls Ad Nb K class)) wff
+			(str #"((blt_owed V Vf Ls Ad K I /\ blr_holes H K I) /\ blr_linked J Vf A O Ad) /\ "
+				#"((pNat Nb /\ ~ paLT B (pAdd (pAdd A blc_size_arena) (pMul u8 Nb))) /\ blt_table M A Nb V Ls Ad K)"))
 		(def F blr_all ((J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K class)) wff
-			(str #"blr_state J V M A B C O S G I Q H Sr D W Z F Rg Hw Ls /\ ((blt_owed V Vf Ls Ad K I /\ blr_holes H K I) /\ "
-				#"((pNat Nb /\ ~ paLT B (pAdd (pAdd A blc_size_arena) (pMul u8 Nb))) /\ blt_table M A Nb V Ls Ad K))"))
+			#"blr_state J V M A B C O S G I Q H Sr D W Z F Rg Hw Ls /\ blr_rest J V Vf M A B O I H Ls Ad Nb K")
 		(define all "J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K")
 		(define core (on 'anl 'anl 'anl 'anl))
 		(define more (on 'anl 'anl 'anl 'anr))
@@ -129,7 +134,8 @@
 		(def F blr_high ((M A S Fi E X class) (dummy l s set)) wff
 			(str #"mem_raw_loadRel M (pAdd A blf_item) u8 (pAdd A blf_current) /\ "
 				#"(blt_head M (blm_span (pAdd A blf_current) (pAdd A blf_records)) (pAdd A blf_current) Fi E /\ (((E = mz /\ X = mz) /\ ~ blt_lists Fi) \/ E. l E. s ("
-				#"(mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_list) u8 l /\ mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_shift) u8 s) /\ "
+				#"(mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_front) u8 mz /\ "
+				#"(mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_list) u8 l /\ mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_shift) u8 s)) /\ "
 				#"(blt_words M (blr_apart A (pAdd A blf_stack) S) (pAdd A blf_current) mz l s E X /\ paLT s blc_names))))"))
 		(def F blr_deepest () class (number-text (* (offset "blc_most-pushes") (offset "blc_size_work"))))
 		(def F blr_roomy ((M A class) (dummy p set)) wff "A. p (mem_raw_loadRel M (pAdd A blf_top) u8 p -> ~ paLT (pAdd A blf_blocks) (pAdd p blr_deepest))")

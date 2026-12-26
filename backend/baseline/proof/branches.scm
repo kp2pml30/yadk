@@ -122,6 +122,7 @@
 					(Lmpd ,(on 'anr 'anr) (Lsyl blt_work_keep (iand ,(on 'anl 'anr) ,(on 'anr 'anl 'anr)))))))))))
 		(define (current f) (+ (field "current") (offset (str "blf_work_" f))))
 		(define (current-text f) (str "pNat A -> pAdd (pAdd A blf_current) blf_work_" f " = pAdd A " (number-text (current f))))
+		(theorem F blr_currentFront ((A class)) (current-text "front") (proof (by lia)))
 		(theorem F blr_currentList ((A class)) (current-text "list") (proof (by lia)))
 		(theorem F blr_currentShift ((A class)) (current-text "shift") (proof (by lia)))
 		(theorem F blr_highKeep ((M N A B C O S Fi E X class) (bound l s x set)) (str keeps " -> blr_high M A S Fi E X -> blr_high N A S Fi E X")
@@ -132,7 +133,8 @@
 				(named `(exp (iand ,((word-stays o k item-words) "item" (on 'anr 'anl))
 					(iand (Lmpd ,(on 'anr 'anr 'anl) (Lsyl blt_head_keep (iand ,k ,(region-far o behind work-words))))
 						(Lmpd ,(on 'anr 'anr 'anr) (orimd (La1i Lid) (!! eximd l (!! eximd s (exp (iand
-							(iand ,(moved "list" 'blr_currentList (on 'anr 'anl 'anl)) ,(moved "shift" 'blr_currentShift (on 'anr 'anl 'anr)))
+							(iand ,(moved "front" 'blr_currentFront (on 'anr 'anl 'anl))
+								(iand ,(moved "list" 'blr_currentList (on 'anr 'anl 'anr 'anl)) ,(moved "shift" 'blr_currentShift (on 'anr 'anl 'anr 'anr))))
 							(iand (Lmpd ,(on 'anr 'anr 'anl) (Lsyl blt_words_keep (iand ,kk (Lsyl blm_farLeft (iand (La1i (ax_mp tru blr_farApart)) ,free))))) ,(on 'anr 'anr 'anr))))))))))))))
 		(theorem F blr_workKeep ((M N A B C O S Fi E X class)) (str keeps " -> blr_work M A S Fi E X -> blr_work N A S Fi E X")
 			(named '(orimd (anim2d (!! blr_itemKeep p t x)) (anim2d (!! blr_highKeep l s x)))))

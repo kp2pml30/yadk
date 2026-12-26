@@ -103,8 +103,10 @@
 
 # the blocks of the runtime are only there, 0 to 26; 27 is the start, 28 the body that the program enters, and that may be a constant's target
 (define runtime (each 27 (λ (i) (all (record up 0 0 i 0 0 0) (record (+ up 1) 64 1 0 0 0 5) (record (+ up 22) 0 0 1 0 0 0)))))
+# as many constants as `run-slots` in ../lisp.myair
+(define known 10)
 # the start with the constants of the runtime and MORE
-(define (program more) (all runtime (record 83 0 0 27 0 0 (+ 8 more)) (each 8 (λ (i) (record 86 0 0 0 i 0 5)))))
+(define (program more) (all runtime (record 83 0 0 27 0 0 (+ known more)) (each known (λ (i) (record 86 0 0 0 i 0 5)))))
 (define enter (record 89 0 0 28 0 0 0))
 (define leave (record 98 0 0 1 0 0 0))
 (define lambda-28 (record 84 0 0 28 0 0 0))
@@ -115,15 +117,15 @@
 		(list name 2 (+ times 29) (list (all (program 0) enter lambda-28 leave) 1) (list unit times field-b))))
 # bodies with 16 times (F NAME) in an open arm, where NAME is the next one and as many names are there
 (define (sets name n f) (bodies name n (all (record 84 0 0 29 0 0 0) fork (each 16 (λ (i) (f (+ i 3)))) leave leave)))
-# the constant C, which has the slot 8, N times
+# the constant C, which has the slot `known`, N times
 (define (constants name n c)
 	(list name 2 29 (list (program n) 1) (list c n field-c) (list (all enter lambda-28 leave) 1)))
 (define (lisp-shapes n)
 	(define few (quotient n 8))
 	(define rare (quotient n 1000))
 	(list
-		(constants "l-word" few (record 86 0 0 0 8 0 5)) (constants "l-pair" few (record 87 0 0 0 8 0 1))
-		(constants "l-octets" few (record-of (list big big 5) 88 0 0 0 8 0 20)) (constants "l-long-octets" rare (record-of (append (copies 7999 big) '(5)) 88 0 0 0 8 0 63999))
+		(constants "l-word" few (record 86 0 0 0 known 0 5)) (constants "l-pair" few (record 87 0 0 0 known 0 1))
+		(constants "l-octets" few (record-of (list big big 5) 88 0 0 0 known 0 20)) (constants "l-long-octets" rare (record-of (append (copies 7999 big) '(5)) 88 0 0 0 known 0 63999))
 		(sets "l-constant" n (λ (z) (record 90 0 z 0 0 0 0)))
 		(sets "l-variable" n (λ (z) (record 91 0 z 0 5 0 0))) (sets "l-outwards" (quotient n 8) (λ (z) (record-of (copies 40 0) 91 0 z 0 5 0 0)))
 		(sets "l-is-false" n (λ (z) (record 92 0 z 1 0 0 0)))

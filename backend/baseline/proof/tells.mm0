@@ -1,0 +1,13 @@
+import "objects.mm0";
+import "known.mm0";
+--| What the loop and the pushes write, and the words of the names of rank 1
+def blr_grasp (A B C S: class): class = $ blm_and (blr_walks A B C S) (blm_span (pAdd A blf_known) (pAdd A blc_size_arena)) $;
+--| What `known!` needs of the sets of a higher rank: where only the name `x` of rank 1 gets another value, `v`, all else that is known stays; and `Eh` for `y` and
+--| then for what that makes of it is `Eh` for `y`
+def blr_loLearns (A B C S Nb Lo: class) (.m .n .y: set): wff =
+  $ A. m A. n A. y (blm_same (blr_grasp A B C S) m n /\ blr_blocks m n A Nb -> pr m y e. Lo -> pr n y e. Lo) $;
+def blr_learns (A B C S Nb Ev Eh Lo: class) (.m .n .o .y .x .v: set): wff =
+  $ (A. m A. n A. y A. x A. v (((blm_same (blr_grasp A B C S) m n /\ blr_blocks m n A Nb) /\ (blr_isKnown x /\ pr m y e. Ev)) /\
+        (pr n (yb_set y x v) e. blr_ranked A /\ blr_grown m n A) -> pr n (yb_set y x v) e. Ev /\ pr y (pr m n) e. Eh) /\ blr_loLearns A B C S Nb Lo) /\
+    A. m A. n A. o A. y A. x A. v (blr_isKnown x /\ (pr y (pr m n) e. Eh /\ pr (yb_set y x v) (pr n o) e. Eh) -> pr y (pr m o) e. Eh) $;
+theorem blr_rankedLearns (A B C S Nb Lo: class): $ blr_loLearns A B C S Nb Lo -> blr_learns A B C S Nb (blr_ranked A) (blr_later A) Lo $;

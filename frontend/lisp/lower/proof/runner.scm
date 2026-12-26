@@ -34,12 +34,12 @@
 				# the facts of the runner and those of the operation, at a depth
 				((all (λ path (λ (d) (apply pth (cons (up d) path))))) (op (λ path (λ (d) (apply pth (cons (at d 1) path)))))
 					(platform (all 'anl 'anl 'anl)) (linked (all 'anl 'anl 'anr)) (running (all 'anl 'anr)) (world (all 'anr 'anl 'anl))
-					(cont (op 'anl 'anl)) (is-op (op 'anl 'anr)) (name (op 'anr 'anl)) (value (op 'anr 'anr)) (ready (λ (d) `(Lsyl lz_hostReady ,(platform d))))
+					(cont (op 'anl 'anl)) (is-op (op 'anl 'anr)) (name (op 'anr 'anl)) (value (op 'anr 'anr)) (ready (λ (d) `(Lsyl lz_hostReady (iand ,(platform d) ,(linked d)))))
 					(asks (λ (same) `(mEqTrd ,(is-op 2) (Lsyl lzRunnerOpC ,same))))
 					(env (enter (list (word-of `(Lsyl lz_wordNat (Lsyl anr ,(value 2)))) any any))) (texts (enter (list any any))))
 				`(!! lz_runGoes k n u o p y w
 					(iand
-						(iand (iand (Lsyl lz_hostReady ,(pth 'anl 'anl 'anl)) (iand ,(pth 'anl 'anl 'anr) (La1i lz_operationsOfOne))) ,(snd 'anl))
+						(iand (iand (Lsyl lz_hostReady ,(pth 'anl 'anl)) (iand ,(pth 'anl 'anl 'anr) (La1i lz_operationsOfOne))) ,(snd 'anl))
 						anr)
 					(!! lz_operate b i j
 						(iand

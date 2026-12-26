@@ -1,4 +1,4 @@
-import "bodies.mm0";
+import "bodied.mm0";
 --| The items `R` are to come from the address `Q` of a record on, `Z` is the end of the input, and the records pay for them
 def ble_due (M T U B Z Dp Q R: class): wff = $ blt_comes M T U B Z Dp B Q R /\ (bld_pays bld_octets0 u1 u10 Z Q R /\
   (bld_pays bld_changes0 blc_size_change u10 Z Q R /\ bld_pays bld_opens0 u1 u4 Z Q R)) $;
