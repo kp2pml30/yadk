@@ -222,4 +222,12 @@
 
 		(define step-names '(t1 d2 i1))
 		(define F (induct F 'lbeLoop `(,loop-classes (a b set) ,@set-hyps) fixed '(h d f) `(,@loop-names ,@step-names) given `(!! lbeLoop0 ,@loop-names ,@hyps) `(!! lbeLoopS ,@loop-names ,@hyps)))
+		(define dummies '(z1 z2 z3 z4 z5 z6 z7 z8 z9 y1 y2 y4 y5 y6 y7 y8 y9 x1 x2 x4 x5 x6 x7 x8 x9 w1 w2 w3 w4 w5 w6 w7))
+		(define F (add-theorem F 'lbeHas `(,loop-classes (K class) (a b set) ,@set-hyps) (str given " -> pNat K -> lbeLoopAll" all-args "K")
+			(with-dummies ,dummies `(lbeLoopOf ,@hyps))))
+		(define F (add-theorem F 'lbeEach `(,loop-classes (a b h d set) (bound h1 d1 f1 l x set) ,@set-hyps) (str given #" /\ lz_madeAt H h N d O -> " (goes "h" (env132 "mz") 132))
+			(let* ((of (facts '(anl))) (nat-n `(Lsyl anl (Lsyl lz_digitsNat ,(snd ((of 'a) 0))))))
+				`(Lmpd
+					(iand (iand anr (Lsyl (!! ldbLowNone l h1 x) ,(fst ((of 'int3) 0)))) (iand ,(nat 0) (Dadd01 ,nat-n)))
+					(Lsyl (!! lbeLoopAt h1 d1 f1 ,V ,V ,(num 0)) (Lmpd ,nat-n (Lsyl (lbeHas ,@hyps) anl)))))))
 ))

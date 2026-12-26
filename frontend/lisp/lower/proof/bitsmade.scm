@@ -1,0 +1,172 @@
+# The block `bits-made`: the sign of the result and the masks that turn digits, then the loop `each-digit`
+(define-library (frontend lisp lower proof bitsmade)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (model amd64 mem sem) bkM-nat bkM-lt)
+		(frontend sx baseline proof tac)
+		(only (frontend sx baseline proof exec) BV64)
+		(only (frontend lisp source fine) add-theorem)
+		(only (frontend lisp lower proof slots) entered)
+		(only (frontend lisp lower proof makes) body-of)
+		(only (frontend lisp lower proof answers) run-to)
+		(only (frontend lisp lower proof digitloop) object number part goes env-of any word)
+		(only (frontend lisp lower proof lets) const equal difference branch after seen then else-of lit and64 or64 xor64)
+		(prefix (only (frontend lisp lower proof leftmade) F) frontend/lisp/lower/proof/leftmade:)
+		(prefix (only (frontend lisp lower proof eachdigit) F) frontend/lisp/lower/proof/eachdigit:))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/lower/proof/bitsmade"))
+		(import-unit F frontend/lisp/lower/proof/leftmade:F)
+		(import-unit F frontend/lisp/lower/proof/eachdigit:F)
+		(define V 'xSetS)
+		(define (nat n) `(La1i ,(bkM-nat n)))
+		(define (part-of p . path) (λ (d) (apply pth (cons (p d) path))))
+		(define (word-at nat d) (cons BV64 `(Lsyl abpD_natSet ,(nat d))))
+
+		# -- The sign of the result
+
+		(define (sign-is p) (str "(" p #" = mz \/ " p " = u1)"))
+		(theorem F lbmSignIs ((X N P class)) (str "lz_signs X N P -> " (sign-is "P")) (split 'Lid `(orld ,(fst 'anr)) `(orrd ,(fst 'anr))))
+		(theorem F lbmSignLow ((P class)) (str (sign-is "P") " -> paLT P word_mod64")
+			(let ((low (λ (n) `(mpbird (Lsyl word_ltCongL anr) (La1i ,(bkM-lt n (expt 2 64))))))) (split 'Lid (low 0) (low 1))))
+		(define at-bit (str #"(" (sign-is "P") #" /\ pNat I) /\ "))
+		(theorem F lbmBit ((P I class)) (str at-bit "yb_bit u1 I -> (yb_bit P I <-> P = u1)")
+			(split (pth 'anl 'anl)
+				`(binthd (mpbird (noteqd (Lsyl lzBitSame anr)) (Lsyl lbiNoBit ,(pth 'anl 'anl 'anr))) (mpbird (noteqd (Lsyl Teqeq1 anr)) (La1i ,(ne 0 1))))
+				`(ibid (exp ,(pth 'anl 'anr)) (exp (mpbird (Lsyl lzBitSame anr) ,(pth 'anl 'anl 'anr))))))
+		(theorem F lbmNoBit ((P I class)) (str at-bit "~ yb_bit u1 I -> ~ yb_bit P I")
+			(split (pth 'anl 'anl)
+				`(mpbird (noteqd (Lsyl lzBitSame anr)) (Lsyl lbiNoBit ,(pth 'anl 'anl 'anr)))
+				`(mpbird (noteqd (Lsyl lzBitSame anr)) ,(pth 'anl 'anr))))
+		(define ops
+			(list
+				(list "And" (λ (x y) (str x #" /\ " y)) (λ (p q) `(aneqd ,p ,q)) (λ (s t) `(mtd ,(s 0) (exp (Lsyl anl anr)))))
+				(list "Or" (λ (x y) (str x #" \/ " y)) (λ (p q) `(oreqd ,p ,q)) (λ (s t) `(mtd ,(s 0) (exp ,(split 'anr 'anr `(sylc absurd ,(t 2) anr))))))
+				(list "Xor" (λ (x y) (str "~ (" x " <-> " y ")")) (λ (p q) `(noteqd (bieqd ,p ,q))) (λ (s t) `(Lsyl notnot1 (binthd ,(s 0) ,(t 0)))))))
+		(define F
+			(fold
+				(λ (u op)
+					(let*
+						((of (λ (d . path) (apply pth (cons (up (+ 2 d)) path)))) (i (λ (d) `(Lsyl indNatCv ,(fst (at (+ 2 d) 1))))) (bit (λ (d) (at (+ 2 d) 2)))
+							(by (λ (rule . path) (λ (d) `(Lsyl ,rule (iand (iand ,(apply of (cons d path)) ,(i d)) ,(bit d))))))
+							(p '(anl anl anl)) (q '(anl anl anr)) (r '(anl anr)) (all (λ (rule path) (apply by (cons rule path)))))
+						(add-theorem u (string->symbol (str "lbm" (car op))) '((P Q R class) (bound i set))
+							(str "((" (sign-is "P") #" /\ " (sign-is "Q") #") /\ " (sign-is "R") #") /\ (R = u1 <-> " ((cadr op) "P = u1" "Q = u1") ") -> abp_is" (car op) " u40 P Q R")
+							`(!! ialda i (casesda
+								(bitrd ,((all 'lbmBit r) 0) (bitrd ,(of 0 'anr) (bicomd ,((caddr op) ((all 'lbmBit p) 0) ((all 'lbmBit q) 0)))))
+								(binthd ,((all 'lbmNoBit r) 0) ,((cadddr op) (all 'lbmNoBit p) (all 'lbmNoBit q))))))))
+				F ops))
+
+		# -- The mask of a sign
+
+		(define mask 4294967295)
+		(define max64 (- (expt 2 64) 1))
+		(define (mask-text r m) (str "((pNat " r #" /\ paLT " r #" word_mod64) /\ paRem (pAdd " r #" P) (pow2 u40) mz) /\ ((pNat " m #" /\ paLT " m #" word_mod64) /\ (abp_isAnd u40 " r " lz_lowMask " m #" /\ lz_ones P " m "))"))
+		(define masked (str "E. r E. m (" (mask-text "r" "m") ")"))
+		(def F local lbmMasked((P class) (dummy r m set)) wff masked)
+		(theorem F lbmMaskE ((P class) (bound r m set)) (str "lbmMasked P -> " masked) 'Lid)
+		(theorem F lbmMaskI ((P class) (bound r m set)) (str masked " -> lbmMasked P") 'Lid)
+		(theorem F lbmMaskC ((P A B class) (r m set)) (str #"r = A /\ m = B -> ((" (mask-text "r" "m") ") <-> (" (mask-text "A" "B") "))") (proof (by congr)))
+		(theorem F lbmMaskIn ((P A B class) (bound r m set)) (str (mask-text "A" "B") " -> lbmMasked P")
+			`(!! opsUseNat r ,(pth 'anl 'anl 'anl) (!! opsUseNat m ,(pth (up 1) 'anr 'anl 'anl)
+				(Lsyl (!! lbmMaskI r m) ,(ex '(r m) `(mpbird (Lsyl lbmMaskC (iand (Lsyl anr anlr) anrr)) ,(up 2)))))))
+		(theorem F lbmMaskSome ((P class) (bound r m h set)) (str (sign-is "P") " -> lbmMasked P")
+			(let*
+				((low (λ (n) `(iand ,(nat n) (La1i ,(bkM-lt n (expt 2 64))))))
+					(side (λ (z m rem cut ones)
+						`(Lsyl (!! lbmMaskIn r m) (iand (iand ,(low z) ,rem) (iand ,(low m) (iand (La1i (ax_mp (iani (iani ,(bkM-nat m) ,(bkM-nat m)) ,cut) lz_maskAnd)) ,ones)))))))
+				(split 'Lid
+					(side 0 0 `(mpbird (Lsyl skxRemC (mEqTrd (Lsyl Taddeq2 anr) (Dadd02 ,(nat 0)))) (Lsyl skxRemSelf (iand ,(nat 0) (La1i ,(bkM-lt 0 (expt 2 64)))))) 'llmCut0 `(orld (iand anr ,refl)))
+					(side max64 mask '(Lsyl (!! llmWrap h) anr) 'llmCut1 `(orrd (iand anr ,refl))))))
+
+		# -- The blocks
+
+		(define (row op) (str "Q = " op #" /\ lp_bits " op " I1 I2 I3"))
+		(define rows-text (str "((" (row "lp_band") #") \/ (" (row "lp_bior") #")) \/ (" (row "lp_bxor") ")"))
+		(define ints-text #"((pNat X1 /\ lz_signs I1 X1 P1) /\ (pNat X2 /\ lz_signs I2 X2 P2)) /\ (pNat W /\ lz_signs I3 W R)")
+		(theorem F lbmLess ((Q N W X1 X2 P1 P2 R I1 I2 I3 class) (bound i set))
+			(str "((" ints-text #") /\ (" rows-text #")) /\ (pNat N /\ (paLT X1 (lz_weight N) /\ paLT X2 (lz_weight N))) -> paLT W (lz_weight N)")
+			(let*
+				((side (λ (d op)
+						(let* ((g (λ path (apply pth (cons (up d) path)))) (n (g 'anr 'anl)) (weight `(Lsyl ordLtCongR (Lsyl ldbWeight ,n))) (low (λ (p) `(mpbid ,weight ,p))))
+							`(mpbird ,weight (Lsyl (!! ,op i) (iand (iand ,(g 'anl 'anl) ,(snd 'anr)) (iand (sylc pMulNat ,(nat 32) ,n) (iand ,(low (g 'anr 'anr 'anl)) ,(low (g 'anr 'anr 'anr)))))))))))
+				(split (pth 'anl 'anr) (split 'anr (side 2 'ldbFitsand) (side 2 'ldbFitsor)) (side 1 'ldbFitsxor))))
+
+		(define given
+			(str #"(((lz_hasRuntime P /\ ((lz_hasOctets H A a /\ lz_digits a N X1) /\ (lz_hasOctets H B b /\ lz_digits b G X2))) /\ (~ paLT N G /\ paLT N u20000000)) /\ "
+				#"(((" ints-text #") /\ (" rows-text #")) /\ lz_trimsTo U I T P Y C L H M S O F Z N R W)) /\ lz_madeAt H h N d O"))
+		(define (sign-of p) (λ (d) `(Lsyl lbmSignIs ,(p d))))
+		(define (facts what)
+			(let ((g (λ path (apply part (cons 'anl path)))))
+				(case what
+					((runtime) (g 'anl 'anl 'anl)) ((a) (g 'anl 'anl 'anr 'anl)) ((b) (g 'anl 'anl 'anr 'anr)) ((most) (g 'anl 'anr 'anl)) ((low) (g 'anl 'anr 'anr))
+					((ints) (g 'anr 'anl 'anl)) ((rows) (g 'anr 'anl 'anr)) ((trims) (g 'anr 'anr)) ((made) (part 'anr))
+					((sign1) (sign-of (g 'anr 'anl 'anl 'anl 'anl 'anr))) ((sign2) (sign-of (g 'anr 'anl 'anl 'anl 'anr 'anr))) (else (sign-of (g 'anr 'anl 'anl 'anr 'anr))))))
+		(define (sign-nat s) (λ (d) `(Lsyl llmSignNat ,((facts s) d))))
+		(define classes '(U I T P Y C L H M S O Q A N B G F Z R W X1 X2 P1 P2 I1 I2 I3 class))
+		(define set-hyps
+			'((hO #"xSet O") (hQ #"xSet Q") (hA #"xSet A") (hN #"xSet N") (hB #"xSet B") (hG #"xSet G") (hF #"xSet F") (hZ #"xSet Z") (hR #"xSet R") (hP1 #"xSet P1") (hP2 #"xSet P2")))
+		(define hyps (map car set-hyps))
+		(define tail (list (any "O") (word "Q") (any "A") (word "N") (word "P1") (any "B") (word "G") (word "P2") (any "F") (any "Z")))
+		(define tail-vals (list (object 'hO) (number 'hQ) (object 'hA) (number 'hN) (number 'hP1) (object 'hB) (number 'hG) (number 'hP2) (object 'hF) (object 'hZ)))
+		(define (args-of vals) (map (λ (n) (list n (λ (_) (cadr (list-ref (entered vals) (- n 1)))) #f)) (iota 1 1 (+ 1 (length vals)))))
+		(define (jump n k d env vals rt goal)
+			(let ((names (caddr k))) (run-to n (map num names) (map (λ (x) ((seen env x) d)) names) vals rt (all-of '(g) goal))))
+		(define ns '(h1 d1 f1 l x r1 m1 r2 m2 r3 m3 i))
+		(define (whole d) `(iand ,((part 'anl) d) ,((part 'anr) d)))
+
+		(define F (add-theorem F 'lbmTurns `(,classes (a b h d set) (bound g ,@ns set) ,@set-hyps) (str given " -> " (goes "h" (apply env-of (cons (word "R") tail)) 131))
+			(let*
+				((k (body-of 131)) (row (λ (n) (λ (d) (at d n)))) (some (λ (r m s d) `(Lsyl (!! lbmMaskE ,r ,m) (Lsyl (!! lbmMaskSome r3 m3 i) ,((facts s) d)))))
+					(ones (λ (n) (snd (snd (snd (at 4 n)))))) (mask-val (λ (n) (word-at (part-of (row n) 'anr 'anl 'anl) 4)))
+					(nat-n `(Lsyl anl (Lsyl lz_digitsNat ,(snd ((facts 'a) 4))))) (below (λ (p) `(Lsyl anr (Lsyl anr (Lsyl lz_digitsNat ,p)))))
+					(less `(Lsyl (!! lbmLess i) (iand (iand ,((facts 'ints) 4) ,((facts 'rows) 4)) (iand ,nat-n (iand ,(below (snd ((facts 'a) 4))) (Lsyl (!! ldbWider i) (iand ,(snd ((facts 'b) 4)) (iand ,nat-n ,((facts 'most) 4)))))))))
+					# a mask is 2 ops, whose first is the difference
+					(turned (λ (s n k env go)
+						((difference (lit 0) (sign-nat s) (part-of (row n) 'anl 'anl 'anl) (part-of (row n) 'anl 'anl 'anr) (part-of (row n) 'anl 'anr)) k 4 env go)))
+					(cut (λ (n k env go)
+						((and64 (part-of (row n) 'anl 'anl 'anl) (lit mask) (part-of (row n) 'anr 'anl 'anl) (part-of (row n) 'anr 'anl 'anr) (part-of (row n) 'anr 'anr 'anl)) k 4 env go))))
+				`(!! iald g (skr_sets
+					,(uses '(r1 m1) (some 'r1 'm1 'sign1 1) (uses '(r2 m2) (some 'r2 'm2 'sign2 2) (uses '(r3 m3) `(Lsyl (!! lbmMaskE r3 m3) (Lsyl (!! lbmMaskSome h1 d1 i) ,((facts 'sign3) 3)))
+						((const 64 0) k 4 (args-of (cons (number 'hR) tail-vals)) (λ (env)
+							(turned 'sign1 2 (after 1 k) env (λ (env)
+								((const 64 mask) (after 2 k) 4 env (λ (env)
+									(cut 2 (after 3 k) env (λ (env)
+										(turned 'sign2 3 (after 4 k) env (λ (env)
+											(cut 3 (after 5 k) env (λ (env)
+												(turned 'sign3 4 (after 6 k) env (λ (env)
+													(cut 4 (after 7 k) env (λ (env)
+														(jump 132 (after 8 k) 4 env
+															(list (number (num 0)) (object 'hO) (number 'hQ) (object 'hA) (number 'hN) (object 'hB) (number 'hG) (object 'hF) (object 'hZ) (number 'hR) (mask-val 2) (mask-val 3) (mask-val 4))
+															((facts 'runtime) 4)
+															`(Lsyl (!! lbeEach h1 d1 f1 l x hO hQ hA hN hB hG hF hZ hR ,V ,V ,V)
+																(iand
+																	(iand
+																		(iand (iand ,((facts 'runtime) 4) (iand ,((facts 'a) 4) ,((facts 'b) 4))) (iand ,((facts 'most) 4) ,((facts 'low) 4)))
+																		(iand (iand (iand (iand ,(ones 2) ,(ones 3)) ,(ones 4)) (iand ,((facts 'ints) 4) ,((facts 'rows) 4))) (iand ,less ,((facts 'trims) 4))))
+																	,((facts 'made) 4))))))))))))))))))))))))))))
+		(define F (add-theorem F 'lbmTurnsOn `(,classes (a b h d set) (bound g g1 ,@ns set) ,@set-hyps) (str given " -> " (goes "h" (apply env-of (cons (word "R") tail)) 130))
+			(let ((vals (cons (number 'hR) tail-vals)))
+				`(!! iald g (skr_sets ,(jump 131 (body-of 130) 1 (args-of vals) vals ((facts 'runtime) 1) `(Lsyl (!! lbmTurns g1 ,@ns ,@hyps) ,(whole 1))))))))
+		(define F (add-theorem F 'lbmMade `(,classes (a b h d set) (bound g g1 g2 ,@ns set) ,@set-hyps) (str given " -> " (goes "h" (apply env-of tail) 129))
+			(let*
+				((by (λ (kind n d tests to end-by rule sign)
+						(let* ((is (λ (_) (fst 'anr))) (nat-q (λ (e) `(mpbird (Lsyl bNatCong ,(is e)) ,(nat n)))))
+							(λ (k env)
+								(let loop ((k k) (env env) (tests tests) (first #true))
+									(define (test k env)
+										(let ((hit (= (car tests) n)))
+											((equal 64 (if hit 1 0) nat-q (lit (car tests)) (if hit is (λ (e) `(mpbird (noteqd (Lsyl Teqeq1 ,(is e))) (La1i ,(ne n (car tests))))))) k d env (λ (env)
+												(let ((k (after 1 k))) (branch k d env (if hit 1 0) (if hit (last (then k) env) (loop (else-of k) env (cdr tests) #false))))))))
+									(define (last k env)
+										((kind (sign-nat 'sign1) (sign-nat 'sign2) (sign-nat 'sign3) (λ (e) `(Lsyl lbmSignLow ,((facts 'sign3) e)))
+												(λ (e) `(Lsyl (!! ,rule i) (iand (iand (iand ,((facts 'sign1) e) ,((facts 'sign2) e)) ,((facts 'sign3) e)) (Lsyl ,sign (iand ,((facts 'ints) e) ,(snd 'anr))))))) k d env (λ (env)
+											(jump to (after 1 k) d env (cons (number 'hR) tail-vals) ((facts 'runtime) d) `(Lsyl (!! ,@end-by ,@ns ,@hyps) ,(whole d))))))
+									(cond ((null? tests) (last k env)) (first (test k env)) (else ((const 64 (car tests)) k d env (λ (env) (test (after 1 k) env)))))))))))
+				`(!! iald g (skr_sets ,((const 64 28) (body-of 129) 1 (args-of tail-vals) (λ (env)
+					(let ((k (after 1 (body-of 129))))
+						(split ((facts 'rows) 1)
+							(split 'anr ((by and64 28 3 '(28) 131 '(lbmTurns g1) 'lbmAnd 'ldbSignand) k env) ((by or64 29 3 '(28 29) 130 '(lbmTurnsOn g1 g2) 'lbmOr 'ldbSignor) k env))
+							((by xor64 30 2 '(28 29) 130 '(lbmTurnsOn g1 g2) 'lbmXor 'ldbSignxor) k env))))))))))
+))
