@@ -1,0 +1,16 @@
+import "meant.mm0";
+--| The record `R` of rank 1 is the record `S` of rank 0 with the number of the op raised
+def blp_raised (S R: class) (.i .y: set): wff = $ E. i E. y (pNat i /\ (S = pr i y /\ R = pr (pAdd blv_up i) y)) $;
+--| Op `F` is the record `R` that only rank 1 has, as in `blv_op`
+def blp_own (G X F R T: class) (.a .b .k .s: set): wff = $
+  E. a (F = yo_toAny a /\ ((pr a yo_any e. G \/ E. s pr a (yb_code s) e. G) /\
+    (R = blv_put (pAdd blv_up (Tb1 (Tb1 u2))) mz X a mz mz mz /\ T = yo_any))) \/
+  F = yo_refEmpty /\ (R = blv_put (Tb0 (Tb1 (Tb0 (Tb1 u4)))) mz X mz mz mz mz /\ T = yo_any) \/
+  E. a (pr a yo_any e. G /\ (
+    E. s (F = yo_cast s a /\ (R = blv_put (pAdd blv_up (Tb0 (Tb0 (Tb1 u1)))) mz X a mz mz mz /\ T = yb_code s)) \/
+    E. b (pr b yo_any e. G /\ (F = yo_eq a b /\ (R = blv_put (pAdd blv_up (Tb1 u2)) mz X a b mz mz /\ T = yb_bv u1))) \/
+    E. b (pr b (yb_bv u40) e. G /\ (
+      F = yo_readSlot a b /\ (R = blv_put (Tb1 (Tb1 (Tb0 (Tb1 u4)))) mz X a b mz mz /\ T = yo_any) \/
+      E. k ((F = yo_readOctets k a b /\ mem_raw_size k) /\ (R = blv_put (Tb1 (Tb0 (Tb1 (Tb1 u4)))) k X a b mz mz /\ T = yb_bv (pMul u8 k))))))) $;
+theorem blp_opRaised (P G F R T: class) (x: set) {s: set}:
+  $ blv_op P blv_up G x F R T -> E. s (blp_raised s R /\ blv_op P mz G x F s T) \/ blp_own G x F R T $;

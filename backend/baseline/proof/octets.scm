@@ -24,11 +24,12 @@
 		(define (on . steps) (apply pth (cons 'Lid steps)))
 
 		(def F blo_hole ((H J class) (dummy h set)) wff #"E. h (h ec. H /\ (~ paLT J h /\ paLT J (pAdd h u4)))")
+		(def F blo_gap ((H J class)) wff #"blo_hole H J \/ (~ paLT J blf_elf_code_size /\ paLT J blf_elf_code_align)")
 		(def F blo_text ((V M O I H class) (dummy j b set)) wff
-			#"A. j A. b (((pNat j /\ paLT j I) /\ ~ blo_hole H j) -> abs_ob V j b -> pr (pAdd O j) b e. M)")
+			#"A. j A. b (((pNat j /\ paLT j I) /\ ~ blo_gap H j) -> abs_ob V j b -> pr (pAdd O j) b e. M)")
 		(def F blo_blank ((M O I H class) (dummy j set)) wff #"A. j ((pNat j /\ blo_hole H j) -> (paLT j I /\ pr (pAdd O j) mz e. M))")
 		(def F blo_has ((V M O I H class)) wff #"blo_text V M O I H /\ blo_blank M O I H")
-		(define F (congr-lemmas F '((blo_hole 2 #t) (abs_ob 3 #t) (blo_has 5 #t))))
+		(define F (congr-lemmas F '((blo_hole 2 #t) (blo_gap 2 #t) (abs_ob 3 #t) (blo_has 5 #t))))
 
 		# --1 octet more
 		(theorem F blo_oneOb ((V I A B class)) #"abs_ob V I A /\ abs_ob V I B -> A = B" '(mEqTrd (opsSym (Lsyl anr (Lsyl anl anl))) (Lsyl anr (Lsyl anl anr))))
@@ -100,9 +101,12 @@
 		(def F blo_filled ((V M O E class) (dummy j b set)) wff #"A. j A. b ((~ paLT j E /\ paLT j (pAdd E u4)) -> abs_ob V j b -> pr (pAdd O j) b e. M)")
 		(theorem F blo_holeMore ((H E J class) (bound h set)) #"blo_hole H J -> blo_hole (blo_and H E) J"
 			'(!! eex h (Lsyl (!! iex h) (iand (Lsyl (bi2i blo_andAt) (orld anl)) anr))))
+		(theorem F blo_gapAnd ((H E J class) (bound h set)) #"blo_gap (blo_and H E) J -> blo_gap H J \/ (~ paLT J E /\ paLT J (pAdd E u4))"
+			'(eori (Lsyl (eori (orld orl) orr) (!! blo_holeAnd h)) (orld orr)))
+		(theorem F blo_gapMore ((H E J class) (bound h set)) #"blo_gap H J -> blo_gap (blo_and H E) J" '(eori (orld (!! blo_holeMore h)) orr))
 		(theorem F pub blo_fill ((V M O I H E class)) #"blo_text V M O I (blo_and H E) /\ blo_filled V M O E -> blo_text V M O I H"
 			(named `(!! iald j (!! iald b (exp (casesd
 				(exp (Lmpd anr (Lsyl (!! eal b) (Lsyl (!! eal j) ,(on 'anl 'anl 'anr)))))
-				(exp (Lmpd (iand ,(on 'anl 'anr 'anl) (mtd ,(on 'anl 'anr 'anr) (exp (Lmpd (Lsyl (!! blo_holeAnd h) anr) (eord (La1i Lid) (exp (sylc absurd ,(on 'anl 'anl 'anr) anr)))))))
+				(exp (Lmpd (iand ,(on 'anl 'anr 'anl) (mtd ,(on 'anl 'anr 'anr) (exp (Lmpd (Lsyl (!! blo_gapAnd h) anr) (eord (La1i Lid) (exp (sylc absurd ,(on 'anl 'anl 'anr) anr)))))))
 					(Lsyl (!! eal b) (Lsyl (!! eal j) ,(on 'anl 'anl 'anl)))))))))))
 ))

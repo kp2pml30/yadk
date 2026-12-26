@@ -13,7 +13,7 @@
 		(prefix (only (backend baseline proof texts) F) backend/baseline/proof/texts:)
 		(prefix (only (backend baseline proof ring) F) backend/baseline/proof/ring:)
 		(prefix (only (backend baseline proof links) F) backend/baseline/proof/links:))
-	(export F core-of writes marks base logs tables in-struct)
+	(export F core-of writes marks base tables in-struct)
 	(begin
 		(define F (unit "backend/baseline/proof/relate"))
 		(import-unit F backend/baseline/proof/texts:F)
@@ -83,13 +83,11 @@
 		(define emits (list pos-part frames '(O End)))
 		(define marks (list log-part '("places" "known") '(C O)))
 		(define base '(("stop" "change") ("changes-end" "pos") ("out-end" "held") ("order" "head") ("spare" "head-frame") ("args" "places")))
-		(define logs '(("open" "opens-end") ("change" "changes-end") ("places" O)))
 		(define tables '(("stop" "next") ("rank" "lowest") ("final" "top") ("blocks" "block-count") ("shift" "stage") ("bias" "held") ("order" "head") ("rows" "head-frame") ("numbers" "types")))
 		(def F bls_writes ((A C S class)) class (region-text writes))
 		(def F bls_emits ((A O S F class)) class (str "blm_and (blm_span (pAdd A blf_pos) (pAdd A blf_out_end)) (blm_and (blm_span (pAdd A blf_head_frame) (pAdd A F)) (blm_span O (pAdd A S)))"))
 		(def F bls_marks ((A C O F class)) class (str "blm_and (blm_span (pAdd A blf_head_frame) (pAdd A F)) " (region-text marks)))
 		(def F bls_base ((A class)) class (region-text base))
-		(def F bls_logs ((A O class)) class (region-text logs))
 		(def F bls_tables ((A class)) class (region-text tables))
 		(define F (congr-lemmas F '((bls_emits 4 #f) (bls_marks 4 #f))))
 		(theorem F bls_farBase ((A B C O S class)) (str order " -> blm_far (bls_writes A C S) (bls_base A)") (region-far 'Lid writes base))
@@ -105,7 +103,6 @@
 		(theorem F pub bls_marksMore ((A B C O S F K class) (hF "pNat F") (hK "pNat K") (hL "~ paLT K F")) (str order " -> blm_less (bls_marks A C O F) (bls_marks A C O K)")
 			`(Lsyl blm_lessAnd (iand (Lsyl blm_lessSpan (Lsyl blm_underLeft (Lsyl (blm_underIn ,(bkM-nat hf) hF ,(bkM-nat hf) hK ,(le hf hf) hL) bls_natA))) (Lsyl blm_lessRight ,(region-less 'Lid marks marks)))))
 		(theorem F bls_tablesBase ((A B C O S class)) (str order " -> blm_less (bls_tables A) (bls_base A)") (region-less 'Lid tables base))
-		(theorem F pub bls_farLogs ((A B C O S class)) (str order " -> blm_far (bls_emits A O S blf_args) (bls_logs A O)") (region-far 'Lid emits logs))
 
 		# --The ground
 		(def F bls_set ((J M A class) (dummy b x set)) wff

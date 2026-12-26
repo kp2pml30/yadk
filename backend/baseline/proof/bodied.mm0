@@ -1,11 +1,11 @@
-import "coded.mm0";
+import "says.mm0";
 --| `Fs` has pairs of a place in the octets `O` and the items from there on, and with the items behind a record also those from the record on
-def ble_gathers (O Fs: class) (.p .t .f .e .q .m .x .r: set): wff = $ A. p A. t A. f A. e A. q A. m A. x A. r (
-  (((blv_record O (blv_at p t) f e (blv_at q m) /\ pNat p) /\ (ble_full O p e /\ ble_low f)) /\ (x = ble_list O p e /\ pr q r e. Fs)) -> pr p (pr (blt_with f e x) r) e. Fs) $;
+def ble_gathers (O P Fs: class) (.p .t .f .e .q .m .x .r: set): wff = $ A. p A. t A. f A. e A. q A. m A. x A. r (
+  (((blv_record O (blv_at p t) f e (blv_at q m) /\ pNat p) /\ (ble_full O p e /\ (ble_low f /\ ble_says P f))) /\ (x = ble_list O p e /\ pr q r e. Fs)) -> pr p (pr (blt_with f e x) r) e. Fs) $;
 --| From the octet `P`, before which there are `T` instructions, to the cursor `V` there is a body: for the items `x` behind it there are those from `P` on,
 --| and code for them, where the names have the types `G`
 def ble_behind (Z Rr En Fs G V P T: class) (.q .m .d .x .r .c: set): wff = $ E. q E. m ((V = blv_at q m /\ (pNat q /\ pNat m)) /\
   A. d A. x ((ble_agrees G d /\ pr q x e. Fs) -> E. r E. c ((pr P r e. Fs /\ sx_isBTerm c) /\ ble_codes Z Rr En d r x c T m))) $;
 def ble_bodied (Z Rr En Fs U G V: class) (.p .t: set): wff = $ A. p A. t ((U = blv_at p t /\ (pNat p /\ pNat t)) -> ble_behind Z Rr En Fs G V p t) $;
 theorem ble_bodyMeant (O P Z Rr En Fs U G K V: class) (hU: $ xSet U $) (hG: $ xSet G $) (hK: $ xSet K $) (hV: $ xSet V $):
-  $ (ble_gathers O Fs /\ pNat Z) /\ sx_ind (blv_bodyRule O P mz) (blv_isBody U G K V) -> ble_bodied Z Rr En Fs U G V $;
+  $ (ble_gathers O P Fs /\ pNat Z) /\ sx_ind (blv_bodyRule O P mz) (blv_isBody U G K V) -> ble_bodied Z Rr En Fs U G V $;

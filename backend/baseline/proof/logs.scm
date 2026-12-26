@@ -12,9 +12,8 @@
 		(only (backend baseline proof walk) le)
 		(only (backend baseline proof common) field offset)
 		(backend baseline proof regions)
-		(only (backend baseline proof relate) logs)
 		(prefix (only (backend baseline proof relate) F) backend/baseline/proof/relate:))
-	(export F)
+	(export F logged)
 	(begin
 		(define F (unit "backend/baseline/proof/logs"))
 		(import-unit F backend/baseline/proof/relate:F)
@@ -28,6 +27,8 @@
 		(define (sized text) (foldr (λ (c r) (str (if (eqv? c #\@) (number-text change) (list->string (list c))) r)) "" (string->list text)))
 
 		# --What is known
+		(define logged '(("open" "opens-end") ("change" "changes-end") ("places" "arena") (C O)))
+		(def F bls_logged ((A C O class)) class (region-text logged))
 		(def F bll_since ((W M A C F K class) (dummy c j n x y set)) wff
 			(str #"A. c A. j (((pNat j /\ F = blu_at c j) /\ (blk_behind A c /\ ~ paLT c C)) -> blu_kept W M c j /\ "
 				"A. n A. x A. y (blk_isName n -> blu_had W c j (blk_name A n) x y -> blu_had M c (pAdd j K) (blk_name A n) x y))"))
@@ -44,6 +45,7 @@
 		(theorem F bll_entryTo ((D I K W O class))
 			(sized #"(((pNat D /\ pNat I) /\ (pNat K /\ pNat O)) /\ pNat W) /\ ((paLT I K /\ ~ paLT u10 W) /\ ~ paLT O (pAdd D (pMul @ K))) -> ~ paLT O (pAdd (pAdd (pAdd D (pMul @ I)) W) u8)")
 			(proof (by lia :cert ((0 24) (1 1) (2 1)))))
+		(theorem F bll_entryFrom ((D I W C class)) (sized #"(((pNat D /\ pNat I) /\ pNat W) /\ pNat C) /\ ~ paLT D C -> ~ paLT (pAdd (pAdd D (pMul @ I)) W) C") (proof (by lia :cert ((0 1)))))
 		(theorem F bll_markTo ((D J K R F O class))
 			(sized #"((((pNat D /\ pNat J) /\ (pNat K /\ pNat R)) /\ pNat O) /\ F = pAdd D (pMul @ J)) /\ ~ paLT O (pAdd F (pMul @ (pAdd K R))) -> ~ paLT O (pAdd D (pMul @ (pAdd J K)))")
 			(proof (by lia :cert ((0 -1) (1 1)))))
@@ -88,21 +90,28 @@
 						,(mps 'blu_noneKept `(iand (iand ,kept ,nat) (iand ,i (Lsyl blu_ltNot (iand (iand ,i ,nat) ,lt)))) (on 'anr 'anr))))))))))))
 
 		# --From M to N only octets of Sx change, none of them of the log or a place
-		(define emitted #"bls_order A B C O S /\ (blm_far Sx (bls_logs A O) /\ blm_same Sx M N)")
+		(define emitted #"bls_order A B C O S /\ (blm_far Sx (bls_logged A C O) /\ blm_same Sx M N)")
+		(theorem F bls_farLogged ((A B C O S class)) "bls_order A B C O S -> blm_far (bls_emits A O S blf_args) (bls_logged A C O)"
+			(region-far 'Lid '(("pos" "out-end") ("head-frame" "args") (O End)) logged))
 		(theorem F bll_entriesStay ((A B C O S Sx M N D K class))
-			(str "((" emitted #") /\ (blk_behind A D /\ pNat K)) /\ ~ paLT O (blu_at D K) -> blu_kept M N D K")
-			(let* ((g (λ xs (apply on (append '(anl anl) xs)))) (order (g 'anl 'anl 'anl)) (behind (g 'anl 'anr 'anl)) (d `(Lsyl anr (Lsyl anl ,behind)))
-					(i (on 'anl 'anr 'anl)) (a `(Lsyl bls_natA ,order)) (o `(Lsyl bls_natO ,order))
+			(str "((" emitted #") /\ ((blk_behind A D /\ ~ paLT D C) /\ pNat K)) /\ ~ paLT O (blu_at D K) -> blu_kept M N D K")
+			(let* ((g (λ xs (apply on (append '(anl anl) xs)))) (order (g 'anl 'anl 'anl)) (behind (g 'anl 'anr 'anl 'anl)) (c `(Lsyl bls_natC ,order)) (d `(Lsyl anr (Lsyl anl ,behind)))
+					(i (on 'anl 'anr 'anl)) (o `(Lsyl bls_natO ,order))
 					(word (λ (at p)
 						(define nat `(Lsyl anl (Lsyl blk_logWord (iand ,behind (iand ,i ,(n at))))))
-						(define from `(Lsyl anr (Lsyl blk_logUp (iand (iand ,behind (iand ,i ,(n at))) (La1i (iani (iani ,(bkM-nat places) ,(bkM-nat arena)) ,(le places arena)))))))
+						(define from `(Lsyl bll_entryFrom (iand (iand (iand (iand ,d ,i) ,(n at)) ,c) ,(g 'anl 'anr 'anl 'anr))))
 						(define to `(Lsyl bll_entryTo (iand (iand (iand (iand ,d ,i) (iand ,(g 'anl 'anr 'anr) ,o)) ,(n at)) (iand (iand ,(on 'anl 'anr 'anr) (La1i ,(le at 16))) ,(g 'anr)))))
 						`(Lmpd ,p (Lsyl (blm_sameLoad blm_addSet xSetS) (iand ,(g 'anl 'anl 'anr 'anr) (iand ,nat (Lsyl blm_farClear (iand ,(g 'anl 'anl 'anr 'anl) (iand ,nat
-							(Lsyl blm_underRight (Lsyl blm_underRight (Lsyl blm_underEnds (iand (iand (iand ,nat (sylc pAddNat ,nat ,(n 8))) (iand (Lsyl blr_fieldNat (iand ,a ,(n places))) ,o)) (iand ,from ,to)))))))))))))))
+							(Lsyl blm_underRight (Lsyl blm_underRight (Lsyl blm_underRight (Lsyl blm_underEnds (iand (iand (iand ,nat (sylc pAddNat ,nat ,(n 8))) (iand ,c ,o)) (iand ,from ,to))))))))))))))))
 				(named `(!! iald i (exp (!! iald p (!! iald x (!! iald y (exp (iand ,(word 0 (on 'anr 'anl)) (iand ,(word 8 (on 'anr 'anr 'anl)) ,(word 16 (on 'anr 'anr 'anr)))))))))))))
+		(define arena-is `(La1i (iani ,(bkM-nat arena) ,(le arena arena))))
+		# the parts behind the struct may as well all be at its end
+		(theorem F bll_structOrder ((A B C O S class)) #"bls_order A B C O S -> bls_order A (pAdd A blc_size_arena) (pAdd A blc_size_arena) (pAdd A blc_size_arena) S"
+			(let* ((end `(Lsyl blr_fieldNat (iand bls_natA ,(n arena)))) (self `(Lsyl ordIrrefl ,end)))
+				`(iand (iand (iand bls_natA ,end) (iand ,end (iand ,end bls_natS))) (iand (iand ,self ,self) (iand ,self (iand (Lsyl bls_upEnd (iand Lid ,arena-is)) bls_upLow))))))
 		(theorem F bll_wordsStay ((A B C O S Sx M N T X Y class) (hX "xSet X") (hY "xSet Y"))
 			(str "(" emitted #") /\ blk_isName T -> bla_words M (blk_name A T) X Y -> bla_words N (blk_name A T) X Y")
-			`(Lsyl (bls_nameWords hX hY) (iand (iand anll (iand (Lsyl blm_farLess (iand ,(on 'anl 'anr 'anl) ,(region-less 'anll '(("places" O)) logs))) ,(on 'anl 'anr 'anr))) anr)))
+			`(Lsyl (bls_nameWords hX hY) (iand (iand (Lsyl bll_structOrder anll) (iand (Lsyl blm_farLess (iand ,(on 'anl 'anr 'anl) ,(region-less 'anll '(("places" "arena")) logged))) ,(on 'anl 'anr 'anr))) anr)))
 		(theorem F bll_markFits ((A B C O S D J F K R class))
 			#"((bls_order A B C O S /\ bll_fits C O F K R) /\ ((pNat J /\ F = blu_at D J) /\ blk_behind A D)) -> pNat (pAdd J K) /\ ~ paLT O (blu_at D (pAdd J K))"
 			(let ((j (on 'anr 'anl 'anl)) (k (on 'anl 'anr 'anl 'anr 'anl)))
@@ -112,19 +121,19 @@
 			(str "((" emitted #") /\ bll_fits C O F K R) /\ bll_since W M A C F K -> bll_since W N A C F K")
 			(let* ((all (on 'anl 'anl 'anl)) (behind (on 'anr 'anr 'anl)) (j (on 'anr 'anl 'anl)) (k (on 'anl 'anl 'anr 'anl 'anr 'anl)) (since (since-at 'anr (on 'anl 'anr)))
 					(fits `(Lsyl bll_markFits (iand (iand (Lsyl anl ,all) ,(on 'anl 'anl 'anr)) (iand anrl ,behind))))
-					(kept `(Lsyl bll_entriesStay (iand (iand ,all (iand ,behind ,(fst fits))) ,(snd fits)))))
+					(kept `(Lsyl bll_entriesStay (iand (iand ,all (iand ,(on 'anr 'anr) ,(fst fits))) ,(snd fits)))))
 				(named `(!! iald c (!! iald j (exp (iand
 					(Lsyl blu_keptThen (iand ,(fst since) (Lsyl blu_keptLess (iand (iand ,j ,k) ,kept))))
 					(!! iald n (!! iald x (!! iald y (exp (syld
 						(Lmpd anr (Lsyl (!! eal y) (Lsyl (!! eal x) (Lsyl (!! eal n) (Lsyl ,(snd since) anl)))))
 						(Lsyl (blu_hadStays blm_addSet xSetS xSetS) (iand (Lsyl (iand ,kept ,(fst fits)) anl) (Lsyl (bll_wordsStay xSetS xSetS) (iand (Lsyl ,all anl) anr))))))))))))))))
 		(define (word name set order from p)
-			`(Lmpd ,p (Lsyl (blm_sameLoad blm_addSet ,set) (iand ,(snd from) (iand (Lsyl blr_fieldNat (iand (Lsyl bls_natA ,order) ,(n (field name)))) ,(region-far-word order name (fst from) logs))))))
+			`(Lmpd ,p (Lsyl (blm_sameLoad blm_addSet ,set) (iand ,(snd from) (iand (Lsyl blr_fieldNat (iand (Lsyl bls_natA ,order) ,(n (field name)))) ,(region-far-word order name (fst from) logged))))))
 		(theorem F pub bll_stays ((A B C O S Sx W M N Z F R class) (hZ "xSet Z"))
 			(str "(" emitted #") /\ bll_open W M A B C O Z F R -> bll_open W N A B C O Z F R")
 			(let* ((all (on 'anl 'anl)) (order (on 'anl 'anl 'anl)) (fits (on 'anr 'anl 'anr)) (some (λ (p) `(Lsyl ,p anl)))
 					(logs (λ (p) `(Lsyl ,p (Lsyl anr anr)))) (k (pth fits 'anl 'anr 'anl))
-					(at-none `(Lsyl bll_entriesStay (iand (iand ,all (iand (Lsyl bll_behind (iand ,order ,fits)) ,k)) (Lsyl bll_partFits (iand (Lsyl bls_natO ,order) ,fits))))))
+					(at-none `(Lsyl bll_entriesStay (iand (iand ,all (iand (iand (Lsyl bll_behind (iand ,order ,fits)) ,(pth fits 'anr 'anl)) ,k)) (Lsyl bll_partFits (iand (Lsyl bls_natO ,order) ,fits))))))
 				(named `(iand ,(word "open" 'hZ (on 'anl 'anl) (on 'anl 'anr) (on 'anr 'anl))
 					(Lmpd ,(on 'anr 'anr) (!! eximd k (exp (iand (iand ,(word "change" 'blm_addSet order (on 'anl 'anl 'anr) (on 'anr 'anl 'anl)) ,fits)
 						(Lmpd ,(on 'anr 'anr) (eord (exp (orld anr)) (exp (orrd (iand (Lsyl anl anr) (iand
@@ -138,11 +147,12 @@
 				(iand ,(on 'anl 'anr 'anl) (iand ,(on 'anr 'anr 'anl)
 					(iand (Lsyl bll_over (iand (iand (iand ,(on 'anr 'anl) (Lsyl bls_natO anl)) (Lsyl bls_natEnd anl)) (iand ,(on 'anr 'anr 'anr) (Lsyl bls_upOut anl))))
 						,(on 'anl 'anr 'anr 'anr 'anr))))))
-		(define places-a `(Lsyl blr_fieldNat (iand (Lsyl bls_natA anl) ,(n places))))
-		(theorem F bll_logsTo ((A B C O S T class)) (str #"bls_order A B C O S /\ " upto " -> blm_less (bls_logs A T) (bls_logs A O)")
-			`(Lsyl blm_lessAnd (iand (Lsyl blm_lessSpan ,(region-under 'anl (car logs) logs)) (Lsyl blm_lessAnd (iand (Lsyl blm_lessSpan ,(region-under 'anl (cadr logs) logs))
-				(Lsyl blm_lessSpan (Lsyl blm_underRight (Lsyl blm_underRight (Lsyl blm_underEnds (iand (iand (iand ,places-a ,(on 'anr 'anl)) (iand ,places-a (Lsyl bls_natO anl)))
-					(iand (Lsyl ordIrrefl ,places-a) ,(on 'anr 'anr 'anr))))))))))))
+		(theorem F bll_loggedTo ((A B C O S T class)) (str #"bls_order A B C O S /\ " upto " -> blm_less (bls_logged A C T) (bls_logged A C O)")
+			(let ((c '(Lsyl bls_natC anl)))
+				(foldr (λ (part rest) `(Lsyl blm_lessAnd (iand (Lsyl blm_lessSpan ,(region-under 'anl part logged)) ,rest)))
+					`(Lsyl blm_lessSpan (Lsyl blm_underRight (Lsyl blm_underRight (Lsyl blm_underRight (Lsyl blm_underEnds
+						(iand (iand (iand ,c ,(on 'anr 'anl)) (iand ,c (Lsyl bls_natO anl))) (iand (Lsyl ordIrrefl ,c) ,(on 'anr 'anr 'anr))))))))
+					(take logged 3))))
 		(def F bll_within ((W M A B C O Z F R class) (dummy f t set)) wff #"E. f E. t ((F = pr f t /\ (pNat t /\ (~ paLT t C /\ ~ paLT O t))) /\ bll_open W M A B C t Z f R)")
 		(define at-pair #"(F = pr f t /\ (pNat t /\ (~ paLT t C /\ ~ paLT O t))) /\ bll_open W M A B C t Z f R")
 		(theorem F bll_withinSet ((W M A B C O Z F R class) (bound f t set)) (str at-pair " -> bll_within W M A B C O Z F R") (named (ex '(f t) 'Lid)))
@@ -151,5 +161,5 @@
 			(str "(" emitted #") /\ bll_within W M A B C O Z F R -> bll_within W N A B C O Z F R")
 			(let ((bounds `(iand ,(on 'anl 'anl 'anl) ,(on 'anr 'anl 'anr))))
 				(named `(Lmpd anr (!! eximd f (!! eximd t (exp (iand ,(on 'anr 'anl) (Lsyl (bll_stays hZ) (iand (iand (Lsyl bll_orderTo ,bounds)
-					(iand (Lsyl blm_farLess (iand ,(on 'anl 'anl 'anr 'anl) (Lsyl bll_logsTo ,bounds))) ,(on 'anl 'anl 'anr 'anr))) ,(on 'anr 'anr)))))))))))
+					(iand (Lsyl blm_farLess (iand ,(on 'anl 'anl 'anr 'anl) (Lsyl bll_loggedTo ,bounds))) ,(on 'anl 'anl 'anr 'anr))) ,(on 'anr 'anr)))))))))))
 ))
