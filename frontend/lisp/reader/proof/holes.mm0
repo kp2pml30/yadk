@@ -1,0 +1,35 @@
+import "carried.mm0";
+--| `K` octets from `A` on, and `N` from `B` on, have none in common
+def lrl_apart (A K B N: class): wff = $ ~ paLT A (pAdd B N) \/ ~ paLT B (pAdd A K) $;
+--| `K` octets from `A` on are between `I` and `J`
+def lrl_span (I J A K: class): wff = $ ((pNat I /\ pNat J) /\ (pNat A /\ pNat K)) /\ (~ paLT A I /\ ~ paLT J (pAdd A K)) $;
+--| A hole `pr p x` of `H` is the field `b` of the record at `p`, for the slot of the constant `x`. `K` octets from `A` on have no part of one
+def lrl_clear (H A K: class) (.p .x: set): wff = $ A. p A. x (pr p x e. H -> lrl_apart A K (pAdd p (pMul u8 u4)) u8) $;
+--| Between `I` and `J`, `M` and `N` have the same octets but for the holes `H`
+def lrl_but (M N I J H: class) (.a .k: set): wff = $ A. a A. k (lrl_span I J a k /\ lrl_clear H a k -> bytes_slice M a k = bytes_slice N a k) $;
+--| `N` is `M` between `I` and `J` with the holes `H` filled. It has the numbers of blocks `D` and the constants `K`, `M` had `C` and `L`
+def lrl_filled (N K H: class) (.p .x .s: set): wff = $ A. p A. x (pr p x e. H -> E. s (pr s x e. K /\ blv_word N p u4 s)) $;
+def lrl_fills (M C L I J H N D K: class): wff = $ (lrl_but M N I J H /\ (lrc_less C D /\ lrc_less L K)) /\ lrl_filled N K H $;
+--| `K` has no hole in front of `J` that `H` doesn't have
+def lrl_newer (H K J: class) (.p .x: set): wff = $ A. p A. x (pr p x e. K -> (pr p x e. H \/ (pNat p /\ ~ paLT p J))) $;
+--| No other hole of `H` is in the record at `P`
+def lrl_alone (H P: class) (.q .x: set): wff = $ A. q A. x (pr q x e. H -> (q = P \/ (pNat q /\ lrl_apart P u40 q u40))) $;
+--| In `N` each hole of `H` is one of `K` or filled
+def lrl_done (N E I J K H: class) (.p .x .s: set): wff = $ A. p A. x (pr p x e. H -> (pr p x e. K \/
+  E. s ((pr s x e. E /\ blv_word N p u4 s) /\ (lrl_span I J (pAdd p (pMul u8 u4)) u8 /\ lrl_clear K (pAdd p (pMul u8 u4)) u8)))) $;
+theorem lrl_fillsNone (M C L I J: class): $ T. -> lrl_fills M C L I J mz M C L $;
+--| With less of the memory, of the holes there, of the blocks and the constants
+theorem lrl_fillsLess (M C L I J K N P R B D E H: class):
+  $ (lrl_fills M C L I J K N P R /\ (lrc_less D C /\ lrc_less E L)) /\ (((pNat J /\ pNat B) /\ ~ paLT J B) /\ (lrl_newer H K B /\ lrl_in H K)) ->
+    lrl_fills M D E I B H N P R $;
+--| `N` is `M` after a change that fills holes or is elsewhere
+theorem lrl_fillsDone (M C L I J H N D E K O P R: class):
+  $ ((lrl_but M N I J H /\ (lrc_less C D /\ lrc_less L E)) /\ (lrl_in K H /\ lrl_done N E I J K H)) /\ lrl_fills N D E I J K O P R ->
+    lrl_fills M C L I J H O P R $;
+--| An op without a hole, a body, and an op whose constant is the hole
+theorem lrl_opFilled (M C L I J H N D K: class) (n f p t e b: set):
+  $ ((lrl_fills M C L I J H N D K /\ pNat n) /\ ((lrl_span I J p e /\ lrl_clear H p e) /\ (pNat t /\ pNat b))) /\
+    blv_lispOp M C L n (lrl_at p t mz mz) f (lrl_at p t e b) -> blv_lispOp N D K n (lrl_at p t mz mz) f (lrl_at p t e b) $;
+theorem lrl_constFilled (M C L I J H N D K: class) (n p t s x v: set):
+  $ ((lrl_fills M C L I J H N D K /\ (lrl_span I J p u40 /\ lrl_alone H p)) /\ pr p x e. H) /\
+    blv_record M (blv_at p t) (blv_put (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u2))))) mz n s mz mz mz) mz v -> blv_lispOp N D K n (blv_at p t) (ll_const x) v $;
