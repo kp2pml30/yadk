@@ -4,7 +4,7 @@
 	(import (owl toplevel)
 		(core file)
 		(only (frontend sx baseline proof blocks) number-text)
-		(only (backend baseline proof common) leads-goal ok-goal)
+		(only (backend baseline proof common) offset leads-goal ok-goal)
 		(only (backend baseline proof ways) way)
 		(prefix (only (frontend lisp reader proof smallway) F) frontend/lisp/reader/proof/smallway:))
 	(export F record-way many-way full-way zero-way zeroed-way most)
@@ -25,11 +25,11 @@
 		(define record-way
 			(list "lrw_record" "write-record"
 				(append given
-					`((word T) (base D 64) (apart A 0 "reader_primitives" D 0 64) (load A "reader_low" (at D 0)) (load A "reader_high" H) ,fits
+					`((word T) (base D 64) (apart A 0 ,(offset "blc_size_reader") D 0 64) (load A "reader_put-frame" W) (load A "reader_low" (at D 0)) (load A "reader_high" H) ,fits
 						(fact (add (at D 64) (lin 0 (8 E))) T ,(str "cgr_sum (pAdd D u40) " words " T")) (fact (ltu H T) no "~ paLT H T")))
 				args '() '(spans (A "reader_count" "reader_made") (A "reader_low" "reader_high") (D 0 64))
 				'((load D 0 I) (load D 8 0) (load D 16 E) (load D 24 X) (load D 32 Y) (load D 40 Z) (load D 48 U) (load D 56 V)
-					(load A "reader_count" (lin 1 (1 C) (1 E))) (load A "reader_low" T))
+					(load A "reader_count" (lin 1 (1 C) (1 E))) (load A "reader_low" T) (load A "reader_put-frame" W))
 				(ok-goal loop '("mz" "A" "E" "D"))))
 		(define F (apply way (cons F record-way)))
 		(define (refused n) (ok-goal "unreadable" (list "A" (number-text n))))
