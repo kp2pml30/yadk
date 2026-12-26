@@ -1,0 +1,5 @@
+import "copydown.mm0";
+import "called.mm0";
+--| No octet of `D` is one of a symbol other than `W`
+def lrl_offOthers (D A Q W: class) (.v: set): wff = $
+  A. v (lrc_isSymbol A Q v /\ ~ v = W -> blm_far D (blm_span (lrn_at (lrc_symbols A Q) v) (pAdd (lrn_at (lrc_symbols A Q) v) u20))) $;

@@ -12,7 +12,7 @@ def lrl_scopeIs (M A Q Y H E N T: class) (.w .d .k: set): wff = $
   A. w A. d A. k (lrn_symbol Y w d /\ lrn_slot M (lrc_symbols A Q) w u2 k -> (pNat k /\ ~ paLT N k) /\ (d e. T -> k = N)) $;
 --| A scope at work, whose names `W` have their places at the level `E`: what they hid is on the list from `B` up to `U`, and was `K`
 def lrl_binding (M A Q Y H B U K E N W: class) (.j: set): wff = $
-  (lrc_field M A blf_reader_undone U /\ (pNat B /\ ~ paLT B (lrc_undones A Q))) /\
+  (lrc_field M A blf_reader_undone U /\ ((pNat B /\ ~ paLT B (lrc_undones A Q)) /\ ~ paLT (lrc_todos A Q) U)) /\
   (E. j ((j = lrl_levels M (lrc_symbols A Q) Y /\ lrl_hidden M Y B K U j) /\ lrl_after j K E W) /\ lrl_scopeIs M A Q Y H E N (lt_names W)) $;
 --| What a name bound, a scope taken back, and parameters that are looked at may change
 def lrl_bindWrites (A Q U: class): class = $ blm_and (blm_span (pAdd A blf_reader_undone) (pAdd A blf_reader_undone_end)) (

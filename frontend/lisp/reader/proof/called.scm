@@ -34,7 +34,7 @@
 			(str #"((lrc_field M A blf_reader_level E /\ lrc_field M A blf_reader_scope N) /\ ((pNat E /\ pNat N) /\ (~ paLT N E /\ ~ paLT H N))) /\ "
 				#"A. w A. d A. k (lrn_symbol Y w d /\ lrn_slot M (lrc_symbols A Q) w u2 k -> (pNat k /\ ~ paLT N k) /\ (d e. T -> k = N))"))
 		(def F lrl_binding ((M A Q Y H B U K E N W class) (dummy j set)) wff
-			(str #"(lrc_field M A blf_reader_undone U /\ (pNat B /\ ~ paLT B (lrc_undones A Q))) /\ "
+			(str #"(lrc_field M A blf_reader_undone U /\ ((pNat B /\ ~ paLT B (lrc_undones A Q)) /\ ~ paLT (lrc_todos A Q) U)) /\ "
 				#"(E. j ((j = lrl_levels M (lrc_symbols A Q) Y /\ lrl_hidden M Y B K U j) /\ lrl_after j K E W) /\ lrl_scopeIs M A Q Y H E N (lt_names W))"))
 		(define (field-span b e) (str "(blm_span (pAdd A blf_reader_" (mm0-name b) ") (pAdd A blf_reader_" (mm0-name e) "))"))
 		(define (in-symbols b e) (str "(lrc_inSymbols A Q blf_symbol_" b " blf_symbol_" e ")"))
