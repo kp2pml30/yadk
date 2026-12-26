@@ -1,0 +1,10 @@
+import "lispgathers.mm0";
+--| Every list in `Fs` from the place of a record on is this record's item, with some words, in front of a list from behind it, and each from the end of the `N` octets is empty
+def blp_nexts (O N Fs: class) (.p .t .f .e .v .s .x .r: set): wff = $ A. p A. t A. f A. e A. v A. s (
+  (blv_record O (blv_at p t) f e v /\ (pNat p /\ pr p s e. Fs)) ->
+    E. x E. r (s = pr (blt_with f e x) r /\ (pr (pAdd (pAdd p u40) (pMul u8 e)) r e. Fs /\ pNat (pAdd (pAdd p u40) (pMul u8 e))))) /\ A. s (pr N s e. Fs -> s = mz) $;
+theorem blp_nextsAre (M T U B I N O Dp Fs: class) (hB: $ xSet B $): $ blp_isComings M T U B I N Dp Fs /\ ble_input M U I N O -> blp_nexts O N Fs $;
+theorem blp_nextsAt (O N Fs F E V: class) {p t s x r: set} (hF: $ xSet F $) (hE: $ xSet E $) (hV: $ xSet V $):
+  $ blp_nexts O N Fs /\ (blv_record O (blv_at p t) F E V /\ (pNat p /\ pr p s e. Fs)) ->
+    E. x E. r (s = pr (blt_with F E x) r /\ (pr (pAdd (pAdd p u40) (pMul u8 E)) r e. Fs /\ pNat (pAdd (pAdd p u40) (pMul u8 E)))) $;
+theorem blp_nextsEnd (O N Fs: class) {s: set}: $ blp_nexts O N Fs /\ pr N s e. Fs -> s = mz $;

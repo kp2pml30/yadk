@@ -1,0 +1,13 @@
+import "coursed.mm0";
+import "calms.mm0";
+--| No octet of `S` is in what `Lo` of rank 2 reads: the names, the counts of the blocks, the slots and lambdas, the last block and the addresses of the blocks
+def blp_spares (A B S: class): wff = $ blm_far S (blm_span (pAdd A blf_wide) (pAdd A blf_opens)) /\
+  (blm_far S (blm_span (pAdd A blf_numbers) (pAdd A blf_types)) /\ (blm_far S (blm_span (pAdd A blf_types) (pAdd A blf_places)) /\
+    (blm_far S (blm_span (pAdd A blf_blocks_end) (pAdd A blf_given)) /\ (blm_far S (blm_span (pAdd A blf_stage) (pAdd A blf_body)) /\
+      (blm_far S (blm_span (pAdd A blf_last_block) (pAdd A blf_gen)) /\ blm_far S (blm_span (pAdd A blc_size_arena) B)))))) $;
+--| So each part of `Lo` but the place of the next record stays when only `X` is written
+theorem blp_holdsLast (A B C O S X M N T: class): $ (bls_order A B C O S /\ (blp_spares A B X /\ blm_same X M N)) /\ blp_holds A M T -> blp_holds A N T $;
+theorem blp_frameLast (A B C O S X M N J K: class): $ (bls_order A B C O S /\ (blp_spares A B X /\ blm_same X M N)) /\ blp_frame A J K M -> blp_frame A J K N $;
+theorem blp_blocksLast (A B C O S X M N K U E R T: class) (hK: $ xSet K $) (hR: $ xSet R $):
+  $ ((bls_order A B C O S /\ (blp_spares A B X /\ blm_same X M N)) /\ (blp_course E K R T /\ (pNat K /\ ~ paLT B (pAdd (pAdd A blc_size_arena) (pMul u8 K))))) /\
+    blp_blocks A K M U T -> blp_blocks A K N U T $;

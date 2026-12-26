@@ -1,0 +1,14 @@
+import "course.mm0";
+--| The set `D` of blocks that are still to start has `Q` of them
+def blj_sizeRule (.i .y .x .s .t .q: set): class = $ relationClass i y (
+  y = pr mz mz \/ E. x E. s E. t E. q ((pr t q e. i /\ (blp_takes x s t /\ pNat q)) /\ y = pr s (pAdd u1 q))) $;
+def blj_size (D Q: class): wff = $ sx_ind blj_sizeRule (pr D Q) $;
+theorem blj_sizeNone: $ blj_size mz mz $;
+theorem blj_sizeStep (X S T Q: class) (hX: $ xSet X $) (hS: $ xSet S $) (hT: $ xSet T $) (hQ: $ xSet Q $):
+  $ blj_size T Q /\ (blp_takes X S T /\ pNat Q) -> blj_size S (pAdd u1 Q) $;
+theorem blj_sizeNat (S Q: class) (hS: $ xSet S $) (hQ: $ xSet Q $): $ blj_size S Q -> pNat Q $;
+theorem blj_sizeZero (Q: class) (hQ: $ xSet Q $): $ blj_size mz Q -> Q = mz $;
+--| Any member may be the next one that starts
+theorem blj_sizeTake (S Q: class) {x t p: set} (hS: $ xSet S $) (hQ: $ xSet Q $):
+  $ blj_size S Q /\ x e. S -> E. t E. p (blp_takes x S t /\ ((blj_size t p /\ pNat p) /\ Q = pAdd u1 p)) $;
+theorem blj_sizeBelow (N: class) {s x: set}: $ pNat N -> E. s (A. x (x e. s <-> (pNat x /\ paLT x N)) /\ blj_size s N) $;

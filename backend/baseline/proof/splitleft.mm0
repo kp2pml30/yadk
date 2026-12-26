@@ -1,0 +1,5 @@
+import "splitcount.mm0";
+--| Where the loop is at an item `f` that splits a block off, with `L` blocks and block 0 of the sink, all but this one of the `K` that there will be come from the items behind
+theorem blj_leftSplit (A N K E G O W I R X L: class) (m u f r: set) (hI: $ xSet I $) (hR: $ xSet R $) (hX: $ xSet X $):
+  $ (pr m (pr u (pr f r)) e. blp_lo A N (pAdd u1 K) E G O W /\ (f = pr (pr I R) X /\ (blp_splits I \/ I = blc_op_program))) /\
+    ((pNat K /\ pNat L) /\ mem_raw_loadRel m (pAdd A blf_block_count) u8 (pAdd L u1)) -> blp_left K r (pAdd u1 L) $;

@@ -12,31 +12,33 @@
 		(only (backend baseline proof lisps) related)
 		(prefix (only (backend baseline proof whole) F) backend/baseline/proof/whole:)
 		(prefix (only (backend baseline proof lisps) F) backend/baseline/proof/lisps:))
-	(export F)
+	(export F calls-row counts-row leaves-row turn-row)
 	(begin
 		(define F (unit "backend/baseline/proof/course"))
 		(import-unit F backend/baseline/proof/whole:F)
 		(import-unit F backend/baseline/proof/lisps:F)
-		(define (str . parts) (flat (apply string-append parts)))
+		(define (str . parts) (flat (foldr string-append "" parts)))
 
 		# --What an op does to the state
 		(def F pub blp_isLisp ((O class)) wff #"~ paLT O blc_op_program /\ ~ paLT blc_op_bind O")
 		(def F pub blp_splits ((O class)) wff (str #"O = blc_op_word \/ (O = blc_op_two \/ (O = blc_op_octets \/ (O = blc_op_closure \/ (O = blc_op_group \/ (O = blc_op_lambda \/
 			(O = blc_op_frame \/ (O = blc_op_apply \/ O = blc_op_bind)))))))"))
-		(define calls-text #"((i = blc_op_block \/ (i = blc_op_addr \/ i = blc_op_jump)) /\ Y = b \/ (
-			(i = blc_any_block \/ (i = blc_any_addr \/ (i = blc_any_jump \/ (i = blc_op_program \/ (i = blc_op_body \/ (i = blc_op_rest \/ (i = blc_op_enter \/
-				(i = blc_op_closure \/ (i = blc_op_lambda \/ i = blc_op_frame))))))))) /\ Y = pAdd u1 b \/ (
-			i = blc_op_new /\ (Y = pAdd u1 c \/ Y = pAdd u1 d) \/
-			blp_isLisp i /\ Y = Tb1 (Tb1 (Tb0 (Tb1 u1))))))")
+		(define (calls-row i b c d y)
+			(str "((" i #" = blc_op_block \/ (" i #" = blc_op_addr \/ " i #" = blc_op_jump)) /\ " y " = " b #" \/ (
+				(" i #" = blc_any_block \/ (" i #" = blc_any_addr \/ (" i #" = blc_any_jump \/ (" i #" = blc_op_program \/ (" i #" = blc_op_body \/ (" i #" = blc_op_rest \/ (" i #" = blc_op_enter \/
+					(" i #" = blc_op_closure \/ (" i #" = blc_op_lambda \/ " i #" = blc_op_frame))))))))) /\ " y " = pAdd u1 " b #" \/ (
+				" i #" = blc_op_new /\ (" y " = pAdd u1 " c #" \/ " y " = pAdd u1 " d #") \/
+				blp_isLisp " i #" /\ " y " = Tb1 (Tb1 (Tb0 (Tb1 u1))))))"))
 		(def F pub blp_calls ((F Y class) (dummy i n a b c d v e x set)) wff
-			(str #"E. i E. n E. a E. b E. c E. d E. v E. e E. x (F = blt_with (blt_put i n a b c d v) e x /\ " calls-text ")"))
-		(define counts-text #"(
-			(O = blc_op_block \/ O = blc_op_start) /\ T = pr c (pr (pAdd u1 s) (pAdd u1 l)) \/ (
-			(O = blc_any_block \/ (O = blc_op_body \/ O = blc_op_rest)) /\ T = pr c (pr (pAdd u1 s) (pAdd u2 l)) \/ (
-			blp_splits O /\ T = pr (pAdd u1 c) (pr (pAdd u1 s) (pAdd u2 l)) \/ (
-			O = blc_op_program /\ T = pr (pAdd u1 c) (pr (pAdd u2 s) (pAdd u4 l)) \/
-			~ ((O = blc_op_block \/ O = blc_op_start) \/ ((O = blc_any_block \/ (O = blc_op_body \/ O = blc_op_rest)) \/ (blp_splits O \/ O = blc_op_program))) /\ T = S))))")
-		(def F pub blp_counts ((O S T class) (dummy c s l set)) wff (str #"E. c E. s E. l ((S = pr c (pr s l) /\ (pNat c /\ (pNat s /\ pNat l))) /\ " counts-text ")"))
+			(str #"E. i E. n E. a E. b E. c E. d E. v E. e E. x (F = blt_with (blt_put i n a b c d v) e x /\ " (calls-row "i" "b" "c" "d" "Y") ")"))
+		(define (counts-row o s t c p l)
+			(str "((" s " = pr " c " (pr " p " " l #") /\ (pNat " c #" /\ (pNat " p #" /\ pNat " l #"))) /\ (
+				(" o #" = blc_op_block \/ " o #" = blc_op_start) /\ " t " = pr " c " (pr (pAdd u1 " p ") (pAdd u1 " l #")) \/ (
+				(" o #" = blc_any_block \/ (" o #" = blc_op_body \/ " o #" = blc_op_rest)) /\ " t " = pr " c " (pr (pAdd u1 " p ") (pAdd u2 " l #")) \/ (
+				blp_splits " o #" /\ " t " = pr (pAdd u1 " c ") (pr (pAdd u1 " p ") (pAdd u2 " l #")) \/ (
+				" o #" = blc_op_program /\ " t " = pr (pAdd u1 " c ") (pr (pAdd u2 " p ") (pAdd u4 " l #")) \/
+				~ ((" o #" = blc_op_block \/ " o #" = blc_op_start) \/ ((" o #" = blc_any_block \/ (" o #" = blc_op_body \/ " o #" = blc_op_rest)) \/ (blp_splits " o #" \/ " o #" = blc_op_program))) /\ " t " = " s ")))))"))
+		(def F pub blp_counts ((O S T class) (dummy c s l set)) wff (str "E. c E. s E. l " (counts-row "O" "S" "T" "c" "s" "l")))
 		(def F pub blp_stages ((O B C V S T class) (dummy a z set)) wff (str #"E. a E. z (
 			O = blc_op_program /\ (S = pr mz (pr a z) /\ T = pr u1 (pr mz V)) \/ (
 			(O = blc_op_word \/ (O = blc_op_two \/ O = blc_op_octets)) /\ ((S = pr u1 (pr C z) /\ paLT C z) /\ T = pr u1 (pr (pAdd u1 C) z)) \/ (
@@ -55,17 +57,23 @@
 			(O = blc_op_block -> B = mz \/ E. c E. s E. x ((B = pAdd u1 c /\ pr c (pr s x) e. E) /\ S = pr u1 x))) /\ (blp_slots O -> blp_split E G S /\ T = S)) /\
 			((blp_isLisp O -> blp_slots O \/ (T = mz \/ (O = blc_op_program /\ blp_split E G T))) /\ (T = S \/ (T = mz \/ O = blc_op_program)))"))
 		(def F pub blp_takes ((L S T class) (dummy x set)) wff #"~ L e. T /\ A. x (x e. S <-> (x = L \/ x e. T))")
-		(def F pub blp_leaves ((O B E G S T class) (dummy c s l set)) wff (str #"E. c E. s E. l (G = pr c (pr s l) /\ (
-			O = blc_op_block /\ ((s = mz -> B = mz /\ E = mz) /\ blp_takes B S T) \/ (
-			O = blc_op_start /\ (s = mz /\ blp_takes mz S T) \/ (
-			(O = blc_any_block \/ (O = blc_op_body \/ (O = blc_op_rest \/ O = blc_op_program))) /\ (~ s = mz /\ blp_takes (pAdd u1 B) S T) \/
-			~ ((O = blc_op_block \/ O = blc_op_start) \/ (O = blc_any_block \/ (O = blc_op_body \/ (O = blc_op_rest \/ O = blc_op_program)))) /\ (T = S /\ (blp_splits O -> ~ s = mz))))))"))
+		(define (leaves-row c p l)
+			(str "(G = pr " c " (pr " p " " l #") /\ (
+				O = blc_op_block /\ ((" p #" = mz -> B = mz /\ E = mz) /\ blp_takes B S T) \/ (
+				O = blc_op_start /\ (" p #" = mz /\ blp_takes mz S T) \/ (
+				(O = blc_any_block \/ (O = blc_op_body \/ (O = blc_op_rest \/ O = blc_op_program))) /\ (~ " p #" = mz /\ blp_takes (pAdd u1 B) S T) \/
+				~ ((O = blc_op_block \/ O = blc_op_start) \/ (O = blc_any_block \/ (O = blc_op_body \/ (O = blc_op_rest \/ O = blc_op_program)))) /\ (T = S /\ (blp_splits O -> ~ " p " = mz))))))"))
+		(def F pub blp_leaves ((O B E G S T class) (dummy c s l set)) wff (str "E. c E. s E. l " (leaves-row "c" "s" "l")))
 		(def F pub blp_state ((C G J W D class)) class "pr (pr C G) (pr J (pr W D))")
+		(define (turn-row i n a b c d v e x g h p q j k u w m z)
+			(str "((((F = blt_with (blt_put " i " " n " " a " " b " " c " " d " " v ") " e " " x #" \/ (" i #" = blc_op_start /\ E. o F = blt_with (pr " i " o) " e " " x
+				#")) /\ (S = blp_state " g " " p " " j " " u " " m #" /\ T = blp_state " h " " q " " k " " w " " z #")) /\
+				((blp_counts " i " " g " " h #" /\ blp_stages " i " " b " " c " " v " " p " " q #") /\ (blp_lambdas " i " " d " " v " " j " " k
+				#" /\ (blp_books E " i " " b " " g " " u " " w #" /\ blp_leaves " i " " b " " e " " g " " m " " z #")))) /\
+				E. r E. s (" g #" = pr r s /\ A. y (blp_calls F y -> paLT y r)))"))
 		(def F pub blp_turn ((E F S T class) (dummy i n a b c d v e x g h p q j k u w r s y o m z set)) wff
-			(str #"E. i E. n E. a E. b E. c E. d E. v E. e E. x E. g E. h E. p E. q E. j E. k E. u E. w E. m E. z (
-			(((F = blt_with (blt_put i n a b c d v) e x \/ (i = blc_op_start /\ E. o F = blt_with (pr i o) e x)) /\ (S = blp_state g p j u m /\ T = blp_state h q k w z)) /\
-				((blp_counts i g h /\ blp_stages i b c v p q) /\ (blp_lambdas i d v j k /\ (blp_books E i b g u w /\ blp_leaves i b e g m z)))) /\
-			E. r E. s (g = pr r s /\ A. y (blp_calls F y -> paLT y r)))"))
+			(str "E. i E. n E. a E. b E. c E. d E. v E. e E. x E. g E. h E. p E. q E. j E. k E. u E. w E. m E. z "
+				(turn-row "i" "n" "a" "b" "c" "d" "v" "e" "x" "g" "h" "p" "q" "j" "k" "u" "w" "m" "z")))
 
 		# --All items
 		# as `ind-none`, for a ROW that needs what is given

@@ -1,0 +1,11 @@
+import "lasting.mm0";
+import "anys.mm0";
+--| The state in front of the first record, where the header has `H` blocks and `D` are to start. No name of rank 2 is set, as each block of the runtime wants it
+def blp_start (H D: class): class = $ blp_state (pr (pAdd u1 H) (pr mz mz)) (pr mz (pr mz mz)) (pr mz mz) (pr u1 (pr mz (blr_anyTypes u2))) D $;
+--| `Lo` of rank 2 in the memory `m` in which `compile` goes to `enter`
+theorem blp_loBegun (A N K E G W I H D: class) (o m r: set) {j: set} (hD: $ xSet D $) (hK: $ xSet K $):
+  $ ((blr_cleared o m A I N W /\ ((pNat A /\ ~ paLT u800000000000 (pAdd A blc_size_arena)) /\ ~ paLT W blc_size_arena)) /\
+      ((mem_raw_loadRel o (pAdd I blf_header_rank) u8 u2 /\ mem_raw_loadRel o (pAdd I blf_header_blocks) u8 H) /\
+        (paLT K u10000000000 /\ A. j (blt_records N j -> ~ paLT (pAdd j u2) K)))) /\
+    ((blp_course E K r (blp_start H D) /\ blp_below (pAdd u1 H) D) /\ pr (pAdd I u40) (pr blc_up (Tb1 (Tb1 (Tb0 (Tb1 u2))))) e. G) ->
+  pr m (pr mz r) e. blp_lo A N K E G o W $;
