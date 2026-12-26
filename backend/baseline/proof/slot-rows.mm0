@@ -1,0 +1,57 @@
+import "cuts.mm0";
+import "anys.mm0";
+import "keeps.mm0";
+import "slotways.mm0";
+--| What `Lo` has to give to a row that fills the next slot `Sn` of `rt`: as `blr_splitsOff`, that there is this slot, and that the items `Js` are right with 1 slot more and the same names
+def blr_splitsSlot (Lo M A Un Js Bc Sh Be Lv Sn Sl: class) (.m .n .x: set): wff =
+  $ ((((mem_raw_loadRel M (pAdd A blf_block_count) u8 Bc /\ (pNat Bc /\ paLT Bc u10000000000)) /\ (mem_raw_loadRel M (pAdd A blf_shift) u8 Sh /\ (pNat Lv /\ pAdd Lv Sh = Bc))) /\
+      (mem_raw_loadRel M (pAdd A blf_blocks_end) u8 Be /\ paLT Bc Be)) /\
+      (mem_raw_loadRel M (pAdd A blf_slot) u8 Sn /\ (mem_raw_loadRel M (pAdd A blf_slots) u8 Sl /\ paLT Sn Sl))) /\
+    A. m ((blm_same (blr_recording A) M m /\ (mem_raw_loadRel m (pAdd A blf_block_count) u8 (pAdd u1 Bc) /\
+      (mem_raw_loadRel m (pAdd A blf_slot) u8 (pAdd u1 Sn) /\ E. n E. x (blr_lispBook M A n x /\ blr_lispBook m A n x)))) -> pr m (pr Un Js) e. Lo) $;
+--| What `row-word` makes: a new object without slots, the next block with the label `Lv` and 2 names of any type, and in it the word `Vv` and the slot `Cv` of `rt`
+def blr_wordItems (Cv Vv Lv Is: class): class =
+  $ (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz mz) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 u4 mz mz mz u8) mz mz)
+    (pr (blt_with (blt_put blc_op_new mz (Tb1 u1) u4 Lv u1 u1) u1 (blr_namesFrom u1 u2))
+    (pr (blt_with (blt_put blc_any_block mz mz Lv mz mz mz) u2 (blr_anyTypes u2))
+    (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz mz) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 u4 mz mz mz Vv) mz mz)
+    (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (Tb1 u1) u4 mz) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz Cv) mz mz)
+    (pr (blt_with (blt_put blc_op_set mz mz u2 (Tb1 u1) u1 mz) mz mz) Is))))))))) $;
+--| `row-word`: it makes these items of the record at work, whose slot is the next one and whose word is that of a small value. What the loop knows stays, whatever it is
+theorem blr_wordRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo E X Is Un Rn P L R N Fn An Bv Cv Dv Vv Bc Sh Be Lv Sl Y: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hIs: $ xSet Is $) (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $)
+  (hLv: $ xSet Lv $) (hY: $ xSet Y $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $):
+  $ ((pNat Vv /\ paLT Vv u80000000) /\ (pr M (pr Un (pr (blt_with (blt_put blc_op_word Fn An Bv Cv Dv Vv) E X) Is)) e. Lo ->
+        blr_splitsSlot Lo M A Un (blr_wordItems Cv Vv Lv Is) Bc Sh Be Lv Cv Sl)) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_later A) Lo (blt_put blc_op_word Fn An Bv Cv Dv Vv) E X Is
+      Y Un (blr_wordItems Cv Vv Lv Is) Y Rn (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u4)))))) mz bln_row_word P L R N b $;
+--| What `row-two` makes: a new object of 2 slots, the next block, and in it the head of the kind `Vv`, the constants of the slots `Bv` and `Dv`, and the slot `Cv` of `rt`
+def blr_twoItems (Bv Cv Dv Vv Lv Is: class): class =
+  $ (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz u2) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 u4 mz mz mz u8) mz mz)
+    (pr (blt_with (blt_put blc_op_new mz (Tb1 u1) u4 Lv u1 u1) u1 (blr_namesFrom u1 u2))
+    (pr (blt_with (blt_put blc_any_block mz mz Lv mz mz mz) u2 (blr_anyTypes u2))
+    (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz mz) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 u4 mz mz mz (pAdd u80000000 Vv)) mz mz)
+    (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (Tb1 u1) u4 mz) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz Bv) mz mz)
+    (pr (blt_with (blt_put blc_op_get mz u4 u2 (Tb1 u1) mz mz) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz mz) mz mz)
+    (pr (blt_with (blt_put blc_op_set mz mz u1 (Tb1 u1) u4 mz) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz Dv) mz mz)
+    (pr (blt_with (blt_put blc_op_get mz u4 u2 (Tb1 u1) mz mz) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz u1) mz mz)
+    (pr (blt_with (blt_put blc_op_set mz mz u1 (Tb1 u1) u4 mz) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz Cv) mz mz)
+    (pr (blt_with (blt_put blc_op_set mz mz u2 (Tb1 u1) u1 mz) mz mz) Is))))))))))))))))) $;
+--| `row-two`: it makes these items of the record at work, whose slot is the next one, behind those of its 2 parts
+theorem blr_twoRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo E X Is Un Rn P L R N Fn An Bv Cv Dv Vv Bc Sh Be Lv Sl Y: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hIs: $ xSet Is $) (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $)
+  (hLv: $ xSet Lv $) (hY: $ xSet Y $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $):
+  $ (((paLT Bv Cv /\ paLT Dv Cv) /\ (pNat Vv /\ paLT Vv u10)) /\ (pr M (pr Un (pr (blt_with (blt_put blc_op_two Fn An Bv Cv Dv Vv) E X) Is)) e. Lo ->
+        blr_splitsSlot Lo M A Un (blr_twoItems Bv Cv Dv Vv Lv Is) Bc Sh Be Lv Cv Sl)) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_later A) Lo (blt_put blc_op_two Fn An Bv Cv Dv Vv) E X Is
+      Y Un (blr_twoItems Bv Cv Dv Vv Lv Is) Y Rn (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) mz bln_row_two P L R N b $;
