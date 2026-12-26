@@ -58,7 +58,7 @@
 				((apart) (str "blm_apart (pAdd " (name-text (x 1)) " " (number-text (offset-of (x 2))) ") (pAdd " (name-text (x 1)) " " (number-text (offset-of (x 3))) ") (pAdd "
 					(name-text (x 4)) " " (number-text (offset-of (x 5))) ") (pAdd " (name-text (x 4)) " " (number-text (offset-of (x 6))) ")"))
 				((name) (str "cgr_sum (pAdd A blf_places) (pAdd mz (pMul u10 " (name-text (x 1)) ")) " (name-text (x 2))))
-				((in) #false)
+				((in grouped) #false)
 				((fact) (if (pair? (cdddr i)) (x 3) #false))
 				(else (error "ways: not an item" i))))
 		(define (texted items) (filter text-of (spread items)))
@@ -126,6 +126,7 @@
 					(λ (ask) (foldr (λ (p r) (if r `(iand ,p ,r) p)) #false (cons (ask 'same) (map (end-proof ask) ends)))))
 				(list
 					(list 'in (let ((i (find (λ (i) (eq? (car i) 'in)) items))) (if i (cdr i) '())))
+					(list 'grouped (or (assq 'grouped items) '()))
 					(list 'params (map plain params)) (list 'changes changes-text) (list 'still still) (list 'through through) (list 'bases bases) (list 'values values)
 					(list 'loads (map (λ (i) (list (arg i 1) (offset-of (arg i 2)) (plain (arg i 3)) (proof-of i))) (of 'load)))
 					(list 'subs (zip (λ (s i) (list (car s) (offset-of (cadr s)) (offset-of (caddr s)) `(La1i ,(allowed i)))) spans (iota 0 1 (length spans))))
@@ -139,9 +140,9 @@
 					(list 'keep (map (λ (e) (list (cadr e) (offset-of (caddr e)))) (filter (λ (e) (eq? (car e) 'load)) ends))))))
 		# TEXT with the names in place of its words, each (WORD . NAME)
 		(define (renamed text names)
-			(define (done word out) (let ((n (assoc (list->string (reverse word)) names))) (append (if n (reverse (string->list (cdr n))) word) out)))
-			(let loop ((cs (string->list text)) (word '()) (out '()))
-				(cond ((null? cs) (list->string (reverse (done word out)))) ((memv (car cs) '(#\space #\( #\))) (loop (cdr cs) '() (cons (car cs) (done word out))))
+			(let loop ((cs (string->list text)) (word '()) (out ""))
+				(define (done) (let* ((w (list->string (reverse word))) (n (assoc w names))) (str out (if n (cdr n) w))))
+				(cond ((null? cs) (done)) ((memv (car cs) '(#\space #\( #\))) (loop (cdr cs) '() (str (done) (list->string (list (car cs))))))
 					(else (loop (cdr cs) (cons (car cs) word) out)))))
 		# the way NAME, and NAME_in, the same for classes that need not be known as sets: its GIVEN says that they are numbers
 		(define (way F . args)

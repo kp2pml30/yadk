@@ -14,13 +14,15 @@
 		(only (backend baseline proof objects) current conj part add-public at-work a-name fields field-text field-hyp field-set item-text set-binders nothing operand current-name)
 		(prefix (only (backend baseline proof objects) F) backend/baseline/proof/objects:)
 		(prefix (only (backend baseline proof known) F) backend/baseline/proof/known:)
-		(prefix (only (backend baseline proof grows) F) backend/baseline/proof/grows:))
+		(prefix (only (backend baseline proof grows) F) backend/baseline/proof/grows:)
+		(prefix (only (backend baseline proof runs) F) backend/baseline/proof/runs:))
 	(export F may-low at-the-item fields-of from-of froms-of listed-set with-listed words-text words-items makes-text all-of several-way makes made-text with-item size-of names-of-items add-new sets-of hyps-of known-as known-at here elsewhere)
 	(begin
 		(define F (unit "backend/baseline/proof/several"))
 		(import-unit F backend/baseline/proof/objects:F)
 		(import-unit F backend/baseline/proof/known:F)
 		(import-unit F backend/baseline/proof/grows:F)
+		(import-unit F backend/baseline/proof/runs:F)
 		(define str string-append)
 		(define (on . steps) (apply pth (cons 'Lid steps)))
 		(define (n k) `(La1i ,(bkM-nat k)))
@@ -170,7 +172,8 @@
 		# PARAMS are those of the block, if there are others than the arena
 		(define (several-way name block through items pushed . params)
 			(define octets (size-of pushed))
-			(list name block (cons at-work (append items (list '(load A "top" (at Pv 0)) (list 'base 'Pv octets) (list 'apart 'A 0 "stack" 'Pv 0 octets)))) (if (null? params) '((at A 0)) (car params)) through
+			(define given (cons at-work (append items (list '(load A "top" (at Pv 0)) (list 'base 'Pv octets) (list 'apart 'A 0 "stack" 'Pv 0 octets)))))
+			(list name block (if (> (length pushed) 2) (cons '(grouped) given) given) (if (null? params) '((at A 0)) (car params)) through
 				(list 'spans '(A "top" "stack") (list 'Pv 0 octets))
 				(cons (list 'load 'A "top" (list 'at 'Pv octets))
 					(foldr append '() (zip (λ (i xs) (map (λ (w) (list 'load 'Pv (+ (* item i) (car w)) (cdr w))) (words-of xs))) (iota 0 1 (length pushed)) pushed)))
