@@ -69,7 +69,7 @@
 								(Lsyl (blr_rankIn xSetS hY hNn hXn) (iand (Lsyl (blr_firmRanked hM xSetS hY) ,firm)
 									(iand ,(fst there) (iand ,book ,(pth there 'anr 'anr)))))
 								,(snd stays))))
-						(Lsyl (!! eal m) (Lsyl (!! blr_goesAll m) anlr))))))))
+						(Lsyl (!! eal m) (Lsyl (!! blr_liftGoesAll m) anlr))))))))
 
 		# in the context ((for all names /\ (what was known /\ it goes on)) /\ the names)
 		(define F
@@ -81,5 +81,5 @@
 						(Lsyl (Lsyl anr (!! blr_rankOut n x hM hY)) ,(on 'anr 'anl 'anr 'anl 'anr 'anl))
 						(!! opsElim n (!! opsElim x (exp (Lsyl blr_liftOut (iand ,own-lift (iand
 							(iand ,(fst given) (iand (iand ,(fst coming) (iand ,says ,(pth coming 'anr 'anr))) ,(pth given 'anr 'anr)))
-							(Lsyl (!! blr_goesOf m) (!! iald m (Lsyl (!! blr_staysGoes m k z hM hY xSetS xSetS) (iand (iand ,given anr) ,(on 'anl 'anr 'anr))))))))))))))))))
+							(Lsyl (!! blr_liftGoesOf m) (!! iald m (Lsyl (!! blr_staysGoes m k z hM hY xSetS xSetS) (iand (iand ,given anr) ,(on 'anl 'anr 'anr))))))))))))))))))
 	))
