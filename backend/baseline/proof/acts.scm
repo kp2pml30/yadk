@@ -11,12 +11,14 @@
 		(only (backend baseline proof walk) add-theorem)
 		(only (backend baseline proof common) offset)
 		(only (backend baseline proof terms) str conj add-public)
-		(prefix (only (backend baseline proof means) sets-to const own free next num-is name-is set-of nat-set nothing item-of a-let a-num meant) m:)
-		(prefix (only (backend baseline proof means) F) backend/baseline/proof/means:))
+		(prefix (only (backend baseline proof means) sets-to const own free next num-is name-is set-of nat-set nothing item-of before before-set a-let a-num meant) m:)
+		(prefix (only (backend baseline proof means) F) backend/baseline/proof/means:)
+		(prefix (only (backend baseline proof outs) F) backend/baseline/proof/outs:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/acts"))
 		(import-unit F backend/baseline/proof/means:F)
+		(import-unit F backend/baseline/proof/outs:F)
 		(define (on . steps) (apply pth (cons 'Lid steps)))
 		(define same '(La1i mEqId))
 		(define eight (m:const 8))
@@ -35,13 +37,14 @@
 		(define (runs n s k t) (str "lz_runs U I T P (lz_sim U P Y C L) Y C L " n " " s " " k " (yod_term " t ")"))
 		(define (does n s r k) (str "blz_does Rr En " fixed " H D " n " " s " " r " " k " Re"))
 
-		# The op OP for the next name, of the type KIND, from the numbers NUMS and the NAMES of rank 1. STATE is the last of its items, over the rest; TERM, TERM-SET,
+		# The op OP for the next name, of the type KIND, from the numbers NUMS and the NAMES of rank 1, among which a list has another statement. STATE is the last of its items, over the rest; TERM, TERM-SET,
 		# TYPED and IS are the text of its term, that this is a set and a term, and what it is as YAIR. EXTRA is what else RUN needs, with the classes MORE
 		(define (act F name nums names extra more op kind state term term-set typed is run)
 			(define (called s) (string->symbol (str "blz_" name s)))
 			(define all (cons 'Nn nums))
+			(define given (append all more))
 			(define count (length all))
-			(define naming (str "(" (conj (map (λ (v) (str "sx_isNat " (symbol->string v))) all)) #" /\ " (conj (map (λ (x) (str "bls_isName " x)) names)) ")"))
+			(define naming (str "(" (conj (map (λ (v) (str "sx_isNat " (symbol->string v))) all)) #" /\ " (conj (map (λ (x) (if (pair? x) (car x) (str "bls_isName " x))) names)) ")"))
 			(define facts (str "(" naming #" /\ " extra ")"))
 			(define (numbers-at . steps) (parts (apply on (append steps '(anl))) count))
 			(define items-of (state '(hD hG hJn) (list 'anr 'hTn "Is" 'hIs) (numbers-at 'anl) (parts (on 'anl 'anr) (length names))))
@@ -50,15 +53,15 @@
 			(define then (runs "(ms (natv Nn))" (str "(yb_set S (natv Nn) " kind ")") "K" "Tn"))
 			(define whole (str "(yb_let (natv Nn) " op " K)"))
 			(define row-sets (append '(hK hD) (append (map hyp all) (cons 'hIs (map hyp more)))))
-			(let* ((F (add-theorem F (called "Shows") `((Rr En ,@all ,@shown class) ,@(map set-binder (append all shown)))
+			(let* ((F (add-theorem F (called "Shows") `((Rr En ,@given ,@shown class) ,@(map set-binder (append given shown)))
 						(str naming #" /\ " (shows "Is" "Tn") " -> " (shows items (term "Tn"))) (car items-of)))
-					(F (add-theorem F (called "Code") `((Rr En H Re ,@all D Is Tn G class) (bound a j u set) ,@(map set-binder (append all '(D Is Tn))))
+					(F (add-theorem F (called "Code") `((Rr En H Re ,@given D Is Tn G class) (bound a j u set) ,@(map set-binder (append given '(D Is Tn))))
 						(str naming #" /\ " (code-of "Is" "Tn") " -> " (code-of items (term "Tn")))
 						`(Lmpd (Lsyl (!! blz_codeOut a j u) anr) (!! opsElim a (!! opsElim j (!! opsElim u (exp
 							(Lsyl (blz_codeOf xSetS xSetS xSetS) (iand
-								(iand (Lsyl (,(called "Shows") ,@(map hyp all) hD hIs hTn xSetS xSetS) (iand ,(on 'anl 'anl) ,(on 'anr 'anl 'anl))) ,(on 'anr 'anl 'anr))
+								(iand (Lsyl (,(called "Shows") ,@(map hyp given) hD hIs hTn xSetS xSetS) (iand ,(on 'anl 'anl) ,(on 'anr 'anl 'anl))) ,(on 'anr 'anl 'anr))
 								,(on 'anr 'anr))))))))))
-					(F (add-theorem F (called "Each") `((,@fixed-classes S K P G ,@all Tn ,@more class) (hK "xSet K") ,@(map set-binder more))
+					(F (add-theorem F (called "Each") `((,@(if (any pair? names) '(Rr) '()) ,@fixed-classes S K P G ,@all Tn ,@more class) (hK "xSet K") ,@(map set-binder more))
 						(str "((" facts #" /\ sx_isOTerm Tn) /\ " program #") /\ (" program " -> " then ") -> " (runs "(natv Nn)" "S" whole (term "Tn")))
 						(let ((at (numbers-at 'anl 'anl 'anl 'anl)) (rules `(Lsyl blz_worldRules ,(on 'anl 'anr 'anl))))
 							`(mpbird (Lsyl blz_runsC ,(is at (on 'anl 'anl 'anr)))
@@ -68,7 +71,7 @@
 					(named `(Lmpd (Lsyl (!! blz_doesOut v g p) anr) (!! opsElim v (!! opsElim g (exp
 						(Lsyl (!! blz_doesOf p ,(term-set 'xSetS) xSetS) (iand
 							(iand ,(typed (numbers-at 'anl 'anl 'anl) (on 'anr 'anl 'anl))
-								(Lsyl (!! ,(called "Code") a j u ,@(map hyp all) hD hIs xSetS) (iand ,(on 'anl 'anl 'anl) ,(on 'anr 'anl 'anr))))
+								(Lsyl (!! ,(called "Code") a j u ,@(map hyp given) hD hIs xSetS) (iand ,(on 'anl 'anl 'anl) ,(on 'anr 'anl 'anr))))
 							(Lmpd ,(on 'anr 'anr) (Lsyl (!! alimd p (exp (exp (Lsyl (,(called "Each") hK ,@(map hyp more)) (iand (iand ,(on 'anl 'anl) anr) anlr)))))
 								(iand ,(on 'anl 'anl) ,(on 'anr 'anl 'anl))))))))))))))
 
@@ -144,4 +147,31 @@
 				(λ (at v) (car (constant-terms at v)))
 				(λ (at v) (cdr (constant-terms at v)))
 				(λ (follows n slot rest) `(Lsyl (lz_constRuns sxd_natvSet hK sxd_trSet sxd_natvSet hXv) (iand (iand ,follows (iand ,n ,slot)) ,rest)))))
+
+		# --`row-variable`: what the turns of `outwards` find for the variable `Vn` of the environment that is `In` frames around `Gn`
+		(define (out-shown z o y) (str "blz_shows Rr En (blz_is mz D (pr (blt_with (blt_put blc_op_outwards mz " z " " o " An " y " mz) In X) Is) Tg Jn)"))
+		(theorem F blz_varItemC ((Rr En D Z P O Q Y R An In X Is Tg Jn class))
+			(str #"Z = P /\ (O = Q /\ Y = R) -> (" (out-shown "Z" "O" "Y") " <-> " (out-shown "P" "Q" "R") ")") (proof (by congr)))
+		(define g-set '(ax_mp hGn s_lz_toSet))
+		(define F
+			(act F "variable" '(Gn In Vn)
+				(append (take free-names 2) (list "(lz_free (natv Gn))" (list "blz_outTurns Rr") (list "paLT (natv Vn) u10000000000")))
+				"yb_bits u40 (ms (natv Vn))" '(Xw) "(ll_var (natv Gn) (natv In) (natv Vn))" "yo_any"
+				(λ (known rest at name)
+					(let* ((x (x-of at name)) (y (y-of at name)) (g (m:free (m:own 'Gn (at 1)) (name 2))) (item (m:item-of "op-outwards" m:nothing x g (m:own 'Vn (at 3)) y m:nothing))
+							(e '("(natv In)" . sxd_natvSet)) (words '("Xw" . hXw)) (is (λ (v) (snd (m:num-is v)))) (named-nat (λ (v) (fst (m:name-is v)))))
+						(list
+							`(mpbid (Lsyl blz_varItemC (iand ,(is x) (iand ,(is g) ,(is y))))
+								(Lmpd (iand ,(at 2) ,(named-nat g))
+									(Lsyl (blz_outShows ,(car known) ,(list-ref rest 3) ,(cadr rest) ,(cadr known) ,(caddr known) hVn ,x-set ,y-set hIn ,g-set hXw)
+										(iand ,(name 3) (iand (iand ,(named-nat x) (iand ,(named-nat y) (iand ,(at 3) ,(name 4)))) ,(car rest))))))
+							#false (m:before item e words rest) (m:before-set item e words rest))))
+				(λ (t) (str "(s_lz_var In (s_lz_to Gn) Vn " x-text " " y-text " " t ")"))
+				(λ (t) (m:sets-to 's_lz_varSet 'hIn g-set 'hVn x-set y-set t))
+				(λ (at v) (mp* 's_lz_varTy (at 2) (nat-x (at 1)) (at 3) (nat-x (at 0)) (nat-y (at 0)) v))
+				(λ (at v) refl)
+				(λ (follows n wide rest)
+					(let ((at (parts (on 'anl 'anl 'anl 'anl 'anl) 4)))
+						`(Lsyl (lz_varRuns sxd_natvSet sxd_natvSet sxd_natvSet sxd_natvSet hK sxd_trSet) (iand (iand ,follows ,n)
+							(Lsyl (lz_writtenFinds hK) (iand (iand (iand (iand ,(at 2) ,(at 1)) (iand ,(at 3) ,(at 0))) ,(on 'anl 'anl 'anr)) (iand ,wide ,rest)))))))))
 	))

@@ -1,4 +1,5 @@
 import "means.mm0";
+import "outs.mm0";
 --| `row-is-false`: before items that do `K` with the answer as the next name, what it pushes compares the object's first 8 octets with the word of `#f` and then does `K`
 theorem blz_isFalseDoes (Rr En U I T A O W Y C L H S K Re D Nn Gn Is: class)
   (hK: $ xSet K $) (hD: $ xSet D $) (hNn: $ xSet Nn $) (hGn: $ xSet Gn $) (hIs: $ xSet Is $):
@@ -20,3 +21,13 @@ theorem blz_constantDoes (Rr En U I T A O W Y C L H S K Re D Nn Vn Is Xv: class)
       (pr (blt_with (blt_put blc_any_const u40 (ms (lz_free (natv Nn))) mz mz mz (natv Vn)) mz mz)
       (pr (blt_with (blt_put blc_op_get mz (lz_free (natv Nn)) u2 (ms (lz_free (natv Nn))) mz mz) mz mz) Is))
       (yb_let (natv Nn) (ll_const Xv) K) Re $;
+--| `row-variable`: the item of `outwards` with the variable `Vn` of the environment that is `In` frames around that of `Gn`, before items that do `K` with what it finds
+theorem blz_variableDoes (Rr En U I T A O W Y C L H S K Re D Nn Gn In Vn Is Xw: class)
+  (hK: $ xSet K $) (hD: $ xSet D $) (hNn: $ xSet Nn $) (hGn: $ xSet Gn $) (hIn: $ xSet In $) (hVn: $ xSet Vn $) (hIs: $ xSet Is $) (hXw: $ xSet Xw $):
+  $ (((sx_isNat Nn /\ (sx_isNat Gn /\ (sx_isNat In /\ sx_isNat Vn))) /\
+      (bls_isName (lz_free (natv Nn)) /\ (bls_isName (ms (lz_free (natv Nn))) /\ (bls_isName (lz_free (natv Gn)) /\
+        (blz_outTurns Rr /\ paLT (natv Vn) u10000000000))))) /\ yb_bits u40 (ms (natv Vn))) /\
+    blz_does Rr En U I T A O W Y C L H D (ms (natv Nn)) (yb_set S (natv Nn) yo_any) Is K Re ->
+    blz_does Rr En U I T A O W Y C L H D (natv Nn) S
+      (pr (blt_with (blt_put blc_op_outwards mz (lz_free (natv Nn)) (lz_free (natv Gn)) (natv Vn) (ms (lz_free (natv Nn))) mz) (natv In) Xw) Is)
+      (yb_let (natv Nn) (ll_var (natv Gn) (natv In) (natv Vn)) K) Re $;
