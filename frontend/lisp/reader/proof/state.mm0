@@ -18,7 +18,7 @@ def lrn_given (M B Q O X E D K: class): wff = $ lrn_joined M B Q O X K /\ (lrn_i
 def lrn_linked (M N B O L E: class) (.z: set): wff = $ (lrn_kept M N B mz O O /\ lrn_stays M N B O u2) /\
   (((~ lrn_slot M B O mz (Tb1 (Tb1 u1)) -> lrn_stays M N B O mz) /\ (lrn_slot M B O mz (Tb1 (Tb1 u1)) -> lrn_slot N B O mz u4)) /\
     (((L = mz -> lrn_slot N B O u1 (lrn_at B E)) /\ (~ L = mz -> lrn_stays M N B O u1)) /\
-      A. z (L = lrn_at B z -> lrn_kept M N B (ms O) E z /\ lrn_slot N B z u2 (lrn_at B E)))) $;
+      A. z (pNat z /\ L = lrn_at B z -> lrn_kept M N B (ms O) E z /\ lrn_slot N B z u2 (lrn_at B E)))) $;
 --| A node is linked to a list, which has no datum behind a dot yet
 theorem lrn_joins (M N B Q R K: class) (o l e: set): $ (((pNat B /\ ~ B = mz) /\ lrn_less Q R) /\ lrn_top M B Q o l e K) /\
   (lrn_linked M N B o l e /\ ~ lrn_slot M B o mz u4) -> lrn_joined N B R o e K $;
