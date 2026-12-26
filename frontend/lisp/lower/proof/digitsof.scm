@@ -66,12 +66,12 @@
 		(theorem F lzSucSame ((A B class)) #"(pNat A /\ pNat B) /\ ms A = ms B -> A = B" (proof (by lia :cert ((0 1)))))
 		(theorem F lzPairParts ((n x k z set)) #"pr n x = pr k z -> n = k /\ x = z" (proof (by decide)))
 		(theorem F lzPairPartsC ((N X K Z class) (n x k z set)) #"(n = N /\ x = X) /\ (k = K /\ z = Z) -> ((pr n x = pr k z -> n = k /\ x = z) <-> (pr N X = pr K Z -> N = K /\ X = Z))" (proof (by congr)))
-		(theorem F lzPairNatAt ((N X K Z class) (bound n x k z set)) #"((pNat N /\ pNat X) /\ (pNat K /\ pNat Z)) /\ pr N X = pr K Z -> N = K /\ X = Z"
+		(theorem F lzDigitPairAt ((N X K Z class) (bound n x k z set)) #"((pNat N /\ pNat X) /\ (pNat K /\ pNat Z)) /\ pr N X = pr K Z -> N = K /\ X = Z"
 			`(!! opsUse n ,(set-of (pth 'anl 'anl 'anl)) (!! opsUse x ,(set-of (pth (up 1) 'anl 'anl 'anr)) (!! opsUse k ,(set-of (pth (up 2) 'anl 'anr 'anl)) (!! opsUse z ,(set-of (pth (up 3) 'anl 'anr 'anr))
 				(Lmpd ,(pth (up 4) 'anr) (mpbid (Lsyl lzPairPartsC (iand (iand ,(at 4 1) ,(at 4 2)) (iand ,(at 4 3) ,(at 4 4)))) (La1i lzPairParts))))))))
-		(theorem F lzPairNat ((N X K Z class)) #"((pNat N /\ pNat X) /\ (pNat K /\ pNat Z)) /\ pr N X = pr K Z -> N = K /\ X = Z" (named '(!! lzPairNatAt q1 q2 q3 q4)))
+		(theorem F lzDigitPair ((N X K Z class)) #"((pNat N /\ pNat X) /\ (pNat K /\ pNat Z)) /\ pr N X = pr K Z -> N = K /\ X = Z" (named '(!! lzDigitPairAt q1 q2 q3 q4)))
 		(theorem F lzPairMore ((N X K Z class) (w set)) #"((pNat N /\ pNat X) /\ (pNat K /\ pNat Z)) /\ (w = pr (ms N) X /\ w = pr (ms K) Z) -> N = K /\ X = Z"
-			(note `(Lsyl lzPairNat (iand (iand (iand (Lsyl pSuccNat ,(pth 'anl 'anl 'anl)) ,(pth 'anl 'anl 'anr)) (iand (Lsyl pSuccNat ,(pth 'anl 'anr 'anl)) ,(pth 'anl 'anr 'anr))) (mEqTrd ,(sym (pth 'anr 'anl)) ,(pth 'anr 'anr))))
+			(note `(Lsyl lzDigitPair (iand (iand (iand (Lsyl pSuccNat ,(pth 'anl 'anl 'anl)) ,(pth 'anl 'anl 'anr)) (iand (Lsyl pSuccNat ,(pth 'anl 'anr 'anl)) ,(pth 'anl 'anr 'anr))) (mEqTrd ,(sym (pth 'anr 'anl)) ,(pth 'anr 'anr))))
 				`(iand (Lsyl lzSucSame (iand (iand ,(pth (up 1) 'anl 'anl 'anl) ,(pth (up 1) 'anl 'anr 'anl)) ,(fst 'anr))) ,(snd 'anr))))
 		(theorem F lzDigitsNone ((D class) (bound z n v set)) "lz_digits D mz mz"
 			`(ax_mp tru (iand (iand ,(nat 0) ,(nat 0)) (Lsyl (!! lzSomeFold z n v)

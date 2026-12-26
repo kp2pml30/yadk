@@ -10,26 +10,23 @@
 		(only (frontend lisp lower proof makes) body-of)
 		(only (frontend lisp lower proof answers) run-to BIT)
 		(frontend lisp lower proof lets)
+		(only (frontend lisp lower proof sumset) sums-in bits-by)
 		(prefix (only (frontend lisp lower proof same) F) frontend/lisp/lower/proof/same:)
 		(prefix (only (frontend lisp lower proof rests) F) frontend/lisp/lower/proof/rests:)
-		(prefix (only (frontend lisp lower proof shifts) F) frontend/lisp/lower/proof/shifts:))
+		(prefix (only (frontend lisp lower proof shifts) F) frontend/lisp/lower/proof/shifts:)
+		(prefix (only (frontend lisp lower proof sumset) F) frontend/lisp/lower/proof/sumset:))
 	(export F some-primitive)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/arith"))
 		(import-unit F frontend/lisp/lower/proof/same:F)
 		(import-unit F frontend/lisp/lower/proof/rests:F)
 		(import-unit F frontend/lisp/lower/proof/shifts:F)
+		(import-unit F frontend/lisp/lower/proof/sumset:F)
 		(define V 'xSetS)
 		(define half (expt 2 29))
 
 		# -- The results
 
-		(def F lz_sums ((I A B class) (dummy v set)) class #"{v | lp_arith I A B v \/ lp_bits I A B v}")
-		(theorem F lzArithC ((I J A B V X class)) #"I = J /\ V = X -> (lp_arith I A B V <-> lp_arith J A B X)" (proof (by congr)))
-		(theorem F lzBitsC ((I J A B V X class)) #"I = J /\ V = X -> (lp_bits I A B V <-> lp_bits J A B X)" (proof (by congr)))
-		(theorem F lzSumOf ((I A B V X class)) #"V = X -> (lp_arith I A B V \/ lp_bits I A B V <-> lp_arith I A B X \/ lp_bits I A B X)" (proof (by congr)))
-		(theorem F lzSumsI ((I A B X class) (h #"xSet X")) #"lp_arith I A B X \/ lp_bits I A B X -> X e. lz_sums I A B" (named '(!! sx_abI q1 q2 lzSumOf h)))
-		(theorem F lzSumsE ((I A B X class)) #"X e. lz_sums I A B -> lp_arith I A B X \/ lp_bits I A B X" (named '(!! sx_abE q1 q2 lzSumOf)))
 		(theorem F lzSumInts ((I A B set) (bound v set)) #"~ (lp_isInt A /\ lp_isInt B) -> ~ E. v v e. lz_sums I A B"
 			'(con3 (!! eex v (syl (eori lz_arithInts (syl anl lp_bitsInts)) lzSumsE))))
 		# no V for i, by the proofs that each table has none
@@ -50,7 +47,6 @@
 			(no-sum `(sylc absurd (Lsyl lzShiftPast ,(pth (up 2) 'anl)) (Lsyl anr (Lsyl lzArithRange anr))) `(Lsyl lzSignCount (iand ,(up 2) anr))))
 
 		(define (given-sums facts) (given "(lz_sums i A B)" facts))
-		(define (sums-in hv row) `(Lsyl (lzSumsI ,hv) ,row))
 
 		# the names 1, 2 .. of a block with the types and values ROWS, how a proof looks them up, and their proofs
 		(define (frame-text rows)
@@ -253,7 +249,6 @@
 		(define nat-i (fact 'anr 'anl))
 		# the row RULE of the primitive that depth E says I to be, at depth D
 		(define (row-of rule d e case) `(orld (mpbird (Lsyl lzArithC (iand ,(at d e) ,refl)) (Lsyl ,rule (iand ,((fact 'anl 'anl) d) ,case)))))
-		(define (bits-by is row) `(orrd (mpbird (Lsyl lzBitsC (iand ,is ,refl)) ,row)))
 		(define (bits-row d e row) (bits-by (at d e) row))
 		(define two-nats "(pNat X /\\ pNat Y) /\\ ")
 		(theorem F lzSumWide ((X Y class)) (str two-nats "(paLT X u40000000 /\\ paLT Y u40000000) -> paLT (pAdd X Y) word_mod64") (proof (by lia :cert ((1 1) (0 1)))))

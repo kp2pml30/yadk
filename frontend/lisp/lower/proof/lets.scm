@@ -168,7 +168,8 @@
 					(all-of '(g) `(Lsyl (!! ,@thm hK hZ hE hS) (iand (iand ,(ready d) (iand ,(state d) ,fact)) ,(at (λ (n) (cadr (assq n env2))))))))))
 		(define (known h) (cons ANY `(La1i ,h)))
 		(define (once d) `(Lsyl anl (Lsyl anl (Lsyl lzWorldE ,(fst (state d))))))
-		# the word of a value: its object is on SIDE of the facts, its half and last bit come at depth E, and depth Z says whether the bit is 0
+		# the word of a value: its object is on SIDE of the facts, its half and last bit come at depth E, and depth Z says whether the bit is 0.
+		# The integer is small where LOW says that the word is below 2^31, and wide where OVER says that it isn't
 		(define (operand-of side e z)
 			(let*
 				((object (fact 'anl side)) (nat-v (λ (d) `(Lsyl lz_wordNat ,(snd (object d))))) (fin-q (λ (d) (pth (at d e) 'anl 'anl))) (fin-r (λ (d) (pth (at d e) 'anl 'anr)))
@@ -178,8 +179,9 @@
 				(list nat-v nat-q nat-r (λ (d) (snd (is d))) rem
 					(λ (d) `(Lsyl lz_cutDiv (iand (iand ,((lit 2) d) (iand ,(nat-q d) ,(fin-r d))) ,(is d))))
 					(λ (d) `(mpbid (noteqd ,(int d)) ,(zero d)))
-					(λ (d) `(Lsyl lz_wordNumber (iand ,(known d) (mpbid ,(int d) ,(zero d)))))
-					(λ (d) `(Lsyl lzHalfEven (iand ,(nat-q d) (iand ,(fst (is d)) ,(zero d))))))))
+					(λ (d low) `(Lsyl lz_wordNumber (iand ,(known d) (iand (mpbid ,(int d) ,(zero d)) ,low))))
+					(λ (d) `(Lsyl lzHalfEven (iand ,(nat-q d) (iand ,(fst (is d)) ,(zero d)))))
+					(λ (d over) `(Lsyl lz_wordWide (iand ,(known d) (iand (mpbid ,(int d) ,(zero d)) ,over)))))))
 		(define (part-of w) (λ (n) (list-ref w n)))
 		(define (halved w d q r) `(Lsyl (!! lz_cutSome ,q ,r) (iand ,((car w) d) (La1i (iani ,(bkM-nat 2) ,(bkM-lt 0 2))))))
 		(define WORD (cons BV64 '(La1i xSetS)))

@@ -60,19 +60,19 @@
 
 		(define kept-text #"A. j A. b (~ paLT j I /\ lz_digitAt E j b -> lz_digitAt D j b)")
 		(def F lz_digitsFrom ((E D I class) (dummy j b set)) wff kept-text)
-		(theorem F lzFromE ((E D I class) (bound j b set)) (str "lz_digitsFrom E D I -> " kept-text) 'Lid)
-		(theorem F lzFromI ((E D I class) (bound j b set)) (str kept-text " -> lz_digitsFrom E D I") 'Lid)
+		(theorem F lzTurnFromE ((E D I class) (bound j b set)) (str "lz_digitsFrom E D I -> " kept-text) 'Lid)
+		(theorem F lzTurnFromI ((E D I class) (bound j b set)) (str kept-text " -> lz_digitsFrom E D I") 'Lid)
 		(theorem F lzFromOneC ((E D I J B class) (j b set)) #"j = J /\ b = B -> ((~ paLT j I /\ lz_digitAt E j b -> lz_digitAt D j b) <-> (~ paLT J I /\ lz_digitAt E J B -> lz_digitAt D J B))" (proof (by congr)))
 		(theorem F lzFromC ((E D I J class)) "I = J -> (lz_digitsFrom E D I <-> lz_digitsFrom E D J)" (proof (by congr)))
 		(define (digit-sets p) `(iand (Lsyl abpD_natSet ,(pth p 'anl 'anl)) (Lsyl abpD_natSet ,(pth p 'anl 'anr 'anl))))
 		(theorem F lzFromAt ((E D I J B class) (bound j b set)) #"lz_digitsFrom E D I /\ (~ paLT J I /\ lz_digitAt E J B) -> lz_digitAt D J B"
 			(let ((sets (digit-sets (pth 'anr 'anr))))
-				`(Lmpd anr (!! opsUse j ,(cadr sets) (!! opsUse b (Lsyl ,(caddr sets) anl) (mpbid (Lsyl lzFromOneC (iand anlr anr)) (Lsyl (!! eal b) (Lsyl (!! eal j) (Lsyl (!! lzFromE j b) ,(fst (up 2)))))))))))
-		(theorem F lzFromSelf ((E class) (bound j b set)) "lz_digitsFrom E E mz" `(ax_mp tru (Lsyl (!! lzFromI j b) (!! iald j (!! iald b (La1i anr))))))
+				`(Lmpd anr (!! opsUse j ,(cadr sets) (!! opsUse b (Lsyl ,(caddr sets) anl) (mpbid (Lsyl lzFromOneC (iand anlr anr)) (Lsyl (!! eal b) (Lsyl (!! eal j) (Lsyl (!! lzTurnFromE j b) ,(fst (up 2)))))))))))
+		(theorem F lzFromSelf ((E class) (bound j b set)) "lz_digitsFrom E E mz" `(ax_mp tru (Lsyl (!! lzTurnFromI j b) (!! iald j (!! iald b (La1i anr))))))
 		(theorem F lzPastNext ((J I class)) #"(pNat J /\ pNat I) /\ ~ paLT J (ms I) -> ~ paLT J I" (proof (by lia :cert ((0 1)))))
 		(theorem F lzPastNot ((J I class)) #"pNat I /\ ~ paLT J (ms I) -> ~ J = I" '(mtd anr (exp (mpbird (Lsyl word_ltCongL anr) (Lsyl ordLtSuccSelf (Lsyl anl anl))))))
 		(theorem F lzFromNext ((E D G I class) (bound j b j1 b1 set)) #"(pNat I /\ lz_digitsFrom E D I) /\ lz_digitsBut D G I -> lz_digitsFrom E G (ms I)"
-			`(Lsyl (!! lzFromI j b) (!! iald j (!! iald b (exp
+			`(Lsyl (!! lzTurnFromI j b) (!! iald j (!! iald b (exp
 				(Lsyl lz_digitButAt (iand ,(snd (up 1)) (iand (Lsyl lzPastNot (iand ,(pth (up 1) 'anl 'anl) ,(fst 'anr)))
 					(Lsyl (!! lzFromAt j1 b1) (iand ,(pth (up 1) 'anl 'anr) (iand (Lsyl lzPastNext (iand (iand ,(pth 'anr 'anr 'anl 'anl) ,(pth (up 1) 'anl 'anl)) ,(fst 'anr))) ,(snd 'anr))))))))))))
 

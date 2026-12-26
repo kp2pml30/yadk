@@ -51,7 +51,7 @@
 		(define none-set `(ax_mp (iani ,(bkM-nat 0) (xSetP ,(num 1) ,(num 0))) skv_repSet))
 		(define sized (str "E. q (skv_obj G o mz q " none #" D /\ bytes_seq D q)"))
 		(def F lz_onlyOctets ((G D class) (o set) (dummy q set)) wff sized)
-		(theorem F lzOnlyE ((G D class) (o set) (bound q set)) (str "lz_onlyOctets G D o -> " sized) 'Lid)
+		(theorem F lzOnlyOctetsE ((G D class) (o set) (bound q set)) (str "lz_onlyOctets G D o -> " sized) 'Lid)
 		(theorem F lzOnlyI ((G D class) (o set) (bound q set)) (str sized " -> lz_onlyOctets G D o") 'Lid)
 		(define store #"((lz_storeOnce H /\ lz_storeOk H) /\ (lz_newIn H G o /\ pNat o))")
 		(def F lz_counting ((H G N D class) (o set)) wff (str store #" /\ (lz_onlyOctets G D o /\ lz_roomFor D N)"))
@@ -68,7 +68,7 @@
 						(Lsyl (!! lzOnlyAt q) (iand ,nat-q (iand (Lsyl skv_made (iand ,makes (iand ,some (iand ,nat0 ,nat-q)))) (Lsyl lzRepOctets ,nat-q))))
 						(Lsyl lz_digitsNew anr))))))
 		(theorem F lzCountingStore ((H G N D class) (o set) (bound q set)) #"lz_counting H G N D o -> (lz_storeOnce G /\ lz_storeOk G) /\ lz_grows H G"
-			(uses '(q) `(Lsyl (!! lzOnlyE q) ,(pth 'anr 'anl))
+			(uses '(q) `(Lsyl (!! lzOnlyOctetsE q) ,(pth 'anr 'anl))
 				`(iand (Lsyl lz_newStore (iand (Lsyl anl anl) (iand ,(fst 'anr) (Lsyl lzZeroSlots ,(snd 'anr))))) (Lsyl lzGrowsNew ,(pth (up 1) 'anl 'anr 'anl)))))
 		(theorem F pub lz_countingStore ((H G N D class) (o set)) #"lz_counting H G N D o -> (lz_storeOnce G /\ lz_storeOk G) /\ lz_grows H G" (named '(!! lzCountingStore q)))
 		(theorem F pub lz_countingLess ((H G N M D class) (o set)) #"lz_counting H G N D o /\ (pNat M /\ ~ paLT N M) -> lz_counting H G M D o"
@@ -79,7 +79,7 @@
 			`(Lsyl (!! lzHasOctetsI p r b s) ,(put-as 'p V (put-as 'r (num 0) (put-as 'b V (put-as 's none-set
 				`(mpbird (Lsyl lzHasOctetsC (iand (iand ,(at 4 1) ,(at 4 2)) (iand ,(at 4 3) ,(at 4 4)))) (iand ,refl ,(up 4)))))))))
 		(theorem F lzCountingOctets ((H G N D class) (o set) (bound q p r b s set)) "lz_counting H G N D o -> lz_hasOctets G (yo_ofObj o) D"
-			(uses '(q) `(Lsyl (!! lzOnlyE q) ,(pth 'anr 'anl)) `(Lsyl (!! lzOwnOctets p r b s) (Lsyl skv_val (Lsyl anr ,(fst 'anr))))))
+			(uses '(q) `(Lsyl (!! lzOnlyOctetsE q) ,(pth 'anr 'anl)) `(Lsyl (!! lzOwnOctets p r b s) (Lsyl skv_val (Lsyl anr ,(fst 'anr))))))
 		(theorem F pub lz_countingOctets ((H G N D class) (o set)) "lz_counting H G N D o -> lz_hasOctets G (yo_ofObj o) D" (named '(!! lzCountingOctets q1 q2 q3 q4 q5)))
 
 		# -- Its stores
@@ -107,7 +107,7 @@
 		# the write to the place with the set AT-SET of the word with the set W-SET: it FITS, then PUT says of the octets that there is room and
 		# more, and SEQ that they are as many
 		(define (write at-set w-set fits put seq)
-			(uses '(q) `(Lsyl (!! lzOnlyE q) ,(pth counting 'anr 'anl))
+			(uses '(q) `(Lsyl (!! lzOnlyOctetsE q) ,(pth counting 'anr 'anl))
 				(map-ex '(e) `(Lsyl ,fits anl)
 					(note `(Lsyl ,put (iand ,(up 2) anr))
 						(map-ex '(i)
