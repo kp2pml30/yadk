@@ -31,9 +31,14 @@
 				#"(abl_regsOk Sr /\ natv (list_len (sx_arg2 Sr)) = Tb0 (Tb0 (Tb1 u1)))"))
 		(define (hole i) (str #"(pNat h /\ ~ paLT " i #" (pAdd h u4)) /\ A. p A. u (pr p u e. K -> ~ paLT h (pAdd p u4) \/ ~ paLT p (pAdd h u4))"))
 		(def F blr_holes ((H K I class) (dummy h p u set)) wff (str "A. h (h ec. H -> " (hole "I") ")"))
+		(def F blr_linked ((J Vf A O Ad class) (dummy w set)) wff
+			(str #"E. w ((mem_raw_loadRel J (pAdd A blf_blocks) u8 (pAdd A blc_size_arena) /\ mem_raw_loadRel J (pAdd A blf_bias) u8 w) /\ paRem (pAdd O w) (pow2 u40) Ad) /\ "
+				#"(~ paLT u80000000 (x_len Vf) /\ paLT (pAdd Ad (x_len Vf)) u100000000)"))
+		(def F blr_rest ((J V Vf M A B O I H Ls Ad Nb K class)) wff
+			(str #"((blt_owed V Vf Ls Ad K I /\ blr_holes H K I) /\ blr_linked J Vf A O Ad) /\ "
+				#"((pNat Nb /\ ~ paLT B (pAdd (pAdd A blc_size_arena) (pMul u8 Nb))) /\ blt_table M A Nb V Ls Ad K)"))
 		(def F blr_all ((J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K class)) wff
-			(str #"blr_state J V M A B C O S G I Q H Sr D W Z F Rg Hw Ls /\ ((blt_owed V Vf Ls Ad K I /\ blr_holes H K I) /\ "
-				#"((pNat Nb /\ ~ paLT B (pAdd (pAdd A blc_size_arena) (pMul u8 Nb))) /\ blt_table M A Nb V Ls Ad K))"))
+			#"blr_state J V M A B C O S G I Q H Sr D W Z F Rg Hw Ls /\ blr_rest J V Vf M A B O I H Ls Ad Nb K")
 		(define all "J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K")
 		(define core (on 'anl 'anl 'anl 'anl))
 		(define more (on 'anl 'anl 'anl 'anr))

@@ -6,10 +6,15 @@ def blr_state (J V M A B C O S G I Q H Sr D W Z F Rg Hw Ls: class): wff = $ (bls
 --| The holes `H`, the distances of the open branches, are before `I` and have no octet in common with the places `K` that wait for a block
 def blr_holes (H K I: class) (.h .p .u: set): wff =
   $ A. h (h ec. H -> (pNat h /\ ~ paLT I (pAdd h u4)) /\ A. p A. u (pr p u e. K -> ~ paLT h (pAdd p u4) \/ ~ paLT p (pAdd h u4))) $;
---| That, and what waits for the address of one of the `Nb` blocks, `K`: `V` is the ELF `Vf` but for these. `Ad` is the address of octet 0
+--| `compile` has set the start of the words of the blocks and the distance from the output `O` to the address `Ad` of octet 0, and the ELF `Vf` is not too long
+def blr_linked (J Vf A O Ad: class) (.w: set): wff =
+  $ E. w ((mem_raw_loadRel J (pAdd A blf_blocks) u8 (pAdd A blc_size_arena) /\ mem_raw_loadRel J (pAdd A blf_bias) u8 w) /\ paRem (pAdd O w) (pow2 u40) Ad) /\
+    (~ paLT u80000000 (x_len Vf) /\ paLT (pAdd Ad (x_len Vf)) u100000000) $;
+--| All that, and what waits for the address of one of the `Nb` blocks, `K`: `V` is the ELF `Vf` but for these
+def blr_rest (J V Vf M A B O I H Ls Ad Nb K: class): wff = $ ((blt_owed V Vf Ls Ad K I /\ blr_holes H K I) /\ blr_linked J Vf A O Ad) /\
+  ((pNat Nb /\ ~ paLT B (pAdd (pAdd A blc_size_arena) (pMul u8 Nb))) /\ blt_table M A Nb V Ls Ad K) $;
 def blr_all (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K: class): wff =
-  $ blr_state J V M A B C O S G I Q H Sr D W Z F Rg Hw Ls /\ ((blt_owed V Vf Ls Ad K I /\ blr_holes H K I) /\
-    ((pNat Nb /\ ~ paLT B (pAdd (pAdd A blc_size_arena) (pMul u8 Nb))) /\ blt_table M A Nb V Ls Ad K)) $;
+  $ blr_state J V M A B C O S G I Q H Sr D W Z F Rg Hw Ls /\ blr_rest J V Vf M A B O I H Ls Ad Nb K $;
 theorem blr_allHeld (J V Vf M N A B C O S Sx G I Q H Sr D W Z F Rg Hw Ls Ad Nb K: class) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $)
   (hZ: $ xSet Z $): $ blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K /\ (blm_far Sx (blr_held A S) /\ blm_same Sx M N) ->
     blr_all J V Vf N A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K $;
