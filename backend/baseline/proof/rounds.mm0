@@ -1,4 +1,7 @@
-import "passes.mm0";
+import "fill-pass.mm0";
+import "load-pass.mm0";
+import "outwards-pass.mm0";
+import "words-pass.mm0";
 import "calms.mm0";
 --| `row-fill` for all that the loop knows: with a word left the pair of a turn of `blz_fillTurns`, without one that of its end
 theorem blz_fillRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo X Is Y Un Rn P L R N Kn Wv Dv Vv: class) (b: set)

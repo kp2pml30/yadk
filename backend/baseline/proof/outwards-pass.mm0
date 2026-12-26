@@ -1,0 +1,22 @@
+import "passes.mm0";
+--| `row-outwards` with a frame left: the environment around `Ov` to `Zv`, and the rest from there; at the end the variable `Cv` of `Ov`
+theorem blr_outwardsTurn (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Ev Eh Lo X Is Y Un Rn P L R N Kn Zv Ov Cv Xv: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hKn: $ xSet Kn $) (hZv: $ xSet Zv $) (hOv: $ xSet Ov $) (hCv: $ xSet Cv $) (hXv: $ xSet Xv $):
+  $ (pNat Kn /\ ((pNat Zv /\ paLT Zv u1000) /\ ((pNat Ov /\ paLT Ov u1000) /\ ((pNat Cv /\ paLT Cv u10000000000) /\ (pNat Xv /\ paLT Xv u1000))))) /\
+      (blr_quiet A B C S Nb Ev Eh Lo /\ blr_recounts Lo Un (pr (blt_with (blt_put blc_op_outwards mz Zv Ov Cv Xv mz) (ms Kn) X) Is)
+        (pr (blt_with (blt_put blc_any_const u40 Xv mz mz mz mz) mz mz) (pr (blt_with (blt_put blc_op_get mz Zv Ov Xv mz mz) mz mz)
+        (pr (blt_with (blt_put blc_op_outwards mz Zv Zv Cv Xv mz) Kn (blt_later X)) Is)))) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) Ev Eh Lo (blt_put blc_op_outwards mz Zv Ov Cv Xv mz) (ms Kn) X Is Y Un
+      (pr (blt_with (blt_put blc_any_const u40 Xv mz mz mz mz) mz mz) (pr (blt_with (blt_put blc_op_get mz Zv Ov Xv mz mz) mz mz)
+      (pr (blt_with (blt_put blc_op_outwards mz Zv Zv Cv Xv mz) Kn (blt_later X)) Is))) Y Rn
+      (Tb0 (Tb0 (Tb0 (Tb1 u8)))) mz bln_row_outwards P L R N b $;
+theorem blr_outwardsDone (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Ev Eh Lo X Is Y Un Rn P L R N Zv Ov Cv Xv: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hZv: $ xSet Zv $) (hOv: $ xSet Ov $) (hCv: $ xSet Cv $) (hXv: $ xSet Xv $):
+  $ ((pNat Zv /\ paLT Zv u1000) /\ ((pNat Ov /\ paLT Ov u1000) /\ ((pNat Cv /\ paLT Cv u10000000000) /\ (pNat Xv /\ paLT Xv u1000)))) /\
+      (blr_quiet A B C S Nb Ev Eh Lo /\ blr_recounts Lo Un (pr (blt_with (blt_put blc_op_outwards mz Zv Ov Cv Xv mz) mz X) Is)
+        (pr (blt_with (blt_put blc_any_const u40 Xv mz mz mz (pAdd u1 Cv)) mz mz) (pr (blt_with (blt_put blc_op_get mz Zv Ov Xv mz mz) mz mz) Is))) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) Ev Eh Lo (blt_put blc_op_outwards mz Zv Ov Cv Xv mz) mz X Is Y Un
+      (pr (blt_with (blt_put blc_any_const u40 Xv mz mz mz (pAdd u1 Cv)) mz mz) (pr (blt_with (blt_put blc_op_get mz Zv Ov Xv mz mz) mz mz) Is)) Y Rn
+      (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u2))))) mz bln_row_outwards P L R N b $;

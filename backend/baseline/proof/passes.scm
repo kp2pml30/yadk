@@ -1,4 +1,4 @@
-# The rows of the parts of a block that work through a list: 1 turn of each takes the first word off and pushes the row again, from its way to `blr_lift`
+# What the rows of the parts of a block that work through a list share: 1 turn of each takes the first word off and pushes the row again, from its way to `blr_lift`
 (define-library (backend baseline proof passes)
 	(import (owl toplevel)
 		(core file)
@@ -17,7 +17,7 @@
 		(prefix (only (backend baseline proof several) F) backend/baseline/proof/several:)
 		(prefix (only (backend baseline proof zeros) F) backend/baseline/proof/zeros:)
 		(prefix (only (backend baseline proof laters) F) backend/baseline/proof/laters:))
-	(export F)
+	(export F pass num-of plus)
 	(begin
 		(define F (unit "backend/baseline/proof/passes"))
 		(import-unit F backend/baseline/proof/several:F)
@@ -305,17 +305,4 @@
 
 		(define (num-of x i) (list "any-const" 64 x 0 0 0 i))
 		(define plus (λ (k v) (list 'lin k (list 1 v))))
-		(define F (pass F 'blr_fillTurn "row-fill" "op-fill" #true '(0 0 0 Dv Vv) '((Dv . name) (Vv . number)) 'name '("row-fill+116")
-			(list (list "op-fill" 0 0 0 0 'Dv (plus 1 'Vv)) (list "op-set" 0 0 1 'Dv (plus 3 'Wv) 0) (num-of 'Dv 'Vv))))
-		(define F (pass F 'blr_fillDone "row-fill" "op-fill" #false '(0 0 0 Dv Vv) '((Dv . name) (Vv . number)) #false '() '()))
-		(define F (pass F 'blr_loadTurn "row-load-names" "op-load-names" #true '(0 0 0 Dv Vv) '((Dv . name) (Vv . number)) #false '()
-			(list (list "op-load-names" 0 0 0 0 'Dv (plus 1 'Vv)) (list "op-get" 0 (plus 3 'Vv) 1 'Dv 0 0) (num-of 'Dv 'Vv))))
-		(define F (pass F 'blr_loadDone "row-load-names" "op-load-names" #false '(0 0 0 Dv Vv) '((Dv . name) (Vv . number)) #false '() '()))
-		(define F (pass F 'blr_outwardsTurn "row-outwards" "op-outwards" #true '(Zv Ov Cv Xv 0) '((Zv . name) (Ov . name) (Cv . number) (Xv . name)) #false '()
-			(list '("op-outwards" 0 Zv Zv Cv Xv 0) '("op-get" 0 Zv Ov Xv 0 0) (num-of 'Xv 0))))
-		(define F (pass F 'blr_outwardsDone "row-outwards" "op-outwards" #false '(Zv Ov Cv Xv 0) '((Zv . name) (Ov . name) (Cv . number) (Xv . name)) #false '()
-			(list '("op-get" 0 Zv Ov Xv 0 0) (num-of 'Xv (plus 1 'Cv)))))
-		(define F (pass F 'blr_wordsTurn "row-put-words" "op-put-words" #true '(0 0 0 0 Vv) '((Vv . number)) 'word '("row-put-words+117")
-			(list (list "op-put-words" 0 0 0 0 0 (plus 8 'Vv)) '("op-put-octets" 8 0 1 3 4 0) (num-of 4 'Wv) (num-of 3 'Vv))))
-		(define F (pass F 'blr_wordsDone "row-put-words" "op-put-words" #false '(0 0 0 0 Vv) '((Vv . number)) #false '() '()))
 	))

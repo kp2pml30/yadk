@@ -1,0 +1,20 @@
+import "passes.mm0";
+--| `row-put-words` with a word left: it goes to the octets of the block from `Vv` on, before the rest
+theorem blr_wordsTurn (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Ev Eh Lo X Is Y Un Rn P L R N Kn Wv Vv: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hKn: $ xSet Kn $) (hWv: $ xSet Wv $) (hVv: $ xSet Vv $):
+  $ (pNat Kn /\ (pr mz Wv e. X /\ (yb_bits u40 Wv /\ (pNat Vv /\ paLT Vv u10000000000)))) /\
+      (blr_quiet A B C S Nb Ev Eh Lo /\ blr_recounts Lo Un (pr (blt_with (blt_put blc_op_put_words mz mz mz mz mz Vv) (ms Kn) X) Is)
+        (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz Vv) mz mz) (pr (blt_with (blt_put blc_any_const u40 u4 mz mz mz Wv) mz mz)
+        (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (Tb1 u1) u4 mz) mz mz) (pr (blt_with (blt_put blc_op_put_words mz mz mz mz mz (pAdd u8 Vv)) Kn (blt_later X)) Is))))) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) Ev Eh Lo (blt_put blc_op_put_words mz mz mz mz mz Vv) (ms Kn) X Is Y Un
+      (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz Vv) mz mz) (pr (blt_with (blt_put blc_any_const u40 u4 mz mz mz Wv) mz mz)
+      (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (Tb1 u1) u4 mz) mz mz) (pr (blt_with (blt_put blc_op_put_words mz mz mz mz mz (pAdd u8 Vv)) Kn (blt_later X)) Is)))) Y Rn
+      (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u2)))))) mz bln_row_put_words P L R N b $;
+theorem blr_wordsDone (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Ev Eh Lo X Is Y Un Rn P L R N Vv: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hVv: $ xSet Vv $):
+  $ (pNat Vv /\ paLT Vv u10000000000) /\
+      (blr_quiet A B C S Nb Ev Eh Lo /\ blr_recounts Lo Un (pr (blt_with (blt_put blc_op_put_words mz mz mz mz mz Vv) mz X) Is) Is) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) Ev Eh Lo (blt_put blc_op_put_words mz mz mz mz mz Vv) mz X Is Y Un Is Y Rn
+      (Tb1 u4) mz bln_row_put_words P L R N b $;
