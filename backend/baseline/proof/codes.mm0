@@ -1,0 +1,16 @@
+import "records.mm0";
+import "../../../frontend/lisp/lower/proof/entries.mm0";
+import "../../../frontend/lisp/lower/proof/turns.mm0";
+--| What the simulation of the Lisp's dialect asks of the numbers that the records of a program have for its blocks
+--| The code `M` of the program `W` begins at the block `K`: that of a block of `W` at its number in `N`, and that of the runtime at its own
+def blz_numberAt (W N M K: class) (.b .t: set): wff = $ (M = lz_atEnd /\ K = lz_finishBlock \/
+  (M = lz_atRun /\ K = lz_runBlock \/ M = lz_atThen /\ K = lz_thenBlock)) \/
+  E. b (pr b K e. N /\ (M = lz_ofBody b /\ lz_hasBody W b \/ E. t (M = lz_ofBlock b t /\ lz_hasRest W b t))) $;
+def blz_codes (W N: class) (.m .k: set): class = $ relationClass m k (blz_numberAt W N m k) $;
+theorem blz_codesBody (W N: class) (b q: set): $ pr (lz_ofBody b) q e. blz_codes W N <-> pr b q e. N /\ lz_hasBody W b $;
+theorem blz_codesRest (W N: class) (b t q: set): $ pr (lz_ofBlock b t) q e. blz_codes W N <-> pr b q e. N /\ lz_hasRest W b t $;
+theorem blz_codesEntered (W N: class): $ lz_entered (blz_codes W N) W $;
+theorem blz_codesLinked (W N Y L: class): $ lz_namesOf Y /\ lz_slotsOf L -> lz_linked Y (blz_codes W N) L $;
+--| Each code of a block has 1 number
+theorem blz_codesOnly (W N K: class) (b t q: set):
+  $ blv_numbers W N K /\ pr (lz_ofBlock b t) q e. blz_codes W N -> lz_onlyBlock (blz_codes W N) (lz_ofBlock b t) q $;

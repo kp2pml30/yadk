@@ -1,0 +1,62 @@
+# The turns of the items that work through a list are among the lifted items that start no block, too
+(define-library (backend baseline proof insides)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (model amd64 mem sem) bkM-lt)
+		(backend object proof tac)
+		(only (backend baseline proof walk) add-theorem)
+		(only (backend baseline proof common) offset)
+		(only (backend baseline proof terms) str add-public)
+		(only (backend baseline proof means) const nothing item-of item-set)
+		(prefix (only (backend baseline proof outs) F) backend/baseline/proof/outs:)
+		(prefix (only (backend baseline proof stretches) F) backend/baseline/proof/stretches:)
+		(prefix (only (backend baseline proof typelists) F) backend/baseline/proof/typelists:))
+	(export F name more object plain turned number inside)
+	(begin
+		(define F (unit "backend/baseline/proof/insides"))
+		(import-unit F backend/baseline/proof/outs:F)
+		(import-unit F backend/baseline/proof/stretches:F)
+		(import-unit F backend/baseline/proof/typelists:F)
+		(define zero (num 0))
+		(theorem F blz_insideItem ((Rr I R X H S Y class) (hI "xSet I") (hR "xSet R") (hX "xSet X") (hH "xSet H") (hS "xSet S") (hY "xSet Y")
+				(h1 "~ I = blc_op_block") (h2 "~ I = blc_any_block") (h3 "~ I = blc_op_start") (h4 "paLT blc_op_rest I"))
+			"pr (pr H (pr (pr (pr I R) X) S)) Y e. Rr -> pr (pr H (pr (pr (pr I R) X) S)) Y e. blz_inside Rr"
+			'(Lsyl (blz_insideIn hH (xSetP (xSetP hI hR) hX) hS hY) (iand Lid (La1i (ax_mp tru (blz_opensNot hI hR hX h1 h2 h3 h4))))))
+		(theorem F blz_laterSet ((x set)) "xSet (blt_later x)" (named '(ax_mp tru (!! blr_behindSet t a b i v o p q s))))
+
+		# --A value is the proof that it is a set; NAME stands for a set variable, MORE for a sum
+		(define (value set) (list "" "" "" set))
+		(define name (value 'xSetS))
+		(define more (value 'blm_addSet))
+		(define object (const 1))
+		# items as (ITEM E X), with what is behind them
+		(define (plain op . values) (list (apply item-of (cons op values)) zero zero))
+		(define (turned op . values) (list (apply item-of (cons op values)) 'xSetS 'blz_laterSet))
+		(define (number x v) (plain "any-const" (const 64) x nothing nothing nothing v))
+		(define (read z o x) (plain "op-get" nothing z o x nothing nothing))
+		(define (before items) (foldr (λ (i r) `(xSetP ,(pS (item-set (car i)) (cadr i) (caddr i)) ,r)) 'xSetS items))
+		# the pair of the item OP of VALUES with E words, which becomes ITEMS
+		(define (kept op values e items)
+			(let ((op-is (offset (str "blc_" op))) (item (apply item-of (cons op values))) (at (λ (other) (offset (str "blc_" other)))))
+				`(blz_insideItem ,(num op-is) ,(apply pS (map cdr (cdr item))) (xSetP ,e xSetS) xSetS xSetS (xSetP xSetS ,(before items))
+					,(ne op-is (at "op-block")) ,(ne op-is (at "any-block")) ,(ne op-is (at "op-start")) ,(bkM-lt (at "op-rest") op-is))))
+		(define (each names p) (foldr (λ (x p) `(!! alimi ,x ,p)) p names))
+		# the turns of OP with the names OUTER, and INNER in 1 turn, which makes FIRST; the last one makes LAST
+		(define (inside F of outer inner op values first last)
+			(define lemma (string->symbol (str "blz_" of "InsideS")))
+			(define turns (str "blz_" of "Turns "))
+			(define text (str turns "Rr -> " turns "(blz_inside Rr)"))
+			(add-public
+				(add-theorem F lemma `((Rr class) (bound ,@outer ,@inner set)) text
+					(each outer `(iand (Lsyl ,(each inner `(imim2i ,(kept op values '(ax_mp xSetS skvSucSet) first))) anl) (Lsyl (imim2i ,(kept op values zero last)) anr))))
+				(string->symbol (str "blz_" of "Inside")) '((Rr class)) text (named `(!! ,lemma ,@outer ,@inner))))
+
+		(define F (inside F "fill" '(h d v x r) '(k w) "op-fill" (list nothing nothing nothing nothing name name)
+			(list (number name name) (plain "op-set" nothing nothing object name more nothing) (turned "op-fill" nothing nothing nothing nothing name more)) '()))
+		(define F (inside F "load" '(h d v x r) '(k) "op-load-names" (list nothing nothing nothing nothing name name)
+			(list (number name name) (read more object name) (turned "op-load-names" nothing nothing nothing nothing name more)) '()))
+		(define F (inside F "out" '(h z o c y x r) '(k) "op-outwards" (list nothing name name name name nothing)
+			(list (number name nothing) (read name name name) (turned "op-outwards" nothing name name name name nothing))
+			(list (number name more) (read name name name))))
+	))

@@ -1,0 +1,11 @@
+import "codebooks.mm0";
+import "typekinds.mm0";
+--| The blocks of a valid program of the Lisp's dialect, in the order of the records, get the entries of all that they split off
+--| Each block of `W` has its entry in `E`: 2 names for a lambda, all parameters for a frame
+def blp_firstBooks (W C E: class) (.b .a .k .m: set): wff = $ A. b A. a (pr b a e. C -> A. k (pr b (pr blv_lambdaTypes k) e. W -> blp_entry E a u2 (blp_anyWords (ms (ms u2)))) /\
+  A. m A. k ((pNat m /\ ~ paLT m (Tb1 u1)) /\ pr b (pr (blv_frameTypes m) k) e. W -> blp_entry E a m (blp_anyWords (ms (ms m))))) $;
+theorem blp_firstKeeps (W C E G: class): $ blp_firstBooks W C E /\ blp_keeps E G -> blp_firstBooks W C G $;
+theorem blp_hasAnyWords (N: class): $ pNat N -> blp_hasAny (blp_anyWords (ms (ms N))) $;
+theorem blp_blockSplitsAll (O W C L D: class) (u v: set) {a e h c f: set}:
+  $ (xSet D /\ blv_codeBlocks O W C L D u v) /\ (blv_validLisp W /\ ((pNat a /\ blp_entries e a) /\ blp_firstBooks W C e)) ->
+    E. h E. c (((pNat c /\ blp_entries h c) /\ blp_keeps e h) /\ A. f (blp_keeps h f -> sx_ind (blp_blocksRule O W C L f) (pr (pr (pr u D) v) (pr a c)))) $;

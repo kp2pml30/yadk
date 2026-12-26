@@ -1,0 +1,56 @@
+import "loads.mm0";
+import "typelists.mm0";
+import "../../../frontend/lisp/lower/proof/consts.mm0";
+import "../../../frontend/lisp/lower/proof/start.mm0";
+--| The term `J` is safe in every program with the blocks `G` and a safe entry in the block `Ef`, wherever the first `V` slots of `rt` have their constants
+def blz_setsEach (U I T A O W Y C L Ns Ef B V J G: class) (.p .m: set): wff = $ A. p A. m (((blz_world U I T A O W Y C L p /\ (lz_mayGiveUp I T p (lz_sim U p Y C L) m B /\ lz_entersWell I T p (lz_sim U p Y C L) U Y C L Ef B)) /\ blz_has p G) ->
+  lz_starting I T p (lz_sim U p Y C L) U Y C L m Ns V (yod_term J) B) $;
+theorem blz_setsEachOut (U I T A O W Y C L Ns Ef B V J G: class) {p m: set}:
+  $ blz_setsEach U I T A O W Y C L Ns Ef B V J G -> A. p A. m (((blz_world U I T A O W Y C L p /\ (lz_mayGiveUp I T p (lz_sim U p Y C L) m B /\ lz_entersWell I T p (lz_sim U p Y C L) U Y C L Ef B)) /\ blz_has p G) ->
+    lz_starting I T p (lz_sim U p Y C L) U Y C L m Ns V (yod_term J) B) $;
+theorem blz_setsEachS (U I T A O W Y C L Ns Ef B V J G: class) {p m: set}:
+  $ A. p A. m (((blz_world U I T A O W Y C L p /\ (lz_mayGiveUp I T p (lz_sim U p Y C L) m B /\ lz_entersWell I T p (lz_sim U p Y C L) U Y C L Ef B)) /\ blz_has p G) -> lz_starting I T p (lz_sim U p Y C L) U Y C L m Ns V (yod_term J) B) ->
+    blz_setsEach U I T A O W Y C L Ns Ef B V J G $;
+--| The items from `R` to `Re` are the code of a term that is safe so: what the items of the start do while `rt` is being filled
+def blz_sets (Rr En U I T A O W Y C L H D Ns Ef B V R Re: class) (.v .g: set): wff =
+  $ E. v E. g ((sx_isOTerm v /\ blz_code Rr En H D R v g Re) /\ blz_setsEach U I T A O W Y C L Ns Ef B V v g) $;
+theorem blz_setsOut (Rr En U I T A O W Y C L H D Ns Ef B V R Re: class) {v g: set}:
+  $ blz_sets Rr En U I T A O W Y C L H D Ns Ef B V R Re -> E. v E. g ((sx_isOTerm v /\ blz_code Rr En H D R v g Re) /\ blz_setsEach U I T A O W Y C L Ns Ef B V v g) $;
+theorem blz_setsOf (Rr En U I T A O W Y C L H D Ns Ef B V R Re X G: class) (hX: $ xSet X $) (hG: $ xSet G $):
+  $ (sx_isOTerm X /\ blz_code Rr En H D R X G Re) /\ blz_setsEach U I T A O W Y C L Ns Ef B V X G -> blz_sets Rr En U I T A O W Y C L H D Ns Ef B V R Re $;
+--| `blz_doesLift` for such items
+theorem blz_setsLift (Rr En U I T A O W Y C L H D Dn Ns Ef B V F R J Re: class) (hD: $ xSet D $) (hDn: $ xSet Dn $) (hF: $ xSet F $) (hR: $ xSet R $) (hJ: $ xSet J $):
+  $ blz_sets Rr En U I T A O W Y C L H Dn Ns Ef B V J Re /\ (pr (pr D (pr F R)) (pr Dn J) e. Rr /\ ~ blt_opens F) -> blz_sets Rr En U I T A O W Y C L H D Ns Ef B V (pr F R) Re $;
+--| The only name that an object of a constant hands over
+theorem blz_namesOne: $ T. -> blz_names u1 (blr_namesFrom u1 u2) (sx_Cons (sx_B0 (sx_B1 sx_Z)) sx_Nil) $;
+--| What `word` pushes makes the small constant `Ec` with the word `Wn` in the slot `Vn`, before items that are safe with 1 slot more
+theorem blz_wordSets (U I T A O W Y C L Ns Ef B Ec Rr En H D Dn Vn Mn Wn Xa Xt Is Re: class) (hEc: $ xSet Ec $) (hH: $ xSet H $) (hD: $ xSet D $) (hDn: $ xSet Dn $)
+  (hVn: $ xSet Vn $) (hMn: $ xSet Mn $) (hWn: $ xSet Wn $) (hXa: $ xSet Xa $) (hXt: $ xSet Xt $) (hIs: $ xSet Is $) (hRe: $ xSet Re $):
+  $ (((sx_isNat Vn /\ (sx_isNat Mn /\ sx_isNat Wn)) /\ (blz_names u1 Xa (sx_Cons (sx_B0 (sx_B1 sx_Z)) sx_Nil) /\ (blz_kinds (sx_Cons sx_oAny (sx_Cons sx_oAny sx_Nil)) u2 Xt /\
+        pr (pr H (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) u2 Xt)) Dn e. En))) /\
+      ((yb_bits u40 (natv Vn) /\ (paLT (natv Vn) Ns /\ lz_onlyAt L (natv Vn) Ec)) /\ (lz_small Y Ec (natv Wn) /\ yb_bits u40 (natv Wn)))) /\
+      blz_sets Rr En U I T A O W Y C L H Dn Ns Ef B (ms (natv Vn)) Is Re ->
+    blz_sets Rr En U I T A O W Y C L H D Ns Ef B (natv Vn) (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz mz) mz mz) (pr (blt_with (blt_put blc_any_const u40 u4 mz mz mz u8) mz mz)
+      (pr (blt_with (blt_put blc_op_new mz (Tb1 u1) u4 (natv Mn) u1 u1) u1 Xa) (pr (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) u2 Xt)
+      (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz mz) mz mz) (pr (blt_with (blt_put blc_any_const u40 u4 mz mz mz (natv Wn)) mz mz)
+      (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (Tb1 u1) u4 mz) mz mz) (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz (natv Vn)) mz mz)
+      (pr (blt_with (blt_put blc_op_set mz mz u2 (Tb1 u1) u1 mz) mz mz) Is))))))))) Re $;
+--| What `two` pushes makes so the pair or the typed value `Ec` of the constants in the slots `An` and `Gn`
+theorem blz_twoSets (U I T A O W Y C L Ns Ef B Ec Ea Eb Rr En H D Dn Vn Mn Wn An Gn Xa Xt Is Re: class) (hEc: $ xSet Ec $) (hEa: $ xSet Ea $) (hEb: $ xSet Eb $) (hH: $ xSet H $)
+  (hD: $ xSet D $) (hDn: $ xSet Dn $) (hVn: $ xSet Vn $) (hMn: $ xSet Mn $) (hWn: $ xSet Wn $) (hAn: $ xSet An $) (hGn: $ xSet Gn $) (hXa: $ xSet Xa $) (hXt: $ xSet Xt $)
+  (hIs: $ xSet Is $) (hRe: $ xSet Re $):
+  $ (((sx_isNat Vn /\ (sx_isNat Mn /\ (sx_isNat Wn /\ (sx_isNat An /\ sx_isNat Gn)))) /\ (blz_names u1 Xa (sx_Cons (sx_B0 (sx_B1 sx_Z)) sx_Nil) /\
+        (blz_kinds (sx_Cons sx_oAny (sx_Cons sx_oAny sx_Nil)) u2 Xt /\ pr (pr H (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) u2 Xt)) Dn e. En))) /\
+      ((yb_bits u40 (natv Vn) /\ (paLT (natv Vn) Ns /\ lz_onlyAt L (natv Vn) Ec)) /\
+        (((natv Wn = lz_isPair /\ Ec = lm_pair Ea Eb \/ natv Wn = lz_isTyped /\ Ec = lp_typed Ea Eb) /\ yb_bits u40 (natv Wn)) /\
+          ((pr (natv An) Ea e. L /\ (paLT (natv An) (natv Vn) /\ yb_bits u40 (natv An))) /\ (pr (natv Gn) Eb e. L /\ (paLT (natv Gn) (natv Vn) /\ yb_bits u40 (natv Gn))))))) /\
+      blz_sets Rr En U I T A O W Y C L H Dn Ns Ef B (ms (natv Vn)) Is Re ->
+    blz_sets Rr En U I T A O W Y C L H D Ns Ef B (natv Vn) (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz u2) mz mz) (pr (blt_with (blt_put blc_any_const u40 u4 mz mz mz u8) mz mz)
+      (pr (blt_with (blt_put blc_op_new mz (Tb1 u1) u4 (natv Mn) u1 u1) u1 Xa) (pr (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) u2 Xt)
+      (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz mz) mz mz) (pr (blt_with (blt_put blc_any_const u40 u4 mz mz mz (natv Wn)) mz mz)
+      (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (Tb1 u1) u4 mz) mz mz) (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz (natv An)) mz mz)
+      (pr (blt_with (blt_put blc_op_get mz u4 u2 (Tb1 u1) mz mz) mz mz) (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz mz) mz mz)
+      (pr (blt_with (blt_put blc_op_set mz mz u1 (Tb1 u1) u4 mz) mz mz) (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz (natv Gn)) mz mz)
+      (pr (blt_with (blt_put blc_op_get mz u4 u2 (Tb1 u1) mz mz) mz mz) (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz u1) mz mz)
+      (pr (blt_with (blt_put blc_op_set mz mz u1 (Tb1 u1) u4 mz) mz mz) (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz (natv Vn)) mz mz)
+      (pr (blt_with (blt_put blc_op_set mz mz u2 (Tb1 u1) u1 mz) mz mz) Is))))))))))))))))) Re $;

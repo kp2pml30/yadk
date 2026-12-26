@@ -1,0 +1,89 @@
+import "whole.mm0";
+import "lisps.mm0";
+--| `Lo` for a program of the Lisp's dialect: the words of the memory are a state from which all items to come go through, one after the other, and end with `K` blocks.
+--| The ops of rank 2 that a record may have, and those of them that split their block
+def blp_isLisp (O: class): wff = $ ~ paLT O blc_op_program /\ ~ paLT blc_op_bind O $;
+def blp_splits (O: class): wff = $ O = blc_op_word \/ (O = blc_op_two \/ (O = blc_op_octets \/ (O = blc_op_closure \/ (O = blc_op_group \/ (O = blc_op_lambda \/
+  (O = blc_op_frame \/ (O = blc_op_apply \/ O = blc_op_bind))))))) $;
+--| Item `F` makes the sink or a row name the block `Y`, as the sink counts them; one of rank 2 may name each block of the runtime that is jumped to by number
+def blp_calls (F Y: class) (.i .n .a .b .c .d .v .e .x: set): wff = $ E. i E. n E. a E. b E. c E. d E. v E. e E. x (F = blt_with (blt_put i n a b c d v) e x /\ (
+  (i = blc_op_block \/ (i = blc_op_addr \/ i = blc_op_jump)) /\ Y = b \/ (
+  (i = blc_any_block \/ (i = blc_any_addr \/ (i = blc_any_jump \/ (i = blc_op_program \/ (i = blc_op_body \/ (i = blc_op_rest \/ (i = blc_op_enter \/
+    (i = blc_op_closure \/ (i = blc_op_lambda \/ i = blc_op_frame))))))))) /\ Y = pAdd u1 b \/ (
+  i = blc_op_new /\ (Y = pAdd u1 c \/ Y = pAdd u1 d) \/
+  blp_isLisp i /\ Y = Tb1 (Tb1 (Tb0 (Tb1 u1))))))) $;
+--| What op `O` does to `block-count`, `blocks-seen` and `last-block`, with all that its row pushes
+def blp_counts (O S T: class) (.c .s .l: set): wff = $ E. c E. s E. l ((S = pr c (pr s l) /\ (pNat c /\ (pNat s /\ pNat l))) /\ (
+  (O = blc_op_block \/ O = blc_op_start) /\ T = pr c (pr (pAdd u1 s) (pAdd u1 l)) \/ (
+  (O = blc_any_block \/ (O = blc_op_body \/ O = blc_op_rest)) /\ T = pr c (pr (pAdd u1 s) (pAdd u2 l)) \/ (
+  blp_splits O /\ T = pr (pAdd u1 c) (pr (pAdd u1 s) (pAdd u2 l)) \/ (
+  O = blc_op_program /\ T = pr (pAdd u1 c) (pr (pAdd u2 s) (pAdd u4 l)) \/
+  ~ ((O = blc_op_block \/ O = blc_op_start) \/ ((O = blc_any_block \/ (O = blc_op_body \/ O = blc_op_rest)) \/ (blp_splits O \/ O = blc_op_program))) /\ T = S))))) $;
+--| To `stage`, `slot` and `slots`, with the numbers `B`, `C` and `V` of the item
+def blp_stages (O B C V S T: class) (.a .z: set): wff = $ E. a E. z (
+  O = blc_op_program /\ (S = pr mz (pr a z) /\ T = pr u1 (pr mz V)) \/ (
+  (O = blc_op_word \/ (O = blc_op_two \/ O = blc_op_octets)) /\ ((S = pr u1 (pr C z) /\ paLT C z) /\ T = pr u1 (pr (pAdd u1 C) z)) \/ (
+  O = blc_op_enter /\ (S = pr u1 (pr z z) /\ T = pr u2 (pr z z)) \/ (
+  (O = blc_op_body \/ (O = blc_op_rest \/ ~ paLT O blc_op_constant)) /\ (blp_isLisp O /\ ((S = pr u2 (pr a z) /\ T = S) /\ (O = blc_op_constant -> paLT B z))) \/
+  ~ blp_isLisp O /\ T = S)))) $;
+--| To `lambda` and `lambda-end`: while these differ only `lambda` may come
+def blp_lambdas (O D V S T: class) (.i .j: set): wff = $ E. i E. j (
+  O = blc_op_lambda /\ ((S = pr D j /\ ~ D = j) /\ T = pr (pAdd u1 D) j) \/ (
+  O = blc_op_group /\ (S = pr i i /\ T = pr u1 (pAdd u1 V)) \/ (
+  (blp_isLisp O /\ ~ (O = blc_op_lambda \/ O = blc_op_group)) /\ (S = pr i i /\ T = S) \/
+  ~ blp_isLisp O /\ T = S))) $;
+--| To the names of rank 2 in the memory, `pr u1 (pr n x)`, or `mz` where nothing is said of them: each block `B` of rank 1 starts with those of `E`, also where only its `op-block` is still to come.
+--| `program` sets those of the block that it splits off, and the ops of the slots keep them, so with the counts `G` in front of one of these they are those of its new block
+def blp_split (E G W: class) (.c .s .x .l: set): wff = $ E. c E. s E. x E. l ((G = pr (pAdd u1 c) l /\ pr c (pr s x) e. E) /\ W = pr u1 x) $;
+def blp_slots (O: class): wff = $ O = blc_op_word \/ (O = blc_op_two \/ O = blc_op_octets) $;
+def blp_books (E O B G S T: class) (.s .x .c: set): wff = $ ((
+  (O = blc_any_block -> E. s E. x (pr B (pr s x) e. E /\ S = pr u1 x)) /\
+  (O = blc_op_block -> B = mz \/ E. c E. s E. x ((B = pAdd u1 c /\ pr c (pr s x) e. E) /\ S = pr u1 x))) /\ (blp_slots O -> blp_split E G S /\ T = S)) /\
+  ((blp_isLisp O -> blp_slots O \/ (T = mz \/ (O = blc_op_program /\ blp_split E G T))) /\ (T = S \/ (T = mz \/ O = blc_op_program))) $;
+--| To the blocks that are still to start: the one that the item starts, itself or by what its row pushes, is one of them. The first one is block 0 and has no parameters
+def blp_takes (L S T: class) (.x: set): wff = $ ~ L e. T /\ A. x (x e. S <-> (x = L \/ x e. T)) $;
+def blp_leaves (O B E G S T: class) (.c .s .l: set): wff = $ E. c E. s E. l (G = pr c (pr s l) /\ (
+  O = blc_op_block /\ ((s = mz -> B = mz /\ E = mz) /\ blp_takes B S T) \/ (
+  O = blc_op_start /\ (s = mz /\ blp_takes mz S T) \/ (
+  (O = blc_any_block \/ (O = blc_op_body \/ (O = blc_op_rest \/ O = blc_op_program))) /\ (~ s = mz /\ blp_takes (pAdd u1 B) S T) \/
+  ~ ((O = blc_op_block \/ O = blc_op_start) \/ (O = blc_any_block \/ (O = blc_op_body \/ (O = blc_op_rest \/ O = blc_op_program)))) /\ (T = S /\ (blp_splits O -> ~ s = mz)))))) $;
+--| A state, and what item `F` makes of it. Of the start only the op is known
+def blp_state (C G J W D: class): class = $ pr (pr C G) (pr J (pr W D)) $;
+def blp_turn (E F S T: class) (.i .n .a .b .c .d .v .e .x .g .h .p .q .j .k .u .w .r .s .y .o .m .z: set): wff = $
+  E. i E. n E. a E. b E. c E. d E. v E. e E. x E. g E. h E. p E. q E. j E. k E. u E. w E. m E. z (
+    (((F = blt_with (blt_put i n a b c d v) e x \/ (i = blc_op_start /\ E. o F = blt_with (pr i o) e x)) /\ (S = blp_state g p j u m /\ T = blp_state h q k w z)) /\
+      ((blp_counts i g h /\ blp_stages i b c v p q) /\ (blp_lambdas i d v j k /\ (blp_books E i b g u w /\ blp_leaves i b e g m z)))) /\
+    E. r E. s (g = pr r s /\ A. y (blp_calls F y -> paLT y r))) $;
+--| `R` begins with an `op-block` or with the start. These are only ever the item at work or the next one: no other item has them behind it
+def blp_heads (R: class) (.i .n .x .r: set): wff = $ E. i E. n E. x E. r (R = pr (pr (pr i n) x) r /\ (i = blc_op_block \/ i = blc_op_start)) $;
+def blp_step (E F R S T: class): wff = $ blp_turn E F S T /\ ~ blp_heads R $;
+--| From the state `S` all items `R` go through: at the end each of the `K` blocks was read
+def blp_courseRule (E K: class) (.i .y .f .r .s .t .l .z .j .w .d: set): class = $ relationClass i y (
+  E. l E. z E. j E. w E. d (((pNat K /\ pNat l) /\ paLT l u10000000000) /\ y = pr mz (blp_state (pr K (pr K l)) (pr u2 z) (pr j j) w d)) \/
+  E. f E. r E. s E. t ((pr r t e. i /\ blp_step E f r s t) /\ y = pr (pr f r) s)) $;
+def blp_course (E K R S: class): wff = $ sx_ind (blp_courseRule E K) (pr R S) $;
+--| The memory `M` has the state `S`: `slot` and `slots` count from `program` on
+def blp_booked (A M W: class) (.n .x: set): wff = $ W = mz \/ E. n E. x (W = pr u1 (pr n x) /\ (blr_lispBook M A n x /\ ~ paLT blc_names (ms (ms n)))) $;
+def blp_holds (A M S: class) (.c .s .l .g .a .z .i .j .w .d: set): wff = $
+  E. c E. s E. l E. g E. a E. z E. i E. j E. w E. d ((S = blp_state (pr c (pr s l)) (pr g (pr a z)) (pr i j) w d /\
+    (mem_raw_loadRel M (pAdd A blf_block_count) u8 c /\ (mem_raw_loadRel M (pAdd A blf_blocks_seen) u8 s /\ mem_raw_loadRel M (pAdd A blf_last_block) u8 l))) /\
+    (((mem_raw_loadRel M (pAdd A blf_stage) u8 g /\ (g = mz \/ (mem_raw_loadRel M (pAdd A blf_slot) u8 a /\ mem_raw_loadRel M (pAdd A blf_slots) u8 z))) /\
+      (mem_raw_loadRel M (pAdd A blf_lambda) u8 i /\ mem_raw_loadRel M (pAdd A blf_lambda_end) u8 j)) /\
+      blp_booked A M w)) $;
+--| The arena has a word for each of the `K` blocks, and the runtime starts at block 1
+def blp_frame (A N K M: class) (.j: set): wff = $ (mem_raw_loadRel M (pAdd A blf_shift) u8 u1 /\ paLT K u10000000000) /\
+  E. j (blt_records N j /\ (mem_raw_loadRel M (pAdd A blf_blocks_end) u8 (pAdd j u2) /\ ~ paLT (pAdd j u2) K)) $;
+--| The addresses of the blocks `U` are known, and those of the ones still to start and of the ones that there will be are not
+def blp_known (A K M U: class) (.l .e: set): wff = $ A. l (bly_has U l -> (pNat l /\ paLT l K) /\ E. e (mem_raw_loadRel M (pAdd (pAdd A blc_size_arena) (pMul u8 l)) u8 e /\ blr_odd e)) $;
+def blp_below (C D: class) (.l: set): wff = $ A. l (l e. D -> pNat l /\ paLT l C) $;
+def blp_open (A K M C D: class) (.l .e: set): wff =
+  $ A. l ((l e. D \/ ((pNat l /\ paLT l K) /\ ~ paLT l C)) -> E. e (mem_raw_loadRel M (pAdd (pAdd A blc_size_arena) (pMul u8 l)) u8 e /\ ~ blr_odd e)) $;
+def blp_blocks (A K M U S: class) (.c .s .g .j .w .d: set): wff =
+  $ blp_known A K M U /\ E. c E. s E. g E. j E. w E. d (S = blp_state (pr c s) g j w d /\ (blp_below c d /\ blp_open A K M c d)) $;
+--| The next record is at one of the places `G`, each with the first op that may stand there and how many ops may. Outside of the `W` octets at `A` the memory is `O`
+def blp_reads (A G O W M: class) (.q .i .n: set): wff = $ (blm_same (blm_span A (pAdd A W)) O M /\ ~ paLT W blc_size_arena) /\
+  E. q E. i E. n ((mem_raw_loadRel M (pAdd A blf_next) u8 q /\ (mem_raw_loadRel M (pAdd A blf_lowest) u8 i /\ mem_raw_loadRel M (pAdd A blf_ops) u8 n)) /\ pr q (pr i n) e. G) $;
+--| `Lo` of rank 2: the blocks `u` were read, and `r` are the items to come
+def blp_loAt (A N K E G O W M Y: class) (.u .r .s: set): wff = $
+  E. u E. r E. s ((Y = pr u r /\ blp_course E K r s) /\ ((blp_holds A M s /\ blp_blocks A K M u s) /\ (blp_frame A N K M /\ blp_reads A G O W M))) $;
+def blp_lo (A N K E G O W: class) (.j .w: set): class = $ relationClass j w (blp_loAt A N K E G O W j w) $;

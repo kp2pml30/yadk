@@ -1,0 +1,7 @@
+import "whole.mm0";
+import "terms.mm0";
+import "../../../frontend/sx/source/dec.mm0";
+import "../../../frontend/sx/baseline/export/stack.mm0";
+--| Blocks with objects that are those of a list are a program: a set that has each of them, and nothing else at its number
+theorem blz_objectsSet (X: class): $ blt_fitsObjects X -> xSet (blt_objects X) $;
+theorem blz_objectsHas (X: class): $ blt_fitsObjects X -> blz_has (blt_objects X) X $;

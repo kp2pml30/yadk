@@ -1,0 +1,8 @@
+import "programmed.mm0";
+import "hosted.mm0";
+--| What the rows of a body, of a frame's body and of the start tell, in the form that the whole program takes
+theorem blz_bodyInOf (U I T Y C L Qn K P: class): $ P e. blz_bodyRuns U I T Y C L Qn K -> blz_bodyIn U I T P Y C L K (natv Qn) $;
+theorem blz_restInOf (U I T Y C L Qn Cn K P: class):
+  $ sx_isNat Cn /\ P e. blz_restRuns U I T Y C L Qn Cn K -> blz_restIn U I T P Y C L (ms (natv Cn)) K (natv Qn) $;
+theorem blz_startInOf (U I T Y C L Ef B Qn Vn Mn P: class):
+  $ natv Qn = lz_runtimeBlocks /\ P e. blz_programRuns U I T Y C L Ef B Qn Vn Mn -> blz_startIn U I T P Y C L (natv Vn) Ef B $;
