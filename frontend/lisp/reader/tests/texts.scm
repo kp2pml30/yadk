@@ -79,7 +79,7 @@
 (define texts
 	(append
 		(map main-is
-			'("(typed (#quote pure) (#quote 1))" "car" "(#lambda (x) x)" "(#lambda x x)" "(#lambda () car)" "(#letrec () (#quote 5))" "(#quote (1 . 2))" "(#quote (1 2 . (3)))"
+			'("(typed (#quote pure) (#quote 1))" "car" "(#lambda (x) x)" "(#lambda x x)" "(#lambda () car)" "(#lambda x . (x))" "(#letrec () (#quote 5))" "(#quote (1 . 2))" "(#quote (1 2 . (3)))"
 				"((#lambda (x . (y)) (cons y x)) (#quote (1 2 . 3)) . ((#quote #t)))" "(eqv?(#quote a)(#quote a))" "(#lambda (quote) 'a)" "(#lambda 'a (quote a))" "(#lambda ('a) a)"
 				"(#letrec ('(#lambda () car)) quote)" "(#quote 'a)" "(#quote ''(a 'b))" "(#quote ('a . 'b))" "(#quote (a . #u8(1 2)))" "(#quote #u8(-0 007 255))" "(#quote #u8())"
 				"(#quote '#lambda)" "(#quote (#t #true #f #false #if))" "(#quote (+ - 1 +1 -1 -0 +a -> ... a1))" "(#quote -536870912)" "(#quote \"\")" "(#quote(\"a b\"\"c\"))"
@@ -92,7 +92,7 @@
 				"(#lambda (x x) x)" "(#lambda (x . x) x)" "(#lambda (#if) car)" "(#lambda #t car)" "(#lambda (x))" "(#lambda (x) x x)" "(#lambda 5 car)" "(#lambda (5) car)" "(#lambda)"
 				"(#if car car)" "(#if car car car car)" "(#seq car)" "(#seq car car car)" "(#letrec car car)" "(#letrec ((f car)) f)" "(#letrec ((f (#lambda () f)) (f (#lambda () f))) f)"
 				"(#letrec ((f)) car)" "(#letrec ((f (#lambda () f) f)) f)" "(#letrec (f) car)" "(#letrec ((5 (#lambda () car))) car)" "(#letrec (()) car)" "(#letrec ((f (#lambda ()))) car)"
-				"(car . cdr)" "(car car . cdr)" "(#foo 1)" "nothing" "(nothing)" "(#lambda (x) (y))" "(#quote #foo)" "(#quote #u8(256))" "(#quote #u8(-1))" "(#quote #u8(a))"
+				"(car . cdr)" "(car car . cdr)" "(#lambda x . car)" "(car (#lambda x . car))" "(#foo 1)" "nothing" "(nothing)" "(#lambda (x) (y))" "(#quote #foo)" "(#quote #u8(256))" "(#quote #u8(-1))" "(#quote #u8(a))"
 				"(#quote #u8((1)))" "(#quote #u8(1 . 2))" "(#quote #u8)" "(#quote #u8x)" "(#quote #u8 (1))" "(#quote #u8('1))" "(#quote #u8(\"\"))" "(#quote +i)" "(#quote (-I))"
 				"(#quote 1a)" "(#quote 1+)" "(#quote a.b)" "(#quote (. a))" "(#quote (a .))" "(#quote (a . b c))" "(#quote (a . . b))" "(#quote . (a . b))" "(#quote (a .b))"
 				"(#quote (a . 'b 'c))" "(#quote ('))" "(#quote (' . a))" "(#quote a'b)" "(#quote \"\\n\")" "(#quote \"é\")" "(#quote é)" "(#quote (a ; b))" "(#quote [a])" "(#quote |a|)"
