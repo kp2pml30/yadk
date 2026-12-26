@@ -48,7 +48,7 @@
 				`(Lsyl blk_part (iand anr (iand (iand (Lsyl lrwPlaceNat ,sk) ,(n 8)) (Lsyl lrwLastPart ,sk))))))
 		(theorem F lrwAreaRest ((M S K class)) #"pNat K /\ blm_area M S (pMul u8 (ms K)) -> blm_area M S (pMul u8 K)"
 			(let ((s (on 'anr 'anl 'anl 'anl)))
-				`(Lsyl blk_part (iand anr (iand (iand ,s (Lsyl lrwTimes anl)) (Lsyl lrwRest (iand ,s anl)))))))
+				`(Lsyl blk_part (iand anr (iand (iand ,s (Lsyl lrwTimes anl)) (Lsyl lrwUnder (iand ,s anl)))))))
 		(theorem F lrwRoomNext ((X W M S T K class) (hS "xSet S") (hT "xSet T")) #"(pNat K /\ blm_same X W M) /\ lrw_copyRoom W S T (ms K) -> lrw_copyRoom M S T K"
 			(let ((next (λ (h p) `(Lsyl (blk_sameArea ,h) (iand anlr (Lsyl lrwAreaRest (iand anll ,p)))))))
 				`(iand (iand ,(next 'hS (on 'anr 'anl 'anl)) ,(next 'hT (on 'anr 'anl 'anr))) ,(on 'anr 'anr))))

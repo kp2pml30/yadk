@@ -27,7 +27,7 @@
 		(theorem F lrwBelow ((S T I K class)) (str "(" nats #") /\ (pNat I /\ paLT I K) -> ~ paLT (pAdd (pAdd T (pMul u8 K)) mz) (pAdd (pAdd S (pMul u8 I)) u8)")
 			(proof (by lia :cert ((0 1) (1 8)))))
 		(theorem F lrwFrom ((T K class)) #"pNat T /\ pNat K -> ~ paLT (pAdd (pAdd T (pMul u8 K)) mz) T /\ ~ paLT (pAdd T (pMul u8 (ms K))) (pAdd (pAdd T (pMul u8 K)) u8)" (proof (by lia)))
-		(theorem F lrwRest ((T K class)) #"pNat T /\ pNat K -> ~ paLT T T /\ ~ paLT (pAdd T (pMul u8 (ms K))) (pAdd T (pMul u8 K))" (proof (by lia)))
+		(theorem F lrwUnder ((T K class)) #"pNat T /\ pNat K -> ~ paLT T T /\ ~ paLT (pAdd T (pMul u8 (ms K))) (pAdd T (pMul u8 K))" (proof (by lia)))
 		(theorem F lrwNoneAt ((T class)) "pNat T -> pAdd T (pMul u8 mz) = T" (proof (by lia)))
 
 		(theorem F lrwLoadC ((M Q X Y class)) "X = Y -> (mem_raw_loadRel M Q u8 X <-> mem_raw_loadRel M Q u8 Y)" (proof (by congr)))
@@ -62,7 +62,7 @@
 				`(iand
 					(Lsyl blm_sameThen (iand
 						(Lmpd ,first-same (Lsyl (blk_sameMore hT blm_addSet) (iand (iand ,whole (iand (sylc pAddNat ,place (La1i ,(bkM-nat 0))) (sylc pAddNat ,place (La1i ,(bkM-nat 8))))) (Lsyl lrwFrom ,tk))))
-						(Lmpd ,(on 'anr 'anl) (Lsyl (blk_sameMore hT blm_addSet) (iand (iand ,whole (iand ,t-nat ,place)) (Lsyl lrwRest ,tk))))))
+						(Lmpd ,(on 'anr 'anl) (Lsyl (blk_sameMore hT blm_addSet) (iand (iand ,whole (iand ,t-nat ,place)) (Lsyl lrwUnder ,tk))))))
 					(!! iald i (!! iald x (exp (Lmpd (sylc word_compare anrl ,(g k-nat)) (eord
 						(exp (Lmpd (sylc obl_leNe (iand (Lsyl anrl anl) ,(g (g k-nat))) anr) (eord
 							(exp (mpbid (Lsyl lrwWordC anr) ,(g (g (g '(lrwLastWord hX))))))
