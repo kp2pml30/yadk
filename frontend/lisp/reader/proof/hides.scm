@@ -14,7 +14,7 @@
 		(only (frontend lisp reader proof called) keep-word)
 		(prefix (only (frontend lisp reader proof copydown) F) frontend/lisp/reader/proof/copydown:)
 		(prefix (only (frontend lisp reader proof called) F) frontend/lisp/reader/proof/called:))
-	(export F to-slot from-slot)
+	(export F to-slot from-slot by-lists ordered)
 	(begin
 		(define F (unit "frontend/lisp/reader/proof/hides"))
 		(import-unit F frontend/lisp/reader/proof/copydown:F)
