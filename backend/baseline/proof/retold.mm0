@@ -1,0 +1,6 @@
+import "shapes.mm0";
+--| A row may leave other names `Ya` than its own `Yn`, where `Ev` has them for each memory that `Ev` and `Lo` have behind the row
+theorem blr_liftAs (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Ya Rn Kt Kc Bl P L R N: class) (b: set) {m: set}:
+  $ A. m ((pr m Yn e. Ev /\ pr m (pr Un Js) e. Lo) -> pr m Ya e. Ev) /\
+      blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Rn Kt Kc Bl P L R N b ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Ya Rn Kt Kc Bl P L R N b $;
