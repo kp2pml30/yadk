@@ -36,10 +36,10 @@
 		# -- The constants
 		(define (all p) `(!! iald m (!! iald p (!! iald t (exp ,p)))))
 		(define F
-			(lifted F 'lrcSmallAt '(M Y L S X) '((p t set)) `((v W (Lsyl ,(nat-word 7) anr)))
+			(lifted F 'lrcSmallRecord '(M Y L S X) '((p t set)) `((v W (Lsyl ,(nat-word 7) anr)))
 				(λ (v) (str "lz_small Y X " v #" /\ " (at-place (number-text 86) "mz" "S" "mz" v) " -> blv_slot M Y L (blv_at p t) S X " next))
 				'(Lsyl (!! lrcSmallPut v)(iand anl (Lsyl lrc_recordPut anr)))))
-		(theorem F pub lrc_putsSmall ((Y L S X W class)) "lz_small Y X W -> lrc_puts Y L S X (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2))))) mz mz W" (named (all 'lrcSmallAt)))
+		(theorem F pub lrc_putsSmall ((Y L S X W class)) "lz_small Y X W -> lrc_puts Y L S X (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2))))) mz mz W" (named (all 'lrcSmallRecord)))
 		(define (parts b d x y) (str "((paLT " b #" S /\ pr " b " " x #" e. L) /\ (paLT " d #" S /\ pr " d " " y " e. L))"))
 		(theorem F lrcPartC ((B X K L class)) "X = K -> (pr B X e. L <-> pr B K e. L)" (proof (by congr)))
 		(theorem F lrcPairC ((X Z K W class)) #"X = K /\ Z = W -> lm_pair X Z = lm_pair K W" (proof (by congr)))
