@@ -7,7 +7,7 @@
 (define run-apply 6)
 (define run-return 26)
 # the slots of `rt` that it reads are below this, `lz-known` in lower.scm
-(define run-slots 8)
+(define run-slots 10)
 
 (macro (heap-word kind n) (+ #x80000000 kind (<< n 4)))
 (macro (a-count n) (wanted (< n (<< 1 27)) bad-number))

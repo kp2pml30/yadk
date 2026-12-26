@@ -6,4 +6,4 @@ theorem lz_hostRefuses (I P Y C L W E0 V0: class):
   $ lz_hasRuntime P /\ lz_hosts E0 V0 P -> lz_refuses lz_linuxBuffer I (lz_callStep E0 W) P Y C L W lzb_50 $;
 --| On a platform the runtime is ready for the primitives of any dialect `W`
 theorem lz_hostReady (I P Y C L W E0 V0: class):
-  $ lz_hasRuntime P /\ lz_hosts E0 V0 P -> lz_ready lz_linuxBuffer I (lz_callStep E0 W) P Y C L W $;
+  $ (lz_hasRuntime P /\ lz_hosts E0 V0 P) /\ lz_linked Y C L -> lz_ready lz_linuxBuffer I (lz_callStep E0 W) P Y C L W $;
