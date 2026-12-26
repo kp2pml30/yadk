@@ -15,7 +15,7 @@
 		(only (frontend lisp lower proof shiftint) state shift-of ready world runtime fits nat-b string-names)
 		(prefix (only (frontend lisp lower proof shiftint) F) frontend/lisp/lower/proof/shiftint:)
 		(prefix (only (frontend lisp lower proof numbers) F) frontend/lisp/lower/proof/numbers:))
-	(export F word-names jump stops stores)
+	(export F word-names small-names jump stops stores)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/shiftword"))
 		(import-unit F frontend/lisp/lower/proof/shiftint:F)

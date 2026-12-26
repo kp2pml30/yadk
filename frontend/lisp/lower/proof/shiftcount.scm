@@ -15,14 +15,16 @@
 		(only (frontend lisp lower proof wideword) count-of sign-of)
 		(only (frontend lisp lower proof sumset) sums-in)
 		(only (frontend lisp lower proof shiftint) state ready world runtime)
-		(only (frontend lisp lower proof shiftword) word-names jump stores)
+		(only (frontend lisp lower proof shiftword) word-names small-names jump stores)
 		(prefix (only (frontend lisp lower proof shiftword) F) frontend/lisp/lower/proof/shiftword:)
-		(prefix (only (frontend lisp lower proof same) F) frontend/lisp/lower/proof/same:))
+		(prefix (only (frontend lisp lower proof same) F) frontend/lisp/lower/proof/same:)
+		(prefix (only (frontend lisp lower proof shifts) F) frontend/lisp/lower/proof/shifts:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/shiftcount"))
 		(import-unit F frontend/lisp/lower/proof/shiftword:F)
 		(import-unit F frontend/lisp/lower/proof/same:F)
+		(import-unit F frontend/lisp/lower/proof/shifts:F)
 		(define V 'xSetS)
 		(define (nat n) `(La1i ,(bkM-nat n)))
 		(define (natv p) `(Lsyl indNatCv ,p))
@@ -225,4 +227,23 @@
 		(theorem F pub lz_shiftCount ((U I T P Y C L H M W S E K Z Q D class) (z c f y l set)
 				(hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z") (hQ #"xSet Q") (hD #"xSet D")) count-text
 			(named `(!! lscCount ,@count-names ,@(map car set-hyps))))
+
+		# -- `shift-small` from the count of 2 small integers
+
+		(define small-names2 `(v3 ,@small-names))
+		(define small-text
+			(str #"(lz_ready U I T P Y C L W /\ lz_asks W S E (lz_sums z c f)) /\ ((lz_world U Y C L H M Z /\ lz_cont Y C H K E) /\ "
+				#"(((lz_number c V /\ pNat V) /\ (lp_diff f y u20000000 /\ ((pNat D /\ pAdd D u20000000 = y) /\ ~ paLT u100000000 D))) /\ z = lp_shl)) -> "
+				(goes "H" (env-of (word "z") (word "V") (word "D") (any "K") (any "Z")) 118)))
+		(define F (add-theorem F 'lscSmall `((U I T P Y C L H M W S E K Z V D class) (z c f y set) (bound ,@small-names2 set)
+				(hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z") (hV #"xSet V") (hD #"xSet D"))
+			small-text
+			(let ((count (pth 'anr 'anr 'anl 'anr)))
+				`(Lsyl (!! lswSmall ,@small-names hS hE hK hZ ,V hD hV) (iand
+					(iand (iand anl ,(pth 'anr 'anl)) (iand (orld ,(pth 'anr 'anr 'anr))
+						(iand (iand ,(pth count 'anr 'anl 'anl) ,(pth count 'anr 'anr)) (Lsyl (!! lscFits v3) (Lsyl lbsCount (iand ,(pth count 'anr 'anl) ,(fst count)))))))
+					,(pth 'anr 'anr 'anl 'anl))))))
+		(theorem F pub lz_shiftSmall ((U I T P Y C L H M W S E K Z V D class) (z c f y set)
+				(hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z") (hV #"xSet V") (hD #"xSet D")) small-text
+			(named `(!! lscSmall ,@small-names2 hS hE hK hZ hV hD)))
 ))

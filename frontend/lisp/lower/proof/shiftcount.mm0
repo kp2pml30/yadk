@@ -1,5 +1,6 @@
 import "shiftword.mm0";
 import "same.mm0";
+import "shifts.mm0";
 --| The block `shift-count`: the integer `y` of the object `c` shifted by the integer `l` of the object `f`, whose words are `Q` and `D`
 theorem lz_shiftCount (U I T P Y C L H M W S E K Z Q D: class) (z c f y l: set) (hS: $ xSet S $) (hE: $ xSet E $) (hK: $ xSet K $) (hZ: $ xSet Z $)
   (hQ: $ xSet Q $) (hD: $ xSet D $):
@@ -7,3 +8,10 @@ theorem lz_shiftCount (U I T P Y C L H M W S E K Z Q D: class) (z c f y l: set) 
       (((lz_rep Y C H c y /\ lz_word H c Q) /\ lp_isInt y) /\ ((lz_rep Y C H f l /\ lz_word H f D) /\ lp_isInt l)) ->
     lz_goes U I T P Y C L H M (sxd_from1 (sxd_cons (pr (yb_bv u40) z) (sxd_cons (pr yo_any c) (sxd_cons (pr yo_any f) (sxd_cons (pr (yb_bv u40) Q)
       (sxd_cons (pr (yb_bv u40) D) (sxd_cons (pr yo_any K) (sxd_cons (pr yo_any Z) mz)))))))) lzb_116 S $;
+--| The block `shift-small` for `<<`: the integer `a` with the word `V` shifted by the integer `b`, which is `D`
+theorem lz_shiftSmall (U I T P Y C L H M W S E K Z V D: class) (i a b y: set) (hS: $ xSet S $) (hE: $ xSet E $) (hK: $ xSet K $) (hZ: $ xSet Z $)
+  (hV: $ xSet V $) (hD: $ xSet D $):
+  $ (lz_ready U I T P Y C L W /\ lz_asks W S E (lz_sums i a b)) /\ ((lz_world U Y C L H M Z /\ lz_cont Y C H K E) /\
+      (((lz_number a V /\ pNat V) /\ (lp_diff b y u20000000 /\ ((pNat D /\ pAdd D u20000000 = y) /\ ~ paLT u100000000 D))) /\ i = lp_shl)) ->
+    lz_goes U I T P Y C L H M (sxd_from1 (sxd_cons (pr (yb_bv u40) i) (sxd_cons (pr (yb_bv u40) V) (sxd_cons (pr (yb_bv u40) D) (sxd_cons (pr yo_any K)
+      (sxd_cons (pr yo_any Z) mz)))))) lzb_118 S $;
