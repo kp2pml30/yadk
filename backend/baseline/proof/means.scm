@@ -15,7 +15,9 @@
 		(prefix (only (backend baseline proof bodies) F) backend/baseline/proof/bodies:)
 		(prefix (only (backend amd64-bootstrap proof sx lsite) F) backend/amd64-bootstrap/proof/sx/lsite:)
 		(prefix (only (frontend lisp lower proof cutting) F) frontend/lisp/lower/proof/cutting:))
-	(export F)
+	(export F
+		all sets-to at-value const own free next num-is name-is set-of nat-set nothing none item-of item-text item-set with-text before before-set
+		a-let a-do meant a-num any-of an-addr put-slot tag put-code code-of does with-rest)
 	(begin
 		(define F (unit "backend/baseline/proof/means"))
 		(import-unit F backend/baseline/proof/bodies:F)
@@ -34,7 +36,7 @@
 		(define F (for-classes F 'blz_codeOf '(Rr En H D R T G Re) '(a j u) (str code-row " -> " (code-of "D" "R" "T" "G" "Re")) (named (ex '(a j u) 'Lid))))
 		(theorem F blz_codeOut ((Rr En H D R T G Re class) (bound a j u set)) (str (code-of "D" "R" "T" "G" "Re") " -> E. a E. j E. u (" code-row ")") 'Lid)
 		(def F blz_world ((U I T A O W Y C L P class) (dummy b r e set)) wff
-			(str #"((lz_follows I T (ll_step A O W) /\ lz_stopsAll U I T P Y C L (ll_step A O W)) /\ skv_is P u1 (pr (sxd_from1 mz) lzb_1)) /\ "
+			(str #"((lz_follows I T (ll_step A O W) /\ lz_stopsAll U I T P Y C L (ll_step A O W)) /\ lz_hasRuntime P) /\ "
 				#"A. b A. r (pr (lz_ofBody b) r e. C -> E. e skv_is P r (pr lz_sig e))"))
 		(define (runs p n s k j) (str "lz_runs U I T " p " (lz_sim U " p " Y C L) Y C L " n " " s " " k " " j))
 		(define (each v g) (str #"A. p ((blz_world U I T A O W Y C L p /\ blz_has p " g ") -> " (runs "p" "N" "S" "K" (str "(yod_term " v ")")) ")"))
@@ -50,10 +52,10 @@
 		(theorem F blz_doesOf ((Rr En U I T A O W Y C L H D N S R K Re X G class) (bound p set) (hX "xSet X") (hG "xSet G")) (str (does-at "X" "G") " -> " (does "D" "N" "S" "R" "K"))
 			(named `(ax_mp tru (!! opsUse v (La1i hX) (!! opsUse g (La1i hG) (mpbid (Lsyl (!! blz_doesC p) (iand ,(at 2 1) ,(at 2 2))) (La1i (!! blz_doesS v g p))))))))
 		(theorem F blz_worldOut ((U I T A O W Y C L P class) (bound b r e set))
-			(str #"blz_world U I T A O W Y C L P -> ((lz_follows I T (ll_step A O W) /\ lz_stopsAll U I T P Y C L (ll_step A O W)) /\ skv_is P u1 (pr (sxd_from1 mz) lzb_1)) /\ "
+			(str #"blz_world U I T A O W Y C L P -> ((lz_follows I T (ll_step A O W) /\ lz_stopsAll U I T P Y C L (ll_step A O W)) /\ lz_hasRuntime P) /\ "
 				#"A. b A. r (pr (lz_ofBody b) r e. C -> E. e skv_is P r (pr lz_sig e))") 'Lid)
 		(theorem F blz_worldAll ((U I T A O W Y C L P class) (bound b r e set)) "blz_world U I T A O W Y C L P -> A. b A. r (pr (lz_ofBody b) r e. C -> E. e skv_is P r (pr lz_sig e))" 'anr)
-		(theorem F blz_worldRules ((U I T A O W Y C L P class)) #"blz_world U I T A O W Y C L P -> (lz_follows I T (ll_step A O W) /\ lz_stopsAll U I T P Y C L (ll_step A O W)) /\ skv_is P u1 (pr (sxd_from1 mz) lzb_1)"
+		(theorem F blz_worldRules ((U I T A O W Y C L P class)) #"blz_world U I T A O W Y C L P -> (lz_follows I T (ll_step A O W) /\ lz_stopsAll U I T P Y C L (ll_step A O W)) /\ lz_hasRuntime P"
 			(named '(Lsyl anl (!! blz_worldOut b r e))))
 		(define (coded b r)(str "(blz_world U I T A O W Y C L P /\\ pr (lz_ofBody " b ") " r " e. C -> E. e skv_is P " r " (pr lz_sig e))"))
 		(theorem F blz_codedC ((U I T A O W Y C L P B Q class) (b r set) (bound e set)) (str #"b = B /\ r = Q -> (" (coded "b" "r") " <-> " (coded "B" "Q") ")") (proof (by congr)))
@@ -236,7 +238,7 @@
 		(define (body p) `(Lsyl ,p anl))
 		(define closure-runs `(Lmpd (Lsyl (!! blz_codedAt e hBc sxd_natvSet) (iand ,world ,(snd (snd extra)))) (!! opsElim e (exp
 			(Lsyl (lz_closureRuns sxd_natvSet sxd_trSet sxd_natvSet sxd_spSet hQc hBc sxd_natvSet sxd_natvSet sxd_natvSet xSetS hK sxd_trSet)
-				(iand (iand (iand ,(body (fst rules)) (iand ,(body `(Lsyl natvNat ,n-is)) ,(body (snd rules))))
+				(iand (iand (iand ,(body (fst rules)) (iand ,(body `(Lsyl natvNat ,n-is)) ,(body `(Lsyl lzHas_1 ,(snd rules)))))
 						(iand (iand (iand ,(body `(Lsyl lz_writtenHanded ,n-is)) ,(body `(Lsyl lziPairsTy ,list-is))) ,(body own-block))
 							(iand ,(body (fst (snd extra))) (iand (a1d ,(body (snd (snd extra)))) anr))))
 					,(body rest-runs)))))))
