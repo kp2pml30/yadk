@@ -18,7 +18,7 @@
 		(only (frontend lisp reader proof stepputs) walk-places)
 		(only (frontend lisp reader proof walkruns) walk-steps)
 		(prefix (only (frontend lisp reader proof walkruns) F) frontend/lisp/reader/proof/walkruns:))
-	(export F)
+	(export F walk-bound)
 	(begin
 		(define F (unit "frontend/lisp/reader/proof/walks"))
 		(import-unit F frontend/lisp/reader/proof/walkruns:F)
@@ -79,7 +79,10 @@
 		(define frame '(("walk-frame" "number-frame")))
 		(theorem F lrwStepFarSteps ((A Q class)) (str sizes " -> blm_far " (places-text step-place) " " (places-text '((steps_at nodes)))) (far-of by-parts step-place #false '((steps_at nodes))))
 		(theorem F lrwStepFarFree ((A Q class)) (str sizes " -> blm_far " (places-text step-place) " " (places-text free-place)) (far-of by-parts step-place #false free-place))
-		(define (n-steps k) (if (= k 0) (after (steps-of "lrw_walkEnds") "N") (after walk-steps (n-steps (- k 1)))))
+		(define (steps-to k n) (if (= k 0) (after (steps-of "lrw_walkEnds") n) (after walk-steps (steps-to (- k 1) n))))
+		(define (n-steps k) (steps-to k "N"))
+		# the bound of all of `walk` with N steps behind it
+		(define (walk-bound n) (after (steps-of "lrw_walkStarts") (steps-to 4 n)))
 		(define (done m b u) (str "lrwDone P L R A Q I X J Y V W N " m " " b " " u " b"))
 		(define binders '(P L R M A Q I X J Y V W N U S class))
 		(define used '(m g j f h k l w q))
@@ -139,12 +142,11 @@
 		(define F (fold rounds F '(1 2 3 4)))
 
 		# -- All of it, for the octet B behind the word U
-		(define start (steps-of "lrw_walkStarts"))
 		(theorem F lrwWordBits ((t4 t3 t2 t1 class)) (str (digits 4) " -> pNat " (word 4) #" /\ paLT " (word 4) " " (number-text (expt 2 64))) (proof (by lia :cert (#false ((0 1) (1 4) (2 16) (3 64))))))
 		(theorem F lrwStepsNat5 ((N class)) (str "pNat N -> pNat " (n-steps 4)) (proof (by lia)))
 		(define F (add-theorem F 'lrw_walkRuns `((P L R M A Q I X J Y V W N U B K class) (z c b set) (bound ,@used s t4 t3 t2 t1 set) ,@hyps (hU "xSet U"))
 			(str #"((lrwHere P L M A Q I X J z Y V c W /\ lrt_stepIs M A Q z U) /\ (lrn_four U B K /\ (" (room (more "c" 4)) #" /\ pNat N))) /\ " (done "M" (more "c" 4) "K")
-				" -> blp_ok P L R bln_walk M " (words-text '("A" "B")) " b " (after start (n-steps 4)))
+				" -> blp_ok P L R bln_walk M " (words-text '("A" "B")) " b " (walk-bound "N"))
 			(open (on 'anl 'anl 'anr) (list '(s) (open (on 'anl 'anl 'anr 'anl) (list '(t4 t3 t2 t1)
 				(let* ((o (lift 2 (on 'anl 'anl 'anl))) (ready (pth o 'anl 'anl 'anl 'anl)) (step (on 'anl 'anr)) (ds (on 'anr 'anl)) (nat-n (lift 2 (on 'anl 'anr 'anr 'anr))) (way (way-of "lrw_walkStarts"))
 						(all `(iand ,(pth ds 'anl 'anl) (iand ,(pth ds 'anl 'anr) ,(snd ds)))) (args `(Lsyl blr_equal2 (iand ,eq0 ,(on 'anr 'anr 'anl)))))

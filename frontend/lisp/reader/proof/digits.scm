@@ -1,0 +1,51 @@
+# Each octet has 4 digits, so there is a word behind each word for it
+(define-library (frontend lisp reader proof digits)
+	(import (owl toplevel)
+		(core file)
+		(only (model amd64 mem sem) bkM-nat bkM-lt)
+		(only (frontend sx text terms) open cases*)
+		(only (frontend sx baseline proof blocks) number-text)
+		(only (frontend lisp source fine) add-theorem)
+		(backend object proof tac)
+		(prefix (only (logic word arith rem) F) logic/word/arith/rem:)
+		(prefix (only (frontend lisp reader proof paths) F) frontend/lisp/reader/proof/paths:))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/reader/proof/digits"))
+		(import-unit F logic/word/arith/rem:F)
+		(import-unit F frontend/lisp/reader/proof/paths:F)
+		(define str string-append)
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define eq0 '(La1i mEqId))
+
+		(theorem F lrwDigitFlip ((B D Q class)) #"(pNat D /\ pNat Q) /\ pAdd (pMul Q u4) D = B -> B = pAdd D (pMul u4 Q)" (proof (by lia :cert ((0 -1)))))
+		(theorem F lrwDigitOffC ((B Q D R S class)) #"Q = R /\ D = S -> ((lrt_digit D /\ pNat Q) /\ B = pAdd D (pMul u4 Q) <-> (lrt_digit S /\ pNat R) /\ B = pAdd S (pMul u4 R))" (proof (by congr)))
+		(theorem F lrwDigitOff ((B class) (bound q d r s set)) #"pNat B -> E. q E. d ((lrt_digit d /\ pNat q) /\ B = pAdd d (pMul u4 q))"
+			(let ((total `(Lmpd Lid (Lmpd (La1i ,(bkM-lt 0 4)) (La1i (!! word_remTotal s ,(bkM-nat 4)))))) (d `(Lsyl indNatCv ,(on 'anl 'anr 'anl))) (q `(Lsyl indNatCv ,(on 'anr 'anl))))
+				(open total (list '(s) (open (on 'anr 'anr 'anr) (list '(r)
+					`(!! xPut q xSetS (!! xPut d xSetS (mpbird (Lsyl lrwDigitOffC (iand ,(on 'anl 'anr) anr))
+						(Lsyl (iand (iand (iand ,d ,(on 'anl 'anr 'anr 'anl)) ,q) (Lsyl lrwDigitFlip (iand (iand ,d ,q) ,(on 'anr 'anr)))) (Lsyl anl anl)))))))))))
+		(define whole "pAdd i (pMul u4 (pAdd j (pMul u4 (pAdd k (pMul u4 l)))))")
+		(define F
+			(fold (λ (F k)
+					(let* ((name (λ (s) (string->symbol (str s (number->string k))))) (over (name "lrwDigitOver")) (given #"(pNat D /\ pNat Q) /\ (B = pAdd D (pMul u4 Q) /\ "))
+						(add-theorem (add-theorem F over '((B D Q class)) (str given "~ paLT Q " (number-text k) ") -> ~ paLT B " (number-text (* 4 k))) '(:steps (by lia :cert ((1 4) (0 -1)))))
+							(name "lrwDigitBelow") '((B D Q class)) (str given "paLT B " (number-text (* 4 k)) ") -> paLT Q " (number-text k))
+							(cases* '(La1i em) 'anr `(sylc absurd (Lsyl ,over (iand (Lsyl anl anl) (iand ,(on 'anl 'anr 'anl) anr))) ,(on 'anl 'anr 'anr)))))) F '(64 16 4)))
+		(theorem F lrwDigitsSum ((B P Q i j k l class)) (str #"((pNat i /\ pNat j) /\ (pNat k /\ pNat l)) /\ ((B = pAdd i (pMul u4 P) /\ P = pAdd j (pMul u4 Q)) /\ Q = pAdd k (pMul u4 l)) -> B = " whole)
+			(proof (by lia :cert ((2 16) (1 4) (0 1)))))
+		(theorem F lrwFourSetC ((W B V Y class)) "V = Y -> (lrn_four W B V <-> lrn_four W B Y)" (proof (by congr)))
+		# the word V behind W for the octet B
+		(theorem F lrwFourAtC ((W B V I J K L M N O P class)) #"I = M /\ (J = N /\ (K = O /\ L = P)) -> (lrnFourAt W B V I J K L <-> lrnFourAt W B V M N O P)" (proof (by congr)))
+		(theorem F lrwFourPut ((W B V class) (i j k l set)) "lrnFourAt W B V i j k l -> lrn_four W B V"
+			`(!! xPut i1 xSetS (!! xPut j1 xSetS (!! xPut k1 xSetS (!! xPut l1 xSetS (mpbird (Lsyl lrwFourAtC (iand ,(at 4 1) (iand ,(at 4 2) (iand ,(at 4 3) ,(at 4 4))))) ,(up 4)))))))
+		(theorem F lrw_fourOf ((W B class) (bound v set) (bound d1 d2 d3 d4 p q r s set) (hW "xSet W")) #"pNat B /\ paLT B u100 -> E. v lrn_four W B v"
+			(open '(Lsyl (!! lrwDigitOff p d1 r s) anl) (list '(p d1) (open `(Lsyl (!! lrwDigitOff q d2 r s) ,(on 'anr 'anl 'anr)) (list '(q d2) (open `(Lsyl (!! lrwDigitOff d4 d3 r s),(on 'anr 'anl 'anr)) (list '(d4 d3)
+				(let* ((d1 (on 'anl 'anl 'anr)) (d2 (on 'anl 'anr)) (d3 'anr) (digit (λ (p) (pth p 'anl 'anl))) (nats (λ (p) `(iand ,(fst (digit p)) ,(pth p 'anl 'anr))))
+						(less (λ (k p below) `(Lsyl ,(string->symbol (str "lrwDigitBelow" (number->string k))) (iand ,(nats p) (iand ,(snd p) ,below)))))
+						(last (less 4 d3 (less 16 d2 (less 64 d1 (on 'anl 'anl 'anl 'anr)))))
+						(all `(iand (iand (iand ,(fst (digit d1)) ,(fst (digit d2))) ,(nats d3)) (iand (iand ,(snd d1) ,(snd d2)) ,(snd d3)))))
+					`(!! xPut v (xSetP (xSetP (xSetP (xSetP hW xSetS) xSetS) xSetS) xSetS) (mpbird (Lsyl lrwFourSetC anr) (Lsyl
+						(Lsyl lrwFourPut (iand (iand (iand ,(digit d1) ,(digit d2)) (iand ,(digit d3) (iand ,(pth d3 'anl 'anr) ,last))) (iand (Lsyl lrwDigitsSum ,all) ,eq0)))
+						anl)))))))))))
+))

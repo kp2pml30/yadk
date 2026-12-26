@@ -93,7 +93,7 @@
 			#"((((pNat B /\ pNat Q) /\ pNat E) /\ (~ paLT (pAdd (pMul u2 Q) u2) E /\ S = pAdd B (pAdd (pMul u40 Q) u40))) /\ (pNat i /\ paLT i E)) /\ (pNat j /\ paLT j u4) -> ((pNat (pAdd (pAdd B (pMul u20 i)) (pMul u8 j)) /\ pNat (pAdd (pAdd (pAdd B (pMul u20 i)) (pMul u8 j)) u8)) /\ (pNat B /\ pNat S)) /\ (~ paLT (pAdd (pAdd B (pMul u20 i)) (pMul u8 j)) B /\ ~ paLT S (pAdd (pAdd (pAdd B (pMul u20 i)) (pMul u8 j)) u8))"
 			(proof (by lia :cert (#false (#false ((3 8) (2 32) (0 -1) (1 32)))))))
 		(define nodes-same #"blm_same W M N /\ blm_far W (blm_span (lrc_nodes A Q) (lrc_symbols A Q))")
-		(theorem F lrcNodesKept ((W M N A Q E Y class) (x set)) (str "((" sizes #") /\ (" nodes-same #")) /\ (pNat E /\ ~ paLT (pAdd (pMul u2 Q) u2) E) -> lrn_kept M N (lrc_nodes A Q) x E Y")
+		(theorem F lrcNodesKept ((W M N A Q X E Y class)) (str "((" sizes #") /\ (" nodes-same #")) /\ (pNat E /\ ~ paLT (pAdd (pMul u2 Q) u2) E) -> lrn_kept M N (lrc_nodes A Q) X E Y")
 			(let ((lia `(Lsyl lrcNodeLia (iand (iand (iand (iand (iand (Lsyl lrc_nat_nodes ,(on 'anl 'anl 'anl)) ,(on 'anl 'anl 'anl 'anr)) ,(on 'anl 'anr 'anl)) (iand ,(on 'anl 'anr 'anr) (La1i mEqId)))
 						(iand ,(on 'anr 'anl 'anl 'anl 'anl) ,(on 'anr 'anl 'anl 'anr))) ,(on 'anr 'anl 'anr)))) (same-mem (on 'anl 'anl 'anr)))
 				(named `(!! iald i (!! iald j (!! iald v (exp (orrd (Lmpd ,(on 'anr 'anr) (Lsyl (blm_sameLoad blm_addSet xSetS) (iand ,(fst same-mem) (iand ,(pth lia 'anl 'anl 'anl)
