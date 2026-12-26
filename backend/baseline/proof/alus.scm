@@ -19,7 +19,7 @@
 		(backend baseline proof chains)
 		(prefix (only (backend baseline proof aluways) F) backend/baseline/proof/aluways:)
 		(prefix (only (backend baseline proof fetches) F) backend/baseline/proof/fetches:))
-	(export F alu-contract narrow-contract)
+	(export F alu-contract narrow-contract alu-classes alu-args text-of op-below)
 	(begin
 		(define F (unit "backend/baseline/proof/alus"))
 		(import-unit F backend/baseline/proof/fetches:F)
@@ -38,7 +38,7 @@
 		(define (chosen c)
 			(let loop ((os '(pReg pCell pConst)) (acc #false))
 				(define (then p) (if acc (tr acc p) p))
-				(if (eq? (car os) c) (then `(Lsyl ws_ifT ,head-is)) (loop (cdr os) (then `(Lsyl ws_ifF (mtbird (Lsyl Teqeq1 ,head-is) (La1i ,(sx-sym-ne c (car os))))))))))
+				(cond ((null? os) acc) ((eq? (car os) c) (then `(Lsyl ws_ifT ,head-is))) (else (loop (cdr os) (then `(Lsyl ws_ifF (mtbird (Lsyl Teqeq1 ,head-is) (La1i ,(sx-sym-ne c (car os)))))))))))
 		(define alu-text "bl_alu U Op Gx R Y X")
 		(define (when-place p) (str "bl_place U Y = " p #" /\ T. -> " alu-text " = "))
 		(theorem F blr_aluOfReg ((U Op Gx R Y X C class)) (str (when-place "sx_pReg C") "bl_rr Op R C X") (tr (chosen 'pReg) (mp* 'bl_rrEq same same arg-is same)))
@@ -50,6 +50,8 @@
 			(tr (chosen 'pConst) `(Lsyl ws_ifT (mpbird ,test-is anr)) (mp* 'bl_riEq same same `(Lsyl sx_iQuad_eq ,arg-is) same)))
 		(theorem F blr_aluOfLarge ((U Op Gx R Y X C class)) (str (when-const "~ ") "bl_const " one " C (bl_rr Op R " one " X)")
 			(tr (chosen 'pConst) `(Lsyl ws_ifF (mtbird ,test-is anr)) (mp* 'bl_constEq same arg-is same)))
+		(theorem F blr_aluOfLabel ((U Op Gx R Y X C class)) (str (when-place "sx_pLab C") "bl_ri Gx R (sx_iLab C) X")
+			(tr (chosen 'pLab) (mp* 'bl_riEq same same `(Lsyl sx_iLab_eq ,arg-is) same)))
 
 		# --The register 1
 		(theorem F blr_num1 () (str "T. -> abl_num " one) `(iand ,(is 1) (mpbird (Lsyl word_ltCongL ,(sxb-natv 1)) (La1i ,(bkM-lt 1 16)))))
