@@ -136,10 +136,24 @@
 		(theorem F blr_movReg ((U R Y X C class)) (str (when-place "sx_pReg C") "bl_mov U R Y X = bl_rr " mov8B " R C X") (tr (chosen 'pReg 'pReg) (mp* 'bl_rrEq same same arg-is same)))
 		(theorem F blr_movCell ((U R Y X class)) (str (when-place "sx_pCell") "bl_mov U R Y X = bl_rc " mov8B " R Y X") (chosen 'pCell 'pCell))
 		(theorem F blr_movConst ((U R Y X C class)) (str (when-place "sx_pConst C") "bl_mov U R Y X = bl_const R C X") (tr (chosen 'pConst 'pConst) (mp* 'bl_constEq same arg-is same)))
+		(theorem F blr_movLabel ((U R Y X C class)) (str (when-place "sx_pLab C") "bl_mov U R Y X = bl_low R (sx_iLab C) X")
+			(tr (chosen 'pLab 'pConst) (mp* 'bl_lowEq same `(Lsyl sx_iLab_eq ,arg-is) same)))
 		(theorem F blr_loadReg ((U R Y X C class)) (str (when-place "sx_pReg C") "bl_load U Y R X = X") (chosen 'pReg 'pReg))
 		(theorem F blr_loadCell ((U R Y X class)) (str (when-place "sx_pCell") "bl_load U Y R X = bl_rc " mov8B " R Y X") (tr (chosen 'pCell 'pReg) 'blr_movCell))
 		(theorem F blr_loadConst ((U R Y X C class)) (str (when-place "sx_pConst C") "bl_load U Y R X = bl_const R C X") (tr (chosen 'pConst 'pReg) 'blr_movConst))
+		(theorem F blr_loadLabel ((U R Y X C class)) (str (when-place "sx_pLab C") "bl_load U Y R X = bl_low R (sx_iLab C) X") (tr (chosen 'pLab 'pReg) 'blr_movLabel))
 		(theorem F blr_regReg ((U R Y C class)) (str (when-place "sx_pReg C") "bl_reg U Y R = C") (tr (chosen 'pReg 'pReg) arg-is))
 		(theorem F blr_regCell ((U R Y class)) (str (when-place "sx_pCell") "bl_reg U Y R = R") (chosen 'pCell 'pReg))
 		(theorem F blr_regConst ((U R Y C class)) (str (when-place "sx_pConst C") "bl_reg U Y R = R") (chosen 'pConst 'pReg))
+		(theorem F blr_regLabel ((U R Y C class)) (str (when-place "sx_pLab C") "bl_reg U Y R = R") (chosen 'pLab 'pReg))
+
+		# --A place that isn't a label
+		(define (not-label c) `(mtd (mtbird (Lsyl Teqeq1 ,head-is) (La1i ,(sx-sym-ne c 'pLab))) (exp (Lsyl ,head-is anr))))
+		(theorem F blr_regNot ((U Y C B class)) (str (when-place "sx_pReg C") "~ bl_place U Y = sx_pLab B") (not-label 'pReg))
+		(theorem F blr_cellNot ((U Y B class)) (str (when-place "sx_pCell") "~ bl_place U Y = sx_pLab B") (not-label 'pCell))
+		(theorem F blr_constNot ((U Y C B class)) (str (when-place "sx_pConst C") "~ bl_place U Y = sx_pLab B") (not-label 'pConst))
+		(theorem F blr_placedNot ((M A G D U Y class) (bound a j v g set)) "blr_placed M A G D U Y -> blr_noLabel U Y"
+			(named `(!! iald a (eori
+				(eori (!! eex j (!! eex v (Lsyl blr_regNot ,(on 'anr 'anr)))) (!! eex j (!! eex v (Lsyl blr_cellNot anr))))
+				(eori (!! eex j (!! eex v (Lsyl blr_constNot ,(on 'anr 'anr)))) (!! eex j (!! eex g (!! eex v (Lsyl blr_cellNot ,(on 'anr 'anl))))))))))
 ))

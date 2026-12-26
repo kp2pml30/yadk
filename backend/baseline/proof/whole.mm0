@@ -45,10 +45,10 @@ def blt_source (M A I N K Nb Rr En Y Dp Ev Lo R Q: class) (.o .f: set): wff = $
       blz_shows Rr En (blz_is u1 Y R Q mz)) /\ (blt_fitsObjects Q /\ (blr_says A Nb Lo /\ (pNat Nb /\ ~ paLT (pAdd N u80) (pMul u40 Nb))))) /\
   A. o A. f (blr_cleared M o A I N K /\ blt_isStart f ->
     (pr o Y e. Ev /\ pr o (pr mz (pr (blt_with f mz mz) R)) e. Lo) /\ blr_mayBe o A K Dp f mz mz (pAdd A blf_stack)) $;
---| The parts of the arena are large enough for the items `Js`
-def blt_roomy (N Co Cc Cb Js: class) (.j .z .c .q .g: set): wff = $ A. j A. z A. c A. q A. g (
-  (blt_records N j /\ ((pNat q /\ pAdd blc_head_size q = blt_part j blc_out_share_large blc_out_slack) /\
-    (pNat g /\ pMul blc_size_change g = blt_part j blc_change_share_large blc_change_slack))) /\
+--| The parts of the arena are large enough for the items `Js`: `q` octets behind the header and 16 more, `g` changes and `s` octets that are left
+def blt_roomy (N Co Cc Cb Js: class) (.j .z .c .q .g .s: set): wff = $ A. j A. z A. c A. q A. g A. s (
+  (blt_records N j /\ ((pNat q /\ pAdd (pAdd blc_head_size q) u10 = blt_part j blc_out_share_large blc_out_slack) /\
+    ((pNat g /\ (pNat s /\ paLT s blc_size_change)) /\ pAdd (pMul blc_size_change g) s = blt_part j blc_change_share_large blc_change_slack))) /\
       (pNat z /\ pAdd z (blt_part j blc_branch_share blc_branch_slack) = c) -> blr_rooms c z Co Cc Cb Js q g) $;
 --| 2. How the ELF `V` is laid out for these items: it shows the blocks `X`, which are those with the numbers below `Nb`, each with an address, and is not longer than
 --| the compiler allows. There is room for all, and `T` is the sum of the steps
@@ -57,12 +57,15 @@ def blt_layout (N Nb Rr En Y Co Cc Cb Ct R X J L V T: class) (.f .b .c .x: set):
     (blt_fits X /\ (A. b ((pNat b /\ paLT b Nb) <-> E. c pr b c e. X) /\ A. b ((pNat b /\ paLT b Nb) -> E. x blt_address L b x)))) /\
   A. f (blt_isStart f -> blt_shows V L u400000 Rr En (blt_is u1 mz mz Y (pr (blt_with f mz mz) R) blt_header X mz J) /\
     (blt_sum Ct (pr (blt_with f mz mz) R) T /\ blt_roomy N Co Cc Cb (pr (blt_with f mz mz) R))) $;
---| Where `compile` goes to `enter`: the header of the ELF is written, no body is open, and the start of rank 1 is at work before the items `R`
-def blr_begun (P L M A I N K Nb Y Dp Ev Lo Co Cc Cb R Ls V Nx O: class) (.f .j .b .c .o .q .g .s .d .w .u .r: set): wff = $
+--| Where `compile` goes to `enter`: the header of the ELF is written, no body is open, and the start of rank 1 is at work before the items `R`.
+--| `j` is the memory that has the tables, with the rank and the `h` blocks of the header of the input
+def blr_begun (P L M A I N K Nb Y Dp Ev Lo Co Cc Cb R Ls V Nx O: class) (.f .j .b .c .o .q .g .s .d .w .u .r .k .h .x: set): wff = $
   E. f E. j E. b E. c E. o E. q E. g E. s E. d E. w E. u E. r (
     (((blm_ready P L O A Nx /\ blr_rowed j A L) /\ ((blt_isStart f /\ blr_high O A K f mz mz) /\ blr_allowed O A K Dp f mz mz)) /\
       (blr_all j V V O A b c o K mz blt_header q mz s d w b u r mz Ls u400000 Nb mz /\
-        blr_body O A c K b (pAdd I N) Dp Ev Lo Co Cc Cb mz R (pr (blt_with f mz mz) R) Y mz q r)) /\ blm_same (blm_span A (pAdd A K)) M O) $;
+        blr_body O A c K b (pAdd I N) Dp Ev Lo Co Cc Cb mz R (pr (blt_with f mz mz) R) Y mz q r)) /\ (blm_same (blm_span A (pAdd A K)) M O /\
+      E. k E. h E. x ((mem_raw_loadRel M (pAdd I blf_header_rank) u8 k /\ mem_raw_loadRel M (pAdd I blf_header_blocks) u8 h) /\
+        (blt_records N x /\ blr_headed j A k h (pAdd x u2))))) $;
 --| The records of the program `W` are the input, and `W` is one that the reader may make: within the limits, and never undefined
 def blt_given (P L M A I N K W Nx: class): wff = $ (((yb_layout P L /\ blb_has P) /\ pNat Nx) /\ blt_room M A I N K) /\
   (blv_records M I N (blv_lisp W) /\ (blv_validLisp W /\ lcc_wellMade W)) $;
@@ -87,8 +90,8 @@ def blt_loopRuns (P L Rn M A I N K Nb Y Dp Ev Lo Co Cc Cb R Ls V T Kf Nx: class)
 def blt_linear (N T Kc Kf Rt Bs: class): wff =
   $ ((pNat Kc /\ pNat (pAdd T Kf)) /\ pNat (pAdd (pMul Rt N) Bs)) /\ ~ paLT (pAdd (pMul Rt N) Bs) (pAdd Kc (pAdd T Kf)) $;
 --| It is so if each part of the proof is. `hsource` and `hlayout` choose, and say what the blocks with objects and those of the bottom do; the others hold for all that
---| these 2 may choose. `k` is the number of blocks, and `e` what else the relations of the ranks 1 and 2 take from the input
-theorem blt_lispOf (P L Rn M A I N K W Dp Ev Co Cc Cb Ct Y Kc Kf Rt Bs Nx: class) {r q x j l v n k e: set} (b: set) (Rr En Lo: class k e)
+--| these 2 may choose. The steps `Ct` of an item may depend on the ELF: a block takes some for each place that waits for it. `k` is the number of blocks, and `e` what else the sets of the ranks 1 and 2 and what is known at the start take from the input
+theorem blt_lispOf (P L Rn M A I N K W Co Cc Cb Kc Kf Rt Bs Nx: class) {r q x j l v n k e: set} (b: set) (Rr En Y Dp Ev Lo: class k e) (Ct: class k e l v)
   (hM: $ xSet M $) (hA: $ xSet A $) (hI: $ xSet I $) (hN: $ xSet N $) (hK: $ xSet K $)
   (hsource: $ blt_given P L M A I N K W Nx -> E. r E. q E. k E. e (blt_source M A I N K k Rr En Y Dp Ev Lo r q /\
     refines (yo_traces (blt_objects q)) (lm_linux (ll_traces lp_table lp_operations W))) $)

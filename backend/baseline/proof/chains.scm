@@ -27,7 +27,7 @@
 		(only (backend baseline proof calls) call-text given-of core-text)
 		(only (backend baseline proof links) args-text with-results pool set-all has word-at name-at words-behind area-behind joined via link passing returned known with-extra exchange add-linked))
 	(export via-way via-emission via-call via-store via-assign via-turn passing returned retext replace requeue known with-extra word-at finish has order-of add-chain add-turn chain-binders turn-binders
-		turn-text turn-given pool)
+		turn-text turn-given pool start add-by less split rest-nat contract-frame bound)
 	(begin
 		(define str string-append)
 		(define sets '(hA hB hC hO hG))

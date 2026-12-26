@@ -101,7 +101,7 @@
 		(define emitted (str "(" order #" /\ blm_same (bls_emits A O S blf_args) M N)"))
 		(theorem F pub bls_moreStays ((A B C O S W M N Z F Rg Qu Hw class) (hZ "xSet Z")) (str emitted #" /\ bls_more W M A B C O Z F Rg Qu Hw -> bls_more W N A B C O Z F Rg Qu Hw")
 			(let ((far `(iand ,(on 'anl 'anl) (iand (Lsyl bls_emitsFar ,(on 'anl 'anl)) ,(on 'anl 'anr)))))
-				`(iand (iand (Lsyl bls_queueKeep (iand ,far ,(on 'anr 'anl 'anl))) (Lsyl bls_waitsKeep (iand ,far ,(on 'anr 'anl 'anr)))) (Lsyl (bll_withinStays hZ) (iand (iand anll (iand (Lsyl bls_farLogs anll) anlr)) anrr)))))
+				`(iand (iand (Lsyl bls_queueKeep (iand ,far ,(on 'anr 'anl 'anl))) (Lsyl bls_waitsKeep (iand ,far ,(on 'anr 'anl 'anr)))) (Lsyl (bll_withinStays hZ) (iand (iand anll (iand (Lsyl bls_farLogged anll) anlr)) anrr)))))
 
 		# --A place is assigned
 		(theorem F bll_othersAt ((M N A T K X Y class) (hK "xSet K") (hX "xSet X") (hY "xSet Y"))
