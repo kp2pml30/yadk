@@ -41,8 +41,8 @@
 			#"(lz_storeOnce H /\ word_below word_mod8 b) /\ lz_rep Y C H x (lp_nat b) -> E. w (w = pMul u2 b /\ lz_word H x w)"
 			`(!! opsUse v (La1i ,NAT) ,(note `(mpbird (Lsyl lzRepBytes anr) ,(snd 'anl))
 				(map-ex '(w) `(Lsyl (!! lz_hasWord w) anr)
-					`(iand ,(uses '(n) `(Lsyl (!! lzNumberE n) (Lsyl lz_wordNumber (iand (iand ,(pth (up 3) 'anl 'anl) (iand ,(at 3 2) anr))
-								(Lsyl (!! lzNatInt b q r) (iand (word_belowNat ,(pth (up 3) 'anl 'anr)) ,(at 3 1))))))
+					`(iand ,(uses '(n) `(Lsyl (!! lzNumberE n) (Lsyl (!! lzOctetNumber b q r) (iand (iand ,(pth (up 3) 'anl 'anl) (iand ,(at 3 2) anr))
+								(iand ,(at 3 1) ,(pth (up 3) 'anl 'anr)))))
 						(split (snd 'anr)
 							`(mEqTrd ,(snd 'anr) (Lsyl lzTwiceC (Lsyl lzNatOnce (iand ,(fst 'anr) ,(at 5 1)))))
 							`(sylc absurd (La1i ,(ne 0 1)) (Lsyl lzNegNo (iand ,(fst 'anr) ,(at 5 1)))))) anr)))))
@@ -69,7 +69,7 @@
 				(iand ,(nat 2) (iand anl (Lsyl lit_fin (mpbird (Lsyl bNatCong anr) ,(nat 0)))))
 				(iand (mEqTrd (opsSym (Dadd02 (sylc pMulNat ,(nat 2) anl))) (opsSym (Lsyl Taddeq2 anr))) (mpbird (Lsyl word_ltCongL anr) (La1i ,(bkM-lt 0 2))))))))
 		(theorem F lzTwiceHalf ((B class)) #"pNat B -> word_div (pMul u2 B) u2 B" (named 'lzTwiceDiv))
-		(theorem F lzOctetSmall ((B class)) #"pNat B /\ paLT B word_mod8 -> paLT B word_mod64" (proof (by lia :cert ((0 1)))))
+		(theorem F lzOctetInWord ((B class)) #"pNat B /\ paLT B word_mod8 -> paLT B word_mod64" (proof (by lia :cert ((0 1)))))
 		(theorem F lzOctetRem ((B class)) #"pNat B /\ paLT B word_mod8 -> paRem B u100 B" `(Lmpd anr (Lmpd anl (La1i (ax_mp ,(bkM-nat 256) word_remSmall)))))
 		(theorem F lzNextCat ((p b s set)) #"(x_seq p /\ word_below word_mod8 b) /\ x_seq s -> io_cat p (seq_cons b s) = io_cat (io_cat p (bytes_one b)) s"
 			(let ((one `(sylc bytes_oneSeq ,(snd 'anl) ,refl)))
@@ -199,7 +199,7 @@
 					(put (λ (k d env)
 						((read-slot 0 stores whole grown (λ (d) (fst (at d 7)))) k d env (λ (env)
 							((load-word nat-e (λ (d) (snd (at d 9))) V) (after 1 k) d env (λ (env)
-								((shr nat-e nat-b (λ (d) `(Lsyl lzOctetSmall ,(low-b d))) (λ (d) `(mpbird (Lsyl lzDivOther ,(fst (at d 9))) (Lsyl lzTwiceHalf ,(nat-b d))))) (after 2 k) d env (λ (env)
+								((shr nat-e nat-b (λ (d) `(Lsyl lzOctetInWord ,(low-b d))) (λ (d) `(mpbird (Lsyl lzDivOther ,(fst (at d 9))) (Lsyl lzTwiceHalf ,(nat-b d))))) (after 2 k) d env (λ (env)
 									((trunc 64 nat-b nat-b (λ (d) (snd (byte d))) (λ (d) `(Lsyl lzOctetRem ,(low-b d)))) (after 3 k) d env (λ (env)
 										(uses '(i) `(Lsyl (!! lz_partlyNext i ,(num 3) ,(num 2) ,(num 14)) (iand
 												(iand ,(partly d) (iand ,(stores d) (iand ,(byte d) ,(fst (at d 11)))))
