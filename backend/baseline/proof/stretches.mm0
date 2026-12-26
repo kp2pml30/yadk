@@ -13,6 +13,9 @@ theorem blz_bothIn (V Z X: class) (hX: $ xSet X $): $ X e. V /\ X e. Z -> X e. b
 --| The items from `R` to `Re` are blocks. A program that has them is in `V`, and in `Z` if it also has what `blz_world` says
 def blz_tells (Rr En U I T A O W Y C L H R Re V Z: class) (.g .p: set): wff =
   $ E. g (blz_shows Rr En (blz_is u1 H R g Re) /\ (A. p (blz_has p g -> p e. V) /\ A. p ((blz_world U I T A O W Y C L p /\ blz_has p g) -> p e. Z))) $;
+--| The record of an item that starts a block is what its items are; it isn't in `blz_inside Rr`, so `blz_tellsThen` comes first
+theorem blz_tellsLift (Rr En U I T A O W Y C L H F R K J Re V Z: class) (hH: $ xSet H $) (hF: $ xSet F $) (hR: $ xSet R $) (hK: $ xSet K $) (hJ: $ xSet J $) (hRe: $ xSet Re $):
+  $ blz_tells Rr En U I T A O W Y C L K J Re V Z /\ (pr (pr H (pr F R)) (pr K J) e. Rr /\ blt_opens F) -> blz_tells Rr En U I T A O W Y C L H (pr F R) Re V Z $;
 theorem blz_tellsThen (Rr En U I T A O W Y C L H R Re Rz V Z Va Za: class) (hH: $ xSet H $) (hR: $ xSet R $) (hRe: $ xSet Re $) (hRz: $ xSet Rz $):
   $ blz_tells (blz_inside Rr) En U I T A O W Y C L H R Re V Z /\ blz_tells Rr En U I T A O W Y C L H Re Rz Va Za ->
     blz_tells Rr En U I T A O W Y C L H R Rz (blz_both V Va) (blz_both Z Za) $;

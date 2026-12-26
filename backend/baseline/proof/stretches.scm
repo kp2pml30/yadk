@@ -149,6 +149,11 @@
 			(str "g = G -> ((" row ") <-> (" (tells-row "R" "Re" "G" "V" "Z") "))") (proof (by congr)))
 		(theorem F blz_tellsOf ((Rr En U I T A O W Y C L H R Re V Z G class) (bound p set) (hG "xSet G")) (str (tells-row "R" "Re" "G" "V" "Z") " -> " (tells "Rr" "R" "Re" "V" "Z"))
 			(named `(!! opsUse g (La1i hG) ,(ex '(g) `(mpbird (Lsyl (!! blz_tellsC p) ,(at 1 1)) ,(up 1))))))
+		(theorem F pub blz_tellsLift ((Rr En U I T A O W Y C L H F R K J Re V Z class) (hH "xSet H") (hF "xSet F") (hR "xSet R") (hK "xSet K") (hJ "xSet J") (hRe "xSet Re"))
+			#"blz_tells Rr En U I T A O W Y C L K J Re V Z /\ (pr (pr H (pr F R)) (pr K J) e. Rr /\ blt_opens F) -> blz_tells Rr En U I T A O W Y C L H (pr F R) Re V Z"
+			(named `(Lmpd (Lsyl (!! blz_tellsOut g p) anl) (!! opsElim g (exp (Lsyl (!! blz_tellsOf p xSetS) (iand
+				(Lsyl (blz_showsLift hH hF xSetS hR hRe ,one hK hJ) (iand ,(on 'anr 'anl) (iand ,(on 'anl 'anr 'anl) (ibid (exp ,(on 'anl 'anl 'anr 'anr)) (exp ,same)))))
+				,(on 'anr 'anr))))))))
 		# each program is in both classes: LEFT and RIGHT have the facts on the 2 parts, HAS that it has the blocks, and WITH adds the world to that
 		(define (in-both left right has with) `(sylc (!! al2imi p (exp (exp (Lsyl (blz_bothIn xSetS) (iand
 			(Lmpd ,(with `(Lsyl blz_hasLeft ,has)) ,(on 'anl 'anl)) (Lmpd ,(with `(Lsyl blz_hasRight ,has)) ,(on 'anl 'anr))))))) ,left ,right))
