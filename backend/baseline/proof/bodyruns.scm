@@ -9,7 +9,7 @@
 		(only (backend baseline proof walk) add-theorem)
 		(only (backend baseline proof branches) at-terms)
 		(prefix (only (backend baseline proof payoffs) F) backend/baseline/proof/payoffs:))
-	(export F sp all-of inside-of inside-parts under-inside goal-at)
+	(export F sp all-of body-of inside-of inside-parts under-inside goal-at runs-vars runs-text add-public)
 	(begin
 		(define F (unit "backend/baseline/proof/bodyruns"))
 		(import-unit F backend/baseline/proof/payoffs:F)

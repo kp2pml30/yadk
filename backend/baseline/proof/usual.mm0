@@ -1,0 +1,13 @@
+import "bodyruns.mm0";
+--| An item of rank 0 that is neither a branch nor the start of a block: nothing waits for it, no body starts with it
+def bli_usual (F: class) (.i .r: set): wff = $ E. i E. r (F = pr i r /\ (((pNat i /\ ~ i = mz) /\ paLT i blc_up) /\ ~ i = blc_op_branch)) $;
+theorem bli_usualLet (D F X G W: class): $ blt_let D F X G W -> bli_usual F $;
+theorem bli_usualDo (F G: class): $ blt_do F G -> bli_usual F $;
+theorem bli_usualEnd (F E X T: class): $ blt_end F E X T -> bli_usual F $;
+theorem bli_usualLow (F: class): $ bli_usual F -> blt_isLow F $;
+theorem bli_usualShut (F E X: class) (hE: $ xSet E $) (hX: $ xSet X $): $ bli_usual F -> ~ blt_opens (blt_with F E X) $;
+theorem bli_usualRuns (F X: class): $ bli_usual F -> ~ blt_branch F X $;
+theorem bli_usualIn (F L: class) (hL: $ xSet L $):$ bli_usual F -> ~ blt_starts F L $;
+--| A branch is of rank 0 too, and starts no body
+theorem bli_forkLow (F X: class): $ blt_branch F X -> blt_isLow F $;
+theorem bli_forkShut (F X E Y: class) (hE: $ xSet E $) (hY: $ xSet Y $): $ blt_branch F X -> ~ blt_opens (blt_with F E Y) $;
