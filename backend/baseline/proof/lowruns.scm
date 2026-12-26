@@ -1,0 +1,102 @@
+# 1 item of rank 0 more in front of what the induction has: from its row, with what `next` and `enter` do behind it
+(define-library (backend baseline proof lowruns)
+	(import (owl toplevel)
+		(core file)
+		(only (frontend lisp push over) over-classes)
+		(backend object proof tac)
+		(only (backend object proof simtac) congr)
+		(only (backend baseline proof walk) add-theorem)
+		(only (backend baseline proof relate) core-of)
+		(only (backend baseline proof branches) at-terms)
+		(except (backend baseline proof bodyruns) F)
+		(prefix (only (backend baseline proof usual) F) backend/baseline/proof/usual:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/lowruns"))
+		(import-unit F backend/baseline/proof/usual:F)
+		(define str string-append)
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define same '(La1i mEqId))
+		(define (elim names p) (foldr (λ (x p) `(!! opsElim ,x ,p)) p names))
+		(define (all-in names p) (foldr (λ (x p) `(!! iald ,x ,p)) p names))
+		(define b-set '((b set)))
+
+		# --The words of the statements
+		(define (row-text m v k g h w z f q r n)
+			(sp "blr_row J" v "Vf" m "A B C O S" g "I (pAdd Oc" (str q ")") h "Sr D" w z f "(pAdd Jc" (str r ")") "Ls Ad Nb" k "Kw Fi E X Sn Dn In" q r "Pc Jc bln_go P L R" n "b"))
+		(define row-vars '(m v k g h w z f q r n))
+		(define row-args '(J Vf A B C O S Ls Ad Nb Kw P L R Sr D I Fi E X Sn Dn In Oc Jc Pc))
+		(def F bli_anyrow ((J Vf A B C O S Ls Ad Nb Kw P L R Sr D I Fi E X Sn Dn In Oc Jc Pc class) (b set) (dummy m v k g h w z f q r n set)) wff
+			(str (foldr (λ (v p) (str "A. " (symbol->string v) " " p)) "" row-vars) (row-text "m" "v" "k" "g" "h" "w" "z" "f" "q" "r" "n")))
+		(define F (at-terms F "bli_anyrowAt" row-args b-set "bli_anyrow J Vf A B C O S Ls Ad Nb Kw P L R Sr D I Fi E X Sn Dn In Oc Jc Pc b" row-vars '() row-text))
+		(define item "(blt_with Fi E X)")
+		(define rows-is "bli_rows J Vf A B C O S Ls Ad Nb Kw Ku Kp Co Cc P L R Sr D I Fi E X Sn Dn In Tc b")
+		(define rows-has
+			(str "E. o E. j E. p ((((pNat o /\\ pAdd I o = In) /\\ bli_most Co " item #" o) /\ ((pNat j /\ bli_most Cc " item #" j) /\ (pNat p /\ ~ paLT Tc (pAdd (pAdd Kp p) (pMul Ku j))))) /\ "
+				"(blr_rowed J A L -> bli_anyrow J Vf A B C O S Ls Ad Nb Kw P L R Sr D I Fi E X Sn Dn In o j p b))"))
+		(def F bli_rows ((J Vf A B C O S Ls Ad Nb Kw Ku Kp Co Cc P L R Sr D I Fi E X Sn Dn In Tc class) (b set) (dummy o j p set)) wff rows-has)
+		(theorem F bli_rowsOut ((J Vf A B C O S Ls Ad Nb Kw Ku Kp Co Cc P L R Sr D I Fi E X Sn Dn In Tc class) (b set) (bound o j p set)) (str rows-is " -> " rows-has) 'Lid)
+
+		# --Nothing waits before such an item, so the state is the one that is said
+		(theorem F bli_noneWaits ((H Fi class) (bound x f set)) #"blr_entered H Fi /\ bli_usual Fi -> H = mz"
+			(named `(Lmpd anl (eord (exp anr) (eord (exp (sylc absurd anr (Lsyl bli_usualLow ,(on 'anl 'anr))))
+				(!! opsElim x (!! opsElim f (exp (sylc absurd (Lsyl bli_usualRuns ,(on 'anl 'anr)) ,(on 'anr 'anr))))))))))
+		(theorem F bli_dueIs ((V Ls Kw Hw Sr D I Q Rg N Sn Dn In Qn Rn Nn class) (bound x f r set))
+			#"Hw = mz /\ blr_due V Ls Kw Hw Sr D I Q Rg N Sn Dn In Qn Rn Nn -> ((Sn = Sr /\ Dn = D) /\ (In = I /\ Qn = Q)) /\ (Rn = Rg /\ Nn = N)"
+			(named `(Lmpd anr (eord (exp ,(on 'anr 'anr)) (!! opsElim x (!! opsElim f (!! opsElim r (exp (sylc absurd (La1i (xPairNe xSetS)) (mEqTrd (opsSym ,(on 'anr 'anl 'anl 'anl)) ,(on 'anl 'anl))))))))))
+		(define (all-text hw s d i q r) (sp "blr_all J V Vf M A B C O S G" i q "H" s d "W Z F" r hw "Ls Ad Nb K"))
+		(theorem F bli_allC ((J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Sn Dn In Qn Rn Hn class))
+			(str #"((Sn = Sr /\ Dn = D) /\ (In = I /\ Qn = Q)) /\ (Rn = Rg /\ Hn = Hw) -> (" (all-text "Hn" "Sn" "Dn" "In" "Qn" "Rn") " <-> " (all-text "Hw" "Sr" "D" "I" "Q" "Rg") ")") (proof (by congr)))
+		(theorem F bli_allRoom ((J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K class)) (str (all-text "Hw" "Sr" "D" "I" "Q" "Rg") " -> pNat Q") (named (fst (core-of (on 'anl 'anl 'anl) 'room))))
+		(theorem F bli_lowItem ((M A S Fi E X class)) #"blr_work M A S Fi E X /\ blt_isLow Fi -> blr_item M A S Fi E X"
+			(named `(Lmpd anl (eord (exp ,(on 'anr 'anr)) (exp (sylc absurd ,(on 'anr 'anl) anlr))))))
+
+		# --How the row goes on
+		(define kept-low #"(blm_same (blt_writes A B C S) M m /\ blr_blocks M m A Nb)")
+		(theorem F bli_thenSet ((J Vf M A B C O S G H W Z F Ls Ad Nb Kw Sn Dn In Qn Rn Bl P L R N class) (b set) (bound m v k h s d i q g n set))
+			(str "A. m A. v A. k A. h A. s A. d A. i A. q A. g A. n (((" (all-of "v" "m" "G" "H" "W" "Z" "F" "h" "k" "s" "d" "i" "q" "g") #" /\ (h = mz /\ " (sp "blr_due Vf Ls Kw h s d i q g n Sn Dn In Qn Rn N")
+				#")) /\ " kept-low ") -> " (goal-at "Bl" "m" "n") ") -> blr_then J Vf M A B C O S G H W Z F Ls Ad Nb Kw Sn Dn In Qn Rn Bl P L R N b") (named 'Lid))
+		(theorem F bli_thenOn ((J Vf M A B C O S G H W Z F Ls Ad Nb Kw Sn Dn In Qn Rn Bl P L R N class) (b set) (bound m v k set))
+			(str "A. m A. v A. k ((" (all-of "v" "m" "G" "H" "W" "Z" "F" "mz" "k" "Sn" "Dn" "In" "Qn" "Rn") #" /\ " kept-low ") -> " (goal-at "Bl" "m" "N") ") -> A. m A. v A. k ((" (all-of "v" "m" "G" "H" "W" "Z" "F" "mz" "k" "Sn" "Dn" "In" "Qn" "Rn")
+				#" /\ " kept-low ") -> " (goal-at "Bl" "m" "N") ")") 'Lid)
+		(theorem F bli_thenBy ((J Vf M A B C O S G H W Z F Ls Ad Nb Kw Sn Dn In Qn Rn Bl P L R N class) (b set) (bound m v k h s d i q g n set))
+			(str "A. m A. v A. k ((" (all-of "v" "m" "G" "H" "W" "Z" "F" "mz" "k" "Sn" "Dn" "In" "Qn" "Rn") #" /\ " kept-low ") -> " (goal-at "Bl" "m" "N") ") -> blr_then J Vf M A B C O S G H W Z F Ls Ad Nb Kw Sn Dn In Qn Rn Bl P L R N b")
+			(let ((is `(Lsyl (!! bli_dueIs x1 f1 r1) ,(on 'anr 'anl 'anr))))
+				(named `(Lsyl (!! bli_thenSet m v k h s d i q g n) ,(all-in '(m v k h s d i q g n) `(exp
+					(mpbid ,(congr 'congr_blp_ok same same same same same same same (snd (snd is)))
+						(Lmpd (iand (mpbird (Lsyl bli_allC (iand ,(fst is) (iand ,(fst (snd is)) (opsSym ,(on 'anr 'anl 'anr 'anl))))) ,(on 'anr 'anl 'anl)) ,(on 'anr 'anr))
+							(Lsyl (!! eal k) (Lsyl (!! eal v) (Lsyl (!! eal m) anl)))))))))))
+
+		# --Inside a body behind the row, with nothing that waits
+		(define F (fold (over-classes '(J Vf M A B C O S G H W Z F Ls Ad Nb Kw Zs Dp Ev Lo Co Cc Cb Is Js Y Un N)) F (list (list 'bli_insideNone '(v k s d i q g)
+			(str (all-of "v" "M" "G" "H" "W" "Z" "F" "mz" "k" "s" "d" "i" "q" "g") #" /\ " (body-of "M" "Z" "Is" "Js" "Y" "Un" "q" "g") " -> "
+				(inside-of "M" "G" "H" "W" "Z" "F" "mz" "Is" "Js" "Y" "Un" "s" "d" "i" "q" "g" "N" "N"))))))
+		(define lows-text (λ (m u f e x r) (sp "(pr" m "(pr" u (str "(pr (blt_with " f) e (str x ")") (str r #")) e. Lo /\ (blt_isLow ") f #"/\ ~ E. l blt_starts" f "l)) -> pr" m "(pr" u (str r ") e. Lo"))))
+		(define F (at-terms F "blr_lowsGoAt" '(Lo) '() "blr_lowsGo Lo" '(m u f e x r) '(l) lows-text))
+		(define F (at-terms F "blr_saysAt" '(A Nb Lo) '() "blr_says A Nb Lo" '(m u f e x r) '()
+			(λ (m u f e x r) (sp "pr" m "(pr" u (str "(pr (blt_with " f) e (str x ")") (str r ")) e. Lo -> blr_labelled") m "A Nb" f))))
+		(define before (str "(bls_order A B C O S /\\ blr_between B C Z) /\\ ((blr_quiet A B C S Nb Ev Eh Lo /\\ (blr_lowsGo Lo /\\ bli_usual Fi)) /\\ (blm_same (blt_writes A B C S) M N /\\ blr_blocks M N A Nb))"))
+		(theorem F bli_bodyLow ((M N A B C O S Z Nb Zs Dp Ev Eh Lo Co Cc Cb Fi E X Is Js Y Un Q Rg Qn Rn class) (bound x y l m1 n1 y1 set)
+				(sM "xSet M") (sN "xSet N") (sFi "xSet Fi") (sE "xSet E") (sX "xSet X") (sIs "xSet Is") (sY "xSet Y") (sU "xSet Un"))
+			(str "(" before #") /\ (" (body-of "M" "Z" "Is" (str "(pr " item " Is)") "Y" "Un" "Q" "Rg") #" /\ blr_rooms C Z Co Cc Cb Is Qn Rn) -> (" (body-of "N" "Z" "Is" "Is" "Y" "Un" "Qn" "Rn") #" /\ blr_kept A B S Z Eh Y M N)")
+			(let* ((g (λ steps (apply on (cons 'anl steps)))) (order (g 'anl 'anl)) (same-low (g 'anr 'anr 'anl)) (usual (g 'anr 'anl 'anr 'anr)) (known (on 'anr 'anl 'anl))
+					(moved (λ (less) `(Lsyl blm_sameLess (iand ,less ,same-low))))
+					(quiet (λ (set) `(Lmpd (iand ,(moved `(Lsyl blr_writesWalks ,order)) ,(g 'anr 'anr 'anr)) (Lsyl (!! blr_quietAt m1 n1 y1 sM sN ,set) ,(g 'anr 'anl 'anl)))))
+					(names `(Lmpd ,(pth known 'anr 'anr 'anl) ,(fst (quiet 'sY)))))
+				(named `(iand (iand
+						(iand (Lmpd ,(fst known) (Lsyl blr_comingKeep (iand ,order ,(moved `(Lsyl blr_writesBehind ,order)))))
+							(iand (Lsyl (!! blr_openingBody x y) (iand (iand ,(g 'anl) ,(moved '(La1i (ax_mp tru blr_writesOpening)))) ,(pth known 'anr 'anl)))
+								(iand ,(fst names) (Lmpd
+									(Lmpd (iand ,(pth known 'anr 'anr 'anr) (iand (Lsyl bli_usualLow ,usual) (inotda (Lmpd anr (!! opsElim l (exp (sylc absurd (Lsyl (bli_usualIn xSetS) ,(on 'anl 'anl 'anl 'anr 'anl 'anr 'anr)) anr)))))))
+										(Lsyl (blr_lowsGoAt sM sU sFi sE sX sIs) ,(g 'anr 'anl 'anr 'anl)))
+									,(snd (quiet '(xSetP sU sIs)))))))
+						,(on 'anr 'anr))
+					(iand ,(moved `(Lsyl blr_innerWrites ,(g 'anl))) ,(snd names))))))
+
+		# --Numbers
+		(theorem F bli_stepsFit ((P T W J N Kp A Na M class))
+			#"(((pNat P /\ pNat Kp) /\ (pNat J /\ pNat W)) /\ (pNat N /\ pNat A)) /\ ((M = pAdd Na N /\ Na = pAdd A W) /\ ~ paLT A (pAdd (pAdd Kp P) J)) -> ~ paLT M (pAdd P (pAdd Kp (pAdd W (pAdd J N))))"
+			(proof (by lia :cert ((0 1) (1 1) (2 1)))))
+		(theorem F bli_octetsFit ((I O Q In class)) #"((pNat I /\ pNat O) /\ pNat Q) /\ pAdd I O = In -> pAdd I (pAdd O Q) = pAdd In Q" (proof (by lia :cert ((0 1)))))
+		(theorem F bli_sumNat ((C R N class) (bound f r v w y i z set) (hR "xSet R") (hN "xSet N")) "blt_sum C R N -> pNat N" 'Lid)
+))

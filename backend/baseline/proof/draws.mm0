@@ -1,0 +1,15 @@
+import "grows.mm0";
+import "loopshapes.mm0";
+import "nextways.mm0";
+import "itemsets.mm0";
+import "../../object/proof/leword.mm0";
+--| `next` with the item `Fi` on the stack, in at most 82 steps: the case of `blr_draws` where the top isn't the start of the stack
+theorem blr_drawsStack (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Co Cc Cb Bw Fi E X Is Y Un Qn Rn P L R N: class) (b: set) {n: set} (hM: $ xSet M $)
+  (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hS: $ xSet Zs $) (hF: $ xSet Fi $) (hE: $ xSet E $) (hX: $ xSet X $)
+  (hI: $ xSet Is $) (hY: $ xSet Y $) (hU: $ xSet Un $):
+  $ (((blm_ready P L M A N /\ blr_quiet A B C S Nb Ev Eh Lo) /\ ~ mem_raw_loadRel M (pAdd A blf_top) u8 (pAdd A blf_stack)) /\
+      (blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K /\
+        blr_body M A C S Z Zs Dp Ev Lo Co Cc Cb Bw (pr (blt_with Fi E X) Is) (pr (blt_with Fi E X) Is) Y Un Qn Rn)) /\
+    A. n (((blr_all J V Vf n A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K /\ blr_body n A C S Z Zs Dp Ev Lo Co Cc Cb Bw Is (pr (blt_with Fi E X) Is) Y Un Qn Rn) /\
+        ((blr_work n A S Fi E X /\ blr_allowed n A S Dp Fi E X) /\ blr_kept A B S Z Eh Y M n)) -> blp_ok P L R bln_enter n (sxd_from1 (cgr_w A mz)) b N) ->
+    blp_ok P L R bln_next M (sxd_from1 (cgr_w A mz)) b (pAdd (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u2))))) N) $;

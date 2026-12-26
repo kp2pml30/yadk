@@ -1,0 +1,10 @@
+import "loopshapes.mm0";
+--| How many bodies the items `C` behind a member of `blt_shows` still end says how many those from `R` on do: 1 more within a body
+theorem blt_awaitsOver (V Ls Z Rr En Wt: class) {q s d h r i x c j k: set}:
+  $ (blt_weighsLow Wt /\ blt_weighsHigh Rr Wt) /\ (blt_shows V Ls Z Rr En (blt_is q s d h r i x c j) /\ (pNat k /\ blt_awaits Wt c k)) ->
+    (q = u1 -> blt_awaits Wt r k) /\ (~ q = u1 -> blt_awaits Wt r (ms k)) $;
+--| So where the stack is empty no branch is open if the item to come opens a body
+theorem blr_unnestedAt (M A B S Z Zs Dp Lo Wt Un F R K: class) (hM: $ xSet M $) (hF: $ xSet F $) (hR: $ xSet R $) (hU: $ xSet Un $):
+  $ (blr_topmost A S Zs Dp Lo Wt /\ (pr M (pr Un (pr F R)) e. Lo /\ blr_coming M A S Zs Dp (pr F R))) /\
+    ((mem_raw_loadRel M (pAdd A blf_top) u8 (pAdd A blf_stack) /\ blt_awaits Wt (pr F R) K) /\ (pNat B /\ (pNat K /\ Z = pAdd B (pMul blc_size_branch K)))) ->
+    blr_unnested M A B Z F $;

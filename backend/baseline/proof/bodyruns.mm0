@@ -1,0 +1,43 @@
+import "payoffs.mm0";
+--| Between 2 items of a body, whatever the ELF is without the open places: what is known where `Hw` waits, with the state `Sn`, `Dn` and `In` as if it were done. The
+--| items `Is` are to come, there is room for `Js`, and of the `N` steps `Nn` are left when nothing waits any more
+def bli_inside (J Vf M A B C O S G H W Z F Ls Ad Nb Kw Zs Dp Ev Lo Co Cc Cb Hw Is Js Y Un Sn Dn In Qn Rn N Nn: class) (.v .k .s .d .i .q .g: set): wff =
+  $ E. v E. k E. s E. d E. i E. q E. g ((blr_all J v Vf M A B C O S G i q H s d W Z F g Hw Ls Ad Nb k /\ blr_due Vf Ls Kw Hw s d i q g N Sn Dn In Qn Rn Nn) /\
+    blr_body M A C S Z Zs Dp Ev Lo Co Cc Cb u1 Is Js Y Un Qn Rn) $;
+--| The end of a body, as it is known at a later memory, and with fewer changes: each change that is gone has its `Ku` steps
+theorem bli_endsMove (J Vf M Mn A B C O S G Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Yn Js Un Rr Nc P L R N: class) (b: set)
+  (sM: $ xSet M $) (sMn: $ xSet Mn $) (sY: $ xSet Y $) (sYn: $ xSet Yn $):
+  $ (blr_kept A B S Z Eh Y M Mn /\ blr_links Eh) /\ blr_ends J Vf M A B C O S G Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Js Un Rr Nc P L R N b ->
+    blr_ends J Vf Mn A B C O S G Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Yn Js Un Rr Nc P L R N b $;
+theorem bli_endsLess (J Vf M A B C O S G Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Js Un Rr Rn K Nc P L R N: class) (b: set):
+  $ (((pNat Ku /\ pNat K) /\ (pNat Nc /\ pNat N)) /\ pAdd K Rn = Rr) /\ blr_ends J Vf M A B C O S G Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Js Un Rr Nc P L R N b ->
+    blr_ends J Vf M A B C O S G Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Js Un Rn Nc P L R (pAdd (pMul Ku K) N) b $;
+--| `next` and `enter` together: from `next` with an item that opens no body to `go` with it at work, in at most `Kp` steps. What waits there goes on to wait, or is done
+def bli_turns (J Vf A B C O S Ls Ad Nb Kw Kp Zs Dp Ev Eh Lo Co Cc Cb P L R: class) (b: set)
+    (.g .h .w .z .f .m .p .n .o .s .d .i .q .r .y .u .k .e .x .l .a .c .t: set): wff =
+  $ A. g A. h A. w A. z A. f A. m A. p A. n A. o A. s A. d A. i A. q A. r A. y A. u A. k A. e A. x A. l (
+    ((((blm_ready P L m A n /\ blr_between B C z) /\ ~ blt_opens (blt_with k e x)) /\
+        bli_inside J Vf m A B C O S g h w z f Ls Ad Nb Kw Zs Dp Ev Lo Co Cc Cb p (pr (blt_with k e x) l) (pr (blt_with k e x) l) y u s d i q r n o) /\
+      A. a A. c A. t (((bli_inside J Vf a A B C O S g h w z f Ls Ad Nb Kw Zs Dp Ev Lo Co Cc Cb c l (pr (blt_with k e x) l) y u s d i q r t o /\ blm_ready P L a A t) /\
+          (((blr_work a A S k e x /\ blr_allowed a A S Dp k e x) /\ (blr_entered c k /\ (c = mz \/ c = p))) /\ blr_kept A B S z Eh y m a)) ->
+        blp_ok P L R bln_go a (sxd_from1 (cgr_w A mz)) b t)) ->
+    blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b (pAdd Kp n)) $;
+--| What the induction says of a member of `blt_shows` with `Q` = 0, `blt_is mz Sr D Y Ra I X Js Ij`: `blr_runs`, whatever is open and in the log
+def bli_anygoes (J Vf A B C O S Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I X Js Ij: class) (b: set)
+    (.g .h .w .z .f .k .e .x .l .t .v .a .c .n: set): wff =
+  $ A. g A. h A. w A. z A. f A. k A. e A. x A. l A. t A. v A. a A. c A. n ((Ra = pr (blt_with k e x) l /\ X = pr t v) ->
+      blr_runs J Vf A B C O S g h w z f Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y t k e x l I v Js Ij a c P L R n b) $;
+def bli_goes (J Vf A B C O S Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I X Js Ij: class) (b: set) (.k .e .x .l: set): wff =
+  $ (E. k E. e E. x E. l (Ra = pr (blt_with k e x) l /\ ~ blt_opens (blt_with k e x)) /\ ((pNat I /\ pNat Ij) /\ ~ paLT Ij I)) /\
+    bli_anygoes J Vf A B C O S Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I X Js Ij b $;
+--| `next` with the items of such a member to come
+theorem bli_next (Gi: wff) (J Vf M A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Zs Dp Ev Eh Lo Co Cc Cb Ct Hw Sr D Y Ra I T Xb Js Ij Un Q Rg Na Nc P L R Ns N: class) (b: set)
+  (sM: $ xSet M $) (sG: $ xSet G $) (sH: $ xSet H $) (sW: $ xSet W $) (sZ: $ xSet Z $) (sF: $ xSet F $) (sHw: $ xSet Hw $) (sSr: $ xSet Sr $) (sD: $ xSet D $) (sY: $ xSet Y $)
+  (sI: $ xSet I $) (sT: $ xSet T $) (sXb: $ xSet Xb $) (sUn: $ xSet Un $) (sQ: $ xSet Q $) (sRg: $ xSet Rg $) (sNa: $ xSet Na $) (sNc: $ xSet Nc $) (sNs: $ xSet Ns $) (sN: $ xSet N $)
+  (hT: $ Gi -> bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Zs Dp Ev Eh Lo Co Cc Cb P L R b $) (hLink: $ Gi -> blr_links Eh $)
+  (hB: $ Gi -> bli_goes J Vf A B C O S Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I (pr T Xb) Js Ij b $)
+  (hReady: $ Gi -> blm_ready P L M A Ns /\ pNat N $) (hRow: $ Gi -> blr_rowed J A L /\ blr_says A Nb Lo $) (hBz: $ Gi -> blr_between B C Z $) (hMost: $ Gi -> paLT Ij blc_most $)
+  (hSum: $ Gi -> blt_sum Ct Ra Na /\ blt_sum Ct Js Nc $) (hF: $ Gi -> blr_unfused Hw T $)
+  (hI: $ Gi -> bli_inside J Vf M A B C O S G H W Z F Ls Ad Nb Kw Zs Dp Ev Lo Co Cc Cb Hw Ra Ra Y Un Sr D I Q Rg Ns (pAdd Na N) $)
+  (hEnd: $ Gi -> blr_ends J Vf M A B C O S G Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Js (blm_and Un Xb) Rg Nc P L R N b $):
+  $ Gi -> blp_ok P L R bln_next M (sxd_from1 (cgr_w A mz)) b (pAdd Kp Ns) $;

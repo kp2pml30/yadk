@@ -1,0 +1,20 @@
+import "usual.mm0";
+--| The row of the item `Fi` from any state with the registers and places `Sr`, the widths `D` and the text up to `I`: it adds `Oc` octets and `Jc` changes, in `Pc` steps from `go` on
+def bli_anyrow (J Vf A B C O S Ls Ad Nb Kw P L R Sr D I Fi E X Sn Dn In Oc Jc Pc: class) (b: set) (.m .v .k .g .h .w .z .f .q .r .n: set): wff =
+  $ A. m A. v A. k A. g A. h A. w A. z A. f A. q A. r A. n
+    blr_row J v Vf m A B C O S g I (pAdd Oc q) h Sr D w z f (pAdd Jc r) Ls Ad Nb k Kw Fi E X Sn Dn In q r Pc Jc bln_go P L R n b $;
+--| What the ledger pays for it, `Tc` steps among them: with `Kp` for `next` and `enter`, and `Ku` for each change, that a 2nd arm may have to undo
+def bli_rows (J Vf A B C O S Ls Ad Nb Kw Ku Kp Co Cc P L R Sr D I Fi E X Sn Dn In Tc: class) (b: set) (.o .j .p: set): wff =
+  $ E. o E. j E. p ((((pNat o /\ pAdd I o = In) /\ bli_most Co (blt_with Fi E X) o) /\
+      ((pNat j /\ bli_most Cc (blt_with Fi E X) j) /\ (pNat p /\ ~ paLT Tc (pAdd (pAdd Kp p) (pMul Ku j))))) /\
+    (blr_rowed J A L -> bli_anyrow J Vf A B C O S Ls Ad Nb Kw P L R Sr D I Fi E X Sn Dn In o j p b)) $;
+--| 1 item more in front, which is no branch: `blr_runs` from its row and from what the induction says of the items behind it
+theorem bli_plainRuns (Gi: wff) (J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y T Fi E X Is I Tn Xb Js Ij Sn Dn In Na Nc P L R N: class) (b: set) {a: set}
+  (sG: $ xSet G $) (sH: $ xSet H $) (sW: $ xSet W $) (sZ: $ xSet Z $) (sF: $ xSet F $) (sFi: $ xSet Fi $) (sE: $ xSet E $) (sX: $ xSet X $) (sIs: $ xSet Is $) (sSn: $ xSet Sn $)
+  (sDn: $ xSet Dn $) (sIn: $ xSet In $) (sY: $ xSet Y $) (sTn: $ xSet Tn $) (sXb: $ xSet Xb $) (sJs: $ xSet Js $) (sNa: $ xSet Na $) (sNc: $ xSet Nc $) (sN: $ xSet N $)
+  (hKu: $ Gi -> pNat Ku $) (hKp: $ Gi -> pNat Kp $) (hF: $ Gi -> bli_usual Fi $)
+  (hT: $ Gi -> bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Zs Dp Ev Eh Lo Co Cc Cb P L R b $)
+  (hLink: $ Gi -> blr_links Eh $) (hQuiet: $ Gi -> blr_quiet A B C S Nb Ev Eh Lo $) (hLows: $ Gi -> blr_lowsGo Lo $)
+  (hRow: $ Gi -> A. a (pr (blt_with Fi E X) a e. Ct -> bli_rows J Vf A B C O S Ls Ad Nb Kw Ku Kp Co Cc P L R Sr D I Fi E X Sn Dn In a b) $)
+  (hB: $ Gi -> bli_goes J Vf A B C O S Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sn Dn Y Is In (pr Tn Xb) Js Ij b $):
+  $ Gi -> blr_runs J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N b $;

@@ -2,6 +2,7 @@
 (define-library (backend baseline proof branches)
 	(import (owl toplevel)
 		(core file)
+		(only (core mm1) with-dummies)
 		(only (model amd64 mem sem) bkM-nat)
 		(only (logic nat peano logic cong) congr-lemmas)
 		(only (frontend sx baseline proof blocks) number-text)
@@ -13,7 +14,7 @@
 		(only (backend baseline proof relate) core-of writes)
 		(backend baseline proof regions)
 		(prefix (only (backend baseline proof pushes) F) backend/baseline/proof/pushes:))
-	(export F)
+	(export F at-terms)
 	(begin
 		(define F (unit "backend/baseline/proof/branches"))
 		(import-unit F backend/baseline/proof/pushes:F)
@@ -229,7 +230,7 @@
 					(F (add-theorem F in `(,(car binders) ,@sets (bound ,@vars set) ,@within ,@given) (str head " -> (" (apply text bigs) ")")
 						(wits (zip (λ (v h) (list v h)) vars hs) `(mpbid (Lsyl ,c ,(ands (map (λ (i) (at d i)) (iota 1 1 (+ d 1)))))
 							,(fold (λ (p v) `(Lsyl (!! eal ,v) ,p)) `(Lsyl (!! ,all ,@vars ,@inner) ,(up d)) vars))))))
-				(add-theorem F (sym name) `(,@binders ,@within ,@given) (str head " -> (" (apply text bigs) ")") (named `(,in ,@hs)))))
+				(add-theorem F (sym name) `(,@binders ,@within ,@given) (str head " -> (" (apply text bigs) ")") (with-dummies ,(names-of d) `(,in ,@hs)))))
 		(define b-set '((b set)))
 		(define F (at-terms F "blr_worksAt" '(J Vf A B C O S G I Ij H Sr D W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Fi E X Is Js Xb Na Nc P L R N) b-set
 			"blr_works J Vf A B C O S G I Ij H Sr D W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Fi E X Is Js Xb Na Nc P L R N b" '(m u g) '() works-text))

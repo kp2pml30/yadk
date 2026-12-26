@@ -1,0 +1,10 @@
+import "branched.mm0";
+--| What an item takes of the room for the items to come: the sum of what they cost is that of the first one and of the others
+theorem bli_sumOff (C F R N: class) {v w: set} (hF: $ xSet F $) (hR: $ xSet R $) (hN: $ xSet N $):
+  $ blt_sum C (pr F R) N -> E. v E. w (((blt_sum C R w /\ pr F v e. C) /\ (pNat v /\ pNat w)) /\ N = pAdd v w) $;
+--| `J` is no more than what `F` costs
+def bli_most (C F J: class) (.z: set): wff = $ A. z (pr F z e. C -> ~ paLT z J) $;
+--| The item `F` took `J` octets and `H` changes, and opened no branch: there is room for the others
+theorem bli_roomsOff (C Z Co Cc Cb F R Q Rg J H: class) {q r: set} (hF: $ xSet F $) (hR: $ xSet R $):
+  $ (blr_rooms C Z Co Cc Cb (pr F R) Q Rg /\ (pNat Q /\ pNat Rg)) /\ ((pNat J /\ bli_most Co F J) /\ (pNat H /\ bli_most Cc F H)) ->
+    E. q E. r (((pNat q /\ pAdd J q = Q) /\ (pNat r /\ pAdd H r = Rg)) /\ blr_rooms C Z Co Cc Cb R q r) $;
