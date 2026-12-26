@@ -1,0 +1,6 @@
+import "listed.mm0";
+--| No symbol has the datum `D`, and it is no pair
+def lrl_noName (Y D: class) (.w: set): wff = $ ~ E. w lrn_symbol Y w D $;
+def lrl_noPair (D: class) (.a .d: set): wff = $ ~ E. a E. d D = lm_pair a d $;
+--| A list has no name
+theorem lrl_rowNoName (M B Q Y: class) (w p s e d: set): $ lrn_listing w d /\ lrn_list M B Q w p s e d -> lrl_noName Y d $;

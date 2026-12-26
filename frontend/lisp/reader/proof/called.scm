@@ -85,6 +85,16 @@
 		(theorem F pub lrl_mildBind ((A Q U class)) (str given-u " -> lrl_mild (lrl_bindWrites A Q U) A Q") (mild 'lrlBindLess 'lrlBindFar 'Lid))
 		(theorem F pub lrl_mildBack ((A Q class)) #"pNat A /\ pNat Q -> lrl_mild (lrl_backWrites A Q) A Q" (mild 'lrlBackLess 'lrlBackFar 'lrlAnyU))
 		(theorem F pub lrl_mildTakes ((A Q class)) #"pNat A /\ pNat Q -> lrl_mild (lrl_takesWrites A Q) A Q" (mild 'lrlTakesLess 'lrlTakesFar 'lrlAnyU))
+		# and the words of the frames from SPAN on
+		(define (frame-less span) ((by-ends 'less) 'Lid (list span) free-spans))
+		(define kept-text (str " (blm_and " (field-span "symbols" "symbol-count") " " (field-span "undone-end" "todo") ")"))
+		(define shape-frame '("shape-frame" "variable-frame")) (define bind-frame '("bind-frame" "takes-frame"))
+		(theorem F lrlShapeLess ((A Q U Z class)) (str ordered " -> blm_less " (apply field-span shape-frame) " (lrc_free A Q Z)") (frame-less shape-frame))
+		(theorem F lrlShapeFar ((A Q U Z class)) (str ordered " -> blm_far " (apply field-span shape-frame) kept-text) (far-of by-ends (list shape-frame) #false kept))
+		(theorem F lrl_mildShape ((A Q class)) (str #"pNat A /\ pNat Q -> lrl_mild " (apply field-span shape-frame) " A Q") (mild 'lrlShapeLess 'lrlShapeFar 'lrlAnyU))
+		(theorem F lrlFrameLess ((A Q U Z class)) (str ordered " -> blm_less " (apply field-span bind-frame) " (lrc_free A Q Z)") (frame-less bind-frame))
+		(theorem F lrlFrameFar ((A Q U Z class)) (str ordered " -> blm_far " (apply field-span bind-frame) kept-text) (far-of by-ends (list bind-frame) #false kept))
+		(theorem F lrl_mildFrame ((A Q class)) (str #"pNat A /\ pNat Q -> lrl_mild " (apply field-span bind-frame) " A Q") (mild 'lrlFrameLess 'lrlFrameFar 'lrlAnyU))
 
 		# -- A mild change keeps the arena ready, the nodes and the symbols
 		# the word at the offset C that OLD has in the memory before, where SAME is `blm_same W M N`, FAR says that W is far from SPANS, and BASE is the order that BY needs
@@ -136,9 +146,10 @@
 		(theorem F lrl_symbolSmall ((P L M A Q K V class)) (str #"lrc_ready P L M A Q K /\ lrc_isSymbol A Q V -> (pNat V /\ paLT V " small #") /\ cgr_sum (lrc_symbols A Q) (pAdd mz (pMul u20 V)) " E)
 			(let ((two `(iand (Lsyl lrc_nat_symbols ,nats) anrl)))
 				`(iand (Lsyl lrlSmallLia (iand ,two (Lsyl anr (Lsyl anl lrl_symbolArea)))) (iand (Lsyl lrlSumLia ,two) (Lsyl blm_baseBits lrl_symbolArea)))))
+		(theorem F lrlSymbolsHas ((M A Q Y class)) #"lrl_symbols M A Q Y -> lrc_field M A blf_reader_symbols (lrc_symbols A Q) /\ lrc_field M A blf_reader_undone_end (lrc_todos A Q)" (named '(Lsyl anl anr)))
 		# the items of the symbol V in a way with S for the symbols, from proofs of `lrc_ready`, `lrl_symbols` and `lrc_isSymbol`
 		(define (symbol-keyed ready symbols is)
 			(let ((small `(Lsyl lrl_symbolSmall (iand ,ready ,is))))
 				`(((below V) . (Lsyl anl ,small)) ((base S) . (Lsyl lrl_symbolsArea ,ready)) ((base E) . (Lsyl lrl_symbolArea (iand ,ready ,is)))
-					((load A "reader_symbols") . (Lsyl anl (Lsyl anl (Lsyl anr ,symbols)))) ((fact (add (at S 0) (lin 0 (32 V)))) . (Lsyl anr ,small)))))
+					((load A "reader_symbols") . (Lsyl anl (Lsyl lrlSymbolsHas ,symbols))) ((fact (add (at S 0) (lin 0 (32 V)))) . (Lsyl anr ,small)))))
 ))

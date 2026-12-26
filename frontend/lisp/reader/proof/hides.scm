@@ -14,7 +14,7 @@
 		(only (frontend lisp reader proof called) keep-word)
 		(prefix (only (frontend lisp reader proof copydown) F) frontend/lisp/reader/proof/copydown:)
 		(prefix (only (frontend lisp reader proof called) F) frontend/lisp/reader/proof/called:))
-	(export F to-slot from-slot)
+	(export F to-slot from-slot by-lists ordered)
 	(begin
 		(define F (unit "frontend/lisp/reader/proof/hides"))
 		(import-unit F frontend/lisp/reader/proof/copydown:F)
@@ -141,6 +141,9 @@
 
 		(theorem F lrlBindingFrom ((M A Q Y H E N W class) (r u q set)) #"lrl_binding M A Q Y H r u q E N W -> (pNat r /\ ~ paLT r (lrc_undones A Q)) /\ (pNat u /\ ~ paLT u r)"
 			(named `(iand ,(on 'anl 'anr 'anl) ,(open (on 'anr 'anl) (list '(j) `(Lsyl lrl_hiddenFrom (iand ,(under (on 'anl 'anr 'anl 'anl)) ,(on 'anr 'anl 'anr))))))))
+		(theorem F lrlBindingHas ((M A Q Y H B U K E N W class))
+			#"lrl_binding M A Q Y H B U K E N W -> (lrc_field M A blf_reader_undone U /\ ~ paLT (lrc_todos A Q) U) /\ (lrc_field M A blf_reader_level E /\ lrc_field M A blf_reader_scope N)"
+			(named `(iand (iand ,(on 'anl 'anl) ,(on 'anl 'anr 'anr)) ,(on 'anr 'anr 'anl 'anl))))
 		(theorem F lrlRoomLia ((U O class)) #"(pNat U /\ pNat O) /\ ~ paLT O (pAdd U u20) -> ~ paLT O U" (proof (by lia :cert ((0 1)))))
 		(theorem F lrlBindPlaced ((P L M N A Q K Y H W class) (r u q e s v c g o i t set))
 			(str both #" -> (((pNat A /\ pNat Q) /\ ((pNat r /\ ~ paLT r (lrc_undones A Q)) /\ (((pNat u /\ ~ paLT u r) /\ ~ paLT (lrc_todos A Q) u) /\ (pNat (lrc_out A Q) /\ ~ paLT (lrc_out A Q) (lrc_out A Q))))) /\ ~ paLT (lrc_todos A Q) (pAdd u u20)) /\ lrc_isSymbol A Q v")
