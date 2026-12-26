@@ -60,7 +60,7 @@
 			F load-sizes))
 		(theorem F blr_loadSum ((N class)) "pNat N -> pAdd mz (pMul u8 N) = pMul u8 N" (proof (by lia)))
 		(theorem F blr_loadBelow((N class)) (strs (list (size-is 1) #" \/ " (size-is 8) " -> paLT N " (number-text 16)))
-			`(eord ,@(map (λ (k) `(mpbird word_ltCongL (La1i ,(bkM-lt k 16)))) load-sizes)))
+			`(eori ,@(map (λ (k) `(mpbird word_ltCongL (La1i ,(bkM-lt k 16)))) load-sizes)))
 		(theorem F blr_loadNot1 ((N class)) (strs (list (size-is 8) " -> ~ " (size-is 1))) (proof (by lia :cert (gt ((0 -1))))))
 
 		# --What a run knows: ((NAMES /\ sx_isNat Nn) /\ Wd = 8 Nn) /\ SIZE
@@ -89,7 +89,7 @@
 			(define way (λ (i) (list-ref (load-ways size) i)))
 			(define (start-words st)
 				(with-item st (append (name-words st 'Qa "a" 'X (new-of st)) (append (name-words st 'Qb "b" 'Y (b-of st)) (append (item-proofs st 'Qn "n") (size-proofs st size))))))
-			(define (is-size st) `(sylc natvInj ,(nat-of st) (La1i ,(sxb-isnat size)) ,(tr (size-of st) (sym (sxb-natv size)))))
+			(define (is-size st) (mp* 'natvInj (nat-of st) `(La1i ,(sxb-isnat size)) (tr (size-of st) (sym (sxb-natv size)))))
 			(define (text-words st)
 				(append (reg-parts (next-reg st) 'U 'V) (append (reg-parts (fetched st) 'S 'T)
 					(cons (cons (list 'load 'A kept) (as-parts (next-reg st) (word-at st kept)))
