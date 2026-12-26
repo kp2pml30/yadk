@@ -256,7 +256,7 @@
 					(exp (Lmpd ,(on 'anr 'anr) (Lsyl (!! blt_lowsAt q l g) ,(on 'anl 'anl 'anr)))))))))))))
 		(theorem F pub blt_tablePut ((M N A Nb V W K Ls Z B class) (p q f set) (hB "xSet B"))
 			(str "(" word-put #" /\ (pNat B /\ paLT B Nb)) -> blt_table M A Nb V Ls Z K -> blt_table N A Nb W Ls Z (yb_set K p (pr B f))")
-			(named `(animd (Lsyl (!! alimd l (Lsyl ax_2 (exp (!! blt_wordPut l hB)))) anl) (Lsyl (exp (!! blt_lowsPut q1 l1 g1 hB)) anr))))
+			(named `(animd (Lsyl (!! alimd l (Lsyl ax_2 (exp (!! blt_wordPut l hB)))) anl) (Lsyl (exp (!! blt_lowsPut s1 l1 g1 hB)) anr))))
 
 		# --What is owed
 		(define at-end #"((pNat I /\ pNat P) /\ ~ paLT P I)")

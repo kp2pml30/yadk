@@ -101,13 +101,14 @@
 		# --All that is known, where rank 1 knows its names: `Yn` also has the names of rank 2
 		(define key-set `(xSetN (ax_mp ,(bkM-nat names) blp_natUp)))
 		(theorem F blr_rankNext ((A B C O S Sx M N Y Yn Nn X class) (hM "xSet M") (hN "xSet N") (hY "xSet Y") (hYn "xSet Yn") (hNn "xSet Nn") (hX "xSet X"))
-			(str held #" /\ ((pr N Yn e. blr_ranked A /\ blr_grown M N A) /\ pr blr_lispKey (pr Nn X) e. Yn) -> pr N Yn e. (blr_lispRanked A) /\ pr Y (pr M N) e. (blr_lispGrows A)")
-			(let ((keep '(Lsyl (!! blr_lispKeep x i j k w hNn) anl)))
+			(str "((" order #" /\ (" far-own #" /\ blm_same Sx M N)) /\ (blr_lispBook M A Nn X /\ (~ paLT blc_names (ms (ms Nn)) /\ (pr mz blc_any_type e. X /\ pr u1 blc_any_type e. X)))) /\ "
+				#"((pr N Yn e. blr_ranked A /\ blr_grown M N A) /\ pr blr_lispKey (pr Nn X) e. Yn) -> pr N Yn e. (blr_lispRanked A) /\ pr Y (pr M N) e. (blr_lispGrows A)")
+			(let ((keep `(Lsyl (!! blr_lispKeep x i j k w hNn) (iand anll (iand ,(on 'anl 'anr 'anl) ,(on 'anl 'anr 'anr 'anl))))))
 				(named `(iand (Lsyl (blr_rankIn hN hYn hNn hX) (iand ,(on 'anr 'anl 'anl) (iand anrr (iand ,(fst keep) ,(on 'anl 'anr 'anr)))))
 					(Lsyl (blr_lispGrowsIn hM hN hY) (iand ,(on 'anr 'anl 'anr) ,(snd keep)))))))
 
-		(define sink-writes '(("pos" "out-end") ("head-frame" "args") ("change" "changes-end") ("held" "order") ("head" "spare") ("places" "known") (C End)))
-		(define walked '(("next" "rank") ("top" "blocks") ("body" "last-block") ("open" "opens-end") (B C)))
+		(define sink-writes '(("pos" "out-end") ("head-frame" "args") ("change" "changes-end") ("held" "order") ("head" "rows") ("places" "known") (C End)))
+		(define walked '(("item" "rank") ("top" "blocks") ("body" "last-block") ("open" "opens-end") (B C)))
 		(define (far-writes t others)
 			(let ((both (λ (p q) `(Lsyl blm_farAnd (iand ,p ,q)))) (far (λ (s) (region-far 'Lid s t))))
 				(both (both (far sink-writes) (far '(("arena" B)))) (far others))))
