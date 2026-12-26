@@ -1,0 +1,4 @@
+import "ranks.mm0";
+--| What the loop wants of the sets of rank 2, for a `Lo` that these writes don't matter to: `Eh` within a body, and the weaker one from body to body
+theorem blr_lispQuiet (A B C O S Nb Lo: class): $ bls_order A B C O S /\ blr_loStays A B C S Nb Lo -> blr_quiet A B C S Nb (blr_lispRanked A) (blr_lispGrows A) Lo $;
+theorem blr_lispQuietLater (A B C O S Nb Lo: class): $ bls_order A B C O S /\ blr_loStays A B C S Nb Lo -> blr_quiet A B C S Nb (blr_lispRanked A) (blr_later A) Lo $;
