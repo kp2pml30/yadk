@@ -1,0 +1,10 @@
+import "waits.mm0";
+--| A hole at `Q`: its 4 octets in `M` are 0
+def blh_empty (M Q: class) (.j: set): wff = $ A. j ((pNat j /\ paLT j u4) -> pr (pAdd Q j) mz e. M) $;
+--| Its word `W` gets the number `X`, which is at `E` in the ELF `V`: then these 4 octets are those of `V`, and the 4 behind them stay
+theorem blh_lower (V E M N Q W X T I U: class):
+  $ ((((mem_raw_loadRel M Q u8 W /\ pNat Q) /\ blh_empty M Q) /\ (pAdd W X = T /\ blt_four V E X)) /\ (pNat E /\ mem_raw_loadRel N Q u8 T)) /\
+    ((pNat I /\ paLT I u4) /\ abs_ob V (pAdd E I) U) -> pr (pAdd Q I) U e. N $;
+theorem blh_upper (V E M N Q W X T I U: class):
+  $ ((((mem_raw_loadRel M Q u8 W /\ pNat Q) /\ blh_empty M Q) /\ (pAdd W X = T /\ blt_four V E X)) /\ (pNat E /\ mem_raw_loadRel N Q u8 T)) /\
+    (((pNat I /\ paLT I u8) /\ ~ paLT I u4) /\ (pNat U /\ pr (pAdd Q I) U e. M)) -> pr (pAdd Q I) U e. N $;
