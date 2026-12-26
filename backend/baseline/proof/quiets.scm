@@ -11,7 +11,7 @@
 		(only (backend baseline proof common) offset)
 		(only (backend baseline proof walk) add-theorem)
 		(only (backend baseline proof objects) add-public)
-		(only (backend baseline proof course) calls-row counts-row leaves-row turn-row)
+		(only (backend baseline proof courses) calls-row counts-row leaves-row turn-row)
 		(prefix (only (backend baseline proof course) F) backend/baseline/proof/course:))
 	(export F no-calls put item item-sets is-set sets-of pairs words ands-of)
 	(begin

@@ -81,14 +81,14 @@
 						(iand ,(on 'anr 'anl 'anr) ,(on 'anr 'anr))))))))))
 		(theorem F blp_noLess ((K class)) "pNat K -> ~ paLT K K" 'ordIrrefl)
 		(define all #"A. o1 (o1 es. i -> o1 ec. {v | blp_inside K v})")
-		(theorem F blp_insideRow ((E K class) (i y set) (bound o1 v l z j w d f r s t set) (hK "xSet K")) (str "blp_courseRow E K i y -> " all " -> y ec. {v | blp_inside K v}")
+		(theorem F blp_insideRow ((E K class) (i y set) (bound o1 v l z j w f r s t set) (hK "xSet K")) (str "blp_courseRow E K i y -> " all " -> y ec. {v | blp_inside K v}")
 			(named `(exp (Lsyl sx_elAt (Lsyl (ax_mp xSetS (!! sx_abI v w6 blp_insideOf)) ,(open 'anl
-				(list '(l z j w d) `(Lsyl (blp_insidePut ,(num 0) hK (xSetP hK xSetS) (xSetP ,(num 2) xSetS) (xSetP (xSetP xSetS xSetS) (xSetP xSetS xSetS)))
+				(list '(l z j w) `(Lsyl (blp_insidePut ,(num 0) hK (xSetP hK xSetS) (xSetP ,(num 2) xSetS) (xSetP (xSetP xSetS xSetS) (xSetP xSetS ,(num 0))))
 					(iand ,(on 'anr 'anr) (iand (iand ,(on 'anr 'anl 'anl 'anl) ,(on 'anr 'anl 'anl 'anl)) (Lsyl blp_noLess ,(on 'anr 'anl 'anl 'anl))))))
 				(list '(f r s t) `(Lsyl blp_insideStep (iand (iand
 					(Lsyl (!! sx_abE v w6 blp_insideOf) (Lmpd ,(on 'anr 'anl 'anl) (Lsyl (!! sxuSub o1) ,(from 1 'anr)))) ,(on 'anr 'anl 'anr)) ,(on 'anr 'anr))))))))))
 		(theorem F blp_courseInside ((E K X class) (bound i y o1 v set) (hK "xSet K")) "sx_ind (blp_courseRule E K) X -> blp_inside K X"
-			(named '(Lsyl (!! sx_abE v w6 blp_insideOf) (!! sx_indInd2 i y o1 (Lcom12 (Lsyl (!! blp_insideRow o1 v l5 z5 j5 w5 d5 f5 r5 s5 t5 hK) (bi1i blp_courseAt)))))))
+			(named '(Lsyl (!! sx_abE v w6 blp_insideOf) (!! sx_indInd2 i y o1 (Lcom12 (Lsyl (!! blp_insideRow o1 v l5 z5 j5 w5 f5 r5 s5 t5 hK) (bi1i blp_courseAt)))))))
 		(theorem F pub blp_courseCount ((E K R C X P W class) (hK "xSet K") (hR "xSet R") (hC "xSet C") (hX "xSet X") (hP "xSet P") (hW "xSet W"))
 			#"blp_course E K R (pr (pr (pr C X) P) W) -> (pNat K /\ pNat C) /\ ~ paLT K C"
 			(named '(Lsyl (!! blp_insideIn r6 c6 x6 p6 g6 hR hC hX hP hW) (!! blp_courseInside i5 y5 o5 v5 hK))))

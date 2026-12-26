@@ -1,0 +1,14 @@
+import "quiets.mm0";
+--| What a step of a course says of an item with known words, and what it says for the rows of rank 2 that split their block
+def blp_stepSays (E I B C D V Ec S T: class) (.g .h .p .q .j .k .u .w .m .z .r .s: set): wff = $
+  E. g E. h E. p E. q E. j E. k E. u E. w E. m E. z (((S = blp_state g p j u m /\ T = blp_state h q k w z) /\
+    ((blp_counts I g h /\ blp_stages I B C V p q) /\ (blp_lambdas I D V j k /\ (blp_books E I B g u w /\ blp_leaves I B Ec g m z)))) /\
+    E. r E. s (g = pr r s /\ blp_callsBelow I B C D r)) $;
+theorem blp_stepOut (E I N A B C D V Ec Xw R S T: class) (hI: $ xSet I $) (hN: $ xSet N $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hD: $ xSet D $) (hV: $ xSet V $)
+  (hEc: $ xSet Ec $) (hXw: $ xSet Xw $):
+  $ ~ I = blc_op_start /\ blp_step E (blt_with (blt_put I N A B C D V) Ec Xw) R S T -> blp_stepSays E I B C D V Ec S T /\ ~ blp_heads R $;
+theorem blp_splitSays (E I B C D V Ec Cn Pn Ln G J W M T: class) {q k w: set} (hCn: $ xSet Cn $) (hPn: $ xSet Pn $) (hLn: $ xSet Ln $) (hG: $ xSet G $) (hJ: $ xSet J $) (hW: $ xSet W $)
+  (hM: $ xSet M $): $ blp_splits I /\ blp_stepSays E I B C D V Ec (blp_state (pr Cn (pr Pn Ln)) G J W M) T ->
+    ((pNat Cn /\ (pNat Pn /\ pNat Ln)) /\ (~ Pn = mz /\ (paLT (Tb1 (Tb1 (Tb0 (Tb1 u1)))) Cn /\ blp_callsBelow I B C D Cn))) /\
+    E. q E. k E. w (T = blp_state (pr (pAdd u1 Cn) (pr (pAdd u1 Pn) (pAdd u2 Ln))) q k w M /\
+      ((blp_stages I B C V G q /\ blp_lambdas I D V J k) /\ blp_books E I B (pr Cn (pr Pn Ln)) W w)) $;
