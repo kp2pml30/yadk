@@ -81,8 +81,6 @@
 
 		# --What keeps the words of the blocks
 		(define order "bls_order A B C O S")
-		(define open-order (str #"((pNat A /\ pNat B) /\ (pNat C /\ (pNat O /\ pNat S))) /\ ((~ paLT B (pAdd A " (number-text (offset "blc_size_arena"))
-			#") /\ ~ paLT C B) /\ (~ paLT O C /\ ~ paLT (pAdd A S) O))"))
 		(theorem F bls_natB ((A B C O S class)) (str order " -> pNat B") (on 'anl 'anl 'anr))
 		(theorem F bls_upB ((A B C O S class)) (str order " -> ~ paLT C B") (on 'anr 'anl 'anr))
 		(define writes (list '("pos" "out-end") '("head-frame" "args") '("change" "changes-end") '("held" "order") '("head" "spare") '("places" "known") '(C End)))

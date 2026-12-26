@@ -43,9 +43,9 @@
 						(iand (iand (iand ,from ,(on 'anl 'anr 'anl)) (iand ,from (Lsyl bls_natO anll))) (iand (Lsyl ordIrrefl ,from) ,(on 'anl 'anr 'anr 'anr))))))))))))))))
 		(define arena-end (number-text (at-end "arena")))
 		(theorem F blr_upB ((A B C O S K class))
-			(str #"(((pNat A /\ pNat B) /\ (pNat C /\ (pNat O /\ pNat S))) /\ ((~ paLT B (pAdd A " arena-end #") /\ ~ paLT C B) /\ (~ paLT O C /\ ~ paLT (pAdd A S) O))) /\ "
+			(str #"(((pNat A /\ pNat B) /\ (pNat C /\ (pNat O /\ pNat S))) /\ ((~ paLT B (pAdd A " arena-end #") /\ ~ paLT C B) /\ (~ paLT O C /\ (~ paLT (pAdd A S) O /\ ~ paLT u800000000000 (pAdd A S))))) /\ "
 				#"(pNat K /\ ~ paLT " arena-end " K) -> ~ paLT B (pAdd A K)")
-			(proof (by lia :cert ((4 1) (0 1)))))
+			(proof (by lia :cert ((5 1) (0 1)))))
 		# a span of the arena is in `blr_inner`, from the order P
 		(define (before-the-branches p s)
 			(let ((stop (field "stop")) (all (offset "blc_size_arena")) (at-a (λ (k) `(Lsyl blr_fieldNat (iand (Lsyl bls_natA ,p) ,(n k))))) (a (at-end (car s))) (e (at-end (cadr s))))

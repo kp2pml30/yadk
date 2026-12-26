@@ -37,6 +37,7 @@ def blr_fitsIn (A P K: class): wff = $ (pNat P /\ ~ paLT P (pAdd A blf_stack)) /
 theorem blr_pushedLess (A B C O S P K: class): $ bls_order A B C O S /\ blr_fitsIn A P K -> blm_less (blr_pushed A P K) (blr_pushes A) $;
 theorem blr_pushedFree (A B C O S P K: class): $ bls_order A B C O S /\ blr_fitsIn A P K -> blm_less (blr_pushed A P K) (blr_free A P S) $;
 theorem blr_pushesHeld (A B C O S: class): $ bls_order A B C O S -> blm_far (blr_pushes A) (blr_held A S) $;
+theorem blr_pushedLow (A B C O S P K: class): $ bls_order A B C O S /\ blr_fitsIn A P K -> ~ paLT u800000000000 (pAdd P K) $;
 --| The 8 words that each push stores are the item `blt_put I N Ax Bx Cx Dx V` with `E` words
 def blr_puts (M P I N E Ax Bx Cx Dx V: class): wff = $ mem_raw_loadRel M P u8 I /\ (mem_raw_loadRel M (pAdd P blf_work_n) u8 N /\
   (mem_raw_loadRel M (pAdd P blf_work_e) u8 E /\ (mem_raw_loadRel M (pAdd P blf_work_a) u8 Ax /\ (mem_raw_loadRel M (pAdd P blf_work_b) u8 Bx /\
