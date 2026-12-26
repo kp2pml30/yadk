@@ -16,7 +16,7 @@
 		(only (backend baseline proof walk) add-theorem)
 		(prefix (only (backend amd64-baseline proof spare) F) backend/amd64-baseline/proof/spare:)
 		(prefix (only (backend baseline proof ring) F) backend/baseline/proof/ring:))
-	(export F)
+	(export F by-home)
 	(begin
 		(define F (unit "backend/baseline/proof/kepts"))
 		(import-unit F backend/amd64-baseline/proof/spare:F)
@@ -203,7 +203,8 @@
 					(cons 'congs (append '(sx_indCong rec_appEqA) (pick "__rcEq")))
 					'(ctors ws_pr))))
 		(generate F (λ (env mutation) (map (λ (d) (cons 'local (cdr d)))
-			(sx-eval-goals env 'blgk (map (λ (n) `(,(called "blg_stays" n) (bl_has (bl_lost) ,(num n)) (sx_False))) rest) (options env)))))
+			(sx-eval-goals env 'blgk (append (map (λ (n) `(,(called "blg_stays" n) (bl_has (bl_lost) ,(num n)) (sx_False))) rest)
+				(map (λ (n) `(,(called "blg_goes" n) (bl_has (bl_lost) ,(num n)) (sx_True))) lost)) (options env)))))
 		(theorem F blg_notLost ((S R class)) (str "(" a-slot #") /\ (abl_home (sx_arg1 S) /\ blg_noLost " slot-first ") -> ~ bl_has bl_lost (sx_arg1 S) = sx_True")
 			(by-home (on 'anr 'anl) (λ (k)
 				(if (memv k lost)

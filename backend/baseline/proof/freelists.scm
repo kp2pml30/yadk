@@ -1,0 +1,138 @@
+# What `free` does with 1 slot of the queue, S, and with those behind it, R: the places, the text and the slots that stay
+(define-library (backend baseline proof freelists)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (bootstrap sx enc gen) sx-sym-ne)
+		(only (frontend sx baseline proof blocks) number-text)
+		(backend object proof tac)
+		(only (backend object proof simtac) congr)
+		(backend amd64-baseline proof tac)
+		(only (bootstrap sx lib context) tr sym mp*)
+		(prefix (only (backend amd64-baseline proof spills) F) backend/amd64-baseline/proof/spills:)
+		(prefix (only (backend baseline proof evicts) F) backend/baseline/proof/evicts:)
+		(prefix (only (backend baseline proof slots) F) backend/baseline/proof/slots:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/freelists"))
+		(import-unit F backend/amd64-baseline/proof/spills:F)
+		(import-unit F backend/baseline/proof/evicts:F)
+		(import-unit F backend/baseline/proof/slots:F)
+		(define str string-append)
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define same '(La1i mEqId))
+		(define nil-t '(La1i sx_isList_Nil))
+		(define (cons-t x l) `(sylc sx_isList_Cons ,x ,l))
+		(define (app-t a b) `(sxn_syl3 list_appendTy ,a ,b (La1i sxt_SlotSized)))
+		(define (set-of p) `(Lsyl sx_indSet ,p))
+		(define (len l) (str "(natv (list_len " l "))"))
+		(define (len-nat p) `(Lsyl blg_lenNat ,p))
+		(define a-slot #"(S e. sxt_Slot /\ sx_isList sxt_Slot R)")
+		(define full "(sx_Cons S R)")
+		(define (kept q) (str "(bl_kept " q ")"))
+		(define lost "bl_has bl_lost (sx_arg1 S) = sx_True")
+		# the register and the name of the slot that P proves to be one
+		(define (reg-name p) `(Lsyl anr (Lsyl sx_isSlotInv (Lsyl sx_isSlot_elE ,p))))
+
+		# --A slot goes from the front of the rest to the end of those before it
+		(define (snoc a) (str "list_append (list_append " a " (sx_Cons S sx_Nil)) R = list_append " a " (sx_Cons S R)"))
+		(theorem F blr_snocCatC ((M N S R class)) (str "M = N -> (" (snoc "M") " <-> " (snoc "N") ")") (proof (by congr)))
+		(theorem F blr_snocCat ((A S R class)) (str a-slot " -> sx_isList sxt_Slot A -> " (snoc "A"))
+			(let* ((one (λ (g) (cons-t (fst g) nil-t))) (g (up 3)) (x `(Lsyl sx_elOf ,(at 3 1))) (l (at 3 2)) (more (cons-t x l)))
+				(by-list 'blr_snocCatC
+					(tr `(sylc list_appendEq ,(mp* 'blg_catNil nil-t (set-of (one 'Lid))) ,same) (mp* 'blg_catCons (one 'Lid) (set-of 'anr))
+						`(sylc sx_Cons_eq ,same ,(mp* 'blg_catNil nil-t (set-of 'anr))) (sym (mp* 'blg_catNil nil-t (set-of (cons-t 'anl 'anr)))))
+					(tr `(sylc list_appendEq ,(mp* 'blg_catCons more (set-of (one g))) ,same) (mp* 'blg_catCons (cons-t x (app-t l (one g))) (set-of (snd g)))
+						`(sylc sx_Cons_eq ,same ,(ih 'blr_snocCatC 3)) (sym (mp* 'blg_catCons more (set-of (cons-t (fst g) (snd g)))))))))
+
+		# --The slots that stay are no more than all
+		(theorem F blr_stayUp ((A B class)) #"(pNat A /\ pNat B) /\ ~ paLT A B -> ~ paLT (ms A) B" (proof (by lia :cert ((0 1)))))
+		(theorem F blr_stayBoth ((A B class)) #"(pNat A /\ pNat B) /\ ~ paLT A B -> ~ paLT (ms A) (ms B)" (proof (by lia :cert ((0 1)))))
+		(define (no-more q) (str "~ paLT " (len q) " " (len (kept q))))
+		(theorem F blr_keptLessC ((M N class)) (str "M = N -> (" (no-more "M") " <-> " (no-more "N") ")") (proof (by congr)))
+		(define kept-cons (λ (branch) (tr `(Lsyl abl_keptCons ,(cons-t '(Lsyl anl anl) '(Lsyl anr anl))) `(Lsyl ,branch anr))))
+		(theorem F blr_keptLost ((S R class)) (str a-slot #" /\ " lost " -> bl_kept " full " = bl_kept R") (kept-cons 'ws_ifT))
+		(theorem F blr_keptStays ((S R class)) (str a-slot #" /\ ~ " lost " -> bl_kept " full " = sx_Cons S (bl_kept R)") (kept-cons 'ws_ifF))
+		(theorem F blr_keptLess ((R class)) (str "sx_isList sxt_Slot R -> " (no-more "R"))
+			(let* ((x `(Lsyl sx_elOf ,(at 4 1))) (l (at 4 2)) (both `(iand ,x ,l)) (kept-l `(Lsyl bl_keptTy ,l)) (nats `(iand (iand ,(len-nat l) ,(len-nat kept-l)) (Lsyl ,(ih 'blr_keptLessC 3) anl)))
+					(use (λ (lemma right) `(mpbird (noteqd ,(congr 'congr_paLT `(Lsyl blg_lenCons ,both) right)) (Lsyl ,lemma ,nats)))))
+				`(ax_mp tru ,(by-list 'blr_keptLessC
+					`(mpbird (noteqd ,(congr 'congr_paLT '(La1i blg_lenNone) (tr '(Lsyl blg_lenC (La1i (ax_mp sx_isList_Nil abl_keptNil))) '(La1i blg_lenNone)))) (Lsyl ordIrrefl (La1i pZeroNat)))
+					`(casesd
+						(exp ,(use 'blr_stayUp `(Lsyl blg_lenC (Lsyl blr_keptLost (iand ,both anr)))))
+						(exp ,(use 'blr_stayBoth (tr `(Lsyl blg_lenC (Lsyl blr_keptStays (iand ,both anr))) `(Lsyl blg_lenCons (iand ,x ,kept-l))))))))))
+
+		# --The places and the text behind the slot
+		(define with-places (str "(" a-slot #" /\ ws_isSet U)"))
+		(define cons-full (cons-t (on 'anl 'anl 'anl) (on 'anl 'anl 'anr)))
+		(define (evicts-cons branch) (tr (mp* 'abl_evictsCons cons-full (on 'anl 'anr)) `(sylc bl_evictsEq (Lsyl ,branch anr) ,same)))
+		(theorem F blr_evictsLost ((U S R class)) (str with-places #" /\ " lost " -> bl_evicts U " full " = bl_evicts (bl_evict U (sx_arg1 S) (sx_arg2 S)) R") (evicts-cons 'ws_ifT))
+		(theorem F blr_evictsStays ((U S R class)) (str with-places #" /\ ~ " lost " -> bl_evicts U " full " = bl_evicts U R") (evicts-cons 'ws_ifF))
+		(define (spills-cons branch)
+			(tr `(Lsyl abl_spillsNext (iand (iand ,(cons-t (on 'anl 'anl 'anl 'anl) (on 'anl 'anl 'anl 'anr)) ,(on 'anl 'anl 'anr)) ,(on 'anl 'anr))) `(Lsyl ,branch anr)))
+		(define with-text (str "(" with-places #" /\ ws_isSet X)"))
+		(theorem F blr_spillsLost ((U S R X class)) (str with-text #" /\ " lost " -> bl_spills U " full " X = bl_spill U (sx_arg1 S) (sx_arg2 S) (bl_spills U R X)") (spills-cons 'ws_ifT))
+		(theorem F blr_spillsStays ((U S R X class)) (str with-text #" /\ ~ " lost " -> bl_spills U " full " X = bl_spills U R X") (spills-cons 'ws_ifF))
+
+		# --That a register was lost changes nothing for the others
+		(define evicted "(bl_evict U Dr Y)")
+		(define regs #"(sx_isPlaces U /\ (sx_isNat Dr /\ sx_isNat Y))")
+		(define (evicted-t p) (mp* 'bl_evictTy (fst p) (pth p 'anr 'anl) (pth p 'anr 'anr)))
+		(define (place-of p z) `(Lsyl abl_evictAt (iand (iand (iand ,(fst p) ,(pth p 'anr 'anl)) ,(pth p 'anr 'anr)) ,z)))
+		(define (no-cell is) `(Lsyl blr_headNot (iand ,is (mtbird (Lsyl Teqeq1 (La1i sx_headNode)) (La1i ,(sx-sym-ne 'pCell 'pReg))))))
+		(theorem F blr_sameReg ((C D class)) "sx_pReg C = sx_pReg D -> C = D" (tr '(opsSym (La1i sx_arg1Node)) '(Lsyl sxx_arg1Eq Lid) '(La1i sx_arg1Node)))
+		(theorem F blr_spillApart ((U Dr Y C Z K class)) (str "(" regs #" /\ (sx_isNat C /\ sx_isNat Z)) /\ ~ C = Dr -> bl_spill " evicted " C Z K = bl_spill U C Z K")
+			(let* ((g (λ steps (apply on (append '(anl anl) steps)))) (rs (g 'anl)) (c (g 'anr 'anl)) (z (g 'anr 'anr))
+					(new `(iand (iand ,(evicted-t rs) ,c) ,z)) (old `(iand (iand ,(fst rs) ,c) ,z)) (up1 (λ (p) `(Lsyl ,p anl))))
+				`(casesd
+					(exp ,(tr `(Lsyl blr_spillYes (iand ,new ,(tr (place-of rs z) `(Lsyl ws_ifF (mtd ,(on 'anl 'anr) (exp (Lsyl blr_sameReg ,(tr (sym (up1 'anr)) '(Lsyl anl anr)))))) 'anr)))
+						(sym `(Lsyl blr_spillYes (iand ,old anr)))))
+					(exp ,(tr `(Lsyl blr_spillNo (iand ,new (casesd
+							(exp ,(no-cell (tr (up1 (place-of rs z)) '(Lsyl ws_ifT anr))))
+							(exp (mpbird (noteqd (Lsyl Teqeq1 ,(tr (up1 (place-of rs z)) '(Lsyl ws_ifF anr)))) ,(up1 'anr))))))
+						(sym `(Lsyl blr_spillNo (iand ,old anr))))))))
+		(define (apart q) (str "(abl_out " q " Dr -> bl_spills " evicted " " q " X = bl_spills U " q " X)"))
+		(theorem F blr_spillsApartC ((M N U Dr Y X class)) (str "M = N -> (" (apart "M") " <-> " (apart "N") ")") (proof (by congr)))
+		(theorem F blr_spillsApart ((U Dr Y X R class)) (str regs #" /\ ws_isSet X -> sx_isList sxt_Slot R -> " (apart "R"))
+			(let* ((g (up 5)) (rs (fst g)) (x-set (snd g)) (slot `(Lsyl sx_elOf ,(at 5 1))) (l (at 5 2)) (both `(iand ,slot ,l)) (out (on 'anl 'anr)) (dr (pth rs 'anr 'anl))
+					(cons-of (λ (lemma u) `(Lsyl ,lemma (iand (iand (iand ,both ,(set-of u)) ,x-set) anr))))
+					(rest `(Lmpd (Lsyl blg_outRest (iand (iand ,both ,(set-of dr)) ,out)) (Lsyl ,(ih 'blr_spillsApartC 3) ,(up 2)))))
+				(by-list 'blr_spillsApartC
+					`(exp ,(tr (mp* 'abl_spillsNil nil-t (set-of (evicted-t (on 'anl 'anl))) (on 'anl 'anr)) (sym (mp* 'abl_spillsNil nil-t (set-of (on 'anl 'anl 'anl)) (on 'anl 'anr)))))
+					`(exp (casesd
+						(exp ,(tr (cons-of 'blr_spillsLost (evicted-t rs)) (mp* 'bl_spillEq same same same rest)
+							`(Lsyl blr_spillApart (iand (iand ,rs ,(reg-name slot)) (mtd (Lsyl blg_headIn ,both) (exp (mpbird (Lsyl blg_outC anr) (Lsyl ,out anl))))))
+							(sym (cons-of 'blr_spillsLost (fst rs)))))
+						(exp ,(tr (cons-of 'blr_spillsStays (evicted-t rs)) rest (sym (cons-of 'blr_spillsStays (fst rs))))))))))
+
+		# --All names that are in a register are in 1 of the 16
+		(def F blr_homes ((U class) (dummy y set)) wff "A. y (sx_isNat y -> blr_homed U y)")
+		(theorem F blr_homedC ((U Y Z class)) "Y = Z -> (blr_homed U Y <-> blr_homed U Z)" (proof (by congr)))
+		(theorem F blr_homesAt ((U Y class) (bound y set)) #"blr_homes U /\ sx_isNat Y -> blr_homed U Y"
+			(named `(!! opsUse y ,(set-of 'anr) (mpbid (Lsyl blr_homedC anr) (Lmpd (mpbird (Lsyl blg_natC anr) (Lsyl anr anl)) (Lsyl (!! eal y) (Lsyl anl anl)))))))
+		(theorem F blr_homesEvict ((U Dr Y class) (bound y a z set)) (str regs #" /\ blr_homes U -> blr_homes " evicted)
+			(let* ((rs (on 'anl 'anl 'anl 'anl)) (y (on 'anl 'anl 'anr)) (place (place-of rs y)))
+				(named `(!! iald y (exp (!! iald a (exp (casesd
+					(exp (sylc absurd ,(no-cell (tr place '(Lsyl ws_ifT anr))) (Lsyl anr anl)))
+					(exp (Lmpd ,(tr (sym (tr place '(Lsyl ws_ifF anr))) '(Lsyl anr anl)) (Lsyl (!! eal a) (Lsyl (!! blr_homesAt z) (iand ,(on 'anl 'anl 'anl 'anr) ,y)))))))))))))
+		(theorem F blr_slotHome ((Q D Y class) (bound b c set)) #"abl_queue Q /\ (ws_isSet D /\ ws_isSet Y) -> abl_slotAt Q D Y -> abl_num D"
+			`(exp (Lmpd (Lsyl (bi1i (!! abl_slotIs b c)) anr) (!! opsElim b (!! opsElim c (exp (Lsyl anl (Lsyl anl (Lsyl abl_queueAt (iand ,(on 'anl 'anl) anr))))))))))
+		(theorem F blr_homesOf ((U Q class) (bound y a b c set)) #"sx_isList sxt_Slot Q /\ (abl_homesOk U Q /\ abl_queue Q) -> blr_homes U"
+			(let ((g (λ steps (apply on (append '(anl anl anl) steps)))) (a-set '(La1i ws_setSet)))
+				(named `(!! iald y (exp (!! iald a (exp (Lmpd (Lsyl abl_homesAt (iand ,(on 'anl 'anl 'anr 'anl) (iand (iand ,a-set ,(on 'anl 'anr)) anr)))
+					(Lsyl (!! blr_slotHome b c) (iand ,(on 'anl 'anl 'anr 'anr) (iand ,a-set ,(set-of (on 'anl 'anr)))))))))))))
+
+		# --The slot in the queue Qu, behind the slots A
+		(define here (str "(sx_isList sxt_Slot A /\\ " a-slot #") /\ (Qu = list_append A " full #" /\ (abl_queue Qu /\ " (len "Qu") " = " (number-text 12) "))"))
+		(define rest-slot (on 'anl 'anr))
+		(define eta `(Lsyl abl_slotEta ,(fst rest-slot)))
+		(theorem F blr_freeSplit ((A S R Qu class)) (str here " -> Qu = list_append A (sx_Cons (sx_slot (sx_arg1 S) (sx_arg2 S)) R)")
+			(tr (on 'anr 'anl) `(sylc list_appendEq ,same (sylc sx_Cons_eq ,eta ,same))))
+		(theorem F blr_freeHome ((A S R Qu class)) (str here #" -> abl_home (sx_arg1 S) /\ abl_out R (sx_arg1 S)")
+			(let ((it `(Lsyl abl_queueAt (iand (iand ,(on 'anr 'anr 'anl) (Lsyl abl_slotSets ,(fst rest-slot))) (iand (iand ,(on 'anl 'anl) ,(snd rest-slot)) blr_freeSplit)))))
+				`(iand ,(fst it) ,(pth it 'anr 'anr))))
+		(theorem F blr_belowAll ((A R Q class)) (str #"(pNat A /\ pNat R) /\ (Q = pAdd A (ms R) /\ Q = " (number-text 12) ") -> paLT A " (number-text 12)) (proof (by lia :cert ((0 -1) (1 1)))))
+		(theorem F blr_freeBelow ((A S R Qu class)) (str here " -> paLT " (len "A") " " (number-text 12))
+			`(Lsyl blr_belowAll (iand (iand ,(len-nat (on 'anl 'anl)) ,(len-nat (snd rest-slot))) (iand ,(tr `(Lsyl blg_lenC ,(on 'anr 'anl)) (mp* 'blg_lenCat (cons-t (fst rest-slot) (snd rest-slot)) (on 'anl 'anl))
+				`(sylc pAddEq ,same (Lsyl blg_lenCons ,rest-slot))) ,(on 'anr 'anr 'anr)))))
+))

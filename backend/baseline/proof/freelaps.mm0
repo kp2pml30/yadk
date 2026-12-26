@@ -1,0 +1,7 @@
+import "takes.mm0";
+import "freeways.mm0";
+import "slots.mm0";
+--| The 1st loop of `free` goes on with the entry `In` and the place `Cn` in `spare`, whose entries from the 7th on have the slots `Kq`
+def blr_lapped (J V M A B C O S G I Q H U D E X Ls T P L R In Cn N Wo Zo Fo Rl Qu Hw Kq: class) (b: set) (.m .i: set): wff =
+  $ A. m A. i ((((bls_core J V m A B C O S G i Q H U D E X Ls T /\ bls_more Wo m A B C O Zo Fo Rl Qu Hw) /\ (blm_same (bls_turns A C O S (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u2))))))))))))) M m /\ ~ paLT i I)) /\
+      blr_slots m A (Tb1 (Tb1 u4)) Kq) -> blp_ok P L R bln_each m (sxd_from1 (cgr_w In (cgr_w Cn (cgr_w A mz)))) b N) $;
