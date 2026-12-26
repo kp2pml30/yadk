@@ -49,10 +49,14 @@
 		(def F blt_header () class "Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2)))))")
 		(define (word f x) (str "mem_raw_loadRel O (pAdd A blf_" f ") u8 " x))
 		(define (header f x) (str "mem_raw_loadRel M (pAdd I blf_header_" f ") u8 " x))
+		(def F blr_ranged ((O A R class)) wff
+			(str #"(R = mz /\ (" (word "lowest" "mz") #" /\ " (word "ops" "blc_up") #")) \/ (~ R = mz /\ (" (word "lowest" "blc_up") #" /\ " (word "ops" "(Tb1 (Tb1 (Tb0 (Tb1 u2))))") "))"))
+		(def F blr_unplaced ((O A Be class) (dummy l set)) wff #"A. l ((pNat l /\ paLT l Be) -> mem_raw_loadRel O (pAdd (pAdd A blc_size_arena) (pMul u8 l)) u8 mz)")
 		(def F blr_cleared ((M O A I N K class) (dummy r h j x v w set)) wff
-			(str "E. r E. h E. j (((" (header "rank" "r") #" /\ " (header "blocks" "h") #") /\ (blt_records N j /\ (blr_fixed O A /\ blr_headed O A r h (pAdd j u2)))) /\ "
+			(str "E. r E. h E. j ((((" (header "rank" "r") #" /\ " (header "blocks" "h") #") /\ (blt_records N j /\ (blr_fixed O A /\ blr_headed O A r h (pAdd j u2)))) /\ "
 				"(((" (word "block_count" "(pAdd h u1)") #" /\ (" (word "stage" "mz") #" /\ " (word "wide" "mz") #")) /\ (" (word "last_block" "mz") #" /\ " (word "scope" "mz") #")) /\ "
 				"(" (word "blocks_seen" "mz") #" /\ (" (word "lambda" "mz") #" /\ " (word "lambda_end" "mz") #")))) /\ "
+				"(((" (word "next" "(pAdd I u40)") #" /\ " (word "stop" "(pAdd I N)") #") /\ " (word "top" "(pAdd A blf_stack)") #") /\ (blr_ranged O A r /\ blr_unplaced O A (pAdd j u2)))) /\ "
 				#"(A. x A. v A. w (blr_isKnown x -> bla_words M (blr_knownName A x) v w -> bla_words O (blr_knownName A x) mz w) /\ blm_same (blm_span A (pAdd A K)) M O)"))
 		(define (start f) (str "(pr (blt_with " f " mz mz) R)"))
 		(def F blt_source ((M A I N K Nb Rr En Y Dp Ev Lo R Q class) (dummy o f set)) wff
