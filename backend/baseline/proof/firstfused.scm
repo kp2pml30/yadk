@@ -1,0 +1,111 @@
+# `first-arm` for a jump that has fused the comparison `Cx`: as for a plain one up to the end of its loop, then `assign` gives `Cx` 1 for this arm
+(define-library (backend baseline proof firstfused)
+	(import (owl toplevel)
+		(core file)
+		(only (model amd64 mem sem) bkM-nat)
+		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
+		(only (frontend sx baseline proof blocks) number-text)
+		(backend object proof tac)
+		(only (backend object proof simtac) congr)
+		(only (backend baseline proof walk) bits-of)
+		(only (backend baseline proof common) field ok-goal)
+		(only (backend baseline proof relate) core-of marks writes)
+		(only (backend baseline proof assigns) assign-steps)
+		(only (backend baseline proof regions) region-far region-less)
+		(only (backend baseline proof ways) way way-go needs way-steps below-word)
+		(only (backend baseline proof openways) open-fused open-back)
+		(only (backend baseline proof openarm) core-m order-m spots nat-mi)
+		(backend baseline proof firstarm)
+		(prefix (only (backend baseline proof firstarm) F) backend/baseline/proof/firstarm:)
+		(prefix (only (backend baseline proof secondarm) F) backend/baseline/proof/secondarm:))
+	(export F fused-steps fused-goal fused-name)
+	(begin
+		(define F (unit "backend/baseline/proof/firstfused"))
+		(import-unit F backend/baseline/proof/firstarm:F)
+		(import-unit F backend/baseline/proof/secondarm:F)
+		(define F (apply way-go (cons (apply way (cons F open-back)) open-back)))
+		(define str string-append)
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define (n k) `(La1i ,(bkM-nat k)))
+		(define next-end "(pAdd Z blc_size_branch)")
+
+		# --What `assign` writes is in what `blr_opens` lets change, and `blr_saved` stays
+		(define to-assign (cons (list "head-frame" "assign-frame") marks))
+		(define marked "(bls_marks A C O blf_assign_frame)")
+		(theorem F blr_marksTexts ((A B C O S class)) (str "bls_order A B C O S -> blm_less " marked " (blt_writes A B C S)")
+			`(Lsyl blm_lessLeft ,(region-less 'Lid to-assign writes)))
+		(theorem F blr_marksOpening ((A B C O S Z class)) (str "bls_order A B C O S -> blm_less " marked " (blr_opening A B C S Z)") '(Lsyl blm_lessLeft blr_marksTexts))
+		(theorem F blr_marksInner ((A B C O S Z class) (bound x y set)) (str #"bls_order A B C O S /\ blr_between B C Z -> blm_less " marked " (blr_inner A B S Z)")
+			'(Lsyl (!! blm_lessThen x y) (iand (Lsyl blr_marksTexts anl) blr_innerWrites)))
+		(theorem F blr_staysPut ((M Br Y class) (y set)) "y = Y -> (pr M y e. Br <-> pr M Y e. Br)" (proof (by congr)))
+		(define (stays u v) (str "(blm_same (blr_inner A B S Z) " u " " v " -> pr " u " y e. Br -> pr " v " y e. Br)"))
+		(theorem F blr_staysC ((A B S Z Br class) (m n u v y set)) (str #"u = m /\ v = n -> (" (stays "u" "v") " <-> " (stays "m" "n") ")") (proof (by congr)))
+		(theorem F blr_staysClass ((A B S Z Br Y class) (m n set) (bound u v y set) (hY "xSet Y"))
+			#"(blr_stays A B S Z Br /\ blm_same (blr_inner A B S Z) m n) /\ pr m Y e. Br -> pr n Y e. Br"
+			(named `(!! opsUse y (La1i hY) (mpbid (Lsyl blr_staysPut anr) (Lmpd (mpbird (Lsyl blr_staysPut anr) ,(on 'anl 'anr))
+				(Lmpd ,(on 'anl 'anl 'anr) (!! opsUse u (La1i xSetS) (!! opsUse v (La1i xSetS) (mpbid (Lsyl blr_staysC (iand ,(on 'anl 'anr) anr))
+					(Lsyl (!! eal y) (Lsyl (!! eal v) (Lsyl (!! eal u) ,(on 'anl 'anl 'anl 'anl 'anl)))))))))))))
+
+		# --What is given besides, and where the run goes on
+		(define fused "(pAdd u1 (natv Cx))")
+		(define fused-name #"sx_isNat Cx /\ bls_isName (natv Cx)")
+		(define (fused-goal x m)
+			(let ((mark (str "(pr " x " (blu_at " x " (ms Rn)))")))
+				(str "((blr_all J V Vf " m " A B C O S G In Qn (blo_and H (pAdd Mi u2)) (bl_set Sr Cx (sx_pConst (sx_B1 sx_Z))) (yb_set D (natv Cx) u1) M " next-end " " mark #" Rn mz Ls Ad Nb K /\ "
+					"((blm_same (blr_opening A B C S Z) M " m #" /\ blr_blocks M " m #" A Nb) /\ pr " m " (pr M (pr " mark " (pAdd Mi u2))) e. blr_saved M A Z G O In " fused " Rn)) -> " (car (ok-goal "next" '("A"))) ")")))
+		(define facts (append (map (λ (f) (if (eq? (car f) 'gK) (cons 'gK (str "A. m " (fused-goal "X" "m"))) f)) first-facts) (list (cons 'gC fused-name))))
+		(theorem F blr_fusedLess ((V class)) (str #"pNat V /\ paLT V " (number-text 4096) #" -> pNat (pAdd u1 V) /\ paLT (pAdd u1 V) " (number-text 4097)) (proof (by lia :cert (#false ((0 1))))))
+		(theorem F blr_genIn ((A class)) "pNat A -> ~ paLT (pAdd A blc_size_arena) (pAdd (pAdd A blf_gen) u8)" (proof (by lia)))
+		(define fused-bits (below-word 4097 `(Lsyl blr_fusedLess ,(snd 'gC))))
+
+		# --Behind the loop, in the context with Ma and Mb
+		(define end-steps (apply way-steps open-fused))
+		(define back-steps (apply way-steps open-back))
+		(define nat-back `(sylc pAddNat ,(n back-steps) ,nat-n))
+		(define nat-rest `(sylc pAddNat ,(n assign-steps) ,nat-back))
+		(define order order-m)
+		(define nat-a `(Lsyl bls_natA ,order))
+		(define name-at `(iand ,(struct-of 2 area-b) ,(lifted 2 (snd 'gC))))
+		(define gen-b
+			`(Lmpd (Lmpd ,(lifted 2 (from-m "gen" (core-of core-m 'gen))) (Lsyl (!! blr_openedGen x) (iand ,(lifted 2 `(iand ,order ,(fst 'gZ))) ,(lifted 1 started))))
+				(Lsyl (!! blr_structStays x blm_addSet) (iand (iand ,(lifted 2 spots) anr) (iand ,(lifted 2 `(Lsyl blr_fieldNat (iand ,nat-a ,(n (field "gen"))))) ,(lifted 2 `(Lsyl blr_genIn ,nat-a)))))))
+		(define fused-items
+			(append end-items (list
+				(cons '(below G) (lifted 2 (core-of core-m 'gen-below))) (cons '(below V) (lifted 2 (snd 'gC))) (cons '(load A "gen") gen-b)
+				(cons '(fact (eq (lin 1 (1 V)) 0)) (lifted 2 `(Lsyl blr_someName ,(fst (snd 'gC)))))
+				(cons '(fact (sub (lin 1 (1 V)) 1)) (lifted 2 `(iand (Lsyl blr_nameMore ,(fst (snd 'gC))) (iand ,fused-bits ,(below-word 4096 (snd 'gC))))))
+				(cons '(name V) `(Lsyl blr_nameSum ,name-at)) (cons '(base Nm) `(Lsyl blr_nameArea ,name-at)))))
+
+		# --At the call of `assign`, in the context with n2, and behind it with m
+		(define (end i) (nth-part i 4 'anr))
+		(define opened (state-by 'blr_openFull (map end '(0 1 2))))
+		(define all-3 (fst opened))
+		(define same-3 (pth opened 'anr 'anl 'anl))
+		(define area-3 (struct-of 3 `(Lsyl (blk_sameArea hA) (iand ,same-3 ,(lifted 3 (core-of core-m 'area))))))
+		(define saved-3 `(Lsyl (!! blr_savedIn y1 k1 e1 hM hX blm_addSet) (iand ,(lifted 3 `(iand ,nat-hole ,(snd 'gI))) ,(pth opened 'anr 'anr))))
+		(define all-4 (on 'anr 'anl))
+		(define marks-4 (on 'anr 'anr))
+		(define order-4 (lifted 4 order))
+		(define pair-set '(xSetP hM (xSetP (xSetP hX blm_addSet) blm_addSet)))
+		(define gone
+			`(Lmpd (iand ,all-4 (iand
+					(iand (Lsyl blm_sameThen (iand ,(lifted 1 same-3) (Lsyl blm_sameLess (iand (Lsyl blr_marksOpening ,order-4) ,marks-4))))
+						(Lsyl (!! blr_blocksBoth l1 e1 f1 g1) (iand ,(lifted 1 (pth opened 'anr 'anl 'anr))
+							(Lsyl blr_blocksFar (iand (iand ,order-4 (iand ,(region-far order-4 to-assign '(("arena" B))) ,marks-4)) ,(lifted 4 (pth 'gM 'anr 'anr 'anl)))))))
+					(Lsyl (!! blr_staysClass u1x v1 y1 ,pair-set) (iand (iand ,(lifted 4 `(Lsyl blr_savedStays ,spots))
+						(Lsyl blm_sameLess (iand (Lsyl (!! blr_marksInner x1 y1) ,(lifted 4 `(iand ,order ,(snd 'gZ)))) ,marks-4))) ,(lifted 1 saved-3)))))
+				(Lsyl (!! eal m) ,(lifted 4 'gK))))
+		(define rest-of-row
+			`(Lsyl (!! blw_openBack_in n3 xSetS) (iand (iand (iand ,(lifted 4 layout-has) ,(lifted 4 nat-n)) (Lsyl (blk_sameArea hA) (iand ,marks-4 ,(lifted 1 area-3))))
+				(iand (!! iald n3 (exp (mpbid (Lsyl blk_okM anr) ,(lifted 1 gone)))) ,(needs (list-ref open-back 2) (list (cons '(load A "pos") (core-of (pth all-4 'anl 'anl 'anl) 'pos))))))))
+		(define flag
+			`(!! blr_flag m m2 k1 i1 g2 j2 r2 n5 x2 v2 w2 y2 f2 t2 xSetS hA hB hC hO hG blm_addSet ,(num 1) blm_wordSet
+				(iand (iand ,(lifted 3 layout-has) ,(lifted 3 nat-back)) ,area-3) ,all-3 ,(lifted 3 'gN) ,(end 3) ,(lifted 3 'gC)
+				(iand (iand (La1i ,(sxb-isnat 1)) ,(sxb-natv 1)) (La1i ,(bits-of 64 1)))
+				(!! iald m (exp (Lmpd ,rest-of-row (Lsyl blw_openBack_go ,(lifted 4 layout-has)))))))
+		(define behind
+			`(Lsyl (!! blw_openFused_in n2 xSetS) (iand (iand (iand ,(lifted 2 layout-has) ,(lifted 2 nat-rest)) ,(struct-of 2 area-b))
+				(iand (!! iald n2 (exp ,flag)) ,(needs (list-ref open-fused 2) fused-items)))))
+		(define fused-steps (first-total (+ end-steps (+ assign-steps back-steps))))
+		(define F (add-first F "Fused" '(Cx) fused fused-bits facts end-steps (str "(pAdd " (number-text assign-steps) " (pAdd " (number-text back-steps) " N))") nat-rest fused-steps behind))
+))
