@@ -1,4 +1,4 @@
-import "rows.mm0";
+import "octets.mm0";
 import "ledger.mm0";
 --| A datum that came into a list, which is no ': the row 0 is next, for the octet at `P`
 theorem lrn_comesReady (T P M B Y G J S W: class) (o x e: set): $

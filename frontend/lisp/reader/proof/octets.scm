@@ -1,5 +1,5 @@
 # The rows of the token, each from an octet to the next one, and the leaf that a token ends as
-(define-library (frontend lisp reader proof rows)
+(define-library (frontend lisp reader proof octets)
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
@@ -9,7 +9,7 @@
 		(prefix (only (frontend lisp reader proof turns) F) frontend/lisp/reader/proof/turns:))
 	(export F)
 	(begin
-		(define F (unit "frontend/lisp/reader/proof/rows"))
+		(define F (unit "frontend/lisp/reader/proof/octets"))
 		(import-unit F frontend/lisp/reader/proof/turns:F)
 		(define (cat . xs) (string->symbol (foldr (λ (x s) (str x s)) "" xs)))
 		(define (number n) (case n ((0) "mz") ((1 2 4 8) (str "u" n)) (else (str (if (even? n) "(Tb0 " "(Tb1 ") (number (quotient n 2)) ")"))))

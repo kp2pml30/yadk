@@ -7,11 +7,11 @@
 		(only (frontend lisp source machine) flat)
 		(prefix (only (frontend lisp source one-datum) F) frontend/lisp/source/one-datum:)
 		(prefix (only (frontend lisp reader proof ledger) F) frontend/lisp/reader/proof/ledger:)
-		(prefix (only (frontend lisp reader proof rows) F) frontend/lisp/reader/proof/rows:))
+		(prefix (only (frontend lisp reader proof octets) F) frontend/lisp/reader/proof/octets:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/reader/proof/whole"))
-		(import-unit F frontend/lisp/reader/proof/rows:F)
+		(import-unit F frontend/lisp/reader/proof/octets:F)
 		(import-unit F frontend/lisp/reader/proof/ledger:F)
 		(import-unit F frontend/lisp/source/one-datum:F)
 		(theorem F pub lrn_comesReady ((T P M B Y G J S W class) (o x e set))
