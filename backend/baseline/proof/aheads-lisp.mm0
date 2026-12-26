@@ -1,0 +1,7 @@
+import "aheads.mm0";
+--| The items `R` from octet 40 on, of the records of a program of rank 2 with `K` octets: none is to end in all of them, and none opens a
+--| body while one is to end
+theorem blt_lispReady (O K W Fs R: class) {s: set} (hK: $ xSet K $) (hR: $ xSet R $):
+  $ (blv_spellsLisp O K W /\ (blt_follows O Fs /\ A. s (pr K s e. Fs -> s = mz))) /\ pr u40 R e. Fs -> blt_ready R mz $;
+theorem blt_lispOnTop (O K W Fs R: class) {s: set} (hK: $ xSet K $) (hR: $ xSet R $):
+  $ (blv_spellsLisp O K W /\ (blt_follows O Fs /\ A. s (pr K s e. Fs -> s = mz))) /\ pr u40 R e. Fs -> blt_onTop blt_weights R $;

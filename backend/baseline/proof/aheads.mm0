@@ -1,0 +1,14 @@
+import "placed.mm0";
+import "ontop.mm0";
+--| Behind a record of the input is the next one: `Fs` has the pairs of a place and the items from there on
+def blt_follows (O Fs: class) (.p .t .f .e .v .s .x .r: set): wff = $ A. p A. t A. f A. e A. v A. s (
+  (blv_record O (blv_at p t) f e v /\ (pNat p /\ pr p s e. Fs)) ->
+    E. x E. r (s = pr (blt_with f e x) r /\ (pr (pAdd (pAdd p u40) (pMul u8 e)) r e. Fs /\ pNat (pAdd (pAdd p u40) (pMul u8 e))))) $;
+--| From the cursor `U` on the items are a list with `N` bodies to end
+def blt_ahead (Fs U N: class) (.p .t .s: set): wff = $ A. p A. t A. s ((U = blv_at p t /\ (pNat p /\ pr p s e. Fs)) -> blt_ready s N) $;
+--| The item `F` makes lists with `M` bodies to end of those with `N`
+def blt_lifts (F N M: class) (.e .x .r: set): wff = $ A. e A. x A. r (blt_ready r N -> blt_ready (pr (blt_with F e x) r) M) $;
+def blt_plain (F: class) (.n: set): wff = $ A. n (pNat n -> blt_lifts F n n) $;
+def blt_endsOne (F: class) (.n: set): wff = $ A. n (pNat n -> blt_lifts F n (ms n)) $;
+def blt_beginsOne (F: class) (.n: set): wff = $ A. n (pNat n -> blt_lifts F (ms n) n) $;
+def blt_opensOne (F: class): wff = $ blt_lifts F (ms mz) mz $;

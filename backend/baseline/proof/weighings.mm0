@@ -1,0 +1,19 @@
+import "weights.mm0";
+--| A pair is a set as soon as its 1st part is one
+theorem blt_leadSet (A B: class) (hA: $ xSet A $): $ xSet (pr A B) $;
+--| So the steps of the count hold for any operands and words
+theorem blt_passStill (I R X Is N: class) (hI: $ xSet I $) (hIs: $ xSet Is $) (hN: $ xSet N $) (h: $ blt_opStill I $):
+  $ blt_awaits blt_weights (pr (pr (pr I R) X) Is) N -> blt_awaits blt_weights Is N /\ pNat N $;
+theorem blt_passBegin (I R X Is N: class) (hI: $ xSet I $) (hIs: $ xSet Is $) (hN: $ xSet N $) (h: $ blt_opBegins I $):
+  $ blt_awaits blt_weights (pr (pr (pr I R) X) Is) N -> blt_awaits blt_weights Is (ms N) /\ pNat N $;
+theorem blt_passEnd (I R X Is N: class) {k: set} (hI: $ xSet I $) (hIs: $ xSet Is $) (hN: $ xSet N $) (h: $ blt_opEnds I $):
+  $ blt_awaits blt_weights (pr (pr (pr I R) X) Is) N -> E. k ((blt_awaits blt_weights Is k /\ pNat k) /\ N = ms k) $;
+theorem blt_passOne (I R X Is N: class) (hI: $ xSet I $) (hIs: $ xSet Is $) (hN: $ xSet N $) (h: $ blt_opEnds I $):
+  $ blt_awaits blt_weights (pr (pr (pr I R) X) Is) (ms N) /\ pNat N -> blt_awaits blt_weights Is N /\ pNat N $;
+theorem blt_putStill (I R X Is N: class) (hI: $ xSet I $) (hIs: $ xSet Is $) (hN: $ xSet N $) (h: $ blt_opStill I $):
+  $ blt_awaits blt_weights Is N /\ pNat N -> blt_awaits blt_weights (pr (pr (pr I R) X) Is) N $;
+theorem blt_putBegin (I R X Is N: class) (hI: $ xSet I $) (hIs: $ xSet Is $) (hN: $ xSet N $) (h: $ blt_opBegins I $):
+  $ blt_awaits blt_weights Is (ms N) /\ pNat N -> blt_awaits blt_weights (pr (pr (pr I R) X) Is) N $;
+theorem blt_putEnd (I R X Is N: class) (hI: $ xSet I $) (hIs: $ xSet Is $) (hN: $ xSet N $) (h: $ blt_opEnds I $):
+  $ blt_awaits blt_weights Is N /\ pNat N -> blt_awaits blt_weights (pr (pr (pr I R) X) Is) (ms N) $;
+theorem blt_awaitsNat (R N: class) (hR: $ xSet R $) (hN: $ xSet N $): $ blt_awaits blt_weights R N -> pNat N $;

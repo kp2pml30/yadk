@@ -1,0 +1,28 @@
+import "awaits.mm0";
+--| The ops of all ranks that end a body, or an arm, and those that begin one more. A row that splits its block does both, so it's among the others
+def blt_opEnds (I: class): wff = $ I = Tb0 (Tb0 (Tb1 u2)) \/ (I = Tb1 (Tb0 (Tb1 u2)) \/ (I = Tb0 (Tb1 (Tb1 u2)) \/ (I = Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))) \/
+  (I = Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1)))) \/ (I = Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1)))) \/ (I = Tb1 (Tb1 (Tb1 (Tb1 u4))) \/ (I = Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u2)))) \/
+  (I = Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) \/ I = Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))) $;
+def blt_opBegins (I: class): wff = $ I = mz \/ (I = Tb1 (Tb1 u4) \/ (I = Tb1 (Tb0 (Tb1 u4)) \/ (I = Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))) \/
+  (I = Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2)))) \/ (I = Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2)))) \/ (I = Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2)))) \/ I = Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))) $;
+def blt_opStill (I: class): wff = $ ~ blt_opEnds I /\ ~ blt_opBegins I $;
+--| So each item has 1 pair of how many it ends and how many it begins
+def blt_weights (.z .i .r .x .p: set): class = $ {z | E. i E. r E. x E. p (z = pr (pr (pr i r) x) p /\
+  (blt_opEnds i /\ p = pr u1 mz \/ (blt_opBegins i /\ p = pr mz u1 \/ blt_opStill i /\ p = pr mz mz)))} $;
+theorem blt_weightsSingle: $ blr_single blt_weights $;
+--| What the count says behind an item of each kind, and before it
+theorem blt_stillOut (I R X Is N: class) (hI: $ xSet I $) (hR: $ xSet R $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hN: $ xSet N $) (h: $ blt_opStill I $):
+  $ blt_awaits blt_weights (pr (pr (pr I R) X) Is) N -> blt_awaits blt_weights Is N /\ pNat N $;
+theorem blt_beginOut (I R X Is N: class) (hI: $ xSet I $) (hR: $ xSet R $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hN: $ xSet N $) (h: $ blt_opBegins I $):
+  $ blt_awaits blt_weights (pr (pr (pr I R) X) Is) N -> blt_awaits blt_weights Is (ms N) /\ pNat N $;
+theorem blt_endOut (I R X Is N: class) {k: set} (hI: $ xSet I $) (hR: $ xSet R $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hN: $ xSet N $) (h: $ blt_opEnds I $):
+  $ blt_awaits blt_weights (pr (pr (pr I R) X) Is) N -> E. k ((blt_awaits blt_weights Is k /\ pNat k) /\ N = ms k) $;
+theorem blt_endOne (I R X Is N: class) (hI: $ xSet I $) (hR: $ xSet R $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hN: $ xSet N $) (h: $ blt_opEnds I $):
+  $ blt_awaits blt_weights (pr (pr (pr I R) X) Is) (ms N) /\ pNat N -> blt_awaits blt_weights Is N /\ pNat N $;
+theorem blt_stillIn (I R X Is N: class) (hI: $ xSet I $) (hR: $ xSet R $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hN: $ xSet N $) (h: $ blt_opStill I $):
+  $ blt_awaits blt_weights Is N /\ pNat N -> blt_awaits blt_weights (pr (pr (pr I R) X) Is) N $;
+theorem blt_beginIn (I R X Is N: class) (hI: $ xSet I $) (hR: $ xSet R $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hN: $ xSet N $) (h: $ blt_opBegins I $):
+  $ blt_awaits blt_weights Is (ms N) /\ pNat N -> blt_awaits blt_weights (pr (pr (pr I R) X) Is) N $;
+theorem blt_endIn (I R X Is N: class) (hI: $ xSet I $) (hR: $ xSet R $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hN: $ xSet N $) (h: $ blt_opEnds I $):
+  $ blt_awaits blt_weights Is N /\ pNat N -> blt_awaits blt_weights (pr (pr (pr I R) X) Is) (ms N) $;
+theorem blt_weightsLow: $ blt_weighsLow blt_weights $;

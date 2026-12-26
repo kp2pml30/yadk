@@ -1,0 +1,4 @@
+import "weighed-rows.mm0";
+import "pairs.mm0";
+--| The items that a row of rank 1 makes end and begin as many bodies as the row's own item
+theorem blr_objectPairsHigh (Bs: class): $ blt_weighsHigh (blr_objectPairs Bs) blt_weights $;

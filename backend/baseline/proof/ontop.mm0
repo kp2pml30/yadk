@@ -1,0 +1,15 @@
+import "weighings.mm0";
+--| A list of items where each one that opens a body has none to end, itself and all behind it counted. With an item less it's still one
+def blt_onTopRule (Wt: class) (.i .y .f .r .n: set): class = $ relationClass i y (y = mz \/
+  E. f E. r ((r e. i /\ (blt_opens f -> A. n (blt_awaits Wt (pr f r) n -> n = mz))) /\ y = pr f r)) $;
+def blt_onTop (Wt R: class): wff = $ sx_ind (blt_onTopRule Wt) R $;
+theorem blt_onTopNone (Wt: class): $ blt_onTop Wt mz $;
+theorem blt_onTopRest (Wt F R: class) (hF: $ xSet F $) (hR: $ xSet R $): $ blt_onTop Wt (pr F R) -> blt_onTop Wt R $;
+theorem blt_onTopFirst (Wt F R N: class) (hF: $ xSet F $) (hR: $ xSet R $) (hN: $ xSet N $):
+  $ (blt_onTop Wt (pr F R) /\ blt_opens F) /\ blt_awaits Wt (pr F R) N -> N = mz $;
+--| The items `R` are such a list, and `N` bodies are to end in it
+def blt_toEnd (R N: class) (.n: set): wff = $ pNat N /\ A. n (blt_awaits blt_weights R n <-> n = N) $;
+def blt_ready (R N: class): wff = $ blt_toEnd R N /\ blt_onTop blt_weights R $;
+theorem blt_readyAt (R N K: class) (hK: $ xSet K $): $ blt_ready R N -> (blt_awaits blt_weights R K <-> K = N) $;
+theorem blt_readyNat (R N: class): $ blt_ready R N -> pNat N $;
+theorem blt_readyNone: $ blt_ready mz mz $;
