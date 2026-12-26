@@ -1,0 +1,23 @@
+import "clearblocks.mm0";
+--| The names below `N` have no place, neither those of the bottom nor those of rank 1, and each of the numbers is its own
+def blr_unnamed (M A N: class) (.l: set): wff = $ A. l ((pNat l /\ paLT l N) -> (mem_raw_loadRel M (pAdd (pAdd A blf_numbers) (pMul u8 l)) u8 l /\
+  (mem_raw_loadRel M (pAdd (pAdd A blf_places) (pMul u10 l)) u8 mz /\ mem_raw_loadRel M (pAdd (pAdd A blf_known) (pMul u10 l)) u8 mz))) $;
+--| `compile` leaves the other word of a known name as it was
+def blr_seconds (M U A: class) (.l .w: set): wff = $ A. l A. w ((pNat l /\ paLT l blc_names) ->
+  mem_raw_loadRel M (pAdd (pAdd (pAdd A blf_known) (pMul u10 l)) u8) u8 w -> mem_raw_loadRel U (pAdd (pAdd (pAdd A blf_known) (pMul u10 l)) u8) u8 w) $;
+--| `(i, m)` for the memories `m` in which this holds for the names below `i`, and nothing but these tables has changed since `M`
+def blr_naming (M A: class) (.i .m: set): class = $ relationClass i m (
+  (blm_same (blm_span (pAdd A blf_numbers) (pAdd A blc_size_arena)) M m /\ blr_seconds M m A) /\ blr_unnamed m A i) $;
+--| What `clear-names` makes of `M`: no name has a place, the 2 types are any type, and the head of the ring is 0
+def blr_named (M U A: class): wff = $
+  ((blm_same (blm_and (blm_span (pAdd A blf_head) (pAdd A blf_ring)) (blm_span (pAdd A blf_numbers) (pAdd A blc_size_arena))) M U /\ blr_seconds M U A) /\ blr_unnamed U A blc_names) /\
+  ((mem_raw_loadRel U (pAdd A blf_types) u8 blc_any_type /\ mem_raw_loadRel U (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2))))))))))))))) u8 blc_any_type) /\
+    mem_raw_loadRel U (pAdd A blf_head) u8 mz) $;
+--| The run goes on at `fill-order` from each such memory. The number is that of the registers of the parameters, 4 bits each
+def blr_namesClear (P L R M A Tv Ov N: class) (b: set) (.m: set): wff = $ A. m (blr_named M m A -> blp_ok P L R bln_fill_order m (sxd_from1 (cgr_w mz (cgr_w
+  (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2))))))))))))))))))))))))))))))))))))))))))))))
+  (cgr_w A (cgr_w Tv (cgr_w Ov mz)))))) b N) $;
+--| Then it gets there from `clear-names`, with 23 steps for each of the 4096 names and 19 more
+theorem blr_clearNames (P L R M A Tv Ov N: class) (b: set) {c d i j m k u l w x p: set} (hM: $ xSet M $) (hA: $ xSet A $): $
+  (blm_ready P L M A N /\ (yb_bits u40 Tv /\ yb_bits u40 Ov)) /\ blr_namesClear P L R M A Tv Ov N b ->
+  blp_ok P L R bln_clear_names M (sxd_from1 (cgr_w mz (cgr_w A (cgr_w Tv (cgr_w Ov mz))))) b (pAdd (pMul (Tb1 (Tb1 (Tb1 u2))) blc_names) (pAdd (Tb1 (Tb1 u4)) N)) $;

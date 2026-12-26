@@ -1,0 +1,15 @@
+import "loops.mm0";
+import "labels.mm0";
+--| `(i, m)` for the memories `m` in which the words of the first `i` blocks are 0, and nothing but the words of `H` blocks has changed since `M`
+def blr_clearing (M A H: class) (.i .m: set): class = $ relationClass i m (
+  blm_same (blm_span (pAdd A blc_size_arena) (pAdd (pAdd A blc_size_arena) (pMul u8 H))) M m /\ blt_clear m A i) $;
+--| The run goes on at `clear-names` from any memory in which the words of `H` blocks are 0 and all else is as in `M`
+def blr_blocksClear (P L R M A H Tv Ov N: class) (b: set) (.m: set): wff = $
+  A. m ((blm_same (blm_span (pAdd A blc_size_arena) (pAdd (pAdd A blc_size_arena) (pMul u8 H))) M m /\ blt_clear m A H) ->
+    blp_ok P L R bln_clear_names m (sxd_from1 (cgr_w mz (cgr_w A (cgr_w Tv (cgr_w Ov mz))))) b N) $;
+--| Then it gets there from `clear-blocks`, with 12 steps for each block and 8 more. The arena has `K` octets
+theorem blr_clearBlocks (P L R M A K H Tv Ov N: class) (b: set) {c d i j m k w u l x p: set} (hM: $ xSet M $) (hA: $ xSet A $) (hH: $ xSet H $): $
+  (((blm_ready P L M A N /\ blm_area M A K) /\ (pNat H /\ ~ paLT K (pAdd blc_size_arena (pMul u8 H)))) /\
+    (mem_raw_loadRel M (pAdd A blf_blocks_end) u8 H /\ (yb_bits u40 Tv /\ yb_bits u40 Ov))) /\ blr_blocksClear P L R M A H Tv Ov N b ->
+  blp_ok P L R bln_clear_blocks M (sxd_from1 (cgr_w mz (cgr_w A (cgr_w Tv (cgr_w (pAdd A blc_size_arena) (cgr_w Ov mz)))))) b
+    (pAdd (pMul (Tb0 (Tb0 (Tb1 u1))) H) (pAdd u8 N)) $;
