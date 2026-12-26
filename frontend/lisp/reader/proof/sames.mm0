@@ -1,0 +1,10 @@
+import "holes.mm0";
+import "../../../../backend/baseline/proof/links.mm0";
+import "../../../../logic/bytes/lookup.mm0";
+import "../../../../logic/bytes/sets.mm0";
+import "../../../../logic/bytes/slice.mm0";
+--| All octets between `I` and `J` are there; a change of `X` spares those outside of the holes `H`
+def lrl_readable (M I J: class) (.a .k: set): wff = $ A. a A. k (lrl_span I J a k -> mem_raw_readable M a k) $;
+def lrl_spares (X I J H: class) (.a .k .n: set): wff = $ A. a A. k (lrl_span I J a k /\ lrl_clear H a k -> A. n (pNat n /\ paLT n k -> blm_free (pAdd a n) X)) $;
+theorem lrl_sameBut (X M N I J H: class): $ (blm_same X M N /\ lrl_readable M I J) /\ lrl_spares X I J H -> lrl_but M N I J H $;
+theorem lrl_farSpares (X I J H: class): $ blm_far X (blm_span I J) -> lrl_spares X I J H $;

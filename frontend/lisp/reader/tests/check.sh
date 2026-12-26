@@ -150,6 +150,16 @@ limits() {
 		refused "${f%.yes}.no"
 		[[ $(<"$w/err") == *28 ]] || fail "$(basename "$f"): no limit but $(<"$w/err")"
 	done
+	# octets, a program with blanks behind it, without a file of this size
+	blanks() { cat "$dir/runtime"; printf '(define main car)'; head -c $(($1 - 17)) /dev/zero | tr '\0' ' '; }
+	most=$((2 ** 28 - 1))
+	local got=0
+	blanks "$most" | limited "$dir/reader" >"$w/out" 2>"$w/err" || got=$?
+	((got == 0)) || fail "$most octets: exit $got: $(<"$w/err")"
+	compile "$w/out" "$most octets"
+	got=0
+	blanks $((most + 1)) | limited "$dir/reader" >"$w/out" 2>"$w/err" || got=$?
+	[[ $got == 1 && ! -s $w/out && $(<"$w/err") == 0000000000000028 ]] || fail "$((most + 1)) octets: exit $got, no limit: $(<"$w/err")"
 }
 
 # HEAD WHAT: refused, as there is no runtime
