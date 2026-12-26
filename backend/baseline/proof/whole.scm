@@ -64,9 +64,9 @@
 				#"blz_shows Rr En (blz_is u1 Y R Q mz)) /\ (blt_fitsObjects Q /\ (blr_says A Nb Lo /\ (pNat Nb /\ ~ paLT (pAdd N u80) (pMul u40 Nb))))) /\ "
 				#"A. o A. f (blr_cleared M o A I N K /\ blt_isStart f -> "
 				#"(pr o Y e. Ev /\ pr o (pr mz " (start "f") #") e. Lo) /\ blr_mayBe o A K Dp f mz mz (pAdd A blf_stack))"))
-		(def F blt_roomy ((N Co Cc Cb Js class) (dummy j z c q g set)) wff
-			(str #"A. j A. z A. c A. q A. g ((blt_records N j /\ ((pNat q /\ pAdd blc_head_size q = blt_part j blc_out_share_large blc_out_slack) /\ "
-				#"(pNat g /\ pMul blc_size_change g = blt_part j blc_change_share_large blc_change_slack))) /\ "
+		(def F blt_roomy ((N Co Cc Cb Js class) (dummy j z c q g s set)) wff
+			(str #"A. j A. z A. c A. q A. g A. s ((blt_records N j /\ ((pNat q /\ pAdd (pAdd blc_head_size q) u10 = blt_part j blc_out_share_large blc_out_slack) /\ "
+				#"((pNat g /\ (pNat s /\ paLT s blc_size_change)) /\ pAdd (pMul blc_size_change g) s = blt_part j blc_change_share_large blc_change_slack))) /\ "
 				#"(pNat z /\ pAdd z (blt_part j blc_branch_share blc_branch_slack) = c) -> blr_rooms c z Co Cc Cb Js q g)"))
 		(def F blt_layout ((N Nb Rr En Y Co Cc Cb Ct R X J L V T class) (dummy f b c x set)) wff
 			(str #"(((bly_labels L /\ bly_elf V J) /\ (paLT J blc_most /\ blt_address L mz (pAdd u400000 blt_header))) /\ "

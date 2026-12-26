@@ -1,0 +1,14 @@
+import "fills.mm0";
+import "../../../frontend/lisp/lower/proof/shapes.mm0";
+--| The lifted items `Rr` have the turns of `load-names`: 1 slot of the frame at a time to its name, and in the end the items `r`
+def blz_loadTurns (Rr: class) (.h .d .v .x .r .k: set): wff = $ A. h A. d A. v A. x A. r (
+  A. k ((bls_isName d /\ (pNat v /\ paLT v u10000000000)) /\ pNat k ->
+    pr (pr h (pr (blt_with (blt_put blc_op_load_names mz mz mz mz d v) (ms k) x) r)) (pr h (pr (blt_with (blt_put blc_any_const u40 d mz mz mz v) mz mz)
+      (pr (blt_with (blt_put blc_op_get mz (pAdd (Tb1 u1) v) u1 d mz mz) mz mz) (pr (blt_with (blt_put blc_op_load_names mz mz mz mz d (pAdd u1 v)) k (blt_later x)) r)))) e. Rr) /\
+  (bls_isName d /\ (pNat v /\ paLT v u10000000000) -> pr (pr h (pr (blt_with (blt_put blc_op_load_names mz mz mz mz d v) mz x) r)) (pr h r) e. Rr)) $;
+--| So the item of `load-names` before items that are the term `Tn` is this term behind the reads of the `Cn` slots from `In` on
+theorem blz_loadShows (Rr En H Is Tn G J Cn In Dn X: class) (hH: $ xSet H $) (hIs: $ xSet Is $) (hTn: $ xSet Tn $) (hG: $ xSet G $) (hJ: $ xSet J $) (hDn: $ xSet Dn $)
+  (hCn: $ xSet Cn $) (hIn: $ xSet In $) (hX: $ xSet X $):
+  $ (blz_loadTurns Rr /\ (((sx_isNat Dn /\ blz_isName (natv Dn)) /\ sx_isOTerm Tn) /\ blz_shows Rr En (blz_is mz H Is (pr Tn G) J))) ->
+    ((sx_isNat Cn /\ sx_isNat In) /\ ~ paLT (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) (pAdd (lz_free (natv In)) (natv Cn)) ->
+      blz_shows Rr En (blz_is mz H (pr (blt_with (blt_put blc_op_load_names mz mz mz mz (natv Dn) (natv In)) (natv Cn) X) Is) (pr (s_lz_load Cn In Dn Tn) G) J)) $;

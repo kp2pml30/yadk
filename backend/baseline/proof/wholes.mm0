@@ -1,0 +1,88 @@
+import "joins.mm0";
+import "falses.mm0";
+import "constant-row.mm0";
+import "variable-row.mm0";
+import "acts.mm0";
+--| Both halves of `row-is-false`, for all that the loop knows: the names stay named, the row pushes its items, and what these do is what the record does
+theorem blz_isFalseRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo Ew X Is Y Un Rn P L R N Fn Nn Gn Cv Dv Vv Sn Xt Bc Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Ki Re: class)
+  (b: set) (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hEw: $ xSet Ew $) (hX: $ xSet X $) (hIs: $ xSet Is $)
+  (hY: $ xSet Y $) (hFn: $ xSet Fn $) (hNn: $ xSet Nn $) (hGn: $ xSet Gn $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hXt: $ xSet Xt $) (hBc: $ xSet Bc $)
+  (hHk: $ xSet Hk $) (hKi: $ xSet Ki $):
+  $ ((blz_named Nn Sn Xt /\ (paLT (natv Nn) (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) /\ (sx_isNat Gn /\ paLT (natv Gn) (natv Nn)))) /\
+      (pr blr_lispKey (pr (natv Nn) Xt) e. Y /\ (pr M (pr Un (pr (blt_with (blt_put blc_op_is_false Fn (natv Nn) (natv Gn) Cv Dv Vv) Ew X) Is)) e. Lo ->
+        blr_namesOn Lo M A Un
+          (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 (natv Nn)) mz mz mz mz) mz mz)
+          (pr (blt_with (blt_put blc_op_get_octets u8 (pAdd (Tb1 u2) (natv Nn)) (pAdd (Tb1 u1) (natv Gn)) (pAdd u4 (natv Nn)) mz mz) mz mz)
+          (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 (natv Nn)) mz mz mz (Tb1 (Tb0 (Tb1 u1)))) mz mz)
+          (pr (blt_with (blt_put blc_any_eq mz (pAdd (Tb1 u1) (natv Nn)) (pAdd (Tb1 u2) (natv Nn)) (pAdd u4 (natv Nn)) mz mz) mz mz) Is))))
+          (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) u1) Bc))) /\
+      (lz_oneName Yi /\
+        pr (pr (pr u1 (pr (natv Nn) Xt)) (pr (blt_with (blt_put blc_op_is_false Fn (natv Nn) (natv Gn) Cv Dv Vv) Ew X) Is))
+           (pr (pr u1 (pr (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) u1)))
+             (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 (natv Nn)) mz mz mz mz) mz mz)
+             (pr (blt_with (blt_put blc_op_get_octets u8 (pAdd (Tb1 u2) (natv Nn)) (pAdd (Tb1 u1) (natv Gn)) (pAdd u4 (natv Nn)) mz mz) mz mz)
+             (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 (natv Nn)) mz mz mz (Tb1 (Tb0 (Tb1 u1)))) mz mz)
+             (pr (blt_with (blt_put blc_any_eq mz (pAdd (Tb1 u1) (natv Nn)) (pAdd (Tb1 u2) (natv Nn)) (pAdd u4 (natv Nn)) mz mz) mz mz) Is))))) e. Rr) ->
+    blz_named (nat_inc Nn) (s_lz_types Sn (sx_oBv (sx_B1 sx_Z))) (blr_lispTyped Xt (ms (ms (natv Nn))) u1) /\
+      (blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_lispGrows A) Lo (blt_put blc_op_is_false Fn (natv Nn) (natv Gn) Cv Dv Vv) Ew X Is
+          Y Un
+          (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 (natv Nn)) mz mz mz mz) mz mz)
+          (pr (blt_with (blt_put blc_op_get_octets u8 (pAdd (Tb1 u2) (natv Nn)) (pAdd (Tb1 u1) (natv Gn)) (pAdd u4 (natv Nn)) mz mz) mz mz)
+          (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 (natv Nn)) mz mz mz (Tb1 (Tb0 (Tb1 u1)))) mz mz)
+          (pr (blt_with (blt_put blc_any_eq mz (pAdd (Tb1 u1) (natv Nn)) (pAdd (Tb1 u2) (natv Nn)) (pAdd u4 (natv Nn)) mz mz) mz mz) Is))))
+          (yb_set Y blr_lispKey (pr (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) u1))) Rn (Tb0 (Tb1 (Tb1 (Tb1 u8)))) mz bln_row_is_false P L R N b /\
+        (blz_does Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk (pr u1 (pr (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) u1))) (natv (nat_inc Nn))
+            (yod_ty (s_lz_types Sn (sx_oBv (sx_B1 sx_Z)))) Is Ki Re ->
+          blz_does Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk (pr u1 (pr (natv Nn) Xt)) (natv Nn) (yod_ty Sn)
+            (pr (blt_with (blt_put blc_op_is_false Fn (natv Nn) (natv Gn) Cv Dv Vv) Ew X) Is) (yb_let (natv Nn) (ll_isFalse (natv Gn)) Ki) Re)) $;
+--| Both halves of `row-constant`, whose slot `Vn` is one that `rt` has and is the constant `Xv` of the program
+theorem blz_constantRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo Ew X Is Y Un Rn P L R N Fn Nn Vn Cv Dv Vv Sn Xt Bc Sl Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Ki Xv Re: class)
+  (b: set) (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hEw: $ xSet Ew $) (hX: $ xSet X $) (hIs: $ xSet Is $)
+  (hY: $ xSet Y $) (hFn: $ xSet Fn $) (hNn: $ xSet Nn $) (hVn: $ xSet Vn $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hXt: $ xSet Xt $) (hBc: $ xSet Bc $)
+  (hHk: $ xSet Hk $) (hKi: $ xSet Ki $) (hXv: $ xSet Xv $):
+  $ ((blz_named Nn Sn Xt /\ (paLT (natv Nn) (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) /\ sx_isNat Vn)) /\
+      (pr blr_lispKey (pr (natv Nn) Xt) e. Y /\ (pr M (pr Un (pr (blt_with (blt_put blc_op_constant Fn (natv Nn) (natv Vn) Cv Dv Vv) Ew X) Is)) e. Lo ->
+        (blr_namesOn Lo M A Un
+          (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 (natv Nn)) mz mz mz (natv Vn)) mz mz)
+          (pr (blt_with (blt_put blc_op_get mz (pAdd (Tb1 u1) (natv Nn)) u2 (pAdd u4 (natv Nn)) mz mz) mz mz) Is))
+          (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type) Bc /\
+        (mem_raw_loadRel M (pAdd A blf_slots) u8 Sl /\ paLT (natv Vn) Sl))))) /\
+      ((yb_bits u40 (natv Vn) /\ pr (natv Vn) Xv e. Li) /\
+        pr (pr (pr u1 (pr (natv Nn) Xt)) (pr (blt_with (blt_put blc_op_constant Fn (natv Nn) (natv Vn) Cv Dv Vv) Ew X) Is))
+           (pr (pr u1 (pr (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type)))
+             (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 (natv Nn)) mz mz mz (natv Vn)) mz mz)
+             (pr (blt_with (blt_put blc_op_get mz (pAdd (Tb1 u1) (natv Nn)) u2 (pAdd u4 (natv Nn)) mz mz) mz mz) Is))) e. Rr) ->
+    blz_named (nat_inc Nn) (s_lz_types Sn sx_oAny) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type) /\
+      (blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_lispGrows A) Lo (blt_put blc_op_constant Fn (natv Nn) (natv Vn) Cv Dv Vv) Ew X Is
+          Y Un
+          (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 (natv Nn)) mz mz mz (natv Vn)) mz mz)
+          (pr (blt_with (blt_put blc_op_get mz (pAdd (Tb1 u1) (natv Nn)) u2 (pAdd u4 (natv Nn)) mz mz) mz mz) Is))
+          (yb_set Y blr_lispKey (pr (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type))) Rn (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz bln_row_constant P L R N b /\
+        (blz_does Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk (pr u1 (pr (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type))) (natv (nat_inc Nn))
+            (yod_ty (s_lz_types Sn sx_oAny)) Is Ki Re ->
+          blz_does Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk (pr u1 (pr (natv Nn) Xt)) (natv Nn) (yod_ty Sn)
+            (pr (blt_with (blt_put blc_op_constant Fn (natv Nn) (natv Vn) Cv Dv Vv) Ew X) Is) (yb_let (natv Nn) (ll_const Xv) Ki) Re)) $;
+--| Both halves of `row-variable`, whose words are 0 and as many as the frames between `Gn` and the variable `Vn`. The words lie where the row doesn't write, and the turns of `outwards` are in `Rr`
+theorem blz_variableRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo X Is Y Un Rn P L R N Fn Nn Gn In Vn Dv Vv Sn Xt Bc Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Ki Re: class)
+  (b: set) (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hX: $ xSet X $) (hIs: $ xSet Is $)
+  (hY: $ xSet Y $) (hFn: $ xSet Fn $) (hNn: $ xSet Nn $) (hGn: $ xSet Gn $) (hIn: $ xSet In $) (hVn: $ xSet Vn $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hXt: $ xSet Xt $) (hBc: $ xSet Bc $)
+  (hHk: $ xSet Hk $) (hKi: $ xSet Ki $):
+  $ ((blz_named Nn Sn Xt /\ (paLT (natv Nn) (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) /\ ((sx_isNat Gn /\ paLT (natv Gn) (natv Nn)) /\
+        ((sx_isNat Vn /\ paLT (natv Vn) u8000000) /\ (sx_isNat In /\ blr_zeros X))))) /\
+      (pr blr_lispKey (pr (natv Nn) Xt) e. Y /\ (pr M (pr Un (pr (blt_with (blt_put blc_op_variable Fn (natv Nn) (natv Gn) (natv Vn) Dv Vv) (natv In) X) Is)) e. Lo ->
+        blr_namesOn Lo M A Un
+          (pr (blt_with (blt_put blc_op_outwards mz (pAdd (Tb1 u1) (natv Nn)) (pAdd (Tb1 u1) (natv Gn)) (natv Vn) (pAdd u4 (natv Nn)) mz) (natv In) X) Is)
+          (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type) Bc))) /\
+      (blz_outTurns Rr /\
+        pr (pr (pr u1 (pr (natv Nn) Xt)) (pr (blt_with (blt_put blc_op_variable Fn (natv Nn) (natv Gn) (natv Vn) Dv Vv) (natv In) X) Is))
+           (pr (pr u1 (pr (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type)))
+             (pr (blt_with (blt_put blc_op_outwards mz (pAdd (Tb1 u1) (natv Nn)) (pAdd (Tb1 u1) (natv Gn)) (natv Vn) (pAdd u4 (natv Nn)) mz) (natv In) X) Is)) e. Rr) ->
+    blz_named (nat_inc Nn) (s_lz_types Sn sx_oAny) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type) /\
+      (blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_lispGrows A) Lo (blt_put blc_op_variable Fn (natv Nn) (natv Gn) (natv Vn) Dv Vv) (natv In) X Is
+          Y Un (pr (blt_with (blt_put blc_op_outwards mz (pAdd (Tb1 u1) (natv Nn)) (pAdd (Tb1 u1) (natv Gn)) (natv Vn) (pAdd u4 (natv Nn)) mz) (natv In) X) Is)
+          (yb_set Y blr_lispKey (pr (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type))) Rn
+          (pAdd (Tb1 (Tb1 (Tb1 u2))) (pAdd (pMul (Tb0 (Tb0 (Tb1 (Tb1 u2)))) (natv In)) (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u2))))))) mz bln_row_variable P L R N b /\
+        (blz_does Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk (pr u1 (pr (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type))) (natv (nat_inc Nn))
+            (yod_ty (s_lz_types Sn sx_oAny)) Is Ki Re ->
+          blz_does Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk (pr u1 (pr (natv Nn) Xt)) (natv Nn) (yod_ty Sn)
+            (pr (blt_with (blt_put blc_op_variable Fn (natv Nn) (natv Gn) (natv Vn) Dv Vv) (natv In) X) Is) (yb_let (natv Nn) (ll_var (natv Gn) (natv In) (natv Vn)) Ki) Re)) $;

@@ -1,0 +1,30 @@
+import "means.mm0";
+import "fills.mm0";
+--| `C` has the code of the block `B` of the dialect at `Q`, for all types that `W` knows of it
+def blz_frameAt (C W B Q: class) (.t .k: set): wff = $ E. t pr (lz_ofBlock B t) Q e. C /\ A. t A. k (pr B (pr t k) e. W -> pr (lz_ofBlock B t) Q e. C) $;
+--| `row-frame`: before items that do `K` with the frame as the next name, what it pushes makes the frame with the names of the list `Ln` and then does `K`
+theorem blz_frameDoes (U I T A O W Y C L K Bc Rr En H D Dn Nn Mn Qn Ln Sn Xa Xt Yn Is Re: class)
+  (hK: $ xSet K $) (hBc: $ xSet Bc $) (hH: $ xSet H $) (hD: $ xSet D $) (hDn: $ xSet Dn $) (hNn: $ xSet Nn $) (hMn: $ xSet Mn $) (hQn: $ xSet Qn $) (hLn: $ xSet Ln $)
+  (hSn: $ xSet Sn $) (hXa: $ xSet Xa $) (hXt: $ xSet Xt $) (hYn: $ xSet Yn $) (hIs: $ xSet Is $) (hRe: $ xSet Re $):
+  $ ((((sx_isNat Nn /\ sx_isNat Mn) /\ (sx_isNat Qn /\ sx_isList sxt_Nat Ln)) /\
+      (blz_isName (lz_free (natv Nn)) /\ (blz_isName (ms (lz_free (natv Nn))) /\
+        (blz_fillTurns Rr /\ (blz_slots (natv (list_len Ln)) Yn Ln /\ paLT (natv (list_len Ln)) u8000000))))) /\
+      (blz_names (ms (natv Nn)) Xa (s_lz_seq (nat_inc Nn) (sx_B0 (sx_B1 sx_Z))) /\ (blz_kinds (sx_Cons sx_oAny (sx_Cons sx_oAny Sn)) (ms (ms (natv Nn))) Xt /\
+        pr (pr H (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt)) Dn e. En)) /\
+      (sx_isList sxt_OTy Sn /\ (lz_noBits W /\ blz_frameAt C W Bc (natv Qn)))) /\
+    blz_does Rr En U I T A O W Y C L H Dn (ms (natv Nn)) (yb_set (yod_ty Sn) (natv Nn) yo_any) Is K Re ->
+    blz_does Rr En U I T A O W Y C L H D (natv Nn) (yod_ty Sn)
+      (pr (blt_with (blt_put blc_any_const u40 (lz_free (natv Nn)) mz mz mz (ms (natv (list_len Ln)))) mz mz)
+      (pr (blt_with (blt_put blc_any_const u40 (ms (lz_free (natv Nn))) mz mz mz u8) mz mz)
+      (pr (blt_with (blt_put blc_op_new mz (lz_free (natv Nn)) (ms (lz_free (natv Nn))) (natv Mn) u1 (ms (natv Nn))) (ms (natv Nn)) Xa)
+      (pr (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt)
+      (pr (blt_with (blt_put blc_any_const u40 (lz_free (natv Nn)) mz mz mz mz) mz mz)
+      (pr (blt_with (blt_put blc_any_const u40 (ms (lz_free (natv Nn))) mz mz mz (Tb1 (Tb0 (Tb1 (Tb1 u8000000))))) mz mz)
+      (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (lz_free (natv Nn)) (ms (lz_free (natv Nn))) mz) mz mz)
+      (pr (blt_with (blt_put blc_any_addr mz (lz_free (natv Nn)) (natv Qn) mz mz mz) mz mz)
+      (pr (blt_with (blt_put blc_any_to_any mz (ms (lz_free (natv Nn))) (lz_free (natv Nn)) mz mz mz) mz mz)
+      (pr (blt_with (blt_put blc_any_const u40 (lz_free (natv Nn)) mz mz mz mz) mz mz)
+      (pr (blt_with (blt_put blc_op_set mz mz u1 (lz_free (natv Nn)) (ms (lz_free (natv Nn))) mz) mz mz)
+      (pr (blt_with (blt_put blc_op_fill mz mz mz mz (lz_free (natv Nn)) u1) (natv (list_len Ln)) Yn)
+      (pr (blt_with (blt_put blc_any_to_any mz (lz_free (natv Nn)) u1 mz mz mz) mz mz) Is)))))))))))))
+      (yb_let (natv Nn) (ll_frame Bc (sxd_from1 (sxd_nats Ln))) K) Re $;

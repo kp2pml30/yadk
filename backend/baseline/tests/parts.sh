@@ -25,8 +25,10 @@ noticed() {
 }
 end='(jump next (A))'
 jump='(push-list op-jump 1 2 1 2 0 0 0 0)' block='(push-list op-block 1 2 64 64 0 0 0 0)'
-# 2 branches stay open, as a block follows each arm
-noticed '(define branch-share 512)' "(lowering row-empty 1 (A) (begin) ((push-branch 0) $jump $block (push-branch 0) $jump $block) $end)"
+# 4 branches count, whether they are closed or not
+noticed '(define branch-share 1024)' "(lowering row-empty 1 (A) (begin) ((push-branch 0) $jump (push-branch 0) $jump (push-branch 0) $jump (push-branch 0) $jump) $end)"
+# 3 branches stay open, as a block follows each arm
+noticed '(define branch-slack 432)' "(lowering row-empty 1 (A) (begin) ((push-branch 0) $jump $block (push-branch 0) $jump $block (push-branch 0) $jump $block) $end)"
 noticed 'more than 1 block' "(lowering row-word 2 (A) (begin (a-split l) (a-split k)) ((num 3 0)) $end)"
 noticed 'more than 1 block' "(lowering row-body 2 (A) (a-split l) ((open-code (item b))) $end)"
 noticed 'the stack is too small' '(define stack-size (* 40 (size work)))'
@@ -34,8 +36,9 @@ noticed 'v is a length' "(lowering row-new 1 (A) (begin) ((push-made 1 0)) $end)
 noticed 'too many words in front' "(lowering row-jump 1 (A) (begin) ((push-list op-jump 1 4 1 2 0 0 0 0)) $end)"
 noticed 'this is not counted' "(block sink-forget (A) (state! pos (+ (state pos) 100)) $end)"
 noticed 'the bound is for 1 loop' "(block sink-forget (A) (loop loads ((i 0)) (emit 0 8)) $end)"
-noticed '(define change-share-large 4096)' \
-	'(macro (new-object r b x y l from count) (items (num x r) (num y b) (any-of x 1) (push-long op-new count x y l run-no-memory count (field A arena numbers) from)))'
+# 3 new objects for a pair
+new='(new-object r b 3 4 l 2 1)'
+noticed '(define change-share-large 8192)' "(macro (new-constant r b l) (items $new $new $new (open-block l (field A arena types) 2)))"
 
 # 2 million records and words, as many as a program may have, have to be less than 2^31 octets of ELF: at most 1000 each, of which a
 # comparison that waits takes up to 38

@@ -1,0 +1,26 @@
+import "means.mm0";
+import "../../../frontend/lisp/lower/proof/bind.mm0";
+--| `row-bind`: before items that do `K` with the new environment as the next name, what it pushes makes the frame of 1 value and then does `K`
+theorem blz_bindDoes (U I T A O W Y C L K Rr En H D Dn Nn Mn Gn Vn Sn Xa Xt Is Re: class)
+  (hK: $ xSet K $) (hH: $ xSet H $) (hD: $ xSet D $) (hDn: $ xSet Dn $) (hNn: $ xSet Nn $) (hMn: $ xSet Mn $) (hGn: $ xSet Gn $) (hVn: $ xSet Vn $)
+  (hSn: $ xSet Sn $) (hXa: $ xSet Xa $) (hXt: $ xSet Xt $) (hIs: $ xSet Is $) (hRe: $ xSet Re $):
+  $ ((((sx_isNat Nn /\ sx_isNat Mn) /\ (sx_isNat Gn /\ sx_isNat Vn)) /\
+      (bls_isName (lz_free (natv Nn)) /\ (bls_isName (ms (lz_free (natv Nn))) /\ (bls_isName (lz_free (natv Gn)) /\ bls_isName (lz_free (natv Vn)))))) /\
+      (blt_names (ms (natv Nn)) Xa (s_lz_seq (nat_inc Nn) (sx_B0 (sx_B1 sx_Z))) /\ (blz_kinds (sx_Cons sx_oAny (sx_Cons sx_oAny Sn)) (ms (ms (natv Nn))) Xt /\
+        pr (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt) Dn e. En)) /\
+      sx_isList sxt_OTy Sn) /\
+    blz_does Rr En U I T A O W Y C L H Dn (ms (natv Nn)) (yb_set (yod_ty Sn) (natv Nn) yo_any) Is K Re ->
+    blz_does Rr En U I T A O W Y C L H D (natv Nn) (yod_ty Sn)
+      (pr (blt_with (blt_put blc_any_const u40 (lz_free (natv Nn)) mz mz mz u2) mz mz)
+      (pr (blt_with (blt_put blc_any_const u40 (ms (lz_free (natv Nn))) mz mz mz u8) mz mz)
+      (pr (blt_with (blt_put blc_op_new mz (lz_free (natv Nn)) (ms (lz_free (natv Nn))) (natv Mn) u1 (ms (natv Nn))) (ms (natv Nn)) Xa)
+      (pr (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt)
+      (pr (blt_with (blt_put blc_any_const u40 (lz_free (natv Nn)) mz mz mz mz) mz mz)
+      (pr (blt_with (blt_put blc_any_const u40 (ms (lz_free (natv Nn))) mz mz mz (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u4000000)))))) mz mz)
+      (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (lz_free (natv Nn)) (ms (lz_free (natv Nn))) mz) mz mz)
+      (pr (blt_with (blt_put blc_any_const u40 (lz_free (natv Nn)) mz mz mz mz) mz mz)
+      (pr (blt_with (blt_put blc_op_set mz mz u1 (lz_free (natv Nn)) (lz_free (natv Gn)) mz) mz mz)
+      (pr (blt_with (blt_put blc_any_const u40 (lz_free (natv Nn)) mz mz mz u1) mz mz)
+      (pr (blt_with (blt_put blc_op_set mz mz u1 (lz_free (natv Nn)) (lz_free (natv Vn)) mz) mz mz)
+      (pr (blt_with (blt_put blc_any_to_any mz (lz_free (natv Nn)) u1 mz mz mz) mz mz) Is))))))))))))
+      (yb_let (natv Nn) (ll_bind (natv Gn) (natv Vn)) K) Re $;

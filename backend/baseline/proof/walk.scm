@@ -20,6 +20,7 @@
 #   bound                  the bound variables of BINDERS
 #   keep                   (B C) of the words that END asks for
 #   through                the blocks, by name, that the way goes on in, behind a jump or the return to a known word
+#   grouped                #true: words are kept past all stores in a row on 1 base at once, by `blr_runOver` and `blr_runUnder`; for ways that keep many words
 #   octets                 (B C N): END asks for the first N octets of the word that is stored there, which `blm_low` says
 #   end                    a procedure from ASK that proves the goal behind the last jump, `blp_ok` or `blp_leads`, from what (ASK 'same),
 #                          ((ASK 'load) B C), ((ASK 'octets) B C N) and ((ASK 'lift) PROOF) prove in its context; (ASK 'set) is the set of the memory there
@@ -53,9 +54,14 @@
 		(define (type-of t) (if (eq? (car t) 'oBv) (cadr t) (if (eq? (car t) 'bBv) (cadr t) (list 'code (map type-of (cadr t))))))
 		(define (type-text t) (if (number? t) (str "(yb_bv " (number-text t) ")") (error "walk: a cut at a code value" t)))
 		(define (join sep xs) (if (null? xs) "" (foldr (λ (x r) (if r (str x sep r) x)) #f xs)))
-		(define (all-of xs) (if (null? xs) "T." (foldr (λ (x r) (if r (str "(" x #" /\ " r ")") x)) #f xs)))
-		(define (all-proofs ps) (if (null? ps) '(La1i tru) (foldr (λ (p r) (if r `(iand ,p ,r) p)) #f ps)))
-		(define (part i n p) (if (= i 0) (if (= n 1) p (fst p)) (part (- i 1) (- n 1) (snd p))))
+		# conjunctions of XS as balanced trees: a piece may have 100 words, and takes each of them out
+		(define (tree both none xs)
+			(if (null? xs) none
+				(let loop ((n (length xs)) (xs xs))
+					(if (= n 1) (car xs) (let ((h (quotient n 2))) (both (loop h (take xs h)) (loop (- n h) (drop xs h))))))))
+		(define (all-of xs) (tree (λ (x y) (str "(" x #" /\ " y ")")) "T." xs))
+		(define (all-proofs ps) (tree (λ (p q) `(iand ,p ,q)) '(La1i tru) ps))
+		(define (part i n p) (if (= n 1) p (let ((h (quotient n 2))) (if (< i h) (part i h (fst p)) (part (- i h) (- n h) (snd p))))))
 		(define (index x xs) (let loop ((xs xs) (i 0)) (cond ((null? xs) #false) ((equal? (car xs) x) i) (else (loop (cdr xs) (+ i 1))))))
 
 		(define (add-def F name text) (put F 'decls (cons (list 'def name 'local (def-text name '() 'class text) #false) (get F 'decls '()))))
@@ -429,6 +435,41 @@
 										(mps 'blm_lowKeep (lift (low-off q (car (car stores)))) (loop (cdr stores)))))
 								((equal? (car (car stores)) q) `(Lsyl blm_putSame ,(caddr (car stores))))
 								(else (mps 'blm_putKeep (lift (off q (car (car stores)))) (loop (cdr stores))))))))
+				# RUNS are STORES in runs on 1 base, the last first. The proof BODY of what is behind them, in a context that also has `blm_same` of the octets of each run
+				(define grouped? (pair? (maybe 'grouped)))
+				(define (runs-of stores)
+					(define (base-of s) (cadr (car s)))
+					(foldr (λ (s r) (if (and (pair? r) (eq? (base-of s) (base-of (car (car r))))) (cons (cons s (car r)) (cdr r)) (cons (list s) r))) '() stores))
+				(define (run-from run) (fold (λ (n s) (min n (caddr (car s)))) (caddr (car (car run))) run))
+				(define (run-to run) (fold (λ (n s) (max n (+ (caddr (car s)) 8))) 0 run))
+				(define (run-same run)
+					(foldr (λ (s p) `(Lsyl blm_samePut (iand ,p ,(lift `(Lsyl (blm_subAt blm_addSet blm_addSet) (iand (La1i (blm_spanHas blm_addSet blm_addSet)) ,(within (car s) (run-from run) (run-to run))))))))
+						'(La1i (ax_mp tru blm_same0)) run))
+				(define (beside? run q) (and (eq? (cadr q) (cadr (car (car run)))) (or (>= (caddr q) (run-to run)) (<= (+ (caddr q) 8) (run-from run)))))
+				# the numbers of the RUNS that a word at one of PLACES is kept past at once
+				(define (runs-past runs places)
+					(define (past-of q)
+						(let loop ((rs runs) (i 0))
+							(cond ((null? rs) '()) ((beside? (car rs) q) (cons i (loop (cdr rs) (+ i 1)))) ((assoc q (car rs)) '()) (else (loop (cdr rs) (+ i 1))))))
+					(let ((past (foldr (λ (q out) (append (past-of q) out)) '() places)))
+						(filter (λ (i) (memv i past)) (iota 0 1 (length runs)))))
+				(define (with-runs runs past body) `(Lmpd ,(all-proofs (map (λ (i) (run-same (list-ref runs i))) past)) (exp ,body)))
+				# the word V at Q behind RUNS, there
+				(define (load-behind runs past-ones)
+					(λ (q v)
+						(define c (caddr q))
+						(define (past run i rest)
+							(let* ((from (run-from run)) (to (run-to run)) (at-q `(iand ,(base-nat q) ,(sum-is q)))
+									(clear (if (>= c to) `(blr_runOver ,(bkM-nat c) ,(bkM-nat to) ,(le to c)) `(blr_runUnder ,(bkM-nat c) ,(bkM-nat from) ,(bkM-add c 8) ,(le (+ c 8) from)))))
+								(mps `(blm_sameLoad ,(set q) ,(set v)) `(iand ,(part (index i past-ones) (length past-ones) 'anr) ,(lift (lift `(Lsyl ,clear ,at-q)))) rest)))
+						(let loop ((rs runs) (i 0))
+							(cond
+								((null? rs) (let ((j (index q (map car words)))) (if j (lift (part j n words-in)) (error "walk: a word is lost" q))))
+								((beside? (car rs) q) (past (car rs) i (loop (cdr rs) (+ i 1))))
+								(else
+									(let in-run ((run (car rs)))
+										(cond ((null? run) (loop (cdr rs) (+ i 1))) ((equal? (car (car run)) q) `(Lsyl blm_putSame ,(lift (caddr (car run)))))
+											(else (mps 'blm_putKeep (lift (lift (off q (car (car run))))) (in-run (cdr run)))))))))))
 				(define (args-of at es names)
 					`(exp (Lsyl cgr_argsFrom ,(foldr (λ (a rest) (mps `(cgr_argsCons ,(num a) ,(xSetP-of (es a))) `(iand anr (Lsyl ,(at a) anl)) rest)) '(La1i cgr_argsNil) names))))
 				(define layout (lift (the 'layout)))
@@ -451,9 +492,26 @@
 								((lift) lift)
 								((set) hm)
 								(else (error "walk: no answer to" q))))
+						(define runs (if grouped? (runs-of stores) '()))
+						(define (value-at q) (cond ((assoc q stores) => cadr) ((assoc q words) => cdr) (else (error "walk: a word is lost" q))))
+						(define (end-proof)
+							(define past (runs-past runs (map (λ (k) (place (car k) (cadr k))) (maybe 'keep))))
+							(if (null? past) ((the 'end) ask)
+								(let ((behind (load-behind runs past)))
+									(with-runs runs past ((the 'end) (λ (q)
+										(case q
+											((same) (lift kept))
+											((load) (λ (b c) (behind (place b c) (value-at (place b c)))))
+											((octets) (λ (b c n) (lift (load (list 'low b c n)))))
+											((lift) (λ (p) (lift (lift p))))
+											(else (ask q)))))))))
+						(define (words-next)
+							(define past (runs-past runs (filter (λ (q) (not (eq? (car q) 'low))) (map car (cdr next)))))
+							(if (null? past) (all-proofs (map (λ (w) (load (car w))) (cdr next)))
+								(let ((behind (load-behind runs past))) (with-runs runs past (all-proofs (map (λ (w) (if (eq? (car (car w)) 'low) (lift (load (car w))) (behind (car w) (cdr w)))) (cdr next)))))))
 						(if (null? ops)
 							`(Lsyl ,(piece-at (+ i 1) hm hg)
-								(iand anl (iand ,kept (iand ,(all-proofs (map (λ (w) (load (car w))) (cdr next))) ,(all-proofs (map (λ (e) (at (car e))) (car next)))))))
+								(iand anl (iand ,kept (iand ,(words-next) ,(all-proofs (map (λ (e) (at (car e))) (car next)))))))
 							(let* ((op (car ops)) (arg (λ (j) (list-ref op (+ j 5)))) (rest (λ () (body-set (chain (cdr ops) i)))))
 								(case (car op)
 									((let)
@@ -476,7 +534,7 @@
 												`(iand ,layout (iand ,(at a) ,(types-are (map (λ (b) (cdr (entry b))) names))))
 												(args-of (at-in (cons code now)) entry names)
 												`(Lsyl (!! blp_leadsTo i ,(num (cadr (block-of (arg 4))))) (iand ,(lift (fst (word-of (arg 4)))) ,(enter-next (arg 4) (arg 5) kept load hm))))))
-									((jump) (mps `(blp_jump ,hm ,hg ,(num (arg 0)) ,(names-set (arg 1))) `(iand ,layout ,(args-of at entry (arg 1))) ((the 'end) ask)))
+									((jump) (mps `(blp_jump ,hm ,hg ,(num (arg 0)) ,(names-set (arg 1))) `(iand ,layout ,(args-of at entry (arg 1))) (end-proof)))
 									((go)
 										(let* ((x (arg 0)) (a (arg 1)) (types (map type-of (arg 2))) (names (arg 3)) (w (caddr (entry a))) (code (list x (list 'code types) w)))
 											(mps `(blp_codeJump ,hm ,hg ,(num x) ,(num a) ,(types-set types) ,(names-set names) ,(set w))

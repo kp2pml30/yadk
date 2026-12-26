@@ -1,0 +1,29 @@
+import "groupings.mm0";
+--| `row-lambda`: before items that write the closures from the next lambda on, what it pushes writes that of the lambda `J` too, as the word `In` of the frame `Gn`
+theorem blz_lambdaDoes (U I T A O W Y C L K S Lm Ln J Qc Bc Rr En H D Dn Nn Mn Wn Qn Gn In Sn Xa Xt Is Re: class)
+  (hK: $ xSet K $) (hJ: $ xSet J $) (hQc: $ xSet Qc $) (hBc: $ xSet Bc $) (hH: $ xSet H $) (hD: $ xSet D $) (hDn: $ xSet Dn $) (hNn: $ xSet Nn $) (hMn: $ xSet Mn $)
+  (hWn: $ xSet Wn $) (hQn: $ xSet Qn $) (hGn: $ xSet Gn $) (hIn: $ xSet In $) (hSn: $ xSet Sn $) (hXa: $ xSet Xa $) (hXt: $ xSet Xt $) (hIs: $ xSet Is $) (hRe: $ xSet Re $):
+  $ ((((sx_isNat Nn /\ sx_isNat Mn) /\ ((sx_isNat Wn /\ sx_isNat Qn) /\ (sx_isNat Gn /\ sx_isNat In))) /\
+      (blz_isName (lz_free (natv Nn)) /\ (blz_isName (ms (lz_free (natv Nn))) /\ blz_isName (lz_free (natv Gn))))) /\
+      (blz_names (ms (natv Nn)) Xa (s_lz_seq (nat_inc Nn) (sx_B0 (sx_B1 sx_Z))) /\ (blz_kinds (sx_Cons sx_oAny (sx_Cons sx_oAny Sn)) (ms (ms (natv Nn))) Xt /\
+        pr (pr H (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt)) Dn e. En)) /\
+      ((sx_isList sxt_OTy Sn /\ (natv Nn = ms (natv Gn) /\ (natv In = ms J /\ yod_ty Sn = yb_set S (natv Gn) yo_any))) /\
+        (pr J (pr Qc Bc) e. Lm /\ (lz_cloWord Qc (natv Wn) /\ pr (lz_ofBody Bc) (natv Qn) e. C)))) /\
+    blz_groups Rr En U I T A O W Y C L H Dn (natv Gn) S Lm Ln (ms J) Is K Re ->
+    blz_groups Rr En U I T A O W Y C L H D (natv Gn) S Lm Ln J
+      (pr (blt_with (blt_put blc_any_const u40 (lz_free (natv Nn)) mz mz mz u2) mz mz)
+      (pr (blt_with (blt_put blc_any_const u40 (ms (lz_free (natv Nn))) mz mz mz u8) mz mz)
+      (pr (blt_with (blt_put blc_op_new mz (lz_free (natv Nn)) (ms (lz_free (natv Nn))) (natv Mn) u1 (ms (natv Nn))) (ms (natv Nn)) Xa)
+      (pr (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt)
+      (pr (blt_with (blt_put blc_any_const u40 (lz_free (natv Nn)) mz mz mz mz) mz mz)
+      (pr (blt_with (blt_put blc_any_const u40 (ms (lz_free (natv Nn))) mz mz mz (natv Wn)) mz mz)
+      (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (lz_free (natv Nn)) (ms (lz_free (natv Nn))) mz) mz mz)
+      (pr (blt_with (blt_put blc_any_addr mz (lz_free (natv Nn)) (natv Qn) mz mz mz) mz mz)
+      (pr (blt_with (blt_put blc_any_to_any mz (ms (lz_free (natv Nn))) (lz_free (natv Nn)) mz mz mz) mz mz)
+      (pr (blt_with (blt_put blc_any_const u40 (lz_free (natv Nn)) mz mz mz mz) mz mz)
+      (pr (blt_with (blt_put blc_op_set mz mz u1 (lz_free (natv Nn)) (ms (lz_free (natv Nn))) mz) mz mz)
+      (pr (blt_with (blt_put blc_any_const u40 (lz_free (natv Nn)) mz mz mz u1) mz mz)
+      (pr (blt_with (blt_put blc_op_set mz mz u1 (lz_free (natv Nn)) (lz_free (natv Gn)) mz) mz mz)
+      (pr (blt_with (blt_put blc_any_const u40 (lz_free (natv Nn)) mz mz mz (natv In)) mz mz)
+      (pr (blt_with (blt_put blc_op_set mz mz (lz_free (natv Gn)) (lz_free (natv Nn)) u1 mz) mz mz) Is)))))))))))))))
+      K Re $;

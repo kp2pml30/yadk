@@ -1,0 +1,8 @@
+import "owned.mm0";
+import "saves.mm0";
+--| The words `Y` are the first `V` of `X`, and there are as many
+def blr_keeps (Y V X: class) (.j .w: set): wff = $ A. j ((pNat j /\ paLT j V) -> E. w pr j w e. Y) /\ A. j A. w (pr j w e. Y -> (pNat j /\ paLT j V) /\ pr j w e. X) $;
+--| The first words of a record are those of an item that the row pushes, from the same place on
+theorem blr_keptWords (M m A B C O S Q Lk Sh En X Vn Y: class) {j w k z x y: set}:
+  $ ((bls_order A B C O S /\ blm_same (blr_recording A) M m) /\ (blt_words M (blr_outside A S) Q mz Lk Sh En X /\ Sh = mz)) /\ blr_keeps Y Vn X ->
+    blt_words m (blr_apart A (pAdd A blf_stack) S) Q mz Lk mz Vn Y $;

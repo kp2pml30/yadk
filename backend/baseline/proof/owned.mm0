@@ -1,0 +1,17 @@
+import "zeros.mm0";
+import "highs.mm0";
+--| The words of the item at work are outside of the arena, as those of a record are
+def blr_ownWords (M A S E X: class) (.l .s: set): wff = $ A. l A. s (
+  (mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_list) u8 l /\ mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_shift) u8 s) ->
+    blt_words M (blr_outside A S) (pAdd A blf_current) mz l s E X) $;
+theorem blr_ownAll (M A S E X: class) {l s: set}: $ blr_ownWords M A S E X -> A. l A. s (
+  (mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_list) u8 l /\ mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_shift) u8 s) ->
+    blt_words M (blr_outside A S) (pAdd A blf_current) mz l s E X) $;
+theorem blr_outerOwn (M A S Fi E X: class) {l s i k j w: set}: $ blr_high M A S Fi E X /\ blr_outer M A S E X -> blr_ownWords M A S E X $;
+--| No row of a record writes there
+theorem blr_ownStays (A B C O S M N Q L W E X: class):
+  $ (bls_order A B C O S /\ blm_same (blr_recording A) M N) /\ blt_words M (blr_outside A S) Q mz L W E X -> blt_words N (blr_outside A S) Q mz L W E X $;
+theorem blr_noShift (M T Q L W E X: class) {j w v h z: set}:
+  $ (blt_words M T Q mz L W E X /\ blr_zeros X) /\ pNat W -> blt_words M T Q mz L mz E X $;
+theorem blr_ownApart (M A B C O S Q L W E X: class) {j w k z x y: set}:
+  $ bls_order A B C O S /\ blt_words M (blr_outside A S) Q mz L W E X -> blt_words M (blr_apart A (pAdd A blf_stack) S) Q mz L W E X $;

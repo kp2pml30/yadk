@@ -1,0 +1,15 @@
+# `row-outwards`: a turn, and the end of the list
+(define-library (backend baseline proof outwards-pass)
+	(import (owl toplevel)
+		(core file)
+		(only (backend baseline proof passes) pass num-of plus)
+		(prefix (only (backend baseline proof passes) F) backend/baseline/proof/passes:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/outwards-pass"))
+		(import-unit F backend/baseline/proof/passes:F)
+		(define F (pass F 'blr_outwardsTurn "row-outwards" "op-outwards" #true '(Zv Ov Cv Xv 0) '((Zv . name) (Ov . name) (Cv . number) (Xv . name)) #false '()
+			(list '("op-outwards" 0 Zv Zv Cv Xv 0) '("op-get" 0 Zv Ov Xv 0 0) (num-of 'Xv 0))))
+		(define F (pass F 'blr_outwardsDone "row-outwards" "op-outwards" #false '(Zv Ov Cv Xv 0) '((Zv . name) (Ov . name) (Cv . number) (Xv . name)) #false '()
+			(list '("op-get" 0 Zv Ov Xv 0 0) (num-of 'Xv (plus 1 'Cv)))))
+	))

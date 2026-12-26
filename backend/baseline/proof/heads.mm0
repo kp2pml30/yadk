@@ -1,0 +1,5 @@
+import "splits.mm0";
+--| What `Lo` has to give to a row that only names a value: the items `Js` to come are right with as many blocks as before and the names `Nx`, whose types are `Tx`
+def blr_namesOn (Lo M A Un Js Nx Tx Bc: class) (.m: set): wff =
+  $ mem_raw_loadRel M (pAdd A blf_block_count) u8 Bc /\
+    A. m ((blm_same (blr_splitting A) M m /\ (mem_raw_loadRel m (pAdd A blf_block_count) u8 Bc /\ blr_lispBook m A Nx Tx)) -> pr m (pr Un Js) e. Lo) $;
