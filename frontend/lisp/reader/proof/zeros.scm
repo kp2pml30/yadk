@@ -46,11 +46,11 @@
 		(theorem F lrlSmaller ((J K E class)) #"((pNat J /\ pNat K) /\ pAdd J K = E) /\ paLT E u100000000 -> paLT J u100000000" (proof (by lia :cert ((0 1) (1 1)))))
 		(theorem F lrlOneMore ((J class)) "pNat J -> ms J = pAdd u1 J" (proof (by lia)))
 		(theorem F lrlPlaceSum ((D J class)) (str #"pNat D /\ pNat J -> pAdd (pAdd D u40) (pAdd mz (pMul u8 J)) = " (place "J")) (proof (by lia)))
-		(theorem F lrlFrameFar ((A D class)) #"(pNat A /\ pNat D) /\ ~ paLT D (pAdd A blc_size_reader) -> ~ paLT (pAdd D u40) (pAdd (pAdd A blf_reader_put_frame) u8)" (proof (by lia :cert ((0 1)))))
+		(theorem F lrlBehindFrame ((A D class)) #"(pNat A /\ pNat D) /\ ~ paLT D (pAdd A blc_size_reader) -> ~ paLT (pAdd D u40) (pAdd (pAdd A blf_reader_put_frame) u8)" (proof (by lia :cert ((0 1)))))
 
 		# -- The words that are 0 so far
 		(define word "mem_raw_loadRel N (pAdd P (pMul u8 i)) u8 mz")
-		(theorem F lrlZeroC ((N P I J class)) "I = J -> (mem_raw_loadRel N (pAdd P (pMul u8 I)) u8 mz <-> mem_raw_loadRel N (pAdd P (pMul u8 J)) u8 mz)" (proof (by congr)))
+		(theorem F lrlZeroAtC ((N P I J class)) "I = J -> (mem_raw_loadRel N (pAdd P (pMul u8 I)) u8 mz <-> mem_raw_loadRel N (pAdd P (pMul u8 J)) u8 mz)" (proof (by congr)))
 		(theorem F lrlZeroedSame ((M N P K class)) "lrl_zeroed M N P K -> blm_same (blm_span P (pAdd P (pMul u8 K))) M N" (with-dummies (q1) 'anl))
 		(theorem F lrlZeroedNone ((M P class)) "T. -> lrl_zeroed M M P mz" (named '(iand blm_same0 (!! iald i (exp (sylc absurd (Lsyl blu_ltNone anrl) anrr))))))
 		(theorem F lrlZeroedAt ((M N P K class) (bound i set)) (str #"lrl_zeroed M N P K /\ (pNat i /\ paLT i K) -> " word) (named '(Lmpd anr (Lsyl (!! eal i) anlr))))
@@ -70,7 +70,7 @@
 						(Lmpd ,change (Lsyl (blk_sameMore hP blm_addSet) (iand (iand ,whole (iand (sylc pAddNat ,at ,(n 0)) (sylc pAddNat ,at ,(n 8)))) (Lsyl lrwFrom ,nats))))))
 					(!! iald i (exp (Lmpd (sylc word_compare anrl ,(g k-nat)) (eord
 						(exp (Lmpd (sylc obl_leNe (iand (Lsyl anrl anl) ,(g (g k-nat))) anr) (eord
-							(exp (mpbid (Lsyl lrlZeroC anr) ,(g (g (g new)))))
+							(exp (mpbid (Lsyl lrlZeroAtC anr) ,(g (g (g new)))))
 							(exp (sylc absurd ,(g (g `(Lsyl lrwLast (iand (iand anrl ,(g k-nat)) anrr)))) anr)))))
 						(exp (Lsyl lrlZeroOld (iand (Lsyl anl anl) (iand (Lsyl anrl anl) anr))))))))))))
 
@@ -88,7 +88,7 @@
 			(λ (w j) (str "lrlTurns P L R M A D E W N K b /\\ (" given #" /\ " (so-far w j "K") ") -> " (ok w j "K"))) '(!! lrlTurnsSet w j)))
 		(theorem F lrlStepsNone ((N class)) (str "pNat N -> " (steps "mz") " = pAdd " last-steps " N") (proof (by lia)))
 		(theorem F lrlStepsNext ((K N class)) (str #"pNat K /\ pNat N -> " (steps "(ms K)") " = pAdd " turn-steps " " (steps "K")) (proof (by lia)))
-		(theorem F lrlStepsNat ((K N class)) (str #"pNat K /\ pNat N -> pNat " (steps "K")) (proof (by lia)))
+		(theorem F lrlZeroSteps ((K N class)) (str #"pNat K /\ pNat N -> pNat " (steps "K")) (proof (by lia)))
 		(theorem F lrlOkC ((P L R B M X S V class) (b set)) "S = V -> (blp_ok P L R B M X b S <-> blp_ok P L R B M X b V)" (proof (by congr)))
 		(theorem F lrlLeadsC ((P L R B M X S U class) (b set)) "M = U -> (blp_leads P L R B M X b S <-> blp_leads P L R B U X b S)" (proof (by congr)))
 
@@ -101,18 +101,18 @@
 					((ready) ready) ((e) (fst bound)) ((small) (snd bound)) ((d) d-nat) ((n) (snd (fst ready))) ((j) j-nat) ((sum) (snd (fst s))) ((zeroed) (snd s))
 					((area) `(Lsyl (blk_sameArea hD) (iand ,moved ,area))) ((moved) moved)
 					((frame) `(Lmpd ,(snd kept) (Lsyl (blm_sameLoad blm_addSet hW) (iand ,moved (iand (sylc pAddNat ,a-nat ,(n (field "reader_put-frame")))
-						(Lsyl blk_clear (orrd (Lsyl lrlFrameFar (iand (iand ,a-nat ,d-nat) ,(snd (fst kept)))))))))))))))
+						(Lsyl blk_clear (orrd (Lsyl lrlBehindFrame (iand (iand ,a-nat ,d-nat) ,(snd (fst kept)))))))))))))))
 		(define hyps '((hA "xSet A") (hD "xSet D") (hW "xSet W")))
 		(define (needed way keyed) (needs (list-ref way 2) keyed))
-		(theorem F lrlGoesAt ((P L R M A D E W N J class) (b set) (bound w set)) (str given " /\\ (J = E /\\ lrl_zeroed M w (pAdd D u40) J) -> blp_leads P L R W w (sxd_from1 (cgr_w A (cgr_w D mz))) b N")
+		(theorem F lrlZerosGo ((P L R M A D E W N J class) (b set) (bound w set)) (str given " /\\ (J = E /\\ lrl_zeroed M w (pAdd D u40) J) -> blp_leads P L R W w (sxd_from1 (cgr_w A (cgr_w D mz))) b N")
 			(named '(Lmpd (mpbid (Lsyl lrlZeroedC (iand (La1i mEqId) anrl)) anrr) (Lsyl (!! eal w) anlr))))
 		(define F
-			(add-theorem F 'lrlTurnNone (append '((P L R M A D E W N J class) (b set) (bound m w set)) hyps)
+			(add-theorem F 'lrlZeroTurnNone (append '((P L R M A D E W N J class) (b set) (bound m w set)) hyps)
 				(str given #" /\ " (so-far "w" "J" "mz") " -> " (ok "w" "J" "mz"))
 				(let* ((x (with 'anl 'anr)) (over (λ (p) `(Lsyl ,p anl))) (at-end `(Lsyl lrlAtEnd (iand ,(x 'j) ,(x 'sum)))))
 					`(mpbird (Lsyl lrlOkC (Lsyl lrlStepsNone ,(x 'n)))
 						(Lsyl (!! lrw_zeroed_in m xSetS) (iand (Lsyl (lrwReadyNext hA) (iand (iand ,(x 'ready) ,(x 'n)) ,(x 'moved))) (iand
-							(!! iald m (exp (mpbid (Lsyl lrlLeadsC anr) ,(over `(Lsyl (!! lrlGoesAt w) (iand anl (iand ,at-end ,(x 'zeroed))))))))
+							(!! iald m (exp (mpbid (Lsyl lrlLeadsC anr) ,(over `(Lsyl (!! lrlZerosGo w) (iand anl (iand ,at-end ,(x 'zeroed))))))))
 							,(needed zeroed-way `(((below K) . (iand ,(x 'j) (Lsyl lrlSmaller (iand (iand (iand ,(x 'j) ,(n 0)) ,(x 'sum)) ,(x 'small))))) ((below E) . (iand ,(x 'e) ,(x 'small)))
 								((base D 0) . (Lsyl blk_part (iand ,(x 'area) (iand (iand ,(x 'd) ,(n 0)) (Lsyl lrlNonePart (iand ,(x 'd) ,(x 'e)))))))
 								((load A "reader_put-frame") . ,(x 'frame)) ((fact (ltu K E)) . (Lsyl lrlNotPast (iand ,(x 'j) ,at-end))))))))))))
@@ -123,7 +123,7 @@
 						(next `(Lsyl lrlBelowEnd (iand (iand ,j-nat ,k) ,(x 'sum)))) (part `(Lsyl lrlWordPart (iand (iand ,dj ,k) ,(x 'sum))))
 						(base `(Lsyl blk_part (iand ,(x 'area) (iand (iand ,(fst part) ,(n 8)) ,(snd part))))))
 					`(mpbird (Lsyl lrlOkC (Lsyl lrlStepsNext (iand ,k ,(x 'n))))
-						(Lsyl (!! lrw_zero_in m xSetS) (iand (Lsyl (lrwReadyNext hA) (iand (iand ,(x 'ready) (Lsyl lrlStepsNat (iand ,k ,(x 'n)))) ,(x 'moved))) (iand
+						(Lsyl (!! lrw_zero_in m xSetS) (iand (Lsyl (lrwReadyNext hA) (iand (iand ,(x 'ready) (Lsyl lrlZeroSteps (iand ,k ,(x 'n)))) ,(x 'moved))) (iand
 							(!! iald m (exp (Lsyl (lrlTurnsAt xSetS) (iand ,(over 'anlr) (iand ,(over 'anrl) (iand ,(over (snd next))
 								(mpbid (Lsyl lrlZeroedC (iand (La1i mEqId) ,(over `(Lsyl lrlOneMore ,j-nat))))
 									(Lsyl (lrlZeroedMore blm_addSet) (iand ,(over `(iand (sylc pAddNat ,d-nat ,(n 64)) ,j-nat)) (iand anr ,(over (x 'zeroed))))))))))))
@@ -131,7 +131,7 @@
 								((base D 64) . (Lsyl blk_part (iand ,(x 'area) (iand (iand ,d-nat ,(n 64)) (Lsyl lrlHeadPart (iand ,d-nat ,(x 'e))))))) ((base Q 8) . ,base)
 								((fact (add (at D 64) (lin 0 (8 K)))) . (iand (Lsyl lrlPlaceSum ,dj) (Lsyl blm_baseBits ,base))) ((fact (ltu K E)) . ,(fst next)))))))))))
 		(define (all k) (str given " -> A. w A. j (" (so-far "w" "j" k) " -> " (ok "w" "j" k) ")"))
-		(theorem F lrlTurnsNoneAt ((P L R M A D E W N class) (b set) (bound w j set) (hA "xSet A") (hD "xSet D") (hW "xSet W")) (all "mz") (named '(!! iald w (!! iald j (exp (!! lrlTurnNone m w hA hD hW))))))
+		(theorem F lrlTurnsNoneAt ((P L R M A D E W N class) (b set) (bound w j set) (hA "xSet A") (hD "xSet D") (hW "xSet W")) (all "mz") (named '(!! iald w (!! iald j (exp (!! lrlZeroTurnNone m w hA hD hW))))))
 		(theorem F lrlTurnsNone ((P L R M A D E W N class) (b set) (hA "xSet A") (hD "xSet D") (hW "xSet W")) "lrlTurns P L R M A D E W N mz b" '(!! lrlTurnsNoneAt w1 j1 hA hD hW))
 		(theorem F lrlTurnsMoreAt ((P L R M A D E W N K class) (b set) (bound w j set) (hA "xSet A") (hD "xSet D") (hW "xSet W")) (str "pNat K /\\ lrlTurns P L R M A D E W N K b -> " (all "(ms K)"))
 			(named '(exp (!! iald w (!! iald j (exp (Lsyl (!! lrlTurnNext m w hA hD hW) (iand (Lsyl anl anl) (iand (Lsyl anr anl) anr)))))))))
