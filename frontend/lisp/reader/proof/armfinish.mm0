@@ -1,0 +1,12 @@
+import "armstack.mm0";
+--| After both records and two successful pushes. The second pointer is read from the first node in M.
+theorem lrl_choiceNext (P L R M A Q O Y T F U K D: class) (b o p g k f x y h q v w s i d j n z a l r u: set) {m: set}
+  (hA: $ xSet A $) (hK: $ pNat K $):
+  $ (((lrl_goesOn P L R A Q O Y T F o w K b /\ o = lra_st (pr h i) j n z a l) /\
+      (w = pAdd d v /\ lrl_does M (lrc_nodes A Q) (lrn_leafs Y T) (lrc_symbols A Q) u2 p g k f x y h d)) /\
+    lrl_working P L M A Q O Y T F U (pr (ms f) (pr (ms f) q)) q v w s i (lra_one f (lra_let f (ll_isFalse x) j)) n z a l) /\
+    (((blm_same D M m /\ (blm_less D (lrl_loose A Q) /\ blm_far D (blm_span (lrc_todos A Q) u))) /\
+      ((pNat u /\ lrl_stack M (lrc_todos A Q) u s) /\ blv_word M p u2 r)) /\
+     ((lrc_top m A (pAdd (pAdd u u40) u40) /\ ~ paLT (lrc_consts_at A Q) (pAdd (pAdd u u40) u40)) /\
+      (lrl_holds m u (lrl_todo mz p g k (ms f) mz mz) /\ lrl_holds m (pAdd u u40) (lrl_todo mz r g k (ms f) mz mz)))) ->
+    blp_ok P L R lrc_next m (sxd_from1 (cgr_w A mz)) b (lrl_left Q w K) $;
