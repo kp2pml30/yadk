@@ -69,10 +69,10 @@
 		(define low "~ paLT u800000000000 (pAdd L u8)")
 		(define (first w) (str "E. z ((mem_raw_loadRel M L u8 z /\\ (" low #" /\ blm_under L (pAdd L u8) T)) /\ " w " = pAdd z S)"))
 		(theorem F blr_firstPlace ((L class)) "pNat L -> pAdd L (pMul u8 mz) = L" (proof (by lia)))
-		(theorem F blr_firstC ((X W class) (j w set)) #"j = mz /\ w = W -> (pr j w e. X <-> pr mz W e. X)" (proof (by congr)))
+		(theorem F blr_laterFirstC ((X W class) (j w set)) #"j = mz /\ w = W -> (pr j w e. X <-> pr mz W e. X)" (proof (by congr)))
 		(theorem F pub blr_firstWord ((M T Q L S E X W class) (bound j w k z set) (hW "xSet W")) (str "(" words #" /\ pNat L) /\ pr mz W e. X -> " (first "W"))
 			(let* ((low (λ (p) `(Lsyl ,p anl))) (back (λ steps (apply on (cons 'anr steps))))
-					(was `(Lmpd (mpbird (Lsyl blr_firstC (iand anlr anr)) ,(on 'anl 'anl 'anr)) (Lsyl (!! blr_wordOf j w) ,(on 'anl 'anl 'anl 'anl))))
+					(was `(Lmpd (mpbird (Lsyl blr_laterFirstC (iand anlr anr)) ,(on 'anl 'anl 'anr)) (Lsyl (!! blr_wordOf j w) ,(on 'anl 'anl 'anl 'anl))))
 					(place `(mEqTrd (Lsyl Taddeq2 (Lsyl Tmuleq2 (mEqTrd (Lsyl blr_zeroIs ,(back 'anl)) ,(low 'anlr)))) (Lsyl blr_firstPlace ,(low (on 'anl 'anl 'anl 'anr)))))
 					(at (back 'anr 'anl 'anl)))
 				(named `(!! opsUse j (La1i ,(num 0)) (!! opsUse w (La1i hW) (Lmpd (Lsyl (!! blr_wordOut k z) ,(snd was)) (eord

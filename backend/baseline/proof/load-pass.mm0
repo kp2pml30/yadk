@@ -1,0 +1,20 @@
+import "passes.mm0";
+--| `row-load-names` with a name left: the slot `Vv` of the frame to it, and the rest
+theorem blr_loadTurn (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Ev Eh Lo X Is Y Un Rn P L R N Kn Dv Vv: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hKn: $ xSet Kn $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $):
+  $ (pNat Kn /\ ((pNat Dv /\ paLT Dv u1000) /\ (pNat Vv /\ paLT Vv u10000000000))) /\
+      (blr_quiet A B C S Nb Ev Eh Lo /\ blr_recounts Lo Un (pr (blt_with (blt_put blc_op_load_names mz mz mz mz Dv Vv) (ms Kn) X) Is)
+        (pr (blt_with (blt_put blc_any_const u40 Dv mz mz mz Vv) mz mz) (pr (blt_with (blt_put blc_op_get mz (pAdd (Tb1 u1) Vv) u1 Dv mz mz) mz mz)
+        (pr (blt_with (blt_put blc_op_load_names mz mz mz mz Dv (pAdd u1 Vv)) Kn (blt_later X)) Is)))) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) Ev Eh Lo (blt_put blc_op_load_names mz mz mz mz Dv Vv) (ms Kn) X Is Y Un
+      (pr (blt_with (blt_put blc_any_const u40 Dv mz mz mz Vv) mz mz) (pr (blt_with (blt_put blc_op_get mz (pAdd (Tb1 u1) Vv) u1 Dv mz mz) mz mz)
+      (pr (blt_with (blt_put blc_op_load_names mz mz mz mz Dv (pAdd u1 Vv)) Kn (blt_later X)) Is))) Y Rn
+      (Tb1 (Tb1 (Tb1 u10))) mz bln_row_load_names P L R N b $;
+theorem blr_loadDone (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Ev Eh Lo X Is Y Un Rn P L R N Dv Vv: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hDv: $ xSet Dv $) (hVv: $ xSet Vv $):
+  $ ((pNat Dv /\ paLT Dv u1000) /\ (pNat Vv /\ paLT Vv u10000000000)) /\
+      (blr_quiet A B C S Nb Ev Eh Lo /\ blr_recounts Lo Un (pr (blt_with (blt_put blc_op_load_names mz mz mz mz Dv Vv) mz X) Is) Is) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) Ev Eh Lo (blt_put blc_op_load_names mz mz mz mz Dv Vv) mz X Is Y Un Is Y Rn
+      (Tb1 u4) mz bln_row_load_names P L R N b $;

@@ -1,0 +1,21 @@
+# The row of a bind whole: its block makes the 12 items of the item at work, counts a block and adds a name
+(define-library (backend baseline proof bind-row)
+	(import (owl toplevel)
+		(core file)
+		(only (backend object proof tac) snd)
+		(only (backend baseline proof cuts) cut-row)
+		(only (backend baseline proof cutways) last-name)
+		(only (backend baseline proof binds) bind-start bind-end bind-items)
+		(prefix (only (backend baseline proof cuts) F) backend/baseline/proof/cuts:)
+		(prefix (only (backend baseline proof binds) F) backend/baseline/proof/binds:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/bind-row"))
+		(import-unit F backend/baseline/proof/cuts:F)
+		(import-unit F backend/baseline/proof/binds:F)
+		(define F (cut-row F
+			`((row "bind") (op "op-bind") (named #true) (fields (Fn Nn Bv Cv Fd Vv)) (limits ((Bv Nn) (Cv Nn) (Nn ,last-name))) (nonzero ,(λ (num) (num 'Cv)))
+				(items ,bind-items) (vars (Nn Bv Cv Lv Xt)) (kind plain) (more ()) (state ()) (news ())
+				(start ,bind-start) (start-facts ,(λ (num) (list (cons '(fact (ltu Bv Nn)) (snd (num 'Bv))) (cons '(fact (ltu Cv Nn)) (snd (num 'Cv))))))
+				(end ,bind-end) (end-facts ,(λ (num) '())) (loop-at "-zeros+80") (next-at "+98"))))
+	))

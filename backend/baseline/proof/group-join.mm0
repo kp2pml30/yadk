@@ -1,0 +1,25 @@
+import "cutjoins.mm0";
+import "group-row.mm0";
+import "groupings.mm0";
+--| Both halves of `row-group`, for all that the loop knows: the names stay named, the row pushes its items, and before items that write the closures of all lambdas `Lm`
+--| and do `Ki` with the group as the next name, the record does the group and then `Ki`. The premises are those of `blz_closureRow`
+theorem blz_groupRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo X Is Y Un Rn P L R N Fn Nn Mn Ln Gn Sn Fd Cv Xt Bc Sh Be Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Lm Ki Re: class)
+  (b: set) (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hY: $ xSet Y $)
+  (hFn: $ xSet Fn $) (hNn: $ xSet Nn $) (hMn: $ xSet Mn $) (hLn: $ xSet Ln $) (hGn: $ xSet Gn $) (hSn: $ xSet Sn $) (hFd: $ xSet Fd $) (hCv: $ xSet Cv $) (hXt: $ xSet Xt $)
+  (hHk: $ xSet Hk $) (hLm: $ xSet Lm $) (hKi: $ xSet Ki $) (hRe: $ xSet Re $):
+  $ ((blz_named Nn Sn Xt /\ ((sx_isNat Mn /\ (sx_isNat Ln /\ sx_isNat Gn)) /\
+        (paLT (natv Gn) (natv Nn) /\ (paLT (natv Nn) (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) /\ paLT (natv Ln) u8000000)))) /\
+      (pr blr_lispKey (pr (natv Nn) Xt) e. Y /\ (blr_zeros X /\ (pr M (pr Un (pr (blt_with (blt_put blc_op_group Fn (natv Nn) (natv Gn) Cv Fd (natv Ln)) (natv Nn) X) Is)) e. Lo ->
+        blr_splitsGroup Lo M A Un (blr_groupItems (natv Nn) (natv Gn) (natv Ln) (natv Mn) Xt Is) (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type) Bc Sh Be (natv Mn)
+          u1 (pAdd u1 (natv Ln)))))) /\
+      (lz_lams Lm (natv Ln) /\
+        (pr (pr (pr u1 (pr (natv Nn) Xt)) (pr (blt_with (blt_put blc_op_group Fn (natv Nn) (natv Gn) Cv Fd (natv Ln)) (natv Nn) X) Is))
+            (pr (pr u1 (pr (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type))) (blr_groupItems (natv Nn) (natv Gn) (natv Ln) (natv Mn) Xt Is)) e. Rr /\
+          pr (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt) (pr u1 (pr (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type))) e. En)) ->
+    blz_named (nat_inc Nn) (s_lz_types Sn sx_oAny) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type) /\
+      (blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_lispGrows A) Lo (blt_put blc_op_group Fn (natv Nn) (natv Gn) Cv Fd (natv Ln)) (natv Nn) X Is
+          Y Un (blr_groupItems (natv Nn) (natv Gn) (natv Ln) (natv Mn) Xt Is) (yb_set Y blr_lispKey (pr (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type))) Rn
+          (pAdd (Tb1 (Tb0 (Tb0 (Tb1 u2)))) (pAdd (pMul (Tb0 (Tb0 (Tb1 (Tb1 u2)))) (natv Nn)) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))))) mz bln_row_group P L R N b /\
+        (blz_groups Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk (pr u1 (pr (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type))) (natv Nn) (yod_ty Sn) Lm (natv Ln) mz Is Ki Re ->
+          blz_does Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk (pr u1 (pr (natv Nn) Xt)) (natv Nn) (yod_ty Sn)
+            (pr (blt_with (blt_put blc_op_group Fn (natv Nn) (natv Gn) Cv Fd (natv Ln)) (natv Nn) X) Is) (yb_let (natv Nn) (ll_rec Lm (natv Gn)) Ki) Re)) $;
