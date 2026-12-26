@@ -43,54 +43,57 @@
 400) ("blc_many-names" . 64) ("blc_most-text" . 4294967296) ("blc_a-line" . 0) ("blc_a-space" . 1) ("blc_an-open" . 2) ("blc_a-close" . 3)
 ("blc_a-digit" . 4) ("blc_a-sign" . 5) ("blc_an-inner" . 6) ("blc_a-hash" . 7) ("blc_a-quote" . 8) ("blc_a-dot" . 9) ("blc_a-double" . 10)
 ("blc_a-bad" . 11) ("blc_pair-kind" . 1) ("blc_typed-kind" . 7) ("blc_nil-slot" . 1) ("blc_nil-word" . 5) ("blc_false-word" . 13)
-("blc_true-word" . 21) ("blc_size_header" . 64) ("blf_header_version" . 0) ("blf_header_blocks" . 8) ("blf_header_rank" . 16)
-("blf_header_to" . 24) ("blf_header_pad" . 32) ("blc_size_record" . 64) ("blf_record_op" . 0) ("blf_record_n" . 8) ("blf_record_e" . 16)
-("blf_record_a" . 24) ("blf_record_b" . 32) ("blf_record_c" . 40) ("blf_record_d" . 48) ("blf_record_v" . 56) ("blc_size_work" . 128)
-("blf_work_op" . 0) ("blf_work_n" . 8) ("blf_work_e" . 16) ("blf_work_a" . 24) ("blf_work_b" . 32) ("blf_work_c" . 40) ("blf_work_d" . 48)
-("blf_work_v" . 56) ("blf_work_front" . 64) ("blf_work_fronts" . 72) ("blf_work_list" . 96) ("blf_work_shift" . 104) ("blf_work_pad" .
-112) ("blc_size_place" . 16) ("blf_place_what" . 0) ("blf_place_value" . 8) ("blc_size_change" . 24) ("blf_change_place" . 0)
-("blf_change_what" . 8) ("blf_change_value" . 16) ("blc_size_word" . 8) ("blf_word_it" . 0) ("blc_size_branch" . 144) ("blf_branch_mark" .
-0) ("blf_branch_gen" . 8) ("blf_branch_scope" . 16) ("blf_branch_wide" . 24) ("blf_branch_quad" . 32) ("blf_branch_fused" . 40)
-("blf_branch_ring" . 48) ("blc_size_arena" . 208576) ("blf_stop" . 0) ("blf_next" . 8) ("blf_item" . 16) ("blf_current" . 24)
-("blf_records" . 152) ("blf_rank" . 160) ("blf_lowest" . 168) ("blf_ops" . 176) ("blf_final" . 184) ("blf_top" . 192) ("blf_stack" . 200)
-("blf_blocks" . 8392) ("blf_blocks-end" . 8400) ("blf_block-count" . 8408) ("blf_blocks-seen" . 8416) ("blf_shift" . 8424) ("blf_given" .
-8432) ("blf_stage" . 8440) ("blf_slot" . 8448) ("blf_slots" . 8456) ("blf_lambda" . 8464) ("blf_lambda-end" . 8472) ("blf_body" . 8480)
-("blf_last-block" . 8488) ("blf_gen" . 8496) ("blf_scope" . 8504) ("blf_wide" . 8512) ("blf_opens" . 8520) ("blf_open" . 8528)
-("blf_opens-end" . 8536) ("blf_change" . 8544) ("blf_changes-end" . 8552) ("blf_out" . 8560) ("blf_pos" . 8568) ("blf_out-end" . 8576)
-("blf_bias" . 8584) ("blf_longest" . 8592) ("blf_held" . 8600) ("blf_held-x" . 8608) ("blf_held-y" . 8616) ("blf_held-z" . 8624)
-("blf_order" . 8632) ("blf_head" . 8728) ("blf_ring" . 8736) ("blf_spare" . 8832) ("blf_count" . 8928) ("blf_late-count" . 8936)
-("blf_moves" . 8944) ("blf_late" . 9040) ("blf_reads" . 9136) ("blf_rows" . 9264) ("blf_used" . 10104) ("blf_head-frame" . 10912)
-("blf_emit-label-frame" . 10976) ("blf_emit-constant-frame" . 11040) ("blf_assign-frame" . 11104) ("blf_fetch-frame" . 11168)
-("blf_move-frame" . 11232) ("blf_alu-frame" . 11296) ("blf_narrow-frame" . 11360) ("blf_signed-frame" . 11424) ("blf_evict-frame" . 11488)
-("blf_take-frame" . 11552) ("blf_given-frame" . 11616) ("blf_free-frame" . 11680) ("blf_compare-frame" . 11744) ("blf_arguments-frame" .
-11808) ("blf_args" . 11936) ("blf_numbers" . 11968) ("blf_types" . 44736) ("blf_places" . 77504) ("blf_known" . 143040) ("blc_size_elf" .
-192) ("blf_elf_magic" . 0) ("blf_elf_zero" . 8) ("blf_elf_kind" . 16) ("blf_elf_entry" . 24) ("blf_elf_segments" . 32) ("blf_elf_sections"
-. 40) ("blf_elf_flags" . 48) ("blf_elf_counts" . 56) ("blf_elf_cells-flags" . 64) ("blf_elf_cells-from" . 72) ("blf_elf_cells-at" . 80)
-("blf_elf_cells-at-too" . 88) ("blf_elf_cells-size" . 96) ("blf_elf_cells-size-too" . 104) ("blf_elf_cells-align" . 112)
-("blf_elf_code-flags" . 120) ("blf_elf_code-from" . 128) ("blf_elf_code-at" . 136) ("blf_elf_code-at-too" . 144) ("blf_elf_code-size" .
-152) ("blf_elf_code-size-too" . 160) ("blf_elf_code-align" . 168) ("blf_elf_start" . 176) ("blf_elf_start-too" . 184) ("blc_size_head" .
-64) ("blf_head_version" . 0) ("blf_head_blocks" . 8) ("blf_head_rank" . 16) ("blf_head_to" . 24) ("blf_head_octets" . 32) ("blf_head_none"
-. 40) ("blc_size_put" . 64) ("blf_put_op" . 0) ("blf_put_n" . 8) ("blf_put_e" . 16) ("blf_put_a" . 24) ("blf_put_b" . 32) ("blf_put_c" .
-40) ("blf_put_d" . 48) ("blf_put_v" . 56) ("blc_size_one" . 8) ("blf_one_it" . 0) ("blc_size_node" . 32) ("blf_node_kind" . 0)
-("blf_node_value" . 8) ("blf_node_next" . 16) ("blf_node_place" . 24) ("blc_size_symbol" . 32) ("blf_symbol_level" . 0)
-("blf_symbol_index" . 8) ("blf_symbol_scope" . 16) ("blf_symbol_slot" . 24) ("blc_size_undone" . 32) ("blf_undone_symbol" . 0)
-("blf_undone_level" . 8) ("blf_undone_index" . 16) ("blf_undone_none" . 24) ("blc_size_step" . 40) ("blf_step_links" . 0)
-("blf_step_number" . 32) ("blc_size_todo" . 64) ("blf_todo_what" . 0) ("blf_todo_node" . 8) ("blf_todo_g" . 16) ("blf_todo_k" . 24)
-("blf_todo_f" . 32) ("blf_todo_x" . 40) ("blf_todo_y" . 48) ("blf_todo_none" . 56) ("blc_size_reader" . 6064) ("blf_reader_text" . 0)
-("blf_reader_at" . 8) ("blf_reader_stop" . 16) ("blf_reader_runtime" . 24) ("blf_reader_runtime-octets" . 32) ("blf_reader_runtime-blocks"
-. 40) ("blf_reader_token" . 48) ("blf_reader_begun" . 56) ("blf_reader_number" . 64) ("blf_reader_minus" . 72) ("blf_reader_step" . 80)
-("blf_reader_open" . 88) ("blf_reader_last" . 96) ("blf_reader_root" . 104) ("blf_reader_node" . 112) ("blf_reader_nodes-end" . 120)
-("blf_reader_free-step" . 128) ("blf_reader_steps-end" . 136) ("blf_reader_symbols" . 144) ("blf_reader_symbol-count" . 152)
-("blf_reader_symbol-end" . 160) ("blf_reader_undone" . 168) ("blf_reader_undone-end" . 176) ("blf_reader_todo" . 184) ("blf_reader_todos"
-. 192) ("blf_reader_todo-end" . 200) ("blf_reader_const" . 208) ("blf_reader_consts" . 216) ("blf_reader_const-end" . 224)
-("blf_reader_low" . 232) ("blf_reader_high" . 240) ("blf_reader_out-end" . 248) ("blf_reader_level" . 256) ("blf_reader_scope" . 264)
-("blf_reader_slots" . 272) ("blf_reader_blocks" . 280) ("blf_reader_count" . 288) ("blf_reader_made" . 296) ("blf_reader_primitives" .
-304) ("blf_reader_classes" . 512) ("blf_reader_tokens" . 2560) ("blf_reader_rows" . 2632) ("blf_reader_words" . 2752)
-("blf_reader_add-frame" . 3120) ("blf_reader_walk-frame" . 3248) ("blf_reader_number-frame" . 3376) ("blf_reader_put-frame" . 3504)
-("blf_reader_const-frame" . 3760) ("blf_reader_slot-frame" . 3888) ("blf_reader_bind-frame" . 4016) ("blf_reader_takes-frame" . 4144)
-("blf_reader_shape-frame" . 4272) ("blf_reader_variable-frame" . 4400) ("blf_reader_direct-frame" . 4528) ("blf_reader_wait-frame" . 4784)
-("blf_reader_group-frame" . 5040) ("blf_reader_cut-frame" . 5296) ("blf_reader_octets-frame" . 5552) ("blf_reader_is-frame" . 5680)
-("blf_reader_form-frame" . 5808) ("blf_reader_dot-frame" . 5936)
+("blc_true-word" . 21) ("blc_op-trunc" . 8) ("blc_op-to-code" . 12) ("blc_op-forget" . 15) ("blc_op-read" . 16) ("blc_op-write" . 17)
+("blc_op-empty" . 74) ("blc_op-two" . 87) ("blc_op-octets" . 88) ("blc_op-constant" . 90) ("blc_op-variable" . 91) ("blc_op-is-false" .
+92) ("blc_op-closure" . 93) ("blc_op-group" . 94) ("blc_op-frame" . 96) ("blc_op-lisp-branch" . 97) ("blc_op-return" . 98) ("blc_op-apply"
+. 99) ("blc_size_header" . 64) ("blf_header_version" . 0) ("blf_header_blocks" . 8) ("blf_header_rank" . 16) ("blf_header_to" . 24)
+("blf_header_pad" . 32) ("blc_size_record" . 64) ("blf_record_op" . 0) ("blf_record_n" . 8) ("blf_record_e" . 16) ("blf_record_a" . 24)
+("blf_record_b" . 32) ("blf_record_c" . 40) ("blf_record_d" . 48) ("blf_record_v" . 56) ("blc_size_work" . 128) ("blf_work_op" . 0)
+("blf_work_n" . 8) ("blf_work_e" . 16) ("blf_work_a" . 24) ("blf_work_b" . 32) ("blf_work_c" . 40) ("blf_work_d" . 48) ("blf_work_v" . 56)
+("blf_work_front" . 64) ("blf_work_fronts" . 72) ("blf_work_list" . 96) ("blf_work_shift" . 104) ("blf_work_pad" . 112) ("blc_size_place"
+. 16) ("blf_place_what" . 0) ("blf_place_value" . 8) ("blc_size_change" . 24) ("blf_change_place" . 0) ("blf_change_what" . 8)
+("blf_change_value" . 16) ("blc_size_word" . 8) ("blf_word_it" . 0) ("blc_size_branch" . 144) ("blf_branch_mark" . 0) ("blf_branch_gen" .
+8) ("blf_branch_scope" . 16) ("blf_branch_wide" . 24) ("blf_branch_quad" . 32) ("blf_branch_fused" . 40) ("blf_branch_ring" . 48)
+("blc_size_arena" . 208576) ("blf_stop" . 0) ("blf_next" . 8) ("blf_item" . 16) ("blf_current" . 24) ("blf_records" . 152) ("blf_rank" .
+160) ("blf_lowest" . 168) ("blf_ops" . 176) ("blf_final" . 184) ("blf_top" . 192) ("blf_stack" . 200) ("blf_blocks" . 8392)
+("blf_blocks-end" . 8400) ("blf_block-count" . 8408) ("blf_blocks-seen" . 8416) ("blf_shift" . 8424) ("blf_given" . 8432) ("blf_stage" .
+8440) ("blf_slot" . 8448) ("blf_slots" . 8456) ("blf_lambda" . 8464) ("blf_lambda-end" . 8472) ("blf_body" . 8480) ("blf_last-block" .
+8488) ("blf_gen" . 8496) ("blf_scope" . 8504) ("blf_wide" . 8512) ("blf_opens" . 8520) ("blf_open" . 8528) ("blf_opens-end" . 8536)
+("blf_change" . 8544) ("blf_changes-end" . 8552) ("blf_out" . 8560) ("blf_pos" . 8568) ("blf_out-end" . 8576) ("blf_bias" . 8584)
+("blf_longest" . 8592) ("blf_held" . 8600) ("blf_held-x" . 8608) ("blf_held-y" . 8616) ("blf_held-z" . 8624) ("blf_order" . 8632)
+("blf_head" . 8728) ("blf_ring" . 8736) ("blf_spare" . 8832) ("blf_count" . 8928) ("blf_late-count" . 8936) ("blf_moves" . 8944)
+("blf_late" . 9040) ("blf_reads" . 9136) ("blf_rows" . 9264) ("blf_used" . 10104) ("blf_head-frame" . 10912) ("blf_emit-label-frame" .
+10976) ("blf_emit-constant-frame" . 11040) ("blf_assign-frame" . 11104) ("blf_fetch-frame" . 11168) ("blf_move-frame" . 11232)
+("blf_alu-frame" . 11296) ("blf_narrow-frame" . 11360) ("blf_signed-frame" . 11424) ("blf_evict-frame" . 11488) ("blf_take-frame" . 11552)
+("blf_given-frame" . 11616) ("blf_free-frame" . 11680) ("blf_compare-frame" . 11744) ("blf_arguments-frame" . 11808) ("blf_args" . 11936)
+("blf_numbers" . 11968) ("blf_types" . 44736) ("blf_places" . 77504) ("blf_known" . 143040) ("blc_size_elf" . 192) ("blf_elf_magic" . 0)
+("blf_elf_zero" . 8) ("blf_elf_kind" . 16) ("blf_elf_entry" . 24) ("blf_elf_segments" . 32) ("blf_elf_sections" . 40) ("blf_elf_flags" .
+48) ("blf_elf_counts" . 56) ("blf_elf_cells-flags" . 64) ("blf_elf_cells-from" . 72) ("blf_elf_cells-at" . 80) ("blf_elf_cells-at-too" .
+88) ("blf_elf_cells-size" . 96) ("blf_elf_cells-size-too" . 104) ("blf_elf_cells-align" . 112) ("blf_elf_code-flags" . 120)
+("blf_elf_code-from" . 128) ("blf_elf_code-at" . 136) ("blf_elf_code-at-too" . 144) ("blf_elf_code-size" . 152) ("blf_elf_code-size-too" .
+160) ("blf_elf_code-align" . 168) ("blf_elf_start" . 176) ("blf_elf_start-too" . 184) ("blc_size_head" . 64) ("blf_head_version" . 0)
+("blf_head_blocks" . 8) ("blf_head_rank" . 16) ("blf_head_to" . 24) ("blf_head_octets" . 32) ("blf_head_none" . 40) ("blc_size_put" . 64)
+("blf_put_op" . 0) ("blf_put_n" . 8) ("blf_put_e" . 16) ("blf_put_a" . 24) ("blf_put_b" . 32) ("blf_put_c" . 40) ("blf_put_d" . 48)
+("blf_put_v" . 56) ("blc_size_one" . 8) ("blf_one_it" . 0) ("blc_size_node" . 32) ("blf_node_kind" . 0) ("blf_node_value" . 8)
+("blf_node_next" . 16) ("blf_node_place" . 24) ("blc_size_symbol" . 32) ("blf_symbol_level" . 0) ("blf_symbol_index" . 8)
+("blf_symbol_scope" . 16) ("blf_symbol_slot" . 24) ("blc_size_undone" . 32) ("blf_undone_symbol" . 0) ("blf_undone_level" . 8)
+("blf_undone_index" . 16) ("blf_undone_none" . 24) ("blc_size_step" . 40) ("blf_step_links" . 0) ("blf_step_number" . 32) ("blc_size_todo"
+. 64) ("blf_todo_what" . 0) ("blf_todo_node" . 8) ("blf_todo_g" . 16) ("blf_todo_k" . 24) ("blf_todo_f" . 32) ("blf_todo_x" . 40)
+("blf_todo_y" . 48) ("blf_todo_none" . 56) ("blc_size_reader" . 6064) ("blf_reader_text" . 0) ("blf_reader_at" . 8) ("blf_reader_stop" .
+16) ("blf_reader_runtime" . 24) ("blf_reader_runtime-octets" . 32) ("blf_reader_runtime-blocks" . 40) ("blf_reader_token" . 48)
+("blf_reader_begun" . 56) ("blf_reader_number" . 64) ("blf_reader_minus" . 72) ("blf_reader_step" . 80) ("blf_reader_open" . 88)
+("blf_reader_last" . 96) ("blf_reader_root" . 104) ("blf_reader_node" . 112) ("blf_reader_nodes-end" . 120) ("blf_reader_free-step" . 128)
+("blf_reader_steps-end" . 136) ("blf_reader_symbols" . 144) ("blf_reader_symbol-count" . 152) ("blf_reader_symbol-end" . 160)
+("blf_reader_undone" . 168) ("blf_reader_undone-end" . 176) ("blf_reader_todo" . 184) ("blf_reader_todos" . 192) ("blf_reader_todo-end" .
+200) ("blf_reader_const" . 208) ("blf_reader_consts" . 216) ("blf_reader_const-end" . 224) ("blf_reader_low" . 232) ("blf_reader_high" .
+240) ("blf_reader_out-end" . 248) ("blf_reader_level" . 256) ("blf_reader_scope" . 264) ("blf_reader_slots" . 272) ("blf_reader_blocks" .
+280) ("blf_reader_count" . 288) ("blf_reader_made" . 296) ("blf_reader_primitives" . 304) ("blf_reader_classes" . 512)
+("blf_reader_tokens" . 2560) ("blf_reader_rows" . 2632) ("blf_reader_words" . 2752) ("blf_reader_add-frame" . 3120)
+("blf_reader_walk-frame" . 3248) ("blf_reader_number-frame" . 3376) ("blf_reader_put-frame" . 3504) ("blf_reader_const-frame" . 3760)
+("blf_reader_slot-frame" . 3888) ("blf_reader_bind-frame" . 4016) ("blf_reader_takes-frame" . 4144) ("blf_reader_shape-frame" . 4272)
+("blf_reader_variable-frame" . 4400) ("blf_reader_direct-frame" . 4528) ("blf_reader_wait-frame" . 4784) ("blf_reader_group-frame" . 5040)
+("blf_reader_cut-frame" . 5296) ("blf_reader_octets-frame" . 5552) ("blf_reader_is-frame" . 5680) ("blf_reader_form-frame" . 5808)
+("blf_reader_dot-frame" . 5936)
 ))
 		(define baseline-rows '(
 ("rows" 0 . "sink-block") ("rows" 1 . "sink-const") ("rows" 2 . "sink-addr") ("rows" 3 . "sink-add") ("rows" 4 . "sink-sub") ("rows" 5 .
