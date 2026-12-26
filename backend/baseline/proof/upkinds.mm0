@@ -1,0 +1,12 @@
+import "../../object/proof/types.mm0";
+import "typed.mm0";
+import "upnames.mm0";
+--| The words of the record at the octet `p` are the kinds of the `E` types `S` in rank 1
+def blp_kinds (O S E: class) (p q: set) (.j .u .y: set): wff = $ A. j A. u (paLT j E /\ pr (ms j) u e. S -> E. y (blv_item O (blv_at p q) j y /\ blv_kind blv_up u y)) $;
+--| So all of them are there; they are the types `T` of the parameters of a block, whose names have widths, and none is 0
+theorem blp_typedFull (O S T E: class) (p q: set):
+  $ ((sx_isList sxt_OTy T /\ S = sxd_from1 (yod_ty T)) /\ (blv_isFew E /\ blv_row S u1 E)) /\ (blp_kinds O S E p q /\ pNat p) -> ble_full O p E $;
+theorem blp_typedKinds (O S T E: class) (p q x: set):
+  $ (((sx_isList sxt_OTy T /\ S = sxd_from1 (yod_ty T)) /\ (blv_isFew E /\ blv_row S u1 E)) /\ (blp_kinds O S E p q /\ pNat p)) /\ x = ble_list O p E -> blz_kinds T E x $;
+theorem blp_typedKnown (O S T E: class) (p q: set) {l: set}:
+  $ ((sx_isList sxt_OTy T /\ S = sxd_from1 (yod_ty T)) /\ (blv_isFew E /\ blv_row S u1 E)) /\ (blp_kinds O S E p q /\ pNat p) -> (E. l ble_agrees S l) /\ blp_names S $;
