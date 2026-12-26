@@ -1,11 +1,9 @@
-import "listed.mm0";
-import "recorded.mm0";
---| A value of the type `T` has the width `W`, if that is one of a word
-def ble_wide (T W: class) (.m: set): wff = $ A. m (T = yb_bv m -> W = m /\ blv_width m) $;
---| `D` has the widths of the names in `G`, and each name is one that the state can hold
-def ble_agrees (G D: class) (.x .n .t: set): wff = $ A. x A. n (pr x (yb_bv n) e. G -> pr x n e. D /\ blv_width n) /\ A. x A. t (pr x t e. G -> blv_isName x) $;
---| The words of the record `R` are numbers
-def ble_fields (R: class) (.i .n .a .b .c .d .v: set): wff = $ E. i E. n E. a E. b E. c E. d E. v (R = blv_put i n a b c d v /\ (pNat b /\ pNat v)) $;
+import "made.mm0";
 --| The item `R` binds the name `X` to what an instruction gives, whose width is the one of the type `T`
-def ble_op (D R X T: class) (.n .o .w: set): wff =
-  $ E. n E. o E. w (((sx_isNat n /\ natv n = X) /\ sx_isBOp o) /\ (blt_let D R n o w /\ ble_wide T w)) $;
+def ble_op (D R X T: class) (.n .o .w: set): wff = $ E. n E. o E. w (((sx_isNat n /\ natv n = X) /\ sx_isBOp o) /\
+  ((blt_let D R n o w /\ ble_wide T w) /\ (ble_low R /\ (ble_small o /\ ble_tested o w)))) $;
+theorem ble_opMeant (P G D F R T: class) (x: set):
+  $ ((ble_agrees G D /\ blv_isName x) /\ ble_fields R) /\ blv_op P mz G x F R T -> ble_op D R x T $;
+--| The item `R` does what an instruction does
+def ble_act (R: class) (.o: set): wff = $ E. o (sx_isBOp o /\ (blt_do R o /\ (ble_low R /\ ble_small o))) $;
+theorem ble_doMeant (G D F R: class): $ ble_agrees G D /\ blv_do mz G F R -> ble_act R $;
