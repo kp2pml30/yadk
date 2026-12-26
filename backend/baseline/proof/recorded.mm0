@@ -1,0 +1,16 @@
+import "../../../frontend/sx/baseline/proof/buffer.mm0";
+import "shapes.mm0";
+import "records.mm0";
+--| The `N` octets `O` of the input are at `I` in the memory `M`, in a span of `T` and below 2^47
+def ble_input (M T I N O: class): wff = $ (pNat I /\ bytes_seq O N) /\ (bytes_slice M I N = O /\ (blm_under I (pAdd I N) T /\ ~ paLT u800000000000 (pAdd I N))) $;
+--| The record at the octet `p` of the input is what an item is at `Q` in the memory, and the next one follows
+theorem ble_head (M T I N O Q R E V: class) (p t: set): $ ((ble_input M T I N O /\ pNat p) /\ Q = pAdd I p) /\ blv_record O (blv_at p t) R E V ->
+  (blt_head M T Q R E /\ pNat E) /\ V = blv_at (pAdd (pAdd p u40) (pMul u8 E)) (pAdd t (ms E)) $;
+--| The `E` words of the list of the record at `P`, each with its number; and that all are there
+def ble_list (O P E: class) (.k .x: set): class = $ relationClass k x ((pNat k /\ paLT k E) /\ blv_word O P (pAdd u8 k) x) $;
+def ble_full (O P E: class) (.k .x: set): wff = $ A. k ((pNat k /\ paLT k E) -> E. x blv_word O P (pAdd u8 k) x) $;
+theorem ble_listIs (O P E: class) (s k x: set): $ s = ble_list O P E -> (pr k x e. s <-> (pNat k /\ paLT k E) /\ blv_word O P (pAdd u8 k) x) $;
+theorem ble_record (M T I N O Q R E V: class) (p t: set) {s: set}: $ ((ble_input M T I N O /\ pNat p) /\ Q = pAdd I p) /\
+  (blv_record O (blv_at p t) R E V /\ ble_full O p E) -> E. s (s = ble_list O p E /\ blt_record M T Q R E s) $;
+theorem ble_itemAt (O J X: class) (p t: set): $ blv_item O (blv_at p t) J X -> blv_word O p (pAdd u8 J) X $;
+theorem ble_fullNone (O P: class): $ ble_full O P mz $;

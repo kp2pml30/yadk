@@ -1,0 +1,17 @@
+import "ends.mm0";
+--| The blocks of a set of pairs, 2 sets without a common one, and labels that are the same on the blocks of a set or off them
+def bly_has (D B: class) (.w: set): wff = $ E. w pr B w e. D $;
+def bly_apart (D E: class) (.b: set): wff = $ A. b (bly_has D b -> ~ bly_has E b) $;
+def bly_only (D O: class) (.b: set): wff = $ bly_has D O /\ A. b (bly_has D b -> b = O) $;
+def bly_labels (L: class): wff = $ sx_isLabels L /\ abs_lb L $;
+def bly_on (D L M: class) (.m: set): wff = $ A. m (sx_isNat m /\ bly_has D (natv m) -> ab_quad_at L m = ab_quad_at M m) $;
+def bly_off (D L M: class) (.m: set): wff = $ A. m (sx_isNat m /\ ~ bly_has D (natv m) -> ab_quad_at L m = ab_quad_at M m) $;
+--| Any labels can be changed on the blocks `D`, so that all labels `n` that are the same there have `P`: the blocks get their addresses piece by piece
+def bly_lays (D L M: class) {n: set} (P: wff n): wff = $ (bly_labels M /\ bly_off D L M) /\ A. n (bly_labels n /\ bly_on D M n -> P) $;
+def bly_laid (D: class) {n: set} (P: wff n) (.l .m: set): wff = $ A. l (bly_labels l -> E. m bly_lays D l m n P) $;
+theorem bly_laidOn (D: class) (G: wff) {n: set} (P Q: wff n) (h: $ G /\ (bly_labels n /\ P) -> Q $): $ G -> bly_laid D n P -> bly_laid D n Q $;
+theorem bly_laidAnd (D E: class) {n: set} (P Q: wff n): $ bly_apart D E /\ (bly_laid D n P /\ bly_laid E n Q) -> bly_laid (blm_and D E) n (P /\ Q) $;
+theorem bly_laidNone (G: wff) (D: class) {n: set} (P: wff n) (h: $ G /\ bly_labels n -> P $): $ G -> bly_laid D n P $;
+theorem bly_laidLabel (D X: class) (b p: set) {n: set}:
+  $ (bly_only D (natv b) /\ (sx_isNat b /\ sx_isNat p)) /\ (natv p = X /\ paLT X u100000000) -> bly_laid D n (blt_address n (natv b) X) $;
+theorem bly_laidEnd (D: class) {n: set} (P: wff n): $ bly_laid D n P -> E. n (bly_labels n /\ P) $;

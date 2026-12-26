@@ -1,0 +1,15 @@
+import "listed.mm0";
+import "ledger.mm0";
+import "lengths.mm0";
+import "recorded.mm0";
+--| A value of the type `T` has the width `W`, if that is one of a word
+def ble_wide (T W: class) (.m: set): wff = $ A. m (T = yb_bv m -> W = m /\ blv_width m) $;
+--| `D` has the widths of the names in `G`, and each name is one that the state can hold
+def ble_agrees (G D: class) (.x .n .t: set): wff = $ A. x A. n (pr x (yb_bv n) e. G -> pr x n e. D /\ blv_width n) /\ A. x A. t (pr x t e. G -> blv_isName x) $;
+--| The words of the record `R` are numbers
+def ble_fields (R: class) (.i .n .a .b .c .d .v: set): wff = $ E. i E. n E. a E. b E. c E. d E. v (R = blv_put i n a b c d v /\ (pNat b /\ pNat v)) $;
+--| The op of the item `R` is in the table of costs; the code of the instruction `O` is short, and a comparison has 1 bit
+def ble_priced (I: class) (.k .h .g: set): wff = $ E. k E. h E. g bld_row0 I k h g $;
+def ble_low (R: class) (.i .n .a .b .c .d .v: set): wff = $ E. i E. n E. a E. b E. c E. d E. v (R = blt_put i n a b c d v /\ ble_priced i) $;
+def ble_small (O: class) (.s: set): wff = $ A. s (abl_regsOk s -> ~ paLT (Tb0 (Tb1 (Tb1 u10))) (natv (bl_len (bl_op s O)))) $;
+def ble_tested (O W: class): wff = $ (sx_head O = sym_bEq \/ sx_head O = sym_bLtu) -> W = u1 $;
