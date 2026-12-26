@@ -1,0 +1,17 @@
+import "ledger.mm0";
+--| What an item of the op `I`, of any rank, costs at most with all that is made of it: `K` octets, `H` changes, `G` octets for the branches that it opens, and for each
+--| word of its list `P` octets and `Q` changes. The numbers are `groups` in the proof, and `bld_costs` makes the set for `blt_sum` from a table
+def bld_takes (I K H G P Q: class): wff;
+def bld_octets (.i .y .k .h .g .p .q: set): class = $ relationClass i y (E. k E. h E. g E. p E. q (bld_takes i k h g p q /\ y = pr k p)) $;
+def bld_changes (.i .y .k .h .g .p .q: set): class = $ relationClass i y (E. k E. h E. g E. p E. q (bld_takes i k h g p q /\ y = pr h q)) $;
+def bld_opens (.i .y .k .h .g .p .q: set): class = $ relationClass i y (E. k E. h E. g E. p E. q (bld_takes i k h g p q /\ y = pr g mz)) $;
+theorem bld_octetsIn (I K H G P Q: class) (hI: $ xSet I $) (hK: $ xSet K $) (hH: $ xSet H $) (hG: $ xSet G $) (hP: $ xSet P $) (hQ: $ xSet Q $):
+  $ bld_takes I K H G P Q -> pr I (pr K P) e. bld_octets $;
+theorem bld_changesIn (I K H G P Q: class) (hI: $ xSet I $) (hK: $ xSet K $) (hH: $ xSet H $) (hG: $ xSet G $) (hP: $ xSet P $) (hQ: $ xSet Q $):
+  $ bld_takes I K H G P Q -> pr I (pr H Q) e. bld_changes $;
+theorem bld_opensIn (I K H G P Q: class) (hI: $ xSet I $) (hK: $ xSet K $) (hH: $ xSet H $) (hG: $ xSet G $) (hP: $ xSet P $) (hQ: $ xSet Q $):
+  $ bld_takes I K H G P Q -> pr I (pr G mz) e. bld_opens $;
+--| The octets of each record pay for it, by the shares of the arena for rank 2
+theorem bld_octetsPaid: $ bld_fits bld_octets u1 u40 $;
+theorem bld_changesPaid: $ bld_fits bld_changes blc_size_change u40 $;
+theorem bld_opensPaid: $ bld_fits bld_opens u1 u8 $;
