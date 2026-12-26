@@ -7,7 +7,7 @@
 #   (here K)                  K octets go to O, which `pos` says
 #   (name Y Q)                Q is the place of the name Y     (fact KEY V TEXT)   what the op KEY gives, by TEXT; without TEXT it is an equality of itself
 #   (in READY STRUCT)         A has the struct STRUCT, not `arena`: its fields are "STRUCT_FIELD", and `here`, `name` and `out` are not for it
-# and CHANGES is (out K SPAN ..), K octets of O, `pos` and the spans (B F T); (span B F T); (spans SPAN ..); or (none). ENDS has what is known at the end besides `blm_same`:
+# and CHANGES is (out K SPAN ..), K octets of O, `pos` and the spans (B F T); (span B F T); (spans SPAN ..); (none); or (still), where the memory at the end is `M` itself. ENDS has what is known at the end besides `blm_same`:
 #   (load B C TEXT), or (low C N TEXT LEMMA NATS): the N octets C behind O are those of TEXT, by LEMMA from the numbers NATS, or #false if TEXT is the word
 # The theorem NAME is of the shape of `contract` in common.scm; (needs ITEMS KEYED) puts proofs, each (ITEM-OR-ITS-HEAD . PROOF), in the order of GIVEN
 (define-library (backend baseline proof ways)
@@ -86,6 +86,7 @@
 				(fold (λ (vs i) (let ((v (arg i 3))) (if (or (not (symbol? v)) (assq v vs)) vs (append vs (list (list v (name-text v) (hyp v) `(Lsyl blm_loadBits ,(proof-of i))))))))
 					named-values (of 'load)))
 			(define names (append (map car bases) (map car values)))
+			(define still (eq? (car changes) 'still))
 			(define spans
 				(case (car changes)
 					((out) (append (list '(A "pos" "out-end") (list 'O 0 (cadr changes))) (cddr changes))) ((span) (list (cdr changes))) ((spans) (cdr changes)) (else '())))
@@ -119,12 +120,12 @@
 								(is (if nats `(Lsyl ,(list-ref e 4) ,((ask 'lift) nats)) `(La1i ,(list-ref e 4)))))
 							`(mpbid ,(congr 'congr_blm_low same same same is) ,((ask 'octets) 'O (cadr e) (caddr e))))))))
 			(list name block names '() goal (given-text items)
-				(list (conj (cons (str "blm_same " changes-text " M m") (map end-text ends)))
-					(conj-term (cons '(blm_same x x m) (map end-term ends)))
+				(list (conj (cons (if still "M = m" (str "blm_same " changes-text " M m")) (map end-text ends)))
+					(conj-term (cons (if still '(= x m) '(blm_same x x m)) (map end-term ends)))
 					(λ (ask) (foldr (λ (p r) (if r `(iand ,p ,r) p)) #false (cons (ask 'same) (map (end-proof ask) ends)))))
 				(list
 					(list 'in (let ((i (find (λ (i) (eq? (car i) 'in)) items))) (if i (cdr i) '())))
-					(list 'params (map plain params)) (list 'changes changes-text) (list 'through through) (list 'bases bases) (list 'values values)
+					(list 'params (map plain params)) (list 'changes changes-text) (list 'still still) (list 'through through) (list 'bases bases) (list 'values values)
 					(list 'loads (map (λ (i) (list (arg i 1) (offset-of (arg i 2)) (plain (arg i 3)) (proof-of i))) (of 'load)))
 					(list 'subs (zip (λ (s i) (list (car s) (offset-of (cadr s)) (offset-of (caddr s)) `(La1i ,(allowed i)))) spans (iota 0 1 (length spans))))
 					(list 'aparts (map (λ (i) (list (arg i 1) (offset-of (arg i 2)) (offset-of (arg i 3)) (arg i 4) (offset-of (arg i 5)) (offset-of (arg i 6)) (proof-of i))) (of 'apart)))

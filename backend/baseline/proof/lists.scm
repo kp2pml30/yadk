@@ -10,10 +10,10 @@
 		(only (backend baseline proof common) offset)
 		(only (backend baseline proof ways) way way-steps)
 		(only (backend baseline proof objects) current conj part add-public a-name field-hyp field-set item-text set-binders operand)
-		(only (backend baseline proof several) several-way makes made-text with-item size-of froms-of names-of-items add-new hyps-of all-of listed? listed-set with-listed words-items)
+		(only (backend baseline proof several) may-low several-way makes made-text size-of fields-of froms-of names-of-items add-new hyps-of listed-set with-listed words-items)
 		(prefix (only (backend baseline proof words) F) backend/baseline/proof/words:)
 		(prefix (only (backend baseline proof named) F) backend/baseline/proof/named:))
-	(export F row-lists lists-op of-words)
+	(export F row-lists row-by lists-op of-words made-set)
 	(begin
 		(define F (unit "backend/baseline/proof/lists"))
 		(import-unit F backend/baseline/proof/words:F)
@@ -22,7 +22,7 @@
 		(define (on . steps) (apply pth (cons 'Lid steps)))
 		(define same '(La1i mEqId))
 		(define item (offset "blc_size_work"))
-		(define lift-classes '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Ev Eh Lo E X Is Y Un Rn P L R N))
+		(define lift-classes '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo E X Is Y Un Rn P L R N))
 		(define lift-sets '((hM "xSet M") (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G") (hZ "xSet Z") (hIs "xSet Is") (hY "xSet Y") (hUn "xSet Un")))
 		(define pure-sets (filter (λ (h) (not (eq? h 'hIs))) (map car lift-sets)))
 
@@ -32,23 +32,28 @@
 				`(Lsyl (blr_listsOf ,(apply pS sets) ,(car sets) ,(apply pS (cdr sets))) (iand ,same ,(fold (λ (p _) `(orrd ,p)) is (iota 0 1 i))))))
 		# the use of the words of the item at work: LEAF has `words-text` of 2 sets in the context
 		(define (of-words i head high leaf) `(Lmpd (Lsyl (!! blr_highWords l s) (iand ,(lists-op i head) ,high)) (!! opsElim l (!! opsElim s (exp ,leaf)))))
-		(define words-in `(iand ,(on 'anr 'anr 'anl) (iand Lid ,(fst (snd `(Lsyl blm_loadBits ,(on 'anr 'anl 'anr)))))))
+		(define words-in `(iand ,(on 'anr 'anr 'anl) (iand Lid ,(fst (snd `(Lsyl blm_loadBits ,(on 'anr 'anl 'anr 'anr)))))))
 		# that all items are a set, in a context with the words of the item at work, or any one if PUSHED has none of them
 		(define (made-set pushed)
-			(fold (λ (made xs) (with-listed xs (listed-set xs (and (pair? (froms-of (list xs))) words-in)) made)) '(La1i hIs) pushed))
+			(fold (λ (made xs)
+					(if (eq? (car xs) 'list) (with-listed xs (listed-set xs (and (pair? (froms-of (list xs))) words-in)) made)
+						`(Lsyl blr_setPair (iand (La1i ,(pS (apply pS (map field-set (fields-of xs))) (pS (num 0) (num 0)))) ,made))))
+				'(La1i hIs) pushed))
 
 		# GIVEN is a text, with the names MORE; MAKES proves `blr_makes` where in the context are the premise of the row and what the item at work is, and then all that a row knows.
 		# OP is the place of the row's op in `blt_lists`, or #false where no words are pushed on
-		(define (row-lists F name block head op more given pushed steps makes)
+		(define (row-by add F name block head op more given pushed steps makes)
 			(let* ((vars (add-new (filter symbol? head) more)) (set (made-set pushed)))
-				(add-public F name `((,@lift-classes ,@vars class) (b set) ,@lift-sets ,@(set-binders vars))
+				(add F name `((,@lift-classes ,@vars class) (b set) ,@lift-sets ,may-low ,@(set-binders vars))
 					(str #"(blr_quiet A B C S Nb Ev Eh Lo /\ (blr_above Ev A /\ blr_recounts Lo Un (pr (blt_with " (item-text head) " E X) Is) " (made-text pushed) "))" (if given (str #" /\ " given) "")
-						" -> blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_places A) Ev Eh Lo "
+						" -> blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo "
 						(item-text head) " E X Is Y Un " (made-text pushed) " Y Rn " (number-text steps) " mz bln_" (mm0-name block) " P L R N b")
 					(let ((row (λ steps (apply on (append (if given '(anl anl) '(anl)) steps)))))
 						(named `(Lsyl blr_liftHigh (exp (Lmpd
 							(iand (iand ,(row 'anl) (iand (La1i (iani ,(bkM-nat (size-of pushed)) ,(le (size-of pushed) (* item (offset "blc_most-pushes"))))) ,(row 'anr 'anr))) (exp ,makes))
 							(Lsyl (blr_manySome ,@pure-sets) ,(if op (of-words op head 'anr set) set))))))))))
+
+		(define (row-lists . args) (apply row-by (cons add-public args)))
 
 		# --Jumps
 		(define (jump-head op) (list op 'Fn 'Fa 'Bx 'Fc 'Fd 'Fv))
@@ -72,7 +77,7 @@
 			(let* ((ranked `(Lsyl (blr_aboveAt hM hY) (iand ,(on 'anl 'anl 'anl 'anr 'anl) ,(on 'anr 'anr 'anr 'anl)))) (seen `(iand ,ranked ,(on 'anl 'anl 'anr))))
 				(row-lists F 'blr_liftJump "row-jump" any-jump 1 '(Ct) #"(pNat Bx /\ (pr blc_names Ct e. Y /\ paLT Bx Ct))" jump-pushed (apply way-steps jump-way)
 					`(Lmpd (Lsyl (!! blr_blockSeen t hM hY hCt) ,seen) (!! opsElim t (exp ,(of-words 1 any-jump (on 'anl 'anr 'anl 'anr)
-						`(Lsyl (blr_jump_makes hM hIs ,@(makes-hyps any-jump jump-pushed))
+						`(Lsyl (blr_jump_makes hM hIs hDp ,@(makes-hyps any-jump jump-pushed))
 							(iand (iand anr (iand (Lsyl (Lsyl (blr_blockSmall hM hY hCt) ,seen) ,(on 'anl 'anl)) ,(on 'anl 'anr))) ,(state 2))))))))))
 
 		(define any-indirect (jump-head (cons "(pAdd blc_up blc_op_jump_indirect)" 'blm_addSet)))
@@ -82,7 +87,7 @@
 		(define F
 			(row-lists F 'blr_liftJumpIndirect "row-jump-indirect" any-indirect 2 '() (car (operand 'Bx)) indirect-pushed (apply way-steps indirect-way)
 				(of-words 2 any-indirect (on 'anr 'anl 'anr)
-					`(Lsyl (blr_indirect_makes hM hIs ,@(makes-hyps any-indirect indirect-pushed)) (iand (iand anr ,(on 'anl 'anl 'anl 'anr)) ,(state 1))))))
+					`(Lsyl (blr_indirect_makes hM hIs hDp ,@(makes-hyps any-indirect indirect-pushed)) (iand (iand anr ,(on 'anl 'anl 'anl 'anr)) ,(state 1))))))
 
 		# --The start of the program
 		(define start-head '(Fo Fn Fa Fb Fc Fd Fv))
@@ -93,5 +98,5 @@
 		(define F (makes (apply way (cons F start-way)) 'blr_start_makes start-way start-head start-pushed (list (cons "T." (λ (p area) '()))) '() (apply way-steps start-way)))
 		(define F
 			(row-lists F 'blr_liftStart "row-start" start-head #false '() #false start-pushed (apply way-steps start-way)
-				`(Lsyl (blr_start_makes hM hIs ,@(map field-hyp start-head)) (iand (La1i tru) ,(state 0)))))
+				`(Lsyl (blr_start_makes hM hIs hDp ,@(map field-hyp start-head)) (iand (La1i tru) ,(state 0)))))
 	))
