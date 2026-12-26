@@ -1,0 +1,5 @@
+import "numbering.mm0";
+import "anys.mm0";
+--| The words of names that may all be any value are those of the rows that start a body
+theorem blp_anyWordsAre (E: class): $ blp_anyWords E = blr_anyTypes E $;
+theorem blp_anyWordsSet (E: class): $ xSet (blp_anyWords E) $;
