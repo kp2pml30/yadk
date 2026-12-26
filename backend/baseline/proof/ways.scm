@@ -4,11 +4,12 @@
 #   (below V K)               the number V is below K          (word V)        V is a word
 #   (base B K)                K octets at B                    (apart B F T B' F' T')   those 2 spans have no octet in common
 #   (load B C V)              the word C octets behind B is V; a new name V is a word
+#   (octet B C V)             the same for the octet there; a new name V is below 256. Only in a unit with octetloads.scm
 #   (here K)                  K octets go to O, which `pos` says
 #   (name Y Q)                Q is the place of the name Y     (fact KEY V TEXT)   what the op KEY gives, by TEXT; without TEXT it is an equality of itself
 #                                                          and with `wrap` behind it the add or sub goes round, as walk.scm says
 #   (in READY STRUCT)         A has the struct STRUCT, not `arena`: its fields are "STRUCT_FIELD", and `here`, `name` and `out` are not for it
-# and CHANGES is (out K SPAN ..), K octets of O, `pos` and the spans (B F T); (span B F T); (spans SPAN ..); or (none). ENDS has what is known at the end besides `blm_same`:
+# and CHANGES is (out K SPAN ..), K octets of O, `pos` and the spans (B F T); (span B F T); (spans SPAN ..); (none); or (still), where the memory at the end is `M` itself. ENDS has what is known at the end besides `blm_same`:
 #   (load B C TEXT), or (low C N TEXT LEMMA NATS): the N octets C behind O are those of TEXT, by LEMMA from the numbers NATS, or #false if TEXT is the word
 # The theorem NAME is of the shape of `contract` in common.scm; (needs ITEMS KEYED) puts proofs, each (ITEM-OR-ITS-HEAD . PROOF), in the order of GIVEN
 (define-library (backend baseline proof ways)
@@ -54,7 +55,7 @@
 				((below) (str "(pNat " (name-text (x 1)) #" /\ paLT " (name-text (x 1)) " " (number-text (x 2)) ")"))
 				((word) (str "yb_bits u40 " (name-text (x 1))))
 				((base) (str "blm_area M " (name-text (x 1)) " " (number-text (x 2))))
-				((load) (str "mem_raw_loadRel M " (at-text (x 1) (offset-of (x 2))) " u8 " (value-text (x 3))))
+				((load octet) (str "mem_raw_loadRel M " (at-text (x 1) (offset-of (x 2))) (if (eq? (car i) 'load) " u8 " " u1 ") (value-text (x 3))))
 				((apart) (str "blm_apart (pAdd " (name-text (x 1)) " " (number-text (offset-of (x 2))) ") (pAdd " (name-text (x 1)) " " (number-text (offset-of (x 3))) ") (pAdd "
 					(name-text (x 4)) " " (number-text (offset-of (x 5))) ") (pAdd " (name-text (x 4)) " " (number-text (offset-of (x 6))) ")"))
 				((name) (str "cgr_sum (pAdd A blf_places) (pAdd mz (pMul u10 " (name-text (x 1)) ")) " (name-text (x 2))))
@@ -79,14 +80,17 @@
 			(define (of head) (filter (λ (i) (eq? (cadr i) head)) numbered))
 			(define (arg i k) (list-ref (cdr i) k))
 			(define bases (map (λ (i) (list (arg i 1) (name-text (arg i 1)) (hyp (arg i 1)) (arg i 2) (proof-of i))) (of 'base)))
+			(define (limited v k p) (list v (name-text v) (hyp v) (below-word k p) k p))
+			(define below (map (λ (i) (limited (arg i 1) (arg i 2) (proof-of i))) (of 'below)))
 			(define named-values
-				(append
-					(map (λ (i) (let ((p (proof-of i)) (v (arg i 1)) (k (arg i 2))) (list v (name-text v) (hyp v) (below-word k p) k p))) (of 'below))
+				(append below
+					(map (λ (i) (limited (arg i 3) 256 `(Lsyl blm_octetBelow ,(proof-of i)))) (filter (λ (i) (and (symbol? (arg i 3)) (not (assq (arg i 3) below)))) (of 'octet)))
 					(map (λ (i) (list (arg i 1) (name-text (arg i 1)) (hyp (arg i 1)) (proof-of i))) (of 'word))))
 			(define values
 				(fold (λ (vs i) (let ((v (arg i 3))) (if (or (not (symbol? v)) (assq v vs)) vs (append vs (list (list v (name-text v) (hyp v) `(Lsyl blm_loadBits ,(proof-of i))))))))
 					named-values (of 'load)))
 			(define names (append (map car bases) (map car values)))
+			(define still (eq? (car changes) 'still))
 			(define spans
 				(case (car changes)
 					((out) (append (list '(A "pos" "out-end") (list 'O 0 (cadr changes))) (cddr changes))) ((span) (list (cdr changes))) ((spans) (cdr changes)) (else '())))
@@ -120,13 +124,14 @@
 								(is (if nats `(Lsyl ,(list-ref e 4) ,((ask 'lift) nats)) `(La1i ,(list-ref e 4)))))
 							`(mpbid ,(congr 'congr_blm_low same same same is) ,((ask 'octets) 'O (cadr e) (caddr e))))))))
 			(list name block names '() goal (given-text items)
-				(list (conj (cons (str "blm_same " changes-text " M m") (map end-text ends)))
-					(conj-term (cons '(blm_same x x m) (map end-term ends)))
+				(list (conj (cons (if still "M = m" (str "blm_same " changes-text " M m")) (map end-text ends)))
+					(conj-term (cons (if still '(= x m) '(blm_same x x m)) (map end-term ends)))
 					(λ (ask) (foldr (λ (p r) (if r `(iand ,p ,r) p)) #false (cons (ask 'same) (map (end-proof ask) ends)))))
 				(list
 					(list 'in (let ((i (find (λ (i) (eq? (car i) 'in)) items))) (if i (cdr i) '())))
-					(list 'params (map plain params)) (list 'changes changes-text) (list 'through through) (list 'bases bases) (list 'values values)
-					(list 'loads (map (λ (i) (list (arg i 1) (offset-of (arg i 2)) (plain (arg i 3)) (proof-of i))) (of 'load)))
+					(list 'params (map plain params)) (list 'changes changes-text) (list 'still still) (list 'through through) (list 'bases bases) (list 'values values)
+					(list 'loads (append (map (λ (i) (list (arg i 1) (offset-of (arg i 2)) (plain (arg i 3)) (proof-of i))) (of 'load))
+						(map (λ (i) (list (arg i 1) (offset-of (arg i 2)) (arg i 3) (proof-of i) 'octet)) (of 'octet))))
 					(list 'subs (zip (λ (s i) (list (car s) (offset-of (cadr s)) (offset-of (caddr s)) `(La1i ,(allowed i)))) spans (iota 0 1 (length spans))))
 					(list 'aparts (map (λ (i) (list (arg i 1) (offset-of (arg i 2)) (offset-of (arg i 3)) (arg i 4) (offset-of (arg i 5)) (offset-of (arg i 6)) (proof-of i))) (of 'apart)))
 					(list 'facts
@@ -150,9 +155,9 @@
 				(define (nat-of v)
 					(if (eq? v 'A) (pth area-of 'anl 'anl 'anl)
 						(let* ((of (λ (test) (find (λ (i) (test (cdr i))) items))) (own (λ (heads) (of (λ (i) (and (memq (car i) heads) (eq? (cadr i) v))))))
-								(i (or (own '(below word base)) (of (λ (i) (and (eq? (car i) 'load) (eq? (cadddr i) v))))))
+								(i (or (own '(below word base)) (of (λ (i) (and (memq (car i) '(load octet)) (eq? (cadddr i) v))))))
 								(p (part (car i) (length items) (pre))))
-							(case (cadr i) ((below) (fst p)) ((word) (fst (snd p))) ((base) (pth p 'anl 'anl 'anl)) (else (fst (snd `(Lsyl blm_loadBits ,p))))))))
+							(case (cadr i) ((below) (fst p)) ((word) (fst (snd p))) ((base) (pth p 'anl 'anl 'anl)) ((octet) (fst `(Lsyl blm_octetBelow ,p))) (else (fst (snd `(Lsyl blm_loadBits ,p))))))))
 				(let ((F (add-theorem F (string->symbol (str name "_c")) (list (append '(P L R N M) vars '(class)) (append sets '(b set)) '(bound m set))
 							(str (foldr (λ (n r) (let ((e (str (cdr n) " = " (car n)))) (if r (str e #" /\ (" r ")") e))) #false names) " -> ((" new ") <-> (" text "))") '(:steps (by congr)))))
 					(add-theorem F (string->symbol (str name "_in")) (list (append '(P L R N M) vars '(class)) '(b set) '(bound m set) '(hM "xSet M")) text

@@ -242,7 +242,7 @@
 		(def F blr_loStays ((A B C S Nb Lo class) (dummy m n y set)) wff (str "A. m A. n A. y (" lo ")"))
 		(theorem F blr_loAll ((A B C S Nb Lo class) (bound m n y set)) (str "blr_loStays A B C S Nb Lo -> A. m A. n A. y (" lo ")") 'Lid)
 		(define sink-writes '(("pos" "out-end") ("head-frame" "args") ("change" "changes-end") ("held" "order") ("head" "spare") ("places" "known") (C End)))
-		(define others '(("next" "rank") ("lowest" "final") ("top" "blocks") ("body" "last-block") ("open" "opens-end")))
+		(define others '(("next" "rank") ("top" "blocks") ("body" "last-block") ("open" "opens-end")))
 		(theorem F blr_branchesFar ((A B C O S class)) "bls_order A B C O S -> blm_far (blm_span B C) (blr_reads A)"
 			(let* ((end (λ (k) `(Lsyl blr_fieldNat (iand (Lsyl bls_natA Lid) ,(n k))))) (b '(Lsyl bls_natB Lid))
 					(one (λ (s) (let ((from (at-end (car s))) (to (at-end (cadr s))))

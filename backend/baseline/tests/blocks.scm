@@ -82,19 +82,20 @@
 							(foldr append '("))))\n") (map (λ (b) (wrap (str "(\"" (car b) "\" " (cadr b) " " (caddr b) " " (cadddr b) ")") "  ")) bs))))))))))
 (define (statement d)
 	(if (eq? (car d) 'def) (def-text (string->symbol (cadr d)) (caddr d) (cadddr d) (list-ref d 4)) (assert-text "theorem" (cadr d) (caddr d) (list-ref d 4))))
-(define (mm0-text numbers bs)
+(define (mm0-text numbers rows bs)
 	(joined (cons "import \"../../../frontend/sx/baseline/proof/blocks.mm0\";\n"
 		(cons "--| Written by `backend/baseline/tests/blocks.scm`: the number and the body of each block of the compiler, its macros expanded, and that `P` has all\n"
-			(foldr append '() (map (λ (d) (wrap (statement d) "  ")) (baseline-statements numbers bs)))))))
+			(foldr append '() (map (λ (d) (wrap (statement d) "  ")) (baseline-statements numbers (map (λ (r) (cons (str (car r)) (cons (cadr r) (str (caddr r))))) rows) bs)))))))
 
 (define (main sys)
 	(let* ((args (cdr (command-line sys))) (fs (sys-fs sys)) (write? (member "--write" args)) (files (filter (λ (a) (not (equal? a "--write"))) args))
 			(bs (blocks (read-file-string fs (car files)))))
 		(define ds (foldr append '() (map (λ (f) (map strip (read-datums f (string->bytes (read-file-string fs f))))) (cdr files))))
 		(define numbers (numbers-of ds))
+		(define rows (rows-of ds (value-in ds)))
 		(let loop
-			((files (list (cons "backend/baseline/proof/code.scm" (code-text numbers (rows-of ds (value-in ds)) bs))
-					(cons "backend/baseline/proof/blocks.mm0" (mm0-text numbers bs)))) (bad 0))
+			((files (list (cons "backend/baseline/proof/code.scm" (code-text numbers rows bs))
+					(cons "backend/baseline/proof/blocks.mm0" (mm0-text numbers rows bs)))) (bad 0))
 			(cond
 				((null? files) (write-stdout sys (str "baseline as terms: " (length bs) " blocks, " bad " files differ\n")) (if (= bad 0) 0 1))
 				(write? (write-file-string fs (car (car files)) (cdr (car files))) (loop (cdr files) bad))

@@ -1,0 +1,19 @@
+import "frees.mm0";
+import "loopstate.mm0";
+--| Where the first loop writes: the token, the words with their steps, the nodes, and the frames of its procedures
+def lrt_tokenPlaces (A Q: class): class = $ blm_and (blm_span (pAdd A blf_reader_at) (pAdd A blf_reader_stop)) (
+  blm_span (pAdd A blf_reader_token) (pAdd A blf_reader_open)) $;
+def lrt_wordPlaces (A Q: class): class = $ blm_and (blm_span (pAdd A blf_reader_free_step) (pAdd A blf_reader_steps_end)) (
+  blm_and (blm_span (pAdd A blf_reader_symbol_count) (pAdd A blf_reader_symbol_end)) (
+  blm_and (blm_span (lrc_steps_at A Q) (lrc_nodes A Q)) (blm_span (lrc_symbols A Q) (lrc_undones A Q)))) $;
+def lrt_nodePlaces (A Q: class): class = $ blm_and (blm_span (pAdd A blf_reader_open) (pAdd A blf_reader_root)) (
+  blm_and (blm_span (pAdd A blf_reader_node) (pAdd A blf_reader_nodes_end)) (blm_span (lrc_nodes A Q) (lrc_symbols A Q))) $;
+def lrt_writes (A Q: class): class = $
+  blm_and (blm_span (pAdd A blf_reader_at) (pAdd A blf_reader_stop)) (blm_and (blm_span (pAdd A blf_reader_token) (pAdd A blf_reader_open)) (
+  blm_and (blm_span (pAdd A blf_reader_free_step) (pAdd A blf_reader_steps_end)) (blm_and (blm_span (pAdd A blf_reader_symbol_count) (pAdd A blf_reader_symbol_end)) (
+  blm_and (blm_span (lrc_steps_at A Q) (lrc_nodes A Q)) (blm_and (blm_span (lrc_symbols A Q) (lrc_undones A Q)) (
+  blm_and (blm_span (pAdd A blf_reader_open) (pAdd A blf_reader_root)) (blm_and (blm_span (pAdd A blf_reader_node) (pAdd A blf_reader_nodes_end)) (
+  blm_and (blm_span (lrc_nodes A Q) (lrc_symbols A Q)) (blm_and (blm_span (pAdd A blf_reader_add_frame) (pAdd A blf_reader_const_frame)) (
+  blm_span (pAdd A blf_reader_dot_frame) (lrc_steps_at A Q))))))))))) $;
+theorem lrt_firmStays (P L M N A Q I X K: class) (hA: $ xSet A $) (hX: $ xSet X $):
+  $ lrt_firm P L M A Q I X K /\ blm_same (lrt_writes A Q) M N -> lrt_firm P L N A Q I X K $;

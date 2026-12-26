@@ -31,5 +31,12 @@ theorem blp_codeJump (P L R M G X A S K W E N: class) (b: set) (hM: $ xSet M $) 
   (hS: $ xSet S $) (hK: $ xSet K $) (hW: $ xSet W $): $ yb_layout P L /\ (yb_at G A (yb_bv u40) W /\ yb_types E = S) ->
     (abp_ybEnv (yb_set G X (pr (yb_code S) W)) -> cgr_args (yb_set G X (pr (yb_code S) W)) K E) ->
     blp_leads P L R W M E b N -> blp_goes P L R M G (yb_let X (code_ptr_code S A) (yb_jumpInd X K)) b (ms (ms N)) $;
+theorem blp_codeLet (P L R M G X A S J W E N Q: class) (b: set) (hM: $ xSet M $) (hG: $ xSet G $) (hX: $ xSet X $) (hA: $ xSet A $)
+  (hS: $ xSet S $) (hJ: $ xSet J $) (hW: $ xSet W $): $ yb_layout P L /\ (yb_at G A (yb_bv u40) W /\ yb_types E = S) ->
+    blp_leads P L R W M E b N -> blp_goes P L R M (yb_set G X (pr (yb_code S) W)) J b Q ->
+    blp_goes P L R M G (yb_let X (code_ptr_code S A) J) b (ms Q) $;
+theorem blp_codeTo (P L R M G X K S W E N: class) (b: set) (hM: $ xSet M $) (hG: $ xSet G $) (hX: $ xSet X $) (hK: $ xSet K $) (hW: $ xSet W $):
+  $ yb_layout P L /\ ((yb_types E = S /\ yb_at G X (yb_code S) W) /\ (abp_ybEnv G -> cgr_args G K E)) ->
+    blp_leads P L R W M E b N -> blp_goes P L R M G (yb_jumpInd X K) b (ms N) $;
 theorem blp_leadsTo (P L R W M G I N: class) (b: set) {i: set} (hI: $ xSet I $):
   $ pr I W e. L /\ blp_ok P L R I M G b N -> blp_leads P L R W M G b N $;
