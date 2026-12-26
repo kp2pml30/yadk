@@ -41,9 +41,9 @@ made() {
 }
 # integers beyond what the collector takes in 1 step
 made integers 1048576 16
-python3 frontend/lisp/tests/integers.py "$seed" 6 200000 "$dir/in" "$dir/want" "$dir/unused"
-timeout 600 "$dir/integers-small.elf" <"$dir/in" >"$dir/got" || fail "integers of 200,000 bits: exit $?"
-cmp "$dir/want" "$dir/got" || fail "integers of 200,000 bits: other output"
+python3 frontend/lisp/tests/integers.py "$seed" 6 400000 "$dir/in" "$dir/want" "$dir/unused"
+timeout 600 "$dir/integers-small.elf" <"$dir/in" >"$dir/got" || fail "integers of 400,000 bits: exit $?"
+cmp "$dir/want" "$dir/got" || fail "integers of 400,000 bits: other output"
 # no memory for a product: the program gives up, and all before is right
 cp frontend/lisp/tests/programs/squares.scm "$dir"
 made squares 256 16
@@ -56,5 +56,5 @@ python3 -c 'if True:
 	assert len(lines) > 15, len(lines)
 	for i, line in enumerate(lines):
 		assert line == " ".join(str(pow(3, 2**i, p)) for p in (100000007, 2**64 - 59)), i' "$dir/got" || fail "squares: other output"
-echo "integers: up to 200,000 bits with small steps of the collector, and no memory after $(wc -l <"$dir/got") squares: OK"
+echo "integers: up to 400,000 bits with small steps of the collector, and no memory after $(wc -l <"$dir/got") squares: OK"
 echo "integers: $count pairs of up to $bits bits, seed $seed, as ELF and as WASM: OK"
