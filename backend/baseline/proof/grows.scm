@@ -105,7 +105,7 @@
 		# what `blt_words` says of a word
 		(define words "blt_words M T Q G L S E X")
 		(define word-front #"paLT J G /\ blt_at M T (pAdd Q blf_work_fronts) (pMul u8 J) X")
-		(define word-back #"(pNat k /\ pAdd G k = J) /\ (blt_at M T L (pMul u8 k) w /\ X = pAdd w S)")
+		(define word-back #"(pNat k /\ pAdd G k = J) /\ ((blt_at M T L (pMul u8 k) w /\ ~ paLT u800000000000 (pAdd (pAdd L (pMul u8 k)) u8)) /\ X = pAdd w S)")
 		(define word-at "blt_word M T Q G L S J X")
 		(theorem F blr_wordsAll ((M T Q G L S E X class) (bound j w set))
 			(str words #" -> A. j ((pNat j /\ paLT j E) -> E. w pr j w e. X) /\ A. j A. w (pr j w e. X -> (pNat j /\ paLT j E) /\ blt_word M T Q G L S j w)") 'Lid)
@@ -120,17 +120,17 @@
 			`(iand ,(on 'anl 'anl) (iand ,(on 'anl 'anr 'anl) (Lsyl blm_underLess (iand ,(on 'anl 'anr 'anr) anr)))))
 		(theorem F blr_wordNat ((M T Q G L S J X class) (bound k w set)) (str word-at #" /\ pNat S -> pNat X")
 			`(Lmpd (Lsyl (!! blr_wordOut k w) anl) (eord (exp (Lsyl blr_atNat anrr))
-				(!! opsElim k (!! opsElim w (exp (mpbird (Lsyl bNatCong ,(on 'anr 'anr 'anr)) (sylc pAddNat (Lsyl blr_atNat ,(on 'anr 'anr 'anl)) ,(on 'anl 'anr)))))))))
+				(!! opsElim k (!! opsElim w (exp (mpbird (Lsyl bNatCong ,(on 'anr 'anr 'anr)) (sylc pAddNat (Lsyl blr_atNat ,(on 'anr 'anr 'anl 'anl)) ,(on 'anl 'anr)))))))))
 
 		# --The words behind those in front lie where the item at work has them
 		(theorem F blr_moveWord ((M T T0 Q Q0 L S U G J K X V class) (bound h z set))
 			#"(blm_less T0 T /\ ((pNat S /\ pNat U) /\ ((pNat K /\ pAdd G K = J) /\ X = pAdd V U))) /\ blt_word M T0 Q0 mz L S K V -> blt_word M T Q G L (pAdd U S) J X"
-			(let ((given (λ steps (apply in (cons 1 (cons 'anl steps))))) (at (on 'anr 'anr 'anl)))
+			(let ((given (λ steps (apply in (cons 1 (cons 'anl steps))))) (at (on 'anr 'anr 'anl 'anl)))
 				`(Lmpd (Lsyl (!! blr_wordOut h z) anr) (eord
 					(exp (sylc absurd (Lsyl blr_notBelow ,(given 'anr 'anr 'anl 'anl)) anrl))
 					(!! opsElim h (!! opsElim z (exp (Lsyl (!! blr_wordBack h z) (iand
 						(iand ,(on 'anr 'anl 'anl) (mEqTrd (Lsyl Taddeq2 (Lsyl blr_zeroIs anrl)) ,(given 'anr 'anr 'anl 'anr)))
-						(iand (Lsyl blr_atLess (iand ,at ,(given 'anl)))
+						(iand (iand (Lsyl blr_atLess (iand ,at ,(given 'anl))) ,(on 'anr 'anr 'anl 'anr))
 							(mEqTrd ,(given 'anr 'anr 'anr) (mEqTrd (Lsyl Taddeq1 ,(on 'anr 'anr 'anr)) (Lsyl blr_sumMore (iand (iand (Lsyl blr_atNat ,at) ,(given 'anr 'anl 'anl)) ,(given 'anr 'anl 'anr)))))))))))))))
 		(define nums #"((pNat G /\ ~ paLT (Tb1 u1) G) /\ (pNat E /\ (pNat U /\ pNat S)))")
 		(define old "blt_words M T0 Q0 mz L S E X")

@@ -27,7 +27,7 @@
 		(def F blt_at ((M T Q K X class)) wff #"mem_raw_loadRel M (pAdd Q K) u8 X /\ (pNat (pAdd Q K) /\ blm_under (pAdd Q K) (pAdd (pAdd Q K) u8) T)")
 		(def F blt_word ((M T Q G L S J X class) (dummy k w set)) wff
 			(flat #"(paLT J G /\ blt_at M T (pAdd Q blf_work_fronts) (pMul u8 J) X) \/
-			E. k E. w ((pNat k /\ pAdd G k = J) /\ (blt_at M T L (pMul u8 k) w /\ X = pAdd w S))"))
+			E. k E. w ((pNat k /\ pAdd G k = J) /\ ((blt_at M T L (pMul u8 k) w /\ ~ paLT u800000000000 (pAdd (pAdd L (pMul u8 k)) u8)) /\ X = pAdd w S))"))
 		(def F blt_words ((M T Q G L S E X class) (dummy j w set)) wff
 			(flat #"A. j ((pNat j /\ paLT j E) -> E. w pr j w e. X) /\
 			A. j A. w (pr j w e. X -> (pNat j /\ paLT j E) /\ blt_word M T Q G L S j w)"))
@@ -116,7 +116,7 @@
 					(list "at" "Q K X" '((Q K X)) `(exp (iand (Lmpd ,(on 'anr 'anl) (Lsyl (!! blt_loadStays x blm_addSet) (iand (Lsyl anl (Lsyl ,same anl)) (iand ,(on 'anr 'anr 'anl)
 						(Lsyl blm_farClear (iand (Lsyl anr (Lsyl ,same anl)) ,(on 'anr 'anr)))))))
 						(iand ,(on 'anr 'anr 'anl) ,(less 'anl (on 'anr 'anr 'anr))))))
-					(list "word" "Q G L Y J X" '((Q G L Y J X)) `(orimd (anim2d ,k) ,(under '(k w) `(anim2d (anim1d ,k)))))
+					(list "word" "Q G L Y J X" '((Q G L Y J X)) `(orimd (anim2d ,k) ,(under '(k w) `(anim2d (anim1d (anim1d ,k))))))
 					(list "words" "Q G L Y E X" '((Q G L Y E X)) `(anim2d (!! alimd j (!! alimd w (imim2d (anim2d ,(sym "word")))))))
 					(list "head" "Q F E" '((Q F E)) `(animd ,k ,(under '(i n a b c d v) `(anim2d (animd (animd (animd ,k ,k) (animd ,k ,k)) (animd (animd ,k ,k) ,k))))))
 					(list "work" "Q F E X" '((Q F E X)) `(animd ,(sym "head") (orimd ,stays ,(under '(g l s) `(animd (animd (animd ,k ,k) ,k) (anim1d ,(sym "words")))))))

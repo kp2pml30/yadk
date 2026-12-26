@@ -6,9 +6,9 @@ def blt_with (F E X: class): class = $ pr F (pr E X) $;
 --| The word at `K` behind `Q` is `X`, and lies in a span of `T`: what changes no octet of `T` keeps it
 def blt_at (M T Q K X: class): wff =
   $ mem_raw_loadRel M (pAdd Q K) u8 X /\ (pNat (pAdd Q K) /\ blm_under (pAdd Q K) (pAdd (pAdd Q K) u8) T) $;
---| Word `J` of the list of the item at `Q`: the first `G` lie there, the others from `L` on, each less by `S` than it is meant
+--| Word `J` of the list of the item at `Q`: the first `G` lie there, the others from `L` on and below 2^47, each less by `S` than it is meant
 def blt_word (M T Q G L S J X: class) (.k .w: set): wff = $ (paLT J G /\ blt_at M T (pAdd Q blf_work_fronts) (pMul u8 J) X) \/
-  E. k E. w ((pNat k /\ pAdd G k = J) /\ (blt_at M T L (pMul u8 k) w /\ X = pAdd w S)) $;
+  E. k E. w ((pNat k /\ pAdd G k = J) /\ ((blt_at M T L (pMul u8 k) w /\ ~ paLT u800000000000 (pAdd (pAdd L (pMul u8 k)) u8)) /\ X = pAdd w S)) $;
 def blt_words (M T Q G L S E X: class) (.j .w: set): wff = $ A. j ((pNat j /\ paLT j E) -> E. w pr j w e. X) /\
   A. j A. w (pr j w e. X -> (pNat j /\ paLT j E) /\ blt_word M T Q G L S j w) $;
 --| What a record and an item of the stack have at the same offsets
