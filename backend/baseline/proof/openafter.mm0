@@ -8,6 +8,7 @@ theorem blr_firstText (V E Ma Mb Mc A B C O S Z H Mi Jc: class):
         (blo_has V E O Mi H /\ blm_same (blm_and (blo_out A (pAdd O Mi) u10) (blm_and (blm_span (pAdd Z mz) (pAdd Z (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u4)))))))
           (blm_span (pAdd A blf_open) (pAdd A blf_opens_end)))) E Ma)) /\
       (blm_low Ma (pAdd O Mi) u2 (blo_four (Tb1 (Tb1 (Tb1 u1))) Jc mz mz) /\
-        (blm_same (blm_span (pAdd Z blf_branch_ring) (pAdd Z blc_size_branch)) Ma Mb /\ blm_same (blo_out A (pAdd O (pAdd Mi u2)) u10) Mb Mc))) /\
+        (blm_same (blm_span (pAdd Z blf_branch_ring) (pAdd Z blc_size_branch)) Ma Mb /\
+          blm_same (blm_and (blo_out A (pAdd O (pAdd Mi u2)) u10) (blm_span (pAdd A blf_head_frame) (pAdd A blf_args))) Mb Mc))) /\
     (blm_low Mc (pAdd O (pAdd Mi u2)) u8 mz /\ (abs_ob V (pAdd Mi mz) (Tb1 (Tb1 (Tb1 u1))) /\ abs_ob V (pAdd Mi u1) Jc))) ->
   blo_has V Mc O (pAdd (pAdd Mi u2) u4) (blo_and H (pAdd Mi u2)) $;

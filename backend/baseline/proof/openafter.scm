@@ -74,6 +74,14 @@
 		(theorem F blr_outLate ((A B C O S Z I class)) (str at-room " -> blm_less (blo_out A (pAdd O I) u10) (blr_late A C O S Z I)") (less-of late-pos late-out))
 		(theorem F blr_outBefore ((A B C O S Z I class)) (str at-room " -> blm_less (blo_out A (pAdd O I) u10) (blr_before A O S)")
 			(less-of (spanned 0 4 (own (up1 order) (car spans))) (out-in 3 4 (cons (up1 nat-o) `(Lsyl blr_lateFrom (iand ,(up1 nat-o) ,(on 'anl 'anr)))))))
+		# where the end of `first-arm` writes: an emission, and in a frame if it calls `assign`
+		(define (last-out at) (str "(blm_and (blo_out A (pAdd O " at ") u10) (blm_span (pAdd A blf_head_frame) (pAdd A blf_args)))"))
+		(define frame (list-ref spans 1))
+		(theorem F blr_lastLate ((A B C O S Z I class)) (str at-room " -> blm_less " (last-out "I") " (blr_late A C O S Z I)") (less-of 'blr_outLate (spanned 3 5 (own (up1 order) frame))))
+		(theorem F blr_lastBefore ((A B C O S Z I class)) (str at-room " -> blm_less " (last-out "I") " (blr_before A O S)") (less-of 'blr_outBefore (spanned 1 4 (own (up1 order) frame))))
+		(theorem F blr_outLast ((A B C O S Z I class)) (str at-room " -> blm_less (blo_out A (pAdd O I) u10) " (last-out "I"))
+			(let ((from (up1 nat-oi)) (to `(sylc pAddNat (sylc pAddNat ,(up1 nat-o) ,(on 'anl 'anr)) ,(n 16))))
+				`(Lsyl blm_lessLeft ,(less-of (spanned 0 2 (own (up1 order) (car spans))) (spanned 1 2 (ends from to from to (itself from) (itself to)))))))
 		(theorem F blr_startFrom ((Z class)) "pNat Z -> ~ paLT (pAdd Z mz) Z" (proof (by lia)))
 		(define start-region
 			(str "(blm_and (blo_out A (pAdd O I) u10) (blm_and (blm_span (pAdd Z mz) (pAdd Z " (number-text branch) ")) (blm_span (pAdd A blf_open) (pAdd A blf_opens_end))))"))
@@ -92,7 +100,7 @@
 			(str "(blm_and (blo_out A (pAdd O Mi) u10) (blm_and (blm_span (pAdd Z mz) (pAdd Z " (number-text branch) ")) (blm_span (pAdd A blf_open) (pAdd A blf_opens_end))))"))
 		(define given
 			(str "((((" spots #" /\ pNat Mi) /\ (" (room-at "Mi") #" /\ " (room-at "(pAdd Mi u2)") #")) /\ (blo_has V E O Mi H /\ blm_same " start-of-row #" E Ma)) /\ "
-				"(blm_low Ma (pAdd O Mi) u2 (blo_four " (number-text 15) #" Jc mz mz) /\ (blm_same " area-of-ring #" Ma Mb /\ blm_same (blo_out A (pAdd O (pAdd Mi u2)) u10) Mb Mc))) /\ "
+				"(blm_low Ma (pAdd O Mi) u2 (blo_four " (number-text 15) #" Jc mz mz) /\ (blm_same " area-of-ring #" Ma Mb /\ blm_same " (last-out "(pAdd Mi u2)") " Mb Mc))) /\\ "
 				"(blm_low Mc (pAdd O (pAdd Mi u2)) u8 mz /\\ (abs_ob V (pAdd Mi mz) " (number-text 15) #" /\ abs_ob V (pAdd Mi u1) Jc))"))
 		(define (g . path) (apply on (append '(anl anl) path)))
 		(define at-mi (g 'anl 'anl))
@@ -101,7 +109,7 @@
 		(define at-hole `(iand ,(fst at-mi) ,nat-hole))
 		(define started `(Lsyl blm_sameLess (iand (Lsyl blr_startLate (iand ,at-mi ,(fst rooms))) ,(g 'anr 'anr))))
 		(define later `(Lsyl blm_sameThen (iand (Lsyl blm_sameLess (iand (Lsyl blr_ringLate ,at-hole) ,(on 'anl 'anr 'anr 'anl)))
-			(Lsyl blm_sameLess (iand (Lsyl blr_outLate (iand ,at-hole ,(snd rooms))) ,(on 'anl 'anr 'anr 'anr))))))
+			(Lsyl blm_sameLess (iand (Lsyl blr_lastLate (iand ,at-hole ,(snd rooms))) ,(on 'anl 'anr 'anr 'anr))))))
 		(theorem F pub blr_firstText ((V E Ma Mb Mc A B C O S Z H Mi Jc class)) (str given " -> blo_has V Mc O (pAdd (pAdd Mi u2) u4) (blo_and H (pAdd Mi u2))")
 			(let* ((nat-mi (snd at-mi)) (nat-o `(Lsyl bls_natO ,(pth at-mi 'anl 'anl)))
 					(keep (λ (has step at) `(Lsyl blo_keep (iand (iand ,has ,step) (iand ,nat-o (Lsyl blr_afterLate ,at))))))

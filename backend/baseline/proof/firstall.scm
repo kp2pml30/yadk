@@ -12,7 +12,7 @@
 		(only (backend baseline proof openarm) open-goal)
 		(only (backend baseline proof firstarm) first-steps)
 		(prefix (only (backend baseline proof firstarm) F) backend/baseline/proof/firstarm:))
-	(export F)
+	(export F add-whole)
 	(begin
 		(define F (unit "backend/baseline/proof/firstall"))
 		(import-unit F backend/baseline/proof/firstarm:F)
@@ -46,12 +46,11 @@
 
 		# --What is given, with the jump `Jl` over the arm
 		(define fork #"((blt_text Vf Ls Xc I Mi /\ blt_text Vf Ls (blt_jcc Jl U) Mi In) /\ (sx_isNat U /\ pAdd In (natv U) = Im))")
-		(define given
+		(define (given then)
 			(str #"((((blm_ready P L E A N /\ (blr_all J V Vf M A B C O S G I Q H Sr D W Z F (ms Rn) Hw Ls Ad Nb K /\ pNat Rn)) /\ "
 				#"((blr_between B C Z /\ blr_between B C (pAdd Z blc_size_branch)) /\ blm_same (blr_before A O S) M E)) /\ "
 				#"((bls_core J V E A B C O S G Mi Qe H (sx_arg1 Sr) D Mi sx_Nil Ls sx_Nil /\ " (word "E" "held" "mz") #") /\ "
-				#"((" fork #" /\ paLT Im " (number-text (expt 2 32)) #") /\ (pAdd I Q = pAdd In Qn /\ pNat Qn)))) /\ "
-				"blr_firstNext M J Vf V A B C O S G H Sr D Z Rn Ls Ad Nb K Mi In Qn mz P L R N b)"))
+				#"((" fork #" /\ paLT Im " (number-text (expt 2 32)) #") /\ (pAdd I Q = pAdd In Qn /\ pNat Qn)))) /\ " then ")"))
 		(theorem F blr_jumpUp ((I Mi In class)) #"((pNat I /\ pNat Mi) /\ pNat In) /\ (~ paLT Mi I /\ pAdd (pAdd Mi u2) u4 = In) -> ~ paLT In I" (proof (by lia :cert ((0 1) (1 1)))))
 		(theorem F blr_oneUp ((I Mi class)) #"(pNat I /\ pNat Mi) /\ ~ paLT Mi I -> ~ paLT (pAdd Mi u1) I" (proof (by lia :cert ((0 1)))))
 		(theorem F blr_natIn ((Mi In class)) #"pNat Mi /\ pAdd (pAdd Mi u2) u4 = In -> pNat In" `(mpbid (Lsyl bNatCong anr) (sylc pAddNat (sylc pAddNat anl ,(n 2)) ,(n 4))))
@@ -73,9 +72,9 @@
 		(define mark (on 'anl 'anl 'anl 'anr))
 		(define head (on 'anl 'anl 'anr))
 		(define sets '(hA hB hC hO hG xSetS hM hE))
-		(define facts
+		(define (facts then)
 			(list
-				(g 'anl 'anl 'anl 'anl) `(Lsyl (!! blr_firstNextAt x m) ,(g 'anr)) (core-of core-e 'pos) (g 'anl 'anr 'anl 'anr)
+				(g 'anl 'anl 'anl 'anl) then (core-of core-e 'pos) (g 'anl 'anr 'anl 'anr)
 				all-m (g 'anl 'anl 'anl 'anr 'anr) (g 'anl 'anl 'anr 'anl) mark `(iand ,(pth head 'anr 'anl) ,(fst head)) (on 'anl 'anr) 'anr
 				(g 'anl 'anl 'anr 'anr) (pth to 'anl 'anl)
 				`(iand ,(octet 0 '(anl) `(mpbird (noteqd ,(congr 'congr_paLT `(opsSym (Lsyl blm_zero ,nat-mi)) same)) ,up-mi)) ,(octet 1 '(anr) `(Lsyl blr_oneUp (iand (iand ,nat-i ,nat-mi) ,up-mi))))
@@ -87,9 +86,13 @@
 		(define more-0 (apply on (append all-0 '(anl anl anr))))
 		(define (deeper k p) (if (= k 0) p `(Lsyl ,p ,(up k))))
 		(define (has f name k) `(Lsyl (!! ,(name-of "blr_has_" f) ,name) ,(deeper k `(iand ,(core-of core-0 'order) ,(core-of core-0 'area)))))
-		(define F (add-theorem F 'blr_firstAll `((,@classes E Qe Xc Jl U Im class) (b set) (bound x h y z j c p u a m set) (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G") (hM "xSet M") (hE "xSet E"))
-			(str given " -> blp_ok P L R bln_first_arm E (sxd_from1 (cgr_w A (cgr_w (natv Jl) (cgr_w mz mz)))) b (pAdd " (number-text first-steps) " N)")
-			(named `(Lmpd ,(has "change" 'x 0) (!! opsElim x (exp (Lmpd ,(deeper 1 (pth more-0 'anl 'anl)) (!! opsElim h (exp
-				(Lmpd ,(has "scope" 'y 2) (!! opsElim y (exp (Lmpd ,(has "wide" 'z 3) (!! opsElim z (exp
-					(!! blr_firstPlain m ,@sets ,@facts))))))))))))))))
+		# NAME from LEMMA of firstarm.scm, for a jump with the word FU. THEN says where the run goes on, and THEN-AT proves it for the mark x, from the proof of THEN; MORE
+		# are the classes and EXTRA the proofs, from that of THEN, that the lemma has besides
+		(define (add-whole F name lemma more fu steps then then-at extra)
+			(add-theorem F name `((,@classes E Qe Xc Jl U Im ,@more class) (b set) (bound x h y z j c p u a m set) (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G") (hM "xSet M") (hE "xSet E"))
+				(str (given then) " -> blp_ok P L R bln_first_arm E (sxd_from1 (cgr_w A (cgr_w (natv Jl) (cgr_w " fu " mz)))) b (pAdd " (number-text steps) " N)")
+				(named `(Lmpd ,(has "change" 'x 0) (!! opsElim x (exp (Lmpd ,(deeper 1 (pth more-0 'anl 'anl)) (!! opsElim h (exp
+					(Lmpd ,(has "scope" 'y 2) (!! opsElim y (exp (Lmpd ,(has "wide" 'z 3) (!! opsElim z (exp
+						(!! ,lemma m ,@sets ,@(facts (then-at (g 'anr))) ,@(map (λ (f) (f (g 'anr))) extra)))))))))))))))))
+		(define F (add-whole F 'blr_firstWhole 'blr_firstPlain '() "mz" first-steps "blr_firstNext M J Vf V A B C O S G H Sr D Z Rn Ls Ad Nb K Mi In Qn mz P L R N b" (λ (p) `(Lsyl (!! blr_firstNextAt x m) ,p)) '()))
 ))

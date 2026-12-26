@@ -15,7 +15,7 @@
 		(only (backend baseline proof ringsaves) save-steps)
 		(backend baseline proof openarm)
 		(prefix (only (backend baseline proof openarm) F) backend/baseline/proof/openarm:))
-	(export F first-steps first-facts)
+	(export F first-steps first-facts first-total add-first state-by lifted nth-part from-m struct-of started area-b end-items nat-hole layout-has nat-n)
 	(begin
 		(define F (unit "backend/baseline/proof/firstarm"))
 		(import-unit F backend/baseline/proof/openarm:F)
@@ -40,11 +40,13 @@
 						(str #"bls_order A B C O S /\ blm_same (blr_before A O S) M N -> mem_raw_loadRel M " at " u8 X -> mem_raw_loadRel N " at " u8 X")
 						`(Lsyl (!! blr_wordStays x blm_addSet) (iand anr (iand (Lsyl blr_fieldNat (iand (Lsyl bls_natA anl) ,(n (field name)))) ,(region-far-word 'anl name (region-far 'anl before kept) kept)))))))
 			F keep-names))
-		(theorem F blr_openedHead ((M N A B C O S Z X class) (bound x set))
-			(str #"(bls_order A B C O S /\ blr_between B C Z) /\ blm_same (blr_opened A C O S Z) M N -> " (word "M" "head" "X") " -> " (word "N" "head" "X"))
-			(let ((order (on 'anl 'anl)) (wide '((B C) ("pos" "out-end") ("head-frame" "args") ("held" "order") ("open" "opens-end") (O End))) (ring '(("head" "spare"))))
-				`(Lsyl (!! blr_wordStays x blm_addSet) (iand (Lsyl blm_sameLess (iand (Lsyl blr_openedWide anl) anr))
-					(iand (Lsyl blr_fieldNat (iand (Lsyl bls_natA ,order) ,(n (field "head")))) ,(region-far-word order "head" (region-far order wide ring) ring))))))
+		(define F (fold (λ (F l)
+				(let ((order (on 'anl 'anl)) (wide '((B C) ("pos" "out-end") ("head-frame" "args") ("held" "order") ("open" "opens-end") (O End))) (name (cadr l)) (there (list (cdr l))))
+					(add-theorem F (car l) '((M N A B C O S Z X class) (bound x set))
+						(str #"(bls_order A B C O S /\ blr_between B C Z) /\ blm_same (blr_opened A C O S Z) M N -> " (word "M" name "X") " -> " (word "N" name "X"))
+						`(Lsyl (!! blr_wordStays x blm_addSet) (iand (Lsyl blm_sameLess (iand (Lsyl blr_openedWide anl) anr))
+							(iand (Lsyl blr_fieldNat (iand (Lsyl bls_natA ,order) ,(n (field name)))) ,(region-far-word order name (region-far order wide there) there)))))))
+			F '((blr_openedHead "head" "spare") (blr_openedGen "gen" "opens"))))
 		(theorem F blr_withinOpen ((W M A B C O Z F R class) (bound f t set)) (str "bll_within W M A B C O Z F R -> " (word "M" "open" "Z"))
 			(named `(Lmpd Lid (!! opsElim f (!! opsElim t (exp ,(on 'anr 'anr 'anl)))))))
 		(theorem F blr_posIn ((A class)) "pNat A -> ~ paLT (pAdd A blc_size_arena) (pAdd (pAdd A blf_pos) u8)" (proof (by lia)))
@@ -55,7 +57,7 @@
 				open-facts))
 		(define classes (filter (λ (v) (not (memq v '(Ma Mb Mc Fu E)))) open-classes))
 		(define sets (append open-sets '((hE "xSet E"))))
-		(define binders (append `((Gi wff) (,@classes E class) (b set) (bound m set)) (append sets (open-bind first-facts))))
+		(define (binders more facts) (append `((Gi wff) (,@classes E ,@more class) (b set) (bound m set)) (append sets (open-bind facts))))
 
 		# --In the context CTX of the proof IN, which has the area of the arena in the memory there
 		(define layout-has (pth 'gP 'anl 'anl))
@@ -72,15 +74,15 @@
 		(define (part-of k area q size from to) `(Lsyl blr_areaPart (iand (iand ,area (iand ,(lifted k q) ,(n size))) (iand ,(lifted k from) ,(lifted k to)))))
 		(define (struct-of k area) (part-of k area nat-a arena `(Lsyl ordIrrefl ,nat-a) `(Lsyl bls_upEnd (iand ,order (La1i (iani ,(bkM-nat arena) ,(le arena arena)))))))
 		(define (off-struct q from) `(orrd (Lsyl blr_apartFrom (iand (iand ,nat-a ,q) ,from))))
-		(define (sum-nat . ks) (foldr (λ (k r) `(sylc pAddNat ,(n k) ,r)) nat-n ks))
 
 		# --The walk to the loop, in E
 		(define area-e `(Lsyl (blk_sameArea hA) (iand gS ,(core-of core-m 'area))))
 		(define (from-m name load) `(Lmpd ,load (Lsyl (!! ,(keep-name name) x) (iand ,order gS))))
 		(define more-m (pth 'gM 'anl 'anl 'anr))
-		(define start-items
+		# BITS is the proof that the word Fu, which says what the jump has fused, is a word
+		(define (start-items bits)
 			(list
-				(cons '(below Jc) (snd (snd 'gJ))) (cons '(word Fu) `(La1i ,(bits-of 64 0)))
+				(cons '(below Jc) (snd (snd 'gJ))) (cons '(word Fu) bits)
 				(cons '(base Z) (part-of 0 area-e nat-z branch (fst to-z) (snd to-z)))
 				(cons '(load A "open") (from-m "open" `(Lsyl blr_withinOpen ,(snd more-m)))) (cons '(load A "opens-end") (from-m "opens-end" (core-of core-m 'opens-end)))
 				(cons `(fact (ltu Oe (at Z ,branch))) (pth 'gZ 'anr 'anr 'anr))
@@ -96,8 +98,8 @@
 		(define (up1 p) `(Lsyl ,p anl))
 		(define started `(Lsyl blm_sameLess (iand ,(up1 `(Lsyl (!! blm_lessThen x y) (iand (Lsyl blr_startLate (iand (iand ,spots ,nat-mi) ,(fst rooms))) (Lsyl blr_lateOpened (iand ,spots ,nat-mi))))) ,(at-start 0 0))))
 		(define area-a `(Lsyl (blk_sameArea hA) (iand ,started ,(up1 area-e))))
-		(define loop-given
-			`(iand (iand ,(up1 layout-has) (iand ,area-a (La1i ,(bits-of 64 0))))
+		(define (loop-given bits)
+			`(iand (iand ,(up1 layout-has) (iand ,area-a ,(up1 bits)))
 				(iand ,(up1 spots) (iand (Lmpd ,(up1 (from-m "head" (fst 'gH))) (Lsyl (!! blr_openedHead x) (iand ,(up1 `(iand ,order ,(fst 'gZ))) ,started))) ,(up1 (snd 'gH))))))
 
 		# --Behind it, in Mb
@@ -112,24 +114,32 @@
 				(cons (list 'apart 'A 0 arena 'O) (lifted 2 (off-struct (at-o nat-hole) (fst (from-hole nat-hole)))))
 				(cons '(word Z) `(Lsyl blm_baseBits ,(part-of 2 area-b nat-z branch (fst to-z) (snd to-z))))))
 
-		# --The state at the end, in Mc, and all of it
-		(define held-at
-			(let ((fA (at-start 2 0)) (fJ (at-start 2 1)) (end (λ (i) (nth-part i 3 'anr))) (rows (λ (p) (lifted 3 p))))
-				`(Lmpd ,(rows 'gHe) (Lsyl (blr_firstHeld ,(num 0)) (iand (iand (iand (iand ,(rows `(iand ,spots ,nat-mi)) ,(rows rooms)) (iand ,(rows 'gT) ,fA))
-					(iand ,fJ (iand ,(on 'anl 'anr 'anl) ,(end 0)))) (iand ,(end 1) ,(rows 'gJ)))))))
+		# --The state at the end, in Mc, by LEMMA; ENDS are the proofs of what the last walk writes, of the hole there and of `pos`
+		(define (state-by lemma ends)
+			(let* ((fA (at-start 2 0)) (fJ (at-start 2 1)) (rows (λ (p) (lifted 3 p)))
+					(held `(Lmpd ,(rows 'gHe) (Lsyl (blr_firstHeld ,(num 0)) (iand (iand (iand (iand ,(rows `(iand ,spots ,nat-mi)) ,(rows rooms)) (iand ,(rows 'gT) ,fA))
+						(iand ,fJ (iand ,(on 'anl 'anr 'anl) ,(car ends)))) (iand ,(cadr ends) ,(rows 'gJ)))))))
+				`(,lemma ,@(map car open-sets) ,@(map (λ (f) (rows (car f))) open-facts) ,@(map (λ (i) (at-start 2 i)) (iota 0 1 10)) ,(on 'anl 'anr) ,@ends ,held)))
 		(define state
-			`(blr_openLess ,@(map car open-sets) ,@(map (λ (f) (lifted 3 (car f))) open-facts)
-				,@(map (λ (i) (at-start 2 i)) (iota 0 1 10)) ,(on 'anl 'anr) ,@(map (λ (i) (nth-part i 3 'anr)) (iota 0 1 3)) ,held-at))
+			(let ((end (λ (i) (nth-part i 3 'anr))))
+				(state-by 'blr_openLess (list `(Lsyl blm_sameLess (iand ,(lifted 3 `(Lsyl blr_outLast (iand (iand ,spots ,nat-hole) ,(snd rooms)))) ,(end 0))) (end 1) (end 2)))))
 		(define behind
 			`(Lsyl (!! blw_openPlain_in m xSetS) (iand (iand (iand ,(lifted 2 layout-has) ,(lifted 2 nat-n)) ,(struct-of 2 area-b))
 				(iand (!! iald m (exp (Lmpd ,state (Lsyl (!! eal m) ,(lifted 3 'gK))))) ,(needs (list-ref open-plain 2) end-items)))))
-		(define looped `(Lsyl (!! blr_ringAll n i j q x y z u v e xSetS hA) (iand ,loop-given (iand ,(up1 (sum-nat end)) (!! iald p (exp ,behind))))))
-		(define raw (str "(pAdd " (number-text start) " (pAdd " (number-text save-steps) " (pAdd " (number-text end) " N)))"))
-		(define first-steps (+ start (+ save-steps end)))
-		(define (goal steps) (str "blp_ok P L R bln_first_arm E (sxd_from1 (cgr_w A (cgr_w Jc (cgr_w mz mz)))) b " steps))
-		(define F (add-theorem F 'blr_firstSteps '((N class)) (str "pNat N -> " raw " = (pAdd " (number-text first-steps) " N)") '(:steps (by lia))))
-		(define F (add-theorem F 'blr_firstPlain binders (str "Gi -> " (goal (str "(pAdd " (number-text first-steps) " N)")))
-			(named `(mpbid ,(congr 'congr_blp_ok same same same same same same same `(Lsyl blr_firstSteps ,nat-n))
-				(Lsyl (!! blw_openStart_in a hE) (iand (iand (iand ,layout-has ,(sum-nat save-steps end)) ,(struct-of 0 area-e))
-					(iand (!! iald a (exp ,looped)) ,(needs (list-ref open-start 2) start-items))))))))
+
+		# --All of it: the theorem for a jump that has the word FU, with the proof BITS of it, from FACTS. Behind the loop there are STEPS steps, and REST with the proof NAT-REST
+		(define (first-total steps) (+ start (+ save-steps steps)))
+		(define (add-first F tag classes fu bits facts steps rest nat-rest total behind)
+			(define sum-name (string->symbol (str "blr_firstSteps" tag)))
+			(define nat-loop `(sylc pAddNat ,(n steps) ,nat-rest))
+			(define looped `(Lsyl (!! blr_ringAll n i j q x y z u v e xSetS hA) (iand ,(loop-given bits) (iand ,(up1 nat-loop) (!! iald p (exp ,behind))))))
+			(define raw (str "(pAdd " (number-text start) " (pAdd " (number-text save-steps) " (pAdd " (number-text steps) " " rest ")))"))
+			(define all (str "(pAdd " (number-text total) " N)"))
+			(add-theorem (add-theorem F sum-name '((N class)) (str "pNat N -> " raw " = " all) '(:steps (by lia)))
+				(string->symbol (str "blr_first" tag)) (binders classes facts) (str "Gi -> blp_ok P L R bln_first_arm E (sxd_from1 (cgr_w A (cgr_w Jc (cgr_w " fu " mz)))) b " all)
+				(named `(mpbid ,(congr 'congr_blp_ok same same same same same same same `(Lsyl ,sum-name ,nat-n))
+					(Lsyl (!! blw_openStart_in a hE) (iand (iand (iand ,layout-has (sylc pAddNat ,(n save-steps) ,nat-loop)) ,(struct-of 0 area-e))
+						(iand (!! iald a (exp ,looped)) ,(needs (list-ref open-start 2) (start-items bits)))))))))
+		(define first-steps (first-total end))
+		(define F (add-first F "Plain" '() "mz" `(La1i ,(bits-of 64 0)) first-facts end "N" nat-n first-steps behind))
 ))
