@@ -1,0 +1,4 @@
+import "layout.mm0";
+--| Where `Rl` has for each number below `E` an element of `T`, there is a list of `E` such elements in their order
+theorem ble_listOf (T Rl E: class) {j y s b x c: set}: $ (sxx_allSized T /\ pNat E) /\ A. j ((pNat j /\ paLT j E) -> E. y (y e. T /\ pr j y e. Rl)) ->
+  E. s ((sx_isList T s /\ natv (list_len s) = E) /\ A. b A. x A. c (s = list_append b (sx_Cons x c) -> pr (natv (list_len b)) x e. Rl)) $;

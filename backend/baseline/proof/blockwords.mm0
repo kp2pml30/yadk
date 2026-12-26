@@ -1,0 +1,4 @@
+import "marks.mm0";
+import "rests.mm0";
+--| The last place that waits, which a chain starts at, is before `I`
+def blr_first (K I X: class) (.p .d: set): wff = $ blt_early K I -> E. p E. d (X = pr p d /\ (p = mz \/ ~ paLT I (pAdd p u4))) $;
