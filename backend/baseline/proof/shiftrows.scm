@@ -63,7 +63,7 @@
 					(F (add-theorem F (sized "blr_shiftLess" w) '((N class)) (str (width-is w) (str " -> ~ paLT " (str (number-text 64) " N"))) '(:steps (by lia :cert ((0 1)))))))
 				(add-theorem F (sized "blr_shiftWidth" w) '((N class)) (str (width-is w) " -> blt_isWidth N")
 					`(iand (iand (mpbird (Lsyl bNatCong Lid) (La1i ,(bkM-nat w))) ,(sized "blr_shiftSome" w)) ,(sized "blr_shiftLess" w))))) F shift-widths))
-		(theorem F blr_shiftWide ((N class)) "yb_wide N -> blt_isWidth N" '(eord blr_shiftWidth32 blr_shiftWidth64))
+		(theorem F blr_shiftWide ((N class)) "yb_wide N -> blt_isWidth N" '(eori blr_shiftWidth32 blr_shiftWidth64))
 		(theorem F blr_shiftNot32 ((N class)) (strs (list (width-is 64) " -> ~ " (width-is 32))) (proof (by lia :cert (gt ((0 -1))))))
 
 		# --The count, modulo 32 for 32 bits
@@ -126,7 +126,7 @@
 				(define (operand-words st)
 					(append (list (cons '(below Rv) (below-reg st)) (cons '(below Nw) (width-65 (width-of st))) (size-fact st))
 						(op-words st writes? (field-words (if writes? text-proofs item-proofs) st '(Qn . "n") '(Qb . "b")))))
-				(define (is-size st) `(sylc natvInj ,(nat-of st) ,(is width) ,(tr (size-of st) (sym (sxb-natv width)))))
+				(define (is-size st) (mp* 'natvInj (nat-of st) (is width) (tr (size-of st) (sym (sxb-natv width)))))
 				# from the count in rcx to the operand
 				(define (to-operand next)
 					(if writes?
