@@ -56,7 +56,7 @@
 					(both (λ (path) `(iand ,((apply part-of (cons (row 3) path)) 4) ,((apply part-of (cons (row 4) path)) 4))))
 					(given `(iand ,(ready 4) (iand ,(state 4) (iand
 						(iand (iand ,(both '(anl anl anl)) (iand ,(both '(anl anr anl)) (iand ,(both '(anr anl anl)) (iand ,(positive 3 4) ,(positive 4 4))))) ,(both '(anl anr anr)))
-						,((fact 'anr) 4))))))
+						(orld ,((fact 'anr) 4)))))))
 				(uses '(n m b p d) `(Lsyl (!! lzWideParts n m b p d) ,((fact 'anl 'anl) 2)) (uses '(n1 m1 b1 p1 d1) `(Lsyl (!! lzWideParts n1 m1 b1 p1 d1) ,((fact 'anl 'anr) 3))
 					(past-tests known low (body-of 76) 4 env (λ (k env)
 						((const 64 heap) k 4 env (λ (env) ((below 0 (nat-w 'anl) (lit heap) (over 3)) (after 1 k) 4 env (λ (env) (branch (after 2 k) 4 env 0
