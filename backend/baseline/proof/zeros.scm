@@ -53,6 +53,13 @@
 		(theorem F blr_wordArea ((M Q X class)) #"(pNat Q /\ ~ paLT u800000000000 (pAdd Q u8)) /\ mem_raw_loadRel M Q u8 X -> blm_area M Q u8"
 			`(iand (iand (iand anll ,(n 8)) anlr) ,(on 'anr 'anl 'anr)))
 
+		# --A word on the base of a run of stores, behind them or before them
+		(define (run-clear lemma) `(iand (Lsyl blm_withinNat (iand (iand anl (La1i hC)) anr)) (mpbird ,(congr 'congr_blm_clear 'anr same) (Lsyl ,lemma anl))))
+		(theorem F blr_runOver ((B Q C W V class) (hC "pNat C") (hW "pNat W") (hL "~ paLT C W")) #"pNat B /\ Q = pAdd B C -> pNat Q /\ blm_clear Q (blm_span V (pAdd B W))"
+			(run-clear '(blm_clearOver hC hW hL)))
+		(theorem F blr_runUnder ((B Q C E V W class) (hC "pNat C") (hV "pNat V") (hE "pAdd C u8 = E") (hL "~ paLT V E")) #"pNat B /\ Q = pAdd B C -> pNat Q /\ blm_clear Q (blm_span (pAdd B V) W)"
+			(run-clear '(blm_clearBelow hC hV hE hL)))
+
 		# --What stays while nothing is written
 		(theorem F blr_clearNone ((Q class) (bound u v x set)) "T. -> blm_clear Q mz" (named '(!! iald u (!! iald v (La1i (!! blt_noEl x))))))
 		(theorem F blr_noneStays ((M W Q X class) (bound x u v set) (hQ "xSet Q")) #"blm_same mz M W /\ pNat Q -> mem_raw_loadRel M Q u8 X -> mem_raw_loadRel W Q u8 X"
