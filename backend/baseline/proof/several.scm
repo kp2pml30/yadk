@@ -15,7 +15,7 @@
 		(prefix (only (backend baseline proof objects) F) backend/baseline/proof/objects:)
 		(prefix (only (backend baseline proof known) F) backend/baseline/proof/known:)
 		(prefix (only (backend baseline proof grows) F) backend/baseline/proof/grows:))
-	(export F)
+	(export F several-way makes made-text with-item size-of names-of-items add-new sets-of hyps-of known-as known-at here elsewhere)
 	(begin
 		(define F (unit "backend/baseline/proof/several"))
 		(import-unit F backend/baseline/proof/objects:F)
@@ -41,6 +41,7 @@
 		(define (hyps-of vs) (map field-hyp vs))
 		(define zero (num 0))
 		(define (sets-of fs) (map field-set fs))
+		(define (with-item xs made) (pS (pS (apply pS (sets-of (fields-of xs))) (pS zero zero)) made))
 		(define (made-text items) (fold (λ (r xs) (str "(pr (blt_with " (item-text (fields-of xs)) " mz mz) " r ")")) "Is" items))
 		(define (size-of items) (* item (length items)))
 		(define (at-text p k) (if (= k 0) p (str "(pAdd " p " " (number-text k) ")")))
@@ -85,7 +86,7 @@
 				(str #"(bls_order A B C O S /\ blr_fitsIn A p " (number-text octets) #") /\ " loads " -> blr_grows m A S Zs (blr_places A) p (pAdd p " (number-text octets) ") Is " (made-text items))
 				(let loop ((a 0) (xs items) (grown '(Lsyl blr_growsNone (La1i tru))) (made 'hIs))
 					(if (null? xs) grown
-						(loop (+ a item) (cdr xs) (step a (car xs) grown made) (pS (pS (apply pS (sets-of (fields-of (car xs)))) (pS zero zero)) made))))))
+						(loop (+ a item) (cdr xs) (step a (car xs) grown made) (with-item (car xs) made))))))
 
 		# --From a way to `blr_makes`
 		(define (several-way name block through items pushed)
@@ -147,8 +148,10 @@
 							(iand ,(pth count 'anl 'anl) ,(pth words 'anr 'anl)))
 						,(on 'anr 'anr)))))))))))))))
 		# what of it the way for the name X is given: KIND and VALUE are names or numbers, FACTS each (KEY ANSWER TEXT). A list of the items, the names in them and (TEXT . KEYED)
-		(define (known-as x kind value facts)
+		# with the place at PLACE-NAME, and KEYED from the proof and those of the area and, if ASKED, of the word of `scope` that the way has, by name
+		(define (known-at place-name asked x kind value facts)
 			(define X (symbol->string x))
+			(define base (symbol->string place-name))
 			(define word (if (number? kind) (list 'lin kind '(65536 Gk)) (list 'lin 0 (list 1 kind) '(65536 Gk))))
 			(define place-key (list 'fact (list 'add (list 'at 'A (field "known")) (list 'lin 0 (list 16 x)))))
 			(define texts (append (list (car (operand x))
@@ -156,16 +159,21 @@
 				(append (if (symbol? kind) (list (str "(pNat " (symbol->string kind) #" /\ paLT " (symbol->string kind) " u10000)")) '()) (map caddr facts))))
 			(define count (length texts))
 			(list
-				(append (list (list 'below 'Gk (expt 2 40)) '(base Qc 16) (append place-key (list '(at Qc 0) (str "cgr_sum (pAdd A blf_known) (pAdd mz (pMul u10 " X ")) Qc")))
-						'(load A "scope" Sk) (list 'load 'Qc 0 word) (list 'load 'Qc 8 value))
-					(append (if (symbol? kind) (list (list 'below kind 65536)) '()) (map (λ (f) (cons 'fact f)) facts)))
+				(append (list (list 'below 'Gk (expt 2 40)) (list 'base place-name 16) (append place-key (list (list 'at place-name 0) (str "cgr_sum (pAdd A blf_known) (pAdd mz (pMul u10 " X ")) " base)))
+						(list 'load place-name 0 word) (list 'load place-name 8 value))
+					(append (if asked '() '((load A "scope" Sk))) (append (if (symbol? kind) (list (list 'below kind 65536)) '()) (map (λ (f) (cons 'fact f)) facts))))
 				(append (list x 'Gk 'Sk) (filter symbol? (list kind value)))
-				(cons (conj texts) (λ (p area)
-					(let* ((of (λ (i) (part i count p))) (place `(Lsyl blr_knownPlace (iand ,area ,(of 0)))))
-						(append (list (cons (list 'below x) (of 0)) (cons (list 'fact (list 'ltu x names)) (snd (of 0))) (cons '(below Gk) (of 2)) (cons '(base Qc) (fst place)) (cons place-key (snd place))
-								(cons '(load A "scope") (of 3)) (cons '(load Qc 0) (fst (of 1))) (cons '(load Qc 8) (snd (of 1))))
-							(append (if (symbol? kind) (list (cons (list 'below kind) (of 4))) '())
-								(zip (λ (f i) (cons (list 'fact (car f)) (of i))) facts (iota (- count (length facts)) 1 count)))))))))
+				(cons (conj texts) (λ (p at)
+					(let* ((of (λ (i) (part i count p))) (place `(Lsyl blr_knownPlace (iand ,(at 'area) ,(of 0))))
+							# `scope` is the one that the way has
+							(again (λ (f q) (let ((is `(sylc abp_loadUniq ,(of 3) ,(at 'scope))))
+								(cond ((not (and asked (equal? (car f) '(eq Gk Sk)))) q) ((eq? (cadr f) 'yes) `(mEqTrd ,q ,is)) (else `(mtd ,q (exp (mEqTrd anr (opsSym (Lsyl ,is anl)))))))))))
+						(append (list (cons (list 'below x) (of 0)) (cons (list 'fact (list 'ltu x names)) (snd (of 0))) (cons '(below Gk) (of 2))
+								(cons (list 'base place-name) (fst place)) (cons place-key (snd place)) (cons (list 'load place-name 0) (fst (of 1))) (cons (list 'load place-name 8) (snd (of 1))))
+							(append (if asked '() (list (cons '(load A "scope") (of 3)))) (append (if (symbol? kind) (list (cons (list 'below kind) (of 4))) '())
+								(zip (λ (f i) (cons (list 'fact (car f)) (again f (of i)))) facts (iota (- count (length facts)) 1 count))))))))))
+		(define (known-as x kind value facts)
+			(let ((known (known-at 'Qc #false x kind value facts))) (list (car known) (cadr known) (cons (car (caddr known)) (λ (p area) ((cdr (caddr known)) p (λ (_) area)))))))
 		(define here '((eq Gk Sk) yes "Gk = Sk"))
 		(define elsewhere '((eq Gk Sk) no "~ Gk = Sk"))
 
@@ -206,16 +214,17 @@
 							(exp ,(use beyond 4 #false (list (on 'anl 'anl 'anr 'anl) 'anlr 'anr))))))
 						(exp ,(use unlike 3 #false (list (on 'anl 'anr 'anl) 'anr))))))
 					(exp ,(use unknown 2 #false (list '(Lsyl anl anr))))))))
-		(define lift-classes '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Ev Eh Lo E X Is Y Rn P L R N))
-		(define lift-sets '((hM "xSet M") (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G") (hZ "xSet Z") (hIs "xSet Is") (hY "xSet Y")))
+		(define lift-classes '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Ev Eh Lo E X Is Y Un Rn P L R N))
+		(define lift-sets '((hM "xSet M") (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G") (hZ "xSet Z") (hIs "xSet Is") (hY "xSet Y") (hUn "xSet Un")))
 		(define (row-many F name block most head pushed more given makes)
 			(let ((vars (add-new (filter symbol? head) more)))
 				(add-public F name `((,@lift-classes ,@vars class) (b set) ,@lift-sets ,@(set-binders vars))
-					(str #"(blr_quiet A B C S Nb Ev Eh Lo /\ blr_above Ev A) /\ (" given ") -> blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_places A) Ev Eh Lo "
-						(item-text head) " E X Is Y " (made-text pushed) " Y Rn " (number-text most) " mz bln_" (mm0-name block) " P L R N b")
-					`(Lsyl (blr_liftMany hM hA hB hC hO hG hZ hY)
-						(iand (iand anll (La1i (iani ,(bkM-nat (size-of pushed)) ,(le (size-of pushed) (* item (offset "blc_most-pushes"))))))
-							(exp (Lsyl ,makes (iand anlr (iand anrl (iand ,(on 'anr 'anr 'anl) (Lsyl (blr_aboveAt hM hY) (iand ,(on 'anl 'anl 'anr) ,(on 'anr 'anr 'anr)))))))))))))
+					(str #"(blr_quiet A B C S Nb Ev Eh Lo /\ (blr_above Ev A /\ blr_recounts Lo Un (pr (blt_with " (item-text head) " E X) Is) " (made-text pushed) #")) /\ (" given
+						") -> blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_places A) Ev Eh Lo "
+						(item-text head) " E X Is Y Un " (made-text pushed) " Y Rn " (number-text most) " mz bln_" (mm0-name block) " P L R N b")
+					`(Lsyl (blr_liftMany hM hA hB hC hO hG hZ hY hUn ,(fold (λ (r xs) (with-item xs r)) 'hIs pushed))
+						(iand (iand anll (iand (La1i (iani ,(bkM-nat (size-of pushed)) ,(le (size-of pushed) (* item (offset "blc_most-pushes"))))) ,(on 'anl 'anr 'anr)))
+							(exp (Lsyl ,makes (iand anlr (iand anrl (iand ,(on 'anr 'anr 'anl) (Lsyl (blr_aboveAt hM hY) (iand ,(on 'anl 'anl 'anr 'anl) ,(on 'anr 'anr 'anr 'anl)))))))))))))
 
 		# --`store` to an object, by what is known of the place: 0 is at its start
 		(define store-block "row-store")

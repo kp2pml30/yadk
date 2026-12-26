@@ -12,7 +12,8 @@
 		(only (backend baseline proof common) field offset ok-goal)
 		(only (backend baseline proof ways) way way-steps needs below-word)
 		(prefix (only (backend baseline proof pushes) F) backend/baseline/proof/pushes:))
-	(export F current conj part add-public at-work a-name fields field-text field-hyp field-set item-text vars-of set-binders nothing lifted operand current-name)
+	(export F current conj part add-public at-work a-name fields field-text field-hyp field-set item-text vars-of set-binders nothing lifted operand current-name
+		bottom-op back-to-it any-op push-way gives closed lift-classes lift-sets)
 	(begin
 		(define F (unit "backend/baseline/proof/objects"))
 		(import-unit F backend/baseline/proof/pushes:F)
@@ -32,6 +33,10 @@
 		# --The ways: the item at work is at `current`, the pushed one gets the words VALUES
 		(define at-work '(load A "item" (at A "current")))
 		(define pushing (list '(load A "top" (at Pv 0)) (list 'base 'Pv item) (list 'apart 'A 0 "stack" 'Pv 0 item)))
+		# `push-put` writes to the item that it pushed
+		(define back-key (list 'fact (list 'sub (list 'at 'Pv item) item)))
+		(define back-to-it (append back-key (list '(at Pv 0)
+			(let ((end (str "(pAdd Pv " (number-text item) ")"))) (str "(" end " = " end #" /\ (yb_bits u40 " end #" /\ yb_bits u40 Pv))")))))
 		(define bottom-op
 			(list (list 'below 'Zv up-by) '(load A "current" Xv)
 				(list 'fact (list 'sub 'Xv up-by) 'Zv (str "(pAdd Zv " (number-text up-by) #" = Xv /\ (yb_bits u40 Xv /\ yb_bits u40 Zv))"))))
@@ -73,7 +78,8 @@
 					(named `(!! iald p (exp (exp (Lsyl (,(string->symbol (str (car the-way) "_in")) hM) (iand ,ready (iand anr
 						,(needs (list-ref the-way 2)
 							(append keyed (append loads
-								`(((load A "item") . ,(fst high)) ((load A "top") . ,(fst top)) ((base Pv) . ,(pth top 'anr 'anl)) ((apart A) . ,(pth top 'anr 'anr))))))))))))))))
+								`(((load A "item") . ,(fst high)) ((load A "top") . ,(fst top)) ((base Pv) . ,(pth top 'anr 'anl)) ((apart A) . ,(pth top 'anr 'anr))
+									(,back-key . (iand ,same (iand (Lsyl (blm_atBits ,(bkM-nat item) ,(le item item)) ,(pth top 'anr 'anl)) (Lsyl blm_baseBits ,(pth top 'anr 'anl)))))))))))))))))))
 		# an operand
 		(define (operand v) (cons (is-name v) (λ (p op) (list (cons (list 'below v) p) (cons (list 'fact (list 'ltu v names)) (snd p))))))
 		(define any-op

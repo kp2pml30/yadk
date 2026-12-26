@@ -13,7 +13,7 @@
 		(only (backend baseline proof objects) add-public conj part field-hyp set-binders)
 		(only (backend baseline proof told) wide)
 		(prefix (only (backend baseline proof tells) F) backend/baseline/proof/tells:))
-	(export F)
+	(export F with-stash)
 	(begin
 		(define F (unit "backend/baseline/proof/knows"))
 		(import-unit F backend/baseline/proof/tells:F)
