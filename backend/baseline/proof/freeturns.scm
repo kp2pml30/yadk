@@ -81,7 +81,7 @@
 						(if (memv k registers)
 							`(mpbird (Lsyl ,as anr) (La1i (!! ,(string->symbol (str name (number->string k))) ,@(take pool lap-used) hM hA hB hC hO hG hZ)))
 							(others k)))))))
-		(define F (add-any F "blr_lost" 'blr_lostAs lost-registers lost-text has-lost
+		(define F (add-any F "blr_lapLost" 'blr_lapLostAs lost-registers lost-text has-lost
 			(λ (k) `(sylc absurd (La1i obq_neFT) ,(tr `(opsSym ,(has-is k (called "blg_stays" k))) (on 'anl 'anr))))))
-		(define F (add-any F "blr_kept" 'blr_keptAs kept-registers kept-text (str "~ " has-lost) (λ (k) `(sylc absurd ,(on 'anl 'anr) ,(has-is k (called "blg_goes" k))))))
+		(define F (add-any F "blr_lapKept" 'blr_lapKeptAs kept-registers kept-text (str "~ " has-lost) (λ (k) `(sylc absurd ,(on 'anl 'anr) ,(has-is k (called "blg_goes" k))))))
 ))

@@ -172,7 +172,7 @@
 						,(region-far-word ord frame (turns-far ord "free-frame" args-region) args-region))))))
 					(cons 'h h) (cons 'b b))))
 		(define (get fs k) (cdr (assq k fs)))
-		# what `blr_lost` and `blr_kept` say of the entry, where FITS bounds the slots that stayed
+		# what `blr_lapLost` and `blr_lapKept` say of the entry, where FITS bounds the slots that stayed
 		(define (entry-pre fs fits)
 			(let ((h (get fs 'h)))
 				`(iand (iand ,(pth (get fs 'turn) 'anl 'anl) ,(get fs 'small-a)) (iand (iand (iand ,(h 'k-list) ,fits) (iand ,(snd (get fs 'names)) (Lsyl (!! blr_homesAt ,spare-name) (iand ,(h 'homes) ,(snd (get fs 'names))))))
@@ -215,7 +215,7 @@
 							(each-as (snoc-len fs) same same (goes-on fs hyps (set-of evicted) (set-of (h 'k-list)) (set-of (snoc-t fs)) `(Lsyl blr_natSet ,nat-j))))))
 				`(Lmpd
 					(iand (iand (iand ,((get fs 'ready) (get fs 'nat-steps)) (!! blr_lappedI ,w ,x ,next)) (iand (iand ,core ,(room-nat fs nat-j)) ,(get fs 'word))) (iand (iand ,more ,(left-nat fs nat-j)) ,(entry-pre fs fits)))
-					(Lsyl (!! blr_lost ,@lap-names ,@sets) (iand ,(fst (get fs 'home)) ,lost))))))
+					(Lsyl (!! blr_lapLost ,@lap-names ,@sets) (iand ,(fst (get fs 'home)) ,lost))))))
 		(define F (add-theorem F 'blr_freeKept (lap-binders) (str "(" given #") /\ ~ bl_has bl_lost " dr " = sx_True -> " ok-text)
 			(let* ((fs (facts 'anl)) (h (get fs 'h)) (b (get fs 'b)) (stays 'anr) (nat-l (h 'nat-l))
 					(kept-len (λ (fs stays) (tr `(Lsyl blg_lenC (Lsyl blr_keptStays (iand ,(get fs 'slot) ,stays))) `(Lsyl blg_lenCons (iand ,(fst (get fs 'slot)) (Lsyl bl_keptTy ,(snd (get fs 'slot))))))))
@@ -236,7 +236,7 @@
 				`(Lmpd
 					(iand (iand (iand ,((get fs 'ready) (get fs 'nat-steps)) (!! blr_lappedI ,w ,x ,next)) (iand (iand ,core ,room) ,(get fs 'word))) (iand (iand ,(h 'more) ,(left-nat fs nat-l))
 						(iand ,(entry-pre fs `(Lsyl blr_fitsBefore ,(fits-all fs stays))) ,strict)))
-					(Lsyl (!! blr_kept ,@lap-names ,@sets) (iand ,(fst (get fs 'home)) ,stays))))))
+					(Lsyl (!! blr_lapKept ,@lap-names ,@sets) (iand ,(fst (get fs 'home)) ,stays))))))
 		(define F (add-theorem F 'blr_freeLap `((,@lap-classes class) (b set) (bound ,@lap-names ,@more-names ,count-name set) ,@set-hyps) (str given " -> " (goal whole "K" "Ay" "Mm"))
 			(let* ((fs (facts 'Lid)) (h (get fs 'h)) (slot (get fs 'slot)) (nat-all `(sylc pAddNat ,(n lap-steps) ,(get fs 'nat-steps))) (kept-w `(Lsyl bl_keptTy ,(cons-t (fst slot) (snd slot))))
 					(lost (let* ((fs (facts 'anl)) (h (get fs 'h)) (slot (get fs 'slot)) (kept-is `(Lsyl blr_keptLost (iand ,slot anr))))
