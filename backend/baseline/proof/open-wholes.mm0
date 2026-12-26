@@ -26,7 +26,8 @@ theorem blz_bodyRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs L
 --| Both halves of `row-rest`, for a frame of `Ew` words, which are 0: it has `Cn` + 1 names, all of any type
 theorem blz_restRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo Ew X Is Y Un Rn P L R N Fn An Qn Cv Dv Vv Cn Bc Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Dn Ki Re: class)
   (b: set) (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hEw: $ xSet Ew $) (hX: $ xSet X $) (hIs: $ xSet Is $)
-  (hY: $ xSet Y $) (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hBc: $ xSet Bc $) (hHk: $ xSet Hk $) (hDn: $ xSet Dn $) (hRe: $ xSet Re $):
+  (hY: $ xSet Y $) (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hBc: $ xSet Bc $) (hHk: $ xSet Hk $) (hDn: $ xSet Dn $) (hRe: $ xSet Re $)
+  (hCn: $ xSet Cn $):
   $ (((sx_isNat Qn /\ sx_isNat Cn) /\
         ((pNat Ew /\ (paLT Ew (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) /\ (natv (nat_inc Cn)) = pAdd Ew (Tb1 u1))) /\ blr_zeros X)) /\
       (blz_loadTurns Rr /\ (pr M (pr Un (pr (blt_with (blt_put blc_op_rest Fn An (natv Qn) Cv Dv Vv) Ew X) Is)) e. Lo ->
@@ -48,7 +49,8 @@ theorem blz_restRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs L
 --| Both halves of `row-program`, for `Vn` constants, with the label `Mn` for the block behind the new `rt`
 theorem blz_programRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo Ew X Is Y Un Rn P L R N Fn An Qn Cv Dv Vn Mn Bc Sh Be Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Dk Dn Ef Bi Va Re: class)
   (b: set) {p: set} (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hEw: $ xSet Ew $) (hX: $ xSet X $) (hIs: $ xSet Is $)
-  (hY: $ xSet Y $) (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hBc: $ xSet Bc $) (hHk: $ xSet Hk $) (hDk: $ xSet Dk $) (hDn: $ xSet Dn $) (hRe: $ xSet Re $):
+  (hY: $ xSet Y $) (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hBc: $ xSet Bc $) (hHk: $ xSet Hk $) (hDk: $ xSet Dk $) (hDn: $ xSet Dn $) (hRe: $ xSet Re $)
+  (hVn: $ xSet Vn $) (hMn: $ xSet Mn $):
   $ ((sx_isNat Qn /\ (sx_isNat Vn /\ sx_isNat Mn)) /\ ((paLT (natv Vn) u8000000 /\ ~ paLT (natv Vn) (Tb0 (Tb1 u2))) /\
         (pr M (pr Un (pr (blt_with (blt_put blc_op_program Fn An (natv Qn) Cv Dv (natv Vn)) Ew X) Is)) e. Lo ->
           blr_splitsRun Lo M A Un (blr_programItems (natv Qn) (natv Vn) (natv Mn) Is) Bc Sh Be (natv Mn) (natv Vn)))) /\
@@ -67,7 +69,8 @@ def blr_entersAny (Lo M A Un Js Bc Sl: class) (.m .n .x: set): wff =
 --| Both halves of `row-enter`: what the loop knows stays, and with all `Ns` constants in `rt` it is safe to go to the entry's block `Qn`
 theorem blz_enterRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo Ew X Is Y Un Rn P L R N Fn An Qn Cv Dv Vv Bc Sl Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Bi Ns Uc Re: class) (b: set)
   {i v: set} (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hEw: $ xSet Ew $) (hX: $ xSet X $) (hIs: $ xSet Is $)
-  (hY: $ xSet Y $) (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hBc: $ xSet Bc $) (hHk: $ xSet Hk $) (hUc: $ xSet Uc $) (hRe: $ xSet Re $):
+  (hY: $ xSet Y $) (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hBc: $ xSet Bc $) (hHk: $ xSet Hk $) (hUc: $ xSet Uc $) (hRe: $ xSet Re $)
+  (hQn: $ xSet Qn $):
   $ ((sx_isNat Qn /\ A. i A. v (pr i v e. Li -> paLT i Ns)) /\ (pr M (pr Un (pr (blt_with (blt_put blc_op_enter Fn An (natv Qn) Cv Dv Vv) Ew X) Is)) e. Lo ->
         blr_entersAny Lo M A Un (blr_enterItems (natv Qn) Is) Bc Sl)) /\
       pr (pr Y (pr (blt_with (blt_put blc_op_enter Fn An (natv Qn) Cv Dv Vv) Ew X) Is)) (pr Y (blr_enterItems (natv Qn) Is)) e. Rr ->
