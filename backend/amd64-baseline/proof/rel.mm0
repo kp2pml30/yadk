@@ -52,10 +52,15 @@ def abl_atJump (N V L Ls G J P R K: class) {.a .b .c .s .w: set}: wff = $ E. a E
 --| SYSCALL for the exit
 def abl_atExit (G J R: class) {.c .w: set}: wff =
   $ E. c E. w ((J = linux_amd64_exit c /\ yb_at G c (yb_bv u40) w) /\ (x_reg R x_rax = x_exitNr /\ x_reg R x_rdi = w)) $;
+--| The op `O` is a call with the names `F`, `A` and `N` whose number is in rax, and the 4th argument, if it has one, is in r10
+def abl_callOf (G O R F A N: class) {.k .j .y: set}: wff = $
+  (O = linux_amd64_read F A N /\ x_reg R x_rax = mz \/ O = linux_amd64_write F A N /\ x_reg R x_rax = u1) \/
+  (O = linux_amd64_list F A N /\ x_reg R x_rax = linux_amd64_listNr \/
+    E. k E. j E. y (yb_at G j (yb_bv u40) y /\ ((O = linux_amd64_ask k F A N j /\ x_reg R x_rax = k) /\ x_reg R cpu_r10 = y))) $;
 --| SYSCALL for the op `O`
 def abl_asks (G O R: class) {.f .a .n .u .p .c: set}: wff = $
   E. f E. a E. n E. u E. p E. c (
-    (O = linux_amd64_read f a n /\ x_reg R x_rax = mz \/ O = linux_amd64_write f a n /\ x_reg R x_rax = u1) /\
+    abl_callOf G O R f a n /\
     (((yb_at G f (yb_bv u40) u /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\
       ((x_reg R x_rdi = u /\ x_reg R x_rsi = p) /\ (x_reg R x_rdx = c /\ x_word c)))) \/
   E. n E. c ((O = linux_amd64_mmap n /\ yb_at G n (yb_bv u40) c) /\ ((x_reg R x_rax = Tb1 u4 /\ elf_mmapAsk R) /\ x_reg R x_rsi = c)) $;

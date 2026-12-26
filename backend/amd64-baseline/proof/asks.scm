@@ -39,23 +39,47 @@
 		# -- What is asked
 
 		(define u40 "(yb_bv u40)")
-		(define (io f a n u p c)
-			(s "(O = linux_amd64_read " f " " a " " n #" /\ x_reg R x_rax = mz \/ O = linux_amd64_write " f " " a " " n #" /\ x_reg R x_rax = u1) /\ "
-				"(((yb_at G " f " " u40 " " u #" /\ yb_at G " a " " u40 " " p #") /\ yb_at G " n " " u40 " " c #") /\ ((x_reg R x_rdi = " u #" /\ x_reg R x_rsi = " p #") /\ (x_reg R x_rdx = " c #" /\ x_word " c ")))"))
+		(define (words f a n u p c)
+			(s "((yb_at G " f " " u40 " " u #" /\ yb_at G " a " " u40 " " p #") /\ yb_at G " n " " u40 " " c #") /\ "
+				"((x_reg R x_rdi = " u #" /\ x_reg R x_rsi = " p #") /\ (x_reg R x_rdx = " c #" /\ x_word " c "))"))
+		(define (io f a n u p c) (s "abl_callOf G O R " f " " a " " n #" /\ (" (words f a n u p c) ")"))
+		(define same-io #"((A = A2 /\ B = B2) /\ C = C2) /\ ((U = U2 /\ P = P2) /\ N = N2) -> ((")
 		(define (mmap n c) (s "(O = linux_amd64_mmap " n #" /\ yb_at G " n " " u40 " " c #") /\ ((x_reg R x_rax = Tb1 u4 /\ elf_mmapAsk R) /\ x_reg R x_rsi = " c ")"))
-		(theorem F abl_ioCg ((G O R A B C U P N A2 B2 C2 U2 P2 N2 class))
-			(s #"((A = A2 /\ B = B2) /\ C = C2) /\ ((U = U2 /\ P = P2) /\ N = N2) -> ((" (io "A" "B" "C" "U" "P" "N") ") <-> (" (io "A2" "B2" "C2" "U2" "P2" "N2") "))") '(:steps (by congr)))
+		(define (ask-arm k j y f a n) (s "yb_at G " j " " u40 " " y #" /\ ((O = linux_amd64_ask " k " " f " " a " " n " " j #" /\ x_reg R x_rax = " k #") /\ x_reg R cpu_r10 = " y ")"))
+		(define (call-of f a n)
+			(s "(O = linux_amd64_read " f " " a " " n #" /\ x_reg R x_rax = mz \/ O = linux_amd64_write " f " " a " " n #" /\ x_reg R x_rax = u1) \/ "
+				"(O = linux_amd64_list " f " " a " " n #" /\ x_reg R x_rax = linux_amd64_listNr \/ E. k E. j E. y (" (ask-arm "k" "j" "y" f a n) "))"))
+		(theorem F abl_callOfTo ((G O R F A N F2 A2 N2 class) (bound k j y set))
+			(s #"(F = F2 /\ A = A2) /\ N = N2 -> ((" (call-of "F" "A" "N") ") <-> (" (call-of "F2" "A2" "N2") "))") '(:steps (by congr)))
+		(theorem F abl_callOfCg ((G O R F A N F2 A2 N2 class) (bound k j y set)) #"(F = F2 /\ A = A2) /\ N = N2 -> (abl_callOf G O R F A N <-> abl_callOf G O R F2 A2 N2)"
+			'(bitrd (La1i (!! abj_callOfIs k j y)) (bitrd (!! abl_callOfTo k j y) (La1i (bicom (!! abj_callOfIs k j y))))))
+		(theorem F abl_askedCg ((G R A B C U P N A2 B2 C2 U2 P2 N2 class))
+			(s same-io (words "A" "B" "C" "U" "P" "N") ") <-> (" (words "A2" "B2" "C2" "U2" "P2" "N2") "))") '(:steps (by congr)))
+		(theorem F abl_ioCg ((G O R A B C U P N A2 B2 C2 U2 P2 N2 class) (bound k j y set))
+			(s same-io (io "A" "B" "C" "U" "P" "N") ") <-> (" (io "A2" "B2" "C2" "U2" "P2" "N2") "))")
+			'(aneqd (Lsyl (!! abl_callOfCg k j y) anl) abl_askedCg))
 		(theorem F abl_mmapCg ((G O R A B N M class)) (s #"A = B /\ N = M -> ((" (mmap "A" "N") ") <-> (" (mmap "B" "M") "))") '(:steps (by congr)))
 		(theorem F abl_asksIo ((G O R Y C Z class) (u p c set) (bound f a n x q d set)) (s "(" (io "(natv Y)" "(natv C)" "(natv Z)" "u" "p" "c") ") -> abl_asks G O R")
 			`(Lsyl (bi2i (!! abj_asksIs f a n x q d)) (orld
 				(!! xPut f sxd_natvSet (!! xPut a sxd_natvSet (!! xPut n sxd_natvSet (!! xPut x xSetS (!! xPut q xSetS (!! xPut d xSetS
-					(mpbird (Lsyl abl_ioCg (iand (iand (iand ,(at 6 1) ,(at 6 2)) ,(at 6 3)) (iand (iand ,(at 6 4) ,(at 6 5)) ,(at 6 6)))) ,(up 6)))))))))))
+					(mpbird (Lsyl (!! abl_ioCg k j y) (iand (iand (iand ,(at 6 1) ,(at 6 2)) ,(at 6 3)) (iand (iand ,(at 6 4) ,(at 6 5)) ,(at 6 6)))) ,(up 6)))))))))))
 		(define ats (s "((yb_at G (natv Y) " u40 #" u /\ yb_at G (natv C) " u40 #" p) /\ yb_at G (natv Z) " u40 " c)"))
 		(define (asks rax) (s ats #" /\ (((x_reg R x_rdi = u /\ x_reg R x_rsi = p) /\ (x_reg R x_rdx = c /\ x_word c)) /\ x_reg R x_rax = " rax ")"))
+		(define (call-is p) `(Lsyl (bi2i (!! abj_callOfIs k j y)) ,p))
 		(theorem F pub abl_asksRead ((G R Y C Z class) (u p c set) (bound f a n x q d set)) (s (asks "mz") " -> abl_asks G (linux_amd64_read (natv Y) (natv C) (natv Z)) R")
-			`(Lsyl (!! abl_asksIo f a n x q d) (iand (orld (iand ,same ,(pth 'anr 'anr))) (iand anl ,(pth 'anr 'anl)))))
+			`(Lsyl (!! abl_asksIo f a n x q d) (iand ,(call-is `(orld (orld (iand ,same ,(pth 'anr 'anr))))) (iand anl ,(pth 'anr 'anl)))))
 		(theorem F pub abl_asksWrite ((G R Y C Z class) (u p c set) (bound f a n x q d set)) (s (asks "u1") " -> abl_asks G (linux_amd64_write (natv Y) (natv C) (natv Z)) R")
-			`(Lsyl (!! abl_asksIo f a n x q d) (iand (orrd (iand ,same ,(pth 'anr 'anr))) (iand anl ,(pth 'anr 'anl)))))
+			`(Lsyl (!! abl_asksIo f a n x q d) (iand ,(call-is `(orld (orrd (iand ,same ,(pth 'anr 'anr))))) (iand anl ,(pth 'anr 'anl)))))
+		(theorem F pub abl_asksList ((G R Y C Z class) (u p c set) (bound f a n x q d set)) (s (asks "linux_amd64_listNr") " -> abl_asks G (linux_amd64_list (natv Y) (natv C) (natv Z)) R")
+			`(Lsyl (!! abl_asksIo f a n x q d) (iand ,(call-is `(orrd (orld (iand ,same ,(pth 'anr 'anr))))) (iand anl ,(pth 'anr 'anl)))))
+		(theorem F abl_askArmCg ((G O R F A N K J Y K2 J2 Y2 class))
+			(s #"(K = K2 /\ J = J2) /\ Y = Y2 -> ((" (ask-arm "K" "J" "Y" "F" "A" "N") ") <-> (" (ask-arm "K2" "J2" "Y2" "F" "A" "N") "))") '(:steps (by congr)))
+		(theorem F pub abl_asksAsk ((G R I Y C Z W class) (u p c t set) (bound f a n x q d set))
+			(s "(" (asks "natv I") #") /\ (yb_at G (natv W) " u40 #" t /\ x_reg R cpu_r10 = t) -> abl_asks G (linux_amd64_ask (natv I) (natv Y) (natv C) (natv Z) (natv W)) R")
+			`(Lsyl (!! abl_asksIo f a n x q d) (iand ,(call-is `(orrd (orrd (!! xPut k sxd_natvSet (!! xPut j sxd_natvSet (!! xPut y xSetS
+					(mpbird (Lsyl abl_askArmCg (iand (iand ,(at 3 1) ,(at 3 2)) ,(at 3 3)))
+						(iand (Lsyl ,(pth 'anr 'anl) ,(up 3)) (iand (iand ,same (Lsyl ,(pth 'anl 'anr 'anr) ,(up 3))) (Lsyl ,(pth 'anr 'anr) ,(up 3)))))))))))
+				(iand ,(pth 'anl 'anl) ,(pth 'anl 'anr 'anl)))))
 		(theorem F pub abl_asksMmap ((G R Y class) (c set) (bound f a n x q d set))
 			(s "yb_at G (natv Y) " u40 #" c /\ ((x_reg R x_rax = Tb1 u4 /\ elf_mmapAsk R) /\ x_reg R x_rsi = c) -> abl_asks G (linux_amd64_mmap (natv Y)) R")
 			`(Lsyl (bi2i (!! abj_asksIs f a x q d n)) (orrd (!! xPut x sxd_natvSet (!! xPut n xSetS

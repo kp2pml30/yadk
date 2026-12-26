@@ -48,6 +48,8 @@
 
 		(theorem F abj_opCg ((P L F H G M R S N E class)) #"F = H /\ R = S -> (yb_op P L F G M (pr (yb_bv u40) R) N E <-> yb_op P L H G M (pr (yb_bv u40) S) N E)" '(:steps (by congr)))
 		(theorem F abj_readCg ((M X A N R S K E class)) #"R = S -> (linux_amd64_readRel M X A N R K E <-> linux_amd64_readRel M X A N S K E)" '(:steps (by congr)))
+		(theorem F abj_listCg ((M X A N R S K E class)) #"R = S -> (linux_amd64_listRel M X A N R K E <-> linux_amd64_listRel M X A N S K E)" '(:steps (by congr)))
+		(theorem F abj_askCg ((M C X A N W R S E class)) #"R = S -> (linux_amd64_askRel M C X A N W R E <-> linux_amd64_askRel M C X A N W S E)" '(:steps (by congr)))
 		(theorem F abj_writeCg ((M X A N R S E class)) #"R = S -> (linux_amd64_writeRel M X A N R E <-> linux_amd64_writeRel M X A N S E)" '(:steps (by congr)))
 		(theorem F abj_mmapCg ((M N R S K class)) #"R = S -> (linux_amd64_mmapRel M N R K <-> linux_amd64_mmapRel M N S K)" '(:steps (by congr)))
 		(theorem F abj_op0Cg ((P L F G M V N E H class)) #"E = H -> (yb_op P L F G M V N E <-> yb_op P L F G M V N H)" '(:steps (by congr)))
@@ -56,6 +58,12 @@
 			(Lsyl ,thm (iand ,(pth 'anl 'anr 'anl) (mpbird (Lsyl ,rel anr) ,(pth 'anl 'anr 'anr)))))))
 		(theorem F abj_readOp ((P L F R class) (g m f a o u q l n e set) (hr #"xSet R"))
 			(s "F = linux_amd64_read f a o /\\ (" ats " /\\ linux_amd64_readRel m u q l R n e) -> yb_op P L F g m (pr (yb_bv u40) R) n e") (op-proof 'abp_opRead 'abj_readCg))
+		(theorem F abj_listOp ((P L F R class) (g m f a o u q l n e set) (hr #"xSet R"))
+			(s "F = linux_amd64_list f a o /\\ (" ats " /\\ linux_amd64_listRel m u q l R n e) -> yb_op P L F g m (pr (yb_bv u40) R) n e") (op-proof 'abp_opList 'abj_listCg))
+		(theorem F abj_askOp ((P L F R class) (g m h f a o v u q l t e set) (hr #"xSet R"))
+			(s "F = linux_amd64_ask h f a o v /\\ (" ats " /\\ (yb_at g v (yb_bv u40) t /\\ linux_amd64_askRel m h u q l t R e)) -> yb_op P L F g m (pr (yb_bv u40) R) m e")
+			`(!! opsUse z (La1i hr) (mpbird (Lsyl abj_opCg (iand ,(pth 'anl 'anl) (opsSym anr)))
+				(Lsyl abp_opAsk (iand ,(pth 'anl 'anr 'anl) (iand ,(pth 'anl 'anr 'anr 'anl) (mpbird (Lsyl abj_askCg anr) ,(pth 'anl 'anr 'anr 'anr))))))))
 		(theorem F abj_writeOp ((P L F R class) (g m f a o u q l e set) (hr #"xSet R"))
 			(s "F = linux_amd64_write f a o /\\ (" ats " /\\ linux_amd64_writeRel m u q l R e) -> yb_op P L F g m (pr (yb_bv u40) R) m e") (op-proof 'abp_opWrite 'abj_writeCg))
 		(theorem F abj_mmapOp ((P L F R class) (g m o l n e set) (hr #"xSet R"))
@@ -67,6 +75,8 @@
 		(theorem F abj_readWord ((M X A N R K E class)) #"linux_amd64_readRel M X A N R K E /\ x_word N -> x_word R"
 			`(Lmpd ,(pth 'anl 'anr) (!! opsElim v (!! opsElim d (exp (Lmpd ,(pth 'anr 'anr 'anr) (eord
 				(exp (Lsyl abj_countWord (iand (Lsyl anl anr) ,(pth (up 2) 'anr)))) (exp (Lsyl abp_mmErrWord (Lsyl anl anr))))))))))
+		(theorem F abj_listWord ((M X A N R K E class)) #"linux_amd64_listRel M X A N R K E /\ x_word N -> x_word R"
+			`(Lmpd anl (!! opsElim d (exp (Lsyl abj_readWord (iand (Lsyl anl anr) ,(pth 'anl 'anr)))))))
 		(theorem F abj_writeWord ((M X A N R E class)) #"linux_amd64_writeRel M X A N R E /\ x_word N -> x_word R"
 			`(Lmpd ,(pth 'anl 'anr 'anr) (eord (exp (Lsyl abj_countWord (iand anr ,(pth 'anl 'anr)))) (exp (Lsyl abp_mmErrWord anr)))))
 
@@ -85,6 +95,20 @@
 		(define (there-stmt op) (s "(abp_ybMap g /\\ " ats ") /\\ (F = " op " f a o /\\ b = yb_state m g (yb_let X F J)) -> mem_raw_readable m q l \\/ run_ub (yb_step P L) b"))
 		(theorem F abj_readThere ((P L F X J class) (b m g f a o u q l set) (hx #"xSet X") (hj #"xSet J")) (there-stmt "linux_amd64_read") (there-proof 'abp_scCellsR))
 		(theorem F abj_writeThere ((P L F X J class) (b m g f a o u q l set) (hx #"xSet X") (hj #"xSet J")) (there-stmt "linux_amd64_write") (there-proof 'abp_scCellsW))
+		(theorem F abj_listThere ((P L F X J class) (b m g f a o u q l set) (hx #"xSet X") (hj #"xSet J")) (there-stmt "linux_amd64_list") (there-proof 'abp_scCellsL))
+		(theorem F abj_askAs ((M C A B N K A2 B2 N2 K2 R E class))
+			#"(A = A2 /\ B = B2) /\ (N = N2 /\ K = K2) -> (linux_amd64_askRel M C A B N K R E <-> linux_amd64_askRel M C A2 B2 N2 K2 R E)" '(:steps (by congr)))
+		# the other calls have an outcome there
+		(theorem F abj_askThere ((P L F X J class) (b m g h f a o i u q l t set) (bound c e set) (hx #"xSet X") (hj #"xSet J"))
+			(s "(abp_ybMap g /\\ (" ats " /\\ yb_at g i (yb_bv u40) t)) /\\ (F = linux_amd64_ask h f a o i /\\ b = yb_state m g (yb_let X F J)) -> E. c E. e linux_amd64_askRel m h u q l t c e \\/ run_ub (yb_step P L) b")
+			(let* ((d (up 4)) (its (λ path (apply pth (append '(anr anl) path)))) (own (λ path (apply pth (append (list d 'anl 'anr) path))))
+					(eq (λ (new old) `(Lsyl ,one (iand ,(pth d 'anl 'anl) (iand ,new ,old))))))
+				`(abj_orStuck (Lsyl abj_someState ,(pth 'anr 'anr)) (imp (!! opsElim y (exp (!! opsUse x (La1i hx) (!! opsUse j (La1i hj)
+					(Lmpd (Lsyl (!! abp_scCellsA v w z k c e) (mpbid (Lsyl abj_posCg ,(tr (pth (up 3) 'anr 'anr)
+							`(Lsyl abj_letCg (iand (iand (opsSym anlr) ,(pth (up 3) 'anr 'anl)) (opsSym anr))))) ,(at 3 1)))
+						(!! opsElim v (!! opsElim w (!! opsElim z (!! opsElim k (!! eximd c (!! eximd e (exp (mpbid (Lsyl abj_askAs (iand
+							(iand ,(eq (its 'anl 'anl 'anl) (own 'anl 'anl 'anl)) ,(eq (its 'anl 'anl 'anr) (own 'anl 'anl 'anr)))
+							(iand ,(eq (its 'anl 'anr) (own 'anl 'anr)) ,(eq (its 'anr) (own 'anr))))) (Lsyl anr anr))))))))))))))))))
 
 		(theorem F abj_natIs ((G class) (bound a v t x set)) #"abp_ybNat G <-> A. a A. v (pr a v e. G -> E. t E. x (v = pr t x /\ pNat x))" 'biid)
 		(theorem F abj_natCg2 ((A V G class) (a v set) (bound t x set))
@@ -120,6 +144,22 @@
 			(io-proof 'abj_readThere 'abl_readHas 'abl_readStep 'abj_readOp 'abj_readWord '(s m2 n)))
 		(theorem F abj_write ((V B L Ls P E F class) (b e c p r k m g x j d i f a o u q l set) (bound w y set) (hf #"xSet F")) (io-stmt "linux_amd64_write" "u1")
 			(io-proof 'abj_writeThere 'abl_writeHas 'abl_writeStep 'abj_writeOp 'abj_writeWord '(s m2)))
+		(theorem F abj_list ((V B L Ls P E F class) (b e c p r k m g x j d i f a o u q l set) (bound w y set) (hf #"xSet F")) (io-stmt "linux_amd64_list" "linux_amd64_listNr")
+			(io-proof 'abj_listThere 'abl_listHas 'abl_listStep 'abj_listOp 'abj_listWord '(s m2 n)))
+		(theorem F abj_ask ((V B L Ls P E F class) (b e c p r k m g x j d i h f a o v u q l t set) (bound w y set) (hf #"xSet F"))
+			(s "((" known " /\\ " site ") /\\ b = yb_state m g (yb_let (natv x) F (sxd_term j))) /\\ ((F = linux_amd64_ask h f a o v /\\ x_reg r x_rax = h) /\\ ((" ats
+				" /\\ yb_at g v (yb_bv u40) t) /\\ (((x_reg r x_rdi = u /\\ x_reg r x_rsi = q) /\\ x_reg r x_rdx = l) /\\ x_reg r cpu_r10 = t))) -> " outcome)
+			(let* ((says (λ path (apply pth (append '(anr anr anr) path)))) (its-ats (pth 'anr 'anr 'anl))
+					(nat (λ (its) `(Lsyl (abj_natAt ,bv-set) (iand (Lsyl anr ,the-env) ,its))))
+					(ask `(iand (iand (Lsyl abj_askI (iand ,at-sys (iand ,(says 'anl 'anl) (iand ,(says 'anl 'anr) ,(pth 'anr 'anl 'anr))))) ,(says 'anr))
+						(iand ,(nat (pth its-ats 'anl 'anl 'anr)) ,(nat (pth its-ats 'anr)))))
+					(may `(iand (Lsyl ,ask anl) anr)) (old (λ (p) `(Lsyl ,p ,(up 3)))))
+				`(Lmpd (Lsyl (!! abj_askThere c2 e2 sxd_natvSet ,term-set) (iand (iand (Lsyl anl ,the-env) ,its-ats) (iand ,(pth 'anr 'anl 'anl) ,its-state)))
+					(orim1d (!! opsElim c2 (!! opsElim e2 (exp (iand
+						(Lsyl (!! abl_askHas w) ,may)
+						(exp (Lmpd (Lmpd anr (Lsyl (!! abl_askStep s m2) (Lsyl ,may anl))) (!! opsElim s (!! opsElim m2
+							(exp (Lsyl (!! abj_done y hf) (iand ,(old base+site) (iand ,(old its-state) (iand (iand (Lsyl anl anr) (Lsyl ask_relWord (Lsyl anr anr)))
+								(Lsyl (abj_askOp abl_regSet) (iand ,(old (pth 'anr 'anl 'anl)) (iand ,(old (pth its-ats 'anl)) (iand ,(old (pth its-ats 'anr)) (Lsyl anr anr))))))))))))))))))))))
 
 		# -- mmap, which the bottom always may do
 
@@ -137,9 +177,13 @@
 		# -- From a system call, as the relation has it
 
 		(theorem F abj_asksIs ((G O R class) (bound f a n u p c set)) (s "abl_asks G O R <-> E. f E. a E. n E. u E. p E. c ("
-				"(O = linux_amd64_read f a n /\\ x_reg R x_rax = mz \\/ O = linux_amd64_write f a n /\\ x_reg R x_rax = u1) /\\ "
+				"abl_callOf G O R f a n /\\ "
 				"(((yb_at G f (yb_bv u40) u /\\ yb_at G a (yb_bv u40) p) /\\ yb_at G n (yb_bv u40) c) /\\ ((x_reg R x_rdi = u /\\ x_reg R x_rsi = p) /\\ (x_reg R x_rdx = c /\\ x_word c)))) \\/ "
 				"E. n E. c ((O = linux_amd64_mmap n /\\ yb_at G n (yb_bv u40) c) /\\ ((x_reg R x_rax = Tb1 u4 /\\ elf_mmapAsk R) /\\ x_reg R x_rsi = c))") 'biid)
+		(theorem F abj_callOfIs ((G O R F A N class) (bound k j y set))
+			(s "abl_callOf G O R F A N <-> (O = linux_amd64_read F A N /\\ x_reg R x_rax = mz \\/ O = linux_amd64_write F A N /\\ x_reg R x_rax = u1) \\/ "
+				"(O = linux_amd64_list F A N /\\ x_reg R x_rax = linux_amd64_listNr \\/ "
+				"E. k E. j E. y (yb_at G j (yb_bv u40) y /\\ ((O = linux_amd64_ask k F A N j /\\ x_reg R x_rax = k) /\\ x_reg R cpu_r10 = y)))") 'biid)
 		(define mov "(bl_rr (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) d sx_Z sx_Nil)")
 		(theorem F abj_atCallIs ((V B Ls G J P R K class) (bound x f j s e d i set))
 			(s "abl_atCall V B Ls G J P R K <-> E. x E. f E. j E. s E. e E. d E. i (((J = yb_let (natv x) (sxd_op f) (sxd_term j) /\\ (sx_isNat x /\\ paLT (natv x) u1000)) /\\ "
@@ -151,9 +195,14 @@
 					# within the call's parts; each arm has 1 more hypothesis or 2
 					(all `(iand (iand ,(pth 'anl 'anl 'anl) (iand (iand (Lsyl anr (Lsyl anl ,own)) (Lsyl anr (Lsyl anr ,own))) (Lsyl anr anr)))
 						,(tr (pth 'anl 'anr) `(Lsyl abj_restCg (Lsyl anl (Lsyl anl ,own))))))
-					(io (λ (thm) `(exp (Lsyl (!! ,thm w y sxd_opSet) (iand (Lsyl ,all ,(up 2)) (iand anr ,(pth 'anl 'anr 'anr))))))))
+					(io (λ (thm) `(exp (Lsyl (!! ,thm w y sxd_opSet) (iand (Lsyl ,all ,(up 2)) (iand anr ,(pth 'anl 'anr 'anr)))))))
+					(regs (pth 'anl 'anr 'anr 'anr))
+					(ask `(exp (Lsyl (!! abj_ask w y sxd_opSet) (iand (Lsyl ,all ,(up 2)) (iand ,(pth 'anr 'anr 'anl)
+						(iand (iand ,(pth 'anl 'anr 'anr 'anl) ,(pth 'anr 'anl)) (iand (iand ,(pth regs 'anl) ,(pth regs 'anr 'anl)) ,(pth 'anr 'anr 'anr)))))))))
 				`(Lmpd (Lsyl (bi1i (!! abj_atCallIs x f z h v d i)) ,(pth 'anl 'anr)) ,(elims '(x f z h v d i) `(exp
 					(Lmpd (Lsyl (bi1i (!! abj_asksIs t a n u q l)) (Lsyl anl (Lsyl anr ,own))) (eord
-						,(elims '(t a n u q l) `(exp (Lmpd (Lsyl anl anr) (eord ,(io 'abj_read) ,(io 'abj_write)))))
+						,(elims '(t a n u q l) `(exp (Lmpd (Lsyl (bi1i (!! abj_callOfIs j2 k2 y2)) (Lsyl anl anr)) (eord
+							(eord ,(io 'abj_read) ,(io 'abj_write))
+							(eord ,(io 'abj_list) ,(elims '(j2 k2 y2) ask))))))
 						,(elims '(n l) `(exp (Lsyl (!! abj_mmap w y sxd_opSet) (iand (Lsyl ,all anl) anr)))))))))))
 ))

@@ -15,8 +15,9 @@
 		(import-unit F backend/amd64-baseline/proof/knownops:F)
 		(define (cat . xs) (string->symbol (string-concatenate xs)))
 
-		(def F abl_isCall ((F class)) wff #"(sx_head F = sym_bRead \/ sx_head F = sym_bWrite) \/ sx_head F = sym_bMmap")
-		(define heads '(("Read" (orl (orl sx_headNode))) ("Write" (orl (orr sx_headNode))) ("Mmap" (orr sx_headNode))))
+		(def F abl_isCall ((F class)) wff #"((sx_head F = sym_bRead \/ sx_head F = sym_bWrite) \/ sx_head F = sym_bMmap) \/ (sx_head F = sym_bAsk \/ sx_head F = sym_bList)")
+		(define heads '(("Read" (orl (orl (orl sx_headNode)))) ("Write" (orl (orl (orr sx_headNode)))) ("Mmap" (orl (orr sx_headNode)))
+			("Ask" (orr (orl sx_headNode))) ("List" (orr (orr sx_headNode)))))
 		# the op NAME is a system call, or #f
 		(define (call name) (let ((h (assoc name heads))) (and h (cadr h))))
 		# the inversion of the op NAME at STEP, from its TYPES

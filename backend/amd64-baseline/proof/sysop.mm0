@@ -11,6 +11,12 @@ def abl_ask (N V M P R K F B L C: class): wff = $ abl_atSys N V M P K /\ ((x_reg
 def abl_back (N V P R K D S K2 M2: class): wff =
   $ (D = elf_state (pAdd P u2) S K2 /\ elf_image K2 N = V) /\ (x_callEffect R S (x_reg S x_rax) /\ (abp_mem N K2 M2 /\ abp_cellsEq K K2)) $;
 --| Where the bottom may do the call the process has a step, and each one is an outcome of the call in the bottom's memory
+theorem abl_listHas (N V: class) (F B L n p r k: set) {w: set}: $ abl_ask N V n p r k F B L linux_amd64_listNr /\ (mem_raw_readable n B L /\ pNat B) ->
+  E. w pr (elf_state p r k) w e. elf_regStep N $;
+--| For the calls of `linux_amd64_askRel` it may if it has an outcome
+theorem abl_askHas (N V C W: class) (F B L n p r k v h: set) {w: set}:
+  $ ((abl_ask N V n p r k F B L C /\ x_reg r cpu_r10 = W) /\ (pNat B /\ pNat W)) /\ linux_amd64_askRel n C F B L W v h ->
+    E. w pr (elf_state p r k) w e. elf_regStep N $;
 theorem abl_readHas (N V: class) (F B L n p r k: set) {w: set}: $ abl_ask N V n p r k F B L mz /\ (mem_raw_readable n B L /\ pNat B) ->
   E. w pr (elf_state p r k) w e. elf_regStep N $;
 theorem abl_writeHas (N V: class) (F B L n p r k: set) {w: set}: $ abl_ask N V n p r k F B L u1 /\ (mem_raw_readable n B L /\ pNat B) ->
@@ -18,9 +24,16 @@ theorem abl_writeHas (N V: class) (F B L n p r k: set) {w: set}: $ abl_ask N V n
 theorem abl_readStep (N V: class) (F B L n p r k e c: set) {s m n2: set}: $ abl_ask N V n p r k F B L mz /\ (mem_raw_readable n B L /\ pNat B) ->
   pr (elf_state p r k) (pr e c) e. elf_regStep N ->
   E. s E. m E. n2 (abl_back N V p r k c s m n2 /\ linux_amd64_readRel n F B L (x_reg s x_rax) n2 e) $;
+theorem abl_listStep (N V: class) (F B L n p r k e c: set) {s m n2: set}:
+  $ abl_ask N V n p r k F B L linux_amd64_listNr /\ (mem_raw_readable n B L /\ pNat B) -> pr (elf_state p r k) (pr e c) e. elf_regStep N ->
+    E. s E. m E. n2 (abl_back N V p r k c s m n2 /\ linux_amd64_listRel n F B L (x_reg s x_rax) n2 e) $;
 theorem abl_writeStep (N V: class) (F B L n p r k e c: set) {s m: set}: $ abl_ask N V n p r k F B L u1 /\ (mem_raw_readable n B L /\ pNat B) ->
   pr (elf_state p r k) (pr e c) e. elf_regStep N ->
   E. s E. m (abl_back N V p r k c s m n /\ linux_amd64_writeRel n F B L (x_reg s x_rax) e) $;
+theorem abl_askStep (N V C W: class) (F B L n p r k v h e c: set) {s m: set}:
+  $ ((abl_ask N V n p r k F B L C /\ x_reg r cpu_r10 = W) /\ (pNat B /\ pNat W)) /\ linux_amd64_askRel n C F B L W v h ->
+    pr (elf_state p r k) (pr e c) e. elf_regStep N ->
+    E. s E. m (abl_back N V p r k c s m n /\ linux_amd64_askRel n C F B L W (x_reg s x_rax) e) $;
 theorem abl_mmapHas (N V M: class) (p r k: set) {w: set}: $ abl_atSys N V M p k /\ (x_reg r x_rax = Tb1 u4 /\ elf_mmapAsk r) ->
   E. w pr (elf_state p r k) w e. elf_regStep N $;
 theorem abl_mmapStep (N V L: class) (n p r k e c: set) {s m n2: set}:
