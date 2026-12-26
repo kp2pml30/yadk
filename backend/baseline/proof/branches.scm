@@ -173,7 +173,7 @@
 		# --The spans of the 2 starts among the others
 		(define (less-all ps) (foldr (λ (p r) (if r `(Lsyl blm_lessAnd (iand ,p ,r)) p)) #false ps))
 		(define blocks '("arena" B))
-		(define walked '(("next" "rank") ("top" "blocks") ("body" "last-block") ("open" "opens-end") (B C)))
+		(define walked '(("item" "rank") ("top" "blocks") ("body" "last-block") ("open" "opens-end") (B C)))
 		(define struct '(("stop" "arena")))
 		# all that a row of rank 0 may write, as WRAP puts the spans of `blt_writes` in what is wanted
 		(define (writes-less p wrap)

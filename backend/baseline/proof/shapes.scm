@@ -197,7 +197,7 @@
 					(Lsyl blm_farAnd (iand (Lsyl blm_farSpan (iand (iand (iand ,(start order) ,b) ,frame) (orld (Lsyl ordIrrefl ,b))))
 						(Lsyl blm_farSpan (iand (iand (iand ,z ,(ends order)) ,frame) (orrd (Lsyl ordIrrefl ,z))))))
 					(iand ,q (Lsyl blm_underEnds (iand (iand (iand ,q (sylc pAddNat ,q (La1i ,(bkM-nat 8)))) ,frame) ,(on 'anl 'anr 'anr))))))))))))
-		(define walked (append writes '(("next" "rank") ("top" "blocks") ("body" "last-block") ("open" "opens-end") (B C))))
+		(define walked (append writes '(("item" "rank") ("top" "blocks") ("body" "last-block") ("open" "opens-end") (B C))))
 		(def F blr_walks ((A B C S class)) class (str "blm_and (blt_writes A B C S) " (region-text (drop walked (length writes)))))
 		(theorem F pub blr_pushesWalks ((A B C O S class)) "bls_order A B C O S -> blm_less (blr_pushes A) (blr_walks A B C S)"
 			(named `(Lsyl blm_lessSpan (Lsyl blm_underRight ,(region-under 'Lid '("top" "blocks") (drop walked (length writes)))))))
