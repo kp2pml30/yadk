@@ -1,0 +1,80 @@
+import "joins.mm0";
+import "keeps.mm0";
+import "fresh-lifts.mm0";
+import "openwords.mm0";
+import "body-row.mm0";
+import "rest-row.mm0";
+import "program-row.mm0";
+import "enter-row.mm0";
+import "programmed.mm0";
+--| Both halves of `row-body`, for all that the loop knows: it knows 2 names from then on, and the items of the row are the block `Qn`, which does what is behind them.
+--| Here and with the next 2 rows nothing is said of the record: a record that starts a block is what its items are by `blz_tellsLift`, but only for the last body
+theorem blz_bodyRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo Ew X Is Y Un Rn P L R N Fn An Qn Cv Dv Vv Bc Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Dn Ki Re: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hEw: $ xSet Ew $) (hX: $ xSet X $) (hIs: $ xSet Is $)
+  (hY: $ xSet Y $) (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hBc: $ xSet Bc $) (hHk: $ xSet Hk $) (hDn: $ xSet Dn $) (hRe: $ xSet Re $):
+  $ (sx_isNat Qn /\ (pr M (pr Un (pr (blt_with (blt_put blc_op_body Fn An (natv Qn) Cv Dv Vv) Ew X) Is)) e. Lo ->
+        blr_namesOn Lo M A Un (pr (blt_with (blt_put blc_any_block mz mz (natv Qn) mz mz mz) (Tb1 u1) (blr_anyTypes (Tb1 u1)))
+          (pr (blt_with (blt_put blc_any_to_any mz u4 u1 mz mz mz) mz mz) Is)) u2 (blr_anyTypes (ms (ms u2))) Bc)) /\
+      pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Qn) mz mz mz) (Tb1 u1) (blr_anyTypes (Tb1 u1)))) Dn e. En ->
+    blz_named (sx_B0 (sx_B1 sx_Z)) (s_lz_anys (sx_B0 (sx_B1 sx_Z))) (blr_anyTypes (ms (ms u2))) /\
+      (blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_later A) Lo (blt_put blc_op_body Fn An (natv Qn) Cv Dv Vv) Ew X Is
+          Y Un (pr (blt_with (blt_put blc_any_block mz mz (natv Qn) mz mz mz) (Tb1 u1) (blr_anyTypes (Tb1 u1))) (pr (blt_with (blt_put blc_any_to_any mz u4 u1 mz mz mz) mz mz) Is))
+          (yb_set Y blr_lispKey (pr u2 (blr_anyTypes (ms (ms u2))))) Rn (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u2))))) mz bln_row_body P L R N b /\
+        (blz_does Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Dn u2 (yod_ty (s_lz_anys (sx_B0 (sx_B1 sx_Z)))) Is Ki Re ->
+          blz_tells Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk (pr (blt_with (blt_put blc_any_block mz mz (natv Qn) mz mz mz) (Tb1 u1) (blr_anyTypes (Tb1 u1)))
+            (pr (blt_with (blt_put blc_any_to_any mz u4 u1 mz mz mz) mz mz) Is)) Re (blz_hasCode Qn) (blz_bodyRuns Ui Ii Ti Yi Ci Li Qn Ki))) $;
+--| Both halves of `row-rest`, for a frame of `Ew` words, which are 0: it has `Cn` + 1 names, all of any type
+theorem blz_restRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo Ew X Is Y Un Rn P L R N Fn An Qn Cv Dv Vv Cn Bc Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Dn Ki Re: class)
+  (b: set) (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hEw: $ xSet Ew $) (hX: $ xSet X $) (hIs: $ xSet Is $)
+  (hY: $ xSet Y $) (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hBc: $ xSet Bc $) (hHk: $ xSet Hk $) (hDn: $ xSet Dn $) (hRe: $ xSet Re $)
+  (hCn: $ xSet Cn $):
+  $ (((sx_isNat Qn /\ sx_isNat Cn) /\
+        ((pNat Ew /\ (paLT Ew (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) /\ (natv (nat_inc Cn)) = pAdd Ew (Tb1 u1))) /\ blr_zeros X)) /\
+      (blz_loadTurns Rr /\ (pr M (pr Un (pr (blt_with (blt_put blc_op_rest Fn An (natv Qn) Cv Dv Vv) Ew X) Is)) e. Lo ->
+        blr_namesOn Lo M A Un (pr (blt_with (blt_put blc_any_block mz mz (natv Qn) mz mz mz) (Tb1 u1) (blr_anyTypes (Tb1 u1)))
+          (pr (blt_with (blt_put blc_op_load_names mz mz mz mz (pAdd (Tb1 u1) (natv (nat_inc Cn))) u1) (natv Cn) (blr_namesFrom (natv Cn) mz)) Is))
+          (natv (nat_inc Cn)) (blr_anyTypes (ms (ms (natv (nat_inc Cn))))) Bc))) /\
+      pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Qn) mz mz mz) (Tb1 u1) (blr_anyTypes (Tb1 u1)))) Dn e. En ->
+    blz_named (nat_inc Cn) (s_lz_anys (nat_inc Cn)) (blr_anyTypes (ms (ms (natv (nat_inc Cn))))) /\
+      (blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_later A) Lo (blt_put blc_op_rest Fn An (natv Qn) Cv Dv Vv) Ew X Is
+          Y Un (pr (blt_with (blt_put blc_any_block mz mz (natv Qn) mz mz mz) (Tb1 u1) (blr_anyTypes (Tb1 u1)))
+            (pr (blt_with (blt_put blc_op_load_names mz mz mz mz (pAdd (Tb1 u1) (natv (nat_inc Cn))) u1) (natv Cn) (blr_namesFrom (natv Cn) mz)) Is))
+          (yb_set Y blr_lispKey (pr (natv (nat_inc Cn)) (blr_anyTypes (ms (ms (natv (nat_inc Cn))))))) Rn
+          (pAdd (Tb0 (Tb1 u2)) (pAdd (pMul (Tb1 (Tb0 (Tb0 (Tb1 u2)))) Ew) (pAdd (Tb1 (Tb1 (Tb1 u1))) (pAdd (pMul u10 (natv (nat_inc Cn))) (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))))
+          mz bln_row_rest P L R N b /\
+        (blz_does Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Dn (natv (nat_inc Cn)) (yod_ty (s_lz_anys (nat_inc Cn))) Is Ki Re ->
+          blz_tells Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk (pr (blt_with (blt_put blc_any_block mz mz (natv Qn) mz mz mz) (Tb1 u1) (blr_anyTypes (Tb1 u1)))
+            (pr (blt_with (blt_put blc_op_load_names mz mz mz mz (pAdd (Tb1 u1) (natv (nat_inc Cn))) u1) (natv Cn) (blr_namesFrom (natv Cn) mz)) Is))
+            Re (blz_hasCode Qn) (blz_restRuns Ui Ii Ti Yi Ci Li Qn Cn Ki))) $;
+--| Both halves of `row-program`, for `Vn` constants, with the label `Mn` for the block behind the new `rt`
+theorem blz_programRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo Ew X Is Y Un Rn P L R N Fn An Qn Cv Dv Vn Mn Bc Sh Be Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Dk Dn Ef Bi Va Re: class)
+  (b: set) {p: set} (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hEw: $ xSet Ew $) (hX: $ xSet X $) (hIs: $ xSet Is $)
+  (hY: $ xSet Y $) (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hBc: $ xSet Bc $) (hHk: $ xSet Hk $) (hDk: $ xSet Dk $) (hDn: $ xSet Dn $) (hRe: $ xSet Re $)
+  (hVn: $ xSet Vn $) (hMn: $ xSet Mn $):
+  $ ((sx_isNat Qn /\ (sx_isNat Vn /\ sx_isNat Mn)) /\ ((paLT (natv Vn) u8000000 /\ ~ paLT (natv Vn) (Tb0 (Tb1 u2))) /\
+        (pr M (pr Un (pr (blt_with (blt_put blc_op_program Fn An (natv Qn) Cv Dv (natv Vn)) Ew X) Is)) e. Lo ->
+          blr_splitsRun Lo M A Un (blr_programItems (natv Qn) (natv Vn) (natv Mn) Is) Bc Sh Be (natv Mn) (natv Vn)))) /\
+      (pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Qn) mz mz mz) u1 (blr_lispTyped mz mz u40))) Dk e. En /\
+        pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) u2 (blr_lispTyped (blr_lispTyped mz mz blc_any_type) u1 u40))) Dn e. En) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_later A) Lo (blt_put blc_op_program Fn An (natv Qn) Cv Dv (natv Vn)) Ew X Is
+        Y Un (blr_programItems (natv Qn) (natv Vn) (natv Mn) Is) (yb_set Y blr_lispKey (pr mz (blr_anyTypes (ms (ms mz))))) Rn (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u8))))) mz bln_row_program P L R N b /\
+      ((blz_sets Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Dn (natv Vn) Ef Bi mz Is Re /\ A. p p e. Va) ->
+        blz_tells Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk (blr_programItems (natv Qn) (natv Vn) (natv Mn) Is) Re Va (blz_programRuns Ui Ii Ti Yi Ci Li Ef Bi Qn Vn Mn)) $;
+--| What `Lo` has to give to `row-enter` whatever the names are: all `Sl` constants are there, and the items `Js` are right at the stage of the bodies, with the same names
+def blr_entersAny (Lo M A Un Js Bc Sl: class) (.m .n .x: set): wff =
+  $ (mem_raw_loadRel M (pAdd A blf_block_count) u8 Bc /\ (mem_raw_loadRel M (pAdd A blf_slot) u8 Sl /\ mem_raw_loadRel M (pAdd A blf_slots) u8 Sl)) /\
+    A. m ((blm_same (blr_recording A) M m /\ (mem_raw_loadRel m (pAdd A blf_block_count) u8 Bc /\
+      ((mem_raw_loadRel m (pAdd A blf_stage) u8 u2 /\ (mem_raw_loadRel m (pAdd A blf_slot) u8 Sl /\ mem_raw_loadRel m (pAdd A blf_slots) u8 Sl)) /\
+        E. n E. x (blr_lispBook M A n x /\ blr_lispBook m A n x)))) -> pr m (pr Un Js) e. Lo) $;
+--| Both halves of `row-enter`: what the loop knows stays, and with all `Ns` constants in `rt` it is safe to go to the entry's block `Qn`
+theorem blz_enterRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo Ew X Is Y Un Rn P L R N Fn An Qn Cv Dv Vv Bc Sl Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Bi Ns Uc Re: class) (b: set)
+  {i v: set} (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hEw: $ xSet Ew $) (hX: $ xSet X $) (hIs: $ xSet Is $)
+  (hY: $ xSet Y $) (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hBc: $ xSet Bc $) (hHk: $ xSet Hk $) (hUc: $ xSet Uc $) (hRe: $ xSet Re $)
+  (hQn: $ xSet Qn $):
+  $ ((sx_isNat Qn /\ A. i A. v (pr i v e. Li -> paLT i Ns)) /\ (pr M (pr Un (pr (blt_with (blt_put blc_op_enter Fn An (natv Qn) Cv Dv Vv) Ew X) Is)) e. Lo ->
+        blr_entersAny Lo M A Un (blr_enterItems (natv Qn) Is) Bc Sl)) /\
+      pr (pr Y (pr (blt_with (blt_put blc_op_enter Fn An (natv Qn) Cv Dv Vv) Ew X) Is)) (pr Y (blr_enterItems (natv Qn) Is)) e. Rr ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_later A) Lo (blt_put blc_op_enter Fn An (natv Qn) Cv Dv Vv) Ew X Is
+        Y Un (blr_enterItems (natv Qn) Is) Y Rn (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2))))) mz bln_row_enter P L R N b /\
+      (blz_shows Rr En (blz_is u1 Hk Is Uc Re) ->
+        blz_sets Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Y Ns (natv Qn) Bi Ns (pr (blt_with (blt_put blc_op_enter Fn An (natv Qn) Cv Dv Vv) Ew X) Is) Re) $;

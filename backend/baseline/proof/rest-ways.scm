@@ -106,7 +106,7 @@
 					(far `(Lsyl blm_farSpan (iand (iand ,own (iand ,(at "types") ,nat-t)) (orrd (Lsyl blr_headPlus ,nat-t)))))
 					(now-held `(iand (Lsyl blm_sameThen (iand ,(up same-w) (Lsyl blm_sameLess (iand ,(up in-types) anrl))))
 						(mpbid (Lsyl blr_anyCountC ,(up `(mEqTrd (Lsyl blr_anyNextTwo ,nat-i) (opsSym (Lsyl Taddeq2 ,j-is)))))
-							(Lsyl (!! blr_anyWordsMore v x m z) (iand (iand (iand ,(up ordered) ,(up (pth ready 'anr 'anl 'anr))) ,(up k-fits))
+							(Lsyl (!! blr_anyWordsMore v x j z) (iand (iand (iand ,(up ordered) ,(up (pth ready 'anr 'anl 'anr))) ,(up k-fits))
 								(iand (Lmpd ,(up words) (Lsyl blt_words_keep (iand anrl ,(up far)))) anrr)))))))
 				(named `(Lsyl (!! blr_any_turn_in m xSetS) (iand ,ready-w (iand
 					(!! iald m (exp (Lmpd ,now-held (Lsyl (!! eal m) (Lsyl (!! blr_anyGoesAll m) ,(up 'anr))))))

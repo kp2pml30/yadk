@@ -1,0 +1,41 @@
+# A row that sets the names back at the start of a body is one for all that is known, whatever that is: at the start the loop doesn't know which names the last body left
+(define-library (backend baseline proof fresh-lifts)
+	(import (owl toplevel)
+		(core file)
+		(only (core form) def-text)
+		(backend object proof tac)
+		(only (backend baseline proof walk) add-theorem)
+		(only (backend baseline proof objects) add-public)
+		(only (backend baseline proof ranks) row-classes lift-text before-text after-text goes without)
+		(prefix (only (backend baseline proof ranks) F) backend/baseline/proof/ranks:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/fresh-lifts"))
+		(import-unit F backend/baseline/proof/ranks:F)
+		(define str string-append)
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define (lows x) (str "(pr mz blc_any_type e. " x #" /\ pr u1 blc_any_type e. " x ")"))
+		(define (room n) (str "~ paLT blc_names (ms (ms " n "))"))
+		(define classes (append (without '(Ev Eh Y Yn) row-classes) '(Nx Tx)))
+		(define ranked "(blr_lispRanked A)")
+		(define after "(pr Nx Tx)")
+		(define later "(yb_set Y blr_lispKey (pr Nx Tx))")
+		(define each-text (str #"A. n A. x ((blr_lispBook M A n x /\ (" (room "n") #" /\ " (lows "x") ")) -> " (lift-text "(blr_lispNames A)" "(blr_lispFresh A)" "(pr n x)" after) ")"))
+		(define each (str "blr_freshEach" (foldr (λ (c r) (str " " (symbol->string c) r)) " b" classes)))
+		(define F
+			(put F 'decls (cons (list 'def 'blr_freshEach 'pub (def-text 'blr_freshEach `((,@classes class) (b set) (dummy n x set)) 'wff each-text) #false) (get F 'decls '()))))
+		(define F (add-theorem F 'blr_freshEachAll `((,@classes class) (b set) (bound n x set)) (str each " -> " each-text) (named 'Lid)))
+		(define F (add-public F 'blr_freshEachOf `((,@classes class) (b set) (bound n x set)) (str each-text " -> " each) (named 'Lid)))
+
+		# in the context (((for all names /\ the row's own) /\ (what was known /\ it goes on)) /\ the names)
+		(define F
+			(add-public F 'blr_liftBegins `((,@classes Y class) (b set) (hM "xSet M") (hY "xSet Y") (hNx "xSet Nx") (hTx "xSet Tx"))
+				(str each #" /\ (" (room "Nx") #" /\ " (lows "Tx") ") -> " (lift-text ranked "(blr_later A)" "Y" later))
+				(let ((own-lift `(Lmpd ,(on 'anr 'anr) (Lsyl (!! eal x) (Lsyl (!! eal n) (Lsyl (!! blr_freshEachAll n x) ,(on 'anl 'anl 'anl)))))))
+					(named `(Lsyl blr_liftIn (exp (Lmpd
+						(Lsyl (Lsyl anr (!! blr_rankOut n x hM hY)) ,(on 'anr 'anl 'anr 'anl 'anr 'anl))
+						(!! opsElim n (!! opsElim x (exp (Lsyl blr_liftOut (iand
+							(Lmpd ,own-lift (Lsyl (blr_liftFresh hM hY xSetS xSetS hNx hTx)
+								(iand ,(on 'anr 'anl) (iand (a1d ,(on 'anl 'anl 'anr 'anl)) (a1d ,(on 'anl 'anl 'anr 'anr))))))
+							,(on 'anl 'anr)))))))))))))
+	))

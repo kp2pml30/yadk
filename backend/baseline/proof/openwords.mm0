@@ -1,0 +1,14 @@
+import "anys.mm0";
+import "endings.mm0";
+import "../../../frontend/lisp/lower/proof/shapes.mm0";
+--| The names of a body, all of any type, as the rows write them
+theorem blz_anyNamed (M: class): $ sx_isNat M -> blz_named M (s_lz_anys M) (blr_anyTypes (ms (ms (natv M)))) $;
+--| What the block of a body gets
+theorem blz_codeKinds: $ T. -> blz_kinds s_lz_code (Tb1 u1) (blr_anyTypes (Tb1 u1)) $;
+--| What the 1st block of the program gets, and the block behind `rt`
+theorem blz_startKinds: $ T. -> blz_kinds (sx_Cons (sx_oBv (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) sx_Nil) u1 (blr_lispTyped mz mz u40) $;
+theorem blz_rtKinds: $ T. -> blz_kinds (sx_Cons sx_oAny (sx_Cons (sx_oBv (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) sx_Nil)) u2
+  (blr_lispTyped (blr_lispTyped mz mz blc_any_type) u1 u40) $;
+--| The names that `rt` hands to that block, and those that the entry gets
+theorem blz_rtNames: $ T. -> blz_names u1 (blr_namesFrom u1 u1) (sx_Cons (sx_B1 sx_Z) sx_Nil) $;
+theorem blz_enterNames: $ T. -> blz_names u2 (blr_lispTyped (blr_lispTyped mz mz u2) u1 (Tb1 u1)) (sx_Cons (sx_B0 (sx_B1 sx_Z)) (sx_Cons (sx_B1 (sx_B1 sx_Z)) sx_Nil)) $;
