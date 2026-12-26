@@ -146,7 +146,7 @@
 			(undoes (let ((r (undone had `(Lsyl (bi1i (blr_laterIs ,@S3)) ,grew)))) `(iand ,(fst r) (Lsyl (bi2i (blr_laterIs ,@S3)) ,(snd r)))))))
 		(define F (add-public F 'blr_lispUndoes '((A B C O S Nb Lo Cr class)) (str order #" /\ blr_loArms A B C S Nb Lo Cr -> blr_undoes A B C S Nb (blr_lispRanked A) (blr_lispGrows A) Lo Cr")
 			(undoes (let* ((was `(Lsyl (!! blr_rankOut u z xSetS xSetS) ,had)) (row `(Lsyl (blr_lispGrowsOut ,@S3) ,grew)) (r (undone (fst was) (fst row))) (lift (λ (p) `(Lsyl ,p anl)))
-					(book `(Lsyl (!! blr_undoBook u z n2 x2 y2 i j k w v) (iand (iand ,(lift arms) anrr) (iand ,(lift (snd row)) ,(lift again))))))
+					(book `(Lsyl (!! blr_undoBook u z n2 x2 y2 i j k w v) (iand (iand ,(lift arms) (iand ,(on 'anr 'anr 'anl) ,(on 'anr 'anr 'anr 'anl))) (iand ,(lift (snd row)) ,(lift again))))))
 				`(Lmpd ,(snd was) (!! opsElim u (!! opsElim z (exp (iand
 					(Lsyl (blr_rankIn xSetS xSetS xSetS xSetS) (iand ,(lift (fst r)) (iand anrl (iand ,(fst book) ,(on 'anr 'anr 'anr)))))
 					(Lsyl (blr_lispGrowsIn ,@S3) (iand ,(lift (snd r)) ,(snd book))))))))))))

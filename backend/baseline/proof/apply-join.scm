@@ -62,24 +62,24 @@
 		(define whole (str "(blt_with " item " Wc X)"))
 		(define op (offset "blc_op-apply"))
 		(define known (str "(pr " n " Xt)"))
-		(define d (str "(pr u1 " known ")"))
-		(define d-set (pS (num 1) 'sxd_natvSet 'hXt))
+		(define made (str "(yb_set Y blr_lispKey " known ")"))
+		(define made-set '(blz_madeSet hY sxd_natvSet hXt))
 
 		# the words of the item are `Wc`, the blocks behind it `Uc`
 		(define lift-classes '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo X Is Y Un Rn P L R N Fn An Nn Mn Bn Cn Ln Sn Dv Wc Yn Xt Bc Sh Be))
-		(define mean-classes '(Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Uc Re))
+		(define mean-classes '(Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Dn Uc Re))
 		# each half has only the classes that it names
 		(define only-means '(Ui Ii Ti Ai Oi Wi Yi Ci Li Uc Re))
 		(define only-lifts '(J V Vf B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Rn P L R N))
 		(define shared '(X Is Y Fn An Nn Mn Bn Cn Ln Sn Dv Wc Yn Xt Hk))
 		(define lift-sets (sets-of (append '(M A B C O G Z) shared)))
-		(define mean-sets (sets-of (append '(M A) (append shared '(Uc Re)))))
-		(define all-sets (sets-of (append '(M A B C O G Z) (append shared '(Uc Re)))))
+		(define mean-sets (sets-of (append '(M A) (append shared '(Dn Uc Re)))))
+		(define all-sets (sets-of (append '(M A B C O G Z) (append shared '(Dn Uc Re)))))
 		(define lift
-			(str "blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_lispGrows A) Lo " item " Wc X Is Y Un " items " (yb_set Y blr_lispKey " known
-				") Rn (pAdd " (number-text 53) " (pAdd (pAdd (pMul " (number-text 40) " " v ") (pAdd " (number-text 13) " (pMul " (number-text 44) " " n "))) " (number-text 314) ")) mz bln_row_apply P L R N b"))
+			(str "blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_lispGrows A) Lo " item " Wc X Is Y Un " items " " made
+				" Rn (pAdd " (number-text 53) " (pAdd (pAdd (pMul " (number-text 40) " " v ") (pAdd " (number-text 13) " (pMul " (number-text 44) " " n "))) " (number-text 314) ")) mz bln_row_apply P L R N b"))
 		(define behind "blz_shows Rr En (blz_is u1 Hk Is Uc Re)")
-		(define (does r) (str "blz_does Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk " d " " n " (yod_ty Sn) " r " (ll_apply " b " (lpd_list Ln) " c ") Re"))
+		(define (does r) (str "blz_does Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Y " n " (yod_ty Sn) " r " (ll_apply " b " (lpd_list Ln) " c ") Re"))
 		(define means (str behind " -> " (does (str "(pr " whole " Is)"))))
 		(define nums
 			(str #"((sx_isNat Mn /\ ((sx_isNat Bn /\ sx_isNat Cn) /\ sx_isList sxt_Nat Ln)) /\ (((paLT " b " " n #" /\ paLT " c " " n #") /\ (paLT " v " " (number-text many) #" /\ (paLT mz " n #" /\ paLT " n " " few
@@ -87,7 +87,7 @@
 		(define given
 			(str #"((blz_named Nn Sn Xt /\ " nums #") /\ (pr blr_lispKey " known #" e. Y /\ ((blr_saves X " v " " n #" /\ blr_keeps Yn " v #" X) /\ (pr M (pr Un (pr " whole " Is)) e. Lo -> "
 				"blr_splitsOff Lo M A Un " items " " n #" Xt Bc Sh Be (natv Mn))))) /\ ((blz_fillTurns Rr /\ blz_slots " v #" Yn Ln) /\ "
-				"(pr (pr " d " (pr " whole " Is)) (pr " d " " items #") e. Rr /\ pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) " after " Xt)) " d " e. En))"))
+				"(pr (pr Y (pr " whole " Is)) (pr " made " " items #") e. Rr /\ pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) " after " Xt)) Dn e. En))"))
 		(define (named-at k . steps) (apply from (append (list k 'anl 'anl 'anl) steps)))
 		(define (nums-at k . steps) (apply from (append (list k 'anl 'anl 'anr) steps)))
 		(define (row-at k . steps) (apply from (append (list k 'anl 'anr) steps)))
@@ -120,7 +120,7 @@
 								(iand (iand ,(nat (called 0 'anl)) ,(called-low 0 'anl)) (iand ,(nat (called 0 'anr)) ,(called-low 0 'anr)))
 								(iand ,(len-nat (list-is 0)) ,(nums-at 0 'anr 'anl 'anr 'anl))) ,(n-low 0)) ,(nums-at 0 'anr 'anl 'anr 'anr 'anl)) ,(nums-at 0 'anr 'anr))
 						,(row-at 0 'anr)))
-				(Lsyl (blr_liftNames hM hY sxd_natvSet hXt sxd_natvSet hXt) (iand ,(row-at 0 'anl) (a1d (Lsyl blz_applyRoom ,(n-low 0))))))))
+				(Lsyl (blr_liftNames hM hY sxd_natvSet hXt sxd_natvSet hXt) (iand ,(row-at 0 'anl) (iand (a1d (Lsyl blz_applyRoom ,(n-low 0))) (La1i id)))))))
 
 		# the meaning's half, for the item of the row itself
 		(define facts
@@ -134,10 +134,10 @@
 		(define op-rest-set (pS 'hFn 'hAn 'sxd_natvSet 'sxd_natvSet 'hDv 'sxd_natvSet))
 		(define top-set '(xSetP hWc hX))
 		(define F (add-theorem F 'blz_applyMeans `((,@(without only-lifts lift-classes) ,@mean-classes class) ,@mean-sets) (str given " -> " means)
-			`(exp (Lsyl (blz_doesLift ,d-set ,d-set (xSetP (xSetP ,(num op) ,op-rest-set) ,top-set) hIs ,(caddr joined))
+			`(exp (Lsyl (blz_doesLift hY ,made-set (xSetP (xSetP ,(num op) ,op-rest-set) ,top-set) hIs ,(caddr joined))
 				(iand
 					(mpbird (Lsyl blz_doesItemsC (Lsyl blz_applySame (iand (iand ,(n-is 1) ,(nums-at 1 'anl 'anr 'anl)) ,(list-is 1))))
-						(Lsyl (blz_applyDoes hHk ,d-set ,d-set hNn hMn hBn hCn hLn hSn ,from-set hXt hYn hIs hUc hRe) (iand ,facts anr)))
+						(Lsyl (blz_applyDoes hHk ,made-set hDn hNn hMn hBn hCn hLn hSn ,from-set hXt hYn hIs hUc hRe) (iand ,facts anr)))
 					(iand ,(mean-at 1 'anr 'anl)
 						(Lsyl (blz_opensNot ,(num op) ,op-rest-set ,top-set ,@(map (λ (o) (ne op (offset o))) '("blc_op-block" "blc_any-block" "blc_op-start")) ,(bkM-lt (offset "blc_op-rest") op)) (La1i tru))))))))
 
