@@ -27,6 +27,24 @@
 		(def F pub blr_ownWords ((M A S E X class) (dummy l s set)) wff (str "A. l A. s (" own ")"))
 		(theorem F pub blr_ownAll ((M A S E X class) (bound l s set)) (str "blr_ownWords M A S E X -> A. l A. s (" own ")") (named 'Lid))
 
+		# --Which the loop knows of a record: where there are no words, it doesn't matter where they are
+		(theorem F blr_ownNoPair ((A class)) "~ A e. mz" '(ax_mp (Lsyl xNone (iand (La1i mEqId) Lid)) inot))
+		(theorem F blr_ownNone ((M T Q L W class) (bound j w set)) "T. -> blt_words M T Q mz L W mz mz"
+			(named '(iand (!! iald j (exp (sylc absurd (Lsyl blr_notBelow anrl) anrr))) (!! iald j (!! iald w (exp (sylc absurd (La1i blr_ownNoPair) anr)))))))
+		(theorem F blr_ownAnywhere ((M T R Q L W K V E X class) (bound j w set)) #"E = mz /\ blt_words M T Q mz L W E X -> blt_words M R Q mz K V E X"
+			(let ((below (fst `(Lmpd anr (Lsyl (!! blr_wordOf j w) ,(on 'anl 'anr))))))
+				(named `(iand (Lsyl anl anr) (!! iald j (!! iald w (exp (sylc absurd (Lsyl blr_notBelow ,(fst below)) (mpbid ,(congr 'congr_paLT same (on 'anl 'anl)) ,(snd below))))))))))
+		(theorem F blr_ownWordsC ((M T Q L W K V E X G Y class))
+			#"(L = K /\ W = V) /\ (E = G /\ X = Y) -> (blt_words M T Q mz L W E X <-> blt_words M T Q mz K V G Y)" (proof (by congr)))
+		(theorem F pub blr_outerOwn ((M A S Fi E X class) (bound l s i k j w set)) #"blr_high M A S Fi E X /\ blr_outer M A S E X -> blr_ownWords M A S E X"
+			(let ((lists (on 'anl 'anl 'anl 'anr 'anr)) (loaded (on 'anl 'anr)))
+				(named `(!! iald l (!! iald s (exp (Lmpd (Lsyl anr anl) (eord
+					(exp (Lmpd ,lists (eord
+						(exp (mpbird (Lsyl blr_ownWordsC (iand (iand ,same ,same) ,(on 'anr 'anl))) (La1i (ax_mp tru (!! blr_ownNone j w)))))
+						(!! opsElim i (!! opsElim k (exp (Lsyl (!! blr_ownAnywhere j w) (iand ,(on 'anl 'anr) ,(on 'anr 'anr 'anl)))))))))
+					(!! opsElim i (!! opsElim k (exp
+						(mpbid (Lsyl blr_ownWordsC (iand (iand (sylc abp_loadUniq ,(on 'anr 'anl 'anl) ,(fst loaded)) (sylc abp_loadUniq ,(on 'anr 'anl 'anr) ,(snd loaded))) (iand ,same ,same))) ,(on 'anr 'anr)))))))))))))
+
 		# --They stay
 		(theorem F pub blr_ownStays ((A B C O S M N Q L W E X class))
 			(str "(" order #" /\ blm_same (blr_recording A) M N) /\ blt_words M " outside " Q mz L W E X -> blt_words N " outside " Q mz L W E X")
