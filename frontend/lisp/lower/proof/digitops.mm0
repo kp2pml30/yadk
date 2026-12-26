@@ -1,4 +1,5 @@
 import "digitsof.mm0";
+import "cuts.mm0";
 import "ops.mm0";
 --| The object `X` of the store `H` has the octets `D`, and so in a store with more objects; the read of a digit
 def lz_hasOctets (H X D: class) (.o .r .b .s: set): wff = $ E. o E. r E. b E. s (X = yo_ofObj o /\ yo_has H o yo_refKind r b s D) $;
