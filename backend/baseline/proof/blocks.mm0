@@ -15605,6 +15605,52 @@ def blb_no_more  : class = $ (yb_let u4 (yb_const u40 u8) (yb_let (Tb1 u2) (yb_c
   (Tb0 (Tb1 u2)) (sxd_cons u2 (sxd_cons (Tb1 u1) mz))))))))) (yb_let u8 (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))
   (yb_let (Tb1 u4) (yb_add u2 u8) (yb_let (Tb0 (Tb1 u2)) (mem_raw_load (Tb1 u4) u8) (yb_let (Tb1 (Tb1 u2)) (yb_sub (Tb0 (Tb1 u2)) (Tb1
   u1)) (yb_jump bln_text_is_read (sxd_from1 (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons (Tb1 (Tb1 u2)) mz)))))))))))))) $;
+def blb_row (K B: class) : wff = $ ((K = mz /\ B = bln_sink_block) \/ ((K = u1 /\ B = bln_sink_const) \/ ((K = u2 /\ B = bln_sink_addr) \/
+  ((K = (Tb1 u1) /\ B = bln_sink_add) \/ ((K = u4 /\ B = bln_sink_sub) \/ ((K = (Tb1 u2) /\ B = bln_sink_compare) \/ ((K = (Tb0 (Tb1 u1))
+  /\ B = bln_sink_compare) \/ ((K = (Tb1 (Tb1 u1)) /\ B = bln_sink_zext) \/ ((K = u8 /\ B = bln_sink_trunc) \/ ((K = (Tb1 u4) /\ B =
+  bln_sink_shl) \/ ((K = (Tb0 (Tb1 u2)) /\ B = bln_sink_lshr) \/ ((K = (Tb1 (Tb1 u2)) /\ B = bln_sink_to_word) \/ ((K = (Tb0 (Tb0 (Tb1
+  u1))) /\ B = bln_sink_to_code) \/ ((K = (Tb1 (Tb0 (Tb1 u1))) /\ B = bln_sink_load) \/ ((K = (Tb0 (Tb1 (Tb1 u1))) /\ B = bln_sink_store)
+  \/ ((K = (Tb1 (Tb1 (Tb1 u1))) /\ B = bln_sink_forget) \/ ((K = u10 /\ B = bln_sink_read) \/ ((K = (Tb1 u8) /\ B = bln_sink_write) \/ ((K
+  = (Tb0 (Tb1 u4)) /\ B = bln_sink_mmap) \/ ((K = (Tb1 (Tb1 u4)) /\ B = bln_sink_branch) \/ ((K = (Tb0 (Tb0 (Tb1 u2))) /\ B =
+  bln_sink_jump) \/ ((K = (Tb1 (Tb0 (Tb1 u2))) /\ B = bln_sink_jump_indirect) \/ ((K = (Tb0 (Tb1 (Tb1 u2))) /\ B = bln_sink_exit) \/ ((K =
+  (Tb1 (Tb1 (Tb1 u2))) /\ B = bln_sink_mul) \/ ((K = (Tb0 (Tb0 (Tb0 (Tb1 u1)))) /\ B = bln_sink_divide) \/ ((K = (Tb1 (Tb0 (Tb0 (Tb1
+  u1)))) /\ B = bln_sink_divide) \/ ((K = (Tb0 (Tb1 (Tb0 (Tb1 u1)))) /\ B = bln_sink_and) \/ ((K = (Tb1 (Tb1 (Tb0 (Tb1 u1)))) /\ B =
+  bln_sink_or) \/ ((K = (Tb0 (Tb0 (Tb1 (Tb1 u1)))) /\ B = bln_sink_xor) \/ ((K = (Tb1 (Tb0 (Tb1 (Tb1 u1)))) /\ B = bln_sink_shift_by) \/
+  ((K = (Tb0 (Tb1 (Tb1 (Tb1 u1)))) /\ B = bln_sink_shift_by) \/ ((K = (Tb1 (Tb1 (Tb1 (Tb1 u1)))) /\ B = bln_sink_shift_by) \/ ((K = u20 /\
+  B = bln_sink_ashr) \/ ((K = (Tb1 u10) /\ B = bln_sink_less) \/ ((K = (Tb0 (Tb1 u8)) /\ B = bln_sink_sext) \/ ((K = (Tb1 (Tb1 u8)) /\ B =
+  bln_sink_divide_signed) \/ ((K = (Tb0 (Tb0 (Tb1 u4))) /\ B = bln_sink_divide_signed) \/ ((K = (Tb1 (Tb0 (Tb1 u4))) /\ B = bln_row_block)
+  \/ ((K = (Tb0 (Tb1 (Tb1 u4))) /\ B = bln_row_const) \/ ((K = (Tb1 (Tb1 (Tb1 u4))) /\ B = bln_row_addr) \/ ((K = (Tb0 (Tb0 (Tb0 (Tb1
+  u2)))) /\ B = bln_row_lift_2) \/ ((K = (Tb1 (Tb0 (Tb0 (Tb1 u2)))) /\ B = bln_row_lift_2) \/ ((K = (Tb0 (Tb1 (Tb0 (Tb1 u2)))) /\ B =
+  bln_row_lift_2) \/ ((K = (Tb1 (Tb1 (Tb0 (Tb1 u2)))) /\ B = bln_row_lift_2) \/ ((K = (Tb0 (Tb0 (Tb1 (Tb1 u2)))) /\ B = bln_row_lift_1) \/
+  ((K = (Tb1 (Tb0 (Tb1 (Tb1 u2)))) /\ B = bln_row_lift_1) \/ ((K = (Tb0 (Tb1 (Tb1 (Tb1 u2)))) /\ B = bln_row_lift_1) \/ ((K = (Tb1 (Tb1
+  (Tb1 (Tb1 u2)))) /\ B = bln_row_lift_1) \/ ((K = (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) /\ B = bln_row_to_any) \/ ((K = (Tb1 (Tb0 (Tb0 (Tb0
+  (Tb1 u1))))) /\ B = bln_row_lift_1) \/ ((K = (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) /\ B = bln_row_lift_1) \/ ((K = (Tb1 (Tb1 (Tb0 (Tb0 (Tb1
+  u1))))) /\ B = bln_row_lift_do_2) \/ ((K = (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))) /\ B = bln_row_lift_do_2) \/ ((K = (Tb1 (Tb0 (Tb1 (Tb0 (Tb1
+  u1))))) /\ B = bln_row_lift_3) \/ ((K = (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u1))))) /\ B = bln_row_lift_3) \/ ((K = (Tb1 (Tb1 (Tb1 (Tb0 (Tb1
+  u1))))) /\ B = bln_row_lift_1) \/ ((K = (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))) /\ B = bln_row_lift_do_1) \/ ((K = (Tb1 (Tb0 (Tb0 (Tb1 (Tb1
+  u1))))) /\ B = bln_row_jump) \/ ((K = (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1))))) /\ B = bln_row_jump_indirect) \/ ((K = (Tb1 (Tb1 (Tb0 (Tb1 (Tb1
+  u1))))) /\ B = bln_row_lift_do_1) \/ ((K = (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))) /\ B = bln_row_lift_2) \/ ((K = (Tb1 (Tb0 (Tb1 (Tb1 (Tb1
+  u1))))) /\ B = bln_row_lift_2) \/ ((K = (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1))))) /\ B = bln_row_lift_2) \/ ((K = (Tb1 (Tb1 (Tb1 (Tb1 (Tb1
+  u1))))) /\ B = bln_row_lift_2) \/ ((K = u40 /\ B = bln_row_lift_2) \/ ((K = (Tb1 u20) /\ B = bln_row_lift_2) \/ ((K = (Tb0 (Tb1 u10)) /\
+  B = bln_row_lift_2) \/ ((K = (Tb1 (Tb1 u10)) /\ B = bln_row_lift_2) \/ ((K = (Tb0 (Tb0 (Tb1 u8))) /\ B = bln_row_lift_2) \/ ((K = (Tb1
+  (Tb0 (Tb1 u8))) /\ B = bln_row_lift_1) \/ ((K = (Tb0 (Tb1 (Tb1 u8))) /\ B = bln_row_lift_2) \/ ((K = (Tb1 (Tb1 (Tb1 u8))) /\ B =
+  bln_row_lift_1) \/ ((K = (Tb0 (Tb0 (Tb0 (Tb1 u4)))) /\ B = bln_row_lift_2) \/ ((K = (Tb1 (Tb0 (Tb0 (Tb1 u4)))) /\ B = bln_row_lift_2) \/
+  ((K = (Tb0 (Tb1 (Tb0 (Tb1 u4)))) /\ B = bln_row_empty) \/ ((K = (Tb1 (Tb1 (Tb0 (Tb1 u4)))) /\ B = bln_row_get) \/ ((K = (Tb0 (Tb0 (Tb1
+  (Tb1 u4)))) /\ B = bln_row_set) \/ ((K = (Tb1 (Tb0 (Tb1 (Tb1 u4)))) /\ B = bln_row_load) \/ ((K = (Tb0 (Tb1 (Tb1 (Tb1 u4)))) /\ B =
+  bln_row_store) \/ ((K = (Tb1 (Tb1 (Tb1 (Tb1 u4)))) /\ B = bln_row_new) \/ ((K = (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))) /\ B = bln_row_start)
+  \/ ((K = (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u2))))) /\ B = bln_sink_arm) \/ ((K = (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u2))))) /\ B = bln_sink_finish) \/ ((K
+  = (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2))))) /\ B = bln_row_program) \/ ((K = (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2))))) /\ B = bln_row_body) \/ ((K = (Tb1
+  (Tb0 (Tb1 (Tb0 (Tb1 u2))))) /\ B = bln_row_rest) \/ ((K = (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2))))) /\ B = bln_row_word) \/ ((K = (Tb1 (Tb1 (Tb1
+  (Tb0 (Tb1 u2))))) /\ B = bln_row_two) \/ ((K = (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2))))) /\ B = bln_row_octets) \/ ((K = (Tb1 (Tb0 (Tb0 (Tb1 (Tb1
+  u2))))) /\ B = bln_row_enter) \/ ((K = (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u2))))) /\ B = bln_row_constant) \/ ((K = (Tb1 (Tb1 (Tb0 (Tb1 (Tb1
+  u2))))) /\ B = bln_row_variable) \/ ((K = (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u2))))) /\ B = bln_row_is_false) \/ ((K = (Tb1 (Tb0 (Tb1 (Tb1 (Tb1
+  u2))))) /\ B = bln_row_closure) \/ ((K = (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u2))))) /\ B = bln_row_group) \/ ((K = (Tb1 (Tb1 (Tb1 (Tb1 (Tb1
+  u2))))) /\ B = bln_row_lambda) \/ ((K = (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) /\ B = bln_row_frame) \/ ((K = (Tb1 (Tb0 (Tb0 (Tb0 (Tb0
+  (Tb1 u1)))))) /\ B = bln_row_lisp_branch) \/ ((K = (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) /\ B = bln_row_return) \/ ((K = (Tb1 (Tb1 (Tb0
+  (Tb0 (Tb0 (Tb1 u1)))))) /\ B = bln_row_apply) \/ ((K = (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))) /\ B = bln_row_bind) \/ ((K = (Tb1 (Tb0
+  (Tb1 (Tb0 (Tb0 (Tb1 u1)))))) /\ B = bln_row_fill) \/ ((K = (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))) /\ B = bln_row_outwards) \/ ((K = (Tb1
+  (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))) /\ B = bln_row_load_names) \/ (K = (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))))) /\ B =
+  bln_row_put_words))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) $;
 def blb_part_0 (P: class) : wff = $ (pr bln_start (pr (sxd_from1 mz) blb_start) e. P /\ (pr bln_fill (pr (sxd_from1 (sxd_cons (yb_bv u40)
   (sxd_cons (yb_bv u40) mz))) blb_fill) e. P /\ (pr bln_loaded (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
   blb_loaded) e. P /\ (pr bln_text_is_read (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))

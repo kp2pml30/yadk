@@ -23,10 +23,10 @@
 		(def F bls_kind ((R V P W class) (dummy t n set)) wff
 			(str #"E. t ((((pNat t /\ pNat W) /\ paLT t u100) /\ R = pAdd t (pMul u100 W)) /\ ((t = blc_cell /\ P = sx_pCell) \/ E. n ((sx_isNat n /\ natv n = V) /\ "
 				#"(t = blc_register /\ P = sx_pReg n \/ (t = blc_constant /\ P = sx_pConst n \/ t = blc_label /\ P = sx_pLab n)))))"))
-		# the words X and V of a place; those of another block mean the cell
+		# the words X and V of a place; those of a block before it mean the cell
 		(def F bls_is ((G X V P W class) (dummy g r set)) wff
 			(str #"E. g E. r ((((pNat g /\ pNat r) /\ paLT r u10000) /\ X = pAdd r (pMul u10000 g)) /\ "
-				#"((g = G /\ bls_kind r V P W) \/ (~ g = G /\ (P = sx_pCell /\ W = mz))))"))
+				#"((g = G /\ bls_kind r V P W) \/ (paLT g G /\ (P = sx_pCell /\ W = mz))))"))
 		# the names of the sink
 		(def F bls_isName ((N class)) wff #"pNat N /\ paLT N blc_names")
 		(theorem F bls_name1 ((N class)) #"pNat N /\ paLT N u1000 -> paLT N u2000" (proof (by lia :cert ((0 1)))))

@@ -37,7 +37,7 @@
 
 		# --The 2nd arm: W is the memory at the start of the 1st one, N that at its end, M that after `undo` and `sink-arm`
 		(def F blt_armed ((V W M A O J H E G class)) wff
-			(str #"((blo_has V M O J (blo_and H E) /\ blo_filled V M O E) /\ pNat J) /\ "
+			(str #"(((blo_text V M O J (blo_and H E) /\ blo_blank M O J H) /\ blo_filled V M O E) /\ pNat J) /\ "
 				#"((mem_raw_loadRel M (pAdd A blf_out) u8 O /\ mem_raw_loadRel M (pAdd A blf_pos) u8 (pAdd O J)) /\ "
 				#"((mem_raw_loadRel M (pAdd A blf_gen) u8 G /\ mem_raw_loadRel M (pAdd A blf_held) u8 mz) /\ (mem_raw_loadRel M (pAdd A blf_head) u8 mz /\ bls_given W M A)))"))
 		(define (was . steps) (apply on (append '(anl anl) steps)))
@@ -46,7 +46,7 @@
 			(str #"(bls_state V W A O I X S D G /\ ((bls_holds W N A C K /\ blk_undone N M A C K) /\ (pNat K /\ blk_behind A C))) /\ blt_armed V W M A O J H E G -> "
 				"bls_state V M A O J H S D G")
 			`(iand
-				(iand (iand (Lsyl blo_fill ,(now 'anl 'anl)) (iand ,(was 'anl 'anl 'anr 'anl) ,(now 'anl 'anr))) ,(now 'anr 'anl))
+				(iand (iand (iand (Lsyl blo_fill (iand ,(now 'anl 'anl 'anl 'anl) ,(now 'anl 'anl 'anr))) ,(now 'anl 'anl 'anl 'anr)) (iand ,(was 'anl 'anl 'anr 'anl) ,(now 'anl 'anr))) ,(now 'anr 'anl))
 				(iand (iand ,(now 'anr 'anr 'anl 'anl) (iand (Lmpd ,(was 'anr 'anl 'anr 'anl) (Lsyl (bls_fork hC) ,(on 'anl 'anr))) ,(now 'anr 'anr 'anl 'anr)))
 					(iand ,(was 'anr 'anr 'anl) (Lsyl bls_queueBack (iand ,(was 'anr 'anr 'anr) ,(now 'anr 'anr 'anr)))))))
 ))
