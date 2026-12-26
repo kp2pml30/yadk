@@ -133,5 +133,4 @@ A remainder keeps the space of its dividend, however short it is.
 
 - `define-library` and `import`
 - The expander can't compile itself yet: besides those 2 it needs `string->symbol` and `symbol->string`
-- A proof for constants outside of 30 bits in `lower/lower.scm`
 - The reader of `push/` refuses names with dots or octets outside of ASCII, which the expander lets through
