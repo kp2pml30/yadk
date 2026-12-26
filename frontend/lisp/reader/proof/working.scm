@@ -67,6 +67,48 @@
 		(theorem F lrlNestedPartsC ((M B V E L A S I P R H W G U N C class)) "P = R -> (lrl_nested M B V E L A S I P H W G U N C <-> lrl_nested M B V E L A S I R H W G U N C)" (proof (by congr)))
 		(define kind '(Lsyl anl anl))
 		(define todo "(pr (lrl_todo c p g k f x y) s)")
+
+		# N and Z are classes. Invert the scopes to recover set representatives
+		# for the encoded tail pr N Z, not necessarily for N and Z separately.
+		(theorem F lrlWorkPairNone ((A B class)) "~ xSet B -> pr A B = pr A A"
+			'(!! mAbsCond s (oreqd (La1i (ibii Lid Lid)) (!! aleqd y (bieq2d (bitrd (Lsyl bior2 lnNotSet) (La1i (bicom oridm))))))))
+		# When A is proper, both members of pr A A are the empty set.
+		(theorem F lrlWorkEmptyAt ((A class) (x set) (bound y set)) "~ xSet A -> (x ec. pr A A <-> zEmpty x)"
+			'(bitrd (!! abpD_prNo y) (bitrd (oreq2d (!! aleqd y (Lsyl lnNoP lnNotSet))) (La1i oridm))))
+		(theorem F lrlWorkEmptySet ((A class) (bound e p x y set)) "~ xSet A -> xSet (pr A A)"
+			`(!! opsUse e (La1i emptySet) (!! opsUse p (La1i (! pairExists e e p))
+				(Lsyl (!! iex p) (Lsyl (bi2i (!! df_cleq x)) (!! iald x (bitr4d
+					(bitrd (La1i mMember) (bitrd (Lsyl (!! lnUpairAt y) anr) (bitrd (La1i oridm) (Lsyl (!! lnEmptyIs y) ,(at 2 1)))))
+					(Lsyl (!! lrlWorkEmptyAt y) ,(up 2)))))))))
+		(theorem F lrlWorkDiagSet ((A class)) "xSet (pr A A)" '(cases abpD_prSet (!! lrlWorkEmptySet e p x y)))
+		(theorem F lrlWorkPairSet ((A B class)) "xSet (pr A B)"
+			'(cases abpD_prSet (mpbird (Lsyl blm_setC lrlWorkPairNone) (La1i lrlWorkDiagSet))))
+		(def F local lrlWorkPairAs ((N Z class) (dummy n z set)) wff "E. n E. z pr N Z = pr n z")
+		(theorem F lrlWorkPairSome ((N Z A B class) (hA "xSet A") (hB "xSet B")) "pr N Z = pr A B -> lrlWorkPairAs N Z"
+			`(!! opsUse n1 (La1i hA) (!! opsUse z1 (La1i hB) ,(ex '(n1 z1) `(mEqTrd ,(up 2) (opsSym (sylc xPairEq ,(at 2 1) anr)))))))
+		(define tail-tree `(s i u j e . ,(the 'tail 'lrlWorkPairSet)))
+		(define (tail-is y-is eq row) ((at-of (meet tail-tree row (tr (sym y-is) eq))) 'tail))
+		(define (tail-from eq row) `(Lsyl (lrlWorkPairSome xSetS xSetS) ,(tail-is (downs 2 'anr) eq row)))
+		(theorem F lrlWorkTail ((M Y A N Z class) (s i u j e set) (hA "xSet A")) "lrl_scopes M Y A s i u j e N Z -> lrlWorkPairAs N Z"
+			`(!! opsUse y1 (La1i ,(tset tail-tree)) ,(open `(Lsyl lrlScopesOut (mpbird (Lsyl lrlRuleAtC anr) ,(down 'Lid)))
+				(list '(b1) `(Lsyl (lrlWorkPairSome ,(num-set 0) ,(num-set 0)) ,(tail-is (down 'anr) (snd 'anr) `(0 0 ,(the 'A 'hA) b1 0 0 . 0))))
+				(list '(s1 j1 u1 b1 e1 n1 z1) (open (snd 'anr)
+					(list '(w2 r2 x2 f2 g2 k2 l2 t2) (tail-from (snd 'anr) '(((w2 x2 f2 g2 k2 l2 . t2) . s1) (r2 . j1) u1 b1 e1 n1 . z1)))
+					(list '(f2 x2) (tail-from 'anr '(((11 f2 0 0 0 0 . 0) (14 0 0 0 0 x2 . 0) . s1) j1 u1 b1 e1 n1 . z1)))
+					(list '(v2 c2 m2 t2) (tail-from (snd 'anr) `(((9 0 0 0 0 u1 . 0) . s1) ((6 n1 . z1) . j1) v2 c2 ,(the 'level 'smMsSet) m2 . t2))))))))
+		(theorem F lrlWorkTailC ((M Y A S I U J E N Z R T class))
+			"pr N Z = pr R T -> (lrl_scopes M Y A S I U J E N Z <-> lrl_scopes M Y A S I U J E R T)"
+			'(Lsyl lrlRuleAtC (Lsyl xEq2 (Lsyl xEq2 (Lsyl xEq2 (Lsyl xEq2 xEq2))))))
+		(define item-kind #"(paLT c (Tb1 (Tb1 u2)) /\ ~ c = Tb1 u4)")
+		(theorem F lrlWorkPush ((M Y A N Z class) (c p g k f x y h s i u j e set) (hA "xSet A"))
+			(str item-kind #" /\ lrl_scopes M Y A s i u j e N Z -> lrl_scopes M Y A " todo " (pr h i) u j e N Z")
+			(open '(Lsyl (lrlWorkTail hA) anr) (list '(n1 z1)
+				`(mpbird (Lsyl lrlWorkTailC anr) (Lsyl lrl_scopesPush (iand ,(down 'anl) (mpbid (Lsyl lrlWorkTailC anr) ,(down 'anr))))))))
+		(theorem F lrlWorkKnowsOn ((M A Q Y W N Z class) (c p g k f x y s h i set))
+			(str item-kind #" /\ lrl_knows M A Q Y s i N Z W -> lrl_knows M A Q Y " todo " (pr h i) N Z W")
+			`(Lsyl (bi2i lrlKnownIs) ,(open '(Lsyl (bi1i lrlKnownIs) anr) (list '(u1 e1 j1)
+				(ex '(u1 e1 j1) `(iand (iand ,(fst (fst 'anr)) (Lsyl (lrlWorkPush blm_addSet) (iand ,(down 'anl) ,(snd (fst 'anr))))) ,(snd 'anr)))))))
+
 		(theorem F pub lrl_workPut ((P L M A Q O Y T F U D W J N X Z B class) (c p g k f x y s i h q v a z set))
 			(str #"((pNat c /\ paLT c (Tb1 (Tb1 u1))) /\ z = pAdd a v) /\ (lrl_does M (lrc_nodes A Q) (lrn_leafs Y T) (lrc_symbols A Q) c p g k f x y h a /\ " working "U D q v W s i J N X Z B) -> "
 				working "U D (pr f q) z W " todo " (pr h i) J N X Z B")
@@ -76,7 +118,7 @@
 						(z-nat `(mpbird (Lsyl lrlNatC ,z-is) (sylc pAddNat (Lsyl lrlDoesNat ,does) ,(fst (fst nums))))))
 					(ex '(g1 c1 d1 k1) `(iand (iand (iand (iand (iand ,z-nat ,(snd (fst nums))) ,(snd nums)) ,(snd (fst state)))
 							(Lsyl lrl_meansPush (iand (iand (Lsyl lrlDoesItem ,does) ,z-is) ,(snd state))))
-						(iand (Lsyl lrlKnowsOn (iand ,names ,(cadr old)))
+						(iand (Lsyl lrlWorkKnowsOn (iand ,names ,(cadr old)))
 							(iand ,(ex '(h1 w1 a1 v1 n1 c2 t1) `(iand (iand ,(fst (fst 'anr)) (iand
 								(!! opsUse q1 (La1i (xSetP xSetS xSetS)) (mpbid (Lsyl lrlNestedPartsC anr) (Lsyl lrl_nestedPush (iand (orld (iand ,(down (snd kind)) anr)) ,(down (fst (snd (fst 'anr))))))))
 								(Lsyl lrlOuterWaits (iand (iand (La1i (iani (xPairNe ,(num-set 0)) (xPairNe ,(num-set 0)))) ,same) ,(snd (snd (fst 'anr))))))) ,(snd 'anr))) ,(cadddr old)))))))))))
@@ -126,7 +168,7 @@
 		(theorem F lrlUnderUp ((H X Y class)) #"lrl_under H X /\ ((pNat X /\ pNat Y) /\ ~ paLT Y X) -> lrl_under H Y"
 			(each '(p1 z1) (let ((under `(Lmpd anr (Lsyl lrlUnderUse (Lsyl anl anl)))) (sizes '(Lsyl anr anl)))
 				`(iand ,(fst under) (Lsyl lrlHoleOver (iand (iand ,(fst sizes) ,(fst under)) (iand ,(snd sizes) ,(snd under))))))))
-		(theorem F lrlStepSum ((C E R T S X class)) #"((pNat C /\ pNat E) /\ pNat R) /\ ((T = pAdd C E /\ S = pAdd T R) /\ X = pAdd E R) -> S = pAdd C X" (proof (by lia)))
+		(theorem F lrlStepSum ((C E R T S X class)) #"((pNat C /\ pNat E) /\ pNat R) /\ ((T = pAdd C E /\ S = pAdd T R) /\ X = pAdd E R) -> S = pAdd C X" (proof (by lia :cert ((2 -1) (0 1) (1 1)))))
 		(theorem F lrlAroundSteps ((M N G I U C J E R K D class) (h w v l j t q set))
 			(str #"(lrl_workStep M N G I U C J E R K D /\ ((pNat w /\ ~ paLT w I) /\ ((~ paLT U w /\ pNat U) /\ (pNat E /\ ~ paLT E U)))) /\ ((pNat R /\ q = pAdd t R) /\ lrl_around M G C h w v l j U J t) -> lrl_around N G K h w v l j E D q")
 			(open (snd 'anr) (list '(e1)
@@ -143,9 +185,9 @@
 		(theorem F lrlFinishedIs ((M A G E Z L T K class)) "lrl_finished M A G E Z L T K <-> lrlFinishedAs M A G E Z L T K" 'biid)
 		(theorem F lrlDoneGoes ((M N G Z O class) (d u r set))
 			#"(((pNat u /\ (pNat O /\ pNat r)) /\ ~ paLT O u) /\ lrl_but M N u O mz) /\ lrlBlocksDone M G Z d u O r -> lrlBlocksDone N G Z d u O r"
-			(let* ((nums (fst (fst 'anl))) (u (fst nums)) (o (fst (snd nums))))
-				`(iand ,(fst 'anr) (Lsyl (lrlBlocksSame xSetS) (iand (iand (iand (iand (iand ,u ,o) (iand ,u ,(snd nums))) ,(snd 'anl)) (iand (Lsyl ordIrrefl ,u) (iand ,(snd (fst 'anl)) (Lsyl ordIrrefl ,o)))) ,(snd 'anr))))))
-		(theorem F lrlTotalSum ((T R K E S X class)) #"((pNat T /\ pNat R) /\ pNat E) /\ ((K = pAdd T R /\ S = pAdd K E) /\ X = pAdd T E) -> S = pAdd X R" (proof (by lia)))
+			(with-dummies (q1 q2) (let* ((nums (fst (fst 'anl))) (u (fst nums)) (o (fst (snd nums))))
+				`(iand ,(fst 'anr) (Lsyl (lrlBlocksSame xSetS) (iand (iand (iand (iand (iand ,u ,o) (iand ,u ,(snd nums))) ,(snd 'anl)) (iand (Lsyl ordIrrefl ,u) (iand ,(snd (fst 'anl)) (Lsyl ordIrrefl ,o)))) ,(snd 'anr)))))))
+		(theorem F lrlTotalSum ((T R K E S X class)) #"((pNat T /\ pNat R) /\ pNat E) /\ ((K = pAdd T R /\ S = pAdd K E) /\ X = pAdd T E) -> S = pAdd X R" (proof (by lia :cert ((2 -1) (0 1) (1 1)))))
 
 		# -- All of it, but for the constants, where the block at work makes a step and what D has changes. The sets are those that the state in M has
 		(define here #"(((lrc_ready P L M A Q e /\ lrc_ends M A Q O) /\ lrl_symbols M A Q Y) /\ blm_same D M N)")
