@@ -1,0 +1,251 @@
+# The row of a closure whole: its block makes the 14 items of the item at work, counts a block and adds a name
+(define-library (backend baseline proof captures)
+	(import (owl toplevel)
+		(core file)
+		(only (core mm1) with-dummies)
+		(only (model amd64 mem sem) bkM-nat bkM-add bkM-lt)
+		(only (frontend sx baseline proof blocks) number-text)
+		(backend object proof tac)
+		(only (backend object proof simtac) congr)
+		(only (backend baseline proof walk) le add-theorem)
+		(only (backend baseline proof common) field offset)
+		(only (backend baseline proof ways) needs below-word)
+		(only (backend baseline proof zeros) current at-work turn-steps)
+		(only (backend baseline proof closures) closure-start closure-end closure-items size-of start-steps end-steps)
+		(only (backend baseline proof objects) add-public)
+		(only (backend baseline proof splits) pushed-chain made-text stored-text)
+		(prefix (only (backend baseline proof splits) F) backend/baseline/proof/splits:)
+		(prefix (only (backend baseline proof closures) F) backend/baseline/proof/closures:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/captures"))
+		(import-unit F backend/baseline/proof/splits:F)
+		(import-unit F backend/baseline/proof/closures:F)
+		(define str string-append)
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define (n k) `(La1i ,(bkM-nat k)))
+		(define same '(La1i mEqId))
+		(define order "bls_order A B C O S")
+		(define item (offset "blc_size_work"))
+		(define names (offset "blc_names"))
+		(define arena (offset "blc_size_arena"))
+		(define blocks (expt 2 40))
+		(define small (expt 2 28))
+		(define last (- names 10))
+		(define octets (size-of closure-items))
+		(define turn (turn-steps "closure" "-zeros+78" "+96"))
+		(define (at-field p name) `(Lsyl blr_fieldNat (iand ,p ,(n (field name)))))
+
+		# --The items: the words of the next block are the types, those of the object the names behind it
+		(define next-names "(blr_namesFrom (pAdd u1 Nn) u2)")
+		(define (with-words items lists) (cond ((null? items) '()) ((> (length (car items)) 7) (cons (append (car items) (list (car lists))) (with-words (cdr items) (cdr lists)))) (else (cons (car items) (with-words (cdr items) lists)))))
+		(define F (pushed-chain F 'blr_closurePushed (with-words closure-items '(Xt Xn)) '(Nn Lv Cv Bv Vv Xt Xn)))
+		(define op-closure 93)
+		(def F pub blr_opClosure () class (number-text op-closure))
+		(def F pub blr_closureItems ((Nn Bv Cv Vv Lv Xt Is class)) class (made-text (with-words closure-items (list 'Xt (string->symbol next-names)))))
+		(theorem F blr_fromPairs ((E S class) (bound t a c i v set)) "pNat S -> blr_allPairs (blr_namesFrom E S)"
+			(let* ((was 'anrr))
+				(named `(!! iald t (exp (Lmpd (Lsyl (bi1i (!! relationBit a c)) anr) (!! opsElim a (!! opsElim c (exp
+					(!! opsUseNat i ,(pth was 'anl 'anl) (!! opsUseNat v (Lsyl (mpbird (Lsyl bNatCong ,(snd was)) (sylc pAddNat ,(pth was 'anl 'anl) ,(on 'anl 'anl))) anl) (Lsyl (!! blr_pairOf i v)
+						(iand (iand ,(on 'anl 'anr 'anl) anrl) (mEqTrd (Lsyl (bi1i xOp) ,(on 'anl 'anl 'anr 'anl)) (sylc xPairEq (opsSym ,(on 'anl 'anr 'anr)) (opsSym anrr))))))))))))))))
+		(theorem F blr_namesSetC ((A B class) (a b set)) #"a = A /\ b = B -> (xSet (pr a b) <-> xSet (pr A B))" (proof (by congr)))
+		(theorem F blr_namesSet ((A B class) (bound a b set)) #"xSet A /\ xSet B -> xSet (pr A B)"
+			(named '(!! opsUse a anl (!! opsUse b (Lsyl anr anl) (mpbid (Lsyl blr_namesSetC (iand anlr anr)) (La1i (xSetP xSetS xSetS)))))))
+		(define from-set '(ax_mp (ax_mp tu2 (!! blr_fromPairs t a c i v)) (!! blr_pairsSet t i v o p q s)))
+
+		# --What is known of the item at work
+		(define (load m f v) (str "mem_raw_loadRel " m " (pAdd A " (number-text (current f)) ") u8 " v))
+		(define item-load (str "mem_raw_loadRel M (pAdd A " (number-text (field "item")) ") u8 (pAdd A " (number-text (field "current")) ")"))
+		(define loads (str "(" item-load #" /\ (" (load "M" "e" "Nn") #" /\ (" (load "M" "a" "Nn") #" /\ (" (load "M" "b" "Bv") #" /\ (" (load "M" "c" "Cv") #" /\ " (load "M" "v" "Vv") ")))))"))
+		(define high "blr_high M A S (blt_put blr_opClosure Fn Nn Bv Cv Fd Vv) Nn X")
+		(define (place-name f) (string->symbol (str "blr_place_" f)))
+		(define F (fold (λ (F f) (add-theorem F (place-name f) '((A class))
+				(str "pNat A -> pAdd (pAdd A " (number-text (field "current")) ") " (number-text (offset (str "blf_work_" f))) " = pAdd A " (number-text (current f))) '(:steps (by lia))))
+			F '("e" "a" "b" "c" "v" "front" "list" "shift")))
+		(define (placed f p) `(mpbid ,(congr 'congr_mem_raw_loadRel same `(Lsyl ,(place-name f) anl) same same) ,p))
+		(define item-sets '((hFn "xSet Fn") (hNn "xSet Nn") (hBv "xSet Bv") (hCv "xSet Cv") (hFd "xSet Fd") (hVv "xSet Vv")))
+		(define F (add-theorem F 'blr_closureLoads `((M A S Fn Nn Bv Cv Fd Vv X class) ,@item-sets) (str #"pNat A /\ " high " -> " loads)
+			(let* ((puts `(Lsyl (blr_headAt ,(num op-closure) hFn hNn hBv hCv hFd hVv) (iand ,(at-field 'anl "current") ,(on 'anr 'anr 'anl)))))
+				(named `(iand ,(on 'anr 'anl) (iand ,(placed "e" (pth puts 'anr 'anr 'anl)) (iand ,(placed "a" (pth puts 'anr 'anr 'anr 'anl)) (iand ,(placed "b" (pth puts 'anr 'anr 'anr 'anr 'anl))
+					(iand ,(placed "c" (pth puts 'anr 'anr 'anr 'anr 'anr 'anl)) ,(placed "v" (pth puts 'anr 'anr 'anr 'anr 'anr 'anr 'anr)))))))))))
+		(define listing (str "((" (load "M" "front" "mz") #" /\ (" (load "M" "list" "l") #" /\ " (load "M" "shift" "s") #")) /\ blt_words M (blr_apart A (pAdd A blf_stack) S) (pAdd A blf_current) mz l s Nn X)"))
+		(define F (add-theorem F 'blr_closureList `((M A S Fn Nn Bv Cv Fd Vv X class) (bound l s set)) (str #"(pNat A /\ " high #") /\ (pNat Cv /\ paLT Cv Nn) -> E. l E. s " listing)
+			(let ((at (λ (f p) `(mpbid ,(congr 'congr_mem_raw_loadRel same `(Lsyl ,(place-name f) (Lsyl anl (Lsyl anl anl))) same same) ,p))))
+				(named `(Lmpd ,(on 'anl 'anr 'anr 'anr) (eord
+					(exp (sylc absurd (Lsyl blr_notBelow ,(on 'anl 'anr 'anl)) (mpbid ,(congr 'congr_paLT same (on 'anr 'anl 'anl)) ,(on 'anl 'anr 'anr))))
+					(!! eximd l (!! eximd s (exp (iand
+						(iand ,(at "front" (on 'anr 'anl 'anl)) (iand ,(at "list" (on 'anr 'anl 'anr 'anl)) ,(at "shift" (on 'anr 'anl 'anr 'anr)))) ,(on 'anr 'anr 'anl)))))))))))
+
+		# --What the state has to know of the blocks: there is room for 1 more, and with it the items to come are right for the same labels
+		(define bottom "(pAdd A blf_stack)")
+		(define at-work-text "(pr (blt_with (blt_put blr_opClosure Fn Nn Bv Cv Fd Vv) Nn X) Is)")
+		(define splits-off
+			(str #"(((mem_raw_loadRel M (pAdd A blf_block_count) u8 Bc /\ (pNat Bc /\ paLT Bc " (number-text blocks) #")) /\ (mem_raw_loadRel M (pAdd A blf_shift) u8 Sh /\ (pNat Lv /\ pAdd Lv Sh = Bc))) /\ "
+				#"(mem_raw_loadRel M (pAdd A blf_blocks_end) u8 Be /\ paLT Bc Be)) /\ A. m ((blm_same (blr_splitting A) M m /\ mem_raw_loadRel m (pAdd A blf_block_count) u8 (pAdd u1 Bc)) -> pr m (pr Un Js) e. Lo)"))
+		(def F pub blr_splitsOff ((Lo M A Un Js Bc Sh Be Lv class) (dummy m set)) wff splits-off)
+		(theorem F blr_splitsOffAll ((Lo M A Un Js Bc Sh Be Lv class) (bound m set)) (str "blr_splitsOff Lo M A Un Js Bc Sh Be Lv -> " splits-off) (named 'Lid))
+
+		# --The end, from any memory that differs in no octet
+		(define k-now "(pAdd u2 Nn)")
+		(define type-at (str "(pAdd (pAdd A blf_types) (pMul u8 " k-now "))"))
+		(define run "(sxd_from1 (cgr_w A mz))")
+		(define post-items "(blr_closureItems Nn Bv Cv Vv Lv Xt Is)")
+		(define new-names (str "(pr (pAdd u1 Nn) (blr_lispTyped Xt " k-now "))"))
+		(define old-names "(pr Nn Xt)")
+		(define post
+			(str "((blm_same (blr_splitting A) M m /\\ (mem_raw_loadRel m (pAdd A blf_top) u8 (pAdd " bottom " " (number-text octets) #") /\ blr_grows m A S Zs (blr_lispPlaces A) " bottom " (pAdd " bottom " " (number-text octets)
+				") Is " post-items #")) /\ ((pr m " new-names #" e. (blr_lispNames A) /\ pr " old-names #" (pr M m) e. (blr_lispLater A)) /\ pr m (pr Un " post-items ") e. Lo))"))
+		(define way-in
+			(str "(mem_raw_loadRel M (pAdd A blf_top) u8 " bottom #" /\ (blr_fitsIn A " bottom " " (number-text octets) #" /\ (blm_area M " bottom " " (number-text octets) #" /\ blm_apart (pAdd A mz) (pAdd A blf_stack) (pAdd " bottom
+				" mz) (pAdd " bottom " " (number-text octets) "))))"))
+		(define ends (str "A. m (" post " -> blp_ok P L R bln_next m " run " b N)"))
+		(define next-classes '(P L R N M A S Zs Lo Un Is Nn Bv Cv Vv Xt Lv))
+		(def F local blr_closureEnding ((P L R N M A S Zs Lo Un Is Nn Bv Cv Vv Xt Lv class) (b set) (dummy m set)) wff ends)
+		(define goes-on "blr_closureEnding P L R N M A S Zs Lo Un Is Nn Bv Cv Vv Xt Lv b")
+		(define F (add-theorem F 'blr_closureEndingAll `((,@next-classes class) (b set) (bound m set)) (str goes-on " -> " ends) (named 'Lid)))
+		(define F (add-theorem F 'blr_closureEndingOf `((,@next-classes class) (b set) (bound m set)) (str ends " -> " goes-on) (named 'Lid)))
+		(define nums(str #"(((pNat Cv /\ paLT Cv Nn) /\ (pNat Nn /\ paLT Nn " (number-text last) #")) /\ (pNat Vv /\ paLT Vv " (number-text small) "))"))
+		(define off (str "blr_splitsOff Lo M A Un " post-items " Bc Sh Be Lv"))
+		(define given (str #"(((blm_ready P L M A N /\ " order #") /\ " loads #") /\ ((" nums #" /\ (blr_lispBook M A Nn Xt /\ " off #")) /\ (" way-in #" /\ " goes-on ")))"))
+		(theorem F blr_smallNat ((K class)) "pNat K -> pNat (pAdd u1 K)" (proof (by lia)))
+		(theorem F blr_belowLast ((C N class)) (str #"((pNat C /\ pNat N) /\ paLT C N) /\ paLT N " (number-text last) " -> paLT C " (number-text names)) (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F blr_nextLe ((N class)) (str #"pNat N /\ paLT N " (number-text last) " -> ~ paLT " (number-text names) " (pAdd u1 N)") (proof (by lia :cert ((0 1)))))
+		(theorem F blr_typeSum ((A N class)) (str #"pNat A /\ pNat N -> pAdd (pAdd A " (number-text (field "types")) ") (pAdd u10 (pMul u8 N)) = pAdd (pAdd A " (number-text (field "types")) ") (pMul u8 (pAdd u2 N))") (proof (by lia)))
+		(theorem F blr_typeAbove ((A K class)) (str #"pNat A /\ pNat K -> ~ paLT (pAdd (pAdd A " (number-text (field "types")) ") (pMul u8 K)) A") (proof (by lia)))
+		(theorem F blr_typeEnd ((A K class)) (str #"(pNat A /\ pNat K) /\ paLT K " (number-text names) " -> ~ paLT (pAdd A " (number-text arena) ") (pAdd (pAdd (pAdd A " (number-text (field "types")) ") (pMul u8 K)) u8)") (proof (by lia :cert ((0 8)))))
+		(theorem F blr_typeOver ((A K class)) (str #"pNat A /\ pNat K -> ~ paLT (pAdd (pAdd (pAdd A " (number-text (field "types")) ") (pMul u8 K)) mz) (pAdd A " (number-text (field "numbers")) ")") (proof (by lia)))
+		(theorem F blr_typePast ((A K class)) (str #"pNat A /\ pNat K -> ~ paLT (pAdd (pAdd (pAdd A " (number-text (field "types")) ") (pMul u8 K)) mz) (pAdd (pAdd A " (number-text (field "stack")) ") " (number-text octets) ")") (proof (by lia)))
+		(theorem F blr_labelBelow ((L S B class)) (str #"((pNat L /\ pNat S) /\ pAdd L S = B) /\ paLT B " (number-text blocks) " -> paLT L " (number-text blocks)) (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F blr_stackPast ((A class)) (str #"pNat A -> ~ paLT (pAdd A " (number-text (field "blocks")) ") (pAdd (pAdd A " (number-text (field "stack")) ") " (number-text octets) ")") (proof (by lia)))
+		(theorem F blr_startPlus ((A class)) "pNat A -> ~ paLT (pAdd A mz) A" (proof (by lia)))
+		# what the way writes is what the names allow
+		(define changes
+			(let ((span (λ (b f t) (str "(blm_span (pAdd " b " " (number-text f) ") (pAdd " b " " (number-text t) "))"))))
+				(str "(blm_and " (span "A" (field "top") (field "stack")) " (blm_and " (span bottom 0 octets) " (blm_and " (span type-at 0 8) " (blm_and " (span "A" (field "wide") (field "opens")) " "
+					(span "A" (field "block-count") (field "blocks-seen")) "))))")))
+		(define wrote (str "(blr_wrote A " k-now ")"))
+		(theorem F blr_closureWrites ((A Nn class)) (str #"pNat A /\ pNat Nn -> blm_less " changes " " wrote)
+			(let* ((f (λ (name) (at-field 'anl name))) (own `(Lsyl blr_endNat (iand anl (Lsyl blr_twoNat anr)))) (plus (λ (p k) `(Lsyl blr_fieldNat (iand ,p ,(n k)))))
+					(in (λ (k p) (let ((at (foldr (λ (_ p) `(Lsyl blm_underRight ,p)) (if (= k 4) p `(Lsyl blm_underLeft ,p)) (iota 0 1 k)))) `(Lsyl blm_lessSpan ,at))))
+					(whole (λ (k a b) (in k `(Lsyl blm_underEnds (iand (iand (iand ,(f a) ,(f b)) (iand ,(f a) ,(f b))) (iand (Lsyl ordIrrefl ,(f a)) (Lsyl ordIrrefl ,(f b)))))))))
+				(named (foldr (λ (p r) (if r `(Lsyl blm_lessAnd (iand ,p ,r)) p)) #false
+					(list (whole 1 "top" "stack")
+						(in 2 `(Lsyl blm_underEnds (iand (iand (iand ,(plus (f "stack") 0) ,(plus (f "stack") octets)) (iand ,(f "stack") ,(f "blocks")))
+							(iand (Lsyl blr_startPlus ,(f "stack")) (Lsyl blr_stackPast anl)))))
+						(in 0 `(Lsyl blm_underEnds (iand (iand (iand ,(plus own 0) ,(plus own 8)) (iand ,own ,(plus own 8))) (iand (Lsyl blr_startPlus ,own) (Lsyl ordIrrefl ,(plus own 8))))))
+						(whole 4 "wide" "opens") (whole 3 "block-count" "blocks-seen"))))))
+		(define all-sets `((hM "xSet M") (hA "xSet A") (hIs "xSet Is") (hXt "xSet Xt") ,@item-sets (hLv "xSet Lv")))
+		(define end-classes '(P L R N M A B C O S Zs Lo Un Is Fn Nn Bv Cv Fd Vv Xt Bc Sh Be Lv))
+		(define F (add-theorem F 'blr_closurePost `((,@end-classes class) (b set) (bound m q g l s j w k z i t a c v o p x n u h d f set) ,@all-sets)
+			(str #"((" given #" /\ blm_same " wrote #" M m) /\ (mem_raw_loadRel m (pAdd A blf_top) u8 (pAdd " bottom " " (number-text octets) #") /\ (mem_raw_loadRel m (pAdd A blf_wide) u8 (pAdd u1 Nn) /\ (mem_raw_loadRel m (pAdd A blf_block_count) u8 (pAdd u1 Bc) /\ (mem_raw_loadRel m "
+				type-at #" u8 blc_any_type /\ " (stored-text (with-words closure-items '(Xt Xn))) "))))) -> " post)
+			(let* ((g (λ steps (apply on (append '(anl anl) steps)))) (ordered (g 'anl 'anl 'anr)) (ready (g 'anl 'anl 'anl)) (nat-a (pth ready 'anr 'anl 'anl 'anl)) (nn (g 'anr 'anl 'anl 'anl 'anr))
+					(book (g 'anr 'anl 'anr 'anl)) (off (g 'anr 'anl 'anr 'anr)) (wrote-m (on 'anl 'anr)) (got (λ steps (apply on (cons 'anr steps))))
+					(after `(iand (iand (iand ,ordered ,nn) ,(pth ready 'anr 'anl 'anr)) (iand (iand ,wrote-m ,book) (iand ,(got 'anr 'anl) ,(got 'anr 'anr 'anr 'anl)))))
+					(k-nat `(Lsyl blr_twoNat ,(fst nn))) (k-fits `(iand ,k-nat (Lsyl blr_twoBelow ,nn))) (grown `(Lsyl (!! blr_lispGrown j w k z) ,after))
+					(split `(Lsyl blm_sameLess (iand (Lsyl blr_wroteSplit (iand ,ordered ,k-fits)) ,wrote-m))) (new-set `(Lsyl (!! blr_typedSet t a c i v k w j z o p q s) ,after)))
+				(named `(iand
+					(iand ,split (iand ,(got 'anl) (Lsyl (!! blr_closurePushed g l s j k hIs hNn hLv hCv hBv hVv hXt ,from-set) (iand
+						(iand ,ordered (iand
+							(Lsyl blr_wordsFrom (iand (Lsyl blr_typesStayed ,after) (Lsyl blr_typesIn (iand ,ordered (iand ,k-nat (Lsyl blr_leOf ,k-fits))))))
+							(Lsyl (!! blr_namesFromWords j w c h z) (iand (iand ,(pth grown 'anr 'anl) (Lsyl blr_numbersIn ,ordered))
+								(iand (iand (iand ,(n names) (Lsyl blr_smallNat ,(fst nn))) (Lsyl blr_nextLe ,nn)) ,(n 2))))))
+						,(got 'anr 'anr 'anr 'anr)))))
+					(iand
+						(iand (Lmpd ,grown (Lsyl (!! blr_lispSays n x) (iand (La1i xSetS) (iand (iand (La1i blm_addSet) ,new-set) (Lsyl (!! blr_namesSet f h) (iand (La1i blm_addSet) ,new-set))))))
+							(Lsyl (!! blr_lispLast d f u v i j k w x hM xSetS hNn) (iand (La1i (xSetP hNn hXt)) ,after)))
+						(Lmpd (iand ,split ,(got 'anr 'anr 'anl)) (Lsyl (!! eal m) (Lsyl anr (Lsyl (!! blr_splitsOffAll m) ,off))))))))))
+
+		(define zeros-block "bln_row_closure_zeros_78")
+		(define end-count (number-text end-steps))
+		(define rest-steps (str "(pAdd " end-count " N)"))
+		(define turns (str "(pMul " (number-text turn) " Nn)"))
+		(define (all-w i) (str "A. w (blm_same mz M w -> blp_ok P L R " zeros-block " w (sxd_from1 (cgr_w " i " (cgr_w A (cgr_w Nn mz)))) b " rest-steps ")"))
+		(define F (add-theorem F 'blr_closureEnds `((,@end-classes class) (b set) (bound w m y q g l s j k z i t a c v o p x n u h d f set) ,@all-sets) (str given " -> " (all-w "Nn"))
+			(let* ((g (λ steps (apply on (cons 'anl steps)))) (ready (g 'anl 'anl 'anl)) (same-w (on 'anr)) (nat-a (pth ready 'anr 'anl 'anl 'anl)) (item (g 'anl 'anr)) (nums (g 'anr 'anl 'anl))
+					(cv (pth nums 'anl 'anl)) (nn (pth nums 'anl 'anr)) (vv (snd nums)) (book (g 'anr 'anl 'anr 'anl)) (off `(Lsyl (!! blr_splitsOffAll m) ,(g 'anr 'anl 'anr 'anr))) (way (g 'anr 'anr 'anl))
+					(k-nat `(Lsyl blr_twoNat ,(fst nn))) (k-fits `(iand ,k-nat (Lsyl blr_twoBelow ,nn))) (a-k `(iand ,nat-a ,k-nat)) (a-low `(iand ,a-k ,(snd k-fits)))
+					(ready-w `(Lsyl (blr_readyStays hA) (iand (iand ,ready ,(pth ready 'anl 'anr)) ,same-w))) (own `(Lsyl blr_endNat ,a-k))
+					(stays (λ (k p) `(Lmpd ,p (Lsyl (!! blr_noneStays x u q blm_addSet) (iand ,same-w (Lsyl blr_fieldNat (iand ,nat-a ,(n k)))))))) (kept (λ (f p) (stays (current f) p))) (in-arena (λ (f p) (stays (field f) p)))
+					(area-t `(Lsyl blk_part (iand ,(snd ready-w) (iand (iand ,own ,(n 8)) (iand (Lsyl blr_typeAbove ,a-k) (Lsyl blr_typeEnd ,a-low))))))
+					(area-p `(Lsyl (blm_sameArea blm_addSet ,(num octets)) (iand ,same-w ,(pth way 'anr 'anr 'anl))))
+					(bc (pth off 'anl 'anl 'anl)) (sh (pth off 'anl 'anl 'anr)) (be (pth off 'anl 'anr)) (nat-sh (fst (snd `(Lsyl blm_loadBits ,(fst sh))))) (lv `(iand ,(pth sh 'anr 'anl) (Lsyl blr_labelBelow (iand (iand (iand ,(pth sh 'anr 'anl) ,nat-sh) ,(pth sh 'anr 'anr)) ,(pth bc 'anr 'anr)))))
+					(stack-at (λ (k) (if (= k 0) `(Lsyl blm_baseBits ,area-p) `(Lsyl (blm_atBits ,(bkM-nat k) ,(le k octets)) ,area-p))))
+					(slot-sum (λ (k) (if (= k 0) same `(opsSym (Lsyl blr_slotSum (iand (iand ,nat-a (iand ,(n k) ,(n 128))) (La1i ,(bkM-add k 128))))))))
+					(backs (map (λ (i) (cons (take i 3) (let ((k (caddr (caddr i)))) `(iand ,(slot-sum k) (iand ,(stack-at (+ k 128)) ,(stack-at k)))))) (filter (λ (i) (and (eq? (car i) 'fact) (pair? (cadr i)) (eq? (car (cadr i)) 'sub) (pair? (caddr i)))) (list-ref closure-end 2)))))
+				(named `(!! iald w (exp (Lsyl (!! blr_closure_end_in m xSetS) (iand ,ready-w (iand
+					(!! iald m (exp (Lmpd
+						(Lsyl (!! blr_closurePost m q g l s j w k z i t a c v o p x n u h d f ,@(map car all-sets)) (iand
+							(iand ,(on 'anl 'anl) (Lsyl blm_sameThen (iand (Lsyl (!! blr_sameNone x y u) ,(on 'anl 'anr)) (Lsyl blm_sameLess (iand (Lsyl blr_closureWrites (iand (Lsyl ,nat-a anl) (Lsyl ,(fst nn) anl))) ,(on 'anr 'anl))))))
+							,(on 'anr 'anr)))
+						(Lsyl (!! eal m) (Lsyl (Lsyl (!! blr_closureEndingAll m) ,(g 'anr 'anr 'anr)) anl)))))
+					,(needs (list-ref closure-end 2)
+						(append backs
+							(list (cons at-work (in-arena "item" (fst item))) (cons '(below Nn) nn) (cons (list 'load 'A (current "e")) (kept "e" (pth item 'anr 'anl))) (cons (list 'load 'A (current "a")) (kept "a" (pth item 'anr 'anr 'anl)))
+								(cons '(below Vv) vv) (cons (list 'load 'A (current "v")) (kept "v" (pth item 'anr 'anr 'anr 'anr 'anr)))
+								(cons '(below Cv) `(iand ,(fst cv) (Lsyl blr_belowLast (iand (iand (iand ,(fst cv) ,(fst nn)) ,(snd cv)) ,(snd nn))))) (cons (list 'load 'A (current "c")) (kept "c" (pth item 'anr 'anr 'anr 'anr 'anl)))
+								(cons (list 'load 'A (current "b")) (kept "b" (pth item 'anr 'anr 'anr 'anl)))
+								(cons '(fact (ltu Nn Nn)) `(Lsyl ordIrrefl ,(fst nn))) (cons '(fact (eq Nn Nn)) same) (cons (list 'fact (list 'ltu 'Nn last)) (snd nn))
+								(cons '(base Tv) area-t)
+								(cons (list 'fact (list 'add (list 'at 'A (field "types")) '(lin 16 (8 Nn)))) `(iand (Lsyl blr_typeSum (iand ,nat-a ,(fst nn))) (Lsyl blm_baseBits ,area-t)))
+								(cons '(apart A 0 "numbers") `(orrd (Lsyl blr_typeOver ,a-k)))
+								(cons '(below Bc) (snd bc)) (cons '(load A "block-count") (in-arena "block-count" (fst bc))) (cons '(load A "shift") (in-arena "shift" (fst sh))) (cons '(load A "blocks-end") (in-arena "blocks-end" (fst be)))
+								(cons '(word Lv) (below-word blocks lv)) (cons '(fact (sub Bc Sh)) `(iand ,(pth sh 'anr 'anr) (iand ,(below-word blocks (snd bc)) ,(below-word blocks lv)))) (cons '(fact (ltu Bc Be)) (snd be))
+								(cons '(load A "top") (in-arena "top" (fst way))) (cons '(base Pv) area-p) (cons '(apart A 0 "stack") (pth way 'anr 'anr 'anr))
+								(cons '(apart A "blocks" "args") `(orld (Lsyl blr_stackPast ,nat-a))) (cons '(apart Tv 0 8) `(orld (Lsyl blr_typePast ,a-k)))))))))))))))
+
+		# --The whole block
+		(define row-steps (str "(pAdd " (number-text start-steps) " (pAdd " turns " " end-count "))"))
+		(define (row-ok k) (str "blp_ok P L R bln_row_closure M " run " b " k))
+		(define walked (str "(pAdd " (number-text start-steps) " (pAdd " turns " " rest-steps "))"))
+		(define total (str "(pAdd " row-steps " N)"))
+		(theorem F blr_closureSum ((Nn N class)) (str #"pNat Nn /\ pNat N -> " walked " = " total) (proof (by lia)))
+		(theorem F blr_closureAhead ((Nn N class)) (str #"pNat Nn /\ pNat N -> pNat (pAdd " turns " " rest-steps ")") (proof (by lia)))
+		(theorem F blr_closureRest ((N class)) (str "pNat N -> pNat " rest-steps) (proof (by lia)))
+		(theorem F blr_closureStepsC ((P L R M A K J class) (b set)) (str "K = J -> (" (row-ok "K") " <-> " (row-ok "J") ")") (proof (by congr)))
+		(theorem F blr_belowNames ((K class)) (str #"pNat K /\ paLT K " (number-text last) " -> paLT K " (number-text names)) (proof (by lia :cert ((0 1)))))
+		(define F (add-theorem F 'blr_closureRow `((,@end-classes X class) (b set) (bound l s w m y q g j k z i t a c v o p x n u h d f set) ,@all-sets)
+			(str "((" given #" /\ blr_zeros X) /\ " listing ") -> " (row-ok total))
+			(let* ((g (λ steps (apply on (append '(anl anl) steps)))) (ready (g 'anl 'anl 'anl)) (nat-a (pth ready 'anr 'anl 'anl 'anl)) (nat-n (pth ready 'anl 'anr)) (item (g 'anl 'anr)) (nums (g 'anr 'anl 'anl)) (words (on 'anr))
+					(cv (pth nums 'anl 'anl)) (nn (pth nums 'anl 'anr)) (vv (snd nums)) (book (g 'anr 'anl 'anr 'anl)) (nn-low `(iand ,(fst nn) (Lsyl blr_belowNames ,nn))) (bits-n (below-word names nn-low))
+					(with-steps (λ (p) `(Lsyl (blr_readyStays hA) (iand (iand ,ready ,p) (La1i (ax_mp tru blm_same0)))))))
+				(named `(mpbid (Lsyl blr_closureStepsC (Lsyl blr_closureSum (iand ,(fst nn) ,nat-n)))
+					(Lsyl (!! blr_closure_start_in m hM) (iand ,(with-steps `(Lsyl blr_closureAhead (iand ,(fst nn) ,nat-n))) (iand
+						(!! iald m (Lsyl (!! blr_closure_loop m i c d j w v h z x u q hA) (iand
+							(iand (iand (iand ,(fst item) (iand ,(pth item 'anr 'anl) (iand ,(pth words 'anl 'anl) ,(pth words 'anl 'anr)))) (iand ,nn-low (iand ,(snd words) ,(on 'anl 'anr))))
+								,(with-steps `(Lsyl blr_closureRest ,nat-n)))
+							(Lsyl (!! blr_closureEnds w m y q g l s j k z i t a c v o p x n u h d f ,@(map car all-sets)) ,(on 'anl 'anl)))))
+						,(needs (list-ref closure-start 2)
+							(list (cons at-work (fst item)) (cons '(below Nn) nn-low) (cons '(load A "wide") (fst book)) (cons (list 'load 'A (current "c")) (pth item 'anr 'anr 'anr 'anr 'anl))
+								(cons '(below Cv) `(iand ,(fst cv) (Lsyl blr_belowLast (iand (iand (iand ,(fst cv) ,(fst nn)) ,(snd cv)) ,(snd nn))))) (cons '(fact (ltu Cv Nn)) (snd cv))
+								(cons '(below Vv) vv) (cons (list 'load 'A (current "v")) (pth item 'anr 'anr 'anr 'anr 'anr)) (cons (list 'load 'A (current "e")) (pth item 'anr 'anl)) (cons (list 'fact (list 'ltu 'Vv small)) (snd vv))
+								(cons '(fact (ltu Nn 0)) `(Lsyl blr_notBelow ,(fst nn))) (cons '(fact (sub Nn 0)) `(iand (opsSym (Lsyl blm_zero ,(fst nn))) (iand ,bits-n ,bits-n))) (cons '(fact (eq Nn Nn)) same)))))))))))
+
+		# --The row
+		(define splits-text
+			(str "blr_splits M A S Zs (blr_lispPlaces A) Is " post-items " " (number-text octets) " (blr_lispNames A) (blr_lispLater A) Lo " old-names " " new-names " Un bln_row_closure " row-steps " P L R N b"))
+		(define F (add-theorem F 'blr_closureSplit `((,@next-classes class) (b set) (bound m set)) (str "(" way-in " -> " ends " -> " (row-ok total) ") -> " splits-text) (named 'Lid)))
+		(define lift-classes '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo X Is Un Rn P L R N Fn Nn Bv Cv Fd Vv Xt Bc Sh Be Lv))
+		(define lift-sets (append all-sets '((hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G") (hZ "xSet Z"))))
+		(define lift-bound '(w m y q g l s j k z i t a c v o p x n u h d f))
+		(define lift-text
+			(str"(" nums #" /\ (blr_zeros X /\ (pr M (pr Un " at-work-text ") e. Lo -> " off "))) -> blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispNames A) (blr_lispLater A) Lo "
+				"(blt_put blr_opClosure Fn Nn Bv Cv Fd Vv) Nn X Is " old-names " Un " post-items " " new-names " Rn " row-steps " mz bln_row_closure P L R N b"))
+		(define F (add-theorem F 'blr_closureLift `((,@lift-classes class) (b set) (bound ,@lift-bound set) ,@lift-sets) lift-text
+			(let* ((op (num op-closure)) (rest (apply pS (map car item-sets))) (h (on 'anl 'anl 'anl 'anl)) (in (λ steps (apply on (append '(anl anl anl anr) steps))))
+					(ready (in 'anl 'anl)) (nat-a (λ (p) (pth p 'anr 'anl 'anl 'anl))) (high (in 'anl 'anr)))
+				(named `(Lsyl (blr_liftFirst hA hB hC hO hG hZ hIs) (iand
+					(iand (La1i (ax_mp (ax_mp (iani ,(le (offset "blc_op-program") op-closure) ,(bkM-lt op-closure (offset "blc_op-fill"))) (blr_recordOf ,op ,rest)) (blr_recordFirst (xSetP ,op ,rest))))
+						(iand ,(n octets) (La1i ,(le octets (* 128 (offset "blc_most-pushes"))))))
+					(exp (Lmpd
+						(Lsyl (!! blr_closureList l s) (iand (iand ,(nat-a (on 'anr 'anl 'anl)) ,(on 'anr 'anl 'anr)) ,(on 'anl 'anl 'anl 'anl)))
+						(!! opsElim l (!! opsElim s (exp (Lsyl (!! blr_closureSplit m) (exp (exp
+							(Lsyl (!! blr_closureRow l s w m y q g j k z i t a c v o p x n u h d f ,@(map car all-sets)) (iand
+								(iand
+									(iand (iand (iand ,ready ,(in 'anr 'anl)) (Lsyl (blr_closureLoads ,@(map car item-sets)) (iand ,(nat-a ready) ,high)))
+										(iand (iand ,(on 'anl 'anl 'anl 'anl 'anl) (iand (Lsyl (!! blr_lispKnows n x hM hNn hXt) ,(in 'anr 'anr 'anl)) (Lmpd ,(in 'anr 'anr 'anr) ,(on 'anl 'anl 'anl 'anl 'anr 'anr))))
+											(iand anlr (Lsyl (!! blr_closureEndingOf m) anr))))
+									,(on 'anl 'anl 'anl 'anl 'anr 'anl))
+								,(on 'anl 'anl 'anr)))))))))))))))))
+		(define F (add-public F 'blr_closure `((,@lift-classes class) (b set) ,@lift-sets) lift-text (with-dummies ,(names-of (length lift-bound)) (cons 'blr_closureLift (map car lift-sets)))))
+	))

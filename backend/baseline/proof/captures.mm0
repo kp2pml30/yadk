@@ -1,0 +1,36 @@
+import "splits.mm0";
+import "closures.mm0";
+--| The number of the record of a closure, of rank 2
+def blr_opClosure: class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2))))) $;
+--| What `row-closure` makes: 2 words at the end of the block, `op-new`, the next block with the label `Lv` and the types `Xt`, and in it the head, the code and the environment.
+--| Names of rank 1 are 3 more, and `N+3`, `N+4` are free behind them
+def blr_closureItems (Nn Bv Cv Vv Lv Xt Is: class): class =
+  $ (pr (blt_with (blt_put blc_any_const u40 (pAdd (Tb1 u1) Nn) mz mz mz u2) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 Nn) mz mz mz u8) mz mz)
+    (pr (blt_with (blt_put blc_op_new mz (pAdd (Tb1 u1) Nn) (pAdd u4 Nn) Lv u1 (pAdd u1 Nn)) (pAdd u1 Nn) (blr_namesFrom (pAdd u1 Nn) u2))
+    (pr (blt_with (blt_put blc_any_block mz mz Lv mz mz mz) (pAdd u2 Nn) Xt)
+    (pr (blt_with (blt_put blc_any_const u40 (pAdd (Tb1 u1) Nn) mz mz mz mz) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 Nn) mz mz mz (pAdd (Tb1 (Tb1 u20000000)) (pMul u10 Vv))) mz mz)
+    (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (pAdd (Tb1 u1) Nn) (pAdd u4 Nn) mz) mz mz)
+    (pr (blt_with (blt_put blc_any_addr mz (pAdd (Tb1 u1) Nn) Bv mz mz mz) mz mz)
+    (pr (blt_with (blt_put blc_any_to_any mz (pAdd u4 Nn) (pAdd (Tb1 u1) Nn) mz mz mz) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 (pAdd (Tb1 u1) Nn) mz mz mz mz) mz mz)
+    (pr (blt_with (blt_put blc_op_set mz mz u1 (pAdd (Tb1 u1) Nn) (pAdd u4 Nn) mz) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 (pAdd (Tb1 u1) Nn) mz mz mz u1) mz mz)
+    (pr (blt_with (blt_put blc_op_set mz mz u1 (pAdd (Tb1 u1) Nn) (pAdd (Tb1 u1) Cv) mz) mz mz)
+    (pr (blt_with (blt_put blc_any_to_any mz (pAdd (Tb1 u1) Nn) u1 mz mz mz) mz mz) Is)))))))))))))) $;
+--| What `Lo` has to give to a row that splits its block: room for the label `Lv` of the next one, and the items `Js` to come are right with 1 block more
+def blr_splitsOff (Lo M A Un Js Bc Sh Be Lv: class) (.m: set): wff =
+  $ (((mem_raw_loadRel M (pAdd A blf_block_count) u8 Bc /\ (pNat Bc /\ paLT Bc u10000000000)) /\ (mem_raw_loadRel M (pAdd A blf_shift) u8 Sh /\ (pNat Lv /\ pAdd Lv Sh = Bc))) /\
+      (mem_raw_loadRel M (pAdd A blf_blocks_end) u8 Be /\ paLT Bc Be)) /\
+    A. m ((blm_same (blr_splitting A) M m /\ mem_raw_loadRel m (pAdd A blf_block_count) u8 (pAdd u1 Bc)) -> pr m (pr Un Js) e. Lo) $;
+--| `row-closure`: it makes these items of the item at work, whose capture is a name and whose words are all 0, and the closure is the next name
+theorem blr_closure (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo X Is Un Rn P L R N Fn Nn Bv Cv Fd Vv Xt Bc Sh Be Lv: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hIs: $ xSet Is $) (hXt: $ xSet Xt $) (hFn: $ xSet Fn $) (hNn: $ xSet Nn $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hFd: $ xSet Fd $) (hVv: $ xSet Vv $)
+  (hLv: $ xSet Lv $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $):
+  $ (((pNat Cv /\ paLT Cv Nn) /\ (pNat Nn /\ paLT Nn (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))) /\ (pNat Vv /\ paLT Vv u10000000)) /\
+      (blr_zeros X /\ (pr M (pr Un (pr (blt_with (blt_put blr_opClosure Fn Nn Bv Cv Fd Vv) Nn X) Is)) e. Lo ->
+        blr_splitsOff Lo M A Un (blr_closureItems Nn Bv Cv Vv Lv Xt Is) Bc Sh Be Lv)) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispNames A) (blr_lispLater A) Lo (blt_put blr_opClosure Fn Nn Bv Cv Fd Vv) Nn X Is
+      (pr Nn Xt) Un (blr_closureItems Nn Bv Cv Vv Lv Xt Is) (pr (pAdd u1 Nn) (blr_lispTyped Xt (pAdd u2 Nn))) Rn
+      (pAdd (Tb1 (Tb0 (Tb0 (Tb1 u2)))) (pAdd (pMul (Tb0 (Tb0 (Tb1 (Tb1 u2)))) Nn) (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))))))) mz bln_row_closure P L R N b $;
