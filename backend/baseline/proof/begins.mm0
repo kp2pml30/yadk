@@ -1,0 +1,10 @@
+import "knows.mm0";
+import "starts.mm0";
+--| What a row that starts a block needs of `Lo`, where the item at work goes to `Js`: the number of the last block and the next one are below 2^40, and `Lo` goes on with
+--| `Js` where the 2 words have the next number and the last block of the text is open
+def blr_starts (A Nb Lo Un Is Js: class) (.m .l .n: set): wff = $ A. m (pr m (pr Un Is) e. Lo -> E. l
+  ((mem_raw_loadRel m (pAdd A blf_last_block) u8 l /\ (pNat l /\ paLT (pAdd u1 l) u10000000000)) /\
+    A. n (((blm_same (blr_counts A) m n /\ blr_blocks m n A Nb) /\ (mem_raw_loadRel n (pAdd A blf_last_block) u8 (pAdd u1 l) /\ mem_raw_loadRel n (pAdd A blf_scope) u8 (pAdd u1 l))) ->
+      pr n (pr Un Js) e. Lo))) $;
+--| `Lo` behind that block: the items to come are fixed, so it only has to stay
+def blr_first (Lo Un Js: class) (.m .y: set): class = $ relationClass m y (pr m (pr Un Js) e. Lo) $;
