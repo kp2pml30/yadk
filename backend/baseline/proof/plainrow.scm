@@ -2,6 +2,7 @@
 (define-library (backend baseline proof plainrow)
 	(import (owl toplevel)
 		(core file)
+		(only (core form) assert-text)
 		(only (model amd64 mem sem) bkM-nat)
 		(only (frontend sx baseline proof blocks) number-text)
 		(backend object proof tac)
@@ -118,6 +119,8 @@
 							(returned branch-test ends))))))
 
 		# --The row
+		(define (add-public F name binders text proof)
+			(put F 'decls (cons (list 'theorem name 'pub (assert-text "theorem" name binders text) (cons proof binders)) (get F 'decls '()))))
 		(define (after m v k w f e)
 			(str "((blr_all J " v " Vf " m " A B C O S G In Qn (blo_and H " e ") Sa Da " w " " next-end " " f " Rn mz Ls Ad Nb " k #" /\ ((blm_same (blr_opening A B C S Z) E " m #" /\ blr_blocks E " m #" A Nb) /\ "
 				"pr " m " (pr " w " (pr " f " " e ")) e. Br)) -> blp_ok P L R bln_next " m " (sxd_from1 (cgr_w A mz)) b N)"))
@@ -147,7 +150,7 @@
 			(define left `(iand (iand ,(x 'anl 'anl 'anl) (mpbid (Lsyl blr_allC ,(fst rg)) ,(x 'anl 'anr 'anl))) (iand (iand ,(fst item) ,its-words) ,(fst (branch 3)))))
 			(define right `(iand (iand anr ,(its 3 'anr)) (iand (iand ,(x 'anr 'anl) ,(snd rg)) (iand ,(x 'anr 'anr 'anl) ,(on 'anl 'anl 'anl 'anr 'anr)))))
 			(define binders `((,@whole-classes ,@more P L R N class) (b set) ,@set-hyps ,@hyps))
-			(add-theorem
+			(add-public
 				(add-theorem F (name "blr_rowOpens") binders
 					(str pre #" /\ ((" opens-given #") /\ " (later-text sa da br) ") -> blp_ok P L R bln_sink_branch M " (args-text '("A")) " b (pAdd " (number-text steps) " N)")
 					(named `(Lmpd (Lsyl (!! blr_itemOut p t) ,(on 'anr 'anl 'anl 'anl 'anr)) ,(elim '(p t)
