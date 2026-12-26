@@ -75,9 +75,9 @@
 			`(Lmpd anr ,(elim '(w d) `(mpbird (noteqd (Lsyl Teqeq1 ,(fst (snd 'anr)))) (La1i (xPairNe ,(num 0)))))))
 		(theorem F lct_writeEvent ((M F A N R E class)) #"linux_amd64_writeRel M F A N R E -> ~ E = mz"
 			`(mpbird (noteqd (Lsyl Teqeq1 ,(fst (snd 'Lid)))) (La1i (xPairNe ,(num 1)))))
-		# from GOES in the history with the event, that in `d`
-		(define (in-d event hist goes)
-			(split hist `(sylc absurd (Lsyl ,event ,(snd (up 1))) ,(fst 'anr)) `(mpbird ,(congr 'congr_cgr_goes same same same same same same (snd 'anr)) (Lsyl ,goes ,(up 1)))))
+		# WRAP of what `go` gives in the history `d`, which has the event, from CTX that Q holds and what the call did
+		(define (in-d event hist ctx wrap)
+			(split hist `(sylc absurd (Lsyl ,event ,(snd (up 1))) ,(fst 'anr)) (wrap `(Lsyl go (iand (Lsyl ,ctx anl) ,(snd 'anr))))))
 
 		(theorem F lct_readAny ((M Y U C class) (bound r q e set) (hM "xSet M") (hY "xSet Y") (hU "xSet U") (hC "xSet C"))
 			#"mem_raw_writable M U C /\ pNat U -> E. r E. q E. e linux_amd64_readRel M Y U C r q e"
@@ -103,10 +103,10 @@
 			(let* ((ctx (λ path (apply pth (cons (up d) (append '(anl anl) path))))) (at-known (λ path (apply pth (cons `(Lsyl at ,(ctx 'anl)) path)))) (env (fst (ctx 'anr))))
 				(list (mps `(obl_oneAt hF ,BV ,V hY) env (pth ops 'anl 'anl) (at-known 'anl 'anl)) (mps `(obl_oneAt hA ,BV ,V hU) env (pth ops 'anl 'anr) (at-known 'anl 'anr))
 					(mps `(obl_oneAt hN ,BV ,V hC) env (pth ops 'anr) (at-known 'anr)))))
-		(add-public F lct_letRead `((Q wff) (P L K M G X F A N J Y U C class) (b set) (bound r m e set)
+		(add-public F lct_letRead `((Q wff) (P L K M G X F A N J Y U C class) (b set) (bound r m e d set)
 				(hM "xSet M") (hG "xSet G") (hX "xSet X") (hF "xSet F") (hA "xSet A") (hN "xSet N") (hJ "xSet J") (hY "xSet Y") (hU "xSet U") (hC "xSet C")
 				(hb "Q -> b ec. K") (at ,(str "Q -> " known)) (buf #"Q -> yb_bits u40 C /\ (pNat U /\ mem_raw_writable M U C)")
-				(go ,(str #"Q /\ linux_amd64_readRel M Y U C r m e -> " (goes "m" after "J" "(pr e b)"))))
+				(go ,(str #"(Q /\ linux_amd64_readRel M Y U C r m e) /\ d = pr e b -> " (goes "m" after "J" "d"))))
 			(str "Q -> " (goes "M" "G" "(yb_let X (linux_amd64_read F A N) J)" "b"))
 			`(!! lct_letGoes v m e d r p hM hG hX ,(set-of-call 0) hJ hb
 				,(uses '(r m e) `(Lsyl (!! lct_readAny r m e hM hY hU hC) (iand ,(snd (snd '(Lsyl buf anl))) ,(fst (snd '(Lsyl buf anl)))))
@@ -114,11 +114,11 @@
 				(Lmpd (Lsyl (!! obl_readOf x1 p1 c1 r hF hA hN) (Lsyl anr anl)) (!! opsElim x1 (!! opsElim p1 (!! opsElim c1 (!! eximd r (exp
 					,(note `(mpbid ,(apply congr (append '(congr_linux_amd64_readRel) (list same) (values-are 1 (fst (fst 'anr))) (list same same same))) ,(snd (fst 'anr)))
 						`(iand (iand ,(snd (at 2 1)) (sylc obl_readBits ,(fst `(Lsyl buf ,(pth (up 2) 'anl 'anl 'anl))) anr))
-							,(in-d '(!! lct_readEvent w1 d1)(pth (up 2) 'anr) `(Lsyl go (iand ,(pth (up 2) 'anl 'anl 'anl) anr)))))))))))))
-		(add-public F lct_letWrite `((Q wff) (P L K M G X F A N J Y U C class) (b set) (bound r e set)
+							,(in-d '(!! lct_readEvent w1 d1) (pth (up 2) 'anr) `(iand ,(pth (up 2) 'anl 'anl 'anl) anr) (λ (p) p))))))))))))
+		(add-public F lct_letWrite `((Q wff) (P L K M G X F A N J Y U C class) (b set) (bound r e d set)
 				(hM "xSet M") (hG "xSet G") (hX "xSet X") (hF "xSet F") (hA "xSet A") (hN "xSet N") (hJ "xSet J") (hY "xSet Y") (hU "xSet U") (hC "xSet C")
 				(hb "Q -> b ec. K") (at ,(str "Q -> " known)) (buf #"Q -> yb_bits u40 C /\ mem_raw_readable M U C")
-				(go ,(str #"Q /\ linux_amd64_writeRel M Y U C r e -> " (goes "M" after "J" "(pr e b)"))))
+				(go ,(str #"(Q /\ linux_amd64_writeRel M Y U C r e) /\ d = pr e b -> " (goes "M" after "J" "d"))))
 			(str "Q -> " (goes "M" "G" "(yb_let X (linux_amd64_write F A N) J)" "b"))
 			`(!! lct_letGoes v m e d r p hM hG hX ,(set-of-call 1) hJ hb
 				,(wits '((n hM))
@@ -129,8 +129,8 @@
 					,(let ((base (up 2)) (ops (pth (at 2 2) 'anl 'anl)))
 						(note `(mpbid ,(apply congr (append '(congr_linux_amd64_writeRel) (list same) (values-are 2 ops) (list same same))) ,(snd (fst 'anr)))
 							`(iand (iand ,(snd (at 3 2)) (sylc obl_writeBits ,(fst `(Lsyl buf ,(pth (up 3) 'anl 'anl 'anl))) anr))
-								,(in-d 'lct_writeEvent (pth (up 3) 'anr)
-									`(mpbird ,(congr 'congr_cgr_goes same same same (at 3 1) same same same) (Lsyl go (iand ,(pth (up 3) 'anl 'anl 'anl) anr))))))))))))))))
+								,(in-d 'lct_writeEvent (pth (up 3) 'anr) `(iand ,(pth (up 3) 'anl 'anl 'anl) anr)
+									(λ (p) `(mpbird (Lsyl ,(congr 'congr_cgr_goes same same same (at 3 1) same same same) anl) ,p)))))))))))))))
 
 		(theorem F lct_mmapAny ((M C class) (bound r set)) "E. r linux_amd64_mmapRel M C r M" '(!! obl_mmapCan r))
 		(add-public F lct_letMmap `((Q wff) (P L K M G X N J C class) (b set) (bound r m set)
