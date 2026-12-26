@@ -94,7 +94,7 @@
 						(lf (list 'and '(and (mem_raw_loadRel M (pAdd Lk (pMul (u8) i)) (u8) w) (and (pNat (pAdd Lk (pMul (u8) i))) (not (paLT (u800000000000) (pAdd (pAdd Lk (pMul (u8) i)) (u8)))))) '(= v (pAdd w Sh)))
 							`(iand
 								(iand (mpbid ,(congr 'congr_mem_raw_loadRel same place same same) ,(pth at 'anl 'anl))
-									(iand (mpbid (Lsyl bNatCong ,place) ,(pth at 'anl 'anr 'anl)) (mpbid (noteqd ,(congr 'congr_paLT same `(Lsyl Taddeq1 ,place))) ,(snd at))))
+									(iand (mpbid (Lsyl bNatCong ,place) ,(pth at 'anl 'anr 'anl 'anl)) (mpbid (noteqd ,(congr 'congr_paLT same `(Lsyl Taddeq1 ,place))) ,(snd at))))
 								,(of 'anr 'anr))))))))))))))
 		(theorem F blr_wordReadC ((M T Qc Lk Sh E X V class) (i v set) (bound w set)) (str "v = V -> (" (reads "v") " <-> " (reads "V") ")") (proof (by congr)))
 		(theorem F blr_wordReadOf ((M T Qc Lk Sh E X V class) (bound i v h z w set) (hV "xSet V")) (reads "V")
