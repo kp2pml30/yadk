@@ -9,6 +9,6 @@ def blz_loadTurns (Rr: class) (.h .d .v .x .r .k: set): wff = $ A. h A. d A. v A
 --| So the item of `load-names` before items that are the term `Tn` is this term behind the reads of the `Cn` slots from `In` on
 theorem blz_loadShows (Rr En H Is Tn G J Cn In Dn X: class) (hH: $ xSet H $) (hIs: $ xSet Is $) (hTn: $ xSet Tn $) (hG: $ xSet G $) (hJ: $ xSet J $) (hDn: $ xSet Dn $)
   (hCn: $ xSet Cn $) (hIn: $ xSet In $) (hX: $ xSet X $):
-  $ (blz_loadTurns Rr /\ (((sx_isNat Dn /\ bls_isName (natv Dn)) /\ sx_isOTerm Tn) /\ blz_shows Rr En (blz_is mz H Is (pr Tn G) J))) ->
-    ((sx_isNat Cn /\ sx_isNat In) /\ ~ paLT blc_names (pAdd (lz_free (natv In)) (natv Cn)) ->
+  $ (blz_loadTurns Rr /\ (((sx_isNat Dn /\ blz_isName (natv Dn)) /\ sx_isOTerm Tn) /\ blz_shows Rr En (blz_is mz H Is (pr Tn G) J))) ->
+    ((sx_isNat Cn /\ sx_isNat In) /\ ~ paLT (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) (pAdd (lz_free (natv In)) (natv Cn)) ->
       blz_shows Rr En (blz_is mz H (pr (blt_with (blt_put blc_op_load_names mz mz mz mz (natv Dn) (natv In)) (natv Cn) X) Is) (pr (s_lz_load Cn In Dn Tn) G) J)) $;
