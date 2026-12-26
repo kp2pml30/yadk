@@ -119,7 +119,8 @@
 					(iand (Lsyl blm_sameLess (iand (Lsyl blr_countsInner (iand ,order ,(snd given))) ,step-same)) ,(snd then))))))
 		# what is shown behind the row is shown from there on
 		(define end-sets (filter (λ (h) (memq (car h) '(hM hY hUn hJs))) sets))
-		(define F (add-theorem F 'blr_blockBegunEnd `((,@classes Ye R class) (b set) (n set) (bound o a c d e set) ,@end-sets)
+		(define end-classes (filter (λ (x) (not (memq x '(Rg Kc Fi E X Is)))) classes))
+		(define F (add-theorem F 'blr_blockBegunEnd `((,@end-classes Ye R class) (b set) (n set) (bound o a c d e set) ,@end-sets)
 			(str #"(blr_renews A Nb Ev Eh /\ blr_kept A B S Z Eh Y M n) /\ " (end "M" "Y" "Lo") " -> " (end "n" start fixed))
 			(let ((kept1 (on 'anl 'anr)) (kept2 (on 'anr 'anl 'anr)))
 				`(Lmpd anr (Lsyl (!! alimd o (imim1d (exp
