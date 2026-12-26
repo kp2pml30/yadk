@@ -27,7 +27,7 @@
 		(only (backend baseline proof calls) call-text given-of core-text)
 		(only (backend baseline proof links) args-text with-results pool set-all has word-at name-at words-behind area-behind joined via link passing returned known with-extra exchange add-linked))
 	(export via-way via-emission via-call via-store via-assign via-turn passing returned retext replace requeue known with-extra word-at finish has order-of add-chain add-turn add-quiet chain-binders turn-binders
-		turn-text turn-text-as turn-given pool start start-turn quiet-far add-by less split rest-nat contract-frame bound)
+		turn-text turn-text-as turn-given pool start start-turn quiet-far add-by less split rest-nat contract-frame bound behind taken idle-to framed-by)
 	(begin
 		(define str string-append)
 		(define sets '(hA hB hC hO hG))
@@ -47,7 +47,7 @@
 		(define (start-turn own-name room left)
 			(set-all (start own-name room) 'more (turn-given 'more) 'nat-r (turn-given 'nat-r) 'pre (turn-given 'pre) 'left left))
 		(define (less lemma f to) `(,lemma ,(bkM-nat f) ,(bkM-nat to) ,(le f to)))
-		# a quiet procedure writes neither the ring nor `spare`: from the lemma for `bls_turns` that for `blr_quiet`, and `blm_far` of that and T
+		# a quiet procedure writes neither the ring nor `spare`: from the lemma for `bls_turns` that for `blr_quietSpans`, and `blm_far` of that and T
 		(define (quiet? st) (let ((p (assq 'quiet st))) (and p (cdr p))))
 		(define (by-region st lemma)
 			(if (quiet? st) (cdr (assq lemma '((bls_emitsTurns . blr_emitsQuiet) (bls_marksTurns . blr_marksQuiet) (bls_turnsMore . blr_quietMore) (blr_turnTo . blr_quietTo)))) lemma))
@@ -86,13 +86,16 @@
 		(define (own-word st) `(iani ,(bkM-nat (has st 'own)) ,(le (has st 'own) frames-end)))
 		(define (with-gen keyed) (λ (st) (append (keyed st) (list (cons '(load A "gen") (core-of (has st 'core) 'gen))))))
 
+		# behind a step from CORE that writes only to frames before that of ST: `bls_core`, and what stays
+		(define (framed-by st core step)
+			(let ((own (has st 'own)) (first (field "head-frame")))
+				`(Lsyl (bls_framed ,@sets (iani ,(bkM-nat first) ,(le first first)) (iani ,(bkM-nat own) ,(le own own)) ,(own-word st)) (iand ,core ,step))))
+
 		# --Steps
 		(define (via-way way keyed next)
 			(via way (with-gen keyed)
 				(λ (st) (λ (in m post)
-					(let* ((own (has st 'own))
-							(framed `(Lsyl (bls_framed ,@sets (iani ,(bkM-nat (field "head-frame")) ,(le (field "head-frame") (field "head-frame"))) (iani ,(bkM-nat own) ,(le own own)) ,(own-word st))
-								(iand ,(has in 'core) ,(post 0)))))
+					(let* ((own (has st 'own)) (framed (framed-by st (has in 'core) (post 0))))
 						(with-words (taken (moved st in m (fst framed) (snd framed) own (snd framed) #false) 1) (new-words (list-ref way 6) post)))))
 				next))
 		(define (via-emission way keyed text next)

@@ -2,7 +2,7 @@ import "fetches.mm0";
 import "turncalls.mm0";
 import "turnways.mm0";
 --| What a procedure may write that leaves alone the ring and `spare`, and `blr_turn` for such a one
-def blr_quiet (A C O S F: class): class = $ blm_and (bls_emits A O S F) (bls_marks A C O F) $;
+def blr_quietSpans (A C O S F: class): class = $ blm_and (bls_emits A O S F) (bls_marks A C O F) $;
 def blr_quietly (J V M A B C O S G I Q H U D E X Ls T Fr P L R W Rs N Wo Zo Fo Rl Qu Hw: class) (b: set) (.m .i: set): wff =
-  $ A. m A. i (((bls_core J V m A B C O S G i Q H U D E X Ls T /\ bls_more Wo m A B C O Zo Fo Rl Qu Hw) /\ (blm_same (blr_quiet A C O S Fr) M m /\ ~ paLT i I)) ->
+  $ A. m A. i (((bls_core J V m A B C O S G i Q H U D E X Ls T /\ bls_more Wo m A B C O Zo Fo Rl Qu Hw) /\ (blm_same (blr_quietSpans A C O S Fr) M m /\ ~ paLT i I)) ->
       blp_leads P L R W m Rs b N) $;

@@ -69,7 +69,7 @@
 		(define five (number-text 5))
 		(define fits (str #"(sx_isList sxt_Slot Kq /\ ~ paLT " five " " len-k ")"))
 		(define slots (λ (m k) (str "blr_slots " m " A " k19 " " k)))
-		(theorem F blr_spareStays ((A B C O S M W Kq class) (bound j x set)) (str "((" order #" /\ blm_same (blr_quiet A C O S " (number-text (field "free-frame")) #") M W) /\ " fits #") /\ " (slots "M" "Kq") " -> " (slots "W" "Kq"))
+		(theorem F blr_spareStays ((A B C O S M W Kq class) (bound j x set)) (str "((" order #" /\ blm_same (blr_quietSpans A C O S " (number-text (field "free-frame")) #") M W) /\ " fits #") /\ " (slots "M" "Kq") " -> " (slots "W" "Kq"))
 			(let* ((ord (on 'anl 'anl 'anl 'anl)) (j (on 'anr 'anl)) (len `(Lsyl blg_lenNat ,(on 'anl 'anl 'anr 'anl)))
 					(in `(Lsyl blr_spareIn (iand (Lsyl bls_natA ,ord) (iand ,(fst j) (Lsyl blr_belowBoth (iand (iand (iand ,(fst j) ,len) ,(n 5)) (iand ,(snd j) ,(on 'anl 'anl 'anr 'anr)))))))))
 				(named `(Lsyl blr_slotsCopied (iand ,(on 'anl 'anr 'anl) (iand (!! iald j (!! iald x (exp
@@ -141,8 +141,8 @@
 		(define (slots-of st) (part-of st 'anr 'anr 'anr))
 		(theorem F blr_countLess ((J class)) (str (small "J") " -> paLT J u1000") (proof (by lia :cert ((0 1)))))
 		(theorem F blr_countSmall ((J class)) (str (small "J") #" -> pNat J /\ paLT J u1000") '(iand anl blr_countLess))
-		(theorem F blr_placeLess ((L class)) (str #"pNat L /\ ~ paLT " five " L -> paLT (pAdd " k7 " L) u1000") (proof (by lia :cert ((0 1)))))
-		(theorem F blr_atSmall ((L class)) (str #"pNat L /\ ~ paLT " five " L -> pNat (pAdd " k7 #" L) /\ paLT (pAdd " k7 " L) u1000") `(iand (sylc pAddNat ,(n 7) anl) blr_placeLess))
+		(theorem F blr_freeSlotLess ((L class)) (str #"pNat L /\ ~ paLT " five " L -> paLT (pAdd " k7 " L) u1000") (proof (by lia :cert ((0 1)))))
+		(theorem F blr_atSmall ((L class)) (str #"pNat L /\ ~ paLT " five " L -> pNat (pAdd " k7 #" L) /\ paLT (pAdd " k7 " L) u1000") `(iand (sylc pAddNat ,(n 7) anl) blr_freeSlotLess))
 		# what goes round by 1 time 2^64
 		(define two64 (number-text (expt 2 64)))
 		(theorem F blr_onceMore ((D class)) (str "pNat D -> pAdd (pMul u1 " two64 ") D = pAdd " two64 " D") (proof (by lia)))

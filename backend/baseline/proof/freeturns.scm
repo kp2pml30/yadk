@@ -32,7 +32,7 @@
 		# --From `each` to the entry
 		(theorem F blr_okM ((P L R I M W E D class) (b set)) "M = W -> (blp_ok P L R I M E b D <-> blp_ok P L R I W E b D)" (proof (by congr)))
 		(theorem F blr_roundNot ((J S class)) (str #"(pNat J /\ pNat S) /\ pAdd J " k12 " = S -> ~ paLT S " k12) (proof (by lia :cert ((0 1)))))
-		(theorem F blr_sumLess ((H I class)) (str (small "H") #" /\ " (small "I") " -> paLT (pAdd H I) u1000") (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F blr_freeTurnLess ((H I class)) (str (small "H") #" /\ " (small "I") " -> paLT (pAdd H I) u1000") (proof (by lia :cert ((0 1) (1 1)))))
 		(define plain-steps (apply way-steps free-plain))
 		(define round-steps (apply way-steps free-round))
 		(define entry-steps (max plain-steps round-steps))
@@ -47,7 +47,7 @@
 		(define cn (on 'anl 'anl 'anr 'anr 'anr))
 		(define j (on 'anl 'anr 'anr 'anl 'anl))
 		(define nat-sum `(sylc pAddNat ,(fst hd) ,(fst in)))
-		(define small-sum `(iand ,nat-sum (Lsyl blr_sumLess (iand ,hd ,in))))
+		(define small-sum `(iand ,nat-sum (Lsyl blr_freeTurnLess (iand ,hd ,in))))
 		(define small-j `(iand ,(fst j) (Lsyl blr_countLess ,j)))
 		(define (up p) `(Lsyl ,p anl))
 		(define (add-way F name way is keyed equal)

@@ -89,10 +89,10 @@
 					(before `(Lsyl blr_beforeEnd (iand (iand ,b ,c) (Lsyl blr_lenSplit (iand (iand ,(on 'anl 'anl) ,sets) anr))))))
 				(all4 `(iand (Lmpd ,(fst old) (Lsyl (blr_copiedAt blm_addSet) (iand ,(on 'anl 'anr 'anl) (iand ,b ,before)))) ,(snd old)))))
 		# with the head 0 they are the ring
-		(theorem F blr_zeroPlus ((N class)) "pNat N -> pAdd mz N = N" (proof (by lia)))
+		(theorem F blr_noneBefore ((N class)) "pNat N -> pAdd mz N = N" (proof (by lia)))
 		(theorem F blr_slotsRing ((M A Q class)) "blr_slots M A mz Q -> bls_ring M A mz Q"
 			(let ((b (nat-len (on 'anr 'anl 'anl 'anl))) (lists (on 'anr 'anl)))
 				(named `(!! iald d (!! iald y (!! iald b (!! iald c (!! iald j (exp
-					(mpbird (Lsyl bls_slotC (iand ,(tr `(opsSym (Lsyl blg_home (iand ,b ,(on 'anr 'anr)))) `(opsSym (Lsyl blr_zeroPlus ,b))) (iand ,same ,same)))
+					(mpbird (Lsyl bls_slotC (iand ,(tr `(opsSym (Lsyl blg_home (iand ,b ,(on 'anr 'anr)))) `(opsSym (Lsyl blr_noneBefore ,b))) (iand ,same ,same)))
 						,(of 'anl (pth lists 'anl 'anl) (pth lists 'anl 'anr) (snd lists))))))))))))
 ))
