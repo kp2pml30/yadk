@@ -1,0 +1,19 @@
+import "startings.mm0";
+import "stores.mm0";
+--| What `octets` pushes makes the constant `Ec` of the octets `Ls`, which the words `Xl`, `Ev` of them, have, in the slot `Vn`: `Wn` is its word and `On` its size
+theorem blz_octetsSets (U I T A O W Y C L Ns Ef B Ec Rr En H D Dn Vn Mn Wn On Ev Xl Ls Xa Xt Is Re: class) (hEc: $ xSet Ec $) (hH: $ xSet H $) (hD: $ xSet D $) (hDn: $ xSet Dn $)
+  (hVn: $ xSet Vn $) (hMn: $ xSet Mn $) (hWn: $ xSet Wn $) (hOn: $ xSet On $) (hEv: $ xSet Ev $) (hXl: $ xSet Xl $) (hLs: $ xSet Ls $) (hXa: $ xSet Xa $) (hXt: $ xSet Xt $)
+  (hIs: $ xSet Is $) (hRe: $ xSet Re $):
+  $ (((sx_isNat Vn /\ (sx_isNat Mn /\ (sx_isNat Wn /\ (sx_isNat On /\ ((blz_storeTurns Rr /\ (pNat Ev /\ paLT Ev u8000000)) /\
+        (blz_octets sx_Z sx_Z Ev Xl Ls /\ sx_isList abs_byte Ls)))))) /\
+      (blz_names u1 Xa (sx_Cons (sx_B0 (sx_B1 sx_Z)) sx_Nil) /\ (blz_kinds (sx_Cons sx_oAny (sx_Cons sx_oAny sx_Nil)) u2 Xt /\
+        pr (pr H (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) u2 Xt)) Dn e. En))) /\
+      ((yb_bits u40 (natv Vn) /\ (paLT (natv Vn) Ns /\ lz_onlyAt L (natv Vn) Ec)) /\
+        ((Ec = lp_bytes (sxd_bytes Ls) /\ (paLT (natv (list_len Ls)) u8000000 /\ (natv Wn = lz_isBytes (natv (list_len Ls)) /\ yb_bits u40 (natv Wn)))) /\
+          (natv On = (pAdd u8 (pMul u8 Ev)) /\ paLT (natv (list_len Ls)) (pMul u8 Ev))))) /\
+      blz_sets Rr En U I T A O W Y C L H Dn Ns Ef B (ms (natv Vn)) Is Re ->
+    blz_sets Rr En U I T A O W Y C L H D Ns Ef B (natv Vn) (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz mz) mz mz) (pr (blt_with (blt_put blc_any_const u40 u4 mz mz mz (natv On)) mz mz)
+      (pr (blt_with (blt_put blc_op_new mz (Tb1 u1) u4 (natv Mn) u1 u1) u1 Xa) (pr (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) u2 Xt)
+      (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz mz) mz mz) (pr (blt_with (blt_put blc_any_const u40 u4 mz mz mz (natv Wn)) mz mz)
+      (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (Tb1 u1) u4 mz) mz mz) (pr (blt_with (blt_put blc_op_put_words mz mz mz mz mz u8) Ev Xl)
+      (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz (natv Vn)) mz mz) (pr (blt_with (blt_put blc_op_set mz mz u2 (Tb1 u1) u1 mz) mz mz) Is)))))))))) Re $;
