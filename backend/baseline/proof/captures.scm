@@ -126,7 +126,7 @@
 		(define wrote (str "(blr_wrote A " k-now ")"))
 		(theorem F blr_closureWrites ((A Nn class)) (str #"pNat A /\ pNat Nn -> blm_less " changes " " wrote)
 			(let* ((f (λ (name) (at-field 'anl name))) (own `(Lsyl blr_endNat (iand anl (Lsyl blr_twoNat anr)))) (plus (λ (p k) `(Lsyl blr_fieldNat (iand ,p ,(n k)))))
-					(in (λ (k p) (let ((at (foldr (λ (_ p) `(Lsyl blm_underRight ,p)) (if (= k 4) p `(Lsyl blm_underLeft ,p)) (iota 0 1 k)))) `(Lsyl blm_lessSpan ,at))))
+					(in (λ (k p) (let ((at (foldr (λ (_ p) `(Lsyl blm_underRight ,p)) (if (= k 5) p `(Lsyl blm_underLeft ,p)) (iota 0 1 k)))) `(Lsyl blm_lessSpan ,at))))
 					(whole (λ (k a b) (in k `(Lsyl blm_underEnds (iand (iand (iand ,(f a) ,(f b)) (iand ,(f a) ,(f b))) (iand (Lsyl ordIrrefl ,(f a)) (Lsyl ordIrrefl ,(f b)))))))))
 				(named (foldr (λ (p r) (if r `(Lsyl blm_lessAnd (iand ,p ,r)) p)) #false
 					(list (whole 1 "top" "stack")

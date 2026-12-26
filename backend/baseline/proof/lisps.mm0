@@ -13,9 +13,11 @@ def blr_lispBook (M A N X: class): wff = $ mem_raw_loadRel M (pAdd A blf_wide) u
 def blr_lispAt (A M Y: class) (.n .x: set): wff = $ E. n E. x (Y = pr n x /\ blr_lispBook M A n x) $;
 --| `Ev` of rank 2
 def blr_lispNames (A: class) (.j .w: set): class = $ relationClass j w (blr_lispAt A j w) $;
---| `Eh` of rank 2: the number of the names doesn't get smaller, and the types of the first ones stay
+--| `Eh` of rank 2: the number of the names doesn't get smaller, and the types of the first ones stay. So do all numbers
 def blr_typesStay (M N A: class) (.i .k .w: set): wff = $ A. i A. k A. w ((mem_raw_loadRel M (pAdd A blf_wide) u8 i /\ (pNat k /\ paLT k (ms (ms i)))) ->
-  mem_raw_loadRel M (pAdd (pAdd A blf_types) (pMul u8 k)) u8 w -> mem_raw_loadRel N (pAdd (pAdd A blf_types) (pMul u8 k)) u8 w) $;
+  mem_raw_loadRel M (pAdd (pAdd A blf_types) (pMul u8 k)) u8 w -> mem_raw_loadRel N (pAdd (pAdd A blf_types) (pMul u8 k)) u8 w) /\
+  (blt_words M (blm_span (pAdd A blf_numbers) (pAdd A blf_types)) mz mz (pAdd A blf_numbers) mz blc_names (blr_namesFrom blc_names mz) ->
+    blt_words N (blm_span (pAdd A blf_numbers) (pAdd A blf_types)) mz mz (pAdd A blf_numbers) mz blc_names (blr_namesFrom blc_names mz)) $;
 def blr_widens (M N A: class) (.i .j: set): wff = $ E. i E. j ((mem_raw_loadRel M (pAdd A blf_wide) u8 i /\ mem_raw_loadRel N (pAdd A blf_wide) u8 j) /\
   ((pNat i /\ pNat j) /\ ~ paLT j i)) $;
 --| A row of rank 2 writes nothing that rank 1 knows, but may count a block
