@@ -104,5 +104,5 @@
 						(iand (iand ,ready ,(in 'anr 'anl)) (Lsyl (blr_headLoads ,@record-sets) (iand ,(pth ready 'anr 'anl 'anl 'anl) ,(in 'anl 'anr))))
 						(iand (iand ,(h 'anl) (iand (Lsyl (!! blr_lispKnows j x hM hNn hXt) ,(in 'anr 'anr 'anl)) (Lmpd ,(in 'anr 'anr 'anr 'anl) ,(h 'anr))))
 							(iand anlr (Lsyl (!! blr_freshEndingOf m) anr)))))))))))))))
-		(define F (add-public F 'blr_body `((,@lift-classes class) (b set) ,@lift-sets) lift-text (with-dummies ,(names-of (length row-bound)) (cons 'blr_bodyLift (map car lift-sets)))))
+		(define F (add-public F 'blr_bodyStarts `((,@lift-classes class) (b set) ,@lift-sets) lift-text (with-dummies ,(names-of (length row-bound)) (cons 'blr_bodyLift (map car lift-sets)))))
 	))

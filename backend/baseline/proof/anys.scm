@@ -53,8 +53,8 @@
 			(named `(!! iald t (exp (Lmpd (Lsyl (bi1i (!! relationBit a c)) anr) (!! opsElim a (!! opsElim c (exp
 				(!! opsUseNat i ,(pth 'anrr 'anl 'anl) (!! opsUseNat v (Lsyl (mpbird (Lsyl bNatCong ,(snd 'anrr)) ,(n any-type)) anl) (Lsyl (!! blr_pairOf i v)
 					(iand (iand ,(on 'anl 'anr 'anl) anrl) (mEqTrd (Lsyl (bi1i xOp) ,(on 'anl 'anl 'anr 'anl)) (sylc xPairEq (opsSym ,(on 'anl 'anr 'anr)) (opsSym anrr)))))))))))))))
-		(define F (add-public F 'blr_anySet '((E class)) "xSet (blr_anyTypes E)"
-			(with-dummies ,(names-of 9) '(ax_mp (ax_mp tru (!! blr_anyPairs q1 q2 q3 q4 q5)) (!! blr_pairsSet q1 q4 q5 q6 q7 q8 q9)))))
+		(theorem F blr_anyIsSet ((E class) (bound t a c i v o p q s set)) "xSet (blr_anyTypes E)" '(ax_mp (ax_mp tru (!! blr_anyPairs t a c i v)) (!! blr_pairsSet t i v o p q s)))
+		(define F (add-public F 'blr_anySet '((E class)) "xSet (blr_anyTypes E)" (with-dummies ,(names-of 9) '(blr_anyIsSet))))
 
 		# --Their words at `types`
 		(define types "(pAdd A blf_types)")
@@ -86,7 +86,7 @@
 		# --A word of a list is loaded where it lies
 		(define (had j w) (str "(blt_words M T mz mz L mz E X -> pr " j " " w " e. X -> mem_raw_loadRel M (pAdd L (pMul u8 " j ")) u8 " w ")"))
 		(theorem F blr_wordPlaceC ((L J K class)) "J = K -> pAdd L (pMul u8 J) = pAdd L (pMul u8 K)" (proof (by congr)))
-		(theorem F blr_wordLoad ((M T L E X class) (j w set) (bound k z set)) (had "j" "w")
+		(theorem F blr_wordLoad ((M T L E X class) (bound j w k z set)) (had "j" "w")
 			(let ((at (on 'anr 'anr 'anl 'anl)) (count (on 'anr 'anl)))
 				(named `(exp (Lmpd (Lsyl (!! blr_wordOut k z) (Lsyl anr (Lmpd anr (Lsyl (!! blr_wordOf j w) anl)))) (eord
 					(exp (sylc absurd (Lsyl blr_notBelow (Lsyl ,(fst (fst '(Lmpd anr (Lsyl (!! blr_wordOf j w) anl)))) anl)) anrl))

@@ -1,7 +1,7 @@
 import "anys.mm0";
 --| `row-body`: it starts the block `Bv` with 3 names, the last 2 of which are the names 0 and 1 of the body; the 1st one, at 1, is the name 4 as well.
 --| What was known of the names before, `Nn` of the types `Xt`, is gone, but that the 2 in front of all names may be any value
-theorem blr_body (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo E X Is Un Rn P L R N Fn An Bv Cv Dv Vv Nn Xt Bc: class) (b: set)
+theorem blr_bodyStarts (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo E X Is Un Rn P L R N Fn An Bv Cv Dv Vv Nn Xt Bc: class) (b: set)
   (hM: $ xSet M $) (hA: $ xSet A $) (hIs: $ xSet Is $) (hXt: $ xSet Xt $) (hNn: $ xSet Nn $) (hBv: $ xSet Bv $) (hBc: $ xSet Bc $)
   (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $):
   $ ((pr mz blc_any_type e. Xt /\ pr u1 blc_any_type e. Xt) /\
@@ -11,4 +11,4 @@ theorem blr_body (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo E
     blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispNames A) (blr_lispFresh A) Lo
       (blt_put blc_op_body Fn An Bv Cv Dv Vv) E X Is (pr Nn Xt) Un
       (pr (blt_with (blt_put blc_any_block mz mz Bv mz mz mz) (Tb1 u1) (blr_anyTypes (Tb1 u1))) (pr (blt_with (blt_put blc_any_to_any mz u4 u1 mz mz mz) mz mz) Is))
-      (pr u2 (blr_anyTypes (ms (ms u2)))) Rn 60 mz bln_row_body P L R N b $;
+      (pr u2 (blr_anyTypes (ms (ms u2)))) Rn (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u2))))) mz bln_row_body P L R N b $;
