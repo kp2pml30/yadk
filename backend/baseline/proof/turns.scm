@@ -78,10 +78,12 @@
 			(let* ((at (λ (name) `(Lsyl blr_fieldNat (iand anl ,(n (field name)))))) (entry `(sylc pAddNat ,(at "ring") (sylc pMulNat ,(n 8) anrl))))
 				`(iand ,entry (Lsyl blm_underEnds (iand (iand (iand ,entry (sylc pAddNat ,entry ,(n 8))) (iand ,(at "head") ,(at "spare"))) (iand bls_entryFrom bls_entryTo))))))
 		(theorem F bls_ringKeep ((A B C O S Sx M N H Q class)) (str keeps #" /\ bls_ring M A H Q -> bls_ring N A H Q")
-			(let ((entry `(Lsyl bls_entryIn (iand (Lsyl bls_natA ,(on 'anl 'anl 'anl)) ,(on 'anr 'anr 'anl 'anl)))))
-				(named `(!! iald d (!! iald y (!! iald b (!! iald c (!! iald j (exp
-					(Lmpd (Lmpd anr (Lsyl (!! eal j) (Lsyl (!! eal c) (Lsyl (!! eal b) (Lsyl (!! eal y) (Lsyl (!! eal d) anlr))))))
-						(Lsyl (blm_sameLoad blm_addSet blm_addSet) (iand ,(on 'anl 'anl 'anr 'anr) (iand ,(fst entry) (Lsyl blm_farClear (iand ,(on 'anl 'anl 'anr 'anl) (iand ,(fst entry) (Lsyl blm_underRight ,(snd entry))))))))))))))))))
+			(let ((entry `(Lsyl bls_entryIn (iand (Lsyl bls_natA ,(on 'anl 'anl 'anl)) ,(on 'anr 'anr 'anl 'anl))))
+					(old '(Lmpd anr (Lsyl (!! eal j) (Lsyl (!! eal c) (Lsyl (!! eal b) (Lsyl (!! eal y) (Lsyl (!! eal d) anlr))))))))
+				(named `(!! iald d (!! iald y (!! iald b (!! iald c (!! iald j (exp (iand
+					(Lmpd ,(fst old)
+						(Lsyl (blm_sameLoad blm_addSet blm_addSet) (iand ,(on 'anl 'anl 'anr 'anr) (iand ,(fst entry) (Lsyl blm_farClear (iand ,(on 'anl 'anl 'anr 'anl) (iand ,(fst entry) (Lsyl blm_underRight ,(snd entry)))))))))
+					,(snd old)))))))))))
 		(theorem F bls_queueKeep ((A B C O S Sx M N Q class)) (str keeps #" /\ bls_queue M A Q -> bls_queue N A Q")
 			(named `(Lmpd anr (!! eximd h (exp (iand ,(on 'anr 'anl) (iand ,(word 'anll "head" 'xSetS (on 'anr 'anr 'anl)) (Lsyl bls_ringKeep (iand anll ,(on 'anr 'anr 'anr))))))))))
 		(theorem F bls_comparedKeep ((A B C O S Sx M N Hw X Y Z class)) (str keeps #" /\ bls_compared M A Hw X Y Z -> bls_compared N A Hw X Y Z")
