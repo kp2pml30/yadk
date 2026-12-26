@@ -285,8 +285,10 @@
 		(theorem F lzpNatCons ((C L class)) #"sx_isNat C /\ sx_isList sxt_Nat L -> sx_isList sxt_Nat (sx_Cons C L)" '(sylc sx_isList_Cons (Lsyl sx_isNat_el anl) anr))
 		(theorem F lzpKeepsKnown () #"lzpKeeps s_lz_known"
 			(letrec ((nats (λ (l) (if (null? l) 'sx_isList_Nil `(ax_mp (iani ,(is-nat (car l)) ,(nats (cdr l))) lzpNatCons)))))
-				(let* ((name (λ (l) `(ax_mp ,(nats l) sx_isLDatum_ldSym))) (two (λ (a b) `(ax_mp (ax_mp ,b (ax_mp ,a s_lz_twoTy)) lzpKeepsDatum))))
-					`(ax_mp (iani ,(two (name '(79 107)) 'sx_isLDatum_ldNil) ,(two (name '(69 114 114)) (name '(105 111)))) lzpKeepsApp))))
+				(let* ((name (λ (l) `(ax_mp ,(nats l) sx_isLDatum_ldSym))) (two (λ (a b) `(ax_mp (ax_mp ,b (ax_mp ,a s_lz_twoTy)) lzpKeepsDatum)))
+						(both (λ (p q) `(ax_mp (iani ,p ,q) lzpKeepsApp))))
+					(both (two (name '(79 107)) 'sx_isLDatum_ldNil) (both (two (name '(69 114 114)) (name '(105 111)))
+						(both '(ax_mp sx_isLDatum_ldTrue lzpKeepsDatum) '(ax_mp sx_isLDatum_ldFalse lzpKeepsDatum)))))))
 		(theorem F lzpCsGood ((Q class)) #"sx_isList sxt_LBlock Q -> lzpGood (s_lz_lower_cs Q) /\ lzlMore sxt_LConst (s_lz_adds s_lz_known sx_Nil) (s_lz_lower_cs Q)"
 			(let ((known '(La1i lzpKeepsKnown)))
 				(note known
