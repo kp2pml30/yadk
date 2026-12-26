@@ -10,7 +10,7 @@
 #   bases                  (B TEXT SET K AREA): AREA proves `blm_area MEMORY TEXT K`
 #   values                 (V TEXT SET BITS [K BELOW]): BITS proves that it has 64 bits, BELOW `pNat V /\ paLT V K`; from such values and
 #                          numbers the ops add, shl, shr and trunc give, without a fact, `(lin C (K V) ..)`, the sum of C and all K times V
-#   loads                  (B C V LOAD): LOAD proves that the word C octets behind B is V
+#   loads                  (B C V LOAD): LOAD proves that the word C octets behind B is V; (B C V LOAD octet) the same for the octet there, in a unit with octetloads.scm
 #   subs                   (B FROM TO PROOF): `pr (pAdd B FROM) (pAdd B TO) e. S`, for each store the place that allows it
 #   aparts                 (A FROM TO B FROM' TO' PROOF): `blm_apart` of those octets
 #   facts                  ((OP X ..) V PROOF), what the op gives: (add X Y) with `cgr_sum`, (sub X Y) as `obl_doesSub` has it, (shl K X) and
@@ -268,13 +268,17 @@
 							(λ (at load) (mps (list 'blm_doesZext (num a) (num w) (set (val a)) (le w 64)) (at a) (lift (bits (val a))))) '())))
 					((bEq) (test 'eq))
 					((bLtu) (test 'ltu))
-					((bLoad) (let* ((a (arg 1)) (q (val a)))
-						(if (and (at? q) (= (arg 2) 8)) 0 (error "walk: a load at no place or not of 8 octets" (list f q)))
-						(list (list a) (pS (num 2) Z (num a) (num 8)) 64 (list 'load q) (λ (at load v) (mps (list 'cgr_doesLoad (num a) (set q) (set v)) (at a) (load q))) (list q))))
+					((bLoad) (let* ((a (arg 1)) (k (arg 2)) (q (val a)) (key (if (= k 1) (cons 'octet (cdr q)) q)))
+						(if (and (at? q) (memv k '(1 8))) 0 (error "walk: a load at no place or not of 1 or 8 octets" (list f q)))
+						(list (list a) (pS (num 2) Z (num a) (num k)) (* 8 k) (list 'load key)
+							(λ (at load v) (mps (list (if (= k 1) 'blm_doesLoadOctet 'cgr_doesLoad) (num a) (set q) (set v)) (at a) (load key))) (list key))))
 					((bWord) (let* ((a (arg 1)) (b (val a)) (name (cadr b)) (block (block-of name)))
 						(list (list a) (pS (num 3) Z (num a)) 64 b
 							(λ (at load) `(Lsyl (blm_doesWord ,(num a) ,(num (cadr block)) ,(types-set (map type-of (caddr block))) ,(body-set (cadddr block)))
 								(iand ,(lift `(iand ,(the 'layout) ,(has name))) ,(at a)))) '())))
+					# in front of other ops than its jump, which its proof needs
+					((bCode) (let* ((types (map type-of (arg 1))) (a (arg 2)))
+						(list (list a) (types-set types) (list 'code types) (val a) #false '())))
 					(else (error "walk: no such op yet" f))))
 			(define (addr-op n)
 				(let* ((b (block-at n)) (types (map type-of (caddr b))))
@@ -290,19 +294,24 @@
 			# the (low B C N) of OCTETS that a store at the place Q gives
 			(define lows (map (λ (o) (cons 'low o)) (maybe 'octets)))
 			(define (lows-at q) (filter (λ (l) (and (eq? (cadr l) (cadr q)) (= (caddr l) (caddr q)))) lows))
+			# what is known at the start: (KEY . VALUE), KEY the place of a word or (octet B C)
+			(define (load-key l) (if (= (length l) 5) (list 'octet (car l) (cadr l)) (place (car l) (cadr l))))
+			(define known-first (map (λ (l) (cons (load-key l) (caddr l))) (the 'loads)))
 
 			# --The way on the host: (KIND FORM USES LOADS STORES . MORE) for each op. FORM is the op's body from that behind it
+			(define (coded? op) (eq? (car op) 'code))
 			(define (host-way)
 				(define params (map (λ (p) (if (and (pair? p) (number? (car p))) p (list 64 p))) (the 'params)))
 				(define (through? name) (member name (maybe 'through)))
 				(define (params-of name args env) (zip (λ (t a) (list (type-of t) (caddr (assv a env)))) (caddr (block-of name)) args))
 				(define (loaded mem q) (let ((e (assoc q mem))) (if e (cdr e) (error "walk: nothing known at" q))))
 				(let go ((k (cadddr (block-of (the 'block)))) (env (numbered params))
-						(mem (map (λ (l) (cons (place (car l) (cadr l)) (caddr l))) (the 'loads))) (offs 0) (out '()))
+						(mem known-first) (offs 0) (out '()))
 					(case (car k)
 						((oLet)
 							(let* ((x (cadr k)) (f (caddr k)))
-								(if (and (eq? (car f) 'oB) (eq? (car (cadr f)) 'bCode))
+								(define code? (and (eq? (car f) 'oB) (eq? (car (cadr f)) 'bCode)))
+								(if (and code? (eq? (car (cadddr k)) 'oJumpInd))
 									(let* ((a (caddr (cadr f))) (end (cadddr k)))
 										(let* ((w (caddr (assv a env))) (op (λ (kind more) (append (list kind (λ (_) k) (cons a (caddr end)) '() '() x a (cadr (cadr f)) (caddr end)) more))))
 											(if (and (pair? w) (eq? (car w) 'word) (through? (cadr w)))
@@ -312,11 +321,12 @@
 									(let* ((op (if (eq? (car f) 'oAddr) (addr-op (cadr f)) (op-of (cadr f) env))) (v (list-ref op 3)) (load? (and (pair? v) (eq? (car v) 'load)))
 											(value (if load? (loaded mem (cadr v)) v)) (does (list-ref op 4)))
 										(go (cadddr k) (cons (list x (list-ref op 2) value) env) mem offs
-											(cons (list 'let (λ (rest) (list 'oLet x f rest)) (car op) (list-ref op 5) '() x (cadr op) (list-ref op 2) value
+											(cons (list (if code? 'code 'let) (λ (rest) (list 'oLet x f rest)) (car op) (list-ref op 5) '() x (cadr op) (list-ref op 2) value
 												(if load? (λ (at load) (does at load value)) does) (if (eq? (car f) 'oB) (op-lemmas (cadr f) env) '())) out))))))
 						((oDo)
 							(let* ((f (cadr (cadr k))) (a (cadr f)) (y (cadddr f)) (q (caddr (assv a env))) (v (caddr (assv y env))))
 								(if (and (eq? (car f) 'bStore) (= (caddr f) 8) (at? q)) 0 (error "walk: no store of 8 octets at a place" (list f q)))
+								(if (find coded? out) (error "walk: a store between a code value and its jump" f) 0)
 								(go (caddr k) env (cons (cons q v) mem) offs (cons (list 'do (λ (rest) (list 'oDo (cadr k) rest)) (list a y) '() (cons q (lows-at q)) a y q v) out))))
 						((oBranch)
 							(let* ((c (cadr k)) (yes (= 1 (caddr (assv c env)))) (off (sym (the 'name) "_o" offs)) (other (list 'oName (symbol->string off))))
@@ -328,6 +338,10 @@
 									(let ((new (params-of name (caddr k) env)))
 										(go (cadddr (block-of name)) (numbered new) mem offs (cons (op 'enter (list name new)) out)))
 									(reverse (cons (op 'jump '()) out)))))
+						((oJumpInd)
+							(let* ((c (cadr k)) (w (caddr (assv c env))))
+								(if (and (pair? w) (through? (cadr w))) (error "walk: ops between a code value and the jump to a block of the way" w) 0)
+								(reverse (cons (list 'away (λ (_) k) (cons c (caddr k)) '() '() c (caddr k)) out))))
 						(else (error "walk: no such end yet" k)))))
 			(define way (host-way))
 			(define (cost op) (if (memq (car op) '(go return)) 2 1))
@@ -340,7 +354,7 @@
 				(let loop ((ops ops) (n 0) (now '()) (out '()))
 					(cond
 						((null? ops) (reverse (if (null? now) out (cons (reverse now) out))))
-						((and (pair? now) (or (crosses? (car now)) (and (>= n piece) (not (and (eq? (car (car now)) 'let) (pair? (list-ref (car now) 7))))))) (loop ops 0 '() (cons (reverse now) out)))
+						((and (pair? now) (not (find coded? now)) (or (crosses? (car now)) (and (>= n piece) (not (and (eq? (car (car now)) 'let) (pair? (list-ref (car now) 7))))))) (loop ops 0 '() (cons (reverse now) out)))
 						(else (loop (cdr ops) (+ n 1) (cons (car ops) now) out)))))
 			(define pieces (split way))
 
@@ -363,9 +377,14 @@
 			(define (way-name i) (sym (the 'name) "_w" i))
 			(define (steps-text n) (if (= n 0) "N" (str "(pAdd " (number-text n) " N)")))
 			(define (word-at low) (place (cadr low) (caddr low)))
+			(define (word-text w)
+				(define q (car w))
+				(case (car q)
+					((low) (str "blm_low Mx " (text (word-at q)) " " (number-text (cadddr q)) " " (text (cdr w))))
+					((octet) (str "mem_raw_loadRel Mx " (text (word-at q)) " u1 " (text (cdr w))))
+					(else (str "mem_raw_loadRel Mx " (text q) " u8 " (text (cdr w))))))
 			(define (statement i env words n)
-				(str (the 'given) #" /\ (" (if (still?) (str (the 'memory) " = Mx") (str "blm_same " (the 'changes) " " (the 'memory) " Mx")) #" /\ (" (all-of (map (λ (w) (if (eq? (car (car w)) 'low) (str "blm_low Mx " (text (word-at (car w))) " " (number-text (cadddr (car w))) " " (text (cdr w)))
-							(str "mem_raw_loadRel Mx " (text (car w)) " u8 " (text (cdr w))))) words))
+				(str (the 'given) #" /\ (" (if (still?) (str (the 'memory) " = Mx") (str "blm_same " (the 'changes) " " (the 'memory) " Mx")) #" /\ (" (all-of (map word-text words))
 					#" /\ " (all-of (map (λ (e) (str "yb_at Gx " (number-text (car e)) " " (type-text (cadr e)) " " (text (caddr e)))) env)) ")) -> "
 					"blp_goes P L R Mx Gx " (symbol->string (body-name i)) " b " (steps-text n)))
 			(define same-in '(Lsyl anl anr))
@@ -403,6 +422,26 @@
 						`(Lsyl (blm_lowNear ,(bkM-nat c) ,(bkM-nat d) (iani ,(bkM-nat n) ,(bkM-add c n)) ,(le (+ c n) d))
 							(iand (iand ,(fst (place-ok q)) ,nat-r) (iand ,(base-nat q) (iand ,(sum-is q) ,(sum-is r)))))
 						(let ((far (off q r))) `(Lsyl blm_lowOff (iand (iand (iand ,(fst far) ,nat-r) (La1i (iani ,(bkM-nat n) ,(le n 8)))) ,(snd far)))))))
+			# `pNat Q /\ blm_beside Q R` for the octet at Q and a store at R
+			(define (octet-off q r)
+				(define c (caddr q))
+				(define (octet-holds? s) (and (eq? (car s) (cadr q)) (<= (cadr s) c) (< c (caddr s))))
+				(define (octet-within from to)
+					`(Lsyl (blm_octetWithin ,(bkM-nat c) ,(bkM-add c 1) ,(bkM-nat from) ,(bkM-nat to) ,(le from c) ,(le (+ c 1) to)) (iand ,(base-nat q) ,(sum-is q))))
+				(if (eq? (cadr q) (cadr r))
+					(let* ((d (caddr r)) (sums `(iand ,(base-nat q) (iand ,(sum-is q) ,(sum-is r)))))
+						(cond
+							((>= c (+ d 8)) `(Lsyl (blm_octetOver ,(bkM-nat c) ,(bkM-nat d) ,(bkM-add d 8) ,(le (+ d 8) c)) ,sums))
+							((> d c) `(Lsyl (blm_octetUnder ,(bkM-nat c) ,(bkM-nat d) ,(bkM-add c 1) ,(le (+ c 1) d)) ,sums))
+							(else (error "walk: a store changes the octet" (list q r)))))
+					(let loop ((as (maybe 'aparts)))
+						(if (null? as) (error "walk: not known to be apart" (list q r))
+							(let* ((a (car as)) (l (take a 3)) (m (take (drop a 3) 3)) (p (list-ref a 6))
+									(far (λ (x y p) `(Lsyl blm_octetFar (iand (iand ,(octet-within (cadr x) (caddr x)) ,(within r (cadr y) (caddr y))) ,p)))))
+								(cond
+									((and (octet-holds? l) (holds? m r)) (far l m p))
+									((and (octet-holds? m) (holds? l r)) (far m l `(Lsyl blm_apartFlip ,p)))
+									(else (loop (cdr as)))))))))
 			(define (piece-proof i ops env words next left)
 				(define n (length words))
 				(define m (length env))
@@ -427,6 +466,7 @@
 								((eq? (car q) 'low)
 									(if (equal? (car (car stores)) (word-at q)) `(Lsyl blm_putLow ,(caddr (car stores)))
 										(mps 'blm_lowKeep (lift (low-off q (car (car stores)))) (loop (cdr stores)))))
+								((eq? (car q) 'octet) (mps 'blm_putKeepOctet (lift (octet-off q (car (car stores)))) (loop (cdr stores))))
 								((equal? (car (car stores)) q) `(Lsyl blm_putSame ,(caddr (car stores))))
 								(else (mps 'blm_putKeep (lift (off q (car (car stores)))) (loop (cdr stores))))))))
 				(define (args-of at es names)
@@ -477,6 +517,16 @@
 												(args-of (at-in (cons code now)) entry names)
 												`(Lsyl (!! blp_leadsTo i ,(num (cadr (block-of (arg 4))))) (iand ,(lift (fst (word-of (arg 4)))) ,(enter-next (arg 4) (arg 5) kept load hm))))))
 									((jump) (mps `(blp_jump ,hm ,hg ,(num (arg 0)) ,(names-set (arg 1))) `(iand ,layout ,(args-of at entry (arg 1))) ((the 'end) ask)))
+									((code)
+										(let* ((x (arg 0)) (a (car (list-ref op 2))) (t (arg 2)) (v (arg 3)) (code (list x t v)))
+											(define (later b) (or (entry b) (let ((l (find (λ (o) (and (eq? (car o) 'let) (= (list-ref o 5) b))) ops))) (list b (list-ref l 7) (list-ref l 8)))))
+											(mps `(blp_codeLet ,hm ,hg ,(num x) ,(num a) ,(arg 1) ,(rest) ,(set v))
+												`(iand ,layout (iand ,(at a) ,(types-are (map (λ (b) (cdr (later b))) (list-ref (list-ref ops (- (length ops) 1)) 6))))) ((the 'end) ask)
+												(go (cdr ops) (cons code now) stores hm `(abp_setSet ,hg (xSetP ,(num x) ,(xSetP-of code))) kept))))
+									((away)
+										(let* ((c (arg 0)) (names (arg 1)) (e (entry c)))
+											(mps `(blp_codeTo ,hm ,hg ,(num c) ,(names-set names) ,(set (caddr e)))
+												`(iand ,layout (iand (iand ,(types-are (map (λ (b) (cdr (entry b))) names)) ,(at c)) ,(args-of at entry names))) ((the 'end) ask))))
 									((go)
 										(let* ((x (arg 0)) (a (arg 1)) (types (map type-of (arg 2))) (names (arg 3)) (w (caddr (entry a))) (code (list x (list 'code types) w)))
 											(mps `(blp_codeJump ,hm ,hg ,(num x) ,(num a) ,(types-set types) ,(names-set names) ,(set w))
@@ -521,7 +571,7 @@
 						(F (fold (λ (F x) (add-names F (car x) (cdr x))) F (reverse (zip cons (iota 0 1 count) pieces)))))
 					# what goes into each piece, from the first one on
 					(define starts
-						(let loop ((ps pieces) (env (numbered params)) (mem (map (λ (l) (cons (place (car l) (cadr l)) (caddr l))) (the 'loads))) (out '()))
+						(let loop ((ps pieces) (env (numbered params)) (mem known-first) (out '()))
 							(if (null? ps) (reverse out)
 								(let* ((ahead (foldr append '() ps)) (used (uses-of ahead)) (read (reads-of ahead))
 										(here (cons (filter (λ (e) (memv (car e) used)) env) (map (λ (q) (or (assoc q mem) (error "walk: nothing known at" q))) read))))
@@ -536,7 +586,7 @@
 									(loop (- i 1) total (add-theorem F (way-name i) binders (statement i (car start) (cdr start) total)
 										(piece-proof i ops (car start) (cdr start) (if (= i (- count 1)) #false (list-ref starts (+ i 1))) left)))))))
 					(define start (car starts))
-					(define (load-of q) (let ((l (find (λ (l) (equal? q (place (car l) (cadr l)))) (the 'loads)))) (cadddr l)))
+					(define (load-of q) (let ((l (find (λ (l) (equal? q (load-key l))) (the 'loads)))) (cadddr l)))
 					(add-theorem with-pieces (sym (the 'name)) (the 'binders)
 						(whole)
 						(mps `(blp_enter ,(sym (body-name 0) "_set")) (block-in (car block) params)

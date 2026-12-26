@@ -29,7 +29,7 @@
 			(flat #"(lrn_kept M N B mz O O /\ lrn_stays M N B O u2) /\
 				(((~ lrn_slot M B O mz (Tb1 (Tb1 u1)) -> lrn_stays M N B O mz) /\ (lrn_slot M B O mz (Tb1 (Tb1 u1)) -> lrn_slot N B O mz u4)) /\
 					(((L = mz -> lrn_slot N B O u1 (lrn_at B E)) /\ (~ L = mz -> lrn_stays M N B O u1)) /\
-						A. z (L = lrn_at B z -> lrn_kept M N B (ms O) E z /\ lrn_slot N B z u2 (lrn_at B E))))"))
+						A. z (pNat z /\ L = lrn_at B z -> lrn_kept M N B (ms O) E z /\ lrn_slot N B z u2 (lrn_at B E))))"))
 
 		# -- The kind of a list to which a node is added
 		(define step '(:steps (by decide lrn_some lrn_each)))
@@ -61,7 +61,7 @@
 						(Lsyl lrn_segMore (iand
 							(iand (iand ,(fst (fst h)) (iand ,x (Lsyl ordIrrefl ,x))) (mpbird (Lsyl lrnSlotC (iand ,refl (iand ,refl (iand ,refl (iand ,refl ,(at 2 1)))))) ,(snd (fst h))))
 							(mpbird (Lsyl lrnSegC (iand ,refl (iand ,refl (iand ,(at 2 2) (iand ,refl ,refl))))) ,(snd h)))))))))
-		(def F local lrnLinkOf ((M N B O L E Z class)) wff #"L = lrn_at B Z -> lrn_kept M N B (ms O) E Z /\ lrn_slot N B Z u2 (lrn_at B E)")
+		(def F local lrnLinkOf ((M N B O L E Z class)) wff #"pNat Z /\ L = lrn_at B Z -> lrn_kept M N B (ms O) E Z /\ lrn_slot N B Z u2 (lrn_at B E)")
 		(theorem F lrnLinkOfC ((M N B O L E Z X class)) #"Z = X -> (lrnLinkOf M N B O L E Z <-> lrnLinkOf M N B O L E X)" (proof (by congr)))
 		(def F local lrnLinksOf ((M N B O L E class) (dummy z set)) wff #"A. z lrnLinkOf M N B O L E z")
 		(theorem F lrnLinks ((M N B O L E class) (z set)) #"lrnLinksOf M N B O L E -> lrnLinkOf M N B O L E z" (use-all '(z1) '(z) 'lrnLinkOfC))
@@ -92,7 +92,7 @@
 			(let* ((l-is (fst (fst (fst 'anr)))) (a-is (snd (fst (fst 'anr)))) (o (fst (snd 'anl))) (less (snd (fst 'anl)))
 					(seg (fst (snd (fst 'anr)))) (node (fst (snd (snd (fst 'anr))))) (linked (snd 'anr))
 					(ends `(Lsyl lrnFinalEnds (iand ,o ,(fst 'anr)))) (s (fst (fst (fst ends)))) (z (snd (fst (fst ends)))) (s-z (snd (fst ends))) (e (snd (fst (snd ends)))) (z-e (snd (snd ends)))
-					(link `(Lmpd ,l-is (Lsyl lrnLinkedAt ,linked))) (kept (fst link)) (e-z `(Lsyl lrnLtNot (iand (iand ,z ,e) ,z-e)))
+					(link `(Lmpd (iand ,z ,l-is) (Lsyl lrnLinkedAt ,linked))) (kept (fst link)) (e-z `(Lsyl lrnLtNot (iand (iand ,z ,e) ,z-e)))
 					(self (λ (n) `(Lsyl ordIrrefl ,n))))
 				`(Lsyl (!! lrnHeadPut u xSetS) (iand
 					(Lsyl lrnStays (iand

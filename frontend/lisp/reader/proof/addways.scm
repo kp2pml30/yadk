@@ -1,0 +1,41 @@
+# The 5 ways of `add` that make a node, at Q behind the others: into the open list at O, which is one of octets, has a dot or is of another kind K, behind its last node I or as its first one
+(define-library (frontend lisp reader proof addways)
+	(import (owl toplevel)
+		(core file)
+		(only (backend baseline proof common) leads-goal)
+		(only (backend baseline proof ways) way)
+		(prefix (only (frontend lisp reader proof smallway) F) frontend/lisp/reader/proof/smallway:))
+	(export F add-ways)
+	(begin
+		(define F (unit "frontend/lisp/reader/proof/addways"))
+		(import-unit F frontend/lisp/reader/proof/smallway:F)
+		(define str string-append)
+
+		(define (from-struct b) `((base ,b 32) (apart A 0 "reader_put-frame" ,b 0 32)))
+		# AROUND is the kind of the list, a number or K, KIND and VALUE are those of the node; MORE is known besides
+		(define (added name around kind value first? tail? more)
+			(define change (if first? '(O 8 16) '(I 16 24)))
+			(list name "add"
+				`((in "lrw_ready" "reader") ,@more ,@(from-struct 'O) ,@(from-struct 'Q) (apart O 0 32 Q 0 32)
+					,@(if first? '((load A "reader_last" 0))
+						`(,@(from-struct 'I) (apart I 0 32 Q 0 32) (apart O 0 32 I 0 32) (load A "reader_last" (at I 0)) (fact (eq (at I 0) 0) no "~ I = mz")))
+					(load A "reader_open" (at O 0)) (load O 0 ,around) (load A "reader_node" (at Q 0)) (load A "reader_nodes-end" E) (fact (ltu E (at Q 32)) no "~ paLT E (pAdd Q u20)")
+					(load A "reader_begun" G) (load A "reader_text" X) (word T) (fact (sub G X) T #"pAdd T X = G /\ (yb_bits u40 G /\ yb_bits u40 T)")
+					(load A "reader_add-frame" W))
+				`((at A 0) ,kind ,value) '("add+55" "add+49" "add+46" "add+45")
+				`(spans (A "reader_node" "reader_nodes-end") (Q 0 32) ,change ,@(if tail? '((O 0 8)) '()) (A "reader_last" "reader_root"))
+				`((load A "reader_node" (at Q 32)) (load Q 0 ,kind) (load Q 8 ,value) (load Q 16 0) (load Q 24 T) (load ,@(if first? '(O 8) '(I 16)) (at Q 0))
+					,@(if tail? '((load O 0 4)) '()) (load A "reader_last" (at Q 0)))
+				(leads-goal '("A" "Q"))))
+		(define any '((word Y) (word V)))
+		(define other `(,@any (word K) (fact (eq K 4) no "~ K = u4") (fact (eq K 5) no "~ K = Tb1 u2") (fact (eq K 7) no "~ K = Tb1 (Tb1 u1)")))
+		(define octet '((word V) (fact (ltu V 512) yes "paLT V u200")))
+		(define add-ways
+			(list
+				(added "lrw_addFirst" 'K 'Y 'V #true #false other)
+				(added "lrw_addNext" 'K 'Y 'V #false #false other)
+				(added "lrw_addTail" 7 'Y 'V #false #true any)
+				(added "lrw_addOctetFirst" 5 1 'V #true #false octet)
+				(added "lrw_addOctetNext" 5 1 'V #false #false octet)))
+		(define F (fold (λ (F w) (apply way (cons F w))) F add-ways))
+))
