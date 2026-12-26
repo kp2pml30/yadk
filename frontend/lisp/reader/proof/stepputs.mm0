@@ -1,0 +1,4 @@
+import "addruns.mm0";
+--| Where `walk` writes
+def lrt_walkPlaces (A Q: class): class = $ blm_and (blm_span (pAdd A blf_reader_free_step) (pAdd A blf_reader_steps_end)) (
+  blm_and (blm_span (pAdd A blf_reader_step) (pAdd A blf_reader_open)) (blm_span (lrc_steps_at A Q) (lrc_nodes A Q))) $;

@@ -1,0 +1,33 @@
+# A turn of `closes-marks` in each of its 6 copies: the mark at O is complete, and Q is around it. The other way is the end, where the list isn't one
+(define-library (frontend lisp reader proof shutways)
+	(import (owl toplevel)
+		(core file)
+		(only (backend baseline proof common) ok-goal)
+		(only (backend baseline proof ways) way)
+		(prefix (only (frontend lisp reader proof smallway) F) frontend/lisp/reader/proof/smallway:))
+	(export F mark-blocks mark-args mark-words turn-way end-way)
+	(begin
+		(define F (unit "frontend/lisp/reader/proof/shutways"))
+		(import-unit F frontend/lisp/reader/proof/smallway:F)
+		(define str string-append)
+
+		# NAME, the block, and whether it has the octet C and its class D, for the row 0
+		(define mark-blocks
+			'(("Close" "row-nothing-marks+59" #false) ("Hashed" "row-hashed-marks+58" #true) ("Word" "row-word-goes-on-marks+16" #true)
+				("Sign" "row-sign-marks+27" #true) ("Number" "row-number-marks+32" #true) ("String" "row-string-marks+12" #false)))
+		(define (mark-args b) (if (caddr b) '("C" "D" "A") '("A")))
+		(define (mark-words b) (if (caddr b) '((word C) (word D)) '()))
+		(define (params b) (if (caddr b) '(C D (at A 0)) '((at A 0))))
+		(define (from-list b) `((in "lrw_ready" "reader") ,@(mark-words b) (base O 32) (apart A 0 "reader_put-frame" O 0 32) (load A "reader_open" (at O 0))))
+		(define (turn-way b)
+			(list (str "lrw_marks" (car b)) (cadr b) `(,@(from-list b) (load O 0 8) (load O 16 Q)) (params b) '()
+				'(spans (A "reader_open" "reader_root") (O 0 8) (O 16 24)) '((load A "reader_open" Q) (load A "reader_last" (at O 0)) (load O 0 3) (load O 16 0))
+				(ok-goal (cadr b) (mark-args b))))
+		(define (end-way b)
+			(let ((given `(,@(from-list b) (load O 0 K) (fact (eq K 8) no "~ K = u8"))) (name (str "lrw_marksEnd" (car b))))
+				(if (equal? (car b) "Close")
+					(list name (cadr b) given (params b) '() '(still) '() (ok-goal "next-octet" '("A")))
+					(list name (cadr b) given (params b) '() '(span A "reader_token" "reader_begun") '((load A "reader_token" 0))
+						(if (caddr b) (ok-goal "row-nothing" '("A" "C" "D")) (ok-goal "next-octet" '("A")))))))
+		(define F (fold (λ (F b) (apply way (cons (apply way (cons F (turn-way b))) (end-way b)))) F mark-blocks))
+))

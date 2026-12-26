@@ -1,0 +1,7 @@
+import "listed.mm0";
+--| `T` is what the `F` octets `Z` have from the index `I` on, and the nodes from `P` on, below `E`, are those of these octets
+def lrc_left (F I T: class) (.n: set): wff = $ E. n (bytes_seq T n /\ pAdd I n = F) $;
+def lrc_tail (Z F I T: class) (.j .c .k: set): wff = $ (pNat I /\ lrc_left F I T) /\ A. j A. c A. k ((bytes_at T j c /\ k = pAdd I j) -> bytes_at Z k c) $;
+def lrc_rest (M B Q E Z F I P: class) (.o .g .t: set): wff = $ E. o E. g E. t ((lrn_list M B Q (Tb1 u1) P o E g /\ lp_octets g t) /\ lrc_tail Z F I t) $;
+def lrc_restMore (M B Q E Z F I P: class) (.a .r .b .x: set): wff = $ E. a E. r E. b E. x (((P = lrn_at B a /\ (pNat a /\ paLT a E)) /\ (lrn_slot M B a u2 r /\ lrc_octetAt M B a b)) /\
+  ((I = x /\ bytes_at Z x b) /\ lrc_rest M B Q E Z F (pAdd u1 I) r)) $;

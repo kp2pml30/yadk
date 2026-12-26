@@ -1,0 +1,30 @@
+# The ways of `without-dot` for the list O, whose last node is T, and of its loop `to-tail`, which is at the node S
+(define-library (frontend lisp reader proof dotways)
+	(import (owl toplevel)
+		(core file)
+		(only (backend baseline proof common) leads-goal ok-goal)
+		(only (backend baseline proof ways) way)
+		(prefix (only (frontend lisp reader proof smallway) F) frontend/lisp/reader/proof/smallway:))
+	(export F dot-ways)
+	(begin
+		(define F (unit "frontend/lisp/reader/proof/dotways"))
+		(import-unit F frontend/lisp/reader/proof/smallway:F)
+		(define ready '(in "lrw_ready" "reader"))
+		(define through '("without-dot+24"))
+		(define last '((base T 32) (load A "reader_last" (at T 0))))
+		(define (listed name k)
+			(list name "without-dot" `(,ready ,@last (load T 0 ,k) (base O 32) (load O 8 V)) '((at A 0) (at O 0)) through '(still) '()
+				(ok-goal "to-tail" (list "V" "A" "T" (if (= k 3) "(Tb1 u1)" "u4")))))
+		(define dot-ways
+			(list
+				(list "lrw_dotOther" "without-dot" `(,ready ,@last (load T 0 K) (fact (eq K 3) no "~ K = Tb1 u1") (fact (eq K 4) no "~ K = u4") (word O) (load A "reader_dot-frame" W))
+					'((at A 0) O) through '(still) '() (leads-goal '("A" "u4")))
+				(listed "lrw_dotList" 3)
+				(listed "lrw_dotDotted" 4)
+				(list "lrw_tailMore" "to-tail" `(,ready (word T) (word K) (base S 32) (load S 16 X) (fact (eq X T) no "~ X = T")) '((at S 0) (at A 0) T K) '() '(still) '()
+					(ok-goal "to-tail" '("X" "A" "T" "K")))
+				(list "lrw_tailEnd" "to-tail"
+					`(,ready (word K) (base S 32) (base T 32) (apart A "reader_dot-frame" 6064 S 0 32) (load S 16 (at T 0)) (fact (eq (at T 0) (at T 0)) yes) (load T 8 V) (load A "reader_dot-frame" W))
+					'((at S 0) (at A 0) (at T 0) K) '() '(span S 16 24) '((load S 16 V)) (leads-goal '("A" "K")))))
+		(define F (fold (λ (F w) (apply way (cons F w))) F dot-ways))
+))

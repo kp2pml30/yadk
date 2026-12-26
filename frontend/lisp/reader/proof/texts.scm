@@ -65,7 +65,7 @@
 		(theorem F lrcAtEnd ((n i set)) #"pNat n /\ i = n -> i = pAdd n mz" (proof (by lia :cert ((0 1)))))
 		(theorem F lrcUnderC ((I K M class)) "K = M -> (paLT I K <-> paLT I M)" (proof (by congr)))
 		(theorem F lrcHeldC ((P Q wff) (S N M O class)) #"M = O -> ((bytes_seq S (pAdd N M) /\ P) /\ Q <-> (bytes_seq S (pAdd N O) /\ P) /\ Q)" (proof (by congr)))
-		(theorem F lrcOctetsC ((L K S T class)) #"L = K /\ S = T -> (lp_octets L S <-> lp_octets K T)" (proof (by congr)))
+		(theorem F lrcListedC ((L K S T class)) #"L = K /\ S = T -> (lp_octets L S <-> lp_octets K T)" (proof (by congr)))
 		(theorem F lrcOctetsConsC ((B C L K S T class)) #"B = C /\ (L = K /\ S = T) -> (lp_octets (lm_pair (lp_nat B) L) (seq_cons B S) <-> lp_octets (lm_pair (lp_nat C) K) (seq_cons C T))"
 			(proof (by congr)))
 		(theorem F lrcOctetsCons ((c l s set)) #"(pNat c /\ paLT c word_mod8) /\ lp_octets l s -> lp_octets (lm_pair (lp_nat c) l) (seq_cons c s)"
@@ -73,7 +73,7 @@
 				`(!! opsUse b1 (La1i xSetS) (!! opsUse l1 (La1i xSetS) (!! opsUse s1 (La1i xSetS)
 					(mpbid (Lsyl lrcOctetsConsC (iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3)))) (Lsyl (!! lz_octetsCons b1 l1 s1) (iand
 						(iand (Lsyl lit_fin (mpbird (Lsyl lgNatC ,(at 3 1)) ,(fst (fst given)))) (mpbird (Lsyl word_ltCongL ,(at 3 1)) ,(snd (fst given))))
-						(mpbird (Lsyl lrcOctetsC (iand ,(at 3 2) ,(at 3 3))) ,(snd given))))))))))
+						(mpbird (Lsyl lrcListedC (iand ,(at 3 2) ,(at 3 3))) ,(snd given))))))))))
 		(theorem F lrcTextMore ((T Q class) (n k c l set))
 			#"((pNat n /\ k = ms n) /\ lrn_textAt T Q n c) /\ lrcTexts T Q n l -> lrcTexts T Q k (lm_pair (lp_nat c) l)"
 			(let* ((nat-n (λ (i) (fst (fst (fst (up i)))))) (k-is (λ (i) (snd (fst (fst (up i)))))) (text (λ (i) (snd (fst (up i)))))
@@ -83,7 +83,7 @@
 					(note
 						`(!! opsUse e (La1i ,(tset '(2 (8 . c) . d))) (!! opsUse o (La1i lqaAddSet) (mpbid (Lsyl lrcHeldC anr)
 							(Lmpd (iand (iand (mpbird (Lsyl lrnOntoC (iand ,refl (iand ,(at 2 1) ,refl))) (Lsyl lrnNatMoreIs ,(fst (given 3))))
-									(iand (mpbird (Lsyl lrcOctetsC (iand ,(at 2 1) ,(snd (up 2)))) (Lsyl lrcOctetsCons (iand (iand ,(fst (snd (text 4))) (Lsyl lhbBelow ,(snd (text 4)))) ,(fst (snd (given 3))))))
+									(iand (mpbird (Lsyl lrcListedC (iand ,(at 2 1) ,(snd (up 2)))) (Lsyl lrcOctetsCons (iand (iand ,(fst (snd (text 4))) (Lsyl lhbBelow ,(snd (text 4)))) ,(fst (snd (given 3))))))
 										(mpbird (Lsyl lrcSeqC (iand ,(snd (up 2)) anr)) (Lsyl lrcConsSeq (iand ,(low 4) ,(seq-u 3))))))
 								,(snd (snd (up 3))))
 								(Lsyl lrcTextUse ,(snd (up 4)))))))
@@ -121,7 +121,7 @@
 			`(!! opsUse d (La1i ,(tset '(0 . 0))) (!! opsUse u (La1i ,(num-set 0)) (!! opsUse m (La1i ,(num-set 0))
 				,(note `(Lsyl lrcTellingEach ,(fst (fst (up 3))))
 					(note `(Lmpd (iand (iand (mpbird (Lsyl lrnOntoC (iand ,refl (iand ,(snd (up 3)) ,refl))) ,(snd (fst (up 4))))
-							(iand (mpbird (Lsyl lrcOctetsC (iand ,(snd (up 3)) ,(snd (up 2)))) (La1i lz_octetsNil)) (mpbird (Lsyl lrcSeqC (iand ,(snd (up 2)) ,(snd (up 1)))) (La1i bytes_emptySeq)))) ,(snd (up 4)))
+							(iand (mpbird (Lsyl lrcListedC (iand ,(snd (up 3)) ,(snd (up 2)))) (La1i lz_octetsNil)) (mpbird (Lsyl lrcSeqC (iand ,(snd (up 2)) ,(snd (up 1)))) (La1i bytes_emptySeq)))) ,(snd (up 4)))
 							(Lsyl lrcTextUse ,(snd 'anr)))
 						`(iand (mpbid (Lsyl lrcSeqC (iand ,refl ,(tr `(Lsyl Taddeq2 ,(snd (up 2))) `(Lsyl lrcAddNone ,(fst (snd (up 1))))))) ,(fst (fst 'anr))) ,(snd (fst 'anr)))))))))
 		(def F local lrcStringTo ((T Q D V class) (dummy s set)) wff #"E. s (D = lp_utf8 s /\ (bytes_seq s V /\ lrc_copied T (ms Q) V s))")

@@ -43,7 +43,7 @@
 				(field "consts" "(lrc_consts_at A Q)") #" /\ " (field "const-end" "(lrc_out A Q)") "))"))
 		(def F lrc_octets ((M X Q T class) (dummy i b c set)) wff #"A. i A. b A. c (pr i c e. T /\ b = pAdd X i -> (pNat i /\ paLT i Q) /\ bytes_at M b c)")
 		(def F lrc_text ((M A Q T class) (dummy x z set)) wff
-			(str "E. x E. z (((" (field "text" "x") #" /\ pNat x) /\ lrc_ends M A Q z) /\ ((~ paLT A (pAdd x Q) \/ ~ paLT x z) /\ lrc_octets M x Q T))"))
+			(str "E. x E. z (((" (field "text" "x") #" /\ blm_area M x Q) /\ lrc_ends M A Q z) /\ ((~ paLT A (pAdd x Q) \/ ~ paLT x z) /\ lrc_octets M x Q T))"))
 		(def F lrc_plain ((Y class) (dummy v d set)) wff #"A. v A. d (lrn_symbol Y v d /\ (paLT v blc_first_hash \/ paLT blc_last_hash v) -> lt_free d)")
 		(def F lrc_words ((Y class)) wff #"((lrt_once Y /\ lrt_sole Y) /\ (lrc_knows Y /\ lrn_owns Y)) /\ lrc_plain Y")
 

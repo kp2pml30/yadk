@@ -1,0 +1,20 @@
+import "octetloads.mm0";
+--| The memory `M` after the store of the octet `V` at `Q`, if that can be done, else `M`
+def blm_putOne (M Q V: class): class =
+  $ ws_if ((pNat Q /\ mem_raw_readable M Q u1) /\ yb_bits u8 V) (seq_write M Q (mem_raw_le u1 V) u1) M $;
+theorem blm_octetBits (X: class): $ pNat X /\ paLT X u100 -> yb_bits u8 X $;
+theorem blm_storedOne (M Q V: class): $ ((pNat Q /\ mem_raw_readable M Q u1) /\ yb_bits u8 V) -> mem_raw_storeRel M Q u1 V (blm_putOne M Q V) $;
+theorem blm_putOneSet (M Q V: class) (hM: $ xSet M $): $ xSet (blm_putOne M Q V) $;
+theorem blm_putOneSame (M Q V: class): $ ((pNat Q /\ mem_raw_readable M Q u1) /\ yb_bits u8 V) -> mem_raw_loadRel (blm_putOne M Q V) Q u1 V $;
+theorem blm_putOneKeep (M Q V B X: class): $ (pNat B /\ blm_beside Q B) -> mem_raw_loadRel M B u8 X -> mem_raw_loadRel (blm_putOne M Q V) B u8 X $;
+--| The octets at `B` and `Q` are not the same
+def blm_other (B Q: class): wff = $ ~ paLT Q (pAdd B u1) \/ ~ paLT B (pAdd Q u1) $;
+--| The octet at `Q` lies in a span of `S`
+def blm_subOne (S Q: class) (.b: set): wff = $ A. b (blm_clear b S -> pNat b -> blm_beside Q b) /\ A. b (blm_free b S -> pNat b -> blm_other b Q) $;
+theorem blm_subOneAt (S Q X Y: class) (hX: $ xSet X $) (hY: $ xSet Y $): $ pr X Y e. S /\ blm_octetIn X Y Q -> blm_subOne S Q $;
+theorem blm_samePutOne (S M N Q V: class): $ blm_same S M N /\ blm_subOne S Q -> blm_same S M (blm_putOne N Q V) $;
+theorem blm_placeOne (M B K C E Q: class) (hC: $ pNat C $) (hE: $ pAdd C u1 = E $) (hK: $ ~ paLT K E $):
+  $ blm_area M B K /\ Q = pAdd B C -> pNat Q /\ mem_raw_readable M Q u1 $;
+theorem blm_doOne (P L R N G X Y Q V J K: class) (b: set) (hN: $ xSet N $) (hG: $ xSet G $) (hX: $ xSet X $) (hY: $ xSet Y $) (hQ: $ xSet Q $) (hV: $ xSet V $) (hJ: $ xSet J $):
+  $ (yb_layout P L /\ (yb_at G X (yb_bv u40) Q /\ yb_at G Y (yb_bv u8) V)) /\ ((pNat Q /\ mem_raw_readable N Q u1) /\ yb_bits u8 V) ->
+    blp_goes P L R (blm_putOne N Q V) G J b K -> blp_goes P L R N G (yb_do (mem_raw_store X u1 Y) J) b (ms K) $;

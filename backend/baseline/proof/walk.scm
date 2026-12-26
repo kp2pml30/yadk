@@ -12,7 +12,8 @@
 #   values                 (V TEXT SET BITS [K BELOW]): BITS proves that it has 64 bits, BELOW `pNat V /\ paLT V K`; from such values and
 #                          numbers the ops add, shl, shr and trunc give, without a fact, `(lin C (K V) ..)`, the sum of C and all K times V
 #   loads                  (B C V LOAD): LOAD proves that the word C octets behind B is V; (B C V LOAD octet) the same for the octet there, in a unit with octetloads.scm
-#   subs                   (B FROM TO PROOF): `pr (pAdd B FROM) (pAdd B TO) e. S`, for each store the place that allows it
+#   subs                   (B FROM TO PROOF): `pr (pAdd B FROM) (pAdd B TO) e. S`, for each store the place that allows it; for stores of 1 octet the
+#                          unit needs octetput.scm, and what is stored a BELOW with 256
 #   aparts                 (A FROM TO B FROM' TO' PROOF): `blm_apart` of those octets
 #   facts                  ((OP X ..) V PROOF), what the op gives: (add X Y) with `cgr_sum`, (sub X Y) as `obl_doesSub` has it, (shl K X) and
 #                          (shr K X) with `cgr_shl` and `cgr_shr`, (trunc K X) with `pNat V /\ paRem X 2^K V`; for (eq X Y) and (ltu X Y) V
@@ -20,12 +21,12 @@
 #                          An add or sub modulo 2^64 is (KEY V PROOF wrap), PROOF for `blm_doesAddWrap` or `blm_doesSubWrap`
 #                          (KEY V PROOF wrap), PROOF for `blm_doesAddWrap` or `blm_doesSubWrap`
 #   bound                  the bound variables of BINDERS
-#   keep                   (B C) of the words that END asks for
+#   keep                   (B C) of the words that END asks for, (octet B C) of the octets
 #   through                the blocks, by name, that the way goes on in, behind a jump or the return to a known word
 #   grouped                #true: words are kept past all stores in a row on 1 base at once, by `blr_runOver` and `blr_runUnder`; for ways that keep many words
 #   octets                 (B C N): END asks for the first N octets of the word that is stored there, which `blm_low` says
 #   end                    a procedure from ASK that proves the goal behind the last jump, `blp_ok` or `blp_leads`, from what (ASK 'same),
-#                          ((ASK 'load) B C), ((ASK 'octets) B C N) and ((ASK 'lift) PROOF) prove in its context; (ASK 'set) is the set of the memory there
+#                          ((ASK 'load) B C), ((ASK 'octet) B C), ((ASK 'octets) B C N) and ((ASK 'lift) PROOF) prove in its context; (ASK 'set) is the set of the memory there
 (define-library (backend baseline proof walk)
 	(import (owl toplevel)
 		(only (core form) assert-text def-text)
@@ -335,10 +336,12 @@
 											(cons (list (if code? 'code 'let) (λ (rest) (list 'oLet x f rest)) (car op) (list-ref op 5) '() x (cadr op) (list-ref op 2) value
 												(if load? (λ (at load) (does at load value)) does) (if (eq? (car f) 'oB) (op-lemmas (cadr f) env) '())) out))))))
 						((oDo)
-							(let* ((f (cadr (cadr k))) (a (cadr f)) (y (cadddr f)) (q (caddr (assv a env))) (v (caddr (assv y env))))
-								(if (and (eq? (car f) 'bStore) (= (caddr f) 8) (at? q)) 0 (error "walk: no store of 8 octets at a place" (list f q)))
+							(let* ((f (cadr (cadr k))) (a (cadr f)) (y (cadddr f)) (q (caddr (assv a env))) (v (caddr (assv y env))) (one? (eqv? (caddr f) 1)))
+								(if (and (eq? (car f) 'bStore) (memv (caddr f) '(1 8)) (at? q)) 0 (error "walk: no store of 1 or 8 octets at a place" (list f q)))
 								(if (find coded? out) (error "walk: a store between a code value and its jump" f) 0)
-								(go (caddr k) env (cons (cons q v) mem) offs (cons (list 'do (λ (rest) (list 'oDo (cadr k) rest)) (list a y) '() (cons q (lows-at q)) a y q v) out))))
+								(let ((key (if one? (cons 'octet (cdr q)) q)))
+									(go (caddr k) env (cons (cons key v) mem) offs
+										(cons (list (if one? 'one 'do) (λ (rest) (list 'oDo (cadr k) rest)) (list a y) '() (if one? (list key) (cons q (lows-at q))) a y q v) out)))))
 						((oBranch)
 							(let* ((c (cadr k)) (yes (= 1 (caddr (assv c env)))) (off (sym (the 'name) "_o" offs)) (other (list 'oName (symbol->string off))))
 								(go (if yes (caddr k) (cadddr k)) env mem (+ offs 1)
@@ -376,7 +379,7 @@
 			(define (unique xs) (fold (λ (out x) (if (member x out) out (cons x out))) '() xs))
 			(define (reads-of ops)
 				(let loop ((ops ops) (stored '()) (out '()))
-					(if (null? ops) (append (filter (λ (q) (not (or (member q stored) (member q out)))) (append (map (λ (k) (place (car k) (cadr k))) (maybe 'keep)) lows)) out)
+					(if (null? ops) (append (filter (λ (q) (not (or (member q stored) (member q out)))) (append (map (λ (k) (if (eq? (car k) 'octet) k (place (car k) (cadr k)))) (maybe 'keep)) lows)) out)
 						(loop (cdr ops) (append (list-ref (car ops) 4) stored)
 							(append (filter (λ (q) (not (or (member q stored) (member q out)))) (list-ref (car ops) 3)) out)))))
 
@@ -433,12 +436,23 @@
 						`(Lsyl (blm_lowNear ,(bkM-nat c) ,(bkM-nat d) (iani ,(bkM-nat n) ,(bkM-add c n)) ,(le (+ c n) d))
 							(iand (iand ,(fst (place-ok q)) ,nat-r) (iand ,(base-nat q) (iand ,(sum-is q) ,(sum-is r)))))
 						(let ((far (off q r))) `(Lsyl blm_lowOff (iand (iand (iand ,(fst far) ,nat-r) (La1i (iani ,(bkM-nat n) ,(le n 8)))) ,(snd far)))))))
-			# `pNat Q /\ blm_beside Q R` for the octet at Q and a store at R
+			# the same for the octet at Q
+			(define (octet-holds? r q) (and (eq? (car r) (cadr q)) (<= (cadr r) (caddr q)) (< (caddr q) (caddr r))))
+			(define (octet-within q from to)
+				(let ((c (caddr q)))
+					`(Lsyl (blm_octetWithin ,(bkM-nat c) ,(bkM-add c 1) ,(bkM-nat from) ,(bkM-nat to) ,(le from c) ,(le (+ c 1) to)) (iand ,(base-nat q) ,(sum-is q)))))
+			(define (octet-ok q)
+				`(Lsyl (blm_placeOne ,(bkM-nat (caddr q)) ,(bkM-add (caddr q) 1) ,(le (+ (caddr q) 1) (size q))) (iand ,(area q) ,(sum-is q))))
+			(define (octet-allowed q)
+				(let ((r (or (find (λ (r) (octet-holds? r q)) (the 'subs)) (error "walk: no store is allowed at" q))))
+					`(Lsyl (blm_subOneAt blm_addSet blm_addSet) (iand ,(cadddr r) ,(octet-within q (cadr r) (caddr r))))))
+			# `yb_bits u8 V`
+			(define (octet-bits v)
+				(let ((r (row 'values v)))
+					(if (and (= (length r) 6) (= (list-ref r 4) 256)) `(Lsyl blm_octetBits ,(list-ref r 5)) (error "walk: not below 256" v))))
+			# `pNat Q /\ blm_beside Q R` for the octet at Q and a word at R
 			(define (octet-off q r)
 				(define c (caddr q))
-				(define (octet-holds? s) (and (eq? (car s) (cadr q)) (<= (cadr s) c) (< c (caddr s))))
-				(define (octet-within from to)
-					`(Lsyl (blm_octetWithin ,(bkM-nat c) ,(bkM-add c 1) ,(bkM-nat from) ,(bkM-nat to) ,(le from c) ,(le (+ c 1) to)) (iand ,(base-nat q) ,(sum-is q))))
 				(if (eq? (cadr q) (cadr r))
 					(let* ((d (caddr r)) (sums `(iand ,(base-nat q) (iand ,(sum-is q) ,(sum-is r)))))
 						(cond
@@ -448,10 +462,10 @@
 					(let loop ((as (maybe 'aparts)))
 						(if (null? as) (error "walk: not known to be apart" (list q r))
 							(let* ((a (car as)) (l (take a 3)) (m (take (drop a 3) 3)) (p (list-ref a 6))
-									(far (λ (x y p) `(Lsyl blm_octetFar (iand (iand ,(octet-within (cadr x) (caddr x)) ,(within r (cadr y) (caddr y))) ,p)))))
+									(far (λ (x y p) `(Lsyl blm_octetFar (iand (iand ,(octet-within q (cadr x) (caddr x)) ,(within r (cadr y) (caddr y))) ,p)))))
 								(cond
-									((and (octet-holds? l) (holds? m r)) (far l m p))
-									((and (octet-holds? m) (holds? l r)) (far m l `(Lsyl blm_apartFlip ,p)))
+									((and (octet-holds? l q) (holds? m r)) (far l m p))
+									((and (octet-holds? m q) (holds? l r)) (far m l `(Lsyl blm_apartFlip ,p)))
 									(else (loop (cdr as)))))))))
 			(define (piece-proof i ops env words next left)
 				(define n (length words))
@@ -485,6 +499,12 @@
 						(let loop ((stores stores))
 							(cond
 								((null? stores) (let ((j (index q (map car words)))) (if j (part j n words-in) (error "walk: a word is lost" q))))
+								((eq? (car (car (car stores))) 'octet)
+									(let ((s (car (car stores))))
+										(cond
+											((equal? s q) `(Lsyl blm_putOneSame ,(caddr (car stores))))
+											((at? q) (mps 'blm_putOneKeep (lift `(iand ,(fst (place-ok q)) ,(snd (octet-off s q)))) (loop (cdr stores))))
+											(else (error "walk: a store of 1 octet in front of a load that is not of a word" (list s q))))))
 								((eq? (car q) 'low)
 									(if (equal? (car (car stores)) (word-at q)) `(Lsyl blm_putLow ,(caddr (car stores)))
 										(mps 'blm_lowKeep (lift (low-off q (car (car stores)))) (loop (cdr stores)))))
@@ -544,6 +564,7 @@
 							(case q
 								((same) kept)
 								((load) (λ (b c) (load (place b c))))
+								((octet) (λ (b c) (load (list 'octet b c))))
 								((octets) (λ (b c n) (load (list 'low b c n))))
 								((lift) lift)
 								((set) hm)
@@ -582,6 +603,11 @@
 												(can `(iand (iand ,(fst ok) ,(mps `(blm_sameRead ,(set q) ,(num 8)) kept (snd ok))) ,(lift (bits v)))))
 											(mps `(blm_do ,hm ,hg ,(num (arg 0)) ,(num (arg 1)) ,(set q) ,(set v) ,(rest)) `(iand (iand ,layout (iand ,(at (arg 0)) ,(at (arg 1)))) ,can)
 												(go (cdr ops) now (cons (list q v can) stores) `(blm_putSet ,hm) hg `(Lsyl blm_samePut (iand ,kept ,(lift (allowed q))))))))
+									((one)
+										(let* ((q (if (still?) (error "walk: a store where all is still, at" (arg 2)) (arg 2))) (v (arg 3)) (ok (lift (octet-ok q)))
+												(can `(iand (iand ,(fst ok) ,(mps `(blm_sameRead ,(set q) ,(num 1)) kept (snd ok))) ,(lift (octet-bits v)))))
+											(mps `(blm_doOne ,hm ,hg ,(num (arg 0)) ,(num (arg 1)) ,(set q) ,(set v) ,(rest)) `(iand (iand ,layout (iand ,(at (arg 0)) ,(at (arg 1)))) ,can)
+												(go (cdr ops) now (cons (list (cons 'octet (cdr q)) v can) stores) `(blm_putOneSet ,hm) hg `(Lsyl blm_samePutOne (iand ,kept ,(lift (octet-allowed q))))))))
 									((yes no)
 										(let ((off (sym (arg 1) "_set")))
 											(mps `(,(if (eq? (car op) 'yes) 'blp_yes 'blp_no) ,hm ,hg ,(num (arg 0)) ,@(if (eq? (car op) 'yes) (list (rest) off) (list off (rest)))) `(iand ,layout ,(at (arg 0)))
@@ -654,7 +680,7 @@
 										(here (cons (filter (λ (e) (memv (car e) used)) env) (map (λ (q) (or (assoc q mem) (error "walk: nothing known at" q))) read))))
 									(loop (cdr ps)
 										(fold (λ (env op) (cond ((eq? (car op) 'let) (cons (list (list-ref op 5) (list-ref op 7) (list-ref op 8)) env)) ((crosses? op) (numbered (new-params op))) (else env))) env (car ps))
-										(fold (λ (mem op) (if (eq? (car op) 'do) (append (map (λ (q) (cons q (list-ref op 8))) (list-ref op 4)) mem) mem)) mem (car ps))
+										(fold (λ (mem op) (if (memq (car op) '(do one)) (append (map (λ (q) (cons q (list-ref op 8))) (list-ref op 4)) mem) mem)) mem (car ps))
 										(cons here out))))))
 					(define with-pieces
 						(let loop ((i (- count 1)) (left 0) (F F))

@@ -1,0 +1,10 @@
+import "kept.mm0";
+import "../../../../backend/object/proof/leword.mm0";
+import "../../../../backend/baseline/proof/octetput.mm0";
+import "../../../../backend/baseline/proof/forks.mm0";
+import "../../../sx/baseline/proof/nums.mm0";
+--| The first `I` octets of `S` are at `Q`
+def lrc_fill (M Q S I: class) (.j .b .q: set): wff = $ A. j A. b A. q ((bytes_at S j b /\ (paLT j I /\ q = pAdd Q j)) -> bytes_at M q b) $;
+theorem lrc_fillAll(M Q S F: class): $ (bytes_seq S F /\ mem_raw_readable M Q F) /\ lrc_fill M Q S F -> bytes_slice M Q F = S $;
+theorem lrc_lastZeros (M Q G R K: class):
+  $ ((pNat Q /\ pNat G) /\ pAdd G R = K) /\ lrc_fill M Q (seq_rep mz K) K -> lrc_fill M (pAdd Q G) (seq_rep mz R) R $;

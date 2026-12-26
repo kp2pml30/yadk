@@ -1,0 +1,8 @@
+import "../../../../backend/baseline/proof/relate.mm0";
+import "gets.mm0";
+import "octetcopy.mm0";
+--| The list of `F` octets has `E` words, `B` octets more than there are
+def lrc_pads (F E B: class): wff = $ ((pNat E /\ paLT E u20000000) /\ pNat B) /\ (pAdd F B = pMul u8 E /\ (paLT mz B /\ ~ paLT u8 B)) $;
+theorem lrc_padded (F: class) {q r k: set}: $ pNat F /\ paLT F u20000000 -> E. q E. k (cgr_shr u8 F q /\ lrc_pads F (pAdd u1 q) k) $;
+--| A source is one of a later memory too, apart from less
+theorem lrc_sourceMoves (M N S R E H W Z: class): $ (blm_same S M N /\ blm_less R S) /\ lrc_source M S E H W Z -> lrc_source N R E H W Z $;

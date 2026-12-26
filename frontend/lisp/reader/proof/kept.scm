@@ -144,9 +144,9 @@
 			(let* ((base '(Lsyl anl (Lsyl anl anl))) (ends (on 'anr 'anl 'anr)) (less `(Lmpd ,ends (Lsyl (!! eal z) (Lsyl anr (Lsyl anl anl)))))
 					(old '(Lmpd anr (Lsyl (!! eal c) (Lsyl (!! eal b) (Lsyl (!! eal i) (Lsyl anr (Lsyl anr (Lsyl anr anl)))))))))
 				(named `(Lmpd anr (!! eximd x (!! eximd z (exp (iand
-					(iand (iand ,(keeps (on 'anr 'anl 'anl 'anl) (λ (p) `(Lsyl ,p ,base)) "text" V) ,(on 'anr 'anl 'anl 'anr)) (Lsyl (lrc_endsStays xSetS) (iand (Lsyl anl ,base) ,ends)))
+					(iand (iand ,(keeps (on 'anr 'anl 'anl 'anl) (λ (p) `(Lsyl ,p ,base)) "text" V) (Lsyl (blk_sameArea ,V) (iand (Lsyl (Lsyl anr anl) ,base) ,(on 'anr 'anl 'anl 'anr)))) (Lsyl (lrc_endsStays xSetS) (iand (Lsyl anl ,base) ,ends)))
 					(iand ,(on 'anr 'anr 'anl) (!! iald i (!! iald b (!! iald c (exp (iand ,(fst old) (Lmpd ,(snd old) ,(let ((lia `(Lsyl lrcTextLia (iand
-							(iand (iand (iand (Lsyl ,(on 'anl 'anl 'anl 'anl 'anl 'anl) anl) (Lsyl (Lsyl anr ,base) anl)) (iand (Lsyl ,(on 'anr 'anl 'anl 'anr) anl) (Lsyl ,(pth ends 'anr 'anl) anl))) (iand ,(fst old) anrr)) (Lsyl ,(on 'anr 'anr 'anl) anl)))))
+							(iand (iand (iand (Lsyl ,(on 'anl 'anl 'anl 'anl 'anl 'anl) anl) (Lsyl (Lsyl anr ,base) anl)) (iand (Lsyl ,(on 'anr 'anl 'anl 'anr 'anl 'anl 'anl) anl) (Lsyl ,(pth ends 'anr 'anl) anl))) (iand ,(fst old) anrr)) (Lsyl ,(on 'anr 'anr 'anl) anl)))))
 						`(Lsyl (!! blm_sameOctet b c) (iand (Lsyl (Lsyl (Lsyl anr anl) ,base) anl) (iand ,(fst lia) (Lsyl blm_freeLess (iand (iand ,(fst lia) (Lsyl blk_free ,(snd lia))) (Lsyl ,less anl))))))))))))))))))))))
 
 		# -- The records of the constants, as they can be read
