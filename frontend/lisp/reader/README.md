@@ -106,8 +106,11 @@ pushes, writes or makes more than the count knows; write `parts.myair` again whe
   its 8 words are the record), `copydown.scm` with `lrw_rowLoop`, `lrw_constsLoop` and `lrw_runtimeLoop` (`goes-in-front`, whose words go as `copies.mm0` says). The blocks of the first loop: `loopstate.mm0` has its state in the arena, `lrt_loop`, and `rowstate.mm0`
   that before a row, `lrt_rowAt`; `lrw_addRuns` of `addruns.scm` and `lrw_walkRuns` of `walks.scm` are `add` and `walk` as a whole, `lrw_marks…Runs` of
   `marksruns.scm` and `lrw_dot…Runs` of `dotruns.scm` are `closes-marks` and `without-dot`. The rows: `rowtokens.scm` has those that only change the token, and
-  `rowwalks.scm` those that spell a word. For a text that `push/read` refuses nothing is claimed, neither that the reader refuses it too nor that it ends:
-  `tests/check.sh` tests that it does. The bound of the steps is quadratic in the length of the text. That the first loop is linear is only measured, and argued:
+  `rowwalks.scm` those that spell a word; `rowrests.scm`, `rowlinks.scm`, `rowopens.scm`, `rowcloses.scm` and `rowdots.scm` have those of `row-nothing` that
+  change the tree. `octetfacts.mm0` and `rowtakes.scm` are what `next-octet` finds and leaves, `lrw_octetRuns` of `octetruns.scm` is 1 octet, and
+  `lrw_textRuns` of `textruns.scm` the loop, both from hypotheses: that each of the 9 rows, `lrwRowRuns`, goes on with the loop or jumps to `unreadable`. The
+  rows are not yet proved in that form. With them the loop ends for each text, at `text-ends` or `unreadable`; that the reader refuses all that `push/read`
+  refuses is not claimed: `tests/check.sh` tests it. The bound of the steps is quadratic in the length of the text. That the first loop is linear is only measured, and argued:
   `closes-marks` and `without-dot` take 1 turn for each mark and each node of a list, and each list is completed once
 - `tests/check.sh [YA-ELAB [COUNT [SEED]]]`: all tests; with `SHAPES=1` how much of the arena the worst texts use. Each compiled program runs with
   1 GiB of memory (`elab/limited.sh`), as those that are tested have no collector. So it needs `systemd-run --user` and refuses to run without it
