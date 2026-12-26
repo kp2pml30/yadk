@@ -102,6 +102,9 @@
 		(theorem F blr_stepsMeet ((M K X Y Z T N class)) #"(((pNat M /\ pNat K) /\ (pNat X /\ pNat Y)) /\ (pNat T /\ pNat N)) /\ Z = pAdd X Y -> pAdd M (pAdd (pAdd K Z) (pAdd T N)) = pAdd (pAdd T Y) (pAdd X (pAdd M (pAdd K N)))" (proof (by lia :cert ((0 1)))))
 		(theorem F blr_stepsClose ((T X K N class)) #"(pNat T /\ pNat X) /\ (pNat K /\ pNat N) -> pAdd K (pAdd T (pAdd X N)) = pAdd (pAdd T X) (pAdd K N)" (proof (by lia)))
 		(theorem F blr_timesOne ((K class)) "pNat K -> pMul K u1 = K" (proof (by lia)))
+		(theorem F blr_payLess ((N K Q class)) #"((pNat Q /\ pNat K) /\ pNat N) /\ ~ paLT Q (pAdd N K) -> ~ paLT Q K" (proof (by lia :cert ((0 1)))))
+		(theorem F blr_payRoom ((C Z Co Cc Cb Js Q Rg class) (bound n set)) #"pNat Q /\ blr_rooms C Z Co Cc Cb Js Q Rg -> ~ paLT Q blc_most_octets"
+			(named `(Lmpd ,(on 'anr 'anl 'anl) (!! opsElim n (exp (Lsyl blr_payLess (iand (iand (iand ,(on 'anl 'anl) (La1i ,(bkM-nat (offset "blc_most-octets")))) ,(on 'anr 'anl 'anl)) ,(on 'anr 'anr))))))))
 		(define (nats . ps) (foldr (λ (p r) (if r `(sylc pAddNat ,p ,r) p)) #false ps))
 		# as many steps: from P for the steps of the left side of EQ
 		(define (steps eq p) `(mpbid ,(congr 'congr_blp_ok same same same same same same same eq) ,p))
@@ -268,10 +271,11 @@
 				(hTwo "Gi -> blr_works J Vf A B C O S G Im Ij H Sb Db W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Fc Ec Wc Rd Re Uc Tc Te P L R (pAdd Ku N) b")
 				(hEnd "Gi -> blr_ends J Vf M A B C O S G Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Re (blm_and U (blm_and Ua (blm_and Ub Uc))) Rg Te P L R N b"))
 			"Gi -> blp_ok P L R Bl M (sxd_from1 (cgr_w A mz)) b (pAdd Ko (pAdd Ta (pAdd Ke (pAdd Km (pAdd Ka (pAdd Ku N))))))"
-			(let ((start (λ steps (apply pth (cons 'hStart steps)))))
+			(let* ((start (λ steps (apply pth (cons 'hStart steps)))) (room (start 'anr 'anr)))
 				`(Lmpd (iand
 						(iand (iand (iand (Lsyl blr_allReady (iand (iand hReady ,(nats 'hTa (nats 'hKe (nats 'hKm (nats 'hKa (nats 'hKu 'hN)))))) ,(start 'anl 'anr 'anl))) ,(start 'anl 'anl)) ,(start 'anl 'anr))
-							(iand (iand hBz hBn) (iand ,(start 'anr) (iand hRg hNr))))
+							(iand (iand hBz hBn) (iand (iand ,(start 'anr 'anl) (iand ,room (Lsyl (!! blr_payRoom v) (iand ,room hRooms))))
+							(iand hRg hNr))))
 						(!! iald m (!! iald v (!! iald k (!! iald w (!! iald f (!! iald e (exp (!! blr_atStart v k ,@start-hyps)))))))))
 					(Lsyl (!! blr_opensOut m v k w f e) hOpen))))
 	))

@@ -8,7 +8,7 @@
 #   (finish RESULTS)                      back to the caller; RESULTS prove, or #false, that the results are those that it expects
 # A state with `more`, that is `bls_more`, is that of a procedure that takes registers, or of a row. Its LEFT is how many places may still be assigned, and it has
 #   (via-store WAY KEYED MORE NEXT)       a way that writes to the ring too: ((MORE STATE) POST) proves `bls_more` behind it
-#   (via-assign FRESH NEXT)               the call of `assign`, (FRESH STATE) as `blr_assign` wants it
+#   (via-assign VALUE-SET FRESH NEXT)     the call of `assign` with a value that VALUE-SET proves to be a set, (FRESH STATE) as `blr_assign` wants it
 #   (via-turn CONTRACT PRE NEXT)          the call of a procedure that takes registers
 #   (replace SLOT EQ NEXT)                as `retext`, for any argument of `bls_core`; (requeue EQ NEXT) for the queue
 (define-library (backend baseline proof chains)
@@ -136,15 +136,15 @@
 		# behind a call that assigns places
 		(define the-core '(Lsyl anl (Lsyl anl anr)))
 		(define the-more '(Lsyl anr (Lsyl anl anr)))
-		(define (via-assign fresh next)
+		(define (via-assign value-set fresh next)
 			(let ((f (field "assign-frame")) (step '(Lsyl anr anr)))
-				(link assign-steps 12
+				(link assign-steps 14
 					(λ (st) (λ (in)
 						(set-all (taken (behind st in (name-at st 0) f the-core step `(Lsyl blm_sameLess (iand (Lsyl ,(less 'bls_marksTurns f (has st 'own)) ,(order-of in)) ,step)) step
 								(λ (ord args-region) (region-far ord (cons (list "head-frame" f) marks) args-region)) #false) 3)
 							'more the-more 'left (spend st 1))))
 					(λ (st ready rest)
-						`(Lsyl (!! blr_assign ,@(bound st 12) ,(has st 'mem) ,@sets hZ blm_addSet xSetS blm_wordSet)
+						`(Lsyl (!! blr_assign ,@(bound st 14),(has st 'mem) ,@sets hZ blm_addSet ,value-set blm_wordSet)
 							(iand (iand (iand ,ready (!! iald ,(name-at st 0) (exp ,rest)))
 								(iand (iand ,(has st 'core) ,(word-at st "assign-frame")) (iand ,(has st 'more) ,(left-nat st (spend st 1))))) ,(fresh st))))
 					next)))

@@ -2,6 +2,7 @@
 (define-library (backend baseline proof secondarm)
 	(import (owl toplevel)
 		(core file)
+		(only (core form) assert-text)
 		(only (model amd64 mem sem) bkM-nat bkM-lt)
 		(only (frontend sx baseline proof blocks) number-text)
 		(backend object proof tac)
@@ -19,7 +20,7 @@
 		(prefix (only (backend baseline proof armstart) F) backend/baseline/proof/armstart:)
 		(prefix (only (backend baseline proof armjump) F) backend/baseline/proof/armjump:)
 		(prefix (only (backend baseline proof flagged) F) backend/baseline/proof/flagged:))
-	(export F)
+	(export F total)
 	(begin
 		(define F (unit "backend/baseline/proof/secondarm"))
 		(import-unit F backend/baseline/proof/armstart:F)
@@ -165,16 +166,23 @@
 			`(mpbid ,(congr 'congr_blp_ok same same same same same same same `(Lsyl ,(named-for "blr_secondSteps" k) (iand ,(ctx 'anr 'anl 'anr 'anl) ,nat-n)))
 				(!! ,(named-for "blr_armFirst" k) n1 hA hB hC hO xSetS xSetS hZ blm_addSet ,@(map (fact k) (start-facts k)))))
 		(define spare '(y p u l1 e1 f1 g1 n1 n2 n3 n5 n6 x1 y1 u1x a1 b1 c1 d1 j1 q1 r1 h1 m2 k1 i1 g2 j2 r2 x2 v2 w2 y2 f2 t2))
+		(define (binders k bounds)
+			`((J V Vf M A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K Xc Jc In Im ,@(if (fused? k) '(Cx) '()) P L R N class) (b set) ,@bounds
+				(hM "xSet M") (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G") (hZ "xSet Z")))
+		(define (statement k)
+			(str (if (fused? k) (str "(" given #") /\ " given-name) given) " -> blr_arms J Vf M A B C O S G Im H "
+				(if (fused? k) "(bl_set Sr Cx (sx_pConst sx_Z)) (yb_set D (natv Cx) u1)" "Sr D") " W Z F Ls Ad Nb Rn (blr_saved M A Z G O In " (if (fused? k) "(pAdd u1 (natv Cx))" "mz") " Rn) "
+				(number-text (total k)) " " (number-text turn-steps) " P L R N b"))
 		(define F (fold (λ (F k)
-				(add-theorem F (named-for "blr_second" k)
-					`((J V Vf M A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K Xc Jc In Im ,@(if (fused? k) '(Cx) '()) P L R N class) (b set) (bound ,@outer ,@spare set)
-						(hM "xSet M") (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G") (hZ "xSet Z"))
-					(str (if (fused? k) (str "(" given #") /\ " given-name) given) " -> blr_arms J Vf M A B C O S G Im H "
-						(if (fused? k) "(bl_set Sr Cx (sx_pConst sx_Z)) (yb_set D (natv Cx) u1)" "Sr D") " W Z F Ls Ad Nb Rn (blr_saved M A Z G O In " (if (fused? k) "(pAdd u1 (natv Cx))" "mz") " Rn) "
-						(number-text (total k)) " " (number-text turn-steps) " P L R N b")
+				(add-theorem F (named-for "blr_secondAt" k) (binders k `((bound ,@outer ,@spare set))) (statement k)
 					(named `(Lsyl (!! blr_armsSet ,@outer) ,(foldr (λ (v r) `(!! iald ,v ,r))
 						`(exp (Lmpd (Lsyl (!! blr_savedOut y hM) ,(on 'anr 'anr 'anl 'anr)) (!! opsElim y (exp
 							(Lmpd (Lsyl (!! blr_forkOut p u) ,(apply on (append '(anl anl) (if (fused? k) '(anl) '()) '(anl anl anr)))) (!! opsElim p (!! opsElim u (exp ,(body k)))))))))
 						outer)))))
+			F kinds))
+		(define (add-public F name binders text proof)
+			(put F 'decls (cons (list 'theorem name 'pub (assert-text "theorem" name binders text) (cons proof binders)) (get F 'decls '()))))
+		(define F (fold (λ (F k)
+				(add-public F (named-for "blr_second" k) (binders k '()) (statement k) (named `(!! ,(named-for "blr_secondAt" k) ,@outer ,@spare hM hA hB hC hO hG hZ))))
 			F kinds))
 ))
