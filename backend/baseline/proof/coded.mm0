@@ -1,0 +1,25 @@
+import "../../amd64-baseline/proof/silent.mm0";
+import "../../amd64-baseline/proof/fuses.mm0";
+import "laid.mm0";
+import "closed.mm0";
+--| The code for the body `C` in the state `S`, which is the items from `R` to `X`, goes from `A` to `J` for all labels; `D` has the widths of the names. The
+--| records of the body are the instructions `T` to `M` of the program, so its code has at most 135 octets for each of them
+def ble_coding (Z Rr En D R X C T M S H A J: class) (.l: set): wff = $ (pNat J /\ ~ paLT (pAdd A (pMul (Tb1 (Tb1 (Tb1 u10))) M)) (pAdd J (pMul (Tb1 (Tb1 (Tb1 u10))) T))) /\
+  A. l (bly_labels l -> bly_code l Z Rr En (blt_is mz S D H R A (pr C mz) X J) A J) $;
+--| It is there for each state, and wherever it begins
+def ble_coded (Z Rr En D R X C T M: class) (.s .h .a .j: set): wff = $ (pNat T /\ pNat M) /\ A. s A. h A. a ((abl_regsOk s /\ pNat a) -> E. j ble_coding Z Rr En D R X C T M s h a j) $;
+--| A body that begins with a branch, and the code of its 2 arms: a comparison before it needs the arms for another state
+def ble_forks (Z Rr En D R X C T M: class) (.n .f .r .y .t .u .k: set): wff = $ E. n E. f E. r E. y E. t E. u E. k (
+  (C = sx_bBranch n t u /\ R = pr (blt_with f mz mz) r) /\ ((blt_branch f n /\ sx_isNat n) /\ (ble_coded Z Rr En D r y t (ms T) k /\ ble_coded Z Rr En D y X u k M))) $;
+def ble_codes (Z Rr En D R X C T M: class): wff = $ ble_coded Z Rr En D R X C T M /\ (sx_head C = sym_bBranch -> ble_forks Z Rr En D R X C T M) $;
+--| The end of a body, and what an op or a branch puts before what is behind it
+theorem ble_codesEnd (Z Rr En T: class) {d f e x r c: set}: $ ((sx_isBTerm c /\ abg_isEnd c) /\ ble_short e c) /\ (blt_end f e x c /\ ((pNat T /\ pNat e) /\ pNat Z)) ->
+  ble_codes Z Rr En d (pr (blt_with f e x) r) r c T (pAdd T (ms e)) $;
+theorem ble_codesDo (Z Rr En T M: class) {d f e x r y t o: set}: $ (ble_codes Z Rr En d r y t (ms T) M /\ (pNat T /\ (sx_isBOp o /\ ble_small o))) /\ blt_do f o ->
+  ble_codes Z Rr En d (pr (blt_with f e x) r) y (sx_bDo o t) T M $;
+theorem ble_codesBranch (Z Rr En T M: class) {d f r y z t u n k: set}:
+  $ ((ble_coded Z Rr En d r y t (ms T) k /\ ble_coded Z Rr En d y z u k M) /\ pNat T) /\ (blt_branch f n /\ sx_isNat n) ->
+    ble_codes Z Rr En d (pr (blt_with f mz mz) r) z (sx_bBranch n t u) T M $;
+theorem ble_codesLet (Z Rr En T M: class) {d f e x r z c n o w: set}:
+  $ (ble_codes Z Rr En (yb_set d (natv n) w) r z c (ms T) M /\ pNat T) /\ ((((sx_isBOp o /\ ble_small o) /\ sx_isNat n) /\ sx_isBTerm c) /\ (blt_let d f n o w /\ ble_tested o w)) ->
+    ble_codes Z Rr En d (pr (blt_with f e x) r) z (sx_bLet n o c) T M $;
