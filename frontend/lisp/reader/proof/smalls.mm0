@@ -1,0 +1,10 @@
+import "../../source/rows.mm0";
+import "table.mm0";
+import "names.mm0";
+--| The words of `()`, of a primitive, of an integer by its leaf, and of a symbol by its number: 21 for `#t`, 13 for `#f`
+theorem lrc_smallNil (Y: class): $ lz_small Y lm_nil (Tb1 u2) $;
+theorem lrc_smallPrim (Y: class) (n: set): $ pNat n /\ paLT (pAdd (pMul u8 n) (Tb1 u1)) u80000000 -> lz_small Y (lm_prim n) (pAdd (pMul u8 n) (Tb1 u1)) $;
+theorem lrc_smallSymbol (Y: class) (v d: set): $ (lrn_owns Y /\ (pNat v /\ paLT (pAdd (pMul u8 v) u1) u80000000)) /\ lrn_symbol Y v d ->
+  (v = Tb1 (Tb1 u4) /\ lz_small (lrc_names Y) d (Tb1 (Tb0 (Tb1 u2)))) \/ ((v = Tb1 (Tb0 (Tb1 u2)) /\ lz_small (lrc_names Y) d (Tb1 (Tb0 (Tb1 u1)))) \/
+    ((~ v = Tb1 (Tb1 u4) /\ ~ v = Tb1 (Tb0 (Tb1 u2))) /\ lz_small (lrc_names Y) d (pAdd (pMul u8 v) u1))) $;
+theorem lrc_smallInteger (Y: class) (v d: set): $ lrn_integer v d -> lz_small Y d v $;
