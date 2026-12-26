@@ -1,0 +1,12 @@
+import "raised.mm0";
+import "terms.mm0";
+--| No name in `G` is 0, which the lowering has for itself
+def blp_names (G: class) (.x .t: set): wff = $ A. x A. t (pr x t e. G -> ~ x = mz) $;
+--| Of the op `F` of rank 1: it doesn't compare 2 objects, and the types of a cast, which aren't in its record, are those of a term
+def blp_spelt (F: class) (.a .b .s .t: set): wff = $
+  A. a A. b ~ F = yo_eq a b /\ A. s A. a (F = yo_cast s a -> E. t (sx_isList sxt_OTy t /\ s = sxd_from1 (yod_ty t))) $;
+--| The record `R` of the op `F` of rank 1 is an item that has a term with the same op
+theorem blp_letMeant (P G D F R T: class) (x: set) {n o: set} (hR: $ xSet R $) (hD: $ xSet D $):
+  $ (((((ble_agrees G D /\ blp_names G) /\ (blv_isName x /\ ~ x = mz)) /\ ble_fields R) /\ blp_spelt F) /\ blv_op P blv_up G x F R T) ->
+    E. n E. o ((blz_let R n o /\ (sx_isNat n /\ natv n = x)) /\ (sx_isOOp o /\ yod_op o = F)) $;
+theorem blp_doMeant (G D F R: class) {o: set} (hR: $ xSet R $): $ ((ble_agrees G D /\ blp_names G) /\ ble_fields R) /\ blv_do blv_up G F R -> E. o ((blz_do R o /\ sx_isOOp o) /\ yod_op o = F) $;

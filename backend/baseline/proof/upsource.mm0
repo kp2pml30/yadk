@@ -1,0 +1,20 @@
+import "uprun.mm0";
+--| The pairs of a place in the `N` octets at `I` and the items to come from there on
+def blp_comings (M T U B I N Dp: class) (.p .r: set): class = $ relationClass p r (pNat p /\ blt_comes M T U B (pAdd I N) Dp B (pAdd I p) r) $;
+theorem blp_comingsIs (M T U B I N Dp: class) (p r: set): $ pr p r e. blp_comings M T U B I N Dp <-> (pNat p /\ blt_comes M T U B (pAdd I N) Dp B (pAdd I p) r) $;
+--| Each item of rank 1 that names only blocks of `D` may be a record
+def blp_allows (D Dp B: class) (.f: set): wff = $ A. f (blp_item f /\ ble_says D f -> pr B f e. Dp) $;
+theorem blp_gathered (M T U B I N O P Dp: class) (hB: $ xSet B $): $ ble_input M U I N O /\ blp_allows P Dp mz -> blp_gathers O P (blp_comings M T U B I N Dp) $;
+--| The blocks `G` have all blocks of `P`, with their types and bodies
+def blp_carries (P G: class) (.o .x .k .t: set): wff = $ A. o A. x (pr o x e. P ->
+  E. k E. t (pr o (pr k t) e. G /\ pr (sxd_from1 (yod_ty k)) (yod_term t) = x)) $;
+theorem blp_carriesIs (P G Q: class) {o x: set}: $ (blp_carries P G /\ blz_has Q G) /\ pr o x e. P -> skv_is Q o x $;
+--| From the octet `Q` to the cursor `V` there are all blocks of `P`, whatever is known in front of them
+def blp_shown (Rr En Fs P V Q: class) (.q .m .y .r .g .h: set): wff = $ E. q E. m ((V = blv_at q m /\ (pNat q /\ pNat m)) /\
+  A. y (pr q y e. Fs -> E. r E. g ((pr Q r e. Fs /\ A. h blz_shows Rr En (blz_is u1 h r g y)) /\ blp_carries P g))) $;
+theorem blp_blocksShown (O P Rr En Fs C N Q T V: class) (hQ: $ xSet Q $) (hT: $ xSet T $) (hV: $ xSet V $):
+  $ ((blp_gathers O P Fs /\ blp_enters En) /\ blp_program P C) /\ ((blv_row P mz N /\ pNat N) /\ (blv_blocks O P blv_up N (blv_at Q T) V /\ (pNat Q /\ pNat T))) ->
+    blp_shown Rr En Fs P V Q $;
+theorem blp_runtimeShown (O P Rr En Fs V: class) (hV: $ xSet V $):
+  $ ((blp_gathers O P Fs /\ blp_enters En) /\ blv_runtime P) /\ blv_blocks O P blv_up lz_runtimeBlocks (blv_at u40 mz) V -> blp_shown Rr En Fs P V u40 $;
+theorem blp_runtimeCarried (P G Q: class): $ (blp_carries P G /\ blz_has Q G) /\ blv_runtime P -> lz_hasRuntime Q /\ lz_hasLinux Q $;

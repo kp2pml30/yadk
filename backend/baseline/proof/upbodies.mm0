@@ -1,0 +1,19 @@
+import "bodies.mm0";
+import "bodied.mm0";
+import "upends.mm0";
+--| What is known of the types `G` of the names: their widths, and that none is 0
+def blp_typing (G: class) (.d: set): wff = $ (E. d ble_agrees G d) /\ blp_names G $;
+--| The bodies `C` of a program: what is in them of names, casts and ends, and the bodies in these
+def blp_closed (C: class) (.k .x .f .e .j: set): wff = $ (A. k (k e. C -> blp_lists k) /\ A. x A. f A. e (yb_let x f e e. C -> (~ x = mz /\ blp_spelt f) /\ e e. C)) /\
+  (A. f A. e (yb_do f e e. C -> e e. C) /\ A. x A. e A. j (yb_branch x e j e. C -> e e. C /\ j e. C)) $;
+--| As `ble_gathers`, for the items of rank 1
+def blp_gathers (O P Fs: class) (.p .t .f .e .q .m .x .r: set): wff = $ A. p A. t A. f A. e A. q A. m A. x A. r (
+  (((blv_record O (blv_at p t) f e (blv_at q m) /\ pNat p) /\ (ble_full O p e /\ (blp_item f /\ ble_says P f))) /\ (x = ble_list O p e /\ pr q r e. Fs)) -> pr p (pr (blt_with f e x) r) e. Fs) $;
+--| From the octet `P` on there are items, before those of `X`, that are a body with the term `K`
+def blp_made (Rr En Fs K P X: class) (.r .c .h: set): wff = $ E. r E. c (
+  (pr P r e. Fs /\ (sx_isOTerm c /\ yod_term c = K)) /\ A. h blz_shows Rr En (blz_is mz h r (pr c mz) X)) $;
+--| So it is from `P` to the cursor `V`, whatever is behind
+def blp_behind (Rr En Fs K V P: class) (.q .m .x: set): wff = $ E. q E. m ((V = blv_at q m /\ (pNat q /\ pNat m)) /\ A. x (pr q x e. Fs -> blp_made Rr En Fs K P x)) $;
+def blp_bodied (Rr En Fs U K V: class) (.p .t: set): wff = $ A. p A. t ((U = blv_at p t /\ (pNat p /\ pNat t)) -> blp_behind Rr En Fs K V p) $;
+theorem blp_bodyMeant (O P Rr En Fs C U G K V: class) (hU: $ xSet U $) (hG: $ xSet G $) (hK: $ xSet K $) (hV: $ xSet V $):
+  $ ((blp_gathers O P Fs /\ blp_closed C) /\ sx_ind (blv_bodyRule O P blv_up) (blv_isBody U G K V)) /\ (blp_typing G /\ K e. C) -> blp_bodied Rr En Fs U K V $;

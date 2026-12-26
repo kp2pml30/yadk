@@ -19,10 +19,10 @@
 		(define (small name bop) `(Lsyl ,(short name) (iand ,bop (La1i sx_headNode))))
 
 		# --An instruction and the op of the program that it is. A cast to an address is one for each type, and the record doesn't have the type
-		(def F ble_isCast ((F class) (dummy s a set)) wff "E. s E. a F = code_ptr_code s a")
-		(def F ble_meantBy ((F O class)) wff #"ble_isCast F \/ sxd_op O = F")
+		(def F ble_isCast ((R class) (dummy y set)) wff "E. y R = pr blt_opCode y")
+		(def F ble_meantBy ((F O R class)) wff #"ble_isCast R \/ sxd_op O = F")
 		(theorem F ble_eitherC ((P wff) (A B F class)) #"A = B -> (P \/ A = F <-> P \/ B = F)" (proof (by congr)))
-		(theorem F ble_meantC ((F O P class)) "O = P -> (ble_meantBy F O <-> ble_meantBy F P)" '(Lsyl ble_eitherC sxd_opCong))
+		(theorem F ble_meantC ((F O P R class)) "O = P -> (ble_meantBy F O R <-> ble_meantBy F P R)" '(Lsyl ble_eitherC sxd_opCong))
 		# (FORM ARGUMENTS OP USED): the op with the names at the places USED
 		(define meanings '(("bConst" 2 "yb_const" 1 2) ("bAddr" 1 "yb_addr" 1) ("bAdd" 3 "yb_add" 2 3) ("bSub" 3 "yb_sub" 2 3) ("bMul" 3 "yb_mul" 2 3) ("bEq" 2 "yb_eq" 1 2) ("bLtu" 2 "yb_ltu" 1 2)
 			("bDivu" 2 "yb_divu" 1 2) ("bRemu" 2 "yb_remu" 1 2) ("bAnd" 2 "yb_and" 1 2) ("bOr" 2 "yb_or" 1 2) ("bXor" 2 "yb_xor" 1 2)
@@ -37,20 +37,21 @@
 			(let* ((form (car m)) (op (caddr m)) (used (cdddr m)) (arg (λ (k) (str "X" (number->string k)))) (named-args (zip (λ (k l) (cons (str "(natv " (arg k) ")") l)) used letters))
 					(eqs (map (λ (p) (str (car p) " = " (cdr p))) named-args)) (is (foldr (λ (e r) (if r (str "(" e #" /\ " r ")") e)) #f eqs))
 					(symbols (λ (l) (map string->symbol l))) (all (map arg (iota 1 1 (+ (cadr m) 1)))) (given (symbols (map cdr named-args)))
-					(binders `((F ,@(symbols all) ,@given class))) (cong (string->symbol (str "ble_meanC_" form))))
+					(binders `((F R ,@(symbols all) ,@given class))) (cong (string->symbol (str "ble_meanC_" form))))
 				(add-theorem
 					(add-theorem F cong `((,@(symbols (map arg used)) ,@given class)) (str is " -> " op (joined (map car named-args)) " = " op (joined (map cdr named-args))) '(:steps (by congr)))
-					(meaning form) binders (str is " /\\ F = " op (joined (map cdr named-args)) " -> ble_meantBy F (sx_" form (joined all) ")")
+					(meaning form) binders (str is " /\\ F = " op (joined (map cdr named-args)) " -> ble_meantBy F (sx_" form (joined all) ") R")
 					`(orrd ,(tr `(La1i ,(string->symbol (str "sxd_op" (substring form 1 (string-length form))))) `(Lsyl ,cong anl) (sym 'anr))))))
 		(define F (fold add-meaning F meanings))
 		# from what the names are and F, which proves the op
 		(define (meant form f . names) `(Lsyl ,(meaning form) (iand ,(ands names) ,f)))
-		(theorem F ble_castIs ((F class) (bound s a set)) "F = code_ptr_code s a -> ble_isCast F" (named '(Lsyl (!! iex s) (!! iex a))))
-		(theorem F ble_meantCode ((F O class) (bound s a set)) "F = code_ptr_code s a -> ble_meantBy F O" '(orld (!! ble_castIs s a)))
+		(theorem F ble_castC ((R Y class) (y set)) "y = Y -> (R = pr blt_opCode y <-> R = pr blt_opCode Y)" (proof (by congr)))
+		(theorem F ble_castIs ((R Y class) (bound y set) (hY "xSet Y")) "R = pr blt_opCode Y -> ble_isCast R" (named '(!! xPut y hY (mpbird (Lsyl ble_castC anr) anl))))
+		(theorem F ble_meantCode ((F O R Y class) (hY "xSet Y")) "R = pr blt_opCode Y -> ble_meantBy F O R" (named '(orld (!! ble_castIs y hY))))
 
 		# --What an op of the program becomes: an instruction `o` whose value has the width `w`, which is the one of the type `T`
 		(define (op-text o w)
-			(str "(ble_meantBy F " o #" /\ (((sx_isNat n /\ natv n = X) /\ sx_isBOp " o #") /\ ((blt_let D R n " o " " w #" /\ ble_wide T " w #") /\ (ble_low R /\ (ble_small " o #" /\ ble_tested " o " " w ")))))"))
+			(str "(ble_meantBy F " o #" R /\ (((sx_isNat n /\ natv n = X) /\ sx_isBOp " o #") /\ ((blt_let D R n " o " " w #" /\ ble_wide T " w #") /\ (ble_low R /\ (ble_small " o #" /\ ble_tested " o " " w ")))))"))
 		(def F ble_op ((D F R X T class) (dummy n o w set)) wff (str "E. n E. o E. w " (op-text "o" "w")))
 		# not by `congr` alone, which would unfold `bl_op`
 		(theorem F ble_lenC ((S L K class)) (str "L = K -> ((abl_regsOk S -> ~ paLT " (text 134) " (natv L)) <-> (abl_regsOk S -> ~ paLT " (text 134) " (natv K)))") (proof (by congr)))
@@ -65,7 +66,7 @@
 			(named '(Lsyl (!! iex n) (!! xPut o hO (!! xPut w hW (mpbird (Lsyl ble_opC (iand (Lsyl anr anl) anr)) (Lsyl anl anl)))))))
 		(theorem F ble_madeIs ((D F R X T O W H class) (bound n set) (hO "xSet O") (hW "xSet W")
 				(hs #"sx_isBOp O /\ sx_head O = H -> ble_small O") (ht "sx_head O = H -> ble_tested O W"))
-			#"((((sx_isNat n /\ natv n = X) /\ sx_isBOp O) /\ ((blt_let D R n O W /\ ble_wide T W) /\ ble_low R)) /\ sx_head O = H) /\ ble_meantBy F O -> ble_op D F R X T"
+			#"((((sx_isNat n /\ natv n = X) /\ sx_isBOp O) /\ ((blt_let D R n O W /\ ble_wide T W) /\ ble_low R)) /\ sx_head O = H) /\ ble_meantBy F O R -> ble_op D F R X T"
 			(named `(Lsyl (!! ble_opIs n hO hW) (iand anr (Lsyl (iand ,(on 'anl 'anl) (iand ,(on 'anl 'anr 'anl) (iand ,(on 'anl 'anr 'anr)
 				(iand (Lsyl hs (iand ,(on 'anl 'anl 'anr) anr)) (Lsyl ht anr))))) anl)))))
 		(define known #"((ble_agrees G D /\ blv_isName x) /\ ble_fields R)")
@@ -249,7 +250,7 @@
 		(theorem F ble_codeCode ((G D R T F class) (x set) (bound a s set)) (str "E. a E. s " code-text " -> " known " -> ble_op D F R x T")
 			(named (code-op word-type 12 7 mz-set '(ax_mp ws_setSet (ax_mp sx_Nil_set sx_bCode_set)) (is-op "bCode" '(La1i sx_isList_Nil) (nat (at 3 3)))
 				`(iand (Lsyl ble_codeNil ,same) ,same) `(Lsyl ble_wideCode ,(from 3 'anl 'anr 'anr 'anr))
-				`(Lsyl (!! ble_meantCode s a) ,(from 3 'anl 'anl)))))
+				`(Lsyl (ble_meantCode ,(pS mz-set 'xSetS 'xSetS mz-set mz-set mz-set)) ,(from 3 'anl 'anr 'anr 'anl)))))
 
 		# --All of them
 		(theorem F pub ble_opMeant ((P G D F R T class) (x set)) (str known #" /\ blv_op P mz G x F R T -> ble_op D F R x T")
@@ -271,7 +272,7 @@
 		(theorem F ble_putDoC ((I J N X Y Z A B C V class)) #"I = J /\ (A = Y /\ B = Z) -> blv_put I N X A B C V = blv_put J N X Y Z C V" (proof (by congr)))
 		(theorem F ble_putDo ((R I N X Y Z A B C V class)) #"(R = blv_put (pAdd mz I) N X A B C V /\ (Y = A /\ Z = B)) /\ pNat I -> R = blt_put I N X Y Z C V"
 			(tr '(Lsyl anl anl) `(Lsyl ble_putDoC (iand (Dadd01 anr) (iand ,(sym (on 'anl 'anr 'anl)) ,(sym (on 'anl 'anr 'anr)))))))
-		(define (act-text o) (str "(ble_meantBy F " o #" /\ (sx_isBOp " o #" /\ (blt_do R " o #" /\ (ble_low R /\ ble_small " o "))))"))
+		(define (act-text o) (str "(ble_meantBy F " o #" R /\ (sx_isBOp " o #" /\ (blt_do R " o #" /\ (ble_low R /\ ble_small " o "))))"))
 		(def F ble_act ((F R class) (dummy o set)) wff (str "E. o " (act-text "o")))
 		(theorem F ble_doOpC ((R O P class)) "O = P -> (blt_do R O <-> blt_do R P)" (proof (by congr)))
 		(theorem F ble_actC ((F R O class) (o set)) (str "o = O -> (" (act-text "o") " <-> " (act-text "O") ")") '(aneqd ble_meantC (aneqd ble_isOpC (aneqd ble_doOpC (aneq2d ble_smallC)))))

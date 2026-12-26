@@ -1,0 +1,10 @@
+import "upops.mm0";
+--| An op of rank 1 has a number that is 37 more than one of rank 0, or one of its own
+def blp_numbered (I: class) (.k: set): wff = $ E. k (ble_priced k /\ I = pAdd blv_up k) \/ (I = Tb0 (Tb1 (Tb0 (Tb1 u4))) \/ (I = Tb1 (Tb1 (Tb0 (Tb1 u4))) \/
+  (I = Tb0 (Tb0 (Tb1 (Tb1 u4))) \/ (I = Tb1 (Tb0 (Tb1 (Tb1 u4))) \/ (I = Tb0 (Tb1 (Tb1 (Tb1 u4))) \/ I = Tb1 (Tb1 (Tb1 (Tb1 u4)))))))) $;
+--| The record `R` has such an op
+def blp_item (R: class) (.i .n .a .b .c .d .v: set): wff = $ E. i E. n E. a E. b E. c E. d E. v (R = blt_put i n a b c d v /\ blp_numbered i) $;
+theorem blp_itemPut (R I N X B C D A: class) (hI: $ xSet I $) (hN: $ xSet N $) (hX: $ xSet X $) (hB: $ xSet B $) (hC: $ xSet C $) (hD: $ xSet D $) (hA: $ xSet A $):
+  $ R = blv_put I N X B C D A /\ blp_numbered I -> blp_item R $;
+theorem blp_opItem (P G D F R T: class) (x: set): $ ((ble_agrees G D /\ blv_isName x) /\ ble_fields R) /\ blv_op P blv_up G x F R T -> blp_item R $;
+theorem blp_doItem (G D F R: class): $ (ble_agrees G D /\ ble_fields R) /\ blv_do blv_up G F R -> blp_item R $;

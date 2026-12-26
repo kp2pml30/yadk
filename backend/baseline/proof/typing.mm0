@@ -1,0 +1,29 @@
+import "terms.mm0";
+import "records.mm0";
+--| The names `A`, which begin at position `J`, go to a block whose parameters have the types `S`: before them are `J` - 1 others
+def blq_goes (G A S J: class) (.e .d .p .x .t: set): wff = $ E. e E. d (((pNat e /\ paLT e u400) /\ (pNat d /\ pAdd e J = ms d)) /\ (blv_row A J e /\ blv_row S u1 d)) /\
+  A. p A. x A. t (pr p x e. A /\ pr p t e. S -> pr x t e. G) $;
+--| The body `K` is an end that the names of the types `G` allow in the program `P`. A new object is the 1st parameter of its block
+def blq_end (P G K: class) (.a .b .c .d .j .k .s .t .x .y: set): wff = $
+  E. a E. b E. s E. k (K = yb_jump b a /\ (pr b (pr s k) e. P /\ blq_goes G a s u1)) \/
+  (E. a E. c E. s (K = yb_jumpInd c a /\ (pr c (yb_code s) e. G /\ blq_goes G a s u1)) \/
+  (E. c (K = linux_amd64_exit c /\ pr c (yb_bv u40) e. G) \/
+  E. x E. y E. j E. a E. c E. d ((K = yo_new x y j a c d /\ (pr x (yb_bv u40) e. G /\ pr y (yb_bv u40) e. G)) /\
+    (E. s E. k (pr j (pr s k) e. P /\ (pr u1 yo_any e. s /\ blq_goes G a s u2)) /\ E. t E. k (pr c (pr t k) e. P /\ blq_goes G d t u1))))) $;
+--| In the body `K` of the program `P` every name is bound and has the type that its use asks for; at the start they have the types `G`
+def blq_typedRule (P: class) (.i .y .g .x .f .k .r .t .j: set): class = $ relationClass i y (
+  E. g E. k (blq_end P g k /\ y = pr g k) \/ (
+  E. g E. x E. f E. k E. r E. t ((pr (yb_set g x t) k e. i /\ blv_op P blv_up g x f r t) /\ y = pr g (yb_let x f k)) \/ (
+  E. g E. f E. k E. r ((pr g k e. i /\ blv_do blv_up g f r) /\ y = pr g (yb_do f k)) \/
+  E. g E. x E. k E. j ((pr g k e. i /\ (pr g j e. i /\ pr x (yb_bv u1) e. g)) /\ y = pr g (yb_branch x k j))))) $;
+def blq_typed (P G K: class): wff = $ sx_ind (blq_typedRule P) (pr G K) $;
+def blq_typedAll (Q: class) (.b .s .k: set): wff = $ A. b A. s A. k (pr b (pr s k) e. Q -> blq_typed Q s k) $;
+theorem blq_typedEnd (P G K: class) (hG: $ xSet G $) (hK: $ xSet K $): $ blq_end P G K -> sx_ind (blq_typedRule P) (pr G K) $;
+theorem blq_typedLet (P G X F K R T: class) (hG: $ xSet G $) (hX: $ xSet X $) (hF: $ xSet F $) (hK: $ xSet K $) (hR: $ xSet R $) (hT: $ xSet T $):
+  $ (sx_ind (blq_typedRule P) (pr (yb_set G X T) K) /\ blv_op P blv_up G X F R T) -> sx_ind (blq_typedRule P) (pr G (yb_let X F K)) $;
+theorem blq_typedDo (P G F K R: class) (hG: $ xSet G $) (hF: $ xSet F $) (hK: $ xSet K $) (hR: $ xSet R $):
+  $ (sx_ind (blq_typedRule P) (pr G K) /\ blv_do blv_up G F R) -> sx_ind (blq_typedRule P) (pr G (yb_do F K)) $;
+theorem blq_typedBranch (P G X K J: class) (hG: $ xSet G $) (hX: $ xSet X $) (hK: $ xSet K $) (hJ: $ xSet J $):
+  $ (sx_ind (blq_typedRule P) (pr G K) /\ (sx_ind (blq_typedRule P) (pr G J) /\ pr X (yb_bv u1) e. G)) -> sx_ind (blq_typedRule P) (pr G (yb_branch X K J)) $;
+--| What an item counts for in the limit of the reader: 1, and 1 for each of its words
+def blq_words (.z .f .e .x: set): class = $ {z | E. f E. e E. x z = pr (blt_with f e x) (ms e)} $;
