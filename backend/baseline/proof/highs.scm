@@ -71,14 +71,14 @@
 					(old `(Lmpd anr (Lsyl (!! blr_wordOf j w) ,(words 2)))) (moved `(Lmpd anr (Lsyl (!! blr_wordOf j w) (Lsyl blr_wordsFrom (iand ,(words 2) ,(less 2)))))))
 				(named `(iand
 					(!! iald j (exp (Lmpd (sylc word_compare anrl ,(nat-k 1)) (eord
-						(exp (Lmpd (Lsyl (!! blr_someSet w) (La1i blm_addSet)) (!! eximd w (exp ,(comes `(orrd (iand (Lsyl blr_isLast (iand (iand ,(on 'anl 'anl 'anr 'anl) ,(nat-k 3)) (iand ,(on 'anl 'anl 'anr 'anr) ,(on 'anl 'anr)))) anr)))))))
+						(exp (Lmpd (Lsyl (!! blr_someSet w) (Lsyl abl_natSet (Lsyl blr_atNat ,(up 2 'anr 'anl)))) (!! eximd w (exp ,(comes `(orrd (iand (Lsyl blr_isLast (iand (iand ,(on 'anl 'anl 'anr 'anl) ,(nat-k 3)) (iand ,(on 'anl 'anl 'anr 'anr) ,(on 'anl 'anr)))) anr)))))))
 						(exp (Lmpd (Lmpd (iand ,(on 'anl 'anr 'anl) anr) (Lsyl (!! blr_wordHas j w) ,(words 2))) (!! eximd w (exp ,(comes '(orld anr))))))))))
 					(!! iald j (!! iald w (exp (Lmpd ,(goes 'anr) (eord
 						(exp (iand (iand ,(pth old 'anl 'anl) (Lsyl blr_belowMore (iand (iand ,(pth old 'anl 'anl) ,(nat-k 2)) ,(pth old 'anl 'anr)))) ,(snd moved)))
 						(exp (iand
 							(iand (mpbird (Lsyl bNatCong anrl) ,(nat-k 2)) (mpbird ,(congr 'congr_paLT 'anrl same) (Lsyl blr_belowNext ,(nat-k 2))))
 							(Lmpd (iand (iand ,(nat-k 2) (mEqTrd (Lsyl blr_zeroMore ,(nat-k 2)) (opsSym anrl))) (iand ,(up 2 'anr) (mEqTrd anrr (opsSym (Lsyl blr_addNone (Lsyl blr_atNat ,(up 2 'anr 'anl)))))))
-								(Lsyl (!! blr_backAt k z) (iand (Lsyl abl_natSet ,(nat-k 2)) (La1i blm_addSet)))))))))))))))
+								(Lsyl (!! blr_backAt k z) (iand (Lsyl abl_natSet ,(nat-k 2)) (Lsyl abl_natSet (Lsyl blr_atNat ,(up 2 'anr 'anl)))))))))))))))))
 
 		# --The lists of the arena are where no row but one of a record of rank 2 writes
 		(define names-end "(pAdd (pAdd A blf_types) (pMul u8 K))")

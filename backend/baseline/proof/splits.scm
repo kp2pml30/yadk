@@ -213,7 +213,7 @@
 		(theorem F blr_laterMadeC ((A Y M N class) (m n set)) (str #"m = M /\ n = N -> ((" (later-of "m" "n") ") <-> (" (later-of "M" "N") "))") (proof (by congr)))
 		(theorem F blr_lispLaterOf ((A Y M N class) (bound m n u v set) (hM "xSet M") (hN "xSet N")) (later-of "M" "N")
 			(named `(ax_mp tru ,(wits '((m hM) (n hN)) `(mpbid (Lsyl blr_laterMadeC (iand ,(at 2 1) ,(at 2 2))) (La1i (!! blr_laterMade u v)))))))
-		(define F (add-theorem F 'blr_lispLast `((A B C O S M N Nn X Y class) (bound m n u v i j k w x set) (hM "xSet M") (hN "xSet N") (hNn "xSet Nn"))
+		(define F (add-theorem F 'blr_lispLast `((A B C O S M N Nn X Tn Y class) (bound m n u v i j k w x set) (hM "xSet M") (hN "xSet N") (hNn "xSet Nn"))
 			(str #"(xSet Y /\ blr_firm M N A) /\ (" after ") -> pr Y (pr M N) e. (blr_lispLater A)")
 			(let ((lift (λ (p) `(Lsyl ,p anr))))
 				(named `(Lmpd (iand anlr (iand
