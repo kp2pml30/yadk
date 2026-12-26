@@ -41,22 +41,26 @@
 		# -- From the state without the item, and back when the row is done
 		(define (parts-of p) (list (fst p) (fst (snd p)) (fst (snd (snd p))) (snd (snd (snd p)))))
 		(define working "lrl_working P L M A Q O Y T F ")
-		(theorem F pub lrl_workOpen ((P L M A Q O Y T F H V W S I J N X Z B class) (bound p u set))
-			(str "lrl_behind P L M A Q O Y T F H V W S I J N X Z B -> E. p E. u " working "u (pr H p) p V W S I J N X Z B")
+		(define just-opened (str "E. p E. u " working "u (pr H p) p V W S I J N X Z B"))
+		(def F local lrlOpened ((P L M A Q O Y T F H V W S I J N X Z B class) (dummy p u set)) wff just-opened)
+		(theorem F lrlWorkOpen ((P L M A Q O Y T F H V W S I J N X Z B class))
+			"lrl_behind P L M A Q O Y T F H V W S I J N X Z B -> lrlOpened P L M A Q O Y T F H V W S I J N X Z B"
 			(open 'Lid (list '(g1 c1 d1 k1) (open (fst (snd (snd 'anr))) (list '(p1 h1 w1 a1 v1 n1 c2 l1 t1)
 				(let ((old (parts-of (down 'anr)))) (ex '(p1 l1) (ex '(g1 c1 d1 k1) `(iand ,(car old) (iand ,(cadr old) (iand ,(ex '(h1 w1 a1 v1 n1 c2 t1) 'anr) ,(cadddr old))))))))))))
+		(theorem F pub lrl_workOpen ((P L M A Q O Y T F H V W S I J N X Z B class) (bound p u set))
+			(str "lrl_behind P L M A Q O Y T F H V W S I J N X Z B -> " just-opened) 'lrlWorkOpen)
 		(theorem F lrlWorkNat ((P L M A Q O Y T F U C H V W S I J N X Z B class)) (str working "U C H V W S I J N X Z B -> pNat U")
 			(open 'Lid (list '(g1 c1 d1 k1) (open (fst (snd (snd 'anr))) (list '(h1 w1 a1 v1 n1 c2 t1) (field-nat (fst (fst 'anr))))))))
 		(theorem F lrlPairSome ((X Y class) (hX "xSet X")) "T. -> ~ pr X Y = mz" '(La1i (xPairNe hX)))
 		(define (done-text h u) (str working u " " h " " h #" V W S I J N X Z B /\ (~ S = mz /\ ~ paLT W V) -> lrl_rest P L M A Q O Y T F V S I J N X Z B"))
-		(theorem F lrlWorkDone ((P L M A Q O Y T F V W S I J N X Z B class) (h u set)) (done-text "h" "u")
+		(theorem F lrlWorkDone ((P L M A Q O Y T F V W S I J N X Z B class) (bound h u set)) (done-text "h" "u")
 			(open 'anl (list '(g1 c1 d1 k1) (open (fst (snd (snd 'anr))) (list '(h1 w1 a1 v1 n1 c2 t1)
 				(let* ((old (parts-of (down 'anr))) (state (car old)) (nums (fst (fst state))) (given (downs 2 'anr)))
 					(ex '(g1 c1 d1 k1) `(iand (iand (iand ,(fst (fst nums)) ,(snd nums)) (iand ,(snd (fst state)) ,(snd state)))
 						(iand (Lsyl lrlKnowsLess (iand (iand (iand ,(snd (fst nums)) ,(fst (fst nums))) ,(snd given)) ,(cadr old)))
 							(iand ,(ex '(h h1 w1 a1 v1 n1 c2 u t1) `(iand (iand ,(fst (fst 'anr)) (iand ,(fst (snd (fst 'anr)))
 								(Lsyl lrlOuterWaits (iand (iand (iand (La1i (xPairNe ,(num-set 0))) ,(fst given)) ,same) ,(snd (snd (fst 'anr))))))) ,(snd 'anr))) ,(cadddr old)))))))))))
-		(define F (lifted F 'lrlWorkDoneAt '(P L M A Q O Y T F V W S I J N X Z B) '() `((h H) (u U (Lsyl lrlWorkNat anl))) done-text 'lrlWorkDone))
+		(define F (lifted F 'lrlWorkDoneAt '(P L M A Q O Y T F V W S I J N X Z B) '() `((h H) (u U (Lsyl lrlWorkNat anl))) done-text '(!! lrlWorkDone h u)))
 		(theorem F pub lrl_workDone ((P L M A Q O Y T F U H V W S I J N X Z B class) (hH "xSet H")) (done-text "H" "U") '(lrlWorkDoneAt hH))
 
 		# -- An item is put on the stack
@@ -155,15 +159,22 @@
 		(theorem F lrlOuterNat ((M L S P H W G V N C X O D class)) "lrl_outer M L (pr mz S) P H W G V N C X O D -> pNat D"
 			(cases* (snd 'Lid) `(sylc absurd (La1i (xPairNe ,(num-set 0))) ,(fst (fst 'anr)))
 				(open (snd 'anr) (list '(e1) `(mpbird (Lsyl lrlNatC ,(snd (snd 'anr))) (sylc pAddNat ,(fst (fst (snd 'anr))) ,(snd (fst (snd 'anr)))))))))
+		# The weight in working is a class. Give its natural value a set name for meansKept.
+		(theorem F lrlWorkMeansKept ((X M N B V E W class) (s i c d set))
+			#"pNat W /\ (((pNat B /\ pNat E) /\ (blm_same X M N /\ blm_far X (blm_span B E))) /\ lrl_means M B V E s i W c d) -> lrl_means N B V E s i W c d"
+			`(!! opsUse w1 (Lsyl abl_natSet anl) (mpbid (Lsyl lrlMeansAsC (iand ,same anr))
+				(Lsyl lrl_meansKept (iand ,(down (fst 'anr)) (mpbird (Lsyl lrlMeansAsC (iand ,same anr)) ,(down (snd 'anr))))))))
 		(define move-classes '(D P L M N A Q O Y T F U E C J R K I V W Z B class))
-		(define move-sets '(s i p n x g c d k e h w a v l j t u r b q set))
+		(define move-sets '(s i p n x k e t set))
+		(define move-bound '(bound g c d q h w a v l j u r b set))
+		(define moves '(!! lrlWorkMoves g1 c1 d1 q2 h1 w1 a1 v1 l1 j1 u1 r1 b1))
 		(define (far-at i) (let loop ((i i) (p '(Lsyl anr (Lsyl anl anl)))) (if (= i 0) p (loop (- i 1) (snd p)))))
 		(define (far i) (if (= i 9) (far-at 9) (fst (far-at i))))
 		(define (keep-high old same far nat-a)
 			(let ((k (field "reader_high")) (e (field "reader_out-end")) (n (λ (i) (bkM-nat i)))) (let ((q `(Lsyl blr_fieldNat (iand ,nat-a (La1i ,(n k))))))
 				`(Lmpd ,old (Lsyl (!! blr_wordStays x9 blm_addSet) (iand ,same (iand ,q (Lsyl blm_farClear (iand ,far (iand ,q
 					(Lsyl (blm_underWord ,(bkM-add k 8)) (iand (iand ,nat-a (La1i ,(n k))) (Lsyl (blm_underIn ,(n k) ,(n (+ k 8)) ,(n k) ,(n e) ,(le k k) ,(le (+ k 8) e)) ,nat-a)))))))))))))
-		(define F (add-theorem F 'lrlWorkMoves (list move-classes move-sets)
+		(define F (add-theorem F 'lrlWorkMoves (list move-classes move-sets move-bound)
 			(str "((" here #" /\ lrlFars D A Q U u O) /\ (" news #" /\ " step ")) /\\ (" old ") -> lrl_working P L N A Q O Y T F E K p V W s i I n x Z B")
 			(let* ((given (fst 'anl)) (arena (fst (fst given))) (ready (fst (fst arena))) (ends (snd (fst arena))) (symbols (snd arena)) (same (snd (fst given))) (nats `(Lsyl lrc_readyNats ,ready)) (nat-a (fst nats))
 					(news (fst (snd 'anl))) (step (snd (snd 'anl))) (low (fst (fst news))) (up (fst (snd (fst news)))) (under (snd (snd (fst news)))) (r-nat (fst (snd news))) (q-is (fst (snd (snd news)))) (base (snd (snd (snd news))))
@@ -179,7 +190,7 @@
 					(q-nat `(mpbird (Lsyl lrlNatC ,q-is) (sylc pAddNat ,(snd nums) ,r-nat)))
 					(t-nat `(Lsyl lrlOuterNat ,outer)) (g (λ (p) (down p))))
 				`(!! opsUse t1 (La1i blm_addSet) ,(ex '(g c d q) `(iand
-					(iand (iand (iand ,(g (fst nums)) ,(g q-nat)) ,(g base)) ,(g `(Lsyl lrl_meansKept (iand (iand (iand (Lsyl lrc_nat_nodes ,nats) (Lsyl lrc_nat_symbols ,nats)) (iand ,same ,(far 6))) ,means))))
+					(iand (iand (iand ,(g (fst nums)) ,(g q-nat)) ,(g base)) ,(g `(Lsyl lrlWorkMeansKept (iand ,(fst (fst nums)) (iand (iand (iand (Lsyl lrc_nat_nodes ,nats) (Lsyl lrc_nat_symbols ,nats)) (iand ,same ,(far 6))) ,means)))))
 					(iand ,(g `(Lsyl lrl_knowsKept (iand (iand (iand (iand ,ready ,symbols) ,same) (iand (iand ,(far 0) ,(far 1)) (iand (iand ,(far 2) ,(far 3)) ,(far 4)))) ,knows)))
 						(iand ,(ex '(h w a v l j t1) `(iand (iand ,(g low) (iand
 								,(g `(Lsyl (lrl_nestedKept blm_addSet) (iand (iand (iand (iand (Lsyl lrc_nat_nodes ,nats) (Lsyl lrc_nat_symbols ,nats)) (iand ,same ,(far 6))) (iand (iand ,out ,but-low) (La1i (ax_mp tru lrlLessSelf)))) ,nested)))
@@ -220,16 +231,18 @@
 				`(iand (!! iald z1 (exp (Lsyl lrlSpareLess (iand anl (iand (iand (Lsyl lrc_nat_out anl) (Lsyl ordIrrefl (Lsyl lrc_nat_out anl))) (iand (iand (Lsyl lrc_nat_out anl) (Lsyl ordIrrefl (Lsyl lrc_nat_out anl)))
 						(iand (iand (Lsyl lrc_nat_out anl) (Lsyl ordIrrefl (Lsyl lrc_nat_out anl))) anr)))))))
 					(Lsyl lrlSpareFixed (iand Lid (iand (iand ,out ,zero) (iand (iand ,out ,zero) (iand (iand ,out ,zero) (iand ,out ,zero)))))))))
+		(theorem F lrlWorkBaseC ((P L M A Q O Y T F G K V class)) "K = V -> (lrl_base P L M A Q O Y T F G K <-> lrl_base P L M A Q O Y T F G V)" (proof (by congr)))
 		(theorem F pub lrl_workKept ((D P L M N A Q O Y T F U C V W J Z B class) (h s i n x set) (hA "xSet A"))
 			(str #"(blm_same D M N /\ blm_less D (lrl_spare A Q)) /\ " working "U C h V W s i J n x Z B -> lrl_working P L N A Q O Y T F U C h V W s i J n x Z B")
 			(opened 'anr (λ (facts)
 				(let* ((f (λ (x) (the-fact facts x))) (same (downs 4 '(Lsyl blm_sameLess (iand (Lsyl anr anl) (Lsyl anl anl))))) (self `(Lsyl ordIrrefl ,(f 'U))) (order (order-of facts (f 'U) self (f 'u-U)))
 						(far (λ (l) `(Lsyl ,l ,order))) (fars (far 'lrlSpareFars)) (k-nat (snd (fst (fst (fst (f 'old)))))))
-					`(Lsyl lrlWorkMoves (iand (iand (iand (iand ,(f 'here) ,same) ,fars)
-						(iand (iand (iand ,(keep-field (f 'low) same (far 'lrlSpareLow) (fst (f 'nats)) "low" "low" "out-end") (iand ,self ,(f 'u-U)))
-								(iand ,(n 0) (iand ,(sym `(Lsyl lrlNoneMore ,k-nat)) (Lsyl (lrl_baseKept hA) (iand ,(f 'base) (iand (iand ,same (Lsyl lrlSpareMild ,(f 'nats))) ,(far 'lrlSpareCount)))))))
-							(Lsyl lrl_stepStay (iand ,(low-but facts same (last-far fars)) (iand ,(f 'out) ,(f 'U))))))
-						,(f 'old)))))))
+					`(!! opsUse q2 (Lsyl abl_natSet ,k-nat) (Lsyl ,moves (iand (iand ,(down `(iand (iand ,(f 'here) ,same) ,fars))
+						(iand (iand ,(down `(iand ,(keep-field (f 'low) same (far 'lrlSpareLow) (fst (f 'nats)) "low" "low" "out-end") (iand ,self ,(f 'u-U))))
+							(iand ,(n 0) (iand ,(tr 'anr (down (sym `(Lsyl lrlNoneMore ,k-nat)))) (mpbird (Lsyl lrlWorkBaseC anr)
+								,(down `(Lsyl (lrl_baseKept hA) (iand ,(f 'base) (iand (iand ,same (Lsyl lrlSpareMild ,(f 'nats))) ,(far 'lrlSpareCount)))))))))
+							,(down `(Lsyl lrl_stepStay (iand ,(low-but facts same (last-far fars)) (iand ,(f 'out) ,(f 'U)))))))
+						,(down (f 'old)))))))))
 
 		# The record may not fit. Its end still lies above U; the spare spans are all below U.
 		(theorem F lrlWorkEnd ((U E class)) #"pNat U /\ pNat E -> pNat (lrl_wrote U E) /\ ~ paLT (lrl_wrote U E) U"
@@ -250,7 +263,7 @@
 		(theorem F lrlWorkCount ((M A F K R Q J class))
 			#"(((pNat F /\ pNat K) /\ pNat R) /\ Q = pAdd K R) /\ lrc_count M A (pAdd (pAdd F K) R) J -> lrc_count M A (pAdd F Q) J"
 			`(mpbid (Lsyl lrlWorkCountC (Lsyl lrlStepSum (iand anll (iand (iand ,same ,same) anlr)))) anr))
-		(theorem F lrlWorkBase ((X P L M N A Q O Y T F G K R V class) (e a j set) (hA "xSet A"))
+		(theorem F lrlWorkBase ((X P L M N A Q O Y T F G K R V class) (bound e a j set) (hA "xSet A"))
 			(flat #"((((lrc_ready P L M A Q e /\ lrc_ends M A Q O) /\ lrl_symbols M A Q Y) /\ lrl_freely X M N A Q O) /\ lrc_consts M A Q Y T G a j) /\
 				((((pNat F /\ pNat K) /\ pNat R) /\ V = pAdd K R) /\ lrc_count N A (pAdd (pAdd F K) R) j) -> lrl_base P L N A Q O Y T F G V")
 			(let ((next '(Lsyl (lrl_hereFreely hA) anll)))
@@ -283,11 +296,11 @@
 					(Lsyl blm_farBoth (iand (Lsyl lrcFarLeft ,fixed) (Lsyl lrcFarLeft (Lsyl lrcFarRight ,fixed))))))
 				(define more `(Lsyl pSuccNat ,(lift len)))
 				(define k-nat (snd (fst (fst (fst (f 'old))))))
-				(define base `(Lsyl (lrlWorkBase hA) (iand (iand (iand ,(lift (f 'here)) ,freely) ,(downs 2 (fst 'anr)))
+				(define base `(Lsyl (!! lrlWorkBase e1 a2 j2 hA) (iand (iand (iand ,(lift (f 'here)) ,freely) ,(downs 2 (fst 'anr)))
 					(iand (iand (iand (iand (La1i hF) ,(lift k-nat)) ,more) anr) ,(fst record)))))
 				(define but (low-but before writes (last-far far)))
 				(define moved `(Lmpd (iand (iand ,(lift (f 'base)) (iand ,but (iand ,(lift (f 'out)) ,(lift (f 'U))))) ,(snd record)) ,(lift step)))
-				`(Lmpd (iand ,writes (Lsyl lrlWorkMoves (iand (iand (iand (iand ,(lift (f 'here)) ,writes) ,far)
+				`(Lmpd (iand ,writes (Lsyl ,moves (iand (iand (iand (iand ,(lift (f 'here)) ,writes) ,far)
 					(iand (iand (iand ,(fst low) (iand ,(lift (snd end)) ,(snd low))) (iand ,more (iand anr ,base))) ,moved)) ,(lift (f 'old))))) ,(lift go)))
 			(open (snd `(Lsyl (bi1i lrlBaseIs2) ,(f 'base))) (list '(a2 j2)
 				`(Lsyl (lrl_writeRecord hM hA) (iand (iand
