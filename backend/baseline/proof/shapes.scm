@@ -30,7 +30,7 @@
 		# --The state
 		(def F blr_labels ((U Ls Nb class) (dummy b x y m set)) wff
 			(str #"A. b ((pNat b /\ paLT b Nb) -> E. x blt_address Ls b x) /\ "
-				#"A. y A. m (bl_place U y = sx_pLab m -> (pNat (natv m) /\ paLT (natv m) Nb))"))
+				#"A. y A. m ((sx_isNat y /\ bl_place U y = sx_pLab m) -> (pNat (natv m) /\ paLT (natv m) Nb))"))
 		(def F blr_state ((J V M A B C O S G I Q H Sr D W Z F Rg Hw Ls Nb class)) wff
 			(str #"(bls_core J V M A B C O S G I Q H (sx_arg1 Sr) D I sx_Nil Ls sx_Nil /\ bls_more W M A B C O Z F Rg (sx_arg2 Sr) Hw) /\ "
 				#"((abl_regsOk Sr /\ natv (list_len (sx_arg2 Sr)) = Tb0 (Tb0 (Tb1 u1))) /\ blr_labels (sx_arg1 Sr) Ls Nb)"))
