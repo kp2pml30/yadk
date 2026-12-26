@@ -10,7 +10,8 @@
 		(only (backend baseline proof walk) le)
 		(only (backend baseline proof common) field offset)
 		(backend baseline proof regions)
-		(only (backend baseline proof relate) marks logs)
+		(only (backend baseline proof relate) marks)
+		(only (backend baseline proof logs) logged)
 		(only (backend baseline proof assign) put-steps quiet-steps logs-steps)
 		(prefix (only (backend baseline proof calls) F) backend/baseline/proof/calls:)
 		(prefix (only (backend baseline proof logs) F) backend/baseline/proof/logs:))
@@ -61,7 +62,7 @@
 			(str #"(bls_order A B C O S /\ blk_isName T) /\ (blm_same (blm_span (pAdd A blf_head_frame) (pAdd A blf_assign_frame)) M Vm /\ blm_same (bla_place (blk_name A T)) Vm N) -> bll_others M N A T")
 			(let ((order (on 'anl 'anl 'anl)) (name '(Lsyl anl anr)))
 				(others `(syld
-					(Lsyl (bll_wordsStay xSetS xSetS) (iand (iand ,order (iand ,(region-far order '(("head-frame" "assign-frame")) logs) ,(on 'anl 'anr 'anl))) ,name))
+					(Lsyl (bll_wordsStay xSetS xSetS) (iand (iand ,order (iand ,(region-far order '(("head-frame" "assign-frame")) logged) ,(on 'anl 'anr 'anl))) ,name))
 					(Lsyl (blk_else xSetS xSetS) (iand (iand ,(on 'anl 'anr 'anr) (iand (Lsyl bls_natA ,order) (iand (Lsyl anl ,(on 'anl 'anl 'anr)) (Lsyl anl ,name)))) (Lsyl anr anr)))))))
 		(define F (congr-lemmas F '((bll_fits 5 #t) (bll_since 6 #t))))
 		(define (open-text k)

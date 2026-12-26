@@ -70,7 +70,7 @@
 			E. s (blt_names E X s /\ (i = blc_op_jump /\ T = sx_bJump m s \/ i = blc_op_jump_indirect /\ (bls_isName b /\ T = sx_bJumpInd m s))) \/
 			i = blc_op_exit /\ (bls_isName b /\ T = sx_bExit m)))"))
 		(def F blt_kind ((T X class) (dummy n s set)) wff
-			#"E. n (T = sx_bBv n /\ (natv n = X \/ X = blc_any_type /\ natv n = u40)) \/ E. s (T = sx_bCodeOf s /\ (paLT u40 X /\ ~ X = blc_any_type))")
+			#"E. n (T = sx_bBv n /\ (blt_isWidth X /\ natv n = X \/ X = blc_any_type /\ natv n = u40)) \/ E. s (T = sx_bCodeOf s /\ X = mz)")
 		(def F blt_widthOf ((X W class)) wff
 			#"~ paLT u40 X /\ W = X \/ (X = blc_any_type /\ W = u40 \/ (paLT u40 X /\ ~ X = blc_any_type) /\ W = Tb1 u20)")
 		(def F blt_params ((T E X D class) (dummy b t c x w n set)) wff
@@ -98,17 +98,20 @@
 				((blt_is mz s d h r c (pr t g) j k e. i /\ (blt_is u1 s d h j k q l m e. i /\ blt_is mz s d h l m (pr u v) p b e. i)) /\ blt_branch f n) /\
 				(blt_fork V Ls (bl_test s (sx_bWord n)) (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) a c m /\
 					y = blt_is mz s d h (pr (blt_with f e x) r) a (pr (sx_bBranch n t u) (blm_and g (blm_and q v))) p b)) \/ (
-			E. s E. d E. h E. f E. e E. x E. z E. r E. a E. b E. t E. g E. n E. o E. w E. c E. j E. k E. l E. m E. p E. q E. u E. v (
+			E. s E. d E. h E. f E. e E. x E. r E. a E. b E. t E. g E. n E. o E. w E. j E. u (
+				(blt_is u2 (pr s (pr n o)) d h r a (pr (sx_bLet n o (sx_bBranch n t u)) g) j b e. i /\ (blt_let d f n o w /\ ~ bl_fuse n o (sx_bBranch n t u) = sx_Z)) /\
+				y = blt_is mz s d h (pr (blt_with f e x) r) a (pr (sx_bLet n o (sx_bBranch n t u)) g) j b) \/ (
+			E. s E. d E. h E. z E. r E. a E. b E. t E. g E. n E. o E. c E. j E. k E. l E. m E. p E. q E. u E. v (
 				((blt_is mz (bl_set s n (sx_pConst (sx_B1 sx_Z))) (yb_set d (natv n) u1) h r c (pr t g) j k e. i /\
 					(blt_is u1 s d h j k q l m e. i /\ blt_is mz (bl_set s n (sx_pConst sx_Z)) (yb_set d (natv n) u1) h l m (pr u v) p b e. i)) /\
-					((blt_let d f n o w /\ blt_branch z n) /\ ~ bl_fuse n o (sx_bBranch n t u) = sx_Z)) /\
+					(blt_branch z n /\ ~ bl_fuse n o (sx_bBranch n t u) = sx_Z)) /\
 				(blt_fork V Ls (bl_test s o) (bl_fuse n o (sx_bBranch n t u)) a c m /\
-					y = blt_is mz s d h (pr (blt_with f e x) (pr (blt_with z mz mz) r)) a (pr (sx_bLet n o (sx_bBranch n t u)) (blm_and g (blm_and q v))) p b)) \/ (
+					y = blt_is u2 (pr s (pr n o)) d h (pr (blt_with z mz mz) r) a (pr (sx_bLet n o (sx_bBranch n t u)) (blm_and g (blm_and q v))) p b)) \/ (
 			E. s E. d E. h E. f E. r E. a E. b E. c E. j E. k E. q E. x ((blt_is q s d k c a x j b e. i /\ (pr (pr h (pr f r)) (pr k c) e. Rr /\ (q = u1 <-> blt_opens f))) /\ y = blt_is q s d h (pr f r) a x j b) \/ (
 			E. s E. d E. h E. r E. a (pNat a /\ y = " none-made #") \/
 			E. s E. d E. h E. f E. e E. x E. r E. a E. b E. t E. g E. n E. c E. j E. k E. l E. m E. v (
 				((blt_is mz (bl_enter k) l v r a (pr t g) j c e. i /\ blt_is u1 s d h j c m n b e. i) /\ ((E. o (blt_starts f o /\ blt_address Ls o (pAdd Z a)) /\ blt_params k e x l) /\
-					pr (pr h (blt_with f e x)) v e. En)) /\ y = blt_is u1 s d h (pr (blt_with f e x) r) a (blm_and (blt_block f k t) (blm_and g m)) n b)))))))")))
+					pr (pr h (blt_with f e x)) v e. En)) /\ y = blt_is u1 s d h (pr (blt_with f e x) r) a (blm_and (blt_block f k t) (blm_and g m)) n b))))))))")))
 		(def F blt_showsRule ((V Ls Z Rr En class) (dummy i y s d h f e x r a b t g n o w c j k l m p q u v z set)) class (str "relationClass i y (" rows ")"))
 		(def F blt_shows ((V Ls Z Rr En X class)) wff "sx_ind (blt_showsRule V Ls Z Rr En) X")
 		(def F local blt_showsRow ((V Ls Z Rr En class) (i y set) (dummy s d h f e x r a b t g n o w c j k l m p q u v z set)) wff rows)
@@ -120,7 +123,7 @@
 		(define (made q r x) (pS (pS (pS (num q) 'xSetS 'xSetS 'xSetS) r 'xSetS) x 'xSetS 'xSetS))
 		(define (deep n p) (if (= n 0) p `(orrd ,(deep (- n 1) p))))
 		(theorem F blt_noneShows ((V Ls Z Rr En class) (i y set) (bound s d h r a set)) (str #"pNat a /\ y = " none-made " -> blt_showsRow V Ls Z Rr En i y")
-			(named (deep 6 `(orld ,(ex '(s d h r a) 'Lid)))))
+			(named (deep 7 `(orld ,(ex '(s d h r a) 'Lid)))))
 		(theorem F pub blt_showsNone ((V Ls Z Rr En class) (bound s d h r a set)) (str "pNat a -> blt_shows V Ls Z Rr En (" none-made ")")
 			`(Lmpd (La1i ,(made 1 'xSetS (num 0)))
 				(!! sx_indI0c y (exp (!! iald i (Lsyl (bi2i blt_showsAt) (Lsyl (!! blt_noneShows s d h r a) Lid)))))))

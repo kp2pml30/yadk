@@ -73,11 +73,12 @@
 				#"(blt_fits X /\ (A. b ((pNat b /\ paLT b Nb) <-> E. c pr b c e. X) /\ A. b ((pNat b /\ paLT b Nb) -> E. x blt_address L b x)))) /\ "
 				"A. f (blt_isStart f -> blt_shows V L u400000 Rr En (blt_is u1 mz mz Y " (start "f") #" blt_header X mz J) /\ "
 				"(blt_sum Ct " (start "f") #" T /\ blt_roomy N Co Cc Cb " (start "f") "))"))
-		(def F blr_begun ((P L M A I N K Nb Y Dp Ev Lo Co Cc Cb R Ls V Nx O class) (dummy f j b c o q g s d w u r set)) wff
+		(def F blr_begun ((P L M A I N K Nb Y Dp Ev Lo Co Cc Cb R Ls V Nx O class) (dummy f j b c o q g s d w u r k h x set)) wff
 			(str "E. f E. j E. b E. c E. o E. q E. g E. s E. d E. w E. u E. r ("
 				#"(((blm_ready P L O A Nx /\ blr_rowed j A L) /\ ((blt_isStart f /\ blr_high O A K f mz mz) /\ blr_allowed O A K Dp f mz mz)) /\ "
 				#"(blr_all j V V O A b c o K mz blt_header q mz s d w b u r mz Ls u400000 Nb mz /\ "
-				"blr_body O A c K b (pAdd I N) Dp Ev Lo Co Cc Cb mz R " (start "f") #" Y mz q r)) /\ blm_same (blm_span A (pAdd A K)) M O)"))
+				"blr_body O A c K b (pAdd I N) Dp Ev Lo Co Cc Cb mz R " (start "f") #" Y mz q r)) /\ (blm_same (blm_span A (pAdd A K)) M O /\ "
+				"E. k E. h E. x ((" (header "rank" "k") #" /\ " (header "blocks" "h") #") /\ (blt_records N x /\ blr_headed j A k h (pAdd x u2)))))"))
 
 		# --What is to be proved
 		(def F blt_given ((P L M A I N K W Nx class)) wff
@@ -111,7 +112,7 @@
 		(define (listed . xs) (foldr (λ (x p) `(ax_mp ,p (ax_mp ,(cell x) sxd_consSet))) (num 0) xs))
 		(define (add-public F name binders text proof)
 			(put F 'decls (cons (list 'theorem name 'pub (assert-text "theorem" name binders text) (cons proof binders)) (get F 'decls '()))))
-		(define F (add-public F 'blt_lispOf `((P L Rn M A I N K W Dp Ev Co Cc Cb Ct Y Kc Kf Rt Bs Nx class) (bound r q x j l v n k e set) (b set) (Rr En Lo (class k e))
+		(define F (add-public F 'blt_lispOf `((P L Rn M A I N K W Co Cc Cb Kc Kf Rt Bs Nx class) (bound r q x j l v n k e set) (b set) (Rr En Y Dp Ev Lo (class k e)) (Ct (class k e l v))
 				(hM "xSet M") (hA "xSet A") (hI "xSet I") (hN "xSet N") (hK "xSet K")
 				(hsource ,(str given " -> E. r E. q E. k E. e (" source #" /\ refines " objects " (lm_linux " events "))"))
 				(hlayout ,(str given #" /\ " source " -> E. v E. x E. l E. j E. n (blt_layout N k Rr En Y Co Cc Cb Ct r x j l v n" #" /\ refines " bottom " " objects ")"))

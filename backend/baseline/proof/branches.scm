@@ -84,7 +84,7 @@
 				"A. u (" (again-word "scope") #" /\ " (again-word "wide") ")"))
 		(define opens-given
 			(str #"((blm_ready P L M A N /\ blr_item M A S Fi E X) /\ (blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K /\ blt_fork Vf Ls Xc Jc I In Im)) /\ "
-				#"((blr_between B C Z /\ blr_between B C " next-end #") /\ ((pAdd I Q = pAdd In Qn /\ pNat Qn) /\ (Rg = ms Rn /\ pNat Rn)))"))
+				#"((blr_between B C Z /\ blr_between B C " next-end #") /\ ((pAdd I Q = pAdd In Qn /\ (pNat Qn /\ ~ paLT Qn blc_most_octets)) /\ (Rg = ms Rn /\ pNat Rn)))"))
 		(define opens-then
 			(str "A. m A. v A. k A. w A. f A. e ((" (all "v" "m" "G" "In" "Qn" "(blo_and H e)" "Sa" "Da" "w" next-end "f" "Rn" "mz" "k") #" /\ "
 				#"((blm_same (blr_opening A B C S Z) M m /\ blr_blocks M m A Nb) /\ " (tied "m" "w" "f" "e") ")) -> " (goal "bln_next" "m" "N") ")"))

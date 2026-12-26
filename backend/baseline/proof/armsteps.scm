@@ -83,16 +83,16 @@
 			`(Lsyl (blm_sameLoad hQ hV) (iand (Lsyl blr_undoneTable ,(on 'anl 'anr)) (iand ,(on 'anr 'anl) (Lsyl blk_clear (orld ,(on 'anr 'anr)))))))
 
 		# --Numbers: the branch, the hole and the struct are apart, and all lie in the S octets
-		(define spots (str #"(((pNat A /\ pNat B) /\ (pNat C /\ (pNat O /\ pNat S))) /\ ((~ paLT B (pAdd A blc_size_arena) /\ ~ paLT C B) /\ (~ paLT O C /\ ~ paLT (pAdd A S) O))) /\ "
+		(define spots (str #"(((pNat A /\ pNat B) /\ (pNat C /\ (pNat O /\ pNat S))) /\ ((~ paLT B (pAdd A blc_size_arena) /\ ~ paLT C B) /\ (~ paLT O C /\ (~ paLT (pAdd A S) O /\ ~ paLT u800000000000 (pAdd A S))))) /\ "
 			#"((pNat Z /\ (~ paLT Z B /\ ~ paLT C Z)) /\ (pNat (pAdd Z blc_size_branch) /\ (~ paLT (pAdd Z blc_size_branch) B /\ ~ paLT C (pAdd Z blc_size_branch))))"))
 		(define ends (str #"((pNat I /\ pNat Q) /\ ~ paLT (pAdd A S) (pAdd (pAdd (pAdd O I) Q) u10)) /\ ((pNat E /\ pAdd E u4 = N) /\ (pNat D /\ pAdd N D = I))"))
 		(define (spot F name binders text cert) (add-theorem F name (list binders) text (list ':steps (list 'by 'lia ':cert cert))))
-		(define F (spot F 'blr_branchFrom '(A B C O S Z class) (str spots " -> ~ paLT Z (pAdd A blc_size_arena)") '((0 1) (4 1))))
-		(define F (spot F 'blr_branchTo '(A B C O S Z class) (str spots #" -> ~ paLT Z A /\ ~ paLT (pAdd A S) (pAdd Z blc_size_branch)") '(((0 1) (4 1)) ((2 1) (3 1) (7 1)))))
-		(define F (spot F 'blr_holeFrom '(A B C O S E class) (str #"(((pNat A /\ pNat B) /\ (pNat C /\ (pNat O /\ pNat S))) /\ ((~ paLT B (pAdd A blc_size_arena) /\ ~ paLT C B) /\ (~ paLT O C /\ ~ paLT (pAdd A S) O))) /\ pNat E"
+		(define F (spot F 'blr_branchFrom '(A B C O S Z class) (str spots " -> ~ paLT Z (pAdd A blc_size_arena)") '((0 1) (5 1))))
+		(define F (spot F 'blr_branchTo '(A B C O S Z class) (str spots #" -> ~ paLT Z A /\ ~ paLT (pAdd A S) (pAdd Z blc_size_branch)") '(((0 1) (5 1)) ((2 1) (3 1) (8 1)))))
+		(define F (spot F 'blr_holeFrom '(A B C O S E class) (str #"(((pNat A /\ pNat B) /\ (pNat C /\ (pNat O /\ pNat S))) /\ ((~ paLT B (pAdd A blc_size_arena) /\ ~ paLT C B) /\ (~ paLT O C /\ (~ paLT (pAdd A S) O /\ ~ paLT u800000000000 (pAdd A S))))) /\ pNat E"
 			#" -> ~ paLT (pAdd O E) (pAdd A blc_size_arena) /\ ~ paLT (pAdd O E) A") '(((0 1) (1 1) (2 1)) ((0 1) (1 1) (2 1)))))
 		(define F (spot F 'blr_holeTo '(A O S I Q E N D class) (str #"((pNat A /\ (pNat O /\ pNat S)) /\ (" ends #")) -> ~ paLT (pAdd A S) (pAdd (pAdd O E) u8)") '((0 1) (1 1) (2 1))))
-		(define F (spot F 'blr_holeBehind '(A B C O S Z E class) (str "(" spots #") /\ pNat E -> ~ paLT (pAdd (pAdd O E) mz) (pAdd Z blc_size_branch)") '((2 1) (7 1))))
+		(define F (spot F 'blr_holeBehind '(A B C O S Z E class) (str "(" spots #") /\ pNat E -> ~ paLT (pAdd (pAdd O E) mz) (pAdd Z blc_size_branch)") '((2 1) (8 1))))
 		(define F (spot F 'blr_distance '(O E N D I class) #"(pNat O /\ ((pNat E /\ pAdd E u4 = N) /\ (pNat D /\ pAdd N D = I))) -> pAdd D (pAdd (pAdd O E) u4) = pAdd O I" '((0 1) (1 1))))
 		(define F (spot F 'blr_apartFrom '(A Q class) #"(pNat A /\ pNat Q) /\ ~ paLT Q (pAdd A blc_size_arena) -> ~ paLT (pAdd Q mz) (pAdd A blc_size_arena)" '((0 1))))
 		(theorem F blr_areaPart ((M A S Q K class)) #"(blm_area M A S /\ (pNat Q /\ pNat K)) /\ (~ paLT Q A /\ ~ paLT (pAdd A S) (pAdd Q K)) -> blm_area M Q K"
