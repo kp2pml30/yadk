@@ -26,7 +26,8 @@
 		(theorem F blr_suffixAt ((X V class) (j w set)) #"pr j w e. blr_suffix X V <-> pNat j /\ pr (pAdd V j) w e. X"
 			(named `(bitr3 xEdge (!! relationAt x1 y1 (exp (Lsyl blr_suffixC (iand ,(eqs 'anl) ,(eqs 'anr))))))))
 		(theorem F blr_rowMoved ((I J W X class)) "I = J -> (pr I W e. X <-> pr J W e. X)" (proof (by congr)))
-		(theorem F blr_atMovedC ((M T I J X class)) #"I = J -> (mem_raw_loadRel M I u8 X /\ (pNat I /\ blm_under I (pAdd I u8) T) <-> mem_raw_loadRel M J u8 X /\ (pNat J /\ blm_under J (pAdd J u8) T))" (proof (by congr)))
+		(define (at-place i) (string-append "mem_raw_loadRel M " i #" u8 X /\ ((pNat " i #" /\ blm_under " i " (pAdd " i #" u8) T) /\ ~ paLT u800000000000 (pAdd " i " u8))"))
+		(theorem F blr_atMovedC ((M T I J X class)) (string-append "I = J -> (" (at-place "I") " <-> " (at-place "J") ")") (proof (by congr)))
 		(theorem F blr_atMoved ((M T L K Q J X class)) "pAdd L K = pAdd Q J -> (blt_at M T L K X <-> blt_at M T Q J X)" 'blr_atMovedC)
 
 		(theorem F blr_inFirst ((J V E class)) #"((pNat J /\ pNat V) /\ pNat E) /\ (paLT J V /\ ~ paLT E V) -> paLT J E" (proof (by lia :cert ((0 1) (1 1)))))
