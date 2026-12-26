@@ -15,7 +15,7 @@
 		(only (backend baseline proof walk) le)
 		(only (backend baseline proof common) cells)
 		(prefix (only (backend baseline proof texts) F) backend/baseline/proof/texts:))
-	(export F)
+	(export F does-text low-text here lit-text nest lits small-lo spell tail-of moved)
 	(begin
 		(define F (unit "backend/baseline/proof/spell"))
 		(import-unit F backend/baseline/proof/texts:F)
