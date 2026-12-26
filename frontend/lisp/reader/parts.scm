@@ -98,7 +98,7 @@
 		(is 'undone-share (/ undone 2)) (is 'undone-slack undone)
 		# a ' in a datum waits with its element `quote` and its pair. In an expression a node leaves at most 3 items, but has 3 octets then
 		(is 'todo-share (* 2 todo)) (is 'todo-slack (* 8 todo))
-		# a ' in a datum is 2 pairs. The first ones, each primitive, the booleans, (), and the last symbol
+		# a ' in a datum is 2 pairs. The 10 first ones, each primitive, (), and the last symbol
 		(is 'const-share (* 2 put)) (is 'const-slack (* put (+ 12 (length primitives))))
 		(is 'result-share result-share) (is 'result-slack (* 8 (record most)))))
 

@@ -11,7 +11,8 @@ def lz_oneNumber (Y: class) (.m .n .k: set): wff = $ A. m A. n A. k (pr m n e. Y
 def lz_namesOf (Y: class): wff = $ (lz_oneName Y /\ lz_oneNumber Y) /\ ((lz_isNamed Y ln_utf8 mz /\ lz_isNamed Y ln_pure u1) /\
   ((lz_isNamed Y ln_bind u2 /\ lz_isNamed Y ln_op (Tb1 u1)) /\ (lz_isNamed Y ln_write u4 /\
     (lz_isNamed Y ln_read (Tb1 u2) /\ lz_isNamed Y ln_fail (Tb0 (Tb1 u1)))))) $;
---| The slots of `rt` that the runtime reads
+--| The slots of `rt` that the runtime reads, all below `lz_knownSlots`
+def lz_knownSlots: class = $ Tb0 (Tb1 u2) $;
 def lz_truthsOf (L: class): wff = $ pr u8 lp_true e. L /\ pr (Tb1 u4) lm_false e. L $;
 def lz_slotsOf (L: class): wff = $ (pr mz ln_ok e. L /\ pr u1 lm_nil e. L) /\ (pr (Tb1 u1) (lp_ok lm_nil) e. L /\ (pr (Tb1 (Tb1 u1)) lp_errIo e. L /\ lz_truthsOf L)) $;
 def lz_linked (Y C L: class): wff = $ (lz_codesOf C /\ lz_numbered C) /\ (lz_namesOf Y /\ lz_slotsOf L) $;
