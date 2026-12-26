@@ -85,10 +85,10 @@
 
 		# --All turns: D of them are left
 		(define (read-text i v) (str "(pr " i " " v " e. X -> paLT " v " " small-text ")"))
-		(define all-read (str "A. i A. v " (read-text "i" "v")))
-		(define F (add-def F 'blr_lowWords '((X class) (dummy i v set)) all-read))
-		(define F (add-theorem F 'blr_lowWordsAll '((X class) (bound i v set)) (str "blr_lowWords X -> " all-read) 'Lid))
-		(define F (add-theorem F 'blr_lowWordsOf '((X class) (bound i v set)) (str all-read " -> blr_lowWords X") 'Lid))
+		(define every-word (str "A. i A. v " (read-text "i" "v")))
+		(def F blr_lowWords ((X class) (dummy i v set)) wff every-word)
+		(define F (add-theorem F 'blr_lowWordsAll '((X class) (bound i v set)) (str "blr_lowWords X -> " every-word) 'Lid))
+		(define all-read "blr_lowWords X")
 		(define given-loop (str "((" front #" /\ (blt_lists Fi /\ paLT E " (number-text names) #")) /\ ((blr_areWords X /\ " ops-text #") /\ (" all-read #" /\ pNat E)))"))
 		(define (names-steps d) (str "(pAdd (pMul " (number-text turn-steps) " " d ") N)"))
 		(theorem F blr_turnsLast ((T class)) (str "pNat T -> T = (pAdd (pMul " (number-text turn-steps) " mz) T)") (proof (by lia)))
@@ -125,7 +125,7 @@
 					(found `(Lmpd (Lsyl (!! blr_highWords l s) (iand ,(given 0 'anl 'anr 'anl) ,(given 0 'anl 'anl 'anl 'anr)))
 						(!! opsElim l (!! opsElim s (exp (Lmpd (Lsyl (iand ,(nat-i 0) ,(less 0)) ,(up 1)) (Lsyl (!! blr_wordHas c y) ,(on 'anr 'anr 'anl))))))))
 					(front-at `(iand (iand (Lsyl blr_readyWith (iand ,(given 1 'anl 'anl 'anl 'anl) (Lsyl blr_turnsNat ,(steps 1)))) ,(given 1 'anl 'anl 'anl 'anr)) ,(given 1 'anl 'anl 'anr)))
-					(low `(Lmpd anr (Lsyl (!! eal y) (Lsyl (!! eal c) (Lsyl (!! blr_lowWordsAll c y) (Lsyl (!! blr_lowWordsOf i v) ,(given 1 'anr 'anr 'anl))))))))
+					(low `(Lmpd anr (Lsyl (!! eal y) (Lsyl (!! eal c) (Lsyl (!! blr_lowWordsAll c y) ,(given 1 'anr 'anr 'anl)))))))
 				`(exp (Lsyl (!! blr_namesLeftOf c) (!! iald c (exp (mpbid ,(steps-same `(Lsyl blr_turnsNext ,(steps 0)))
 					(Lmpd ,next (Lmpd ,found (!! opsElim y (exp (Lsyl (!! blr_newTurn c y l s w h z m j hM)
 						(iand (iand ,front-at (iand ,(given 1 'anl 'anr) (iand ,(nat-i 1) ,(less 1)))) (iand ,(given 1 'anr 'anl) (iand anr ,low))))))))))))))))
