@@ -53,6 +53,7 @@ A text beyond one is refused, with reason 28. Those of `docs/spec/yair`, Y14, co
 | 400 | Arguments of a call. If operand `N` is no name, `#quote` or `#lambda`, those before it and the procedure are 397 at most |
 | 250,000 | Blocks, with the runtime's |
 | 2,000,000 | Records and words of their lists, with the words of the runtime's records |
+| 2^28 - 1 | Octets of the text |
 | 400 | Environments between a name and its use |
 | 30 bits | An integer (reason 23) |
 

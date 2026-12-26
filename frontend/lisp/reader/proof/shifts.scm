@@ -98,11 +98,11 @@
 		(def F local lrlNamed ((O U F A J E class) (dummy k set)) wff "A. k lrlNameAt O U F A J E k")
 		(theorem F lrlNameUse ((O U F A J E class) (k set)) "lrlNamed O U F A J E -> lrlNameAt O U F A J E k" (use-all '(k1) '(k) 'lrlNameC))
 		(theorem F lrlNamesRow ((O U F A J E class)) "blv_names O U F A J E -> blv_row A J E" (with-dummies (d1 d2) 'anl))
-		(theorem F lrlNamesAll ((O U F A J E class)) "blv_names O U F A J E -> lrlNamed O U F A J E" (with-dummies (d1 d2) 'anr))
+		(theorem F lrlNamesEach ((O U F A J E class)) "blv_names O U F A J E -> lrlNamed O U F A J E" (with-dummies (d1 d2) 'anr))
 		(theorem F lrlNamesPut ((O U F A J E class)) #"blv_row A J E /\ lrlNamed O U F A J E -> blv_names O U F A J E" 'Lid)
 		(theorem F lrlNamesSeen ((O U Q W J N M A F class)) (str "(" inside #") /\ blv_names O U J A F N -> blv_names Q W J A F N")
 			`(Lsyl lrlNamesPut (iand (Lsyl lrlNamesRow anr) (!! iald k (exp
-				,(open `(Lmpd anr (Lsyl lrlNameUse (Lsyl lrlNamesAll ,(snd (up 1))))) (list '(x) (ex '(x) `(iand ,(item-there (fst (up 2)) (at 2 1) (fst 'anr) 'xSetS) ,(snd 'anr))))))))))
+				,(open `(Lmpd anr (Lsyl lrlNameUse (Lsyl lrlNamesEach ,(snd (up 1))))) (list '(x) (ex '(x) `(iand ,(item-there (fst (up 2)) (at 2 1) (fst 'anr) 'xSetS) ,(snd 'anr))))))))))
 		(define (decided . more) `(:steps (by decide ,@more)))
 		(define (every ds vs) (foldr (λ (d p) `(!! iald ,d ,p)) vs ds))
 		(def F local lrlArgsEdge ((O U E class) (i y set) (dummy j l x set)) wff

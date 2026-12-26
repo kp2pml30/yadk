@@ -209,7 +209,8 @@ def blc_most_instructions  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (
   u1)))))))))))))))))))) $;
 def blc_most_outwards  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))))) $;
 def blc_many_names  : class = $ u40 $;
-def blc_most_text  : class = $ u100000000 $;
+def blc_most_runtime  : class = $ u100000000 $;
+def blc_most_text  : class = $ u10000000 $;
 def blc_a_line  : class = $ mz $;
 def blc_a_space  : class = $ u1 $;
 def blc_an_open  : class = $ u2 $;
@@ -929,266 +930,268 @@ def bln_row_apply_74  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u1))))
 def bln_row_apply_zeros_101  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u1)))))))) $;
 def bln_row_apply_123  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u1)))))))) $;
 def bln_input_is_there  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_input_is_there_109  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_input_is_there_102  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_input_is_there_96  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_input_is_there_89  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_input_is_there_83  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_input_is_there_77  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_input_is_there_20  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_unreadable  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_hex_digits  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_unreadable_20  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_walk  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_steps  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_no_links  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_number_of  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_add  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_add_55  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_add_49  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_add_46  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_add_45  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_without_dot  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_without_dot_24  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_to_tail  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_next_octet  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_nothing  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_nothing_24  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_nothing_44  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_nothing_87  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_nothing_111  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_nothing_75  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_nothing_marks_59  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_nothing_149  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_nothing_180  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_nothing_175  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_note  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_hash  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_hash_40  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_hash_35  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_dot  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_hashed  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_hashed_39  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_hashed_95  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_hashed_90  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_hashed_77  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_hashed_marks_58  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_hashed_98  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_word_goes_on  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_word_goes_on_49  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_word_goes_on_35  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_word_goes_on_marks_16  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_word_goes_on_63  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_sign  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_sign_60  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_sign_46  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_sign_marks_27  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_sign_79  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_number  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_number_64  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_number_51  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_number_marks_32  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_string  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_string_35  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_row_string_marks_12  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_text_ends  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
-def bln_read_text  : class = $ u200 $;
-def bln_read_text_524  : class = $ (Tb1 u100) $;
-def bln_root_links  : class = $ (Tb0 (Tb1 u80)) $;
-def bln_classes  : class = $ (Tb1 (Tb1 u80)) $;
-def bln_read_text_336  : class = $ (Tb0 (Tb0 (Tb1 u40))) $;
-def bln_read_text_331  : class = $ (Tb1 (Tb0 (Tb1 u40))) $;
-def bln_read_text_328  : class = $ (Tb0 (Tb1 (Tb1 u40))) $;
-def bln_read_text_323  : class = $ (Tb1 (Tb1 (Tb1 u40))) $;
-def bln_read_text_319  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 u20)))) $;
-def bln_read_text_314  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 u20)))) $;
-def bln_read_text_311  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 u20)))) $;
-def bln_read_text_306  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 u20)))) $;
-def bln_read_text_303  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 u20)))) $;
-def bln_read_text_299  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 u20)))) $;
-def bln_read_text_298  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 u20)))) $;
-def bln_read_text_294  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 u20)))) $;
-def bln_read_text_290  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u10))))) $;
-def bln_read_text_285  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u10))))) $;
-def bln_read_text_280  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u10))))) $;
-def bln_read_text_276  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u10))))) $;
-def bln_read_text_273  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u10))))) $;
-def bln_read_text_268  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u10))))) $;
-def bln_read_text_264  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u10))))) $;
-def bln_read_text_259  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u10))))) $;
-def bln_read_text_254  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u10))))) $;
-def bln_read_text_249  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u10))))) $;
-def bln_read_text_244  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u10))))) $;
-def bln_read_text_239  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u10))))) $;
-def bln_read_text_233  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u10))))) $;
-def bln_read_text_227  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u10))))) $;
-def bln_read_text_221  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u10))))) $;
-def bln_own_words  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u10))))) $;
-def bln_read_text_459  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u8)))))) $;
-def bln_read_text_484  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u8)))))) $;
-def bln_read_text_455  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u8)))))) $;
-def bln_write_record  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u8)))))) $;
-def bln_write_record_no_words_26  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u8)))))) $;
-def bln_constant  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u8)))))) $;
-def bln_constant_no_words_31  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u8)))))) $;
-def bln_slot_of  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u8)))))) $;
-def bln_slot_of_34  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u8)))))) $;
-def bln_slot_of_29  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u8)))))) $;
-def bln_slot_of_20  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u8)))))) $;
-def bln_octets_slot  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u8)))))) $;
-def bln_octets_slot_33  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u8)))))) $;
-def bln_copy_octets  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u8)))))) $;
-def bln_octets_slot_22  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u8)))))) $;
-def bln_octets_slot_17  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u8)))))) $;
-def bln_bind_symbol  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u8)))))) $;
-def bln_write_variable  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u8)))))) $;
-def bln_write_variable_67  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u8)))))) $;
-def bln_write_variable_40  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u8)))))) $;
-def bln_write_variable_35  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u8)))))) $;
-def bln_write_variable_61  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u8)))))) $;
-def bln_write_variable_85  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u8)))))) $;
-def bln_head_of  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u8)))))) $;
-def bln_head_of_19  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u8)))))) $;
-def bln_is_direct  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u8)))))) $;
-def bln_is_direct_21  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u8)))))) $;
-def bln_is_direct_16  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u8)))))) $;
-def bln_takes_of  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u8)))))) $;
-def bln_takes_of_79  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u8)))))) $;
-def bln_count_names  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u8)))))) $;
-def bln_takes_of_42  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u8)))))) $;
-def bln_write_direct  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u4))))))) $;
-def bln_write_direct_11  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u4))))))) $;
-def bln_write_direct_83  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u4))))))) $;
-def bln_write_direct_159  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u4))))))) $;
-def bln_write_direct_145  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u4))))))) $;
-def bln_write_frame  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u4))))))) $;
-def bln_write_frame_76  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u4))))))) $;
-def bln_write_cut  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u4))))))) $;
-def bln_write_cut_96  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u4))))))) $;
-def bln_write_cut_75  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u4))))))) $;
-def bln_write_cut_58  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u4))))))) $;
-def bln_next_item  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u4))))))) $;
-def bln_next_item_21  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u4))))))) $;
-def bln_program_starts  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u4))))))) $;
-def bln_no_primitives  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u4))))))) $;
-def bln_program_starts_194  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u4))))))) $;
-def bln_program_starts_185  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u4))))))) $;
-def bln_program_starts_172  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u4))))))) $;
-def bln_program_starts_163  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u4))))))) $;
-def bln_program_starts_154  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u4))))))) $;
-def bln_program_starts_141  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u4))))))) $;
-def bln_program_starts_132  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u4))))))) $;
-def bln_program_starts_127  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u4))))))) $;
-def bln_program_starts_122  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u4))))))) $;
-def bln_program_starts_117  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u4))))))) $;
-def bln_program_starts_108  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u4))))))) $;
-def bln_row_expression  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u4))))))) $;
-def bln_row_expression_23  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u4))))))) $;
-def bln_row_expression_413  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u4))))))) $;
-def bln_row_expression_146  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u4))))))) $;
-def bln_row_expression_97  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u4))))))) $;
-def bln_row_expression_125  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u4))))))) $;
-def bln_row_expression_95  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4))))))) $;
-def bln_row_expression_244  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4))))))) $;
-def bln_row_expression_196  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4))))))) $;
-def bln_row_expression_223  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4))))))) $;
-def bln_row_expression_195  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u4))))))) $;
-def bln_row_expression_362  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u4))))))) $;
-def bln_row_expression_313  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u4))))))) $;
-def bln_row_expression_341  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u4))))))) $;
-def bln_row_expression_311  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u4))))))) $;
-def bln_row_expression_64  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u4))))))) $;
-def bln_row_expression_400  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u4))))))) $;
-def bln_row_expression_395  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u4))))))) $;
-def bln_row_choice  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u4))))))) $;
-def bln_row_choice_92  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u4))))))) $;
-def bln_row_choice_71  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u4))))))) $;
-def bln_row_second  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u4))))))) $;
-def bln_row_let  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u4))))))) $;
-def bln_row_let_108  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u4))))))) $;
-def bln_row_let_91  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u4))))))) $;
-def bln_row_leave  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u4))))))) $;
-def bln_take_back  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u4))))))) $;
-def bln_row_operands  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u4))))))) $;
-def bln_row_operands_222  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u4))))))) $;
-def bln_row_operands_86  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u4))))))) $;
-def bln_row_operands_82  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u4))))))) $;
-def bln_row_operands_79  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u4))))))) $;
-def bln_row_operands_62  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u4))))))) $;
-def bln_name_args  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u4))))))) $;
-def bln_row_operands_57  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u4))))))) $;
-def bln_row_operands_52  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u4))))))) $;
-def bln_row_operands_49  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u4))))))) $;
-def bln_row_operands_189  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u4))))))) $;
-def bln_row_operands_116  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_name_waiting  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_operands_112  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_operands_107  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_operands_104  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_operands_160  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_rest_of  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_rest_of_67  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_end  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_end_copy_down_10  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_body_of  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_body_of_135  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_body_of_101  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_bind_names  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_body_of_118  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_body_of_98  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_write_group  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_write_group_128  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_write_lambdas  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_write_group_120  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_write_group_91  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_write_group_57  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_write_letrec  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_bind_lambdas  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_write_letrec_94  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_write_letrec_195  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_write_letrec_159  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_is_lambda_form  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_is_lambda_form_41  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_is_lambda_form_32  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_forms  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_forms_23  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_forms_39  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_forms_34  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_forms_428  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_forms_191  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_forms_160  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_forms_111  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_forms_139  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_forms_109  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_bind_forms  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_forms_399  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_forms_250  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_forms_360  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_forms_326  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_define  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_define_89  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_define_72  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_datum  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_datum_14  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_datum_27  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_datum_61  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_datum_52  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_datum_47  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_count_octets  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_datum_82  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_wait_elements  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_datum_127  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_datum_123  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_element  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_pair  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_pair_16  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_row_fill_in  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_blocks_done  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
-def bln_blocks_done_no_words_16  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2)))))))) $;
-def bln_blocks_done_copy_down_42  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2)))))))) $;
-def bln_blocks_done_no_words_72  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2)))))))) $;
-def bln_blocks_done_copy_down_93  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2)))))))) $;
-def bln_no_more  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2)))))))) $;
+def bln_input_is_there_100  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_input_is_there_93  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_input_is_there_87  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_input_is_there_80  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_input_is_there_74  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_input_is_there_70  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_input_is_there_66  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_input_is_there_26  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_input_is_there_23  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_unreadable  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_hex_digits  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_unreadable_20  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_walk  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_steps  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_no_links  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_number_of  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_add  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_add_55  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_add_49  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_add_46  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_add_45  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_without_dot  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_without_dot_24  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_to_tail  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_next_octet  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_nothing  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_nothing_24  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_nothing_44  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_nothing_87  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_nothing_111  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_nothing_75  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_nothing_marks_59  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_nothing_149  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_nothing_180  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_nothing_175  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_note  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_hash  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_hash_40  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_hash_35  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_dot  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_hashed  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_hashed_39  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_hashed_95  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_hashed_90  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_hashed_77  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_hashed_marks_58  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_hashed_98  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_word_goes_on  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_word_goes_on_49  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_word_goes_on_35  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_word_goes_on_marks_16  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_word_goes_on_63  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_sign  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_sign_60  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_sign_46  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_sign_marks_27  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_sign_79  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_number  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_number_64  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_number_51  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_number_marks_32  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_string  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_string_35  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))) $;
+def bln_row_string_marks_12  : class = $ u200 $;
+def bln_text_ends  : class = $ (Tb1 u100) $;
+def bln_read_text  : class = $ (Tb0 (Tb1 u80)) $;
+def bln_read_text_524  : class = $ (Tb1 (Tb1 u80)) $;
+def bln_root_links  : class = $ (Tb0 (Tb0 (Tb1 u40))) $;
+def bln_classes  : class = $ (Tb1 (Tb0 (Tb1 u40))) $;
+def bln_read_text_336  : class = $ (Tb0 (Tb1 (Tb1 u40))) $;
+def bln_read_text_331  : class = $ (Tb1 (Tb1 (Tb1 u40))) $;
+def bln_read_text_328  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 u20)))) $;
+def bln_read_text_323  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 u20)))) $;
+def bln_read_text_319  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 u20)))) $;
+def bln_read_text_314  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 u20)))) $;
+def bln_read_text_311  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 u20)))) $;
+def bln_read_text_306  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 u20)))) $;
+def bln_read_text_303  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 u20)))) $;
+def bln_read_text_299  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 u20)))) $;
+def bln_read_text_298  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u10))))) $;
+def bln_read_text_294  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u10))))) $;
+def bln_read_text_290  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u10))))) $;
+def bln_read_text_285  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u10))))) $;
+def bln_read_text_280  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u10))))) $;
+def bln_read_text_276  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u10))))) $;
+def bln_read_text_273  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u10))))) $;
+def bln_read_text_268  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u10))))) $;
+def bln_read_text_264  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u10))))) $;
+def bln_read_text_259  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u10))))) $;
+def bln_read_text_254  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u10))))) $;
+def bln_read_text_249  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u10))))) $;
+def bln_read_text_244  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u10))))) $;
+def bln_read_text_239  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u10))))) $;
+def bln_read_text_233  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u10))))) $;
+def bln_read_text_227  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u10))))) $;
+def bln_read_text_221  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u8)))))) $;
+def bln_own_words  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u8)))))) $;
+def bln_read_text_459  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u8)))))) $;
+def bln_read_text_484  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u8)))))) $;
+def bln_read_text_455  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u8)))))) $;
+def bln_write_record  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u8)))))) $;
+def bln_write_record_no_words_26  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u8)))))) $;
+def bln_constant  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u8)))))) $;
+def bln_constant_no_words_31  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u8)))))) $;
+def bln_slot_of  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u8)))))) $;
+def bln_slot_of_34  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u8)))))) $;
+def bln_slot_of_29  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u8)))))) $;
+def bln_slot_of_20  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u8)))))) $;
+def bln_octets_slot  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u8)))))) $;
+def bln_octets_slot_33  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u8)))))) $;
+def bln_copy_octets  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u8)))))) $;
+def bln_octets_slot_22  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u8)))))) $;
+def bln_octets_slot_17  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u8)))))) $;
+def bln_bind_symbol  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u8)))))) $;
+def bln_write_variable  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u8)))))) $;
+def bln_write_variable_67  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u8)))))) $;
+def bln_write_variable_40  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u8)))))) $;
+def bln_write_variable_35  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u8)))))) $;
+def bln_write_variable_61  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u8)))))) $;
+def bln_write_variable_85  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u8)))))) $;
+def bln_head_of  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u8)))))) $;
+def bln_head_of_25  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u8)))))) $;
+def bln_is_direct  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u8)))))) $;
+def bln_is_direct_21  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u8)))))) $;
+def bln_is_direct_16  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u8)))))) $;
+def bln_takes_of  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u8)))))) $;
+def bln_takes_of_79  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u8)))))) $;
+def bln_count_names  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u4))))))) $;
+def bln_takes_of_42  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u4))))))) $;
+def bln_write_direct  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u4))))))) $;
+def bln_write_direct_11  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u4))))))) $;
+def bln_write_direct_83  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u4))))))) $;
+def bln_write_direct_159  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u4))))))) $;
+def bln_write_direct_145  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u4))))))) $;
+def bln_write_frame  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u4))))))) $;
+def bln_write_frame_76  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u4))))))) $;
+def bln_write_cut  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u4))))))) $;
+def bln_write_cut_96  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u4))))))) $;
+def bln_write_cut_75  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u4))))))) $;
+def bln_write_cut_58  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u4))))))) $;
+def bln_next_item  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u4))))))) $;
+def bln_next_item_21  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u4))))))) $;
+def bln_program_starts  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u4))))))) $;
+def bln_no_primitives  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u4))))))) $;
+def bln_program_starts_194  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u4))))))) $;
+def bln_program_starts_185  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u4))))))) $;
+def bln_program_starts_172  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u4))))))) $;
+def bln_program_starts_163  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u4))))))) $;
+def bln_program_starts_154  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u4))))))) $;
+def bln_program_starts_141  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u4))))))) $;
+def bln_program_starts_132  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u4))))))) $;
+def bln_program_starts_127  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u4))))))) $;
+def bln_program_starts_122  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u4))))))) $;
+def bln_program_starts_117  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u4))))))) $;
+def bln_program_starts_108  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u4))))))) $;
+def bln_row_expression  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u4))))))) $;
+def bln_row_expression_23  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u4))))))) $;
+def bln_row_expression_413  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u4))))))) $;
+def bln_row_expression_146  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u4))))))) $;
+def bln_row_expression_97  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4))))))) $;
+def bln_row_expression_125  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4))))))) $;
+def bln_row_expression_95  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4))))))) $;
+def bln_row_expression_244  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4))))))) $;
+def bln_row_expression_196  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u4))))))) $;
+def bln_row_expression_223  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u4))))))) $;
+def bln_row_expression_195  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u4))))))) $;
+def bln_row_expression_362  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u4))))))) $;
+def bln_row_expression_313  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u4))))))) $;
+def bln_row_expression_341  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u4))))))) $;
+def bln_row_expression_311  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u4))))))) $;
+def bln_row_expression_64  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u4))))))) $;
+def bln_row_expression_400  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u4))))))) $;
+def bln_row_expression_395  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u4))))))) $;
+def bln_row_choice  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u4))))))) $;
+def bln_row_choice_92  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u4))))))) $;
+def bln_row_choice_71  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u4))))))) $;
+def bln_row_second  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u4))))))) $;
+def bln_row_let  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u4))))))) $;
+def bln_row_let_108  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u4))))))) $;
+def bln_row_let_91  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u4))))))) $;
+def bln_row_leave  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u4))))))) $;
+def bln_take_back  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u4))))))) $;
+def bln_row_operands  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u4))))))) $;
+def bln_row_operands_222  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u4))))))) $;
+def bln_row_operands_86  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u4))))))) $;
+def bln_row_operands_82  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u4))))))) $;
+def bln_row_operands_79  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u4))))))) $;
+def bln_row_operands_62  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u4))))))) $;
+def bln_name_args  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u4))))))) $;
+def bln_row_operands_57  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u4))))))) $;
+def bln_row_operands_52  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u4))))))) $;
+def bln_row_operands_49  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_operands_189  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_operands_116  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_name_waiting  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_operands_112  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_operands_107  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_operands_104  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_operands_160  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_rest_of  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_rest_of_67  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_end  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_end_copy_down_10  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_body_of  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_body_of_135  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_body_of_101  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_bind_names  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_body_of_118  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_body_of_98  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_write_group  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_write_group_128  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_write_lambdas  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_write_group_120  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_write_group_91  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_write_group_57  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_write_letrec  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_bind_lambdas  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_write_letrec_94  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_write_letrec_195  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_write_letrec_159  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_is_lambda_form  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_is_lambda_form_41  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_is_lambda_form_32  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_forms  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_forms_23  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_forms_39  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_forms_34  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_forms_428  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_forms_191  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_forms_160  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_forms_111  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_forms_139  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_forms_109  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_bind_forms  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_forms_399  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_forms_250  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_forms_360  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_forms_326  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_define  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_define_89  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_define_72  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_datum  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_datum_14  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_datum_27  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_datum_61  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_datum_52  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_datum_47  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_count_octets  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_datum_82  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_wait_elements  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_datum_127  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_datum_123  : class = $ (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_element  : class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_pair  : class = $ (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_pair_16  : class = $ (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))))) $;
+def bln_row_fill_in  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2)))))))) $;
+def bln_blocks_done  : class = $ (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2)))))))) $;
+def bln_blocks_done_no_words_16  : class = $ (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2)))))))) $;
+def bln_blocks_done_copy_down_42  : class = $ (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2)))))))) $;
+def bln_blocks_done_no_words_72  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2)))))))) $;
+def bln_blocks_done_copy_down_93  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2)))))))) $;
+def bln_no_more  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2)))))))) $;
 def blb_start  : class = $ (yb_let u1 (yb_const u40 u100000000) (yb_let u2 (linux_amd64_mmap u1) (yb_let (Tb1 u1) (yb_const u40
   u8000000000000000) (yb_let u4 (yb_ltu u2 (Tb1 u1)) (yb_branch u4 (yb_let (Tb1 u2) (yb_const u40 mz) (yb_jump bln_fill (sxd_from1
   (sxd_cons (Tb1 u2) (sxd_cons u2 mz))))) (yb_let (Tb1 u2) (yb_const u40 u2) (linux_amd64_exit (Tb1 u2)))))))) $;
@@ -11740,74 +11743,72 @@ def blb_input_is_there  : class = $ (yb_let (Tb1 u1) (yb_const u40 u20) (yb_let 
   (Tb1 u1))) (yb_const u40 u8) (yb_let (Tb0 (Tb1 (Tb1 u1))) (yb_add u1 (Tb1 (Tb0 (Tb1 u1)))) (yb_let (Tb1 (Tb1 (Tb1 u1))) (mem_raw_load
   (Tb0 (Tb1 (Tb1 u1))) u8) (yb_let u10 (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1
   u1)))))))))))))))))) (yb_let (Tb1 u8) (yb_ltu (Tb1 (Tb1 (Tb1 u1))) u10) (yb_branch (Tb1 u8) (yb_let (Tb0 (Tb1 u4)) (yb_const u40
-  u100000000) (yb_let (Tb1 (Tb1 u4)) (yb_ltu (Tb1 u2) (Tb0 (Tb1 u4))) (yb_jump bln_input_is_there_109 (sxd_from1 (sxd_cons (Tb1 (Tb1 u4))
-  (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u2) mz)))))))) (yb_let (Tb0 (Tb1 u4)) (yb_const u1 mz) (yb_jump bln_input_is_there_109
+  u100000000) (yb_let (Tb1 (Tb1 u4)) (yb_ltu (Tb1 u2) (Tb0 (Tb1 u4))) (yb_jump bln_input_is_there_100 (sxd_from1 (sxd_cons (Tb1 (Tb1 u4))
+  (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u2) mz)))))))) (yb_let (Tb0 (Tb1 u4)) (yb_const u1 mz) (yb_jump bln_input_is_there_100
   (sxd_from1 (sxd_cons (Tb0 (Tb1 u4)) (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u2) mz))))))))))))) (yb_let (Tb1 (Tb0 (Tb1 u1))) (yb_const
-  u1 mz) (yb_jump bln_input_is_there_102 (sxd_from1 (sxd_cons (Tb1 (Tb0 (Tb1 u1))) (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u2)
-  mz)))))))))))) (yb_let (Tb1 u4) (yb_const u1 mz) (yb_jump bln_input_is_there_96 (sxd_from1 (sxd_cons (Tb1 u4) (sxd_cons u1 (sxd_cons u2
+  u1 mz) (yb_jump bln_input_is_there_93 (sxd_from1 (sxd_cons (Tb1 (Tb0 (Tb1 u1))) (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u2)
+  mz)))))))))))) (yb_let (Tb1 u4) (yb_const u1 mz) (yb_jump bln_input_is_there_87 (sxd_from1 (sxd_cons (Tb1 u4) (sxd_cons u1 (sxd_cons u2
   (sxd_cons (Tb1 u2) mz)))))))))))))) $;
-def blb_input_is_there_109  : class = $ (yb_jump bln_input_is_there_102 (sxd_from1 (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons
+def blb_input_is_there_100  : class = $ (yb_jump bln_input_is_there_93 (sxd_from1 (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons
   u4 mz)))))) $;
-def blb_input_is_there_102  : class = $ (yb_jump bln_input_is_there_96 (sxd_from1 (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons
-  u4 mz)))))) $;
-def blb_input_is_there_96  : class = $ (yb_branch u1 (yb_let (Tb1 u2) (yb_const u40 u40) (yb_let (Tb0 (Tb1 u1)) (yb_add (Tb1 u2) u4)
+def blb_input_is_there_93  : class = $ (yb_jump bln_input_is_there_87 (sxd_from1 (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4
+  mz)))))) $;
+def blb_input_is_there_87  : class = $ (yb_branch u1 (yb_let (Tb1 u2) (yb_const u40 u40) (yb_let (Tb0 (Tb1 u1)) (yb_add (Tb1 u2) u4)
   (yb_let (Tb1 (Tb1 u1)) (yb_ltu (Tb1 u1) (Tb0 (Tb1 u1))) (yb_let u8 (yb_const u1 mz) (yb_let (Tb1 u4) (yb_eq (Tb1 (Tb1 u1)) u8) (yb_jump
-  bln_input_is_there_89 (sxd_from1 (sxd_cons (Tb1 u4) (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 mz))))))))))) (yb_let (Tb1 u2)
-  (yb_const u1 mz) (yb_jump bln_input_is_there_89 (sxd_from1 (sxd_cons (Tb1 u2) (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 mz)))))))) $;
-def blb_input_is_there_89  : class = $ (yb_branch u1 (yb_let (Tb1 u2) (yb_trunc (Tb1 u1) u4) (yb_let (Tb0 (Tb1 u1)) (yb_zext u40 (Tb1 u2))
-  (yb_let (Tb1 (Tb1 u1)) (yb_const u40 mz) (yb_let u8 (yb_eq (Tb0 (Tb1 u1)) (Tb1 (Tb1 u1))) (yb_jump bln_input_is_there_83 (sxd_from1
-  (sxd_cons u8 (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 mz)))))))))) (yb_let (Tb1 u2) (yb_const u1 mz) (yb_jump bln_input_is_there_83
+  bln_input_is_there_80 (sxd_from1 (sxd_cons (Tb1 u4) (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 mz))))))))))) (yb_let (Tb1 u2)
+  (yb_const u1 mz) (yb_jump bln_input_is_there_80 (sxd_from1 (sxd_cons (Tb1 u2) (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 mz)))))))) $;
+def blb_input_is_there_80  : class = $ (yb_branch u1 (yb_let (Tb1 u2) (yb_trunc (Tb1 u1) u4) (yb_let (Tb0 (Tb1 u1)) (yb_zext u40 (Tb1 u2))
+  (yb_let (Tb1 (Tb1 u1)) (yb_const u40 mz) (yb_let u8 (yb_eq (Tb0 (Tb1 u1)) (Tb1 (Tb1 u1))) (yb_jump bln_input_is_there_74 (sxd_from1
+  (sxd_cons u8 (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 mz)))))))))) (yb_let (Tb1 u2) (yb_const u1 mz) (yb_jump bln_input_is_there_74
   (sxd_from1 (sxd_cons (Tb1 u2) (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 mz)))))))) $;
-def blb_input_is_there_83  : class = $ (yb_let (Tb1 u2) (yb_const u40 u20) (yb_branch u1 (yb_let (Tb0 (Tb1 u1)) (yb_const u40 u40) (yb_let
-  (Tb1 (Tb1 u1)) (yb_add (Tb0 (Tb1 u1)) u4) (yb_let u8 (yb_sub (Tb1 u1) (Tb1 (Tb1 u1))) (yb_let (Tb1 u4) (yb_mul u8 (Tb0 (Tb1 u1)))
-  (yb_let (Tb0 (Tb1 u2)) (yb_add (Tb1 u4) (Tb0 (Tb1 u1))) (yb_let (Tb1 (Tb1 u2)) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1
-  (Tb1 (Tb1 (Tb1 u2)))))))))))) (yb_let (Tb0 (Tb0 (Tb1 u1))) (yb_add (Tb1 (Tb1 u2)) (Tb0 (Tb1 u2))) (yb_let (Tb1 (Tb0 (Tb1 u1))) (yb_add
-  (Tb0 (Tb1 u1)) u4) (yb_let (Tb0 (Tb1 (Tb1 u1))) (yb_sub (Tb1 u1) (Tb1 (Tb0 (Tb1 u1)))) (yb_let (Tb1 (Tb1 (Tb1 u1))) (yb_const u40 (Tb0
-  (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) (yb_let u10 (yb_mul (Tb0 (Tb1 (Tb1 u1))) (Tb1 (Tb1 (Tb1 u1)))) (yb_let (Tb1 u8) (yb_const u40 (Tb0
-  (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))))))))))) (yb_let (Tb0 (Tb1 u4)) (yb_add u10 (Tb1 u8))
-  (yb_let (Tb1 (Tb1 u4)) (yb_add (Tb0 (Tb0 (Tb1 u1))) (Tb0 (Tb1 u4))) (yb_let (Tb0 (Tb0 (Tb1 u2))) (yb_add (Tb0 (Tb1 u1)) u4) (yb_let (Tb1
-  (Tb0 (Tb1 u2))) (yb_sub (Tb1 u1) (Tb0 (Tb0 (Tb1 u2)))) (yb_let (Tb0 (Tb1 (Tb1 u2))) (yb_const u40 u10) (yb_let (Tb1 (Tb1 (Tb1 u2)))
-  (yb_mul (Tb1 (Tb0 (Tb1 u2))) (Tb0 (Tb1 (Tb1 u2)))) (yb_let (Tb0 (Tb0 (Tb0 (Tb1 u1)))) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1
-  (Tb0 (Tb1 (Tb1 u1))))))))))) (yb_let (Tb1 (Tb0 (Tb0 (Tb1 u1)))) (yb_add (Tb1 (Tb1 (Tb1 u2))) (Tb0 (Tb0 (Tb0 (Tb1 u1))))) (yb_let (Tb0
-  (Tb1 (Tb0 (Tb1 u1)))) (yb_add (Tb1 (Tb1 u4)) (Tb1 (Tb0 (Tb0 (Tb1 u1))))) (yb_let (Tb1 (Tb1 (Tb0 (Tb1 u1)))) (yb_add (Tb0 (Tb1 u1)) u4)
-  (yb_let (Tb0 (Tb0 (Tb1 (Tb1 u1)))) (yb_sub (Tb1 u1) (Tb1 (Tb1 (Tb0 (Tb1 u1))))) (yb_let (Tb1 (Tb0 (Tb1 (Tb1 u1)))) (yb_mul (Tb0 (Tb0
-  (Tb1 (Tb1 u1)))) (Tb0 (Tb1 (Tb1 u2)))) (yb_let (Tb0 (Tb1 (Tb1 (Tb1 u1)))) (yb_add (Tb1 (Tb0 (Tb1 (Tb1 u1)))) (Tb1 u2)) (yb_let (Tb1 (Tb1
-  (Tb1 (Tb1 u1)))) (yb_add (Tb0 (Tb1 (Tb0 (Tb1 u1)))) (Tb0 (Tb1 (Tb1 (Tb1 u1))))) (yb_let u20 (yb_add (Tb0 (Tb1 u1)) u4) (yb_let (Tb1 u10)
-  (yb_sub (Tb1 u1) u20) (yb_let (Tb0 (Tb1 u8)) (yb_const u40 u80) (yb_let (Tb1 (Tb1 u8)) (yb_mul (Tb1 u10) (Tb0 (Tb1 u8))) (yb_let (Tb0
-  (Tb0 (Tb1 u4))) (yb_const u40 u200) (yb_let (Tb1 (Tb0 (Tb1 u4))) (yb_add (Tb1 (Tb1 u8)) (Tb0 (Tb0 (Tb1 u4)))) (yb_let (Tb0 (Tb1 (Tb1
-  u4))) (yb_add (Tb1 (Tb1 (Tb1 (Tb1 u1)))) (Tb1 (Tb0 (Tb1 u4)))) (yb_let (Tb1 (Tb1 (Tb1 u4))) (yb_add (Tb0 (Tb1 u1)) u4) (yb_let (Tb0 (Tb0
-  (Tb0 (Tb1 u2)))) (yb_sub (Tb1 u1) (Tb1 (Tb1 (Tb1 u4)))) (yb_let (Tb1 (Tb0 (Tb0 (Tb1 u2)))) (yb_mul (Tb0 (Tb0 (Tb0 (Tb1 u2)))) (Tb0 (Tb1
-  u8))) (yb_let (Tb0 (Tb1 (Tb0 (Tb1 u2)))) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4)))))))))) (yb_let (Tb1 (Tb1 (Tb0
-  (Tb1 u2)))) (yb_add (Tb1 (Tb0 (Tb0 (Tb1 u2)))) (Tb0 (Tb1 (Tb0 (Tb1 u2))))) (yb_let (Tb0 (Tb0 (Tb1 (Tb1 u2)))) (yb_add (Tb0 (Tb1 (Tb1
-  u4))) (Tb1 (Tb1 (Tb0 (Tb1 u2))))) (yb_let (Tb1 (Tb0 (Tb1 (Tb1 u2)))) (yb_add (Tb0 (Tb1 u1)) u4) (yb_let (Tb0 (Tb1 (Tb1 (Tb1 u2))))
-  (yb_sub (Tb1 u1) (Tb1 (Tb0 (Tb1 (Tb1 u2))))) (yb_let (Tb1 (Tb1 (Tb1 (Tb1 u2)))) (yb_const u40 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0
-  (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))) (yb_let (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) (yb_mul (Tb0 (Tb1 (Tb1 (Tb1 u2)))) (Tb1 (Tb1 (Tb1 (Tb1
-  u2))))) (yb_let (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1
-  u1))))))))))))))) (yb_let (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) (yb_add (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))
-  (yb_let (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0
-  (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1))))))))))))))))))))))))))) (yb_let (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))) (yb_ltu (Tb0
-  (Tb1 (Tb0 (Tb0 (Tb1 u1))))) (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))) (yb_branch (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))) (yb_let (Tb1 (Tb0 (Tb1 (Tb0
-  (Tb1 u1))))) (yb_add (Tb0 (Tb1 u1)) u4) (yb_let (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u1))))) (yb_sub (Tb1 u1) (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u1))))))
-  (yb_let (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u1))))) (yb_mul (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u1))))) (Tb1 (Tb1 (Tb1 (Tb1 u2))))) (yb_let (Tb0 (Tb0 (Tb0
-  (Tb1 (Tb1 u1))))) (yb_add (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u1))))) (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) (yb_jump bln_input_is_there_77 (sxd_from1
-  (sxd_cons (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))) (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 (sxd_cons u1 (sxd_cons (Tb0 (Tb0 (Tb1 (Tb1
-  u2)))) mz)))))))))))) (yb_jump bln_input_is_there_77 (sxd_from1 (sxd_cons (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) (sxd_cons u2 (sxd_cons (Tb1
-  u1) (sxd_cons u4 (sxd_cons u1 (sxd_cons (Tb0 (Tb0 (Tb1 (Tb1 u2)))) mz)))))))))))))))))))))))))))))))))))))))))))))))))))))))) (yb_let
-  (Tb0 (Tb1 u1)) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u2)))))))))))) (yb_jump bln_input_is_there_20
-  (sxd_from1 (sxd_cons (Tb0 (Tb1 u1)) (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 (sxd_cons u1 mz)))))))))) $;
-def blb_input_is_there_77  : class = $ (yb_let (Tb1 (Tb1 u1)) (yb_const u40 u40) (yb_let u8 (yb_const u40 u80) (yb_let (Tb1 u4) (yb_const
-  u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4)))))))))) (yb_let (Tb0 (Tb1 u2)) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0
-  (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yb_let (Tb1 (Tb1 u2)) (yb_add (Tb1 (Tb1 u1)) u4) (yb_let (Tb0 (Tb0 (Tb1 u1)))
-  (yb_sub (Tb1 u1) (Tb1 (Tb1 u2))) (yb_let (Tb1 (Tb0 (Tb1 u1))) (yb_mul (Tb0 (Tb0 (Tb1 u1))) u8) (yb_let (Tb0 (Tb1 (Tb1 u1))) (yb_add (Tb1
-  (Tb0 (Tb1 u1))) (Tb1 u4)) (yb_let (Tb1 (Tb1 (Tb1 u1))) (yb_add u1 (Tb0 (Tb1 (Tb1 u1)))) (yb_let u10 (yb_add (Tb1 (Tb1 (Tb1 u1))) u4)
-  (yb_let (Tb1 u8) (yb_add u10 (Tb0 (Tb1 u2))) (yb_let (Tb0 (Tb1 u4)) (yb_add (Tb0 (Tb1 u1)) (Tb1 u8)) (yb_jump bln_input_is_there_20
-  (sxd_from1 (sxd_cons (Tb0 (Tb1 u4)) (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 (sxd_cons (Tb1 u2) mz))))))))))))))))))) $;
-def blb_input_is_there_20  : class = $ (yb_let (Tb0 (Tb1 u1)) (yb_const u40 u20) (yb_let (Tb1 (Tb1 u1)) (linux_amd64_mmap u1) (yb_let u8
-  (yb_const u40 u8000000000000000) (yb_let (Tb1 u4) (yb_ltu (Tb1 (Tb1 u1)) u8) (yb_branch (Tb1 u4) (yb_do (mem_raw_store (Tb1 (Tb1 u1)) u8
-  u2) (yb_let (Tb0 (Tb1 u2)) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))) (yb_let (Tb1 (Tb1 u2)) (yb_add (Tb1 (Tb1 u1)) (Tb0 (Tb1 u2)))
-  (yb_do (mem_raw_store (Tb1 (Tb1 u2)) u8 u2) (yb_branch (Tb1 u2) (yb_jump bln_read_text (sxd_from1 (sxd_cons (Tb1 (Tb1 u1)) (sxd_cons u2
-  (sxd_cons (Tb1 u1) (sxd_cons u4 mz)))))) (yb_jump bln_unreadable (sxd_from1 (sxd_cons (Tb1 (Tb1 u1)) (sxd_cons (Tb0 (Tb1 u1))
-  mz))))))))) (yb_let (Tb0 (Tb1 u2)) (yb_const u40 u2) (linux_amd64_exit (Tb0 (Tb1 u2))))))))) $;
+def blb_input_is_there_74  : class = $ (yb_let (Tb1 u2) (yb_const u40 u40) (yb_let (Tb0 (Tb1 u1)) (yb_add (Tb1 u2) u4) (yb_let (Tb1 (Tb1
+  u1)) (yb_sub (Tb1 u1) (Tb0 (Tb1 u1))) (yb_branch u1 (yb_let u8 (yb_const u40 u10000000) (yb_let (Tb1 u4) (yb_ltu (Tb1 (Tb1 u1)) u8)
+  (yb_jump bln_input_is_there_70 (sxd_from1 (sxd_cons (Tb1 u4) (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 (sxd_cons u1 (sxd_cons (Tb1
+  (Tb1 u1)) mz)))))))))) (yb_let u8 (yb_const u1 mz) (yb_jump bln_input_is_there_70 (sxd_from1 (sxd_cons u8 (sxd_cons u2 (sxd_cons (Tb1
+  u1) (sxd_cons u4 (sxd_cons u1 (sxd_cons (Tb1 (Tb1 u1)) mz))))))))))))) $;
+def blb_input_is_there_70  : class = $ (yb_let (Tb1 (Tb1 u1)) (yb_const u40 u20) (yb_let u8 (yb_const u40 u40) (yb_branch u1 (yb_let (Tb1
+  u4) (yb_mul (Tb0 (Tb1 u1)) u8) (yb_let (Tb0 (Tb1 u2)) (yb_add (Tb1 u4) u8) (yb_let (Tb1 (Tb1 u2)) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1
+  (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u2)))))))))))) (yb_let (Tb0 (Tb0 (Tb1 u1))) (yb_add (Tb1 (Tb1 u2)) (Tb0 (Tb1 u2))) (yb_let (Tb1 (Tb0 (Tb1
+  u1))) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) (yb_let (Tb0 (Tb1 (Tb1 u1))) (yb_mul (Tb0 (Tb1 u1)) (Tb1 (Tb0 (Tb1 u1))))
+  (yb_let (Tb1 (Tb1 (Tb1 u1))) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))))))))))))))
+  (yb_let u10 (yb_add (Tb0 (Tb1 (Tb1 u1))) (Tb1 (Tb1 (Tb1 u1)))) (yb_let (Tb1 u8) (yb_add (Tb0 (Tb0 (Tb1 u1))) u10) (yb_let (Tb0 (Tb1 u4))
+  (yb_const u40 u10) (yb_let (Tb1 (Tb1 u4)) (yb_mul (Tb0 (Tb1 u1)) (Tb0 (Tb1 u4))) (yb_let (Tb0 (Tb0 (Tb1 u2))) (yb_const u40 (Tb0 (Tb0
+  (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1))))))))))) (yb_let (Tb1 (Tb0 (Tb1 u2))) (yb_add (Tb1 (Tb1 u4)) (Tb0 (Tb0 (Tb1 u2)))) (yb_let
+  (Tb0 (Tb1 (Tb1 u2))) (yb_add (Tb1 u8) (Tb1 (Tb0 (Tb1 u2)))) (yb_let (Tb1 (Tb1 (Tb1 u2))) (yb_mul (Tb0 (Tb1 u1)) (Tb0 (Tb1 u4))) (yb_let
+  (Tb0 (Tb0 (Tb0 (Tb1 u1)))) (yb_add (Tb1 (Tb1 (Tb1 u2))) (Tb1 (Tb1 u1))) (yb_let (Tb1 (Tb0 (Tb0 (Tb1 u1)))) (yb_add (Tb0 (Tb1 (Tb1 u2)))
+  (Tb0 (Tb0 (Tb0 (Tb1 u1))))) (yb_let (Tb0 (Tb1 (Tb0 (Tb1 u1)))) (yb_const u40 u80) (yb_let (Tb1 (Tb1 (Tb0 (Tb1 u1)))) (yb_mul (Tb0 (Tb1
+  u1)) (Tb0 (Tb1 (Tb0 (Tb1 u1))))) (yb_let (Tb0 (Tb0 (Tb1 (Tb1 u1)))) (yb_const u40 u200) (yb_let (Tb1 (Tb0 (Tb1 (Tb1 u1)))) (yb_add (Tb1
+  (Tb1 (Tb0 (Tb1 u1)))) (Tb0 (Tb0 (Tb1 (Tb1 u1))))) (yb_let (Tb0 (Tb1 (Tb1 (Tb1 u1)))) (yb_add (Tb1 (Tb0 (Tb0 (Tb1 u1)))) (Tb1 (Tb0 (Tb1
+  (Tb1 u1))))) (yb_let (Tb1 (Tb1 (Tb1 (Tb1 u1)))) (yb_mul (Tb0 (Tb1 u1)) (Tb0 (Tb1 (Tb0 (Tb1 u1))))) (yb_let u20 (yb_const u40 (Tb0 (Tb0
+  (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4)))))))))) (yb_let (Tb1 u10) (yb_add (Tb1 (Tb1 (Tb1 (Tb1 u1)))) u20) (yb_let (Tb0 (Tb1 u8)) (yb_add
+  (Tb0 (Tb1 (Tb1 (Tb1 u1)))) (Tb1 u10)) (yb_let (Tb1 (Tb1 u8)) (yb_const u40 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1
+  u1))))))))))))) (yb_let (Tb0 (Tb0 (Tb1 u4))) (yb_mul (Tb0 (Tb1 u1)) (Tb1 (Tb1 u8))) (yb_let (Tb1 (Tb0 (Tb1 u4))) (yb_const u40 (Tb0 (Tb0
+  (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yb_let (Tb0 (Tb1 (Tb1 u4))) (yb_add (Tb0 (Tb0 (Tb1 u4)))
+  (Tb1 (Tb0 (Tb1 u4)))) (yb_let (Tb1 (Tb1 (Tb1 u4))) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1
+  (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1))))))))))))))))))))))))))) (yb_let (Tb0 (Tb0 (Tb0 (Tb1 u2)))) (yb_ltu
+  (Tb0 (Tb1 (Tb1 u4))) (Tb1 (Tb1 (Tb1 u4)))) (yb_branch (Tb0 (Tb0 (Tb0 (Tb1 u2)))) (yb_let (Tb1 (Tb0 (Tb0 (Tb1 u2)))) (yb_mul (Tb0 (Tb1
+  u1)) (Tb1 (Tb1 u8))) (yb_let (Tb0 (Tb1 (Tb0 (Tb1 u2)))) (yb_add (Tb1 (Tb0 (Tb0 (Tb1 u2)))) (Tb1 (Tb0 (Tb1 u4)))) (yb_jump
+  bln_input_is_there_66 (sxd_from1 (sxd_cons (Tb0 (Tb1 (Tb0 (Tb1 u2)))) (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 (sxd_cons (Tb1 u2)
+  (sxd_cons (Tb0 (Tb1 u1)) (sxd_cons u1 (sxd_cons (Tb0 (Tb1 u8)) mz)))))))))))) (yb_jump bln_input_is_there_66 (sxd_from1 (sxd_cons (Tb1
+  (Tb1 (Tb1 u4))) (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 (sxd_cons (Tb1 u2) (sxd_cons (Tb0 (Tb1 u1)) (sxd_cons u1 (sxd_cons (Tb0
+  (Tb1 u8)) mz))))))))))))))))))))))))))))))))))))))))))) (yb_let (Tb1 u4) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1
+  (Tb1 u2)))))))))))) (yb_jump bln_input_is_there_26 (sxd_from1 (sxd_cons (Tb1 u4) (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 (sxd_cons
+  (Tb1 u2) (sxd_cons u1 mz)))))))))))) $;
+def blb_input_is_there_66  : class = $ (yb_let (Tb1 u4) (yb_const u40 u80) (yb_let (Tb0 (Tb1 u2)) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0
+  (Tb0 (Tb0 (Tb1 (Tb1 u4)))))))))) (yb_let (Tb1 (Tb1 u2)) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0
+  (Tb1 u1))))))))))))))) (yb_let (Tb0 (Tb0 (Tb1 u1))) (yb_mul (Tb0 (Tb1 u1)) (Tb1 u4)) (yb_let (Tb1 (Tb0 (Tb1 u1))) (yb_add (Tb0 (Tb0 (Tb1
+  u1))) (Tb0 (Tb1 u2))) (yb_let (Tb0 (Tb1 (Tb1 u1))) (yb_add u1 (Tb1 (Tb0 (Tb1 u1)))) (yb_let (Tb1 (Tb1 (Tb1 u1))) (yb_add (Tb0 (Tb1 (Tb1
+  u1))) u4) (yb_let u10 (yb_add (Tb1 (Tb1 (Tb1 u1))) (Tb1 (Tb1 u2))) (yb_let (Tb1 u8) (yb_add u8 u10) (yb_jump bln_input_is_there_26
+  (sxd_from1 (sxd_cons (Tb1 u8) (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 (sxd_cons (Tb1 u2) (sxd_cons (Tb1 (Tb1 u1))
+  mz))))))))))))))))) $;
+def blb_input_is_there_26  : class = $ (yb_let (Tb1 (Tb1 u1)) (yb_const u40 u20) (yb_let u8 (linux_amd64_mmap u1) (yb_let (Tb1 u4)
+  (yb_const u40 u8000000000000000) (yb_let (Tb0 (Tb1 u2)) (yb_ltu u8 (Tb1 u4)) (yb_branch (Tb0 (Tb1 u2)) (yb_do (mem_raw_store u8 u8 u2)
+  (yb_let (Tb1 (Tb1 u2)) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))) (yb_let (Tb0 (Tb0 (Tb1 u1))) (yb_add u8 (Tb1 (Tb1 u2))) (yb_do
+  (mem_raw_store (Tb0 (Tb0 (Tb1 u1))) u8 u2) (yb_branch (Tb0 (Tb1 u1)) (yb_jump bln_read_text (sxd_from1 (sxd_cons u8 (sxd_cons u2
+  (sxd_cons (Tb1 u1) (sxd_cons u4 mz)))))) (yb_branch (Tb1 u2) (yb_let (Tb1 (Tb0 (Tb1 u1))) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))
+  (yb_jump bln_input_is_there_23 (sxd_from1 (sxd_cons (Tb1 (Tb0 (Tb1 u1))) (sxd_cons u8 mz))))) (yb_jump bln_input_is_there_23 (sxd_from1
+  (sxd_cons (Tb1 (Tb1 u1)) (sxd_cons u8 mz)))))))))) (yb_let (Tb1 (Tb1 u2)) (yb_const u40 u2) (linux_amd64_exit (Tb1 (Tb1 u2))))))))) $;
+def blb_input_is_there_23  : class = $ (yb_jump bln_unreadable (sxd_from1 (sxd_cons u2 (sxd_cons u1 mz)))) $;
 def blb_unreadable  : class = $ (yb_let (Tb1 u1) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2))))))))))) (yb_let u4
   (yb_add u1 (Tb1 u1)) (yb_let (Tb1 u2) (yb_const u40 mz) (yb_let (Tb0 (Tb1 u1)) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))) (yb_let
   (Tb1 (Tb1 u1)) (yb_add u1 (Tb0 (Tb1 u1))) (yb_let u8 (mem_raw_load (Tb1 (Tb1 u1)) u8) (yb_let (Tb1 u4) (mem_raw_load u1 u8) (yb_let (Tb0
@@ -13196,21 +13197,23 @@ def blb_write_variable_61  : class = $ (yb_let (Tb1 u1) (yb_const u40 (Tb0 (Tb0 
 def blb_write_variable_85  : class = $ (yb_let (Tb1 u1) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u8)))))))))) (yb_let u4
   (yb_add u1 (Tb1 u1)) (yb_let (Tb1 u2) (mem_raw_load u4 u8) (yb_let (Tb0 (Tb1 u1)) (code_ptr_code (sxd_from1 (sxd_cons (yb_bv u40) mz))
   (Tb1 u2)) (yb_jumpInd (Tb0 (Tb1 u1)) (sxd_from1 (sxd_cons u1 mz))))))) $;
-def blb_head_of  : class = $ (yb_let (Tb1 u1) (mem_raw_load u2 u8) (yb_let u4 (yb_const u40 (Tb1 u1)) (yb_let (Tb1 u2) (yb_eq (Tb1 u1) u4)
-  (yb_branch (Tb1 u2) (yb_let (Tb0 (Tb1 u1)) (yb_const u40 u8) (yb_let (Tb1 (Tb1 u1)) (yb_add u2 (Tb0 (Tb1 u1))) (yb_let u8 (mem_raw_load
-  (Tb1 (Tb1 u1)) u8) (yb_let (Tb1 u4) (yb_const u40 mz) (yb_let (Tb0 (Tb1 u2)) (yb_eq u8 (Tb1 u4)) (yb_branch (Tb0 (Tb1 u2)) (yb_let (Tb1
-  (Tb1 u2)) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u10))))))))) (yb_let (Tb0 (Tb0 (Tb1 u1))) (yb_add u1 (Tb1 (Tb1 u2)))
-  (yb_let (Tb1 (Tb0 (Tb1 u1))) (mem_raw_load (Tb0 (Tb0 (Tb1 u1))) u8) (yb_let (Tb0 (Tb1 (Tb1 u1))) (code_ptr_code (sxd_from1 (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) mz))) (Tb1 (Tb0 (Tb1 u1)))) (yb_jumpInd (Tb0 (Tb1 (Tb1 u1))) (sxd_from1 (sxd_cons u1 (sxd_cons (Tb1
-  u4) mz)))))))) (yb_let (Tb1 (Tb1 u2)) (mem_raw_load u8 u8) (yb_let (Tb0 (Tb0 (Tb1 u1))) (yb_eq (Tb1 (Tb1 u2)) (Tb1 u4)) (yb_branch (Tb0
-  (Tb0 (Tb1 u1))) (yb_let (Tb1 (Tb0 (Tb1 u1))) (yb_add u8 (Tb0 (Tb1 u1))) (yb_let (Tb0 (Tb1 (Tb1 u1))) (mem_raw_load (Tb1 (Tb0 (Tb1 u1)))
-  u8) (yb_let (Tb1 (Tb1 (Tb1 u1))) (yb_const u40 u1) (yb_let u10 (yb_add (Tb0 (Tb1 (Tb1 u1))) (Tb1 (Tb1 (Tb1 u1)))) (yb_jump
-  bln_head_of_19 (sxd_from1 (sxd_cons u10 (sxd_cons u1 mz)))))))) (yb_jump bln_head_of_19 (sxd_from1 (sxd_cons (Tb1 u4) (sxd_cons u1
-  mz))))))))))))) (yb_let (Tb0 (Tb1 u1)) (yb_const u40 mz) (yb_let (Tb1 (Tb1 u1)) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1
-  u10))))))))) (yb_let u8 (yb_add u1 (Tb1 (Tb1 u1))) (yb_let (Tb1 u4) (mem_raw_load u8 u8) (yb_let (Tb0 (Tb1 u2)) (code_ptr_code
-  (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) (Tb1 u4)) (yb_jumpInd (Tb0 (Tb1 u2)) (sxd_from1 (sxd_cons u1 (sxd_cons (Tb0
-  (Tb1 u1)) mz))))))))))))) $;
-def blb_head_of_19  : class = $ (yb_let (Tb1 u1) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u10))))))))) (yb_let u4 (yb_add u2
+def blb_head_of  : class = $ (yb_let (Tb1 u1) (mem_raw_load u2 u8) (yb_let u4 (yb_const u40 u4) (yb_let (Tb1 u2) (yb_eq (Tb1 u1) u4)
+  (yb_branch (Tb1 u2) (yb_let (Tb0 (Tb1 u1)) (yb_const u40 (Tb1 (Tb0 (Tb1 u4)))) (yb_jump bln_unreadable (sxd_from1 (sxd_cons u1 (sxd_cons
+  (Tb0 (Tb1 u1)) mz))))) (yb_let (Tb0 (Tb1 u1)) (mem_raw_load u2 u8) (yb_let (Tb1 (Tb1 u1)) (yb_const u40 (Tb1 u1)) (yb_let u8 (yb_eq (Tb0
+  (Tb1 u1)) (Tb1 (Tb1 u1))) (yb_branch u8 (yb_let (Tb1 u4) (yb_const u40 u8) (yb_let (Tb0 (Tb1 u2)) (yb_add u2 (Tb1 u4)) (yb_let (Tb1 (Tb1
+  u2)) (mem_raw_load (Tb0 (Tb1 u2)) u8) (yb_let (Tb0 (Tb0 (Tb1 u1))) (yb_const u40 mz) (yb_let (Tb1 (Tb0 (Tb1 u1))) (yb_eq (Tb1 (Tb1 u2))
+  (Tb0 (Tb0 (Tb1 u1)))) (yb_branch (Tb1 (Tb0 (Tb1 u1))) (yb_let (Tb0 (Tb1 (Tb1 u1))) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1
+  u10))))))))) (yb_let (Tb1 (Tb1 (Tb1 u1))) (yb_add u1 (Tb0 (Tb1 (Tb1 u1)))) (yb_let u10 (mem_raw_load (Tb1 (Tb1 (Tb1 u1))) u8) (yb_let
+  (Tb1 u8) (code_ptr_code (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) u10) (yb_jumpInd (Tb1 u8) (sxd_from1 (sxd_cons u1
+  (sxd_cons (Tb0 (Tb0 (Tb1 u1))) mz)))))))) (yb_let (Tb0 (Tb1 (Tb1 u1))) (mem_raw_load (Tb1 (Tb1 u2)) u8) (yb_let (Tb1 (Tb1 (Tb1 u1)))
+  (yb_eq (Tb0 (Tb1 (Tb1 u1))) (Tb0 (Tb0 (Tb1 u1)))) (yb_branch (Tb1 (Tb1 (Tb1 u1))) (yb_let u10 (yb_add (Tb1 (Tb1 u2)) (Tb1 u4)) (yb_let
+  (Tb1 u8) (mem_raw_load u10 u8) (yb_let (Tb0 (Tb1 u4)) (yb_const u40 u1) (yb_let (Tb1 (Tb1 u4)) (yb_add (Tb1 u8) (Tb0 (Tb1 u4))) (yb_jump
+  bln_head_of_25 (sxd_from1 (sxd_cons (Tb1 (Tb1 u4)) (sxd_cons u1 mz)))))))) (yb_jump bln_head_of_25 (sxd_from1 (sxd_cons (Tb0 (Tb0 (Tb1
+  u1))) (sxd_cons u1 mz))))))))))))) (yb_let (Tb1 u4) (yb_const u40 mz) (yb_let (Tb0 (Tb1 u2)) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1
+  (Tb0 (Tb1 u10))))))))) (yb_let (Tb1 (Tb1 u2)) (yb_add u1 (Tb0 (Tb1 u2))) (yb_let (Tb0 (Tb0 (Tb1 u1))) (mem_raw_load (Tb1 (Tb1 u2)) u8)
+  (yb_let (Tb1 (Tb0 (Tb1 u1))) (code_ptr_code (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) (Tb0 (Tb0 (Tb1 u1))))
+  (yb_jumpInd (Tb1 (Tb0 (Tb1 u1))) (sxd_from1 (sxd_cons u1 (sxd_cons (Tb1 u4) mz))))))))))))))))) $;
+def blb_head_of_25  : class = $ (yb_let (Tb1 u1) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u10))))))))) (yb_let u4 (yb_add u2
   (Tb1 u1)) (yb_let (Tb1 u2) (mem_raw_load u4 u8) (yb_let (Tb0 (Tb1 u1)) (code_ptr_code (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
   u40) mz))) (Tb1 u2)) (yb_jumpInd (Tb0 (Tb1 u1)) (sxd_from1 (sxd_cons u2 (sxd_cons u1 mz)))))))) $;
 def blb_is_direct  : class = $ (yb_let (Tb1 u1) (mem_raw_load u2 u8) (yb_let u4 (yb_const u40 mz) (yb_let (Tb1 u2) (yb_eq (Tb1 u1) u4)
@@ -16058,159 +16061,162 @@ def blb_part_22 (P: class) : wff = $ (pr bln_row_frame_103 (pr (sxd_from1 (sxd_c
   (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_row_apply_zeros_101) e. P /\ (pr
   bln_row_apply_123 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))
   blb_row_apply_123) e. P /\ (pr bln_input_is_there (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_input_is_there)
-  e. P /\ (pr bln_input_is_there_109 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  mz))))) blb_input_is_there_109) e. P /\ (pr bln_input_is_there_102 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_input_is_there_102) e. P /\ (pr bln_input_is_there_96 (pr (sxd_from1 (sxd_cons (yb_bv u1)
-  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_input_is_there_96) e. P /\ (pr bln_input_is_there_89 (pr
-  (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_input_is_there_89) e. P /\
-  (pr bln_input_is_there_83 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))
-  blb_input_is_there_83) e. P /\ (pr bln_input_is_there_77 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
-  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) mz))))))) blb_input_is_there_77) e. P /\ (pr bln_input_is_there_20
-  (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u1) mz))))))
-  blb_input_is_there_20) e. P /\ (pr bln_unreadable (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_unreadable) e. P
-  /\ (pr bln_hex_digits (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_hex_digits) e. P /\
-  (pr bln_unreadable_20 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))) blb_unreadable_20) e. P /\ pr bln_walk (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
-  u40) mz))) blb_walk) e. P))))))))))))))))))) $;
-def blb_part_23 (P: class) : wff = $ (pr bln_steps (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) mz))))) blb_steps) e. P /\ (pr bln_no_links (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))) blb_no_links) e. P /\ (pr bln_number_of (pr
-  (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_number_of) e. P /\ (pr bln_add (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) mz)))) blb_add) e. P /\ (pr bln_add_55 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
-  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_add_55) e. P /\ (pr
-  bln_add_49 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) mz))))))) blb_add_49) e. P /\ (pr bln_add_46 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_add_46) e. P /\ (pr bln_add_45 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  mz))) blb_add_45) e. P /\ (pr bln_without_dot (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_without_dot) e. P /\
-  (pr bln_without_dot_24 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) mz)))))) blb_without_dot_24) e. P /\ (pr bln_to_tail (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_to_tail) e. P /\ (pr bln_next_octet (pr (sxd_from1 (sxd_cons (yb_bv u40) mz))
-  blb_next_octet) e. P /\ (pr bln_row_nothing (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))
-  blb_row_nothing) e. P /\ (pr bln_row_nothing_24 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_nothing_24) e. P /\ (pr
-  bln_row_nothing_44 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_nothing_44) e. P /\ (pr bln_row_nothing_87
-  (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_nothing_87) e. P /\ (pr bln_row_nothing_111 (pr (sxd_from1
-  (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_row_nothing_111) e. P /\ (pr
-  bln_row_nothing_75 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_nothing_75) e. P /\ (pr bln_row_nothing_marks_59 (pr (sxd_from1
-  (sxd_cons (yb_bv u40) mz)) blb_row_nothing_marks_59) e. P /\ pr bln_row_nothing_149 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz))
-  blb_row_nothing_149) e. P))))))))))))))))))) $;
-def blb_part_24 (P: class) : wff = $ (pr bln_row_nothing_180 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
-  blb_row_nothing_180) e. P /\ (pr bln_row_nothing_175 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
-  blb_row_nothing_175) e. P /\ (pr bln_row_note (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))
-  blb_row_note) e. P /\ (pr bln_row_hash (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))
-  blb_row_hash) e. P /\ (pr bln_row_hash_40 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_hash_40) e. P /\ (pr bln_row_hash_35 (pr
-  (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_hash_35) e. P /\ (pr bln_row_dot (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
-  u40) (sxd_cons (yb_bv u40) mz)))) blb_row_dot) e. P /\ (pr bln_row_hashed (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) mz)))) blb_row_hashed) e. P /\ (pr bln_row_hashed_39 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  mz))) blb_row_hashed_39) e. P /\ (pr bln_row_hashed_95 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) mz))))) blb_row_hashed_95) e. P /\ (pr bln_row_hashed_90 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
-  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_row_hashed_90) e. P /\ (pr bln_row_hashed_77 (pr (sxd_from1 (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_hashed_77) e. P /\ (pr bln_row_hashed_marks_58 (pr (sxd_from1 (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_row_hashed_marks_58) e. P /\ (pr bln_row_hashed_98 (pr (sxd_from1 (sxd_cons
-  (yb_bv u40) mz)) blb_row_hashed_98) e. P /\ (pr bln_row_word_goes_on (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) mz)))) blb_row_word_goes_on) e. P /\ (pr bln_row_word_goes_on_49 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) mz))) blb_row_word_goes_on_49) e. P /\ (pr bln_row_word_goes_on_35 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
-  u40) mz))) blb_row_word_goes_on_35) e. P /\ (pr bln_row_word_goes_on_marks_16 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) mz)))) blb_row_word_goes_on_marks_16) e. P /\ (pr bln_row_word_goes_on_63 (pr (sxd_from1 (sxd_cons (yb_bv u40)
-  mz)) blb_row_word_goes_on_63) e. P /\ pr bln_row_sign (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  mz)))) blb_row_sign) e. P))))))))))))))))))) $;
-def blb_part_25 (P: class) : wff = $ (pr bln_row_sign_60 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_sign_60)
-  e. P /\ (pr bln_row_sign_46 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_sign_46) e. P /\ (pr
-  bln_row_sign_marks_27 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_row_sign_marks_27) e.
-  P /\ (pr bln_row_sign_79 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_sign_79) e. P /\ (pr bln_row_number (pr (sxd_from1 (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_row_number) e. P /\ (pr bln_row_number_64 (pr (sxd_from1 (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_row_number_64) e. P /\ (pr bln_row_number_51
-  (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_number_51) e. P /\ (pr bln_row_number_marks_32 (pr (sxd_from1
-  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_row_number_marks_32) e. P /\ (pr bln_row_string (pr
-  (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_row_string) e. P /\ (pr bln_row_string_35 (pr
-  (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_string_35) e. P /\ (pr bln_row_string_marks_12 (pr (sxd_from1
-  (sxd_cons (yb_bv u40) mz)) blb_row_string_marks_12) e. P /\ (pr bln_text_ends (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_text_ends)
-  e. P /\ (pr bln_read_text (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))
-  blb_read_text) e. P /\ (pr bln_read_text_524 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))))))
-  blb_read_text_524) e. P /\ (pr bln_root_links (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))) blb_root_links) e. P /\ (pr bln_classes (pr (sxd_from1 (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))) blb_classes) e. P /\ (pr
-  bln_read_text_336 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
-  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_336) e. P /\ (pr bln_read_text_331 (pr (sxd_from1 (sxd_cons
-  (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) mz)))))))) blb_read_text_331) e. P /\ (pr bln_read_text_328 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))))
-  blb_read_text_328) e. P /\ pr bln_read_text_323 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_323) e.
+  e. P /\ (pr bln_input_is_there_100 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  mz))))) blb_input_is_there_100) e. P /\ (pr bln_input_is_there_93 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_input_is_there_93) e. P /\ (pr bln_input_is_there_87 (pr (sxd_from1 (sxd_cons (yb_bv u1)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_input_is_there_87) e. P /\ (pr bln_input_is_there_80 (pr
+  (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_input_is_there_80) e. P /\
+  (pr bln_input_is_there_74 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))
+  blb_input_is_there_74) e. P /\ (pr bln_input_is_there_70 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) mz))))))) blb_input_is_there_70) e. P /\ (pr bln_input_is_there_66 (pr
+  (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u1) (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) mz))))))))) blb_input_is_there_66) e. P /\ (pr bln_input_is_there_26 (pr (sxd_from1
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u1)
+  mz))))))) blb_input_is_there_26) e. P /\ (pr bln_input_is_there_23 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
+  blb_input_is_there_23) e. P /\ (pr bln_unreadable (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_unreadable) e. P
+  /\ pr bln_hex_digits (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_hex_digits) e.
   P))))))))))))))))))) $;
-def blb_part_26 (P: class) : wff = $ (pr bln_read_text_319 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_319) e. P /\ (pr
-  bln_read_text_314 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
-  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_314) e. P /\ (pr bln_read_text_311 (pr (sxd_from1 (sxd_cons
+def blb_part_23 (P: class) : wff = $ (pr bln_unreadable_20 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))) blb_unreadable_20) e. P /\ (pr bln_walk (pr (sxd_from1
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_walk) e. P /\ (pr bln_steps (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_steps) e. P /\ (pr bln_no_links (pr (sxd_from1 (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))) blb_no_links) e.
+  P /\ (pr bln_number_of (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_number_of) e. P /\ (pr bln_add (pr (sxd_from1 (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_add) e. P /\ (pr bln_add_55 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))))
+  blb_add_55) e. P /\ (pr bln_add_49 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))) blb_add_49) e. P /\ (pr bln_add_46 (pr (sxd_from1 (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_add_46) e. P /\ (pr bln_add_45 (pr (sxd_from1 (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_add_45) e. P /\ (pr bln_without_dot (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
+  u40) mz))) blb_without_dot) e. P /\ (pr bln_without_dot_24 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))) blb_without_dot_24) e. P /\ (pr bln_to_tail (pr (sxd_from1 (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_to_tail) e. P /\ (pr bln_next_octet (pr (sxd_from1
+  (sxd_cons (yb_bv u40) mz)) blb_next_octet) e. P /\ (pr bln_row_nothing (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) mz)))) blb_row_nothing) e. P /\ (pr bln_row_nothing_24 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz))
+  blb_row_nothing_24) e. P /\ (pr bln_row_nothing_44 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_nothing_44)
+  e. P /\ (pr bln_row_nothing_87 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_nothing_87) e. P /\ (pr
+  bln_row_nothing_111 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))
+  blb_row_nothing_111) e. P /\ pr bln_row_nothing_75 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_nothing_75) e. P)))))))))))))))))))
+  $;
+def blb_part_24 (P: class) : wff = $ (pr bln_row_nothing_marks_59 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_nothing_marks_59) e. P
+  /\ (pr bln_row_nothing_149 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_nothing_149) e. P /\ (pr bln_row_nothing_180 (pr (sxd_from1
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_nothing_180) e. P /\ (pr bln_row_nothing_175 (pr (sxd_from1 (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) mz))) blb_row_nothing_175) e. P /\ (pr bln_row_note (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) mz)))) blb_row_note) e. P /\ (pr bln_row_hash (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) mz)))) blb_row_hash) e. P /\ (pr bln_row_hash_40 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_hash_40) e. P
+  /\ (pr bln_row_hash_35 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_hash_35) e. P /\ (pr bln_row_dot (pr (sxd_from1 (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_row_dot) e. P /\ (pr bln_row_hashed (pr (sxd_from1 (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_row_hashed) e. P /\ (pr bln_row_hashed_39 (pr (sxd_from1 (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) mz))) blb_row_hashed_39) e. P /\ (pr bln_row_hashed_95 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_row_hashed_95) e. P /\ (pr bln_row_hashed_90 (pr (sxd_from1 (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_row_hashed_90) e. P /\ (pr bln_row_hashed_77
+  (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_hashed_77) e. P /\ (pr bln_row_hashed_marks_58 (pr (sxd_from1
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_row_hashed_marks_58) e. P /\ (pr bln_row_hashed_98 (pr
+  (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_hashed_98) e. P /\ (pr bln_row_word_goes_on (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_row_word_goes_on) e. P /\ (pr bln_row_word_goes_on_49 (pr (sxd_from1 (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) mz))) blb_row_word_goes_on_49) e. P /\ (pr bln_row_word_goes_on_35 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons
+  (yb_bv u40) mz))) blb_row_word_goes_on_35) e. P /\ pr bln_row_word_goes_on_marks_16 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_row_word_goes_on_marks_16) e. P))))))))))))))))))) $;
+def blb_part_25 (P: class) : wff = $ (pr bln_row_word_goes_on_63 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_word_goes_on_63) e. P
+  /\ (pr bln_row_sign (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_row_sign) e. P /\ (pr
+  bln_row_sign_60 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_sign_60) e. P /\ (pr bln_row_sign_46 (pr
+  (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_sign_46) e. P /\ (pr bln_row_sign_marks_27 (pr (sxd_from1 (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_row_sign_marks_27) e. P /\ (pr bln_row_sign_79 (pr (sxd_from1
+  (sxd_cons (yb_bv u40) mz)) blb_row_sign_79) e. P /\ (pr bln_row_number (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) mz)))) blb_row_number) e. P /\ (pr bln_row_number_64 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_row_number_64) e. P /\ (pr bln_row_number_51 (pr (sxd_from1 (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) mz))) blb_row_number_51) e. P /\ (pr bln_row_number_marks_32 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_row_number_marks_32) e. P /\ (pr bln_row_string (pr (sxd_from1 (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_row_string) e. P /\ (pr bln_row_string_35 (pr (sxd_from1 (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) mz))) blb_row_string_35) e. P /\ (pr bln_row_string_marks_12 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz))
+  blb_row_string_marks_12) e. P /\ (pr bln_text_ends (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_text_ends) e. P /\ (pr bln_read_text
+  (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_read_text) e. P /\
+  (pr bln_read_text_524 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))))) blb_read_text_524) e. P
+  /\ (pr bln_root_links (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))) blb_root_links) e. P /\ (pr bln_classes (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))) blb_classes) e. P /\ (pr bln_read_text_336 (pr
+  (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_336) e. P /\ pr bln_read_text_331 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))))
+  blb_read_text_331) e. P))))))))))))))))))) $;
+def blb_part_26 (P: class) : wff = $ (pr bln_read_text_328 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_328) e. P /\ (pr
+  bln_read_text_323 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_323) e. P /\ (pr bln_read_text_319 (pr (sxd_from1 (sxd_cons
   (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) mz)))))))) blb_read_text_311) e. P /\ (pr bln_read_text_306 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40)
+  (yb_bv u40) mz)))))))) blb_read_text_319) e. P /\ (pr bln_read_text_314 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40)
   (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))))
-  blb_read_text_306) e. P /\ (pr bln_read_text_303 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_303) e. P /\ (pr
-  bln_read_text_299 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
-  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_299) e. P /\ (pr bln_read_text_298 (pr (sxd_from1 (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) mz)))))))) blb_read_text_298) e. P /\ (pr bln_read_text_294 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  blb_read_text_314) e. P /\ (pr bln_read_text_311 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_311) e. P /\ (pr
+  bln_read_text_306 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_306) e. P /\ (pr bln_read_text_303 (pr (sxd_from1 (sxd_cons
+  (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
+  (yb_bv u40) mz)))))))) blb_read_text_303) e. P /\ (pr bln_read_text_299 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40)
   (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))))
-  blb_read_text_294) e. P /\ (pr bln_read_text_290 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_290) e. P /\ (pr
-  bln_read_text_285 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_285) e. P /\ (pr bln_read_text_280 (pr (sxd_from1
+  blb_read_text_299) e. P /\ (pr bln_read_text_298 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_298) e. P /\ (pr
+  bln_read_text_294 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_294) e. P /\ (pr bln_read_text_290 (pr (sxd_from1
   (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_280) e. P /\ (pr bln_read_text_276 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
+  (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_290) e. P /\ (pr bln_read_text_285 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
   u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))))
-  blb_read_text_276) e. P /\ (pr bln_read_text_273 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_273) e. P /\ (pr
-  bln_read_text_268 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_268) e. P /\ (pr bln_read_text_264 (pr (sxd_from1
+  blb_read_text_285) e. P /\ (pr bln_read_text_280 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_280) e. P /\ (pr
+  bln_read_text_276 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_276) e. P /\ (pr bln_read_text_273 (pr (sxd_from1
   (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_264) e. P /\ (pr bln_read_text_259 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
+  (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_273) e. P /\ (pr bln_read_text_268 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
   u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))))
-  blb_read_text_259) e. P /\ (pr bln_read_text_254 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_254) e. P /\ (pr
-  bln_read_text_249 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_249) e. P /\ (pr bln_read_text_244 (pr (sxd_from1
+  blb_read_text_268) e. P /\ (pr bln_read_text_264 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_264) e. P /\ (pr
+  bln_read_text_259 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_259) e. P /\ (pr bln_read_text_254 (pr (sxd_from1
   (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_244) e. P /\ pr bln_read_text_239 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
+  (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_254) e. P /\ pr bln_read_text_249 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
   u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))))
-  blb_read_text_239) e. P))))))))))))))))))) $;
-def blb_part_27 (P: class) : wff = $ (pr bln_read_text_233 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
-  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_233) e. P /\ (pr
-  bln_read_text_227 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_227) e. P /\ (pr bln_read_text_221 (pr (sxd_from1
+  blb_read_text_249) e. P))))))))))))))))))) $;
+def blb_part_27 (P: class) : wff = $ (pr bln_read_text_244 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_244) e. P /\ (pr
+  bln_read_text_239 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_239) e. P /\ (pr bln_read_text_233 (pr (sxd_from1
   (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_221) e. P /\ (pr bln_own_words (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))) blb_own_words) e. P /\ (pr
-  bln_read_text_459 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_read_text_459) e. P /\ (pr bln_read_text_484 (pr
-  (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_read_text_484) e. P /\ (pr bln_read_text_455 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))) blb_read_text_455) e. P /\
-  (pr bln_write_record (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))))) blb_write_record) e. P /\ (pr
-  bln_write_record_no_words_26 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  mz))))) blb_write_record_no_words_26) e. P /\ (pr bln_constant (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))) blb_constant) e. P /\ (pr
-  bln_constant_no_words_31 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) mz)))))) blb_constant_no_words_31) e. P /\ (pr bln_slot_of (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
-  u40) mz))) blb_slot_of) e. P /\ (pr bln_slot_of_34 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  mz)))) blb_slot_of_34) e. P /\ (pr bln_slot_of_29 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  mz)))) blb_slot_of_29) e. P /\ (pr bln_slot_of_20 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_slot_of_20) e. P
-  /\ (pr bln_octets_slot (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))
-  blb_octets_slot) e. P /\ (pr bln_octets_slot_33 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_octets_slot_33) e.
-  P /\ (pr bln_copy_octets (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_copy_octets) e. P /\ (pr bln_octets_slot_22 (pr
-  (sxd_from1 (sxd_cons (yb_bv u8) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
-  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))))) blb_octets_slot_22) e. P /\ pr bln_octets_slot_17 (pr (sxd_from1 (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) mz)))))))) blb_octets_slot_17) e. P))))))))))))))))))) $;
-def blb_part_28 (P: class) : wff = $ (pr bln_bind_symbol (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  mz)))) blb_bind_symbol) e. P /\ (pr bln_write_variable (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) mz))))) blb_write_variable) e. P /\ (pr bln_write_variable_67 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_write_variable_67) e. P /\ (pr bln_write_variable_40 (pr (sxd_from1 (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) mz))) blb_write_variable_40) e. P /\ (pr bln_write_variable_35 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) mz))) blb_write_variable_35) e. P /\ (pr bln_write_variable_61 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  mz))) blb_write_variable_61) e. P /\ (pr bln_write_variable_85 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
+  (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_233) e. P /\ (pr bln_read_text_227 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))))
+  blb_read_text_227) e. P /\ (pr bln_read_text_221 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_read_text_221) e. P /\ (pr
+  bln_own_words (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) mz))))))) blb_own_words) e. P /\ (pr bln_read_text_459 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
+  u40) mz))) blb_read_text_459) e. P /\ (pr bln_read_text_484 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_read_text_484) e. P /\ (pr
+  bln_read_text_455 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))) blb_read_text_455) e. P /\ (pr bln_write_record (pr (sxd_from1 (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) mz))))))))) blb_write_record) e. P /\ (pr bln_write_record_no_words_26 (pr (sxd_from1 (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_write_record_no_words_26) e. P /\ (pr bln_constant (pr
+  (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
+  (yb_bv u40) mz))))))) blb_constant) e. P /\ (pr bln_constant_no_words_31 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))) blb_constant_no_words_31) e. P /\ (pr bln_slot_of (pr
+  (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_slot_of) e. P /\ (pr bln_slot_of_34 (pr (sxd_from1 (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_slot_of_34) e. P /\ (pr bln_slot_of_29 (pr (sxd_from1 (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_slot_of_29) e. P /\ (pr bln_slot_of_20 (pr (sxd_from1 (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) mz))) blb_slot_of_20) e. P /\ (pr bln_octets_slot (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_octets_slot) e. P /\ (pr bln_octets_slot_33 (pr (sxd_from1 (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) mz))) blb_octets_slot_33) e. P /\ pr bln_copy_octets (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))))
+  blb_copy_octets) e. P))))))))))))))))))) $;
+def blb_part_28 (P: class) : wff = $ (pr bln_octets_slot_22 (pr (sxd_from1 (sxd_cons (yb_bv u8) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))))
+  blb_octets_slot_22) e. P /\ (pr bln_octets_slot_17 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_octets_slot_17) e. P /\ (pr
+  bln_bind_symbol (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_bind_symbol) e. P /\ (pr
+  bln_write_variable (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))
+  blb_write_variable) e. P /\ (pr bln_write_variable_67 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  mz)))) blb_write_variable_67) e. P /\ (pr bln_write_variable_40 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
+  blb_write_variable_40) e. P /\ (pr bln_write_variable_35 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
+  blb_write_variable_35) e. P /\ (pr bln_write_variable_61 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
+  blb_write_variable_61) e. P /\ (pr bln_write_variable_85 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
   blb_write_variable_85) e. P /\ (pr bln_head_of (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_head_of) e. P /\ (pr
-  bln_head_of_19 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_head_of_19) e. P /\ (pr bln_is_direct (pr (sxd_from1
+  bln_head_of_25 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_head_of_25) e. P /\ (pr bln_is_direct (pr (sxd_from1
   (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_is_direct) e. P /\ (pr bln_is_direct_21 (pr (sxd_from1 (sxd_cons (yb_bv u40)
   (sxd_cons (yb_bv u40) mz))) blb_is_direct_21) e. P /\ (pr bln_is_direct_16 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
   mz))) blb_is_direct_16) e. P /\ (pr bln_takes_of (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_takes_of) e. P /\
@@ -16218,11 +16224,11 @@ def blb_part_28 (P: class) : wff = $ (pr bln_bind_symbol (pr (sxd_from1 (sxd_con
   blb_takes_of_79) e. P /\ (pr bln_count_names (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
   (yb_bv u40) mz))))) blb_count_names) e. P /\ (pr bln_takes_of_42 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
   (yb_bv u40) mz)))) blb_takes_of_42) e. P /\ (pr bln_write_direct (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_write_direct) e. P /\ (pr bln_write_direct_11 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz))
-  blb_write_direct_11) e. P /\ (pr bln_write_direct_83 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
-  blb_write_direct_83) e. P /\ pr bln_write_direct_159 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
-  blb_write_direct_159) e. P))))))))))))))))))) $;
-def blb_part_29 (P: class) : wff = $ (pr bln_write_direct_145 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
+  (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_write_direct) e. P /\ pr bln_write_direct_11 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz))
+  blb_write_direct_11) e. P))))))))))))))))))) $;
+def blb_part_29 (P: class) : wff = $ (pr bln_write_direct_83 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
+  blb_write_direct_83) e. P /\ (pr bln_write_direct_159 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
+  blb_write_direct_159) e. P /\ (pr bln_write_direct_145 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
   blb_write_direct_145) e. P /\ (pr bln_write_frame (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
   (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))))
   blb_write_frame) e. P /\ (pr bln_write_frame_76 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_write_frame_76) e.
@@ -16238,12 +16244,12 @@ def blb_part_29 (P: class) : wff = $ (pr bln_write_direct_145 (pr (sxd_from1 (sx
   bln_program_starts_172 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_program_starts_172) e. P /\ (pr
   bln_program_starts_163 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_program_starts_163) e. P /\ (pr
   bln_program_starts_154 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_program_starts_154) e. P /\ (pr
-  bln_program_starts_141 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_program_starts_141) e. P /\ (pr
-  bln_program_starts_132 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_program_starts_132) e. P /\ (pr
-  bln_program_starts_127 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_program_starts_127) e. P /\ pr
-  bln_program_starts_122 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_program_starts_122) e. P)))))))))))))))))))
+  bln_program_starts_141 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_program_starts_141) e. P /\ pr
+  bln_program_starts_132 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_program_starts_132) e. P)))))))))))))))))))
   $;
-def blb_part_30 (P: class) : wff = $ (pr bln_program_starts_117 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
+def blb_part_30 (P: class) : wff = $ (pr bln_program_starts_127 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
+  blb_program_starts_127) e. P /\ (pr bln_program_starts_122 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
+  blb_program_starts_122) e. P /\ (pr bln_program_starts_117 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
   blb_program_starts_117) e. P /\ (pr bln_program_starts_108 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
   blb_program_starts_108) e. P /\ (pr bln_row_expression (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_expression) e. P /\ (pr
   bln_row_expression_23 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_expression_23) e. P /\ (pr bln_row_expression_413 (pr (sxd_from1
@@ -16257,37 +16263,37 @@ def blb_part_30 (P: class) : wff = $ (pr bln_program_starts_117 (pr (sxd_from1 (
   (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_expression_195) e. P /\ (pr bln_row_expression_362 (pr (sxd_from1 (sxd_cons (yb_bv u40)
   (sxd_cons (yb_bv u40) mz))) blb_row_expression_362) e. P /\ (pr bln_row_expression_313 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons
   (yb_bv u40) mz))) blb_row_expression_313) e. P /\ (pr bln_row_expression_341 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz))
-  blb_row_expression_341) e. P /\ (pr bln_row_expression_311 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_expression_311) e. P /\ (pr
+  blb_row_expression_341) e. P /\ (pr bln_row_expression_311 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_expression_311) e. P /\ pr
   bln_row_expression_64 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) mz)))))) blb_row_expression_64) e. P /\ (pr bln_row_expression_400 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz))
-  blb_row_expression_400) e. P /\ pr bln_row_expression_395 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
-  blb_row_expression_395) e. P))))))))))))))))))) $;
-def blb_part_31 (P: class) : wff = $ (pr bln_row_choice (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_choice) e. P /\ (pr
-  bln_row_choice_92 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_choice_92) e. P /\ (pr bln_row_choice_71 (pr
-  (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_choice_71) e. P /\ (pr bln_row_second (pr (sxd_from1 (sxd_cons
-  (yb_bv u40) mz)) blb_row_second) e. P /\ (pr bln_row_let (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_let) e. P /\ (pr
-  bln_row_let_108 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_let_108) e. P /\ (pr bln_row_let_91 (pr
-  (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_let_91) e. P /\ (pr bln_row_leave (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_leave)
-  e. P /\ (pr bln_take_back (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_take_back) e. P /\
-  (pr bln_row_operands (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_operands) e. P /\ (pr bln_row_operands_222 (pr (sxd_from1
-  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))))) blb_row_operands_222) e. P /\ (pr bln_row_operands_86 (pr (sxd_from1 (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))))) blb_row_operands_86) e. P /\ (pr bln_row_operands_82 (pr (sxd_from1 (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) mz))))))))) blb_row_operands_82) e. P /\ (pr bln_row_operands_79 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) mz))))))))) blb_row_operands_79) e. P /\ (pr bln_row_operands_62 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  mz))) blb_row_operands_62) e. P /\ (pr bln_name_args (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  (yb_bv u40) mz)))))) blb_row_expression_64) e. P))))))))))))))))))) $;
+def blb_part_31 (P: class) : wff = $ (pr bln_row_expression_400 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_expression_400) e. P /\
+  (pr bln_row_expression_395 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_expression_395) e. P /\ (pr
+  bln_row_choice (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_choice) e. P /\ (pr bln_row_choice_92 (pr (sxd_from1 (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) mz))) blb_row_choice_92) e. P /\ (pr bln_row_choice_71 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
+  u40) mz))) blb_row_choice_71) e. P /\ (pr bln_row_second (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_second) e. P /\ (pr
+  bln_row_let (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_let) e. P /\ (pr bln_row_let_108 (pr (sxd_from1 (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) mz))) blb_row_let_108) e. P /\ (pr bln_row_let_91 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_let_91) e. P
+  /\ (pr bln_row_leave (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_leave) e. P /\ (pr bln_take_back (pr (sxd_from1 (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_take_back) e. P /\ (pr bln_row_operands (pr (sxd_from1 (sxd_cons (yb_bv u40)
+  mz)) blb_row_operands) e. P /\ (pr bln_row_operands_222 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))))
+  blb_row_operands_222) e. P /\ (pr bln_row_operands_86 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))))
+  blb_row_operands_86) e. P /\ (pr bln_row_operands_82 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))))
+  blb_row_operands_82) e. P /\ (pr bln_row_operands_79 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))))
+  blb_row_operands_79) e. P /\ (pr bln_row_operands_62 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
+  blb_row_operands_62) e. P /\ (pr bln_name_args (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
   (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))) blb_name_args) e. P /\ (pr bln_row_operands_57 (pr
   (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))))) blb_row_operands_57) e. P /\ (pr bln_row_operands_52 (pr (sxd_from1
+  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))))) blb_row_operands_57) e. P /\ pr bln_row_operands_52 (pr (sxd_from1
   (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))))) blb_row_operands_52) e. P /\ (pr bln_row_operands_49 (pr (sxd_from1 (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))))) blb_row_operands_49) e. P /\ pr bln_row_operands_189 (pr (sxd_from1 (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) mz))) blb_row_operands_189) e. P))))))))))))))))))) $;
-def blb_part_32 (P: class) : wff = $ (pr bln_row_operands_116 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))))) blb_row_operands_52) e. P))))))))))))))))))) $;
+def blb_part_32 (P: class) : wff = $ (pr bln_row_operands_49 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))))
+  blb_row_operands_49) e. P /\ (pr bln_row_operands_189 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
+  blb_row_operands_189) e. P /\ (pr bln_row_operands_116 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
   blb_row_operands_116) e. P /\ (pr bln_name_waiting (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
   (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))) blb_name_waiting) e. P /\ (pr bln_row_operands_112 (pr
   (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
@@ -16306,59 +16312,60 @@ def blb_part_32 (P: class) : wff = $ (pr bln_row_operands_116 (pr (sxd_from1 (sx
   (sxd_cons (yb_bv u40) mz))))) blb_bind_names) e. P /\ (pr bln_row_body_of_118 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz))
   blb_row_body_of_118) e. P /\ (pr bln_row_body_of_98 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_body_of_98)
   e. P /\ (pr bln_write_group (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))) blb_write_group) e. P /\ (pr bln_write_group_128 (pr (sxd_from1 (sxd_cons (yb_bv
-  u40) (sxd_cons (yb_bv u40) mz))) blb_write_group_128) e. P /\ (pr bln_write_lambdas (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))) blb_write_lambdas) e. P /\
-  pr bln_write_group_120 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_write_group_120) e. P))))))))))))))))))) $;
-def blb_part_33 (P: class) : wff = $ (pr bln_write_group_91 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
-  blb_write_group_91) e. P /\ (pr bln_write_group_57 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_write_group_57)
-  e. P /\ (pr bln_write_letrec (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) mz)))))) blb_write_letrec) e. P /\ (pr bln_bind_lambdas (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  mz))))))))) blb_bind_lambdas) e. P /\ (pr bln_write_letrec_94 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_write_letrec_94) e. P /\ (pr
-  bln_write_letrec_195 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_write_letrec_195) e. P /\ (pr
-  bln_write_letrec_159 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_write_letrec_159) e. P /\ (pr bln_is_lambda_form (pr (sxd_from1
-  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_is_lambda_form) e. P /\ (pr bln_is_lambda_form_41 (pr (sxd_from1 (sxd_cons (yb_bv
-  u40) (sxd_cons (yb_bv u40) mz))) blb_is_lambda_form_41) e. P /\ (pr bln_is_lambda_form_32 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) mz))) blb_is_lambda_form_32) e. P /\ (pr bln_row_forms (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_forms) e. P /\ (pr
-  bln_row_forms_23 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_forms_23) e. P /\ (pr bln_row_forms_39 (pr (sxd_from1 (sxd_cons
-  (yb_bv u40) mz)) blb_row_forms_39) e. P /\ (pr bln_row_forms_34 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
-  blb_row_forms_34) e. P /\ (pr bln_row_forms_428 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_forms_428) e. P
-  /\ (pr bln_row_forms_191 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_forms_191) e. P /\ (pr
-  bln_row_forms_160 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_forms_160) e. P /\ (pr bln_row_forms_111 (pr
-  (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_forms_111) e. P /\ (pr bln_row_forms_139 (pr (sxd_from1 (sxd_cons
-  (yb_bv u40) mz)) blb_row_forms_139) e. P /\ pr bln_row_forms_109 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_forms_109) e.
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))) blb_write_group) e. P /\ pr bln_write_group_128 (pr (sxd_from1 (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) mz))) blb_write_group_128) e. P))))))))))))))))))) $;
+def blb_part_33 (P: class) : wff = $ (pr bln_write_lambdas (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))) blb_write_lambdas) e. P /\ (pr bln_write_group_120 (pr
+  (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_write_group_120) e. P /\ (pr bln_write_group_91 (pr (sxd_from1 (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) mz))) blb_write_group_91) e. P /\ (pr bln_write_group_57 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
+  u40) mz))) blb_write_group_57) e. P /\ (pr bln_write_letrec (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))) blb_write_letrec) e. P /\ (pr bln_bind_lambdas (pr (sxd_from1 (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) mz))))))))) blb_bind_lambdas) e. P /\ (pr bln_write_letrec_94 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz))
+  blb_write_letrec_94) e. P /\ (pr bln_write_letrec_195 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
+  blb_write_letrec_195) e. P /\ (pr bln_write_letrec_159 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_write_letrec_159) e. P /\ (pr
+  bln_is_lambda_form (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_is_lambda_form) e. P /\ (pr
+  bln_is_lambda_form_41 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_is_lambda_form_41) e. P /\ (pr
+  bln_is_lambda_form_32 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_is_lambda_form_32) e. P /\ (pr bln_row_forms
+  (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_forms) e. P /\ (pr bln_row_forms_23 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz))
+  blb_row_forms_23) e. P /\ (pr bln_row_forms_39 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_forms_39) e. P /\ (pr bln_row_forms_34
+  (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_forms_34) e. P /\ (pr bln_row_forms_428 (pr (sxd_from1
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_forms_428) e. P /\ (pr bln_row_forms_191 (pr (sxd_from1 (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) mz))) blb_row_forms_191) e. P /\ (pr bln_row_forms_160 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  mz))) blb_row_forms_160) e. P /\ pr bln_row_forms_111 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
+  blb_row_forms_111) e. P))))))))))))))))))) $;
+def blb_part_34 (P: class) : wff = $ (pr bln_row_forms_139 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_forms_139) e. P /\ (pr
+  bln_row_forms_109 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_forms_109) e. P /\ (pr bln_bind_forms (pr (sxd_from1 (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
+  (yb_bv u40) mz)))))))) blb_bind_forms) e. P /\ (pr bln_row_forms_399 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
+  blb_row_forms_399) e. P /\ (pr bln_row_forms_250 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_forms_250) e. P /\ (pr
+  bln_row_forms_360 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_forms_360) e. P /\ (pr bln_row_forms_326 (pr
+  (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_forms_326) e. P /\ (pr bln_row_define (pr (sxd_from1 (sxd_cons (yb_bv u40) mz))
+  blb_row_define) e. P /\ (pr bln_row_define_89 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_define_89) e. P
+  /\ (pr bln_row_define_72 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_define_72) e. P /\ (pr bln_row_datum (pr (sxd_from1 (sxd_cons
+  (yb_bv u40) mz)) blb_row_datum) e. P /\ (pr bln_row_datum_14 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
+  blb_row_datum_14) e. P /\ (pr bln_row_datum_27 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_datum_27) e. P
+  /\ (pr bln_row_datum_61 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_datum_61) e. P /\ (pr bln_row_datum_52
+  (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_datum_52) e. P /\ (pr bln_row_datum_47 (pr (sxd_from1 (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_datum_47) e. P /\ (pr bln_count_octets (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_count_octets) e. P /\ (pr bln_row_datum_82 (pr (sxd_from1 (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_datum_82) e. P /\ (pr bln_wait_elements (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_wait_elements) e. P /\ pr bln_row_datum_127 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))) blb_row_datum_127) e.
   P))))))))))))))))))) $;
-def blb_part_34 (P: class) : wff = $ (pr bln_bind_forms (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))) blb_bind_forms) e. P /\ (pr
-  bln_row_forms_399 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_forms_399) e. P /\ (pr bln_row_forms_250 (pr
-  (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_forms_250) e. P /\ (pr bln_row_forms_360 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) mz))) blb_row_forms_360) e. P /\ (pr bln_row_forms_326 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_forms_326) e. P /\
-  (pr bln_row_define (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_define) e. P /\ (pr bln_row_define_89 (pr (sxd_from1 (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_define_89) e. P /\ (pr bln_row_define_72 (pr (sxd_from1 (sxd_cons (yb_bv u40) mz))
-  blb_row_define_72) e. P /\ (pr bln_row_datum (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_datum) e. P /\ (pr bln_row_datum_14 (pr
-  (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_datum_14) e. P /\ (pr bln_row_datum_27 (pr (sxd_from1 (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_datum_27) e. P /\ (pr bln_row_datum_61 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) mz))) blb_row_datum_61) e. P /\ (pr bln_row_datum_52 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
-  blb_row_datum_52) e. P /\ (pr bln_row_datum_47 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_datum_47) e. P
-  /\ (pr bln_count_octets (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))
-  blb_count_octets) e. P /\ (pr bln_row_datum_82 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_datum_82) e. P
-  /\ (pr bln_wait_elements (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_wait_elements) e. P
-  /\ (pr bln_row_datum_127 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))) blb_row_datum_127) e. P /\ (pr bln_row_datum_123 (pr (sxd_from1 (sxd_cons (yb_bv
-  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))))
-  blb_row_datum_123) e. P /\ pr bln_row_element (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_element) e. P))))))))))))))))))) $;
-def blb_part_35 (P: class) : wff = $ (pr bln_row_pair (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_pair) e. P /\ (pr bln_row_pair_16
-  (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_pair_16) e. P /\ (pr bln_row_fill_in (pr (sxd_from1 (sxd_cons
-  (yb_bv u40) mz)) blb_row_fill_in) e. P /\ (pr bln_blocks_done (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_blocks_done) e. P /\ (pr
-  bln_blocks_done_no_words_16 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  mz))))) blb_blocks_done_no_words_16) e. P /\ (pr bln_blocks_done_copy_down_42 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))) blb_blocks_done_copy_down_42) e. P /\ (pr
-  bln_blocks_done_no_words_72 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))
-  blb_blocks_done_no_words_72) e. P /\ (pr bln_blocks_done_copy_down_93 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
-  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_blocks_done_copy_down_93) e. P /\ pr bln_no_more (pr (sxd_from1 (sxd_cons (yb_bv
-  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_no_more) e. P)))))))) $;
+def blb_part_35 (P: class) : wff = $ (pr bln_row_datum_123 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))) blb_row_datum_123) e. P /\ (pr bln_row_element (pr
+  (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_element) e. P /\ (pr bln_row_pair (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_pair)
+  e. P /\ (pr bln_row_pair_16 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_row_pair_16) e. P /\ (pr
+  bln_row_fill_in (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_row_fill_in) e. P /\ (pr bln_blocks_done (pr (sxd_from1 (sxd_cons (yb_bv
+  u40) mz)) blb_blocks_done) e. P /\ (pr bln_blocks_done_no_words_16 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_blocks_done_no_words_16) e. P /\ (pr bln_blocks_done_copy_down_42 (pr (sxd_from1 (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))
+  blb_blocks_done_copy_down_42) e. P /\ (pr bln_blocks_done_no_words_72 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) mz)))) blb_blocks_done_no_words_72) e. P /\ (pr bln_blocks_done_copy_down_93 (pr (sxd_from1 (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_blocks_done_copy_down_93) e. P /\ pr bln_no_more (pr
+  (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) blb_no_more) e. P)))))))))) $;
 def blb_has (P: class) : wff = $ (blb_part_0 P /\ (blb_part_1 P /\ (blb_part_2 P /\ (blb_part_3 P /\ (blb_part_4 P /\ (blb_part_5 P /\
   (blb_part_6 P /\ (blb_part_7 P /\ (blb_part_8 P /\ (blb_part_9 P /\ (blb_part_10 P /\ (blb_part_11 P /\ (blb_part_12 P /\ (blb_part_13 P
   /\ (blb_part_14 P /\ (blb_part_15 P /\ (blb_part_16 P /\ (blb_part_17 P /\ (blb_part_18 P /\ (blb_part_19 P /\ (blb_part_20 P /\
@@ -17185,21 +17192,26 @@ theorem blb_at_row_apply_123 (P: class) : $ blb_has P -> pr bln_row_apply_123 (p
   (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_row_apply_123) e. P $;
 theorem blb_at_input_is_there (P: class) : $ blb_has P -> pr bln_input_is_there (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
   mz))) blb_input_is_there) e. P $;
-theorem blb_at_input_is_there_109 (P: class) : $ blb_has P -> pr bln_input_is_there_109 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_input_is_there_109) e. P $;
-theorem blb_at_input_is_there_102 (P: class) : $ blb_has P -> pr bln_input_is_there_102 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_input_is_there_102) e. P $;
-theorem blb_at_input_is_there_96 (P: class) : $ blb_has P -> pr bln_input_is_there_96 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv
-  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_input_is_there_96) e. P $;
-theorem blb_at_input_is_there_89 (P: class) : $ blb_has P -> pr bln_input_is_there_89 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv
-  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_input_is_there_89) e. P $;
-theorem blb_at_input_is_there_83 (P: class) : $ blb_has P -> pr bln_input_is_there_83 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv
-  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_input_is_there_83) e. P $;
-theorem blb_at_input_is_there_77 (P: class) : $ blb_has P -> pr bln_input_is_there_77 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) mz))))))) blb_input_is_there_77) e. P
+theorem blb_at_input_is_there_100 (P: class) : $ blb_has P -> pr bln_input_is_there_100 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_input_is_there_100) e. P $;
+theorem blb_at_input_is_there_93 (P: class) : $ blb_has P -> pr bln_input_is_there_93 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_input_is_there_93) e. P $;
+theorem blb_at_input_is_there_87 (P: class) : $ blb_has P -> pr bln_input_is_there_87 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_input_is_there_87) e. P $;
+theorem blb_at_input_is_there_80 (P: class) : $ blb_has P -> pr bln_input_is_there_80 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_input_is_there_80) e. P $;
+theorem blb_at_input_is_there_74 (P: class) : $ blb_has P -> pr bln_input_is_there_74 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))) blb_input_is_there_74) e. P $;
+theorem blb_at_input_is_there_70 (P: class) : $ blb_has P -> pr bln_input_is_there_70 (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons (yb_bv
+  u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) mz))))))) blb_input_is_there_70) e. P $;
+theorem blb_at_input_is_there_66 (P: class) : $ blb_has P -> pr bln_input_is_there_66 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u1) (sxd_cons (yb_bv
+  u40) mz))))))))) blb_input_is_there_66) e. P $;
+theorem blb_at_input_is_there_26 (P: class) : $ blb_has P -> pr bln_input_is_there_26 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u1) (sxd_cons (yb_bv u1) mz))))))) blb_input_is_there_26) e. P
   $;
-theorem blb_at_input_is_there_20 (P: class) : $ blb_has P -> pr bln_input_is_there_20 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u1) mz)))))) blb_input_is_there_20) e. P $;
+theorem blb_at_input_is_there_23 (P: class) : $ blb_has P -> pr bln_input_is_there_23 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons
+  (yb_bv u40) mz))) blb_input_is_there_23) e. P $;
 theorem blb_at_unreadable (P: class) : $ blb_has P -> pr bln_unreadable (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
   blb_unreadable) e. P $;
 theorem blb_at_hex_digits (P: class) : $ blb_has P -> pr bln_hex_digits (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
@@ -17453,8 +17465,8 @@ theorem blb_at_write_variable_85 (P: class) : $ blb_has P -> pr bln_write_variab
   (yb_bv u40) mz))) blb_write_variable_85) e. P $;
 theorem blb_at_head_of (P: class) : $ blb_has P -> pr bln_head_of (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
   blb_head_of) e. P $;
-theorem blb_at_head_of_19 (P: class) : $ blb_has P -> pr bln_head_of_19 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
-  blb_head_of_19) e. P $;
+theorem blb_at_head_of_25 (P: class) : $ blb_has P -> pr bln_head_of_25 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
+  blb_head_of_25) e. P $;
 theorem blb_at_is_direct (P: class) : $ blb_has P -> pr bln_is_direct (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
   blb_is_direct) e. P $;
 theorem blb_at_is_direct_21 (P: class) : $ blb_has P -> pr bln_is_direct_21 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
