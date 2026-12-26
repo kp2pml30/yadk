@@ -1,0 +1,14 @@
+import "dots.mm0";
+--| A list that has its datum behind the dot: `Z` is the last node before the dot, `T` the one behind it
+def lrn_dottedBy (M B Q O L E K Z T V A D H C J: class): wff = $ (((lrn_slot M B O u1 V /\ pNat O) /\ L = lrn_at B T) /\
+  ((lrn_seg M B Q V (lrn_at B Z) (ms O) Z A /\ lrn_is M B Q Z C H) /\
+    (lrn_seg M B Q V (lrn_at B T) (ms O) T (lm_pair H A) /\ ((pNat T /\ ~ paLT T C) /\ lrn_slot M B Z u2 (lrn_at B T))))) /\
+  ((lrn_is M B Q T E D /\ lrn_slot M B T u2 mz) /\ (lrn_outer M B Q O J /\ K = pr (lr_shut (lm_pair H A) D) J)) $;
+def lrn_dotted (M B Q O L E K Z T: class) (.v .a .d .h .c .j: set): wff =
+  $ E. v E. a E. d E. h E. c E. j lrn_dottedBy M B Q O L E K Z T v a d h c j $;
+theorem lrn_topDotted {z t: set} (M B Q: class) (o l e k: set): $ lrn_top M B Q o l e k /\ lrn_slot M B o mz u4 -> E. z E. t lrn_dotted M B Q o l e k z t $;
+--| No leaf has the kind of a list
+def lrn_leaves (Q: class) (.k .v .q .d: set): wff = $ A. k A. v A. q A. d (pr k (pr v (pr q d)) e. Q -> paLT k (Tb1 u1)) $;
+--| The list `O` is complete and has the kind `W` of the list behind its dot, whose nodes, from `P` on, are now behind the node `Z`
+def lrn_splices (M N B O E W Z P: class): wff = $ ((lrn_kept M N B mz O O /\ lrn_kept M N B (ms O) E Z) /\ lrn_slot N B Z u2 P) /\
+  ((lrn_slot N B O mz W /\ lrn_stays M N B O u1) /\ lrn_slot N B O u2 mz) $;

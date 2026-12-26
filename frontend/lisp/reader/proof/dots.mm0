@@ -1,0 +1,9 @@
+import "marks.mm0";
+--| From the node `A` on, the nodes lead to the node `Z`
+def lrn_aheadBy (M B Q A Z X N: class): wff = $ lrn_slot M B A u2 X /\ lrn_seg M B Q X (lrn_at B Z) (ms A) Z N $;
+def lrn_ahead (M B Q A Z: class) (.x .n: set): wff = $ (pNat A /\ pNat Z) /\ (A = Z \/ paLT A Z /\ E. x E. n lrn_aheadBy M B Q A Z x n) $;
+--| When `Y` is next to the node `A`, either that is `Z`, and `Y` is the node `T`, or `Y` is a node before `T`, from which it goes on
+def lrn_onward (M B Q Y T A Z: class) (.b: set): wff = $
+  (Y = lrn_at B T /\ A = Z) \/ (~ Y = lrn_at B T /\ E. b (Y = lrn_at B b /\ lrn_ahead M B Q b Z)) $;
+theorem lrn_aheadNext (M B Q: class) (a z y t: set): $ ((lrn_ahead M B Q a z /\ lrn_slot M B a u2 y) /\ (lrn_slot M B z u2 (lrn_at B t) /\
+  (pNat t /\ paLT z t))) /\ pNat B -> lrn_onward M B Q y t a z $;

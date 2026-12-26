@@ -1,0 +1,21 @@
+import "../../../../backend/baseline/proof/links.mm0";
+import "trails.mm0";
+import "stays.mm0";
+--| The nodes at `B` from the pointer `P` on are names, and lie below `E`. A list of nodes doesn't say it of the one behind the dot. `Y` is the
+--| name `A`, and `T` the one behind it
+def lrl_nameAt (M B E T Y A: class): wff = $ (Y = lrn_at B A /\ (pNat A /\ ~ paLT E (lrn_at B (ms A)))) /\ (lrn_slot M B A mz mz /\ lrn_slot M B A u2 T) $;
+def lrl_nameStep (M B E: class) (t y: set) (.a: set): wff = $ E. a lrl_nameAt M B E t y a $;
+def lrl_namesRule (M B E: class) (.t .y: set): class = $ relationClass t y (lrl_nameStep M B E t y) $;
+def lrl_onlyNames (M B E P: class): wff = $ lrl_trail mz (lrl_namesRule M B E) P $;
+--| The node at `P` is that of parameters: a name, or a list of names
+def lrl_takesAt (M B E P A O: class): wff = $ (P = lrn_at B A /\ (pNat A /\ ~ paLT E (lrn_at B (ms A)))) /\
+  (lrn_slot M B A mz mz \/ (lrn_slot M B A u1 O /\ lrl_onlyNames M B E O)) $;
+def lrl_takesNode (M B E P: class) (.a .o: set): wff = $ E. a E. o lrl_takesAt M B E P a o $;
+theorem lrl_onlyNone (M B E: class): $ T. -> lrl_onlyNames M B E mz $;
+theorem lrl_onlyMore (M B E: class) (p a r: set): $ lrl_nameAt M B E r p a /\ lrl_onlyNames M B E r -> lrl_onlyNames M B E p $;
+theorem lrl_onlyBack (M B E: class) (p: set) {r: set}: $ lrl_onlyNames M B E p -> p = mz \/ E. r (lrl_onlyNames M B E r /\ lrl_nameStep M B E r p) $;
+--| A word of a node, and that the nodes are names, stay where only octets apart from the nodes change
+theorem lrl_wordStays (S M N B E I J V: class) (hV: $ xSet V $): $ (((pNat B /\ pNat E) /\ (blm_same S M N /\ blm_far S (blm_span B E))) /\
+  ((pNat I /\ ~ paLT E (lrn_at B (ms I))) /\ (pNat J /\ paLT J u4))) /\ lrn_slot M B I J V -> lrn_slot N B I J V $;
+theorem lrl_takesKept (S M N B E: class) (p: set): $ ((pNat B /\ pNat E) /\ (blm_same S M N /\ blm_far S (blm_span B E))) /\
+  lrl_takesNode M B E p -> lrl_takesNode N B E p $;

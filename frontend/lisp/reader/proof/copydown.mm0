@@ -1,0 +1,5 @@
+import "copies.mm0";
+import "copyway.mm0";
+import "../../../../backend/object/proof/leword.mm0";
+--| Room in `M` for `K` words at `S` and at `T`, which isn't below `S`
+def lrw_copyRoom (M S T K: class): wff = $ (blm_area M S (pMul u8 K) /\ blm_area M T (pMul u8 K)) /\ ~ paLT T S $;

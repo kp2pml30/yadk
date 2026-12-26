@@ -1,0 +1,19 @@
+import "moved.mm0";
+--| The records of the constants from the slot `S` at the cursor `U` to `V`, where `N` comes next
+def lrc_run (O Y L N U S V: class): wff = $ sx_ind (blv_slotsRule O Y L N) (pr (pr U S) V) $;
+theorem lrc_runNone (O Y L N: class) (u n: set): $ n = N -> lrc_run O Y L N u n u $;
+theorem lrc_runMore (O Y L N: class) (u s x w v: set):
+  $ (~ s = N /\ (pr s x e. L /\ blv_slot O Y L u s x w)) /\ lrc_run O Y L N w (ms s) v -> lrc_run O Y L N u s v $;
+--| Where the octets are moved to there is the same run
+def lrc_runGoes (Q P D E Y L N I B T S V: class) (.j .a .b .s: set): wff = $
+  E. j E. a E. b E. s ((lrc_both P D j a b /\ (V = blv_at a s /\ ~ paLT j I)) /\ (~ paLT E j -> lrc_run Q Y L N (blv_at B T) S (blv_at b s))) $;
+theorem lrc_runMoved (O Q P D E Y L: class) (n i p q t s v: set):
+  $ (lrc_moved O Q P D E /\ lrc_both P D i p q) /\ lrc_run O Y L n (blv_at p t) s v -> lrc_runGoes Q P D E Y L n i q t s v $;
+theorem lrc_runTo (O Q P D E Y L: class) (n i p q t s j a b r: set):
+  $ ((lrc_moved O Q P D E /\ lrc_both P D i p q) /\ (lrc_both P D j a b /\ ~ paLT E j)) /\ lrc_run O Y L n (blv_at p t) s (blv_at a r) ->
+    lrc_run Q Y L n (blv_at q t) s (blv_at b r) $;
+--| `K` has the slots that `L` has. The constant `x` of the slot `n` goes behind those before it
+def lrc_less (L K: class) (.s .x: set): wff = $ A. s A. x (pr s x e. L -> pr s x e. K) $;
+theorem lrc_slotLess (O Y L K U N X V: class): $ lrc_less L K /\ blv_slot O Y L U N X V -> blv_slot O Y K U N X V $;
+theorem lrc_runPlus (O Y L K: class) (n x w u s v: set):
+  $ (lrc_less L K /\ (pNat n /\ (pr n x e. K /\ blv_slot O Y K v n x w))) /\ (pNat s /\ lrc_run O Y L n u s v) -> lrc_run O Y K (ms n) u s w $;

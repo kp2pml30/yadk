@@ -1,0 +1,10 @@
+import "bindall.mm0";
+--| From the start of `bind-names`, with the parameters `D` of which all nodes are names, to what `row-body-of` does behind it: all are bound
+theorem lrl_bindNames (P L R A Q M N Y T H B U K E S F V O Z D: class) (b: set) {m u: set} (q c r t w: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hU: $ xSet U $) (hK: $ xSet K $) (hZ: $ xSet Z $) (hV: $ xSet V $) (hO: $ xSet O $) (hD: $ xSet D $):
+  $ ((lrc_ready P L M A Q N /\ lrl_symbols M A Q Y) /\ ((lrl_binding M A Q Y H B U K E S mz /\ yb_bits u40 F) /\
+      ((lrn_list M (lrc_nodes A Q) (lrn_leafs Y T) V O mz Z D /\ ~ paLT (pAdd (pMul u2 Q) u2) Z) /\
+        (lrl_onlyNames M (lrc_nodes A Q) (lrc_symbols A Q) O /\ lrl_binds D mz q c r t w)))) /\
+    (A. m A. u ((blm_same (blm_and (blm_span (pAdd A blf_reader_bind_frame) (pAdd A blf_reader_takes_frame)) (lrl_bindWrites A Q U)) M m /\
+        lrl_binding m A Q Y H B u K E S w) -> blp_ok P L R bln_row_body_of_98 m (sxd_from1 (cgr_w F (cgr_w A mz))) b N) /\ lrl_refuses P L R A Q N b) ->
+    blp_ok P L R bln_bind_names M (sxd_from1 (cgr_w O (cgr_w mz (cgr_w F (cgr_w A mz))))) b (pAdd (lrc_turn Z) N) $;

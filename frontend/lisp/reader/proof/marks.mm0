@@ -1,0 +1,15 @@
+import "closes.mm0";
+--| What is open stays when nothing below the first free node changes, and the leaves become more
+theorem lrn_topStays (M N B Q R: class) (o l e k: set): $ (lrn_top M B Q o l e k /\ lrn_kept M N B mz e e) /\ lrn_less Q R -> lrn_top N B R o l e k $;
+--| The text is the only list, and is empty
+theorem lrn_topRoot (M B Q: class): $ (lrn_slot M B mz mz (Tb0 (Tb1 u1)) /\ lrn_slot M B mz u1 mz) /\ lrn_slot M B mz u2 mz ->
+  lrn_top M B Q mz mz u1 (pr (lr_open u1 lm_nil) mz) $;
+--| A ' opens a list with the symbol `quote` in it
+theorem lrn_opensMark (M B Q: class) (o e z g j: set): $ ((lrn_joined M B Q o e j /\ ~ lrn_slot M B o mz (Tb1 u2)) /\ ((pNat e /\ lrn_slot M B e u2 (lrn_at B o)) /\
+  (lrn_slot M B e mz u8 /\ lrn_slot M B e u1 (lrn_at B z)))) /\ ((lrn_is M B Q z g lr_quote /\ lrn_slot M B z u2 mz) /\ ~ paLT z (ms e)) ->
+  lrn_top M B Q e (lrn_at B z) g (pr (lr_mark lr_quote) j) $;
+--| At the end of the text the list `O` is all that is open, and its nodes, from the pointer `V` on, are the list `D` that the machine gives
+def lrn_goEnd (M K N J: class) (.y: set): wff = $ A. y (lrn_reaches (lr_at3 lm_nil N J) y -> lrn_reaches (lr_at3 lm_nil M K) y) $;
+def lrn_textAs (M B Q O E K V D: class): wff = $ (lrn_slot M B O u1 V /\ lrn_list M B Q (Tb1 u1) V (ms O) E D) /\ lrn_goEnd lr_none K (lr_give D) mz $;
+theorem lrn_textEnds (M B Q: class) (o l e k: set) {v d: set}: $ ((pNat B /\ ~ B = mz) /\ lrn_top M B Q o l e k) /\
+  (lrn_slot M B o mz (Tb0 (Tb1 u1)) /\ lrn_slot M B o u2 mz) -> E. v E. d lrn_textAs M B Q o e k v d $;

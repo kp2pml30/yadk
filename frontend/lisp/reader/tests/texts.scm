@@ -2,7 +2,7 @@
 #   texts.scm programs DIR COUNT SEED: DIR/N.core, DIR/N.today, its records by the pass in SX, and DIR/N.let, the same program with `#let` for its called
 #     lambdas. These are some by hand, `elves` and `ends` of ../../tests/programs.scm and COUNT random ones
 #   texts.scm taken DIR COUNT SEED: DIR/N.yes and DIR/N.no, which `lps-text` takes or not: by hand, each octet behind each start of a token, and COUNT
-#     changed ones. DIR/hereN.yes have `#let`, which only the reader takes
+#     changed ones. DIR/hereN.yes have `#let`, which only the reader takes. It prints how many there are, and how many of those by hand are taken and not
 #   texts.scm limits DIR: DIR/N.yes at a limit, DIR/N.no 1 beyond it
 #   texts.scm shapes DIR OCTETS: DIR/NAME, about as long, each the worst for something
 (import (owl toplevel) (ya sys) (only (bootstrap sx lang sx) nat->number) (only (frontend lisp push text) lps-text) (only (frontend lisp push read) lps-read)
@@ -79,10 +79,10 @@
 (define texts
 	(append
 		(map main-is
-			'("(typed (#quote pure) (#quote 1))" "car" "(#lambda (x) x)" "(#lambda x x)" "(#lambda () car)" "(#letrec () (#quote 5))" "(#quote (1 . 2))" "(#quote (1 2 . (3)))"
+			'("(typed (#quote pure) (#quote 1))" "car" "(#lambda (x) x)" "(#lambda x x)" "(#lambda () car)" "(#lambda x . (x))" "(#letrec () (#quote 5))" "(#quote (1 . 2))" "(#quote (1 2 . (3)))"
 				"((#lambda (x . (y)) (cons y x)) (#quote (1 2 . 3)) . ((#quote #t)))" "(eqv?(#quote a)(#quote a))" "(#lambda (quote) 'a)" "(#lambda 'a (quote a))" "(#lambda ('a) a)"
 				"(#letrec ('(#lambda () car)) quote)" "(#quote 'a)" "(#quote ''(a 'b))" "(#quote ('a . 'b))" "(#quote (a . #u8(1 2)))" "(#quote #u8(-0 007 255))" "(#quote #u8())"
-				"(#quote '#lambda)" "(#quote (#t #true #f #false #if))" "(#quote (+ - 1 +1 -1 -0 +a -> ... a1))" "(#quote -536870912)" "(#quote \"\")" "(#quote(\"a b\"\"c\"))"
+				"(#quote '#lambda)" "(#quote (#t #true #f #false #if))" "(#quote (+ - 1 +1 -1 -0 +a -> a1))" "(#quote ...)" "(#quote -536870912)" "(#quote \"\")" "(#quote(\"a b\"\"c\"))"
 				"(#seq car cdr)" "(#if car car car)" "(#lambda (define car #quote) car)" "(#lambda (define values) (define values))" "((#quote 5))" "# a\n #b\n car #\n"
 				"(#quote '\"a\")" "(#quote ''#u8(1 2))" "(#quote ('\"\" . '#u8()))"
 				# none of these is an expression, or a program
@@ -92,7 +92,7 @@
 				"(#lambda (x x) x)" "(#lambda (x . x) x)" "(#lambda (#if) car)" "(#lambda #t car)" "(#lambda (x))" "(#lambda (x) x x)" "(#lambda 5 car)" "(#lambda (5) car)" "(#lambda)"
 				"(#if car car)" "(#if car car car car)" "(#seq car)" "(#seq car car car)" "(#letrec car car)" "(#letrec ((f car)) f)" "(#letrec ((f (#lambda () f)) (f (#lambda () f))) f)"
 				"(#letrec ((f)) car)" "(#letrec ((f (#lambda () f) f)) f)" "(#letrec (f) car)" "(#letrec ((5 (#lambda () car))) car)" "(#letrec (()) car)" "(#letrec ((f (#lambda ()))) car)"
-				"(car . cdr)" "(car car . cdr)" "(#foo 1)" "nothing" "(nothing)" "(#lambda (x) (y))" "(#quote #foo)" "(#quote #u8(256))" "(#quote #u8(-1))" "(#quote #u8(a))"
+				"(car . cdr)" "(car car . cdr)" "(#lambda x . car)" "(car (#lambda x . car))" "(#foo 1)" "nothing" "(nothing)" "(#lambda (x) (y))" "(#quote #foo)" "(#quote #u8(256))" "(#quote #u8(-1))" "(#quote #u8(a))"
 				"(#quote #u8((1)))" "(#quote #u8(1 . 2))" "(#quote #u8)" "(#quote #u8x)" "(#quote #u8 (1))" "(#quote #u8('1))" "(#quote #u8(\"\"))" "(#quote +i)" "(#quote (-I))"
 				"(#quote 1a)" "(#quote 1+)" "(#quote a.b)" "(#quote (. a))" "(#quote (a .))" "(#quote (a . b c))" "(#quote (a . . b))" "(#quote . (a . b))" "(#quote (a .b))"
 				"(#quote (a . 'b 'c))" "(#quote ('))" "(#quote (' . a))" "(#quote a'b)" "(#quote \"\\n\")" "(#quote \"é\")" "(#quote é)" "(#quote (a ; b))" "(#quote [a])" "(#quote |a|)"
@@ -182,7 +182,7 @@
 					(define l (append (map string->bytes texts) (append octet-texts (changes (number 2) (next (number 3))))))
 					(numbered l (λ (i t) (save (str i (if (takes? t) ".yes" ".no")) t)))
 					(numbered taken-here (λ (i t) (save (str "here" i ".yes") (string->bytes t))))
-					(write-stdout sys (str (+ (length l) (length taken-here)) "\n"))))
+					(write-stdout sys (str (+ (length l) (length taken-here)) " " (length bases) " " (- (length texts) (length bases)) "\n"))))
 			((string=? what "limits") (for-each (λ (c) (save (str (car c) "." (cadr c)) (string->bytes (caddr c)))) limits))
 			((string=? what "shapes") (for-each (λ (c) (save (car c) (string->bytes (cdr c)))) (shapes (number 2)))))
 		0))

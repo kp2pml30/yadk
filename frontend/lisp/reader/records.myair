@@ -87,12 +87,14 @@
 
 # -- Names
 
+# W may be a name
+(macro (bindable w) (needs (not (within w first-hash last-hash)) bad-binding))
+# no 2 scopes have the same number, so a symbol with this one got it here
+(macro (new-in-scope s) (needs (!= (get s symbol scope) (now scope)) bad-binding))
 # the symbol W gets the place INDEX in the environment that begins here
 (procedure bind-symbol (reader bind-frame) none (R w index)
-	(needs (not (within w first-hash last-hash)) bad-binding)
 	(let s (symbol-at w))
-	# no 2 scopes have the same number, so a name with this one got it here
-	(needs (!= (get s symbol scope) (now scope)) bad-binding)
+	(new-in-scope s)
 	(let u (now undone))
 	(needs (<= (+ u (size undone)) (now undone-end)) no-room)
 	(now! undone (+ u (size undone)))
@@ -106,7 +108,7 @@
 (macro (new-scope) (begin (now! level (+ (now level) 1)) (now! scope (+ (now scope) 1))))
 # a form of the text may define W
 (macro (definable w)
-	(begin (needs (= (get (symbol-at w) symbol level) 0) bad-binding) (needs (not (within w first-primitive last-taken)) bad-binding)))
+	(begin (bindable w) (needs (= (get (symbol-at w) symbol level) 0) bad-binding) (needs (not (within w first-primitive last-taken)) bad-binding)))
 
 # F is the value of the symbol W in the environment G
 (procedure write-variable (reader variable-frame) none (R w g f)
@@ -131,8 +133,9 @@
 
 (macro (a-shape c) (needs c bad-shape))
 (macro (is-a-symbol p) (= (kind-of-node p) is-symbol))
-# 1 more than the number of the symbol that the list P begins with, 0 if it doesn't
+# 1 more than the number of the symbol that the list P begins with, 0 if it doesn't. P is an expression or a form, so no list with a dot
 (procedure head-of (reader shape-frame) (bv 64) (R p)
+	(a-shape (!= (kind-of-node p) is-dotted))
 	(when (!= (kind-of-node p) is-list) (return 0))
 	(let head (value-of-node p))
 	(when (= head 0) (return 0))
@@ -145,13 +148,20 @@
 	(when (is-a-symbol p) (return 1))
 	(let head (call head-of (R p)))
 	(return (if (= head (+ word-quote-form 1)) 1 (int_zext 64 (= head (+ word-lambda 1))))))
-# how many arguments the parameters P take: twice the number, and 1 more if others too
+# how many arguments the parameters P take: twice the number, and 1 more if others too. They are different names: the scope with this number binds nothing
 (procedure takes-of (reader takes-frame) (bv 64) (R p)
 	(let kind (kind-of-node p))
-	(when (= kind is-symbol) (return 1))
+	(when (= kind is-symbol) (bindable (value-of-node p)) (return 1))
 	(a-shape (if (= kind is-list) 1 (= kind is-dotted)))
+	(now! scope (+ (now scope) 1))
 	(loop count-names ((q (value-of-node p)) (n 0))
-		(when (!= q 0) (count-names (after q) (+ n 1)))
+		(when (!= q 0)
+			(a-shape (is-a-symbol q))
+			(bindable (value-of-node q))
+			(let s (symbol-at (value-of-node q)))
+			(new-in-scope s)
+			(set s symbol scope (now scope))
+			(count-names (after q) (+ n 1)))
 		(return (- (<< n 1) (if (= kind is-list) 0 1)))))
 
 # -- Ops

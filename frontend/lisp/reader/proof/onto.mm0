@@ -1,0 +1,18 @@
+import "nodes.mm0";
+import "classes.mm0";
+import "../../push/octets.mm0";
+--| `T` is the list `A`, turned round, in front of `D`; `A` is a list of octets
+def lrn_ontoRule (.i .y .x .a .d .t: set): class = $ relationClass i y (E. d y = pr lm_nil (pr d d) \/
+  E. x E. a E. d E. t (pr a (pr (lm_pair x d) t) e. i /\ y = pr (lm_pair x a) (pr d t))) $;
+def lrn_onto (A D T: class): wff = $ sx_ind lrn_ontoRule (pr A (pr D T)) $;
+def lrn_eachRule (.i .y .b .a: set): class = $ relationClass i y (y = lm_nil \/
+  E. b E. a (((pNat b /\ paLT b word_mod8) /\ a e. i) /\ y = lm_pair (lp_nat b) a)) $;
+def lrn_each (A: class): wff = $ sx_ind lrn_eachRule A $;
+theorem lrn_ontoNil (d: set): $ lrn_onto lm_nil d d $;
+theorem lrn_ontoMore (x a d t: set): $ lrn_onto a (lm_pair x d) t -> lrn_onto (lm_pair x a) d t $;
+theorem lrn_eachNil: $ lrn_each lm_nil $;
+theorem lrn_eachMore (b a: set): $ (pNat b /\ paLT b word_mod8) /\ lrn_each a -> lrn_each (lm_pair (lp_nat b) a) $;
+--| The datum `X` is the number of an octet
+def lrn_octet (X: class) (.b: set): wff = $ E. b (X = lp_nat b /\ (pNat b /\ paLT b word_mod8)) $;
+--| Octets turned round onto octets are octets
+theorem lrn_ontoOctets {r: set} (a d t s: set): $ lrn_onto a d t /\ (lrn_each a /\ lp_octets d s) -> E. r lp_octets t r $;

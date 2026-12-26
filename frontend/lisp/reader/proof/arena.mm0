@@ -1,0 +1,11 @@
+import "../../../../backend/baseline/proof/links.mm0";
+--| The arena at `A` for a text of `Q` octets: a part of `S * Q + K` octets at `B` ends at `lrc_part S K B Q`. Behind the struct are the steps of the tree, the
+--| nodes, the symbols, the names that are hidden, what waits, the constants and the records
+def lrc_part (S K B Q: class): class = $ pAdd B (pAdd (pMul S Q) K) $;
+def lrc_steps_at (A Q: class): class = $ pAdd A blc_size_reader $;
+def lrc_nodes (A Q: class): class = $ lrc_part blc_step_share blc_step_slack (lrc_steps_at A Q) Q $;
+def lrc_symbols (A Q: class): class = $ lrc_part blc_node_share blc_node_slack (lrc_nodes A Q) Q $;
+def lrc_undones (A Q: class): class = $ lrc_part blc_symbol_share blc_symbol_slack (lrc_symbols A Q) Q $;
+def lrc_todos (A Q: class): class = $ lrc_part blc_undone_share blc_undone_slack (lrc_undones A Q) Q $;
+def lrc_consts_at (A Q: class): class = $ lrc_part blc_todo_share blc_todo_slack (lrc_todos A Q) Q $;
+def lrc_out (A Q: class): class = $ lrc_part blc_const_share blc_const_slack (lrc_consts_at A Q) Q $;

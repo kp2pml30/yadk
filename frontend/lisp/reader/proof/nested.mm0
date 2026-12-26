@@ -1,0 +1,75 @@
+import "means.mm0";
+import "sames.mm0";
+--| 3. The blocks that are begun: the one at work and those behind the items `lra_end`. The record at `W` begins the block `B` with parameters of the
+--| types `T`: its ops are from `G` on, where the cursor `V` is and `N` names are taken
+def lrl_lambdaHead (M W A T N V: class): wff = $ (T = lpd_body /\ N = u2) /\ blv_record M (blv_at W mz) (blv_put (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2))))) mz mz A mz mz mz) mz V $;
+def lrl_frameHead (M W A T N V: class) (.e: set): wff = $ E. e ((T = lpg_rest (pAdd e (Tb1 u1)) /\ N = pAdd e (Tb1 u1)) /\
+  (blv_record M (blv_at W mz) (blv_put (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2))))) mz mz A mz mz mz) e V /\ blv_zeros M (blv_at W mz) mz e)) $;
+def lrl_headed (M W B T N G V: class) (.a .k: set): wff = $ E. a E. k (((lrl_number B a /\ V = blv_at G k) /\ ((pNat W /\ pNat G) /\ ~ paLT G W)) /\
+  (lrl_lambdaHead M W a T N V \/ lrl_frameHead M W a T N V)) $;
+--| The numbers of all blocks
+def lrl_numbers (.x .n: set): class = $ relationClass x n (lrl_number x n) $;
+--| The block at work from `W` to `J`, with its first op at `V` and `N` names there, has the body `O`; the list `P` has how many names are taken in the
+--| part that comes next, and in each 2nd arm to come. `T` instructions are counted
+def lrl_goingOn (M L W J H V N O P T: class) (.g .k: set): wff = $
+  E. g E. k (P = pr g k /\ lrl_pending M lrl_numbers L W J H V N O (blv_at J T) g k) $;
+def lrl_begun (M L W J H V N O P T: class): wff = $
+  lrl_goingOn M L W J H V N O P T \/ (P = mz /\ lrl_workedIn M lrl_numbers L W J H V N mz O (blv_at J T)) $;
+--| With the records `S` and the items `I` below it the block at work begins at `W`, has its first op at `G`, the cursor `V`, and `N` names there, the holes
+--| `H` and the parts `P` to come. The outer ones, all from `A` on, have `C` instructions
+def lrl_nest (S I P H W G V N C: class): class = $ pr S (pr I (pr (pr P H) (pr W (pr G (pr V (pr N C)))))) $;
+--| The record of the kind `C` with the next name `F` is a part of the block at work if it is an item of it
+def lrl_partly (C F P Q: class): wff = $ paLT C (Tb1 (Tb1 u1)) /\ Q = pr F P \/ (paLT (Tb0 (Tb1 u1)) C /\ paLT C (Tb0 (Tb1 u2))) /\ Q = P $;
+def lrl_nestedItem (Y S J P H W G V N C: class) (.c .p .g .k .f .x .z .i .q: set): wff = $ E. c E. p E. g E. k E. f E. x E. z E. i E. q (lrl_partly c f P q /\
+  Y = lrl_nest (pr (lrl_todo c p g k f x z) S) (pr i J) q H W G V N C) $;
+def lrl_nestedDatum (M B V E Y S J P H W G U N C: class) (.p .z .d .x: set): wff = $ E. p E. z E. d E. x (lrl_node M B V E p z d /\
+  Y = lrl_nest (pr (lrl_todo (Tb1 (Tb1 u2)) p mz mz mz mz mz) (pr (lrl_todo (Tb0 (Tb1 (Tb1 u1))) mz mz mz mz x mz) S)) J P (lt_add H (pr x d)) W G U N C) $;
+--| All holes are in records in front of `X`
+def lrl_under (H X: class) (.p .x: set): wff = $ A. p A. x (pr p x e. H -> pNat p /\ ~ paLT X (pAdd p u40)) $;
+--| Behind the block at work, up to `X`, a block begins; `O` is what the first one has so far. The start of the program has none
+def lrl_around (M L P H W V N C X O D: class) (.e: set): wff = $ E. e ((lrl_begun M L W X H V N O P e /\ lrl_under H X) /\ ((pNat C /\ pNat e) /\ D = pAdd C e)) $;
+def lrl_outer (M L S P H W G V N C X O D: class): wff = $ ~ paLT X G /\ ((S = mz /\ X = W) /\ (O = mz /\ D = C) \/
+  ~ S = mz /\ lrl_around M L P H W V N C X O D) $;
+def lrl_nestedEnd (M L Y S J P H W G V N C: class) (.x .b .t .o .d .n .g .v: set): wff = $ E. x E. b E. t E. o E. d E. n E. g E. v (
+  (lrl_outer M L S P H W G V N C x o d /\ lrl_headed M x b t n g v) /\
+  Y = lrl_nest (pr (lrl_todo (Tb0 (Tb1 u2)) mz mz mz mz x mz) S) (pr (lra_end b t o) J) mz mz x g v n d) $;
+def lrl_nestedRow (M B V E L: class) (t y: set) (.s .j .p .h .w .g .u .n .c: set): wff = $ E. s E. j E. p E. h E. w E. g E. u E. n E. c (
+  t = lrl_nest s j p h w g u n c /\ (lrl_nestedItem y s j p h w g u n c \/ (lrl_nestedDatum M B V E y s j p h w g u n c \/ lrl_nestedEnd M L y s j p h w g u n c))) $;
+def lrl_nestedRule (M B V E L: class) (.t .y: set): class = $ relationClass t y (lrl_nestedRow M B V E L t y) $;
+def lrl_nested (M B V E L A S I P H W G U N C: class): wff = $
+  lrl_trail (lrl_nest mz mz mz mz A A mz mz mz) (lrl_nestedRule M B V E L) (lrl_nest S I P H W G U N C) $;
+theorem lrl_nestedNone (M B V E L A: class) (hA: $ xSet A $): $ T. -> lrl_nested M B V E L A mz mz mz mz A A mz mz mz $;
+--| Where the block at work begins
+theorem lrl_nestedFrom (M B V E L A: class) (s i p h w g u n c: set) (hA: $ xSet A $):
+  $ pNat A /\ lrl_nested M B V E L A s i p h w g u n c -> (pNat w /\ pNat g) /\ (~ paLT g w /\ ~ paLT w A) $;
+theorem lrl_nestedPush (M B V E L A: class) (c p g k f x y v o q s i h w a u n d: set): $ lrl_partly c f o q /\ lrl_nested M B V E L A s i o h w a u n d ->
+  lrl_nested M B V E L A (pr (lrl_todo c p g k f x y) s) (pr v i) q h w a u n d $;
+theorem lrl_nestedPushDatum (M B V E L A: class) (p z d x s i o h q w a u n c: set): $ (lrl_node M B V E p z d /\ q = lt_add h (pr x d)) /\
+  lrl_nested M B V E L A s i o h w a u n c ->
+    lrl_nested M B V E L A (pr (lrl_todo (Tb1 (Tb1 u2)) p mz mz mz mz mz) (pr (lrl_todo (Tb0 (Tb1 (Tb1 u1))) mz mz mz mz x mz) s)) i o q w a u n c $;
+theorem lrl_nestedPushEnd (M B V E L A: class) (s i p h w a u n c x b t o d m g v: set): $ (lrl_outer M L s p h w a u n c x o d /\ lrl_headed M x b t m g v) /\
+  lrl_nested M B V E L A s i p h w a u n c ->
+    lrl_nested M B V E L A (pr (lrl_todo (Tb0 (Tb1 u2)) mz mz mz mz x mz) s) (pr (lra_end b t o) i) mz mz x g v m d $;
+theorem lrl_nestedPop (M B V E L A: class) (c p g k f x y s i q h w a u n d: set) {v j o: set} (hA: $ xSet A $):
+  $ paLT c (Tb0 (Tb1 u2)) /\ lrl_nested M B V E L A (pr (lrl_todo c p g k f x y) s) i q h w a u n d ->
+    E. v E. j E. o ((i = pr v j /\ lrl_partly c f o q) /\ lrl_nested M B V E L A s j o h w a u n d) $;
+theorem lrl_nestedPopDatum (M B V E L A: class) (p g k f x y s i o q w a u n c: set) {z d l r h: set} (hA: $ xSet A $):
+  $ lrl_nested M B V E L A (pr (lrl_todo (Tb1 (Tb1 u2)) p g k f x y) s) i o q w a u n c -> E. z E. d E. l E. r E. h (
+    (s = pr (lrl_todo (Tb0 (Tb1 (Tb1 u1))) mz mz mz mz l mz) r /\ q = lt_add h (pr l d)) /\ (lrl_node M B V E p z d /\ lrl_nested M B V E L A r i o h w a u n c)) $;
+theorem lrl_nestedPopEnd (M B V E L A: class) (p g k f x y s i q r e a v m d: set) {b t o j z h w c u n l: set} (hA: $ xSet A $):
+  $ lrl_nested M B V E L A (pr (lrl_todo (Tb0 (Tb1 u2)) p g k f x y) s) i q r e a v m d -> E. b E. t E. o E. j E. z E. h E. w E. c E. u E. n E. l (
+    ((i = pr (lra_end b t o) j /\ e = x) /\ (q = mz /\ r = mz)) /\
+      ((lrl_outer M L s z h w c u n l x o d /\ lrl_headed M x b t m a v) /\ lrl_nested M B V E L A s j z h w c u n l)) $;
+theorem lrl_nestedEmpty (M B V E L A: class) (i q h w a u n d: set) (hA: $ xSet A $):
+  $ lrl_nested M B V E L A mz i q h w a u n d -> (i = mz /\ (q = mz /\ h = mz)) /\ ((w = A /\ a = A) /\ (u = mz /\ (n = mz /\ d = mz))) $;
+--| All of it stays where the nodes and the octets up to the first op of the block at work do
+theorem lrl_nestedKept (X M N B V E L K A: class) (s i p h w g u n c: set) (hA: $ xSet A $):
+  $ (((pNat B /\ pNat E) /\ (blm_same X M N /\ blm_far X (blm_span B E))) /\ ((pNat A /\ lrl_but M N A g mz) /\ lrc_less L K)) /\
+    lrl_nested M B V E L A s i p h w g u n c -> lrl_nested N B V E K A s i p h w g u n c $;
+--| A block that is done, of `Y` octets and `C` instructions, moves in front of the finished ones, which have `A` and `R`; `V` has it and all of theirs
+theorem lrl_endBegun (M N L V: class) (w g x h l v n o b t j c z d q r y a: set) (hM: $ xSet M $) (hL: $ xSet L $): $
+  (((lrl_begun M L w l mz v n o mz c /\ o = lra_got j) /\ lrl_headed M w b t n g v) /\
+    ((((pNat x /\ pNat y) /\ (pNat a /\ pNat r)) /\ pNat c) /\ (l = pAdd w y /\ (q = pAdd x y /\ h = pAdd q a)))) /\
+  ((bytes_slice N x y = bytes_slice M w y /\ ~ pr b mz e. d) /\
+    (blv_codeBlocks N z lrl_numbers L d (blv_at q mz) (blv_at h r) /\ (lrl_in z V /\ pr b (pr t j) e. V))) ->
+  blv_codeBlocks N V lrl_numbers L (yb_set d b mz) (blv_at x mz) (blv_at h (pAdd c r)) $;

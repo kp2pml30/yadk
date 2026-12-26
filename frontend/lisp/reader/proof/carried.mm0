@@ -1,0 +1,21 @@
+import "shifts.mm0";
+--| 1 op, and a body, with `n` names, that O has at `P` from the place `i` up to `a`: Q has it at `D`, with the numbers `B` and the slots `K`,
+--| which have all that `C` and `L` have
+theorem lrl_opMoved (O Q P D E T S C B L K: class) (n f i j a b: set):
+  $ (((lrl_moves O Q P D E T S /\ (lrc_less C B /\ lrc_less L K)) /\ pNat n) /\ ((pNat i /\ pNat j) /\ ((pNat a /\ pNat b) /\ ~ paLT E a))) /\
+    blv_lispOp O C L n (lrl_at P T i j) f (lrl_at P T a b) -> blv_lispOp Q B K n (lrl_at D S i j) f (lrl_at D S a b) $;
+theorem lrl_codeMoved (O Q P D E T S C B L K: class) (n k i j a b: set):
+  $ (((lrl_moves O Q P D E T S /\ (lrc_less C B /\ lrc_less L K)) /\ pNat n) /\ ((pNat i /\ pNat j) /\ ((pNat a /\ pNat b) /\ ~ paLT E a))) /\
+    blv_code O C L (lrl_at P T i j) n k (lrl_at P T a b) -> blv_code Q B K (lrl_at D S i j) n k (lrl_at D S a b) $;
+def lrl_in (W X: class) (.x: set): wff = $ A. x (x e. W -> x e. X) $;
+--| No block, and 1 more in front of the others
+theorem lrl_blocksNone (O W C L: class) (u v: set): $ v = u -> blv_codeBlocks O W C L mz u v $;
+theorem lrl_blocksMore (O W C L: class) (u b d v w: set):
+  $ (~ pr b mz e. d /\ blv_codeBlock O W C L u b w) /\ blv_codeBlocks O W C L d w v -> blv_codeBlocks O W C L (yb_set d b mz) u v $;
+--| 1 block, and the blocks of the set `n`, where `X` has all blocks that `W` has
+theorem lrl_blockMoved (O Q P D E T S W X C B L K: class) (n i j a b: set):
+  $ (((lrl_moves O Q P D E T S /\ (lrc_less C B /\ lrc_less L K)) /\ lrl_in W X) /\ ((pNat i /\ pNat j) /\ ((pNat a /\ pNat b) /\ ~ paLT E a))) /\
+    blv_codeBlock O W C L (lrl_at P T i j) n (lrl_at P T a b) -> blv_codeBlock Q X B K (lrl_at D S i j) n (lrl_at D S a b) $;
+theorem lrl_blocksMoved (O Q P D E T S W X C B L K: class) (n i j a b: set):
+  $ (((lrl_moves O Q P D E T S /\ (lrc_less C B /\ lrc_less L K)) /\ lrl_in W X) /\ ((pNat i /\ pNat j) /\ ((pNat a /\ pNat b) /\ ~ paLT E a))) /\
+    blv_codeBlocks O W C L n (lrl_at P T i j) (lrl_at P T a b) -> blv_codeBlocks Q X B K n (lrl_at D S i j) (lrl_at D S a b) $;

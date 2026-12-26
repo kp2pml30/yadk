@@ -1,7 +1,9 @@
 # The reader, alone or in front of the compiler, from its N octets of input on: the blocks of the runtime and the text. Exits with 1 for a text that it
 # refuses, 2 if Linux fails
 
-(define most-text (<< 1 32))
+(define most-runtime (<< 1 32))
+# so the number of a symbol fits a small word
+(define most-text (<< 1 27))
 (macro (linux-did c) (unless c (linux_amd64_exit 2)))
 # Linux gives -4095 to -1 for an error
 (macro (did-work x) (linux-did (< x (<< 1 63))))
@@ -10,15 +12,16 @@
 	# behind the input are zeros, so with less than a head this is no runtime
 	(let runtime (get input head octets))
 	(let is-head
-		(if (= (get input head version) 1) (if (= (get input head rank) 1) (if (< (get input head blocks) most-blocks) (< runtime most-text) 0) 0) 0))
+		(if (= (get input head version) 1) (if (= (get input head rank) 1) (if (< (get input head blocks) most-blocks) (< runtime most-runtime) 0) 0) 0))
 	(let is-there (if is-head (<= (+ (size head) runtime) n) 0))
 	(let is-right (if is-there (= (mask 3 runtime) 0) 0))
-	(let room (if is-right (needed-of (- n (+ (size head) runtime)) runtime) (size reader)))
+	(let octets (- n (+ (size head) runtime)))
+	(let is-short (if is-right (< octets most-text) 0))
+	(let room (if is-short (needed-of octets runtime) (size reader)))
 	(let R (linux_amd64_mmap room))
 	(did-work R)
-	(now! text input)
-	(now! begun input)
-	(needs is-right no-runtime)
+	# R is all zeros, so the place is 0
+	(needs is-short (if is-right beyond no-runtime))
 	(jump read-text (R input n runtime)))
 # 16 hexadecimal digits to stderr: how many octets of the text are before the place, and in the last 2 the reason
 (block unreadable (R why)

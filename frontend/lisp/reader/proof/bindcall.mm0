@@ -1,0 +1,8 @@
+import "nameways.mm0";
+import "hides.mm0";
+--| The name `D` gets the place `I`. It wasn't bound in this scope before, or the reader refuses
+theorem lrl_bindSymbol (P L R A Q M N Y H B U K E S W C V D I: class) (b: set) {m: set} (hM: $ xSet M $) (hK: $ xSet K $) (hV: $ xSet V $) (hD: $ xSet D $):
+  $ ((lrc_ready P L M A Q N /\ lrl_symbols M A Q Y) /\ ((lrl_binding M A Q Y H B U K E S W /\ lrc_field M A blf_reader_bind_frame C) /\ (lrn_symbol Y V D /\ yb_bits u40 I))) /\
+    (A. m ((blm_same (lrl_bindWrites A Q U) M m /\ (lrl_binding m A Q Y H B (pAdd U u20) K E S (yb_set W D I) /\ ~ D e. lt_names W)) ->
+        blp_leads P L R C m (sxd_from1 (cgr_w A mz)) b N) /\ lrl_refuses P L R A Q N b) ->
+    blp_ok P L R bln_bind_symbol M (sxd_from1 (cgr_w A (cgr_w V (cgr_w I mz)))) b (pAdd u40 N) $;

@@ -45,7 +45,7 @@
 			#"lra_op n s a g x u v /\ lraSays P B (lraAt v o n s) -> lraHas P B n s a g x (lraAt u o n s)"
 			(open 'anl
 				(list '(i1 j1)
-					(valued '(0 . a) `(Lsyl lwlName ,(fst 'anr))
+					(valued '(0 . a) `(Lsyl lwlName ,(fst (fst 'anr)))
 						`(Lsyl lwlOpVar (iand (Lmpd ,(snd 'anr) (Lsyl lraVarOf (Lsyl lraAtVar (iand ,(fst 'anr) ,(down (fst (snd 'anr))))))) ,(down (fst (snd (snd 'anr))))))
 						(same-state (snd (snd (snd 'anr))))))
 				(list '(v1) (valued '(1 . v1) `(Lsyl lwlKnown ,(fst 'anr)) constant (same-state (snd (snd (snd 'anr))))))

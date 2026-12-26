@@ -1,0 +1,5 @@
+import "arena.mm0";
+import "../../../../backend/baseline/proof/emit.mm0";
+import "../../../../backend/amd64-baseline/proof/regop.mm0";
+--| The program with the reader in the layout `L`, and the reader's struct at `A` in the memory `M`
+def lrw_ready (P L M A N: class): wff = $ ((yb_layout P L /\ blb_has P) /\ pNat N) /\ blm_area M A blc_size_reader $;

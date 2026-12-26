@@ -1,0 +1,29 @@
+import "ends.mm0";
+--| The word with the characters `L`, the last first, has the number `N`
+def lrn_own (Y N L: class) (.w: set): wff = $ E. w (pr w N e. Y /\ lrn_spells mz w L) $;
+--| The numbers of the reader's own words that the first loop asks for: those with a # before them, 13 to 23; `quote`, 12; `+i`, `-i`, `+I` and `-I`
+def lrn_hashes (Y: class): wff = $
+  (((lrn_own Y (Tb1 (Tb0 (Tb1 u1))) (lp_c3 sxt_e sxt_t sxt_o (lp_c3 sxt_u sxt_q sxt_hash lm_nil)) /\
+    lrn_own Y (Tb0 (Tb1 (Tb1 u1))) (lp_c3 sxt_a lt_d lt_b (lp_c3 lt_m sxt_a lt_l (lp_c sxt_hash lm_nil)))) /\
+    (lrn_own Y (Tb1 (Tb1 (Tb1 u1))) (lp_c3 sxt_f sxt_i sxt_hash lm_nil) /\
+    lrn_own Y u10 (lp_c3 lt_c sxt_e lt_r (lp_c3 sxt_t sxt_e lt_l (lp_c sxt_hash lm_nil))))) /\
+  ((lrn_own Y (Tb1 u8) (lp_c3 sxt_q sxt_e sxt_s (lp_c sxt_hash lm_nil)) /\
+    lrn_own Y (Tb0 (Tb1 u4)) (lp_c3 sxt_t sxt_e lt_l (lp_c sxt_hash lm_nil))) /\
+    (lrn_own Y (Tb1 (Tb1 u4)) lrn_true /\ lrn_own Y (Tb0 (Tb0 (Tb1 u2))) (lp_c2 sxt_e sxt_u (lp_c3 lt_r sxt_t sxt_hash lm_nil))))) /\
+  ((lrn_own Y (Tb1 (Tb0 (Tb1 u2))) lrn_false /\ lrn_own Y (Tb0 (Tb1 (Tb1 u2))) (lp_c3 sxt_e sxt_s lt_l (lp_c3 sxt_a sxt_f sxt_hash lm_nil))) /\
+    lrn_own Y (Tb1 (Tb1 (Tb1 u2))) (lp_c3 lt_c8 sxt_u sxt_hash lm_nil)) $;
+def lrn_ownQuote (Y: class): wff = $ lrn_own Y (Tb0 (Tb0 (Tb1 u1))) (lp_c3 sxt_e sxt_t sxt_o (lp_c2 sxt_u sxt_q lm_nil)) $;
+def lrn_cI: class = $ Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 u1))))) $;
+def lrn_units (Y: class): wff = $
+  (lrn_own Y (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u1))))) (lp_c2 sxt_i sxt_plus lm_nil) /\ lrn_own Y (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u1))))) (lp_c2 sxt_i sxt_minus lm_nil)) /\
+  (lrn_own Y (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))) (lp_c2 lrn_cI sxt_plus lm_nil) /\ lrn_own Y (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1))))) (lp_c2 lrn_cI sxt_minus lm_nil)) $;
+def lrn_owns (Y: class): wff = $ (lrt_once Y /\ lrt_sole Y) /\ (lrn_hashes Y /\ (lrn_ownQuote Y /\ lrn_units Y)) $;
+--| They stay with more words
+theorem lrn_ownGrows (Y Z N L: class): $ lrn_less Y Z /\ lrn_own Y N L -> lrn_own Z N L $;
+theorem lrn_ownsGrow (Y Z: class): $ (lrn_less Y Z /\ (lrt_once Z /\ lrt_sole Z)) /\ lrn_owns Y -> lrn_owns Z $;
+--| The word of an own number is that own word
+theorem lrn_ownIs (Y: class) (N L: class) (w l: set) (hn: $ xSet N $) (hl: $ xSet L $): $ (lrt_sole Y /\ lrn_own Y N L) /\ (pr w N e. Y /\ lrn_spells mz w l) -> l = L $;
+theorem lrn_quoteLeaf (Y: class): $ lrn_owns Y -> lrn_symbol Y (Tb0 (Tb0 (Tb1 u1))) lr_quote $;
+--| The words that R7RS has as numbers have the last 4 own numbers
+theorem lrn_noUnit (Y: class) (w n l: set): $ (lrn_owns Y /\ (paLT n (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u1))))) \/ paLT (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1))))) n)) /\
+  (pr w n e. Y /\ lrn_spells mz w l) -> ~ lr_unit l $;

@@ -1,0 +1,54 @@
+import "nested.mm0";
+import "called.mm0";
+import "reads.mm0";
+--| 5. The state of the 2nd loop. The arena is at `A`, the text `T` has `Q` octets and the words `Y`, the records end at `O`; the runtime's have `F`
+--| instructions. What waits: the records `S`, which are the items `I`
+def lrl_waiting (M A Q Y T S I W C D: class) (.p: set): wff = $ E. p ((lrc_field M A blf_reader_todo p /\ ~ paLT (lrc_consts_at A Q) p) /\ lrl_stack M (lrc_todos A Q) p S) /\
+  lrl_means M (lrc_nodes A Q) (lrn_leafs Y T) (lrc_symbols A Q) S I W C D $;
+--| The names `N` and the scope `Z`. Each scope to come makes the number `W` less, so there is a last one
+def lrl_mostScopes: class = $ u400000000000000 $;
+def lrl_knows (M A Q Y S I N Z W: class) (.u .e .j .n: set): wff = $
+  E. u E. e E. j ((((lrc_field M A blf_reader_undone u /\ ~ paLT (lrc_todos A Q) u) /\ j = lrl_levels M (lrc_symbols A Q) Y) /\
+    lrl_scopes M Y (lrc_undones A Q) S I u j e N Z) /\ E. n (lrl_scopeIs M A Q Y n e n mz /\ paLT (pAdd n W) lrl_mostScopes)) $;
+--| The records: the block at work with the body `O` from `low` on, the outer ones, and the finished blocks `Z` from `high` to `E`. All have `K` instructions
+def lrl_finished (M A G E Z L T K: class) (.u .r .d .k .x: set): wff = $ E. u E. r E. d (
+  ((lrc_field M A blf_reader_high u /\ (~ paLT u L /\ ~ paLT E u)) /\ (pNat r /\ K = pAdd T r)) /\
+  (A. k (pr k mz e. d <-> E. x pr k x e. Z) /\ blv_codeBlocks M Z lrl_numbers G d (blv_at u mz) (blv_at E r))) $;
+def lrl_written (M A Q Y T G E S I O Z K: class) (.p .h .w .a .v .n .c .l .t: set): wff = $
+  E. p E. h E. w E. a E. v E. n E. c E. l E. t ((lrc_field M A blf_reader_low l /\
+    (lrl_nested M (lrc_nodes A Q) (lrn_leafs Y T) (lrc_symbols A Q) G (lrc_out A Q) S I p h w a v n c /\ lrl_outer M G S p h w a v n c l O t)) /\
+    lrl_finished M A G E Z l t K) $;
+--| Each block below the next number is to come, in `C`, begun, in `D`, or finished, in `Z`; and `B` has the lambdas of the 2 latter
+def lrl_dealt (M A C D Z B: class) (.n .x .k .w: set): wff = $ E. n (lrc_field M A blf_reader_blocks n /\
+    A. x (E. k (lrl_number x k /\ paLT k n) <-> (x ec. C \/ x ec. D) \/ E. w pr x w e. Z)) /\
+  (A. x (~ (x ec. C /\ x ec. D) /\ (E. w pr x w e. Z -> ~ (x ec. C \/ x ec. D))) /\ A. x (E. w pr x w e. B -> x ec. D \/ E. w pr x w e. Z)) $;
+--| What is there besides: the arena, and the constants `G`. All instructions and list words are `F`, the `K` of the blocks and those of the constants
+def lrl_base (P L M A Q O Y T F G K: class) (.e .r .j: set): wff = $ ((E. e lrc_ready P L M A Q e /\ lrc_ends M A Q O) /\ lrl_symbols M A Q Y) /\
+  E. r E. j (lrc_consts M A Q Y T G r j /\ lrc_count M A (pAdd F K) j) $;
+--| All of it for the state `X` of the loop without memory; `W` is the number that each row makes less
+def lrl_whole (P L M A Q O Y T F W I J N S Z B: class) (.g .q .c .d .k: set): wff = $ E. g E. q E. c E. d E. k (
+  ((pNat W /\ pNat k) /\ (lrl_base P L M A Q O Y T F g k /\ lrl_waiting M A Q Y T q I W c d)) /\
+  (lrl_knows M A Q Y q I N S W /\ (lrl_written M A Q Y T g O q I J Z k /\ lrl_dealt M A c d Z B))) $;
+def lrl_state (P L M A Q O Y T F X W: class) (.i .o .n .s .z .b: set): wff = $
+  E. i E. o E. n E. s E. z E. b (X = lra_st i o n s z b /\ lrl_whole P L M A Q O Y T F W i o n s z b) $;
+--| The row `C` of the loop holds: if from each later state, the same one or behind 1 step, all goes well, and a refusal does, so it does from here. The
+--| steps are a constant for the text times `W` and 1 more, and those `K` behind the loop. This says that the loop ends, not how fast
+def lrl_cost (Q: class): class = $ pMul (pow2 u40) (ms (pAdd Q (lrc_mostSteps Q))) $;
+def lrl_ok (P L R A Q M W K: class) (b: set): wff = $ blp_ok P L R lrc_next M (sxd_from1 (cgr_w A mz)) b (pAdd (pMul (lrl_cost Q) (ms W)) K) $;
+def lrl_goesOn (P L R A Q O Y T F X W K: class) (b: set) (.m .y .w: set): wff = $
+  A. m A. y A. w (((lrl_state P L m A Q O Y T F y w /\ paLT w W) /\ (y = X \/ lra_step X y)) -> lrl_ok P L R A Q m w K b) $;
+def lrl_onTop (M A Q C: class) (.p .n .g .k .f .x .y .s: set): wff = $
+  E. p E. n E. g E. k E. f E. x E. y E. s (lrc_field M A blf_reader_todo p /\ lrl_stack M (lrc_todos A Q) p (pr (lrl_todo C n g k f x y) s)) $;
+def lrl_row (P L R A Q O Y T F K C: class) (b: set) (.m .x .w: set): wff = $
+  A. m A. x A. w (((lrl_state P L m A Q O Y T F x w /\ lrl_onTop m A Q C) /\ (lrl_goesOn P L R A Q O Y T F x w K b /\ lrl_refuses P L R A Q K b)) ->
+    lrl_ok P L R A Q m w K b) $;
+--| All rows, so the loop: it ends where nothing waits, in blocks that the steps of the loop without memory give
+def lrl_rows (P L R A Q O Y T F K: class) (b: set) (.c: set): wff = $ A. c lrl_row P L R A Q O Y T F K c b $;
+def lrl_ended (P L M A Q O Y T F D Z: class) (.o .n .s .b .w: set): wff = $ E. o E. n E. s E. b E. w (
+  (lrl_state P L M A Q O Y T F (lra_st mz o n s Z b) w /\ lrc_field M A blf_reader_todo (lrc_todos A Q)) /\ lra_ends Z b (lra_start D)) $;
+theorem lrl_loop (P L R A Q O Y T F K D W: class) (b: set) {n m z: set} (hD: $ xSet D $) (hK: $ pNat K $):
+  $ (lrl_rows P L R A Q O Y T F K b /\ lrl_refuses P L R A Q K b) /\ (lrl_state P L n A Q O Y T F (lra_start D) W /\
+    A. m A. z (lrl_ended P L m A Q O Y T F D z -> lrl_ok P L R A Q m mz K b)) -> lrl_ok P L R A Q n W K b $;
+--| Behind the loop the records of the runtime, the start and the constants come in front of the blocks
+theorem lrl_program (P L M A Q O Y T F D Z: class) {e: set} (hD: $ xSet D $) (hZ: $ xSet Z $):
+  $ lrl_ended P L M A Q O Y T F D Z -> E. e (lt_forms D e /\ lpg_program Z e) $;

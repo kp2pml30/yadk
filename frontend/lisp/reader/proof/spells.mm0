@@ -1,0 +1,12 @@
+import "points.mm0";
+--| The octet `B` takes 4 steps in the tree, 2 bits each, the lowest first: from the word `W` to `V`
+def lrn_four (W B V: class) (.i .j .k .l: set): wff = $ E. i E. j E. k E. l (((lrt_digit i /\ lrt_digit j) /\ (lrt_digit k /\ lrt_digit l)) /\
+  (B = pAdd i (pMul u4 (pAdd j (pMul u4 (pAdd k (pMul u4 l))))) /\ V = pr (pr (pr (pr W i) j) k) l)) $;
+--| From the word `A` on, the steps to the word `W` are the characters `L`, the last first
+def lrn_spellEdge (A: class) (i y: set) (.w .b .v .l: set): wff = $ y = pr A lm_nil \/
+  E. w E. b E. v E. l ((lrn_four w b v /\ pr w l e. i) /\ y = pr v (lm_pair (lp_nat b) l)) $;
+def lrn_spellRule (A: class) (.i .y: set): class = $ relationClass i y (lrn_spellEdge A i y) $;
+def lrn_spells (A W L: class): wff = $ sx_ind (lrn_spellRule A) (pr W L) $;
+theorem lrn_spellsNone (a: set): $ lrn_spells a a lm_nil $;
+theorem lrn_spellsMore (A: class) (w b v l: set): $ lrn_four w b v /\ lrn_spells A w l -> lrn_spells A v (lm_pair (lp_nat b) l) $;
+theorem lrn_spellsOctets (a w l: set): $ lrn_spells a w l -> lrn_each l $;

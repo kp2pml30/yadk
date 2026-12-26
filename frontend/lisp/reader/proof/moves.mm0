@@ -1,0 +1,11 @@
+import "state.mm0";
+--| Runs of the machine to any state in which it ends: from the token `M` with `K` open to `N` with `J` open. The 1st looks at no octet,
+--| the 2nd at `C`, and the 3rd takes `C`
+def lrn_reaches (S: class) (y .s: set): wff = $ E. s (s = S /\ io_chain s lr_step y) $;
+def lrn_go (M K N J: class) (.r .y: set): wff = $ A. y A. r (lrn_reaches (lr_at3 r N J) y -> lrn_reaches (lr_at3 r M K) y) $;
+def lrn_goHeld (C M K N J: class) (.r .y: set): wff = $ A. y A. r (lrn_reaches (lr_at3 (lp_c C r) N J) y -> lrn_reaches (lr_at3 (lp_c C r) M K) y) $;
+def lrn_goPath (C M K N J: class) (.r .y: set): wff = $ A. y A. r (lrn_reaches (lr_at3 r N J) y -> lrn_reaches (lr_at3 (lp_c C r) M K) y) $;
+theorem lrn_goMore (M K N J O P: class) {r y: set}: $ lrn_go M K N J /\ lrn_go N J O P -> lrn_go M K O P $;
+theorem lrn_goHeldMore (C M K N J O P: class) {r y: set}: $ lrn_goHeld C M K N J /\ lrn_goHeld C N J O P -> lrn_goHeld C M K O P $;
+theorem lrn_goHeldPath (C M K N J O P: class) {r y: set}: $ lrn_goHeld C M K N J /\ lrn_goPath C N J O P -> lrn_goPath C M K O P $;
+theorem lrn_goPathMore (C M K N J O P: class) {r y: set}: $ lrn_goPath C M K N J /\ lrn_go N J O P -> lrn_goPath C M K O P $;

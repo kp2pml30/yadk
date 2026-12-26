@@ -1,0 +1,21 @@
+import "taken.mm0";
+import "scoped.mm0";
+--| 8. The state without the item on top, whose next name is `H`: the records `S` are the items `R` and weigh `V`, and with it all weighed `W`
+def lrl_behindWritten (M A Q Y T G E H S I O Z K: class) (.p .h .w .a .v .n .c .l .t: set): wff = $ E. p E. h E. w E. a E. v E. n E. c E. l E. t (
+  (lrc_field M A blf_reader_low l /\ (lrl_nested M (lrc_nodes A Q) (lrn_leafs Y T) (lrc_symbols A Q) G (lrc_out A Q) S I p h w a v n c /\
+    lrl_outer M G (pr mz S) (pr H p) h w a v n c l O t)) /\ lrl_finished M A G E Z l t K) $;
+def lrl_behind (P L M A Q O Y T F H V W S R J N U Z B: class) (.g .c .d .k: set): wff = $ E. g E. c E. d E. k (
+  ((((pNat V /\ pNat W) /\ pNat k) /\ lrl_base P L M A Q O Y T F g k) /\ lrl_means M (lrc_nodes A Q) (lrn_leafs Y T) (lrc_symbols A Q) S R V c d) /\
+  (lrl_knows M A Q Y S R N U W /\ (lrl_behindWritten M A Q Y T g O H S R J Z k /\ lrl_dealt M A c d Z B))) $;
+--| An item of the block at work, of the kind `C`, comes off, and another one comes on, if all weighs no more with it
+theorem lrl_itemOff (P L M A Q O Y T F Z B: class) (c p g k f x y s i j n u w: set) {h r a v: set} (hA: $ xSet A $):
+  $ lrl_rest P L M A Q O Y T F w (pr (lrl_todo c p g k f x y) s) i j n u Z B /\ (pNat c /\ paLT c (Tb1 (Tb1 u1))) -> E. h E. r E. a E. v ((i = pr h r /\ w = pAdd a v) /\
+    (lrl_does M (lrc_nodes A Q) (lrn_leafs Y T) (lrc_symbols A Q) c p g k f x y h a /\ lrl_behind P L M A Q O Y T F f v w s r j n u Z B)) $;
+theorem lrl_itemOn (P L M A Q O Y T F Z B: class) (c p g k f x y s j n u w h r a v z: set) (hA: $ xSet A $):
+  $ ((pNat c /\ paLT c (Tb1 (Tb1 u1))) /\ (z = pAdd a v /\ (pNat a /\ ~ paLT w z))) /\ (lrl_does M (lrc_nodes A Q) (lrn_leafs Y T) (lrc_symbols A Q) c p g k f x y h a /\
+    lrl_behind P L M A Q O Y T F f v w s r j n u Z B) -> lrl_rest P L M A Q O Y T F z (pr (lrl_todo c p g k f x y) s) (pr h r) j n u Z B $;
+--| The record `R` is written where the item lay, and the state has it
+theorem lrl_itemPut (D P L M m A Q O Y T F X R: class) (s u w: set) {i o n z v b: set} (hA: $ xSet A $) (hR: $ xSet R $):
+  $ ((blm_same D M m /\ (blm_less D (lrl_loose A Q) /\ blm_far D (blm_span (lrc_todos A Q) u))) /\
+    ((lrc_top m A (pAdd u u40) /\ ~ paLT (lrc_consts_at A Q) (pAdd u u40)) /\ (pNat u /\ lrl_holds m u R))) /\
+    ((X = lra_st i o n z v b /\ lrl_rest P L M A Q O Y T F w (pr R s) i o n z v b) /\ lrl_stack M (lrc_todos A Q) u s) -> lrl_state P L m A Q O Y T F X w $;

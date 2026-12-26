@@ -1,0 +1,24 @@
+import "../../../../backend/collector/proof/clear.mm0";
+import "holds.mm0";
+--| The fields that stay as they are in the second loop. What changes only octets that are far from them, a set `S`, keeps `lrc_ready`
+def lrc_fixed (A: class): class = $
+  blm_and (blm_span (pAdd A blf_reader_text) (pAdd A blf_reader_at)) (blm_and (blm_span (pAdd A blf_reader_symbols) (pAdd A blf_reader_symbol_count)) (
+  blm_and (blm_span (pAdd A blf_reader_todos) (pAdd A blf_reader_const)) (blm_and (blm_span (pAdd A blf_reader_consts) (pAdd A blf_reader_low)) (
+  blm_and (blm_span (pAdd A blf_reader_out_end) (pAdd A blf_reader_level)) (blm_and (blm_span (pAdd A blf_reader_primitives) (pAdd A blf_reader_classes)) (
+  blm_span (pAdd A blf_reader_rows) (pAdd A blf_reader_words))))))) $;
+--| What changes is within the arena, up to its end
+def lrc_inside (S M A Q: class) (.z: set): wff = $ A. z (lrc_ends M A Q z -> blm_less S (blm_span A z)) $;
+--| The octets that `lrc_consts` is about, besides the text. `W` is far from them, and `N` is `M` but for what is in `W`
+def lrc_state (A Q: class): class = $ blm_and (lrc_fixed A) (blm_and (blm_span (pAdd A blf_reader_const) (pAdd A blf_reader_consts)) (
+  blm_and (blm_span (pAdd A blf_reader_slots) (pAdd A blf_reader_blocks)) (
+  blm_and (blm_span (lrc_consts_at A Q) (lrc_out A Q)) (lrc_inSymbols A Q blf_symbol_slot blc_size_symbol)))) $;
+def lrc_still (W M N A Q: class): wff = $ blm_same W M N /\ (blm_far W (lrc_state A Q) /\ lrc_inside W M A Q) $;
+--| The same without the slots of the symbols
+def lrc_held (A Q: class): class = $ blm_and (lrc_fixed A) (blm_and (blm_span (pAdd A blf_reader_const) (pAdd A blf_reader_consts)) (
+  blm_and (blm_span (pAdd A blf_reader_slots) (pAdd A blf_reader_blocks)) (blm_span (lrc_consts_at A Q) (lrc_out A Q)))) $;
+theorem lrc_readyStays (W P L M N A Q K: class) (hA: $ xSet A $):
+  $ lrc_ready P L M A Q K /\ (blm_same W M N /\ blm_far W (lrc_fixed A)) -> lrc_ready P L N A Q K $;
+theorem lrc_hasStays (W P L M N A Q K Y T G S J: class) (hA: $ xSet A $) (hS: $ xSet S $) (hJ: $ xSet J $):
+  $ (lrc_ready P L M A Q K /\ lrc_still W M N A Q) /\ lrc_has M A Q Y T G S J -> lrc_has N A Q Y T G S J $;
+theorem lrc_constsStays (W P L M N A Q K Y T G S J: class) (hA: $ xSet A $) (hS: $ xSet S $) (hJ: $ xSet J $):
+  $ (lrc_ready P L M A Q K /\ lrc_still W M N A Q) /\ lrc_consts M A Q Y T G S J -> lrc_consts N A Q Y T G S J $;

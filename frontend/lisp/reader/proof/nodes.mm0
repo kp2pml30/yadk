@@ -1,0 +1,46 @@
+import "tree.mm0";
+--| The node `I` of the nodes at `B` has 32 octets: its kind, its value, the next node, its place
+def lrn_at (B I: class): class = $ pAdd B (pMul u20 I) $;
+def lrn_slot (M B I J X: class): wff = $ mem_raw_loadRel M (pAdd (lrn_at B I) (pMul u8 J)) u8 X $;
+--| A complete node `X`, all of whose nodes lie below `E`, is the datum `D`; from the pointer `P` on lie the nodes of the list `D`, all from `S`
+--| on and below `E`, where the last one is what stands behind the dot for `W` 4
+def lrn_node (X E D: class): class = $ pr mz (pr X (pr E D)) $;
+def lrn_row (W P S E D: class): class = $ pr u1 (pr W (pr P (pr S (pr E D)))) $;
+def lrn_listed (W: class): wff = $ W = Tb1 u1 \/ W = u4 $;
+--| There is a datum before the dot
+def lrn_some (A: class) (.x .a: set): wff = $ E. x E. a A = lm_pair x a $;
+def lrn_listing (W D: class): wff = $ lrn_listed W /\ (W = u4 -> lrn_some D) $;
+--| `Q` has the symbols, numbers and strings: `<kind, <value, <place, datum>>>`. Lists have the kinds 3 and 4, octets 5
+def lrn_nodeEdge (M B Q: class) (i y: set) (.x .e .d .k .v .q .w .p .s .c: set): wff = $
+  E. x E. e E. d E. k E. v E. q (((pr k (pr v (pr q d)) e. Q /\ ((pNat x /\ pNat e) /\ paLT x e)) /\
+    (lrn_slot M B x mz k /\ (lrn_slot M B x u1 v /\ lrn_slot M B x (Tb1 u1) q))) /\ y = lrn_node x e d) \/
+  (E. x E. e E. d E. w E. p E. s (((lrn_listing w d /\ (pNat x /\ paLT x s)) /\
+    ((lrn_slot M B x mz w /\ lrn_slot M B x u1 p) /\ lrn_row w p s e d e. i)) /\ y = lrn_node x e d) \/
+  E. x E. e E. d E. p E. s E. c (((lp_octets d c /\ (pNat x /\ paLT x s)) /\
+    ((lrn_slot M B x mz (Tb1 u2) /\ lrn_slot M B x u1 p) /\ lrn_row (Tb1 u1) p s e d e. i)) /\ y = lrn_node x e (lp_bytes c))) $;
+def lrn_rowEdge (M B: class) (i y: set) (.w .s .e .p .r .a .b .c .d: set): wff = $
+  E. s E. e (((pNat s /\ pNat e) /\ ~ paLT e s) /\ y = lrn_row (Tb1 u1) mz s e lm_nil) \/
+  (E. w E. s E. e E. p E. r E. a E. b E. c E. d (((p = lrn_at B a /\ (pNat s /\ ~ paLT a s)) /\
+    (lrn_slot M B a u2 r /\ (lrn_node a b c e. i /\ lrn_row w r b e d e. i))) /\ y = lrn_row w p s e (lm_pair c d)) \/
+  E. s E. e E. p E. a E. b E. d (((p = lrn_at B a /\ (pNat s /\ ~ paLT a s)) /\ ((pNat e /\ ~ paLT e b) /\
+    (lrn_slot M B a u2 mz /\ lrn_node a b d e. i))) /\ y = lrn_row u4 p s e d)) $;
+def lrn_rule (M B Q: class) (.i .y: set): class = $ relationClass i y (lrn_nodeEdge M B Q i y \/ lrn_rowEdge M B i y) $;
+def lrn_is (M B Q X E D: class): wff = $ sx_ind (lrn_rule M B Q) (lrn_node X E D) $;
+def lrn_list (M B Q W P S E D: class): wff = $ sx_ind (lrn_rule M B Q) (lrn_row W P S E D) $;
+--| A node and a list from their parts
+theorem lrn_leaf (M B Q: class) (x e d k v q: set): $ (pr k (pr v (pr q d)) e. Q /\ ((pNat x /\ pNat e) /\ paLT x e)) /\
+  (lrn_slot M B x mz k /\ (lrn_slot M B x u1 v /\ lrn_slot M B x (Tb1 u1) q)) -> lrn_is M B Q x e d $;
+theorem lrn_listNode (M B Q: class) (x e d w p s: set): $ ((lrn_listing w d /\ (pNat x /\ paLT x s)) /\ (lrn_slot M B x mz w /\ lrn_slot M B x u1 p)) /\
+  lrn_list M B Q w p s e d -> lrn_is M B Q x e d $;
+theorem lrn_octetsNode (M B Q: class) (x e d c p s: set): $ ((lp_octets d c /\ (pNat x /\ paLT x s)) /\
+  (lrn_slot M B x mz (Tb1 u2) /\ lrn_slot M B x u1 p)) /\ lrn_list M B Q (Tb1 u1) p s e d -> lrn_is M B Q x e (lp_bytes c) $;
+theorem lrn_none (M B Q: class) (s e: set): $ (pNat s /\ pNat e) /\ ~ paLT e s -> lrn_list M B Q (Tb1 u1) mz s e lm_nil $;
+theorem lrn_more (M B Q: class) (w s e p r a b c d: set): $ ((p = lrn_at B a /\ (pNat s /\ ~ paLT a s)) /\ lrn_slot M B a u2 r) /\
+  (lrn_is M B Q a b c /\ lrn_list M B Q w r b e d) -> lrn_list M B Q w p s e (lm_pair c d) $;
+theorem lrn_last (M B Q: class) (s e p a b d: set): $ ((p = lrn_at B a /\ (pNat s /\ ~ paLT a s)) /\ ((pNat e /\ ~ paLT e b) /\ lrn_slot M B a u2 mz)) /\
+  lrn_is M B Q a b d -> lrn_list M B Q u4 p s e d $;
+--| The nodes from `L` on and below `H` are in `N` as in `M`, but for what is next to the node `Z`
+def lrn_field (J: class): wff = $ pNat J /\ paLT J u4 $;
+def lrn_kept (M N B L H Z: class) (.i .j .x: set): wff = $ A. i A. j A. x (
+  (((pNat i /\ ~ paLT i L) /\ paLT i H) /\ lrn_field j) /\ lrn_slot M B i j x -> (i = Z /\ j = u2) \/ lrn_slot N B i j x) $;
+def lrn_less (Q R: class) (.z: set): wff = $ A. z (z ec. Q -> z ec. R) $;

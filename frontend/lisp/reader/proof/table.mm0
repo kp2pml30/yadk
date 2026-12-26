@@ -1,0 +1,8 @@
+import "token.mm0";
+import "../../../../logic/nat/peano/ops/addend.mm0";
+--| The word `V` of the number `N` by the sign `S` of the arena
+def lrn_worth (S N V: class): wff = $ S = mz /\ lrn_wordOf sxt_plus N V \/ S = u1 /\ lrn_wordOf sxt_minus N V $;
+--| An octet that only changes the token, for one that is no dot, leaves what is open as it is
+theorem lrn_stateStays (M N B Y Z T P R G J S W X A Q H I C V U: class) (o l e k: set): $
+  ((lrn_state M B Y T P R G J S W o l e X k /\ ~ R = Tb1 u1) /\ (lrn_token T A Q H I C V U /\ ~ Q = Tb1 u1)) /\
+  ((lrn_kept M N B mz e e /\ lrn_less Y Z) /\ (lrt_once Z /\ lrt_sole Z)) -> lrn_state N B Z T A Q H I C V o l e U k $;

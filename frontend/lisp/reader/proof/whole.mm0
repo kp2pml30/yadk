@@ -1,0 +1,10 @@
+import "octets.mm0";
+import "ledger.mm0";
+--| A datum that came into a list, which is no ': the row 0 is next, for the octet at `P`
+theorem lrn_comesReady (T P M B Y G J S W: class) (o x e: set): $
+  (lrn_comes T P M B (lrn_leafs Y T) o x e /\ ~ lrn_slot M B o mz u8) /\ lrn_owns Y -> lrn_ready T P M B Y mz G J S W o (lrn_at B x) e $;
+--| The whole text `I`, with its LF: the list that is left is the datum that `push/read` gives for `I`
+theorem lrn_whole (I D P M B Q: class) (o l e: set) {v c: set}: $
+  ((lrn_waits (io_cat (sxd_bytes I) (bytes_one sxt_lf)) P M B Q o l e /\ ((pNat B /\ ~ B = mz) /\ (lrn_slot M B o mz (Tb0 (Tb1 u1)) /\ lrn_slot M B o u2 mz))) /\
+    (pNat P /\ ~ E. c pr P c e. io_cat (sxd_bytes I) (bytes_one sxt_lf))) /\ (sx_isList abs_byte I /\ lps_read I = sx_Some D) ->
+  E. v lrn_reads (sxd_bytes I) M B Q o e v (lpd_datum D) $;

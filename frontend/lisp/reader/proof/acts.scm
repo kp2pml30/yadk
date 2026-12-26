@@ -7,7 +7,7 @@
 		(prefix (only (frontend lisp push orders) F) frontend/lisp/push/orders:)
 		(prefix (only (frontend lisp push params) F) frontend/lisp/push/params:)
 		(prefix (only (frontend lisp push lambdas) F) frontend/lisp/push/lambdas:))
-	(export F plug-rule which-rule at-rule lams-rule ends-rule)
+	(export F plug-rule which-rule at-rule lams-rule ends-rule count-rule)
 	(begin
 		(define (rule body) (str "relationClass i y (" body ")"))
 		(define F (unit "frontend/lisp/reader/proof/acts"))
@@ -61,8 +61,16 @@
 		(def F lra_at ((S X I J class)) wff #"sx_ind lra_atRule (pr (pr S X) (pr I J))")
 		(def F lra_lam ((A C Q R T D class) (dummy p set)) wff #"E. p (A = lt_l3 lt_lambda p D /\ (lt_params p Q T /\ lpg_takes Q C R))")
 		(def F lra_data ((V class) (dummy m set)) wff #"A. m lpr_value m V V")
+		(def F lra_few ((X class)) wff #"pNat X /\ ~ paLT (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))))) X")
+		(def F lra_many ((X class)) wff #"pNat X /\ paLT X u8000000")
+		(def F lra_below ((R class) (dummy i m w set)) wff #"E. m (lra_many m /\ A. i A. w (pr i w e. R -> paLT i m))")
+		(def F lra_takes ((C class) (dummy n r set)) wff #"E. r E. n (C = ll_count r n /\ ((r = mz \/ r = u1) /\ lra_many n))")
+		(define count-rule #"y = pr mz mz \/ E. w E. x E. k (pr w k e. i /\ y = pr (pr w x) (ms k))")
+		(def F lra_countRule ((dummy i y w x k set)) class
+			(rule count-rule))
+		(def F lra_counts ((W K class)) wff #"sx_ind lra_countRule (pr W K)")
 		(def F lra_op ((N S D G F I J class) (dummy i j v n c q r t e set)) wff
-			(flat #"E. i E. j ((lt_free D /\ D e. N) /\ (lra_at S D i j /\ (F = ll_var G i j /\ J = I))) \/
+			(flat #"E. i E. j (((lt_free D /\ D e. N) /\ (lra_few i /\ lra_many j)) /\ (lra_at S D i j /\ (F = ll_var G i j /\ J = I))) \/
 			E. v (((lt_free D /\ ~ D e. N) /\ pr D v e. lt_globals) /\ (lra_data v /\ (F = ll_const v /\ J = I))) \/
 			E. v (D = lp_two lt_quote v /\ (lra_data v /\ (F = ll_const v /\ J = I))) \/
 			E. n E. c E. q E. r E. t E. e (lra_lam D c q r t e /\ (F = ll_closure c n G /\ J = pr (lra_body n c q r t e) I))"))
@@ -86,23 +94,29 @@
 		(def F lra_two2 ((G K class)) class #"yb_set (yb_set mz u1 G) u2 K")
 		(def F lra_frame ((O F N P class)) class #"lra_let F (ll_frame N P) O")
 		(def F lra_doing ((T G K F I O N S Z B Y class) (dummy n p x j a w c r v u i set)) wff
-			(flat #"E. n E. p (lra_plug O (yb_let F (ll_frame n (lra_two2 G K)) (yb_let (ms F) (ll_const lm_nil) (ll_return F (ms F)))) p /\
-			Y = lra_st (pr (lra_rest n (lpg_rest (Tb1 u1)) (lra_do T u1 u2 (Tb1 u1))) I) p N S Z B) \/
-			E. a E. x E. j E. p ((T = lra_ex a /\ lra_op N S a G x I j) /\ (lra_plug O (yb_let F x (ll_return K F)) p /\ Y = lra_st j p N S Z B)) \/
-			E. i E. j E. p ((T = lra_fm lm_nil /\ (lt_main e. N /\ lra_at S lt_main i j)) /\
+			(flat #"E. a E. x E. j E. p ((T = lra_ex a /\ lra_op N S a G x I j) /\ (lra_plug O (yb_let F x (ll_return K F)) p /\ Y = lra_st j p N S Z B)) \/
+			E. i E. j E. p (((T = lra_fm lm_nil /\ (lra_few i /\ lra_many j)) /\ (lt_main e. N /\ lra_at S lt_main i j)) /\
 			(lra_plug O (yb_let F (ll_var G i j) (ll_return K F)) p /\ Y = lra_st I p N S Z B)) \/
 			E. a E. c (T = lra_ex (lm_pair a c) /\ Y = lra_st (pr (lra_args (lm_pair a c) G K F mz) I) O N S Z B) \/
 			E. a E. w E. x E. j (lra_with N T a G K (ms F) F w /\ (lra_op N S a G x I j /\ Y = lra_st (pr w j) (lra_let F x O) N S Z B)) \/
 			E. a E. w E. n (lra_with N T a u1 u2 (Tb1 u1) mz w /\
 			Y = lra_st (pr (lra_do (lra_ex a) G F (ms F)) (pr (lra_rest n (lpg_rest (Tb1 u1)) w) I)) (lra_frame O F n (lra_two2 G K)) N S Z B) \/
-			E. a E. r E. v E. u E. j ((lra_groups N T a v u /\ lra_lams a mz r v (pr (lra_do u F K (ms F)) (pr (lra_leave N S) I)) j) /\
+			E. a E. r E. v E. u E. j (((lra_groups N T a v u /\ lra_below r) /\ lra_lams a mz r v (pr (lra_do u F K (ms F)) (pr (lra_leave N S) I)) j) /\
 			Y = lra_st j (lra_let F (ll_rec r G) O) (lt_both N v) (lra_group r a N v S) Z B)"))
+		(def F lra_cutting ((T G K F I O N S Z B Y class) (dummy n p set)) wff
+			(flat #"E. n E. p (lra_plug O (yb_let F (ll_frame n (lra_two2 G K)) (yb_let (ms F) (ll_const lm_nil) (ll_return F (ms F)))) p /\
+			Y = lra_st (pr (lra_rest n (lpg_rest (Tb1 u1)) (lra_do T u1 u2 (Tb1 u1))) I) p N S Z B)"))
+		(def F lra_rowCut ((X I O N S Z B Y class) (dummy t g k f set)) wff
+			#"E. t E. g E. k E. f (X = lra_do t g k f /\ lra_cutting t g k f I O N S Z B Y)")
 		(def F lra_rowDo ((X I O N S Z B Y class) (dummy t g k f set)) wff
-			#"E. t E. g E. k E. f (X = lra_do t g k f /\ lra_doing t g k f I O N S Z B Y)")
+			#"E. t E. g E. k E. f (X = lra_do t g k f /\ (lra_doing t g k f I O N S Z B Y /\ ~ paLT u40 f))")
+		(def F lra_values ((W class) (dummy k set)) wff #"E. k (lra_counts W k /\ lra_few k)")
+		(def F lra_passes ((W class) (dummy k set)) wff #"E. k (lra_counts W (ms k) /\ lra_few k)")
 		(def F lra_calling ((L G K F W I O N S Z B Y class) (dummy h r p a d x j n q set)) wff
-			(flat #"E. h E. r E. p ((L = lm_nil /\ lpg_order W mz (pr h r)) /\ (lra_plug O (ll_apply h r K) p /\ Y = lra_st I p N S Z B)) \/
-			E. a E. d E. x E. j ((L = lm_pair a d /\ lra_op N S a G x I j) /\ Y = lra_st (pr (lra_args d G K (ms F) (pr W F)) j) (lra_let F x O) N S Z B) \/
-			E. a E. d E. n E. p E. q E. r ((L = lm_pair a d /\ lpg_saves G K W p q r) /\
+			(flat #"E. h E. r E. p (((L = lm_nil /\ lra_passes W) /\ lpg_order W mz (pr h r)) /\ (lra_plug O (ll_apply h r K) p /\ Y = lra_st I p N S Z B)) \/
+			E. a E. d E. x E. j (((L = lm_pair a d /\ lra_values W) /\ lra_op N S a G x I j) /\
+			Y = lra_st (pr (lra_args d G K (ms F) (pr W F)) j) (lra_let F x O) N S Z B) \/
+			E. a E. d E. n E. p E. q E. r (((L = lm_pair a d /\ lra_few q) /\ lpg_saves G K W p q r) /\
 			Y = lra_st (pr (lra_do (lra_ex a) G F (ms F)) (pr (lra_rest n (lpg_rest q) (lra_args d u1 u2 q (pr r mz))) I)) (lra_frame O F n p) N S Z B)"))
 		(def F lra_rowArgs ((X I O N S Z B Y class) (dummy l g k f w set)) wff
 			#"E. l E. g E. k E. f E. w (X = lra_args l g k f w /\ lra_calling l g k f w I O N S Z B Y)")
@@ -114,14 +128,14 @@
 		(def F lra_read ((C Q D N S class)) class #"pr (pr C Q) (pr D (pr N S))")
 		(def F lra_rowBlock ((X I O N S Z B Y class) (dummy n t w c q r d m b p j x set)) wff
 			(flat #"E. n E. t E. w (X = lra_rest n t w /\ Y = lra_st (pr w (pr (lra_end n t O) I)) mz N S Z B) \/
-			E. n E. c E. q E. r E. t E. d ((X = lra_body n c q r t d /\ (lpg_takes q c r /\ ~ E. x pr n x e. B)) /\
+			E. n E. c E. q E. r E. t E. d (((X = lra_body n c q r t d /\ lra_takes c) /\ (lpg_takes q c r /\ ~ E. x pr n x e. B)) /\
 			Y = lra_st (pr (lra_do (lra_ex d) mz u1 u2) (pr (lra_leave N S) (pr (lra_end n lpd_body O) I))) mz (lt_both N t) (lpr_args r S) Z
 			(yb_set B n (lra_read c q d (lt_both N t) S))) \/
 			E. m E. t (X = lra_leave m t /\ Y = lra_st I O m t Z B) \/
 			E. b E. t E. p E. j ((X = lra_end b t p /\ O = lra_got j) /\ ((pNat b /\ ~ E. x pr b x e. Z) /\ Y = lra_st I p N S (yb_set Z b (pr t j)) B))"))
 		(def F lra_step ((X Y class) (dummy w i o n s z b set)) wff
 			(flat #"E. w E. i E. o E. n E. s E. z E. b (X = lra_st (pr w i) o n s z b /\
-			(lra_rowDo w i o n s z b Y \/ lra_rowArgs w i o n s z b Y \/ lra_rowValue w i o n s z b Y \/ lra_rowBlock w i o n s z b Y))"))
+			(lra_rowCut w i o n s z b Y \/ lra_rowDo w i o n s z b Y \/ lra_rowArgs w i o n s z b Y \/ lra_rowValue w i o n s z b Y \/ lra_rowBlock w i o n s z b Y))"))
 		(define ends-rule
 			(flat #"
 			E. o E. n E. s y = lra_st mz o n s Z B \/ E. x E. z ((z e. i /\ lra_step x z) /\ y = x)"))

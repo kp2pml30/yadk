@@ -1,0 +1,287 @@
+# What the next item is for its row
+(define-library (frontend lisp reader proof taken)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(frontend sx text terms)
+		(prefix (only (frontend lisp reader proof tops) F) frontend/lisp/reader/proof/tops:)
+		(prefix (only (frontend lisp reader proof headcall) F) frontend/lisp/reader/proof/headcall:)
+		(prefix (only (frontend lisp reader proof nextway) F) frontend/lisp/reader/proof/nextway:)
+		(prefix (only (frontend lisp reader proof items) F) frontend/lisp/reader/proof/items:)
+		(only (frontend sx source tac) the meet at-of clashed)
+		(only (frontend lisp push over) over-classes)
+		(only (frontend lisp push ops) use-all)
+		(only (frontend lisp source machine) flat)
+		(only (frontend lisp source fine) add-theorem)
+		(only (frontend lisp reader proof frees) joined)
+		(only (model amd64 mem sem) bkM-nat bkM-add)
+		(only (frontend sx baseline proof blocks) number-text)
+		(only (backend object proof tac) named)
+		(only (backend object proof simtac) congr)
+		(only (backend baseline proof common) offset field)
+		(only (backend baseline proof ways) needs way-steps)
+		(only (backend baseline proof walk) le bits-of)
+		(only (frontend lisp reader proof arena) by-parts)
+		(only (frontend lisp reader proof bindcall) walked-in upto)
+		(only (frontend lisp reader proof nextway) item-ways)
+		(only (frontend sx source tac) tset))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/reader/proof/taken"))
+		(import-unit F frontend/lisp/reader/proof/tops:F)
+		(import-unit F frontend/lisp/reader/proof/headcall:F)
+		(import-unit F frontend/lisp/reader/proof/nextway:F)
+		(import-unit F frontend/lisp/reader/proof/items:F)
+		(def F lrl_atItem ((P L M A Q O Y T F X W U R class) (dummy s i o n z v b set)) wff #"E. s E. i E. o E. n E. z E. v E. b ( (X = lra_st i o n z v b /\ lrl_rest P L M A Q O Y T F W (pr R s) i o n z v b) /\ (((lrc_top M A U /\ pNat U) /\ ~ paLT (lrc_consts_at A Q) (pAdd U u40)) /\ (lrl_holds M U R /\ lrl_stack M (lrc_todos A Q) U s)))")
+		(def F lrl_taken ((P L M A Q O Y T F X W C class) (dummy u n g k f x y set)) wff #"E. u E. n E. g E. k E. f E. x E. y lrl_atItem P L M A Q O Y T F X W u (lrl_todo C n g k f x y)")
+		(def F lrl_own ((Q class)) class #"pMul u100000000 (ms (pAdd Q (lrc_mostSteps Q)))")
+		(def F lrl_left ((Q W K class)) class #"pAdd (pMul (lrl_cost Q) W) K")
+
+
+		# -- The record on top of what waits is of the kind C
+		(define str string-append)
+		(define same '(La1i mEqId))
+		(theorem F lrlTopOne ((M A X Y class)) "lrc_field M A blf_reader_todo X -> lrc_field M A blf_reader_todo Y -> X = Y" 'abp_loadUniq)
+		(theorem F lrlWordOne ((M P X Y class)) "blv_word M P mz X -> blv_word M P mz Y -> X = Y" 'abp_loadUniq)
+		(theorem F lrlKindWordC ((M P Q X Y class)) #"P = Q /\ X = Y -> (blv_word M P mz X <-> blv_word M Q mz Y)" (proof (by congr)))
+		(define rest-set '(xSetP xSetS (xSetP xSetS (xSetP xSetS (xSetP xSetS (xSetP xSetS xSetS))))))
+		(theorem F lrlKindOne ((c n g k f x y w o h l i a b set)) "lrl_todo c n g k f x y = lrl_todo w o h l i a b -> c = w" (fst `(xInjD xSetS ,rest-set xSetS ,rest-set Lid)))
+		(theorem F lrlHoldsKind ((M P class) (c n g k f x y set)) "lrl_holds M P (lrl_todo c n g k f x y) -> blv_word M P mz c"
+			(open 'Lid (list '(w1 n1 g1 k1 f1 x1 y1) `(mpbird (Lsyl lrlKindWordC (iand ,same (Lsyl lrlKindOne ,(fst 'anr)))) ,(fst (fst (fst (snd 'anr))))))))
+		(theorem F lrlNoTopLia ((B U P R class)) #"((pNat B /\ pNat U) /\ ~ paLT U B) /\ (P = B /\ (P = R /\ R = pAdd U u40)) -> paLT mz mz" (proof (by lia :cert ((2 -1) (1 -1) (0 1) (3 1)))))
+		(theorem F lrlTopsLia ((U V P R class)) #"(pNat U /\ pNat V) /\ (P = pAdd U u40 /\ (P = R /\ R = pAdd V u40)) -> V = U" (proof (by lia :cert ((0 1) (2 -1) (1 -1)))))
+		(define todo-set `(xSetP xSetS ,rest-set))
+		(def F local lrlTopIs ((P R C class) (dummy u n g k f x y s set)) wff #"E. u E. n E. g E. k E. f E. x E. y E. s ((P = pAdd u u40 /\ pNat u) /\ R = pr (lrl_todo C n g k f x y) s)")
+		(theorem F lrlTodoKindC ((C W N G K F X Y class)) "C = W -> lrl_todo C N G K F X Y = lrl_todo W N G K F X Y" (proof (by congr)))
+		(theorem F lrlKindIsC ((C W class) (n g k f x y s r set)) #"C = W /\ r = lrl_todo W n g k f x y -> pr r s = pr (lrl_todo C n g k f x y) s"
+			`(mEqTrd (Lsyl lrlPairC anr) (Lsyl lrlPairC ,(sym '(Lsyl lrlTodoKindC anl)))))
+		(theorem F lrlTopRecord ((M A Q class) (p q c set))
+			#"(lrc_field M A blf_reader_todo p /\ lrl_stack M (lrc_todos A Q) p q) /\ lrl_onTop M A Q c -> lrlTopIs p q c"
+			(open 'anr (list '(p1 n1 g1 k1 f1 x1 y1 s1) (open `(Lsyl (lrlStackPoppedAt xSetS ,todo-set xSetS) ,(snd 'anr)) (list '(q1)
+				(let* ((given (fst (up 2))) (top (down 'anr)) (one `(Lmpd ,(fst top) (Lsyl lrlTopOne ,(fst given)))) (at (fst 'anr)) (nat-q (fst (fst (snd 'anr)))) (held (snd (fst (snd 'anr)))) (from `(Lsyl lrl_stackFrom ,(snd (snd 'anr)))))
+					(open `(Lsyl lrlStackOut ,(snd given))
+						(list '() `(sylc absurd (La1i (ax_mp ,(bkM-nat 0) ordIrrefl)) (Lsyl lrlNoTopLia (iand (iand (iand ,(fst 'anr) ,(down nat-q)) ,(down (snd from))) (iand ,(fst (snd 'anr)) (iand ,(down one) ,(down at)))))))
+						(list '(q2 r2 s2) (open (snd (fst (snd 'anr))) (list '(w3 n3 g3 k3 f3 x3 y3)
+							(let* ((new (down 'anr)) (q-is `(Lsyl lrlTopsLia (iand (iand ,(fst (fst (snd new))) ,(downs 2 nat-q)) (iand ,(fst (fst new)) (iand ,(downs 2 one) ,(downs 2 at)))))))
+								(ex '(q2 n3 g3 k3 f3 x3 y3 s2) `(iand (iand ,(fst (fst new)) ,(fst (fst (snd new)))) ,(tr (snd (fst new)) `(Lsyl lrlKindIsC (iand
+									(Lmpd ,(fst (fst (fst (snd 'anr)))) (Lsyl lrlWordOne (mpbid (Lsyl lrlKindWordC (iand ,q-is ,same)) (Lsyl lrlHoldsKind ,(downs 2 held))))) ,(fst 'anr)))))))))))))))))
+
+		# -- The state with that record on top
+		(def F local lrlHeldAt ((P L M A Q O Y T F X W U R S I J N Z V B class)) wff
+			(flat #"(X = lra_st I J N Z V B /\ lrl_rest P L M A Q O Y T F W (pr R S) I J N Z V B) /\
+				(((lrc_top M A (pAdd U u40) /\ pNat U) /\ ~ paLT (lrc_consts_at A Q) (pAdd U u40)) /\ lrl_stack M (lrc_todos A Q) (pAdd U u40) (pr R S))"))
+		(def F local lrlHeld ((P L M A Q O Y T F X W U R class) (dummy s i o n z v b set)) wff "E. s E. i E. o E. n E. z E. v E. b lrlHeldAt P L M A Q O Y T F X W U R s i o n z v b")
+		(def F local lrlHeldKind ((P L M A Q O Y T F X W C class) (dummy u n g k f x y set)) wff "E. u E. n E. g E. k E. f E. x E. y lrlHeld P L M A Q O Y T F X W u (lrl_todo C n g k f x y)")
+		(theorem F lrlLtAsC ((O P Q class)) "P = Q -> (paLT O P <-> paLT O Q)" (proof (by congr)))
+		(theorem F lrlRestAsC ((P L M A Q O Y T F W S I J N U Z B R class)) "S = R -> (lrl_rest P L M A Q O Y T F W S I J N U Z B <-> lrl_rest P L M A Q O Y T F W R I J N U Z B)"
+			(proof (by congr (same lrlMeansAsC))))
+		(define loop "P L M A Q O Y T F ")
+		(theorem F lrlWholeRest ((P L M A Q O Y T F class) (w i j n u z b q set) (bound g c d k set)) (flat (str #"((pNat w /\ pNat k) /\ (lrl_base " loop #"g k /\ lrl_waiting M A Q Y T q i w c d)) /\ (lrl_knows M A Q Y q i n u w /\
+				(lrl_written M A Q Y T g O q i j z k /\ lrl_dealt M A c d z b)) -> lrl_rest " loop "w q i j n u z b"))
+			(ex '(g c d k) `(iand (iand ,(fst 'anl) (iand ,(fst (snd 'anl)) (Lsyl lrlWaitingMeans ,(snd (snd 'anl))))) anr)))
+		(theorem F lrlStateHeld ((P L M A Q O Y T F X class) (w c set)) (str "lrl_state " loop #"X w /\ lrl_onTop M A Q c -> lrlHeldKind " loop "X w c")
+			(open 'anl (list '(i1 o1 n1 s1 z1 b1) (open (snd 'anr) (list '(g2 q2 c2 d2 k2) (open (fst (snd (snd (fst 'anr)))) (list '(p3)
+				(open `(Lsyl lrlTopRecord (iand (iand ,(fst (fst 'anr)) ,(snd 'anr)) ,(snd (up 3)))) (list '(u4 n4 g4 k4 f4 x4 y4 s4)
+					(let* ((q-is (snd 'anr)) (p-is (fst (fst 'anr))) (waits (down 'anr)))
+						(ex '(u4 n4 g4 k4 f4 x4 y4) (ex '(s4 i1 o1 n1 s1 z1 b1) `(iand (iand ,(downs 3 (fst 'anr)) (mpbid (Lsyl lrlRestAsC ,q-is) (Lsyl (!! lrlWholeRest g2 c2 d2 k2) ,(downs 2 'anr))))
+							(iand (iand (iand (mpbid (Lsyl lrlFieldC ,p-is) ,(fst (fst waits))) ,(snd (fst 'anr))) (mpbid (noteqd (Lsyl lrlLtAsC ,p-is)) ,(snd (fst waits))))
+								(mpbid (Lsyl lrlStackAsC (iand ,p-is ,q-is)) ,(snd waits))))))))))))))))
+
+		# -- The words of an item
+		(define (n k) `(La1i ,(bkM-nat k)))
+		(define (n k) `(La1i ,(bkM-nat k)))
+
+		# -- Places in the arena
+		(define size (offset "blc_size_reader"))
+		(theorem F lrlAtUp ((B O X class)) #"(pNat B /\ pNat X) /\ O = pAdd B (pMul u20 X) -> pNat O /\ ~ paLT O B" (proof (by lia :cert (#false ((0 -1))))))
+		(theorem F lrlPastArena ((A O class)) #"(pNat A /\ pNat O) /\ ~ paLT O (pAdd A blc_size_reader) -> ~ paLT O A" (proof (by lia :cert ((0 1)))))
+		(theorem F lrlPastNone ((A O class)) #"(pNat A /\ pNat O) /\ ~ paLT O (pAdd A blc_size_reader) -> ~ O = mz" (proof (by lia :cert (gt ((0 1))))))
+		(define ready-nats '(Lsyl lrc_readyNats anl))
+		(define (up-of part) `(Lsyl ,(string->symbol (str "lrc_up_" part)) (iand ,ready-nats (La1i (iani ,(bkM-nat size) ,(le size size))))))
+		(define at-size `(sylc pAddNat ,(fst ready-nats) ,(n size)))
+		(theorem F lrlNodeRoomAt ((P L M A Q K O class)) #"lrc_ready P L M A Q K /\ lrl_placed (lrc_nodes A Q) (lrc_symbols A Q) O -> (pNat O /\ ~ paLT O (pAdd A blc_size_reader)) /\ blm_area M O u20"
+			(open 'anr (list '(x1)
+				(let* ((ready (down 'anl)) (nats `(Lsyl lrc_readyNats ,ready)) (part (λ (p) `(Lsyl ,(string->symbol (str "lrc_nat_" p)) ,nats)))
+						(is `(Lsyl lrlAtUp (iand (iand ,(part "nodes") ,(snd (fst 'anr))) ,(fst (fst 'anr))))) (nat (fst is))
+						(past `(Lsyl lrcPartsUpTo (iand (iand (iand ,(down at-size) ,(part "nodes")) ,nat) (iand ,(down (up-of "nodes")) ,(snd is))))))
+					`(iand (iand ,nat ,past) (Lsyl lrc_areaOf (iand ,ready (iand (iand ,nat ,(n 32)) (iand (Lsyl lrlPastArena (iand (iand ,(fst nats) ,nat) ,past))
+						(Lsyl lrcPartsUpTo (iand (iand (iand (sylc pAddNat ,nat ,(n 32)) ,(part "symbols")) ,(part "out")) (iand ,(snd 'anr) (Lsyl lrc_symbols_to_out ,nats)))))))))))))
+		(theorem F lrl_itemRoom ((P L M A Q K U class)) #"lrc_ready P L M A Q K /\ (pNat U /\ (~ paLT U (lrc_todos A Q) /\ ~ paLT (lrc_consts_at A Q) (pAdd U u40))) -> ~ paLT U (pAdd A blc_size_reader) /\ blm_area M U u40"
+			(let* ((nats ready-nats) (part (λ (p) `(Lsyl ,(string->symbol (str "lrc_nat_" p)) ,nats))) (nat (fst 'anr))
+					(past `(Lsyl lrcPartsUpTo (iand (iand (iand ,at-size ,(part "todos")) ,nat) (iand ,(up-of "todos") ,(fst (snd 'anr)))))))
+				`(iand ,past (Lsyl lrc_areaOf (iand anl (iand (iand ,nat ,(n 64)) (iand (Lsyl lrlPastArena (iand (iand ,(fst nats) ,nat) ,past))
+					(Lsyl lrcPartsUpTo (iand (iand (iand (sylc pAddNat ,nat ,(n 64)) ,(part "consts_at")) ,(part "out")) (iand ,(snd (snd 'anr)) (Lsyl lrc_consts_at_to_out ,nats)))))))))))
+		(theorem F lrlRowLia ((A I class)) (flat #"pNat A /\ (pNat I /\ paLT I (Tb1 (Tb1 (Tb1 u1)))) -> (pNat (pAdd (pAdd A blf_reader_rows) (pMul u8 I)) /\ ~ paLT (pAdd (pAdd A blf_reader_rows) (pMul u8 I)) (pAdd A blf_reader_rows)) /\
+				(~ paLT (pAdd (pAdd A blf_reader_rows) (pMul u8 I)) A /\ ~ paLT (pAdd A blc_size_reader) (pAdd (pAdd (pAdd A blf_reader_rows) (pMul u8 I)) u8))") (proof (by lia :cert (#false (#false ((0 8)))))))
+		(theorem F lrlRowRoom ((P L M A Q K I class)) #"lrc_ready P L M A Q K /\ (pNat I /\ paLT I (Tb1 (Tb1 (Tb1 u1)))) -> blm_area M (pAdd (pAdd A blf_reader_rows) (pMul u8 I)) u8"
+			(let* ((is `(Lsyl lrlRowLia (iand ,(fst ready-nats) anr))) (nat (fst (fst is))) (out `(Lsyl lrc_nat_out ,ready-nats)))
+				`(Lsyl lrc_areaOf (iand anl (iand (iand ,nat ,(n 8)) (iand ,(fst (snd is))
+					(Lsyl lrcPartsUpTo (iand (iand (iand (sylc pAddNat ,nat ,(n 8)) ,at-size) ,out) (iand ,(snd (snd is)) ,(up-of "out")))))))))) 
+		(theorem F lrlSumNoneLia ((X Y class)) #"pNat X /\ pNat Y -> pAdd X (pAdd mz Y) = pAdd X Y" (proof (by lia)))
+		(theorem F lrlRowSum ((X Y class)) #"(pNat X /\ pNat Y) /\ yb_bits u40 (pAdd X Y) -> cgr_sum X (pAdd mz Y) (pAdd X Y)" '(iand (Lsyl lrlSumNoneLia anl) anr))
+
+		# -- A sum that goes round
+		(define pow-nat '(ax_mp word_mod64Nat (bi2i (bNatCong abp_pow64))))
+		(theorem F lrlPosLia ((A M class)) #"(pNat A /\ pNat M) /\ paLT A M -> paLT mz M" (proof (by lia :cert ((0 1)))))
+		(theorem F lrlSum ((a c set) (bound z set)) #"yb_bits u40 a /\ yb_bits u40 c -> E. z (paRem (pAdd a c) (pow2 u40) z /\ yb_bits u40 z)"
+			(let ((word (λ (p) `(Lsyl anl (Lsyl anr ,p)))) (below (λ (p) `(Lsyl anr (Lsyl anr ,p)))))
+				`(Lmpd (Lmpd (sylc pAddNat ,(word 'anl) ,(word 'anr)) (Lmpd (Lsyl lrlPosLia (iand (iand ,(word 'anl) (La1i ,pow-nat)) ,(below 'anl))) (La1i (ax_mp ,pow-nat (!! word_remTotal z)))))
+					(!! eximd z (exp (iand ,(snd 'anr) (iand (La1i skxOk64) (iand (Lsyl bNatCv ,(fst 'anr)) (Lsyl anl ,(snd 'anr)))))))))) 
+
+		# -- What the state has of the arena
+		(def F local lrlArenaAt ((P L M A Q class) (dummy e t set)) wff #"E. e E. t ((lrc_ready P L M A Q e /\ lrc_fields M A Q) /\ lrc_field M A blf_reader_text t)")
+		(def F local lrlTextAt ((M A class) (dummy t set)) wff "E. t lrc_field M A blf_reader_text t")
+		(theorem F lrlTextHas ((M A Q T class)) "lrc_text M A Q T -> lrlTextAt M A"
+			(open 'Lid (list '(x1 z1) (ex '(x1) (fst (fst (fst 'anr)))))))
+		(theorem F lrlConstsHas ((M A Q Y T G S J class)) #"lrc_consts M A Q Y T G S J -> lrc_fields M A Q /\ lrc_text M A Q T" (with-dummies (d9) '(Lsyl anl (Lsyl anl anl))))
+		(theorem F lrlBaseArena ((P L M A Q O Y T F G K class)) "lrl_base P L M A Q O Y T F G K -> lrlArenaAt P L M A Q"
+			(open 'lrlBaseHere (list '(e1) (open (snd (down '(Lsyl (bi1i lrlBaseIs2) Lid))) (list '(r1 j1)
+				(let ((has '(Lsyl lrlConstsHas (Lsyl anl anr)))) (open `(Lsyl lrlTextHas ,(snd has)) (list '(t1) (ex '(e1 t1) `(iand (iand ,(downs 2 (fst (fst 'anr))) ,(down (fst has))) anr))))))))))
+		(theorem F lrlRestArena ((P L M A Q O Y T F W S I J N U Z B class)) (str "lrl_rest " loop "W S I J N U Z B -> lrlArenaAt P L M A Q")
+			(open 'Lid (list '(g1 c1 d1 k1) `(Lsyl lrlBaseArena ,(fst (snd (fst 'anr)))))))
+		(theorem F lrlRestNodeAt ((P L M A Q O Y T F J N U Z B class) (w c n g k f x y s i set))
+			(str "lrl_rest " loop #"w (pr (lrl_todo c n g k f x y) s) i J N U Z B /\ (pNat A /\ pNat Q) -> n = mz \/ lrl_placed (lrc_nodes A Q) (lrc_symbols A Q) n")
+			(open 'anl (list '(g1 c1 d1 k1) `(Lsyl lrl_itemNode (iand (Lsyl (iand lrc_nat_nodes lrc_nat_symbols) ,(down 'anr)) ,(snd (snd (fst 'anr))))))))
+
+		# -- The octets that `next-item` writes
+		(define small '(("begun" "number") ("todo" "todos"))) (define few (cdr small))
+		(define (spans-text ss) (foldr (λ (s r) (let ((t (str "(blm_span (pAdd A blf_reader_" (car s) ") (pAdd A blf_reader_" (cadr s) "))"))) (if r (str "(blm_and " t " " r ")") t))) #false ss))
+		(define (kept-by name ss)
+			(λ (F) (add-theorem F name '((A Q class)) (str #"pNat A /\ pNat Q -> blm_less " (spans-text ss) #" (lrl_loose A Q) /\ blm_far " (spans-text ss) " (blm_span (lrc_todos A Q) (lrc_consts_at A Q))")
+				`(iand ,(joined 'blm_lessAnd (map (λ (s) ((by-parts 'less) 'Lid (list s) '(("begun" "number") ("todo" "todos") (todos consts_at)))) ss)) ,((by-parts 'far) 'Lid ss '((todos consts_at)))))))
+		(define F ((kept-by 'lrlSmallKept small) F)) (define F ((kept-by 'lrlFewKept few) F))
+
+		# -- The item is popped, and the rest stays
+		(theorem F lrlRestMoves ((P L M N A Q O Y T F S Z B class) (i j n u w set) (hA "xSet A") (hS "xSet S"))
+			(str #"blm_same (lrl_loose A Q) M N /\ lrl_rest " loop "w S i j n u Z B -> lrl_rest P L N A Q O Y T F w S i j n u Z B")
+			`(ax_mp tru (!! opsUse s1 (La1i hS) ,(let ((c `(Lsyl lrlRestAsC anr))) `(exp (mpbid (Lsyl lrlRestAsC (Lsyl anr anl)) (Lsyl (lrl_restKept hA) (iand ,(fst 'anr) (mpbird (Lsyl lrlRestAsC (Lsyl anr anl)) ,(snd 'anr))))))))))
+		(define moved "((blm_same D M m /\\ (blm_less D (lrl_loose A Q) /\\ blm_far D (blm_span (lrc_todos A Q) (lrc_consts_at A Q)))) /\\ lrc_top m A u)")
+		(theorem F lrlHeldMoves ((P L M m A Q O Y T F D X R class) (w u set) (hA "xSet A") (hR "xSet R")) (str moved #" /\ lrlHeld " loop "X w u R -> lrl_atItem P L m A Q O Y T F X w u R")
+			(open 'anr (list '(s1 i1 o1 n1 z1 v1 b1)
+				(let* ((change (down 'anl)) (is (fst 'anr)) (at (snd 'anr)) (nat-u (snd (fst (fst at)))) (below (snd (fst at))) (less (snd (fst change)))
+						(stack `(Lsyl (lrl_itemPop hR xSetS) (iand ,nat-u (Lsyl (lrl_itemsKept blm_addSet (xSetP hR xSetS)) (iand (iand ,(fst (fst change))
+							(Lsyl (lrcFarPart blm_addSet blm_addSet) (iand (iand ,(snd less) (sylc pAddNat ,nat-u ,(n 64))) ,below))) ,(snd at)))))))
+					(ex '(s1 i1 o1 n1 z1 v1 b1) `(iand (iand ,(fst is) (Lsyl (lrlRestMoves hA (xSetP hR xSetS)) (iand (Lsyl blm_sameLess (iand ,(fst less) ,(fst (fst change)))) ,(snd is))))
+						(iand (iand (iand ,(snd change) ,nat-u) ,below) ,stack)))))))
+
+		# -- The 2 ways to the row
+		(define (way-of name) (find (λ (w) (equal? (car w) name)) item-ways))
+		(define (walked name set ready nat keyed behind)
+			(let* ((w (way-of name)) (steps (apply way-steps w)))
+				`(Lmpd (Lsyl (!! ,(string->symbol (str name "_in")) m ,set) (iand (Lsyl lrc_readyWalk (iand ,ready ,nat)) (iand (!! iald m (exp ,behind)) ,(needs (list-ref w 2) keyed))))
+					(Lsyl (!! blr_upto x9 x8 ,set) (iand (Lsyl blr_args1 (Lsyl anl (Lsyl lrc_readyNats ,ready))) (Lsyl lrcMoreSteps (iand (La1i (iani (iani ,(bkM-nat steps) ,(bkM-nat 128)) ,(le steps 128))) ,nat)))))))
+		(def F local lrlGoes ((P L R A Q O Y T F X W C B N class) (b set) (dummy m set)) wff
+			(str "A. m (lrl_taken P L m A Q O Y T F X W C -> blp_leads P L R (blm_word L B) m (sxd_from1 (cgr_w A mz)) b N)"))
+		(theorem F lrlGoesAt ((P L R A Q O Y T F X W C B N class) (b set) (bound m set))
+			"lrlGoes P L R A Q O Y T F X W C B N b -> (lrl_taken P L m A Q O Y T F X W C -> blp_leads P L R (blm_word L B) m (sxd_from1 (cgr_w A mz)) b N)" '(!! eal m))
+		(theorem F lrlTakenHas ((P L M A Q O Y T F X W C class) (bound u n g k f x y set)) "lrl_atItem P L M A Q O Y T F X W u (lrl_todo C n g k f x y) -> lrl_taken P L M A Q O Y T F X W C"
+			(ex '(u n g k f x y) 'Lid))
+		(define item "(lrl_todo c n g k f a y)")
+		(define given (flat (str #"(((lrc_ready P L M A Q e /\ pNat N) /\ (lrc_fields M A Q /\ lrc_field M A blf_reader_text t)) /\ (lrlHeld P L M A Q O Y T F X w u " item #" /\ (pNat u /\ (~ paLT (lrc_consts_at A Q) (pAdd u u40) /\ (lrc_top M A (pAdd u u40) /\
+				(lrl_holds M u " item #" /\ lrl_stack M (lrc_todos A Q) u s)))))) /\ (((pNat c /\ paLT c (Tb1 (Tb1 (Tb1 u1)))) /\ lrc_row M L A c B) /\ lrlGoes P L R A Q O Y T F X w c B N b)")))
+		(define next-ok "blp_ok P L R lrc_next M (sxd_from1 (cgr_w A mz)) b (pAdd u80 N)")
+		# G proves GIVEN, KEPT is the lemma of the octets that change
+		(define (next-way name kept more g)
+			(let* ((arena (fst (fst (fst g)))) (ready (fst arena)) (at (snd (snd (fst g)))) (held (fst (snd (fst g)))) (row (fst (snd g))) (goes (snd (snd g)))
+					(nats `(Lsyl lrc_readyNats ,ready)) (fields (fst (snd (fst (fst g))))) (todos (fst (fst (snd fields)))) (u-nat (fst at)) (below (fst (snd at))) (stack (snd (snd (snd (snd at)))))
+					(words `(Lsyl lrl_itemWords (iand ,u-nat ,(fst (snd (snd (snd at)))))))
+					(low (snd `(Lsyl lrl_stackFrom ,stack))) (room `(Lsyl lrl_itemRoom (iand ,ready (iand ,u-nat (iand ,low ,below))))) (area (snd room))
+					(row-lia `(Lsyl lrlRowLia (iand ,(fst nats) ,(fst row)))) (row-area `(Lsyl lrlRowRoom (iand ,ready ,(fst row)))) (base-nat `(sylc pAddNat ,(fst nats) ,(n (field "reader_rows"))))
+					(keyed `(((base D 64) . ,area) ((apart A 0 ,size D 0 64) . (orrd (Lsyl lrcZeroBehind (iand ,u-nat ,(fst room))))) ((word T) . (Lsyl blm_loadBits ,todos))
+						((load A "reader_todo" (at D 64)) . ,(fst (snd (snd at)))) ((load A "reader_todos" T) . ,todos)
+						((fact (sub (at D 64) 64)) . (iand ,same (iand (Lsyl (blm_atBits ,(bkM-nat 64) ,(le 64 64)) ,area) (Lsyl blm_baseBits ,area)))) ((fact (ltu (at D 0) T)) . ,low)
+						((below I 15) . ,(fst row)) ((load D 0 I) . ,(fst words)) ((base E 8) . ,row-area)
+						((apart A 0 ,(field "reader_rows") E 0 8) . (orrd (Lsyl lrcZeroBehind ,(fst row-lia)))) ((load E 0 W) . ,(snd row))
+						((fact (add (at A ,(field "reader_rows")) (lin 0 (8 I)))) . (Lsyl lrlRowSum (iand (iand ,base-nat (sylc pMulNat ,(n 8) ,(fst (fst row)))) (Lsyl blm_baseBits ,row-area)))))))
+				(walked name 'hM ready (snd arena) (append (more ready nats (fst (snd words)) (snd (snd (fst (fst g))))) keyed)
+					`(Lmpd (Lsyl (!! lrlTakenHas u n g k f a y) (Lsyl (lrlHeldMoves hA ,todo-set) (iand (iand (iand ,(fst 'anr) (Lsyl ,kept ,(down nats))) ,(snd 'anr)) ,(down held)))) (Lsyl (!! lrlGoesAt m) ,(down goes))))))
+		(theorem F lrlLoadNoneC ((M U X Y class)) "X = Y -> (mem_raw_loadRel M (pAdd U u8) u8 X <-> mem_raw_loadRel M (pAdd U u8) u8 Y)" (proof (by congr)))
+		(theorem F lrlNextPlain ((P L R M A Q O Y T F X B N class) (b w c e t s set) (bound m u n g k f a y set) (hM "xSet M") (hA "xSet A")) (str given #" /\ n = mz -> " next-ok)
+			(next-way "lrw_nextPlain" 'lrlFewKept (λ (ready nats node text) `(((load D 8 0) . (mpbid (Lsyl lrlLoadNoneC anr) ,node)))) 'anl))
+		(theorem F lrlTodosLia ((A O class)) #"(pNat A /\ pNat O) /\ ~ paLT O (pAdd A blc_size_reader) -> ~ paLT O (pAdd A blf_reader_todos)" (proof (by lia :cert ((0 1)))))
+		(theorem F lrlTextAt0 ((A class)) "pNat A -> pAdd A blf_reader_text = A" (proof (by lia)))
+		(theorem F lrlTextFrom ((M A X Y class)) "X = Y -> (mem_raw_loadRel M X u8 A <-> mem_raw_loadRel M Y u8 A)" (proof (by congr)))
+		(theorem F lrlNextNode ((P L R M A Q O Y T F X B N class) (b w c e t s z v set) (bound m u n g k f a y set) (hM "xSet M") (hA "xSet A"))
+			(str "(" given #" /\ lrl_placed (lrc_nodes A Q) (lrc_symbols A Q) n) /\ (mem_raw_loadRel M (pAdd n (Tb0 (Tb0 (Tb0 (Tb1 u1))))) u8 z /\ (paRem (pAdd t z) (pow2 u40) v /\ yb_bits u40 v)) -> " next-ok)
+			(next-way "lrw_nextNode" 'lrlSmallKept
+				(λ (ready nats node text)
+					(let* ((room `(Lsyl lrlNodeRoomAt (iand ,ready ,(snd 'anl)))) (from (fst room)) (behind `(iand (iand ,(fst nats) ,(fst from)) ,(snd from))))
+						`(((base X 32) . ,(snd room)) ((load D 8 (at X 0)) . ,node) ((fact (eq (at X 0) 0)) . (Lsyl lrlPastNone ,behind)) ((word V) . (Lsyl blm_loadBits ,text)) ((word C) . (Lsyl blm_loadBits ,(fst 'anr)))
+							((word G) . ,(snd (snd 'anr))) ((load X 24 C) . ,(fst 'anr)) ((load A "reader_text" V) . (mpbid (Lsyl lrlTextFrom (Lsyl lrlTextAt0 ,(fst nats))) ,text))
+							((apart A "reader_todo" "reader_todos" X 0 32) . (orrd (Lsyl lrcZeroBehind (iand ,(fst from) (Lsyl lrlTodosLia ,behind))))) ((fact (add V C) G) . ,(snd 'anr)))))
+				(fst 'anl)))
+		(theorem F lrlNextSome ((P L R M A Q O Y T F X B N class) (b w c e t s set) (bound m u n g k f a y set) (hM "xSet M") (hA "xSet A")) (str given #" /\ lrl_placed (lrc_nodes A Q) (lrc_symbols A Q) n -> " next-ok)
+			(open `(Lsyl (!! lrwLoadHas z1) (Lsyl anr (Lsyl (blm_place ,(bkM-nat 24) ,(bkM-add 24 8) ,(le 32 32)) (iand (Lsyl anr (Lsyl lrlNodeRoomAt (iand ,(fst (fst (fst (fst 'anl)))) anr))) ,same)))) (list '(z1)
+				(open `(Lsyl (!! lrlSum v1) (iand (Lsyl blm_loadBits ,(down (snd (snd (fst (fst 'anl)))))) (Lsyl blm_loadBits anr))) (list '(v1)
+					`(Lsyl (!! lrlNextNode m u n g k f a y hM hA) (iand ,(downs 2 'Lid) (iand ,(down 'anr) anr))))))))
+
+		(theorem F lrlRowsHas ((P L M A Q N class)) "lrc_ready P L M A Q N -> lrc_rows M L A" (with-dummies (z9) (snd (fst 'Lid))))
+		# -- The steps
+		(theorem F lrlCostIs ((Q class)) "lrl_cost Q = pMul u10000000000000000 (ms (pAdd Q (lrc_mostSteps Q)))" `(ax_mp tru ,(congr 'congr_pMul '(La1i abp_pow64) same)))
+		(theorem F lrlTurnLia ((X V K C D class))
+			#"((pNat X /\ pNat V) /\ pNat K) /\ (C = pMul u10000000000000000 (ms X) /\ D = pAdd V C) -> pNat (pAdd D K) /\ ~ paLT (pAdd D K) (pAdd u80 (pAdd (pMul u100000000 (ms X)) (pAdd V K)))" (proof (by lia :cert (#false ((0 -1) (1 -1))))))
+		(theorem F lrlTurnSize ((Q class)) "pNat Q -> pNat (pAdd Q (lrc_mostSteps Q))" `(sylc pAddNat Lid (Lsyl lrc_stepsNat (iand Lid (sylc pAddNat (sylc pMulNat ,(n 2) Lid) ,(n 2))))))
+		(theorem F lrlOwnFits ((Q W K class) (hK "pNat K")) #"pNat Q /\ pNat W -> pNat (pAdd (pMul (lrl_cost Q) (ms W)) K) /\ ~ paLT (pAdd (pMul (lrl_cost Q) (ms W)) K) (pAdd u80 (pAdd (lrl_own Q) (lrl_left Q W K)))"
+			(let ((cost '(Lsyl lrlCostNat anl)))
+				`(Lsyl lrlTurnLia (iand (iand (iand (Lsyl lrlTurnSize anl) (sylc pMulNat ,cost anr)) (La1i hK)) (iand (La1i lrlCostIs) (sylc pMulS ,cost anr))))))
+		(theorem F lrlLeftNat ((Q W K class) (hK "pNat K")) #"pNat Q /\ pNat W -> pNat (lrl_left Q W K)" '(sylc pAddNat (sylc pMulNat (Lsyl lrlCostNat anl) anr) (La1i hK)))
+		(theorem F lrlOwnNat ((Q W K class) (hK "pNat K")) #"pNat Q /\ pNat W -> pNat (pAdd (lrl_own Q) (lrl_left Q W K))"
+			`(sylc pAddNat (sylc pMulNat ,(n 4294967296) (Lsyl pSuccNat (Lsyl lrlTurnSize anl))) (lrlLeftNat hK)))
+
+		# -- The state is taken
+		(theorem F lrlStateSizes ((P L M A Q O Y T F X W class)) "lrl_state P L M A Q O Y T F X W -> (pNat A /\\ pNat Q) /\\ pNat W"
+			(open 'Lid (list '(i2 o2 n2 s2 z2 b2) (open (snd 'anr) (list '(g2 q2 c2 d2 k2) `(iand (Lsyl lrlBaseNats ,(fst (snd (fst 'anr)))) ,(fst (fst (fst 'anr)))))))))
+		(theorem F lrlStateTaken ((P L R M A Q O Y T F X B N class) (b w c set) (bound m u n g k f a y set) (hM "xSet M") (hA "xSet A"))
+			(flat (str #"((lrl_state P L M A Q O Y T F X w /\ lrl_onTop M A Q c) /\ pNat N) /\ (((pNat c /\ paLT c (Tb1 (Tb1 (Tb1 u1)))) /\ (lrc_rows M L A -> lrc_row M L A c B)) /\
+				lrlGoes P L R A Q O Y T F X w c B N b) -> " next-ok))
+			(open '(Lsyl lrlStateHeld (Lsyl anl anl)) (list '(u1 n1 g1 k1 f1 a1 y1) (open 'anr (list '(s1 i1 o1 j1 z1 v1 b1)
+				(let* ((is (fst 'anr)) (at (snd 'anr)) (nat-u (snd (fst (fst at)))) (nats (fst `(Lsyl lrlStateSizes ,(fst (fst (fst (up 2)))))))
+						(popped `(Lsyl (lrl_itemPop ,todo-set xSetS) (iand ,nat-u ,(snd at)))))
+					(open `(Lsyl lrlRestArena ,(snd is)) (list '(e1 t1)
+						(let* ((arena (fst (fst 'anr))) (base (snd (fst (up 3))))
+								(all `(iand (iand (iand (iand ,arena ,(snd (fst (up 3)))) (iand ,(snd (fst 'anr)) ,(snd 'anr))) (iand ,(downs 2 'anr) (iand ,(down nat-u) (iand ,(down (snd (fst at))) (iand ,(down (fst (fst (fst at)))) ,(down popped))))))
+									(iand (iand ,(fst (fst (snd (up 3)))) (Lmpd (Lsyl lrlRowsHas ,arena) ,(snd (fst (snd (up 3)))))) ,(snd (snd (up 3)))))))
+							(cases* `(Lsyl lrlRestNodeAt (iand ,(down (snd is)) ,(down nats)))
+								`(Lsyl (!! lrlNextPlain m u1 n1 g1 k1 f1 a1 y1 hM hA) (iand ,(down all) anr))
+								`(Lsyl (!! lrlNextSome m u1 n1 g1 k1 f1 a1 y1 hM hA) (iand ,(down all) anr))))))))))))
+
+		# -- The row, for a set C
+		(define (taken-text c) (str #"((lrl_state P L M A Q O Y T F X w /\ lrl_onTop M A Q " c #") /\ pNat N) /\ (((pNat " c #" /\ paLT " c #" (Tb1 (Tb1 (Tb1 u1)))) /\ (lrc_rows M L A -> lrc_row M L A " c #" B)) /\ lrlGoes P L R A Q O Y T F X w " c " B N b) -> " next-ok))
+		(theorem F lrlTakenC ((P L R M A Q O Y T F X B N C class) (b w c set)) (str "c = C -> ((" (taken-text "c") ") <-> (" (taken-text "C") "))") (proof (by congr)))
+		(theorem F lrlStateTakenC ((P L R M A Q O Y T F X B N C class) (b w set) (bound m u n g k f a y set) (hM "xSet M") (hA "xSet A") (hC "xSet C")) (taken-text "C")
+			'(ax_mp tru (!! opsUse c1 (La1i hC) (mpbid (Lsyl lrlTakenC anr) (La1i (!! lrlStateTaken m u n g k f a y hM hA))))))
+		(define row-given (str "(lrl_state P L m A Q O Y T F x w /\\ lrl_onTop m A Q C) /\\ (lrl_goesOn P L R A Q O Y T F x w K b /\\ lrl_refuses P L R A Q K b)"))
+		(theorem F lrlRowGood ((P L R A Q O Y T F K C B class) (b x w set) (bound m u n g k f a y set) (hC "xSet C") (hA "xSet A") (hK "pNat K") (hL #"pNat C /\ paLT C (Tb1 (Tb1 (Tb1 u1)))")
+				(hB "lrc_rows m L A -> lrc_row m L A C B"))
+			(str row-given #" /\ lrlGoes P L R A Q O Y T F x w C B (pAdd (lrl_own Q) (lrl_left Q w K)) b -> lrl_ok P L R A Q m w K b")
+			(let* ((sizes '(Lsyl lrlStateSizes (Lsyl anl (Lsyl anl anl)))) (q-w `(iand ,(snd (fst sizes)) ,(snd sizes))) (own `(Lsyl (lrlOwnNat hK) ,q-w)))
+				`(Lmpd (Lsyl (!! lrlStateTakenC m8 u n g k f a y xSetS hA hC) (iand (iand ,(fst 'anl) ,own) (iand (La1i (iani hL hB)) anr)))
+					(Lsyl (!! blr_upto x9 x8 xSetS) (iand (Lsyl blr_args1 ,(fst (fst sizes))) (Lsyl (lrlOwnFits hK) ,q-w))))))
+		(theorem F pub lrl_rowTaken ((P L R A Q O Y T F K C B class) (b set) (bound m x w set) (hC "xSet C") (hA "xSet A") (hK "pNat K") (hL #"pNat C /\ paLT C (Tb1 (Tb1 (Tb1 u1)))")
+				(hB "lrc_rows m L A -> lrc_row m L A C B")
+				(h #"lrl_taken P L m A Q O Y T F x w C /\ (lrl_goesOn P L R A Q O Y T F x w K b /\ lrl_refuses P L R A Q K b) -> blp_leads P L R (blm_word L B) m (sxd_from1 (cgr_w A mz)) b (pAdd (lrl_own Q) (lrl_left Q w K))"))
+			"lrl_row P L R A Q O Y T F K C b"
+			`(ax_mp tru (!! iald m (!! iald x (!! iald w (exp (Lsyl (!! lrlRowGood m u9 n9 g9 k9 f9 a9 y9 hC hA hK hL hB) (iand anr
+				(Lsyl (!! iald m (exp (Lsyl h (iand anr anl)))) ,(snd 'anr))))))))))
+
+		# -- What comes behind a row
+		(theorem F lrlLeftLia ((C W V K class)) #"((pNat C /\ (pNat W /\ pNat V)) /\ pNat K) /\ ~ paLT (pMul C W) (pMul C V) -> pNat (pAdd (pMul C W) K) /\ ~ paLT (pAdd (pMul C W) K) (pAdd (pMul C V) K)" (proof (by lia :cert (#false ((0 1))))))
+		(theorem F lrlNatC ((X Y class)) "X = Y -> (pNat X <-> pNat Y)" (proof (by congr)))
+		(theorem F lrlNatOver ((V W class)) #"pNat V /\ paLT V W -> pNat W" (open 'anr (list '(d1) `(mpbid (Lsyl lrlNatC ,(snd 'anr)) (sylc pAddNat (Lsyl pSuccNat ,(down 'anl)) (Lsyl indNatCv ,(fst 'anr)))))))
+		(theorem F lrlNextUp ((V W class)) #"(pNat V /\ pNat W) /\ paLT V W -> ~ paLT W (ms V)" (proof (by lia :cert ((0 1)))))
+		(define turn-of (λ (y v) (str "(((lrl_state P L M A Q O Y T F " y " " v " /\\ paLT " v " W) /\\ (" y " = X \\/ lra_step X " y ")) -> lrl_ok P L R A Q M " v " K b)")))
+		(def F local lrlGoesTurn ((P L R A Q O Y T F K X W M class) (b y v set)) wff (turn-of "y" "v"))
+		(def F local lrlGoesIn ((P L R A Q O Y T F K X W M class) (b set) (dummy y v set)) wff "A. y A. v lrlGoesTurn P L R A Q O Y T F K X W M b y v")
+		(theorem F lrlGoesTurnC ((P L R A Q O Y T F K X W M class) (b y v q r set)) #"y = q /\ v = r -> (lrlGoesTurn P L R A Q O Y T F K X W M b y v <-> lrlGoesTurn P L R A Q O Y T F K X W M b q r)" (proof (by congr (same lrlStateC))))
+		(theorem F lrlGoesInOf ((P L R A Q O Y T F K X W class) (b set) (bound m set)) "lrl_goesOn P L R A Q O Y T F X W K b -> lrlGoesIn P L R A Q O Y T F K X W m b" (with-dummies (q1 q2) '(!! eal m)))
+		(theorem F lrlGoesInUse ((P L R A Q O Y T F K X W M class) (b y v set)) "lrlGoesIn P L R A Q O Y T F K X W M b -> lrlGoesTurn P L R A Q O Y T F K X W M b y v" (use-all '(y1 v1) '(y v) 'lrlGoesTurnC))
+		(theorem F pub lrl_rowGoes ((P L R A Q O Y T F X K class) (b y w v set) (bound m set) (hK "pNat K"))
+			(str "lrl_goesOn P L R A Q O Y T F X w K b /\\ ((lrl_state P L m A Q O Y T F y v /\\ paLT v w) /\\ (y = X \\/ lra_step X y)) -> blp_ok P L R lrc_next m (sxd_from1 (cgr_w A mz)) b (lrl_left Q w K)")
+			(let* ((sizes `(Lsyl lrlStateSizes ,(fst (fst 'anr)))) (v-nat (snd sizes)) (less (snd (fst 'anr))) (w-nat `(Lsyl lrlNatOver (iand ,v-nat ,less))) (up-nat `(Lsyl pSuccNat ,v-nat)) (cost `(Lsyl lrlCostNat ,(snd (fst sizes)))))
+				`(Lmpd (Lmpd anr (Lsyl lrlGoesInUse (Lsyl (!! lrlGoesInOf m) anl)))
+					(Lsyl (!! blr_upto x9 x8 xSetS) (iand (Lsyl blr_args1 ,(fst (fst sizes))) (Lsyl lrlLeftLia (iand (iand (iand ,cost (iand ,w-nat ,up-nat)) (La1i hK))
+						(Lsyl (!! lrcMulLe d9) (iand (iand ,cost (iand ,up-nat ,w-nat)) (Lsyl lrlNextUp (iand (iand ,v-nat ,w-nat) ,less)))))))))))
+		(theorem F lrlRefuseLia ((C K class)) #"pNat C /\ pNat K -> pNat (pAdd C K) /\ ~ paLT (pAdd C K) K" (proof (by lia)))
+		(theorem F pub lrl_rowRefuses ((P L R A Q W K class) (b set) (hK "pNat K")) #"((pNat Q /\ pNat W) /\ lrl_refuses P L R A Q K b) -> lrl_refuses P L R A Q (lrl_left Q W K) b"
+			`(Lsyl lrl_refusesMore (iand (Lsyl lrlRefuseLia (iand (sylc pMulNat (Lsyl lrlCostNat anll) anlr) (La1i hK))) anr)))
+))

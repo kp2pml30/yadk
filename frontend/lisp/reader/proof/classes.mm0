@@ -1,0 +1,18 @@
+import "../../push/classes.mm0";
+--| What the table of the reader has for the octet `C`: the number `K` of its class
+def lrn_space (C: class): wff = $ (C = sxt_tab \/ C = sxt_space) \/ (C = Tb1 (Tb1 u2) \/ C = Tb0 (Tb0 (Tb1 u1))) $;
+def lrn_letter (C: class): wff = $ ((sxt_from sxt_a C sxt_z \/ sxt_from lr_less C sxt_cZ) \/ (sxt_from lr_hat C sxt_under \/ sxt_from lr_dollar C lr_and)) \/
+  (((C = lr_bang \/ C = sxt_star) \/ (C = Tb1 (Tb1 (Tb1 (Tb1 u2))) \/ C = lr_colon)) \/ C = lr_tilde) $;
+def lrn_other (C: class): wff = $ ~ sxt_lineEnd C /\ ~ C = lr_double $;
+def lrn_class (C K: class): wff = $
+  (((K = mz /\ sxt_lineEnd C \/ K = u1 /\ lrn_space C) \/ (K = u2 /\ C = sxt_open \/ K = Tb1 u1 /\ C = sxt_close)) \/
+    ((K = u4 /\ sxt_decimal C \/ K = Tb1 u2 /\ (C = sxt_plus \/ C = sxt_minus)) \/ (K = Tb0 (Tb1 u1) /\ lrn_letter C \/ K = Tb1 (Tb1 u1) /\ C = sxt_hash))) \/
+  ((K = u8 /\ C = sxt_tick \/ K = Tb1 u4 /\ C = lr_point) \/ (K = Tb0 (Tb1 u2) /\ C = lr_double \/ K = Tb1 (Tb1 u2) /\ lrn_other C)) $;
+--| What stands behind a datum: nothing of a word
+theorem lrn_ends (C K: class): $ (pNat C /\ pNat K) /\ (lrn_class C K /\ paLT K u4) -> ~ lr_inner C /\ paLT C u80 $;
+theorem lrn_white (C K: class): $ (pNat C /\ pNat K) /\ (lrn_class C K /\ paLT K u2) -> lr_white C /\ paLT C u80 $;
+--| What a word goes on with
+theorem lrn_goesOn (C K: class): $ (pNat C /\ pNat K) /\ (lrn_class C K /\ (~ paLT K u4 /\ paLT K (Tb1 (Tb1 u1)))) ->
+  (lr_inner C /\ ~ C = lr_point) /\ (paLT C u80 /\ (~ K = u4 -> ~ sxt_decimal C)) $;
+theorem lrn_notLine (C K: class): $ (pNat C /\ lrn_class C K) /\ ~ K = mz -> ~ sxt_lineEnd C $;
+theorem lrn_notDouble (C K: class): $ (pNat C /\ lrn_class C K) /\ ~ K = Tb0 (Tb1 u2) -> ~ C = lr_double $;

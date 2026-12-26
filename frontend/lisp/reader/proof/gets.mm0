@@ -1,0 +1,7 @@
+import "constant.mm0";
+import "names.mm0";
+--| What a procedure may change that gives the slot of a symbol or of octets; its own return word isn't in it
+def lrc_gets (A Q: class): class = $
+  (blm_and (blm_span (pAdd A blf_reader_count) (pAdd A blf_reader_made)) (blm_and (blm_span (pAdd A blf_reader_const) (pAdd A blf_reader_consts)) (
+  blm_and (blm_span (pAdd A blf_reader_slots) (pAdd A blf_reader_blocks)) (blm_and (blm_span (lrc_consts_at A Q) (lrc_out A Q)) (
+  blm_and (blm_span (pAdd A blf_reader_const_frame) (pAdd A blf_reader_slot_frame)) (lrc_inSymbols A Q blf_symbol_slot blc_size_symbol)))))) $;

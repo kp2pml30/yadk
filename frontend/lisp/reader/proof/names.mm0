@@ -1,0 +1,20 @@
+import "owns.mm0";
+import "../../lower/proof/linked.mm0";
+--| A list turned round is 1 list, and turned round again the first one
+theorem lrc_turnedOne (a t u: set): $ lrn_onto a lm_nil t /\ lrn_onto a lm_nil u -> u = t $;
+theorem lrc_turnedBack (a t: set): $ lrn_onto a lm_nil t -> lrn_onto t lm_nil a $;
+--| The symbol with the characters `M` has the number `K` that `Y` gives its word of the tree. `#t` and `#f` are none
+def lrc_called (Y M K: class) (.w .l: set): wff = $
+  E. w E. l ((pr w K e. Y /\ lrn_spells mz w l) /\ ((~ l = lrn_true /\ ~ l = lrn_false) /\ lrn_onto l lm_nil M)) $;
+def lrc_names (Y: class) (.z .m .k: set): class = $ {z | E. m E. k (z = pr m k /\ lrc_called Y m k)} $;
+theorem lrc_namesIn (Y: class) (m k: set): $ lrc_called Y m k -> pr m k e. lrc_names Y $;
+theorem lrc_namesOf (Y: class) (m k: set): $ pr m k e. lrc_names Y -> lrc_called Y m k $;
+--| The first own words: `utf8`, `pure`, `bind`, `op`, `write`, `read`, `fail`, `Ok`, `Err` and `io`
+def lrc_knows (Y: class): wff = $
+  (((lrn_own Y mz (lp_c2 lt_c8 sxt_f (lp_c2 sxt_t sxt_u lm_nil)) /\ lrn_own Y u1 (lp_c2 sxt_e lt_r (lp_c2 sxt_u lt_p lm_nil))) /\
+    (lrn_own Y u2 (lp_c2 lt_d sxt_n (lp_c2 sxt_i lt_b lm_nil)) /\ lrn_own Y (Tb1 u1) (lp_c2 lt_p sxt_o lm_nil))) /\
+  ((lrn_own Y u4 (lp_c3 sxt_e sxt_t sxt_i (lp_c2 lt_r lt_w lm_nil)) /\ lrn_own Y (Tb1 u2) (lp_c2 lt_d sxt_a (lp_c2 sxt_e lt_r lm_nil))) /\
+    lrn_own Y (Tb0 (Tb1 u1)) (lp_c2 lt_l sxt_i (lp_c2 sxt_a sxt_f lm_nil)))) /\
+  ((lrn_own Y (Tb1 (Tb1 u1)) (lp_c2 lt_k lt_cO lm_nil) /\ lrn_own Y u8 (lp_c3 lt_r lt_r lt_cE lm_nil)) /\ lrn_own Y (Tb1 u4) (lp_c2 sxt_o sxt_i lm_nil)) $;
+theorem lrc_knowsGrow (Y Z: class): $ lrn_less Y Z /\ lrc_knows Y -> lrc_knows Z $;
+theorem lrc_namesKnown (Y: class): $ (lrt_once Y /\ lrt_sole Y) /\ lrc_knows Y -> lz_namesOf (lrc_names Y) $;

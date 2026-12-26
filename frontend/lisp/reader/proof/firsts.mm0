@@ -1,0 +1,15 @@
+import "names.mm0";
+import "grows.mm0";
+--| The symbols of the first constants, by the numbers of the reader's own words
+theorem lrc_symbolOk (Y: class): $ lrc_knows Y -> lrn_symbol Y (Tb1 (Tb1 u1)) ln_ok $;
+theorem lrc_symbolErr (Y: class): $ lrc_knows Y -> lrn_symbol Y u8 ln_err $;
+theorem lrc_symbolIo (Y: class): $ lrc_knows Y -> lrn_symbol Y (Tb1 u4) ln_io $;
+theorem lrc_symbolTrue (Y: class): $ lrn_owns Y -> lrn_symbol Y (Tb1 (Tb1 u4)) lp_true $;
+theorem lrc_symbolFalse (Y: class): $ lrn_owns Y -> lrn_symbol Y (Tb1 (Tb0 (Tb1 u2))) lm_false $;
+--| `Ok`, `()`, `(())`, `(Ok ())`, `Err`, `io`, `(io)`, `(Err io)`, `#t` and `#f`, in the slots from 0 on
+def lrc_firsts: class = $
+  lrc_plus (lrc_plus (lrc_plus (lrc_plus (lrc_plus (lrc_plus (lrc_plus (lrc_plus (lrc_plus (lrc_plus mz mz ln_ok) u1 lm_nil) u2 (lm_pair lm_nil lm_nil))
+    (Tb1 u1) (lm_pair ln_ok (lm_pair lm_nil lm_nil))) u4 ln_err) (Tb1 u2) ln_io) (Tb0 (Tb1 u1)) (lm_pair ln_io lm_nil))
+    (Tb1 (Tb1 u1)) (lm_pair ln_err (lm_pair ln_io lm_nil))) u8 lp_true) (Tb1 u4) lm_false $;
+theorem lrc_firstsRow: $ blv_row lrc_firsts mz (Tb0 (Tb1 (Tb0 u1))) $;
+theorem lrc_firstsSlots: $ lz_slotsOf lrc_firsts $;

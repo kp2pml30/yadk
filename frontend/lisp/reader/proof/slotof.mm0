@@ -1,0 +1,14 @@
+import "slotways.mm0";
+import "shapes.mm0";
+import "marked.mm0";
+import "data.mm0";
+--| From any memory that has the constant `D` in the slot `z`, the place `W` goes on with `z`; there may be more constants than the `G` below `S`
+def lrc_gives (P L R M A Q Y T G S C D W N: class) (b: set) (.m .g .s .j .z: set): wff = $
+  A. m A. g A. s A. j A. z (((blm_same (lrc_gets A Q) M m /\ (lrc_has m A Q Y T g s j /\ lrc_count m A C j)) /\ (lrc_more G S g s /\ pr z D e. g)) ->
+    blp_leads P L R W m (sxd_from1 (cgr_w A (cgr_w z mz))) b N) $;
+def lrc_fails (P L R M A Q N: class) (b: set) (.m .w: set): wff = $
+  A. m A. w ((blm_same (lrc_gets A Q) M m /\ yb_bits u40 w) -> blp_ok P L R lrc_unreadable m (lrc_two A w) b N) $;
+--| `slot-of` for the symbol `i` with the datum `d`
+theorem lrc_slotOfRuns (P L R M A Q K Y T C W N: class) (g s j i d b: set) (hM: $ xSet M $) (hA: $ xSet A $):
+  $ (((lrc_ready P L M A Q K /\ pNat N) /\ (lrc_has M A Q Y T g s j /\ lrc_count M A C j)) /\ (lrn_symbol Y i d /\ lrc_field M A blf_reader_slot_frame W)) /\
+    (lrc_gives P L R M A Q Y T g s C d W N b /\ lrc_fails P L R M A Q N b) -> blp_ok P L R bln_slot_of M (sxd_from1 (cgr_w A (cgr_w i mz))) b (pAdd u100 N) $;

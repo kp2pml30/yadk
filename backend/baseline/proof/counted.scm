@@ -201,6 +201,30 @@
 					(imp (imp (abp_ybEnv (yb_set g X (pr (yb_code S) W))) (cgr_args (yb_set g X (pr (yb_code S) W)) K E))
 						(imp (blp_leads P L R W m E b N) ,(goes-to 'm 'g '(yb_let X (code_ptr_code S A) (yb_jumpInd X K)) '(ms (ms N))))))
 				'(!! blp_codeJump1 i j hX hA hS hK hW)))
+		# the 2 ops of `blp_codeJump` 1 by 1, for others between them
+		(theorem F blp_codeLet1 ((P L R X A S J W E N Q class) (m g b set) (bound i j set) (hX #"xSet X") (hA #"xSet A") (hS #"xSet S") (hJ #"xSet J") (hW #"xSet W"))
+			#"yb_layout P L /\ (yb_at g A (yb_bv u40) W /\ yb_types E = S) -> blp_leads P L R W m E b N -> blp_goes P L R m (yb_set g X (pr (yb_code S) W)) J b Q -> blp_goes P L R m g (yb_let X (code_ptr_code S A) J) b (ms Q)"
+			(let* ((h (λ steps (apply pth (cons (up 5) steps)))) (block `(Lsyl (obl_blockHere ,V) (iand ,(fst (at 5 4)) (sylc xElL (Lsyl xEq2 (Lsyl xEq1 ,(h 'anr 'anr))) ,(fst (at 5 5)))))))
+				`(exp (exp (exp (Lmpd ,(at 3 1) (!! opsElim i (exp (Lmpd ,(snd (at 4 4)) (!! opsElim j (exp (Lmpd ,(at 5 3) ,(mps
+					`(blp_let1 hX ,(pS (num 3) (num 1) 'hS 'hA) hJ ,(pS (num 1) 'hS) hW)
+					`(iand ,(h 'anl) ,(mps `(obl_doesCode hA hS hW ,V) `(iand ,(h 'anr 'anl) (Lsyl (cgr_natAt hA ,(pS (num 0) (num 64)) hW) (iand ,(at 5 3) ,(h 'anr 'anl)))) block))
+					(at 5 2))))))))))))))
+		(theorem F pub blp_codeLet ((P L R M G X A S J W E N Q class) (b set) (hM #"xSet M") (hG #"xSet G") (hX #"xSet X") (hA #"xSet A") (hS #"xSet S")
+				(hJ #"xSet J") (hW #"xSet W"))
+			#"yb_layout P L /\ (yb_at G A (yb_bv u40) W /\ yb_types E = S) -> blp_leads P L R W M E b N -> blp_goes P L R M (yb_set G X (pr (yb_code S) W)) J b Q -> blp_goes P L R M G (yb_let X (code_ptr_code S A) J) b (ms Q)"
+			(of-names at-sets `(imp (and (yb_layout P L) (and (yb_at g A (yb_bv (u40)) W) (= (yb_types E) S)))
+					(imp (blp_leads P L R W m E b N) (imp ,(goes-to 'm '(yb_set g X (pr (yb_code S) W)) 'J 'Q) ,(goes-to 'm 'g '(yb_let X (code_ptr_code S A) J) '(ms Q)))))
+				'(!! blp_codeLet1 i j hX hA hS hJ hW)))
+		(theorem F blp_codeTo1 ((P L R X K S W E N class) (m g b set) (bound i j set) (hX #"xSet X") (hK #"xSet K") (hW #"xSet W"))
+			#"yb_layout P L /\ ((yb_types E = S /\ yb_at g X (yb_code S) W) /\ (abp_ybEnv g -> cgr_args g K E)) -> blp_leads P L R W m E b N -> blp_goes P L R m g (yb_jumpInd X K) b (ms N)"
+			(let* ((h (λ steps (apply pth (cons (up 4) steps)))) (block `(Lsyl (obl_blockHere ,V) (iand ,(fst (at 4 3)) (sylc xElL (Lsyl xEq2 (Lsyl xEq1 ,(h 'anr 'anl 'anl))) ,(fst (at 4 4)))))))
+				`(exp (exp (Lmpd ,(at 2 1) (!! opsElim i (exp (Lmpd ,(snd (at 3 3)) (!! opsElim j (exp (Lmpd ,(at 4 2) ,(mps
+					'(blp_jumpInd1 hK hX hW) `(iand (iand ,(h 'anl) ,block) ,(h 'anr)) (snd (at 4 4))))))))))))))
+		(theorem F pub blp_codeTo ((P L R M G X K S W E N class) (b set) (hM #"xSet M") (hG #"xSet G") (hX #"xSet X") (hK #"xSet K") (hW #"xSet W"))
+			#"yb_layout P L /\ ((yb_types E = S /\ yb_at G X (yb_code S) W) /\ (abp_ybEnv G -> cgr_args G K E)) -> blp_leads P L R W M E b N -> blp_goes P L R M G (yb_jumpInd X K) b (ms N)"
+			(of-names at-sets `(imp (and (yb_layout P L) (and (and (= (yb_types E) S) (yb_at g X (yb_code S) W)) (imp (abp_ybEnv g) (cgr_args g K E))))
+					(imp (blp_leads P L R W m E b N) ,(goes-to 'm 'g '(yb_jumpInd X K) '(ms N))))
+				'(!! blp_codeTo1 i j hX hK hW)))
 		# a value of the type `code` of the block I is a word, and it leads there
 		(theorem F pub blp_leadsTo ((P L R W M G I N class) (b set) (bound i set) (hI #"xSet I")) #"pr I W e. L /\ blp_ok P L R I M G b N -> blp_leads P L R W M G b N"
 			(put-names '() '((i hI)) (λ (lf eq) (lf '(and (wcel (pr i W) L) (blp_ok P L R i M G b N)) 'Lid))))

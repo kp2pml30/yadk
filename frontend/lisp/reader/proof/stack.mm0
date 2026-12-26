@@ -1,0 +1,19 @@
+import "pending.mm0";
+import "leaves.mm0";
+import "binds.mm0";
+import "../../../../backend/baseline/proof/links.mm0";
+--| What waits, as the arena has it: a record of 8 words, the last one unused. `S` has those from `B` up to `P`, the top one first
+def lrl_todo (W N G K F X Y: class): class = $ pr W (pr N (pr G (pr K (pr F (pr X Y))))) $;
+def lrl_holds (M P R: class) (.w .n .g .k .f .x .y: set): wff = $ E. w E. n E. g E. k E. f E. x E. y (R = lrl_todo w n g k f x y /\
+  (((blv_word M P mz w /\ blv_word M P u1 n) /\ (blv_word M P u2 g /\ blv_word M P (Tb1 u1) k)) /\
+    (blv_word M P u4 f /\ (blv_word M P (Tb1 u2) x /\ blv_word M P (Tb0 (Tb1 u1)) y)))) $;
+def lrl_stackRule (M B: class) (.i .y .p .s .r: set): class = $ relationClass i y (
+  (pNat B /\ y = pr B mz) \/ E. p E. s E. r ((pr p s e. i /\ (pNat p /\ lrl_holds M p r)) /\ y = pr (pAdd p u40) (pr r s))) $;
+def lrl_stack (M B P S: class): wff = $ sx_ind (lrl_stackRule M B) (pr P S) $;
+theorem lrl_stackNone (M B: class): $ pNat B -> lrl_stack M B B mz $;
+theorem lrl_stackPush (M B: class) (p r s q: set): $ ((pNat p /\ lrl_holds M p r) /\ q = pAdd p u40) /\ lrl_stack M B p s -> lrl_stack M B q (pr r s) $;
+theorem lrl_stackPop (M B: class) (p r s: set) {q: set}: $ lrl_stack M B p (pr r s) -> E. q (p = pAdd q u40 /\ ((pNat q /\ lrl_holds M q r) /\ lrl_stack M B q s)) $;
+theorem lrl_stackEmpty (M B: class) (p: set): $ lrl_stack M B p mz -> p = B $;
+theorem lrl_stackFrom (M B: class) (p s: set): $ lrl_stack M B p s -> (pNat B /\ pNat p) /\ ~ paLT p B $;
+--| It stays where no octet of it is changed
+theorem lrl_stackKept (X M N B: class) (p s: set): $ (blm_same X M N /\ blm_far X (blm_span B p)) /\ lrl_stack M B p s -> lrl_stack N B p s $;

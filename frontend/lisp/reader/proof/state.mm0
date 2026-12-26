@@ -1,0 +1,24 @@
+import "opens.mm0";
+--| The nodes of the list that begins at the pointer `V` and ends with the node at `L`, all from `S` on; the last one ends at `E`
+def lrn_part (M B Q V L S E A: class) (.z .d .l: set): wff = $
+  (L = mz /\ V = mz) /\ (A = lm_nil /\ ((pNat S /\ pNat E) /\ ~ paLT E S)) \/
+  E. z E. d E. l ((L = lrn_at B z /\ A = lm_pair d l) /\ (lrn_seg M B Q V (lrn_at B z) S z l /\ (lrn_is M B Q z E d /\ lrn_slot M B z u2 mz))) $;
+--| The innermost list that is open: as in `lrn_holds`, but a list with a dot has the kind 7 until there is a datum behind the dot
+def lrn_opens (K F A: class) (.d .l: set): wff = $
+  ((K = Tb0 (Tb1 u1) /\ F = lr_open u1 A \/ K = Tb1 u1 /\ F = lr_open mz A) \/ (K = Tb1 u2 /\ (F = lr_open lt_c8 A /\ lrn_each A) \/
+    K = Tb1 (Tb1 u1) /\ (F = lr_tail A /\ lrn_some A))) \/
+  (E. d E. l ((K = u4 /\ A = lm_pair d l) /\ (F = lr_shut l d /\ lrn_some l)) \/ K = u8 /\ (F = lr_mark lr_quote /\ A = lm_pair lr_quote lm_nil)) $;
+--| The arena against what is open in the machine: `O` is the innermost list, its last node is at `L`, and `E` is the first free node
+def lrn_top (M B Q O L E K: class) (.k .v .a .f .j: set): wff = $ E. k E. v E. a E. f E. j ((((lrn_slot M B O mz k /\ lrn_slot M B O u1 v) /\
+  (pNat O /\ lrn_part M B Q v L (ms O) E a)) /\ (lrn_opens k f a /\ lrn_outer M B Q O j)) /\ K = pr f j) $;
+--| The node `X` was added to the list `O` last, and the machine has yet to put its datum `D` there
+def lrn_joined (M B Q O X K: class) (.f .j: set): wff = $ E. f E. j ((lrn_held M B Q O X f /\ lrn_outer M B Q O j) /\ K = pr f j) $;
+def lrn_given (M B Q O X E D K: class): wff = $ lrn_joined M B Q O X K /\ (lrn_is M B Q X E D /\ lrn_slot M B X u2 mz) $;
+--| `N` is `M` with a link from the list `O` to the node `E`, behind its last node at `L`
+def lrn_linked (M N B O L E: class) (.z: set): wff = $ (lrn_kept M N B mz O O /\ lrn_stays M N B O u2) /\
+  (((~ lrn_slot M B O mz (Tb1 (Tb1 u1)) -> lrn_stays M N B O mz) /\ (lrn_slot M B O mz (Tb1 (Tb1 u1)) -> lrn_slot N B O mz u4)) /\
+    (((L = mz -> lrn_slot N B O u1 (lrn_at B E)) /\ (~ L = mz -> lrn_stays M N B O u1)) /\
+      A. z (pNat z /\ L = lrn_at B z -> lrn_kept M N B (ms O) E z /\ lrn_slot N B z u2 (lrn_at B E)))) $;
+--| A node is linked to a list, which has no datum behind a dot yet
+theorem lrn_joins (M N B Q R K: class) (o l e: set): $ (((pNat B /\ ~ B = mz) /\ lrn_less Q R) /\ lrn_top M B Q o l e K) /\
+  (lrn_linked M N B o l e /\ ~ lrn_slot M B o mz u4) -> lrn_joined N B R o e K $;

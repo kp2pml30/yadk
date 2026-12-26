@@ -1,0 +1,26 @@
+import "during.mm0";
+import "unmoved.mm0";
+--| 6. The octets of the loop itself, with all that waits
+def lrl_loose (A Q: class): class = $ blm_and (blm_span (pAdd A blf_reader_begun) (pAdd A blf_reader_number)) (
+  blm_and (blm_span (pAdd A blf_reader_todo) (pAdd A blf_reader_todos)) (blm_span (lrc_todos A Q) (lrc_consts_at A Q))) $;
+--| All of the state that such a change leaves: `S` is what waits, `R` its items
+def lrl_rest (P L M A Q O Y T F W S I J N U Z B: class) (.g .c .d .k: set): wff = $ E. g E. c E. d E. k (
+  ((pNat W /\ pNat k) /\ (lrl_base P L M A Q O Y T F g k /\ lrl_means M (lrc_nodes A Q) (lrn_leafs Y T) (lrc_symbols A Q) S I W c d)) /\
+  (lrl_knows M A Q Y S I N U W /\ (lrl_written M A Q Y T g O S I J Z k /\ lrl_dealt M A c d Z B))) $;
+--| A change of the octets `X`, from `M` to `N`, that leaves a part of the state as it is
+theorem lrl_baseKept (X P L M N A Q O Y T F G K: class) (hA: $ xSet A $):
+  $ lrl_base P L M A Q O Y T F G K /\ ((blm_same X M N /\ lrl_mild X A Q) /\ blm_far X (blm_span (pAdd A blf_reader_count) (pAdd A blf_reader_made))) ->
+    lrl_base P L N A Q O Y T F G K $;
+theorem lrl_knowsKept (X P L M N A Q K Y W: class) (s i n z: set):
+  $ (((lrc_ready P L M A Q K /\ lrl_symbols M A Q Y) /\ blm_same X M N) /\
+    ((blm_far X (blm_span (pAdd A blf_reader_undone) (pAdd A blf_reader_undone_end)) /\ blm_far X (blm_span (pAdd A blf_reader_level) (pAdd A blf_reader_slots))) /\
+    ((blm_far X (lrc_inSymbols A Q mz u10) /\ blm_far X (lrc_inSymbols A Q u10 u20)) /\ blm_far X (blm_span (lrc_undones A Q) (lrc_todos A Q))))) /\
+    lrl_knows M A Q Y s i n z W -> lrl_knows N A Q Y s i n z W $;
+theorem lrl_writtenKept (X P L M N A Q K O Y T G Z V: class) (s i j: set):
+  $ (((lrc_ready P L M A Q K /\ lrc_ends M A Q O) /\ blm_same X M N) /\ (blm_far X (blm_span (pAdd A blf_reader_low) (pAdd A blf_reader_out_end)) /\
+    (blm_far X (blm_span (lrc_nodes A Q) (lrc_symbols A Q)) /\ blm_far X (blm_span (lrc_out A Q) O)))) /\
+    lrl_written M A Q Y T G O s i j Z V -> lrl_written N A Q Y T G O s i j Z V $;
+theorem lrl_dealtKept (X M N A C D Z B: class):
+  $ ((pNat A /\ blm_same X M N) /\ blm_far X (blm_span (pAdd A blf_reader_blocks) (pAdd A blf_reader_count))) /\ lrl_dealt M A C D Z B -> lrl_dealt N A C D Z B $;
+theorem lrl_restKept (P L M N A Q O Y T F Z B: class) (s i j n u w: set) (hA: $ xSet A $):
+  $ blm_same (lrl_loose A Q) M N /\ lrl_rest P L M A Q O Y T F w s i j n u Z B -> lrl_rest P L N A Q O Y T F w s i j n u Z B $;

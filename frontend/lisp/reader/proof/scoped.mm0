@@ -1,0 +1,19 @@
+import "undoes.mm0";
+--| An item, a datum and the end of a scope come on the stack of the scopes
+theorem lrl_scopesPush (M Y A: class) (c p g k f x y v s i u j e n z: set): $ (paLT c (Tb1 (Tb1 u2)) /\ ~ c = Tb1 u4) /\ lrl_scopes M Y A s i u j e n z ->
+  lrl_scopes M Y A (pr (lrl_todo c p g k f x y) s) (pr v i) u j e n z $;
+theorem lrl_scopesPushDatum (M Y A: class) (p x s i u j e n z: set): $ lrl_scopes M Y A s i u j e n z ->
+  lrl_scopes M Y A (pr (lrl_todo (Tb1 (Tb1 u2)) p mz mz mz mz mz) (pr (lrl_todo (Tb0 (Tb1 (Tb1 u1))) mz mz mz mz x mz) s)) i u j e n z $;
+theorem lrl_scopesPushLeave (M Y A: class) (s i u j e n z v b m t: set): $ (lrl_hidden M Y u j v b /\ lrl_names b (ms e) m t) /\ lrl_scopes M Y A s i u j e n z ->
+  lrl_scopes M Y A (pr (lrl_todo (Tb1 u4) mz mz mz mz u mz) s) (pr (lra_leave n z) i) v b (ms e) m t $;
+--| The same back
+theorem lrl_scopesPop (M Y A: class) (c p g k f x y s i u j e n z: set) {v r: set} (hA: $ xSet A $): $ (paLT c (Tb1 (Tb1 u2)) /\ ~ c = Tb1 u4) /\
+  lrl_scopes M Y A (pr (lrl_todo c p g k f x y) s) i u j e n z -> E. v E. r (i = pr v r /\ lrl_scopes M Y A s r u j e n z) $;
+theorem lrl_scopesPopDatum (M Y A: class) (p g k f x y s i u j e n z: set) {l r: set} (hA: $ xSet A $):
+  $ lrl_scopes M Y A (pr (lrl_todo (Tb1 (Tb1 u2)) p g k f x y) s) i u j e n z ->
+    E. l E. r (s = pr (lrl_todo (Tb0 (Tb1 (Tb1 u1))) mz mz mz mz l mz) r /\ lrl_scopes M Y A r i u j e n z) $;
+theorem lrl_scopesPopLeave (M Y A: class) (p g k f x y s i u j e m t: set) {b l n z r: set} (hA: $ xSet A $):
+  $ lrl_scopes M Y A (pr (lrl_todo (Tb1 u4) p g k f x y) s) i u j e m t -> E. b E. l E. n E. z E. r ((i = pr (lra_leave n z) r /\ e = ms l) /\
+    ((lrl_hidden M Y x b u j /\ lrl_names j e m t) /\ lrl_scopes M Y A s r x b l n z)) $;
+theorem lrl_scopesEmpty (M Y A: class) (i u j e n z: set) (hA: $ xSet A $): $ lrl_scopes M Y A mz i u j e n z ->
+  (i = mz /\ u = A) /\ (lrl_names j mz mz mz /\ (e = mz /\ (n = mz /\ z = mz))) $;

@@ -1,0 +1,20 @@
+import "../../../../backend/baseline/proof/records.mm0";
+import "../../../../backend/object/proof/octets.mm0";
+import "../../push/args.mm0";
+import "../../push/intro.mm0";
+--| `E` octets at `P` in `O` are those at `D` in `Q`; `A` and `B` are the places `I` behind `P` and `D`
+def lrc_moved (O Q P D E: class): wff = $ (pNat P /\ (pNat D /\ pNat E)) /\ bytes_slice O P E = bytes_slice Q D E $;
+def lrc_both (P D I A B: class): wff = $ pNat I /\ (A = pAdd P I /\ B = pAdd D I) $;
+theorem lrc_movedSlice (O Q P D E I A B J K: class): $ (lrc_moved O Q P D E /\ lrc_both P D I A B) /\ ((pNat J /\ pNat K) /\ ~ paLT E (pAdd I (pAdd J K))) ->
+  bytes_slice O (pAdd A J) K = bytes_slice Q (pAdd B J) K $;
+--| The record `R` with `L` words ends at the cursor `V`, the place `j` behind `P`. If that is within the octets, `Q` has it too
+def lrc_recordGoes (Q P D E I B T R L V: class) (.j .a .b .s: set): wff = $
+  E. j E. a E. b E. s ((lrc_both P D j a b /\ (V = blv_at a s /\ (j = pAdd (pAdd I u40) (pMul u8 L) /\ ~ paLT j I))) /\
+    (~ paLT E j -> blv_record Q (blv_at B T) R L (blv_at b s))) $;
+theorem lrc_record (O Q P D E R L V: class) (i p q t: set):
+  $ (lrc_moved O Q P D E /\ lrc_both P D i p q) /\ blv_record O (blv_at p t) R L V -> lrc_recordGoes Q P D E i q t R L V $;
+--| The same for the constant `X` of the slot `N`
+def lrc_slotGoes (Q P D E Y L I B T N X V: class) (.j .a .b .s: set): wff = $
+  E. j E. a E. b E. s ((lrc_both P D j a b /\ (V = blv_at a s /\ ~ paLT j I)) /\ (~ paLT E j -> blv_slot Q Y L (blv_at B T) N X (blv_at b s))) $;
+theorem lrc_slot (O Q P D E Y L N X V: class) (i p q t: set):
+  $ (lrc_moved O Q P D E /\ lrc_both P D i p q) /\ blv_slot O Y L (blv_at p t) N X V -> lrc_slotGoes Q P D E Y L i q t N X V $;
