@@ -25,7 +25,7 @@
 		(define fill-loads (append (loads "rows" row-entries) (loads "used" used-entries)))
 		(define fill-items '((word Tv) (word Ov)))
 		(define fill-way
-			(list "blr_fillWay" '("fill-order" startkeeps) fill-items '(12 0 (at A 0) Tv Ov) '() '(spans (A "rows" "head-frame")) (take fill-loads 1)
+			(list "blr_fillWay" '("fill-order" keeps) fill-items '(12 0 (at A 0) Tv Ov) '() '(spans (A "rows" "head-frame")) (take fill-loads 1)
 				(ok-goal "compile-lift-used+635" '("mz" "A" "Tv" "Ov"))))
 		(define fill-steps (apply way-steps fill-way))
 		(define F (apply way (cons F fill-way)))

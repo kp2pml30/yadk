@@ -10,7 +10,7 @@
 		(only (backend baseline proof common) field offset ok-goal)
 		(only (backend baseline proof ways) way way-steps needs)
 		(prefix (only (backend baseline proof clearnames) F) backend/baseline/proof/clearnames:))
-	(export F order-regs order-entries ring-entries order-loads)
+	(export F order-regs order-entries ring-entries order-loads order-steps)
 	(begin
 		(define F (unit "backend/baseline/proof/fillorder"))
 		(import-unit F backend/baseline/proof/clearnames:F)

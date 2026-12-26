@@ -32,10 +32,10 @@
 		(theorem F blj_takesOne ((L S class) (t u set) (bound x set)) #"blp_takes L S t /\ blp_takes L S u -> t = u"
 			'(Lsyl (!! blj_setsSame x) (!! iald x (ibid (exp (!! blj_takesLess x)) (exp (Lsyl (!! blj_takesLess x) (iand (iand (Lsyl anr anl) (Lsyl anl anl)) anr)))))))
 		(define (one-less q t p) (str "((blj_size " t " " p #" /\ pNat " p #") /\ " q " = pAdd u1 " p ")"))
-		(theorem F blj_lessC ((Q T U p class)) (str "T = U -> (" (one-less "Q" "T" "p") " <-> " (one-less "Q" "U" "p") ")") (proof (by congr)))
+		(theorem F blj_oneLessC ((Q T U p class)) (str "T = U -> (" (one-less "Q" "T" "p") " <-> " (one-less "Q" "U" "p") ")") (proof (by congr)))
 		(theorem F blj_sizeLessAt ((S Q class) (x u set) (bound t p set) (hS "xSet S") (hQ "xSet Q")) (str #"blj_size S Q /\ blp_takes x S u -> E. p " (one-less "Q" "u" "p"))
 			(open '(Lsyl (!! blj_sizeTake x t p hS hQ) (iand anl (Lsyl (blj_takesHas xSetS) anr))) (list '(t p)
-				(ex '(p) `(mpbid (Lsyl blj_lessC (Lsyl (!! blj_takesOne y1) (iand ,(on 'anr 'anl) ,(from 1 'anr)))) ,(on 'anr 'anr))))))
+				(ex '(p) `(mpbid (Lsyl blj_oneLessC (Lsyl (!! blj_takesOne y1) (iand ,(on 'anr 'anl) ,(from 1 'anr)))) ,(on 'anr 'anr))))))
 		(theorem F blj_sizeLessC ((L K S T U Q class) (bound p set)) (str #"L = K /\ T = U -> ((blj_size S Q /\ blp_takes L S T -> E. p " (one-less "Q" "T" "p") #") <-> (blj_size S Q /\ blp_takes K S U -> E. p " (one-less "Q" "U" "p") "))") (proof (by congr)))
 		(theorem F blj_sizeLess ((L S T Q class) (bound p set) (hL "xSet L") (hS "xSet S") (hT "xSet T") (hQ "xSet Q")) (str #"blj_size S Q /\ blp_takes L S T -> E. p " (one-less "Q" "T" "p"))
 			`(Lmpd Lid (!! opsUse x1 (La1i hL) (!! opsUse u1x (La1i hT) (mpbid (Lsyl (!! blj_sizeLessC p) (iand ,(at 2 1) ,(at 2 2))) (La1i (!! blj_sizeLessAt t1 p hS hQ)))))))
