@@ -114,19 +114,21 @@
 						(mpbird (Lsyl blp_stepC (iand (iand ,(was `(Lsyl anl ,inner)) ,(was `(Lsyl anr ,inner))) (iand ,(was `(Lsyl anr ,outer)) anr))) ,(was '(Lsyl anr (Lsyl anl anr)))))))))))
 
 		# --The memory
-		(def F pub blp_holds ((A M S class) (dummy c s l g a z i j w n x d set)) wff
+		(def F pub blp_booked ((A M W class) (dummy n x set)) wff #"W = mz \/ E. n E. x (W = pr u1 (pr n x) /\ (blr_lispBook M A n x /\ ~ paLT blc_names (ms (ms n))))")
+		(def F pub blp_holds ((A M S class) (dummy c s l g a z i j w d set)) wff
 			(str #"E. c E. s E. l E. g E. a E. z E. i E. j E. w E. d ((S = blp_state (pr c (pr s l)) (pr g (pr a z)) (pr i j) w d /\
 			(mem_raw_loadRel M (pAdd A blf_block_count) u8 c /\ (mem_raw_loadRel M (pAdd A blf_blocks_seen) u8 s /\ mem_raw_loadRel M (pAdd A blf_last_block) u8 l))) /\
 			(((mem_raw_loadRel M (pAdd A blf_stage) u8 g /\ (g = mz \/ (mem_raw_loadRel M (pAdd A blf_slot) u8 a /\ mem_raw_loadRel M (pAdd A blf_slots) u8 z))) /\
 				(mem_raw_loadRel M (pAdd A blf_lambda) u8 i /\ mem_raw_loadRel M (pAdd A blf_lambda_end) u8 j)) /\
-				(w = mz \/ E. n E. x (w = pr u1 (pr n x) /\ blr_lispBook M A n x))))"))
+				blp_booked A M w))"))
 		(def F pub blp_frame ((A N K M class) (dummy j set)) wff (str #"(mem_raw_loadRel M (pAdd A blf_shift) u8 u1 /\ paLT K u10000000000) /\
 			E. j (blt_records N j /\ (mem_raw_loadRel M (pAdd A blf_blocks_end) u8 (pAdd j u2) /\ ~ paLT (pAdd j u2) K))"))
 		(define (block-word odd?) (str "E. e (mem_raw_loadRel M (pAdd (pAdd A blc_size_arena) (pMul u8 l)) u8 e /\\ " (if odd? "" "~ ") "blr_odd e)"))
-		(def F pub blp_blocks ((A K M U S class) (dummy c s g j w d l e set)) wff
-			(str #"A. l (bly_has U l -> (pNat l /\ paLT l K) /\ " (block-word #true) #") /\
-			E. c E. s E. g E. j E. w E. d (S = blp_state (pr c s) g j w d /\ (A. l (l e. d -> pNat l /\ paLT l c) /\
-				A. l ((l e. d \/ ((pNat l /\ paLT l K) /\ ~ paLT l c)) -> " (block-word #false) ")))"))
+		(def F pub blp_known ((A K M U class) (dummy l e set)) wff (str #"A. l (bly_has U l -> (pNat l /\ paLT l K) /\ " (block-word #true) ")"))
+		(def F pub blp_below ((C D class) (dummy l set)) wff #"A. l (l e. D -> pNat l /\ paLT l C)")
+		(def F pub blp_open ((A K M C D class) (dummy l e set)) wff (str #"A. l ((l e. D \/ ((pNat l /\ paLT l K) /\ ~ paLT l C)) -> " (block-word #false) ")"))
+		(def F pub blp_blocks ((A K M U S class) (dummy c s g j w d set)) wff
+			#"blp_known A K M U /\ E. c E. s E. g E. j E. w E. d (S = blp_state (pr c s) g j w d /\ (blp_below c d /\ blp_open A K M c d))")
 		(def F pub blp_reads ((A G O W M class) (dummy q i n set)) wff (str #"(blm_same (blm_span A (pAdd A W)) O M /\ ~ paLT W blc_size_arena) /\
 			E. q E. i E. n ((mem_raw_loadRel M (pAdd A blf_next) u8 q /\ (mem_raw_loadRel M (pAdd A blf_lowest) u8 i /\ mem_raw_loadRel M (pAdd A blf_ops) u8 n)) /\ pr q (pr i n) e. G)"))
 		(define (memory m u s) (str "((blp_holds A " m " " s #" /\ blp_blocks A K " m " " u " " s #") /\ (blp_frame A N K " m #" /\ blp_reads A G O W " m "))"))
