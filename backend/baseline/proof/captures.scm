@@ -41,7 +41,6 @@
 		(define (with-words items lists) (cond ((null? items) '()) ((> (length (car items)) 7) (cons (append (car items) (list (car lists))) (with-words (cdr items) (cdr lists)))) (else (cons (car items) (with-words (cdr items) lists)))))
 		(define F (pushed-chain F 'blr_closurePushed (with-words closure-items '(Xt Xn)) '(Nn Lv Cv Bv Vv Xt Xn)))
 		(define op-closure 93)
-		(def F pub blr_opClosure () class (number-text op-closure))
 		(def F pub blr_closureItems ((Nn Bv Cv Vv Lv Xt Is class)) class (made-text (with-words closure-items (list 'Xt (string->symbol next-names)))))
 		(theorem F blr_fromPairs ((E S class) (bound t a c i v set)) "pNat S -> blr_allPairs (blr_namesFrom E S)"
 			(let* ((was 'anrr))
@@ -57,7 +56,7 @@
 		(define (load m f v) (str "mem_raw_loadRel " m " (pAdd A " (number-text (current f)) ") u8 " v))
 		(define item-load (str "mem_raw_loadRel M (pAdd A " (number-text (field "item")) ") u8 (pAdd A " (number-text (field "current")) ")"))
 		(define loads (str "(" item-load #" /\ (" (load "M" "e" "Nn") #" /\ (" (load "M" "a" "Nn") #" /\ (" (load "M" "b" "Bv") #" /\ (" (load "M" "c" "Cv") #" /\ " (load "M" "v" "Vv") ")))))"))
-		(define high "blr_high M A S (blt_put blr_opClosure Fn Nn Bv Cv Fd Vv) Nn X")
+		(define high "blr_high M A S (blt_put blc_op_closure Fn Nn Bv Cv Fd Vv) Nn X")
 		(define (place-name f) (string->symbol (str "blr_place_" f)))
 		(define F (fold (λ (F f) (add-theorem F (place-name f) '((A class))
 				(str "pNat A -> pAdd (pAdd A " (number-text (field "current")) ") " (number-text (offset (str "blf_work_" f))) " = pAdd A " (number-text (current f))) '(:steps (by lia))))
@@ -78,7 +77,7 @@
 
 		# --What the state has to know of the blocks: there is room for 1 more, and with it the items to come are right for the same labels
 		(define bottom "(pAdd A blf_stack)")
-		(define at-work-text "(pr (blt_with (blt_put blr_opClosure Fn Nn Bv Cv Fd Vv) Nn X) Is)")
+		(define at-work-text "(pr (blt_with (blt_put blc_op_closure Fn Nn Bv Cv Fd Vv) Nn X) Is)")
 		(define splits-off
 			(str #"(((mem_raw_loadRel M (pAdd A blf_block_count) u8 Bc /\ (pNat Bc /\ paLT Bc " (number-text blocks) #")) /\ (mem_raw_loadRel M (pAdd A blf_shift) u8 Sh /\ (pNat Lv /\ pAdd Lv Sh = Bc))) /\ "
 				#"(mem_raw_loadRel M (pAdd A blf_blocks_end) u8 Be /\ paLT Bc Be)) /\ A. m ((blm_same (blr_splitting A) M m /\ (mem_raw_loadRel m (pAdd A blf_block_count) u8 (pAdd u1 Bc) /\ blr_lispBook m A Nx Tx)) -> pr m (pr Un Js) e. Lo)"))
@@ -127,7 +126,7 @@
 		(define wrote (str "(blr_wrote A " k-now ")"))
 		(theorem F blr_closureWrites ((A Nn class)) (str #"pNat A /\ pNat Nn -> blm_less " changes " " wrote)
 			(let* ((f (λ (name) (at-field 'anl name))) (own `(Lsyl blr_endNat (iand anl (Lsyl blr_twoNat anr)))) (plus (λ (p k) `(Lsyl blr_fieldNat (iand ,p ,(n k)))))
-					(in (λ (k p) (let ((at (foldr (λ (_ p) `(Lsyl blm_underRight ,p)) (if (= k 4) p `(Lsyl blm_underLeft ,p)) (iota 0 1 k)))) `(Lsyl blm_lessSpan ,at))))
+					(in (λ (k p) (let ((at (foldr (λ (_ p) `(Lsyl blm_underRight ,p)) (if (= k 5) p `(Lsyl blm_underLeft ,p)) (iota 0 1 k)))) `(Lsyl blm_lessSpan ,at))))
 					(whole (λ (k a b) (in k `(Lsyl blm_underEnds (iand (iand (iand ,(f a) ,(f b)) (iand ,(f a) ,(f b))) (iand (Lsyl ordIrrefl ,(f a)) (Lsyl ordIrrefl ,(f b)))))))))
 				(named (foldr (λ (p r) (if r `(Lsyl blm_lessAnd (iand ,p ,r)) p)) #false
 					(list (whole 1 "top" "stack")
@@ -234,7 +233,7 @@
 		(define lift-bound '(w m y q g l s j k z i t a c v o p x n u h d f))
 		(define lift-text
 			(str"(" nums #" /\ (blr_zeros X /\ (pr M (pr Un " at-work-text ") e. Lo -> " off "))) -> blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispNames A) (blr_lispLater A) Lo "
-				"(blt_put blr_opClosure Fn Nn Bv Cv Fd Vv) Nn X Is " old-names " Un " post-items " " new-names " Rn " row-steps " mz bln_row_closure P L R N b"))
+				"(blt_put blc_op_closure Fn Nn Bv Cv Fd Vv) Nn X Is " old-names " Un " post-items " " new-names " Rn " row-steps " mz bln_row_closure P L R N b"))
 		(define F (add-theorem F 'blr_closureLift `((,@lift-classes class) (b set) (bound ,@lift-bound set) ,@lift-sets) lift-text
 			(let* ((op (num op-closure)) (rest (apply pS (map car item-sets))) (h (on 'anl 'anl 'anl 'anl)) (in (λ steps (apply on (append '(anl anl anl anr) steps))))
 					(ready (in 'anl 'anl)) (nat-a (λ (p) (pth p 'anr 'anl 'anl 'anl))) (high (in 'anl 'anr)))

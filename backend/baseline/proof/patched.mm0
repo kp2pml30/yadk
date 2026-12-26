@@ -1,0 +1,12 @@
+import "waits.mm0";
+--| The number `N` of a quad that comes next: its lowest 32 bits are at `I`, and the text behind it goes on
+theorem blt_textFour (V I E N J L T X: class): $ ((pNat I /\ (sx_isList abs_ins (sx_Cons (sx_iQuad N) J) /\ (ws_isSet L /\ ws_isSet T))) /\
+  abl_text V E (ab_puts (sx_Cons (sx_iQuad N) J) L T) I mz) /\ (sx_isNat N /\ (pNat X /\ paRem (natv N) u100000000 X)) ->
+  blt_four V I X /\ ((sx_isList abs_ins J /\ (ws_isSet L /\ ws_isSet T)) /\ abl_text V E (ab_puts J L T) (pAdd I u4) mz) $;
+theorem blt_quadFour (V M O I H E N J L T X: class): $ blo_to V M O I H E (sx_Cons (sx_iQuad N) J) L T /\ (sx_isNat N /\ (pNat X /\ paRem (natv N) u100000000 X)) ->
+  blt_four V I X /\ ((sx_isList abs_ins J /\ (ws_isSet L /\ ws_isSet T)) /\ abl_text V E (ab_puts J L T) (pAdd I u4) mz) $;
+--| Another number at `P` leaves what is behind it, and what the memory has before it
+theorem blt_patchText (V W P X E L I: class): $ blt_patch V W P X /\ ((pNat P /\ pNat I) /\ ~ paLT I (pAdd P u4)) -> abl_text V E L I mz -> abl_text W E L I mz $;
+theorem blt_patchHas (V W M O P H X: class): $ blt_patch V W P X -> blo_has V M O P H -> blo_has W M O P H $;
+--| Behind the last place that waits, more of the ELF is as it will be
+theorem blt_owedOn (V Vf Ls Z K I P: class): $ blt_owed V Vf Ls Z K I /\ ((pNat I /\ pNat P) /\ ~ paLT P I) -> blt_owed V Vf Ls Z K P $;

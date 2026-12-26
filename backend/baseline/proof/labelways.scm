@@ -20,7 +20,7 @@
 
 		# --emit-label
 		(define (entry-items word)
-			`((below Bl ,(expt 2 40)) (base E 8) (load A "blocks" (at A ,arena)) (fact (add (at A ,arena) (lin 0 (8 Bl))) (at E 0) "cgr_sum (pAdd A blc_size_arena) (pAdd mz (pMul u8 Bl)) E")
+			`((below Bl ,(expt 2 44)) (base E 8) (load A "blocks" (at A ,arena)) (fact (add (at A ,arena) (lin 0 (8 Bl))) (at E 0) "cgr_sum (pAdd A blc_size_arena) (pAdd mz (pMul u8 Bl)) E")
 				(load E 0 ,word) (here 16) (load A "emit-label-frame" W)))
 		(define known-word '(lin 1 (2 X)))
 		(define to-end '("emit-label+29" "emit-label+15"))
