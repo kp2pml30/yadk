@@ -20,8 +20,7 @@
 	(let room (if is-short (needed-of octets runtime) (size reader)))
 	(let R (linux_amd64_mmap room))
 	(did-work R)
-	(now! text input)
-	(now! begun input)
+	# R is all zeros, so the place is 0
 	(needs is-short (if is-right beyond no-runtime))
 	(jump read-text (R input n runtime)))
 # 16 hexadecimal digits to stderr: how many octets of the text are before the place, and in the last 2 the reason
