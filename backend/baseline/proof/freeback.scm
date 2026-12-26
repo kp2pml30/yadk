@@ -224,7 +224,7 @@
 		# --All laps
 		(theorem F blr_backLaps ((P L R M A N class) (b set) (bound i j m k u c d g h p q r x e set) (hA "xSet A")) (str given " -> blr_lap P L R bln_back (blr_backing M A) " others " " k12 " " laps " b")
 			(let ((lap (λ (name) `(exp (!! ,name c d g h p q r u x e hA xSetS xSetS)))))
-				(named `(Lsyl (!! blr_lapIs i j m k u) (!! iald i (!! iald j (!! iald m (!! iald k (exp
+				(named `(Lsyl (!! blr_lapIs i j m k) (!! iald i (!! iald j (!! iald m (!! iald k (exp
 					(Lsyl (casesd ,(lap 'blr_backLow) ,(lap 'blr_backHigh))
 						(iand anl (iand ,(on 'anr 'anl) (iand (Lsyl (!! blr_backingOut c d xSetS xSetS) ,(on 'anr 'anr 'anl)) (Lsyl (!! blr_backNextIs u) ,(on 'anr 'anr 'anr)))))))))))))))
 		(define all-behind (str "A. m ((" (has k12 "m") ") -> blp_ok P L R bln_back m " (args-text (list k12 "A")) " b N)"))

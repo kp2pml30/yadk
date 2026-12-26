@@ -71,7 +71,7 @@
 						(taken (behind st in (name-at st 0) frame `(Lsyl (bls_idled ,@sets (iani ,(bkM-nat frame) ,(le frame (field "args")))) (iand ,(has in 'core) ,step)) step
 							`(Lsyl blm_sameLess (iand (Lsyl ,(less 'bls_idleTurns frame frame) ,(order-of in)) ,step)) step (λ (ord args-region) (region-far ord (idle-to frame) args-region)) #false) 3))))
 				(λ (st ready rest)
-					`(Lsyl (!! blr_backLoop ,@(bound st 15) ,(has st 'mem) hA) (iand
+					`(Lsyl (!! blr_backLoop ,@(bound st 14) ,(has st 'mem) hA) (iand
 						(iand ,ready (Lsyl (!! blr_orderedIs ,(name-at st 0) ,(name-at st 1)) ,(fixed-at st)))
 						(Lsyl (!! blr_backEndIs ,(name-at st 0)) (!! iald ,(name-at st 0) (exp ,rest))))))
 				next))
