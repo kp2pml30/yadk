@@ -54,9 +54,14 @@
 		(define (type-of t) (if (eq? (car t) 'oBv) (cadr t) (if (eq? (car t) 'bBv) (cadr t) (list 'code (map type-of (cadr t))))))
 		(define (type-text t) (if (number? t) (str "(yb_bv " (number-text t) ")") (error "walk: a cut at a code value" t)))
 		(define (join sep xs) (if (null? xs) "" (foldr (λ (x r) (if r (str x sep r) x)) #f xs)))
-		(define (all-of xs) (if (null? xs) "T." (foldr (λ (x r) (if r (str "(" x #" /\ " r ")") x)) #f xs)))
-		(define (all-proofs ps) (if (null? ps) '(La1i tru) (foldr (λ (p r) (if r `(iand ,p ,r) p)) #f ps)))
-		(define (part i n p) (if (= i 0) (if (= n 1) p (fst p)) (part (- i 1) (- n 1) (snd p))))
+		# conjunctions of XS as balanced trees: a piece may have 100 words, and takes each of them out
+		(define (tree both none xs)
+			(if (null? xs) none
+				(let loop ((n (length xs)) (xs xs))
+					(if (= n 1) (car xs) (let ((h (quotient n 2))) (both (loop h (take xs h)) (loop (- n h) (drop xs h))))))))
+		(define (all-of xs) (tree (λ (x y) (str "(" x #" /\ " y ")")) "T." xs))
+		(define (all-proofs ps) (tree (λ (p q) `(iand ,p ,q)) '(La1i tru) ps))
+		(define (part i n p) (if (= n 1) p (let ((h (quotient n 2))) (if (< i h) (part i h (fst p)) (part (- i h) (- n h) (snd p))))))
 		(define (index x xs) (let loop ((xs xs) (i 0)) (cond ((null? xs) #false) ((equal? (car xs) x) i) (else (loop (cdr xs) (+ i 1))))))
 
 		(define (add-def F name text) (put F 'decls (cons (list 'def name 'local (def-text name '() 'class text) #false) (get F 'decls '()))))

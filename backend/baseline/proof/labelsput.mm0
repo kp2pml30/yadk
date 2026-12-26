@@ -1,0 +1,5 @@
+import "../../amd64-baseline/proof/places.mm0";
+import "shapes.mm0";
+--| A name gets the place `P`: each label that a place has is still one of the `Nb` blocks
+theorem blr_labelsPut (U X P Ls Nb: class) {m: set}: $ (sx_isPlaces U /\ (sx_isNat X /\ sx_isPlace P)) /\
+  (blr_labels U Ls Nb /\ A. m (P = sx_pLab m -> (pNat (natv m) /\ paLT (natv m) Nb))) -> blr_labels (bl_put U X P) Ls Nb $;

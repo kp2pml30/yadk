@@ -37,7 +37,7 @@
 		(define (all m r) (str "blr_all J V Vf " m " A B C O S G I Q H Sr D W Z F " r " Hw Ls Ad Nb K"))
 		(define to-do "(pr Un (pr (blt_with Fi E X) Is))")
 		(define (state m y r rn kc)
-			(str "(((blm_ready P L " m #" A N /\ ((blr_high " m #" A S Fi E X /\ blr_allowed " m #" A Dp Fi) /\ blr_roomy " m #" A)) /\ " (all m r) #") /\ ((blr_coming " m #" A S Zs Dp Is /\ (pr " m " " y #" e. Ev /\ pr "
+			(str "(((blm_ready P L " m #" A N /\ ((blr_high " m #" A S Fi E X /\ blr_allowed " m #" A S Dp Fi E X) /\ blr_roomy " m #" A)) /\ " (all m r) #") /\ ((blr_coming " m #" A S Zs Dp Is /\ (pr " m " " y #" e. Ev /\ pr "
 				m " " to-do #" e. Lo)) /\ (" r " = pAdd " kc " " rn #" /\ pNat " rn ")))"))
 		(define before (state "M" "Y" "Rg" "Re" "Kg"))
 		(define scope-in (str "(" (load "M" "scope" "s") #" /\ (pNat s /\ paLT s u10000000000))"))
@@ -52,8 +52,8 @@
 		(theorem F blr_roomyNow ((M N A B C O S Zs Dp Is class) (bound p q x y set))
 			#"(bls_order A B C O S /\ blm_same (blr_behind A S) M N) /\ (blr_coming M A S Zs Dp Is /\ blr_roomy M A) -> blr_roomy N A"
 			`(Lmpd (Lsyl (!! blr_comingOut p q) ,(on 'anr 'anl)) (!! opsElim p (!! opsElim q (exp (Lsyl (!! blr_roomyKeep p x y) (iand ,(on 'anl 'anl) (iand ,(on 'anr 'anl 'anl 'anl) ,(on 'anl 'anr 'anr)))))))))
-		(theorem F blr_allowedNow ((M N A B C O S Zs Dp Is Fi class) (bound p q x y set))
-			#"(bls_order A B C O S /\ blm_same (blr_behind A S) M N) /\ (blr_coming M A S Zs Dp Is /\ blr_allowed M A Dp Fi) -> blr_allowed N A Dp Fi"
+		(theorem F blr_allowedNow ((M N A B C O S Zs Dp Is Fi E X class) (bound p q x y set))
+			#"(bls_order A B C O S /\ blm_same (blr_behind A S) M N) /\ (blr_coming M A S Zs Dp Is /\ blr_allowed M A S Dp Fi E X) -> blr_allowed N A S Dp Fi E X"
 			`(Lmpd (Lsyl (!! blr_comingOut p q) ,(on 'anr 'anl)) (!! opsElim p (!! opsElim q (exp (Lsyl (!! blr_allowedKeep p x y) (iand ,(on 'anl 'anl) (iand ,(on 'anr 'anl 'anl 'anl) ,(on 'anl 'anr 'anr)))))))))
 		# from the paths to `stat`, the state, the change of the frame and `scope`: the state at `m`
 		(define (all-moved state-at frame-same)
@@ -122,9 +122,9 @@
 			(str "A. m (" (conj (stashed "m" '(Sv Sw))) " -> " lift ")"))
 		(theorem F blr_oneLess ((K R class)) #"pNat K /\ pNat R -> pAdd (pAdd u1 K) R = ms (pAdd K R)" (proof (by lia)))
 		(theorem F blr_countUp ((K1 K2 N class)) (str #"pNat K1 /\ (pNat K2 /\ pNat N) -> pAdd (pAdd K1 (pAdd " (number-text assign-steps) " K2)) N = pAdd K1 (pAdd " (number-text assign-steps) " (pAdd K2 N))") (proof (by lia)))
-		(theorem F blr_wordLow ((K G class)) (str #"(pNat K /\ paLT K u10000) /\ (pNat G /\ paLT G u10000000000) -> pNat (pAdd K (pMul u10000 G)) /\ paLT (pAdd K (pMul u10000 G)) " (number-text (expt 2 64))) (proof (by lia :cert (#false ((0 1) (1 65536))))))
+		(theorem F blr_knownWordLow ((K G class)) (str #"(pNat K /\ paLT K u10000) /\ (pNat G /\ paLT G u10000000000) -> pNat (pAdd K (pMul u10000 G)) /\ paLT (pAdd K (pMul u10000 G)) " (number-text (expt 2 64))) (proof (by lia :cert (#false ((0 1) (1 65536))))))
 		(theorem F blr_wordBits ((K G class)) #"(pNat K /\ paLT K u10000) /\ (pNat G /\ paLT G u10000000000) -> yb_bits u40 (pAdd K (pMul u10000 G))"
-			`(iand (La1i (iani (iani ,(bkM-nat 64) ,(bkM-lt 0 64)) ,(le 64 64))) (iand (Lsyl anl blr_wordLow) (Lsyl (bi2i (ordLtCongR blm_pow64)) (Lsyl anr blr_wordLow)))))
+			`(iand (La1i (iani (iani ,(bkM-nat 64) ,(bkM-lt 0 64)) ,(le 64 64))) (iand (Lsyl anl blr_knownWordLow) (Lsyl (bi2i (ordLtCongR blm_pow64)) (Lsyl anr blr_knownWordLow)))))
 
 		(define back-steps "(pAdd Kb N)")
 		(define assigned-steps (str "(pAdd " (number-text assign-steps) " " back-steps ")"))

@@ -53,7 +53,7 @@
 		(define (kept z y m n) (sp "blr_kept A B S" z "Eh" y m n))
 		(define (inv m) (str "(" (kept "Z" "Y" "M" m) #" /\ pr " m " (pr w (pr f e)) e. Br)"))
 		(define (gone x g r) (str "(pNat " x #" /\ pAdd " g " " x " = " r ")"))
-		(define (at-item m) (str "(blr_work " m #" A S Fc Ec Wc /\ blr_allowed " m " A Dp Fc)"))
+		(define (at-item m) (str "(blr_work " m #" A S Fc Ec Wc /\ blr_allowed " m " A S Dp Fc Ec Wc)"))
 		(define log-in "(blo_and H e)")
 		(define ends "Zs Dp Ev Eh Lo Co Cc Cb")
 
@@ -131,7 +131,7 @@
 					(iand (Lsyl blm_sameThen (iand ,(fst kept0) (Lsyl blm_sameLess (iand
 							(Lsyl blr_innerMore (iand (iand ,(gi 'hOrder) (iand ,(gi 'hBz) ,(gi 'hBn))) (Lsyl blr_plusLe (iand (Lsyl anl ,(gi 'hBz)) ,branch-nat)))) ,(fst step)))))
 						(Lmpd (iand ,(snd kept0) ,(snd step)) (Lsyl (blr_linksAt sM xSetS xSetS sY sV) ,(gi 'hLink))))
-					(Lmpd ,(on 'anr 'anl 'anr) (Lmpd ,(fst step) (Lsyl (blr_staysAt xSetS xSetS (xSetP xSetS (xSetP xSetS xSetS))) ,(gi 'hStay)))))))))
+					(Lmpd ,(on 'anr 'anl 'anr) (Lmpd ,(fst step) (Lsyl (blr_armStaysAt xSetS xSetS (xSetP xSetS (xSetP xSetS xSetS))) ,(gi 'hStay)))))))))
 		# at a new memory, from the proofs that hold before and after a step that began with the names of the set V
 		(define (chained v gi old step) `(Lsyl (blr_chained ,@chain-hyps ,v) (iand ,gi (iand ,old ,step))))
 
@@ -180,7 +180,7 @@
 							(iand (iand ,(on 'anr 'anl) ,(before 'anr 'anl 'anl 'anr)) (!! iald n (!! iald o (!! iald r (exp
 								(Lsyl (blr_atGo ,@go-hyps) (iand ,(deep 'anl) (iand
 									(iand (Lsyl blr_allReady (iand (iand ,(g 'hReady) ,(nat-end g)) ,all0))
-										(iand (Lmpd ,(fst item) (Lsyl blr_workKeep ,keeps)) (Lsyl (!! blr_allowedKeep p2 r2 q2 x2) (iand ,keeps (iand ,(fst known1) ,(snd item))))))
+										(iand (Lmpd ,(fst item) (Lsyl blr_workKeep ,keeps)) (Lsyl (!! blr_armAllowedKeep p2 r2 q2 x2) (iand ,keeps (iand ,(fst known1) ,(snd item))))))
 									(iand (iand (Lsyl blm_sameThen (iand ,(fst kept0) (Lsyl blm_sameLess (iand (Lsyl blr_armingInner (iand ,order ,(g 'hBz))) ,same-arm)))) ,(snd names))
 										(Lsyl (!! blr_fromSet o r q) (iand ,all0 (iand
 											(iand (Lmpd ,(fst known1) (Lsyl blr_comingKeep ,keeps))

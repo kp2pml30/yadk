@@ -37,7 +37,7 @@ def blr_isRecord (F: class) (.i .r: set): wff = $ E. i E. r (F = pr i r /\ (~ pa
 --| The parts of a row that are done word by word: such an item comes again at its place, below others that its row pushes
 def blr_isPart (F: class) (.i .r: set): wff = $ E. i E. r (F = pr i r /\ ~ paLT i blc_op_fill) $;
 def blr_partRoom: class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))))))))) $;
---| `Dp` of rank 2: as `blr_places`, such a record only at the bottom of the stack, and such a part only with room for 3 more items
-def blr_lispPlace (A P F: class): wff = $ ((blt_isLow F \/ ~ paLT (pAdd A blf_blocks) (pAdd P blr_deepest)) /\ (blr_isRecord F -> P = pAdd A blf_stack)) /\
+--| `Dp` of rank 2: as `blr_places`, such a record never on the stack, and such a part only with room for 3 more items
+def blr_lispPlace (A P F: class): wff = $ ((blt_isLow F \/ ~ paLT (pAdd A blf_blocks) (pAdd P blr_deepest)) /\ (blr_isRecord F -> P = mz)) /\
   (blr_isPart F -> ~ paLT (pAdd A blf_blocks) (pAdd P blr_partRoom)) $;
 def blr_lispPlaces (A: class) (.j .w: set): class = $ relationClass j w (blr_lispPlace A j w) $;

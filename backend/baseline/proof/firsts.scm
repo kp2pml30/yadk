@@ -38,20 +38,33 @@
 		(theorem F blr_splitArena ((A B C O S class)) (str order " -> blm_less (blr_recording A) (blr_arena A S)")
 			(named (region-less 'Lid all-spans '(("stop" "stack") ("stack" "args") ("args" "places") ("places" End)))))
 
-		# --The item at work was the first one of all
-		(define only #"pr p Fi e. Dp -> p = pAdd A blf_stack")
-		(def F pub blr_onlyFirst ((A Dp Fi class) (dummy p set)) wff (str "A. p (" only ")"))
-		(theorem F blr_firstAll ((A Dp Fi class) (bound p set)) (str "blr_onlyFirst A Dp Fi -> A. p (" only ")") (named 'Lid))
-		(define placed "mem_raw_loadRel M (pAdd A blf_top) u8 p -> pr p Fi e. Dp")
-		(theorem F blr_allowedEach ((M A Dp Fi class) (bound p set)) (str "blr_allowed M A Dp Fi -> A. p (" placed ")") (named 'Lid))
+		# --The item at work is a record, so the stack was empty and its words are outside of the arena
+		(define only #"A. p (pr p Fi e. Dp -> p = mz) /\ ~ blt_isLow Fi")
+		(def F pub blr_onlyFirst ((Dp Fi class) (dummy p set)) wff only)
+		(theorem F blr_firstAll ((Dp Fi class) (bound p set)) (str "blr_onlyFirst Dp Fi -> " only) (named 'Lid))
+		(define placed "mem_raw_loadRel M (pAdd A blf_top) u8 p -> blr_mayBe M A S Dp Fi E X p")
+		(theorem F blr_allowedEach ((M A S Dp Fi E X class) (bound p set)) (str "blr_allowed M A S Dp Fi E X -> A. p (" placed ")") (named 'Lid))
 		(define bottom "(pAdd A blf_stack)")
+		(theorem F blr_zeroBelow ((A class)) (str "pNat A -> paLT mz (pAdd A " (number-text (field "stack")) ")") (proof (by lia)))
+		(theorem F blr_firstHigh ((Dp Fi class) (bound p set)) "blr_onlyFirst Dp Fi -> ~ blt_isLow Fi" (named '(Lsyl anr (!! blr_firstAll p))))
+		(theorem F blr_atBottom ((M A S Dp Fi E X class) (bound p set))
+			(str #"(blr_mayBe M A S Dp Fi E X p /\ blr_onlyFirst Dp Fi) /\ (pNat A /\ ~ paLT p " bottom ") -> p = " bottom #" /\ blr_outer M A S E X")
+			(named `(Lmpd ,(on 'anl 'anl) (eord
+				(exp (sylc absurd ,(on 'anl 'anr 'anr) (mpbird ,(congr 'congr_paLT `(Lmpd anr (Lsyl (!! eal p) (Lsyl anl (Lsyl (!! blr_firstAll p) ,(on 'anl 'anl 'anr))))) same)
+					(Lsyl blr_zeroBelow ,(on 'anl 'anr 'anl)))))
+				(exp (iand ,(on 'anr 'anl 'anl) (Lmpd ,(on 'anr 'anr) (eord (exp (sylc absurd (Lsyl blr_firstHigh ,(on 'anl 'anl 'anl 'anr)) anr)) (exp anr)))))))))
 		(define top-then (str "(pAdd " bottom " Oc)"))
 		(define (loads p q)
 			(str "(((mem_raw_loadRel M (pAdd A blf_top) u8 " p #" /\ mem_raw_loadRel M (pAdd A blf_next) u8 " q #") /\ mem_raw_loadRel M (pAdd A blf_stop) u8 Zs) /\ blr_stack M A S Zs Dp Is " p " " q ")"))
-		(theorem F blr_firstLoads ((M A S Zs Dp Is Fi class) (bound p q set)) (str #"blr_coming M A S Zs Dp Is /\ (blr_allowed M A Dp Fi /\ blr_onlyFirst A Dp Fi) -> E. q " (loads bottom "q"))
-			(let ((placed `(Lmpd ,(on 'anr 'anl 'anl 'anl) (Lsyl (!! eal p) (Lsyl (!! blr_allowedEach p) ,(on 'anl 'anr 'anl))))))
-				`(Lmpd (Lsyl (!! blr_comingOut p q) anl) (!! opsElim p (!! eximd q (exp
-					(mpbid (Lsyl blr_loadsC (iand (Lmpd ,placed (Lsyl (!! eal p) (Lsyl (!! blr_firstAll p) ,(on 'anl 'anr 'anr)))) ,same)) anr)))))))
+		(define at-first #"blr_coming M A S Zs Dp Is /\ ((blr_allowed M A S Dp Fi E X /\ blr_onlyFirst Dp Fi) /\ pNat A)")
+		(define first-place
+			`(Lsyl (!! blr_atBottom p) (iand
+				(iand (Lmpd ,(on 'anr 'anl 'anl 'anl) (Lsyl (!! eal p) (Lsyl (!! blr_allowedEach p) ,(on 'anl 'anr 'anl 'anl)))) ,(on 'anl 'anr 'anl 'anr))
+				(iand ,(on 'anl 'anr 'anr) ,(on 'anr 'anr 'anl 'anr 'anl)))))
+		(theorem F blr_firstLoads ((M A S Zs Dp Is Fi E X class) (bound p q set)) (str at-first " -> E. q " (loads bottom "q"))
+			`(Lmpd (Lsyl (!! blr_comingOut p q) anl) (!! opsElim p (!! eximd q (exp (mpbid (Lsyl blr_loadsC (iand ,(fst first-place) ,same)) anr))))))
+		(theorem F blr_firstOuter ((M A S Zs Dp Is Fi E X class) (bound p q set)) (str at-first " -> blr_outer M A S E X")
+			`(Lmpd (Lsyl (!! blr_comingOut p q) anl) (!! opsElim p (!! opsElim q (exp ,(snd first-place))))))
 
 		# --What its block gives: the items, the new names and the count of the blocks
 		(define run "(sxd_from1 (cgr_w A mz))")
@@ -113,11 +126,13 @@
 						(Lsyl (!! blr_splitsAll m) ,(g 'anl 'anr))))))))))
 		(define at-work "(pr (blt_with Fi E X) Is)")
 		(define F (add-public F 'blr_liftFirst `((J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Rn Kt Oc Bl P L R N class) (b set) ,@all-sets)
-			(str #"(blr_onlyFirst A Dp Fi /\ " octets #") /\ (((blm_ready P L M A N /\ blr_high M A S Fi E X) /\ (bls_order A B C O S /\ (pr M Y e. Ev /\ pr M (pr Un " at-work ") e. Lo))) -> " splits-of
+			(str #"(blr_onlyFirst Dp Fi /\ " octets #") /\ (((blm_ready P L M A N /\ blr_high M A S Fi E X) /\ (bls_order A B C O S /\ (pr M Y e. Ev /\ (pr M (pr Un " at-work #") e. Lo /\ blr_outer M A S E X)))) -> " splits-of
 				") -> blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Rn Kt mz Bl P L R N b")
-			(let* ((now (λ steps (apply on (cons 'anr (cons 'anl steps))))) (ready (now 'anl 'anl 'anl)) (all (now 'anl 'anr)))
+			(let* ((now (λ steps (apply on (cons 'anr (cons 'anl steps))))) (ready (now 'anl 'anl 'anl)) (all (now 'anl 'anr)) (known (λ steps (apply now (append '(anr anl anr) steps))))
+					(first `(iand ,(now 'anr 'anl 'anl) (iand (iand ,(now 'anl 'anl 'anr 'anl 'anr) ,(on 'anl 'anl 'anl)) (Lsyl bls_natA ,(order-of all))))))
 				(named `(exp (Lmpd
 					(iand (iand (iand (iand ,all ,(now 'anr 'anr)) (iand ,ready ,(on 'anl 'anl 'anr)))
-						(Lmpd (iand (iand ,ready ,(now 'anl 'anl 'anr 'anl 'anl)) (iand ,(order-of all) ,(now 'anr 'anl 'anr))) ,(on 'anl 'anr))) ,(on 'anr 'anr))
-					(Lsyl (!! blr_firstAt q m x ,@set-names) (Lsyl (!! blr_firstLoads p q) (iand ,(now 'anr 'anl 'anl) (iand ,(now 'anl 'anl 'anr 'anl 'anr) ,(on 'anl 'anl 'anl)))))))))))
+						(Lmpd (iand (iand ,ready ,(now 'anl 'anl 'anr 'anl 'anl)) (iand ,(order-of all) (iand ,(known 'anl) (iand ,(known 'anr) (Lsyl (!! blr_firstOuter p q) ,first))))) ,(on 'anl 'anr)))
+						,(on 'anr 'anr))
+					(Lsyl (!! blr_firstAt q m x ,@set-names) (Lsyl (!! blr_firstLoads p q) ,first))))))))
 	))
