@@ -1,0 +1,8 @@
+import "charged.mm0";
+--| From the block `sum` with numbers of `N` and of `M` digits, and `L` not below both, the program gets to `return` or gives up within
+--| 96 L + 104 steps, and asks for no more than 8 (L + 2) + 8 octets: an object with 1 digit more than the longer number, or a small one too
+theorem lz_sumPaid (P W N M L G: class):
+  $ ((lz_hasRuntime P /\ (pNat W /\ ~ paLT W (pAdd (pMul (ms (ms L)) u8) u8))) /\
+      ((pNat L /\ paLT L u8000000) /\ (((pNat N /\ ~ N = mz) /\ (pNat M /\ ~ M = mz)) /\ (~ paLT L N /\ ~ paLT L M)))) /\
+      (skv_is G u2 (pr (yb_bv u40) N) /\ skv_is G (Tb1 u2) (pr (yb_bv u40) M)) ->
+    skc_run P lz_halted (pMul (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) L) (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))))) W G lzb_85 $;

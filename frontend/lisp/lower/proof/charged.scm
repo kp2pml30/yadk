@@ -14,7 +14,7 @@
 		(prefix (only (logic zf levels) F) logic/zf/levels:)
 		(prefix (only (frontend lisp lower proof cuts) F) frontend/lisp/lower/proof/cuts:)
 		(prefix (only (frontend lisp lower proof blocks) F) frontend/lisp/lower/proof/blocks:))
-	(export F start pay value known-let test-on next-of argument name-is numeral body-of same-cost round-cost go-on new-object leaves)
+	(export F start pay value known-let test-on argument name-is numeral body-of same-cost go-on not-below new-object leaves depth env-of vals-of with root)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/charged"))
 		(import-unit F frontend/sx/baseline/proof/paying:F)
