@@ -1,0 +1,15 @@
+import "working.mm0";
+--| The two records of row-choice: test for false, then branch on its result
+theorem lrl_recordTest (P L M A Q O Y T F U J: class) (f p x: set) (hJ: $ xSet J $):
+  $ pNat f -> lrl_recordStep P L M A Q O Y T F U (pr f p) J mz (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u2))))) f x mz mz mz
+    (pr (ms f) p) (lra_let f (ll_isFalse x) J) $;
+theorem lrl_recordBranch (P L M A Q O Y T F U J: class) (f p x: set) (hJ: $ xSet J $):
+  $ lrl_recordStep P L M A Q O Y T F U (pr f p) J mz (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz x mz mz mz
+    (pr f (pr f p)) (lra_one x J) $;
+--| The zero words of a variable reference count outward frames; those of a binding count slots
+theorem lrl_recordVar (P L M A Q O Y T F U J: class) (f p g i j: set) (hJ: $ xSet J $):
+  $ pNat f /\ pNat i -> lrl_recordStep P L M A Q O Y T F U (pr f p) J i (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u2))))) f g j mz mz
+    (pr (ms f) p) (lra_let f (ll_var g i j) J) $;
+theorem lrl_recordBind (P L M A Q O Y T F U J: class) (f p g x: set) (hJ: $ xSet J $):
+  $ pNat f -> lrl_recordStep P L M A Q O Y T F U (pr f p) J f (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))) f g x mz mz
+    (pr (ms f) p) (lra_let f (ll_bind g x) J) $;
