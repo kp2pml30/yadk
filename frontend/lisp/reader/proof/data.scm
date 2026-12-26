@@ -45,7 +45,7 @@
 				(list "List" '(w p x t g s z n m)
 					(str "((" (below "x") #" /\ (lrn_listed w /\ (lrn_slot M B x mz w /\ lrn_slot M B x u1 p))) /\ (lrc_loop W w p t g s n /\ lrc_fits n m)) -> " node-at))
 				(list "Octets" '(p i e d c x t g s z n m)
-					(str "(((" (below "x") #" /\ ~ paLT H e) /\ (lp_octets d c /\ ((lrn_slot M B x mz (Tb1 u2) /\ lrn_slot M B x u1 p) /\ lrn_list M B Q (Tb1 u1) p i e d))) /\ "
+					(str "(((" (below "x") #" /\ (paLT x i /\ ~ paLT H e)) /\ (lp_octets d c /\ ((lrn_slot M B x mz (Tb1 u2) /\ lrn_slot M B x u1 p) /\ lrn_list M B Q (Tb1 u1) p i e d))) /\ "
 						#"(lrc_after W t g s (lp_bytes c) n /\ ((pNat n /\ pNat m) /\ paLT (pAdd n e) (pAdd m i)))) -> " node-at))
 				(list "End" '(w t g s z n m) #"((z = u1 /\ lrc_at W t g s z n) /\ lrc_fits n m) -> lrc_loop W w mz t g s m")
 				(list "Step" '(w a r t g s n m)
@@ -244,7 +244,7 @@
 			`(exp ,(note row-of
 				(let* ((facts (fst (fst (up 1)))) (row 'anr) (x-i (snd (fst facts))) (listed (fst (snd (snd row)))) (over `(Lsyl lrcNodeOver (iand ,x-i ,(fst row)))))
 					`(iand ,over (iand (Lsyl lrn_octetsNode (iand ,facts ,listed)) (exp ,(node-all
-						`(Lmpd (iand (iand (iand (Lsyl lrcNodeBelow (iand ,(downs 2 over) ,(snd (up 1)))) ,(snd (snd (up 1)))) (iand ,(downs 2 (fst (fst facts))) (iand ,(downs 2 (snd facts)) ,(downs 2 listed))))
+						`(Lmpd (iand (iand (iand (Lsyl lrcNodeBelow (iand ,(downs 2 over) ,(snd (up 1)))) (iand ,(downs 2 (snd x-i)) ,(snd (snd (up 1))))) (iand ,(downs 2 (fst (fst facts))) (iand ,(downs 2 (snd facts)) ,(downs 2 listed))))
 							(iand ,(snd (go-of 0)) (Lsyl lrcOctetsRoom (iand (iand ,(downs 2 x-i) ,(downs 2 (fst row))) ,(room-of 0))))) ,(turn-of 'Octets (snd (up 3))))))))))))
 
 		# -- A list from its parts

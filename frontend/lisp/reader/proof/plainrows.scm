@@ -20,7 +20,7 @@
 		(prefix (only (frontend lisp reader proof dataways) F) frontend/lisp/reader/proof/dataways:)
 		(prefix (only (frontend lisp reader proof waitways) F) frontend/lisp/reader/proof/waitways:)
 		(prefix (only (frontend lisp reader proof midst) F) frontend/lisp/reader/proof/midst:))
-	(export F given-text item-text node-text slots-text behind-text goal-text after given opened way-in items-of of-item of-node first-midst behind fails-behind finished
+	(export F given-text item-text node-text node-at slots-text behind-text goal-text after given opened way-in items-of of-item of-node first-midst behind fails-behind finished
 		word-of args-of made-of nat-of at-midst constant-call bits-all closed-bits lift binders turn popped leaf-text leaf-turn leaf-midst leaf-given leaf-node leaf-slots leaf-extra leaf-n
 		behind-then behind-stops)
 	(begin

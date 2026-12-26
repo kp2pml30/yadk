@@ -21,7 +21,7 @@ def lrc_doesList (M B Q H W: class) (.w .p .x .t .g .s .z .n .m: set): wff = $
   A. w A. p A. x A. t A. g A. s A. z A. n A. m ((((pNat x /\ paLT x H) /\ (lrn_listed w /\ (lrn_slot M B x mz w /\ lrn_slot M B x u1 p))) /\
     (lrc_loop W w p t g s n /\ lrc_fits n m)) -> lrc_at W (lrc_item (Tb1 (Tb1 u2)) (lrn_at B x) mz t) g s z m) $;
 def lrc_doesOctets (M B Q H W: class) (.p .i .e .d .c .x .t .g .s .z .n .m: set): wff = $
-  A. p A. i A. e A. d A. c A. x A. t A. g A. s A. z A. n A. m (((((pNat x /\ paLT x H) /\ ~ paLT H e) /\ (lp_octets d c /\ ((lrn_slot M B x mz (Tb1 u2) /\ lrn_slot M B x u1 p) /\
+  A. p A. i A. e A. d A. c A. x A. t A. g A. s A. z A. n A. m (((((pNat x /\ paLT x H) /\ (paLT x i /\ ~ paLT H e)) /\ (lp_octets d c /\ ((lrn_slot M B x mz (Tb1 u2) /\ lrn_slot M B x u1 p) /\
     lrn_list M B Q (Tb1 u1) p i e d))) /\ (lrc_after W t g s (lp_bytes c) n /\ ((pNat n /\ pNat m) /\ paLT (pAdd n e) (pAdd m i)))) ->
     lrc_at W (lrc_item (Tb1 (Tb1 u2)) (lrn_at B x) mz t) g s z m) $;
 --| The end of `wait-elements`, a node more in it, and the last node of a dotted list, which is no element
