@@ -10,7 +10,7 @@ theorem blr_variable (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs 
   $ ((((pNat Nn /\ paLT Nn (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))) /\ ((pNat Bv /\ paLT Bv Nn) /\ (pNat Cv /\ paLT Cv u8000000))) /\
         blr_zeros X) /\ blr_ownWords M A S En X) /\
       (pr M (pr Un (pr (blt_with (blt_put (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u2))))) Fn Nn Bv Cv Dv Vv) En X) Is)) e. Lo ->
-        blr_goesOn Lo M A Un (pr (blt_with (blt_put blc_op_outwards mz (pAdd (Tb1 u1) Nn) (pAdd (Tb1 u1) Bv) Cv (pAdd u4 Nn) mz) En X) Is)
+        blr_namesOn Lo M A Un (pr (blt_with (blt_put blc_op_outwards mz (pAdd (Tb1 u1) Nn) (pAdd (Tb1 u1) Bv) Cv (pAdd u4 Nn) mz) En X) Is)
           (pAdd u1 Nn) (blr_lispTyped Xt (pAdd u2 Nn) blc_any_type) Bc) ->
     blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispNames A) (blr_lispLater A) Lo
       (blt_put (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u2))))) Fn Nn Bv Cv Dv Vv) En X Is (pr Nn Xt) Un

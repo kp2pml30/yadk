@@ -46,9 +46,9 @@
 			(define op-is (offset (str "blc_" op)))
 			(define (ne c) `(sylc absurd (La1i ,(bkM-ne op-is (offset c))) Lid))
 			(add-theorem F name '((R X class) (bound i r x set) (hR "xSet R") (hX "xSet X")) (str "T. -> (mz = u1 <-> blt_opens (pr (pr " op-text " R) X))")
-				(named `(ibid (La1i (sylc absurd (La1i ,(bkM-ne 0 1)) Lid)) (exp (Lmpd (Lsyl (!! blz_opensOut i r x) anr) (!! opsElim i (!! opsElim r (!! opsElim x (exp (Lsyl
+				(named `(ibid (La1i (sylc absurd (La1i ,(bkM-ne 0 1)) Lid)) (exp (Lmpd (Lsyl (!! blz_fillOpensOut i r x) anr) (!! opsElim i (!! opsElim r (!! opsElim x (exp (Lsyl
 					(eori ,(ne "blc_op-block") (eori ,(ne "blc_any-block") (eori ,(ne "blc_op-start") (sylc absurd anr (La1i ,(bkM-lt (offset "blc_op-rest") op-is))))))
-					(mpbird (Lsyl blz_opensC (Lsyl anl (xInjD ,(num op-is) hR xSetS xSetS (Lsyl anl (xInjD (xSetP ,(num op-is) hR) hX (xSetP xSetS xSetS) xSetS anrl))))) anrr))))))))))))
+					(mpbird (Lsyl blz_fillOpensC (Lsyl anl (xInjD ,(num op-is) hR xSetS xSetS (Lsyl anl (xInjD (xSetP ,(num op-is) hR) hX (xSetP xSetS xSetS) xSetS anrl))))) anrr))))))))))))
 		# before the state ST: the slot I of the object O to the name Z, with the number in X
 		(define (get-slot known st z o i x)
 			(let ((item (item-of "op-get" nothing z o x nothing nothing)) (op (sets-to 'sx_oGet_set (set-of o) (set-of x))))

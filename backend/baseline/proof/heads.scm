@@ -82,8 +82,8 @@
 
 		# --What the state has to know: with these items to come instead, and as many blocks as before, it is right too
 		(define goes (str #"mem_raw_loadRel M (pAdd A blf_block_count) u8 Bc /\ A. m ((blm_same (blr_splitting A) M m /\ (mem_raw_loadRel m (pAdd A blf_block_count) u8 Bc /\ blr_lispBook m A Nx Tx)) -> pr m (pr Un Js) e. Lo)"))
-		(def F pub blr_goesOn ((Lo M A Un Js Nx Tx Bc class) (dummy m set)) wff goes)
-		(theorem F blr_goesOnAll ((Lo M A Un Js Nx Tx Bc class) (bound m set)) (str "blr_goesOn Lo M A Un Js Nx Tx Bc -> " goes) (named 'Lid))
+		(def F pub blr_namesOn ((Lo M A Un Js Nx Tx Bc class) (dummy m set)) wff goes)
+		(theorem F blr_namesOnAll ((Lo M A Un Js Nx Tx Bc class) (bound m set)) (str "blr_namesOn Lo M A Un Js Nx Tx Bc -> " goes) (named 'Lid))
 
 		# --The end, from any memory that differs in no octet
 		(define run "(sxd_from1 (cgr_w A mz))")
@@ -108,12 +108,12 @@
 		(define after
 			(str "((" order #" /\ (pNat Nn /\ paLT Nn " few #")) /\ " low-arena #") /\ ((blm_same " wrote #" M m /\ blr_lispBook M A Nn Xt) /\ (mem_raw_loadRel m (pAdd A blf_wide) u8 (pAdd u1 Nn) /\ mem_raw_loadRel m "
 				(type-at k-now) " u8 Tn))"))
-		(define goes-on (str "blr_goesOn Lo M A Un Js (pAdd u1 Nn) (blr_lispTyped Xt " k-now " Tn) Bc"))
+		(define goes-on (str "blr_namesOn Lo M A Un Js (pAdd u1 Nn) (blr_lispTyped Xt " k-now " Tn) Bc"))
 		(define count-then "mem_raw_loadRel m (pAdd A blf_block_count) u8 Bc")
 		(define post-bound '(q j w k z i t a c v o p s u d f x))
 		(define F (add-theorem F 'blr_headPost `((M A B C O S Zs Lo Un Is Js Oc Nn Xt Tn Bc class) (bound m ,@post-bound set) (hM "xSet M") (hNn "xSet Nn") (hXt "xSet Xt") (hBc "xSet Bc"))
 			(str "((" after #") /\ " goes-on #") /\ (" count-then #" /\ (" top-then #" /\ " grown ")) -> " post)
-			(let* ((after (on 'anl 'anl)) (ordered (pth after 'anl 'anl 'anl)) (nn (pth after 'anl 'anl 'anr)) (wrote-m (pth after 'anr 'anl 'anl)) (goes `(Lsyl (!! blr_goesOnAll m) ,(on 'anl 'anr))) (count (on 'anr 'anl))
+			(let* ((after (on 'anl 'anl)) (ordered (pth after 'anl 'anl 'anl)) (nn (pth after 'anl 'anl 'anr)) (wrote-m (pth after 'anr 'anl 'anl)) (goes `(Lsyl (!! blr_namesOnAll m) ,(on 'anl 'anr))) (count (on 'anr 'anl))
 					(k-fits `(iand (Lsyl blr_twoNat ,(fst nn)) (Lsyl blr_twoBelow ,nn))) (split `(Lsyl blm_sameLess (iand (Lsyl blr_wroteSplit (iand ,ordered ,k-fits)) ,wrote-m)))
 					(recorded `(Lsyl blm_sameLess (iand (Lsyl blr_splitRecording ,ordered) ,split)))
 					(firm `(Lsyl (blr_recordFirm hBc) (iand (iand ,ordered ,recorded) (iand (iand ,(fst goes) ,count) (Lsyl ordIrrefl ,(fst (snd `(Lsyl blm_loadBits ,count))))))))
@@ -140,7 +140,7 @@
 			(define total (str "(pAdd " steps " N)"))
 			(define kind-text (if (= kind (offset "blc_any-type")) "blc_any_type" (number-text kind)))
 			(define news (str "(pr (pAdd u1 Nn) (blr_lispTyped Xt " k-now " " kind-text "))"))
-			(define goes (str "blr_goesOn Lo M A Un " to-come " (pAdd u1 Nn) (blr_lispTyped Xt " k-now " " kind-text ") Bc"))
+			(define goes (str "blr_namesOn Lo M A Un " to-come " (pAdd u1 Nn) (blr_lispTyped Xt " k-now " " kind-text ") Bc"))
 			(define off (if state (str "(" goes #" /\ " state ")") goes))
 			(define all-nums (str #"((pNat Nn /\ paLT Nn " few #") /\ " nums ")"))
 			(define ending (str "blr_headEnding P L R N M A S Zs Lo Un Is " to-come " " oc " Nn Xt " kind-text " b"))
@@ -166,7 +166,7 @@
 										(list (cons at-work (fst item)) (cons (list 'below 'Nn last-name) nn) (cons '(load A "wide" Nn) (fst book)) (cons (list 'load 'A (current "a") 'Nn) (pth item 'anr 'anl))
 											(cons '(fact (eq Nn Nn)) same) (cons (list 'fact (list 'ltu 'Nn last-name)) (snd nn)) (cons '(base Tv) area-t)
 											(cons (list 'fact (list 'add (list 'at 'A (field "types")) '(lin 16 (8 Nn)))) `(iand (Lsyl blr_headSum (iand ,nat-a ,(fst nn))) (Lsyl blm_baseBits ,area-t)))
-											(cons '(apart A 0 "numbers") `(orrd (Lsyl blr_headOver ,a-k))) (cons '(load A "block-count") `(Lsyl anl (Lsyl (!! blr_goesOnAll q) ,goes)))
+											(cons '(apart A 0 "numbers") `(orrd (Lsyl blr_headOver ,a-k))) (cons '(load A "block-count") `(Lsyl anl (Lsyl (!! blr_namesOnAll q) ,goes)))
 											(cons '(load A "top") (fst way-p)) (cons '(base Pv) area-p) (cons '(apart A 0 "stack") (pth way-p 'anr 'anr 'anr))
 											(cons '(apart A "blocks" "args") `(orld (Lsyl blr_headUnder ,a-oc))) (cons '(apart Tv 0 8) `(orld (Lsyl blr_headPast (iand ,a-oc ,k-nat))))))))))))))
 					(F (add-theorem F (called "Split") `((P L R N M A S Zs Lo Un Is Nn ,@(filter (λ (v) (not (eq? v 'Nn))) vars) Xt class) (b set) (bound m set))

@@ -124,7 +124,7 @@
 
 		# --The end, from the last word on
 		(define news "(pr (pAdd u1 Nn) (blr_lispTyped Xt (pAdd u2 Nn) blc_any_type))")
-		(define goes (str "blr_goesOn Lo M A Un " to-come " (pAdd u1 Nn) (blr_lispTyped Xt (pAdd u2 Nn) blc_any_type) Bc"))
+		(define goes (str "blr_namesOn Lo M A Un " to-come " (pAdd u1 Nn) (blr_lispTyped Xt (pAdd u2 Nn) blc_any_type) Bc"))
 		(define nums (str #"((pNat Nn /\ paLT Nn " few #") /\ ((pNat Bv /\ paLT Bv Nn) /\ (pNat Cv /\ paLT Cv " (number-text many) ")))"))
 		(define way-in
 			(str "(mem_raw_loadRel M (pAdd A blf_top) u8 " stack #" /\ (blr_fitsIn A " stack " " oc #" /\ (blm_area M " stack " " oc #" /\ blm_apart (pAdd A mz) (pAdd A blf_stack) (pAdd " stack " mz) (pAdd " stack " " oc "))))"))
@@ -164,7 +164,7 @@
 							(cons (list 'load 'A (current "list")) (kept "list" (fst listed)))
 							(cons '(fact (eq Nn Nn)) same) (cons (list 'fact (list 'ltu 'Nn last-name)) (snd nn)) (cons '(base Tv) area-t)
 							(cons (list 'fact (list 'add (list 'at 'A (field "types")) '(lin 16 (8 Nn)))) `(iand (Lsyl blr_headSum (iand ,nat-a ,(fst nn))) (Lsyl blm_baseBits ,area-t)))
-							(cons '(apart A 0 "numbers") `(orrd (Lsyl blr_headOver ,a-k))) (cons '(load A "block-count") (in-arena "block-count" `(Lsyl anl (Lsyl (!! blr_goesOnAll m) ,goes))))
+							(cons '(apart A 0 "numbers") `(orrd (Lsyl blr_headOver ,a-k))) (cons '(load A "block-count") (in-arena "block-count" `(Lsyl anl (Lsyl (!! blr_namesOnAll m) ,goes))))
 							(cons '(load A "top") (in-arena "top" (fst way-p))) (cons '(base Pv) area-p) (cons '(apart A 0 "stack") (pth way-p 'anr 'anr 'anr))
 							(cons '(apart A "blocks" "args") `(orld (Lsyl blr_headUnder ,a-oc))) (cons '(apart Tv 0 8) `(orld (Lsyl blr_headPast (iand ,a-oc ,k-nat)))))))))))))))
 

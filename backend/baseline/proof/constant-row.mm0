@@ -6,7 +6,7 @@ theorem blr_constant (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs 
   (hFn: $ xSet Fn $) (hDv: $ xSet Dv $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $):
   $ ((pNat Nn /\ paLT Nn (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))) /\ pNat Bv) /\
       (pr M (pr Un (pr (blt_with (blt_put (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u2))))) Fn Nn Bv Cv Dv Vv) E X) Is)) e. Lo ->
-        blr_goesOn Lo M A Un
+        blr_namesOn Lo M A Un
           (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 Nn) mz mz mz Bv) mz mz)
           (pr (blt_with (blt_put blc_op_get mz (pAdd (Tb1 u1) Nn) u2 (pAdd u4 Nn) mz mz) mz mz) Is))
           (pAdd u1 Nn) (blr_lispTyped Xt (pAdd u2 Nn) blc_any_type) Bc /\
