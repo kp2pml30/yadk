@@ -94,6 +94,43 @@
 				`(Lsyl blm_farAnd (iand (Lsyl blr_farFst ,all)
 					(Lsyl blm_farAnd (iand (Lsyl (blr_farLater blm_addSet blm_addSet) (iand (Lsyl blr_farFst ,rest) Lid)) (Lsyl blr_farSnd (Lsyl blr_farSnd ,rest))))))))
 
+		(theorem F blr_freeLater ((A P Q S T class) (hQ "xSet Q")) #"blm_far (blr_free A Q S) T /\ (pNat P /\ ~ paLT P Q) -> blm_far (blr_free A P S) T"
+			`(Lsyl blm_farAnd (iand (Lsyl blr_farFst anl) (Lsyl blm_farAnd (iand (Lsyl (blr_farLater hQ blm_addSet) (iand (Lsyl blr_farFst (Lsyl blr_farSnd anl)) anr)) (Lsyl blr_farSnd (Lsyl blr_farSnd anl)))))))
+
+		# --The spans of each item at P of the stack: apart from what is free behind it, so that they stay when the ones above are taken off; for `mz` apart from the stack
+		(define (spans-at p s) (str "((" p #" = mz /\ " s #" e. blr_apart A (pAdd A blf_stack) S) \/ (~ " p #" = mz /\ " s " e. blr_apart A (pAdd " p " blc_size_work) S))"))
+		(def F blr_aparts ((A S class) (dummy p s set)) class (str "relationClass p s (" (spans-at "p" "s") ")"))
+		(define (at-place p s) (str "(pr " p " " s " e. blr_aparts A S <-> " (spans-at p s) ")"))
+		(theorem F blr_apartsC ((A S class) (p s v w set)) (str #"p = v /\ s = w -> (" (spans-at "p" "s") " <-> " (spans-at "v" "w") ")") (proof (by congr)))
+		(theorem F blr_apartsAtS ((A S class) (p s set)) (at-place "p" "s") `(bitr3 xEdge (!! relationAt x1 y1 @ exp @ Lsyl blr_apartsC (iand ,(eqs 'anl) ,(eqs 'anr)))))
+		(theorem F blr_apartsAtC ((A S P X class) (p s set)) (str #"p = P /\ s = X -> (" (at-place "p" "s") " <-> " (at-place "P" "X") ")") (proof (by congr)))
+		(theorem F blr_apartsAt ((A S P X class) (hP "xSet P") (hX "xSet X")) (at-place "P" "X")
+			(named `(ax_mp tru ,(wits '((p hP) (s hX)) `(mpbid (Lsyl blr_apartsAtC (iand ,(at 2 1) ,(at 2 2))) (La1i blr_apartsAtS))))))
+		(define (spans-out here there) (named `(!! iald x (!! iald y (exp (Lsyl blr_apartOf (Lsyl (bi1i blr_apartAt)
+			(Lmpd (Lsyl (bi1i (blr_apartsAt hP (xSetP xSetS xSetS))) (Lsyl blt_fromOut anr)) (eord (exp ,here) (exp ,there))))))))))
+		(define (spans-in side)
+			(let* ((nats '(Lsyl anl (Lsyl (bi1i blr_apartAt) anr))) (x (fst nats)) (y (snd nats)))
+				(named `(!! iald x (!! iald y (exp (Lsyl blm_underAt (iand (Lsyl (blt_fromIn (xSetP xSetS xSetS)) (Lsyl (bi2i (blr_apartsAt hP (xSetP xSetS xSetS))) (,side (iand anl anr))))
+					(iand (iand ,nats ,nats) (iand ,(irrefl x) ,(irrefl y)))))))))))
+		(define own-spans "(blr_apart A (pAdd P blc_size_work) S)")
+		(define far-spans "(blr_apart A (pAdd A blf_stack) S)")
+		(define held-spans "(blt_from (blr_aparts A S) P)")
+		(theorem F blr_apartsOut ((A S P class) (hP "xSet P")) (str "~ P = mz -> blm_less " held-spans " " own-spans) (spans-out `(sylc absurd ,(on 'anl 'anl) ,(on 'anr 'anl)) (on 'anr 'anr)))
+		(theorem F blr_apartsIn ((A S P class) (hP "xSet P")) (str "~ P = mz -> blm_less " own-spans " " held-spans) (spans-in 'orrd))
+		(theorem F blr_apartsOff ((A S P class) (hP "xSet P")) (str "P = mz -> blm_less " held-spans " " far-spans) (spans-out (on 'anr 'anr) `(sylc absurd ,(on 'anr 'anl) ,(on 'anl 'anl))))
+		(theorem F blr_apartsOn ((A S P class) (hP "xSet P")) (str "P = mz -> blm_less " far-spans " " held-spans) (spans-in 'orld))
+		(define off `(La1i (ax_mp mEqId (blr_apartsOff ,(num 0)))))
+		(define on-far `(La1i (ax_mp mEqId (blr_apartsOn ,(num 0)))))
+		(define (far-free q nat low) `(Lsyl (blr_freeLater ,q) (iand (La1i (ax_mp tru blr_farApart)) (iand ,nat ,low))))
+		(theorem F blr_freeMisses ((A P S class)) #"pNat P /\ ~ paLT P (pAdd A blf_stack) -> blt_misses (blr_free A P S) (blr_aparts A S) P"
+			(let ((p-far (λ (steps) (far-free 'blm_addSet (apply on (append steps '(anl))) (apply on (append steps '(anr)))))))
+				(named `(iand (Lsyl blm_farLess (iand ,(p-far '()) ,off)) (!! iald p (exp (casesd
+					(exp (Lsyl blm_farLess (iand ,(p-far '(anl anl)) (Lsyl (blr_apartsOff xSetS) anr))))
+					(exp (Lsyl blm_farLess (iand ,(far-free 'blm_addSet (on 'anl 'anl 'anl) (on 'anl 'anr 'anr)) (Lsyl (blr_apartsOut xSetS) anr)))))))))))
+		# no place of the stack is `mz`
+		(theorem F blr_stackLow ((A P class)) (str #"pNat A /\ P = mz -> paLT P (pAdd A " (number-text (field "stack")) ")") (proof (by lia :cert ((0 1)))))
+		(theorem F blr_stackSome ((A P class)) #"pNat A /\ ~ paLT P (pAdd A blf_stack) -> ~ P = mz" '(Lmpd anr (Lsyl (con3d (exp blr_stackLow)) anl)))
+
 		# --What the spans have in common
 		(define behind '(("blocks" "args") ("places" End)))
 		(define (last-part p) `(Lsyl blm_lessSpan (Lsyl blm_underRight (Lsyl blm_underRight ,(region-under p '("places" End) '(("places" End)))))))
@@ -104,19 +141,16 @@
 		(theorem F blr_behindFree ((A B C O S P class)) (str order #" /\ (pNat P /\ ~ paLT (pAdd A blf_blocks) P) -> blm_less (blr_behind A S) (blr_free A P S)")
 			(let ((args (at-field 'anl "args")))
 				`(Lsyl blm_lessAnd (iand ,(middle `(iand (iand ,(at-field 'anl "blocks") ,args) (iand anrl ,args)) `(iand anrr ,(irrefl args))) ,(last-part 'anl)))))
-		(theorem F blr_freeMore ((A B C O S P K class)) (str order #" /\ (pNat P /\ pNat K) -> blm_less (blr_free A (pAdd P K) S) (blr_free A P S)")
-			(let ((args (at-field 'anl "args")))
-				`(Lsyl blm_lessAnd (iand (Lsyl blm_lessSpan (Lsyl blm_underLeft ,(region-under 'anl '("stop" "stack") '(("stop" "stack")))))
-					(Lsyl blm_lessAnd (iand ,(middle `(iand (iand (Lsyl blr_fieldNat anr) ,args) (iand anrl ,args)) `(iand (Lsyl bls_afterO anr) ,(irrefl args))) ,(last-part 'anl)))))))
 
 		# --The items to come
 		(def F blr_stack ((M A S Zs Dp Is P Q class)) wff
-			#"(pNat P /\ (~ paLT P (pAdd A blf_stack) /\ ~ paLT (pAdd A blf_blocks) P)) /\ blt_comes M (blr_apart A P S) (blr_outside A S) (pAdd A blf_stack) Zs Dp P Q Is")
+			#"(pNat P /\ (~ paLT P (pAdd A blf_stack) /\ ~ paLT (pAdd A blf_blocks) P)) /\ blt_comes M (blr_aparts A S) (blr_outside A S) (pAdd A blf_stack) Zs Dp P Q Is")
 		(def F blr_coming ((M A S Zs Dp Is class) (dummy p q set)) wff
 			(str #"E. p E. q (((mem_raw_loadRel M (pAdd A blf_top) u8 p /\ mem_raw_loadRel M (pAdd A blf_next) u8 q) /\ "
 				#"mem_raw_loadRel M (pAdd A blf_stop) u8 Zs) /\ blr_stack M A S Zs Dp Is p q)"))
 		(theorem F pub blr_stackKeep ((M N A S Zs Dp Is P Q class)) #"blr_stack M A S Zs Dp Is P Q /\ blm_same (blr_free A P S) M N -> blr_stack N A S Zs Dp Is P Q"
-			`(iand anll (Lmpd anlr (Lsyl blt_comesKeep (iand anr (iand (La1i (ax_mp tru blr_farApart)) (Lsyl blr_freeOutside (iand (Lsyl anl anll) (Lsyl anl (Lsyl anr anll))))))))))
+			(let ((p '(Lsyl anl anll)))
+				`(iand anll (Lmpd anlr (Lsyl (blt_comesKeep blm_addSet) (iand (iand anr (Lsyl blr_freeOutside (iand ,p (Lsyl anl (Lsyl anr anll))))) (iand ,p (Lsyl blr_freeMisses (iand ,p (Lsyl anl (Lsyl anr anll)))))))))))
 		# with an empty stack all of the arena may change
 		(theorem F pub blr_stackFirst ((M N A S Zs Dp Is Q class) (hQ "xSet Q") (hI "xSet Is"))
 			#"blr_stack M A S Zs Dp Is (pAdd A blf_stack) Q /\ blm_same (blr_arena A S) M N -> blr_stack N A S Zs Dp Is (pAdd A blf_stack) Q"
@@ -132,13 +166,33 @@
 		# --A push
 		(theorem F pub blr_stackPush ((M A B C O S Zs Dp Is P Q F E X class) (hP "xSet P") (hQ "xSet Q") (hF "xSet F") (hE "xSet E") (hX "xSet X") (hI "xSet Is"))
 			(str order #" /\ ((blr_stack M A S Zs Dp Is P Q /\ ~ paLT (pAdd A blf_blocks) (pAdd P blc_size_work)) /\ "
-				#"(pr P F e. Dp /\ blt_work M (blr_apart A (pAdd P blc_size_work) S) P F E X)) -> blr_stack M A S Zs Dp (pr (blt_with F E X) Is) (pAdd P blc_size_work) Q")
-			(let* ((bounds (on 'anr 'anl 'anl 'anl)) (p (fst bounds)) (low (pth bounds 'anr 'anl)) (both `(iand ,p ,(n item))) (pk `(Lsyl blr_fieldNat ,both)))
+				#"(pr P F e. Dp /\ blt_held M " own-spans " " far-spans " P F E X)) -> blr_stack M A S Zs Dp (pr (blt_with F E X) Is) (pAdd P blc_size_work) Q")
+			(let* ((bounds (on 'anr 'anl 'anl 'anl)) (p (fst bounds)) (low (pth bounds 'anr 'anl)) (both `(iand ,p ,(n item))) (pk `(Lsyl blr_fieldNat ,both))
+					(behind (over pk p (at-field 'anl "stack") low `(Lsyl bls_afterO ,both))))
 				`(iand
-					(iand ,pk (iand ,(over pk p (at-field 'anl "stack") low `(Lsyl bls_afterO ,both)) ,(on 'anr 'anl 'anr)))
+					(iand ,pk (iand ,behind ,(on 'anr 'anl 'anr)))
 					(Lsyl (blt_comesPush hP hQ hF hE hX hI) (iand
-						(Lmpd ,(on 'anr 'anl 'anl 'anr) (Lsyl blt_comesMove (iand (iand (La1i (ax_mp tru blm_same0)) (iand (La1i (ax_mp tru blr_farApart)) (Lsyl blr_freeOutside (iand ,p ,low)))) (Lsyl blr_apartLess (Lsyl blr_freeMore (iand anl ,both))))))
-						(iand (iand (iand ,p ,low) ,(on 'anr 'anr 'anl)) ,(on 'anr 'anr 'anr)))))))
+						,(on 'anr 'anl 'anl 'anr)
+						(iand (iand (iand ,p ,low) ,(on 'anr 'anr 'anl))
+							(Lmpd ,(on 'anr 'anr 'anr) (Lsyl blt_held_move (iand
+								(iand (La1i (ax_mp tru blm_same0)) (iand (La1i (ax_mp tru blr_farApart)) ,(far-free 'blm_addSet pk behind)))
+								(iand (Lsyl (blr_apartsIn hP) (Lsyl blr_stackSome (iand (Lsyl bls_natA anl) ,low))) ,on-far))))))))))
+		# and the one at the top is taken off
+		(theorem F blr_stackPop ((M A B C O S Zs Dp Is P Q F E X class) (bound p set)
+				(hS "xSet Zs") (hP "xSet P") (hQ "xSet Q") (hF "xSet F") (hE "xSet E") (hX "xSet X") (hI "xSet Is"))
+			(str order #" /\ (blr_stack M A S Zs Dp (pr (blt_with F E X) Is) P Q /\ ~ P = pAdd A blf_stack) -> E. p ((P = pAdd p blc_size_work /\ blr_stack M A S Zs Dp Is p Q) /\ "
+				#"(pr p F e. Dp /\ blt_held M (blr_apart A (pAdd p blc_size_work) S) " far-spans " p F E X))")
+			(let* ((stack (on 'anl 'anr 'anl)) (new (on 'anr 'anr 'anr)) (bounds (fst (fst new))) (p (fst bounds))
+					(some `(Lsyl blr_stackSome (iand (Lsyl bls_natA ,(on 'anl 'anl)) ,(snd bounds)))) (less `(Lsyl (blr_apartsOut xSetS) ,some))
+					(both `(iand ,p ,(n item))) (pk `(Lsyl blr_fieldNat ,both)) (behind (over pk p (at-field (on 'anl 'anl) "stack") (snd bounds) `(Lsyl bls_afterO ,both))))
+				`(Lmpd (Lsyl (!! blt_comesOff p blm_addSet hS hP hQ hF hE hX hI) (iand ,(on 'anr 'anl 'anr) ,(on 'anr 'anr))) (!! eximd p (exp (iand
+					(iand ,(on 'anr 'anl) (iand
+						(iand ,p (iand ,(snd bounds) (Lsyl blt_belowLess (iand (iand ,(at-field (on 'anl 'anl) "blocks") ,p)
+							(mpbid (noteqd ,(congr 'congr_paLT '(La1i mEqId) (on 'anr 'anl))) ,(pth stack 'anl 'anr 'anr))))))
+						(iand ,(on 'anr 'anr 'anl) (La1i (iani xSetS (iani hQ hI))))))
+					(iand ,(snd (fst new)) (Lmpd ,(snd new) (Lsyl blt_held_move (iand (iand (La1i (ax_mp tru blm_same0))
+						(iand (Lsyl blm_farLess (iand (La1i (ax_mp tru blr_farApart)) ,less)) (Lsyl blm_farLess (iand ,(far-free 'blm_addSet pk behind) ,off))))
+						(iand ,less ,off)))))))))))
 
 		# --Where a push writes
 		(def F blr_pushed ((A P K class)) class "blm_and (blm_span (pAdd A blf_top) (pAdd A blf_stack)) (blm_span (pAdd P mz) (pAdd P K))")
@@ -213,6 +267,6 @@
 				`(mpbid (Lsyl blr_putsHeadC (iand (iand (iand ,(at 7 1) ,(at 7 2)) (iand ,(at 7 3) ,(at 7 4))) (iand (iand ,(at 7 5) ,(at 7 6)) ,(at 7 7)))) (La1i (!! blr_putsHead1 j m g h s t w hP))))))))
 		(theorem F pub blr_putsWork ((M A B C O S P I N Ax Bx Cx Dx V class) (hP "xSet P")
 				(hI "xSet I") (hN "xSet N") (hX "xSet Ax") (hY "xSet Bx") (hZ "xSet Cx") (hW "xSet Dx") (hV "xSet V"))
-			(str "(" fits #") /\ (blr_puts M P I N mz Ax Bx Cx Dx V /\ ~ blt_lists (blt_put I N Ax Bx Cx Dx V)) -> blt_work M (blr_apart A (pAdd P blc_size_work) S) P (blt_put I N Ax Bx Cx Dx V) mz mz")
+			(str "(" fits #") /\ (blr_puts M P I N mz Ax Bx Cx Dx V /\ ~ blt_lists (blt_put I N Ax Bx Cx Dx V)) -> blt_held M " own-spans " " far-spans " P (blt_put I N Ax Bx Cx Dx V) mz mz")
 			(named `(iand (Lsyl (blr_putsHead hP hI hN hX hY hZ hW hV) (iand anl anrl)) (orld (iand (iand ,same ,same) anrr)))))
 ))
