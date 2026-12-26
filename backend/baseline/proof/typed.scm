@@ -105,11 +105,22 @@
 		(theorem F ble_btyC ((Y class) (y set)) "y = Y -> (sx_isBTy y <-> sx_isBTy Y)" (proof (by congr)))
 		(theorem F ble_btyIn ((m set)) "sx_isNat m -> sx_bBv m e. sxt_BTy"
 			(named '(sylc (!! sx_abI y1 v1 ble_btyC) (La1i (ax_mp ws_setSet sx_bBv_set)) sx_isBTy_bBv)))
-		(theorem F ble_kindHas ((y z set) (bound m set)) #"y = sx_bBv m /\ natv m = z -> blt_kind y z" (named '(orld (Lsyl (!! iex m) (iand anl (orld anr))))))
+		(theorem F ble_codeSet () "ws_isSet (sx_bCodeOf sx_Nil)" '(ax_mp sx_Nil_set sx_bCodeOf_set))
+		(theorem F ble_codeIn () "T. -> sx_bCodeOf sx_Nil e. sxt_BTy"
+			'(sylc (!! sx_abI y1 v1 ble_btyC) (La1i ble_codeSet) (La1i (ax_mp sx_isList__BTy_Nil sx_isBTy_bCodeOf))))
+		(theorem F ble_kindHas ((y z set) (bound m set)) #"y = sx_bBv m /\ (blt_isWidth z /\ natv m = z) -> blt_kind y z" (named '(orld (Lsyl (!! iex m) (iand anl (orld anr))))))
+		(theorem F ble_codeAtC ((y z s set) (S class)) #"s = S -> (y = sx_bCodeOf s /\ z = mz <-> y = sx_bCodeOf S /\ z = mz)" (proof (by congr)))
+		(theorem F ble_kindCode ((y z set)) #"y = sx_bCodeOf sx_Nil /\ z = mz -> blt_kind y z"
+			(named '(orrd (!! xPut s1 sx_Nil_set (mpbird (Lsyl ble_codeAtC anr) anl)))))
+		# the word 0 is an address in the code, whatever blocks it may lead to
 		(theorem F ble_btyOf ((z set) (bound y set)) #"pNat z /\ ~ paLT u40 z -> E. y (y e. sxt_BTy /\ (blt_kind y z /\ blt_widthOf z z))"
-			(named (with 'm '(Lsyl ble_natvOf anl)
-				`(!! xPut y (ax_mp ws_setSet sx_bBv_set) (iand (Lsyl sx_elOf (sylc sx_elEq anr (Lsyl ble_btyIn ,(from 1 'anr 'anl))))
-					(iand (Lsyl (!! ble_kindHas m) (iand anr ,(from 1 'anr 'anr))) (orld (iand ,(from 2 'anr) ,same))))))))
+			(named `(casesd
+				(exp (!! xPut y ble_codeSet (iand (Lsyl sx_elOf (sylc sx_elEq anr (La1i (ax_mp tru ble_codeIn))))
+					(iand (Lsyl ble_kindCode (iand anr ,(from 1 'anr))) (orld (iand ,(from 2 'anr) ,same))))))
+				(exp ,(with 'm `(Lsyl ble_natvOf ,(from 0 'anl 'anl))
+					`(!! xPut y (ax_mp ws_setSet sx_bBv_set) (iand (Lsyl sx_elOf (sylc sx_elEq anr (Lsyl ble_btyIn ,(from 1 'anr 'anl))))
+						(iand (Lsyl (!! ble_kindHas m) (iand anr (iand (iand (iand ,(from 2 'anl 'anl) ,(from 2 'anr)) ,(from 2 'anl 'anr)) ,(from 1 'anr 'anr))))
+							(orld (iand ,(from 2 'anl 'anr) ,same))))))))))
 		(define (shown-row j y x w) (str "((pr " j " " x #" e. X /\ (blt_kind " y " " x #" /\ blt_widthOf " x " " w #")) /\ pr (ms " j ") " w " e. L)"))
 		(def F local ble_shown ((X L class) (dummy j y z set)) class (str "relationClass j y (E. z " (shown-row "j" "y" "z" "z") ")"))
 		(theorem F ble_shownC ((X L class) (j y a b set) (bound z set)) (str #"j = a /\ y = b -> (E. z " (shown-row "j" "y" "z" "z") " <-> E. z " (shown-row "a" "b" "z" "z") ")") (proof (by congr)))
