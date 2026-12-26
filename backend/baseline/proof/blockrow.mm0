@@ -1,0 +1,16 @@
+import "lists.mm0";
+import "blockloop.mm0";
+--| `block` of the text, whose last block pushes `block` with 2 more words: K counts the names of the arguments that change
+theorem blr_liftBlock (M Rg J V Vf A B C O S G I Q H Sr D W Z F Hw Ls Ad Nb K Zs Dp Ev Eh Lo E X Is Y Un P L R N Fn Fa Bx Fc Fd Fv: class) (b: set) {k r: set}
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hE: $ xSet E $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hFn: $ xSet Fn $) (hFa: $ xSet Fa $) (hBx: $ xSet Bx $) (hFc: $ xSet Fc $) (hFd: $ xSet Fd $) (hFv: $ xSet Fv $)
+  (hDp: $ blr_pushesLow A Dp $):
+  $ (((blr_quiet A B C S Nb Ev Eh Lo /\ blr_learns A B C S Nb Ev Eh Lo) /\ ((blr_above Ev A /\ blr_between B C Z) /\ blr_renews A Nb Ev Eh)) /\
+      ((blr_starts A Nb Lo Un (pr (blt_with (blt_put blc_any_block Fn Fa Bx Fc Fd Fv) E X) Is)
+          (pr (blt_with (blt_put blc_op_block mz mz (pAdd u1 Bx) mz mz mz) (pAdd u2 E) (blr_listed u2 u40 u40 mz X mz)) Is) /\ (~ Bx = mz \/ E = mz)) /\
+        ((pNat Bx /\ paLT Bx (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) /\
+          (blr_areWords X /\ (pNat E /\ paLT E u1000))))) ->
+    E. k ((pNat k /\ ~ paLT E k) /\
+      A. r blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo (blt_put blc_any_block Fn Fa Bx Fc Fd Fv) E X Is Y Un
+        (pr (blt_with (blt_put blc_op_block mz mz (pAdd u1 Bx) mz mz mz) (pAdd u2 E) (blr_listed u2 u40 u40 mz X mz)) Is) (blr_args E X Y) r
+        (pAdd (Tb0 (Tb1 (Tb1 (Tb1 u1)))) (pAdd (pMul (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))))) E) (pAdd (Tb1 u4) (Tb1 (Tb1 u10))))) k bln_row_block P L R N b) $;
