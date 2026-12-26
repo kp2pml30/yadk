@@ -3,7 +3,7 @@ theorem blm_andSet (S T: class) (hS: $ xSet S $) (hT: $ xSet T $): $ xSet (blm_a
 --| A branch as a whole, from its row `Bl` to `ended` behind its 2nd arm. The items `Ra` are its 1st arm, `Rb` the blocks behind that, then come the 2nd arm, which
 --| starts with `Fc`, and `Re`. The blocks read are `U` before it, and `Ua`, `Ub` and `Uc` in the 3 parts. The text goes from `I` to `In`, `Ib`, `Im` and `Ij`
 theorem blr_branched (Gi: wff)
-  (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Co Cc Cb Y U Ua Ub Uc Fi E X Xc Jc Sa Da Sb Db In Ib Im Ij Qn Rn Ra Rb Fc Ec Wc Rd Re Br
+  (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Cr Co Cc Cb Y U Ua Ub Uc Fi E X Xc Jc Sa Da Sb Db In Ib Im Ij Qn Rn Ra Rb Fc Ec Wc Rd Re Br
     Ta Tb Tc Te Ko Ka Ke Km Ku Bl P L R N: class) (b: set) {w f e: set}
   (sM: $ xSet M $) (sY: $ xSet Y $) (sG: $ xSet G $) (sU: $ xSet U $) (sUa: $ xSet Ua $) (sUb: $ xSet Ub $) (sQn: $ xSet Qn $) (sRn: $ xSet Rn $) (sRa: $ xSet Ra $) (sRb: $ xSet Rb $)
   (sRc: $ xSet (pr (blt_with Fc Ec Wc) Rd) $)
@@ -12,8 +12,9 @@ theorem blr_branched (Gi: wff)
   (hReady: $ Gi -> blm_ready P L M A N $) (hOrder: $ Gi -> bls_order A B C O S $) (hBz: $ Gi -> blr_between B C Z $) (hBn: $ Gi -> blr_between B C (pAdd Z blc_size_branch) $)
   (hStart: $ Gi -> ((blr_item M A S Fi E X /\ (blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K /\ blt_fork Vf Ls Xc Jc I In Im)) /\ (pAdd I Q = pAdd In Qn /\ pNat Qn)) $)
   (hCome: $ Gi -> (blr_coming M A S Zs Dp Ra /\ mem_raw_loadRel M (pAdd A blf_body) u8 u1) $) (hEv: $ Gi -> pr M Y e. Ev $) (hLo: $ Gi -> pr M (pr U Ra) e. Lo $)
+  (hCr: $ Gi -> pr (pr U Ra) (pr (blm_and (blm_and U Ua) Ub) (pr (blt_with Fc Ec Wc) Rd)) e. Cr $)
   (hRooms: $ Gi -> blr_rooms C (pAdd Z blc_size_branch) Co Cc Cb Ra Qn Rn $)
-  (hStay: $ Gi -> blr_stays A B S (pAdd Z blc_size_branch) Br $) (hLink: $ Gi -> blr_links Eh $) (hUn: $ Gi -> blr_undoes A B C S Nb Ev Eh Lo $) (hQuiet: $ Gi -> blr_quiet A B C S Nb Ev Eh Lo $)
+  (hStay: $ Gi -> blr_stays A B S (pAdd Z blc_size_branch) Br $) (hLink: $ Gi -> blr_links Eh $) (hUn: $ Gi -> blr_undoes A B C S Nb Ev Eh Lo Cr $) (hQuiet: $ Gi -> blr_quiet A B C S Nb Ev Eh Lo $)
   (hOpen: $ Gi -> blr_opens J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Fi E X Xc Jc Sa Da In Im Qn Rn Br Ko Bl P L R (pAdd Ta (pAdd Ke (pAdd Km (pAdd Ka (pAdd Ku N))))) b $)
   (hOne: $ Gi -> blr_nexts J Vf A B C O S G In Ib (blo_and H e) Sa Da w (pAdd Z blc_size_branch) f Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Ra Rb Ua Ta Tb P L R (pAdd Ke (pAdd Km (pAdd Ka (pAdd Ku N)))) b $)
   (hClose: $ Gi -> blr_closes J Vf A B C O S Ib (blo_and H e) w (pAdd Z blc_size_branch) f Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Ke P L R b $)

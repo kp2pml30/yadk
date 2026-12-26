@@ -3,7 +3,7 @@ import "../../amd64-bootstrap/proof/top.mm0";
 import "../../amd64-bootstrap/proof/sx/pro.mm0";
 import "../../amd64-bootstrap/proof/sx/hsite.mm0";
 import "../../amd64-bootstrap/proof/sx/file.mm0";
-import "forkop.mm0";
+import "pieces.mm0";
 import "regs.mm0";
 import "words.mm0";
 --| An image is an ELF file that starts. Its blocks have 1 word each, not 0 and below the object space, and the code of each is

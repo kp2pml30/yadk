@@ -1,9 +1,19 @@
-import "sizes.mm0";
 import "forkop.mm0";
---| At `I` is the code of a branch, up to `E`, whose address is `Q`: the test `T`, the jump on `J`, the arms `U` after the places
---| `S` and `W` after `P`, of the sizes `Y` and `R`
-def abj_fork (V Ls T J U S W P Y R Q E I: class): wff = $
-  (((sx_isBTerm U /\ sx_isRegs S) /\ (sx_isBTerm W /\ sx_isRegs P)) /\
-    ((sx_isLabels Ls /\ abs_lb Ls) /\ (sx_isNat Q /\ (natv Q = pAdd u400000 E /\ paLT (natv Q) elf_codeEnd)))) /\
-  (((Y = bl_sizes U S /\ R = bl_sizes W P) /\ (sx_isList abs_ins T /\ J e. abs_byte)) /\
-    (pNat I /\ abl_text V E (bl_fork T Ls J (bl_total Y) (bl_code U S Y Ls (nat_sub Q (bl_total R))) (bl_code W P R Ls Q)) I mz)) $;
+--| From every place where the code of the body `J` after the places `S` lies, the process is sure to come to `X`
+def abj_comes (N X V Ls J S R K: class) {.i: set}: wff = $ A. i (pNat i /\ abl_lies V Ls J S i -> abl_go N X (x_addr i) R K) $;
+theorem abj_comesAt (N X V Ls J S R K I: class): $ abj_comes N X V Ls J S R K /\ (pNat I /\ abl_lies V Ls J S I) -> abl_go N X (x_addr I) R K $;
+theorem abj_comesI (G: wff) (N X V Ls J S: class) (r k: set) {i: set}
+  (h: $ G /\ (pNat i /\ abl_lies V Ls J S i) -> abl_go N X (x_addr i) r k $): $ G -> abj_comes N X V Ls J S r k $;
+--| At `C` is the jump on `J`, from behind it on lies the arm `U` after the places `S`, and from where it goes `W` after `P`
+def abj_fork (V Ls J U S W P C: class) {.u .m .n: set}: wff = $ E. u E. m E. n (
+  (abl_span V Ls (abl_jcc J u) C m /\ ((sx_isNat u /\ pAdd m (natv u) = n) /\ paLT (pAdd u400000 n) elf_codeEnd)) /\
+  (abl_lies V Ls U S m /\ abl_lies V Ls W P n)) $;
+theorem abj_forkOf (V Ls T J U S W P I: class) {c u m n: set}:
+  $ E. c E. u E. m E. n (((abl_span V Ls T I c /\ abl_span V Ls (abl_jcc J u) c m) /\
+      ((sx_isNat u /\ pAdd m (natv u) = n) /\ paLT (pAdd u400000 n) elf_codeEnd)) /\ (abl_lies V Ls U S m /\ abl_lies V Ls W P n)) ->
+    E. c (abl_span V Ls T I c /\ abj_fork V Ls J U S W P c) $;
+--| The jump is taken if and only if `p` holds
+theorem abj_forkSure (N X V Ls J U S W P C: class) (p: wff) (r k: set):
+  $ (abj_fork V Ls J U S W P C /\ ((cpu_taken (natv J) (x_reg r x_flags) \/ cpu_kept (natv J) (x_reg r x_flags)) /\
+      ((cpu_taken (natv J) (x_reg r x_flags) -> p) /\ (cpu_kept (natv J) (x_reg r x_flags) -> ~ p)))) /\
+    ((p -> abj_comes N X V Ls W P r k) /\ (~ p -> abj_comes N X V Ls U S r k)) -> abl_does N X V C Ls sx_Nil sx_Nil r k $;

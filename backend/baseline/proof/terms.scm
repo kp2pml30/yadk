@@ -85,9 +85,9 @@
 		(theorem F congr_list_len ((X Y class)) "X = Y -> list_len X = list_len Y" 'list_lenEq)
 		(define F
 			(congr-lemmas F
-				'((sx_bConst 2 #f) (sx_bEq 2 #f) (sx_oB 1 #f) (sx_oToAny 1 #f) (sx_oAddr 1 #f) (sx_oGet 2 #f) (sx_oSet 3 #f) (sx_oLoad 3 #f) (sx_oStore 4 #f) (sx_oJump 2 #f) (sx_oNew 6 #f)
-					(list_append 2 #f) (blz_num 2 #t) (blz_name 2 #t) (blt_names 3 #t))))
-		(define all-names '(n a b c d v k l m s t y z u))
+				'((sx_bConst 2 #f) (sx_bEq 2 #f) (sx_oB 1 #f) (sx_oToAny 1 #f) (sx_oAddr 1 #f) (sx_oGet 2 #f) (sx_oSet 3 #f) (sx_oLoad 3 #f) (sx_oStore 4 #f) (sx_oCast 2 #f) (sx_oJump 2 #f) (sx_oJumpInd 2 #f)
+					(sx_oExit 1 #f) (sx_oNew 6 #f) (list_append 2 #f) (blz_num 2 #t) (blz_name 2 #t) (blt_names 3 #t) (blt_let 5 #t) (blt_do 2 #t))))
+		(define all-names '(n a b c d v k l m s t y z u i h o w))
 		(define (used names) (filter (λ (x) (memq x names)) all-names))
 		(define (exists names text) (str (foldr (λ (x r) (str "E. " (symbol->string x) " " r)) "" names) "(" text ")"))
 		(define (or-of xs) (foldr (λ (x r) (if r (str x #" \/ (" r ")") x)) #false xs))
@@ -113,11 +113,18 @@
 				'("letAddr" (a b y) ("blc_any_addr" "mz" "a" "b" "mz" "mz" "mz") ("blz_name x a" "blz_num y b") "sx_oAddr y")
 				'("letEq" (a b c y z) ("blc_any_eq" "mz" "a" "b" "c" "mz" "mz") ("blz_name x a" "blz_name y b" "blz_name z c") "sx_oB (sx_bEq y z)")
 				'("letGet" (a b c y z) ("blc_op_get" "mz" "a" "b" "c" "mz" "mz") ("blz_name x a" "blz_name y b" "blz_name z c") "sx_oGet y z")
-				'("letOctets" (n a b c m y z) ("blc_op_get_octets" "n" "a" "b" "c" "mz" "mz") ("blz_name x a" "blz_num m n" "blz_name y b" "blz_name z c") "sx_oLoad m y z"))))
+				'("letOctets" (n a b c m y z) ("blc_op_get_octets" "n" "a" "b" "c" "mz" "mz") ("blz_name x a" "blz_num m n" "blz_name y b" "blz_name z c") "sx_oLoad m y z")
+				# the types of the code aren't in the item
+				'("letCast" (a b s y) ("(pAdd blc_up blt_opCode)" "mz" "a" "b" "mz" "mz" "mz") ("blz_name x a" "blz_name y b" "sx_isList sxt_OTy s") "sx_oCast s y")
+				'("letEmpty" (a) ("blc_op_empty" "mz" "a" "mz" "mz" "mz" "mz") ("blz_name x a") "sx_oEmpty")
+				# each other op of rank 0, with the widths h
+				'("letOp" (n a b c d v i h o w) ("(pAdd blc_up i)" "n" "a" "b" "c" "d" "v")
+					("blt_let h (blt_put i n a b c d v) x o w" "~ (i = blc_op_addr \\/ (i = blc_op_to_word \\/ i = blt_opCode))") "sx_oB o"))))
 		(define F (table F 'blz_do '()
 			(list
 				'("doSet" (b c d y z u) ("blc_op_set" "mz" "mz" "b" "c" "d" "mz") ("blz_name y b" "blz_name z c" "blz_name u d") "sx_oSet y z u")
-				'("doOctets" (n b c d m y z u) ("blc_op_put_octets" "n" "mz" "b" "c" "d" "mz") ("blz_num m n" "blz_name y b" "blz_name z c" "blz_name u d") "sx_oStore m y z u"))))
+				'("doOctets" (n b c d m y z u) ("blc_op_put_octets" "n" "mz" "b" "c" "d" "mz") ("blz_num m n" "blz_name y b" "blz_name z c" "blz_name u d") "sx_oStore m y z u")
+				'("doOp" (n a b c d v i o) ("(pAdd blc_up i)" "n" "a" "b" "c" "d" "v") ("blt_do (blt_put i n a b c d v) o") "sx_oB o"))))
 		(def F blz_branch ((Fi X class) (dummy b set)) wff #"E. b (blz_name X b /\ Fi = blt_put blc_any_branch mz mz b mz mz mz)")
 		(define F (congr-lemmas F '((blz_branch 2 #t))))
 		(define F (for-classes F 'blz_isBranch '() '(f x b) #"blz_name x b /\ f = blt_put blc_any_branch mz mz b mz mz mz -> blz_branch f x" (ex '(b) 'Lid)))
@@ -127,7 +134,9 @@
 				'("endJump" (b y s) ("blc_any_jump" "mz" "mz" "b" "mz" "mz" "mz") ("blz_num y b" "blt_names e x s") "sx_oJump y s")
 				'("endNew" (a b c d v y z k l s t) ("blc_op_new" "mz" "a" "b" "c" "d" "v")
 					("(blz_name y a /\\ blz_name z b)" "(blz_num k c /\\ blz_num l d)" "((sx_isList sxt_Nat s /\\ sx_isList sxt_Nat t) /\\ natv (list_len s) = v)" "blt_names e x (list_append s t)")
-					"sx_oNew y z k s l t"))))
+					"sx_oNew y z k s l t")
+				'("endInd" (b s y) ("(pAdd blc_up blc_op_jump_indirect)" "mz" "mz" "b" "mz" "mz" "mz") ("blz_name y b" "blt_names e x s") "sx_oJumpInd y s")
+				'("endExit" (b y) ("(pAdd blc_up blc_op_exit)" "mz" "mz" "b" "mz" "mz" "mz") ("blz_name y b") "sx_oExit y"))))
 		# a block, and its E parameters with the words X: a word of N bits, an address of code or an object
 		(def F blz_starts ((Fi B class)) wff "Fi = blt_put blc_any_block mz mz B mz mz mz")
 		(def F blz_kind ((T X class) (dummy n s set)) wff

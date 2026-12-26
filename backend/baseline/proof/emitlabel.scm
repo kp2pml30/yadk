@@ -121,9 +121,9 @@
 			`(!! opsUse i abl_natSet (mpbid (Lsyl blr_setAtC anr) (La1i (yl_setSet hK (xSetP ,V hX))))))
 		(define F (add-theorem F 'blr_labelWaits
 			`((,@classes F Pw class) (b set) (bound m v k a c d e f g h j l p q u w x y set) ,@(cdr hyps) (hBl "xSet Bl") (hF "xSet F") (hN "pNat F") (hL "paLT F u2") (hE #"F = mz \/ F = u1"))
-			(str "(" behind #") /\ ((" near-text #" /\ (" (means-text "F") #" /\ ((pNat Pw /\ paLT Pw " max31 #") /\ mem_raw_loadRel M " word #" u8 (pMul u2 Pw)))) /\ "
+			(str "(" behind #") /\ ((" near-text #" /\ (" (means-text "F") #" /\ (((pNat Pw /\ paLT Pw " max31 #") /\ ~ paLT I (pAdd Pw u4)) /\ mem_raw_loadRel M " word #" u8 (pMul u2 Pw)))) /\ "
 				"(blm_same " waiting #" M m /\ (blm_low m (pAdd O I) u4 (pAdd (pMul u2 Pw) F) /\ (mem_raw_loadRel m " word #" u8 (pAdd mz (pMul u2 I)) /\ " at-pos ")))) -> " leads)
-			(let* ((g (λ (p) `(Lsyl ,p anl))) (patch 'anr) (ord (cp 'order)) (near (on 'anr 'anl 'anl)) (means (on 'anr 'anl 'anr 'anl)) (nP (on 'anr 'anl 'anr 'anr 'anl)) (load (on 'anr 'anl 'anr 'anr 'anr))
+			(let* ((g (λ (p) `(Lsyl ,p anl))) (patch 'anr) (ord (cp 'order)) (near (on 'anr 'anl 'anl)) (means (on 'anr 'anl 'anr 'anl)) (nP (on 'anr 'anl 'anr 'anr 'anl 'anl)) (before (on 'anr 'anl 'anr 'anr 'anl 'anr)) (load (on 'anr 'anl 'anr 'anr 'anr))
 					(same-m (on 'anr 'anr 'anl)) (low (on 'anr 'anr 'anr 'anl)) (stored (on 'anr 'anr 'anr 'anr 'anl)) (pos (on 'anr 'anr 'anr 'anr 'anr))
 					(owed (pth rest-p 'anl 'anl 'anl)) (here (at-place owed nI)) (name (near-name ord size-p near)) (nats `(iand ,(fst nP) (La1i hN)))
 					(load-m `(mpbid ,(congr 'congr_mem_raw_loadRel same same same `(Lsyl blr_zeroMore (sylc pMulNat ,(n 2) ,nI))) ,stored))
@@ -134,7 +134,7 @@
 					(text `(Lmpd ,(g (snd coming-p)) (Lsyl blt_patchText (iand ,patch ,(g `(iand (iand ,nI ,nI4) (Lsyl ordIrrefl ,nI4)))))))
 					(to `(iand (iand ,has ,(g `(iand ,(cp 'nat-o) ,nI4))) (iand ,(g `(iand ,(fst coming-p) ,(pth (cp 'to) 'anr 'anl 'anr))) ,text)))
 					(state `(Lsyl (blr_coreStored hA hB hC hO hG) (iand ,(g cq) (iand ,(g `(iand ,same-m (Lsyl blr_waitLess (iand ,core-p ,name)))) (iand ,(g pos) ,to)))))
-					(put `(iand (iand (iand (iand ,patch ,(g `(Lsyl blt_earlyOf ,here))) ,(g `(iand (iand ,(fst nP) ,(snd near)) (La1i hE)))) ,(g others)) ,(g `(iand ,load ,load-m))))
+					(put `(iand (iand (iand (iand (iand ,patch ,(g `(Lsyl blt_earlyOf ,here))) ,(g `(iand (iand ,(fst nP) (iand ,(snd near) ,before)) (La1i hE)))) ,(g others)) ,(g `(iand ,load ,load-m))) ,(g (fst near))))
 					(rest `(iand (iand (iand (Lsyl (blt_owedPut hBl hF) (iand (iand (iand ,(g owed) ,patch) ,(g (snd here))) ,(g means))) ,(g `(Lsyl (!! blr_holesPut h p u) (iand ,(pth rest-p 'anl 'anl 'anr) ,nI))))
 							,(g (pth rest-p 'anl 'anr)))
 						(iand ,(g size-p) (Lmpd ,(g (pth rest-p 'anr 'anr)) (Lmpd ,put ,(g `(Lsyl (!! blr_tablePut p q f hBl hF) (iand ,nI ,(fst nP))))))))))
@@ -193,11 +193,13 @@
 											(cons '(fact (sub X (lin 4 (1 Hr)))) (facts 'anl)) (cons '(fact (trunc 32 Dw)) (facts 'anr 'anr))))))
 							`(Lsyl (!! blr_labelKnown m v k a c d e ,@with-hyps) (iand (Lsyl ,(up1 (behind-of ext)) anl) (iand (Lsyl ,(up1 four) anl) anr)))))))))))
 		(theorem F blr_smallPlace ((I class)) (str "pNat I /\\ paLT I " max31 " -> pNat I /\\ paLT I " (number-text (expt 2 64))) (proof (by lia :cert (#false ((0 1))))))
+		(theorem F blr_owedFrom ((V Vf Ls Z K I class)) "blt_owed V Vf Ls Z K I -> ~ paLT I blc_head_size" (named (on 'anl 'anr 'anl)))
 		(theorem F blr_addTurn ((I O class)) #"pNat I /\ pNat O -> pAdd I O = pAdd O I" (proof (by lia)))
 		(define links (str "((pNat Pw /\\ mem_raw_loadRel M " word #" u8 (pMul u2 Pw)) /\ (Pw = mz \/ ~ paLT I (pAdd Pw u4)))"))
 		(define wait-names '(v k a c d e f g h j l p q u w x y))
 		(define F (fold (λ (F k)
 			(let* ((size (size-of ext)) (nP (extra 'anl 'anl)) (place `(iand ,nI-c ,(pth (elf-of ext) 'anl 'anr))) (last `(Lsyl blr_waitLast (iand (iand (iand ,nP ,nI-c) ,(snd place)) ,(extra 'anr))))
+					(before `(Lsyl blr_beforeWait (iand (iand (iand ,nP ,nI-c) (Lsyl blr_owedFrom ,(ext 'owed))) ,(extra 'anr))))
 					(double (λ (p) `(Lsyl blr_zeroMore (sylc pMulNat ,(n 2) ,p)))) (name (snd size)) (b-and-o `(iand (Lsyl bls_natB ,(c 'order)) (Lsyl bls_natO ,(c 'order)))))
 				(add-theorem F (string->symbol (str "blr_labelWait" (number->string k))) `((,@classes Pw class) (b set) (bound m ,@wait-names set) ,@hyps (hBl "xSet Bl")) (label-text (number-text k) links (label-steps k))
 					(more-steps (steps label-wait) (label-steps k) (nats-of k)
@@ -209,7 +211,7 @@
 									(cons '(apart E) `(orrd (Lsyl blr_wordOut (iand (iand ,b-and-o (iand ,nI-c (sylc pAddNat (Lsyl blt_wordNat ,name) ,(n 8)))) (iand (Lsyl blr_upBlocks ,(c 'order)) (Lsyl blr_wordTo ,name)))))))
 								(keyed ext `(mpbird ,(congr 'congr_mem_raw_loadRel same same same (double nP)) ,(extra 'anl 'anr))))
 							`(Lsyl (!! blr_labelWaits m ,@wait-names ,@with-hyps hBl ,(num k) ,(bkM-nat k) ,(bkM-lt k 2) (ax_mp mEqId ,(if (= k 0) 'orl 'orr)))
-								(iand ,(up1 (behind-of ext)) (iand ,(up1 `(iand ,(ext 'near) (iand ,(ext 'means) (iand ,last ,(extra 'anl 'anr))))) anr))))))))
+								(iand ,(up1 (behind-of ext)) (iand ,(up1 `(iand ,(ext 'near) (iand ,(ext 'means) (iand (iand ,last ,before) ,(extra 'anl 'anr))))) anr))))))))
 			F '(0 1)))
 
 		# --The contracts
