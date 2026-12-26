@@ -87,7 +87,7 @@
 			(define w (if own? "(natv Nn)" "Wd"))
 			(define w-set (if own? 'sxd_natvSet 'hW))
 			(define row-hyps (append hyps (append (if trunc? '() '((hL "xSet Cc"))) (if own? '((hW "xSet Nn")) '((hW "xSet Wd"))))))
-			(define more (append (if trunc? '(Cx Cb) '(Cx Cb Cc)) (append (if own? '(Nn) '(Wd Ni)) '(Ci Di Vi))))
+			(define more (append (if trunc? '(Cx Cb) '(Cx Cb Cc)) (append (if own? '(Nn) '(Wd Ni)) (if trunc? '(Ci Di Vi) '(Di Vi)))))
 			(define op (let ((parts (of-op o))) (str "(" (foldr (λ (x r) (str (symbol->string x) (if r (str " " r) ")"))) #false parts))))
 			(define item (list (number-text k) (if own? w "Ni") "(natv Cx)" "(natv Cb)" (if trunc? "Ci" "(natv Cc)") "Di" "Vi"))
 			(define to (list (str "(bl_after Sr Cx " (str op ")")) (str "(yb_set D (natv Cx) " (str w ")"))))
