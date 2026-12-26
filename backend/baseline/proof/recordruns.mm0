@@ -1,0 +1,3 @@
+import "recordstages.mm0";
+import "recordshapes.mm0";
+import "../../collector/proof/clear.mm0";
