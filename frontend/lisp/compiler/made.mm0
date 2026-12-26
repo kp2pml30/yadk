@@ -1,0 +1,4 @@
+import "../push/simulates.mm0";
+import "passes.mm0";
+--| A program of the dialect that is good for an expression has a start, never gets stuck, and has 1 body for a block
+theorem lcc_programMade (w e: set): $ lpg_program w e -> lcc_wellMade w $;
