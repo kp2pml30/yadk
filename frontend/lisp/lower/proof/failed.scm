@@ -40,7 +40,7 @@
 			(let*
 				((part (λ path (λ (d) (apply pth (cons (up d) path))))) (world (part 'anr 'anl 'anl)) (cont (part 'anr 'anl 'anr))
 					(env0 (λ (d) (list (list 1 ((part 'anr 'anr 'anl) d) #false) (list 2 ((part 'anr 'anr 'anr) d) #false))))
-					(slot (part 'anl 'anr 'anr 'anr 'anr 'anr)))
+					(slot (part 'anl 'anr 'anr 'anr 'anr 'anr 'anl)))
 				`(!! iald g (skr_sets
 					,(const-let (body-of 43) 1 64 7 env0 (λ (k env)
 						(constant-let k 1 'a ERR world (cons slot 7) env (λ (k env d)

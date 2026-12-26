@@ -19,14 +19,18 @@ def integer(r, bits):
 def line(r, bits):
 	op = r.choice('<<<>>>&|^~pp')
 	a = integer(r, bits)
+	# beyond all bits, small integers and others
+	far = [2**29 - 1, 2**29, 2**32 - 1, 2**32, 2**33 + 1, 2**100]
 	if op == '<':
 		# often with a result just inside of the range
 		b = r.randint(0, bits + 3)
 		a = r.choice([a >> b, a >> max(0, b - 1), a, 0])
+		if a == 0:
+			return op, 0, r.choice([b, *far]), 0
 		return op, a, b, a << b
 	if op == '>':
-		b = r.choice([r.randint(0, bits + 3), 63, 64, 65, 2**29 - 1])
-		return op, a, b, a >> b
+		b = r.choice([r.randint(0, bits + 3), 63, 64, 65, *far])
+		return op, a, b, a >> min(b, bits + 1)
 	if op == 'p':
 		a, b = r.choice([a, r.randint(-40, 40), r.randint(-3, 3)]), r.randint(0, bits + 1)
 		return op, a, b, a**b

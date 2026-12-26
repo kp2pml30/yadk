@@ -99,7 +99,7 @@
 			(let ((from `(iand (iand ,sits (Lsyl anr (Lsyl (!! lcwMade s) (Lsyl anr anl)))) (Lsyl lz_termsRunOf (!! lcwAround s)))))
 				`(iand (Lsyl lz_bodyCodesOf ,from) (Lsyl lz_restCodesOf ,from))))
 		(theorem F lcwMeetsWell ((Q R E0 V0 class) (bound s h j m z f x k v a c set)) (text hosted " -> lz_meetsWell " here)
-			(let* ((ready `(Lsyl lz_hostReady ,runtime)))
+			(let* ((ready `(Lsyl lz_hostReady (iand ,runtime ,linked))))
 				`(Lsyl (!! lcwMeets h j m z f x k v a c) (iand
 					(iand (iand ,ready (Lsyl lz_hostRefuses ,runtime)) (iand ,linked (La1i lz_codesEntered)))
 					(iand (iand (Lsyl lz_primsHold (iand (iand ,ready (Lsyl lz_hostTexts (iand ,runtime ,linked))) ,linked)) (!! lcwCodes s))

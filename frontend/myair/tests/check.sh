@@ -27,6 +27,18 @@ echo "myair: $count texts are refused with their lines"
 # without macros nothing changes
 "$lisp" -I elab -I . frontend/myair/tests/unchanged.scm example/yair/*.yair elab/tests/yair-text/ops.yair backend/collector/tests/*.yair frontend/lisp/lower/runtime.yair
 
+# names FORM ITEMS: those of the blocks that come out, with the declaration FORM and ITEMS more
+names() {
+	printf '%s\n' "$1" "(macro (set-up x) (any-write-octets 64 x 0 1))" "(macro (twice x) (loop up ((i 0)) (when (< i 2) (set-up x) (up (+ i 1)))))" \
+		"(block go ((o any) a) $2 (when (= a 1) (set-up o)) (twice o) (if (= a 2) (set-up o) (twice o)) (linux_amd64_exit a))" >"$dir/made.myair"
+	expand "$dir/made.myair" | sed -n 's/^(block \([^ ]*\).*/\1/p' | xargs
+}
+more="(let b (+ (* a 8) 3)) (any-write-octets 64 o 0 (+ b 1))"
+[[ $(names "" "") == "go go+16 go-up+3 go-up+12 go+10" ]] || fail "other names without stable-names: $(names "" "")"
+stable=$(names "(stable-names)" "")
+[[ $stable == "go go+4 go-up+1 go-up+3 go+2" ]] || fail "other names with stable-names: $stable"
+[[ $(names "(stable-names)" "$more") == "$stable" ]] || fail "an expression changes the names: $(names "(stable-names)" "$more")"
+
 build() {
 	expand "frontend/myair/tests/$1.myair" >"$dir/$1.yair"
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/$1.yair" "$dir/$1"

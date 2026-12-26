@@ -1,0 +1,10 @@
+import "../../../../logic/word/lia.mm0";
+--| 1 round of a loop over the digits of a number in the base `B`; `P` is what a digit counts at the place of the round.
+--| The sum: `S` are the digits written so far and `C` is carried, `X` and `Y` are the digits read so far, `I` was carried into the first round
+theorem lz_sumRound (B P S C X Y I A1 A2 Q D: class): $ ((((pNat B /\ pNat P) /\ (pNat S /\ pNat C)) /\ ((pNat X /\ pNat Y) /\ (pNat A1 /\ pNat A2))) /\ (pNat I /\ (pNat Q /\ pNat D))) /\
+    (pAdd S (pMul C P) = pAdd (pAdd X Y) I /\ pAdd (pAdd A1 A2) C = pAdd Q (pMul D B)) ->
+  pAdd (pAdd S (pMul Q P)) (pMul D (pMul P B)) = pAdd (pAdd (pAdd X (pMul A1 P)) (pAdd Y (pMul A2 P))) I $;
+--| The estimate of a digit: `T` is the window of the divisor `V` and 1 more, `W` that of the rest `R`, both cut at `Z`, and `E` is `W` through `T`
+theorem lz_estimateLow (E F G H R T V W Z: class): $ (((pNat E /\ pNat F) /\ (pNat G /\ pNat H)) /\ ((pNat T /\ pNat V) /\ pNat Z)) /\
+    ((W = pAdd (pMul E T) F /\ R = pAdd (pMul W Z) G) /\ pMul T Z = pAdd V H) ->
+  R = pAdd (pMul E V) (pAdd (pAdd (pMul E H) (pMul F Z)) G) $;
