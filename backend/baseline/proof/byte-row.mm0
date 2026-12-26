@@ -1,0 +1,29 @@
+import "laters.mm0";
+import "owned.mm0";
+import "slot-rows.mm0";
+import "byteways.mm0";
+--| What `row-octets` makes: a new object of `E` words behind its head, the next block, and in it the head for `Vv` octets, the words `X` of the record, and the slot `Cv` of `rt`
+def blr_octetsItems (Cv Vv Lv E X Is: class): class =
+  $ (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz mz) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 u4 mz mz mz (pAdd u8 (pMul u8 E))) mz mz)
+    (pr (blt_with (blt_put blc_op_new mz (Tb1 u1) u4 Lv u1 u1) u1 (blr_namesFrom u1 u2))
+    (pr (blt_with (blt_put blc_any_block mz mz Lv mz mz mz) u2 (blr_anyTypes u2))
+    (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz mz) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 u4 mz mz mz (pAdd (Tb1 (Tb0 (Tb1 u10000000))) (pMul u10 Vv))) mz mz)
+    (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (Tb1 u1) u4 mz) mz mz)
+    (pr (blt_with (blt_put blc_op_put_words mz mz mz mz mz u8) E X)
+    (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz Cv) mz mz)
+    (pr (blt_with (blt_put blc_op_set mz mz u2 (Tb1 u1) u1 mz) mz mz) Is)))))))))) $;
+--| `row-octets`: it makes these items of the record at work, whose slot is the next one and whose words `X` lie behind the arena: `Vv` octets, 8 in each word, and the `Rv` of the
+--| last one fill it. What the loop knows stays, whatever it is
+theorem blr_octetsRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo E X Is Un Rn P L R N Fn An Bv Cv Dv Vv Bc Sh Be Lv Sl Lk Hv Rv Wv Y: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hIs: $ xSet Is $) (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $)
+  (hLv: $ xSet Lv $) (hE: $ xSet E $) (hX: $ xSet X $) (hLk: $ xSet Lk $) (hHv: $ xSet Hv $) (hWv: $ xSet Wv $) (hY: $ xSet Y $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $)
+  (hG: $ xSet G $) (hZ: $ xSet Z $):
+  $ (((pNat Hv /\ (pNat Rv /\ paLT Rv u8)) /\ (paLT Vv u8000000 /\ (Vv = pAdd (pMul u8 Hv) Rv /\ E = pAdd u1 Hv))) /\
+      (((mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_list) u8 Lk /\ mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_shift) u8 mz) /\
+        blt_words M (blr_outside A S) (pAdd A blf_current) mz Lk mz E X) /\ (pr Hv Wv e. X /\ (pNat Wv /\ paLT Wv (pow2 (pMul u8 Rv)))))) /\
+      (pr M (pr Un (pr (blt_with (blt_put blc_op_octets Fn An Bv Cv Dv Vv) E X) Is)) e. Lo -> blr_splitsSlot Lo M A Un (blr_octetsItems Cv Vv Lv E X Is) Bc Sh Be Lv Cv Sl) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_later A) Lo (blt_put blc_op_octets Fn An Bv Cv Dv Vv) E X Is
+      Y Un (blr_octetsItems Cv Vv Lv E X Is) Y Rn (pAdd (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u2))))) (pAdd (pMul (Tb1 (Tb1 u2)) Rv) (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4)))))))) mz bln_row_octets
+      P L R N b $;

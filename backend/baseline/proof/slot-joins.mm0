@@ -1,0 +1,100 @@
+import "joins.mm0";
+import "slot-rows.mm0";
+import "startings.mm0";
+--| Both halves of `row-word`: the row pushes its items, what the loop knows stays, whatever it is, and where the items behind it are safe with 1 slot more of `rt`,
+--| the record and they are safe without it. The premises: the numbers fit, `Lo` lets the row take the slot, `Wn` is the word of the small value `Ec`, and `Rr` and `En` have
+--| the row's pairs, that of `Rr` with the same `Y` on both sides
+theorem blz_wordRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo Rn P L R N Bc Sh Be Sl Y E X Is Un Fn Fa Bv Dv Vn Mn Wn Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Dn Ns Ef Bi Ec Re: class)
+  (b: set) (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hY: $ xSet Y $) (hE: $ xSet E $) (hX: $ xSet X $)
+  (hIs: $ xSet Is $) (hFn: $ xSet Fn $) (hFa: $ xSet Fa $) (hBv: $ xSet Bv $) (hDv: $ xSet Dv $) (hVn: $ xSet Vn $) (hMn: $ xSet Mn $) (hWn: $ xSet Wn $)
+  (hHk: $ xSet Hk $) (hDn: $ xSet Dn $) (hEc: $ xSet Ec $) (hRe: $ xSet Re $):
+  $ ((sx_isNat Vn /\ (sx_isNat Mn /\ sx_isNat Wn)) /\ (pr M (pr Un (pr (blt_with (blt_put blc_op_word Fn Fa Bv (natv Vn) Dv (natv Wn)) E X) Is)) e. Lo ->
+        blr_splitsSlot Lo M A Un (blr_wordItems (natv Vn) (natv Wn) (natv Mn) Is) Bc Sh Be (natv Mn) (natv Vn) Sl)) /\
+      (((yb_bits u40 (natv Vn) /\ (paLT (natv Vn) Ns /\ lz_onlyAt Li (natv Vn) Ec)) /\ (lz_small Yi Ec (natv Wn) /\ yb_bits u40 (natv Wn))) /\
+        (pr (pr Y (pr (blt_with (blt_put blc_op_word Fn Fa Bv (natv Vn) Dv (natv Wn)) E X) Is)) (pr Y (blr_wordItems (natv Vn) (natv Wn) (natv Mn) Is)) e. Rr /\
+          pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) u2 (blr_anyTypes u2))) Dn e. En)) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_later A) Lo (blt_put blc_op_word Fn Fa Bv (natv Vn) Dv (natv Wn)) E X Is
+        Y Un (blr_wordItems (natv Vn) (natv Wn) (natv Mn) Is) Y Rn (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u4)))))) mz bln_row_word P L R N b /\
+      (blz_sets Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Dn Ns Ef Bi (ms (natv Vn)) Is Re ->
+        blz_sets Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Y Ns Ef Bi (natv Vn) (pr (blt_with (blt_put blc_op_word Fn Fa Bv (natv Vn) Dv (natv Wn)) E X) Is) Re) $;
+--| For the loop, as `blz_closureShown` and `blz_closureLoops`; from body to body it is `blr_later`
+theorem blz_wordShown (M A Lo Bc Sh Be Sl Y E X Is Un Fn Fa Bv Dv Vn Mn Wn Rr En Yi Li Hk Dn Ns Ec Vs Lq Zq Sa Da Ia Tx Ja Nd: class) (hY: $ xSet Y $) (hE: $ xSet E $) (hX: $ xSet X $)
+  (hIs: $ xSet Is $) (hFn: $ xSet Fn $) (hFa: $ xSet Fa $) (hBv: $ xSet Bv $) (hDv: $ xSet Dv $) (hVn: $ xSet Vn $) (hMn: $ xSet Mn $) (hWn: $ xSet Wn $)
+  (hHk: $ xSet Hk $) (hDn: $ xSet Dn $) (hEc: $ xSet Ec $) (hSa: $ xSet Sa $) (hDa: $ xSet Da $) (hIa: $ xSet Ia $) (hTx: $ xSet Tx $) (hJa: $ xSet Ja $) (hNd: $ xSet Nd $):
+  $ ((sx_isNat Vn /\ (sx_isNat Mn /\ sx_isNat Wn)) /\ (pr M (pr Un (pr (blt_with (blt_put blc_op_word Fn Fa Bv (natv Vn) Dv (natv Wn)) E X) Is)) e. Lo ->
+        blr_splitsSlot Lo M A Un (blr_wordItems (natv Vn) (natv Wn) (natv Mn) Is) Bc Sh Be (natv Mn) (natv Vn) Sl)) /\
+      (((yb_bits u40 (natv Vn) /\ (paLT (natv Vn) Ns /\ lz_onlyAt Li (natv Vn) Ec)) /\ (lz_small Yi Ec (natv Wn) /\ yb_bits u40 (natv Wn))) /\
+        (pr (pr Y (pr (blt_with (blt_put blc_op_word Fn Fa Bv (natv Vn) Dv (natv Wn)) E X) Is)) (pr Y (blr_wordItems (natv Vn) (natv Wn) (natv Mn) Is)) e. Rr /\
+          pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) u2 (blr_anyTypes u2))) Dn e. En)) ->
+    blt_shows Vs Lq Zq Rr En (blt_is mz Sa Da Y (blr_wordItems (natv Vn) (natv Wn) (natv Mn) Is) Ia Tx Ja Nd) ->
+    blt_shows Vs Lq Zq Rr En (blt_is mz Sa Da Y (pr (blt_with (blt_put blc_op_word Fn Fa Bv (natv Vn) Dv (natv Wn)) E X) Is) Ia Tx Ja Nd) $;
+theorem blz_wordLoops (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo Rn P L R N Bc Sh Be Sl Y E X Is Un Fn Fa Bv Dv Vn Mn Wn Rr En Yi Li Hk Dn Ns Ec Co Cc Cb Bw Qx Rx: class)
+  (b: set) {m: set} (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hY: $ xSet Y $)
+  (hIs: $ xSet Is $) (hFn: $ xSet Fn $) (hFa: $ xSet Fa $) (hBv: $ xSet Bv $) (hDv: $ xSet Dv $) (hVn: $ xSet Vn $) (hMn: $ xSet Mn $) (hWn: $ xSet Wn $):
+  $ ((((sx_isNat Vn /\ (sx_isNat Mn /\ sx_isNat Wn)) /\ (pr M (pr Un (pr (blt_with (blt_put blc_op_word Fn Fa Bv (natv Vn) Dv (natv Wn)) E X) Is)) e. Lo ->
+        blr_splitsSlot Lo M A Un (blr_wordItems (natv Vn) (natv Wn) (natv Mn) Is) Bc Sh Be (natv Mn) (natv Vn) Sl)) /\
+      (((yb_bits u40 (natv Vn) /\ (paLT (natv Vn) Ns /\ lz_onlyAt Li (natv Vn) Ec)) /\ (lz_small Yi Ec (natv Wn) /\ yb_bits u40 (natv Wn))) /\
+        (pr (pr Y (pr (blt_with (blt_put blc_op_word Fn Fa Bv (natv Vn) Dv (natv Wn)) E X) Is)) (pr Y (blr_wordItems (natv Vn) (natv Wn) (natv Mn) Is)) e. Rr /\
+          pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) u2 (blr_anyTypes u2))) Dn e. En))) /\
+      ((((blm_ready P L M A N /\ ((blr_high M A S (blt_put blc_op_word Fn Fa Bv (natv Vn) Dv (natv Wn)) E X /\
+            blr_allowed M A S (blr_lispPlaces A) (blt_put blc_op_word Fn Fa Bv (natv Vn) Dv (natv Wn)) E X) /\ blr_roomy M A)) /\
+          blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K) /\
+        blr_body M A C S Z Zs (blr_lispPlaces A) (blr_lispRanked A) Lo Co Cc Cb Bw Is (pr (blt_with (blt_put blc_op_word Fn Fa Bv (natv Vn) Dv (natv Wn)) E X) Is) Y Un Qx Rx) /\
+        (Rg = pAdd mz Rn /\ pNat Rn))) /\
+    A. m (((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_remains A B S Z (blr_later A) Y M m) /\
+        (blr_coming m A S Zs (blr_lispPlaces A) (blr_wordItems (natv Vn) (natv Wn) (natv Mn) Is) /\
+          (pr m Y e. (blr_lispRanked A) /\ pr m (pr Un (blr_wordItems (natv Vn) (natv Wn) (natv Mn) Is)) e. Lo))) ->
+      blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b N) ->
+    blp_ok P L R bln_row_word M (sxd_from1 (cgr_w A mz)) b (pAdd (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u4)))))) N) $;
+--| And of `row-two`: `Ec` is the pair or the typed value of the constants `Ea` and `Eb` in the slots `An` and `Gn`, whose kind is `Vv`
+theorem blz_twoRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo Rn P L R N Bc Sh Be Sl Y E X Is Un Fn Fa Vv Vn Mn Wn An Gn Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Dn Ns Ef Bi Ec Ea Eb Re: class)
+  (b: set) (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hY: $ xSet Y $) (hE: $ xSet E $) (hX: $ xSet X $)
+  (hIs: $ xSet Is $) (hFn: $ xSet Fn $) (hFa: $ xSet Fa $) (hVv: $ xSet Vv $) (hVn: $ xSet Vn $) (hMn: $ xSet Mn $) (hWn: $ xSet Wn $) (hAn: $ xSet An $) (hGn: $ xSet Gn $)
+  (hHk: $ xSet Hk $) (hDn: $ xSet Dn $) (hEc: $ xSet Ec $) (hEa: $ xSet Ea $) (hEb: $ xSet Eb $) (hRe: $ xSet Re $):
+  $ (((sx_isNat Vn /\ (sx_isNat Mn /\ (sx_isNat Wn /\ (sx_isNat An /\ sx_isNat Gn)))) /\ ((pNat Vv /\ paLT Vv u10) /\ natv Wn = pAdd u80000000 Vv)) /\
+      (pr M (pr Un (pr (blt_with (blt_put blc_op_two Fn Fa (natv An) (natv Vn) (natv Gn) Vv) E X) Is)) e. Lo ->
+        blr_splitsSlot Lo M A Un (blr_twoItems (natv An) (natv Vn) (natv Gn) Vv (natv Mn) Is) Bc Sh Be (natv Mn) (natv Vn) Sl)) /\
+      (((yb_bits u40 (natv Vn) /\ (paLT (natv Vn) Ns /\ lz_onlyAt Li (natv Vn) Ec)) /\
+          (((natv Wn = lz_isPair /\ Ec = lm_pair Ea Eb \/ natv Wn = lz_isTyped /\ Ec = lp_typed Ea Eb) /\ yb_bits u40 (natv Wn)) /\
+            ((pr (natv An) Ea e. Li /\ (paLT (natv An) (natv Vn) /\ yb_bits u40 (natv An))) /\ (pr (natv Gn) Eb e. Li /\ (paLT (natv Gn) (natv Vn) /\ yb_bits u40 (natv Gn)))))) /\
+        (pr (pr Y (pr (blt_with (blt_put blc_op_two Fn Fa (natv An) (natv Vn) (natv Gn) Vv) E X) Is)) (pr Y (blr_twoItems (natv An) (natv Vn) (natv Gn) Vv (natv Mn) Is)) e. Rr /\
+          pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) u2 (blr_anyTypes u2))) Dn e. En)) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_later A) Lo (blt_put blc_op_two Fn Fa (natv An) (natv Vn) (natv Gn) Vv) E X Is
+        Y Un (blr_twoItems (natv An) (natv Vn) (natv Gn) Vv (natv Mn) Is) Y Rn (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) mz bln_row_two P L R N b /\
+      (blz_sets Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Dn Ns Ef Bi (ms (natv Vn)) Is Re ->
+        blz_sets Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Y Ns Ef Bi (natv Vn) (pr (blt_with (blt_put blc_op_two Fn Fa (natv An) (natv Vn) (natv Gn) Vv) E X) Is) Re) $;
+theorem blz_twoShown (M A Lo Bc Sh Be Sl Y E X Is Un Fn Fa Vv Vn Mn Wn An Gn Rr En Yi Li Hk Dn Ns Ec Ea Eb Vs Lq Zq Sa Da Ia Tx Ja Nd: class) (hY: $ xSet Y $) (hE: $ xSet E $) (hX: $ xSet X $)
+  (hIs: $ xSet Is $) (hFn: $ xSet Fn $) (hFa: $ xSet Fa $) (hVv: $ xSet Vv $) (hVn: $ xSet Vn $) (hMn: $ xSet Mn $) (hWn: $ xSet Wn $) (hAn: $ xSet An $) (hGn: $ xSet Gn $)
+  (hHk: $ xSet Hk $) (hDn: $ xSet Dn $) (hEc: $ xSet Ec $) (hEa: $ xSet Ea $) (hEb: $ xSet Eb $)
+  (hSa: $ xSet Sa $) (hDa: $ xSet Da $) (hIa: $ xSet Ia $) (hTx: $ xSet Tx $) (hJa: $ xSet Ja $) (hNd: $ xSet Nd $):
+  $ (((sx_isNat Vn /\ (sx_isNat Mn /\ (sx_isNat Wn /\ (sx_isNat An /\ sx_isNat Gn)))) /\ ((pNat Vv /\ paLT Vv u10) /\ natv Wn = pAdd u80000000 Vv)) /\
+      (pr M (pr Un (pr (blt_with (blt_put blc_op_two Fn Fa (natv An) (natv Vn) (natv Gn) Vv) E X) Is)) e. Lo ->
+        blr_splitsSlot Lo M A Un (blr_twoItems (natv An) (natv Vn) (natv Gn) Vv (natv Mn) Is) Bc Sh Be (natv Mn) (natv Vn) Sl)) /\
+      (((yb_bits u40 (natv Vn) /\ (paLT (natv Vn) Ns /\ lz_onlyAt Li (natv Vn) Ec)) /\
+          (((natv Wn = lz_isPair /\ Ec = lm_pair Ea Eb \/ natv Wn = lz_isTyped /\ Ec = lp_typed Ea Eb) /\ yb_bits u40 (natv Wn)) /\
+            ((pr (natv An) Ea e. Li /\ (paLT (natv An) (natv Vn) /\ yb_bits u40 (natv An))) /\ (pr (natv Gn) Eb e. Li /\ (paLT (natv Gn) (natv Vn) /\ yb_bits u40 (natv Gn)))))) /\
+        (pr (pr Y (pr (blt_with (blt_put blc_op_two Fn Fa (natv An) (natv Vn) (natv Gn) Vv) E X) Is)) (pr Y (blr_twoItems (natv An) (natv Vn) (natv Gn) Vv (natv Mn) Is)) e. Rr /\
+          pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) u2 (blr_anyTypes u2))) Dn e. En)) ->
+    blt_shows Vs Lq Zq Rr En (blt_is mz Sa Da Y (blr_twoItems (natv An) (natv Vn) (natv Gn) Vv (natv Mn) Is) Ia Tx Ja Nd) ->
+    blt_shows Vs Lq Zq Rr En (blt_is mz Sa Da Y (pr (blt_with (blt_put blc_op_two Fn Fa (natv An) (natv Vn) (natv Gn) Vv) E X) Is) Ia Tx Ja Nd) $;
+theorem blz_twoLoops (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo Rn P L R N Bc Sh Be Sl Y E X Is Un Fn Fa Vv Vn Mn Wn An Gn Rr En Yi Li Hk Dn Ns Ec Ea Eb Co Cc Cb Bw Qx Rx: class)
+  (b: set) {m: set} (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hY: $ xSet Y $)
+  (hIs: $ xSet Is $) (hFn: $ xSet Fn $) (hFa: $ xSet Fa $) (hVv: $ xSet Vv $) (hVn: $ xSet Vn $) (hMn: $ xSet Mn $) (hWn: $ xSet Wn $) (hAn: $ xSet An $) (hGn: $ xSet Gn $):
+  $ (((((sx_isNat Vn /\ (sx_isNat Mn /\ (sx_isNat Wn /\ (sx_isNat An /\ sx_isNat Gn)))) /\ ((pNat Vv /\ paLT Vv u10) /\ natv Wn = pAdd u80000000 Vv)) /\
+      (pr M (pr Un (pr (blt_with (blt_put blc_op_two Fn Fa (natv An) (natv Vn) (natv Gn) Vv) E X) Is)) e. Lo ->
+        blr_splitsSlot Lo M A Un (blr_twoItems (natv An) (natv Vn) (natv Gn) Vv (natv Mn) Is) Bc Sh Be (natv Mn) (natv Vn) Sl)) /\
+      (((yb_bits u40 (natv Vn) /\ (paLT (natv Vn) Ns /\ lz_onlyAt Li (natv Vn) Ec)) /\
+          (((natv Wn = lz_isPair /\ Ec = lm_pair Ea Eb \/ natv Wn = lz_isTyped /\ Ec = lp_typed Ea Eb) /\ yb_bits u40 (natv Wn)) /\
+            ((pr (natv An) Ea e. Li /\ (paLT (natv An) (natv Vn) /\ yb_bits u40 (natv An))) /\ (pr (natv Gn) Eb e. Li /\ (paLT (natv Gn) (natv Vn) /\ yb_bits u40 (natv Gn)))))) /\
+        (pr (pr Y (pr (blt_with (blt_put blc_op_two Fn Fa (natv An) (natv Vn) (natv Gn) Vv) E X) Is)) (pr Y (blr_twoItems (natv An) (natv Vn) (natv Gn) Vv (natv Mn) Is)) e. Rr /\
+          pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) u2 (blr_anyTypes u2))) Dn e. En))) /\
+      ((((blm_ready P L M A N /\ ((blr_high M A S (blt_put blc_op_two Fn Fa (natv An) (natv Vn) (natv Gn) Vv) E X /\
+            blr_allowed M A S (blr_lispPlaces A) (blt_put blc_op_two Fn Fa (natv An) (natv Vn) (natv Gn) Vv) E X) /\ blr_roomy M A)) /\
+          blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K) /\
+        blr_body M A C S Z Zs (blr_lispPlaces A) (blr_lispRanked A) Lo Co Cc Cb Bw Is (pr (blt_with (blt_put blc_op_two Fn Fa (natv An) (natv Vn) (natv Gn) Vv) E X) Is) Y Un Qx Rx) /\
+        (Rg = pAdd mz Rn /\ pNat Rn))) /\
+    A. m (((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_remains A B S Z (blr_later A) Y M m) /\
+        (blr_coming m A S Zs (blr_lispPlaces A) (blr_twoItems (natv An) (natv Vn) (natv Gn) Vv (natv Mn) Is) /\
+          (pr m Y e. (blr_lispRanked A) /\ pr m (pr Un (blr_twoItems (natv An) (natv Vn) (natv Gn) Vv (natv Mn) Is)) e. Lo))) ->
+      blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b N) ->
+    blp_ok P L R bln_row_two M (sxd_from1 (cgr_w A mz)) b (pAdd (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) N) $;

@@ -1,0 +1,72 @@
+import "slot-joins.mm0";
+import "byte-row.mm0";
+import "byte-starts.mm0";
+--| Both halves of `row-octets`: the row pushes its items, what the loop knows stays, whatever it is, and where the items behind it are safe with 1 slot more of `rt`, the record
+--| and they are safe without it. The premises: `Vv` octets are in the `E` words `X` behind the arena, and nothing else is in the last one; these words have the octets of the
+--| list `Oc`; `Wn` is the word and `On` the size of the constant; `Lo` lets the row take the slot; `Rr` has the turns of `put-words`; and `Rr` and `En` have the row's pairs
+theorem blz_octetsRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo Rn P L R N Bc Sh Be Sl Y E X Is Un Fn Fa Bv Dv Vv Vn Mn Wn On Lk Hv Rv Wv Oc Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Dn Ns Ef Bi Ec Re: class)
+  (b: set) (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hY: $ xSet Y $) (hE: $ xSet E $) (hX: $ xSet X $)
+  (hIs: $ xSet Is $) (hFn: $ xSet Fn $) (hFa: $ xSet Fa $) (hBv: $ xSet Bv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hVn: $ xSet Vn $) (hMn: $ xSet Mn $) (hWn: $ xSet Wn $)
+  (hOn: $ xSet On $) (hLk: $ xSet Lk $) (hHv: $ xSet Hv $) (hWv: $ xSet Wv $) (hOc: $ xSet Oc $) (hHk: $ xSet Hk $) (hDn: $ xSet Dn $) (hEc: $ xSet Ec $)
+  (hRe: $ xSet Re $):
+  $ (((sx_isNat Vn /\ (sx_isNat Mn /\ (sx_isNat Wn /\ sx_isNat On))) /\
+        (((((pNat Hv /\ (pNat Rv /\ paLT Rv u8)) /\ (paLT Vv u8000000 /\ (Vv = pAdd (pMul u8 Hv) Rv /\ E = pAdd u1 Hv))) /\
+            (((mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_list) u8 Lk /\ mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_shift) u8 mz) /\
+              blt_words M (blr_outside A S) (pAdd A blf_current) mz Lk mz E X) /\ (pr Hv Wv e. X /\ (pNat Wv /\ paLT Wv (pow2 (pMul u8 Rv)))))) /\
+          (blz_storeTurns Rr /\ (blz_octets sx_Z sx_Z E X Oc /\ sx_isList abs_byte Oc))) /\
+          (natv (list_len Oc) = Vv /\ (natv Wn = pAdd (Tb1 (Tb0 (Tb1 u10000000))) (pMul u10 Vv) /\ natv On = pAdd u8 (pMul u8 E))))) /\
+      (pr M (pr Un (pr (blt_with (blt_put blc_op_octets Fn Fa Bv (natv Vn) Dv Vv) E X) Is)) e. Lo ->
+        blr_splitsSlot Lo M A Un (blr_octetsItems (natv Vn) Vv (natv Mn) E X Is) Bc Sh Be (natv Mn) (natv Vn) Sl)) /\
+      (((yb_bits u40 (natv Vn) /\ (paLT (natv Vn) Ns /\ lz_onlyAt Li (natv Vn) Ec)) /\ Ec = lp_bytes (sxd_bytes Oc)) /\
+        (pr (pr Y (pr (blt_with (blt_put blc_op_octets Fn Fa Bv (natv Vn) Dv Vv) E X) Is)) (pr Y (blr_octetsItems (natv Vn) Vv (natv Mn) E X Is)) e. Rr /\
+          pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) u2 (blr_anyTypes u2))) Dn e. En)) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_later A) Lo (blt_put blc_op_octets Fn Fa Bv (natv Vn) Dv Vv) E X Is
+        Y Un (blr_octetsItems (natv Vn) Vv (natv Mn) E X Is) Y Rn (pAdd (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u2))))) (pAdd (pMul (Tb1 (Tb1 u2)) Rv) (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4))))))))
+        mz bln_row_octets P L R N b /\
+      (blz_sets Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Dn Ns Ef Bi (ms (natv Vn)) Is Re ->
+        blz_sets Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Y Ns Ef Bi (natv Vn) (pr (blt_with (blt_put blc_op_octets Fn Fa Bv (natv Vn) Dv Vv) E X) Is) Re) $;
+--| For the loop, as `blz_wordShown` and `blz_wordLoops`
+theorem blz_octetsShown (M A S Lo Bc Sh Be Sl Y E X Is Un Fn Fa Bv Dv Vv Vn Mn Wn On Lk Hv Rv Wv Oc Rr En Yi Li Hk Dn Ns Ec Vs Lq Zq Sa Da Ia Tx Ja Nd: class)
+  (hY: $ xSet Y $) (hE: $ xSet E $) (hX: $ xSet X $)
+  (hIs: $ xSet Is $) (hFn: $ xSet Fn $) (hFa: $ xSet Fa $) (hBv: $ xSet Bv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hVn: $ xSet Vn $) (hMn: $ xSet Mn $) (hWn: $ xSet Wn $)
+  (hOn: $ xSet On $) (hLk: $ xSet Lk $) (hHv: $ xSet Hv $) (hWv: $ xSet Wv $) (hOc: $ xSet Oc $) (hHk: $ xSet Hk $) (hDn: $ xSet Dn $) (hEc: $ xSet Ec $)
+  (hSa: $ xSet Sa $) (hDa: $ xSet Da $) (hIa: $ xSet Ia $) (hTx: $ xSet Tx $) (hJa: $ xSet Ja $) (hNd: $ xSet Nd $):
+  $ (((sx_isNat Vn /\ (sx_isNat Mn /\ (sx_isNat Wn /\ sx_isNat On))) /\
+        (((((pNat Hv /\ (pNat Rv /\ paLT Rv u8)) /\ (paLT Vv u8000000 /\ (Vv = pAdd (pMul u8 Hv) Rv /\ E = pAdd u1 Hv))) /\
+            (((mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_list) u8 Lk /\ mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_shift) u8 mz) /\
+              blt_words M (blr_outside A S) (pAdd A blf_current) mz Lk mz E X) /\ (pr Hv Wv e. X /\ (pNat Wv /\ paLT Wv (pow2 (pMul u8 Rv)))))) /\
+          (blz_storeTurns Rr /\ (blz_octets sx_Z sx_Z E X Oc /\ sx_isList abs_byte Oc))) /\
+          (natv (list_len Oc) = Vv /\ (natv Wn = pAdd (Tb1 (Tb0 (Tb1 u10000000))) (pMul u10 Vv) /\ natv On = pAdd u8 (pMul u8 E))))) /\
+      (pr M (pr Un (pr (blt_with (blt_put blc_op_octets Fn Fa Bv (natv Vn) Dv Vv) E X) Is)) e. Lo ->
+        blr_splitsSlot Lo M A Un (blr_octetsItems (natv Vn) Vv (natv Mn) E X Is) Bc Sh Be (natv Mn) (natv Vn) Sl)) /\
+      (((yb_bits u40 (natv Vn) /\ (paLT (natv Vn) Ns /\ lz_onlyAt Li (natv Vn) Ec)) /\ Ec = lp_bytes (sxd_bytes Oc)) /\
+        (pr (pr Y (pr (blt_with (blt_put blc_op_octets Fn Fa Bv (natv Vn) Dv Vv) E X) Is)) (pr Y (blr_octetsItems (natv Vn) Vv (natv Mn) E X Is)) e. Rr /\
+          pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) u2 (blr_anyTypes u2))) Dn e. En)) ->
+    blt_shows Vs Lq Zq Rr En (blt_is mz Sa Da Y (blr_octetsItems (natv Vn) Vv (natv Mn) E X Is) Ia Tx Ja Nd) ->
+    blt_shows Vs Lq Zq Rr En (blt_is mz Sa Da Y (pr (blt_with (blt_put blc_op_octets Fn Fa Bv (natv Vn) Dv Vv) E X) Is) Ia Tx Ja Nd) $;
+theorem blz_octetsLoops (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo Rn P L R N Bc Sh Be Sl Y E X Is Un Fn Fa Bv Dv Vv Vn Mn Wn On Lk Hv Rv Wv Oc Rr En Yi Li Hk Dn Ns Ec Co Cc Cb Bw Qx Rx: class)
+  (b: set) {m: set} (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hY: $ xSet Y $) (hE: $ xSet E $) (hX: $ xSet X $)
+  (hIs: $ xSet Is $) (hFn: $ xSet Fn $) (hFa: $ xSet Fa $) (hBv: $ xSet Bv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hVn: $ xSet Vn $) (hMn: $ xSet Mn $) (hWn: $ xSet Wn $)
+  (hOn: $ xSet On $) (hLk: $ xSet Lk $) (hHv: $ xSet Hv $) (hWv: $ xSet Wv $) (hOc: $ xSet Oc $):
+  $ (((((sx_isNat Vn /\ (sx_isNat Mn /\ (sx_isNat Wn /\ sx_isNat On))) /\
+        (((((pNat Hv /\ (pNat Rv /\ paLT Rv u8)) /\ (paLT Vv u8000000 /\ (Vv = pAdd (pMul u8 Hv) Rv /\ E = pAdd u1 Hv))) /\
+            (((mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_list) u8 Lk /\ mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_shift) u8 mz) /\
+              blt_words M (blr_outside A S) (pAdd A blf_current) mz Lk mz E X) /\ (pr Hv Wv e. X /\ (pNat Wv /\ paLT Wv (pow2 (pMul u8 Rv)))))) /\
+          (blz_storeTurns Rr /\ (blz_octets sx_Z sx_Z E X Oc /\ sx_isList abs_byte Oc))) /\
+          (natv (list_len Oc) = Vv /\ (natv Wn = pAdd (Tb1 (Tb0 (Tb1 u10000000))) (pMul u10 Vv) /\ natv On = pAdd u8 (pMul u8 E))))) /\
+      (pr M (pr Un (pr (blt_with (blt_put blc_op_octets Fn Fa Bv (natv Vn) Dv Vv) E X) Is)) e. Lo ->
+        blr_splitsSlot Lo M A Un (blr_octetsItems (natv Vn) Vv (natv Mn) E X Is) Bc Sh Be (natv Mn) (natv Vn) Sl)) /\
+      (((yb_bits u40 (natv Vn) /\ (paLT (natv Vn) Ns /\ lz_onlyAt Li (natv Vn) Ec)) /\ Ec = lp_bytes (sxd_bytes Oc)) /\
+        (pr (pr Y (pr (blt_with (blt_put blc_op_octets Fn Fa Bv (natv Vn) Dv Vv) E X) Is)) (pr Y (blr_octetsItems (natv Vn) Vv (natv Mn) E X Is)) e. Rr /\
+          pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) u2 (blr_anyTypes u2))) Dn e. En))) /\
+      ((((blm_ready P L M A N /\ ((blr_high M A S (blt_put blc_op_octets Fn Fa Bv (natv Vn) Dv Vv) E X /\
+            blr_allowed M A S (blr_lispPlaces A) (blt_put blc_op_octets Fn Fa Bv (natv Vn) Dv Vv) E X) /\ blr_roomy M A)) /\
+          blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K) /\
+        blr_body M A C S Z Zs (blr_lispPlaces A) (blr_lispRanked A) Lo Co Cc Cb Bw Is (pr (blt_with (blt_put blc_op_octets Fn Fa Bv (natv Vn) Dv Vv) E X) Is) Y Un Qx Rx) /\
+        (Rg = pAdd mz Rn /\ pNat Rn))) /\
+    A. m (((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_remains A B S Z (blr_later A) Y M m) /\
+        (blr_coming m A S Zs (blr_lispPlaces A) (blr_octetsItems (natv Vn) Vv (natv Mn) E X Is) /\
+          (pr m Y e. (blr_lispRanked A) /\ pr m (pr Un (blr_octetsItems (natv Vn) Vv (natv Mn) E X Is)) e. Lo))) ->
+      blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b N) ->
+    blp_ok P L R bln_row_octets M (sxd_from1 (cgr_w A mz)) b
+      (pAdd (pAdd (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u2))))) (pAdd (pMul (Tb1 (Tb1 u2)) Rv) (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4)))))))) N) $;
