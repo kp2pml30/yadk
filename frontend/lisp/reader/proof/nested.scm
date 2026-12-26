@@ -52,7 +52,7 @@
 					(iand (iand ,w (iand ,w ,e)) (Lsyl lrlButGive (iand ,(fst (fst 'anl)) (iand
 						(iand (iand ,ends (iand ,w ,e)) (iand ,low (Lsyl lrlHeadEnd (iand (iand (iand ,w ,l) ,(snd ends)) anr)))) (La1i (ax_mp tru lrlNoHole))))))
 					(iand (La1i ,(nat 0)) (iand ,place ,place))) ,l) (Lsyl lrlSelfAbove ,e)))))
-		(theorem F lrlHeadGoes ((M N I J R L V class) (w g k set)) (str "(" but #" /\ " (head "M") #") /\ (V = blv_at g k /\ ~ paLT J g) -> " (head "N"))
+		(theorem F lrlHeadKeeps ((M N I J R L V class) (w g k set)) (str "(" but #" /\ " (head "M") #") /\ (V = blv_at g k /\ ~ paLT J g) -> " (head "N"))
 			(let* ((l `(Lsyl lrlRecordSize ,(fst (snd 'anl)))) (of `(Lsyl (lrcRecordOfAt xSetS ,(num-set 0)) ,(fst (snd 'anl))))
 					(is `(xInjD blm_addSet blm_addSet xSetS xSetS ,(tr (sym (snd of)) (fst 'anr)))) (seen `(Lsyl lrlHeadSeen (iand (iand ,(fst 'anl) ,l) (iand ,(fst is) ,(snd 'anr))))))
 				`(iand (Lsyl (lrcRecordPutAt xSetS ,(num-set 0)) (iand (Lsyl lrlWordsSeen (iand ,seen ,(fst of))) ,(snd of)))
@@ -91,9 +91,9 @@
 					(La1i (ax_mp tru lrlNoHole))))))))))
 		(define header (str "(" but #" /\ (V = blv_at g k /\ ~ paLT J g))"))
 		(theorem F lrlLambdaHeadGoes ((M N I J A T Q V class) (w g k set)) (str header #" /\ lrl_lambdaHead M w A T Q V -> lrl_lambdaHead N w A T Q V")
-			`(iand ,(fst 'anr) (Lsyl anl (Lsyl lrlHeadGoes (iand (iand ,(fst 'anl) (iand ,(snd 'anr) (La1i (ax_mp tru lrlNoZeros)))) ,(snd 'anl))))))
+			`(iand ,(fst 'anr) (Lsyl anl (Lsyl lrlHeadKeeps (iand (iand ,(fst 'anl) (iand ,(snd 'anr) (La1i (ax_mp tru lrlNoZeros)))) ,(snd 'anl))))))
 		(theorem F lrlFrameHeadGoes ((M N I J A T Q V class) (w g k set)) (str header #" /\ lrl_frameHead M w A T Q V -> lrl_frameHead N w A T Q V")
-			(open 'anr (list '(e1) (ex '(e1) `(iand ,(fst 'anr) (Lsyl lrlHeadGoes (iand (iand ,(fst (down 'anl)) ,(snd 'anr)) ,(snd (down 'anl)))))))))
+			(open 'anr (list '(e1) (ex '(e1) `(iand ,(fst 'anr) (Lsyl lrlHeadKeeps (iand (iand ,(fst (down 'anl)) ,(snd 'anr)) ,(snd (down 'anl)))))))))
 		(theorem F lrlHeadedGoes ((M N A U B T L V class) (w g set)) (str "(" wide #" /\ (~ paLT w A /\ ~ paLT U g)) /\ lrl_headed M w B T L g V -> lrl_headed N w B T L g V")
 			(let* ((given (down 'anl)) (room (fst given)) (place (snd (fst 'anr)))
 					(header `(iand (iand ,(snd (fst room)) (iand (iand ,(fst (fst room)) ,(snd room)) (iand ,(fst (fst place)) ,(fst (snd given)))))
@@ -225,13 +225,13 @@
 			(str #"((t = X /\ y = Y) /\ lrl_nestedRow M B V E L t y) /\ " (trail "L" "X") " -> " (trail "L" "Y"))
 			`(mpbid (Lsyl lrlNestedC ,(snd (fst 'anl))) (Lsyl lrl_trailMore (iand (mpbird (Lsyl lrlNestedC ,(fst (fst 'anl))) anr) (Lsyl (bi2i lrlNestedAt) ,(snd 'anl))))))
 		(theorem F lrlPartlyC ((C F P Q D G R S class)) #"C = D /\ (F = G /\ (P = R /\ Q = S)) -> (lrl_partly C F P Q <-> lrl_partly D G R S)" (proof (by congr)))
-		(theorem F lrlNodeC ((M B V E P Z D Q Y G class)) #"P = Q /\ (Z = Y /\ D = G) -> (lrl_node M B V E P Z D <-> lrl_node M B V E Q Y G)" (proof (by congr)))
+		(theorem F lrlNodeAsC ((M B V E P Z D Q Y G class)) #"P = Q /\ (Z = Y /\ D = G) -> (lrl_node M B V E P Z D <-> lrl_node M B V E Q Y G)" (proof (by congr)))
 		(theorem F lrlOuterC ((M L S P H W G V N C X O D S1 P1 H1 W1 G1 V1 N1 C1 X1 O1 D1 class))
 			(flat #"S = S1 /\ (P = P1 /\ (H = H1 /\ (W = W1 /\ (G = G1 /\ (V = V1 /\ (N = N1 /\ (C = C1 /\ (X = X1 /\ (O = O1 /\ D = D1))))))))) ->
 				(lrl_outer M L S P H W G V N C X O D <-> lrl_outer M L S1 P1 H1 W1 G1 V1 N1 C1 X1 O1 D1)") (proof (by congr)))
 		(theorem F lrlHeadedC ((M W B T N G V W1 B1 T1 N1 G1 V1 class))
 			#"W = W1 /\ (B = B1 /\ (T = T1 /\ (N = N1 /\ (G = G1 /\ V = V1)))) -> (lrl_headed M W B T N G V <-> lrl_headed M W1 B1 T1 N1 G1 V1)" (proof (by congr)))
-		(define decided '(:steps (by decide lrl_partly lrl_node lrl_outer lrl_headed (same lrlPartlyC lrlNodeC lrlOuterC lrlHeadedC))))
+		(define decided '(:steps (by decide lrl_partly lrl_node lrl_outer lrl_headed (same lrlPartlyC lrlNodeAsC lrlOuterC lrlHeadedC))))
 		(define (both from to) (str "(t = " from #" /\ y = " to ")"))
 		(theorem F lrlNestedPushRow ((M B V E L class) (t y c p g k f x l v o q s i h w a u n d set))
 			(str (both "lrl_nest s i o h w a u n d" "lrl_nest (pr (lrl_todo c p g k f x l) s) (pr v i) q h w a u n d") #" /\ lrl_partly c f o q -> lrl_nestedRow M B V E L t y") decided)
@@ -320,7 +320,7 @@
 			(back '(((11 p g k f x . y) . s) i (o . q) w a u n . c) 'Lid clashed
 				(λ (m) `(Lsyl lrlPartlyNot11 (iand ,((at-of m) 'c2) ,(fst 'anr))))
 				(λ (m) (let ((is (at-of m))) (ex '(z2 d2 x2 s1 h1) `(iand (iand ,(is 's) ,(is 'q))
-					(iand (mpbird (Lsyl lrlNodeC (iand ,(is 'p) (La1i (iani mEqId mEqId)))) ,(fst 'anr)) ,(nested-is is '(#false i o #false w a u n c)))))))
+					(iand (mpbird (Lsyl lrlNodeAsC (iand ,(is 'p) (La1i (iani mEqId mEqId)))) ,(fst 'anr)) ,(nested-is is '(#false i o #false w a u n c)))))))
 				clashed))
 		(theorem F pub lrl_nestedPopDatum ((M B V E L A class) (p g k f x y s i o q w a u n c set) (bound z d l r h set) (hA "xSet A"))
 			(str datum-top (popped '(z d l r h) datum-popped)) '(lrlNestedPopDatum hA))
@@ -368,9 +368,9 @@
 				`(!! lraPartSet s1 t1 u1 xSetS ,(open '(Lsyl lrlNumbersOf anr) (list '(a2 v2)
 					`(Lsyl sx_elAt (Lmpd ,(ex (quote (a2)) `(iand (mpbird (Lsyl (!! omegaFinite a2) (Lsyl anl (Lsyl anl anl))) (Lsyl lit_fin ,(fst (snd 'anr)))) ,(tr (fst 'anr) `(sylc xPairEq ,refl ,(snd (snd 'anr))))))
 						(Lsyl lrlTakesUse (Lsyl anr (Lsyl anl anl))))))))))))))
-		(theorem F lrlNumberC ((X N Y K class)) #"X = Y /\ N = K -> (lrl_number X N <-> lrl_number Y K)" (proof (by congr)))
+		(theorem F lrlNumberedC ((X N Y K class)) #"X = Y /\ N = K -> (lrl_number X N <-> lrl_number Y K)" (proof (by congr)))
 		(theorem F lrlNumbersAt ((x n set)) "pr x n e. lrl_numbers <-> lrl_number x n"
-			`(bitr (ax_mp xEdge bicom) (!! relationAt x1 n1 (exp (Lsyl lrlNumberC (iand ,(eqs 'anl) ,(eqs 'anr)))))))
+			`(bitr (ax_mp xEdge bicom) (!! relationAt x1 n1 (exp (Lsyl lrlNumberedC (iand ,(eqs 'anl) ,(eqs 'anr)))))))
 
 		# -- The types of the parameters are those that the records are read with
 		(theorem F lrlBodyTypes () "T. -> lpd_body = blv_lambdaTypes" (sym `(La1i (lpoEntryTypes ,(num-set 0) ,(num-set 0)))))
