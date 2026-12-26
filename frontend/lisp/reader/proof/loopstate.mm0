@@ -1,0 +1,41 @@
+import "holds.mm0";
+import "whole.mm0";
+--| The text `I` as the first loop reads it, with a LF behind it
+def lrt_lined (I: class): class = $ io_cat I (bytes_one sxt_lf) $;
+--| The 2 tables of the first loop: the block of each row of the token, and the class of each octet
+def lrt_row (M L A I B: class): wff = $ lrc_field M (pAdd A blf_reader_tokens) (pMul u8 I) (blm_word L B) $;
+def lrt_rows (M L A: class): wff = $
+  ((lrt_row M L A mz bln_row_nothing /\ lrt_row M L A u1 bln_row_note) /\ (lrt_row M L A u2 bln_row_hash /\ lrt_row M L A (Tb1 u1) bln_row_dot)) /\
+  (((lrt_row M L A u4 bln_row_hashed /\ lrt_row M L A (Tb1 u2) bln_row_sign) /\
+    (lrt_row M L A (Tb0 (Tb1 u1)) bln_row_number /\ lrt_row M L A (Tb1 (Tb1 u1)) bln_row_word_goes_on)) /\ lrt_row M L A u8 bln_row_string) $;
+def lrt_classes (M A: class) (.c .k: set): wff = $ A. c (pNat c /\ paLT c u100 ->
+  E. k ((pNat k /\ paLT k (Tb0 (Tb0 (Tb1 u1)))) /\ (lrn_class c k /\ lrc_field M (pAdd A blf_reader_classes) (pMul u8 c) k))) $;
+--| The symbols have no level, place, scope or slot yet
+def lrt_blank4 (M X: class): wff = $ (lrc_field M X blf_symbol_level mz /\ lrc_field M X blf_symbol_index mz) /\
+  (lrc_field M X blf_symbol_scope mz /\ lrc_field M X blf_symbol_slot mz) $;
+def lrt_blanks (M A Q V: class) (.v: set): wff = $ A. v (pNat v /\ paLT v V -> lrt_blank4 M (lrc_symbol A Q v)) $;
+--| What the fields say. `X` is the address of the text and `K` the octets that are read; `Z` and `Y` are the tree and the numbers of its words; `R`, `G`, `J`,
+--| `S` and `W` are the token, `O`, `F` and `E` the open list, its last node and the free one, `C` and `V` the steps and symbols that there are
+def lrt_reads (M A Q X K R G J S: class): wff = $
+  ((lrc_field M A blf_reader_text X /\ lrc_field M A blf_reader_at (pAdd X K)) /\ lrc_field M A blf_reader_stop (pAdd X Q)) /\
+  ((lrc_field M A blf_reader_token R /\ (lrc_field M A blf_reader_begun (pAdd X G) /\ pNat G)) /\
+    (lrc_field M A blf_reader_number J /\ lrc_field M A blf_reader_minus S)) $;
+def lrt_makes (M A Q O F E C V: class): wff = $
+  ((lrc_field M A blf_reader_open (lrn_at (lrc_nodes A Q) O) /\ lrc_field M A blf_reader_last F) /\
+    (lrc_field M A blf_reader_root (lrc_nodes A Q) /\ (lrc_field M A blf_reader_node (lrn_at (lrc_nodes A Q) E) /\ lrc_field M A blf_reader_nodes_end (lrc_symbols A Q)))) /\
+  ((lrc_field M A blf_reader_free_step (lrt_at (lrc_steps_at A Q) C) /\ lrc_field M A blf_reader_steps_end (lrc_nodes A Q)) /\
+    (lrc_field M A blf_reader_symbol_count V /\ lrc_field M A blf_reader_symbol_end (lrc_undones A Q))) $;
+--| The token is a word that has a step
+def lrt_spelt (R: class): wff = $ R = u4 \/ (R = Tb1 u2 \/ R = Tb1 (Tb1 u1)) $;
+def lrt_stepped (M A Q Z R W: class) (.x: set): wff = $ E. x (lrc_field M A blf_reader_step x /\ (lrt_spelt R -> lrt_step (lrc_steps_at A Q) Z W x)) $;
+def lrt_tables (M L A: class): wff = $ lrt_rows M L A /\ lrt_classes M A $;
+def lrt_wordsAt (M A Q Y Z C V: class): wff = $ (lrt_tree M (lrc_steps_at A Q) C Z Y V /\ lrt_blanks M A Q V) /\ lrc_words Y $;
+--| The first loop in front of the octet `K` of the text `I`, which has `Q` octets
+def lrt_state (L M A Q I X K Y Z R G J S W O F E C V: class): wff = $
+  (((bytes_seq I Q /\ (pNat K /\ ~ paLT (ms Q) K)) /\ (lrc_text M A Q I /\ lrc_fields M A Q)) /\ (lrt_tables M L A /\ lrt_wordsAt M A Q Y Z C V)) /\
+  (((lrt_reads M A Q X K R G J S /\ lrt_makes M A Q O F E C V) /\ lrt_stepped M A Q Z R W) /\
+    (lrn_ready (lrt_lined I) K M (lrc_nodes A Q) Y R G J S W O F E /\ lrn_ledger K R E C V)) $;
+def lrt_token (L M A Q I X K Y Z O F E C V: class) (.r .g .j .s .w: set): wff = $
+  E. r E. g E. j E. s E. w lrt_state L M A Q I X K Y Z r g j s w O F E C V $;
+def lrt_loop (P L M A Q I K N: class) (.x .y .z .o .f .e .c .v: set): wff = $ lrc_ready P L M A Q N /\
+  E. x E. y E. z E. o E. f E. e E. c E. v lrt_token L M A Q I x K y z o f e c v $;
