@@ -50,9 +50,12 @@
 		(def F blr_blocksGo ((A B C S Nb Lo class) (dummy m n u f e x r l k t set)) wff
 			(flat #"A. m A. u A. f A. e A. x A. r A. l ((pr m (pr u (pr (blt_with f e x) r)) e. Lo /\ blt_starts f l) -> blr_fresh m A l e /\
 			A. n A. k A. t ((blm_same (blr_beginning A B C S) m n /\ blr_begins m n A Nb l) -> pr n (pr (blm_and u (blt_block f k t)) r) e. Lo))"))
-		(def F blr_namesGo ((A B C S Nb Ev Eh En class) (dummy m n y h f e x v l set)) wff
-			(flat #"A. m A. n A. y A. h A. f A. e A. x A. v A. l ((((pr m y e. Ev /\ (blr_room m A h /\ blr_single h)) /\ pr (pr h (blt_with f e x)) v e. En) /\
-			((blt_starts f l /\ blr_fresh m A l e) /\ (blm_same (blr_beginning A B C S) m n /\ blr_begins m n A Nb l))) -> pr n v e. Ev /\ pr y (pr m n) e. Eh)"))
+		(def F blr_namesGo ((A B C S Nb Ev Eh En class) (dummy m n h f e x v l set)) wff
+			(flat #"A. m A. n A. h A. f A. e A. x A. v A. l (((pr m h e. Ev /\ pr (pr h (blt_with f e x)) v e. En) /\
+			((blt_starts f l /\ blr_fresh m A l e) /\ (blm_same (blr_beginning A B C S) m n /\ blr_begins m n A Nb l))) -> pr n v e. Ev /\ pr h (pr m n) e. Eh)"))
+		(def F blr_lone ((A Ev Lo class) (dummy m u i f e x r h l t set)) wff
+			(flat #"A. m A. u A. i A. f A. e A. x A. r A. h (((pr m (pr u (pr i (pr (blt_with f e x) r))) e. Lo /\ (E. l blt_starts f l \/ E. t f = pr blc_op_start t)) /\
+			(blr_room m A h /\ blr_single h)) -> pr m h e. Ev)"))
 		(def F blr_lowsGo ((Lo class) (dummy m u f e x r l set)) wff
 			#"A. m A. u A. f A. e A. x A. r ((pr m (pr u (pr (blt_with f e x) r)) e. Lo /\ (blt_isLow f /\ ~ E. l blt_starts f l)) -> pr m (pr u r) e. Lo)")
 		(def F blr_lasts ((A Lo class) (dummy m u c set)) wff
