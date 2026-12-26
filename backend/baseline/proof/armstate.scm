@@ -54,7 +54,7 @@
 					'(gM . "blr_all J V Vf M A B C O S G I Q H Sr D W Z F (ms Rn) Hw Ls Ad Nb K")
 					'(gE . "blr_all J Vn Vf E A B C O S Ga Im Qm (blo_and H Eh) Se De M (pAdd Z blc_size_branch) (pr Cm Tm) Re mz Ls Ad Nb Kn")
 					(cons 'gB #"(pNat Tm /\ (~ paLT Tm C /\ ~ paLT O Tm)) /\ bll_fits C Tm Cm Jm Re")
-					(cons 'gL #"blk_log E A Cm Jm /\ bll_since M E A Cm Jm")
+					(cons 'gL #"blk_log E A Cm Jm /\ bll_since M E A C Cm Jm")
 					(cons 'gZ #"blr_between B C Z /\ blr_between B C (pAdd Z blc_size_branch)")
 					(cons 'gH #"(pNat Eh /\ pAdd Eh u4 = In) /\ ~ paLT Eh I")
 					'(gF . "blr_branch M E A Z G O Cm Eh Fu")
@@ -114,7 +114,7 @@
 		(define fits (snd 'gB))
 		(define before `(Lsyl blr_markBefore (iand (iand ,nat-o (iand ,(pth 'gB 'anl 'anl) ,(pth 'gB 'anl 'anr 'anr))) ,fits)))
 		(define rewound `(iand (iand ,order-e ,near) (iand ,undone (iand ,(pth fits 'anl 'anr 'anl) ,before))))
-		(define behind `(Lsyl bll_behind (iand (Lsyl bll_orderTo (iand ,order-e ,(fst 'gB))) ,fits)))
+		(define behind `(iand (Lsyl bll_behind (iand (Lsyl bll_orderTo (iand ,order-e ,(fst 'gB))) ,fits)) ,(pth fits 'anr 'anl)))
 		(define (seen sees in-e in-f) `(Lsyl (!! eal u) (Lsyl blr_seenAs (iand (iand ,sees ,in-e) ,in-f))))
 		(define F (extend F 'blr_armAgain "blr_again M Fm A"
 			`(iand (!! iald n (!! iald x (!! iald y (exp (Lsyl (blr_wordsBack hK xSetS xSetS xSetS) (iand (iand (Lsyl ,rewound anl) (Lsyl ,behind anl)) anrl))))))
