@@ -9,10 +9,10 @@ def lrl_branchIn (M C L I J H V X W: class) (.m .c .l: set): wff = $ A. m A. c A
   blv_record m V (blv_put (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz X mz mz mz) mz W) $;
 def lrl_workedIn (M C L I J H W N K P E: class) (.m .c .l: set): wff = $ A. m A. c A. l (lrl_fills M C L I J H m c l -> lrl_worked m c l W N K P E) $;
 --| All that fills the holes `G` of `N` up to `B` fills the holes `H` of `M` up to `J`
-def lrl_after (I M C L J H N D E B G: class) (.m .c .l: set): wff = $ A. m A. c A. l (lrl_fills N D E I B G m c l -> lrl_fills M C L I J H m c l) $;
+def lrl_refills (I M C L J H N D E B G: class) (.m .c .l: set): wff = $ A. m A. c A. l (lrl_fills N D E I B G m c l -> lrl_fills M C L I J H m c l) $;
 theorem lrl_pendingNone (M C L I J H: class) (w n: set): $ T. -> lrl_pending M C L I J H w n mz w n mz $;
 theorem lrl_pendingAfter (I M C L J H N D E B G: class) (w n o v h k: set):
-  $ lrl_after I M C L J H N D E B G /\ lrl_pending M C L I J H w n o v h k -> lrl_pending N D E I B G w n o v h k $;
+  $ lrl_refills I M C L J H N D E B G /\ lrl_pending M C L I J H w n o v h k -> lrl_pending N D E I B G w n o v h k $;
 theorem lrl_pendingLet (M C L I J H: class) (w n o f v e h k m: set):
   $ (lrl_opIn M C L I J H h v f e /\ m = ms h) /\ lrl_pending M C L I J H w n o v h k -> lrl_pending M C L I J H w n (lra_let h f o) e m k $;
 theorem lrl_pendingOne (M C L I J H: class) (w n o x v e h k: set):

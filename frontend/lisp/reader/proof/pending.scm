@@ -21,7 +21,7 @@
 		(def F lrl_codeIn ((M C L I J H V N Q W class) (dummy m c l set)) wff (in-each "blv_code m c l V N Q W"))
 		(def F lrl_branchIn ((M C L I J H V X W class) (dummy m c l set)) wff (in-each (branch "m")))
 		(def F lrl_workedIn ((M C L I J H W N K P E class) (dummy m c l set)) wff (in-each "lrl_worked m c l W N K P E"))
-		(def F lrl_after ((I M C L J H N D E B G class) (dummy m c l set)) wff "A. m A. c A. l (lrl_fills N D E I B G m c l -> lrl_fills M C L I J H m c l)")
+		(def F lrl_refills ((I M C L J H N D E B G class) (dummy m c l set)) wff "A. m A. c A. l (lrl_fills N D E I B G m c l -> lrl_fills M C L I J H m c l)")
 
 		# what each of them says of the memory R, the blocks T and the constants A
 		(define (in-1 is) (str "lrl_fills M C L I J H R T A -> " is))
@@ -30,7 +30,7 @@
 		(def F local lrl_codeInAs ((M C L I J H V N Q W R T A class)) wff (in-1 "blv_code R T A V N Q W"))
 		(def F local lrl_branchInAs ((M C L I J H V X W R T A class)) wff (in-1 (branch "R")))
 		(def F local lrl_workedInAs ((M C L I J H W N K P E R T A class)) wff (in-1 "lrl_worked R T A W N K P E"))
-		(def F local lrl_afterAs ((I M C L J H N D E B G R T A class)) wff "lrl_fills N D E I B G R T A -> lrl_fills M C L I J H R T A")
+		(def F local lrl_refillsAs ((I M C L J H N D E B G R T A class)) wff "lrl_fills N D E I B G R T A -> lrl_fills M C L I J H R T A")
 		(define (cat . xs) (string->symbol (foldr (λ (x s) (str x s)) "" xs)))
 		(define (spaced xs) (foldr (λ (x s) (str " " x s)) "" xs))
 
@@ -42,7 +42,7 @@
 		(theorem F lrlArgsInC ((R S U E L class)) "R = S -> (blv_args R U E L <-> blv_args S U E L)" (proof (by congr)))
 		(theorem F lrlZerosInC ((R S U J E class)) "R = S -> (blv_zeros R U J E <-> blv_zeros S U J E)" (proof (by congr)))
 		(theorem F lrlRuleInC ((R S X class)) "R = S -> (sx_ind R X <-> sx_ind S X)" (proof (by congr)))
-		(theorem F lrlCodeRuleInC((R S X Y A Z class)) (str all " -> blv_codeRule R X A = blv_codeRule S Y Z") (proof (by congr (same lrlOpInC lrlRecordInC lrlArgsInC lrlZerosInC))))
+		(theorem F lrlCodeRuleInC ((R S X Y A Z class)) (str all " -> blv_codeRule R X A = blv_codeRule S Y Z") (proof (by congr (same lrlOpInC lrlRecordInC lrlArgsInC lrlZerosInC))))
 		(theorem F lrlCodeInC ((R S X Y A Z V N Q W class)) (str all " -> (blv_code R X A V N Q W <-> blv_code S Y Z V N Q W)") '(Lsyl lrlRuleInC lrlCodeRuleInC))
 		# the rows of `lrl_workRule` that read the memory, and the 2 ends of `lrl_worked`: apart, as 1 proof can have 55 variables
 		(define before "pr o (pr v (pr n k)) e. i")
@@ -54,20 +54,20 @@
 		(def F local lrlEndGot ((M C L W N K P E class) (dummy q set)) wff #"E. q (P = lra_got q /\ (K = mz /\ blv_code M C L W N q E))")
 		(def F local lrlEndTwo ((M C L W N K P E class) (dummy x j o h k set)) wff #"E. x E. j E. o E. h E. k (P = lra_two x j o /\ (K = pr h k /\ lrl_work M C L W N (lra_two x j o) E h k))")
 		(define (under names p) (foldr (λ (x p) `(!! exeqd ,x ,p)) p names))
-		(theorem F lrlRowLetC((R S X Y A Z class) (i y set)) (str all " -> (lrlRowLet R X A i y <-> lrlRowLet S Y Z i y)") (proof (by congr (same lrlOpInC))))
+		(theorem F lrlRowLetC ((R S X Y A Z class) (i y set)) (str all " -> (lrlRowLet R X A i y <-> lrlRowLet S Y Z i y)") (proof (by congr (same lrlOpInC))))
 		(theorem F lrlRowOneC ((R S class) (i y set)) "R = S -> (lrlRowOne R i y <-> lrlRowOne S i y)" (proof (by congr (same lrlRecordInC))))
 		(theorem F lrlRowTwoC ((R S X Y A Z class) (i y set)) (str all " -> (lrlRowTwo R X A i y <-> lrlRowTwo S Y Z i y)") (under '(o x v w n k j e) '(aneq1d (aneqd (aneq2d (Lsyl lrlRecordInC anl)) lrlCodeInC))))
 		(def F local lrlWorkRows ((M C L W N class) (dummy i y set)) class #"relationClass i y (y = pr mz (pr W (pr N mz)) \/ lrlRowLet M C L i y \/ lrlRowOne M i y \/ lrlRowTwo M C L i y)")
 		(theorem F lrlEdgesC ((bound i y set) (G wff) (P Q (wff i y)) (h #"G -> (P <-> Q)")) #"G -> relationClass i y P = relationClass i y Q"
 			'(!! mAbsCond x1 (!! exeqd i (!! exeqd y (aneq2d h)))))
-		(theorem F lrlWorkRowsC((R S X Y A Z W N class)) (str all " -> lrlWorkRows R X A W N = lrlWorkRows S Y Z W N") '(!! lrlEdgesC i y (oreqd (oreqd (oreq2d lrlRowLetC) (Lsyl lrlRowOneC anl)) lrlRowTwoC)))
+		(theorem F lrlWorkRowsC ((R S X Y A Z W N class)) (str all " -> lrlWorkRows R X A W N = lrlWorkRows S Y Z W N") '(!! lrlEdgesC i y (oreqd (oreqd (oreq2d lrlRowLetC) (Lsyl lrlRowOneC anl)) lrlRowTwoC)))
 		(theorem F lrlWorkRuleInC ((R S X Y A Z W N class)) (str all " -> lrl_workRule R X A W N = lrl_workRule S Y Z W N") 'lrlWorkRowsC)
 		(theorem F lrlWorkInC ((R S X Y A Z W N O V G K class)) (str all " -> (lrl_work R X A W N O V G K <-> lrl_work S Y Z W N O V G K)") '(Lsyl lrlRuleInC lrlWorkRuleInC))
 		(theorem F lrlEndGotC ((R S X Y A Z W N K P E class)) (str all " -> (lrlEndGot R X A W N K P E <-> lrlEndGot S Y Z W N K P E)") (under '(q) '(aneq2d (aneq2d lrlCodeInC))))
 		(theorem F lrlEndTwoC ((R S X Y A Z W N K P E class)) (str all " -> (lrlEndTwo R X A W N K P E <-> lrlEndTwo S Y Z W N K P E)") (under '(x j o h k) '(aneq2d (aneq2d lrlWorkInC))))
 		(theorem F lrlEndsC ((R S X Y A Z W N K P E class))
 			(str all #" -> ((lrlEndGot R X A W N K P E \/ lrlEndTwo R X A W N K P E) <-> (lrlEndGot S Y Z W N K P E \/ lrlEndTwo S Y Z W N K P E))") '(oreqd lrlEndGotC lrlEndTwoC))
-		(theorem F lrlWorkedInC((R S X Y A Z W N K P E class)) (str all " -> (lrl_worked R X A W N K P E <-> lrl_worked S Y Z W N K P E)") 'lrlEndsC)
+		(theorem F lrlWorkedInC ((R S X Y A Z W N K P E class)) (str all " -> (lrl_worked R X A W N K P E <-> lrl_worked S Y Z W N K P E)") 'lrlEndsC)
 		(theorem F lrlBranchInC ((R S X Y A Z V G W class)) (str all " -> (" (branched "R" "V" "G" "W") " <-> " (branched "S" "V" "G" "W") ")") '(Lsyl lrlRecordInC anl))
 
 		# NAMEUse: what NAME with ARGS says of 3 sets
@@ -80,7 +80,7 @@
 		(define F (add-use F 'lrl_codeIn 'lrlCodeInC '(M C L I J H V N Q W)))
 		(define F (add-use F 'lrl_branchIn 'lrlBranchInC '(M C L I J H V G W)))
 		(define F (add-use F 'lrl_workedIn 'lrlWorkedInC '(M C L I J H W N K P E)))
-		(define F (add-use F 'lrl_after 'lrlFillingC '(I M C L J H N D E B G)))
+		(define F (add-use F 'lrl_refills 'lrlFillingC '(I M C L J H N D E B G)))
 
 		(define (each p) `(!! iald m2 (!! iald c2 (!! iald l2 (exp ,p)))))
 		(define (from use p) `(Lmpd anr (Lsyl ,use ,p)))
@@ -89,8 +89,8 @@
 		(define here (from 'lrl_pendingUse (snd 'anl)))
 		(theorem F pub lrl_pendingNone ((M C L I J H class) (w n set)) (str "T. -> " (pending "mz" "w" "n" "mz")) (each '(La1i (ax_mp tru lrlWorkNone))))
 		(theorem F pub lrl_pendingAfter ((I M C L J H N D E B G class) (w n o v h k set))
-			(str #"lrl_after I M C L J H N D E B G /\ " before " -> lrl_pending N D E I B G w n o v h k")
-			(each `(Lmpd ,(from 'lrl_afterUse (fst 'anl)) (Lsyl lrl_pendingUse ,(snd 'anl)))))
+			(str #"lrl_refills I M C L J H N D E B G /\ " before " -> lrl_pending N D E I B G w n o v h k")
+			(each `(Lmpd ,(from 'lrl_refillsUse (fst 'anl)) (Lsyl lrl_pendingUse ,(snd 'anl)))))
 		(theorem F pub lrl_pendingLet ((M C L I J H class) (w n o f v e h k m set))
 			(str #"(lrl_opIn M C L I J H h v f e /\ m = ms h) /\ " before " -> " (pending "(lra_let h f o)" "e" "m" "k"))
 			(each `(Lsyl lrlWorkLet (iand (iand ,(from 'lrl_opInUse (fst (fst 'anl))) ,(snd (fst 'anl))) ,here))))

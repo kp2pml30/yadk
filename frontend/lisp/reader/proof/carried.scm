@@ -225,21 +225,21 @@
 					`(Lsyl (!! lrlLambdaGoes a k w) ,(there 2))
 					(open 'anr (list '(e) `(Lsyl (!! lrlFrameGoes a k w e) ,(there 3)))))))))
 
-		(def F local lrlNew ((B D class)) wff "~ pr B mz e. D")
-		(theorem F lrlNewC ((B D A E class)) #"B = A /\ D = E -> (lrlNew B D <-> lrlNew A E)" (proof (by congr)))
+		(def F local lrlFresh ((B D class)) wff "~ pr B mz e. D")
+		(theorem F lrlFreshC ((B D A E class)) #"B = A /\ D = E -> (lrlFresh B D <-> lrlFresh A E)" (proof (by congr)))
 		(def F local lrlBlocksEdge((O W C L class) (i y set) (dummy u v w b d set)) wff
 			(flat #"E. u y = pr (pr u mz) u \/
-				E. u E. b E. d E. v E. w (((lrlNew b d /\ blv_codeBlock O W C L u b w) /\ pr (pr w d) v e. i) /\ y = pr (pr u (yb_set d b mz)) v)"))
+				E. u E. b E. d E. v E. w (((lrlFresh b d /\ blv_codeBlock O W C L u b w) /\ pr (pr w d) v e. i) /\ y = pr (pr u (yb_set d b mz)) v)"))
 		(theorem F lrlBlockC ((O W C L U B V A D E class)) #"U = A /\ (B = D /\ V = E) -> (blv_codeBlock O W C L U B V <-> blv_codeBlock O W C L A D E)" (proof (by congr)))
-		(define decided '(:steps (by decide blv_codeBlock lrlNew (same lrlBlockC lrlNewC))))
-		(define F (ruled F "lrlBlocks" '((O W C L class)) "lrlBlocksEdge" "blv_codeBlocksRule" '(blv_codeBlock lrlNew) '(lrlBlockC lrlNewC) 'd1 'd2 'd3 'd4 'd5))
+		(define decided '(:steps (by decide blv_codeBlock lrlFresh (same lrlBlockC lrlFreshC))))
+		(define F (ruled F "lrlBlocks" '((O W C L class)) "lrlBlocksEdge" "blv_codeBlocksRule" '(blv_codeBlock lrlFresh) '(lrlBlockC lrlFreshC) 'd1 'd2 'd3 'd4 'd5))
 		(theorem F lrlBlocksNoneStep ((O W C L class) (u v y i set)) #"v = u /\ y = pr (pr u mz) v -> lrlBlocksEdge O W C L i y" decided)
 		(theorem F pub lrl_blocksNone((O W C L class) (u v set)) "v = u -> blv_codeBlocks O W C L mz u v" (close-0 'lrlBlocksAt 'lrlBlocksNoneStep '((u . 0) . v)))
 		(theorem F lrlBlocksMoreStep ((O W C L class) (u b d v w h r z y i set))
-			(flat #"((((((lrlNew b d /\ blv_codeBlock O W C L u b w) /\ h = yb_set d b mz) /\ r = pr (pr w d) v) /\ z = pr (pr w d) v) /\ y = pr (pr u h) v) /\ r es. i) /\ z es. i ->
+			(flat #"((((((lrlFresh b d /\ blv_codeBlock O W C L u b w) /\ h = yb_set d b mz) /\ r = pr (pr w d) v) /\ z = pr (pr w d) v) /\ y = pr (pr u h) v) /\ r es. i) /\ z es. i ->
 				lrlBlocksEdge O W C L i y") decided)
 		(theorem F lrlBlocksMoreAt ((O W C L class) (u b d v w h set))
-			#"((lrlNew b d /\ blv_codeBlock O W C L u b w) /\ h = yb_set d b mz) /\ blv_codeBlocks O W C L d w v -> blv_codeBlocks O W C L h u v"
+			#"((lrlFresh b d /\ blv_codeBlock O W C L u b w) /\ h = yb_set d b mz) /\ blv_codeBlocks O W C L d w v -> blv_codeBlocks O W C L h u v"
 			(close-1 'lrlBlocksAt 'lrlBlocksMoreStep '((u . h) . v) 'anl 'anr))
 		(theorem F lrlBlocksC ((O W C L G U V H A B class)) #"G = H /\ (U = A /\ V = B) -> (blv_codeBlocks O W C L G U V <-> blv_codeBlocks O W C L H A B)" (proof (by congr)))
 		(define put-set `(smSetSet xSetS (xSetP xSetS ,(num-set 0))))
@@ -272,7 +272,7 @@
 		(theorem F lrlBlocksNoneKeep ((O Q P D E T S W X C B L K class) (u set)) (str keep "u mz u")
 			`(ax_mp tru (exp ,(all-places `(Lsyl lrlBlocksNoneGoes (iand ,refl anr))))))
 		(theorem F lrlBlocksMoreKeep ((O Q P D E T S W X C B L K class) (u b d v w set))
-			(str #"(lrlNew b d /\ blv_codeBlock O W C L u b w) /\ " keep "w d v -> " keep "u (yb_set d b mz) v")
+			(str #"(lrlFresh b d /\ blv_codeBlock O W C L u b w) /\ " keep "w d v -> " keep "u (yb_set d b mz) v")
 			`(exp ,(all-places '(Lsyl lrlBlocksMoreGoes (anim1 (iand (iand anr anll) (Lmpd anr (Lsyl anr anl))))))))
 		(define blocks-args '((O Q P D E T S W G C M L K class)))
 		(define run-tuple (λ (vs) (str "pr (pr " (car vs) " " (cadr vs) ") " (caddr vs))))
