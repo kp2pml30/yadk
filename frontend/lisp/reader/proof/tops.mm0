@@ -1,0 +1,5 @@
+import "remains.mm0";
+import "kinds.mm0";
+--| The node of an item is none, or one of 32 octets below the end of the nodes
+theorem lrl_itemNode (M B V E: class) (c p g k f x y s i w q r: set): $ (pNat B /\ pNat E) /\
+  lrl_means M B V E (pr (lrl_todo c p g k f x y) s) i w q r -> p = mz \/ lrl_placed B E p $;

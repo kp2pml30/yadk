@@ -28,7 +28,7 @@
 		(def F lrl_whole ((P L M A Q O Y T F W I J N S Z B class) (dummy g q c d k set)) wff #"E. g E. q E. c E. d E. k ( ((pNat W /\ pNat k) /\ (lrl_base P L M A Q O Y T F g k /\ lrl_waiting M A Q Y T q I W c d)) /\ (lrl_knows M A Q Y q I N S W /\ (lrl_written M A Q Y T g O q I J Z k /\ lrl_dealt M A c d Z B)))")
 		(def F lrl_state ((P L M A Q O Y T F X W class) (dummy i o n s z b set)) wff #"E. i E. o E. n E. s E. z E. b (X = lra_st i o n s z b /\ lrl_whole P L M A Q O Y T F W i o n s z b)")
 		(def F lrl_cost ((Q class)) class #"pMul (pow2 u40) (ms (pAdd Q (lrc_mostSteps Q)))")
-		(def F lrl_ok ((P L R A Q M W K class) (b set)) wff #"blp_ok P L R lrc_next M (sxd_from1 (cgr_w A mz)) b (pAdd (pMul (lrl_cost Q) W) K)")
+		(def F lrl_ok ((P L R A Q M W K class) (b set)) wff #"blp_ok P L R lrc_next M (sxd_from1 (cgr_w A mz)) b (pAdd (pMul (lrl_cost Q) (ms W)) K)")
 		(def F lrl_goesOn ((P L R A Q O Y T F X W K class) (b set) (dummy m y w set)) wff #"A. m A. y A. w (((lrl_state P L m A Q O Y T F y w /\ paLT w W) /\ (y = X \/ lra_step X y)) -> lrl_ok P L R A Q m w K b)")
 		(def F lrl_onTop ((M A Q C class) (dummy p n g k f x y s set)) wff #"E. p E. n E. g E. k E. f E. x E. y E. s (lrc_field M A blf_reader_todo p /\ lrl_stack M (lrc_todos A Q) p (pr (lrl_todo C n g k f x y) s))")
 		(def F lrl_row ((P L R A Q O Y T F K C class) (b set) (dummy m x w set)) wff #"A. m A. x A. w (((lrl_state P L m A Q O Y T F x w /\ lrl_onTop m A Q C) /\ (lrl_goesOn P L R A Q O Y T F x w K b /\ lrl_refuses P L R A Q K b)) -> lrl_ok P L R A Q m w K b)")
@@ -121,14 +121,15 @@
 		(theorem F lrlOnTopHas ((M A Q class) (c set) (bound n g k f x y p s set)) (str #"lrc_field M A blf_reader_todo p /\ lrl_stack M (lrc_todos A Q) p (pr (lrl_todo c n g k f x y) s) -> lrl_onTop M A Q c")
 			(ex (quote (p n g k f x y s)) (quote Lid)))
 		(theorem F lrlPairC ((A B C class)) "A = B -> pr A C = pr B C" (proof (by congr)))
-		(theorem F lrlNoTurnsLia ((C K E class)) #"(pNat K /\ pNat C) /\ E = mz -> pNat (pAdd C K) /\ ~ paLT (pAdd C K) (pAdd E K)" (proof (by lia :cert (#false ((0 1))))))
+		(theorem F lrlNoTurnsLia ((C D X K E class)) #"((pNat K /\ pNat X) /\ pNat D) /\ (C = pAdd X D /\ E = D) -> pNat (pAdd C K) /\ ~ paLT (pAdd C K) (pAdd E K)" (proof (by lia :cert (#false ((1 1) (0 -1))))))
+		(theorem F lrlOneTurn ((C class)) "pNat C -> pMul C (ms mz) = C" (proof (by lia)))
 		(theorem F lrlCostNat ((Q class)) "pNat Q -> pNat (lrl_cost Q)"
 			`(sylc pMulNat (La1i word_powNat) (Lsyl pSuccNat (sylc pAddNat Lid (Lsyl lrc_stepsNat (iand Lid (sylc pAddNat (sylc pMulNat (La1i ,(nat 2)) Lid) (La1i ,(nat 2)))))))))
 		(theorem F lrlArgsSet ((A class)) "pNat A -> xSet (sxd_from1 (cgr_w A mz))" 'blr_args1)
 		(theorem F lrlNoTurns ((P L R A Q M W K class) (b set) (hM "xSet M") (hK "pNat K")) #"((pNat A /\ pNat Q) /\ pNat W) /\ lrl_ok P L R A Q M mz K b -> lrl_ok P L R A Q M W K b"
 			(let ((cost `(Lsyl lrlCostNat ,(snd (fst 'anl)))))
 				`(Lmpd anr (Lsyl (!! blr_upto g1 j1 hM) (iand (Lsyl lrlArgsSet ,(fst (fst (quote anl))))
-					(Lsyl lrlNoTurnsLia (iand (iand (La1i hK) (sylc pMulNat ,cost ,(snd 'anl))) (Lsyl pMul0 ,cost))))))))
+					(Lsyl lrlNoTurnsLia (iand (iand (iand (La1i hK) (sylc pMulNat ,cost ,(snd (quote anl)))) ,cost) (iand (sylc pMulS ,cost ,(snd (quote anl))) (Lsyl lrlOneTurn ,cost)))))))))
 		(define premises (str #"((lrl_rows " run #"K b /\ lrl_refuses P L R A Q K b) /\ lrlEnd " good "b)"))
 		(def F local lrlFound ((P L M A Q O Y T F D class) (dummy z c set)) wff
 			#"E. z lrl_ended P L M A Q O Y T F D z \/ E. c lrl_onTop M A Q c")

@@ -32,9 +32,9 @@ def lrl_whole (P L M A Q O Y T F W I J N S Z B: class) (.g .q .c .d .k: set): wf
 def lrl_state (P L M A Q O Y T F X W: class) (.i .o .n .s .z .b: set): wff = $
   E. i E. o E. n E. s E. z E. b (X = lra_st i o n s z b /\ lrl_whole P L M A Q O Y T F W i o n s z b) $;
 --| The row `C` of the loop holds: if from each later state, the same one or behind 1 step, all goes well, and a refusal does, so it does from here. The
---| steps are a constant for the text times `W`, and those `K` behind the loop. This says that the loop ends, not how fast
+--| steps are a constant for the text times `W` and 1 more, and those `K` behind the loop. This says that the loop ends, not how fast
 def lrl_cost (Q: class): class = $ pMul (pow2 u40) (ms (pAdd Q (lrc_mostSteps Q))) $;
-def lrl_ok (P L R A Q M W K: class) (b: set): wff = $ blp_ok P L R lrc_next M (sxd_from1 (cgr_w A mz)) b (pAdd (pMul (lrl_cost Q) W) K) $;
+def lrl_ok (P L R A Q M W K: class) (b: set): wff = $ blp_ok P L R lrc_next M (sxd_from1 (cgr_w A mz)) b (pAdd (pMul (lrl_cost Q) (ms W)) K) $;
 def lrl_goesOn (P L R A Q O Y T F X W K: class) (b: set) (.m .y .w: set): wff = $
   A. m A. y A. w (((lrl_state P L m A Q O Y T F y w /\ paLT w W) /\ (y = X \/ lra_step X y)) -> lrl_ok P L R A Q m w K b) $;
 def lrl_onTop (M A Q C: class) (.p .n .g .k .f .x .y .s: set): wff = $

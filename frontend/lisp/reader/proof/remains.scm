@@ -113,11 +113,11 @@
 			#"((blm_far X (lrc_inSymbols A Q mz u10) /\ blm_far X (lrc_inSymbols A Q u10 u20)) /\ blm_far X (blm_span (lrc_undones A Q) (lrc_todos A Q))))"))
 		(def F local lrlNumbered ((M A Q Y E W class) (dummy n set)) wff #"E. n (lrl_scopeIs M A Q Y n E n mz /\ paLT (pAdd n W) lrl_mostScopes)")
 		(define (number m) (str "lrlNumbered " m " A Q Y e W"))
-		(theorem F lrlScopeHas ((M A Q Y H E N T class))
+		(theorem F lrlScopeParts ((M A Q Y H E N T class))
 			#"lrl_scopeIs M A Q Y H E N T -> (lrc_field M A blf_reader_level E /\ lrc_field M A blf_reader_scope N) /\ ((pNat E /\ pNat N) /\ (~ paLT N E /\ ~ paLT H N))" (with-dummies (w1 d1 k1) 'anl))
 		(theorem F lrlScopeNumber ((X P L M N A Q K Y W class) (e set)) (str "(" stays #") /\ " (number "M") " -> " (number "N"))
 			(open 'anr (list '(n1)
-				(let* ((is (fst 'anr)) (has `(Lsyl lrlScopeHas ,is)) (g (down 'anl)) (nat-a (fst `(Lsyl lrc_readyNats ,(fst (fst (fst g)))))) (fars (snd g)) (kept (λ (p c) (keep-field p (snd (fst g)) (snd (fst fars)) nat-a c "level" "slots"))))
+				(let* ((is (fst 'anr)) (has `(Lsyl lrlScopeParts ,is)) (g (down 'anl)) (nat-a (fst `(Lsyl lrc_readyNats ,(fst (fst (fst g)))))) (fars (snd g)) (kept (λ (p c) (keep-field p (snd (fst g)) (snd (fst fars)) nat-a c "level" "slots"))))
 					(ex '(n1) `(iand (Lsyl lrl_scopeStays (iand (iand ,(fst g) ,(snd (fst (snd fars)))) (iand (iand (iand ,(kept (fst (fst has)) "level") ,(kept (snd (fst has)) "scope")) ,(snd has)) ,is)))
 						,(snd 'anr)))))))
 		(def F local lrlKnown ((M A Q Y S I N Z W class) (dummy u e j set)) wff

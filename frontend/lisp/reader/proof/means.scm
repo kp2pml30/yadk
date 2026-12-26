@@ -27,7 +27,7 @@
 		(def F lrl_weighs ((F A C W class)) wff #"pNat W /\ pAdd W (Tb0 (Tb0 (Tb1 u1))) = pAdd (pMul u10 A) (pAdd C (ws_if (paLT u40 F) u4 mz))")
 		(def F lrl_doesOne ((M B V E P G K F C I W class) (dummy z d set)) wff #"E. z E. d (I = lra_do (lra_ex d) G K F /\ (lrl_node M B V E P z d /\ lrl_weighs F z C W))")
 		(def F lrl_doesForms ((M B V E P G K F I W class) (dummy z d set)) wff #"E. z E. d (I = lra_do (lra_fm d) G K F /\ (lrl_nodes M B V E P z d /\ lrl_weighs F z (Tb1 (Tb0 (Tb1 u1))) W))")
-		(def F lrl_doesArgs ((M B V E P G K F X Y I W class) (dummy z d l set)) wff #"E. z E. d E. l (I = lra_args d G K F l /\ ((lrl_nodes M B V E P z d /\ lrl_operands X Y F l) /\ lrl_weighs F z (Tb0 (Tb0 (Tb1 u1))) W))")
+		(def F lrl_doesArgs ((M B V E P G K F X Y I W class) (dummy z d l set)) wff #"E. z E. d E. l (I = lra_args d G K F l /\ ((lrl_nodes M B V E P z d /\ lrl_operands X Y F l) /\ lrl_weighs F z (Tb1 (Tb0 (Tb1 u1))) W))")
 		(def F lrl_doesArms ((M B V E P G K F X I W class) (dummy z c e set)) wff #"E. z E. c E. e (I = lra_arms c e G K F X /\ (lrl_nodes M B V E P z (lm_pair c (lm_pair e lm_nil)) /\ lrl_weighs F z (Tb0 (Tb0 (Tb1 u1))) W))")
 		(def F lrl_doesLet ((M B V E P G K F X I W class) (dummy z n b a q v set)) wff #"E. z E. n E. b E. a E. q E. v (I = lra_name n (lra_ex b) G K F X /\ ((lrl_node M B V E P v n /\ (lrl_next M B E P a /\ (lrl_next M B E a q /\ lrl_node M B V E q z b))) /\ lrl_weighs F z (Tb0 (Tb0 (Tb1 u1))) W))")
 		(def F lrl_doesDefine ((M B V E P G K F X I W class) (dummy z n d a e q v set)) wff #"E. z E. n E. d E. a E. e E. q E. v (I = lra_name n (lra_fm d) G K F X /\ (((lrl_node M B V E P v e /\ lt_defines e n a) /\ (lrl_next M B E P q /\ lrl_nodes M B V E q z d)) /\ lrl_weighs F z (Tb0 (Tb0 (Tb1 u2))) W))")
@@ -39,7 +39,7 @@
 		(def F lrl_doesBody ((M B V E P X I W C D Q class) (dummy z q e g a o t x b set)) wff #"E. z E. q E. e E. g E. a E. o E. t E. x E. b ( (((lrl_nodes M B V E P z (lm_pair q (lm_pair e lm_nil)) /\ lrl_binds q mz g a o t x) /\ lrl_number b X) /\ (lrl_fresh b C D /\ Q = lt_add C b)) /\ (I = lra_body b a g o t e /\ W = pMul u10 z))")
 		(def F lrl_doesLeave ((I W class) (dummy n t set)) wff #"E. n E. t (I = lra_leave n t /\ W = u1)")
 		(def F lrl_doesEnd ((I W C D R class) (dummy b t o set)) wff #"E. b E. t E. o ((lrl_fresh b C D /\ R = lt_add D b) /\ (I = lra_end b t o /\ W = u1))")
-		(def F lrl_item ((M B V E C P G K F X Y I W N D Q R class)) wff #"((lrl_does M B V E C P G K F X Y I W /\ (Q = N /\ R = D)) \/ (C = Tb1 (Tb1 u1) /\ (lrl_doesRest M B V E P F X Y I W N D Q /\ R = D))) \/ ((C = u8 /\ (lrl_doesBody M B V E P X I W N D Q /\ R = D)) \/ ((C = Tb1 u4 /\ (lrl_doesLeave I W /\ (Q = N /\ R = D))) \/ (C = Tb0 (Tb1 u2) /\ (lrl_doesEnd I W N D R /\ Q = N))))")
+		(def F lrl_item ((M B V E C P G K F X Y I W N D Q R class)) wff #"((lrl_does M B V E C P G K F X Y I W /\ (Q = N /\ R = D)) \/ (C = Tb1 (Tb1 u1) /\ (lrl_doesRest M B V E P F X Y I W N D Q /\ R = D))) \/ ((C = u8 /\ (lrl_doesBody M B V E P X I W N D Q /\ R = D)) \/ ((C = Tb1 u4 /\ (P = mz /\ (lrl_doesLeave I W /\ (Q = N /\ R = D)))) \/ (C = Tb0 (Tb1 u2) /\ (P = mz /\ (lrl_doesEnd I W N D R /\ Q = N)))))")
 		(def F lrl_meansItem ((M B V E Y S J W N D class) (dummy c p g k f x z i v q r set)) wff #"E. c E. p E. g E. k E. f E. x E. z E. i E. v E. q E. r (lrl_item M B V E c p g k f x z i v N D q r /\ Y = lrl_mean (pr (lrl_todo c p g k f x z) S) (pr i J) (pAdd v W) q r)")
 		(def F lrl_meansDatum ((M B V E Y S J W N D class) (dummy p z q x set)) wff #"E. p E. z E. q E. x (lrl_node M B V E p z q /\ Y = lrl_mean (pr (lrl_todo (Tb1 (Tb1 u2)) p mz mz mz mz mz) (pr (lrl_todo (Tb0 (Tb1 (Tb1 u1))) mz mz mz mz x mz) S)) J (pAdd (pAdd z u2) W) N D)")
 		(def F lrl_meansRow ((M B V E class) (t y set) (dummy s j w n d set)) wff #"E. s E. j E. w E. n E. d (t = lrl_mean s j w n d /\ (lrl_meansItem M B V E y s j w n d \/ lrl_meansDatum M B V E y s j w n d))")
@@ -120,9 +120,9 @@
 			(keep (quote (p z q x)) `(,node . k)))
 		(theorem F lrlRowGoes ((S M N B V E class) (t y set)) (str stay #" /\ lrl_meansRow M B V E t y -> lrl_meansRow N B V E t y")
 			(keep (quote (s j w n d)) `(k . ,(λ (p) `(Lmpd ,p (Lsyl (orimd (exp lrlMeansItemGoes) (exp lrlMeansDatumGoes)) ,(down (quote anl))))))))
-		(theorem F lrlRowC ((M B V E class) (t y s x set)) #"t = s /\ y = x -> (lrl_meansRow M B V E t y <-> lrl_meansRow M B V E s x)" (proof (by congr)))
+		(theorem F lrlMeansRowC ((M B V E class) (t y s x set)) #"t = s /\ y = x -> (lrl_meansRow M B V E t y <-> lrl_meansRow M B V E s x)" (proof (by congr)))
 		(theorem F lrlMeansAt ((M B V E class) (t y set)) "iterEdge t y (lrl_meansRule M B V E) <-> lrl_meansRow M B V E t y"
-			'(!! relationAt t1 y1 (exp (Lsyl lrlRowC (iand (Lsyl (bi2i mSetEq) anl) (Lsyl (bi2i mSetEq) anr)))))) 
+			'(!! relationAt t1 y1 (exp (Lsyl lrlMeansRowC (iand (Lsyl (bi2i mSetEq) anl) (Lsyl (bi2i mSetEq) anr)))))) 
 
 		# -- The trail with these steps
 		(theorem F lrlMeansC ((M B V E X Y class)) "X = Y -> (lrl_trail (lrl_mean mz mz mz mz mz) (lrl_meansRule M B V E) X <-> lrl_trail (lrl_mean mz mz mz mz mz) (lrl_meansRule M B V E) Y)" (proof (by congr)))
