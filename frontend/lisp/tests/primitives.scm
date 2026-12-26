@@ -1,6 +1,7 @@
 # The primitives of ../lower/runtime.yair on the machine of YAIR with objects, against the table `lp_table` as `model` here has it:
 # each one on values of every kind
-# Usage: primitives.scm DIR, where DIR/text.elf becomes a program that ends with the error `λ on Linux`
+# Usage: primitives.scm DIR PART PARTS, where DIR/text.elf becomes a program that ends with the error `λ on Linux`. PART, from 0, has its
+# share of the primitives, as 1 process with all of them needs more than 4 GB
 (import (owl toplevel) (ya sys) (only (frontend lisp tests runtime) runtime) (frontend lisp tests by-hand))
 
 (define (octet-list? l) (if (pair? l) (and (integer? (car l)) (<= 0 (car l) 255) (octet-list? (cdr l))) (null? l)))
@@ -62,6 +63,7 @@
 
 # for all pairs of them
 (define few (list 0 2 -1 536870911 -536870912 536870912 -536870913 -18446744073709551616 '() #false 'a '(1 . a) (vector 'prim 1) (octets '(0 255 7)) (typed 'a 5)))
+(define fewer '(0 -1 536870912 -18446744073709551616 a))
 (define large
 	(list 4294967295 18446744073709551615 18446744073709551616 (- (expt 2 95) 1) (- (expt 2 96) (expt 2 32)) (- (expt 2 160) 1)))
 (define (built-error l) (say (built (octets l))))
@@ -81,30 +83,41 @@
 				((eq? (car want) 'says) (must e want (says (cdr want))))
 				(else (for-each (λ (p) (must (say (list 'of-list (list 'cons (list 'if p 84 70) ''()))) want (says '(84)))) (probes e (cdr want))))))
 		(define (call p as) (check (cons p (map built as)) (model p as)))
-		(define names (map car numbers))
+		(define number-at (λ (n) (string->number (list-ref (command-line sys) n) 10)))
+		(define (mine ps)
+			(let loop ((l (map car numbers)) (i 0))
+				(cond ((null? l) '()) ((and (= (modulo i (number-at 3)) (number-at 2)) (memq (car l) ps)) (cons (car l) (loop (cdr l) (+ i 1)))) (else (loop (cdr l) (+ i 1))))))
+		(define names (mine (map car numbers)))
 		(for-each (λ (p) (call p '()) (call p '((1) 2)) (call p '(1 2 3)) (for-each (λ (x) (call p (list x))) values-of-each-kind)) names)
 		(for-each
 			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y))) few)) few))
-			'(cons eq? + - * quotient remainder = < at type << >> band bior bxor))
+			(mine '(cons eq? + - * quotient remainder = < at type)))
 		(for-each
-			(λ (p) (for-each (λ (x) (for-each (λ (n) (call p (list x n))) '(1 2 3 13 28 29 30 31 32 33 63 64 65 536870911 -536870912)))
-				'(0 1 2 3 5 255 -1 -2 -3 -6 65535 -65536 536870910 536870911 268435456 268435455 -268435456 -268435457 -536870911 -536870912)))
-			'(<< >>))
+			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y))) fewer)) fewer))
+			(mine '(<< >> band bior bxor)))
 		(for-each
-			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y))) '(1 -2 5 -6 255 -256 357913941 -357913942 536870910 -536870911 -536870912)))
-				'(0 1 3 -1 -3 178956970 -178956971 536870911 -536870911 -536870912)))
-			'(band bior bxor))
+			(λ (p) (for-each (λ (x) (for-each (λ (n) (call p (list x n))) '(1 2 28 29 30 31 32 63 64 536870911 -536870912)))
+				'(1 5 -6 65535 268435456 -268435457 536870911 -536870912)))
+			(mine '(<< >>)))
+		(for-each
+			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y))) '(1 -6 255 -357913942 536870910 -536870912))) '(3 -3 178956970 -178956971 536870911 -536870912)))
+			(mine '(band bior bxor)))
 		(for-each
 			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y))) '(2 -2 1 -1 3 -7 255 -256 16384 -32768 23170 23171 536870911 -536870911 -536870912)))
 				'(0 1 2 3 255 256 12345 32767 32768 23170 23171 -23171 536870910 536870911 -1 -2 -16384 -16385 -536870911 -536870912)))
-			'(* quotient remainder))
+			(mine '(* quotient remainder)))
 		# integers of 2 to 5 digits, where an estimate of the quotient is too small, and a carry or a borrow goes through all digits
 		(for-each
 			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y)) (call p (list (- 0 x) y)) (call p (list x (- -1 y)))) large)) large))
-			'(+ - * quotient remainder = < band bior bxor))
+			(mine '(+ - * quotient remainder = <)))
+		# the ops of each bit, where bits.sh tries many more
+		(define digits (list 4294967295 18446744073709551616 (- (expt 2 96) (expt 2 32))))
 		(for-each
-			(λ (p) (for-each (λ (x) (for-each (λ (n) (call p (list x n)) (call p (list (- -1 x) n))) '(0 1 31 32 33 64 95 96 160 161 4294967296))) large))
-			'(<< >>))
+			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y)) (call p (list (- 0 x) y)) (call p (list x (- -1 y)))) digits)) digits))
+			(mine '(band bior bxor)))
+		(for-each
+			(λ (p) (for-each (λ (x) (for-each (λ (n) (call p (list x n)) (call p (list (- -1 x) n))) '(0 1 31 32 33 64 95 96 97 4294967296))) digits))
+			(mine '(<< >>)))
 		# lengths around the 8 octets of a word
 		(for-each
 			(λ (n) (let ((l (map (λ (i) (modulo (+ 250 i) 256)) (iota 0 1 n)))) (call 'of-list (list l)) (call 'error (list (typed 'utf8 (octets l))))))
@@ -130,7 +143,7 @@
 		(let ((a (- -1 (expt 2 95))) (b (- 5 (expt 2 64))))
 			(for-each
 				(λ (e) (each-room (say (list 'of-list (list 'cons (list 'if (list '= (cons (car e) (map built (cdr e))) (built (cdr (model (car e) (cdr e))))) 84 70) ''())))))
-				(append (map (λ (p) (list p a b)) '(+ - * quotient remainder band bior bxor)) (map (λ (p) (list p a 33)) '(<< >>)))))
+				(append (map (λ (p) (list p a b)) (mine '(+ - * quotient remainder band bior bxor))) (map (λ (p) (list p a 33)) (mine '(<< >>))))))
 		(write-file (sys-fs sys) (str (cadr (command-line sys)) "/text.elf") (elf (lowered run (built-error (string->bytes "λ on Linux")))))
-		(debug-print "primitives: " (length numbers) " on " (length values-of-each-kind) " values: OK")
+		(debug-print "primitives: " (length names) " on " (length values-of-each-kind) " values: OK")
 		0))
