@@ -79,7 +79,13 @@
 		(define (check e want)
 			(cond
 				((eq? want 'error) (must e want fails))
-				((eq? want 'gives-up) (must e want (λ (got) (and (= (car got) 2) (null? (caddr got))))))
+				# `<<` by so much has a result of up to 2^30 octets, so there is only room for what is before it, as with 2^65, which gives up without
+				# a result. A small count is no object, and equal constants are 1
+				((eq? want 'gives-up)
+					(let*
+						((all (cadddr (end (lowered run (list (car e) (cadr e) (built (expt 2 65)))) 4096 plenty)))
+							(got (end (lowered run e) 4096 (if (or (small? (cadr (caddr e))) (equal? (cadr e) (caddr e))) (- all 1) all))))
+						(if (not (and (= (car got) 2) (null? (caddr got)))) (wrong e want got))))
 				((eq? (car want) 'says) (must e want (says (cdr want))))
 				(else (for-each (λ (p) (must (say (list 'of-list (list 'cons (list 'if p 84 70) ''()))) want (says '(84)))) (probes e (cdr want))))))
 		(define (call p as) (check (cons p (map built as)) (model p as)))
