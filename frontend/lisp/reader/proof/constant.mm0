@@ -13,3 +13,8 @@ def lrc_puts (Y G S X I B H V: class) (.m .p .t: set): wff = $
     (mem_raw_loadRel m (pAdd p (Tb0 (Tb0 (Tb0 (Tb1 u1))))) u8 mz /\ (mem_raw_loadRel m (pAdd p u20) u8 B /\ (mem_raw_loadRel m (pAdd p (Tb0 (Tb0 (Tb0 (Tb1 u2))))) u8 S /\
       (mem_raw_loadRel m (pAdd p (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) u8 H /\ mem_raw_loadRel m (pAdd p (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))) u8 V))))))) ->
     blv_slot m Y G (blv_at p t) S X (blv_at (pAdd p u40) (ms t))) $;
+--| `constant` with the op `I` and the words `B`, `H` and `V` gives the slot `S` to the constant `X` and goes on at `W`, or it refuses
+theorem lrc_constant (P L R M A Q K Y T G S X J C W I B H V N: class) (b: set) (hM: $ xSet M $) (hA: $ xSet A $) (hX: $ xSet X $):
+  $ (((lrc_ready P L M A Q K /\ pNat N) /\ (lrc_has M A Q Y T G S J /\ lrc_count M A C J)) /\ (((yb_bits u40 I /\ yb_bits u40 B) /\ (yb_bits u40 H /\ yb_bits u40 V)) /\
+      (lrc_field M A blf_reader_const_frame W /\ lrc_puts (lrc_names Y) G S X I B H V))) /\ (lrc_goesOn P L R M A Q Y T G S X (ms J) C W N b /\ lrc_refuses P L R M A Q N b) ->
+    blp_ok P L R bln_constant M (sxd_from1 (cgr_w A (cgr_w I (cgr_w mz (cgr_w B (cgr_w H (cgr_w V mz))))))) b (pAdd u80 N) $;
