@@ -1,0 +1,19 @@
+import "../../amd64-bootstrap/proof/sx/len.mm0";
+import "../../collector/proof/chained.mm0";
+import "closed.mm0";
+import "uplists.mm0";
+import "upops.mm0";
+--| The names `S` are the `E` words `X`, each by its position
+def blp_listing (E X S: class) (.k .w: set): wff = $ (sx_isList sxt_Nat S /\ natv (list_len S) = E) /\
+  A. k A. w (pr k w e. sxd_nats S -> (pr k w e. X /\ blz_isName w)) $;
+theorem blp_namesOf (E X S L: class): $ L = X /\ blp_listing E X S -> blz_names E L S $;
+theorem blp_listFull (O P E S: class): $ blp_listing E (ble_list O P E) S -> ble_full O P E $;
+--| The arguments `A` of a term have the names `S`, with positions that are `J` higher
+def blp_moved (A J S: class) (.k .w: set): wff = $ sx_isList sxt_Nat S /\ A. k A. w (pNat k -> (pr (pAdd J k) w e. A <-> pr k w e. sxd_nats S)) $;
+theorem blp_movedOne (A S: class): $ sx_isList sxt_Nat S /\ A = yod_args S -> blp_moved A u1 S $;
+theorem blp_movedTwo (A S: class): $ sx_isList sxt_Nat S /\ A = sxd_from1 (yod_args S) -> blp_moved A u2 S $;
+theorem blp_jumpListing (O G D A Z E S: class) (p t: set):
+  $ (((ble_agrees G D /\ blp_names G) /\ blv_goes G A Z E) /\ blp_moved A u1 S) /\ blv_names O (blv_at p t) mz A u1 E -> blp_listing E (ble_list O p E) S $;
+theorem blp_newListing (O G D A C Y Z E M S T: class) (p t: set):
+  $ ((((ble_agrees G D /\ blp_names G) /\ pNat E) /\ (blv_goes G A Z (ms E) /\ blp_moved A u2 S)) /\ (blv_goes G C Y M /\ blp_moved C u1 T)) /\
+    (blv_names O (blv_at p t) mz A u2 E /\ blv_names O (blv_at p t) E C u1 M) -> blp_listing (pAdd E M) (ble_list O p (pAdd E M)) (list_append S T) $;
