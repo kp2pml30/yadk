@@ -40,7 +40,7 @@
 				(list "Lift" '(h f x r j q k c) (list (is "q" "k" "c" "x" "j")) #"(pr (pr h (pr f r)) (pr k c) e. Rr /\ (q = u1 <-> blt_opens f))"
 					(is "q" "h" "(pr f r)" "x" "j") (is-set V (pS V V) V))
 				(list "None" '(h r) '() "T." (is "u1" "h" "r" "mz" "r") (is-set (num 1) V zero))
-				(list "Block" '(h f e x r t g n o j m v k) (list (is "mz" "v" "r" "(pr t g)" "j") (is "u1" "h" "j" "m" "n")) #"((blz_starts f o /\ blz_kinds k e x) /\ pr (blt_with f e x) v e. En)"
+				(list "Block" '(h f e x r t g n o j m v k) (list (is "mz" "v" "r" "(pr t g)" "j") (is "u1" "h" "j" "m" "n")) #"((blz_starts f o /\ blz_kinds k e x) /\ pr (pr h (blt_with f e x)) v e. En)"
 					(is "u1" "h" item "(blm_and (blz_block o k t) (blm_and g m))" "n") (is-set (num 1) item-set (sets `(blz_oneSet ,V ,V ,V) V V)))))
 		(define (rule-row rule) (str (conj (append (map (λ (p) (str p " e. i")) (list-ref rule 2)) (list (list-ref rule 3)))) #" /\ y = " (list-ref rule 4)))
 		(define rows
