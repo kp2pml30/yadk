@@ -7,11 +7,14 @@ def lrn_slot (M B I J X: class): wff = $ mem_raw_loadRel M (pAdd (lrn_at B I) (p
 def lrn_node (X E D: class): class = $ pr mz (pr X (pr E D)) $;
 def lrn_row (W P S E D: class): class = $ pr u1 (pr W (pr P (pr S (pr E D)))) $;
 def lrn_listed (W: class): wff = $ W = Tb1 u1 \/ W = u4 $;
+--| There is a datum before the dot
+def lrn_some (A: class) (.x .a: set): wff = $ E. x E. a A = lm_pair x a $;
+def lrn_listing (W D: class): wff = $ lrn_listed W /\ (W = u4 -> lrn_some D) $;
 --| `Q` has the symbols, numbers and strings: `<kind, <value, <place, datum>>>`. Lists have the kinds 3 and 4, octets 5
 def lrn_nodeEdge (M B Q: class) (i y: set) (.x .e .d .k .v .q .w .p .s .c: set): wff = $
   E. x E. e E. d E. k E. v E. q (((pr k (pr v (pr q d)) e. Q /\ ((pNat x /\ pNat e) /\ paLT x e)) /\
     (lrn_slot M B x mz k /\ (lrn_slot M B x u1 v /\ lrn_slot M B x (Tb1 u1) q))) /\ y = lrn_node x e d) \/
-  (E. x E. e E. d E. w E. p E. s (((lrn_listed w /\ (pNat x /\ paLT x s)) /\
+  (E. x E. e E. d E. w E. p E. s (((lrn_listing w d /\ (pNat x /\ paLT x s)) /\
     ((lrn_slot M B x mz w /\ lrn_slot M B x u1 p) /\ lrn_row w p s e d e. i)) /\ y = lrn_node x e d) \/
   E. x E. e E. d E. p E. s E. c (((lp_octets d c /\ (pNat x /\ paLT x s)) /\
     ((lrn_slot M B x mz (Tb1 u2) /\ lrn_slot M B x u1 p) /\ lrn_row (Tb1 u1) p s e d e. i)) /\ y = lrn_node x e (lp_bytes c))) $;
@@ -27,7 +30,7 @@ def lrn_list (M B Q W P S E D: class): wff = $ sx_ind (lrn_rule M B Q) (lrn_row 
 --| A node and a list from their parts
 theorem lrn_leaf (M B Q: class) (x e d k v q: set): $ (pr k (pr v (pr q d)) e. Q /\ ((pNat x /\ pNat e) /\ paLT x e)) /\
   (lrn_slot M B x mz k /\ (lrn_slot M B x u1 v /\ lrn_slot M B x (Tb1 u1) q)) -> lrn_is M B Q x e d $;
-theorem lrn_listNode (M B Q: class) (x e d w p s: set): $ ((lrn_listed w /\ (pNat x /\ paLT x s)) /\ (lrn_slot M B x mz w /\ lrn_slot M B x u1 p)) /\
+theorem lrn_listNode (M B Q: class) (x e d w p s: set): $ ((lrn_listing w d /\ (pNat x /\ paLT x s)) /\ (lrn_slot M B x mz w /\ lrn_slot M B x u1 p)) /\
   lrn_list M B Q w p s e d -> lrn_is M B Q x e d $;
 theorem lrn_octetsNode (M B Q: class) (x e d c p s: set): $ ((lp_octets d c /\ (pNat x /\ paLT x s)) /\
   (lrn_slot M B x mz (Tb1 u2) /\ lrn_slot M B x u1 p)) /\ lrn_list M B Q (Tb1 u1) p s e d -> lrn_is M B Q x e (lp_bytes c) $;

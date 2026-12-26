@@ -56,11 +56,11 @@
 		(theorem F lrnSelvesRow ((M class) (w p s e d set)) #"lrn_row w p s e d e. lrnSelves M -> lwlSelf M d" (self-in '(1 w p s e . d) 'lrnSelfRowsAll 'anr))
 		(theorem F lrnSelfPair ((M class) (c d set)) #"lwlSelf M c /\ lwlSelf M d -> lwlSelf M (lm_pair c d)" 'lpiPair)
 		(define hyp #"(A. z (z es. i -> z ec. lrnSelves M) /\ lrnStep N B (lrn_leafs Y T) i y) /\ y = ")
-		(define opaque '(lrn_slot lrn_listed lp_octets lrn_leafs lwlSelf lrnSelves))
+		(define opaque '(lrn_slot lrn_listing lp_octets lrn_leafs lwlSelf lrnSelves))
 		(theorem F lrnSelfNodeStep ((M N B Y T class) (i y x e d set) (bound z set)) (str hyp "lrn_node x e d -> lwlSelf M d")
-			`(:steps (by decide ,@opaque (through lrnSelfLeaf lrnSelvesRow) (back lrnSelfBytes) (same lwlSelfC lrnSlotC lrnAtC lrnListedC lrnOctetsC))))
+			`(:steps (by decide ,@opaque (through lrnSelfLeaf lrnSelvesRow) (back lrnSelfBytes) (same lwlSelfC lrnSlotC lrnAtC lrnListingC lrnOctetsC))))
 		(theorem F lrnSelfRowStep ((M N B Y T class) (i y w p s e d set) (bound z set)) (str hyp "lrn_row w p s e d -> lwlSelf M d")
-			`(:steps (by decide ,@opaque (through lrnSelvesNode lrnSelvesRow lrnSelfPair) (back lrnSelfNil) (same lwlSelfC lrnSlotC lrnAtC lrnListedC lrnOctetsC))))
+			`(:steps (by decide ,@opaque (through lrnSelvesNode lrnSelvesRow lrnSelfPair) (back lrnSelfNil) (same lwlSelfC lrnSlotC lrnAtC lrnListingC lrnOctetsC))))
 		(theorem F lrnSelvesAll ((M N B Y T X class)) #"sx_ind (lrn_rule N B (lrn_leafs Y T)) X -> X e. lrnSelves M"
 			`(!! sx_indInd2 i y z (exp (Lsyl (bi2i lrnSelvesAt) (Lsyl (iand
 				(!! iald x1 (!! iald e1 (!! iald d1 (exp (!! lrnSelfNodeStep z)))))

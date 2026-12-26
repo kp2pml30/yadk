@@ -7,6 +7,7 @@
 		(only (frontend sx source tac) tset)
 		(only (frontend lisp source machine) flat)
 		(only (frontend lisp push ops) use-all)
+		(only (frontend lisp reader proof rounds) with-class in-class)
 		(prefix (only (frontend lisp reader proof moves) F) frontend/lisp/reader/proof/moves:))
 	(export F)
 	(begin
@@ -33,6 +34,22 @@
 			'(!! sxuInv z i u lrnOntoMono (Lsyl (!! lrnOntoNilStep2 u) (anim1 (anim2 (bi1i lrnOntoAt))))))
 		(theorem F lrnOntoMoreIs ((x a d t set)) #"lrn_onto (lm_pair x a) d t -> lrn_onto a (lm_pair x d) t"
 			'(!! sxuInv z i u lrnOntoMono (Lsyl (!! lrnOntoMoreStep2 u) (anim1 (anim2 (bi1i lrnOntoAt))))))
+		(def F local lrnSomeOn ((D T class)) wff #"lrn_some D -> lrn_some T")
+		(theorem F lrnSomeOnC ((D T E U class)) #"D = E /\ T = U -> (lrnSomeOn D T <-> lrnSomeOn E U)" (proof (by congr)))
+		(define onto-tuple (λ (vs) (str "pr " (car vs) " (pr " (cadr vs) " " (caddr vs) ")")))
+		(define some-on (λ (vs) (str "lrnSomeOn " (cadr vs) " " (caddr vs))))
+		(define F (with-class F "lrnSomes" '() '(a d t) onto-tuple '(a d . t) some-on))
+		(theorem F lrnSomeLess ((x d t set)) "lrnSomeOn (lm_pair x d) t -> lrnSomeOn d t" '(exp (Lmpd (La1i lrnSomeOf) anl)))
+		(theorem F lrnSomesNext ((a x d t set)) "pr a (pr (lm_pair x d) t) e. lrnSomesAll -> lrnSomeOn d t"
+			`(Lsyl lrnSomeLess (!! opsUse k (La1i ,(tset '(2 x . d))) (mpbid (Lsyl lrnSomeOnC (iand anr ,refl))
+				(Lsyl lrnSomesUse (mpbird (Lsyl lnInC (iand (sylc xPairEq ,refl (sylc xPairEq anr ,refl)) ,refl)) anl))))))
+		(theorem F lrnSomesNil ((d set)) "lrnSomeOn d d" 'id)
+		(theorem F lrnSomesStep ((i y a d t set) (bound z set)) #"(A. z (z es. i -> z ec. lrnSomesAll) /\ lrnOnto i y) /\ y = pr a (pr d t) -> lrnSomeOn d t"
+			'(:steps (by decide lrnSomeOn lrnSomesAll (through lrnSomesNext) (back lrnSomesNil) (same lrnSomeOnC))))
+		(define F (in-class F "lrnSomes" '() '(a d t) onto-tuple some-on "lrn_ontoRule" 'lrnOntoAt))
+		(theorem F lrnOntoPair ((x a d t set)) #"lrn_onto (lm_pair x a) d t -> lrn_some t"
+			`(!! opsUse k (La1i ,(tset '(2 x . d))) (Lmpd (mpbird (Lsyl lrnSomeC anr) (La1i lrnSomeOf))
+				(Lsyl lrnSomesEach (mpbird (Lsyl lrnOntoC (iand ,refl (iand anr ,refl))) (Lsyl lrnOntoMoreIs anl))))))
 
 		# -- What is around a list that is not the text
 		(def F local lrnBetween ((M B Q O X K class)) wff #"lrn_joined M B Q O X K /\ ~ lrn_slot M B O mz (Tb1 u2)")
@@ -97,7 +114,7 @@
 					(iand ,(fst (fst (down slots))) (Lsyl lrnStays (iand ,(snd (fst (down slots))) (Lsyl anr (Lsyl anl (Lsyl anl anl)))))))
 					(mpbird (Lsyl lrnListC (iand ,refl (iand ,refl (iand anr (iand ,refl ,refl))))) (Lsyl (lrnListAfter ,w-set) (iand ,(snd (snd (up 1))) ,(snd (fst (snd (fst (up 1)))))))))))))
 		(define above `(iand ,(down '(Lsyl anl (Lsyl anl anl))) (mpbird (Lsyl lrnLtRightC anr) (Lsyl ordLtSuccSelf ,(down '(Lsyl anl (Lsyl anl anl)))))))
-		(theorem F lrnShutIs ((M N B Q class) (o e v w t set)) (str shut-facts #"(lrn_listed w /\ lrn_list M B Q w v (ms o) e t) -> lrn_is N B Q o e t")
+		(theorem F lrnShutIs ((M N B Q class) (o e v w t set)) (str shut-facts #"(lrn_listing w t /\ lrn_list M B Q w v (ms o) e t) -> lrn_is N B Q o e t")
 			(shut-node 'lrn_listNode 'xSetS `(iand ,(fst (snd (up 1))) ,above)))
 		(theorem F lrnShutOctets ((M N B Q class) (o e v t c set))
 			#"((pNat o /\ lrn_slot M B o u1 v) /\ lrn_shuts M N B o e (Tb1 u2)) /\ (lp_octets t c /\ lrn_list M B Q (Tb1 u1) v (ms o) e t) -> lrn_is N B Q o e (lp_bytes c)"
@@ -162,14 +179,15 @@
 		(theorem F lrnOpenedList ((f a set)) #"lrn_opens (Tb1 u1) f a -> f = lr_open mz a" opened)
 		(theorem F lrnOpenedOctets ((f a set)) #"lrn_opens (Tb1 u2) f a -> f = lr_open lt_c8 a /\ lrn_each a" opened)
 
-		(theorem F lrnShutIsOf ((M N B Q W class) (o e v t set) (hw #"xSet W") (h #"lrn_listed W"))
-			#"((pNat o /\ lrn_slot M B o u1 v) /\ lrn_shuts M N B o e W) /\ lrn_list M B Q W v (ms o) e t -> lrn_is N B Q o e t"
+		(theorem F lrnShutIsOf ((M N B Q W class) (o e v t set) (hw #"xSet W"))
+			#"(((pNat o /\ lrn_slot M B o u1 v) /\ lrn_shuts M N B o e W) /\ lrn_list M B Q W v (ms o) e t) /\ lrn_listing W t -> lrn_is N B Q o e t"
 			`(!! opsUse w1 (La1i hw) (Lsyl lrnShutIs (iand
-				(iand ,(fst (fst (up 1))) (mpbird (Lsyl lrnShutsC anr) ,(snd (fst (up 1)))))
-				(iand (mpbird (Lsyl lrnListedC anr) (La1i h)) (mpbird (Lsyl lrnListC (iand anr (iand ,refl (iand ,refl (iand ,refl ,refl))))) ,(snd (up 1))))))))
+				(iand ,(fst (fst (fst (up 1)))) (mpbird (Lsyl lrnShutsC anr) ,(snd (fst (fst (up 1))))))
+				(iand (mpbird (Lsyl lrnListingC (iand anr ,refl)) ,(snd (up 1))) (mpbird (Lsyl lrnListC (iand anr (iand ,refl (iand ,refl (iand ,refl ,refl))))) ,(snd (fst (up 1)))))))))
+		(theorem F lrnListing3 ((T class)) #"lrn_listing (Tb1 u1) T" `(iani (ax_mp mEqId (ax_mp tru (exp (orld anr)))) (sylc absurd (La1i ,(ne 3 4)) Lid)))
 		(theorem F lrnShutIs3 ((M N B Q class) (o e v t set))
 			#"((pNat o /\ lrn_slot M B o u1 v) /\ lrn_shuts M N B o e (Tb1 u1)) /\ lrn_list M B Q (Tb1 u1) v (ms o) e t -> lrn_is N B Q o e t"
-			`(lrnShutIsOf ,(num-set 3) (ax_mp mEqId (ax_mp tru (exp (orld anr))))))
+			`(Lsyl (lrnShutIsOf ,(num-set 3)) (iand Lid (La1i lrnListing3))))
 		(theorem F lrnOctetsPlain ((bound r set) (a t set)) #"lrn_onto a lm_nil t /\ lrn_each a -> E. r lp_octets t r"
 			`(!! opsUse d1 (La1i ,nil-set) (!! opsUse s1 (La1i ,(num-set 0))
 				(Lsyl (!! lrn_ontoOctets r) (iand (mpbird (Lsyl lrnOntoC (iand ,refl (iand ,(at 2 1) ,refl))) ,(fst (up 2)))
