@@ -1,6 +1,7 @@
 import "tops.mm0";
 import "headcall.mm0";
 import "nextway.mm0";
+import "items.mm0";
 --| 7. What `next-item` leaves for a row: the item `R` is taken off the stack and lies at `U`, and all else is the state `X`, which weighs `W` with it
 def lrl_atItem (P L M A Q O Y T F X W U R: class) (.s .i .o .n .z .v .b: set): wff = $ E. s E. i E. o E. n E. z E. v E. b (
   (X = lra_st i o n z v b /\ lrl_rest P L M A Q O Y T F W (pr R s) i o n z v b) /\

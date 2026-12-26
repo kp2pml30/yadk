@@ -1,0 +1,4 @@
+import "again.mm0";
+import "secondway.mm0";
+--| 9. The row `second`: the item for the 2nd of 2 forms becomes that of 1 expression, which weighs less
+theorem lrl_rowSecond (P L R A Q O Y T F K: class) (b: set) (hA: $ xSet A $) (hK: $ pNat K $): $ lrl_row P L R A Q O Y T F K (Tb1 u1) b $;

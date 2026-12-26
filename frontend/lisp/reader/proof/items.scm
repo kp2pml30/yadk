@@ -39,6 +39,8 @@
 						(held (list (fst (fst a)) (snd (fst a)) (fst (snd a)) (snd (snd a)) (fst b) (fst (snd b)) (snd (snd b)))))
 					(foldr (λ (i r) (let ((w `(mpbid ,(under-slot i) (mpbird (Lsyl lrlWordAsC ,(part i is)) ,(list-ref held i))))) (if r `(iand ,w ,r) w))) #false '(0 1 2 3 4 5 6))))))
 		(define (todo-of vs) (str "(lrl_todo " (foldr (λ (v r) (if r (str v " " r) v)) #false vs) ")"))
+		(define F ((over-classes '(M U)) F (list 'lrl_itemWords '(C N G K F X Y)
+			(let ((vs '("C" "N" "G" "K" "F" "X" "Y"))) (str #"pNat U /\ lrl_holds M U " (todo-of vs) " -> " (words vs))))))
 		(define (holding vs) (str "R = " (todo-of vs) #" /\ (pNat U /\ " (words vs) ") -> lrl_holds M U R"))
 		(define second-names '("c2" "n2" "g2" "k2" "f2" "x2" "y2"))
 		(theorem F lrlHoldsWords ((M U R class) (bound c2 n2 g2 k2 f2 x2 y2 set)) (holding second-names)
