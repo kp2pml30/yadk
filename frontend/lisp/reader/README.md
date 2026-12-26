@@ -102,6 +102,9 @@ pushes, writes or makes more than the count knows; write `parts.myair` again whe
   words and octets in a record), `moved.mm0` and `slots.mm0` (records and constants, also where they are moved to), `grows.mm0` (1 constant more),
   `firsts.mm0` (the 10 of the runtime), `data.mm0` (the loop over a quoted datum, by what each turn does). Runs of blocks: `arena.mm0` (where the parts of the
   arena start; `by-parts` of `arena.scm` has the proofs about regions), `smallway.scm` with `lrw_small` (`constant` for a record without words) and `puts.mm0` (that
-  its 8 words are the record), `copydown.scm` with `lrw_rowLoop`, `lrw_constsLoop` and `lrw_runtimeLoop` (`goes-in-front`, whose words go as `copies.mm0` says)
+  its 8 words are the record), `copydown.scm` with `lrw_rowLoop`, `lrw_constsLoop` and `lrw_runtimeLoop` (`goes-in-front`, whose words go as `copies.mm0` says). The blocks of the first loop: `loopstate.mm0` has its state in the arena, `lrt_loop`, and `rowstate.mm0`
+  that before a row, `lrt_rowAt`; `lrw_addRuns` of `addruns.scm` and `lrw_walkRuns` of `walks.scm` are `add` and `walk` as a whole, and `rowword.scm` is
+  `row-nothing` for an octet that begins a word. For a text that `push/read` refuses nothing is claimed, neither that the reader refuses it too nor that it ends:
+  `tests/check.sh` tests that it does
 - `tests/check.sh [YA-ELAB [COUNT [SEED]]]`: all tests; with `SHAPES=1` how much of the arena the worst texts use. Each compiled program runs with
   1 GiB of memory (`elab/limited.sh`), as those that are tested have no collector. So it needs `systemd-run --user` and refuses to run without it
