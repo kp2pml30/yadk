@@ -1,0 +1,17 @@
+import "placed.mm0";
+import "upbodies.mm0";
+import "upkinds.mm0";
+--| `P` is a program of rank 1 whose blocks have types of terms, and bodies in `C`
+def blp_program (P C: class) (.b .s .k .t: set): wff = $ blp_closed C /\
+  A. b A. s A. k (pr b (pr s k) e. P -> (E. t (sx_isList sxt_OTy t /\ s = sxd_from1 (yod_ty t))) /\ k e. C) $;
+--| The blocks `G` have those that `D` has with 0, as they are in `P`
+def blp_tells (P D G: class) (.o .x .k .t: set): wff = $ A. o A. x ((pr o mz e. D /\ pr o x e. P) ->
+  E. k E. t (pr o (pr k t) e. G /\ pr (sxd_from1 (yod_ty k)) (yod_term t) = x)) $;
+--| From the octet `Q` to the cursor `V` there are the blocks `D` of `P`, whatever is known in front of them
+def blp_rows (Rr En Fs P D V Q: class) (.q .m .y .r .g .h: set): wff = $ E. q E. m ((V = blv_at q m /\ (pNat q /\ pNat m)) /\
+  A. y (pr q y e. Fs -> E. r E. g ((pr Q r e. Fs /\ A. h blz_shows Rr En (blz_is u1 h r g y)) /\ blp_tells P D g))) $;
+def blp_placed (Rr En Fs P U D V: class) (.p .t: set): wff = $ A. p A. t ((U = blv_at p t /\ (pNat p /\ pNat t)) -> blp_rows Rr En Fs P D V p) $;
+--| `En` has a pair for each item that starts a block, whatever is known in front of it
+def blp_enters (En: class) (.h .f .e .x .o .v: set): wff = $ A. h A. f A. e A. x A. o (blz_starts f o -> E. v pr (pr h (blt_with f e x)) v e. En) $;
+theorem blp_allPlaced (O P Rr En Fs C U D V: class) (hU: $ xSet U $) (hD: $ xSet D $) (hV: $ xSet V $):
+  $ ((blp_gathers O P Fs /\ blp_enters En) /\ blp_program P C) /\ sx_ind (blv_blocksRule O P blv_up) (pr (pr U D) V) -> blp_placed Rr En Fs P U D V $;
