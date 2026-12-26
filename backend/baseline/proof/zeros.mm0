@@ -1,3 +1,4 @@
 import "firsts.mm0";
+import "spans.mm0";
 --| All words of a list are 0
 def blr_zeros (X: class) (.j .w: set): wff = $ A. j A. w (pr j w e. X -> w = mz) $;
