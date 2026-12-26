@@ -8,12 +8,14 @@
 		(only (backend object proof simtac) mps congr)
 		(only (backend baseline proof walk) le)
 		(prefix (only (backend baseline proof filled) F) backend/baseline/proof/filled:)
-		(prefix (only (backend baseline proof armjump) F) backend/baseline/proof/armjump:))
+		(prefix (only (backend baseline proof armjump) F) backend/baseline/proof/armjump:)
+		(prefix (only (backend baseline proof comes) F) backend/baseline/proof/comes:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/openholes"))
 		(import-unit F backend/baseline/proof/filled:F)
 		(import-unit F backend/baseline/proof/armjump:F)
+		(import-unit F backend/baseline/proof/comes:F)
 		(define str string-append)
 		(define same '(La1i mEqId))
 		(define (on . steps) (apply pth (cons 'Lid steps)))
@@ -69,16 +71,6 @@
 				#"(abs_ob V (pAdd I mz) A /\ abs_ob V (pAdd I u1) B) -> blo_has V M O (pAdd (pAdd I u2) u4) (blo_and H (pAdd I u2))")
 			`(Lsyl (blh_openHole blm_addSet) (iand (iand (Lsyl blh_jumpHas (iand (iand ,(on 'anl 'anl) ,(on 'anl 'anr 'anl)) anr))
 				(iand ,(on 'anl 'anl 'anr 'anl) (sylc pAddNat ,(on 'anl 'anl 'anr 'anr) ,(n 2)))) ,(on 'anl 'anr 'anr))))
-
-		# --What is to come behind all places that wait is as in the whole ELF
-		(theorem F pub blt_owedText ((V Vf Ls Z K I P E L class))
-			#"blt_owed V Vf Ls Z K I /\ ((pNat I /\ pNat P) /\ ~ paLT P I) -> abl_text Vf E L P mz -> abl_text V E L P mz"
-			(let ((ends (on 'anl 'anl 'anr)) (more `(sylc pAddNat (La1i pZeroNat) ,(on 'anr 'anl))))
-				(named `(exp (iand ,(on 'anr 'anl) (iand
-					(Lmpd ,(on 'anr 'anr 'anl) (Lsyl (!! alimd j (exp (exp (Lsyl (!! blt_owedBack j1 b p u a) (iand
-						(iand ,(on 'anl 'anl 'anl) (iand (iand ,(pth ends 'anl 'anl) (sylc pAddNat ,(pth ends 'anl 'anr) ,more)) (Lsyl blt_moreEnd (iand ,ends ,more))))
-						(Lmpd anr ,(on 'anl 'anr))))))) anl))
-					,(on 'anr 'anr 'anr)))))))
 
 		# --The jump in the ELF
 		(define fifteen

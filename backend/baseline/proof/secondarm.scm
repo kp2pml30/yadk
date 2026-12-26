@@ -38,12 +38,12 @@
 		(theorem F blr_marksArming ((A B C O S class)) "bls_order A B C O S -> blm_less (bls_marks A C O blf_assign_frame) (blr_arming A B C S)"
 			`(Lsyl blm_lessLeft (Lsyl blm_lessLeft ,(region-less 'Lid to-assign writes))))
 		(define word-l "(pAdd (pAdd A blc_size_arena) (pMul u8 l))")
-		(theorem F blr_blocksAt ((M N A Nb class) (bound l e f set))
+		(theorem F blr_blocksWord ((M N A Nb class) (bound l e f set))
 			(str #"blr_blocks M N A Nb /\ ((pNat l /\ paLT l Nb) /\ mem_raw_loadRel M " word-l " u8 e) -> E. f (mem_raw_loadRel N " word-l #" u8 f /\ (blr_odd e <-> blr_odd f))")
 			(named '(Lmpd anr (Lsyl (!! eal e) (Lsyl (!! eal l) anl)))))
-		(theorem F blr_blocksThen ((M N R A Nb class) (bound l e f g set)) #"blr_blocks M N A Nb /\ blr_blocks N R A Nb -> blr_blocks M R A Nb"
-			(named `(!! iald l (!! iald e (exp (Lmpd (Lsyl (!! blr_blocksAt l e f) (iand anll anr)) (!! opsElim f (exp
-				(Lmpd (Lsyl (!! blr_blocksAt l f g) (iand ,(on 'anl 'anl 'anr) (iand ,(on 'anl 'anr 'anl) ,(on 'anr 'anl))))
+		(theorem F blr_blocksBoth ((M N R A Nb class) (bound l e f g set)) #"blr_blocks M N A Nb /\ blr_blocks N R A Nb -> blr_blocks M R A Nb"
+			(named `(!! iald l (!! iald e (exp (Lmpd (Lsyl (!! blr_blocksWord l e f) (iand anll anr)) (!! opsElim f (exp
+				(Lmpd (Lsyl (!! blr_blocksWord l f g) (iand ,(on 'anl 'anl 'anr) (iand ,(on 'anl 'anr 'anl) ,(on 'anr 'anl))))
 					(!! eximd g (exp (iand ,(on 'anr 'anl) (bitrd ,(on 'anl 'anr 'anr) ,(on 'anr 'anr))))))))))))))
 		(define at-t (str "(pAdd (pAdd A " (number-text (field "places")) ") (pMul u10 T))"))
 		(define (end k) (str "(pAdd A " (number-text k) ")"))
@@ -81,7 +81,7 @@
 			(let ((order (on 'anl 'anl 'anl)) (step (on 'anl 'anl 'anr)))
 				`(iand
 					(iand (Lsyl blm_sameThen (iand ,(on 'anr 'anl 'anl) (Lsyl blm_sameLess (iand (Lsyl blr_marksArming ,order) ,step))))
-						(Lsyl (!! blr_blocksThen l e f g) (iand ,(on 'anr 'anl 'anr) (Lsyl blr_blocksFar (iand (iand ,order (iand ,(region-far order to-assign '(("arena" B))) ,step)) ,(on 'anl 'anr))))))
+						(Lsyl (!! blr_blocksBoth l e f g) (iand ,(on 'anr 'anl 'anr) (Lsyl blr_blocksFar (iand (iand ,order (iand ,(region-far order to-assign '(("arena" B))) ,step)) ,(on 'anl 'anr))))))
 					(iand (Lsyl (!! blr_againMarks n x y u) (iand ,(on 'anl 'anl) ,(on 'anr 'anr 'anl)))
 						(Lmpd ,(on 'anr 'anr 'anr) ,(pth `(Lsyl (blr_fieldsMarks ,(num 1)) ,(on 'anl 'anl)) 'anr 'anr))))))
 

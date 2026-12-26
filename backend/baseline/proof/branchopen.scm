@@ -36,14 +36,14 @@
 		(theorem F blr_textOpening ((A B C O S Z class)) "bls_order A B C O S -> blm_less (blt_writes A B C S) (blr_opening A B C S Z)"
 			(let ((blocks '(("arena" B)))) `(Lsyl blm_lessLeft (Lsyl blm_lessAnd (iand ,rows (Lsyl blm_lessRight ,(region-less 'Lid blocks blocks)))))))
 		(theorem F blr_jumpWord ((P L R Bl M A J T X N class) (b set)) "J = T -> (blp_ok P L R Bl M (sxd_from1 (cgr_w A (cgr_w J X))) b N <-> blp_ok P L R Bl M (sxd_from1 (cgr_w A (cgr_w T X))) b N)" (proof (by congr)))
-		(theorem F blr_notBelow ((J X class)) #"(pNat J /\ pNat X) /\ X = mz -> ~ paLT J X" (proof (by lia :cert ((0 1)))))
+		(theorem F blr_noneBelow ((J X class)) #"(pNat J /\ pNat X) /\ X = mz -> ~ paLT J X" (proof (by lia :cert ((0 1)))))
 		(define F (again-by F "Writes" #"blm_same (bls_writes A C S) M N" writes))
 		(theorem F blr_textNone ((V I Ls class) (bound j set))
 			#"(pNat I /\ (ws_isSet Ls /\ ws_isSet sx_Nil)) /\ sx_isList abs_byte (ab_puts sx_Nil Ls sx_Nil) -> blt_text V Ls sx_Nil I I"
 			(let* ((nat (on 'anl 'anl)) (none `(mEqTrd (Lsyl natvEq (Lsyl list_lenEq (sylc abs_oxPutsN ,(on 'anl 'anr 'anl) ,(on 'anl 'anr 'anr)))) (mEqTrd (Lsyl natvEq (La1i abs_lenNil)) (La1i natv_Z))))
 					(len `(mpbird (Lsyl bNatCong ,none) ,(n 0))))
 				(named `(iand (iand (iand ,nat ,nat) (La1i sx_isList_Nil)) (iand anr (iand
-					(!! iald j (exp (sylc absurd (Lsyl blr_notBelow (iand (iand ,(on 'anr 'anl) (Lsyl ,len anl)) (Lsyl ,none anl))) ,(on 'anr 'anr))))
+					(!! iald j (exp (sylc absurd (Lsyl blr_noneBelow (iand (iand ,(on 'anr 'anl) (Lsyl ,len anl)) (Lsyl ,none anl))) ,(on 'anr 'anr))))
 					(mEqTrd (sylc pAddEq (opsSym (Lsyl blm_zero ,nat)) ,none) (opsSym (Lsyl blm_zero ,nat)))))))))
 		(theorem F blr_textFrom ((V Ls Q X Y E class)) "X = Y -> (blt_text V Ls Q X E <-> blt_text V Ls Q Y E)" (proof (by congr)))
 		(define (fork m u) (str "((blt_text V Ls X I " m #" /\ blt_text V Ls (blt_jcc J " u ") " m #" C) /\ (sx_isNat " u #" /\ pAdd C (natv " u ") = N))"))
@@ -111,8 +111,8 @@
 				(Lsyl blm_sameThen (iand (Lsyl blm_sameLess (iand (Lsyl blr_textOpening ,(g1 (g1 order))) ,(g1 (g1 (from-start 'anr 'anl 'anl)))))
 					(Lsyl blm_sameLess (iand (Lsyl blr_rowsOpening ,(g1 (g1 order))) ,(g1 same-y)))))
 				,(open 'anr 'anl 'anl)))
-			(Lsyl (!! blr_blocksThen p1 p2 p3 p4) (iand
-				(Lsyl (!! blr_blocksThen p1 p2 p3 p4) (iand ,(g1 (g1 (from-start 'anr 'anl 'anr))) ,(g1 (on 'anr 'anr 'anr 'anr)))) ,(open 'anr 'anl 'anr)))))
+			(Lsyl (!! blr_blocksBoth p1 p2 p3 p4) (iand
+				(Lsyl (!! blr_blocksBoth p1 p2 p3 p4) (iand ,(g1 (g1 (from-start 'anr 'anl 'anr))) ,(g1 (on 'anr 'anr 'anr 'anr)))) ,(open 'anr 'anl 'anr)))))
 		(define tested `(Lsyl (!! blr_testedPut p1 p2 p3 p4 hV blm_addSet hQ hK) (iand (iand ,all-y (Lsyl (!! blr_forkPut p1 p2 blm_addSet) ,fork-y))
 			(Lsyl (!! blr_againWrites p1 p2 p3 p4) (iand (iand ,(g1 order) ,same-y) ,(g1 (from-start 'anr 'anr)))))))
 		(define saved `(Lsyl (!! blr_savedIn p1 p2 p3 xSetS xSetS blm_addSet) (iand (iand (sylc pAddNat ,(g1 nat-i) ,(n 2)) ,(g1 (pth four 'anr 'anl 'anl))) ,(open 'anr 'anr))))

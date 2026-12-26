@@ -35,13 +35,13 @@
 		(define next-classes '(J Vf M A B C O S I H D W Z F Rg Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Sr Is Y Un P L R N))
 		(define (goes-on n)
 			(str "((blr_from J Vf " n " A B C O S G I H Sr D W Z F Rg Ls Ad Nb Zs Dp Ev Lo Co Cc Cb mz Is Is Y Un /\\ blr_kept A B S Z Eh Y M " n ") -> blp_ok P L R bln_next " n " (sxd_from1 (cgr_w A mz)) b N)"))
-		(def F local blr_goesOn ((J Vf M A B C O S I H D W Z F Rg Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Sr Is Y Un P L R N G class) (b set) (dummy n set)) wff (str "A. n " (goes-on "n")))
-		(define any-next (str "blr_goesOn" (foldr (λ (c r) (str " " (symbol->string c) r)) " G b" next-classes)))
-		(define F (add-theorem F 'blr_goesOnC`((,@next-classes G class) (b n w set)) (str "n = w -> (" (goes-on "n") " <-> " (goes-on "w") ")") '(:steps (by congr))))
+		(def F local blr_passesOn ((J Vf M A B C O S I H D W Z F Rg Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Sr Is Y Un P L R N G class) (b set) (dummy n set)) wff (str "A. n " (goes-on "n")))
+		(define any-next (str "blr_passesOn" (foldr (λ (c r) (str " " (symbol->string c) r)) " G b" next-classes)))
+		(define F (add-theorem F 'blr_passesOnC`((,@next-classes G class) (b n w set)) (str "n = w -> (" (goes-on "n") " <-> " (goes-on "w") ")") '(:steps (by congr))))
 		(define F
-			(add-theorem F 'blr_goesOnAt `((,@next-classes G class) (b w set) (bound n set)) (str any-next " -> " (goes-on "w"))
-				(named '(!! opsUse n (La1i xSetS) (mpbid (Lsyl blr_goesOnC anr) (Lsyl (!! eal n) anl))))))
-		(define F (add-theorem F 'blr_goesOnIs `((,@next-classes G class) (b set) (bound n set)) (str "A. n " (goes-on "n") " -> " any-next) (named 'Lid)))
+			(add-theorem F 'blr_passesOnAt `((,@next-classes G class) (b w set) (bound n set)) (str any-next " -> " (goes-on "w"))
+				(named '(!! opsUse n (La1i xSetS) (mpbid (Lsyl blr_passesOnC anr) (Lsyl (!! eal n) anl))))))
+		(define F (add-theorem F 'blr_passesOnIs `((,@next-classes G class) (b set) (bound n set)) (str "A. n " (goes-on "n") " -> " any-next) (named 'Lid)))
 
 		# --In m, with v, k and q, and behind the way in n
 		(define outer '(m u g a s d y r z))
@@ -64,7 +64,7 @@
 								(iand ,(on 'anr 'anr) (iand ,(fst names) (Lmpd ,(up1 (pth body-m 'anl 'anr 'anr 'anr)) ,(snd (quiet '(xSetP xSetS xSetS)))))))
 							,(up1 (snd body-m)))))
 					(iand ,(within 'blr_bodyInner) ,(snd names)))
-				(Lsyl (!! blr_goesOnAt n) (Lsyl (!! blr_goesOnIs n) ,(up1 (pth given 'anr 'anr))))))
+				(Lsyl (!! blr_passesOnAt n) (Lsyl (!! blr_passesOnIs n) ,(up1 (pth given 'anr 'anr))))))
 		(define ended-steps (apply way-steps ended))
 		(define F
 			(add-theorem F 'blr_endedCloses

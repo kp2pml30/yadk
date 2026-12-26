@@ -32,14 +32,6 @@
 		(theorem F blr_testText ((V Ls S C R I J class))
 			(str "R = bl_reg (sx_arg1 S) C sx_Z -> blt_text V Ls (bl_test S (sx_bWord C)) I J -> blt_text V Ls (bl_load (sx_arg1 S) C sx_Z " compared ") I J")
 			`(exp (mpbid (Lsyl blr_textOf (mEqTrd (La1i blr_testIs) (Lsyl blr_testEq (opsSym anl)))) anr)))
-		# the state in front of the text X, where nothing was to come
-		(theorem F blr_coreComes ((J V Vf M A B C O S G I Q H U D X Mi Ls Ad K class))
-			#"(bls_core J V M A B C O S G I Q H U D I sx_Nil Ls sx_Nil /\ blt_owed V Vf Ls Ad K I) /\ blt_text Vf Ls X I Mi -> bls_core J V M A B C O S G I Q H U D Mi X Ls sx_Nil"
-			(let* ((core (on 'anl 'anl)) (to (core-of core 'to)) (text (on 'anr)) (nat (core-of core 'nat-i)))
-				`(iand ,(core-of core 'ground) (iand (iand
-						(iand ,(fst to) (iand (iand ,(on 'anr 'anl 'anr) ,(pth to 'anr 'anl 'anr)) (Lmpd ,(snd text) (Lsyl blt_owedText (iand ,(on 'anl 'anr) (iand (iand ,nat ,nat) (Lsyl ordIrrefl ,nat)))))))
-						,(core-of core 'pos))
-					(iand ,(core-of core 'room) (iand ,(core-of core 'places-type) ,(core-of core 'places)))))))
 
 		# --The comparison has 7 octets
 		(theorem F blr_threeFour ((I class)) (str "pNat I -> pAdd (pAdd I (pAdd (ms (ms (ms mz))) u4)) mz = pAdd I " (number-text 7)) (proof (by lia)))
