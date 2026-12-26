@@ -1,0 +1,7 @@
+import "../../amd64-baseline/proof/words.mm0";
+import "patched.mm0";
+import "shapes.mm0";
+--| An emission without a label, up to `P`, keeps what waits for the blocks
+theorem blr_restOn (J V Vf M N A B C O S I P H Ls Ad Nb K: class):
+  $ ((bls_order A B C O S /\ blm_same (bls_writes A C S) M N) /\ ((pNat I /\ pNat P) /\ ~ paLT P I)) /\ blr_rest J V Vf M A B O I H Ls Ad Nb K ->
+    blr_rest J V Vf N A B O P H Ls Ad Nb K $;
