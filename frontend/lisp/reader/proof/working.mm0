@@ -1,0 +1,40 @@
+import "again.mm0";
+import "writes.mm0";
+import "adding.mm0";
+--| 10. The middle of a row, whose item is off the stack. `S` are the records below it with those that the row has put there since, for the items `I`, which weigh
+--| `V` and have the parts `H`. The block at work ends at `U`; it has the body `J` and the parts `C` so far. When the row is done these are `H`
+def lrl_workWritten (M A Q Y T G E U C H S I J Z K: class) (.h .w .a .v .n .c .t: set): wff = $ E. h E. w E. a E. v E. n E. c E. t (
+  (lrc_field M A blf_reader_low U /\ (lrl_nested M (lrc_nodes A Q) (lrn_leafs Y T) (lrc_symbols A Q) G (lrc_out A Q) S I H h w a v n c /\
+    lrl_outer M G (pr mz S) C h w a v n c U J t)) /\ lrl_finished M A G E Z U t K) $;
+def lrl_working (P L M A Q O Y T F U C H V W S I J N X Z B: class) (.g .c .d .k: set): wff = $ E. g E. c E. d E. k (
+  ((((pNat V /\ pNat W) /\ pNat k) /\ lrl_base P L M A Q O Y T F g k) /\ lrl_means M (lrc_nodes A Q) (lrn_leafs Y T) (lrc_symbols A Q) S I V c d) /\
+  (lrl_knows M A Q Y S I N X W /\ (lrl_workWritten M A Q Y T g O U C H S I J Z k /\ lrl_dealt M A c d Z B))) $;
+theorem lrl_workOpen (P L M A Q O Y T F H V W S I J N X Z B: class) {p u: set}: $ lrl_behind P L M A Q O Y T F H V W S I J N X Z B ->
+  E. p E. u lrl_working P L M A Q O Y T F u (pr H p) p V W S I J N X Z B $;
+theorem lrl_workDone (P L M A Q O Y T F U H V W S I J N X Z B: class) (hH: $ xSet H $): $ lrl_working P L M A Q O Y T F U H H V W S I J N X Z B /\ (~ S = mz /\ ~ paLT W V) ->
+  lrl_rest P L M A Q O Y T F V S I J N X Z B $;
+--| An item of the block at work is put on the stack
+theorem lrl_workPut (P L M A Q O Y T F U D W J N X Z B: class) (c p g k f x y s i h q v a z: set):
+  $ ((pNat c /\ paLT c (Tb1 (Tb1 u1))) /\ z = pAdd a v) /\ (lrl_does M (lrc_nodes A Q) (lrn_leafs Y T) (lrc_symbols A Q) c p g k f x y h a /\
+    lrl_working P L M A Q O Y T F U D q v W s i J N X Z B) -> lrl_working P L M A Q O Y T F U D (pr f q) z W (pr (lrl_todo c p g k f x y) s) (pr h i) J N X Z B $;
+--| What a row changes besides the records: the octets of the loop, and the frames of the procedures
+def lrl_spare (A Q: class): class = $ blm_and (lrl_loose A Q) (blm_span (pAdd A blf_reader_words) (lrc_steps_at A Q)) $;
+theorem lrl_workKept (D P L M N A Q O Y T F U C V W J Z B: class) (h s i n x: set) (hA: $ xSet A $):
+  $ (blm_same D M N /\ blm_less D (lrl_spare A Q)) /\ lrl_working P L M A Q O Y T F U C h V W s i J n x Z B ->
+    lrl_working P L N A Q O Y T F U C h V W s i J n x Z B $;
+theorem lrl_workSpare (P L M A Q O Y T F U C V W J Z B E: class) (h s i n x: set): $ lrl_working P L M A Q O Y T F U C h V W s i J n x Z B /\ pNat E ->
+  blm_far (lrl_recordWrites A U E) (lrl_spare A Q) $;
+--| A record behind the block at work, with `E` zeros, makes a step of it, to the parts `K` and the body `D`
+def lrl_recordStep (P L M A Q O Y T F U C J E Xo Xa Xb Xc Xd Xv K D: class) (.m .g .k: set): wff = $ A. m A. g A. k (
+  (lrl_base P L M A Q O Y T F g k /\ (lrl_but M m (lrc_out A Q) U mz /\ (pNat (lrc_out A Q) /\ pNat U))) /\ lrl_newRecord m U Xo E Xa Xb Xc Xd Xv ->
+  lrl_workStep M m g (lrc_out A Q) U C J (lrl_wrote U E) (ms E) K D) $;
+--| and then the row goes on at the place `G`
+def lrl_recordGoes (P L R M A Q O Y T F U H V W S I J X Y1 Z B E G C N: class) (b: set) (.m: set): wff = $ A. m (blm_same (lrl_recordWrites A U E) M m /\
+  lrl_working P L m A Q O Y T F (lrl_wrote U E) C H V W S I J X Y1 Z B -> blp_leads P L R G m (sxd_from1 (cgr_w A (cgr_w U mz))) b N) $;
+--| A call of `write-record` in a row
+theorem lrl_workRecord (P L R M A Q O Y T F U C V W J Z B E G Xo Xa Xb Xc Xd Xv K D N: class) (b h s i n x: set) (hM: $ xSet M $) (hA: $ xSet A $) (hF: $ pNat F $):
+  $ (((lrl_working P L M A Q O Y T F U C h V W s i J n x Z B /\ lrl_recordStep P L M A Q O Y T F U C J E Xo Xa Xb Xc Xd Xv K D) /\ pNat N) /\
+      (((yb_bits u40 Xo /\ (pNat E /\ paLT E u100000000)) /\ ((yb_bits u40 Xa /\ yb_bits u40 Xb) /\ (yb_bits u40 Xc /\ (yb_bits u40 Xd /\ yb_bits u40 Xv)))) /\
+        lrc_field M A blf_reader_put_frame G)) /\ (lrl_recordGoes P L R M A Q O Y T F U h V W s i D n x Z B E G K N b /\ lrl_refuses P L R A Q N b) ->
+    blp_ok P L R bln_write_record M (sxd_from1 (cgr_w A (cgr_w Xo (cgr_w E (cgr_w Xa (cgr_w Xb (cgr_w Xc (cgr_w Xd (cgr_w Xv mz))))))))) b
+      (pAdd (pAdd u100 (pMul u20 E)) N) $;
