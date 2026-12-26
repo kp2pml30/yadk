@@ -1,0 +1,33 @@
+# The ways of `constant` for a record without words, as `small-word` asks for: V is the word, D the place, S the slot and C the count before it
+(define-library (frontend lisp reader proof smallway)
+	(import (owl toplevel)
+		(core file)
+		(only (frontend sx baseline proof blocks) number-text)
+		(only (backend baseline proof common) leads-goal)
+		(only (backend baseline proof ways) way way-go)
+		(prefix (only (frontend lisp reader proof arena) F) frontend/lisp/reader/proof/arena:)
+		(prefix (only (backend baseline proof emit) F) backend/baseline/proof/emit:)
+		(prefix (only (backend amd64-baseline proof regop) F) backend/amd64-baseline/proof/regop:))
+	(export F small-way)
+	(begin
+		(define F (unit "frontend/lisp/reader/proof/smallway"))
+		(import-unit F frontend/lisp/reader/proof/arena:F)
+		(import-unit F backend/baseline/proof/emit:F)
+		(import-unit F backend/amd64-baseline/proof/regop:F)
+		(define most 2000000)
+
+		(def F lrw_ready ((P L M A N class)) wff #"((yb_layout P L /\ blb_has P) /\ pNat N) /\ blm_area M A blc_size_reader")
+		(define small-way
+			(list "lrw_small" "constant"
+				`((in "lrw_ready" "reader") (below C ,most) (below S ,most) (word V) (word E) (base D 64) (apart A 0 "reader_primitives" D 0 64) (apart A "reader_const-frame" "reader_slot-frame" D 0 64)
+					(load A "reader_count" C) (load A "reader_const" (at D 0)) (load A "reader_const-end" E) (load A "reader_slots" S) (load A "reader_const-frame" W)
+					(fact (ltu ,most (lin 1 (1 C))) no ,(string-append "~ paLT " (number-text most) " (pAdd u1 C)"))
+					(fact (ltu E (at D 64)) no "~ paLT E (pAdd D u40)"))
+				'((at A 0) 86 0 0 0 V) '("constant-no-words+31")
+				'(spans (A "reader_count" "reader_made") (A "reader_const" "reader_consts") (A "reader_slots" "reader_blocks") (D 0 64))
+				'((load D 0 86) (load D 8 0) (load D 16 0) (load D 24 0) (load D 32 0) (load D 40 S) (load D 48 0) (load D 56 V)
+					(load A "reader_count" (lin 1 (1 C))) (load A "reader_const" (at D 64)) (load A "reader_slots" (lin 1 (1 S))))
+				(leads-goal '("A" "S"))))
+		(define F (apply way (cons F small-way)))
+		(define F (apply way-go (cons F small-way)))
+))
