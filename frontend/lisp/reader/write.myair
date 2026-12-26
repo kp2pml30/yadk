@@ -1,3 +1,5 @@
+# The reader alone: all of the input is for it
+(block loaded (input n) (jump input-is-there (input n)))
 # The N octets of records at P go to stdout
 (block text-is-read (R p n)
 	(loop write-more ((i 0))
