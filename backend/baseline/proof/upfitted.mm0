@@ -1,0 +1,7 @@
+import "bodies.mm0";
+import "bodied.mm0";
+import "upfits.mm0";
+--| The lowering takes each block of `G`
+def blp_fitBlocks (G: class) (.y .b .k .t: set): wff = $ A. y (y e. G -> E. b E. k E. t (y = pr b (pr k t) /\ (sx_isList sxt_OTy k /\ blp_fitTerm t))) $;
+theorem blp_showsFit (Rr En H R G J: class) (hH: $ xSet H $) (hR: $ xSet R $) (hG: $ xSet G $) (hJ: $ xSet J $):
+  $ blz_shows Rr En (blz_is u1 H R G J) -> blp_fitBlocks G $;

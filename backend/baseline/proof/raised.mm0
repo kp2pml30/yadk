@@ -1,8 +1,11 @@
 import "meant.mm0";
+--| The number `I` of an op of rank 0 that rank 1 has with the same meaning. Addresses in the code are objects there
+def blp_plain (I: class): wff = $ pNat I /\ ~ (I = blc_op_addr \/ (I = blc_op_to_word \/ I = blt_opCode)) $;
 --| The record `R` of rank 1 is the record `S` of rank 0 with the number of the op raised
-def blp_raised (S R: class) (.i .y: set): wff = $ E. i E. y (pNat i /\ (S = pr i y /\ R = pr (pAdd blv_up i) y)) $;
---| Op `F` is the record `R` that only rank 1 has, as in `blv_op`
-def blp_own (G X F R T: class) (.a .b .k .s: set): wff = $
+def blp_raised (S R: class) (.i .y: set): wff = $ E. i E. y (blp_plain i /\ (S = pr i y /\ R = pr (pAdd blv_up i) y)) $;
+--| Op `F` is the record `R` that only rank 1 has, or an address, as in `blv_op`
+def blp_own (P G X F R T: class) (.a .b .k .s: set): wff = $
+  E. b E. s E. k (F = yb_addr b /\ (pr b (pr s k) e. P /\ (R = blv_put (pAdd blv_up u2) mz X b mz mz mz /\ T = yb_code s))) \/ (
   E. a (F = yo_toAny a /\ ((pr a yo_any e. G \/ E. s pr a (yb_code s) e. G) /\
     (R = blv_put (pAdd blv_up (Tb1 (Tb1 u2))) mz X a mz mz mz /\ T = yo_any))) \/
   F = yo_refEmpty /\ (R = blv_put (Tb0 (Tb1 (Tb0 (Tb1 u4)))) mz X mz mz mz mz /\ T = yo_any) \/
@@ -11,6 +14,13 @@ def blp_own (G X F R T: class) (.a .b .k .s: set): wff = $
     E. b (pr b yo_any e. G /\ (F = yo_eq a b /\ (R = blv_put (pAdd blv_up (Tb1 u2)) mz X a b mz mz /\ T = yb_bv u1))) \/
     E. b (pr b (yb_bv u40) e. G /\ (
       F = yo_readSlot a b /\ (R = blv_put (Tb1 (Tb1 (Tb0 (Tb1 u4)))) mz X a b mz mz /\ T = yo_any) \/
-      E. k ((F = yo_readOctets k a b /\ mem_raw_size k) /\ (R = blv_put (Tb1 (Tb0 (Tb1 (Tb1 u4)))) k X a b mz mz /\ T = yb_bv (pMul u8 k))))))) $;
+      E. k ((F = yo_readOctets k a b /\ mem_raw_size k) /\ (R = blv_put (Tb1 (Tb0 (Tb1 (Tb1 u4)))) k X a b mz mz /\ T = yb_bv (pMul u8 k)))))))) $;
 theorem blp_opRaised (P G F R T: class) (x: set) {s: set}:
-  $ blv_op P blv_up G x F R T -> E. s (blp_raised s R /\ blv_op P mz G x F s T) \/ blp_own G x F R T $;
+  $ blv_op P blv_up G x F R T -> E. s (blp_raised s R /\ blv_op P mz G x F s T) \/ blp_own P G x F R T $;
+--| `F` without a value is the record `R` that only rank 1 has, as in `blv_do`
+def blp_ownDo (G F R: class) (.a .b .c .k: set): wff = $
+  E. a E. b E. c ((pr a yo_any e. G /\ pr b (yb_bv u40) e. G) /\ (
+    F = yo_writeSlot a b c /\ (pr c yo_any e. G /\ R = blv_put (Tb0 (Tb0 (Tb1 (Tb1 u4)))) mz mz a b c mz) \/
+    E. k ((F = yo_writeOctets k a b c /\ mem_raw_size k) /\ (pr c (yb_bv (pMul u8 k)) e. G /\ R = blv_put (Tb0 (Tb1 (Tb1 (Tb1 u4)))) k mz a b c mz)))) $;
+theorem blp_doRaised (G F R: class) {s: set}:
+  $ blv_do blv_up G F R -> E. s (blp_raised s R /\ blv_do mz G F s) \/ blp_ownDo G F R $;

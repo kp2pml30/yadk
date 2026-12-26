@@ -1,0 +1,12 @@
+import "upitems.mm0";
+import "upnames.mm0";
+--| What is known of an end `K` of rank 1: the record `f` with `e` words from the octet `p` to `V` is the end `c`
+def blp_closes (O p t V K: class) (.f .e .c .l: set): wff = $ E. f E. e E. c (
+  (blv_record O (blv_at p t) f e V /\ (ble_full O p e /\ blp_item f)) /\ ((sx_isOTerm c /\ yod_term c = K) /\ A. l (l = ble_list O p e -> blz_end f e l c))) $;
+--| The arguments of the end `K` are those of lists of names
+def blp_lists (K: class) (.b .x .y .j .a .c .d .s .r: set): wff = $ A. b A. a (K = yb_jump b a -> E. s (sx_isList sxt_Nat s /\ a = yod_args s)) /\
+  (A. b A. a (K = yb_jumpInd b a -> E. s (sx_isList sxt_Nat s /\ a = yod_args s)) /\
+    A. x A. y A. j A. a A. c A. d (K = yo_new x y j a c d ->
+      E. s E. r ((sx_isList sxt_Nat s /\ sx_isList sxt_Nat r) /\ (a = sxd_from1 (yod_args s) /\ d = yod_args r)))) $;
+theorem blp_endMeant (O P G D K V: class) (p t: set):
+  $ ((ble_agrees G D /\ blp_names G) /\ blp_lists K) /\ blv_end O P (blv_at p t) blv_up G K V -> blp_closes O p t V K $;

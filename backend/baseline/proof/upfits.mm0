@@ -1,0 +1,15 @@
+import "made.mm0";
+import "terms.mm0";
+import "../../object/proof/eqs.mm0";
+import "../../object/proof/newfits.mm0";
+import "../../../bootstrap/sx-compiler/decode/nat/lsum.mm0";
+--| `G` is an op that the lowering takes in a let, or in a do; `T` is a term that it takes
+def blp_fitLet (G: class): wff = $ sx_isOOp G /\ ol_fits_let G = sx_True $;
+def blp_fitDo (G: class): wff = $ sx_isOOp G /\ ol_fits_do G = sx_True $;
+theorem blp_letFits (F X G: class): $ blz_let F X G -> (sx_isNat X /\ ~ natv X = mz) /\ blp_fitLet G $;
+theorem blp_doFits (F G: class): $ blz_do F G -> blp_fitDo G $;
+def blp_fitTerm (T: class): wff = $ sx_isOTerm T /\ ol_fits T = sx_True $;
+theorem blp_fitTermLet (X P K: class): $ ((sx_isNat X /\ ~ natv X = mz) /\ blp_fitLet P) /\ blp_fitTerm K -> blp_fitTerm (sx_oLet X P K) $;
+theorem blp_fitTermDo (P K: class): $ blp_fitDo P /\ blp_fitTerm K -> blp_fitTerm (sx_oDo P K) $;
+theorem blp_fitTermBranch (X U V: class): $ sx_isNat X /\ (blp_fitTerm U /\ blp_fitTerm V) -> blp_fitTerm (sx_oBranch X U V) $;
+theorem blp_endFits (F E X G: class): $ blz_end F E X G -> blp_fitTerm G $;

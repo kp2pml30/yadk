@@ -1,0 +1,10 @@
+import "../../object/proof/heads.mm0";
+import "upfitted.mm0";
+--| `X` has 1 block for each number below `N`, and no others
+def blp_counts (X N: class) (.i .x .y: set): wff = $ (A. i A. x (pr i x e. X -> pNat i /\ paLT i N) /\ A. i (paLT i N -> E. x pr i x e. X)) /\
+  A. i A. x A. y (pr i x e. X /\ pr i y e. X -> x = y) $;
+--| The blocks `X` are those of a list that the lowering in SX takes, the text of `blt_fitsObjects`
+def blp_takes (X: class) (.b .p .i .x .h: set): wff = $ E. b ((sx_isList sxt_OBlock b /\ E. p ol_program b = sx_Some p) /\
+  A. i A. x (pr i x e. X <-> E. h (pr i h e. sxd_elems b /\ x = pr (sx_arg1 h) (sx_arg2 h)))) $;
+theorem blp_programTakes (X N: class) (t: set):
+  $ ((blp_counts X N /\ blp_fitBlocks X) /\ (pNat N /\ paLT (ms N) word_mod64)) /\ pr mz (pr sx_Nil t) e. X -> blp_takes X $;
