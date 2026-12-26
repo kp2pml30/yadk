@@ -1,0 +1,25 @@
+# Contracts of `add-any` without the names that their proofs bind, as a theorem has at most 55 and a caller had to have those of all that it calls
+#
+# (few-names F NAME CONTRACT CLASSES ARGS TEXT RESULTS PRE) is CONTRACT as the theorem NAME that binds none, and (few NAME CONTRACT) the list for `via-any`
+(define-library (backend baseline proof fewnames)
+	(import (owl toplevel)
+		(core file)
+		(backend object proof tac)
+		(only (backend baseline proof walk) add-theorem)
+		(only (backend baseline proof links) pool)
+		(only (backend baseline proof labelled) fetch-any move-any)
+		(only (backend baseline proof anychains) any-binders any-text)
+		(prefix (only (backend baseline proof labelled) F) backend/baseline/proof/labelled:))
+	(export F few-names few fetch-few move-few)
+	(begin
+		(define F (unit "backend/baseline/proof/fewnames"))
+		(import-unit F backend/baseline/proof/labelled:F)
+		(define (few name contract) (append (list name) (append (take (cdr contract) 3) '(0))))
+		(define (few-names F name contract classes args text results pre)
+			(add-theorem F name (filter (λ (b) (not (eq? (car b) 'bound))) (any-binders classes 0)) (any-text (list-ref contract 1) args (list-ref contract 2) text (list-ref contract 3) results pre)
+				`(!! ,(car contract) ,@(take pool (list-ref contract 4)) hM hA hB hC hO hG hV hK)))
+		(define fetch-few (few 'blr_fetchFew fetch-any))
+		(define F (few-names F 'blr_fetchFew fetch-any '(Y Tr) '("A" "(natv Y)" "(natv Tr)") "(bl_load U Y Tr X)" '("A" "(natv (bl_reg U Y Tr))") #"blr_named U Y /\ abl_num Tr"))
+		(define move-few (few 'blr_moveFew move-any))
+		(define F (few-names F 'blr_moveFew move-any '(Y Rg) '("A" "(natv Rg)" "(natv Y)") "(bl_mov U Rg Y X)" '("A") #"blr_named U Y /\ abl_num Rg"))
+))
