@@ -1,0 +1,146 @@
+# The stack of the second loop as a list of records
+(define-library (frontend lisp reader proof stack)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(frontend sx text terms)
+		(only (frontend sx source tac) tset)
+		(only (frontend lisp source machine) flat)
+		(only (frontend lisp push intro) close-0 close-1)
+		(only (frontend lisp push ops) use-all)
+		(only (frontend lisp reader proof rounds) ruled with-class in-class)
+		(prefix (only (frontend lisp reader proof pending) F) frontend/lisp/reader/proof/pending:)
+		(prefix (only (frontend lisp reader proof leaves) F) frontend/lisp/reader/proof/leaves:)
+		(prefix (only (frontend lisp reader proof binds) F) frontend/lisp/reader/proof/binds:)
+		(prefix (only (frontend sx source forms) F) frontend/sx/source/forms:)
+		(prefix (only (backend baseline proof links) F) backend/baseline/proof/links:))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/reader/proof/stack"))
+		(import-unit F frontend/lisp/reader/proof/pending:F)
+		(import-unit F frontend/lisp/reader/proof/leaves:F)
+		(import-unit F frontend/lisp/reader/proof/binds:F)
+		(import-unit F backend/baseline/proof/links:F)
+		(import-unit F frontend/sx/source/forms:F)
+		(def F lrl_todo ((W N G K F X Y class)) class "pr W (pr N (pr G (pr K (pr F (pr X Y)))))")
+		(def F lrl_holds ((M P R class) (dummy w n g k f x y set)) wff
+			(flat #"E. w E. n E. g E. k E. f E. x E. y (R = lrl_todo w n g k f x y /\
+				(((blv_word M P mz w /\ blv_word M P u1 n) /\ (blv_word M P u2 g /\ blv_word M P (Tb1 u1) k)) /\
+					(blv_word M P u4 f /\ (blv_word M P (Tb1 u2) x /\ blv_word M P (Tb0 (Tb1 u1)) y))))"))
+		(define rows
+			(flat #"(pNat B /\ y = pr B mz) \/ E. p E. s E. r ((pr p s e. i /\ (pNat p /\ lrl_holds M p r)) /\ y = pr (pAdd p u40) (pr r s))"))
+		(def F lrl_stackRule ((M B class) (dummy i y p s r set)) class (str "relationClass i y (" rows ")"))
+		(def F local lrlStackEdge ((M B class) (i y set) (dummy p s r set)) wff rows)
+		(def F lrl_stack ((M B P S class)) wff "sx_ind (lrl_stackRule M B) (pr P S)")
+		(theorem F lrlTodoC ((M P R Q T class)) #"P = Q /\ R = T -> (lrl_holds M P R <-> lrl_holds M Q T)" (proof (by congr)))
+		(define opaque '(lrl_holds))
+		(define decided '(:steps (by decide lrl_holds (same lrlTodoC))))
+		(define F (ruled F "lrlStack" '((M B class)) "lrlStackEdge" "lrl_stackRule" opaque '(lrlTodoC) 'd1 'd2 'd3))
+
+		# -- The 2 rows
+		(theorem F lrlStackNoneStep ((M class) (b y i set)) #"pNat b /\ y = pr b mz -> lrlStackEdge M b i y" decided)
+		(theorem F lrlStackNone ((M class) (b set)) "pNat b -> lrl_stack M b b mz" (close-0 'lrlStackAt 'lrlStackNoneStep '(b . 0)))
+		(theorem F lrlStackNoneC ((M B D class)) "B = D -> (lrl_stack M B B mz <-> lrl_stack M D D mz)" (proof (by congr)))
+		(theorem F pub lrl_stackNone ((M B class)) "pNat B -> lrl_stack M B B mz"
+			'(!! opsUse b1 blr_natSet (mpbid (Lsyl lrlStackNoneC anr) (Lsyl lrlStackNone (mpbird (Lsyl bNatCong anr) anl)))))
+		(define pushed #"((pNat p /\ lrl_holds M p r) /\ q = pAdd p u40)")
+		(theorem F lrlStackPushStep ((M B class) (p r s q x z y i set))
+			(str "((((" pushed #" /\ x = pr p s) /\ z = pr p s) /\ y = pr q (pr r s)) /\ x es. i) /\ z es. i -> lrlStackEdge M B i y") decided)
+		(theorem F pub lrl_stackPush ((M B class) (p r s q set)) (str pushed #" /\ lrl_stack M B p s -> lrl_stack M B q (pr r s)")
+			(close-1 'lrlStackAt 'lrlStackPushStep '(q r . s) 'anl 'anr))
+
+		# -- The way back
+		(theorem F lrlRuleAtC ((R X Y class)) "X = Y -> (sx_ind R X <-> sx_ind R Y)" (proof (by congr)))
+		(theorem F lrlMemberC ((X Y J class)) "X = Y -> (X e. J <-> Y e. J)" (proof (by congr)))
+		(def F local lrlDerivedAll ((R class) (j set) (dummy z set)) wff "A. z (z es. j -> sx_ind R z)")
+		(theorem F lrlDerivedC ((R class) (z w j set)) "z = w -> ((z es. j -> sx_ind R z) <-> (w es. j -> sx_ind R w))" '(imeqd (Lsyl elemEq (bi1i mSetEq)) lrlRuleAtC))
+		(theorem F lrlDerivedOne ((R class) (w j set)) "lrlDerivedAll R j -> w es. j -> sx_ind R w" (use-all '(z1) '(w) 'lrlDerivedC))
+		(theorem F lrlDerived ((R class) (p s j set) (bound z set)) #"A. z (z es. j -> sx_ind R z) /\ pr p s e. j -> sx_ind R (pr p s)"
+			`(!! opsUse w (La1i (xSetP xSetS xSetS)) (mpbid (Lsyl lrlRuleAtC anr) (Lmpd
+				(Lsyl (bi1i mMember) (Lsyl sx_elAt (mpbird (Lsyl lrlMemberC anr) ,(down 'anr)))) (Lsyl lrlDerivedOne ,(down 'anl))))))
+		(def F local lrlStackBack ((M B P S class) (dummy q r s set)) wff
+			(flat #"(pNat B /\ (P = B /\ S = mz)) \/
+				E. q E. r E. s ((P = pAdd q u40 /\ S = pr r s) /\ ((pNat q /\ lrl_holds M q r) /\ lrl_stack M B q s))"))
+		(theorem F lrlBaseIs ((B class) (p s set)) #"pNat B /\ pr p s = pr B mz -> p = B /\ s = mz"
+			`(!! opsUse b1 (Lsyl blr_natSet anl)
+				,(let ((is `(xInjD xSetS xSetS xSetS ,(num-set 0) ,(tr (snd 'anl) `(sylc xPairEq ,(sym 'anr) ,refl)))))
+					`(iand ,(tr (fst is) 'anr) ,(snd is)))))
+		(theorem F lrlBackNone ((M B P S class)) #"pNat B /\ (P = B /\ S = mz) -> lrlStackBack M B P S" '(:steps (by decide lrl_stack lrl_holds)))
+		(theorem F lrlStackOut ((M B class) (p s set)) "lrl_stack M B p s -> lrlStackBack M B p s"
+			`(!! srdInv y j z lrlStackMono
+				,(open `(Lsyl (bi1i lrlStackAt) ,(snd 'anl))
+					(list '() `(Lsyl lrlBackNone (iand ,(fst 'anr) (Lsyl lrlBaseIs (iand ,(fst 'anr) ,(tr (sym (down 'anr)) (snd 'anr)))))))
+					(list '(q1 s1 r1) (let ((is `(xInjD xSetS xSetS blm_addSet (xSetP xSetS xSetS) ,(tr (sym (down 'anr)) (snd 'anr)))))
+						`(orrd ,(ex '(q1 r1 s1) `(iand (iand ,(fst is) ,(snd is)) (iand ,(snd (fst 'anr))
+							(Lsyl (!! lrlDerived z) (iand ,(down (fst 'anl)) ,(fst (fst 'anr)))))))))))))
+		(theorem F lrlStackHoldsC ((M R Q class) (q set)) "R = Q -> (lrl_holds M q R <-> lrl_holds M q Q)" (proof (by congr)))
+		(theorem F lrlStackRestC ((M B S T class) (q set)) "S = T -> (lrl_stack M B q S <-> lrl_stack M B q T)" (proof (by congr)))
+		(def F local lrlPopped ((M B P R S class) (dummy q set)) wff #"E. q (P = pAdd q u40 /\ ((pNat q /\ lrl_holds M q R) /\ lrl_stack M B q S))")
+		(theorem F lrlStackPopped ((M B class) (p r s set)) "lrl_stack M B p (pr r s) -> lrlPopped M B p r s"
+			`(!! opsUse s2 (La1i (xSetP xSetS xSetS)) ,(open `(Lsyl lrlStackOut (mpbird (Lsyl lrlStackRestC anr) anl))
+				(list '() `(sylc absurd (La1i (xPairNe xSetS)) ,(tr (sym (down 'anr)) (snd (snd 'anr)))))
+				(list '(q1 r1 s1) (let ((is `(xInjD xSetS xSetS xSetS xSetS ,(tr (sym (down 'anr)) (snd (fst 'anr))))))
+					(ex '(q1) `(iand ,(fst (fst 'anr)) (iand (iand ,(fst (fst (snd 'anr))) (mpbird (Lsyl lrlStackHoldsC ,(fst is)) ,(snd (fst (snd 'anr)))))
+						(mpbird (Lsyl lrlStackRestC ,(snd is)) ,(snd (snd 'anr)))))))))))
+		(theorem F pub lrl_stackPop ((M B class) (p r s set) (bound q set))
+			#"lrl_stack M B p (pr r s) -> E. q (p = pAdd q u40 /\ ((pNat q /\ lrl_holds M q r) /\ lrl_stack M B q s))" 'lrlStackPopped)
+		(theorem F pub lrl_stackEmpty ((M B class) (p set)) "lrl_stack M B p mz -> p = B"
+			`(!! opsUse s2 (La1i ,(num-set 0)) ,(open `(Lsyl lrlStackOut (mpbird (Lsyl lrlStackRestC anr) anl))
+				(list '() (fst (snd 'anr)))
+				(list '(q1 r1 s1) `(sylc absurd (La1i (xPairNe xSetS)) ,(tr (sym (snd (fst 'anr))) (down 'anr)))))))
+
+		# -- What lies apart from a change stays
+		(define change #"(blm_same D M N /\ blm_far D (blm_span B E))")
+		(define ends #"((pNat B /\ pNat E) /\ (pNat p /\ (~ paLT p B /\ ~ paLT E (pAdd p u40))))")
+		(theorem F lrlFarWord ((D M N B E J class) (p v set) (hj "pNat J") (hl "paLT J u8")) (str change #" /\ " ends " -> blv_word M p J v -> blv_word N p J v")
+			(let* ((b (fst (fst 'anr))) (e (snd (fst 'anr))) (p (fst (snd 'anr))) (at `(sylc pAddNat ,p (La1i (ax_mp hj (ax_mp ,(nat 8) pMulNat))))) (j '(La1i hj)))
+				`(Lsyl (blm_sameLoad blm_addSet xSetS) (iand ,(fst 'anl) (iand ,at (Lsyl blm_farClear (iand ,(snd 'anl) (iand ,at
+					(Lsyl blm_underEnds (iand (iand (iand ,at (sylc pAddNat ,at (La1i ,(nat 8)))) (iand ,b ,e))
+						(iand (Lsyl lrlWordStarts (iand (iand (iand ,b ,p) ,j) ,(fst (snd (snd 'anr)))))
+							(Lsyl lrlWordEnds (iand (iand (iand ,e ,p) ,j) (iand ,(snd (snd (snd 'anr))) (La1i hl)))))))))))))))
+		(theorem F lrlFarHolds ((D M N B E class) (p r set)) (str "(" change #" /\ " ends #") /\ lrl_holds M p r -> lrl_holds N p r")
+			(open 'anr (list '(w n g k f x y) (let ((keep (λ (j p) `(Lmpd ,p (Lsyl (lrlFarWord ,(nat j) ,(lt j 8)) ,(down 'anl))))) (ws (snd 'anr)))
+				(ex '(w n g k f x y) `(iand ,(fst 'anr) (iand
+					(iand (iand ,(keep 0 (fst (fst (fst ws)))) ,(keep 1 (snd (fst (fst ws))))) (iand ,(keep 2 (fst (snd (fst ws)))) ,(keep 3 (snd (snd (fst ws))))))
+					(iand ,(keep 4 (fst (snd ws))) (iand ,(keep 5 (fst (snd (snd ws)))) ,(keep 6 (snd (snd (snd ws)))))))))))))
+		(theorem F lrlAboveMore ((P B Q class)) #"((pNat P /\ pNat B) /\ ~ paLT P B) /\ Q = pAdd P u40 -> ~ paLT Q B" (proof (by lia :cert ((1 1) (0 -1)))))
+		(theorem F lrlAboveLess ((P E Q class)) #"((pNat P /\ pNat E) /\ Q = pAdd P u40) /\ ~ paLT E Q -> ~ paLT E P" (proof (by lia :cert ((0 -1) (1 1)))))
+		(theorem F lrlAboveSelf ((P class)) "pNat P -> ~ paLT P P" (proof (by lia)))
+		(theorem F lrlAboveC ((E Q R class)) "Q = R -> (~ paLT E Q <-> ~ paLT E R)" (proof (by congr)))
+		(theorem F lrlAboveSame ((E Q R class)) #"Q = R /\ ~ paLT E Q -> ~ paLT E R" '(mpbid (Lsyl lrlAboveC anl) anr))
+		(theorem F lrlAboveNat ((P Q class)) #"pNat P /\ Q = pAdd P u40 -> pNat Q" `(mpbird (Lsyl bNatCong anr) (sylc pAddNat anl (La1i ,(nat 64)))))
+		(def F local lrlFarUpTo ((D M N B E P class)) wff (str change #" /\ (pNat E /\ ~ paLT E P)"))
+		(def F local lrlFarStack ((D M N B E P S class)) wff #"((pNat B /\ pNat P) /\ ~ paLT P B) /\ (lrlFarUpTo D M N B E P -> lrl_stack N B P S)")
+		(theorem F lrlFarStackC ((D M N B E P S Q T class)) #"P = Q /\ S = T -> (lrlFarStack D M N B E P S <-> lrlFarStack D M N B E Q T)" (proof (by congr)))
+		(theorem F lrlFarNone ((D M N B E class)) "pNat B -> lrlFarStack D M N B E B mz"
+			'(iand (iand (iand Lid Lid) (Lsyl lrlAboveSelf Lid)) (exp (Lsyl lrl_stackNone anl))))
+		(theorem F lrlFarPush ((D M N B E class) (p r s q set))
+			(str pushed #" /\ lrlFarStack D M N B E p s -> lrlFarStack D M N B E q (pr r s)")
+			(let* ((np (fst (fst 'anl))) (is (snd 'anl)) (nb (fst (fst (fst 'anr)))) (above (snd (fst 'anr))) (in (λ (p) (down p)))
+					(ne (fst (snd 'anr))) (less `(Lsyl lrlAboveLess (iand (iand (iand ,(in np) ,ne) ,(in is)) ,(snd (snd 'anr))))))
+				`(iand (iand (iand ,nb (Lsyl lrlAboveNat (iand ,np ,is))) (Lsyl lrlAboveMore (iand (iand (iand ,np ,nb) ,above) ,is)))
+					(exp (Lsyl lrl_stackPush (iand
+						(iand (iand ,(in np) (Lsyl lrlFarHolds (iand (iand ,(fst 'anr) (iand (iand ,(in nb) ,ne)
+							(iand ,(in np) (iand ,(in above) (Lsyl lrlAboveSame (iand ,(in is) ,(snd (snd 'anr)))))))) ,(in (snd (fst 'anl)))))) ,(in is))
+						(Lmpd (iand ,(fst 'anr) (iand ,ne ,less)) ,(in (snd 'anr)))))))))
+		(define groups '((D M N B E class)))
+		(define tuple (λ (vs) (str "pr " (car vs) " " (cadr vs))))
+		(define claim (λ (vs) (str "lrlFarStack D M N B E " (car vs) " " (cadr vs))))
+		(define F (with-class F "lrlFars" groups '(p s) tuple '(p . s) claim))
+		(theorem F lrlFarsKept ((D M N B E class) (i p s set) (bound z set))
+			#"A. z (z es. i -> z ec. lrlFarsAll D M N B E) /\ pr p s e. i -> pr p s e. lrlFarsAll D M N B E" '(:steps (by decide lrlFarsAll)))
+		(theorem F lrlFarsStep ((D M N B E class) (i y p s set) (bound z set))
+			#"(A. z (z es. i -> z ec. lrlFarsAll D M N B E) /\ lrlStackEdge M B i y) /\ y = pr p s -> lrlFarStack D M N B E p s"
+			(open (snd 'anl)
+				(list '() `(mpbird (Lsyl lrlFarStackC (Lsyl lrlBaseIs (iand ,(fst 'anr) ,(tr (sym (snd 'anl)) (snd 'anr))))) (Lsyl lrlFarNone ,(fst 'anr))))
+				(list '(p1 s1 r1) `(!! opsUse q (La1i blm_addSet)
+					,(let ((is `(xInjD xSetS xSetS blm_addSet (xSetP xSetS xSetS) ,(tr (sym (down (snd 'anl))) (down (snd 'anr))))))
+						`(mpbird (Lsyl lrlFarStackC (iand ,(tr (fst is) (sym 'anr)) ,(snd is)))
+							(Lsyl lrlFarPush (iand (iand ,(down (snd (fst 'anr))) anr)
+								(Lsyl lrlFarsUse (Lsyl (!! lrlFarsKept z) (iand ,(down (fst (fst 'anl))) ,(down (fst (fst 'anr))))))))))))))
+		(define F (in-class F "lrlFars" groups '(p s) tuple claim "lrl_stackRule M B" 'lrlStackAt))
+		(theorem F lrlFarSome ((M B class) (p s set)) "lrl_stack M B p s -> lrlFarStack mz M M B mz p s" 'lrlFarsEach)
+		(theorem F pub lrl_stackFrom ((M B class) (p s set)) #"lrl_stack M B p s -> (pNat B /\ pNat p) /\ ~ paLT p B" '(Lsyl anl lrlFarSome))
+		(theorem F pub lrl_stackKept ((X M N B class) (p s set)) #"(blm_same X M N /\ blm_far X (blm_span B p)) /\ lrl_stack M B p s -> lrl_stack N B p s"
+			`(Lmpd (iand anl (iand ,(snd (fst '(Lsyl lrl_stackFrom anr))) (Lsyl lrlAboveSelf ,(snd (fst '(Lsyl lrl_stackFrom anr)))))) (Lsyl anr (Lsyl lrlFarsEach anr))))
+))
