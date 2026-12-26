@@ -64,6 +64,9 @@
 		(define lists "(blm_span (pAdd A blf_numbers) (pAdd A blf_places))")
 		(define (stored-text items)
 			(conj (foldr append '() (zip (λ (i xs) (map (λ (w) (str "mem_raw_loadRel m " (place-text (+ (* item i) (car w))) " u8 " (cadr w))) (loads-of xs))) (iota 0 1 (length items)) items))))
+		# an item from `op-fill` on gets words of the item at work and needs more room. A unit with such items or with words in `args` imports `laters`
+		(define most-kept (- most (* 3 item)))
+		(theorem F blr_keptRoom ((A K class)) (str #"(pNat A /\ pNat K) /\ ~ paLT " (number-text most-kept) " K -> ~ paLT " (numeral-field "blocks") " (pAdd " slot " blr_partRoom)") (proof (by lia :cert ((0 1)))))
 		# NAME: the words of ITEMS in m make them of what was to come. VARS are the names in the items, with those of their words
 		(define (pushed-chain F name items vars)
 			(define count (length items))
@@ -71,8 +74,12 @@
 			(define (before i) (fold + 0 (take counts i)))
 			(define all (before count))
 			(define with-words (filter (λ (i) (listed? (list-ref items i))) (iota 0 1 count)))
+			(define (later? xs) (>= (op-of xs) (offset "blc_op-fill")))
+			(define (in-args? xs) (equal? (list-ref xs 8) (list 'at 'A (field "args"))))
 			(define (list-words xs)
-				(str "blt_words m " lists " mz mz " (joined (map (λ (k) (car (value (list-ref xs k)))) '(8 9 7))) " " (symbol->string (words-of xs))))
+				(str "blt_words m "
+					(cond ((later? xs) "(blr_apart A (pAdd A blf_stack) S) (pAdd A blf_current) mz ") ((in-args? xs) "(blr_apart A (pAdd A blf_stack) S) mz mz ") (else (str lists " mz mz ")))
+					(joined (map (λ (k) (car (value (list-ref xs k)))) '(8 9 7))) " " (symbol->string (words-of xs))))
 			(define nat-a '(Lsyl bls_natA anll))
 			(define ordered (on 'anl 'anl))
 			(define (index-of same? xs) (if (same? (car xs)) 0 (+ 1 (index-of same? (cdr xs)))))
@@ -87,11 +94,15 @@
 			(define (room a) (if (= a 0) `(Lsyl blr_firstRoom (iand (iand ,nat-a ,(n deepest)) (La1i ,(le deepest deepest)))) `(Lsyl blr_slotRoom ,(inner a))))
 			(define (step i xs grown made)
 				(let* ((a (* item i)) (fs (map cdr (item-values xs))) (rest (apply pS (cdr fs))) (at (λ (f) (word i (offset (str "blf_work_" f)))))
-						(place `(Lsyl (blr_highPlace blm_addSet ,(car fs) ,rest) (iand (La1i (iani ,(bkM-lt (op-of xs) (offset "blc_op-program")) ,(bkM-lt (op-of xs) (offset "blc_op-fill")))) ,(room a))))
+						(place
+							(if (later? xs)
+								`(Lsyl (!! blr_partPlace j k blm_addSet ,(car fs) ,rest) (iand (iand ,(pth (fits a) 'anl 'anl) ,(at-field ordered "blocks"))
+									(iand (La1i ,(le (offset "blc_op-fill") (op-of xs))) (Lsyl blr_keptRoom (iand (iand ,nat-a ,(n a)) (La1i ,(le a most-kept)))))))
+								`(Lsyl (blr_highPlace blm_addSet ,(car fs) ,rest) (iand (La1i (iani ,(bkM-lt (op-of xs) (offset "blc_op-program")) ,(bkM-lt (op-of xs) (offset "blc_op-fill")))) ,(room a)))))
 						(puts (foldr (λ (at r) (if r `(iand ,(word i at) ,r) (word i at))) #false '(0 8 16 24 32 40 48 56)))
 						(next
 							(if (listed? xs)
-								`(Lsyl (!! blr_growsHigh g l s blm_addSet ,@fs ,made ,@(map (λ (k) (cdr (value (list-ref xs k)))) '(7 8 9))) (iand
+								`(Lsyl (!! ,(if (or (later? xs) (in-args? xs)) 'blr_growsWork 'blr_growsHigh) g l s blm_addSet ,@fs ,made ,@(map (λ (k) (cdr (value (list-ref xs k)))) '(7 8 9))) (iand
 									(iand (iand (iand ,ordered ,(fits a)) (iand ,grown ,place))
 										(iand (iand ,(part (index-of (λ (j) (= i j)) with-words) (length with-words) (on 'anl 'anr)) (La1i ,(bkM-lt (list-ref xs 9) names))) (La1i ,(hyp-of (words-of xs)))))
 									(iand ,puts (iand (iand ,(at "front") ,(at "list")) ,(at "shift")))))
@@ -232,15 +243,15 @@
 		(theorem F blr_laterMadeC ((A Y M N class) (m n set)) (str #"m = M /\ n = N -> ((" (later-of "m" "n") ") <-> (" (later-of "M" "N") "))") (proof (by congr)))
 		(theorem F blr_lispLaterOf ((A Y M N class) (bound m n u v set) (hM "xSet M") (hN "xSet N")) (later-of "M" "N")
 			(named `(ax_mp tru ,(wits '((m hM) (n hN)) `(mpbid (Lsyl blr_laterMadeC (iand ,(at 2 1) ,(at 2 2))) (La1i (!! blr_laterMade u v)))))))
-		(define (last-of name known nth set-j nat-j not-less)
-			(λ (F) (add-theorem F name `((A B C O S W M N Nn X Tn Y class) (bound m n u v i j k w x set) (hM "xSet M") (hN "xSet N") (hNn "xSet Nn"))
+		(define (last-of name types known nth set-j nat-j not-less)
+			(λ (F) (add-theorem F name `((A B C O S W M N Nn X ,@types Y class) (bound m n u v i j k w x set) (hM "xSet M") (hN "xSet N") (hNn "xSet Nn"))
 				(str #"(xSet Y /\ blr_firm M N A) /\ (" known ") -> pr Y (pr M N) e. (blr_lispLater A)")
 				(let* ((lift (λ (p) `(Lsyl ,p (Lsyl anl anr)))) (nat-i (lift nat-n)))
 					(named `(Lmpd (iand anlr (iand
 						(Lsyl (!! blr_widensOf i j hNn ,set-j) (iand (iand ,(lift (fst book)) ,nth) (iand (iand ,nat-i ,(nat-j nat-i)) ,(not-less nat-i))))
 						(Lsyl (!! blr_typesLast i k w x) (Lsyl anl anr))))
 						(Lsyl (!! blr_lispLaterOf m n u v hM hN) anll)))))))
-		(define F ((last-of 'blr_lispLast after (on 'anr 'anr 'anl) 'blm_addSet (λ (p) `(Lsyl blr_oneNat ,p)) (λ (p) `(Lsyl blr_notLess ,p))) F))
+		(define F ((last-of 'blr_lispLast '(Tn) after (on 'anr 'anr 'anl) 'blm_addSet (λ (p) `(Lsyl blr_oneNat ,p)) (λ (p) `(Lsyl blr_notLess ,p))) F))
 		# and a row without a new name
-		(define F ((last-of 'blr_stillLast (str "(" before #") /\ mem_raw_loadRel N (pAdd A blf_wide) u8 Nn") (on 'anr 'anr) 'hNn (λ (p) p) (λ (p) `(Lsyl ordIrrefl ,p))) F))
+		(define F ((last-of 'blr_stillLast '() (str "(" before #") /\ mem_raw_loadRel N (pAdd A blf_wide) u8 Nn") (on 'anr 'anr) 'hNn (λ (p) p) (λ (p) `(Lsyl ordIrrefl ,p))) F))
 	))
