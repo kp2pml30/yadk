@@ -1,0 +1,108 @@
+# `row-body`: the block of a lambda starts with the 2 names that it gets, and the 1st one is known by its name of rank 1 too
+(define-library (backend baseline proof body-row)
+	(import (owl toplevel)
+		(core file)
+		(only (core mm1) with-dummies)
+		(only (model amd64 mem sem) bkM-nat bkM-lt)
+		(only (frontend sx baseline proof blocks) number-text)
+		(backend object proof tac)
+		(only (backend baseline proof walk) le add-theorem)
+		(only (backend baseline proof common) field offset ok-goal)
+		(only (backend baseline proof ways) way needs way-steps)
+		(only (backend baseline proof headways) item current at-work size-of words-of)
+		(only (backend baseline proof objects) add-public)
+		(only (backend baseline proof splits) made-text pushed-chain)
+		(only (backend baseline proof anys) deepest)
+		(prefix (only (backend baseline proof anys) F) backend/baseline/proof/anys:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/body-row"))
+		(import-unit F backend/baseline/proof/anys:F)
+		(define str string-append)
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define (n k) `(La1i ,(bkM-nat k)))
+		(define any-type (offset "blc_any-type"))
+		(define order "bls_order A B C O S")
+		(define stack "(pAdd A blf_stack)")
+		(define op (offset "blc_op-body"))
+		(define (sym-of v) (string->symbol (str "h" (symbol->string v))))
+		(define (sets-of vs) (map (λ (v) (list (sym-of v) (str "xSet " (symbol->string v)))) vs))
+
+		# --The way, from the types of the 2 names in front of all others
+		(define (items words) (list '("any-to-any" 0 4 1 0 0 0) (list "any-block" 0 0 'Bv 0 0 0 3 (list 'at 'A (field "types")) 0 words)))
+		(define octets (size-of (items 'Ws)))
+		(define (type-at k) (list 'load 'A (+ (field "types") (* 8 k)) any-type))
+		(define body-way
+			(list "blr_body_way" "row-body"
+				(list '(grouped) at-work (list 'load 'A (current "b") 'Bv) (type-at 0) (type-at 1) '(load A "block-count" Bc) '(load A "top" (at Pv 0))
+					(list 'base 'Pv octets) (list 'apart 'A 0 "stack" 'Pv 0 octets) (list 'apart 'A "blocks" "places" 'Pv 0 octets))
+				'((at A 0)) '() (list 'spans '(A "top" "stack") (list 'Pv 0 octets) '(A "wide" "opens") '(A "types" "places"))
+				(append (list (list 'load 'A "top" (list 'at 'Pv octets)) '(load A "wide" 2) '(load A "block-count" Bc) (type-at 0) (type-at 1) (type-at 2) (type-at 3))
+					(foldr append '() (zip (λ (i xs) (map (λ (w) (list 'load 'Pv (+ (* item i) (car w)) (cdr w))) (words-of xs))) (iota 0 1 2) (items 'Ws))))
+				(ok-goal "next" '("A"))))
+		(define F (apply way (cons F body-way)))
+		(define F (pushed-chain F 'blr_bodyPushed (items 'Ws) '(Bv Ws)))
+
+		# --The whole row
+		(define oc (number-text octets))
+		(define steps (number-text (apply way-steps body-way)))
+		(define total (str "(pAdd " steps " N)"))
+		(define to-come (made-text (items (string->symbol "(blr_anyTypes (Tb1 u1))"))))
+		(define news "(pr u2 (blr_anyTypes (ms (ms u2))))")
+		(define goes (str "blr_namesOn Lo M A Un " to-come " u2 (blr_anyTypes (ms (ms u2))) Bc"))
+		(define before-any #"(pr mz blc_any_type e. Xt /\ pr u1 blc_any_type e. Xt)")
+		(define (load f v) (str "mem_raw_loadRel M (pAdd A " (number-text (current f)) ") u8 " v))
+		(define loads
+			(str "(mem_raw_loadRel M (pAdd A " (number-text (field "item")) ") u8 (pAdd A " (number-text (field "current")) #") /\ (" (load "a" "An") #" /\ (" (load "b" "Bv") #" /\ (" (load "c" "Cv") #" /\ " (load "v" "Vv") "))))"))
+		(define ending (str "blr_freshEnding P L R N M A S Zs Lo Un Is " to-come " " oc " Nn Xt u2 b"))
+		(define way-in
+			(str "(mem_raw_loadRel M (pAdd A blf_top) u8 " stack #" /\ (blr_fitsIn A " stack " " oc #" /\ (blm_area M " stack " " oc #" /\ blm_apart (pAdd A mz) (pAdd A blf_stack) (pAdd " stack " mz) (pAdd " stack " " oc "))))"))
+		(define given (str #"(((blm_ready P L M A N /\ " order #") /\ " loads #") /\ ((" before-any #" /\ (blr_lispBook M A Nn Xt /\ " goes #")) /\ (" way-in #" /\ " ending ")))"))
+		(define row-sets (sets-of '(M A Is Xt Nn Bv Bc)))
+		(define row-bound '(m g l s j k w x z q))
+		(theorem F blr_fourNames () "T. -> u4 = ms (ms u2)" (proof (by lia)))
+		(define (after-facts i p) (fold (λ (p _) (snd p)) p (iota 0 1 i)))
+		(define F (add-theorem F 'blr_bodyRow `((P L R N M A B C O S Zs Lo Un Is Nn An Bv Cv Vv Xt Bc class) (b set) (bound ,@row-bound set) ,@row-sets)
+			(str given " -> blp_ok P L R bln_row_body M (sxd_from1 (cgr_w A mz)) b " total)
+			(let* ((up (λ (p) `(Lsyl ,p anl))) (ready (on 'anl 'anl 'anl)) (ordered (on 'anl 'anl 'anr)) (item-p (on 'anl 'anr)) (book (on 'anr 'anl 'anr 'anl)) (goes (on 'anr 'anl 'anr 'anr)) (way-p (on 'anr 'anr 'anl))
+					(low (pth ready 'anr 'anl 'anr)) (got (λ (i) (fst (after-facts i 'anr)))) (types (λ (k) (foldr (λ (i r) (if r `(iand ,(got (+ 4 i)) ,r) (got (+ 4 i)))) #false (iota 0 1 k))))
+					(first `(Lsyl (!! blr_firstTypes j w k z) (iand (iand (Lsyl bls_natA ,ordered) ,book) ,(on 'anr 'anl 'anl))))
+					(a-oc `(iand (iand (Lsyl bls_natA ,ordered) ,(n octets)) (La1i ,(le octets deepest))))
+					(wrote-m `(Lsyl blm_sameLess (iand (Lsyl blr_freshWrites (iand ,(up ordered) (iand ,(n octets) (La1i ,(le octets deepest))))) ,(got 0))))
+					(words (λ (k) `(Lsyl (!! ,(string->symbol (str "blr_anyWords_" (number->string k))) j w x z) (iand (iand ,(up ordered) ,(up low)) ,(types k)))))
+					(listed `(Lsyl (!! blr_wordsFrom j w k z) (iand ,(words 3) (Lsyl blr_typesIn (iand ,(up ordered) (La1i (iani ,(bkM-nat 3) ,(le 3 (offset "blc_names")))))))))
+					(grown `(Lsyl (!! blr_bodyPushed g l s j k hIs hBv blr_anySet) (iand (iand ,(up ordered) ,listed) ,(after-facts 8 'anr))))
+					(post `(Lsyl (!! blr_freshPost m q x k hM hNn hXt ,(num 2) hBc) (iand
+						(iand (iand ,(up ordered) (iand ,wrote-m ,(up book))) ,(up goes))
+						(iand (iand ,(got 2) (mpbid (Lsyl blr_anyCountC (La1i (ax_mp tru blr_fourNames))) ,(words 4))) (iand ,(got 3) (iand ,(got 1) ,grown)))))))
+				(named `(Lsyl (!! blr_body_way_in m hM) (iand ,ready (iand
+					(!! iald m (exp (Lmpd ,post (Lsyl (!! eal m) ,(up `(Lsyl (!! blr_freshEndingAll m) ,(on 'anr 'anr 'anr)))))))
+					,(needs (list-ref body-way 2)
+						(list (cons at-work (fst item-p)) (cons (list 'load 'A (current "b") 'Bv) (pth item-p 'anr 'anr 'anl)) (cons (type-at 0) (fst first)) (cons (type-at 1) (snd first))
+							(cons '(load A "block-count") `(Lsyl anl (Lsyl (!! blr_namesOnAll q) ,goes))) (cons '(load A "top") (fst way-p)) (cons '(base Pv) (pth way-p 'anr 'anr 'anl))
+							(cons '(apart A 0 "stack") (pth way-p 'anr 'anr 'anr)) (cons '(apart A "blocks" "places") `(orld (Lsyl blr_headUnder ,a-oc))))))))))))
+		(define run "(sxd_from1 (cgr_w A mz))")
+		(define ends
+			(str "A. m (((blm_same (blr_recording A) M m /\\ (mem_raw_loadRel m (pAdd A blf_top) u8 (pAdd " stack " " oc #") /\ blr_grows m A S Zs (blr_lispPlaces A) " stack " (pAdd " stack " " oc ") Is " to-come #")) /\ ((pr m " news
+				#" e. (blr_lispNames A) /\ pr (pr Nn Xt) (pr M m) e. (blr_lispFresh A)) /\ pr m (pr Un " to-come ") e. Lo)) -> blp_ok P L R bln_next m " run " b N)"))
+		(define F (add-theorem F 'blr_bodySplit `((P L R N M A S Zs Lo Un Is Nn Bv Xt class) (b set) (bound m set))
+			(str "(" way-in " -> " ends " -> blp_ok P L R bln_row_body M " run " b " total ") -> blr_splits M A S Zs (blr_lispPlaces A) Is " to-come " " oc
+				" (blr_lispNames A) (blr_lispFresh A) Lo (pr Nn Xt) " news " Un bln_row_body " steps " P L R N b") (named 'Lid)))
+		(define lift-classes '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo E X Is Un Rn P L R N Fn An Bv Cv Dv Vv Nn Xt Bc))
+		(define lift-sets (append row-sets (sets-of '(Fn An Cv Dv Vv B C O G Z))))
+		(define record "(blt_put blc_op_body Fn An Bv Cv Dv Vv)")
+		(define record-sets (cons (num op) (map sym-of '(Fn An Bv Cv Dv Vv))))
+		(define lift-text
+			(str "(" before-any #" /\ (pr M (pr Un (pr (blt_with " record " E X) Is)) e. Lo -> " goes ")) -> blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs "
+				"(blr_lispPlaces A) (blr_lispNames A) (blr_lispFresh A) Lo " record " E X Is (pr Nn Xt) Un " to-come " " news " Rn " steps " mz bln_row_body P L R N b"))
+		(define F (add-theorem F 'blr_bodyLift `((,@lift-classes class) (b set) (bound ,@row-bound set) ,@lift-sets) lift-text
+			(let* ((rest (apply pS (cdr record-sets))) (h (λ steps (apply on (append '(anl anl anl) steps)))) (in (λ steps (apply on (append '(anl anl anr) steps)))) (ready (in 'anl 'anl)))
+				(named `(Lsyl (blr_liftFirst hA hB hC hO hG hZ hIs) (iand
+					(iand (La1i (ax_mp (ax_mp (iani ,(le (offset "blc_op-program") op) ,(bkM-lt op (offset "blc_op-fill"))) (blr_recordOf ,(num op) ,rest)) (blr_recordFirst ,(num op) ,rest ,(le (offset "blc_up") op))))
+						(iand ,(n octets) (La1i ,(le octets deepest))))
+					(exp (Lsyl (!! blr_bodySplit m) (exp (exp (Lsyl (!! blr_bodyRow ,@row-bound ,@(map car row-sets)) (iand
+						(iand (iand ,ready ,(in 'anr 'anl)) (Lsyl (blr_headLoads ,@record-sets) (iand ,(pth ready 'anr 'anl 'anl 'anl) ,(in 'anl 'anr))))
+						(iand (iand ,(h 'anl) (iand (Lsyl (!! blr_lispKnows j x hM hNn hXt) ,(in 'anr 'anr 'anl)) (Lmpd ,(in 'anr 'anr 'anr 'anl) ,(h 'anr))))
+							(iand anlr (Lsyl (!! blr_freshEndingOf m) anr)))))))))))))))
+		(define F (add-public F 'blr_body `((,@lift-classes class) (b set) ,@lift-sets) lift-text (with-dummies ,(names-of (length row-bound)) (cons 'blr_bodyLift (map car lift-sets)))))
+	))
