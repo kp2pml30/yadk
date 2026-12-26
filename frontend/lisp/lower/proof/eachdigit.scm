@@ -147,7 +147,7 @@
 						((ones1) (g 'anr 'anl 'anl 'anl 'anl)) ((ones2) (g 'anr 'anl 'anl 'anl 'anr)) ((ones3) (g 'anr 'anl 'anl 'anr))
 						((int1) (g 'anr 'anl 'anr 'anl 'anl 'anl)) ((int2) (g 'anr 'anl 'anr 'anl 'anl 'anr)) ((int3) (g 'anr 'anl 'anr 'anl 'anr)) ((rows) (g 'anr 'anl 'anr 'anr))
 						((less) (g 'anr 'anr 'anl)) (else (g 'anr 'anr 'anr))))))
-		(define round-names '(p q e1 f u i l x3 y3 c3))
+		(define round-names '(p q e1 e2 u i l x3 y3 c3))
 		(define F (add-theorem F 'lbeRound `(,(append (reverse (cdr (reverse loop-classes))) '(J B1 class)) (a b h d k set) (bound g g1 g2 ,@end-names ,@round-names set) ,@set-hyps ,@set-j)
 			(str "(" given-step #" /\ " (state "(ms k)" "h" "d" "J") #") /\ lz_digitIs X2 J B1 -> " (goes "h" (env133 "B1" "J") 133))
 			(let*
@@ -164,7 +164,7 @@
 					(uses '(p) `(Lsyl (!! lz_digitsRead p) (iand ,(snd ((f 'a) 1)) (iand ,(nat-j 1) ,(in-n 1))))
 						(uses '(q) `(Lsyl (!! ldbLowNext q l c3 i x3 y3 u) ,(written 2))
 							(uses '(e1) `(Lsyl (!! lzTurnedE e1) ,(some 'ones1 (λ (d) (pth (read d) 'anl 'anr)) 3))
-								(uses '(f) `(Lsyl (!! lzTurnedE f) ,(some 'ones2 word-b 4))
+								(uses '(e2) `(Lsyl (!! lzTurnedE e2) ,(some 'ones2 word-b 4))
 									(uses '(u) `(Lsyl (!! lzTurnedE u) ,(some 'ones3 word-c 5))
 										(note sides
 											(let*
@@ -181,4 +181,45 @@
 														,(split ((f 'rows) 7)
 															`(orld ,(split 'anr `(orld ,(op 'ldbDigitand)) `(orrd ,(op 'ldbDigitor))))
 															`(orrd ,(op1 'ldbDigitxor)))))))))))))))))
+
+		(define loop-names (append '(g g1 g2) end-names round-names '(o1 p1)))
+		(define F (add-theorem F 'lbeLoop0 `(,loop-classes (a b h d f set) (bound ,@loop-names set) ,@set-hyps) (str given " -> " (state "mz" "h" "d" "f") " -> " (goes "h" (env132 "f") 132))
+			(let*
+				((k (body-of 132)) (of (facts '(anl))) (nat-f (part 'anr 'anr 'anl)) (total (part 'anr 'anr 'anr)) (nat-n (λ (d) `(Lsyl anl (Lsyl lz_digitsNat ,(snd ((of 'a) d))))))
+					(vals (λ (d) (cons (word-at nat-f d) tail-vals))))
+				`(exp (!! iald g (skr_sets ,(note `(mEqTrd (opsSym (Dadd02 ,(nat-f 1))) ,(total 1))
+					((const 64 0) k 2 (args-of vals) (λ (env)
+						((equal 64 1 nat-f nat-n (λ (d) (at d 2))) (after 1 k) 2 env (λ (env)
+							(let ((k (after 2 k)))
+								(branch k 2 env 1 (jump 71 (then k) 2 env (list (object 'hO) (number 'hN) (number 'hR) (object 'hF) (object 'hZ)) ((of 'runtime) 2)
+									`(Lsyl (!! lzTrimsAt h1 d1) (iand ,((of 'trims) 2) (iand ,((part 'anr 'anl 'anl) 2)
+										(Lsyl (!! ldbEnd l x y) (iand (mpbid (Lsyl lbeLowC ,(at 2 2)) ,((part 'anr 'anl 'anr) 2)) ,((of 'less) 2))))))))))))))))))))
+		(define F (add-theorem F 'lbeLoopS `(,loop-classes (a b h d f k set) (bound ,@loop-names set) ,@set-hyps) (str given-step " -> " (state "(ms k)" "h" "d" "f") " -> " (goes "h" (env132 "f") 132))
+			(let*
+				((k (body-of 132)) (of (facts '(anl anl anl))) (nat-k (part 'anl 'anl 'anr)) (nat-f (part 'anr 'anr 'anl)) (total (part 'anr 'anr 'anr)) (made (part 'anr 'anl 'anl)) (whole (λ (d) `(iand ,((part 'anl) d) ,((part 'anr) d))))
+					(nat-of (λ (what) (λ (d) `(Lsyl anl (Lsyl lz_digitsNat ,(snd ((of what) d))))))) (index (λ (d) (at d 2)))
+					(vals (λ (d) (cons (word-at nat-f d) tail-vals)))
+					(round (λ (nat-b k d env digit)
+						(jump 133 k d env (vals133 nat-b V d) ((of 'runtime) d)
+							`(Lsyl (!! lbeRound g g1 g2 ,@end-names ,@round-names ,@hyps ,V) (iand ,(whole d) ,digit))))))
+				`(exp (!! iald g (skr_sets ,(note `(Lsyl lbeIndex (iand (iand (iand ,(nat-f 1) ,(nat-k 1)) ,(total 1)) ,((of 'low) 1)))
+					((const 64 0) k 2 (args-of vals) (λ (env)
+						((equal 64 0 nat-f (nat-of 'a) (λ (d) `(Lsyl lzLessNot (iand ,(nat-f d) ,(pth (index d) 'anl 'anl))))) (after 1 k) 2 env (λ (env)
+							(let ((k (after 2 k)))
+								(branch k 2 env 0
+									(split-at below (else-of k) 2 env nat-f (nat-of 'b)
+										(λ (k d env)
+											(uses '(o1) `(Lsyl (!! ldlMadeE o1) ,(made d))
+												(uses '(p1) `(Lsyl (!! lz_digitsRead p1) (iand ,(snd ((of 'b) (+ d 1))) (iand ,(nat-f (+ d 1)) ,(at (+ d 1) 3))))
+													(let ((d (+ d 2)) (store (λ (d) `(Lsyl lz_countingStore ,(snd (at d 4))))) (digit (λ (d) (at d 5))))
+														((const 64 1) k d env (λ (env)
+															((far-place nat-f (λ (d) (pth (index d) 'anl 'anr))) (after 1 k) d env (λ (env)
+																((read-digit (λ (d) (pth (store d) 'anl 'anl)) (λ (d) `(Lsyl lz_hasOctetsKeep (iand ,(fst ((of 'b) d)) ,(snd (store d))))) digit) (after 3 k) d env (λ (env)
+																	(round (λ (d) (pth (digit d) 'anl 'anr 'anl)) (after 4 k) d env
+																		`(Lsyl (!! ldbRead l c3 x3 y3) (iand ,(snd ((of 'b) d)) (iand ,(at d 3) ,(digit d)))))))))))))))
+										(λ (k d env)
+											(round (λ (_) (nat 0)) k d env `(Lsyl (!! ldbNone l h1 e1 x3) (iand ,(snd ((of 'b) d)) (iand ,(nat-f d) ,(at d 3))))))))))))))))))))
+
+		(define step-names '(t1 d2 i1))
+		(define F (induct F 'lbeLoop `(,loop-classes (a b set) ,@set-hyps) fixed '(h d f) `(,@loop-names ,@step-names) given `(!! lbeLoop0 ,@loop-names ,@hyps) `(!! lbeLoopS ,@loop-names ,@hyps)))
 ))
