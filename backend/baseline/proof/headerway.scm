@@ -5,11 +5,13 @@
 		(backend object proof tac)
 		(only (backend baseline proof common) field offset)
 		(only (backend baseline proof ways) way way-steps)
+		(prefix (only (backend baseline proof sums) F) backend/baseline/proof/sums:)
 		(prefix (only (backend baseline proof clearblocks) F) backend/baseline/proof/clearblocks:))
 	(export F header-steps header-items header-loads header-size most-parts)
 	(begin
 		(define F (unit "backend/baseline/proof/headerway"))
 		(import-unit F backend/baseline/proof/clearblocks:F)
+		(import-unit F backend/baseline/proof/sums:F)
 		(theorem F blm_doesEqBit ((P L G M A B X Y Z class) (hA "xSet A") (hB "xSet B") (hX "xSet X") (hY "xSet Y") (hZ "xSet Z"))
 			#"yb_at G A (yb_bv u1) X /\ yb_at G B (yb_bv u1) Y -> X = Y /\ Z = u1 \/ ~ X = Y /\ Z = mz -> obl_does P L (yb_eq A B) G M (yb_bv u1) Z"
 			(of-names (list (list 'w (num 1)) '(a hA) '(b hB) '(x hX) '(y hY) '(z hZ))

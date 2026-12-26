@@ -4,7 +4,7 @@
 #   name binders given     the theorem NAME: GIVEN -> blp_ok P L R bln_BLOCK MEMORY PARAMS b (pAdd STEPS N), its BINDERS without the dummies.
 #                          All proofs below are in the context GIVEN; HYPS are the names of the hypotheses in BINDERS, in their order
 #   block params           the block, and the value of each parameter, or (WIDTH VALUE). As (BLOCK keeps), for a block whose names live long, a piece
-#                          has 1 proof for the names from before it, `blm_keeps` of keeps.scm, in place of 1 for each name and each let
+#                          has 1 proof for the names from before it, `blm_keeps` of startkeeps.scm, in place of 1 for each name and each let
 #   memory changes         the text of the memory and its set; the text of `S` of `blm_same`, the only octets that it may change
 #   still                  #true: the walk writes nothing, and (ASK 'same) proves that MEMORY is the memory there, in place of `blm_same`
 #   layout has nat-n       proofs of `yb_layout P L`, `blb_has P` and `pNat N`
