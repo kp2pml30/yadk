@@ -16,8 +16,15 @@ theorem lz_startsAt (Q R E I T X U C B: class): $ lz_startsBy Q R E I T X U C B 
 theorem lz_startsWith (Q R E I T X U C B H M A: class) (hA: $ xSet A $):
   $ lz_startsBy Q R E I T X U C B /\ ((lz_storeOnce H /\ lz_storeOk H) /\ (pr M A e. U /\ yb_bits u40 A)) ->
     skr_run I T (yod_prog R) X H M (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (lz_rtBlock Q) B $;
+--| `J` is safe before the first of the `N` constants is made, with any memory
+def lz_fillsWell (I T P X U Y C L N J B: class) (.m: set): wff = $ A. m lz_starting I T P X U Y C L m N mz J B $;
 --| On Linux, from the start of the machine on: `mmap` gives the buffer, or the program gives up
 def lz_startOf: class = $ yo_state (yb_set mz mz (yo_object yo_refKind mz mz mz mz)) mz mz lzb_0 $;
 theorem lz_startIs (P: class) (a: set): $ skv_is P mz (pr (sxd_from1 mz) lzb_0) -> (a ec. yo_start P <-> a = lz_startOf) $;
+--| In any program whose block `lz_runtimeBlocks` makes `rt` and goes on in the block `K`
+theorem lz_linuxOpens (I T P X Y C L N K J B: class) (hN: $ xSet N $) (hK: $ xSet K $) (hJ: $ xSet J $) (hB: $ xSet B $):
+  $ ((skv_is P u1 (pr (sxd_from1 mz) lzb_1) /\ skv_is P lz_runtimeBlocks (pr lz_wordType (lz_makeRt N K))) /\ (yb_bits u40 N /\ skv_is P K (pr lz_rtTypes (lz_openRt J)))) /\
+      (lz_stopsWell I T P X B /\ lz_fillsWell I T P X lz_linuxBuffer Y C L N J B) ->
+    skr_safe I T (yo_step P) X lz_startOf B $;
 theorem lz_linuxStarts (Q R E I T X C B: class) (hB: $ xSet B $):
   $ lz_startsBy Q R E I T X lz_linuxBuffer C B -> skr_safe I T (yo_step (yod_prog R)) X lz_startOf B $;
