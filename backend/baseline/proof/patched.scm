@@ -10,6 +10,7 @@
 		(only (bootstrap sx lib context) tr sym)
 		(only (bootstrap sx-compiler decode bridge) sxb-isnat)
 		(only (backend baseline proof walk) add-theorem)
+		(only (backend baseline proof common) offset)
 		(prefix (only (backend baseline proof waits) F) backend/baseline/proof/waits:))
 	(export F)
 	(begin
@@ -109,7 +110,7 @@
 							(named `(!! opsUse j (Lsyl abl_natSet ,(on 'anl 'anr 'anl 'anr)) (!! opsUse b (Lsyl abl_natSet ,(on 'anl 'anr 'anr 'anl))
 								(mpbid ,(congr 'congr_abs_ob same p-is 'anr) (,by
 									(Lmpd (iand (mpbird (Lsyl bNatCong ,p-is) (Lsyl ,(on 'anl 'anr 'anl 'anr) ,old)) (mpbird (noteqd ,(congr 'congr_blt_inHole same p-is)) (Lsyl (!! blt_noHole p u a) (Lsyl anl ,old))))
-										(Lsyl (!! eal b) (Lsyl (!! eal j) (Lsyl ,(on 'anl 'anl 'anl) ,old))))
+										(Lsyl (!! eal b) (Lsyl (!! eal j) (Lsyl ,(on 'anl 'anl 'anl 'anl) ,old))))
 									(mpbird ,(congr 'congr_abs_ob same p-is 'anr) (Lsyl anr ,old)))))))))))
 				(add-theorem F four '((V Vf Ls Z K I P Y class) (bound a b c d j e p u f set)) (str #"blt_owed V Vf Ls Z K I /\ " at-end " -> blt_four " from " P Y -> blt_four " to " P Y")
 					(let* ((e (on 'anl 'anr)) (ob (λ (k . path) `(Lsyl (!! ,at j e p u f) (iand (iand ,(on 'anl 'anl)
@@ -119,8 +120,9 @@
 		(define F (owed-same F 'blt_owedBack 'blt_fourBack "Vf" "V" 'mpbird))
 		(theorem F pub blt_owedOn ((V Vf Ls Z K I P class)) (str #"blt_owed V Vf Ls Z K I /\ " at-end " -> blt_owed V Vf Ls Z K P")
 			(let ((old '(Lmpd anr (Lsyl anr anl))))
-				(named `(iand ,(on 'anl 'anl) (Lmpd ,(on 'anl 'anr) (Lsyl (!! alimd p (!! alimd u (exp (exp
-					(iand (iand ,(pth old 'anl 'anl) (Lsyl blt_laterPlace (iand ,(on 'anl 'anl) ,(pth old 'anl)))) ,(pth old 'anr)))))) anr))))))
+				(named `(iand (iand ,(on 'anl 'anl 'anl) (Lsyl blt_behindHead (iand anr (iand (La1i ,(bkM-nat (offset "blc_head-size"))) ,(on 'anl 'anl 'anr)))))
+					(Lmpd ,(on 'anl 'anr) (Lsyl (!! alimd p (!! alimd u (exp (exp
+						(iand (iand ,(pth old 'anl 'anl) (Lsyl blt_laterPlace (iand ,(on 'anl 'anl) (iand ,(pth old 'anl 'anl 'anl) ,(pth old 'anl 'anr))))) ,(pth old 'anr)))))) anr))))))
 
 		# --The distance W to X from behind the 4 octets, whose address is Hr
 		(define over (number-text (- (expt 2 64) (expt 2 32))))
