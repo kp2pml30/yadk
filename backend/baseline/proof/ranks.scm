@@ -12,7 +12,7 @@
 		(only (backend baseline proof lisps) related)
 		(prefix (only (backend baseline proof told) F) backend/baseline/proof/told:)
 		(prefix (only (backend baseline proof splits) F) backend/baseline/proof/splits:))
-	(export F)
+	(export F row-classes lift-text before-text after-text goes without)
 	(begin
 		(define F (unit "backend/baseline/proof/ranks"))
 		(import-unit F backend/baseline/proof/told:F)
@@ -138,7 +138,7 @@
 			(str #"(((blm_ready P L M A N /\ ((blr_high M A S Fi E X /\ blr_allowed M A S Dp Fi E X) /\ blr_roomy M A)) /\ blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K) /\ "
 				#"((blr_coming M A S Zs Dp Is /\ (pr M " y " e. " ev #" /\ pr M (pr Un (pr (blt_with Fi E X) Is)) e. Lo)) /\ (Rg = pAdd Kc Rn /\ pNat Rn)))"))
 		(define (after-text ev eh y yn m)
-			(str "(((blr_all J V Vf " m #" A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_kept A B S Z " eh " " y " M " m #") /\ (blr_coming " m #" A S Zs Dp Js /\ (pr " m " " yn " e. " ev
+			(str "(((blr_all J V Vf " m #" A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_remains A B S Z " eh " " y " M " m #") /\ (blr_coming " m #" A S Zs Dp Js /\ (pr " m " " yn " e. " ev
 				#" /\ pr " m " (pr Un Js) e. Lo))) -> blp_ok P L R bln_next " m " " run " b N)"))
 		(define goal (str "blp_ok P L R Bl M " run " b (pAdd Kt N)"))
 		(define (without xs ys) (filter (λ (y) (not (memq y xs))) ys))
@@ -159,8 +159,8 @@
 		# what is more in a body, where the names only grow in number, is not known from body to body
 		(theorem F blr_goesLater ((J V Vf M A B C O S G I Q H Sr D W Z F Hw Ls Ad Nb K Zs Dp Ev Lo Y Un Js Yn Rn P L R N class) (b set) (bound m set) (hM "xSet M") (hY "xSet Y"))
 			(str (goes "Ev" "(blr_later A)" "Y" "Yn") " -> " (after-text "Ev" "(blr_lispGrows A)" "Y" "Yn" "m"))
-			(let ((kept (on 'anr 'anl 'anr)))
-				(named `(exp (Lmpd (iand (iand ,(on 'anr 'anl 'anl) (iand ,(fst kept) (Lsyl (bi2i (blr_laterIs hM xSetS hY)) (Lsyl anl (Lsyl (blr_lispGrowsOut hM xSetS hY) ,(snd kept)))))) ,(on 'anr 'anr))
+			(let ((kept (on 'anr 'anl 'anr 'anl)))
+				(named `(exp (Lmpd (iand (iand ,(on 'anr 'anl 'anl) (iand (iand ,(fst kept) (Lsyl (bi2i (blr_laterIs hM xSetS hY)) (Lsyl anl (Lsyl (blr_lispGrowsOut hM xSetS hY) ,(snd kept))))) ,(on 'anr 'anl 'anr 'anr))) ,(on 'anr 'anr))
 					(Lsyl (!! eal m) (Lsyl (!! blr_goesAll m) anl)))))))
 		(define F (add-public F 'blr_liftLater `((,@(without '(Eh) row-classes) class) (b set) (hM "xSet M") (hY "xSet Y"))
 			(str (lift-text "Ev" "(blr_lispGrows A)" "Y" "Yn") " -> " (lift-text "Ev" "(blr_later A)" "Y" "Yn"))
@@ -177,10 +177,10 @@
 					(rank (on 'anl 'anr 'anr 'anl 'anr 'anl)) (own `(Lsyl (blr_ownBook hM hY hNn hXn) (iand ,rank ,(on 'anl 'anl 'anl)))) (bound-x `(iand (Lmpd ,(fst own) ,(on 'anl 'anl 'anr 'anl)) (Lmpd ,(snd (snd own)) ,(on 'anl 'anl 'anr 'anr))))
 					(F (add-theorem F (sym name "Goes") `((,@(without '(Kt Bl) classes) class) (b set) (bound m set) ,@lifted-sets)
 						(str "((" given #" /\ " before #") /\ " (goes "(blr_lispRanked A)" new "Y" later-y) ") -> " (old-post "m"))
-						(let* ((kept (on 'anr 'anl 'anr)) (row `(Lsyl (,(sym old "Out") hM xSetS (xSetP hNn hXn)) ,(snd kept))) (firm (if (equal? old "blr_lispFresh") row (fst row)))
+						(let* ((kept (on 'anr 'anl 'anr 'anl)) (row `(Lsyl (,(sym old "Out") hM xSetS (xSetP hNn hXn)) ,(snd kept))) (firm (if (equal? old "blr_lispFresh") row (fst row)))
 								(was `(Lsyl (Lsyl anl (!! blr_rankOut n x hM hY)) (Lsyl ,rank anl))))
 							(named `(exp (Lmpd
-								(iand (iand ,(on 'anr 'anl 'anl) (iand ,(fst kept) ,(holds row `(Lsyl (blr_firmGrown hM hY) (iand ,was ,firm)))))
+								(iand (iand ,(on 'anr 'anl 'anl) (iand (iand ,(fst kept) ,(holds row `(Lsyl (blr_firmGrown hM hY) (iand ,was ,firm)))) ,(on 'anr 'anl 'anr 'anr)))
 									(iand ,(on 'anr 'anr 'anl) (iand (Lsyl (blr_nextRanked hM xSetS hY hNx hTx) (iand (iand ,was (Lsyl ,bound-x anl)) (iand ,firm ,(on 'anr 'anr 'anr 'anl)))) ,(on 'anr 'anr 'anr 'anr))))
 								(Lsyl (!! eal m) (Lsyl (!! blr_goesAll m) anlr))))))))
 					(F (add-public F (sym name) `((,@classes class) (b set) ,@lifted-sets)

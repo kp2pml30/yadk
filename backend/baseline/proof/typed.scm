@@ -147,10 +147,45 @@
 		(theorem F ble_widthsRest ((S E class) (l n set)) #"l = ble_widths S E -> pr mz mz e. l /\ (pNat n /\ paLT E n -> pr n mz e. l)"
 			(named `(iand (Lsyl (!! ble_widthsIn t s ,(num 0) ,(num 0)) (iand Lid (La1i (iani (iani pZeroNat pZeroNat) (ax_mp (iani (ax_mp mEqId orl) mEqId) orr)))))
 				(exp (Lsyl (!! ble_widthsIn t s xSetS ,(num 0)) (iand anl (iand (iand (Lsyl anl anr) (La1i pZeroNat)) (orrd (iand (orrd (Lsyl anr anr)) ,same)))))))))
+		# a name has 1 type, and so 1 width
+		(theorem F ble_pairAtC ((S X class) (t u set)) "t = u -> (pr X t e. S <-> pr X u e. S)" (proof (by congr)))
+		(theorem F ble_oneType ((S X class) (a t set) (bound w set)) #"A. w (pr X w e. S <-> w = t) /\ pr X a e. S -> a = t"
+			`(!! opsUse w (La1i xSetS) ,(tr (sym 'anr) `(mpbid (Lsyl (!! eal w) ,(from 1 'anl)) (mpbird (Lsyl ble_pairAtC anr) ,(from 1 'anr))))))
+		(theorem F ble_rowOne ((S E class) (n a b set) (bound x t k w set)) #"(blv_row S u1 E /\ pNat E) /\ (pr n a e. S /\ pr n b e. S) -> a = b"
+			(let ((member (λ (st) `(mpbid (Lsyl ble_elClass ,(tr (from 1 'anr 'anr) (sym `(Lsyl ble_afterOne ,(from 1 'anr 'anl 'anl))))) ,(from 2 'anr st)))))
+				(named (with 'k `(Lsyl (!! ble_rowInv x t k) (iand ,(from 0 'anl) ,(from 0 'anr 'anl)))
+					(with 't `(Lmpd ,(from 0 'anr 'anl 'anr) (Lsyl (!! eal k) ,(from 1 'anl 'anl 'anr)))
+						(tr `(Lsyl (!! ble_oneType w) (iand anr ,(member 'anl))) (sym `(Lsyl (!! ble_oneType w) (iand anr ,(member 'anr))))))))))
+		(theorem F ble_nameLow ((E K X class)) #"(pNat E /\ (pNat K /\ paLT K E)) /\ X = ms K -> ~ X = mz" (proof (by lia)))
+		(theorem F ble_nameHigh ((E K X class)) #"(pNat E /\ (pNat K /\ paLT K E)) /\ X = ms K -> ~ paLT E X" (proof (by lia)))
+		(theorem F ble_rowOut ((S E class) (P wff) (n a set) (bound x t k set)) #"((blv_row S u1 E /\ pNat E) /\ pr n a e. S) /\ (n = mz \/ paLT E n) -> P"
+			(let ((not (λ (lemma) `(sylc absurd (Lsyl ,lemma (iand (iand ,(from 2 'anl 'anl 'anr) ,(from 1 'anr 'anl)) ,(from 1 'anr 'anr))) anr))))
+				(named (with 'k '(Lsyl (!! ble_rowInv x t k) anl) `(Lmpd ,(from 1 'anr) (eord (exp ,(not 'ble_nameLow)) (exp ,(not 'ble_nameHigh))))))))
+		(define (kind-of a w) (str "(" a " = yb_bv " w #" \/ (E. s " a #" = yb_code s /\ " w " = mz))"))
+		(theorem F ble_kindOne ((a b z w set) (bound s set)) (str #"a = b /\ (" (kind-of "a" "z") #" /\ " (kind-of "b" "w") ") -> z = w")
+			`(Lmpd ,(from 0 'anr 'anl) (eord
+				(exp (Lmpd ,(from 1 'anr 'anr) (eord
+					(exp (Lsyl ble_bvNot ,(tr (sym (from 1 'anr)) (tr (from 2 'anl) 'anr))))
+					(exp ,(with 's (from 0 'anr 'anl) `(Lsyl ble_codeNot ,(tr (sym (from 2 'anr)) (tr (from 3 'anl) 'anr))))))))
+				(exp (Lmpd ,(from 1 'anr 'anr) (eord
+					(exp ,(with 's (from 1 'anr 'anl) `(Lsyl ble_codeNot ,(tr (sym (from 1 'anr)) (tr (sym (from 3 'anl)) 'anr)))))
+					(exp ,(tr (from 1 'anr 'anr) (sym (from 0 'anr 'anr))))))))))
+		(theorem F ble_widthOne ((S E class) (n z w set) (bound t s set)) (str #"(blv_row S u1 E /\ pNat E) /\ (" (row-of "n" "z") #" /\ " (row-of "n" "w") ") -> z = w")
+			(named `(Lmpd ,(from 0 'anr 'anl 'anr) (eord
+				(exp ,(with 't 'anr `(Lmpd ,(from 2 'anr 'anr 'anr) (eord
+					(exp ,(with 'u1 'anr `(Lsyl (!! ble_kindOne s) (iand (Lsyl (!! ble_rowOne x2 t2 k2 w2) (iand ,(from 4 'anl) (iand ,(from 2 'anr 'anl) ,(from 0 'anr 'anl)))) (iand ,(from 2 'anr 'anr) ,(from 0 'anr 'anr))))))
+					(exp (Lsyl (!! ble_rowOut x3 t3 k3) (iand (iand ,(from 3 'anl) ,(from 1 'anr 'anl)) ,(from 0 'anr 'anl))))))))
+				(exp (Lmpd ,(from 1 'anr 'anr 'anr) (eord
+					(exp ,(with 'u2 'anr `(Lsyl (!! ble_rowOut x4 t4 k4) (iand (iand ,(from 3 'anl) ,(from 0 'anr 'anl)) ,(from 2 'anr 'anl)))))
+					(exp ,(tr (from 1 'anr 'anr) (sym (from 0 'anr 'anr)))))))))))
+		(theorem F ble_widthsSingle ((S E class) (l set)) #"l = ble_widths S E /\ (blv_row S u1 E /\ pNat E) -> blr_single l"
+			(let ((row (λ (st) `(mpbid (Lsyl (!! ble_widthsIs t s) ,(from 1 'anl)) ,(from 0 'anr st)))))
+				(named `(!! iald x (!! iald z (!! iald w (exp (Lsyl (!! ble_widthOne t5 s5) (iand ,(from 1 'anr) (iand ,(row 'anl) ,(row 'anr)))))))))))
 		(theorem F ble_typedParams ((O S E class) (p q x l set) (bound k set)) (str "(" at-widths #") /\ " listed " -> E. k blt_params k E x l")
 			(named `(Lmpd (Lsyl (!! ble_listOf j1 m k b t c) (iand (iand (La1i sxt_BTySized) (Lsyl ble_fewNat ,(from 0 'anl 'anl 'anl 'anl))) (!! ialda j1 (!! ble_typedEach j1 m))))
 				(!! eximd k (exp (iand (iand ,(from 0 'anr 'anl) (Lsyl (!! alimi b (!! alimi t (!! alimi c (exp (Lsyl (!! ble_shownOut x1 w1 sxd_natvSet) (Lmpd anr anl)))))) ,(from 0 'anr 'anr)))
-					(iand (Lsyl anl (Lsyl ble_widthsRest ,(from 0 'anl 'anl 'anr))) (!! iald n (Lsyl anr (Lsyl ble_widthsRest ,(from 0 'anl 'anl 'anr)))))))))))
+					(iand (Lsyl anl (Lsyl ble_widthsRest ,(from 0 'anl 'anl 'anr))) (iand (!! iald n (Lsyl anr (Lsyl ble_widthsRest ,(from 0 'anl 'anl 'anr))))
+						(Lsyl ble_widthsSingle (iand ,(from 0 'anl 'anl 'anr) (iand ,(from 0 'anl 'anl 'anl 'anl 'anl 'anr) (Lsyl ble_fewNat ,(from 0 'anl 'anl 'anl 'anl 'anl)))))))))))))
 		(define (params k l) (str "(blt_params " k " E x " l #" /\ ble_agrees S " l ")"))
 		(theorem F ble_paramsC ((S E class) (x k l a b set)) (str #"k = a /\ l = b -> (" (params "k" "l") " <-> " (params "a" "b") ")") (proof (by congr)))
 		(theorem F ble_paramsIs ((S E class) (x a b set) (bound k l set)) (str (params "a" "b") " -> E. k E. l " (params "k" "l"))

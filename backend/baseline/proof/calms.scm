@@ -107,8 +107,8 @@
 				(named `(iand (Lsyl (blr_rankIn hN hYn hNn hX) (iand ,(on 'anr 'anl 'anl) (iand anrr (iand ,(fst keep) ,(on 'anl 'anr 'anr)))))
 					(Lsyl (blr_lispGrowsIn hM hN hY) (iand ,(on 'anr 'anl 'anr) ,(snd keep)))))))
 
-		(define sink-writes '(("pos" "out-end") ("head-frame" "args") ("change" "changes-end") ("held" "order") ("head" "spare") ("places" "known") (C End)))
-		(define walked '(("next" "rank") ("top" "blocks") ("body" "last-block") ("open" "opens-end") (B C)))
+		(define sink-writes '(("pos" "out-end") ("head-frame" "args") ("change" "changes-end") ("held" "order") ("head" "rows") ("places" "known") (C End)))
+		(define walked '(("item" "rank") ("top" "blocks") ("body" "last-block") ("open" "opens-end") (B C)))
 		(define (far-writes t others)
 			(let ((both (λ (p q) `(Lsyl blm_farAnd (iand ,p ,q)))) (far (λ (s) (region-far 'Lid s t))))
 				(both (both (far sink-writes) (far '(("arena" B)))) (far others))))

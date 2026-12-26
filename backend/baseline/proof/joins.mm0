@@ -60,7 +60,7 @@ theorem blz_closureLoops (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K
           blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K) /\
         blr_body M A C S Z Zs (blr_lispPlaces A) (blr_lispRanked A) Lo Co Cc Cb Bw Is (pr (blt_with (blt_put blc_op_closure Fn (natv Nn) (natv Qn) (natv Gn) Fd Vv) (natv Nn) X) Is) Y Un Qx Rx) /\
         (Rg = pAdd mz Rn /\ pNat Rn))) /\
-    A. m (((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_kept A B S Z (blr_lispGrows A) Y M m) /\
+    A. m (((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_remains A B S Z (blr_lispGrows A) Y M m) /\
         (blr_coming m A S Zs (blr_lispPlaces A) (blr_closureItems (natv Nn) (natv Qn) (natv Gn) Vv (natv Mn) Xt Is) /\
           (pr m (yb_set Y blr_lispKey (pr (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type))) e. (blr_lispRanked A) /\
             pr m (pr Un (blr_closureItems (natv Nn) (natv Qn) (natv Gn) Vv (natv Mn) Xt Is)) e. Lo))) ->

@@ -9,6 +9,6 @@ theorem blr_liftLoops (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs
   $ (blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Rn Kt Kc Bl P L R N b /\
       ((((blm_ready P L M A N /\ ((blr_high M A S Fi E X /\ blr_allowed M A S Dp Fi E X) /\ blr_roomy M A)) /\ blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K) /\
         blr_body M A C S Z Zs Dp Ev Lo Co Cc Cb Bw Is (pr (blt_with Fi E X) Is) Y Un Qn Rm) /\ (Rg = pAdd Kc Rn /\ pNat Rn))) /\
-    A. m (((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_kept A B S Z Eh Y M m) /\
+    A. m (((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_remains A B S Z Eh Y M m) /\
         (blr_coming m A S Zs Dp Js /\ (pr m Yn e. Ev /\ pr m (pr Un Js) e. Lo))) ->
       blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b N) -> blp_ok P L R Bl M (sxd_from1 (cgr_w A mz)) b (pAdd Kt N) $;

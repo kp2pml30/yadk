@@ -114,7 +114,7 @@
 						(iand (iand (iand (iand (iand ,(len-nat (list-is 0)) ,(nums-at 0 'anr 'anl 'anl)) ,(n-low 0)) ,(nums-at 0 'anr 'anl 'anr 'anl)) ,(nums-at 0 'anr 'anr))
 							(iand ,(row-at 0 'anr 'anl) (exp (mpbird (Lsyl blz_offC (iand ,(next-is 1) ,(typed-is 1))) (Lmpd anr ,(row-at 1 'anr 'anr))))))))
 				(Lsyl (blr_liftNames hM hY sxd_natvSet hXt sxd_natvSet ,types-set)
-					(iand ,(row-at 0 'anl) (iand (a1d (mpbird (Lsyl blz_roomC ,(inc 0)) (Lsyl blz_room ,(n-low 0)))) (La1i blr_lowsTyped)))))))))
+					(iand ,(row-at 0 'anl) (iand (a1d (mpbird (Lsyl blz_roomC ,(inc 0)) (Lsyl blz_room ,(n-low 0)))) (La1i blr_lowsTyped)))))))
 
 		# the meaning's half, for the item of the row itself
 		(define facts

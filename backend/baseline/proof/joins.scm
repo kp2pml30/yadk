@@ -147,7 +147,7 @@
 						(iand (iand (iand (iand ,(nat-g 0) ,(nums-at 0 'anl 'anr 'anl)) (iand ,(nat-n 0) ,(nums-at 0 'anl 'anr 'anr))) ,(nums-at 0 'anr 'anl))
 							(iand ,(row-at 0 'anr 'anl) (exp (mpbird (Lsyl blz_offC (iand ,(next-is 1) ,(typed-is 1))) (Lmpd anr ,(row-at 1 'anr 'anr))))))))
 				(Lsyl (blr_liftNames hM hY sxd_natvSet hXt sxd_natvSet ,types-set)
-					(iand ,(row-at 0 'anl) (iand (a1d (mpbird (Lsyl blz_roomC ,(inc 0)) (Lsyl blz_room (iand ,(nat-n 0) ,(nums-at 0 'anl 'anr 'anr))))) (La1i blr_lowsTyped)))))))))
+					(iand ,(row-at 0 'anl) (iand (a1d (mpbird (Lsyl blz_roomC ,(inc 0)) (Lsyl blz_room (iand ,(nat-n 0) ,(nums-at 0 'anl 'anr 'anr))))) (La1i blr_lowsTyped)))))))
 
 		# the meaning's half, for the item of the row itself
 		(theorem F blz_doesNamesC ((Rr En U I T A O W Y C L H D N M S V R K Re class))
@@ -209,7 +209,7 @@
 		(define F (add-public F 'blz_closureLoops `((,@lift-classes ,@(no only-means mean-classes) Co Cc Cb Bw Qx Rx class) (b set) (bound m set) ,@lift-sets)
 			(str "(" given #" /\ ((((blm_ready P L M A N /\ ((blr_high M A S " item " " n #" X /\ blr_allowed M A S (blr_lispPlaces A) " item " " n #" X) /\ blr_roomy M A)) /\ " (state "M" "Rg") #") /\ "
 				"blr_body M A C S Z Zs (blr_lispPlaces A) (blr_lispRanked A) Lo Co Cc Cb Bw Is (pr " whole #" Is) Y Un Qx Rx) /\ (Rg = pAdd mz Rn /\ pNat Rn))) /\ "
-				"A. m (((" (state "m" "Rn") #" /\ blr_kept A B S Z (blr_lispGrows A) Y M m) /\ (blr_coming m A S Zs (blr_lispPlaces A) " items #" /\ (pr m " made #" e. (blr_lispRanked A) /\ pr m (pr Un " items ") e. Lo))) -> "
+				"A. m (((" (state "m" "Rn") #" /\ blr_remains A B S Z (blr_lispGrows A) Y M m) /\ (blr_coming m A S Zs (blr_lispPlaces A) " items #" /\ (pr m " made #" e. (blr_lispRanked A) /\ pr m (pr Un " items ") e. Lo))) -> "
 				"blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b N) -> blp_ok P L R bln_row_closure M (sxd_from1 (cgr_w A mz)) b (pAdd (pAdd " (number-text 41) " (pAdd (pMul " (number-text 44) " " n ") " (number-text 401) ")) N)")
 			`(Lsyl (!! blr_liftLoops m) (iand (iand (Lsyl (blz_closureLift ,@(map car lift-sets)) (Lsyl anl anl)) (Lsyl anr anl)) anr))))
 	))

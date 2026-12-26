@@ -1,9 +1,11 @@
 import "assigns.mm0";
 --| The words of the arena that neither octets nor places nor the log change: what waits, and the head of the ring with the ring
 def bls_kept (A: class): class = $ blm_and (blm_span (pAdd A blf_held) (pAdd A blf_order)) (blm_span (pAdd A blf_head) (pAdd A blf_spare)) $;
+--| The same with the words of `free` and `arguments`, which no state names
+def bls_loose (A: class): class = $ blm_and (blm_span (pAdd A blf_held) (pAdd A blf_order)) (blm_span (pAdd A blf_head) (pAdd A blf_rows)) $;
 --| What a row may write, or a procedure of it whose frames end before `F`
-def bls_turns (A C O S F: class): class = $ blm_and (bls_emits A O S F) (blm_and (bls_marks A C O F) (bls_kept A)) $;
-def bls_idle (A F: class): class = $ blm_and (blm_span (pAdd A blf_head_frame) (pAdd A F)) (bls_kept A) $;
+def bls_turns (A C O S F: class): class = $ blm_and (bls_emits A O S F) (blm_and (bls_marks A C O F) (bls_loose A)) $;
+def bls_idle (A F: class): class = $ blm_and (blm_span (pAdd A blf_head_frame) (pAdd A F)) (bls_loose A) $;
 theorem bls_turnsWrites (A B C O S: class): $ bls_order A B C O S -> blm_less (bls_turns A C O S blf_args) (bls_writes A C S) $;
 --| The comparison `Hw` waits, a pair of its name and its op; or none does, and `Hw` is 0
 def bls_compared (M A Hw X Y Z: class): wff = $ ((sx_isNat X /\ (sx_isNat Y /\ sx_isNat Z)) /\

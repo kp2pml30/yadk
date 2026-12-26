@@ -1,0 +1,18 @@
+import "../../amd64-baseline/proof/sound.mm0";
+import "../../amd64-baseline/proof/induct.mm0";
+import "../../amd64-baseline/proof/jumps.mm0";
+import "filed.mm0";
+import "fits.mm0";
+import "shown.mm0";
+import "../../../logic/word/lia.mm0";
+--| The blocks `X` are those of the list `B`, which starts and fits
+def blt_listed (X B: class) (.i .x .h: set): wff = $ (sx_isList sxt_BBlock B /\ (ab_start B = sx_True /\ ab_fits_all B (list_len B) = sx_True)) /\
+  A. i A. x (pr i x e. X <-> E. h (pr i h e. sxd_elems B /\ x = pr (sx_arg1 h) (sx_arg2 h))) $;
+--| The word of a block is its address
+def blt_addresses (Ls B: class) (.i .w .h: set): class = $ relationClass i w (blt_address Ls i w /\ E. h pr i h e. sxd_elems B) $;
+theorem blt_pairSet (A Y: class) (hA: $ xSet A $): $ xSet (pr A Y) $;
+--| The ELF `v` of `j` octets that `blt_shows` relates to the blocks `x`, from the end of the header on, does what they say
+theorem blt_refined (Ls Rr En W M R N: class) (v x j: set) {z b k t: set} (hW: $ xSet W $) (hM: $ xSet M $) (hR: $ xSet R $) (hN: $ xSet N $):
+  $ ((bly_labels Ls /\ bly_elf v j) /\ (paLT j blc_most /\ blt_address Ls mz (pAdd u400000 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2))))))))) /\ (blt_fits x /\
+      blt_shows v Ls u400000 Rr En (pr (pr (pr u1 (pr W M)) (pr R (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2)))))))) (pr x (pr N j)))) ->
+    refines (elf_regTraces v) (yb_traces {z | E. b E. k E. t (pr b (pr k t) e. x /\ z = pr b (pr (sxd_from1 (sxd_ty k)) (sxd_term t)))}) $;

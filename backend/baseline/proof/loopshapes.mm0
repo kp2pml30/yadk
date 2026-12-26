@@ -1,0 +1,64 @@
+import "branches.mm0";
+import "laid.mm0";
+--| What the induction of the loop asks of its parts, besides the rows and the branches: what `Lo` and `Ev` give where a block starts, for an item of rank 0 and at the
+--| end, the row of a block, and `next` with an item to come
+def blr_blockWord (M A L E: class): wff = $ mem_raw_loadRel M (pAdd (pAdd A blc_size_arena) (pMul u8 L)) u8 E $;
+--| The blocks `U` have started in `M`: their addresses are known
+def blr_started (M A U: class) (.l .e: set): wff = $ A. l (bly_has U l -> E. e (blr_blockWord M A l e /\ blr_odd e)) $;
+--| Block `L` with `E` parameters may start in `M`: it hasn't before, and the first one is 0 and has none
+def blr_fresh (M A L E: class) (.e .s .c: set): wff = $ E. e (blr_blockWord M A L e /\ ~ blr_odd e) /\
+  E. s E. c (((mem_raw_loadRel M (pAdd A blf_blocks_seen) u8 s /\ paLT (pAdd s u1) u10000000000) /\ (mem_raw_loadRel M (pAdd A blf_last_block) u8 c /\ paLT (pAdd c u1) u10000000000)) /\
+    (s = mz -> L = mz /\ E = mz)) $;
+--| Where the row of a block writes besides one of rank 0: how many have started, that a body is open, and the number of the block
+def blr_beginning (A B C S: class): class = $ blm_and (blt_writes A B C S) (blm_and (blm_span (pAdd A blf_blocks_seen) (pAdd A blf_shift))
+  (blm_span (pAdd A blf_body) (pAdd A blf_scope))) $;
+--| From `M` to `N` block `L` has started, 1 of the `Nb`, and no other one
+def blr_begins (M N A Nb L: class) (.s .c .e .l .f: set): wff = $
+  (E. s (mem_raw_loadRel M (pAdd A blf_blocks_seen) u8 s /\ mem_raw_loadRel N (pAdd A blf_blocks_seen) u8 (pAdd s u1)) /\
+    E. c (mem_raw_loadRel M (pAdd A blf_last_block) u8 c /\ (mem_raw_loadRel N (pAdd A blf_last_block) u8 (pAdd c u1) /\ mem_raw_loadRel N (pAdd A blf_gen) u8 (pAdd c u1)))) /\
+  (E. e (blr_blockWord N A L e /\ blr_odd e) /\ A. l A. e ((((pNat l /\ paLT l Nb) /\ ~ l = L) /\ blr_blockWord M A l e) ->
+    E. f (blr_blockWord N A l f /\ (blr_odd e <-> blr_odd f)))) $;
+--| What is proved of the row of a block of rank 0: from any state it gets to that in front of block `L` with the types `T`, whose code is at `I`. Its number is `Lb` and 1,
+--| more than all before. Where a branch is open each parameter is a change
+def blr_heads (J V Vf M A B C O S G I Q H Sr D W Z F Rg Ls Ad Nb K Fi E X L T Dn Lb Rn Kt Kc Bl P Lp R N: class) (b: set) (.m .v .k: set): wff =
+  $ ((((blm_ready P Lp M A N /\ (blr_item M A S Fi E X /\ blr_labelled M A Nb Fi)) /\ blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg mz Ls Ad Nb K) /\
+      (((blt_starts Fi L /\ blt_address Ls L (pAdd Ad I)) /\ blt_params T E X Dn) /\
+        ((blr_fresh M A L E /\ (mem_raw_loadRel M (pAdd A blf_last_block) u8 Lb /\ ~ paLT Lb G)) /\ ((Rg = pAdd Kc Rn /\ pNat Rn) /\ ~ paLT Kc E)))) /\
+    A. m A. v A. k ((blr_all J v Vf m A B C O S (pAdd Lb u1) I Q H (bl_enter T) Dn W Z F Rn mz Ls Ad Nb k /\
+        ((blm_same (blr_beginning A B C S) M m /\ blr_begins M m A Nb L) /\ mem_raw_loadRel m (pAdd A blf_body) u8 u1)) ->
+      blp_ok P Lp R bln_next m (sxd_from1 (cgr_w A mz)) b N)) -> blp_ok P Lp R Bl M (sxd_from1 (cgr_w A mz)) b (pAdd Kt N) $;
+--| And of a row at the end of a body: it goes to `ended`, with any registers and places
+def blr_last (J V Vf M A B C O S G I Q H Sr D W Z F Rg Ls Ad Nb K Fi E X In Qn Rn Kt Kc Bl P L R N: class) (b: set) (.m .v .k .s .d: set): wff =
+  $ (((blm_ready P L M A N /\ (blr_item M A S Fi E X /\ blr_labelled M A Nb Fi)) /\ blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg mz Ls Ad Nb K) /\
+      ((pAdd I Q = pAdd In Qn /\ (pNat Qn /\ ~ paLT Qn blc_most_octets)) /\ (Rg = pAdd Kc Rn /\ pNat Rn))) /\
+    A. m A. v A. k A. s A. d ((blr_all J v Vf m A B C O S G In Qn H s d W Z F Rn mz Ls Ad Nb k /\ (blm_same (blt_writes A B C S) M m /\ blr_blocks M m A Nb)) ->
+      blp_ok P L R bln_ended m (sxd_from1 (cgr_w A mz)) b N) -> blp_ok P L R Bl M (sxd_from1 (cgr_w A mz)) b (pAdd Kt N) $;
+--| `Eh` never lets `last-block` go down, so that no name is of a later block than it
+def blr_counting (A Eh: class) (.m .n .y .c .d: set): wff = $ A. m A. n A. y (pr y (pr m n) e. Eh ->
+  A. c (mem_raw_loadRel m (pAdd A blf_last_block) u8 c -> E. d (mem_raw_loadRel n (pAdd A blf_last_block) u8 d /\ ~ paLT d c))) $;
+--| In rank 2 `next-record` takes the start of a body only where no branch is open: `Z` is the place of the next one
+def blr_unnested (M A B Z F: class): wff = $ (blt_opens F /\ mem_raw_loadRel M (pAdd A blf_rank) u8 u2) -> Z = B $;
+--| `Lo` at the item that starts block `l`: the block may start, and when it has it is read
+def blr_blocksGo (A B C S Nb Lo: class) (.m .n .u .f .e .x .r .l .k .t: set): wff = $
+  A. m A. u A. f A. e A. x A. r A. l ((pr m (pr u (pr (blt_with f e x) r)) e. Lo /\ blt_starts f l) -> blr_fresh m A l e /\
+    A. n A. k A. t ((blm_same (blr_beginning A B C S) m n /\ blr_begins m n A Nb l) -> pr n (pr (blm_and u (blt_block f k t)) r) e. Lo)) $;
+--| `Ev` there: `En` has the names with which the block starts
+def blr_namesGo (A B C S Nb Ev En: class) (.m .n .h .f .e .x .v .l: set): wff = $
+  A. m A. n A. h A. f A. e A. x A. v A. l ((((pr m h e. Ev /\ pr (pr h (blt_with f e x)) v e. En) /\ blt_starts f l) /\
+    (blm_same (blr_beginning A B C S) m n /\ blr_begins m n A Nb l)) -> pr n v e. Ev) $;
+--| For `Lo` any other item of rank 0 is done when it is at work
+def blr_lowsGo (Lo: class) (.m .u .f .e .x .r .l: set): wff = $
+  A. m A. u A. f A. e A. x A. r ((pr m (pr u (pr (blt_with f e x) r)) e. Lo /\ (blt_isLow f /\ ~ E. l blt_starts f l)) -> pr m (pr u r) e. Lo) $;
+--| And where nothing is to come the program is whole: each block that was read has started, and there are as many as `finish` wants
+def blr_lasts (A Lo: class) (.m .u .c: set): wff = $
+  A. m A. u (pr m (pr u mz) e. Lo -> blr_started m A u /\ (E. c (mem_raw_loadRel m (pAdd A blf_blocks_seen) u8 c /\ mem_raw_loadRel m (pAdd A blf_block_count) u8 c) /\
+    (mem_raw_loadRel m (pAdd A blf_rank) u8 u2 -> mem_raw_loadRel m (pAdd A blf_stage) u8 u2))) $;
+--| `next` with the item `Fi` to come, in a body or not, and also while a comparison waits: it goes to `enter` with it at work
+def blr_draws (J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Fi E X Is Kn P L R: class) (b: set)
+    (.m .v .k .h .s .d .w .z .f .i .q .g .j .c .o .p .r .u .y .n .a: set): wff =
+  $ A. m A. v A. k A. h A. s A. d A. w A. z A. f A. i A. q A. g A. j A. c A. o A. p A. r A. u A. y A. a (((blm_ready P L m A a /\ (mem_raw_loadRel m (pAdd A blf_top) u8 (pAdd A blf_stack) -> blr_unnested m A B z (blt_with Fi E X))) /\
+      ((blr_all J v Vf m A B C O S c i q j s d w z f g h Ls Ad Nb k /\
+          blr_body m A C S z Zs Dp Ev Lo Co Cc Cb o (pr (blt_with Fi E X) Is) (pr (blt_with Fi E X) Is) y u p r) /\
+        A. n (((blr_all J v Vf n A B C O S c i q j s d w z f g h Ls Ad Nb k /\ blr_body n A C S z Zs Dp Ev Lo Co Cc Cb o Is (pr (blt_with Fi E X) Is) y u p r) /\
+            ((blr_work n A S Fi E X /\ blr_allowed n A S Dp Fi E X) /\ blr_kept A B S z Eh y m n)) -> blp_ok P L R bln_enter n (sxd_from1 (cgr_w A mz)) b a))) ->
+    blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b (pAdd Kn a)) $;

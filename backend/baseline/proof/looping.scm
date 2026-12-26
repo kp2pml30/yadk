@@ -25,7 +25,7 @@
 			'((J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Co Cc Cb Bw Fi E X Is Y Un Js Yn Rn Kt Kc Bl Qn Rm P L R N class) (b set) (bound m set))
 			(str "(" lift #" /\ ((((blm_ready P L M A N /\ ((blr_high M A S Fi E X /\ blr_allowed M A S Dp Fi E X) /\ blr_roomy M A)) /\ " (all "M" "Rg") #") /\ "
 				#"blr_body M A C S Z Zs Dp Ev Lo Co Cc Cb Bw Is (pr (blt_with Fi E X) Is) Y Un Qn Rm) /\ (Rg = pAdd Kc Rn /\ pNat Rn))) /\ "
-				"A. m (((" (all "m" "Rn") #" /\ blr_kept A B S Z Eh Y M m) /\ (blr_coming m A S Zs Dp Js /\ (pr m Yn e. Ev /\ pr m (pr Un Js) e. Lo))) -> " (goes "bln_next" "m" "N") ") -> "
+				"A. m (((" (all "m" "Rn") #" /\ blr_remains A B S Z Eh Y M m) /\ (blr_coming m A S Zs Dp Js /\ (pr m Yn e. Ev /\ pr m (pr Un Js) e. Lo))) -> " (goes "bln_next" "m" "N") ") -> "
 				(goes "Bl" "M" "(pAdd Kt N)"))
 			(let* ((at (λ steps (apply pth (append '(Lid anl anr) steps)))) (body (λ steps (apply at (append '(anl anr anl) steps)))))
 				`(Lmpd (iand (iand ,(at 'anl 'anl) (iand (iand ,(body 'anl) ,(body 'anr 'anr)) ,(at 'anr))) anr) anll))))
