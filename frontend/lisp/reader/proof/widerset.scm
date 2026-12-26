@@ -50,7 +50,7 @@
 							`(Lsyl lrlBlocksC (iand ,(snd first) (iand ,(fst first) ,(snd parts))))))))
 				(open (snd 'anl)
 					(list '(u1) `(exp (mpbird ,(down (same 'anr (num-set 0))) (Lsyl lrl_blocksNone (La1i mEqId)))))
-					(list '(u1 b1 d1 v1 w1) (let ((one (fst (fst (fst 'anr)))))
+					(list '(u1 b1 d1 v1 w1) (let ((one (fst (fst 'anr))))
 						`(exp (mpbird ,(down (same (snd 'anr) put-set)) (Lsyl lrl_blocksMore (iand (iand ,(down (fst one)) (Lsyl lrlBlockMore (iand anr ,(down (snd one)))))
 							(Lmpd anr ,(down `(Lsyl lrlGrownUse (Lsyl (!! lrlGrownKept z) (iand ,(fst (fst 'anl)) ,(snd (fst 'anr))))))))))))))))
 		(define F (in-class F "lrlGrown" groups '(u d v) tuple claim "blv_codeBlocksRule O Z C L" 'lrlBlocksAt))
