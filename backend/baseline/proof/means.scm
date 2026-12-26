@@ -38,7 +38,7 @@
 		(theorem F blz_codeOut ((Rr En H D R T G Re class) (bound a j u set)) (str (code-of "D" "R" "T" "G" "Re") " -> E. a E. j E. u (" code-row ")") 'Lid)
 		(def F blz_world ((U I T A O W Y C L P class) (dummy b r e set)) wff
 			(str #"((lz_follows I T (ll_step A O W) /\ lz_stopsAll U I T P Y C L (ll_step A O W)) /\ lz_hasRuntime P) /\ "
-				#"A. b A. r (pr (lz_ofBody b) r e. C -> E. e skv_is P r (pr lz_sig e))"))
+				#"A. b A. r (pr b r e. C -> E. e skv_is P r (pr lz_sig e))"))
 		(define (runs p n s k j) (str "lz_runs U I T " p " (lz_sim U " p " Y C L) Y C L " n " " s " " k " " j))
 		(define (each v g) (str #"A. p ((blz_world U I T A O W Y C L p /\ blz_has p " g ") -> " (runs "p" "N" "S" "K" (str "(yod_term " v ")")) ")"))
 		(define does-row (str "(sx_isOTerm v /\\ " (code-of "D" "R" "v" "g" "Re") ") /\\ " (each "v" "g")))
@@ -54,14 +54,15 @@
 			(named `(ax_mp tru (!! opsUse v (La1i hX) (!! opsUse g (La1i hG) (mpbid (Lsyl (!! blz_doesC p) (iand ,(at 2 1) ,(at 2 2))) (La1i (!! blz_doesS v g p))))))))
 		(theorem F blz_worldOut ((U I T A O W Y C L P class) (bound b r e set))
 			(str #"blz_world U I T A O W Y C L P -> ((lz_follows I T (ll_step A O W) /\ lz_stopsAll U I T P Y C L (ll_step A O W)) /\ lz_hasRuntime P) /\ "
-				#"A. b A. r (pr (lz_ofBody b) r e. C -> E. e skv_is P r (pr lz_sig e))") 'Lid)
-		(theorem F blz_worldAll ((U I T A O W Y C L P class) (bound b r e set)) "blz_world U I T A O W Y C L P -> A. b A. r (pr (lz_ofBody b) r e. C -> E. e skv_is P r (pr lz_sig e))" 'anr)
+				#"A. b A. r (pr b r e. C -> E. e skv_is P r (pr lz_sig e))") 'Lid)
+		(theorem F blz_worldAll ((U I T A O W Y C L P class) (bound b r e set)) "blz_world U I T A O W Y C L P -> A. b A. r (pr b r e. C -> E. e skv_is P r (pr lz_sig e))" 'anr)
 		(theorem F blz_worldRules ((U I T A O W Y C L P class)) #"blz_world U I T A O W Y C L P -> (lz_follows I T (ll_step A O W) /\ lz_stopsAll U I T P Y C L (ll_step A O W)) /\ lz_hasRuntime P"
 			(named '(Lsyl anl (!! blz_worldOut b r e))))
-		(define (coded b r)(str "(blz_world U I T A O W Y C L P /\\ pr (lz_ofBody " b ") " r " e. C -> E. e skv_is P " r " (pr lz_sig e))"))
+		(define (coded b r)(str "(blz_world U I T A O W Y C L P /\\ pr " b " " r " e. C -> E. e skv_is P " r " (pr lz_sig e))"))
 		(theorem F blz_codedC ((U I T A O W Y C L P B Q class) (b r set) (bound e set)) (str #"b = B /\ r = Q -> (" (coded "b" "r") " <-> " (coded "B" "Q") ")") (proof (by congr)))
-		(theorem F blz_codedAt ((U I T A O W Y C L P B Q class) (bound e set) (hB "xSet B") (hQ "xSet Q")) (coded "B" "Q")
+		(theorem F blz_codeAt ((U I T A O W Y C L P B Q class) (bound e set) (hB "xSet B") (hQ "xSet Q")) (coded "B" "Q")
 			(named `(ax_mp tru (!! opsUse b (La1i hB) (!! opsUse r (La1i hQ) (mpbid (Lsyl (!! blz_codedC e) (iand ,(at 2 1) ,(at 2 2))) (La1i (imp (Lsyl (!! eal r) (Lsyl (!! eal b) (!! blz_worldAll b r e)))))))))))
+		(theorem F blz_codedAt ((U I T A O W Y C L P B Q class) (bound e set) (hB "xSet B") (hQ "xSet Q")) (coded "(lz_ofBody B)" "Q") `(!! blz_codeAt e (xSetP ,(num 2) hB) hQ))
 
 		# --A number or a name: (TERM SET NUMBER SET TYPE EQUAL NAME), the last 3 from the context
 		(theorem F blz_nameC ((A B class)) "A = B -> (bls_isName A <-> bls_isName B)" (proof (by congr)))
