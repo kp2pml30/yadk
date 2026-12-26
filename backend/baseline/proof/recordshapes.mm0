@@ -5,24 +5,24 @@ def blr_half (U T X: class) (.p: set): wff = $ E. p (((pNat p /\ paLT p u2) /\ (
 def blr_fieldsFit (D T N E Ax Bx Cx Dx V: class) (.o .p .q .r .s .t: set): wff = $ E. o E. p E. q E. r E. s E. t ((blr_half D o N /\ (blr_half o p E /\ blr_half p q Ax)) /\
   ((blr_half q r Bx /\ blr_half r s Cx) /\ (blr_half s t Dx /\ blr_half t T V))) $;
 --| The ops of rank 2 that start a body
-def blr_opens (I: class): wff = $ ~ paLT I blc_op_program /\ ~ paLT blc_op_rest I $;
+def blr_bodyOp (I: class): wff = $ ~ paLT I blc_op_program /\ ~ paLT blc_op_rest I $;
 --| `lowest` and `ops` once the op `I` is read: `L` and `K`. In rank 2 the start of a body sets them
 def blr_opsSet (M A I L K: class) (.r: set): wff =
-  $ E. r (mem_raw_loadRel M (pAdd A blf_rank) u8 r /\ (((r = u2 /\ I = blc_any_block) /\ (L = blc_up /\ K = Tb1 (Tb1 (Tb0 (Tb1 u2))))) \/ (((r = u2 /\ blr_opens I) /\ (L = blc_op_program /\ K = Tb0 (Tb1 u4))) \/
-    (~ (r = u2 /\ (I = blc_any_block \/ blr_opens I)) /\ (mem_raw_loadRel M (pAdd A blf_lowest) u8 L /\ mem_raw_loadRel M (pAdd A blf_ops) u8 K))))) $;
-def blr_ranked (M A I: class) (.l .k: set): wff =
+  $ E. r (mem_raw_loadRel M (pAdd A blf_rank) u8 r /\ (((r = u2 /\ I = blc_any_block) /\ (L = blc_up /\ K = Tb1 (Tb1 (Tb0 (Tb1 u2))))) \/ (((r = u2 /\ blr_bodyOp I) /\ (L = blc_op_program /\ K = Tb0 (Tb1 u4))) \/
+    (~ (r = u2 /\ (I = blc_any_block \/ blr_bodyOp I)) /\ (mem_raw_loadRel M (pAdd A blf_lowest) u8 L /\ mem_raw_loadRel M (pAdd A blf_ops) u8 K))))) $;
+def blr_inOps (M A I: class) (.l .k: set): wff =
   $ E. l E. k (blr_opsSet M A I l k /\ (((pNat l /\ pNat k) /\ (pNat I /\ paLT I blc_op_fill)) /\ (~ paLT I l /\ paLT I (pAdd l k)))) $;
 --| The blocks that a record names are of the input
 def blr_givenOnes (M A T Bx Cx Dx: class) (.g: set): wff =
   $ E. g (mem_raw_loadRel M (pAdd A blf_given) u8 g /\ (T = mz \/ ((T = u1 /\ paLT Bx g) \/ (T = u2 /\ (paLT Cx g /\ paLT Dx g))))) $;
 --| In rank 2 an op has its stage, only a group has lambdas, and the start and the blocks aren't those of the runtime
 def blr_stageOf (I S: class): wff = $ (I = blc_op_program /\ S = mz) \/ (((~ paLT I blc_op_word /\ ~ paLT blc_op_enter I) /\ S = u1) \/
-  ((~ I = blc_op_program /\ (blr_opens I \/ ~ paLT I blc_op_constant)) /\ S = u2)) $;
+  ((~ I = blc_op_program /\ (blr_bodyOp I \/ ~ paLT I blc_op_constant)) /\ S = u2)) $;
 def blr_staged (M A I Bx: class) (.s .i .j: set): wff = $ E. s (mem_raw_loadRel M (pAdd A blf_stage) u8 s /\ blr_stageOf I s) /\
   (E. i E. j ((mem_raw_loadRel M (pAdd A blf_lambda) u8 i /\ mem_raw_loadRel M (pAdd A blf_lambda_end) u8 j) /\ (I = blc_op_lambda <-> ~ i = j)) /\ (~ paLT blc_op_rest I -> paLT blc_run_return Bx)) $;
 --| The record with the item `F` and the `E` words `X` passes each check but that for an open branch
 def blr_readable (M A F E X: class) (.i .n .a .b .c .d .v .m .t .j .x: set): wff = $ E. i E. n E. a E. b E. c E. d E. v (F = blt_put i n a b c d v /\
-  (((blr_ranked M A i /\ E. m E. t ((blb_used i m /\ blr_fieldsFit m t n E a b c d v) /\ blr_givenOnes M A t b c d)) /\ ((mem_raw_loadRel M (pAdd A blf_rank) u8 u2 /\ ~ paLT i blc_op_program) -> blr_staged M A i b)) /\
+  (((blr_inOps M A i /\ E. m E. t ((blb_used i m /\ blr_fieldsFit m t n E a b c d v) /\ blr_givenOnes M A t b c d)) /\ ((mem_raw_loadRel M (pAdd A blf_rank) u8 u2 /\ ~ paLT i blc_op_program) -> blr_staged M A i b)) /\
     (i = mz -> A. j A. x (pr j x e. X -> ~ x = blc_any_type)))) $;
 --| What `next-record` writes: `next`, the item, how many records were read, and the ops of the block's rank
 def blr_drawing (A: class): class = $ blm_and (blm_span (pAdd A blf_next) (pAdd A blf_rank)) (blm_span (pAdd A blf_lowest) (pAdd A blf_final)) $;

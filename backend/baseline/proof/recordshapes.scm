@@ -16,19 +16,19 @@
 		(def F blr_fieldsFit ((D T N E Ax Bx Cx Dx V class) (dummy o p q r s t set)) wff
 			(flat #"E. o E. p E. q E. r E. s E. t ((blr_half D o N /\ (blr_half o p E /\ blr_half p q Ax)) /\
 			((blr_half q r Bx /\ blr_half r s Cx) /\ (blr_half s t Dx /\ blr_half t T V)))"))
-		(def F blr_opens ((I class)) wff #"~ paLT I blc_op_program /\ ~ paLT blc_op_rest I")
+		(def F blr_bodyOp ((I class)) wff #"~ paLT I blc_op_program /\ ~ paLT blc_op_rest I")
 		(def F blr_opsSet ((M A I L K class) (dummy r set)) wff
-			(str "E. r (" (word "M" "rank" "r") #" /\ (((r = u2 /\ I = blc_any_block) /\ (L = blc_up /\ K = Tb1 (Tb1 (Tb0 (Tb1 u2))))) \/ (((r = u2 /\ blr_opens I) /\ (L = blc_op_program /\ K = Tb0 (Tb1 u4))) \/ "
-				#"(~ (r = u2 /\ (I = blc_any_block \/ blr_opens I)) /\ (" (word "M" "lowest" "L") #" /\ " (word "M" "ops" "K") ")))))"))
-		(def F blr_ranked ((M A I class) (dummy l k set)) wff #"E. l E. k (blr_opsSet M A I l k /\ (((pNat l /\ pNat k) /\ (pNat I /\ paLT I blc_op_fill)) /\ (~ paLT I l /\ paLT I (pAdd l k))))")
+			(str "E. r (" (word "M" "rank" "r") #" /\ (((r = u2 /\ I = blc_any_block) /\ (L = blc_up /\ K = Tb1 (Tb1 (Tb0 (Tb1 u2))))) \/ (((r = u2 /\ blr_bodyOp I) /\ (L = blc_op_program /\ K = Tb0 (Tb1 u4))) \/ "
+				#"(~ (r = u2 /\ (I = blc_any_block \/ blr_bodyOp I)) /\ (" (word "M" "lowest" "L") #" /\ " (word "M" "ops" "K") ")))))"))
+		(def F blr_inOps ((M A I class) (dummy l k set)) wff #"E. l E. k (blr_opsSet M A I l k /\ (((pNat l /\ pNat k) /\ (pNat I /\ paLT I blc_op_fill)) /\ (~ paLT I l /\ paLT I (pAdd l k))))")
 		(def F blr_givenOnes ((M A T Bx Cx Dx class) (dummy g set)) wff
 			(str "E. g (" (word "M" "given" "g") #" /\ (T = mz \/ ((T = u1 /\ paLT Bx g) \/ (T = u2 /\ (paLT Cx g /\ paLT Dx g)))))"))
 		(def F blr_stageOf ((I S class)) wff
-			#"(I = blc_op_program /\ S = mz) \/ (((~ paLT I blc_op_word /\ ~ paLT blc_op_enter I) /\ S = u1) \/ ((~ I = blc_op_program /\ (blr_opens I \/ ~ paLT I blc_op_constant)) /\ S = u2))")
+			#"(I = blc_op_program /\ S = mz) \/ (((~ paLT I blc_op_word /\ ~ paLT blc_op_enter I) /\ S = u1) \/ ((~ I = blc_op_program /\ (blr_bodyOp I \/ ~ paLT I blc_op_constant)) /\ S = u2))")
 		(def F blr_staged ((M A I Bx class) (dummy s i j set)) wff
 			(str "E. s (" (word "M" "stage" "s") #" /\ blr_stageOf I s) /\ (E. i E. j ((" (word "M" "lambda" "i") #" /\ " (word "M" "lambda_end" "j") #") /\ (I = blc_op_lambda <-> ~ i = j)) /\ (~ paLT blc_op_rest I -> paLT blc_run_return Bx))"))
 		(def F blr_readable ((M A F E X class) (dummy i n a b c d v m t j x set)) wff
-			(str "E. i E. n E. a E. b E. c E. d E. v (F = blt_put i n a b c d v /\\ (((blr_ranked M A i /\\ E. m E. t ((blb_used i m /\\ blr_fieldsFit m t n E a b c d v) /\\ blr_givenOnes M A t b c d)) /\\ "
+			(str "E. i E. n E. a E. b E. c E. d E. v (F = blt_put i n a b c d v /\\ (((blr_inOps M A i /\\ E. m E. t ((blb_used i m /\\ blr_fieldsFit m t n E a b c d v) /\\ blr_givenOnes M A t b c d)) /\\ "
 				"((" (word "M" "rank" "u2") #" /\ ~ paLT i blc_op_program) -> blr_staged M A i b)) /\ (i = mz -> A. j A. x (pr j x e. X -> ~ x = blc_any_type))))"))
 
 		# --From 1 record to the next
