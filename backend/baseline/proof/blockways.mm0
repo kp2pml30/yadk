@@ -1,4 +1,0 @@
-import "words.mm0";
-import "follows.mm0";
---| The words of an item are 64 bits wide, also with its shift
-def blr_areWords (X: class) (.j .w: set): wff = $ A. j A. w (pr j w e. X -> pNat j /\ yb_bits u40 w) $;

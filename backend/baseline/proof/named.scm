@@ -33,7 +33,7 @@
 		(define (made-text pushed) (str "(pr (blt_with " (item-text pushed) " mz mz) Is)"))
 		(define (premise given head pushed)
 			(str #"((blr_quiet A B C S Nb Ev Eh Lo /\ blr_learns A B C S Nb Ev Eh Lo) /\ (blr_above Ev A /\ blr_between B C Z)) /\ ((blr_mayPush A Dp " (item-text pushed)
-				#" /\ blr_recounts Lo Un (pr (blt_with " (item-text head) " E X) Is) " (made-text pushed) #") /\ " (conj given) ")"))
+				#" /\ blr_recounts Lo Un (pr (blt_with " (item-text head) " E X) Is) " (made-text pushed) #")) /\ " (conj given) ")"))
 		(define (value-text v) (if (number? v) (number-text v) (symbol->string v)))
 		(define (value-set v) (if (number? v) (num v) (field-hyp v)))
 		(define (given-at count i . steps) (part i count (apply on (append steps '(anr anr)))))
@@ -56,13 +56,13 @@
 		(define (all-of ps) (foldr (λ (p r) (if r `(iand ,p ,r) p)) #false ps))
 		(define (value-bits given value) (if (number? value) `(La1i ,(bits-of 64 value)) (given-at (length given) 1)))
 		(define (row F r)
-			(apply (λ (name head given block back kind value pushed asks-steps gives-steps)
+			(lets ((name head given block back kind value pushed asks-steps gives-steps (apply values r)))
 				(let* ((vars (map field-hyp (vars-of head pushed))) (count (length given)) (texts (map car given))
 						(kept (foldr append '() (zip (λ (g i) (if (caddr g) (list ((cdr (caddr g)) (given-at count i 'anl))) '())) given (iota 0 1 count)))))
 					(known-row F name head texts '() block back kind value pushed asks-steps gives-steps (value-bits given value)
 						`(Lsyl (,(called name "_asks") hM ,@vars) (iand ,(on 'anl 'anr 'anr) ,(on 'anr 'anl)))
 						#false
-						`(Lsyl (,(called name "_gives") xSetS ,@vars) (iand ,(all-of kept) anr))))) r))
+						`(Lsyl (,(called name "_gives") xSetS ,@vars) (iand ,(all-of kept) anr))))))
 		(define F (fold row F (reverse rows)))
 
 		# --The row of an address: a block is one that was read, as `Y` says how many there are
@@ -72,7 +72,7 @@
 		(theorem F blr_underLast ((B C T class)) #"((pNat B /\ pNat C) /\ pNat T) /\ (paLT B C /\ ~ paLT T C) -> paLT B T" (proof (by lia :cert ((0 1) (1 1)))))
 		(theorem F blr_belowTop ((B C T class))
 			(str #"((pNat B /\ pNat C) /\ pNat T) /\ ((paLT B C /\ ~ paLT T C) /\ paLT T " (number-text (expt 2 64)) ") -> paLT B " (number-text (- (expt 2 64) 1)))
-			(proof (by lia :cert ((0 1) (1 1) (2 1)))))
+			(proof (by lia :cert ((0 1) (1 1) (1 1)))))
 		(theorem F blr_loadLess ((M Q X class)) (str "mem_raw_loadRel M Q u8 X -> paLT X " (number-text (expt 2 64))) '(mpbid (La1i (ordLtCongR blm_pow64)) (Lsyl (Lsyl anr anr) blm_loadBits)))
 		(define count-at "mem_raw_loadRel M (pAdd A blf_block_count) u8 ")
 		(define named-block #"(pNat Bx /\ (pr blc_names Ct e. Y /\ paLT Bx Ct))")
@@ -90,9 +90,9 @@
 				(iand (iand (iand ,(on 'anl 'anr 'anl) ,(on 'anr 'anr 'anl 'anl)) ,(on 'anr 'anr 'anr 'anl))
 					(iand (iand ,(on 'anl 'anr 'anr 'anr) ,(on 'anr 'anr 'anl 'anr)) ,(on 'anr 'anr 'anr 'anr))))))))))
 		(theorem F blr_countPut ((Y X V Ct class) (hCt "xSet Ct")) #"blr_isNew X /\ pr blc_names Ct e. Y -> pr blc_names Ct e. yb_set Y X V"
-			(named `(Lsyl (blr_putIn ,(num (offset "blc_names")) hCt) (Lsyl orr (iand (Lsyl blr_notNames (Lsyl blr_newKnown anl)) anr)))))
+			`(Lsyl (blr_putIn ,(num (offset "blc_names")) hCt) (Lsyl orr (iand (Lsyl blr_notNames (Lsyl blr_newKnown anl)) anr))))
 		(define F
-			(apply (λ (name head given block back kind value pushed asks-steps gives-steps)
+			(lets ((name head given block back kind value pushed asks-steps gives-steps (apply values addr-behind)))
 				(let ((vars (map field-hyp (vars-of head))) (seen (λ steps (apply on (append steps '(anr anr))))))
 					(known-row F 'blr_liftAddr head (list "blr_isNew Ax" named-block) '(Ct) block back kind value pushed asks-steps gives-steps (value-bits '() value)
 						`(Lmpd (Lsyl (!! blr_blockSeen t hM hY hCt) (iand (Lsyl (blr_aboveAt hM hY) (iand ,(on 'anl 'anl 'anr 'anl) ,(on 'anr 'anr 'anr))) ,(pth (seen 'anl) 'anr)))
@@ -105,5 +105,5 @@
 										(iand (Lsyl (blr_aboveAt xSetS (abp_setSet hY (xSetP hAx (xSetP ,(num kind) ,(num value))))) (iand ,(on 'anl 'anl 'anl 'anr 'anl) ,(on 'anl 'anr)))
 											(iand ,(pth (seen 'anl 'anl) 'anr 'anl)
 												(iand (Lsyl (blr_countPut hCt) (iand ,(pth (seen 'anl 'anl) 'anl) ,(pth (seen 'anl 'anl) 'anr 'anr 'anl))) ,(pth (seen 'anl 'anl) 'anr 'anr 'anr))))))
-								anr))))) addr-behind))
+								anr))))))
 	))

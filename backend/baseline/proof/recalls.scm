@@ -13,7 +13,7 @@
 		(only (backend baseline proof ways) way way-steps)
 		(only (backend baseline proof objects) current conj part add-public a-name field-hyp field-set item-text set-binders operand)
 		(only (backend baseline proof names) asks asks-way asks-text asks-classes new-name plain-name octets stash-name)
-		(only (backend baseline proof several) may-low several-way makes made-text with-item size-of names-of-items add-new hyps-of known-as known-at here elsewhere)
+		(only (backend baseline proof several) several-way makes made-text with-item size-of names-of-items add-new hyps-of known-as known-at here elsewhere)
 		(prefix (only (backend baseline proof several) F) backend/baseline/proof/several:)
 		(prefix (only (backend baseline proof named) F) backend/baseline/proof/named:))
 	(export F)
@@ -50,12 +50,12 @@
 		(define (most-steps ws) (most-of (map steps-of ws)))
 		# each with MOST steps
 		(define (add-asked F w most)
-			(apply (λ (name the-way given kind back stash names)
+			(lets ((name the-way given kind back stash names (apply values w)))
 				(let* ((own (sym (symbol->string name) "_own")) (F (asks (apply way (cons F the-way)) own the-way head given kind 0 back stash names)) (vars (append head names)) (ready (on 'anr 'anl)))
 					(add-theorem F name `((,@asks-classes ,@vars class) (b set) (hM "xSet M") ,@(set-binders vars)) (asks-text given head kind 0 back stash (cadr the-way) most)
 						(named `(Lsyl (,(stash-name "blr_asksMore" stash) hM ,(bkM-nat (steps-of w)) ,(bkM-nat most) ,(le (steps-of w) most))
-							(iand (iand ,(pth ready 'anr 'anl 'anl 'anl) ,(pth ready 'anl 'anr)) (,own hM ,@(hyps-of vars)))))))) w))
-		(define (add-pushing F w most) (apply (λ (name the-way given pushed names) (makes (apply way (cons F the-way)) name the-way head pushed given names most)) w))
+							(iand (iand ,(pth ready 'anr 'anl 'anl 'anl) ,(pth ready 'anl 'anr)) (,own hM ,@(hyps-of vars)))))))))
+		(define (add-pushing F w most) (lets ((name the-way given pushed names (apply values w))) (makes (apply way (cons F the-way)) name the-way head pushed given names most)))
 		(define (add-ways F asks pushes)
 			(let ((F (fold (λ (F w) (add-asked F w (most-steps asks))) F asks))) (fold (λ (F w) (add-pushing F w (most-steps pushes))) F pushes)))
 		# the word I of the stash
@@ -74,7 +74,7 @@
 		(define (pushes-many mem names k pushed makes hyps givens)
 			`(Lsyl (blr_liftMany ,mem hA hB hC hO hG hZ ,names hUn ,(made-set pushed))
 				(iand (iand ,(deep k 'anl 'anl 'anl) (iand (La1i (iani ,(bkM-nat (size-of pushed)) ,(le (size-of pushed) (* item (offset "blc_most-pushes"))))) ,(deep k 'anr 'anl)))
-					(exp (Lsyl (,makes ,mem hIs hDp ,@hyps) (iand ,(all-of givens) (iand ,(on 'anr 'anl) ,(on 'anr 'anr 'anl))))))))
+					(exp (Lsyl (,makes ,mem hIs ,@hyps) (iand ,(all-of givens) (iand ,(on 'anr 'anl) ,(on 'anr 'anr 'anl))))))))
 		# `known!` of Ax as KIND and 0, with words of the sets STASH behind it. COUNT things are given, the 1st is that Ax is new
 		(define (known-many w asks-steps gives-steps count k stash ask-hyps ask-givens pushed makes hyps givens)
 			(let* ((kind (list-ref w 3)) (back (list-ref w 4)) (names `(abp_setSet hY (xSetP hAx (xSetP ,(num kind) ,(num 0)))))
@@ -92,14 +92,14 @@
 				(Lsyl (!! blr_lookedOut s r g v) (Lsyl blr_look (Lsyl (blr_knownFind hM hY ,(field-hyp x) ,z-set)
 					(iand (Lsyl (blr_aboveAt hM hY) (iand ,(deep 0 'anl 'anr 'anl) ,(ever 0))) (iand ,(given-at count 0 x-index) ,in-y)))))
 				(!! opsElim s (!! opsElim r (!! opsElim g (!! opsElim v (exp ,leaf)))))))))
-		(define lift-classes '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo E X Is Y Un Rn P L R N))
+		(define lift-classes '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Ev Eh Lo E X Is Y Un Rn P L R N))
 		(define lift-sets
 			'((hM "xSet M") (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G") (hZ "xSet Z") (hIs "xSet Is") (hY "xSet Y") (hUn "xSet Un") (hE "xSet E") (hX "xSet X")))
 		# KIND is that of the new name, or #false
 		(define (row F name more given pushed kind total block proof)
-			(add-public F name `((,@lift-classes ,@head ,@more class) (b set) ,@lift-sets ,may-low ,@(set-binders (append head more)))
+			(add-public F name `((,@lift-classes ,@head ,@more class) (b set) ,@lift-sets ,@(set-binders (append head more)))
 				(str #"((blr_quiet A B C S Nb Ev Eh Lo /\ blr_learns A B C S Nb Ev Eh Lo) /\ (blr_above Ev A /\ blr_between B C Z)) /\ (blr_recounts Lo Un (pr (blt_with " (item-text head) " E X) Is) "
-					(made-text pushed) #" /\ " (conj given) ") -> blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo " (item-text head) " E X Is Y Un "
+					(made-text pushed) #" /\ " (conj given) ") -> blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_places A) Ev Eh Lo " (item-text head) " E X Is Y Un "
 					(made-text pushed) " " (if kind (str "(yb_set Y Ax (pr " (number-text kind) " mz))") "Y") " Rn " (number-text total) " " (if kind "u1" "mz") " bln_" (mm0-name block) " P L R N b")
 				(named proof)))
 
@@ -129,7 +129,7 @@
 		# --`to any`: an object stays, and a word becomes one
 		(define any-block "row-to-any")
 		(define any-back "row-to-any+112")
-		(define (any-ask name kind value facts stash) (asked name any-block '("row-to-any+121") (list new-name) b (known-at 'Qb #true 'Bx kind value facts) 1 any-back stash))
+		(define (any-ask name kind value facts stash) (asked name any-block '("row-to-any+121") (list new-name) '() (known-at 'Qb #true 'Bx kind value facts) 1 any-back stash))
 		(define any-asks (list (any-ask "blr_anyObject" 1 'Vk (list here) '(1)) (any-ask "blr_anyHere" 'Rk 'Vk (list here (fact-other 1)) '(Rk)) (any-ask "blr_anyElse" 'Rk 'Vk (list elsewhere) '(0))))
 		(define object-items (list (list "zext" 64 (up 'Ax) (up 'Bx) 0 0 0)))
 		(define word-items (list (list "to-word" 0 (up 'Ax) (up 'Bx) 0 0 0)))
@@ -156,7 +156,7 @@
 		(define load-block "row-load")
 		(define load-back "row-load+152")
 		(define (load-ask name kind value facts stash) (λ (n)
-			(asked (str name (number->string n)) load-block '("row-load+192" "row-load+176" "row-load+163") (list new-name (octets n) (plain-name 'Bx)) (append (list (list 'load 'A (current "n") n)) (append b c))
+			(asked (str name (number->string n)) load-block '("row-load+192" "row-load+176" "row-load+163") (list new-name (octets n) (plain-name 'Bx)) (append (list (list 'load 'A (current "n") n)) b)
 				(known-at 'Qb #true 'Cx kind value facts) 0 load-back stash)))
 		(define load-cases
 			(list (load-ask "blr_loadStart" 2 0 (list here) '(1)) (load-ask "blr_loadBeyond" 'Rk 'Vk (list here '((eq Rk 2) yes "Rk = u2") '((eq Vk 0) no "~ Vk = mz")) '(0))
@@ -174,7 +174,7 @@
 		# WS are the ways for 1 and 8 octets, KNOWN is at depth K
 		(define (load-leaf count k ws stash sets known push more)
 			(let ((case-of (λ (w) `(exp ,(known-many w (most-steps all-load-asks) (most-steps load-pushes) count (+ k 1) (list (num stash)) (append head-hyps sets)
-					(list (given-at count (+ k 2) 0) (on 'anl 'anr) (given-at count (+ k 2) 2) (behind 2 known)) (list-ref push 3) (car push) head-hyps
+					(list (given-at count (+ k 2) 0) ,(on 'anl 'anr) (given-at count (+ k 2) 2) (behind 2 known)) (list-ref push 3) (car push) head-hyps
 					(append (list (new-known count (+ k 3))) (append (map (λ (i) (given-at count (+ k 3) i)) more) (list stash-in))))))))
 				`(Lmpd ,(given-at count k 1) (eord ,(case-of (car ws)) ,(case-of (cadr ws))))))
 		(define load-given (list new-text "blt_isSize Fn" (is 'Bx) (is 'Cx)))
@@ -204,7 +204,7 @@
 		(define get-block "row-get")
 		(define get-back "row-get+213")
 		(define (get-ask name kind facts stash)
-			(asked name get-block '("row-get+230" "row-get+226") (list new-name (plain-name 'Bx)) (append b c) (known-at 'Qb #true 'Cx kind 'Vk facts) 1 get-back stash))
+			(asked name get-block '("row-get+230" "row-get+226") (list new-name (plain-name 'Bx)) b (known-at 'Qb #true 'Cx kind 'Vk facts) 1 get-back stash))
 		(define get-asks (list (get-ask "blr_getSlot" 2 (list here (less 'Vk)) '(2 Vk)) (get-ask "blr_getHere" 'Rk (list here (fact-other 2)) '(Rk Vk)) (get-ask "blr_getElse" 'Rk (list elsewhere) '(0 Vk))))
 		(define get-pushes
 			(list (pushing "blr_getSlot" get-back '() (append (list (list 'below 'Iv slots-end)) (append a (append b (list (stash-item 0 2) (stash-item 1 'Iv))))) (slot-items get-item)
