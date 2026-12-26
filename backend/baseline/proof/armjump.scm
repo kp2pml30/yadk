@@ -26,7 +26,7 @@
 		(theorem F blr_loneNat ((H K class)) "blr_lone H K -> pNat H" (named 'anl))
 		(theorem F blr_loneAt ((H K class) (bound p u set)) (str #"blr_lone H K /\ pr p u e. K -> " (beside "p")) (named `(Lmpd anr (Lsyl (!! eal u) (Lsyl (!! eal p) ,(on 'anl 'anr))))))
 		(theorem F blr_owedNat ((V Vf Ls Z K N class) (bound p u set)) #"blt_owed V Vf Ls Z K N /\ pr p u e. K -> pNat p"
-			(named (pth `(Lmpd anr (Lsyl (!! eal u) (Lsyl (!! eal p) ,(on 'anl 'anr)))) 'anl 'anl)))
+			(named (pth `(Lmpd anr (Lsyl (!! eal u) (Lsyl (!! eal p) ,(on 'anl 'anr)))) 'anl 'anl 'anl)))
 		(define waiting #"(blt_owed V Vf Ls Z K N /\ blr_lone H K)")
 		(define small #"(pNat I /\ ~ paLT (Tb1 u1) I)")
 		(define nats (str #"((pNat H /\ pNat P) /\ " small ")"))
@@ -43,7 +43,7 @@
 				(named `(!! opsUse j (Lsyl abl_natSet ,nat-j) (!! opsUse b (Lsyl abl_natSet ,(on 'anl 'anr 'anr 'anl))
 					(mpbid ,(congr 'congr_abs_ob same j-is 'anr) (mpbird
 						(Lmpd (iand (mpbird (Lsyl bNatCong ,j-is) (Lsyl ,nat-j ,old)) (mpbird (noteqd ,(congr 'congr_blt_inHole same j-is)) (Lsyl (!! blr_noPlace q r) (Lsyl anl ,old))))
-							(Lsyl (!! eal b) (Lsyl (!! eal j) (Lsyl ,(on 'anl 'anl 'anl 'anl) ,old))))
+							(Lsyl (!! eal b) (Lsyl (!! eal j) (Lsyl ,(on 'anl 'anl 'anl 'anl 'anl) ,old))))
 						(mpbird ,(congr 'congr_abs_ob same j-is 'anr) (Lsyl anr ,old)))))))))
 		(theorem F blr_holeFour ((V Vf Ls Z K N H X class) (bound a b c d j e q r set)) (str waiting " -> blt_four Vf H X -> blt_four V H X")
 			(let* ((zero (congr 'congr_abs_ob same `(Lsyl blm_zero (Lsyl blr_loneNat ,(on 'anl 'anr))) same)) (ob0 (λ (p) `(mpbird ,zero ,(p `(mpbid ,zero ,(on 'anr 'anr 'anl 'anl))))))

@@ -24,7 +24,7 @@
 				`(!! iald j (!! iald b (exp (casesd
 					(exp (exp (Lsyl (!! blr_holeOctet i) (iand ,all (iand (iand ,nat-j ,(on 'anl 'anr)) anr)))))
 					(exp (exp (Lmpd
-						(Lmpd anr (Lmpd (iand ,(on 'anl 'anl 'anr 'anl) (mtd ,(on 'anl 'anl 'anr 'anr) (exp (Lmpd (Lsyl (!! blo_holeAnd h) anr)
+						(Lmpd anr (Lmpd (iand ,(on 'anl 'anl 'anr 'anl) (mtd ,(on 'anl 'anl 'anr 'anr) (exp (Lmpd (Lsyl (!! blo_gapAnd h) anr)
 								(eord (La1i Lid) (exp (sylc absurd ,(on 'anl 'anl 'anl 'anr) anr)))))))
 							(Lsyl (!! eal b) (Lsyl (!! eal j) ,(on 'anl 'anl 'anl 'anr 'anl 'anl)))))
 						(Lsyl (blr_otherOctet xSetS) (iand ,all (iand (iand ,nat-j (Lsyl blr_obNat anr)) (Lsyl blo_notIn ,(on 'anl 'anr))))))))))))))

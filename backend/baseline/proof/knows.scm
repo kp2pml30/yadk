@@ -60,7 +60,7 @@
 			(let ((all (pth state-at 'anl 'anr)))
 				`(Lsyl (blr_allHeld hA hB hC hO hG hZ) (iand ,all (iand (Lsyl blr_frameHeld ,(core-of (core-in all) 'order)) ,frame-same)))))
 		(define F (add-theorem F 'blr_behindAssign `((,@classes class) (m n s set) (bound e1 e2 e3 e4 e5 e6 x y p q u set) ,@set-hyps)
-			(str "((" stat #" /\ " before #") /\ (blm_same " frame #" M m /\ " scope-in #")) /\ " told " -> (" (state "n" after left "Re" "Kc") #" /\ blr_kept A B S Z Eh Y M n)")
+			(str "((" stat #" /\ " before #") /\ (blm_same " frame #" M m /\ " scope-in #")) /\ " told " -> (" (state "n" after left "Re" "Kc") #" /\ blr_remains A B S Z Eh Y M n)")
 			(let* ((given (on 'anl 'anl 'anl)) (st (on 'anl 'anl 'anr)) (began (on 'anl 'anr)) (told-at (on 'anr)) (ready (pth st 'anl 'anl 'anl)) (all (pth st 'anl 'anr)) (coming (pth st 'anr 'anl 'anl)) (ev (pth st 'anr 'anl 'anr 'anl))
 					(order (core-of (core-in all) 'order)) (learns (pth given 'anl 'anl)) (above (pth given 'anl 'anr 'anl)) (between (pth given 'anl 'anr 'anr)) (known (pth given 'anr 'anl)) (kind (pth given 'anr 'anr 'anl))
 					(frame-same (fst began)) (scope (pth began 'anr 'anl)) (marks (pth told-at 'anl 'anl)) (words (pth told-at 'anl 'anr 'anl)) (others (pth told-at 'anl 'anr 'anr)) (within (snd told-at))
@@ -86,19 +86,21 @@
 						(iand (iand (Lmpd ,coming (Lsyl blr_comingKeep ,behind-same))
 								(iand ,(fst learnt) (Lmpd ,(pth st 'anr 'anl 'anr 'anr) (Lmpd ,changed (Lsyl (!! blr_learnsLo e1 e2 e3 e4 e5 e6 hM xSetS (xSetP hUn (xSetP (xSetP hFi (xSetP hE hX)) hIs))) ,learns)))))
 							(iand ,same ,(pth st 'anr 'anr 'anr))))
-					(iand (Lsyl blm_sameLess (iand (Lsyl blr_mineInner (iand ,order ,between)) ,mine-same)) ,(snd learnt))))))
+					(iand (iand (Lsyl blm_sameLess (iand (Lsyl blr_mineInner (iand ,order ,between)) ,mine-same)) ,(snd learnt))
+						(Lsyl blr_bodyFar (iand ,order (iand ,(region-far order mine '(("body" "last-block"))) ,mine-same))))))))
 
 		# --What is left to show behind the row, from `M` and from behind `assign`
-		(define (post m y o) (str "((" (all o "Re") #" /\ blr_kept A B S Z Eh " y " " m " " o #") /\ (blr_coming " o #" A S Zs Dp Js /\ (pr " o #" Ye e. Ev /\ pr " o " (pr Un Js) e. Lo)))"))
+		(define (post m y o) (str "((" (all o "Re") #" /\ blr_remains A B S Z Eh " y " " m " " o #") /\ (blr_coming " o #" A S Zs Dp Js /\ (pr " o #" Ye e. Ev /\ pr " o " (pr Un Js) e. Lo)))"))
 		(define (end m y o) (str "A. " o " (" (post m y o) " -> blp_ok P L R bln_next " o " " run " b N)"))
 		(define end-hyps (filter (λ (h) (not (memq (car h) '(hUn hFi hE hX hIs)))) set-hyps))
 		(define F (add-theorem F 'blr_endThen `((,@(without '(Rg Kc Kg Is Fi E X)) Js Ye R class) (b set) (n set) (bound e1 e2 e3 e4 e5 e6 o set) ,@end-hyps)
-			(str #"((blr_learns A B C S Nb Ev Eh Lo /\ blr_isKnown Xn) /\ blr_kept A B S Z Eh Y M n) /\ " (end "M" "Y" "o") " -> " (end "n" after "o"))
-			(let ((kept1 (on 'anl 'anr)) (kept2 (on 'anr 'anl 'anr)))
+			(str #"((blr_learns A B C S Nb Ev Eh Lo /\ blr_isKnown Xn) /\ blr_remains A B S Z Eh Y M n) /\ " (end "M" "Y" "o") " -> " (end "n" after "o"))
+			(let ((kept1 (on 'anl 'anr 'anl)) (kept2 (on 'anr 'anl 'anr 'anl)))
 				`(Lmpd anr (Lsyl (!! alimd o (imim1d (exp
 					(iand
-						(iand ,(on 'anr 'anl 'anl) (iand (Lsyl blm_sameThen (iand ,(fst kept1) ,(fst kept2)))
-							(Lmpd (iand ,(on 'anl 'anl 'anr) (iand ,(snd kept1) ,(snd kept2))) (Lsyl (!! blr_learnsThen e1 e2 e3 e4 e5 e6 hM xSetS xSetS hY hXn ,value) ,(on 'anl 'anl 'anl)))))
+						(iand ,(on 'anr 'anl 'anl) (iand (iand (Lsyl blm_sameThen (iand ,(fst kept1) ,(fst kept2)))
+								(Lmpd (iand ,(on 'anl 'anl 'anr) (iand ,(snd kept1) ,(snd kept2))) (Lsyl (!! blr_learnsThen e1 e2 e3 e4 e5 e6 hM xSetS xSetS hY hXn ,value) ,(on 'anl 'anl 'anl))))
+							(Lsyl blr_bodyThen (iand ,(on 'anl 'anr 'anr) ,(on 'anr 'anl 'anr 'anr)))))
 						,(on 'anr 'anr))))) anl)))))
 
 		# --The 1st block goes to `assign`, which gives the name Xn the kind Kd and the number Vx and returns to `Bn`, and `Bn` is a row. With STASH also the words

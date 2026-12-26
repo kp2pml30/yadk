@@ -85,7 +85,7 @@
 		(define (with-results equal p) (if (find (λ (e) e) equal) `(mpbird ,(all-equal "blr_leads" equal) ,p) p))
 
 		# --The state
-		(define pool (map (λ (i) (string->symbol (str "v" (number->string i)))) (iota 0 1 60)))
+		(define pool (map (λ (i) (string->symbol (str "v" (number->string i)))) (iota 0 1 120)))
 		(define (n k) `(La1i ,(bkM-nat k)))
 		(define (has st k) (let ((p (assq k st))) (if p (cdr p) (error "links: not in the state" k))))
 		(define (word-at st key) (cdr (or (assoc key (has st 'words)) (error "links: no word at" key))))

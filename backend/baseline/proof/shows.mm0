@@ -57,11 +57,12 @@ def blt_end (F E X T: class) (.i .n .a .b .c .d .v .m .s: set): wff = $ E. i E. 
   i = blc_op_exit /\ (bls_isName b /\ T = sx_bExit m))) $;
 --| The words `X` are the types `T` of the `E` parameters, the names from 1 on, which get the widths `D`: 65 is that of all large ones
 def blt_kind (T X: class) (.n .s: set): wff =
-  $ E. n (T = sx_bBv n /\ (natv n = X \/ X = blc_any_type /\ natv n = u40)) \/ E. s (T = sx_bCodeOf s /\ (paLT u40 X /\ ~ X = blc_any_type)) $;
+  $ E. n (T = sx_bBv n /\ (blt_isWidth X /\ natv n = X \/ X = blc_any_type /\ natv n = u40)) \/ E. s (T = sx_bCodeOf s /\ X = mz) $;
 def blt_widthOf (X W: class): wff = $ ~ paLT u40 X /\ W = X \/ (X = blc_any_type /\ W = u40 \/ (paLT u40 X /\ ~ X = blc_any_type) /\ W = Tb1 u20) $;
+def blr_single (Y: class) (.x .z .w: set): wff = $ A. x A. z A. w (pr x z e. Y /\ pr x w e. Y -> z = w) $;
 def blt_params (T E X D: class) (.b .t .c .x .w .n: set): wff = $ ((sx_isList sxt_BTy T /\ natv (list_len T) = E) /\ A. b A. t A. c (T = list_append b (sx_Cons t c) ->
   E. x E. w ((pr (natv (list_len b)) x e. X /\ (blt_kind t x /\ blt_widthOf x w)) /\ pr (ms (natv (list_len b))) w e. D))) /\
-  (pr mz mz e. D /\ A. n ((pNat n /\ paLT E n) -> pr n mz e. D)) $;
+  (pr mz mz e. D /\ (A. n ((pNat n /\ paLT E n) -> pr n mz e. D) /\ blr_single D)) $;
 --| From `I` to `J` the ELF `V` has the instructions `X`; and from `I` to `C` the test `X` and a jump on the condition `J` to `N`
 def blt_text (V Ls X I J: class): wff = $ ((pNat I /\ pNat J) /\ sx_isList abs_ins X) /\ abl_text V J (ab_puts X Ls sx_Nil) I mz $;
 def blt_jcc (J U: class): class = $ sx_Cons (sx_iRaw (sx_Cons (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))) (sx_Cons J sx_Nil))) (sx_Cons (sx_iQuad U) sx_Nil) $;
@@ -69,7 +70,8 @@ def blt_fork (V Ls X J I C N: class) (.m .u: set): wff =
   $ E. m E. u ((blt_text V Ls X I m /\ blt_text V Ls (blt_jcc J u) m C) /\ (sx_isNat u /\ pAdd C (natv u) = N)) $;
 --| What the items to come are, and what code they have in the ELF `V`. A member with `Q` = 0 says: from the item list `R` to `Rn` there is a body, `X` with the
 --| blocks that come at the ends of its arms; with the state `S` before it, the widths `D` and the names `Y` of a higher rank its code is from `I` to `J`.
---| With `Q` = 1 there are the blocks `X`, each a pair of its number with the types and the body
+--| With `Q` = 1 there are the blocks `X`, each a pair of its number with the types and the body. With `Q` = 2 it is as for 0, but `S` is the state with a name and
+--| its comparison: these are read, wait for the branch on them, which may be among items of a higher rank yet, and have no code
 def blt_is (Q S D Y R I X Rn J: class): class = $ pr (pr (pr Q (pr S (pr D Y))) (pr R I)) (pr X (pr Rn J)) $;
 def blt_block (F K T: class) (.z .o: set): class = $ {z | E. o (blt_starts F o /\ z = pr o (pr K T))} $;
 --| `Z` is the address of octet 0. An item of a higher rank is other items instead: `Rr` has the pairs of `Y` and the items before and after, and `En` has the
@@ -86,17 +88,20 @@ def blt_showsRule (V Ls Z Rr En: class) (.i .y .s .d .h .f .e .x .r .a .b .t .g 
     ((blt_is mz s d h r c (pr t g) j k e. i /\ (blt_is u1 s d h j k q l m e. i /\ blt_is mz s d h l m (pr u v) p b e. i)) /\ blt_branch f n) /\
     (blt_fork V Ls (bl_test s (sx_bWord n)) (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) a c m /\
       y = blt_is mz s d h (pr (blt_with f e x) r) a (pr (sx_bBranch n t u) (blm_and g (blm_and q v))) p b)) \/ (
-  E. s E. d E. h E. f E. e E. x E. z E. r E. a E. b E. t E. g E. n E. o E. w E. c E. j E. k E. l E. m E. p E. q E. u E. v (
+  E. s E. d E. h E. f E. e E. x E. r E. a E. b E. t E. g E. n E. o E. w E. j E. u (
+    (blt_is u2 (pr s (pr n o)) d h r a (pr (sx_bLet n o (sx_bBranch n t u)) g) j b e. i /\ (blt_let d f n o w /\ ~ bl_fuse n o (sx_bBranch n t u) = sx_Z)) /\
+    y = blt_is mz s d h (pr (blt_with f e x) r) a (pr (sx_bLet n o (sx_bBranch n t u)) g) j b) \/ (
+  E. s E. d E. h E. z E. r E. a E. b E. t E. g E. n E. o E. c E. j E. k E. l E. m E. p E. q E. u E. v (
     ((blt_is mz (bl_set s n (sx_pConst (sx_B1 sx_Z))) (yb_set d (natv n) u1) h r c (pr t g) j k e. i /\
       (blt_is u1 s d h j k q l m e. i /\ blt_is mz (bl_set s n (sx_pConst sx_Z)) (yb_set d (natv n) u1) h l m (pr u v) p b e. i)) /\
-      ((blt_let d f n o w /\ blt_branch z n) /\ ~ bl_fuse n o (sx_bBranch n t u) = sx_Z)) /\
+      (blt_branch z n /\ ~ bl_fuse n o (sx_bBranch n t u) = sx_Z)) /\
     (blt_fork V Ls (bl_test s o) (bl_fuse n o (sx_bBranch n t u)) a c m /\
-      y = blt_is mz s d h (pr (blt_with f e x) (pr (blt_with z mz mz) r)) a (pr (sx_bLet n o (sx_bBranch n t u)) (blm_and g (blm_and q v))) p b)) \/ (
+      y = blt_is u2 (pr s (pr n o)) d h (pr (blt_with z mz mz) r) a (pr (sx_bLet n o (sx_bBranch n t u)) (blm_and g (blm_and q v))) p b)) \/ (
   E. s E. d E. h E. f E. r E. a E. b E. c E. j E. k E. q E. x ((blt_is q s d k c a x j b e. i /\ (pr (pr h (pr f r)) (pr k c) e. Rr /\ (q = u1 <-> blt_opens f))) /\ y = blt_is q s d h (pr f r) a x j b) \/ (
   E. s E. d E. h E. r E. a (pNat a /\ y = blt_is u1 s d h r a mz r a) \/
   E. s E. d E. h E. f E. e E. x E. r E. a E. b E. t E. g E. n E. c E. j E. k E. l E. m E. v (
     ((blt_is mz (bl_enter k) l v r a (pr t g) j c e. i /\ blt_is u1 s d h j c m n b e. i) /\ ((E. o (blt_starts f o /\ blt_address Ls o (pAdd Z a)) /\ blt_params k e x l) /\
-      pr (pr h (blt_with f e x)) v e. En)) /\ y = blt_is u1 s d h (pr (blt_with f e x) r) a (blm_and (blt_block f k t) (blm_and g m)) n b)))))))) $;
+      pr (pr h (blt_with f e x)) v e. En)) /\ y = blt_is u1 s d h (pr (blt_with f e x) r) a (blm_and (blt_block f k t) (blm_and g m)) n b))))))))) $;
 def blt_shows (V Ls Z Rr En X: class): wff = $ sx_ind (blt_showsRule V Ls Z Rr En) X $;
 --| No block, and a body that is only its end
 theorem blt_showsNone (V Ls Z Rr En: class) {s d h r a: set}: $ pNat a -> blt_shows V Ls Z Rr En (blt_is u1 s d h r a mz r a) $;

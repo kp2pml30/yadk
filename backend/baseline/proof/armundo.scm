@@ -30,9 +30,9 @@
 		# --Numbers: the log is within the S octets, and there are at most as many turns as the 1st arm was paid for
 		(define fits #"((pNat F /\ (pNat K /\ pNat R)) /\ (~ paLT F C /\ ~ paLT T (blu_at F (pAdd K R))))")
 		(theorem F blr_logIn ((A B C O S T F K R class))
-			(str #"(((pNat A /\ pNat B) /\ (pNat C /\ (pNat O /\ pNat S))) /\ ((~ paLT B (pAdd A blc_size_arena) /\ ~ paLT C B) /\ (~ paLT O C /\ ~ paLT (pAdd A S) O))) /\ "
+			(str #"(((pNat A /\ pNat B) /\ (pNat C /\ (pNat O /\ pNat S))) /\ ((~ paLT B (pAdd A blc_size_arena) /\ ~ paLT C B) /\ (~ paLT O C /\ (~ paLT (pAdd A S) O /\ ~ paLT u800000000000 (pAdd A S))))) /\ "
 				#"((pNat T /\ (~ paLT T C /\ ~ paLT O T)) /\ " fits ") -> ~ paLT F A /\\ ~ paLT (pAdd A S) (pAdd F (pMul " (number-text change) " K))")
-			(proof (by lia :cert (((6 1) (1 1) (0 1)) ((3 1) (5 1) (7 1))))))
+			(proof (by lia :cert (((7 1) (1 1) (0 1)) ((3 1) (6 1) (8 1))))))
 		(theorem F blr_bitsLess ((Z class)) (str #"pNat Z /\ paLT (pAdd Z " (number-text branch) ") " word-end " -> pNat Z /\\ paLT Z " word-end) (proof (by lia :cert (#false ((0 1))))))
 		(define paid (str "((" fits #" /\ T = blu_at F (ms N)) /\ ((pNat T /\ pNat N) /\ (pNat X /\ pAdd R X = N)))"))
 		(theorem F blr_turnsOver ((C T F K R N X class)) (str paid #" /\ paLT (ms X) K -> paLT T (blu_at F (pAdd K R))") (proof (by lia :cert ((0 1) (1 -24) (4 24)))))

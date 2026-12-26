@@ -1,3 +1,15 @@
 import "armstart.mm0";
 import "armjump.mm0";
 import "flagged.mm0";
+--| The start of a 2nd arm, where the jump has fused no comparison: the state is again that of the start of the branch
+theorem blr_secondPlain (J V Vf M A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K Xc Jc In Im P L R N: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $):
+  $ ((blr_all J V Vf M A B C O S G I Q H Sr D W Z F (ms Rn) Hw Ls Ad Nb K /\ blt_fork Vf Ls Xc Jc I In Im) /\ (blr_between B C Z /\ blr_between B C (pAdd Z blc_size_branch))) /\
+    ((blr_rowed J A L /\ paLT Im u100000000) /\ pNat Rn) ->
+    blr_arms J Vf M A B C O S G Im H Sr D W Z F Ls Ad Nb Rn (blr_saved M A Z G O In mz Rn) (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u4)))))) (Tb1 u8) P L R N b $;
+--| And where it has fused the comparison `Cx`: that is 0 in this arm
+theorem blr_secondFused (J V Vf M A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K Xc Jc In Im Cx P L R N: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $):
+  $ (((blr_all J V Vf M A B C O S G I Q H Sr D W Z F (ms Rn) Hw Ls Ad Nb K /\ blt_fork Vf Ls Xc Jc I In Im) /\ (blr_between B C Z /\ blr_between B C (pAdd Z blc_size_branch))) /\
+    ((blr_rowed J A L /\ paLT Im u100000000) /\ pNat Rn)) /\ (sx_isNat Cx /\ bls_isName (natv Cx)) ->
+    blr_arms J Vf M A B C O S G Im H (bl_set Sr Cx (sx_pConst sx_Z)) (yb_set D (natv Cx) u1) W Z F Ls Ad Nb Rn (blr_saved M A Z G O In (pAdd u1 (natv Cx)) Rn) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2))))))) (Tb1 u8) P L R N b $;

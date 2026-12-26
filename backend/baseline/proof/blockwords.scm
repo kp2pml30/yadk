@@ -110,8 +110,8 @@
 						(Lsyl (!! blr_twoOdd x) (iand ,(on 'anl 'anl 'anr 'anl) (sylc abp_loadUniq ,(load (on 'anl 'anr 'anr)) ,(on 'anl 'anl 'anl 'anr 'anl)))))))
 					(exp (Lsyl (!! blr_blockSet f) (Lmpd ,(on 'anl 'anr 'anr) (Lmpd (iand ,(on 'anl 'anr 'anl) anr) (Lsyl (!! eal e) (Lsyl (!! eal l) ,(on 'anl 'anl 'anl 'anl))))))))))))))
 		(define (put-text p q f)
-			(str "((((blt_patch V W " p " (pAdd " f " (pMul u2 " q #")) /\ (blt_early K " p #" /\ pNat " p #")) /\ ((pNat " q #" /\ ~ " p #" = mz) /\ (" f #" = mz \/ " f #" = u1))) /\ blt_others M N A Nb B) /\ (mem_raw_loadRel M " (word "B")
-				" u8 (pMul u2 " q #") /\ mem_raw_loadRel N " (word "B") " u8 (pMul u2 " p "))) -> blt_table M A Nb V Ls Z K -> blt_table N A Nb W Ls Z (yb_set K " p " (pr B " f "))"))
+			(str "(((((blt_patch V W " p " (pAdd " f " (pMul u2 " q #")) /\ (blt_early K " p #" /\ pNat " p #")) /\ ((pNat " q #" /\ (~ " p #" = mz /\ ~ paLT " p " (pAdd " q #" u4))) /\ (" f #" = mz \/ " f #" = u1))) /\ blt_others M N A Nb B) /\ (mem_raw_loadRel M " (word "B")
+				" u8 (pMul u2 " q #") /\ mem_raw_loadRel N " (word "B") " u8 (pMul u2 " p #"))) /\ (pNat B /\ paLT B Nb)) -> blt_table M A Nb V Ls Z K -> blt_table N A Nb W Ls Z (yb_set K " p " (pr B " f "))"))
 		(theorem F blr_tableC ((M N A Nb V W K Ls Z B I Q D class) (p q f set)) (str #"(p = I /\ q = Q) /\ f = D -> ((" (put-text "p" "q" "f") ") <-> (" (put-text "I" "Q" "D") "))") '(:steps (by congr)))
 		(theorem F blr_tablePut ((M N A Nb V W K Ls Z B I Q D class) (bound p q f set) (hB "xSet B") (hD "xSet D")) (str #"pNat I /\ pNat Q -> " (put-text "I" "Q" "D"))
 			`(!! opsUse p (Lsyl abl_natSet anl) (!! opsUse q (Lsyl abl_natSet ,(on 'anl 'anr)) (!! opsUse f (La1i hD)
@@ -125,10 +125,9 @@
 		(theorem F blr_blockOver ((A B O S Nb Bl class)) (str near-at #" /\ ~ paLT Bl " (number-text (expt 2 44)) " -> paLT u800000000000 (pAdd A S)") (proof (by lia :cert ((5 8) (2 8) (1 1) (3 1) (4 1)))))
 		(theorem F blr_blockLess ((A B O S Nb Bl class)) (str near-at " -> pNat Bl /\\ paLT Bl " (number-text (expt 2 44)))
 			`(iand ,(on 'anl 'anr 'anl 'anr) (casesd (exp anr) (exp (sylc absurd ,(on 'anl 'anl 'anl 'anl 'anr) blr_blockOver)))))
-		(theorem F bls_downO ((A B C O S class)) (str order " -> ~ paLT (pAdd A S) O") (on 'anr 'anr 'anr))
 		(define wide
 			(let ((ord (on 'anl 'anr)) (area (on 'anl 'anl 'anl)))
-				`(iand (iand (iand ,area (iand (Lsyl bls_natB ,ord) (Lsyl bls_natO ,ord))) (iand ,(on 'anr 'anl 'anr) ,(on 'anr 'anr))) (iand (Lsyl blr_upBlocks ,ord) (Lsyl bls_downO ,ord)))))
+				`(iand (iand (iand ,area (iand (Lsyl bls_natB ,ord) (Lsyl bls_natO ,ord))) (iand ,(on 'anr 'anl 'anr) ,(on 'anr 'anr))) (iand (Lsyl blr_upBlocks ,ord) (Lsyl bls_upOut ,ord)))))
 		(theorem F blr_wordArea ((M A B C O S Nb Bl class)) (str size-of " -> blm_area M " (word "Bl") " u8")
 			`(Lsyl blk_part (iand ,(on 'anl 'anl) (iand (iand (Lsyl blt_wordNat anr) ,(n 8)) (iand (Lsyl blr_wordOver ,wide) (Lsyl blr_wordIn ,wide))))))
 		(theorem F blr_wordBelow ((M A B C O S Nb Bl class)) (str size-of " -> pNat Bl /\\ paLT Bl " (number-text (expt 2 44))) `(Lsyl blr_blockLess ,wide))
@@ -152,6 +151,9 @@
 		(theorem F blr_waitBelow ((P I class)) (str #"((pNat P /\ pNat I) /\ paLT I " max31 #") /\ ~ paLT I (pAdd P u4) -> paLT P " max31) (proof (by lia :cert ((0 1) (1 1)))))
 		(theorem F blr_waitLast ((P I class)) (str #"((pNat P /\ pNat I) /\ paLT I " max31 #") /\ (P = mz \/ ~ paLT I (pAdd P u4)) -> pNat P /\ paLT P " max31)
 			`(iand ,(on 'anl 'anl 'anl) (Lmpd anr (eord (exp (mpbird (Lsyl word_ltCongL anr) (La1i ,(bkM-lt 0 (expt 2 31))))) (exp (Lsyl blr_waitBelow (iand ,(on 'anl 'anl) anr)))))))
+		(theorem F blr_startBefore ((I class)) (str #"pNat I /\ ~ paLT I " (number-text (offset "blc_head-size")) " -> ~ paLT I (pAdd mz u4)") (proof (by lia :cert ((0 1)))))
+		(theorem F blr_beforeWait ((P I class)) #"((pNat P /\ pNat I) /\ ~ paLT I blc_head_size) /\ (P = mz \/ ~ paLT I (pAdd P u4)) -> ~ paLT I (pAdd P u4)"
+			`(Lmpd anr (eord (exp (mpbird (noteqd ,(congr 'congr_paLT same '(Lsyl Taddeq1 anr))) (Lsyl blr_startBefore (iand ,(on 'anl 'anl 'anl 'anr) ,(on 'anl 'anl 'anr))))) (La1i Lid))))
 
 		# --What the 4 octets are
 		(define four-names '(a c d j e p u f g))
