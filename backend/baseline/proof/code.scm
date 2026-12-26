@@ -4950,19 +4950,18 @@
   (oLet 14 (oB (bAdd 64 8 9)) (oJump 559 (14 2 3 4 5 6 12))) (oLet 14 (oB (bConst 64 16)) (oLet 15 (oB (bAdd 64 8 14)) (oLet 16 (oB (bLoad
   15 8)) (oJump 559 (16 2 3 4 5 6 12)))))))))))))
 ("octets-slot+17" 559 ((oBv 64) (oBv 64) (oBv 64) (oBv 64) (oBv 64) (oBv 64) (oBv 64)) (oJump 557 (7 1 2 3 4 5 6)))
-("bind-symbol" 560 ((oBv 64) (oBv 64) (oBv 64)) (oLet 4 (oB (bConst 64 13)) (oLet 5 (oB (bSub 64 2 4)) (oLet 6 (oB (bConst 64 10)) (oLet 7
-  (oB (bLtu 6 5)) (oBranch 7 (oLet 8 (oB (bConst 64 144)) (oLet 9 (oB (bAdd 64 1 8)) (oLet 10 (oB (bLoad 9 8)) (oLet 11 (oB (bShl 64 5 2))
-  (oLet 12 (oB (bAdd 64 10 11)) (oLet 13 (oB (bConst 64 16)) (oLet 14 (oB (bAdd 64 12 13)) (oLet 15 (oB (bLoad 14 8)) (oLet 16 (oB (bConst
-  64 264)) (oLet 17 (oB (bAdd 64 1 16)) (oLet 18 (oB (bLoad 17 8)) (oLet 19 (oB (bEq 15 18)) (oBranch 19 (oLet 20 (oB (bConst 64 38))
-  (oJump 456 (1 20))) (oLet 20 (oB (bConst 64 168)) (oLet 21 (oB (bAdd 64 1 20)) (oLet 22 (oB (bLoad 21 8)) (oLet 23 (oB (bConst 64 32))
-  (oLet 24 (oB (bAdd 64 22 23)) (oLet 25 (oB (bConst 64 176)) (oLet 26 (oB (bAdd 64 1 25)) (oLet 27 (oB (bLoad 26 8)) (oLet 28 (oB (bLtu
-  27 24)) (oBranch 28 (oLet 29 (oB (bConst 64 41)) (oJump 456 (1 29))) (oLet 29 (oB (bAdd 64 1 20)) (oLet 30 (oB (bAdd 64 22 23)) (oDo (oB
-  (bStore 29 8 30)) (oDo (oB (bStore 22 8 2)) (oLet 31 (oB (bConst 64 8)) (oLet 32 (oB (bAdd 64 22 31)) (oLet 33 (oB (bLoad 12 8)) (oDo
-  (oB (bStore 32 8 33)) (oLet 34 (oB (bAdd 64 22 13)) (oLet 35 (oB (bAdd 64 12 31)) (oLet 36 (oB (bLoad 35 8)) (oDo (oB (bStore 34 8 36))
-  (oLet 37 (oB (bConst 64 256)) (oLet 38 (oB (bAdd 64 1 37)) (oLet 39 (oB (bLoad 38 8)) (oDo (oB (bStore 12 8 39)) (oLet 40 (oB (bAdd 64
-  12 31)) (oDo (oB (bStore 40 8 3)) (oLet 41 (oB (bAdd 64 12 13)) (oLet 42 (oB (bAdd 64 1 16)) (oLet 43 (oB (bLoad 42 8)) (oDo (oB (bStore
-  41 8 43)) (oLet 44 (oB (bConst 64 4016)) (oLet 45 (oB (bAdd 64 1 44)) (oLet 46 (oB (bLoad 45 8)) (oLet 47 (oB (bCode ((bBv 64)) 46))
-  (oJumpInd 47 (1))))))))))))))))))))))))))))))))))))))))))))))))))) (oLet 8 (oB (bConst 64 38)) (oJump 456 (1 8)))))))))
+("bind-symbol" 560 ((oBv 64) (oBv 64) (oBv 64)) (oLet 4 (oB (bConst 64 144)) (oLet 5 (oB (bAdd 64 1 4)) (oLet 6 (oB (bLoad 5 8)) (oLet 7
+  (oB (bShl 64 5 2)) (oLet 8 (oB (bAdd 64 6 7)) (oLet 9 (oB (bConst 64 16)) (oLet 10 (oB (bAdd 64 8 9)) (oLet 11 (oB (bLoad 10 8)) (oLet
+  12 (oB (bConst 64 264)) (oLet 13 (oB (bAdd 64 1 12)) (oLet 14 (oB (bLoad 13 8)) (oLet 15 (oB (bEq 11 14)) (oBranch 15 (oLet 16 (oB
+  (bConst 64 38)) (oJump 456 (1 16))) (oLet 16 (oB (bConst 64 168)) (oLet 17 (oB (bAdd 64 1 16)) (oLet 18 (oB (bLoad 17 8)) (oLet 19 (oB
+  (bConst 64 32)) (oLet 20 (oB (bAdd 64 18 19)) (oLet 21 (oB (bConst 64 176)) (oLet 22 (oB (bAdd 64 1 21)) (oLet 23 (oB (bLoad 22 8))
+  (oLet 24 (oB (bLtu 23 20)) (oBranch 24 (oLet 25 (oB (bConst 64 41)) (oJump 456 (1 25))) (oLet 25 (oB (bAdd 64 1 16)) (oLet 26 (oB (bAdd
+  64 18 19)) (oDo (oB (bStore 25 8 26)) (oDo (oB (bStore 18 8 2)) (oLet 27 (oB (bConst 64 8)) (oLet 28 (oB (bAdd 64 18 27)) (oLet 29 (oB
+  (bLoad 8 8)) (oDo (oB (bStore 28 8 29)) (oLet 30 (oB (bAdd 64 18 9)) (oLet 31 (oB (bAdd 64 8 27)) (oLet 32 (oB (bLoad 31 8)) (oDo (oB
+  (bStore 30 8 32)) (oLet 33 (oB (bConst 64 256)) (oLet 34 (oB (bAdd 64 1 33)) (oLet 35 (oB (bLoad 34 8)) (oDo (oB (bStore 8 8 35)) (oLet
+  36 (oB (bAdd 64 8 27)) (oDo (oB (bStore 36 8 3)) (oLet 37 (oB (bAdd 64 8 9)) (oLet 38 (oB (bAdd 64 1 12)) (oLet 39 (oB (bLoad 38 8))
+  (oDo (oB (bStore 37 8 39)) (oLet 40 (oB (bConst 64 4016)) (oLet 41 (oB (bAdd 64 1 40)) (oLet 42 (oB (bLoad 41 8)) (oLet 43 (oB (bCode
+  ((bBv 64)) 42)) (oJumpInd 43 (1))))))))))))))))))))))))))))))))))))))))))))))))))))
 ("write-variable" 561 ((oBv 64) (oBv 64) (oBv 64) (oBv 64)) (oLet 5 (oB (bConst 64 144)) (oLet 6 (oB (bAdd 64 1 5)) (oLet 7 (oB (bLoad 6
   8)) (oLet 8 (oB (bShl 64 5 2)) (oLet 9 (oB (bAdd 64 7 8)) (oLet 10 (oB (bLoad 9 8)) (oLet 11 (oB (bConst 64 0)) (oLet 12 (oB (bEq 10
   11)) (oBranch 12 (oLet 13 (oB (bConst 64 50)) (oLet 14 (oB (bEq 2 13)) (oBranch 14 (oLet 15 (oB (bConst 64 29)) (oJump 562 (15 1 4)))
@@ -5009,16 +5008,27 @@
 ("is-direct+16" 571 ((oBv 64) (oBv 64)) (oLet 3 (oB (bConst 64 5680)) (oLet 4 (oB (bAdd 64 2 3)) (oLet 5 (oB (bLoad 4 8)) (oLet 6 (oB
   (bCode ((bBv 64) (bBv 64)) 5)) (oJumpInd 6 (2 1)))))))
 ("takes-of" 572 ((oBv 64) (oBv 64)) (oLet 3 (oB (bLoad 2 8)) (oLet 4 (oB (bConst 64 0)) (oLet 5 (oB (bEq 3 4)) (oBranch 5 (oLet 6 (oB
-  (bConst 64 1)) (oLet 7 (oB (bConst 64 4144)) (oLet 8 (oB (bAdd 64 1 7)) (oLet 9 (oB (bLoad 8 8)) (oLet 10 (oB (bCode ((bBv 64) (bBv 64))
-  9)) (oJumpInd 10 (1 6))))))) (oLet 6 (oB (bConst 64 3)) (oLet 7 (oB (bEq 3 6)) (oBranch 7 (oLet 8 (oB (bConst 1 1)) (oJump 573 (8 1 2
+  (bConst 64 8)) (oLet 7 (oB (bAdd 64 2 6)) (oLet 8 (oB (bLoad 7 8)) (oLet 9 (oB (bConst 64 13)) (oLet 10 (oB (bSub 64 8 9)) (oLet 11 (oB
+  (bConst 64 10)) (oLet 12 (oB (bLtu 11 10)) (oBranch 12 (oLet 13 (oB (bConst 64 1)) (oLet 14 (oB (bConst 64 4144)) (oLet 15 (oB (bAdd 64
+  1 14)) (oLet 16 (oB (bLoad 15 8)) (oLet 17 (oB (bCode ((bBv 64) (bBv 64)) 16)) (oJumpInd 17 (1 13))))))) (oLet 13 (oB (bConst 64 38))
+  (oJump 456 (1 13))))))))))) (oLet 6 (oB (bConst 64 3)) (oLet 7 (oB (bEq 3 6)) (oBranch 7 (oLet 8 (oB (bConst 1 1)) (oJump 573 (8 1 2
   3))) (oLet 8 (oB (bConst 64 4)) (oLet 9 (oB (bEq 3 8)) (oJump 573 (9 1 2 3))))))))))))
-("takes-of+33" 573 ((oBv 1) (oBv 64) (oBv 64) (oBv 64)) (oLet 5 (oB (bConst 64 0)) (oBranch 1 (oLet 6 (oB (bConst 64 8)) (oLet 7 (oB (bAdd
-  64 3 6)) (oLet 8 (oB (bLoad 7 8)) (oJump 574 (8 5 2 4))))) (oLet 6 (oB (bConst 64 37)) (oJump 456 (2 6))))))
-("count-names" 574 ((oBv 64) (oBv 64) (oBv 64) (oBv 64)) (oLet 5 (oB (bConst 64 0)) (oLet 6 (oB (bConst 64 3)) (oLet 7 (oB (bEq 1 5))
-  (oBranch 7 (oLet 8 (oB (bShl 64 1 2)) (oLet 9 (oB (bEq 4 6)) (oBranch 9 (oJump 575 (5 3 8)) (oLet 10 (oB (bConst 64 1)) (oJump 575 (10 3
-  8)))))) (oLet 8 (oB (bConst 64 16)) (oLet 9 (oB (bAdd 64 1 8)) (oLet 10 (oB (bLoad 9 8)) (oLet 11 (oB (bConst 64 1)) (oLet 12 (oB (bAdd
-  64 2 11)) (oJump 574 (10 12 3 4))))))))))))
-("takes-of+25" 575 ((oBv 64) (oBv 64) (oBv 64)) (oLet 4 (oB (bSub 64 3 1)) (oLet 5 (oB (bConst 64 4144)) (oLet 6 (oB (bAdd 64 2 5)) (oLet
+("takes-of+79" 573 ((oBv 1) (oBv 64) (oBv 64) (oBv 64)) (oLet 5 (oB (bConst 64 0)) (oBranch 1 (oLet 6 (oB (bConst 64 264)) (oLet 7 (oB
+  (bAdd 64 2 6)) (oLet 8 (oB (bAdd 64 2 6)) (oLet 9 (oB (bLoad 8 8)) (oLet 10 (oB (bConst 64 1)) (oLet 11 (oB (bAdd 64 9 10)) (oDo (oB
+  (bStore 7 8 11)) (oLet 12 (oB (bConst 64 8)) (oLet 13 (oB (bAdd 64 3 12)) (oLet 14 (oB (bLoad 13 8)) (oJump 574 (14 5 2 4))))))))))))
+  (oLet 6 (oB (bConst 64 37)) (oJump 456 (2 6))))))
+("count-names" 574 ((oBv 64) (oBv 64) (oBv 64) (oBv 64)) (oLet 5 (oB (bConst 64 0)) (oLet 6 (oB (bConst 64 3)) (oLet 7 (oB (bConst 64
+  264)) (oLet 8 (oB (bConst 64 1)) (oLet 9 (oB (bConst 64 8)) (oLet 10 (oB (bEq 1 5)) (oBranch 10 (oLet 11 (oB (bShl 64 1 2)) (oLet 12 (oB
+  (bEq 4 6)) (oBranch 12 (oJump 575 (5 3 11)) (oJump 575 (8 3 11))))) (oLet 11 (oB (bLoad 1 8)) (oLet 12 (oB (bEq 11 5)) (oBranch 12 (oLet
+  13 (oB (bAdd 64 1 9)) (oLet 14 (oB (bLoad 13 8)) (oLet 15 (oB (bConst 64 13)) (oLet 16 (oB (bSub 64 14 15)) (oLet 17 (oB (bConst 64 10))
+  (oLet 18 (oB (bLtu 17 16)) (oBranch 18 (oLet 19 (oB (bConst 64 144)) (oLet 20 (oB (bAdd 64 3 19)) (oLet 21 (oB (bLoad 20 8)) (oLet 22
+  (oB (bAdd 64 1 9)) (oLet 23 (oB (bLoad 22 8)) (oLet 24 (oB (bShl 64 5 23)) (oLet 25 (oB (bAdd 64 21 24)) (oLet 26 (oB (bConst 64 16))
+  (oLet 27 (oB (bAdd 64 25 26)) (oLet 28 (oB (bLoad 27 8)) (oLet 29 (oB (bAdd 64 3 7)) (oLet 30 (oB (bLoad 29 8)) (oLet 31 (oB (bEq 28
+  30)) (oBranch 31 (oLet 32 (oB (bConst 64 38)) (oJump 456 (3 32))) (oLet 32 (oB (bAdd 64 25 26)) (oLet 33 (oB (bAdd 64 3 7)) (oLet 34 (oB
+  (bLoad 33 8)) (oDo (oB (bStore 32 8 34)) (oLet 35 (oB (bAdd 64 1 26)) (oLet 36 (oB (bLoad 35 8)) (oLet 37 (oB (bAdd 64 2 8)) (oJump 574
+  (36 37 3 4))))))))))))))))))))))) (oLet 19 (oB (bConst 64 38)) (oJump 456 (3 19)))))))))) (oLet 13 (oB (bConst 64 37)) (oJump 456 (3
+  13))))))))))))))
+("takes-of+42" 575 ((oBv 64) (oBv 64) (oBv 64)) (oLet 4 (oB (bSub 64 3 1)) (oLet 5 (oB (bConst 64 4144)) (oLet 6 (oB (bAdd 64 2 5)) (oLet
   7 (oB (bLoad 6 8)) (oLet 8 (oB (bCode ((bBv 64) (bBv 64)) 7)) (oJumpInd 8 (2 4))))))))
 ("write-direct" 576 ((oBv 64) (oBv 64) (oBv 64) (oBv 64)) (oLet 5 (oB (bLoad 2 8)) (oLet 6 (oB (bConst 64 0)) (oLet 7 (oB (bEq 5 6))
   (oBranch 7 (oLet 8 (oB (bConst 64 8)) (oLet 9 (oB (bAdd 64 2 8)) (oLet 10 (oB (bLoad 9 8)) (oLet 11 (oB (bConst 64 4400)) (oLet 12 (oB
@@ -5231,7 +5241,7 @@
   5704)) (oLet 34 (oB (bAdd 64 1 33)) (oDo (oB (bStore 34 8 17)) (oLet 35 (oB (bConst 64 5712)) (oLet 36 (oB (bAdd 64 1 35)) (oDo (oB
   (bStore 36 8 22)) (oJump 569 (1 7))))))))))))))))))))))))))))))))))))))))))))
 ("row-expression+23" 603 ((oBv 64)) (oJump 587 (1)))
-("row-expression+404" 604 ((oBv 64) (oBv 64)) (oLet 3 (oB (bConst 64 5688)) (oLet 4 (oB (bAdd 64 1 3)) (oLet 5 (oB (bLoad 4 8)) (oLet 6
+("row-expression+413" 604 ((oBv 64) (oBv 64)) (oLet 3 (oB (bConst 64 5688)) (oLet 4 (oB (bAdd 64 1 3)) (oLet 5 (oB (bLoad 4 8)) (oLet 6
   (oB (bConst 64 5696)) (oLet 7 (oB (bAdd 64 1 6)) (oLet 8 (oB (bLoad 7 8)) (oLet 9 (oB (bConst 64 5704)) (oLet 10 (oB (bAdd 64 1 9))
   (oLet 11 (oB (bLoad 10 8)) (oLet 12 (oB (bConst 64 5712)) (oLet 13 (oB (bAdd 64 1 12)) (oLet 14 (oB (bLoad 13 8)) (oLet 15 (oB (bConst
   64 8)) (oLet 16 (oB (bConst 64 16)) (oLet 17 (oB (bConst 64 0)) (oLet 18 (oB (bEq 2 17)) (oBranch 18 (oLet 19 (oB (bLoad 5 8)) (oLet 20
@@ -5259,17 +5269,19 @@
   17)) (oBranch 37 (oLet 38 (oB (bConst 64 37)) (oJump 456 (1 38))) (oLet 38 (oB (bAdd 64 36 16)) (oLet 39 (oB (bLoad 38 8)) (oLet 40 (oB
   (bEq 39 17)) (oBranch 40 (oLet 41 (oB (bConst 64 37)) (oJump 456 (1 41))) (oLet 41 (oB (bAdd 64 39 16)) (oLet 42 (oB (bLoad 41 8)) (oLet
   43 (oB (bEq 42 17)) (oBranch 43 (oLet 44 (oB (bConst 64 37)) (oJump 456 (1 44))) (oLet 44 (oB (bAdd 64 42 16)) (oLet 45 (oB (bLoad 44
-  8)) (oLet 46 (oB (bEq 45 17)) (oBranch 46 (oLet 47 (oB (bLoad 36 8)) (oLet 48 (oB (bEq 47 17)) (oBranch 48 (oLet 49 (oB (bConst 64
-  5680)) (oLet 50 (oB (bAdd 64 1 49)) (oLet 51 (oAddr 613) (oLet 52 (oB (bWord 51)) (oDo (oB (bStore 50 8 52)) (oLet 53 (oB (bConst 64
-  5688)) (oLet 54 (oB (bAdd 64 1 53)) (oDo (oB (bStore 54 8 8)) (oLet 55 (oB (bConst 64 5696)) (oLet 56 (oB (bAdd 64 1 55)) (oDo (oB
-  (bStore 56 8 11)) (oLet 57 (oB (bConst 64 5704)) (oLet 58 (oB (bAdd 64 1 57)) (oDo (oB (bStore 58 8 14)) (oLet 59 (oB (bConst 64 5712))
-  (oLet 60 (oB (bAdd 64 1 59)) (oDo (oB (bStore 60 8 36)) (oLet 61 (oB (bConst 64 5720)) (oLet 62 (oB (bAdd 64 1 61)) (oDo (oB (bStore 62
-  8 39)) (oJump 569 (1 39)))))))))))))))))))))) (oLet 49 (oB (bConst 64 37)) (oJump 456 (1 49)))))) (oLet 47 (oB (bConst 64 37)) (oJump
-  456 (1 47))))))))))))))))))) (oLet 35 (oB (bEq 28 16)) (oBranch 35 (oJump 662 (1 23 8 11 14)) (oJump 617 (8 11 14 1 23)))))))))))))))
-  (oJump 617 (8 11 14 1 23))))))))) (oLet 22 (oB (bConst 64 37)) (oJump 456 (1 22))))))) (oLet 19 (oB (bConst 64 4528)) (oLet 20 (oB (bAdd
-  64 1 19)) (oLet 21 (oAddr 618) (oLet 22 (oB (bWord 21)) (oDo (oB (bStore 20 8 22)) (oLet 23 (oB (bConst 64 4536)) (oLet 24 (oB (bAdd 64
-  1 23)) (oDo (oB (bStore 24 8 11)) (oLet 25 (oB (bConst 64 4544)) (oLet 26 (oB (bAdd 64 1 25)) (oDo (oB (bStore 26 8 14)) (oJump 576 (1 5
-  8 14)))))))))))))))))))))))))))))))
+  8)) (oLet 46 (oB (bEq 45 17)) (oBranch 46 (oLet 47 (oB (bLoad 36 8)) (oLet 48 (oB (bEq 47 17)) (oBranch 48 (oLet 49 (oB (bAdd 64 36 15))
+  (oLet 50 (oB (bLoad 49 8)) (oLet 51 (oB (bConst 64 13)) (oLet 52 (oB (bSub 64 50 51)) (oLet 53 (oB (bConst 64 10)) (oLet 54 (oB (bLtu 53
+  52)) (oBranch 54 (oLet 55 (oB (bConst 64 5680)) (oLet 56 (oB (bAdd 64 1 55)) (oLet 57 (oAddr 613) (oLet 58 (oB (bWord 57)) (oDo (oB
+  (bStore 56 8 58)) (oLet 59 (oB (bConst 64 5688)) (oLet 60 (oB (bAdd 64 1 59)) (oDo (oB (bStore 60 8 8)) (oLet 61 (oB (bConst 64 5696))
+  (oLet 62 (oB (bAdd 64 1 61)) (oDo (oB (bStore 62 8 11)) (oLet 63 (oB (bConst 64 5704)) (oLet 64 (oB (bAdd 64 1 63)) (oDo (oB (bStore 64
+  8 14)) (oLet 65 (oB (bConst 64 5712)) (oLet 66 (oB (bAdd 64 1 65)) (oDo (oB (bStore 66 8 36)) (oLet 67 (oB (bConst 64 5720)) (oLet 68
+  (oB (bAdd 64 1 67)) (oDo (oB (bStore 68 8 39)) (oJump 569 (1 39)))))))))))))))))))))) (oLet 55 (oB (bConst 64 38)) (oJump 456 (1
+  55)))))))))) (oLet 49 (oB (bConst 64 37)) (oJump 456 (1 49)))))) (oLet 47 (oB (bConst 64 37)) (oJump 456 (1 47))))))))))))))))))) (oLet
+  35 (oB (bEq 28 16)) (oBranch 35 (oJump 662 (1 23 8 11 14)) (oJump 617 (8 11 14 1 23))))))))))))))) (oJump 617 (8 11 14 1 23)))))))))
+  (oLet 22 (oB (bConst 64 37)) (oJump 456 (1 22))))))) (oLet 19 (oB (bConst 64 4528)) (oLet 20 (oB (bAdd 64 1 19)) (oLet 21 (oAddr 618)
+  (oLet 22 (oB (bWord 21)) (oDo (oB (bStore 20 8 22)) (oLet 23 (oB (bConst 64 4536)) (oLet 24 (oB (bAdd 64 1 23)) (oDo (oB (bStore 24 8
+  11)) (oLet 25 (oB (bConst 64 4544)) (oLet 26 (oB (bAdd 64 1 25)) (oDo (oB (bStore 26 8 14)) (oJump 576 (1 5 8
+  14)))))))))))))))))))))))))))))))
 ("row-expression+146" 605 ((oBv 64) (oBv 64)) (oLet 3 (oB (bConst 64 5688)) (oLet 4 (oB (bAdd 64 1 3)) (oLet 5 (oB (bLoad 4 8)) (oLet 6
   (oB (bConst 64 5696)) (oLet 7 (oB (bAdd 64 1 6)) (oLet 8 (oB (bLoad 7 8)) (oLet 9 (oB (bConst 64 5704)) (oLet 10 (oB (bAdd 64 1 9))
   (oLet 11 (oB (bLoad 10 8)) (oLet 12 (oB (bConst 64 5712)) (oLet 13 (oB (bAdd 64 1 12)) (oLet 14 (oB (bLoad 13 8)) (oLet 15 (oB (bConst
@@ -5318,7 +5330,7 @@
   (bConst 64 48)) (oLet 40 (oB (bAdd 64 23 39)) (oDo (oB (bStore 40 8 20)) (oJump 612
   (1)))))))))))))))))))))))))))))))))))))))))))))))))))
 ("row-expression+195" 612 ((oBv 64)) (oJump 587 (1)))
-("row-expression+354" 613 ((oBv 64) (oBv 64)) (oLet 3 (oB (bConst 64 5688)) (oLet 4 (oB (bAdd 64 1 3)) (oLet 5 (oB (bLoad 4 8)) (oLet 6
+("row-expression+362" 613 ((oBv 64) (oBv 64)) (oLet 3 (oB (bConst 64 5688)) (oLet 4 (oB (bAdd 64 1 3)) (oLet 5 (oB (bLoad 4 8)) (oLet 6
   (oB (bConst 64 5696)) (oLet 7 (oB (bAdd 64 1 6)) (oLet 8 (oB (bLoad 7 8)) (oLet 9 (oB (bConst 64 5704)) (oLet 10 (oB (bAdd 64 1 9))
   (oLet 11 (oB (bLoad 10 8)) (oLet 12 (oB (bConst 64 5712)) (oLet 13 (oB (bAdd 64 1 12)) (oLet 14 (oB (bLoad 13 8)) (oLet 15 (oB (bConst
   64 5720)) (oLet 16 (oB (bAdd 64 1 15)) (oLet 17 (oB (bLoad 16 8)) (oLet 18 (oB (bConst 64 0)) (oLet 19 (oB (bEq 2 18)) (oBranch 19 (oLet
@@ -5328,8 +5340,8 @@
   8 5)) (oLet 26 (oB (bConst 64 4544)) (oLet 27 (oB (bAdd 64 1 26)) (oDo (oB (bStore 27 8 8)) (oLet 28 (oB (bConst 64 4552)) (oLet 29 (oB
   (bAdd 64 1 28)) (oDo (oB (bStore 29 8 11)) (oLet 30 (oB (bConst 64 4560)) (oLet 31 (oB (bAdd 64 1 30)) (oDo (oB (bStore 31 8 14)) (oJump
   576 (1 17 5 11))))))))))))))))))))))))))))))))))))))
-("row-expression+305" 614 ((oBv 64) (oBv 64)) (oJump 616 (1)))
-("row-expression+333" 615 ((oBv 64)) (oLet 2 (oB (bConst 64 4536)) (oLet 3 (oB (bAdd 64 1 2)) (oLet 4 (oB (bLoad 3 8)) (oLet 5 (oB (bConst
+("row-expression+313" 614 ((oBv 64) (oBv 64)) (oJump 616 (1)))
+("row-expression+341" 615 ((oBv 64)) (oLet 2 (oB (bConst 64 4536)) (oLet 3 (oB (bAdd 64 1 2)) (oLet 4 (oB (bLoad 3 8)) (oLet 5 (oB (bConst
   64 4544)) (oLet 6 (oB (bAdd 64 1 5)) (oLet 7 (oB (bLoad 6 8)) (oLet 8 (oB (bConst 64 4552)) (oLet 9 (oB (bAdd 64 1 8)) (oLet 10 (oB
   (bLoad 9 8)) (oLet 11 (oB (bConst 64 4560)) (oLet 12 (oB (bAdd 64 1 11)) (oLet 13 (oB (bLoad 12 8)) (oLet 14 (oB (bConst 64 184)) (oLet
   15 (oB (bConst 64 8)) (oLet 16 (oB (bConst 64 16)) (oLet 17 (oB (bConst 64 24)) (oLet 18 (oB (bConst 64 32)) (oLet 19 (oB (bConst 64
@@ -5341,7 +5353,7 @@
   (bAdd 64 10 35)) (oDo (oB (bStore 34 8 36)) (oLet 37 (oB (bConst 64 40)) (oLet 38 (oB (bAdd 64 22 37)) (oDo (oB (bStore 38 8 10)) (oLet
   39 (oB (bConst 64 48)) (oLet 40 (oB (bAdd 64 22 39)) (oDo (oB (bStore 40 8 20)) (oJump 616
   (1)))))))))))))))))))))))))))))))))))))))))))))))))))
-("row-expression+303" 616 ((oBv 64)) (oJump 587 (1)))
+("row-expression+311" 616 ((oBv 64)) (oJump 587 (1)))
 ("row-expression+64" 617 ((oBv 64) (oBv 64) (oBv 64) (oBv 64) (oBv 64)) (oLet 6 (oB (bConst 64 184)) (oLet 7 (oB (bConst 64 8)) (oLet 8
   (oB (bConst 64 16)) (oLet 9 (oB (bConst 64 24)) (oLet 10 (oB (bConst 64 32)) (oLet 11 (oB (bConst 64 64)) (oLet 12 (oB (bConst 64 0))
   (oLet 13 (oB (bAdd 64 4 6)) (oLet 14 (oB (bLoad 13 8)) (oLet 15 (oB (bAdd 64 14 11)) (oLet 16 (oB (bConst 64 200)) (oLet 17 (oB (bAdd 64
@@ -5351,11 +5363,11 @@
   (oB (bStore 25 8 2)) (oLet 26 (oB (bAdd 64 14 10)) (oDo (oB (bStore 26 8 3)) (oLet 27 (oB (bConst 64 40)) (oLet 28 (oB (bAdd 64 14 27))
   (oDo (oB (bStore 28 8 3)) (oLet 29 (oB (bConst 64 48)) (oLet 30 (oB (bAdd 64 14 29)) (oDo (oB (bStore 30 8 12)) (oJump 587
   (4)))))))))))))))))))))))))))))))))))))
-("row-expression+391" 618 ((oBv 64)) (oLet 2 (oB (bConst 64 4536)) (oLet 3 (oB (bAdd 64 1 2)) (oLet 4 (oB (bLoad 3 8)) (oLet 5 (oB (bConst
+("row-expression+400" 618 ((oBv 64)) (oLet 2 (oB (bConst 64 4536)) (oLet 3 (oB (bAdd 64 1 2)) (oLet 4 (oB (bLoad 3 8)) (oLet 5 (oB (bConst
   64 4544)) (oLet 6 (oB (bAdd 64 1 5)) (oLet 7 (oB (bLoad 6 8)) (oLet 8 (oB (bConst 64 0)) (oLet 9 (oB (bConst 64 98)) (oLet 10 (oB
   (bConst 64 3504)) (oLet 11 (oB (bAdd 64 1 10)) (oLet 12 (oAddr 619) (oLet 13 (oB (bWord 12)) (oDo (oB (bStore 11 8 13)) (oJump 547 (1 9
   8 8 4 7 8 8))))))))))))))))
-("row-expression+386" 619 ((oBv 64) (oBv 64)) (oJump 587 (1)))
+("row-expression+395" 619 ((oBv 64) (oBv 64)) (oJump 587 (1)))
 ("row-choice" 620 ((oBv 64)) (oLet 2 (oB (bConst 64 184)) (oLet 3 (oB (bAdd 64 1 2)) (oLet 4 (oB (bLoad 3 8)) (oLet 5 (oB (bConst 64 8))
   (oLet 6 (oB (bAdd 64 4 5)) (oLet 7 (oB (bLoad 6 8)) (oLet 8 (oB (bAdd 64 1 2)) (oLet 9 (oB (bLoad 8 8)) (oLet 10 (oB (bConst 64 40))
   (oLet 11 (oB (bAdd 64 9 10)) (oLet 12 (oB (bLoad 11 8)) (oLet 13 (oB (bAdd 64 1 2)) (oLet 14 (oB (bLoad 13 8)) (oLet 15 (oB (bConst 64
@@ -5586,7 +5598,7 @@
   84)) (oLet 39 (oB (bConst 64 3504)) (oLet 40 (oB (bAdd 64 1 39)) (oLet 41 (oAddr 651) (oLet 42 (oB (bWord 41)) (oDo (oB (bStore 40 8
   42)) (oLet 43 (oB (bConst 64 3512)) (oLet 44 (oB (bAdd 64 1 43)) (oDo (oB (bStore 44 8 7)) (oJump 547 (1 38 28 28 12 28 28
   28)))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-("row-body-of+140" 651 ((oBv 64) (oBv 64)) (oLet 3 (oB (bConst 64 3512)) (oLet 4 (oB (bAdd 64 1 3)) (oLet 5 (oB (bLoad 4 8)) (oLet 6 (oB
+("row-body-of+135" 651 ((oBv 64) (oBv 64)) (oLet 3 (oB (bConst 64 3512)) (oLet 4 (oB (bAdd 64 1 3)) (oLet 5 (oB (bLoad 4 8)) (oLet 6 (oB
   (bConst 64 184)) (oLet 7 (oB (bConst 64 8)) (oLet 8 (oB (bConst 64 40)) (oLet 9 (oB (bConst 64 64)) (oLet 10 (oB (bConst 64 200)) (oLet
   11 (oB (bConst 64 0)) (oLet 12 (oB (bConst 64 16)) (oLet 13 (oB (bConst 64 24)) (oLet 14 (oB (bConst 64 32)) (oLet 15 (oB (bConst 64
   48)) (oLet 16 (oB (bAdd 64 1 6)) (oLet 17 (oB (bLoad 16 8)) (oLet 18 (oB (bAdd 64 17 9)) (oLet 19 (oB (bAdd 64 1 10)) (oLet 20 (oB
@@ -5604,12 +5616,11 @@
   5 1)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
 ("row-body-of+101" 652 ((oBv 64)) (oLet 2 (oB (bConst 64 4024)) (oLet 3 (oB (bAdd 64 1 2)) (oLet 4 (oB (bLoad 3 8)) (oJump 655 (4 1))))))
 ("bind-names" 653 ((oBv 64) (oBv 64) (oBv 64) (oBv 64)) (oLet 5 (oB (bConst 64 8)) (oLet 6 (oB (bConst 64 0)) (oLet 7 (oB (bEq 1 6))
-  (oBranch 7 (oJump 655 (3 4)) (oLet 8 (oB (bLoad 1 8)) (oLet 9 (oB (bEq 8 6)) (oBranch 9 (oLet 10 (oB (bAdd 64 1 5)) (oLet 11 (oB (bLoad
-  10 8)) (oLet 12 (oB (bConst 64 4016)) (oLet 13 (oB (bAdd 64 4 12)) (oLet 14 (oAddr 654) (oLet 15 (oB (bWord 14)) (oDo (oB (bStore 13 8
-  15)) (oLet 16 (oB (bConst 64 4024)) (oLet 17 (oB (bAdd 64 4 16)) (oDo (oB (bStore 17 8 3)) (oLet 18 (oB (bConst 64 4032)) (oLet 19 (oB
-  (bAdd 64 4 18)) (oDo (oB (bStore 19 8 1)) (oLet 20 (oB (bConst 64 4040)) (oLet 21 (oB (bAdd 64 4 20)) (oDo (oB (bStore 21 8 2)) (oJump
-  560 (4 11 2)))))))))))))))))) (oLet 10 (oB (bConst 64 37)) (oJump 456 (4 10)))))))))))
-("row-body-of+122" 654 ((oBv 64)) (oLet 2 (oB (bConst 64 4024)) (oLet 3 (oB (bAdd 64 1 2)) (oLet 4 (oB (bLoad 3 8)) (oLet 5 (oB (bConst 64
+  (oBranch 7 (oJump 655 (3 4)) (oLet 8 (oB (bAdd 64 1 5)) (oLet 9 (oB (bLoad 8 8)) (oLet 10 (oB (bConst 64 4016)) (oLet 11 (oB (bAdd 64 4
+  10)) (oLet 12 (oAddr 654) (oLet 13 (oB (bWord 12)) (oDo (oB (bStore 11 8 13)) (oLet 14 (oB (bConst 64 4024)) (oLet 15 (oB (bAdd 64 4
+  14)) (oDo (oB (bStore 15 8 3)) (oLet 16 (oB (bConst 64 4032)) (oLet 17 (oB (bAdd 64 4 16)) (oDo (oB (bStore 17 8 1)) (oLet 18 (oB
+  (bConst 64 4040)) (oLet 19 (oB (bAdd 64 4 18)) (oDo (oB (bStore 19 8 2)) (oJump 560 (4 9 2)))))))))))))))))))))))
+("row-body-of+118" 654 ((oBv 64)) (oLet 2 (oB (bConst 64 4024)) (oLet 3 (oB (bAdd 64 1 2)) (oLet 4 (oB (bLoad 3 8)) (oLet 5 (oB (bConst 64
   4032)) (oLet 6 (oB (bAdd 64 1 5)) (oLet 7 (oB (bLoad 6 8)) (oLet 8 (oB (bConst 64 4040)) (oLet 9 (oB (bAdd 64 1 8)) (oLet 10 (oB (bLoad
   9 8)) (oLet 11 (oB (bConst 64 16)) (oLet 12 (oB (bConst 64 1)) (oLet 13 (oB (bAdd 64 7 11)) (oLet 14 (oB (bLoad 13 8)) (oLet 15 (oB
   (bAdd 64 10 12)) (oJump 653 (14 15 4 1)))))))))))))))))
@@ -5713,7 +5724,7 @@
   (bStore 56 8 30)) (oJump 567 (3 30)))))))))))))))))))))))))))))))))) (oLet 35 (oB (bConst 64 37)) (oJump 456 (3 35))))))))))) (oLet 29
   (oB (bConst 64 37)) (oJump 456 (3 29)))))))))) (oLet 24 (oB (bConst 64 37)) (oJump 456 (3 24)))))))))))))))))))))
 ("write-letrec+94" 664 ((oBv 64)) (oJump 587 (1)))
-("write-letrec+186" 665 ((oBv 64) (oBv 64)) (oLet 3 (oB (bConst 64 4280)) (oLet 4 (oB (bAdd 64 1 3)) (oLet 5 (oB (bLoad 4 8)) (oLet 6 (oB
+("write-letrec+195" 665 ((oBv 64) (oBv 64)) (oLet 3 (oB (bConst 64 4280)) (oLet 4 (oB (bAdd 64 1 3)) (oLet 5 (oB (bLoad 4 8)) (oLet 6 (oB
   (bConst 64 4288)) (oLet 7 (oB (bAdd 64 1 6)) (oLet 8 (oB (bLoad 7 8)) (oLet 9 (oB (bConst 64 4296)) (oLet 10 (oB (bAdd 64 1 9)) (oLet 11
   (oB (bLoad 10 8)) (oLet 12 (oB (bConst 64 4304)) (oLet 13 (oB (bAdd 64 1 12)) (oLet 14 (oB (bLoad 13 8)) (oLet 15 (oB (bConst 64 4312))
   (oLet 16 (oB (bAdd 64 1 15)) (oLet 17 (oB (bLoad 16 8)) (oLet 18 (oB (bConst 64 4320)) (oLet 19 (oB (bAdd 64 1 18)) (oLet 20 (oB (bLoad
@@ -5724,14 +5735,16 @@
   39 (oB (bEq 38 31)) (oBranch 39 (oLet 40 (oB (bConst 64 37)) (oJump 456 (1 40))) (oLet 40 (oB (bAdd 64 38 30)) (oLet 41 (oB (bLoad 40
   8)) (oLet 42 (oB (bEq 41 31)) (oBranch 42 (oLet 43 (oB (bConst 64 37)) (oJump 456 (1 43))) (oLet 43 (oB (bAdd 64 41 30)) (oLet 44 (oB
   (bLoad 43 8)) (oLet 45 (oB (bEq 44 31)) (oBranch 45 (oLet 46 (oB (bAdd 64 26 32)) (oLet 47 (oB (bLoad 46 8)) (oLet 48 (oB (bConst 64
-  4016)) (oLet 49 (oB (bAdd 64 1 48)) (oLet 50 (oAddr 666) (oLet 51 (oB (bWord 50)) (oDo (oB (bStore 49 8 51)) (oLet 52 (oB (bConst 64
-  4024)) (oLet 53 (oB (bAdd 64 1 52)) (oDo (oB (bStore 53 8 5)) (oLet 54 (oB (bConst 64 4032)) (oLet 55 (oB (bAdd 64 1 54)) (oDo (oB
-  (bStore 55 8 8)) (oLet 56 (oB (bConst 64 4040)) (oLet 57 (oB (bAdd 64 1 56)) (oDo (oB (bStore 57 8 11)) (oLet 58 (oB (bConst 64 4048))
-  (oLet 59 (oB (bAdd 64 1 58)) (oDo (oB (bStore 59 8 14)) (oLet 60 (oB (bConst 64 4056)) (oLet 61 (oB (bAdd 64 1 60)) (oDo (oB (bStore 61
-  8 17)) (oLet 62 (oB (bConst 64 4064)) (oLet 63 (oB (bAdd 64 1 62)) (oDo (oB (bStore 63 8 20)) (oLet 64 (oB (bConst 64 4072)) (oLet 65
-  (oB (bAdd 64 1 64)) (oDo (oB (bStore 65 8 23)) (oJump 560 (1 47 23)))))))))))))))))))))))))))))) (oLet 46 (oB (bConst 64 37)) (oJump 456
-  (1 46))))))))))))))))) (oLet 35 (oB (bConst 64 37)) (oJump 456 (1 35)))))))))))))))))))))))))))))))))))))
-("write-letrec+151" 666 ((oBv 64)) (oLet 2 (oB (bConst 64 4024)) (oLet 3 (oB (bAdd 64 1 2)) (oLet 4 (oB (bLoad 3 8)) (oLet 5 (oB (bConst
+  13)) (oLet 49 (oB (bSub 64 47 48)) (oLet 50 (oB (bConst 64 10)) (oLet 51 (oB (bLtu 50 49)) (oBranch 51 (oLet 52 (oB (bAdd 64 26 32))
+  (oLet 53 (oB (bLoad 52 8)) (oLet 54 (oB (bConst 64 4016)) (oLet 55 (oB (bAdd 64 1 54)) (oLet 56 (oAddr 666) (oLet 57 (oB (bWord 56))
+  (oDo (oB (bStore 55 8 57)) (oLet 58 (oB (bConst 64 4024)) (oLet 59 (oB (bAdd 64 1 58)) (oDo (oB (bStore 59 8 5)) (oLet 60 (oB (bConst 64
+  4032)) (oLet 61 (oB (bAdd 64 1 60)) (oDo (oB (bStore 61 8 8)) (oLet 62 (oB (bConst 64 4040)) (oLet 63 (oB (bAdd 64 1 62)) (oDo (oB
+  (bStore 63 8 11)) (oLet 64 (oB (bConst 64 4048)) (oLet 65 (oB (bAdd 64 1 64)) (oDo (oB (bStore 65 8 14)) (oLet 66 (oB (bConst 64 4056))
+  (oLet 67 (oB (bAdd 64 1 66)) (oDo (oB (bStore 67 8 17)) (oLet 68 (oB (bConst 64 4064)) (oLet 69 (oB (bAdd 64 1 68)) (oDo (oB (bStore 69
+  8 20)) (oLet 70 (oB (bConst 64 4072)) (oLet 71 (oB (bAdd 64 1 70)) (oDo (oB (bStore 71 8 23)) (oJump 560 (1 53
+  23)))))))))))))))))))))))))))))) (oLet 52 (oB (bConst 64 38)) (oJump 456 (1 52)))))))))) (oLet 46 (oB (bConst 64 37)) (oJump 456 (1
+  46))))))))))))))))) (oLet 35 (oB (bConst 64 37)) (oJump 456 (1 35)))))))))))))))))))))))))))))))))))))
+("write-letrec+159" 666 ((oBv 64)) (oLet 2 (oB (bConst 64 4024)) (oLet 3 (oB (bAdd 64 1 2)) (oLet 4 (oB (bLoad 3 8)) (oLet 5 (oB (bConst
   64 4032)) (oLet 6 (oB (bAdd 64 1 5)) (oLet 7 (oB (bLoad 6 8)) (oLet 8 (oB (bConst 64 4040)) (oLet 9 (oB (bAdd 64 1 8)) (oLet 10 (oB
   (bLoad 9 8)) (oLet 11 (oB (bConst 64 4048)) (oLet 12 (oB (bAdd 64 1 11)) (oLet 13 (oB (bLoad 12 8)) (oLet 14 (oB (bConst 64 4056)) (oLet
   15 (oB (bAdd 64 1 14)) (oLet 16 (oB (bLoad 15 8)) (oLet 17 (oB (bConst 64 4064)) (oLet 18 (oB (bAdd 64 1 17)) (oLet 19 (oB (bLoad 18 8))
@@ -5774,7 +5787,7 @@
   64 3504)) (oLet 11 (oB (bAdd 64 1 10)) (oLet 12 (oAddr 673) (oLet 13 (oB (bWord 12)) (oDo (oB (bStore 11 8 13)) (oJump 547 (1 9 8 8 4 7
   8 8))))))))))))))))
 ("row-forms+34" 673 ((oBv 64) (oBv 64)) (oJump 587 (1)))
-("row-forms+410" 674 ((oBv 64) (oBv 64)) (oLet 3 (oB (bConst 64 5816)) (oLet 4 (oB (bAdd 64 1 3)) (oLet 5 (oB (bLoad 4 8)) (oLet 6 (oB
+("row-forms+428" 674 ((oBv 64) (oBv 64)) (oLet 3 (oB (bConst 64 5816)) (oLet 4 (oB (bAdd 64 1 3)) (oLet 5 (oB (bLoad 4 8)) (oLet 6 (oB
   (bConst 64 5824)) (oLet 7 (oB (bAdd 64 1 6)) (oLet 8 (oB (bLoad 7 8)) (oLet 9 (oB (bConst 64 5832)) (oLet 10 (oB (bAdd 64 1 9)) (oLet 11
   (oB (bLoad 10 8)) (oLet 12 (oB (bConst 64 5840)) (oLet 13 (oB (bAdd 64 1 12)) (oLet 14 (oB (bLoad 13 8)) (oLet 15 (oB (bConst 64 0))
   (oLet 16 (oB (bEq 2 15)) (oBranch 16 (oLet 17 (oB (bConst 64 4272)) (oLet 18 (oB (bAdd 64 1 17)) (oLet 19 (oAddr 675) (oLet 20 (oB
@@ -5785,25 +5798,27 @@
   (oLet 21 (oB (bConst 64 1)) (oLet 22 (oB (bAdd 64 20 21)) (oDo (oB (bStore 18 8 22)) (oLet 23 (oB (bConst 64 264)) (oLet 24 (oB (bAdd 64
   1 23)) (oLet 25 (oB (bAdd 64 1 23)) (oLet 26 (oB (bLoad 25 8)) (oLet 27 (oB (bAdd 64 26 21)) (oDo (oB (bStore 24 8 27)) (oJump 680 (5 15
   5 8 11 14 1)))))))))))))))))))))))))))))))
-("row-forms+182" 675 ((oBv 64) (oBv 64)) (oLet 3 (oB (bConst 64 4280)) (oLet 4 (oB (bAdd 64 1 3)) (oLet 5 (oB (bLoad 4 8)) (oLet 6 (oB
+("row-forms+191" 675 ((oBv 64) (oBv 64)) (oLet 3 (oB (bConst 64 4280)) (oLet 4 (oB (bAdd 64 1 3)) (oLet 5 (oB (bLoad 4 8)) (oLet 6 (oB
   (bConst 64 4288)) (oLet 7 (oB (bAdd 64 1 6)) (oLet 8 (oB (bLoad 7 8)) (oLet 9 (oB (bConst 64 4296)) (oLet 10 (oB (bAdd 64 1 9)) (oLet 11
   (oB (bLoad 10 8)) (oLet 12 (oB (bConst 64 4304)) (oLet 13 (oB (bAdd 64 1 12)) (oLet 14 (oB (bLoad 13 8)) (oLet 15 (oB (bConst 64 8))
   (oLet 16 (oB (bConst 64 16)) (oLet 17 (oB (bConst 64 24)) (oLet 18 (oB (bConst 64 0)) (oLet 19 (oB (bConst 64 12)) (oLet 20 (oB (bEq 2
   19)) (oBranch 20 (oLet 21 (oB (bAdd 64 5 15)) (oLet 22 (oB (bLoad 21 8)) (oLet 23 (oB (bAdd 64 22 16)) (oLet 24 (oB (bLoad 23 8)) (oLet
   25 (oB (bEq 24 18)) (oBranch 25 (oLet 26 (oB (bConst 64 37)) (oJump 456 (1 26))) (oLet 26 (oB (bAdd 64 24 16)) (oLet 27 (oB (bLoad 26
   8)) (oLet 28 (oB (bEq 27 18)) (oBranch 28 (oLet 29 (oB (bConst 64 37)) (oJump 456 (1 29))) (oLet 29 (oB (bAdd 64 27 16)) (oLet 30 (oB
-  (bLoad 29 8)) (oLet 31 (oB (bEq 30 18)) (oBranch 31 (oLet 32 (oB (bLoad 24 8)) (oLet 33 (oB (bEq 32 18)) (oBranch 33 (oLet 34 (oB
-  (bConst 64 144)) (oLet 35 (oB (bAdd 64 1 34)) (oLet 36 (oB (bLoad 35 8)) (oLet 37 (oB (bAdd 64 24 15)) (oLet 38 (oB (bLoad 37 8)) (oLet
-  39 (oB (bShl 64 5 38)) (oLet 40 (oB (bAdd 64 36 39)) (oLet 41 (oB (bLoad 40 8)) (oLet 42 (oB (bEq 41 18)) (oBranch 42 (oLet 43 (oB (bAdd
-  64 24 15)) (oLet 44 (oB (bLoad 43 8)) (oLet 45 (oB (bSub 64 44 17)) (oLet 46 (oB (bConst 64 29)) (oLet 47 (oB (bLtu 46 45)) (oBranch 47
-  (oLet 48 (oB (bConst 64 5680)) (oLet 49 (oB (bAdd 64 1 48)) (oLet 50 (oAddr 676) (oLet 51 (oB (bWord 50)) (oDo (oB (bStore 49 8 51))
-  (oLet 52 (oB (bConst 64 5688)) (oLet 53 (oB (bAdd 64 1 52)) (oDo (oB (bStore 53 8 5)) (oLet 54 (oB (bConst 64 5696)) (oLet 55 (oB (bAdd
-  64 1 54)) (oDo (oB (bStore 55 8 8)) (oLet 56 (oB (bConst 64 5704)) (oLet 57 (oB (bAdd 64 1 56)) (oDo (oB (bStore 57 8 11)) (oLet 58 (oB
-  (bConst 64 5712)) (oLet 59 (oB (bAdd 64 1 58)) (oDo (oB (bStore 59 8 14)) (oLet 60 (oB (bConst 64 5720)) (oLet 61 (oB (bAdd 64 1 60))
-  (oDo (oB (bStore 61 8 27)) (oJump 569 (1 27)))))))))))))))))))))) (oLet 48 (oB (bConst 64 38)) (oJump 456 (1 48))))))))) (oLet 43 (oB
-  (bConst 64 38)) (oJump 456 (1 43))))))))))))) (oLet 34 (oB (bConst 64 37)) (oJump 456 (1 34)))))) (oLet 32 (oB (bConst 64 37)) (oJump
-  456 (1 32))))))))))))))))) (oLet 21 (oB (bConst 64 37)) (oJump 456 (1 21)))))))))))))))))))))))
-("row-forms+152" 676 ((oBv 64) (oBv 64)) (oLet 3 (oB (bConst 64 5688)) (oLet 4 (oB (bAdd 64 1 3)) (oLet 5 (oB (bLoad 4 8)) (oLet 6 (oB
+  (bLoad 29 8)) (oLet 31 (oB (bEq 30 18)) (oBranch 31 (oLet 32 (oB (bLoad 24 8)) (oLet 33 (oB (bEq 32 18)) (oBranch 33 (oLet 34 (oB (bAdd
+  64 24 15)) (oLet 35 (oB (bLoad 34 8)) (oLet 36 (oB (bConst 64 13)) (oLet 37 (oB (bSub 64 35 36)) (oLet 38 (oB (bConst 64 10)) (oLet 39
+  (oB (bLtu 38 37)) (oBranch 39 (oLet 40 (oB (bConst 64 144)) (oLet 41 (oB (bAdd 64 1 40)) (oLet 42 (oB (bLoad 41 8)) (oLet 43 (oB (bAdd
+  64 24 15)) (oLet 44 (oB (bLoad 43 8)) (oLet 45 (oB (bShl 64 5 44)) (oLet 46 (oB (bAdd 64 42 45)) (oLet 47 (oB (bLoad 46 8)) (oLet 48 (oB
+  (bEq 47 18)) (oBranch 48 (oLet 49 (oB (bAdd 64 24 15)) (oLet 50 (oB (bLoad 49 8)) (oLet 51 (oB (bSub 64 50 17)) (oLet 52 (oB (bConst 64
+  29)) (oLet 53 (oB (bLtu 52 51)) (oBranch 53 (oLet 54 (oB (bConst 64 5680)) (oLet 55 (oB (bAdd 64 1 54)) (oLet 56 (oAddr 676) (oLet 57
+  (oB (bWord 56)) (oDo (oB (bStore 55 8 57)) (oLet 58 (oB (bConst 64 5688)) (oLet 59 (oB (bAdd 64 1 58)) (oDo (oB (bStore 59 8 5)) (oLet
+  60 (oB (bConst 64 5696)) (oLet 61 (oB (bAdd 64 1 60)) (oDo (oB (bStore 61 8 8)) (oLet 62 (oB (bConst 64 5704)) (oLet 63 (oB (bAdd 64 1
+  62)) (oDo (oB (bStore 63 8 11)) (oLet 64 (oB (bConst 64 5712)) (oLet 65 (oB (bAdd 64 1 64)) (oDo (oB (bStore 65 8 14)) (oLet 66 (oB
+  (bConst 64 5720)) (oLet 67 (oB (bAdd 64 1 66)) (oDo (oB (bStore 67 8 27)) (oJump 569 (1 27)))))))))))))))))))))) (oLet 54 (oB (bConst 64
+  38)) (oJump 456 (1 54))))))))) (oLet 49 (oB (bConst 64 38)) (oJump 456 (1 49))))))))))))) (oLet 40 (oB (bConst 64 38)) (oJump 456 (1
+  40)))))))))) (oLet 34 (oB (bConst 64 37)) (oJump 456 (1 34)))))) (oLet 32 (oB (bConst 64 37)) (oJump 456 (1 32))))))))))))))))) (oLet 21
+  (oB (bConst 64 37)) (oJump 456 (1 21)))))))))))))))))))))))
+("row-forms+160" 676 ((oBv 64) (oBv 64)) (oLet 3 (oB (bConst 64 5688)) (oLet 4 (oB (bAdd 64 1 3)) (oLet 5 (oB (bLoad 4 8)) (oLet 6 (oB
   (bConst 64 5696)) (oLet 7 (oB (bAdd 64 1 6)) (oLet 8 (oB (bLoad 7 8)) (oLet 9 (oB (bConst 64 5704)) (oLet 10 (oB (bAdd 64 1 9)) (oLet 11
   (oB (bLoad 10 8)) (oLet 12 (oB (bConst 64 5712)) (oLet 13 (oB (bAdd 64 1 12)) (oLet 14 (oB (bLoad 13 8)) (oLet 15 (oB (bConst 64 5720))
   (oLet 16 (oB (bAdd 64 1 15)) (oLet 17 (oB (bLoad 16 8)) (oLet 18 (oB (bConst 64 0)) (oLet 19 (oB (bEq 2 18)) (oBranch 19 (oLet 20 (oB
@@ -5813,8 +5828,8 @@
   8 5)) (oLet 26 (oB (bConst 64 4544)) (oLet 27 (oB (bAdd 64 1 26)) (oDo (oB (bStore 27 8 8)) (oLet 28 (oB (bConst 64 4552)) (oLet 29 (oB
   (bAdd 64 1 28)) (oDo (oB (bStore 29 8 11)) (oLet 30 (oB (bConst 64 4560)) (oLet 31 (oB (bAdd 64 1 30)) (oDo (oB (bStore 31 8 14)) (oJump
   576 (1 17 8 14))))))))))))))))))))))))))))))))))))))
-("row-forms+103" 677 ((oBv 64) (oBv 64)) (oJump 679 (1)))
-("row-forms+131" 678 ((oBv 64)) (oLet 2 (oB (bConst 64 4536)) (oLet 3 (oB (bAdd 64 1 2)) (oLet 4 (oB (bLoad 3 8)) (oLet 5 (oB (bConst 64
+("row-forms+111" 677 ((oBv 64) (oBv 64)) (oJump 679 (1)))
+("row-forms+139" 678 ((oBv 64)) (oLet 2 (oB (bConst 64 4536)) (oLet 3 (oB (bAdd 64 1 2)) (oLet 4 (oB (bLoad 3 8)) (oLet 5 (oB (bConst 64
   4544)) (oLet 6 (oB (bAdd 64 1 5)) (oLet 7 (oB (bLoad 6 8)) (oLet 8 (oB (bConst 64 4552)) (oLet 9 (oB (bAdd 64 1 8)) (oLet 10 (oB (bLoad
   9 8)) (oLet 11 (oB (bConst 64 4560)) (oLet 12 (oB (bAdd 64 1 11)) (oLet 13 (oB (bLoad 12 8)) (oLet 14 (oB (bConst 64 184)) (oLet 15 (oB
   (bConst 64 8)) (oLet 16 (oB (bConst 64 16)) (oLet 17 (oB (bConst 64 24)) (oLet 18 (oB (bConst 64 32)) (oLet 19 (oB (bConst 64 64)) (oLet
@@ -5826,14 +5841,14 @@
   35)) (oDo (oB (bStore 34 8 36)) (oLet 37 (oB (bConst 64 40)) (oLet 38 (oB (bAdd 64 22 37)) (oDo (oB (bStore 38 8 13)) (oLet 39 (oB
   (bConst 64 48)) (oLet 40 (oB (bAdd 64 22 39)) (oDo (oB (bStore 40 8 20)) (oJump 679
   (1)))))))))))))))))))))))))))))))))))))))))))))))))))
-("row-forms+101" 679 ((oBv 64)) (oJump 587 (1)))
+("row-forms+109" 679 ((oBv 64)) (oJump 587 (1)))
 ("bind-forms" 680 ((oBv 64) (oBv 64) (oBv 64) (oBv 64) (oBv 64) (oBv 64) (oBv 64)) (oLet 8 (oB (bConst 64 5808)) (oLet 9 (oB (bAdd 64 7
   8)) (oLet 10 (oAddr 681) (oLet 11 (oB (bWord 10)) (oDo (oB (bStore 9 8 11)) (oLet 12 (oB (bConst 64 5816)) (oLet 13 (oB (bAdd 64 7 12))
   (oDo (oB (bStore 13 8 3)) (oLet 14 (oB (bConst 64 5824)) (oLet 15 (oB (bAdd 64 7 14)) (oDo (oB (bStore 15 8 4)) (oLet 16 (oB (bConst 64
   5832)) (oLet 17 (oB (bAdd 64 7 16)) (oDo (oB (bStore 17 8 5)) (oLet 18 (oB (bConst 64 5840)) (oLet 19 (oB (bAdd 64 7 18)) (oDo (oB
   (bStore 19 8 6)) (oLet 20 (oB (bConst 64 5848)) (oLet 21 (oB (bAdd 64 7 20)) (oDo (oB (bStore 21 8 1)) (oLet 22 (oB (bConst 64 5856))
   (oLet 23 (oB (bAdd 64 7 22)) (oDo (oB (bStore 23 8 2)) (oJump 667 (7 1))))))))))))))))))))))))))
-("row-forms+381" 681 ((oBv 64) (oBv 64)) (oLet 3 (oB (bConst 64 5816)) (oLet 4 (oB (bAdd 64 1 3)) (oLet 5 (oB (bLoad 4 8)) (oLet 6 (oB
+("row-forms+399" 681 ((oBv 64) (oBv 64)) (oLet 3 (oB (bConst 64 5816)) (oLet 4 (oB (bAdd 64 1 3)) (oLet 5 (oB (bLoad 4 8)) (oLet 6 (oB
   (bConst 64 5824)) (oLet 7 (oB (bAdd 64 1 6)) (oLet 8 (oB (bLoad 7 8)) (oLet 9 (oB (bConst 64 5832)) (oLet 10 (oB (bAdd 64 1 9)) (oLet 11
   (oB (bLoad 10 8)) (oLet 12 (oB (bConst 64 5840)) (oLet 13 (oB (bAdd 64 1 12)) (oLet 14 (oB (bLoad 13 8)) (oLet 15 (oB (bConst 64 5848))
   (oLet 16 (oB (bAdd 64 1 15)) (oLet 17 (oB (bLoad 16 8)) (oLet 18 (oB (bConst 64 5856)) (oLet 19 (oB (bAdd 64 1 18)) (oLet 20 (oB (bLoad
@@ -5858,8 +5873,8 @@
   (oDo (oB (bStore 59 8 33)) (oLet 60 (oB (bConst 64 4336)) (oLet 61 (oB (bAdd 64 1 60)) (oDo (oB (bStore 61 8 37)) (oJump 567 (1
   37))))))))))))))))))))))))))))))) (oLet 42 (oB (bConst 64 37)) (oJump 456 (1 42))))))))))) (oLet 36 (oB (bConst 64 37)) (oJump 456 (1
   36)))))))))))))))))))))))))))))))))))))))
-("row-forms+241" 682 ((oBv 64)) (oJump 587 (1)))
-("row-forms+342" 683 ((oBv 64) (oBv 64)) (oLet 3 (oB (bConst 64 4280)) (oLet 4 (oB (bAdd 64 1 3)) (oLet 5 (oB (bLoad 4 8)) (oLet 6 (oB
+("row-forms+250" 682 ((oBv 64)) (oJump 587 (1)))
+("row-forms+360" 683 ((oBv 64) (oBv 64)) (oLet 3 (oB (bConst 64 4280)) (oLet 4 (oB (bAdd 64 1 3)) (oLet 5 (oB (bLoad 4 8)) (oLet 6 (oB
   (bConst 64 4288)) (oLet 7 (oB (bAdd 64 1 6)) (oLet 8 (oB (bLoad 7 8)) (oLet 9 (oB (bConst 64 4296)) (oLet 10 (oB (bAdd 64 1 9)) (oLet 11
   (oB (bLoad 10 8)) (oLet 12 (oB (bConst 64 4304)) (oLet 13 (oB (bAdd 64 1 12)) (oLet 14 (oB (bLoad 13 8)) (oLet 15 (oB (bConst 64 4312))
   (oLet 16 (oB (bAdd 64 1 15)) (oLet 17 (oB (bLoad 16 8)) (oLet 18 (oB (bConst 64 4320)) (oLet 19 (oB (bAdd 64 1 18)) (oLet 20 (oB (bLoad
@@ -5869,18 +5884,20 @@
   (bLoad 33 8)) (oLet 35 (oB (bAdd 64 34 28)) (oLet 36 (oB (bLoad 35 8)) (oLet 37 (oB (bEq 36 30)) (oBranch 37 (oLet 38 (oB (bConst 64
   37)) (oJump 456 (1 38))) (oLet 38 (oB (bAdd 64 36 28)) (oLet 39 (oB (bLoad 38 8)) (oLet 40 (oB (bEq 39 30)) (oBranch 40 (oLet 41 (oB
   (bConst 64 37)) (oJump 456 (1 41))) (oLet 41 (oB (bAdd 64 39 28)) (oLet 42 (oB (bLoad 41 8)) (oLet 43 (oB (bEq 42 30)) (oBranch 43 (oLet
-  44 (oB (bConst 64 144)) (oLet 45 (oB (bAdd 64 1 44)) (oLet 46 (oB (bLoad 45 8)) (oLet 47 (oB (bAdd 64 23 27)) (oLet 48 (oB (bLoad 47 8))
-  (oLet 49 (oB (bShl 64 5 48)) (oLet 50 (oB (bAdd 64 46 49)) (oLet 51 (oB (bLoad 50 8)) (oLet 52 (oB (bEq 51 30)) (oBranch 52 (oLet 53 (oB
-  (bAdd 64 23 27)) (oLet 54 (oB (bLoad 53 8)) (oLet 55 (oB (bSub 64 54 29)) (oLet 56 (oB (bConst 64 29)) (oLet 57 (oB (bLtu 56 55))
-  (oBranch 57 (oLet 58 (oB (bAdd 64 23 27)) (oLet 59 (oB (bLoad 58 8)) (oLet 60 (oB (bConst 64 4016)) (oLet 61 (oB (bAdd 64 1 60)) (oLet
-  62 (oAddr 684) (oLet 63 (oB (bWord 62)) (oDo (oB (bStore 61 8 63)) (oLet 64 (oB (bConst 64 4024)) (oLet 65 (oB (bAdd 64 1 64)) (oDo (oB
-  (bStore 65 8 5)) (oLet 66 (oB (bConst 64 4032)) (oLet 67 (oB (bAdd 64 1 66)) (oDo (oB (bStore 67 8 8)) (oLet 68 (oB (bConst 64 4040))
-  (oLet 69 (oB (bAdd 64 1 68)) (oDo (oB (bStore 69 8 11)) (oLet 70 (oB (bConst 64 4048)) (oLet 71 (oB (bAdd 64 1 70)) (oDo (oB (bStore 71
-  8 14)) (oLet 72 (oB (bConst 64 4056)) (oLet 73 (oB (bAdd 64 1 72)) (oDo (oB (bStore 73 8 17)) (oLet 74 (oB (bConst 64 4064)) (oLet 75
-  (oB (bAdd 64 1 74)) (oDo (oB (bStore 75 8 20)) (oJump 560 (1 59 20))))))))))))))))))))))))))) (oLet 58 (oB (bConst 64 38)) (oJump 456 (1
-  58))))))))) (oLet 53 (oB (bConst 64 38)) (oJump 456 (1 53))))))))))))) (oLet 44 (oB (bConst 64 37)) (oJump 456 (1 44)))))))))))))))))
+  44 (oB (bAdd 64 23 27)) (oLet 45 (oB (bLoad 44 8)) (oLet 46 (oB (bConst 64 13)) (oLet 47 (oB (bSub 64 45 46)) (oLet 48 (oB (bConst 64
+  10)) (oLet 49 (oB (bLtu 48 47)) (oBranch 49 (oLet 50 (oB (bConst 64 144)) (oLet 51 (oB (bAdd 64 1 50)) (oLet 52 (oB (bLoad 51 8)) (oLet
+  53 (oB (bAdd 64 23 27)) (oLet 54 (oB (bLoad 53 8)) (oLet 55 (oB (bShl 64 5 54)) (oLet 56 (oB (bAdd 64 52 55)) (oLet 57 (oB (bLoad 56 8))
+  (oLet 58 (oB (bEq 57 30)) (oBranch 58 (oLet 59 (oB (bAdd 64 23 27)) (oLet 60 (oB (bLoad 59 8)) (oLet 61 (oB (bSub 64 60 29)) (oLet 62
+  (oB (bConst 64 29)) (oLet 63 (oB (bLtu 62 61)) (oBranch 63 (oLet 64 (oB (bAdd 64 23 27)) (oLet 65 (oB (bLoad 64 8)) (oLet 66 (oB (bConst
+  64 4016)) (oLet 67 (oB (bAdd 64 1 66)) (oLet 68 (oAddr 684) (oLet 69 (oB (bWord 68)) (oDo (oB (bStore 67 8 69)) (oLet 70 (oB (bConst 64
+  4024)) (oLet 71 (oB (bAdd 64 1 70)) (oDo (oB (bStore 71 8 5)) (oLet 72 (oB (bConst 64 4032)) (oLet 73 (oB (bAdd 64 1 72)) (oDo (oB
+  (bStore 73 8 8)) (oLet 74 (oB (bConst 64 4040)) (oLet 75 (oB (bAdd 64 1 74)) (oDo (oB (bStore 75 8 11)) (oLet 76 (oB (bConst 64 4048))
+  (oLet 77 (oB (bAdd 64 1 76)) (oDo (oB (bStore 77 8 14)) (oLet 78 (oB (bConst 64 4056)) (oLet 79 (oB (bAdd 64 1 78)) (oDo (oB (bStore 79
+  8 17)) (oLet 80 (oB (bConst 64 4064)) (oLet 81 (oB (bAdd 64 1 80)) (oDo (oB (bStore 81 8 20)) (oJump 560 (1 65
+  20))))))))))))))))))))))))))) (oLet 64 (oB (bConst 64 38)) (oJump 456 (1 64))))))))) (oLet 59 (oB (bConst 64 38)) (oJump 456 (1
+  59))))))))))))) (oLet 50 (oB (bConst 64 38)) (oJump 456 (1 50)))))))))) (oLet 44 (oB (bConst 64 37)) (oJump 456 (1 44)))))))))))))))))
   (oLet 33 (oB (bConst 64 37)) (oJump 456 (1 33)))))))))))))))))))))))))))))))))))
-("row-forms+309" 684 ((oBv 64)) (oLet 2 (oB (bConst 64 4024)) (oLet 3 (oB (bAdd 64 1 2)) (oLet 4 (oB (bLoad 3 8)) (oLet 5 (oB (bConst 64
+("row-forms+326" 684 ((oBv 64)) (oLet 2 (oB (bConst 64 4024)) (oLet 3 (oB (bAdd 64 1 2)) (oLet 4 (oB (bLoad 3 8)) (oLet 5 (oB (bConst 64
   4032)) (oLet 6 (oB (bAdd 64 1 5)) (oLet 7 (oB (bLoad 6 8)) (oLet 8 (oB (bConst 64 4040)) (oLet 9 (oB (bAdd 64 1 8)) (oLet 10 (oB (bLoad
   9 8)) (oLet 11 (oB (bConst 64 4048)) (oLet 12 (oB (bAdd 64 1 11)) (oLet 13 (oB (bLoad 12 8)) (oLet 14 (oB (bConst 64 4056)) (oLet 15 (oB
   (bAdd 64 1 14)) (oLet 16 (oB (bLoad 15 8)) (oLet 17 (oB (bConst 64 4064)) (oLet 18 (oB (bAdd 64 1 17)) (oLet 19 (oB (bLoad 18 8)) (oLet
