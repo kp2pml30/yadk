@@ -70,9 +70,9 @@
 		(theorem F ble_elfRoom () (str "paLT (pAdd u400000 " most ") u100000000") (proof (by lia)))
 		(theorem F ble_underMost ((M K J class)) #"((pNat M /\ pNat K) /\ pNat J) /\ (~ paLT M K /\ ~ paLT K J) -> ~ paLT M J" (proof (by lia :cert ((1 1) (0 1)))))
 		(theorem F ble_mostNats () (str "pNat blc_most /\\ pNat " most) (proof (by lia)))
-		(theorem F pub ble_elfShown ((M I N P T U B Dp Rr En class) (s g h set) (bound r x j l v set) (hB "xSet B") (hP "xSet P"))
-			(str #"(blv_records M I N (blv_bottom P) /\ (pNat I /\ (blm_under I (pAdd I N) U /\ ~ paLT u800000000000 (pAdd I N)))) /\ (ble_allows Dp B /\ ble_enters En) -> "
-				#"E. r E. x E. j E. l ((ble_due M T U B (pAdd I N) Dp (pAdd I u40) r /\ bly_labels l) /\ E. v (bly_elf v j /\ blt_shows v l u400000 Rr En (blt_is u1 s g h r " head " x mz j)))")
+		(theorem F pub ble_elfShown ((M I N P T U B Nb Dp Rr En class) (s g h set) (bound r x j l v set) (hB "xSet B") (hP "xSet P"))
+			(str #"(blv_records M I N (blv_bottom P) /\ (pNat I /\ (blm_under I (pAdd I N) U /\ ~ paLT u800000000000 (pAdd I N)))) /\ (mem_raw_loadRel M (pAdd I u8) u8 Nb /\ (ble_allows (ble_upto Nb) Dp mz /\ ble_enters En)) -> "
+				#"E. r E. x E. j E. l ((ble_due M T U B (pAdd I N) Dp (pAdd I u40) r /\ (bly_labels l /\ ble_reaches l Nb)) /\ E. v (bly_elf v j /\ blt_shows v l u400000 Rr En (blt_is u1 s g h r " head " x mz j)))")
 			(named `(Lsyl (!! eximi r (!! eximi x (!! eximi j (!! eximi l (iand (iand ,(pth 'anl 'anl) ,(pth 'anr 'anl))
 					(Lsyl (!! bly_filed v) (iand ,(pth 'anr 'anr) (Lsyl ble_underMost (iand (iand (La1i ble_mostNats) ,(pth 'anl 'anr 'anl)) (iand (La1i ble_mostLia) ,(pth 'anl 'anr 'anr)))))))))))
 				(Lsyl (!! ble_bottomShown r x j l hB hP) (iand Lid (La1i (iani (iani ,(nat #x400000) ,(nat #xBA)) ble_elfRoom)))))))
