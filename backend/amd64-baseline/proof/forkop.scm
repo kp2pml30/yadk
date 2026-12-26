@@ -24,6 +24,7 @@
 		(define (n k) `(La1i ,(nat k)))
 
 		(theorem F abl_ltAdd ((J A B class)) #"(pNat J /\ (pNat A /\ pNat B)) /\ paLT J A -> paLT J (pAdd A B)" (proof (by lia :cert ((0 1)))))
+		(theorem F abl_textEnd ((V E D L I K class)) #"E = D -> (abl_text V E L I K <-> abl_text V D L I K)" '(:steps (by congr)))
 		(define (len p) `(Lsyl natvNat (sylc list_lenTy ,p (La1i abs_byteSized))))
 		(theorem F pub abl_textSplit ((V E A B I K class))
 			#"((pNat I /\ pNat K) /\ (sx_isList abs_byte A /\ sx_isList abs_byte B)) /\ abl_text V E (list_append A B) I K -> abl_text V (pAdd (pAdd I K) (natv (list_len A))) A I K /\ abl_text V E B I (pAdd K (natv (list_len A)))"

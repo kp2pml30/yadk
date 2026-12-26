@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(only (backend object proof tac) at up pth fst snd)
-		(only (backend amd64-bootstrap proof sx lits) nat lt)
+		(only (backend amd64-bootstrap proof sx lits) nat)
 		(only (bootstrap sx lib context) tr sym mp*)
 		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
 		(only (model amd64 mem sem) bkM-ne)

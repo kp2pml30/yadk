@@ -58,7 +58,7 @@
 		(theorem F congr_bl_code ((A B C H K D E G M N class)) #"A = D /\ (B = E /\ (C = G /\ (H = M /\ K = N))) -> bl_code A B C H K = bl_code D E G M N"
 			(mp* 'bl_codeEq 'anl 'anrl (pth 'anr 'anr 'anl) (pth 'anr 'anr 'anr 'anl) (pth 'anr 'anr 'anr 'anr)))
 		(theorem F congr_bl_sizes ((A B C D class)) #"A = C /\ B = D -> bl_sizes A B = bl_sizes C D" (mp* 'bl_sizesEq 'anl 'anr))
-		(define F (congr-lemmas F '((abl_text 5 #t) (abl_lies 5 #t) (abl_arms 2 #t))))
+		(define F (congr-lemmas F '((abl_lies 5 #t) (abl_arms 2 #t))))
 		(theorem F abl_pieceC ((V L T S Z P E I R Y Q D K class))
 			#"((S = R /\ Z = Y) /\ (P = Q /\ E = D)) /\ I = K -> (abl_piece V L T S Z P E I <-> abl_piece V L T R Y Q D K)" '(:steps (by congr)))
 		(theorem F abl_pieceTo ((V L T U S Z P E I class)) "T = U -> (abl_piece V L T S Z P E I <-> abl_piece V L U S Z P E I)" '(:steps (by congr)))
