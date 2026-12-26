@@ -1,0 +1,22 @@
+import "during.mm0";
+import "constant.mm0";
+--| `write-record`. The record at `S` with a list of `E` words ends here
+def lrl_wrote (S E: class): class = $ pAdd (pAdd S u40) (pMul u8 E) $;
+--| What a call may change; the frames of its callers aren't in it
+def lrl_recordWrites (A S E: class): class = $ (blm_and (blm_span (pAdd A blf_reader_count) (pAdd A blf_reader_made)) (
+  blm_and (blm_span (pAdd A blf_reader_low) (pAdd A blf_reader_high)) (blm_span S (lrl_wrote S E)))) $;
+--| At `S` is the record with the op `I`, whose list has `E` zeros, wherever the count `t` stands
+def lrl_newRecord (M S I E X Y Z U V: class) (.t: set): wff = $ A. t (pNat t ->
+  blv_record M (blv_at S t) (blv_put I mz X Y Z U V) E (blv_at (lrl_wrote S E) (pAdd t (ms E))) /\ blv_zeros M (blv_at S t) mz E) $;
+--| From any memory with the record at `S`, which ends in front of `H`, and `E` + 1 more counted, the place `W` goes on with `S`
+def lrl_recordOn (P L R M A S H C J W I E X Y Z U V N: class) (b: set) (.m: set): wff = $
+  A. m ((blm_same (lrl_recordWrites A S E) M m /\ ((lrc_field m A blf_reader_low (lrl_wrote S E) /\ ~ paLT H (lrl_wrote S E)) /\
+    (lrc_count m A (pAdd C (ms E)) J /\ lrl_newRecord m S I E X Y Z U V))) -> blp_leads P L R W m (sxd_from1 (cgr_w A (cgr_w S mz))) b N) $;
+--| `low` is `S` and `high` is `H`. There is room and the count stays small, or the reader refuses
+theorem lrl_writeRecord (P L R M A Q K O S H C J W I E X Y Z U V N: class) (b: set) (hM: $ xSet M $) (hA: $ xSet A $):
+  $ (((lrc_ready P L M A Q K /\ pNat N) /\ (lrc_ends M A Q O /\ lrc_count M A C J)) /\
+      (((lrc_field M A blf_reader_low S /\ ~ paLT S (lrc_out A Q)) /\ (lrc_field M A blf_reader_high H /\ ~ paLT O H)) /\
+        (((yb_bits u40 I /\ (pNat E /\ paLT E u100000000)) /\ ((yb_bits u40 X /\ yb_bits u40 Y) /\ (yb_bits u40 Z /\ (yb_bits u40 U /\ yb_bits u40 V)))) /\
+          lrc_field M A blf_reader_put_frame W))) /\ (lrl_recordOn P L R M A S H C J W I E X Y Z U V N b /\ lrl_refuses P L R A Q N b) ->
+    blp_ok P L R bln_write_record M (sxd_from1 (cgr_w A (cgr_w I (cgr_w E (cgr_w X (cgr_w Y (cgr_w Z (cgr_w U (cgr_w V mz))))))))) b
+      (pAdd (pAdd u100 (pMul u20 E)) N) $;
