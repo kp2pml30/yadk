@@ -2,6 +2,7 @@ import "digitops.mm0";
 import "digitshift.mm0";
 import "shifts.mm0";
 import "masks.mm0";
+import "slots.mm0";
 --| The value `X` of a name is the object that `lz_counting` says
 def lz_madeAt (H G N D X: class) (.o: set): wff = $ E. o (X = yo_ofObj o /\ lz_counting H G N D o) $;
 --| From the block `trim` the machine goes to the state `S`, whatever store has the object `O` with the `N` digits of the number `V` and the
