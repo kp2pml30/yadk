@@ -12,12 +12,12 @@ def ble_rowing (Z Rr En D R X Y T M S G H A J: class) (.l: set): wff = $
 --| It is there for each state, and wherever it begins with room below `L`
 def ble_row (Z Rr En L D R X Y T M: class) (.s .g .h .a .j: set): wff = $ A. s A. g A. h A. a (
   (pNat a /\ ~ paLT (pAdd L (pMul (Tb1 (Tb1 (Tb1 u10))) T)) (pAdd a (pMul (Tb1 (Tb1 (Tb1 u10))) M))) -> E. j ble_rowing Z Rr En D R X Y T M s g h a j) $;
+--| `En` has a pair for each item that starts a block, whatever is known in front of it
+def ble_enters (En: class) (.h .f .e .x .o .v: set): wff = $ A. h A. f A. e A. x A. o (blt_starts f o -> E. v pr (pr h (blt_with f e x)) v e. En) $;
 --| From the octet `P`, before which there are `T` instructions, to the cursor `V` there are the blocks `D`
 def ble_rows (Z Rr En Fs L D V P T: class) (.q .m .y .r .x: set): wff = $ E. q E. m ((V = blv_at q m /\ (pNat q /\ pNat m)) /\
   A. y (pr q y e. Fs -> E. r E. x ((pr P r e. Fs /\ ~ paLT m T) /\ ble_row Z Rr En L D r x y T m))) $;
 def ble_placed (Z Rr En Fs L U D V: class) (.p .t: set): wff = $ A. p A. t ((U = blv_at p t /\ (pNat p /\ pNat t)) -> ble_rows Z Rr En Fs L D V p t) $;
---| `En` has a pair for each item that starts a block
-def ble_enters (En: class) (.f .e .x .o .v: set): wff = $ A. f A. e A. x A. o (blt_starts f o -> E. v pr (blt_with f e x) v e. En) $;
 theorem ble_allPlaced (O P Z Rr En Fs L U D V: class) {b: set} (hU: $ xSet U $) (hD: $ xSet D $) (hV: $ xSet V $):
   $ (((ble_gathers O P Fs /\ ble_enters En) /\ ((pNat Z /\ pNat L) /\ paLT (pAdd Z L) u100000000)) /\ A. b (pr b mz e. D -> pNat b)) /\
     sx_ind (blv_blocksRule O P mz) (pr (pr U D) V) -> ble_placed Z Rr En Fs L U D V $;

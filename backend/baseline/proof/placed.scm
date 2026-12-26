@@ -115,24 +115,28 @@
 		(theorem F ble_startAt ((A class) (l f b set) (bound o set)) #"blt_starts f b /\ blt_address l b A -> E. o (blt_starts f o /\ blt_address l o A)"
 			'(!! xPut o xSetS (mpbird (Lsyl ble_startAtC anr) anl)))
 
+		(def F ble_enters ((En class) (dummy h f e x o v set)) wff "A. h A. f A. e A. x A. o (blt_starts f o -> E. v pr (pr h (blt_with f e x)) v e. En)")
+		(theorem F ble_entersAt ((En class) (bound h f e x o v set)) #"ble_enters En /\ blt_starts f o -> E. v pr (pr h (blt_with f e x)) v e. En"
+			'(Lmpd anr (Lsyl (!! eal o) (Lsyl (!! eal x) (Lsyl (!! eal e) (Lsyl (!! eal f) (Lsyl (!! eal h) anl)))))))
 		(define base #"((pNat Z /\ pNat L) /\ paLT (pAdd Z L) u100000000)")
 		(define block-numbers #"((pNat b /\ (pNat T /\ pNat S)) /\ ((pNat K /\ pNat M) /\ (~ paLT S T /\ ~ paLT M K)))")
-		(define block-body #"((ble_coded Z Rr En d r y c S K /\ blt_params k e x d) /\ (blt_starts f b /\ pr (blt_with f e x) h1 e. En))")
+		(define block-body #"((ble_coded Z Rr En d r y c S K /\ blt_params k e x d) /\ (blt_starts f b /\ ble_enters En))")
 		(define block-rest #"(~ pr b mz e. w /\ ble_row Z Rr En L w y i z K M)")
 		(define made "(blm_and (blt_block f k c) (blm_and mz i))")
 		(define block-hyps (str "((" base #" /\ " block-numbers #") /\ (" block-body #" /\ " block-rest "))"))
 		(define (block-lies g)
-			(str "((" "bly_code l Z Rr En " (is "mz" "(bl_enter k)" "d" "h1" "r" "a" (str "(pr c " g ")") "y" "j") #" a j /\ bly_code l Z Rr En " (is "u1" "s" "g1" "h" "y" "j" "i" "z" "n") #" j n) /\ (((E. o (blt_starts f o /\ blt_address l o (pAdd Z a)) /\ blt_params k e x d) /\ pr (blt_with f e x) h1 e. En)) -> bly_code l Z Rr En "
+			(str "((" "bly_code l Z Rr En " (is "mz" "(bl_enter k)" "d" "h1" "r" "a" (str "(pr c " g ")") "y" "j") #" a j /\ bly_code l Z Rr En " (is "u1" "s" "g1" "h" "y" "j" "i" "z" "n") #" j n) /\ (((E. o (blt_starts f o /\ blt_address l o (pAdd Z a)) /\ blt_params k e x d) /\ pr (pr h (blt_with f e x)) h1 e. En)) -> bly_code l Z Rr En "
 				(is "u1" "s" "g1" "h" "(pr (blt_with f e x) r)" "a" (str "(blm_and (blt_block f k c) (blm_and " g " i))") "z" "n") " a n)"))
 		(theorem F ble_blockLiesC ((Z Rr En class) (l k d h1 r a c y j s g1 h i z n f e x u set) (bound o set)) (str "u = mz -> ((" (block-lies "u") ") <-> (" (block-lies "mz") "))") (proof (by congr)))
 		(theorem F ble_blockLies ((Z Rr En class) (bound l k d h1 r a c y j s g1 h i z n f e x o set)) (block-lies "mz")
 			(named `(ax_mp tru (!! opsUse u (La1i ,(num 0)) (mpbid (Lsyl (!! ble_blockLiesC o) anr) (La1i (!! bly_liesBlock s g1 h f e x r a n c u z j y k d i h1 o)))))))
-		(define (hyp . path) (λ (d) (apply from (append (list d 'anl) path))))
+		(define (hyp . path) (λ (d) (apply from (append (list d 'anl 'anl) path))))
 		(define the-base (hyp 'anl 'anl)) (define nat-b (hyp 'anl 'anr 'anl 'anl)) (define nat-ts (hyp 'anl 'anr 'anl 'anr)) (define nat-km (hyp 'anl 'anr 'anr 'anl)) (define orders (hyp 'anl 'anr 'anr 'anr))
-		(define coded-body (hyp 'anr 'anl 'anl 'anl)) (define params (hyp 'anr 'anl 'anl 'anr)) (define starts (hyp 'anr 'anl 'anr 'anl)) (define entered (hyp 'anr 'anl 'anr 'anr))
+		(define coded-body (hyp 'anr 'anl 'anl 'anl)) (define params (hyp 'anr 'anl 'anl 'anr)) (define starts (hyp 'anr 'anl 'anr 'anl)) (define entered (λ (d) (from d 'anl 'anr)))
 		(define fresh (hyp 'anr 'anr 'anl)) (define rest-row (hyp 'anr 'anr 'anr))
-		# the context is (the hypotheses /\ the place a with its room), then 1 the end j of the body and 2 the end n of the row
-		(theorem F ble_rowMore ((Z Rr En L T S K M class) (bound k d h1 r c y e x f b w i z set))
+		(define enter `(Lsyl (!! ble_entersAt h f e x b h1) (iand ,(pth 'anr 'anl 'anr 'anr) ,(pth 'anr 'anl 'anr 'anl))))
+		# the context is ((the hypotheses /\ what `En` gives for the block) /\ the place a with its room), then 1 the end j of the body and 2 the end n of the row
+		(theorem F ble_rowMore ((Z Rr En L T S K M class) (bound k d r c y e x f b w i z set))
 			(str block-hyps " -> ble_row Z Rr En L (yb_set w b mz) (pr (blt_with f e x) r) " made " z T M")
 			(let* ((nat-a (λ (d) (from d 'anr 'anl)))
 					(facts (λ (d) (let ((j (λ steps (apply from (cons (- d 1) (cons 'anr steps))))))
@@ -142,7 +146,7 @@
 						`(iand (iand (Lsyl ble_loneOnly ,(sym (from (- d 3) 'anr 'anr))) (iand ,(from (- d 3) 'anr 'anl) ,(from (- d 4) 'anr 'anl)))
 							(iand ,(from (- d 4) 'anr 'anr) (Lsyl ble_placeLia (iand ,(the-base d) (iand ,(nat-a d) (Lsyl ble_startLia ,(facts d)))))))))
 					(address `(mpbid (Lsyl ble_addressC ,(from 2 'anr 'anr)) ,(from 0 'anr 'anr 'anl))))
-				(named `(!! iald s (!! iald g1 (!! iald h (!! ialda a
+				(named `(!! iald s (!! iald g1 (!! iald h ,(with 'h1 enter `(!! ialda a
 					,(with 'j `(Lsyl (!! ble_blockGoes k d h1 r c y a j) (iand ,(coded-body 0) (iand ,(pth (params 0) 'anl 'anl 'anl) ,(nat-a 0))))
 						(with 'n `(Lsyl (!! ble_rowUse s g1 h j n) (iand ,(rest-row 1) (iand ,(from 0 'anr 'anl 'anl) (Lsyl ble_roomLia ,(facts 1)))))
 							(with 'b1 `(Lsyl ble_natvOf ,(nat-b 2))
@@ -153,10 +157,10 @@
 												(Lsyl (!! ble_blockLies l k d h1 r a c y j s g1 h i z n f e x o) (iand
 													(iand (Lmpd ,(from 0 'anr 'anl) (Lsyl (!! eal l) ,(from 4 'anr 'anr))) ,(from 0 'anr 'anr 'anr 'anl))
 													(iand (iand (Lsyl ble_startAt (iand ,(starts 5) ,address)) ,(params 5)) ,(entered 5))))
-												(Lsyl (ble_addressedMore blm_addSet) (iand ,address ,(from 0 'anr 'anr 'anr 'anr)))))))))))))))))))
-		(theorem F ble_spanOf ((Z Rr En L T S K M class) (bound k d h1 r c y e x f b w i z set)) (str block-hyps " -> ~ paLT M T")
-			(named `(!! opsUse a (La1i ,(num 0)) ,(with 'j `(Lsyl (!! ble_blockGoes k d h1 r c y a j) (iand ,(coded-body 0) (iand ,(pth (params 0) 'anl 'anl 'anl) (mpbird (Lsyl blq_natC anr) (La1i pZeroNat)))))
-				`(Lsyl ble_spanLia (iand (iand (iand ,(from 1 'anr) ,(from 0 'anr 'anl 'anl)) (iand ,(nat-ts 1) ,(nat-km 1))) (iand ,(orders 1) ,(from 0 'anr 'anl 'anr))))))))
+												(Lsyl (ble_addressedMore blm_addSet) (iand ,address ,(from 0 'anr 'anr 'anr 'anr))))))))))))))))))))
+		(theorem F ble_spanOf ((Z Rr En L T S K M class) (bound k d r c y e x f b w i z set)) (str block-hyps " -> ~ paLT M T")
+			(named (with 'h1 enter `(!! opsUse a (La1i ,(num 0)) ,(with 'j `(Lsyl (!! ble_blockGoes k d h1 r c y a j) (iand ,(coded-body 0) (iand ,(pth (params 0) 'anl 'anl 'anl) (mpbird (Lsyl blq_natC anr) (La1i pZeroNat)))))
+				`(Lsyl ble_spanLia (iand (iand (iand ,(from 1 'anr) ,(from 0 'anr 'anl 'anl)) (iand ,(nat-ts 1) ,(nat-km 1))) (iand ,(orders 1) ,(from 0 'anr 'anl 'anr)))))))))
 
 		# --All that is known of the blocks from the octet `P` to the cursor `V`: for the items y behind them there are those from `P` on, and the blocks x
 		(define (known r x y t m) (str "((pr P " r #" e. Fs /\ ~ paLT " m " " t #") /\ ble_row Z Rr En L D " r " " x " " y " " t " " m ")"))
@@ -180,9 +184,6 @@
 				(iand (iand anr (Lsyl ble_notSelf ,(from 0 'anl 'anr 'anr 'anr))) (Lsyl ble_rowNone ,(from 0 'anl 'anr 'anr 'anr))))))))))))
 
 		# --1 block before others
-		(def F ble_enters ((En class) (dummy f e x o v set)) wff "A. f A. e A. x A. o (blt_starts f o -> E. v pr (blt_with f e x) v e. En)")
-		(theorem F ble_entersAt ((En class) (bound f e x o v set)) #"ble_enters En /\ blt_starts f o -> E. v pr (blt_with f e x) v e. En"
-			'(Lmpd anr (Lsyl (!! eal o) (Lsyl (!! eal x) (Lsyl (!! eal e) (Lsyl (!! eal f) anl))))))
 		(define start-put "(blv_put mz mz mz b mz mz mz)")
 		(theorem F ble_startsC ((B class) (n a c d v set)) #"n = mz /\ (a = mz /\ (c = mz /\ (d = mz /\ v = mz))) -> blt_put blc_op_block n a B c d v = blt_put blc_op_block mz mz B mz mz mz" (proof (by congr)))
 		(theorem F ble_startsIs ((f b set)) (str "f = " start-put " -> blt_starts f b")
@@ -223,20 +224,19 @@
 													`(Lsyl (!! ble_rowsIs a1 b1 z r9 x9) (iand ,(from 0 'anr 'anl) (!! ialda z
 														,(with 'y `(Lsyl ble_rowFrom (iand ,(from 1 'anr 'anr) anr)) (with 'i 'anr
 															(with 'r `(Lsyl (ble_behindUse xSetS) (iand ,(from 5 'anr 'anr) (iand ,(from 7 'anr 'anr) ,(from 0 'anr 'anl 'anl)))) (with 'c 'anr
-																(with 'h1 `(Lsyl (!! ble_entersAt f e l1 b h1) (iand ,(g 19 'anl 'anl 'anl 'anr) (Lsyl ble_startsIs ,(from 14 'anr))))
-																	`(Lsyl (!! ble_knownIs r9 x9) (iand
-																		(iand (La1i (xSetP (xSetP xSetS (xSetP xSetS xSetS)) xSetS)) (Lsyl ble_madeSet (Lsyl ble_startsIs ,(from 15 'anr))))
-																		,(let ((hyps `(iand
-																				(iand ,(g 20 'anl 'anl 'anr) (iand (iand ,(g 20 'anl 'anr) (iand ,(pth (place 20) 'anr 'anr) ,(from 13 'anr 'anr 'anr)))
-																					(iand (iand ,(from 8 'anr 'anl 'anr 'anr) ,(from 6 'anr 'anl 'anr 'anr)) (iand (Lsyl ble_moreLia (iand (iand ,(pth (place 20) 'anr 'anr) ,(nat-e 15))
-																							(Lsyl ble_cursorInj (iand (iand ,(from 13 'anr 'anl) (Lsyl ble_nextAt ,(rec-at 15))) (Lsyl ble_cursorNat (iand ,(pth (place 20) 'anr) ,(nat-e 15)))))))
-																						,(from 3 'anr 'anl 'anr)))))
-																				(iand (iand (iand (Lsyl anl ,(from 1 'anr 'anr)) ,(from 10 'anr 'anl)) (iand (Lsyl ble_startsIs ,(from 15 'anr)) anr)) (iand ,(g 20 'anr 'anl 'anl) ,(from 3 'anr 'anr))))))
-																			`(iand (iand (Lmpd (iand (iand (iand (mpbid (Lsyl ble_toC ,(from 13 'anr 'anl)) ,(rec-at 15)) ,(pth (place 20) 'anr 'anl)) (iand (Lsyl ble_typedFull ,(few 15)) (iand (Lsyl ble_startsLow ,(from 15 'anr))
-																							(Lsyl (ble_startSays xSetS) (iand ,(from 15 'anr) (Lsyl (!! ble_blockHas x) ,(block 16 'anl 'anl))))))) (iand ,(from 12 'anr) ,(from 1 'anr 'anl 'anl)))
-																						(Lsyl (!! ble_gather p t f e z1 m1 l1 r) ,(g 20 'anl 'anl 'anl 'anl)))
-																					(Lsyl (!! ble_spanOf k d1 h1 r c y e l1 f b d i z) ,hyps))
-																				(Lsyl (!! ble_rowMore k d1 h1 r c y e l1 f b d i z) ,hyps))))))))))))))))))))))))))))))))
+																`(Lsyl (!! ble_knownIs r9 x9) (iand
+																	(iand (La1i (xSetP (xSetP xSetS (xSetP xSetS xSetS)) xSetS)) (Lsyl ble_madeSet (Lsyl ble_startsIs ,(from 14 'anr))))
+																	,(let ((hyps `(iand
+																			(iand ,(g 19 'anl 'anl 'anr) (iand (iand ,(g 19 'anl 'anr) (iand ,(pth (place 19) 'anr 'anr) ,(from 12 'anr 'anr 'anr)))
+																				(iand (iand ,(from 7 'anr 'anl 'anr 'anr) ,(from 5 'anr 'anl 'anr 'anr)) (iand (Lsyl ble_moreLia (iand (iand ,(pth (place 19) 'anr 'anr) ,(nat-e 14))
+																						(Lsyl ble_cursorInj (iand (iand ,(from 12 'anr 'anl) (Lsyl ble_nextAt ,(rec-at 14))) (Lsyl ble_cursorNat (iand ,(pth (place 19) 'anr) ,(nat-e 14)))))))
+																					,(from 2 'anr 'anl 'anr)))))
+																			(iand (iand (iand (Lsyl anl ,(from 0 'anr 'anr)) ,(from 9 'anr 'anl)) (iand (Lsyl ble_startsIs ,(from 14 'anr)) ,(g 19 'anl 'anl 'anl 'anr))) (iand ,(g 19 'anr 'anl 'anl) ,(from 2 'anr 'anr))))))
+																		`(iand (iand (Lmpd (iand (iand (iand (mpbid (Lsyl ble_toC ,(from 12 'anr 'anl)) ,(rec-at 14)) ,(pth (place 19) 'anr 'anl)) (iand (Lsyl ble_typedFull ,(few 14)) (iand (Lsyl ble_startsLow ,(from 14 'anr))
+																						(Lsyl (ble_startSays xSetS) (iand ,(from 14 'anr) (Lsyl (!! ble_blockHas x) ,(block 15 'anl 'anl))))))) (iand ,(from 11 'anr) ,(from 0 'anr 'anl 'anl)))
+																					(Lsyl (!! ble_gather p t f e z1 m1 l1 r) ,(g 19 'anl 'anl 'anl 'anl)))
+																				(Lsyl (!! ble_spanOf k d1 r c y e l1 f b d i z) ,hyps))
+																			(Lsyl (!! ble_rowMore k d1 r c y e l1 f b d i z) ,hyps)))))))))))))))))))))))))))))))
 
 		# --All blocks: a member of the relation is ready if what it needs is
 		(define (numbered d) (str "A. b (pr b mz e. " d " -> pNat b)"))
