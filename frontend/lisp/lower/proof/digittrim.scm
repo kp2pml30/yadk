@@ -117,7 +117,7 @@
 			(let ((k (pth 'anl 'anl 'anr)) (w (snd 'anl)))
 				`(Lsyl lzTopOver (iand (iand (iand ,(pth 'anl 'anl 'anl) (sylc pMulNat ,k ,w)) ,w) (mEqTrd anr (Lsyl Taddeq2 (DmulS1 ,k ,w)))))))
 		(theorem F lzTopTimes ((X C Q W class)) "C = Q -> pAdd X (pMul C W) = pAdd X (pMul Q W)" (proof (by congr)))
-		(theorem F lzTopSome ((X C W V class) (bound k set)) (str "(" top #") /\ ~ C = mz -> ~ paLT V W")
+		(theorem F lzTopNotNone ((X C W V class) (bound k set)) (str "(" top #") /\ ~ C = mz -> ~ paLT V W")
 			(uses '(k) `(Lsyl (!! lzLtE k) (Lsyl sklPos (iand ,(pth 'anl 'anl 'anl 'anr) anr)))
 				`(Lsyl lzTopMore (iand (iand (iand (Lsyl ,(pth 'anl 'anl 'anl 'anl) anl) (Lsyl indNatCv ,(fst 'anr))) (Lsyl ,(pth 'anl 'anl 'anr) anl))
 					(mEqTrd (Lsyl ,(snd 'anl) anl) (Lsyl lzTopTimes (Lsyl lzNextOf (iand (Lsyl indNatCv ,(fst 'anr)) ,(snd 'anr)))))))))
@@ -302,7 +302,7 @@
 																					(mpbird (Lsyl lzDigitsC (iand ,refl (Lsyl lzTopNone (iand ,(top d) ,(at d 6))))) ,(digits-k d)))
 																				(iand (mtd ,(at d 5) (exp (Lsyl lzTrimNext anr))) ,(low-k d)))
 																			(Lsyl (!! lzTrimLoopAt t1 d1 ,V ,V) ,(loop d)))))
-																(λ (k d env) (to-low d env `(orrd (Lsyl (!! lzTopSome w) (iand ,(top d) ,(at d 6))))))))))))))))))))))))))))
+																(λ (k d env) (to-low d env `(orrd (Lsyl (!! lzTopNotNone w) (iand ,(top d) ,(at d 6))))))))))))))))))))))))))))
 		(define F (induct F 'lzTrimLoop `(,classes ,@set-hyps) fixed '(t d) loop-names base `(!! lzTrimLoop0 c ,@hyps) `(!! lzTrimLoopS ,@loop-names ,@hyps)))
 
 		(define ends-text (str "A. h A. d (" (made-in "h" "N" "d") " -> " (goes "h" "N" 71) ")"))

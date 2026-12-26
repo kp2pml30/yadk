@@ -1,0 +1,12 @@
+import "digitnew.mm0";
+import "signed.mm0";
+def lz_bit (F: class): wff = $ F = mz \/ F = u1 $;
+--| The block `sum`: the objects `A` and `B` have the digits of 2 integers with the signs `F` and `Q`. Their sum, and `D` more, is `X`
+theorem lz_toSum (U I T P Y C L H M A B N W F Q D X E K Z NA NB: class) (p q: set) (hA: $ xSet A $) (hB: $ xSet B $) (hF: $ xSet F $) (hQ: $ xSet Q $)
+  (hD: $ xSet D $) (hX: $ xSet X $) (hE: $ xSet E $) (hK: $ xSet K $) (hZ: $ xSet Z $):
+  $ (((lz_hasRuntime P /\ lz_stops U I T P Y C L (lm_rt (lm_one X) E)) /\ ((lz_world U Y C L H M Z /\ lz_cont Y C H K E) /\
+      (lz_hasOctets H A p /\ lz_hasOctets H B q))) /\ ((lz_digits p N NA /\ lz_digits q W NB) /\ ((paLT N u8000000 /\ paLT W u8000000) /\ (paLT mz N /\ paLT mz W)))) /\
+      (lz_total X NA F NB Q D /\ (lz_bit F /\ (lz_bit Q /\ lz_bit D))) ->
+    lz_goes U I T P Y C L H M (sxd_from1 (sxd_cons (pr yo_any A) (sxd_cons (pr (yb_bv u40) N) (sxd_cons (pr (yb_bv u40) F) (sxd_cons (pr yo_any B)
+      (sxd_cons (pr (yb_bv u40) W) (sxd_cons (pr (yb_bv u40) Q) (sxd_cons (pr (yb_bv u40) D) (sxd_cons (pr yo_any K) (sxd_cons (pr yo_any Z) mz))))))))))
+      lzb_85 (lm_rt (lm_one X) E) $;

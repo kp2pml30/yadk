@@ -84,7 +84,7 @@
 		(theorem F lzAddingI ((H G N E F R J X M I D C class) (bound o y set)) (str adding-text " -> lz_adding H G N E F R J X M I D C") 'Lid)
 		(theorem F lzAddingC ((H G N E F R J X M I D C S T class)) #"M = S /\ I = T -> (lz_adding H G N E F R J X M I D C <-> lz_adding H G N E F R J X S T D C)" (proof (by congr)))
 		(theorem F lzSummedY ((D E T I J C Y Z class)) "Y = Z -> (lz_summed D E T I J C Y <-> lz_summed D E T I J C Z)" (proof (by congr)))
-		(theorem F lzAnyIs ((G A X Q class)) "X = Q -> (skv_is G A (pr yo_any X) <-> skv_is G A (pr yo_any Q))" (proof (by congr)))
+		(theorem F lzAddedIs ((G A X Q class)) "X = Q -> (skv_is G A (pr yo_any X) <-> skv_is G A (pr yo_any Q))" (proof (by congr)))
 		(theorem F lzAddingNext ((H G N E F R J X I D C A B Q S K class) (d set) (bound o y z set))
 			(str #"((X = yo_ofObj o /\ lz_counting H G (ms N) D o) /\ ((lz_digits F I y /\ lz_digitAt F I B) /\ (lz_summed d E R J I C y /\ (lz_digitsBut d D I /\ lz_digitAt D I Q)))) /\ "
 				#"((lz_digitAt E I A /\ (pNat B /\ lz_inverse R B lz_base S)) /\ (pNat K /\ pAdd (pAdd A S) C = pAdd Q (pMul K lz_base))) -> lz_adding H G N E F R J X (ms I) (ms I) D K")
@@ -218,7 +218,7 @@
 																													(λ (d) `(Lsyl lz_maskAnd (iand (iand ,(nat-u d) ,(nat-r d)) ,(cut d))))) (after 12 k) d env (λ (env)
 																												(let ((k (after 13 k)))
 																													(uses '(f h)
-																														(write-digit 'f 'h k d (cons (list 3 (λ (d) `(mpbid (Lsyl lzAnyIs ,(is-x d)) ,((seen env 3) d))) #f) env) counting
+																														(write-digit 'f 'h k d (cons (list 3 (λ (d) `(mpbid (Lsyl lzAddedIs ,(is-x d)) ,((seen env 3) d))) #f) env) counting
 																															(λ (d) `(iand ,(nat-i d) (Lsyl lzAddLeft3 (iand (iand ,(nat-i d) (iand ,((nat-w g) d) ,((nat-n g) d))) (iand ,(at d 4) ,((most g) d))))))
 																															word-r)
 																														(run-do k (fst 'anr)

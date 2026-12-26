@@ -93,12 +93,12 @@
 		(define ends-text (str "A. m A. a A. v (lz_sumIs N R F A B J m a v -> lz_trimsTo " ends-names " m a v)"))
 		(def F lz_sumEnds ((U I T P Y C L H M S X O Z N R F A B J class) (dummy m a v set)) wff ends-text)
 		(theorem F lzEndsE ((U I T P Y C L H M S X O Z N R F A B J class) (bound m a v set)) (str "lz_sumEnds " ends-names " N R F A B J -> " ends-text) 'Lid)
-		(theorem F lzEndsC ((U I T P Y C L H M S X O Z N R F A B J K G V class) (m a v set)) (str #"(m = K /\ a = G) /\ v = V -> ((lz_sumIs N R F A B J m a v -> lz_trimsTo " ends-names
+		(theorem F lzEndsAre ((U I T P Y C L H M S X O Z N R F A B J K G V class) (m a v set)) (str #"(m = K /\ a = G) /\ v = V -> ((lz_sumIs N R F A B J m a v -> lz_trimsTo " ends-names
 				" m a v) <-> (lz_sumIs N R F A B J K G V -> lz_trimsTo " ends-names " K G V))") (proof (by congr)))
 		(theorem F lzEndsAt ((U I T P Y C L H M S X O Z N R F A B J K G V class) (bound m a v set))
 			(str #"((pNat K /\ pNat G) /\ pNat V) /\ (lz_sumEnds " ends-names #" N R F A B J /\ lz_sumIs N R F A B J K G V) -> lz_trimsTo " ends-names " K G V")
 			`(Lmpd ,(pth 'anr 'anr) (!! opsUseNat m ,(pth 'anl 'anl 'anl) (!! opsUseNat a ,(pth (up 1) 'anl 'anl 'anr) (!! opsUseNat v ,(pth (up 2) 'anl 'anr)
-				(mpbid (Lsyl lzEndsC (iand (iand ,(snd (at 3 1)) ,(snd (at 3 2))) ,(snd 'anr))) (Lsyl (!! eal v) (Lsyl (!! eal a) (Lsyl (!! eal m) (Lsyl (!! lzEndsE m a v) ,(pth (up 3) 'anr 'anl)))))))))))
+				(mpbid (Lsyl lzEndsAre (iand (iand ,(snd (at 3 1)) ,(snd (at 3 2))) ,(snd 'anr))) (Lsyl (!! eal v) (Lsyl (!! eal a) (Lsyl (!! eal m) (Lsyl (!! lzEndsE m a v) ,(pth (up 3) 'anr 'anl)))))))))))
 
 		# -- The state of a round
 
@@ -112,7 +112,7 @@
 		(theorem F lzOnesWord ((T Q class)) #"lz_ones T Q -> pNat Q /\ paLT Q lz_base"
 			(let ((side (λ (n) `(iand (mpbird (Lsyl bNatCong ,(snd 'anr)) ,(nat n)) (mpbird (Lsyl word_ltCongL ,(snd 'anr)) (La1i ,(bkM-lt n (expt 2 32))))))))
 				(split 'Lid (side 0) (side mask))))
-		(theorem F lzBitNat ((F class)) #"F = mz \/ F = u1 -> pNat F" (split 'Lid `(mpbird (Lsyl bNatCong anr) ,(nat 0)) `(mpbird (Lsyl bNatCong anr) ,(nat 1))))
+		(theorem F lzRestBitNat ((F class)) #"F = mz \/ F = u1 -> pNat F" (split 'Lid `(mpbird (Lsyl bNatCong anr) ,(nat 0)) `(mpbird (Lsyl bNatCong anr) ,(nat 1))))
 		(theorem F lzCarryBase ((C class)) #"pNat C /\ paLT C u2 -> paLT C u100000000" (proof (by lia :cert ((0 1)))))
 		(theorem F lzCarryDigit ((C class)) #"pNat C /\ paLT C u2 -> paLT C lz_base" (named 'lzCarryBase))
 		(theorem F lzIsUnderNext ((I N class)) #"(pNat I /\ pNat N) /\ paLT I N -> paLT I (ms N)" (proof (by lia :cert ((0 1)))))
@@ -148,7 +148,7 @@
 		(define (low-n g) (part-of g 'anl 'anr 'anr 'anl))
 		(define (ones g) (part-of g 'anl 'anr 'anr 'anr 'anl))
 		(define (bit-f g) (part-of g 'anl 'anr 'anr 'anr 'anr))
-		(define (nat-f g) (λ (d) `(Lsyl lzBitNat ,((bit-f g) d))))
+		(define (nat-f g) (λ (d) `(Lsyl lzRestBitNat ,((bit-f g) d))))
 		(define (nat-r g) (λ (d) `(Lsyl lzOnesBit ,((ones g) d))))
 		(define (word-q g) (λ (d) `(Lsyl lzOnesWord ,((ones g) d))))
 		(define (nat-q g) (part-of (word-q g) 'anl))

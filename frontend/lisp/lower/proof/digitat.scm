@@ -127,7 +127,7 @@
 			#"((lz_roomFor D N /\ (pNat I /\ paLT I N)) /\ mem_raw_storeRel D (lz_digitPlace I) u8 X E) /\ bytes_seq D Q -> bytes_seq E Q" (named '(!! lzDigitSeq q g y r)))
 
 		(define (head room store) `(iand (iand ,(nat 0) (Lsyl lzPlaceHead (Lsyl (!! lzRoomNat r) ,room))) (iand ,room ,store)))
-		(theorem F lzHeadFit ((D N W class) (bound e q r set) (hD #"xSet D")) #"lz_roomFor D N /\ (pNat W /\ paLT W word_mod64) -> E. e mem_raw_storeRel D mz u8 W e"
+		(theorem F lzDigitHead ((D N W class) (bound e q r set) (hD #"xSet D")) #"lz_roomFor D N /\ (pNat W /\ paLT W word_mod64) -> E. e mem_raw_storeRel D mz u8 W e"
 			(uses '(q) '(Lsyl (!! lzRoomForE q) anl)
 				`(Lmpd
 					(iand
@@ -136,7 +136,7 @@
 						(Lsyl lzEightBits (Lsyl skxBits ,(pth (up 1) 'anr))))
 					(La1i (ax_mp ,(bkM-nat 0) (!! abp_storeSet e hD))))))
 		(theorem F pub lz_headFits ((D N W class) (bound e set) (hD #"xSet D")) #"lz_roomFor D N /\ (pNat W /\ paLT W word_mod64) -> E. e mem_raw_storeRel D mz u8 W e"
-			(named '(!! lzHeadFit e q r hD)))
+			(named '(!! lzDigitHead e q r hD)))
 		(theorem F lzHeadPut ((D N W E class) (bound q s r g y set)) #"lz_roomFor D N /\ mem_raw_storeRel D mz u8 W E -> lz_roomFor E N /\ mem_raw_loadRel E mz u8 W"
 			`(iand (Lsyl (!! lzRoomStays q s g y) ,(head 'anl 'anr)) (Lmpd anr (La1i (ax_mp pZeroNat mem_raw_storeLoad)))))
 		(theorem F pub lz_headPut ((D N W E class)) #"lz_roomFor D N /\ mem_raw_storeRel D mz u8 W E -> lz_roomFor E N /\ mem_raw_loadRel E mz u8 W"
