@@ -16,7 +16,7 @@
 		(prefix (only (backend baseline proof typelists) F) backend/baseline/proof/typelists:)
 		(prefix (only (frontend lisp lower proof consts) F) frontend/lisp/lower/proof/consts:)
 		(prefix (only (frontend lisp lower proof start) F) frontend/lisp/lower/proof/start:))
-	(export F)
+	(export F constant kept inside number-of tag-term put-term object x y)
 	(begin
 		(define F (unit "backend/baseline/proof/startings"))
 		(import-unit F backend/baseline/proof/loads:F)
@@ -102,8 +102,8 @@
 		(define rest (list (on 'anr 'anl) 'hTn "Is" 'hIs))
 		(define kept (put-slot inside rest rt slot-of x object))
 
-		# the state before the row from that of the block's start, as `cut` in `means`: a new object of SLOTS slots goes to that block with `rt`
-		(define (cut opened slots)
+		# the state before the row from that of the block's start, as `cut` in `means`: a new object of SLOTS slots and OCTETS octets goes to that block with `rt`
+		(define (cut opened slots octets)
 			(define known (list 'hD zero (list-ref opened 3)))
 			(define item (item-of "op-new" nothing x y mm (const 1) (list "" "" (car one-word) (cdr one-word))))
 			(define seq-list `(Lsyl blz_namesList ,(fst words)))
@@ -114,7 +114,7 @@
 				(Lsyl (blz_endNew ,(item-set item) ,(cdr one-word) hXa ,term ,(nat-set x) ,(nat-set y) ,(nat-set mm) ,(nat-set (const 1)) ,(cdr one-word) ,(set-of mm) ,(set-of (const 1)) ,seq-set sx_Nil_set ,(set-of x) ,(set-of y))
 					(iand (iand (iand ,(name-is x) ,(name-is y)) (iand (iand ,(num-is mm) ,(num-is (const 1))) (iand (iand (iand ,seq-ty (La1i sx_isList_Nil)) ,(snd seq-list)) ,names-ok))) (iand ,same ,same)))))
 			(define ended (list end term (before item one-word (cons "Xa" 'hXa) opened) (before-set item one-word (cons "Xa" 'hXa) opened)))
-			(a-num known (a-num known ended y eight) x slots))
+			(a-num known (a-num known ended y octets) x slots))
 		(define (opened-by st) (list #false #false (before start-item two-words types st) (before-set start-item two-words types st)))
 		(define (block-shown st)
 			`(Lsyl (blz_showsBlock hH ,(item-set start-item) ,(cdr two-words) hXt ,(list-ref st 3) ,(cadr st) xSetS hRe sxd_natvSet xSetS xSetS hDn ,kinds-set)
@@ -138,24 +138,35 @@
 
 		# --A constant NAME. NUMBERS are its numbers besides the slot and the block, SLOTS the slots of its object, BEHIND the state of the items from its block on and
 		# TERM-OF their term, from the number of a class; FACTS is what is known of its value, whose names are VALUES, and MADE proves `lz_madeFor` from (NAT V), FACTS and the rest
-		(define (constant F name numbers slots behind term-of facts values made)
+		# BESIDES has what only a constant of many octets has: the `size` of its object as a number like those of `const`, whose bits and that it's not 0 `size-fits` proves from FACTS;
+		# what is `more` known with the numbers, of the classes `extra`, whose proof TERM-OF and MADE get; and the `classes` that it names otherwise
+		(define (constant F name numbers slots behind term-of facts values made besides)
 			(define (called s) (string->symbol (str "blz_" name s)))
+			(define (with key default) (let ((x (assq key besides))) (if x (cdr x) default)))
+			(define size (with 'size eight))
+			(define more (with 'more #false))
+			(define extra (with 'extra '()))
+			(define lifted (with 'classes '()))
 			(define specs (cons 'Vn (cons 'Mn numbers)))
-			(define nums (let loop ((vs specs)) (let ((t (str "sx_isNat " (symbol->string (car vs))))) (if (null? (cdr vs)) t (str "(" t #" /\ " (loop (cdr vs)) ")")))))
+			(define nums
+				(let loop ((vs specs))
+					(let ((t (str "sx_isNat " (symbol->string (car vs)))) (r (if (null? (cdr vs)) more (loop (cdr vs))))) (if r (str "(" t #" /\ " r ")") t))))
+			(define (more-at p) (fold (λ (p _) (snd p)) p specs))
 			(define given (str "(" nums #" /\ " given-words ")"))
 			(define opened (opened-by behind))
-			(define pushed (cut opened (const slots)))
+			(define pushed (cut opened (const slots) size))
 			(define set-of-name (λ (v) (list (string->symbol (str "h" (symbol->string v))) (str "xSet " (symbol->string v)))))
-			(define row-classes (append '(Rr En H D Dn) (append specs '(Xa Xt Is Tn Re))))
+			(define row-classes (append '(Rr En H D Dn) (append specs (append extra '(Xa Xt Is Tn Re)))))
 			(define row-sets (map set-of-name (cddr row-classes)))
 			(define hyps (map car row-sets))
 			# the number V with its type from P, the proof of all of them
 			(define (number-at p) (λ (v)
 				(let loop ((vs specs) (p p))
-					(cond ((eq? (car vs) v) (list (symbol->string v) (if (null? (cdr vs)) p (fst p)) same)) (else (loop (cdr vs) (snd p)))))))
-			(define behind-text (car (term-of (number-at 'Lid) (list "Tn" 'Lid same))))
+					(cond ((eq? (car vs) v) (list (symbol->string v) (if (and (null? (cdr vs)) (not more)) p (fst p)) same)) (else (loop (cdr vs) (snd p)))))))
+			(define (size-by number) (let ((x (string->symbol (car size)))) (if (memq x specs) (number x) (literal 8))))
+			(define behind-text (car (term-of (number-at 'Lid) (list "Tn" 'Lid same) 'Lid)))
 			(define behind-set (cadr behind))
-			(define new-text (str "(s_lz_num " (digits 3) " " (digits slots) " (s_lz_num " (digits 4) " " (digits 8) " (sx_oNew " (digits 3) " " (digits 4) " Mn " seq " s_lz_no_memory sx_Nil)))"))
+			(define new-text (str "(s_lz_num " (digits 3) " " (digits slots) " (s_lz_num " (digits 4) " " (car size) " (sx_oNew " (digits 3) " " (digits 4) " Mn " seq " s_lz_no_memory sx_Nil)))"))
 			(define block (str "(blz_block (natv Mn) " kinds " " behind-text ")"))
 			(define (all-blocks g) (str "(blm_and mz (blm_and " block " " g "))"))
 			(define block-set `(blz_oneSet sxd_natvSet ,kinds-set ,behind-set))
@@ -176,7 +187,9 @@
 			(define all-facts (str "(" given #" /\ ((yb_bits u40 (natv Vn) /\ (paLT (natv Vn) Ns /\ lz_onlyAt L (natv Vn) Ec)) /\ " facts "))"))
 			(define known (on 'anl 'anl 'anl))
 			(define number (number-at (pth known 'anl 'anl)))
-			(define term (term-of number (list "Tn" (on 'anl 'anl 'anr) same)))
+			(define behind-term (list "Tn" (on 'anl 'anl 'anr) same))
+			(define more-now (more-at (pth known 'anl 'anl)))
+			(define term (term-of number behind-term more-now))
 			(define own-program (on 'anl 'anr))
 			(define rules `(Lsyl blz_worldRules ,(fst (fst own-program))))
 			(define has (snd own-program))
@@ -185,28 +198,30 @@
 			(define then `(Lmpd (iand ,(fst own-program) (Lsyl blz_hasRight (Lsyl blz_hasRight ,has))) anr))
 			(define here (pth known 'anr 'anl))
 			(define next `(iand ,then (iand (iand (Lsyl natvNat ,(cadr (number 'Vn))) ,(fst here)) ,(snd here))))
-			(define new-is `(mEqTrd (Lsyl lz_termMakeNew (iand (iand ,(nat slots) ,(nat 8)) ,(cadr (number 'Mn)))) (Lsyl blz_makeNewC (iand ,(val slots) ,(val 8)))))
+			(define new-is
+				`(mEqTrd (Lsyl lz_termMakeNew (iand (iand ,(nat slots) ,(cadr (size-by number))) ,(cadr (number 'Mn)))) (Lsyl blz_makeNewC (iand ,(val slots) ,(caddr (size-by number))))))
 			(define (bits k) `(La1i (ax_mp (iani ,(bkM-nat k) ,(bkM-lt k (expt 2 64))) skxBits)))
+			(define size-fits ((with 'size-fits (λ (facts more) (cons (bits 8) `(La1i ,(ne 8 0))))) (pth known 'anr 'anr) more-now))
 			(define run-classes '(U I T A O W Y C L Ns Ef B Ec))
-			(define used-sets (filter (λ (b) (memq (car b) (cons 'hTn (map (λ (v) (car (set-of-name v))) specs)))) row-sets))
+			(define used-sets (filter (λ (b) (memq (car b) (cons 'hTn (map (λ (v) (car (set-of-name v))) (append specs extra))))) row-sets))
 			(define value-sets (map set-of-name (cons 'Ec values)))
 			(define F3
-				(add-theorem F2 (called "Each") `((,@run-classes ,@values P M G En H Dn ,@specs Xa Xt Tn class) ,@value-sets ,@used-sets)
+				(add-theorem F2 (called "Each") `((,@run-classes ,@values P M G ,@lifted En H Dn ,@specs ,@extra Xa Xt Tn class) ,@value-sets ,@used-sets)
 					(str "((" all-facts #" /\ sx_isOTerm Tn) /\ " (program "P" "M" (all-blocks "G")) #") /\ (" (program "P" "M" "G") " -> " (safe "P" "M" "(ms (natv Vn))" "Tn") ") -> " (safe "P" "M" "(natv Vn)" new-text))
 					`(mpbird (Lsyl blz_startingC ,new-is)
-						(Lsyl (lz_nextStarts ,(num slots) ,(num 8) sxd_natvSet sxd_trSet) (iand
-							(iand (iand (iand ,(bits slots) ,(bits 8)) (La1i ,(ne 8 0))) (iand ,own-block (Lsyl lzHas_1 ,(snd rules))))
-							(iand (mpbird (Lsyl blz_madeForC ,(caddr term)) ,(made next (pth known 'anr 'anr))) ,(fst (snd (fst own-program)))))))))
+						(Lsyl (lz_nextStarts ,(num slots) ,(list-ref size 3) sxd_natvSet sxd_trSet) (iand
+							(iand (iand (iand ,(bits slots) ,(car size-fits)) ,(cdr size-fits)) (iand ,own-block (Lsyl lzHas_1 ,(snd rules))))
+							(iand (mpbird (Lsyl blz_madeForC ,(caddr term)) ,(made next (pth known 'anr 'anr) number behind-term more-now)) ,(fst (snd (fst own-program)))))))))
 			(define F4
-				(add-theorem F3 (called "All") `((,@run-classes ,@values G En H Dn ,@specs Xa Xt Tn class) (bound p m set) ,@value-sets ,@used-sets)
+				(add-theorem F3 (called "All") `((,@run-classes ,@values G ,@lifted En H Dn ,@specs ,@extra Xa Xt Tn class) (bound p m set) ,@value-sets ,@used-sets)
 					(str "(" all-facts #" /\ sx_isOTerm Tn) /\ " (each "(ms (natv Vn))" "Tn" "G") " -> " (each "(natv Vn)" new-text (all-blocks "G")))
 					`(Lsyl (!! blz_setsEachS p m) (Lmpd (Lsyl (!! blz_setsEachOut p m) anr)
 						(Lsyl (!! alimd p (!! alimd m (exp (exp (Lsyl (,(called "Each") ,@(map car value-sets) ,@(map car used-sets)) (iand (iand ,(on 'anl 'anl) anr) anlr)))))) anl)))))
 			(define F5
-				(add-theorem F4 (called "New") `((En H Dn ,@specs Xa Xt class)) (str given " -> sx_isOTerm " new-text)
-					(mp* 's_lz_numTy (nat 3) (nat slots) (mp* 's_lz_numTy (nat 4) (nat 8)
+				(add-theorem F4 (called "New") `((,@lifted En H Dn ,@specs ,@extra Xa Xt class)) (str given " -> sx_isOTerm " new-text)
+					(mp* 's_lz_numTy (nat 3) (nat slots) (mp* 's_lz_numTy (nat 4) (cadr (size-by (number-at (on 'anl))))
 						(mp* 'sx_isOTerm_oNew (nat 3) (nat 4) (cadr ((number-at (on 'anl)) 'Mn)) `(sylc sx_isList_Cons (Lsyl sx_isNat_el ,(nat 2)) (La1i sx_isList_Nil)) (nat 1) '(La1i sx_isList_Nil))))))
-			(define new-set (sets-to 's_lz_numSet (set-of x) (set-of (const slots)) (sets-to 's_lz_numSet (set-of y) (set-of eight)
+			(define new-set (sets-to 's_lz_numSet (set-of x) (set-of (const slots)) (sets-to 's_lz_numSet (set-of y) (set-of size)
 				(sets-to 'sx_oNew_set (set-of x) (set-of y) 'hMn seq-set 's_lz_no_memorySet 'sx_Nil_set))))
 			(add-public F5 (called "Sets") `((,@run-classes ,@values ,@(filter (λ (v) (not (eq? v 'Tn))) row-classes) class) ,@value-sets ,@(filter (λ (b) (not (eq? (car b) 'hTn))) row-sets))
 				(str all-facts #" /\ " (sets "Dn" "(ms (natv Vn))" "Is") " -> " (sets "D" "(natv Vn)" (list-ref pushed 2)))
@@ -218,18 +233,18 @@
 		# a small value, by its word
 		(define F (constant F "word" '(Wn) 0
 			(tag inside kept (number-of 'Wn 'anr 'anr) x y)
-			(λ (number k) (tag-term (number 'Wn) (put-term 2 (number 'Vn) 1 k)))
+			(λ (number k _) (tag-term (number 'Wn) (put-term 2 (number 'Vn) 1 k)))
 			"(lz_small Y Ec (natv Wn) /\\ yb_bits u40 (natv Wn))" '()
-			(λ (next facts) `(Lsyl (lz_madeSmall sxd_natvSet sxd_trSet hEc sxd_natvSet) (iand ,next ,facts)))))
+			(λ (next facts . _) `(Lsyl (lz_madeSmall sxd_natvSet sxd_trSet hEc sxd_natvSet) (iand ,next ,facts))) '()))
 		# a pair or a typed value of the constants in the slots An and Gn
 		(define F
 			(let ((part-of (λ (k i from) (get-slot inside (put-slot inside k object (const i) x y) y rt from x))))
 				(constant F "two" '(Wn An Gn) 2
 					(tag inside (part-of (part-of kept 1 (number-of 'Gn 'anr 'anr 'anr 'anr)) 0 (number-of 'An 'anr 'anr 'anr 'anl)) (number-of 'Wn 'anr 'anr 'anl) x y)
-					(λ (number k)
+					(λ (number k _)
 						(tag-term (number 'Wn) (take-term (number 'An) (put-term 1 (literal 0) 4 (take-term (number 'Gn) (put-term 1 (literal 1) 4 (put-term 2 (number 'Vn) 1 k)))))))
 					(str #"(((natv Wn = lz_isPair /\ Ec = lm_pair Ea Eb \/ natv Wn = lz_isTyped /\ Ec = lp_typed Ea Eb) /\ yb_bits u40 (natv Wn)) /\ "
 						#"((pr (natv An) Ea e. L /\ (paLT (natv An) (natv Vn) /\ yb_bits u40 (natv An))) /\ (pr (natv Gn) Eb e. L /\ (paLT (natv Gn) (natv Vn) /\ yb_bits u40 (natv Gn)))))")
 					'(Ea Eb)
-					(λ (next facts) `(Lsyl (lz_madeTwo sxd_natvSet sxd_trSet sxd_natvSet sxd_natvSet hEa sxd_natvSet hEb) (iand ,next ,facts))))))
+					(λ (next facts . _) `(Lsyl (lz_madeTwo sxd_natvSet sxd_trSet sxd_natvSet sxd_natvSet hEa sxd_natvSet hEb) (iand ,next ,facts))) '())))
 	))

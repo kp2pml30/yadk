@@ -1,0 +1,201 @@
+import "rounds.mm0";
+import "looping.mm0";
+import "fills.mm0";
+import "loads.mm0";
+import "outs.mm0";
+import "stores.mm0";
+--| `row-fill` for the loop, with a word left: the item shows what the items of its turn show, with the same known in front of it
+theorem blz_fillTurnShown (Rr En Kn Wv Dv Vv X Is Y Vs Lq Zq Sa Da Ia Tx Ja Nd: class) (hKn: $ xSet Kn $) (hWv: $ xSet Wv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $)
+  (hX: $ xSet X $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hSa: $ xSet Sa $) (hDa: $ xSet Da $) (hIa: $ xSet Ia $) (hTx: $ xSet Tx $) (hJa: $ xSet Ja $) (hNd: $ xSet Nd $):
+  $ ((blz_fillTurns Rr /\ (blz_isName Dv /\ (pNat Vv /\ paLT Vv u10000000000))) /\ (pNat Kn /\ (pr mz Wv e. X /\ bls_isName Wv))) ->
+    blt_shows Vs Lq Zq Rr En (blt_is mz Sa Da Y (pr (blt_with (blt_put blc_any_const u40 Dv mz mz mz Vv) mz mz) (pr (blt_with (blt_put blc_op_set mz mz u1 Dv (pAdd (Tb1 u1) Wv) mz) mz mz)
+      (pr (blt_with (blt_put blc_op_fill mz mz mz mz Dv (pAdd u1 Vv)) Kn (blt_later X)) Is))) Ia Tx Ja Nd) ->
+    blt_shows Vs Lq Zq Rr En (blt_is mz Sa Da Y (pr (blt_with (blt_put blc_op_fill mz mz mz mz Dv Vv) (ms Kn) X) Is) Ia Tx Ja Nd) $;
+--| And the run goes on with these items
+theorem blz_fillTurnLoops (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo X Is Y Un Rn P L R N Kn Wv Dv Vv Co Cc Cb Bw Qx Rx: class) (b: set) {m: set}
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hKn: $ xSet Kn $) (hWv: $ xSet Wv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $):
+  $ (((blz_isName Dv /\ (pNat Vv /\ paLT Vv u10000000000)) /\ (blr_loStays A B C S Nb Lo /\ ((pNat Kn /\ (pr mz Wv e. X /\ bls_isName Wv)) /\
+        blr_recounts Lo Un (pr (blt_with (blt_put blc_op_fill mz mz mz mz Dv Vv) (ms Kn) X) Is)
+          (pr (blt_with (blt_put blc_any_const u40 Dv mz mz mz Vv) mz mz) (pr (blt_with (blt_put blc_op_set mz mz u1 Dv (pAdd (Tb1 u1) Wv) mz) mz mz)
+          (pr (blt_with (blt_put blc_op_fill mz mz mz mz Dv (pAdd u1 Vv)) Kn (blt_later X)) Is)))))) /\
+      ((((blm_ready P L M A N /\ ((blr_high M A S (blt_put blc_op_fill mz mz mz mz Dv Vv) (ms Kn) X /\
+            blr_allowed M A S (blr_lispPlaces A) (blt_put blc_op_fill mz mz mz mz Dv Vv) (ms Kn) X) /\ blr_roomy M A)) /\
+          blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K) /\
+        blr_body M A C S Z Zs (blr_lispPlaces A) (blr_lispRanked A) Lo Co Cc Cb Bw Is (pr (blt_with (blt_put blc_op_fill mz mz mz mz Dv Vv) (ms Kn) X) Is) Y Un Qx Rx) /\
+        (Rg = pAdd mz Rn /\ pNat Rn))) /\
+    A. m (((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_remains A B S Z (blr_lispGrows A) Y M m) /\
+        (blr_coming m A S Zs (blr_lispPlaces A)
+          (pr (blt_with (blt_put blc_any_const u40 Dv mz mz mz Vv) mz mz) (pr (blt_with (blt_put blc_op_set mz mz u1 Dv (pAdd (Tb1 u1) Wv) mz) mz mz)
+          (pr (blt_with (blt_put blc_op_fill mz mz mz mz Dv (pAdd u1 Vv)) Kn (blt_later X)) Is))) /\
+        (pr m Y e. (blr_lispRanked A) /\ pr m (pr Un
+          (pr (blt_with (blt_put blc_any_const u40 Dv mz mz mz Vv) mz mz) (pr (blt_with (blt_put blc_op_set mz mz u1 Dv (pAdd (Tb1 u1) Wv) mz) mz mz)
+          (pr (blt_with (blt_put blc_op_fill mz mz mz mz Dv (pAdd u1 Vv)) Kn (blt_later X)) Is)))) e. Lo))) ->
+      blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b N) ->
+    blp_ok P L R bln_row_fill M (sxd_from1 (cgr_w A mz)) b (pAdd (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))) N) $;
+--| The same without a word left, where the row pushes nothing
+theorem blz_fillDoneShown (Rr En Dv Vv X Is Y Vs Lq Zq Sa Da Ia Tx Ja Nd: class) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $)
+  (hX: $ xSet X $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hSa: $ xSet Sa $) (hDa: $ xSet Da $) (hIa: $ xSet Ia $) (hTx: $ xSet Tx $) (hJa: $ xSet Ja $) (hNd: $ xSet Nd $):
+  $ (blz_fillTurns Rr /\ (blz_isName Dv /\ (pNat Vv /\ paLT Vv u10000000000))) ->
+    blt_shows Vs Lq Zq Rr En (blt_is mz Sa Da Y Is Ia Tx Ja Nd) ->
+    blt_shows Vs Lq Zq Rr En (blt_is mz Sa Da Y (pr (blt_with (blt_put blc_op_fill mz mz mz mz Dv Vv) mz X) Is) Ia Tx Ja Nd) $;
+theorem blz_fillDoneLoops (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo X Is Y Un Rn P L R N Dv Vv Co Cc Cb Bw Qx Rx: class) (b: set) {m: set}
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hDv: $ xSet Dv $) (hVv: $ xSet Vv $):
+  $ (((blz_isName Dv /\ (pNat Vv /\ paLT Vv u10000000000)) /\ (blr_loStays A B C S Nb Lo /\
+        blr_recounts Lo Un (pr (blt_with (blt_put blc_op_fill mz mz mz mz Dv Vv) mz X) Is) Is)) /\
+      ((((blm_ready P L M A N /\ ((blr_high M A S (blt_put blc_op_fill mz mz mz mz Dv Vv) mz X /\
+            blr_allowed M A S (blr_lispPlaces A) (blt_put blc_op_fill mz mz mz mz Dv Vv) mz X) /\ blr_roomy M A)) /\
+          blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K) /\
+        blr_body M A C S Z Zs (blr_lispPlaces A) (blr_lispRanked A) Lo Co Cc Cb Bw Is (pr (blt_with (blt_put blc_op_fill mz mz mz mz Dv Vv) mz X) Is) Y Un Qx Rx) /\
+        (Rg = pAdd mz Rn /\ pNat Rn))) /\
+    A. m (((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_remains A B S Z (blr_lispGrows A) Y M m) /\
+        (blr_coming m A S Zs (blr_lispPlaces A) Is /\ (pr m Y e. (blr_lispRanked A) /\ pr m (pr Un Is) e. Lo))) ->
+      blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b N) ->
+    blp_ok P L R bln_row_fill M (sxd_from1 (cgr_w A mz)) b (pAdd (Tb1 u4) N) $;
+--| The same of `row-load-names`
+theorem blz_loadTurnShown (Rr En Kn Dv Vv X Is Y Vs Lq Zq Sa Da Ia Tx Ja Nd: class) (hKn: $ xSet Kn $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $)
+  (hX: $ xSet X $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hSa: $ xSet Sa $) (hDa: $ xSet Da $) (hIa: $ xSet Ia $) (hTx: $ xSet Tx $) (hJa: $ xSet Ja $) (hNd: $ xSet Nd $):
+  $ ((blz_loadTurns Rr /\ (bls_isName Dv /\ (pNat Vv /\ paLT Vv u10000000000))) /\ pNat Kn) ->
+    blt_shows Vs Lq Zq Rr En (blt_is mz Sa Da Y (pr (blt_with (blt_put blc_any_const u40 Dv mz mz mz Vv) mz mz) (pr (blt_with (blt_put blc_op_get mz (pAdd (Tb1 u1) Vv) u1 Dv mz mz) mz mz)
+      (pr (blt_with (blt_put blc_op_load_names mz mz mz mz Dv (pAdd u1 Vv)) Kn (blt_later X)) Is))) Ia Tx Ja Nd) ->
+    blt_shows Vs Lq Zq Rr En (blt_is mz Sa Da Y (pr (blt_with (blt_put blc_op_load_names mz mz mz mz Dv Vv) (ms Kn) X) Is) Ia Tx Ja Nd) $;
+theorem blz_loadTurnLoops (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo X Is Y Un Rn P L R N Kn Dv Vv Co Cc Cb Bw Qx Rx: class) (b: set) {m: set}
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hKn: $ xSet Kn $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $):
+  $ (((bls_isName Dv /\ (pNat Vv /\ paLT Vv u10000000000)) /\ (blr_loStays A B C S Nb Lo /\ (pNat Kn /\
+        blr_recounts Lo Un (pr (blt_with (blt_put blc_op_load_names mz mz mz mz Dv Vv) (ms Kn) X) Is)
+          (pr (blt_with (blt_put blc_any_const u40 Dv mz mz mz Vv) mz mz) (pr (blt_with (blt_put blc_op_get mz (pAdd (Tb1 u1) Vv) u1 Dv mz mz) mz mz)
+          (pr (blt_with (blt_put blc_op_load_names mz mz mz mz Dv (pAdd u1 Vv)) Kn (blt_later X)) Is)))))) /\
+      ((((blm_ready P L M A N /\ ((blr_high M A S (blt_put blc_op_load_names mz mz mz mz Dv Vv) (ms Kn) X /\
+            blr_allowed M A S (blr_lispPlaces A) (blt_put blc_op_load_names mz mz mz mz Dv Vv) (ms Kn) X) /\ blr_roomy M A)) /\
+          blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K) /\
+        blr_body M A C S Z Zs (blr_lispPlaces A) (blr_lispRanked A) Lo Co Cc Cb Bw Is (pr (blt_with (blt_put blc_op_load_names mz mz mz mz Dv Vv) (ms Kn) X) Is) Y Un Qx Rx) /\
+        (Rg = pAdd mz Rn /\ pNat Rn))) /\
+    A. m (((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_remains A B S Z (blr_lispGrows A) Y M m) /\
+        (blr_coming m A S Zs (blr_lispPlaces A)
+          (pr (blt_with (blt_put blc_any_const u40 Dv mz mz mz Vv) mz mz) (pr (blt_with (blt_put blc_op_get mz (pAdd (Tb1 u1) Vv) u1 Dv mz mz) mz mz)
+          (pr (blt_with (blt_put blc_op_load_names mz mz mz mz Dv (pAdd u1 Vv)) Kn (blt_later X)) Is))) /\
+        (pr m Y e. (blr_lispRanked A) /\ pr m (pr Un
+          (pr (blt_with (blt_put blc_any_const u40 Dv mz mz mz Vv) mz mz) (pr (blt_with (blt_put blc_op_get mz (pAdd (Tb1 u1) Vv) u1 Dv mz mz) mz mz)
+          (pr (blt_with (blt_put blc_op_load_names mz mz mz mz Dv (pAdd u1 Vv)) Kn (blt_later X)) Is)))) e. Lo))) ->
+      blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b N) ->
+    blp_ok P L R bln_row_load_names M (sxd_from1 (cgr_w A mz)) b (pAdd (Tb1 (Tb1 (Tb1 u10))) N) $;
+theorem blz_loadDoneShown (Rr En Dv Vv X Is Y Vs Lq Zq Sa Da Ia Tx Ja Nd: class) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $)
+  (hX: $ xSet X $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hSa: $ xSet Sa $) (hDa: $ xSet Da $) (hIa: $ xSet Ia $) (hTx: $ xSet Tx $) (hJa: $ xSet Ja $) (hNd: $ xSet Nd $):
+  $ (blz_loadTurns Rr /\ (bls_isName Dv /\ (pNat Vv /\ paLT Vv u10000000000))) ->
+    blt_shows Vs Lq Zq Rr En (blt_is mz Sa Da Y Is Ia Tx Ja Nd) ->
+    blt_shows Vs Lq Zq Rr En (blt_is mz Sa Da Y (pr (blt_with (blt_put blc_op_load_names mz mz mz mz Dv Vv) mz X) Is) Ia Tx Ja Nd) $;
+theorem blz_loadDoneLoops (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo X Is Y Un Rn P L R N Dv Vv Co Cc Cb Bw Qx Rx: class) (b: set) {m: set}
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hDv: $ xSet Dv $) (hVv: $ xSet Vv $):
+  $ (((bls_isName Dv /\ (pNat Vv /\ paLT Vv u10000000000)) /\ (blr_loStays A B C S Nb Lo /\
+        blr_recounts Lo Un (pr (blt_with (blt_put blc_op_load_names mz mz mz mz Dv Vv) mz X) Is) Is)) /\
+      ((((blm_ready P L M A N /\ ((blr_high M A S (blt_put blc_op_load_names mz mz mz mz Dv Vv) mz X /\
+            blr_allowed M A S (blr_lispPlaces A) (blt_put blc_op_load_names mz mz mz mz Dv Vv) mz X) /\ blr_roomy M A)) /\
+          blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K) /\
+        blr_body M A C S Z Zs (blr_lispPlaces A) (blr_lispRanked A) Lo Co Cc Cb Bw Is (pr (blt_with (blt_put blc_op_load_names mz mz mz mz Dv Vv) mz X) Is) Y Un Qx Rx) /\
+        (Rg = pAdd mz Rn /\ pNat Rn))) /\
+    A. m (((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_remains A B S Z (blr_lispGrows A) Y M m) /\
+        (blr_coming m A S Zs (blr_lispPlaces A) Is /\ (pr m Y e. (blr_lispRanked A) /\ pr m (pr Un Is) e. Lo))) ->
+      blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b N) ->
+    blp_ok P L R bln_row_load_names M (sxd_from1 (cgr_w A mz)) b (pAdd (Tb1 u4) N) $;
+--| The same of `row-outwards`, which pushes the 2 items of a read at its end too
+theorem blz_outTurnShown (Rr En Kn Zv Ov Cv Xv X Is Y Vs Lq Zq Sa Da Ia Tx Ja Nd: class) (hKn: $ xSet Kn $) (hZv: $ xSet Zv $) (hOv: $ xSet Ov $) (hCv: $ xSet Cv $) (hXv: $ xSet Xv $)
+  (hX: $ xSet X $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hSa: $ xSet Sa $) (hDa: $ xSet Da $) (hIa: $ xSet Ia $) (hTx: $ xSet Tx $) (hJa: $ xSet Ja $) (hNd: $ xSet Nd $):
+  $ ((blz_outTurns Rr /\ ((bls_isName Zv /\ (bls_isName Ov /\ bls_isName Xv)) /\ (pNat Cv /\ paLT Cv u10000000000))) /\ pNat Kn) ->
+    blt_shows Vs Lq Zq Rr En (blt_is mz Sa Da Y (pr (blt_with (blt_put blc_any_const u40 Xv mz mz mz mz) mz mz) (pr (blt_with (blt_put blc_op_get mz Zv Ov Xv mz mz) mz mz)
+      (pr (blt_with (blt_put blc_op_outwards mz Zv Zv Cv Xv mz) Kn (blt_later X)) Is))) Ia Tx Ja Nd) ->
+    blt_shows Vs Lq Zq Rr En (blt_is mz Sa Da Y (pr (blt_with (blt_put blc_op_outwards mz Zv Ov Cv Xv mz) (ms Kn) X) Is) Ia Tx Ja Nd) $;
+theorem blz_outTurnLoops (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo X Is Y Un Rn P L R N Kn Zv Ov Cv Xv Co Cc Cb Bw Qx Rx: class) (b: set) {m: set}
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hKn: $ xSet Kn $) (hZv: $ xSet Zv $) (hOv: $ xSet Ov $) (hCv: $ xSet Cv $) (hXv: $ xSet Xv $):
+  $ ((((bls_isName Zv /\ (bls_isName Ov /\ bls_isName Xv)) /\ (pNat Cv /\ paLT Cv u10000000000)) /\ (blr_loStays A B C S Nb Lo /\ (pNat Kn /\
+        blr_recounts Lo Un (pr (blt_with (blt_put blc_op_outwards mz Zv Ov Cv Xv mz) (ms Kn) X) Is)
+          (pr (blt_with (blt_put blc_any_const u40 Xv mz mz mz mz) mz mz) (pr (blt_with (blt_put blc_op_get mz Zv Ov Xv mz mz) mz mz)
+          (pr (blt_with (blt_put blc_op_outwards mz Zv Zv Cv Xv mz) Kn (blt_later X)) Is)))))) /\
+      ((((blm_ready P L M A N /\ ((blr_high M A S (blt_put blc_op_outwards mz Zv Ov Cv Xv mz) (ms Kn) X /\
+            blr_allowed M A S (blr_lispPlaces A) (blt_put blc_op_outwards mz Zv Ov Cv Xv mz) (ms Kn) X) /\ blr_roomy M A)) /\
+          blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K) /\
+        blr_body M A C S Z Zs (blr_lispPlaces A) (blr_lispRanked A) Lo Co Cc Cb Bw Is (pr (blt_with (blt_put blc_op_outwards mz Zv Ov Cv Xv mz) (ms Kn) X) Is) Y Un Qx Rx) /\
+        (Rg = pAdd mz Rn /\ pNat Rn))) /\
+    A. m (((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_remains A B S Z (blr_lispGrows A) Y M m) /\
+        (blr_coming m A S Zs (blr_lispPlaces A)
+          (pr (blt_with (blt_put blc_any_const u40 Xv mz mz mz mz) mz mz) (pr (blt_with (blt_put blc_op_get mz Zv Ov Xv mz mz) mz mz)
+          (pr (blt_with (blt_put blc_op_outwards mz Zv Zv Cv Xv mz) Kn (blt_later X)) Is))) /\
+        (pr m Y e. (blr_lispRanked A) /\ pr m (pr Un
+          (pr (blt_with (blt_put blc_any_const u40 Xv mz mz mz mz) mz mz) (pr (blt_with (blt_put blc_op_get mz Zv Ov Xv mz mz) mz mz)
+          (pr (blt_with (blt_put blc_op_outwards mz Zv Zv Cv Xv mz) Kn (blt_later X)) Is)))) e. Lo))) ->
+      blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b N) ->
+    blp_ok P L R bln_row_outwards M (sxd_from1 (cgr_w A mz)) b (pAdd (Tb0 (Tb0 (Tb0 (Tb1 u8)))) N) $;
+theorem blz_outDoneShown (Rr En Zv Ov Cv Xv X Is Y Vs Lq Zq Sa Da Ia Tx Ja Nd: class) (hZv: $ xSet Zv $) (hOv: $ xSet Ov $) (hCv: $ xSet Cv $) (hXv: $ xSet Xv $)
+  (hX: $ xSet X $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hSa: $ xSet Sa $) (hDa: $ xSet Da $) (hIa: $ xSet Ia $) (hTx: $ xSet Tx $) (hJa: $ xSet Ja $) (hNd: $ xSet Nd $):
+  $ (blz_outTurns Rr /\ ((bls_isName Zv /\ (bls_isName Ov /\ bls_isName Xv)) /\ (pNat Cv /\ paLT Cv u10000000000))) ->
+    blt_shows Vs Lq Zq Rr En (blt_is mz Sa Da Y (pr (blt_with (blt_put blc_any_const u40 Xv mz mz mz (pAdd u1 Cv)) mz mz) (pr (blt_with (blt_put blc_op_get mz Zv Ov Xv mz mz) mz mz) Is))
+      Ia Tx Ja Nd) ->
+    blt_shows Vs Lq Zq Rr En (blt_is mz Sa Da Y (pr (blt_with (blt_put blc_op_outwards mz Zv Ov Cv Xv mz) mz X) Is) Ia Tx Ja Nd) $;
+theorem blz_outDoneLoops (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo X Is Y Un Rn P L R N Zv Ov Cv Xv Co Cc Cb Bw Qx Rx: class) (b: set) {m: set}
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hZv: $ xSet Zv $) (hOv: $ xSet Ov $) (hCv: $ xSet Cv $) (hXv: $ xSet Xv $):
+  $ ((((bls_isName Zv /\ (bls_isName Ov /\ bls_isName Xv)) /\ (pNat Cv /\ paLT Cv u10000000000)) /\ (blr_loStays A B C S Nb Lo /\
+        blr_recounts Lo Un (pr (blt_with (blt_put blc_op_outwards mz Zv Ov Cv Xv mz) mz X) Is)
+          (pr (blt_with (blt_put blc_any_const u40 Xv mz mz mz (pAdd u1 Cv)) mz mz) (pr (blt_with (blt_put blc_op_get mz Zv Ov Xv mz mz) mz mz) Is)))) /\
+      ((((blm_ready P L M A N /\ ((blr_high M A S (blt_put blc_op_outwards mz Zv Ov Cv Xv mz) mz X /\
+            blr_allowed M A S (blr_lispPlaces A) (blt_put blc_op_outwards mz Zv Ov Cv Xv mz) mz X) /\ blr_roomy M A)) /\
+          blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K) /\
+        blr_body M A C S Z Zs (blr_lispPlaces A) (blr_lispRanked A) Lo Co Cc Cb Bw Is (pr (blt_with (blt_put blc_op_outwards mz Zv Ov Cv Xv mz) mz X) Is) Y Un Qx Rx) /\
+        (Rg = pAdd mz Rn /\ pNat Rn))) /\
+    A. m (((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_remains A B S Z (blr_lispGrows A) Y M m) /\
+        (blr_coming m A S Zs (blr_lispPlaces A)
+          (pr (blt_with (blt_put blc_any_const u40 Xv mz mz mz (pAdd u1 Cv)) mz mz) (pr (blt_with (blt_put blc_op_get mz Zv Ov Xv mz mz) mz mz) Is)) /\
+        (pr m Y e. (blr_lispRanked A) /\ pr m (pr Un
+          (pr (blt_with (blt_put blc_any_const u40 Xv mz mz mz (pAdd u1 Cv)) mz mz) (pr (blt_with (blt_put blc_op_get mz Zv Ov Xv mz mz) mz mz) Is))) e. Lo))) ->
+      blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b N) ->
+    blp_ok P L R bln_row_outwards M (sxd_from1 (cgr_w A mz)) b (pAdd (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u2))))) N) $;
+--| The same of `row-put-words`
+theorem blz_storeTurnShown (Rr En Kn Wv Vv X Is Y Vs Lq Zq Sa Da Ia Tx Ja Nd: class) (hKn: $ xSet Kn $) (hWv: $ xSet Wv $) (hVv: $ xSet Vv $)
+  (hX: $ xSet X $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hSa: $ xSet Sa $) (hDa: $ xSet Da $) (hIa: $ xSet Ia $) (hTx: $ xSet Tx $) (hJa: $ xSet Ja $) (hNd: $ xSet Nd $):
+  $ ((blz_storeTurns Rr /\ (pNat Vv /\ paLT Vv u10000000000)) /\ (pNat Kn /\ (pr mz Wv e. X /\ yb_bits u40 Wv))) ->
+    blt_shows Vs Lq Zq Rr En (blt_is mz Sa Da Y (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz Vv) mz mz) (pr (blt_with (blt_put blc_any_const u40 u4 mz mz mz Wv) mz mz)
+      (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (Tb1 u1) u4 mz) mz mz) (pr (blt_with (blt_put blc_op_put_words mz mz mz mz mz (pAdd u8 Vv)) Kn (blt_later X)) Is)))) Ia Tx Ja Nd) ->
+    blt_shows Vs Lq Zq Rr En (blt_is mz Sa Da Y (pr (blt_with (blt_put blc_op_put_words mz mz mz mz mz Vv) (ms Kn) X) Is) Ia Tx Ja Nd) $;
+theorem blz_storeTurnLoops (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo X Is Y Un Rn P L R N Kn Wv Vv Co Cc Cb Bw Qx Rx: class) (b: set) {m: set}
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hKn: $ xSet Kn $) (hWv: $ xSet Wv $) (hVv: $ xSet Vv $):
+  $ (((pNat Vv /\ paLT Vv u10000000000) /\ (blr_loStays A B C S Nb Lo /\ ((pNat Kn /\ (pr mz Wv e. X /\ yb_bits u40 Wv)) /\
+        blr_recounts Lo Un (pr (blt_with (blt_put blc_op_put_words mz mz mz mz mz Vv) (ms Kn) X) Is)
+          (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz Vv) mz mz) (pr (blt_with (blt_put blc_any_const u40 u4 mz mz mz Wv) mz mz)
+          (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (Tb1 u1) u4 mz) mz mz) (pr (blt_with (blt_put blc_op_put_words mz mz mz mz mz (pAdd u8 Vv)) Kn (blt_later X)) Is))))))) /\
+      ((((blm_ready P L M A N /\ ((blr_high M A S (blt_put blc_op_put_words mz mz mz mz mz Vv) (ms Kn) X /\
+            blr_allowed M A S (blr_lispPlaces A) (blt_put blc_op_put_words mz mz mz mz mz Vv) (ms Kn) X) /\ blr_roomy M A)) /\
+          blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K) /\
+        blr_body M A C S Z Zs (blr_lispPlaces A) (blr_lispRanked A) Lo Co Cc Cb Bw Is (pr (blt_with (blt_put blc_op_put_words mz mz mz mz mz Vv) (ms Kn) X) Is) Y Un Qx Rx) /\
+        (Rg = pAdd mz Rn /\ pNat Rn))) /\
+    A. m (((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_remains A B S Z (blr_lispGrows A) Y M m) /\
+        (blr_coming m A S Zs (blr_lispPlaces A)
+          (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz Vv) mz mz) (pr (blt_with (blt_put blc_any_const u40 u4 mz mz mz Wv) mz mz)
+          (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (Tb1 u1) u4 mz) mz mz) (pr (blt_with (blt_put blc_op_put_words mz mz mz mz mz (pAdd u8 Vv)) Kn (blt_later X)) Is)))) /\
+        (pr m Y e. (blr_lispRanked A) /\ pr m (pr Un
+          (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz Vv) mz mz) (pr (blt_with (blt_put blc_any_const u40 u4 mz mz mz Wv) mz mz)
+          (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (Tb1 u1) u4 mz) mz mz) (pr (blt_with (blt_put blc_op_put_words mz mz mz mz mz (pAdd u8 Vv)) Kn (blt_later X)) Is))))) e. Lo))) ->
+      blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b N) ->
+    blp_ok P L R bln_row_put_words M (sxd_from1 (cgr_w A mz)) b (pAdd (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u2)))))) N) $;
+theorem blz_storeDoneShown (Rr En Vv X Is Y Vs Lq Zq Sa Da Ia Tx Ja Nd: class) (hVv: $ xSet Vv $)
+  (hX: $ xSet X $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hSa: $ xSet Sa $) (hDa: $ xSet Da $) (hIa: $ xSet Ia $) (hTx: $ xSet Tx $) (hJa: $ xSet Ja $) (hNd: $ xSet Nd $):
+  $ (blz_storeTurns Rr /\ (pNat Vv /\ paLT Vv u10000000000)) ->
+    blt_shows Vs Lq Zq Rr En (blt_is mz Sa Da Y Is Ia Tx Ja Nd) ->
+    blt_shows Vs Lq Zq Rr En (blt_is mz Sa Da Y (pr (blt_with (blt_put blc_op_put_words mz mz mz mz mz Vv) mz X) Is) Ia Tx Ja Nd) $;
+theorem blz_storeDoneLoops (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo X Is Y Un Rn P L R N Vv Co Cc Cb Bw Qx Rx: class) (b: set) {m: set}
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hVv: $ xSet Vv $):
+  $ (((pNat Vv /\ paLT Vv u10000000000) /\ (blr_loStays A B C S Nb Lo /\
+        blr_recounts Lo Un (pr (blt_with (blt_put blc_op_put_words mz mz mz mz mz Vv) mz X) Is) Is)) /\
+      ((((blm_ready P L M A N /\ ((blr_high M A S (blt_put blc_op_put_words mz mz mz mz mz Vv) mz X /\
+            blr_allowed M A S (blr_lispPlaces A) (blt_put blc_op_put_words mz mz mz mz mz Vv) mz X) /\ blr_roomy M A)) /\
+          blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K) /\
+        blr_body M A C S Z Zs (blr_lispPlaces A) (blr_lispRanked A) Lo Co Cc Cb Bw Is (pr (blt_with (blt_put blc_op_put_words mz mz mz mz mz Vv) mz X) Is) Y Un Qx Rx) /\
+        (Rg = pAdd mz Rn /\ pNat Rn))) /\
+    A. m (((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_remains A B S Z (blr_lispGrows A) Y M m) /\
+        (blr_coming m A S Zs (blr_lispPlaces A) Is /\ (pr m Y e. (blr_lispRanked A) /\ pr m (pr Un Is) e. Lo))) ->
+      blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b N) ->
+    blp_ok P L R bln_row_put_words M (sxd_from1 (cgr_w A mz)) b (pAdd (Tb1 u4) N) $;
