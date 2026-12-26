@@ -1,0 +1,4 @@
+import "carried.mm0";
+--| The records of a block have a multiple of 8 octets
+theorem lrl_blockEights (O W C L: class) (u b v c: set) {j: set}:
+  $ pNat u /\ blv_codeBlock O W C L (blv_at u mz) b (blv_at v c) -> E. j (pNat j /\ v = pAdd u (pMul u8 j)) $;

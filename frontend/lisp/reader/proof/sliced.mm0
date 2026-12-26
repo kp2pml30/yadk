@@ -1,0 +1,5 @@
+import "copydown.mm0";
+import "kept.mm0";
+--| Words that were copied, as octets
+theorem lrw_copiedSlice (M N S T K: class) (hT: $ xSet T $): $ (lrw_copyRoom M S T K /\ pNat K) /\ lrw_copied M N S T K ->
+  bytes_slice N T (pMul u8 K) = bytes_slice M S (pMul u8 K) $;
