@@ -29,14 +29,20 @@ def blt_fitsObjects (X: class) (.b .p .i .x .h: set): wff = $ E. b ((sx_isList s
 --| The start of rank 1, of which `compile` sets only the op, and where the code of it begins in the ELF
 def blt_isStart (F: class) (.t: set): wff = $ E. t F = pr blc_op_start t $;
 def blt_header: class = $ Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2))))) $;
---| What a set `Ev` or `Lo` may take from the memory `O` in which `compile` goes to `enter`: 1 block more than the header has, no name known, nothing read. `compile`
---| leaves the other word of a known name as it was in `M`
+--| The ops that a record of rank `R` may have at the start: of rank 0 all below `blc_up`, else the 43 from there on; and no block has an address yet
+def blr_ranged (O A R: class): wff = $ (R = mz /\ (mem_raw_loadRel O (pAdd A blf_lowest) u8 mz /\ mem_raw_loadRel O (pAdd A blf_ops) u8 blc_up)) \/
+  (~ R = mz /\ (mem_raw_loadRel O (pAdd A blf_lowest) u8 blc_up /\ mem_raw_loadRel O (pAdd A blf_ops) u8 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))) $;
+def blr_unplaced (O A Be: class) (.l: set): wff = $ A. l ((pNat l /\ paLT l Be) -> mem_raw_loadRel O (pAdd (pAdd A blc_size_arena) (pMul u8 l)) u8 mz) $;
+--| What a set `Ev` or `Lo` may take from the memory `O` in which `compile` goes to `enter`: 1 block more than the header has, no name known, nothing read, and the
+--| records from the first on are to come. `compile` leaves the other word of a known name as it was in `M`
 def blr_cleared (M O A I N K: class) (.r .h .j .x .v .w: set): wff =
-  $ E. r E. h E. j (((mem_raw_loadRel M (pAdd I blf_header_rank) u8 r /\ mem_raw_loadRel M (pAdd I blf_header_blocks) u8 h) /\
+  $ E. r E. h E. j ((((mem_raw_loadRel M (pAdd I blf_header_rank) u8 r /\ mem_raw_loadRel M (pAdd I blf_header_blocks) u8 h) /\
       (blt_records N j /\ (blr_fixed O A /\ blr_headed O A r h (pAdd j u2)))) /\
     (((mem_raw_loadRel O (pAdd A blf_block_count) u8 (pAdd h u1) /\ (mem_raw_loadRel O (pAdd A blf_stage) u8 mz /\ mem_raw_loadRel O (pAdd A blf_wide) u8 mz)) /\
       (mem_raw_loadRel O (pAdd A blf_last_block) u8 mz /\ mem_raw_loadRel O (pAdd A blf_scope) u8 mz)) /\
       (mem_raw_loadRel O (pAdd A blf_blocks_seen) u8 mz /\ (mem_raw_loadRel O (pAdd A blf_lambda) u8 mz /\ mem_raw_loadRel O (pAdd A blf_lambda_end) u8 mz)))) /\
+    (((mem_raw_loadRel O (pAdd A blf_next) u8 (pAdd I u40) /\ mem_raw_loadRel O (pAdd A blf_stop) u8 (pAdd I N)) /\ mem_raw_loadRel O (pAdd A blf_top) u8 (pAdd A blf_stack)) /\
+      (blr_ranged O A r /\ blr_unplaced O A (pAdd j u2)))) /\
   (A. x A. v A. w (blr_isKnown x -> bla_words M (blr_knownName A x) v w -> bla_words O (blr_knownName A x) mz w) /\ blm_same (blm_span A (pAdd A K)) M O) $;
 --| 1. What the records are: the items `R`, which are the blocks `Q` with objects. There will be `Nb` blocks, for which the arena has words, and what the ranks
 --| ask for holds at the start

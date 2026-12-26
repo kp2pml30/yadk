@@ -4,12 +4,16 @@
 		(core file)
 		(only (frontend lisp source machine) flat)
 		(prefix (only (backend baseline proof branches) F) backend/baseline/proof/branches:)
-		(prefix (only (backend baseline proof laid) F) backend/baseline/proof/laid:))
+		(prefix (only (backend baseline proof laid) F) backend/baseline/proof/laid:)
+		(prefix (only (backend baseline proof known) F) backend/baseline/proof/known:)
+		(prefix (only (backend baseline proof awaits) F) backend/baseline/proof/awaits:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/loopshapes"))
 		(import-unit F backend/baseline/proof/branches:F)
 		(import-unit F backend/baseline/proof/laid:F)
+		(import-unit F backend/baseline/proof/known:F)
+		(import-unit F backend/baseline/proof/awaits:F)
 		(define str string-append)
 		(define (word m f x) (str "mem_raw_loadRel " m " (pAdd A blf_" f ") u8 " x))
 		(define (go p l block m steps) (str "blp_ok " p " " l " R " block " " m " (sxd_from1 (cgr_w A mz)) b " steps))
@@ -46,9 +50,9 @@
 		(def F blr_blocksGo ((A B C S Nb Lo class) (dummy m n u f e x r l k t set)) wff
 			(flat #"A. m A. u A. f A. e A. x A. r A. l ((pr m (pr u (pr (blt_with f e x) r)) e. Lo /\ blt_starts f l) -> blr_fresh m A l e /\
 			A. n A. k A. t ((blm_same (blr_beginning A B C S) m n /\ blr_begins m n A Nb l) -> pr n (pr (blm_and u (blt_block f k t)) r) e. Lo))"))
-		(def F blr_namesGo ((A B C S Nb Ev En class) (dummy m n h f e x v l set)) wff
-			(flat #"A. m A. n A. h A. f A. e A. x A. v A. l ((((pr m h e. Ev /\ pr (pr h (blt_with f e x)) v e. En) /\ blt_starts f l) /\
-			(blm_same (blr_beginning A B C S) m n /\ blr_begins m n A Nb l)) -> pr n v e. Ev)"))
+		(def F blr_namesGo ((A B C S Nb Ev Eh En class) (dummy m n y h f e x v l set)) wff
+			(flat #"A. m A. n A. y A. h A. f A. e A. x A. v A. l ((((pr m y e. Ev /\ (blr_room m A h /\ blr_single h)) /\ pr (pr h (blt_with f e x)) v e. En) /\
+			((blt_starts f l /\ blr_fresh m A l e) /\ (blm_same (blr_beginning A B C S) m n /\ blr_begins m n A Nb l))) -> pr n v e. Ev /\ pr y (pr m n) e. Eh)"))
 		(def F blr_lowsGo ((Lo class) (dummy m u f e x r l set)) wff
 			#"A. m A. u A. f A. e A. x A. r ((pr m (pr u (pr (blt_with f e x) r)) e. Lo /\ (blt_isLow f /\ ~ E. l blt_starts f l)) -> pr m (pr u r) e. Lo)")
 		(def F blr_lasts ((A Lo class) (dummy m u c set)) wff
@@ -62,4 +66,7 @@
 			(str "A. m A. v A. k A. h A. s A. d A. w A. z A. f A. i A. q A. g A. j A. c A. o A. p A. r A. u A. y A. a (((blm_ready P L m A a /\\ (" (word "m" "top" "(pAdd A blf_stack)") " -> blr_unnested m A B z (blt_with Fi E X))) /\\ ((" (all "m") #" /\ " (body "m" item) #") /\ "
 				"A. n (((" (all "n") #" /\ " (body "n" "Is") #") /\ ((blr_work n A S Fi E X /\ blr_allowed n A S Dp Fi E X) /\ blr_kept A B S z Eh y m n)) -> "
 				(go "P" "L" "bln_enter" "n" "a") "))) -> " (go "P" "L" "bln_next" "m" "(pAdd Kn a)") ")"))
+		(def F blr_topmost ((A S Zs Dp Lo Wt class) (dummy m u f r n set)) wff
+			(str #"A. m A. u A. f A. r A. n (((pr m (pr u (pr f r)) e. Lo /\ blr_coming m A S Zs Dp (pr f r)) /\ (" (word "m" "top" "(pAdd A blf_stack)") #" /\ ("
+				(word "m" "rank" "u2") #" /\ blt_opens f))) /\ blt_awaits Wt (pr f r) n -> n = mz)"))
 	))
