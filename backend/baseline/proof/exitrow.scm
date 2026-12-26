@@ -38,13 +38,21 @@
 		(define F (fold (λ (F w) (apply way (cons F w))) F (list exit-in exit-out)))
 		(define F (apply way-go (cons F exit-out)))
 
+		# A register holding the exit status belongs to the register queue.
+		(theorem F blr_exitHomed ((S Y class) (bound a b c set)) #"abl_regsOk S /\ sx_isNat Y -> blr_homed (sx_arg1 S) Y"
+			(let* ((parts '(Lsyl (Lsyl (bi1i abl_regsParts) anl) anl)) (nat 'anlr) (set '(La1i ws_setSet))
+					(slot `(Lsyl abl_homesAt (iand ,(pth parts 'anr 'anl) (iand (iand ,set ,nat) anr))))
+					(queue `(iand ,(pth parts 'anr 'anr) (iand ,set (Lsyl sx_indSet ,nat)))))
+				`(!! iald a (exp (Lmpd (Lsyl (bi1i (!! abl_slotIs b c)) ,slot) (!! opsElim b (!! opsElim c
+					(exp (Lsyl anl (Lsyl anl (Lsyl abl_queueAt (iand (Lsyl ,queue anl) anr))))))))))))
+
 		# --The row
 		(define seven (lit-text 7))
 		(define is7 `(La1i ,(sxb-isnat 7)))
 		(define num7 `(iand ,is7 (mpbird (Lsyl word_ltCongL ,(sxb-natv 7)) (La1i ,(bkM-lt 7 16)))))
 		(define exit-text (str "(bl_mov (sx_arg1 Sr) " seven " Cx (bl_low sx_Z (sx_iQuad " (lit-text 60) ") (ab_raw (sx_Cons " (lit-text 15) " (sx_Cons " (lit-text 5) " sx_Nil)) sx_Nil)))"))
 		(define exit-steps (+ (apply way-steps exit-in) (+ (list-ref move-any 3) (apply way-steps exit-out))))
-		(define (named st) `(iand ,(has st 'pre) (Lsyl (!! blr_homedOf ,(name-at st 0)) (iand ,(pth (has st 'was) 'anl 'anr 'anl 'anl) ,(fst (has st 'pre))))))
+		(define (named st) `(iand ,(has st 'pre) (Lsyl (!! blr_exitHomed ,(name-at st 0) ,(name-at st 1) ,(name-at st 2)) (iand ,(pth (has st 'was) 'anl 'anr 'anl 'anl) ,(fst (has st 'pre))))))
 		(define F
 			(add-last-run F "blr_exitRun" '(Cx Ni Ai Ci Di Vi) '() "sink-exit" '("blc_op_exit" "Ni" "Ai" "(natv Cx)" "Ci" "Di" "Vi") "blt_isName Cx" exit-text exit-steps 53
 				(via-way exit-in
