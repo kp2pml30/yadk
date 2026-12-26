@@ -11,7 +11,7 @@
 		(only (backend baseline proof terms) str add-public)
 		(only (backend baseline proof weights) ends begins still-of)
 		(prefix (only (backend baseline proof weights) F) backend/baseline/proof/weights:))
-	(export F weigh-by)
+	(export F weigh-by rule-of)
 	(begin
 		(define F (unit "backend/baseline/proof/weighings"))
 		(import-unit F backend/baseline/proof/weights:F)
