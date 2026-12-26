@@ -9,12 +9,16 @@ def blt_address (Ls B X: class) (.m .n: set): wff = $ E. m E. n (((sx_isNat m /\
 def blt_means (V Ls Z P B F: class) (.x .w: set): wff = $ E. x E. w ((blt_address Ls B x /\ blt_four V P w) /\
   (F = mz /\ w = x \/ F = u1 /\ (pAdd w (pAdd (pAdd Z P) u4) = x \/ pAdd w (pAdd (pAdd Z P) u4) = pAdd x u100000000))) $;
 --| `K` has the places that wait for the address of a block, each with the block and `F`. `V` is the ELF `W` but for these, all of them before `I`
+--| and behind the header, and no 2 of them have an octet in common
 def blt_inHole (K J: class) (.p .u: set): wff = $ E. p E. u (pr p u e. K /\ (~ paLT J p /\ paLT J (pAdd p u4))) $;
-def blt_owed (V W Ls Z K I: class) (.j .b .p .u .l .f: set): wff = $ A. j A. b ((pNat j /\ ~ blt_inHole K j) -> (abs_ob V j b <-> abs_ob W j b)) /\
-  A. p A. u (pr p u e. K -> (pNat p /\ ~ paLT I (pAdd p u4)) /\ E. l E. f (u = pr l f /\ blt_means W Ls Z p l f)) $;
---| Those of block `B` are chained by the number there, twice the place of the one before and `F`: a member says that `D` has all from the place `P` on
+def blt_alone (K: class) (.p .u .q .w: set): wff =
+  $ A. p A. u A. q A. w ((pr p u e. K /\ pr q w e. K) -> ((p = q /\ u = w) \/ (~ paLT p (pAdd q u4) \/ ~ paLT q (pAdd p u4)))) $;
+def blt_owed (V W Ls Z K I: class) (.j .b .p .u .l .f: set): wff =
+  $ (A. j A. b ((pNat j /\ ~ blt_inHole K j) -> (abs_ob V j b <-> abs_ob W j b)) /\ (~ paLT I blc_head_size /\ blt_alone K)) /\
+  A. p A. u (pr p u e. K -> ((pNat p /\ ~ paLT p blc_head_size) /\ ~ paLT I (pAdd p u4)) /\ E. l E. f (u = pr l f /\ blt_means W Ls Z p l f)) $;
+--| Those of block `B` are chained by the number there, twice the place of one that is before it and `F`: a member says that `D` has all from the place `P` on
 def blt_chainRule (V K B: class) (.i .y .p .q .f .d: set): class = $ relationClass i y (y = pr mz mz \/
-  E. p E. q E. f E. d (((pr q d e. i /\ ((pNat p /\ pNat q) /\ ~ p = mz)) /\ ((blt_four V p (pAdd f (pMul u2 q)) /\ (f = mz \/ f = u1)) /\ pr p (pr B f) e. K)) /\
+  E. p E. q E. f E. d (((pr q d e. i /\ ((pNat p /\ pNat q) /\ (~ p = mz /\ ~ paLT p (pAdd q u4)))) /\ ((blt_four V p (pAdd f (pMul u2 q)) /\ (f = mz \/ f = u1)) /\ pr p (pr B f) e. K)) /\
     y = pr p (yb_set d p f))) $;
 def blt_chain (V K B P D: class): wff = $ sx_ind (blt_chainRule V K B) (pr P D) $;
 --| The word `E` of block `B`: twice the address and 1 when it is known, and then nothing waits for it, else twice the place of the last one that does
@@ -26,7 +30,7 @@ def blt_table (M A N V Ls Z K: class) (.l .e: set): wff =
 --| What a row may write besides `bls_writes`: the words of the blocks
 def blt_writes (A B C S: class): class = $ blm_and (bls_writes A C S) (blm_span (pAdd A blc_size_arena) B) $;
 --| At the start nothing waits
-theorem blt_owedNone (V Ls Z I: class): $ T. -> blt_owed V V Ls Z mz I $;
+theorem blt_owedNone (V Ls Z I: class): $ ~ paLT I blc_head_size -> blt_owed V V Ls Z mz I $;
 def blt_clear (M A N: class) (.l: set): wff = $ A. l ((pNat l /\ paLT l N) -> mem_raw_loadRel M (pAdd (pAdd A blc_size_arena) (pMul u8 l)) u8 mz) $;
 theorem blt_tableNone (M A N V Ls Z: class): $ blt_clear M A N -> blt_table M A N V Ls Z mz $;
 --| A row that writes no label keeps the words of the blocks
