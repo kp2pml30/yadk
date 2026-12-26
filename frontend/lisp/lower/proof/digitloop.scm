@@ -5,13 +5,14 @@
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat bkM-lt)
 		(frontend sx baseline proof tac)
+		(only (frontend sx baseline proof exec) ANY BV64 enter)
 		(only (frontend lisp lower proof answers) pow)
 		(only (frontend lisp lower proof lets) after lit shl sum)
 		(prefix (only (frontend lisp lower proof masks) F) frontend/lisp/lower/proof/masks:)
 		(prefix (only (frontend lisp lower proof digitops) F) frontend/lisp/lower/proof/digitops:)
 		(prefix (only (frontend lisp lower proof digitshift) F) frontend/lisp/lower/proof/digitshift:)
 		(prefix (only (frontend lisp lower proof shifts) F) frontend/lisp/lower/proof/shifts:))
-	(export F env-of any word far-digit far-place plain made-env shifted)
+	(export F object number rows part goes env-of any word far-digit far-place plain made-env shifted)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/digitloop"))
 		(import-unit F frontend/lisp/lower/proof/digitops:F)
@@ -21,6 +22,12 @@
 		(define (nat n) `(La1i ,(bkM-nat n)))
 		(define (any x) (str "(pr yo_any " x ")"))
 		(define (word x) (str "(pr (yb_bv u40) " x ")"))
+		(define (object h) (cons ANY `(La1i ,h)))
+		(define (number h) (cons BV64 `(La1i ,h)))
+		(define (rows vals) (map (λ (e) (list (car e) (λ (_) (cadr e)) (caddr e))) (enter vals)))
+		# the parts of the context at depth D before its first depth
+		(define (part . path) (λ (d) (apply pth (cons (up d) path))))
+		(define (goes store env n) (str "lz_goes U I T P Y C L " store " M " env " lzb_" (number->string n) " S"))
 		(define (env-of . xs) (str "(sxd_from1 " (foldr (λ (x r) (str "(sxd_cons " x " " r ")")) "mz" xs) ")"))
 
 		# -- The object as the value of a name
