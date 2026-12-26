@@ -1,0 +1,32 @@
+import "stack.mm0";
+--| 4. Names on the stack. In `M` the symbols at `B`, whose words are `Y`: the level and the place of each. A name hidden from `R` on, up to `U`, is on
+--| the list with what it had, so with `J` now it is `K` behind the names up to `R`
+def lrl_levels (M B Y: class) (.z .w .d .k .j: set): class = $ {z | E. w E. d E. k E. j (z = pr d (pr k j) /\ (lrn_symbol Y w d /\ (lrn_slot M B w mz k /\ lrn_slot M B w u1 j)))} $;
+def lrl_hiddenRule (M Y R K: class) (.i .y .u .j .w .d .k .n: set): class = $ relationClass i y (
+  y = pr R K \/ E. u E. j E. w E. d E. k E. n ((pr u (yb_set j d (pr k n)) e. i /\ ((pNat u /\ lrn_symbol Y w d) /\ (blv_word M u mz w /\ (blv_word M u u1 k /\ blv_word M u u2 n)))) /\
+    y = pr (pAdd u u20) j)) $;
+def lrl_hidden (M Y R K U J: class): wff = $ sx_ind (lrl_hiddenRule M Y R K) (pr U J) $;
+--| At the records `S` with the items `I`: `U` is the end of that list, `J` the level and the place of each name, `E` the level, which are those of
+--| the scope `Z` with the names `N`
+def lrl_scoped (S I U J E N Z: class): class = $ pr S (pr I (pr U (pr J (pr E (pr N Z))))) $;
+def lrl_scopesRule (M Y A: class) (.i .y .s .j .u .b .e .n .z .r .x .v .w .c .m .t .f .g .k .l: set): class = $ relationClass i y (
+  E. b ((pNat A /\ lrl_names b mz mz mz) /\ y = lrl_scoped mz mz A b mz mz mz) \/
+  E. s E. j E. u E. b E. e E. n E. z (lrl_scoped s j u b e n z e. i /\ (
+    E. w E. r E. x E. f E. g E. k E. l E. t ((paLT w (Tb1 (Tb1 u2)) /\ ~ w = Tb1 u4) /\ y = lrl_scoped (pr (lrl_todo w x f g k l t) s) (pr r j) u b e n z) \/
+    E. f E. x (y = lrl_scoped (pr (lrl_todo (Tb1 (Tb1 u2)) f mz mz mz mz mz) (pr (lrl_todo (Tb0 (Tb1 (Tb1 u1))) mz mz mz mz x mz) s)) j u b e n z) \/
+    E. v E. c E. m E. t ((lrl_hidden M Y u b v c /\ lrl_names c (ms e) m t) /\
+      y = lrl_scoped (pr (lrl_todo (Tb1 u4) mz mz mz mz u mz) s) (pr (lra_leave n z) j) v c (ms e) m t)))) $;
+def lrl_scopes (M Y A S I U J E N Z: class): wff = $ sx_ind (lrl_scopesRule M Y A) (lrl_scoped S I U J E N Z) $;
+--| A name is bound; and the last one is taken back, so the loop of `row-leave` has the names of the item below when it comes to `R`
+theorem lrl_hiddenNone (M Y R K: class): $ xSet (pr R K) -> lrl_hidden M Y R K R K $;
+theorem lrl_hiddenMore (M Y R K: class) (u j w d k n: set): $ (lrl_hidden M Y R K u (yb_set j d (pr k n)) /\ (pNat u /\ lrn_symbol Y w d)) /\
+  (blv_word M u mz w /\ (blv_word M u u1 k /\ blv_word M u u2 n)) -> lrl_hidden M Y R K (pAdd u u20) j $;
+theorem lrl_hiddenLess (M Y: class) (r q u j: set) {v w d k n: set}: $ lrl_hidden M Y r q u j /\ ~ u = r ->
+  E. v E. w E. d E. k E. n ((u = pAdd v u20 /\ (pNat v /\ lrn_symbol Y w d)) /\
+    ((blv_word M v mz w /\ (blv_word M v u1 k /\ blv_word M v u2 n)) /\ lrl_hidden M Y r q v (yb_set j d (pr k n)))) $;
+theorem lrl_hiddenFrom (M Y: class) (r q u j: set): $ pNat r /\ lrl_hidden M Y r q u j -> pNat u /\ ~ paLT u r $;
+theorem lrl_hiddenKept (X M N Y: class) (r q u j: set):
+  $ (blm_same X M N /\ blm_far X (blm_span r u)) /\ (pNat r /\ lrl_hidden M Y r q u j) -> lrl_hidden N Y r q u j $;
+theorem lrl_scopesFrom (M Y A: class) (s i u j e n z: set) (hA: $ xSet A $): $ lrl_scopes M Y A s i u j e n z -> (pNat A /\ pNat u) /\ ~ paLT u A $;
+theorem lrl_scopesKept (X M N Y A: class) (s i u j e n z: set) (hA: $ xSet A $):
+  $ (blm_same X M N /\ blm_far X (blm_span A u)) /\ lrl_scopes M Y A s i u j e n z -> lrl_scopes N Y A s i u j e n z $;

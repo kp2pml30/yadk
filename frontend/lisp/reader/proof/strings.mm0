@@ -1,0 +1,7 @@
+import "octetlist.mm0";
+import "textloads.mm0";
+import "texts.mm0";
+import "quoted.mm0";
+theorem lrc_symbolUtf8 (Y: class): $ lrc_knows Y -> lrn_symbol Y mz ln_utf8 $;
+--| The pairs of an index and the place that many octets behind `O`
+def lrc_from (O: class) (.i .x: set): class = $ relationClass i x (pNat i /\ x = pAdd O i) $;

@@ -133,8 +133,9 @@
 
 (macro (a-shape c) (needs c bad-shape))
 (macro (is-a-symbol p) (= (kind-of-node p) is-symbol))
-# 1 more than the number of the symbol that the list P begins with, 0 if it doesn't
+# 1 more than the number of the symbol that the list P begins with, 0 if it doesn't. P is an expression or a form, so no list with a dot
 (procedure head-of (reader shape-frame) (bv 64) (R p)
+	(a-shape (!= (kind-of-node p) is-dotted))
 	(when (!= (kind-of-node p) is-list) (return 0))
 	(let head (value-of-node p))
 	(when (= head 0) (return 0))

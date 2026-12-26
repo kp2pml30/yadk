@@ -1,0 +1,10 @@
+import "slotof.mm0";
+import "stack.mm0";
+--| The items from `U` on wait, the next one in front of `I`
+def lrc_placed (A Q U I: class): wff = $ ((pNat U /\ ~ paLT U (lrc_todos A Q)) /\ ~ paLT (lrc_consts_at A Q) U) /\
+  ((pNat I /\ ~ paLT I U) /\ ~ paLT (lrc_consts_at A Q) I) $;
+--| What the blocks of quoted data change besides their calls
+def lrc_moves (A Q I: class): class = $
+  blm_and (blm_span (pAdd A blf_reader_begun) (pAdd A blf_reader_number)) (blm_and (blm_span (pAdd A blf_reader_todo) (pAdd A blf_reader_todos)) (
+  blm_and (blm_span (pAdd A blf_reader_made) (pAdd A blf_reader_primitives)) (blm_and (blm_span (pAdd A blf_reader_const_frame) (pAdd A blf_reader_bind_frame)) (
+  blm_and (blm_span (pAdd A blf_reader_octets_frame) (pAdd A blf_reader_is_frame)) (blm_span I (lrc_consts_at A Q)))))) $;

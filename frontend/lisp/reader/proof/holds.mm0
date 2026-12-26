@@ -19,13 +19,13 @@ def lrc_rows (M L A: class): wff = $
   (lrc_row M L A (Tb0 (Tb0 (Tb1 u1))) bln_row_element /\ (lrc_row M L A (Tb1 (Tb0 (Tb1 u1))) bln_row_pair /\
   lrc_row M L A (Tb0 (Tb1 (Tb1 u1))) bln_row_fill_in))))))))))))) $;
 def lrc_ready (P L M A Q N: class) (.z: set): wff =
-  $ ((((yb_layout P L /\ blb_has P) /\ pNat N) /\ pNat Q) /\ lrc_rows M L A) /\ E. z (lrc_ends M A Q z /\ lrc_room M A z) $;
+  $ ((((yb_layout P L /\ blb_has P) /\ pNat N) /\ (pNat Q /\ paLT Q u10000000)) /\ lrc_rows M L A) /\ E. z (lrc_ends M A Q z /\ lrc_room M A z) $;
 --| What stays as it is: the starts and ends of the parts, and the text, whose octets `T` lie apart from the arena
 def lrc_fields (M A Q: class): wff = $ lrc_field M A blf_reader_symbols (lrc_symbols A Q) /\
   ((lrc_field M A blf_reader_todos (lrc_todos A Q) /\ lrc_field M A blf_reader_todo_end (lrc_consts_at A Q)) /\
     (lrc_field M A blf_reader_consts (lrc_consts_at A Q) /\ lrc_field M A blf_reader_const_end (lrc_out A Q))) $;
 def lrc_octets (M X Q T: class) (.i .b .c: set): wff = $ A. i A. b A. c (pr i c e. T /\ b = pAdd X i -> (pNat i /\ paLT i Q) /\ bytes_at M b c) $;
-def lrc_text (M A Q T: class) (.x .z: set): wff = $ E. x E. z (((lrc_field M A blf_reader_text x /\ pNat x) /\ lrc_ends M A Q z) /\
+def lrc_text (M A Q T: class) (.x .z: set): wff = $ E. x E. z (((lrc_field M A blf_reader_text x /\ blm_area M x Q) /\ lrc_ends M A Q z) /\
   ((~ paLT A (pAdd x Q) \/ ~ paLT x z) /\ lrc_octets M x Q T)) $;
 --| Only the own words with a # have one in front
 def lrc_plain (Y: class) (.v .d: set): wff = $ A. v A. d (lrn_symbol Y v d /\ (paLT v blc_first_hash \/ paLT blc_last_hash v) -> lt_free d) $;

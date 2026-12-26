@@ -1,0 +1,7 @@
+import "../../../../backend/object/proof/fresh.mm0";
+import "octetways.mm0";
+import "copydown.mm0";
+import "fills.mm0";
+--| The list of `E` words of the constant at `D`
+def lrc_listChange (D E: class): class = $ blm_span (pAdd D u40) (pAdd (pAdd D u40) (pMul u8 E)) $;
+def lrc_zeroed (M D E I N: class): wff = $ blm_same (lrc_listChange D E) M N /\ lrc_fill N (pAdd D u40) (seq_rep mz (pMul u8 E)) (pMul u8 I) $;

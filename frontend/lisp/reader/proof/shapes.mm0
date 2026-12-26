@@ -1,0 +1,7 @@
+import "constant.mm0";
+--| The words that `small-word` and `two-of` give `constant` for a slot `S`; the parts of a pair are in slots below it
+theorem lrc_putsSmall (Y L S X W: class): $ lz_small Y X W -> lrc_puts Y L S X (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2))))) mz mz W $;
+theorem lrc_putsPair (Y L S B D X Z: class) (hB: $ xSet B $) (hD: $ xSet D $) (hX: $ xSet X $) (hZ: $ xSet Z $):
+  $ ((paLT B S /\ pr B X e. L) /\ (paLT D S /\ pr D Z e. L)) -> lrc_puts Y L S (lm_pair X Z) (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2))))) B D u1 $;
+theorem lrc_putsTyped (Y L S B D X Z: class) (hB: $ xSet B $) (hD: $ xSet D $) (hX: $ xSet X $) (hZ: $ xSet Z $):
+  $ ((paLT B S /\ pr B X e. L) /\ (paLT D S /\ pr D Z e. L)) -> lrc_puts Y L S (lp_typed X Z) (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2))))) B D (Tb1 (Tb1 u1)) $;

@@ -10,7 +10,7 @@
 #                                                          and with `wrap` behind it the add or sub goes round, as walk.scm says
 #   (in READY STRUCT)         A has the struct STRUCT, not `arena`: its fields are "STRUCT_FIELD", and `here`, `name` and `out` are not for it
 # and CHANGES is (out K SPAN ..), K octets of O, `pos` and the spans (B F T); (span B F T); (spans SPAN ..); (none); or (still), where the memory at the end is `M` itself. ENDS has what is known at the end besides `blm_same`:
-#   (load B C TEXT), or (low C N TEXT LEMMA NATS): the N octets C behind O are those of TEXT, by LEMMA from the numbers NATS, or #false if TEXT is the word
+#   (load B C TEXT), (octet B C TEXT) for an octet, which a store of 1 octet needs octetput.scm for, or (low C N TEXT LEMMA NATS): the N octets C behind O are those of TEXT, by LEMMA from the numbers NATS, or #false if TEXT is the word
 # The theorem NAME is of the shape of `contract` in common.scm; (needs ITEMS KEYED) puts proofs, each (ITEM-OR-ITS-HEAD . PROOF), in the order of GIVEN
 (define-library (backend baseline proof ways)
 	(import (owl toplevel)
@@ -110,13 +110,13 @@
 					(else "mz")))
 			(define (end-text e)
 				(case (car e)
-					((load) (str "mem_raw_loadRel m " (at-text (cadr e) (offset-of (caddr e))) " u8 " (value-text (cadddr e))))
+					((load octet) (str "mem_raw_loadRel m " (at-text (cadr e) (offset-of (caddr e))) (if (eq? (car e) 'load) " u8 " " u1 ") (value-text (cadddr e))))
 					((low) (str "blm_low m " (at-text 'O (cadr e)) " " (number-text (caddr e)) " " (cadddr e)))))
-			(define (end-term e) (if (eq? (car e) 'load) '(mem_raw_loadRel m x x x) '(blm_low m x x x)))
+			(define (end-term e) (if (eq? (car e) 'low) '(blm_low m x x x) '(mem_raw_loadRel m x x x)))
 			(define (conj-term xs) (foldr (λ (x r) (if r (list 'and x r) x)) #false xs))
 			(define (end-proof ask) (λ (e)
 				(cond
-					((eq? (car e) 'load) ((ask 'load) (cadr e) (offset-of (caddr e))))
+					((memq (car e) '(load octet)) ((ask (car e)) (cadr e) (offset-of (caddr e))))
 					# the text is that of the word itself
 					((not (list-ref e 4)) ((ask 'octets) 'O (cadr e) (caddr e)))
 					(else
@@ -140,7 +140,8 @@
 							(map (λ (i) (append (list (arg i 1) (arg i 2) (proof-of i)) (drop (cdr i) 4))) (of 'fact))
 							(map (λ (i) (list (cadr i) (caddr i) same)) (filter (λ (i) (and (eq? (car i) 'fact) (null? (cdddr i)))) items))))
 					(list 'octets (map (λ (e) (list 'O (cadr e) (caddr e))) (filter (λ (e) (eq? (car e) 'low)) ends)))
-					(list 'keep (map (λ (e) (list (cadr e) (offset-of (caddr e)))) (filter (λ (e) (eq? (car e) 'load)) ends))))))
+					(list 'keep
+						(map (λ (e) (append (if (eq? (car e) 'octet) '(octet) '()) (list (cadr e) (offset-of (caddr e))))) (filter (λ (e) (memq (car e) '(load octet))) ends))))))
 		# TEXT with the names in place of its words, each (WORD . NAME)
 		(define (renamed text names)
 			(let loop ((cs (string->list text)) (word '()) (out ""))

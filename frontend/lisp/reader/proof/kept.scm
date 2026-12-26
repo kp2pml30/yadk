@@ -144,9 +144,9 @@
 			(let* ((base '(Lsyl anl (Lsyl anl anl))) (ends (on 'anr 'anl 'anr)) (less `(Lmpd ,ends (Lsyl (!! eal z) (Lsyl anr (Lsyl anl anl)))))
 					(old '(Lmpd anr (Lsyl (!! eal c) (Lsyl (!! eal b) (Lsyl (!! eal i) (Lsyl anr (Lsyl anr (Lsyl anr anl)))))))))
 				(named `(Lmpd anr (!! eximd x (!! eximd z (exp (iand
-					(iand (iand ,(keeps (on 'anr 'anl 'anl 'anl) (λ (p) `(Lsyl ,p ,base)) "text" V) ,(on 'anr 'anl 'anl 'anr)) (Lsyl (lrc_endsStays xSetS) (iand (Lsyl anl ,base) ,ends)))
+					(iand (iand ,(keeps (on 'anr 'anl 'anl 'anl) (λ (p) `(Lsyl ,p ,base)) "text" V) (Lsyl (blk_sameArea ,V) (iand (Lsyl (Lsyl anr anl) ,base) ,(on 'anr 'anl 'anl 'anr)))) (Lsyl (lrc_endsStays xSetS) (iand (Lsyl anl ,base) ,ends)))
 					(iand ,(on 'anr 'anr 'anl) (!! iald i (!! iald b (!! iald c (exp (iand ,(fst old) (Lmpd ,(snd old) ,(let ((lia `(Lsyl lrcTextLia (iand
-							(iand (iand (iand (Lsyl ,(on 'anl 'anl 'anl 'anl 'anl 'anl) anl) (Lsyl (Lsyl anr ,base) anl)) (iand (Lsyl ,(on 'anr 'anl 'anl 'anr) anl) (Lsyl ,(pth ends 'anr 'anl) anl))) (iand ,(fst old) anrr)) (Lsyl ,(on 'anr 'anr 'anl) anl)))))
+							(iand (iand (iand (Lsyl ,(on 'anl 'anl 'anl 'anl 'anl 'anl) anl) (Lsyl (Lsyl anr ,base) anl)) (iand (Lsyl ,(on 'anr 'anl 'anl 'anr 'anl 'anl 'anl) anl) (Lsyl ,(pth ends 'anr 'anl) anl))) (iand ,(fst old) anrr)) (Lsyl ,(on 'anr 'anr 'anl) anl)))))
 						`(Lsyl (!! blm_sameOctet b c) (iand (Lsyl (Lsyl (Lsyl anr anl) ,base) anl) (iand ,(fst lia) (Lsyl blm_freeLess (iand (iand ,(fst lia) (Lsyl blk_free ,(snd lia))) (Lsyl ,less anl))))))))))))))))))))))
 
 		# -- The records of the constants, as they can be read
@@ -182,6 +182,11 @@
 				"(blm_and (blm_span (lrc_consts_at A Q) (lrc_out A Q)) (lrc_inSymbols A Q blf_symbol_slot blc_size_symbol))))"))
 		(def F lrc_still ((W M N A Q class)) wff #"blm_same W M N /\ (blm_far W (lrc_state A Q) /\ lrc_inside W M A Q)")
 		(define given (str #"(((pNat A /\ pNat Q) /\ " room-text #") /\ lrc_still W M N A Q)"))
+		# the same without the slots of the symbols
+		(def F lrc_held ((A Q class)) class
+			(str "blm_and (lrc_fixed A) (blm_and (blm_span (pAdd A blf_reader_const) (pAdd A blf_reader_consts)) (blm_and (blm_span (pAdd A blf_reader_slots) (pAdd A blf_reader_blocks)) "
+				"(blm_span (lrc_consts_at A Q) (lrc_out A Q))))"))
+		(define given-held (str #"(((pNat A /\ pNat Q) /\ " room-text #") /\ (blm_same W M N /\ (blm_far W (lrc_held A Q) /\ lrc_inside W M A Q)))"))
 		(theorem F lrc_runStays ((W M N A Q Y G S J U class) (bound d set) (hS "xSet S") (hJ "xSet J") (hU "xSet U"))
 			(str #"(((pNat A /\ pNat Q) /\ " room-text #") /\ (blm_same W M N /\ blm_far W (blm_span (lrc_consts_at A Q) U))) /\ lrc_filled M A Q Y G S J U -> lrc_run N (lrc_names Y) G S (blv_at (lrc_consts_at A Q) mz) mz (blv_at U J)")
 			(let* ((base (on 'anl 'anl 'anl)) (u (on 'anr 'anl 'anr 'anl 'anl)) (from (on 'anr 'anl 'anr 'anl 'anr)) (to (on 'anr 'anl 'anr 'anr))
@@ -191,32 +196,41 @@
 						(Lsyl (!! lrc_sliceStays i1 b1 c1 j1 blm_addSet) (iand (iand (Lsyl ,(on 'anl 'anr 'anl) anl) (Lsyl lrc_constsArea (iand (Lsyl ,(on 'anl 'anl) anl) ,sum)))
 							(mpbird ,(congr 'congr_blm_far same (congr 'congr_blm_span same 'anrr)) (Lsyl ,(on 'anl 'anr 'anr) anl))))))
 						(Lsyl ,(on 'anr 'anr 'anr 'anr) anl)))))))))
-		(theorem F lrc_filledStays ((W M N A Q Y G S J U class) (bound d set) (hS "xSet S") (hJ "xSet J") (hU "xSet U")) (str given #" /\ lrc_filled M A Q Y G S J U -> lrc_filled N A Q Y G S J U")
+		(theorem F lrc_filledStays ((W M N A Q Y G S J U class) (bound d set) (hS "xSet S") (hJ "xSet J") (hU "xSet U")) (str given-held #" /\ lrc_filled M A Q Y G S J U -> lrc_filled N A Q Y G S J U")
 			(let* ((base (on 'anl 'anl 'anl)) (nat-a (on 'anl 'anl 'anl 'anl)) (same-mem (on 'anl 'anr 'anl)) (far (on 'anl 'anr 'anr 'anl)) (rest `(Lsyl lrcFarRight ,far)) (rest2 `(Lsyl lrcFarRight ,rest))
-					(window `(Lsyl lrcFarLeft (Lsyl lrcFarRight ,rest2))) (u (on 'anr 'anl 'anr 'anl 'anl)) (to (on 'anr 'anl 'anr 'anr))
+					(window `(Lsyl lrcFarRight ,rest2)) (u (on 'anr 'anl 'anr 'anl 'anl)) (to (on 'anr 'anl 'anr 'anr))
 					(field (λ (old c end far set) `(Lmpd ,old (Lsyl (blm_sameLoad blm_addSet ,set) (iand ,same-mem (iand (Lsyl blr_fieldNat (iand ,nat-a ,(n (part-at c)))) ,((by-parts 'far-word) base c far (list (list c end))))))))))
 				(named `(iand (iand (iand ,(field (on 'anr 'anl 'anl 'anl) "const" "consts" `(Lsyl lrcFarLeft ,rest) 'hU) ,(field (on 'anr 'anl 'anl 'anr) "slots" "blocks" `(Lsyl lrcFarLeft ,rest2) 'hS)) ,(on 'anr 'anl 'anr))
 					(iand ,(on 'anr 'anr 'anl) (iand ,(on 'anr 'anr 'anr 'anl)
 						(Lsyl (!! lrc_runStays d hS hJ hU) (iand (iand ,(on 'anl 'anl) (iand ,same-mem (Lsyl (lrcFarPart blm_addSet blm_addSet) (iand (iand ,window ,u) ,to)))) anr))))))))
 
 		(define still-of `(iand (iand (Lsyl anl ,(on 'anl 'anl 'anl)) (Lsyl lrcFarLeft ,(on 'anl 'anr 'anr 'anl))) ,(on 'anl 'anr 'anl)))
-		(theorem F lrcHasStays ((W M N A Q Y T G S J class) (hA "xSet A") (hS "xSet S") (hJ "xSet J")) (str given #" /\ lrc_has M A Q Y T G S J -> lrc_has N A Q Y T G S J")
-			(let ((far (on 'anl 'anr 'anr 'anl)))
+		(theorem F lrcHasHeld ((W M N A Q Y T G S J class) (hA "xSet A") (hS "xSet S") (hJ "xSet J"))
+			(str given-held #" /\ (lrc_has M A Q Y T G S J /\ lrc_known N A Q Y G) -> lrc_has N A Q Y T G S J")
+			(let ((has (λ steps (apply on (cons 'anr (cons 'anl steps))))))
 				(named `(iand
-					(iand (iand (Lsyl lrc_fieldsStays (iand ,still-of ,(on 'anr 'anl 'anl 'anl)))
-						(Lsyl (lrc_textStays hA) (iand (iand (iand ,still-of ,(on 'anl 'anl 'anl 'anr)) ,(on 'anl 'anr 'anr 'anr)) ,(on 'anr 'anl 'anl 'anr)))) ,(on 'anr 'anl 'anr))
-					(iand (iand (Lsyl lrc_knownStays (iand (iand (iand ,(on 'anl 'anl 'anl) (Lsyl lrcFarRight (Lsyl lrcFarRight (Lsyl lrcFarRight (Lsyl lrcFarRight ,far))))) ,(on 'anl 'anr 'anl)) ,(on 'anr 'anr 'anl 'anl)))
-						(Lsyl lrc_primsStays (iand ,still-of ,(on 'anr 'anr 'anl 'anr))))
-						(Lsyl (imp (!! eximd u (exp (Lsyl (!! lrc_filledStays d hS hJ xSetS) Lid)))) (iand anl ,(on 'anr 'anr 'anr))))))))
+					(iand (iand (Lsyl lrc_fieldsStays (iand ,still-of ,(has 'anl 'anl 'anl)))
+						(Lsyl (lrc_textStays hA) (iand (iand (iand ,still-of ,(on 'anl 'anl 'anl 'anr)) ,(on 'anl 'anr 'anr 'anr)) ,(has 'anl 'anl 'anr)))) ,(has 'anl 'anr))
+					(iand (iand ,(on 'anr 'anr) (Lsyl lrc_primsStays (iand ,still-of ,(has 'anr 'anl 'anr))))
+						(Lsyl (imp (!! eximd u (exp (Lsyl (!! lrc_filledStays d hS hJ xSetS) Lid)))) (iand anl ,(has 'anr 'anr))))))))
+		(theorem F lrcHasStays ((W M N A Q Y T G S J class) (hA "xSet A") (hS "xSet S") (hJ "xSet J")) (str given #" /\ lrc_has M A Q Y T G S J -> lrc_has N A Q Y T G S J")
+			(let* ((far (on 'anl 'anr 'anr 'anl)) (rest (λ (i) (let loop ((i i)) (if (= i 0) far `(Lsyl lrcFarRight ,(loop (- i 1))))))) (part (λ (i) `(Lsyl lrcFarLeft ,(rest i)))))
+				(named `(Lsyl (lrcHasHeld hA hS hJ) (iand
+					(iand ,(on 'anl 'anl) (iand ,(on 'anl 'anr 'anl) (iand (Lsyl blm_farBoth (iand ,(part 0) (Lsyl blm_farBoth (iand ,(part 1) (Lsyl blm_farBoth (iand ,(part 2) ,(part 3))))))) ,(on 'anl 'anr 'anr 'anr))))
+					(iand anr (Lsyl lrc_knownStays (iand (iand (iand ,(on 'anl 'anl 'anl) ,(rest 4)) ,(on 'anl 'anr 'anl)) ,(on 'anr 'anr 'anl 'anl)))))))))
 
 		# -- As others use it
 		(theorem F lrc_readyNats ((P L M A Q K class)) "lrc_ready P L M A Q K -> pNat A /\\ pNat Q"
-			(named `(iand ,(open (on 'anr) (list '(z) (open (on 'anr 'anr) (list '(k) '(Lsyl anl (Lsyl anl (Lsyl anl (Lsyl anr anr)))))))) ,(on 'anl 'anl 'anr))))
+			(named `(iand ,(open (on 'anr) (list '(z) (open (on 'anr 'anr) (list '(k) '(Lsyl anl (Lsyl anl (Lsyl anl (Lsyl anr anr)))))))) ,(on 'anl 'anl 'anr 'anl))))
+		(theorem F lrc_readyShort ((P L M A Q K class)) "lrc_ready P L M A Q K -> paLT Q u10000000" (named (on 'anl 'anl 'anr 'anr)))
 		(theorem F pub lrc_readyStays ((W P L M N A Q K class) (hA "xSet A")) #"lrc_ready P L M A Q K /\ (blm_same W M N /\ blm_far W (lrc_fixed A)) -> lrc_ready P L N A Q K"
 			'(Lsyl (lrcReadyStays hA) (iand (iand (iand (Lsyl anl (Lsyl lrc_readyNats anl)) anrr) anrl) anl)))
 		(theorem F pub lrc_hasStays ((W P L M N A Q K Y T G S J class) (hA "xSet A") (hS "xSet S") (hJ "xSet J"))
 			#"(lrc_ready P L M A Q K /\ lrc_still W M N A Q) /\ lrc_has M A Q Y T G S J -> lrc_has N A Q Y T G S J"
 			`(Lsyl (lrcHasStays hA hS hJ) (iand (iand (iand (Lsyl lrc_readyNats ,(on 'anl 'anl)) ,(on 'anl 'anl 'anr)) ,(on 'anl 'anr)) anr)))
+		(theorem F lrc_hasHeld ((W P L M N A Q K Y T G S J class) (hA "xSet A") (hS "xSet S") (hJ "xSet J"))
+			#"(lrc_ready P L M A Q K /\ (blm_same W M N /\ (blm_far W (lrc_held A Q) /\ lrc_inside W M A Q))) /\ (lrc_has M A Q Y T G S J /\ lrc_known N A Q Y G) -> lrc_has N A Q Y T G S J"
+			`(Lsyl (lrcHasHeld hA hS hJ) (iand (iand (iand (Lsyl lrc_readyNats ,(on 'anl 'anl)) ,(on 'anl 'anl 'anr)) ,(on 'anl 'anr)) anr)))
 		(theorem F pub lrc_constsStays ((W P L M N A Q K Y T G S J class) (hA "xSet A") (hS "xSet S") (hJ "xSet J"))
 			#"(lrc_ready P L M A Q K /\ lrc_still W M N A Q) /\ lrc_consts M A Q Y T G S J -> lrc_consts N A Q Y T G S J"
 			`(iand (Lsyl (lrc_hasStays hA hS hJ) (iand anl anrl)) anrr))

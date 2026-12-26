@@ -35,7 +35,7 @@
 		(def F lrc_rows ((M L A class)) wff
 			(flat (all-of (zip (λ (i b) (str "lrc_row M L A " i " bln_row_" (mm0-name b))) numbers rows))))
 		(def F lrc_ready ((P L M A Q N class) (dummy z set)) wff
-			#"((((yb_layout P L /\ blb_has P) /\ pNat N) /\ pNat Q) /\ lrc_rows M L A) /\ E. z (lrc_ends M A Q z /\ lrc_room M A z)")
+			#"((((yb_layout P L /\ blb_has P) /\ pNat N) /\ (pNat Q /\ paLT Q u10000000)) /\ lrc_rows M L A) /\ E. z (lrc_ends M A Q z /\ lrc_room M A z)")
 
 		# -- What stays as it is: the starts and ends of the parts, and the text, which lies apart from the arena
 		(def F lrc_fields ((M A Q class)) wff
@@ -43,7 +43,7 @@
 				(field "consts" "(lrc_consts_at A Q)") #" /\ " (field "const-end" "(lrc_out A Q)") "))"))
 		(def F lrc_octets ((M X Q T class) (dummy i b c set)) wff #"A. i A. b A. c (pr i c e. T /\ b = pAdd X i -> (pNat i /\ paLT i Q) /\ bytes_at M b c)")
 		(def F lrc_text ((M A Q T class) (dummy x z set)) wff
-			(str "E. x E. z (((" (field "text" "x") #" /\ pNat x) /\ lrc_ends M A Q z) /\ ((~ paLT A (pAdd x Q) \/ ~ paLT x z) /\ lrc_octets M x Q T))"))
+			(str "E. x E. z (((" (field "text" "x") #" /\ blm_area M x Q) /\ lrc_ends M A Q z) /\ ((~ paLT A (pAdd x Q) \/ ~ paLT x z) /\ lrc_octets M x Q T))"))
 		(def F lrc_plain ((Y class) (dummy v d set)) wff #"A. v A. d (lrn_symbol Y v d /\ (paLT v blc_first_hash \/ paLT blc_last_hash v) -> lt_free d)")
 		(def F lrc_words ((Y class)) wff #"((lrt_once Y /\ lrt_sole Y) /\ (lrc_knows Y /\ lrn_owns Y)) /\ lrc_plain Y")
 

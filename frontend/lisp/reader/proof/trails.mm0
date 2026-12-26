@@ -1,0 +1,13 @@
+import "works.mm0";
+import "../../../../bootstrap/sx/enc/ind.mm0";
+--| What the steps of `R` reach from `O`
+def lrl_trailRule (O R: class) (.i .y .t: set): class = $ relationClass i y (y = O \/ E. t (t e. i /\ iterEdge t y R)) $;
+def lrl_trail (O R X: class): wff = $ sx_ind (lrl_trailRule O R) X $;
+theorem lrl_trailNone (O R: class) (hO: $ xSet O $): $ T. -> lrl_trail O R O $;
+theorem lrl_trailMore (O R: class) (t y: set): $ lrl_trail O R t /\ iterEdge t y R -> lrl_trail O R y $;
+theorem lrl_trailBack (O R: class) (y: set) {t: set}: $ lrl_trail O R y -> y = O \/ E. t (lrl_trail O R t /\ iterEdge t y R) $;
+theorem lrl_trailInd (G: wff) (O R P: class) (y: set) {t x: set} (h0: $ G /\ x = O -> x e. P $)
+  (h: $ G /\ ((lrl_trail O R t /\ t e. P) /\ iterEdge t x R) -> x e. P $): $ G /\ lrl_trail O R y -> y e. P $;
+--| The same by other steps
+theorem lrl_trailKept (G: wff) (O R S: class) (y: set) {t x: set}
+  (h: $ G /\ (lrl_trail O R t /\ iterEdge t x R) -> iterEdge t x S $): $ G /\ lrl_trail O R y -> lrl_trail O S y $;
