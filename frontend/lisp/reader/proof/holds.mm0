@@ -1,3 +1,4 @@
+import "../../source/text.mm0";
 import "puts.mm0";
 import "names.mm0";
 import "firsts.mm0";
@@ -26,7 +27,9 @@ def lrc_fields (M A Q: class): wff = $ lrc_field M A blf_reader_symbols (lrc_sym
 def lrc_octets (M X Q T: class) (.i .b .c: set): wff = $ A. i A. b A. c (pr i c e. T /\ b = pAdd X i -> (pNat i /\ paLT i Q) /\ bytes_at M b c) $;
 def lrc_text (M A Q T: class) (.x .z: set): wff = $ E. x E. z (((lrc_field M A blf_reader_text x /\ pNat x) /\ lrc_ends M A Q z) /\
   ((~ paLT A (pAdd x Q) \/ ~ paLT x z) /\ lrc_octets M x Q T)) $;
-def lrc_words (Y: class): wff = $ (lrt_once Y /\ lrt_sole Y) /\ (lrc_knows Y /\ lrn_owns Y) $;
+--| Only the own words with a # have one in front
+def lrc_plain (Y: class) (.v .d: set): wff = $ A. v A. d (lrn_symbol Y v d /\ (paLT v blc_first_hash \/ paLT blc_last_hash v) -> lt_free d) $;
+def lrc_words (Y: class): wff = $ ((lrt_once Y /\ lrt_sole Y) /\ (lrc_knows Y /\ lrn_owns Y)) /\ lrc_plain Y $;
 --| The word `X` of a symbol or a primitive is 1 more than the slot of `D`, or 0
 def lrc_slotOf (X G D: class) (.s: set): wff = $ E. s ((X = ms s /\ pNat s) /\ pr s D e. G) $;
 def lrc_known (M A Q Y G: class) (.v .w .x .d: set): wff = $ A. v A. w (pr v w e. Y -> lrc_isSymbol A Q w /\
