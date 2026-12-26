@@ -1,12 +1,16 @@
 import "constway.mm0";
 import "adds.mm0";
+--| What a call of `constant` may change; the frames of its callers aren't in it
+def lrc_takes (A Q: class): class = $
+  (blm_and (blm_span (pAdd A blf_reader_count) (pAdd A blf_reader_made)) (blm_and (blm_span (pAdd A blf_reader_const) (pAdd A blf_reader_consts)) (
+  blm_and (blm_span (pAdd A blf_reader_slots) (pAdd A blf_reader_blocks)) (blm_span (lrc_consts_at A Q) (lrc_out A Q))))) $;
 --| From any memory with the constant `X` in the slot `S`, the place `W` goes on with `S`
 def lrc_goesOn (P L R M A Q Y T G S X J C W N: class) (b: set) (.m: set): wff = $
-  A. m ((blm_same (lrc_adds A (lrc_consts_at A Q) (lrc_out A Q)) M m /\ (lrc_has m A Q Y T (lrc_plus G S X) (ms S) J /\ lrc_count m A C J)) ->
+  A. m ((blm_same (lrc_takes A Q) M m /\ (lrc_has m A Q Y T (lrc_plus G S X) (ms S) J /\ lrc_count m A C J)) ->
     blp_leads P L R W m (sxd_from1 (cgr_w A (cgr_w S mz))) b N) $;
 --| From any memory that differs only in the constants, a refusal is as it should be
 def lrc_refuses (P L R M A Q N: class) (b: set) (.m .w: set): wff = $
-  A. m A. w ((blm_same (lrc_adds A (lrc_consts_at A Q) (lrc_out A Q)) M m /\ yb_bits u40 w) -> blp_ok P L R lrc_unreadable m (lrc_two A w) b N) $;
+  A. m A. w ((blm_same (lrc_takes A Q) M m /\ yb_bits u40 w) -> blp_ok P L R lrc_unreadable m (lrc_two A w) b N) $;
 --| The words of a record of `constant` are the constant `X` for the slot `S`, wherever they are
 def lrc_puts (Y G S X I B H V: class) (.m .p .t: set): wff = $
   A. m A. p A. t ((pNat p /\ pNat t) /\ (mem_raw_loadRel m p u8 I /\ (mem_raw_loadRel m (pAdd p u8) u8 mz /\ (mem_raw_loadRel m (pAdd p u10) u8 mz /\

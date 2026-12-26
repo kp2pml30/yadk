@@ -40,7 +40,11 @@
 				(iand (Lsyl ordIrrefl (Lsyl ,(fst 'lrc_readyNats) anl)) (Lsyl lrc_up_out (iand (Lsyl lrc_readyNats anl) (La1i (iani ,(bkM-nat size) ,(le size size))))))))))))
 
 		# -- What comes behind: from any memory that has the constant X in the slot S, or from a refusal
-		(define changed "blm_same (lrc_adds A (lrc_consts_at A Q) (lrc_out A Q)) M m")
+		(define wide '(("count" "made") ("const" "consts") ("slots" "blocks") (consts_at out)))
+		(define fields-changed #"(blm_span (pAdd A blf_reader_count) (pAdd A blf_reader_made))")
+		(define changed-text (λ (u e) (str "(blm_and " fields-changed " (blm_and (blm_span (pAdd A blf_reader_const) (pAdd A blf_reader_consts)) (blm_and (blm_span (pAdd A blf_reader_slots) (pAdd A blf_reader_blocks)) (blm_span " u " " e "))))")))
+		(def F lrc_takes ((A Q class)) class (changed-text "(lrc_consts_at A Q)" "(lrc_out A Q)"))
+		(define changed "blm_same (lrc_takes A Q) M m")
 		(def F lrc_goesOn ((P L R M A Q Y T G S X J C W N class) (b set) (dummy m set)) wff
 			(str "A. m ((" changed #" /\ (lrc_has m A Q Y T (lrc_plus G S X) (ms S) J /\ lrc_count m A C J)) -> blp_leads P L R W m (sxd_from1 (cgr_w A (cgr_w S mz))) b N)"))
 		(def F lrc_refuses ((P L R M A Q N class) (b set) (dummy m w set)) wff
@@ -81,17 +85,15 @@
 		(theorem F lrcUpZero ((A Q class)) #"(pNat A /\ pNat Q) /\ ~ paLT Q (pAdd A mz) -> ~ paLT Q A" (proof (by lia :cert ((0 1)))))
 		(theorem F lrcMoreSteps ((K T N class)) #"((pNat K /\ pNat T) /\ ~ paLT T K) /\ pNat N -> pNat (pAdd T N) /\ ~ paLT (pAdd T N) (pAdd K N)" (proof (by lia :cert (#false ((0 1))))))
 
-		(define wide '(("count" "primitives") ("const" "consts") ("slots" "blocks") ("const-frame" "bind-frame") ("octets-frame" "is-frame") (consts_at out)))
-		(define wide-text "(lrc_adds A (lrc_consts_at A Q) (lrc_out A Q))")
 		(define less (by-ends 'less))
-		(define fields-changed #"(blm_span (pAdd A blf_reader_count) (pAdd A blf_reader_made))")
-		(theorem F lrc_addsWide ((A Q U E Z class)) (str ordered " -> blm_less (lrc_adds A U E) " wide-text) (less 'Lid spans wide))
-		(theorem F lrcCountLess ((A Q U E Z class)) (str ordered " -> blm_less " fields-changed " " wide-text) (less 'Lid '(("count" "made")) wide))
-		(theorem F lrcConstLess ((A Q U E Z class))
-			(str ordered " -> blm_less (blm_and " fields-changed " (blm_and (blm_span (pAdd A blf_reader_const) (pAdd A blf_reader_consts)) (blm_and (blm_span (pAdd A blf_reader_slots) (pAdd A blf_reader_blocks)) (blm_span (pAdd U mz) E)))) (lrc_adds A U E)")
-			(let ((one (λ (s) (less 'Lid (list s) spans))))
-				`(Lsyl blm_lessAnd (iand ,(one '("count" "made")) (Lsyl blm_lessAnd (iand ,(one '("const" "consts")) (Lsyl blm_lessAnd (iand ,(one '("slots" "blocks"))
-					(mpbid ,(congr 'congr_blm_less (congr 'congr_blm_span `(Lsyl blm_zero ,((by-ends 'nat) 'Lid 'U)) same) same) ,(one '(U E)))))))))))
+		(theorem F lrcCountLess ((A Q U E Z class)) (str ordered " -> blm_less " fields-changed " (lrc_takes A Q)") (less 'Lid '(("count" "made")) wide))
+		(define (const-less F name to to-spans)
+			(add-theorem F name '((A Q U E Z class)) (str ordered " -> blm_less " (changed-text "(pAdd U mz)" "E") " " to)
+				(let ((one (λ (s) (less 'Lid (list s) to-spans))))
+					`(Lsyl blm_lessAnd (iand ,(one '("count" "made")) (Lsyl blm_lessAnd (iand ,(one '("const" "consts")) (Lsyl blm_lessAnd (iand ,(one '("slots" "blocks"))
+						(mpbid ,(congr 'congr_blm_less (congr 'congr_blm_span `(Lsyl blm_zero ,((by-ends 'nat) 'Lid 'U)) same) same) ,(one '(U E))))))))))))
+		(define F (const-less F 'lrcConstLess "(lrc_adds A U E)" spans))
+		(define F (const-less F 'lrcConstTakes "(lrc_takes A Q)" wide))
 		(theorem F lrcConstBefore ((A Q U E Z class)) (str ordered #" -> ~ paLT U (pAdd A mz) /\ (~ paLT U (pAdd A blf_reader_primitives) /\ ~ paLT U (pAdd A blf_reader_slot_frame))")
 			(let ((from (λ (k) ((by-ends 'order) 'Lid k 'U)))) `(iand ,(from 0) (iand ,(from "primitives") ,(from "slot-frame")))))
 
@@ -152,7 +154,7 @@
 		(define F
 			(add-theorem F 'lrcConstFits (append (list classes '(b set) '(bound m set)) hyps) (str here #" /\ (" room #" /\ " fits ") -> " (ok const-steps))
 				(named `(Lsyl (lrw_const_in hM) (iand ,walk-ready (iand
-					(!! iald m (exp (Lsyl (!! lrc_goesAt m) (iand (Lsyl ,goes ,far-up) (iand (Lsyl blm_sameLess (iand (Lsyl lrc_addsWide ,next-order) ,little)) (iand ,new-has ,new-count))))))
+					(!! iald m (exp (Lsyl (!! lrc_goesAt m) (iand (Lsyl ,goes ,far-up) (iand (Lsyl blm_sameLess (iand (Lsyl lrcConstTakes ,next-order) ,(on 'anr 'anl))) (iand ,new-has ,new-count))))))
 					,(needs (items-of const-way)
 						(append (all-over common) `(((base D) . (Lsyl lrcConstArea (iand anl (Lsyl anr anr)))) (,count-fact . (Lsyl anl anr)) ((fact (ltu E (at D 64))) . (Lsyl anr anr)))))))))))
 
