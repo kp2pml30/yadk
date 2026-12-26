@@ -1,0 +1,11 @@
+import "steps.mm0";
+--| What every part of the compiler has: its program with a layout, the arena at `A` in the memory `M`, and a number `N` of steps for the rest
+def blm_ready (P L M A N: class): wff = $ ((yb_layout P L /\ blb_has P) /\ pNat N) /\ blm_area M A blc_size_arena $;
+--| The place at `Q` has the words `X` and `Y`
+def bla_words (M Q X Y: class): wff = $ mem_raw_loadRel M Q u8 X /\ mem_raw_loadRel M (pAdd Q blf_place_value) u8 Y $;
+def bla_place (Q: class): class = $ blm_span (pAdd Q mz) (pAdd Q blc_size_place) $;
+--| The word `change` and the room of 1 change at the free end `C` of the log; that change, which says that `Q` had `X` and `Y`
+def bla_log (A C: class): class =
+  $ blm_and (blm_span (pAdd A blf_change) (pAdd A blf_changes_end)) (blm_span (pAdd C mz) (pAdd C blc_size_change)) $;
+def bla_change (M C Q X Y: class): wff =
+  $ mem_raw_loadRel M C u8 Q /\ (mem_raw_loadRel M (pAdd C blf_change_what) u8 X /\ mem_raw_loadRel M (pAdd C blf_change_value) u8 Y) $;

@@ -92,6 +92,25 @@
 					(else r)))
 			'() (cdr begins)))
 
+	# the items XS of a lowering, where `of-known-sizes` is around those that take the 1st way of their row: a slot or the sizes of a new object
+	# are constants that were pushed since the last item that sets another name. The sizes of rank 2 are below 2^32 by `a-count`
+	(define (marked xs op)
+		(define ops-of-slots (list (value 'op-get 0) (value 'op-set 0)))
+		(define const (value 'any-const 0))
+		(define (known? x names) (pair? (filter (λ (y) (equal? x y)) names)))
+		(let loop ((xs xs) (names '()))
+			(if (null? xs) '()
+				(lets ((x (car xs)) (h (and (pair? x) (car x))) (keep (λ (x names) (cons x (loop (cdr xs) names)))) (o (and (memq h '(push push-long)) (value (cadr x) op))))
+					(cond
+						((memq h '(begin local items)) (loop (append (cdr x) (cdr xs)) names))
+						((and (eq? h 'push) (= o const)) (keep x (cons (list-ref x 3) names)))
+						((and (eq? h 'push) (memv o ops-of-slots) (known? (list-ref x 5) names)) (keep (list 'of-known-sizes x) '()))
+						((and (eq? h 'push-long) (= o (value 'op-new 0)) (known? (list-ref x 3) names) (known? (list-ref x 4) names))
+							(keep (list 'of-known-sizes x) '()))
+						((memq h '(push push-long push-list)) (keep x '()))
+						((expanded x) => (λ (y) (loop (cons y (cdr xs)) names)))
+						(else (keep x names)))))))
+
 	# FINAL is the first op that isn't for the sink: 0 for an ELF, else the output is records, each item of which is as long as 1 of the input
 	(define (costs-for final)
 		# IN is the block or procedure, OP the op at work, and LS are the loops around
@@ -139,6 +158,7 @@
 							((and (eq? (cadr x) 'open) (pair? (caddr x))) (fixed 0 0 1 0 1))
 							(else (parts-of (cddr x)))))
 					((push) (pushed (value (cadr x) op) '(0 0 0)))
+					((of-known-sizes) (pushed-by (row-of (value (cadadr x) op) #true) (if (eq? (caadr x) 'push) '(0 0 0) (length-of (caddr (cadr x)) op))))
 					((push-list) (pushed (value (cadr x) op) (length-of (list '+ (list-ref x 8) (list-ref x 3)) op)))
 					# what is left of its list is counted with the row
 					((push-long) (if (= (value (cadr x) op) op) (fixed 0 0 0 1 0) (pushed (value (cadr x) op) (length-of (caddr x) op))))
@@ -162,12 +182,13 @@
 		(define (code name op)
 			(let ((b (find-in blocks name)))
 				(if b (all (list-tail b (if (eq? (car b) 'block) 3 5)) name op '()) (error "parts: no block " name))))
-		(define (pushed op len)
-			(lets ((c (row op)) (per (per-word c)) (k (car len)) (f (car c)) (times (λ (n) (map (λ (k) (* n k)) per))))
+		(define (pushed op len) (pushed-by (row op) len))
+		(define (pushed-by c len)
+			(lets ((per (per-word c)) (k (car len)) (f (car c)) (times (λ (n) (map (λ (k) (* n k)) per))))
 				(list (list (+ (car f) (* k (car per))) (+ (cadr f) (* k (cadr per))) (caddr f) 1 (list-ref f 4) (+ k (list-ref f 5)))
 					'() (times (cadr len)) (times (caddr len)))))
 		(define (pushes l op)
-			(if (and (pair? l) (eq? (car l) 'if)) (most (pushes (caddr l) op) (pushes (cadddr l) op)) (all l 'lowering op '())))
+			(if (and (pair? l) (eq? (car l) 'if)) (most (pushes (caddr l) op) (pushes (cadddr l) op)) (all (marked l op) 'lowering op '())))
 		(define (own op)
 			(lets ((name (row-name op)) (l (find-in lowerings name)))
 				(cond
@@ -182,7 +203,9 @@
 					((= op (value 'op-branch 0)) (add (code name op) (code (row-name (value 'op-arm 0)) op)))
 					(l (all (list (list-ref l 4)) name op '()))
 					(else (code name op)))))
-		(define (row op)
+		(define (row op) (row-of op #false))
+		# SIZED: with the 1st way of its pushes, that for numbers which are known
+		(define (row-of op sized)
 			(let ((l (and (>= op final) (find-in lowerings (row-name op)))))
 				(cond
 					((not l) (own op))
@@ -192,7 +215,9 @@
 							(if (not (and (equal? (cdr round) (cdr none)) (equal? (cdr last) (cdr none)) (= 0 (part round 2)) (= 0 (part round 5))))
 								(error "parts: a round with lists or branches: " (cadr l)))
 							(list (append (take (car last) 3) (cons (max (part last 3) (part round 3)) (list-tail (car last) 4))) '() each each)))
-					(else (add (own op) (pushes (instance (list-ref l 5) (lengths-of (list-ref l 4))) op))))))
+					(else
+						(lets ((ps (instance (list-ref l 5) (lengths-of (list-ref l 4)))))
+							(add (own op) (pushes (if (and sized (eq? (car ps) 'if)) (caddr ps) ps) op)))))))
 		# what a comparison that waits takes, then (OP NAME ALL OWN) for each row, where OWN is without what it pushes
 		(cons (code 'flush 0)
 			(map (λ (r) (list (car r) (cdr r) (row (car r)) (own (car r)))) (filter (λ (r) (or (< (car r) (value 'op-arm 0)) (< (value 'op-finish 0) (car r)))) rows))))

@@ -1,0 +1,45 @@
+# Counted walks along blocks of code.scm, by walktac.scm of the collector
+#
+# FACTS has what the ops on the way need, by the name that they set: (X SET SUM) for add, sub, shl, shr and load, (X ANSWER P) for
+# eq and ltu, ((store A) SET REL) for a store at the name A. The code of a branch that isn't taken needs none
+(define-library (backend baseline proof blocktac)
+	(import (owl toplevel)
+		(backend object proof tac)
+		(only (backend collector proof walktac) enter types-are)
+		(only (backend baseline proof code) baseline-code))
+	(export walk-block block-number steps-of)
+	(begin
+		(define (block name) (cdr (assoc name baseline-code)))
+		(define (block-number name) (car (block name)))
+		(define (code-of k facts)
+			(define (fact key) (let ((f (assoc key facts))) (if f (cdr f) '(#false #false))))
+			(define (op x f)
+				(let ((arg (λ (i) (list-ref f i))))
+					(case (car f)
+						((bConst) (list 'num x (arg 2)))
+						((bAdd) (append (list 'add x (arg 2) (arg 3)) (fact x)))
+						((bSub) (append (list 'sub x (arg 2) (arg 3)) (fact x)))
+						((bShl) (append (list 'shl x (arg 3) (arg 2)) (fact x)))
+						((bLshr) (append (list 'shr x (arg 2) (arg 1)) (fact x)))
+						((bEq) (append (list 'eq x (arg 1) (arg 2)) (fact x)))
+						((bLtu) (append (list 'ltu x (arg 1) (arg 2)) (fact x)))
+						((bLoad) (append (list 'load x (arg 1)) (fact x)))
+						(else (error "walk-block: no such op yet" f)))))
+			(let go ((k k))
+				(case (car k)
+					((oLet) (cons (op (cadr k) (cadr (caddr k))) (go (cadddr k))))
+					((oDo) (let ((f (cadr (cadr k)))) (cons (append (list 'store (cadr f) (cadddr f)) (fact (list 'store (cadr f)))) (go (caddr k)))))
+					((oBranch) (list (list 'branch (cadr k) (car (fact (cadr k))) (go (caddr k)) (go (cadddr k)))))
+					((oJump) (list (list 'jump (caddr k) 'anr (num (cadr k)))))
+					(else (error "walk-block: no such end yet" k)))))
+		# the steps of the way that FACTS give
+		(define (steps-of name facts)
+			(let loop ((code (code-of (caddr (block name)) facts)) (n 0))
+				(cond
+					((null? (cdr code)) (if (eq? (caar code) 'branch) (loop (list-ref (car code) (if (eq? (caddr (car code)) 'yes) 3 4)) (+ n 1)) (+ n 1)))
+					(else (loop (cdr code) (+ n 1))))))
+		(define counted '((cgr_enter . blp_enter) (cgr_let . blp_let) (cgr_do . blp_do) (cgr_yes . blp_yes) (cgr_no . blp_no) (cgr_jump . blp_jump)))
+		(define (count p) (cond ((pair? p) (cons (count (car p)) (count (cdr p)))) ((and (symbol? p) (assq p counted)) => cdr) (else p)))
+		# `blp_ok` of the block NAME, whose parameters have the sets HS, from that of the block that it jumps to; HAS proves that the program has it
+		(define (walk-block name layout hm hs has facts)
+			`(exp ,(count (enter layout hm hs has same (code-of (caddr (block name)) facts)))))))
