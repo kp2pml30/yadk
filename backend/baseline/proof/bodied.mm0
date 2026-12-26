@@ -1,4 +1,3 @@
-import "spelt.mm0";
 import "coded.mm0";
 --| `Fs` has pairs of a place in the octets `O` and the items from there on, and with the items behind a record also those from the record on
 def ble_gathers (O Fs: class) (.p .t .f .e .q .m .x .r: set): wff = $ A. p A. t A. f A. e A. q A. m A. x A. r (
