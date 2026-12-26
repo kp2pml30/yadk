@@ -1,0 +1,25 @@
+import "texts.mm0";
+--| `REX.W O /r` with the cell `Y`: `bl_rc`; and `REX.W 81 /G` with a number of 4 octets: `bl_ri`
+theorem blo_doRC (V M O I H E Op R Y J L T: class): $ (blo_to V M O I H E (bl_rc Op R Y J) L T /\ ((sx_isNat Op /\ abl_num R) /\ sx_isNat Y)) /\
+  blm_low M (pAdd O I) u8 (pAdd (pAdd (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (pMul u4 (abl_hi R))) (pMul u100 (pAdd (natv Op) (pMul u100
+    (pAdd (pAdd u4 (pMul u8 (abl_lo R))) (pMul u100 (pAdd (Tb1 (Tb0 (Tb1 u4))) (pMul u100 (pAdd u200000 (pMul u8 (natv Y))))))))))) ->
+  blo_to V M O (pAdd I u8) H E J L T $;
+theorem blo_doRI (V M O I H E G R N J L T: class): $ (blo_to V M O I H E (bl_ri G R (sx_iQuad N) J) L T /\
+  (((abl_num G /\ nat_lt G (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) = sx_True) /\ abl_num R) /\ sx_isNat N)) /\
+  blm_low M (pAdd O I) (Tb1 (Tb1 u1)) (pAdd (pAdd (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (abl_hi R)) (pMul u100 (pAdd (Tb1 u40) (pMul u100
+    (pAdd (pAdd (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) (pAdd (pMul u8 (natv G)) (abl_lo R))) (pMul u100 (natv N))))))) ->
+  blo_to V M O (pAdd I (Tb1 (Tb1 u1))) H E J L T $;
+--| `bl_const`: a number of 4 octets to a register below 8, then to one from 8 on, and a number of 8 octets
+theorem blo_doConst (V M O I H E R N J L T: class): $ (blo_to V M O I H E (bl_const R N J) L T /\
+  ((abl_num R /\ abl_hi R = mz) /\ (sx_isNat N /\ paLT (natv N) u100000000))) /\
+  blm_low M (pAdd O I) (Tb1 u2) (pAdd (pAdd (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u2)))))) (abl_lo R)) (pMul u100 (natv N))) ->
+  blo_to V M O (pAdd I (Tb1 u2)) H E J L T $;
+theorem blo_doConstHigh (V M O I H E R N J L T: class): $ (blo_to V M O I H E (bl_const R N J) L T /\
+  ((abl_num R /\ abl_hi R = u1) /\ (sx_isNat N /\ paLT (natv N) u100000000))) /\
+  (blm_low M (pAdd O I) u1 (pAdd (Tb1 u20) (pMul u100 mz)) /\
+   blm_low M (pAdd (pAdd O I) u1) (Tb1 u2) (pAdd (pAdd (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u2)))))) (abl_lo R)) (pMul u100 (natv N)))) ->
+  blo_to V M O (pAdd I (Tb0 (Tb1 u1))) H E J L T $;
+theorem blo_doConstLong (V M O I H E R N J L T: class): $ (blo_to V M O I H E (bl_const R N J) L T /\
+  (abl_num R /\ (sx_isNat N /\ ~ paLT (natv N) u100000000))) /\
+  (blm_low M (pAdd O I) u2 (pAdd (pAdd (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (abl_hi R)) (pMul u100 (pAdd (pAdd (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u2)))))) (abl_lo R)) (pMul u100 mz)))) /\
+   blm_low M (pAdd (pAdd O I) u2) u8 (natv N)) -> blo_to V M O (pAdd I (Tb0 (Tb1 u2))) H E J L T $;

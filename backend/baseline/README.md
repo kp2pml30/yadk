@@ -180,8 +180,9 @@ Refused although `ol-program` takes it: `forget` in rank 1 (52) with a name from
 - `arena.myair`: the input, the ops, the state, the limits, the used fields of each op
 - `loop.myair`: the loop, the blocks and arms, and the output as records
 - `amd64.myair`, `objects.myair`, `lisp.myair`: the rows of rank 0, 1 and 2
-- `main.myair`: stdin, stdout, exits
+- `start.myair`: stdin; `alone.myair`: from there to the compiler, or to the reader by `../../frontend/lisp/reader/compile.myair` in its place, with as many blocks;
+  `main.myair`: stdout, exits. The proofs are about that 1 program, and the blocks from `compiled` on have the same numbers in both
 - `parts.myair`: the sizes of the arena's parts, written by `parts.scm` from the rows. An ELF from rank 0 or 1 gets 36 octets of address space for each octet of
-  the input, all else 132
+  the input, all else 100
 - `lisp.sh`, `records.scm`, `hello.scm`: a program of the Lisp through all of it. `records.scm` takes the encoder of the tests
 - `tests/check.sh [YA-ELAB [COUNT [SEED [all]]]]`: all tests but that of the sizes, which is `tests/parts.sh`

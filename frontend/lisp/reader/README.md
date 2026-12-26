@@ -14,12 +14,12 @@ nothing on stdout, and 2 if Linux fails or the input has 2^32 octets or more.
 From the root of the repository, with `r=frontend/lisp/reader` and `b=backend/baseline`:
 
 	ya-elab -I elab -I . $r/runtime.scm RUNTIME
-	ya-elab -I elab -I . frontend/myair/main.scm $r/{parts,arena,main,write,text,records,forms}.myair >reader.yair
+	ya-elab -I elab -I . frontend/myair/main.scm $b/start.myair $r/{parts,arena,main,write,text,records,forms}.myair >reader.yair
 	ya-elab -I elab -I . cmd/yc.scm reader.yair reader
 	ya-elab -I . frontend/lisp/expand/main.scm frontend/lisp/library/{list,io}.scm PROGRAM.scm >PROGRAM.core
 
-`both` has the files `$b/{parts,arena}.myair $r/{parts,arena,main,compile,text,records,forms}.myair $b/{main,loop,amd64,objects,lisp}.myair`, in this order:
-the first block is where a program starts.
+`both` has the files `$b/{parts,arena,start}.myair $r/compile.myair $b/{main,loop,amd64,objects,lisp}.myair $r/{parts,arena,main,text,records,forms}.myair`, in
+this order: the first block is where a program starts, and the blocks of the baseline have the same numbers as alone, by which its proofs hold.
 
 ## The input
 
@@ -90,7 +90,8 @@ pushes, writes or makes more than the count knows; write `parts.myair` again whe
 
 - `arena.myair`: input, nodes, symbols, items, reasons, limits, sizes of the parts
 - `text.myair`, `forms.myair`: the 2 loops; `records.myair`: what the second one writes
-- `main.myair`: stdin; `write.myair`: the end of `reader`; `compile.myair`: that of `both`
+- `main.myair`: from the input to the first loop, and refusals; `write.myair`: the end of `reader`; `compile.myair`: that of `both`. Stdin is read by
+  `backend/baseline/start.myair`
 - `parts.scm`: the words that the reader knows, and the shares; it writes `parts.myair`
 - `runtime.scm`: what goes in front of a text
 - `proof/`: the first loop against `lr_step`, without its blocks. A block needs `turns.mm0` and `octets.mm0` (the arena and the text, from an octet to the

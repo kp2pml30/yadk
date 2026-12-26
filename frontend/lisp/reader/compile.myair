@@ -1,3 +1,5 @@
+# The reader in front of the baseline compiler, in the place of alone.myair there and with as many blocks: so those of the compiler have the same numbers
+(block loaded (input n) (jump input-is-there (input n)))
 # The N octets of records at P go to the baseline compiler, whose `compiled` writes the ELF, or `refused` its reason
 (block text-is-read (R p n)
 	(let room (need n 1))

@@ -1,0 +1,23 @@
+import "marks.mm0";
+import "../../amd64-baseline/proof/regs.mm0";
+--| `R` is a kind and `W` a width, `V` the value: together the place `P` of select.scm
+def bls_kind (R V P W: class) (.t .n: set): wff =
+  $ E. t ((((pNat t /\ pNat W) /\ paLT t u100) /\ R = pAdd t (pMul u100 W)) /\ ((t = blc_cell /\ P = sx_pCell) \/ E. n ((sx_isNat n /\ natv n = V) /\
+    (t = blc_register /\ P = sx_pReg n \/ (t = blc_constant /\ P = sx_pConst n \/ t = blc_label /\ P = sx_pLab n))))) $;
+--| The words `X` and `V` are the place `P` with the width `W` in the block `G`; those of another block mean the cell
+def bls_is (G X V P W: class) (.g .r: set): wff =
+  $ E. g E. r ((((pNat g /\ pNat r) /\ paLT r u10000) /\ X = pAdd r (pMul u10000 g)) /\
+    ((g = G /\ bls_kind r V P W) \/ (~ g = G /\ (P = sx_pCell /\ W = mz)))) $;
+--| All names of the sink have in `M` the places that `E` gives them, and the widths of `D`
+def bls_isName (N: class): wff = $ pNat N /\ paLT N blc_names $;
+theorem bls_isOwn (N: class): $ bls_isName N -> blk_isName N $;
+def bls_places (M A G E D: class) (.n .x .v .w: set): wff =
+  $ A. n ((sx_isNat n /\ bls_isName (natv n)) -> E. x E. v E. w (bla_words M (blk_name A (natv n)) x v /\
+    (bls_is G x v (bl_place E n) w /\ pr (natv n) w e. D))) $;
+--| `M` knows, by the `K` changes from the mark `C` on, what the places had in `W`
+def bls_holds (W M A C K: class) (.n .x .y: set): wff =
+  $ A. n A. x A. y (blk_isName n -> bla_words W (blk_name A n) x y -> blu_had M C K (blk_name A n) x y) $;
+--| A fork: `W` is the memory at the start of the 1st arm, `N` that at its end, `M` that at the start of the 2nd one, which has the places of `W`
+theorem bls_fork (W N M A C K G E D: class) (hC: $ xSet C $):
+  $ (bls_holds W N A C K /\ blk_undone N M A C K) /\ (pNat K /\ blk_behind A C) -> bls_places W A G E D -> bls_places M A G E D $;
+theorem bls_start (W A C: class): $ T. -> bls_holds W W A C mz $;

@@ -31,19 +31,19 @@ build() {
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/$1.yair" "$dir/$1"
 	chmod +x "$dir/$1"
 }
-build reader $src/{parts,arena,main,write}.myair "${loops[@]}" &
+build reader $baseline/start.myair $src/{parts,arena,main,write}.myair "${loops[@]}" &
 pids=($!)
-build both $baseline/{parts,arena}.myair $src/{parts,arena,main,compile}.myair "${loops[@]}" $baseline/{main,loop,amd64,objects,lisp}.myair &
+build both $baseline/{parts,arena,start}.myair $src/compile.myair $baseline/{main,loop,amd64,objects,lisp}.myair $src/{parts,arena,main}.myair "${loops[@]}" &
 pids+=($!)
-build baseline $baseline/{parts,arena,main,loop,amd64,objects,lisp}.myair &
+build baseline $baseline/{parts,arena,start,alone,main,loop,amd64,objects,lisp}.myair &
 pids+=($!)
-build usage $src/{parts,arena,main}.myair $src/tests/usage.myair "${loops[@]}" &
+build usage $baseline/start.myair $src/{parts,arena,main}.myair $src/tests/usage.myair "${loops[@]}" &
 pids+=($!)
 # 1 part of each is too small
 shares=(node step symbol undone todo const result)
 for part in "${shares[@]}"; do
 	sed -E "s/^(\(define $part-share) .*/\1 1)/" $src/parts.myair >"$dir/tight-$part.myair"
-	build "tight-$part" "$dir/tight-$part.myair" $src/{arena,main,write}.myair "${loops[@]}" &
+	build "tight-$part" $baseline/start.myair "$dir/tight-$part.myair" $src/{arena,main,write}.myair "${loops[@]}" &
 	pids+=($!)
 done
 all_of "${pids[@]}"

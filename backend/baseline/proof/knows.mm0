@@ -1,0 +1,58 @@
+import "tells.mm0";
+--| What the way of the 1st block `Bl` of a row with `known!` has to give: it goes to `assign`, with the name `Xn`, the kind `Kd` in the block at work, and the
+--| number `Vx`, and has written only words of that frame, `Bn` as where to go on
+def blr_asks (M A Xn Kd Vx Bn Bl Ka P L R N: class) (b: set) (.s .m: set): wff = $ A. s ((mem_raw_loadRel M (pAdd A blf_scope) u8 s /\ (pNat s /\ paLT s u10000000000)) ->
+  (A. m ((blm_same (blm_span (pAdd A blf_assign_frame) (pAdd A blf_args)) M m /\ mem_raw_loadRel m (pAdd A blf_assign_frame) u8 (blm_word L Bn)) ->
+      blp_ok P L R bln_assign m (sxd_from1 (cgr_w A (cgr_w (blk_name A (pAdd blc_names Xn)) (cgr_w (pAdd Kd (pMul u10000 s)) (cgr_w Vx mz))))) b N) ->
+    blp_ok P L R Bl M (sxd_from1 (cgr_w A mz)) b (pAdd Ka N))) $;
+--| The same where the word behind that has `Sv`, for the block `Bn`
+def blr_asksWith (M A Xn Kd Vx Sv Bn Bl Ka P L R N: class) (b: set) (.s .m: set): wff = $ A. s ((mem_raw_loadRel M (pAdd A blf_scope) u8 s /\ (pNat s /\ paLT s u10000000000)) ->
+  (A. m ((blm_same (blm_span (pAdd A blf_assign_frame) (pAdd A blf_args)) M m /\ (mem_raw_loadRel m (pAdd A blf_assign_frame) u8 (blm_word L Bn) /\
+        mem_raw_loadRel m (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2))))))))))))) u8 Sv)) ->
+      blp_ok P L R bln_assign m (sxd_from1 (cgr_w A (cgr_w (blk_name A (pAdd blc_names Xn)) (cgr_w (pAdd Kd (pMul u10000 s)) (cgr_w Vx mz))))) b N) ->
+    blp_ok P L R Bl M (sxd_from1 (cgr_w A mz)) b (pAdd Ka N))) $;
+--| And with a 2nd word, `Sw`
+def blr_asksWithTwo (M A Xn Kd Vx Sv Sw Bn Bl Ka P L R N: class) (b: set) (.s .m: set): wff = $ A. s ((mem_raw_loadRel M (pAdd A blf_scope) u8 s /\ (pNat s /\ paLT s u10000000000)) ->
+  (A. m ((blm_same (blm_span (pAdd A blf_assign_frame) (pAdd A blf_args)) M m /\ (mem_raw_loadRel m (pAdd A blf_assign_frame) u8 (blm_word L Bn) /\
+        (mem_raw_loadRel m (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2))))))))))))) u8 Sv /\
+          mem_raw_loadRel m (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2))))))))))))) u8 Sw))) ->
+      blp_ok P L R bln_assign m (sxd_from1 (cgr_w A (cgr_w (blk_name A (pAdd blc_names Xn)) (cgr_w (pAdd Kd (pMul u10000 s)) (cgr_w Vx mz))))) b N) ->
+    blp_ok P L R Bl M (sxd_from1 (cgr_w A mz)) b (pAdd Ka N))) $;
+--| `Bn` is a row in every memory
+def blr_lifts (J V Vf A B C O S G I Q H Sr D W Z F Rm Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Ye Re Kb Kc Bn P L R N: class) (b: set) (.m: set): wff =
+  $ A. m (blr_lift J V Vf m A B C O S G I Q H Sr D W Z F Rm Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Ye Re Kb Kc Bn P L R N b) $;
+def blr_liftsWith (J V Vf A B C O S G I Q H Sr D W Z F Rm Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Ye Re Kb Kc Sv Bn P L R N: class) (b: set) (.m: set): wff =
+  $ A. m (mem_raw_loadRel m (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2))))))))))))) u8 Sv ->
+    blr_lift J V Vf m A B C O S G I Q H Sr D W Z F Rm Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Ye Re Kb Kc Bn P L R N b) $;
+def blr_liftsWithTwo (J V Vf A B C O S G I Q H Sr D W Z F Rm Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Ye Re Kb Kc Sv Sw Bn P L R N: class) (b: set) (.m: set): wff =
+  $ A. m ((mem_raw_loadRel m (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2))))))))))))) u8 Sv /\
+      mem_raw_loadRel m (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2))))))))))))) u8 Sw) ->
+    blr_lift J V Vf m A B C O S G I Q H Sr D W Z F Rm Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Ye Re Kb Kc Bn P L R N b) $;
+--| A row with `known!`, which takes 1 change more than `Bn` does
+theorem blr_liftKnown (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Re Xn Kd Vx Kc Kg P L Js Ye Kt Ka Kb Bl Bn St Tt R N: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hY: $ xSet Y $) (hXn: $ xSet Xn $) (hKd: $ xSet Kd $)
+  (hVx: $ xSet Vx $) (hUn: $ xSet Un $) (hFi: $ xSet Fi $) (hE: $ xSet E $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hBn: $ xSet Bn $) (hSt: $ xSet St $) (hTt: $ xSet Tt $) (hb: $ pNat Kb $) (hc: $ pNat Kc $) (hw: $ blb_has P -> pr Bn (pr St Tt) e. P $)
+  (hg: $ pAdd u1 Kc = Kg $) (ha: $ pNat Ka $) (hs: $ pAdd Ka (pAdd (Tb1 (Tb1 u8)) Kb) = Kt $):
+  $ ((blr_learns A B C S Nb Ev Eh Lo /\ (blr_above Ev A /\ blr_between B C Z)) /\ (blr_isKnown Xn /\ ((pNat Kd /\ paLT Kd u10000) /\ yb_bits u40 Vx))) /\
+      ((((blm_ready P L M A (pAdd (Tb1 (Tb1 u8)) (pAdd Kb N)) /\ blr_high M A S Fi E X) /\ (bls_order A B C O S /\ pr M Y e. Ev)) ->
+          blr_asks M A Xn Kd Vx Bn Bl Ka P L R (pAdd (Tb1 (Tb1 u8)) (pAdd Kb N)) b) /\
+        blr_lifts J V Vf A B C O S G I Q H Sr D W Z F (pAdd Kc Re) Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is (yb_set Y Xn (pr Kd Vx)) Un Js Ye Re Kb Kc Bn P L R N b) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Ye Re Kt Kg Bl P L R N b $;
+theorem blr_liftKnownWith (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Re Xn Kd Vx Kc Kg P L Js Ye Kt Ka Kb Sv Bl Bn St Tt R N: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hY: $ xSet Y $) (hXn: $ xSet Xn $) (hKd: $ xSet Kd $)
+  (hVx: $ xSet Vx $) (hUn: $ xSet Un $) (hFi: $ xSet Fi $) (hE: $ xSet E $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hSv: $ xSet Sv $) (hBn: $ xSet Bn $) (hSt: $ xSet St $) (hTt: $ xSet Tt $) (hb: $ pNat Kb $) (hc: $ pNat Kc $) (hw: $ blb_has P -> pr Bn (pr St Tt) e. P $)
+  (hg: $ pAdd u1 Kc = Kg $) (ha: $ pNat Ka $) (hs: $ pAdd Ka (pAdd (Tb1 (Tb1 u8)) Kb) = Kt $):
+  $ ((blr_learns A B C S Nb Ev Eh Lo /\ (blr_above Ev A /\ blr_between B C Z)) /\ (blr_isKnown Xn /\ ((pNat Kd /\ paLT Kd u10000) /\ yb_bits u40 Vx))) /\
+      ((((blm_ready P L M A (pAdd (Tb1 (Tb1 u8)) (pAdd Kb N)) /\ blr_high M A S Fi E X) /\ (bls_order A B C O S /\ pr M Y e. Ev)) ->
+          blr_asksWith M A Xn Kd Vx Sv Bn Bl Ka P L R (pAdd (Tb1 (Tb1 u8)) (pAdd Kb N)) b) /\
+        blr_liftsWith J V Vf A B C O S G I Q H Sr D W Z F (pAdd Kc Re) Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is (yb_set Y Xn (pr Kd Vx)) Un Js Ye Re Kb Kc Sv Bn P L R N b) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Ye Re Kt Kg Bl P L R N b $;
+theorem blr_liftKnownWithTwo (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Re Xn Kd Vx Kc Kg P L Js Ye Kt Ka Kb Sv Sw Bl Bn St Tt R N: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hY: $ xSet Y $) (hXn: $ xSet Xn $) (hKd: $ xSet Kd $)
+  (hVx: $ xSet Vx $) (hUn: $ xSet Un $) (hFi: $ xSet Fi $) (hE: $ xSet E $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hSv: $ xSet Sv $) (hSw: $ xSet Sw $) (hBn: $ xSet Bn $) (hSt: $ xSet St $) (hTt: $ xSet Tt $) (hb: $ pNat Kb $) (hc: $ pNat Kc $)
+  (hw: $ blb_has P -> pr Bn (pr St Tt) e. P $) (hg: $ pAdd u1 Kc = Kg $) (ha: $ pNat Ka $) (hs: $ pAdd Ka (pAdd (Tb1 (Tb1 u8)) Kb) = Kt $):
+  $ ((blr_learns A B C S Nb Ev Eh Lo /\ (blr_above Ev A /\ blr_between B C Z)) /\ (blr_isKnown Xn /\ ((pNat Kd /\ paLT Kd u10000) /\ yb_bits u40 Vx))) /\
+      ((((blm_ready P L M A (pAdd (Tb1 (Tb1 u8)) (pAdd Kb N)) /\ blr_high M A S Fi E X) /\ (bls_order A B C O S /\ pr M Y e. Ev)) ->
+          blr_asksWithTwo M A Xn Kd Vx Sv Sw Bn Bl Ka P L R (pAdd (Tb1 (Tb1 u8)) (pAdd Kb N)) b) /\
+        blr_liftsWithTwo J V Vf A B C O S G I Q H Sr D W Z F (pAdd Kc Re) Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is (yb_set Y Xn (pr Kd Vx)) Un Js Ye Re Kb Kc Sv Sw Bn P L R N b) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Ye Re Kt Kg Bl P L R N b $;

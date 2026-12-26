@@ -13,11 +13,22 @@ fail() { echo "baseline: $*" >&2; exit 1; }
 # NAME PARTS: the compiler with this parts.myair
 build() {
 	local src=backend/baseline
-	"$lisp" -I elab -I . frontend/myair/main.scm "$2" "$src"/{arena,main,loop,amd64,objects,lisp}.myair >"$dir/$1.yair"
+	"$lisp" -I elab -I . frontend/myair/main.scm "$2" "$src"/{arena,start,alone,main,loop,amd64,objects,lisp}.myair >"$dir/$1.yair"
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/$1.yair" "$dir/$1"
 	chmod +x "$dir/$1"
 }
 build baseline backend/baseline/parts.myair
+# the proofs are about the blocks of the 1 program with the reader in front, where those from `compiled` on are the same
+both=(backend/baseline/{parts,arena,start}.myair frontend/lisp/reader/compile.myair backend/baseline/{main,loop,amd64,objects,lisp}.myair
+	frontend/lisp/reader/{parts,arena,main,text,records,forms}.myair)
+"$lisp" -I elab -I . frontend/myair/main.scm "${both[@]}" >"$dir/both.yair"
+from_compiled() { sed -n '/^(block compiled /,$p' "$1"; }
+from_compiled "$dir/baseline.yair" >"$dir/blocks"
+[[ -s $dir/blocks ]] || fail "no block compiled"
+cmp "$dir/blocks" <(from_compiled "$dir/both.yair" | head -c "$(stat -c %s "$dir/blocks")") || fail "the blocks of the compiler are others with the reader in front"
+[[ $(sed '/^(block compiled /,$d' "$dir/baseline.yair" | grep -c '^(block ') == $(sed '/^(block compiled /,$d' "$dir/both.yair" | grep -c '^(block ') ]] ||
+	fail "the blocks of the compiler have other numbers with the reader in front"
+"$lisp" -I . -I elab backend/baseline/tests/blocks.scm "$dir/both.yair" "${both[@]}" || fail "the blocks in the proofs are others: write them with --write"
 sed -E 's/^(\(define [a-z]+-share(-large)?) .*/\1 1)/' backend/baseline/parts.myair >"$dir/tight.myair"
 cmp -s "$dir/tight.myair" backend/baseline/parts.myair && fail "no other share"
 build tight "$dir/tight.myair"

@@ -1,0 +1,21 @@
+import "assign.mm0";
+--| Change `I` of the log from the mark `C` on, and that it was of the place `P`, which had the words `X` and `Y`
+def blu_at (C I: class): class = $ pAdd C (pMul blc_size_change I) $;
+def blu_entry (M C I P X Y: class): wff =
+  $ mem_raw_loadRel M (pAdd (blu_at C I) blf_change_place) u8 P /\ (mem_raw_loadRel M (pAdd (blu_at C I) blf_change_what) u8 X /\ mem_raw_loadRel M (pAdd (blu_at C I) blf_change_value) u8 Y) $;
+def blu_miss (M C I Q: class) (.p .x .y: set): wff = $ E. p E. x E. y (blu_entry M C I p x y /\ ~ p = Q) $;
+def blu_none (M C K Q: class) (.j: set): wff = $ A. j ((pNat j /\ paLT j K) -> blu_miss M C j Q) $;
+--| When the log was at `C`, `K` changes ago, the place `Q` had the words `X` and `Y`
+def blu_had (M C K Q X Y: class) (.i: set): wff =
+  $ (blu_none M C K Q /\ bla_words M Q X Y) \/ E. i (((pNat i /\ paLT i K) /\ blu_entry M C i Q X Y) /\ blu_none M C i Q) $;
+--| `N` has the first `K` changes of `M`
+def blu_kept (M N C K: class) (.i .p .x .y: set): wff =
+  $ A. i ((pNat i /\ paLT i K) -> A. p A. x A. y (blu_entry M C i p x y -> blu_entry N C i p x y)) $;
+--| A change of `P` that is logged, and the last one undone: at the mark each place has what it had
+theorem blu_hadMore (M N C K P U W Q X Y: class) (hK: $ xSet K $) (hP: $ xSet P $) (hU: $ xSet U $) (hW: $ xSet W $) (hQ: $ xSet Q $) (hX: $ xSet X $) (hY: $ xSet Y $):
+  $ (pNat K /\ blu_kept M N C K) /\ (blu_entry N C K P U W /\ (bla_words M P U W /\ (~ P = Q -> bla_words M Q X Y -> bla_words N Q X Y))) ->
+    blu_had M C K Q X Y -> blu_had N C (ms K) Q X Y $;
+theorem blu_hadLess (M N C K P U W Q X Y: class) (hQ: $ xSet Q $) (hX: $ xSet X $) (hY: $ xSet Y $):
+  $ (pNat K /\ blu_kept M N C K) /\ (blu_entry M C K P U W /\ (bla_words N P U W /\ (~ P = Q -> bla_words M Q X Y -> bla_words N Q X Y))) ->
+    blu_had M C (ms K) Q X Y -> blu_had N C K Q X Y $;
+theorem blu_hadNow (M C Q X Y: class): $ blu_had M C mz Q X Y <-> bla_words M Q X Y $;

@@ -1,0 +1,12 @@
+import "row.mm0";
+theorem blr_afterAddIs (P D X R W N Y Z: class): $ bl_holds P D X = sx_False -> bl_after (sx_regs P (sx_Cons (sx_slot D X) R)) W (sx_bAdd N Y Z) =
+  sx_regs (bl_put P W (sx_pReg D)) (list_append R (sx_Cons (sx_slot D W) sx_Nil)) $;
+--| The 14 octets that the row `add` stores for 2 registers `B` and `C` are the text of `bl_op`
+theorem blr_addText (V M O I H E L T P D X R N Y Z B C K: class): $ ((blo_to V M O I H E (bl_op (sx_regs P (sx_Cons (sx_slot D X) R)) (sx_bAdd N Y Z)) L T /\
+    (bl_holds P D X = sx_False /\ (bl_place P Y = sx_pReg B /\ bl_place P Z = sx_pReg C))) /\
+  ((abl_num D /\ (abl_num B /\ abl_num C)) /\ (sx_isNat N /\ ((pNat K /\ pAdd K (natv N) = u40) /\ paLT (natv N) u40)))) /\
+  ((blm_low M (pAdd O I) (Tb1 u1) (blo_rr (Tb1 (Tb1 (Tb0 (Tb1 u8)))) (abl_hi D) (abl_lo D) (abl_hi B) (abl_lo B)) /\
+     blm_low M (pAdd (pAdd O I) (Tb1 u1)) (Tb1 u1) (blo_rr (Tb1 u1) (abl_hi D) (abl_lo D) (abl_hi C) (abl_lo C))) /\
+   (blm_low M (pAdd (pAdd O I) (Tb0 (Tb1 u1))) u4 (blo_shift u4 (abl_hi D) (abl_lo D) K) /\
+     blm_low M (pAdd (pAdd O I) (Tb0 (Tb1 u2))) u4 (blo_shift (Tb1 u2) (abl_hi D) (abl_lo D) K))) ->
+  blo_to V M O (pAdd I (Tb0 (Tb1 (Tb1 u1)))) H E sx_Nil L T $;

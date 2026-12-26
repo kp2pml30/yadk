@@ -34,6 +34,14 @@ noticed 'v is a length' "(lowering row-new 1 (A) (begin) ((push-made 1 0)) $end)
 noticed 'too many words in front' "(lowering row-jump 1 (A) (begin) ((push-list op-jump 1 4 1 2 0 0 0 0)) $end)"
 noticed 'this is not counted' "(block sink-forget (A) (state! pos (+ (state pos) 100)) $end)"
 noticed 'the bound is for 1 loop' "(block sink-forget (A) (loop loads ((i 0)) (emit 0 8)) $end)"
+noticed '(define change-share-large 4096)' \
+	'(macro (new-object r b x y l from count) (items (num x r) (num y b) (any-of x 1) (push-long op-new count x y l run-no-memory count (field A arena numbers) from)))'
+
+# 2 million records and words, as many as a program may have, have to be less than 2^31 octets of ELF: at most 1000 each, of which a
+# comparison that waits takes up to 38
+"$lisp" -I elab -I . $src/parts.scm --rows $src/{arena,main}.myair "${sources[@]}" >"$dir/rows"
+most=$(tr -d '()' <"$dir/rows" | awk '$1 == 0 && NR > 1 { exit } { print $3; print $9 }' | sort -n | tail -1)
+((most + 38 <= 1000)) || fail "an item takes up to $most octets of ELF"
 
 # NAME FILE ...: the program of the files
 build() {
@@ -41,7 +49,7 @@ build() {
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/$1.yair" "$dir/$1"
 	chmod +x "$dir/$1"
 }
-build usage $src/{parts,arena}.myair $src/tests/usage.myair "${sources[@]}"
+build usage $src/{parts,arena,start,alone}.myair $src/tests/usage.myair "${sources[@]}"
 build shape $src/tests/shape.myair
 
 count=0

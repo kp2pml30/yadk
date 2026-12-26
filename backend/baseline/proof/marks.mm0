@@ -1,0 +1,6 @@
+import "forks.mm0";
+--| `assign` of the place of `T` when `J` changes are behind the mark `D`, from `W` by way of `M` to `O`: what a place had at `D` is what it had
+theorem blh_logged (A D J T N U V W M O X Y: class) (hJ: $ xSet J $) (hU: $ xSet U $) (hV: $ xSet V $) (hX: $ xSet X $) (hY: $ xSet Y $):
+  $ ((((blk_behind A D /\ pNat J) /\ blk_isName T) /\ (blm_same (bla_log A (blu_at D J)) W M /\ bla_change M (blu_at D J) (blk_name A T) U V)) /\
+      (blm_same (bla_place (blk_name A T)) M O /\ bla_words W (blk_name A T) U V)) /\ blk_isName N ->
+    blu_had W D J (blk_name A N) X Y -> blu_had O D (ms J) (blk_name A N) X Y $;
