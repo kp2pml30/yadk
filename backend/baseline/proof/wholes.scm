@@ -143,7 +143,7 @@
 							`(Lmpd
 								(mpbid (Lsyl ,(called "LiftC") (sylc xPairEq ,(next-is 0) ,(typed-is 0))) ,(machine (low 0) (rest-at 0) lo))
 								(Lsyl (blr_liftNames hM hY sxd_natvSet hXt sxd_natvSet ,types-set)
-									(iand ,(row-at 0 'anl) (a1d (mpbird (Lsyl blz_roomC ,(inc 0)) (Lsyl blz_room ,(low 0))))))))))
+									(iand ,(row-at 0 'anl) (iand (a1d (mpbird (Lsyl blz_roomC ,(inc 0)) (Lsyl blz_room ,(low 0)))) (La1i blr_lowsTyped))))))))
 					(F (let ((text (str given " -> " means)))
 						(add-theorem F (called "Means") `((,@(classes-of text) class) ,@(sets-of text)) text
 							`(exp (Lsyl (blz_doesLift hY ,then-set(xSetP ,op-set ,top-set) hIs ,(caddr joined))
@@ -236,7 +236,7 @@
 					(F (let ((text (str given " -> " ranked)))
 						(add-theorem F (called "Lift") `((,@(classes-of text) class) (b set) ,@(sets-of text)) text
 							`(Lmpd (Lsyl (,machine hM hA hIs hXt sxd_natvSet ,@(map cdr (cddr (take fields 4))) hBc hFn hAn hDv hVv hB hC hO hG hZ) (iand (iand ,(low 0) ,(equal #false (rest-at 0))) ,(row-at 0 'anr)))
-								(Lsyl (blr_liftNames hM hY sxd_natvSet hXt sxd_natvSet hXt) (iand ,(row-at 0 'anl) (a1d (Lsyl blz_roomHere ,(low 0)))))))))
+								(Lsyl (blr_liftNames hM hY sxd_natvSet hXt sxd_natvSet hXt) (iand ,(row-at 0 'anl) (iand (a1d (Lsyl blz_roomHere ,(low 0))) (La1i Lid))))))))
 					(F (let ((text (str given " -> " means)))
 						(add-theorem F (called "Means") `((,@(classes-of text) class) ,@(sets-of text)) text
 							`(exp (Lsyl (blz_doesLift hY ,same-set(xSetP (xSetP ,(num (offset (str "blc_" op))) ,fields-set) ,top-set) hIs ,(caddr joined))
