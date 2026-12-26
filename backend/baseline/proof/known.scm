@@ -58,7 +58,6 @@
 		(def F blr_knownAt ((M A S L X Z class) (dummy r g v set)) wff
 			(str "E. r E. g E. v ((bla_words M (blr_knownName A X) " half #" v /\ ((pNat r /\ paLT r u10000) /\ (pNat g /\ ~ paLT L g))) /\ "
 				#"((g = S /\ Z = pr r v) \/ (~ g = S /\ Z = pr mz mz)))"))
-		(def F blr_single ((Y class) (dummy x z w set)) wff #"A. x A. z A. w (pr x z e. Y /\ pr x w e. Y -> z = w)")
 		(def F blr_isBlock ((L class)) wff #"pNat L /\ paLT L u10000000000")
 		(def F blr_counted ((M A S L class)) wff (str "(" (word "M" "scope" "S") #" /\ " (word "M" "last_block" "L") #") /\ ((pNat S /\ ~ paLT L S) /\ blr_isBlock L)"))
 		(def F blr_knows ((M A S L Y class) (dummy x z set)) wff #"A. x (blr_isKnown x -> E. z (blr_knownAt M A S L x z /\ pr x z e. Y))")

@@ -73,10 +73,11 @@
 			#"E. n (T = sx_bBv n /\ (blt_isWidth X /\ natv n = X \/ X = blc_any_type /\ natv n = u40)) \/ E. s (T = sx_bCodeOf s /\ X = mz)")
 		(def F blt_widthOf ((X W class)) wff
 			#"~ paLT u40 X /\ W = X \/ (X = blc_any_type /\ W = u40 \/ (paLT u40 X /\ ~ X = blc_any_type) /\ W = Tb1 u20)")
+		(def F blr_single ((Y class) (dummy x z w set)) wff #"A. x A. z A. w (pr x z e. Y /\ pr x w e. Y -> z = w)")
 		(def F blt_params ((T E X D class) (dummy b t c x w n set)) wff
 			(flat #"((sx_isList sxt_BTy T /\ natv (list_len T) = E) /\ A. b A. t A. c (T = list_append b (sx_Cons t c) ->
 			E. x E. w ((pr (natv (list_len b)) x e. X /\ (blt_kind t x /\ blt_widthOf x w)) /\ pr (ms (natv (list_len b))) w e. D))) /\
-			(pr mz mz e. D /\ A. n ((pNat n /\ paLT E n) -> pr n mz e. D))"))
+			(pr mz mz e. D /\ (A. n ((pNat n /\ paLT E n) -> pr n mz e. D) /\ blr_single D))"))
 
 		# --The bodies and the blocks
 		(def F blt_text ((V Ls X I J class)) wff #"((pNat I /\ pNat J) /\ sx_isList abs_ins X) /\ abl_text V J (ab_puts X Ls sx_Nil) I mz")

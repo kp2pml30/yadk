@@ -134,7 +134,7 @@
 					(text `(Lmpd ,(g (snd coming-p)) (Lsyl blt_patchText (iand ,patch ,(g `(iand (iand ,nI ,nI4) (Lsyl ordIrrefl ,nI4)))))))
 					(to `(iand (iand ,has ,(g `(iand ,(cp 'nat-o) ,nI4))) (iand ,(g `(iand ,(fst coming-p) ,(pth (cp 'to) 'anr 'anl 'anr))) ,text)))
 					(state `(Lsyl (blr_coreStored hA hB hC hO hG) (iand ,(g cq) (iand ,(g `(iand ,same-m (Lsyl blr_waitLess (iand ,core-p ,name)))) (iand ,(g pos) ,to)))))
-					(put `(iand (iand (iand (iand ,patch ,(g `(Lsyl blt_earlyOf ,here))) ,(g `(iand (iand ,(fst nP) (iand ,(snd near) ,before)) (La1i hE)))) ,(g others)) ,(g `(iand ,load ,load-m))))
+					(put `(iand (iand (iand (iand (iand ,patch ,(g `(Lsyl blt_earlyOf ,here))) ,(g `(iand (iand ,(fst nP) (iand ,(snd near) ,before)) (La1i hE)))) ,(g others)) ,(g `(iand ,load ,load-m))) ,(g (fst near))))
 					(rest `(iand (iand (iand (Lsyl (blt_owedPut hBl hF) (iand (iand (iand ,(g owed) ,patch) ,(g (snd here))) ,(g means))) ,(g `(Lsyl (!! blr_holesPut h p u) (iand ,(pth rest-p 'anl 'anl 'anr) ,nI))))
 							,(g (pth rest-p 'anl 'anr)))
 						(iand ,(g size-p) (Lmpd ,(g (pth rest-p 'anr 'anr)) (Lmpd ,put ,(g `(Lsyl (!! blr_tablePut p q f hBl hF) (iand ,nI ,(fst nP))))))))))
