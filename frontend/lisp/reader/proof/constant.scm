@@ -164,7 +164,7 @@
 		(define F
 			(add-theorem F 'lrcConstBeyond (append (list classes '(b set) '(bound m set)) hyps) (str here #" /\ " beyond " -> " (ok beyond-steps))
 				(named `(Lsyl (lrw_beyond_in hM) (iand ,walk-ready (iand ,(refusing 40) ,(needs (items-of beyond-way) (append (all-over common) `((,count-fact . anr))))))))))
-		(theorem F lrcEndBits ((U class)) "pNat U /\\ ~ paLT u800000000000 (pAdd U mz) -> pNat (pAdd U u40) /\\ paLT (pAdd U u40) u10000000000000000" (proof (by lia)))
+		(theorem F lrcEndBits ((U class)) "pNat U /\\ ~ paLT u800000000000 (pAdd U mz) -> pNat (pAdd U u40) /\\ paLT (pAdd U u40) u10000000000000000" (proof (by lia :cert (#false ((0 1))))))
 		(theorem F lrcCursorArea ((P L R M A Q K Y T G S X J C W U I B H V N class) (b set)) (str here " -> blm_area M U mz")
 			`(Lsyl lrc_areaOf (iand ,ready (iand (iand ,nat-u ,(n 0)) (iand (Lsyl lrcUpZero (iand (iand ,(fst sized) ,nat-u) ,(fst before)))
 				(mpbid (noteqd ,(congr 'congr_paLT same `(Lsyl blm_zero ,nat-u))) ,u-to))))))
@@ -176,5 +176,27 @@
 						,(needs (items-of room-way)
 							(append (all-over common)
 								`(((word T) . ,bits) ((base D 0) . ,(over 'lrcCursorArea)) ((fact (add (at D 0) 64)) . (iand ,same ,bits))
-									((fact (add T 0)) . (iand ,(sym `(Lsyl blm_zero ,(over (fst end-bits)))) ,bits)) (,count-fact . (Lsyl anl anr)) ((fact (ltu E T)) . (Lsyl dne (Lsyl anr anr))))))))))))
+									((fact (add T 0)) . (iand (opsSym (Lsyl blm_zero ,(over (fst end-bits)))) ,bits)) (,count-fact . (Lsyl anl anr)) ((fact (ltu E T)) . (Lsyl dne (Lsyl anr anr)))))))))))))
+
+		# -- All of them
+		(define most-steps 128)
+		(define F
+			(lifted F 'lrcCallSet '() '() `((a A ,(on 'anl)) (i I ,(on 'anr 'anl 'anl)) (b B ,(on 'anr 'anl 'anr)) (h H ,(on 'anr 'anr 'anl)) (v V ,(on 'anr 'anr 'anr)))
+				(λ (a i b h v) (str "pNat " a #" /\ ((pNat " i #" /\ pNat " b #") /\ (pNat " h #" /\ pNat " v ")) -> xSet (sxd_from1 (cgr_w " a " (cgr_w " i " (cgr_w mz (cgr_w " b " (cgr_w " h " (cgr_w " v " mz)))))))"))
+				(let ((type64 (pS (num 0) (num 64))))
+					`(La1i (ax_mp ,(foldr (λ (x r) `(ax_mp ,r (ax_mp (xSetP ,type64 ,x) sxd_consSet))) (num 0) (list V V (num 0) V V V)) sxd_from1Set)))))
+		(define (word-nat . steps) `(Lsyl anl (Lsyl anr ,(apply word-of steps))))
+		(theorem F lrcConstArgs ((P L R M A Q K Y T G S X J C W U I B H V N class) (b set)) (str here " -> xSet " call)
+			`(Lsyl lrcCallSet (iand ,(fst sized) (iand (iand ,(word-nat 'anl 'anl) ,(word-nat 'anl 'anr)) (iand ,(word-nat 'anr 'anl) ,(word-nat 'anr 'anr))))))
+		# the way of LEMMA in STEPS, from what it is given, and from HERE for the rest
+		(define (upto steps lemma here given)
+			`(Lmpd (Lsyl (!! ,lemma m hM hA hX) ,given)
+				(Lsyl (blr_upto hM) (Lsyl (iand lrcConstArgs (Lsyl lrcMoreSteps (iand (La1i (iani (iani ,(bkM-nat steps) ,(bkM-nat most-steps)) ,(le steps most-steps))) ,nat-n))) ,here))))
+		(define both '(iand anll (iand anlr anr)))
+		(define F
+			(add-theorem F 'lrcConstCases (append (list classes '(b set)) hyps) (str here " -> " (ok most-steps))
+				(named `(Lmpd (La1i em) (eord (exp ,(upto beyond-steps 'lrcConstBeyond 'anl 'Lid)) (exp (Lmpd (La1i em) (eord (exp ,(upto const-steps 'lrcConstFits 'anll both)) (exp ,(upto room-steps 'lrcConstNoRoom 'anll both))))))))))
+		# the cursor of the constants is where it is
+		(theorem F pub lrc_constant ((P L R M A Q K Y T G S X J C W I B H V N class) (b set) (hM "xSet M") (hA "xSet A") (hX "xSet X")) (str given #" /\ " behind " -> " (ok most-steps))
+			(named `(Lmpd ,(on 'anl 'anl 'anr 'anl 'anr 'anr) (!! opsElim u (exp (Lsyl (lrcConstCases hM hA hX) (iand anl (Lsyl ,(on 'anl 'anl 'anl) anr))))))))
 ))
