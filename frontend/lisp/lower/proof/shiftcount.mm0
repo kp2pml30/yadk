@@ -1,0 +1,9 @@
+import "shiftword.mm0";
+import "same.mm0";
+--| The block `shift-count`: the integer `y` of the object `c` shifted by the integer `l` of the object `f`, whose words are `Q` and `D`
+theorem lz_shiftCount (U I T P Y C L H M W S E K Z Q D: class) (z c f y l: set) (hS: $ xSet S $) (hE: $ xSet E $) (hK: $ xSet K $) (hZ: $ xSet Z $)
+  (hQ: $ xSet Q $) (hD: $ xSet D $):
+  $ (((lz_ready U I T P Y C L W /\ lz_asks W S E (lz_sums z y l)) /\ (lz_world U Y C L H M Z /\ lz_cont Y C H K E)) /\ (z = lp_shl \/ z = lp_shr)) /\
+      (((lz_rep Y C H c y /\ lz_word H c Q) /\ lp_isInt y) /\ ((lz_rep Y C H f l /\ lz_word H f D) /\ lp_isInt l)) ->
+    lz_goes U I T P Y C L H M (sxd_from1 (sxd_cons (pr (yb_bv u40) z) (sxd_cons (pr yo_any c) (sxd_cons (pr yo_any f) (sxd_cons (pr (yb_bv u40) Q)
+      (sxd_cons (pr (yb_bv u40) D) (sxd_cons (pr yo_any K) (sxd_cons (pr yo_any Z) mz)))))))) lzb_116 S $;
