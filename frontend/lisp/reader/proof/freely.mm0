@@ -1,0 +1,12 @@
+import "again.mm0";
+--| From `M` to `N` only the octets `X` change, all of them free in front of the output's end `O`. Records are written in such a change, but in no mild one
+def lrl_freely (X M N A Q O: class): wff = $ (blm_same X M N /\ blm_less X (lrc_free A Q O)) /\
+  blm_far X (blm_and (blm_span (pAdd A blf_reader_symbols) (pAdd A blf_reader_symbol_count)) (blm_span (pAdd A blf_reader_undone_end) (pAdd A blf_reader_todo))) $;
+theorem lrl_hereFreely (X P L M N A Q O Y K: class) (hA: $ xSet A $):
+  $ ((lrc_ready P L M A Q K /\ lrc_ends M A Q O) /\ lrl_symbols M A Q Y) /\ lrl_freely X M N A Q O ->
+    (lrc_ready P L N A Q K /\ lrc_ends N A Q O) /\ lrl_symbols N A Q Y $;
+theorem lrl_constsFreely (X P L M N A Q O Y T G K: class) (r j: set) (hA: $ xSet A $):
+  $ ((lrc_ready P L M A Q K /\ lrc_ends M A Q O) /\ lrl_freely X M N A Q O) /\ lrc_consts M A Q Y T G r j -> lrc_consts N A Q Y T G r j $;
+theorem lrl_baseFreely (X P L M N A Q O Y T F G K: class) (hA: $ xSet A $):
+  $ lrl_base P L M A Q O Y T F G K /\ (lrl_freely X M N A Q O /\ blm_far X (blm_span (pAdd A blf_reader_count) (pAdd A blf_reader_made))) ->
+    lrl_base P L N A Q O Y T F G K $;
