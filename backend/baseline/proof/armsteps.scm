@@ -13,7 +13,7 @@
 		(only (backend baseline proof common) field offset)
 		(only (backend baseline proof relate) writes)
 		(only (backend baseline proof rewound) armed)
-		(only (backend baseline proof armways) arm-plain)
+		(only (backend baseline proof armways) arm-fused)
 		(backend baseline proof regions)
 		(prefix (only (backend baseline proof armways) F) backend/baseline/proof/armways:)
 		(prefix (only (backend baseline proof filled) F) backend/baseline/proof/filled:)
@@ -31,8 +31,8 @@
 		(define arm-row (+ (field "rows") (* 8 (offset "blc_op-arm"))))
 		(define in-order "bls_order A B C O S")
 
-		# --Where `sink-arm` and `restore` write: 5 spans of the struct, and the hole
-		(define spans (map cdr (filter (λ (s) (eq? (car s) 'A)) (cdr (list-ref arm-plain 5)))))
+		# --Where `sink-arm` and `restore` write: 5 spans of the struct, the frames where a comparison was fused, and the hole
+		(define spans (map cdr (filter (λ (s) (eq? (car s) 'A)) (cdr (list-ref arm-fused 5)))))
 		(define hole "(blm_span (pAdd (pAdd O E) mz) (pAdd (pAdd O E) u8))")
 		(def F blr_wrote ((A O E class)) class
 			(foldr (λ (s r) (str "(blm_and " (region-text (list s)) " " r ")")) hole spans))
@@ -102,6 +102,6 @@
 		(theorem F blr_fourLess ((A B C D class))
 			#"(((pNat A /\ pNat B) /\ (pNat C /\ pNat D)) /\ ((paLT A u100 /\ paLT B u100) /\ (paLT C u100 /\ paLT D u100))) -> pNat (blo_four A B C D) /\ paLT (blo_four A B C D) u100000000"
 			(proof (by lia :cert (#false ((0 1) (1 256) (2 65536) (3 16777216))))))
-		(theorem F blr_seenAs ((M E R P Q T X U class)) #"((bls_sees M E P Q /\ mem_raw_loadRel E Q u8 X) /\ mem_raw_loadRel R T u8 X) -> bls_sees M R P T"
+		(theorem F blr_seenAs ((M E R P Q T X class)) #"((bls_sees M E P Q /\ mem_raw_loadRel E Q u8 X) /\ mem_raw_loadRel R T u8 X) -> bls_sees M R P T"
 			(named `(!! iald x (syld (Lsyl (!! eal x) ,(on 'anl 'anl)) (exp (mpbid ,(congr 'congr_mem_raw_loadRel '(La1i mEqId) '(La1i mEqId) '(La1i mEqId) `(sylc abp_mvLdU ,(on 'anl 'anl 'anr) anr)) ,(on 'anl 'anr)))))))
 ))
