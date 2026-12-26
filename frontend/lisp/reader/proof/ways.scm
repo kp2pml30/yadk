@@ -89,10 +89,10 @@
 					(λ (g k f v) `(3 (y 1 . d) ,g ,k ,f . ,v)) (name-trees '(1 . d)) 'lraName '(e3 j3) name-body (λ (p) `(Lsyl ,(at-trees 'lraFmOf name-set 'd 'e3) ,p)))))
 		(define (cat . l) (string->symbol (foldr string-append "" l)))
 		(define (add-ways F row)
-			(lets ((at (λ (i) (list-ref row i))) (name (at 0)) (binders (list '(P B class) (append (at 1) '(a g k f i o n s x j z set))))
+			(lets ((at (λ (i) (list-ref row i))) (name (at 0)) (binders (λ (own) (list '(P B class) (append (at 1) (append '(a g k f i o n s) (append own '(set)))))))
 					(with (at 3)) (item (at 5)) (tree (at 6)) (trees (at 7)) (inverse (at 8)) (names (at 9)) (body (at 10)) (is (at 11)))
 				(add-theorem
-					(add-theorem F (cat "lraWay" name) binders
+					(add-theorem F (cat "lraWay" name) (binders '(x j))
 						(str "((" (at 2) ") /\\ lra_op n s a g x i j) /\\ lraSays P B (lraAt (pr (" (item "g" "k" "(ms f)" "f") ") j) (lra_let f x o) n s) -> " (task (at 4)))
 						(open `(Lsyl ,(apply at-trees (cons inverse (append (trees 'g 'k f1 'f) (list 'j in-let 'n 's)))) anr)
 							(list (append names '(p3))
@@ -100,7 +100,7 @@
 									(list '(e2)
 										`(Lsyl ,(cat "lraDo" name) (iand (iand ,(with (downs 2 (fst 'anl)) (fst 'anr)) (iand ,(down (is text)) ,(down does)))
 											(iand (Lsyl ,(at-trees 'lraPlugLet 'f 'x 'o (body 'g f1 'f) 'p3) ,(down plug)) ,behind))))))))
-					(cat "lraWay" name "Frame") binders
+					(cat "lraWay" name "Frame") (binders '(z))
 					(str "(" (at 2) ") /\\ lraSays P B (lraAt (pr (lra_do (lra_ex a) g f (ms f)) (pr (lra_rest z " rest-types " (" (item "u1" "u2" "(Tb1 u1)" "mz")
 						")) i)) (lra_frame o f z (lra_two2 g k)) n s) -> " (task (at 4)))
 					(open `(Lsyl ,(at-trees 'lraDo '(0 . a) 'g 'f f1 `((4 z ,types . ,(tree 1 2 3 0)) . i) `(1 (f 15 4 z . ,two) . o) 'n 's) anr)
