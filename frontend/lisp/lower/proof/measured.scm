@@ -165,9 +165,9 @@
 		(define (shorter g i) (str "(" (is g 7 "M") #" /\ (pNat M /\ (~ paLT N M /\ ~ paLT M " i ")))"))
 		(theorem F lmcMeet ((I N M class)) #"(pNat I /\ pAdd I mz = N) /\ (pNat M /\ (~ paLT N M /\ ~ paLT M I)) -> I = M"
 			`(Lsyl sklTri (iand (iand ,(pth 'anl 'anl) ,(pth 'anr 'anl)) (iand ,(pth 'anr 'anr 'anr) (mpbird (noteqd (Lsyl word_ltCongL (Lsyl lmcLast anl))) ,(pth 'anr 'anr 'anl))))))
-		(theorem F lmcNotOver ((I M class)) #"(pNat I /\ pNat M) /\ paLT M (ms I) -> ~ paLT I M" (proof (by lia :cert ((0 1)))))
+		(theorem F lmcUpTo ((I M class)) #"(pNat I /\ pNat M) /\ paLT M (ms I) -> ~ paLT I M" (proof (by lia :cert ((0 1)))))
 		(theorem F lmcWithin ((I M class)) #"(pNat I /\ pNat M) /\ (~ paLT M I /\ ~ I = M) -> ~ paLT M (ms I)"
-			`(mtd ,(snd 'anr) (exp (Lsyl sklTri (iand ,(fst 'anl) (iand ,(fst (snd 'anl)) (Lsyl lmcNotOver (iand ,(fst 'anl) anr))))))))
+			`(mtd ,(snd 'anr) (exp (Lsyl sklTri (iand ,(fst 'anl) (iand ,(fst (snd 'anl)) (Lsyl lmcUpTo (iand ,(fst 'anl) anr))))))))
 		(define add-text (loop-text 87 "(pAdd N N)" 72 5 shorter))
 		# to `add-rest` with as many rounds
 		(define (to-rest ps rounds)
@@ -216,7 +216,7 @@
 		(theorem F lmcOctets1 ((N class)) (str #"pNat N /\ paLT N u80000000 -> pNat (" octets #") /\ paLT (" octets ") word_mod64") (proof (by lia :cert (#false ((0 8))))))
 		(theorem F lmcOctets ((N Y class)) (str #"(pNat N /\ paLT N u80000000) /\ Y = " octets #" -> pNat Y /\ paLT Y word_mod64")
 			`(iand (mpbird (Lsyl bNatCong anr) (Lsyl ,(fst 'lmcOctets1) anl)) (mpbird (Lsyl word_ltCongL anr) (Lsyl ,(snd 'lmcOctets1) anl))))
-		(theorem F lmcRoom ((N Y W class)) (str #"((pNat N /\ pNat Y) /\ Y = " octets #") /\ (pNat W /\ ~ paLT W " (room "N") #") -> (pNat Y /\ pNat u8) /\ ~ paLT W (pAdd Y u8)") (proof (by lia :cert (#false ((0 1) (1 1))))))
+		(theorem F lmcSumRoom ((N Y W class)) (str #"((pNat N /\ pNat Y) /\ Y = " octets #") /\ (pNat W /\ ~ paLT W " (room "N") #") -> (pNat Y /\ pNat u8) /\ ~ paLT W (pAdd Y u8)") (proof (by lia :cert (#false ((0 1) (1 1))))))
 		(theorem F lmcEight () #"pNat u8 /\ ~ paLT u8 u8" `(iani ,(bkM-nat 8) (ordIrrefl ,(bkM-nat 8))))
 		(define ordered (str "(" (sum-given "N") #" /\ " digits #") /\ " (sizes "G" 2 5)))
 		(define sum-names (append all-names '(o8)))
@@ -228,7 +228,7 @@
 							(list 15 (known-let (shl next2 (octets fst) (octets snd) (λ (d) `(opsSym ,(is-y d)))) (value (octets fst) '() #f))))
 						(λ (st k j)
 							(let ((xs (list-ref k 4)) (d (depth st)))
-								(new-object st k j 'xSetS `(Lsyl lmcRoom (iand (iand (iand ,(n d) ,((octets fst) d)) ,(is-y d)) ,((of 'anl 'anl 'anr) d)))
+								(new-object st k j 'xSetS `(Lsyl lmcSumRoom (iand (iand (iand ,(n d) ,((octets fst) d)) ,(is-y d)) ,((of 'anl 'anl 'anr) d)))
 									(λ (j) (go-on (all d) `(La1i ,(bkM-nat 8)) 80 (same-cost (all d) j 80)
 										`(Lsyl lmcAddedFrom (iand (iand (iand ,(rt d) (La1i lmcEight)) ,((of 'anl 'anr) d)) (iand ,((of 'anr 'anl) d) (iand ,(argument st xs 2) ,(argument st xs 4)))))))))))
 					(body-of 85) 96))))
