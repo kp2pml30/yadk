@@ -66,7 +66,7 @@
 			(named (let* ((at `(Lsyl lrwPlaceNat ,nats)) (whole `(iand ,p-nat (Lsyl lrwPlaceNat (iand ,p-nat (Lsyl pSuccNat ,k-nat))))))
 				`(iand
 					(Lsyl blm_sameThen (iand
-						(Lmpd (Lsyl anl ,old) (Lsyl (blk_sameMore hP blm_addSet) (iand (iand ,whole (iand ,p-nat ,at)) (Lsyl lrwRest ,nats))))
+						(Lmpd (Lsyl anl ,old) (Lsyl (blk_sameMore hP blm_addSet) (iand (iand ,whole (iand ,p-nat ,at)) (Lsyl lrwUnder ,nats))))
 						(Lmpd ,change (Lsyl (blk_sameMore hP blm_addSet) (iand (iand ,whole (iand (sylc pAddNat ,at ,(n 0)) (sylc pAddNat ,at ,(n 8)))) (Lsyl lrwFrom ,nats))))))
 					(!! iald i (exp (Lmpd (sylc word_compare anrl ,(g k-nat)) (eord
 						(exp (Lmpd (sylc obl_leNe (iand (Lsyl anrl anl) ,(g (g k-nat))) anr) (eord
