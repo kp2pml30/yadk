@@ -1,0 +1,6 @@
+import "octetstate.mm0";
+--| `octets-slot` for the `F` octets `Z` from `X` on, from the text for `H` 0, else from the nodes of a list
+theorem lrc_octetsSlot (P L R M A Q K Y T C F W Z H X V N: class) (g s j b: set) (hM: $ xSet M $) (hA: $ xSet A $) (hZ: $ xSet Z $) (hF: $ xSet F $):
+  $ (((lrc_ready P L M A Q K /\ pNat N) /\ (lrc_has M A Q Y T g s j /\ lrc_count M A C j)) /\ (((bytes_seq Z F /\ (pNat F /\ paLT F u20000000)) /\ lrc_source M (lrc_gets A Q) F H W Z) /\
+    ((pr mz X e. W /\ (yb_bits u40 X /\ yb_bits u40 H)) /\ lrc_field M A blf_reader_octets_frame V))) /\ (lrc_gives P L R M A Q Y T g s C (lp_bytes Z) V N b /\ lrc_fails P L R M A Q N b) ->
+    blp_ok P L R bln_octets_slot M (sxd_from1 (cgr_w A (cgr_w F (cgr_w X (cgr_w H mz))))) b (pAdd (pMul u200 (ms F)) N) $;
