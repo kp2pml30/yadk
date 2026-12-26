@@ -1,0 +1,117 @@
+# The bodies to end from a cursor of the input on: what a record in front of it changes, by its op, and what the ops of rank 1 are
+(define-library (backend baseline proof aheads)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (model amd64 mem sem) bkM-nat bkM-add)
+		(only (frontend sx text terms) el-ex leaf)
+		(only (frontend sx baseline proof blocks) number-text)
+		(backend object proof tac)
+		(only (backend object proof simtac) congr)
+		(only (backend baseline proof walk) add-theorem)
+		(only (backend baseline proof terms) str)
+		(only (backend baseline proof ontop) ready-by)
+		(only (backend baseline proof weights) ends begins)
+		(prefix (only (backend baseline proof placed) F) backend/baseline/proof/placed:)
+		(prefix (only (backend baseline proof ontop) F) backend/baseline/proof/ontop:))
+	(export F on S same kind-by raised record-set lefts)
+	(begin
+		(define F (unit "backend/baseline/proof/aheads"))
+		(import-unit F backend/baseline/proof/placed:F)
+		(import-unit F backend/baseline/proof/ontop:F)
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define (sym . ts) (string->symbol (apply str ts)))
+		(define S 'xSetS)
+		(define same '(La1i mEqId))
+		(define (behind-all names p) (fold (λ (p x) `(Lsyl (!! eal ,x) ,p)) p names))
+		(define (opened names p body) `(sylc ,(el-ex names (leaf body)) ,p Lid))
+		(define (lefts ps) (fold (λ (l r) `(eori ,l ,r)) (car ps) (cdr ps)))
+
+		# --Behind a record is the next one: `Fs` has the pairs of a place and the items from there on
+		(define (follow-row f e v)
+			(let ((next (str "(pAdd (pAdd p u40) (pMul u8 " e "))")))
+				(str "((blv_record O (blv_at p t) " f " " e " " v #" /\ (pNat p /\ pr p s e. Fs)) -> E. x E. r (s = pr (blt_with " f " " e #" x) r /\ (pr " next #" r e. Fs /\ pNat " next ")))")))
+		(def F pub blt_follows ((O Fs class) (dummy p t f e v s x r set)) wff (str "A. p A. t A. f A. e A. v A. s " (follow-row "f" "e" "v")))
+		(theorem F blt_followsC ((O Fs F E V G K W class) (p t s set) (bound x r set)) (str #"(F = G /\ E = K) /\ V = W -> (" (follow-row "F" "E" "V") " <-> " (follow-row "G" "K" "W") ")") (proof (by congr)))
+		(theorem F blt_followsAt ((O Fs F E V class) (bound x r set) (bound p t s set) (hF "xSet F") (hE "xSet E") (hV "xSet V"))
+			(str "blt_follows O Fs -> " (follow-row "F" "E" "V"))
+			(named `(!! opsUse f (La1i hF) (!! opsUse e (La1i hE) (!! opsUse v (La1i hV) (mpbid (Lsyl (!! blt_followsC x r) (iand (iand ,(at 3 1) ,(at 3 2)) ,(at 3 3)))
+				,(behind-all '(p t f e v s) (up 3))))))))
+
+		# --From the cursor U on the items are a list with N bodies to end
+		(define (there u p t s) (str "(" u " = blv_at " p " " t " /\\ (pNat " p " /\\ pr " p " " s " e. Fs))"))
+		(def F pub blt_ahead ((Fs U N class) (dummy p t s set)) wff (str "A. p A. t A. s (" (there "U" "p" "t" "s") " -> blt_ready s N)"))
+		(theorem F blt_aheadTellC ((Fs U N P T R A B C class)) (str #"P = A /\ (T = B /\ R = C) -> ((" (there "U" "P" "T" "R") " -> blt_ready R N) <-> (" (there "U" "A" "B" "C") " -> blt_ready C N))") (proof (by congr)))
+		(theorem F blt_aheadAt ((Fs U N P T R class) (hP "xSet P") (hT "xSet T") (hR "xSet R")) (str "blt_ahead Fs U N /\\ " (there "U" "P" "T" "R") " -> blt_ready R N")
+			(named `(Lmpd anr (!! opsUse p (La1i hP) (!! opsUse t (La1i hT) (!! opsUse s (La1i hR) (mpbid (Lsyl blt_aheadTellC (iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3))))
+				,(behind-all '(p t s) (fst (up 3))))))))))
+		(theorem F blt_aheadN ((Fs U N M class)) "N = M -> (blt_ahead Fs U N <-> blt_ahead Fs U M)" (proof (by congr)))
+
+		# --The item F makes lists with M bodies to end of those with N
+		(def F pub blt_lifts ((F N M class) (dummy e x r set)) wff "A. e A. x A. r (blt_ready r N -> blt_ready (pr (blt_with F e x) r) M)")
+		(theorem F blt_liftsC ((F N M E K class) (x r set)) "E = K -> ((blt_ready r N -> blt_ready (pr (blt_with F E x) r) M) <-> (blt_ready r N -> blt_ready (pr (blt_with F K x) r) M))" (proof (by congr)))
+		(theorem F blt_liftsAt ((F N M E class) (bound x r set) (hE "xSet E")) "blt_lifts F N M -> blt_ready r N -> blt_ready (pr (blt_with F E x) r) M"
+			(named `(!! opsUse e (La1i hE) (mpbid (Lsyl blt_liftsC anr) ,(behind-all '(e x r) 'anl)))))
+		(theorem F blt_liftsN ((F N M K L class)) #"N = K /\ M = L -> (blt_lifts F N M <-> blt_lifts F K L)" (proof (by congr)))
+		(theorem F blt_listC ((R T N class)) "R = T -> (blt_ready R N <-> blt_ready T N)" (proof (by congr)))
+		(theorem F blt_aheadStep ((O Fs U V F E N M class) (bound p t s x r set) (hF "xSet F") (hE "xSet E") (hV "xSet V"))
+			#"(blt_follows O Fs /\ blv_record O U F E V) /\ (blt_ahead Fs V N /\ blt_lifts F N M) -> blt_ahead Fs U M"
+			(let* ((rec (λ (steps) `(mpbid (Lsyl ble_atC ,(apply on (append steps '(anr anl)))) ,(apply on (append steps '(anl anl anr)))))) (deep '(anl)))
+				(named `(!! iald p (!! iald t (!! iald s (exp ,(opened '(x r)
+					`(Lmpd (iand ,(rec '()) ,(on 'anr 'anr)) (Lsyl (!! blt_followsAt x r p t s hF hE hV) ,(on 'anl 'anl 'anl)))
+					`(mpbird (Lsyl blt_listC ,(on 'anr 'anl)) (Lmpd
+						(Lsyl (blt_aheadAt blm_addSet blm_addSet xSetS) (iand ,(on 'anl 'anl 'anr 'anl) (iand (Lsyl ble_nextAt ,(rec deep)) (iand ,(on 'anr 'anr 'anr) ,(on 'anr 'anr 'anl)))))
+						(Lsyl (!! blt_liftsAt x r hE) ,(on 'anl 'anl 'anr 'anr))))))))))))
+
+		# --The 4 kinds of items, whatever is to end behind them
+		(def F pub blt_plain ((F class) (dummy n set)) wff "A. n (pNat n -> blt_lifts F n n)")
+		(def F pub blt_endsOne ((F class) (dummy n set)) wff "A. n (pNat n -> blt_lifts F n (ms n))")
+		(def F pub blt_beginsOne ((F class) (dummy n set)) wff "A. n (pNat n -> blt_lifts F (ms n) n)")
+		(def F pub blt_opensOne ((F class)) wff "blt_lifts F (ms mz) mz")
+		(theorem F blt_beginsC ((F n N class)) "n = N -> ((pNat n -> blt_lifts F (ms n) n) <-> (pNat N -> blt_lifts F (ms N) N))" (proof (by congr)))
+		(theorem F blt_beginsAt ((F N class) (hN "xSet N")) #"blt_beginsOne F /\ pNat N -> blt_lifts F (ms N) N"
+			(named `(Lmpd anr (!! opsUse n (La1i hN) (mpbid (Lsyl blt_beginsC anr) (Lsyl (!! eal n) ,(on 'anl 'anl)))))))
+		(theorem F blt_liftedC ((F G E X R N class)) "F = G -> (blt_ready (pr (blt_with F E X) R) N <-> blt_ready (pr (blt_with G E X) R) N)" (proof (by congr)))
+		(define recorded (filter (λ (k) (not (memv k '(80 81 82)))) (iota 37 1 101)))
+		(define (kind-of k) (cond ((memv k ends) "endsOne") ((memv k '(37 83 84 85)) "opensOne") ((memv k begins) "beginsOne") (else "plain")))
+		(define (kind-by k) (sym "blt_" (kind-of k) (number->string k)))
+		(define (add-kind F k)
+			(let* ((kind (kind-of k)) (all (λ (d ready) `(!! iald e (!! iald x (!! iald r (exp (mpbird (Lsyl blt_liftedC ,(up d)) (Lsyl ,ready anr)))))))) (n-nat (on 'anl 'anr)))
+				(add-theorem F (kind-by k) '((F R class)) (str "F = pr " (number-text k) " R -> blt_" kind " F")
+					(named (cond
+						((equal? kind "opensOne") (all 1 `(,(ready-by k) xSetS)))
+						((equal? kind "beginsOne") `(!! iald n (exp (!! iald e (!! iald x (!! iald r (exp (mpbird (Lsyl blt_liftedC ,(up 2)) (Lsyl (,(ready-by k) xSetS xSetS) (iand anr ,n-nat))))))))))
+						(else `(!! iald n (exp ,(all 2 `(,(ready-by k) xSetS xSetS))))))))))
+		(define F (fold add-kind F recorded))
+		# an op of rank 0 in rank 1: from P, that F has it
+		(define (raised k p) `(Lsyl ,(kind-by (+ k 37)) (mEqTrd ,p (La1i (ax_mp ,(bkM-add 37 k) xEq1)))))
+		(define record-set '(blt_leadSet blm_addSet))
+
+		# --The ops of rank 1 that end nothing are plain. A tree has at each leaf the op and the way to what the record is
+		(define (plain-by tree)
+			(case (car tree)
+				((op) (raised (cadr tree) (apply on (cddr tree))))
+				((own) `(Lsyl ,(kind-by (cadr tree)) ,(apply on (cddr tree))))
+				((ex) (el-ex (cadr tree) (plain-by (caddr tree))))
+				((and) `(Lsyl ,(plain-by (cadr tree)) anr))
+				((or) (lefts (map plain-by (cdr tree))))
+				((never) `(sylc absurd (La1i ,(ne 37 0)) anl))))
+		(define (each . ks) (cons 'or (map (λ (k) `(op ,k anr anl)) ks)))
+		(theorem F blt_opPlain ((O P G X F R T class)) "blv_op P blv_up G X F R T -> blt_plain R"
+			(named (plain-by `(or
+				(ex (n k) (op 1 anr anl))
+				(ex (b s k) (op 2 anr anr anl))
+				(ex (a b n) (and ,(each 3 4 23 5 6 24 25)))
+				(ex (a b n) (and ,(each 26 27 28 29 30 31 33 35 36)))
+				(ex (a k n) (op 32 anr anl))
+				(ex (a) (op 34 anr anl))
+				(ex (a m n) (and ,(each 7 8 9 10)))
+				(ex (a) (and (or (ex (k) (op 13 anr anl)) (op 18 anr anl) (ex (b c) (and ,(each 16 17))))))
+				(never)
+				(and (or (ex (a) (op 11 anr anr anl)) (own 74 anr anl)
+					(ex (a) (and (or (ex (s) (op 12 anr anl)) (ex (b) (op 5 anr anr anl)) (ex (b) (and (or (own 75 anr anl) (ex (k) (own 77 anr anl))))))))))))))
+		(theorem F blt_doPlain ((G F R class)) "blv_do blv_up G F R -> blt_plain R"
+			(named (plain-by '(or
+				(ex (a) (and (or (ex (b k) (op 14 anr anr)) (ex (b) (op 15 anr anr)))))
+				(and (ex (a b c) (and (or (own 76 anr anr) (ex (k) (own 78 anr anr))))))))))
+	))
