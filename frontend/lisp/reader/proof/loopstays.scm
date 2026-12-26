@@ -29,7 +29,7 @@
 		(define node-places '(("open" "root") ("node" "nodes-end") (nodes symbols)))
 		(define frames '(("add-frame" "const-frame") ("dot-frame" steps_at)))
 		(define writes (append token-places word-places node-places frames))
-		(define (end-text e) (if (symbol? e) (str "(lrc_" (symbol->string e) " A Q)") (str "(pAdd A blf_reader_" (mm0-name e) ")")))
+		(define (end-text e) (cond ((symbol? e) (str "(lrc_" (symbol->string e) " A Q)")) ((number? e) (str "(pAdd A " (number-text e) ")")) (else (str "(pAdd A blf_reader_" (mm0-name e) ")"))))
 		(define (places-text spans)
 			(foldr (λ (s r) (let ((t (str "(blm_span " (end-text (car s)) " " (end-text (cadr s)) ")"))) (if r (str "(blm_and " t " " r ")") t))) #false spans))
 		(def F lrt_tokenPlaces ((A Q class)) class (places-text token-places))
