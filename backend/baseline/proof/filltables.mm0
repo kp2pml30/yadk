@@ -1,0 +1,19 @@
+import "fixed.mm0";
+import "fillway.mm0";
+--| The table `used` has the words of the ops below `N`
+def blr_usedTo (U A N: class) (.i .d: set): wff = $ A. i A. d ((blb_used i d /\ paLT i N) -> mem_raw_loadRel U (pAdd (pAdd A blf_used) (pMul u8 i)) u8 d) $;
+--| Each entry of the ring is that of a register without a name, 4096 for each number, in the order of the parameters
+def blr_ringed (U A: class) (.i .d: set): wff = $ A. i A. d (blr_orderIs i d -> mem_raw_loadRel U (pAdd (pAdd A blf_ring) (pMul u8 i)) u8 (pMul u1000 d)) $;
+def blr_ordered (U A: class) (.i .d: set): wff = $ A. i A. d (blr_orderIs i d -> mem_raw_loadRel U (pAdd (pAdd A blf_order) (pMul u8 i)) u8 d) $;
+--| What `fill-order` and the words behind it make of `M`: the order, the ring, the rows, and `used` for the ops of the bottom
+def blr_tabled (M U A L: class): wff = $ ((blm_same (blm_and (blm_span (pAdd A blf_order) (pAdd A blf_head)) (blm_span (pAdd A blf_ring) (pAdd A blf_head_frame))) M U /\
+  blr_rowed U A L) /\ (blr_ordered U A /\ blr_ringed U A)) /\ blr_usedTo U A (Tb1 (Tb0 (Tb1 u4))) $;
+--| The run goes on at `lift-used` from each such memory
+def blr_tablesFilled (P L R M A Tv Ov N: class) (b: set) (.m: set): wff = $
+  A. m (blr_tabled M m A L -> blp_ok P L R bln_compile_lift_used_635 m (sxd_from1 (cgr_w mz (cgr_w A (cgr_w Tv (cgr_w Ov mz))))) b N) $;
+--| Then it gets there from `fill-order`
+theorem blr_fillTables (P L R M A Tv Ov N: class) (b: set) {p: set} (hM: $ xSet M $): $
+  (blm_ready P L M A N /\ (yb_bits u40 Tv /\ yb_bits u40 Ov)) /\ blr_tablesFilled P L R M A Tv Ov N b ->
+  blp_ok P L R bln_fill_order M (sxd_from1 (cgr_w mz (cgr_w
+    (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2))))))))))))))))))))))))))))))))))))))))))))))
+    (cgr_w A (cgr_w Tv (cgr_w Ov mz)))))) b (pAdd (Tb0 (Tb1 (Tb1 (Tb1 u40)))) N) $;
