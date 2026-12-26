@@ -148,9 +148,9 @@
 			(named `(iand (Lsyl (!! ble_widthsIn t s ,(num 0) ,(num 0)) (iand Lid (La1i (iani (iani pZeroNat pZeroNat) (ax_mp (iani (ax_mp mEqId orl) mEqId) orr)))))
 				(exp (Lsyl (!! ble_widthsIn t s xSetS ,(num 0)) (iand anl (iand (iand (Lsyl anl anr) (La1i pZeroNat)) (orrd (iand (orrd (Lsyl anr anr)) ,same)))))))))
 		# a name has 1 type, and so 1 width
-		(theorem F ble_typeC ((S X class) (t u set)) "t = u -> (pr X t e. S <-> pr X u e. S)" (proof (by congr)))
+		(theorem F ble_pairAtC ((S X class) (t u set)) "t = u -> (pr X t e. S <-> pr X u e. S)" (proof (by congr)))
 		(theorem F ble_oneType ((S X class) (a t set) (bound w set)) #"A. w (pr X w e. S <-> w = t) /\ pr X a e. S -> a = t"
-			`(!! opsUse w (La1i xSetS) ,(tr (sym 'anr) `(mpbid (Lsyl (!! eal w) ,(from 1 'anl)) (mpbird (Lsyl ble_typeC anr) ,(from 1 'anr))))))
+			`(!! opsUse w (La1i xSetS) ,(tr (sym 'anr) `(mpbid (Lsyl (!! eal w) ,(from 1 'anl)) (mpbird (Lsyl ble_pairAtC anr) ,(from 1 'anr))))))
 		(theorem F ble_rowOne ((S E class) (n a b set) (bound x t k w set)) #"(blv_row S u1 E /\ pNat E) /\ (pr n a e. S /\ pr n b e. S) -> a = b"
 			(let ((member (λ (st) `(mpbid (Lsyl ble_elClass ,(tr (from 1 'anr 'anr) (sym `(Lsyl ble_afterOne ,(from 1 'anr 'anl 'anl))))) ,(from 2 'anr st)))))
 				(named (with 'k `(Lsyl (!! ble_rowInv x t k) (iand ,(from 0 'anl) ,(from 0 'anr 'anl)))
