@@ -1,0 +1,14 @@
+import "means.mm0";
+import "has.mm0";
+import "hosted.mm0";
+--| From what the blocks with objects tell of each program that has them, to what they do on Linux
+--| `P` has the runtime of the Lisp's dialect, and a block of 3 values for each number of a block of the source
+def blz_there (N P: class) (.b .q .e: set): wff = $ (lz_hasRuntime P /\ lz_hasLinux P) /\ A. b A. q (pr b q e. N -> E. e skv_is P q (pr lz_sig e)) $;
+--| The blocks `Q` tell this by their shape alone, and what the bodies of `W` and the start do where `blz_world` holds
+def blz_told (W N Y L V Q: class) (.p: set): wff = $ A. p (blz_has p Q -> blz_there N p) /\
+  A. p ((blz_world lz_linuxBuffer (lz_callStart (ll_start W)) (lz_callStep lz_linuxCalls (ll_step lp_table lp_operations W)) lp_table lp_operations W Y (blz_codes W N) L p /\ blz_has p Q) ->
+    blz_bodiesIn lz_linuxBuffer (lz_callStart (ll_start W)) (lz_callStep lz_linuxCalls (ll_step lp_table lp_operations W)) W N p Y (blz_codes W N) L /\
+      blz_startsIn lz_linuxBuffer (lz_callStart (ll_start W)) (lz_callStep lz_linuxCalls (ll_step lp_table lp_operations W)) W N p Y (blz_codes W N) L V) $;
+theorem blz_objectsDo (W N Y L K V Q: class) (hV: $ xSet V $):
+  $ ((lz_namesOf Y /\ lz_slotsOf L) /\ ((lcc_wellMade W /\ blv_validLisp W) /\ (blv_numbers W N K /\ yb_bits u40 V))) /\ (blt_fitsObjects Q /\ blz_told W N Y L V Q) ->
+    refines (yo_traces (blt_objects Q)) (lm_linux (ll_traces lp_table lp_operations W)) $;
