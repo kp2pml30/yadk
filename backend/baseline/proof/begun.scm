@@ -97,7 +97,7 @@
 		(define ops "(Tb1 (Tb1 (Tb0 (Tb1 u2))))")
 		(def F pub blp_start ((H D class)) class "blp_state (pr (pAdd u1 H) (pr mz mz)) (pr mz (pr mz mz)) (pr mz mz) (pr u1 (pr mz (blr_anyTypes u2))) D")
 		(theorem F blp_evenLia ((X class)) #"pNat X -> ~ mz = pAdd u1 (pMul u2 X)" (proof (by lia)))
-		(theorem F blp_notOdd ((bound x set)) "~ blr_odd mz" (named '(!! nexi x (ax_mp (sylc absurd anr (Lsyl blp_evenLia anl)) inot))))
+		(theorem F blp_notOdd ((bound x set)) "~ blr_odd mz" (named '(!! nexi x (ax_mp (sylc absurd (Lsyl blp_evenLia anl) anr) inot))))
 		(theorem F blp_wordC ((M Q X Y class)) "X = Y -> (mem_raw_loadRel M Q u8 X <-> mem_raw_loadRel M Q u8 Y)" (proof (by congr)))
 		(theorem F blp_oddC ((X Y class)) "X = Y -> (blr_odd X <-> blr_odd Y)" (proof (by congr)))
 		(theorem F blp_unplacedOpen ((M A B K C D class) (bound l e set)) (str #"blr_unplaced M A B /\ A. l ((l e. D \/ ((pNat l /\ paLT l K) /\ ~ paLT l C)) -> pNat l /\ paLT l B) -> blp_open A K M C D")
@@ -105,7 +105,7 @@
 				(mpbird (Lsyl blp_wordC anr) (Lsyl (Lmpd (Lmpd anr (Lsyl (!! eal l) (Lsyl anr anl))) (Lsyl (!! eal l) (Lsyl anl anl))) anl))
 				(mpbird (noteqd (Lsyl blp_oddC anr)) (La1i (!! blp_notOdd x1)))))))))
 		(theorem F blp_knownNone ((A K M class) (bound l w set)) "T. -> blp_known A K M mz"
-			(named `(!! iald l (exp (sylc absurd anr (La1i (!! nexi w blr_noPair)))))))
+			(named `(!! iald l (exp (sylc absurd (La1i (!! nexi w blr_noPair)) anr)))))
 		(define at-end #"(pNat J /\ ~ paLT (pAdd J u2) K)")
 		(theorem F blp_firstLia ((J K L class)) (str #"(pNat L /\ paLT L K) /\ " at-end " -> paLT L (pAdd J u2)") (proof (by lia)))
 		(theorem F blp_firstIn ((J K C D class) (bound l set))
@@ -126,7 +126,7 @@
 		(define names-set `(xSetP ,(num 1) (xSetP ,zero blr_anySet)))
 		(define start-set `(xSetP (xSetP blm_addSet ,zeros) (xSetP (xSetP ,zero ,zeros) (xSetP ,zeros (xSetP ,names-set hD)))))
 		# in front, with what is cleared behind it
-		(define (was . steps) (apply from 1 steps))
+		(define (was . steps) (apply from (cons 1 steps)))
 		(define header (on 'anr 'anl 'anl 'anl 'anl))
 		(define rank-is `(sylc abp_loadUniq ,(fst header) ,(was 'anl 'anr 'anl 'anl)))
 		(define blocks-is `(sylc abp_loadUniq ,(snd header) ,(was 'anl 'anr 'anl 'anr)))
@@ -135,7 +135,7 @@
 		(define (cleared . steps) (apply on (append '(anr anl anl anr) steps)))
 		(define (loop . steps) (apply on (append '(anr anl anr) steps)))
 		# the other case is that the rank R, which is 2, is 0
-		(define (ranked p) `(Lmpd ,p (eord (exp (sylc absurd ,(tr (sym `(Lsyl ,rank-is anl)) (on 'anr 'anl)) (La1i ,(ne 2 0)))) (exp ,(on 'anr 'anr)))))
+		(define (ranked p) `(Lmpd ,p (eord (exp (sylc absurd (La1i ,(ne 2 0)) ,(tr (sym `(Lsyl ,rank-is anl)) (on 'anr 'anl)))) (exp ,(on 'anr 'anr)))))
 		(define enough `(Lmpd ,(tables 'anl) (Lsyl (!! eal j1) ,(was 'anl 'anr 'anr 'anr))))
 		(define end-nat `(iand (Lsyl (!! blp_recordsNat k1) ,(tables 'anl)) ,enough))
 		(define count-fits `(Lsyl (blp_courseCount hK xSetS blm_addSet ,zeros (xSetP ,zero ,zeros) (xSetP ,zeros (xSetP ,names-set hD))) ,(was 'anr 'anl 'anl)))

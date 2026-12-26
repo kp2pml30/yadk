@@ -1,0 +1,22 @@
+import "begun.mm0";
+--| `Lo` of rank 2 behind a row that splits its block, before the items that the row pushes: in the memory `N`, where the row started in `M`
+--| It makes `T` of the state `S`: 1 block more, which is still to start, and the stage `G`, the lambdas `J` and the names `W`
+def blp_grown (S T G J W: class) (.c .s .g .j .w .d .z: set): wff = $ E. c E. s E. g E. j E. w E. d E. z (
+  (S = blp_state (pr c s) g j w d /\ T = blp_state (pr (pAdd u1 c) s) G J W z) /\ (pNat c /\ blp_takes c z d)) $;
+--| What it may write is apart from these words, and from the addresses of the blocks
+def blp_partSpares (A B S: class): wff = $ (blm_far S (blm_span (pAdd A blf_blocks_seen) (pAdd A blf_given)) /\ (blm_far S (blm_span (pAdd A blf_last_block) (pAdd A blf_gen)) /\
+  (blm_far S (blm_span (pAdd A blf_blocks_end) (pAdd A blf_block_count)) /\ (blm_far S (blm_span (pAdd A blf_next) (pAdd A blf_item)) /\
+    (blm_far S (blm_span (pAdd A blf_lowest) (pAdd A blf_final)) /\ blm_far S (blm_span (pAdd A blc_size_arena) B)))))) $;
+def blp_stageAt (A M G: class) (.g .a .z: set): wff = $ E. g E. a E. z (G = pr g (pr a z) /\ (mem_raw_loadRel M (pAdd A blf_stage) u8 g /\
+  (g = mz \/ (mem_raw_loadRel M (pAdd A blf_slot) u8 a /\ mem_raw_loadRel M (pAdd A blf_slots) u8 z)))) $;
+def blp_lambdaAt (A M J: class) (.i .j: set): wff = $ E. i E. j (J = pr i j /\ (mem_raw_loadRel M (pAdd A blf_lambda) u8 i /\ mem_raw_loadRel M (pAdd A blf_lambda_end) u8 j)) $;
+def blp_newer (A M N: class) (.c: set): wff = $ E. c (mem_raw_loadRel M (pAdd A blf_block_count) u8 c /\ mem_raw_loadRel N (pAdd A blf_block_count) u8 (pAdd u1 c)) $;
+theorem blp_holdsGrown (A B C O S X M N P T G J W: class) (hG: $ xSet G $) (hJ: $ xSet J $) (hW: $ xSet W $):
+  $ ((bls_order A B C O S /\ (blp_partSpares A B X /\ blm_same X M N)) /\ blp_holds A M P) /\
+    ((blp_grown P T G J W /\ blp_newer A M N) /\ ((blp_stageAt A N G /\ blp_lambdaAt A N J) /\ blp_booked A N W)) -> blp_holds A N T $;
+theorem blp_frameGrown (A B C O S X M N J K: class): $ (bls_order A B C O S /\ (blp_partSpares A B X /\ blm_same X M N)) /\ blp_frame A J K M -> blp_frame A J K N $;
+theorem blp_readsGrown (A B C O S X M N G Q W: class):
+  $ (bls_order A B C O S /\ (blp_partSpares A B X /\ blm_same X M N)) /\ (blm_less X (blm_span A (pAdd A W)) /\ blp_reads A G Q W M) -> blp_reads A G Q W N $;
+theorem blp_blocksGrown (A B C O S X M N K U E R P T G J W: class) (hK: $ xSet K $) (hR: $ xSet R $) (hG: $ xSet G $) (hJ: $ xSet J $) (hW: $ xSet W $):
+  $ ((bls_order A B C O S /\ (blp_partSpares A B X /\ blm_same X M N)) /\ (pNat K /\ ~ paLT B (pAdd (pAdd A blc_size_arena) (pMul u8 K)))) /\
+    ((blp_grown P T G J W /\ blp_course E K R T) /\ blp_blocks A K M U P) -> blp_blocks A K N U T $;

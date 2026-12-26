@@ -1,0 +1,26 @@
+import "course.mm0";
+--| The steps of a course for the items of rank 1
+--| What an item with these words calls
+def blp_callsOn (I B C D Y: class): wff = $ (I = blc_op_block \/ (I = blc_op_addr \/ I = blc_op_jump)) /\ Y = B \/ (
+  (I = blc_any_block \/ (I = blc_any_addr \/ (I = blc_any_jump \/ (I = blc_op_program \/ (I = blc_op_body \/ (I = blc_op_rest \/ (I = blc_op_enter \/
+    (I = blc_op_closure \/ (I = blc_op_lambda \/ I = blc_op_frame))))))))) /\ Y = pAdd u1 B \/ (
+  I = blc_op_new /\ (Y = pAdd u1 C \/ Y = pAdd u1 D) \/
+  blp_isLisp I /\ Y = Tb1 (Tb1 (Tb0 (Tb1 u1))))) $;
+theorem blp_callsOut (I N A B C D V Ec Xw Y: class) (hI: $ xSet I $) (hN: $ xSet N $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hD: $ xSet D $) (hV: $ xSet V $)
+  (hEc: $ xSet Ec $) (hXw: $ xSet Xw $): $ blp_calls (blt_with (blt_put I N A B C D V) Ec Xw) Y -> blp_callsOn I B C D Y $;
+--| An op that changes nothing of the state: it is below those of rank 2, or above
+def blp_isQuiet (O: class): wff = $ ~ ((O = blc_op_block \/ O = blc_op_start) \/ ((O = blc_any_block \/ (O = blc_op_body \/ O = blc_op_rest)) \/ (blp_splits O \/ O = blc_op_program))) /\
+  ~ blp_isLisp O $;
+theorem blp_quietLow (O: class): $ paLT O blc_op_program /\ (~ O = blc_op_block /\ (~ O = blc_op_start /\ ~ O = blc_any_block)) -> blp_isQuiet O $;
+theorem blp_quietHigh (O: class): $ paLT blc_op_bind O -> blp_isQuiet O $;
+theorem blp_stepQuiet (E R I N A B C D V Ec Xw Cn Pn Ln G J W M: class) {y: set} (hI: $ xSet I $) (hN: $ xSet N $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hD: $ xSet D $)
+  (hV: $ xSet V $) (hEc: $ xSet Ec $) (hXw: $ xSet Xw $) (hCn: $ xSet Cn $) (hPn: $ xSet Pn $) (hLn: $ xSet Ln $) (hG: $ xSet G $) (hJ: $ xSet J $) (hW: $ xSet W $) (hM: $ xSet M $):
+  $ (blp_isQuiet I /\ (pNat Cn /\ (pNat Pn /\ pNat Ln))) /\ (A. y (blp_callsOn I B C D y -> paLT y Cn) /\ ~ blp_heads R) ->
+    blp_step E (blt_with (blt_put I N A B C D V) Ec Xw) R (blp_state (pr Cn (pr Pn Ln)) G J W M) (blp_state (pr Cn (pr Pn Ln)) G J W M) $;
+--| An `any-block` behind the first block: its names are those of its entry, and stay or are given up
+theorem blp_stepAny (E R N A B C D V Ec Xw Cn Pn Ln G J Sy Xn W M Z: class) (hN: $ xSet N $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hD: $ xSet D $)
+  (hV: $ xSet V $) (hEc: $ xSet Ec $) (hXw: $ xSet Xw $) (hCn: $ xSet Cn $) (hPn: $ xSet Pn $) (hLn: $ xSet Ln $) (hG: $ xSet G $) (hJ: $ xSet J $) (hSy: $ xSet Sy $) (hXn: $ xSet Xn $)
+  (hW: $ xSet W $) (hM: $ xSet M $) (hZ: $ xSet Z $):
+  $ (((pNat Cn /\ (pNat Pn /\ pNat Ln)) /\ ~ Pn = mz) /\ (paLT (pAdd u1 B) Cn /\ (pr B (pr Sy Xn) e. E /\ blp_takes (pAdd u1 B) M Z))) /\
+      ((W = pr u1 Xn \/ W = mz) /\ ~ blp_heads R) ->
+    blp_step E (blt_with (blt_put blc_any_block N A B C D V) Ec Xw) R (blp_state (pr Cn (pr Pn Ln)) G J (pr u1 Xn) M) (blp_state (pr Cn (pr (pAdd u1 Pn) (pAdd u2 Ln))) G J W Z) $;
