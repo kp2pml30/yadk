@@ -25,7 +25,7 @@
 		(define same '(La1i mEqId))
 
 		# --The words of a list of names, from its elements
-		(define (name-row k x) (str "blt_isName " x #" /\ pr " k " (natv " x ") e. X"))
+		(define (name-row k x) (str "(sx_isNat " x #" /\ blz_isName (natv " x #")) /\ pr " k " (natv " x ") e. X"))
 		(def F local blz_nameWords ((X class) (dummy k x set)) class (str "relationClass k x (" (name-row "k" "x") ")"))
 		(theorem F blz_nameWordsC ((X class) (k x l y set)) (str #"k = l /\ x = y -> ((" (name-row "k" "x") ") <-> (" (name-row "l" "y") "))") (proof (by congr)))
 		(theorem F blz_nameWordsIn ((X class) (k x set)) (str "pr k x e. blz_nameWords X <-> (" (name-row "k" "x") ")")
@@ -35,7 +35,7 @@
 		(theorem F blz_nameWordsIs ((X J class) (x set) (bound k set) (hJ "xSet J")) (str "pr J x e. blz_nameWords X <-> (" (name-row "J" "x") ")")
 			(named '(ax_mp tru (!! opsUse k (La1i hJ) (mpbid (Lsyl blz_nameWordsInC anr) (La1i blz_nameWordsIn))))))
 		(define (good j k s) (str "ble_good sxt_Nat (blz_nameWords X) " j " " k " " s))
-		(theorem F blz_goodNames ((E X S class) (bound b x c set)) (str (good "mz" "E" "S") " -> blt_names E X S")
+		(theorem F blz_goodNames ((E X S class) (bound b x c set)) (str (good "mz" "E" "S") " -> blz_names E X S")
 			(let* ((here '(Lsyl (ble_goodAt xSetS) (iand anl anr))) (nat `(Lsyl natvNat ,(fst here)))
 					(row `(mpbid (La1i (blz_nameWordsIs sxd_natvSet)) (mpbid (Lsyl ble_plainC ,nat) ,(snd here)))))
 				(named `(iand anl (!! iald b (!! iald x (!! ialda c (iand ,(snd row) ,(fst row)))))))))
@@ -52,7 +52,7 @@
 		(theorem F blz_oneIs () "T. -> u1 = ms mz" (proof (by lia)))
 		(theorem F blz_threeIs () (str "T. -> ms (ms (ms mz)) = " (number-text 3)) (proof (by lia)))
 		(theorem F blz_threeNames ((X A B D class) (hA "xSet A") (hB "xSet B") (hD "xSet D"))
-			(str "(" (name-row "mz" "A") #") /\ ((" (name-row "u1" "B") #") /\ (" (name-row "u2" "D") ")) -> blt_names " (number-text 3) " X (sx_Cons A (sx_Cons B (sx_Cons D sx_Nil)))")
+			(str "(" (name-row "mz" "A") #") /\ ((" (name-row "u1" "B") #") /\ (" (name-row "u2" "D") ")) -> blz_names " (number-text 3) " X (sx_Cons A (sx_Cons B (sx_Cons D sx_Nil)))")
 			(let* ((step (λ (k set rest-set good row) `(Lsyl (blz_nameStep ,(num k) ,set ,rest-set) (iand (iand ,good ,row) (La1i ,(bkM-nat k))))))
 					(set-1 '(ax_mp sx_Nil_set (ax_mp hD sx_Cons_set))) (set-2 `(ax_mp ,set-1 (ax_mp hB sx_Cons_set)))
 					(from-k (λ (is p) `(mpbid (Lsyl blz_goodC (iand (La1i (ax_mp tru ,is)) ,same)) ,p))))
@@ -94,7 +94,7 @@
 		# --`row-return`
 		(define gamma (m:free (m:own 'Gn (on 'anl 'anl 'anr 'anl)) (on 'anl 'anr 'anl)))
 		(define result (m:free (m:own 'Vn (on 'anl 'anl 'anr 'anr)) (on 'anl 'anr 'anr)))
-		(define rt (append (take (m:const 2) 6) (list `(La1i (iani ,(bkM-nat 2) ,(bkM-lt 2 (offset "blc_names")))))))
+		(define rt (append (take (m:const 2) 6) (list `(La1i (iani ,(bkM-nat 2) (iani ,(ne 2 0) ,(bkM-lt 2 4093)))))))
 		(define to-block (m:const 26))
 		(define jump-item (m:item-of "any-jump" m:nothing m:nothing to-block m:nothing m:nothing m:nothing))
 		(define three (list result gamma rt))
@@ -108,9 +108,9 @@
 		(define (said i is)
 			(define at `(Lsyl blr_lispTypedIs (iand (La1i ,(num i)) (La1i sxd_natvSet))))
 			(fold (λ (p _) `(mpbird ,at (orld ,p))) `(mpbird ,at (orrd (iand ,same ,is))) (iota i 1 2)))
-		(define named-words (zip (λ (i x) (let ((is (m:name-is x))) `(iand ,(fst is) ,(said i (snd is))))) '(0 1 2) three))
+		(define named-words (zip (λ (i x) (let ((is (list-ref x 5))) `(iand (iand ,(list-ref x 4) (mpbird (Lsyl blz_nameC ,is) ,(list-ref x 6))) ,(said i is)))) '(0 1 2) three))
 		(define names-of `(Lsyl (blz_threeNames ,@(map m:set-of three)) (iand ,(car named-words) (iand ,(cadr named-words) ,(caddr named-words)))))
-		(define return-given (str #"((sx_isNat Nn /\ (sx_isNat Gn /\ sx_isNat Vn)) /\ (bls_isName (lz_free (natv Gn)) /\ bls_isName (lz_free (natv Vn)))) /\ " (shows "u1" "H" "Is" "Uc" "Re")))
+		(define return-given (str #"((sx_isNat Nn /\ (sx_isNat Gn /\ sx_isNat Vn)) /\ (blz_isName (lz_free (natv Gn)) /\ blz_isName (lz_free (natv Vn)))) /\ " (shows "u1" "H" "Is" "Uc" "Re")))
 		(define return-items (m:before jump-item count (cons words words-set) rest-state))
 		(define (jumped p) (let ((g (pth p 'anl 'anl 'anr 'anl)) (v (pth p 'anl 'anl 'anr 'anr))) (list (one-name v) (one-name g) at-rt)))
 		(define nat-26 `(La1i ,(is-nat 26)))
@@ -136,7 +136,7 @@
 		(define none (cons "mz" (num 0)))
 		(define branch-items (m:before branch-item none none rest-state))
 		(define F (add-public F 'blz_branchDoes `((Rr En ,@fixed-classes H N S K E Re D Ra Gn Is class) ,@(sets-of '(N K E D Ra Gn Is)))
-			(str #"(sx_isNat Gn /\ bls_isName (lz_free (natv Gn))) /\ (" (does "D" "D" "Is" "K" "Ra") #" /\ " (does "H" "D" "Ra" "E" "Re") ") -> "
+			(str #"(sx_isNat Gn /\ blz_isName (lz_free (natv Gn))) /\ (" (does "D" "D" "Is" "K" "Ra") #" /\ " (does "H" "D" "Ra" "E" "Re") ") -> "
 				(does "H" "D" branch-items "(yb_branch (natv Gn) K E)" "Re"))
 			(let* ((yes (λ (d what) (part-of (from d 'anl 'anr) what))) (no (λ (d what) (part-of (from d 'anr) what)))
 					(term (m:sets-to 'sx_oBranch_set (m:set-of asked) 'xSetS 'xSetS)) (blocks '(blz_andSet xSetS (blz_andSet xSetS xSetS)))

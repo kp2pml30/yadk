@@ -2,7 +2,7 @@ import "typelists.mm0";
 --| `row-return`: behind it are only the blocks `Uc`
 theorem blz_returnDoes (Rr En U I T A O W Y C L H S Re D Nn Gn Vn Is Uc: class)
   (hH: $ xSet H $) (hD: $ xSet D $) (hGn: $ xSet Gn $) (hVn: $ xSet Vn $) (hIs: $ xSet Is $) (hUc: $ xSet Uc $):
-  $ ((sx_isNat Nn /\ (sx_isNat Gn /\ sx_isNat Vn)) /\ (bls_isName (lz_free (natv Gn)) /\ bls_isName (lz_free (natv Vn)))) /\ blz_shows Rr En (blz_is u1 H Is Uc Re) ->
+  $ ((sx_isNat Nn /\ (sx_isNat Gn /\ sx_isNat Vn)) /\ (blz_isName (lz_free (natv Gn)) /\ blz_isName (lz_free (natv Vn)))) /\ blz_shows Rr En (blz_is u1 H Is Uc Re) ->
     blz_does Rr En U I T A O W Y C L H D (natv Nn) S
       (pr (blt_with (blt_put blc_any_jump mz mz (Tb0 (Tb1 (Tb0 (Tb1 u1)))) mz mz mz) (Tb1 u1)
         (blr_lispTyped (blr_lispTyped (blr_lispTyped mz mz (lz_free (natv Vn))) u1 (lz_free (natv Gn))) u2 u2)) Is)
@@ -10,6 +10,6 @@ theorem blz_returnDoes (Rr En U I T A O W Y C L H S Re D Nn Gn Vn Is Uc: class)
 --| `row-lisp-branch`: the 1st arm goes to `Ra`, where the names are again those before the branch
 theorem blz_branchDoes (Rr En U I T A O W Y C L H N S K E Re D Ra Gn Is: class)
   (hN: $ xSet N $) (hK: $ xSet K $) (hE: $ xSet E $) (hD: $ xSet D $) (hRa: $ xSet Ra $) (hGn: $ xSet Gn $) (hIs: $ xSet Is $):
-  $ (sx_isNat Gn /\ bls_isName (lz_free (natv Gn))) /\
+  $ (sx_isNat Gn /\ blz_isName (lz_free (natv Gn))) /\
       (blz_does Rr En U I T A O W Y C L D D N S Is K Ra /\ blz_does Rr En U I T A O W Y C L H D N S Ra E Re) ->
     blz_does Rr En U I T A O W Y C L H D N S (pr (blt_with (blt_put blc_any_branch mz mz (lz_free (natv Gn)) mz mz mz) mz mz) Is) (yb_branch (natv Gn) K E) Re $;

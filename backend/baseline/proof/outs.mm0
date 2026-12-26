@@ -11,7 +11,7 @@ def blz_outTurns (Rr: class) (.h .z .o .c .y .x .r .k: set): wff = $ A. h A. z A
 --| So the item of `outwards` before items that are the term `Tn` is this term behind the reads of the variable `An` of the environment that is `In` frames around `On`
 theorem blz_outShows (Rr En H Is Tn G J An Zn Xn In On X: class) (hH: $ xSet H $) (hIs: $ xSet Is $) (hTn: $ xSet Tn $) (hG: $ xSet G $) (hJ: $ xSet J $)
   (hAn: $ xSet An $) (hZn: $ xSet Zn $) (hXn: $ xSet Xn $) (hIn: $ xSet In $) (hOn: $ xSet On $) (hX: $ xSet X $):
-  $ (blz_outTurns Rr /\ (((sx_isNat Zn /\ bls_isName (natv Zn)) /\ ((sx_isNat Xn /\ bls_isName (natv Xn)) /\ (sx_isNat An /\ paLT (natv An) u10000000000))) /\
+  $ (blz_outTurns Rr /\ (((sx_isNat Zn /\ blz_isName (natv Zn)) /\ ((sx_isNat Xn /\ blz_isName (natv Xn)) /\ (sx_isNat An /\ paLT (natv An) u10000000000))) /\
       blz_shows Rr En (blz_is mz H Is (pr Tn G) J))) ->
-    (sx_isNat In /\ (sx_isNat On /\ bls_isName (natv On)) ->
+    (sx_isNat In /\ (sx_isNat On /\ blz_isName (natv On)) ->
       blz_shows Rr En (blz_is mz H (pr (blt_with (blt_put blc_op_outwards mz (natv Zn) (natv On) (natv An) (natv Xn) mz) (natv In) X) Is) (pr (s_lz_var In On An Zn Xn Tn) G) J)) $;

@@ -183,11 +183,6 @@
 		(define ending "blr_steadyEnding P L R N M A S Zs Lo Un Is Js Oc Nn Xt b")
 		(define F (add-theorem F 'blr_steadyEndingAll `((,@ending-classes class) (b set) (bound m set)) (str ending " -> " (ends-of "Js" "Oc")) (named 'Lid)))
 		(define F (add-theorem F 'blr_steadyEndingOf `((,@ending-classes class) (b set) (bound m set)) (str (ends-of "Js" "Oc") " -> " ending) (named 'Lid)))
-		# `blr_stillLast` has a class that its statement doesn't name
-		(theorem F blr_steadyLast ((A B C O S W M N Nn X Y class) (bound m n u v i j k w x set) (hM "xSet M") (hN "xSet N") (hNn "xSet Nn"))
-			(str #"(xSet Y /\ blr_firm M N A) /\ (((((" order #" /\ (pNat Nn /\ paLT Nn " few #")) /\ " low-arena
-				#") /\ ((blm_same W M N /\ blr_sparesNames W A (pAdd u2 Nn)) /\ blr_lispBook M A Nn X)) /\ mem_raw_loadRel N (pAdd A blf_wide) u8 Nn)) -> pr Y (pr M N) e. (blr_lispLater A)")
-			'(! blr_stillLast A B C O S W M N Nn X X Y m n u v i j k w x hM hN hNn))
 		(define given-post
 			(str "(((" order #" /\ (pNat Nn /\ paLT Nn " few #")) /\ " low-arena #") /\ (blm_same " steady #" M m /\ blr_lispBook M A Nn Xt)) /\ blr_namesOn Lo M A Un Js Nn Xt Bc"))
 		(define left-post (str #"mem_raw_loadRel m (pAdd A blf_wide) u8 Nn /\ (mem_raw_loadRel m (pAdd A blf_block_count) u8 Bc /\ (" (top-of "Oc") #" /\ " (grown-of "Js" "Oc") "))"))
@@ -202,7 +197,7 @@
 					(iand ,(to 'blr_steadyRecording) ,(on 'anr 'anr 'anr))
 					(iand
 						(iand (Lmpd ,book (Lsyl (!! blr_lispSays k x) (La1i (iani xSetS (iani (iani hNn hXt) (xSetP hNn hXt))))))
-							(Lsyl (!! blr_steadyLast d f u v i j k w x hM xSetS hNn) (iand (iand (La1i (xSetP hNn hXt)) ,firm) ,after)))
+							(Lsyl (!! blr_stillLast d f u v i j k w x hM xSetS hNn) (iand (iand (La1i (xSetP hNn hXt)) ,firm) ,after)))
 						(Lmpd (iand ,(to 'blr_steadySplitting) (iand ,count ,book)) (Lsyl (!! eal m) (Lsyl anr ,goes)))))))))
 
 		# --The way of such a row through the block NAME: the names of rank 2 in FIELDS, each (V . FIELD), are ones that there are, WORDS go to `args`
