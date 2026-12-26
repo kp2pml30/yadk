@@ -2,6 +2,7 @@
 (define-library (backend baseline proof fresh-lifts)
 	(import (owl toplevel)
 		(core file)
+		(only (core form) def-text)
 		(backend object proof tac)
 		(only (backend baseline proof walk) add-theorem)
 		(only (backend baseline proof objects) add-public)
@@ -21,8 +22,9 @@
 		(define later "(yb_set Y blr_lispKey (pr Nx Tx))")
 		(define each-text (str #"A. n A. x ((blr_lispBook M A n x /\ (" (room "n") #" /\ " (lows "x") ")) -> " (lift-text "(blr_lispNames A)" "(blr_lispFresh A)" "(pr n x)" after) ")"))
 		(define each (str "blr_freshEach" (foldr (λ (c r) (str " " (symbol->string c) r)) " b" classes)))
-		(def F pub blr_freshEach ((,@classes class) (b set) (dummy n x set)) wff each-text)
-		(theorem F blr_freshEachAll ((,@classes class) (b set) (bound n x set)) (str each " -> " each-text) (named 'Lid))
+		(define F
+			(put F 'decls (cons (list 'def 'blr_freshEach 'pub (def-text 'blr_freshEach `((,@classes class) (b set) (dummy n x set)) 'wff each-text) #false) (get F 'decls '()))))
+		(define F (add-theorem F 'blr_freshEachAll `((,@classes class) (b set) (bound n x set)) (str each " -> " each-text) (named 'Lid)))
 		(define F (add-public F 'blr_freshEachOf `((,@classes class) (b set) (bound n x set)) (str each-text " -> " each) (named 'Lid)))
 
 		# in the context (((for all names /\ the row's own) /\ (what was known /\ it goes on)) /\ the names)

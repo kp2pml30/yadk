@@ -59,10 +59,9 @@
 		(theorem F blz_roomRest ((N E class)) (str #"(pNat N /\ pNat E) /\ (paLT E " (number-text most) #" /\ N = pAdd E " (number-text 3) ") -> " (room "N")) (proof (by lia :cert ((0 1) (1 1)))))
 		(theorem F blz_freeRest ((N E class)) (str #"(pNat N /\ pNat E) /\ (paLT E " (number-text most) #" /\ N = pAdd E " (number-text 3) ") -> paLT (pAdd N " (number-text 3) ") " (number-text 4093))
 			(proof (by lia :cert ((0 1) (1 1)))))
-		(theorem F blz_freeSome ((N class)) (str "pNat N -> ~ pAdd N " (number-text 3) " = mz") (proof (by lia)))
+		(theorem F blz_freeIsSome ((N class)) (str "pNat N -> ~ pAdd N " (number-text 3) " = mz") (proof (by lia)))
 		(theorem F blz_restSwap ((N class)) "pNat N -> pAdd (Tb1 u1) N = pAdd N (Tb1 u1)" (proof (by lia)))
 		(theorem F blz_restNext ((N class)) "pNat N -> pAdd N u1 = ms N" (proof (by lia)))
-		(theorem F blz_freeC ((A B class)) "A = B -> lz_free A = lz_free B" (proof (by congr)))
 		(theorem F blz_nameC2 ((A B class)) "A = B -> (blz_isName A <-> blz_isName B)" (proof (by congr)))
 		(theorem F blz_anysC ((M S A B class)) (str "A = B -> (blz_named M S " (anys "A") " <-> blz_named M S " (anys "B") ")") (proof (by congr)))
 
@@ -142,7 +141,7 @@
 								(Lsyl (blz_restTells hHk hDn sxd_natvSet ,numbers-set blr_anySet hIs hRe) (iand
 									(iand (iand (iand
 											(iand (iand ,(rest-at 1 'anl 'anl 'anl) ,(c-is 1)) (mpbid (Lsyl blz_nameC2 (Lsyl blz_freeC ,(inc 1)))
-												(iand (sylc pAddNat ,(nat-next 1) (La1i ,(bkM-nat 3))) (iand (Lsyl blz_freeSome ,(nat-next 1)) (Lsyl blz_freeRest ,(sized 1))))))
+												(iand (sylc pAddNat ,(nat-next 1) (La1i ,(bkM-nat 3))) (iand (Lsyl blz_freeIsSome ,(nat-next 1)) (Lsyl blz_freeRest ,(sized 1))))))
 											,(rest-at 1 'anr 'anl)) ,code-is) ,(on 'anl 'anr))
 									(mpbid (Lsyl blz_doesNamesC (iand ,(inc 1) ,same)) anr)))))))))))
 
