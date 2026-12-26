@@ -11,7 +11,7 @@
 		(only (frontend lisp lower proof answers) run-to)
 		(only (frontend lisp lower proof lets) const below equal64 branch after then else-of seen lit given)
 		(only (frontend lisp lower proof digitloop) env-of any word)
-		(only (frontend lisp lower proof strings) object word-at env0 part-of ready state fact)
+		(only (frontend lisp lower proof strings) digit-ops object word-at env0 part-of ready state fact)
 		(only (frontend lisp lower proof wideword) count-of sign-of)
 		(only (frontend lisp lower proof bigsmall) all-names small-wide make-by nat-j nat-d over less object-of int-of number wide-by)
 		(prefix (only (frontend lisp lower proof bigsmall) F) frontend/lisp/lower/proof/bigsmall:)
@@ -115,7 +115,7 @@
 												((count-of (row 3) (nat-w 'anr)) (after 6 k) 3 env (λ (env) ((sign-of (row 3) (nat-w 'anr)) (after 9 k) 3 env (λ (env)
 													(jump 84 (after 12 k) 3 env
 														(list (word-at nat-i 3) (object 'hA) (word-at (nat-n 2) 3) (word-at (nat-p 2) 3) (object 'hB) (word-at (nat-n 3) 3) (word-at (nat-p 3) 3) (object 'hK) (object 'hZ))
-														`(Lsyl (lz_toStrings hA hB ,V ,V hS hE hK hZ) ,facts))))))))))))))))))))))))))))
+														`(Lsyl (lz_toStrings hA hB ,V ,V ,V hS hE hK hZ) ,facts))))))))))))))))))))))))))))
 
 		# -- `big-bits`
 
@@ -160,7 +160,7 @@
 						((const 64 25) k 1 env (λ (env) ((below 1 (lit 25) nat-i (λ (d) `(Lsyl anr ,(over d)))) (after 1 k) 1 env (λ (env)
 							(branch (after 2 k) 1 env 1
 								(jump 115 (then (after 2 k)) 1 env (vals 1) `(Lsyl (lz_bigBits hS hE hK hZ) ,(up 1))))))))))))))))
-		(define all-ops (str #"((i = lp_add \/ i = lp_sub) \/ " both-ops ")"))
+		(define all-ops (str "(" digit-ops #" \/ " both-ops ")"))
 		(theorem F lbbAll ((U I T P Y C L H M D1 D2 E K Z W S class) (i x y a b set) (bound g o j e v n m b0 p d o1 n1 b1 p1 q1 s1 i1 e1 m1 n2 t i2 r m2 b2 p2 q set)
 				(hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z")) (goal all-ops 76)
 			(let ((with `(iand ,(ready 1) (iand ,(state 1) (iand ,((fact 'anl) 1) anr)))))
