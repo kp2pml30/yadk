@@ -13,7 +13,7 @@
 		(only (backend baseline proof common) offset)
 		(only (backend baseline proof items) wits)
 		(only (backend baseline proof terms) add-public)
-		(only (backend baseline proof wholes) named-in item-of record-of lifts made opens-not)
+		(only (backend baseline proof rowtexts) named-in hyp item-of record-of lifts made opens-not)
 		(prefix (only (backend baseline proof joins) F) backend/baseline/proof/joins:)
 		(prefix (only (backend baseline proof keeps) F) backend/baseline/proof/keeps:)
 		(prefix (only (backend baseline proof fresh-lifts) F) backend/baseline/proof/fresh-lifts:)
@@ -43,7 +43,6 @@
 		(define all-classes
 			'(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo Ew X Is Y Un Rn P L R N Fn An Qn Cv Dv Vv Cn Vn Mn Bc Sh Be Sl Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Dk Dn Ef Bi Ns Va Ki Uc Re))
 		(define all-sets '(M A B C O G Z Ew X Is Y Fn An Cv Dv Vv Bc Hk Dk Dn Uc Re))
-		(define (hyp v) (string->symbol (str "h" (symbol->string v))))
 		(define (binders text bound) `((,@(named-in text all-classes) class) ,@bound ,@(map (λ (v) (list (hyp v) (str "xSet " (symbol->string v)))) (named-in text all-sets))))
 		(define ends '(hB hC hO hG hZ))
 
@@ -78,8 +77,8 @@
 		(define world " Ui Ii Ti Ai Oi Wi Yi Ci Li ")
 		(define q "(natv Qn)")
 		(define (block b count types) (str "(blt_with (blt_put blc_any_block mz mz " b " mz mz mz) " count " " types ")"))
-		(define (wants op count) (str "(pr M (pr Un (pr " (record-of (item-of op op-fields) count) " Is)) e. Lo -> "))
 		(define op-fields (list '("Fn" . hFn) '("An" . hAn) (cons q 'sxd_natvSet) '("Cv" . hCv) '("Dv" . hDv) '("Vv" . hVv)))
+		(define (wants op count) (str "(pr M (pr Un (pr " (record-of (item-of op op-fields) count) " Is)) e. Lo -> "))
 		(define (tells h r v z) (str "blz_tells Rr En" world h " " r " Re " v " " z))
 		(define (does d n s) (str "blz_does Rr En" world "Hk " d " " n " (yod_ty " s ") Is Ki Re"))
 		(define (sets h d n e v r) (str "blz_sets Rr En" world h " " d " Ns " n " " e " " v " " r " Re"))

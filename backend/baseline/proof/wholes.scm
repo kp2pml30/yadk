@@ -10,8 +10,8 @@
 		(backend object proof tac)
 		(only (backend object proof simtac) congr)
 		(only (backend baseline proof walk) le add-theorem)
-		(only (backend baseline proof blocks) mm0-name)
 		(only (backend baseline proof common) offset)
+		(only (backend baseline proof rowtexts) named-in hyp item-of record-of lifts made opens-not)
 		(only (backend baseline proof ways) below-word)
 		(only (backend baseline proof terms) add-public)
 		(only (backend baseline proof joins) join-items)
@@ -22,7 +22,7 @@
 		(prefix (only (backend baseline proof ends-row) F) backend/baseline/proof/ends-row:)
 		(prefix (only (backend baseline proof acts) F) backend/baseline/proof/acts:)
 		(prefix (only (backend baseline proof endings) F) backend/baseline/proof/endings:))
-	(export F named-in item-of record-of lifts made opens-not)
+	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/wholes"))
 		(import-unit F backend/baseline/proof/joins:F)
@@ -38,15 +38,9 @@
 		(define (ands ps) (foldr (λ (p r) (if r `(iand ,p ,r) p)) #false ps))
 
 		# --A half has only the classes that its text names
-		(define (tokens s)
-			(let loop ((cs (string->list s)) (word '()) (out '()))
-				(let ((put (if (null? word) out (cons (string->symbol (list->string (reverse word))) out))))
-					(cond ((null? cs) put) ((memq (car cs) '(32 40 41)) (loop (cdr cs) '() put)) (else (loop (cdr cs) (cons (car cs) word) out))))))
-		(define (named-in text xs) (let ((ts (tokens text))) (filter (λ (x) (memq x ts)) xs)))
 		(define all-classes
 			'(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo Ew X Is Y Un Rn P L R N Fn An Nn Gn In Vn Cv Dv Vv Sn Xt Bc Sl Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Ki Ei Xv Ra Uc Re))
 		(define all-sets '(M A B C O G Z Ew X Is Y Fn An Nn Gn In Vn Cv Dv Vv Xt Bc Hk Ki Ei Xv Ra Uc))
-		(define (hyp v) (string->symbol (str "h" (symbol->string v))))
 		(define (classes-of text) (named-in text all-classes))
 		(define (sets-of text) (map (λ (v) (list (hyp v) (str "xSet " (symbol->string v)))) (named-in text all-sets)))
 
@@ -82,8 +76,6 @@
 		(define free-g (list 'g 'blm_addSet (str "(pAdd (Tb1 u1) " g ")") (str "(lz_free " g ")")))
 		(define slot '(v sxd_natvSet "(natv Vn)"))
 		(define known (str "(pr " n " Xt)"))
-		# what the loop knows is `Y`, then what the row makes known
-		(define (made known) (str "(yb_set Y blr_lispKey " known ")"))
 		(define d-same (made known))
 		(define (made-set n-set x-set) `(blz_madeSet hY ,n-set ,x-set))
 
@@ -108,17 +100,8 @@
 		(define (inc k) `(Lsyl sxa_incV ,(n-is k)))
 		(define (low k) `(iand ,(nat-n k) ,(nums-at k 'anl)))
 
-		# --The texts: the item of the op OP with FIELDS, its record with COUNT words, what the machine does with them, and what items do
-		(define (item-of op fields) (str "(blt_put blc_" (mm0-name op) (foldr (λ (f r) (str " " (car f) r)) "" fields) ")"))
-		(define (record-of item count) (str "(blt_with " item " " count " X)"))
-		(define (lifts op item count js steps)
-			(λ (known-as grown y y-then)
-				(str "blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (" known-as " A) (" grown " A) Lo " item " " count " X Is " y " Un " js " " y-then
-					" Rn " steps " mz bln_" (mm0-name (str "row-" (substring op 3 (string-length op)))) " P L R N b")))
+		# --What items do
 		(define (does-of h d n s r k re) (str "blz_does Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li " h " " d " " n " " s " " r " " k " " re))
-		(define (opens-not op fields-set top-set)
-			(let ((op-is (offset (str "blc_" op))))
-				`(Lsyl (blz_opensNot ,(num op-is) ,fields-set ,top-set ,@(map (λ (o) (ne op-is (offset o))) '("blc_op-block" "blc_any-block" "blc_op-start")) ,(bkM-lt (offset "blc_op-rest") op-is)) (La1i tru))))
 
 		# The row of OP, whose statements are named NAME. FIELDS are those of its record behind the kind and COUNT the number of its words, each a text and its set; ITEMS and VALUES
 		# are as in `join-items`, and EQUAL gives their equalities. NUMS is what the numbers are, SLOTS-OK what the machine wants besides, MEANING what the Lisp does.
