@@ -1,0 +1,6 @@
+import "texts.mm0";
+--| IMUL of the registers `pAdd (pMul u8 U) V` and `pAdd (pMul u8 S) T`, and that it is the text of `bl_mul`
+def blo_imul (U V S T: class): class = $ blo_four (pAdd (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (pAdd (pMul u4 U) S)) (Tb1 (Tb1 (Tb1 u1))) (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2))))))
+  (pAdd (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) (pAdd (pMul u8 V) T)) $;
+theorem blo_doMul (V M O I H E D B J L T: class): $ (blo_to V M O I H E (bl_mul D B J) L T /\ (abl_num D /\ abl_num B)) /\
+  blm_low M (pAdd O I) u4 (blo_imul (abl_hi D) (abl_lo D) (abl_hi B) (abl_lo B)) -> blo_to V M O (pAdd I u4) H E J L T $;
