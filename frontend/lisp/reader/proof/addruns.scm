@@ -167,8 +167,8 @@
 		(define F (fold (λ (F wu) (add-run F (car wu) (cdr wu))) F (zip cons add-ways uses)))
 
 		# -- The last node of what is open, if it has one, lies between the list and the first free node. Only a list with one can have a dot
-		(def F local lrwLast ((B O L E class) (dummy z set)) wff #"E. z (L = lrn_at B z /\ ((pNat z /\ ~ paLT z (ms O)) /\ paLT z E))")
-		(def F local lrwOpenAt ((M B O L E K class)) wff #"lrn_slot M B O mz K /\ (L = mz /\ ~ K = Tb1 (Tb1 u1) \/ lrwLast B O L E)")
+		(def F local lrwLastIn ((B O L E class) (dummy z set)) wff #"E. z (L = lrn_at B z /\ ((pNat z /\ ~ paLT z (ms O)) /\ paLT z E))")
+		(def F local lrwOpenAt ((M B O L E K class)) wff #"lrn_slot M B O mz K /\ (L = mz /\ ~ K = Tb1 (Tb1 u1) \/ lrwLastIn B O L E)")
 		(theorem F lrwOpenAtC ((M B O L E K J class)) #"K = J -> (lrwOpenAt M B O L E K <-> lrwOpenAt M B O L E J)" (proof (by congr)))
 		(theorem F lrwOpenPut ((M B class) (o l e k set) (bound j set)) #"lrwOpenAt M B o l e k -> E. j lrwOpenAt M B o l e j" '(!! xPut j xSetS (mpbird (Lsyl lrwOpenAtC anr) anl)))
 		(theorem F lrwOpenNone ((M B O L E K class)) #"lrn_slot M B O mz K /\ (L = mz /\ ~ K = Tb1 (Tb1 u1)) -> lrwOpenAt M B O L E K" '(iand anl (orld anr)))
@@ -179,7 +179,7 @@
 		(theorem F lrwDotSome ((K A class) (f set)) #"(lrn_opens K f A /\ A = lm_nil) -> ~ K = Tb1 (Tb1 u1)"
 			`(mtand (La1i ,(ne 0 1)) (Lsyl lrwDotNil (mpbid (Lsyl lrnOpensC anr) (Lsyl (mpbid (Lsyl lrnOpensAC anr) anl) anl)))))
 		(theorem F lrwAtZC ((B L E O Z Y class)) #"Z = Y -> (L = lrn_at B Z /\ ((pNat Z /\ ~ paLT Z (ms O)) /\ paLT Z E) <-> L = lrn_at B Y /\ ((pNat Y /\ ~ paLT Y (ms O)) /\ paLT Y E))" (proof (by congr)))
-		(theorem F lrwAtZPut ((B class) (o l e y set)) #"l = lrn_at B y /\ ((pNat y /\ ~ paLT y (ms o)) /\ paLT y e) -> lrwLast B o l e"
+		(theorem F lrwAtZPut ((B class) (o l e y set)) #"l = lrn_at B y /\ ((pNat y /\ ~ paLT y (ms o)) /\ paLT y e) -> lrwLastIn B o l e"
 			'(!! xPut z1 xSetS (mpbird (Lsyl lrwAtZC anr) anl)))
 		(theorem F lrwTopOpen ((M B Q class) (o l e j set) (bound i set)) "lrn_top M B Q o l e j -> E. i lrwOpenAt M B o l e i"
 			(open 'Lid (list '(k v a f h)
