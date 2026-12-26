@@ -96,11 +96,11 @@
 										(iand (iand ,(part (index-of (λ (j) (= i j)) with-words) (length with-words) (on 'anl 'anr)) (La1i ,(bkM-lt (list-ref xs 9) names))) (La1i ,(hyp-of (words-of xs)))))
 									(iand ,puts (iand (iand ,(at "front") ,(at "list")) ,(at "shift")))))
 								`(Lsyl (blr_growsBare blm_addSet ,@fs ,made) (iand
-									(iand (iand ,ordered ,(fits a)) (iand ,grown (iand ,place (La1i (blr_opBare ,(car fs) ,rest ,(not-listed (op-of xs))))))) ,puts)))))
+									(iand (iand ,ordered ,(fits a)) (iand ,grown (iand ,place (La1i (!! blr_opBare j k ,(car fs) ,rest ,(not-listed (op-of xs))))))) ,puts)))))
 					(if (= a 0) next `(mpbird ,(congr 'congr_blr_grows same same same same same same (sum a item) same same) ,next))))
 			(define (with-item xs made)
 				(pS (pS (apply pS (map cdr (item-values xs))) (if (listed? xs) (pS (cdr (value (count-of xs))) (hyp-of (words-of xs))) (pS (num 0) (num 0)))) made))
-			(add-theorem F name `((A B C O S Zs Is ,@vars class) (m set) (bound g l s set) (hIs "xSet Is") ,@(map (λ (v) (list (hyp-of v) (str "xSet " (symbol->string v)))) vars))
+			(add-theorem F name `((A B C O S Zs Is ,@vars class) (m set) (bound g l s j k set) (hIs "xSet Is") ,@(map (λ (v) (list (hyp-of v) (str "xSet " (symbol->string v)))) vars))
 				(str "(" order #" /\ " (conj (map (λ (i) (list-words (list-ref items i))) with-words)) #") /\ " (stored-text items) " -> blr_grows m A S Zs (blr_lispPlaces A) " bottom " " (place-text (* item count)) " Is " (made-text items))
 				(let loop ((i 0) (xs items) (grown '(Lsyl blr_growsNone (La1i tru))) (made 'hIs))
 					(if (null? xs) grown (loop (+ i 1) (cdr xs) (step i (car xs) grown made) (with-item (car xs) made))))))
