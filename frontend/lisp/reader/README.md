@@ -105,6 +105,7 @@ pushes, writes or makes more than the count knows; write `parts.myair` again whe
   its 8 words are the record), `copydown.scm` with `lrw_rowLoop`, `lrw_constsLoop` and `lrw_runtimeLoop` (`goes-in-front`, whose words go as `copies.mm0` says). The blocks of the first loop: `loopstate.mm0` has its state in the arena, `lrt_loop`, and `rowstate.mm0`
   that before a row, `lrt_rowAt`; `lrw_addRuns` of `addruns.scm` and `lrw_walkRuns` of `walks.scm` are `add` and `walk` as a whole, and `rowword.scm` is
   `row-nothing` for an octet that begins a word. For a text that `push/read` refuses nothing is claimed, neither that the reader refuses it too nor that it ends:
-  `tests/check.sh` tests that it does
+  `tests/check.sh` tests that it does. The bound of the steps is quadratic in the length of the text. That the first loop is linear is only measured, and argued:
+  `closes-marks` and `without-dot` take 1 turn for each mark and each node of a list, and each list is completed once
 - `tests/check.sh [YA-ELAB [COUNT [SEED]]]`: all tests; with `SHAPES=1` how much of the arena the worst texts use. Each compiled program runs with
   1 GiB of memory (`elab/limited.sh`), as those that are tested have no collector. So it needs `systemd-run --user` and refuses to run without it
