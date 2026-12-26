@@ -18,7 +18,7 @@
 		(prefix (only (frontend lisp reader proof octets) F) frontend/lisp/reader/proof/octets:)
 		(prefix (only (frontend lisp reader proof ledger) F) frontend/lisp/reader/proof/ledger:)
 		(prefix (only (frontend lisp reader proof walks) F) frontend/lisp/reader/proof/walks:))
-	(export F add-quiet)
+	(export F add-quiet put-all)
 	(begin
 		(define F (unit "frontend/lisp/reader/proof/rowstate"))
 		(import-unit F frontend/lisp/reader/proof/octets:F)
