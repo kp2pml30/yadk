@@ -117,12 +117,13 @@
 					(k-fits `(iand (Lsyl blr_twoNat ,(fst nn)) (Lsyl blr_twoBelow ,nn))) (split `(Lsyl blm_sameLess (iand (Lsyl blr_wroteSplit (iand ,ordered ,k-fits)) ,wrote-m)))
 					(recorded `(Lsyl blm_sameLess (iand (Lsyl blr_splitRecording ,ordered) ,split)))
 					(firm `(Lsyl (blr_recordFirm hBc) (iand (iand ,ordered ,recorded) (iand (iand ,(fst goes) ,count) (Lsyl ordIrrefl ,(fst (snd `(Lsyl blm_loadBits ,count))))))))
-					(new-book `(Lsyl (!! blr_lispGrown j w k z) ,after)) (new-set `(Lsyl (!! blr_typedSet t a c i v k w j z o p q s) ,after)))
+					(grows `(iand (iand ,(fst after) (iand (iand ,wrote-m (Lsyl blr_wroteSpares (iand ,ordered ,k-fits))) ,(pth after 'anr 'anl 'anr))) ,(pth after 'anr 'anr)))
+					(new-book `(Lsyl (!! blr_lispGrown j w k z) ,grows)) (new-set `(Lsyl (!! blr_typedSet t a c i v k w j z o p q s) ,grows)))
 				(named `(iand
 					(iand ,recorded ,(on 'anr 'anr))
 					(iand
 						(iand (Lmpd ,new-book(Lsyl (!! blr_lispSays k x) (iand (La1i xSetS) (iand (iand (La1i blm_addSet) ,new-set) (Lsyl (!! blr_headPair d f) (iand (La1i blm_addSet) ,new-set))))))
-							(Lsyl (!! blr_lispLast d f u v i j k w x hM xSetS hNn) (iand (iand (La1i (xSetP hNn hXt)) ,firm) ,after)))
+							(Lsyl (!! blr_lispLast d f u v i j k w x hM xSetS hNn) (iand (iand (La1i (xSetP hNn hXt)) ,firm) ,grows)))
 						(Lmpd (iand ,split (iand ,count ,new-book)) (Lsyl (!! eal m) (Lsyl anr ,goes)))))))))
 
 		# --A whole row: NAME of the op OP, which adds the name `Nn` of the type KIND by WAY and pushes ITEMS with the words of VARS. NUMS says what the numbers of its
@@ -180,11 +181,11 @@
 					(F (add-theorem F (called "Lift") `((,@lift-classes ,@more class) (b set) (bound ,@row-bound set) ,@lift-sets) lift-text
 						(let* ((rest (apply pS (cdr item-sets))) (h (λ steps (apply on (append '(anl anl anl) steps)))) (in (λ steps (apply on (append '(anl anl anr) steps)))) (ready (in 'anl 'anl)))
 							(named `(Lsyl (blr_liftFirst hA hB hC hO hG hZ hIs) (iand
-								(iand (La1i (ax_mp (ax_mp (iani ,(le (offset "blc_op-program") op) ,(bkM-lt op (offset "blc_op-fill"))) (blr_recordOf ,(num op) ,rest)) (blr_recordFirst (xSetP ,(num op) ,rest))))
+								(iand (La1i (ax_mp (ax_mp (iani ,(le (offset "blc_op-program") op) ,(bkM-lt op (offset "blc_op-fill"))) (blr_recordOf ,(num op) ,rest)) (blr_recordFirst ,(num op) ,rest ,(le (offset "blc_up") op))))
 									(iand ,(n octets) ,fits))
 								(exp (Lsyl (!! ,(called "Split") m) (exp (exp (Lsyl (!! ,(called "Row") ,@row-bound ,@(map car row-sets)) (iand
 									(iand (iand ,ready ,(in 'anr 'anl)) (Lsyl (blr_headLoads ,@item-sets) (iand ,(pth ready 'anr 'anl 'anl 'anl) ,(in 'anl 'anr))))
-									(iand (iand ,(h 'anl) (iand (Lsyl (!! blr_lispKnows j x hM hNn hXt) ,(in 'anr 'anr 'anl)) (Lmpd ,(in 'anr 'anr 'anr) ,(h 'anr))))
+									(iand (iand ,(h 'anl) (iand (Lsyl (!! blr_lispKnows j x hM hNn hXt) ,(in 'anr 'anr 'anl)) (Lmpd ,(in 'anr 'anr 'anr 'anl) ,(h 'anr))))
 										(iand anlr (Lsyl (!! blr_headEndingOf m) anr))))))))))))))))
 				(add-public F (called "") `((,@lift-classes ,@more class) (b set) ,@lift-sets) lift-text (with-dummies ,(names-of (length row-bound)) (cons (called "Lift") (map car lift-sets))))))
 	))

@@ -1,0 +1,13 @@
+import "holes.mm0";
+import "rewound.mm0";
+--| Where the start of a 2nd arm writes, without a comparison that was fused: the 8 octets at the hole `E`, and the struct
+def blr_hollow (A O E: class): class = $ blm_and (blm_span (pAdd (pAdd O E) mz) (pAdd (pAdd O E) u8)) (blm_and (blm_span (pAdd A blf_body) (pAdd A blf_last_block))
+  (blm_and (blm_span (pAdd A blf_gen) (pAdd A blf_opens)) (blm_and (blm_span (pAdd A blf_change) (pAdd A blf_changes_end)) (blm_and (blm_span (pAdd A blf_open) (pAdd A blf_opens_end))
+    (blm_and (blm_span (pAdd A blf_head) (pAdd A blf_spare)) (blm_and (blm_span (pAdd A blf_head_frame) (pAdd A blf_args)) (blm_span (pAdd A blf_places) (pAdd A blc_size_arena)))))))) $;
+--| The octets of the hole are those of the ELF `V`, and all others stay
+theorem blr_holeOctet (M N A B C O S E V W X T J U: class) {i: set}: $ ((bls_order A B C O S /\ blm_same (blr_hollow A O E) M N) /\
+    ((((mem_raw_loadRel M (pAdd O E) u8 W /\ pNat (pAdd O E)) /\ blh_empty M (pAdd O E)) /\ (pAdd W X = T /\ blt_four V E X)) /\ (pNat E /\ mem_raw_loadRel N (pAdd O E) u8 T))) /\
+  ((pNat J /\ (~ paLT J E /\ paLT J (pAdd E u4))) /\ abs_ob V J U) -> pr (pAdd O J) U e. N $;
+theorem blr_otherOctet (M N A B C O S E V W X T J U: class) (hU: $ xSet U $): $ ((bls_order A B C O S /\ blm_same (blr_hollow A O E) M N) /\
+    ((((mem_raw_loadRel M (pAdd O E) u8 W /\ pNat (pAdd O E)) /\ blh_empty M (pAdd O E)) /\ (pAdd W X = T /\ blt_four V E X)) /\ (pNat E /\ mem_raw_loadRel N (pAdd O E) u8 T))) /\
+  ((pNat J /\ pNat U) /\ (paLT J E \/ ~ paLT J (pAdd E u4))) -> pr (pAdd O J) U e. M -> pr (pAdd O J) U e. N $;

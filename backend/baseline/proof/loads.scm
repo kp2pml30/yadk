@@ -28,17 +28,18 @@
 		(define small (number-text (expt 2 40)))
 		(define names (number-text (offset "blc_names")))
 
-		# --For all 3 rows: a statement on the sets NAMES holds for the classes with their names in capitals
-		(define (for-sets F name params names text proof)
+		# --For all 3 rows: a statement on the sets NAMES holds for the classes with their names in capitals. It binds BOUNDS itself
+		(define (for-sets F name params names text proof . bounds)
 			(define (called s) (string->symbol (str (symbol->string name) s)))
 			(define classes (append params (map big names)))
 			(define count (length names))
 			(define equal (foldr (λ (x r) (let ((e (str (symbol->string x) " = " (symbol->string (big x))))) (if r (str e #" /\ (" r ")") e))) #false names))
-			(let* ((F (add-theorem F (called "S") `((,@params class) (bound ,@names set)) text proof))
-					(F (add-theorem F (called "C") `((,@classes class) (,@names set)) (str equal " -> ((" text ") <-> (" (upper text names) "))") '(:steps (by congr)))))
-				(add-theorem F name `((,@classes class) (bound ,@names set) ,@(map (λ (x) (list (hyp x) (str "xSet " (symbol->string (big x))))) names)) (upper text names)
+			(let* ((F (add-theorem F (called "S") `((,@params class) (bound ,@names ,@bounds set)) text proof))
+					(F (add-theorem F (called "C") `((,@classes class) (,@names set) ,@(if (null? bounds) '() `((bound ,@bounds set)))) (str equal " -> ((" text ") <-> (" (upper text names) "))") '(:steps (by congr)))))
+				(add-theorem F name `((,@classes class) (bound ,@names ,@bounds set) ,@(map (λ (x) (list (hyp x) (str "xSet " (symbol->string (big x))))) names)) (upper text names)
 					(named `(ax_mp tru ,(wits (map (λ (x) (list x (hyp x))) names)
-						`(mpbid (Lsyl ,(called "C") ,(apply all (map (λ (i) (at count i)) (iota 1 1 (+ count 1))))) (La1i (!! ,(called "S") ,@names)))))))))
+						`(mpbid (Lsyl ,(if (null? bounds) (called "C") `(!! ,(called "C") ,@bounds)) ,(apply all (map (λ (i) (at count i)) (iota 1 1 (+ count 1)))))
+							(La1i (!! ,(called "S") ,@names ,@bounds)))))))))
 		(define (instances names) (fold (λ (p x) (if p `(Lsyl (!! eal ,x) ,p) `(!! eal ,x))) #false names))
 		# the item of the op OP starts no block
 		(define (shut F name op)

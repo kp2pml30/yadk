@@ -17,7 +17,8 @@
 		(prefix (only (frontend lisp lower proof cutting) F) frontend/lisp/lower/proof/cutting:))
 	(export F
 		all sets-to at-value const own free next num-is name-is set-of nat-set nothing none item-of item-text item-set with-text before before-set
-		a-let a-do meant a-num any-of an-addr put-slot tag put-code code-of does with-rest)
+		a-let a-do meant a-num any-of an-addr put-slot tag put-code code-of does with-rest
+		new-object given cut opened-by block-shown)
 	(begin
 		(define F (unit "backend/baseline/proof/means"))
 		(import-unit F backend/baseline/proof/bodies:F)
@@ -132,9 +133,8 @@
 		(define (named-by . steps) (apply on (append '(anl anl anr) steps)))
 		(define x (free nn (named-by 'anl)))
 		(define y (next x (named-by 'anr 'anl)))
-		(define slots (const 2))
 		(define seq (str "(s_lz_seq (nat_inc Nn) " (digits 2) ")"))
-		(define seq-set (sets-to 's_lz_seqSet (sets-to 'nat_incSet 'hNn) (set-of slots)))
+		(define seq-set (sets-to 's_lz_seqSet (sets-to 'nat_incSet 'hNn) (set-of (const 2))))
 		(define kinds "(sx_Cons sx_oAny (sx_Cons sx_oAny Sn))")
 		(define kinds-set '(ax_mp (ax_mp hSn (ax_mp sx_oAny_set sx_Cons_set)) (ax_mp sx_oAny_set sx_Cons_set)))
 		(define count (cons "(ms (natv Nn))" '(ax_mp sxd_natvSet skvSucSet)))
@@ -146,8 +146,8 @@
 			(str #"(((sx_isNat Nn /\ sx_isNat Mn) /\ " specs #") /\ (bls_isName (lz_free (natv Nn)) /\ (bls_isName (ms (lz_free (natv Nn))) /\ " others #"))) /\ "
 				"(blt_names (ms (natv Nn)) Xa " seq #" /\ (blz_kinds " kinds #" (ms (ms (natv Nn))) Xt /\ pr " start " Dn e. En))"))
 		(define words (on 'anl 'anr))
-		# the state before the row from that of the block's start: the end of the body and the numbers before it
-		(define (cut opened)
+		# the state before the row from that of the block's start: the end of the body and the numbers before it, the first one SLOTS of the object
+		(define (cut opened slots)
 			(define known (list 'hD zero (list-ref opened 3)))
 			(define item (item-of "op-new" nothing x y mm (const 1) (list "" "" (car count) (cdr count))))
 			(define seq-list `(Lsyl blz_namesList ,(fst words)))
@@ -175,7 +175,7 @@
 		(define rest (list (on 'anr 'anl) 'hTn "Is" 'hIs))
 		(define behind (tag inside (put-code inside (put-slot inside (any-of inside rest x new-object) new-object (const 1) x env) qn x y) wn x y))
 		(define opened (opened-by behind))
-		(define made (cut opened))
+		(define made (cut opened (const 2)))
 		(define one (digits 1))
 		(define (named-term t) (str "(sx_oLet " (car x) " (sx_oToAny " one ") " t ")"))
 		(define (slot-term t) (str "(s_lz_set " one " " one " " (car env) " " (car x) " " (named-term t) ")"))

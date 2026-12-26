@@ -220,13 +220,13 @@
 		(define F (add-theorem F 'blr_varLift `((,@lift-classes class) (b set) (bound ,@lift-bound set) ,@lift-sets) lift-text
 			(let* ((rest (apply pS (cdr record-hyps))) (h (λ steps (apply on (append '(anl anl anl anl) steps)))) (in (λ steps (apply on (append '(anl anl anl anr) steps)))) (ready (in 'anl 'anl)))
 				(named `(Lsyl (blr_liftFirst hA hB hC hO hG hZ hIs) (iand
-					(iand (La1i (ax_mp (ax_mp (iani ,(le (offset "blc_op-program") op-variable) ,(bkM-lt op-variable fill)) (blr_recordOf ,(num op-variable) ,rest)) (blr_recordFirst (xSetP ,(num op-variable) ,rest))))
+					(iand (La1i (ax_mp (ax_mp (iani ,(le (offset "blc_op-program") op-variable) ,(bkM-lt op-variable fill)) (blr_recordOf ,(num op-variable) ,rest)) (blr_recordFirst ,(num op-variable) ,rest ,(le (offset "blc_up") op-variable))))
 						(iand ,(n octets) (La1i ,(le octets deepest))))
 					(exp (Lmpd (Lsyl (!! blr_varWords n s) (iand (iand ,(on 'anr 'anl 'anl 'anr) ,(on 'anr 'anl 'anr)) ,(on 'anl 'anl 'anr))) (!! opsElim n (exp (Lsyl (!! blr_varSplit m) (exp (exp
 						(Lsyl (!! blr_varRow y h g l r m ,@post-bound ,@(map car row-sets) xSetS) (iand (iand
 							(iand
 								(iand (iand ,ready ,(in 'anr 'anl)) (Lsyl (blr_varLoads ,@(cdr record-hyps)) (iand ,(pth ready 'anr 'anl 'anl 'anl) ,(in 'anl 'anr))))
-								(iand (iand ,(h 'anl 'anl 'anl) (iand (Lsyl (!! blr_lispKnows j x hM hNn hXt) ,(in 'anr 'anr 'anl)) (Lmpd ,(in 'anr 'anr 'anr) ,(h 'anr))))
+								(iand (iand ,(h 'anl 'anl 'anl) (iand (Lsyl (!! blr_lispKnows j x hM hNn hXt) ,(in 'anr 'anr 'anl)) (Lmpd ,(in 'anr 'anr 'anr 'anl) ,(h 'anr))))
 									(iand anlr (Lsyl (!! blr_headEndingOf m) anr))))
 							,(on 'anl 'anl 'anr)) ,(h 'anl 'anl 'anr))))))))))))))))
 		(define F (add-public F 'blr_variable `((,@lift-classes class) (b set) ,@lift-sets) lift-text (with-dummies ,(names-of (length lift-bound)) (cons 'blr_varLift (map car lift-sets)))))

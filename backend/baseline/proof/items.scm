@@ -47,7 +47,7 @@
 		(define next-pair "pr (pr B (pAdd (pAdd q blc_size_record) (pMul u8 e))) r")
 		(define next-made "pr (pr B q) (pr (blt_with f e x) r)")
 		(define push-made "pr (pr (pAdd p blc_size_work) q) (pr (blt_with f e x) r)")
-		(define next-new #"pr B f e. Dp /\ blt_record M U q f e x")
+		(define next-new #"pr mz f e. Dp /\ blt_record M U q f e x")
 		(define push-new #"((pNat p /\ ~ paLT p B) /\ pr p f e. Dp) /\ blt_work M T p f e x")
 		(define next-row (str "(" next-pair #" e. i /\ (" next-new #")) /\ y = " next-made))
 		(define push-row (str #"(pr (pr p q) r e. i /\ (" push-new #")) /\ y = " push-made))
@@ -81,7 +81,7 @@
 			(ind-one 'blt_comesAt `(xSetP (xSetP blm_addSet xSetS) (xSetP ,with xSetS)) 'anl
 				`(Lsyl (!! blt_pushRow p q f e x r) (iand (iand ,in-i ,(on 'anl 'anl 'anl 'anr)) ,(on 'anl 'anr)))))
 		(define comes "blt_comes M T U B Z Dp ")
-		(define (next q f e x r) (str comes "B (pAdd (pAdd " q " blc_size_record) (pMul u8 " e ")) " r #" /\ (pr B " f #" e. Dp /\ blt_record M U " q " " f " " e " " x
+		(define (next q f e x r) (str comes "B (pAdd (pAdd " q " blc_size_record) (pMul u8 " e ")) " r #" /\ (pr mz " f #" e. Dp /\ blt_record M U " q " " f " " e " " x
 				") -> " comes "B " q " (pr (blt_with " f " " e " " x ") " r ")"))
 		(define (push p q f e x r) (str comes p " " q " " r #" /\ (((pNat " p #" /\ ~ paLT " p #" B) /\ pr " p " " f #" e. Dp) /\ blt_work M T " p " " f " " e " " x
 				") -> " comes "(pAdd " p " blc_size_work) " q " (pr (blt_with " f " " e " " x ") " r ")"))

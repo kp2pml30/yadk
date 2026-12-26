@@ -1,0 +1,68 @@
+import "shapes.mm0";
+import "bodies.mm0";
+import "records.mm0";
+import "filed.mm0";
+import "../../../frontend/lisp/compiler/linux.mm0";
+--| The compiler as a whole, for a program of the Lisp's dialect: what is to be proved, and that it follows from what each part of the proof says
+--| The octets that `need` gives for an input of rank 2 of `N` octets
+def blt_part (J S T: class): class = $ pAdd (pMul (pAdd J u1) S) T $;
+def blt_need (N Z: class) (.j .k: set): wff = $ E. j E. k (((pNat j /\ pNat k) /\ (pAdd (pMul u40 j) k = N /\ paLT k u40)) /\
+  Z = pAdd (pAdd (pAdd (pAdd blc_size_arena (blt_part j u8 u8)) (blt_part j blc_branch_share blc_branch_slack))
+    (blt_part j blc_change_share_large blc_change_slack)) (blt_part j blc_out_share_large blc_out_slack)) $;
+--| The input is the `N` octets at `I`, and the arena the `K` octets at `A`, whatever is in them: at least as many as `need` gives, and apart from the input
+def blt_room (M A I N K: class) (.z: set): wff = $ (((pNat I /\ pNat N) /\ ~ paLT u800000000000 (pAdd I N)) /\ blm_area M A K) /\
+  (blm_far (blm_span A (pAdd A K)) (blm_span I (pAdd I N)) /\ E. z ((pNat z /\ blt_need N z) /\ ~ paLT K z)) $;
+--| The octets from `out` to `pos` are `V`, and nothing outside of the arena has changed since `M`
+def blt_written (M A K V O: class) (.o: set): wff = $ E. o (((pNat o /\ mem_raw_loadRel O (pAdd A blf_out) u8 o) /\ mem_raw_loadRel O (pAdd A blf_pos) u8 (pAdd o (x_len V))) /\
+  bytes_slice O o (x_len V) = V) /\ blm_same (blm_span A (pAdd A K)) M O $;
+--| The programs that blocks as SX data are, of the bottom and with objects
+def blt_bottom (X: class) (.z .b .k .t: set): class = $ {z | E. b E. k E. t (pr b (pr k t) e. X /\ z = pr b (pr (sxd_from1 (sxd_ty k)) (sxd_term t)))} $;
+def blt_objects (X: class) (.z .b .k .t: set): class = $ {z | E. b E. k E. t (pr b (pr k t) e. X /\ z = pr b (pr (sxd_from1 (yod_ty k)) (yod_term t)))} $;
+--| What there is for a valid input before the first step: its records are the items `R`, which are the blocks `Q` with objects. The ELF `V` shows the blocks `X` for
+--| them behind the start of rank 1, `f`, of which `compile` sets only the op. `T` is the sum of the steps, and each number below `Nb` is a block with an address
+def blt_isStart (F: class) (.t: set): wff = $ E. t F = pr blc_op_start t $;
+def blt_header: class = $ Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2))))) $;
+def blt_plan (M A I N K Nb Rr En Y Dp Lo Ct R Q X J L V T: class) (.f .b .x: set): wff = $
+  (((blt_comes M (blr_apart A (pAdd A blf_stack) K) (blr_outside A K) (pAdd A blf_stack) (pAdd I N) Dp (pAdd A blf_stack) (pAdd I u40) R /\
+      blz_shows Rr En (blz_is u1 Y R Q mz)) /\ (bly_labels L /\ bly_elf V J)) /\
+    (blt_address L mz (pAdd u400000 blt_header) /\ (A. b ((pNat b /\ paLT b Nb) -> E. x blt_address L b x) /\ blr_says A Nb Lo))) /\
+  A. f (blt_isStart f -> blt_shows V L u400000 Rr En (blt_is u1 mz mz Y (pr (blt_with f mz mz) R) blt_header X mz J) /\ blt_sum Ct (pr (blt_with f mz mz) R) T) $;
+--| Where `compile` goes to `enter`: the header of the ELF is written, no body is open, and the start of rank 1 is at work before the items `R`
+def blr_begun (P L M A I N K Nb Y Dp Ev Lo Co Cc Cb R Ls V Nx O: class) (.f .j .b .c .o .q .g .s .d .w .u .r: set): wff = $
+  E. f E. j E. b E. c E. o E. q E. g E. s E. d E. w E. u E. r (
+    (((blm_ready P L O A Nx /\ blr_rowed j A L) /\ ((blt_isStart f /\ blr_high O A K f mz mz) /\ blr_allowed O A K Dp f mz mz)) /\
+      (blr_all j V V O A b c o K mz blt_header q mz s d w b u r mz Ls u400000 Nb mz /\
+        blr_body O A c K b (pAdd I N) Dp Ev Lo Co Cc Cb mz R (pr (blt_with f mz mz) R) Y mz q r)) /\ blm_same (blm_span A (pAdd A K)) M O) $;
+--| The records of the program `W` are the input, and `W` is one that the reader may make: within the limits, and never undefined
+def blt_given (P L M A I N K W Nx: class): wff = $ (((yb_layout P L /\ blb_has P) /\ pNat Nx) /\ blt_room M A I N K) /\
+  (blv_records M I N (blv_lisp W) /\ (blv_validLisp W /\ lcc_wellMade W)) $;
+--| From `compile` with these arguments the run gets to `compiled` with the ELF `V`, each step the only one there, after at most `Rt` steps for each octet and `Bs` more
+def blt_compiles (P L Rn M A I N K V Rt Bs Nx: class) (b: set) (.o: set): wff =
+  $ A. o (blt_written M A K V o -> blp_ok P L Rn bln_compiled o (sxd_from1 (cgr_w A mz)) b Nx) ->
+    blp_ok P L Rn bln_compile M (sxd_from1 (cgr_w A (cgr_w I (cgr_w N (cgr_w K mz))))) b (pAdd (pAdd (pMul Rt N) Bs) Nx) $;
+--| What is proved of `W`: there is an ELF that does on Linux only the calls that the events of `W` allow, and the compiler gets to it
+def blt_translates (P L Rn M A I N K W Rt Bs Nx: class) (b: set) (.v: set): wff =
+  $ E. v (refines (elf_regTraces v) (lm_linux (ll_traces lp_table lp_operations W)) /\ blt_compiles P L Rn M A I N K v Rt Bs Nx b) $;
+--| It is so if each part of the proof is. `hin`: what the input is and how the ELF is laid out; `hopen`: the walk of `compile`; `hloop`: the loop with all rows; `hsum`:
+--| the steps; `helf`, `hobjects` and `hlisp`: what the ELF, the blocks of the bottom and those with objects do. `k` is the number of blocks, and `e` what else the
+--| relations of the ranks 1 and 2 take from the input
+theorem blt_lispOf (P L Rn M A I N K W Dp Ev Co Cc Cb Ct Y Kc Kf Rt Bs Nx: class) {r q x j l v n k e m o: set} (b: set) (Rr En Lo: class k e)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hI: $ xSet I $) (hN: $ xSet N $) (hK: $ xSet K $)
+  (hin: $ blt_given P L M A I N K W Nx -> E. v E. r E. q E. x E. j E. l E. n E. k E. e blt_plan M A I N K k Rr En Y Dp Lo Ct r q x j l v n $)
+  (hopen: $ blt_given P L M A I N K W Nx /\ blt_plan M A I N K k Rr En Y Dp Lo Ct r q x j l v n ->
+    A. m (blr_begun P L M A I N K k Y Dp Ev Lo Co Cc Cb r l v Nx m -> blp_ok P L Rn bln_enter m (sxd_from1 (cgr_w A mz)) b (pAdd (pAdd n Kf) Nx)) ->
+      blp_ok P L Rn bln_compile M (sxd_from1 (cgr_w A (cgr_w I (cgr_w N (cgr_w K mz))))) b (pAdd Kc (pAdd (pAdd n Kf) Nx)) $)
+  (hloop: $ blt_given P L M A I N K W Nx /\ blt_plan M A I N K k Rr En Y Dp Lo Ct r q x j l v n ->
+    blr_begun P L M A I N K k Y Dp Ev Lo Co Cc Cb r l v Nx m /\ A. o (blt_written M A K v o -> blp_ok P L Rn bln_compiled o (sxd_from1 (cgr_w A mz)) b Nx) ->
+      blp_ok P L Rn bln_enter m (sxd_from1 (cgr_w A mz)) b (pAdd (pAdd n Kf) Nx) $)
+  (hsum: $ blt_given P L M A I N K W Nx /\ blt_plan M A I N K k Rr En Y Dp Lo Ct r q x j l v n ->
+    ((pNat Kc /\ pNat (pAdd n Kf)) /\ pNat (pAdd (pMul Rt N) Bs)) /\ ~ paLT (pAdd (pMul Rt N) Bs) (pAdd Kc (pAdd n Kf)) $)
+  (helf: $ blt_given P L M A I N K W Nx /\ blt_plan M A I N K k Rr En Y Dp Lo Ct r q x j l v n -> refines (elf_regTraces v) (yb_traces (blt_bottom x)) $)
+  (hobjects: $ blt_given P L M A I N K W Nx /\ blt_plan M A I N K k Rr En Y Dp Lo Ct r q x j l v n -> refines (yb_traces (blt_bottom x)) (yo_traces (blt_objects q)) $)
+  (hlisp: $ blt_given P L M A I N K W Nx /\ blt_plan M A I N K k Rr En Y Dp Lo Ct r q x j l v n ->
+    refines (yo_traces (blt_objects q)) (lm_linux (ll_traces lp_table lp_operations W)) $):
+  $ blt_given P L M A I N K W Nx -> blt_translates P L Rn M A I N K W Rt Bs Nx b $;
+--| With a pass in front that makes `W` of the text `X`, as the reader does: what `lm_correct` asks of a text and an ELF
+theorem blt_textOf (P L Rn M A I N K W X Rt Bs Nx: class) {v p: set} (b: set):
+  $ (lm_text X p /\ refines (ll_traces lp_table lp_operations W) (lm_limited lp_table lp_operations p)) /\ blt_translates P L Rn M A I N K W Rt Bs Nx b ->
+    E. v (E. p (lm_text X p /\ refines (elf_regTraces v) (lm_linux (lm_limited lp_table lp_operations p))) /\ blt_compiles P L Rn M A I N K v Rt Bs Nx b) $;
