@@ -1,6 +1,7 @@
 import "stack.mm0";
 import "trails.mm0";
 import "stays.mm0";
+import "onlynames.mm0";
 --| 2. What the records on the stack mean. In `M` the nodes at `B`, with the leaves `V`, end at `E`: the node at `P`, and the list from `P` on, are
 --| the datum `D` with `Z` nodes. `P` comes behind `O` in its list
 def lrl_node (M B V E P Z D: class) (.x .e: set): wff = $ E. x E. e (((P = lrn_at B x /\ e = pAdd x Z) /\ (pNat Z /\ ~ paLT E (lrn_at B e))) /\ lrn_is M B V x e D) $;
@@ -39,7 +40,7 @@ def lrl_fresh (b: set) (C D: class): wff = $ ~ (b ec. C \/ b ec. D) $;
 def lrl_doesRest (M B V E P F X Y I W C D Q: class) (.v .x .b: set): wff = $ E. v E. x E. b (((lrl_does M B V E F P u1 u2 (pAdd Y (Tb1 u1)) mz Y x v /\ lrl_number b X) /\
   (lrl_fresh b C D /\ Q = lt_add C b)) /\ (I = lra_rest b (lpg_rest (pAdd Y (Tb1 u1))) x /\ W = pAdd v u2)) $;
 def lrl_doesBody (M B V E P X I W C D Q: class) (.z .q .e .g .a .o .t .x .b: set): wff = $ E. z E. q E. e E. g E. a E. o E. t E. x E. b (
-  (((lrl_nodes M B V E P z (lm_pair q (lm_pair e lm_nil)) /\ lrl_binds q mz g a o t x) /\ lrl_number b X) /\ (lrl_fresh b C D /\ Q = lt_add C b)) /\
+  ((((lrl_nodes M B V E P z (lm_pair q (lm_pair e lm_nil)) /\ lrl_takesNode M B E P) /\ lrl_binds q mz g a o t x) /\ lrl_number b X) /\ (lrl_fresh b C D /\ Q = lt_add C b)) /\
     (I = lra_body b a g o t e /\ W = pMul u10 z)) $;
 def lrl_doesLeave (I W: class) (.n .t: set): wff = $ E. n E. t (I = lra_leave n t /\ W = u1) $;
 def lrl_doesEnd (I W C D R: class) (.b .t .o: set): wff = $ E. b E. t E. o ((lrl_fresh b C D /\ R = lt_add D b) /\ (I = lra_end b t o /\ W = u1)) $;

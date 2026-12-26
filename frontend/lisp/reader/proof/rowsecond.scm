@@ -36,28 +36,7 @@
 		(define (num k) `(La1i ,(bkM-nat k)))
 		(define (mps f . args) (fold (λ (acc a) `(Lmpd ,a ,acc)) `(Lsyl ,f ,(car args)) (cdr args)))
 
-		# -- An item that is written where the last one lay
-		(define names (between F "lrl_item" '((U todos #false) (V U #false) (E V consts_at))))
-		(define F (car names)) (define by-ends (caddr names))
-		(define spans '(("todo" "todos") (V E)))
-		(define put "(blm_and (blm_span (pAdd A blf_reader_todo) (pAdd A blf_reader_todos)) (blm_span V E))")
-		(theorem F lrlItemSpans ((A Q U V E class)) (str (cadr names) " -> blm_less " put #" (lrl_loose A Q) /\ blm_far " put " (blm_span (lrc_todos A Q) U)")
-			`(iand ,(joined 'blm_lessAnd (map (λ (s) ((by-ends 'less) 'Lid (list s) '(("begun" "number") ("todo" "todos") (todos consts_at)))) spans)) ,((by-ends 'far) 'Lid spans '((todos U)))))
-		(theorem F lrlItemLia ((U E K class)) (str #"((pNat U /\ pNat E) /\ (pNat K /\ ~ paLT u40 K)) /\ ~ paLT E (pAdd U u40) -> (pNat (pAdd U mz) /\ ~ paLT (pAdd U mz) U) /\ "
-			#"((pNat (pAdd U K) /\ ~ paLT (pAdd U K) (pAdd U mz)) /\ ~ paLT E (pAdd U K))") (proof (by lia :cert (#false (#false ((1 1) (0 1)))))))
-		(theorem F lrl_itemKept ((A Q U K class) (hK "pNat K") (hL "~ paLT u40 K"))
-			(str #"(pNat A /\ pNat Q) /\ ((pNat U /\ ~ paLT U (lrc_todos A Q)) /\ ~ paLT (lrc_consts_at A Q) (pAdd U u40)) -> "
-				#"blm_less (blm_and (blm_span (pAdd A blf_reader_todo) (pAdd A blf_reader_todos)) (blm_span (pAdd U mz) (pAdd U K))) (lrl_loose A Q) /\ "
-				"blm_far (blm_and (blm_span (pAdd A blf_reader_todo) (pAdd A blf_reader_todos)) (blm_span (pAdd U mz) (pAdd U K))) (blm_span (lrc_todos A Q) U)")
-			`(Lsyl lrlItemSpans (iand anl (iand ,(fst 'anr) (Lsyl lrlItemLia (iand (iand (iand ,(fst (fst 'anr)) (Lsyl lrc_nat_consts_at anl)) (La1i (iani hK hL))) ,(snd 'anr)))))))
-		(theorem F lrlOwnLia ((X N S class)) #"((pNat X /\ pNat N) /\ pNat S) /\ ~ paLT u100000000 S -> pNat (pAdd (pMul u100000000 (ms X)) N) /\ ~ paLT (pAdd (pMul u100000000 (ms X)) N) (pAdd S N)" (proof (by lia :cert (#false ((0 1))))))
-		(theorem F lrl_ownSteps ((Q W K S class) (hK "pNat K") (hS "pNat S") (hL "~ paLT u100000000 S")) #"pNat Q /\ pNat W -> pNat (pAdd (lrl_own Q) (lrl_left Q W K)) /\ ~ paLT (pAdd (lrl_own Q) (lrl_left Q W K)) (pAdd S (lrl_left Q W K))"
-			`(Lsyl lrlOwnLia (iand (iand (iand (Lsyl lrlTurnSize anl) (lrlLeftNat hK)) (La1i hS)) (La1i hL))))
-
 		# -- The item for 1 expression weighs less
-		(theorem F lrlCutC ((X Y class)) #"X = Y -> ((pNat X /\ ~ paLT u4 X) <-> (pNat Y /\ ~ paLT u4 Y))" (proof (by congr)))
-		(theorem F lrlCut ((p wff)) #"T. -> pNat (ws_if p u4 mz) /\ ~ paLT u4 (ws_if p u4 mz)"
-			`(casesd (exp (mpbird (Lsyl lrlCutC (Lsyl ws_ifT anr)) (La1i (iani ,(bkM-nat 4) (ax_mp ,(bkM-nat 4) ordIrrefl))))) (exp (mpbird (Lsyl lrlCutC (Lsyl ws_ifF anr)) (La1i (iani ,(bkM-nat 0) ,(le 0 4)))))))
 		(define weights #"((pNat A /\ pNat Z) /\ (pNat X /\ ~ paLT u4 X)) /\ pAdd A (Tb0 (Tb0 (Tb1 u1))) = pAdd (pMul u10 Z) (pAdd (Tb1 u2) X)")
 		(theorem F lrlNoNodeLia ((A Z X class)) (str weights #" /\ ~ paLT mz Z -> paLT mz mz") (proof (by lia :cert ((0 1) (1 1) (2 16)))))
 		(theorem F lrlSomeNode ((A Z X class)) (str weights " -> paLT mz Z")
@@ -78,13 +57,10 @@
 				(cases* 'anr
 					(cases* 'anr (cases* 'anr (no 3 0) (snd 'anr)) (cases* 'anr (no 3 5) (cases* 'anr (no 4 1) (no 4 2))))
 					(cases* 'anr (no 2 4) (no 2 6)))))
-		(theorem F lrlKindIn ((C D class)) #"C = D -> ((pNat C /\ paLT C (Tb1 (Tb1 u1))) <-> (pNat D /\ paLT D (Tb1 (Tb1 u1))))" (proof (by congr)))
 		(define (kind k eq) `(mpbird (Lsyl lrlKindIn ,eq) (La1i (iani ,(bkM-nat k) ,(bkM-lt k 7)))))
-		(theorem F lrlBehindNat ((P L M A Q O Y T F H V W S R J N U Z B class)) "lrl_behind P L M A Q O Y T F H V W S R J N U Z B -> pNat V" (open 'Lid (list '(g1 c1 d1 k1) (fst (fst (fst (fst (fst 'anr))))))))
 		(theorem F lrlTurnLess ((A V W Z R class)) #"((pNat A /\ pNat V) /\ pNat R) /\ ((W = pAdd A V /\ paLT R A) /\ Z = pAdd R V) -> ~ paLT W Z /\ paLT Z W" (proof (by lia :cert (((1 1) (0 -1) (2 1)) ((1 1) (0 -1) (2 1))))))
 		(define rest "lrl_rest P L M A Q O Y T F ")
 		(def F local lrlLighter ((P L M A Q O Y T F W R I J N U Z B class) (dummy t set)) wff (str "E. t (paLT t W /\\ " rest "t R I J N U Z B)"))
-		(theorem F lrlRestItemsC ((P L M A Q O Y T F W S I K J N U Z B class)) (str "I = K -> (" rest "W S I J N U Z B <-> " rest "W S K J N U Z B)") (proof (by congr)))
 		(define (second-text c e o) (str rest "w (pr (lrl_todo " c " p g k f x y) s) i j n u Z B -> lrlLighter P L M A Q O Y T F w (pr (lrl_todo " e " p g k f " o " " o ") s) i j n u Z B"))
 		(theorem F lrlSecondSets ((P L M A Q O Y T F Z B class) (c e o p g k f x y s i j n u w set) (hA "xSet A")) (str #"(c = Tb1 u1 /\ (e = mz /\ o = mz)) -> " (second-text "c" "e" "o"))
 			(let* ((c-is '(Lsyl anl anl)) (e-is '(Lsyl anl (Lsyl anr anl))) (o-is '(Lsyl anr (Lsyl anr anl))))
@@ -102,7 +78,6 @@
 
 		# -- The row
 		(define (steps-in i p) (if (= i 0) p (steps-in (- i 1) (snd p))))
-		(theorem F lrlRestSizes ((P L M A Q O Y T F W S I J N U Z B class)) (str rest "W S I J N U Z B -> pNat W /\\ pNat W") (open 'Lid (list '(g1 c1 d1 k1) (let ((w (fst (fst (fst 'anr))))) `(iand ,w ,w)))))
 		(define goes #"(lrl_goesOn P L R A Q O Y T F x w K b /\ lrl_refuses P L R A Q K b)")
 		(define second-way (car second-ways))
 		(define F (apply way-go (cons F second-way)))

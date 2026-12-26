@@ -60,7 +60,7 @@
 						(cases* (quote anr) (k (quote lrlFormsNode) 3) (cases* (quote anr) (k (quote lrlArgsNode) 4) (k (quote lrlArmsNode) 4))))
 					(cases* (quote anr) (k (quote lrlLetNode) 2) (k (quote lrlDefineNode) 2)))))
 		(theorem F lrlRestNode ((M B V E F X Y I W C D Q class) (p set)) (thm-of "lrl_doesRest" "E p F X Y I W C D Q") (inside '(v1 x1 b1) 'lrlDoesNode (fst (fst (fst 'anr)))))
-		(theorem F lrlBodyNode ((M B V E X I W C D Q class) (p set)) (thm-of "lrl_doesBody" "E p X I W C D Q") (inside '(z1 q1 e1 g1 a1 o1 t1 x1 b1) `(lrlPlacedNodes xSetS ,(tset '(2 q1 2 e1 0 . 0))) (fst (fst (fst (fst 'anr))))))
+		(theorem F lrlBodyNode ((M B V E X I W C D Q class) (p set)) (thm-of "lrl_doesBody" "E p X I W C D Q") (inside '(z1 q1 e1 g1 a1 o1 t1 x1 b1) `(lrlPlacedNodes xSetS ,(tset '(2 q1 2 e1 0 . 0))) (fst (fst (fst (fst (fst 'anr)))))))
 		(theorem F lrlItemNode ((M B V E C G K F X Y I W N D Q R class) (p set)) (thm-of "lrl_item" "E C p G K F X Y I W N D Q R")
 			(let ((g (λ (n) (fst (up n)))))
 				(cases* 'anr
