@@ -57,10 +57,18 @@
 			((eq? (car x) 'size) (fold (λ (n f) (+ n (octets-of v f))) 0 (of 'struct (cadr x))))
 			(else (error "blocks: no number:" x))))
 	v)
+# an op without a `define` is named after its block, where that is its alone
+(define (nameless-of ds)
+	(define rows (cddr (table-of ds 'rows)))
+	(define (name-of r) (let ((cs (string->list (str (cadr r))))) (str "op-" (list->string (cdr (memq #\- cs))))))
+	(define taken (map (λ (d) (str (cadr d))) (named 'define ds)))
+	(map (λ (r) (cons (str "blc_" (name-of r)) (car r)))
+		(filter (λ (r) (and (number? (car r)) (null? (cdr (filter (λ (q) (eq? (cadr q) (cadr r))) rows))) (not (member (name-of r) taken)))) rows)))
 (define (numbers-of ds)
 	(let ((v (value-in ds)))
 		(append
 			(map (λ (d) (cons (str "blc_" (cadr d)) (v (cadr d)))) (named 'define ds))
+			(nameless-of ds)
 			(foldr append '()
 				(map (λ (s)
 					(cons (cons (str "blc_size_" (cadr s)) (v (list 'size (cadr s))))

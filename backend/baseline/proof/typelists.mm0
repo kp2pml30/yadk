@@ -1,0 +1,18 @@
+import "listed.mm0";
+import "lisps.mm0";
+import "means.mm0";
+--| What the 2 halves of a row both know: there are `N` names of rank 2, of the types `S`, and the words `X` say these and the 2 types before them
+def blz_named (N S X: class): wff = $ (sx_isNat N /\ (sx_isList sxt_OTy S /\ natv (list_len S) = natv N)) /\ blz_kinds (sx_Cons sx_oAny (sx_Cons sx_oAny S)) (ms (ms (natv N))) X $;
+theorem blz_namedNext (N S X V W: class) (hW: $ xSet W $):
+  $ blz_named N S X /\ (sx_isOTy V /\ blz_kind V W) -> blz_named (nat_inc N) (s_lz_types S V) (blr_lispTyped X (ms (ms (natv N))) W) $;
+theorem blz_kindAny: $ T. -> blz_kind sx_oAny blc_any_type $;
+--| The names from 2 on, as an object hands them over
+theorem blz_seqNames (N E: class):
+  $ (sx_isNat N /\ natv N = E) /\ (pNat E /\ ~ paLT (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) E) -> blt_names E (blr_namesFrom E u2) (s_lz_seq N (sx_B0 (sx_B1 sx_Z))) $;
+--| The items of rank 2 behind `rest` start no body
+theorem blz_opensNot (I R X: class) (hI: $ xSet I $) (hR: $ xSet R $) (hX: $ xSet X $)
+  (h1: $ ~ I = blc_op_block $) (h2: $ ~ I = blc_any_block $) (h3: $ ~ I = blc_op_start $) (h4: $ paLT blc_op_rest I $): $ T. -> ~ blt_opens (pr (pr I R) X) $;
+--| Such an item does what the items do that its row makes of it
+theorem blz_doesLift (Rr En U I T A O W Y C L H D Dn N S K F R J Re: class)
+  (hD: $ xSet D $) (hDn: $ xSet Dn $) (hF: $ xSet F $) (hR: $ xSet R $) (hJ: $ xSet J $):
+  $ blz_does Rr En U I T A O W Y C L H Dn N S J K Re /\ (pr (pr D (pr F R)) (pr Dn J) e. Rr /\ ~ blt_opens F) -> blz_does Rr En U I T A O W Y C L H D N S (pr F R) K Re $;

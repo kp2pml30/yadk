@@ -12,7 +12,7 @@ dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 baseline=$(realpath -m -- "${BASELINE:-$dir/baseline}")
 if [[ ! -x $baseline ]]; then
-	"$lisp" -I elab -I . frontend/myair/main.scm $src/{parts,arena,main,loop,amd64,objects,lisp}.myair >"$dir/baseline.yair"
+	"$lisp" -I elab -I . frontend/myair/main.scm $src/{parts,arena,start,alone,main,loop,amd64,objects,lisp}.myair >"$dir/baseline.yair"
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/baseline.yair" "$dir/built"
 	chmod +x "$dir/built"
 	mv -- "$dir/built" "$baseline"

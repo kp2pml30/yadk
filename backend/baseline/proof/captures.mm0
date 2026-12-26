@@ -1,7 +1,5 @@
 import "splits.mm0";
 import "closures.mm0";
---| The number of the record of a closure, of rank 2
-def blr_opClosure: class = $ (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2))))) $;
 --| What `row-closure` makes: 2 words at the end of the block, `op-new`, the next block with the label `Lv` and the types `Xt`, and in it the head, the code and the environment.
 --| Names of rank 1 are 3 more, and `N+3`, `N+4` are free behind them
 def blr_closureItems (Nn Bv Cv Vv Lv Xt Is: class): class =
@@ -30,8 +28,8 @@ theorem blr_closure (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs L
   (hM: $ xSet M $) (hA: $ xSet A $) (hIs: $ xSet Is $) (hXt: $ xSet Xt $) (hFn: $ xSet Fn $) (hNn: $ xSet Nn $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hFd: $ xSet Fd $) (hVv: $ xSet Vv $)
   (hLv: $ xSet Lv $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $):
   $ (((pNat Cv /\ paLT Cv Nn) /\ (pNat Nn /\ paLT Nn (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))) /\ (pNat Vv /\ paLT Vv u10000000)) /\
-      (blr_zeros X /\ (pr M (pr Un (pr (blt_with (blt_put blr_opClosure Fn Nn Bv Cv Fd Vv) Nn X) Is)) e. Lo ->
+      (blr_zeros X /\ (pr M (pr Un (pr (blt_with (blt_put blc_op_closure Fn Nn Bv Cv Fd Vv) Nn X) Is)) e. Lo ->
         blr_splitsOff Lo M A Un (blr_closureItems Nn Bv Cv Vv Lv Xt Is) (pAdd u1 Nn) (blr_lispTyped Xt (pAdd u2 Nn) blc_any_type) Bc Sh Be Lv)) ->
-    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispNames A) (blr_lispLater A) Lo (blt_put blr_opClosure Fn Nn Bv Cv Fd Vv) Nn X Is
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispNames A) (blr_lispLater A) Lo (blt_put blc_op_closure Fn Nn Bv Cv Fd Vv) Nn X Is
       (pr Nn Xt) Un (blr_closureItems Nn Bv Cv Vv Lv Xt Is) (pr (pAdd u1 Nn) (blr_lispTyped Xt (pAdd u2 Nn) blc_any_type)) Rn
       (pAdd (Tb1 (Tb0 (Tb0 (Tb1 u2)))) (pAdd (pMul (Tb0 (Tb0 (Tb1 (Tb1 u2)))) Nn) (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))))))) mz bln_row_closure P L R N b $;

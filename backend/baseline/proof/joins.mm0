@@ -1,0 +1,25 @@
+import "captures.mm0";
+import "typelists.mm0";
+import "ranks.mm0";
+--| Both halves of `row-closure`, for all that the loop knows: the names stay named, the row pushes its items, and what these do is what the record does.
+--| The premises: the numbers of the record fit, `Lo` lets the row split a block off, and `Rr` and `En` have the row's pairs
+theorem blz_closureRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo X Is Y Un Rn P L R N Fn Nn Mn Wn Qn Gn Sn Fd Vv Xt Bc Sh Be Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Ki Qc Bd Re: class)
+  (b: set) (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hY: $ xSet Y $)
+  (hFn: $ xSet Fn $) (hNn: $ xSet Nn $) (hMn: $ xSet Mn $) (hWn: $ xSet Wn $) (hQn: $ xSet Qn $) (hGn: $ xSet Gn $) (hSn: $ xSet Sn $) (hFd: $ xSet Fd $) (hVv: $ xSet Vv $) (hXt: $ xSet Xt $)
+  (hHk: $ xSet Hk $) (hKi: $ xSet Ki $) (hQc: $ xSet Qc $) (hBd: $ xSet Bd $) (hRe: $ xSet Re $):
+  $ (blz_named Nn Sn Xt /\ (((sx_isNat Mn /\ (sx_isNat Wn /\ (sx_isNat Qn /\ sx_isNat Gn))) /\
+        (paLT (natv Gn) (natv Nn) /\ paLT (natv Nn) (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))) /\
+        ((pNat Vv /\ paLT Vv u10000000) /\ natv Wn = (pAdd (Tb1 (Tb1 u20000000)) (pMul u10 Vv))))) /\
+      (pr blr_lispKey (pr (natv Nn) Xt) e. Y /\ (blr_zeros X /\ (pr M (pr Un (pr (blt_with (blt_put blc_op_closure Fn (natv Nn) (natv Qn) (natv Gn) Fd Vv) (natv Nn) X) Is)) e. Lo ->
+        blr_splitsOff Lo M A Un (blr_closureItems (natv Nn) (natv Qn) (natv Gn) Vv (natv Mn) Xt Is) (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type) Bc Sh Be (natv Mn)))) /\
+      ((lz_cloWord Qc (natv Wn) /\ pr (lz_ofBody Bd) (natv Qn) e. Ci) /\
+        (pr (pr (pr u1 (pr (natv Nn) Xt)) (pr (blt_with (blt_put blc_op_closure Fn (natv Nn) (natv Qn) (natv Gn) Fd Vv) (natv Nn) X) Is))
+            (pr (pr u1 (pr (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type))) (blr_closureItems (natv Nn) (natv Qn) (natv Gn) Vv (natv Mn) Xt Is)) e. Rr /\
+          pr (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt) (pr u1 (pr (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type))) e. En)) ->
+    blz_named (nat_inc Nn) (s_lz_types Sn sx_oAny) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type) /\
+      (blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_lispGrows A) Lo (blt_put blc_op_closure Fn (natv Nn) (natv Qn) (natv Gn) Fd Vv) (natv Nn) X Is
+          Y Un (blr_closureItems (natv Nn) (natv Qn) (natv Gn) Vv (natv Mn) Xt Is) (yb_set Y blr_lispKey (pr (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type))) Rn
+          (pAdd (Tb1 (Tb0 (Tb0 (Tb1 u2)))) (pAdd (pMul (Tb0 (Tb0 (Tb1 (Tb1 u2)))) (natv Nn)) (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))))))) mz bln_row_closure P L R N b /\
+        (blz_does Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk (pr u1 (pr (natv (nat_inc Nn)) (blr_lispTyped Xt (ms (ms (natv Nn))) blc_any_type))) (natv (nat_inc Nn)) (yod_ty (s_lz_types Sn sx_oAny)) Is Ki Re ->
+          blz_does Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk (pr u1 (pr (natv Nn) Xt)) (natv Nn) (yod_ty Sn)
+            (pr (blt_with (blt_put blc_op_closure Fn (natv Nn) (natv Qn) (natv Gn) Fd Vv) (natv Nn) X) Is) (yb_let (natv Nn) (ll_closure Qc Bd (natv Gn)) Ki) Re)) $;

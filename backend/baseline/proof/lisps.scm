@@ -99,9 +99,11 @@
 		(theorem F blr_lispSays ((A M N X class) (bound n x set)) #"xSet M /\ ((xSet N /\ xSet X) /\ xSet (pr N X)) -> blr_lispBook M A N X -> pr M (pr N X) e. (blr_lispNames A)"
 			(named `(exp (mpbird (Lsyl blr_lispNamesIs (iand anll ,(on 'anl 'anr 'anr))) (Lmpd (iand ,same anr) (Lsyl (!! blr_lispAtIn n x) ,(on 'anl 'anr 'anl)))))))
 
-		# --What a body leaves of them: the number doesn't get smaller, and the types of the first ones stay
+		# --What a body leaves of them: the number doesn't get smaller, and the types of the first ones stay. So do all numbers
+		(define all-numbers (λ (m) (words-of m "numbers" "(pAdd A blf_types)" "blc_names" "(blr_namesFrom blc_names mz)")))
 		(def F pub blr_typesStay ((M N A class) (dummy i k w set)) wff
-			#"A. i A. k A. w ((mem_raw_loadRel M (pAdd A blf_wide) u8 i /\ (pNat k /\ paLT k (ms (ms i)))) -> mem_raw_loadRel M (pAdd (pAdd A blf_types) (pMul u8 k)) u8 w -> mem_raw_loadRel N (pAdd (pAdd A blf_types) (pMul u8 k)) u8 w)")
+			(str #"A. i A. k A. w ((mem_raw_loadRel M (pAdd A blf_wide) u8 i /\ (pNat k /\ paLT k (ms (ms i)))) -> mem_raw_loadRel M (pAdd (pAdd A blf_types) (pMul u8 k)) u8 w -> mem_raw_loadRel N (pAdd (pAdd A blf_types) (pMul u8 k)) u8 w) /\ ("
+				(all-numbers "M") " -> " (all-numbers "N") ")"))
 		(def F pub blr_widens ((M N A class) (dummy i j set)) wff
 			#"E. i E. j ((mem_raw_loadRel M (pAdd A blf_wide) u8 i /\ mem_raw_loadRel N (pAdd A blf_wide) u8 j) /\ ((pNat i /\ pNat j) /\ ~ paLT j i))")
 		# and a row writes nothing that rank 1 knows, but may count a block

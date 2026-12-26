@@ -1,0 +1,20 @@
+import "shows.mm0";
+import "../../amd64-baseline/proof/sizes.mm0";
+import "../../amd64-baseline/proof/forkop.mm0";
+--| `L` are octets from `A` to `B`, and `P` holds of each ELF `v` that has them there; and that there are such octets
+def bly_lie (A B L: class) {v: set} (P: wff v): wff = $ sx_isList abs_byte L /\ (pAdd A (natv (list_len L)) = B /\ A. v (abl_text v B L A mz -> P)) $;
+def bly_lies (A B: class) {v: set} (P: wff v) (.l: set): wff = $ (pNat A /\ pNat B) /\ E. l bly_lie A B l v P $;
+theorem bly_liesI (A B X: class) {v: set} (P: wff v): $ (pNat A /\ pNat B) /\ bly_lie A B X v P -> bly_lies A B v P $;
+--| What follows, and what 2 pieces side by side show together
+theorem bly_liesOn (A B: class) (G: wff) {v: set} (P Q: wff v) (h: $ G /\ P -> Q $): $ G -> bly_lies A B v P -> bly_lies A B v Q $;
+theorem bly_liesAnd (A C B: class) {v: set} (P Q: wff v): $ bly_lies A C v P /\ bly_lies C B v Q -> bly_lies A B v (P /\ Q) $;
+theorem bly_liesSize (A B: class) {v: set} (P: wff v) {u: set}: $ bly_lies A B v P -> E. u (sx_isNat u /\ pAdd A (natv u) = B) $;
+theorem bly_liesOrder (A B: class) {v: set} (P: wff v): $ bly_lies A B v P -> (pNat A /\ pNat B) /\ ~ paLT B A $;
+--| The octets of instructions, and of a test with the jump over what is behind it
+theorem bly_liesText (Ls X A B: class) {v: set}:
+  $ ((sx_isLabels Ls /\ abs_lb Ls) /\ sx_isList abs_ins X) /\ (pNat A /\ pAdd A (natv (bl_len X)) = B) -> bly_lies A B v (blt_text v Ls X A B) $;
+theorem bly_liesFork (Ls X J A C N U: class) {v: set}:
+  $ ((((sx_isLabels Ls /\ abs_lb Ls) /\ sx_isList abs_ins X) /\ J e. abs_byte) /\ (pNat A /\ pAdd (pAdd A (natv (bl_len X))) (Tb0 (Tb1 u1)) = C)) /\
+    (sx_isNat U /\ pAdd C (natv U) = N) -> bly_lies A C v (blt_fork v Ls X J A C N) $;
+--| There is code from `A` to `B` for the member `X` of `blt_showsRule`
+def bly_code (Ls Z Rr En X A B: class) (.v: set): wff = $ bly_lies A B v (blt_shows v Ls Z Rr En X) $;
