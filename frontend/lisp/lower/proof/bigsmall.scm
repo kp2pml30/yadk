@@ -137,6 +137,4 @@
 					(split '(La1i em)
 						`(Lsyl (!! lzBigSecond ,@names ,V ,V hS hE hK hZ) ,(with 2 `(iand (iand ,(number 'anr 2 2) ,(wide-by 'anl 2 (at 2 1))) ,(at 2 2))))
 						`(Lsyl (lz_bigWide ,V ,V hS hE hK hZ) ,(with 2 `(iand ,(wide-by 'anl 2 (at 2 1)) ,(wide-by 'anr 2 (at 2 2)))))))))
-		(theorem F pub lz_toBig ((U I T P Y C L H M D1 D2 E K Z W S class) (i x y a b set) (hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z")) goal
-			(with-dummies (a1 a2 a3 a4 a5 a6 a7 a8 a9 c1 c2 c3 c4 c5 c6 c7 c8 c9 f1 f2 f3 f4 f5 f6 f7 f8 f9) '(lzToBig hS hE hK hZ)))
 ))

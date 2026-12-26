@@ -9,7 +9,7 @@
 		(only (frontend lisp source fine) add-theorem)
 		(only (frontend lisp lower proof makes) body-of)
 		(only (frontend lisp lower proof answers) run-to)
-		(only (frontend lisp lower proof lets) const below branch after then else-of seen lit given)
+		(only (frontend lisp lower proof lets) const below equal64 branch after then else-of seen lit given)
 		(only (frontend lisp lower proof digitloop) env-of any word)
 		(only (frontend lisp lower proof strings) object word-at env0 part-of ready state fact)
 		(only (frontend lisp lower proof wideword) count-of sign-of)
@@ -44,11 +44,11 @@
 
 		(define (facts ops)
 			(str #"((((lz_rep Y C H x a /\ lz_word H x D1) /\ (lz_rep Y C H y b /\ lz_word H y D2)) /\ ((lp_isInt a /\ lp_isInt b) /\ ~ (paLT D1 u80000000 /\ paLT D2 u80000000))) /\ " ops ")"))
-		(define (goal ops)
+		(define (goal ops n)
 			(str (given "(lz_sums i a b)" (facts ops)) " -> lz_goes U I T P Y C L H M "
-				(env-of (word "i") (any "x") (any "y") (word "D1") (word "D2") (any "K") (any "Z")) " lzb_115 S"))
+				(env-of (word "i") (any "x") (any "y") (word "D1") (word "D2") (any "K") (any "Z")) " lzb_" (number->string n) " S"))
 		(define (nat-of side) (λ (d) `(Lsyl lz_wordNat ,((fact 'anl 'anl side 'anr) d))))
-		(theorem F lbbShift ((U I T P Y C L H M D1 D2 E K Z W S class) (i x y a b set) (bound g set) (hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z")) (goal shift-ops)
+		(theorem F lbbShift ((U I T P Y C L H M D1 D2 E K Z W S class) (i x y a b set) (bound g set) (hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z")) (goal shift-ops 115)
 			(let*
 				((nat-i (λ (d) `(Lsyl lscOp ,(op d))))
 					(vals (λ (d) (list (word-at nat-i d) (object V) (object V) (word-at (nat-of 'anl) d) (word-at (nat-of 'anr) d) (object 'hK) (object 'hZ))))
@@ -123,7 +123,7 @@
 		(define digit-names `(g o j e v n m b0 ,@(cdr (cdr (cdr all-names)))))
 		(define F (add-theorem F 'lbbBits `((U I T P Y C L H M D1 D2 E K Z W S class) (i x y a b set) (bound ,@digit-names n3 m3 b3 p3 d3 set)
 				(hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z"))
-			(goal both-ops)
+			(goal both-ops 115)
 			(let*
 				((with (λ (d facts) `(iand ,(ready d) (iand ,(state d) (iand ,facts ,(at d 1))))))
 					(not-both (λ (d) ((fact 'anl 'anr 'anr) d))))
@@ -134,6 +134,37 @@
 						(split '(La1i em)
 							`(Lsyl (!! lbbSecond ,@digit-names ,V ,V hS hE hK hZ) ,(with 3 `(iand (iand ,(number 'anr 3 3) ,(wide-by 'anl 3 (at 3 2))) ,(at 3 3))))
 							`(Lsyl (!! lbbWide g n m b0 p d n3 m3 b3 p3 d3 ,V ,V hS hE hK hZ) ,(with 3 `(iand ,(wide-by 'anl 3 (at 3 2)) ,(wide-by 'anr 3 (at 3 3)))))))))))
-		(theorem F pub lz_bigBits ((U I T P Y C L H M D1 D2 E K Z W S class) (i x y a b set) (hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z")) (goal both-ops)
+		(theorem F pub lz_bigBits ((U I T P Y C L H M D1 D2 E K Z W S class) (i x y a b set) (hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z")) (goal both-ops 115)
 			(named `(!! lbbBits ,@(map (λ (n) (string->symbol (str "f" n))) (iota 1 1 (+ 6 (length digit-names)))) hS hE hK hZ)))
+
+		# -- `big`
+
+		(define F
+			(fold
+				(λ (u n)
+					(add-theorem u (string->symbol (str "lbbOver" n)) '((i set)) (str "i = " (number-text n) " -> pNat i /\\ paLT " (number-text 25) " i")
+						`(:steps (iand (mpbiri ,(bkM-nat n) bNatCong) (by lia :cert ((0 -1)))))))
+				F (iota 26 1 31)))
+		(theorem F lbbOver ((i set)) (str both-ops " -> pNat i /\\ paLT " (number-text 25) " i") '(eori (eori lbbOver26 lbbOver27) (eori (eori lbbOver28 lbbOver29) lbbOver30)))
+		(theorem F lbbNot11 ((i set)) (str "pNat i /\\ paLT " (number-text 25) " i -> ~ i = " (number-text 11)) (proof (by lia :cert (gt ((0 1))))))
+		(theorem F lbbNot12 ((i set)) (str "pNat i /\\ paLT " (number-text 25) " i -> ~ i = " (number-text 12)) (proof (by lia :cert (gt ((0 1))))))
+		(theorem F lbbBig ((U I T P Y C L H M D1 D2 E K Z W S class) (i x y a b set) (bound g set) (hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z")) (goal both-ops 76)
+			(let*
+				((k (body-of 76)) (over (λ (d) `(Lsyl lbbOver ,(op d)))) (nat-i (λ (d) `(Lsyl anl ,(over d))))
+					(vals (λ (d) (list (word-at nat-i d) (object V) (object V) (word-at (nat-of 'anl) d) (word-at (nat-of 'anr) d) (object 'hK) (object 'hZ))))
+					(not (λ (n thm k env go)
+						((const 64 n) k 1 env (λ (env) ((equal64 0 nat-i (lit n) (λ (d) `(Lsyl ,thm ,(over d)))) (after 1 k) 1 env (λ (env)
+							(branch (after 2 k) 1 env 0 (go (else-of (after 2 k)) env)))))))))
+				`(!! iald g (skr_sets
+					,(not 11 'lbbNot11 k (env0 vals) (λ (k env) (not 12 'lbbNot12 k env (λ (k env)
+						((const 64 25) k 1 env (λ (env) ((below 1 (lit 25) nat-i (λ (d) `(Lsyl anr ,(over d)))) (after 1 k) 1 env (λ (env)
+							(branch (after 2 k) 1 env 1
+								(jump 115 (then (after 2 k)) 1 env (vals 1) `(Lsyl (lz_bigBits hS hE hK hZ) ,(up 1))))))))))))))))
+		(define all-ops (str #"((i = lp_add \/ i = lp_sub) \/ " both-ops ")"))
+		(theorem F lbbAll ((U I T P Y C L H M D1 D2 E K Z W S class) (i x y a b set) (bound g o j e v n m b0 p d o1 n1 b1 p1 q1 s1 i1 e1 m1 n2 t i2 r m2 b2 p2 q set)
+				(hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z")) (goal all-ops 76)
+			(let ((with `(iand ,(ready 1) (iand ,(state 1) (iand ,((fact 'anl) 1) anr)))))
+				(split ((fact 'anr) 0) `(Lsyl (!! lzToBig ,@digit-names hS hE hK hZ) ,with) `(Lsyl (!! lbbBig g hS hE hK hZ) ,with))))
+		(theorem F pub lz_toBig ((U I T P Y C L H M D1 D2 E K Z W S class) (i x y a b set) (hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z")) (goal all-ops 76)
+			(with-dummies (a1 a2 a3 a4 a5 a6 a7 a8 a9 c1 c2 c3 c4 c5 c6 c7 c8 c9 f1 f2 f3 f4 f5 f6 f7 f8 f9) '(lbbAll hS hE hK hZ)))
 ))
