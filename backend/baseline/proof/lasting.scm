@@ -11,7 +11,7 @@
 		(only (backend baseline proof calms) own-far own-spans)
 		(prefix (only (backend baseline proof coursed) F) backend/baseline/proof/coursed:)
 		(prefix (only (backend baseline proof calms) F) backend/baseline/proof/calms:))
-	(export F spared stay)
+	(export F spare-in stay-in eximds)
 	(begin
 		(define F (unit "backend/baseline/proof/lasting"))
 		(import-unit F backend/baseline/proof/coursed:F)
@@ -22,13 +22,15 @@
 		(define given #"(bls_order A B C O S /\ (blp_spares A B X /\ blm_same X M N))")
 		(define (eximds names p) (foldr (λ (x p) `(!! eximd ,x ,p)) `(exp ,p) names))
 
-		# --1 word: G proves what is given, SPAN is the number of its span
-		(define (spare g span)
+		# --1 word: G proves the order, that the region is apart from SPARED, and that all else is the same. SPAN is the number of its span
+		(define (spare-in spared g span)
 			(let loop ((i span) (p (pth g 'anr 'anl))) (if (= i 0) (if (= span (- (length spared) 1)) p `(Lsyl anl ,p)) (loop (- i 1) `(Lsyl anr ,p)))))
 		(define (nat-at g k) `(Lsyl blr_fieldNat (iand (Lsyl bls_natA ,(pth g 'anl)) (La1i ,(bkM-nat k)))))
-		(define (stay g f span load)
+		(define (stay-in spared g f span load)
 			`(Lmpd ,load (Lsyl (!! blt_loadStays x blm_addSet) (iand ,(pth g 'anr 'anr)
-				(iand ,(nat-at g (field f)) ,(region-far-word (pth g 'anl) f (spare g span) (list (list-ref spared span))))))))
+				(iand ,(nat-at g (field f)) ,(region-far-word (pth g 'anl) f (spare-in spared g span) (list (list-ref spared span))))))))
+		(define (spare g span) (spare-in spared g span))
+		(define (stay g f span load) (stay-in spared g f span load))
 
 		# --What the memory has of the state
 		(theorem F blp_bookedLast ((A B C O S X M N W class) (bound n x set)) (str given #" /\ blp_booked A M W -> blp_booked A N W")
