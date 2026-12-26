@@ -13,7 +13,7 @@
 		(only (backend baseline proof objects) add-public)
 		(only (backend baseline proof course) calls-row counts-row leaves-row turn-row)
 		(prefix (only (backend baseline proof course) F) backend/baseline/proof/course:))
-	(export F no-calls)
+	(export F no-calls put item item-sets is-set sets-of pairs words ands-of)
 	(begin
 		(define F (unit "backend/baseline/proof/quiets"))
 		(import-unit F backend/baseline/proof/course:F)
@@ -24,6 +24,7 @@
 		(define (sets-of xs) (map (λ (x) (car (is-set x))) xs))
 		(define (pairs sets) (if (null? (cdr sets)) (car sets) `(xSetP ,(car sets) ,(pairs (cdr sets)))))
 		(define (names->text xs) (map symbol->string xs))
+		(define (ands-of ps) (foldr (λ (p q) (if q `(iand ,p ,q) p)) #false ps))
 		# T with the terms SETS for the names NAMES, from the congruence CONG of the row and the row SHOWN with them
 		(define (put names sets cong shown)
 			(let ((n (length names)))
@@ -31,12 +32,12 @@
 					(if (null? names)
 						`(mpbird (Lsyl ,cong ,(ands-of (map (λ (i) (at n i)) (iota 1 1 (+ n 1))))) (Lsyl ,shown ,(up n)))
 						`(!! xPut ,(car names) ,(car sets) ,(loop (cdr names) (cdr sets)))))))
-		(define (ands-of ps) (foldr (λ (p q) (if q `(iand ,p ,q) p)) #false ps))
 		(define (ands-text ts) (foldr (λ (p q) (if q (str p #" /\ (" q ")") p)) #false ts))
 		(define (same-text xs ys) (ands-text (map (λ (p) (str (car p) " = " (cdr p))) (zip cons xs ys))))
 
 		# --What an item calls
 		(def F pub blp_callsOn ((I B C D Y class)) wff (calls-row "I" "B" "C" "D" "Y"))
+		(def F pub blp_callsBelow ((I B C D L class) (dummy y set)) wff #"A. y (blp_callsOn I B C D y -> paLT y L)")
 		(theorem F blp_callsOnC ((I B C D Y J K L M class)) #"(I = J /\ (B = K /\ (C = L /\ D = M))) -> (blp_callsOn I B C D Y <-> blp_callsOn J K L M Y)" (proof (by congr)))
 		# from EQ, that a list of variables is that of classes with these SETS, the equality of each
 		(define (injected sets eq)
@@ -132,8 +133,8 @@
 		# --The steps
 		(define counts "(pr Cn (pr Pn Ln))")
 		(define counts-set '(xSetP hCn (xSetP hPn hLn)))
-		(define F (add-public F 'blp_stepQuiet `((E R I N A B C D V Ec Xw Cn Pn Ln G J W M class) (bound y set) ,@(map is-set (append words '(Ec Xw Cn Pn Ln G J W M))))
-			(str #"(blp_isQuiet I /\ (pNat Cn /\ (pNat Pn /\ pNat Ln))) /\ (A. y (blp_callsOn I B C D y -> paLT y Cn) /\ ~ blp_heads R) ->
+		(define F (add-public F 'blp_stepQuiet `((E R I N A B C D V Ec Xw Cn Pn Ln G J W M class) ,@(map is-set (append words '(Ec Xw Cn Pn Ln G J W M))))
+			(str #"(blp_isQuiet I /\ (pNat Cn /\ (pNat Pn /\ pNat Ln))) /\ (blp_callsBelow I B C D Cn /\ ~ blp_heads R) ->
 				blp_step E " item " R (blp_state " counts " G J W M) (blp_state " counts " G J W M)")
 			(let* ((quiet (on 'anl 'anl 'anl)) (rank (on 'anl 'anl 'anr)) (firsts `(Lsyl blp_quietFirst ,quiet)) (not (λ (p) `(exp (sylc absurd (Lsyl ,p anl) anr)))))
 				(named `(iand

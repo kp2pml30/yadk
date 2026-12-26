@@ -89,7 +89,7 @@
 					(let ((at (list-ref block-facts i)))
 						`(Lsyl (blp_stepAny ,@(cdr (item-sets xs)) ,@(count-sets i) hGx hJx ,(hyp-of (numbered "Sy" i)) ,(hyp-of (numbered "Xl" i)) ,(names-set (+ i 1)) ,(start-set i) ,(start-set (+ i 1)))
 							(iand (iand (iand ,(nats i) ,(fact (list-ref at 0))) (iand ,(fact (list-ref at 1)) (iand ,(fact (list-ref at 2)) ,(fact (list-ref at 3))))) (iand ,(fact (list-ref at 4)) ,heads))))
-					`(Lsyl (!! blp_stepQuiet y ,@(item-sets xs) ,@(count-sets i) hGx hJx ,(names-set i) ,(start-set i)) (iand (iand ,(quiet (op (car xs))) ,(nats i)) (iand (!! iald y (exp ,(calls-below xs))) ,heads)))))
+					`(Lsyl (blp_stepQuiet ,@(item-sets xs) ,@(count-sets i) hGx hJx ,(names-set i) ,(start-set i)) (iand (iand ,(quiet (op (car xs))) ,(nats i)) (iand (!! iald y (exp ,(calls-below xs))) ,heads)))))
 			(add-public F name `((E K Is ,@all-vars class) (hIs "xSet Is") ,@(map (λ (v) (list (hyp-of v) (str "xSet " (symbol->string v)))) all-vars))
 				(str (foldr (λ (x r) (if r (str x #" /\ (" r ")") x)) #false facts) " -> blp_course E K " (made-text items) " " (state 0))
 				(let loop ((xs items) (i last) (made 'hIs) (heads (fact "~ blp_heads Is")) (course (fact (car facts))))
