@@ -1,16 +1,17 @@
 import "opstate.mm0";
 import "enter.mm0";
+import "forks.mm0";
 import "back.mm0";
 --| From the start of the code of the body `J`, with the bottom's memory `M` and names `G`, the process is sure to come to `X`
 def abl_onBody (N X V B Ls M G J: class) {.i .r .k: set}: wff = $ A. i A. r A. k (abl_atBody N V B Ls M G J i r k -> abl_go N X (x_addr i) r k) $;
 theorem abl_onBodyIs (N X V B Ls M G J: class) {i r k: set}: $ abl_onBody N X V B Ls M G J <->
   A. i A. r A. k (abl_atBody N V B Ls M G J i r k -> abl_go N X (x_addr i) r k) $;
---| So it is from every process that has the names at the places `S` when it comes to that code, here with the widths `D` and the
---| sizes `Z`, up to `E`, whose address is `Q`
-theorem abl_contBody (N X V B Ls M G J S D E Q Z: class) {r k i p e q z: set}:
-  $ ((abl_onBody N X V B Ls M G J /\ xSet E) /\ (abl_fits B J S D /\ abl_widths D G)) /\
-    (((sx_isNat Q /\ sx_isSizes Z) /\ (natv Q = pAdd u400000 E /\ paLT (natv Q) elf_codeEnd)) /\ abl_arms Z (bl_sizes J S)) ->
-  abl_cont N X V E Ls (bl_code J S Z Ls Q) (sx_arg1 S) G M $;
+--| So it is from every process that has the names at the places `S`, with the widths `D`, when it comes to that code, also at `E`
+theorem abl_bodyComes (N X V B Ls M G J S D: class) (r k: set):
+  $ ((abl_onBody N X V B Ls M G J /\ (abl_fits B J S D /\ abl_widths D G)) /\ xSet Ls) /\ abl_now N V Ls (sx_arg1 S) G M r k ->
+    abj_comes N X V Ls J S r k $;
+theorem abl_contBody (N X V B Ls M G J S D E: class):
+  $ (abl_onBody N X V B Ls M G J /\ (abl_fits B J S D /\ abl_widths D G)) /\ abl_lies V Ls J S E -> abl_cont N X V E Ls sx_Nil (sx_arg1 S) G M $;
 --| A new name of the width `W` and the type `T`
 theorem abl_widthsLet (D H A W T U: class): $ ((sx_isList sxt_Bind D /\ abl_widths D H) /\ (sx_isNat A /\ sx_isNat W)) /\
   (((xSet T /\ xSet U) /\ abp_narrow (pr T U)) /\ (paLT mz (natv W) -> T = yb_bv (natv W))) -> abl_widths (sx_Cons (sx_bind A W) D) (yb_set H (natv A) (pr T U)) $;

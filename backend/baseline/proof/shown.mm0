@@ -1,0 +1,12 @@
+import "lain.mm0";
+--| `Q` = 0 has its state `R` as `S`, and 2 as the 1st half of it. What a member of `blt_showsRule` with these parts says of the ELF: that its body lies from `A`
+--| to `B`, or with `Q` = 1 its blocks
+def blt_stateOf (Q S R: class) (.m: set): wff = $ Q = mz /\ S = R \/ Q = u2 /\ E. m S = pr R m $;
+def blt_member (V Ls Q S A X B: class) (.s .t .g: set): wff =
+  $ A. s A. t A. g (blt_stateOf Q S s /\ X = pr t g -> blt_bodyLies V Ls s A t g B) /\ (Q = u1 -> blt_blocksLie V Ls X A B) $;
+def blt_members (V Ls: class) (.y .q .s .m .r .a .x .n .b: set): class = $ {y | E. q E. s E. m E. r E. a E. x E. n E. b (
+  y = pr (pr (pr q (pr s m)) (pr r a)) (pr x (pr n b)) /\ blt_member V Ls q s a x b)} $;
+--| The blocks that `blt_shows` has of the ELF lie in it. `M` is a pair of the widths and the names of a higher rank
+theorem blt_shownBlocks (V Ls Rr En W M R I X N J: class)
+  (hW: $ xSet W $) (hM: $ xSet M $) (hR: $ xSet R $) (hI: $ xSet I $) (hX: $ xSet X $) (hN: $ xSet N $) (hJ: $ xSet J $):
+  $ blt_shows V Ls u400000 Rr En (pr (pr (pr u1 (pr W M)) (pr R I)) (pr X (pr N J))) -> blt_blocksLie V Ls X I J $;

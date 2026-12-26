@@ -9,12 +9,14 @@
 		(only (bootstrap sx lib context) tr sym mp*)
 		(prefix (only (backend amd64-baseline proof opstate) F) backend/amd64-baseline/proof/opstate:)
 		(prefix (only (backend amd64-baseline proof enter) F) backend/amd64-baseline/proof/enter:)
+		(prefix (only (backend amd64-baseline proof forks) F) backend/amd64-baseline/proof/forks:)
 		(prefix (only (backend amd64-baseline proof back) F) backend/amd64-baseline/proof/back:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/letbody"))
 		(import-unit F backend/amd64-baseline/proof/opstate:F)
 		(import-unit F backend/amd64-baseline/proof/enter:F)
+		(import-unit F backend/amd64-baseline/proof/forks:F)
 		(import-unit F backend/amd64-baseline/proof/back:F)
 		(define same '(La1i mEqId))
 
@@ -29,29 +31,23 @@
 			`(Lmpd anr (!! opsUse x (La1i ws_setSet) (!! opsUse y (La1i ws_setSet) (!! opsUse z (La1i ws_setSet)
 				(mpbid (Lsyl abl_onBodyOf (iand (iand ,(at 3 1) ,(at 3 2)) ,(at 3 3)))
 					(Lsyl (!! eal z) (Lsyl (!! eal y) (Lsyl (!! eal x) (Lsyl (bi1i (!! abl_onBodyIs x y z)) ,(pth (up 3) 'anl)))))))))))
-		(define (lies e q z)
-			(string-append "((sx_isNat " q #" /\ sx_isSizes " z #") /\ (natv " q " = pAdd u400000 " e #" /\ paLT (natv " q #") elf_codeEnd)) /\ (abl_arms " z
-				#" (bl_sizes J S) /\ abl_text V " e " (ab_puts Js Ls (bl_code J S " z " Ls " q ")) I K)"))
-		(theorem F abl_liesOf ((V Ls Js J S I K E Q Z E2 Q2 Z2 class))
-			(string-append #"(E = E2 /\ Q = Q2) /\ Z = Z2 -> (" (lies "E" "Q" "Z") " <-> " (lies "E2" "Q2" "Z2") ")") '(:steps (by congr)))
-		(theorem F abl_codeI ((V Ls Js J S I K E Q Z class) (bound e q z set))
-			(string-append #"(sx_isList abs_ins Js /\ xSet E) /\ (" (lies "E" "Q" "Z") ") -> abl_code V Ls Js J S I K")
-			`(!! opsUse e ,(pth 'anl 'anr) (!! opsUse q (Lsyl (Lsyl sx_indSet ,(pth 'anr 'anl 'anl 'anl)) anl) (!! opsUse z (Lsyl (Lsyl sx_indSet ,(pth 'anr 'anl 'anl 'anr)) ,(up 2))
-				(Lsyl (bi2i (!! abj_codeIs e q z)) (iand ,(pth (up 3) 'anl 'anl) (Lsyl (!! iex e) (Lsyl (!! iex q) (Lsyl (!! iex z)
-					(mpbird (Lsyl abl_liesOf (iand (iand ,(at 3 1) ,(at 3 2)) ,(at 3 3))) ,(pth (up 3) 'anr)))))))))))
-		(theorem F abl_goFrom ((N X P O R K class)) "P = O -> (abl_go N X P R K <-> abl_go N X O R K)" '(:steps (by congr)))
-		(theorem F pub abl_contBody ((N X V B Ls M G J S D E Q Z class) (bound r k i p e q z set))
-			(string-append #"((abl_onBody N X V B Ls M G J /\ xSet E) /\ (abl_fits B J S D /\ abl_widths D G)) /\ "
-				#"(((sx_isNat Q /\ sx_isSizes Z) /\ (natv Q = pAdd u400000 E /\ paLT (natv Q) elf_codeEnd)) /\ abl_arms Z (bl_sizes J S)) -> "
-				"abl_cont N X V E Ls (bl_code J S Z Ls Q) (sx_arg1 S) G M")
-			(let* ((g (up 2)) (fits (pth g 'anl 'anr 'anl)) (typed `(Lsyl abj_fitsE ,fits)) (now (λ path (apply pth (cons '(Lsyl anr anl) path)))) (place (pth 'anr 'anr 'anl)))
+		(define onto #"abl_onBody N X V B Ls M G J /\ (abl_fits B J S D /\ abl_widths D G)")
+		(theorem F pub abl_bodyComes ((N X V B Ls M G J S D class) (r k set))
+			(string-append "((" onto #") /\ xSet Ls) /\ abl_now N V Ls (sx_arg1 S) G M r k -> abj_comes N X V Ls J S r k")
+			(let* ((g (pth 'anl 'anl 'anl)) (fits (pth g 'anr 'anl)) (typed `(Lsyl abj_fitsE ,fits)) (now (λ path (apply pth (cons 'anlr path)))))
+				`(!! abj_comesI i (Lsyl (!! abl_onBodyAt x y z) (iand ,(fst g)
+					(Lsyl abj_atBodyI (iand
+						(iand (Lsyl sx_indSet ,(pth `(Lsyl (bi1i abl_regsParts) ,(pth typed 'anr 'anr)) 'anl 'anl)) (Lsyl sx_indSet ,(pth typed 'anl 'anr)))
+						(iand (iand ,(now 'anr) (iand ,(pth 'anr 'anl) (Lsyl abl_codeHere (iand (iand ,(pth 'anl 'anl 'anr) ,(pth 'anr 'anl)) ,(pth 'anr 'anr)))))
+							(iand (iand ,fits ,(pth g 'anr 'anr)) (iand (Lsyl (bi2i abl_knownNames) ,(now 'anl 'anl)) ,(now 'anl 'anr)))))))))))
+		(theorem F pub abl_contBody ((N X V B Ls M G J S D E class))
+			(string-append "(" onto #") /\ abl_lies V Ls J S E -> abl_cont N X V E Ls sx_Nil (sx_arg1 S) G M")
+			(let* ((g (up 2)) (set `(Lsyl sx_indSet ,(pth 'anr 'anl 'anl 'anr 'anl 'anl))) (place (pth 'anr 'anr 'anl))
+					(here (tr (sym `(Dadd02 ,(fst place))) `(Lsyl abl_textNone (iand (iand ,set (iand ,(fst place) (La1i pZeroNat))) ,(pth 'anr 'anr 'anr))))))
 				`(Lsyl (bi2i (!! abl_contIs r k)) (!! iald r (!! ialda k (!! abl_doesI i p
-					(mpbird (Lsyl abl_goFrom ,(snd place)) (Lsyl (!! abl_onBodyAt x y z) (iand ,(pth g 'anl 'anl 'anl)
-						(Lsyl abj_atBodyI (iand
-							(iand (Lsyl sx_indSet ,(pth `(Lsyl (bi1i abl_regsParts) ,(pth typed 'anr 'anr)) 'anl 'anl)) (Lsyl sx_indSet ,(pth typed 'anl 'anr)))
-							(iand (iand ,(now 'anr) (iand ,(fst place) (Lsyl (!! abl_codeI e q z) (iand (iand (La1i sx_isList_Nil) ,(pth g 'anl 'anl 'anr))
-									(iand ,(pth g 'anr 'anl) (iand ,(pth g 'anr 'anr) ,(pth 'anr 'anr 'anr)))))))
-								(iand (iand ,fits ,(pth g 'anl 'anr 'anr)) (iand (Lsyl (bi2i abl_knownNames) ,(now 'anl 'anl)) ,(now 'anl 'anr)))))))))))))))
+					(mpbird (Lsyl abl_goEq (iand ,(snd place) (iand ,same ,same))) (Lsyl abj_comesAt (iand
+						(Lsyl abl_bodyComes (iand (iand ,(pth g 'anl) ,set) ,(pth 'anl 'anr)))
+						(iand ,(fst place) (mpbird (Lsyl abl_liesC (iand ,same (iand ,same ,here))) ,(pth g 'anr))))))))))))
 
 		# -- The widths
 
