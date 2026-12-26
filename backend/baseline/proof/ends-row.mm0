@@ -1,0 +1,25 @@
+import "steadies.mm0";
+--| `row-lisp-branch`: it makes 1 item of `any-branch` on the name `Bv`, and no name
+theorem blr_branch (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo E X Is Un Rn P L R N Fn An Bv Cv Dv Vv Nn Xt Bc: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hIs: $ xSet Is $) (hXt: $ xSet Xt $) (hNn: $ xSet Nn $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hBc: $ xSet Bc $)
+  (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $):
+  $ ((pNat Nn /\ paLT Nn (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))) /\ (pNat Bv /\ paLT Bv Nn)) /\
+      (pr M (pr Un (pr (blt_with (blt_put (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) Fn An Bv Cv Dv Vv) E X) Is)) e. Lo ->
+        blr_namesOn Lo M A Un (pr (blt_with (blt_put blc_any_branch mz mz (pAdd (Tb1 u1) Bv) mz mz mz) mz mz) Is) Nn Xt Bc) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispNames A) (blr_lispLater A) Lo
+      (blt_put (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) Fn An Bv Cv Dv Vv) E X Is (pr Nn Xt) Un
+      (pr (blt_with (blt_put blc_any_branch mz mz (pAdd (Tb1 u1) Bv) mz mz mz) mz mz) Is) (pr Nn Xt) Rn
+      (Tb0 (Tb1 (Tb1 (Tb1 u2)))) mz bln_row_lisp_branch P L R N b $;
+--| `row-return`: it makes 1 jump to the block of the runtime that returns, with the value `Cv`, the continuation `Bv` and `rt`
+theorem blr_return (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo E X Is Un Rn P L R N Fn An Bv Cv Dv Vv Nn Xt Bc: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hIs: $ xSet Is $) (hXt: $ xSet Xt $) (hNn: $ xSet Nn $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hBc: $ xSet Bc $)
+  (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $):
+  $ ((pNat Nn /\ paLT Nn (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))) /\ ((pNat Bv /\ paLT Bv Nn) /\ (pNat Cv /\ paLT Cv Nn))) /\
+      (pr M (pr Un (pr (blt_with (blt_put (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) Fn An Bv Cv Dv Vv) E X) Is)) e. Lo ->
+        blr_namesOn Lo M A Un (pr (blt_with (blt_put blc_any_jump mz mz (Tb0 (Tb1 (Tb0 (Tb1 u1)))) mz mz mz) (Tb1 u1)
+          (blr_lispTyped (blr_lispTyped (blr_lispTyped mz mz (pAdd (Tb1 u1) Cv)) u1 (pAdd (Tb1 u1) Bv)) u2 u2)) Is) Nn Xt Bc) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispNames A) (blr_lispLater A) Lo
+      (blt_put (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) Fn An Bv Cv Dv Vv) E X Is (pr Nn Xt) Un
+      (pr (blt_with (blt_put blc_any_jump mz mz (Tb0 (Tb1 (Tb0 (Tb1 u1)))) mz mz mz) (Tb1 u1)
+        (blr_lispTyped (blr_lispTyped (blr_lispTyped mz mz (pAdd (Tb1 u1) Cv)) u1 (pAdd (Tb1 u1) Bv)) u2 u2)) Is) (pr Nn Xt) Rn
+      (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u2))))) mz bln_row_return P L R N b $;

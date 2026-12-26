@@ -5,7 +5,7 @@ import "shapes.mm0";
 theorem blr_rearmed (J V Vn Vf W M E N R A B C O S Sx G Ga I Im Q Qm H Eh Sr Se D De Z Zn F Cm Tm Jm Rg Re Hw Ls Ad Nb K Kn: class)
   (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hF: $ xSet Cm $):
   $ ((((blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K /\ blr_all J Vn Vf E A B C O S Ga Im Qm (blo_and H Eh) Se De M Zn (pr Cm Tm) Re mz Ls Ad Nb Kn) /\
-        (((pNat Tm /\ (~ paLT Tm C /\ ~ paLT O Tm)) /\ bll_fits C Tm Cm Jm Re) /\ (bll_since M E A Cm Jm /\ blk_undone E N A Cm Jm))) /\
+        (((pNat Tm /\ (~ paLT Tm C /\ ~ paLT O Tm)) /\ bll_fits C Tm Cm Jm Re) /\ (bll_since M E A C Cm Jm /\ blk_undone E N A Cm Jm))) /\
       (((blm_far Sx (blm_span (pAdd A blf_places) O) /\ blm_same Sx N R) /\ blm_same (blr_armed A O S) E R) /\
         ((mem_raw_loadRel M (pAdd A blf_change) u8 Cm /\ mem_raw_loadRel R (pAdd A blf_change) u8 Cm) /\
           (mem_raw_loadRel R (pAdd A blf_open) u8 Z /\ (mem_raw_loadRel R (pAdd A blf_gen) u8 G /\ mem_raw_loadRel R (pAdd A blf_head) u8 mz))))) /\

@@ -1,0 +1,5 @@
+import "shows.mm0";
+--| The blocks `X` are those of the list `b`, numbered from 0 on, each once: the first has no parameters, and all fit
+def blt_fits (X: class) (.b .i .x .h: set): wff = $ E. b ((sx_isList sxt_BBlock b /\
+  (ab_start b = sx_True /\ ab_fits_all b (list_len b) = sx_True)) /\
+  A. i A. x (pr i x e. X <-> E. h (pr i h e. sxd_elems b /\ x = pr (sx_arg1 h) (sx_arg2 h)))) $;

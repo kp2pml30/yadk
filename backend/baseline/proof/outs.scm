@@ -59,7 +59,7 @@
 		(define (shows o e x t) (str "blz_shows Rr En (blz_is mz H (pr " (with "(natv Zn)" o "(natv An)" "(natv Xn)" e x) " Is) (pr " t " G) J)"))
 		(define (term i o) (str "(s_lz_var " i " " o " An Zn Xn Tn)"))
 		(define (found-at i o k x)
-			(str #"((sx_isNat " i #" /\ (sx_isNat " o #" /\ bls_isName (natv " o #"))) /\ natv " i " = " k " -> " (shows (str "(natv " o ")") k x (term i o)) ")"))
+			(str #"((sx_isNat " i #" /\ (sx_isNat " o #" /\ blz_isName (natv " o #"))) /\ natv " i " = " k " -> " (shows (str "(natv " o ")") k x (term i o)) ")"))
 		(define item-names '(i o y))
 		(define classes '(Rr En H Is Tn G J An Zn Xn))
 		(define (finding k) (str "blz_finding Rr En H Is Tn G J An Zn Xn " k))
@@ -71,7 +71,7 @@
 		(define F (add-theorem F 'blz_foundC '((Rr En H Is G J An Zn Xn O E X S T class)) (str "S = T -> (" (shows "O" "E" "X" "S") " <-> " (shows "O" "E" "X" "T") ")") '(:steps (by congr))))
 		(define shown-sets '((hH "xSet H") (hIs "xSet Is") (hTn "xSet Tn") (hG "xSet G") (hJ "xSet J") (hAn "xSet An") (hZn "xSet Zn") (hXn "xSet Xn")))
 		(define shown-hyps (map car shown-sets))
-		(define known (str #"(blz_outTurns Rr /\ (((sx_isNat Zn /\ bls_isName (natv Zn)) /\ ((sx_isNat Xn /\ bls_isName (natv Xn)) /\ (sx_isNat An /\ paLT (natv An) " small
+		(define known (str #"(blz_outTurns Rr /\ (((sx_isNat Zn /\ blz_isName (natv Zn)) /\ ((sx_isNat Xn /\ blz_isName (natv Xn)) /\ (sx_isNat An /\ paLT (natv An) " small
 			#"))) /\ blz_shows Rr En (blz_is mz H Is (pr Tn G) J)))"))
 		(define op (num (offset "blc_op-outwards")))
 		(define head-rest (pS zero 'sxd_natvSet 'sxd_natvSet 'sxd_natvSet 'sxd_natvSet zero))
@@ -84,7 +84,8 @@
 		(define (z-is up) (up 'anr 'anl 'anl))
 		(define (x-is up) (up 'anr 'anl 'anr 'anl))
 		(define (a-is up) (up 'anr 'anl 'anr 'anr))
-		(define (given up) `(iand (iand ,(snd (z-is up)) (iand ,(snd o-is) ,(snd (x-is up)))) (iand (Lsyl natvNat ,(fst (a-is up))) ,(snd (a-is up)))))
+		(define (owned p) `(Lsyl blz_isOwn ,(snd p)))
+		(define (given up)`(iand (iand ,(owned (z-is up)) (iand ,(owned o-is) ,(owned (x-is up)))) (iand (Lsyl natvNat ,(fst (a-is up))) ,(snd (a-is up)))))
 		(define (name-of v p) (append (take (own v (fst p)) 6) (list (snd p))))
 
 		(define F (add-theorem F 'blz_foundHere `((,@classes I O X class) (bound ,@turn-names i0 r0 x0 set) ,@shown-sets (hO "xSet O") (hX "xSet X")) (str known " -> " (found-at "I" "O" "mz" "X"))
@@ -120,7 +121,7 @@
 				`(!! interpIndD u k ,c ,c ,c ,c ,(all-of `(!! blz_foundHere h z o0 c y0 x r j i0 r0 x0 ,@shown-hyps xSetS xSetS))
 					(exp ,(all-of `(!! blz_foundAround ,@spare ,@shown-hyps xSetS xSetS xSetS)))))))
 		(define F (add-public F 'blz_outShows `((Rr En H Is Tn G J An Zn Xn In On X class) ,@shown-sets (hIn "xSet In") (hOn "xSet On") (hX "xSet X"))
-			(str known #" -> (sx_isNat In /\ (sx_isNat On /\ bls_isName (natv On)) -> " (shows "(natv On)" "(natv In)" "X" (term "In" "On")) ")")
+			(str known #" -> (sx_isNat In /\ (sx_isNat On /\ blz_isName (natv On)) -> " (shows "(natv On)" "(natv In)" "X" (term "In" "On")) ")")
 			(named `(exp (Lmpd (iand anr ,same) (Lsyl (!! blz_foundAt i o y hIn hOn hX)
 				(Lmpd (Lsyl natvNat ,(on 'anr 'anl)) (Lsyl (!! blz_foundEach i o y u k ,@spare ,@shown-hyps) anl))))))))
 	))

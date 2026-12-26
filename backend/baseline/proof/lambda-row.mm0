@@ -1,0 +1,32 @@
+import "cuts.mm0";
+import "lambdas.mm0";
+--| What `row-lambda` makes: 2 words at the end of the block, `op-new`, the next block with the label `Lv` and the types `Xt`, and in it the head, the code and the frame, and then
+--| the closure as the word `Dn` of the frame `Cv`
+def blr_lambdaItems (Nn Bv Cv Dn Vv Lv Xt Is: class): class =
+  $ (pr (blt_with (blt_put blc_any_const u40 (pAdd (Tb1 u1) Nn) mz mz mz u2) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 Nn) mz mz mz u8) mz mz)
+    (pr (blt_with (blt_put blc_op_new mz (pAdd (Tb1 u1) Nn) (pAdd u4 Nn) Lv u1 (pAdd u1 Nn)) (pAdd u1 Nn) (blr_namesFrom (pAdd u1 Nn) u2))
+    (pr (blt_with (blt_put blc_any_block mz mz Lv mz mz mz) (pAdd u2 Nn) Xt)
+    (pr (blt_with (blt_put blc_any_const u40 (pAdd (Tb1 u1) Nn) mz mz mz mz) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 Nn) mz mz mz (pAdd (Tb1 (Tb1 u20000000)) (pMul u10 Vv))) mz mz)
+    (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (pAdd (Tb1 u1) Nn) (pAdd u4 Nn) mz) mz mz)
+    (pr (blt_with (blt_put blc_any_addr mz (pAdd (Tb1 u1) Nn) Bv mz mz mz) mz mz)
+    (pr (blt_with (blt_put blc_any_to_any mz (pAdd u4 Nn) (pAdd (Tb1 u1) Nn) mz mz mz) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 (pAdd (Tb1 u1) Nn) mz mz mz mz) mz mz)
+    (pr (blt_with (blt_put blc_op_set mz mz u1 (pAdd (Tb1 u1) Nn) (pAdd u4 Nn) mz) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 (pAdd (Tb1 u1) Nn) mz mz mz u1) mz mz)
+    (pr (blt_with (blt_put blc_op_set mz mz u1 (pAdd (Tb1 u1) Nn) (pAdd (Tb1 u1) Cv) mz) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 (pAdd (Tb1 u1) Nn) mz mz mz Dn) mz mz)
+    (pr (blt_with (blt_put blc_op_set mz mz (pAdd (Tb1 u1) Cv) (pAdd (Tb1 u1) Nn) u1 mz) mz mz) Is))))))))))))))) $;
+--| `row-lambda`: it makes these items of the item at work, whose frame is the last name and whose words are all 0, and it is the turn of the next lambda. The names stay
+theorem blr_lambda (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo X Is Un Rn P L R N Nn Fn An Bv Cv Dn Vv Xt Bc Sh Be Lv Le: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hIs: $ xSet Is $) (hXt: $ xSet Xt $) (hNn: $ xSet Nn $) (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hDn: $ xSet Dn $)
+  (hVv: $ xSet Vv $) (hLv: $ xSet Lv $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $):
+  $ ((((((pNat Cv /\ paLT Cv Nn) /\ (pNat Nn /\ paLT Nn (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))) /\ (pNat Vv /\ paLT Vv u10000000)) /\
+      (pNat Dn /\ paLT Dn u10000000000)) /\ pAdd Cv u1 = Nn) /\
+      (blr_zeros X /\ (pr M (pr Un (pr (blt_with (blt_put blc_op_lambda Fn An Bv Cv Dn Vv) Nn X) Is)) e. Lo ->
+        ((mem_raw_loadRel M (pAdd A blf_lambda) u8 Dn /\ mem_raw_loadRel M (pAdd A blf_lambda_end) u8 Le) /\
+          blr_splitsGroup Lo M A Un (blr_lambdaItems Nn Bv Cv Dn Vv Lv Xt Is) Nn Xt Bc Sh Be Lv (pAdd u1 Dn) Le)))) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispNames A) (blr_lispLater A) Lo (blt_put blc_op_lambda Fn An Bv Cv Dn Vv) Nn X Is
+      (pr Nn Xt) Un (blr_lambdaItems Nn Bv Cv Dn Vv Lv Xt Is) (pr Nn Xt) Rn
+      (pAdd (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) (pAdd (pMul (Tb0 (Tb1 (Tb1 (Tb1 u2)))) Nn) (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))))))))) mz bln_row_lambda P L R N b $;

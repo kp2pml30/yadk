@@ -6,7 +6,7 @@ theorem blr_isFalse (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs L
   (hFn: $ xSet Fn $) (hDv: $ xSet Dv $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $):
   $ ((pNat Nn /\ paLT Nn (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))) /\ (pNat Bv /\ paLT Bv Nn)) /\
       (pr M (pr Un (pr (blt_with (blt_put (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u2))))) Fn Nn Bv Cv Dv Vv) E X) Is)) e. Lo ->
-        blr_goesOn Lo M A Un
+        blr_namesOn Lo M A Un
           (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 Nn) mz mz mz mz) mz mz)
           (pr (blt_with (blt_put blc_op_get_octets u8 (pAdd (Tb1 u2) Nn) (pAdd (Tb1 u1) Bv) (pAdd u4 Nn) mz mz) mz mz)
           (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 Nn) mz mz mz (Tb1 (Tb0 (Tb1 u1)))) mz mz)
