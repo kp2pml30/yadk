@@ -10,7 +10,7 @@ trap 'rm -rf -- "$dir"' EXIT
 ulimit -c 0
 fail() { echo "lower: $*" >&2; exit 1; }
 "$lisp" -I elab -I . frontend/lisp/tests/blocks.scm
-for part in 0 1 2 3; do "$lisp" -I elab -I . frontend/lisp/tests/primitives.scm "$dir" "$part" 4; done
+for part in {0..7}; do "$lisp" -I elab -I . frontend/lisp/tests/primitives.scm "$dir" "$part" 8; done
 chmod +x "$dir/text.elf"
 got=0
 "$dir/text.elf" 2>"$dir/err" || got=$?
