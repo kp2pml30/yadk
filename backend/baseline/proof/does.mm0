@@ -1,5 +1,5 @@
 import "whole.mm0";
 import "refined.mm0";
---| The ELF of a plan does what its blocks say: the premise `helf` of `blt_lispOf`
+--| The ELF of a plan does what its blocks say
 theorem blt_elfDoes (P L M A I N K W Rr En Y Dp Ev Lo Co Cc Cb Ct Nx: class) (r q x j l v n k: set):
   $ blt_plan P L M A I N K W k Rr En Y Dp Ev Lo Co Cc Cb Ct r q x j l v n Nx -> refines (elf_regTraces v) (yb_traces (blt_bottom x)) $;
