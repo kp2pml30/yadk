@@ -83,6 +83,7 @@
 							(exp (Lmpd anr (eord ,(number 2) ,(number 4))))))))))))
 		(theorem F blr_kindIs ((U V W R Y class) (bound t n set)) (str "bls_kind R V (bl_place U Y) W -> E. t ((" (parts-of "R" "W") #") /\ " (cases-of "Y" "V") ")") 'Lid)
 		(theorem F blr_widthSame ((N V W D class)) "W = V -> (pr N W e. D <-> pr N V e. D)" '(:steps (by congr)))
+		(theorem F blr_lessNot ((H G class)) #"pNat H /\ paLT H G -> ~ H = G" '(mtd (Lsyl ordIrrefl anl) (exp (mpbird (Lsyl ordLtCongR anr) anlr))))
 		(theorem F blr_anyAt ((M A G U D class) (bound y x v w g r t n set)) #"bls_places M A G U D /\ blr_named U y -> blr_any M A G D U y"
 			(let ((known `(Lsyl blr_knownOf (iand ,(on 'anr 'anl 'anl) ,(on 'anl 'anl)))))
 				`(Lmpd (Lmpd ,(on 'anr 'anl) (Lsyl (!! eal y) anl)) (Lcom12 (!! eex x (!! eex v (!! eex w (exp
@@ -91,7 +92,7 @@
 							(exp (Lmpd (Lsyl (!! blr_kindIs t n) ,(on 'anr 'anr)) (Lcom12 (!! eex t (exp
 								(Lmpd anlr (Lsyl (!! blr_byKind n)
 									(iand (iand (iand (Lsyl ,known ,(on 'anr 'anl)) ,(on 'anr 'anr 'anl)) (iand ,(on 'anr 'anl 'anr 'anr 'anr) ,(on 'anr 'anl 'anr 'anl 'anr 'anr))) anll))))))))
-							(exp ,(either 3 ((some 'r 'g 'v) `(iand (iand (Lsyl ,known anl) ,(on 'anr 'anl))
+							(exp ,(either 3 ((some 'r 'g 'v) `(iand (iand (Lsyl ,known anl) (Lsyl blr_lessNot (iand ,(on 'anl 'anl 'anl 'anl 'anl 'anl) ,(on 'anr 'anl))))
 								(iand ,(on 'anr 'anr 'anl) (mpbid (Lsyl blr_widthSame ,(on 'anr 'anr 'anr)) ,(on 'anl 'anr 'anl 'anr 'anr))))))))))))))))))))))
 		(theorem F pub blr_kindsAny ((M A G U D Y class) (bound y x v w g r t n set)) #"bls_places M A G U D /\ blr_named U Y -> blr_any M A G D U Y"
 			`(!! opsUse y (Lsyl sx_indSet ,(on 'anr 'anl 'anl)) (mpbid ,(congr 'congr_blr_any same same same same same 'anr)

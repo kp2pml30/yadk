@@ -6,6 +6,10 @@ def blo_to (V M O I H E J L T: class): wff = $ (blo_has V M O I H /\ (pNat O /\ 
 --| What changes only octets of `S`, all after those before `I`, keeps what is written
 def blo_after (O I S: class) (.j: set): wff = $ A. j ((pNat j /\ paLT j I) -> blm_free (pAdd O j) S) $;
 theorem blo_keep (V M N O I H S: class): $ (blo_has V M O I H /\ blm_same S M N) /\ (pNat O /\ blo_after O I S) -> blo_has V N O I H $;
+--| The hole at `E` has no octet in common with the others; from `M` to `N` it is filled
+def blo_alone (H E: class) (.h: set): wff = $ A. h (h ec. H -> (pNat h /\ (~ paLT E (pAdd h u4) \/ ~ paLT h (pAdd E u4)))) $;
+theorem blo_filledHas (V M N O I H E: class): $ ((blo_has V M O I (blo_and H E) /\ blm_same (blm_span (pAdd O E) (pAdd (pAdd O E) u4)) M N) /\
+  ((pNat O /\ pNat E) /\ (blo_filled V N O E /\ blo_alone H E))) -> blo_has V N O I H $;
 --| The stores of `narrow` are the text of `bl_shift` and `bl_mask`
 theorem blo_doShift (V M O I H E G R C J L T: class):
   $ (blo_to V M O I H E (bl_shift G R C J) L T /\ (((abl_num G /\ nat_lt G (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) = sx_True) /\ abl_num R) /\ sx_isNat C)) /\
