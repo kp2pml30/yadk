@@ -15,7 +15,7 @@
 		(prefix (only (frontend lisp lower proof smalldigit) F) frontend/lisp/lower/proof/smalldigit:)
 		(prefix (only (frontend lisp lower proof wideword) F) frontend/lisp/lower/proof/wideword:)
 		(prefix (only (frontend lisp lower proof sumset) F) frontend/lisp/lower/proof/sumset:))
-	(export F)
+	(export F state shift-of ready world runtime fits nat-b string-names)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/shiftint"))
 		(import-unit F frontend/lisp/lower/proof/shifted:F)
@@ -105,7 +105,8 @@
 		# -- `shift-string`
 
 		(define state #"((lz_ready U I T P Y C L W /\ lz_asks W S E R) /\ (lz_world U Y C L H M Z /\ lz_cont Y C H K E))")
-		(define shift #"((J = lp_shl \/ J = lp_shr) /\ ((pNat B /\ ~ paLT u100000000 B) /\ lsiFits J A B R))")
+		# the integer A is shifted by B, and each result is in R
+		(define (shift-of a) (str #"((J = lp_shl \/ J = lp_shr) /\ ((pNat B /\ ~ paLT u100000000 B) /\ lsiFits J " a " B R))"))
 		(define string #"(((lz_hasOctets H O d /\ lz_digits d N D) /\ paLT N u8000000) /\ lz_signs A D G)")
 		(define classes '(U I T P Y C L H M W S E R K Z J A B O N D G class))
 		(define set-hyps '((hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z") (hJ #"xSet J") (hB #"xSet B")))
@@ -120,10 +121,11 @@
 		(define (number-d d) `(Lsyl anr (Lsyl lz_digitsNat ,(digits d))))
 		(define (stores d) `(Lsyl anl (Lsyl lzWorldE ,(fst (world d)))))
 		(define k120 (body-of 120))
-		(define left-names '(g1 q r w o j e p n i))
+		(define string-names '(g a k x v s u m g1 q r t w o j e p n i h))
+		(define left-names'(g1 q r w o j e p n i))
 		(define right-names '(g1 q r t w o j e p n i h))
-		(define F (add-theorem F 'lsiString `(,classes (d set) (bound g a k x v s u m g1 q r t w o j e p n i h set) ,@set-hyps (hO #"xSet O") (hN #"xSet N") (hG #"xSet G"))
-			(str "(" state #" /\ " shift #") /\ " string " -> " (goes "H" (env-of (word "J") (any "O") (word "N") (word "G") (word "B") (any "K") (any "Z")) 120))
+		(define F (add-theorem F 'lsiString `(,classes (d set) (bound ,@string-names set) ,@set-hyps (hO #"xSet O") (hN #"xSet N") (hG #"xSet G"))
+			(str "(" state #" /\ " (shift-of "A") #") /\ " string " -> " (goes "H" (env-of (word "J") (any "O") (word "N") (word "G") (word "B") (any "K") (any "Z")) 120))
 			(let*
 				((bit (λ (d) `(Lsyl lsiBit ,(signs d)))) (k (after 1 k120)) (op-is (λ (d) (at d 2))) (args '(hO hN hG hB hK hZ))
 					# the goal at depth D with the result x, which ROW says to be one

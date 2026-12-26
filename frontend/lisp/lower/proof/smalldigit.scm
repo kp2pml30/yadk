@@ -9,7 +9,7 @@
 		(only (frontend lisp lower proof makes) run-make body-of has)
 		(only (frontend lisp lower proof digitops) write-digit)
 		(only (frontend lisp lower proof digitloop) made-env shifted)
-		(only (frontend lisp lower proof lets) const difference and64 xor64 shr after lit known-at)
+		(only (frontend lisp lower proof lets) const difference and64 xor64 shr after lit known-at seen here-at)
 		(prefix (only (frontend lisp lower proof rows) lit) text-)
 		(prefix (only (frontend lisp lower proof digittrim) F) frontend/lisp/lower/proof/digittrim:)
 		(prefix (only (frontend lisp lower proof digitnew) F) frontend/lisp/lower/proof/digitnew:))
@@ -97,15 +97,15 @@
 
 		# the 8 lets of `put-small` and its write at K of depth D: NUMBER is `lsdHalves` of the integer V and its word, the name WORD, and
 		# MADE is `lz_madeAt` with 1 digit for the name OBJECT. NAMES are 9 names for what comes in: the object, the halves of `lsdHalves`
-		# and the mask, the index of the lemmas, the octets and the store. GO gets the rest, ENV and the depth OFF, with 1 more depth from
-		# there on: at OFF - 3 and before that lie the object, the halves, 4 of them, and the mask; at OFF the store with the digit
+		# and the mask, the index of the lemmas, the octets and the store. GO gets the rest, ENV, where the object is `yo_ofObj` of the 1st
+		# name, and OFF: what it proves at depth 1 is at OFF + 1. The object is at D + 1, the halves at D + 2, and at OFF the store with the digit
 		(define (put-small names k d env nat-w number made object go)
 			(let*
 				((name (λ (n) (list-ref names n))) (d1 (+ d 1)) (d2 (+ d 2)) (d3 (+ d 3)) (half (λ (d) (at d d2))) (mask (λ (d) (at d d3)))
 					(h (λ path (λ (d) (apply pth (cons (half d) path))))) (m (λ path (λ (d) (apply pth (cons (mask d) path)))))
 					(low-n (h 'anl 'anl)) (low-b (h 'anl 'anr)) (low-p (h 'anr 'anl 'anl)) (low-q (h 'anr 'anl 'anr)) (nat-of (λ (low) (λ (d) (fst (low d)))))
 					(wide (λ (low) (λ (d) `(Lsyl lzWide1 ,(low d)))))
-					(at-0 (λ (env) (map (λ (e) (if (= (car e) (cadr k)) (list (car e) (λ (d) `(mpbid (La1i (ax_mp lzPlaceZero lzWordValueIs)) ,((cadr e) d))) (caddr e)) e)) env))))
+					(at-0 (λ (env) (cons (here-at (cadr k) (λ (d) `(mpbid (La1i (ax_mp lzPlaceZero lzWordValueIs)) ,((seen env (cadr k)) d)))) env))))
 				(uses (list (name 0)) `(Lsyl (!! ldlMadeE ,(name 0)) ,(made d))
 					(uses (list (name 1) (name 2) (name 3) (name 4)) `(Lsyl (!! lsdHalvesE ,(name 1) ,(name 2) ,(name 3) ,(name 4)) ,(number (+ d 1)))
 						(uses (list (name 5)) `(Lsyl (!! lzSignMask ,(name 5) ,(name 6) ,(name 7)) ,((h 'anr 'anr 'anr 'anl) d2))
@@ -117,9 +117,9 @@
 												((const 64 M30) (after 5 k) d3 env (λ (env)
 													((and64 (m 'anl 'anl 'anl) (lit M30) (nat-of low-q) (wide low-q) (m 'anr)) (after 6 k) d3 env (λ (env)
 														((xor64 (nat-of low-b) (nat-of low-q) (nat-of low-n) (λ (d) `(Lsyl lzWide1 (iand ,(fst (low-n d)) (Lsyl lzWider ,(low-n d))))) (h 'anr 'anr 'anr 'anr 'anr)) (after 7 k) d3 env (λ (env)
-															(let ((k (after 8 k)) (off (+ d3 1)))
+															(let ((k (after 8 k)) (off (+ d3 1)) (env2 (made-env env object (λ (d) (fst (at d d1))))))
 																(uses (list (name 7) (name 8))
-																	(write-digit (name 7) (name 8) k d3 (at-0 (made-env env object (λ (d) (fst (at d d1))))) (λ (d) (snd (at d d1)))
+																	(write-digit (name 7) (name 8) k d3 (at-0 env2) (λ (d) (snd (at d d1)))
 																		(λ (_) `(La1i (iani ,(bkM-nat 0) ,(bkM-lt 0 1)))) (λ (d) `(Lsyl lsdDigit ,(low-n d))))
-																	(run-do k (fst 'anr) `(skr_sets ,(go (after 1 k) (shifted env off) off))))))))))))))))))))))))))
+																	(run-do k (fst 'anr) `(skr_sets ,(go (after 1 k) (shifted env2 off) off))))))))))))))))))))))))))
 ))
