@@ -1,0 +1,19 @@
+import "../../amd64-baseline/proof/words.mm0";
+import "laid.mm0";
+import "layout.mm0";
+import "../../../logic/word/lia.mm0";
+--| The block `Z` has the address `W`; its code lies in the ELF `V` at `A`, from its parameters on
+def blt_home (Ls Z W: class) (.o .u: set): wff = $ E. o E. u (Z = pr o u /\ blt_address Ls o W) $;
+def blt_lain (V Ls Z A: class) (.o .k .t: set): wff =
+  $ E. o E. k E. t ((Z = pr o (pr k t) /\ blt_address Ls o (pAdd u400000 A)) /\ (sx_isList sxt_BTy k /\ abl_lies V Ls t (bl_enter k) A)) $;
+--| The blocks `X` lie from `I` to `J`, and no 2 of them have 1 address
+def blt_placed (V Ls X I J: class) (.z .a: set): wff = $ A. z (z e. X -> E. a ((pNat a /\ (~ paLT a I /\ paLT a J)) /\ blt_lain V Ls z a)) $;
+def blt_apart (Ls X: class) (.y .z .w: set): wff = $ A. y A. z A. w ((y e. X /\ z e. X) /\ (blt_home Ls y w /\ blt_home Ls z w) -> y = z) $;
+def blt_zone (V Ls X I J: class): wff = $ blt_placed V Ls X I J /\ blt_apart Ls X $;
+--| No block; the blocks of a part; those of 2 parts side by side; and 1 block alone
+theorem blt_zoneNone (V Ls I J: class): $ blt_zone V Ls mz I J $;
+theorem blt_zoneWiden (V Ls X I J K M: class): $ (((pNat I /\ pNat J) /\ (pNat K /\ pNat M)) /\ (~ paLT K I /\ ~ paLT J M)) /\ blt_zone V Ls X K M -> blt_zone V Ls X I J $;
+theorem blt_zoneAnd (V Ls X Y I J K: class): $ (((pNat I /\ pNat J) /\ pNat K) /\ (~ paLT K I /\ ~ paLT J K)) /\ (blt_zone V Ls X I K /\ blt_zone V Ls Y K J) ->
+  blt_zone V Ls (blm_and X Y) I J $;
+theorem blt_zoneOne (V Ls: class) (f k t o a: set): $ ((blt_starts f o /\ blt_address Ls o (pAdd u400000 a)) /\ pNat a) /\ (sx_isList sxt_BTy k /\ abl_lies V Ls t (bl_enter k) a) ->
+  blt_zone V Ls (blt_block f k t) a (ms a) $;
