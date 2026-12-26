@@ -325,7 +325,7 @@
 		(theorem F lzqKind10 ((N class)) (str "lz_heap " (number 10) " N = lz_isWide N u1") '(ax_mp lzqIs10 lzqHeapKC))
 		(define (large-given con)
 			(str "((sx_isNat A /\\ ~ paLT (natv A) u20000000) /\\ s_lz_small " len-of " = sx_True) /\\ (" here " /\\ " only " (lpd_const (sx_lvDatum (" con " A))))"))
-		# the constant of the kind K, IS its word and SIGN its value by the side of `lz_signs`
+		# a constant with a word of the kind K, by `is`; `datum` gives its value and `side` picks the sign in `lz_signs`
 		(define (large k is datum side)
 			(let* ((a (pth 'anl 'anl 'anl)) (at (pth 'anr 'anl)) (len `(sylc list_lenTy ,(mp* 's_lz_digitsTy a (natn 1) (natn 0)) (La1i sxt_NatSized))) (g (natv-nat len)) (less `(Lsyl lzqFew (iand ,len ,(pth 'anl 'anr))))
 					(small `(iand ,g ,less)) (last-t (last-ty at)) (w-ty (heap-ty k len)) (w-is (heap-is k len)) (put-ty (mp* 's_lz_put_digitsTy (mp* 's_lz_digitsTy a (natn 1) (natn 0)) (natn 8) last-t))
