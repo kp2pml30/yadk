@@ -1,20 +1,11 @@
-# The start of the reader, alone or in front of the compiler: the blocks of the runtime and the text from stdin. Exits with 1 for a text that it
-# refuses, 2 if Linux fails or the input has 2^32 octets or more
+# The reader, alone or in front of the compiler, from its N octets of input on: the blocks of the runtime and the text. Exits with 1 for a text that it
+# refuses, 2 if Linux fails
 
 (define most-text (<< 1 32))
 (macro (linux-did c) (unless c (linux_amd64_exit 2)))
 # Linux gives -4095 to -1 for an error
 (macro (did-work x) (linux-did (< x (<< 1 63))))
 
-(block read-input ()
-	(let input (linux_amd64_mmap most-text))
-	(did-work input)
-	(loop read-more ((n 0))
-		(linux-did (< n most-text))
-		(let got (linux_amd64_read 0 (+ input n) (- most-text n)))
-		(did-work got)
-		(when (= got 0) (jump input-is-there (input n)))
-		(read-more (+ n got))))
 (block input-is-there (input n)
 	# behind the input are zeros, so with less than a head this is no runtime
 	(let runtime (get input head octets))
