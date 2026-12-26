@@ -1,0 +1,18 @@
+# The turns of `put-words` are among the lifted items that start no block, too
+(define-library (backend baseline proof stores-inside)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (backend baseline proof means) const nothing)
+		(only (backend baseline proof insides) name more object plain turned number inside)
+		(prefix (only (backend baseline proof insides) F) backend/baseline/proof/insides:)
+		(prefix (only (backend baseline proof stores) F) backend/baseline/proof/stores:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/stores-inside"))
+		(import-unit F backend/baseline/proof/insides:F)
+		(import-unit F backend/baseline/proof/stores:F)
+		(define F (inside F "store" '(h v x r) '(k w) "op-put-words" (list nothing nothing nothing nothing nothing name)
+			(list (number (const 3) name) (number (const 4) name) (plain "op-put-octets" (const 8) nothing object (const 3) (const 4) nothing)
+				(turned "op-put-words" nothing nothing nothing nothing nothing more)) '()))
+	))
