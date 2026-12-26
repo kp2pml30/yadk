@@ -9,14 +9,14 @@
 		(only (frontend lisp lower proof answers) run-to)
 		(only (frontend lisp lower proof lets) const below shr branch after then else-of seen lit given)
 		(only (frontend lisp lower proof digitloop) env-of any word)
-		(only (frontend lisp lower proof strings) object word-at env0 part-of ready state fact nat-of is-or-not)
+		(only (frontend lisp lower proof strings) string-ops object word-at env0 part-of ready state fact nat-of is-or-not)
 		(only (frontend lisp lower proof wideword) count-of sign-of)
 		(only (frontend lisp lower proof bigwide) past-tests)
 		(only (frontend lisp lower proof smalldigit) put-small new-one)
 		(prefix (only (frontend lisp lower proof bigwide) F) frontend/lisp/lower/proof/bigwide:)
 		(prefix (only (frontend lisp lower proof smalldigit) F) frontend/lisp/lower/proof/smalldigit:)
 		(prefix (only (frontend lisp lower proof numbers) F) frontend/lisp/lower/proof/numbers:))
-	(export F)
+	(export F all-names small-wide make-by nat-j nat-d over less object-of int-of number wide-by)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/bigsmall"))
 		(import-unit F frontend/lisp/lower/proof/bigwide:F)
@@ -29,8 +29,9 @@
 		(define (runtime d) `(Lsyl anr (Lsyl lz_readyHas ,(fst (ready d)))))
 		(define (stops d) `(Lsyl anr (Lsyl (!! lzReadyStop v hS) (iand ,(fst (ready d)) (Lsyl anl (Lsyl (!! lzAsksStops v) ,(snd (ready d))))))))
 		(define (stores d) `(Lsyl anl (Lsyl lzWorldE ,(fst (state d)))))
-		(theorem F lzPlusNat ((i set)) (str plus-minus " -> pNat i")
-			(split 'Lid `(mpbird (Lsyl bNatCong anr) (La1i ,(bkM-nat 6))) `(mpbird (Lsyl bNatCong anr) (La1i ,(bkM-nat 7)))))
+		(theorem F lzOpNat ((i set)) (str string-ops " -> pNat i")
+			(let ((is (λ (n) `(mpbiri ,(bkM-nat n) bNatCong))))
+				`(eori (eori ,(is 6) ,(is 7)) (eori (eori ,(is 28) ,(is 29)) ,(is 30)))))
 
 		# -- The small integer X in the word J, and the integer O2 of the object B in the word D
 
@@ -38,7 +39,7 @@
 		(define (small-wide x o2) (str "((lz_number " x #" J /\ pNat J) /\ lz_wide H B " o2 " D)"))
 		(define nat-j (fact 'anl 'anl 'anl 'anr))
 		(define (nat-d d) `(Lsyl lz_wordNat (Lsyl lzWideWord ,((fact 'anl 'anl 'anr) d))))
-		(define (nat-i d) `(Lsyl lzPlusNat ,((fact 'anr) d)))
+		(define (nat-i d) `(Lsyl lzOpNat ,((fact 'anr) d)))
 		# the block N with the statement GOAL and the values VALS, where the new object is the 1st string or the 2nd one
 		(define (digit-side n vals first?)
 			(uses '(n m b p d) `(Lsyl (!! lzWideParts n m b p d) ,((fact 'anl 'anl 'anr) 1))
@@ -72,7 +73,7 @@
 											(all-of '(g) `(Lsyl (lz_toStrings ,(if first? new-object 'hB) ,(if first? 'hB new-object) ,V ,V hS hE hK hZ) ,facts)))))))
 							(if first? (one k env (λ (k env) (many k env end))) (many k env (λ (k env) (one k env end)))))))))
 		(define (digit-goal x1 x2 env n)
-			(str (given (str "(lz_sums i " x1 " " x2 ")") (str "(" (small-wide "X1" "X2") #" /\ lz_madeAt H G u1 d1 O) /\ " plus-minus)) " -> lz_goes U I T P Y C L G M " env " lzb_" (number->string n) " S"))
+			(str (given (str "(lz_sums i " x1 " " x2 ")") (str "(" (small-wide "X1" "X2") #" /\ lz_madeAt H G u1 d1 O) /\ " string-ops)) " -> lz_goes U I T P Y C L G M " env " lzb_" (number->string n) " S"))
 		(theorem F lzFirstDigit ((U I T P Y C L H M G O J B D X1 X2 E K Z W S class) (i d1 set) (bound g n m b p d o1 n1 b1 p1 q1 s1 i1 e1 m1 n2 t i2 r m2 b2 p2 q set)
 				(hO #"xSet O") (hB #"xSet B") (hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z"))
 			(digit-goal "X1" "X2" (env-of (any "O") (word "i") (word "J") (any "B") (word "D") (any "K") (any "Z")) 77)
@@ -90,11 +91,12 @@
 				`(Lsyl lzWideOver (iand (iand (Lsyl anl (Lsyl lz_digitsNat ,(pth 'anr 'anl 'anr 'anl))) (Lsyl anl (Lsyl lzTrimSign ,(pth 'anr 'anl 'anr 'anr)))) ,(pth 'anr 'anr 'anl 'anr)))))
 		(define (one-goal x1 x2 env)
 			(str (given (str "(lz_sums i " x1 " " x2 ")") (str "(" (small-wide "X1" "X2") #" /\ paLT J u80000000) /\ " plus-minus)) " -> lz_goes U I T P Y C L H M " env " lzb_76 S"))
-		# from the new object on, which goes to its block by THM
-		(define (make k env vals thm)
-			((const 64 0) k 2 env (λ (env) ((const 64 16) (after 1 k) 2 env (λ (env)
-				(new-one 'o 'j 'e (after 2 k) 2 env vals runtime stops stores
-					(λ (d) `(Lsyl (!! ,thm g ,@all-names ,new-object hB hS hE hK hZ) (iand ,(ready d) (iand ,(state d) (iand (iand ,((fact 'anl 'anl) d) ,(fst (at d d))) ,((fact 'anr) d))))))))))))
+		# from the new object on, which goes to its block by THM; the op at depth D is one of `strings` by OP
+		(define (make-by op k e env vals thm)
+			((const 64 0) k e env (λ (env) ((const 64 16) (after 1 k) e env (λ (env)
+				(new-one 'o 'j 'e (after 2 k) e env vals runtime stops stores
+					(λ (d) `(Lsyl (!! ,thm g ,@all-names ,new-object hB hS hE hK hZ) (iand ,(ready d) (iand ,(state d) (iand (iand ,((fact 'anl 'anl) d) ,(fst (at d d))) ,(op d))))))))))))
+		(define (make k env vals thm) (make-by (λ (d) `(orld ,((fact 'anr) d))) k 2 env vals thm))
 		(define (over d) `(Lsyl (!! lzWideHeap n m b p d) ,((fact 'anl 'anl 'anr) d)))
 		(define less (fact 'anl 'anr))
 		(define (each-sum side) `(!! iald g (skr_sets ,(split ((fact 'anr) 1) (side 6 'lzAddUnder) (side 7 'lzSubUnder)))))
