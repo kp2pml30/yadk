@@ -10,7 +10,6 @@ def blr_knownStays (M N A: class) (.x .w .v: set): wff =
 def blr_knownAt (M A S L X Z: class) (.r .g .v: set): wff =
   $ E. r E. g E. v ((bla_words M (blr_knownName A X) (pAdd r (pMul u10000 g)) v /\ ((pNat r /\ paLT r u10000) /\ (pNat g /\ ~ paLT L g))) /\
     ((g = S /\ Z = pr r v) \/ (~ g = S /\ Z = pr mz mz))) $;
-def blr_single (Y: class) (.x .z .w: set): wff = $ A. x A. z A. w (pr x z e. Y /\ pr x w e. Y -> z = w) $;
 def blr_isBlock (L: class): wff = $ pNat L /\ paLT L u10000000000 $;
 def blr_counted (M A S L: class): wff = $ (mem_raw_loadRel M (pAdd A blf_scope) u8 S /\ mem_raw_loadRel M (pAdd A blf_last_block) u8 L) /\ ((pNat S /\ ~ paLT L S) /\ blr_isBlock L) $;
 def blr_knows (M A S L Y: class) (.x .z: set): wff = $ A. x (blr_isKnown x -> E. z (blr_knownAt M A S L x z /\ pr x z e. Y)) $;

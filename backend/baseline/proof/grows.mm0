@@ -4,7 +4,7 @@ def blr_grows (M A S Zs Dp P T Is Js: class) (.q: set): wff = $ A. q (blr_stack 
 theorem blr_growsNone (M A S Zs Dp P Is: class): $ T. -> blr_grows M A S Zs Dp P P Is Is $;
 theorem blr_growsPush (M A B C O S Zs Dp P T Is Js Fi E X: class) (hT: $ xSet T $) (hF: $ xSet Fi $) (hE: $ xSet E $) (hX: $ xSet X $) (hJ: $ xSet Js $):
   $ (bls_order A B C O S /\ (blr_grows M A S Zs Dp P T Is Js /\ ~ paLT (pAdd A blf_blocks) (pAdd T blc_size_work))) /\
-    (pr T Fi e. Dp /\ blt_work M (blr_apart A (pAdd T blc_size_work) S) T Fi E X) -> blr_grows M A S Zs Dp P (pAdd T blc_size_work) Is (pr (blt_with Fi E X) Js) $;
+    (pr T Fi e. Dp /\ blt_held M (blr_apart A (pAdd T blc_size_work) S) (blr_apart A (pAdd A blf_stack) S) T Fi E X) -> blr_grows M A S Zs Dp P (pAdd T blc_size_work) Is (pr (blt_with Fi E X) Js) $;
 --| One more item, without words
 theorem blr_growsPut (M A B C O S Zs Dp P T Is Js Oi Ni Ax Bx Cx Dx Vx: class) (hT: $ xSet T $)
   (hI: $ xSet Oi $) (hN: $ xSet Ni $) (hX: $ xSet Ax $) (hY: $ xSet Bx $) (hU: $ xSet Cx $) (hW: $ xSet Dx $) (hV: $ xSet Vx $) (hJ: $ xSet Js $):

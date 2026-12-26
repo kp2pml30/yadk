@@ -1,0 +1,7 @@
+import "sizes.mm0";
+import "forkop.mm0";
+import "../../../logic/word/lia.mm0";
+--| Where the file has the octets of `bl_code` from `I` to `E`, whose address is `P`, the code of the body `T` lies as `abl_lies` has it
+theorem abl_liesCode (V L T S Z P E I: class): $ sx_isBTerm T /\ ((((sx_isRegs S /\ sx_isSizes Z) /\ (sx_isLabels L /\ abs_lb L)) /\ abl_arms Z (bl_sizes T S)) /\
+    ((sx_isNat P /\ (natv P = pAdd u400000 E /\ paLT (natv P) elf_codeEnd)) /\ ((pNat I /\ pNat E) /\ abl_text V E (bl_code T S Z L P) I mz))) ->
+  abl_lies V L T S I $;

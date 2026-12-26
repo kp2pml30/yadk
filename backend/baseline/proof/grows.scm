@@ -37,7 +37,7 @@
 		(theorem F blr_growsAll ((M A S Zs Dp P T Is Js class) (bound q set)) (str grows " -> A. q (" grow ")") 'Lid)
 		(theorem F pub blr_growsNone ((M A S Zs Dp P Is class)) "T. -> blr_grows M A S Zs Dp P P Is Is" (named '(!! iald q (exp anr))))
 		(theorem F pub blr_growsPush ((M A B C O S Zs Dp P T Is Js Fi E X class) (hT "xSet T") (hF "xSet Fi") (hE "xSet E") (hX "xSet X") (hJ "xSet Js"))
-			(str "(" order #" /\ (" grows #" /\ ~ paLT (pAdd A blf_blocks) (pAdd T blc_size_work))) /\ (pr T Fi e. Dp /\ blt_work M (blr_apart A (pAdd T blc_size_work) S) T Fi E X) -> "
+			(str "(" order #" /\ (" grows #" /\ ~ paLT (pAdd A blf_blocks) (pAdd T blc_size_work))) /\ (pr T Fi e. Dp /\ blt_held M (blr_apart A (pAdd T blc_size_work) S) (blr_apart A (pAdd A blf_stack) S) T Fi E X) -> "
 				"blr_grows M A S Zs Dp P (pAdd T blc_size_work) Is (pr (blt_with Fi E X) Js)")
 			(named `(!! iald q (exp (Lsyl (blr_stackPush hT xSetS hF hE hX hJ) (iand ,(on 'anl 'anl 'anl)
 				(iand (iand (Lmpd anr (Lsyl (!! eal q) (Lsyl (!! blr_growsAll q) ,(on 'anl 'anl 'anr 'anl)))) ,(on 'anl 'anl 'anr 'anr)) ,(on 'anl 'anr))))))))
@@ -206,11 +206,11 @@
 				(mpbid (noteqd ,(congr 'congr_paLT same '(Lsyl Taddeq1 anl))) ,(on 'anr 'anr 'anr)))))
 		(define worked "blt_head M T Q Fi E")
 		(define (at-three g l s) (str "(((blt_at M T Q blf_work_front " g #" /\ blt_at M T Q blf_work_list " l #") /\ blt_at M T Q blf_work_shift " s #") /\ (blt_words M T Q " g " " l " " s #" E X /\ blt_isLow Fi))"))
-		(theorem F blr_workSet ((M T Q Fi E X class) (bound g l s set)) (str worked #" /\ " (at-three "g" "l" "s") " -> blt_work M T Q Fi E X")
-			(named `(iand anl (orrd ,(ex '(g l s) `(iand anrl (iand ,(on 'anr 'anr 'anl) (orrd ,(on 'anr 'anr 'anr)))))))))
-		(theorem F blr_workC ((M T Q Fi E X G L W class) (g l s set)) (str #"(g = G /\ l = L) /\ s = W -> ((" worked #" /\ " (at-three "g" "l" "s") " -> blt_work M T Q Fi E X) <-> ("
-			worked #" /\ " (at-three "G" "L" "W") " -> blt_work M T Q Fi E X))") (proof (by congr)))
-		(theorem F blr_workOf ((M T Q Fi E X G L W class) (bound g l s set) (hG "xSet G") (hL "xSet L") (hW "xSet W")) (str worked #" /\ " (at-three "G" "L" "W") " -> blt_work M T Q Fi E X")
+		(theorem F blr_workSet ((M T U Q Fi E X class) (bound g l s set)) (str worked #" /\ " (at-three "g" "l" "s") " -> blt_held M T U Q Fi E X")
+			(named `(iand anl (orrd ,(ex '(g l s) `(iand anrl (orld ,(on 'anr 'anr))))))))
+		(theorem F blr_workC ((M T U Q Fi E X G L W class) (g l s set)) (str #"(g = G /\ l = L) /\ s = W -> ((" worked #" /\ " (at-three "g" "l" "s") " -> blt_held M T U Q Fi E X) <-> ("
+			worked #" /\ " (at-three "G" "L" "W") " -> blt_held M T U Q Fi E X))") (proof (by congr)))
+		(theorem F blr_workOf ((M T U Q Fi E X G L W class) (bound g l s set) (hG "xSet G") (hL "xSet L") (hW "xSet W")) (str worked #" /\ " (at-three "G" "L" "W") " -> blt_held M T U Q Fi E X")
 			`(ax_mp tru ,(wits '((g hG) (l hL) (s hW)) `(mpbid (Lsyl blr_workC (iand (iand ,(at 3 1) ,(at 3 2)) ,(at 3 3))) (La1i (!! blr_workSet g l s))))))
 
 		# where the words of the item at work may be is no place of a push
@@ -222,7 +222,7 @@
 							(iand (Lsyl blk_less1 (iand (iand (iand (iand ,end ,t) ,(field-at "stack")) ,(on 'anr 'anl 'anr)) (Lsyl bls_afterO (iand ,t ,(n item))))) (Lsyl ordIrrefl ,args)))))))
 						(Lsyl blm_lessSpan (Lsyl blm_underRight (Lsyl blm_underRight ,(region-under 'anl '("places" End) '(("places" End)))))))))))))
 
-		(define more (str "(" order #" /\ (" grows #" /\ ~ paLT (pAdd A blf_blocks) (pAdd T blc_size_work))) /\ (pr T Fi e. Dp /\ blt_work M (blr_apart A (pAdd T blc_size_work) S) T Fi E "))
+		(define more (str "(" order #" /\ (" grows #" /\ ~ paLT (pAdd A blf_blocks) (pAdd T blc_size_work))) /\ (pr T Fi e. Dp /\ blt_held M (blr_apart A (pAdd T blc_size_work) S) (blr_apart A (pAdd A blf_stack) S) T Fi E "))
 		(define (pushes x) (str more x ") -> blr_grows M A S Zs Dp P (pAdd T blc_size_work) Is (pr (blt_with Fi E " x ") Js)"))
 		(theorem F blr_pushC ((M A B C O S Zs Dp P T Is Js Fi E X class) (x set)) (str "x = X -> ((" (pushes "x") ") <-> (" (pushes "X") "))") (proof (by congr)))
 		(theorem F blr_growsSome ((M A B C O S Zs Dp P T Is Js Fi E X class) (hT "xSet T") (hF "xSet Fi") (hE "xSet E") (hJ "xSet Js")) (str "xSet X -> " (pushes "X"))
@@ -270,7 +270,7 @@
 		(define stands (str "(" (loads "p" "q") #" /\ blr_roomy M A)"))
 		(define (post m) (str "(blm_same (blr_pushed A p Oc) M " m #" /\ (mem_raw_loadRel " m #" (pAdd A blf_top) u8 (pAdd p Oc) /\ blr_grows " m " A S Zs Dp p (pAdd p Oc) Is Js))"))
 		(define after
-			(str "((" (all "Rn" "m") #" /\ blr_kept A B S Z Eh Y M m) /\ (blr_coming m A S Zs Dp Js /\ (pr m Y e. Ev /\ pr m (pr Un Js) e. Lo)))"))
+			(str "((" (all "Rn" "m") #" /\ blr_remains A B S Z Eh Y M m) /\ (blr_coming m A S Zs Dp Js /\ (pr m Y e. Ev /\ pr m (pr Un Js) e. Lo)))"))
 		(define all-sets '((hM "xSet M") (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G") (hZ "xSet Z") (hE "xSet Y") (hL "xSet Un") (hJ "xSet Js")))
 		(define the-sets (map car all-sets))
 		(define row-names '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Is Js Y Un Rs Rn Oc))
@@ -295,7 +295,8 @@
 				(named `(iand
 					(iand (Lsyl blr_allLeft (iand ,(on 'anl 'anl 'anr 'anr 'anr)
 							(Lsyl (blr_allHeld hA hB hC hO hG hZ) (iand ,(on 'anl 'anl 'anr 'anl) (iand (Lsyl blr_pushesHeld ,order) ,pushes)))))
-						(iand (Lsyl blm_sameLess (iand (Lsyl blr_pushesInner ,order) ,pushes)) ,(snd kept)))
+						(iand (iand (Lsyl blm_sameLess (iand (Lsyl blr_pushesInner ,order) ,pushes)) ,(snd kept))
+							(Lsyl blr_bodyFar (iand ,order (iand ,(region-far order '(("top" "blocks")) '(("body" "last-block"))) ,pushes)))))
 					(iand
 						(Lsyl (blr_comingOf blm_addSet xSetS) (iand
 								(iand (iand ,(on 'anr 'anr 'anl) ,(stays "next" (on 'anl 'anr 'anl 'anl 'anl 'anr))) ,(stays "stop" (on 'anl 'anr 'anl 'anl 'anr)))
