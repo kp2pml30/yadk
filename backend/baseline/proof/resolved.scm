@@ -90,16 +90,19 @@
 		(theorem F blr_entrySelf ((V Ls Z K B X class) (bound q f x p d set)) #"blr_members mz K B /\ blt_address Ls B X -> blt_entry V Ls Z K B (pAdd u1 (pMul u2 X))"
 			(named `(orld (iand (Lsyl (!! blr_oddWordOut x) (!! opsUse x (Lsyl abl_natSet (Lsyl blt_addressNat anr)) (Lsyl (!! blr_oddWordMake x) (iand (mpbird ,(congr 'congr_blt_address same same 'anr) ,(on 'anl 'anr)) (Lsyl Taddeq2 (Lsyl Tmuleq2 (opsSym anr)))))))
 				(!! iald q (!! iald f (mpbid (noteqd (Lsyl (!! blr_memberAt q f) anl)) ,no-place)))))))
-		(theorem F blr_tableDone ((M U N A B C O S Nb L V Wv Ls Ad K Kn X class) (bound l e q f x p d set))
+		(theorem F blr_tableDone ((M U N A B C O S Nb L V Wv Ls Ad K Kn X class) (bound l e q f x p d q1 l1 f1 set))
 			(str written #" /\ ((blt_table M A Nb V Ls Ad K /\ blr_loose V Wv K Kn Ls Ad L) /\ ((blr_members mz Kn L /\ blt_address Ls L X) /\ mem_raw_loadRel N " (word "L") " u8 (pAdd u1 (pMul u2 X)))) -> blt_table N A Nb Wv Ls Ad Kn")
 			(let ((g (on 'anl 'anl)) (e-is 'anr) (l-is (on 'anl 'anr)))
-				(named `(!! iald l (exp (casesd
+				(named `(iand (!! iald l (exp (casesd
 					(exp (!! opsUse e (La1i blm_addSet) (Lsyl (!! blt_wordIs e) (iand
 						(mpbird ,(congr 'congr_mem_raw_loadRel same `(Lsyl Taddeq2 (Lsyl Tmuleq2 ,l-is)) same e-is) (Lsyl ,(on 'anr 'anr 'anr) ,(on 'anl 'anl 'anl)))
 						(mpbird ,(congr 'congr_blt_entry same same same same l-is e-is) (Lsyl (!! blr_entrySelf q f x p d) (Lsyl ,(on 'anr 'anr 'anl) ,(on 'anl 'anl 'anl))))))))
 					(exp (Lmpd (Lmpd ,(on 'anl 'anr) (Lsyl (!! blr_wordAt l) (Lsyl ,(on 'anr 'anl 'anl) ,g))) (!! opsElim e (exp (Lsyl (!! blt_wordIs e) (iand
 						(Lmpd ,(on 'anr 'anl) (Lsyl (blr_wordKept ,V) (iand (Lsyl anl ,(on 'anl 'anl 'anl)) (iand ,(on 'anl 'anl 'anr) ,(on 'anl 'anr)))))
-						(Lmpd ,(on 'anr 'anr) (Lmpd ,(on 'anl 'anr) (Lsyl (!! eal e) (Lsyl (!! eal l) (Lsyl ,(on 'anr 'anl 'anr) ,(on 'anl 'anl 'anl))))))))))))))))))
+						(Lmpd ,(on 'anr 'anr) (Lmpd ,(on 'anl 'anr) (Lsyl (!! eal e) (Lsyl (!! eal l) (Lsyl ,(on 'anr 'anl 'anr 'anl) ,(on 'anl 'anl 'anl)))))))))))))))
+					(Lsyl (!! blt_lowsAll q1 l1 f1) (!! iald q1 (!! iald l1 (!! iald f1 (exp (Lmpd
+						(Lmpd anr (Lsyl (!! eal f1) (Lsyl (!! eal l1) (Lsyl (!! eal q1) ,(on 'anl 'anr 'anl 'anr 'anr)))))
+						(Lsyl (!! blt_lowsAt q1 l1 f1) ,(on 'anl 'anr 'anl 'anl 'anr))))))))))))
 
 		# --Behind the last turn
 		(theorem F blr_lessSelf ((X Y class)) #"pNat X /\ pNat Y -> blm_less (blm_span X Y) (blm_span X Y)"
@@ -196,9 +199,9 @@
 		(theorem F blr_waitingEntry ((V Ls Z K B E class) (bound p d x q f set))
 			#"blt_entry V Ls Z K B E /\ ~ blr_odd E -> E. p E. d (((pNat p /\ E = pMul u2 p) /\ blt_chain V K B p d) /\ blr_members d K B)"
 			(named `(Lmpd anl (eord (exp (sylc absurd ,(on 'anl 'anr) (Lsyl (Lsyl (!! eximi x (iand (Lsyl blt_addressNat anl) anr)) anl) anr))) (La1i Lid)))))
-		(theorem F blr_waitsFrom ((V Vf M A O S I H Ls Ad Ko L P class) (d set) (bound l e j b set))
+		(theorem F blr_waitsFrom ((V Vf M A O S I H Ls Ad Ko L P class) (d set) (bound l e j b p q g set))
 			(str #"(blo_has V M O I H /\ (blt_owed V Vf Ls Ad Ko I /\ blr_holes H Ko I)) /\ blr_members d Ko L -> " (waits-text "V" "M" "Ko" "d" "P"))
-			(named `(iand (iand (La1i (ax_mp tru blm_same0)) ,(on 'anl 'anl)) (iand ,(on 'anl 'anr) (iand (!! iald l (!! iald e (La1i (La1i Lid)))) (iand anr (!! iald j (!! iald b (La1i (La1i Lbiid))))))))))
+			(named `(iand (iand (La1i (ax_mp tru blm_same0)) ,(on 'anl 'anl)) (iand ,(on 'anl 'anr) (iand (iand (!! iald l (!! iald e (La1i (La1i Lid)))) (!! iald p (!! iald q (!! iald g (La1i Lid))))) (iand anr (!! iald j (!! iald b (La1i (La1i Lbiid))))))))))
 		(theorem F blr_roomFour ((A S O I Q class)) #"((pNat A /\ pNat S) /\ (pNat O /\ pNat I)) /\ (pNat Q /\ ~ paLT (pAdd A S) (pAdd (pAdd (pAdd O I) Q) u10)) -> ~ paLT (pAdd A S) (pAdd (pAdd O I) u4)"
 			(proof (by lia :cert ((0 1)))))
 
@@ -227,7 +230,7 @@
 										,(a 'owed))
 									(iand (sylc pAddNat ,(n end-steps) ,(pth ready 'anl 'anr)) (Lsyl (!! blr_lastTurns m w k g n v i hA hBo hC hO hG hZ hE) ,(on 'anl 'anl 'anl))))
 								,(on 'anr 'anl 'anr))))))))
-					(start (parts 3 (λ (h all at a near-p) `(Lsyl (!! blr_waitsFrom l e j b1) (iand (iand ,(pth (a 'to) 'anl 'anl) (iand ,(a 'owed) ,(a 'holes))) ,(on 'anl 'anr 'anr))))))
+					(start (parts 3 (λ (h all at a near-p) `(Lsyl (!! blr_waitsFrom l e j b1 p1 q1 g1) (iand (iand ,(pth (a 'to) 'anl 'anl) (iand ,(a 'owed) ,(a 'holes))) ,(on 'anl 'anr 'anr))))))
 					(p-is (on 'anl 'anr 'anl 'anl)))
 				(named `(Lmpd ,entry (!! opsElim e (exp (Lmpd ,waiting (!! opsElim p (!! opsElim d (exp (Lmpd (Lsyl anr ,loops) (!! opsElim n1 (exp (Lsyl (!! blr_resolvedMake p n1) (iand ,(on 'anr 'anl)
 					(mpbid (Lsyl blr_startC ,(tr `(Lsyl blr_zeroMore (sylc pMulNat ,(n 2) ,(fst p-is))) (sym (snd p-is))))

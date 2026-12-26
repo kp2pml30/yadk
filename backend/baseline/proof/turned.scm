@@ -25,7 +25,8 @@
 		# --The places of the block: all of D are at Q or before it
 		(def F local blr_members ((D K B class) (dummy q f set)) wff "A. q A. f (pr q f e. D <-> pr q (pr B f) e. K)")
 		(def F local blr_within ((D Q class) (dummy a f set)) wff #"A. a A. f (pr a f e. D -> (pNat a /\ ~ paLT Q a))")
-		(def F local blr_loose ((V W K Kn Ls Ad B class) (dummy l e set)) wff "A. l A. e (~ l = B -> (blt_entry V Ls Ad K l e -> blt_entry W Ls Ad Kn l e))")
+		(def F local blr_loose ((V W K Kn Ls Ad B class) (dummy l e p q g set)) wff
+			#"A. l A. e (~ l = B -> (blt_entry V Ls Ad K l e -> blt_entry W Ls Ad Kn l e)) /\ A. p A. q A. g (pr p (pr q g) e. Kn -> pr p (pr q g) e. K)")
 		(def F local blr_agrees ((V W P I class) (dummy j b set)) wff #"A. j A. b ((pNat j /\ (paLT j P \/ ~ paLT j I)) -> (abs_ob V j b <-> abs_ob W j b))")
 		(define F (congr-lemmas F '((blr_members 3 #t) (blr_within 2 #t) (blr_agrees 4 #t))))
 		(theorem F blr_memberAt ((D K B class) (bound q f set)) "blr_members D K B -> (pr q f e. D <-> pr q (pr B f) e. K)" (named '(Lsyl (!! eal f) (!! eal q))))
@@ -56,10 +57,12 @@
 
 		# --The other blocks, and the octets that are still those of V
 		(define freeing #"(blt_patch W Wn P X /\ (blt_owed W Vf Ls Ad K I /\ pr P (pr B F) e. K))")
-		(theorem F blr_looseLeft ((V W Wn Vf Ls Ad Ko K I P X B F class) (bound l e set) (hP "xSet P") (hB "xSet B") (hF "xSet F"))
+		(theorem F blr_looseLeft ((V W Wn Vf Ls Ad Ko K I P X B F class) (bound l e p q g o v u set) (hP "xSet P") (hB "xSet B") (hF "xSet F"))
 			(str freeing #" /\ blr_loose V W Ko K Ls Ad B -> blr_loose V Wn Ko (blr_without K P) Ls Ad B")
-			(named `(!! iald l (!! iald e (exp (exp (Lmpd (Lmpd anr (Lmpd anlr (Lsyl (!! eal e) (Lsyl (!! eal l) ,(on 'anl 'anl 'anr)))))
-				(Lsyl (blr_freedEntry hP hB hF) (iand ,(on 'anl 'anl 'anl) anlr)))))))))
+			(named `(iand
+				(!! iald l (!! iald e (exp (exp (Lmpd (Lmpd anr (Lmpd anlr (Lsyl (!! eal e) (Lsyl (!! eal l) ,(on 'anl 'anl 'anr 'anl)))))
+					(Lsyl (blr_freedEntry hP hB hF) (iand ,(on 'anl 'anl 'anl) anlr)))))))
+				(!! iald p (!! iald q (!! iald g (exp (Lmpd (Lsyl (!! blr_withoutOld o v u hP (xSetP ,V ,V)) anr) (Lsyl (!! eal g) (Lsyl (!! eal q) (Lsyl (!! eal p) ,(on 'anl 'anr 'anr))))))))))))
 		(theorem F blr_agreesLess ((P Q J class)) (str near #" /\ (pNat J /\ paLT J (pAdd Q u4)) -> paLT J P /\ paLT J (pAdd P u4)") (proof (by lia :cert (((0 1) (1 1)) ((0 1) (1 1))))))
 		(theorem F blr_agreesMore ((P I J class)) #"((pNat P /\ pNat I) /\ (pNat J /\ ~ paLT I (pAdd P u4))) /\ ~ paLT J I -> ~ paLT J (pAdd P u4)" (proof (by lia :cert ((0 1) (1 1)))))
 		(theorem F blr_agreesLeft ((V W Wn P X Q I class) (bound j b j1 set))
@@ -104,7 +107,7 @@
 					(iand (Lsyl blm_sameThen (iand ,(part 'anl 'anl) ,same-n))
 						(Lsyl (!! blr_relinkedHas a b c d e f g h i j j1 k l m n o p q x z) (iand (iand ,relinks ,patch) (iand ,(part 'anl 'anr) (Lsyl (!! blr_aloneHole h p u hP (xSetP hB hF)) (iand ,holes ,member))))))
 					(iand (iand (Lsyl (blr_freedOwed hP (xSetP hB hF)) (iand ,free ,four)) (Lsyl (!! blr_withoutHoles h p u o v c hP) ,holes))
-						(iand (Lsyl (!! blr_looseLeft l e hP hB hF) (iand ,free ,(part 'anr 'anr 'anl)))
+						(iand (Lsyl (!! blr_looseLeft l e p q g o v u hP hB hF) (iand ,free ,(part 'anr 'anr 'anl)))
 							(iand (Lsyl (!! blr_membersLeft a g o v u hP hB hF) (iand ,later-p ,members))
 								(Lsyl (!! blr_agreesLeft j b j1) (iand (iand ,(part 'anr 'anr 'anr 'anr) ,patch) (iand ,(snd later-p) ,end-p)))))))))
 ))
