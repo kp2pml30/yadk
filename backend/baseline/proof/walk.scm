@@ -14,7 +14,8 @@
 #   subs                   (B FROM TO PROOF): `pr (pAdd B FROM) (pAdd B TO) e. S`, for each store the place that allows it
 #   aparts                 (A FROM TO B FROM' TO' PROOF): `blm_apart` of those octets
 #   facts                  ((OP X ..) V PROOF), what the op gives: (add X Y) with `cgr_sum`, (sub X Y) as `obl_doesSub` has it, (shl K X) and
-#                          (shr K X) with `cgr_shl` and `cgr_shr`, (trunc K X) with `pNat V /\ paRem X 2^K V`; for (eq X Y) and (ltu X Y) V
+#                          (shr K X) with `cgr_shl` and `cgr_shr`, (trunc K X) with `pNat V /\ paRem X 2^K V`; (add-rem X Y) for a sum that may be
+#                          2^64 and more, with `paRem (pAdd X Y) (pow2 u40) V /\ yb_bits u40 V`, only in a unit with sums.scm, as `eq` of 2 bits; for (eq X Y) and (ltu X Y) V
 #                          is yes or no. What is known without them: closed numbers and sums of a base and an offset
 #   bound                  the bound variables of BINDERS
 #   keep                   (B C) of the words that END asks for
@@ -236,15 +237,15 @@
 				(define (arg i) (list-ref f i))
 				(define (two lemma r a b) (λ (at load) (mps (list lemma (num a) (num b) (set (val a)) (set (val b)) (set (car r))) `(iand ,(at a) ,(at b)) (lift (cdr r)))))
 				(define (test op)
-					(let* ((a (arg 1)) (b (arg 2)) (r (compared op (val a) (val b))) (n (if (car r) 1 0)))
+					(let* ((a (arg 1)) (b (arg 2)) (r (compared op (val a) (val b))) (n (if (car r) 1 0)) (bit? (and (eq? op 'eq) (equal? (cadr (assv a env)) 1))))
 						(list (list a b) (pS (num 1) (num (if (eq? op 'eq) 2 3)) (num a) (num b)) 1 n
-							(λ (at load) (mps (list (if (eq? op 'eq) 'obl_doesEq 'obl_doesLtu) (num a) (num b) (set (val a)) (set (val b)) (num n)) `(iand ,(at a) ,(at b))
+							(λ (at load) (mps (list (if bit? 'blr_doesEqBit (if (eq? op 'eq) 'obl_doesEq 'obl_doesLtu)) (num a) (num b) (set (val a)) (set (val b)) (num n)) `(iand ,(at a) ,(at b))
 								`(,(if (car r) 'orld 'orrd) (iand ,(lift (cdr r)) ,same)))) '())))
 				(case (car f)
 					((bConst) (list '() (pS Z Z (num (arg 1)) (num (arg 2))) (arg 1) (arg 2)
 						(λ (at load) `(La1i (ax_mp ,(bits-of (arg 1) (arg 2)) (obl_doesConst ,(num (arg 1)) ,(num (arg 2)))))) '()))
-					((bAdd) (let ((r (sum (val (arg 2)) (val (arg 3)))))
-						(list (cddr f) (pS (num 1) Z (num (arg 2)) (num (arg 3))) 64 (car r) (two 'obl_doesAdd r (arg 2) (arg 3)) '())))
+					((bAdd) (let* ((rem (assoc (list 'add-rem (val (arg 2)) (val (arg 3))) (maybe 'facts))) (r (if rem (cons (cadr rem) (caddr rem)) (sum (val (arg 2)) (val (arg 3))))))
+						(list (cddr f) (pS (num 1) Z (num (arg 2)) (num (arg 3))) 64 (car r) (two (if rem 'blr_doesAddRem 'obl_doesAdd) r (arg 2) (arg 3)) '())))
 					((bSub) (let* ((x (val (arg 2))) (y (val (arg 3))) (given (assoc (list 'sub x y) (maybe 'facts)))
 							(r (cond (given (cons (cadr given) (caddr given)))
 								((and (number? x) (number? y) (>= x y)) (cons (- x y) `(La1i (iani ,(bkM-add (- x y) y) (iani ,(bits-of 64 x) ,(bits-of 64 (- x y)))))))
