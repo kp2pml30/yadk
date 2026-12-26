@@ -1,0 +1,6 @@
+import "../../../sx/baseline/proof/maps.mm0";
+import "undoes.mm0";
+import "holds.mm0";
+--| The symbols but `W` have the same level and place in both memories
+def lrl_stillAt (M N B Y W: class) (.v .e .x: set): wff = $
+  A. v A. e A. x (lrn_symbol Y v e /\ ~ v = W -> (lrn_slot M B v mz x <-> lrn_slot N B v mz x) /\ (lrn_slot M B v u1 x <-> lrn_slot N B v u1 x)) $;

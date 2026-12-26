@@ -5,6 +5,7 @@
 #                          All proofs below are in the context GIVEN; HYPS are the names of the hypotheses in BINDERS, in their order
 #   block params           the block, and the value of each parameter, or (WIDTH VALUE)
 #   memory changes         the text of the memory and its set; the text of `S` of `blm_same`, the only octets that it may change
+#   still                  #true: the walk writes nothing, and (ASK 'same) proves that MEMORY is the memory there, in place of `blm_same`
 #   layout has nat-n       proofs of `yb_layout P L`, `blb_has P` and `pNat N`
 #   bases                  (B TEXT SET K AREA): AREA proves `blm_area MEMORY TEXT K`
 #   values                 (V TEXT SET BITS [K BELOW]): BITS proves that it has 64 bits, BELOW `pNat V /\ paLT V K`; from such values and
@@ -95,6 +96,7 @@
 		(define (walker spec)
 			(define (the k) (let ((p (assq k spec))) (if p (cadr p) (error "walk: the spec lacks" k))))
 			(define (maybe k) (let ((p (assq k spec))) (if p (cadr p) '())))
+			(define (still?) (eq? (maybe 'still) #true))
 			(define (row k x) (or (assq x (the k)) (error (str "walk: not in " (symbol->string k)) x)))
 			(define (at? v) (and (pair? v) (eq? (car v) 'at)))
 			(define (base v) (row 'bases (cadr v)))
@@ -362,7 +364,7 @@
 			(define (steps-text n) (if (= n 0) "N" (str "(pAdd " (number-text n) " N)")))
 			(define (word-at low) (place (cadr low) (caddr low)))
 			(define (statement i env words n)
-				(str (the 'given) #" /\ (blm_same " (the 'changes) " " (the 'memory) #" Mx /\ (" (all-of (map (λ (w) (if (eq? (car (car w)) 'low) (str "blm_low Mx " (text (word-at (car w))) " " (number-text (cadddr (car w))) " " (text (cdr w)))
+				(str (the 'given) #" /\ (" (if (still?) (str (the 'memory) " = Mx") (str "blm_same " (the 'changes) " " (the 'memory) " Mx")) #" /\ (" (all-of (map (λ (w) (if (eq? (car (car w)) 'low) (str "blm_low Mx " (text (word-at (car w))) " " (number-text (cadddr (car w))) " " (text (cdr w)))
 							(str "mem_raw_loadRel Mx " (text (car w)) " u8 " (text (cdr w))))) words))
 					#" /\ " (all-of (map (λ (e) (str "yb_at Gx " (number-text (car e)) " " (type-text (cadr e)) " " (text (caddr e)))) env)) ")) -> "
 					"blp_goes P L R Mx Gx " (symbol->string (body-name i)) " b " (steps-text n)))
@@ -459,7 +461,7 @@
 											(mps `(blp_let ,hm ,hg ,(num x) ,(arg 1) ,(rest) ,(type-set t) ,(set v)) `(iand ,layout ,((arg 4) at load))
 												(go (cdr ops) (cons (list x t v) now) stores hm `(abp_setSet ,hg (xSetP ,(num x) ,(xSetP-of (list x t v)))) kept))))
 									((do)
-										(let* ((q (arg 2)) (v (arg 3)) (ok (lift (place-ok q)))
+										(let* ((q (if (still?) (error "walk: a store where all is still, at" (arg 2)) (arg 2))) (v (arg 3)) (ok (lift (place-ok q)))
 												(can `(iand (iand ,(fst ok) ,(mps `(blm_sameRead ,(set q) ,(num 8)) kept (snd ok))) ,(lift (bits v)))))
 											(mps `(blm_do ,hm ,hg ,(num (arg 0)) ,(num (arg 1)) ,(set q) ,(set v) ,(rest)) `(iand (iand ,layout (iand ,(at (arg 0)) ,(at (arg 1)))) ,can)
 												(go (cdr ops) now (cons (list q v can) stores) `(blm_putSet ,hm) hg `(Lsyl blm_samePut (iand ,kept ,(lift (allowed q))))))))
@@ -539,7 +541,7 @@
 						(whole)
 						(mps `(blp_enter ,(sym (body-name 0) "_set")) (block-in (car block) params)
 							`(Lsyl ,(piece-at 0 (the 'memory-set) (from1 (foldr cons-set Z hs)))
-								(iand Lid (iand (La1i (ax_mp tru blm_same0)) (iand ,(all-proofs (map (λ (w) (load-of (car w))) (cdr start))) ,(all-proofs (map (λ (e) (param-at hs (- (car e) 1))) (car start)))))))))))
+								(iand Lid (iand ,(if (still?) '(La1i mEqId) '(La1i (ax_mp tru blm_same0))) (iand ,(all-proofs (map (λ (w) (load-of (car w))) (cdr start))) ,(all-proofs (map (λ (e) (param-at hs (- (car e) 1))) (car start)))))))))))
 			# NAME: `blp_ok` of the block gives `blp_leads` at its word
 			(define (add-leads name)
 				(λ (F) (let* ((b (block-of (the 'block))) (id (str "bln_" (mm0-name (car b)))))

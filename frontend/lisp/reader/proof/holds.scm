@@ -4,6 +4,7 @@
 		(core file)
 		(only (backend baseline proof blocks) mm0-name)
 		(only (frontend lisp source machine) flat)
+		(prefix (only (frontend lisp source text) F) frontend/lisp/source/text:)
 		(prefix (only (frontend lisp reader proof puts) F) frontend/lisp/reader/proof/puts:)
 		(prefix (only (frontend lisp reader proof names) F) frontend/lisp/reader/proof/names:)
 		(prefix (only (frontend lisp reader proof firsts) F) frontend/lisp/reader/proof/firsts:)
@@ -11,6 +12,7 @@
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/reader/proof/holds"))
+		(import-unit F frontend/lisp/source/text:F)
 		(import-unit F frontend/lisp/reader/proof/puts:F)
 		(import-unit F frontend/lisp/reader/proof/names:F)
 		(import-unit F frontend/lisp/reader/proof/firsts:F)
@@ -42,7 +44,8 @@
 		(def F lrc_octets ((M X Q T class) (dummy i b c set)) wff #"A. i A. b A. c (pr i c e. T /\ b = pAdd X i -> (pNat i /\ paLT i Q) /\ bytes_at M b c)")
 		(def F lrc_text ((M A Q T class) (dummy x z set)) wff
 			(str "E. x E. z (((" (field "text" "x") #" /\ pNat x) /\ lrc_ends M A Q z) /\ ((~ paLT A (pAdd x Q) \/ ~ paLT x z) /\ lrc_octets M x Q T))"))
-		(def F lrc_words ((Y class)) wff #"(lrt_once Y /\ lrt_sole Y) /\ (lrc_knows Y /\ lrn_owns Y)")
+		(def F lrc_plain ((Y class) (dummy v d set)) wff #"A. v A. d (lrn_symbol Y v d /\ (paLT v blc_first_hash \/ paLT blc_last_hash v) -> lt_free d)")
+		(def F lrc_words ((Y class)) wff #"((lrt_once Y /\ lrt_sole Y) /\ (lrc_knows Y /\ lrn_owns Y)) /\ lrc_plain Y")
 
 		# -- The constants G in the slots below S, up to the cursor U: J is the number of their instructions and list words
 		(def F lrc_slotOf ((X G D class) (dummy s set)) wff #"E. s ((X = ms s /\ pNat s) /\ pr s D e. G)")

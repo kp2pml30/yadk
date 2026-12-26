@@ -1,0 +1,11 @@
+import "frees.mm0";
+--| What changes when a constant is put from the cursor `U` to `E`, with the frames of the procedures that do it
+def lrc_adds (A U E: class): class = $
+  (blm_and (blm_span (pAdd A blf_reader_count) (pAdd A blf_reader_primitives)) (blm_and (blm_span (pAdd A blf_reader_const) (pAdd A blf_reader_consts)) (
+  blm_and (blm_span (pAdd A blf_reader_slots) (pAdd A blf_reader_blocks)) (blm_and (blm_span (pAdd A blf_reader_const_frame) (pAdd A blf_reader_bind_frame)) (
+  blm_and (blm_span (pAdd A blf_reader_octets_frame) (pAdd A blf_reader_is_frame)) (blm_span U E)))))) $;
+--| The record of the constant `X` for the slot `S` is there, from `U` to `E`
+theorem lrc_added (P L M N A Q R Y T G S X J I U E: class) (hA: $ xSet A $) (hX: $ xSet X $):
+  $ (((lrc_ready P L M A Q R /\ lrc_has M A Q Y T G S J) /\ lrc_field M A blf_reader_const U) /\ (((pNat E /\ ~ paLT E U) /\ ~ paLT (lrc_out A Q) E) /\ (pNat I /\ ~ paLT I (ms S)))) /\
+    ((blm_same (lrc_adds A U E) M N /\ (lrc_field N A blf_reader_const E /\ lrc_field N A blf_reader_slots (ms S))) /\ blv_slot N (lrc_names Y) G (blv_at U J) S X (blv_at E I)) ->
+    lrc_has N A Q Y T (lrc_plus G S X) (ms S) I $;
