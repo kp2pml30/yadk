@@ -9,7 +9,7 @@
 		(backend object proof tac)
 		(only (backend baseline proof made) on from sym cases)
 		(prefix (only (backend baseline proof course) F) backend/baseline/proof/course:))
-	(export F)
+	(export F put)
 	(begin
 		(define F (unit "backend/baseline/proof/coursed"))
 		(import-unit F backend/baseline/proof/course:F)
