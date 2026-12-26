@@ -6,7 +6,7 @@
 		(only (backend baseline proof common) leads-goal ok-goal)
 		(only (backend baseline proof ways) way)
 		(prefix (only (frontend lisp reader proof smallway) F) frontend/lisp/reader/proof/smallway:))
-	(export F const-way most)
+	(export F const-way beyond-way room-way most)
 	(begin
 		(define F (unit "frontend/lisp/reader/proof/constway"))
 		(import-unit F frontend/lisp/reader/proof/smallway:F)
@@ -29,9 +29,12 @@
 				(leads-goal '("A" "S"))))
 		(define F (apply way (cons F const-way)))
 		(define (refused n) (ok-goal "unreadable" (list "A" (number-text n))))
-		(define F (way F "lrw_beyond" "constant" (append given `((fact (ltu ,most (lin 1 (1 C))) yes ,(str "paLT " (number-text most) " (pAdd u1 C)")))) args '() '(none) '() (refused 40)))
+		(define beyond-way
+			(list "lrw_beyond" "constant" (append given `((fact (ltu ,most (lin 1 (1 C))) yes ,(str "paLT " (number-text most) " (pAdd u1 C)")))) args '() '(span A "reader_count" "reader_made") '() (refused 40)))
+		(define F (apply way (cons F beyond-way)))
 		# D is any place here, as the records may end next to it
-		(define F
-			(way F "lrw_noRoom" "constant" (append given `((word E) (word T) (base D 0) (load A "reader_const" (at D 0)) (load A "reader_const-end" E) ,fits (fact (add (at D 0) 64) T "cgr_sum D u40 T") (fact (add T 0) T "cgr_sum T mz T")
+		(define room-way
+			(list "lrw_noRoom" "constant" (append given `((word E) (word T) (base D 0) (load A "reader_const" (at D 0)) (load A "reader_const-end" E) ,fits (fact (add (at D 0) 64) T "cgr_sum D u40 T") (fact (add T 0) T "cgr_sum T mz T")
 				(fact (ltu E T) yes "paLT E T"))) args '() '(span A "reader_count" "reader_made") '() (refused 41)))
+		(define F (apply way (cons F room-way)))
 ))
