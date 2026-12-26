@@ -154,10 +154,10 @@
 					# to `arithmetic`, where i is in one of its RANGES
 					(to-sums (λ (env d ranges)
 						(let ((name (λ (n) (look (env d) n))))
-							(all-of '(g) `(Lsyl (lz_arith ,V ,V ,V ,V ,@(map num '(1 4 5 6 7)))
+							(all-of '(g) `(Lsyl (lz_arith ,V ,V ,V ,V ,@(map num (iota 1 1 8)))
 								(iand (iand (iand ,(fst (asks d)) (Lsyl (!! lzSumsAsks e h l) (iand (iand ,(at d 4) ,ranges) ,(snd (asks d)))))
 									(iand ,(world d) (iand ,(objs d) (iand ,(nat-i d) (iand (Lsyl lzAboveFive (iand ,(nat-i d) ,(at d 4))) ,ranges)))))
-									(iand (iand (iand ,(name 1) ,(name 4)) ,(name 5)) (iand ,(name 6) ,(name 7))))))))))
+									,(foldr (λ (n p) (if p `(iand ,(name n) ,p) (name n))) #false (iota 1 1 8)))))))))
 				`(!! iald g (skr_sets
 					,(test eq-op (body-of 15) 1 0 env0 (λ (k yes? env d)
 						(if yes?

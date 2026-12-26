@@ -11,6 +11,7 @@
 		(only (frontend lisp lower proof answers) run-to BIT)
 		(frontend lisp lower proof lets)
 		(only (frontend lisp lower proof sumset) sums-in bits-by)
+		(only (frontend lisp lower proof quotients) no-sum)
 		(prefix (only (frontend lisp lower proof same) F) frontend/lisp/lower/proof/same:)
 		(prefix (only (frontend lisp lower proof rests) F) frontend/lisp/lower/proof/rests:)
 		(prefix (only (frontend lisp lower proof shifts) F) frontend/lisp/lower/proof/shifts:)
@@ -39,11 +40,6 @@
 
 		(theorem F lzSumInts ((I A B set) (bound v set)) #"~ (lp_isInt A /\ lp_isInt B) -> ~ E. v v e. lz_sums I A B"
 			'(con3 (!! eex v (syl (eori lz_arithInts (syl anl lp_bitsInts)) lzSumsE))))
-		# no V for i, by the proofs that each table has none
-		(define (no-sum arith bits) `(mtd (La1i ,(ne 0 1)) (com12 (!! eex v (com12 (exp ,(split '(Lsyl lzSumsE anr) arith bits)))))))
-		(theorem F lzSumZero ((B A i set) (bound v set)) #"(i = lp_quotient \/ i = lp_remainder) /\ lp_diff B u20000000 u20000000 -> ~ E. v v e. lz_sums i A B"
-			(no-sum '(sylc absurd (Lsyl lz_zeroNone (Lsyl anl anl)) anr)
-				`(sylc absurd (Lsyl anl (Lsyl lzBitsRange anr)) ,(split (pth (up 2) 'anl) '(Lsyl lzIsBelow26At9 anr) '(Lsyl lzIsBelow26At10 anr)))))
 		(theorem F lzBitsCount ((I A B C V class)) #"B = C -> (lp_bits I A B V <-> lp_bits I A C V)" (proof (by congr)))
 		(theorem F lzNotPast ((N Y class)) #"pNat N /\ Y = pAdd u20000000 N -> ~ paLT Y u20000000" (proof (by lia :cert ((0 -1)))))
 		(theorem F lzSignCount ((i A B v y set)) #"((i = lp_shl \/ i = lp_shr) /\ (lp_diff B y u20000000 /\ paLT y u20000000)) /\ lp_bits i A B v -> mz = u1"
@@ -555,6 +551,22 @@
 		# -- `compute`, whose last 2 tests are for `quotient` and `remainder` and for the rest
 
 		(define some-primitive (str "(pNat i /\\ (paLT (Tb1 u2) i /\\ (paLT i (Tb1 (Tb0 (Tb1 u1))) \\/ ~ paLT i " (number-text 26) " /\\ paLT i " (number-text 31) ")))"))
+		(theorem F lzPast5 ((i set)) (str "pNat i /\\ paLT (Tb1 u2) i -> ~ paLT i " (number-text 6)) (proof (by lia :cert ((0 1)))))
+		(define any-op #"((((i = lp_add \/ i = lp_sub) \/ i = lp_mul) \/ (i = lp_quotient \/ i = lp_remainder)) \/ ((i = lp_shl \/ i = lp_shr) \/ ((i = lp_band \/ i = lp_bior) \/ i = lp_bxor)))")
+		(theorem F lzWhichOp ((i set)) (str some-primitive " -> " any-op #" \/ (i = lp_equal \/ i = lp_less)")
+			(let*
+				((nat-i (λ (d) (pth (up d) 'anl)))
+					(sides '((6 orld orld orld orld orld) (7 orld orld orld orld orrd) (8 orld orld orld orrd) (9 orld orld orrd orld) (10 orld orld orrd orrd) (11 orrd orld) (12 orrd orrd)
+						(26 orld orrd orld orld) (27 orld orrd orld orrd) (28 orld orrd orrd orld orld) (29 orld orrd orrd orld orrd) (30 orld orrd orrd orrd)))
+					# the goal at depth D, where i isn't below K by PAST and is below END by the depth 1
+					(among (λ (k end d past less)
+						(let loop ((k k) (d d) (past past))
+							(if (= k end) `(sylc absurd ,(past d) ,(less d))
+								(split '(La1i em) (foldr (λ (side p) `(,side ,p)) 'anr (cdr (assq k sides)))
+									(loop (+ k 1) (+ d 1) (λ (e) (not-next k (nat-i e) (past e) (at e (+ d 1)))))))))))
+				(split (pth 'anr 'anr)
+					(among 6 13 1 (λ (d) `(Lsyl lzPast5 (iand ,(nat-i d) ,(pth (up d) 'anr 'anl)))) (λ (d) (at d 1)))
+					(among 26 31 1 (λ (d) (pth (at d 1) 'anl)) (λ (d) (pth (at d 1) 'anr))))))
 		(define (in-table at) (str "(pNat I /\\ (paLT I " (number-text 13) " \\/ ~ paLT I " (number-text 26) " /\\ paLT I " (number-text 31) ")) /\\ " at " " (number-text 26)))
 		(theorem F lzLowRange ((I class)) (str (in-table "paLT I") " -> paLT I " (number-text 13)) (split (pth 'anl 'anr) 'anr '(sylc absurd (Lsyl anl anr) (Lsyl anr anl))))
 		(theorem F lzLowPast ((I class)) (str "pNat I /\\ paLT I " (number-text 13) " -> paLT I " (number-text 26)) (proof (by lia :cert ((0 1)))))
@@ -631,17 +643,14 @@
 			(let* ((less (λ (side) (λ (d) `(Lsyl ,side ,((list-ref both 7) d))))) (l1 (lifted-by left 9 (less 'anl))) (l2 (lifted-by right 10 (less 'anr))))
 				((const 30 half) k 10 env (λ (env) ((lift l1) (after 1 k) 10 env (λ (env) ((lift l2) (after 5 k) 10 env (λ (env)
 					(go-on '(lzCompute g v z s t u q r p) (after 9 k) 10 env (list WORD WORD WORD (known 'hK) (known 'hZ))
-						`(iand (iand (iand ,(snd ((list-ref l1 3) 10)) ,(snd ((list-ref l2 3) 10))) (iand ,((list-ref l1 1) 10) ,((list-ref l2 1) 10))) ,((fact 'anr 'anl) 10)) n5)))))))))
+						`(iand (iand (iand ,(snd ((list-ref l1 3) 10)) ,(snd ((list-ref l2 3) 10))) (iand ,((list-ref l1 1) 10) ,((list-ref l2 1) 10))) ,((fact 'anr) 10)) n5)))))))))
 		(define (to-big k env)
 			(let
-				((by (λ (thm) `(Lsyl (,thm hS hE hK hZ) (iand ,(ready 10) (iand ,(state 10)
-						(iand (iand ,((fact 'anl) 10) (iand (iand ,((list-ref left 10) 10) ,((list-ref right 10) 10)) ,((list-ref both 8) 10))) anr)))))))
-				(split ((fact 'anr 'anr) 8)
-					`(sylc absurd ,((list-ref both 8) 9) anr)
-					(run-to 76 (map num (args k)) (looks env 9 (args k)) (vals20 9) (runtime 9) (all-of '(g) (split 'anr (by 'lz_toBig) (by 'lz_bigCompare)))))))
-		# of 2 integers of which 1 is in an object: these primitives alone, so far
-		(define some-big #"((((i = lp_add \/ i = lp_sub) \/ i = lp_mul) \/ ((i = lp_shl \/ i = lp_shr) \/ ((i = lp_band \/ i = lp_bior) \/ i = lp_bxor))) \/ (i = lp_equal \/ i = lp_less))")
-		(define (asked a b) (str (two-words a b) " /\\ (" some-primitive #" /\ ((paLT V1 u80000000 /\ paLT V2 u80000000) \/ " some-big "))"))
+				((by (λ (thm) `(Lsyl (,thm hS hE hK hZ) (iand ,(ready 9) (iand ,(state 9)
+						(iand (iand ,((fact 'anl) 9) (iand (iand ,((list-ref left 10) 9) ,((list-ref right 10) 9)) ,((list-ref both 8) 9))) anr)))))))
+				(run-to 76 (map num (args k)) (looks env 8 (args k)) (vals20 8) (runtime 8)
+					(all-of '(g) (split `(Lsyl lzWhichOp ,((fact 'anr) 8)) (by 'lz_toBig) (by 'lz_bigCompare))))))
+		(define (asked a b) (str (two-words a b) " /\\ " some-primitive))
 		(theorem F lzArithmetic ((U I T P Y C L H M G W S K Z E V1 V2 class) (i x y A B set) (bound g q r p s c e k m v z t u o a b set) (hK #"xSet K") (hZ #"xSet Z") (hE #"xSet E") (hS #"xSet S"))
 			(str (given-sums (asked "A" "B")) " /\\ (" (frame-text rows20) ")" (goes 20))
 			`(!! iald g (skr_sets ,(uses '(r q) (halved left 1 'q 'r) (uses '(s p) (halved right 2 'p 's)
