@@ -19,7 +19,7 @@
 		(theorem F lrcAboveAtC ((B P S A C class)) "A = C -> (lrcAboveAt B P S A <-> lrcAboveAt B P S C)" (proof (by congr)))
 		(def F local lrcAbove ((B P S class) (dummy a set)) wff "E. a lrcAboveAt B P S a")
 		(def F local lrcFrom ((B W P S class)) wff #"(W = u4 \/ P = mz) \/ lrcAbove B P S")
-		(theorem F lrcFromC ((B W P S V O R class)) #"W = V /\ (P = O /\ S = R) -> (lrcFrom B W P S <-> lrcFrom B V O R)" (proof (by congr)))
+		(theorem F lrcNodesFromC ((B W P S V O R class)) #"W = V /\ (P = O /\ S = R) -> (lrcFrom B W P S <-> lrcFrom B V O R)" (proof (by congr)))
 		(theorem F lrcFromNone ((B class) (s set)) "lrcFrom B (Tb1 u1) mz s" `(ax_mp tru (orld (orrd ,refl))))
 		(theorem F lrcFromLast ((B class) (p s set)) "lrcFrom B u4 p s" `(ax_mp tru (orld (orld ,refl))))
 		(theorem F lrcFromMore ((M B Q class) (w s e p r a b c d set))
@@ -28,10 +28,10 @@
 				,(down `(iand ,(fst (fst 'anl)) (iand (Lsyl anl (Lsyl anl (Lsyl lrn_isEnds ,(fst 'anr)))) ,(snd (snd (fst 'anl))))))))))
 		(theorem F lrcFromStep ((M B Q class) (w p s e d i z set) (bound u set)) #"(A. u (u es. i -> u ec. sxuOf (lrn_rule M B Q)) /\ lrnStep M B Q i z) /\ z = lrn_row w p s e d -> lrcFrom B w p s"
 			'(:steps (by decide lrn_slot lrn_is lrn_list lrn_listing lp_octets lrcFrom (through lrnIsOut lrnListOut lrcFromMore) (back lrcFromNone lrcFromLast)
-				(same lrcFromC lrnSlotC lrnAtC lrnIsC lrnListC lrnListingC lrnOctetsC))))
+				(same lrcNodesFromC lrnSlotC lrnAtC lrnIsC lrnListC lrnListingC lrnOctetsC))))
 		(theorem F lrcFromOf ((M B Q class) (w p s e d set)) "lrn_list M B Q w p s e d -> lrcFrom B w p s" '(!! sxuInv z i u lrnMono (Lsyl (!! lrcFromStep u) (anim1 (anim2 (bi1i lrnAt))))))
 		(theorem F lrcListFrom ((M B Q class) (p s e d set)) #"lrn_list M B Q (Tb1 u1) p s e d -> p = mz \/ lrcAbove B p s"
-			(cases* `(!! opsUse k (La1i ,(num-set 3)) (mpbid (Lsyl lrcFromC (iand anr (iand ,refl ,refl)))
+			(cases* `(!! opsUse k (La1i ,(num-set 3)) (mpbid (Lsyl lrcNodesFromC (iand anr (iand ,refl ,refl)))
 					(Lsyl lrcFromOf (mpbird (Lsyl lrnListC (iand anr (iand ,refl (iand ,refl (iand ,refl ,refl))))) anl))))
 				(cases* 'anr `(sylc absurd (La1i ,(ne 3 4)) anr) '(orld anr)) '(orrd anr)))
 		(define (node x) (str "(pAdd B (pMul u20 " x "))"))
@@ -159,6 +159,6 @@
 		(theorem F lrcTailC ((Z F I S T class)) "S = T -> (lrc_tail Z F I S <-> lrc_tail Z F I T)" (proof (by congr)))
 		(theorem F lrc_restStart ((M B Q F class) (p e c set) (bound s d t j x k m set)) #"(lrn_list M B Q (Tb1 u1) p s e d /\ lp_octets d c) /\ bytes_seq c F -> lrc_rest M B Q e c F mz p"
 			(ex '(s d) `(!! xPut t xSetS (iand
-				(iand ,(down (fst 'anl)) (mpbird (Lsyl lrcOctetsC (iand ,refl anr)) ,(down (snd 'anl))))
+				(iand ,(down (fst 'anl)) (mpbird (Lsyl lrcListedC (iand ,refl anr)) ,(down (snd 'anl))))
 				(mpbird (Lsyl lrcTailC anr) ,(down '(Lsyl (!! lrcTailAll j x k m) anr)))))))
 ))
