@@ -90,7 +90,7 @@
 							(iand (iand (mpbid ,(congr 'congr_mem_raw_loadRel same same same link-is) ,(l1 (put 0))) ,(l1 (put 1))) ,(snd 'anr)))))
 					(F (add-theorem F (name "lrwMarkTurn") `(,binders (o x e k w b set) (bound m y set) (hA "xSet A"))
 						(str given #" /\ ((pNat k /\ " (low "k") #") /\ ((paLT o (ms k) /\ " marking #") /\ lrn_slot w " nodes " o mz u8)) -> " (ok "w" (steps "(ms k)")))
-						(open `(Lsyl (!! lrwLoadHas y) ,(snd `(Lsyl lrwLinkArea ,area))) (list '(y)
+						(open `(Lsyl (!! lrwLoadHas y) ,(snd `(Lsyl lrwNextArea ,area))) (list '(y)
 							`(mpbird ,(congr 'congr_blp_ok same same same same same same same (l1 `(Lsyl ,(name "lrwMarkNext") (iand ,k ,nat-n))))
 								(Lsyl (!! ,(cat (car way) "_in") m xSetS) (iand
 									(iand (iand (Lsyl lrwReadyBlocks ,(l1 here)) ,(l1 `(Lsyl ,(name "lrwMarkNat") (iand ,k ,nat-n)))) (Lsyl lrwStructArea ,(l1 here)))

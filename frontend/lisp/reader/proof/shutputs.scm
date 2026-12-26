@@ -31,11 +31,11 @@
 		(define old-room "~ paLT (pAdd (pMul u40 Q) u40) (pMul u20 (ms o))")
 
 		(theorem F lrwOldRoom ((Q o e class)) (str #"(pNat Q /\ (pNat o /\ pNat e)) /\ (paLT o e /\ ~ paLT (pAdd (pMul u2 Q) u2) e) -> " old-room) (proof (by lia :cert ((0 32) (1 32)))))
-		(theorem F lrwLinkIn ((S class)) #"pNat S -> (pNat (pAdd S u10) /\ pNat u8) /\ (~ paLT (pAdd S u10) S /\ ~ paLT (pAdd S u20) (pAdd (pAdd S u10) u8))" (proof (by lia)))
-		(theorem F lrwLinkArea ((M S class)) "blm_area M S u20 -> blm_area M (pAdd S u10) u8" `(Lsyl blk_part (iand Lid (Lsyl lrwLinkIn ,(on 'anl 'anl 'anl)))))
+		(theorem F lrwNextIn ((S class)) #"pNat S -> (pNat (pAdd S u10) /\ pNat u8) /\ (~ paLT (pAdd S u10) S /\ ~ paLT (pAdd S u20) (pAdd (pAdd S u10) u8))" (proof (by lia)))
+		(theorem F lrwNextArea ((M S class)) "blm_area M S u20 -> blm_area M (pAdd S u10) u8" `(Lsyl blk_part (iand Lid (Lsyl lrwNextIn,(on 'anl 'anl 'anl)))))
 
 		# -- The other words stay
-		(theorem F lrwShutKeeps ((M N A Q i j class) (o e x set))
+		(theorem F lrwShutKeeps ((M N A Q i j e class) (o x set))
 			(str "((" shut-given #" /\ blm_same " changes #" M N) /\ ((pNat i /\ paLT i e) /\ (pNat j /\ paLT j u4))) /\ ((~ i = o \/ ~ j = mz) /\ (~ i = o \/ ~ j = u2)) -> lrn_slot M " nodes " i j x -> lrn_slot N " nodes " i j x")
 			(let* ((given (on 'anl 'anl 'anl)) (sized (fst given)) (b `(Lsyl lrc_nat_nodes ,sized)) (i (on 'anl 'anr 'anl 'anl)) (j (on 'anl 'anr 'anr)) (cells `(iand (iand ,b (iand ,i ,(pth given 'anr 'anl 'anl))) ,j)))
 				`(Lsyl (blm_sameLoad blm_addSet xSetS) (iand ,(on 'anl 'anl 'anr) (iand (Lsyl lrwCellNat (iand (iand ,b ,i) ,(fst j)))
@@ -58,7 +58,7 @@
 						,(slot 'lrwSlotOf2 (on 'anr 'anr)))))))
 
 		# -- Where it writes
-		(theorem F lrwShutLess ((A Q class) (o e set)) (str shut-given #" /\ " old-room " -> blm_less " changes " " (places-text mark-places))
+		(theorem F lrwShutLess ((A Q e class) (o set)) (str shut-given #" /\ " old-room " -> blm_less " changes " " (places-text mark-places))
 			(let* ((sized (on 'anl 'anl)) (o (on 'anl 'anr 'anl 'anl))
 					(within (λ (lo hi) `(Lsyl blm_lessSpan (Lsyl blm_underRight (Lsyl blm_underEnds (Lsyl lrwNodeIn (iand
 						(iand (iand (iand (iand (Lsyl lrc_nat_nodes ,sized) ,(snd sized)) (iand ,o ,o)) (iand anr (La1i mEqId))) (Lsyl ordLtSuccSelf ,o))

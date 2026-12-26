@@ -99,7 +99,7 @@
 					`(sylc (!! blr_upto g i hM)
 						(iand (Lsyl blr_args4 (iand ,(l1 (nat-at a)) (iand ,(l1 (fst sized)) (iand ,(l1 (nat-at t)) ,(l1 (fst (snd word-k))))))) (Lsyl lrwTailMore (iand ,(l1 k) ,(l1 nat-n))))
 						(mpbird (Lsyl blr_equal4 (iand (Lsyl lrnAtC (iand ,same anr)) (iand ,same (iand ,same ,same)))) ,(l1 at-z)))
-					(open `(Lsyl (!! lrwLoadHas y) ,(snd `(Lsyl lrwLinkArea ,(l1 area-a)))) (list '(y)
+					(open `(Lsyl (!! lrwLoadHas y) ,(snd `(Lsyl lrwNextArea ,(l1 area-a)))) (list '(y)
 						(open `(Lsyl (!! lrwAheadUp c) (iand (iand ,(lift 2 ahead) ,slot-y) anlr)) (list '(c)
 							`(mpbird ,(congr 'congr_blp_ok same same same same same same same (l3 `(Lsyl lrwTailNext (iand ,k ,nat-n))))
 								(Lsyl (!! lrw_tailMore_in m hM) (iand
