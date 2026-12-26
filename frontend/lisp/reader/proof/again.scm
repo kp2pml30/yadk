@@ -10,9 +10,10 @@
 		(only (frontend lisp push over) over-classes)
 		(only (frontend lisp push ops) use-all)
 		(only (frontend lisp source machine) flat)
+		(only (frontend lisp reader proof orders) between)
 		(only (frontend lisp source fine) add-theorem)
 		(only (frontend lisp reader proof frees) joined)
-		(only (model amd64 mem sem) bkM-nat bkM-add)
+		(only (model amd64 mem sem) bkM-nat bkM-add bkM-lt)
 		(only (frontend sx baseline proof blocks) number-text)
 		(only (backend object proof tac) named)
 		(only (backend object proof simtac) congr)
@@ -58,7 +59,7 @@
 		(theorem F lrlRestNat ((M B V E P F X Y I W C D Q class)) "lrl_doesRest M B V E P F X Y I W C D Q -> pNat W" (open 'Lid (list '(v1 x1 b1)
 			`(mpbird (Lsyl lrlNatC ,(snd (snd 'anr))) (sylc pAddNat (Lsyl lrlDoesNat ,(fst (fst (fst 'anr)))) (La1i ,(bkM-nat 2)))))))
 		(theorem F lrlBodyNat ((M B V E P X I W C D Q class)) "lrl_doesBody M B V E P X I W C D Q -> pNat W" (open 'Lid (list '(z1 q1 e1 g1 a1 o1 t1 x1 b1)
-			`(mpbird (Lsyl lrlNatC ,(snd (snd 'anr))) (sylc pMulNat (La1i ,(bkM-nat 16)) (Lsyl lrlNodesNat ,(fst (fst (fst (fst 'anr))))))))))
+			`(mpbird (Lsyl lrlNatC ,(snd (snd 'anr))) (sylc pMulNat (La1i ,(bkM-nat 16)) (Lsyl lrlNodesNat ,(fst (fst (fst (fst (fst 'anr)))))))))))
 		(theorem F lrlLeaveNat ((I W class)) "lrl_doesLeave I W -> pNat W" (open 'Lid (list '(n1 t1) `(mpbird (Lsyl lrlNatC ,(snd 'anr)) (La1i ,(bkM-nat 1))))))
 		(theorem F lrlEndNat ((I W C D R class)) "lrl_doesEnd I W C D R -> pNat W" (open 'Lid (list '(b1 t1 o1) `(mpbird (Lsyl lrlNatC ,(snd (snd 'anr))) (La1i ,(bkM-nat 1))))))
 		(theorem F lrlItemNat ((M B V E C P G K F X Y I W N D Q R class)) "lrl_item M B V E C P G K F X Y I W N D Q R -> pNat W"
@@ -196,4 +197,32 @@
 					(iand ,(fst is) (Lsyl (lrlRestMoves hA (xSetP hR xSetS)) (iand (Lsyl blm_sameLess (iand ,(fst (snd change)) ,(fst change))) ,(snd is))))
 					(iand ,(fst new) (Lsyl (lrl_itemPush hR blm_addSet xSetS xSetS) (iand (iand ,(snd new) (La1i mEqId))
 						(Lsyl (lrl_itemsKept xSetS xSetS) (iand (iand ,(fst change) ,(snd (snd change))) ,(snd 'anr))))))))))
+
+		# -- An item that is written where the last one lay
+		(define names (between F "lrl_item" '((U todos #false) (V U #false) (E V consts_at))))
+		(define F (car names)) (define by-ends (caddr names))
+		(define spans '(("todo" "todos") (V E)))
+		(define put "(blm_and (blm_span (pAdd A blf_reader_todo) (pAdd A blf_reader_todos)) (blm_span V E))")
+		(theorem F lrlItemSpans ((A Q U V E class)) (str (cadr names) " -> blm_less " put #" (lrl_loose A Q) /\ blm_far " put " (blm_span (lrc_todos A Q) U)")
+			`(iand ,(joined 'blm_lessAnd (map (λ (s) ((by-ends 'less) 'Lid (list s) '(("begun" "number") ("todo" "todos") (todos consts_at)))) spans)) ,((by-ends 'far) 'Lid spans '((todos U)))))
+		(theorem F lrlItemLia ((U E K class)) (str #"((pNat U /\ pNat E) /\ (pNat K /\ ~ paLT u40 K)) /\ ~ paLT E (pAdd U u40) -> (pNat (pAdd U mz) /\ ~ paLT (pAdd U mz) U) /\ "
+			#"((pNat (pAdd U K) /\ ~ paLT (pAdd U K) (pAdd U mz)) /\ ~ paLT E (pAdd U K))") (proof (by lia :cert (#false (#false ((1 1) (0 1)))))))
+		(theorem F lrl_itemKept ((A Q U K class) (hK "pNat K") (hL "~ paLT u40 K"))
+			(str #"(pNat A /\ pNat Q) /\ ((pNat U /\ ~ paLT U (lrc_todos A Q)) /\ ~ paLT (lrc_consts_at A Q) (pAdd U u40)) -> "
+				#"blm_less (blm_and (blm_span (pAdd A blf_reader_todo) (pAdd A blf_reader_todos)) (blm_span (pAdd U mz) (pAdd U K))) (lrl_loose A Q) /\ "
+				"blm_far (blm_and (blm_span (pAdd A blf_reader_todo) (pAdd A blf_reader_todos)) (blm_span (pAdd U mz) (pAdd U K))) (blm_span (lrc_todos A Q) U)")
+			`(Lsyl lrlItemSpans (iand anl (iand ,(fst 'anr) (Lsyl lrlItemLia (iand (iand (iand ,(fst (fst 'anr)) (Lsyl lrc_nat_consts_at anl)) (La1i (iani hK hL))) ,(snd 'anr)))))))
+		(theorem F lrlOwnLia ((X N S class)) #"((pNat X /\ pNat N) /\ pNat S) /\ ~ paLT u100000000 S -> pNat (pAdd (pMul u100000000 (ms X)) N) /\ ~ paLT (pAdd (pMul u100000000 (ms X)) N) (pAdd S N)" (proof (by lia :cert (#false ((0 1))))))
+		(theorem F lrl_ownSteps ((Q W K S class) (hK "pNat K") (hS "pNat S") (hL "~ paLT u100000000 S")) #"pNat Q /\ pNat W -> pNat (pAdd (lrl_own Q) (lrl_left Q W K)) /\ ~ paLT (pAdd (lrl_own Q) (lrl_left Q W K)) (pAdd S (lrl_left Q W K))"
+			`(Lsyl lrlOwnLia (iand (iand (iand (Lsyl lrlTurnSize anl) (lrlLeftNat hK)) (La1i hS)) (La1i hL))))
+
+		(theorem F lrlCutC ((X Y class)) #"X = Y -> ((pNat X /\ ~ paLT u4 X) <-> (pNat Y /\ ~ paLT u4 Y))" (proof (by congr)))
+		(theorem F lrlCut ((p wff)) #"T. -> pNat (ws_if p u4 mz) /\ ~ paLT u4 (ws_if p u4 mz)"
+			`(casesd (exp (mpbird (Lsyl lrlCutC (Lsyl ws_ifT anr)) (La1i (iani ,(bkM-nat 4) (ax_mp ,(bkM-nat 4) ordIrrefl))))) (exp (mpbird (Lsyl lrlCutC (Lsyl ws_ifF anr)) (La1i (iani ,(bkM-nat 0) ,(le 0 4)))))))
+		(theorem F lrlKindIn ((C D class)) #"C = D -> ((pNat C /\ paLT C (Tb1 (Tb1 u1))) <-> (pNat D /\ paLT D (Tb1 (Tb1 u1))))" (proof (by congr)))
+		(define (kind k eq) `(mpbird (Lsyl lrlKindIn ,eq) (La1i (iani ,(bkM-nat k) ,(bkM-lt k 7)))))
+		(theorem F lrlBehindNat ((P L M A Q O Y T F H V W S R J N U Z B class)) "lrl_behind P L M A Q O Y T F H V W S R J N U Z B -> pNat V" (open 'Lid (list '(g1 c1 d1 k1) (fst (fst (fst (fst (fst 'anr))))))))
+		(define rest "lrl_rest P L M A Q O Y T F ")
+		(theorem F lrlRestItemsC ((P L M A Q O Y T F W S I K J N U Z B class)) (str "I = K -> (" rest "W S I J N U Z B <-> " rest "W S K J N U Z B)") (proof (by congr)))
+		(theorem F lrlRestSizes ((P L M A Q O Y T F W S I J N U Z B class)) (str rest "W S I J N U Z B -> pNat W /\\ pNat W") (open 'Lid (list '(g1 c1 d1 k1) (let ((w (fst (fst (fst 'anr))))) `(iand ,w ,w)))))
 ))
