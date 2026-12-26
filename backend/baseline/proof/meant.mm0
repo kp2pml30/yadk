@@ -1,12 +1,12 @@
 import "made.mm0";
---| The instruction `O` is the op `F` of the program. Of a cast to an address the record doesn't have the type
-def ble_isCast (F: class) (.s .a: set): wff = $ E. s E. a F = code_ptr_code s a $;
-def ble_meantBy (F O: class): wff = $ ble_isCast F \/ sxd_op O = F $;
+--| The instruction `O` is the op `F` of the program, whose record is `R`. That of a cast to an address doesn't have the type
+def ble_isCast (R: class) (.y: set): wff = $ E. y R = pr blt_opCode y $;
+def ble_meantBy (F O R: class): wff = $ ble_isCast R \/ sxd_op O = F $;
 --| The item `R` binds the name `X` to what an instruction gives that is the op `F`, whose width is the one of the type `T`
-def ble_op (D F R X T: class) (.n .o .w: set): wff = $ E. n E. o E. w (ble_meantBy F o /\ (((sx_isNat n /\ natv n = X) /\ sx_isBOp o) /\
+def ble_op (D F R X T: class) (.n .o .w: set): wff = $ E. n E. o E. w (ble_meantBy F o R /\ (((sx_isNat n /\ natv n = X) /\ sx_isBOp o) /\
   ((blt_let D R n o w /\ ble_wide T w) /\ (ble_low R /\ (ble_small o /\ ble_tested o w))))) $;
 theorem ble_opMeant (P G D F R T: class) (x: set):
   $ ((ble_agrees G D /\ blv_isName x) /\ ble_fields R) /\ blv_op P mz G x F R T -> ble_op D F R x T $;
 --| The item `R` does what an instruction does that is the op `F`
-def ble_act (F R: class) (.o: set): wff = $ E. o (ble_meantBy F o /\ (sx_isBOp o /\ (blt_do R o /\ (ble_low R /\ ble_small o)))) $;
+def ble_act (F R: class) (.o: set): wff = $ E. o (ble_meantBy F o R /\ (sx_isBOp o /\ (blt_do R o /\ (ble_low R /\ ble_small o)))) $;
 theorem ble_doMeant (G D F R: class): $ ble_agrees G D /\ blv_do mz G F R -> ble_act F R $;

@@ -1,0 +1,14 @@
+import "made.mm0";
+import "../../object/proof/dec.mm0";
+--| The program has a number for each element of the list `X`, in order, and no other
+def blp_nats (X: class) (.b .x .c .i .w: set): wff = $
+  A. b A. x A. c (X = list_append b (sx_Cons x c) -> (sx_isNat (list_len b) /\ paLT (natv (list_len b)) (natv (list_len X))) /\
+    (x e. sxt_Nat /\ pr (natv (list_len b)) (natv x) e. (sxd_nats X))) /\
+  (A. i A. w (pr i w e. (sxd_nats X) -> pNat i /\ paLT i (natv (list_len X))) /\ A. i (pNat i /\ paLT i (natv (list_len X)) -> E. w pr i w e. (sxd_nats X))) $;
+--| So it is with types
+def blp_types (X: class) (.b .x .c .i .w: set): wff = $
+  A. b A. x A. c (X = list_append b (sx_Cons x c) -> (sx_isNat (list_len b) /\ paLT (natv (list_len b)) (natv (list_len X))) /\
+    (x e. sxt_OTy /\ pr (natv (list_len b)) (yod_ty x) e. (yod_ty X))) /\
+  (A. i A. w (pr i w e. (yod_ty X) -> pNat i /\ paLT i (natv (list_len X))) /\ A. i (pNat i /\ paLT i (natv (list_len X)) -> E. w pr i w e. (yod_ty X))) $;
+theorem blp_natsOf (X: class): $ sx_isList sxt_Nat X -> blp_nats X $;
+theorem blp_typesOf (X: class): $ sx_isList sxt_OTy X -> blp_types X $;
