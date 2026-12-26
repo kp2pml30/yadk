@@ -5,7 +5,7 @@
 # Usage: ya-elab -I . THIS DIR COUNT SEED [all]
 
 (import (owl toplevel) (ya sys) (bootstrap sx lang sx) (bootstrap sx-compiler src base) (backend amd64-baseline image)
-	(backend object lower) (frontend sx source read) (only (frontend sx source eval) from-list) (frontend sx baseline stack) (bootstrap yair-compiler main) (only (backend baseline format) bf-term) (backend baseline tests records))
+	(backend object lower) (frontend sx source read) (only (frontend sx source eval) from-list) (frontend sx baseline stack) (bootstrap yair-compiler main) (backend baseline tests records))
 
 (define (several f n s) (if (= n 0) (values '() s) (lets ((x s (f s)) (r s (several f (- n 1) s))) (values (cons x r) s))))
 (define num number->nat)
@@ -344,21 +344,12 @@
 	(define-type Out (or ('ok (List Nat)) 'err))
 	(define-fn (rev-on (l (List Nat)) (r (List Nat))) (List Nat) (match l ('Nil r) (('Cons x s) (rev-on s `(Cons ,x ,r)))))
 	(define-fn (t-rev (l (List Nat))) Out `(ok ,(rev-on l 'Nil))))
-# the program P as the proof states its records
-(define (by-format p)
-	(define (nums l) (map nat->number (from-list l)))
-	(define (written x r) (lets ((l (cdr x)) (w (map nat->number (take l 7)))) (record (car w) (cadr w) (list-ref w 2) (list-ref w 3) (list-ref w 4) (list-ref w 5) (list-ref w 6) (nums (list-ref l 7)) r)))
-	(define (width t) (if (eq? (car t) 'bBv) (nat->number (cadr t)) 0))
-	(let ((bs (from-list p)))
-		(header (length bs) 0
-			(foldr (λ (c r) (record 0 0 0 (car c) 0 0 0 (map width (from-list (cadr (cdr c)))) (foldr written r (from-list (bf-term (caddr (cdr c))))))) '() (zip cons (iota 0 1 (length bs)) bs)))))
 
 (define (main sys)
 	(define args (cdr (command-line sys)))
 	(define dir (car args))
 	(define (write name p)
 		(let ((r (bl-image p)))
-			(unless (equal? (by-format p) (records-of p)) (error "bottom: other records by format.scm: " name))
 			(write-file (sys-fs sys) (string-append dir "/" name ".in") (records-of p))
 			(write-file (sys-fs sys) (string-append dir "/" name ".want") (if (eq? r 'None) '() (map nat->number (from-list (cadr r)))))
 			(not (eq? r 'None))))

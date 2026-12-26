@@ -1,0 +1,58 @@
+import "shows.mm0";
+--| What an op of rank 0 takes at most: `K` octets, `H` changes, and `G` octets for the branch that it opens, as `../parts.scm --rows` has them. A row that calls `flush` pays
+--| for that from what is kept free besides
+def bld_row0 (I K H G: class): wff = $
+  (I = blc_op_block \/ I = blt_opForget) /\ (K = mz /\ (H = mz /\ G = mz)) \/ (
+  (I = blc_op_const \/ I = blc_op_addr) /\ (K = mz /\ (H = u1 /\ G = mz)) \/ (
+  (I = blc_op_add \/ I = blc_op_sub) /\ (K = Tb1 (Tb1 (Tb1 u4)) /\ (H = u2 /\ G = mz)) \/ (
+  (I = blc_op_eq \/ I = blc_op_ltu) /\ (K = Tb0 (Tb1 (Tb1 u4)) /\ (H = u2 /\ G = mz)) \/ (
+  (I = blc_op_zext \/ (I = blc_op_to_word \/ I = blt_opCode)) /\ (K = Tb0 (Tb1 u4) /\ (H = u2 /\ G = mz)) \/ (
+  I = blt_opTrunc /\ (K = Tb0 (Tb1 (Tb0 (Tb1 u1))) /\ (H = u2 /\ G = mz)) \/ (
+  I = blc_op_shl /\ (K = Tb0 (Tb1 (Tb1 (Tb1 u1))) /\ (H = u2 /\ G = mz)) \/ (
+  I = blc_op_lshr /\ (K = Tb0 (Tb1 (Tb1 u2)) /\ (H = u2 /\ G = mz)) \/ (
+  I = blc_op_load /\ (K = Tb1 (Tb1 (Tb1 u2)) /\ (H = u2 /\ G = mz)) \/ (
+  I = blc_op_store /\ (K = Tb0 (Tb0 (Tb0 (Tb1 u1))) /\ (H = mz /\ G = mz)) \/ (
+  (I = blt_opRead \/ I = blt_opWrite) /\ (K = Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))) /\ (H = Tb1 u4 /\ G = mz)) \/ (
+  I = blc_op_mmap /\ (K = Tb0 (Tb1 (Tb1 u10)) /\ (H = Tb1 u4 /\ G = mz)) \/ (
+  I = blc_op_branch /\ (K = Tb1 (Tb1 (Tb1 u2)) /\ (H = u2 /\ G = blc_size_branch)) \/ (
+  I = blc_op_jump /\ (K = u8 /\ (H = mz /\ G = mz)) \/ (
+  I = blc_op_jump_indirect /\ (K = Tb1 (Tb1 (Tb1 u1)) /\ (H = mz /\ G = mz)) \/ (
+  I = blc_op_exit /\ (K = Tb1 u8 /\ (H = mz /\ G = mz)) \/ (
+  I = blc_op_mul /\ (K = Tb0 (Tb0 (Tb0 (Tb1 u2))) /\ (H = u2 /\ G = mz)) \/ (
+  (I = blc_op_divu \/ I = blc_op_remu) /\ (K = Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u1)))) /\ (H = u2 /\ G = mz)) \/ (
+  (I = blc_op_and \/ (I = blc_op_or \/ I = blc_op_xor)) /\ (K = Tb1 (Tb1 (Tb1 (Tb1 u1))) /\ (H = u2 /\ G = mz)) \/ (
+  (I = blc_op_shl_by \/ (I = blc_op_lshr_by \/ I = blc_op_ashr_by)) /\ (K = Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) /\ (H = u2 /\ G = mz)) \/ (
+  I = blc_op_ashr /\ (K = Tb1 u10 /\ (H = u2 /\ G = mz)) \/ (
+  I = blc_op_lts /\ (K = Tb0 (Tb0 (Tb1 (Tb1 u2))) /\ (H = u2 /\ G = mz)) \/ (
+  I = blc_op_sext /\ (K = Tb1 (Tb0 (Tb1 u2)) /\ (H = u2 /\ G = mz)) \/ (
+  (I = blc_op_divs \/ I = blc_op_rems) /\ (K = Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1)))) /\ (H = u2 /\ G = mz))))))))))))))))))))))))) $;
+--| Tables: an op with what it takes, and what for each word of its list
+def bld_octets0 (.i .y .k .h .g: set): class = $ relationClass i y (E. k E. h E. g (bld_row0 i k h g /\ y = pr k (Tb0 (Tb1 u8)))) $;
+def bld_changes0 (.i .y .k .h .g: set): class = $ relationClass i y (E. k E. h E. g (bld_row0 i k h g /\ y = pr h u1)) $;
+def bld_opens0 (.i .y .k .h .g: set): class = $ relationClass i y (E. k E. h E. g (bld_row0 i k h g /\ y = pr g mz)) $;
+--| What the items cost by the table `T`, for `blt_sum`
+def bld_costs (T: class) (.y .i .n .a .b .c .d .v .e .x .k .w: set): class = $ {y | E. i E. n E. a E. b E. c E. d E. v E. e E. x E. k E. w (
+  y = pr (blt_with (blt_put i n a b c d v) e x) (pAdd k (pMul w e)) /\ (pNat e /\ pr i (pr k w) e. T))} $;
+--| `U` octets for each unit that an item costs are at most `S` for each octet of its record
+def bld_fits (T U S: class) (.i .k .w .e: set): wff = $ (pNat U /\ pNat S) /\ A. i A. k A. w A. e (pr i (pr k w) e. T /\ pNat e ->
+  (pNat k /\ pNat w) /\ ~ paLT (pMul S (pAdd u40 (pMul u8 e))) (pMul U (pAdd k (pMul w e)))) $;
+--| So the items `R` of the records from `Q` to `Z` cost at most `S` octets for each octet of the input. This is for a table of any rank
+def bld_bound (U S Z Q N: class): wff = $ ((pNat N /\ pNat Q) /\ pNat Z) /\ ~ paLT (pMul S Z) (pAdd (pMul U N) (pMul S Q)) $;
+def bld_pays (T U S Z Q R: class) (.n: set): wff = $ E. n (blt_sum (bld_costs T) R n /\ bld_bound U S Z Q n) $;
+theorem bld_paysNone (T U S Z: class): $ (pNat U /\ pNat S) /\ pNat Z -> bld_pays T U S Z Z mz $;
+theorem bld_paysMore (T U S Z Q I N A B C D V E X K W R: class) (hI: $ xSet I $) (hN: $ xSet N $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $)
+  (hD: $ xSet D $) (hV: $ xSet V $) (hE: $ xSet E $) (hX: $ xSet X $) (hK: $ xSet K $) (hW: $ xSet W $) (hR: $ xSet R $):
+  $ ((bld_fits T U S /\ (pNat Q /\ pNat E)) /\ pr I (pr K W) e. T) /\ bld_pays T U S Z (pAdd (pAdd Q u40) (pMul u8 E)) R ->
+    bld_pays T U S Z Q (pr (blt_with (blt_put I N A B C D V) E X) R) $;
+theorem bld_octetsFit: $ T. -> bld_fits bld_octets0 u1 u10 $;
+theorem bld_changesFit: $ T. -> bld_fits bld_changes0 blc_size_change u10 $;
+theorem bld_opensFit: $ T. -> bld_fits bld_opens0 u1 u4 $;
+--| The parts of the arena for the `N` octets at `I`, the header first: there is room for what is there before, for all items, and for the most that is asked for
+--| before each of them
+theorem bld_outRoom (N I J R M: class): $ (((pNat N /\ pNat I) /\ (pNat J /\ pNat R)) /\ (pAdd (pMul u40 J) R = N /\ paLT R u40)) /\
+  bld_bound u1 u10 (pAdd I N) (pAdd I u40) M -> ~ paLT (pAdd (pMul (pAdd J u1) blc_out_share) blc_out_slack) (pAdd blc_head_size (pAdd M blc_most_octets)) $;
+theorem bld_changeRoom (N I J R M: class): $ (((pNat N /\ pNat I) /\ (pNat J /\ pNat R)) /\ (pAdd (pMul u40 J) R = N /\ paLT R u40)) /\
+  bld_bound blc_size_change u10 (pAdd I N) (pAdd I u40) M ->
+    ~ paLT (pAdd (pMul (pAdd J u1) blc_change_share) blc_change_slack) (pMul blc_size_change (pAdd M blc_most_changes)) $;
+theorem bld_openRoom (N I J R M: class): $ (((pNat N /\ pNat I) /\ (pNat J /\ pNat R)) /\ (pAdd (pMul u40 J) R = N /\ paLT R u40)) /\
+  bld_bound u1 u4 (pAdd I N) (pAdd I u40) M -> ~ paLT (pAdd (pMul (pAdd J u1) blc_branch_share) blc_branch_slack) (pAdd M blc_branch_slack) $;

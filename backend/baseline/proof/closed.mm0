@@ -1,0 +1,9 @@
+import "meant.mm0";
+import "tails.mm0";
+--| The code of the end `T` with `E` arguments is short, for each state and wherever it is
+def ble_short (E T: class) (.s .l .q: set): wff = $ A. s A. l A. q ((abl_regsOk s /\ (sx_isLabels l /\ sx_isNat q)) ->
+  ~ paLT (pMul (Tb1 (Tb1 (Tb1 u10))) (ms E)) (natv (bl_len (bl_end s T l q)))) $;
+--| From the octet `p` to the cursor `V` there is 1 record that is the end of a body, with its list
+def ble_closes (O p t V: class) (.f .e .c .l: set): wff = $ E. f E. e E. c ((blv_record O (blv_at p t) f e V /\ (ble_full O p e /\ ble_low f)) /\
+  (((sx_isBTerm c /\ abg_isEnd c) /\ ble_short e c) /\ A. l (l = ble_list O p e -> blt_end f e l c))) $;
+theorem ble_endMeant (O P G D K V: class) (p t: set): $ ble_agrees G D /\ blv_end O P (blv_at p t) mz G K V -> ble_closes O p t V $;

@@ -1,0 +1,95 @@
+# A valid input of rank 0 in the memory is items to come, which are the blocks of its program, and an ELF has code for them
+(define-library (backend baseline proof format)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (model amd64 mem sem) bkM-nat)
+		(only (bootstrap sx lib context) tr)
+		(only (frontend sx text terms) el-ex)
+		(only (bootstrap sx enc gen) sx-sym-ne)
+		(backend object proof tac)
+		(prefix (only (backend baseline proof gathered) F) backend/baseline/proof/gathered:)
+		(prefix (only (backend baseline proof placed) F) backend/baseline/proof/placed:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/format"))
+		(import-unit F backend/baseline/proof/gathered:F)
+		(import-unit F backend/baseline/proof/placed:F)
+		(define str string-append)
+		(define (from d . steps) (apply pth (cons (up d) steps)))
+		(define same '(La1i mEqId))
+		(define (sym p) `(opsSym ,p))
+		(define (with x e body) `(Lmpd ,e (Lcom12 (!! eex ,x (Lcom12 (exp ,body))))))
+		(define per "(Tb1 (Tb1 (Tb1 u10)))")
+		(define (upto a m) (str "(pAdd " a " (pMul " per " " m "))"))
+		(define V 'xSetS)
+
+		# --Numbers: M is the most instructions, m those of the program, and t the 0 before the first block
+		(theorem F ble_mostNat () "pNat blv_most" (bkM-nat 2000000))
+		(theorem F ble_limitNat ((A M class)) (str #"pNat A /\ pNat M -> pNat " (upto "A" "M")) (proof (by lia)))
+		(define counts #"((pNat a /\ pNat M) /\ (pNat m /\ t = mz)) /\ ~ paLT M m")
+		(theorem F ble_firstLia ((a M m t class)) (str counts " -> ~ paLT " (upto (upto "a" "M") "t") " " (upto "a" "m")) (proof (by lia)))
+		(theorem F ble_lastLia ((a M m t j class)) (str "(" counts #") /\ (pNat j /\ ~ paLT " (upto "a" "m") " " (upto "j" "t") ") -> ~ paLT " (upto "a" "M") " j") (proof (by lia)))
+		(theorem F ble_mostC ((A B class)) "A = B -> (~ paLT blv_most A <-> ~ paLT blv_most B)" (proof (by congr)))
+		(theorem F ble_wordNat ((O P J X class)) "blv_word O P J X -> pNat X" '(Lsyl anrl blm_loadBits))
+		(theorem F ble_underNat ((N x class)) #"pNat N /\ paLT x N -> pNat x" '(Lsyl lzUnderNat (anim2i lzUnderNext)))
+
+		# --All blocks of the records: 1 the set of their numbers, 2 the place of the first one and 3 the 0 instructions before it, 4 the end and 5 the
+		# instructions up to there, 6 that no item is behind them, 7 the items, 8 the blocks, 9 the end of the code, 10 labels
+		(define (goes r a x y j) (str "bly_code l Z Rr En (blt_is u1 s g h " r " " a " " x " " y " " j ") " a " " j))
+		(define (shown first limit) (str "E. r E. x E. j E. l ((" first #" /\ (pNat j /\ ~ paLT " limit #" j)) /\ (bly_labels l /\ " (goes "r" "a" "x" "mz" "j") "))"))
+		(define base (str #"((pNat Z /\ pNat a) /\ paLT (pAdd Z " (upto "a" "blv_most") ") u100000000)"))
+		(theorem F ble_shownAtC ((Z Rr En Y X class) (l s g h r a x j set)) (str "Y = X -> (" (goes "r" "a" "x" "Y" "j") " <-> " (goes "r" "a" "x" "X" "j") ")") (proof (by congr)))
+		(theorem F ble_numbersOf ((N class) (d set) (bound k set)) #"pNat N /\ A. k (pr k mz e. d <-> paLT k N) -> A. k (pr k mz e. d -> pNat k)"
+			(named '(exp (!! alimd k (exp (Lsyl ble_underNat (iand (Lsyl anl anl) (mpbid (Lsyl anl anr) anr))))))))
+		(theorem F ble_blocksAt ((O P N Z Rr En Fs class) (c t s g h a set) (bound r x j l set))
+			(str #"((ble_gathers O Fs /\ ble_enters En) /\ " base #") /\ (((pNat N /\ ~ paLT blv_most t) /\ pr c mz e. Fs) /\ blv_blocks O P mz N (blv_at u40 mz) (blv_at c t)) -> "
+				(shown "pr u40 r e. Fs" (upto "a" "blv_most")))
+			(let* ((base-of (λ (d) (from d 'anl 'anr))) (nat-a (λ (d) (pth (base-of d) 'anl 'anr))) (most '(La1i ble_mostNat))
+					(nat-m (λ (d) (from (- d 5) 'anr 'anl 'anr 'anr)))
+					(ends (λ (d) `(xInjD ,V ,V ,V ,V ,(from (- d 5) 'anr 'anl 'anl))))
+					(counts (λ (d) `(iand (iand (iand ,(nat-a d) ,most) (iand ,(nat-m d) ,(from (- d 3) 'anr))) (mpbid (Lsyl ble_mostC (Lsyl anr ,(ends d))) ,(from d 'anr 'anl 'anl 'anr))))))
+				(named (with 'd `(Lsyl anr ,(from 0 'anr 'anr))
+					`(!! opsUse p (La1i ,(num 64)) (!! opsUse t1 (La1i ,(num 0))
+						,(with 'q `(Lsyl (!! ble_placedAt p t1) (iand
+								(Lsyl (!! ble_allPlaced b (xSetP ,(num 64) ,(num 0)) ,V (xSetP ,V ,V)) (iand
+									(iand (iand ,(from 3 'anl 'anl) (iand (iand ,(pth (base-of 3) 'anl 'anl) (Lsyl ble_limitNat (iand ,(nat-a 3) ,most))) ,(pth (base-of 3) 'anr)))
+										(Lsyl (!! ble_numbersOf b) (iand ,(from 3 'anr 'anl 'anl 'anl) ,(from 2 'anr 'anl))))
+									,(from 2 'anr 'anr)))
+								(iand (sylc xPairEq ,(sym (from 1 'anr)) ,(sym (from 0 'anr))) (iand (mpbird (Lsyl blq_natC ,(from 1 'anr)) (La1i ,(bkM-nat 64))) (mpbird (Lsyl blq_natC ,(from 0 'anr)) (La1i pZeroNat))))))
+							(with 'm 'anr `(!! opsUse y (La1i ,(num 0))
+								,(with 'r `(Lmpd (mpbird (Lsyl ble_pairedC ,(from 0 'anr)) (mpbid (Lsyl ble_elClass (Lsyl anl ,(ends 6))) ,(from 6 'anr 'anl 'anr))) (Lsyl (!! eal y) ,(from 1 'anr 'anr)))
+									(with 'x 'anr
+										(with 'j `(Lsyl (!! ble_rowUse s g h a j l) (iand ,(from 0 'anr 'anr) (iand ,(nat-a 8) (Lsyl ble_firstLia ,(counts 8)))))
+											(with 'l `(Lsyl (!! bly_laidEnd l) ,(from 0 'anr 'anr))
+												`(Lsyl (!! iex r) (Lsyl (!! iex x) (Lsyl (!! iex j) (Lsyl (!! iex l) (iand
+													(iand (mpbid (Lsyl ble_elClass ,(from 8 'anr)) ,(from 2 'anr 'anl 'anl)) (iand ,(from 1 'anr 'anl 'anl) (Lsyl ble_lastLia (iand ,(counts 10) ,(from 1 'anr 'anl)))))
+													(iand ,(from 0 'anr 'anl) (mpbid (Lsyl ble_shownAtC ,(from 4 'anr)) ,(from 0 'anr 'anr)))))))))))))))))))))
+
+		# --The octets of the input spell a program
+		(define spelled "blv_spells o N mz p")
+		(theorem F ble_bottomOf ((M I N P class) (bound o p set) (hP "xSet P")) (str #"blv_records M I N (blv_bottom P) -> E. o ((bytes_seq o N /\ bytes_slice M I N = o) /\ E. p " spelled ")")
+			(let ((other (λ (rank) `(!! eex p (sylc absurd (La1i ,(ne 0 rank)) (Lsyl anl (xInjD ,(num 0) hP ,(num rank) ,V anl)))))))
+				`(!! eximi o (iand anl (Lsyl (eori (!! eximi p anr) (eori ,(other 1) ,(other 2))) anr)))))
+		(theorem F ble_rankC ((O P n U K N class) (h c t set)) #"h = mz /\ c = N -> (blv_blocks O P mz n U (blv_at c t) <-> blv_blocks O P h n U (blv_at N t))" (proof (by congr)))
+		(theorem F ble_dueAt ((M T U B I N Dp P class) (r set) (hP "xSet P")) "pr P r e. ble_comings M T U B I N Dp -> ble_due M T U B (pAdd I N) Dp (pAdd I P) r"
+			(named `(!! opsUse p (La1i hP) (mpbid (Lsyl ble_dueC (iand (sylc pAddEq ,same anr) ,same)) (Lsyl anr (Lsyl (bi1i ble_comingsIs) (mpbird (Lsyl ble_elClass anr) anl)))))))
+		(define end "u800000000000")
+		(define given
+			(str #"((blv_records M I N (blv_bottom P) /\ (pNat I /\ (blm_under I (pAdd I N) U /\ ~ paLT " end #" (pAdd I N)))) /\ (ble_allows Dp B /\ ble_enters En)) /\ " base))
+		(theorem F pub ble_bottomShown ((M I N P T U B Dp Z Rr En class) (s g h a set) (bound r x j l set) (hB "xSet B") (hP "xSet P"))
+			(str given " -> " (shown "ble_due M T U B (pAdd I N) Dp (pAdd I u40) r" (upto "a" "blv_most")))
+			# 1 the octets, 2 the program, 3 the number of its blocks, 4 that of its instructions, 5 the 0 of rank 0, 6 the end of the octets
+			(let* ((where (λ (d) (from d 'anl 'anl 'anr))) (octets (λ (d) (from (- d 1) 'anr 'anl))) (nat-n (λ (d) `(Lsyl ble_seqNat (Lsyl anl ,(octets d))))) (same-end '(sylc pAddEq (La1i mEqId) anr))
+					(rank `(eori anr (sylc absurd (La1i ,(ne 0 1)) anl))))
+				(named `(Lsyl (!! eximi r (!! eximi x (!! eximi j (!! eximi l (ax_mp (ax_mp (ble_dueAt ,(num 64)) anim1) anim1)))))
+					,(with 'o `(Lsyl (!! ble_bottomOf o p hP) ,(from 0 'anl 'anl 'anl)) (with 'p '(Lsyl anr anr) (with 'n1 'anr (with 't1 'anr (with 'h1 '(Lsyl anr anr)
+						`(!! opsUse c (Lsyl ble_natSet ,(nat-n 5))
+							(Lsyl (!! ble_blocksAt b r x j l) (iand
+								(iand (iand (Lsyl (ble_gathered hB) (iand (iand (iand ,(pth (where 6) 'anl) (Lsyl anl ,(octets 6))) (iand (Lsyl anr ,(octets 6)) ,(pth (where 6) 'anr))) ,(from 6 'anl 'anr 'anl)))
+									,(from 6 'anl 'anr 'anr)) ,(from 6 'anr))
+								(iand (iand (iand (Lsyl ble_wordNat ,(from 2 'anr 'anl 'anl 'anl 'anr 'anl)) ,(from 2 'anr 'anl 'anr 'anl 'anr))
+										(Lsyl (ble_comingsHas ,(num 0)) (iand (mpbird (Lsyl blq_natC anr) ,(nat-n 6))
+											(mpbird (Lsyl ble_dueC (iand ,same-end ,same)) (Lsyl (ble_dueNone hB blm_addSet) (sylc pAddNat ,(pth (where 6) 'anl) ,(nat-n 6)))))))
+									(mpbird (Lsyl ble_rankC (iand (Lsyl ,rank ,(from 1 'anr 'anl)) anr)) ,(from 1 'anr 'anr)))))))))))))))
+	))
