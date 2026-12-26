@@ -1,0 +1,15 @@
+# The row `sub`, by alurows.scm
+(define-library (backend baseline proof subrow)
+	(import (owl toplevel)
+		(core file)
+		(only (backend baseline proof alurows) add-alu)
+		(only (backend baseline proof sumwalks) sub-row-ways)
+		(prefix (only (backend baseline proof alurows) F) backend/baseline/proof/alurows:)
+		(prefix (only (backend baseline proof sumwalks) F) backend/baseline/proof/sumwalks:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/subrow"))
+		(import-unit F backend/baseline/proof/alurows:F)
+		(import-unit F backend/baseline/proof/sumwalks:F)
+		(define F (add-alu F "Sub" "sub" sub-row-ways))
+))

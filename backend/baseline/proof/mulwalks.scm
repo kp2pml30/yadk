@@ -1,0 +1,57 @@
+# The ways of the rows `mul` and `xor`: as those of aluwalks.scm, but the 2nd operand comes by `fetch`, and 1 instruction of the row's own follows
+#
+# The register is 8 U + V in that way, and the one of the 2nd operand 8 S + T
+(define-library (backend baseline proof mulwalks)
+	(import (owl toplevel)
+		(core file)
+		(only (frontend sx baseline proof blocks) number-text)
+		(only (backend baseline proof common) saved ok-goal)
+		(only (backend baseline proof ways) sum-text)
+		(only (backend baseline proof rowchains) item-items)
+		(only (backend baseline proof itemfree) behind-text)
+		(only (backend baseline proof aluwalks) item three given-way move-way way-name at-block frame start-way behind-way next-way width-items wide-items add-ways)
+		(prefix (only (backend baseline proof multext) F) backend/baseline/proof/multext:)
+		(prefix (only (backend baseline proof aluwalks) F) backend/baseline/proof/aluwalks:))
+	(export F mul-ways xor-ways)
+	(begin
+		(define F (unit "backend/baseline/proof/mulwalks"))
+		(import-unit F backend/baseline/proof/multext:F)
+		(import-unit F backend/baseline/proof/aluwalks:F)
+		(define str string-append)
+		(define third 65536)
+		(define fourth (expt 2 24))
+		(define nats #"pNat U /\ (pNat V /\ (pNat S /\ pNat T)) -> ")
+		(define imul-text "(blo_imul U V S T)")
+		(theorem F blw_imulText ((U V S T class))
+			(str nats (sum-text (+ 72 (+ (* 256 #x0F) (+ (* third #xAF) (* 192 fourth)))) '(4 U) (list (* 8 fourth) 'V) '(1 S) (list fourth 'T)) " = " imul-text) (proof (by lia)))
+		(define xor-text (str "(blo_rr " (number-text #x33) " U V S T)"))
+		(theorem F blw_xorText ((U V S T class))
+			(str nats (sum-text (+ 72 (+ (* 256 #x33) (* 192 third))) '(4 U) (list (* 8 third) 'V) '(1 S) (list third 'T)) " = " xor-text) (proof (by lia)))
+
+		(define register '(lin 0 (8 U) (1 V)))
+		(define (fetch-way row k caller kept to)
+			(behind-way row k '() caller kept (cons '(below Rv 16) (item-items 'Qc "c" 'Z)) "fetch" (list "Z" (number-text 1)) to kept))
+		# from the block of ROW at K, behind `fetch`, with the words KEPT of its frame: the instruction of COUNT octets, LOW, and then with FIELD of the item, V at Q, the call of CALLEE with ARGS, which goes back to TO
+		(define (text-way row k kept q field v count low callee args to)
+			(list (way-name row k) (at-block row k)
+				(append '((below U 2) (below V 8) (below S 2) (below T 8)) (append item (append (zip (λ (v i) (list 'load 'A (saved "fetch" i) v)) kept (iota 1 1 (+ 1 (length kept)))) (cons '(here 16) (append (item-items q field v) (behind-text q))))))
+				'((at A 0) (lin 0 (8 S) (1 T))) '() '(out 16 (A "head-frame" "args"))
+				(cons low (append (frame callee row to '()) (list (list 'load 'A "pos" (list 'at 'O count))))) (ok-goal callee (cons "A" args))))
+		(define mul-ways
+			(let ((row "sink-mul"))
+				(list
+					(start-way row (append three (append width-items (append wide-items '((fact (eq Nw Nw) yes))))) '(138) 132 '())
+					(move-way row 132 123)
+					(fetch-way row 123 "move" '(Rv) 114)
+					(text-way row 114 (list register) 'Qn "n" 'Nw 4 `(low 0 4 ,imul-text blw_imulText (U V S T)) "narrow" '("(pAdd (pMul u8 U) V)" "Nw") 109)
+					(given-way row 109 104) (next-way row 104))))
+		(define xor-ways
+			(let ((row "sink-xor"))
+				(list
+					(start-way row (append three (cons '(below Nw 65) wide-items)) '(125) 116 '(Nw))
+					(behind-way row 116 '(Rv) "take" '(Nw) (cons '(below Rv 16) (item-items 'Qb "b" 'Y)) "move" '("Rv" "Y") 103 '(Nw Rv))
+					(fetch-way row 103 "move" '(Nw Rv) 90)
+					(text-way row 90 (list 'Nw register) 'Qa "a" 'X 3 `(low 0 3 ,xor-text blw_xorText (U V S T)) "given" '("X" "Nw") 85)
+					(next-way row 85))))
+		(define F (add-ways (add-ways F mul-ways) xor-ways))
+))

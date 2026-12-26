@@ -1,0 +1,13 @@
+import "spell.mm0";
+--| The octets of SETcc AL and MOVZX, `bl_bit`, and those of CQO and IDIV rcx
+theorem blo_doBit (V M O I H E Op R L T: class): $ (blo_to V M O I H E (bl_bit Op R) L T /\ (sx_isNat Op /\ abl_num R)) /\
+  blm_low M (pAdd O I) (Tb1 (Tb1 u1)) (pAdd (Tb1 (Tb1 (Tb1 u1))) (pMul u100 (pAdd (natv Op) (pMul u100 (pAdd (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) (pMul u100
+    (pAdd (pAdd (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (pMul u4 (abl_hi R))) (pMul u100 (pAdd (Tb1 (Tb1 (Tb1 u1))) (pMul u100 (pAdd (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u2)))))) (pMul u100
+    (pAdd (pAdd (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) (pAdd (pMul u8 (abl_lo R)) mz)) (pMul u100 mz)))))))))))))) ->
+  blo_to V M O (pAdd I (Tb1 (Tb1 u1))) H E sx_Nil L T $;
+theorem blo_doIdiv (V M O I H E J L T: class): $ (blo_to V M O I H E (ab_raw (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))
+  (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))
+  (sx_Cons (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))))) sx_Nil))))) J) L T /\ T.) /\
+  blm_low M (pAdd O I) (Tb1 u2) (pAdd (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (pMul u100 (pAdd (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u4))))) (pMul u100 (pAdd (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (pMul u100
+    (pAdd (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1))))))) (pMul u100 (pAdd (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))) (pMul u100 mz)))))))))) ->
+  blo_to V M O (pAdd I (Tb1 u2)) H E J L T $;

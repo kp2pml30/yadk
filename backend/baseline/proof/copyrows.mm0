@@ -1,0 +1,5 @@
+import "../../amd64-baseline/proof/toeqs.mm0";
+import "../../amd64-baseline/proof/knownops.mm0";
+import "fewnames.mm0";
+import "copywalks.mm0";
+import "letwords.mm0";

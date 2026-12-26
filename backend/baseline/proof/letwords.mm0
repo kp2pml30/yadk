@@ -1,0 +1,4 @@
+import "knownsinks.mm0";
+import "letrows.mm0";
+--| A width is above 0, and below 64 or 64
+theorem blr_widthUpTo (J N: class): $ (pNat J /\ pAdd (ms mz) J = N) /\ blt_isWidth N -> paLT mz N /\ (paLT N u40 \/ N = u40) $;

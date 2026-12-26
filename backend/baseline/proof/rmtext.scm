@@ -1,0 +1,32 @@
+# REX.W O /r of the register 8 U + V and the word at the register 8 S + T: `bl_rm`
+(define-library (backend baseline proof rmtext)
+	(import (owl toplevel)
+		(core file)
+		(only (logic nat peano logic cong) congr-lemmas)
+		(backend object proof tac)
+		(only (bootstrap sx lib context) tr)
+		(only (backend amd64-bootstrap proof sx lits) nat)
+		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
+		(prefix (only (backend baseline proof texts) F) backend/baseline/proof/texts:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/rmtext"))
+		(import-unit F backend/baseline/proof/texts:F)
+		(define str string-append)
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define same '(La1i mEqId))
+		(def F blo_rm ((O U V S T class)) class
+			"blo_four (pAdd (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (pAdd (pMul u4 U) S)) O (pAdd (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 u1)))))) (pAdd (pMul u8 V) T)) mz")
+		(define F (congr-lemmas F '((blo_rm 5 #f))))
+		(theorem F pub blo_doRM ((V M O I H E Op D B J L T class))
+			(str #"(blo_to V M O I H E (bl_rm Op D B J) L T /\ (abl_num D /\ abl_num B)) /\ "
+				#"blm_low M (pAdd O I) u4 (blo_rm (natv Op) (abl_hi D) (abl_lo D) (abl_hi B) (abl_lo B)) -> blo_to V M O (pAdd I u4) H E J L T")
+			(let* ((nI (on 'anl 'anl 'anl 'anr 'anr)) (nums (on 'anl 'anr)) (n4 `(La1i ,(nat 4))) (sets (on 'anl 'anl 'anr 'anl 'anr))
+					(raw `(Lsyl abl_raw4 (iand (iand ,nI ,(on 'anl 'anl 'anr 'anl)) ,(on 'anl 'anl 'anr 'anr)))) (obs (fst raw)))
+				`(iand (iand (Lsyl blo_more4 (iand (iand ,(on 'anl 'anl 'anl) anr) (iand (mpbid (sylc abs_wObCg ,same (Lsyl abl_rexV ,nums)) ,(fst obs))
+							(iand ,(fst (snd obs)) (iand
+								(mpbid (sylc abs_wObCg ,same ,(tr `(Lsyl abl_modrmV (iand (La1i ,(sxb-isnat 64)) ,nums)) `(sylc pAddEq ,(sxb-natv 64) ,same))) ,(fst (snd (snd obs))))
+								(mpbid (sylc abs_wObCg ,same ,(sxb-natv 0)) ,(snd (snd (snd obs)))))))))
+						(iand ,(on 'anl 'anl 'anl 'anr 'anl) (sylc pAddNat ,nI ,n4)))
+					(iand (iand ,(fst (snd raw)) ,sets) (Lsyl abl_textOn (iand (iand ,nI ,n4) ,(snd (snd raw))))))))
+))

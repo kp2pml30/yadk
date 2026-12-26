@@ -1,0 +1,5 @@
+import "texts.mm0";
+--| REX.W O /r of the register `pAdd (pMul u8 U) V` and the word at the register `pAdd (pMul u8 S) T`, and that it is the text of `bl_rm`
+def blo_rm (O U V S T: class): class = $ blo_four (pAdd (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (pAdd (pMul u4 U) S)) O (pAdd (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 u1)))))) (pAdd (pMul u8 V) T)) mz $;
+theorem blo_doRM (V M O I H E Op D B J L T: class): $ (blo_to V M O I H E (bl_rm Op D B J) L T /\ (abl_num D /\ abl_num B)) /\
+  blm_low M (pAdd O I) u4 (blo_rm (natv Op) (abl_hi D) (abl_lo D) (abl_hi B) (abl_lo B)) -> blo_to V M O (pAdd I u4) H E J L T $;

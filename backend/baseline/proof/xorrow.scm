@@ -1,0 +1,21 @@
+# The row `xor`, by alurows.scm
+(define-library (backend baseline proof xorrow)
+	(import (owl toplevel)
+		(core file)
+		(backend object proof tac)
+		(only (backend object proof simtac) congr)
+		(only (bootstrap sx-compiler decode bridge) sxb-natv)
+		(only (backend baseline proof fetches) low-text)
+		(only (backend baseline proof alurows) add-alu)
+		(only (backend baseline proof mulwalks) xor-ways)
+		(prefix (only (backend baseline proof alurows) F) backend/baseline/proof/alurows:)
+		(prefix (only (backend baseline proof mulwalks) F) backend/baseline/proof/mulwalks:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/xorrow"))
+		(import-unit F backend/baseline/proof/alurows:F)
+		(import-unit F backend/baseline/proof/mulwalks:F)
+		(define same '(La1i mEqId))
+		(define F (add-alu F "Xor" "xor" xor-ways
+			(λ (to reg second low) `(Lsyl blo_doRR (iand (iand ,to (iand ,reg ,second)) ,(low-text low (congr 'congr_blo_rr (sxb-natv #x33) same same same same)))))))
+))

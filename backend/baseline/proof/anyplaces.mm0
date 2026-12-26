@@ -1,0 +1,6 @@
+import "operands.mm0";
+import "letrows.mm0";
+--| The word of the place of `Y`, whose width is `W`: of this block and the kind `t`, or of the block `g` in front, where `W` is 0
+theorem blr_anyWord (M A G U D Y W: class) {t g r: set} (hW: $ xSet W $): $ ((bls_places M A G U D /\ (sx_isNat Y /\ bls_isName (natv Y))) /\ blr_single D) /\ pr (natv Y) W e. D ->
+  (E. t ((pNat W /\ paLT W u100) /\ ((pNat t /\ paLT t u100) /\ mem_raw_loadRel M (blk_name A (natv Y)) u8 (pAdd t (pAdd (pMul u100 W) (pMul u10000 G)))))) \/
+  (W = mz /\ E. g E. r (((pNat r /\ paLT r u10000) /\ (pNat g /\ paLT g G)) /\ mem_raw_loadRel M (blk_name A (natv Y)) u8 (pAdd r (pMul u10000 g)))) $;

@@ -1,0 +1,15 @@
+# The row `mul`, by alurows.scm
+(define-library (backend baseline proof mulrow)
+	(import (owl toplevel)
+		(core file)
+		(only (backend baseline proof alurows) add-alu)
+		(only (backend baseline proof mulwalks) mul-ways)
+		(prefix (only (backend baseline proof alurows) F) backend/baseline/proof/alurows:)
+		(prefix (only (backend baseline proof mulwalks) F) backend/baseline/proof/mulwalks:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/mulrow"))
+		(import-unit F backend/baseline/proof/alurows:F)
+		(import-unit F backend/baseline/proof/mulwalks:F)
+		(define F (add-alu F "Mul" "mul" mul-ways (λ (to reg second low) `(Lsyl blo_doMul (iand (iand ,to (iand ,reg ,second)) ,low)))))
+))

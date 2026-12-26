@@ -1,0 +1,6 @@
+import "rowchains.mm0";
+--| A word of the item is apart from `pos`, and from the 16 octets behind the first `I` of the text
+theorem blr_freePos (M A B C O S T Q K X: class): $ (bls_order A B C O S /\ blm_far (blr_behind A S) T) /\ blt_at M T Q K X ->
+  blm_apart (pAdd A blf_pos) (pAdd A blf_out_end) (pAdd (pAdd Q K) mz) (pAdd (pAdd Q K) u8) $;
+theorem blr_freeOut (M A B C O S T Q K X I R: class) (hO: $ xSet O $): $ ((bls_order A B C O S /\ blm_far (blr_behind A S) T) /\ blt_at M T Q K X) /\ (pNat I /\ bls_room A O S I R) ->
+  blm_apart (pAdd (pAdd O I) mz) (pAdd (pAdd O I) u10) (pAdd (pAdd Q K) mz) (pAdd (pAdd Q K) u8) $;
