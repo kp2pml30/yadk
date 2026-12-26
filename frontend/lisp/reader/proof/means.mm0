@@ -1,0 +1,73 @@
+import "stack.mm0";
+import "trails.mm0";
+import "stays.mm0";
+--| 2. What the records on the stack mean. In `M` the nodes at `B`, with the leaves `V`, end at `E`: the node at `P`, and the list from `P` on, are
+--| the datum `D` with `Z` nodes. `P` comes behind `O` in its list
+def lrl_node (M B V E P Z D: class) (.x .e: set): wff = $ E. x E. e (((P = lrn_at B x /\ e = pAdd x Z) /\ (pNat Z /\ ~ paLT E (lrn_at B e))) /\ lrn_is M B V x e D) $;
+def lrl_nodes (M B V E P Z D: class) (.s .e: set): wff = $ E. s E. e (((pNat s /\ e = pAdd s Z) /\ (pNat Z /\ ~ paLT E (lrn_at B e))) /\ lrn_list M B V (Tb1 u1) P s e D) $;
+def lrl_placed (B E O: class) (.x: set): wff = $ E. x ((O = lrn_at B x /\ pNat x) /\ ~ paLT E (pAdd O u20)) $;
+def lrl_next (M B E O P: class): wff = $ lrl_placed B E O /\ blv_word M O u2 P $;
+--| Operand `J` of a call has the name `H`; the first ones, up to the next name `F`, are the names `L`, as `lra_args` has them
+def lrl_operand (X Y J H: class): wff = $ ~ X = mz /\ H = pAdd X J \/ X = mz /\ (paLT J Y /\ H = pAdd J (Tb1 u1) \/ (J = Y /\ H = mz \/ paLT Y J /\ H = pAdd J u2)) $;
+def lrl_operandsRule (X Y: class) (.i .y .j .l .h: set): class = $ relationClass i y (
+  y = pr mz mz \/ E. j E. l E. h ((pr j l e. i /\ (pNat j /\ lrl_operand X Y j h)) /\ y = pr (ms j) (pr l h))) $;
+def lrl_operands (X Y F L: class) (.j: set): wff = $ E. j ((~ X = mz /\ F = pAdd X j \/ X = mz /\ F = pAdd u2 j) /\ sx_ind (lrl_operandsRule X Y) (pr j L)) $;
+--| The number of the induction for a row with `A` nodes to come: 16 for each, and `C`, with 4 more if a cut may come, less 12
+def lrl_weighs (F A C W: class): wff = $ pNat W /\ pAdd W (Tb0 (Tb0 (Tb1 u1))) = pAdd (pMul u10 A) (pAdd C (ws_if (paLT u40 F) u4 mz)) $;
+--| The rows of a block at work, by what they have to do next: 1 datum, the forms of a body, operands, arms, and the name and the rest of a body
+def lrl_doesOne (M B V E P G K F C I W: class) (.z .d: set): wff = $ E. z E. d (I = lra_do (lra_ex d) G K F /\ (lrl_node M B V E P z d /\ lrl_weighs F z C W)) $;
+def lrl_doesForms (M B V E P G K F I W: class) (.z .d: set): wff = $ E. z E. d (I = lra_do (lra_fm d) G K F /\ (lrl_nodes M B V E P z d /\ lrl_weighs F z (Tb1 (Tb0 (Tb1 u1))) W)) $;
+def lrl_doesArgs (M B V E P G K F X Y I W: class) (.z .d .l: set): wff = $ E. z E. d E. l (I = lra_args d G K F l /\
+  ((lrl_nodes M B V E P z d /\ lrl_operands X Y F l) /\ lrl_weighs F z (Tb0 (Tb0 (Tb1 u1))) W)) $;
+def lrl_doesArms (M B V E P G K F X I W: class) (.z .c .e: set): wff = $ E. z E. c E. e (I = lra_arms c e G K F X /\
+  (lrl_nodes M B V E P z (lm_pair c (lm_pair e lm_nil)) /\ lrl_weighs F z (Tb0 (Tb0 (Tb1 u1))) W)) $;
+def lrl_doesLet (M B V E P G K F X I W: class) (.z .n .b .a .q .v: set): wff = $ E. z E. n E. b E. a E. q E. v (I = lra_name n (lra_ex b) G K F X /\
+  ((lrl_node M B V E P v n /\ (lrl_next M B E P a /\ (lrl_next M B E a q /\ lrl_node M B V E q z b))) /\ lrl_weighs F z (Tb0 (Tb0 (Tb1 u1))) W)) $;
+def lrl_doesDefine (M B V E P G K F X I W: class) (.z .n .d .a .e .q .v: set): wff = $ E. z E. n E. d E. a E. e E. q E. v (I = lra_name n (lra_fm d) G K F X /\
+  (((lrl_node M B V E P v e /\ lt_defines e n a) /\ (lrl_next M B E P q /\ lrl_nodes M B V E q z d)) /\ lrl_weighs F z (Tb0 (Tb0 (Tb1 u2))) W)) $;
+--| The record `<C, P, G, K, F, X, Y>` is the item `I` of a block at work, and weighs `W`
+def lrl_does (M B V E C P G K F X Y I W: class): wff = $
+  ((C = mz /\ lrl_doesOne M B V E P G K F mz I W) \/ (C = Tb1 u1 /\ lrl_doesOne M B V E P G K F (Tb1 u2) I W)) \/
+  ((C = Tb1 u2 /\ lrl_doesForms M B V E P G K F I W) \/ ((C = u1 /\ lrl_doesArgs M B V E P G K F X Y I W) \/ (C = u2 /\ lrl_doesArms M B V E P G K F X I W))) \/
+  ((C = u4 /\ lrl_doesLet M B V E P G K F X I W) \/ (C = Tb0 (Tb1 u1) /\ lrl_doesDefine M B V E P G K F X I W)) $;
+--| The block `X` of the loop has the number `N`: 0 is the first one behind the start
+def lrl_number (X N: class): wff = $ pNat X /\ N = pAdd X (ms lz_runtimeBlocks) $;
+--| The records `S` are the items `I`, and weigh `W`; `C` are the blocks to come, `D` those that others wait behind
+def lrl_mean (S I W C D: class): class = $ pr S (pr I (pr W (pr C D))) $;
+def lrl_fresh (b: set) (C D: class): wff = $ ~ (b ec. C \/ b ec. D) $;
+--| The item of the record of a block to come, of a scope and of the end of a block: it weighs `W`, and `C` and `D` become `Q` and `R`
+def lrl_doesRest (M B V E P F X Y I W C D Q: class) (.v .x .b: set): wff = $ E. v E. x E. b (((lrl_does M B V E F P u1 u2 (pAdd Y (Tb1 u1)) mz Y x v /\ lrl_number b X) /\
+  (lrl_fresh b C D /\ Q = lt_add C b)) /\ (I = lra_rest b (lpg_rest (pAdd Y (Tb1 u1))) x /\ W = pAdd v u2)) $;
+def lrl_doesBody (M B V E P X I W C D Q: class) (.z .q .e .g .a .o .t .x .b: set): wff = $ E. z E. q E. e E. g E. a E. o E. t E. x E. b (
+  (((lrl_nodes M B V E P z (lm_pair q (lm_pair e lm_nil)) /\ lrl_binds q mz g a o t x) /\ lrl_number b X) /\ (lrl_fresh b C D /\ Q = lt_add C b)) /\
+    (I = lra_body b a g o t e /\ W = pMul u10 z)) $;
+def lrl_doesLeave (I W: class) (.n .t: set): wff = $ E. n E. t (I = lra_leave n t /\ W = u1) $;
+def lrl_doesEnd (I W C D R: class) (.b .t .o: set): wff = $ E. b E. t E. o ((lrl_fresh b C D /\ R = lt_add D b) /\ (I = lra_end b t o /\ W = u1)) $;
+def lrl_item (M B V E C P G K F X Y I W N D Q R: class): wff = $
+  ((lrl_does M B V E C P G K F X Y I W /\ (Q = N /\ R = D)) \/ (C = Tb1 (Tb1 u1) /\ (lrl_doesRest M B V E P F X Y I W N D Q /\ R = D))) \/
+  ((C = u8 /\ (lrl_doesBody M B V E P X I W N D Q /\ R = D)) \/
+    ((C = Tb1 u4 /\ (lrl_doesLeave I W /\ (Q = N /\ R = D))) \/ (C = Tb0 (Tb1 u2) /\ (lrl_doesEnd I W N D R /\ Q = N)))) $;
+--| A datum and the hole for it are no item
+def lrl_meansItem (M B V E Y S J W N D: class) (.c .p .g .k .f .x .z .i .v .q .r: set): wff = $
+  E. c E. p E. g E. k E. f E. x E. z E. i E. v E. q E. r (lrl_item M B V E c p g k f x z i v N D q r /\
+    Y = lrl_mean (pr (lrl_todo c p g k f x z) S) (pr i J) (pAdd v W) q r) $;
+def lrl_meansDatum (M B V E Y S J W N D: class) (.p .z .q .x: set): wff = $ E. p E. z E. q E. x (lrl_node M B V E p z q /\
+  Y = lrl_mean (pr (lrl_todo (Tb1 (Tb1 u2)) p mz mz mz mz mz) (pr (lrl_todo (Tb0 (Tb1 (Tb1 u1))) mz mz mz mz x mz) S)) J (pAdd (pAdd z u2) W) N D) $;
+def lrl_meansRow (M B V E: class) (t y: set) (.s .j .w .n .d: set): wff = $
+  E. s E. j E. w E. n E. d (t = lrl_mean s j w n d /\ (lrl_meansItem M B V E y s j w n d \/ lrl_meansDatum M B V E y s j w n d)) $;
+def lrl_meansRule (M B V E: class) (.t .y: set): class = $ relationClass t y (lrl_meansRow M B V E t y) $;
+def lrl_means (M B V E S I W C D: class): wff = $ lrl_trail (lrl_mean mz mz mz mz mz) (lrl_meansRule M B V E) (lrl_mean S I W C D) $;
+theorem lrl_meansNone (M B V E: class): $ T. -> lrl_means M B V E mz mz mz mz mz $;
+theorem lrl_meansPush (M B V E: class) (c p g k f x y i w n d q r s j v u: set): $ (lrl_item M B V E c p g k f x y i w n d q r /\ u = pAdd w v) /\
+  lrl_means M B V E s j v n d -> lrl_means M B V E (pr (lrl_todo c p g k f x y) s) (pr i j) u q r $;
+theorem lrl_meansPushDatum (M B V E: class) (p z d x s j w n o u: set): $ (lrl_node M B V E p z d /\ u = pAdd (pAdd z u2) w) /\ lrl_means M B V E s j w n o ->
+  lrl_means M B V E (pr (lrl_todo (Tb1 (Tb1 u2)) p mz mz mz mz mz) (pr (lrl_todo (Tb0 (Tb1 (Tb1 u1))) mz mz mz mz x mz) s)) j u n o $;
+theorem lrl_meansPop (M B V E: class) (c p g k f x y s i w q r: set) {h j a v n d: set}:
+  $ ~ c = Tb1 (Tb1 u2) /\ lrl_means M B V E (pr (lrl_todo c p g k f x y) s) i w q r ->
+    E. h E. j E. a E. v E. n E. d ((i = pr h j /\ w = pAdd a v) /\ (lrl_item M B V E c p g k f x y h a n d q r /\ lrl_means M B V E s j v n d)) $;
+theorem lrl_meansPopDatum (M B V E: class) (c p g k f x y s i w q r: set) {z d l h v: set}:
+  $ c = Tb1 (Tb1 u2) /\ lrl_means M B V E (pr (lrl_todo c p g k f x y) s) i w q r ->
+    E. z E. d E. l E. h E. v ((s = pr (lrl_todo (Tb0 (Tb1 (Tb1 u1))) mz mz mz mz l mz) h /\ w = pAdd (pAdd z u2) v) /\ (lrl_node M B V E p z d /\ lrl_means M B V E h i v q r)) $;
+theorem lrl_meansEmpty (M B V E: class) (i w q r: set): $ lrl_means M B V E mz i w q r -> (i = mz /\ w = mz) /\ (q = mz /\ r = mz) $;
+theorem lrl_meansKept (X M N B V E: class) (s i w c d: set): $ ((pNat B /\ pNat E) /\ (blm_same X M N /\ blm_far X (blm_span B E))) /\
+  lrl_means M B V E s i w c d -> lrl_means N B V E s i w c d $;
