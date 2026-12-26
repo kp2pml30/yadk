@@ -14,7 +14,7 @@
 		(only (frontend lisp source fine) add-theorem)
 		(only (frontend lisp source once) grows)
 		(only (frontend lisp push ops) use-all))
-	(export ruled with-class in-class)
+	(export add-def ruled with-class in-class)
 	(begin
 		(define (add-def u name binders ret value)
 			(put u 'decls (cons (list 'def name 'local (def-text name binders ret value) #f) (get u 'decls '()))))
