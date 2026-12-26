@@ -120,11 +120,11 @@
 		(define (has i m) (str "(blm_same " table-span " M " m #" /\ blr_seconds M " m #" A) /\ blr_unnamed " m " A " i))
 		(def F blr_naming ((M A class) (dummy i m set)) class (str "relationClass i m (" (has "i" "m") ")"))
 		(define (in i m) (str "pr " i " " m " e. blr_naming M A"))
-		(theorem F blr_namedC ((M A I J U V class)) (str #"I = J /\ U = V -> ((" (has "I" "U") ") <-> (" (has "J" "V") "))") (proof (by congr)))
+		(theorem F blr_namingC ((M A I J U V class)) (str #"I = J /\ U = V -> ((" (has "I" "U") ") <-> (" (has "J" "V") "))") (proof (by congr)))
 		(theorem F blr_namingIn ((M A I U class) (bound i m set) (hI "xSet I") (hU "xSet U")) (str (has "I" "U") " -> " (in "I" "U"))
-			(named `(Lsyl (!! xRelI i m hI hU) (!! xPut i hI (!! xPut m hU (iand (iand anlr anr) (mpbird (Lsyl blr_namedC (iand anlr anr)) anll)))))))
+			(named `(Lsyl (!! xRelI i m hI hU) (!! xPut i hI (!! xPut m hU (iand (iand anlr anr) (mpbird (Lsyl blr_namingC (iand anlr anr)) anll)))))))
 		(theorem F blr_namingOut ((M A I U class) (bound i m set) (hI "xSet I") (hU "xSet U")) (str (in "I" "U") " -> " (has "I" "U"))
-			(named `(Lsyl (!! eex i (!! eex m (mpbid (Lsyl blr_namedC anl) anr))) (!! xRelE i m hI hU))))
+			(named `(Lsyl (!! eex i (!! eex m (mpbid (Lsyl blr_namingC anl) anr))) (!! xRelE i m hI hU))))
 		(theorem F blr_unnamedNone ((U A class) (bound l set)) "T. -> blr_unnamed U A mz" (named '(!! iald l (exp (sylc absurd (Lsyl blr_cellNever anrl) anrr)))))
 		(theorem F blr_secondsNone ((U A class) (bound l w set)) "T. -> blr_seconds U U A" (named '(!! iald l (!! iald w (La1i (a1i Lid))))))
 		(theorem F blr_nameUnder ((L I class)) (str #"((pNat L /\ pNat I) /\ paLT L I) /\ paLT I " names-text " -> paLT L " names-text) (proof (by lia :cert ((0 1) (1 1)))))
@@ -138,7 +138,7 @@
 
 		# 1 name more
 		(define news (str (table-word "W" "numbers" "u8" "I" "I") #" /\ (" (table-word "W" "places" "u10" "I" "mz") #" /\ " (table-word "W" "known" "u10" "I" "mz") ")"))
-		(theorem F blr_nameMore ((M U W A I J class) (bound l w x set))
+		(theorem F blr_namingMore ((M U W A I J class) (bound l w x set))
 			(str "((" one #") /\ J = pAdd I u1) /\ ((" (has "I" "U") #") /\ (blm_same " (stores "I") #" U W /\ (" news "))) -> " (has "J" "W"))
 			(let* ((g (λ (d . path) (apply on (append (map (λ (_) 'anl) (iota 0 1 d)) path)))) (nat-a (λ (d) (g d 'anl 'anl 'anl))) (name-i (λ (d) (g d 'anl 'anl 'anr))) (j-is (λ (d) (g d 'anl 'anr)))
 					(old (λ (d . path) (apply g (append (list d 'anr 'anl) path)))) (same-uw (λ (d) (g d 'anr 'anr 'anl))) (new (λ (d) (g d 'anr 'anr 'anr)))
@@ -171,7 +171,7 @@
 		(define (keyed-words g) (list (cons '(word Tv) (of g 'anr 'anl)) (cons '(word Ov) (of g 'anr 'anr))))
 		(theorem F blr_nextUnder ((I class)) (str #"pNat I /\ paLT I " names-text " -> paLT (pAdd I u1) " (number-text more)) (proof (by lia :cert ((0 1)))))
 		(theorem F blr_nameTimes ((K I class)) "pNat K /\\ pNat I -> pNat (pMul K I)" '(sylc pMulNat anl anr))
-		(theorem F blr_nameSmall ((A Q class)) (str #"((pNat A /\ pNat Q) /\ ~ paLT u800000000000 " (offset-text arena) #") /\ ~ paLT " (offset-text arena) " (pAdd Q u8) -> paLT Q " (number-text (expt 2 48)))
+		(theorem F blr_namingSmall ((A Q class)) (str #"((pNat A /\ pNat Q) /\ ~ paLT u800000000000 " (offset-text arena) #") /\ ~ paLT " (offset-text arena) " (pAdd Q u8) -> paLT Q " (number-text (expt 2 48)))
 			(proof (by lia :cert ((0 1) (1 1)))))
 		(define F
 			(fold (λ (F p)
@@ -187,8 +187,8 @@
 				(named `(Lsyl (!! blr_lapIs i j m k) (!! iald i (!! iald j (!! iald m (!! iald k (exp
 					(Lsyl (!! blr_nameLap_in u xSetS) (iand ,(now g same-m nat-k) (iand
 						(!! iald u (exp (Lmpd
-							(Lsyl (!! blr_namingIn c d xSetS xSetS) (Lsyl (!! blr_nameMore l w x) (iand (iand ,(up1 at-i) ,(up1 j-is)) (iand ,(up1 has-i) anr))))
-							(Lsyl (!! blr_onwardAt u) ,(on 'anl 'anr 'anr 'anr)))))
+							(Lsyl (!! blr_namingIn c d xSetS xSetS) (Lsyl (!! blr_namingMore l w x) (iand (iand ,(up1 at-i) ,(up1 j-is)) (iand ,(up1 has-i) anr))))
+							(Lsyl (!! blr_lapsGoAt u) ,(on 'anl 'anr 'anr 'anr)))))
 						,(needs lap-items
 							(append (keyed-words g)
 								(append (list (cons '(below Iv) name-i) (cons '(below Jv) next) (cons (list 'fact (list 'ltu 'Iv names)) (snd name-i)) (cons '(fact (add Iv 1)) `(iand (opsSym ,j-is) ,(below-word more next))))
@@ -196,7 +196,7 @@
 										(map (λ (t) (cons (list 'base (cadddr t)) `(Lsyl (blm_sameArea blm_addSet ,(num 8)) (iand ,same-m (Lsyl blk_part (iand ,(area g) (iand (iand ,(lemma t "Nat") ,(n 8)) (iand ,(lemma t "Low") ,(lemma t "High"))))))))) tables)
 										(append
 											(map (λ (t) (cons (cell-key t) `(iand (Lsyl Taddeq2 (Lsyl blr_lapZero (Lsyl blr_nameTimes (iand ,(n (caddr t)) ,nat-i))))
-													(Lsyl obl_bits48 (iand ,(lemma t "Nat") (Lsyl blr_nameSmall (iand (iand (iand ,(nat-of g) ,(lemma t "Nat")) ,(pth (area g) 'anl 'anr)) ,(lemma t "High")))))))) tables)
+													(Lsyl obl_bits48 (iand ,(lemma t "Nat") (Lsyl blr_namingSmall (iand (iand (iand ,(nat-of g) ,(lemma t "Nat")) ,(pth (area g) 'anl 'anr)) ,(lemma t "High")))))))) tables)
 											(map (λ (p) (cons (apart-key p) `(orrd (Lsyl ,(called "blr_apart_" (car (car p)) "_" (car (cadr p))) ,at-i)))) pairs))))))))))))))))))
 
 		# --Behind the loop: the words that the exit writes, each (NAME FROM TO), are none of the tables
@@ -220,7 +220,7 @@
 		(define changed-span (str "(blm_and " (span-of "(pAdd A blf_head)" "(pAdd A blf_ring)") " " table-span ")"))
 		(define (type-word m k) (str "mem_raw_loadRel " m " (pAdd A " (if (equal? k 0) "blf_types" (number-text (+ types k))) ") u8 blc_any_type"))
 		(define (head-word m) (str "mem_raw_loadRel " m " (pAdd A blf_head) u8 mz"))
-		(def F blr_named ((M U A class)) wff (str "((blm_same " changed-span #" M U /\ blr_seconds M U A) /\ blr_unnamed U A blc_names) /\ ((" (type-word "U" 0) #" /\ " (type-word "U" 8) #") /\ " (head-word "U") ")"))
+		(def F blr_nameless ((M U A class)) wff (str "((blm_same " changed-span #" M U /\ blr_seconds M U A) /\ blr_unnamed U A blc_names) /\ ((" (type-word "U" 0) #" /\ " (type-word "U" 8) #") /\ " (head-word "U") ")"))
 		(define (span-ends from to) (str "((pNat " (offset-text from) #" /\ pNat " (offset-text to) #") /\ (pNat " (offset-text from-numbers) #" /\ pNat " (offset-text arena) #")) /\ (~ paLT " (offset-text from) " " (offset-text from-numbers) #" /\ ~ paLT " (offset-text arena) " " (offset-text to) ")"))
 		(theorem F blr_typesEnds ((A class)) (str "pNat A -> " (span-ends types (+ types 16))) (proof (by lia)))
 		(theorem F blr_tablesEnds ((A class)) (str "pNat A -> " (span-ends from-numbers arena)) (proof (by lia)))
@@ -231,7 +231,7 @@
 		(theorem F blr_endsLess ((A class)) (str "pNat A -> blm_less " end-spans " " changed-span)
 			'(Lsyl blm_lessAnd (iand (Lsyl blm_lessLeft (Lsyl blm_lessSpan (Lsyl blm_underEnds blr_headEnds))) (Lsyl blm_lessRight (Lsyl blm_lessSpan (Lsyl blm_underEnds blr_typesEnds))))))
 		(theorem F blr_nameLast ((M U V A class) (bound l w x set))
-			(str #"(pNat A /\ (" (has "blc_names" "U") #")) /\ (blm_same " end-spans #" U V /\ (" (type-word "V" 0) #" /\ (" (type-word "V" 8) #" /\ " (head-word "V") "))) -> blr_named M V A")
+			(str #"(pNat A /\ (" (has "blc_names" "U") #")) /\ (blm_same " end-spans #" U V /\ (" (type-word "V" 0) #" /\ (" (type-word "V" 8) #" /\ " (head-word "V") "))) -> blr_nameless M V A")
 			(let* ((g (λ (d . path) (apply on (append (map (λ (_) 'anl) (iota 0 1 d)) path)))) (nat-a (λ (d) (g d 'anl 'anl))) (old (λ (d . path) (apply g (append (list d 'anl 'anr) path)))) (same-uv (λ (d) (g d 'anr 'anl))))
 				(named `(iand
 					(iand
@@ -247,15 +247,15 @@
 					(iand (iand ,(on 'anr 'anr 'anl) ,(on 'anr 'anr 'anr 'anl)) ,(on 'anr 'anr 'anr 'anr))))))
 
 		# --The whole loop: the run goes on at `fill-order`, whatever else was in the arena
-		(define behind-all (str "A. m (blr_named M m A -> blp_ok P L R bln_fill_order m (sxd_from1 (cgr_w mz (cgr_w " (number-text regs) " " others "))) b N)"))
+		(define behind-all (str "A. m (blr_nameless M m A -> blp_ok P L R bln_fill_order m (sxd_from1 (cgr_w mz (cgr_w " (number-text regs) " " others "))) b N)"))
 		(define behind "blr_namesClear P L R M A Tv Ov N b")
 		(def F blr_namesClear ((P L R M A Tv Ov N class) (b set) (dummy m set)) wff behind-all)
 		(theorem F blr_namesClearAll ((P L R M A Tv Ov N class) (b set) (bound m set)) (str behind " -> " behind-all) (named 'Lid))
 		(define rest (str "(pAdd " (number-text name-exit-steps) " N)"))
 		(theorem F blr_nameEnd ((P L R M A Tv Ov N class) (b set) (bound c d l p u w x set) (hA "xSet A"))
-			(str "(" given #") /\ " behind " -> blr_onward P L R bln_clear_names (blr_naming M A) " others " " names-text " " rest " b")
+			(str "(" given #") /\ " behind " -> blr_lapsGo P L R bln_clear_names (blr_naming M A) " others " " names-text " " rest " b")
 			(let* ((g (on 'anl 'anl)) (has-n `(Lsyl (!! blr_namingOut c d ,(num names) xSetS) anr)))
-				(named `(Lsyl (!! blr_onwardIs p) (!! iald p (exp
+				(named `(Lsyl (!! blr_lapsGoIs p) (!! iald p (exp
 					(Lsyl (!! blr_nameExit_in u xSetS) (iand ,(now g (pth has-n 'anl 'anl) (of g 'anl 'anl 'anr)) (iand
 						(!! iald u (exp (Lmpd (Lsyl (!! blr_nameLast l w x) (iand (iand ,(up1 (nat-of g)) ,(up1 has-n)) anr))
 							(Lsyl (!! eal u) (Lsyl (!! blr_namesClearAll u) ,(on 'anl 'anl 'anr))))))

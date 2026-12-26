@@ -49,7 +49,7 @@
 		(theorem F blr_cellLow ((A K H I class)) (str near " -> ~ paLT " q " A") (proof (by lia)))
 		(theorem F blr_cellHigh ((A K H I class)) (str near " -> ~ paLT (pAdd A K) (pAdd " q " u8)") (proof (by lia :cert ((1 1) (2 8)))))
 		(theorem F blr_cellSmall ((A K H I class)) (str near " -> paLT " q " " (number-text most)) (proof (by lia :cert ((0 1) (1 1) (2 8)))))
-		(theorem F blr_countSmall ((A K H class)) (str room " -> paLT H " (number-text most)) (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F blr_clearingSmall ((A K H class)) (str room " -> paLT H " (number-text most)) (proof (by lia :cert ((0 1) (1 1)))))
 		(theorem F blr_countNext ((A K H I class)) (str near " -> paLT (pAdd I u1) " (number-text most)) (proof (by lia :cert ((0 1) (1 1) (2 8)))))
 		(theorem F blr_countAt ((A K H I class)) (str near " -> paLT I " (number-text most)) (proof (by lia :cert ((0 1) (1 1) (2 8)))))
 		(theorem F blr_cellFirst ((A I class)) (str #"pNat A /\ pNat I -> ~ paLT (pAdd " q " mz) " cells) (proof (by lia)))
@@ -77,7 +77,7 @@
 			(named `(Lsyl (!! xRelI i m hI hU) (!! xPut i hI (!! xPut m hU (iand (iand anlr anr) (mpbird (Lsyl blr_hasC (iand anlr anr)) anll)))))))
 		(theorem F blr_clearingOut ((M A H I U class) (bound i m set) (hI "xSet I") (hU "xSet U")) (str (in "I" "U") " -> " (has "I" "U"))
 			(named `(Lsyl (!! eex i (!! eex m (mpbid (Lsyl blr_hasC anl) anr))) (!! xRelE i m hI hU))))
-		(theorem F blr_clearNone ((U A class) (bound l set)) "T. -> blt_clear U A mz" (named '(!! iald l (exp (sylc absurd (Lsyl blr_cellNever anrl) anrr)))))
+		(theorem F blr_clearingNone ((U A class) (bound l set)) "T. -> blt_clear U A mz" (named '(!! iald l (exp (sylc absurd (Lsyl blr_cellNever anrl) anrr)))))
 		(theorem F blr_clearAll ((U A I class) (bound l set)) (str "blt_clear U A I -> A. l ((pNat l /\\ paLT l I) -> mem_raw_loadRel U " (cell "l") " u8 mz)") (named 'Lid))
 
 		# 1 word more
@@ -127,7 +127,7 @@
 							(Lsyl (!! blr_clearingIn c d xSetS xSetS) (Lsyl (!! blr_clearMore l x) (iand
 								(iand (iand (iand (iand ,(up1 (nat-a g)) ,(up1 nat-i)) ,(up1 (of g 'anl 'anr 'anl))) ,(up1 lt)) ,(up1 j-is))
 								(iand ,(up1 has-i) anr))))
-							(Lsyl (!! blr_onwardAt u) ,(on 'anl 'anr 'anr 'anr)))))
+							(Lsyl (!! blr_lapsGoAt u) ,(on 'anl 'anr 'anr 'anr)))))
 						,(needs lap-items
 							(append (keyed-words g)
 								(list
@@ -146,19 +146,19 @@
 		(theorem F blr_blocksClearAll ((P L R M A H Tv Ov N class) (b set) (bound m set)) (str behind " -> " behind-all) (named 'Lid))
 		(define rest (str "(pAdd " (number-text exit-steps) " N)"))
 		(theorem F blr_clearEnd ((P L R M A K H Tv Ov N class) (b set) (bound c d p u x set) (hA "xSet A") (hH "xSet H"))
-			(str "(" given #") /\ " behind " -> blr_onward P L R bln_clear_blocks (blr_clearing M A H) " others " H " rest " b")
+			(str "(" given #") /\ " behind " -> blr_lapsGo P L R bln_clear_blocks (blr_clearing M A H) " others " H " rest " b")
 			(let* ((g (on 'anl 'anl)) (has-h '(Lsyl (!! blr_clearingOut c d hH xSetS) anr)) (nat-h (of g 'anl 'anr 'anl)))
-				(named `(Lsyl (!! blr_onwardIs p) (!! iald p (exp
+				(named `(Lsyl (!! blr_lapsGoIs p) (!! iald p (exp
 					(Lsyl (!! blr_clearExit_in u xSetS) (iand ,(now g (fst has-h) (of (ready g) 'anl 'anr)) (iand
 						(!! iald u (exp (mpbid (Lsyl blk_okM anr) (Lmpd ,(up1 has-h) (Lsyl (!! eal p) (Lsyl (!! blr_blocksClearAll p) ,(on 'anl 'anl 'anr)))))))
 						,(needs exit-items
 							(append (keyed-words g)
-								(list (cons '(below Iv) `(iand ,nat-h (Lsyl blr_countSmall ,(in-room g)))) (cons '(load A "blocks-end") (end-stays g (fst has-h)))
+								(list (cons '(below Iv) `(iand ,nat-h (Lsyl blr_clearingSmall ,(in-room g)))) (cons '(load A "blocks-end") (end-stays g (fst has-h)))
 									(cons '(fact (ltu Iv Hv)) `(Lsyl ordIrrefl ,nat-h))))))))))))))
 		(theorem F pub blr_clearBlocks ((P L R M A K H Tv Ov N class) (b set) (bound c d i j m k w u l x p set) (hM "xSet M") (hA "xSet A") (hH "xSet H"))
 			(str "(" given #") /\ " behind " -> blp_ok P L R bln_clear_blocks M (sxd_from1 (cgr_w mz " others ")) b (pAdd (pMul " laps " H) " rest ")")
 			(named `(Lsyl (!! blr_laps c d i j m k w hM) (iand
 				(iand (iand (iand ,(on 'anl 'anl 'anr 'anl) (sylc pAddNat ,(n exit-steps) ,(on 'anl 'anl 'anl 'anl 'anl 'anr))) ,(n lap-steps))
 					(iand (Lsyl (!! blr_clearLaps c d i j m k u l x hA) anl) (!! blr_clearEnd c d p u x hA hH)))
-				(La1i (ax_mp tru (Lsyl (!! blr_clearingIn c d ,(num 0) hM) (iand blm_same0 (!! blr_clearNone l)))))))))
+				(La1i (ax_mp tru (Lsyl (!! blr_clearingIn c d ,(num 0) hM) (iand blm_same0 (!! blr_clearingNone l)))))))))
 ))
