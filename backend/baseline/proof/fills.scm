@@ -34,7 +34,7 @@
 		(define cons-set '(ax_mp xSetS (ax_mp xSetS sx_Cons_set)))
 		(define given (str #"(sx_isNat H /\ " nat-list " L)"))
 		(theorem F blz_consList ((H L class)) (str given " -> " nat-list " (sx_Cons H L)") (mp* 'sx_isList_Cons '(Lsyl sx_isNat_el anl) 'anr))
-		(theorem F blz_lenNil () "T. -> natv (list_len sx_Nil) = mz" `(mEqTrd (Lsyl natvEq ,(mp* 'lzkLenNil (sized '(La1i sx_isList_Nil)))) (La1i natv_Z)))
+		(theorem F blz_fillLenNil () "T. -> natv (list_len sx_Nil) = mz" `(mEqTrd (Lsyl natvEq ,(mp* 'lzkLenNil (sized '(La1i sx_isList_Nil)))) (La1i natv_Z)))
 		(theorem F blz_lenCons ((H L class)) (str given " -> natv (list_len (sx_Cons H L)) = ms (natv (list_len L))")
 			`(mEqTrd (Lsyl natvEq ,(mp* 'lzkLenCons (set-by 'anl) (set-by 'anr) (sized 'blz_consList))) (Lsyl sxa_incV (Lsyl lzkLenTy anr))))
 		(theorem F blz_consC ((H A B class)) "A = B -> sx_Cons H A = sx_Cons H B" (proof (by congr)))
@@ -52,7 +52,7 @@
 		(define (first-at n) (str "(pr " n #" (natv H) e. X /\ (sx_isNat H /\ bls_isName (lz_free (natv H))))"))
 		(theorem F blz_firstC ((X H A B class)) (str "A = B -> (" (first-at "A") " <-> " (first-at "B") ")") (proof (by congr)))
 		(theorem F blz_slotsFirst ((E X H L class) (bound b x c set) (hH "xSet H") (hL "xSet L")) (str given #" /\ blz_slots E X (sx_Cons H L) -> " (first-at "mz"))
-			(named `(mpbid (Lsyl blz_firstC (Lsyl blz_lenNil (La1i tru)))
+			(named `(mpbid (Lsyl blz_firstC (Lsyl blz_fillLenNil (La1i tru)))
 				(Lmpd (iand (La1i sx_isList_Nil) (opsSym (Lsyl abs_appNilT ,(set-by '(Lsyl blz_consList anl))))) (Lsyl (!! blz_slotAt b x c sx_Nil_set hH hL) anr)))))
 		(theorem F blz_nextC ((X A B W class)) "A = B -> (pr A W e. X <-> pr B W e. X)" (proof (by congr)))
 		(theorem F blz_slotsNext ((E X H L class) (bound b x c d y z j w set) (hH "xSet H") (hL "xSet L"))
@@ -102,14 +102,14 @@
 
 		# such an item starts no block
 		(define (opens i) (str "(" i #" = blc_op_block \/ (" i #" = blc_any_block \/ (" i #" = blc_op_start \/ (~ paLT " i #" blc_op_program /\ ~ paLT blc_op_rest " i "))))"))
-		(theorem F blz_opensOut ((Fi class) (bound i r x set)) (str #"blt_opens Fi -> E. i E. r E. x (Fi = pr (pr i r) x /\ " (opens "i") ")") 'Lid)
-		(theorem F blz_opensC ((I J class)) (str "I = J -> (" (opens "I") " <-> " (opens "J") ")") (proof (by congr)))
+		(theorem F blz_fillOpensOut ((Fi class) (bound i r x set)) (str #"blt_opens Fi -> E. i E. r E. x (Fi = pr (pr i r) x /\ " (opens "i") ")") 'Lid)
+		(theorem F blz_fillOpensC ((I J class)) (str "I = J -> (" (opens "I") " <-> " (opens "J") ")") (proof (by congr)))
 		(define fill (offset "blc_op-fill"))
 		(theorem F blz_fillShut ((R X class) (bound i r x set) (hR "xSet R") (hX "xSet X")) "T. -> (mz = u1 <-> blt_opens (pr (pr blc_op_fill R) X))"
 			(let ((ne (λ (c) `(sylc absurd (La1i ,(bkM-ne fill (offset c))) Lid))) (hI (num fill)))
-				(named `(ibid (La1i (sylc absurd (La1i ,(bkM-ne 0 1)) Lid)) (exp (Lmpd (Lsyl (!! blz_opensOut i r x) anr) (!! opsElim i (!! opsElim r (!! opsElim x (exp (Lsyl
+				(named `(ibid (La1i (sylc absurd (La1i ,(bkM-ne 0 1)) Lid)) (exp (Lmpd (Lsyl (!! blz_fillOpensOut i r x) anr) (!! opsElim i (!! opsElim r (!! opsElim x (exp (Lsyl
 					(eori ,(ne "blc_op-block") (eori ,(ne "blc_any-block") (eori ,(ne "blc_op-start") (sylc absurd anr (La1i ,(bkM-lt (offset "blc_op-rest") fill))))))
-					(mpbird (Lsyl blz_opensC (Lsyl anl (xInjD ,hI hR xSetS xSetS (Lsyl anl (xInjD (xSetP ,hI hR) hX (xSetP xSetS xSetS) xSetS anrl))))) anrr))))))))))))
+					(mpbird (Lsyl blz_fillOpensC (Lsyl anl (xInjD ,hI hR xSetS xSetS (Lsyl anl (xInjD (xSetP ,hI hR) hX (xSetP xSetS xSetS) xSetS anrl))))) anrr))))))))))))
 
 		# --The induction over the list
 		(define (shows v e x t) (str "blz_shows Rr En (blz_is mz H (pr " (with "(natv Dn)" v e x) " Is) (pr " t " G) J)"))
@@ -137,7 +137,7 @@
 
 		# the item of an empty list lifts to the rest
 		(define F (add-theorem F 'blz_fillNil `((,@classes I E X class) (bound i ,@turn-bound b c set) ,@shown-sets (hI "xSet I") (hX "xSet X")) (str known " -> " (filled "sx_Nil" "I" "E" "X"))
-			(let* ((slots (on 'anr 'anr 'anl)) (e-is `(mEqTrd (opsSym (Lsyl anr (Lsyl anl (Lsyl (!! blz_slotsAll b x c) ,slots)))) (La1i (ax_mp tru blz_lenNil)))) (nat-i `(Lsyl natvNat ,(on 'anr 'anl)))
+			(let* ((slots (on 'anr 'anr 'anl)) (e-is `(mEqTrd (opsSym (Lsyl anr (Lsyl anl (Lsyl (!! blz_slotsAll b x c) ,slots)))) (La1i (ax_mp tru blz_fillLenNil)))) (nat-i `(Lsyl natvNat ,(on 'anr 'anl)))
 					(term-is (mp* 'lzkFillNil '(La1i hI) '(La1i hDn) '(La1i hTn) (sized '(La1i sx_isList_Nil))))
 					(below `(Lsyl blz_fillUnder (iand (iand ,nat-i (La1i ,(bkM-nat 0))) (mpbid (Lsyl blz_fillSumC (iand ,same ,e-is)) ,(on 'anr 'anr 'anr))))))
 				(named `(exp (mpbird (Lsyl blz_fillShowsC (iand ,same (iand ,e-is ,term-is)))
