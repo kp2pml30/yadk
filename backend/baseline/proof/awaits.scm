@@ -7,11 +7,11 @@
 		(only (frontend sx text terms) eqs)
 		(backend object proof tac)
 		(only (backend baseline proof items) ind-one ind-none)
-		(prefix (only (backend baseline proof loopshapes) F) backend/baseline/proof/loopshapes:))
+		(prefix (only (backend baseline proof shows) F) backend/baseline/proof/shows:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/awaits"))
-		(import-unit F backend/baseline/proof/loopshapes:F)
+		(import-unit F backend/baseline/proof/shows:F)
 		(define str string-append)
 		(define rows #"y = pr mz mz \/ E. f E. r E. a E. b E. k (((pr r (pAdd k b) e. i /\ pr f (pr a b) e. Wt) /\ pNat k) /\ y = pr (pr f r) (pAdd k a))")
 		(def F blt_awaitsRule ((Wt class) (dummy i y f r a b k set)) class (str "relationClass i y (" rows ")"))
@@ -34,8 +34,4 @@
 				(A. t (blt_end f e x t -> pr (blt_with f e x) (pr u1 mz) e. Wt) /\ A. n ((blt_branch f n \/ blt_starts f n) -> pr (blt_with f e x) (pr mz u1) e. Wt)) /\
 				(A. d A. n A. g A. w (blt_let d f n g w -> pr (blt_with f e x) (pr mz mz) e. Wt) /\ A. g (blt_do f g -> pr (blt_with f e x) (pr mz mz) e. Wt)))"))
 		(def F blt_weighsHigh ((Rr Wt class) (dummy h f r k c n set)) wff
-			#"A. h A. f A. r A. k A. c A. n ((pr (pr h (pr f r)) (pr k c) e. Rr /\ blt_awaits Wt c n) -> blt_awaits Wt (pr f r) n)")
-		(def F blr_topmost ((A S Zs Dp Lo Wt class) (dummy m u f r n set)) wff
-			(flat #"A. m A. u A. f A. r A. n (((pr m (pr u (pr f r)) e. Lo /\ blr_coming m A S Zs Dp (pr f r)) /\ (mem_raw_loadRel m (pAdd A blf_top) u8 (pAdd A blf_stack) /\
-				(mem_raw_loadRel m (pAdd A blf_rank) u8 u2 /\ blt_opens f))) /\ blt_awaits Wt (pr f r) n -> n = mz)"))
-))
+			#"A. h A. f A. r A. k A. c A. n ((pr (pr h (pr f r)) (pr k c) e. Rr /\ blt_awaits Wt c n) -> blt_awaits Wt (pr f r) n)")))
