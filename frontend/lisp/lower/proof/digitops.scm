@@ -174,7 +174,7 @@
 		# the read of the digit that IS says, in the octets that HAS says; ONCE is of the store
 		(define (read-digit once has is)
 			(λ (k d env go)
-				(let ((o (caddr k)))
+				(let ((o (cdr (caddr k))))
 					(run-let k BV64
 						`(Lsyl (lz_opDigit ,(num (caddr o)) ,(num (cadddr o)))
 							(iand (iand ,(at d 1) ,(once d)) (iand (iand ,((seen env (caddr o)) d) ,((seen env (cadddr o)) d)) (iand ,(has d) ,(is d)))))
