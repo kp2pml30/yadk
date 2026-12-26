@@ -1,8 +1,7 @@
 import "same.mm0";
 import "rests.mm0";
 import "shifts.mm0";
---| What the primitive `I` gives for the 2 values `A` and `B` as numbers
-def lz_sums (I A B: class) (.v: set): class = $ {v | lp_arith I A B v \/ lp_bits I A B v} $;
+import "sumset.mm0";
 --| The jump to `arithmetic` with the number of the primitive, the words of 2 objects, the continuation and `rt`
 theorem lz_arith (U I T P Y C L H M G W S K Z E V1 V2 N1 N2 N3 N4 N5: class) (i a b x y: set) (hS: $ xSet S $) (hK: $ xSet K $) (hZ: $ xSet Z $) (hE: $ xSet E $)
   (h1: $ xSet N1 $) (h2: $ xSet N2 $) (h3: $ xSet N3 $) (h4: $ xSet N4 $) (h5: $ xSet N5 $):
