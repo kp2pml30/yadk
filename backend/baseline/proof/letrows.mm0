@@ -1,0 +1,8 @@
+import "known.mm0";
+import "openedrows.mm0";
+import "takes.mm0";
+import "emitrows.mm0";
+--| The word of the place of `Y`, a name that has only the width `W`: its kind, `W`, and that it is of this block
+theorem blr_wideWord (M A G U D Y W: class) {t: set} (hW: $ xSet W $):
+  $ ((bls_places M A G U D /\ (sx_isNat Y /\ bls_isName (natv Y))) /\ blr_single D) /\ (pr (natv Y) W e. D /\ ~ W = mz) ->
+    E. t ((pNat t /\ paLT t u100) /\ mem_raw_loadRel M (blk_name A (natv Y)) u8 (pAdd t (pAdd (pMul u100 W) (pMul u10000 G)))) $;
