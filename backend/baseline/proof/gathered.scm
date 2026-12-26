@@ -79,7 +79,7 @@
 		(def F ble_allows ((D Dp B class) (dummy f set)) wff #"A. f (ble_low f /\ ble_says D f -> pr B f e. Dp)")
 		(theorem F ble_allowsLess ((D E Dp B class) (bound o set)) #"ble_allows E Dp B /\ A. o (bly_has D o -> bly_has E o) -> ble_allows D Dp B"
 			(named `(!! iald f (exp (Lmpd (iand ,(pth 'anr 'anl) (Lsyl (!! ble_saysLess o) (iand ,(pth 'anr 'anr) ,(pth 'anl 'anr)))) (Lsyl (!! eal f) ,(pth 'anl 'anl)))))))
-		(theorem F pub ble_gathered ((M T U B I N O P Dp class) (hB "xSet B")) #"ble_input M U I N O /\ ble_allows P Dp B -> ble_gathers O P (ble_comings M T U B I N Dp)"
+		(theorem F pub ble_gathered ((M T U B I N O P Dp class) (hB "xSet B")) #"ble_input M U I N O /\ ble_allows P Dp mz -> ble_gathers O P (ble_comings M T U B I N Dp)"
 			(let* ((rec (λ (d) (from d 'anr 'anl 'anl 'anl))) (nat-p (λ (d) (from d 'anr 'anl 'anl 'anr))) (full (from 0 'anr 'anl 'anr 'anl)) (low (λ (d) (from d 'anr 'anl 'anr 'anr)))
 					(input (λ (d) (from d 'anl 'anl))) (nat-i (λ (d) (pth (input d) 'anl 'anl)))
 					(place (λ (d) `(iand (iand ,(input d) ,(nat-p d)) ,same)))

@@ -107,7 +107,7 @@
 			(named `(!! opsUse p (La1i hP) (mpbid (Lsyl ble_dueC (iand (sylc pAddEq ,same anr) ,same)) (Lsyl anr (Lsyl (bi1i ble_comingsIs) (mpbird (Lsyl ble_elClass anr) anl)))))))
 		(define end "u800000000000")
 		(define given
-			(str #"((blv_records M I N (blv_bottom P) /\ (pNat I /\ (blm_under I (pAdd I N) U /\ ~ paLT " end #" (pAdd I N)))) /\ (" header-count #" /\ (ble_allows (ble_upto Nb) Dp B /\ ble_enters En))) /\ " base))
+			(str #"((blv_records M I N (blv_bottom P) /\ (pNat I /\ (blm_under I (pAdd I N) U /\ ~ paLT " end #" (pAdd I N)))) /\ (" header-count #" /\ (ble_allows (ble_upto Nb) Dp mz /\ ble_enters En))) /\ " base))
 		(theorem F pub ble_bottomShown ((M I N P T U B Nb Dp Z Rr En A class) (s g h set) (bound r x j l set) (hB "xSet B") (hP "xSet P"))
 			(str given " -> " (shown (λ (r) (str "ble_due M T U B (pAdd I N) Dp (pAdd I u40) " r)) (upto "A" "blv_most") "Nb"))
 			# 1 the octets, 2 the program, 3 the number of its blocks, 4 that of its instructions, 5 the 0 of rank 0, 6 the end of the octets

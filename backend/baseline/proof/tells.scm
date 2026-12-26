@@ -81,10 +81,10 @@
 			`(Lsyl (!! blt_loadStays x blm_addSet) (iand anr (iand (sylc pAddNat ,(at-field 'anl "current") ,(n (offset f))) (mpbird ,(congr 'congr_blm_clear `(Lsyl ,lemma (Lsyl bls_natA anl)) same)
 				,(region-far-word 'anl c (region-far 'anl behind stack-words) stack-words)))))))
 		(define F (fold (λ (F f) (add-theorem F (car f) '((A class)) (str "pNat A -> " (at-current (cdr f)) " = pAdd A " (number-text (+ current (offset (cdr f))))) '(:steps (by lia))))
-			F '((blr_frontAt . "blf_work_front") (blr_listAt . "blf_work_list") (blr_shiftAt . "blf_work_shift"))))
+			F '((blr_currentFrontAt . "blf_work_front") (blr_currentListAt . "blf_work_list") (blr_currentShiftAt . "blf_work_shift"))))
 		(theorem F blr_highKeep ((M N A B C O S Fi E X class)) (str keeps " -> blr_high M A S Fi E X -> blr_high N A S Fi E X")
 			(named `(animd ,(loads-stay 'anl 'anr "item") (animd (Lsyl blt_head_keep (iand anr ,(region-far 'anl behind '(("current" "records")))))
-				(orimd (La1i Lid) (!! eximd l (!! eximd s (animd (animd ,(current-stays "blf_work_front" 'blr_frontAt) (animd ,(current-stays "blf_work_list" 'blr_listAt) ,(current-stays "blf_work_shift" 'blr_shiftAt))) (anim1d
+				(orimd (La1i Lid) (!! eximd l (!! eximd s (animd (animd ,(current-stays "blf_work_front" 'blr_currentFrontAt) (animd ,(current-stays "blf_work_list" 'blr_currentListAt) ,(current-stays "blf_work_shift" 'blr_currentShiftAt))) (anim1d
 					(Lsyl blt_words_keep (iand (Lsyl blm_sameLess (iand (Lsyl blr_behindFree (iand anl (iand ,(at-field 'anl "stack")
 						(Lsyl blm_addLe (iand (iand (iand (Lsyl bls_natA anl) ,(n (field "stack"))) ,(n (field "blocks"))) (La1i ,(le (field "stack") (field "blocks")))))))) anr))
 						(La1i (ax_mp tru blr_farApart)))))))))))))
@@ -92,13 +92,13 @@
 			(named `(!! iald p (exp (mpbid
 				(noteqd ,(congr 'congr_paLT same (congr 'congr_pAdd `(sylc abp_loadUniq (Lmpd ,(on 'anl 'anr 'anl) ,(loads-stay (on 'anl 'anl 'anl) (on 'anl 'anl 'anr) "top")) anr) same)))
 				(Lmpd ,(on 'anl 'anr 'anl) (Lsyl (!! eal q) (Lsyl (!! blr_roomyAll q) ,(on 'anl 'anr 'anr)))))))))
-		(theorem F blr_allowedAll ((M A Dp Fi class) (bound p set)) "blr_allowed M A Dp Fi -> A. p (mem_raw_loadRel M (pAdd A blf_top) u8 p -> pr p Fi e. Dp)" 'Lid)
-		(theorem F blr_allowedC ((Dp Fi class) (q p set)) "q = p -> (pr q Fi e. Dp <-> pr p Fi e. Dp)" (proof (by congr)))
-		(theorem F blr_allowedKeep ((M N A B C O S Dp Fi class) (bound q p x set))
-			(str "(" keeps #") /\ (mem_raw_loadRel M (pAdd A blf_top) u8 q /\ blr_allowed M A Dp Fi) -> blr_allowed N A Dp Fi")
+		(theorem F blr_allowedAll ((M A S Dp Fi E X class) (bound p set)) "blr_allowed M A S Dp Fi E X -> A. p (mem_raw_loadRel M (pAdd A blf_top) u8 p -> blr_mayBe M A S Dp Fi E X p)" (named 'Lid))
+		(theorem F blr_allowedC ((M A S Dp Fi E X class) (q p set)) "q = p -> (blr_mayBe M A S Dp Fi E X q <-> blr_mayBe M A S Dp Fi E X p)" (proof (by congr)))
+		(theorem F blr_allowedKeep ((M N A B C O S Dp Fi E X class) (bound q p x set))
+			(str "(" keeps #") /\ (mem_raw_loadRel M (pAdd A blf_top) u8 q /\ blr_allowed M A S Dp Fi E X) -> blr_allowed N A S Dp Fi E X")
 			(named `(!! iald p (exp (mpbid
 				(Lsyl blr_allowedC (sylc abp_loadUniq (Lmpd ,(on 'anl 'anr 'anl) ,(loads-stay (on 'anl 'anl 'anl) (on 'anl 'anl 'anr) "top")) anr))
-				(Lmpd ,(on 'anl 'anr 'anl) (Lsyl (!! eal q) (Lsyl (!! blr_allowedAll q) ,(on 'anl 'anr 'anr)))))))))
+				(Lmpd (Lmpd ,(on 'anl 'anr 'anl) (Lsyl (!! eal q) (Lsyl (!! blr_allowedAll q) ,(on 'anl 'anr 'anr)))) (Lsyl blr_mayKeep ,(on 'anl 'anl))))))))
 
 		# --What the rows with `known!` need of the sets of a higher rank, for each name of rank 1 that gets a value
 		(define learns1 (str #"((blm_same (blr_grasp A B C S) m n /\ blr_blocks m n A Nb) /\ (blr_isKnown x /\ pr m y e. Ev)) /\ (pr n (yb_set y x v) e. blr_ranked A /\ blr_grown m n A) -> "

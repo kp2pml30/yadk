@@ -7,4 +7,4 @@ def ble_comings (M T U B I N Dp: class) (.p .r: set): class = $ relationClass p 
 theorem ble_comingsIs (M T U B I N Dp: class) (p r: set): $ pr p r e. ble_comings M T U B I N Dp <-> (pNat p /\ ble_due M T U B (pAdd I N) Dp (pAdd I p) r) $;
 --| Each item of rank 0 that names only blocks of `D` may be a record
 def ble_allows (D Dp B: class) (.f: set): wff = $ A. f (ble_low f /\ ble_says D f -> pr B f e. Dp) $;
-theorem ble_gathered (M T U B I N O P Dp: class) (hB: $ xSet B $): $ ble_input M U I N O /\ ble_allows P Dp B -> ble_gathers O P (ble_comings M T U B I N Dp) $;
+theorem ble_gathered (M T U B I N O P Dp: class) (hB: $ xSet B $): $ ble_input M U I N O /\ ble_allows P Dp mz -> ble_gathers O P (ble_comings M T U B I N Dp) $;
