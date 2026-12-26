@@ -4,31 +4,25 @@
 		(core file)
 		(only (model amd64 mem sem) bkM-nat)
 		(only (frontend sx baseline proof blocks) number-text)
-		(only (frontend sx text terms) eqs)
 		(backend object proof tac)
 		(only (backend object proof simtac) congr)
 		(only (backend baseline proof common) field offset)
 		(only (backend baseline proof objects) add-public)
 		(backend baseline proof regions)
+		(prefix (only (backend baseline proof behinds) F) backend/baseline/proof/behinds:)
 		(prefix (only (backend baseline proof highs) F) backend/baseline/proof/highs:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/laters"))
+		(import-unit F backend/baseline/proof/behinds:F)
 		(import-unit F backend/baseline/proof/highs:F)
 		(define str string-append)
 		(define (on . steps) (apply pth (cons 'Lid steps)))
-		(define (deep k . steps) (apply on (append (map (λ (_) 'anl) (iota 0 1 k)) steps)))
 		(define (n k) `(La1i ,(bkM-nat k)))
 		(define same '(La1i mEqId))
 		(define order "bls_order A B C O S")
 
 		# --The words behind the first one
-		(define row #"(pNat j /\ pNat w) /\ pr (ms j) w e. X")
-		(def F pub blt_later ((X class) (dummy j w set)) class (str "relationClass j w (" row ")"))
-		(def F local blr_behindRow ((X class) (j w set)) wff row)
-		(theorem F blr_behindRowC ((X class) (j w h z set)) #"j = h /\ w = z -> (blr_behindRow X j w <-> blr_behindRow X h z)" (proof (by congr)))
-		(theorem F blr_behindAt ((X class) (j w set)) "pr j w e. blt_later X <-> blr_behindRow X j w"
-			(named `(bitr3 xEdge (!! relationAt x1 y1 @ exp @ Lsyl blr_behindRowC (iand ,(eqs 'anl) ,(eqs 'anr))))))
 		(theorem F blr_behindC ((X J class) (i w set)) "i = J -> (pr i w e. X <-> pr J w e. X)" (proof (by congr)))
 		(theorem F blr_behindNat ((J class)) "pNat J -> pNat (ms J)" (proof (by lia)))
 		(theorem F blr_behindMore ((J K class)) #"(pNat J /\ pNat K) /\ paLT J K -> paLT (ms J) (ms K)" (proof (by lia :cert ((0 1)))))
@@ -63,10 +57,6 @@
 							(La1i (ax_mp (iani xSetS xSetS) (!! blr_backAt h y))))))))))))))
 		(theorem F pub blr_behindWords ((M T Q R L S K X class) (bound j w i k z h y set)) (str given " -> blt_words M T R mz (pAdd L u8) S K (blt_later X)")
 			(named '(iand (!! iald j (exp (!! blr_behindHas i w k z))) (!! iald j (!! iald w (exp (!! blr_behindWord j w i k z h y)))))))
-		(theorem F pub blr_behindSet ((X class) (bound t a b i v o p q s set)) "T. -> xSet (blt_later X)"
-			(named `(Lsyl (!! blr_pairsSet t i v o p q s) (!! iald t (exp (Lmpd (Lsyl (bi1i (!! relationBit a b)) anr) (!! opsElim a (!! opsElim b (exp
-				(!! opsUseNat i ,(on 'anr 'anr 'anl 'anl) (!! opsUseNat v (Lsyl ,(on 'anr 'anr 'anl 'anr) anl) (Lsyl (!! blr_pairOf i v)
-					(iand (iand ,(deep 1 'anr 'anl) anrl) (mEqTrd (Lsyl (bi1i xOp) ,(deep 2 'anr 'anl)) (sylc xPairEq (opsSym ,(deep 1 'anr 'anr)) (opsSym anrr))))))))))))))))
 
 		# --What the item at work says of its list where it has a word
 		(define (load f v) (str "mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_" f ") u8 " v))
@@ -128,6 +118,15 @@
 				(named `(iand
 					(Lmpd ,(clear 'blr_farFst) (eord (exp (orrd (mpbird ,(zero `(Lsyl ,l-is anl)) anr))) (exp (orld anr))))
 					(Lmpd ,(clear 'blr_farSnd) (eord (exp (orld (mpbird ,(zero `(Lsyl ,l-is anl)) anr))) (exp (orrd anr))))))))
+
+		# --With the room of the rows of the parts of a block, such an item may lie where the arena goes on
+		(theorem F blr_partNear ((P W class)) #"(pNat P /\ pNat W) /\ ~ paLT W (pAdd P blr_partRoom) -> ~ paLT W (pAdd P blr_deepest)" (proof (by lia :cert ((0 1)))))
+		(theorem F pub blr_partPlace ((A P I R class) (bound i r set) (hP "xSet P") (hI "xSet I") (hR "xSet R"))
+			#"(pNat P /\ pNat (pAdd A blf_blocks)) /\ (~ paLT I blc_op_fill /\ ~ paLT (pAdd A blf_blocks) (pAdd P blr_partRoom)) -> pr P (pr I R) e. (blr_lispPlaces A)"
+			(named `(mpbird (La1i (ax_mp (iani hP (xSetP hI hR)) blr_lispPlacesIs)) (iand
+				(iand (orrd (Lsyl blr_partNear (iand anl anrr))) (exp (Lmpd (Lsyl (!! blr_recordOut i r) anr) (!! opsElim i (!! opsElim r (exp
+					(sylc absurd ,(on 'anl 'anl 'anr 'anl) (mpbird ,(congr 'congr_paLT '(Lsyl anl (xInjD hI hR xSetS xSetS anrl)) same) ,(on 'anr 'anr 'anr)))))))))
+				(exp ,(on 'anl 'anr 'anr))))))
 
 		# --The push of an item of rank 1 or 2 whose `E` words `X` are a list of the item at work
 		(define item-sets '((hI "xSet Oi") (hN "xSet Ni") (hX "xSet Ax") (hY "xSet Bx") (hU "xSet Cx") (hW "xSet Dx") (hV "xSet Vx")))

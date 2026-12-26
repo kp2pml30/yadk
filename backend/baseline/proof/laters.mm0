@@ -1,9 +1,7 @@
+import "behinds.mm0";
 import "highs.mm0";
---| The words `X` without the first one, always a set
-def blt_later (X: class) (.j .w: set): class = $ relationClass j w ((pNat j /\ pNat w) /\ pr (ms j) w e. X) $;
 theorem blr_behindWords (M T Q R L S K X: class) {j w i k z h y: set}:
   $ blt_words M T Q mz L S (ms K) X /\ (pNat K /\ (pNat L /\ pNat S)) -> blt_words M T R mz (pAdd L u8) S K (blt_later X) $;
-theorem blr_behindSet (X: class) {t a b i v o p q s: set}: $ T. -> xSet (blt_later X) $;
 --| Where the item at work has a word, its list is `l` with the shift `s`
 theorem blr_listOfHigh (M A S Fi K X: class) {l s: set}: $ pNat K /\ blr_high M A S Fi (ms K) X -> E. l E. s (
   (mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_front) u8 mz /\
@@ -12,6 +10,9 @@ theorem blr_listOfHigh (M A S Fi K X: class) {l s: set}: $ pNat K /\ blr_high M 
 theorem blr_firstWord (M T Q L S E X W: class) {j w k z: set} (hW: $ xSet W $): $ (blt_words M T Q mz L S E X /\ pNat L) /\ pr mz W e. X ->
   E. z ((mem_raw_loadRel M L u8 z /\ (~ paLT u800000000000 (pAdd L u8) /\ blm_under L (pAdd L u8) T)) /\ W = pAdd z S) $;
 theorem blr_countBelow (M T Q L S K X: class) {j w k z: set} (hK: $ xSet K $): $ blt_words M T Q mz L S (ms K) X /\ (pNat K /\ pNat L) -> paLT K u800000000000 $;
+--| An item of a part of a block may lie where the blocks are far enough
+theorem blr_partPlace (A P I R: class) {i r: set} (hP: $ xSet P $) (hI: $ xSet I $) (hR: $ xSet R $):
+  $ (pNat P /\ pNat (pAdd A blf_blocks)) /\ (~ paLT I blc_op_fill /\ ~ paLT (pAdd A blf_blocks) (pAdd P blr_partRoom)) -> pr P (pr I R) e. (blr_lispPlaces A) $;
 --| One more item of a higher rank, whose `E` words `X` are some of the item at work, at `L` with the shift `W`
 theorem blr_growsWork (M A B C O S Zs Dp P T Is Js Oi Ni Ax Bx Cx Dx Vx E L W Q0 X: class) {g l s: set} (hT: $ xSet T $)
   (hI: $ xSet Oi $) (hN: $ xSet Ni $) (hX: $ xSet Ax $) (hY: $ xSet Bx $) (hU: $ xSet Cx $) (hW: $ xSet Dx $) (hV: $ xSet Vx $) (hJ: $ xSet Js $)
