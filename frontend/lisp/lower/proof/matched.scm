@@ -48,7 +48,7 @@
 					(body-of 79) 26))))
 		(theorem F lmdSame1 ((P W N G class)) same-text (with-dummies ,(names-of (length all-names)) '(lmdSame)))
 		(define none `(La1i (iani ,(bkM-nat 0) (ordIrrefl ,(bkM-nat 0)))))
-		(theorem F pub lz_samePaid ((P N G class)) (str #"(lz_hasRuntime P /\ ((pNat N /\ paLT N u8000000) /\ ~ N = mz)) /\ " (is "G" 3 "N") " -> " (runs 79 "N" 26 "mz" "G"))
+		(theorem F pub lz_samePaid ((P N G class)) (str #"(lz_hasRuntime P /\ ((pNat N /\ paLT N u80000000) /\ ~ N = mz)) /\ " (is "G" 3 "N") " -> " (runs 79 "N" 26 "mz" "G"))
 			`(Lsyl lmdSame1 (iand (iand (iand ,(fst 'anl) ,none) ,(snd 'anl)) anr)))
 
 		# -- `look`: the digits from the top down to the 1st that differs

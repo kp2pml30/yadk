@@ -10,7 +10,7 @@
 		(only (frontend lisp lower proof lets) lit equal64 below shl here-at)
 		(only (frontend lisp lower proof charged) start pay value known-let test-on argument name-is numeral body-of same-cost go-on not-below new-object leaves depth env-of vals-of with root)
 		(prefix (only (frontend lisp lower proof charged) F) frontend/lisp/lower/proof/charged:))
-	(export F counted loop-in frame-of runs is parts part known-of envs-of enter at-end not-end again name-of at-root deeper times plus pays nat0 nat-k nat-more all-names)
+	(export F counted opened rounds-of call count trim-n loop-in frame-of runs is parts part known-of envs-of enter at-end not-end again name-of at-root deeper times plus pays nat0 nat-k nat-more all-names)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/measured"))
 		(import-unit F frontend/lisp/lower/proof/charged:F)
@@ -33,8 +33,8 @@
 
 		# -- Numbers of digits
 
-		(theorem F lmcCount ((N class)) #"pNat N /\ paLT N u8000000 -> paLT N u100000000 /\ paLT (ms N) u100000000" (proof (by lia :cert (((0 1)) ((0 1))))))
-		(theorem F lmcIndex ((I K N class)) #"((pNat I /\ pNat K) /\ pAdd I K = N) /\ paLT N u8000000 -> paLT I u100000000" (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F lmcCount ((N class)) #"pNat N /\ paLT N u80000000 -> paLT N u100000000 /\ paLT (ms N) u100000000" (proof (by lia :cert (((0 1)) ((0 1))))))
+		(theorem F lmcIndex ((I K N class)) #"((pNat I /\ pNat K) /\ pAdd I K = N) /\ paLT N u80000000 -> paLT I u100000000" (proof (by lia :cert ((0 1) (1 1)))))
 		(theorem F lmcLast ((I N class)) #"pNat I /\ pAdd I mz = N -> I = N" (proof (by lia :cert ((0 1)))))
 		(theorem F lmcNotLast ((I K N class)) #"(pNat I /\ pNat K) /\ pAdd I (ms K) = N -> ~ I = N" (proof (by lia :cert (lt ((0 1))))))
 		(theorem F lmcNext ((I K N class)) #"(pNat I /\ pNat K) /\ pAdd I (ms K) = N -> pAdd (ms I) K = N" (proof (by lia :cert ((0 1)))))
@@ -61,26 +61,30 @@
 		(define all-names '(s8 t8 h8 m8 g8 h9 m9 g9 v8 v9 v10 v11 v12 v13 v14 v15 v16 v17 v18 v19 v20 v21 v22 v23 v24 v25 v26 v27 v28 v29 g2 i2))
 		# The lemmas of the loop NAME of K rounds, that TEXT says for K, the environment g and the index i: NAMEIn, NAMEOf and NAMEEach, by
 		# LAST for 0 rounds and MORE for `ms k` from `pNat k` and that all is well for k
-		(define (counted u name fixed text last more)
-			(let* ((all (foldr (λ (f s) (str " " f s)) "" fixed)) (all (λ (k) (str name "All" all " " k))) (n (λ (end) (name-of name end)))
-					(u (every u (n "") fixed '(g i) text))
-					(u (add-theorem u (n "In") `((,@fixed K G I class) (bound g1 i1 set)) (str (all "K") #" /\ (xSet G /\ xSet I) -> " (text "K" "G" "I"))
-						`(!! opsUse g1 ,(fst 'anr) (!! opsUse i1 ,(snd (snd (up 1)))
-							(mpbid (Lsyl ,(n "OneC") (iand ,(at 2 1) ,(at 2 2))) (Lsyl (!! eal i1) (Lsyl (!! eal g1) ,(fst (up 2)))))))))
+		(define (all-of-loop name fixed) (let ((all (foldr (λ (f s) (str " " f s)) "" fixed))) (λ (k) (str name "All" all " " k))))
+		# `NAMEAll` and NAMEIn alone, for a loop whose rounds have a loop that comes back to it
+		(define (opened u name fixed text)
+			(let ((n (λ (end) (name-of name end))))
+				(add-theorem (every u (n "") fixed '(g i) text) (n "In") `((,@fixed K G I class) (bound g1 i1 set)) (str ((all-of-loop name fixed) "K") #" /\ (xSet G /\ xSet I) -> " (text "K" "G" "I"))
+					`(!! opsUse g1 ,(fst 'anr) (!! opsUse i1 ,(snd (snd (up 1)))
+						(mpbid (Lsyl ,(n "OneC") (iand ,(at 2 1) ,(at 2 2))) (Lsyl (!! eal i1) (Lsyl (!! eal g1) ,(fst (up 2))))))))))
+		(define (rounds-of u name fixed text last more)
+			(let* ((all (all-of-loop name fixed)) (n (λ (end) (name-of name end)))
 					(u (add-theorem u (n "0") `((,@fixed class) (g i set) (bound ,@all-names set)) (text "mz" "g" "i") last))
 					(u (add-theorem u (n "S") `((,@fixed class) (k g i set) (bound ,@all-names set)) (str #"pNat k /\ " (all "k") " -> " (text "(ms k)" "g" "i")) `(exp ,more)))
 					(u (induct u (n "") `((,@fixed class)) fixed '(g i) all-names #f `(!! ,(n "0") ,@all-names) `(!! ,(n "S") ,@all-names))))
 				(add-theorem u (n "Each") `((,@fixed K class)) (str "pNat K -> " (all "K")) (with-dummies ,(names-of (+ 4 (length all-names))) `(,(n "Of"))))))
+		(define (counted u name fixed text last more) (rounds-of (opened u name fixed text) name fixed text last more))
 
 		# The premise: N digits, 1 or more, of which a round counts I up, with K rounds left. N is at the name N-AT, and MORE may be known
 		(define (is g n x) (str "skv_is " g " " (numeral n) " (pr (yb_bv u40) " x ")"))
-		(define (frame-of floor) (str #"((lz_hasRuntime P /\ (pNat W /\ ~ paLT W " floor #")) /\ ((pNat N /\ paLT N u8000000) /\ ~ N = mz))"))
+		(define (frame-of floor) (str #"((lz_hasRuntime P /\ (pNat W /\ ~ paLT W " floor #")) /\ ((pNat N /\ paLT N u80000000) /\ ~ N = mz))"))
 		(define frame (frame-of "u8"))
 		(define (runs block budget j w g) (str "skc_run P lz_halted (pMul u20 " budget ") " (numeral j) " " w " " g " lzb_" (number->string block)))
 		(define (loop-in frame block tail j n-at more)
 			(λ (k g i)
 				(let ((group (str "((pNat " i #" /\ pAdd " i " " k #" = N) /\ (" (is g 1 i) #" /\ " (is g n-at "N") "))")))
-					(str frame #" /\ " (if more (str "(" group #" /\ " (more g i) ")") group) " -> " (runs block (str "(pAdd " k " " tail ")") j "W" g)))))
+					(str frame #" /\ " (if more (str "(" group #" /\ " (more g i) ")") group) " -> " (runs block (if (string? tail) (str "(pAdd " k " " tail ")") (tail k)) j "W" g)))))
 		(define (loop-text block tail j n-at more) (loop-in frame block tail j n-at more))
 		# The proofs of its parts, for the premise at PATH and with MORE or not; ROUNDS proves the number of rounds a natural
 		(define (parts path more? rounds)
@@ -206,11 +210,11 @@
 		(theorem F lmcAddedFrom ((P W N M G class)) added-text (with-dummies ,(names-of (length all-names)) '(lmcAdded)))
 		(define (room n) (str "(pAdd (pMul (ms (ms " n ")) u8) u8)"))
 		(define (sum-given n) (str "(lz_hasRuntime P /\\ (pNat W /\\ ~ paLT W " (room n) "))"))
-		(define digits #"((pNat N /\ paLT N u8000000) /\ ~ N = mz)")
+		(define digits #"((pNat N /\ paLT N u80000000) /\ ~ N = mz)")
 		# The octets are a name y, since a rule for a new object wants a set without premises
 		(define octets "pMul (ms (ms N)) u8")
-		(theorem F lmcOctets1 ((N class)) (str #"pNat N /\ paLT N u8000000 -> pNat (" octets #") /\ paLT (" octets ") word_mod64") (proof (by lia :cert (#false ((0 8))))))
-		(theorem F lmcOctets ((N Y class)) (str #"(pNat N /\ paLT N u8000000) /\ Y = " octets #" -> pNat Y /\ paLT Y word_mod64")
+		(theorem F lmcOctets1 ((N class)) (str #"pNat N /\ paLT N u80000000 -> pNat (" octets #") /\ paLT (" octets ") word_mod64") (proof (by lia :cert (#false ((0 8))))))
+		(theorem F lmcOctets ((N Y class)) (str #"(pNat N /\ paLT N u80000000) /\ Y = " octets #" -> pNat Y /\ paLT Y word_mod64")
 			`(iand (mpbird (Lsyl bNatCong anr) (Lsyl ,(fst 'lmcOctets1) anl)) (mpbird (Lsyl word_ltCongL anr) (Lsyl ,(snd 'lmcOctets1) anl))))
 		(theorem F lmcRoom ((N Y W class)) (str #"((pNat N /\ pNat Y) /\ Y = " octets #") /\ (pNat W /\ ~ paLT W " (room "N") #") -> (pNat Y /\ pNat u8) /\ ~ paLT W (pAdd Y u8)") (proof (by lia :cert (#false ((0 1) (1 1))))))
 		(theorem F lmcEight () #"pNat u8 /\ ~ paLT u8 u8" `(iani ,(bkM-nat 8) (ordIrrefl ,(bkM-nat 8))))
@@ -234,13 +238,13 @@
 		(theorem F lmcSum1 ((P W N M G class)) (str ordered " -> " (runs 85 (tripled "N") 96 "W" "G")) (named 'lmcSumOrdered))
 
 		# For L digits, at least as many as either number has
-		(define given (str "(" (sum-given "L") #" /\ ((pNat L /\ paLT L u8000000) /\ (((pNat N /\ ~ N = mz) /\ (pNat M /\ ~ M = mz)) /\ (~ paLT L N /\ ~ paLT L M)))) /\ (" (is "G" 2 "N") #" /\ " (is "G" 5 "M") ")"))
+		(define given (str "(" (sum-given "L") #" /\ ((pNat L /\ paLT L u80000000) /\ (((pNat N /\ ~ N = mz) /\ (pNat M /\ ~ M = mz)) /\ (~ paLT L N /\ ~ paLT L M)))) /\ (" (is "G" 2 "N") #" /\ " (is "G" 5 "M") ")"))
 		(define (whole j) (str "(pMul " (numeral 96) " L) " (numeral j)))
 		(define (sum-runs j) (str "skc_run P lz_halted " (whole j) " W G lzb_85"))
 		(define (cost-text j) (str #"(pNat L /\ pNat N) /\ ~ paLT L N -> ~ paLT (pAdd " (whole j) ") (pAdd (pMul u20 " (tripled "N") ") " (numeral 96) ")"))
 		(theorem F lmcCostNow ((L N class)) (cost-text 104) (proof (by lia :cert ((0 96)))))
 		(theorem F lmcCostSwap ((L N class)) (cost-text 101) (proof (by lia :cert ((0 96)))))
-		(theorem F lmcLowAs ((L N class)) #"((pNat L /\ paLT L u8000000) /\ pNat N) /\ ~ paLT L N -> paLT N u8000000" (proof (by lia :cert ((1 1) (0 1)))))
+		(theorem F lmcLowAs ((L N class)) #"((pNat L /\ paLT L u80000000) /\ pNat N) /\ ~ paLT L N -> paLT N u80000000" (proof (by lia :cert ((1 1) (0 1)))))
 		(theorem F lmcRoomAs ((L N W class)) (str #"((pNat L /\ pNat N) /\ ~ paLT L N) /\ (pNat W /\ ~ paLT W " (room "L") ") -> ~ paLT W " (room "N")) (proof (by lia :cert ((0 8) (1 1)))))
 		(theorem F lmcAsym ((N M class)) #"(pNat N /\ pNat M) /\ paLT N M -> ~ paLT M N" (proof (by lia :cert ((0 1)))))
 		(define (of-sum . p) (apply at-root (cons 'anl p)))
@@ -271,7 +275,7 @@
 
 		# -- `strings` with the numbers of `+` and of `-`
 
-		(define (op-given op) (str "(" (sum-given "L") #" /\ ((pNat L /\ paLT L u8000000) /\ (((pNat N /\ ~ N = mz) /\ (pNat M /\ ~ M = mz)) /\ (~ paLT L N /\ ~ paLT L M)))) /\ (" (is "G" 1 (numeral op)) #" /\ (" (is "G" 3 "N") #" /\ " (is "G" 6 "M") "))"))
+		(define (op-given op) (str "(" (sum-given "L") #" /\ ((pNat L /\ paLT L u80000000) /\ (((pNat N /\ ~ N = mz) /\ (pNat M /\ ~ M = mz)) /\ (~ paLT L N /\ ~ paLT L M)))) /\ (" (is "G" 1 (numeral op)) #" /\ (" (is "G" 3 "N") #" /\ " (is "G" 6 "M") "))"))
 		(define (op-text op) (str (op-given op) " -> skc_run P lz_halted " (whole 116) " W G lzb_84"))
 		(define (known-test test op bit a b case) (list test (known-let (op bit (lit a) (lit b) (λ (_) `(La1i ,case))) (value #f '() bit))))
 		(define (from-strings op tests)
