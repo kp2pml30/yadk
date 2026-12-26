@@ -33,7 +33,7 @@
 
 		# -- Before a row: the octet C of the class D at K is read, and `at` is behind it. Only the end of the last line is behind the text
 		(def F lrt_rowAt ((P L M A Q I X K Y Z R G J S W O F E C V N B D class)) wff
-			(flat #"((lrt_firm P L M A Q I X N /\ ((pNat K /\ ~ paLT (ms Q) K) /\ lrn_ledger K R E C V)) /\
+			(flat #"((lrt_firm P L M A Q I X N /\ ((pNat K /\ ~ paLT Q K) /\ lrn_ledger K R E C V)) /\
 				((lrt_reads M A X (ms K) R G J S /\ (lrt_stepped M A Q Z R W /\ lrt_wordsAt M A Q Y Z C V)) /\ (lrt_makes M A Q O F E /\ lrn_ready (lrt_lined I) K M (lrc_nodes A Q) Y R G J S W O F E))) /\
 				((pr K B e. lrt_lined I /\ (paLT K Q \/ D = mz)) /\ ((pNat B /\ paLT B u100) /\ (pNat D /\ lrn_class B D)))"))
 
