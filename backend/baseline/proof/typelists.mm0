@@ -8,7 +8,7 @@ theorem blz_namedNext (N S X V W: class) (hW: $ xSet W $):
 theorem blz_kindAny: $ T. -> blz_kind sx_oAny blc_any_type $;
 --| The names from 2 on, as an object hands them over
 theorem blz_seqNames (N E: class):
-  $ (sx_isNat N /\ natv N = E) /\ (pNat E /\ ~ paLT (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) E) -> blt_names E (blr_namesFrom E u2) (s_lz_seq N (sx_B0 (sx_B1 sx_Z))) $;
+  $ (sx_isNat N /\ natv N = E) /\ (pNat E /\ ~ paLT (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) E) -> blz_names E (blr_namesFrom E u2) (s_lz_seq N (sx_B0 (sx_B1 sx_Z))) $;
 --| The items of rank 2 behind `rest` start no body
 theorem blz_opensNot (I R X: class) (hI: $ xSet I $) (hR: $ xSet R $) (hX: $ xSet X $)
   (h1: $ ~ I = blc_op_block $) (h2: $ ~ I = blc_any_block $) (h3: $ ~ I = blc_op_start $) (h4: $ paLT blc_op_rest I $): $ T. -> ~ blt_opens (pr (pr I R) X) $;

@@ -32,7 +32,7 @@
 		(define in (own 'In (spec 'anr 'anr)))
 		(define frame (free gn (named-by 'anr 'anr)))
 		(define one (const 1))
-		(define row-given (given #"((sx_isNat Wn /\ sx_isNat Qn) /\ (sx_isNat Gn /\ sx_isNat In))" "bls_isName (lz_free (natv Gn))"))
+		(define row-given (given #"((sx_isNat Wn /\ sx_isNat Qn) /\ (sx_isNat Gn /\ sx_isNat In))" "blz_isName (lz_free (natv Gn))"))
 		(define inside '(hDn xSetS xSetS))
 		(define rest (list (on 'anr 'anl) 'hTn "Is" 'hIs))
 		(define behind (tag inside (put-code inside (put-slot inside (put-slot inside rest frame in x new-object) new-object one x frame) qn x y) wn x y))
@@ -102,7 +102,7 @@
 		# below the elimination of the end q of the rest, and of the code's block e
 		(define (body p) `(Lsyl (Lsyl ,p anl) anl))
 		(define (program p g) (str "(blz_world U I T A O W Y C L " p #" /\ blz_has " p " " g ")"))
-		(define run-classes '(En Dn Nn Mn Wn Qn Gn In Sn Xa Xt Tn))
+		(define run-classes '(En H Dn Nn Mn Wn Qn Gn In Sn Xa Xt Tn))
 		(define run-sets '(hNn hMn hWn hQn hGn hIn hSn hTn))
 		(define own-sets '((hK "xSet K") (hJ "xSet J") (hQc "xSet Qc") (hBc "xSet Bc")))
 		(define F (add-theorem F 'blz_lambdaEach `((U I T A O W Y C L K S Lm Ln J Qc Bc P G ,@run-classes class) (bound q e set) ,@own-sets ,@(filter (λ (b) (memq (car b) run-sets)) row-sets))

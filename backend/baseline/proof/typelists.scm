@@ -124,7 +124,7 @@
 						(exp ,(member `(orrd (Lsyl (bi2i mMember) (sylc ax_8 (Lsyl (bi1i mSetEq) ,(tr (from 4 'anl 'anr) '(sylc xPairEq (opsSym anrl) (opsSym anrr)) '(opsSym (Lsyl (bi1i xOp) (Lsyl anrl anl))))) (Lsyl upLeft ,(from 3 'anl 'anr)))))))))))))))))))))))
 
 		# --All names in order, which an object hands to the block behind it
-		(define small (- (offset "blc_names") 2))
+		(define small (- (offset "blc_names") 5))
 		(define (seq-row k x) (str "((pNat " k #" /\ paLT " k #" E) /\ (sx_isNat " x #" /\ natv " x " = pAdd " k " u2))"))
 		(def F local blz_seqs ((E class) (dummy k x set)) class (str "relationClass k x " (seq-row "k" "x")))
 		(theorem F blz_seqsC ((E class) (k x l y set)) (str #"k = l /\ x = y -> (" (seq-row "k" "x") " <-> " (seq-row "l" "y") ")") (proof (by congr)))
@@ -160,9 +160,10 @@
 							,(j 1))))))))))))
 		(theorem F blz_seqAll ((E class)) "pNat E -> blz_seqGood E E"
 			(named '(Lmpd Lid (!! interpIndD k1 k2 blz_seqGoodC blz_seqGoodC blz_seqGoodC blz_seqGoodC blz_seqNone blz_seqMore))))
-		(theorem F blz_seqLow ((J E class)) (str #"(pNat J /\ pNat E) /\ (paLT J E /\ ~ paLT " (number-text small) #" E) -> paLT (pAdd J u2) blc_names") (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F blz_seqLow ((J E class)) (str #"(pNat J /\ pNat E) /\ (paLT J E /\ ~ paLT " (number-text small) #" E) -> paLT (pAdd J u2) " (number-text (+ small 2))) (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F blz_seqNotZero ((J class)) "pNat J -> ~ pAdd J u2 = mz" (proof (by lia)))
 		(define F (add-public F 'blz_seqNames '((N E class))
-			(str #"(sx_isNat N /\ natv N = E) /\ (pNat E /\ ~ paLT " (number-text small) " E) -> blt_names E (blr_namesFrom E u2) (s_lz_seq N " (digits 2) ")")
+			(str #"(sx_isNat N /\ natv N = E) /\ (pNat E /\ ~ paLT " (number-text small) " E) -> blz_names E (blr_namesFrom E u2) (s_lz_seq N " (digits 2) ")")
 			(let* ((e (λ (d) (from d 'anr 'anl)))
 					(good (λ (d) `(Lsyl (!! blz_seqGoodAt n i j) (iand (Lsyl blz_seqAll ,(e d)) (iand (iand (iand ,(from d 'anl 'anl) (La1i ,(is-nat 2))) (iand (La1i pZeroNat) (Dadd01 ,(e d))))
 						(iand ,(from d 'anl 'anr) ,(tr `(La1i ,(value 2)) (sym `(Dadd01 (La1i ,(bkM-nat 2)))))))))))
@@ -172,7 +173,7 @@
 				(named `(iand ,(fst (good 0)) (!! iald b (!! iald x (!! ialda c (iand
 					(mpbird (Lsyl blr_namesFromIs (iand ,N ,N)) (iand ,(fst row) ,(snd (snd row))))
 					(iand ,(fst (snd row)) (mpbird (Lsyl blz_nameC ,(snd (snd row))) (iand (sylc pAddNat ,nat (La1i ,(bkM-nat 2)))
-						(Lsyl blz_seqLow (iand (iand ,nat ,(e 1)) (iand ,(snd (fst row)) ,(from 1 'anr 'anr))))))))))))))))
+						(iand (Lsyl blz_seqNotZero ,nat) (Lsyl blz_seqLow (iand (iand ,nat ,(e 1)) (iand ,(snd (fst row)) ,(from 1 'anr 'anr)))))))))))))))))
 
 		# --An item that starts no body, in place of the items that its row pushes
 		(define opens (λ (i) (str "(" i #" = blc_op_block \/ (" i #" = blc_any_block \/ (" i #" = blc_op_start \/ (~ paLT " i #" blc_op_program /\ ~ paLT blc_op_rest " i "))))")))

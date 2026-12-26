@@ -42,8 +42,8 @@
 					(exp (Lmpd ,lists (eord
 						(exp (mpbird (Lsyl blr_ownWordsC (iand (iand ,same ,same) ,(on 'anr 'anl))) (La1i (ax_mp tru (!! blr_ownNone j w)))))
 						(!! opsElim i (!! opsElim k (exp (Lsyl (!! blr_ownAnywhere j w) (iand ,(on 'anl 'anr) ,(on 'anr 'anr 'anl)))))))))
-					(!! opsElim i (!! opsElim k (exp
-						(mpbid (Lsyl blr_ownWordsC (iand (iand (sylc abp_loadUniq ,(on 'anr 'anl 'anl) ,(fst loaded)) (sylc abp_loadUniq ,(on 'anr 'anl 'anr) ,(snd loaded))) (iand ,same ,same))) ,(on 'anr 'anr)))))))))))))
+					(!! opsElim i (exp
+						(mpbid (Lsyl blr_ownWordsC (iand (iand (sylc abp_loadUniq ,(on 'anr 'anl 'anl) ,(fst loaded)) (sylc abp_loadUniq ,(on 'anr 'anl 'anr) ,(snd loaded))) (iand ,same ,same))) ,(on 'anr 'anr))))))))))))
 
 		# --They stay
 		(theorem F pub blr_ownStays ((A B C O S M N Q L W E X class))

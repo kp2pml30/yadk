@@ -7,10 +7,10 @@ theorem blz_frameDoes (U I T A O W Y C L K Bc Rr En H D Dn Nn Mn Qn Ln Sn Xa Xt 
   (hK: $ xSet K $) (hBc: $ xSet Bc $) (hH: $ xSet H $) (hD: $ xSet D $) (hDn: $ xSet Dn $) (hNn: $ xSet Nn $) (hMn: $ xSet Mn $) (hQn: $ xSet Qn $) (hLn: $ xSet Ln $)
   (hSn: $ xSet Sn $) (hXa: $ xSet Xa $) (hXt: $ xSet Xt $) (hYn: $ xSet Yn $) (hIs: $ xSet Is $) (hRe: $ xSet Re $):
   $ ((((sx_isNat Nn /\ sx_isNat Mn) /\ (sx_isNat Qn /\ sx_isList sxt_Nat Ln)) /\
-      (bls_isName (lz_free (natv Nn)) /\ (bls_isName (ms (lz_free (natv Nn))) /\
+      (blz_isName (lz_free (natv Nn)) /\ (blz_isName (ms (lz_free (natv Nn))) /\
         (blz_fillTurns Rr /\ (blz_slots (natv (list_len Ln)) Yn Ln /\ paLT (natv (list_len Ln)) u8000000))))) /\
-      (blt_names (ms (natv Nn)) Xa (s_lz_seq (nat_inc Nn) (sx_B0 (sx_B1 sx_Z))) /\ (blz_kinds (sx_Cons sx_oAny (sx_Cons sx_oAny Sn)) (ms (ms (natv Nn))) Xt /\
-        pr (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt) Dn e. En)) /\
+      (blz_names (ms (natv Nn)) Xa (s_lz_seq (nat_inc Nn) (sx_B0 (sx_B1 sx_Z))) /\ (blz_kinds (sx_Cons sx_oAny (sx_Cons sx_oAny Sn)) (ms (ms (natv Nn))) Xt /\
+        pr (pr H (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt)) Dn e. En)) /\
       (sx_isList sxt_OTy Sn /\ (lz_noBits W /\ blz_frameAt C W Bc (natv Qn)))) /\
     blz_does Rr En U I T A O W Y C L H Dn (ms (natv Nn)) (yb_set (yod_ty Sn) (natv Nn) yo_any) Is K Re ->
     blz_does Rr En U I T A O W Y C L H D (natv Nn) (yod_ty Sn)

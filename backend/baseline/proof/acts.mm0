@@ -4,7 +4,7 @@ import "outs.mm0";
 theorem blz_isFalseDoes (Rr En U I T A O W Y C L H S K Re D Nn Gn Is: class)
   (hK: $ xSet K $) (hD: $ xSet D $) (hNn: $ xSet Nn $) (hGn: $ xSet Gn $) (hIs: $ xSet Is $):
   $ (((sx_isNat Nn /\ sx_isNat Gn) /\
-      (bls_isName (lz_free (natv Nn)) /\ (bls_isName (ms (lz_free (natv Nn))) /\ (bls_isName (ms (ms (lz_free (natv Nn)))) /\ bls_isName (lz_free (natv Gn)))))) /\ lz_oneName Y) /\
+      (blz_isName (lz_free (natv Nn)) /\ (blz_isName (ms (lz_free (natv Nn))) /\ (blz_isName (ms (ms (lz_free (natv Nn)))) /\ blz_isName (lz_free (natv Gn)))))) /\ lz_oneName Y) /\
     blz_does Rr En U I T A O W Y C L H D (ms (natv Nn)) (yb_set S (natv Nn) (yb_bv u1)) Is K Re ->
     blz_does Rr En U I T A O W Y C L H D (natv Nn) S
       (pr (blt_with (blt_put blc_any_const u40 (ms (lz_free (natv Nn))) mz mz mz mz) mz mz)
@@ -15,7 +15,7 @@ theorem blz_isFalseDoes (Rr En U I T A O W Y C L H S K Re D Nn Gn Is: class)
 --| `row-constant`: the slot `Vn` of `rt` has the constant `Xv`
 theorem blz_constantDoes (Rr En U I T A O W Y C L H S K Re D Nn Vn Is Xv: class)
   (hK: $ xSet K $) (hD: $ xSet D $) (hNn: $ xSet Nn $) (hVn: $ xSet Vn $) (hIs: $ xSet Is $) (hXv: $ xSet Xv $):
-  $ (((sx_isNat Nn /\ sx_isNat Vn) /\ (bls_isName (lz_free (natv Nn)) /\ bls_isName (ms (lz_free (natv Nn))))) /\ (yb_bits u40 (natv Vn) /\ pr (natv Vn) Xv e. L)) /\
+  $ (((sx_isNat Nn /\ sx_isNat Vn) /\ (blz_isName (lz_free (natv Nn)) /\ blz_isName (ms (lz_free (natv Nn))))) /\ (yb_bits u40 (natv Vn) /\ pr (natv Vn) Xv e. L)) /\
     blz_does Rr En U I T A O W Y C L H D (ms (natv Nn)) (yb_set S (natv Nn) yo_any) Is K Re ->
     blz_does Rr En U I T A O W Y C L H D (natv Nn) S
       (pr (blt_with (blt_put blc_any_const u40 (ms (lz_free (natv Nn))) mz mz mz (natv Vn)) mz mz)
@@ -25,7 +25,7 @@ theorem blz_constantDoes (Rr En U I T A O W Y C L H S K Re D Nn Vn Is Xv: class)
 theorem blz_variableDoes (Rr En U I T A O W Y C L H S K Re D Nn Gn In Vn Is Xw: class)
   (hK: $ xSet K $) (hD: $ xSet D $) (hNn: $ xSet Nn $) (hGn: $ xSet Gn $) (hIn: $ xSet In $) (hVn: $ xSet Vn $) (hIs: $ xSet Is $) (hXw: $ xSet Xw $):
   $ (((sx_isNat Nn /\ (sx_isNat Gn /\ (sx_isNat In /\ sx_isNat Vn))) /\
-      (bls_isName (lz_free (natv Nn)) /\ (bls_isName (ms (lz_free (natv Nn))) /\ (bls_isName (lz_free (natv Gn)) /\
+      (blz_isName (lz_free (natv Nn)) /\ (blz_isName (ms (lz_free (natv Nn))) /\ (blz_isName (lz_free (natv Gn)) /\
         (blz_outTurns Rr /\ paLT (natv Vn) u10000000000))))) /\ yb_bits u40 (ms (natv Vn))) /\
     blz_does Rr En U I T A O W Y C L H D (ms (natv Nn)) (yb_set S (natv Nn) yo_any) Is K Re ->
     blz_does Rr En U I T A O W Y C L H D (natv Nn) S
