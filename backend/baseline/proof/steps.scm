@@ -165,6 +165,23 @@
 			#"yb_at G A (yb_bv K) X -> yb_bits u40 X -> obl_does P L (yb_zext u40 A) G M (yb_bv u40) X"
 			`(exp (sylc ,(of-names (list (list 'k (num 64)) '(a hA) '(w hK) '(x hX))
 				'(imp (yb_at G a (yb_bv w) x) (imp (and (not (paLT k w)) (yb_bits k x)) (obl_does P L (yb_zext k a) G M (yb_bv k) x))) 'blm_doesZext1) anl (iand (La1i hB) anr))))
+		# sums and differences modulo 2^64
+		(define wrap-names '((a hA) (b hB) (x hX) (y hY) (z hZ)))
+		(define (wrap-shape op rem bits)
+			(define (text a b x y z w) (string-append "yb_at G " a " (yb_bv " w ") " x #" /\ yb_at G " b " (yb_bv " w ") " y " -> " (rem x y z w) #" /\ " (bits x z w) " -> obl_does P L (" op " " a " " b ") G M (yb_bv " w ") " z))
+			text)
+		(define add-wrap (wrap-shape "yb_add" (λ (x y z w) (string-append "paRem (pAdd " x " " y ") (pow2 " w ") " z)) (λ (x z w) (string-append "yb_bits " w " " z))))
+		(define sub-wrap (wrap-shape "yb_sub" (λ (x y z w) (string-append "paRem (pAdd " z " " y ") (pow2 " w ") " x)) (λ (x z w) (string-append "(yb_bits " w " " x #" /\ yb_bits " w " " z ")"))))
+		(theorem F blm_doesAddWrap1 ((P L G M class) (a b w x y z set)) (add-wrap "a" "b" "x" "y" "z" "w")
+			(does 'obl_funAdd (int-op 'anrr '(orld (Lsyl abp_int2Add (iand anl anrl)))) `(Lsyl ,bits-nat anrr)))
+		(theorem F pub blm_doesAddWrap ((P L G M A B X Y Z class) (hA "xSet A") (hB "xSet B") (hX "xSet X") (hY "xSet Y") (hZ "xSet Z")) (add-wrap "A" "B" "X" "Y" "Z" "u40")
+			(of-names (cons w64 wrap-names) '(imp (and (yb_at G a (yb_bv w) x) (yb_at G b (yb_bv w) y)) (imp (and (paRem (pAdd x y) (pow2 w) z) (yb_bits w z))
+				(obl_does P L (yb_add a b) G M (yb_bv w) z))) 'blm_doesAddWrap1))
+		(theorem F blm_doesSubWrap1 ((P L G M class) (a b w x y z set)) (sub-wrap "a" "b" "x" "y" "z" "w")
+			(does 'obl_funSub (int-op '(Lsyl anr anrr) '(orld (Lsyl abp_int2Sub (iand anl anrl)))) `(Lsyl ,bits-nat (Lsyl anr anrr))))
+		(theorem F pub blm_doesSubWrap ((P L G M A B X Y Z class) (hA "xSet A") (hB "xSet B") (hX "xSet X") (hY "xSet Y") (hZ "xSet Z")) (sub-wrap "A" "B" "X" "Y" "Z" "u40")
+			(of-names (cons w64 wrap-names) '(imp (and (yb_at G a (yb_bv w) x) (yb_at G b (yb_bv w) y)) (imp (and (paRem (pAdd z y) (pow2 w) x) (and (yb_bits w x) (yb_bits w z)))
+				(obl_does P L (yb_sub a b) G M (yb_bv w) z))) 'blm_doesSubWrap1))
 		# the word of a block, by way of its code value
 		(theorem F pub blm_doesWord ((P L G M A B S K class) (hA "xSet A") (hB "xSet B") (hS "xSet S") (hK "xSet K"))
 			#"(yb_layout P L /\ pr B (pr S K) e. P) /\ yb_at G A (yb_code S) (blm_word L B) -> obl_does P L (code_ptr_word A) G M (yb_bv u40) (blm_word L B)"

@@ -33,11 +33,12 @@
 			`(!! iald g ,(run-to 1 '() '() '() 'anl (all-of '(g) '(Lsyl lz_stopsAt anr)))))
 		(theorem F pub lz_toStop ((U I T P Y C L H M G S class)) (str (runs "S") " -> " goes "(yb_jump u1 (sxd_from1 mz)) S") (named 'lzToStop))
 
-		# where X, of the type TYPE at N, makes COND hold, a jump to the block TO
-		(define (statement cond type x to)
-			(str "(" (runs at-end) ") /\\ (((lz_world U Y C L H M Z /\\ lz_cont Y C H K E) /\\ (" cond ")) /\\ "
+		# where X, of the type TYPE at N, makes COND hold and GIVEN is so, a jump to the block TO
+		(define (statement-in given cond type x to)
+			(str "(" given ") /\\ (((lz_world U Y C L H M Z /\\ lz_cont Y C H K E) /\\ (" cond ")) /\\ "
 				"((skv_is G N (pr (yb_bv " type ") " x ") /\\ skv_is G A (pr yo_any K)) /\\ skv_is G B (pr yo_any Z))) -> "
 				goes "(yb_jump " to " (sxd_from1 (sxd_cons N (sxd_cons A (sxd_cons B mz))))) " at-end))
+		(define (statement cond type x to) (statement-in (runs at-end) cond type x to))
 		# their parts at depth D
 		(define (runtime d) (fst (up d)))
 		(define (state d) (pth (up d) 'anr 'anl 'anl))
@@ -70,35 +71,42 @@
 
 		# -- `answer`
 
-		(define (tiny v w) (str "V = " v " -> lz_small Y V " w))
-		(define (tiny-proof n side) (named `(Lsyl (!! lzSmallRow q1 q2) (iand (La1i ,(bkM-lt n (expt 2 31))) (orld (orrd (,side (iand Lid ,refl))))))))
-		(theorem F lzSmallTrue ((Y V class)) (tiny "lp_true" "(Tb1 (Tb0 (Tb1 u2)))") (tiny-proof 21 'orrd))
-		(theorem F lzSmallFalse ((Y V class)) (tiny "lm_false" "(Tb1 (Tb0 (Tb1 u1)))") (tiny-proof 13 'orld))
+		(theorem F lzInPart ((Y C H X K V class) (bound a set)) #"lz_repIn Y C H X K V -> E. a (lz_slot H X K a /\ lz_rep Y C H a V)" 'Lid)
+		(theorem F lzConstantC ((L N V X class)) #"V = X -> (pr N V e. L <-> pr N X e. L)" (proof (by congr)))
+		(define truths "lz_hasRuntime P /\\ lz_truthsOf L")
 		(define to-answer "(Tb1 (Tb1 (Tb1 u2)))")
 		(define k23 (body-of 23))
-		(define (answer rule bit k n small)
-			(let* ((vals (list (cons BIT `(La1i ,(num bit))) (known 'hK) (known 'hZ))) (env (enter vals)))
+		# the arm K for the bit, whose constant is in the slot N of `rt`, by PART of lz_truthsOf
+		(define (answer rule bit k n part)
+			(let* ((vals (list (cons BIT `(La1i ,(num bit))) (known 'hK) (known 'hZ))) (env (put-word 4 `(La1i ,(bkM-nat n)) (enter vals)))
+					(world (λ (d) (fst (state d)))) (there `(mpbird (Lsyl lzConstantC ,(condition 1)) ,(part (snd (runtime 1))))))
 				`(!! iald g (skr_sets ,(run-to 23 '(hN hA hB) (names 1) vals (fst (runtime 1))
-					`(,rule ,(num 1) ,(set-of-body (caddr k23)) ,(set-of-body (cadddr k23)) ,(look env 1)
+					`(,rule ,(num 1) ,(set-of-body (caddr k23)) ,(set-of-body (cadddr k23)) ,(look (enter vals) 1)
 						,(run-let k BV64 (const-op 'anr n)
-							(to-small 4 (put-word 4 `(La1i ,(bkM-nat n)) env) 1
-								`(iand (Lsyl ,small ,(condition 1)) (La1i (iani ,(bkM-nat n) ,(bkM-lt n (expt 2 64)))))))))))))
-		(theorem F lzAnswerYes ((U I T P Y C L H M G N A B K Z V E class) (bound g set) (hN #"xSet N") (hA #"xSet A") (hB #"xSet B")
+							(uses '(a) `(Lsyl (!! lzInPart a) (Lsyl (lzConstantAt ,(num n) hV) (iand ,(world 1) ,there)))
+								(run-let (cadddr k) ANY
+									`(Lsyl (lz_opSlot ,(num 3) ,(num 4) ,(num n)) (iand (iand ,(at 2 1) (Lsyl anl (Lsyl lzWorldE ,(world 2))))
+										(iand (iand ,(look env 3) ,(look env 4)) ,(fst 'anr))))
+									(let ((env (cons `(5 (La1i ,(pS ANY V)) #t) env)))
+										(all-of '(g) `(Lsyl (lz_toReturn ,(num 5) ,(num 2) ,(num 3) ,V hK hZ hV hE)
+											(iand ,(fst (runtime 2)) (iand (iand ,(world 2) (iand ,(snd 'anr) ,(snd (state 2))))
+												(iand (iand ,(look env 5) ,(look env 2)) ,(look env 3))))))))))))))))
+		(theorem F lzAnswerYes ((U I T P Y C L H M G N A B K Z V E class) (bound g a set) (hN #"xSet N") (hA #"xSet A") (hB #"xSet B")
 				(hK #"xSet K") (hZ #"xSet Z") (hV #"xSet V") (hE #"xSet E"))
-			(statement "V = lp_true" "u1" "u1" to-answer) (answer 'skr_branch1 1 (caddr k23) 21 'lzSmallTrue))
-		(theorem F lzAnswerNo ((U I T P Y C L H M G N A B K Z V E class) (bound g set) (hN #"xSet N") (hA #"xSet A") (hB #"xSet B")
+			(statement-in truths "V = lp_true" "u1" "u1" to-answer) (answer 'skr_branch1 1 (caddr k23) 8 fst))
+		(theorem F lzAnswerNo ((U I T P Y C L H M G N A B K Z V E class) (bound g a set) (hN #"xSet N") (hA #"xSet A") (hB #"xSet B")
 				(hK #"xSet K") (hZ #"xSet Z") (hV #"xSet V") (hE #"xSet E"))
-			(statement "V = lm_false" "u1" "mz" to-answer) (answer 'skr_branch0 0 (cadddr k23) 13 'lzSmallFalse))
+			(statement-in truths "V = lm_false" "u1" "mz" to-answer) (answer 'skr_branch0 0 (cadddr k23) 9 snd))
 		(theorem F pub lz_saysBit ((V B class) (A wff)) #"lp_says V A /\ (A /\ B = u1 \/ ~ A /\ B = mz) -> B = u1 /\ V = lp_true \/ B = mz /\ V = lm_false"
 			(split 'anr
 				(split '(Lsyl anl anl) `(orld (iand ,(snd 'anlr) ,(fst 'anr))) `(sylc absurd ,(snd 'anr) ,(fst 'anlr)))
 				(split '(Lsyl anl anl) `(sylc absurd ,(fst 'anlr) ,(snd 'anr)) `(orrd (iand ,(snd 'anlr) ,(fst 'anr))))))
 		(define (by-bit rule)
-			`(Lsyl (!! ,rule q1 hN hA hB hK hZ hV hE) (iand ,(runtime 1) (iand (iand ,(state 1) ,(snd 'anr))
+			`(Lsyl (!! ,rule q1 q2 hN hA hB hK hZ hV hE) (iand ,(runtime 1) (iand (iand ,(state 1) ,(snd 'anr))
 				(iand (iand (mpbid (Lsyl sklIsC ,(fst 'anr)) ,(car (names 1))) ,(cadr (names 1))) ,(caddr (names 1)))))))
 		(theorem F pub lz_toAnswer ((U I T P Y C L H M G N A B X K Z V E class) (hN #"xSet N") (hA #"xSet A") (hB #"xSet B")
 				(hK #"xSet K") (hZ #"xSet Z") (hV #"xSet V") (hE #"xSet E"))
-			(statement "X = u1 /\\ V = lp_true \\/ X = mz /\\ V = lm_false" "u1" "X" to-answer)
+			(statement-in truths "X = u1 /\\ V = lp_true \\/ X = mz /\\ V = lm_false" "u1" "X" to-answer)
 			(named (split (condition 0) (by-bit 'lzAnswerYes) (by-bit 'lzAnswerNo))))
 
 		# -- `result`

@@ -1,0 +1,17 @@
+import "labels.mm0";
+--| `W` is the ELF `V` but for the 4 octets at `P`, which are the number `X`
+def blt_patch (V W P X: class) (.j .b: set): wff =
+  $ A. j A. b ((pNat j /\ (paLT j P \/ ~ paLT j (pAdd P u4))) -> (abs_ob V j b <-> abs_ob W j b)) /\ blt_four W P X $;
+theorem blt_patched (V P X Y: class) {w: set}: $ (blt_four V P Y /\ pNat P) /\ (pNat X /\ paLT X u100000000) -> E. w blt_patch V w P X $;
+--| All places of `K` are before `I`
+def blt_early (K I: class) (.p .u: set): wff = $ A. p A. u (pr p u e. K -> pNat p /\ ~ paLT I (pAdd p u4)) $;
+--| The words of all blocks but `B` stay
+def blt_others (M N A Nb B: class) (.l .e: set): wff = $ A. l A. e (((pNat l /\ paLT l Nb) /\ ~ l = B) ->
+  mem_raw_loadRel M (pAdd (pAdd A blc_size_arena) (pMul u8 l)) u8 e -> mem_raw_loadRel N (pAdd (pAdd A blc_size_arena) (pMul u8 l)) u8 e) $;
+--| Block `B` gets the place `p` in front of `q`, the last one before
+theorem blt_tablePut (M N A Nb V W K Ls Z B: class) (p q f: set) (hB: $ xSet B $):
+  $ ((((blt_patch V W p (pAdd f (pMul u2 q)) /\ (blt_early K p /\ pNat p)) /\ ((pNat q /\ ~ p = mz) /\ (f = mz \/ f = u1))) /\ blt_others M N A Nb B) /\
+    (mem_raw_loadRel M (pAdd (pAdd A blc_size_arena) (pMul u8 B)) u8 (pMul u2 q) /\ mem_raw_loadRel N (pAdd (pAdd A blc_size_arena) (pMul u8 B)) u8 (pMul u2 p))) ->
+  blt_table M A Nb V Ls Z K -> blt_table N A Nb W Ls Z (yb_set K p (pr B f)) $;
+theorem blt_owedPut (V W Vf Ls Z K I P X B F: class) (hB: $ xSet B $) (hF: $ xSet F $):
+  $ ((blt_owed V Vf Ls Z K I /\ blt_patch V W P X) /\ ((pNat I /\ pNat P) /\ ~ paLT P I)) /\ blt_means Vf Ls Z P B F -> blt_owed W Vf Ls Z (yb_set K P (pr B F)) (pAdd P u4) $;

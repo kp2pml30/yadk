@@ -14,7 +14,8 @@
 #   aparts                 (A FROM TO B FROM' TO' PROOF): `blm_apart` of those octets
 #   facts                  ((OP X ..) V PROOF), what the op gives: (add X Y) with `cgr_sum`, (sub X Y) as `obl_doesSub` has it, (shl K X) and
 #                          (shr K X) with `cgr_shl` and `cgr_shr`, (trunc K X) with `pNat V /\ paRem X 2^K V`; for (eq X Y) and (ltu X Y) V
-#                          is yes or no. What is known without them: closed numbers and sums of a base and an offset
+#                          is yes or no. What is known without them: closed numbers and sums of a base and an offset. An add or sub modulo 2^64 is
+#                          (KEY V PROOF wrap), PROOF for `blm_doesAddWrap` or `blm_doesSubWrap`
 #   bound                  the bound variables of BINDERS
 #   keep                   (B C) of the words that END asks for
 #   through                the blocks, by name, that the way goes on in, behind a jump or the return to a known word
@@ -233,6 +234,7 @@
 			(define (op-of f env)
 				(define (val a) (let ((e (assv a env))) (if e (caddr e) (error "walk: no such name" a))))
 				(define (arg i) (list-ref f i))
+				(define (wraps? op) (let ((g (assoc (list op (val (arg 2)) (val (arg 3))) (maybe 'facts)))) (and g (= (length g) 4))))
 				(define (two lemma r a b) (λ (at load) (mps (list lemma (num a) (num b) (set (val a)) (set (val b)) (set (car r))) `(iand ,(at a) ,(at b)) (lift (cdr r)))))
 				(define (test op)
 					(let* ((a (arg 1)) (b (arg 2)) (r (compared op (val a) (val b))) (n (if (car r) 1 0)))
@@ -243,12 +245,12 @@
 					((bConst) (list '() (pS Z Z (num (arg 1)) (num (arg 2))) (arg 1) (arg 2)
 						(λ (at load) `(La1i (ax_mp ,(bits-of (arg 1) (arg 2)) (obl_doesConst ,(num (arg 1)) ,(num (arg 2)))))) '()))
 					((bAdd) (let ((r (sum (val (arg 2)) (val (arg 3)))))
-						(list (cddr f) (pS (num 1) Z (num (arg 2)) (num (arg 3))) 64 (car r) (two 'obl_doesAdd r (arg 2) (arg 3)) '())))
+						(list (cddr f) (pS (num 1) Z (num (arg 2)) (num (arg 3))) 64 (car r) (two (if (wraps? 'add) 'blm_doesAddWrap 'obl_doesAdd) r (arg 2) (arg 3)) '())))
 					((bSub) (let* ((x (val (arg 2))) (y (val (arg 3))) (given (assoc (list 'sub x y) (maybe 'facts)))
 							(r (cond (given (cons (cadr given) (caddr given)))
 								((and (number? x) (number? y) (>= x y)) (cons (- x y) `(La1i (iani ,(bkM-add (- x y) y) (iani ,(bits-of 64 x) ,(bits-of 64 (- x y)))))))
 								(else (fact (list 'sub x y) 0)))))
-						(list (cddr f) (pS (num 1) (num 1) (num (arg 2)) (num (arg 3))) 64 (car r) (two 'obl_doesSub r (arg 2) (arg 3)) '())))
+						(list (cddr f) (pS (num 1) (num 1) (num (arg 2)) (num (arg 3))) 64 (car r) (two (if (wraps? 'sub) 'blm_doesSubWrap 'obl_doesSub) r (arg 2) (arg 3)) '())))
 					((bShl) (let* ((k (arg 2)) (a (arg 3)) (r (shifted 'shl k (val a))))
 						(list (list a) (pS (num 1) (num 6) (num k) (num a)) 64 (car r)
 							(λ (at load) (mps (list 'cgr_doesShl (num a) (num k) (set (val a)) (set (car r)) (bkM-nat (expt 2 k)) (pow k)) (at a) (lift (cdr r)))) '())))

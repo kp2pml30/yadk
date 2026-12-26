@@ -138,8 +138,8 @@ limits() {
 	most=$((250000 - $(od -An -v -tu8 -j8 -N8 "$dir/runtime") - 2))
 	lambdas "$most" >"$w/texts/blocks.yes"
 	lambdas $((most + 1)) >"$w/texts/blocks.no"
-	# 2 for each number; 8 constants, 5 ops of the program with 3 words in lists, 2 at the end
-	most=$(((2000000 - runtime / 8 - 18) / 2))
+	# 2 for each number; 10 constants, 5 ops of the program with 3 words in lists, 2 at the end
+	most=$(((2000000 - runtime / 8 - 20) / 2))
 	ones "$most" >"$w/texts/instructions.yes"
 	ones $((most + 1)) >"$w/texts/instructions.no"
 	for f in "$w"/texts/*.yes; do

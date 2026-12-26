@@ -36,11 +36,50 @@
 		(def F blo_after ((O I S class) (dummy j set)) wff #"A. j ((pNat j /\ paLT j I) -> blm_free (pAdd O j) S)")
 		(theorem F blo_keep1 ((V M N O I H S class) (bound j b set))
 			#"(blo_has V M O I H /\ blm_same S M N) /\ (pNat O /\ blo_after O I S) -> blo_has V N O I H"
-			(named `(!! iald j (!! iald b (exp (exp
-				(Lmpd (Lmpd anr (Lmpd anlr (Lsyl (!! eal b) (Lsyl (!! eal j) ,(on 'anl 'anl 'anl 'anl)))))
-					(Lsyl (blo_kept blm_addSet xSetS) (iand ,(on 'anl 'anl 'anl 'anr) (iand (sylc pAddNat ,(on 'anl 'anl 'anr 'anl) ,(on 'anl 'anr 'anl 'anl))
-						(Lmpd ,(on 'anl 'anr 'anl) (Lsyl (!! eal j) ,(on 'anl 'anl 'anr 'anr)))))))))))))
+			(named `(iand
+				(!! iald j (!! iald b (exp (exp
+					(Lmpd (Lmpd anr (Lmpd anlr (Lsyl (!! eal b) (Lsyl (!! eal j) ,(on 'anl 'anl 'anl 'anl 'anl)))))
+						(Lsyl (blo_kept blm_addSet xSetS) (iand ,(on 'anl 'anl 'anl 'anr) (iand (sylc pAddNat ,(on 'anl 'anl 'anr 'anl) ,(on 'anl 'anr 'anl 'anl))
+							(Lmpd ,(on 'anl 'anr 'anl) (Lsyl (!! eal j) ,(on 'anl 'anl 'anr 'anr)))))))))))
+				,(let ((old '(Lmpd anr (Lsyl (!! eal j) (Lsyl anr (Lsyl anl anll))))))
+					`(!! iald j (exp (iand ,(fst old) (Lmpd ,(snd old)
+						(Lsyl (blo_kept blm_addSet (xSetN pZeroNat)) (iand ,(on 'anl 'anl 'anr) (iand (sylc pAddNat ,(on 'anl 'anr 'anl) anrl)
+							(Lmpd (iand anrl ,(fst old)) (Lsyl (!! eal j) ,(on 'anl 'anr 'anr))))))))))))))
 		(theorem F pub blo_keep ((V M N O I H S class)) #"(blo_has V M O I H /\ blm_same S M N) /\ (pNat O /\ blo_after O I S) -> blo_has V N O I H" (named '(!! blo_keep1 j b)))
+
+		# --The hole at E is filled, where no other one is: J is outside of it or in it
+		(define outside #"(paLT J E \/ ~ paLT J (pAdd E u4))")
+		(define hole-at #"(~ paLT J E /\ paLT J (pAdd E u4))")
+		(define three #"((pNat E /\ pNat J) /\ pNat H)")
+		(def F blo_alone ((H E class) (dummy h set)) wff #"A. h (h ec. H -> (pNat h /\ (~ paLT E (pAdd h u4) \/ ~ paLT h (pAdd E u4))))")
+		(theorem F blo_holeUnder ((E J H class)) (str three #" /\ (~ paLT E (pAdd H u4) /\ paLT J (pAdd H u4)) -> paLT J E") (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F blo_holeOver ((E J H class)) (str three #" /\ (~ paLT H (pAdd E u4) /\ ~ paLT J H) -> ~ paLT J (pAdd E u4)") (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F blo_aloneOut ((H E J class) (bound h set)) (str #"(blo_alone H E /\ (pNat E /\ pNat J)) /\ blo_hole H J -> " outside)
+			(let* ((there `(Lmpd ,(on 'anl 'anl) (Lsyl (!! eal h) ,(on 'anr 'anl 'anl)))) (nats `(iand ,(on 'anr 'anl 'anr) ,(fst there))))
+				(named `(Lmpd anr (Lcom12 (!! eex h (exp (Lmpd ,(snd there) (eord
+					(exp (orld (Lsyl blo_holeUnder (iand (Lsyl ,nats anl) (iand anr ,(on 'anl 'anl 'anr 'anr))))))
+					(exp (orrd (Lsyl blo_holeOver (iand (Lsyl ,nats anl) (iand anr ,(on 'anl 'anl 'anr 'anl)))))))))))))))
+		(theorem F blo_notIn ((J E class)) (str "~ " hole-at " -> " outside) (named '(casesd (exp (orld anr)) (exp (orrd (mtd anl (exp (iand anlr anr))))))))
+		(define apart3 #"((pNat O /\ pNat E) /\ pNat J)")
+		(theorem F blo_storeOver ((O E J class)) (str apart3 #" /\ paLT J E -> ~ paLT (pAdd O E) (pAdd (pAdd O J) u1)") (proof (by lia :cert ((0 1)))))
+		(theorem F blo_storeUnder ((O E J class)) (str apart3 #" /\ ~ paLT J (pAdd E u4) -> ~ paLT (pAdd O J) (pAdd (pAdd O E) u4)") (proof (by lia :cert ((0 1)))))
+		(theorem F blo_outFree ((O E J class)) (str apart3 #" /\ " outside " -> blm_free (pAdd O J) (blm_span (pAdd O E) (pAdd (pAdd O E) u4))")
+			`(Lsyl blk_free (Lmpd anr (eord (exp (orrd (Lsyl blo_storeOver (iand anll anr)))) (exp (orld (Lsyl blo_storeUnder (iand anll anr))))))))
+		(define stored #"((blo_has V M O I (blo_and H E) /\ blm_same (blm_span (pAdd O E) (pAdd (pAdd O E) u4)) M N) /\ ((pNat O /\ pNat E) /\ (blo_filled V N O E /\ blo_alone H E)))")
+		(theorem F blo_storeKeeps ((V M N O I H E J B class) (hB "xSet B")) (str stored #" /\ (pNat J /\ " outside ") -> pr (pAdd O J) B e. M -> pr (pAdd O J) B e. N")
+			`(Lsyl (blo_kept blm_addSet hB) (iand ,(on 'anl 'anl 'anr) (iand (sylc pAddNat ,(on 'anl 'anr 'anl 'anl) anrl) (Lsyl blo_outFree (iand (iand ,(on 'anl 'anr 'anl) anrl) anrr))))))
+		(theorem F blo_filledText ((V M N O I H E class) (bound h j b set)) (str stored " -> blo_text V N O I H")
+			`(!! iald j (!! iald b (exp (casesd
+				(exp (Lmpd anr (Lsyl (!! eal b) (Lsyl (!! eal j) ,(on 'anl 'anl 'anr 'anr 'anl)))))
+				(exp (syld
+					(Lmpd (iand ,(on 'anl 'anr 'anl) (mtd ,(on 'anl 'anr 'anr) (exp (Lmpd (Lsyl (!! blo_holeAnd h) anr) (eord (La1i Lid) (exp (sylc absurd ,(on 'anl 'anl 'anr) anr)))))))
+						(Lsyl (!! eal b) (Lsyl (!! eal j) ,(on 'anl 'anl 'anl 'anl 'anl))))
+					(Lsyl (blo_storeKeeps xSetS) (iand ,(on 'anl 'anl) (iand ,(on 'anl 'anr 'anl 'anl) (Lsyl blo_notIn anr)))))))))))
+		(theorem F blo_filledBlank ((V M N O I H E class) (bound h j set)) (str stored " -> blo_blank N O I H")
+			(let ((old `(Lmpd (iand anrl (Lsyl (!! blo_holeMore h) anrr)) (Lsyl (!! eal j) ,(on 'anl 'anl 'anl 'anr)))))
+				`(!! iald j (exp (iand ,(fst old) (Lmpd ,(snd old) (Lsyl (blo_storeKeeps (xSetN pZeroNat)) (iand anl (iand anrl
+					(Lsyl (!! blo_aloneOut h) (iand (iand ,(on 'anl 'anr 'anr 'anr) (iand ,(on 'anl 'anr 'anl 'anr) anrl)) anrr)))))))))))
+		(theorem F pub blo_filledHas ((V M N O I H E class)) (str stored " -> blo_has V N O I H") (named '(iand (!! blo_filledText h j b) (!! blo_filledBlank h j))))
 
 		# --SHL and SHR
 		(theorem F blo_rexSum ((A B class)) #"A = mz /\ pNat B -> pAdd x_rexW (pAdd (pMul u4 A) B) = pAdd (Tb0 (Tb0 (Tb0 (Tb1 u4)))) B" (proof (by lia :cert ((0 4)))))

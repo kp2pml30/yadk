@@ -71,7 +71,7 @@
 			(mem_raw_store (+ to i) 1 c na)
 			(copy-octets (+ i 1) (if (= listed 0) (+ x 1) (after x)))))
 	(return slot))
-# the slots of the runtime: Ok, (), (()), (Ok ()), Err, io, (io), (Err io), and the symbols of words.myair have their numbers already
+# the slots of the runtime: Ok, (), (()), (Ok ()), Err, io, (io), (Err io), #t, #f, and the symbols of words.myair have their numbers already
 (macro (first-constants)
 	(begin
 		(let ok (call slot-of (R word-ok)))
@@ -81,7 +81,9 @@
 		(let err (call slot-of (R word-err)))
 		(let io (call slot-of (R word-io)))
 		(let reason (two-of pair-kind io nil))
-		(let failed (two-of pair-kind err reason))))
+		(let failed (two-of pair-kind err reason))
+		(let true (call slot-of (R word-true)))
+		(let false (call slot-of (R word-false)))))
 
 # -- Names
 

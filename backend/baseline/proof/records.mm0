@@ -223,7 +223,7 @@ def blv_spells (O K R P: class) (.n .t .h: set): wff = $ E. n E. t ((blv_header 
 def blv_spellsLisp (O K W: class) (.n .t .p .s .y .c .l .u .v .w .x .b .d .k: set): wff = $
   E. n E. t E. p E. s E. y E. c E. l E. u E. v E. w E. x E. b E. d (
     ((blv_header O n u2 /\ blv_small n t) /\ (blv_runtime p /\ blv_numbers W c n)) /\
-    ((lz_namesOf y /\ (lz_slotsOf l /\ (blv_row l mz s /\ ~ paLT s u8))) /\ (pr mz b e. c /\ A. k (pr k mz e. d <-> E. x pr k x e. W))) /\
+    ((lz_namesOf y /\ (lz_slotsOf l /\ (blv_row l mz s /\ ~ paLT s lz_knownSlots))) /\ (pr mz b e. c /\ A. k (pr k mz e. d <-> E. x pr k x e. W))) /\
     (blv_blocks O p blv_up lz_runtimeBlocks (blv_at u40 mz) u /\ blv_record O u (blv_put (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2))))) mz mz lz_runtimeBlocks mz mz s) mz v) /\
     ((blv_slots O y l s v w /\ blv_record O w (blv_put (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u2))))) mz mz b mz mz mz) mz x) /\ blv_codeBlocks O W c l d x (blv_at K t))) $;
 --| A program of any rank, and that the `N` octets at `I` in the memory `M` are its records

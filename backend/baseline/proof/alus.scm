@@ -10,6 +10,7 @@
 		(only (bootstrap sx lib context) tr sym mp*)
 		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
 		(only (backend baseline proof walk) add-theorem)
+		(only (backend baseline proof common) saved)
 		(only (backend baseline proof ways) way-steps)
 		(only (backend baseline proof calls) call-text given-of)
 		(only (backend baseline proof emits) const-contract)
@@ -117,7 +118,7 @@
 					(passing (list #false (λ (st) (sym (sxb-natv 1))) #false)
 						(via-call const-contract (λ (st) `(iand ,num1 (iand ,(the-number st) ,(has st 'small))))
 							(returned alu-last (via-emission alu-last
-								(λ (st) (append (reg-parts (reg-of st) 'U 'V) (list (cons '(below Gv) (op-below (op-num st))) (cons '(load A 10680) (as-parts (reg-of st) (word-at st 10680))))))
+								(λ (st) (append (reg-parts (reg-of st) 'U 'V) (list (cons '(below Gv) (op-below (op-num st))) (cons (list 'load 'A (saved "emit-constant" 1)) (as-parts (reg-of st) (word-at st (saved "emit-constant" 1)))))))
 								(λ (in) (λ (to post) `(Lsyl blo_doRR (iand (iand ,to (iand ,(reg-of in) ,num1)) ,(low-text (post 1) (congr 'congr_blo_rr (op-is in) same same (fst one-parts) (snd one-parts)))))))
 								end))))))))))
 		(define F
