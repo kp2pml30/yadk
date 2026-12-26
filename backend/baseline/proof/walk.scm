@@ -15,8 +15,8 @@
 #   aparts                 (A FROM TO B FROM' TO' PROOF): `blm_apart` of those octets
 #   facts                  ((OP X ..) V PROOF), what the op gives: (add X Y) with `cgr_sum`, (sub X Y) as `obl_doesSub` has it, (shl K X) and
 #                          (shr K X) with `cgr_shl` and `cgr_shr`, (trunc K X) with `pNat V /\ paRem X 2^K V`; for (eq X Y) and (ltu X Y) V
-#                          is yes or no. What is known without them: closed numbers and sums of a base and an offset. An add or sub modulo 2^64 is
-#                          (KEY V PROOF wrap), PROOF for `blm_doesAddWrap` or `blm_doesSubWrap`
+#                          is yes or no, where an `eq` of 2 bits needs sums.scm. What is known without them: closed numbers and sums of a base and an offset.
+#                          An add or sub modulo 2^64 is (KEY V PROOF wrap), PROOF for `blm_doesAddWrap` or `blm_doesSubWrap`
 #   bound                  the bound variables of BINDERS
 #   keep                   (B C) of the words that END asks for
 #   through                the blocks, by name, that the way goes on in, behind a jump or the return to a known word
@@ -244,9 +244,9 @@
 				(define (wraps? op) (let ((g (assoc (list op (val (arg 2)) (val (arg 3))) (maybe 'facts)))) (and g (= (length g) 4))))
 				(define (two lemma r a b) (λ (at load) (mps (list lemma (num a) (num b) (set (val a)) (set (val b)) (set (car r))) `(iand ,(at a) ,(at b)) (lift (cdr r)))))
 				(define (test op)
-					(let* ((a (arg 1)) (b (arg 2)) (r (compared op (val a) (val b))) (n (if (car r) 1 0)))
+					(let* ((a (arg 1)) (b (arg 2)) (r (compared op (val a) (val b))) (n (if (car r) 1 0)) (bit? (and (eq? op 'eq) (equal? (cadr (assv a env)) 1))))
 						(list (list a b) (pS (num 1) (num (if (eq? op 'eq) 2 3)) (num a) (num b)) 1 n
-							(λ (at load) (mps (list (if (eq? op 'eq) 'obl_doesEq 'obl_doesLtu) (num a) (num b) (set (val a)) (set (val b)) (num n)) `(iand ,(at a) ,(at b))
+							(λ (at load) (mps (list (if bit? 'blr_doesEqBit (if (eq? op 'eq) 'obl_doesEq 'obl_doesLtu)) (num a) (num b) (set (val a)) (set (val b)) (num n)) `(iand ,(at a) ,(at b))
 								`(,(if (car r) 'orld 'orrd) (iand ,(lift (cdr r)) ,same)))) '())))
 				(case (car f)
 					((bConst) (list '() (pS Z Z (num (arg 1)) (num (arg 2))) (arg 1) (arg 2)

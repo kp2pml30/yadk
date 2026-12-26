@@ -1,0 +1,66 @@
+import "names.mm0";
+--| What a row knows of the names may be used to show it
+theorem blr_liftEver (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Rn Kt Kc Bl P L R N: class) (b: set):
+  $ (pr M Y e. Ev -> blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Rn Kt Kc Bl P L R N b) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Rn Kt Kc Bl P L R N b $;
+--| `const`
+theorem blr_liftConst (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo E X Is Y Un Rn P L R N Fo Fn Ax Fb Fc Fd Fv: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hE: $ xSet E $) (hX: $ xSet X $) (hFo: $ xSet Fo $) (hFn: $ xSet Fn $) (hAx: $ xSet Ax $) (hFb: $ xSet Fb $) (hFc: $ xSet Fc $) (hFd: $ xSet Fd $) (hFv: $ xSet Fv $):
+  $ ((blr_quiet A B C S Nb Ev Eh Lo /\ blr_learns A B C S Nb Ev Eh Lo) /\ (blr_above Ev A /\ blr_between B C Z)) /\
+      ((blr_mayPush A Dp (blt_put blc_op_const Fn (pAdd u2 Ax) mz mz mz Fv) /\
+        blr_recounts Lo Un (pr (blt_with (blt_put Fo Fn Ax Fb Fc Fd Fv) E X) Is) (pr (blt_with (blt_put blc_op_const Fn (pAdd u2 Ax) mz mz mz Fv) mz mz) Is)) /\
+        (blr_isNew Ax /\ yb_bits u40 Fv)) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo (blt_put Fo Fn Ax Fb Fc Fd Fv) E X Is Y Un
+      (pr (blt_with (blt_put blc_op_const Fn (pAdd u2 Ax) mz mz mz Fv) mz mz) Is) (yb_set Y Ax (pr u2 Fv)) Rn (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))) u1 bln_row_const P L R N b $;
+--| `empty`
+theorem blr_liftEmpty (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo E X Is Y Un Rn P L R N Fo Fn Ax Fb Fc Fd Fv: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hE: $ xSet E $) (hX: $ xSet X $) (hFo: $ xSet Fo $) (hFn: $ xSet Fn $) (hAx: $ xSet Ax $) (hFb: $ xSet Fb $) (hFc: $ xSet Fc $) (hFd: $ xSet Fd $) (hFv: $ xSet Fv $):
+  $ ((blr_quiet A B C S Nb Ev Eh Lo /\ blr_learns A B C S Nb Ev Eh Lo) /\ (blr_above Ev A /\ blr_between B C Z)) /\
+      ((blr_mayPush A Dp (blt_put blc_op_const u40 (pAdd u2 Ax) mz mz mz mz) /\
+        blr_recounts Lo Un (pr (blt_with (blt_put Fo Fn Ax Fb Fc Fd Fv) E X) Is) (pr (blt_with (blt_put blc_op_const u40 (pAdd u2 Ax) mz mz mz mz) mz mz) Is)) /\
+        blr_isNew Ax) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo (blt_put Fo Fn Ax Fb Fc Fd Fv) E X Is Y Un
+      (pr (blt_with (blt_put blc_op_const u40 (pAdd u2 Ax) mz mz mz mz) mz mz) Is) (yb_set Y Ax (pr u1 mz)) Rn (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))))) u1 bln_row_empty P L R N b $;
+--| An op of rank 0 that gives a name, with 1, 2 and 3 names
+theorem blr_lift1 (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo E X Is Y Un Rn P L R N Fn Ax Bx Cx Dx Fv Op: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hE: $ xSet E $) (hX: $ xSet X $) (hFn: $ xSet Fn $) (hAx: $ xSet Ax $) (hBx: $ xSet Bx $) (hCx: $ xSet Cx $) (hDx: $ xSet Dx $) (hFv: $ xSet Fv $) (hOp: $ xSet Op $):
+  $ ((blr_quiet A B C S Nb Ev Eh Lo /\ blr_learns A B C S Nb Ev Eh Lo) /\ (blr_above Ev A /\ blr_between B C Z)) /\
+      ((blr_mayPush A Dp (blt_put Op Fn (pAdd u2 Ax) (pAdd u2 Bx) mz mz Fv) /\
+        blr_recounts Lo Un (pr (blt_with (blt_put (pAdd Op blc_up) Fn Ax Bx Cx Dx Fv) E X) Is) (pr (blt_with (blt_put Op Fn (pAdd u2 Ax) (pAdd u2 Bx) mz mz Fv) mz mz) Is)) /\
+        (blr_isNew Ax /\ ((pNat Op /\ paLT Op blc_up) /\ ((pNat Bx /\ paLT Bx blc_names) /\ (Op = blc_op_load -> blt_isSize Fn))))) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo (blt_put (pAdd Op blc_up) Fn Ax Bx Cx Dx Fv) E X Is Y Un
+      (pr (blt_with (blt_put Op Fn (pAdd u2 Ax) (pAdd u2 Bx) mz mz Fv) mz mz) Is) (yb_set Y Ax (pr mz mz)) Rn (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4))))) u1 bln_row_lift_1 P L R N b $;
+theorem blr_lift2 (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo E X Is Y Un Rn P L R N Fn Ax Bx Cx Dx Fv Op: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hE: $ xSet E $) (hX: $ xSet X $) (hFn: $ xSet Fn $) (hAx: $ xSet Ax $) (hBx: $ xSet Bx $) (hCx: $ xSet Cx $) (hDx: $ xSet Dx $) (hFv: $ xSet Fv $) (hOp: $ xSet Op $):
+  $ ((blr_quiet A B C S Nb Ev Eh Lo /\ blr_learns A B C S Nb Ev Eh Lo) /\ (blr_above Ev A /\ blr_between B C Z)) /\
+      ((blr_mayPush A Dp (blt_put Op Fn (pAdd u2 Ax) (pAdd u2 Bx) (pAdd u2 Cx) mz mz) /\
+        blr_recounts Lo Un (pr (blt_with (blt_put (pAdd Op blc_up) Fn Ax Bx Cx Dx Fv) E X) Is)
+          (pr (blt_with (blt_put Op Fn (pAdd u2 Ax) (pAdd u2 Bx) (pAdd u2 Cx) mz mz) mz mz) Is)) /\
+        (blr_isNew Ax /\ ((pNat Op /\ paLT Op blc_up) /\ ((pNat Bx /\ paLT Bx blc_names) /\ (pNat Cx /\ paLT Cx blc_names))))) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo (blt_put (pAdd Op blc_up) Fn Ax Bx Cx Dx Fv) E X Is Y Un
+      (pr (blt_with (blt_put Op Fn (pAdd u2 Ax) (pAdd u2 Bx) (pAdd u2 Cx) mz mz) mz mz) Is) (yb_set Y Ax (pr mz mz)) Rn (Tb1 (Tb0 (Tb0 (Tb1 u8)))) u1 bln_row_lift_2 P L R N b $;
+theorem blr_lift3 (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo E X Is Y Un Rn P L R N Fn Ax Bx Cx Dx Fv Op: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hE: $ xSet E $) (hX: $ xSet X $) (hFn: $ xSet Fn $) (hAx: $ xSet Ax $) (hBx: $ xSet Bx $) (hCx: $ xSet Cx $) (hDx: $ xSet Dx $) (hFv: $ xSet Fv $) (hOp: $ xSet Op $):
+  $ ((blr_quiet A B C S Nb Ev Eh Lo /\ blr_learns A B C S Nb Ev Eh Lo) /\ (blr_above Ev A /\ blr_between B C Z)) /\
+      ((blr_mayPush A Dp (blt_put Op mz (pAdd u2 Ax) (pAdd u2 Bx) (pAdd u2 Cx) (pAdd u2 Dx) mz) /\
+        blr_recounts Lo Un (pr (blt_with (blt_put (pAdd Op blc_up) Fn Ax Bx Cx Dx Fv) E X) Is)
+          (pr (blt_with (blt_put Op mz (pAdd u2 Ax) (pAdd u2 Bx) (pAdd u2 Cx) (pAdd u2 Dx) mz) mz mz) Is)) /\
+        (blr_isNew Ax /\ ((pNat Op /\ paLT Op blc_up) /\ ((pNat Bx /\ paLT Bx blc_names) /\ ((pNat Cx /\ paLT Cx blc_names) /\ (pNat Dx /\ paLT Dx blc_names)))))) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo (blt_put (pAdd Op blc_up) Fn Ax Bx Cx Dx Fv) E X Is Y Un
+      (pr (blt_with (blt_put Op mz (pAdd u2 Ax) (pAdd u2 Bx) (pAdd u2 Cx) (pAdd u2 Dx) mz) mz mz) Is) (yb_set Y Ax (pr mz mz)) Rn (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u4))))) u1
+      bln_row_lift_3 P L R N b $;
+--| The address of the block `Bx`, one of the `Ct` that the program has at least
+theorem blr_liftAddr (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo E X Is Y Un Rn P L R N Fo Fn Ax Bx Fc Fd Fv Ct: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hE: $ xSet E $) (hX: $ xSet X $) (hFo: $ xSet Fo $) (hFn: $ xSet Fn $) (hAx: $ xSet Ax $) (hBx: $ xSet Bx $) (hFc: $ xSet Fc $) (hFd: $ xSet Fd $) (hFv: $ xSet Fv $) (hCt: $ xSet Ct $):
+  $ ((blr_quiet A B C S Nb Ev Eh Lo /\ blr_learns A B C S Nb Ev Eh Lo) /\ (blr_above Ev A /\ blr_between B C Z)) /\
+      ((blr_mayPush A Dp (blt_put blc_op_addr mz (pAdd u2 Ax) (pAdd u1 Bx) mz mz mz) /\
+        blr_recounts Lo Un (pr (blt_with (blt_put Fo Fn Ax Bx Fc Fd Fv) E X) Is) (pr (blt_with (blt_put blc_op_addr mz (pAdd u2 Ax) (pAdd u1 Bx) mz mz mz) mz mz) Is)) /\
+        (blr_isNew Ax /\ (pNat Bx /\ (pr blc_names Ct e. Y /\ paLT Bx Ct)))) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo (blt_put Fo Fn Ax Bx Fc Fd Fv) E X Is Y Un
+      (pr (blt_with (blt_put blc_op_addr mz (pAdd u2 Ax) (pAdd u1 Bx) mz mz mz) mz mz) Is) (yb_set Y Ax (pr mz mz)) Rn (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))) u1 bln_row_addr P L R N b $;

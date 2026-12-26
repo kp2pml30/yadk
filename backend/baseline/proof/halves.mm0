@@ -1,0 +1,8 @@
+import "words.mm0";
+--| The first `V` words of `X`, and those behind them, from 0 on
+def blr_prefix (X V: class) (.j .w: set): class = $ relationClass j w (pr j w e. X /\ paLT j V) $;
+def blr_suffix (X V: class) (.j .w: set): class = $ relationClass j w (pNat j /\ pr (pAdd V j) w e. X) $;
+theorem blr_wordsPrefix (M T Q L S E V X: class):
+  $ blt_words M T Q mz L S E X /\ ((pNat E /\ pNat V) /\ ~ paLT E V) -> blt_words M T Q mz L S V (blr_prefix X V) $;
+theorem blr_wordsSuffix (M T Q L S E V D X: class):
+  $ blt_words M T Q mz L S E X /\ (((pNat L /\ pNat V) /\ pNat D) /\ pAdd D V = E) -> blt_words M T Q mz (pAdd L (pMul u8 V)) S D (blr_suffix X V) $;

@@ -1,0 +1,8 @@
+import "starts.mm0";
+import "ranks.mm0";
+--| What is known, `Y`, behind the item of the block `B`, whose words `X` are the types of its `F` parameters, where `H` was known before it. `E` has
+--| `pr b (pr s (pr n w))` for each block `b` of the text of a program of rank 2: it starts with the `n` names of rank 2 of the types `w`. For rank 1 it is `mz`
+def blp_knows (E H F X B Y: class) (.s .n .w: set): wff = $
+  E. s E. n E. w (pr B (pr s (pr n w)) e. E /\ Y = yb_set (blr_args F X H) blr_lispKey (pr n w)) \/
+  (~ E. w pr B w e. E /\ Y = blr_args F X H) $;
+theorem blp_knowsNone (H F X B Y: class): $ blp_knows mz H F X B Y <-> Y = blr_args F X H $;

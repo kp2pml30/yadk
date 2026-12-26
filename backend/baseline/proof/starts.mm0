@@ -1,0 +1,18 @@
+import "tells.mm0";
+import "grows.mm0";
+--| Of the first `I` words of `X` one is `any-type`, and `P` is the name behind it: an argument that is an object
+def blr_isArg (I X P: class) (.j: set): wff = $ E. j ((pNat j /\ paLT j I) /\ (P = pAdd u1 j /\ pr j blc_any_type e. X)) $;
+--| What is known of the names in a block with these arguments, where `Y` was known before it: of each name of rank 1 that it is an object, or that it isn't known to be
+--| 1. All else stays
+def blr_args (I X Y: class) (.x .z: set): class = $ relationClass x z ((blr_isKnown x /\ ((blr_isArg I X x /\ z = pr u1 mz) \/ (~ blr_isArg I X x /\ z = pr mz mz))) \/
+  (~ blr_isKnown x /\ pr x z e. Y)) $;
+theorem blr_argsSet (I X Y: class) (hY: $ xSet Y $): $ xSet (blr_args I X Y) $;
+theorem blr_argsKeep (I X Y C: class) (hC: $ xSet C $): $ pr blc_names C e. Y -> pr blc_names C e. blr_args I X Y $;
+--| The words that `a-new-number` writes
+def blr_counts (A: class): class = $ blm_and (blm_span (pAdd A blf_last_block) (pAdd A blf_gen)) (blm_span (pAdd A blf_scope) (pAdd A blf_wide)) $;
+--| What a row that starts a block needs of the sets of a higher rank: where only these change, `Ev` and `Eh` go on with what is known at the start of a block
+def blr_renews (A Nb Ev Eh: class) (.m .n .o .y: set): wff =
+  $ A. m A. n A. y (((blm_same (blr_counts A) m n /\ blr_blocks m n A Nb) /\ pr m y e. Ev) /\ (pr n (blr_args mz mz y) e. blr_ranked A /\ blr_grown m n A) ->
+      pr n (blr_args mz mz y) e. Ev /\ pr y (pr m n) e. Eh) /\
+    A. m A. n A. o A. y (pr y (pr m n) e. Eh /\ pr (blr_args mz mz y) (pr n o) e. Eh -> pr y (pr m o) e. Eh) $;
+theorem blr_rankedRenews (A Nb: class): $ blr_renews A Nb (blr_ranked A) (blr_later A) $;

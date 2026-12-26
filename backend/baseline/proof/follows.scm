@@ -1,0 +1,102 @@
+# A row of several blocks, also with a loop: `blr_lift` for a block with any arguments, and how the one of a block follows from that of a later one
+(define-library (backend baseline proof follows)
+	(import (owl toplevel)
+		(core file)
+		(only (core form) def-text)
+		(only (model amd64 mem sem) bkM-nat)
+		(only (frontend sx baseline proof blocks) number-text)
+		(backend object proof tac)
+		(only (backend object proof simtac) congr)
+		(only (backend baseline proof walk) add-theorem)
+		(only (backend baseline proof common) field offset)
+		(only (backend baseline proof relate) core-of)
+		(backend baseline proof regions)
+		(only (backend baseline proof assigns) assign-steps)
+		(only (backend baseline proof begins) state-text post-text)
+		(prefix (only (backend baseline proof begins) F) backend/baseline/proof/begins:))
+	(export F add-def from-text lift-text front-text run-args without)
+	(begin
+		(define F (unit "backend/baseline/proof/follows"))
+		(import-unit F backend/baseline/proof/begins:F)
+		(define str string-append)
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define same '(La1i mEqId))
+		(define run-args "(cgr_w A mz)")
+		(define (ok bl m ar steps) (str "blp_ok P L R " bl " " m " (sxd_from1 " ar ") b " steps))
+		(define (add-def F name binders text) (put F 'decls (cons (list 'def name 'local (def-text name binders 'wff text) #false) (get F 'decls '()))))
+		(define (without xs cs) (filter (λ (c) (not (memq c xs))) cs))
+
+		# --The block BL with the arguments AR, from the state of the row with KC changes to come, does the rest of it in KT steps
+		(define (state m y kc) (state-text m y (str "(pAdd " kc " Rn)") "Rn" kc "Lo"))
+		(define (end m y) (str "A. o (" (post-text m y "o" "Ye" "Rn" "Lo") " -> " (ok "bln_next" "o" run-args "N") ")"))
+		(define from-classes '(J V Vf M A B C O S G I Q H Sr D W Z F Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Ye Rn Kt Kc Bl Ar P L R N))
+		(define raw (str "((" (state "M" "Y" "Kc") #" /\ " (end "M" "Y") ") -> " (ok "Bl" "M" "Ar" "(pAdd Kt N)") ")"))
+		(define F (add-def F 'blr_does `((,@from-classes class) (b set) (dummy o set)) raw))
+		(define (from-text m y kt kc bl ar)
+			(str "blr_does J V Vf " m " A B C O S G I Q H Sr D W Z F Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is " y " Un Js Ye Rn " kt " " kc " " bl " " ar " P L R N b"))
+		(define from (from-text "M" "Y" "Kt" "Kc" "Bl" "Ar"))
+		(define F (add-theorem F 'blr_doesAll `((,@from-classes class) (b set) (bound o set)) (str from " -> " raw) 'Lid))
+		(define F (add-theorem F 'blr_doesOf `((,@from-classes class) (b set) (bound o set)) (str raw " -> " from) 'Lid))
+		(define F (add-theorem F 'blr_doesC `((,@from-classes U T class) (b set)) (str #"Y = U /\ Kt = T -> (" from " <-> " (from-text "M" "U" "T" "Kc" "Bl" "Ar") ")") '(:steps (by congr))))
+		(define (lift-text m rg y kt kc bl) (str "blr_lift J V Vf " m " A B C O S G I Q H Sr D W Z F " rg " Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is " y " Un Js Ye Rn " kt " " kc " " bl " P L R N b"))
+		(define lifted (lift-text "M" "(pAdd Kc Rn)" "Y" "Kt" "Kc" "Bl"))
+		(define at-run (from-text "M" "Y" "Kt" "Kc" "Bl" run-args))
+		(define F (add-theorem F 'blr_doesLift `((,@(without '(Ar) from-classes) class) (b set) (bound o set)) (str lifted " -> " at-run) '(Lsyl (!! blr_doesOf o) Lid)))
+		(define F (add-theorem F 'blr_liftFrom `((,@(without '(Ar) from-classes) class) (b set) (bound o set)) (str at-run " -> " lifted) '(!! blr_doesAll o)))
+
+		# --What the ways may use of the state
+		(define (front-text steps) (str "((blm_ready P L M A " steps #" /\ blr_high M A S Fi E X) /\ bls_order A B C O S)"))
+		# in a context with the state at ST: the order, and `front-text`, MORE proves that all of its steps are a number
+		(define (order-in st) (core-of (pth st 'anl 'anr 'anl 'anl 'anl) 'order))
+		(define (nat-n st) (pth st 'anl 'anl 'anl 'anl 'anr))
+		(define (front-in st more) `(iand (iand (iand (iand ,(pth st 'anl 'anl 'anl 'anl 'anl) ,more) ,(pth st 'anl 'anl 'anl 'anr)) ,(pth st 'anl 'anl 'anr 'anl 'anl)) ,(order-in st)))
+		(define (steps-same p) (congr 'congr_blp_ok same same same same same same same p))
+		(theorem F blr_stepsUp ((K1 K2 N class)) #"pNat K1 /\ (pNat K2 /\ pNat N) -> pAdd (pAdd K1 K2) N = pAdd K1 (pAdd K2 N)" (proof (by lia)))
+
+		# --A block that changes no octet and goes on at another one, in KX steps
+		(define rest "(pAdd Ks N)")
+		(define F (add-theorem F 'blr_doesBefore `((,@(without '(Kt) from-classes) An Bn Kx Ks class) (b set) (bound o set) (hX "pNat Kx"))
+			(str "(pNat Ks /\\ (" (front-text rest) " -> " (ok "Bn" "M" "An" rest) " -> " (ok "Bl" "M" "Ar" (str "(pAdd Kx " rest ")")) #")) /\ " (from-text "M" "Y" "Ks" "Kc" "Bn" "An")
+				" -> " (from-text "M" "Y" "(pAdd Kx Ks)" "Kc" "Bl" "Ar"))
+			(let* ((st (on 'anr 'anl)) (nat-k (on 'anl 'anl 'anl)))
+				`(Lsyl (!! blr_doesOf o) (exp (mpbird ,(steps-same `(Lsyl blr_stepsUp (iand (La1i hX) (iand ,nat-k ,(nat-n st)))))
+					(Lmpd (Lmpd anr (Lsyl (!! blr_doesAll o) ,(on 'anl 'anr))) (Lmpd ,(front-in st `(sylc pAddNat ,nat-k ,(nat-n st))) ,(on 'anl 'anl 'anr)))))))))
+		# more steps
+		(define F (add-theorem F 'blr_doesMore `((,@from-classes Kx Km Ks class) (b set) (bound o g j set) (hM "xSet M") (hX "pNat Kx") (hm "pNat Km") (hL "~ paLT Km Kx"))
+			(str #"((pNat Ks /\ xSet (sxd_from1 Ar)) /\ Kt = pAdd Kx Ks) /\ " from " -> " (from-text "M" "Y" "(pAdd Km Ks)" "Kc" "Bl" "Ar"))
+			(let* ((st (on 'anr 'anl)) (nat-k (on 'anl 'anl 'anl 'anl)) (nats `(iand ,nat-k ,(nat-n st))))
+				`(Lsyl (!! blr_doesOf o) (exp (mpbird ,(steps-same `(Lsyl blr_stepsUp (iand (La1i hm) ,nats)))
+					(Lmpd (mpbid ,(steps-same `(mEqTrd (Lsyl Taddeq1 ,(on 'anl 'anl 'anr)) (Lsyl blr_stepsUp (iand (La1i hX) ,nats)))) (Lmpd anr (Lsyl (!! blr_doesAll o) ,(on 'anl 'anr))))
+						(Lsyl (!! blr_more g j hM hm hX hL) (iand ,(on 'anl 'anl 'anl 'anr) (sylc pAddNat ,nat-k ,(nat-n st)))))))))))
+
+		# --A block that calls `assign` with the word Sv behind the return, which is to a block as `blr_liftsWith` has it
+		(define frame (region-text '(("assign-frame" "args"))))
+		(define scoped #"(mem_raw_loadRel M (pAdd A blf_scope) u8 s /\ (pNat s /\ paLT s u10000000000))")
+		(define called (str "(blm_same " frame #" M m /\ (mem_raw_loadRel m (pAdd A blf_assign_frame) u8 (blm_word L Bn) /\ mem_raw_loadRel m (pAdd A " (number-text (+ (field "assign-frame") 8)) ") u8 Sv))"))
+		(define (assign steps) (ok "bln_assign" "m" "(cgr_w A (cgr_w (blk_name A (pAdd blc_names Xn)) (cgr_w (pAdd Kd (pMul u10000 s)) (cgr_w Vx mz))))" steps))
+		(define asks (str "A. s (" scoped " -> (A. m (" called " -> " (assign "N") ") -> " (ok "Bl" "M" "Ar" "(pAdd Ka N)") "))"))
+		(define F (add-def F 'blr_asksAt '((M A Xn Kd Vx Sv Bn Bl Ar Ka P L R N class) (b set) (dummy s m set)) asks))
+		(theorem F blr_asksAtAll ((M A Xn Kd Vx Sv Bn Bl Ar Ka P L R N class) (b set) (bound s m set)) (str "blr_asksAt M A Xn Kd Vx Sv Bn Bl Ar Ka P L R N b -> " asks) 'Lid)
+		(define stat #"((blr_learns A B C S Nb Ev Eh Lo /\ (blr_above Ev A /\ blr_between B C Z)) /\ (blr_isKnown Xn /\ ((pNat Kd /\ paLT Kd u10000) /\ yb_bits u40 Vx)))")
+		(define after "(yb_set Y Xn (pr Kd Vx))")
+		(define call-steps (number-text assign-steps))
+		(define assigned (str "(pAdd " call-steps " (pAdd Kb N))"))
+		(define known-hyps
+			'((hM "xSet M") (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G") (hZ "xSet Z") (hY "xSet Y") (hXn "xSet Xn") (hKd "xSet Kd") (hVx "xSet Vx") (hUn "xSet Un") (hFi "xSet Fi")
+				(hE "xSet E") (hX "xSet X") (hIs "xSet Is") (hSv "xSet Sv") (hBn "xSet Bn") (hSt "xSet St") (hTt "xSet Tt") (hw #"blb_has P -> pr Bn (pr St Tt) e. P")))
+		(define F (add-theorem F 'blr_doesKnown
+			`((,@(without '(Kt) from-classes) Xn Kd Vx Ka Kb Sv Bn St Tt class) (b set) (bound n v w e1 e2 e3 e4 e5 e6 x y p q u o m s set) ,@known-hyps)
+			(str "((" stat #" /\ ((" (front-text assigned) " -> blr_asksAt M A Xn Kd Vx Sv Bn Bl Ar Ka P L R " assigned #" b) /\ blr_liftsWith J V Vf A B C O S G I Q H Sr D W Z F (pAdd Kc Rn) "
+				"Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is " after #" Un Js Ye Rn Kb Kc Sv Bn P L R N b)) /\ (pNat Ka /\ (pNat Kb /\ pNat Kc))) -> "
+				(from-text "M" "Y" (str "(pAdd Ka (pAdd " call-steps " Kb))") "(pAdd u1 Kc)" "Bl" "Ar"))
+			# in the state, and with 1 or 2 more behind it
+			(let* ((given (on 'anl 'anl 'anl)) (nats (on 'anl 'anr)) (nat-kb (pth nats 'anr 'anl)) (st (on 'anr 'anl)) (at (λ (k p) `(Lsyl ,p ,(up k)))) (known (pth given 'anr 'anl)) (nat-t (nat-n st))
+					(ev (pth st 'anr 'anl 'anr 'anl)) (steps `(sylc pAddNat (La1i ,(bkM-nat assign-steps)) (sylc pAddNat ,nat-kb ,nat-t))))
+				`(Lsyl (!! blr_doesOf o) (exp (Lmpd
+					(Lsyl (!! blr_scopedOut s) (Lsyl anl (Lsyl (blr_seen hM hY hXn) (iand (Lsyl (blr_aboveAt hM hY) (iand ,(pth given 'anl 'anr 'anl) ,ev)) ,known))))
+					(!! opsElim s (exp (mpbird ,(steps-same (at 1 `(Lsyl blr_countUp (iand ,(fst nats) (iand ,nat-kb ,nat-t)))))
+						(Lmpd
+							(!! iald m (exp (Lsyl (!! blr_fromAssignWith n v w e1 e2 e3 e4 e5 e6 x y p q u o ,@(map car known-hyps) mEqId)
+								(iand (iand (iand ,(at 2 given) ,(at 2 st)) (iand ,(at 2 (on 'anl 'anl 'anr 'anr)) ,(at 2 (on 'anr 'anr)))) (iand (iand anlr ,(at 2 (snd nats))) anr)))))
+							(Lmpd anr (Lsyl (!! eal s) (Lsyl (!! blr_asksAtAll s m) (Lmpd ,(at 1 (front-in st steps)) ,(at 1 (on 'anl 'anl 'anr 'anl))))))))))))))))
+	))

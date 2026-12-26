@@ -141,13 +141,13 @@
 		(define F
 			(let* ((vars (vars-of lifted-head lift-1-pushed)) (at (λ (k . steps) (apply on (append (map (λ (_) 'anl) (iota 0 1 k)) steps)))) (given (λ (k i) (part i 4 (at k 'anl)))) (ready (λ (k) (at k 'anr 'anl)))
 					(use (λ (k x facts) (let ((steps (asks-steps (cadr x))))
-						`(Lsyl (blr_asksMore hM ,(bkM-nat steps) ,(bkM-nat lift-1-steps) ,(le steps lift-1-steps)) (iand (iand ,(pth (ready k) 'anr 'anl 'anl 'anl) ,(pth (ready k) 'anl 'anr))
-							(Lsyl (,(case-name x) hM ,@(map field-hyp vars)) (iand ,(foldr (λ (p r) (if r `(iand ,p ,r) p)) #false (append (list (given k 0) (given k 1) (given k 2)) facts)) ,(at k 'anr)))))))))
-				(add-theorem F 'blr_lift1_asks `((,@asks-classes ,@vars class) (b set) (hM "xSet M") ,@(set-binders vars))
+						`(Lsyl (!! blr_asksMore s m g j hM ,(bkM-nat steps) ,(bkM-nat lift-1-steps) ,(le steps lift-1-steps)) (iand (iand ,(pth (ready k) 'anr 'anl 'anl 'anl) ,(pth (ready k) 'anl 'anr))
+							(Lsyl (!! ,(case-name x) z s m hM ,@(map field-hyp vars)) (iand ,(foldr (λ (p r) (if r `(iand ,p ,r) p)) #false (append (list (given k 0) (given k 1) (given k 2)) facts)) ,(at k 'anr)))))))))
+				(add-theorem F 'blr_lift1_asks `((,@asks-classes ,@vars class) (b set) (bound z s m g j set) (hM "xSet M") ,@(set-binders vars))
 					(asks-text lift-1-given lifted-head 0 0 lift-1-back '() lift-1 lift-1-steps)
-					(named `(Lmpd (La1i em) (eord
+					`(Lmpd (La1i em) (eord
 						(exp (Lmpd (Lmpd anr ,(given 1 3)) (eord (exp ,(use 2 (cadr lift-1-ways) '(anlr anr))) (exp ,(use 2 (caddr lift-1-ways) '(anlr anr))))))
-						(exp ,(use 1 (car lift-1-ways) (list `(Lsyl blr_notLoad (iand ,(pth (given 1 1) 'anl) anr)))))))))))
+						(exp ,(use 1 (car lift-1-ways) (list `(Lsyl blr_notLoad (iand ,(pth (given 1 1) 'anl) anr))))))))))
 
 		(define made
 			(lets

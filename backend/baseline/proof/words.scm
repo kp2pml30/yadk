@@ -24,7 +24,7 @@
 		(define item (offset "blc_size_work"))
 
 		# --Small facts
-		(theorem F blr_zeroPlus ((W class)) "pNat W -> W = pAdd mz W" (proof (by lia)))
+		(theorem F blr_shiftZero ((W class)) "pNat W -> W = pAdd mz W" (proof (by lia)))
 		(theorem F blr_noPair ((A class)) "~ A e. mz" '(ax_mp (Lsyl xNone (iand (La1i mEqId) Lid)) inot))
 		(theorem F blr_wordsNone ((M T Q class) (bound j w set)) "T. -> blt_words M T Q mz mz mz mz mz"
 			(named '(iand (!! iald j (exp (sylc absurd (Lsyl blr_notBelow anrl) anrr))) (!! iald j (!! iald w (exp (sylc absurd (La1i blr_noPair) anr)))))))
@@ -52,21 +52,21 @@
 		(theorem F blr_fewNone ((E class)) (str #"pNat E /\ paLT E u1 -> paLT E " few) (proof (by lia :cert ((0 1)))))
 		(theorem F blr_fewLast ((L H I E class))
 			(str #"((pNat L /\ pNat H) /\ (pNat I /\ pNat E)) /\ ((pAdd mz H = I /\ pAdd u1 I = E) /\ ~ paLT u800000000000 (pAdd (pAdd L (pMul u8 H)) u8)) -> paLT E " few)
-			(proof (by lia :cert ((0 1) (1 1)))))
+			(proof (by lia :cert ((0 -1) (1 -1) (2 1)))))
 		(theorem F blr_firstBelow ((I E class)) #"(pNat I /\ pNat E) /\ pAdd u1 I = E -> paLT I E" (proof (by lia :cert ((0 1)))))
 		(theorem F blr_wordsFew ((M T Q L W E X class) (bound i j v h z set)) (str #"blt_words M T Q mz L W E X /\ (pNat E /\ pNat L) -> paLT E " few)
 			(let* ((nat-e (on 'anr 'anl)) (deep (λ (k . steps) (apply on (append (map (λ (_) 'anl) (iota 0 1 k)) steps))))
 					(i-e (λ (k) `(iand (iand ,(deep k 'anr 'anl) ,(deep (+ k 1) 'anl 'anr 'anl)) ,(deep k 'anr 'anr))))
 					(is `(Lsyl blr_firstBelow ,(i-e 0))))
 				`(Lmpd (sylc word_compare ,nat-e ,(n 1)) (eord
-					(exp (Lsyl blr_fewNone (iand ,(deep 1 'anr 'anl) anr)))
 					(exp (Lmpd (Lsyl (!! blr_diff i j) (iand (iand ,(n 1) ,(deep 1 'anr 'anl)) anr)) (!! opsElim i (exp
 						(Lmpd (Lmpd (iand anrl ,is) (Lsyl (!! blr_wordHas i v) ,(deep 2 'anl))) (!! opsElim v (exp
-							(Lmpd (Lsyl (!! blr_wordOut h z) (snd (Lmpd anr (Lsyl (!! blr_wordOf i v) ,(deep 3 'anl))))) (eord
+							(Lmpd (Lsyl (!! blr_wordOut h z) ,(snd `(Lmpd anr (Lsyl (!! blr_wordOf i v) ,(deep 3 'anl))))) (eord
 								(exp (sylc absurd (Lsyl blr_notBelow ,(deep 2 'anr 'anl)) anrl))
 								(!! opsElim h (!! opsElim z (exp (Lsyl blr_fewLast (iand
-									(iand (iand ,(deep 4 'anl 'anr 'anr) ,(on 'anr 'anl 'anl)) (iand ,(deep 2 'anr 'anl) ,(deep 4 'anl 'anr 'anl)))
-									(iand (iand ,(on 'anr 'anl 'anr) ,(deep 2 'anr 'anr)) ,(on 'anr 'anr 'anl 'anr))))))))))))))))))))
+									(iand (iand ,(deep 4 'anr 'anr) ,(on 'anr 'anl 'anl)) (iand ,(deep 2 'anr 'anl) ,(deep 4 'anr 'anl)))
+									(iand (iand ,(on 'anr 'anl 'anr) ,(deep 2 'anr 'anr)) ,(on 'anr 'anr 'anl 'anr))))))))))))))))
+					(exp (Lsyl blr_fewNone (iand ,(deep 1 'anr 'anl) anr)))))))
 		# and stay while a row pushes
 		(theorem F blr_freeTop ((A B C O S P class)) #"bls_order A B C O S /\ (pNat P /\ ~ paLT P (pAdd A blf_stack)) -> blm_less (blr_free A P S) (blr_free A (pAdd A blf_stack) S)"
 			(let ((field-at (λ (name) `(Lsyl blr_fieldNat (iand (Lsyl bls_natA anl) ,(n (field name)))))))
@@ -88,7 +88,7 @@
 		(theorem F blr_listNat ((M T Q L W E G X0 X1 X2 X U class) (j w set) (bound k v h z set)) (str "(" made #") /\ pr j w e. " all #" -> pNat j /\ pNat w")
 			(let* ((num (λ steps (apply on (append '(anl anl anl) steps))))
 					(one (λ (i . steps) `(exp (iand (mpbird (Lsyl bNatCong anrl) ,(n i)) (mpbird (Lsyl bNatCong anrr) ,(apply on (append '(anl anl anl anl anl anr) steps)))))))
-					(word `(snd (Lmpd ,(on 'anr 'anl 'anr) (Lsyl (!! blr_wordOf k v) ,(on 'anl 'anl 'anr))))))
+					(word (snd `(Lmpd ,(on 'anr 'anl 'anr) (Lsyl (!! blr_wordOf k v) ,(on 'anl 'anl 'anr))))))
 				`(Lmpd (Lsyl (!! blr_listOut k v) anr) (eord
 					(exp (Lmpd anrr (eord (eord ,(one 0 'anl) ,(one 1 'anr 'anl)) ,(one 2 'anr 'anr))))
 					(!! opsElim k (!! opsElim v (exp (iand
@@ -99,7 +99,8 @@
 				(named `(Lsyl (!! blr_pairsSet t i v o p q s) (!! iald t (exp (Lmpd (Lsyl (bi1i (!! relationBit a b)) anr) (!! opsElim a (!! opsElim b (exp
 					(!! opsUseNat i ,(fst nats) (!! opsUseNat v (Lsyl ,(snd nats) anl) (Lsyl (!! blr_pairOf i v)
 						(iand (iand ,(in 1 'anr 'anl) anrl) (mEqTrd (Lsyl (bi1i xOp) ,(in 2 'anr 'anl)) (sylc xPairEq (opsSym ,(in 1 'anr 'anr)) (opsSym anrr)))))))))))))))))
-		(theorem F blr_noWords () "T. -> blt_words mz mz mz mz mz mz mz mz" 'blr_wordsNone)
+		(theorem F blr_noneFrom ((M T class)) "T. -> blt_words M T mz mz mz mz mz mz" (named 'blr_wordsNone))
+		(theorem F blr_noWords () "T. -> blt_words mz mz mz mz mz mz mz mz" 'blr_noneFrom)
 		(theorem F blr_listedNone ((G X0 X1 X2 class)) #"pNat G /\ (pNat X0 /\ (pNat X1 /\ pNat X2)) -> xSet (blr_listed G X0 X1 X2 mz mz)"
 			`(Lsyl blr_listedSet (iand (iand Lid ,(let ((zero (n 0))) `(iand ,zero ,zero))) (La1i (ax_mp tru blr_noWords)))))
 
@@ -112,12 +113,12 @@
 		(theorem F blr_putC ((M A B C O S Zs Dp P T Is Js Oi Ni Ax Bx Cx Dx Vx class) (x set)) (str "x = Js -> (" (put-text "x") " <-> " (put-text "Js") ")") (proof (by congr)))
 		(define F (add-theorem F 'blr_putSome `((,@put-classes class) (hT "xSet T") ,@item-sets) (str "xSet Js -> " (put-text "Js"))
 			(named `(!! opsUse x Lid (mpbid (Lsyl blr_putC anr) (La1i (blr_growsPut hT ,@(map car item-sets) xSetS)))))))
+		(define (front-at k) (number-text (+ (offset "blf_work_fronts") (* 8 k))))
 		(define (list-text js)
 			(str "((" (before js) #" /\ (blt_isLow " pushed #" /\ (((pNat G /\ ~ paLT (Tb1 u1) G) /\ (pNat E /\ (pNat U /\ pNat W))) /\ (blt_words M (blr_apart A (pAdd A blf_stack) S) Q0 mz L W E X /\ (Sn = pAdd U W \/ E = mz))))) /\ "
 				#"(blr_puts M T Oi Ni (pAdd G E) Ax Bx Cx Dx Vx /\ (((mem_raw_loadRel M (pAdd T blf_work_front) u8 G /\ mem_raw_loadRel M (pAdd T blf_work_list) u8 L) /\ mem_raw_loadRel M (pAdd T blf_work_shift) u8 Sn) /\ "
 				"(mem_raw_loadRel M (pAdd T " (front-at 0) #") u8 X0 /\ (mem_raw_loadRel M (pAdd T " (front-at 1) #") u8 X1 /\ mem_raw_loadRel M (pAdd T " (front-at 2) ") u8 X2)))) -> "
 				"blr_grows M A S Zs Dp P (pAdd T blc_size_work) Is (pr (blt_with " pushed " (pAdd G E) (" all ")) " js "))"))
-		(define (front-at k) (number-text (+ (offset "blf_work_fronts") (* 8 k))))
 		(define list-classes (append put-classes '(G X0 X1 X2 X U E L W Sn Q0)))
 		(define F (add-theorem F 'blr_listC `((,@list-classes class) (x set)) (str "x = Js -> (" (list-text "x") " <-> " (list-text "Js") ")") '(:steps (by congr))))
 		(define list-sets '((hG "xSet G") (hL "xSet L") (hS "xSet Sn") (h0 "xSet X0") (h1 "xSet X1") (h2 "xSet X2")))

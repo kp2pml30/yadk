@@ -1,0 +1,20 @@
+# What a row leaves known, said in another way
+(define-library (backend baseline proof retold)
+	(import (owl toplevel)
+		(core file)
+		(backend object proof tac)
+		(prefix (only (backend baseline proof shapes) F) backend/baseline/proof/shapes:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/retold"))
+		(import-unit F backend/baseline/proof/shapes:F)
+		(define str string-append)
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define (lift y) (str "blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js " y " Rn Kt Kc Bl P L R N b"))
+		(theorem F pub blr_liftAs ((J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Ya Rn Kt Kc Bl P L R N class) (b set) (bound m set))
+			(str #"A. m ((pr m Yn e. Ev /\ pr m (pr Un Js) e. Lo) -> pr m Ya e. Ev) /\ " (lift "Yn") " -> " (lift "Ya"))
+			(let ((each `(exp (exp (Lmpd (iand ,(on 'anr 'anl) (iand ,(on 'anr 'anr 'anl) (iand (Lmpd ,(on 'anr 'anr 'anr) ,(on 'anl 'anl)) ,(on 'anr 'anr 'anr 'anr)))) ,(on 'anl 'anr))))))
+				`(exp (Lmpd
+					(iand ,(on 'anr 'anl) (Lmpd ,(on 'anr 'anr) (Lsyl (!! alim m) (Lsyl (ax_mp (!! ax_gen m ,each) (!! alim m)) ,(on 'anl 'anl)))))
+					,(on 'anl 'anr)))))
+	))

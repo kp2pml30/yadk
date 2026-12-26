@@ -136,17 +136,19 @@
 			(define lifts-of (λ (y r) (str (with-stash "blr_lifts" stash) " J V Vf A B C O S G I Q H Sr D W Z F " r " Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is " y " Un Js Ye Re Kb Kc" (spelled stash) " Bn P L R N b")))
 			(define lift-now (str "blr_lift J V Vf m A B C O S G I Q H Sr D W Z F " left " Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is " after " Un Js Ye Re Kb Kc Bn P L R N b"))
 			(define hyps `(,@set-hyps ,@(set-binders stash) (hBn "xSet Bn") (hSt "xSet St") (hTt "xSet Tt") (hb "pNat Kb") (hc "pNat Kc") (hw #"blb_has P -> pr Bn (pr St Tt) e. P") (hg "pAdd u1 Kc = Kg")))
+			# that the counts are numbers may depend on the context
+			(define near (filter (λ (h) (not (memq (car h) '(hb hc)))) hyps))
 			(define rest (str lift-now " -> (" (state "m" after left "Re" "Kc") #" /\ " (end "m" after "n") " -> blp_ok P L R Bn m " run " b " back-steps ")"))
 			(let* ((F (add-theorem F (sym "blr_asksAll") `((M A Xn Kd Vx ,@stash Bn Bl Ka P L R N class) (b set) (bound s m set)) (str (asks-of "N") " -> A. s (" (asks stash) ")") 'Lid))
 					(F (add-theorem F (sym "blr_liftsAll") `((J V Vf A B C O S G I Q H Sr D W Z F Rm Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Ye Re Kb Kc ,@stash Bn P L R N class) (b set) (bound m set))
 						(str (lifts-of "Y" "Rm") " -> A. m (" (if (null? stash) lift (str (conj (stashed "m" stash)) " -> " lift)) ")") 'Lid))
 					(F (add-theorem F (sym "blr_liftNow") `((,@(without '(M Rg Kg)) Js Ye Kb Bn R class) (b set) (m set) (bound n set)) rest 'Lid))
 					# from `assign` on
-					(F (add-theorem F (sym "blr_fromAssign") `((,@classes Js Ye Kb ,@stash Bn St Tt R class) (b set) (m s set) (bound n v w e1 e2 e3 e4 e5 e6 x y p q u o set) ,@hyps)
-						(str "((" stat #" /\ " before #") /\ (" (lifts-of after left) #" /\ " (end "M" "Y" "o") #")) /\ (" scope-in #" /\ " (called "m" stash) ") -> " (assign "m") assigned-steps)
-						(let* ((given (on 'anl 'anl 'anl)) (st (on 'anl 'anl 'anr)) (scope (on 'anr 'anl)) (call (on 'anr 'anr)) (frame-same (fst call)) (back (if (null? stash) (snd call) (pth call 'anr 'anl)))
+					(F (add-theorem F (sym "blr_fromAssign") `((,@classes Js Ye Kb ,@stash Bn St Tt R class) (b set) (m s set) (bound n v w e1 e2 e3 e4 e5 e6 x y p q u o set) ,@near)
+						(str "((" stat #" /\ " before #") /\ (" (lifts-of after left) #" /\ " (end "M" "Y" "o") #")) /\ ((" scope-in #" /\ (pNat Kb /\ pNat Kc)) /\ " (called "m" stash) ") -> " (assign "m") assigned-steps)
+						(let* ((given (on 'anl 'anl 'anl)) (st (on 'anl 'anl 'anr)) (scope (on 'anr 'anl 'anl)) (nat-kb (on 'anr 'anl 'anr 'anl)) (nat-kc (on 'anr 'anl 'anr 'anr)) (call (on 'anr 'anr)) (frame-same (fst call)) (back (if (null? stash) (snd call) (pth call 'anr 'anl)))
 								(ready (pth st 'anl 'anl 'anl)) (has-all (pth st 'anl 'anr)) (order (core-of (core-in has-all) 'order)) (known (pth given 'anr 'anl)) (nat-re (pth st 'anr 'anr 'anr)) (nat-n (pth ready 'anl 'anr))
-								(moved (all-moved st frame-same)) (counted `(mEqTrd ,(pth st 'anr 'anr 'anl) (mEqTrd ,(congr 'congr_pAdd '(opsSym (La1i hg)) same) (Lsyl blr_oneLess (iand (La1i hc) ,nat-re)))))
+								(moved (all-moved st frame-same)) (counted `(mEqTrd ,(pth st 'anr 'anr 'anl) (mEqTrd ,(congr 'congr_pAdd '(opsSym (La1i hg)) same) (Lsyl blr_oneLess (iand ,nat-kc ,nat-re)))))
 								(all-now `(mpbid (Lsyl blr_allC ,counted) ,moved)) (core (core-in all-now))
 								(ranked `(Lmpd (Lsyl (blr_aboveAt hM hY) (iand ,(pth given 'anl 'anr 'anl) ,(pth st 'anr 'anl 'anr 'anl))) (Lsyl (blr_rankedKeep hM xSetS hY) (iand ,order (iand (Lsyl blr_frameReads ,order) ,frame-same)))))
 								(ups (λ (p) `(Lsyl ,p ,(up 1))))
@@ -166,10 +168,10 @@
 								(Lsyl (!! blr_tell e1 e2 e3 e4 e5 e6 x y xSetS hA hB blm_addSet blm_addSet hVx xSetS xSetS hZ blm_wordSet)
 									(iand
 										(iand
-											(iand (iand (iand ,(ups layout) (sylc pAddNat (La1i hb) ,(ups nat-n))) (Lsyl (blk_sameArea hA) (iand ,(ups frame-same) ,(ups (snd ready)))))
+											(iand (iand (iand ,(ups layout) (sylc pAddNat ,(ups nat-kb) ,(ups nat-n))) (Lsyl (blk_sameArea hA) (iand ,(ups frame-same) ,(ups (snd ready)))))
 												(!! iald n (exp (Lmpd ,goes (Lsyl (blm_leads hBn hSt hTt) (iand ,(in (fst layout)) (Lsyl hw ,(in (snd layout)))))))))
 											(iand (iand (iand ,(ups order) (iand ,(ups (core-of core 'area)) ,(ups (core-of core 'opens)))) ,(ups back))
-												(iand ,(ups (pth all-now 'anl 'anl 'anr 'anr)) (sylc pAddNat (La1i hc) ,(ups nat-re)))))
+												(iand ,(ups (pth all-now 'anl 'anl 'anr 'anr)) (sylc pAddNat ,(ups nat-kc) ,(ups nat-re)))))
 										(iand (iand (Lsyl blr_isLater ,(ups known)) (iand (Lsyl blr_wordBits (iand ,(ups (pth given 'anr 'anr 'anl)) ,(ups (snd scope)))) ,(ups (pth given 'anr 'anr 'anr)))) anr)))))))))))
 				(add-public F (sym "blr_liftKnown") `((,@(without '(N)) Js Ye Kt Ka Kb ,@stash Bl Bn St Tt R N class) (b set) ,@hyps (ha "pNat Ka") (hs ,(str "pAdd Ka (pAdd " (number-text assign-steps) " Kb) = Kt")))
 					(str stat #" /\ ((((blm_ready P L M A " assigned-steps #" /\ blr_high M A S Fi E X) /\ (bls_order A B C O S /\ pr M Y e. Ev)) -> "
@@ -181,8 +183,9 @@
 							(!! opsElim s (exp (mpbird
 									,(congr 'congr_blp_ok same same same same same same same `(mEqTrd ,(congr 'congr_pAdd '(opsSym (La1i hs)) same) (Lsyl blr_countUp (iand (La1i ha) (iand (La1i hb) ,nat-n)))))
 									(Lmpd
-										(!! iald m (exp (Lsyl (!! ,(sym "blr_fromAssign") n v w e1 e2 e3 e4 e5 e6 x y p q u o ,@(map car hyps))
-											(iand (iand (iand ,(on 'anl 'anl 'anl 'anl) ,(on 'anl 'anl 'anr 'anl)) (iand ,(on 'anl 'anl 'anl 'anr 'anr) ,(on 'anl 'anl 'anr 'anr))) (iand ,(on 'anl 'anr) anr)))))
+										(!! iald m (exp (Lsyl (!! ,(sym "blr_fromAssign") n v w e1 e2 e3 e4 e5 e6 x y p q u o ,@(map car near))
+											(iand (iand (iand ,(on 'anl 'anl 'anl 'anl) ,(on 'anl 'anl 'anr 'anl)) (iand ,(on 'anl 'anl 'anl 'anr 'anr) ,(on 'anl 'anl 'anr 'anr)))
+												(iand (iand ,(on 'anl 'anr) (La1i (iani hb hc))) anr)))))
 										(Lmpd anr (Lsyl (!! eal s) (Lsyl (!! ,(sym "blr_asksAll") s m) (Lmpd
 											(iand (iand (iand (iand ,(pth ready 'anl 'anl) (sylc pAddNat ,(n assign-steps) (sylc pAddNat (La1i hb) ,nat-n))) ,(snd ready)) ,(pth st 'anl 'anl 'anr 'anl 'anl)) (iand ,order ,ev))
 											,(c 'anl 'anr 'anl))))))))))))))))

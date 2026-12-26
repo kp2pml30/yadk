@@ -1,0 +1,7 @@
+import "whole.mm0";
+import "../../object/proof/correct.mm0";
+--| Where the blocks `Q` with objects are those of the list `b`, and the blocks `X` of rank 0 those of what `ol_program` makes of it, `X` refines `Q`
+theorem blt_lowersTo (Q X: class) (b p: set) {i x h: set}:
+  $ ((sx_isList sxt_OBlock b /\ ol_program b = sx_Some p) /\ A. i A. x (pr i x e. Q <-> E. h (pr i h e. sxd_elems b /\ x = pr (sx_arg1 h) (sx_arg2 h)))) /\
+      A. i A. x (pr i x e. X <-> E. h (pr i h e. sxd_elems p /\ x = pr (sx_arg1 h) (sx_arg2 h))) ->
+    sx_isList sxt_BBlock p /\ refines (yb_traces (blt_bottom X)) (yo_traces (blt_objects Q)) $;
