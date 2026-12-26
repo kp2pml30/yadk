@@ -1,0 +1,5 @@
+import "../../amd64-baseline/proof/spills.mm0";
+import "evicts.mm0";
+import "slots.mm0";
+--| All names of the places `U` that are in a register are in 1 of the 16
+def blr_homes (U: class) (.y: set): wff = $ A. y (sx_isNat y -> blr_homed U y) $;

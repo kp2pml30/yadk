@@ -1,0 +1,8 @@
+import "kepts.mm0";
+--| The slots of the queue `Q` are in the entries from `N` on, those of `spare` being the ones behind the ring
+def blr_slots (M A N Q: class) (.d .y .b .c: set): wff =
+  $ A. d A. y A. b A. c ((sx_isList sxt_Slot b /\ sx_isList sxt_Slot c) /\ Q = list_append b (sx_Cons (sx_slot d y) c) ->
+    mem_raw_loadRel M (bls_entry A (pAdd N (natv (list_len b)))) u8 (bls_word d y) /\ (pNat (natv y) /\ paLT (natv y) blc_names)) $;
+--| What the `L` entries from `N` on have in `M`, those from `P` on have in `W`
+def blr_copied (M W A N P L: class) (.j .x: set): wff =
+  $ A. j A. x ((pNat j /\ paLT j L) /\ mem_raw_loadRel M (bls_entry A (pAdd N j)) u8 x -> mem_raw_loadRel W (bls_entry A (pAdd P j)) u8 x) $;
