@@ -1048,7 +1048,7 @@ def bln_write_variable_35  : class = $ (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u8)))))) $;
 def bln_write_variable_61  : class = $ (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u8)))))) $;
 def bln_write_variable_85  : class = $ (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u8)))))) $;
 def bln_head_of  : class = $ (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u8)))))) $;
-def bln_head_of_19  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u8)))))) $;
+def bln_head_of_25  : class = $ (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u8)))))) $;
 def bln_is_direct  : class = $ (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u8)))))) $;
 def bln_is_direct_21  : class = $ (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u8)))))) $;
 def bln_is_direct_16  : class = $ (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u8)))))) $;
@@ -13196,21 +13196,23 @@ def blb_write_variable_61  : class = $ (yb_let (Tb1 u1) (yb_const u40 (Tb0 (Tb0 
 def blb_write_variable_85  : class = $ (yb_let (Tb1 u1) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u8)))))))))) (yb_let u4
   (yb_add u1 (Tb1 u1)) (yb_let (Tb1 u2) (mem_raw_load u4 u8) (yb_let (Tb0 (Tb1 u1)) (code_ptr_code (sxd_from1 (sxd_cons (yb_bv u40) mz))
   (Tb1 u2)) (yb_jumpInd (Tb0 (Tb1 u1)) (sxd_from1 (sxd_cons u1 mz))))))) $;
-def blb_head_of  : class = $ (yb_let (Tb1 u1) (mem_raw_load u2 u8) (yb_let u4 (yb_const u40 (Tb1 u1)) (yb_let (Tb1 u2) (yb_eq (Tb1 u1) u4)
-  (yb_branch (Tb1 u2) (yb_let (Tb0 (Tb1 u1)) (yb_const u40 u8) (yb_let (Tb1 (Tb1 u1)) (yb_add u2 (Tb0 (Tb1 u1))) (yb_let u8 (mem_raw_load
-  (Tb1 (Tb1 u1)) u8) (yb_let (Tb1 u4) (yb_const u40 mz) (yb_let (Tb0 (Tb1 u2)) (yb_eq u8 (Tb1 u4)) (yb_branch (Tb0 (Tb1 u2)) (yb_let (Tb1
-  (Tb1 u2)) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u10))))))))) (yb_let (Tb0 (Tb0 (Tb1 u1))) (yb_add u1 (Tb1 (Tb1 u2)))
-  (yb_let (Tb1 (Tb0 (Tb1 u1))) (mem_raw_load (Tb0 (Tb0 (Tb1 u1))) u8) (yb_let (Tb0 (Tb1 (Tb1 u1))) (code_ptr_code (sxd_from1 (sxd_cons
-  (yb_bv u40) (sxd_cons (yb_bv u40) mz))) (Tb1 (Tb0 (Tb1 u1)))) (yb_jumpInd (Tb0 (Tb1 (Tb1 u1))) (sxd_from1 (sxd_cons u1 (sxd_cons (Tb1
-  u4) mz)))))))) (yb_let (Tb1 (Tb1 u2)) (mem_raw_load u8 u8) (yb_let (Tb0 (Tb0 (Tb1 u1))) (yb_eq (Tb1 (Tb1 u2)) (Tb1 u4)) (yb_branch (Tb0
-  (Tb0 (Tb1 u1))) (yb_let (Tb1 (Tb0 (Tb1 u1))) (yb_add u8 (Tb0 (Tb1 u1))) (yb_let (Tb0 (Tb1 (Tb1 u1))) (mem_raw_load (Tb1 (Tb0 (Tb1 u1)))
-  u8) (yb_let (Tb1 (Tb1 (Tb1 u1))) (yb_const u40 u1) (yb_let u10 (yb_add (Tb0 (Tb1 (Tb1 u1))) (Tb1 (Tb1 (Tb1 u1)))) (yb_jump
-  bln_head_of_19 (sxd_from1 (sxd_cons u10 (sxd_cons u1 mz)))))))) (yb_jump bln_head_of_19 (sxd_from1 (sxd_cons (Tb1 u4) (sxd_cons u1
-  mz))))))))))))) (yb_let (Tb0 (Tb1 u1)) (yb_const u40 mz) (yb_let (Tb1 (Tb1 u1)) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1
-  u10))))))))) (yb_let u8 (yb_add u1 (Tb1 (Tb1 u1))) (yb_let (Tb1 u4) (mem_raw_load u8 u8) (yb_let (Tb0 (Tb1 u2)) (code_ptr_code
-  (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) (Tb1 u4)) (yb_jumpInd (Tb0 (Tb1 u2)) (sxd_from1 (sxd_cons u1 (sxd_cons (Tb0
-  (Tb1 u1)) mz))))))))))))) $;
-def blb_head_of_19  : class = $ (yb_let (Tb1 u1) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u10))))))))) (yb_let u4 (yb_add u2
+def blb_head_of  : class = $ (yb_let (Tb1 u1) (mem_raw_load u2 u8) (yb_let u4 (yb_const u40 u4) (yb_let (Tb1 u2) (yb_eq (Tb1 u1) u4)
+  (yb_branch (Tb1 u2) (yb_let (Tb0 (Tb1 u1)) (yb_const u40 (Tb1 (Tb0 (Tb1 u4)))) (yb_jump bln_unreadable (sxd_from1 (sxd_cons u1 (sxd_cons
+  (Tb0 (Tb1 u1)) mz))))) (yb_let (Tb0 (Tb1 u1)) (mem_raw_load u2 u8) (yb_let (Tb1 (Tb1 u1)) (yb_const u40 (Tb1 u1)) (yb_let u8 (yb_eq (Tb0
+  (Tb1 u1)) (Tb1 (Tb1 u1))) (yb_branch u8 (yb_let (Tb1 u4) (yb_const u40 u8) (yb_let (Tb0 (Tb1 u2)) (yb_add u2 (Tb1 u4)) (yb_let (Tb1 (Tb1
+  u2)) (mem_raw_load (Tb0 (Tb1 u2)) u8) (yb_let (Tb0 (Tb0 (Tb1 u1))) (yb_const u40 mz) (yb_let (Tb1 (Tb0 (Tb1 u1))) (yb_eq (Tb1 (Tb1 u2))
+  (Tb0 (Tb0 (Tb1 u1)))) (yb_branch (Tb1 (Tb0 (Tb1 u1))) (yb_let (Tb0 (Tb1 (Tb1 u1))) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1
+  u10))))))))) (yb_let (Tb1 (Tb1 (Tb1 u1))) (yb_add u1 (Tb0 (Tb1 (Tb1 u1)))) (yb_let u10 (mem_raw_load (Tb1 (Tb1 (Tb1 u1))) u8) (yb_let
+  (Tb1 u8) (code_ptr_code (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) u10) (yb_jumpInd (Tb1 u8) (sxd_from1 (sxd_cons u1
+  (sxd_cons (Tb0 (Tb0 (Tb1 u1))) mz)))))))) (yb_let (Tb0 (Tb1 (Tb1 u1))) (mem_raw_load (Tb1 (Tb1 u2)) u8) (yb_let (Tb1 (Tb1 (Tb1 u1)))
+  (yb_eq (Tb0 (Tb1 (Tb1 u1))) (Tb0 (Tb0 (Tb1 u1)))) (yb_branch (Tb1 (Tb1 (Tb1 u1))) (yb_let u10 (yb_add (Tb1 (Tb1 u2)) (Tb1 u4)) (yb_let
+  (Tb1 u8) (mem_raw_load u10 u8) (yb_let (Tb0 (Tb1 u4)) (yb_const u40 u1) (yb_let (Tb1 (Tb1 u4)) (yb_add (Tb1 u8) (Tb0 (Tb1 u4))) (yb_jump
+  bln_head_of_25 (sxd_from1 (sxd_cons (Tb1 (Tb1 u4)) (sxd_cons u1 mz)))))))) (yb_jump bln_head_of_25 (sxd_from1 (sxd_cons (Tb0 (Tb0 (Tb1
+  u1))) (sxd_cons u1 mz))))))))))))) (yb_let (Tb1 u4) (yb_const u40 mz) (yb_let (Tb0 (Tb1 u2)) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1
+  (Tb0 (Tb1 u10))))))))) (yb_let (Tb1 (Tb1 u2)) (yb_add u1 (Tb0 (Tb1 u2))) (yb_let (Tb0 (Tb0 (Tb1 u1))) (mem_raw_load (Tb1 (Tb1 u2)) u8)
+  (yb_let (Tb1 (Tb0 (Tb1 u1))) (code_ptr_code (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) (Tb0 (Tb0 (Tb1 u1))))
+  (yb_jumpInd (Tb1 (Tb0 (Tb1 u1))) (sxd_from1 (sxd_cons u1 (sxd_cons (Tb1 u4) mz))))))))))))))))) $;
+def blb_head_of_25  : class = $ (yb_let (Tb1 u1) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u10))))))))) (yb_let u4 (yb_add u2
   (Tb1 u1)) (yb_let (Tb1 u2) (mem_raw_load u4 u8) (yb_let (Tb0 (Tb1 u1)) (code_ptr_code (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv
   u40) mz))) (Tb1 u2)) (yb_jumpInd (Tb0 (Tb1 u1)) (sxd_from1 (sxd_cons u2 (sxd_cons u1 mz)))))))) $;
 def blb_is_direct  : class = $ (yb_let (Tb1 u1) (mem_raw_load u2 u8) (yb_let u4 (yb_const u40 mz) (yb_let (Tb1 u2) (yb_eq (Tb1 u1) u4)
@@ -16210,7 +16212,7 @@ def blb_part_28 (P: class) : wff = $ (pr bln_bind_symbol (pr (sxd_from1 (sxd_con
   (yb_bv u40) mz))) blb_write_variable_35) e. P /\ (pr bln_write_variable_61 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
   mz))) blb_write_variable_61) e. P /\ (pr bln_write_variable_85 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
   blb_write_variable_85) e. P /\ (pr bln_head_of (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_head_of) e. P /\ (pr
-  bln_head_of_19 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_head_of_19) e. P /\ (pr bln_is_direct (pr (sxd_from1
+  bln_head_of_25 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_head_of_25) e. P /\ (pr bln_is_direct (pr (sxd_from1
   (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_is_direct) e. P /\ (pr bln_is_direct_21 (pr (sxd_from1 (sxd_cons (yb_bv u40)
   (sxd_cons (yb_bv u40) mz))) blb_is_direct_21) e. P /\ (pr bln_is_direct_16 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
   mz))) blb_is_direct_16) e. P /\ (pr bln_takes_of (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) blb_takes_of) e. P /\
@@ -17453,8 +17455,8 @@ theorem blb_at_write_variable_85 (P: class) : $ blb_has P -> pr bln_write_variab
   (yb_bv u40) mz))) blb_write_variable_85) e. P $;
 theorem blb_at_head_of (P: class) : $ blb_has P -> pr bln_head_of (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
   blb_head_of) e. P $;
-theorem blb_at_head_of_19 (P: class) : $ blb_has P -> pr bln_head_of_19 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
-  blb_head_of_19) e. P $;
+theorem blb_at_head_of_25 (P: class) : $ blb_has P -> pr bln_head_of_25 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
+  blb_head_of_25) e. P $;
 theorem blb_at_is_direct (P: class) : $ blb_has P -> pr bln_is_direct (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))
   blb_is_direct) e. P $;
 theorem blb_at_is_direct_21 (P: class) : $ blb_has P -> pr bln_is_direct_21 (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)

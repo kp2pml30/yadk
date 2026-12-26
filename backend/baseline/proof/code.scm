@@ -4990,14 +4990,15 @@
   (bCode ((bBv 64)) 5)) (oJumpInd 6 (1)))))))
 ("write-variable+85" 566 ((oBv 64) (oBv 64)) (oLet 3 (oB (bConst 64 4400)) (oLet 4 (oB (bAdd 64 1 3)) (oLet 5 (oB (bLoad 4 8)) (oLet 6 (oB
   (bCode ((bBv 64)) 5)) (oJumpInd 6 (1)))))))
-("head-of" 567 ((oBv 64) (oBv 64)) (oLet 3 (oB (bLoad 2 8)) (oLet 4 (oB (bConst 64 3)) (oLet 5 (oB (bEq 3 4)) (oBranch 5 (oLet 6 (oB
-  (bConst 64 8)) (oLet 7 (oB (bAdd 64 2 6)) (oLet 8 (oB (bLoad 7 8)) (oLet 9 (oB (bConst 64 0)) (oLet 10 (oB (bEq 8 9)) (oBranch 10 (oLet
-  11 (oB (bConst 64 4272)) (oLet 12 (oB (bAdd 64 1 11)) (oLet 13 (oB (bLoad 12 8)) (oLet 14 (oB (bCode ((bBv 64) (bBv 64)) 13)) (oJumpInd
-  14 (1 9)))))) (oLet 11 (oB (bLoad 8 8)) (oLet 12 (oB (bEq 11 9)) (oBranch 12 (oLet 13 (oB (bAdd 64 8 6)) (oLet 14 (oB (bLoad 13 8))
-  (oLet 15 (oB (bConst 64 1)) (oLet 16 (oB (bAdd 64 14 15)) (oJump 568 (16 1)))))) (oJump 568 (9 1))))))))))) (oLet 6 (oB (bConst 64 0))
-  (oLet 7 (oB (bConst 64 4272)) (oLet 8 (oB (bAdd 64 1 7)) (oLet 9 (oB (bLoad 8 8)) (oLet 10 (oB (bCode ((bBv 64) (bBv 64)) 9)) (oJumpInd
-  10 (1 6))))))))))))
-("head-of+19" 568 ((oBv 64) (oBv 64)) (oLet 3 (oB (bConst 64 4272)) (oLet 4 (oB (bAdd 64 2 3)) (oLet 5 (oB (bLoad 4 8)) (oLet 6 (oB (bCode
+("head-of" 567 ((oBv 64) (oBv 64)) (oLet 3 (oB (bLoad 2 8)) (oLet 4 (oB (bConst 64 4)) (oLet 5 (oB (bEq 3 4)) (oBranch 5 (oLet 6 (oB
+  (bConst 64 37)) (oJump 456 (1 6))) (oLet 6 (oB (bLoad 2 8)) (oLet 7 (oB (bConst 64 3)) (oLet 8 (oB (bEq 6 7)) (oBranch 8 (oLet 9 (oB
+  (bConst 64 8)) (oLet 10 (oB (bAdd 64 2 9)) (oLet 11 (oB (bLoad 10 8)) (oLet 12 (oB (bConst 64 0)) (oLet 13 (oB (bEq 11 12)) (oBranch 13
+  (oLet 14 (oB (bConst 64 4272)) (oLet 15 (oB (bAdd 64 1 14)) (oLet 16 (oB (bLoad 15 8)) (oLet 17 (oB (bCode ((bBv 64) (bBv 64)) 16))
+  (oJumpInd 17 (1 12)))))) (oLet 14 (oB (bLoad 11 8)) (oLet 15 (oB (bEq 14 12)) (oBranch 15 (oLet 16 (oB (bAdd 64 11 9)) (oLet 17 (oB
+  (bLoad 16 8)) (oLet 18 (oB (bConst 64 1)) (oLet 19 (oB (bAdd 64 17 18)) (oJump 568 (19 1)))))) (oJump 568 (12 1))))))))))) (oLet 9 (oB
+  (bConst 64 0)) (oLet 10 (oB (bConst 64 4272)) (oLet 11 (oB (bAdd 64 1 10)) (oLet 12 (oB (bLoad 11 8)) (oLet 13 (oB (bCode ((bBv 64) (bBv
+  64)) 12)) (oJumpInd 13 (1 9))))))))))))))))
+("head-of+25" 568 ((oBv 64) (oBv 64)) (oLet 3 (oB (bConst 64 4272)) (oLet 4 (oB (bAdd 64 2 3)) (oLet 5 (oB (bLoad 4 8)) (oLet 6 (oB (bCode
   ((bBv 64) (bBv 64)) 5)) (oJumpInd 6 (2 1)))))))
 ("is-direct" 569 ((oBv 64) (oBv 64)) (oLet 3 (oB (bLoad 2 8)) (oLet 4 (oB (bConst 64 0)) (oLet 5 (oB (bEq 3 4)) (oBranch 5 (oLet 6 (oB
   (bConst 64 1)) (oLet 7 (oB (bConst 64 5680)) (oLet 8 (oB (bAdd 64 1 7)) (oLet 9 (oB (bLoad 8 8)) (oLet 10 (oB (bCode ((bBv 64) (bBv 64))
