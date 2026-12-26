@@ -27,7 +27,7 @@
 				(fact (sub Zs (at Q 0)) Df ,(below-by "Zs" "Q" "Df")) (fact (ltu Df 64) no "~ paLT Df u40") ,@(word-at 16 'P2 'E)
 				(fact (sub Df 64) Bf ,(below-by "Df" "u40" "Bf")) (fact (shr 3 Bf) Zf "cgr_shr u8 Bf Zf") (fact (ltu Zf E) no "~ paLT Zf E")))
 		(define (next-way name i items ends)
-			(list name "next" (append at-end items) '((at A 0)) '("next-record") '(spans (A "records" "rank") (A "lowest" "final")) ends
+			(list name "next" (append at-end items) '((at A 0)) '("next-record") (if (null? ends) '(spans (A "records" "rank")) '(spans (A "records" "rank") (A "lowest" "final"))) ends
 				(ok-goal "next-record+235" (list "A" "Q" "E" (if (number? i) (number-text i) "I")))))
 		(define next-ways
 			(list
