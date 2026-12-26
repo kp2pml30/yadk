@@ -4,10 +4,10 @@ import "../../amd64-baseline/proof/regs.mm0";
 def bls_kind (R V P W: class) (.t .n: set): wff =
   $ E. t ((((pNat t /\ pNat W) /\ paLT t u100) /\ R = pAdd t (pMul u100 W)) /\ ((t = blc_cell /\ P = sx_pCell) \/ E. n ((sx_isNat n /\ natv n = V) /\
     (t = blc_register /\ P = sx_pReg n \/ (t = blc_constant /\ P = sx_pConst n \/ t = blc_label /\ P = sx_pLab n))))) $;
---| The words `X` and `V` are the place `P` with the width `W` in the block `G`; those of another block mean the cell
+--| The words `X` and `V` are the place `P` with the width `W` in the block `G`; those of a block before it mean the cell
 def bls_is (G X V P W: class) (.g .r: set): wff =
   $ E. g E. r ((((pNat g /\ pNat r) /\ paLT r u10000) /\ X = pAdd r (pMul u10000 g)) /\
-    ((g = G /\ bls_kind r V P W) \/ (~ g = G /\ (P = sx_pCell /\ W = mz)))) $;
+    ((g = G /\ bls_kind r V P W) \/ (paLT g G /\ (P = sx_pCell /\ W = mz)))) $;
 --| All names of the sink have in `M` the places that `E` gives them, and the widths of `D`
 def bls_isName (N: class): wff = $ pNat N /\ paLT N blc_names $;
 theorem bls_isOwn (N: class): $ bls_isName N -> blk_isName N $;
