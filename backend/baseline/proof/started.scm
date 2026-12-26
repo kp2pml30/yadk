@@ -4,13 +4,17 @@
 		(core file)
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat)
-		(only (frontend sx text terms) el-ex)
+		(only (bootstrap sx lib context) tr)
+		(only (frontend sx text terms) el el-ex leaf note)
 		(backend object proof tac)
+		(prefix (only (backend baseline proof shapes) F) backend/baseline/proof/shapes:)
 		(prefix (only (backend baseline proof gathered) F) backend/baseline/proof/gathered:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/started"))
+		(import-unit F backend/baseline/proof/shapes:F)
 		(import-unit F backend/baseline/proof/gathered:F)
+		(define (sym p) `(opsSym ,p))
 		(define str string-append)
 		(define (from d . steps) (apply pth (cons (up d) steps)))
 		(define same '(La1i mEqId))
@@ -55,4 +59,32 @@
 		(theorem F pub ble_firstStack ((M A S Z Dp Q X class))
 			#"pNat A /\ ble_due M (blr_apart A (pAdd A blf_stack) S) (blr_outside A S) (pAdd A blf_stack) Z Dp Q X -> blr_stack M A S Z Dp X (pAdd A blf_stack) Q"
 			'(iand (Lsyl ble_stackLia anl) (Lsyl anl anr)))
+
+		# --An item that names only blocks below K, as many as were read or more
+		(define fields '(i n a b c d v))
+		(def F ble_shaped ((F class) (dummy i n a b c d v set)) wff (foldr (λ (x p) (str "E. " (symbol->string x) " " p)) "F = blt_put i n a b c d v" fields))
+		(theorem F ble_fieldsOf ((i n a b r j m o f c d v set)) #"pr i (pr n (pr a (pr b r))) = blt_put j m o f c d v -> i = j /\ b = f"
+			(let* ((s 'xSetS) (tuple (λ (l) (foldr (λ (h t) (if t `(xSetP ,h ,t) h)) #f l))) (some (λ (k) (tuple (map (λ (_) s) (iota 0 1 k)))))
+					(inj (λ (k p) `(xInjD ,s ,(some k) ,s ,(some (+ k 2)) ,p))) (e1 (inj 4 'Lid)) (e2 (inj 3 (snd e1))) (e3 (inj 2 (snd e2))) (e4 (inj 1 (snd e3))))
+				`(iand ,(fst e1) ,(fst e4))))
+		(theorem F ble_labelC ((N class) (b f set)) #"f = b -> ((pNat f /\ paLT f N) <-> (pNat b /\ paLT b N))" (proof (by congr)))
+		(theorem F ble_labelLia ((B K N class)) #"((pNat B /\ pNat K) /\ pNat N) /\ (paLT B K /\ ~ paLT N K) -> paLT B N" (proof (by lia :cert ((0 1) (1 1)))))
+		(define counted (λ (t) (str "(mem_raw_loadRel M (pAdd A blf_block_count) u8 " t #" /\ paLT f " t ")")))
+		(theorem F ble_countedC ((M A T class) (f t set)) (str "t = T -> (" (counted "t") " <-> " (counted "T") ")") (proof (by congr)))
+		(theorem F pub ble_labelled ((M A K T Nb Fi class))
+			#"((ble_shaped Fi /\ ble_says (ble_upto K) Fi) /\ ((pNat K /\ pNat Nb) /\ ~ paLT Nb K)) /\ (mem_raw_loadRel M (pAdd A blf_block_count) u8 T /\ ~ paLT T K) -> blr_labelled M A Nb Fi"
+			(let* ((same-fields `(Lsyl ble_fieldsOf ,(tr (sym (pth 'anl 'anr 'anl)) 'anr)))
+					(named-block `(Lmpd (mpbid (Lsyl ble_refersC ,(fst same-fields)) (orld ,(pth 'anl 'anr 'anr)))
+						(Lsyl anl (Lmpd anr ,(foldr (λ (x p) `(Lsyl (!! eal ,x) ,p)) (pth 'anl 'anl 'anl 'anl 'anr) (reverse fields))))))
+					(nat-t (λ (d) `(Lsyl (Lsyl anrl blm_loadBits) ,(from d 'anl 'anr 'anl)))))
+				(named (foldr (λ (x p) `(!! iald ,x ,p))
+					`(exp ,(el (pth 'anl 'anl 'anl 'anl) (el-ex fields (leaf (note `(mpbird (Lsyl ble_labelC ,(snd same-fields)) (Lsyl (bi1i ble_uptoHas) ,named-block))
+						`(iand
+							(iand ,(from 0 'anr 'anl) (Lsyl ble_labelLia (iand (iand (iand ,(from 0 'anr 'anl) ,(from 2 'anl 'anl 'anr 'anl 'anl)) ,(from 2 'anl 'anl 'anr 'anl 'anr))
+								(iand ,(from 0 'anr 'anr) ,(from 2 'anl 'anl 'anr 'anr)))))
+							(!! ble_putOn t (Lsyl ble_natSet ,(nat-t 2)) (mpbird (Lsyl ble_countedC anr) (iand ,(from 3 'anl 'anr 'anl)
+								(Lsyl ble_labelLia (iand (iand (iand ,(from 1 'anr 'anl) ,(from 3 'anl 'anl 'anr 'anl 'anl)) ,(nat-t 3)) (iand ,(from 1 'anr 'anr) ,(from 3 'anl 'anr 'anr)))))))))))))
+					'(j m o f r)))))
+		(theorem F pub ble_lowShaped ((F class)) "ble_low F -> ble_shaped F"
+			(named (foldr (λ (x p) `(!! eximi ,x ,p)) 'anl fields)))
 	))
