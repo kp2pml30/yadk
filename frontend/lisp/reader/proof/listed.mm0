@@ -1,0 +1,10 @@
+import "smalls.mm0";
+import "texts.mm0";
+--| The node `X` is an integer, and that is the octet `C`
+def lrc_octetAt (M B X C: class): wff = $ lrn_slot M B X mz u1 /\ lrn_slot M B X u1 (pMul u2 C) $;
+--| The list of a datum #u8(…) from `P` on has the octets `C`: the first one is in the node at `P`, the others are from the next node on
+def lrc_nextOctet (M B Q P E C: class) (.a .r .b .o .g .t: set): wff = $
+  E. a E. r E. b E. o E. g E. t (((P = lrn_at B a /\ pNat a) /\ (lrn_slot M B a u2 r /\ lrc_octetAt M B a b)) /\
+    ((word_below word_mod8 b /\ C = seq_cons b t) /\ (lrn_list M B Q (Tb1 u1) r o E g /\ lp_octets g t))) $;
+theorem lrc_octetsNext (M B Y T: class) (p s e d c: set): $ lrn_list M B (lrn_leafs Y T) (Tb1 u1) p s e d /\ lp_octets d c ->
+  p = mz /\ c = bytes_empty \/ lrc_nextOctet M B (lrn_leafs Y T) p e c $;
