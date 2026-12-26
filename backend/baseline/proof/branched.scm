@@ -53,7 +53,7 @@
 		(define (kept z y m n) (sp "blr_kept A B S" z "Eh" y m n))
 		(define (inv m) (str "(" (kept "Z" "Y" "M" m) #" /\ pr " m " (pr w (pr f e)) e. Br)"))
 		(define (gone x g r) (str "(pNat " x #" /\ pAdd " g " " x " = " r ")"))
-		(define (at-item m) (str "(blr_work " m #" A S Fc Ec Wc /\ blr_allowed " m " A Dp Fc)"))
+		(define (at-item m) (str "(blr_work " m #" A S Fc Ec Wc /\ blr_allowed " m " A S Dp Fc Ec Wc)"))
 		(define log-in "(blo_and H e)")
 		(define ends "Zs Dp Ev Eh Lo Co Cc Cb")
 

@@ -24,10 +24,10 @@ def blt_work (M T Q F E X: class) (.g .l .s: set): wff = $ blt_head M T Q F E /\
   ((blt_at M T Q blf_work_front g /\ blt_at M T Q blf_work_list l) /\ blt_at M T Q blf_work_shift s) /\ (blt_words M T Q g l s E X /\ ((g = mz /\ paLT s blc_names) \/ blt_isLow F)))) $;
 def blt_record (M T Q F E X: class): wff = $ blt_head M T Q F E /\ blt_words M T Q mz (pAdd Q blc_size_record) mz E X $;
 --| The items to come, the next one first: those on the stack, which is from `B` to `p`, from the top down, then the records from `q` to `Z`. `Dp` has the
---| pairs of a place and an item that may be there, the place `B` for a record: how much of the stack an op needs, and which ops only a record may have.
+--| pairs of a place and an item that may be there, `mz` for a record: how much of the stack an op needs, and which ops only a record may have.
 --| Words of the stack's items are in `T`, those of the records in `U`
 def blt_comesRule (M T U B Z Dp: class) (.i .y .p .q .f .e .x .r: set): class = $ relationClass i y (y = pr (pr B Z) mz \/ (
-  E. q E. f E. e E. x E. r ((pr (pr B (pAdd (pAdd q blc_size_record) (pMul u8 e))) r e. i /\ (pr B f e. Dp /\ blt_record M U q f e x)) /\
+  E. q E. f E. e E. x E. r ((pr (pr B (pAdd (pAdd q blc_size_record) (pMul u8 e))) r e. i /\ (pr mz f e. Dp /\ blt_record M U q f e x)) /\
     y = pr (pr B q) (pr (blt_with f e x) r)) \/
   E. p E. q E. f E. e E. x E. r ((pr (pr p q) r e. i /\ (((pNat p /\ ~ paLT p B) /\ pr p f e. Dp) /\ blt_work M T p f e x)) /\
     y = pr (pr (pAdd p blc_size_work) q) (pr (blt_with f e x) r)))) $;
@@ -35,7 +35,7 @@ def blt_comes (M T U B Z Dp P Q R: class): wff = $ sx_ind (blt_comesRule M T U B
 --| Nothing is to come, a record is before the others, and an item is pushed
 theorem blt_comesNone (M T U B Z Dp: class) (hB: $ xSet B $) (hZ: $ xSet Z $): $ blt_comes M T U B Z Dp B Z mz $;
 theorem blt_comesNext (M T U B Z Dp Q F E X R: class) (hB: $ xSet B $) (hQ: $ xSet Q $) (hF: $ xSet F $) (hE: $ xSet E $) (hX: $ xSet X $) (hR: $ xSet R $):
-  $ blt_comes M T U B Z Dp B (pAdd (pAdd Q blc_size_record) (pMul u8 E)) R /\ (pr B F e. Dp /\ blt_record M U Q F E X) ->
+  $ blt_comes M T U B Z Dp B (pAdd (pAdd Q blc_size_record) (pMul u8 E)) R /\ (pr mz F e. Dp /\ blt_record M U Q F E X) ->
     blt_comes M T U B Z Dp B Q (pr (blt_with F E X) R) $;
 theorem blt_comesPush (M T U B Z Dp P Q F E X R: class) (hP: $ xSet P $) (hQ: $ xSet Q $) (hF: $ xSet F $) (hE: $ xSet E $) (hX: $ xSet X $) (hR: $ xSet R $):
   $ blt_comes M T U B Z Dp P Q R /\ (((pNat P /\ ~ paLT P B) /\ pr P F e. Dp) /\ blt_work M T P F E X) ->

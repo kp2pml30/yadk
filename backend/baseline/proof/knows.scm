@@ -37,7 +37,7 @@
 		(define (all m r) (str "blr_all J V Vf " m " A B C O S G I Q H Sr D W Z F " r " Hw Ls Ad Nb K"))
 		(define to-do "(pr Un (pr (blt_with Fi E X) Is))")
 		(define (state m y r rn kc)
-			(str "(((blm_ready P L " m #" A N /\ ((blr_high " m #" A S Fi E X /\ blr_allowed " m #" A Dp Fi) /\ blr_roomy " m #" A)) /\ " (all m r) #") /\ ((blr_coming " m #" A S Zs Dp Is /\ (pr " m " " y #" e. Ev /\ pr "
+			(str "(((blm_ready P L " m #" A N /\ ((blr_high " m #" A S Fi E X /\ blr_allowed " m #" A S Dp Fi E X) /\ blr_roomy " m #" A)) /\ " (all m r) #") /\ ((blr_coming " m #" A S Zs Dp Is /\ (pr " m " " y #" e. Ev /\ pr "
 				m " " to-do #" e. Lo)) /\ (" r " = pAdd " kc " " rn #" /\ pNat " rn ")))"))
 		(define before (state "M" "Y" "Rg" "Re" "Kg"))
 		(define scope-in (str "(" (load "M" "scope" "s") #" /\ (pNat s /\ paLT s u10000000000))"))
@@ -52,8 +52,8 @@
 		(theorem F blr_roomyNow ((M N A B C O S Zs Dp Is class) (bound p q x y set))
 			#"(bls_order A B C O S /\ blm_same (blr_behind A S) M N) /\ (blr_coming M A S Zs Dp Is /\ blr_roomy M A) -> blr_roomy N A"
 			`(Lmpd (Lsyl (!! blr_comingOut p q) ,(on 'anr 'anl)) (!! opsElim p (!! opsElim q (exp (Lsyl (!! blr_roomyKeep p x y) (iand ,(on 'anl 'anl) (iand ,(on 'anr 'anl 'anl 'anl) ,(on 'anl 'anr 'anr)))))))))
-		(theorem F blr_allowedNow ((M N A B C O S Zs Dp Is Fi class) (bound p q x y set))
-			#"(bls_order A B C O S /\ blm_same (blr_behind A S) M N) /\ (blr_coming M A S Zs Dp Is /\ blr_allowed M A Dp Fi) -> blr_allowed N A Dp Fi"
+		(theorem F blr_allowedNow ((M N A B C O S Zs Dp Is Fi E X class) (bound p q x y set))
+			#"(bls_order A B C O S /\ blm_same (blr_behind A S) M N) /\ (blr_coming M A S Zs Dp Is /\ blr_allowed M A S Dp Fi E X) -> blr_allowed N A S Dp Fi E X"
 			`(Lmpd (Lsyl (!! blr_comingOut p q) ,(on 'anr 'anl)) (!! opsElim p (!! opsElim q (exp (Lsyl (!! blr_allowedKeep p x y) (iand ,(on 'anl 'anl) (iand ,(on 'anr 'anl 'anl 'anl) ,(on 'anl 'anr 'anr)))))))))
 		# from the paths to `stat`, the state, the change of the frame and `scope`: the state at `m`
 		(define (all-moved state-at frame-same)
