@@ -35,12 +35,12 @@
 			(flat #"A. j A. b ((pNat j /\ ~ blt_inHole K j) -> (abs_ob V j b <-> abs_ob W j b)) /\
 			A. p A. u (pr p u e. K -> (pNat p /\ ~ paLT I (pAdd p u4)) /\ E. l E. f (u = pr l f /\ blt_means W Ls Z p l f))"))
 		(define chain-rows (flat #"y = pr mz mz \/ E. p E. q E. f E. d (((pr q d e. i /\ ((pNat p /\ pNat q) /\ ~ p = mz)) /\
-			(blt_four V p (pAdd f (pMul u2 q)) /\ (f = mz \/ f = u1))) /\ y = pr p (yb_set d p f))"))
-		(def F blt_chainRule ((V class) (dummy i y p q f d set)) class (str "relationClass i y (" chain-rows ")"))
-		(def F blt_chain ((V P D class)) wff "sx_ind (blt_chainRule V) (pr P D)")
+			((blt_four V p (pAdd f (pMul u2 q)) /\ (f = mz \/ f = u1)) /\ pr p (pr B f) e. K)) /\ y = pr p (yb_set d p f))"))
+		(def F blt_chainRule ((V K B class) (dummy i y p q f d set)) class (str "relationClass i y (" chain-rows ")"))
+		(def F blt_chain ((V K B P D class)) wff "sx_ind (blt_chainRule V K B) (pr P D)")
 		(def F blt_entry ((V Ls Z K B E class) (dummy x p d q f set)) wff
 			(flat #"E. x (blt_address Ls B x /\ E = pAdd u1 (pMul u2 x)) /\ A. q A. f ~ pr q (pr B f) e. K \/
-			E. p E. d ((E = pMul u2 p /\ blt_chain V p d) /\ A. q A. f (pr q f e. d <-> pr q (pr B f) e. K))"))
+			E. p E. d (((pNat p /\ E = pMul u2 p) /\ blt_chain V K B p d) /\ A. q A. f (pr q f e. d <-> pr q (pr B f) e. K))"))
 		(define (word l) (str "(pAdd (pAdd A blc_size_arena) (pMul u8 " l "))"))
 		(define (each-word what) (str #"A. l ((pNat l /\ paLT l N) -> " what ")"))
 		(def F blt_table ((M A N V Ls Z K class) (dummy l e set)) wff (each-word (str "E. e (mem_raw_loadRel M " (word "l") #" u8 e /\ blt_entry V Ls Z K l e)")))
@@ -53,18 +53,19 @@
 			'(ibid (exp (Lsyl (!! blt_noEl u) (mpbid (Lsyl blt_inC anl) anr))) (exp (Lsyl (!! blt_noEl u) anr))))
 		(theorem F pub blt_owedNone ((V Ls Z I class)) "T. -> blt_owed V V Ls Z mz I"
 			(named '(iand (!! iald j (!! iald b (La1i (a1i biid)))) (!! iald p (!! iald u (La1i (!! blt_noEl u1)))))))
-		(def F local blt_chainRow ((V class) (i y set) (dummy p q f d set)) wff chain-rows)
-		(theorem F blt_chainRowC ((V class) (i y j z set)) #"i = j /\ y = z -> (blt_chainRow V i y <-> blt_chainRow V j z)" (proof (by congr)))
-		(theorem F blt_chainAt ((V class) (i y set)) #"iterEdge i y (blt_chainRule V) <-> blt_chainRow V i y"
+		(def F local blt_chainRow ((V K B class) (i y set) (dummy p q f d set)) wff chain-rows)
+		(theorem F blt_chainRowC ((V K B class) (i y j z set)) #"i = j /\ y = z -> (blt_chainRow V K B i y <-> blt_chainRow V K B j z)" (proof (by congr)))
+		(theorem F blt_chainAt ((V K B class) (i y set)) #"iterEdge i y (blt_chainRule V K B) <-> blt_chainRow V K B i y"
 			(with-dummies (d1 d2 d3 d4) `(!! relationAt i1 y1 @ exp @ Lsyl blt_chainRowC (iand ,(eqs 'anl) ,(eqs 'anr)))))
-		(theorem F blt_chainNoneRow ((V class) (i y set)) "y = pr mz mz -> blt_chainRow V i y" (named 'orl))
-		(theorem F blt_chainNone ((V class) (p d set)) #"p = mz /\ d = mz -> blt_chain V p d"
+		(theorem F blt_chainNoneRow ((V K B class) (i y set)) "y = pr mz mz -> blt_chainRow V K B i y" (named 'orl))
+		(theorem F blt_chainNone ((V K B class) (p d set)) #"p = mz /\ d = mz -> blt_chain V K B p d"
 			`(Lmpd (La1i (xSetP xSetS xSetS)) (!! sx_indI0c y (exp (!! iald i (Lsyl (bi2i blt_chainAt) (Lsyl blt_chainNoneRow
 				,(tr 'anr '(sylc xPairEq (Lsyl anl anl) (Lsyl anr anl))))))))))
 		(theorem F blt_twice () "pMul u2 mz = mz" (proof (by lia)))
-		(theorem F blt_twice0 ((E P class)) #"E = mz /\ P = mz -> E = pMul u2 P" (tr 'anl (sym (tr '(sylc pMulEq (La1i mEqId) anr) '(La1i blt_twice)))))
+		(theorem F blt_twice0 ((E P class)) #"E = mz /\ P = mz -> pNat P /\ E = pMul u2 P"
+			`(iand (mpbird (Lsyl bNatCong anr) (La1i pZeroNat)) ,(tr 'anl (sym (tr '(sylc pMulEq (La1i mEqId) anr) '(La1i blt_twice))))))
 		(theorem F blt_entryWaits ((V Ls Z K B class) (e set) (bound p d q f set))
-			#"(e = pMul u2 p /\ blt_chain V p d) /\ A. q A. f (pr q f e. d <-> pr q (pr B f) e. K) -> blt_entry V Ls Z K B e" (named `(orrd ,(ex '(p d) 'Lid))))
+			#"((pNat p /\ e = pMul u2 p) /\ blt_chain V K B p d) /\ A. q A. f (pr q f e. d <-> pr q (pr B f) e. K) -> blt_entry V Ls Z K B e" (named `(orrd ,(ex '(p d) 'Lid))))
 		(theorem F blt_entryNone ((V Ls Z B class) (e set) (bound p d q f u set)) "e = mz -> blt_entry V Ls Z mz B e"
 			(wits `((p ,(num 0)) (d ,(num 0)))
 				`(Lsyl (!! blt_entryWaits p d q f) (iand (iand (Lsyl blt_twice0 (iand ,(up 2) ,(at 2 1))) (Lsyl blt_chainNone (iand ,(at 2 1) ,(at 2 2))))
