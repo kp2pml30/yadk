@@ -125,7 +125,7 @@
 		# the output is not touched before I
 		(theorem F blr_wordUnder ((B O J E class)) #"((pNat B /\ pNat O) /\ (pNat J /\ pNat E)) /\ (~ paLT O B /\ ~ paLT B E) -> ~ paLT (pAdd O J) E" (proof (by lia :cert ((0 1) (1 1)))))
 		(theorem F blr_upBlocks ((A B C O S class)) (str #"((pNat A /\ pNat B) /\ (pNat C /\ (pNat O /\ pNat S))) /\ ((~ paLT B (pAdd A " (number-text arena)
-			#") /\ ~ paLT C B) /\ (~ paLT O C /\ ~ paLT (pAdd A S) O)) -> ~ paLT O B") (proof (by lia :cert ((1 1) (2 1)))))
+			#") /\ ~ paLT C B) /\ (~ paLT O C /\ (~ paLT (pAdd A S) O /\ ~ paLT u800000000000 (pAdd A S)))) -> ~ paLT O B") (proof (by lia :cert ((1 1) (2 1)))))
 		(theorem F blr_afterWait ((A B C O S I Nb Bl class) (bound j set)) (str "(" order #" /\ pNat I) /\ (" near-name ") -> blo_after O I " waiting)
 			(let ((ord (on 'anl 'anl 'anl)))
 				(named `(!! iald j (exp (Lsyl blm_freeBoth (iand (Lmpd anr (Lsyl (!! eal j) (Lsyl bls_afterOut anll)))
