@@ -27,7 +27,7 @@
 		(define string-way
 			(list "lrw_stringOctets" "row-datum+61"
 				`(,ready (word S) (base X 32) (load A 3896 (at X 0)) (load A 3904 V) (word H) (word C) (word B) (word O) (load A "reader_text" H) (load X 24 C)
-					(fact (add H C) B "cgr_sum H C B") (fact (add B 1) O "cgr_sum B u1 O"))
+					(fact (add H C) B #"(paRem (pAdd H C) (pow2 u40) B /\ yb_bits u40 B)" wrap) (fact (add B 1) O #"(paRem (pAdd B u1) (pow2 u40) O /\ yb_bits u40 O)" wrap))
 				'((at A 0) S) '() '(span A "reader_octets-frame" "reader_is-frame") '((load A "reader_octets-frame" (word "row-datum+52")) (load A 5560 S)) (ok-goal "octets-slot" '("A" "V" "O" "mz"))))
 		(define F (apply way (cons F string-way)))
 		(define F (apply way-go (cons F string-way)))
