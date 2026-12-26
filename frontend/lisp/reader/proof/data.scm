@@ -22,7 +22,7 @@
 		(import-unit F frontend/lisp/reader/proof/grows:F)
 
 		# -- 2 places: in front of `next-item` with the items T, and in front of `wait-elements` with the nodes from P on of a list of the kind K
-		(def F lrc_item ((K X T class)) class "pr (pr K X) T")
+		(def F lrc_item ((K N X T class)) class "pr (pr K (pr N (pr mz (pr mz (pr mz (pr X mz)))))) T")
 		(def F lrc_at ((W T G S Z N class)) wff "pr mz (pr T (pr (pr G S) (pr Z N))) e. W")
 		(def F lrc_loop ((W K P T G S N class)) wff "pr u1 (pr (pr K P) (pr T (pr (pr G S) N))) e. W")
 		(def F lrc_more ((G S H R class)) wff #"lrc_less G H /\ ((pNat S /\ pNat R) /\ ~ paLT R S)")
@@ -34,7 +34,9 @@
 		(define datum "(Tb1 (Tb1 u2))")
 		(define element "(Tb0 (Tb0 (Tb1 u1)))")
 		(define a-pair "(Tb1 (Tb0 (Tb1 u1)))")
-		(define (item k x) (str "(lrc_item " k " " x " t)"))
+		(define (node-item k x t) (str "(lrc_item " k " (lrn_at B " x ") mz " t ")"))
+		(define (item k x) (if (eq? k a-pair) (str "(lrc_item " k " mz " x " t)") (node-item k x "t")))
+		(define (node-items k t) `((,k (the n lqaAddSet) 0 0 0 0 . 0) . ,t))
 		(define node-at (str "lrc_at W " (item datum "x") " g s z m"))
 		(define rules
 			(list
@@ -51,7 +53,7 @@
 				(list "Last" '(a t g s n m)
 					(str "((" (below "a") #" /\ lrn_slot M B a u2 mz) /\ (lrc_loop W u4 mz " (item datum "a") #" g s n /\ lrc_fits n m)) -> lrc_loop W u4 (lrn_at B a) t g s m"))
 				(list "Element" '(a t g s z n m)
-					(str "(lrc_at W (lrc_item " datum " a " (item a-pair "z") #") g s z n /\ lrc_fits n m) -> lrc_at W " (item element "a") " g s z m"))
+					(str "(lrc_at W " (node-item datum "a" (item a-pair "z")) #" g s z n /\ lrc_fits n m) -> lrc_at W " (item element "a") " g s z m"))
 				(list "Pair" '(y c d t g s z n m)
 					(str #"((pr z c e. g /\ pr y d e. g) /\ (lrc_after W t g s (lm_pair c d) n /\ lrc_fits n m)) -> lrc_at W " (item a-pair "y") " g s z m"))))
 		(define (text-of name) (let ((r (assoc name rules))) (str (foldr (λ (v s) (str "A. " v " " s)) "" (cadr r)) "(" (caddr r) ")")))
@@ -111,19 +113,19 @@
 		(define (both-nat n m p) (str "((pNat " n #" /\ pNat " m #") /\ " p ")"))
 		(define (between a b more) (str "(" (nats (cons a (cons b '()))) #" /\ " more ")"))
 		(define go-given #"((pr u1 lm_nil e. G /\ pNat S) /\ lrc_after W T G S D N)")
-		(def F local lrcNodeOne ((W X E D T G S Z N M class)) wff
-			(str "(" go-given #" /\ " (both-nat "N" "M" (node-room "X" "E" "N" "M")) ") -> lrc_at W (lrc_item " datum " X T) G S Z M"))
+		(def F local lrcNodeOne ((B W X E D T G S Z N M class)) wff
+			(str "(" go-given #" /\ " (both-nat "N" "M" (node-room "X" "E" "N" "M")) ") -> lrc_at W " (node-item datum "X" "T") " G S Z M"))
 		(def F local lrcRowOne ((W K P I E D T G S N M class)) wff
 			(str "(" go-given #" /\ " (both-nat "N" "M" (row-room "I" "E" "N" "M")) ") -> lrc_loop W K P T G S M"))
-		(def F local lrcNodeAll ((W X E D class) (dummy t g s z n m set)) wff "A. t A. g A. s A. z A. n A. m lrcNodeOne W X E D t g s z n m")
+		(def F local lrcNodeAll ((B W X E D class) (dummy t g s z n m set)) wff "A. t A. g A. s A. z A. n A. m lrcNodeOne B W X E D t g s z n m")
 		(def F local lrcRowAll ((W K P I E D class) (dummy t g s n m set)) wff "A. t A. g A. s A. n A. m lrcRowOne W K P I E D t g s n m")
-		(theorem F lrcNodeOneC ((W X E D T G S Z N M A B C F H I class))
-			#"T = A /\ (G = B /\ (S = C /\ (Z = F /\ (N = H /\ M = I)))) -> (lrcNodeOne W X E D T G S Z N M <-> lrcNodeOne W X E D A B C F H I)" (proof (by congr)))
+		(theorem F lrcNodeOneC ((B W X E D T G S Z N M A J C F H I class))
+			#"T = A /\ (G = J /\ (S = C /\ (Z = F /\ (N = H /\ M = I)))) -> (lrcNodeOne B W X E D T G S Z N M <-> lrcNodeOne B W X E D A J C F H I)" (proof (by congr)))
 		(theorem F lrcRowOneC ((W K P I E D T G S N M A B C H F class))
 			#"T = A /\ (G = B /\ (S = C /\ (N = H /\ M = F))) -> (lrcRowOne W K P I E D T G S N M <-> lrcRowOne W K P I E D A B C H F)" (proof (by congr)))
-		(theorem F lrcNodeUse ((W X E D class) (t g s z n m set)) "lrcNodeAll W X E D -> lrcNodeOne W X E D t g s z n m" (use-all '(t1 g1 s1 z1 n1 m1) '(t g s z n m) 'lrcNodeOneC))
+		(theorem F lrcNodeUse ((B W X E D class) (t g s z n m set)) "lrcNodeAll B W X E D -> lrcNodeOne B W X E D t g s z n m" (use-all '(t1 g1 s1 z1 n1 m1) '(t g s z n m) 'lrcNodeOneC))
 		(theorem F lrcRowUse ((W K P I E D class) (t g s n m set)) "lrcRowAll W K P I E D -> lrcRowOne W K P I E D t g s n m" (use-all '(t1 g1 s1 n1 m1) '(t g s n m) 'lrcRowOneC))
-		(theorem F lrcNodeOn ((W X E D T Z class) (g s n m set) (ht #"xSet T") (hz #"xSet Z")) "lrcNodeAll W X E D -> lrcNodeOne W X E D T g s Z n m"
+		(theorem F lrcNodeOn ((B W X E D T Z class) (g s n m set) (ht #"xSet T") (hz #"xSet Z")) "lrcNodeAll B W X E D -> lrcNodeOne B W X E D T g s Z n m"
 			`(!! opsUse t (La1i ht) (!! opsUse z (La1i hz)
 				(mpbid (Lsyl lrcNodeOneC (iand ,(at 2 1) (iand ,refl (iand ,refl (iand anr (iand ,refl ,refl)))))) (Lsyl lrcNodeUse ,(up 2))))))
 		(theorem F lrcRowOn ((W K P I E D T class) (g s n m set) (ht #"xSet T")) "lrcRowAll W K P I E D -> lrcRowOne W K P I E D T g s n m"
@@ -136,7 +138,7 @@
 		(define (most e) (str #"(pNat H /\ ~ paLT H " e ")"))
 		(theorem F lrcNodeBelow ((X E H class)) (str (under "X" "E") #" /\ " (most "E") " -> " (below "X")) (proof (by lia :cert (#false ((0 1) (1 1))))))
 		(theorem F lrcMostToo ((X E H class)) (str (up-to "X" "E") #" /\ " (most "E") " -> " (most "X")) (proof (by lia :cert (#false ((0 1) (1 1))))))
-		(def F local lrcNodeGo ((M B Q H W X E D class)) wff (str (under "X" "E") #" /\ (lrn_is M B Q X E D /\ (" (most "E") " -> lrcNodeAll W X E D))"))
+		(def F local lrcNodeGo ((M B Q H W X E D class)) wff (str (under "X" "E") #" /\ (lrn_is M B Q X E D /\ (" (most "E") " -> lrcNodeAll B W X E D))"))
 		(def F local lrcRowGo ((M B Q H W K P I E D class)) wff (str (up-to "I" "E") #" /\ ((K = u4 -> ~ P = mz) /\ (lrn_list M B Q K P I E D /\ (" (most "E") " -> lrcRowAll W K P I E D)))"))
 		(def F local lrcNodeClaim ((M B Q H W X E D class)) wff "lrc_turns M B Q H W -> lrcNodeGo M B Q H W X E D")
 		(def F local lrcRowClaim ((M B Q H W K P I E D class)) wff "lrc_turns M B Q H W -> lrcRowGo M B Q H W K P I E D")
@@ -207,13 +209,13 @@
 			(after-all `(Lmpd (iand (iand ,(snd 'anr) ,(less (fst (fst (snd (up 1)))) (fst 'anr)))
 				(iand (Lsyl lrcAfterOn (iand ,(snd (fst (snd (up 1)))) ,(fst 'anr))) ,(snd (snd (up 1))))) ,(turn-of 'Pair (fst (up 1))))))
 		(theorem F lrcElementAfter ((M B Q H W class) (a b c d t g s n j k m set))
-			(str #"(lrc_turns M B Q H W /\ lrcNodeAll W a b c) /\ (((pr u1 lm_nil e. g /\ pNat s) /\ lrc_after W t g s (lm_pair c d) n) /\ ((lrc_fits n j /\ "
+			(str #"(lrc_turns M B Q H W /\ lrcNodeAll B W a b c) /\ (((pr u1 lm_nil e. g /\ pNat s) /\ lrc_after W t g s (lm_pair c d) n) /\ ((lrc_fits n j /\ "
 				(both-nat "j" "k" (node-room "a" "b" "j" "k")) #") /\ lrc_fits k m)) -> lrc_after W " (item element "a") " g s d m")
 			(let* ((h (up 1)) (go (fst (snd h))) (room (snd (snd h))) (grown (fst 'anr)))
 				(after-all `(Lmpd (iand
 					(Lmpd (iand (iand (iand (Lsyl lrcLessNil (iand ,(fst grown) ,(fst (fst go)))) ,(snd (fst (snd grown))))
 						(Lsyl lrcPairAfter (iand ,(fst (fst h)) (iand (iand ,(snd 'anr) (Lsyl lrcAfterOn (iand ,(snd go) ,grown))) ,(fst (fst room))))))
-						,(snd (fst room))) (Lsyl (lrcNodeOn ,(tset '((13 . z2) . t)) xSetS),(snd (fst h))))
+						,(snd (fst room))) (Lsyl (lrcNodeOn ,(tset '((13 0 0 0 0 z2 . 0) . t)) xSetS) ,(snd (fst h))))
 					,(snd room)) ,(turn-of 'Element (fst (fst h)))))))
 
 		# -- A node from its parts. In the context of a proof there are the parts, `lrc_turns` and what goes on behind it
@@ -275,7 +277,7 @@
 					`(iand (Lsyl lrcRowOver ,sizes) (iand (Lsyl ax_1 ,(somewhere 1 node is-at)) (iand (Lsyl lrn_last (iand ,facts ,(fst (snd node)))) (exp ,(row-all
 						(open `(Lsyl (!! lrcLastRoom k o) (iand ,(downs 2 sizes) ,(room-of 0))) (list '(k o)
 							`(mpbird (Lsyl lrcLoopC (iand ,refl (iand ,(downs 3 is-at) ,refl))) (Lmpd (iand (iand (Lsyl lrcNodeBelow (iand ,(downs 3 (fst node)) ,to-b)) ,(downs 3 (snd (snd facts))))
-								(iand (Lsyl (lrcEndOn ,(num-set 4) ,(tset '((11 . a) . t3))) (iand ,(fst (snd (fst (snd (up 4))))) (iand
+								(iand (Lsyl (lrcEndOn ,(num-set 4) ,(tset (node-items 11 't3))) (iand ,(fst (snd (fst (snd (up 4))))) (iand
 									(Lmpd (iand ,(go-of 1) ,(fst 'anr)) (Lsyl (lrcNodeOn xSetS ,(num-set 1)) (Lmpd ,to-b ,(downs 3 (snd (snd node)))))) ,(fst (snd 'anr))))) ,(snd (snd 'anr))))
 								,(turn-of 'Last (snd (up 4))))))))))))))))
 		(define more-facts #"(p = lrn_at B a /\ (pNat i /\ ~ paLT a i)) /\ lrn_slot M B a u2 r")
@@ -290,7 +292,7 @@
 								`(mpbird (Lsyl lrcLoopC (iand ,refl (iand ,(downs h is-at) ,refl))) (Lmpd
 									(iand (iand (Lsyl lrcNodeBelow (iand ,(downs h (fst node)) ,to-b)) (iand ,(downs h (snd facts)) ,(downs h (fst (snd row))))) (iand
 										(Lmpd (iand (iand ,(fst (go-of 1)) (Lsyl lrcElementAfter (iand (iand ,(snd (up 5)) (Lmpd ,to-b ,(downs h (snd (snd node))))) (iand ,(go-of 1) ,(fst 'anr))))) ,(fst (snd 'anr)))
-											(Lsyl (lrcRowOn ,(tset '((12 . a) . t3))) (Lmpd ,(snd (up 2)) ,(downs h (snd (snd (snd row)))))))
+											(Lsyl (lrcRowOn ,(tset (node-items 12 't3))) (Lmpd ,(snd (up 2)) ,(downs h (snd (snd (snd row)))))))
 										,(snd (snd 'anr))))
 									,(turn-of 'Step (snd (up 5)))))))))))))))))
 
@@ -366,6 +368,6 @@
 				(!! iald k1 (!! iald p1 (!! iald j1 (!! iald e1 (!! iald d1 (exp (!! lrcRowStep z)))))))) (anim2 (bi1i lrnAt)))))))
 		(theorem F pub lrc_walk ((M B Q H W class) (x e d t g s z n m set))
 			(flat #"((lrc_turns M B Q H W /\ (pNat H /\ ~ paLT H e)) /\ lrn_is M B Q x e d) /\ (((pr u1 lm_nil e. g /\ pNat s) /\ lrc_after W t g s d n) /\
-				((pNat n /\ pNat m) /\ ~ paLT (pAdd (pAdd m (pMul (Tb1 u2) x)) (Tb1 u1)) (pAdd n (pMul (Tb1 u2) e)))) -> lrc_at W (lrc_item (Tb1 (Tb1 u2)) x t) g s z m")
+				((pNat n /\ pNat m) /\ ~ paLT (pAdd (pAdd m (pMul (Tb1 u2) x)) (Tb1 u1)) (pAdd n (pMul (Tb1 u2) e)))) -> lrc_at W (lrc_item (Tb1 (Tb1 u2)) (lrn_at B x) mz t) g s z m")
 			`(Lmpd anr (Lsyl lrcNodeUse (Lmpd ,(snd (fst 'anl)) ,(snd (snd `(Lmpd ,(fst (fst 'anl)) (Lsyl lrcClaimsNode (Lsyl lrcClaimsAll ,(snd 'anl))))))))))
 ))

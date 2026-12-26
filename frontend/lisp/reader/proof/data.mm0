@@ -5,7 +5,7 @@ import "grows.mm0";
 --| `T` is what waits: items, each a number of `do-rows` with a node or a slot, the next one first. `W` has the places from which all goes well in
 --| at most `N` steps, for the constants `G` in the slots below `S`: in front of `next-item`, where `made` is `Z`, and in front of `wait-elements`, where
 --| the nodes from `P` on of a list of the kind `K` don't wait yet
-def lrc_item (K X T: class): class = $ pr (pr K X) T $;
+def lrc_item (K N X T: class): class = $ pr (pr K (pr N (pr mz (pr mz (pr mz (pr X mz)))))) T $;
 def lrc_at (W T G S Z N: class): wff = $ pr mz (pr T (pr (pr G S) (pr Z N))) e. W $;
 def lrc_loop (W K P T G S N: class): wff = $ pr u1 (pr (pr K P) (pr T (pr (pr G S) N))) e. W $;
 --| There may be more constants
@@ -16,30 +16,30 @@ def lrc_fits (N M: class): wff = $ (pNat N /\ pNat M) /\ paLT N M $;
 --| What the rows of quoted data do for the nodes `M B Q` of `lrn_is` below `H`: a leaf, a list, octets
 def lrc_doesLeaf (M B Q H W: class) (.k .v .q .d .x .t .g .s .z .n .m: set): wff = $
   A. k A. v A. q A. d A. x A. t A. g A. s A. z A. n A. m ((((pNat x /\ paLT x H) /\ (pr k (pr v (pr q d)) e. Q /\ (lrn_slot M B x mz k /\ (lrn_slot M B x u1 v /\
-    lrn_slot M B x (Tb1 u1) q)))) /\ (lrc_after W t g s d n /\ lrc_fits n m)) -> lrc_at W (lrc_item (Tb1 (Tb1 u2)) x t) g s z m) $;
+    lrn_slot M B x (Tb1 u1) q)))) /\ (lrc_after W t g s d n /\ lrc_fits n m)) -> lrc_at W (lrc_item (Tb1 (Tb1 u2)) (lrn_at B x) mz t) g s z m) $;
 def lrc_doesList (M B Q H W: class) (.w .p .x .t .g .s .z .n .m: set): wff = $
   A. w A. p A. x A. t A. g A. s A. z A. n A. m ((((pNat x /\ paLT x H) /\ (lrn_listed w /\ (lrn_slot M B x mz w /\ lrn_slot M B x u1 p))) /\
-    (lrc_loop W w p t g s n /\ lrc_fits n m)) -> lrc_at W (lrc_item (Tb1 (Tb1 u2)) x t) g s z m) $;
+    (lrc_loop W w p t g s n /\ lrc_fits n m)) -> lrc_at W (lrc_item (Tb1 (Tb1 u2)) (lrn_at B x) mz t) g s z m) $;
 def lrc_doesOctets (M B Q H W: class) (.p .i .e .d .c .x .t .g .s .z .n .m: set): wff = $
   A. p A. i A. e A. d A. c A. x A. t A. g A. s A. z A. n A. m (((((pNat x /\ paLT x H) /\ ~ paLT H e) /\ (lp_octets d c /\ ((lrn_slot M B x mz (Tb1 u2) /\ lrn_slot M B x u1 p) /\
     lrn_list M B Q (Tb1 u1) p i e d))) /\ (lrc_after W t g s (lp_bytes c) n /\ ((pNat n /\ pNat m) /\ paLT (pAdd n e) (pAdd m i)))) ->
-    lrc_at W (lrc_item (Tb1 (Tb1 u2)) x t) g s z m) $;
+    lrc_at W (lrc_item (Tb1 (Tb1 u2)) (lrn_at B x) mz t) g s z m) $;
 --| The end of `wait-elements`, a node more in it, and the last node of a dotted list, which is no element
 def lrc_doesEnd (M B Q H W: class) (.w .t .g .s .z .n .m: set): wff = $
   A. w A. t A. g A. s A. z A. n A. m (((z = u1 /\ lrc_at W t g s z n) /\ lrc_fits n m) -> lrc_loop W w mz t g s m) $;
 def lrc_doesStep (M B Q H W: class) (.w .a .r .t .g .s .n .m: set): wff = $
   A. w A. a A. r A. t A. g A. s A. n A. m ((((pNat a /\ paLT a H) /\ (lrn_slot M B a u2 r /\ (w = u4 -> ~ r = mz))) /\
-    (lrc_loop W w r (lrc_item (Tb0 (Tb0 (Tb1 u1))) a t) g s n /\ lrc_fits n m)) -> lrc_loop W w (lrn_at B a) t g s m) $;
+    (lrc_loop W w r (lrc_item (Tb0 (Tb0 (Tb1 u1))) (lrn_at B a) mz t) g s n /\ lrc_fits n m)) -> lrc_loop W w (lrn_at B a) t g s m) $;
 def lrc_doesLast (M B Q H W: class) (.a .t .g .s .n .m: set): wff = $
-  A. a A. t A. g A. s A. n A. m ((((pNat a /\ paLT a H) /\ lrn_slot M B a u2 mz) /\ (lrc_loop W u4 mz (lrc_item (Tb1 (Tb1 u2)) a t) g s n /\ lrc_fits n m)) ->
+  A. a A. t A. g A. s A. n A. m ((((pNat a /\ paLT a H) /\ lrn_slot M B a u2 mz) /\ (lrc_loop W u4 mz (lrc_item (Tb1 (Tb1 u2)) (lrn_at B a) mz t) g s n /\ lrc_fits n m)) ->
     lrc_loop W u4 (lrn_at B a) t g s m) $;
 --| An element waits for its datum and for the pair with what was made before; the pair
 def lrc_doesElement (M B Q H W: class) (.a .t .g .s .z .n .m: set): wff = $
-  A. a A. t A. g A. s A. z A. n A. m ((lrc_at W (lrc_item (Tb1 (Tb1 u2)) a (lrc_item (Tb1 (Tb0 (Tb1 u1))) z t)) g s z n /\ lrc_fits n m) ->
-    lrc_at W (lrc_item (Tb0 (Tb0 (Tb1 u1))) a t) g s z m) $;
+  A. a A. t A. g A. s A. z A. n A. m ((lrc_at W (lrc_item (Tb1 (Tb1 u2)) (lrn_at B a) mz (lrc_item (Tb1 (Tb0 (Tb1 u1))) mz z t)) g s z n /\ lrc_fits n m) ->
+    lrc_at W (lrc_item (Tb0 (Tb0 (Tb1 u1))) (lrn_at B a) mz t) g s z m) $;
 def lrc_doesPair (M B Q H W: class) (.y .c .d .t .g .s .z .n .m: set): wff = $
   A. y A. c A. d A. t A. g A. s A. z A. n A. m (((pr z c e. g /\ pr y d e. g) /\ (lrc_after W t g s (lm_pair c d) n /\ lrc_fits n m)) ->
-    lrc_at W (lrc_item (Tb1 (Tb0 (Tb1 u1))) y t) g s z m) $;
+    lrc_at W (lrc_item (Tb1 (Tb0 (Tb1 u1))) mz y t) g s z m) $;
 def lrc_turns (M B Q H W: class): wff = $
   ((lrc_doesLeaf M B Q H W /\ (lrc_doesList M B Q H W /\ lrc_doesOctets M B Q H W)) /\ (lrc_doesEnd M B Q H W /\ (lrc_doesStep M B Q H W /\ lrc_doesLast M B Q H W))) /\
     ((lrc_doesElement M B Q H W /\ lrc_doesPair M B Q H W) /\ (pNat B /\ ~ B = mz)) $;
@@ -48,4 +48,4 @@ theorem lrc_moreSame (G S: class): $ pNat S -> lrc_more G S G S $;
 --| So a whole node is made in 5 steps for each node from `x` on below `e`, less 3
 theorem lrc_walk (M B Q H W: class) (x e d t g s z n m: set): $
   ((lrc_turns M B Q H W /\ (pNat H /\ ~ paLT H e)) /\ lrn_is M B Q x e d) /\ (((pr u1 lm_nil e. g /\ pNat s) /\ lrc_after W t g s d n) /\
-    ((pNat n /\ pNat m) /\ ~ paLT (pAdd (pAdd m (pMul (Tb1 u2) x)) (Tb1 u1)) (pAdd n (pMul (Tb1 u2) e)))) -> lrc_at W (lrc_item (Tb1 (Tb1 u2)) x t) g s z m $;
+    ((pNat n /\ pNat m) /\ ~ paLT (pAdd (pAdd m (pMul (Tb1 u2) x)) (Tb1 u1)) (pAdd n (pMul (Tb1 u2) e)))) -> lrc_at W (lrc_item (Tb1 (Tb1 u2)) (lrn_at B x) mz t) g s z m $;
