@@ -32,7 +32,7 @@
 		(theorem F lrcBehind ((B W class)) #"pNat B /\ pNat W -> ~ paLT (pAdd B W) B" (proof (by lia)))
 		(theorem F lrcPartUp((S K B Q class)) #"(pNat S /\ pNat K) /\ (pNat B /\ pNat Q) -> ~ paLT (lrc_part S K B Q) B"
 			'(Lsyl lrcBehind (iand anrl (sylc pAddNat (sylc pMulNat anll anrr) anlr))))
-		(theorem F lrcUpTo ((X Y Z class)) #"((pNat X /\ pNat Y) /\ pNat Z) /\ (~ paLT Y X /\ ~ paLT Z Y) -> ~ paLT Z X" (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F lrcPartsUpTo ((X Y Z class)) #"((pNat X /\ pNat Y) /\ pNat Z) /\ (~ paLT Y X /\ ~ paLT Z Y) -> ~ paLT Z X" (proof (by lia :cert ((0 1) (1 1)))))
 
 		(define base #"pNat A /\ pNat Q")
 		(define (nat name) (cat "lrc_nat_" name))
@@ -55,7 +55,7 @@
 							(F (add-theorem F (pair before y) '((A Q class)) (pair-text before y) `(Lsyl lrcPartUp ,(sizes (caddr r) before))))
 							(below (map car (filter (λ (p) (equal? (cdr p) before)) pairs)))
 							(F (fold (λ (F x) (add-theorem F (pair x y) '((A Q class)) (pair-text x y)
-								`(Lsyl lrcUpTo (iand (iand (iand ,(nat x) ,(nat before)) ,(nat y)) (iand ,(pair x before) ,(pair before y)))))) F below)))
+								`(Lsyl lrcPartsUpTo (iand (iand (iand ,(nat x) ,(nat before)) ,(nat y)) (iand ,(pair x before) ,(pair before y)))))) F below)))
 						(rows-from F (cdr rs) (append (map (λ (x) (cons x y)) (cons before below)) pairs))))))
 
 		# -- And no field is above one
@@ -63,7 +63,7 @@
 		(define F (add-theorem F (up "steps_at") '((A Q K class)) (up-text "steps_at") `(Lsyl blm_addLe (iand (iand (iand anll anrl) (La1i ,(bkM-nat size))) anrr))))
 		(define F
 			(fold (λ (F r) (add-theorem F (up (car r)) '((A Q K class)) (up-text (car r))
-				`(Lsyl lrcUpTo (iand (iand (iand (sylc pAddNat anll anrl) (Lsyl ,(nat (cadr r)) anl)) (Lsyl ,(nat (car r)) anl)) (iand ,(up (cadr r)) (Lsyl ,(pair (cadr r) (car r)) anl)))))) F rows))
+				`(Lsyl lrcPartsUpTo (iand (iand (iand (sylc pAddNat anll anrl) (Lsyl ,(nat (cadr r)) anl)) (Lsyl ,(nat (car r)) anl)) (iand ,(up (cadr r)) (Lsyl ,(pair (cadr r) (car r)) anl)))))) F rows))
 		(theorem F lrc_nat_arena ((A Q class)) (str base " -> pNat A") 'anl)
 
 		# -- An end of a region is the number of octets behind A, the name of a field, "reader", or a part's name as a symbol
