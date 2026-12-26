@@ -36,7 +36,7 @@
 		(define (head-not c) `(mtbird (Lsyl Teqeq1 (La1i sx_headNode)) (La1i ,(sx-sym-ne c 'pReg))))
 		(theorem F blr_headNot ((P Q R class)) #"P = Q /\ ~ sx_head Q = sym_pReg -> ~ P = sx_pReg R"
 			`(mtd anr (exp ,(tr '(opsSym (Lsyl sx_headEq anll)) '(Lsyl sx_headEq anr) '(La1i sx_headNode)))))
-		(theorem F blr_regNot ((P C R class)) #"P = sx_pReg C /\ ~ C = R -> ~ P = sx_pReg R"
+		(theorem F blr_regElse ((P C R class)) #"P = sx_pReg C /\ ~ C = R -> ~ P = sx_pReg R"
 			`(mtd anr (exp ,(tr '(opsSym (La1i sx_arg1Node)) '(opsSym (Lsyl sxx_arg1Eq anll)) '(Lsyl sxx_arg1Eq anr) '(La1i sx_arg1Node)))))
 		(theorem F blr_otherReg ((C R class)) #"(sx_isNat C /\ sx_isNat R) /\ ~ C = R -> ~ natv C = natv R" '(mtd anr (exp (Lmpd anr (sylc natvInj (Lsyl anl anll) (Lsyl anr anll))))))
 		(theorem F blr_bothEq ((A B C D class)) #"A = C /\ B = D -> (A = B <-> C = D)" (proof (by congr)))
@@ -126,7 +126,7 @@
 		(define (not-by place c) (λ (st) `(Lsyl blr_headNot (iand ,(place st) ,(head-not c)))))
 		(define (last-of st) (part-of st 'anr 'anr 'anr))
 		(define (own-num st) (part-of st 'anr 'anr 'anl 'anl))
-		(define F (quiet F "own" evict-own (λ (st) `(Lsyl blr_regNot (iand ,(part-of st 'anr 'anr 'anl 'anr) ,(last-of st))))
+		(define F (quiet F "own" evict-own (λ (st) `(Lsyl blr_regElse (iand ,(part-of st 'anr 'anr 'anl 'anr) ,(last-of st))))
 			(λ (st) (append (reg-parts (own-num st) 'S 'T)
 				(list (cons '(load Q 8) (as-parts (own-num st) `(Lsyl blr_value ,(fst (words-of st)))))
 					(cons '(fact (eq (lin 0 (8 S) (1 T)) (lin 0 (8 U) (1 V)))) `(mpbid (noteqd (Lsyl blr_bothEq (iand ,(reg-is (own-num st)) ,(reg-is (num-of st)))))

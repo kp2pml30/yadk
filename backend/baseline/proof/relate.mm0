@@ -8,7 +8,7 @@ def bls_order (A B C O S: class): wff = $ ((pNat A /\ pNat B) /\ (pNat C /\ (pNa
 --| What a row may write; what the emission of octets may write, with the frames before `F`; and what `assign` may write, all for names of the sink only
 def bls_writes (A C S: class): class = $ blm_and (blm_span (pAdd A blf_pos) (pAdd A blf_out_end)) (blm_and (blm_span (pAdd A blf_head_frame) (pAdd A blf_args))
   (blm_and (blm_span (pAdd A blf_change) (pAdd A blf_changes_end)) (blm_and (blm_span (pAdd A blf_held) (pAdd A blf_order))
-    (blm_and (blm_span (pAdd A blf_head) (pAdd A blf_spare)) (blm_and (blm_span (pAdd A blf_places) (pAdd A blf_known)) (blm_span C (pAdd A S))))))) $;
+    (blm_and (blm_span (pAdd A blf_head) (pAdd A blf_rows)) (blm_and (blm_span (pAdd A blf_places) (pAdd A blf_known)) (blm_span C (pAdd A S))))))) $;
 def bls_emits (A O S F: class): class =
   $ blm_and (blm_span (pAdd A blf_pos) (pAdd A blf_out_end)) (blm_and (blm_span (pAdd A blf_head_frame) (pAdd A F)) (blm_span O (pAdd A S))) $;
 def bls_marks (A C O F: class): class = $ blm_and (blm_span (pAdd A blf_head_frame) (pAdd A F))
@@ -16,7 +16,7 @@ def bls_marks (A C O F: class): class = $ blm_and (blm_span (pAdd A blf_head_fra
 --| What no row writes, and what no emission writes
 def bls_base (A: class): class = $ blm_and (blm_span (pAdd A blf_stop) (pAdd A blf_change)) (blm_and (blm_span (pAdd A blf_changes_end) (pAdd A blf_pos))
   (blm_and (blm_span (pAdd A blf_out_end) (pAdd A blf_held)) (blm_and (blm_span (pAdd A blf_order) (pAdd A blf_head))
-    (blm_and (blm_span (pAdd A blf_spare) (pAdd A blf_head_frame)) (blm_span (pAdd A blf_args) (pAdd A blf_places)))))) $;
+    (blm_and (blm_span (pAdd A blf_rows) (pAdd A blf_head_frame)) (blm_span (pAdd A blf_args) (pAdd A blf_places)))))) $;
 --| The words that stay as `compile` has set them: the start `J` knows them, so that a later fact on them needs no other relation
 def bls_tables (A: class): class = $ blm_and (blm_span (pAdd A blf_stop) (pAdd A blf_next)) (blm_and (blm_span (pAdd A blf_rank) (pAdd A blf_lowest))
   (blm_and (blm_span (pAdd A blf_final) (pAdd A blf_top)) (blm_and (blm_span (pAdd A blf_blocks) (pAdd A blf_block_count))

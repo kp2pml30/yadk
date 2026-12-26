@@ -37,7 +37,7 @@
 			(let ((b '(Lsyl bls_natB anl)) (c '(Lsyl bls_natC anl)))
 				`(Lsyl blm_lessAnd (iand (Lsyl blm_lessSpan (Lsyl blm_underLeft (Lsyl blm_underEnds (iand (iand (iand ,(on 'anr 'anl) ,c) (iand ,b ,c)) (iand ,(on 'anr 'anr 'anl) (Lsyl ordIrrefl ,c))))))
 					,(region-less 'anl struct wide)))))
-		(define writes '(("pos" "out-end") ("head-frame" "args") ("change" "changes-end") ("held" "order") ("head" "spare") ("places" "known") (C End)))
+		(define writes '(("pos" "out-end") ("head-frame" "args") ("change" "changes-end") ("held" "order") ("head" "rows") ("places" "known") (C End)))
 		(define open-words '(("open" "opens-end")))
 		(theorem F blr_openedOpening ((A B C O S Z class)) (str between-z " -> blm_less (blr_opened A C O S Z) (blr_opening A B C S Z)")
 			(let ((c '(Lsyl bls_natC anl)) (in-writes (λ (s) `(Lsyl blm_lessLeft (Lsyl blm_lessLeft ,(region-less 'anl (list s) writes))))))
