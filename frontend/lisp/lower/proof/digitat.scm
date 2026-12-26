@@ -29,6 +29,7 @@
 		(theorem F lzPlaceRoom ((Q N I class)) #"((pNat Q /\ pNat N) /\ ~ paLT Q (pMul u8 (ms N))) /\ (pNat I /\ paLT I N) -> ~ paLT Q (pAdd (pMul u8 (ms I)) u8)" (proof (by lia :cert ((0 1) (1 8)))))
 		(theorem F lzPlaceBelow ((I J class)) #"(pNat I /\ pNat J) /\ paLT J I -> ~ paLT (pMul u8 (ms I)) (pAdd (pMul u8 (ms J)) u8)" (proof (by lia :cert ((0 8)))))
 		(theorem F lzPlaceHead ((I class)) "pNat I -> ~ paLT (pMul u8 (ms I)) (pAdd mz u8)" (proof (by lia)))
+		(theorem F lzRoomNone ((Q N class)) #"(pNat Q /\ pNat N) /\ ~ paLT Q (pMul u8 (ms N)) -> ~ Q = mz" (proof (by lia :cert (gt ((0 1))))))
 		(theorem F lzPlaceApart ((I J class))
 			#"(pNat I /\ pNat J) /\ ~ J = I -> ~ paLT (pMul u8 (ms J)) (pAdd (pMul u8 (ms I)) u8) \/ ~ paLT (pMul u8 (ms I)) (pAdd (pMul u8 (ms J)) u8)"
 			`(Lmpd (sylc word_compare ,(pth 'anl 'anr) ,(pth 'anl 'anl)) (eord
@@ -96,7 +97,56 @@
 		(theorem F pub lz_headDigit ((D W E I X class)) #"mem_raw_storeRel D mz u8 W E /\ lz_digitAt D I X -> lz_digitAt E I X"
 			`(iand ,(fst 'anr) (Lmpd ,(snd 'anr) (Lmpd anl (Lmpd (orld (Lsyl lzPlaceHead ,(pth 'anr 'anl 'anl))) (Lmpd (Lsyl lzPlaceNat ,(pth 'anr 'anl 'anl)) (Lsyl abp_loadKeep ,(nat 0))))))))
 
+		# -- The octets of an object with room
+
+		(theorem F pub lz_digitPlaceNat ((I class)) "pNat I -> pNat (lz_digitPlace I)" (named 'lzPlaceNat))
+		(theorem F lzSeqOne ((D Q R class)) #"bytes_seq D Q /\ bytes_seq D R -> Q = R" '(mEqTrd (opsSym (Lsyl x_seqLength anl)) (Lsyl x_seqLength anr)))
+		(theorem F lzRoomNat ((D N class) (bound q set)) "lz_roomFor D N -> pNat N" (uses '(q) '(!! lzRoomForE q) (pth 'anr 'anr 'anl)))
+		(theorem F lzRoomPast ((Q N A class)) #"((pNat Q /\ pNat N) /\ pNat A) /\ (~ paLT Q (pMul u8 (ms N)) /\ ~ paLT (pMul u8 (ms N)) (pAdd A u8)) -> ~ paLT Q (pAdd A u8)"
+			(proof (by lia :cert ((0 1) (1 1)))))
+		(define stored #"(pNat A /\ ~ paLT (lz_room N) (pAdd A u8)) /\ (lz_roomFor D N /\ mem_raw_storeRel D A u8 X E)")
+		(theorem F lzRoomKept ((D N A X E Q class) (bound q g y set)) (str "(" stored #") /\ bytes_seq D Q -> bytes_seq E Q")
+			(uses '(q) `(Lsyl (!! lzRoomForE q) ,(pth 'anl 'anr 'anl))
+				(let ((over `(Lsyl lzRoomPast (iand (iand (iand (Lsyl bytes_nat ,(fst 'anr)) ,(pth 'anr 'anr 'anl)) ,(pth (up 1) 'anl 'anl 'anl)) (iand ,(pth 'anr 'anr 'anr) ,(pth (up 1) 'anl 'anl 'anr))))))
+					`(Lsyl (!! lzKeptSeq g y) (iand
+						(iand ,(pth (up 1) 'anl 'anl 'anl) (mpbid (noteqd (Lsyl word_ltCongL (Lsyl lzSeqOne (iand ,(fst 'anr) ,(pth (up 1) 'anr))))) ,over))
+						(iand ,(pth (up 1) 'anr) ,(pth (up 1) 'anl 'anr 'anr)))))))
+		(theorem F lzRoomStays ((D N A X E class) (bound q r g y set)) (str stored " -> lz_roomFor E N")
+			(uses '(q) `(Lsyl (!! lzRoomForE q) ,(pth 'anr 'anl))
+				`(Lsyl (!! lzRoomForI q) ,(ex '(q) `(iand (Lsyl (!! lzRoomKept r g y) (iand ,(up 1) ,(fst 'anr))) ,(snd 'anr))))))
+		(theorem F lzPlaceUnder ((I N class)) #"(pNat I /\ pNat N) /\ paLT I N -> ~ paLT (pMul u8 (ms N)) (pAdd (pMul u8 (ms I)) u8)" (proof (by lia :cert ((0 8)))))
+		(theorem F lzDigitSeq ((D N I X E Q class) (bound q g y r set))
+			#"((lz_roomFor D N /\ (pNat I /\ paLT I N)) /\ mem_raw_storeRel D (lz_digitPlace I) u8 X E) /\ bytes_seq D Q -> bytes_seq E Q"
+			(let ((nat-i (pth 'anl 'anl 'anr 'anl)) (room (pth 'anl 'anl 'anl)))
+				`(Lsyl (!! lzRoomKept q g y) (iand
+					(iand (iand (Lsyl lzPlaceNat ,nat-i) (Lsyl lzPlaceUnder (iand (iand ,nat-i (Lsyl (!! lzRoomNat r) ,room)) ,(pth 'anl 'anl 'anr 'anr)))) (iand ,room ,(pth 'anl 'anr)))
+					anr))))
+		(theorem F pub lz_digitSeq ((D N I X E Q class))
+			#"((lz_roomFor D N /\ (pNat I /\ paLT I N)) /\ mem_raw_storeRel D (lz_digitPlace I) u8 X E) /\ bytes_seq D Q -> bytes_seq E Q" (named '(!! lzDigitSeq q g y r)))
+
+		(define (head room store) `(iand (iand ,(nat 0) (Lsyl lzPlaceHead (Lsyl (!! lzRoomNat r) ,room))) (iand ,room ,store)))
+		(theorem F lzHeadFit ((D N W class) (bound e q r set) (hD #"xSet D")) #"lz_roomFor D N /\ (pNat W /\ paLT W word_mod64) -> E. e mem_raw_storeRel D mz u8 W e"
+			(uses '(q) '(Lsyl (!! lzRoomForE q) anl)
+				`(Lmpd
+					(iand
+						(iand (orrd ,refl) (Lsyl lzReadIn (iand (iand ,(nat 0) ,(nat 8)) (iand ,(fst 'anr)
+							(Lsyl lzRoomPast (iand (iand (iand (Lsyl bytes_nat ,(fst 'anr)) ,(pth 'anr 'anr 'anl)) ,(nat 0)) (iand ,(pth 'anr 'anr 'anr) (Lsyl lzPlaceHead ,(pth 'anr 'anr 'anl)))))))))
+						(Lsyl lzEightBits (Lsyl skxBits ,(pth (up 1) 'anr))))
+					(La1i (ax_mp ,(bkM-nat 0) (!! abp_storeSet e hD))))))
+		(theorem F pub lz_headFits ((D N W class) (bound e set) (hD #"xSet D")) #"lz_roomFor D N /\ (pNat W /\ paLT W word_mod64) -> E. e mem_raw_storeRel D mz u8 W e"
+			(named '(!! lzHeadFit e q r hD)))
+		(theorem F lzHeadPut ((D N W E class) (bound q s r g y set)) #"lz_roomFor D N /\ mem_raw_storeRel D mz u8 W E -> lz_roomFor E N /\ mem_raw_loadRel E mz u8 W"
+			`(iand (Lsyl (!! lzRoomStays q s g y) ,(head 'anl 'anr)) (Lmpd anr (La1i (ax_mp pZeroNat mem_raw_storeLoad)))))
+		(theorem F pub lz_headPut ((D N W E class)) #"lz_roomFor D N /\ mem_raw_storeRel D mz u8 W E -> lz_roomFor E N /\ mem_raw_loadRel E mz u8 W"
+			(named '(!! lzHeadPut q s r g y)))
+		(theorem F lzHeadSeq ((D N W E Q class) (bound q r g y set)) #"(lz_roomFor D N /\ mem_raw_storeRel D mz u8 W E) /\ bytes_seq D Q -> bytes_seq E Q"
+			`(Lsyl (!! lzRoomKept q g y) (iand ,(head (fst 'anl) (snd 'anl)) anr)))
+		(theorem F pub lz_headSeq ((D N W E Q class)) #"(lz_roomFor D N /\ mem_raw_storeRel D mz u8 W E) /\ bytes_seq D Q -> bytes_seq E Q"
+			(named '(!! lzHeadSeq q r g y)))
+
 		# -- A new object
+
+		(theorem F pub lz_roomSome ((Q N class)) #"(pNat Q /\ pNat N) /\ ~ paLT Q (lz_room N) -> ~ Q = mz" (named 'lzRoomNone))
 
 		(theorem F lzSeqCountC ((B N M class)) #"N = M -> (bytes_seq B N <-> bytes_seq B M)" (proof (by congr)))
 		(theorem F lzDigitsNew ((Q N class) (bound q set)) #"(pNat Q /\ pNat N) /\ ~ paLT Q (lz_room N) -> lz_roomFor (seq_rep mz Q) N"
