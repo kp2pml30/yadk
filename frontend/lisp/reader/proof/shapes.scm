@@ -1,0 +1,58 @@
+# What the words of `constant` are records of: a small word, a pair, a typed object
+(define-library (frontend lisp reader proof shapes)
+	(import (owl toplevel)
+		(core file)
+		(only (model amd64 mem sem) bkM-mul)
+		(backend object proof tac)
+		(only (backend object proof simtac) V)
+		(only (frontend sx baseline proof blocks) number-text)
+		(only (frontend lisp source fine) add-theorem)
+		(only (frontend lisp reader proof lifts) lifted)
+		(prefix (only (frontend lisp reader proof constant) F) frontend/lisp/reader/proof/constant:))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/reader/proof/shapes"))
+		(import-unit F frontend/lisp/reader/proof/constant:F)
+		(define str string-append)
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define (words i b s h v)
+			(foldr (λ (x r) (if r (str "(" x #" /\ " r ")") x)) #false
+				(zip (λ (k x) (str "mem_raw_loadRel M " (if (= k 0) "p" (str "(pAdd p " (number-text k) ")")) " u8 " x)) '(0 8 16 24 32 40 48 56) (list i "mz" "mz" "mz" b s h v))))
+		(define (at-place i b s h v) (str #"((pNat p /\ pNat t) /\ " (words i b s h v) ")"))
+		(define next "(blv_at (pAdd p u40) (ms t))")
+
+		# -- The record of any 8 words
+		(define (load i) (let loop ((i i) (p (on 'anr)) (last? (= i 7))) (if (= i 0) (if last? p (fst p)) (loop (- i 1) (snd p) last?))))
+		(define (word i) (if (= i 0) `(Lsyl lrcPutFirst (iand ,(on 'anl 'anl) ,(load 0))) `(Lsyl (lrcPutWord ,(bkM-mul 8 i)) ,(load i))))
+		(define (nat-word i) `(Lsyl anl (Lsyl anr (Lsyl blm_loadBits ,(load i)))))
+		(define F
+			(lifted F 'lrc_recordPut '(M) '((p t set)) `((i I ,(nat-word 0)) (b B ,(nat-word 4)) (s S ,(nat-word 5)) (h H ,(nat-word 6)) (v W ,(nat-word 7)))
+				(λ (i b s h v) (str (at-place i b s h v) " -> blv_record M (blv_at p t) (blv_put " i " mz mz " b " " s " " h " " v ") mz " next))
+				`(Lsyl lrcRecordPut (iand
+					(Lsyl (!! lrcWordsPut k1 n1 a1 b1 c1 d1 v1 ,V ,(num 0) ,(num 0) ,V ,V ,V ,V)
+						(iand (iand (iand ,(word 0) ,(word 1)) (iand ,(word 2) ,(word 3))) (iand (iand ,(word 4) ,(word 5)) (iand ,(word 6) ,(word 7)))))
+					(opsSym (Lsyl lrcCursorC (iand (Lsyl lrcAfterNone ,(on 'anl 'anl)) (Lsyl lrcOneMore ,(on 'anl 'anr)))))))))
+
+		# -- The constants
+		(define (all p) `(!! iald m (!! iald p (!! iald t (exp ,p)))))
+		(define F
+			(lifted F 'lrcSmallRecord '(M Y L S X) '((p t set)) `((v W (Lsyl ,(nat-word 7) anr)))
+				(λ (v) (str "lz_small Y X " v #" /\ " (at-place (number-text 86) "mz" "S" "mz" v) " -> blv_slot M Y L (blv_at p t) S X " next))
+				'(Lsyl (!! lrcSmallPut v)(iand anl (Lsyl lrc_recordPut anr)))))
+		(theorem F pub lrc_putsSmall ((Y L S X W class)) "lz_small Y X W -> lrc_puts Y L S X (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u2))))) mz mz W" (named (all 'lrcSmallRecord)))
+		(define (parts b d x y) (str "((paLT " b #" S /\ pr " b " " x #" e. L) /\ (paLT " d #" S /\ pr " d " " y " e. L))"))
+		(theorem F lrcPartC ((B X K L class)) "X = K -> (pr B X e. L <-> pr B K e. L)" (proof (by congr)))
+		(theorem F lrcPairC ((X Z K W class)) #"X = K /\ Z = W -> lm_pair X Z = lm_pair K W" (proof (by congr)))
+		(theorem F lrcTypedC ((X Z K W class)) #"X = K /\ Z = W -> lp_typed X Z = lp_typed K W" (proof (by congr)))
+		(define (put-two F name shape kind lemma same-shape)
+			(lifted F name '(Y L S) '() '((b B) (d D) (x X) (y Z)) (λ (b d x y) (str (parts b d x y) " -> lrc_puts Y L S (" shape " " x " " y ") (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2))))) " b " " d " " (number-text kind)))
+				(let ((old (λ (i . steps) (apply pth (append (list (up 2) 'anl i) steps)))))
+					(all `(!! opsUse x1 (La1i xSetS) (!! opsUse y1 (La1i xSetS) (Lsyl (!! ,lemma b d x1 y1)
+						(iand (iand (iand ,(old 'anl 'anl) (mpbird (Lsyl lrcPartC ,(at 2 1)) ,(old 'anl 'anr))) (iand ,(old 'anr 'anl) (mpbird (Lsyl lrcPartC ,(at 2 2)) ,(old 'anr 'anr))))
+							(iand (opsSym (Lsyl ,same-shape (iand ,(at 2 1) ,(at 2 2)))) (Lsyl lrc_recordPut ,(snd (up 2))))))))))))
+		(define F (put-two F 'lrcPairAt "lm_pair" 1 'lrcPairPut 'lrcPairC))
+		(define F (put-two F 'lrcTypedAt "lp_typed" 7 'lrcTypedPut 'lrcTypedC))
+		(define two (str (parts "B" "D" "X" "Z") " -> lrc_puts Y L S "))
+		(theorem F pub lrc_putsPair ((Y L S B D X Z class) (hB "xSet B") (hD "xSet D") (hX "xSet X") (hZ "xSet Z")) (str two "(lm_pair X Z) (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2))))) B D u1") '(lrcPairAt hB hD hX hZ))
+		(theorem F pub lrc_putsTyped ((Y L S B D X Z class) (hB "xSet B") (hD "xSet D") (hX "xSet X") (hZ "xSet Z")) (str two "(lp_typed X Z) (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2))))) B D (Tb1 (Tb1 u1))") '(lrcTypedAt hB hD hX hZ))
+))
