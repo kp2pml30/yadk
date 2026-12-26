@@ -1,0 +1,6 @@
+import "grows.mm0";
+--| The words `X` without the first one, always a set
+def blt_later (X: class) (.j .w: set): class = $ relationClass j w ((pNat j /\ pNat w) /\ pr (ms j) w e. X) $;
+theorem blr_behindAt (X: class) (j w: set): $ pr j w e. blt_later X <-> (pNat j /\ pNat w) /\ pr (ms j) w e. X $;
+theorem blr_behindIn (X J W: class) {j w: set} (hJ: $ xSet J $) (hW: $ xSet W $): $ (pNat J /\ pNat W) /\ pr (ms J) W e. X -> pr J W e. blt_later X $;
+theorem blr_behindSet (X: class) {t a b i v o p q s: set}: $ T. -> xSet (blt_later X) $;
