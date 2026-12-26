@@ -20,7 +20,7 @@
 		(prefix (only (backend baseline proof armstart) F) backend/baseline/proof/armstart:)
 		(prefix (only (backend baseline proof armjump) F) backend/baseline/proof/armjump:)
 		(prefix (only (backend baseline proof flagged) F) backend/baseline/proof/flagged:))
-	(export F total)
+	(export F total again-by)
 	(begin
 		(define F (unit "backend/baseline/proof/secondarm"))
 		(import-unit F backend/baseline/proof/armstart:F)
@@ -52,24 +52,28 @@
 			(proof (by lia :cert (((0 16)) ((0 16))))))
 		(theorem F blr_higherTo ((A T class)) (str #"(pNat A /\ pNat T) /\ paLT T " (number-text (* 2 (offset "blc_names"))) " -> ~ paLT " (end arena) " (pAdd " at-t #" u8) /\ ~ paLT " (end arena) " (pAdd (pAdd " at-t " u8) u8)")
 			(proof (by lia :cert (((0 16)) ((0 16))))))
-		(theorem F blr_higherStays ((A B C O S M N T X Y class) (hX "xSet X") (hY "xSet Y"))
-			(str #"(bls_order A B C O S /\ " assigned #") /\ (blk_isName T /\ ~ bls_isName T) -> bla_words M (blk_name A T) X Y -> bla_words N (blk_name A T) X Y")
-			(let* ((order (on 'anl 'anl)) (a `(Lsyl bls_natA ,order)) (t (on 'anr 'anl 'anl)) (q `(Lsyl blk_nameNat (iand ,a ,t))) (q8 `(sylc pAddNat ,q ,(n 8)))
-					(high `(mtd ,(on 'anr 'anr) (exp (iand ,(on 'anl 'anr 'anl 'anl) anr))))
-					(from `(Lsyl blr_higherFrom (iand (iand ,a ,t) ,high))) (to `(Lsyl blr_higherTo (iand (iand ,a ,t) ,(on 'anr 'anl 'anr)))) (at-end (λ (k) `(Lsyl blr_fieldNat (iand ,a ,(n k)))))
-					(clear (λ (at ps) `(Lsyl blm_farClear (iand ,(region-far order to-assign '(("known" "arena"))) (iand ,at (Lsyl blm_underEnds
-						(iand (iand (iand ,at (sylc pAddNat ,at ,(n 8))) (iand ,(at-end (field "known")) ,(at-end arena))) ,ps))))))))
-				`(Lsyl (blk_sameWords blm_addSet hX hY) (iand ,(on 'anl 'anr) (iand ,q (iand ,(clear q `(iand ,(fst from) ,(fst to))) ,(clear q8 `(iand ,(snd from) ,(snd to)))))))))
-		(theorem F blr_fieldsStay ((A B C O S M N U class) (hU "xSet U"))
-			(str #"bls_order A B C O S /\ " assigned #" -> (mem_raw_loadRel M (pAdd A blf_scope) u8 U -> mem_raw_loadRel N (pAdd A blf_scope) u8 U) /\ "
-				#"((mem_raw_loadRel M (pAdd A blf_wide) u8 U -> mem_raw_loadRel N (pAdd A blf_wide) u8 U) /\ (mem_raw_loadRel M (pAdd A blf_body) u8 U -> mem_raw_loadRel N (pAdd A blf_body) u8 U))")
-			(let* ((before '(("stop" "change"))) (far (region-far 'anl to-assign before))
-					(kept (λ (name) `(Lsyl (blm_sameLoad blm_addSet hU) (iand anr (iand (Lsyl blr_fieldNat (iand (Lsyl bls_natA anl) ,(n (field name)))) ,(region-far-word 'anl name far before)))))))
-				`(iand ,(kept "scope") (iand ,(kept "wide") ,(kept "body")))))
-		(theorem F blr_againThen ((A B C O S W M N class) (bound n x y u set)) (str #"(bls_order A B C O S /\ " assigned #") /\ blr_again W M A -> blr_again W N A")
-			(named `(iand
-				(!! iald n (!! iald x (!! iald y (exp (syld (Lmpd anr (Lsyl (!! eal y) (Lsyl (!! eal x) (Lsyl (!! eal n) ,(on 'anl 'anr 'anl))))) (Lsyl (blr_higherStays xSetS xSetS) (iand anll anr)))))))
-				(!! iald u ,(let ((old `(Lsyl (!! eal u) ,(on 'anr 'anr))) (new '(Lsyl (blr_fieldsStay xSetS) anl))) `(iand (syld ,(fst old) ,(fst new)) (syld ,(snd old) ,(pth new 'anr 'anl))))))))
+		# what writes only to SPANS, as SAME says from M to N, leaves the words of a higher rank: blr_higherTAG, blr_fieldsTAG and blr_againTAG
+		(define (again-by F tag same spans)
+			(define (name of) (string->symbol (str of tag)))
+			(let* ((F (add-theorem F (name "blr_higher") '((A B C O S M N T X Y class) (hX "xSet X") (hY "xSet Y"))
+						(str #"(bls_order A B C O S /\ " same #") /\ (blk_isName T /\ ~ bls_isName T) -> bla_words M (blk_name A T) X Y -> bla_words N (blk_name A T) X Y")
+						(let* ((order (on 'anl 'anl)) (a `(Lsyl bls_natA ,order)) (t (on 'anr 'anl 'anl)) (q `(Lsyl blk_nameNat (iand ,a ,t))) (q8 `(sylc pAddNat ,q ,(n 8)))
+								(high `(mtd ,(on 'anr 'anr) (exp (iand ,(on 'anl 'anr 'anl 'anl) anr))))
+								(from `(Lsyl blr_higherFrom (iand (iand ,a ,t) ,high))) (to `(Lsyl blr_higherTo (iand (iand ,a ,t) ,(on 'anr 'anl 'anr)))) (at-end (λ (k) `(Lsyl blr_fieldNat (iand ,a ,(n k)))))
+								(clear (λ (at ps) `(Lsyl blm_farClear (iand ,(region-far order spans '(("known" "arena"))) (iand ,at (Lsyl blm_underEnds
+									(iand (iand (iand ,at (sylc pAddNat ,at ,(n 8))) (iand ,(at-end (field "known")) ,(at-end arena))) ,ps))))))))
+							`(Lsyl (blk_sameWords blm_addSet hX hY) (iand ,(on 'anl 'anr) (iand ,q (iand ,(clear q `(iand ,(fst from) ,(fst to))) ,(clear q8 `(iand ,(snd from) ,(snd to))))))))))
+					(F (add-theorem F (name "blr_fields") '((A B C O S M N U class) (hU "xSet U"))
+						(str #"bls_order A B C O S /\ " same #" -> (mem_raw_loadRel M (pAdd A blf_scope) u8 U -> mem_raw_loadRel N (pAdd A blf_scope) u8 U) /\ "
+							#"((mem_raw_loadRel M (pAdd A blf_wide) u8 U -> mem_raw_loadRel N (pAdd A blf_wide) u8 U) /\ (mem_raw_loadRel M (pAdd A blf_body) u8 U -> mem_raw_loadRel N (pAdd A blf_body) u8 U))")
+						(let* ((before '(("stop" "change"))) (far (region-far 'anl spans before))
+								(kept (λ (name) `(Lsyl (blm_sameLoad blm_addSet hU) (iand anr (iand (Lsyl blr_fieldNat (iand (Lsyl bls_natA anl) ,(n (field name)))) ,(region-far-word 'anl name far before)))))))
+							`(iand ,(kept "scope") (iand ,(kept "wide") ,(kept "body")))))))
+				(add-theorem F (name "blr_again") '((A B C O S W M N class) (bound n x y u set)) (str #"(bls_order A B C O S /\ " same #") /\ blr_again W M A -> blr_again W N A")
+					(named `(iand
+						(!! iald n (!! iald x (!! iald y (exp (syld (Lmpd anr (Lsyl (!! eal y) (Lsyl (!! eal x) (Lsyl (!! eal n) ,(on 'anl 'anr 'anl))))) (Lsyl (,(name "blr_higher") xSetS xSetS) (iand anll anr)))))))
+						(!! iald u ,(let ((old `(Lsyl (!! eal u) ,(on 'anr 'anr))) (new `(Lsyl (,(name "blr_fields") xSetS) anl))) `(iand (syld ,(fst old) ,(fst new)) (syld ,(snd old) ,(pth new 'anr 'anl))))))))))
+		(define F (again-by F "Marks" assigned to-assign))
 		(define size #"(pNat Nb /\ ~ paLT B (pAdd (pAdd A blc_size_arena) (pMul u8 Nb)))")
 		(define (kept m) (str "((blm_same (blr_arming A B C S) E " m #" /\ blr_blocks E " m #" A Nb) /\ (blr_again W " m #" A /\ mem_raw_loadRel " m " (pAdd A blf_body) u8 u1))"))
 		(theorem F blr_marksAfter ((A B C O S W E M N Nb class) (bound l e f g n x y u set))
@@ -78,8 +82,8 @@
 				`(iand
 					(iand (Lsyl blm_sameThen (iand ,(on 'anr 'anl 'anl) (Lsyl blm_sameLess (iand (Lsyl blr_marksArming ,order) ,step))))
 						(Lsyl (!! blr_blocksThen l e f g) (iand ,(on 'anr 'anl 'anr) (Lsyl blr_blocksFar (iand (iand ,order (iand ,(region-far order to-assign '(("arena" B))) ,step)) ,(on 'anl 'anr))))))
-					(iand (Lsyl (!! blr_againThen n x y u) (iand ,(on 'anl 'anl) ,(on 'anr 'anr 'anl)))
-						(Lmpd ,(on 'anr 'anr 'anr) ,(pth `(Lsyl (blr_fieldsStay ,(num 1)) ,(on 'anl 'anl)) 'anr 'anr))))))
+					(iand (Lsyl (!! blr_againMarks n x y u) (iand ,(on 'anl 'anl) ,(on 'anr 'anr 'anl)))
+						(Lmpd ,(on 'anr 'anr 'anr) ,(pth `(Lsyl (blr_fieldsMarks ,(num 1)) ,(on 'anl 'anl)) 'anr 'anr))))))
 
 		# --The shape, with a name for where the run goes on
 		(define (all v m g q h s d z k) (str "blr_all J " v " Vf " m " A B C O S " g " Im " q " " h " " s " " d " " z " mz Ls Ad Nb " k))
