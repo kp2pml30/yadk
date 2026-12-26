@@ -1,0 +1,8 @@
+import "layout.mm0";
+--| `B` is a place at `A` or behind it, and so is each end of what the ELF shows from `I` to `J`: that of a body, an arm or a row of blocks
+def bly_order (A B: class): wff = $ (pNat A /\ pNat B) /\ ~ paLT B A $;
+theorem bly_orderOn (A C B: class): $ bly_order A C /\ bly_order C B -> bly_order A B $;
+theorem bly_textOrder (V Ls X I J: class): $ blt_text V Ls X I J -> bly_order I J $;
+theorem bly_forkOrder (V Ls X J I C N: class): $ blt_fork V Ls X J I C N -> bly_order I C $;
+theorem bly_showsOrder (V Ls Z Rr En Q W D Y R I X N J: class) (hQ: $ xSet Q $) (hW: $ xSet W $) (hD: $ xSet D $) (hY: $ xSet Y $) (hR: $ xSet R $)
+  (hI: $ xSet I $) (hX: $ xSet X $) (hN: $ xSet N $) (hJ: $ xSet J $): $ blt_shows V Ls Z Rr En (blt_is Q W D Y R I X N J) -> bly_order I J $;
