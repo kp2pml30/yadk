@@ -84,7 +84,7 @@
 				"A. u (" (again-word "scope") #" /\ " (again-word "wide") ")"))
 		(define opens-given
 			(str #"((blm_ready P L M A N /\ blr_item M A S Fi E X) /\ (blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K /\ blt_fork Vf Ls Xc Jc I In Im)) /\ "
-				#"((blr_between B C Z /\ blr_between B C " next-end #") /\ ((pAdd I Q = pAdd In Qn /\ pNat Qn) /\ (Rg = ms Rn /\ pNat Rn)))"))
+				#"((blr_between B C Z /\ blr_between B C " next-end #") /\ ((pAdd I Q = pAdd In Qn /\ (pNat Qn /\ ~ paLT Qn blc_most_octets)) /\ (Rg = ms Rn /\ pNat Rn)))"))
 		(define opens-then
 			(str "A. m A. v A. k A. w A. f A. e ((" (all "v" "m" "G" "In" "Qn" "(blo_and H e)" "Sa" "Da" "w" next-end "f" "Rn" "mz" "k") #" /\ "
 				#"((blm_same (blr_opening A B C S Z) M m /\ blr_blocks M m A Nb) /\ " (tied "m" "w" "f" "e") ")) -> " (goal "bln_next" "m" "N") ")"))
@@ -101,10 +101,10 @@
 			(str "A. m A. v A. k A. q A. w A. f A. e A. a A. s A. d A. g A. x (" (arms-text "m" "v" "k" "q" "w" "f" "e" "a" "s" "d" "g" "x") ")"))
 		(define (stays-text m n x) (str "blm_same (blr_inner A B S Z) " m " " n " -> pr " m " " x " e. Br -> pr " n " " x " e. Br"))
 		(def F blr_stays ((A B S Z Br class) (dummy m n x set)) wff (str "A. m A. n A. x (" (stays-text "m" "n" "x") ")"))
-		(define (undoes-text m n o y)
+		(define (undoes-text m n o x y)
 			(str "(blm_same (blr_arming A B C S) " n " " o #" /\ blr_blocks " n " " o " A Nb) -> (((pr " m " " y #" e. Ev /\ pr " y " (pr " m " " n #") e. Eh) /\ blr_again " m " " o " A) -> "
-				"(pr " o " " y #" e. Ev /\ pr " y " (pr " m " " o #") e. Eh)) /\ (pr " n " " y " e. Lo -> pr " o " " y " e. Lo)"))
-		(def F blr_undoes ((A B C S Nb Ev Eh Lo class) (dummy m n o y set)) wff (str "A. m A. n A. o A. y (" (undoes-text "m" "n" "o" "y") ")"))
+				"(pr " o " " y #" e. Ev /\ pr " y " (pr " m " " o #") e. Eh)) /\ ((blr_again " m " " o #" A /\ (pr " m " " x #" e. Lo /\ pr " x " " y " e. Cr)) -> (pr " n " " y " e. Lo -> pr " o " " y " e. Lo))"))
+		(def F blr_undoes ((A B C S Nb Ev Eh Lo Cr class) (dummy m n o x y set)) wff (str "A. m A. n A. o A. x A. y (" (undoes-text "m" "n" "o" "x" "y") ")"))
 		(define (links-text m n o y z) (str "(pr " y " (pr " m " " n #") e. Eh /\ pr " z " (pr " n " " o ") e. Eh) -> pr " y " (pr " m " " o ") e. Eh"))
 		(def F blr_links ((Eh class) (dummy m n o y z set)) wff (str "A. m A. n A. o A. y A. z (" (links-text "m" "n" "o" "y" "z") ")"))
 
@@ -244,7 +244,7 @@
 		(define F (at-terms F "blr_armsAt" '(J Vf M A B C O S G Im H Sb Db W Z F Ls Ad Nb Rn Br Ka Ku P L R N) b-set
 			"blr_arms J Vf M A B C O S G Im H Sb Db W Z F Ls Ad Nb Rn Br Ka Ku P L R N b" '(m v k q w f e a s d g x) '(n o r) arms-text))
 		(define F (at-terms F "blr_armStaysAt" '(A B S Z Br) '() "blr_stays A B S Z Br" '(m n x) '() stays-text))
-		(define F (at-terms F "blr_undoesAt" '(A B C S Nb Ev Eh Lo) '() "blr_undoes A B C S Nb Ev Eh Lo" '(m n o y) '() undoes-text))
+		(define F (at-terms F "blr_undoesAt" '(A B C S Nb Ev Eh Lo Cr) '() "blr_undoes A B C S Nb Ev Eh Lo Cr" '(m n o x y) '() undoes-text))
 		(define F (at-terms F "blr_linksAt" '(Eh) '() "blr_links Eh" '(m n o y z) '() links-text))
 		(define (ends-text m v k s d q g e y)
 			(str "((" (all v m "G" "Ij" q "H" s d "W" "Z" "F" g "mz" k) #" /\ " (kept "Z" "Y" "M" m) #") /\ ((pNat " e #" /\ pAdd " g " " e #" = Rr) /\ " (bodied m "Z" "u1" "Js" "Js" y "Un" q g) ")) -> "

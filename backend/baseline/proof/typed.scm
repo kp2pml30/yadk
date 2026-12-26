@@ -7,7 +7,7 @@
 		(only (bootstrap sx lib context) tr)
 		(only (frontend sx text terms) el-ex eqs)
 		(backend object proof tac)
-		(only (backend baseline proof made) with)
+		(only (backend baseline proof made) with use-at)
 		(prefix (only (backend baseline proof closed) F) backend/baseline/proof/closed:))
 	(export F)
 	(begin
@@ -105,11 +105,22 @@
 		(theorem F ble_btyC ((Y class) (y set)) "y = Y -> (sx_isBTy y <-> sx_isBTy Y)" (proof (by congr)))
 		(theorem F ble_btyIn ((m set)) "sx_isNat m -> sx_bBv m e. sxt_BTy"
 			(named '(sylc (!! sx_abI y1 v1 ble_btyC) (La1i (ax_mp ws_setSet sx_bBv_set)) sx_isBTy_bBv)))
-		(theorem F ble_kindHas ((y z set) (bound m set)) #"y = sx_bBv m /\ natv m = z -> blt_kind y z" (named '(orld (Lsyl (!! iex m) (iand anl (orld anr))))))
+		(theorem F ble_codeSet () "ws_isSet (sx_bCodeOf sx_Nil)" '(ax_mp sx_Nil_set sx_bCodeOf_set))
+		(theorem F ble_codeIn () "T. -> sx_bCodeOf sx_Nil e. sxt_BTy"
+			'(sylc (!! sx_abI y1 v1 ble_btyC) (La1i ble_codeSet) (La1i (ax_mp sx_isList__BTy_Nil sx_isBTy_bCodeOf))))
+		(theorem F ble_kindHas ((y z set) (bound m set)) #"y = sx_bBv m /\ (blt_isWidth z /\ natv m = z) -> blt_kind y z" (named '(orld (Lsyl (!! iex m) (iand anl (orld anr))))))
+		(theorem F ble_codeAtC ((y z s set) (S class)) #"s = S -> (y = sx_bCodeOf s /\ z = mz <-> y = sx_bCodeOf S /\ z = mz)" (proof (by congr)))
+		(theorem F ble_kindCode ((y z set)) #"y = sx_bCodeOf sx_Nil /\ z = mz -> blt_kind y z"
+			(named '(orrd (!! xPut s1 sx_Nil_set (mpbird (Lsyl ble_codeAtC anr) anl)))))
+		# the word 0 is an address in the code, whatever blocks it may lead to
 		(theorem F ble_btyOf ((z set) (bound y set)) #"pNat z /\ ~ paLT u40 z -> E. y (y e. sxt_BTy /\ (blt_kind y z /\ blt_widthOf z z))"
-			(named (with 'm '(Lsyl ble_natvOf anl)
-				`(!! xPut y (ax_mp ws_setSet sx_bBv_set) (iand (Lsyl sx_elOf (sylc sx_elEq anr (Lsyl ble_btyIn ,(from 1 'anr 'anl))))
-					(iand (Lsyl (!! ble_kindHas m) (iand anr ,(from 1 'anr 'anr))) (orld (iand ,(from 2 'anr) ,same))))))))
+			(named `(casesd
+				(exp (!! xPut y ble_codeSet (iand (Lsyl sx_elOf (sylc sx_elEq anr (La1i (ax_mp tru ble_codeIn))))
+					(iand (Lsyl ble_kindCode (iand anr ,(from 1 'anr))) (orld (iand ,(from 2 'anr) ,same))))))
+				(exp ,(with 'm `(Lsyl ble_natvOf ,(from 0 'anl 'anl))
+					`(!! xPut y (ax_mp ws_setSet sx_bBv_set) (iand (Lsyl sx_elOf (sylc sx_elEq anr (Lsyl ble_btyIn ,(from 1 'anr 'anl))))
+						(iand (Lsyl (!! ble_kindHas m) (iand anr (iand (iand (iand ,(from 2 'anl 'anl) ,(from 2 'anr)) ,(from 2 'anl 'anr)) ,(from 1 'anr 'anr))))
+							(orld (iand ,(from 2 'anl 'anr) ,same))))))))))
 		(define (shown-row j y x w) (str "((pr " j " " x #" e. X /\ (blt_kind " y " " x #" /\ blt_widthOf " x " " w #")) /\ pr (ms " j ") " w " e. L)"))
 		(def F local ble_shown ((X L class) (dummy j y z set)) class (str "relationClass j y (E. z " (shown-row "j" "y" "z" "z") ")"))
 		(theorem F ble_shownC ((X L class) (j y a b set) (bound z set)) (str #"j = a /\ y = b -> (E. z " (shown-row "j" "y" "z" "z") " <-> E. z " (shown-row "a" "b" "z" "z") ")") (proof (by congr)))
@@ -136,10 +147,61 @@
 		(theorem F ble_widthsRest ((S E class) (l n set)) #"l = ble_widths S E -> pr mz mz e. l /\ (pNat n /\ paLT E n -> pr n mz e. l)"
 			(named `(iand (Lsyl (!! ble_widthsIn t s ,(num 0) ,(num 0)) (iand Lid (La1i (iani (iani pZeroNat pZeroNat) (ax_mp (iani (ax_mp mEqId orl) mEqId) orr)))))
 				(exp (Lsyl (!! ble_widthsIn t s xSetS ,(num 0)) (iand anl (iand (iand (Lsyl anl anr) (La1i pZeroNat)) (orrd (iand (orrd (Lsyl anr anr)) ,same)))))))))
+		# a name has 1 type, and so 1 width
+		(theorem F ble_pairAtC ((S X class) (t u set)) "t = u -> (pr X t e. S <-> pr X u e. S)" (proof (by congr)))
+		(theorem F ble_oneType ((S X class) (a t set) (bound w set)) #"A. w (pr X w e. S <-> w = t) /\ pr X a e. S -> a = t"
+			`(Lmpd anr ,(use-at 'w 'xSetS 'anl `(exp ,(tr (sym (from 1 'anr)) `(mpbid ,(from 1 'anl) (mpbird (Lsyl ble_pairAtC ,(from 1 'anr)) anr)))))))
+		(theorem F ble_keyC ((S E class) (x n t a set) (bound k set)) #"x = n /\ t = a -> ((pr x t e. S -> E. k ((pNat k /\ paLT k E) /\ x = ms k)) <-> (pr n a e. S -> E. k ((pNat k /\ paLT k E) /\ n = ms k)))" (proof (by congr)))
+		(theorem F ble_rowKey ((S E class) (n a set) (bound x t k set)) #"(blv_row S u1 E /\ pNat E) /\ pr n a e. S -> E. k ((pNat k /\ paLT k E) /\ n = ms k)"
+			'(imp (!! opsUse x (La1i xSetS) (!! opsUse t (La1i xSetS) (mpbid (Lsyl (!! ble_keyC k) (iand (Lsyl anr anl) anr)) (Lsyl (exp (!! ble_rowInv x t k)) (Lsyl anl anl)))))))
+		(theorem F ble_rowOne ((S E class) (n a b set) (bound x t k w set)) #"(blv_row S u1 E /\ pNat E) /\ (pr n a e. S /\ pr n b e. S) -> a = b"
+			(let ((member (λ (st) `(mpbid (Lsyl ble_elClass ,(tr (from 1 'anr 'anr) (sym `(Lsyl ble_afterOne ,(from 1 'anr 'anl 'anl))))) ,(from 2 'anr st)))))
+				(named (with 'k `(Lsyl (!! ble_rowKey x t k) (iand ,(from 0 'anl) ,(from 0 'anr 'anl)))
+					(with 't `(Lmpd ,(from 0 'anr 'anl 'anr) (Lsyl (!! eal k) ,(from 1 'anl 'anl 'anr)))
+						(tr `(Lsyl (!! ble_oneType w) (iand anr ,(member 'anl))) (sym `(Lsyl (!! ble_oneType w) (iand anr ,(member 'anr))))))))))
+		(theorem F ble_nameLow ((E K X class)) #"(pNat E /\ (pNat K /\ paLT K E)) /\ X = ms K -> ~ X = mz" (proof (by lia :cert (gt ((0 -1))))))
+		(theorem F ble_nameHigh ((E K X class)) #"(pNat E /\ (pNat K /\ paLT K E)) /\ X = ms K -> ~ paLT E X" (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F ble_rowOut ((S E class) (P wff) (n a set) (bound x t k set)) #"((blv_row S u1 E /\ pNat E) /\ pr n a e. S) /\ (n = mz \/ paLT E n) -> P"
+			(let ((not (λ (lemma) `(sylc absurd (Lsyl ,lemma (iand (iand ,(from 2 'anl 'anl 'anr) ,(from 1 'anr 'anl)) ,(from 1 'anr 'anr))) anr))))
+				(named (with 'k '(Lsyl (!! ble_rowKey x t k) anl) `(Lmpd ,(from 1 'anr) (eord (exp ,(not 'ble_nameLow)) (exp ,(not 'ble_nameHigh))))))))
+		(define (kind-of a w) (str "(" a " = yb_bv " w #" \/ (E. s " a #" = yb_code s /\ " w " = mz))"))
+		(theorem F ble_kindNot ((a b z set) (P wff) (bound s set)) #"E. s b = yb_code s -> a = b /\ a = yb_bv z -> P"
+			`(!! eex s (exp (Lsyl ble_codeNot ,(tr (sym (from 0 'anr 'anr)) (tr (from 0 'anr 'anl) 'anl))))))
+		(theorem F ble_kindOne ((a b z w set) (bound s set)) (str #"a = b /\ (" (kind-of "a" "z") #" /\ " (kind-of "b" "w") ") -> z = w")
+			`(Lmpd ,(from 0 'anr 'anl) (eord
+				(exp (Lmpd ,(from 1 'anr 'anr) (eord
+					(exp (Lsyl ble_bvNot ,(tr (sym (from 1 'anr)) (tr (from 2 'anl) 'anr))))
+					(exp (Lmpd (iand ,(from 2 'anl) ,(from 1 'anr)) (Lsyl (!! ble_kindNot s) ,(from 0 'anr 'anl)))))))
+				(exp (Lmpd ,(from 1 'anr 'anr) (eord
+					(exp (Lmpd (iand ,(sym (from 2 'anl)) anr) (Lsyl (!! ble_kindNot s) ,(from 1 'anr 'anl))))
+					(exp ,(tr (from 1 'anr 'anr) (sym (from 0 'anr 'anr))))))))))
+		(define rows #"(blv_row S u1 E /\ pNat E)")
+		(theorem F ble_hasC ((S class) (n t u w set) (bound s set)) (str "u = t -> (" (has-width "n" "u" "w") " <-> " (has-width "n" "t" "w") ")") (proof (by congr)))
+		(theorem F ble_hasFor ((S class) (n w set) (bound t u s set)) (str "E. t " (has-width "n" "t" "w") " -> E. u " (has-width "n" "u" "w"))
+			'(!! eex t (!! xPut u xSetS (mpbird (Lsyl (!! ble_hasC s) anr) anl))))
+		(theorem F ble_hasBoth ((S E class) (n z w t set) (bound u s set)) (str "(" rows #" /\ " (has-width "n" "t" "z") #") /\ E. u " (has-width "n" "u" "w") " -> z = w")
+			(named (with 'u 'anr `(Lsyl (!! ble_kindOne s) (iand (Lsyl (!! ble_rowOne x2 t2 k2 w2) (iand ,(from 1 'anl 'anl) (iand ,(from 1 'anl 'anr 'anl) ,(from 0 'anr 'anl))))
+				(iand ,(from 1 'anl 'anr 'anr) ,(from 0 'anr 'anr)))))))
+		(theorem F ble_hasOne ((S E class) (n z w set) (bound t u s set)) (str "(" rows #" /\ E. t " (has-width "n" "t" "z") #") /\ E. u " (has-width "n" "u" "w") " -> z = w")
+			(with 't (from 0 'anl 'anr) `(Lsyl (!! ble_hasBoth u s) (iand (iand ,(from 1 'anl 'anl) anr) ,(from 1 'anr)))))
+		(theorem F ble_hasOut ((S E class) (P wff) (n z set) (bound t s set)) (str "(" rows #" /\ E. t " (has-width "n" "t" "z") #") /\ (n = mz \/ paLT E n) -> P")
+			(named (with 't (from 0 'anl 'anr) `(Lsyl (!! ble_rowOut x3 t3 k3) (iand (iand ,(from 1 'anl 'anl) ,(from 0 'anr 'anl)) ,(from 1 'anr))))))
+		(theorem F ble_widthOne ((S E class) (n z w set) (bound t u s set)) (str rows #" /\ (" (row-of "n" "z") #" /\ " (row-of "n" "w") ") -> z = w")
+			`(Lmpd ,(from 0 'anr 'anl 'anr) (eord
+				(exp (Lmpd ,(from 1 'anr 'anr 'anr) (eord
+					(exp (Lsyl (!! ble_hasOne t u s) (iand (iand ,(from 2 'anl) ,(from 1 'anr)) (Lsyl (!! ble_hasFor t u s) anr))))
+					(exp (Lsyl (!! ble_hasOut t s) (iand (iand ,(from 2 'anl) ,(from 1 'anr)) ,(from 0 'anr 'anl)))))))
+				(exp (Lmpd ,(from 1 'anr 'anr 'anr) (eord
+					(exp (Lsyl (!! ble_hasOut t s) (iand (iand ,(from 2 'anl) anr) ,(from 1 'anr 'anl))))
+					(exp ,(tr (from 1 'anr 'anr) (sym (from 0 'anr 'anr))))))))))
+		(theorem F ble_widthsSingle ((S E class) (l set)) #"l = ble_widths S E /\ (blv_row S u1 E /\ pNat E) -> blr_single l"
+			(let ((row (λ (st) `(mpbid (Lsyl (!! ble_widthsIs t s) ,(from 1 'anl)) ,(from 0 'anr st)))))
+				(named `(!! iald x (!! iald z (!! iald w (exp (Lsyl (!! ble_widthOne t u5 s) (iand ,(from 1 'anr) (iand ,(row 'anl) ,(row 'anr)))))))))))
 		(theorem F ble_typedParams ((O S E class) (p q x l set) (bound k set)) (str "(" at-widths #") /\ " listed " -> E. k blt_params k E x l")
 			(named `(Lmpd (Lsyl (!! ble_listOf j1 m k b t c) (iand (iand (La1i sxt_BTySized) (Lsyl ble_fewNat ,(from 0 'anl 'anl 'anl 'anl))) (!! ialda j1 (!! ble_typedEach j1 m))))
 				(!! eximd k (exp (iand (iand ,(from 0 'anr 'anl) (Lsyl (!! alimi b (!! alimi t (!! alimi c (exp (Lsyl (!! ble_shownOut x1 w1 sxd_natvSet) (Lmpd anr anl)))))) ,(from 0 'anr 'anr)))
-					(iand (Lsyl anl (Lsyl ble_widthsRest ,(from 0 'anl 'anl 'anr))) (!! iald n (Lsyl anr (Lsyl ble_widthsRest ,(from 0 'anl 'anl 'anr)))))))))))
+					(iand (Lsyl anl (Lsyl ble_widthsRest ,(from 0 'anl 'anl 'anr))) (iand (!! iald n (Lsyl anr (Lsyl ble_widthsRest ,(from 0 'anl 'anl 'anr))))
+						(Lsyl ble_widthsSingle (iand ,(from 0 'anl 'anl 'anr) (iand ,(from 0 'anl 'anl 'anl 'anl 'anl 'anr) (Lsyl ble_fewNat ,(from 0 'anl 'anl 'anl 'anl 'anl)))))))))))))
 		(define (params k l) (str "(blt_params " k " E x " l #" /\ ble_agrees S " l ")"))
 		(theorem F ble_paramsC ((S E class) (x k l a b set)) (str #"k = a /\ l = b -> (" (params "k" "l") " <-> " (params "a" "b") ")") (proof (by congr)))
 		(theorem F ble_paramsIs ((S E class) (x a b set) (bound k l set)) (str (params "a" "b") " -> E. k E. l " (params "k" "l"))

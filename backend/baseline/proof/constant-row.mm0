@@ -1,0 +1,18 @@
+import "heads.mm0";
+import "zeros.mm0";
+--| `row-constant`: it makes these 2 items of the item at work, whose slot is one of those that `rt` has, and the constant is the next name
+theorem blr_constant (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo E X Is Un Rn P L R N Fn Nn Bv Cv Dv Vv Xt Bc Sl: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hIs: $ xSet Is $) (hXt: $ xSet Xt $) (hNn: $ xSet Nn $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hVv: $ xSet Vv $) (hBc: $ xSet Bc $)
+  (hFn: $ xSet Fn $) (hDv: $ xSet Dv $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $):
+  $ ((pNat Nn /\ paLT Nn (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))) /\ pNat Bv) /\
+      (pr M (pr Un (pr (blt_with (blt_put (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u2))))) Fn Nn Bv Cv Dv Vv) E X) Is)) e. Lo ->
+        blr_namesOn Lo M A Un
+          (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 Nn) mz mz mz Bv) mz mz)
+          (pr (blt_with (blt_put blc_op_get mz (pAdd (Tb1 u1) Nn) u2 (pAdd u4 Nn) mz mz) mz mz) Is))
+          (pAdd u1 Nn) (blr_lispTyped Xt (pAdd u2 Nn) blc_any_type) Bc /\
+        (mem_raw_loadRel M (pAdd A blf_slots) u8 Sl /\ paLT Bv Sl)) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispNames A) (blr_lispLater A) Lo
+      (blt_put (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u2))))) Fn Nn Bv Cv Dv Vv) E X Is (pr Nn Xt) Un
+      (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 Nn) mz mz mz Bv) mz mz)
+      (pr (blt_with (blt_put blc_op_get mz (pAdd (Tb1 u1) Nn) u2 (pAdd u4 Nn) mz mz) mz mz) Is))
+      (pr (pAdd u1 Nn) (blr_lispTyped Xt (pAdd u2 Nn) blc_any_type)) Rn (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz bln_row_constant P L R N b $;

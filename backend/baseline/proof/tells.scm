@@ -41,7 +41,7 @@
 		(define held '(("stop" "next") ("rank" "lowest") ("final" "top") ("blocks" "block-count") ("shift" "stage") ("gen" "scope") ("opens" "spare") ("rows" "head-frame") ("numbers" "types") ("places" End)))
 		(define reads '(("last-block" "gen") ("scope" "wide") ("block-count" "blocks-seen") ("known" "arena")))
 		(define behind '(("blocks" "args") ("places" End)))
-		(define writes '(("pos" "out-end") ("head-frame" "args") ("change" "changes-end") ("held" "order") ("head" "spare") ("places" "known") (C End)))
+		(define writes '(("pos" "out-end") ("head-frame" "args") ("change" "changes-end") ("held" "order") ("head" "rows") ("places" "known") (C End)))
 		(theorem F blr_frameHeld ((A B C O S class)) (str order " -> blm_far " frame " (blr_held A S)") (region-far 'Lid frames held))
 		(theorem F blr_frameReads ((A B C O S class)) (str order " -> blm_far " frame " (blr_reads A)") (region-far 'Lid frames reads))
 		(theorem F blr_frameMine ((A B C O S class)) (str order " -> blm_less " frame " " all-mine) (region-less 'Lid frames mine))

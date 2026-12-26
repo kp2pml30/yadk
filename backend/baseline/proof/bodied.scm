@@ -125,11 +125,11 @@
 		(define (agrees k) (from k 'anr 'anl))
 		(theorem F ble_letBody ((O P Z Rr En Fs class) (bound u g x f v w r t set))
 			(str #"(((blv_isName x /\ blv_op P mz g x f r t) /\ blv_record O u r mz w) /\ " bodied #"w (yb_set g x t) v) /\ " given " -> " bodied "u g v")
-			(let* ((op (from 2 'anr)) (value (fst op)) (item (snd op)))
+			(let* ((op (from 2 'anr 'anr)) (value (fst op)) (item (snd op)))
 				(named (before
 					(with 'n `(Lsyl ble_opMeant (iand (iand (iand ,(agrees 0) ,(fact 0 'anl)) (Lsyl anl (Lsyl ble_recordFields ,(record-of 0)))) ,(fact 0 'anr))) (with 'o 'anr (with 'w1 'anr
 						(with 'r1 `(Lsyl (ble_behindUse (abp_setSet xSetS (xSetP sxd_natvSet xSetS))) (iand ,(from 4 'anr 'anr)
-								(iand (Lsyl ble_agreesSet (iand (iand (iand ,(agrees 3) ,(fact 3 'anl)) ,(pth 'anr 'anl 'anl 'anr)) ,(pth 'anr 'anr 'anl 'anr))) ,(from 3 'anr 'anr))))
+								(iand (Lsyl ble_agreesSet (iand (iand (iand ,(agrees 3) ,(fact 3 'anl)) ,(pth 'anr 'anr 'anl 'anl 'anr)) ,(pth 'anr 'anr 'anr 'anl 'anr))) ,(from 3 'anr 'anr))))
 							(with 'c1 'anr
 								`(Lsyl (ble_doneIs ,item-set ,(set-of 'sx_bLet_set 3)) (iand
 									(iand ,(gathered 5 `(iand ,(pth item 'anr 'anl) (Lsyl ble_opSays ,(fact 5 'anr))) (pth 'anr 'anl 'anl)) ,(mp* 'sx_isBTerm_bLet (pth value 'anl 'anl) (pth value 'anr) (pth 'anr 'anl 'anr)))
@@ -137,7 +137,7 @@
 										(iand (iand (iand (iand ,(pth value 'anr) ,(pth item 'anr 'anr 'anl)) ,(pth value 'anl 'anl)) ,(pth 'anr 'anl 'anr)) (iand ,(pth item 'anl 'anl) ,(pth item 'anr 'anr 'anr))))))))))))))))
 		(theorem F ble_doBody ((O P Z Rr En Fs class) (bound u g f v w r set))
 			(str #"((blv_do mz g f r /\ blv_record O u r mz w) /\ " bodied #"w g v) /\ " given " -> " bodied "u g v")
-			(let ((op (from 2 'anr)))
+			(let ((op (from 2 'anr 'anr)))
 				(named (before
 					(with 'o `(Lsyl ble_doMeant (iand ,(agrees 0) ,(fact 0)))
 						(with 'r1 `(Lsyl (ble_behindUse xSetS) (iand ,(from 2 'anr 'anr) ,(from 1 'anr)))

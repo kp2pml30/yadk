@@ -1,0 +1,15 @@
+import "branches.mm0";
+import "tells.mm0";
+import "calms.mm0";
+--| A row with `known!` keeps the names of rank 2
+theorem blr_lispLearns (A B C O S Nb Lo: class): $ bls_order A B C O S /\ blr_loLearns A B C S Nb Lo -> blr_learns A B C S Nb (blr_lispRanked A) (blr_lispGrows A) Lo $;
+theorem blr_lispLearnsLater (A B C O S Nb Lo: class): $ bls_order A B C O S /\ blr_loLearns A B C S Nb Lo -> blr_learns A B C S Nb (blr_lispRanked A) (blr_later A) Lo $;
+--| What is known from 1 memory to the next is known by steps
+theorem blr_lispLinks (A: class): $ T. -> blr_links (blr_lispGrows A) $;
+theorem blr_laterLinks (A: class): $ T. -> blr_links (blr_later A) $;
+--| It doesn't matter to `Lo` what the start of a 2nd arm writes
+def blr_loArms (A B C S Nb Lo: class) (.m .n .y: set): wff =
+  $ A. m A. n A. y (blm_same (blr_arming A B C S) m n /\ blr_blocks m n A Nb -> pr m y e. Lo -> pr n y e. Lo) $;
+--| The 2nd arm knows of the names of rank 1, and of those of rank 2, what was known in front of the branch
+theorem blr_rankedUndoes (A B C O S Nb Lo: class): $ bls_order A B C O S /\ blr_loArms A B C S Nb Lo -> blr_undoes A B C S Nb (blr_ranked A) (blr_later A) Lo $;
+theorem blr_lispUndoes (A B C O S Nb Lo: class): $ bls_order A B C O S /\ blr_loArms A B C S Nb Lo -> blr_undoes A B C S Nb (blr_lispRanked A) (blr_lispGrows A) Lo $;

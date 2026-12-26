@@ -1,0 +1,14 @@
+import "items.mm0";
+--| 1 lap of the loop at the block `B`, whose first parameter counts up to `H`, the others are `X`: `W` has `(i, m)` if the loop may be at `i` with the memory `m`.
+--| It takes `T` steps at most to the next number, with any memory that `W` has for that
+def blr_lap (P L R B W X H T: class) (b: set) (.i .j .m .k .w: set): wff = $
+  A. i A. j A. m A. k ((((pNat i /\ paLT i H) /\ (j = pAdd i u1 /\ pNat k)) /\ (pr i m e. W /\ A. w (pr j w e. W -> blp_ok P L R B w (sxd_from1 (cgr_w j X)) b k))) ->
+    blp_ok P L R B m (sxd_from1 (cgr_w i X)) b (pAdd T k)) $;
+theorem blr_lapIs (P L R B W X H T: class) (b: set) {i j m k w: set}: $
+  A. i A. j A. m A. k ((((pNat i /\ paLT i H) /\ (j = pAdd i u1 /\ pNat k)) /\ (pr i m e. W /\ A. w (pr j w e. W -> blp_ok P L R B w (sxd_from1 (cgr_w j X)) b k))) ->
+    blp_ok P L R B m (sxd_from1 (cgr_w i X)) b (pAdd T k)) -> blr_lap P L R B W X H T b $;
+--| All `H` laps, and `N` steps for what is behind them
+def blr_lapsEnd (P L R B W X H N: class) (b: set) (.m: set): wff = $ A. m (pr H m e. W -> blp_ok P L R B m (sxd_from1 (cgr_w H X)) b N) $;
+theorem blr_laps (P L R B W X H T N M: class) (b: set) {c d i j m k w: set} (hM: $ xSet M $): $
+  (((pNat H /\ pNat N) /\ pNat T) /\ (blr_lap P L R B W X H T b /\ blr_lapsEnd P L R B W X H N b)) /\ pr mz M e. W ->
+    blp_ok P L R B M (sxd_from1 (cgr_w mz X)) b (pAdd (pMul T H) N) $;

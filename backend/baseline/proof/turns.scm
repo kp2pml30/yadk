@@ -35,30 +35,32 @@
 
 		# --The regions
 		(define idle '(("held" "order") ("head" "spare")))
+		(define loose '(("held" "order") ("head" "rows")))
 		(define pos-part '("pos" "out-end"))
 		(define (emits-to f) (list pos-part (list "head-frame" f) '(O End)))
 		(define (marks-to f) (cons (list "head-frame" f) marks))
 		(define pos-list (list pos-part))
 		(define output '(("places" O)))
-		(define writes (list pos-part '("head-frame" "args") '("change" "changes-end") '("held" "order") '("head" "spare") '("places" "known") '(C End)))
+		(define writes (list pos-part '("head-frame" "args") '("change" "changes-end") '("held" "order") '("head" "rows") '("places" "known") '(C End)))
 		(def F bls_kept ((A class)) class (region-text idle))
-		(def F bls_turns ((A C O S F class)) class "blm_and (bls_emits A O S F) (blm_and (bls_marks A C O F) (bls_kept A))")
-		(def F bls_idle ((A F class)) class "blm_and (blm_span (pAdd A blf_head_frame) (pAdd A F)) (bls_kept A)")
+		(def F bls_loose ((A class)) class (region-text loose))
+		(def F bls_turns ((A C O S F class)) class "blm_and (bls_emits A O S F) (blm_and (bls_marks A C O F) (bls_loose A))")
+		(def F bls_idle ((A F class)) class "blm_and (blm_span (pAdd A blf_head_frame) (pAdd A F)) (bls_loose A)")
 		# `blm_far` of `bls_turns`, whose frames end before F, and T, from a proof P of the order
 		(define (turns-far p f t)
-			`(Lsyl blm_farAnd (iand ,(region-far p (emits-to f) t) (Lsyl blm_farAnd (iand ,(region-far p (marks-to f) t) ,(region-far p idle t))))))
+			`(Lsyl blm_farAnd (iand ,(region-far p (emits-to f) t) (Lsyl blm_farAnd (iand ,(region-far p (marks-to f) t) ,(region-far p loose t))))))
 		(theorem F bls_emitsFar ((A B C O S class)) (str order " -> blm_far (bls_emits A O S blf_args) (bls_kept A)") (region-far 'Lid (emits-to "args") idle))
 		(theorem F bls_marksFar ((A B C O S class)) (str order " -> blm_far (bls_marks A C O blf_args) (bls_kept A)") (region-far 'Lid (marks-to "args") idle))
 		(theorem F bls_emitsTurns ((A B C O S F K class) (hF "pNat F") (hK "pNat K") (hL "~ paLT K F")) (str order " -> blm_less (bls_emits A O S F) (bls_turns A C O S K)") '(Lsyl blm_lessLeft (bls_emitsMore hF hK hL)))
 		(theorem F bls_marksTurns ((A B C O S F K class) (hF "pNat F") (hK "pNat K") (hL "~ paLT K F")) (str order " -> blm_less (bls_marks A C O F) (bls_turns A C O S K)") '(Lsyl blm_lessRight (Lsyl blm_lessLeft (bls_marksMore hF hK hL))))
-		(define kept-less (region-less 'Lid idle idle))
+		(define kept-less (region-less 'Lid loose loose))
 		(theorem F bls_turnsMore ((A B C O S F K class) (hF "pNat F") (hK "pNat K") (hL "~ paLT K F")) (str order " -> blm_less (bls_turns A C O S F) (bls_turns A C O S K)")
 			`(Lsyl blm_lessAnd (iand (bls_emitsTurns hF hK hL) (Lsyl blm_lessAnd (iand (bls_marksTurns hF hK hL) (Lsyl blm_lessRight (Lsyl blm_lessRight ,kept-less)))))))
 		(theorem F bls_idleTurns ((A B C O S F K class) (hF "pNat F") (hK "pNat K") (hL "~ paLT K F")) (str order " -> blm_less (bls_idle A F) (bls_turns A C O S K)")
 			`(Lsyl blm_lessAnd (iand (Lsyl blm_lessLeft (Lsyl blm_lessSpan (Lsyl blm_underRight (Lsyl blm_underLeft (Lsyl (blm_underIn ,(bkM-nat hf) hF ,(bkM-nat hf) hK ,(le hf hf) hL) bls_natA)))))
 				(Lsyl blm_lessRight (Lsyl blm_lessRight ,kept-less)))))
 		(theorem F pub bls_turnsWrites ((A B C O S class)) (str order " -> blm_less (bls_turns A C O S blf_args) (bls_writes A C S)")
-			`(Lsyl blm_lessAnd (iand bls_emitsWrites (Lsyl blm_lessAnd (iand bls_marksWrites ,(region-less 'Lid idle writes))))))
+			`(Lsyl blm_lessAnd (iand bls_emitsWrites (Lsyl blm_lessAnd (iand bls_marksWrites ,(region-less 'Lid loose writes))))))
 
 		# --What waits
 		(def F bls_compared ((M A Hw X Y Z class)) wff
@@ -78,10 +80,12 @@
 			(let* ((at (λ (name) `(Lsyl blr_fieldNat (iand anl ,(n (field name)))))) (entry `(sylc pAddNat ,(at "ring") (sylc pMulNat ,(n 8) anrl))))
 				`(iand ,entry (Lsyl blm_underEnds (iand (iand (iand ,entry (sylc pAddNat ,entry ,(n 8))) (iand ,(at "head") ,(at "spare"))) (iand bls_entryFrom bls_entryTo))))))
 		(theorem F bls_ringKeep ((A B C O S Sx M N H Q class)) (str keeps #" /\ bls_ring M A H Q -> bls_ring N A H Q")
-			(let ((entry `(Lsyl bls_entryIn (iand (Lsyl bls_natA ,(on 'anl 'anl 'anl)) ,(on 'anr 'anr 'anl 'anl)))))
-				(named `(!! iald d (!! iald y (!! iald b (!! iald c (!! iald j (exp
-					(Lmpd (Lmpd anr (Lsyl (!! eal j) (Lsyl (!! eal c) (Lsyl (!! eal b) (Lsyl (!! eal y) (Lsyl (!! eal d) anlr))))))
-						(Lsyl (blm_sameLoad blm_addSet blm_addSet) (iand ,(on 'anl 'anl 'anr 'anr) (iand ,(fst entry) (Lsyl blm_farClear (iand ,(on 'anl 'anl 'anr 'anl) (iand ,(fst entry) (Lsyl blm_underRight ,(snd entry))))))))))))))))))
+			(let ((entry `(Lsyl bls_entryIn (iand (Lsyl bls_natA ,(on 'anl 'anl 'anl)) ,(on 'anr 'anr 'anl 'anl))))
+					(old '(Lmpd anr (Lsyl (!! eal j) (Lsyl (!! eal c) (Lsyl (!! eal b) (Lsyl (!! eal y) (Lsyl (!! eal d) anlr))))))))
+				(named `(!! iald d (!! iald y (!! iald b (!! iald c (!! iald j (exp (iand
+					(Lmpd ,(fst old)
+						(Lsyl (blm_sameLoad blm_addSet blm_addSet) (iand ,(on 'anl 'anl 'anr 'anr) (iand ,(fst entry) (Lsyl blm_farClear (iand ,(on 'anl 'anl 'anr 'anl) (iand ,(fst entry) (Lsyl blm_underRight ,(snd entry)))))))))
+					,(snd old)))))))))))
 		(theorem F bls_queueKeep ((A B C O S Sx M N Q class)) (str keeps #" /\ bls_queue M A Q -> bls_queue N A Q")
 			(named `(Lmpd anr (!! eximd h (exp (iand ,(on 'anr 'anl) (iand ,(word 'anll "head" 'xSetS (on 'anr 'anr 'anl)) (Lsyl bls_ringKeep (iand anll ,(on 'anr 'anr 'anr))))))))))
 		(theorem F bls_comparedKeep ((A B C O S Sx M N Hw X Y Z class)) (str keeps #" /\ bls_compared M A Hw X Y Z -> bls_compared N A Hw X Y Z")
@@ -99,7 +103,7 @@
 		(define emitted (str "(" order #" /\ blm_same (bls_emits A O S blf_args) M N)"))
 		(theorem F pub bls_moreStays ((A B C O S W M N Z F Rg Qu Hw class) (hZ "xSet Z")) (str emitted #" /\ bls_more W M A B C O Z F Rg Qu Hw -> bls_more W N A B C O Z F Rg Qu Hw")
 			(let ((far `(iand ,(on 'anl 'anl) (iand (Lsyl bls_emitsFar ,(on 'anl 'anl)) ,(on 'anl 'anr)))))
-				`(iand (iand (Lsyl bls_queueKeep (iand ,far ,(on 'anr 'anl 'anl))) (Lsyl bls_waitsKeep (iand ,far ,(on 'anr 'anl 'anr)))) (Lsyl (bll_withinStays hZ) (iand (iand anll (iand (Lsyl bls_farLogs anll) anlr)) anrr)))))
+				`(iand (iand (Lsyl bls_queueKeep (iand ,far ,(on 'anr 'anl 'anl))) (Lsyl bls_waitsKeep (iand ,far ,(on 'anr 'anl 'anr)))) (Lsyl (bll_withinStays hZ) (iand (iand anll (iand (Lsyl bls_farLogged anll) anlr)) anrr)))))
 
 		# --A place is assigned
 		(theorem F bll_othersAt ((M N A T K X Y class) (hK "xSet K") (hX "xSet X") (hY "xSet Y"))
@@ -122,7 +126,7 @@
 		(theorem F bls_afterIdle ((A B C O S I F class) (hF #"pNat F /\ ~ paLT blf_args F")) (str order #" /\ pNat I -> blo_after O I (bls_idle A F)")
 			(named `(!! iald j (exp (Lsyl blm_freeBoth (iand
 				,(in-struct 'anll 'anrl `((ax_mp hF anl) . (ax_mp (iani (iani (ax_mp hF anl) (ax_mp hF anl)) (iani (ax_mp (ax_mp hF anl) ordIrrefl) (ax_mp hF anr))) bls_inStruct)))
-				(Lsyl blm_freeBoth (iand ,(struct "order") ,(struct "spare")))))))))
+				(Lsyl blm_freeBoth (iand ,(struct "order") ,(struct "rows")))))))))
 		(define af (field "assign-frame"))
 		(define (text c step after) `(iand (iand (Lsyl blo_keep (iand (iand ,(pth (core-of c 'to) 'anl 'anl) ,step) (iand ,(core-of c 'nat-o) (Lsyl ,after (iand ,(core-of c 'order) ,(core-of c 'nat-i))))))
 			,(pth (core-of c 'to) 'anl 'anr)) ,(pth (core-of c 'to) 'anr)))
@@ -143,7 +147,7 @@
 		# --What stores frames, the ring and the comparison
 		(define (at-a k) `(Lsyl blr_fieldNat (iand bls_natA ,k)))
 		(define hF-nat '(La1i (ax_mp hF anl)))
-		(define (frames-far t v w side) `(Lsyl blm_farAnd (iand (Lsyl blm_farSpan (iand (iand (iand ,(at-a (n hf)) ,(at-a hF-nat)) (iand ,v ,w)) ,side)) ,(region-far 'Lid idle t))))
+		(define (frames-far t v w side) `(Lsyl blm_farAnd (iand (Lsyl blm_farSpan (iand (iand (iand ,(at-a (n hf)) ,(at-a hF-nat)) (iand ,v ,w)) ,side)) ,(region-far 'Lid loose t))))
 		(define (above c d less) `(Lsyl blm_addLe (iand (iand (iand bls_natA ,c) ,d) (La1i ,less))))
 		(theorem F bls_idleFar ((A B C O S F class) (hF #"pNat F /\ ~ paLT blf_args F")) (str order " -> blm_far (bls_idle A F) (blm_span (pAdd A blf_pos) (pAdd A blf_out_end))")
 			(frames-far pos-list (at-a (n (field "pos"))) (at-a (n (field "out-end"))) `(orrd ,(above (n (field "out-end")) (n hf) (le (field "out-end") hf)))))

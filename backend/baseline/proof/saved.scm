@@ -42,8 +42,8 @@
 			"(~ paLT (pAdd (pAdd Z " (number-text ring) #") (pMul u8 I)) B /\ ~ paLT (pAdd Z " (number-text size) ") (pAdd (pAdd (pAdd Z " (number-text ring) ") (pMul u8 I)) u8)))") (proof (by lia :cert (#false (((0 1)) ((1 8)))))))
 		(define (numbers-of p) `(iand (iand ,(pth p 'anr 'anl 'anl) (Lsyl bls_natB ,(pth p 'anl))) ,(pth p 'anr 'anl 'anr 'anl)))
 		(theorem F blr_inArea ((A B C O S T Q class))
-			(str #"(((pNat A /\ pNat B) /\ (pNat T /\ (pNat C /\ (pNat O /\ pNat S)))) /\ ((~ paLT B (pAdd A blc_size_arena) /\ ~ paLT C T) /\ (~ paLT O C /\ ~ paLT (pAdd A S) O))) /\ "
-				#"(pNat Q /\ (~ paLT Q B /\ ~ paLT T (pAdd Q u8))) -> ~ paLT Q A /\ ~ paLT (pAdd A S) (pAdd Q u8)") (proof (by lia :cert (((0 1) (4 1)) ((5 1) (1 1) (2 1) (3 1))))))
+			(str #"(((pNat A /\ pNat B) /\ (pNat T /\ (pNat C /\ (pNat O /\ pNat S)))) /\ ((~ paLT B (pAdd A blc_size_arena) /\ ~ paLT C T) /\ (~ paLT O C /\ (~ paLT (pAdd A S) O /\ ~ paLT u800000000000 (pAdd A S))))) /\ "
+				#"(pNat Q /\ (~ paLT Q B /\ ~ paLT T (pAdd Q u8))) -> ~ paLT Q A /\ ~ paLT (pAdd A S) (pAdd Q u8)") (proof (by lia :cert (((0 1) (5 1)) ((6 1) (1 1) (2 1) (3 1))))))
 		(theorem F blr_branchWord ((M A B C O S Z Q class) (bound x set)) (str #"(blm_area M A S /\ " bounds #") /\ " inside " -> E. x mem_raw_loadRel M Q u8 x")
 			(let* ((order (on 'anl 'anr 'anl)) (end (on 'anl 'anr 'anr 'anr)))
 				`(Lsyl (!! blm_areaWord x) (iand ,(on 'anl 'anl) (iand ,(on 'anr 'anl) (Lsyl blr_inArea (iand

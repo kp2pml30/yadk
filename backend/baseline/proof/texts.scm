@@ -72,7 +72,7 @@
 			`(!! iald j (!! iald b (exp (casesd
 				(exp (Lmpd anr (Lsyl (!! eal b) (Lsyl (!! eal j) ,(on 'anl 'anl 'anr 'anr 'anl)))))
 				(exp (syld
-					(Lmpd (iand ,(on 'anl 'anr 'anl) (mtd ,(on 'anl 'anr 'anr) (exp (Lmpd (Lsyl (!! blo_holeAnd h) anr) (eord (La1i Lid) (exp (sylc absurd ,(on 'anl 'anl 'anr) anr)))))))
+					(Lmpd (iand ,(on 'anl 'anr 'anl) (mtd ,(on 'anl 'anr 'anr) (exp (Lmpd (Lsyl (!! blo_gapAnd h) anr) (eord (La1i Lid) (exp (sylc absurd ,(on 'anl 'anl 'anr) anr)))))))
 						(Lsyl (!! eal b) (Lsyl (!! eal j) ,(on 'anl 'anl 'anl 'anl 'anl))))
 					(Lsyl (blo_storeKeeps xSetS) (iand ,(on 'anl 'anl) (iand ,(on 'anl 'anr 'anl 'anl) (Lsyl blo_notIn anr)))))))))))
 		(theorem F blo_filledBlank ((V M N O I H E class) (bound h j set)) (str stored " -> blo_blank N O I H")

@@ -1,5 +1,7 @@
 import "../../amd64-bootstrap/proof/sim/det.mm0";
 import "../../amd64-bootstrap/proof/sx/hset.mm0";
 import "words.mm0";
---| The layout of the blocks of a program is a set
+--| A layout is a set if it has pairs only, each of a number of the list `B`. So is that of the blocks of a program
+theorem abj_layoutSet (P B L: class) {z a b h: set} (pair: $ z ec. L -> E. a E. b z = pr a b $) (dom: $ pr a b e. L -> E. h pr a h e. sxd_elems B $):
+  $ yb_layout P L -> xSet L $;
 theorem abj_lofSet (B: class): $ abg_small B -> xSet (abg_Lof B) $;
