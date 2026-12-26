@@ -108,7 +108,7 @@
 					(linked (zip (λ (l k) `(Lsyl ,(cell-name "Clear" (cadr l)) (iand ,(cells (car l)) ,(if (= n 1) 'anr (on 'anr (if (= k 0) 'anl 'anr)))))) (links shape) (iota 0 1 n)))
 					(clear (foldr (λ (p r) (if r `(Lsyl blh_clearBoth (iand ,p ,r)) p)) #false
 						`(,(struct "nodes-end") (Lsyl lrwCellNode (iand ,(cells 'e) ,(on 'anl 'anr 'anl 'anr))) ,@linked ,(struct "root")))))
-				(add-theorem F (cat "lrwKeeps" (car shape)) '((M N A Q i j class) (o e z x set))
+				(add-theorem F (cat "lrwKeeps" (car shape)) `((M N A Q i j class) ,(if (cadr shape) '(o e z x set) '(o e x set)))
 					(str "((" (shape-given shape) #" /\ blm_same " (shape-changes shape) #" M N) /\ ((pNat i /\ paLT i e) /\ (pNat j /\ paLT j u4))) /\ "
 						(conj (map (λ (l) (str "(~ i = " (symbol->string (car l)) #" \/ ~ j = " (number-text (cadr l)) ")")) (links shape)))
 						" -> lrn_slot M (lrc_nodes A Q) i j x -> lrn_slot N (lrc_nodes A Q) i j x")
@@ -148,7 +148,7 @@
 									(λ (l) (if (eq? (car l) 'z) '(Lsyl (bi1i notan) anr) `(orld (Lsyl lrwNeBehind (iand (iand ,i ,(g 3 'o)) (Lsyl lrwUpLt (iand (iand ,(g 3 'o) ,i) ,from)))))))
 									(on 'anl 'anr 'anr))))))))))
 							(mpbid (Lsyl lrnSlotC (iand ,same (iand ,same (iand ,(z-y 0) (iand ,same ,same))))) ,(lift 1 (slot 2 'z 5)))))))))
-			(add-theorem F (cat "lrwAdds" (car shape)) '((M N A Q K V T class) (o e z set))
+			(add-theorem F (cat "lrwAdds" (car shape)) `((M N A Q K V T class) ,(if z? '(o e z set) '(o e set)))
 				(str "(" (shape-given shape) #" /\ " (if tail? "" "~ ") #"lrn_slot M (lrc_nodes A Q) o mz (Tb1 (Tb1 u1))) /\ (blm_same " (shape-changes shape) #" M N /\ " (shape-loads shape "N" "K" "V" "T") ") -> lrn_adds M N (lrc_nodes A Q) o "
 					(if z? (node "z") "mz") " e K V T")
 				(named `(iand

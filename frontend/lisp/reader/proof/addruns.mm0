@@ -1,0 +1,7 @@
+import "addways.mm0";
+import "nodeputs.mm0";
+--| `add` put the leaf of the kind `K` with the value `V` and the place `G` into the open list `o`, as the node `e`. What goes on behind it, at the word `W`
+def lrt_added (M A Q o F e K V G m: class): wff = $ blm_same (lrt_nodePlaces A Q) M m /\
+  (lrn_adds M m (lrc_nodes A Q) o F e K V G /\ lrt_makes m A Q o (lrn_at (lrc_nodes A Q) e) (ms e)) $;
+def lrt_adding (P L R M A Q o F e W K V G N: class) (b: set) (.m: set): wff = $
+  A. m (lrt_added M A Q o F e K V G m -> blp_leads P L R W m (lrc_two A (lrn_at (lrc_nodes A Q) e)) b N) $;
