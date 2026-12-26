@@ -18,7 +18,7 @@
 		(prefix (only (frontend lisp lower proof totals) F) frontend/lisp/lower/proof/totals:)
 		(prefix (only (frontend lisp lower proof signless) F) frontend/lisp/lower/proof/signless:)
 		(prefix (only (frontend lisp lower proof magnitudes) F) frontend/lisp/lower/proof/magnitudes:))
-	(export F)
+	(export F strings-goal strings-names strings-hyps s-ready s-state s-op s-sign s-numbers s-signed to-magnitudes s-magnitudes)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/products"))
 		(import-unit F frontend/lisp/lower/proof/sumset:F)
@@ -81,7 +81,7 @@
 					(differs (part-of base 'anr 'anl 'anl)) (is-op (part-of base 'anr 'anl 'anr)) (signed (part-of base 'anr 'anr)) (nat-n (part-of more 'anl 'anl)) (nat-m (part-of more 'anl 'anr))
 					(later (λ (d) `(Lsyl lmgLaterE ,((part-of more 'anr 'anl) d)))) (store (part-of later 'anl)) (first (λ (d) `(Lsyl lmgOperandE ,((part-of more 'anr 'anr 'anl) d)))) (last (λ (d) `(Lsyl lmgOperandE ,((part-of more 'anr 'anr 'anr) d))))
 					(nats (λ (d) `(Lsyl lzDiffersNat ,(differs d)))) (nat-f (part-of nats 'anl 'anl)) (nat-q (part-of nats 'anl 'anr)) (nat-r (part-of nats 'anr)) (nat-i (λ (d) `(mpbird (Lsyl bNatCong ,(is-op d)) ,(nat 8))))
-					(nat-s (λ (d) (add (nat-n d) (nat-m d)))) (low-s (λ (d) `(Lsyl lprLow (iand (iand ,(nat-n d) ,(nat-m d)) (iand ,(pth (first d) 'anr 'anr) ,(pth (last d) 'anr 'anr))))))
+					(nat-s (λ (d) (add (nat-n d) (nat-m d)))) (low-s (λ (d) `(Lsyl lprLow (iand (iand ,(nat-n d) ,(nat-m d)) (iand ,(pth (first d) 'anr 'anl 'anr) ,(pth (last d) 'anr 'anl 'anr))))))
 					(wide-s (word-low nat-s low-s)) (is-w (λ (d) (at d 2))) (k (then (after 3 k94)))
 					(kept (λ (d) `(iand (Lsyl lz_worldKeep (iand (iand ,(fst (state d)) ,(snd (later d))) ,(store d))) (Lmpd ,(snd (state d)) (Lsyl lz_contKeep ,(snd (later d))))))))
 				`(!! iald g (skr_sets (!! opsUse w (Lsyl abpD_natSet (Lsyl lnwRoomNat ,(nat-s 1)))
@@ -94,7 +94,7 @@
 										(λ (d) `(Lsyl (lz_productDigits ,V ,V ,V hK hZ ,OBJ) (iand
 											(iand (iand ,(rt d) (iand ,(pth (first d) 'anl 'anl) ,(pth (last d) 'anl 'anl))) (iand (iand ,(pth (first d) 'anl 'anr) ,(pth (last d) 'anl 'anr))
 												(iand (iand ,refl ,(low-s d)) (Lsyl (lz_toSigned hX hE hK hZ ,OBJ) (iand (iand ,(runs d) (iand ,(kept d) ,(signed d)))
-													(iand (Lsyl lmgSome (iand (iand ,(nat-n d) ,(pth (first d) 'anr 'anl)) ,(nat-m d))) ,(low-s d)))))))
+													(iand (Lsyl lmgSome (iand (iand ,(nat-n d) ,(pth (first d) 'anr 'anl 'anl)) ,(nat-m d))) ,(low-s d)))))))
 											(Lsyl lz_newDigitsMade (iand (iand ,(store d) ,(at d 3)) (iand ,(nat-s d) ,(is-w d)))))))))))))))))))))))))))))
 		(define F (add-theorem F 'lprOperates `((,@base-names class) (i r set) (bound h x n d y m e g w o j s set) ,@set-hyps)
 			(str base-given " -> lz_operatesTo U I T P Y C L H M " S " i F Q K Z R V")
@@ -104,42 +104,61 @@
 
 		(theorem F lprPositive ((N class)) #"paLT mz N -> ~ N = mz" '(mtd (Lsyl ordIrrefl (La1i pZeroNat)) (exp (mpbid (Lsyl ordLtCongR anr) anl))))
 		(theorem F lprNotUnder ((i set)) (str "i = " (number-text 8) " -> ~ paLT " (number-text 27) " i") (proof (by lia :cert ((0 1)))))
-		(define goal
+		(define (strings-goal op)
 			(str (given "(lz_sums i V1 V2)" (str #"(((lz_hasOctets H A p /\ lz_hasOctets H B q) /\ ((lz_digits p N NA /\ lz_digits q J NB) /\ ((paLT N u8000000 /\ paLT J u8000000) /\ (paLT mz N /\ paLT mz J)))) /\ "
-					#"(lz_signs V1 NA F /\ lz_signs V2 NB Q)) /\ i = lp_mul"))
+					#"(lz_signs V1 NA F /\ lz_signs V2 NB Q)) /\ ((lz_tight N NA /\ lz_tight J NB) /\ " op ")"))
 				" -> lz_goes U I T P Y C L H M " (env-of (word "i") (any "A") (word "N") (word "F") (any "B") (word "J") (word "Q") (any "K") (any "Z")) " lzb_84 S"))
 		(define k84 (body-of 84))
-		(theorem F lprStrings ((U I T P Y C L H M A B N J F Q E K Z NA NB W S V1 V2 class) (p q i set) (bound g r s u x h x1 n d y m e g1 w o j s1 set)
-				(hA #"xSet A") (hB #"xSet B") (hJ #"xSet J") (hF #"xSet F") (hQ #"xSet Q") (hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z")) goal
+		(define goal (strings-goal "i = lp_mul"))
+		(define strings-names '(U I T P Y C L H M A B N J F Q E K Z NA NB W S V1 V2))
+		(define strings-hyps
+			'((hA #"xSet A") (hB #"xSet B") (hJ #"xSet J") (hF #"xSet F") (hQ #"xSet Q") (hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z")))
+		# the parts of the goal, by the depth
+		(define s-ready (part-of up 'anl))
+		(define s-state (part-of up 'anr 'anl))
+		(define s-op (part-of up 'anr 'anr 'anr 'anr))
+		(define s-fact (part-of up 'anr 'anr 'anl))
+		(define (s-digits side) (part-of s-fact 'anl 'anr 'anl side))
+		(define (s-sign side) (part-of s-fact 'anr side))
+		(define (s-bit side) (λ (d) `(Lsyl lzSignIsBit ,((s-sign side) d))))
+		# the bit of the sign of the result, 1 deeper, and then the 2 numbers without their signs, 2 and 3 deeper
+		(define (s-numbers d sign first last go)
+			(uses (list sign) `(Lsyl (!! lzDiffersSome ,sign) (iand ,((s-bit 'anl) d) ,((s-bit 'anr) d)))
+				(uses (list first) `(Lsyl (!! lprRaisedSome ,first n) (iand ,((value (s-digits 'anl)) (+ d 1)) ,((s-bit 'anl) (+ d 1))))
+					(uses (list last) `(Lsyl (!! lprRaisedSome ,last n) (iand ,((value (s-digits 'anr)) (+ d 2)) ,((s-bit 'anr) (+ d 2)))) go))))
+		(define (s-signed side d row) `(Lsyl (!! lprSigned n) (iand (iand ,((value (s-digits side)) d) ,((s-sign side) d)) ,(snd (at d row)))))
+		(define (s-operand side d)
+			(let ((sizes (part-of s-fact 'anl 'anr 'anr)))
+				`(iand
+					(Lsyl lmgOperandI (iand (iand ,((part-of s-fact 'anl 'anl side) d) ,((s-digits side) d))
+						(iand (iand (Lsyl lprPositive ,((part-of sizes 'anr side) d)) (Lsyl lmgLess (iand ,((count (s-digits side)) d) ,((part-of sizes 'anl side) d)))) ,((part-of up 'anr 'anr 'anr 'anl side) d))))
+					,((part-of sizes 'anl side) d))))
+		# the block at depth D for a primitive that NAT-I, PAST and NOT, by a number, say; RT is the runtime and GOAL the state of the block 90
+		(define (to-magnitudes d nat-i past not rt goal)
 			(let*
-				((ready (part-of up 'anl)) (state (part-of up 'anr 'anl)) (fact (part-of up 'anr 'anr)) (octets (part-of fact 'anl 'anl 'anl)) (digits (part-of fact 'anl 'anl 'anr 'anl)) (sizes (part-of fact 'anl 'anl 'anr 'anr))
-					(signs (part-of fact 'anl 'anr)) (is-op (part-of fact 'anr)) (nat-n (count (part-of digits 'anl))) (nat-a (value (part-of digits 'anl))) (nat-b (value (part-of digits 'anr)))
-					(bit (λ (side) (λ (d) `(Lsyl lzSignIsBit ,((part-of signs side) d))))) (nat-i (λ (d) `(mpbird (Lsyl bNatCong ,(is-op d)) ,(nat 8))))
-					(differs (λ (d) (at d 2))) (first (λ (d) (at d 3))) (last (λ (d) (at d 4))) (is-x (λ (d) (at d 5))) (not (λ (n) (λ (d) `(mpbird (noteqd (Lsyl Teqeq1 ,(is-op d))) (La1i ,(ne 8 n))))))
-					(signed (λ (side row) `(Lsyl (!! lprSigned n) (iand (iand ,((value (part-of digits side)) 5) ,((part-of signs side) 5)) ,(snd (row 5))))))
-					(in `(iand ,(ready 5) ,(sums-in V (arith-by (is-op 5) `(Lsyl lprTimes (iand (iand ,(signed 'anl first) ,(signed 'anr last)) (iand ,(differs 5) ,(is-x 5))))))))
-					(runs `(Lsyl (lz_asksStop ,V hE) ,in))
-					(operand (λ (side) `(iand
-						(Lsyl lmgOperandI (iand (iand ,((part-of octets side) 5) ,((part-of digits side) 5))
-							(iand (Lsyl lprPositive ,((part-of sizes 'anr side) 5)) (Lsyl lmgLess (iand ,((count (part-of digits side)) 5) ,((part-of sizes 'anl side) 5))))))
-						,((part-of sizes 'anl side) 5))))
-					(skip (λ (n k env go)
-						((const 64 n) k 5 env (λ (env) ((equal64 0 nat-i (lit n) (not n)) (after 1 k) 5 env (λ (env) (branch (after 2 k) 5 env 0 (go (else-of (after 2 k)) env)))))))))
-				`(!! iald g (skr_sets
-					,(uses '(r) `(Lsyl (!! lzDiffersSome r) (iand ,((bit 'anl) 1) ,((bit 'anr) 1)))
-						(uses '(s) `(Lsyl (!! lprRaisedSome s n) (iand ,(nat-a 2) ,((bit 'anl) 2)))
-							(uses '(u) `(Lsyl (!! lprRaisedSome u n) (iand ,(nat-b 3) ,((bit 'anr) 3)))
-								(uses '(x) `(Lsyl (!! lz_signedSome x) (iand (Lsyl lzDiffersBit ,(differs 4)) ,(mul (fst (first 4)) (fst (last 4)))))
-									((const 64 27) k84 5 (env-by 9 (λ (d) (list (word-at nat-i d) (object 'hA) (word-at nat-n d) (number 'hF) (object 'hB) (number 'hJ) (number 'hQ) (object 'hK) (object 'hZ)))) (λ (env)
-										((below 0 (lit 27) nat-i (λ (d) `(Lsyl lprNotUnder ,(is-op d)))) (after 1 k84) 5 env (λ (env) (branch (after 2 k84) 5 env 0
-											(skip 6 (else-of (after 2 k84)) env (λ (k env) (skip 7 k env (λ (k env)
-												((const 64 0) k 5 env (λ (env)
-													(jump 90 '(1 2 3 4 5 6 7 16 8 9) 5 env
-														(λ (d) (list (word-at nat-i d) (object 'hA) (word-at nat-n d) (number 'hF) (object 'hB) (number 'hJ) (number 'hQ) (word-at (lit 0) d) (object 'hK) (object 'hZ)))
-														(λ (_) (fst runs))
-														`(Lsyl (lz_asksGoes hS ,V hE) (iand ,in (Lsyl (lz_toMagnitudes ,V hA hF hB hJ hQ hK hZ) (iand
-															(iand (iand ,runs (Lsyl anl (Lsyl lzWorldE ,(fst (state 5))))) (iand (iand ,(operand 'anl) ,(operand 'anr)) (iand ,(snd (first 5)) ,(snd (last 5)))))
-															(Lsyl (!! lprOperates h x1 n d y m e g1 w o j s1 ,V hE hF hQ hK hZ) (iand (iand ,runs ,(state 5)) (iand (iand ,(differs 5) ,(is-op 5)) ,(is-x 5))))))))))))))))))))))))))))
+				((nat-n (count (s-digits 'anl))) (skip (λ (n k env go)
+						((const 64 n) k d env (λ (env) ((equal64 0 nat-i (lit n) (not n)) (after 1 k) d env (λ (env) (branch (after 2 k) d env 0 (go (else-of (after 2 k)) env)))))))))
+				((const 64 27) k84 d (env-by 9 (λ (d) (list (word-at nat-i d) (object 'hA) (word-at nat-n d) (number 'hF) (object 'hB) (number 'hJ) (number 'hQ) (object 'hK) (object 'hZ)))) (λ (env)
+					((below 0 (lit 27) nat-i past) (after 1 k84) d env (λ (env) (branch (after 2 k84) d env 0
+						(skip 6 (else-of (after 2 k84)) env (λ (k env) (skip 7 k env (λ (k env)
+							((const 64 0) k d env (λ (env)
+								(jump 90 '(1 2 3 4 5 6 7 16 8 9) d env
+									(λ (d) (list (word-at nat-i d) (object 'hA) (word-at nat-n d) (number 'hF) (object 'hB) (number 'hJ) (number 'hQ) (word-at (lit 0) d) (object 'hK) (object 'hZ)))
+									rt goal))))))))))))))
+		# the jump to `operate` by GOES, where the raised numbers are at the depths D1 and D2 and RUNS says how the state may end
+		(define (s-magnitudes d d1 d2 runs goes)
+			`(Lsyl (lz_toMagnitudes ,V hA hF hB hJ hQ hK hZ) (iand
+				(iand (iand ,runs (Lsyl anl (Lsyl lzWorldE ,(fst (s-state d))))) (iand (iand ,(s-operand 'anl d) ,(s-operand 'anr d)) (iand ,(snd (at d d1)) ,(snd (at d d2))))) ,goes)))
+		(define F (add-theorem F 'lprStrings `((,@strings-names class) (p q i set) (bound g r s u x h x1 n d y m e g1 w o j s1 set) ,@strings-hyps) goal
+			(let*
+				((nat-i (λ (d) `(mpbird (Lsyl bNatCong ,(s-op d)) ,(nat 8)))) (not (λ (n) (λ (d) `(mpbird (noteqd (Lsyl Teqeq1 ,(s-op d))) (La1i ,(ne 8 n))))))
+					(in `(iand ,(s-ready 5) ,(sums-in V (arith-by (s-op 5) `(Lsyl lprTimes (iand (iand ,(s-signed 'anl 5 3) ,(s-signed 'anr 5 4)) (iand ,(at 5 2) ,(at 5 5))))))))
+					(runs `(Lsyl (lz_asksStop ,V hE) ,in)))
+				`(!! iald g (skr_sets ,(s-numbers 1 'r 's 'u
+					(uses '(x) `(Lsyl (!! lz_signedSome x) (iand (Lsyl lzDiffersBit ,(at 4 2)) ,(mul (fst (at 4 3)) (fst (at 4 4)))))
+						(to-magnitudes 5 nat-i (λ (d) `(Lsyl lprNotUnder ,(s-op d))) not (λ (_) (fst runs))
+							`(Lsyl (lz_asksGoes hS ,V hE) (iand ,in ,(s-magnitudes 5 3 4 runs
+								`(Lsyl (!! lprOperates h x1 n d y m e g1 w o j s1 ,V hE hF hQ hK hZ) (iand (iand ,runs ,(s-state 5)) (iand (iand ,(at 5 2) ,(s-op 5)) ,(at 5 5)))))))))))))))
 		(theorem F pub lz_stringsTimes ((U I T P Y C L H M A B N J F Q E K Z NA NB W S V1 V2 class) (p q i set)
 				(hA #"xSet A") (hB #"xSet B") (hJ #"xSet J") (hF #"xSet F") (hQ #"xSet Q") (hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z")) goal
 			(named `(!! lprStrings ,@(map (λ (i) (string->symbol (str "q" i))) (iota 1 1 18)) hA hB hJ hF hQ hS hE hK hZ)))

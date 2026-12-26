@@ -33,12 +33,12 @@
 
 		# -- The numbers of a round
 
-		(theorem F ltkIn ((I J Q N class)) #"((pNat I /\ pNat J) /\ (pNat Q /\ pNat N)) /\ (~ paLT J I /\ paLT (pAdd J Q) N) -> paLT (pAdd I Q) N" (proof (by lia :cert ((1 1) (0 1)))))
+		(theorem F ltkInside ((I J Q N class)) #"((pNat I /\ pNat J) /\ (pNat Q /\ pNat N)) /\ (~ paLT J I /\ paLT (pAdd J Q) N) -> paLT (pAdd I Q) N" (proof (by lia :cert ((1 1) (0 1)))))
 		(theorem F ltkNext ((I J Q class)) #"((pNat I /\ pNat J) /\ pNat Q) /\ paLT I J -> paLT (pAdd I Q) (ms (pAdd J Q))" (proof (by lia :cert ((0 1)))))
 		(theorem F ltkLow1 ((I Q N class)) #"((pNat I /\ pNat Q) /\ pNat N) /\ (paLT (pAdd I Q) N /\ paLT N u100000000) -> paLT (pAdd I Q) u100000000" (proof (by lia :cert ((0 1) (1 1)))))
 		(theorem F ltkLow2 ((I Q class)) #"(pNat I /\ pNat Q) /\ paLT (pAdd I Q) u100000000 -> paLT I u100000000 /\ paLT Q u100000000" (proof (by lia :cert (((0 1)) ((0 1))))))
 		(theorem F ltkSelf ((I J class)) #"pNat J /\ I = J -> ~ paLT J I" '(mpbird (noteqd (Lsyl ordLtCongR anr)) (Lsyl ordIrrefl anl)))
-		(theorem F ltkOver ((L X class)) #"(pNat L /\ pNat X) /\ paLT L u100000000 -> ~ paLT (pAdd X u100000000) L" (proof (by lia :cert ((0 1)))))
+		(theorem F ltkNotOver ((L X class)) #"(pNat L /\ pNat X) /\ paLT L u100000000 -> ~ paLT (pAdd X u100000000) L" (proof (by lia :cert ((0 1)))))
 		(theorem F ltkBorrowed ((L W X class)) #"((pNat L /\ pNat W) /\ pNat X) /\ (paLT X u100000000 /\ pAdd L W = pAdd X u100000000) -> paLT W word_mod64" (proof (by lia :cert ((0 1) (1 1)))))
 		(theorem F ltkHeld ((X class)) #"pNat X /\ paLT X u100000000 -> paLT (pAdd X u100000000) word_mod64" (proof (by lia :cert ((0 1)))))
 		(theorem F ltkBitOver ((L W X K Z class))
@@ -57,7 +57,7 @@
 			(proof (by lia :cert ((1 1) (4 -4294967296) (2 -1) (0 1) (3 -4294967296)))))
 		(theorem F ltkPart ((K E class)) #"(pNat K /\ pNat E) /\ pAdd K E = u1 -> paLT E word_mod64" (proof (by lia :cert ((0 1)))))
 		(theorem F ltkRestLow ((C Y X class)) #"((pNat C /\ pNat Y) /\ pNat X) /\ (pAdd C Y = X /\ paLT X u100000000) -> paLT Y u100000000" (proof (by lia :cert ((0 1) (1 1)))))
-		(theorem F ltkCountC ((B D M Q W V C I K class)) "I = K -> (lz_takenOff B D M Q W V C I <-> lz_takenOff B D M Q W V C K)" (proof (by congr)))
+		(theorem F ltkTakenC ((B D M Q W V C I K class)) "I = K -> (lz_takenOff B D M Q W V C I <-> lz_takenOff B D M Q W V C K)" (proof (by congr)))
 		(theorem F ltkTopC ((B D Q W V C I J class)) "I = J -> (lz_takenOff B D (ms (pAdd J Q)) Q W V C I <-> lz_takenOff B D (ms (pAdd I Q)) Q W V C I)" (proof (by congr)))
 		(theorem F ltkReadOwn ((B D M J Y V C I K class) (bound s r x set)) #"lz_takenOff B D M J Y V C I /\ (pNat K /\ paLT K M) -> E. x lz_digitAt D K x"
 			(uses '(s r) '(Lsyl (!! ltoE s r) anl) `(Lsyl (!! lz_digitsRead x) (iand ,(pth 'anr 'anl 'anr) ,(snd (up 1))))))
@@ -67,14 +67,17 @@
 		(define passed "O A X B J VG VS VE VP F Z VT Q VH")
 		(define (env106 d) (env-of (word d) (any "O") (word "A") (any "X") (any "B") (word "J") (word "VG") (word "VS") (word "VE") (word "VP") (any "F") (any "Z") (word "VT") (word "Q") (word "VH")))
 		(define taken "(pMul (pMul NB W) (lz_weight Q))")
-		(define left (str "E. u (lz_digits d N u /\\ pAdd u " taken " = V)"))
-		(define (takes h d) (str "((lz_madeAt H " h " N " d #" X /\ " (head-of d) #") /\ E. u (lz_digits " d #" N u /\ pAdd u " taken " = V)) -> " (goes h (env106 "(pAdd VD W)") 106)))
+		(define left (str "E. u (lz_digits D N u /\\ pAdd u " taken " = V)"))
+		(def F local ltkLeft ((D N NB W Q V class) (dummy u set)) wff left)
+		(theorem F ltkLeftE ((D N NB W Q V class) (bound u set)) (str "ltkLeft D N NB W Q V -> " left) 'Lid)
+		(theorem F ltkLeftI ((D N NB W Q V class) (bound u set)) (str left " -> ltkLeft D N NB W Q V") 'Lid)
+		(define (takes h d) (str "((lz_madeAt H " h " N " d #" X /\ " (head-of d) #") /\ ltkLeft " d " N NB W Q V) -> " (goes h (env106 "(pAdd VD W)") 106)))
 		(define takes-text (str "A. h A. d (" (takes "h" "d") ")"))
 		(define takes-args (str " U I T P Y C L H M S " passed " VD W N NB V"))
 		(define takes-names '(U I T P Y C L H M S O A X B J VG VS VE VP F Z VT Q VH VD W N NB V))
-		(def F local ltkTakes ((U I T P Y C L H M S O A X B J VG VS VE VP F Z VT Q VH VD W N NB V class) (dummy h d u set)) wff takes-text)
-		(theorem F ltkTakesI ((U I T P Y C L H M S O A X B J VG VS VE VP F Z VT Q VH VD W N NB V class) (bound h d u set)) (str takes-text " -> ltkTakes" takes-args) 'Lid)
-		(theorem F ltkTakesAt ((U I T P Y C L H M S O A X B J VG VS VE VP F Z VT Q VH VD W N NB V class) (bound h d u set)) (str "ltkTakes" takes-args " -> (" (takes "h" "d") ")") (all-of '(h d) 'Lid))
+		(def F local ltkTakes ((U I T P Y C L H M S O A X B J VG VS VE VP F Z VT Q VH VD W N NB V class) (dummy h d set)) wff takes-text)
+		(theorem F ltkTakesI ((U I T P Y C L H M S O A X B J VG VS VE VP F Z VT Q VH VD W N NB V class) (bound h d set)) (str takes-text " -> ltkTakes" takes-args) 'Lid)
+		(theorem F ltkTakesAt ((U I T P Y C L H M S O A X B J VG VS VE VP F Z VT Q VH VD W N NB V class) (bound h d set)) (str "ltkTakes" takes-args " -> (" (takes "h" "d") ")") (all-of '(h d) 'Lid))
 
 		# -- The loop, with the relation for the digits up to the highest one that it changes, and for all
 
@@ -148,7 +151,7 @@
 				`(exp (!! iald g (skr_sets ,(uses '(o) `(Lsyl (!! ldlMadeE o) ,(made-in 1))
 					(note `(Lsyl lz_countingStore ,(counting 2))
 						(note `(Lsyl lzAddDone (iand ,(nat-i 3) ,(total 3)))
-							(note `(Lsyl ltkIn (iand (iand (iand ,(nat-i 4) ,((nat-m g) 4)) (iand ,((nat-q g) 4) ,((nat-w g) 4))) (iand (Lsyl ltkSelf (iand ,((nat-m g) 4) ,(done 4))) ,((top-in g) 4))))
+							(note `(Lsyl ltkInside (iand (iand (iand ,(nat-i 4) ,((nat-m g) 4)) (iand ,((nat-q g) 4) ,((nat-w g) 4))) (iand (Lsyl ltkSelf (iand ,((nat-m g) 4) ,(done 4))) ,((top-in g) 4))))
 								(uses '(x) `(Lsyl (!! ltkReadOwn s r x) (iand ,(off-all 5) (iand ,((nat-to g) 5) ,(over 5))))
 									(uses '(y) `(Lsyl (!! lguLeE y) (iand (iand ,(nat-x 6) ,(nat-c 6)) (Lsyl lz_takenOffFits (iand
 											(iand (iand (mpbid (Lsyl ltkTopC ,(done 6)) ,(off-top 6)) ,(digits-i 6)) ,(digit-x 6))
@@ -170,11 +173,11 @@
 																					`(Lmpd
 																						(iand
 																							(iand (Lsyl (!! ldlMadeI o) ,(ex '(o) `(iand ,(is-o 9) ,(fst (wrote 9))))) ,(pth (wrote 9) 'anr 'anr))
-																							(Lsyl (!! lz_takenOffEnd u) (iand
+																							(Lsyl (syl (!! ltkLeftI u) (!! lz_takenOffEnd u)) (iand
 																								(iand ,(off-all 9) (iand ,(digits-i 9) (iand (iand ,((nat-q g) 9) ,((nat-f g) 9)) (iand ,((nat-v g) 9) ,(nat-c 9)))))
 																								(iand (iand (iand ,(digit-x 9) ,(pth (wrote 9) 'anr 'anl 'anl)) ,(pth (wrote 9) 'anr 'anl 'anr))
 																									(iand ,(over 9) ,(tr (sym (is-y 9)) `(Daddcom ,(nat-c 9) ,(nat-y 9))))))))
-																						(Lsyl (!! ltkTakesAt h f u) ,((takes-of g) 9)))))))))))))))))))))))))))))))))))
+																						(Lsyl (!! ltkTakesAt h f) ,((takes-of g) 9)))))))))))))))))))))))))))))))))))
 
 		(define step-names '(o a x s z u w z2 b2 e v n f h s0 r0 e0 d0))
 		(define F (add-theorem F 'ltkOffS `((,@names class) (q t d i c k set) (bound g t9 d9 i9 c9 ,@step-names set) ,@set-hyps)
@@ -199,7 +202,7 @@
 					(near (low-i g over)) (to (nat-to g)) (low-to (lows-of g over)) (far (far-place to low-to)) (later (λ (f) (λ (d) (f (+ d 17))))) (wrote (λ (d) (snd (at d 17))))
 					(bits (λ (h z cut) (λ (d) `(Lsyl lz_maskAnd (iand (iand ,(h d) ,(z d)) ,(cut d)))))) (high (λ (h z cut) (λ (d) `(Lsyl lz_cutDiv (iand (iand ,nat-base (iand ,(h d) ,(z d))) ,(cut d))))))
 					(next-off (λ (top in d)
-						`(mpbird (Lsyl ltkCountC ,(is-n d)) (Lsyl lz_takenOffNext (iand
+						`(mpbird (Lsyl ltkTakenC ,(is-n d)) (Lsyl lz_takenOffNext (iand
 							(iand (iand (iand ,(nat-i d) ,((nat-q g) d)) (iand (iand ,((nat-f g) d) ,((nat-v g) d)) (iand ,(nat-c d) ,(nat-v2 d)))) ,(top d))
 							(iand (iand (iand ,(digit-a d) ,(digit-x d)) ,(pth (wrote d) 'anr 'anl)) (iand ,(in d)
 								,(tr `(Lsyl Taddeq1 ,(tr `(Lsyl Taddeq1 (Dmulcom ,(nat-a d) ,((nat-f g) d))) (sym (is-s d)))) (rel d)))))))))
@@ -225,13 +228,13 @@
 				`(exp (!! iald g (skr_sets ,(uses '(o) `(Lsyl (!! ldlMadeE o) ,(made-in 1))
 					(note `(Lsyl lz_countingStore ,(counting 2))
 						(note `(Lsyl lzAddLeft1 (iand (iand ,(nat-k 3) ,(nat-i 3)) ,(total 3)))
-							(note `(Lsyl ltkIn (iand (iand (iand ,(nat-i 4) ,((nat-m g) 4)) (iand ,((nat-q g) 4) ,((nat-w g) 4)))
+							(note `(Lsyl ltkInside (iand (iand (iand ,(nat-i 4) ,((nat-m g) 4)) (iand ,((nat-q g) 4) ,((nat-w g) 4)))
 									(iand (Lsyl lmcNotOver (iand (iand ,(nat-i 4) ,((nat-m g) 4)) ,(less 4))) ,((top-in g) 4))))
 								(uses '(a) `(Lsyl (!! lz_digitsRead a) (iand ,((digits-b g) 5) (iand ,(nat-i 5) ,(less 5))))
 									(uses '(x) `(Lsyl (!! ltkReadOwn s0 r0 x) (iand ,(off-all 6) (iand ,(to 6) ,(over 6))))
 										`(!! opsUseNat s ,(add (nat-fa 7) (nat-c 7))
 											,(uses '(z u) `(Lsyl (!! lz_cutSome u z) (iand ,(nat-s 8) (iand ,nat-base (La1i ,(bkM-lt 0 base-number)))))
-												(uses '(w) `(Lsyl (!! lguLeE w) (iand (iand ,(nat-xb 9) ,(nat-l 9)) (Lsyl ltkOver (iand (iand ,(nat-l 9) ,(nat-x 9)) ,(snd (word-l 9))))))
+												(uses '(w) `(Lsyl (!! lguLeE w) (iand (iand ,(nat-xb 9) ,(nat-l 9)) (Lsyl ltkNotOver (iand (iand ,(nat-l 9) ,(nat-x 9)) ,(snd (word-l 9))))))
 													(uses '(z2 b2) `(Lsyl (!! lz_cutSome b2 z2) (iand ,(nat-w2 10) (iand ,nat-base (La1i ,(bkM-lt 0 base-number)))))
 														(uses '(e) `(Lsyl (!! lguLeE e) (iand (iand ,(nat 1) ,(nat-k2 11)) ,(not-two 11)))
 															`(!! opsUseNat v ,(add (nat-h 12) (nat-e 12))
