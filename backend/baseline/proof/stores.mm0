@@ -1,0 +1,34 @@
+import "loads.mm0";
+import "../../../frontend/lisp/lower/proof/octets.mm0";
+--| The words of the octets of a list, 8 in each and the last one not full. The set `T` is the place `s` of the next octet in the word `w` so far, the number `e` of the
+--| words, the words `x`, and the octets `l` that are left: with none of them `w` is the last word, and the one for the last place ends a word
+def blz_octetRow (I T: class) (.s .w .e .x .l .c .r .k: set): wff = $ E. s E. w E. e E. x E. l ((T = ws_pr s (ws_pr w (ws_pr e (ws_pr x l))) /\ (sx_isNat s /\ sx_isNat w)) /\ (
+  (l = sx_Nil /\ e = ms mz) /\ (pr mz (natv w) e. x /\ yb_bits u40 (natv w)) \/ (
+  E. c E. r ((l = sx_Cons c r /\ (sx_isNat c /\ sx_isList sxt_Nat r)) /\ (~ s = sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))) /\
+    ws_pr (nat_add (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) s) (ws_pr (nat_add w (nat_shl c s)) (ws_pr e (ws_pr x r))) e. I)) \/
+  E. c E. r E. k ((l = sx_Cons c r /\ (sx_isNat c /\ sx_isList sxt_Nat r)) /\ ((s = sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))) /\ (e = ms k /\ pNat k)) /\
+    ((pr mz (natv (nat_add w (nat_shl c s))) e. x /\ yb_bits u40 (natv (nat_add w (nat_shl c s)))) /\ ws_pr sx_Z (ws_pr sx_Z (ws_pr k (ws_pr (blt_later x) r))) e. I)))))) $;
+def blz_octetRule (.i .t: set): class = $ relationClass i t (blz_octetRow i t) $;
+def blz_octets (S W E X L: class): wff = $ sx_ind blz_octetRule (ws_pr S (ws_pr W (ws_pr E (ws_pr X L)))) $;
+--| The lifted items `Rr` have the turns of `put-words`: 1 word at a time to the octets of the object from `v` on, and in the end the items `r`
+def blz_storeTurns (Rr: class) (.h .v .x .r .k .w: set): wff = $ A. h A. v A. x A. r (
+  A. k A. w (((pNat v /\ paLT v u10000000000) /\ pNat k) /\ (pr mz w e. x /\ yb_bits u40 w) ->
+    pr (pr h (pr (blt_with (blt_put blc_op_put_words mz mz mz mz mz v) (ms k) x) r)) (pr h (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz v) mz mz)
+      (pr (blt_with (blt_put blc_any_const u40 u4 mz mz mz w) mz mz) (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (Tb1 u1) u4 mz) mz mz)
+      (pr (blt_with (blt_put blc_op_put_words mz mz mz mz mz (pAdd u8 v)) k (blt_later x)) r))))) e. Rr) /\
+  (pNat v /\ paLT v u10000000000 -> pr (pr h (pr (blt_with (blt_put blc_op_put_words mz mz mz mz mz v) mz x) r)) (pr h r) e. Rr)) $;
+--| So the item of `put-words` before items that are the term `Tn` is this term behind the stores of the octets `L`, from `In` on
+theorem blz_storeShows (Rr En H Is Tn G J Sn Wn In E X L: class) (hH: $ xSet H $) (hIs: $ xSet Is $) (hTn: $ xSet Tn $) (hG: $ xSet G $) (hJ: $ xSet J $)
+  (hSn: $ xSet Sn $) (hWn: $ xSet Wn $) (hIn: $ xSet In $) (hE: $ xSet E $) (hX: $ xSet X $) (hL: $ xSet L $):
+  $ (blz_storeTurns Rr /\ blz_shows Rr En (blz_is mz H Is (pr Tn G) J)) /\ (blz_octets Sn Wn E X L /\ (sx_isNat In /\ paLT (pAdd (natv In) (pMul u8 E)) u10000000000)) ->
+    blz_shows Rr En (blz_is mz H (pr (blt_with (blt_put blc_op_put_words mz mz mz mz mz (natv In)) E X) Is) (pr (s_lz_octets L In Sn Wn Tn) G) J) $;
+--| How a list gets its words, from the last octet to the first
+theorem blz_octetsEnd (S W X: class) (hS: $ xSet S $) (hW: $ xSet W $) (hX: $ xSet X $):
+  $ (sx_isNat S /\ sx_isNat W) /\ (pr mz (natv W) e. X /\ yb_bits u40 (natv W)) -> blz_octets S W (ms mz) X sx_Nil $;
+theorem blz_octetsMore (S W E X C R: class) (hS: $ xSet S $) (hW: $ xSet W $) (hE: $ xSet E $) (hX: $ xSet X $) (hC: $ xSet C $) (hR: $ xSet R $):
+  $ ((sx_isNat S /\ sx_isNat W) /\ (sx_isNat C /\ sx_isList sxt_Nat R)) /\ (~ S = sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))) /\
+      blz_octets (nat_add (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) S) (nat_add W (nat_shl C S)) E X R) -> blz_octets S W E X (sx_Cons C R) $;
+theorem blz_octetsFull (S W K X C R: class) {t a b i v o p q s: set} (hS: $ xSet S $) (hW: $ xSet W $) (hK: $ xSet K $) (hX: $ xSet X $) (hC: $ xSet C $) (hR: $ xSet R $):
+  $ ((sx_isNat S /\ sx_isNat W) /\ (sx_isNat C /\ sx_isList sxt_Nat R)) /\ ((S = sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))) /\ pNat K) /\
+      ((pr mz (natv (nat_add W (nat_shl C S))) e. X /\ yb_bits u40 (natv (nat_add W (nat_shl C S)))) /\ blz_octets sx_Z sx_Z K (blt_later X) R)) ->
+    blz_octets S W (ms K) X (sx_Cons C R) $;
