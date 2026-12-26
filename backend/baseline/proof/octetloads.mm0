@@ -1,0 +1,15 @@
+import "steps.mm0";
+--| A load of 1 octet, for walks: what it gives, and that it stays behind a store of a word
+theorem blm_doesLoadOctet (P L G M A X Y: class) (hA: $ xSet A $) (hX: $ xSet X $) (hY: $ xSet Y $):
+  $ yb_at G A (yb_bv u40) X -> mem_raw_loadRel M X u1 Y -> obl_does P L (mem_raw_load A u1) G M (yb_bv u8) Y $;
+theorem blm_octetBelow (M Q X: class): $ mem_raw_loadRel M Q u1 X -> pNat X /\ paLT X u100 $;
+theorem blm_putKeepOctet (M Q V B X: class): $ (pNat B /\ blm_beside B Q) -> mem_raw_loadRel M B u1 X -> mem_raw_loadRel (blm_put M Q V) B u1 X $;
+--| The octet at `Q` is among those from `X` to before `Y`
+def blm_octetIn (X Y Q: class): wff = $ ((pNat X /\ pNat Y) /\ pNat Q) /\ (~ paLT Q X /\ ~ paLT Y (pAdd Q u1)) $;
+theorem blm_octetWithin (B Q C E D G: class) (hC: $ pNat C $) (hE: $ pAdd C u1 = E $) (hD: $ pNat D $) (hG: $ pNat G $)
+  (hL: $ ~ paLT C D $) (hH: $ ~ paLT G E $): $ pNat B /\ Q = pAdd B C -> blm_octetIn (pAdd B D) (pAdd B G) Q $;
+theorem blm_octetFar (X Y V W Q R: class): $ (blm_octetIn X Y Q /\ blm_in V W R) /\ blm_apart X Y V W -> pNat Q /\ blm_beside Q R $;
+theorem blm_octetOver (B Q R C D E: class) (hC: $ pNat C $) (hD: $ pNat D $) (hE: $ pAdd D u8 = E $) (hL: $ ~ paLT C E $):
+  $ pNat B /\ (Q = pAdd B C /\ R = pAdd B D) -> pNat Q /\ blm_beside Q R $;
+theorem blm_octetUnder (B Q R C D E: class) (hC: $ pNat C $) (hD: $ pNat D $) (hE: $ pAdd C u1 = E $) (hL: $ ~ paLT D E $):
+  $ pNat B /\ (Q = pAdd B C /\ R = pAdd B D) -> pNat Q /\ blm_beside Q R $;
