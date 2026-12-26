@@ -1,0 +1,7 @@
+import "patched.mm0";
+import "shapes.mm0";
+--| Behind all places that wait the text to come is as in the whole ELF
+theorem blt_owedText (V Vf Ls Z K I P E L: class): $ blt_owed V Vf Ls Z K I /\ ((pNat I /\ pNat P) /\ ~ paLT P I) -> abl_text Vf E L P mz -> abl_text V E L P mz $;
+--| The state in front of `X`, a text of the whole ELF, where nothing was to come
+theorem blr_coreComes (J V Vf M A B C O S G I Q H U D X Mi Ls Ad K: class):
+  $ (bls_core J V M A B C O S G I Q H U D I sx_Nil Ls sx_Nil /\ blt_owed V Vf Ls Ad K I) /\ blt_text Vf Ls X I Mi -> bls_core J V M A B C O S G I Q H U D Mi X Ls sx_Nil $;
