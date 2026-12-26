@@ -16,7 +16,7 @@
 		(prefix (only (backend baseline proof relate) F) backend/baseline/proof/relate:)
 		(prefix (only (frontend lisp reader proof gets) F) frontend/lisp/reader/proof/gets:)
 		(prefix (only (frontend lisp reader proof octetcopy) F) frontend/lisp/reader/proof/octetcopy:))
-	(export F state-words list-end)
+	(export F state-words list-end by-list)
 	(begin
 		(define F (unit "frontend/lisp/reader/proof/octetlist"))
 		(import-unit F backend/baseline/proof/relate:F)
@@ -57,11 +57,11 @@
 
 		# -- The octets from V to W behind the cursor U, in what a constant more may change
 		(define ends (between F "lrc_listing" '((U consts_at #false) (V U #false) (W V #false) (E W out) (Z out #false))))
-		(define F (car ends)) (define ordered (cadr ends)) (define by-ends (caddr ends))
+		(define F (car ends)) (define ordered (cadr ends)) (define by-list (caddr ends))
 		(define wide '(("count" "made") ("const" "consts") ("slots" "blocks") (consts_at out)))
 		(define written '(("count" "made") ("const" "consts") ("slots" "blocks") (V W)))
 		(define written-text "(blm_and (blm_span (pAdd A blf_reader_count) (pAdd A blf_reader_made)) (blm_and (blm_span (pAdd A blf_reader_const) (pAdd A blf_reader_consts)) (blm_and (blm_span (pAdd A blf_reader_slots) (pAdd A blf_reader_blocks)) (blm_span V W))))")
-		(define less (by-ends 'less))
+		(define less (by-list 'less))
 		(define (within F name what to s t) (add-theorem F name '((A Q U V W E Z class)) (str ordered " -> blm_less " what " " to) (less 'Lid s t)))
 		(define F (within F 'lrc_partAdds "(blm_span V W)" "(lrc_adds A U E)" '((V W)) spans))
 		(define F (within F 'lrc_partTakes "(blm_span V W)" "(lrc_takes A Q)" '((V W)) wide))
