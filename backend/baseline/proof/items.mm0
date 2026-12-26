@@ -3,9 +3,9 @@ import "relate.mm0";
 --| An item: its op with `n a b c d v`, the number of the words of its list, and these, each a pair of its number in the list and the word
 def blt_put (I N A B C D V: class): class = $ pr I (pr N (pr A (pr B (pr C (pr D V))))) $;
 def blt_with (F E X: class): class = $ pr F (pr E X) $;
---| The word at `K` behind `Q` is `X`, and lies in a span of `T`: what changes no octet of `T` keeps it
+--| The word at `K` behind `Q` is `X`, and lies below 2^47 in a span of `T`: what changes no octet of `T` keeps it
 def blt_at (M T Q K X: class): wff =
-  $ mem_raw_loadRel M (pAdd Q K) u8 X /\ (pNat (pAdd Q K) /\ blm_under (pAdd Q K) (pAdd (pAdd Q K) u8) T) $;
+  $ mem_raw_loadRel M (pAdd Q K) u8 X /\ ((pNat (pAdd Q K) /\ blm_under (pAdd Q K) (pAdd (pAdd Q K) u8) T) /\ ~ paLT u800000000000 (pAdd (pAdd Q K) u8)) $;
 --| Word `J` of the list of the item at `Q`: the first `G` lie there, the others from `L` on and below 2^47, each less by `S` than it is meant
 def blt_word (M T Q G L S J X: class) (.k .w: set): wff = $ (paLT J G /\ blt_at M T (pAdd Q blf_work_fronts) (pMul u8 J) X) \/
   E. k E. w ((pNat k /\ pAdd G k = J) /\ ((blt_at M T L (pMul u8 k) w /\ ~ paLT u800000000000 (pAdd (pAdd L (pMul u8 k)) u8)) /\ X = pAdd w S)) $;
@@ -22,28 +22,34 @@ def blt_lists (F: class) (.i .r: set): wff =
   $ E. i E. r (F = pr i r /\ (i = blc_any_block \/ (i = blc_any_jump \/ (i = pAdd blc_up blc_op_jump_indirect \/ i = blc_op_new)))) $;
 def blt_work (M T Q F E X: class) (.g .l .s: set): wff = $ blt_head M T Q F E /\ (((E = mz /\ X = mz) /\ ~ blt_lists F) \/ E. g E. l E. s (
   ((blt_at M T Q blf_work_front g /\ blt_at M T Q blf_work_list l) /\ blt_at M T Q blf_work_shift s) /\ (blt_words M T Q g l s E X /\ ((g = mz /\ paLT s blc_names) \/ blt_isLow F)))) $;
+--| The same on the stack, but the words of an item of a higher rank lie in `U`: they are read after the item is taken off, while its row pushes others
+def blt_held (M T U Q F E X: class) (.g .l .s: set): wff = $ blt_head M T Q F E /\ (((E = mz /\ X = mz) /\ ~ blt_lists F) \/ E. g E. l E. s (
+  ((blt_at M T Q blf_work_front g /\ blt_at M T Q blf_work_list l) /\ blt_at M T Q blf_work_shift s) /\
+    ((blt_words M T Q g l s E X /\ blt_isLow F) \/ (blt_words M U Q g l s E X /\ (g = mz /\ paLT s blc_names))))) $;
 def blt_record (M T Q F E X: class): wff = $ blt_head M T Q F E /\ blt_words M T Q mz (pAdd Q blc_size_record) mz E X $;
 --| The items to come, the next one first: those on the stack, which is from `B` to `p`, from the top down, then the records from `q` to `Z`. `Dp` has the
---| pairs of a place and an item that may be there, the place `B` for a record: how much of the stack an op needs, and which ops only a record may have.
---| Words of the stack's items are in `T`, those of the records in `U`
+--| pairs of a place and an item that may be there, `mz` for a record: how much of the stack an op needs, and which ops only a record may have.
+--| An item at `p` of the stack is in the spans `T` has for `p`, the words of one of a higher rank in those for `mz`; the records are in `U`
+def blt_from (T P: class) (.s: set): class = $ {s | pr P s e. T} $;
 def blt_comesRule (M T U B Z Dp: class) (.i .y .p .q .f .e .x .r: set): class = $ relationClass i y (y = pr (pr B Z) mz \/ (
-  E. q E. f E. e E. x E. r ((pr (pr B (pAdd (pAdd q blc_size_record) (pMul u8 e))) r e. i /\ (pr B f e. Dp /\ blt_record M U q f e x)) /\
+  E. q E. f E. e E. x E. r ((pr (pr B (pAdd (pAdd q blc_size_record) (pMul u8 e))) r e. i /\ (pr mz f e. Dp /\ blt_record M U q f e x)) /\
     y = pr (pr B q) (pr (blt_with f e x) r)) \/
-  E. p E. q E. f E. e E. x E. r ((pr (pr p q) r e. i /\ (((pNat p /\ ~ paLT p B) /\ pr p f e. Dp) /\ blt_work M T p f e x)) /\
+  E. p E. q E. f E. e E. x E. r ((pr (pr p q) r e. i /\ (((pNat p /\ ~ paLT p B) /\ pr p f e. Dp) /\ blt_held M (blt_from T p) (blt_from T mz) p f e x)) /\
     y = pr (pr (pAdd p blc_size_work) q) (pr (blt_with f e x) r)))) $;
-def blt_comes (M T U B Z Dp P Q R: class): wff = $ sx_ind (blt_comesRule M T U B Z Dp) (pr (pr P Q) R) $;
+def blt_comes (M T U B Z Dp P Q R: class): wff = $ sx_ind (blt_comesRule M T U B Z Dp) (pr (pr P Q) R) /\ (xSet P /\ (xSet Q /\ xSet R)) $;
 --| Nothing is to come, a record is before the others, and an item is pushed
 theorem blt_comesNone (M T U B Z Dp: class) (hB: $ xSet B $) (hZ: $ xSet Z $): $ blt_comes M T U B Z Dp B Z mz $;
 theorem blt_comesNext (M T U B Z Dp Q F E X R: class) (hB: $ xSet B $) (hQ: $ xSet Q $) (hF: $ xSet F $) (hE: $ xSet E $) (hX: $ xSet X $) (hR: $ xSet R $):
-  $ blt_comes M T U B Z Dp B (pAdd (pAdd Q blc_size_record) (pMul u8 E)) R /\ (pr B F e. Dp /\ blt_record M U Q F E X) ->
+  $ blt_comes M T U B Z Dp B (pAdd (pAdd Q blc_size_record) (pMul u8 E)) R /\ (pr mz F e. Dp /\ blt_record M U Q F E X) ->
     blt_comes M T U B Z Dp B Q (pr (blt_with F E X) R) $;
 theorem blt_comesPush (M T U B Z Dp P Q F E X R: class) (hP: $ xSet P $) (hQ: $ xSet Q $) (hF: $ xSet F $) (hE: $ xSet E $) (hX: $ xSet X $) (hR: $ xSet R $):
-  $ blt_comes M T U B Z Dp P Q R /\ (((pNat P /\ ~ paLT P B) /\ pr P F e. Dp) /\ blt_work M T P F E X) ->
+  $ blt_comes M T U B Z Dp P Q R /\ (((pNat P /\ ~ paLT P B) /\ pr P F e. Dp) /\ blt_held M (blt_from T P) (blt_from T mz) P F E X) ->
     blt_comes M T U B Z Dp (pAdd P blc_size_work) Q (pr (blt_with F E X) R) $;
---| What changes only octets of `S`, none of them in `T` or `U`, keeps the items, also for a larger `T`
-theorem blt_comesKeep (M N S T U B Z Dp P Q R: class): $ blm_same S M N /\ (blm_far S T /\ blm_far S U) -> blt_comes M T U B Z Dp P Q R -> blt_comes N T U B Z Dp P Q R $;
-theorem blt_comesMove (M N S T U V B Z Dp P Q R: class):
-  $ (blm_same S M N /\ (blm_far S T /\ blm_far S U)) /\ blm_less T V -> blt_comes M T U B Z Dp P Q R -> blt_comes N V U B Z Dp P Q R $;
+--| What changes only octets of `S`, none of them where the records or an item below the top `P` has its words, keeps the items
+def blt_misses (S T P: class) (.p: set): wff =
+  $ blm_far S (blt_from T mz) /\ A. p ((pNat p /\ ~ paLT P (pAdd p blc_size_work)) -> blm_far S (blt_from T p)) $;
+theorem blt_comesKeep (M N S T U B Z Dp P Q R: class) (hB: $ xSet B $):
+  $ (blm_same S M N /\ blm_far S U) /\ (pNat P /\ blt_misses S T P) -> blt_comes M T U B Z Dp P Q R -> blt_comes N T U B Z Dp P Q R $;
 --| With an empty stack only records are to come: `T` doesn't matter
 theorem blt_comesFirst (M N S T V U B Z Dp Q R: class) (hB: $ xSet B $) (hQ: $ xSet Q $) (hR: $ xSet R $):
   $ blm_same S M N /\ blm_far S U -> blt_comes M T U B Z Dp B Q R -> blt_comes N V U B Z Dp B Q R $;

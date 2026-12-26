@@ -62,7 +62,7 @@
 			(foldr (λ (s r) (let ((t (str "(blm_span " (end-text (car s)) " " (end-text (cadr s)) ")"))) (if r (str "(blm_and " t " " r ")") t))) #false spans))
 		(define by-order
 			(regions at-end arena 'bls_natA '((B bls_natB bls_upBranches) (C bls_natC bls_upC) (O bls_natO bls_upO) (End bls_natEnd bls_upEnd))
-				'(((B . C) . bls_upB) ((C . O) . bls_upLog) ((B . End) . bls_upOpens) ((C . End) . bls_upAll) ((O . End) . bls_upOut))))
+				'(((B . C) . bls_upB) ((C . O) . bls_upLog) ((B . End) . bls_upOpens) ((C . End) . bls_upAll) ((O . End) . bls_upOut) ((B . O) . blr_upBlocks))))
 		(define region-far (by-order 'far))
 		(define region-under (by-order 'under))
 		(define region-less (by-order 'less))

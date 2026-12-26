@@ -7,6 +7,7 @@
 		(only (bootstrap sx lib context) tr)
 		(only (frontend sx text terms) eqs)
 		(backend object proof tac)
+		(only (backend baseline proof made) with)
 		(prefix (only (backend baseline proof bodied) F) backend/baseline/proof/bodied:))
 	(export F)
 	(begin
@@ -16,7 +17,6 @@
 		(define (from d . steps) (apply pth (cons (up d) steps)))
 		(define same '(La1i mEqId))
 		(define (sym p) `(opsSym ,p))
-		(define (with x e body) `(Lmpd ,e (Lcom12 (!! eex ,x (Lcom12 (exp ,body))))))
 		(define V 'xSetS)
 
 		# --An op with a price is in each table: 34 is what a word of its list costs in octets
@@ -74,10 +74,12 @@
 				`(iand (La1i (blt_comesNone hB hZ)) (iand ,(none 1 16) (iand ,(none 24 16) ,(none 1 4))))))
 
 		# --A record before items to come
-		(theorem F ble_nextSum ((I p e X q class)) #"((pNat I /\ pNat p) /\ pNat e) /\ q = pAdd (pAdd p u40) (pMul u8 e) -> pAdd I q = pAdd (pAdd (pAdd I p) u40) (pMul u8 e)" (proof (by lia)))
+		(theorem F ble_nextSum ((I p e q class)) #"((pNat I /\ pNat p) /\ pNat e) /\ q = pAdd (pAdd p u40) (pMul u8 e) -> pAdd I q = pAdd (pAdd (pAdd I p) u40) (pMul u8 e)" (proof (by lia :cert ((0 1)))))
 		(theorem F ble_recordSame ((M U Q class) (f e x s set)) "x = s -> (blt_record M U Q f e x <-> blt_record M U Q f e s)" (proof (by congr)))
-		(def F ble_allows ((Dp B class) (dummy f set)) wff "A. f (ble_low f -> pr B f e. Dp)")
-		(theorem F pub ble_gathered ((M T U B I N O Dp class) (hB "xSet B")) #"ble_input M U I N O /\ ble_allows Dp B -> ble_gathers O (ble_comings M T U B I N Dp)"
+		(def F ble_allows ((D Dp B class) (dummy f set)) wff #"A. f (ble_low f /\ ble_says D f -> pr B f e. Dp)")
+		(theorem F ble_allowsLess ((D E Dp B class) (bound o set)) #"ble_allows E Dp B /\ A. o (bly_has D o -> bly_has E o) -> ble_allows D Dp B"
+			(named `(!! iald f (exp (Lmpd (iand ,(pth 'anr 'anl) (Lsyl (!! ble_saysLess o) (iand ,(pth 'anr 'anr) ,(pth 'anl 'anr)))) (Lsyl (!! eal f) ,(pth 'anl 'anl)))))))
+		(theorem F pub ble_gathered ((M T U B I N O P Dp class) (hB "xSet B")) #"ble_input M U I N O /\ ble_allows P Dp mz -> ble_gathers O P (ble_comings M T U B I N Dp)"
 			(let* ((rec (λ (d) (from d 'anr 'anl 'anl 'anl))) (nat-p (λ (d) (from d 'anr 'anl 'anl 'anr))) (full (from 0 'anr 'anl 'anr 'anl)) (low (λ (d) (from d 'anr 'anl 'anr 'anr)))
 					(input (λ (d) (from d 'anl 'anl))) (nat-i (λ (d) (pth (input d) 'anl 'anl)))
 					(place (λ (d) `(iand (iand ,(input d) ,(nat-p d)) ,same)))
@@ -85,7 +87,7 @@
 					# 1 is the list of the record
 					(due `(mpbid (Lsyl ble_dueC (iand (Lsyl ble_nextSum (iand (iand (iand ,(nat-i 1) ,(nat-p 1)) ,(nat-e 1)) (Lsyl anl (xInjD ,V ,V blm_addSet blm_addSet (Lsyl anr ,(head 1)))))) ,same))
 						(Lsyl anr (Lsyl (bi1i ble_comingsIs) ,(from 1 'anr 'anr 'anr)))))
-					(pay (λ (l . path) `(Lsyl ,l (iand (iand ,(low 1) (iand (sylc pAddNat ,(nat-i 1) ,(nat-p 1)) ,(nat-e 1))) ,(apply pth (cons due path)))))))
+					(pay (λ (l . path) `(Lsyl ,l (iand (iand ,(fst (low 1)) (iand (sylc pAddNat ,(nat-i 1) ,(nat-p 1)) ,(nat-e 1))) ,(apply pth (cons due path)))))))
 				(named (foldr (λ (x p) `(!! iald ,x ,p))
 					`(!! ialda r ,(with 's `(Lsyl (!! ble_record s) (iand ,(place 0) (iand ,(rec 0) ,full)))
 						`(Lsyl (ble_comingsHas (xSetP (xSetP ,V (xSetP ,V ,V)) ,V)) (iand ,(nat-p 1) (iand

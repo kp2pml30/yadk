@@ -1,19 +1,22 @@
 import "relate.mm0";
---| `M` has the changes that `W` has before `F`, and at each mark there it knows, by the `K` changes behind `F` too, what the places had in `W`
-def bll_since (W M A F K: class) (.c .j .n .x .y: set): wff =
-  $ A. c A. j (((pNat j /\ F = blu_at c j) /\ blk_behind A c) -> blu_kept W M c j /\
+--| The words that say what the log is: the open branches and their changes, and the places with what is known of them
+def bls_logged (A C O: class): class = $ blm_and (blm_span (pAdd A blf_open) (pAdd A blf_opens_end)) (blm_and (blm_span (pAdd A blf_change) (pAdd A blf_changes_end))
+  (blm_and (blm_span (pAdd A blf_places) (pAdd A blc_size_arena)) (blm_span C O))) $;
+--| `M` has the changes that `W` has from `C` to before `F`, and at each mark there it knows, by the `K` changes behind `F` too, what the places had in `W`
+def bll_since (W M A C F K: class) (.c .j .n .x .y: set): wff =
+  $ A. c A. j (((pNat j /\ F = blu_at c j) /\ (blk_behind A c /\ ~ paLT c C)) -> blu_kept W M c j /\
     A. n A. x A. y (blk_isName n -> blu_had W c j (blk_name A n) x y -> blu_had M c (pAdd j K) (blk_name A n) x y)) $;
 def bll_fits (C O F K R: class): wff = $ (pNat F /\ (pNat K /\ pNat R)) /\ (~ paLT F C /\ ~ paLT O (blu_at F (pAdd K R))) $;
 --| The log since it was at `F` in `W`, with room for `R` changes more. `Z` is the end of the open branches: where it is `B`, their start, nothing is logged
 def bll_known (W M A B C O Z F R: class) (.k: set): wff =
   $ E. k ((mem_raw_loadRel M (pAdd A blf_change) u8 (blu_at F k) /\ bll_fits C O F k R) /\
-    ((Z = B /\ k = mz) \/ (~ Z = B /\ (blk_log M A F k /\ bll_since W M A F k)))) $;
+    ((Z = B /\ k = mz) \/ (~ Z = B /\ (blk_log M A F k /\ bll_since W M A C F k)))) $;
 def bll_open (W M A B C O Z F R: class): wff = $ mem_raw_loadRel M (pAdd A blf_open) u8 Z /\ bll_known W M A B C O Z F R $;
 theorem bll_stays (A B C O S Sx W M N Z F R: class) (hZ: $ xSet Z $):
-  $ (bls_order A B C O S /\ (blm_far Sx (bls_logs A O) /\ blm_same Sx M N)) /\ bll_open W M A B C O Z F R -> bll_open W N A B C O Z F R $;
+  $ (bls_order A B C O S /\ (blm_far Sx (bls_logged A C O) /\ blm_same Sx M N)) /\ bll_open W M A B C O Z F R -> bll_open W N A B C O Z F R $;
 theorem bll_orderTo (A B C O S T: class): $ bls_order A B C O S /\ (pNat T /\ (~ paLT T C /\ ~ paLT O T)) -> bls_order A B C T S $;
 --| Here `F` is a pair of the mark and of where the changes have to end, so that an arm has no more to undo than its items were paid for
 def bll_within (W M A B C O Z F R: class) (.f .t: set): wff =
   $ E. f E. t ((F = pr f t /\ (pNat t /\ (~ paLT t C /\ ~ paLT O t))) /\ bll_open W M A B C t Z f R) $;
 theorem bll_withinStays (A B C O S Sx W M N Z F R: class) (hZ: $ xSet Z $):
-  $ (bls_order A B C O S /\ (blm_far Sx (bls_logs A O) /\ blm_same Sx M N)) /\ bll_within W M A B C O Z F R -> bll_within W N A B C O Z F R $;
+  $ (bls_order A B C O S /\ (blm_far Sx (bls_logged A C O) /\ blm_same Sx M N)) /\ bll_within W M A B C O Z F R -> bll_within W N A B C O Z F R $;

@@ -1,0 +1,9 @@
+import "filled.mm0";
+import "shapes.mm0";
+--| The text of the ELF `V` in `N`, where its hole at `E` is filled and the struct has changed
+theorem blr_filledHas (V M N A B C O S E W X T I H: class): $ ((bls_order A B C O S /\ blm_same (blr_hollow A O E) M N) /\
+    ((((mem_raw_loadRel M (pAdd O E) u8 W /\ pNat (pAdd O E)) /\ blh_empty M (pAdd O E)) /\ (pAdd W X = T /\ blt_four V E X)) /\ (pNat E /\ mem_raw_loadRel N (pAdd O E) u8 T))) /\
+  (blo_has V M O I (blo_and H E) /\ blo_alone H E) -> blo_has V N O I H $;
+theorem blr_holeEmpty (M O H E: class) (hE: $ xSet E $): $ blr_blank M O (blo_and H E) -> blh_empty M (pAdd O E) $;
+--| A hole behind all that was written has no octet in common with those before it
+theorem blr_holeAlone (H K I E: class): $ blr_holes H K I /\ ((pNat I /\ pNat E) /\ ~ paLT E I) -> blo_alone H E $;

@@ -1,0 +1,18 @@
+import "shapes.mm0";
+import "gathered.mm0";
+--| The rooms of the loop before the first item, by the parts of the arena for the `N` octets at `I`: `Q` octets behind the header and 16 more, `G` changes and `S`
+--| octets, and `R` octets for the branches
+theorem ble_firstRooms (M T U B Dp N I J K X C Z Q G S R: class) {r: set} (hR: $ xSet R $):
+  $ ((((pNat N /\ pNat I) /\ (pNat J /\ pNat K)) /\ (pAdd (pMul u40 J) K = N /\ paLT K u40)) /\ ble_due M T U B (pAdd I N) Dp (pAdd I u40) X) /\
+    (((pNat Q /\ pAdd (pAdd blc_head_size Q) u10 = pAdd (pMul (pAdd J u1) blc_out_share) blc_out_slack) /\
+      ((pNat G /\ (pNat S /\ paLT S blc_size_change)) /\ pAdd (pMul blc_size_change G) S = pAdd (pMul (pAdd J u1) blc_change_share) blc_change_slack)) /\
+      ((pNat R /\ R = pAdd (pMul (pAdd J u1) blc_branch_share) blc_branch_slack) /\ pAdd Z R = C)) ->
+    blr_rooms C Z (bld_costs bld_octets0) (bld_costs bld_changes0) (bld_costs bld_opens0) X Q G $;
+--| The stack is empty, and all that is to come are the records
+theorem ble_firstStack (M A S Z Dp Q X: class): $ pNat A /\ ble_due M (blr_apart A (pAdd A blf_stack) S) (blr_outside A S) (pAdd A blf_stack) Z Dp Q X ->
+  blr_stack M A S Z Dp X (pAdd A blf_stack) Q $;
+def ble_shaped (F: class) (.i .n .a .b .c .d .v: set): wff = $ E. i E. n E. a E. b E. c E. d E. v F = blt_put i n a b c d v $;
+--| Where an item names only blocks below `K`, and the function has `T` blocks, that many or more, each one that it names is there
+theorem ble_labelled (M A K T Nb Fi: class): $ ((ble_shaped Fi /\ ble_says (ble_upto K) Fi) /\ ((pNat K /\ pNat Nb) /\ ~ paLT Nb K)) /\
+  (mem_raw_loadRel M (pAdd A blf_block_count) u8 T /\ ~ paLT T K) -> blr_labelled M A Nb Fi $;
+theorem ble_lowShaped (F: class): $ ble_low F -> ble_shaped F $;

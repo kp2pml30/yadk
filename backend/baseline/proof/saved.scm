@@ -1,0 +1,96 @@
+# What a 2nd arm needs of where the branch started, which stays while the 1st one is written: the words of the open branch at Z
+(define-library (backend baseline proof saved)
+	(import (owl toplevel)
+		(core file)
+		(only (model amd64 mem sem) bkM-nat)
+		(only (logic nat peano logic cong) congr-lemmas)
+		(only (frontend sx baseline proof blocks) number-text)
+		(only (frontend sx text terms) eqs)
+		(backend object proof tac)
+		(only (backend object proof simtac) mps congr)
+		(only (backend baseline proof walk) le)
+		(only (backend baseline proof common) field offset)
+		(prefix (only (backend object proof leword) F) backend/object/proof/leword:)
+		(prefix (only (backend baseline proof rearmed) F) backend/baseline/proof/rearmed:)
+		(prefix (only (backend baseline proof branches) F) backend/baseline/proof/branches:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/saved"))
+		(import-unit F backend/object/proof/leword:F)
+		(import-unit F backend/baseline/proof/rearmed:F)
+		(import-unit F backend/baseline/proof/branches:F)
+		(define str string-append)
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define same '(La1i mEqId))
+		(define (n k) `(La1i ,(bkM-nat k)))
+		(define size (offset "blc_size_branch"))
+		(define ring (offset "blf_branch_ring"))
+
+		# --A word that can be read has a value
+		(theorem F blm_someWord ((M Q class) (bound x set)) "mem_raw_readable M Q u8 -> E. x mem_raw_loadRel M Q u8 x"
+			'(Lmpd obl_wordOf (!! eximd x (exp (iand (iand (orrd (La1i mEqId)) anl) (iand (Lsyl blm_bits64 anrl) anrr))))))
+		(define in-area #"(blm_area M A S /\ (pNat Q /\ (~ paLT Q A /\ ~ paLT (pAdd A S) (pAdd Q u8))))")
+		(theorem F blm_areaWord ((M A S Q class) (bound x set)) (str in-area " -> E. x mem_raw_loadRel M Q u8 x")
+			`(Lsyl (!! blm_someWord x) ,(mps 'abp_winRead (on 'anl 'anl 'anl 'anl) (on 'anr 'anl) (n 8) (on 'anr 'anr 'anl) (on 'anr 'anr 'anr) (on 'anl 'anr))))
+
+		# --The words of a branch are among those that stay
+		(define bounds #"(bls_order A B C O S /\ (blr_between B C Z /\ blr_between B C (pAdd Z blc_size_branch)))")
+		(define inside #"(pNat Q /\ (~ paLT Q B /\ ~ paLT (pAdd Z blc_size_branch) (pAdd Q u8)))")
+		(define numbers #"((pNat Z /\ pNat B) /\ ~ paLT Z B)")
+		(theorem F blr_atIn ((Z B K Q class)) (str "(" numbers #" /\ (pNat K /\ ~ paLT " (number-text (- size 8)) #" K)) /\ Q = pAdd Z K -> (pNat Q /\ (~ paLT Q B /\ ~ paLT (pAdd Z " (number-text size) ") (pAdd Q u8)))") (proof (by lia :cert (#false (((1 1) (0 -1)) ((0 1) (2 1)))))))
+		(theorem F blr_ringIn ((Z B I class)) (str numbers #" /\ (pNat I /\ paLT I " (number-text 12) ") -> (pNat (pAdd (pAdd Z " (number-text ring) #") (pMul u8 I)) /\ "
+			"(~ paLT (pAdd (pAdd Z " (number-text ring) #") (pMul u8 I)) B /\ ~ paLT (pAdd Z " (number-text size) ") (pAdd (pAdd (pAdd Z " (number-text ring) ") (pMul u8 I)) u8)))") (proof (by lia :cert (#false (((0 1)) ((1 8)))))))
+		(define (numbers-of p) `(iand (iand ,(pth p 'anr 'anl 'anl) (Lsyl bls_natB ,(pth p 'anl))) ,(pth p 'anr 'anl 'anr 'anl)))
+		(theorem F blr_inArea ((A B C O S T Q class))
+			(str #"(((pNat A /\ pNat B) /\ (pNat T /\ (pNat C /\ (pNat O /\ pNat S)))) /\ ((~ paLT B (pAdd A blc_size_arena) /\ ~ paLT C T) /\ (~ paLT O C /\ (~ paLT (pAdd A S) O /\ ~ paLT u800000000000 (pAdd A S))))) /\ "
+				#"(pNat Q /\ (~ paLT Q B /\ ~ paLT T (pAdd Q u8))) -> ~ paLT Q A /\ ~ paLT (pAdd A S) (pAdd Q u8)") (proof (by lia :cert (((0 1) (5 1)) ((6 1) (1 1) (2 1) (3 1))))))
+		(theorem F blr_branchWord ((M A B C O S Z Q class) (bound x set)) (str #"(blm_area M A S /\ " bounds #") /\ " inside " -> E. x mem_raw_loadRel M Q u8 x")
+			(let* ((order (on 'anl 'anr 'anl)) (end (on 'anl 'anr 'anr 'anr)))
+				`(Lsyl (!! blm_areaWord x) (iand ,(on 'anl 'anl) (iand ,(on 'anr 'anl) (Lsyl blr_inArea (iand
+					(iand (iand ,(pth order 'anl 'anl) (iand ,(pth end 'anl) ,(pth order 'anl 'anr))) (iand (iand ,(pth order 'anr 'anl 'anl) ,(pth end 'anr 'anr)) ,(pth order 'anr 'anr))) anr)))))))
+		(define kept (str "(" bounds #" /\ blm_same (blr_inner A B S (pAdd Z blc_size_branch)) M N)"))
+		(theorem F blr_ownStays ((M N A B C O S Z Q X class) (hQ "xSet Q")) (str "(" kept #" /\ " inside ") -> mem_raw_loadRel M Q u8 X -> mem_raw_loadRel N Q u8 X")
+			(named `(Lsyl (!! blr_branchStays x hQ) (iand (iand (iand ,(on 'anl 'anl 'anl) ,(on 'anl 'anl 'anr 'anr)) anr) ,(on 'anl 'anr)))))
+		(theorem F blr_seesStays ((W M N A B C O S Z P Q class) (hQ "xSet Q")) (str "(" kept #" /\ " inside ") -> bls_sees W M P Q -> bls_sees W N P Q")
+			(named '(!! alimd x (Lsyl imim2 (blr_ownStays hQ)))))
+
+		# --The open branch in N: its mark K, its hole at E, and the word Fu of the comparison that was fused into the jump
+		(define (word m base name x) (str "mem_raw_loadRel " m " (pAdd " base " blf_" name ") u8 " x))
+		(define (sees from to) (str "bls_sees M N (pAdd A blf_" from ") (pAdd Z blf_branch_" to ")"))
+		(def F blr_branch ((M N A Z G O K E Fu class)) wff
+			(str "((" (word "M" "A" "change" "K") #" /\ " (word "N" "Z" "branch_mark" "K") #") /\ (" (word "N" "Z" "branch_gen" "G") #" /\ (" (sees "scope" "scope") #" /\ " (sees "wide" "wide")
+				#"))) /\ ((" (word "N" "Z" "branch_quad" "(pAdd O E)") #" /\ " (word "N" "Z" "branch_fused" "Fu") #") /\ blr_ringSaved M N A Z)"))
+		(define F (congr-lemmas F '((blr_branch 9 #t))))
+		(theorem F blr_branchKept ((M N R A B C O S Z G Oo K E Fu class))
+			(str #"(" bounds #" /\ blm_same (blr_inner A B S (pAdd Z blc_size_branch)) N R) -> blr_branch M N A Z G Oo K E Fu -> blr_branch M R A Z G Oo K E Fu")
+			(let* ((at (λ (name) `(iand anl (Lsyl blr_atIn (iand (iand ,(numbers-of (on 'anl 'anl)) (La1i (iani ,(bkM-nat (offset name)) ,(le (offset name) (- size 8))))) ,same)))))
+					(word (λ (name . path) `(Lmpd ,(apply on (cons 'anr path)) (Lsyl (blr_ownStays blm_addSet) ,(at name)))))
+					(sees (λ (name . path) `(Lmpd ,(apply on (cons 'anr path)) (Lsyl (blr_seesStays blm_addSet) ,(at name))))))
+				(named `(exp (iand
+					(iand (iand ,(on 'anr 'anl 'anl 'anl) ,(word "blf_branch_mark" 'anl 'anl 'anr))
+						(iand ,(word "blf_branch_gen" 'anl 'anr 'anl) (iand ,(sees "blf_branch_scope" 'anl 'anr 'anr 'anl) ,(sees "blf_branch_wide" 'anl 'anr 'anr 'anr))))
+					(iand (iand ,(word "blf_branch_quad" 'anr 'anl 'anl) ,(word "blf_branch_fused" 'anr 'anl 'anr))
+						(Lmpd ,(on 'anr 'anr 'anr) (!! alimd h (imim2d (!! alimd i (Lsyl ax_2 (exp (!! eximd j (anim2d
+							(Lsyl (blr_seesStays blm_addSet) (iand anll (Lsyl blr_ringIn (iand ,(numbers-of (on 'anl 'anl 'anl)) anr))))))))))))))))))
+
+		# --A member: such a memory, and what the 1st arm starts with
+		(define (member m y)
+			(str "E. k E. e (" y #" = pr M (pr (pr k (blu_at k (ms Rn))) e) /\ ((pNat e /\ pAdd e u4 = In) /\ blr_branch M " m " A Z G O k e Fu))"))
+		(def F blr_saved ((M A Z G O In Fu Rn class) (dummy m y k e set)) class (str "relationClass m y (" (member "m" "y") ")"))
+		(theorem F blr_savedC ((M A Z G O In Fu Rn class) (m y v w set) (bound k e set)) (str #"m = v /\ y = w -> (" (member "m" "y") " <-> " (member "v" "w") ")") (proof (by congr)))
+		(theorem F blr_savedAt ((M A Z G O In Fu Rn class) (m y set) (bound k e set)) (str "pr m y e. blr_saved M A Z G O In Fu Rn <-> " (member "m" "y"))
+			`(bitr3 xEdge (!! relationAt x1 y1 @ exp @ Lsyl (!! blr_savedC k e) (iand ,(eqs 'anl) ,(eqs 'anr)))))
+		(theorem F blr_savedPut ((M A Z G O In Fu Rn Y class) (m y set)) #"y = Y -> (pr m y e. blr_saved M A Z G O In Fu Rn <-> pr m Y e. blr_saved M A Z G O In Fu Rn)" (proof (by congr)))
+		(define parts #"((w = M /\ f = pr k (blu_at k (ms Rn))) /\ ((pNat e /\ pAdd e u4 = In) /\ blr_branch M m A Z G O k e Fu))")
+		(theorem F blr_savedParts ((M A Z G O In Fu Rn class) (m w f e y k d set) (hM "xSet M"))
+			(str #"y = pr w (pr f e) /\ (y = pr M (pr (pr k (blu_at k (ms Rn))) d) /\ ((pNat d /\ pAdd d u4 = In) /\ blr_branch M m A Z G O k d Fu)) -> " parts)
+			(let* ((first `(xInjD xSetS (xSetP xSetS xSetS) hM (xSetP (xSetP xSetS blm_addSet) xSetS) (mEqTrd (opsSym anl) anrl))) (rest `(xInjD xSetS xSetS (xSetP xSetS blm_addSet) xSetS ,(snd first))) (e (snd rest)))
+				`(iand (iand ,(fst first) ,(fst rest)) (iand (iand (mpbird (Lsyl bNatCong ,e) ,(on 'anr 'anr 'anl 'anl)) (mEqTrd (Lsyl Taddeq1 ,e) ,(on 'anr 'anr 'anl 'anr)))
+					(mpbird ,(congr 'congr_blr_branch same same same same same same same e same) ,(on 'anr 'anr 'anr))))))
+		(theorem F pub blr_savedOut ((M A Z G O In Fu Rn class) (m w f e set) (bound k set) (hM "xSet M")) (str "pr m (pr w (pr f e)) e. blr_saved M A Z G O In Fu Rn -> E. k " parts)
+			(named `(!! opsUse y (La1i (xSetP xSetS (xSetP xSetS xSetS))) (Lmpd (Lsyl (bi1i (!! blr_savedAt k d)) (mpbird (Lsyl blr_savedPut anr) anl))
+				(!! eximd k (!! opsElim d (exp (Lsyl (blr_savedParts hM) (iand anlr anr)))))))))
+		(theorem F pub blr_savedStays ((M A B C O S Z G Oo In Fu Rn class)) (str bounds " -> blr_stays A B S (pAdd Z blc_size_branch) (blr_saved M A Z G Oo In Fu Rn)")
+			(named `(!! iald m (!! iald n (!! iald x (exp (exp (mpbird (La1i (!! blr_savedAt k e)) (Lmpd (Lsyl (bi1i (!! blr_savedAt k e)) anr) (!! eximd k (!! eximd e (exp
+				(iand ,(on 'anr 'anl) (iand ,(on 'anr 'anr 'anl) (Lmpd ,(on 'anr 'anr 'anr) (Lsyl blr_branchKept (Lsyl anl anl)))))))))))))))))
+))

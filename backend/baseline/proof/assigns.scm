@@ -10,7 +10,8 @@
 		(only (backend baseline proof walk) le)
 		(only (backend baseline proof common) field offset)
 		(backend baseline proof regions)
-		(only (backend baseline proof relate) marks logs)
+		(only (backend baseline proof relate) marks)
+		(only (backend baseline proof logs) logged)
 		(only (backend baseline proof assign) put-steps quiet-steps logs-steps)
 		(prefix (only (backend baseline proof calls) F) backend/baseline/proof/calls:)
 		(prefix (only (backend baseline proof logs) F) backend/baseline/proof/logs:))
@@ -30,16 +31,16 @@
 
 		# --1 change more in the log
 		(define added
-			(str #"((bls_order A B C O S /\ bll_fits C O F K (ms Rg)) /\ (blk_isName T /\ (blk_log M A F K /\ bll_since W M A F K))) /\ "
+			(str #"((bls_order A B C O S /\ bll_fits C O F K (ms Rg)) /\ (blk_isName T /\ (blk_log M A F K /\ bll_since W M A C F K))) /\ "
 				#"((blm_same (bla_log A (blu_at F K)) M Vm /\ bla_change Vm (blu_at F K) (blk_name A T) Xo Yo) /\ (blm_same (bla_place (blk_name A T)) Vm N /\ bla_words M (blk_name A T) Xo Yo))"))
 		(theorem F bll_changeOne ((N A F K T Xo Yo class) (hT "xSet T") (hX "xSet Xo") (hY "xSet Yo")) #"blk_isName T /\ blu_entry N F K (blk_name A T) Xo Yo -> blk_change N A F K"
 			(named (put-names '() '((n hT) (x hX) (y hY)) (λ (lf eq) (lf '(and (blk_isName n) (blu_entry N F K (blk_name A n) x y)) 'Lid)))))
-		(theorem F bll_added ((A B C O S W M Vm N F K Rg T Xo Yo class) (hT "xSet T") (hX "xSet Xo") (hY "xSet Yo")) (str added " -> blk_log N A F (ms K) /\\ bll_since W N A F (ms K)")
+		(theorem F bll_added ((A B C O S W M Vm N F K Rg T Xo Yo class) (hT "xSet T") (hX "xSet Xo") (hY "xSet Yo")) (str added " -> blk_log N A F (ms K) /\\ bll_since W N A C F (ms K)")
 			(let* ((k (on 'anl 'anl 'anr 'anl 'anr 'anl)) (name (on 'anl 'anr 'anl)) (logged (on 'anr 'anl))
 					(given `(iand (iand (iand (iand (Lsyl bll_behind ,(on 'anl 'anl)) ,k) ,name) ,logged) ,(on 'anr 'anr)))
 					(j (on 'anr 'anl 'anl)) (jk `(sylc pAddNat ,j ,(up1 k))) (since `(Lmpd anr (Lsyl (!! eal j) (Lsyl (!! eal c) ,(up1 (on 'anl 'anr 'anr 'anr))))))
-					(eq `(opsSym (mEqTrd (Lsyl Taddeq1 ,(on 'anr 'anl 'anr)) (Lsyl blk_atMore (iand (iand ,(on 'anr 'anr 'anl 'anr) ,j) ,(up1 k))))))
-					(at-mark `(iand (iand (iand (iand ,(on 'anr 'anr) ,jk) ,(up1 name)) (iand
+					(eq `(opsSym (mEqTrd (Lsyl Taddeq1 ,(on 'anr 'anl 'anr)) (Lsyl blk_atMore (iand (iand ,(on 'anr 'anr 'anl 'anl 'anr) ,j) ,(up1 k))))))
+					(at-mark `(iand (iand (iand (iand ,(on 'anr 'anr 'anl) ,jk) ,(up1 name)) (iand
 							(mpbird ,(congr 'congr_blm_same (congr 'congr_bla_log same eq) same same) ,(up1 (fst logged)))
 							(mpbird ,(congr 'congr_bla_change same eq same same same) ,(up1 (snd logged))))) ,(up1 (on 'anr 'anr)))))
 				(named `(iand
@@ -61,11 +62,11 @@
 			(str #"(bls_order A B C O S /\ blk_isName T) /\ (blm_same (blm_span (pAdd A blf_head_frame) (pAdd A blf_assign_frame)) M Vm /\ blm_same (bla_place (blk_name A T)) Vm N) -> bll_others M N A T")
 			(let ((order (on 'anl 'anl 'anl)) (name '(Lsyl anl anr)))
 				(others `(syld
-					(Lsyl (bll_wordsStay xSetS xSetS) (iand (iand ,order (iand ,(region-far order '(("head-frame" "assign-frame")) logs) ,(on 'anl 'anr 'anl))) ,name))
+					(Lsyl (bll_wordsStay xSetS xSetS) (iand (iand ,order (iand ,(region-far order '(("head-frame" "assign-frame")) logged) ,(on 'anl 'anr 'anl))) ,name))
 					(Lsyl (blk_else xSetS xSetS) (iand (iand ,(on 'anl 'anr 'anr) (iand (Lsyl bls_natA ,order) (iand (Lsyl anl ,(on 'anl 'anl 'anr)) (Lsyl anl ,name)))) (Lsyl anr anr)))))))
-		(define F (congr-lemmas F '((bll_fits 5 #t) (bll_since 5 #t))))
+		(define F (congr-lemmas F '((bll_fits 5 #t) (bll_since 6 #t))))
 		(define (open-text k)
-			(str "(mem_raw_loadRel M (pAdd A blf_change) u8 (blu_at F " k #") /\ bll_fits C O F " k #" Rg) /\ ((Z = B /\ " k #" = mz) \/ (~ Z = B /\ (blk_log M A F " k #" /\ bll_since W M A F " k ")))"))
+			(str "(mem_raw_loadRel M (pAdd A blf_change) u8 (blu_at F " k #") /\ bll_fits C O F " k #" Rg) /\ ((Z = B /\ " k #" = mz) \/ (~ Z = B /\ (blk_log M A F " k #" /\ bll_since W M A C F " k ")))"))
 		(theorem F bll_openC ((M A C O F Rg W Z B K I class)) (str "K = I -> (" (open-text "K") " <-> " (open-text "I") ")") (proof (by congr)))
 		(theorem F bll_openAt ((W M A B C O Z F Rg K class) (bound k set))
 			(str #"mem_raw_loadRel M (pAdd A blf_open) u8 Z /\ (" (open-text "K") ") -> bll_open W M A B C O Z F Rg")

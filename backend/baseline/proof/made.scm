@@ -25,7 +25,20 @@
 		(define (from d . steps) (apply pth (cons (up d) steps)))
 		(define same '(La1i mEqId))
 		(define (sym p) `(opsSym ,p))
-		(define (with x e body) `(Lmpd ,e (Lcom12 (!! eex ,x (Lcom12 (exp ,body))))))
+		# What stands in the context as E. x P stays there as T., for the name x to be free of it
+		(theorem F ble_opened ((G Q wff) (bound x set) (P (wff x)) (h #"(G /\ T.) /\ P -> Q")) #"G /\ E. x P -> Q"
+			'(imp (Lcom12 (eex (Lcom12 (exp (Lsyl h (iand (iand anl (La1i tru)) anr))))))))
+		(theorem F ble_openedR ((G A Q wff) (bound x set) (P (wff x)) (h #"(G /\ (A /\ T.)) /\ P -> Q")) #"G /\ (A /\ E. x P) -> Q"
+			'(Lsyl (!! ble_opened x (Lsyl h (iand (iand (Lsyl anl (Lsyl anl anl)) (iand (Lsyl anr (Lsyl anl anl)) (La1i tru))) anr))) (iand (iand anl (Lsyl anl anr)) (Lsyl anr anr))))
+		(theorem F ble_openedL ((A B Q wff) (bound x set) (P (wff x)) (h #"((A /\ T.) /\ B) /\ P -> Q")) #"(A /\ E. x P) /\ B -> Q"
+			'(Lsyl (!! ble_opened x (Lsyl h (iand (iand (iand (Lsyl anl (Lsyl anl anl)) (La1i tru)) (Lsyl anr (Lsyl anl anl))) anr))) (iand (iand (Lsyl anl anl) anr) (Lsyl anr anl))))
+		# From E, which proves E. x P, with BODY in the context with P behind it
+		(define (with x e body)
+			(cond
+				((equal? e 'anr) `(!! ble_opened ,x ,body))
+				((equal? e '(Lsyl anr anr)) `(!! ble_openedR ,x ,body))
+				((equal? e (from 0 'anl 'anr)) `(!! ble_openedL ,x ,body))
+				(else `(Lmpd ,e (Lcom12 (!! eex ,x (Lcom12 (exp ,body))))))))
 		# from HYP : G -> A. w P with BODY : P /\ w = T -> Q, where IS-SET proves that T is a set
 		(define (use-at w is-set hyp body) `(Lsyl (!! eex ,w Lid) (Lmpd (La1i ,is-set) (Lsyl (!! exim ,w) (Lsyl (!! alimi ,w (exp ,body)) ,hyp)))))
 		(define (ands ps) (if (null? (cdr ps)) (car ps) `(iand ,(car ps) ,(ands (cdr ps)))))

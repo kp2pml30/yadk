@@ -2,11 +2,12 @@ import "../../amd64-baseline/proof/silent.mm0";
 import "../../amd64-baseline/proof/fuses.mm0";
 import "laid.mm0";
 import "closed.mm0";
---| For each state, and wherever it begins, there is code for the body `C`, which is the items from `R` to `X`; `D` has the widths of the names. The records of
---| the body are the instructions `T` to `M` of the program, so its code has at most 135 octets for each of them. Its place is the same for all labels
-def ble_coded (Z Rr En D R X C T M: class) (.s .h .a .j .l: set): wff = $ (pNat T /\ pNat M) /\ A. s A. h A. a ((abl_regsOk s /\ pNat a) ->
-  E. j ((pNat j /\ ~ paLT (pAdd a (pMul (Tb1 (Tb1 (Tb1 u10))) M)) (pAdd j (pMul (Tb1 (Tb1 (Tb1 u10))) T))) /\
-    A. l (bly_labels l -> bly_code l Z Rr En (blt_is mz s D h R a (pr C mz) X j) a j))) $;
+--| The code for the body `C` in the state `S`, which is the items from `R` to `X`, goes from `A` to `J` for all labels; `D` has the widths of the names. The
+--| records of the body are the instructions `T` to `M` of the program, so its code has at most 135 octets for each of them
+def ble_coding (Z Rr En D R X C T M S H A J: class) (.l: set): wff = $ (pNat J /\ ~ paLT (pAdd A (pMul (Tb1 (Tb1 (Tb1 u10))) M)) (pAdd J (pMul (Tb1 (Tb1 (Tb1 u10))) T))) /\
+  A. l (bly_labels l -> bly_code l Z Rr En (blt_is mz S D H R A (pr C mz) X J) A J) $;
+--| It is there for each state, and wherever it begins
+def ble_coded (Z Rr En D R X C T M: class) (.s .h .a .j: set): wff = $ (pNat T /\ pNat M) /\ A. s A. h A. a ((abl_regsOk s /\ pNat a) -> E. j ble_coding Z Rr En D R X C T M s h a j) $;
 --| A body that begins with a branch, and the code of its 2 arms: a comparison before it needs the arms for another state
 def ble_forks (Z Rr En D R X C T M: class) (.n .f .r .y .t .u .k: set): wff = $ E. n E. f E. r E. y E. t E. u E. k (
   (C = sx_bBranch n t u /\ R = pr (blt_with f mz mz) r) /\ ((blt_branch f n /\ sx_isNat n) /\ (ble_coded Z Rr En D r y t (ms T) k /\ ble_coded Z Rr En D y X u k M))) $;

@@ -7,7 +7,7 @@
 		(only (backend baseline proof common) cells saved leads-goal ok-goal)
 		(only (backend baseline proof ways) way way-go sum-text)
 		(prefix (only (backend baseline proof spell) F) backend/baseline/proof/spell:))
-	(export F fetch-reg fetch-cell fetch-const fetch-other fetch-back move-reg move-cell move-const move-other move-back place-items other-items cell-low cell-nats)
+	(export F fetch-reg fetch-cell fetch-const fetch-other fetch-label fetch-label-high fetch-label-back fetch-back move-reg move-cell move-const move-label move-other move-back place-items other-items cell-low cell-nats)
 	(begin
 		(define F (unit "backend/baseline/proof/operandways"))
 		(import-unit F backend/baseline/proof/spell:F)
@@ -48,6 +48,19 @@
 		(define fetch-const
 			(list "blw_fetchConst" "fetch" (append (cons '(below Rv 16) (place-items 2 'V)) (list (frame "fetch"))) '((at A 0) Y Rv) same-block (within "fetch")
 				`((load A "emit-constant-frame" (word "fetch+64")) (load A ,(saved "emit-constant" 1) Rv) (load A "fetch-frame" W)) (ok-goal "emit-constant" '("A" "Rv" "V"))))
+		# the opcode, behind a prefix from the register 8 on, and then `emit-label` writes the address of the block Bl
+		(define label-low "(pAdd (pAdd (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u2)))))) V) (pMul u100 mz))")
+		(define label-prefix "(pAdd (Tb1 u20) (pMul u100 mz))")
+		(theorem F blw_labelText ((V class)) (str "pNat V -> " (sum-text 184 '(1 V)) " = " label-low) (proof (by lia)))
+		(theorem F blw_prefixText () (str (number-text 65) " = " label-prefix) (proof (by lia)))
+		(define (to-label name r low? ends k)
+			(list name "fetch" (append (cons '(below V 8) (place-items 3 'Bl)) (list '(here 16) (frame "fetch") (if low? '(fact (ltu V 8) yes "paLT V u8") `(fact (ltu ,r 8) no ,(str "~ paLT " (sum-text 8 '(1 V)) " u8")))))
+				`((at A 0) Y ,r) '("fetch+107" "fetch+96") '(out 16 (A "head-frame" "fetch-frame"))
+				(append ends `((load A "emit-label-frame" (word "fetch+87")) (load A ,(saved "emit-label" 1) ,r) (load A "pos" (at O ,k)))) (ok-goal "emit-label" '("A" "Bl" "mz"))))
+		(define fetch-label (to-label "blw_fetchLabel" 'V #true `((low 0 1 ,label-low blw_labelText (V))) 1))
+		(define fetch-label-high (to-label "blw_fetchLabelHigh" '(lin 8 (1 V)) #false `((low 0 1 ,label-prefix blw_prefixText ()) (low 1 1 ,label-low blw_labelText (V))) 2))
+		(define fetch-label-back
+			(list "blw_fetchLabelBack" "fetch+87" (list `(load A ,(saved "emit-label" 1) Rv) (frame "fetch")) '((at A 0)) '("fetch+30") (within "fetch") '() (leads-goal '("A" "Rv"))))
 		(define fetch-back
 			(list "blw_fetchBack" "fetch+64" (list `(load A ,(saved "emit-constant" 1) Rv) (frame "fetch")) '((at A 0)) '("fetch+30") (within "fetch") '() (leads-goal '("A" "Rv"))))
 
@@ -60,10 +73,11 @@
 				'((load A "fetch-frame" (word "move+55")) (load A "move-frame" W)) (ok-goal "fetch" '("A" "Y" "Rv"))))
 		(define move-cell (by-fetch "blw_moveCell" (place-items 0 'V)))
 		(define move-const (by-fetch "blw_moveConst" (place-items 2 'V)))
+		(define move-label (by-fetch "blw_moveLabel" (place-items 3 'V)))
 		(define move-other (by-fetch "blw_moveOther" other-items))
 		(define move-back (list "blw_moveBack" "move+55" (list '(word Z) (frame "move")) '((at A 0) Z) '("move+20") (within "move") '() (leads-goal '("A"))))
 
 		(define F (fold (λ (F w) (apply way (cons F w))) F
-			(list fetch-reg fetch-cell fetch-other fetch-const fetch-back move-reg move-cell move-const move-other move-back)))
-		(define F (fold (λ (F w) (apply way-go (cons F w))) F (list fetch-back move-back)))
+			(list fetch-reg fetch-cell fetch-other fetch-const fetch-label fetch-label-high fetch-label-back fetch-back move-reg move-cell move-const move-label move-other move-back)))
+		(define F (fold (λ (F w) (apply way-go (cons F w))) F (list fetch-label-back fetch-back move-back)))
 ))

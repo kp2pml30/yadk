@@ -35,7 +35,7 @@
 		(define (tied m w f e) (str "pr " m " (pr " w " (pr " f " " e ")) e. Br"))
 		(define first-item "(pr (blt_with Fi E X) Is)")
 		(define (bodied m z bw is js y un q g) (sp "blr_body" m "A C S" z "Zs Dp Ev Lo Co Cc Cb" bw is js y un q g))
-		(define at-item (λ (m) (str "(blr_work " m #" A S Fi E X /\ blr_allowed " m " A Dp Fi)")))
+		(define at-item (λ (m) (str "(blr_work " m #" A S Fi E X /\ blr_allowed " m " A S Dp Fi E X)")))
 		(define outer "J Vf M A B C O S G I H Sr D W Z F Rg Ls Ad Nb Zs Dp Ev Lo Co Cc Cb Bw Is Js Y Un")
 		(define (from-parts v k q) (str (all v "M" "G" "I" q "H" "Sr" "D" "W" "Z" "F" "Rg" "mz" k) #" /\ " (bodied "M" "Z" "Bw" "Is" "Js" "Y" "Un" q "Rg")))
 		(def F blr_from ((J Vf M A B C O S G I H Sr D W Z F Rg Ls Ad Nb Zs Dp Ev Lo Co Cc Cb Bw Is Js Y Un class) (dummy v k q set)) wff
@@ -84,7 +84,7 @@
 				"A. u (" (again-word "scope") #" /\ " (again-word "wide") ")"))
 		(define opens-given
 			(str #"((blm_ready P L M A N /\ blr_item M A S Fi E X) /\ (blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K /\ blt_fork Vf Ls Xc Jc I In Im)) /\ "
-				#"((blr_between B C Z /\ blr_between B C " next-end #") /\ ((pAdd I Q = pAdd In Qn /\ pNat Qn) /\ (Rg = ms Rn /\ pNat Rn)))"))
+				#"((blr_between B C Z /\ blr_between B C " next-end #") /\ ((pAdd I Q = pAdd In Qn /\ (pNat Qn /\ ~ paLT Qn blc_most_octets)) /\ (Rg = ms Rn /\ pNat Rn)))"))
 		(define opens-then
 			(str "A. m A. v A. k A. w A. f A. e ((" (all "v" "m" "G" "In" "Qn" "(blo_and H e)" "Sa" "Da" "w" next-end "f" "Rn" "mz" "k") #" /\ "
 				#"((blm_same (blr_opening A B C S Z) M m /\ blr_blocks M m A Nb) /\ " (tied "m" "w" "f" "e") ")) -> " (goal "bln_next" "m" "N") ")"))
@@ -101,10 +101,10 @@
 			(str "A. m A. v A. k A. q A. w A. f A. e A. a A. s A. d A. g A. x (" (arms-text "m" "v" "k" "q" "w" "f" "e" "a" "s" "d" "g" "x") ")"))
 		(define (stays-text m n x) (str "blm_same (blr_inner A B S Z) " m " " n " -> pr " m " " x " e. Br -> pr " n " " x " e. Br"))
 		(def F blr_stays ((A B S Z Br class) (dummy m n x set)) wff (str "A. m A. n A. x (" (stays-text "m" "n" "x") ")"))
-		(define (undoes-text m n o y)
+		(define (undoes-text m n o x y)
 			(str "(blm_same (blr_arming A B C S) " n " " o #" /\ blr_blocks " n " " o " A Nb) -> (((pr " m " " y #" e. Ev /\ pr " y " (pr " m " " n #") e. Eh) /\ blr_again " m " " o " A) -> "
-				"(pr " o " " y #" e. Ev /\ pr " y " (pr " m " " o #") e. Eh)) /\ (pr " n " " y " e. Lo -> pr " o " " y " e. Lo)"))
-		(def F blr_undoes ((A B C S Nb Ev Eh Lo class) (dummy m n o y set)) wff (str "A. m A. n A. o A. y (" (undoes-text "m" "n" "o" "y") ")"))
+				"(pr " o " " y #" e. Ev /\ pr " y " (pr " m " " o #") e. Eh)) /\ ((blr_again " m " " o #" A /\ (pr " m " " x #" e. Lo /\ pr " x " " y " e. Cr)) -> (pr " n " " y " e. Lo -> pr " o " " y " e. Lo))"))
+		(def F blr_undoes ((A B C S Nb Ev Eh Lo Cr class) (dummy m n o x y set)) wff (str "A. m A. n A. o A. x A. y (" (undoes-text "m" "n" "o" "x" "y") ")"))
 		(define (links-text m n o y z) (str "(pr " y " (pr " m " " n #") e. Eh /\ pr " z " (pr " n " " o ") e. Eh) -> pr " y " (pr " m " " o ") e. Eh"))
 		(def F blr_links ((Eh class) (dummy m n o y z set)) wff (str "A. m A. n A. o A. y A. z (" (links-text "m" "n" "o" "y" "z") ")"))
 
@@ -125,7 +125,7 @@
 		(theorem F blr_currentFront ((A class)) (current-text "front") (proof (by lia)))
 		(theorem F blr_currentList ((A class)) (current-text "list") (proof (by lia)))
 		(theorem F blr_currentShift ((A class)) (current-text "shift") (proof (by lia)))
-		(theorem F blr_highKeep ((M N A B C O S Fi E X class) (bound l s x set)) (str keeps " -> blr_high M A S Fi E X -> blr_high N A S Fi E X")
+		(theorem F blr_armHighKeep ((M N A B C O S Fi E X class) (bound l s x set)) (str keeps " -> blr_high M A S Fi E X -> blr_high N A S Fi E X")
 			(let* ((o (on 'anl 'anl)) (k (on 'anl 'anr)) (oo (on 'anl 'anl 'anl)) (kk (on 'anl 'anl 'anr)) (a `(Lsyl bls_natA ,oo))
 					(eq (λ (lemma) (congr 'congr_mem_raw_loadRel same `(Lsyl ,lemma ,a) same same)))
 					(stays (word-stays oo kk work-words)) (moved (λ (f lemma p) `(mpbird ,(eq lemma) ,(stays (current f) `(mpbid ,(eq lemma) ,p)))))
@@ -137,17 +137,17 @@
 								(iand ,(moved "list" 'blr_currentList (on 'anr 'anl 'anr 'anl)) ,(moved "shift" 'blr_currentShift (on 'anr 'anl 'anr 'anr))))
 							(iand (Lmpd ,(on 'anr 'anr 'anl) (Lsyl blt_words_keep (iand ,kk (Lsyl blm_farLeft (iand (La1i (ax_mp tru blr_farApart)) ,free))))) ,(on 'anr 'anr 'anr))))))))))))))
 		(theorem F blr_workKeep ((M N A B C O S Fi E X class)) (str keeps " -> blr_work M A S Fi E X -> blr_work N A S Fi E X")
-			(named '(orimd (anim2d (!! blr_itemKeep p t x)) (anim2d (!! blr_highKeep l s x)))))
-		(define placed #"mem_raw_loadRel M (pAdd A blf_top) u8 p -> pr p Fi e. Dp")
-		(theorem F blr_allowedAll ((M A Dp Fi class) (bound p set)) (str "blr_allowed M A Dp Fi -> A. p (" placed ")") (named 'Lid))
-		(theorem F blr_allowedC ((Fi Dp class) (p r set)) "p = r -> (pr p Fi e. Dp <-> pr r Fi e. Dp)" (proof (by congr)))
+			(named '(orimd (anim2d (!! blr_itemKeep p t x)) (anim2d (!! blr_armHighKeep l s x)))))
+		(define placed #"mem_raw_loadRel M (pAdd A blf_top) u8 p -> blr_mayBe M A S Dp Fi E X p")
+		(theorem F blr_armAllowedAll ((M A S Dp Fi E X class) (bound p set)) (str "blr_allowed M A S Dp Fi E X -> A. p (" placed ")") (named 'Lid))
+		(theorem F blr_armAllowedC ((M A S Dp Fi E X class) (p r set)) "p = r -> (blr_mayBe M A S Dp Fi E X p <-> blr_mayBe M A S Dp Fi E X r)" (proof (by congr)))
 		(theorem F blr_topHas ((M A S Zs Dp Is class) (bound p q set)) "blr_coming M A S Zs Dp Is -> E. p mem_raw_loadRel M (pAdd A blf_top) u8 p"
 			(named '(!! eximi p (!! eex q (Lsyl anl (Lsyl anl anl))))))
-		(theorem F blr_allowedAt ((M N A B C O S Dp Fi class) (p set) (bound r x set))
-			(str "((" keeps #" /\ blr_allowed M A Dp Fi) /\ mem_raw_loadRel N (pAdd A blf_top) u8 p) /\ mem_raw_loadRel M (pAdd A blf_top) u8 r -> pr p Fi e. Dp")
-			`(mpbird (Lsyl blr_allowedC (sylc abp_loadUniq ,(on 'anl 'anr) ,((word-stays (on 'anl 'anl 'anl 'anl) (on 'anl 'anl 'anl 'anr) '(("top" "stack"))) "top" 'anr)))
-				(Lmpd anr (Lsyl (!! eal r) (Lsyl (!! blr_allowedAll r) ,(on 'anl 'anl 'anr))))))
-		(theorem F blr_allowedKeep ((M N A B C O S Zs Dp Is Fi class) (bound p r q x set)) (str keeps #" /\ (blr_coming M A S Zs Dp Is /\ blr_allowed M A Dp Fi) -> blr_allowed N A Dp Fi")
+		(theorem F blr_allowedAt ((M N A B C O S Dp Fi E X class) (p set) (bound r x set))
+			(str "((" keeps #" /\ blr_allowed M A S Dp Fi E X) /\ mem_raw_loadRel N (pAdd A blf_top) u8 p) /\ mem_raw_loadRel M (pAdd A blf_top) u8 r -> blr_mayBe N A S Dp Fi E X p")
+			`(mpbird (Lsyl blr_armAllowedC (sylc abp_loadUniq ,(on 'anl 'anr) ,((word-stays (on 'anl 'anl 'anl 'anl) (on 'anl 'anl 'anl 'anr) '(("top" "stack"))) "top" 'anr)))
+				(Lmpd (Lmpd anr (Lsyl (!! eal r) (Lsyl (!! blr_armAllowedAll r) ,(on 'anl 'anl 'anr)))) (Lsyl blr_mayKeep ,(on 'anl 'anl 'anl)))))
+		(theorem F blr_armAllowedKeep ((M N A B C O S Zs Dp Is Fi E X class) (bound p r q x set)) (str keeps #" /\ (blr_coming M A S Zs Dp Is /\ blr_allowed M A S Dp Fi E X) -> blr_allowed N A S Dp Fi E X")
 			(named `(!! iald p (exp (!! opsUse r (Lsyl (!! blr_topHas r q) ,(on 'anl 'anr 'anl))
 				(Lsyl (!! blr_allowedAt r x) (iand (iand (iand ,(on 'anl 'anl 'anl) ,(on 'anl 'anl 'anr 'anr)) ,(on 'anl 'anr)) anr)))))))
 
@@ -173,7 +173,7 @@
 		# --The spans of the 2 starts among the others
 		(define (less-all ps) (foldr (λ (p r) (if r `(Lsyl blm_lessAnd (iand ,p ,r)) p)) #false ps))
 		(define blocks '("arena" B))
-		(define walked '(("next" "rank") ("top" "blocks") ("body" "last-block") ("open" "opens-end") (B C)))
+		(define walked '(("item" "rank") ("top" "blocks") ("body" "last-block") ("open" "opens-end") (B C)))
 		(define struct '(("stop" "arena")))
 		# all that a row of rank 0 may write, as WRAP puts the spans of `blt_writes` in what is wanted
 		(define (writes-less p wrap)
@@ -243,8 +243,8 @@
 			"blr_meets J Vf A B C O S I H W Z F Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Fi E X Is Km P L R b" '(m u g a s d y z) '(n) meets-text))
 		(define F (at-terms F "blr_armsAt" '(J Vf M A B C O S G Im H Sb Db W Z F Ls Ad Nb Rn Br Ka Ku P L R N) b-set
 			"blr_arms J Vf M A B C O S G Im H Sb Db W Z F Ls Ad Nb Rn Br Ka Ku P L R N b" '(m v k q w f e a s d g x) '(n o r) arms-text))
-		(define F (at-terms F "blr_staysAt" '(A B S Z Br) '() "blr_stays A B S Z Br" '(m n x) '() stays-text))
-		(define F (at-terms F "blr_undoesAt" '(A B C S Nb Ev Eh Lo) '() "blr_undoes A B C S Nb Ev Eh Lo" '(m n o y) '() undoes-text))
+		(define F (at-terms F "blr_armStaysAt" '(A B S Z Br) '() "blr_stays A B S Z Br" '(m n x) '() stays-text))
+		(define F (at-terms F "blr_undoesAt" '(A B C S Nb Ev Eh Lo Cr) '() "blr_undoes A B C S Nb Ev Eh Lo Cr" '(m n o x y) '() undoes-text))
 		(define F (at-terms F "blr_linksAt" '(Eh) '() "blr_links Eh" '(m n o y z) '() links-text))
 		(define (ends-text m v k s d q g e y)
 			(str "((" (all v m "G" "Ij" q "H" s d "W" "Z" "F" g "mz" k) #" /\ " (kept "Z" "Y" "M" m) #") /\ ((pNat " e #" /\ pAdd " g " " e #" = Rr) /\ " (bodied m "Z" "u1" "Js" "Js" y "Un" q g) ")) -> "

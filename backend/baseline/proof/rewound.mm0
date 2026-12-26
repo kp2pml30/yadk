@@ -1,0 +1,10 @@
+import "turncalls.mm0";
+--| All that the start of a 2nd arm may write
+def blr_armed (A O S: class): class = $ blm_and (blm_span (pAdd A blf_body) (pAdd A blf_last_block)) (blm_and (blm_span (pAdd A blf_gen) (pAdd A blf_opens))
+  (blm_and (blm_span (pAdd A blf_change) (pAdd A blf_changes_end)) (blm_and (blm_span (pAdd A blf_open) (pAdd A blf_opens_end)) (blm_and (blm_span (pAdd A blf_head) (pAdd A blf_spare))
+    (blm_and (blm_span (pAdd A blf_head_frame) (pAdd A blf_args)) (blm_and (blm_span (pAdd A blf_places) (pAdd A blc_size_arena)) (blm_span O (pAdd A S)))))))) $;
+--| The branch at `Z` in `E` has the ring of `M` from its head on; and `R` has as its ring what the branch has
+def blr_ringSaved (M E A Z: class) (.h .i .j: set): wff = $ A. h (mem_raw_loadRel M (pAdd A blf_head) u8 h -> A. i ((pNat i /\ paLT i (Tb0 (Tb0 (Tb1 u1)))) ->
+  E. j (bls_turn h i j /\ bls_sees M E (bls_entry A j) (pAdd (pAdd Z blf_branch_ring) (pMul u8 i))))) $;
+def blr_ringCopied (E R A Z: class) (.i: set): wff =
+  $ A. i ((pNat i /\ paLT i (Tb0 (Tb0 (Tb1 u1)))) -> bls_sees E R (pAdd (pAdd Z blf_branch_ring) (pMul u8 i)) (bls_entry A i)) $;

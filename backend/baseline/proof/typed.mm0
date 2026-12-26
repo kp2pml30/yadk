@@ -1,7 +1,7 @@
 import "closed.mm0";
---| The `E` words of a block's record at the octet `p` are there; they are the types `k` of its parameters, and the names have the widths `l` where it starts
-theorem ble_typedFull (O S E: class) (p q: set) {j u y: set}:
-  $ ((blv_isFew E /\ blv_row S u1 E) /\ A. j A. u (paLT j E /\ pr (ms j) u e. S -> E. y (blv_item O (blv_at p q) j y /\ blv_kind mz u y))) /\ pNat p -> ble_full O p E $;
-theorem ble_typed (O S E: class) (p q x: set) {j u y k l: set}:
-  $ (((blv_isFew E /\ blv_row S u1 E) /\ A. j A. u (paLT j E /\ pr (ms j) u e. S -> E. y (blv_item O (blv_at p q) j y /\ blv_kind mz u y))) /\ pNat p) /\
-    x = ble_list O p E -> E. k E. l (blt_params k E x l /\ ble_agrees S l) $;
+--| The words of the record at the octet `p` are the kinds of the `E` types `S`
+def ble_kinds (O S E: class) (p q: set) (.j .u .y: set): wff = $ A. j A. u (paLT j E /\ pr (ms j) u e. S -> E. y (blv_item O (blv_at p q) j y /\ blv_kind mz u y)) $;
+--| So all of them are there; they are the types `k` of the parameters of a block, and the names have the widths `l` where it starts
+theorem ble_typedFull (O S E: class) (p q: set): $ ((blv_isFew E /\ blv_row S u1 E) /\ ble_kinds O S E p q) /\ pNat p -> ble_full O p E $;
+theorem ble_typed (O S E: class) (p q x: set) {k l: set}: $ (((blv_isFew E /\ blv_row S u1 E) /\ ble_kinds O S E p q) /\ pNat p) /\
+  x = ble_list O p E -> E. k E. l (blt_params k E x l /\ ble_agrees S l) $;
