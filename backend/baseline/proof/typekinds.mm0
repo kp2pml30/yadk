@@ -1,0 +1,14 @@
+import "../../../frontend/sx/baseline/proof/maps.mm0";
+import "../../../frontend/lisp/push/ops.mm0";
+import "anywords.mm0";
+import "booked.mm0";
+import "typelists.mm0";
+--| The types that the blocks of the Lisp's program start with: those of a frame are a set, and say how many names there are
+theorem blp_frameSame (N M: class): $ (pNat N /\ pNat M) /\ blv_frameTypes N = blv_frameTypes M -> N = M $;
+theorem blp_lambdaSet: $ xSet blv_lambdaTypes $;
+theorem blp_frameNoLambda (N: class): $ pNat N /\ ~ paLT N (Tb1 u1) -> ~ blv_frameTypes N = blv_lambdaTypes $;
+theorem blp_frameSet (N: class): $ pNat N -> xSet (blv_frameTypes N) $;
+--| A valid program is fine at each of its blocks, with the names that it starts with
+theorem blp_fineLambda (W: class) {b k g: set}: $ blv_validLisp W /\ pr b (pr blv_lambdaTypes k) e. W -> E. g blv_fine W u2 g k $;
+theorem blp_fineFrame (W N: class) {b k g: set}:
+  $ (blv_validLisp W /\ pr b (pr (blv_frameTypes N) k) e. W) /\ (pNat N /\ ~ paLT N (Tb1 u1)) -> blv_isFew N /\ E. g blv_fine W N g k $;

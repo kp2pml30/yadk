@@ -39,7 +39,7 @@
 			(E. x F = ll_isFalse x /\ (W = u1 /\ B = A)) \/ (
 			((E. q E. b E. g F = ll_closure q b g \/ (E. g E. x F = ll_bind g x \/ E. b E. a F = ll_frame b a)) /\
 				(W = blc_any_type /\ (B = ms A /\ blp_entry E A (ms N) " (more "blc_any_type") #"))) \/
-			E. r E. g E. m ((F = ll_rec r g /\ blv_row r mz m) /\ (W = blc_any_type /\ (B = pAdd A (ms m) /\
+			E. r E. g E. m ((F = ll_rec r g /\ (pNat m /\ blv_row r mz m)) /\ (W = blc_any_type /\ (B = pAdd A (ms m) /\
 				A. k (paLT k (ms m) -> blp_entry E (pAdd A k) (ms N) " (more "blc_any_type") "))))))"))
 		(def F pub blp_isSplit ((U N K V X A B class)) class "pr (blv_isCode U N K V) (pr X (pr A B))")
 		(define rule-text

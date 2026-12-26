@@ -1,0 +1,7 @@
+import "opbooks.mm0";
+import "narrow.mm0";
+--| Each body of the Lisp's program that is valid gets the entries of all blocks that its records split off: `K` with `N` names of the types `x`, where `e` has those below `a`
+def blp_codeStart (W N K: class) (g x a e: set): wff = $ ((pNat a /\ blp_entries e a) /\ (blv_fine W N g K /\ (pNat N /\ ~ paLT blv_mostNames N))) /\ blp_hasAny x $;
+theorem blp_codeBooks (O C L W N: class) (u k v: set) {g x a e h b f: set}:
+  $ blv_code O C L u N k v /\ blp_codeStart W N k g x a e -> E. h E. b (((pNat b /\ blp_entries h b) /\ blp_keeps e h) /\
+    A. f (blp_keeps h f -> blp_bodySplits O C L f u N k v x a b)) $;

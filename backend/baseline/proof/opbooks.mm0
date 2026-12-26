@@ -1,0 +1,8 @@
+import "typelists.mm0";
+import "booked.mm0";
+--| What an op of the Lisp's dialect splits off gets its entries, whatever entries `E` were there before: with those of `H` and all `F` that keep them the numbers from `A` to `B`
+def blp_hasAny (X: class): wff = $ pr mz blc_any_type e. X /\ pr u1 blc_any_type e. X $;
+def blp_opBooked (F: class) (n x a e .t .h .b .f: set): wff = $ E. t E. h E. b (((pNat b /\ blp_entries h b) /\ blp_keeps e h) /\
+  A. f (blp_keeps h f -> blp_opSplits f n x F a t b)) $;
+theorem blp_opBooks (O C L U F W: class) (n x a e: set):
+  $ (((pNat a /\ blp_entries e a) /\ (pNat n /\ paLT n blv_mostNames)) /\ blp_hasAny x) /\ blv_lispOp O C L n U F W -> blp_opBooked F n x a e $;
