@@ -1,0 +1,15 @@
+# The ways through the check of the stage where a record has none: an op below 83 or another rank than 2
+(define-library (backend baseline proof recordranks)
+	(import (owl toplevel)
+		(core file)
+		(only (backend baseline proof ways) way)
+		(only (backend baseline proof recordchecks) rank-ways)
+		(prefix (only (backend baseline proof headerway) F) backend/baseline/proof/headerway:)
+		(prefix (only (backend baseline proof recordchecks) F) backend/baseline/proof/recordchecks:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/recordranks"))
+		(import-unit F backend/baseline/proof/headerway:F)
+		(import-unit F backend/baseline/proof/recordchecks:F)
+		(define F (fold (λ (F w) (apply way (cons F w))) F (take rank-ways 5)))
+))
