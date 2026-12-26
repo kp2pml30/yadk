@@ -1,0 +1,9 @@
+import "fusedopen.mm0";
+import "plainrow.mm0";
+--| The row of a branch on the comparison `Of` that waits for it, `eq` or `ltu`, whose flags the jump takes
+theorem blr_opensFused (J V Vf M A B C O S G I Q H Sr D W Z F Rg Rn Ls Ad Nb K Cx Fi E X In Im Qn Of Y Yz Ta Ub P L R N: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hV: $ xSet V $) (hK: $ xSet K $)
+  (hX: $ xSet Cx $) (hF: $ xSet Of $):
+  $ (blt_branch Fi Cx /\ paLT Im u100000000) /\ ((blt_isName Y /\ blt_isName Yz) /\ (Of = sx_bEq Y Yz \/ Of = sx_bLtu Y Yz)) ->
+    blr_opens J V Vf M A B C O S G I Q H Sr D W Z F Rg (pr Cx Of) Ls Ad Nb K Fi E X (bl_test Sr Of) (bl_fuse Cx Of (sx_bBranch Cx Ta Ub)) (bl_set Sr Cx (sx_pConst (sx_B1 sx_Z))) (yb_set D (natv Cx) u1) In Im Qn Rn
+      (blr_forked J Vf M A B C O S G H Sr D W Z F Rn Ls Ad Nb (bl_fuse Cx Of (sx_bBranch Cx Ta Ub)) In Im (pAdd u1 (natv Cx))) (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))) bln_sink_branch P L R N b $;
