@@ -386,10 +386,12 @@
 
 (block answer ((t (bv 1)) (k any) (rt any))
 	(branch t
-		((let w (const 64 21))
-			(jump small (w k rt)))
-		((let w (const 64 13))
-			(jump small (w k rt)))))
+		((let true (const 64 8))
+			(let v (any-read-slot rt true))
+			(jump return (v k rt)))
+		((let false (const 64 9))
+			(let v (any-read-slot rt false))
+			(jump return (v k rt)))))
 
 (block small ((w (bv 64)) (k any) (rt any))
 	(let zero (const 64 0))

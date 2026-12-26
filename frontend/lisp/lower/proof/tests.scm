@@ -79,7 +79,7 @@
 				((one (λ (set allowed side)
 							(let ((asks `(iand ,(pth 'anl 'anl 'anl) (Lmpd ,(fst 'anr) ,allowed))))
 								`(Lsyl (lz_asksGoes ,V ,set ,V) (iand ,asks (Lsyl (lz_toAnswer hN hA hB ,V ,V ,set ,V)
-									(iand (Lsyl (lz_asksStop ,set ,V) ,asks) (iand (iand ,(pth 'anl 'anr 'anl 'anl) (,side (iand ,(snd 'anr) ,refl))) ,(pth 'anl 'anr 'anr))))))))))
+									(iand (Lsyl lz_readyTruths ,(pth 'anl 'anl 'anl 'anl)) (iand (iand ,(pth 'anl 'anr 'anl 'anl) (,side (iand ,(snd 'anr) ,refl))) ,(pth 'anl 'anr 'anr))))))))))
 				(split (pth 'anr 'anl 'anr) (one TRUE (pth 'anl 'anl 'anr 'anl) 'orld) (one FALSE (pth 'anl 'anl 'anr 'anr) 'orrd))))
 		# the jump to `answer` with the bit at N, by the parts of lz_says
 		(define (says-jump n a b env d asks world bit)
@@ -122,7 +122,6 @@
 		(define k9 (body-of 9))
 		(define (env9 bit) (str "(((skv_is G u1 (pr (yb_bv u1) " bit ") /\\ skv_is G u2 (pr (yb_bv u40) K)) /\\ skv_is G (Tb1 u1) (pr yo_any x)) /\\ (skv_is G u4 (pr yo_any k) /\\ skv_is G (Tb1 u2) (pr yo_any z)))"))
 		(define (names9 p) `((1 ,(pth p 'anl 'anl 'anl) #f) (2 ,(pth p 'anl 'anl 'anr) #f) (3 ,(pth p 'anl 'anr) #f) (4 ,(pth p 'anr 'anl) #f) (5 ,(pth p 'anr 'anr) #f)))
-		(theorem F lzInPart ((Y C H X K V class) (bound a set)) #"lz_repIn Y C H X K V -> E. a (lz_slot H X K a /\ lz_rep Y C H a V)" 'Lid)
 		(theorem F lzPartYes ((U I T P Y C L H M G W R K class) (s c k z x y set) (bound g a set) (hK #"xSet K"))
 			(str "((" asked " /\\ y e. R) /\\ (" world-cont " /\\ lz_repIn Y C H x K y)) /\\ " (env9 "u1") " -> " goes "lzb_9 s")
 			(let* ((env (λ (d) (names9 (snd (up d))))) (world (λ (d) (pth (up d) 'anl 'anr 'anl))))

@@ -2,13 +2,15 @@ import "answers.mm0";
 --| `J`, the body of a block that has only `rt`, ends the program with an error wherever the dialect `W` may
 def lz_refuses (U I T P Y C L W J: class) (.s .h .m .z .e: set): wff = $ A. s A. h A. m A. z A. e (
   (lz_mayFail W s /\ lz_world U Y C L h m z) /\ skv_is e u1 (pr yo_any z) -> lz_goes U I T P Y C L h m e J s) $;
---| The program has the runtime, whose blocks `no-memory`, `wrong-count` and `wrong-argument` end it as the dialect `W` allows
-def lz_ready (U I T P Y C L W: class) (.s: set): wff = $ (lz_quiet T W /\ lz_hasRuntime P) /\
+--| The program has the runtime, whose blocks `no-memory`, `wrong-count` and `wrong-argument` end it as the dialect `W` allows, and its
+--| constants have true and false where `answer` looks for them
+def lz_ready (U I T P Y C L W: class) (.s: set): wff = $ ((lz_quiet T W /\ lz_hasRuntime P) /\ lz_truthsOf L) /\
   (A. s (lz_mayStop W s -> lz_stops U I T P Y C L s) /\ (lz_refuses U I T P Y C L W lzb_51 /\ lz_refuses U I T P Y C L W lzb_52)) $;
 --| From the state `S` the dialect `W` may give up, and may return each value of `R` to `E`; it may fail if there is none
 def lz_asks (W S E R: class) (.v: set): wff = $ lz_mayStop W S /\
   (A. v (v e. R -> pr S (pr mz (lm_rt (lm_one v) E)) e. W /\ lz_mayStop W (lm_rt (lm_one v) E)) /\ (~ E. v v e. R -> lz_mayFail W S)) $;
 theorem lz_readyHas (U I T P Y C L W: class): $ lz_ready U I T P Y C L W -> lz_quiet T W /\ lz_hasRuntime P $;
+theorem lz_readyTruths (U I T P Y C L W: class): $ lz_ready U I T P Y C L W -> lz_hasRuntime P /\ lz_truthsOf L $;
 theorem lz_asksStop(U I T P Y C L W S E R V: class) (hV: $ xSet V $) (hE: $ xSet E $):
   $ (lz_ready U I T P Y C L W /\ lz_asks W S E R) /\ V e. R -> lz_hasRuntime P /\ lz_stops U I T P Y C L (lm_rt (lm_one V) E) $;
 theorem lz_asksGoes (U I T P Y C L H M G K W S E R V: class) (hS: $ xSet S $) (hV: $ xSet V $) (hE: $ xSet E $):
