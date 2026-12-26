@@ -1,0 +1,5 @@
+import "digittrim.mm0";
+import "digitnew.mm0";
+--| A small integer as 1 digit in an object `o` that the store `G` has besides `H`: the state, what `H` has, and the number of the digit
+theorem lz_smallDigit (U Y C L H G M Z K E N: class) (e o: set): $ (lz_world U Y C L H M Z /\ lz_cont Y C H K E) /\ (lz_counting H G u1 e o /\ lz_digitAt e mz N) ->
+  ((lz_world U Y C L G M Z /\ lz_cont Y C G K E) /\ lz_grows H G) /\ (lz_hasOctets G (yo_ofObj o) e /\ lz_digits e u1 N) $;
