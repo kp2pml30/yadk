@@ -1,0 +1,4 @@
+import "numbering.mm0";
+--| The blocks that a state counts, and those that the items to come still split off, are the `K` that there are at the end
+theorem blj_courseSum (E K R C X P W: class) (hK: $ xSet K $) (hR: $ xSet R $) (hC: $ xSet C $) (hX: $ xSet X $) (hP: $ xSet P $) (hW: $ xSet W $):
+  $ blp_course E K R (pr (pr (pr C X) P) W) -> blp_left K R C $;
