@@ -14,7 +14,7 @@
 		(prefix (only (frontend lisp push args) F) frontend/lisp/push/args:)
 		(prefix (only (frontend lisp push intro) F) frontend/lisp/push/intro:)
 		(prefix (only (frontend lisp source decide) F) frontend/lisp/source/decide:))
-	(export F)
+	(export F goes)
 	(begin
 		(define F (unit "frontend/lisp/reader/proof/moved"))
 		(import-unit F backend/baseline/proof/records:F)

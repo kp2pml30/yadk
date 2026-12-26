@@ -7,6 +7,7 @@
 (define-library (frontend lisp reader proof rounds)
 	(import (owl toplevel)
 		(core file)
+		(only (core mm1) with-dummies)
 		(only (core form) def-text)
 		(frontend sx text terms)
 		(only (frontend sx source tac) tset)
@@ -26,11 +27,13 @@
 
 		# For the definitions EDGE (CS i y) and RULE, which is `relationClass i y` of it: nameAt and nameMono. OPAQUE and SAME are for
 		# `decide`: definitions that it leaves as they are, and their congruences
-		(define (ruled u name groups edge rule opaque same)
+		# DUMMIES are new names for those that a RULE binds which is spelt out
+		(define (ruled u name groups edge rule opaque same . dummies)
 			(let* ((with (λ more (append groups more))) (cs (names-of groups)) (edge (str edge (spaced cs))) (rule (str rule (spaced cs)))
 					(u (add-theorem u (cat name "EdgeC") (with '(i y j x set)) (str "i = j /\\ y = x -> (" edge " i y <-> " edge " j x)") '(:steps (by congr))))
 					(u (add-theorem u (cat name "At") (with '(i y set)) (str "iterEdge i y (" rule ") <-> " edge " i y")
-							`(!! relationAt i1 y1 @ exp @ Lsyl ,(cat name "EdgeC") (iand ,(eqs 'anl) ,(eqs 'anr)))))
+							(let ((proof `(!! relationAt i1 y1 @ exp @ Lsyl ,(cat name "EdgeC") (iand ,(eqs 'anl) ,(eqs 'anr)))))
+								(if (null? dummies) proof (with-dummies ,dummies proof)))))
 					(u (add-theorem u (cat name "Grows") (with '(r s y set) '(bound z set)) (str "A. z (z es. r -> z ec. s) /\\ " edge " r y -> " edge " s y")
 							`(:steps (by decide ,@opaque (same . ,same))))))
 				(add-theorem u (cat name "Mono") groups (str "sx_mono (" rule ")") (grows (cat name "At") (cat name "Grows")))))
