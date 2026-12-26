@@ -1,5 +1,7 @@
 import "branches.mm0";
 import "laid.mm0";
+import "known.mm0";
+import "awaits.mm0";
 --| What the induction of the loop asks of its parts, besides the rows and the branches: what `Lo` and `Ev` give where a block starts, for an item of rank 0 and at the
 --| end, the row of a block, and `next` with an item to come
 def blr_blockWord (M A L E: class): wff = $ mem_raw_loadRel M (pAdd (pAdd A blc_size_arena) (pMul u8 L)) u8 E $;
@@ -42,10 +44,14 @@ def blr_unnested (M A B Z F: class): wff = $ (blt_opens F /\ mem_raw_loadRel M (
 def blr_blocksGo (A B C S Nb Lo: class) (.m .n .u .f .e .x .r .l .k .t: set): wff = $
   A. m A. u A. f A. e A. x A. r A. l ((pr m (pr u (pr (blt_with f e x) r)) e. Lo /\ blt_starts f l) -> blr_fresh m A l e /\
     A. n A. k A. t ((blm_same (blr_beginning A B C S) m n /\ blr_begins m n A Nb l) -> pr n (pr (blm_and u (blt_block f k t)) r) e. Lo)) $;
---| `Ev` there: `En` has the names with which the block starts
-def blr_namesGo (A B C S Nb Ev En: class) (.m .n .h .f .e .x .v .l: set): wff = $
-  A. m A. n A. h A. f A. e A. x A. v A. l ((((pr m h e. Ev /\ pr (pr h (blt_with f e x)) v e. En) /\ blt_starts f l) /\
-    (blm_same (blr_beginning A B C S) m n /\ blr_begins m n A Nb l)) -> pr n v e. Ev) $;
+--| `Ev` there: `En` has the names `v` with which the block starts
+def blr_namesGo (A B C S Nb Ev Eh En: class) (.m .n .h .f .e .x .v .l: set): wff = $
+  A. m A. n A. h A. f A. e A. x A. v A. l (((pr m h e. Ev /\ pr (pr h (blt_with f e x)) v e. En) /\
+    ((blt_starts f l /\ blr_fresh m A l e) /\ (blm_same (blr_beginning A B C S) m n /\ blr_begins m n A Nb l))) -> pr n v e. Ev /\ pr h (pr m n) e. Eh) $;
+--| Behind a 1st arm the names that are known may be others than the `h` of `blt_shows`. A block or the start comes right behind another item only in rank 0, where
+--| `Ev` has any `h`
+def blr_lone (A Ev Lo: class) (.m .u .i .f .e .x .r .h .l .t: set): wff = $ A. m A. u A. i A. f A. e A. x A. r A. h (
+  ((pr m (pr u (pr i (pr (blt_with f e x) r))) e. Lo /\ (E. l blt_starts f l \/ E. t f = pr blc_op_start t)) /\ (blr_room m A h /\ blr_single h)) -> pr m h e. Ev) $;
 --| For `Lo` any other item of rank 0 is done when it is at work
 def blr_lowsGo (Lo: class) (.m .u .f .e .x .r .l: set): wff = $
   A. m A. u A. f A. e A. x A. r ((pr m (pr u (pr (blt_with f e x) r)) e. Lo /\ (blt_isLow f /\ ~ E. l blt_starts f l)) -> pr m (pr u r) e. Lo) $;
@@ -62,3 +68,8 @@ def blr_draws (J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Fi E X Is Kn P L 
         A. n (((blr_all J v Vf n A B C O S c i q j s d w z f g h Ls Ad Nb k /\ blr_body n A C S z Zs Dp Ev Lo Co Cc Cb o Is (pr (blt_with Fi E X) Is) y u p r) /\
             ((blr_work n A S Fi E X /\ blr_allowed n A S Dp Fi E X) /\ blr_kept A B S z Eh y m n)) -> blp_ok P L R bln_enter n (sxd_from1 (cgr_w A mz)) b a))) ->
     blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b (pAdd Kn a)) $;
+--| For the input: a record of a program of rank 2 that opens a body comes only where all bodies have ended. With an empty stack the items to come are the records
+--| from `next` on, on which `Lo` may depend
+def blr_topmost (A S Zs Dp Lo Wt: class) (.m .u .f .r .n: set): wff = $ A. m A. u A. f A. r A. n (
+  ((pr m (pr u (pr f r)) e. Lo /\ blr_coming m A S Zs Dp (pr f r)) /\ (mem_raw_loadRel m (pAdd A blf_top) u8 (pAdd A blf_stack) /\
+    (mem_raw_loadRel m (pAdd A blf_rank) u8 u2 /\ blt_opens f))) /\ blt_awaits Wt (pr f r) n -> n = mz) $;

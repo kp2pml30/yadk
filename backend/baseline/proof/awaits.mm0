@@ -1,0 +1,15 @@
+import "shows.mm0";
+--| How many bodies, arms among them, are still to end: between 2 items that is the number of open branches, and 1 more while a body is open. The items to come say it.
+--| `Wt` has the pairs of an item and how many bodies end with it and how many begin; `N` are to end in the items `R`
+def blt_awaitsRule (Wt: class) (.i .y .f .r .a .b .k: set): class = $ relationClass i y (y = pr mz mz \/
+  E. f E. r E. a E. b E. k (((pr r (pAdd k b) e. i /\ pr f (pr a b) e. Wt) /\ pNat k) /\ y = pr (pr f r) (pAdd k a))) $;
+def blt_awaits (Wt R N: class): wff = $ sx_ind (blt_awaitsRule Wt) (pr R N) $;
+theorem blt_awaitsNone (Wt: class): $ blt_awaits Wt mz mz $;
+theorem blt_awaitsMore (Wt: class) {f r a b k: set}: $ (blt_awaits Wt r (pAdd k b) /\ pr f (pr a b) e. Wt) /\ pNat k -> blt_awaits Wt (pr f r) (pAdd k a) $;
+--| Each item has 1 such pair. For rank 0: the end of a body ends 1, a branch and the start of a block begin 1, and all else neither
+def blt_weighsLow (Wt: class) (.f .e .x .t .d .n .g .w: set): wff = $ blr_single Wt /\ A. f A. e A. x (
+  (A. t (blt_end f e x t -> pr (blt_with f e x) (pr u1 mz) e. Wt) /\ A. n ((blt_branch f n \/ blt_starts f n) -> pr (blt_with f e x) (pr mz u1) e. Wt)) /\
+  (A. d A. n A. g A. w (blt_let d f n g w -> pr (blt_with f e x) (pr mz mz) e. Wt) /\ A. g (blt_do f g -> pr (blt_with f e x) (pr mz mz) e. Wt))) $;
+--| For each row of a higher rank: its item ends and begins as many as those that it makes of it
+def blt_weighsHigh (Rr Wt: class) (.h .f .r .k .c .n: set): wff =
+  $ A. h A. f A. r A. k A. c A. n ((pr (pr h (pr f r)) (pr k c) e. Rr /\ blt_awaits Wt c n) -> blt_awaits Wt (pr f r) n) $;
