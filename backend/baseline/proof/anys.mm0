@@ -1,0 +1,7 @@
+import "heads.mm0";
+import "owned.mm0";
+import "ranks.mm0";
+--| The types of `E` names that may all be any value
+def blr_anyTypesAt (E J W: class): wff = $ (pNat J /\ paLT J E) /\ W = blc_any_type $;
+def blr_anyTypes (E: class) (.j .w: set): class = $ relationClass j w (blr_anyTypesAt E j w) $;
+theorem blr_anySet (E: class): $ xSet (blr_anyTypes E) $;

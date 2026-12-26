@@ -1,0 +1,4 @@
+import "course.mm0";
+--| What follows from the state of `Lo` alone: there are never more blocks than the `K` of the end, so the word of the next one is in the arena
+theorem blp_courseCount (E K R C X P W: class) (hK: $ xSet K $) (hR: $ xSet R $) (hC: $ xSet C $) (hX: $ xSet X $) (hP: $ xSet P $) (hW: $ xSet W $):
+  $ blp_course E K R (pr (pr (pr C X) P) W) -> (pNat K /\ pNat C) /\ ~ paLT K C $;

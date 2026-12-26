@@ -1,0 +1,95 @@
+# What each state of a course has: at most as many blocks as there are at the end
+(define-library (backend baseline proof coursed)
+	(import (owl toplevel)
+		(core file)
+		(only (model amd64 mem sem) bkM-nat bkM-lt)
+		(only (bootstrap sx lib context) tr)
+		(only (frontend lisp source machine) flat)
+		(only (frontend sx text terms) open)
+		(backend object proof tac)
+		(only (backend baseline proof made) on from sym cases)
+		(prefix (only (backend baseline proof course) F) backend/baseline/proof/course:))
+	(export F put)
+	(begin
+		(define F (unit "backend/baseline/proof/coursed"))
+		(import-unit F backend/baseline/proof/course:F)
+		(define (str . parts) (flat (apply string-append parts)))
+		(define S 'xSetS)
+		(define (sets n) (map (λ (_) S) (iota 0 1 n)))
+		# T with the terms SETS for the names NAMES, from the congruence CONG of the row and the row SHOWN with them
+		(define (put names sets cong shown)
+			(let ((n (length names)))
+				(let loop ((names names) (sets sets))
+					(if (null? names)
+						`(mpbird (Lsyl ,cong ,(foldr (λ (i p) (if p `(iand ,(at n i) ,p) (at n i))) #false (iota 1 1 (+ n 1)))) (Lsyl ,shown ,(up n)))
+						`(!! xPut ,(car names) ,(car sets) ,(loop (cdr names) (cdr sets)))))))
+
+		# --What 1 item does to the number of blocks
+		(define (counted s t c x p g d z q k)
+			(str "(((" s " = pr (pr (pr " c " " x ") " p ") " g #" /\ " t " = pr (pr (pr " d " " z ") " q ") " k #") /\ pNat " c #") /\ (" d " = " c #" \/ " d " = pAdd u1 " c "))"))
+		(define counted-names '(c x p g d z q k))
+		(def F local blp_counted ((S T class) (dummy c x p g d z q k set)) wff (str "E. c E. x E. p E. g E. d E. z E. q E. k " (counted "S" "T" "c" "x" "p" "g" "d" "z" "q" "k")))
+		(theorem F blp_countedC ((S T A X P G D Z Q K B Y R H E W U L class))
+			(str #"A = B /\ (X = Y /\ (P = R /\ (G = H /\ (D = E /\ (Z = W /\ (Q = U /\ K = L)))))) -> (" (counted "S" "T" "A" "X" "P" "G" "D" "Z" "Q" "K") " <-> " (counted "S" "T" "B" "Y" "R" "H" "E" "W" "U" "L") ")")
+			(proof (by congr)))
+		(theorem F blp_countedPut ((S T A X P G D Z Q K class) (hA "xSet A") (hX "xSet X") (hP "xSet P") (hG "xSet G") (hD "xSet D") (hZ "xSet Z") (hQ "xSet Q") (hK "xSet K"))
+			(str (counted "S" "T" "A" "X" "P" "G" "D" "Z" "Q" "K") " -> blp_counted S T")
+			(named (put counted-names '(hA hX hP hG hD hZ hQ hK) 'blp_countedC 'Lid)))
+		(define s-is (from 2 'anl 'anl))
+		(define t-is (from 2 'anl 'anr))
+		(define g-is (from 1 'anr 'anl 'anl))
+		(define (state is count) (tr is `(sylc xPairEq (sylc xPairEq ,count ,same) ,same)))
+		(define (count-case d-set z-set h-is d-is)
+			`(Lsyl (blp_countedPut xSetS (xSetP xSetS xSetS) xSetS hJ ,d-set ,z-set xSetS hW)
+				(iand (iand (iand ,(state s-is g-is) ,(state t-is h-is)) ,(from 1 'anr 'anl 'anr 'anl)) ,d-is)))
+		(define one-more (count-case 'blm_addSet '(xSetP blm_addSet blm_addSet) '(Lsyl anr anr) `(orrd ,same)))
+		(define as-many (count-case 'xSetS '(xSetP blm_addSet blm_addSet) '(Lsyl anr anr) `(orld ,same)))
+		(define none-more (count-case 'xSetS '(xSetP xSetS xSetS) (tr '(Lsyl anr anr) g-is) `(orld ,same)))
+		(theorem F blp_countsCounted ((O S T J W class) (g h p q set) (bound c s l set) (hJ "xSet J") (hW "xSet W"))
+			#"(S = pr (pr g p) J /\ T = pr (pr h q) W) /\ blp_counts O g h -> blp_counted S T"
+			(named (open 'anr (list '(c s l) `(Lmpd (Lsyl anr anr)
+				,(foldr (λ (k r) (if r `(eord (exp ,k) ,r) `(exp ,k))) #false (list as-many as-many one-more one-more none-more)))))))
+		(define turn-names '(i n a b c d v e x g h p q j k u w m z))
+		(theorem F blp_turnCounted ((E F S T class) (bound i n a b c d v e x g h p q j k u w m z set)) "blp_turn E F S T -> blp_counted S T"
+			(named (open 'Lid (list turn-names `(Lsyl (blp_countsCounted (xSetP xSetS (xSetP xSetS xSetS)) (xSetP xSetS (xSetP xSetS xSetS)))
+				(iand ,(on 'anr 'anl 'anl 'anr) ,(on 'anr 'anl 'anr 'anl 'anl)))))))
+
+		# --All items
+		(define (inside y r c x p g) (str "(" y " = pr " r " (pr (pr (pr " c " " x ") " p ") " g #") /\ ((pNat K /\ pNat " c #") /\ ~ paLT K " c "))"))
+		(def F local blp_inside ((K Y class) (dummy r c x p g set)) wff (str "E. r E. c E. x E. p E. g " (inside "Y" "r" "c" "x" "p" "g")))
+		(theorem F blp_insideC ((K Y R C X P G A B D L M class))
+			(str #"R = A /\ (C = B /\ (X = D /\ (P = L /\ G = M))) -> (" (inside "Y" "R" "C" "X" "P" "G") " <-> " (inside "Y" "A" "B" "D" "L" "M") ")") (proof (by congr)))
+		(theorem F blp_insidePut ((K Y R C X P G class) (hR "xSet R") (hC "xSet C") (hX "xSet X") (hP "xSet P") (hG "xSet G")) (str (inside "Y" "R" "C" "X" "P" "G") " -> blp_inside K Y")
+			(named (put '(r c x p g) '(hR hC hX hP hG) 'blp_insideC 'Lid)))
+		(theorem F blp_insideOf ((K X Y class)) "X = Y -> (blp_inside K X <-> blp_inside K Y)" (proof (by congr)))
+		(define (parts sets p) `(xInjD (xSetP (xSetP ,(car sets) ,(cadr sets)) ,(caddr sets)) ,(cadddr sets) (xSetP (xSetP xSetS xSetS) xSetS) xSetS ,p))
+		(define (count-is sets p) `(Lsyl anl (xInjD ,(car sets) ,(cadr sets) xSetS xSetS (Lsyl anl (xInjD (xSetP ,(car sets) ,(cadr sets)) ,(caddr sets) (xSetP xSetS xSetS) xSetS (Lsyl anl ,(parts sets p)))))))
+		(define (state-is r-set sets p) `(Lsyl anr (xInjD ,r-set (xSetP (xSetP (xSetP ,(car sets) ,(cadr sets)) ,(caddr sets)) ,(cadddr sets)) xSetS (xSetP (xSetP (xSetP xSetS xSetS) xSetS) xSetS) ,p)))
+		(theorem F blp_boundC ((K C D class)) #"C = D -> ((pNat K /\ pNat C) /\ ~ paLT K C <-> (pNat K /\ pNat D) /\ ~ paLT K D)" (proof (by congr)))
+		(theorem F blp_insideIn ((K R C X P W class) (bound r c x p g set) (hR "xSet R") (hC "xSet C") (hX "xSet X") (hP "xSet P") (hW "xSet W"))
+			#"blp_inside K (pr R (pr (pr (pr C X) P) W)) -> (pNat K /\ pNat C) /\ ~ paLT K C"
+			(named (open 'Lid (list '(r c x p g) `(mpbird (Lsyl blp_boundC ,(count-is '(hC hX hP hW) (state-is 'hR '(hC hX hP hW) (on 'anr 'anl)))) ,(on 'anr 'anr))))))
+		(theorem F blp_lessLia ((K C D class)) #"((pNat K /\ pNat C) /\ D = pAdd u1 C) /\ ~ paLT K D -> ~ paLT K C" (proof (by lia :cert ((0 -1) (1 1)))))
+		(theorem F blp_boundLess ((K C D class)) #"((pNat K /\ pNat D) /\ ~ paLT K D) /\ (pNat C /\ (D = C \/ D = pAdd u1 C)) -> (pNat K /\ pNat C) /\ ~ paLT K C"
+			(named (cases '(Lsyl anr anr) (list
+				`(mpbid (Lsyl blp_boundC anr) ,(from 1 'anl))
+				`(iand (iand ,(from 1 'anl 'anl 'anl) ,(from 1 'anr 'anl)) (Lsyl blp_lessLia (iand (iand (iand ,(from 1 'anl 'anl 'anl) ,(from 1 'anr 'anl)) anr) ,(from 1 'anl 'anr))))))))
+		(theorem F blp_insideStep ((E K class) (f r s t y set) (bound c x p g d z q k set)) #"(blp_inside K (pr r t) /\ blp_step E f r s t) /\ y = pr (pr f r) s -> blp_inside K y"
+			(named (open `(Lsyl (!! blp_turnCounted i5 n5 a5 b5 c5 d5 v5 e5 x5 g5 h5 p5 q5 j5 k5 u5 w5 m5 z5) ,(on 'anl 'anr 'anl)) (list counted-names
+				`(Lsyl (blp_insidePut (xSetP xSetS xSetS) xSetS xSetS xSetS xSetS) (iand ,(tr (from 1 'anr) `(sylc xPairEq ,same ,(on 'anr 'anl 'anl 'anl)))
+					(Lsyl blp_boundLess (iand (Lsyl (!! blp_insideIn r6 c6 x6 p6 g6 xSetS xSetS xSetS xSetS xSetS) (mpbid (Lsyl blp_insideOf (sylc xPairEq ,same ,(on 'anr 'anl 'anl 'anr))) ,(from 1 'anl 'anl)))
+						(iand ,(on 'anr 'anl 'anr) ,(on 'anr 'anr))))))))))
+		(theorem F blp_noLess ((K class)) "pNat K -> ~ paLT K K" 'ordIrrefl)
+		(define all #"A. o1 (o1 es. i -> o1 ec. {v | blp_inside K v})")
+		(theorem F blp_insideRow ((E K class) (i y set) (bound o1 v l z j w d f r s t set) (hK "xSet K")) (str "blp_courseRow E K i y -> " all " -> y ec. {v | blp_inside K v}")
+			(named `(exp (Lsyl sx_elAt (Lsyl (ax_mp xSetS (!! sx_abI v w6 blp_insideOf)) ,(open 'anl
+				(list '(l z j w d) `(Lsyl (blp_insidePut ,(num 0) hK (xSetP hK xSetS) (xSetP ,(num 2) xSetS) (xSetP (xSetP xSetS xSetS) (xSetP xSetS xSetS)))
+					(iand ,(on 'anr 'anr) (iand (iand ,(on 'anr 'anl 'anl 'anl) ,(on 'anr 'anl 'anl 'anl)) (Lsyl blp_noLess ,(on 'anr 'anl 'anl 'anl))))))
+				(list '(f r s t) `(Lsyl blp_insideStep (iand (iand
+					(Lsyl (!! sx_abE v w6 blp_insideOf) (Lmpd ,(on 'anr 'anl 'anl) (Lsyl (!! sxuSub o1) ,(from 1 'anr)))) ,(on 'anr 'anl 'anr)) ,(on 'anr 'anr))))))))))
+		(theorem F blp_courseInside ((E K X class) (bound i y o1 v set) (hK "xSet K")) "sx_ind (blp_courseRule E K) X -> blp_inside K X"
+			(named '(Lsyl (!! sx_abE v w6 blp_insideOf) (!! sx_indInd2 i y o1 (Lcom12 (Lsyl (!! blp_insideRow o1 v l5 z5 j5 w5 d5 f5 r5 s5 t5 hK) (bi1i blp_courseAt)))))))
+		(theorem F pub blp_courseCount ((E K R C X P W class) (hK "xSet K") (hR "xSet R") (hC "xSet C") (hX "xSet X") (hP "xSet P") (hW "xSet W"))
+			#"blp_course E K R (pr (pr (pr C X) P) W) -> (pNat K /\ pNat C) /\ ~ paLT K C"
+			(named '(Lsyl (!! blp_insideIn r6 c6 x6 p6 g6 hR hC hX hP hW) (!! blp_courseInside i5 y5 o5 v5 hK))))
+	))
