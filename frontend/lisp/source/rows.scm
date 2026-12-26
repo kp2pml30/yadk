@@ -5,10 +5,12 @@
 		(core mm1)
 		(frontend sx text terms)
 		(only (frontend lisp source machine) flat)
+		(prefix (only (frontend lisp source bits) F) frontend/lisp/source/bits:)
 		(prefix (only (frontend lisp source one-octets) F) frontend/lisp/source/one-octets:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/source/rows"))
+		(import-unit F frontend/lisp/source/bits:F)
 		(import-unit F frontend/lisp/source/one-octets:F)
 
 		# -- An integer is A - B in 1 way, where A or B is 0
@@ -171,12 +173,18 @@
 		(theorem F rwUnaryC ((N X Y V class)) #"X = Y -> (lp_unary N X V <-> lp_unary N Y V)" (proof (by congr)))
 		(theorem F rwUnaryTwo ((n x y v w set)) #"(lp_unary n x v /\ lp_unary n y w) /\ x = y -> v = w"
 			`(Lsyl rwUnaryOnce (iand (Lsyl rwUnaryOf ,(fst 'anl)) (Lsyl rwUnaryOf (mpbird (Lsyl rwUnaryC anr) ,(snd 'anl))))))
-		(def F local rwTwo ((N X Y V class)) wff #"lp_binary N X Y V \/ lp_arith N X Y V")
+		(def F local rwTwo ((N X Y V class)) wff #"lp_binary N X Y V \/ lp_arith N X Y V \/ lp_bits N X Y V")
 		(theorem F rwBinaryFun ((n x y v w set)) #"lp_binary n x y v /\ lp_binary n x y w -> v = w" (proof (by decide lp_small rwByteTwo)))
 		(theorem F rwArithFun ((n x y v w set)) #"lp_arith n x y v /\ lp_arith n x y w -> v = w"
 			(proof (by decide rwAddTwo rwSubTwo rwMulTwo rwLessTwo rwDivideTwo)))
 		(theorem F rwNotBoth ((n x y v w set)) #"lp_binary n x y v /\ lp_arith n x y w -> mz = u1" (proof (by decide lp_diff lp_divides lp_says x_seq bytes_at)))
-		(theorem F rwTwoOnce ((n x y v w set)) #"rwTwo n x y v /\ rwTwo n x y w -> v = w" (proof (by decide rwBinaryFun rwArithFun rwNotBoth)))
+		(theorem F rwNotBits ((n x y v set)) #"lbiIsBits n /\ (lp_binary n x y v \/ lp_arith n x y v) -> mz = u1"
+			(proof (by decide lp_diff lp_divides lp_says x_seq bytes_at)))
+		(theorem F rwBitsOnly ((n x y a b v w set)) #"lp_bits n y b w /\ (lp_binary n x a v \/ lp_arith n x a v) -> mz = u1" '(Lsyl rwNotBits (anim1 lbiBitsIs)))
+		(theorem F rwBinaryBits ((n x y v w set)) #"lp_binary n x y v /\ lp_bits n x y w -> mz = u1" '(Lsyl rwBitsOnly (iand anr (Lsyl orl anl))))
+		(theorem F rwArithBits ((n x y v w set)) #"lp_arith n x y v /\ lp_bits n x y w -> mz = u1" '(Lsyl rwBitsOnly (iand anr (Lsyl orr anl))))
+		(theorem F rwTwoOnce ((n x y v w set)) #"rwTwo n x y v /\ rwTwo n x y w -> v = w"
+			(proof (by decide rwBinaryFun rwArithFun lp_bitsOnce rwNotBoth rwBinaryBits rwArithBits)))
 		(theorem F rwTwoC ((N X Y Z W V class)) #"X = Z /\ Y = W -> (rwTwo N X Y V <-> rwTwo N Z W V)" (proof (by congr)))
 		(theorem F rwTwoTwo ((n x y z u v w set)) #"(rwTwo n x y v /\ rwTwo n z u w) /\ (x = z /\ y = u) -> v = w"
 			`(Lsyl rwTwoOnce (iand ,(fst 'anl) (mpbird (Lsyl rwTwoC anr) ,(snd 'anl)))))

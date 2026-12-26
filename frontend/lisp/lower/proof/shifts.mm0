@@ -1,0 +1,12 @@
+import "low.mm0";
+--| The rows of the shifts, by the numbers that the runtime holds: `x` and `y` for `x - 2^29` and `y - 2^29`, `s` for `s - 2^30`,
+--| and the count `C`. To the left the number is `(x - 2^29) 2^C`
+theorem lz_shlRow (A B V C x y s: class): $ ((lp_diff A x u20000000 /\ lp_diff B y u20000000) /\ (pNat C /\ pAdd C u20000000 = y)) /\
+  (lp_diff V s u40000000 /\ pAdd s (pMul u20000000 (pow2 C)) = pAdd (pMul x (pow2 C)) u40000000) -> lp_bits lp_shl A B V $;
+--| To the right, by less than 30 with `Q` and `D`, which are `x` and `2^29` shifted, and by more with only the sign left
+theorem lz_shrRow (A B V C Q D R x y s: class): $ ((lp_diff A x u20000000 /\ lp_diff B y u20000000) /\ (pNat C /\ pAdd C u20000000 = y)) /\
+  ((((pNat Q /\ pNat D) /\ (pNat R /\ paLT R (pow2 C))) /\ (x = pAdd (pMul Q (pow2 C)) R /\ u20000000 = pMul D (pow2 C))) /\
+    (lp_diff V s u40000000 /\ pAdd s D = pAdd Q u40000000)) -> lp_bits lp_shr A B V $;
+theorem lz_shrFar (A B V C a t x y s: class): $ ((lp_diff A x u20000000 /\ lp_diff B y u20000000) /\ (pNat C /\ pAdd C u20000000 = y)) /\
+  ((~ paLT C (Tb0 (Tb1 (Tb1 (Tb1 u1)))) /\ ((pNat a /\ pNat t) /\ (paLT t u20000000 /\ x = pAdd (pMul u20000000 a) t))) /\
+    ((a = mz \/ a = u1) /\ (lp_diff V s u40000000 /\ pAdd s u1 = pAdd a u40000000))) -> lp_bits lp_shr A B V $;

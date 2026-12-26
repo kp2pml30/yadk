@@ -1,1 +1,2 @@
 import "solids.mm0";
+import "../source/bits.mm0";

@@ -59,6 +59,7 @@
 	(when (= i 11)
 		(if (= v w) (jump same-digits (a b (count-of v) k rt)) (jump answer ((const 1 0) k rt))))
 	(when (= i 12) (jump less-big (a b v w k rt)))
+	(when (< 25 i) (jump big-bits (i a b v w k rt)))
 	(when (< v heap) (ref_new 0 (room 1) (first-digit (i v b w k rt)) (no-memory ())))
 	(when (< w heap) (ref_new 0 (room 1) (second-digit (i a v w k rt)) (no-memory ())))
 	(jump strings (i a (count-of v) (sign-bit v) b (count-of w) (sign-bit w) k rt)))
@@ -97,6 +98,7 @@
 
 # A is N digits, or -1 minus them where P is 1, and B so M digits with Q
 (block strings (i (a any) n p (b any) m q (k any) (rt any))
+	(when (< 27 i) (jump bits-of (i a n p b m q k rt)))
 	(when (= i 6) (jump sum (a n p b m q 0 k rt)))
 	(when (= i 7) (jump sum (a n p b m (int_xor q 1) 1 k rt)))
 	(jump magnitude (i a n p b m q 0 k rt)))

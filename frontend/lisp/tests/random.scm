@@ -18,6 +18,8 @@
 				(cons 'fun '("(#lambda (i) i)" "(#lambda (j) (+ j (#quote 1)))" "bytevector-length"))
 				(cons 'bytes (quoted "#u8()" "#u8(1 255)"))
 				(cons 'typed (quoted "\"s\"" "\"\""))
+				# always a constant, as no value has room for a shift by a large one
+				(cons 'count (quoted "0" "1" "2" "5" "29" "30" "31" "32" "64" "70" "-1"))
 				(cons 'name (quoted "a" "pure" "op")) (cons 'octet (quoted "0" "1" "255")) (cons 'octets (quoted "()" "(0 255)" "(1 2 3)"))
 				(cons 'any (cons "car" (quoted "a" "write" "(1 a (2))")))))
 		# (NAME RESULT ARGUMENT ...)
@@ -27,7 +29,8 @@
 				("<" bool int int) ("integer?" bool any) ("symbol?" bool any) ("boolean?" bool any) ("procedure?" bool any) ("bytevector?" bool any)
 				("list->bytevector" bytes octets) ("cons" octets octet octets) ("bytevector-length" int bytes) ("bytevector-u8-ref" int bytes octet)
 				("typed?" bool any) ("typed" typed name any)
-				("type-name" any typed) ("inner" any typed)))
+				("type-name" any typed) ("inner" any typed)
+				("<<" int int count) (">>" int int count) ("band" int int int) ("bior" int int int) ("bxor" int int int)))
 		# the text of a seed: SHOW are the definitions with `show`, INTEGERS the constants to take
 		(define (random-texts show integers)
 			(define constants (cons (cons 'int (apply quoted integers)) leaves))
@@ -41,6 +44,7 @@
 				(define (bound xs env) (append xs (filter (λ (x) (not (member x xs))) env)))
 				(define vars (filter (λ (x) (eq? (type-of x) want)) env))
 				(cond
+					((eq? want 'count) (let ((l (cdr (assq want constants)))) (list-ref l (r 2 (length l)))))
 					# now and then another type than asked for
 					((and (not (eq? want 'any)) (= (r 0 60) 0)) (random (mix s 99) d env 'any))
 					((and (eq? want 'any) (< (r 1 4) 3)) (random (mix s 98) d env (list-ref '(int bool list fun bytes typed) (r 2 6))))

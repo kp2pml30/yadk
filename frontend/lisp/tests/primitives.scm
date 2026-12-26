@@ -12,6 +12,15 @@
 	(define (part ok get) (one (λ (x) (if (ok x) (gives (get x)) 'error))))
 	(define (test ok) (one (λ (x) (gives (ok x)))))
 	(define (arith f) (two (λ (x y) (if (and (integer? x) (integer? y)) (f x y) 'error))))
+	# F of each pair of bits of 2 integers
+	(define (bitwise f)
+		(arith (λ (x y) (let loop ((x x) (y y) (bits '()))
+				(let ((b (f (modulo x 2) (modulo y 2))))
+					(if (and (<= -1 x 0) (<= -1 y 0)) (gives (fold (λ (sum b) (+ (* 2 sum) b)) (- 0 b) bits))
+						(loop (floor-half x) (floor-half y) (cons b bits))))))))
+	(define (floor-half x) (quotient (- x (modulo x 2)) 2))
+	(define (shifted-down x n) (if (or (= n 0) (= x 0) (= x -1)) x (shifted-down (floor-half x) (- n 1))))
+	(define (shift f) (arith (λ (x n) (if (< n 0) 'error (f x n)))))
 	(define (divided f) (arith (λ (x y) (if (= y 0) 'error (gives (f x y))))))
 	(case p
 		((cons) (two (λ (x y) (gives (cons x y)))))
@@ -28,6 +37,11 @@
 		((=) (arith (λ (x y) (gives (= x y)))))
 		# `<` of ya-lisp holds of a negative integer below -2^24 and itself
 		((<) (arith (λ (x y) (gives (and (not (= x y)) (< x y))))))
+		((<<) (shift (λ (x n) (cond ((= x 0) (gives 0)) ((< n 1000) (gives (* x (expt 2 n)))) (else 'gives-up)))))
+		((>>) (shift (λ (x n) (gives (shifted-down x n)))))
+		((band) (bitwise *))
+		((bior) (bitwise max))
+		((bxor) (bitwise (λ (a b) (if (= a b) 0 1))))
 		((integer?) (test integer?))
 		((symbol?) (test symbol?))
 		((boolean?) (test boolean?))
@@ -63,6 +77,7 @@
 		(define (check e want)
 			(cond
 				((eq? want 'error) (must e want fails))
+				((eq? want 'gives-up) (must e want (λ (got) (and (= (car got) 2) (null? (caddr got))))))
 				((eq? (car want) 'says) (must e want (says (cdr want))))
 				(else (for-each (λ (p) (must (say (list 'of-list (list 'cons (list 'if p 84 70) ''()))) want (says '(84)))) (probes e (cdr want))))))
 		(define (call p as) (check (cons p (map built as)) (model p as)))
@@ -70,7 +85,15 @@
 		(for-each (λ (p) (call p '()) (call p '((1) 2)) (call p '(1 2 3)) (for-each (λ (x) (call p (list x))) values-of-each-kind)) names)
 		(for-each
 			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y))) few)) few))
-			'(cons eq? + - * quotient remainder = < at type))
+			'(cons eq? + - * quotient remainder = < at type << >> band bior bxor))
+		(for-each
+			(λ (p) (for-each (λ (x) (for-each (λ (n) (call p (list x n))) '(1 2 3 13 28 29 30 31 32 33 63 64 65 536870911 -536870912)))
+				'(0 1 2 3 5 255 -1 -2 -3 -6 65535 -65536 536870910 536870911 268435456 268435455 -268435456 -268435457 -536870911 -536870912)))
+			'(<< >>))
+		(for-each
+			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y))) '(1 -2 5 -6 255 -256 357913941 -357913942 536870910 -536870911 -536870912)))
+				'(0 1 3 -1 -3 178956970 -178956971 536870911 -536870911 -536870912)))
+			'(band bior bxor))
 		(for-each
 			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y))) '(2 -2 1 -1 3 -7 255 -256 16384 -32768 23170 23171 536870911 -536870911 -536870912)))
 				'(0 1 2 3 255 256 12345 32767 32768 23170 23171 -23171 536870910 536870911 -1 -2 -16384 -16385 -536870911 -536870912)))
@@ -78,7 +101,10 @@
 		# integers of 2 to 5 digits, where an estimate of the quotient is too small, and a carry or a borrow goes through all digits
 		(for-each
 			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y)) (call p (list (- 0 x) y)) (call p (list x (- -1 y)))) large)) large))
-			'(+ - * quotient remainder = <))
+			'(+ - * quotient remainder = < band bior bxor))
+		(for-each
+			(λ (p) (for-each (λ (x) (for-each (λ (n) (call p (list x n)) (call p (list (- -1 x) n))) '(0 1 31 32 33 64 95 96 160 161 4294967296))) large))
+			'(<< >>))
 		# lengths around the 8 octets of a word
 		(for-each
 			(λ (n) (let ((l (map (λ (i) (modulo (+ 250 i) 256)) (iota 0 1 n)))) (call 'of-list (list l)) (call 'error (list (typed 'utf8 (octets l))))))
@@ -103,8 +129,8 @@
 		(each-room (built-error '(65 66)))
 		(let ((a (- -1 (expt 2 95))) (b (- 5 (expt 2 64))))
 			(for-each
-				(λ (e) (each-room (say (list 'of-list (list 'cons (list 'if (list '= e (list 'quote (cdr (model (car e) (list a b))))) 84 70) ''())))))
-				(map (λ (p) (list p (list 'quote a) (list 'quote b))) '(+ - * quotient remainder))))
+				(λ (e) (each-room (say (list 'of-list (list 'cons (list 'if (list '= (cons (car e) (map built (cdr e))) (built (cdr (model (car e) (cdr e))))) 84 70) ''())))))
+				(append (map (λ (p) (list p a b)) '(+ - * quotient remainder band bior bxor)) (map (λ (p) (list p a 33)) '(<< >>)))))
 		(write-file (sys-fs sys) (str (cadr (command-line sys)) "/text.elf") (elf (lowered run (built-error (string->bytes "λ on Linux")))))
 		(debug-print "primitives: " (length numbers) " on " (length values-of-each-kind) " values: OK")
 		0))

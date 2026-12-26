@@ -40,6 +40,8 @@
 				("(#t #t #f #f)" (list (eq? 16777215 16777215) (eqv? -536870911 (+ 1 -536870912)) (eqv? 1 2) (eqv? '(1) '(2))))
 				("(#t #f #f)" (map pair? '((1) () 1))) ("(#t #f #f)" (map integer? '(1 a ()))) ("(#t #t #f)" (map boolean? '(#t #f 0))) ("(#t #f #f)" (map symbol? '(a () 0)))
 				("(#t #t #f)" (list (procedure? car) (procedure? (lambda () 0)) (procedure? 'car))) ("p" (lambda (x) x))
+				("(12 -12 0 5)" (list (<< 3 2) (<< -3 2) (<< 0 9) (<< 5 0))) ("1180591620717411303424" (<< 1 70)) ("(3 0 5)" (list (>> 7 1) (>> 7 3) (>> 5 0)))
+				("3" (>> 3541774862152233910272 70)) ("(2 7 5)" (list (band 6 3) (bior 6 3) (bxor 6 3))) ("1180591620717411303425" (bxor 1180591620717411303424 1))
 				# octets and typed values
 				("o(1 0 255)" #u8(1 0 255)) ("o()" (list->bytevector '())) ("(3 5 9)" (let ((b (list->bytevector '(5 7 9)))) (list (bytevector-length b) (bytevector-u8-ref b 0) (bytevector-u8-ref b 2))))
 				("(#t #f #f #f #f #f)" (map bytevector? (list #u8() '() '(1) 1 car (typed 'a #u8())))) ("(#f #f #f #f #f)" (map (lambda (ok?) (ok? #u8(1))) (list pair? integer? symbol? procedure? typed?)))
@@ -65,6 +67,7 @@
 				(#f (let ((f (lambda (a b . r) r))) (f 1))) (#f (car '(1) 2)) (#f (car)) (#f (cons 1)) (#f (cons 1 2 3)) (#f (null?))
 				# types
 				(#f (+ 1 'a)) (#f (+ '() 1)) (#f (- 'a 'a)) (#f (* car 2)) (#f (quotient 1 0)) (#f (remainder 1 0)) (#f (quotient 0 0)) (#f (quotient 'a 1)) (#f (= 'a 'a)) (#f (+ #u8(1) 1))
+				(#f (<< 1 -1)) (#f (>> 1 -1)) (#f (<< 1 'a)) (#f (>> 'a 1)) (#f (band 'a 1)) (#f (bior 1 '())) (#f (bxor #u8(1) 1))
 				(#f (list->bytevector '(256))) (#f (list->bytevector '(-1))) (#f (list->bytevector '(a))) (#f (list->bytevector '(1 . 2)))
 				(#f (bytevector-u8-ref '(1) 0)) (#f (typed 5 1)) (#f (type-name 'a)) (#f (inner '(a . 1))) (#f (inner #u8(1)))
 				# numbers of values
@@ -97,6 +100,9 @@
 				("" error "#f" quiet (< 1 'a)) ("" error "#f" quiet (= 1 '())) ("" error "1" quiet ((lambda (x) 1) (+ 0 '(1)))) ("" error "0" quiet (* 0 '(1)))
 				# more than 2 arguments
 				("" error "6" quiet (+ 1 2 3)) ("" error "#t" quiet (< 1 2 3))
+				# bits of negative integers, and a negative count
+				("(-4 -1)" quiet "(-3 0)" quiet (list (>> -7 1) (>> -1 1))) ("4" quiet "" error (band -3 6)) ("-1" quiet "" error (bior -3 6)) ("-5" quiet "" error (bxor -3 6))
+				("" error "0" quiet (<< 0 -1))
 				# octets that are not there
 				("" error "#f" quiet (bytevector-u8-ref #u8(1) 1)) ("" error "#f" quiet (bytevector-u8-ref #u8(1) -1)) ("" error "#f" quiet (bytevector-length '(1)))
 				# what `eq?` does not compare: there integers of more than 24 bits, here what is no small integer

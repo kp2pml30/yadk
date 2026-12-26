@@ -95,9 +95,19 @@ Besides those of the specification:
 - A value is not seen by its own procedures: in `(define f (let ((k 1)) (lambda (n) (f n))))` the inner `f` is used before its
   definition. `(define f (let ((k 1)) (letrec ((f (lambda (n) (f n)))) f)))` works
 
+## Differences to the Lisp in C
+
+A script of `ya-elab` runs on both; `bootstrap/lisp` differs in these:
+
+- `>>` of a negative integer rounds towards 0 there: `(>> -7 1)` is -3, here -4
+- `>>` of a small integer by a count of more than 1 word is wrong there; here it is 0 or -1
+- `band`, `bior` and `bxor` of a negative integer are errors there
+- `(<< 0 n)` with a negative `n` is 0 there, and an error here as every negative count is
+- `expt` with a negative exponent gives a rational there
+
 ## Missing
 
 - `define-library` and `import`
 - The expander can't compile itself yet: besides those 2 it needs `string->symbol` and `symbol->string`
-- Proofs for the compiled integers that aren't small (`lower/bigint.myair`), and for such constants in `lower/lower.scm`
+- Proofs for the compiled integers that aren't small (`lower/bigint.myair`, `lower/bits.myair`), and for such constants in `lower/lower.scm`
 - The reader of `push/` refuses names with dots or octets outside of ASCII, which the expander lets through

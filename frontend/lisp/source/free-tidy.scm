@@ -309,7 +309,9 @@
 		(define F
 			(add-tidy F 'lfyBinary '((n x y v set)) (str "(" (tidy 0 'x) " /\\ " (tidy 0 'y) ") /\\ lp_binary n x y v -> " (tidy 0 'v)) 'lp_small 'x_seq 'bytes_at))
 		(define F (add-tidy F 'lfyArith '((n x y v set)) (str "lp_arith n x y v -> " (tidy 0 'v)) '(through lfyDiff)))
-		(define F (add-tidy F 'lfyPure '((n a v set)) (str (tidy 7 'a) " /\\ rwPure n a v -> " (tidy 0 'v)) '(through lfyUnary lfyBinary lfyArith)))
+		(define F (add-tidy F 'lfyInt '((v set)) (str "lp_isInt v -> " (tidy 0 'v)) '(through lfyDiff)))
+		(theorem F lfyBits ((n x y v set)) (str "lp_bits n x y v -> " (tidy 0 'v)) '(Lsyl lfyInt (Lsyl anr lp_bitsInts)))
+		(define F (add-tidy F 'lfyPure '((n a v set)) (str (tidy 7 'a) " /\\ rwPure n a v -> " (tidy 0 'v)) '(through lfyUnary lfyBinary lfyArith lfyBits)))
 		(define F (add-tidy F 'lfyOperation '((n a e v set)) (str "lp_operation n a e v -> v = mz \\/ " (tidy 7 'v)) 'bytes_seq 'io_starts 'finiteNat))
 
 		# -- The steps. What a look puts in the place of a suspension

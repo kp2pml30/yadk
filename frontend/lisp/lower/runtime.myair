@@ -1,4 +1,4 @@
-# What every compiled program of the Lisp has: calls, returns, the primitives, the start and the ends. With bigint.myair and
+# What every compiled program of the Lisp has: calls, returns, the primitives, the start and the ends. With bigint.myair, bits.myair and
 # program.myair behind it, it becomes runtime.yair, written by ../tests/blocks.scm. The pass (lower.scm) puts that before its blocks,
 # in place of the last one, `program`, and jumps to the first ones by their numbers
 #
@@ -159,7 +159,11 @@
 								((let at (const 64 20)) (let is-at (int_eq i at))
 									(branch is-at ((let h (int_lshr 31 v)) (let h4 (int_shl 4 h)) (let l (int_trunc 4 v)) (let l4 (int_zext 64 l)) (let g (int_add h4 l4)) (jump octet-at (a g v w k rt)))
 										((let type (const 64 22)) (let is-type (int_eq i type))
-											(branch is-type ((jump typed (a b v k rt))) ((jump wrong-count (rt)))))))))))))))
+											(branch is-type ((jump typed (a b v k rt)))
+											((let bits (const 64 26)) (let under (int_ltu i bits))
+												(branch under ((jump wrong-count (rt)))
+													((let end (const 64 31)) (let is-bits (int_ltu i end))
+														(branch is-bits ((jump arithmetic (i a b v w k rt))) ((jump wrong-count (rt)))))))))))))))))))
 (block typed ((a any) (b any) (v (bv 64)) (k any) (rt any))
 	(let heap (const 64 #x80000000)) (let small (int_ltu v heap)) (let low (int_trunc 3 v)) (let one (const 3 1)) (let is (int_eq low one))
 	(branch small
@@ -211,8 +215,11 @@
 										# x y + 2^58 + 2^30 - 2^29 (x + y)
 										((let p (int_mul x y)) (let c (const 64 #x400000040000000)) (let z (int_add p c))
 											(let u (int_add x y)) (let v (int_shl 29 u)) (let s (int_sub z v)) (jump result (s k rt)))
-										((let half (const 64 #x20000000)) (let by-zero (int_eq y half))
-											(branch by-zero ((jump wrong-argument (rt))) ((jump divide (i x y k rt)))))))))))))))
+										((let bits (const 64 26)) (let is-divide (int_ltu i bits))
+											(branch is-divide
+												((let half (const 64 #x20000000)) (let by-zero (int_eq y half))
+													(branch by-zero ((jump wrong-argument (rt))) ((jump divide (i x y k rt)))))
+												((jump bit-ops (i x y k rt)))))))))))))))
 # the integer s - 2^30
 (block result ((s (bv 64)) (k any) (rt any))
 	(let half (const 64 #x20000000)) (let under (int_ltu s half))
