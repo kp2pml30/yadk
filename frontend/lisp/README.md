@@ -109,5 +109,5 @@ A script of `ya-elab` runs on both; `bootstrap/lisp` differs in these:
 
 - `define-library` and `import`
 - The expander can't compile itself yet: besides those 2 it needs `string->symbol` and `symbol->string`
-- Proofs for the compiled integers that aren't small (`lower/bigint.myair`), and for such constants in `lower/lower.scm`
+- Proofs for the compiled integers that aren't small (`lower/bigint.myair`, `lower/bits.myair`), and for such constants in `lower/lower.scm`
 - The reader of `push/` refuses names with dots or octets outside of ASCII, which the expander lets through
