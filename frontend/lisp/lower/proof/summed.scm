@@ -100,7 +100,7 @@
 					(ones (λ (d) (at d 2))) (nat-q (λ (d) `(Lsyl lzOnesNat ,(ones d)))) (low-q (λ (d) `(Lsyl lzDigitWide (Lsyl lzOnesWord ,(ones d)))))
 					(minus (λ (d) (at d 3))) (nat-v (part-of minus 'anl 'anl 'anl))
 					(numbers (λ (d) (list (object 'hX) (object 'hA) (word-at nat-n d) (object 'hB) (word-at nat-w d))))
-					(rest (λ (d) `(Lsyl (!! lzRestAll t d i c k t1 d1 i1 c1 hA hO hZ hX) (iand
+					(rest (λ (d) `(Lsyl (!! ldrRestAll t d i c k t1 d1 i1 c1 hA hO hZ hX) (iand
 						(iand (iand (iand ,(runtime d) ,(fst (octets d))) (iand ,(digits d) (iand ,(fst (sizes d)) (iand ,(ones d) ,(bit-f d))))) ,(ends d)) ,(snd (sizes d)))))))
 				`(!! iald g (skr_sets ,(uses '(u) `(Lsyl (!! lzOnesSome u) ,(bit-r 1)) (uses '(v) `(Lsyl (!! lzSignMask v i w) ,(ones 2))
 					((const 64 0) k86 3 (env0 (λ (d) (append (numbers d) (list (word-at nat-j d) (word-at nat-r d) (word-at nat-f d) (object 'hO) (object 'hZ))))) (λ (env)
