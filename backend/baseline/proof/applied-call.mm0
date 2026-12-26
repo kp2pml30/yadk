@@ -1,0 +1,25 @@
+import "framed.mm0";
+import "endings.mm0";
+--| `row-apply`: what it pushes calls the closure `Bn` with the names of the list `Ln` and the continuation `Cn`; behind it are only the blocks `Uc`
+theorem blz_applyDoes (U I T A O W Y C L Rr En H D Dn Nn Mn Bn Cn Ln Sn Xa Xt Yn Is Uc Re: class)
+  (hH: $ xSet H $) (hD: $ xSet D $) (hDn: $ xSet Dn $) (hNn: $ xSet Nn $) (hMn: $ xSet Mn $) (hBn: $ xSet Bn $) (hCn: $ xSet Cn $) (hLn: $ xSet Ln $) (hSn: $ xSet Sn $)
+  (hXa: $ xSet Xa $) (hXt: $ xSet Xt $) (hYn: $ xSet Yn $) (hIs: $ xSet Is $) (hUc: $ xSet Uc $) (hRe: $ xSet Re $):
+  $ ((((sx_isNat Nn /\ sx_isNat Mn) /\ (sx_isNat Bn /\ (sx_isNat Cn /\ sx_isList sxt_Nat Ln))) /\
+      (blz_isName (lz_free (natv Nn)) /\ (blz_isName (ms (lz_free (natv Nn))) /\
+        (blz_isName (lz_free (natv Bn)) /\ (blz_isName (lz_free (natv Cn)) /\
+          (blz_fillTurns Rr /\ (blz_slots (natv (list_len Ln)) Yn Ln /\ paLT (natv (list_len Ln)) u8000000))))))) /\
+      (blz_names (ms (natv Nn)) Xa (s_lz_seq (nat_inc Nn) (sx_B0 (sx_B1 sx_Z))) /\ (blz_kinds (sx_Cons sx_oAny (sx_Cons sx_oAny Sn)) (ms (ms (natv Nn))) Xt /\
+        pr (pr H (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt)) Dn e. En)) /\
+      sx_isList sxt_OTy Sn) /\ blz_shows Rr En (blz_is u1 H Is Uc Re) ->
+    blz_does Rr En U I T A O W Y C L H D (natv Nn) (yod_ty Sn)
+      (pr (blt_with (blt_put blc_any_const u40 (lz_free (natv Nn)) mz mz mz (ms (ms (natv (list_len Ln))))) mz mz)
+      (pr (blt_with (blt_put blc_any_const u40 (ms (lz_free (natv Nn))) mz mz mz u8) mz mz)
+      (pr (blt_with (blt_put blc_op_new mz (lz_free (natv Nn)) (ms (lz_free (natv Nn))) (natv Mn) u1 (ms (natv Nn))) (ms (natv Nn)) Xa)
+      (pr (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) (ms (ms (natv Nn))) Xt)
+      (pr (blt_with (blt_put blc_any_const u40 (lz_free (natv Nn)) mz mz mz mz) mz mz)
+      (pr (blt_with (blt_put blc_any_const u40 (ms (lz_free (natv Nn))) mz mz mz (lz_isArgs (natv (list_len Ln)))) mz mz)
+      (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (lz_free (natv Nn)) (ms (lz_free (natv Nn))) mz) mz mz)
+      (pr (blt_with (blt_put blc_op_fill mz mz mz mz (lz_free (natv Nn)) u1) (natv (list_len Ln)) Yn)
+      (pr (blt_with (blt_put blc_any_jump mz mz (Tb0 (Tb1 u1)) mz mz mz) u4
+        (blr_lispTyped (blr_lispTyped (blr_lispTyped (blr_lispTyped mz mz (lz_free (natv Bn))) u1 u1) u2 (lz_free (natv Cn))) (Tb1 u1) u2)) Is)))))))))
+      (ll_apply (natv Bn) (sxd_from1 (sxd_nats Ln)) (natv Cn)) Re $;
