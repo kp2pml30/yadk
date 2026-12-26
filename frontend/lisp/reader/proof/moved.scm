@@ -114,7 +114,7 @@
 
 		# -- Constants
 		(def F local lrcOctets ((O P M R S class)) wff #"bytes_slice O (pAdd P u40) M = S /\ bytes_slice O (pAdd (pAdd P u40) M) R = seq_rep mz R")
-		(theorem F lrcOctetsC ((O P Q M R S class)) #"P = Q -> (lrcOctets O P M R S <-> lrcOctets O Q M R S)" (proof (by congr)))
+		(theorem F lrcOctetsFromC ((O P Q M R S class)) #"P = Q -> (lrcOctets O P M R S <-> lrcOctets O Q M R S)" (proof (by congr)))
 		(theorem F lrcAddNat ((P I A class)) #"(pNat P /\ pNat I) /\ A = pAdd P I -> pNat A" (proof (by lia)))
 		(theorem F lrcAssocAt ((A J K class)) #"pNat A /\ (pNat J /\ pNat K) -> pAdd (pAdd A J) K = pAdd A (pAdd J K)" (proof (by lia)))
 		(define sizes #"((pNat I /\ pNat E) /\ ((pNat M /\ pNat R) /\ (pNat N /\ pAdd M R = pMul u8 N))) /\ ~ paLT E (pAdd (pAdd I u40) (pMul u8 N))")
@@ -175,7 +175,7 @@
 				(let* ((case (snd (up 2))) (j-is (fst (snd (snd (fst (snd (up 1))))))) (here (fst (up 2))))
 					`(Lsyl lrcOctetsPut (iand ,(fst case) (iand (iand ,refl ,rec)
 						(Lsyl lrcOctetsMoved (iand (iand ,here (iand (Lsyl lrcOctetsNats ,case) (mpbid (Lsyl lrcEndC ,j-is) anr)))
-							(mpbird (Lsyl lrcOctetsC (Lsyl lrcAtBack ,(fst (fst (snd case))))) ,(snd (snd case))))))))))))
+							(mpbird (Lsyl lrcOctetsFromC (Lsyl lrcAtBack ,(fst (fst (snd case))))) ,(snd (snd case))))))))))))
 		(theorem F pub lrc_slot ((O Q P D E Y L N X V class) (i p q t set)) (in-o "blv_slot O Y L (blv_at p t) N X V")
 			(open 'anr
 				(list '(k) '(Lsyl (!! lrcSmallGoes k j1 a1 b1 s1) (anim1 anl)))
