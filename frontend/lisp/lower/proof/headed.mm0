@@ -1,0 +1,19 @@
+import "digitnew.mm0";
+--| `C` is the digit under place `N`, and 0 under place 0
+def lz_under (D N C: class) (.k: set): wff = $ N = mz /\ C = mz \/ E. k (N = ms k /\ lz_digitAt D k C) $;
+theorem lz_underDigit (D N C: class): $ lz_under D N C -> pNat C /\ paLT C lz_base $;
+theorem lz_underSome (D M R N: class) {c: set}: $ lz_digits D M R /\ (pNat N /\ ~ paLT M N) -> E. c lz_under D N c $;
+--| An object that is made has the head 0, so 1 read gives both cases
+theorem lz_opUnder (P H M G A B X N C: class) (d: set) (hA: $ xSet A $) (hB: $ xSet B $):
+  $ ((xSet H /\ xSet M) /\ lz_storeOnce H) /\ ((skv_is G A (pr yo_any X) /\ skv_is G B (pr (yb_bv u40) (pMul u8 N))) /\
+      (lz_hasOctets H X d /\ (mem_raw_loadRel d mz u8 mz /\ lz_under d N C))) ->
+  skv_op P (yo_readOctets u8 A B) H M G (pr (yb_bv u40) C) H M $;
+--| `lz_newDigits` with the head, and the store of digit `I`, which leaves it
+def lz_newHeaded (H G N X: class) (.d: set): wff = $ E. d ((lz_madeAt H G N d X /\ lz_digits d N mz) /\ mem_raw_loadRel d mz u8 mz) $;
+theorem lz_newHeadedMade (H G N W: class) (o: set): $ ((lz_storeOnce H /\ lz_storeOk H) /\ yo_makes H mz W o G) /\ (pNat N /\ W = lz_room N) ->
+  lz_newHeaded H G N (yo_ofObj o) $;
+theorem lz_headedDigit (P H J M G A B C N I X W: class) (d o: set) {e i: set} (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $):
+  $ ((lz_counting H J N d o /\ (xSet J /\ xSet M)) /\ (((pNat I /\ paLT I N) /\ (pNat X /\ paLT X lz_base)) /\ mem_raw_loadRel d mz u8 W)) /\
+    ((skv_is G A (pr yo_any (yo_ofObj o)) /\ skv_is G B (pr (yb_bv u40) (lz_digitPlace I))) /\ skv_is G C (pr (yb_bv u40) X)) ->
+  E. e E. i (skv_op P (yo_writeOctets u8 A B C) J M G mz i M /\
+    (lz_counting H i N e o /\ ((lz_digitAt e I X /\ lz_digitsBut d e I) /\ mem_raw_loadRel e mz u8 W))) $;
