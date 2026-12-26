@@ -1,4 +1,5 @@
 import "../../../model/yair/bottom/low.mm0";
+import "../../amd64-bootstrap/proof/sim/narrow.mm0";
 import "../../amd64-bootstrap/proof/sx/split.mm0";
 import "export/image.mm0";
 import "ahead.mm0";
@@ -18,8 +19,8 @@ def abl_names (Ls S R K G: class) {.y .t .v .n: set}: wff = $ A. y A. t A. v (yb
 --| a spill stores them
 def abl_words (E R: class) {.y .z: set}: wff =
   $ A. y A. z (sx_isNat y /\ bl_place E y = sx_pReg z -> (abl_home z /\ paLT (natv y) u1000) /\ x_word (x_reg R (natv z))) $;
---| Every value in `G` is a pair of a type and a content
-def abl_typed (G: class) {.y .b .t .v: set}: wff = $ A. y A. b (pr y b e. G -> E. t E. v b = pr t v) $;
+--| Every value in `G` is a pair of a type and a content, which is below `2^32` if it is a word of 32 bits
+def abl_typed (G: class) {.y .b .t .v: set}: wff = $ A. y A. b (pr y b e. G -> (E. t E. v b = pr t v) /\ abp_narrow b) $;
 --| A name of `G` with a width above 0 in `E` is of that many bits, and `G` has typed values only
 def abl_widths (E G: class) {.y .t .v .n: set}: wff = $ A. y A. t A. v A. n (yb_at G y t v /\ (sx_isNat n /\ natv n = y) ->
   paLT mz (natv (ab_width E n)) -> t = yb_bv (natv (ab_width E n))) /\ abl_typed G $;
@@ -36,7 +37,7 @@ def abl_arms (Z W: class): wff =
   $ sx_head W = sym_fork -> sx_head Z = sym_fork /\ (sx_arg2 Z = sx_arg2 W /\ sx_arg3 Z = sx_arg3 W) $;
 --| In the file `V`, at `I + K`, are the instructions `Js` and after them the code of the body `J` from the registers `S` on
 def abl_code (V Ls Js J S I K: class) {.e .q .z: set}: wff = $ sx_isList abs_ins Js /\ E. e E. q E. z (
-  ((sx_isNat q /\ sx_isSizes z) /\ (natv q = pAdd u400000 e /\ paLT (natv q) u10000000)) /\
+  ((sx_isNat q /\ sx_isSizes z) /\ (natv q = pAdd u400000 e /\ paLT (natv q) elf_codeEnd)) /\
   (abl_arms z (bl_sizes J S) /\ abl_text V e (ab_puts Js Ls (bl_code J S z Ls q)) I K)) $;
 --| The body `J` fits the program `B` where the names have the widths `E`
 def abl_fits (B J S E: class): wff = $ (sx_isBTerm J /\ sx_isList sxt_Bind E) /\ (ab_fits J (list_len B) E = sx_True /\ abl_regsOk S) $;
@@ -46,7 +47,7 @@ def abl_placed (Ls R K G: class) {.s: set}: wff =
 --| The 3 instructions at which the process and the bottom are compared, with all that is known there. The jump of a block's
 --| end: the arguments are placed, and it goes to the word of the block that the bottom goes to
 def abl_atJump (N V L Ls G J P R K: class) {.a .b .c .s .w: set}: wff = $ E. a E. w (
-  (abl_jumps N V P R K w /\ abl_placed Ls R K (yb_args G a)) /\
+  (abl_jumps N V P R K w /\ (abl_placed Ls R K (yb_args G a) /\ abl_typed (yb_args G a))) /\
   (E. b (J = yb_jump b a /\ pr b w e. L) \/ E. c E. s (J = yb_jumpInd c a /\ yb_at G c (yb_code s) w))) $;
 --| SYSCALL for the exit
 def abl_atExit (G J R: class) {.c .w: set}: wff =
@@ -86,5 +87,5 @@ def abl_bodyOk (N V B L Ls J: class) {.m .g .b .q .i .r .k: set}: wff = $ A. m A
 --| block is the code of its body from its parameters on, which fits
 def abl_placedOk (V B L Ls: class) {.i .h .n .w .j .b: set}: wff = $ A. i A. h (pr i h e. sxd_elems B -> E. n E. w E. j (
   ((sx_isNat n /\ natv n = i) /\ (A. b (pr i b e. L <-> b = w) /\ (abl_fourI Ls (sx_iLab n) w /\ natv (bl_address (ab_quad_at Ls n)) = w))) /\
-  (((pNat j /\ w = x_addr j) /\ paLT w u10000000) /\
+  (((pNat j /\ w = x_addr j) /\ paLT w elf_codeEnd) /\
     (abl_code V Ls sx_Nil (sx_arg2 h) (bl_enter (sx_arg1 h)) j mz /\ abl_fits B (sx_arg2 h) (bl_enter (sx_arg1 h)) (ab_params (sx_arg1 h) (sx_B1 sx_Z)))))) $;

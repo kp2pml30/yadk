@@ -22,5 +22,5 @@ theorem bwd_atBodyI (P F A M G J B L R D: class): $ (A = bwd_run F B (bwd_code (
 theorem bwd_letNext (P F X O J G M B L R D V T S: class): $
   (((sx_isNat X /\ paLT (natv X) u1000) /\ sx_isBOp O) /\ (sx_isBTerm J /\ bw_fits J (list_len P) (sx_Cons (sx_bind X (ab_ty O D)) D) = sx_True)) /\
   (((sx_isList sxt_Bind D /\ bwd_widths D G) /\ (bwd_mem B M /\ bwd_locals L G)) /\ (bwd_labels R /\ ws_isSet R)) /\
-  ((V = pr T S /\ (ws_isSet T /\ yb_bits u40 S)) /\ (paLT mz (natv (ab_ty O D)) -> T = yb_bv (natv (ab_ty O D)))) ->
+  (((V = pr T S /\ (ws_isSet T /\ yb_bits u40 S)) /\ abp_narrow V) /\ (paLT mz (natv (ab_ty O D)) -> T = yb_bv (natv (ab_ty O D)))) ->
   bwd_atBody P F (bwd_run F B (bwd_code (bw_body J)) mz (w32_put L (natv X) (w32_val u40 S)) R) M (yb_set G (natv X) V) J $;

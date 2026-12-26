@@ -33,10 +33,10 @@
 		(theorem F pub abp_regKeep2 ((S R J L I class) (bound j set) (hi #"xSet I"))
 			#"A. j (~ j = J -> ~ j = L -> x_reg S j = x_reg R j) -> ~ I = J /\ ~ I = L -> x_reg S I = x_reg R I"
 			'(Lsyl (!! eex j Lid) @ Lmpd (La1i hi) @ Lsyl exim @ alimi abp_regKeep2J))
-		(def F abp_base ((R T class)) wff #"x_reg R cpu_rbx = u10000000 /\ x_reg R cpu_rsp = T")
+		(def F abp_base ((R T class)) wff #"x_reg R cpu_rbx = elf_cells /\ x_reg R cpu_rsp = T")
 		(def F abp_disp ((V P I Y class)) wff #"(cpu_four V P I /\ cpu_d4 V P I = pMul u8 Y) /\ (pNat Y /\ paLT Y u1000)")
 		(theorem F pub abp_cellEa ((V P I R Y D class))
-			#"x_reg R cpu_rbx = u10000000 -> abp_disp V P I Y -> cpu_sx (cpu_d4 V P I) u80000000 D -> a64_wrap (pAdd (x_reg R cpu_rbx) D) = abp_cell Y"
+			#"x_reg R cpu_rbx = elf_cells -> abp_disp V P I Y -> cpu_sx (cpu_d4 V P I) u80000000 D -> a64_wrap (pAdd (x_reg R cpu_rbx) D) = abp_cell Y"
 			(let ((sx `(mpbid (Lsyl congr_cpu_sx (iand ,(snd (fst (at 2 1))) (iand (La1i mEqId) (La1i mEqId)))) ,(at 2 2))))
 				`(exp @ exp @ mEqTrd (Lsyl bkM_wrapCong (Lsyl Taddeq1 ,(up 2)))
 					(Lmpd ,sx (Lmpd ,(snd (snd (at 2 1))) (Lsyl abp_cellAt ,(fst (snd (at 2 1)))))))))

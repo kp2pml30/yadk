@@ -7,3 +7,17 @@ def bwv_env (M L: class) (.l .h .j .f: set): wff = $
   ((E. f w32_funcAt M mz f wp1_ioSig /\ E. f w32_funcAt M u1 f wp1_ioSig) /\ E. f w32_funcAt M u2 f wp1_exitSig) $;
 --| Each instruction takes the stack of the checker as `bw-effect` says
 theorem bwv_insGo (M L B X S: class): $ (bwv_env M L /\ sx_isWStack S) /\ sx_isWIns X -> bwv_go M L B (bwd_ins X) S (bw_effect X S) $;
+--| What `bwd_ins` says of the ops of 32 and 64 bits
+theorem bwv_insAnd: $ bwd_ins sx_wAnd = w32_binop w32_op_and u40 $;
+theorem bwv_insOr: $ bwd_ins sx_wOr = w32_binop w32_op_or u40 $;
+theorem bwv_insXor: $ bwd_ins sx_wXor = w32_binop w32_op_xor u40 $;
+theorem bwv_insSar: $ bwd_ins sx_wSar = w32_binop w32_op_shr_s u40 $;
+theorem bwv_insLts: $ bwd_ins sx_wLts = w32_relop w32_op_lt_s u40 $;
+theorem bwv_insDivs: $ bwd_ins sx_wDivs = w32_binop w32_op_div_s u40 $;
+theorem bwv_insRems: $ bwd_ins sx_wRems = w32_binop w32_op_rem_s u40 $;
+theorem bwv_insShl32: $ bwd_ins sx_wShl32 = w32_binop w32_op_shl u20 $;
+theorem bwv_insShr32: $ bwd_ins sx_wShr32 = w32_binop w32_op_shr_u u20 $;
+theorem bwv_insSar32: $ bwd_ins sx_wSar32 = w32_binop w32_op_shr_s u20 $;
+theorem bwv_insLts32: $ bwd_ins sx_wLts32 = w32_relop w32_op_lt_s u20 $;
+theorem bwv_insDivs32: $ bwd_ins sx_wDivs32 = w32_binop w32_op_div_s u20 $;
+theorem bwv_insRems32: $ bwd_ins sx_wRems32 = w32_binop w32_op_rem_s u20 $;

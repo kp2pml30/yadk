@@ -33,6 +33,7 @@
 			(define-type YForm
 				(or 'yDialect 'yBlock 'yBv 'yCode 'yNa 'yLet 'yBranch 'yJump 'yJumpInd 'yExit 'yConst 'yAddr
 					'yAdd 'ySub 'yEq 'yLtu 'yZext 'yTrunc 'yShl 'yLshr 'yMul 'yDivu 'yRemu
+					'yAnd 'yOr 'yXor 'yShlBy 'yLshrBy 'yAshrBy 'yAshr 'yLts 'ySext 'yDivs 'yRems
 					'yLoad 'yStore 'yForget 'yWord 'yCodeOf 'yRead 'yWrite 'yMmap
 					'yAny 'yToAny 'yCast 'yGetKind 'ySame 'yNumSlots 'yNumOctets 'yGet 'ySet 'yGetOctets 'ySetOctets
 					'yEmpty 'yKind 'yNew 'yNewOpaque))
@@ -62,8 +63,21 @@
 					#x6a756d702d696e646972656374 'yJumpInd) # jump-indirect
 					#x636f6e7374 'yConst) # const
 					#x61646472 'yAddr)) # addr
-			(define-fn (yr-int (m (YMap YForm))) (YMap YForm)
+			(define-fn (yr-int-wide (m (YMap YForm))) (YMap YForm)
 				(yr-put (yr-put (yr-put (yr-put (yr-put (yr-put (yr-put (yr-put (yr-put (yr-put (yr-put m
+					#x696e745f616e64 'yAnd) # int_and
+					#x696e745f6f72 'yOr) # int_or
+					#x696e745f786f72 'yXor) # int_xor
+					#x696e745f73686c4279 'yShlBy) # int_shlBy
+					#x696e745f6c7368724279 'yLshrBy) # int_lshrBy
+					#x696e745f617368724279 'yAshrBy) # int_ashrBy
+					#x696e745f61736872 'yAshr) # int_ashr
+					#x696e745f6c7473 'yLts) # int_lts
+					#x696e745f73657874 'ySext) # int_sext
+					#x696e745f64697673 'yDivs) # int_divs
+					#x696e745f72656d73 'yRems)) # int_rems
+			(define-fn (yr-int (m (YMap YForm))) (YMap YForm)
+				(yr-put (yr-put (yr-put (yr-put (yr-put (yr-put (yr-put (yr-put (yr-put (yr-put (yr-put (yr-int-wide m)
 					#x696e745f616464 'yAdd) # int_add
 					#x696e745f737562 'ySub) # int_sub
 					#x696e745f6571 'yEq) # int_eq
@@ -152,6 +166,8 @@
 							('yTrunc (yr-is `(bTrunc ,n ,y) n))
 							('yShl (yr-is `(bShl ,w ,n ,y) w))
 							('yLshr (yr-is `(bLshr ,n ,y) w))
+							('yAshr (yr-is `(bAshr ,w ,n ,y) w))
+							('ySext (yr-is `(bSext ,n ,y) n))
 							(_ 'None)))
 					(('Cons ('aCode s) ('Cons ('aVar y _) 'Nil))
 						(match f
@@ -176,6 +192,15 @@
 							('yMul (yr-is `(bMul ,w ,y ,z) w))
 							('yDivu (yr-is `(bDivu ,y ,z) w))
 							('yRemu (yr-is `(bRemu ,y ,z) w))
+							('yAnd (yr-is `(bAnd ,y ,z) w))
+							('yOr (yr-is `(bOr ,y ,z) w))
+							('yXor (yr-is `(bXor ,y ,z) w))
+							('yShlBy (yr-is `(bShlBy ,w ,y ,z) w))
+							('yLshrBy (yr-is `(bLshrBy ,w ,y ,z) w))
+							('yAshrBy (yr-is `(bAshrBy ,w ,y ,z) w))
+							('yLts (yr-is `(bLts ,w ,y ,z) 1))
+							('yDivs (yr-is `(bDivs ,w ,y ,z) w))
+							('yRems (yr-is `(bRems ,w ,y ,z) w))
 							('yForget (yr-is `(bForget ,y ,z) 0))
 							('ySame `(Some (yOp (oSame ,y ,z) 1)))
 							('yGet `(Some (yOp (oGet ,y ,z) 0)))

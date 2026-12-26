@@ -45,7 +45,7 @@
 		(def F abp_kCmpZ ((W P C class)) wff #"abp_cCmpZ W P /\ (abp_kDisp W P (Tb1 u1) C /\ a64_at W P (Tb1 (Tb1 u1)) mz)")
 		(def F abp_kJe ((W P D class)) wff #"abp_cJe W P /\ (cpu_four W P u2 /\ cpu_d4 W P u2 = D)")
 		(def F abp_kPro ((W P class)) wff
-			#"(a64_at W P mz cpu_xBB /\ abp_kImm32 W P u10000000) /\ (a64_at W (pAdd P (Tb1 u2)) mz cpu_xBC /\ abp_kImm32 W (pAdd P (Tb1 u2)) (pAdd u10000000 u10000))")
+			#"(a64_at W P mz cpu_xBB /\ abp_kImm32 W P elf_cells) /\ (a64_at W (pAdd P (Tb1 u2)) mz cpu_xBC /\ abp_kImm32 W (pAdd P (Tb1 u2)) (pAdd elf_cells u10000))")
 		(def F abp_kMove ((W Q X Y D class)) wff
 			#"D = Tb0 (Tb0 (Tb1 u1)) /\ (abp_kPush W Q Y /\ abp_kPop W (pAdd Q (Tb0 (Tb1 u1))) X)")
 		(def F abp_kZero ((W Q X D class)) wff #"D = u8 /\ (abp_kPush8 W Q mz /\ abp_kPop W (pAdd Q u2) X)")

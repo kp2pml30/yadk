@@ -13,7 +13,7 @@
 		(import-unit F backend/amd64-bootstrap/proof/export/select:F)
 		(define (num n) (if (= n 0) '(sx_Z) (list (if (even? n) 'sx_B0 'sx_B1) (num (quotient n 2)))))
 		# nat_lt kept a call, which the hypotheses decide
-		(define unfolds '(ab_cell ab_raw ab_get ab_put ab_push ab_pop ab_shift ab_mask ab_alu ab_cmp ab_shl ab_wide_op ab_sys ab_ret ab_branch))
+		(define unfolds '(ab_cell ab_raw ab_get ab_put ab_push ab_pop ab_shift ab_mask ab_alu ab_cmp ab_shl ab_wide_op ab_signs ab_count ab_sys ab_ret ab_branch))
 		(generate F (λ (env mutation) (abs-unfolds env (cons 'nat_lt unfolds))))
 		(define (sym . parts) (string->symbol (string-concatenate (map (λ (p) (if (symbol? p) (symbol->string p) p)) parts))))
 		(define fns '("ab_moves" "nat_shr" "nat_low" "nat_pred" "nat_subb" "list_append" "list_len" "nat_inc" "nat_add" "nat_cmp" "nat_eq"))

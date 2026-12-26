@@ -80,9 +80,12 @@
 # (values S OP TEXT TYPE), the type #false for none
 (define (an-op s e heads kinds)
 	(lets ((s k (rnd s kinds)) (s w (rnd s (length (words e)))) (y (list-ref (words e) w)) (n (cadr y)) (s z (pick s (of-type e n)))
-			(ptrs (of-type e 64)) (codes (filter (λ (b) (pair? (cadr b))) e)) (s m (rnd s 5)))
+			(ptrs (of-type e 64)) (codes (filter (λ (b) (pair? (cadr b))) e)) (s m (rnd s (if (memv n '(32 64)) 16 5))) (s c (rnd s 70)))
 		(define (two con name t)
-			(values s (append (list con) (if (memq con '(bAdd bSub bMul))(list (number->nat n)) '()) (list (position y) (position z))) (list name (caddr y) (caddr z)) t))
+			(values s
+				(append (list con) (if (memq con '(bAdd bSub bMul bShlBy bLshrBy bAshrBy bLts bDivs bRems)) (list (number->nat n)) '())
+					(list (position y) (position z)))
+				(list name (caddr y) (caddr z)) t))
 		(define (constant)
 			# the lowering takes no constant of 64 bits above 2^61 - 3 as the index of a slot
 			(lets ((s n (pick s widths)) (s v (rnd s 65536)) (s big (rnd s 3)) (top (expt 2 (if (= kinds objects) (min n 60) n)))
@@ -93,7 +96,12 @@
 			((>= k 20) (object-op s k e))
 			((< k 4)
 				(cond ((= m 0) (two 'bAdd 'int_add n)) ((= m 1) (two 'bSub 'int_sub n)) ((= m 2) (two 'bMul 'int_mul n))
-					((= m 3) (two 'bDivu 'int_divu n)) (else (two 'bRemu 'int_remu n))))
+					((= m 3) (two 'bDivu 'int_divu n)) ((= m 4) (two 'bRemu 'int_remu n)) ((= m 5) (two 'bAnd 'int_and n)) ((= m 6) (two 'bOr 'int_or n))
+					((= m 7) (two 'bXor 'int_xor n)) ((= m 8) (two 'bShlBy 'int_shlBy n)) ((= m 9) (two 'bLshrBy 'int_lshrBy n))
+					((= m 10) (two 'bAshrBy 'int_ashrBy n)) ((= m 11) (two 'bLts 'int_lts 1)) ((= m 12) (two 'bDivs 'int_divs n))
+					((= m 13) (two 'bRems 'int_rems n))
+					((or (= m 14) (= n 64)) (values s (list 'bAshr (number->nat n) (number->nat c) (position y)) (list 'int_ashr c (caddr y)) n))
+					(else (values s (list 'bSext (number->nat 64) (position y)) (list 'int_sext 64 (caddr y)) 64))))
 			((= k 4) (two 'bEq 'int_eq 1)) ((= k 5) (two 'bLtu 'int_ltu 1))
 			((= k 6) (lets ((s m (rnd s (- 65 n))) (m (+ n m))) (values s (list 'bZext (number->nat m) (position y)) (list 'int_zext m (caddr y)) m)))
 			((= k 7) (lets ((s m (rnd s n)) (m (+ m 1))) (values s (list 'bTrunc (number->nat m) (position y)) (list 'int_trunc m (caddr y)) m)))
@@ -138,7 +146,7 @@
 					(cons (list 'let (d (+ k 3)) (list 'int_sub (d (+ k 2)) (d k)))
 						(cons (list 'let (d (+ k 2)) (list 'int_shl 5 (d k))) (cons (list 'let (d (+ k 1)) (list 'int_zext 64 (caddr (car l)))) out))))))))
 
-(define (sx-op f) (if (and (pair? f) (memq (car f) '(bConst bAdd bSub bEq bLtu bZext bTrunc bShl bLshr bMul bDivu bRemu bWord bCode bLoad bStore bForget bRead bWrite bMmap))) (list 'oB f) f))
+(define (sx-op f) (if (and (pair? f) (memq (car f) '(bConst bAdd bSub bEq bLtu bZext bTrunc bShl bLshr bMul bDivu bRemu bAnd bOr bXor bShlBy bLshrBy bAshrBy bAshr bLts bSext bDivs bRems bWord bCode bLoad bStore bForget bRead bWrite bMmap))) (list 'oB f) f))
 # (values S B XS) for a block that takes names in scope behind the types FIRST, B #false if the one that S picks does not
 (define (a-target s first heads e)
 	(lets ((s b (rnd s (length heads))) (ts (list-ref heads b)) (k (length first)))

@@ -1,6 +1,6 @@
 # A program of the bottom subset to the octets of an ELF. The blocks lie in their order from 0x4000BA on, after 10 octets
-# that set rbx and rsp; 1 pass gives the address of every block, a second one the code. A second segment, all 0 at the
-# start, holds 4096 cells and above them a stack of 4096 words, so names are below 4096
+# that set rbx and rsp; 1 pass gives the address of every block, a second one the code. The segment of the cells, all 0 at
+# the start and below the code, holds 4096 cells and above them a stack of 4096 words, so names are below 4096
 
 (define-library (backend amd64-bootstrap image)
 	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (model yair bottom syntax)
@@ -50,14 +50,14 @@
 				`(Cons #x7F (Cons #x45 (Cons #x4C (Cons #x46 (Cons 2 (Cons 1 (Cons 1 (Cons 0 ,(ab-8 0
 					`(Cons 2 (Cons 0 (Cons 62 (Cons 0 ,(ab-4 1 (ab-q8 '(quad #xB0 0 64 0) (ab-8 64 (ab-8 0 (ab-4 0
 					`(Cons 64 (Cons 0 (Cons 56 (Cons 0 (Cons 2 (Cons 0 (Cons 0 (Cons 0 (Cons 0 (Cons 0 (Cons 0 (Cons 0
-					,(ab-segment 5 '(quad 0 0 64 0) n n
-					(ab-segment 6 '(quad 0 0 0 16) '(quad 0 0 0 0) '(quad 0 0 1 0)
-					# MOV ebx, 0x10000000; MOV esp, 0x10010000
-					`(Cons #xBB (Cons 0 (Cons 0 (Cons 0 (Cons 16 (Cons #xBC (Cons 0 (Cons 0 (Cons 1 (Cons 16 ,r)))))))))))))))))))))))))))))))))))))))))))
+					,(ab-segment 6 (ab-quad (ab-cells)) '(quad 0 0 0 0) '(quad 0 0 1 0)
+					(ab-segment 5 '(quad 0 0 64 0) n n
+					# MOV ebx, the cells; MOV esp, their end
+					`(Cons #xBB ,(ab-quad-put (ab-quad (ab-cells)) `(Cons #xBC ,(ab-quad-put (ab-quad (nat-add (ab-cells) #x10000)) r)))))))))))))))))))))))))))))))))))))
 			# -- What the layout needs: every name below 4096, the positions of arguments too, so the cells take at most 4096 words
-			# of the second segment. An op has at most 1 word on the stack; a jump pushes its arguments, then its target once
+			# of their segment. An op has at most 1 word on the stack; a jump pushes its arguments, then its target once
 			# they are popped, an indirect one its target below them, so at most 4096 words. A block is 1 of the N, a constant
-			# fits 64 bits. A width is 1 to 64 and that of the model: of the operands for add, sub and shl, which a block knows
+			# fits 64 bits. A width is 1 to 64 and that of the model: of the operands for the ops that name it, which a block knows
 			# from its parameters at 1, 2, .. and its lets; a load or a store is of 1 or 8 octets
 
 			(define-fn (ab-name (x Nat)) Bool (nat-lt x 4096))
@@ -73,9 +73,10 @@
 					(('Cons t r) `(Cons (bind ,i ,(match t (('bBv w) w) (('bCodeOf _) 0))) ,(ab-params r (nat-inc i))))))
 			(define-fn (ab-ty (f BOp) (e (List Bind))) Nat
 				(match f
-					((or ('bConst n _) ('bAdd n _ _) ('bSub n _ _) ('bZext n _) ('bTrunc n _) ('bShl n _ _) ('bMul n _ _)) n)
-					((or ('bEq _ _) ('bLtu _ _)) 1)
-					((or ('bLshr _ y) ('bDivu y _) ('bRemu y _)) (ab-width e y))
+					((or ('bConst n _) ('bAdd n _ _) ('bSub n _ _) ('bZext n _) ('bTrunc n _) ('bShl n _ _) ('bMul n _ _)
+						('bShlBy n _ _) ('bLshrBy n _ _) ('bAshrBy n _ _) ('bAshr n _ _) ('bSext n _) ('bDivs n _ _) ('bRems n _ _)) n)
+					((or ('bEq _ _) ('bLtu _ _) ('bLts _ _ _)) 1)
+					((or ('bLshr _ y) ('bDivu y _) ('bRemu y _) ('bAnd y _) ('bOr y _) ('bXor y _)) (ab-width e y))
 					(('bLoad _ k) (nat-mul 8 k))
 					((or ('bWord _) ('bRead _ _ _) ('bWrite _ _ _) ('bMmap _) ('bFdRead _ _ _) ('bFdWrite _ _ _)) 64)
 					((or ('bAddr _) ('bCode _ _) ('bStore _ _ _) ('bForget _ _)) 0)))
@@ -87,10 +88,12 @@
 					(('bConst w c) (bool-and (ab-wide w) (nat-lt c (nat-pow2 64))))
 					(('bAddr l) (nat-lt l n))
 					((or ('bAdd w y z) ('bSub w y z) ('bMul w y z)) (bool-and (ab-as w e y) (bool-and (ab-name y) (ab-name z))))
-					((or ('bEq y z) ('bLtu y z) ('bDivu y z) ('bRemu y z)) (bool-and (ab-name y) (ab-name z)))
+					((or ('bShlBy w y z) ('bLshrBy w y z) ('bAshrBy w y z) ('bLts w y z) ('bDivs w y z) ('bRems w y z))
+						(bool-and (ab-as w e y) (bool-and (ab-name y) (ab-name z))))
+					((or ('bEq y z) ('bLtu y z) ('bDivu y z) ('bRemu y z) ('bAnd y z) ('bOr y z) ('bXor y z)) (bool-and (ab-name y) (ab-name z)))
 					(('bStore y k z) (bool-and (ab-octets k) (bool-and (ab-name y) (ab-name z))))
-					(('bShl w _ y) (bool-and (ab-as w e y) (ab-name y)))
-					((or ('bZext w y) ('bTrunc w y)) (bool-and (ab-wide w) (ab-name y)))
+					((or ('bShl w _ y) ('bAshr w _ y)) (bool-and (ab-as w e y) (ab-name y)))
+					((or ('bZext w y) ('bTrunc w y) ('bSext w y)) (bool-and (ab-wide w) (ab-name y)))
 					(('bLoad y k) (bool-and (ab-octets k) (ab-name y)))
 					((or ('bLshr _ y) ('bWord y) ('bCode _ y) ('bMmap y)) (ab-name y))
 					((or ('bRead y z w) ('bWrite y z w)) (bool-and (ab-name y) (bool-and (ab-name z) (ab-name w))))
@@ -110,11 +113,11 @@
 			# the program starts at block 0, which has no parameters
 			(define-fn (ab-start (bs (List BBlock))) Bool
 				(match bs ('Nil 'False) (('Cons ('bBlock y _) _) (match y ('Nil 'True) (('Cons _ _) 'False)))))
-			# `None`: a program with no start, that does not fit the layout, or whose code would reach the second segment
+			# `None`: a program with no start, that does not fit the layout, or whose code would reach `ab-code-end`
 			(define-fn (ab-image (bs (List BBlock))) (Option (List Nat))
 				(match (bool-and (ab-start bs) (ab-fits-all bs (list-len bs)))
 					('False 'None)
 					('True
 						(match (ab-lay bs 0 #x4000BA 'noLabel)
 							(('laid p ls)
-								(if (nat-lt p #x10000000) `(Some ,(ab-head (ab-quad (nat-subb p #x400000 'False)) (ab-blocks bs ls))) 'None)))))))))
+								(if (nat-lt p (ab-code-end)) `(Some ,(ab-head (ab-quad (nat-subb p #x400000 'False)) (ab-blocks bs ls))) 'None)))))))))

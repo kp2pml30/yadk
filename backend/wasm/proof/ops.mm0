@@ -1,4 +1,5 @@
 import "memops.mm0";
+import "wideops.mm0";
 import "../../amd64-baseline/proof/dos.mm0";
 import "../../amd64-baseline/proof/oplets.mm0";
 --| A value with a type that is a word of at most 64 bits

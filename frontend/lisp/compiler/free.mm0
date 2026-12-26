@@ -1,0 +1,6 @@
+import "../source/free-eager.mm0";
+import "linux.mm0";
+import "wasm.mm0";
+--| A compiler that is correct for the eager meaning is so for the free one
+theorem lf_correctOf (K: class): $ lm_correct K -> lf_correct K $;
+theorem lf_wasmCorrectOf (K: class): $ lm_wasmCorrect K -> lf_wasmCorrect K $;

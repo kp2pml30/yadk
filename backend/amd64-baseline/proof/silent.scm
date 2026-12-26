@@ -24,7 +24,9 @@
 			(let* ((num (λ path `(Lsyl natvNat ,(apply pth (cons types path))))) (two `(iand ,(num 'anl) ,(num 'anr))) (last-two `(iand ,(num 'anr 'anl) ,(num 'anr 'anr)))
 					(row (cdr (assoc name `(("Const" ,two) ("Addr" ,(num) d e t) ("Add" ,last-two d e t u) ("Sub" ,last-two d e t u) ("Eq" ,two d e t u) ("Ltu" ,two d e t u) ("Zext" ,two d e)
 						("Trunc" ,two d e t) ("Shl" ,last-two d e t) ("Lshr" ,two d e t)
-						("Mul" ,last-two d e t u) ("Divu" ,two d e t u) ("Remu" ,two d e t u) ("Word" ,(num) d e) ("Code" (iand (La1i abl_typesSet) ,(num 'anr)) d e) ("Load" ,two d e)
+						("Mul" ,last-two d e t u) ("Divu" ,two d e t u) ("Remu" ,two d e t u) ("And" ,two d e t u) ("Or" ,two d e t u) ("Xor" ,two d e t u)
+						("ShlBy" ,last-two d e t u) ("LshrBy" ,last-two d e t u) ("AshrBy" ,last-two d e t u) ("Ashr" ,last-two d e t) ("Lts" ,last-two d e t u) ("Sext" ,two d e t)
+						("Divs" ,last-two d e t u) ("Rems" ,last-two d e t u) ("Word" ,(num) d e) ("Code" (iand (La1i abl_typesSet) ,(num 'anr)) d e) ("Load" ,two d e)
 						("Forget" ,two d e) ("Store" (iand (iand ,(num 'anl) ,(num 'anr 'anl)) ,(num 'anr 'anr)) d e))))))
 				`(Lsyl (!! ,(cat "abl_inv" name) ,@(cdr row)) (iand ,(car row) (mpbid (Lsyl abl_opOf (La1i ,(cat "sxd_op" name))) ,step)))))
 

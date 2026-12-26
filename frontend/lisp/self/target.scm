@@ -4,14 +4,15 @@
 
 (define-library (frontend lisp self target)
 	(import (owl toplevel) (bootstrap sx lang sx) (only (backend amd64-baseline image) sx-bl-image bl-image)
-		(only (backend wasm image) sx-bw-image bw-image) (only (frontend lisp lower wasip1) wasip1-calls))
+		(only (backend amd64-bootstrap select) ab-code-end) (only (backend wasm image) sx-bw-image bw-image) (only (frontend lisp lower wasip1) wasip1-calls))
 	(export target-room target-runtime target-backend)
 	(begin
 		(define (by-target target amd64 wasm)
 			(case target ((amd64) amd64) ((wasm) wasm) (else (error "self: no backend for" target))))
 		# for `cg-program`: words of blocks are below the first number, the second is the octets of a half
 		(define (target-room target)
-			(cons 'room (map number->nat (append (by-target target '(#x10000000 #x1000000000) '(#x100000 #x7FE00000)) '(#x4000000 1)))))
+			(let ((c (by-target target (ab-code-end) (number->nat #x100000))) (half (by-target target #x1000000000 #x7FE00000)))
+				`(room ,c ,@(map number->nat (list half #x4000000 1)))))
 		(define (target-runtime target blocks) (by-target target blocks (wasip1-calls blocks)))
 		# (PROGRAM NAME FUNCTION)
 		(define (target-backend target)

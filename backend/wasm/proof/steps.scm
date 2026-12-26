@@ -95,6 +95,7 @@
 		(theorem F pub bwv_shPop32 ((M L B J S class)) (shape-stmt '(32) #f) (shape-proof '(32) #f))
 		(theorem F pub bwv_shBin ((M L B J S class)) (shape-stmt '(64 64) 64) (shape-proof '(64 64) 64))
 		(theorem F pub bwv_shCmp ((M L B J S class)) (shape-stmt '(64 64) 32) (shape-proof '(64 64) 32))
+		(theorem F pub bwv_shBin32 ((M L B J S class)) (shape-stmt '(32 32) 32) (shape-proof '(32 32) 32))
 		(theorem F pub bwv_sh32 ((M L B J S class)) (shape-stmt '(32) 32) (shape-proof '(32) 32))
 		(theorem F pub bwv_shWrap ((M L B J S class)) (shape-stmt '(64) 32) (shape-proof '(64) 32))
 		(theorem F pub bwv_shExtend ((M L B J S class)) (shape-stmt '(32) 64) (shape-proof '(32) 64))

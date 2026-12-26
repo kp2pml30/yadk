@@ -5,6 +5,7 @@
 		(core mm1)
 		(only (mm0 env) env-names)
 		(only (model amd64 mem sem) bkM-nat)
+		(only (backend amd64-bootstrap proof layout) elf-code-end)
 		(only (logic nat peano logic cong) congr-lemmas)
 		(only (bootstrap sx eval eval) sx-eval-start sx-eval sx-eval-tree sx-eval-goals)
 		(only (model yair link tac) at num)
@@ -58,7 +59,7 @@
 			'(ax_mp (!! ma_linkedHalts l) (bi2i (ax_mp (iani (ax_mp ma_sourceIs ylc_yo_start) (iani (ax_mp ma_sourceIs ylc_yo_step) mEqId)) ylc_yl_halts))))
 		(theorem F maProcessHalts ((B O class) (bound l k y set) (low #"ol_program ma_source = sx_Some B") (image #"bl_image B = sx_Some O")) (process "O")
 			`(ax_mp
-				(iani (iani (iani (ax_mp (ax_mp low (ax_mp ma_sourceTy obl_lower)) anl) image) (iani ,(bkM-nat 268435456) (ax_mp ,(bkM-nat 268435456) ordIrrefl)))
+				(iani (iani (iani (ax_mp (ax_mp low (ax_mp ma_sourceTy obl_lower)) anl) image) (iani ,(bkM-nat elf-code-end) (ax_mp ,(bkM-nat elf-code-end) ordIrrefl)))
 					(ax_mp (ax_mp (iani (iani ma_sourceTy low) (!! maSourceHalts l)) (!! obl_halts k (!! maNil l y))) (!! alimi k (imim1i anl))))
 				(!! abl_halts k (!! maNil l y))))
 		# apart, as mm0-c takes 55 variables in a theorem at most

@@ -1,0 +1,25 @@
+import "nums.mm0";
+import "sarnum.mm0";
+--| The numeric instructions of `N` = 32 or 64 bits, by what the ops of YAIR give
+theorem bwd_numAnd (N V X Y Z: class) (w: $ w32_width N $):
+  $ bwd_twoAt N V X Y /\ (yb_bits N Z /\ abp_isAnd N X Y Z) -> bwd_num (w32_binop w32_op_and N) V u2 N Z $;
+theorem bwd_numOr (N V X Y Z: class) (w: $ w32_width N $):
+  $ bwd_twoAt N V X Y /\ (yb_bits N Z /\ abp_isOr N X Y Z) -> bwd_num (w32_binop w32_op_or N) V u2 N Z $;
+theorem bwd_numXor (N V X Y Z: class) (w: $ w32_width N $):
+  $ bwd_twoAt N V X Y /\ (yb_bits N Z /\ abp_isXor N X Y Z) -> bwd_num (w32_binop w32_op_xor N) V u2 N Z $;
+theorem bwd_numShlBy (N V X Y Z: class) (w: $ w32_width N $):
+  $ bwd_twoAt N V X Y /\ (yb_bits N Z /\ abp_isShl N X Y Z) -> bwd_num (w32_binop w32_op_shl N) V u2 N Z $;
+theorem bwd_numLshrBy (N V X Y Z: class) (w: $ w32_width N $):
+  $ bwd_twoAt N V X Y /\ (yb_bits N Z /\ abp_isLshr N X Y Z) -> bwd_num (w32_binop w32_op_shr_u N) V u2 N Z $;
+--| The count is the rest of `Y` by `N`
+def bwd_isSar (N X Y Z: class) (.k: set): wff = $ E. k ((pNat k /\ paRem Y N k) /\ bwd_sarAs N k X Z) $;
+theorem bwd_numSar (N V X Y Z: class) (w: $ w32_width N $):
+  $ bwd_twoAt N V X Y /\ (yb_bits N Z /\ bwd_isSar N X Y Z) -> bwd_num (w32_binop w32_op_shr_s N) V u2 N Z $;
+theorem bwd_numAshrBy (N V X Y Z: class) (w: $ w32_width N $):
+  $ bwd_twoAt N V X Y /\ (yb_bits N Z /\ abp_isAshr N X Y Z) -> bwd_num (w32_binop w32_op_shr_s N) V u2 N Z $;
+theorem bwd_numDivs (N V X Y Z: class) (w: $ w32_width N $):
+  $ bwd_twoAt N V X Y /\ (yb_bits N Z /\ abp_isDivs N X Y Z) -> bwd_num (w32_binop w32_op_div_s N) V u2 N Z $;
+theorem bwd_numRems (N V X Y Z: class) (w: $ w32_width N $):
+  $ bwd_twoAt N V X Y /\ (yb_bits N Z /\ abp_isRems N X Y Z) -> bwd_num (w32_binop w32_op_rem_s N) V u2 N Z $;
+theorem bwd_numLts (N V X Y Z: class) (w: $ w32_width N $):
+  $ bwd_twoAt N V X Y /\ abp_isLts N X Y Z -> bwd_num (w32_relop w32_op_lt_s N) V u2 u20 Z $;

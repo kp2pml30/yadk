@@ -3,6 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
+		(only (backend amd64-bootstrap proof layout) elf-cells)
 		(only (model amd64 mem sem) bkM-nat bkM-add bkM-mul bkM-lt bkM-ne)
 		(prefix (only (backend amd64-bootstrap proof opcmp) F) backend/amd64-bootstrap/proof/opcmp:)
 		(prefix (only (backend amd64-bootstrap proof progadd) F) backend/amd64-bootstrap/proof/progadd:))
@@ -73,7 +74,7 @@
 		(define (modrm base g b)
 			`(mEqTrd (Taddeq2d (mEqTrd (Lsyl Taddeq1 (La1i ,(bkM-mul 8 g))) (La1i ,(bkM-add (* 8 g) b))))
 				(La1i ,(bkM-add base (+ (* 8 g) b)))))
-		(define (cell-nat y) `(sylc pAddNat ,(nat #x10000000) (sylc pMulNat ,(nat 8) ,y)))
+		(define (cell-nat y) `(sylc pAddNat ,(nat elf-cells) (sylc pMulNat ,(nat 8) ,y)))
 		# `cpu_ea` with the ModRM of reg G at I, at MODRM-AT, then DISP; the base rbx, or `b` with BEQ proving b = rbx
 		(define (ea-of w i g modrm-at disp rbx beq)
 			(let* ((disp2 `(mpbid (Lsyl abpP_dispC (La1i (Teqcom ,(bkM-add i 1)))) ,disp))
@@ -112,7 +113,7 @@
 		(define (x-load l) `(x use ,(λ (d) (nat-set (load-nat (l d))))))
 		(define (ld-eq l a x) `(mpbird (Lsyl congr_mem_raw_loadRel (iand ,same (iand ,a (iand ,same ,x)))) ,l))
 		(theorem F pub abp_pCmp ((V Y X class) (p r k set) (bound q s m set))
-			#"pNat p -> abp_cCmp V p -> abp_disp V p (Tb1 u1) Y -> x_reg r cpu_rbx = u10000000 -> mem_raw_loadRel k (abp_cell Y) u8 X -> E. q E. s E. m (cpu_ins V p r k q s m /\ m = k)"
+			#"pNat p -> abp_cCmp V p -> abp_disp V p (Tb1 u1) Y -> x_reg r cpu_rbx = elf_cells -> mem_raw_loadRel k (abp_cell Y) u8 X -> E. q E. s E. m (cpu_ins V p r k q s m /\ m = k)"
 			(with-dummies (y)
 				(progress 4 (append (list (x-load (λ (d) (at d 4))) `(f use ,(λ (d) '(La1i (! abp_cmpFlagsRx r X f)))) (q-at j7)
 							`(s ex ,(λ (d) `(La1i (!! abp_movSet s (! xSetS r) (xSetN ,(bkM-nat 16)) (! xSetS f))))) m-k)

@@ -29,25 +29,25 @@ theorem abs_headLen (S R: class): $ sx_isNat S -> sx_isList abs_byte R ->
 --| Its octets decode to the ELF header of the Linux model and its 2 program headers: the code segment of S octets
 theorem abs_headElf (S R: class): $ sx_isNat S -> paLT (natv S) u100000000 -> sx_isList abs_byte R ->
   elf_header (sxd_bytes (ab_head (ab_quad S) R)) /\
-  (elf_segment (sxd_bytes (ab_head (ab_quad S) R)) u40 (Tb1 u2) u400000 (natv S) (natv S) /\
-   elf_segment (sxd_bytes (ab_head (ab_quad S) R)) x_elf78 (Tb0 (Tb1 u1)) u10000000 mz u10000) $;
+  (elf_segment (sxd_bytes (ab_head (ab_quad S) R)) x_elf78 (Tb1 u2) u400000 (natv S) (natv S) /\
+   elf_segment (sxd_bytes (ab_head (ab_quad S) R)) u40 (Tb0 (Tb1 u1)) elf_cells mz u10000) $;
 --| The header alone, 0xBA octets, then R
 theorem abs_headCat (S R: class): $ sx_isNat S -> sx_isList sxt_Nat R -> ab_head (ab_quad S) R = list_append (ab_head (ab_quad S) sx_Nil) R $;
 theorem abs_headLen0 (S: class): $ sx_isNat S ->
   natv (list_len (ab_head (ab_quad S) sx_Nil)) = Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) $;
---| Its octets at 0xB0..0xB9, the stack setup before the code: BB 00 00 00 10 BC 00 00 01 10
+--| Its octets at 0xB0..0xB9, the stack setup before the code: BB 00 00 20 00 BC 00 00 21 00
 theorem abs_headStack (S R: class) {i b: set}: $ sx_isNat S -> sx_isList abs_byte R ->
   (i = Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) ->
     (bytes_at (sxd_bytes (ab_head (ab_quad S) R)) i b <-> b = Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))))) /\
   ((i = Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) -> (bytes_at (sxd_bytes (ab_head (ab_quad S) R)) i b <-> b = mz)) /\
   ((i = Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) -> (bytes_at (sxd_bytes (ab_head (ab_quad S) R)) i b <-> b = mz)) /\
-  ((i = Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) -> (bytes_at (sxd_bytes (ab_head (ab_quad S) R)) i b <-> b = mz)) /\
-  ((i = Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) ->
-    (bytes_at (sxd_bytes (ab_head (ab_quad S) R)) i b <-> b = Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz)))))) /\
+  ((i = Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) ->
+    (bytes_at (sxd_bytes (ab_head (ab_quad S) R)) i b <-> b = Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz))))))) /\
+  ((i = Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) -> (bytes_at (sxd_bytes (ab_head (ab_quad S) R)) i b <-> b = mz)) /\
   ((i = Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) ->
     (bytes_at (sxd_bytes (ab_head (ab_quad S) R)) i b <-> b = Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))))) /\
   ((i = Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) -> (bytes_at (sxd_bytes (ab_head (ab_quad S) R)) i b <-> b = mz)) /\
   ((i = Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) -> (bytes_at (sxd_bytes (ab_head (ab_quad S) R)) i b <-> b = mz)) /\
-  ((i = Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) -> (bytes_at (sxd_bytes (ab_head (ab_quad S) R)) i b <-> b = Tb1 mz)) /\
-  (i = Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) ->
-    (bytes_at (sxd_bytes (ab_head (ab_quad S) R)) i b <-> b = Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz)))))))))))))) $;
+  ((i = Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) ->
+    (bytes_at (sxd_bytes (ab_head (ab_quad S) R)) i b <-> b = Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz))))))) /\
+  (i = Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) -> (bytes_at (sxd_bytes (ab_head (ab_quad S) R)) i b <-> b = mz)))))))))) $;

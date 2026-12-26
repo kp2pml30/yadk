@@ -3,6 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
+		(only (backend amd64-bootstrap proof layout) elf-cells)
 		(only (model amd64 mem sem) bkM-nat bkM-mul bkM-add bkM-lt bkM-suc)
 		(prefix (only (backend amd64-bootstrap proof valload) F) backend/amd64-bootstrap/proof/valload:)
 		(prefix (only (backend amd64-bootstrap proof opstore1) F) backend/amd64-bootstrap/proof/opstore1:)
@@ -30,7 +31,7 @@
 		(define (ap f a . bs) (fold (λ (acc b) `(Lmpd ,b ,acc)) `(Lsyl ,f ,a) bs))
 		(define (n k) `(La1i ,(bkM-nat k)))
 		(define n8 (n 8))
-		(define nC (n #x10000000))
+		(define nC (n elf-cells))
 		(define (cell-nat y) `(sylc pAddNat ,nC (sylc pMulNat ,n8 ,y)))
 		# an octet of the cell of a name below 4096 is in the frame
 		(theorem F abp_cellFr1 ((N Y class) (i j set))

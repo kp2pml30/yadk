@@ -1,5 +1,6 @@
 import "../../../model/amd64/ins.mm0";
 import "../../../model/amd64/mem/sem.mm0";
+import "../../../model/linux/elf.mm0";
 import "../../../logic/word/arith/sum.mm0";
 import "../../../logic/nat/peano/ops/summand.mm0";
 --| A word below 2^64 plus 2^64 wraps to itself
@@ -18,4 +19,4 @@ theorem abp_cellPos (R B H D: class): $ pNat R -> pNat B -> paLT B H -> paLT (pA
   a64_wrap (pAdd R D) = pAdd R B $;
 --| That of the displacement `8 Y` of a name `Y` below 4096 from the cells
 theorem abp_cellAt (Y D: class): $ pNat Y -> paLT Y u1000 -> cpu_sx (pMul u8 Y) u80000000 D ->
-  a64_wrap (pAdd u10000000 D) = pAdd u10000000 (pMul u8 Y) $;
+  a64_wrap (pAdd elf_cells D) = pAdd elf_cells (pMul u8 Y) $;
