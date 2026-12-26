@@ -47,10 +47,13 @@
 		(theorem F lbsShlFold ((X Y Z class) (bound k set)) #"E. k ((pNat k /\ paRem Y u40 k) /\ paRem (pMul X (pow2 k)) (pow2 u40) Z) -> abp_isShl u40 X Y Z" 'Lid)
 		(theorem F lbsShrFold ((X Y Z class) (bound k set)) #"E. k ((pNat k /\ paRem Y u40 k) /\ word_div X (pow2 k) Z) -> abp_isLshr u40 X Y Z" 'Lid)
 		(theorem F lbsInWord ((C class)) (str "pNat C /\\ paLT C " d30 " -> paLT C u40") (proof (by lia :cert ((0 1)))))
-		(theorem F lbsWord ((C class)) (str "pNat C /\\ paLT C " d30 " -> paRem C u40 C") (mps 'word_remSmall (nat 64) 'anl 'lbsInWord))
+		(theorem F lbsWord ((C class)) #"pNat C /\ paLT C u40 -> paRem C u40 C" (mps 'word_remSmall (nat 64) 'anl 'anr))
 		(define (by-count fold cong) `(!! opsUseNat k ,(fst 'anl) (Lsyl (!! ,fold k) ,(ex '(k) `(mpbird (Lsyl ,cong ,(snd 'anr)) (iand (iand ,(pth (up 1) 'anl 'anl) (Lsyl lbsWord ,(fst (up 1)))) ,(snd (up 1))))))))
-		(theorem F lbsShlI ((X C Z class)) (str "(pNat C /\\ paLT C " d30 ") /\\ paRem (pMul X (pow2 C)) (pow2 u40) Z -> abp_isShl u40 X C Z") (by-count 'lbsShlFold 'lbsShlC))
-		(theorem F lbsShrI ((X C Z class)) (str "(pNat C /\\ paLT C " d30 ") /\\ word_div X (pow2 C) Z -> abp_isLshr u40 X C Z") (by-count 'lbsShrFold 'lbsShrC))
+		(theorem F lbsShlBy ((X C Z class)) #"(pNat C /\ paLT C u40) /\ paRem (pMul X (pow2 C)) (pow2 u40) Z -> abp_isShl u40 X C Z" (by-count 'lbsShlFold 'lbsShlC))
+		(theorem F lbsShrBy ((X C Z class)) #"(pNat C /\ paLT C u40) /\ word_div X (pow2 C) Z -> abp_isLshr u40 X C Z" (by-count 'lbsShrFold 'lbsShrC))
+		(define by-less '(iand (iand (Lsyl anl anl) (Lsyl lbsInWord anl)) anr))
+		(theorem F lbsShlI ((X C Z class)) (str "(pNat C /\\ paLT C " d30 ") /\\ paRem (pMul X (pow2 C)) (pow2 u40) Z -> abp_isShl u40 X C Z") `(Lsyl lbsShlBy ,by-less))
+		(theorem F lbsShrI ((X C Z class)) (str "(pNat C /\\ paLT C " d30 ") /\\ word_div X (pow2 C) Z -> abp_isLshr u40 X C Z") `(Lsyl lbsShrBy ,by-less))
 
 		# -- The rows
 
