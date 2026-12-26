@@ -1,0 +1,6 @@
+import "emitlabel.mm0";
+--| The run goes on at the word `W` with the text `X` to come, from any state that a procedure reaches from `M` with `I` octets: it writes only in `Sx` and in the
+--| words of the blocks, and may add places that wait for a block
+def blr_going (J Vf M A B C O S G I Q H U D E X Ls T Ad Nb Sx P L R W Rs N: class) (b: set) (.m .v .k .i: set): wff =
+  $ A. m A. v A. k A. i (((bls_core J v m A B C O S G i Q H U D E X Ls T /\ blr_rest J v Vf m A B O i H Ls Ad Nb k) /\
+    ((blm_same (blm_and (blm_span (pAdd A blc_size_arena) B) Sx) M m /\ ~ paLT i I) /\ blr_blocks M m A Nb)) -> blp_leads P L R W m Rs b N) $;

@@ -90,8 +90,8 @@ def blt_loopRuns (P L Rn M A I N K Nb Y Dp Ev Lo Co Cc Cb R Ls V T Kf Nx: class)
 def blt_linear (N T Kc Kf Rt Bs: class): wff =
   $ ((pNat Kc /\ pNat (pAdd T Kf)) /\ pNat (pAdd (pMul Rt N) Bs)) /\ ~ paLT (pAdd (pMul Rt N) Bs) (pAdd Kc (pAdd T Kf)) $;
 --| It is so if each part of the proof is. `hsource` and `hlayout` choose, and say what the blocks with objects and those of the bottom do; the others hold for all that
---| these 2 may choose. `k` is the number of blocks, and `e` what else the relations of the ranks 1 and 2 take from the input
-theorem blt_lispOf (P L Rn M A I N K W Dp Ev Co Cc Cb Ct Y Kc Kf Rt Bs Nx: class) {r q x j l v n k e: set} (b: set) (Rr En Lo: class k e)
+--| these 2 may choose. The steps `Ct` of an item may depend on the ELF: a block takes some for each place that waits for it. `k` is the number of blocks, and `e` what else the sets of the ranks 1 and 2 and what is known at the start take from the input
+theorem blt_lispOf (P L Rn M A I N K W Co Cc Cb Kc Kf Rt Bs Nx: class) {r q x j l v n k e: set} (b: set) (Rr En Y Dp Ev Lo: class k e) (Ct: class k e l v)
   (hM: $ xSet M $) (hA: $ xSet A $) (hI: $ xSet I $) (hN: $ xSet N $) (hK: $ xSet K $)
   (hsource: $ blt_given P L M A I N K W Nx -> E. r E. q E. k E. e (blt_source M A I N K k Rr En Y Dp Ev Lo r q /\
     refines (yo_traces (blt_objects q)) (lm_linux (ll_traces lp_table lp_operations W))) $)

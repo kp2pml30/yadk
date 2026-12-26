@@ -46,19 +46,20 @@
 		(theorem F ble_loadC ((M O P K X class)) "M = O -> (mem_raw_loadRel M P K X <-> mem_raw_loadRel O P K X)" (proof (by congr)))
 		(theorem F ble_loadSame ((M O A B K X class)) #"bytes_slice M A K = bytes_slice O B K -> mem_raw_loadRel M A K X -> mem_raw_loadRel O B K X"
 			'(animd (anim2d (bi1d xSeqC)) (anim2d (exp (mEqTrd (opsSym anl) anr)))))
-		(def F local ble_there ((M T A X class)) wff #"mem_raw_loadRel M A u8 X /\ (pNat A /\ blm_under A (pAdd A u8) T)")
+		(def F local ble_there ((M T A X class)) wff #"mem_raw_loadRel M A u8 X /\ ((pNat A /\ blm_under A (pAdd A u8) T) /\ ~ paLT u800000000000 (pAdd A u8))")
+		(theorem F ble_underLia ((I N P class)) #"((pNat I /\ pNat N) /\ pNat P) /\ (~ paLT N (pAdd P u8) /\ ~ paLT u800000000000 (pAdd I N)) -> ~ paLT u800000000000 (pAdd (pAdd I P) u8)" (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F ble_loadLow ((M T I N O P X class)) #"ble_input M T I N O /\ (pNat P /\ mem_raw_loadRel O P u8 X) -> ~ paLT u800000000000 (pAdd (pAdd I P) u8)"
+			(let ((seq (on 'anl 'anl 'anr)) (p (on 'anr 'anl)))
+				(named `(Lsyl ble_underLia (iand (iand (iand ,(on 'anl 'anl 'anl) (Lsyl ble_seqNat ,seq)) ,p)
+					(iand (Lsyl (!! ble_reach i b j) (iand (iand ,seq ,p) ,(on 'anr 'anr 'anl 'anr))) ,(on 'anl 'anr 'anr 'anr)))))))
 		(theorem F ble_load ((M T I N O P X class)) #"ble_input M T I N O /\ (pNat P /\ mem_raw_loadRel O P u8 X) -> ble_there M T (pAdd I P) X"
 			(let* ((seq (on 'anl 'anl 'anr)) (n `(Lsyl ble_seqNat ,seq)) (p (on 'anr 'anl)) (i (on 'anl 'anl 'anl))
 					(reach `(Lsyl (!! ble_reach i b j) (iand (iand ,seq ,p) ,(on 'anr 'anr 'anl 'anr)))))
 				(named `(iand
 					(Lmpd (mpbird (Lsyl ble_loadC ,(on 'anl 'anr 'anl)) ,(on 'anr 'anr))
 						(Lsyl ble_loadSame (Lsyl (!! skmSliceSlice i b t j k q) (iand ,i (iand (iand ,p ,(nat 8)) (iand ,n ,reach))))))
-					(iand (sylc pAddNat ,i ,p) (Lsyl ble_inside (iand (iand (iand ,i ,n) (iand ,p (iand ,(nat 8) ,reach))) ,(on 'anl 'anr 'anr 'anl))))))))
-		(theorem F ble_underLia ((I N P class)) #"((pNat I /\ pNat N) /\ pNat P) /\ (~ paLT N (pAdd P u8) /\ ~ paLT u800000000000 (pAdd I N)) -> ~ paLT u800000000000 (pAdd (pAdd I P) u8)" (proof (by lia :cert ((0 1) (1 1)))))
-		(theorem F ble_loadLow ((M T I N O P X class)) #"ble_input M T I N O /\ (pNat P /\ mem_raw_loadRel O P u8 X) -> ~ paLT u800000000000 (pAdd (pAdd I P) u8)"
-			(let ((seq (on 'anl 'anl 'anr)) (p (on 'anr 'anl)))
-				(named `(Lsyl ble_underLia (iand (iand (iand ,(on 'anl 'anl 'anl) (Lsyl ble_seqNat ,seq)) ,p)
-					(iand (Lsyl (!! ble_reach i b j) (iand (iand ,seq ,p) ,(on 'anr 'anr 'anl 'anr))) ,(on 'anl 'anr 'anr 'anr)))))))
+					(iand (iand (sylc pAddNat ,i ,p) (Lsyl ble_inside (iand (iand (iand ,i ,n) (iand ,p (iand ,(nat 8) ,reach))) ,(on 'anl 'anr 'anr 'anl))))
+						ble_loadLow)))))
 
 		# --The word J of the record at p, which is K behind its start
 		(define at-record #"((ble_input M T I N O /\ pNat p) /\ Q = pAdd I p)")

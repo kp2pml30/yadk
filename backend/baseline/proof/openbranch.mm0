@@ -1,0 +1,20 @@
+import "openstate.mm0";
+import "ringsaves.mm0";
+--| What a row writes before `first-arm`, and that one behind its loop: the end of the ELF, and the words of the work
+def blr_before (A O S: class): class = $ blm_and (blm_span (pAdd A blf_pos) (pAdd A blf_out_end)) (blm_and (blm_span (pAdd A blf_head_frame) (pAdd A blf_args))
+  (blm_and (blm_span (pAdd A blf_held) (pAdd A blf_order)) (blm_span O (pAdd A S)))) $;
+--| The row starts in `M`, `first-arm` in `E`, its loop runs from `Ma` to `Mb`, and the rest leads to `Mc`: that is all within `blr_opened`
+theorem blr_branchSame (M E Ma Mb Mc A B C O S Z H: class): $ ((bls_order A B C O S /\ (blr_between B C Z /\ blr_between B C (pAdd Z blc_size_branch))) /\
+    (blm_same (blr_before A O S) M E /\ blm_same (blr_opened A C O S Z) E Ma)) /\ (blr_ringTo Ma Mb A Z H (Tb0 (Tb0 (Tb1 u1))) /\ blm_same (blr_before A O S) Mb Mc) ->
+  blm_same (blr_opened A C O S Z) M Mc $;
+theorem blr_branchOpen (M E Ma Mb Mc A B C O S Z H V: class) {x: set} (hV: $ xSet V $): $ ((bls_order A B C O S /\ (blr_between B C Z /\ blr_between B C (pAdd Z blc_size_branch))) /\
+    (blm_same (blr_before A O S) M E /\ blm_same (blr_opened A C O S Z) E Ma)) /\ (blr_ringTo Ma Mb A Z H (Tb0 (Tb0 (Tb1 u1))) /\ blm_same (blr_before A O S) Mb Mc) ->
+  mem_raw_loadRel Ma (pAdd A blf_open) u8 V -> mem_raw_loadRel Mc (pAdd A blf_open) u8 V $;
+--| And `Mc` has the open branch
+theorem blr_branchIs (M E Ma Mb Mc A B C O S Z G Eh Fu H X Xs Ys: class) {h i j x y z: set}:
+  $ (((bls_order A B C O S /\ (blr_between B C Z /\ blr_between B C (pAdd Z blc_size_branch))) /\
+      (blm_same (blr_before A O S) M E /\ blm_same (blr_opened A C O S Z) E Ma)) /\ (blr_ringTo Ma Mb A Z H (Tb0 (Tb0 (Tb1 u1))) /\ blm_same (blr_before A O S) Mb Mc)) /\
+    (((mem_raw_loadRel M (pAdd A blf_change) u8 X /\ mem_raw_loadRel M (pAdd A blf_head) u8 H) /\ (mem_raw_loadRel M (pAdd A blf_scope) u8 Xs /\ mem_raw_loadRel M (pAdd A blf_wide) u8 Ys)) /\
+      (mem_raw_loadRel Ma Z u8 X /\ (mem_raw_loadRel Ma (pAdd Z u8) u8 G /\ (mem_raw_loadRel Ma (pAdd Z u10) u8 Xs /\ (mem_raw_loadRel Ma (pAdd Z (Tb0 (Tb0 (Tb0 (Tb1 u1))))) u8 Ys /\
+        (mem_raw_loadRel Ma (pAdd Z u20) u8 (pAdd O Eh) /\ mem_raw_loadRel Ma (pAdd Z (Tb0 (Tb0 (Tb0 (Tb1 u2))))) u8 Fu)))))) ->
+  blr_branch M Mc A Z G O X Eh Fu $;
