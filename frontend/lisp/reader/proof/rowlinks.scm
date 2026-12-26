@@ -8,8 +8,9 @@
 		(only (frontend lisp source fine) add-theorem)
 		(backend object proof tac)
 		(only (backend baseline proof common) offset)
+		(only (frontend lisp reader proof arena) by-parts)
 		(prefix (only (frontend lisp reader proof rowrests) F) frontend/lisp/reader/proof/rowrests:))
-	(export F)
+	(export F open-changes)
 	(begin
 		(define F (unit "frontend/lisp/reader/proof/rowlinks"))
 		(import-unit F frontend/lisp/reader/proof/rowrests:F)
@@ -60,16 +61,24 @@
 		(define nodes "(lrc_nodes A Q)")
 		(define (cell k) (str "(pAdd (lrn_at " nodes " e) " (number-text k) ")"))
 		(define (field f) (str "(pAdd A " (number-text (offset (str "blf_reader_" f))) ")"))
-		(define changes (str "(blm_and (blm_span " (field "open") " " (field "root") ") (blm_and (blm_span " (cell 0) " " (cell 8) ") (blm_span " (cell 16) " " (cell 24) ")))"))
-		(define changed (str #"(((pNat A /\ pNat Q) /\ pNat e) /\ blm_same " changes " N D)"))
-		(define shut `(iand (iand ,(on 'anl 'anl 'anl) (iand (iand ,(on 'anl 'anl 'anr) (Lsyl pSuccNat ,(on 'anl 'anl 'anr))) (Lsyl ordLtSuccSelf ,(on 'anl 'anl 'anr)))) ,(on 'anl 'anr)))
+		# with the frame of `add`, which is called once more for the symbol of a '
+		(define changes (str "(blm_and (blm_span " (field "open") " " (field "root") ") (blm_and (blm_span " (field "add-frame") " " (field "const-frame") ") (blm_and (blm_span " (cell 0) " " (cell 8) ") (blm_span " (cell 16) " " (cell 24) "))))"))
+		(define open-changes changes)
+		(define changed (str#"(((pNat A /\ pNat Q) /\ pNat e) /\ blm_same " changes " N D)"))
+		(theorem F lrwOpenKeeps ((N D A Q i j class) (e x set))
+			(str "(" changed #" /\ (pNat i /\ (pNat j /\ paLT j u4))) /\ ((~ i = e \/ ~ j = mz) /\ (~ i = e \/ ~ j = u2)) -> lrn_slot N " nodes " i j x -> lrn_slot D " nodes " i j x")
+			(let* ((sized (on 'anl 'anl 'anl 'anl)) (b `(Lsyl lrc_nat_nodes ,sized)) (i (on 'anl 'anr 'anl)) (j (on 'anl 'anr 'anr)) (cells `(iand (iand ,b (iand ,i ,(on 'anl 'anl 'anl 'anr))) ,j))
+					(struct (λ (end) `(Lsyl lrwCellStruct (iand (iand (iand ,b ,i) ,(fst j)) (iand ,((by-parts 'nat) sized end) ,((by-parts 'order) sized end 'nodes)))))))
+				`(Lsyl (blm_sameLoad blm_addSet xSetS) (iand ,(on 'anl 'anl 'anr) (iand (Lsyl lrwCellNat (iand (iand ,b ,i) ,(fst j)))
+					(Lsyl blh_clearBoth (iand ,(struct "root") (Lsyl blh_clearBoth (iand ,(struct "const-frame")
+						(Lsyl blh_clearBoth (iand (Lsyl lrwCellClear0 (iand ,cells ,(on 'anr 'anl))) (Lsyl lrwCellClear2 (iand ,cells ,(on 'anr 'anr))))))))))))))
 		(theorem F lrwNewBelow ((N D A Q class) (e set)) (str changed " -> lrn_kept N D " nodes " mz e e")
 			(let ((e (on 'anl 'anl 'anr)) (i (on 'anr 'anl 'anl 'anl 'anl)) (low (on 'anr 'anl 'anl 'anr)))
-				(named `(!! iald i (!! iald j (!! iald x (exp (orrd (Lmpd ,(on 'anr 'anr) (Lsyl lrwShutKeeps
-					(iand (iand ,shut (iand (iand ,i (Lsyl lrwLtTrans (iand (iand (iand ,i ,e) (Lsyl pSuccNat ,e)) (iand ,low (Lsyl ordLtSuccSelf ,e))))) ,(on 'anr 'anl 'anr)))
+				(named `(!! iald i (!! iald j (!! iald x (exp (orrd (Lmpd ,(on 'anr 'anr) (Lsyl lrwOpenKeeps
+					(iand (iand anl (iand ,i ,(on 'anr 'anl 'anr)))
 						(iand (orld (Lsyl lrwNeBefore (iand (iand ,i ,e) ,low))) (orld (Lsyl lrwNeBefore (iand (iand ,i ,e) ,low)))))))))))))))
 		(define (new-stays j)
-			`(Lsyl lrwShutKeeps (iand (iand ,shut (iand (iand ,(on 'anl 'anl 'anr) (Lsyl ordLtSuccSelf ,(on 'anl 'anl 'anr))) ,(field-is j))) (iand (orrd (La1i ,(ne j 0))) (orrd (La1i ,(ne j 2)))))))
+			`(Lsyl lrwOpenKeeps (iand (iand anl (iand ,(on 'anl 'anl 'anr) ,(field-is j))) (iand (orrd (La1i ,(ne j 0))) (orrd (La1i ,(ne j 2)))))))
 		(define F
 			(fold (λ (F j) (add-theorem F (string->symbol (str "lrwNewStays" (number->string j))) '((N D A Q class) (e set)) (str changed " -> lrn_stays N D " nodes " e " (number-text j)) (named `(!! iald p (exp (Lmpd anr ,(new-stays j))))))) F '(1 3)))
 
@@ -80,7 +89,7 @@
 			(let* ((given (on 'anl 'anl 'anl)) (adds (on 'anl 'anr)) (e (pth given 'anl 'anl 'anr)) (at-e `(iand ,(pth given 'anl 'anl 'anl 'anl) ,e)) (now `(iand (iand ,(on 'anl 'anl 'anr) ,e) ,(on 'anr 'anl))))
 				(named `(iand (Lsyl (!! lrwLinkedOver y) (iand (iand ,(fst adds) (Lsyl lrwNewBelow ,now)) ,given))
 					(iand (Lsyl lrwSlotOf2 (iand ,at-e ,(on 'anr 'anr 'anr))) (iand (Lsyl lrwSlotOf0 (iand ,at-e ,(on 'anr 'anr 'anl))) (Lsyl lrnStays (iand (Lsyl lrwNewStays1 ,now) ,(pth adds 'anr 'anl 'anr)))))))))
-		(theorem F lrwQuotes ((M N D B L K V G class) (o e f set) (bound y set))
+		(theorem F lrwQuotes ((M N D B L K V G f class) (o e set) (bound y set))
 			(str #"(((((pNat B /\ ~ B = mz) /\ pNat e) /\ " last-in #") /\ (pNat o /\ paLT o e)) /\ lrn_nests M N B o L e u8) /\ lrn_adds N D B e mz f mz V G -> "
 				#"lrn_linked M D B o L e /\ ((lrn_slot D B e u2 (lrn_at B o) /\ (lrn_slot D B e mz u8 /\ lrn_slot D B e u1 (lrn_at B f))) /\ (((lrn_slot D B f mz mz /\ lrn_slot D B f u1 V) /\ lrn_slot D B f (Tb1 u1) G) /\ lrn_slot D B f u2 mz))")
 			(let* ((given (on 'anl 'anl)) (nests (on 'anl 'anr)) (link (on 'anr 'anl)) (leaf (on 'anr 'anr)) (kind (pth nests 'anr 'anr 'anl)))

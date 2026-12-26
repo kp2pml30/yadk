@@ -26,7 +26,8 @@
 		(define nodes "(lrc_nodes A Q)")
 		(define (cell k) (str "(pAdd (lrn_at " nodes " o) " (number-text k) ")"))
 		(define (field f) (str "(pAdd A " (number-text (offset (str "blf_reader_" f))) ")"))
-		(define changes (str "(blm_and (blm_span " (field "open") " " (field "root") ") (blm_and (blm_span " (cell 0) " " (cell 8) ") (blm_span " (cell 16) " " (cell 24) ")))"))
+		(define (changes-from x) (str "(blm_and (blm_span " x " " (field "root") ") (blm_and (blm_span " (cell 0) " " (cell 8) ") (blm_span " (cell 16) " " (cell 24) ")))"))
+		(define changes (changes-from (field "open")))
 		(define shut-given #"((pNat A /\ pNat Q) /\ ((pNat o /\ pNat e) /\ paLT o e))")
 		(define old-room "~ paLT (pAdd (pMul u40 Q) u40) (pMul u20 (ms o))")
 
@@ -35,15 +36,15 @@
 		(theorem F lrwNextArea ((M S class)) "blm_area M S u20 -> blm_area M (pAdd S u10) u8" `(Lsyl blk_part (iand Lid (Lsyl lrwNextIn,(on 'anl 'anl 'anl)))))
 
 		# -- The other words stay
-		(theorem F lrwShutKeeps ((M N A Q i j e class) (o x set))
-			(str "((" shut-given #" /\ blm_same " changes #" M N) /\ ((pNat i /\ paLT i e) /\ (pNat j /\ paLT j u4))) /\ ((~ i = o \/ ~ j = mz) /\ (~ i = o \/ ~ j = u2)) -> lrn_slot M " nodes " i j x -> lrn_slot N " nodes " i j x")
+		(theorem F lrwShutKeeps ((M N A Q X i j e class) (o x set))
+			(str "((" shut-given #" /\ blm_same " (changes-from "X") #" M N) /\ ((pNat i /\ paLT i e) /\ (pNat j /\ paLT j u4))) /\ ((~ i = o \/ ~ j = mz) /\ (~ i = o \/ ~ j = u2)) -> lrn_slot M " nodes " i j x -> lrn_slot N " nodes " i j x")
 			(let* ((given (on 'anl 'anl 'anl)) (sized (fst given)) (b `(Lsyl lrc_nat_nodes ,sized)) (i (on 'anl 'anr 'anl 'anl)) (j (on 'anl 'anr 'anr)) (cells `(iand (iand ,b (iand ,i ,(pth given 'anr 'anl 'anl))) ,j)))
 				`(Lsyl (blm_sameLoad blm_addSet xSetS) (iand ,(on 'anl 'anl 'anr) (iand (Lsyl lrwCellNat (iand (iand ,b ,i) ,(fst j)))
 					(Lsyl blh_clearBoth (iand
 						(Lsyl lrwCellStruct (iand (iand (iand ,b ,i) ,(fst j)) (iand ,((by-parts 'nat) sized "root") ,((by-parts 'order) sized "root" 'nodes))))
 						(Lsyl blh_clearBoth (iand (Lsyl lrwCellClear0 (iand ,cells ,(on 'anr 'anl))) (Lsyl lrwCellClear2 (iand ,cells ,(on 'anr 'anr))))))))))))
-		(theorem F lrwShuts ((M N A Q K class) (o e set))
-			(str "(" shut-given #" /\ blm_same " changes #" M N) /\ (mem_raw_loadRel N (lrn_at " nodes " o) u8 K /\\ mem_raw_loadRel N " (cell 16) " u8 mz) -> lrn_shuts M N " nodes " o e K")
+		(theorem F lrwShuts ((M N A Q K X class) (o e set))
+			(str "(" shut-given #" /\ blm_same " (changes-from "X") #" M N) /\ (mem_raw_loadRel N (lrn_at " nodes " o) u8 K /\\ mem_raw_loadRel N " (cell 16) " u8 mz) -> lrn_shuts M N " nodes " o e K")
 			(let* ((given (on 'anl 'anl)) (b `(Lsyl lrc_nat_nodes ,(fst given))) (o (pth given 'anr 'anl 'anl)) (e (pth given 'anr 'anl 'anr)) (o-e (pth given 'anr 'anr)) (l1 (λ (p) `(Lsyl ,p anl)))
 					(i (on 'anr 'anl 'anl 'anl 'anl)) (low (on 'anr 'anl 'anl 'anl 'anr)) (high (on 'anr 'anl 'anl 'anr)) (field (on 'anr 'anl 'anr))
 					(kept (λ (i-e not-o) `(!! iald i (!! iald j (!! iald x (exp (orrd (Lmpd ,(on 'anr 'anr)
