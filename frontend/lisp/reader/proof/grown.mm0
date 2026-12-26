@@ -1,0 +1,10 @@
+import "tree.mm0";
+--| A step more, the last one, with the link `j` of the step `i` to it and nothing else in it
+theorem lrt_moreSteps (M N R W Y D: class) (w i j c: set): $ (lrt_tree M R c W Y D /\ ((pr w i e. W /\ lrt_digit j) /\ lrt_lacks W (pr w j))) /\
+  (lrt_kept M N R c i j /\ (lrt_slot N R i j (lrt_at R c) /\ lrt_blank N R c)) -> lrt_tree N R (ms c) (lt_add W (pr (pr w j) c)) Y D $;
+--| The next number for the word `w`, which has none, in the step `i`
+theorem lrt_moreNumbers (M N R C W Y: class) (w i d: set): $ (lrt_tree M R C W Y d /\ (pr w i e. W /\ lrt_lacks Y w)) /\
+  (lrt_kept M N R C i u4 /\ lrt_slot N R i u4 (ms d)) -> lrt_tree N R C W (lt_add Y (pr w d)) (ms d) $;
+--| A memory with the same steps has the same tree; and the root alone is one
+theorem lrt_treeStays (M N R W Y D: class) (c: set): $ lrt_tree M R c W Y D /\ lrt_kept M N R c c mz -> lrt_tree N R c W Y D $;
+theorem lrt_treeRoot (M R: class): $ (pNat R /\ ~ R = mz) /\ lrt_blank M R mz -> lrt_tree M R u1 (lt_add mz (pr mz mz)) mz mz $;

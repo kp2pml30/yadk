@@ -1,0 +1,6 @@
+import "nodes.mm0";
+--| A complete node, and a list, are the same datums in a memory with the same nodes there
+theorem lrn_isStays (M N B Q R: class) (x e d: set): $ lrn_is M B Q x e d /\ (lrn_kept M N B x e x /\ lrn_less Q R) -> lrn_is N B R x e d $;
+theorem lrn_listStays (M N B Q R: class) (w p s e d: set): $ lrn_list M B Q w p s e d /\ (lrn_kept M N B s e e /\ lrn_less Q R) -> lrn_list N B R w p s e d $;
+theorem lrn_isEnds (M B Q: class) (x e d: set): $ lrn_is M B Q x e d -> (pNat x /\ pNat e) /\ paLT x e $;
+theorem lrn_listEnds (M B Q: class) (w p s e d: set): $ lrn_list M B Q w p s e d -> (pNat s /\ pNat e) /\ ~ paLT e s $;

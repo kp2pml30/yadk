@@ -1,0 +1,7 @@
+import "lines.mm0";
+import "../../push/ascii.mm0";
+--| Octets can be turned round
+theorem lrn_turned {t: set} (a d: set): $ lrn_each a -> E. t lrn_onto a d t $;
+theorem lrn_stretchEach (T: class) (q n l: set): $ lrn_stretch T q n l -> lrn_each l $;
+--| A run of the text is ASCII, so UTF-8 of itself
+theorem lrn_stretchDecodes (T: class) (q n l t: set): $ lrn_stretch T q n l /\ lrn_onto l lm_nil t -> lp_decodes t t $;

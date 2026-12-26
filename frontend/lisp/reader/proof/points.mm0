@@ -1,0 +1,12 @@
+import "tails.mm0";
+--| The open list `O` waits for the datum behind its dot
+def lrn_points (M N B O E: class): wff = $ ((lrn_kept M N B mz O O /\ lrn_kept M N B (ms O) E E) /\ lrn_stays M N B O u1) /\
+  (lrn_stays M N B O u2 /\ lrn_slot N B O mz (Tb1 (Tb1 u1))) $;
+--| For the machine that is `lr_open` before the dot has an end, and `lr_tail` behind it
+def lrn_pointed (N B Q O L E K A J: class): wff = $ (K = pr (lr_open mz A) J /\ lrn_some A) /\ lrn_top N B Q O L E (pr (lr_tail A) J) $;
+theorem lrn_setsPoint {a j: set} (M N B Q: class) (o l e k: set): $ (lrn_top M B Q o l e k /\ lrn_slot M B o mz (Tb1 u1)) /\
+  (~ l = mz /\ lrn_points M N B o e) -> E. a E. j lrn_pointed N B Q o l e k a j $;
+--| Where the loop to the last node before the dot begins
+def lrn_looksFrom (M B Q O Z T A: class): wff = $ (lrn_slot M B O u1 (lrn_at B A) /\ lrn_ahead M B Q A Z) /\
+  (lrn_slot M B Z u2 (lrn_at B T) /\ (pNat T /\ paLT Z T)) $;
+theorem lrn_dotLoop {a: set} (M B Q: class) (o l e k z t: set): $ lrn_dotted M B Q o l e k z t -> E. a lrn_looksFrom M B Q o z t a $;

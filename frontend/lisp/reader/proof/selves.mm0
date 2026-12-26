@@ -1,0 +1,4 @@
+import "leaves.mm0";
+import "../../push/leaves.mm0";
+--| The datum of a node is the same value in the dialect and in the machine of the meaning, for any program
+theorem lrn_isItself (N B Y T: class) (x e d: set) {m: set}: $ lrn_is N B (lrn_leafs Y T) x e d -> A. m lpr_value m d d $;

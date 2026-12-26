@@ -1,0 +1,26 @@
+import "segs.mm0";
+--| What is open in the list `O` behind which the node `X` is the last one: the list has the kind `K`, and the datums `A` before `X`
+def lrn_some (A: class) (.x .a: set): wff = $ E. x E. a A = lm_pair x a $;
+def lrn_holds (K F A: class): wff = $
+  ((K = Tb0 (Tb1 u1) /\ F = lr_open u1 A \/ K = Tb1 u1 /\ F = lr_open mz A) \/ (K = Tb1 u2 /\ (F = lr_open lt_c8 A /\ lrn_each A) \/
+    K = u4 /\ (F = lr_tail A /\ lrn_some A))) \/ K = u8 /\ (F = lr_mark lr_quote /\ A = lm_pair lr_quote lm_nil) $;
+def lrn_held (M B Q O X F: class) (.k .v .a: set): wff = $ E. k E. v E. a ((lrn_slot M B O mz k /\ lrn_slot M B O u1 v) /\
+  ((pNat O /\ lrn_seg M B Q v (lrn_at B X) (ms O) X a) /\ lrn_holds k F a)) $;
+--| The lists around the node `X`, as the machine has them: `next` of an open list is the one around it, and that of the text is 0. None of
+--| them is a list of octets
+def lrn_deep (F: class) (.a: set): wff = $ ~ E. a F = lr_open lt_c8 a $;
+def lrn_around (M B Q O X F: class): wff = $ lrn_held M B Q O X F /\ lrn_deep F $;
+def lrn_outerEdge (M B Q: class) (i y: set) (.x .o .f .k: set): wff = $
+  E. x (((pNat x /\ lrn_slot M B x mz (Tb0 (Tb1 u1))) /\ lrn_slot M B x u2 mz) /\ y = pr x mz) \/
+  E. x E. o E. f E. k (((pNat x /\ lrn_slot M B x u2 (lrn_at B o)) /\ (lrn_around M B Q o x f /\ pr o k e. i)) /\ y = pr x (pr f k)) $;
+def lrn_outerRule (M B Q: class) (.i .y: set): class = $ relationClass i y (lrn_outerEdge M B Q i y) $;
+def lrn_outer (M B Q X K: class): wff = $ sx_ind (lrn_outerRule M B Q) (pr X K) $;
+theorem lrn_outerRoot (M B Q: class) (x: set): $ (pNat x /\ lrn_slot M B x mz (Tb0 (Tb1 u1))) /\ lrn_slot M B x u2 mz -> lrn_outer M B Q x mz $;
+theorem lrn_outerMore (M B Q: class) (x o f k: set): $ ((pNat x /\ lrn_slot M B x u2 (lrn_at B o)) /\ lrn_around M B Q o x f) /\ lrn_outer M B Q o k ->
+  lrn_outer M B Q x (pr f k) $;
+--| What is around a node stays where the nodes below it do, and what is next to it
+def lrn_stays (M N B X J: class) (.p: set): wff = $ A. p (lrn_slot M B X J p -> lrn_slot N B X J p) $;
+def lrn_fixed (M N B X: class): wff =
+  $ lrn_kept M N B mz X X /\ (lrn_stays M N B X u2 /\ (lrn_slot M B X mz (Tb0 (Tb1 u1)) -> lrn_slot N B X mz (Tb0 (Tb1 u1)))) $;
+theorem lrn_outerStays (M N B Q R: class) (x k: set): $ lrn_outer M B Q x k /\ (lrn_fixed M N B x /\ lrn_less Q R) -> lrn_outer N B R x k $;
+theorem lrn_aroundOf (M B Q: class) (o x f: set): $ lrn_held M B Q o x f /\ ~ lrn_slot M B o mz (Tb1 u2) -> lrn_around M B Q o x f $;

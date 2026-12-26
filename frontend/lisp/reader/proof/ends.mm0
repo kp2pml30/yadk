@@ -1,0 +1,4 @@
+import "leaves.mm0";
+theorem lrn_numbered {d m: set} (s n: set): $ pNat n -> E. d lr_number s n d $;
+--| What a word goes on with is no octet of a boolean, and none of the numbers of R7RS with a point begins it
+theorem lrn_plainNames (l: set): $ lrn_plain l -> (~ l = lrn_true /\ ~ l = lrn_false) /\ ~ lr_pointed l $;

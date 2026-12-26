@@ -1,0 +1,82 @@
+import "turns.mm0";
+--| The nodes below `E`, the words and the token stay when the arena grows
+theorem lrn_readyStays (T P M N B Y Z R G J S W: class) (o l e: set): $
+  lrn_ready T P M B Y R G J S W o l e /\ ((lrn_kept M N B mz e e /\ lrn_less Y Z) /\ (lrt_once Z /\ lrt_sole Z)) -> lrn_ready T P N B Z R G J S W o l e $;
+theorem lrn_comesStays (T P M N B Q: class) (o x e: set): $ lrn_comes T P M B Q o x e /\ lrn_kept M N B mz e e -> lrn_comes T P N B Q o x e $;
+--| An octet of the text that only changes the token, by the row and the class of the octet
+theorem lrn_at0White (T P M B Y G J S W H I D U O L E: class) (c r: set): $
+  (lrn_ready T P M B Y mz G J S W O L E /\ (pNat P /\ pr P c e. T)) /\ ((pNat c /\ pNat r) /\ (lrn_class c r /\ paLT r u2)) ->
+  lrn_ready T (ms P) M B Y mz H I D U O L E $;
+theorem lrn_at0Digit (T P M B Y G J S W H U O L E: class) (c d: set): $
+  (lrn_ready T P M B Y mz G J S W O L E /\ (pNat P /\ pr P c e. T)) /\ ((pNat c /\ lrn_class c u4) /\ (pNat d /\ c = pAdd d sxt_c0)) ->
+  lrn_ready T (ms P) M B Y (Tb0 (Tb1 u1)) H d mz U O L E $;
+theorem lrn_at0Sign (T P M B Y G J S W H I D O L E: class) (c w: set): $
+  (lrn_ready T P M B Y mz G J S W O L E /\ (pNat P /\ pr P c e. T)) /\ ((pNat c /\ lrn_class c (Tb1 u2)) /\ (lrn_signed D c /\ lrn_four mz c w)) ->
+  lrn_ready T (ms P) M B Y (Tb1 u2) H I D w O L E $;
+theorem lrn_at0Word (T P M B Y G J S W H I D O L E: class) (c w: set): $
+  (lrn_ready T P M B Y mz G J S W O L E /\ (pNat P /\ pr P c e. T)) /\ ((pNat c /\ lrn_class c (Tb0 (Tb1 u1))) /\ lrn_four mz c w) ->
+  lrn_ready T (ms P) M B Y (Tb1 (Tb1 u1)) H I D w O L E $;
+theorem lrn_at0Hash (T P M B Y G J S W H I D U O L E: class) (c: set): $
+  (lrn_ready T P M B Y mz G J S W O L E /\ (pNat P /\ pr P c e. T)) /\ (pNat c /\ lrn_class c (Tb1 (Tb1 u1))) -> lrn_ready T (ms P) M B Y u2 H I D U O L E $;
+theorem lrn_at0String (T M B Y G J S W I D U O L E: class) (c g: set): $
+  (lrn_ready T g M B Y mz G J S W O L E /\ (pNat g /\ pr g c e. T)) /\ ((pNat c /\ lrn_class c (Tb0 (Tb1 u2))) /\ pNat g) ->
+  lrn_ready T (ms g) M B Y u8 g I D U O L E $;
+theorem lrn_at1Line (T P M B Y G J S W H I D U O L E: class) (c: set): $
+  (lrn_ready T P M B Y u1 G J S W O L E /\ (pNat P /\ pr P c e. T)) /\ (pNat c /\ lrn_class c mz) -> lrn_ready T (ms P) M B Y mz H I D U O L E $;
+theorem lrn_at1More (T P M B Y G J S W H I D U O L E: class) (c r: set): $
+  (lrn_ready T P M B Y u1 G J S W O L E /\ (pNat P /\ pr P c e. T)) /\ (((pNat c /\ lrn_class c r) /\ ~ r = mz) /\ paLT c u80) ->
+  lrn_ready T (ms P) M B Y u1 H I D U O L E $;
+theorem lrn_at2Line (T P M B Y G J S W H I D U O L E: class) (c: set): $
+  (lrn_ready T P M B Y u2 G J S W O L E /\ (pNat P /\ pr P c e. T)) /\ (pNat c /\ lrn_class c mz) -> lrn_ready T (ms P) M B Y mz H I D U O L E $;
+theorem lrn_at2Space (T P M B Y G J S W H I D U O L E: class) (c: set): $
+  (lrn_ready T P M B Y u2 G J S W O L E /\ (pNat P /\ pr P c e. T)) /\ c = sxt_space -> lrn_ready T (ms P) M B Y u1 H I D U O L E $;
+theorem lrn_at2Letter (T P M B Y G J S W H I D O L E: class) (c v w: set): $
+  (lrn_ready T P M B Y u2 G J S W O L E /\ (pNat P /\ pr P c e. T)) /\ ((pNat c /\ sxt_from sxt_a c sxt_z) /\ (lrn_four mz sxt_hash v /\ lrn_four v c w)) ->
+  lrn_ready T (ms P) M B Y u4 H I D w O L E $;
+theorem lrn_at4More (T P M B Y G J S H I D O L E: class) (c r w v: set): $
+  (lrn_ready T P M B Y u4 G J S w O L E /\ (pNat P /\ pr P c e. T)) /\
+    (lrn_four w c v /\ ((pNat c /\ pNat r) /\ (lrn_class c r /\ (~ paLT r u4 /\ paLT r (Tb1 (Tb1 u1)))))) -> lrn_ready T (ms P) M B Y u4 H I D v O L E $;
+theorem lrn_at5Digit (T P M B Y G J S W H U O L E: class) (c d: set): $
+  (lrn_ready T P M B Y (Tb1 u2) G J S W O L E /\ (pNat P /\ pr P c e. T)) /\ ((pNat c /\ lrn_class c u4) /\ (pNat d /\ c = pAdd d sxt_c0)) ->
+  lrn_ready T (ms P) M B Y (Tb0 (Tb1 u1)) H d S U O L E $;
+theorem lrn_at5Word (T P M B Y G J S H I D O L E: class) (c r w v: set): $
+  (lrn_ready T P M B Y (Tb1 u2) G J S w O L E /\ (pNat P /\ pr P c e. T)) /\
+    (lrn_four w c v /\ (((pNat c /\ pNat r) /\ (lrn_class c r /\ (~ paLT r u4 /\ paLT r (Tb1 (Tb1 u1))))) /\ ~ r = u4)) ->
+  lrn_ready T (ms P) M B Y (Tb1 (Tb1 u1)) H I D v O L E $;
+theorem lrn_at6More (T P M B Y G J S W H U O L E: class) (c d m: set): $
+  (lrn_ready T P M B Y (Tb0 (Tb1 u1)) G J S W O L E /\ (pNat P /\ pr P c e. T)) /\
+    (((pNat c /\ lrn_class c u4) /\ (pNat d /\ c = pAdd d sxt_c0)) /\ (m = pAdd (pMul lr_ten J) d /\ (pNat m /\ ~ paLT u20000000 m))) ->
+  lrn_ready T (ms P) M B Y (Tb0 (Tb1 u1)) H m S U O L E $;
+theorem lrn_at7More (T P M B Y G J S H I D O L E: class) (c r w v: set): $
+  (lrn_ready T P M B Y (Tb1 (Tb1 u1)) G J S w O L E /\ (pNat P /\ pr P c e. T)) /\
+    (lrn_four w c v /\ ((pNat c /\ pNat r) /\ (lrn_class c r /\ (~ paLT r u4 /\ paLT r (Tb1 (Tb1 u1)))))) ->
+  lrn_ready T (ms P) M B Y (Tb1 (Tb1 u1)) H I D v O L E $;
+theorem lrn_at8More (T M B Y J S W I D U O L E: class) (c g p: set): $
+  (lrn_ready T p M B Y u8 g J S W O L E /\ (pNat p /\ pr p c e. T)) /\
+    ((pNat g /\ (pr p c e. T /\ pNat c)) /\ (paLT c u80 /\ (~ c = lr_double /\ ~ c = lr_escapes))) -> lrn_ready T (ms p) M B Y u8 g I D U O L E $;
+--| The octet behind a token ends it, and " ends a string: the token is the leaf `f`, new in the list `o`. After `lrn_comesWaits`, which needs no block,
+--| the row 0 takes that octet
+theorem lrn_at5Ends (T P M N B Y Z G J S: class) (o l e f c r v q w: set): $
+  ((lrn_ready T P M B Y (Tb1 u2) G J S w o l e /\ (pNat P /\ pr P c e. T)) /\ (pr w v e. Z /\ ((pNat c /\ pNat r) /\ (lrn_class c r /\ paLT r u4)))) /\
+    ((((pNat B /\ ~ B = mz) /\ lrn_less Y Z) /\ f = ms e) /\ (lrn_adds M N B o l e mz v q /\ lrn_fits M B o mz v)) -> lrn_comes T P N B (lrn_leafs Z T) o e f $;
+theorem lrn_at6Ends (T P M N B Y Z G J S W: class) (o l e f c r v q: set): $
+  ((lrn_ready T P M B Y (Tb0 (Tb1 u1)) G J S W o l e /\ (pNat P /\ pr P c e. T)) /\ (lrn_worth S J v /\ ((pNat c /\ pNat r) /\ (lrn_class c r /\ paLT r u4)))) /\
+    ((((pNat B /\ ~ B = mz) /\ lrn_less Y Z) /\ f = ms e) /\ (lrn_adds M N B o l e u1 v q /\ lrn_fits M B o u1 v)) -> lrn_comes T P N B (lrn_leafs Z T) o e f $;
+theorem lrn_at7Ends (T P M N B Y Z G J S: class) (o l e f c r v q w: set): $
+  ((lrn_ready T P M B Y (Tb1 (Tb1 u1)) G J S w o l e /\ (pNat P /\ pr P c e. T)) /\
+    ((pr w v e. Z /\ (lrn_owns Z /\ (paLT v (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u1))))) \/ paLT (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1))))) v))) /\
+      ((pNat c /\ pNat r) /\ (lrn_class c r /\ paLT r u4)))) /\
+    ((((pNat B /\ ~ B = mz) /\ lrn_less Y Z) /\ f = ms e) /\ (lrn_adds M N B o l e mz v q /\ lrn_fits M B o mz v)) -> lrn_comes T P N B (lrn_leafs Z T) o e f $;
+theorem lrn_at8Ends (T M N B Y Z J S W: class) (o l e f c g v p: set): $
+  ((lrn_ready T p M B Y u8 g J S W o l e /\ (pNat p /\ pr p c e. T)) /\ ((pNat g /\ (pNat v /\ p = pAdd (ms g) v)) /\ c = lr_double)) /\
+    ((((pNat B /\ ~ B = mz) /\ lrn_less Y Z) /\ f = ms e) /\ (lrn_adds M N B o l e u2 v g /\ lrn_fits M B o u2 v)) -> lrn_comes T (ms p) N B (lrn_leafs Z T) o e f $;
+--| The symbol `V` of the word `N` behind a `#`: `#true` is `#t`, and `#false` is `#f`
+def lrn_constOf (N V: class): wff = $
+  (((N = Tb1 (Tb0 (Tb1 u1)) /\ V = Tb1 (Tb0 (Tb1 u1)) \/ N = Tb0 (Tb1 (Tb1 u1)) /\ V = Tb0 (Tb1 (Tb1 u1))) \/
+    (N = Tb1 (Tb1 (Tb1 u1)) /\ V = Tb1 (Tb1 (Tb1 u1)) \/ N = Tb0 u8 /\ V = Tb0 u8)) \/
+   (((N = Tb1 u8 /\ V = Tb1 u8 \/ N = Tb0 (Tb1 u4) /\ V = Tb0 (Tb1 u4)) \/ (N = Tb1 (Tb1 u4) /\ V = Tb1 (Tb1 u4) \/ N = Tb0 (Tb0 (Tb1 u2)) /\ V = Tb1 (Tb1 u4))) \/
+    (N = Tb1 (Tb0 (Tb1 u2)) /\ V = Tb1 (Tb0 (Tb1 u2)) \/ N = Tb0 (Tb1 (Tb1 u2)) /\ V = Tb1 (Tb0 (Tb1 u2))))) $;
+theorem lrn_at4Ends (T P M N B Y Z G J S: class) (o l e f c r v q w n: set): $
+  ((lrn_ready T P M B Y u4 G J S w o l e /\ (pNat P /\ pr P c e. T)) /\
+    (((pr w n e. Z /\ lrn_owns Z) /\ lrn_constOf n v) /\ ((pNat c /\ pNat r) /\ (lrn_class c r /\ paLT r u4)))) /\
+    ((((pNat B /\ ~ B = mz) /\ lrn_less Y Z) /\ f = ms e) /\ (lrn_adds M N B o l e mz v q /\ lrn_fits M B o mz v)) -> lrn_comes T P N B (lrn_leafs Z T) o e f $;

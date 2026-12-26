@@ -1,0 +1,4 @@
+import "owns.mm0";
+--| `I` octets of the reader's own words, which are 364, make 4 steps each at most, and the root is 1
+theorem lrn_startSteps (I A: class): $ ((pNat I /\ pNat A) /\ ~ paLT (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 u1)))))))) I) /\ ~ paLT (pAdd (pMul u4 I) u1) A ->
+  ~ paLT (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 u1)))))))))) A $;

@@ -1,0 +1,6 @@
+import "spells.mm0";
+theorem lrn_fourOne (w b v u: set): $ lrn_four w b v /\ lrn_four w b u -> v = u $;
+theorem lrn_fourBack (w b v x d: set): $ lrn_four w b v /\ lrn_four x d v -> w = x /\ b = d $;
+--| From the root on, a word of the tree is 1 word of characters, and that has 1 word of the tree
+theorem lrn_spellsSame (w l k: set): $ lrn_spells mz w l /\ lrn_spells mz w k -> k = l $;
+theorem lrn_spellsApart (w v l: set): $ lrn_spells mz w l /\ lrn_spells mz v l -> v = w $;

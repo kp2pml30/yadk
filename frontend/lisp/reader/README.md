@@ -93,5 +93,9 @@ pushes, writes or makes more than the count knows; write `parts.myair` again whe
 - `main.myair`: stdin; `write.myair`: the end of `reader`; `compile.myair`: that of `both`
 - `parts.scm`: the words that the reader knows, and the shares; it writes `parts.myair`
 - `runtime.scm`: what goes in front of a text
+- `proof/`: the first loop against `lr_step`, without its blocks. A block needs `turns.mm0` and `octets.mm0` (the arena and the text, from an octet to the
+  next one), `whole.mm0` (the end) and `ledger.scm` (what is used). The steps of the machine alone, `lrnAt…` of `table.scm`, and the generated `lrn_paid` steps
+  of `ledger.scm` have statements with local definitions: import them from the `.scm`. So do the start, `lrn_begun` and `lrn_left` of `begins.scm`: the own words
+  get the numbers from 0 to 57. `loops.mm0` is the induction for the `'` that a datum completes
 - `tests/check.sh [YA-ELAB [COUNT [SEED]]]`: all tests; with `SHAPES=1` how much of the arena the worst texts use. Each compiled program runs with
   1 GiB of memory (`elab/limited.sh`), as those that are tested have no collector. So it needs `systemd-run --user` and refuses to run without it
