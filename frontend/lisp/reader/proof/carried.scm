@@ -1,0 +1,137 @@
+# A body as records, and the blocks: they are the same where their octets are moved to
+(define-library (frontend lisp reader proof carried)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(frontend sx text terms)
+		(only (frontend sx source tac) tset)
+		(only (frontend lisp source machine) flat)
+		(only (frontend lisp push ops) use-all)
+		(only (frontend lisp push over) over-classes)
+		(only (frontend lisp push intro) close-0 close-1 close-2)
+		(only (frontend lisp reader proof rounds) ruled with-class in-class)
+		(only (frontend lisp reader proof shifts) goes goes-on goes-nowhere one-more both cursor-set)
+		(prefix (only (frontend lisp reader proof shifts) F) frontend/lisp/reader/proof/shifts:))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/reader/proof/carried"))
+		(import-unit F frontend/lisp/reader/proof/shifts:F)
+
+		# -- How a body is put together
+		(def F local lrlCodeEdge ((O C L class) (i y set) (dummy u v w n k j x f l e set)) wff
+			(flat #"E. u E. n E. f E. k E. v E. w ((blv_lispOp O C L n u f w /\ blv_isCode w (ms n) k v e. i) /\ y = blv_isCode u n (yb_let n f k) v) \/
+				E. u E. n E. x E. k E. j E. v E. w E. e ((blv_record O u (blv_put (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz x mz mz mz) mz w /\
+					(blv_isCode w n k e e. i /\ blv_isCode e n j v e. i)) /\ y = blv_isCode u n (yb_branch x k j) v) \/
+				E. u E. n E. k E. x E. v (blv_record O u (blv_put (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz k x mz mz) mz v /\ y = blv_isCode u n (ll_return k x) v) \/
+				E. u E. n E. x E. l E. k E. e E. v ((blv_record O u (blv_put (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz x k mz e) (pAdd e n) v /\
+					(blv_args O u e l /\ blv_zeros O u e n)) /\ y = blv_isCode u n (ll_apply x l k) v)"))
+		(theorem F lrlOpC ((O C L N U F V M W G X class)) #"N = M /\ (U = W /\ (F = G /\ V = X)) -> (blv_lispOp O C L N U F V <-> blv_lispOp O C L M W G X)" (proof (by congr)))
+		(theorem F lrlArgsAllC ((O U E L W M K class)) #"U = W /\ (E = M /\ L = K) -> (blv_args O U E L <-> blv_args O W M K)" (proof (by congr)))
+		(define opaque '(blv_lispOp blv_record blv_args blv_zeros))
+		(define same '(lrlOpC lrlRecordAllC lrlArgsAllC lrlZerosAllC))
+		(define (decided . more) `(:steps (by decide ,@opaque ,@more)))
+		(define F (ruled F "lrlCode" '((O C L class)) "lrlCodeEdge" "blv_codeRule" opaque same 'd1 'd2 'd3 'd4 'd5 'd6 'd7 'd8 'd9 'e1))
+		(theorem F lrlCodeLetStep ((O C L class) (u n f k v w m r z y i set))
+			(flat #"(((((((blv_lispOp O C L n u f w /\ m = ms n) /\ r = blv_isCode w m k v) /\ z = blv_isCode w m k v) /\ y = blv_isCode u n (yb_let n f k) v) /\ r es. i) /\ z es. i)) ->
+				lrlCodeEdge O C L i y") (decided `(same ,@same)))
+		(theorem F lrlCodeLetOf ((O C L class) (u n f k v w m set))
+			#"(blv_lispOp O C L n u f w /\ m = ms n) /\ blv_code O C L w m k v -> blv_code O C L u n (yb_let n f k) v"
+			(close-1 'lrlCodeAt 'lrlCodeLetStep '((u . n) (5 n f . k) . v) 'anl 'anr))
+		# the records of the 3 ends in O, at U and up to V
+		(define (branches o u v) (str "blv_record " o " " u " (blv_put (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz x mz mz mz) mz " v))
+		(define (returns o u v) (str "blv_record " o " " u " (blv_put (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz k x mz mz) mz " v))
+		(define (applies o u v) (str "(blv_record " o " " u " (blv_put (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz x k mz e) (pAdd e n) " v
+			" /\\ (blv_args " o " " u " e l /\\ blv_zeros " o " " u " e n))"))
+		(theorem F lrlCodeBranchStep ((O C L class) (u n x k j v w e r z y i set))
+			(str "((((" (branches "O" "u" "w") #" /\ r = blv_isCode w n k e) /\ z = blv_isCode e n j v) /\ y = blv_isCode u n (yb_branch x k j) v) /\ r es. i) /\ z es. i -> lrlCodeEdge O C L i y")
+			(decided `(same ,@same)))
+		(theorem F lrlCodeBranch ((O C L class) (u n x k j v w e set))
+			(str (branches "O" "u" "w") #" /\ (blv_code O C L w n k e /\ blv_code O C L e n j v) -> blv_code O C L u n (yb_branch x k j) v")
+			(close-2 'lrlCodeAt 'lrlCodeBranchStep '((u . n) (7 x k . j) . v) 'anl (fst 'anr) (snd 'anr)))
+		(theorem F lrlCodeReturnStep ((O C L class) (u n k x v y i set)) (str (returns "O" "u" "v") #" /\ y = blv_isCode u n (ll_return k x) v -> lrlCodeEdge O C L i y")
+			(decided `(same ,@same)))
+		(theorem F lrlCodeReturn ((O C L class) (u n k x v set)) (str (returns "O" "u" "v") " -> blv_code O C L u n (ll_return k x) v")
+			(close-0 'lrlCodeAt 'lrlCodeReturnStep '((u . n) (13 k . x) . v)))
+		(theorem F lrlCodeApplyStep ((O C L class) (u n x l k e v y i set)) (str (applies "O" "u" "v") #" /\ y = blv_isCode u n (ll_apply x l k) v -> lrlCodeEdge O C L i y")
+			(decided `(same ,@same)))
+		(theorem F lrlCodeApply ((O C L class) (u n x l k e v set)) (str (applies "O" "u" "v") " -> blv_code O C L u n (ll_apply x l k) v")
+			(close-0 'lrlCodeAt 'lrlCodeApplyStep '((u . n) (14 x l . k) . v)))
+		(theorem F lrlCodeC ((O C L U N K V A B D E class)) #"U = A /\ (N = B /\ (K = D /\ V = E)) -> (blv_code O C L U N K V <-> blv_code O C L A B D E)" (proof (by congr)))
+		(theorem F lrlCodeLet ((O C L class) (u n f k v w set)) #"blv_lispOp O C L n u f w /\ blv_code O C L w (ms n) k v -> blv_code O C L u n (yb_let n f k) v"
+			`(!! opsUse m (La1i smMsSet) (Lsyl lrlCodeLetOf (iand (iand ,(fst 'anl) anr) (mpbird (Lsyl lrlCodeC (iand ,refl (iand anr (iand ,refl ,refl)))) ,(snd 'anl))))))
+		# the same for cursors that are classes
+		(define F (fold (over-classes '(O C L)) F (list
+			'(lrlCodeLet (U N F K V W) "blv_lispOp O C L N U F W /\\ blv_code O C L W (ms N) K V -> blv_code O C L U N (yb_let N F K) V")
+			(list 'lrlCodeBranch '(U N X K J V W E)
+				"blv_record O U (blv_put (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz X mz mz mz) mz W /\\ (blv_code O C L W N K E /\\ blv_code O C L E N J V) -> blv_code O C L U N (yb_branch X K J) V")
+			(list 'lrlCodeReturn '(U N K X V) "blv_record O U (blv_put (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz K X mz mz) mz V -> blv_code O C L U N (ll_return K X) V")
+			(list 'lrlCodeApply '(U N X H K E V) (str "blv_record O U (blv_put (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz X K mz E) (pAdd E N) V /\\ "
+				"(blv_args O U E H /\\ blv_zeros O U E N) -> blv_code O C L U N (ll_apply X H K) V")))))
+
+		# -- The body H at U in O goes on in Q
+		(def F local lrlCodeGoes ((Q P D E T S B K N H I J V class) (dummy a2 b2 set)) wff (goes "blv_code Q B K (lrl_at D S I J) N H (lrl_at D S a2 b2)"))
+		(def F local lrlCodeIf ((Q P D E T S B K U N H V I J class)) wff #"U = lrl_at P T I J /\ (pNat I /\ pNat J) -> lrlCodeGoes Q P D E T S B K N H I J V")
+		(def F local lrlCodeAll ((Q P D E T S B K U N H V class) (dummy i2 j2 set)) wff "A. i2 A. j2 lrlCodeIf Q P D E T S B K U N H V i2 j2")
+		(def F local lrlCodeKeep ((O Q P D E T S C B L K U N H V class)) wff (str both #" /\ pNat N -> lrlCodeAll Q P D E T S B K U N H V"))
+		(theorem F lrlCodeIfC ((Q P D E T S B K U N H V I J A G class)) #"I = A /\ J = G -> (lrlCodeIf Q P D E T S B K U N H V I J <-> lrlCodeIf Q P D E T S B K U N H V A G)" (proof (by congr)))
+		(theorem F lrlCodeAllUse ((Q P D E T S B K U N H V class) (i j set)) "lrlCodeAll Q P D E T S B K U N H V -> lrlCodeIf Q P D E T S B K U N H V i j"
+			(use-all '(i1 j1) '(i j) 'lrlCodeIfC))
+		(theorem F lrlCodeKeepC ((O Q P D E T S C B L K U N H V A G M X class))
+			#"U = A /\ (N = G /\ (H = M /\ V = X)) -> (lrlCodeKeep O Q P D E T S C B L K U N H V <-> lrlCodeKeep O Q P D E T S C B L K A G M X)" (proof (by congr)))
+		(define at-place #"(u = lrl_at P T i g /\ (pNat i /\ pNat g))")
+		(define (more facts body) (str "((" both #" /\ pNat n) /\ (" facts ")) /\\ " at-place " -> lrlCodeGoes Q P D E T S B K n " body " i g v"))
+		(define all-moves (fst (fst 'anl)))
+		(define moves (fst all-moves))
+		(define facts (snd 'anl))
+		(define count (snd (fst 'anl)))
+		(define cursors (λ (n) (map (λ (i) cursor-set) (iota 0 1 n))))
+		(define (body-at p) (λ (is) `(Lmpd ,is (Lsyl lrlCodeAllUse ,p))))
+		(theorem F lrlCodeLetGoes ((O Q P D E T S C B L K class) (u n f k v w i g set))
+			(more #"blv_lispOp O C L n u f w /\ lrlCodeAll Q P D E T S B K w (ms n) k v" "(yb_let n f k)")
+			(goes-on moves 'anr
+				(list (λ (is) `(Lsyl lrlOpGoesOn (iand (iand ,all-moves(iand ,is ,count)) ,(fst facts)))) (body-at (down (snd facts))))
+				(λ (one rest) `(Lsyl (lrlCodeLetAt ,cursor-set xSetS xSetS xSetS ,cursor-set ,cursor-set) (iand ,one ,rest)))))
+		(theorem F lrlCodeBranchGoes ((O Q P D E T S C B L K class) (u n x k j v w e i g set))
+			(more (str (branches "O" "u" "w") #" /\ (lrlCodeAll Q P D E T S B K w n k e /\ lrlCodeAll Q P D E T S B K e n j v)") "(yb_branch x k j)")
+			(goes-on moves 'anr
+				(list (λ (is) `(Lsyl lrlOne (iand (iand ,moves ,is) ,(fst facts)))) (body-at (down (fst (snd facts)))) (body-at (downs 2 (snd (snd facts)))))
+				(λ (one k j) `(Lsyl (lrlCodeBranchAt ,cursor-set xSetS xSetS xSetS xSetS ,cursor-set ,cursor-set ,cursor-set) (iand ,(snd one) (iand ,k ,j))))))
+		(theorem F lrlCodeReturnGoes ((O Q P D E T S C B L K class) (u n k x v i g set)) (more (returns "O" "u" "v") "(ll_return k x)")
+			(one-more `(Lsyl lrlOne (iand (iand ,moves anr) ,facts)) (λ (is) `(Lsyl (lrlCodeReturnAt ,cursor-set xSetS xSetS xSetS ,cursor-set) ,(snd is)))))
+		(theorem F lrlFirstIn ((E N class)) #"pNat E /\ pNat N -> ~ paLT (pAdd E N) E" (proof (by lia)))
+		(theorem F lrlCodeApplyGoes ((O Q P D E T S C B L K class) (u n x l k e v i g set)) (more (applies "O" "u" "v") "(ll_apply x l k)")
+			(one-more `(Lsyl lrlOne (iand (iand ,moves anr) ,(fst facts))) (λ (is)
+				(let* ((facts (downs 2 facts)) (n (downs 2 count)) (e `(Lsyl (!! lrlLastNat ,(num-set 99) ,(num-set 0) ,(num-set 0) xSetS xSetS ,(num-set 0)) ,(fst facts))) (size `(sylc pAddNat ,e ,n))
+						(items `(Lsyl lrlItemsHere (iand (iand ,(fst is) ,(fst (snd (up 2)))) ,size))))
+					`(Lsyl (lrlCodeApplyAt ,cursor-set xSetS xSetS xSetS xSetS xSetS ,cursor-set) (iand ,(snd is) (iand
+						(Lsyl lrlArgsSeen (iand (iand ,items (iand (iand ,e ,size) (Lsyl lrlFirstIn (iand ,e ,n)))) ,(fst (snd facts))))
+						(Lsyl lrlZerosSeen (iand (iand ,items (iand (iand ,e (iand ,n ,size)) (Lsyl lrcNotLess ,size))) ,(snd (snd facts)))))))))))
+
+		# -- By induction
+		(define (all-places p) `(!! iald i (!! iald g (exp ,p))))
+		(define keep "lrlCodeKeep O Q P D E T S C B L K ")
+		(define bothn (str both #" /\ pNat n"))
+		(theorem F lrlCodeLetKeep ((O Q P D E T S C B L K class) (u n f k v w set))
+			(str #"blv_lispOp O C L n u f w /\ " keep "w (ms n) k v -> " keep "u n (yb_let n f k) v")
+			`(exp ,(all-places `(Lsyl lrlCodeLetGoes (iand (iand ,(snd (up 1)) (iand ,(fst (fst (up 1)))
+				(Lmpd (iand ,(fst (snd (up 1))) (Lsyl pSuccNat ,(snd (snd (up 1))))) ,(snd (fst (up 1)))))) anr)))))
+		(theorem F lrlCodeBranchKeep ((O Q P D E T S C B L K class) (u n x k j v w e set))
+			(str (branches "O" "u" "w") #" /\ (" keep #"w n k e /\ " keep "e n j v) -> " keep "u n (yb_branch x k j) v")
+			`(exp ,(all-places `(Lsyl lrlCodeBranchGoes (iand (iand ,(snd (up 1)) (iand ,(fst (fst (up 1)))
+				(iand (Lmpd ,(snd (up 1)) ,(fst (snd (fst (up 1))))) (Lmpd ,(snd (up 1)) ,(snd (snd (fst (up 1)))))))) anr)))))
+		(theorem F lrlCodeReturnKeep ((O Q P D E T S C B L K class) (u n k x v set)) (str (returns "O" "u" "v") " -> " keep "u n (ll_return k x) v")
+			`(exp ,(all-places `(Lsyl lrlCodeReturnGoes (iand (iand ,(snd (up 1)) ,(fst (up 1))) anr)))))
+		(theorem F lrlCodeApplyKeep ((O Q P D E T S C B L K class) (u n x l k e v set)) (str (applies "O" "u" "v") " -> " keep "u n (ll_apply x l k) v")
+			`(exp ,(all-places `(Lsyl lrlCodeApplyGoes (iand (iand ,(snd (up 1)) ,(fst (up 1))) anr)))))
+		(define code-args '((O Q P D E T S C B L K class)))
+		(define code-tuple (λ (vs) (str "blv_isCode " (car vs) " " (cadr vs) " " (caddr vs) " " (cadddr vs))))
+		(define code-keep (λ (vs) (str keep (car vs) " " (cadr vs) " " (caddr vs) " " (cadddr vs))))
+		(define F (with-class F "lrlCodeKeeps" code-args '(u n k v) code-tuple '((u . n) k . v) code-keep))
+		(theorem F lrlCodeKeepsNext ((O Q P D E T S C B L K class) (w n k v set)) (str "blv_isCode w (ms n) k v e. lrlCodeKeepsAll O Q P D E T S C B L K -> " keep "w (ms n) k v")
+			`(!! opsUse m (La1i smMsSet) (mpbid (Lsyl lrlCodeKeepC (iand ,refl (iand anr (iand ,refl ,refl))))
+				(Lsyl lrlCodeKeepsUse (mpbird (Lsyl lnInC (iand (sylc xPairEq (sylc xPairEq ,refl anr) ,refl) ,refl)) anl)))))
+		(theorem F lrlCodeKeepsStep ((O Q P D E T S C B L K class) (i y u n k v set) (bound z set))
+			(str #"(A. z (z es. i -> z ec. lrlCodeKeepsAll O Q P D E T S C B L K) /\ lrlCodeEdge O C L i y) /\ y = blv_isCode u n k v -> " keep "u n k v")
+			(decided 'lrlCodeKeep 'lrlCodeKeepsAll '(through lrlCodeKeepsNext lrlCodeKeepsUse lrlCodeLetKeep lrlCodeBranchKeep lrlCodeReturnKeep lrlCodeApplyKeep) `(same ,@same lrlCodeKeepC)))
+		(define F (in-class F "lrlCodeKeeps" code-args '(u n k v) code-tuple code-keep "blv_codeRule O C L" 'lrlCodeAt))
+))
