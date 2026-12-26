@@ -1,0 +1,277 @@
+#use(std/code)
+#use(std/xref)
+#index-prefix("WG")
+
+#section{WASM For GenVM}::
+
+Requirements on #doc-ref("frontend/wasm") to substitute for the engine of GenVM v0.4. The input is a
+core module in octets, not a program produced by YADK. D marks a rule nodes must agree on. R marks a
+facility used by the sampled runners, not necessarily every instruction in its family. R is a lower bound,
+not an admission policy. O marks an optional optimization. In nondeterministic execution D fixes the allowed
+behaviors, not the choice of a host reply
+
+Of this document only the instructions of #ref{WG2.2} are a goal of the frontend for now, with ordinary WASM semantics and in
+1 mode. The rest says what else a replacement of the engine would need
+
+#index-sections
+
+#section{Scope And Evidence}
+	#list(indexed: #t)
+		#item
+			#code{genlayerlabs/genvm-manager} at #code{17ddba5966d6215bead6a2d9ff6254840305987c} pins
+			#code{executors/v0.4.x} to #code{genlayerlabs/genvm-executor} at
+			#code{b385c4e86bb52915f4a2641774a7250364508e6e}. Executor paths below use that tree;
+			#code{rt/} and #code{wasi/} are under #code{executor/src/}. T and P mean Wasmtime
+			#code{41bebab129cd4beef397c702738ac0685c6b63d1} and wasm-tools
+			#code{371167389828d984aea88320ba7effa9143c7fa7}, each with the patches in
+			#code{.git-third-party/manifest.json} in order. P paths start at #code{crates/wasmparser/src/}
+		#item
+			YADK baseline #code{074ab89fbb767efdafe5b3931b368a0096cf7e10}: #code{cmd/wasm.scm} and
+			#code{model/wasm/CROSSWALK.md} give the 21 tags of the frontend. The theorem of
+			#code{cmd/wasmcc.sh} starts at a term, not its untrusted decode. The wider integer rules,
+			partial binary format and 3 WASI calls of #code{model/wasm/wasm32} are a separate backend
+			model, not frontend coverage. For #ref{WF2}, bind the checked program to the input octets,
+			the profile, the imports and the mode. Preserve rejection as well as behavior after admission
+		#item
+			R. In manager release #code{v0.6.0-rc20}, #code{genvm-universal.tar.xz}, take the CPython
+			and softfloat ZIPs whose SHA256 matches #code{runners/support/versions/current.nix}.
+			Their #code{runner.json} selects #code{cpython.det.wasm} with #code{softfloat.wasm} linked,
+			or #code{cpython.wasm} alone (#code{runners/cpython/default.nix}, #code{runners/softfloat/default.nix}).
+			Count distinct first words after the bar in WABT 1.0.41 #code{wasm-objdump -d}, excluding
+			local declarations and continuation lines. Include #code{else} and #code{end}, not initializer
+			expressions. The three counts in that order are 252, 87 and 346. Softfloat adds
+			#code{i64.extend8_s} to the deterministic CPython set, giving 253 together and 347 across all
+			three. All selects use opcode 0x1b. These are static uses, not execution counts
+
+#section{Admission}
+	#list(indexed: #t)
+		#item
+			D. On a cache miss that needs compilation, #code{rt/supervisor/compilation.rs} validates
+			for the selected mode. T #code{crates/wasmtime/src/config.rs} returns only explicitly enabled
+			bits in #code{get_features}, not the defaults of #code{features}. Start with the bits set by
+			#code{create_engines} in #code{rt/supervisor/mod.rs}: bulk memory, sign extension, mutable
+			globals, multi-value, saturating float to int, tail calls and SIMD. Add reference types and
+			floats for validation in both modes. Include the implied bulk memory optimized subset and
+			overlong indirect call index encodings (P #code{features.rs}). Compilation is a separate check
+		#item
+			D. The operator inventory is P #code{lib.rs}: #code{mvp} (172), #code{sign_extension} (5),
+			#code{saturating_float_to_int} (8), #code{bulk_memory} (7), #code{reference_types} (9 valid
+			forms), #code{tail_call} (2), #code{simd} (236). Count 439 visitor arms in total, excluding
+			#code{TypedSelectMulti}, which P #code{validator/operators.rs} rejects. Validate immediates,
+			types and context even for dead code. Mutable globals and multi-value change the grammar
+			and judgments, not this count. Use the rules of #ref{WF1.1} restricted to this profile
+		#item
+			D. No multi-memory despite #ref{WF9.1}, memory64, custom pages, relaxed SIMD, threads,
+			atomics, exceptions, extended const, typed function references, GC, stack switching, wide
+			arithmetic or components. P #code{validator.rs} checks #code{GC_TYPES} separately: nullable
+			#code{funcref} is in, #code{externref} is out despite #ref{WF3.3}. No #code{call_ref} or
+			#code{return_call_ref}. An opcode that the profile excludes fails validation, not execution
+		#item
+			D. Match P #code{validator/core.rs}, #code{validator/operators.rs} and #code{limits.rs},
+			including section order, lengths, bounded non-minimal LEBs, UTF-8 names, index spaces,
+			constant expressions and limits. Allow at most 1000 parameters, 1000 results and 50000 locals
+			including parameters per function. Allow at most 1 memory32 and 100 tables per module.
+			Preserve module names from custom sections for linking. The decoder of #ref{WG1.2} skips
+			custom sections, disallows imports and start and has at most 1 parameter and 1 result
+
+#section{Instructions}
+	#list(indexed: #t)
+		#item
+			D, R. Complete P #code{mvp} integer operations at both widths. Beyond constants, add, sub,
+			eq and eqz: ordered comparisons with signed and unsigned forms, ne, bit counts, mul, div,
+			rem, bitwise ops, shifts modulo width, rotates, wrap and extend. Include #code{extend8_s},
+			#code{extend16_s} and for i64 also #code{extend32_s}. Trap on zero divisor and signed
+			minimum divided by minus one; its remainder is zero. #ref{WF3.1} requires the typed lowering
+		#item
+			D, R. Generalize #ref{WF5.2} to #ref{WF5.9} from the slice of #ref{WG1.2}. Include
+			#code{unreachable}, #code{nop}, drop, both selects, local tee, global get and set, if with
+			or without else and #code{br_table}. Validate unreachable suffixes with stack polymorphism.
+			D. Support type-index block signatures, loop parameters, multiple results and label arities
+			on every edge. The loop branch supplies parameters, the block branch results
+		#item
+			D, R. Each CPython module contains 37416 #code{call_indirect}, 832 #code{return_call} and
+			159 #code{return_call_indirect}. Support imported and defined
+			targets. Check index, null and signature separately. Equal structural signatures at different
+			indices match. Carry the defining instance, not just a local index; see #ref{ADR22.29} rather
+			than relying on the cast of #ref{WF5.7}. A tail call reuses the enclosing return continuation
+		#item
+			D, R. Implement all little-endian loads and stores beyond byte access, including packed signed
+			and unsigned loads, truncating stores and unaligned accesses. Validate alignment, check the
+			unwrapped effective address plus size before access. Support #code{memory.size},
+			#code{memory.grow}, #code{memory.copy} with overlap and #code{memory.fill} with the low byte.
+			Both CPython variants have 1858 copies, 1069 fills and 2 grows each. #ref{WF4.1} needs
+			#ref{WG5} as well as bounds checks
+		#item
+			D. Complete #ref{WF4.5} beyond initial writes: active and passive data and elements,
+			declarative elements, data count, #code{memory.init}, #code{data.drop}, #code{table.init},
+			#code{elem.drop}, #code{table.copy}. Keep segment state per instance. A dropped segment has
+			length zero; check both ranges even on a zero length copy. R. Deterministic CPython has
+			11340 data segments and 11931 functions in its active element segment (#code{wasm-objdump -x})
+		#item
+			D. P #code{reference_types} needs #code{ref.null}, #code{ref.is_null}, declared
+			#code{ref.func}, typed select with 1 result, multiple table32 tables and #code{table.get},
+			#code{table.set}, #code{table.size}, #code{table.grow}, #code{table.fill}. Copy and init
+			check table types and bounds. R. CPython uses a fixed funcref table of 11932 entries;
+			that does not exercise all of #ref{WF4.3} or the dynamic table rules
+
+#section{Floating Point And SIMD}
+	T paths here start at #code{crates/cranelift/src/translate/}. See #code{code_translator.rs},
+	#code{rt/supervisor/mod.rs} and #code{docs/website/src/spec/02-execution-environment/01-wasm.rst}
+
+	#list(indexed: #t)
+		#item
+			D, R. Move fixed SIMD from later in #ref{WF9.2} into the required set. The three modules of
+			#ref{WG1.3} use 133, 14 and 169 distinct vector mnemonics respectively. #ref{WF3.4} needs
+			bit-exact v128 constants, full, widening, splat, zero and lane loads, full and lane stores,
+			bitwise ops, bitselect, shuffle, swizzle, lane transfers, tests and bitmasks. Include integer
+			comparisons, shifts, modular and saturating arithmetic, narrowing, widening, pairwise sums,
+			extended multiply, dot and rounded saturating multiply. D. Cover the full fixed group of
+			#ref{WG2.2}, not only mnemonics observed in these modules
+		#item
+			D, R. In deterministic mode preserve every bit of f32 and f64, including NaN payloads and
+			signed zero, in transport through variables, control, calls, memory and tables of functions.
+			Allow constants, loads, stores, same-width reinterpret in both directions, and for f32x4
+			and f64x2 allow splat, extract_lane and replace_lane (patch #code{vjpk415t4mrqsecz}).
+			Untyped v128 operations and integer operations on the bits stay available
+		#item
+			D. Every other admitted numerical float instruction traps when reached in deterministic mode
+			with #code{wasm_trap nondet_instruction}, not at decode. Include abs, neg, copysign, comparisons,
+			min and max including pseudo forms, rounding, arithmetic, sqrt, all scalar and vector numeric
+			conversions including truncation and saturating truncation. Constant folding must not remove
+			or speculate the trap. Canonicalizing NaNs as in #ref{WF1.3} is not a substitute. Of the
+			439 forms in #ref{WG2.2}, 118 have this trap. The first two modules of #ref{WG1.3} contain
+			none of these 118 in their bodies. The third contains 94 distinct ones
+		#item
+			D, R. In the other mode implement these instructions under WASM float semantics, including
+			permitted NaN results, signed zeros, ties to even, trapping truncation versus saturation
+			(NaN to zero) and vector conversions with zeroed lanes. #ref{WF3.2} needs semantics and
+			lowering, not just bit vectors. The deterministic CPython build rewrites operations to calls
+			(#code{runners/support/tools/genvm-floats-to-soft/src/main.rs}); it does not remove the
+			float types or license rewriting arbitrary contracts to avoid #ref{WG4.3}
+
+#section{Resources}
+	The compatibility target here is the pinned implementation. A change to match differing prose
+	needs an explicit protocol decision and new boundary tests, not a choice by the compiler
+
+	#list(indexed: #t)
+		#item
+			D. Each sub-VM store has 1024 active WASM frames and 65535 value slots available initially
+			(#code{executor/crates/common/src/internal_constants.rs}, #code{rt/supervisor/mod.rs}).
+			T #code{crates/cranelift/src/func_environ.rs} charges 1 frame and the callee size on
+			defined entry including initial entry. Exact fit succeeds. Underflow traps with stack overflow.
+			Return restores the caller budgets; refund before a tail transfer, then charge the new target.
+			Host functions do not add a WASM frame. Do not charge an internal helper as a guest call.
+			T #code{crates/wasmtime/src/runtime/func.rs} saves both counters on host entry into WASM
+			and restores them on exit, even on unwind
+		#item
+			D. T #code{crates/cranelift/src/translate/func_translator.rs} and #code{stack.rs}, patch
+			#code{edhtzwpbq4feqd9b}: size is parameters plus extra locals plus peak translated operand
+			depth, excluding hidden duplicates of if parameters. Count v128 once. Reproduce translator
+			reachability including after #ref{WG4.3}; do not substitute the optimized native frame size.
+			The size guard there is the u32 maximum, not the runtime budget. The prose of #ref{WG4}
+			excludes parameters and requires rejection over 65535 at compile time instead
+		#item
+			D. Neither #code{ws_cost} (parameters, locals, peak and 2) nor #ref{WF6} with a single
+			budget, frame overhead and 2 slots per v128 implements these counters. Prove native stack
+			room separately from virtual charges. GenVM sets a 6 MiB native backstop; that is not a
+			proof of sufficiency. #code{consume_fuel(false)} and the never-set quit flag in
+			#code{rt/supervisor/mod.rs} do not specify per-op gas. Keep process timeout outside guest traps
+		#item
+			D, R. #code{rt/memlimiter.rs} shares the byte budget with other allocations. Charge
+			65536 bytes per page, 64 per table entry, with checked arithmetic. Store limits: 1000
+			instances, 100 memories and 100 tables, not a license for 100 memories in a module.
+			Growth by zero returns old size. Success returns old size and exposes zero-filled bytes or the
+			supplied table value in the new range. A refusal at a maximum or for a delta above u32
+			(bytes for memory, entries for table) does not charge and gives minus one at run time
+		#item
+			D. A failed budget charge with nonzero current size gives minus one without mutation.
+			With zero current size the limiter raises #code{out_of memory wasm_memory} or
+			#code{out_of memory wasm_table}. This tests size, not phase: even growth from an empty
+			resource at run time can take this path, unlike #code{03-vm/03-ram-limiting.rst} under
+			#code{docs/website/src/spec/}. Initial allocation failure cannot return a guest value.
+			Failure of backing allocation after approval is internal, not a guest refusal. See also
+			T #code{crates/wasmtime/src/runtime/vm/memory.rs} and #code{table.rs}. Neither failure
+			only at the declared maximum (#ref{WF1.4}) nor arbitrary refusal (#ref{YW2.4}) suffices
+
+#section{Embedding}
+	#list(indexed: #t)
+		#item
+			D, R. #code{rt/supervisor/actions.rs} and #code{rt/supervisor/mod.rs}: provide a fresh
+			store and linker per sub-VM, no shadowing. Instantiate in runner order. Resolve imports
+			with type checks, including shared identity of imported resources across modules. Apply
+			initializers and active segments and run core start before returning an instance.
+			#code{LinkWasm} requires a module name after instantiation. Register the exports under it,
+			then call #code{_initialize} if found with type #code{() -> ()}. #ref{WF8} needs multiple
+			instances, runtime arrival and release of contracts, and nested calls through the host
+		#item
+			D, R. #code{StartWasm} sets the environment and instantiates the entry module.
+			#code{rt/vm/mod.rs} invokes the empty-name function export of type #code{() -> ()}, falling
+			back on lookup or type failure to #code{_start} of that type. If neither lookup succeeds,
+			report an entrypoint error. Do not assume function 0. Ordinary completion gives a null return.
+			A contract return during core start or linked initialization is invalid, not successful completion
+		#item
+			D, R. Implement the exact signatures of #code{wasi/witx/genlayer_sdk.witx} and
+			#code{wasi/witx/wasi_snapshot_preview1.witx} with their types. Both CPython modules import
+			all 5 SDK functions and 41 Preview 1 functions. The deterministic module also imports 118
+			functions from softfloat. Resolve every import, even if never called. Preserve guest pointer
+			checks, octets read and written, errno, traps and suspension across host calls. Do not retain
+			native pointers across a move or re-entry. The stable indices of #ref{YW3.3} do not require
+			a stable native address; #code{create_engines} permits movement
+		#item
+			D. #code{wasi/genlayer_sdk/mod.rs} supplies storage_read, storage_write, get_balance,
+			get_self_balance and gl_call. Keep permission checks and nested VM, descriptor, storage and
+			emission effects with the host. #code{wasi/preview1.rs} supplies argument, environment, VFS,
+			descriptor, clock, random and process calls, including unsupported operations returning
+			errors. Clock time uses the context timestamp. Random uses the context generator in
+			deterministic mode and system randomness otherwise. Exit zero is a contract return;
+			nonzero is a VM error, clamped to 125 for status at least 126. Generic OS calls or the
+			3-call WASI model of #ref{WG1.2} are not substitutes
+		#item
+			D. #code{rt/errors.rs}, #code{rt/supervisor/actions.rs} and #code{rt/vm/mod.rs} require
+			more than #ref{WF5.10}. Distinguish validation, linking and missing entry from execution.
+			A trapping start keeps its trap. Preserve unreachable, stack overflow, memory and table
+			bounds, indirect null and bad signature, integer overflow, division by zero, bad conversion,
+			nondeterministic instruction and guest access fault as distinct codes. Keep return bytes,
+			user error, VM error and internal failure distinct. Only a returning run retains storage
+			deltas and emissions. Do not map a compiler failure after validation to a guest trap:
+			T #code{crates/cranelift/src/lib.rs} limits br_table to 65520 targets besides the default,
+			even in dead code (#code{translate/code_translator.rs}); see #code{rt/supervisor/compilation_test.rs}
+		#item
+			D. Preserve requested error frames by module name and function index, including the
+			deterministic limit of 20. #code{rt/vm/mod.rs} takes memory fingerprints on the live store,
+			including after a trap. Match T #code{crates/wasmtime/src/runtime/func.rs}, #code{fingerprint}:
+			instance names with empty fallback and collision suffixes starting at 2, ordered memory
+			digests over the actual bytes (BLAKE3). Do not roll bytes back before observing them
+		#item
+			D. #code{rt/supervisor/compilation.rs} caches by mode and runner with path. It tries an
+			in-memory module, then a mode-specific precompile for a registry id and hash, then ordinary
+			compilation on absence or load error. #code{executor/src/exe/precompile.rs} calls the engine
+			directly in both modes, not #ref{WG2.1}. T #code{features} starts from WASM3 and applies
+			build, target and configuration changes. Do not infer the dynamic input language from a
+			cache hit. Require separate evidence that every packaged module passes the intended profile
+			or record a versioned exception. O. A code cache is optional. D. Reuse code only with matching
+			input, mode, target, engine, profile and host ABI. Do not reuse live state or accept Wasmtime
+			native artifacts. A cache hit must preserve the observable behavior of a fresh load
+
+#section{Acceptance}
+	#list(indexed: #t)
+		#item
+			D. Compare with the pinned executor on identical inputs and host replies. Check admission
+			and phase of failure first. Then compare the ordered host transcript, outcome, retained
+			effects, frames and fingerprints, allowing only the specified nondeterminism. Exercise cold,
+			cached and registry paths separately. A sample run is not the refinement proof of #ref{WF2}
+		#item
+			D. For each group in #ref{WG2.2} check valid and invalid operands, including dead code.
+			Pair an untaken float operation with the same operation reached in both modes. Check NaN
+			bits through lane copies, integer-result saturation, null versus wrong-signature calls,
+			indirect tails, overlapping copy, dropped segments and zero length at and past the end
+		#item
+			D. Test exact fit and one over each counter independently, a tail chain deeper than 1024,
+			a large uncalled function, parameters and v128 at the slot boundary, an if with parameters,
+			quota denial from zero and nonzero size, and a host failure after approval. Check a write
+			then trap, a duplicate link name, failed initialization and an empty-name entry before _start
+		#item
+			R. Run the exact modules of #ref{WG1.3} without recompiling the runners from source.
+			Include a deterministic numeric path through linked softfloat and a nondeterministic path
+			through native WASM float operations. Also test a fresh contract outside the registry:
+			runner coverage alone cannot establish #ref{WG2}

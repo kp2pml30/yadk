@@ -1,0 +1,50 @@
+#use(std/code)
+#use(std/xref)
+
+#section(prefix: "ADR" n: 26){A Handle Is A Sealed Object And A Table}::
+
+Accepted, 2026-12-26; what an item calls proposed is not agreed. Concerns #doc-ref("yart/index") and #doc-ref("yair/ref"); builds on #ref{ADR21}
+and #ref{ADR24}; supersedes #ref{ADR21.5}, and #ref{ADR20.11} on where #code{unseal} is allowed
+
+#section{Context}
+	#list(indexed: #t)
+		#item
+			A sink had #code{write} in slot 0 and a source #code{read}, so no file could be both
+		#item
+			A block behind such a value needs rights on state that the program must not see. As the
+			#code{pre} asks for them, the program would have to prove them
+		#item: A program could take the block of 1 object and pass it another
+		#item: A span needs octets that never move, so a program with objects only could not write at all
+
+#section{Decision}
+	#list(indexed: #t)
+		#item
+			A handle is 1 object of 2 slots: a sealed object, and a table of #code{code} values that all handles of
+			a kind share
+		#item
+			Whoever seals an object names the blocks that may unseal it, and no other block can. Unsealing tests this at
+			run time, so the caller of such a block proves nothing about the state
+		#item
+			Files, directories and streams have the same table. What a handle cannot do gives an error. The operations
+			that every handle has come first
+		#item: A contract says that an object has at least so many slots, never exactly
+		#item: An operation takes the sealed object first, and its continuation and the context for that last
+		#item: #code{read} and #code{write} take an object, an offset and a count
+
+#section{Reasons}
+	#list(indexed: #t)
+		#item
+			Unix and WASI have 1 type of descriptor for files and directories. 2 types pay off where a compiler tells
+			them apart, and here both are an #code{any}
+		#item: Often only the opened thing tells whether a path was a file or a directory
+		#item
+			A table for each kind and not for each file is what a kernel, Java and the interfaces of Go and Rust do.
+			A module with files of its own brings its own table, and no program needs an import for that
+		#item: With a table and a sealed object of different modules a call fails at the seal, and is not UB
+
+#section{Turned Down}
+	#list(indexed: #t)
+		#item: The #code{code} values in each handle: 6 or more words for each file, always the same ones
+		#item: Imported blocks such as #code{yart_fs_read}: they would take back #ref{ADR21.7}
+		#item: A kind for each sealed type: its number has to be filled in when a library is loaded
+		#item: A secret value to seal with: a module has no place to keep it, as a #code{code} value has no environment

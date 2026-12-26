@@ -11,4 +11,5 @@ compiler is written in; ya-lisp itself is #doc-ref("lisp/index")
 
 #toctree(depth: 1)
 	wasm.yamd
+	wasm-genvm.yamd
 	sx.yamd
