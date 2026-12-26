@@ -22,23 +22,23 @@
 		(define (up1 p) `(Lsyl ,p anl))
 
 		# --All places but P
-		(def F local blr_from ((P Z class) (dummy u set)) wff "E. u Z = pr P u")
-		(define F (congr-lemmas F '((blr_from 2 #t))))
-		(def F local blr_left ((K P Z class)) wff #"Z e. K /\ ~ blr_from P Z")
+		(def F local blr_starting ((P Z class) (dummy u set)) wff "E. u Z = pr P u")
+		(define F (congr-lemmas F '((blr_starting 2 #t))))
+		(def F local blr_left ((K P Z class)) wff #"Z e. K /\ ~ blr_starting P Z")
 		(define F (congr-lemmas F '((blr_left 3 #t))))
-		(theorem F blr_fromAny ((P Z class) (bound u set)) "Z = pr P u -> blr_from P Z" (named '(!! iex u)))
-		(theorem F blr_fromIs ((P U Z class) (bound u set) (hU "xSet U")) "Z = pr P U -> blr_from P Z"
-			`(!! opsUse u (La1i hU) (Lsyl (!! blr_fromAny u) (mEqTrd anl (sylc xPairEq ,same ,(sym 'anr))))))
+		(theorem F blr_startingAny ((P Z class) (bound u set)) "Z = pr P u -> blr_starting P Z" (named '(!! iex u)))
+		(theorem F blr_startingIs ((P U Z class) (bound u set) (hU "xSet U")) "Z = pr P U -> blr_starting P Z"
+			`(!! opsUse u (La1i hU) (Lsyl (!! blr_startingAny u) (mEqTrd anl (sylc xPairEq ,same ,(sym 'anr))))))
 		(def F local blr_without((K P class) (dummy z set)) class "{z | blr_left K P z}")
 		(theorem F blr_leftC ((K P X class) (o set)) "o = X -> (blr_left K P o <-> blr_left K P X)" (proof (by congr)))
-		(theorem F blr_leftIs ((K P U class) (p set) (bound u set) (hP "xSet P") (hU "xSet U")) #"blr_left K P (pr p U) <-> pr p U e. K /\ ~ p = P"
+		(theorem F blr_leftSays ((K P U class) (p set) (bound u set) (hP "xSet P") (hU "xSet U")) #"blr_left K P (pr p U) <-> pr p U e. K /\ ~ p = P"
 			(named `(ibii
-				(iand anl (mtd anr (exp (Lsyl (!! blr_fromIs u hU) (sylc xPairEq anr ,same)))))
+				(iand anl (mtd anr (exp (Lsyl (!! blr_startingIs u hU) (sylc xPairEq anr ,same)))))
 				(iand anl (mtd anr (exp (Lmpd anr (!! opsElim u (exp (Lsyl anl (xInjD ,V hU hP ,V anr)))))))))))
 		(theorem F blr_withoutAt ((K P U class) (p set) (bound o v u set) (hP "xSet P") (hU "xSet U")) #"pr p U e. blr_without K P <-> pr p U e. K /\ ~ p = P"
 			(named `(ibii
-				(Lsyl (bi1i (!! blr_leftIs u hP hU)) (!! sx_abE o v blr_leftC))
-				(Lsyl (ax_mp (xSetP ,V hU) (!! sx_abI o v blr_leftC)) (bi2i (!! blr_leftIs u hP hU))))))
+				(Lsyl (bi1i (!! blr_leftSays u hP hU)) (!! sx_abE o v blr_leftC))
+				(Lsyl (ax_mp (xSetP ,V hU) (!! sx_abI o v blr_leftC)) (bi2i (!! blr_leftSays u hP hU))))))
 		(theorem F blr_withoutOld ((K P U class) (p set) (bound o v u set) (hP "xSet P") (hU "xSet U")) "pr p U e. blr_without K P -> pr p U e. K" '(Lsyl anl (bi1i (!! blr_withoutAt o v u hP hU))))
 
 		# --2 places have no octet in common

@@ -24,22 +24,22 @@
 
 		# --The places of the block: all of D are at Q or before it
 		(def F local blr_members ((D K B class) (dummy q f set)) wff "A. q A. f (pr q f e. D <-> pr q (pr B f) e. K)")
-		(def F local blr_upTo ((D Q class) (dummy a f set)) wff #"A. a A. f (pr a f e. D -> (pNat a /\ ~ paLT Q a))")
+		(def F local blr_within ((D Q class) (dummy a f set)) wff #"A. a A. f (pr a f e. D -> (pNat a /\ ~ paLT Q a))")
 		(def F local blr_loose ((V W K Kn Ls Ad B class) (dummy l e set)) wff "A. l A. e (~ l = B -> (blt_entry V Ls Ad K l e -> blt_entry W Ls Ad Kn l e))")
 		(def F local blr_agrees ((V W P I class) (dummy j b set)) wff #"A. j A. b ((pNat j /\ (paLT j P \/ ~ paLT j I)) -> (abs_ob V j b <-> abs_ob W j b))")
-		(define F (congr-lemmas F '((blr_members 3 #t) (blr_upTo 2 #t) (blr_agrees 4 #t))))
+		(define F (congr-lemmas F '((blr_members 3 #t) (blr_within 2 #t) (blr_agrees 4 #t))))
 		(theorem F blr_memberAt ((D K B class) (bound q f set)) "blr_members D K B -> (pr q f e. D <-> pr q (pr B f) e. K)" (named '(Lsyl (!! eal f) (!! eal q))))
-		(theorem F blr_upToAt ((D Q class) (bound a f set)) #"blr_upTo D Q -> pr a f e. D -> pNat a /\ ~ paLT Q a" (named '(Lsyl (!! eal f) (!! eal a))))
+		(theorem F blr_withinAt ((D Q class) (bound a f set)) #"blr_within D Q -> pr a f e. D -> pNat a /\ ~ paLT Q a" (named '(Lsyl (!! eal f) (!! eal a))))
 		(theorem F blr_agreesAt ((V W P I class) (bound j b set)) #"blr_agrees V W P I -> (pNat j /\ (paLT j P \/ ~ paLT j I)) -> (abs_ob V j b <-> abs_ob W j b)"
 			(named '(Lsyl (!! eal b) (!! eal j))))
 
 		(define near #"((pNat P /\ pNat Q) /\ ~ paLT P (pAdd Q u4))")
 		(theorem F blr_nearLess ((P Q class)) (str near " -> paLT Q P") (proof (by lia :cert ((0 1)))))
 		(theorem F blr_nearLess2 ((P Q J class)) (str near #" /\ (pNat J /\ ~ paLT Q J) -> ~ paLT P J") (proof (by lia :cert ((0 1) (1 1)))))
-		(define later (str "(blr_upTo D Q /\\ " near ")"))
+		(define later (str "(blr_within D Q /\\ " near ")"))
 		(theorem F blr_otherOne ((D P Q class) (bound a f set)) (str later #" /\ pr a f e. D -> ~ a = P")
 			`(mtand (Lsyl notnot1 (Lsyl blr_nearLess ,(on 'anl 'anr))) (mpbid (noteqd ,(congr 'congr_paLT same 'anr))
-				(Lsyl anr (Lsyl (Lmpd anr (Lsyl (!! blr_upToAt a f) ,(on 'anl 'anl))) anl)))))
+				(Lsyl anr (Lsyl (Lmpd anr (Lsyl (!! blr_withinAt a f) ,(on 'anl 'anl))) anl)))))
 		(theorem F blr_membersLeft ((D K P Q B F class) (bound a g o v u set) (hP "xSet P") (hB "xSet B") (hF "xSet F"))
 			(str later #" /\ blr_members (yb_set D P F) K B -> blr_members D (blr_without K P) B")
 			(let* ((iff (up1 `(Lsyl (!! blr_memberAt a g) ,(on 'anr)))) (at `(La1i (!! blr_withoutAt o v u hP (xSetP hB ,V))))
@@ -48,10 +48,10 @@
 					(exp (mpbird ,at (iand (mpbid ,iff (mpbird (La1i (obl_setAt ,V ,V)) (orrd (iand ,(not-p 'anr) anr)))) ,(not-p 'anr))))
 					(exp (Lmpd (mpbid (La1i (obl_setAt ,V ,V)) (mpbird ,iff (Lsyl anl (mpbid ,at anr))))
 						(eord (exp (sylc absurd ,(up1 `(Lsyl anr (mpbid ,at anr))) ,(on 'anr 'anl))) (La1i anr))))))))))
-		(theorem F blr_upToMore ((D P Q F class) (bound a g set) (hF "xSet F")) (str later " -> blr_upTo (yb_set D P F) P")
+		(theorem F blr_withinMore ((D P Q F class) (bound a g set) (hF "xSet F")) (str later " -> blr_within (yb_set D P F) P")
 			(named `(!! iald a (!! iald g (exp (Lmpd (mpbid (La1i (obl_setAt ,V ,V)) anr) (eord
 				(exp (iand (mpbird (Lsyl bNatCong ,(on 'anr 'anl)) ,(up2 (on 'anr 'anl 'anl))) (mpbird (noteqd ,(congr 'congr_paLT same (on 'anr 'anl))) ,(up2 `(Lsyl ordIrrefl ,(on 'anr 'anl 'anl))))))
-				(exp (Lmpd (Lmpd ,(on 'anr 'anr) (Lsyl (!! blr_upToAt a g) ,(up2 'anl)))
+				(exp (Lmpd (Lmpd ,(on 'anr 'anr) (Lsyl (!! blr_withinAt a g) ,(up2 'anl)))
 					(exp (iand anrl (Lsyl blr_nearLess2 (iand ,(up1 (up2 'anr)) anr)))))))))))))
 
 		# --The other blocks, and the octets that are still those of V
