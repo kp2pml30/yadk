@@ -19,7 +19,7 @@
 		(only (backend baseline proof rowchains) add-run add-row set-hyps item-at item-word item-items item-proofs finish-row)
 		(prefix (only (backend baseline proof rowchains) F) backend/baseline/proof/rowchains:)
 		(prefix (only (backend baseline proof labelsput) F) backend/baseline/proof/labelsput:))
-	(export F)
+	(export F const-most addr-most)
 	(begin
 		(define F (unit "backend/baseline/proof/knownsinks"))
 		(import-unit F backend/baseline/proof/rowchains:F)
