@@ -1,0 +1,17 @@
+import "new.mm0";
+--| The octets that a step from the body `K` asks for: those of the object of a `ref_new`, 8 for each slot; else none
+def skc_asks (G K W: class) (.r .b .j .a .c .d .x .y: set): wff = $
+  E. r E. b E. j E. a E. c E. d E. x E. y (K = yo_new r b j a c d /\
+    ((yb_at G r (yb_bv u40) x /\ yb_at G b (yb_bv u40) y) /\ W = pAdd (pMul u8 x) y)) \/
+  ~ E. r E. b E. j E. a E. c E. d K = yo_new r b j a c d /\ W = mz $;
+--| The steps of the machine that do not start in `R`, beside counts of the steps so far and of the octets that they asked for
+def skc_counts (P R: class) (.x .y .s .e .z .l .v .h .m .g .k .w: set): class = $ relationClass x y (
+  E. s E. e E. z E. l E. v E. h E. m E. g E. k E. w (
+    (((s = yo_state h m g k /\ skc_asks g k w) /\ pr s (pr e z) e. yo_step P) /\ ~ s e. R) /\
+    (x = pr s (pr l v) /\ y = pr z (pr (ms l) (pAdd v w))))) $;
+--| From the state `S` no run takes more than `N` steps, or asks for more than `W` octets, before it is in `R`
+def skc_within (P R S N W: class) (.l .v .x .y .z .k .u: set): wff = $ A. l A. v A. x A. y (
+  (pNat l /\ pNat v) /\ (x = pr S (pr l v) /\ io_chain x (skc_counts P R) y) ->
+  E. z E. k E. u (y = pr z (pr k u) /\ (~ paLT (pAdd l N) k /\ ~ paLT (pAdd v W) u))) $;
+--| So from the environment `G` and the body `K`, whatever the store and the memory are
+def skc_run (P R N W G K: class) (.h .m: set): wff = $ xSet G -> A. h A. m skc_within P R (yo_state h m G K) N W $;
