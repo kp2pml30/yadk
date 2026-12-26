@@ -90,7 +90,7 @@
 		(theorem F blr_entrySelf ((V Ls Z K B X class) (bound q f x p d set)) #"blr_members mz K B /\ blt_address Ls B X -> blt_entry V Ls Z K B (pAdd u1 (pMul u2 X))"
 			(named `(orld (iand (Lsyl (!! blr_oddWordOut x) (!! opsUse x (Lsyl abl_natSet (Lsyl blt_addressNat anr)) (Lsyl (!! blr_oddWordMake x) (iand (mpbird ,(congr 'congr_blt_address same same 'anr) ,(on 'anl 'anr)) (Lsyl Taddeq2 (Lsyl Tmuleq2 (opsSym anr)))))))
 				(!! iald q (!! iald f (mpbid (noteqd (Lsyl (!! blr_memberAt q f) anl)) ,no-place)))))))
-		(theorem F blr_tableDone ((M U N A B C O S Nb L V Wv Ls Ad K Kn X class) (bound l e q f x p d q1 l1 f1 set))
+		(theorem F blr_tableDone ((M U N A B C O S Nb L V Wv Ls Ad K Kn X class) (bound l e q f x p d q0 l1 f1 set))
 			(str written #" /\ ((blt_table M A Nb V Ls Ad K /\ blr_loose V Wv K Kn Ls Ad L) /\ ((blr_members mz Kn L /\ blt_address Ls L X) /\ mem_raw_loadRel N " (word "L") " u8 (pAdd u1 (pMul u2 X)))) -> blt_table N A Nb Wv Ls Ad Kn")
 			(let ((g (on 'anl 'anl)) (e-is 'anr) (l-is (on 'anl 'anr)))
 				(named `(iand (!! iald l (exp (casesd
@@ -100,9 +100,9 @@
 					(exp (Lmpd (Lmpd ,(on 'anl 'anr) (Lsyl (!! blr_wordAt l) (Lsyl ,(on 'anr 'anl 'anl) ,g))) (!! opsElim e (exp (Lsyl (!! blt_wordIs e) (iand
 						(Lmpd ,(on 'anr 'anl) (Lsyl (blr_wordKept ,V) (iand (Lsyl anl ,(on 'anl 'anl 'anl)) (iand ,(on 'anl 'anl 'anr) ,(on 'anl 'anr)))))
 						(Lmpd ,(on 'anr 'anr) (Lmpd ,(on 'anl 'anr) (Lsyl (!! eal e) (Lsyl (!! eal l) (Lsyl ,(on 'anr 'anl 'anr 'anl) ,(on 'anl 'anl 'anl)))))))))))))))
-					(Lsyl (!! blt_lowsAll q1 l1 f1) (!! iald q1 (!! iald l1 (!! iald f1 (exp (Lmpd
-						(Lmpd anr (Lsyl (!! eal f1) (Lsyl (!! eal l1) (Lsyl (!! eal q1) ,(on 'anl 'anr 'anl 'anr 'anr)))))
-						(Lsyl (!! blt_lowsAt q1 l1 f1) ,(on 'anl 'anr 'anl 'anl 'anr))))))))))))
+					(Lsyl (!! blt_lowsAll q0 l1 f1) (!! iald q0 (!! iald l1 (!! iald f1 (exp (Lmpd
+						(Lmpd anr (Lsyl (!! eal f1) (Lsyl (!! eal l1) (Lsyl (!! eal q0) ,(on 'anl 'anr 'anl 'anr 'anr)))))
+						(Lsyl (!! blt_lowsAt q0 l1 f1) ,(on 'anl 'anr 'anl 'anl 'anr))))))))))))
 
 		# --Behind the last turn
 		(theorem F blr_lessSelf ((X Y class)) #"pNat X /\ pNat Y -> blm_less (blm_span X Y) (blm_span X Y)"
