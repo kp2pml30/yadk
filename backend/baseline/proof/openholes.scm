@@ -41,9 +41,9 @@
 		(theorem F blh_openText ((V M O E H class) (bound h j b set) (hE "xSet E")) (str last-given " -> blo_text V M O (pAdd E u4) (blo_and H E)")
 			(let ((hole (on 'anl 'anr 'anr)))
 				(named `(!! iald j (!! iald b (exp (casesd
-					(exp (Lmpd (iand (iand ,(on 'anl 'anr 'anl 'anl) anr) (mtd ,hole (La1i (!! blo_holeMore h))))
+					(exp (Lmpd (iand (iand ,(on 'anl 'anr 'anl 'anl) anr) (mtd ,hole (La1i (!! blo_gapMore h))))
 						(Lsyl (!! eal b) (Lsyl (!! eal j) ,(on 'anl 'anl 'anl 'anl 'anl)))))
-					(exp (sylc absurd ,hole (Lsyl (!! blh_holeLast h hE) (iand anr ,(on 'anl 'anr 'anl 'anr))))))))))))
+					(exp (sylc absurd ,hole (orld (Lsyl (!! blh_holeLast h hE) (iand anr ,(on 'anl 'anr 'anl 'anr)))))))))))))
 		(theorem F blh_openBlank ((V M O E H class) (bound h i j set) (hE "xSet E")) (str last-given " -> blo_blank M O (pAdd E u4) (blo_and H E)")
 			(let* ((nat-e (on 'anl 'anl 'anl 'anr 'anr)) (nat-j (on 'anl 'anr 'anl)) (old `(Lmpd (iand ,nat-j anr) (Lsyl (!! eal j) ,(on 'anl 'anl 'anl 'anl 'anr))))
 					(up1 (λ (p) `(Lsyl ,p anl))) (i-nat `(Lsyl indNatCv ,(on 'anr 'anl))) (i-sum (on 'anr 'anr)))
