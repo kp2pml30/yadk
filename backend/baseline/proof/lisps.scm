@@ -13,11 +13,13 @@
 		(only (backend baseline proof items) wits)
 		(only (backend baseline proof objects) add-public)
 		(backend baseline proof regions)
-		(prefix (only (backend baseline proof firsts) F) backend/baseline/proof/firsts:))
-	(export F)
+		(prefix (only (backend baseline proof firsts) F) backend/baseline/proof/firsts:)
+		(prefix (only (backend baseline proof known) F) backend/baseline/proof/known:))
+	(export F related)
 	(begin
 		(define F (unit "backend/baseline/proof/lisps"))
 		(import-unit F backend/baseline/proof/firsts:F)
+		(import-unit F backend/baseline/proof/known:F)
 		(define str string-append)
 		(define (on . steps) (apply pth (cons 'Lid steps)))
 		(define (deep k . steps) (apply on (append (map (λ (_) 'anl) (iota 0 1 k)) steps)))
@@ -45,8 +47,8 @@
 		# --Lists of the arena, each word and S
 		(def F pub blr_namesFromAt ((E S J W class)) wff #"(pNat J /\ paLT J E) /\ W = pAdd J S")
 		(define F (related F 'blr_namesFrom '(E S) 'blr_namesFromAt))
-		(def F pub blr_lispTypedAt ((X K J W class)) wff #"pr J W e. X \/ (J = K /\ W = blc_any_type)")
-		(define F (related F 'blr_lispTyped '(X K) 'blr_lispTypedAt))
+		(def F pub blr_lispTypedAt ((X K T J W class)) wff #"pr J W e. X \/ (J = K /\ W = T)")
+		(define F (related F 'blr_lispTyped '(X K T) 'blr_lispTypedAt))
 		(theorem F blr_addNone ((X class)) "pNat X -> pAdd X mz = X" (proof (by lia)))
 		(theorem F blr_belowThen ((J K E class)) #"(pNat J /\ (pNat K /\ pNat E)) /\ (paLT J E /\ ~ paLT K E) -> paLT J K" (proof (by lia :cert ((0 1) (1 1)))))
 		(theorem F blr_someSet ((A class) (bound w set)) "xSet A -> E. w w = A" 'Lid)
@@ -70,7 +72,7 @@
 											(Lsyl Taddeq1 (mEqTrd (opsSym ,(deep 2 'anr)) (mEqTrd ,(on 'anr 'anr 'anr) (Lsyl blr_addNone (Lsyl blr_atNat ,(on 'anr 'anr 'anl 'anl))))))))))))))))))))))))))
 
 		# --All of the types are pairs of numbers, so they are a set
-		(theorem F blr_typedPairs ((M T Q G L E X K class) (bound t a c i v k w set)) "blt_words M T Q G L mz E (blr_lispTyped X K) -> blr_allPairs (blr_lispTyped X K)"
+		(theorem F blr_typedPairs ((M T Q G L E X K V class) (bound t a c i v k w set)) "blt_words M T Q G L mz E (blr_lispTyped X K V) -> blr_allPairs (blr_lispTyped X K V)"
 			(let* ((was '(Lmpd (Lsyl (bi2i blr_lispTypedEach) anrr) (Lsyl (!! blr_wordOf a c) anll))) (word `(Lsyl (!! blr_wordNat k w) (iand ,(snd was) ,(n 0)))))
 				(named `(!! iald t (exp (Lmpd (Lsyl (bi1i (!! relationBit a c)) anr) (!! opsElim a (!! opsElim c (exp
 					(!! opsUseNat i ,(pth was 'anl 'anl) (!! opsUseNat v (Lsyl ,word anl) (Lsyl (!! blr_pairOf i v)
@@ -102,15 +104,66 @@
 			#"A. i A. k A. w ((mem_raw_loadRel M (pAdd A blf_wide) u8 i /\ (pNat k /\ paLT k (ms (ms i)))) -> mem_raw_loadRel M (pAdd (pAdd A blf_types) (pMul u8 k)) u8 w -> mem_raw_loadRel N (pAdd (pAdd A blf_types) (pMul u8 k)) u8 w)")
 		(def F pub blr_widens ((M N A class) (dummy i j set)) wff
 			#"E. i E. j ((mem_raw_loadRel M (pAdd A blf_wide) u8 i /\ mem_raw_loadRel N (pAdd A blf_wide) u8 j) /\ ((pNat i /\ pNat j) /\ ~ paLT j i))")
-		(def F pub blr_lispLaterAt ((A Y Z class) (dummy m n set)) wff #"E. m E. n (Z = pr m n /\ (blr_widens m n A /\ blr_typesStay m n A))")
+		# and a row writes nothing that rank 1 knows, but may count a block
+		(define firm-text
+			(str #"blr_restored M N A /\ (A. s (mem_raw_loadRel M (pAdd A blf_last_block) u8 s -> mem_raw_loadRel N (pAdd A blf_last_block) u8 s) /\ "
+				#"A. s (mem_raw_loadRel M (pAdd A blf_block_count) u8 s -> E. i (mem_raw_loadRel N (pAdd A blf_block_count) u8 i /\ ~ paLT i s)))"))
+		(def F pub blr_firm ((M N A class) (dummy s i set)) wff firm-text)
+		(theorem F blr_firmOut ((M N A class) (bound s i set)) (str "blr_firm M N A -> " firm-text) (named 'Lid))
+		(theorem F blr_firmOf ((M N A class) (bound s i set)) (str firm-text " -> blr_firm M N A") (named 'Lid))
+		(def F pub blr_lispLaterAt ((A Y Z class) (dummy m n set)) wff #"E. m E. n (Z = pr m n /\ (blr_firm m n A /\ (blr_widens m n A /\ blr_typesStay m n A)))")
 		(define F (related F 'blr_lispLater '(A) 'blr_lispLaterAt))
+		(def F pub blr_lispFreshAt ((A Y Z class) (dummy m n set)) wff #"E. m E. n (Z = pr m n /\ blr_firm m n A)")
+		(define F (related F 'blr_lispFresh '(A) 'blr_lispFreshAt))
+
+		# --What gives this: no such word is written, but the count of the blocks
+		(define firm-reads '(("last-block" "gen") ("scope" "wide") ("known" "arena")))
+		(define at-x (str "(pAdd (pAdd A " (number-text (field "places")) ") (pMul u10 (pAdd " (number-text (offset "blc_names")) " X)))"))
+		(define arena (offset "blc_size_arena"))
+		(define firm-far (str #"(bls_order A B C O S /\ (blm_far Sx " (region-text firm-reads) #" /\ blm_same Sx M N))"))
+		(theorem F blr_firmWords ((A B C O S Sx M N X W V class) (hW "xSet W") (hV "xSet V"))
+			(str firm-far #" /\ blr_isKnown X -> bla_words M (blr_knownName A X) W V -> bla_words N (blr_knownName A X) W V")
+			(let* ((a `(Lsyl bls_natA ,(on 'anl 'anl))) (q `(Lsyl blr_knownNat (iand ,a anrl))) (q8 `(sylc pAddNat ,q ,(n 8)))
+					(from `(Lsyl blr_knownFrom (iand ,a anrl))) (to `(Lsyl blr_knownTo (iand ,a anr))) (end (λ (k) `(Lsyl blr_fieldNat (iand ,a ,(n k)))))
+					(clear (λ (at ps) `(Lsyl blm_farClear (iand ,(on 'anl 'anr 'anl) (iand ,at (Lsyl blm_underRight (Lsyl blm_underRight (Lsyl blm_underEnds
+						(iand (iand (iand ,at (sylc pAddNat ,at ,(n 8))) (iand ,(end (field "known")) ,(end arena))) ,ps))))))))))
+				`(Lsyl (blk_sameWords blm_addSet hW hV) (iand ,(on 'anl 'anr 'anr) (iand ,q (iand ,(clear q `(iand ,(fst from) ,(fst to))) ,(clear q8 `(iand ,(snd from) ,(snd to)))))))))
+		(define (counts i j) (str #"(mem_raw_loadRel M (pAdd A blf_block_count) u8 " i #" /\ mem_raw_loadRel N (pAdd A blf_block_count) u8 " j #")"))
+		(define (at-least i) (str "(mem_raw_loadRel N (pAdd A blf_block_count) u8 " i #" /\ ~ paLT " i " I)"))
+		(def F local blr_countsFrom ((N A I class) (dummy i set)) wff (str "E. i " (at-least "i")))
+		(theorem F blr_countsOut ((N A I class) (bound i set)) (str "blr_countsFrom N A I -> E. i " (at-least "i")) 'Lid)
+		(theorem F blr_countsSet ((N A I class) (bound i set)) (str (at-least "i") " -> blr_countsFrom N A I") (named (ex '(i) 'Lid)))
+		(theorem F blr_countsC ((N A I J class) (i set)) (str "i = J -> ((" (at-least "i") " -> blr_countsFrom N A I) <-> (" (at-least "J") " -> blr_countsFrom N A I))") (proof (by congr)))
+		(theorem F blr_countsOf ((N A I J class) (bound i set) (hJ "xSet J")) (str (at-least "J") " -> blr_countsFrom N A I")
+			(named `(ax_mp tru ,(wits '((i hJ)) `(mpbid (Lsyl blr_countsC ,(at 1 1)) (La1i (!! blr_countsSet i)))))))
+		(theorem F blr_restoredOf ((M N A class) (bound s set))
+			#"blr_knownStays M N A /\ A. s (mem_raw_loadRel M (pAdd A blf_scope) u8 s -> mem_raw_loadRel N (pAdd A blf_scope) u8 s) -> blr_restored M N A" (named 'Lid))
+		(theorem F blr_firmFar ((A B C O S Sx M N I J class) (bound x w v s i set) (hJ "xSet J"))
+			(str firm-far #" /\ (" (counts "I" "J") #" /\ ~ paLT J I) -> blr_firm M N A")
+			(let ((stays (λ (name) `(!! iald s (Lsyl (blm_sameLoad blm_addSet xSetS) (iand ,(on 'anl 'anr 'anr) (iand (Lsyl blr_fieldNat (iand (Lsyl bls_natA ,(on 'anl 'anl)) ,(n (field name))))
+						,(region-far-word (on 'anl 'anl) name (on 'anl 'anr 'anl) firm-reads))))))))
+				(named `(Lsyl (!! blr_firmOf s i) (iand
+					(Lsyl (!! blr_restoredOf s) (iand (!! iald x (!! iald w (!! iald v (exp (Lsyl (blr_firmWords xSetS xSetS) (iand ,(on 'anl 'anl) anr)))))) ,(stays "scope")))
+					(iand ,(stays "last-block")
+						(!! iald s (exp (Lsyl (!! blr_countsOut i) (Lsyl (!! blr_countsOf i hJ) (iand ,(on 'anl 'anr 'anl 'anr)
+							(Lsyl blr_sameWord (iand (iand anr ,(on 'anl 'anr 'anl 'anl)) ,(on 'anl 'anr 'anr))))))))))))))
+		# so has a row of a record, wherever it writes
+		(define all-spans '(("stage" "body") ("top" "stack") ("stack" "blocks") ("block-count" "blocks-seen") ("wide" "opens") ("args" "numbers") ("types" "places")))
+		(define F (add-public F 'blr_recordFirm '((A B C O S M N I J class) (hJ "xSet J"))
+			(str #"(bls_order A B C O S /\ blm_same (blr_recording A) M N) /\ (" (counts "I" "J") #" /\ ~ paLT J I) -> blr_firm M N A")
+			(named `(Lsyl (blr_firmFar hJ) (iand (iand ,(on 'anl 'anl) (iand ,(region-far '(Lsyl anl anl) all-spans firm-reads) ,(on 'anl 'anr))) anr)))))
 
 		# --Where an item may be: that of a record of rank 2 only at the bottom of the stack
 		(def F pub blr_isRecord ((F class) (dummy i r set)) wff #"E. i E. r (F = pr i r /\ (~ paLT i blc_op_program /\ paLT i blc_op_fill))")
-		(def F pub blr_lispPlace ((A P F class)) wff #"(blt_isLow F \/ ~ paLT (pAdd A blf_blocks) (pAdd P blr_deepest)) /\ (blr_isRecord F -> P = pAdd A blf_stack)")
+		# the row of a part of these pushes items above its own place, and there it is again with 1 word less
+		(def F pub blr_isPart ((F class) (dummy i r set)) wff #"E. i E. r (F = pr i r /\ ~ paLT i blc_op_fill)")
+		(def F pub blr_partRoom () class (number-text (* (+ (offset "blc_most-pushes") 3) (offset "blc_size_work"))))
+		(define near #"blt_isLow F \/ ~ paLT (pAdd A blf_blocks) (pAdd P blr_deepest)")
+		(def F pub blr_lispPlace ((A P F class)) wff
+			(str "((" near #") /\ (blr_isRecord F -> P = pAdd A blf_stack)) /\ (blr_isPart F -> ~ paLT (pAdd A blf_blocks) (pAdd P blr_partRoom))"))
 		(define F (related F 'blr_lispPlaces '(A) 'blr_lispPlace))
-		(theorem F blr_recordFirst ((A F class) (hF "xSet F")) "blr_isRecord F -> blr_first A (blr_lispPlaces A) F"
-			(named `(!! iald p (exp (Lmpd anl (Lsyl anr ,(goes 'blr_lispPlacesIs V '(La1i hF) 'anr)))))))
+		(theorem F blr_recordFirst ((A F class) (hF "xSet F")) "blr_isRecord F -> blr_onlyFirst A (blr_lispPlaces A) F"
+			(named `(!! iald p (exp (Lmpd anl (Lsyl (Lsyl anr anl) ,(goes 'blr_lispPlacesIs V '(La1i hF) 'anr)))))))
 		(theorem F blr_recordC ((F I R class) (f i r set)) #"f = F /\ (i = I /\ r = R) -> ((f = pr i r /\ (~ paLT i blc_op_program /\ paLT i blc_op_fill) -> blr_isRecord f) <-> (F = pr I R /\ (~ paLT I blc_op_program /\ paLT I blc_op_fill) -> blr_isRecord F))" (proof (by congr)))
 		(theorem F blr_recordSet ((f set) (bound i r set)) #"f = pr i r /\ (~ paLT i blc_op_program /\ paLT i blc_op_fill) -> blr_isRecord f" (named (ex '(i r) 'Lid)))
 		(theorem F blr_recordOf ((I R class) (bound f i r set) (hI "xSet I") (hR "xSet R")) #"~ paLT I blc_op_program /\ paLT I blc_op_fill -> blr_isRecord (pr I R)"
@@ -119,7 +172,12 @@
 		(theorem F blr_noRecord ((I R class) (bound i r set) (hI "xSet I") (hR "xSet R")) "paLT I blc_op_program -> ~ blr_isRecord (pr I R)"
 			(named `(inotda (Lmpd (Lsyl (!! blr_recordOut i r) anr) (!! opsElim i (!! opsElim r (exp
 				(sylc absurd ,(on 'anr 'anr 'anl) (mpbid ,(congr 'congr_paLT '(Lsyl anl (xInjD hI hR xSetS xSetS anrl)) same) anll)))))))))
+		(theorem F blr_partOut ((F class) (bound i r set)) #"blr_isPart F -> E. i E. r (F = pr i r /\ ~ paLT i blc_op_fill)" 'Lid)
+		(theorem F blr_noPart ((I R class) (bound i r set) (hI "xSet I") (hR "xSet R")) "paLT I blc_op_fill -> ~ blr_isPart (pr I R)"
+			(named `(inotda (Lmpd (Lsyl (!! blr_partOut i r) anr) (!! opsElim i (!! opsElim r (exp
+				(sylc absurd ,(on 'anr 'anr) (mpbid ,(congr 'congr_paLT '(Lsyl anl (xInjD hI hR xSetS xSetS anrl)) same) anll)))))))))
 		(theorem F blr_highPlace ((A P I R class) (hP "xSet P") (hI "xSet I") (hR "xSet R"))
-			#"paLT I blc_op_program /\ ~ paLT (pAdd A blf_blocks) (pAdd P blr_deepest) -> pr P (pr I R) e. (blr_lispPlaces A)"
-			(named (comes 'blr_lispPlacesIs '(La1i hP) '(La1i (xSetP hI hR)) '(iand (orrd anr) (exp (sylc absurd (Lsyl (blr_noRecord hI hR) anll) anr))))))
+			#"(paLT I blc_op_program /\ paLT I blc_op_fill) /\ ~ paLT (pAdd A blf_blocks) (pAdd P blr_deepest) -> pr P (pr I R) e. (blr_lispPlaces A)"
+			(named (comes 'blr_lispPlacesIs '(La1i hP) '(La1i (xSetP hI hR)) '(iand (iand (orrd anr) (exp (sylc absurd (Lsyl (blr_noRecord hI hR) (Lsyl anl anll)) anr)))
+				(exp (sylc absurd (Lsyl (blr_noPart hI hR) (Lsyl anr anll)) anr))))))
 	))

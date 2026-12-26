@@ -81,19 +81,20 @@
 		(define at-work-text "(pr (blt_with (blt_put blr_opClosure Fn Nn Bv Cv Fd Vv) Nn X) Is)")
 		(define splits-off
 			(str #"(((mem_raw_loadRel M (pAdd A blf_block_count) u8 Bc /\ (pNat Bc /\ paLT Bc " (number-text blocks) #")) /\ (mem_raw_loadRel M (pAdd A blf_shift) u8 Sh /\ (pNat Lv /\ pAdd Lv Sh = Bc))) /\ "
-				#"(mem_raw_loadRel M (pAdd A blf_blocks_end) u8 Be /\ paLT Bc Be)) /\ A. m ((blm_same (blr_splitting A) M m /\ mem_raw_loadRel m (pAdd A blf_block_count) u8 (pAdd u1 Bc)) -> pr m (pr Un Js) e. Lo)"))
-		(def F pub blr_splitsOff ((Lo M A Un Js Bc Sh Be Lv class) (dummy m set)) wff splits-off)
-		(theorem F blr_splitsOffAll ((Lo M A Un Js Bc Sh Be Lv class) (bound m set)) (str "blr_splitsOff Lo M A Un Js Bc Sh Be Lv -> " splits-off) (named 'Lid))
+				#"(mem_raw_loadRel M (pAdd A blf_blocks_end) u8 Be /\ paLT Bc Be)) /\ A. m ((blm_same (blr_splitting A) M m /\ (mem_raw_loadRel m (pAdd A blf_block_count) u8 (pAdd u1 Bc) /\ blr_lispBook m A Nx Tx)) -> pr m (pr Un Js) e. Lo)"))
+		(def F pub blr_splitsOff ((Lo M A Un Js Nx Tx Bc Sh Be Lv class) (dummy m set)) wff splits-off)
+		(theorem F blr_splitsOffAll ((Lo M A Un Js Nx Tx Bc Sh Be Lv class) (bound m set)) (str "blr_splitsOff Lo M A Un Js Nx Tx Bc Sh Be Lv -> " splits-off) (named 'Lid))
 
 		# --The end, from any memory that differs in no octet
 		(define k-now "(pAdd u2 Nn)")
 		(define type-at (str "(pAdd (pAdd A blf_types) (pMul u8 " k-now "))"))
 		(define run "(sxd_from1 (cgr_w A mz))")
 		(define post-items "(blr_closureItems Nn Bv Cv Vv Lv Xt Is)")
-		(define new-names (str "(pr (pAdd u1 Nn) (blr_lispTyped Xt " k-now "))"))
+		(define new-types (str "(blr_lispTyped Xt " k-now " blc_any_type)"))
+		(define new-names (str "(pr (pAdd u1 Nn) " new-types ")"))
 		(define old-names "(pr Nn Xt)")
 		(define post
-			(str "((blm_same (blr_splitting A) M m /\\ (mem_raw_loadRel m (pAdd A blf_top) u8 (pAdd " bottom " " (number-text octets) #") /\ blr_grows m A S Zs (blr_lispPlaces A) " bottom " (pAdd " bottom " " (number-text octets)
+			(str "((blm_same (blr_recording A) M m /\\ (mem_raw_loadRel m (pAdd A blf_top) u8 (pAdd " bottom " " (number-text octets) #") /\ blr_grows m A S Zs (blr_lispPlaces A) " bottom " (pAdd " bottom " " (number-text octets)
 				") Is " post-items #")) /\ ((pr m " new-names #" e. (blr_lispNames A) /\ pr " old-names #" (pr M m) e. (blr_lispLater A)) /\ pr m (pr Un " post-items ") e. Lo))"))
 		(define way-in
 			(str "(mem_raw_loadRel M (pAdd A blf_top) u8 " bottom #" /\ (blr_fitsIn A " bottom " " (number-text octets) #" /\ (blm_area M " bottom " " (number-text octets) #" /\ blm_apart (pAdd A mz) (pAdd A blf_stack) (pAdd " bottom
@@ -104,8 +105,8 @@
 		(define goes-on "blr_closureEnding P L R N M A S Zs Lo Un Is Nn Bv Cv Vv Xt Lv b")
 		(define F (add-theorem F 'blr_closureEndingAll `((,@next-classes class) (b set) (bound m set)) (str goes-on " -> " ends) (named 'Lid)))
 		(define F (add-theorem F 'blr_closureEndingOf `((,@next-classes class) (b set) (bound m set)) (str ends " -> " goes-on) (named 'Lid)))
-		(define nums(str #"(((pNat Cv /\ paLT Cv Nn) /\ (pNat Nn /\ paLT Nn " (number-text last) #")) /\ (pNat Vv /\ paLT Vv " (number-text small) "))"))
-		(define off (str "blr_splitsOff Lo M A Un " post-items " Bc Sh Be Lv"))
+		(define nums (str #"(((pNat Cv /\ paLT Cv Nn) /\ (pNat Nn /\ paLT Nn " (number-text last) #")) /\ (pNat Vv /\ paLT Vv " (number-text small) "))"))
+		(define off (str "blr_splitsOff Lo M A Un " post-items " (pAdd u1 Nn) " new-types " Bc Sh Be Lv"))
 		(define given (str #"(((blm_ready P L M A N /\ " order #") /\ " loads #") /\ ((" nums #" /\ (blr_lispBook M A Nn Xt /\ " off #")) /\ (" way-in #" /\ " goes-on ")))"))
 		(theorem F blr_smallNat ((K class)) "pNat K -> pNat (pAdd u1 K)" (proof (by lia)))
 		(theorem F blr_belowLast ((C N class)) (str #"((pNat C /\ pNat N) /\ paLT C N) /\ paLT N " (number-text last) " -> paLT C " (number-text names)) (proof (by lia :cert ((0 1) (1 1)))))
@@ -143,9 +144,12 @@
 					(book (g 'anr 'anl 'anr 'anl)) (off (g 'anr 'anl 'anr 'anr)) (wrote-m (on 'anl 'anr)) (got (λ steps (apply on (cons 'anr steps))))
 					(after `(iand (iand (iand ,ordered ,nn) ,(pth ready 'anr 'anl 'anr)) (iand (iand ,wrote-m ,book) (iand ,(got 'anr 'anl) ,(got 'anr 'anr 'anr 'anl)))))
 					(k-nat `(Lsyl blr_twoNat ,(fst nn))) (k-fits `(iand ,k-nat (Lsyl blr_twoBelow ,nn))) (grown `(Lsyl (!! blr_lispGrown j w k z) ,after))
-					(split `(Lsyl blm_sameLess (iand (Lsyl blr_wroteSplit (iand ,ordered ,k-fits)) ,wrote-m))) (new-set `(Lsyl (!! blr_typedSet t a c i v k w j z o p q s) ,after)))
+					(split `(Lsyl blm_sameLess (iand (Lsyl blr_wroteSplit (iand ,ordered ,k-fits)) ,wrote-m))) (recorded `(Lsyl blm_sameLess (iand (Lsyl blr_splitRecording ,ordered) ,split)))
+					(count (pth off 'anl 'anl 'anl))
+					(firm `(Lsyl (blr_recordFirm blm_addSet) (iand (iand ,ordered ,recorded) (iand (iand ,(fst count) ,(got 'anr 'anr 'anl)) (Lsyl blr_notLess ,(pth count 'anr 'anl))))))
+					(new-set `(Lsyl (!! blr_typedSet t a c i v k w j z o p q s) ,after)))
 				(named `(iand
-					(iand ,split (iand ,(got 'anl) (Lsyl (!! blr_closurePushed g l s j k hIs hNn hLv hCv hBv hVv hXt ,from-set) (iand
+					(iand ,recorded (iand ,(got 'anl) (Lsyl (!! blr_closurePushed g l s j k hIs hNn hLv hCv hBv hVv hXt ,from-set) (iand
 						(iand ,ordered (iand
 							(Lsyl blr_wordsFrom (iand (Lsyl blr_typesStayed ,after) (Lsyl blr_typesIn (iand ,ordered (iand ,k-nat (Lsyl blr_leOf ,k-fits))))))
 							(Lsyl (!! blr_namesFromWords j w c h z) (iand (iand ,(pth grown 'anr 'anl) (Lsyl blr_numbersIn ,ordered))
@@ -153,8 +157,8 @@
 						,(got 'anr 'anr 'anr 'anr)))))
 					(iand
 						(iand (Lmpd ,grown (Lsyl (!! blr_lispSays n x) (iand (La1i xSetS) (iand (iand (La1i blm_addSet) ,new-set) (Lsyl (!! blr_namesSet f h) (iand (La1i blm_addSet) ,new-set))))))
-							(Lsyl (!! blr_lispLast d f u v i j k w x hM xSetS hNn) (iand (La1i (xSetP hNn hXt)) ,after)))
-						(Lmpd (iand ,split ,(got 'anr 'anr 'anl)) (Lsyl (!! eal m) (Lsyl anr (Lsyl (!! blr_splitsOffAll m) ,off))))))))))
+							(Lsyl (!! blr_lispLast d f u v i j k w x hM xSetS hNn) (iand (iand (La1i (xSetP hNn hXt)) ,firm) ,after)))
+						(Lmpd (iand ,split (iand ,(got 'anr 'anr 'anl) ,grown)) (Lsyl (!! eal m) (Lsyl anr (Lsyl (!! blr_splitsOffAll m) ,off))))))))))
 
 		(define zeros-block "bln_row_closure_zeros_78")
 		(define end-count (number-text end-steps))
