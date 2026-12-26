@@ -38,9 +38,27 @@
 				#"A. a A. y A. b A. c ((sx_isList sxt_Slot b /\ sx_isList sxt_Slot c) /\ sx_arg2 S = list_append b (sx_Cons (sx_slot a y) c) -> "
 				#"abl_home a /\ A. z (~ abl_slotAt b a z /\ ~ abl_slotAt c a z)))"))
 		(def F abl_arms ((Z W class)) wff #"sx_head W = sym_fork -> sx_head Z = sym_fork /\ (sx_arg2 Z = sx_arg2 W /\ sx_arg3 Z = sx_arg3 W)")
-		(def F abl_code ((V Ls Js J S I K class) (dummy e q z set)) wff
-			(string-append #"sx_isList abs_ins Js /\ E. e E. q E. z (((sx_isNat q /\ sx_isSizes z) /\ (natv q = pAdd u400000 e /\ paLT (natv q) elf_codeEnd)) /\ "
-				#"(abl_arms z (bl_sizes J S) /\ abl_text V e (ab_puts Js Ls (bl_code J S z Ls q)) I K))"))
+		(def F abl_span ((V Ls X I J class)) wff #"((pNat I /\ pNat J) /\ sx_isList abs_ins X) /\ abl_text V J (ab_puts X Ls sx_Nil) I mz")
+		(def F abl_jcc ((J U class)) class #"sx_Cons (sx_iRaw (sx_Cons (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))) (sx_Cons J sx_Nil))) (sx_Cons (sx_iQuad U) sx_Nil)")
+		(def F abl_layEnd ((V Ls J S I class) (dummy q e set)) wff
+			#"E. q E. e ((sx_isNat q /\ (natv q = pAdd u400000 e /\ paLT (natv q) elf_codeEnd)) /\ abl_span V Ls (bl_end S J Ls q) I e)")
+		(def F abl_layOp ((V Ls P X J S I class) (dummy m set)) wff #"E. m (abl_span V Ls X I m /\ pr J (pr S m) e. P)")
+		(def F abl_layFork ((V Ls P X K U S W R I class) (dummy c u m n set)) wff
+			(string-append #"E. c E. u E. m E. n (((abl_span V Ls X I c /\ abl_span V Ls (abl_jcc K u) c m) /\ ((sx_isNat u /\ pAdd m (natv u) = n) /\ paLT (pAdd u400000 n) elf_codeEnd)) /\ "
+				#"(pr U (pr S m) e. P /\ pr W (pr R n) e. P))"))
+		(def F abl_layLet ((V Ls P X F J S I class)) wff #"sx_head (bl_fuse X F J) = sym_Z /\ abl_layOp V Ls P (bl_op S F) J (bl_after S X F) I")
+		(def F abl_layFuse ((V Ls P X F J S I class)) wff
+			(string-append #"~ sx_head (bl_fuse X F J) = sym_Z /\ abl_layFork V Ls P (bl_test S F) (bl_fuse X F J) "
+				"(sx_arg2 J) (bl_set S X (sx_pConst (sx_B1 sx_Z))) (sx_arg3 J) (bl_set S X (sx_pConst sx_Z)) I"))
+		(def F abl_layBody ((V Ls P J S I class)) wff
+			(string-append #"((sx_head J = sym_bJump \/ (sx_head J = sym_bJumpInd \/ sx_head J = sym_bExit)) /\ abl_layEnd V Ls J S I \/ "
+				#"sx_head J = sym_bLet /\ (abl_layLet V Ls P (sx_arg1 J) (sx_arg2 J) (sx_arg3 J) S I \/ abl_layFuse V Ls P (sx_arg1 J) (sx_arg2 J) (sx_arg3 J) S I)) \/ "
+				#"(sx_head J = sym_bDo /\ abl_layOp V Ls P (bl_op S (sx_arg1 J)) (sx_arg2 J) S I \/ "
+				#"sx_head J = sym_bBranch /\ abl_layFork V Ls P (bl_test S (sx_bWord (sx_arg1 J))) (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) (sx_arg2 J) S (sx_arg3 J) S I)"))
+		(def F abl_layEdge ((V Ls P Y class) (dummy j s a set)) wff #"E. j E. s E. a (Y = pr j (pr s a) /\ abl_layBody V Ls P j s a)")
+		(def F abl_layRule ((V Ls class) (dummy i y set)) class "relationClass i y (abl_layEdge V Ls i y)")
+		(def F abl_lies ((V Ls J S I class)) wff "sx_ind (abl_layRule V Ls) (pr J (pr S I))")
+		(def F abl_code ((V Ls Js J S I K class) (dummy m set)) wff #"sx_isList abs_ins Js /\ E. m (abl_text V m (ab_puts Js Ls sx_Nil) I K /\ abl_lies V Ls J S m)")
 		(def F abl_fits ((B J S E class)) wff #"(sx_isBTerm J /\ sx_isList sxt_Bind E) /\ (ab_fits J (list_len B) E = sx_True /\ abl_regsOk S)")
 		(def F abl_placed ((Ls R K G class) (dummy s set)) wff
 			#"A. s (sx_isList sxt_BTy s /\ sxd_from1 (sxd_ty s) = yb_types G -> abl_names Ls (bl_enter s) R K G /\ abl_words (sx_arg1 (bl_enter s)) R)")

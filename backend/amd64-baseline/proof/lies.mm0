@@ -1,0 +1,52 @@
+import "rel.mm0";
+import "../../../bootstrap/sx-compiler/decode/nat/lcase.mm0";
+--| What lies at the code of a body, by the form of the body
+theorem abl_liesLet (V Ls X F J S I: class) {m: set}:
+  $ ((xSet (sx_bLet X F J) /\ (xSet S /\ xSet I)) /\ abl_lies V Ls (sx_bLet X F J) S I) /\ sx_head (bl_fuse X F J) = sym_Z ->
+    E. m (abl_span V Ls (bl_op S F) I m /\ abl_lies V Ls J (bl_after S X F) m) $;
+theorem abl_liesFuse (V Ls X F C U W S I: class) {c u m n: set}:
+  $ ((xSet (sx_bLet X F (sx_bBranch C U W)) /\ (xSet S /\ xSet I)) /\ abl_lies V Ls (sx_bLet X F (sx_bBranch C U W)) S I) /\
+      ~ sx_head (bl_fuse X F (sx_bBranch C U W)) = sym_Z ->
+    E. c E. u E. m E. n (((abl_span V Ls (bl_test S F) I c /\ abl_span V Ls (abl_jcc (bl_fuse X F (sx_bBranch C U W)) u) c m) /\
+      ((sx_isNat u /\ pAdd m (natv u) = n) /\ paLT (pAdd u400000 n) elf_codeEnd)) /\
+      (abl_lies V Ls U (bl_set S X (sx_pConst (sx_B1 sx_Z))) m /\ abl_lies V Ls W (bl_set S X (sx_pConst sx_Z)) n)) $;
+theorem abl_liesDo (V Ls F J S I: class) {m: set}: $ (xSet (sx_bDo F J) /\ (xSet S /\ xSet I)) /\ abl_lies V Ls (sx_bDo F J) S I ->
+  E. m (abl_span V Ls (bl_op S F) I m /\ abl_lies V Ls J S m) $;
+theorem abl_liesBranch (V Ls C U W S I: class) {c u m n: set}:
+  $ (xSet (sx_bBranch C U W) /\ (xSet S /\ xSet I)) /\ abl_lies V Ls (sx_bBranch C U W) S I ->
+    E. c E. u E. m E. n (((abl_span V Ls (bl_test S (sx_bWord C)) I c /\
+      abl_span V Ls (abl_jcc (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) u) c m) /\
+      ((sx_isNat u /\ pAdd m (natv u) = n) /\ paLT (pAdd u400000 n) elf_codeEnd)) /\ (abl_lies V Ls U S m /\ abl_lies V Ls W S n)) $;
+theorem abl_liesEnd (V Ls J S I: class) {q e: set}: $ ((xSet J /\ (xSet S /\ xSet I)) /\ abl_lies V Ls J S I) /\
+    (sx_head J = sym_bJump \/ (sx_head J = sym_bJumpInd \/ sx_head J = sym_bExit)) ->
+  E. q E. e ((sx_isNat q /\ (natv q = pAdd u400000 e /\ paLT (natv q) elf_codeEnd)) /\ abl_span V Ls (bl_end S J Ls q) I e) $;
+--| The code of a body lies where its parts do
+theorem abl_liesEndI (V Ls J S I: class): $ ((xSet J /\ (xSet S /\ xSet I)) /\
+    (sx_head J = sym_bJump \/ (sx_head J = sym_bJumpInd \/ sx_head J = sym_bExit))) /\ abl_layEnd V Ls J S I -> abl_lies V Ls J S I $;
+theorem abl_liesLetI (V Ls X F J S I M: class): $ ((xSet (sx_bLet X F J) /\ (xSet S /\ xSet I)) /\ sx_head (bl_fuse X F J) = sym_Z) /\
+    (abl_span V Ls (bl_op S F) I M /\ abl_lies V Ls J (bl_after S X F) M) -> abl_lies V Ls (sx_bLet X F J) S I $;
+theorem abl_liesDoI (V Ls F J S I M: class): $ (xSet (sx_bDo F J) /\ (xSet S /\ xSet I)) /\
+    (abl_span V Ls (bl_op S F) I M /\ abl_lies V Ls J S M) -> abl_lies V Ls (sx_bDo F J) S I $;
+theorem abl_liesBranchI (V Ls C U W S I A Q M N: class): $ (xSet (sx_bBranch C U W) /\ (xSet S /\ xSet I)) /\
+    (((abl_span V Ls (bl_test S (sx_bWord C)) I A /\ abl_span V Ls (abl_jcc (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) Q) A M) /\
+      ((sx_isNat Q /\ pAdd M (natv Q) = N) /\ paLT (pAdd u400000 N) elf_codeEnd)) /\ (abl_lies V Ls U S M /\ abl_lies V Ls W S N)) ->
+  abl_lies V Ls (sx_bBranch C U W) S I $;
+theorem abl_liesFusedI (V Ls X F J S I A Q M N: class): $ ((xSet (sx_bLet X F J) /\ (xSet S /\ xSet I)) /\ ~ sx_head (bl_fuse X F J) = sym_Z) /\
+    (((abl_span V Ls (bl_test S F) I A /\ abl_span V Ls (abl_jcc (bl_fuse X F J) Q) A M) /\
+      ((sx_isNat Q /\ pAdd M (natv Q) = N) /\ paLT (pAdd u400000 N) elf_codeEnd)) /\
+      (abl_lies V Ls (sx_arg2 J) (bl_set S X (sx_pConst (sx_B1 sx_Z))) M /\ abl_lies V Ls (sx_arg3 J) (bl_set S X (sx_pConst sx_Z)) N)) ->
+  abl_lies V Ls (sx_bLet X F J) S I $;
+theorem abl_liesFuseI (V Ls X F C U W S I A Q M N: class): $ ((xSet (sx_bLet X F (sx_bBranch C U W)) /\ (xSet S /\ xSet I)) /\
+      ~ sx_head (bl_fuse X F (sx_bBranch C U W)) = sym_Z) /\
+    (((abl_span V Ls (bl_test S F) I A /\ abl_span V Ls (abl_jcc (bl_fuse X F (sx_bBranch C U W)) Q) A M) /\
+      ((sx_isNat Q /\ pAdd M (natv Q) = N) /\ paLT (pAdd u400000 N) elf_codeEnd)) /\
+      (abl_lies V Ls U (bl_set S X (sx_pConst (sx_B1 sx_Z))) M /\ abl_lies V Ls W (bl_set S X (sx_pConst sx_Z)) N)) ->
+  abl_lies V Ls (sx_bLet X F (sx_bBranch C U W)) S I $;
+--| No instructions end where they begin, and the code behind them is there
+theorem abl_textNone (V E Ls I K: class):
+  $ (xSet Ls /\ (pNat I /\ pNat K)) /\ abl_text V E (ab_puts sx_Nil Ls sx_Nil) I K -> pAdd I K = E $;
+theorem abl_textHere (V Ls I: class): $ xSet Ls /\ pNat I -> abl_text V I (ab_puts sx_Nil Ls sx_Nil) I mz $;
+theorem abl_codeI (V Ls Js J S I K M: class): $ (sx_isList abs_ins Js /\ pNat M) /\ (abl_text V M (ab_puts Js Ls sx_Nil) I K /\ abl_lies V Ls J S M) ->
+  abl_code V Ls Js J S I K $;
+theorem abl_codeHere (V Ls J S I: class): $ (xSet Ls /\ pNat I) /\ abl_lies V Ls J S I -> abl_code V Ls sx_Nil J S I mz $;
+theorem abl_codeLies (V Ls J S I: class): $ (xSet Ls /\ pNat I) /\ abl_code V Ls sx_Nil J S I mz -> abl_lies V Ls J S I $;
