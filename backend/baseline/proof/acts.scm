@@ -65,7 +65,7 @@
 								,(run (pth rules 'anl 'anl) `(Lsyl natvNat ,(at 0)) (on 'anl 'anl 'anl 'anr) `(Lmpd ,(on 'anl 'anr) anr)))))))
 				(add-public F (called "Does") `((Rr En ,@fixed-classes H S K Re D ,@all Is ,@more class) ,@(map set-binder (append '(K D) (append all (cons 'Is more)))))
 					(str facts #" /\ " (does "(ms (natv Nn))" (str "(yb_set S (natv Nn) " kind ")") "Is" "K") " -> " (does "(natv Nn)" "S" items whole))
-					(with-dummies (v g p a j u) `(Lmpd (Lsyl (!! blz_doesOut v g p) anr) (!! opsElim v (!! opsElim g (exp
+					(named `(Lmpd (Lsyl (!! blz_doesOut v g p) anr) (!! opsElim v (!! opsElim g (exp
 						(Lsyl (!! blz_doesOf p ,(term-set 'xSetS) xSetS) (iand
 							(iand ,(typed (numbers-at 'anl 'anl 'anl) (on 'anr 'anl 'anl))
 								(Lsyl (!! ,(called "Code") a j u ,@(map hyp all) hD hIs xSetS) (iand ,(on 'anl 'anl 'anl) ,(on 'anr 'anl 'anr))))
