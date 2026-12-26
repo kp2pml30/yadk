@@ -211,7 +211,8 @@
 
 		# -- As others use it
 		(theorem F lrc_readyNats ((P L M A Q K class)) "lrc_ready P L M A Q K -> pNat A /\\ pNat Q"
-			(named `(iand ,(open (on 'anr) (list '(z) (open (on 'anr 'anr) (list '(k) '(Lsyl anl (Lsyl anl (Lsyl anl (Lsyl anr anr)))))))) ,(on 'anl 'anl 'anr))))
+			(named `(iand ,(open (on 'anr) (list '(z) (open (on 'anr 'anr) (list '(k) '(Lsyl anl (Lsyl anl (Lsyl anl (Lsyl anr anr)))))))) ,(on 'anl 'anl 'anr 'anl))))
+		(theorem F lrc_readyShort ((P L M A Q K class)) "lrc_ready P L M A Q K -> paLT Q u10000000" (named (on 'anl 'anl 'anr 'anr)))
 		(theorem F pub lrc_readyStays ((W P L M N A Q K class) (hA "xSet A")) #"lrc_ready P L M A Q K /\ (blm_same W M N /\ blm_far W (lrc_fixed A)) -> lrc_ready P L N A Q K"
 			'(Lsyl (lrcReadyStays hA) (iand (iand (iand (Lsyl anl (Lsyl lrc_readyNats anl)) anrr) anrl) anl)))
 		(theorem F pub lrc_hasStays ((W P L M N A Q K Y T G S J class) (hA "xSet A") (hS "xSet S") (hJ "xSet J"))
