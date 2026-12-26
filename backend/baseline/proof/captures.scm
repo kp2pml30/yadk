@@ -1,0 +1,22 @@
+# The row of a closure whole: its block makes the 14 items of the item at work, counts a block and adds a name
+(define-library (backend baseline proof captures)
+	(import (owl toplevel)
+		(core file)
+		(only (backend object proof tac) snd)
+		(only (backend baseline proof cuts) cut-row)
+		(only (backend baseline proof cutways) last-name)
+		(only (backend baseline proof closures) closure-start closure-end closure-items)
+		(prefix (only (backend baseline proof cuts) F) backend/baseline/proof/cuts:)
+		(prefix (only (backend baseline proof closures) F) backend/baseline/proof/closures:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/captures"))
+		(import-unit F backend/baseline/proof/cuts:F)
+		(import-unit F backend/baseline/proof/closures:F)
+		(define small (expt 2 28))
+		(define F (cut-row F
+			`((row "closure") (op "op-closure") (named #true) (fields (Fn Nn Bv Cv Fd Vv)) (limits ((Cv Nn) (Nn ,last-name) (Vv ,small))) (nonzero ,(λ (num) (num 'Cv)))
+				(items ,closure-items) (vars (Nn Bv Cv Vv Lv Xt)) (kind plain) (more ()) (state ()) (news ())
+				(start ,closure-start) (start-facts ,(λ (num) (list (cons '(fact (ltu Cv Nn)) (snd (num 'Cv))) (cons (list 'fact (list 'ltu 'Vv small)) (snd (num 'Vv))))))
+				(end ,closure-end) (end-facts ,(λ (num) '())) (loop-at "-zeros+78") (next-at "+96"))))
+	))

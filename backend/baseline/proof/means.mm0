@@ -6,10 +6,10 @@ def blz_code (Rr En H D R T G Re: class) (.a .j .u: set): wff =
   $ E. a E. j E. u ((blz_shows Rr En (blz_is mz D R (pr T a) j) /\ blz_shows Rr En (blz_is u1 H j u Re)) /\ G = blm_and a u) $;
 theorem blz_codeOf (Rr En H D R T G Re A J U: class) (hA: $ xSet A $) (hJ: $ xSet J $) (hU: $ xSet U $):
   $ (blz_shows Rr En (blz_is mz D R (pr T A) J) /\ blz_shows Rr En (blz_is u1 H J U Re)) /\ G = blm_and A U -> blz_code Rr En H D R T G Re $;
---| What a program `P` has besides the blocks of the items: the rules of the Lisp's steps, the block for no memory, and a block where `C` has the code of a body
+--| What a program `P` has besides the blocks of the items: the rules of the Lisp's steps, the blocks of the runtime, and a block where `C` has a code
 def blz_world (U I T A O W Y C L P: class) (.b .r .e: set): wff =
-  $ ((lz_follows I T (ll_step A O W) /\ lz_stopsAll U I T P Y C L (ll_step A O W)) /\ skv_is P u1 (pr (sxd_from1 mz) lzb_1)) /\
-    A. b A. r (pr (lz_ofBody b) r e. C -> E. e skv_is P r (pr lz_sig e)) $;
+  $ ((lz_follows I T (ll_step A O W) /\ lz_stopsAll U I T P Y C L (ll_step A O W)) /\ lz_hasRuntime P) /\
+    A. b A. r (pr b r e. C -> E. e skv_is P r (pr lz_sig e)) $;
 --| The items from `R` to `Re` do what the Lisp's `K` does with the names below `N`, of the types `S`: in each program that has their blocks
 def blz_does (Rr En U I T A O W Y C L H D N S R K Re: class) (.v .g .p: set): wff =
   $ E. v E. g ((sx_isOTerm v /\ blz_code Rr En H D R v g Re) /\

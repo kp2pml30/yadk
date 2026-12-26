@@ -1,0 +1,17 @@
+import "known.mm0";
+import "lisps.mm0";
+--| One more item without words, which may be at `T`: where it may be else doesn't matter
+theorem blr_growsBare (M A B C O S Zs Dp P T Is Js Oi Ni Ax Bx Cx Dx Vx: class) (hT: $ xSet T $)
+  (hI: $ xSet Oi $) (hN: $ xSet Ni $) (hX: $ xSet Ax $) (hY: $ xSet Bx $) (hU: $ xSet Cx $) (hW: $ xSet Dx $) (hV: $ xSet Vx $) (hJ: $ xSet Js $):
+  $ ((bls_order A B C O S /\ blr_fitsIn A T blc_size_work) /\ (blr_grows M A S Zs Dp P T Is Js /\
+      (pr T (blt_put Oi Ni Ax Bx Cx Dx Vx) e. Dp /\ ~ blt_lists (blt_put Oi Ni Ax Bx Cx Dx Vx)))) /\ blr_puts M T Oi Ni mz Ax Bx Cx Dx Vx ->
+    blr_grows M A S Zs Dp P (pAdd T blc_size_work) Is (pr (blt_with (blt_put Oi Ni Ax Bx Cx Dx Vx) mz mz) Js) $;
+--| One more item of rank 1, whose `E` words `X` are a list of the arena
+theorem blr_growsHigh (M A B C O S Zs Dp P T Is Js Oi Ni Ax Bx Cx Dx Vx E L W X: class) {g l s: set} (hT: $ xSet T $)
+  (hI: $ xSet Oi $) (hN: $ xSet Ni $) (hX: $ xSet Ax $) (hY: $ xSet Bx $) (hU: $ xSet Cx $) (hW: $ xSet Dx $) (hV: $ xSet Vx $) (hJ: $ xSet Js $)
+  (hE: $ xSet E $) (hL: $ xSet L $) (hS: $ xSet W $):
+  $ (((bls_order A B C O S /\ blr_fitsIn A T blc_size_work) /\ (blr_grows M A S Zs Dp P T Is Js /\ pr T (blt_put Oi Ni Ax Bx Cx Dx Vx) e. Dp)) /\
+      ((blt_words M (blm_span (pAdd A blf_numbers) (pAdd A blf_places)) mz mz L W E X /\ paLT W blc_names) /\ xSet X)) /\
+    (blr_puts M T Oi Ni E Ax Bx Cx Dx Vx /\ ((mem_raw_loadRel M (pAdd T blf_work_front) u8 mz /\ mem_raw_loadRel M (pAdd T blf_work_list) u8 L) /\
+      mem_raw_loadRel M (pAdd T blf_work_shift) u8 W)) ->
+    blr_grows M A S Zs Dp P (pAdd T blc_size_work) Is (pr (blt_with (blt_put Oi Ni Ax Bx Cx Dx Vx) E X) Js) $;

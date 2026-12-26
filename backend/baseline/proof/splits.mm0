@@ -1,0 +1,5 @@
+import "highs.mm0";
+--| Where the row of a lambda or of a group writes: as `blr_splitting`, and the lambdas that are still to come
+def blr_grouping (A: class): class = $ blm_and (blm_span (pAdd A blf_lambda) (pAdd A blf_body)) (blm_and (blm_span (pAdd A blf_top) (pAdd A blf_stack))
+  (blm_and (blm_span (pAdd A blf_stack) (pAdd A blf_blocks)) (blm_and (blm_span (pAdd A blf_block_count) (pAdd A blf_blocks_seen))
+    (blm_and (blm_span (pAdd A blf_wide) (pAdd A blf_opens)) (blm_and (blm_span (pAdd A blf_args) (pAdd A blf_numbers)) (blm_span (pAdd A blf_types) (pAdd A blf_places))))))) $;
