@@ -9,7 +9,7 @@
 		(only (backend baseline proof ways) way way-go)
 		(only (backend baseline proof rowchains) item-items)
 		(prefix (only (backend baseline proof rowchains) F) backend/baseline/proof/rowchains:))
-	(export F start-way behind-way next-way name-items width-items wide-items add-ways sum-ways bits-ways trunc-ways)
+	(export F item names three given-way narrow-way move-way way-name at-block frame start-way behind-way next-way name-items width-items wide-items add-ways sum-ways bits-ways trunc-ways)
 	(begin
 		(define F (unit "backend/baseline/proof/aluwalks"))
 		(import-unit F backend/baseline/proof/rowchains:F)
