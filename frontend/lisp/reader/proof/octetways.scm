@@ -8,7 +8,7 @@
 		(only (frontend lisp reader proof constway) most)
 		(prefix (only (frontend lisp reader proof smallway) F) frontend/lisp/reader/proof/smallway:)
 		(prefix (only (backend baseline proof octetput) F) backend/baseline/proof/octetput:))
-	(export F start-way const-way room-way zero-way zeroed-way back-way text-way node-way copied-way)
+	(export F start-way const-way many-way room-way zero-way zeroed-way back-way text-way node-way copied-way)
 	(begin
 		(define F (unit "frontend/lisp/reader/proof/octetways"))
 		(import-unit F frontend/lisp/reader/proof/smallway:F)
@@ -27,8 +27,9 @@
 		(define F (apply way (cons F start-way)))
 
 		# -- `constant` with a list of E words, up to the first of them
-		(define counts `(,ready (below C ,(+ most 1)) (below E ,size) (word V) (load A "reader_count" C)
-			(fact (ltu ,most (lin 1 (1 C) (1 E))) no ,(str "~ paLT " (number-text most) " (pAdd u1 (pAdd C E))"))))
+		(define counted `(,ready (below C ,(+ most 1)) (below E ,size) (word V) (load A "reader_count" C)))
+		(define too-many (str "paLT " (number-text most) " (pAdd u1 (pAdd C E))"))
+		(define counts (append counted `((fact (ltu ,most (lin 1 (1 C) (1 E))) no ,(str "~ " too-many)))))
 		(define ends
 			`((word Z) (base T 0) (load A "reader_const" (at D 0)) (load A "reader_const-end" Z) (fact (add (at D 64) (lin 0 (8 E))) (at T 0) "cgr_sum (pAdd D u40) (pAdd mz (pMul u8 E)) T")))
 		(define args '((at A 0) 88 E 0 0 V))
@@ -42,9 +43,15 @@
 					(load A "reader_count" (lin 1 (1 C) (1 E))) (load A "reader_const" (at T 0)) (load A "reader_slots" (lin 1 (1 S))))
 				(ok-goal "constant-no-words+31" '("mz" "A" "E" "D" "S"))))
 		(define F (apply way (cons F const-way)))
+		(define (refused n) (ok-goal "unreadable" (list "A" (number-text n))))
+		(define many-way
+			(list "lrw_octetsMany" "constant" (append counted `((base D 0) (fact (ltu ,most (lin 1 (1 C) (1 E))) yes ,too-many))) args '() '(span A "reader_count" "reader_made") '() (refused 40)))
+		(define F (apply way (cons F many-way)))
+		# D is any place here, as the records may end next to it
 		(define room-way
-			(list "lrw_octetsRoom" "constant" (append counts '((base D 64)) ends '((fact (ltu Z (at T 0)) yes "paLT Z T"))) args '() '(span A "reader_count" "reader_made") '()
-				(ok-goal "unreadable" (list "A" (number-text 41)))))
+			(list "lrw_octetsRoom" "constant"
+				(append counts '((word Z) (word T) (word O) (base D 0) (load A "reader_const" (at D 0)) (load A "reader_const-end" Z) (fact (add (at D 0) 64) O "cgr_sum D u40 O")
+					(fact (add O (lin 0 (8 E))) T "cgr_sum O (pAdd mz (pMul u8 E)) T") (fact (ltu Z T) yes "paLT Z T"))) args '() '(span A "reader_count" "reader_made") '() (refused 41)))
 		(define F (apply way (cons F room-way)))
 		(define zeros `(,ready (below I ,size) (below E ,size) (word S)))
 		(define zero-way
