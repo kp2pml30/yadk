@@ -103,14 +103,16 @@
 
 		# -- `shift-count`
 
-		(define of-l #"((lz_rep Y C H f l /\ lz_word H f D) /\ lp_isInt l)")
 		(define asked #"((lz_ready U I T P Y C L W /\ lz_asks W S E (lz_sums z y l)) /\ (lz_world U Y C L H M Z /\ lz_cont Y C H K E))")
-		(define given (str "(" asked #" /\ " shifts #") /\ (((lz_rep Y C H c y /\ lz_word H c Q) /\ lp_isInt y) /\ " of-l ")"))
+		(define (integer-in x w y) (str "((lz_rep Y C H " x " " y #" /\ lz_word H " x " " w #") /\ lp_isInt " y ")"))
+		# the statement with the words Q and D
+		(define (count-text q d)
+			(str "(" asked #" /\ " shifts #") /\ (" (integer-in "c" q "y") #" /\ " (integer-in "f" d "l") ") -> "
+				(goes "H" (env-of (word "z") (any "c") (any "f") (word q) (word d) (any "K") (any "Z")) 116)))
 		(define own-names '(n3 m3 b3 p3 d3 t3 r3 v3 k3 x3 w3 n4 m4 b4 p4 d4))
 		(define count-names `(,@own-names ,@word-names))
 		(define set-hyps '((hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z") (hQ #"xSet Q") (hD #"xSet D")))
 		(define k116 (body-of 116))
-		(define count-text (str given " -> " (goes "H" (env-of (word "z") (any "c") (any "f") (word "Q") (word "D") (any "K") (any "Z")) 116)))
 		(theorem F lscNone ((l set) (B class)) #"lz_signs l B u1 -> l = lp_neg B" (split 'Lid `(sylc absurd (La1i ,(ne 0 1)) (opsSym ,(fst 'anr))) (snd 'anr)))
 		(theorem F lscIs ((l set) (B G class)) #"lz_signs l B G /\ ~ G = u1 -> l = lp_nat B" (split 'anl (snd 'anr) `(sylc absurd anlr ,(fst 'anr))))
 		(theorem F lscNat1 ((N D class)) #"(pNat N /\ paLT N u20000000) /\ D = pMul u2 N -> paLT N word_mod64 /\ ~ paLT u100000000 N" (proof (by lia :cert (((1 1)) ((1 1))))))
@@ -131,7 +133,7 @@
 			`(Lsyl lz_shlBig (iand (iand (iand ,(nat 0) anl) ,(nat 0))
 				(iand (iand ,(fst 'anr) (mpbird (Lsyl lsiSignsC (mEqTrd (Dadd02 (sylc pMulNat ,(nat 0) ,pow-n)) (Dmul01 ,pow-n))) ,(snd 'anr))) (orld (iand ,refl ,refl))))))
 		(define F (add-theorem F 'lscCount `((U I T P Y C L H M W S E K Z Q D class) (z c f y l set) (bound ,@count-names set) ,@set-hyps)
-			count-text
+			(count-text "Q" "D")
 			(let*
 				((count (part 'anr 'anr)) (nat-d (λ (d) `(Lsyl lz_wordNat ,(pth (count d) 'anl 'anr)))) (shift (part 'anl 'anr)) (integer (part 'anr 'anl)) (nat-q (λ (d) `(Lsyl lz_wordNat ,(pth (integer d) 'anl 'anr))))
 					(known (λ (d of) `(iand (iand ,(fst (stores d)) ,(fst (of d))) (iand ,(snd (of d)) ,(at d 2)))))
@@ -224,26 +226,42 @@
 																			(λ (k d env) (all-of '(g) `(Lsyl (lz_asksGivesUp hS) ,(ready d))))))))))))))))))))))))))
 				`(!! iald g (skr_sets ,((const 64 (expt 2 31)) k116 1 (rows (list (number V) (object V) (object V) (number 'hQ) (number 'hD) (object 'hK) (object 'hZ))) (λ (env)
 					(split-at below (after 1 k116) 1 env nat-d (lit (expt 2 31)) small wide))))))))
+		# THM for the words A and B, which are naturals by NAT-A and NAT-B, from GO with 2 variables for them
+		(define (any-words same nat-a nat-b go)
+			`(!! opsUseNat w5 ,nat-a (!! opsUseNat w6(Lsyl ,nat-b anl)
+				(Lmpd ,(up 2) (mpbid (Lsyl ,same (iand ,(snd (at 2 1)) ,(snd (at 2 2)))) (La1i ,go))))))
+		(define (same-text text a b) (str "S1 = " a #" /\ S2 = " b " -> (" (text "S1" "S2") " <-> " (text a b) ")"))
+		(theorem F lscSameCount ((U I T P Y C L H M W S E K Z Q D S1 S2 class) (z c f y l set)) (same-text count-text "Q" "D") (proof (by congr)))
+		(define F (add-theorem F 'lscAnyCount `((U I T P Y C L H M W S E K Z Q D class) (z c f y l set) (bound w5 w6,@count-names set)
+				(hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z"))
+			(count-text "Q" "D")
+			(any-words 'lscSameCount `(Lsyl lz_wordNat ,(pth 'anr 'anl 'anl 'anr)) `(Lsyl lz_wordNat ,(pth 'anr 'anr 'anl 'anr))
+				`(!! lscCount ,@count-names hS hE hK hZ ,V ,V))))
 		(theorem F pub lz_shiftCount ((U I T P Y C L H M W S E K Z Q D class) (z c f y l set)
-				(hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z") (hQ #"xSet Q") (hD #"xSet D")) count-text
-			(named `(!! lscCount ,@count-names ,@(map car set-hyps))))
+				(hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z")) (count-text "Q" "D")
+			(named `(!! lscAnyCount w5 w6 ,@count-names hS hE hK hZ)))
 
 		# -- `shift-small` from the count of 2 small integers
 
 		(define small-names2 `(v3 ,@small-names))
-		(define small-text
+		(define (small-text v d)
 			(str #"(lz_ready U I T P Y C L W /\ lz_asks W S E (lz_sums z c f)) /\ ((lz_world U Y C L H M Z /\ lz_cont Y C H K E) /\ "
-				#"(((lz_number c V /\ pNat V) /\ (lp_diff f y u20000000 /\ ((pNat D /\ pAdd D u20000000 = y) /\ ~ paLT u100000000 D))) /\ z = lp_shl)) -> "
-				(goes "H" (env-of (word "z") (word "V") (word "D") (any "K") (any "Z")) 118)))
+				"(((lz_number c " v #" /\ pNat " v #") /\ (lp_diff f y u20000000 /\ ((pNat " d #" /\ pAdd " d #" u20000000 = y) /\ ~ paLT u100000000 " d #"))) /\ z = lp_shl)) -> "
+				(goes "H" (env-of (word "z") (word v) (word d) (any "K") (any "Z")) 118)))
 		(define F (add-theorem F 'lscSmall `((U I T P Y C L H M W S E K Z V D class) (z c f y set) (bound ,@small-names2 set)
 				(hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z") (hV #"xSet V") (hD #"xSet D"))
-			small-text
+			(small-text "V" "D")
 			(let ((count (pth 'anr 'anr 'anl 'anr)))
 				`(Lsyl (!! lswSmall ,@small-names hS hE hK hZ ,V hD hV) (iand
 					(iand (iand anl ,(pth 'anr 'anl)) (iand (orld ,(pth 'anr 'anr 'anr))
 						(iand (iand ,(pth count 'anr 'anl 'anl) ,(pth count 'anr 'anr)) (Lsyl (!! lscFits v3) (Lsyl lbsCount (iand ,(pth count 'anr 'anl) ,(fst count)))))))
 					,(pth 'anr 'anr 'anl 'anl))))))
+		(theorem F lscSameSmall ((U I T P Y C L H M W S E K Z V D S1 S2 class) (z c f y set)) (same-text small-text "V" "D") (proof (by congr)))
+		(define F (add-theorem F 'lscAnySmall `((U I T P Y C L H M W S E K Z V D class) (z c f y set) (bound w5 w6,@small-names2 set)
+				(hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z"))
+			(small-text "V" "D")
+			(any-words 'lscSameSmall (pth 'anr 'anr 'anl 'anl 'anr) (pth 'anr 'anr 'anl 'anr 'anr 'anl 'anl) `(!! lscSmall ,@small-names2 hS hE hK hZ ,V ,V))))
 		(theorem F pub lz_shiftSmall ((U I T P Y C L H M W S E K Z V D class) (z c f y set)
-				(hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z") (hV #"xSet V") (hD #"xSet D")) small-text
-			(named `(!! lscSmall ,@small-names2 hS hE hK hZ hV hD)))
+				(hS #"xSet S") (hE #"xSet E") (hK #"xSet K") (hZ #"xSet Z")) (small-text "V" "D")
+			(named `(!! lscAnySmall w5 w6 ,@small-names2 hS hE hK hZ)))
 ))
