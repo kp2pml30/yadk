@@ -94,7 +94,7 @@
 		(define order "bls_order A B C O S")
 		(theorem F bls_natB ((A B C O S class)) (str order " -> pNat B") (on 'anl 'anl 'anr))
 		(theorem F bls_upB ((A B C O S class)) (str order " -> ~ paLT C B") (on 'anr 'anl 'anr))
-		(define writes (list '("pos" "out-end") '("head-frame" "args") '("change" "changes-end") '("held" "order") '("head" "spare") '("places" "known") '(C End)))
+		(define writes (list '("pos" "out-end") '("head-frame" "args") '("change" "changes-end") '("held" "order") '("head" "rows") '("places" "known") '(C End)))
 		(theorem F blt_farTable ((A B C O S class)) (str order " -> blm_far (bls_writes A C S) (blm_span (pAdd A blc_size_arena) B)") (region-far 'Lid writes '(("arena" B))))
 		(define arena (number-text (offset "blc_size_arena")))
 		(define (near text) (str #"((pNat A /\ pNat B) /\ (pNat N /\ pNat L)) /\ (~ paLT B (pAdd (pAdd A " arena #") (pMul u8 N)) /\ paLT L N) -> " text))
