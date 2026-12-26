@@ -97,10 +97,10 @@ def blr_walks (A B C S: class): class = $ blm_and (blt_writes A B C S) (blm_and 
 theorem blr_pushesWalks (A B C O S: class): $ bls_order A B C O S -> blm_less (blr_pushes A) (blr_walks A B C S) $;
 --| What stays from `M` to `N` within a body: also what the higher rank wants, `Eh`, of which each member has the names in `M` and the 2 memories
 def blr_kept (A B S Z Eh Y M N: class): wff = $ blm_same (blr_inner A B S Z) M N /\ pr Y (pr M N) e. Eh $;
---| The words of the item at `current` are outside of the arena
-def blr_outer (M A S E X: class) (.l .s: set): wff =
-  $ E = mz \/ E. l E. s ((mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_list) u8 l /\ mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_shift) u8 s) /\
-    blt_words M (blr_outside A S) (pAdd A blf_current) mz l s E X) $;
+--| The words of the item at `current` are outside of the arena, and nothing is added to them
+def blr_outer (M A S E X: class) (.l: set): wff =
+  $ E = mz \/ E. l ((mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_list) u8 l /\ mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_shift) u8 mz) /\
+    blt_words M (blr_outside A S) (pAdd A blf_current) mz l mz E X) $;
 --| The item `Fi`, which is now at work, was at the top `P` of the stack or, when that is empty, a record: where `Dp` lets it be. A row of a higher rank may write
 --| in the arena behind the words of a record
 def blr_mayBe (M A S Dp Fi E X P: class): wff = $ pr P Fi e. Dp \/ ((P = pAdd A blf_stack /\ pr mz Fi e. Dp) /\ (blt_isLow Fi \/ blr_outer M A S E X)) $;

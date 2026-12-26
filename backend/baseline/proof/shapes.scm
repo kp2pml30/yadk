@@ -202,9 +202,9 @@
 		(theorem F pub blr_pushesWalks ((A B C O S class)) "bls_order A B C O S -> blm_less (blr_pushes A) (blr_walks A B C S)"
 			(named `(Lsyl blm_lessSpan (Lsyl blm_underRight ,(region-under 'Lid '("top" "blocks") (drop walked (length writes)))))))
 		(def F blr_kept ((A B S Z Eh Y M N class)) wff #"blm_same (blr_inner A B S Z) M N /\ pr Y (pr M N) e. Eh")
-		(def F blr_outer ((M A S E X class) (dummy l s set)) wff
-			(str #"E = mz \/ E. l E. s ((mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_list) u8 l /\ mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_shift) u8 s) /\ "
-				"blt_words M (blr_outside A S) (pAdd A blf_current) mz l s E X)"))
+		(def F blr_outer ((M A S E X class) (dummy l set)) wff
+			(str #"E = mz \/ E. l ((mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_list) u8 l /\ mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_shift) u8 mz) /\ "
+				"blt_words M (blr_outside A S) (pAdd A blf_current) mz l mz E X)"))
 		(def F blr_mayBe ((M A S Dp Fi E X P class)) wff
 			#"pr P Fi e. Dp \/ ((P = pAdd A blf_stack /\ pr mz Fi e. Dp) /\ (blt_isLow Fi \/ blr_outer M A S E X))")
 		(def F blr_allowed ((M A S Dp Fi E X class) (dummy p set)) wff "A. p (mem_raw_loadRel M (pAdd A blf_top) u8 p -> blr_mayBe M A S Dp Fi E X p)")
@@ -221,11 +221,11 @@
 				`(exp (mpbird ,load (Lmpd (mpbid ,load anr) (Lsyl (!! blt_loadStays x blm_addSet) (iand anlr
 					(iand (Lsyl ,(field-nat at) anl) (Lsyl ,(region-far-word 'anl at (region-far 'anl behind-words top-words) top-words) anl)))))))))
 		(theorem F blr_outerKeep ((M N A B C O S E X class)) #"bls_order A B C O S /\ blm_same (blr_behind A S) M N -> blr_outer M A S E X -> blr_outer N A S E X"
-			(named `(orimd (La1i Lid) (!! eximd l (!! eximd s (animd (animd ,(current-stays "list" 'blr_currentsList) ,(current-stays "shift" 'blr_currentsShift))
+			(named `(orimd (La1i Lid) (!! eximd l (animd (animd ,(current-stays "list" 'blr_currentsList) ,(current-stays "shift" 'blr_currentsShift))
 				(Lsyl blt_words_keep (iand
 					(Lsyl blm_sameLess (iand (Lsyl blr_behindFree (iand anl (iand ,(field-nat "stack") (Lsyl blm_addLe (iand
 						(iand (iand (Lsyl bls_natA anl) (La1i ,(bkM-nat (field "stack")))) (La1i ,(bkM-nat (field "blocks")))) (La1i ,(le (field "stack") (field "blocks")))))))) anr))
-					(Lsyl blr_freeOutside (iand ,(field-nat "stack") (Lsyl ordIrrefl ,(field-nat "stack"))))))))))))
+					(Lsyl blr_freeOutside (iand ,(field-nat "stack") (Lsyl ordIrrefl ,(field-nat "stack")))))))))))
 		(theorem F pub blr_mayKeep ((M N A B C O S Dp Fi E X P class))
 			#"bls_order A B C O S /\ blm_same (blr_behind A S) M N -> blr_mayBe M A S Dp Fi E X P -> blr_mayBe N A S Dp Fi E X P"
 			(named '(orimd (La1i Lid) (anim2d (orimd (La1i Lid) blr_outerKeep)))))

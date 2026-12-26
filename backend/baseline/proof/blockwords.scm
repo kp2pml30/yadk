@@ -125,10 +125,9 @@
 		(theorem F blr_blockOver ((A B O S Nb Bl class)) (str near-at #" /\ ~ paLT Bl " (number-text (expt 2 44)) " -> paLT u800000000000 (pAdd A S)") (proof (by lia :cert ((5 8) (2 8) (1 1) (3 1) (4 1)))))
 		(theorem F blr_blockLess ((A B O S Nb Bl class)) (str near-at " -> pNat Bl /\\ paLT Bl " (number-text (expt 2 44)))
 			`(iand ,(on 'anl 'anr 'anl 'anr) (casesd (exp anr) (exp (sylc absurd ,(on 'anl 'anl 'anl 'anl 'anr) blr_blockOver)))))
-		(theorem F bls_downO ((A B C O S class)) (str order " -> ~ paLT (pAdd A S) O") (on 'anr 'anr 'anr))
 		(define wide
 			(let ((ord (on 'anl 'anr)) (area (on 'anl 'anl 'anl)))
-				`(iand (iand (iand ,area (iand (Lsyl bls_natB ,ord) (Lsyl bls_natO ,ord))) (iand ,(on 'anr 'anl 'anr) ,(on 'anr 'anr))) (iand (Lsyl blr_upBlocks ,ord) (Lsyl bls_downO ,ord)))))
+				`(iand (iand (iand ,area (iand (Lsyl bls_natB ,ord) (Lsyl bls_natO ,ord))) (iand ,(on 'anr 'anl 'anr) ,(on 'anr 'anr))) (iand (Lsyl blr_upBlocks ,ord) (Lsyl bls_upOut ,ord)))))
 		(theorem F blr_wordArea ((M A B C O S Nb Bl class)) (str size-of " -> blm_area M " (word "Bl") " u8")
 			`(Lsyl blk_part (iand ,(on 'anl 'anl) (iand (iand (Lsyl blt_wordNat anr) ,(n 8)) (iand (Lsyl blr_wordOver ,wide) (Lsyl blr_wordIn ,wide))))))
 		(theorem F blr_wordBelow ((M A B C O S Nb Bl class)) (str size-of " -> pNat Bl /\\ paLT Bl " (number-text (expt 2 44))) `(Lsyl blr_blockLess ,wide))
