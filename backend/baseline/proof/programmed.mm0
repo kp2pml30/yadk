@@ -1,0 +1,30 @@
+import "openings.mm0";
+import "startings.mm0";
+--| `row-enter`: with all `Ns` constants in `rt` it is safe to go to the entry's block `Fn`, and what follows are blocks
+theorem blz_enterSets (Rr En U I T A O W Y C L H D Ns B Fn Xa Is Uc Re: class) {i v: set} (hH: $ xSet H $) (hD: $ xSet D $) (hFn: $ xSet Fn $) (hXa: $ xSet Xa $)
+  (hIs: $ xSet Is $) (hUc: $ xSet Uc $) (hRe: $ xSet Re $):
+  $ ((sx_isNat Fn /\ blz_names u2 Xa (sx_Cons (sx_B0 (sx_B1 sx_Z)) (sx_Cons (sx_B1 (sx_B1 sx_Z)) sx_Nil))) /\ A. i A. v (pr i v e. L -> paLT i Ns)) /\
+      blz_shows Rr En (blz_is u1 H Is Uc Re) ->
+    blz_sets Rr En U I T A O W Y C L H D Ns (natv Fn) B Ns
+      (pr (blt_with (blt_put blc_any_addr mz (Tb1 u1) (natv Fn) mz mz mz) mz mz) (pr (blt_with (blt_put blc_any_jump mz mz u2 mz mz mz) u2 Xa) Is)) Re $;
+--| The programs whose block `Qn` makes `rt` for `Vn` constants, and whose block `Mn` goes on from there safely if it is safe to enter the block `Ef`
+def blz_programRuns (U I T Y C L Ef B Qn Vn Mn: class) (.p .j .m: set): class = $ {p | E. j (
+  (skv_is p (natv Qn) (pr lz_wordType (lz_makeRt (natv Vn) (natv Mn))) /\ skv_is p (natv Mn) (pr lz_rtTypes (lz_openRt j))) /\
+    (lz_entersWell I T p (lz_sim U p Y C L) U Y C L Ef B ->
+      A. m (lz_mayGiveUp I T p (lz_sim U p Y C L) m B -> lz_starting I T p (lz_sim U p Y C L) U Y C L m (natv Vn) mz j B)))} $;
+theorem blz_programRunsOut (U I T Y C L Ef B Qn Vn Mn X: class) {j m: set}: $ X e. blz_programRuns U I T Y C L Ef B Qn Vn Mn -> E. j (
+  (skv_is X (natv Qn) (pr lz_wordType (lz_makeRt (natv Vn) (natv Mn))) /\ skv_is X (natv Mn) (pr lz_rtTypes (lz_openRt j))) /\
+    (lz_entersWell I T X (lz_sim U X Y C L) U Y C L Ef B ->
+      A. m (lz_mayGiveUp I T X (lz_sim U X Y C L) m B -> lz_starting I T X (lz_sim U X Y C L) U Y C L m (natv Vn) mz j B))) $;
+--| `row-program`, before items that are safe from the 1st constant on
+theorem blz_programTells (Rr En U I T A O W Y C L H D Dn Ef B Qn Vn Mn Xt Xa Xu Is Re V: class) {p: set} (hH: $ xSet H $) (hD: $ xSet D $) (hDn: $ xSet Dn $)
+  (hVn: $ xSet Vn $) (hMn: $ xSet Mn $) (hXt: $ xSet Xt $) (hXa: $ xSet Xa $) (hXu: $ xSet Xu $) (hIs: $ xSet Is $) (hRe: $ xSet Re $):
+  $ (((sx_isNat Qn /\ (sx_isNat Vn /\ sx_isNat Mn)) /\ (blz_kinds (sx_Cons (sx_oBv (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) sx_Nil) u1 Xt /\
+        (blz_names u1 Xa (sx_Cons (sx_B1 sx_Z) sx_Nil) /\ blz_kinds (sx_Cons sx_oAny (sx_Cons (sx_oBv (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) sx_Nil)) u2 Xu))) /\
+      (pr (pr H (blt_with (blt_put blc_any_block mz mz (natv Qn) mz mz mz) u1 Xt)) D e. En /\ pr (pr H (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) u2 Xu)) Dn e. En)) /\
+      (blz_sets Rr En U I T A O W Y C L H Dn (natv Vn) Ef B mz Is Re /\ A. p p e. V) ->
+    blz_tells Rr En U I T A O W Y C L H (pr (blt_with (blt_put blc_any_block mz mz (natv Qn) mz mz mz) u1 Xt)
+      (pr (blt_with (blt_put blc_any_const u40 u2 mz mz mz (natv Vn)) mz mz) (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz u8) mz mz)
+      (pr (blt_with (blt_put blc_op_new mz u2 (Tb1 u1) (natv Mn) u1 u1) u1 Xa) (pr (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) u2 Xu)
+      (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz mz) mz mz) (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (Tb1 u1) u2 mz) mz mz)
+      (pr (blt_with (blt_put blc_any_to_any mz u2 u1 mz mz mz) mz mz) Is)))))))) Re V (blz_programRuns U I T Y C L Ef B Qn Vn Mn) $;

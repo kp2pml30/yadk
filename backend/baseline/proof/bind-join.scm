@@ -1,0 +1,20 @@
+# The row of a bind, both halves
+(define-library (backend baseline proof bind-join)
+	(import (owl toplevel)
+		(core file)
+		(only (backend baseline proof cutjoins) cut-join few name-values split-items)
+		(prefix (only (backend baseline proof cutjoins) F) backend/baseline/proof/cutjoins:)
+		(prefix (only (backend baseline proof bind-row) F) backend/baseline/proof/bind-row:)
+		(prefix (only (backend baseline proof bindings) F) backend/baseline/proof/bindings:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/bind-join"))
+		(import-unit F backend/baseline/proof/cutjoins:F)
+		(import-unit F backend/baseline/proof/bind-row:F)
+		(import-unit F backend/baseline/proof/bindings:F)
+		(define F (cut-join F
+			`((row "bind") (op "op-bind") (numbers (Gn Vn)) (limits ((Gn Nn) (Vn Nn) (Nn ,few))) (fields (Gn Vn Vv)) (made (Gn Vn))
+				(items ,(append (split-items 2 (+ (expt 2 31) (+ 16 9)))
+					'(("any-const" 64 x 0 0 0 0) ("op-set" 0 0 1 x e 0) ("any-const" 64 x 0 0 0 1) ("op-set" 0 0 1 x f 0) ("any-to-any" 0 x 1 0 0 0))))
+				(values ,(name-values '((e . Gn) (f . Vn)))) (steps (42 354)) (group #false) (own #false) (term "(ll_bind (natv Gn) (natv Vn))") (rest #false))))
+	))

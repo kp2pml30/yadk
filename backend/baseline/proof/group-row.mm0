@@ -1,0 +1,26 @@
+import "cuts.mm0";
+import "groups.mm0";
+--| What `row-group` makes: 2 words at the end of the block, `op-new` of a slot for each of the `Vv` closures and 1 more, the next block with the label `Lv` and the
+--| types `Xt`, and in it the head and the environment. Names of rank 1 are 3 more, and `N+3`, `N+4` are free behind them
+def blr_groupItems (Nn Bv Vv Lv Xt Is: class): class =
+  $ (pr (blt_with (blt_put blc_any_const u40 (pAdd (Tb1 u1) Nn) mz mz mz (pAdd u1 Vv)) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 Nn) mz mz mz u8) mz mz)
+    (pr (blt_with (blt_put blc_op_new mz (pAdd (Tb1 u1) Nn) (pAdd u4 Nn) Lv u1 (pAdd u1 Nn)) (pAdd u1 Nn) (blr_namesFrom (pAdd u1 Nn) u2))
+    (pr (blt_with (blt_put blc_any_block mz mz Lv mz mz mz) (pAdd u2 Nn) Xt)
+    (pr (blt_with (blt_put blc_any_const u40 (pAdd (Tb1 u1) Nn) mz mz mz mz) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 Nn) mz mz mz (Tb1 (Tb1 (Tb0 (Tb1 u8000000))))) mz mz)
+    (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (pAdd (Tb1 u1) Nn) (pAdd u4 Nn) mz) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 (pAdd (Tb1 u1) Nn) mz mz mz mz) mz mz)
+    (pr (blt_with (blt_put blc_op_set mz mz u1 (pAdd (Tb1 u1) Nn) (pAdd (Tb1 u1) Bv) mz) mz mz)
+    (pr (blt_with (blt_put blc_any_to_any mz (pAdd (Tb1 u1) Nn) u1 mz mz mz) mz mz) Is)))))))))) $;
+--| `row-group`: it makes these items of the item at work, whose environment is a name and whose words are all 0; the group is the next name, and the lambdas from 1 to
+--| `Vv` have to follow
+theorem blr_group (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo X Is Un Rn P L R N Fn Nn Bv Cv Fd Vv Xt Bc Sh Be Lv: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hIs: $ xSet Is $) (hXt: $ xSet Xt $) (hFn: $ xSet Fn $) (hNn: $ xSet Nn $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hFd: $ xSet Fd $) (hVv: $ xSet Vv $)
+  (hLv: $ xSet Lv $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $):
+  $ (((pNat Bv /\ paLT Bv Nn) /\ (pNat Nn /\ paLT Nn (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))) /\ (pNat Vv /\ paLT Vv u8000000)) /\
+      (blr_zeros X /\ (pr M (pr Un (pr (blt_with (blt_put blc_op_group Fn Nn Bv Cv Fd Vv) Nn X) Is)) e. Lo ->
+        blr_splitsGroup Lo M A Un (blr_groupItems Nn Bv Vv Lv Xt Is) (pAdd u1 Nn) (blr_lispTyped Xt (pAdd u2 Nn) blc_any_type) Bc Sh Be Lv u1 (pAdd u1 Vv))) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispNames A) (blr_lispLater A) Lo (blt_put blc_op_group Fn Nn Bv Cv Fd Vv) Nn X Is
+      (pr Nn Xt) Un (blr_groupItems Nn Bv Vv Lv Xt Is) (pr (pAdd u1 Nn) (blr_lispTyped Xt (pAdd u2 Nn) blc_any_type)) Rn
+      (pAdd (Tb1 (Tb0 (Tb0 (Tb1 u2)))) (pAdd (pMul (Tb0 (Tb0 (Tb1 (Tb1 u2)))) Nn) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))))) mz bln_row_group P L R N b $;

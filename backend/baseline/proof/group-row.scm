@@ -1,0 +1,21 @@
+# The row of a group whole: its block makes the 10 items of the item at work, counts a block, adds a name and says which lambdas follow
+(define-library (backend baseline proof group-row)
+	(import (owl toplevel)
+		(core file)
+		(only (backend object proof tac) snd)
+		(only (backend baseline proof cuts) cut-row)
+		(only (backend baseline proof cutways) last-name)
+		(only (backend baseline proof groups) group-start group-end group-items many)
+		(prefix (only (backend baseline proof cuts) F) backend/baseline/proof/cuts:)
+		(prefix (only (backend baseline proof groups) F) backend/baseline/proof/groups:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/group-row"))
+		(import-unit F backend/baseline/proof/cuts:F)
+		(import-unit F backend/baseline/proof/groups:F)
+		(define F (cut-row F
+			`((row "group") (op "op-group") (named #true) (fields (Fn Nn Bv Cv Fd Vv)) (limits ((Bv Nn) (Nn ,last-name) (Vv ,many))) (nonzero ,(λ (num) (num 'Bv)))
+				(items ,group-items) (vars (Nn Bv Vv Lv Xt)) (kind group) (more ()) (state ()) (news (("lambda" 1) ("lambda-end" (lin 1 (1 Vv)))))
+				(start ,group-start) (start-facts ,(λ (num) (list (cons '(fact (ltu Bv Nn)) (snd (num 'Bv))) (cons (list 'fact (list 'ltu 'Vv many)) (snd (num 'Vv))))))
+				(end ,group-end) (end-facts ,(λ (num) '())) (loop-at "-zeros+79") (next-at "+97"))))
+	))
