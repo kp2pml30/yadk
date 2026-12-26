@@ -1,0 +1,13 @@
+import "ranks.mm0";
+--| A row that leaves the names of rank 2, for whatever names the memory has: there is room for them and 2 more, and the first 2 types are `any`
+def blr_liftEach (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Lo Fi E X Is Un Js Rn Kt Kc Bl P L R N: class) (b: set) (.n .x: set): wff =
+  $ A. n A. x ((blr_lispBook M A n x /\ (~ paLT blc_names (ms (ms n)) /\ (pr mz blc_any_type e. x /\ pr u1 blc_any_type e. x))) ->
+      blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp (blr_lispNames A) (blr_lispLater A) Lo Fi E X Is (pr n x) Un Js (pr n x) Rn Kt Kc Bl P L R N b) $;
+theorem blr_liftEachOf (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Lo Fi E X Is Un Js Rn Kt Kc Bl P L R N: class) (b: set) {n x: set}:
+  $ A. n A. x ((blr_lispBook M A n x /\ (~ paLT blc_names (ms (ms n)) /\ (pr mz blc_any_type e. x /\ pr u1 blc_any_type e. x))) ->
+      blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp (blr_lispNames A) (blr_lispLater A) Lo Fi E X Is (pr n x) Un Js (pr n x) Rn Kt Kc Bl P L R N b) ->
+    blr_liftEach J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Lo Fi E X Is Un Js Rn Kt Kc Bl P L R N b $;
+--| Such a row is one for whatever the loop knows, and leaves that as it is
+theorem blr_liftStays (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Lo Fi E X Is Un Js Rn Kt Kc Bl P L R N Y: class) (b: set) (hM: $ xSet M $) (hY: $ xSet Y $):
+  $ blr_liftEach J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Lo Fi E X Is Un Js Rn Kt Kc Bl P L R N b ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp (blr_lispRanked A) (blr_later A) Lo Fi E X Is Y Un Js Y Rn Kt Kc Bl P L R N b $;
