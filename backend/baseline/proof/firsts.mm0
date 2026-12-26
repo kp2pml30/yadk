@@ -1,0 +1,21 @@
+import "objects.mm0";
+import "grows.mm0";
+--| Where the rows of the records of rank 2 write: the pushes, the count of the blocks, the names and their types
+def blr_splitting (A: class): class = $ blm_and (blm_span (pAdd A blf_top) (pAdd A blf_stack)) (blm_and (blm_span (pAdd A blf_stack) (pAdd A blf_blocks))
+  (blm_and (blm_span (pAdd A blf_block_count) (pAdd A blf_blocks_seen)) (blm_and (blm_span (pAdd A blf_wide) (pAdd A blf_opens)) (blm_span (pAdd A blf_types) (pAdd A blf_places))))) $;
+--| `Dp` lets the item `Fi` be only at the bottom of the stack: no item to come has words in the arena
+def blr_first (A Dp Fi: class) (.p: set): wff = $ A. p (pr p Fi e. Dp -> p = pAdd A blf_stack) $;
+--| What the ways of the block `Bl` have to give: it makes `Js` of `Is` by items of `Oc` octets, and `Yn` of `Y`
+def blr_splits (M A S Zs Dp Is Js Oc Ev Eh Lo Y Yn Un Bl Kt P L R N: class) (b: set) (.m: set): wff =
+  $ (mem_raw_loadRel M (pAdd A blf_top) u8 (pAdd A blf_stack) /\ (blr_fitsIn A (pAdd A blf_stack) Oc /\
+      (blm_area M (pAdd A blf_stack) Oc /\ blm_apart (pAdd A mz) (pAdd A blf_stack) (pAdd (pAdd A blf_stack) mz) (pAdd (pAdd A blf_stack) Oc)))) ->
+    (A. m (((blm_same (blr_splitting A) M m /\ (mem_raw_loadRel m (pAdd A blf_top) u8 (pAdd (pAdd A blf_stack) Oc) /\
+        blr_grows m A S Zs Dp (pAdd A blf_stack) (pAdd (pAdd A blf_stack) Oc) Is Js)) /\ ((pr m Yn e. Ev /\ pr Y (pr M m) e. Eh) /\ pr m (pr Un Js) e. Lo)) ->
+      blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b N) -> blp_ok P L R Bl M (sxd_from1 (cgr_w A mz)) b (pAdd Kt N)) $;
+--| A row of a record of rank 2: it may also change what is known of the names, and count a block
+theorem blr_liftFirst (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Rn Kt Oc Bl P L R N: class) (b: set)
+  (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hT: $ xSet Is $):
+  $ (blr_first A Dp Fi /\ (pNat Oc /\ ~ paLT blr_deepest Oc)) /\
+      (((blm_ready P L M A N /\ blr_high M A S Fi E X) /\ (bls_order A B C O S /\ (pr M Y e. Ev /\ pr M (pr Un (pr (blt_with Fi E X) Is)) e. Lo))) ->
+        blr_splits M A S Zs Dp Is Js Oc Ev Eh Lo Y Yn Un Bl Kt P L R N b) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Rn Kt mz Bl P L R N b $;
