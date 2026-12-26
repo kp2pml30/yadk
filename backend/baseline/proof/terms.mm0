@@ -1,0 +1,58 @@
+import "shows.mm0";
+import "../../object/proof/dec.mm0";
+--| The block `B` with the parameter types `K` and the body `T`, as a set of 1
+def blz_block (B K T: class) (.z: set): class = $ {z | z = pr B (pr K T)} $;
+--| The program `P` has the blocks `G`
+def blz_has (P G: class) (.o .k .t: set): wff = $ A. o A. k A. t (pr o (pr k t) e. G -> skv_is P o (pr (sxd_from1 (yod_ty k)) (yod_term t))) $;
+theorem blz_hasLeft (P S T: class): $ blz_has P (blm_and S T) -> blz_has P S $;
+theorem blz_hasRight (P S T: class): $ blz_has P (blm_and S T) -> blz_has P T $;
+theorem blz_hasMember (P G O K T: class) (hO: $ xSet O $) (hK: $ xSet K $) (hT: $ xSet T $):
+  $ blz_has P G -> pr O (pr K T) e. G -> skv_is P O (pr (sxd_from1 (yod_ty K)) (yod_term T)) $;
+theorem blz_hasOne (P B K T: class) (hB: $ xSet B $) (hK: $ xSet K $) (hT: $ xSet T $):
+  $ blz_has P (blz_block B K T) -> skv_is P B (pr (sxd_from1 (yod_ty K)) (yod_term T)) $;
+def blz_num (X N: class): wff = $ sx_isNat X /\ natv X = N $;
+def blz_name (X N: class): wff = $ blt_isName X /\ natv X = N $;
+--| The item `F` defines the name `X` as the op `G`
+def blz_let (F X G: class) (.n .a .b .c .v .m .y .z: set): wff = $ E. n E. a E. v E. m E. y ((blz_name X a /\ (blz_num m n /\ blz_num y v)) /\ (F = blt_put blc_any_const n a mz mz mz v /\ G = sx_oB (sx_bConst m y))) \/
+  (E. a E. b E. y ((blz_name X a /\ blz_name y b) /\ (F = blt_put blc_any_to_any mz a b mz mz mz /\ G = sx_oToAny y)) \/
+  (E. a E. b E. y ((blz_name X a /\ blz_num y b) /\ (F = blt_put blc_any_addr mz a b mz mz mz /\ G = sx_oAddr y)) \/
+  (E. a E. b E. c E. y E. z ((blz_name X a /\ (blz_name y b /\ blz_name z c)) /\ (F = blt_put blc_any_eq mz a b c mz mz /\ G = sx_oB (sx_bEq y z))) \/
+  (E. a E. b E. c E. y E. z ((blz_name X a /\ (blz_name y b /\ blz_name z c)) /\ (F = blt_put blc_op_get mz a b c mz mz /\ G = sx_oGet y z)) \/
+  (E. n E. a E. b E. c E. m E. y E. z ((blz_name X a /\ (blz_num m n /\ (blz_name y b /\ blz_name z c))) /\ (F = blt_put blc_op_get_octets n a b c mz mz /\ G = sx_oLoad m y z))))))) $;
+theorem blz_letConst (F X G N A V M Y: class) (hF: $ xSet F $) (hX: $ xSet X $) (hG: $ xSet G $) (hN: $ xSet N $) (hA: $ xSet A $) (hV: $ xSet V $) (hM: $ xSet M $) (hY: $ xSet Y $):
+  $ (blz_name X A /\ (blz_num M N /\ blz_num Y V)) /\ (F = blt_put blc_any_const N A mz mz mz V /\ G = sx_oB (sx_bConst M Y)) -> blz_let F X G $;
+theorem blz_letAny (F X G A B Y: class) (hF: $ xSet F $) (hX: $ xSet X $) (hG: $ xSet G $) (hA: $ xSet A $) (hB: $ xSet B $) (hY: $ xSet Y $):
+  $ (blz_name X A /\ blz_name Y B) /\ (F = blt_put blc_any_to_any mz A B mz mz mz /\ G = sx_oToAny Y) -> blz_let F X G $;
+theorem blz_letAddr (F X G A B Y: class) (hF: $ xSet F $) (hX: $ xSet X $) (hG: $ xSet G $) (hA: $ xSet A $) (hB: $ xSet B $) (hY: $ xSet Y $):
+  $ (blz_name X A /\ blz_num Y B) /\ (F = blt_put blc_any_addr mz A B mz mz mz /\ G = sx_oAddr Y) -> blz_let F X G $;
+theorem blz_letEq (F X G A B C Y Z: class) (hF: $ xSet F $) (hX: $ xSet X $) (hG: $ xSet G $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hY: $ xSet Y $) (hZ: $ xSet Z $):
+  $ (blz_name X A /\ (blz_name Y B /\ blz_name Z C)) /\ (F = blt_put blc_any_eq mz A B C mz mz /\ G = sx_oB (sx_bEq Y Z)) -> blz_let F X G $;
+theorem blz_letGet (F X G A B C Y Z: class) (hF: $ xSet F $) (hX: $ xSet X $) (hG: $ xSet G $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hY: $ xSet Y $) (hZ: $ xSet Z $):
+  $ (blz_name X A /\ (blz_name Y B /\ blz_name Z C)) /\ (F = blt_put blc_op_get mz A B C mz mz /\ G = sx_oGet Y Z) -> blz_let F X G $;
+theorem blz_letOctets (F X G N A B C M Y Z: class) (hF: $ xSet F $) (hX: $ xSet X $) (hG: $ xSet G $) (hN: $ xSet N $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hM: $ xSet M $)
+  (hY: $ xSet Y $) (hZ: $ xSet Z $):
+  $ (blz_name X A /\ (blz_num M N /\ (blz_name Y B /\ blz_name Z C))) /\ (F = blt_put blc_op_get_octets N A B C mz mz /\ G = sx_oLoad M Y Z) -> blz_let F X G $;
+--| The item `F` is the op `G`, which gives no value
+def blz_do (F G: class) (.n .b .c .d .m .y .z .u: set): wff = $ E. b E. c E. d E. y E. z E. u ((blz_name y b /\ (blz_name z c /\ blz_name u d)) /\ (F = blt_put blc_op_set mz mz b c d mz /\ G = sx_oSet y z u)) \/
+  (E. n E. b E. c E. d E. m E. y E. z E. u ((blz_num m n /\ (blz_name y b /\ (blz_name z c /\ blz_name u d))) /\ (F = blt_put blc_op_put_octets n mz b c d mz /\ G = sx_oStore m y z u))) $;
+theorem blz_doSet (F G B C D Y Z U: class) (hF: $ xSet F $) (hG: $ xSet G $) (hB: $ xSet B $) (hC: $ xSet C $) (hD: $ xSet D $) (hY: $ xSet Y $) (hZ: $ xSet Z $) (hU: $ xSet U $):
+  $ (blz_name Y B /\ (blz_name Z C /\ blz_name U D)) /\ (F = blt_put blc_op_set mz mz B C D mz /\ G = sx_oSet Y Z U) -> blz_do F G $;
+theorem blz_doOctets (F G N B C D M Y Z U: class) (hF: $ xSet F $) (hG: $ xSet G $) (hN: $ xSet N $) (hB: $ xSet B $) (hC: $ xSet C $) (hD: $ xSet D $) (hM: $ xSet M $) (hY: $ xSet Y $) (hZ: $ xSet Z $) (hU: $ xSet U $):
+  $ (blz_num M N /\ (blz_name Y B /\ (blz_name Z C /\ blz_name U D))) /\ (F = blt_put blc_op_put_octets N mz B C D mz /\ G = sx_oStore M Y Z U) -> blz_do F G $;
+--| The item `Fi` branches on the name `X`
+def blz_branch (Fi X: class) (.b: set): wff = $ E. b (blz_name X b /\ Fi = blt_put blc_any_branch mz mz b mz mz mz) $;
+theorem blz_isBranch (F X B: class) (hF: $ xSet F $) (hX: $ xSet X $) (hB: $ xSet B $): $ blz_name X B /\ F = blt_put blc_any_branch mz mz B mz mz mz -> blz_branch F X $;
+--| The item `F` with the `E` words `X` ends a body as the term `G`: a new object goes to the block `k` with the names `s`, or to `l` with `t`
+def blz_end (F E X G: class) (.a .b .c .d .v .k .l .s .t .y .z: set): wff = $ E. b E. s E. y ((blz_num y b /\ blt_names E X s) /\ (F = blt_put blc_any_jump mz mz b mz mz mz /\ G = sx_oJump y s)) \/
+  (E. a E. b E. c E. d E. v E. k E. l E. s E. t E. y E. z (((blz_name y a /\ blz_name z b) /\ ((blz_num k c /\ blz_num l d) /\
+    (((sx_isList sxt_Nat s /\ sx_isList sxt_Nat t) /\ natv (list_len s) = v) /\ blt_names E X (list_append s t)))) /\ (F = blt_put blc_op_new mz a b c d v /\ G = sx_oNew y z k s l t))) $;
+theorem blz_endJump (F E X G B S Y: class) (hF: $ xSet F $) (hE: $ xSet E $) (hX: $ xSet X $) (hG: $ xSet G $) (hB: $ xSet B $) (hS: $ xSet S $) (hY: $ xSet Y $):
+  $ (blz_num Y B /\ blt_names E X S) /\ (F = blt_put blc_any_jump mz mz B mz mz mz /\ G = sx_oJump Y S) -> blz_end F E X G $;
+theorem blz_endNew (F E X G A B C D V K L S T Y Z: class) (hF: $ xSet F $) (hE: $ xSet E $) (hX: $ xSet X $) (hG: $ xSet G $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hD: $ xSet D $) (hV: $ xSet V $)
+  (hK: $ xSet K $) (hL: $ xSet L $) (hS: $ xSet S $) (hT: $ xSet T $) (hY: $ xSet Y $) (hZ: $ xSet Z $):
+  $ ((blz_name Y A /\ blz_name Z B) /\ ((blz_num K C /\ blz_num L D) /\ (((sx_isList sxt_Nat S /\ sx_isList sxt_Nat T) /\ natv (list_len S) = V) /\ blt_names E X (list_append S T)))) /\
+    (F = blt_put blc_op_new mz A B C D V /\ G = sx_oNew Y Z K S L T) -> blz_end F E X G $;
+--| The item `Fi` starts the block `B`, whose parameters have the types `T` by its `E` words `X`
+def blz_starts (Fi B: class): wff = $ Fi = blt_put blc_any_block mz mz B mz mz mz $;
+def blz_kind (T X: class) (.n .s: set): wff = $ (T = sx_oAny /\ X = blc_any_type) \/ (E. n ((blt_isWidth X /\ blz_num n X) /\ T = sx_oBv n) \/ E. s ((sx_isList sxt_OTy s /\ X = mz) /\ T = sx_oCodeOf s)) $;
+def blz_kinds (T E X: class) (.b .t .c .x: set): wff = $ (sx_isList sxt_OTy T /\ natv (list_len T) = E) /\ A. b A. t A. c (T = list_append b (sx_Cons t c) -> E. x (pr (natv (list_len b)) x e. X /\ blz_kind t x)) $;

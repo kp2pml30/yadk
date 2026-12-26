@@ -129,7 +129,8 @@
 		(def F blr_high ((M A S Fi E X class) (dummy l s set)) wff
 			(str #"mem_raw_loadRel M (pAdd A blf_item) u8 (pAdd A blf_current) /\ "
 				#"(blt_head M (blm_span (pAdd A blf_current) (pAdd A blf_records)) (pAdd A blf_current) Fi E /\ (((E = mz /\ X = mz) /\ ~ blt_lists Fi) \/ E. l E. s ("
-				#"(mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_list) u8 l /\ mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_shift) u8 s) /\ "
+				#"(mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_front) u8 mz /\ "
+				#"(mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_list) u8 l /\ mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_shift) u8 s)) /\ "
 				#"(blt_words M (blr_apart A (pAdd A blf_stack) S) (pAdd A blf_current) mz l s E X /\ paLT s blc_names))))"))
 		(def F blr_deepest () class (number-text (* (offset "blc_most-pushes") (offset "blc_size_work"))))
 		(def F blr_roomy ((M A class) (dummy p set)) wff "A. p (mem_raw_loadRel M (pAdd A blf_top) u8 p -> ~ paLT (pAdd A blf_blocks) (pAdd p blr_deepest))")

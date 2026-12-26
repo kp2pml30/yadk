@@ -2,18 +2,28 @@ import "held.mm0";
 --| Where a row may write while the top of the stack is `P`: no word of an item to come lies there. The spans that are apart from all of that
 def blr_free (A P S: class): class =
   $ blm_and (blm_span (pAdd A blf_stop) (pAdd A blf_stack)) (blm_and (blm_span P (pAdd A blf_args)) (blm_span (pAdd A blf_places) (pAdd A S))) $;
+--| The arena, in the parts that are ends of these; the spans that are outside of it, where the records are
+def blr_arena (A S: class): class = $ blm_and (blm_span (pAdd A blf_stop) (pAdd A blf_stack)) (blm_and (blm_span (pAdd A blf_stack) (pAdd A blf_args))
+  (blm_and (blm_span (pAdd A blf_args) (pAdd A blf_places)) (blm_span (pAdd A blf_places) (pAdd A S)))) $;
 def blr_apart (A P S: class) (.x .y: set): class = $ relationClass x y ((pNat x /\ pNat y) /\ blm_far (blr_free A P S) (blm_span x y)) $;
+def blr_outside (A S: class) (.x .y: set): class = $ relationClass x y ((pNat x /\ pNat y) /\ blm_far (blr_arena A S) (blm_span x y)) $;
 theorem blr_apartHas (A P S X Y: class) (hX: $ xSet X $) (hY: $ xSet Y $):
   $ (pNat X /\ pNat Y) /\ blm_far (blr_free A P S) (blm_span X Y) -> blm_under X Y (blr_apart A P S) $;
---| Of these what lies behind the stack: no row writes the arguments, the numbers and the types there. All that a row of rank 0 writes is there
+theorem blr_outsideHas (A S X Y: class) (hX: $ xSet X $) (hY: $ xSet Y $):
+  $ (pNat X /\ pNat Y) /\ blm_far (blr_arena A S) (blm_span X Y) -> blm_under X Y (blr_outside A S) $;
+theorem blr_farOutside (A S: class): $ T. -> blm_far (blr_arena A S) (blr_outside A S) $;
+--| Of these what lies behind the stack: only a row of a record of rank 2 writes the arguments and the types there. All that a row of rank 0 writes is there
 def blr_behind (A S: class): class = $ blm_and (blm_span (pAdd A blf_blocks) (pAdd A blf_args)) (blm_span (pAdd A blf_places) (pAdd A S)) $;
 theorem blr_writesBehind (A B C O S: class): $ bls_order A B C O S -> blm_less (blt_writes A B C S) (blr_behind A S) $;
 --| The items to come are `Is`: from the top `P` of the stack, and the next record `Q`, on
 def blr_stack (M A S Zs Dp Is P Q: class): wff =
-  $ (pNat P /\ (~ paLT P (pAdd A blf_stack) /\ ~ paLT (pAdd A blf_blocks) P)) /\ blt_comes M (blr_apart A P S) (pAdd A blf_stack) Zs Dp P Q Is $;
+  $ (pNat P /\ (~ paLT P (pAdd A blf_stack) /\ ~ paLT (pAdd A blf_blocks) P)) /\ blt_comes M (blr_apart A P S) (blr_outside A S) (pAdd A blf_stack) Zs Dp P Q Is $;
 def blr_coming (M A S Zs Dp Is: class) (.p .q: set): wff = $ E. p E. q (((mem_raw_loadRel M (pAdd A blf_top) u8 p /\ mem_raw_loadRel M (pAdd A blf_next) u8 q) /\
   mem_raw_loadRel M (pAdd A blf_stop) u8 Zs) /\ blr_stack M A S Zs Dp Is p q) $;
 theorem blr_stackKeep (M N A S Zs Dp Is P Q: class): $ blr_stack M A S Zs Dp Is P Q /\ blm_same (blr_free A P S) M N -> blr_stack N A S Zs Dp Is P Q $;
+--| With an empty stack only records are to come, so all of the arena may change
+theorem blr_stackFirst (M N A S Zs Dp Is Q: class) (hQ: $ xSet Q $) (hI: $ xSet Is $):
+  $ blr_stack M A S Zs Dp Is (pAdd A blf_stack) Q /\ blm_same (blr_arena A S) M N -> blr_stack N A S Zs Dp Is (pAdd A blf_stack) Q $;
 theorem blr_comingKeep (M N A B C O S Zs Dp Is: class):
   $ bls_order A B C O S /\ blm_same (blr_behind A S) M N -> blr_coming M A S Zs Dp Is -> blr_coming N A S Zs Dp Is $;
 --| An item is pushed: its words may be there and are apart from all that is free then

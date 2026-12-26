@@ -1,0 +1,39 @@
+import "pushes.mm0";
+--| The items from `P` to `T` are pushed: what was to come, `Is`, became `Js`
+def blr_grows (M A S Zs Dp P T Is Js: class) (.q: set): wff = $ A. q (blr_stack M A S Zs Dp Is P q -> blr_stack M A S Zs Dp Js T q) $;
+theorem blr_growsNone (M A S Zs Dp P Is: class): $ T. -> blr_grows M A S Zs Dp P P Is Is $;
+theorem blr_growsPush (M A B C O S Zs Dp P T Is Js Fi E X: class) (hT: $ xSet T $) (hF: $ xSet Fi $) (hE: $ xSet E $) (hX: $ xSet X $) (hJ: $ xSet Js $):
+  $ (bls_order A B C O S /\ (blr_grows M A S Zs Dp P T Is Js /\ ~ paLT (pAdd A blf_blocks) (pAdd T blc_size_work))) /\
+    (pr T Fi e. Dp /\ blt_work M (blr_apart A (pAdd T blc_size_work) S) T Fi E X) -> blr_grows M A S Zs Dp P (pAdd T blc_size_work) Is (pr (blt_with Fi E X) Js) $;
+--| One more item, without words
+theorem blr_growsPut (M A B C O S Zs Dp P T Is Js Oi Ni Ax Bx Cx Dx Vx: class) (hT: $ xSet T $)
+  (hI: $ xSet Oi $) (hN: $ xSet Ni $) (hX: $ xSet Ax $) (hY: $ xSet Bx $) (hU: $ xSet Cx $) (hW: $ xSet Dx $) (hV: $ xSet Vx $) (hJ: $ xSet Js $):
+  $ ((bls_order A B C O S /\ blr_fitsIn A T blc_size_work) /\ (blr_grows M A S Zs Dp P T Is Js /\ blr_mayPush A Dp (blt_put Oi Ni Ax Bx Cx Dx Vx))) /\
+    blr_puts M T Oi Ni mz Ax Bx Cx Dx Vx -> blr_grows M A S Zs Dp P (pAdd T blc_size_work) Is (pr (blt_with (blt_put Oi Ni Ax Bx Cx Dx Vx) mz mz) Js) $;
+--| The words that `push-list` gives an item: the first `G` of `X0`, `X1` and `X2`, then those of `X`, each and `U`
+def blr_listed (G X0 X1 X2 X U: class) (.j .w .k .v: set): class = $ relationClass j w
+  ((paLT j G /\ (((j = mz /\ w = X0) \/ (j = u1 /\ w = X1)) \/ (j = u2 /\ w = X2))) \/ E. k E. v (((pNat k /\ pAdd G k = j) /\ pr k v e. X) /\ w = pAdd v U)) $;
+--| One more item, with `G` words in front of the `E` words `X` of the item at work, whose list and shift are `L` and `W`. Without such words the shift may be any
+theorem blr_growsList (M A B C O S Zs Dp P T Is Js Oi Ni Ax Bx Cx Dx Vx G X0 X1 X2 X U E L W Sn Q0: class) (hT: $ xSet T $)
+  (hI: $ xSet Oi $) (hN: $ xSet Ni $) (hX: $ xSet Ax $) (hY: $ xSet Bx $) (hU: $ xSet Cx $) (hW: $ xSet Dx $) (hV: $ xSet Vx $) (hJ: $ xSet Js $)
+  (hG: $ xSet G $) (hL: $ xSet L $) (hS: $ xSet Sn $) (h0: $ xSet X0 $) (h1: $ xSet X1 $) (h2: $ xSet X2 $):
+  $ (((bls_order A B C O S /\ blr_fitsIn A T blc_size_work) /\ (blr_grows M A S Zs Dp P T Is Js /\ blr_mayPush A Dp (blt_put Oi Ni Ax Bx Cx Dx Vx))) /\
+      (blt_isLow (blt_put Oi Ni Ax Bx Cx Dx Vx) /\ (((pNat G /\ ~ paLT (Tb1 u1) G) /\ (pNat E /\ (pNat U /\ pNat W))) /\
+        (blt_words M (blr_apart A (pAdd A blf_stack) S) Q0 mz L W E X /\ (Sn = pAdd U W \/ E = mz))))) /\
+    (blr_puts M T Oi Ni (pAdd G E) Ax Bx Cx Dx Vx /\
+      (((mem_raw_loadRel M (pAdd T blf_work_front) u8 G /\ mem_raw_loadRel M (pAdd T blf_work_list) u8 L) /\ mem_raw_loadRel M (pAdd T blf_work_shift) u8 Sn) /\
+        (mem_raw_loadRel M (pAdd T (Tb0 (Tb0 (Tb0 (Tb1 u4))))) u8 X0 /\ (mem_raw_loadRel M (pAdd T (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) u8 X1 /\ mem_raw_loadRel M (pAdd T (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2)))))) u8 X2)))) ->
+    blr_grows M A S Zs Dp P (pAdd T blc_size_work) Is (pr (blt_with (blt_put Oi Ni Ax Bx Cx Dx Vx) (pAdd G E) (blr_listed G X0 X1 X2 X U)) Js) $;
+--| What the ways of the block `Bl` have to give: it pushes items of `Oc` octets, which makes `Js` of `Is`, and goes to `next`
+def blr_makes (M A S Zs Dp Is Js Oc Bl Kt P L R N: class) (b: set) (.p .m: set): wff =
+  $ A. p (((mem_raw_loadRel M (pAdd A blf_top) u8 p /\ (blr_fitsIn A p Oc /\ ~ paLT (pAdd A blf_blocks) (pAdd p blr_deepest))) /\
+      (blm_area M p Oc /\ blm_apart (pAdd A mz) (pAdd A blf_stack) (pAdd p mz) (pAdd p Oc))) ->
+    (A. m ((blm_same (blr_pushed A p Oc) M m /\ (mem_raw_loadRel m (pAdd A blf_top) u8 (pAdd p Oc) /\ blr_grows m A S Zs Dp p (pAdd p Oc) Is Js)) ->
+      blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b N) -> blp_ok P L R Bl M (sxd_from1 (cgr_w A mz)) b (pAdd Kt N))) $;
+--| A row that pushes several items, also with words, and changes nothing else
+theorem blr_liftMany (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Rn Kt Oc Bl P L R N: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hE: $ xSet Y $) (hL: $ xSet Un $) (hJ: $ xSet Js $):
+  $ (blr_quiet A B C S Nb Ev Eh Lo /\ ((pNat Oc /\ ~ paLT blr_deepest Oc) /\ blr_recounts Lo Un (pr (blt_with Fi E X) Is) Js)) /\
+      (((blm_ready P L M A N /\ blr_high M A S Fi E X) /\ (bls_order A B C O S /\ (pr M Y e. Ev /\ pr M (pr Un (pr (blt_with Fi E X) Is)) e. Lo))) ->
+        blr_makes M A S Zs Dp Is Js Oc Bl Kt P L R N b) ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Y Rn Kt mz Bl P L R N b $;
