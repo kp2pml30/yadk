@@ -1,0 +1,12 @@
+import "pairs.mm0";
+import "loadrow.mm0";
+import "getrow.mm0";
+--| An `any-block`, which takes 1 of the blocks to come. What `Lo` has to say of an item: that its row starts such a block, or that the blocks stay
+def bpr_isBlock (Fi: class) (.q: set): wff = $ E. q Fi = pr blc_any_block q $;
+def bpr_paid (A Nb Lo Un Fi E X Is Js: class): wff = $ (bpr_isBlock Fi -> blr_starts A Nb Lo Un (pr (blt_with Fi E X) Is) Js) /\ (~ bpr_isBlock Fi -> blr_recounts Lo Un (pr (blt_with Fi E X) Is) Js) $;
+--| What the rows of rank 1 need of the sets, all of them together
+def bpr_fits (A B C S Z Nb Ev Eh Lo: class): wff = $ (blr_quiet A B C S Nb Ev Eh Lo /\ blr_learns A B C S Nb Ev Eh Lo) /\ ((blr_above Ev A /\ blr_between B C Z) /\ blr_renews A Nb Ev Eh) $;
+--| The table has a row for the op of `Fi`, which lifts it in at most 128 `E` + 1024 steps, and changes no more than its op may
+def bpr_lift (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn P L R N: class) (b: set) (.o .q .g .k .c .r: set): wff = $
+  E. o E. q E. g E. k E. c (((Fi = pr o q /\ blb_row o g) /\ (bpr_spends o E c /\ (pNat k /\ ~ paLT c k))) /\
+    A. r blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn r (pAdd (pMul u80 E) u400) k g P L R N b) $;

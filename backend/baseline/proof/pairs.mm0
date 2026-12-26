@@ -1,0 +1,94 @@
+import "fixed.mm0";
+import "lists.mm0";
+import "blockways.mm0";
+import "entered.mm0";
+--| The ops of rank 0 that a row of rank 1 lifts as they are, by the number of names that they get: all but those of `bpr_isDo` also give 1
+def bpr_isOne (O: class): wff = $ O = Tb1 (Tb1 u1) \/ (O = u8 \/ (O = Tb1 u4 \/ (O = Tb0 (Tb1 u2) \/ (O = Tb0 (Tb0 (Tb1 u1)) \/ (O = Tb1 (Tb0 (Tb1 u1)) \/ (O = Tb0 (Tb1 u4) \/
+  (O = u20 \/ O = Tb0 (Tb1 u8)))))))) $;
+def bpr_isTwo (O: class): wff = $ O = Tb1 u1 \/ (O = u4 \/ (O = Tb1 u2 \/ (O = Tb0 (Tb1 u1) \/ (O = Tb1 (Tb1 (Tb1 u2)) \/ (O = Tb0 (Tb0 (Tb0 (Tb1 u1))) \/
+  (O = Tb1 (Tb0 (Tb0 (Tb1 u1))) \/ (O = Tb0 (Tb1 (Tb0 (Tb1 u1))) \/ (O = Tb1 (Tb1 (Tb0 (Tb1 u1))) \/ (O = Tb0 (Tb0 (Tb1 (Tb1 u1))) \/ (O = Tb1 (Tb0 (Tb1 (Tb1 u1))) \/
+  (O = Tb0 (Tb1 (Tb1 (Tb1 u1))) \/ (O = Tb1 (Tb1 (Tb1 (Tb1 u1))) \/ (O = Tb1 u10 \/ (O = Tb1 (Tb1 u8) \/ O = Tb0 (Tb0 (Tb1 u4)))))))))))))))) $;
+def bpr_isThree (O: class): wff = $ O = u10 \/ O = Tb1 u8 $;
+def bpr_isDo (O: class): wff = $ O = Tb1 (Tb1 u4) \/ O = Tb0 (Tb1 (Tb1 u2)) $;
+--| The rows that leave what is known as it is, and those that say something of 1 name
+def bpr_isStill (I: class): wff = $ I = Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))) \/ (I = Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1)))) \/ (I = Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1)))) \/
+  (I = Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))) \/ (I = Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))) \/ (I = Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1)))) \/ (I = Tb0 (Tb0 (Tb1 (Tb1 u4))) \/
+  (I = Tb0 (Tb1 (Tb1 (Tb1 u4))) \/ I = Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))))))) $;
+def bpr_isNaming (I: class): wff = $ I = Tb0 (Tb1 (Tb1 u4)) \/ (I = Tb1 (Tb1 (Tb1 u4)) \/ (I = Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) \/ (I = Tb0 (Tb1 (Tb0 (Tb1 u4))) \/
+  (I = Tb1 (Tb1 (Tb0 (Tb1 u4))) \/ (I = Tb1 (Tb0 (Tb1 (Tb1 u4))) \/ (I = Tb1 (Tb1 (Tb1 (Tb1 u4))) \/ (I = Tb0 (Tb0 (Tb1 (Tb1 u2))) \/ (I = Tb1 (Tb0 (Tb1 (Tb1 u2))) \/
+  (I = Tb0 (Tb1 (Tb1 (Tb1 u2))) \/ (I = Tb1 (Tb1 (Tb1 (Tb1 u2))) \/ (I = Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) \/ (I = Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))) \/
+  (I = Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u1)))) \/ (I = Tb1 (Tb0 (Tb1 u8)) \/ (I = Tb1 (Tb1 (Tb1 u8)) \/ (I = Tb0 (Tb0 (Tb0 (Tb1 u2))) \/ (I = Tb1 (Tb0 (Tb0 (Tb1 u2))) \/
+  (I = Tb0 (Tb1 (Tb0 (Tb1 u2))) \/ (I = Tb1 (Tb1 (Tb0 (Tb1 u2))) \/ (I = Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))) \/ (I = Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))) \/
+  (I = Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))) \/ (I = Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))) \/ (I = u40 \/ (I = Tb1 u20 \/ (I = Tb0 (Tb1 u10) \/ (I = Tb1 (Tb1 u10) \/
+  (I = Tb0 (Tb0 (Tb1 u8)) \/ (I = Tb0 (Tb1 (Tb1 u8)) \/ (I = Tb0 (Tb0 (Tb0 (Tb1 u4))) \/ (I = Tb1 (Tb0 (Tb0 (Tb1 u4))) \/ (I = Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u1)))) \/
+  I = Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u1))))))))))))))))))))))))))))))))))))) $;
+--| The most changes `C` that the row of the op `I` with `E` words makes
+def bpr_spends (I E C: class): wff = $ (I = blc_any_block /\ C = E) \/ ((bpr_isStill I /\ C = mz) \/ (bpr_isNaming I /\ C = u1)) $;
+--| 1 case for each row: from what is known, `Y`, and the item with its words `X` before the items `Is` to `Yn` and `Js`. `Bs` has the names of rank 2 at the blocks of the
+--| text, and is `mz` for a program of rank 1
+def blr_pairAt (Bs Y Fo Fn Ax Bx Cx Dx Fv E X Is Yn Js: class) (.o .t .z .p .v .s: set): wff = $
+  (Fo = blc_any_block /\ (((~ Bx = mz \/ E = mz) /\ ((pNat Bx /\ paLT Bx (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) /\
+      (blr_areWords X /\ (pNat E /\ paLT E u1000)))) /\
+    (blp_knows Bs Y E X Bx Yn /\ Js = pr (blt_with (blt_put blc_op_block mz mz (pAdd u1 Bx) mz mz mz) (pAdd u2 E) (blr_listed u2 u40 u40 mz X mz)) Is))) \/ (
+  (Fo = blc_any_to_any /\ ((blr_isNew Ax /\ ((pNat Bx /\ paLT Bx blc_names) /\ E. v pr Bx (pr u1 v) e. Y)) /\
+    (Yn = yb_set Y Ax (pr u1 mz) /\ Js = pr (blt_with (blt_put blc_op_zext u40 (pAdd u2 Ax) (pAdd u2 Bx) mz mz mz) mz mz) Is))) \/ (
+  (Fo = blc_any_to_any /\ ((blr_isNew Ax /\ ((pNat Bx /\ paLT Bx blc_names) /\ E. p E. v (pr Bx (pr p v) e. Y /\ ~ p = u1))) /\
+    (Yn = yb_set Y Ax (pr u1 mz) /\ Js = pr (blt_with (blt_put blc_op_to_word mz (pAdd u2 Ax) (pAdd u2 Bx) mz mz mz) mz mz) Is))) \/ (
+  (Fo = blc_op_get_octets /\ ((blr_isNew Ax /\ (blt_isSize Fn /\ ((pNat Bx /\ paLT Bx blc_names) /\ ((pNat Cx /\ paLT Cx blc_names) /\ pr Cx (pr u2 mz) e. Y)))) /\
+    (Yn = yb_set Y Ax (pr mz mz) /\ Js = pr (blt_with (blt_put blc_op_load Fn (pAdd u2 Ax) (pAdd u2 Bx) mz mz mz) mz mz) Is))) \/ (
+  (Fo = blc_op_get_octets /\ ((blr_isNew Ax /\ (blt_isSize Fn /\ ((pNat Bx /\ paLT Bx blc_names) /\ ((pNat Cx /\ paLT Cx blc_names) /\ E. z (pr Cx z e. Y /\ ~ z = pr u2 mz))))) /\
+    (Yn = yb_set Y Ax (pr mz mz) /\ Js = pr (blt_with (blt_put blc_op_add u40 mz (pAdd u2 Bx) (pAdd u2 Cx) mz mz) mz mz)
+      (pr (blt_with (blt_put blc_op_load Fn (pAdd u2 Ax) mz mz mz mz) mz mz) Is)))) \/ (
+  E. s (Fo = blc_op_get /\ ((blr_isNew Ax /\ ((pNat Bx /\ paLT Bx blc_names) /\ ((pNat Cx /\ paLT Cx blc_names) /\ (pr Cx (pr u2 s) e. Y /\ (pNat s /\
+      paLT s (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) /\
+    (Yn = yb_set Y Ax (pr u1 mz) /\ Js = pr (blt_with (blt_put blc_op_const u40 mz mz mz mz (pAdd u10 (pMul u8 s))) mz mz)
+      (pr (blt_with (blt_put blc_op_sub u40 mz (pAdd u2 Bx) mz mz mz) mz mz) (pr (blt_with (blt_put blc_op_load u8 (pAdd u2 Ax) mz mz mz mz) mz mz) Is))))) \/ (
+  (Fo = blc_op_get /\ ((blr_isNew Ax /\ ((pNat Bx /\ paLT Bx blc_names) /\ ((pNat Cx /\ paLT Cx blc_names) /\ E. p E. v (pr Cx (pr p v) e. Y /\ ~ p = u2)))) /\
+    (Yn = yb_set Y Ax (pr u1 mz) /\ Js = pr (blt_with (blt_put blc_op_const u40 mz mz mz mz u2) mz mz) (pr (blt_with (blt_put blc_op_add u40 mz (pAdd u2 Cx) mz mz mz) mz mz)
+      (pr (blt_with (blt_put blc_op_shl u40 mz mz mz mz (Tb1 u1)) mz mz) (pr (blt_with (blt_put blc_op_sub u40 mz (pAdd u2 Bx) mz mz mz) mz mz)
+        (pr (blt_with (blt_put blc_op_load u8 (pAdd u2 Ax) mz mz mz mz) mz mz) Is))))))) \/ (
+  E. s (Fo = blc_op_set /\ (((pNat Bx /\ paLT Bx blc_names) /\ ((pNat Cx /\ paLT Cx blc_names) /\ ((pNat Dx /\ paLT Dx blc_names) /\ (pr Cx (pr u2 s) e. Y /\ (pNat s /\
+      paLT s (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) /\
+    (Yn = Y /\ Js = pr (blt_with (blt_put blc_op_const u40 mz mz mz mz (pAdd u10 (pMul u8 s))) mz mz)
+      (pr (blt_with (blt_put blc_op_sub u40 mz (pAdd u2 Bx) mz mz mz) mz mz) (pr (blt_with (blt_put blc_op_store u8 mz mz (pAdd u2 Dx) mz mz) mz mz) Is))))) \/ (
+  (Fo = blc_op_set /\ (((pNat Bx /\ paLT Bx blc_names) /\ ((pNat Cx /\ paLT Cx blc_names) /\ ((pNat Dx /\ paLT Dx blc_names) /\ E. p E. v (pr Cx (pr p v) e. Y /\ ~ p = u2)))) /\
+    (Yn = Y /\ Js = pr (blt_with (blt_put blc_op_const u40 mz mz mz mz u2) mz mz) (pr (blt_with (blt_put blc_op_add u40 mz (pAdd u2 Cx) mz mz mz) mz mz)
+      (pr (blt_with (blt_put blc_op_shl u40 mz mz mz mz (Tb1 u1)) mz mz) (pr (blt_with (blt_put blc_op_sub u40 mz (pAdd u2 Bx) mz mz mz) mz mz)
+        (pr (blt_with (blt_put blc_op_store u8 mz mz (pAdd u2 Dx) mz mz) mz mz) Is))))))) \/ (
+  (Fo = blc_any_const /\ ((blr_isNew Ax /\ yb_bits u40 Fv) /\
+    (Yn = yb_set Y Ax (pr u2 Fv) /\ Js = pr (blt_with (blt_put blc_op_const Fn (pAdd u2 Ax) mz mz mz Fv) mz mz) Is))) \/ (
+  (Fo = blc_op_empty /\ (blr_isNew Ax /\ (Yn = yb_set Y Ax (pr u1 mz) /\ Js = pr (blt_with (blt_put blc_op_const u40 (pAdd u2 Ax) mz mz mz mz) mz mz) Is))) \/ (
+  (Fo = blc_any_addr /\ ((blr_isNew Ax /\ (pNat Bx /\ E. t (pr blc_names t e. Y /\ paLT Bx t))) /\
+    (Yn = yb_set Y Ax (pr mz mz) /\ Js = pr (blt_with (blt_put blc_op_addr mz (pAdd u2 Ax) (pAdd u1 Bx) mz mz mz) mz mz) Is))) \/ (
+  E. o ((Fo = pAdd o blc_up /\ bpr_isOne o) /\ ((blr_isNew Ax /\ ((pNat Bx /\ paLT Bx blc_names) /\ (o = blc_op_load -> blt_isSize Fn))) /\
+    (Yn = yb_set Y Ax (pr mz mz) /\ Js = pr (blt_with (blt_put o Fn (pAdd u2 Ax) (pAdd u2 Bx) mz mz Fv) mz mz) Is))) \/ (
+  E. o ((Fo = pAdd o blc_up /\ bpr_isTwo o) /\ ((blr_isNew Ax /\ ((pNat Bx /\ paLT Bx blc_names) /\ (pNat Cx /\ paLT Cx blc_names))) /\
+    (Yn = yb_set Y Ax (pr mz mz) /\ Js = pr (blt_with (blt_put o Fn (pAdd u2 Ax) (pAdd u2 Bx) (pAdd u2 Cx) mz mz) mz mz) Is))) \/ (
+  E. o ((Fo = pAdd o blc_up /\ bpr_isThree o) /\ ((blr_isNew Ax /\ ((pNat Bx /\ paLT Bx blc_names) /\ ((pNat Cx /\ paLT Cx blc_names) /\ (pNat Dx /\ paLT Dx blc_names)))) /\
+    (Yn = yb_set Y Ax (pr mz mz) /\ Js = pr (blt_with (blt_put o mz (pAdd u2 Ax) (pAdd u2 Bx) (pAdd u2 Cx) (pAdd u2 Dx) mz) mz mz) Is))) \/ (
+  E. o ((Fo = pAdd o blc_up /\ bpr_isDo o) /\ ((pNat Bx /\ paLT Bx blc_names) /\ (Yn = Y /\ Js = pr (blt_with (blt_put o mz mz (pAdd u2 Bx) mz mz mz) mz mz) Is))) \/ (
+  (Fo = blr_anyForget /\ (((pNat Bx /\ paLT Bx blc_names) /\ (pNat Cx /\ paLT Cx blc_names)) /\
+    (Yn = Y /\ Js = pr (blt_with (blt_put blt_opForget Fn mz (pAdd u2 Bx) (pAdd u2 Cx) mz mz) mz mz) Is))) \/ (
+  (Fo = blc_any_store /\ ((blt_isSize Fn /\ ((pNat Bx /\ paLT Bx blc_names) /\ (pNat Cx /\ paLT Cx blc_names))) /\
+    (Yn = Y /\ Js = pr (blt_with (blt_put blc_op_store Fn mz (pAdd u2 Bx) (pAdd u2 Cx) mz mz) mz mz) Is))) \/ (
+  (Fo = blc_op_put_octets /\ ((blt_isSize Fn /\ ((pNat Bx /\ paLT Bx blc_names) /\ ((pNat Dx /\ paLT Dx blc_names) /\ ((pNat Cx /\ paLT Cx blc_names) /\ pr Cx (pr u2 mz) e. Y)))) /\
+    (Yn = Y /\ Js = pr (blt_with (blt_put blc_op_store Fn mz (pAdd u2 Bx) (pAdd u2 Dx) mz mz) mz mz) Is))) \/ (
+  (Fo = blc_op_put_octets /\ ((blt_isSize Fn /\ ((pNat Bx /\ paLT Bx blc_names) /\ ((pNat Dx /\ paLT Dx blc_names) /\ ((pNat Cx /\ paLT Cx blc_names) /\
+      E. z (pr Cx z e. Y /\ ~ z = pr u2 mz))))) /\
+    (Yn = Y /\ Js = pr (blt_with (blt_put blc_op_add u40 mz (pAdd u2 Bx) (pAdd u2 Cx) mz mz) mz mz) (pr (blt_with (blt_put blc_op_store Fn mz mz (pAdd u2 Dx) mz mz) mz mz) Is)))) \/ (
+  (Fo = blc_any_jump /\ ((pNat Bx /\ E. t (pr blc_names t e. Y /\ paLT Bx t)) /\
+    (Yn = Y /\ Js = pr (blt_with (blt_put blc_op_jump mz mz (pAdd u1 Bx) mz mz mz) (pAdd u2 E) (blr_listed u2 u1 u2 mz X u2)) Is))) \/
+  (Fo = pAdd blc_up blc_op_jump_indirect /\ ((pNat Bx /\ paLT Bx blc_names) /\
+    (Yn = Y /\ Js = pr (blt_with (blt_put blc_op_jump_indirect mz mz (pAdd u2 Bx) mz mz mz) (pAdd u2 E) (blr_listed u2 u1 u2 mz X u2)) Is))))))))))))))))))))))) $;
+--| The same for an item `Fi`. An `op-start` may have any other words: the item at work says that it has 7
+def blr_pairFor (Bs Y Fi E X Is Yn Js: class) (.t .i .n .a .b .c .d .v: set): wff = $ (E. t Fi = pr blc_op_start t /\ (Yn = Y /\ Js = blr_startItems Is)) \/
+  E. i E. n E. a E. b E. c E. d E. v (Fi = blt_put i n a b c d v /\ blr_pairAt Bs Y i n a b c d v E X Is Yn Js) $;
+--| The part of `Rr` for rank 1
+def blr_objectPairs (Bs: class) (.w .h .f .e .x .r .k .j: set): class = $ {w | E. h E. f E. e E. x E. r E. k E. j
+  (w = pr (pr h (pr (blt_with f e x) r)) (pr k j) /\ blr_pairFor Bs h f e x r k j)} $;
+theorem blr_objectPairsIn (Bs Y Fi E X Is Yn Js: class)
+  (hY: $ xSet Y $) (hFi: $ xSet Fi $) (hE: $ xSet E $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hYn: $ xSet Yn $) (hJs: $ xSet Js $):
+  $ blr_pairFor Bs Y Fi E X Is Yn Js -> pr (pr Y (pr (blt_with Fi E X) Is)) (pr Yn Js) e. blr_objectPairs Bs $;
+theorem blr_objectPairsOut (Bs Y Fi E X Is Yn Js: class)
+  (hY: $ xSet Y $) (hFi: $ xSet Fi $) (hE: $ xSet E $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hYn: $ xSet Yn $) (hJs: $ xSet Js $):
+  $ pr (pr Y (pr (blt_with Fi E X) Is)) (pr Yn Js) e. blr_objectPairs Bs -> blr_pairFor Bs Y Fi E X Is Yn Js $;

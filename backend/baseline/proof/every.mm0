@@ -1,0 +1,21 @@
+import "lifted.mm0";
+import "opened.mm0";
+import "blockrow.mm0";
+--| The blocks that `Lo` counts are right for each pair of `Rr`, whatever is read already
+def blr_tallies (A Nb Lo Rr: class) (.u .h .f .e .x .r .k .j: set): wff = $ A. u A. h A. f A. e A. x A. r A. k A. j
+  (pr (pr h (pr (blt_with f e x) r)) (pr k j) e. Rr -> bpr_paid A Nb Lo u f e x r j) $;
+--| Each pair of rank 1 has its lift, where the memory knows what is known in the pair
+theorem blr_objectPairsLift (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo E X Is Y Un P L R N Fi Js Yn Bs: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hE: $ xSet E $) (hX: $ xSet X $) (hDp: $ blr_pushesLow A Dp $) (hFi: $ xSet Fi $) (hYn: $ xSet Yn $) (hJs: $ xSet Js $):
+  $ ((bpr_fits A B C S Z Nb Ev Eh Lo /\ blr_tallies A Nb Lo (blr_objectPairs Bs)) /\ (blr_knowsOn A Bs Ev Lo /\ blr_atLeast Eh A)) /\
+      pr (pr Y (pr (blt_with Fi E X) Is)) (pr Yn Js) e. blr_objectPairs Bs ->
+    bpr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn P L R N b $;
+--| The item of the pair starts a body, and isn't the start: then whatever else, `Y`, the memory knows
+theorem blr_objectPairsOpen (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo E X Is Y Un P L R N Fi Js Yn Bs Hk: class) (b: set) {t: set}
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hE: $ xSet E $) (hX: $ xSet X $) (hDp: $ blr_pushesLow A Dp $) (hFi: $ xSet Fi $) (hYn: $ xSet Yn $) (hJs: $ xSet Js $) (hHk: $ xSet Hk $):
+  $ (((bpr_fits A B C S Z Nb Ev Eh Lo /\ blr_tallies A Nb Lo (blr_objectPairs Bs)) /\ (blr_knowsOn A Bs Ev Lo /\ blr_atLeast Eh A)) /\
+        (pr M Y e. Ev -> blr_room M A Hk /\ blr_single Hk)) /\
+      (pr (pr Hk (pr (blt_with Fi E X) Is)) (pr Yn Js) e. blr_objectPairs Bs /\ (blt_opens (blt_with Fi E X) /\ ~ E. t Fi = pr blc_op_start t)) ->
+    bpr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn P L R N b $;
