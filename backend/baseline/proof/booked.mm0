@@ -1,0 +1,11 @@
+import "told.mm0";
+import "numbering.mm0";
+--| An item splits 1 number of blocks off
+theorem blp_splitsSingle: $ blr_single blp_splitsOff $;
+--| `N` names of the types `X` that an entry may have, and entries that all stay
+def blp_mayKnow (N X: class): wff = $ (pNat N /\ paLT N (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))) /\
+  (pr mz blc_any_type e. X /\ pr u1 blc_any_type e. X) $;
+def blp_keeps (E F: class) (.b .s .n .x: set): wff = $ A. b A. s A. n A. x (pr b (pr s (pr n x)) e. E -> pr b (pr s (pr n x)) e. F) $;
+theorem blp_keepsSelf (E: class): $ blp_keeps E E $;
+theorem blp_keepsTwo (E F G: class): $ blp_keeps E F /\ blp_keeps F G -> blp_keeps E G $;
+theorem blp_keepsEntry (E F B N X: class): $ (blp_keeps E F /\ (xSet B /\ (xSet N /\ xSet X))) /\ blp_entry E B N X -> blp_entry F B N X $;
