@@ -54,6 +54,9 @@
 		(define blocks '(("arena" B)))
 		(theorem F blr_writesTurned ((A B C O S class)) (str order " -> blm_less (blm_and (blm_span (pAdd A blc_size_arena) B) (bls_writes A C S)) (blt_writes A B C S)")
 			`(Lsyl blm_lessAnd (iand (Lsyl blm_lessRight ,(region-less 'Lid blocks blocks)) (Lsyl blm_lessLeft ,(region-less 'Lid writes writes)))))
+		(theorem F blr_rowDone ((A B C O S M N I J Nb class))
+			(str order #" /\ ((blm_same (blm_and (blm_span (pAdd A blc_size_arena) B) (bls_writes A C S)) M N /\ ~ paLT J I) /\ blr_blocks M N A Nb) -> blm_same (blt_writes A B C S) M N /\ blr_blocks M N A Nb")
+			`(iand (Lsyl blm_sameLess (iand (Lsyl blr_writesTurned anl) ,(on 'anr 'anl 'anl))) ,(on 'anr 'anr)))
 		(theorem F blr_itemFar ((A B C O S class)) (str order " -> blm_far (blt_writes A B C S) (blm_span (pAdd A blf_item) (pAdd A blf_current))")
 			(let ((words '(("item" "current")))) `(Lsyl blm_farAnd (iand ,(region-far 'Lid writes words) ,(region-far 'Lid blocks words)))))
 		(theorem F blr_moreAny ((A B C O S W M N Z F Rg Qu Hw class) (hZ "xSet Z"))
@@ -134,7 +137,7 @@
 						(core `(iand ,(now 'ground) (iand (iand ,(now 'to) ,(now 'pos)) (iand ,room (iand ,(now 'places-type) ,(now 'places)))))))
 					(if (not (= (has st 'left) 0)) (error "rowchains: changes left" (has st 'left)))
 					(list `(Lmpd (iand (iand (iand (iand (iand ,core ,(has st 'more)) ,(regs st)) ,(car done)) (La1i (ax_mp tru blr_dueNone)))
-								(iand (Lsyl blm_sameLess (iand (Lsyl blr_writesTurned ,ord) ,(pth (cdr done) 'anl 'anl))) ,(snd (cdr done))))
+								(Lsyl blr_rowDone (iand ,ord ,(cdr done))))
 							(Lsyl (!! blr_thenAt ,(has st 'here) ,@(map (λ (i) (name-at st i)) (iota 0 1 9)) ,(has st 'hv) ,(has st 'hk) ,(num 0) ,@sets hQ hR hN) ,(has st 'then)))
 						'() (+ (has st 'next) 9)))))
 
