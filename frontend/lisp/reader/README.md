@@ -108,7 +108,6 @@ pushes, writes or makes more than the count knows; write `parts.myair` again whe
   that wait), `plainrows.scm`, `stringrow.scm`, `octetsrow.scm` and `itemrows.scm` (1 turn for each row), `worlds.scm` (the places from which all goes well, the set
   of `data.mm0`), and `datum.mm0` with `lrc_datum`: the whole datum of a node. `lifts.scm`, `climbs.scm` and `orders.scm` write lemmas.
   `copydown.scm` has `lrw_rowLoop`, `lrw_constsLoop` and `lrw_runtimeLoop` (`goes-in-front`, whose words go as `copies.mm0` says). The blocks of the first loop: `loopstate.mm0` has its state in the arena, `lrt_loop`, and `rowstate.mm0`
-
   that before a row, `lrt_rowAt`; `lrw_addRuns` of `addruns.scm` and `lrw_walkRuns` of `walks.scm` are `add` and `walk` as a whole, `lrw_marks…Runs` of
   `marksruns.scm` and `lrw_dot…Runs` of `dotruns.scm` are `closes-marks` and `without-dot`. The rows: `rowtokens.scm` has those that only change the token, and
   `rowwalks.scm` those that spell a word; `rowrests.scm`, `rowlinks.scm`, `rowopens.scm`, `rowcloses.scm` and `rowdots.scm` have those of `row-nothing` that

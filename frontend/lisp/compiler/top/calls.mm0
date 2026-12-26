@@ -1,0 +1,39 @@
+import "well.mm0";
+import "../../../sx/baseline/proof/sys.mm0";
+--| `cgr_goes` to states where the claim is sure is the same as that it is sure
+theorem lct_goesIs (P L K M G J: class) (b: set) (hM: $ xSet M $) (hG: $ xSet G $) (hJ: $ xSet J $):
+  $ cgr_goes P L (lct_on (yb_step P L) K) M G J b -> abp_ybEnv G -> pr (yb_state M G J) b e. lct_on (yb_step P L) K $;
+theorem lct_goesOn (P L K M G J: class) (b: set) (hM: $ xSet M $) (hG: $ xSet G $) (hJ: $ xSet J $):
+  $ (abp_ybEnv G -> pr (yb_state M G J) b e. lct_on (yb_step P L) K) -> cgr_goes P L (lct_on (yb_step P L) K) M G J b $;
+--| A let whose op gives a word, and maybe an event
+theorem lct_letGoes (Q: wff) (P L K M G X F J: class) (b: set) {v n e d r p: set}
+  (hM: $ xSet M $) (hG: $ xSet G $) (hX: $ xSet X $) (hF: $ xSet F $) (hJ: $ xSet J $) (hb: $ Q -> b ec. K $)
+  (hc: $ Q /\ abp_ybEnv G -> E. p pr (yb_state M G (yb_let X F J)) p e. yb_step P L $)
+  (go: $ ((Q /\ abp_ybEnv G) /\ yb_op P L F G M v n e) /\ (e = mz /\ d = b \/ ~ e = mz /\ d = pr e b) ->
+    E. r ((v = pr (yb_bv u40) r /\ yb_bits u40 r) /\ cgr_goes P L (lct_on (yb_step P L) K) n (yb_set G X (pr (yb_bv u40) r)) J d) $):
+  $ Q -> cgr_goes P L (lct_on (yb_step P L) K) M G (yb_let X F J) b $;
+--| The system calls: the claim is sure before if it is after all that Linux may answer
+theorem lct_letRead (Q: wff) (P L K M G X F A N J Y U C: class) (b: set) {r m e d: set}
+  (hM: $ xSet M $) (hG: $ xSet G $) (hX: $ xSet X $) (hF: $ xSet F $) (hA: $ xSet A $) (hN: $ xSet N $) (hJ: $ xSet J $)
+  (hY: $ xSet Y $) (hU: $ xSet U $) (hC: $ xSet C $) (hb: $ Q -> b ec. K $)
+  (at: $ Q -> (yb_at G F (yb_bv u40) Y /\ yb_at G A (yb_bv u40) U) /\ yb_at G N (yb_bv u40) C $)
+  (buf: $ Q -> yb_bits u40 C /\ (pNat U /\ mem_raw_writable M U C) $)
+  (go: $ (Q /\ linux_amd64_readRel M Y U C r m e) /\ d = pr e b ->
+    cgr_goes P L (lct_on (yb_step P L) K) m (yb_set G X (pr (yb_bv u40) r)) J d $):
+  $ Q -> cgr_goes P L (lct_on (yb_step P L) K) M G (yb_let X (linux_amd64_read F A N) J) b $;
+theorem lct_letWrite (Q: wff) (P L K M G X F A N J Y U C: class) (b: set) {r e d: set}
+  (hM: $ xSet M $) (hG: $ xSet G $) (hX: $ xSet X $) (hF: $ xSet F $) (hA: $ xSet A $) (hN: $ xSet N $) (hJ: $ xSet J $)
+  (hY: $ xSet Y $) (hU: $ xSet U $) (hC: $ xSet C $) (hb: $ Q -> b ec. K $)
+  (at: $ Q -> (yb_at G F (yb_bv u40) Y /\ yb_at G A (yb_bv u40) U) /\ yb_at G N (yb_bv u40) C $)
+  (buf: $ Q -> yb_bits u40 C /\ mem_raw_readable M U C $)
+  (go: $ (Q /\ linux_amd64_writeRel M Y U C r e) /\ d = pr e b ->
+    cgr_goes P L (lct_on (yb_step P L) K) M (yb_set G X (pr (yb_bv u40) r)) J d $):
+  $ Q -> cgr_goes P L (lct_on (yb_step P L) K) M G (yb_let X (linux_amd64_write F A N) J) b $;
+theorem lct_letMmap (Q: wff) (P L K M G X N J C: class) (b: set) {r m: set}
+  (hM: $ xSet M $) (hG: $ xSet G $) (hX: $ xSet X $) (hN: $ xSet N $) (hJ: $ xSet J $) (hC: $ xSet C $) (hb: $ Q -> b ec. K $)
+  (at: $ Q -> yb_at G N (yb_bv u40) C /\ yb_bits u40 C $)
+  (go: $ Q /\ linux_amd64_mmapRel M C r m -> cgr_goes P L (lct_on (yb_step P L) K) m (yb_set G X (pr (yb_bv u40) r)) J b $):
+  $ Q -> cgr_goes P L (lct_on (yb_step P L) K) M G (yb_let X (linux_amd64_mmap N) J) b $;
+theorem lct_exit (Q: wff) (P L K M G C W: class) (b: set) {d: set} (hM: $ xSet M $) (hG: $ xSet G $) (hC: $ xSet C $) (hW: $ xSet W $)
+  (hb: $ Q -> b ec. K $) (at: $ Q -> yb_at G C (yb_bv u40) W $) (he: $ Q /\ d = pr (linux_amd64_exitEvent W) b -> d ec. K $):
+  $ Q -> cgr_goes P L (lct_on (yb_step P L) K) M G (linux_amd64_exit C) b $;

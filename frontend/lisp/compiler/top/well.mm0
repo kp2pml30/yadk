@@ -1,0 +1,19 @@
+import "../../../sx/source/chain.mm0";
+import "../../../../backend/baseline/proof/counted.mm0";
+--| From the state `s` with the history `b`, every history of a run of `S` is in `K`
+def lct_on (S K: class) (.s .b .x .y .t .h: set): class = $ relationClass s b (A. x A. y A. t A. h (
+  (x = pr s b /\ y = pr t h) /\ io_chain x (run_step S) y -> h ec. K)) $;
+theorem lct_onUse (S K: class) (a b: set) {x y t h: set}:
+  $ pr a b e. lct_on S K -> (x = pr a b /\ y = pr t h) /\ io_chain x (run_step S) y -> h ec. K $;
+theorem lct_onHere (S K: class) (a b: set): $ pr a b e. lct_on S K -> b ec. K $;
+--| It's so if it is after each step
+theorem lct_onStep (G: wff) (S K: class) (a b: set) {e u d: set}
+  (hk: $ G -> b ec. K $)
+  (hn: $ G -> ~ run_ub S a $)
+  (hs: $ (G /\ pr a (pr e u) e. S) /\ (e = mz /\ d = b \/ ~ e = mz /\ d = pr e b) -> pr u d e. lct_on S K $):
+  $ G -> pr a b e. lct_on S K $;
+--| Before silent steps that have no other beside them it is so if it is after them
+theorem lct_onRuns (S K: class) (a b c m: set): $ foldVal a (obl_det S) m c /\ pr c b e. lct_on S K -> pr a b e. lct_on S K $;
+theorem lct_onExpand (S K N: class) (a b: set): $ pr a b e. blp_expand S (lct_on S K) N -> pr a b e. lct_on S K $;
+--| The run has ended
+theorem lct_onEnd (P L K: class) (a b: set): $ a = mz /\ b ec. K -> pr a b e. lct_on (yb_step P L) K $;
