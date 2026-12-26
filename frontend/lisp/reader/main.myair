@@ -3,7 +3,7 @@
 
 (define most-runtime (<< 1 32))
 # so the number of a symbol fits a small word
-(define most-text (<< 1 28))
+(define most-text (<< 1 27))
 (macro (linux-did c) (unless c (linux_amd64_exit 2)))
 # Linux gives -4095 to -1 for an error
 (macro (did-work x) (linux-did (< x (<< 1 63))))

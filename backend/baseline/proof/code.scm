@@ -40,7 +40,7 @@
 ("blc_do-element" . 12) ("blc_do-pair" . 13) ("blc_do-fill" . 14) ("blc_no-runtime" . 32) ("blc_bad-octet" . 33) ("blc_bad-word" . 34)
 ("blc_too-large" . 35) ("blc_unmatched" . 36) ("blc_bad-shape" . 37) ("blc_bad-binding" . 38) ("blc_unbound" . 39) ("blc_beyond" . 40)
 ("blc_no-room" . 41) ("blc_most-listed" . 400) ("blc_most-blocks" . 250000) ("blc_most-instructions" . 2000000) ("blc_most-outwards" .
-400) ("blc_many-names" . 64) ("blc_most-runtime" . 4294967296) ("blc_most-text" . 268435456) ("blc_a-line" . 0) ("blc_a-space" . 1)
+400) ("blc_many-names" . 64) ("blc_most-runtime" . 4294967296) ("blc_most-text" . 134217728) ("blc_a-line" . 0) ("blc_a-space" . 1)
 ("blc_an-open" . 2) ("blc_a-close" . 3) ("blc_a-digit" . 4) ("blc_a-sign" . 5) ("blc_an-inner" . 6) ("blc_a-hash" . 7) ("blc_a-quote" . 8)
 ("blc_a-dot" . 9) ("blc_a-double" . 10) ("blc_a-bad" . 11) ("blc_pair-kind" . 1) ("blc_typed-kind" . 7) ("blc_nil-slot" . 1)
 ("blc_nil-word" . 5) ("blc_false-word" . 13) ("blc_true-word" . 21) ("blc_size_header" . 64) ("blf_header_version" . 0)
@@ -4396,7 +4396,7 @@
 ("input-is-there+80" 452 ((oBv 1) (oBv 64) (oBv 64) (oBv 64)) (oBranch 1 (oLet 5 (oB (bTrunc 3 4)) (oLet 6 (oB (bZext 64 5)) (oLet 7 (oB
   (bConst 64 0)) (oLet 8 (oB (bEq 6 7)) (oJump 453 (8 2 3 4)))))) (oLet 5 (oB (bConst 1 0)) (oJump 453 (5 2 3 4)))))
 ("input-is-there+74" 453 ((oBv 1) (oBv 64) (oBv 64) (oBv 64)) (oLet 5 (oB (bConst 64 64)) (oLet 6 (oB (bAdd 64 5 4)) (oLet 7 (oB (bSub 64
-  3 6)) (oBranch 1 (oLet 8 (oB (bConst 64 268435456)) (oLet 9 (oB (bLtu 7 8)) (oJump 454 (9 2 3 4 1 7)))) (oLet 8 (oB (bConst 1 0)) (oJump
+  3 6)) (oBranch 1 (oLet 8 (oB (bConst 64 134217728)) (oLet 9 (oB (bLtu 7 8)) (oJump 454 (9 2 3 4 1 7)))) (oLet 8 (oB (bConst 1 0)) (oJump
   454 (8 2 3 4 1 7))))))))
 ("input-is-there+70" 454 ((oBv 1) (oBv 64) (oBv 64) (oBv 64) (oBv 1) (oBv 64)) (oLet 7 (oB (bConst 64 32)) (oLet 8 (oB (bConst 64 64))
   (oBranch 1 (oLet 9 (oB (bMul 64 6 8)) (oLet 10 (oB (bAdd 64 9 8)) (oLet 11 (oB (bConst 64 6064)) (oLet 12 (oB (bAdd 64 11 10)) (oLet 13

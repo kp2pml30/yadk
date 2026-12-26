@@ -72,7 +72,7 @@
 			(proof (by lia :cert ((#false ((0 1) (1 1) (2 1))) (((0 -1)) ((1 1) (2 1)))))))
 		(theorem F lrcSymbolLow ((B Z class) (i set)) #"((pNat i /\ pNat B) /\ Z = pAdd B (pMul u20 i)) /\ ~ paLT u800000000000 (pAdd Z u20) -> paLT i u1000000000000" (proof (by lia :cert ((0 -1) (1 1)))))
 		(define small-bound #"paLT (pAdd (pMul u8 i) u1) u80000000")
-		(define few #"(((pNat B /\ (pNat Q /\ paLT Q u10000000)) /\ U = pAdd B (pAdd (pMul u10 Q) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))))))) /\ (pNat i /\ ~ paLT U (pAdd B (pMul u20 (ms i)))))")
+		(define few #"(((pNat B /\ (pNat Q /\ paLT Q blc_most_text)) /\ U = pAdd B (pAdd (pMul u10 Q) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))))))) /\ (pNat i /\ ~ paLT U (pAdd B (pMul u20 (ms i)))))")
 		# as 4 times the bound is below
 		(theorem F lrcSymbolMany ((B Q U class) (i set)) (str few #" /\ ~ " small-bound " -> paLT mz mz") (proof (by lia :cert ((2 1) (0 1) (1 16) (3 3)))))
 		(theorem F lrcSymbolSmall ((B Q U class) (i set)) (str few " -> " small-bound)

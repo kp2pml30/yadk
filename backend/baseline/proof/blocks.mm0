@@ -210,7 +210,7 @@ def blc_most_instructions  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (
 def blc_most_outwards  : class = $ (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))))) $;
 def blc_many_names  : class = $ u40 $;
 def blc_most_runtime  : class = $ u100000000 $;
-def blc_most_text  : class = $ u10000000 $;
+def blc_most_text  : class = $ u8000000 $;
 def blc_a_line  : class = $ mz $;
 def blc_a_space  : class = $ u1 $;
 def blc_an_open  : class = $ u2 $;
@@ -11762,7 +11762,7 @@ def blb_input_is_there_80  : class = $ (yb_branch u1 (yb_let (Tb1 u2) (yb_trunc 
   (sxd_cons u8 (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 mz)))))))))) (yb_let (Tb1 u2) (yb_const u1 mz) (yb_jump bln_input_is_there_74
   (sxd_from1 (sxd_cons (Tb1 u2) (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 mz)))))))) $;
 def blb_input_is_there_74  : class = $ (yb_let (Tb1 u2) (yb_const u40 u40) (yb_let (Tb0 (Tb1 u1)) (yb_add (Tb1 u2) u4) (yb_let (Tb1 (Tb1
-  u1)) (yb_sub (Tb1 u1) (Tb0 (Tb1 u1))) (yb_branch u1 (yb_let u8 (yb_const u40 u10000000) (yb_let (Tb1 u4) (yb_ltu (Tb1 (Tb1 u1)) u8)
+  u1)) (yb_sub (Tb1 u1) (Tb0 (Tb1 u1))) (yb_branch u1 (yb_let u8 (yb_const u40 u8000000) (yb_let (Tb1 u4) (yb_ltu (Tb1 (Tb1 u1)) u8)
   (yb_jump bln_input_is_there_70 (sxd_from1 (sxd_cons (Tb1 u4) (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 (sxd_cons u1 (sxd_cons (Tb1
   (Tb1 u1)) mz)))))))))) (yb_let u8 (yb_const u1 mz) (yb_jump bln_input_is_there_70 (sxd_from1 (sxd_cons u8 (sxd_cons u2 (sxd_cons (Tb1
   u1) (sxd_cons u4 (sxd_cons u1 (sxd_cons (Tb1 (Tb1 u1)) mz))))))))))))) $;
