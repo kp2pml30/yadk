@@ -1,0 +1,166 @@
+# From a place in the records on all items go through: the end, and 1 record in front
+(define-library (backend baseline proof goes)
+	(import (owl toplevel)
+		(core file)
+		(only (model amd64 mem sem) bkM-nat)
+		(only (bootstrap sx lib context) tr)
+		(only (frontend lisp source machine) flat)
+		(only (frontend sx text terms) open)
+		(backend object proof tac)
+		(only (backend baseline proof made) on from same sym with text)
+		(only (backend baseline proof quiets) put)
+		(only (backend baseline proof walk) add-theorem)
+		(only (backend baseline proof objects) add-public)
+		(prefix (only (backend baseline proof pushcourse) F) backend/baseline/proof/pushcourse:)
+		(prefix (only (backend baseline proof sizes) F) backend/baseline/proof/sizes:)
+		(prefix (only (backend baseline proof onlynext) F) backend/baseline/proof/onlynext:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/goes"))
+		(import-unit F backend/baseline/proof/pushcourse:F)
+		(import-unit F backend/baseline/proof/sizes:F)
+		(import-unit F backend/baseline/proof/onlynext:F)
+		(define (str . parts) (flat (foldr string-append "" parts)))
+		(define S 'xSetS)
+		(define none (num 0))
+
+		# --Without the block that starts there is 1 less still to start
+		(theorem F blj_setsSame ((t u set) (bound y set)) "A. y (y e. t <-> y e. u) -> t = u" (named '(bi1i (!! aleqi y (bieq (bitr blj_isIn (bicom mMember)) (bitr blj_isIn (bicom mMember)))))))
+		(theorem F blj_takesLess ((L S T U class) (bound x set)) #"(blp_takes L S T /\ blp_takes L S U) /\ x e. T -> x e. U"
+			`(Lmpd (mpbid (Lsyl (!! blj_takesAt x) ,(on 'anl 'anr)) (mpbird (Lsyl (!! blj_takesAt x) ,(on 'anl 'anl)) (orrd anr))) (eord
+				(exp (sylc absurd (Lsyl blj_takesNot ,(from 1 'anl 'anl)) (mpbid (Lsyl blj_memL anr) ,(from 1 'anr)))) (exp anr))))
+		(theorem F blj_takesOne ((L S class) (t u set) (bound x set)) #"blp_takes L S t /\ blp_takes L S u -> t = u"
+			'(Lsyl (!! blj_setsSame x) (!! iald x (ibid (exp (!! blj_takesLess x)) (exp (Lsyl (!! blj_takesLess x) (iand (iand (Lsyl anr anl) (Lsyl anl anl)) anr)))))))
+		(define (one-less q t p) (str "((blj_size " t " " p #" /\ pNat " p #") /\ " q " = pAdd u1 " p ")"))
+		(theorem F blj_lessC ((Q T U p class)) (str "T = U -> (" (one-less "Q" "T" "p") " <-> " (one-less "Q" "U" "p") ")") (proof (by congr)))
+		(theorem F blj_sizeLessAt ((S Q class) (x u set) (bound t p set) (hS "xSet S") (hQ "xSet Q")) (str #"blj_size S Q /\ blp_takes x S u -> E. p " (one-less "Q" "u" "p"))
+			(open '(Lsyl (!! blj_sizeTake x t p hS hQ) (iand anl (Lsyl (blj_takesHas xSetS) anr))) (list '(t p)
+				(ex '(p) `(mpbid (Lsyl blj_lessC (Lsyl (!! blj_takesOne y1) (iand ,(on 'anr 'anl) ,(from 1 'anr)))) ,(on 'anr 'anr))))))
+		(theorem F blj_sizeLessC ((L K S T U Q class) (bound p set)) (str #"L = K /\ T = U -> ((blj_size S Q /\ blp_takes L S T -> E. p " (one-less "Q" "T" "p") #") <-> (blj_size S Q /\ blp_takes K S U -> E. p " (one-less "Q" "U" "p") "))") (proof (by congr)))
+		(theorem F blj_sizeLess ((L S T Q class) (bound p set) (hL "xSet L") (hS "xSet S") (hT "xSet T") (hQ "xSet Q")) (str #"blj_size S Q /\ blp_takes L S T -> E. p " (one-less "Q" "T" "p"))
+			`(Lmpd Lid (!! opsUse x1 (La1i hL) (!! opsUse u1x (La1i hT) (mpbid (Lsyl (!! blj_sizeLessC p) (iand ,(at 2 1) ,(at 2 2))) (La1i (!! blj_sizeLessAt t1 p hS hQ)))))))
+
+		# --The counts: S blocks were seen, Q are still to start, and `last-block`
+		(define (counts-row c d x s l q) (str "(" x " = pr " c " (pr " s " " l #") /\ (blj_size " d " " q #" /\ (((pNat " s #" /\ ~ " s #" = mz) /\ pNat " l #") /\ (pAdd " s " " q " = " c #" /\ pAdd u1 " l " = pMul u2 " s "))))"))
+		(def F pub blj_counts ((C D X class) (dummy s l q set)) wff (str "E. s E. l E. q " (counts-row "C" "D" "X" "s" "l" "q")))
+		(theorem F blj_countsRowC ((C D X P L Q G K M class)) (str #"P = G /\ (L = K /\ Q = M) -> (" (counts-row "C" "D" "X" "P" "L" "Q") " <-> " (counts-row "C" "D" "X" "G" "K" "M") ")") (proof (by congr)))
+		(theorem F blj_countsPut ((C D X P L Q class) (hP "xSet P") (hL "xSet L") (hQ "xSet Q")) (str (counts-row "C" "D" "X" "P" "L" "Q") " -> blj_counts C D X")
+			(named (put '(s l q) '(hP hL hQ) 'blj_countsRowC 'Lid)))
+
+		# --An item with the record F, and any words, makes of all counts for C and D some for C2 and D2
+		(define (item w) (str "(blt_with F Ec " w ")"))
+		(define (change-row x y) (str #"(blj_counts C2 D2 " y #" /\ A. w A. r (~ blp_heads r -> blp_step E " (item "w") " r (blp_state " x " G J W D) (blp_state " y " G2 J2 W2 D2)))"))
+		(define change-args "E F Ec C D G J W C2 D2 G2 J2 W2")
+		(define (class-binder . names) (append names '(class)))
+		(def F pub blj_change ((E F Ec C D G J W C2 D2 G2 J2 W2 class) (dummy x y w r set)) wff
+			(str "A. w A. r ~ blp_heads (pr " (item "w") #" r) /\ A. x (blj_counts C D x -> E. y " (change-row "x" "y") ")"))
+		(theorem F blj_changeHead ((E F Ec C D G J W C2 D2 G2 J2 W2 class) (bound w r set)) (str "blj_change " change-args " -> ~ blp_heads (pr " (item "w") " r)") (named '(Lsyl (Lsyl (!! eal r) (!! eal w)) anl)))
+		(theorem F blj_changeAt ((E F Ec C D G J W C2 D2 G2 J2 W2 class) (bound x y w r set)) (str "blj_change " change-args #" /\ blj_counts C D x -> E. y " (change-row "x" "y")) (named '(imp (Lsyl (!! eal x) anr))))
+		(theorem F blj_changeStep ((E F Ec C D G J W C2 D2 G2 J2 W2 class) (x y set) (bound w r set)) (str (change-row "x" "y") #" /\ ~ blp_heads r -> blp_step E " (item "w") " r (blp_state x G J W D) (blp_state y G2 J2 W2 D2)")
+			(named '(imp (Lsyl (Lsyl (!! eal r) (!! eal w)) anr))))
+		(theorem F blj_changeRowC ((E F Ec C D G J W C2 D2 G2 J2 W2 X Y T U class) (bound w r set)) (str #"X = T /\ Y = U -> (" (change-row "X" "Y") " <-> " (change-row "T" "U") ")") (proof (by congr)))
+		(theorem F blj_changePut ((E F Ec C D G J W C2 D2 G2 J2 W2 X Y class) (x set) (bound y w r set) (hY "xSet Y")) (str "x = X /\\ " (change-row "X" "Y") " -> E. y " (change-row "x" "y"))
+			(named '(!! xPut y hY (mpbird (Lsyl (!! blj_changeRowC w r) (iand (Lsyl anl anl) anr)) (Lsyl anr anl)))))
+
+		# --The 4 ways in which an op of the Lisp changes the counts. Each has a step for any counts, and that no block or start is such an item
+		(define premise #"((((pNat s /\ pNat l) /\ pNat p) /\ (pAdd s q = C /\ pAdd u1 l = pMul u2 s)) /\ q = ")
+		(theorem F blj_sumQuiet((C s l p q class)) (str premise "p) -> pAdd s p = C") (proof (by lia :cert ((0 1)))))
+		(theorem F blj_sumSeen ((C s l p q class)) (str premise "pAdd u1 p) -> pAdd (pAdd u1 s) p = C") (proof (by lia :cert ((0 1)))))
+		(theorem F blj_sumSplit ((C s l p q class)) (str premise "p) -> pAdd (pAdd u1 s) p = pAdd u1 C") (proof (by lia :cert ((0 1)))))
+		(theorem F blj_sumTwo ((C s l p q class)) (str premise "pAdd u1 p) -> pAdd (pAdd u2 s) p = pAdd u1 C") (proof (by lia :cert ((0 1)))))
+		(theorem F blj_twice1 ((s l class)) #"(pNat s /\ pNat l) /\ pAdd u1 l = pMul u2 s -> pAdd u1 (pAdd u2 l) = pMul u2 (pAdd u1 s)" (proof (by lia :cert ((0 1)))))
+		(theorem F blj_twice2 ((s l class)) #"(pNat s /\ pNat l) /\ pAdd u1 l = pMul u2 s -> pAdd u1 (pAdd u4 l) = pMul u2 (pAdd u2 s)" (proof (by lia :cert ((0 1)))))
+		(theorem F blj_some1 ((s class)) "pNat s -> ~ pAdd u1 s = mz" (proof (by lia)))
+		(theorem F blj_some2 ((s class)) "pNat s -> ~ pAdd u2 s = mz" (proof (by lia)))
+		(theorem F blj_sumNat ((s q C class)) #"(pNat s /\ pNat q) /\ pAdd s q = C -> pNat C" '(mpbid (Lsyl bNatCong anr) (Lsyl pAddNat anl)))
+		# K more blocks were seen, 0, 1 or 2; SPLIT?: there is 1 block more; TAKES?: 1 of those to start starts, the block L
+		(define (add-way F name k split? takes? sum twice some)
+			(let* ((c2 (if split? "(pAdd u1 C)" "C")) (d2 (if takes? "Z" "D")) (more-set (if (= k 0) S 'blm_addSet)) (c2-set (if split? 'blm_addSet 'hC)) (d2-set (if takes? 'hZ 'hD))
+					(s2 (if (= k 0) "s" (str "(pAdd " (text k) " s)"))) (l2 (if (= k 0) "l" (str "(pAdd " (text (* 2 k)) " l)")))
+					(more-nat (λ (n p) (if (= k 0) p `(sylc pAddNat (La1i ,(bkM-nat n)) ,p))))
+					# what is known of the counts, E facts behind the last one
+					(base (if takes? 1 0)) (count (λ (e steps) (apply from (append (list (+ base e) 'anr) steps))))
+					(size (λ (e) (count e '(anr anl)))) (nat-s (λ (e) (count e '(anr anr anl anl anl)))) (some-s (λ (e) (count e '(anr anr anl anl anr)))) (nat-l (λ (e) (count e '(anr anr anl anr))))
+					(sums (λ (e) (count e '(anr anr anr)))) (nat-q (λ (e) `(Lsyl (blj_sizeNat hD ,S) ,(size e))))
+					(given (λ (e) (from (+ base e 1) 'anl)))
+					(doubled (if (= k 0) (snd (sums 0)) `(Lsyl ,twice (iand (iand ,(nat-s 0) ,(nat-l 0)) ,(snd (sums 0))))))
+					(counts `(Lsyl (blj_countsPut ,more-set ,more-set ,S) (iand ,same (iand ,(if takes? (on 'anr 'anl 'anl) (size 0)) (iand
+						(iand (iand ,(more-nat k (nat-s 0)) ,(if (= k 0) (some-s 0) `(Lsyl ,some ,(nat-s 0)))) ,(more-nat (* 2 k) (nat-l 0)))
+						(iand (Lsyl ,sum (iand (iand (iand (iand ,(nat-s 0) ,(nat-l 0)) ,(if takes? (on 'anr 'anl 'anr) (nat-q 0))) ,(sums 0)) ,(if takes? (on 'anr 'anr) same))) ,doubled))))))
+					(step `(Lsyl hStep (iand (iand (iand (iand (Lsyl blj_sumNat (iand (iand ,(nat-s 1) ,(nat-q 1)) ,(fst (sums 1)))) (iand ,(nat-s 1) ,(nat-l 1))) ,(some-s 1)) ,(given 1)) anr)))
+					(moved `(Lsyl (!! blj_changePut y w r (xSetP ,c2-set (xSetP ,more-set ,more-set))) (iand ,(count 0 '(anl)) (iand ,counts (!! iald w (!! iald r (exp ,step))))))))
+				(add-theorem F name
+					`((E F Ec C D ,@(if takes? '(L Z) '()) G J W G2 J2 W2 class) (ph wff) (bound s l w r set) (hC "xSet C") (hD "xSet D") ,@(if takes? '((hL "xSet L") (hZ "xSet Z") (hTake "ph -> blp_takes L D Z")) '())
+						(hHead ,(str "~ blp_heads (pr " (item "w") " r)"))
+						(hStep ,(str #"(((pNat C /\ (pNat s /\ pNat l)) /\ ~ s = mz) /\ ph) /\ ~ blp_heads r -> blp_step E " (item "w") " r (blp_state (pr C (pr s l)) G J W D) (blp_state (pr " c2 " (pr " s2 " " l2 ")) G2 J2 W2 " d2 ")")))
+					(str "ph -> blj_change E F Ec C D G J W " c2 " " d2 " G2 J2 W2")
+					(named `(iand (La1i (!! ax_gen w (!! ax_gen r hHead))) (!! ialda x ,(open 'anr (list '(s l q)
+						(if takes? (with 'p `(Lsyl (!! blj_sizeLess p hL hD hZ ,S) (iand ,(on 'anr 'anr 'anl) (Lsyl hTake ,(from 1 'anl)))) moved) moved)))))))))
+		(define F (add-way F 'blj_changeQuiet 0 #false #false 'blj_sumQuiet #false #false))
+		(define F (add-way F 'blj_changeSeen 1 #false #true 'blj_sumSeen 'blj_twice1 'blj_some1))
+		(define F (add-way F 'blj_changeSplit 1 #true #false 'blj_sumSplit 'blj_twice1 'blj_some1))
+		(define F (add-way F 'blj_changeTwo 2 #true #true 'blj_sumTwo 'blj_twice2 'blj_some2))
+
+		# --From the octet P on all lists of items go through, whatever the counts for C and D are
+		(def F pub blj_goes ((Fs E K P C D G J W class) (dummy x r set)) wff #"A. x (blj_counts C D x -> A. r (pr P r e. Fs -> blp_course E K r (blp_state x G J W D) /\ ~ blp_heads r))")
+		(theorem F blj_goesAt ((Fs E K P C D G J W class) (bound x r set)) #"(blj_goes Fs E K P C D G J W /\ blj_counts C D x) /\ pr P r e. Fs -> blp_course E K r (blp_state x G J W D) /\ ~ blp_heads r"
+			(named '(imp (Lsyl (!! eal r) (imp (!! eal x))))))
+		(define (next p e) (str "(pAdd (pAdd " p " u40) (pMul u8 " e "))"))
+		(theorem F blj_throughC ((E K R T Y class)) #"R = T -> ((blp_course E K R Y /\ ~ blp_heads R) <-> (blp_course E K T Y /\ ~ blp_heads T))" (proof (by congr)))
+		(define set-binders '((hF "xSet F") (hEc "xSet Ec") (hV "xSet V") (hD "xSet D") (hG "xSet G") (hJ "xSet J") (hW "xSet W") (hD2 "xSet D2") (hG2 "xSet G2") (hJ2 "xSet J2") (hW2 "xSet W2")))
+		(define set-names (map car set-binders))
+		(define F (add-theorem F 'blj_goesStep `((O N Fs E K F Ec V C D G J W C2 D2 G2 J2 W2 class) (p t set) ,@set-binders)
+			(str #"(blp_nexts O N Fs /\ (blv_record O (blv_at p t) F Ec V /\ pNat p)) /\ (blj_change " change-args #" /\ blj_goes Fs E K " (next "p" "Ec") " C2 D2 G2 J2 W2) -> blj_goes Fs E K p C D G J W")
+			# the facts are the premise, the counts and the list, then the next counts, then the words and the rest of the list
+			(let ((given (λ (d) (from d 'anl 'anl))) (state (λ (g j w d) `(xSetP (xSetP ,S ,g) (xSetP ,j (xSetP ,w ,d))))))
+				(named `(!! ialda x (!! ialda r
+					,(with 'y `(Lsyl (!! blj_changeAt x y w1 r1) (iand ,(pth (given 0) 'anr 'anl) ,(from 1 'anr)))
+						(open `(Lsyl (!! blp_nextsAt p t r w q hF hEc hV) (iand ,(pth (given 1) 'anl 'anl) (iand ,(pth (given 1) 'anl 'anr 'anl) (iand ,(pth (given 1) 'anl 'anr 'anr) ,(from 1 'anr))))) (list '(w q)
+							`(Lmpd (Lsyl (!! blj_goesAt y q) (iand (iand ,(pth (given 2) 'anr 'anr) ,(from 1 'anr 'anl)) ,(on 'anr 'anr 'anl)))
+								(mpbird (Lsyl blj_throughC ,(from 1 'anr 'anl)) (iand
+									(Lsyl (blp_courseStep (xSetP hF (xSetP hEc ,S)) ,S ,(state 'hG 'hJ 'hW 'hD) ,(state 'hG2 'hJ2 'hW2 'hD2)) (iand (Lsyl anl anr)
+										(Lsyl (!! blj_changeStep w q) (iand ,(from 2 'anr) (Lsyl anr anr)))))
+									(Lsyl (!! blj_changeHead w q) ,(pth (given 3) 'anr 'anl))))))))))))))
+
+		# --At a cursor
+		(def F pub blj_at ((Fs E K U C D G J W class) (dummy p t set)) wff #"E. p E. t (U = blv_at p t /\ (pNat p -> blj_goes Fs E K p C D G J W))")
+		(theorem F blj_goesC ((Fs E K P Q C D G J W class)) #"P = Q -> ((pNat P -> blj_goes Fs E K P C D G J W) <-> (pNat Q -> blj_goes Fs E K Q C D G J W))" (proof (by congr)))
+		(theorem F blj_atPlace ((Fs E K P T V C D G J W class) (hP "xSet P") (hT "xSet T")) #"V = blv_at P T /\ blj_at Fs E K V C D G J W -> pNat P -> blj_goes Fs E K P C D G J W"
+			(named (open 'anr (list '(p t) `(mpbid (Lsyl blj_goesC (Lsyl anl (xInjD ,S ,S hP hT ,(tr (sym (on 'anr 'anl)) (from 1 'anl))))) ,(on 'anr 'anr))))))
+		(theorem F blj_wordNat ((O P J X class)) "blv_word O P J X -> pNat X" (named '(Lsyl anrl blm_loadBits)))
+		(theorem F blj_recordOpen ((O U R E V class) (bound p t set)) (str #"blv_record O U R E V -> E. p E. t (U = blv_at p t /\ (V = blv_at " (next "p" "E") #" (pAdd t (ms E)) /\ pNat E))")
+			(named `(!! eximi p (!! eximi t (iand ,(on 'anl 'anl) (iand ,(on 'anl 'anr) ,(open 'anr (list '(i n a b c d v) `(Lsyl blj_wordNat ,(on 'anr 'anr 'anl 'anr 'anl))))))))))
+		(theorem F blj_recordC ((O U T R E V class)) "U = T -> (blv_record O U R E V <-> blv_record O T R E V)" (proof (by congr)))
+		(define F (add-public F 'blj_atStep `((O N Fs E K U F Ec V C D G J W C2 D2 G2 J2 W2 class) ,@set-binders)
+			(str #"blp_nexts O N Fs /\ (blv_record O U F Ec V /\ (blj_change " change-args #" /\ blj_at Fs E K V C2 D2 G2 J2 W2)) -> blj_at Fs E K U C D G J W")
+			(named (open `(Lsyl (!! blj_recordOpen p t) ,(on 'anr 'anl)) (list '(p t) (ex '(p t)
+				`(iand ,(on 'anr 'anl) (exp (Lsyl (blj_goesStep ,@set-names) (iand
+					(iand ,(from 2 'anl) (iand (mpbid (Lsyl blj_recordC ,(from 1 'anr 'anl)) ,(from 2 'anr 'anl)) anr))
+					(iand ,(from 2 'anr 'anr 'anl) (Lmpd (Lsyl blj_placeLia (iand anr ,(from 1 'anr 'anr 'anr)))
+						(Lsyl (blj_atPlace blm_addSet blm_addSet) (iand ,(from 1 'anr 'anr 'anl) ,(from 2 'anr 'anr 'anr)))))))))))))))
+
+		# --The end: all K blocks were read
+		(define most "u8000000000")
+		(define (end-text k l z j w d) (str "blp_course E " k " mz (blp_state (pr " k " (pr " k " " l ")) (pr u2 " z ") (pr " j " " j ") " w " " d ")"))
+		(define (end-is l) (str #"((pNat K /\ pNat " l #") /\ paLT " l " u10000000000)"))
+		(theorem F blj_endC ((E K L Z J W D l z j w d class)) (str #"l = L /\ (z = Z /\ (j = J /\ (w = W /\ d = D))) -> ((" (end-is "l") " -> " (end-text "K" "l" "z" "j" "w" "d") ") <-> (" (end-is "L") " -> " (end-text "K" "L" "Z" "J" "W" "D") "))") (proof (by congr)))
+		(theorem F blj_endCourse ((E K L Z J W D class) (hK "xSet K") (hL "xSet L") (hZ "xSet Z") (hJ "xSet J") (hW "xSet W") (hD "xSet D")) (str (end-is "L") " -> " (end-text "K" "L" "Z" "J" "W" "D"))
+			`(Lmpd Lid (!! opsUse l (La1i hL) (!! opsUse z (La1i hZ) (!! opsUse j (La1i hJ) (!! opsUse w (La1i hW) (!! opsUse d (La1i hD)
+				(mpbid (Lsyl blj_endC (iand ,(at 5 1) (iand ,(at 5 2) (iand ,(at 5 3) (iand ,(at 5 4) ,(at 5 5)))))) (La1i (!! blp_courseEnd l z j w d hK))))))))))
+		(theorem F blj_endSeen ((K s q class)) #"(pNat s /\ q = mz) /\ pAdd s q = K -> s = K" (proof (by lia :cert ((0 1)))))
+		(theorem F blj_endLast ((K s l class)) (str #"((pNat s /\ pNat l) /\ s = K) /\ (pAdd u1 l = pMul u2 s /\ paLT K " most #") -> (pNat K /\ pNat l) /\ paLT l u10000000000") (proof (by lia :cert (#false ((0 1))))))
+		(theorem F blj_endStateC ((E K R X Y class)) #"R = mz /\ X = Y -> ((blp_course E K R X /\ ~ blp_heads R) <-> (blp_course E K mz Y /\ ~ blp_heads mz))" (proof (by congr)))
+		(theorem F blj_endCountsC ((X K S L G J W D class)) #"X = pr K (pr S L) /\ S = K -> blp_state X G J W D = blp_state (pr K (pr K L)) G J W D"
+			(named `(sylc xPairEq (sylc xPairEq ,(tr 'anl '(sylc xPairEq (La1i mEqId) (sylc xPairEq anr (La1i mEqId)))) (La1i mEqId)) (La1i mEqId))))
+		(theorem F blj_noneHeads () "~ blp_heads mz"
+			(named `(mt ,(open 'Lid (list '(i n x r) `(sylc absurd (La1i (xPairNe (xSetP (xSetP ,S ,S) ,S))) ,(sym (on 'anr 'anl))))) (ordIrrefl ,(bkM-nat 0)))))
+		(theorem F pub blj_goesEnd ((O N Fs E K Z J W class) (hK "xSet K") (hZ "xSet Z") (hJ "xSet J") (hW "xSet W")) (str #"blp_nexts O N Fs /\ paLT K " most " -> blj_goes Fs E K N K mz (pr u2 Z) (pr J J) W")
+			(let ((seen `(Lsyl blj_endSeen (iand (iand ,(on 'anr 'anr 'anr 'anl 'anl 'anl) (Lsyl (blj_sizeZero ,S) ,(on 'anr 'anr 'anl))) ,(on 'anr 'anr 'anr 'anr 'anl)))))
+				(named `(!! ialda x (!! ialda r ,(open (from 0 'anl 'anr) (list '(s l q)
+					`(mpbird (Lsyl blj_endStateC (iand (Lsyl (!! blp_nextsEnd r) (iand ,(from 1 'anl 'anl 'anl) ,(from 1 'anr))) (Lsyl blj_endCountsC (iand ,(on 'anr 'anl) ,seen))))
+						(iand (Lsyl (blj_endCourse hK ,S hZ hJ hW ,none)
+								(Lsyl blj_endLast (iand (iand (iand ,(on 'anr 'anr 'anr 'anl 'anl 'anl) ,(on 'anr 'anr 'anr 'anl 'anr)) ,seen) (iand ,(on 'anr 'anr 'anr 'anr 'anr) ,(from 1 'anl 'anl 'anr)))))
+							(La1i blj_noneHeads))))))))))
+		(theorem F pub blj_atEnd ((O N Fs E K T Z J W class) (hN "xSet N") (hT "xSet T") (hK "xSet K") (hZ "xSet Z") (hJ "xSet J") (hW "xSet W")) (str #"blp_nexts O N Fs /\ paLT K " most " -> blj_at Fs E K (blv_at N T) K mz (pr u2 Z) (pr J J) W")
+			(named `(!! xPut p hN (!! xPut t hT (iand (sylc xPairEq ,(sym (at 2 1)) ,(sym (at 2 2))) (mpbird (Lsyl blj_goesC ,(at 2 1)) (a1d (Lsyl (blj_goesEnd hK hZ hJ hW) ,(up 2)))))))))
+	))

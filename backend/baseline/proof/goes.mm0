@@ -1,0 +1,21 @@
+import "pushcourse.mm0";
+import "sizes.mm0";
+import "onlynext.mm0";
+--| Behind an item of rank 2 the state `X` counts `C` blocks: those that were seen, not none, and those of `D`, which are still to start
+def blj_counts (C D X: class) (.s .l .q: set): wff = $
+  E. s E. l E. q (X = pr C (pr s l) /\ (blj_size D q /\ (((pNat s /\ ~ s = mz) /\ pNat l) /\ (pAdd s q = C /\ pAdd u1 l = pMul u2 s)))) $;
+--| An item with the record `F` and any `Ec` words is no head, and makes of any counts for `C` and `D`, with the stage `G`, the lambdas `J` and the names `W`, some for `C2` and `D2`
+def blj_change (E F Ec C D G J W C2 D2 G2 J2 W2: class) (.x .y .w .r: set): wff = $ A. w A. r ~ blp_heads (pr (blt_with F Ec w) r) /\
+  A. x (blj_counts C D x -> E. y (blj_counts C2 D2 y /\ A. w A. r (~ blp_heads r -> blp_step E (blt_with F Ec w) r (blp_state x G J W D) (blp_state y G2 J2 W2 D2)))) $;
+--| From the octet `P` on all lists of items go through, whatever the counts are
+def blj_goes (Fs E K P C D G J W: class) (.x .r: set): wff = $ A. x (blj_counts C D x -> A. r (pr P r e. Fs -> blp_course E K r (blp_state x G J W D) /\ ~ blp_heads r)) $;
+--| The same at a cursor, a place with the count of the instructions in front of it
+def blj_at (Fs E K U C D G J W: class) (.p .t: set): wff = $ E. p E. t (U = blv_at p t /\ (pNat p -> blj_goes Fs E K p C D G J W)) $;
+theorem blj_atStep (O N Fs E K U F Ec V C D G J W C2 D2 G2 J2 W2: class) (hF: $ xSet F $) (hEc: $ xSet Ec $) (hV: $ xSet V $) (hD: $ xSet D $) (hG: $ xSet G $)
+  (hJ: $ xSet J $) (hW: $ xSet W $) (hD2: $ xSet D2 $) (hG2: $ xSet G2 $) (hJ2: $ xSet J2 $) (hW2: $ xSet W2 $):
+  $ blp_nexts O N Fs /\ (blv_record O U F Ec V /\ (blj_change E F Ec C D G J W C2 D2 G2 J2 W2 /\ blj_at Fs E K V C2 D2 G2 J2 W2)) -> blj_at Fs E K U C D G J W $;
+--| Behind the last record, where all `K` blocks were read. There are less than 2^39
+theorem blj_goesEnd (O N Fs E K Z J W: class) (hK: $ xSet K $) (hZ: $ xSet Z $) (hJ: $ xSet J $) (hW: $ xSet W $):
+  $ blp_nexts O N Fs /\ paLT K u8000000000 -> blj_goes Fs E K N K mz (pr u2 Z) (pr J J) W $;
+theorem blj_atEnd (O N Fs E K T Z J W: class) (hN: $ xSet N $) (hT: $ xSet T $) (hK: $ xSet K $) (hZ: $ xSet Z $) (hJ: $ xSet J $) (hW: $ xSet W $):
+  $ blp_nexts O N Fs /\ paLT K u8000000000 -> blj_at Fs E K (blv_at N T) K mz (pr u2 Z) (pr J J) W $;
