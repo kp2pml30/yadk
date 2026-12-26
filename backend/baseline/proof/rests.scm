@@ -117,11 +117,11 @@
 		(define waiting (str "(blm_and (blo_out A (pAdd O I) u10) " one-word ")"))
 		(define near-name (str #"((pNat A /\ pNat B) /\ (pNat Nb /\ pNat Bl)) /\ (~ paLT B " (word "Nb") #" /\ paLT Bl Nb)"))
 		(define word-nat `(Lsyl blt_wordNat Lid))
-		(theorem F blr_wordLess ((A B Nb Bl class)) (str near-name " -> blm_less " one-word " (blm_span (pAdd A blc_size_arena) B)")
+		(theorem F blr_blockWord ((A B Nb Bl class)) (str near-name " -> blm_less " one-word " (blm_span (pAdd A blc_size_arena) B)")
 			`(Lsyl blm_lessSpan (Lsyl blm_underEnds (iand (iand (iand (sylc pAddNat ,word-nat ,(n 0)) (sylc pAddNat ,word-nat ,(n 8))) (iand (Lsyl blr_fieldNat (iand ,(on 'anl 'anl 'anl) ,(n arena))) ,(on 'anl 'anl 'anr)))
 				(iand blr_wordFrom blr_wordTo)))))
 		(theorem F blr_waitLess ((J V M A B C O S G I Q H U D E X Ls T Nb Bl F class)) (str core #" /\ (" near-name ") -> blm_less " waiting " " (stored-to "F"))
-			'(Lsyl blm_lessAnd (iand (Lsyl blr_outLess anl) (Lsyl blm_lessRight (Lsyl blr_wordLess anr)))))
+			'(Lsyl blm_lessAnd (iand (Lsyl blr_outLess anl) (Lsyl blm_lessRight (Lsyl blr_blockWord anr)))))
 		# the output is not touched before I
 		(theorem F blr_wordUnder ((B O J E class)) #"((pNat B /\ pNat O) /\ (pNat J /\ pNat E)) /\ (~ paLT O B /\ ~ paLT B E) -> ~ paLT (pAdd O J) E" (proof (by lia :cert ((0 1) (1 1)))))
 		(theorem F blr_upBlocks ((A B C O S class)) (str #"((pNat A /\ pNat B) /\ (pNat C /\ (pNat O /\ pNat S))) /\ ((~ paLT B (pAdd A " (number-text arena)
