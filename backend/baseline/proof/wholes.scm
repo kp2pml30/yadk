@@ -22,7 +22,7 @@
 		(prefix (only (backend baseline proof ends-row) F) backend/baseline/proof/ends-row:)
 		(prefix (only (backend baseline proof acts) F) backend/baseline/proof/acts:)
 		(prefix (only (backend baseline proof endings) F) backend/baseline/proof/endings:))
-	(export F)
+	(export F named-in item-of record-of lifts made opens-not)
 	(begin
 		(define F (unit "backend/baseline/proof/wholes"))
 		(import-unit F backend/baseline/proof/joins:F)
