@@ -1,0 +1,11 @@
+import "../../amd64-bootstrap/proof/sx/hsite.mm0";
+import "holes.mm0";
+import "texts.mm0";
+--| S has every octet of V at its place
+def blr_octetsIn (V S: class) (.i .b: set): wff = $ A. i A. b (bytes_at V i b -> bytes_at S i b) $;
+--| Where the 2 lengths of the header are written and nothing else changed, the output is the whole ELF
+theorem blr_lengthsWhole (V M N O: class) {i b c j: set}:
+  $ ((((((x_seq V /\ pNat O) /\ ~ paLT (x_len V) blc_head_size) /\ (blo_text V M O (x_len V) mz /\ mem_raw_readable N O (x_len V))) /\
+      blm_same (blm_span (pAdd O (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4)))))) (pAdd O (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))) M N) /\
+    ((mem_raw_loadRel N (pAdd O (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4)))))) u8 (x_len V) /\ mem_raw_loadRel N (pAdd O (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) u8 (x_len V)) /\
+      (x_elfQuad V (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4))))) = x_len V /\ x_elfQuad V (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) = x_len V)))) -> bytes_slice N O (x_len V) = V $;
