@@ -1,0 +1,14 @@
+import "splits.mm0";
+import "zeros.mm0";
+--| What `Lo` has to give to a row that splits its block: room for the label `Lv` of the next one, and the items `Js` to come are right with 1 block more
+--| and the names `Nx`, whose types are `Tx`
+def blr_splitsOff (Lo M A Un Js Nx Tx Bc Sh Be Lv: class) (.m: set): wff =
+  $ (((mem_raw_loadRel M (pAdd A blf_block_count) u8 Bc /\ (pNat Bc /\ paLT Bc u10000000000)) /\ (mem_raw_loadRel M (pAdd A blf_shift) u8 Sh /\ (pNat Lv /\ pAdd Lv Sh = Bc))) /\
+      (mem_raw_loadRel M (pAdd A blf_blocks_end) u8 Be /\ paLT Bc Be)) /\
+    A. m ((blm_same (blr_splitting A) M m /\ (mem_raw_loadRel m (pAdd A blf_block_count) u8 (pAdd u1 Bc) /\ blr_lispBook m A Nx Tx)) -> pr m (pr Un Js) e. Lo) $;
+--| The same for a row that also sets the lambdas that are still to come, to those from `La` to `Le`
+def blr_splitsGroup (Lo M A Un Js Nx Tx Bc Sh Be Lv La Le: class) (.m: set): wff =
+  $ (((mem_raw_loadRel M (pAdd A blf_block_count) u8 Bc /\ (pNat Bc /\ paLT Bc u10000000000)) /\ (mem_raw_loadRel M (pAdd A blf_shift) u8 Sh /\ (pNat Lv /\ pAdd Lv Sh = Bc))) /\
+      (mem_raw_loadRel M (pAdd A blf_blocks_end) u8 Be /\ paLT Bc Be)) /\
+    A. m ((blm_same (blr_grouping A) M m /\ (mem_raw_loadRel m (pAdd A blf_block_count) u8 (pAdd u1 Bc) /\
+      ((mem_raw_loadRel m (pAdd A blf_lambda) u8 La /\ mem_raw_loadRel m (pAdd A blf_lambda_end) u8 Le) /\ blr_lispBook m A Nx Tx))) -> pr m (pr Un Js) e. Lo) $;
