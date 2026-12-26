@@ -1,0 +1,24 @@
+import "partly.mm0";
+import "../../../../backend/object/proof/zeros.mm0";
+--| Where the octets of an object have the digits of an integer (`../bigint.myair`): the only unit that knows it. A digit is below `lz_base`,
+--| digit `I` is at `lz_digitPlace I`, and an object with room for `N` of them has `lz_room N` octets. The word of the object is at octet 0
+def lz_base: class = $ u100000000 $;
+def lz_digitPlace (I: class): class = $ pMul u8 (ms I) $;
+def lz_room (N: class): class = $ pMul u8 (ms N) $;
+def lz_digitAt (D I X: class): wff = $ (pNat I /\ (pNat X /\ paLT X lz_base)) /\ mem_raw_loadRel D (lz_digitPlace I) u8 X $;
+def lz_roomFor (D N: class) (.q: set): wff = $ E. q (bytes_seq D q /\ (pNat N /\ ~ paLT q (lz_room N))) $;
+--| `E` has all digits of `D` but digit `I`
+def lz_digitsBut (D E I: class) (.j .d: set): wff = $ A. j A. d (~ j = I /\ lz_digitAt D j d -> lz_digitAt E j d) $;
+theorem lz_digitOnce (D I X Z: class): $ lz_digitAt D I X /\ lz_digitAt D I Z -> X = Z $;
+theorem lz_digitButAt (D E I J X: class): $ lz_digitsBut D E I /\ (~ J = I /\ lz_digitAt D J X) -> lz_digitAt E J X $;
+--| The store of digit `I`: there is room, and it leaves the word and all other digits
+theorem lz_digitFits (D N I X: class) {e: set} (hD: $ xSet D $): $ (lz_roomFor D N /\ (pNat I /\ paLT I N)) /\ (pNat X /\ paLT X lz_base) ->
+  E. e mem_raw_storeRel D (lz_digitPlace I) u8 X e $;
+theorem lz_digitPut (D N I X E: class): $ ((lz_roomFor D N /\ (pNat I /\ paLT I N)) /\ (pNat X /\ paLT X lz_base)) /\ mem_raw_storeRel D (lz_digitPlace I) u8 X E ->
+  lz_roomFor E N /\ (lz_digitAt E I X /\ lz_digitsBut D E I) $;
+theorem lz_digitHead (D I X E W: class): $ (pNat I /\ mem_raw_storeRel D (lz_digitPlace I) u8 X E) /\ mem_raw_loadRel D mz u8 W -> mem_raw_loadRel E mz u8 W $;
+--| The store of the word leaves all digits
+theorem lz_headDigit (D W E I X: class): $ mem_raw_storeRel D mz u8 W E /\ lz_digitAt D I X -> lz_digitAt E I X $;
+--| A new object has the digits 0
+theorem lz_digitsNew (Q N: class): $ (pNat Q /\ pNat N) /\ ~ paLT Q (lz_room N) -> lz_roomFor (seq_rep mz Q) N $;
+theorem lz_digitNew (Q N I: class): $ ((pNat Q /\ pNat N) /\ ~ paLT Q (lz_room N)) /\ (pNat I /\ paLT I N) -> lz_digitAt (seq_rep mz Q) I mz $;

@@ -48,7 +48,7 @@
 				(iand (iand (iand (iand ,S ,(times C P)) (iand ,X ,Y)) (iand (iand ,(times A1 P) ,(times A2 P)) (iand ,(times Q P) ,(times D (times P B))))) ,I)
 				(iand ,(pth 'anr 'anl) lzRoundScaled))))
 
-		(theorem F lzLowSum ((A B C D class)) #"((pNat A /\ pNat B) /\ (pNat C /\ pNat D)) -> pAdd (pAdd (pAdd A B) C) D = pAdd A (pAdd (pAdd B C) D)" (proof (by lia)))
+		(theorem F lzFourSum ((A B C D class)) #"((pNat A /\ pNat B) /\ (pNat C /\ pNat D)) -> pAdd (pAdd (pAdd A B) C) D = pAdd A (pAdd (pAdd B C) D)" (proof (by lia)))
 		(define low-given
 			(str #"(((pNat E /\ pNat F) /\ (pNat G /\ pNat H)) /\ ((pNat T /\ pNat V) /\ pNat Z)) /\ "
 				#"((W = pAdd (pMul E T) F /\ R = pAdd (pMul W Z) G) /\ pMul T Z = pAdd V H)"))
@@ -67,5 +67,5 @@
 					`(Lsyl Tmuleq1 ,(pth 'anr 'anl 'anl))
 					`(Daddmul ,(times E T) ,F1 ,Z)
 					`(Lsyl Taddeq1 ,(tr `(Dmulass ,E ,T ,Z) `(Lsyl Tmuleq2 ,(pth 'anr 'anr)) `(Dmuladd ,E ,V ,H)))))
-				`(Lsyl lzLowSum (iand (iand ,(times E V) ,(times E H)) (iand ,(times F1 Z) ,G)))))
+				`(Lsyl lzFourSum (iand (iand ,(times E V) ,(times E H)) (iand ,(times F1 Z) ,G)))))
 ))
