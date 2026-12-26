@@ -1,0 +1,30 @@
+import "codes.mm0";
+import "../../../frontend/lisp/compiler/lowered.mm0";
+--| A program with objects that has the runtime, the start and a block for each one of `W` does on Linux only what `W` may
+--| Block `Q` of `P` is entered from a call and does the body `K`, which knows 2 names
+def blz_bodyIn (U I T P Y C L K Q: class) (.s .j: set): wff = $ E. s E. j ((lz_allAny s u2 /\ lz_runs U I T P (lz_sim U P Y C L) Y C L u2 s K j) /\
+  skv_is P Q (pr lz_types3 (yb_let u4 (yo_toAny u1) j))) $;
+--| Block `Q` of `P` is entered from a return, loads its `V` names and does the body `K`
+def blz_restIn (U I T P Y C L V K Q: class) (.s .f .j: set): wff = $ E. s E. f E. j ((lz_allAny s V /\ lz_runs U I T P (lz_sim U P Y C L) Y C L V s K f) /\
+  (lz_loads V f u1 j /\ skv_is P Q (pr lz_types3 j))) $;
+--| All blocks of `W` are so in `P`, at the numbers `N`
+def blz_bodiesIn (U I T W N P Y C L: class) (.b .k .q .n: set): wff = $ A. b A. k A. q (pr b q e. N ->
+  (pr b (pr blv_lambdaTypes k) e. W -> blz_bodyIn U I T P Y C L k q) /\ A. n (pr b (pr (blv_frameTypes n) k) e. W -> blz_restIn U I T P Y C L n k q)) $;
+def blz_fillsIf (I T P X U Y C L N J B: class) (.m: set): wff = $ A. m (lz_mayGiveUp I T P X m B -> lz_starting I T P X U Y C L m N mz J B) $;
+--| The start of `P` makes `rt` and the `N` constants, and is safe if it is safe to go on at the block `E`
+def blz_startIn (U I T P Y C L N E B: class) (.k .j: set): wff = $ E. k E. j (
+  (skv_is P lz_runtimeBlocks (pr lz_wordType (lz_makeRt N k)) /\ skv_is P k (pr lz_rtTypes (lz_openRt j))) /\
+  (lz_entersWell I T P (lz_sim U P Y C L) U Y C L E B -> blz_fillsIf I T P (lz_sim U P Y C L) U Y C L N j B)) $;
+--| It is the block of `W` with the number 0 that it goes on at
+def blz_startsIn (U I T W N P Y C L V: class) (.e .k: set): wff = $ E. e (pr mz e e. N /\
+  A. k (ll_enters W mz ll_first k -> blz_startIn U I T P Y C L V e (pr (ll_run ll_first k) (pr mz mz)))) $;
+theorem blz_bodyCodes (U I T W N P Y L: class):
+  $ lpg_only W /\ blz_bodiesIn U I T W N P Y (blz_codes W N) L -> lz_bodyCodes U I T P Y (blz_codes W N) L W $;
+theorem blz_restCodes (U I T W N P Y L K: class):
+  $ ((lpg_only W /\ blv_validLisp W) /\ blv_numbers W N K) /\ blz_bodiesIn U I T W N P Y (blz_codes W N) L -> lz_restCodes U I T P Y (blz_codes W N) L W $;
+--| The steps of all blocks together
+theorem blz_hosted (W N P Y L K V: class) (hV: $ xSet V $):
+  $ (((lz_hasRuntime P /\ lz_hasLinux P) /\ (lz_namesOf Y /\ lz_slotsOf L)) /\ ((lcc_wellMade W /\ blv_validLisp W) /\ (blv_numbers W N K /\ yb_bits u40 V))) /\
+      (blz_bodiesIn lz_linuxBuffer (lz_callStart (ll_start W)) (lz_callStep lz_linuxCalls (ll_step lp_table lp_operations W)) W N P Y (blz_codes W N) L /\
+        blz_startsIn lz_linuxBuffer (lz_callStart (ll_start W)) (lz_callStep lz_linuxCalls (ll_step lp_table lp_operations W)) W N P Y (blz_codes W N) L V) ->
+    refines (yo_traces P) (lm_linux (ll_traces lp_table lp_operations W)) $;
