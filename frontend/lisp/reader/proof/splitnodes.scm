@@ -45,7 +45,7 @@
 					`(sylc absurd (La1i ,(ne 2 0)) ,(fst `(xInjD ,(num-set 2) (xSetP hC hD) ,(num-set 0) ,(num-set 0) anr)))) 'anr))
 
 		# The gap between S and the head A need not be empty.
-		(theorem F lrlSpanPositive ((A O I class)) #"((pNat A /\ pNat O) /\ paLT A O) /\ (pNat I /\ pAdd A I = O) -> paLT mz I" (proof (by lia :cert ((0 1) (1 -1)))))
+		(theorem F lrlSpanPositive ((A O I class)) #"((pNat A /\ pNat O) /\ paLT A O) /\ (pNat I /\ pAdd A I = O) -> paLT mz I" (proof (by lia :cert ((0 -1) (1 1)))))
 		(theorem F lrlSpanFits ((S A O F I J Z class))
 			(flat #"(((pNat S /\ pNat A) /\ (pNat O /\ pNat F)) /\ ((pNat I /\ pNat J) /\ pNat Z)) /\
 				((~ paLT A S /\ F = pAdd S Z) /\ (pAdd A I = O /\ pAdd O J = F)) -> ~ paLT Z (pAdd I J)")

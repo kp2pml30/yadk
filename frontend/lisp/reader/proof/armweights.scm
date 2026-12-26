@@ -36,7 +36,7 @@
 			(flat #"((((pNat Z /\ pNat I) /\ pNat J) /\ ((pNat W /\ pNat A) /\ pNat B)) /\ (pNat X /\ (pNat Y /\ ~ paLT u4 Y))) /\
 				((~ paLT Z (pAdd I J) /\ pAdd W (Tb0 (Tb0 (Tb1 u1))) = pAdd (pMul u10 Z) (pAdd (Tb0 (Tb0 (Tb1 u1))) X)) /\
 				(pAdd A (Tb0 (Tb0 (Tb1 u1))) = pAdd (pMul u10 I) (pAdd mz Y) /\ pAdd B (Tb0 (Tb0 (Tb1 u1))) = pAdd (pMul u10 J) (pAdd mz Y))) -> paLT (pAdd A B) W")
-			(proof (by lia :cert ((0 2) (1 16) (2 -1) (3 1) (4 1)))))
+			(proof (by lia :cert ((0 -1) (1 1) (2 1) (3 2) (4 16)))))
 		(define (node p) (fst (snd (fst p))))
 		(define (tail p) (snd (snd (fst p))))
 		(define (positive p) `(iand (Lsyl lrlNodeNat ,(node p)) ,(fst (snd p))))
