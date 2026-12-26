@@ -1,0 +1,7 @@
+import "rowchains.mm0";
+--| `Of` is the comparison of the op `Op`, `eq` or `ltu`, of the names `Y` and `Z`
+def blt_compares (Op Y Z Of: class): wff = $ (Op = blc_op_eq /\ Of = sx_bEq Y Z) \/ (Op = blc_op_ltu /\ Of = sx_bLtu Y Z) $;
+--| What `blr_holds` has of the block `next`: the run goes on from any state that is the one before, but that `Of` for the name `Cx` waits
+def blr_heldThen (J V Vf M A B C O S G I Q H Sr D W Z F Rg Ls Ad Nb K Cx Of P L R N: class) (b: set) (.m: set): wff =
+  $ A. m ((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rg (pr Cx Of) Ls Ad Nb K /\ (blm_same (blt_writes A B C S) M m /\ blr_blocks M m A Nb)) ->
+    blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b N) $;
