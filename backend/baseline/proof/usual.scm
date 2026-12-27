@@ -8,6 +8,7 @@
 		(only (backend object proof simtac) congr)
 		(only (backend baseline proof walk) le add-theorem)
 		(only (backend baseline proof common) offset)
+		(only (backend baseline proof bodyruns) add-closed)
 		(prefix (only (backend baseline proof bodyruns) F) backend/baseline/proof/bodyruns:))
 	(export F)
 	(begin
@@ -74,24 +75,24 @@
 			(str "(blt_none I N B V G W \\/ E. y ((blt_isName y /\\ natv y = B) /\\ (blt_unary D I N V y G W \\/ E. x ((blt_isName x /\\ natv x = C) /\\ "
 				"(blt_binary D I N y x G W \\/ E. u ((blt_isName u /\\ natv u = E) /\\ blt_ternary I y x u G W)))))) -> " (op "I"))
 			(named `(eori bli_noneOp (!! eex y (Lsyl (eori bli_unaryOp (!! eex x (Lsyl (eori bli_binaryOp (!! eex u (Lsyl bli_ternaryOp anr))) anr))) anr)))))
-		(theorem F pub bli_usualLet ((D F X G W class) (bound i n b c d v y x u set)) "blt_let D F X G W -> bli_usual F"
-			(named (eexs '(i n b c d v) `(Lsyl bli_usualOf (iand ,rest-set (iand ,(on 'anl 'anl) (Lsyl (!! bli_letOp y x u) anr)))))))
-		(theorem F pub bli_usualDo ((F G class) (bound i n a d v m y x set)) "blt_do F G -> bli_usual F"
+		(define F (add-closed F 'bli_usualLet '((D F X G W class) (dummies i n b c a v y m u set)) "blt_let D F X G W -> bli_usual F"
+			(named (eexs '(i n b c a v) `(Lsyl bli_usualOf (iand ,rest-set (iand ,(on 'anl 'anl) (Lsyl (!! bli_letOp y m u) anr))))))))
+		(define F (add-closed F 'bli_usualDo '((F G class) (dummies i n a d v m y x set)) "blt_do F G -> bli_usual F"
 			(let ((names (on 'anl 'anl 'anr)))
 				(named (eexs '(i n a d v m y x) `(Lsyl bli_usualOf (iand
 					,(pairs a-set a-set (natv-set (fst (fst names))) (natv-set (fst (snd names))) '(La1i (xSetP xSetS xSetS)))
-					(iand ,(on 'anl 'anl 'anl) ,(split (chain (is 14 'anl) (is 15 'anl)) 'anr))))))))
-		(theorem F pub bli_usualEnd ((F E X T class) (bound i n a b c d v m s set)) "blt_end F E X T -> bli_usual F"
+					(iand ,(on 'anl 'anl 'anl) ,(split (chain (is 14 'anl) (is 15 'anl)) 'anr)))))))))
+		(define F (add-closed F 'bli_usualEnd '((F E X T class) (dummies i n a b c d v m s set)) "blt_end F E X T -> bli_usual F"
 			(named (eexs '(i n a b c d v m) `(Lsyl bli_usualOf (iand (La1i (xSetP xSetS (xSetP xSetS (xSetP xSetS (xSetP xSetS (xSetP xSetS xSetS)))))) (iand ,(on 'anl 'anl)
-				(Lsyl (eori (!! eex s ,(split (chain (is 20 'anl) (is 21 'anl)) 'anr)) (Lsyl bli_op22 anl)) anr)))))))
+				(Lsyl (eori (!! eex s ,(split (chain (is 20 'anl) (is 21 'anl)) 'anr)) (Lsyl bli_op22 anl)) anr))))))))
 
 		# --What follows from the op
 		(define usual (str #"(F = pr i r /\ " (op "i") ")"))
 		(theorem F bli_usualOut ((F class) (bound i r set)) (str "bli_usual F -> E. i E. r " usual) 'Lid)
 		(define (by-op body) (named `(Lmpd (Lsyl (!! bli_usualOut i r) Lid) ,(elim '(i r) `(exp ,body)))))
 		(theorem F bli_lowSet ((F class) (bound i r set)) #"F = pr i r /\ paLT i blc_up -> blt_isLow F" (named (ex '(i r) 'Lid)))
-		(theorem F pub bli_usualLow ((F class) (bound i r set)) "bli_usual F -> blt_isLow F"
-			(by-op `(Lsyl (!! bli_lowSet i r) (iand ,(on 'anr 'anl) ,(on 'anr 'anr 'anl 'anr)))))
+		(define F (add-closed F 'bli_usualLow '((F class) (dummies i r set)) "bli_usual F -> blt_isLow F"
+			(by-op `(Lsyl (!! bli_lowSet i r) (iand ,(on 'anr 'anl) ,(on 'anr 'anr 'anl 'anr))))))
 		(define (opens i) (str "(" i " = blc_op_block \\/ (" i " = blc_any_block \\/ (" i #" = blc_op_start \/ (~ paLT " i #" blc_op_program /\ ~ paLT blc_op_rest " i "))))"))
 		(theorem F bli_farLess ((I class)) (str #"pNat I /\ paLT I " (number-text up) " -> paLT I " (number-text (offset "blc_op-program"))) (proof (by lia :cert ((0 1)))))
 		(theorem F bli_shutOp ((I class)) (str (low "I") " -> ~ " (opens "I"))
@@ -105,8 +106,8 @@
 			(let* ((whole `(mEqTrd (opsSym ,(congr 'congr_pr (on 'anl 'anl 'anl) same)) ,(on 'anr 'anl))) (first `(xInjD (xSetP hI hR) (xSetP hE hX) (xSetP xSetS xSetS) xSetS ,whole)))
 				(named `(inotda (Lmpd (Lsyl (!! bli_opensOut j s x) anr) ,(elim '(j s x) `(exp (sylc absurd
 					(mpbid (Lsyl bli_opensC ,(fst `(xInjD hI hR xSetS xSetS ,(fst first)))) (Lsyl bli_shutOp ,(on 'anl 'anl 'anr))) ,(on 'anr 'anr)))))))))
-		(theorem F pub bli_usualShut ((F E X class) (bound i r j s x set) (hE "xSet E") (hX "xSet X")) "bli_usual F -> ~ blt_opens (blt_with F E X)"
-			(by-op `(Lsyl (!! bli_shut j s x hE hX xSetS xSetS) (iand ,(on 'anr 'anl) ,(on 'anr 'anr 'anl)))))
+		(define F (add-closed F 'bli_usualShut '((F E X class) (dummies i r j s x set) (hE "xSet E") (hX "xSet X")) "bli_usual F -> ~ blt_opens (blt_with F E X)"
+			(by-op `(Lsyl (!! bli_shut j s x hE hX xSetS xSetS) (iand ,(on 'anr 'anl) ,(on 'anr 'anr 'anl))))))
 		# an item with the op K and a set as the rest
 		(theorem F bli_restIs ((F K R class) (bound s set)) #"F = pr K R /\ xSet R -> E. s F = pr K s"
 			(named `(Lmpd anr (!! eximd s (exp (mEqTrd ,(on 'anl 'anl) ,(congr 'congr_pr same '(opsSym anr))))))))
@@ -120,14 +121,17 @@
 			(named '(!! eex s (exp (Lsyl anl (xInjD xSetS xSetS hK xSetS (mEqTrd (opsSym anr) anl)))))))
 		(define (not-op set-k lemma differs)
 			(by-op `(inotda (sylc absurd (Lsyl ,differs ,(on 'anl 'anr 'anr)) (Lmpd ,(on 'anl 'anr 'anl) (Lsyl (!! bli_sameOp s ,set-k) (Lsyl ,lemma anr)))))))
-		(theorem F pub bli_usualRuns ((F X class) (bound i r n a c d v s set)) "bli_usual F -> ~ blt_branch F X" (not-op (num fork) '(!! bli_forkAs n a c d v s) 'anr))
-		(theorem F pub bli_usualIn ((F L class) (bound i r n a c d v s set) (hL "xSet L")) "bli_usual F -> ~ blt_starts F L"
-			(not-op (num 0) '(!! bli_startAs n a c d v s hL) '(Lsyl anr (Lsyl anl anl))))
+		(define F (add-closed F 'bli_usualRuns '((F X class) (dummies i r n a c d v s set)) "bli_usual F -> ~ blt_branch F X" (not-op (num fork) '(!! bli_forkAs n a c d v s) 'anr)))
+		(define F (add-closed F 'bli_usualIn '((F L class) (dummies i r n a c d v s set) (hL "xSet L")) "bli_usual F -> ~ blt_starts F L"
+			(not-op (num 0) '(!! bli_startAs n a c d v s hL) '(Lsyl anr (Lsyl anl anl)))))
 		(define fork-low `(La1i (iani (iani ,(bkM-nat fork) ,(ne fork 0)) ,(bkM-lt fork up))))
 		(define (as-fork body) (named `(Lmpd (!! bli_forkAs n a c d v s) (!! opsElim s (exp ,body)))))
 		(theorem F bli_lowC ((F K class) (i r set)) #"i = K -> ((F = pr i r /\ paLT i blc_up) <-> (F = pr K r /\ paLT K blc_up))" (proof (by congr)))
-		(theorem F pub bli_forkLow ((F X class) (bound n a c d v s i r set)) "blt_branch F X -> blt_isLow F"
-			(as-fork `(!! opsUse i (La1i ,(num fork)) (Lsyl (!! bli_lowSet i s) (mpbird (Lsyl bli_lowC anr) (iand ,(on 'anl 'anr) (Lsyl anr ,fork-low)))))))
-		(theorem F pub bli_forkShut ((F X E Y class) (bound n a c d v s j r x set) (hE "xSet E") (hY "xSet Y")) "blt_branch F X -> ~ blt_opens (blt_with F E Y)"
-			(as-fork `(Lsyl (!! bli_shut j r x hE hY ,(num fork) xSetS) (iand anr ,fork-low))))
+		(define F (add-closed F 'bli_forkLow '((F X class) (dummies n a c d v s i set)) "blt_branch F X -> blt_isLow F"
+			(as-fork `(!! opsUse i (La1i ,(num fork)) (Lsyl (!! bli_lowSet i s) (mpbird (Lsyl bli_lowC anr) (iand ,(on 'anl 'anr) (Lsyl anr ,fork-low))))))))
+		(define F (add-closed F 'bli_forkShut '((F X E Y class) (dummies n a c d v s j r x set) (hE "xSet E") (hY "xSet Y")) "blt_branch F X -> ~ blt_opens (blt_with F E Y)"
+			(as-fork `(Lsyl (!! bli_shut j r x hE hY ,(num fork) xSetS) (iand anr ,fork-low)))))
+		(define F (add-closed F 'bli_forkIn '((F X L class) (dummies n a c d v s m set) (hL "xSet L")) "blt_branch F X -> ~ blt_starts F L"
+			(named `(inotda (Lmpd (Lsyl (!! bli_forkAs n a c d v s) anl) (!! opsElim s (exp (Lmpd (Lsyl (!! bli_startAs n a c d v m hL) (Lsyl anr anl)) (!! opsElim m (exp
+				(sylc absurd (La1i ,(ne fork 0)) ,(fst `(xInjD ,(num fork) xSetS ,(num 0) xSetS (mEqTrd (opsSym anlr) anr))))))))))))))
 ))

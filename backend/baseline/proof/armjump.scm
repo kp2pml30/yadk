@@ -22,12 +22,12 @@
 
 		# --The places that wait are apart from a hole, so the ELF is there as it will be
 		(define (beside p) (str "(~ paLT H (pAdd " p #" u4) \/ ~ paLT " p " (pAdd H u4))"))
-		(def F local blr_lone((H K class) (dummy p u set)) wff (str #"pNat H /\ A. p A. u (pr p u e. K -> " (beside "p") ")"))
-		(theorem F blr_loneNat ((H K class)) "blr_lone H K -> pNat H" (named 'anl))
-		(theorem F blr_loneAt ((H K class) (bound p u set)) (str #"blr_lone H K /\ pr p u e. K -> " (beside "p")) (named `(Lmpd anr (Lsyl (!! eal u) (Lsyl (!! eal p) ,(on 'anl 'anr))))))
+		(def F local blr_jumpLone ((H K class) (dummy p u set)) wff (str #"pNat H /\ A. p A. u (pr p u e. K -> " (beside "p") ")"))
+		(theorem F blr_loneNat ((H K class)) "blr_jumpLone H K -> pNat H" (named 'anl))
+		(theorem F blr_loneAt ((H K class) (bound p u set)) (str #"blr_jumpLone H K /\ pr p u e. K -> " (beside "p")) (named `(Lmpd anr (Lsyl (!! eal u) (Lsyl (!! eal p) ,(on 'anl 'anr))))))
 		(theorem F blr_owedNat ((V Vf Ls Z K N class) (bound p u set)) #"blt_owed V Vf Ls Z K N /\ pr p u e. K -> pNat p"
 			(named (pth `(Lmpd anr (Lsyl (!! eal u) (Lsyl (!! eal p) ,(on 'anl 'anr)))) 'anl 'anl 'anl)))
-		(define waiting #"(blt_owed V Vf Ls Z K N /\ blr_lone H K)")
+		(define waiting #"(blt_owed V Vf Ls Z K N /\ blr_jumpLone H K)")
 		(define small #"(pNat I /\ ~ paLT (Tb1 u1) I)")
 		(define nats (str #"((pNat H /\ pNat P) /\ " small ")"))
 		(theorem F blr_belowFour ((H I P class)) (str nats #" /\ ~ paLT H (pAdd P u4) -> ~ paLT (pAdd H I) (pAdd P u4)") (proof (by lia :cert ((1 1)))))
@@ -50,10 +50,10 @@
 					(ob (λ (k p) `(Lsyl (!! blr_fourOb j e q r) (iand (iand anl (La1i (iani ,(bkM-nat k) ,(le k 3)))) ,p)))))
 				`(!! eximd a (!! eximd b (!! eximd c (!! eximd d (exp (iand ,(on 'anr 'anl) (iand
 					(iand ,(ob0 (λ (p) (ob 0 p))) ,(ob 1 (on 'anr 'anr 'anl 'anr))) (iand ,(ob 2 (on 'anr 'anr 'anr 'anl)) ,(ob 3 (on 'anr 'anr 'anr 'anr))))))))))))
-		(theorem F blr_holeLoneC ((K H E class)) "H = E -> (blr_lone H K <-> blr_lone E K)" (proof (by congr)))
-		(theorem F blr_holeLone ((H K I class) (bound h set)) #"blr_holes H K I /\ h ec. H -> blr_lone h K"
+		(theorem F blr_holeLoneC ((K H E class)) "H = E -> (blr_jumpLone H K <-> blr_jumpLone E K)" (proof (by congr)))
+		(theorem F blr_holeLone ((H K I class) (bound h set)) #"blr_holes H K I /\ h ec. H -> blr_jumpLone h K"
 			(let ((is '(Lmpd anr (Lsyl (!! eal h) anl)))) (named `(iand ,(pth is 'anl 'anl) ,(snd is)))))
-		(theorem F blr_holeApart ((H E K I class) (bound h set) (hE "xSet E")) "blr_holes (blo_and H E) K I -> blr_lone E K"
+		(theorem F blr_holeApart ((H E K I class) (bound h set) (hE "xSet E")) "blr_holes (blo_and H E) K I -> blr_jumpLone E K"
 			'(!! opsUse h (La1i hE) (mpbid (Lsyl blr_holeLoneC anr) (Lsyl (!! blr_holeLone h) (iand anl (Lsyl (bi2i blo_andAt) (orrd anr)))))))
 
 		# --The jump: 2 octets, and the distance U, whose last octet is before C

@@ -1,0 +1,21 @@
+import "goesruns.mm0";
+--| Where the items `F` cost `n` by `C`, the items `T` that a row makes of them cost at least `K` less: the row itself takes that
+def bli_spends (C F T K: class) (.n .t: set): wff = $ A. n (blt_sum C F n -> E. t (blt_sum C T t /\ ~ paLT n (pAdd t K))) $;
+--| The row of the item `Fi` of a higher rank from any state: `Kc` changes and `Pc` steps
+def bli_anylift (J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Fi E X Is Y Ts Yn Kc Pc P L R: class) (b: set) (.m .v .k .g .h .w .z .f .p .s .d .i .q .r .u .n: set): wff =
+  $ A. m A. v A. k A. g A. h A. w A. z A. f A. p A. s A. d A. i A. q A. r A. u A. n
+    (blr_between B C z -> blr_lift J v Vf m A B C O S g i q h s d w z f (pAdd Kc r) p Ls Ad Nb k Zs Dp Ev Eh Lo Fi E X Is Y u Ts Yn r Pc Kc bln_go P L R n b) $;
+def bli_lifts (J Vf A B C O S Ls Ad Nb Ku Kp Zs Dp Ev Eh Lo Co Cc Cb Ct Fi E X Is Y Ts Yn Kc Pc P L R: class) (b: set): wff =
+  $ ((pNat Kc /\ pNat Pc) /\ (((bli_spends Co (pr (blt_with Fi E X) Is) Ts mz /\ bli_spends Cc (pr (blt_with Fi E X) Is) Ts Kc) /\ bli_spends Cb (pr (blt_with Fi E X) Is) Ts mz) /\
+      bli_spends Ct (pr (blt_with Fi E X) Is) Ts (pAdd (pAdd Pc Kp) (pMul Ku Kc)))) /\
+    (blr_rowed J A L -> bli_anylift J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Fi E X Is Y Ts Yn Kc Pc P L R b) $;
+--| An item of a higher rank in front: what the induction says of the items that its row makes holds for it too. What waits goes on to wait
+theorem bli_liftRuns (Gi: wff) (J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I Xb Js Ij Ts Yn Kc Pc Na Nc P L R N: class) (b: set) {m: set}
+  (sA: $ xSet A $) (sG: $ xSet G $) (sH: $ xSet H $) (sW: $ xSet W $) (sZ: $ xSet Z $) (sF: $ xSet F $) (sFi: $ xSet Fi $) (sE: $ xSet E $) (sX: $ xSet X $) (sIs: $ xSet Is $)
+  (sSr: $ xSet Sr $) (sD: $ xSet D $) (sI: $ xSet I $) (sY: $ xSet Y $) (sYn: $ xSet Yn $) (sT: $ xSet T $) (sXb: $ xSet Xb $) (sJs: $ xSet Js $) (sTs: $ xSet Ts $)
+  (sNa: $ xSet Na $) (sNc: $ xSet Nc $) (sN: $ xSet N $)
+  (hKs: $ Gi -> pNat Ku /\ (pNat Kp /\ pNat Kw) $) (hHigh: $ Gi -> ~ blt_isLow Fi $) (hDeep: $ Gi -> A. m (blr_allowed m A S Dp Fi E X -> blr_roomy m A) $)
+  (hT: $ Gi -> bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Zs Dp Ev Eh Lo Co Cc Cb P L R b $) (hLink: $ Gi -> blr_links Eh $)
+  (hRow: $ Gi -> bli_lifts J Vf A B C O S Ls Ad Nb Ku Kp Zs Dp Ev Eh Lo Co Cc Cb Ct Fi E X Is Y Ts Yn Kc Pc P L R b $)
+  (hB: $ Gi -> bli_goes J Vf A B C O S Z Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sr D Yn Ts I (pr T Xb) Js Ij b $):
+  $ Gi -> blr_runs J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N b $;
