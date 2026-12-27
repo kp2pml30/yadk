@@ -70,7 +70,7 @@
 													,(sym `(Lsyl blp_oneLess (iand ,(from 5 'anl) ,(from 1 'anr 'anl 'anl))))
 													,(snd `(xInjD ,(num 1) ,V ,(num 1) ,pair ,(tr (sym (from 1 'anr 'anr)) (on 'anr 'anl))))))
 												,(from 1 'anr 'anl 'anr))
-											,(on 'anr 'anr)))))))))))))))))))
+											,(on 'anr 'anr))))))))))))))))))
 
 		# --What is known there
 		(theorem F blr_argsKnows ((M A S L I X Y H class) (bound x z set)) "blr_knows M A S L (blr_args I X Y) -> blr_knows M A S L (blr_args I X H)"
