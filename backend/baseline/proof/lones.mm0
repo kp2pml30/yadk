@@ -1,0 +1,6 @@
+import "lowruns.mm0";
+--| A block or the start of the program, and that one of these comes next in `K`, blocks read with the items to come
+def bli_heads (F: class) (.l .t: set): wff = $ E. l blt_starts F l \/ E. t F = pr blc_op_start t $;
+def bli_ahead (K: class) (.u .f .e .x .r: set): wff = $ E. u E. f E. e E. x E. r (K = pr u (pr (blt_with f e x) r) /\ bli_heads f) $;
+--| `Lo` for a body: without the pairs where one of these comes next, unless `Ev` takes any names there. So behind a body all names that fit are known
+def blr_lonely (Ev C Lo: class) (.m .y: set): class = $ relationClass m y (pr m y e. Lo /\ (bli_ahead y -> blr_alone Ev C)) $;

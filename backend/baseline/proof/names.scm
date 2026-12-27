@@ -2,19 +2,18 @@
 (define-library (backend baseline proof names)
 	(import (owl toplevel)
 		(core file)
-		(only (model amd64 mem sem) bkM-nat bkM-add)
+		(only (model amd64 mem sem) bkM-nat)
 		(only (frontend sx baseline proof blocks) number-text)
 		(backend object proof tac)
 		(only (backend object proof simtac) congr)
-		(only (backend baseline proof walk) add-theorem le)
+		(only (backend baseline proof walk) add-theorem)
 		(only (backend baseline proof blocks) mm0-name)
 		(only (backend baseline proof common) field offset ok-goal)
 		(only (backend baseline proof ways) way way-steps needs below-word sum-text)
-		(only (backend baseline proof objects) current conj part at-work a-name fields field-text field-hyp field-set item-text vars-of set-binders nothing lifted operand current-name
-			bottom-op back-to-it any-op push-way gives closed)
+		(only (backend baseline proof objects) current conj part at-work a-name fields field-set item-text vars-of set-binders operand current-name any-op push-way gives)
 		(only (backend baseline proof knows) with-stash)
 		(prefix (only (backend baseline proof knows) F) backend/baseline/proof/knows:))
-	(export F rows behind called addr-behind asks asks-way asks-text asks-classes new-name plain-name octets stash-name)
+	(export F called asks asks-way asks-text asks-classes new-name any-word plain-name octets stash-name one plain row-of lifted-head some-op load-field up closed-as a b c d)
 	(begin
 		(define F (unit "backend/baseline/proof/names"))
 		(import-unit F backend/baseline/proof/knows:F)
@@ -114,76 +113,5 @@
 		(define b (a-name 'Bx "b"))
 		(define c (a-name 'Cx "c"))
 		(define d (a-name 'Dx "d"))
-
-		# `row-lift-1` looks at the octets of a `load`, 1 or 8, and of no other op
-		(define any-load (offset "blc_any-load"))
-		(define op-load (offset "blc_op-load"))
-		(define lift-1 "row-lift-1")
-		(define lift-1-back "row-lift-1+85")
-		(define lift-1-pushed (list 'Op 'Fn (lifted 'Ax) (lifted 'Bx) nothing nothing 'Fv))
-		(define lift-1-given (list new-name some-op (plain-name 'Bx) (list "(Op = blc_op_load -> blt_isSize Fn)" #false #false)))
-		(define not-load (list "~ (pAdd Op blc_up) = blc_any_load" (λ (p at) (list (cons (list 'fact (list 'eq 'Xv any-load)) p))) #false))
-		(define a-load
-			(list "Op = blc_op_load" (λ (p at) (list (cons '(load A "current") (word-is `(mEqTrd (sylc pAddEq ,p ,same) (La1i ,(bkM-add op-load (offset "blc_up")))) (at 0))))) #false))
 		(define (octets n) (list (str "Fn = " (number-text n)) (λ (p at) (list (cons (list 'load 'A (current "n")) (word-is p (at 1))))) #false))
-		(define other-op (list (list new-name some-op (plain-name 'Bx) not-load)
-			(asks-way "blr_lift1_other" lift-1 '("row-lift-1+91") (append b (list '(load A "current" Xv) (list 'fact (list 'eq 'Xv any-load) 'no (str "~ Xv = " (number-text any-load))))) 0 0 lift-1-back '())))
-		(define (load-of n) (list (list new-name some-op (plain-name 'Bx) a-load (octets n))
-			(asks-way (str "blr_lift1_load" (number->string n)) lift-1 '("row-lift-1+103" "row-lift-1+91") (append b (list (list 'load 'A "current" any-load) (list 'load 'A (current "n") n)))
-				0 0 lift-1-back '())))
-		(define lift-1-ways (list other-op (load-of 1) (load-of 8)))
-		(define lift-1-steps (fold (λ (m x) (max m (asks-steps (cadr x)))) 0 lift-1-ways))
-		(define (case-name x) (string->symbol (str (car (cadr x)) "Asks")))
-		(define F (fold (λ (F x) (asks (apply way (cons F (cadr x))) (case-name x) (cadr x) lifted-head (car x) 0 0 lift-1-back '() '(Op))) F lift-1-ways))
-		(define is-load (str "pAdd X " (number-text (offset "blc_up")) " = " (number-text any-load)))
-		(theorem F blr_isLoad ((X class)) (str "pNat X /\\ " is-load " -> X = " (number-text op-load)) (proof (by lia :cert ((0 1)))))
-		(theorem F blr_notLoad ((X class)) (str "pNat X /\\ ~ X = " (number-text op-load) " -> ~ " is-load) '(mtd anr (exp (Lsyl blr_isLoad (iand anll anr)))))
-		(define F
-			(let* ((vars (vars-of lifted-head lift-1-pushed)) (at (λ (k . steps) (apply on (append (map (λ (_) 'anl) (iota 0 1 k)) steps)))) (given (λ (k i) (part i 4 (at k 'anl)))) (ready (λ (k) (at k 'anr 'anl)))
-					(use (λ (k x facts) (let ((steps (asks-steps (cadr x))))
-						`(Lsyl (!! blr_asksMore s m g j hM ,(bkM-nat steps) ,(bkM-nat lift-1-steps) ,(le steps lift-1-steps)) (iand (iand ,(pth (ready k) 'anr 'anl 'anl 'anl) ,(pth (ready k) 'anl 'anr))
-							(Lsyl (!! ,(case-name x) z s m hM ,@(map field-hyp vars)) (iand ,(foldr (λ (p r) (if r `(iand ,p ,r) p)) #false (append (list (given k 0) (given k 1) (given k 2)) facts)) ,(at k 'anr)))))))))
-				(add-theorem F 'blr_lift1_asks `((,@asks-classes ,@vars class) (b set) (bound z s m g j set) (hM "xSet M") ,@(set-binders vars))
-					(asks-text lift-1-given lifted-head 0 0 lift-1-back '() lift-1 lift-1-steps)
-					`(Lmpd (La1i em) (eord
-						(exp (Lmpd (Lmpd anr ,(given 1 3)) (eord (exp ,(use 2 (cadr lift-1-ways) '(anlr anr))) (exp ,(use 2 (caddr lift-1-ways) '(anlr anr))))))
-						(exp ,(use 1 (car lift-1-ways) (list `(Lsyl blr_notLoad (iand ,(pth (given 1 1) 'anl) anr))))))))))
-
-		(define made
-			(lets
-				((F rows (plain F '() 'blr_liftConst '(Fo Fn Ax Fb Fc Fd Fv) (list new-name (any-word 'Fv)) "row-const" "row-const+65" 2 'Fv
-						(list (closed-as "blc_op_const" (offset "blc_op-const")) 'Fn (lifted 'Ax) nothing nothing nothing 'Fv)
-						(list (load-field "v" 'Fv)) (append a (list (load-field "n" 'Fn) (load-field "v" 'Fv))) (list (offset "blc_op-const") 'Fn 0 (up 'Ax) 0 0 0 'Fv)))
-					(F rows (plain F rows 'blr_liftEmpty '(Fo Fn Ax Fb Fc Fd Fv) (list new-name) "row-empty" "row-empty+55" 1 0
-						(list (closed-as "blc_op_const" (offset "blc_op-const")) (closed 64) (lifted 'Ax) nothing nothing nothing nothing)
-						'() a (list (offset "blc_op-const") 64 0 (up 'Ax) 0 0 0 0)))
-					(F steps (one F 'blr_lift1 lifted-head lift-1-given lift-1 lift-1-back 0 0 lift-1-pushed
-						(append bottom-op (append a (append b (list (load-field "n" 'Fn) (load-field "v" 'Fv))))) (list 'Zv 'Fn 0 (up 'Ax) (up 'Bx) 0 0 'Fv)))
-					(rows (cons (row-of 'blr_lift1 lifted-head lift-1-given lift-1 lift-1-back 0 0 lift-1-pushed lift-1-steps steps) rows))
-					(F rows (plain F rows 'blr_lift2 lifted-head (list new-name some-op (plain-name 'Bx) (plain-name 'Cx)) "row-lift-2" "row-lift-2+88" 0 0
-						(list 'Op 'Fn (lifted 'Ax) (lifted 'Bx) (lifted 'Cx) nothing nothing)
-						(append b c) (append bottom-op (append a (append b (append c (list (load-field "n" 'Fn)))))) (list 'Zv 'Fn 0 (up 'Ax) (up 'Bx) (up 'Cx) 0 0)))
-					(F rows (plain F rows 'blr_lift3 lifted-head (list new-name some-op (plain-name 'Bx) (plain-name 'Cx) (plain-name 'Dx)) "row-lift-3" "row-lift-3+101" 0 0
-						(list 'Op nothing (lifted 'Ax) (lifted 'Bx) (lifted 'Cx) (lifted 'Dx) nothing)
-						(append b (append c d)) (cons back-to-it (append bottom-op (append a (append b (append c d))))) (list 'Zv 0 0 (up 'Ax) (up 'Bx) (up 'Cx) (up 'Dx) 0))))
-				(cons F rows)))
-		(define rows (cdr made))
-
-		# `row-addr` also looks at how many blocks there are
-		(define under-count (list #"(mem_raw_loadRel M (pAdd A blf_block_count) u8 Tk /\ paLT Bx Tk)"
-			(λ (p at) (list (cons '(load A "block-count") (fst p)) (cons '(fact (ltu Bx Tk)) (snd p)))) #false))
-		(define most-block (- (expt 2 64) 1))
-		(define next-block
-			(let ((given (cons (str #"(pNat Bx /\ paLT Bx " (number-text most-block) ")") (λ (p op) (list (cons (list 'below 'Bx most-block) p))))))
-				(list (car given) (λ (p at) '()) (cons given (λ (p) p)))))
-		(define addr-head '(Fo Fn Ax Bx Fc Fd Fv))
-		(define addr-pushed (list (closed-as "blc_op_addr" (offset "blc_op-addr")) nothing (lifted 'Ax) (cons "(pAdd u1 Bx)" 'blm_addSet) nothing nothing nothing))
-		(define addr-way (asks-way "blr_liftAddr_ask" "row-addr" '() (list (load-field "b" 'Bx) '(load A "block-count" Tk) '(fact (ltu Bx Tk) yes "paLT Bx Tk")) 0 0 "row-addr+68" '()))
-		(define F (asks (apply way (cons (car made) addr-way)) 'blr_liftAddr_asks addr-way addr-head (list new-name under-count) 0 0 "row-addr+68" '() '(Tk)))
-		(define addr-made
-			(lets ((F steps (one F 'blr_liftAddr addr-head (list new-name next-block) "row-addr" "row-addr+68" 0 0 addr-pushed
-					(append a (list (load-field "b" 'Bx) (list 'below 'Bx most-block))) (list (offset "blc_op-addr") 0 0 (up 'Ax) '(lin 1 (1 Bx)) 0 0 0))))
-				(cons F steps)))
-		(define F (car addr-made))
-		(define addr-behind (row-of 'blr_liftAddr addr-head '() "row-addr" "row-addr+68" 0 0 addr-pushed (asks-steps addr-way) (cdr addr-made)))
 	))

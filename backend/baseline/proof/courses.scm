@@ -8,11 +8,15 @@
 		(backend object proof tac)
 		(only (backend baseline proof items) ind-one)
 		(only (backend baseline proof made) with)
-		(prefix (only (backend baseline proof items) F) backend/baseline/proof/items:))
+		(prefix (only (backend baseline proof items) F) backend/baseline/proof/items:)
+		(prefix (only (backend baseline proof made) F) backend/baseline/proof/made:)
+		(prefix (only (frontend sx text unique) F) frontend/sx/text/unique:))
 	(export F calls-row counts-row leaves-row turn-row)
 	(begin
 		(define F (unit "backend/baseline/proof/courses"))
 		(import-unit F backend/baseline/proof/items:F)
+		(import-unit F backend/baseline/proof/made:F)
+		(import-unit F frontend/sx/text/unique:F)
 		(define (str . parts) (flat (foldr string-append "" parts)))
 
 		# --What an op does to the state

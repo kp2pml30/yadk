@@ -183,6 +183,7 @@
 			(flat #"(blv_word O mz mz u1 /\ (blv_word O mz u1 N /\ blv_word O mz u2 R)) /\
 			(blv_word O mz (Tb1 u1) mz /\ (blv_word O mz u4 mz /\ (blv_word O mz (Tb1 u2) mz /\ (blv_word O mz (Tb0 (Tb1 u1)) mz /\ blv_word O mz (Tb1 (Tb1 u1)) mz))))"))
 		(def F blv_runtime ((P class)) wff #"(lz_hasRuntime P /\ lz_hasLinux P) /\ blv_row P mz lz_runtimeBlocks")
+		(def F blv_started ((P class)) class "yb_set P lz_runtimeBlocks (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) lzb_1)")
 		(def F blv_numbers ((W C N class) (dummy b c q k set)) wff
 			(flat #"(A. b (E. q pr b q e. C <-> E. k pr b k e. W) /\ A. b A. q A. k (pr b q e. C /\ pr b k e. C -> q = k)) /\
 			(A. b A. c A. q (pr b q e. C /\ pr c q e. C -> b = c) /\ A. q (E. b pr b q e. C <-> paLT lz_runtimeBlocks q /\ paLT q N))"))
@@ -193,7 +194,7 @@
 			(flat #"E. n E. t E. p E. s E. y E. c E. l E. u E. v E. w E. x E. b E. d (
 			((blv_header O n u2 /\ blv_small n t) /\ (blv_runtime p /\ blv_numbers W c n)) /\
 			((lz_namesOf y /\ (lz_slotsOf l /\ (blv_row l mz s /\ ~ paLT s lz_knownSlots))) /\ (pr mz b e. c /\ A. k (pr k mz e. d <-> E. x pr k x e. W))) /\
-			(blv_blocks O p blv_up lz_runtimeBlocks (blv_at u40 mz) u /\ blv_record O u (blv_put (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2))))) mz mz lz_runtimeBlocks mz mz s) mz v) /\
+			(blv_blocks O (blv_started p) blv_up lz_runtimeBlocks (blv_at u40 mz) u /\ blv_record O u (blv_put (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2))))) mz mz lz_runtimeBlocks mz mz s) mz v) /\
 			((blv_slots O y l s v w /\ blv_record O w (blv_put (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u2))))) mz mz b mz mz mz) mz x) /\ blv_codeBlocks O W c l d x (blv_at K t)))"))
 		(def F blv_bottom ((P class)) class #"pr mz P")
 		(def F blv_objects ((P class)) class #"pr u1 P")

@@ -97,7 +97,7 @@
 				((or) (lefts (map plain-by (cdr tree))))
 				((never) `(sylc absurd (La1i ,(ne 37 0)) anl))))
 		(define (each . ks) (cons 'or (map (λ (k) `(op ,k anr anl)) ks)))
-		(theorem F blt_opPlain ((O P G X F R T class)) "blv_op P blv_up G X F R T -> blt_plain R"
+		(theorem F blt_opPlain ((P G X F R T class)) "blv_op P blv_up G X F R T -> blt_plain R"
 			(named (plain-by `(or
 				(ex (n k) (op 1 anr anl))
 				(ex (b s k) (op 2 anr anr anl))

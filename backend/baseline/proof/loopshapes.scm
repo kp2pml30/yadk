@@ -53,9 +53,14 @@
 		(def F blr_namesGo ((A B C S Nb Ev Eh En class) (dummy m n h f e x v l set)) wff
 			(flat #"A. m A. n A. h A. f A. e A. x A. v A. l (((pr m h e. Ev /\ pr (pr h (blt_with f e x)) v e. En) /\
 			((blt_starts f l /\ blr_fresh m A l e) /\ (blm_same (blr_beginning A B C S) m n /\ blr_begins m n A Nb l))) -> pr n v e. Ev /\ pr h (pr m n) e. Eh)"))
-		(def F blr_lone ((A Ev Lo class) (dummy m u i f e x r h l t set)) wff
-			(flat #"A. m A. u A. i A. f A. e A. x A. r A. h (((pr m (pr u (pr i (pr (blt_with f e x) r))) e. Lo /\ (E. l blt_starts f l \/ E. t f = pr blc_op_start t)) /\
-			(blr_room m A h /\ blr_single h)) -> pr m h e. Ev)"))
+		(def F blr_fitting ((C H class)) wff #"blr_single H /\ pr blc_names C e. H")
+		(def F blr_dated ((M A class) (dummy g c set)) wff (str "E. g E. c ((" (word "M" "gen" "g") #" /\ " (word "M" "last_block" "c") #") /\ ~ paLT c g)"))
+		(def F blr_dates ((A Ev class) (dummy m y set)) wff "A. m A. y (pr m y e. Ev -> blr_dated m A)")
+		(def F blr_begunOnly ((A Lo class) (dummy m u r set)) wff "A. m A. u A. r (pr m (pr u r) e. Lo -> blr_started m A u)")
+		(def F blr_sized ((Ev A C class) (dummy m y set)) class #"relationClass m y ((pr m y e. Ev /\ blr_dated m A) /\ pr blc_names C e. y)")
+		(def F blr_alone ((Ev C class) (dummy n y h set)) wff #"A. n A. y A. h ((pr n y e. Ev /\ blr_fitting C h) -> pr n h e. Ev)")
+		(def F blr_lone ((C Ev Lo class) (dummy m u i f e x r l t set)) wff
+			(flat #"A. m A. u A. i A. f A. e A. x A. r ((pr m (pr u (pr i (pr (blt_with f e x) r))) e. Lo /\ (E. l blt_starts f l \/ E. t f = pr blc_op_start t)) -> blr_alone Ev C)"))
 		(def F blr_lowsGo ((Lo class) (dummy m u f e x r l set)) wff
 			#"A. m A. u A. f A. e A. x A. r ((pr m (pr u (pr (blt_with f e x) r)) e. Lo /\ (blt_isLow f /\ ~ E. l blt_starts f l)) -> pr m (pr u r) e. Lo)")
 		(def F blr_lasts ((A Lo class) (dummy m u c set)) wff

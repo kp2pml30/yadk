@@ -88,8 +88,8 @@
 			(named `(!! iald l (!! iald e (exp (Lsyl (!! blr_blockSet f) (Lmpd anrr (Lsyl blt_wordStays (iand anl anrl)))))))))
 		(def F blr_due ((V Ls Kw Hw Sr D I Q Rg N Sn Dn In Qn Rn Nn class) (dummy x f r set)) wff
 			(str #"Hw = mz /\ (((Sn = Sr /\ Dn = D) /\ (In = I /\ Qn = Q)) /\ (Rn = Rg /\ Nn = N)) \/ "
-				#"E. x E. f E. r (((Hw = pr x f /\ r = Sr) /\ ((Sn = bl_after r x f /\ Dn = yb_set D (natv x) u1) /\ blt_text V Ls (bl_op r f) I In)) /\ "
-				#"(pAdd I Q = pAdd In Qn /\ (Rg = pAdd u2 Rn /\ N = pAdd Kw Nn)))"))
+				#"E. x E. f E. r ((((Hw = pr x f /\ blt_isName x) /\ r = Sr) /\ ((Sn = bl_after r x f /\ Dn = yb_set D (natv x) u1) /\ blt_text V Ls (bl_op r f) I In)) /\ "
+				#"((pAdd I Q = pAdd In Qn /\ (Rg = pAdd u2 Rn /\ N = pAdd Kw Nn)) /\ (pNat Qn /\ pNat Rn)))"))
 		(theorem F pub blr_dueNone ((V Ls Kw Sr D I Q Rg N class)) #"T. -> mz = mz /\ blr_due V Ls Kw mz Sr D I Q Rg N Sr D I Q Rg N"
 			(named `(iand ,same (orld (iand ,same (iand (iand (iand ,same ,same) (iand ,same ,same)) (iand ,same ,same)))))))
 		(def F blr_item ((M A S Fi E X class) (dummy p t set)) wff
@@ -258,9 +258,14 @@
 		(def F blr_entered ((Hw Fi class) (dummy x f set)) wff #"Hw = mz \/ (~ blt_isLow Fi \/ E. x E. f (Hw = pr x f /\ blt_branch Fi x))")
 		(def F blr_unfused ((Hw T class) (dummy x f set)) wff "A. x A. f (Hw = pr x f -> bl_fuse x f T = sx_Z)")
 		(def F blr_says ((A Nb Lo class) (dummy m u f e x r set)) wff "A. m A. u A. f A. e A. x A. r (pr m (pr u (pr (blt_with f e x) r)) e. Lo -> blr_labelled m A Nb f)")
-		(def F blr_runs ((J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N class) (b set) (dummy m v k h s d i q g n o r u set)) wff
+		(def F blt_costs ((Ct Cw U R N class) (dummy s f set)) wff #"E. s E. f ((blt_sum Ct R s /\ pr U f e. Cw) /\ ((pNat s /\ pNat f) /\ N = pAdd s f))")
+		(def F blt_drawn ((F E class) (dummy i r j set)) class #"{j | j e. E /\ E. i E. r (F = pr i r /\ paLT i blc_op_fill)}")
+		(def F blt_entering ((Kp Kq F E class)) class "pAdd Kp (pMul Kq (blt_drawn F E))")
+		(def F blt_paysEnter ((C Kp Kq class) (dummy k e x a set)) wff #"A. k A. e A. x A. a (pr (blt_with k e x) a e. C -> pNat (blt_entering Kp Kq k e) /\ ~ paLT a (blt_entering Kp Kq k e))")
+		(def F blt_dues ((Ct Cw Kp Kq U Fi E X Is N class)) wff #"pNat N /\ blt_costs Ct Cw U (pr (blt_with Fi E X) Is) (pAdd N (blt_entering Kp Kq Fi E))")
+		(def F blr_runs ((J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N class) (b set) (dummy m v k h s d i q g n o r u set)) wff
 			(str #"A. m A. v A. k A. h A. s A. d A. i A. q A. g A. n A. o A. r A. u (((((((blm_ready P L m A N /\ blr_rowed J A L) /\ blr_says A Nb Lo) /\ (blr_work m A S Fi E X /\ blr_allowed m A S Dp Fi E X)) /\ "
-				#"(((blr_entered h Fi /\ blr_unfused h T) /\ (blr_between B C Z /\ (~ paLT Ij I /\ paLT Ij blc_most))) /\ (blt_sum Ct (pr (blt_with Fi E X) Is) Na /\ blt_sum Ct Js Nc))) /\ "
+				#"(((blr_entered h Fi /\ blr_unfused h T) /\ (blr_between B C Z /\ (~ paLT Ij I /\ paLT Ij blc_most))) /\ (blt_dues Ct Cw Kp Kq u Fi E X Is Na /\ blt_costs Ct Cw (blm_and u Xb) Js Nc))) /\ "
 				#"((blr_all J v Vf m A B C O S G i q H s d W Z F g h Ls Ad Nb k /\ blr_due Vf Ls Kw h s d i q g n Sr D I o r (pAdd Na N)) /\ "
 				#"blr_body m A C S Z Zs Dp Ev Lo Co Cc Cb u1 Is (pr (blt_with Fi E X) Is) Y u o r)) /\ "
 				"blr_ends J Vf m A B C O S G Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Js (blm_and u Xb) r Nc P L R N b) -> blp_ok P L R bln_go m " run " b n)"))

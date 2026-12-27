@@ -248,6 +248,7 @@
 		(with-value a do-define p g k f)
 		(done))
 	# those side by side see each other
+	(leaves-later)
 	(new-scope)
 	(loop bind-forms ((q p) (i 0))
 		(let one-more (call is-lambda-form (R q)))
@@ -265,6 +266,7 @@
 	(let p (its node))
 	(let x (its x))
 	(block-at-work g k f)
+	(leaves-later)
 	(write-bind x g f)
 	(call bind-symbol (R (value-of-node (after (value-of-node p))) 0))
 	(waits do-forms (after p) f k (+ f 1) 0 0)
