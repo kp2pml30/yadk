@@ -80,7 +80,7 @@
 
 		# The row ROW of the op OP with the items ITEMS, in which are the names VARS. LIMITS is the text of what it checks, and LIMIT-FACTS gives from its proof what the way needs.
 		# BESIDES has what only a row with words has: the `lists` of the first items with words and their `places`, the `words` of the item at work, the other `classes` and
-		# `sets`; `inner`, what the block needs in place of LIMITS, by `inner-proof` from these, `pNat A` and the item at work; the `chain` of the pushes and `word-proof` for it;
+		# `sets`; `inner`, what the block needs in place of LIMITS, by `inner-proof` from these, `pNat A` and the item at work; the `word-proof` for the pushes;
 		# and the number of the `steps`, the `counts` that it depends on and the `whole` block, of which WAY is only the last way
 		(define (slot-row F row op vars items way limits limit-facts besides)
 			(define (sym s) (string->symbol (str "blr_" row s)))
@@ -124,7 +124,7 @@
 			(define own-classes (more 'classes '()))
 			(define end-classes (append '(P L R N M A B C O S Zs Lo Un Is) (append item-vars (append '(Nn Xo Bc Sh Be Lv Sl) (append (more 'words '()) own-classes)))))
 			(define F1
-				(let* ((F ((more 'chain pushed-chain) F (sym "Pushed") pushed-items (append chain-vars '(Xt Xn))))
+				(let* ((F (pushed-chain F (sym "Pushed") pushed-items (append chain-vars '(Xt Xn))))
 						(F (put F 'decls (cons (list 'def (sym "Items") 'pub (def-text (sym "Items") `((,@vars Is class)) 'class (made-text (with-words items (append own-lists (list any-types (string->symbol next-names)))))) #false) (get F 'decls '()))))
 						(F (put F 'decls (cons (list 'def (sym "Ending") 'local (def-text (sym "Ending") `((,@next-classes class) (b set) (dummy m set)) 'wff ends) #false) (get F 'decls '()))))
 						(F (add-theorem F (sym "EndingAll") `((,@next-classes class) (b set) (bound m set)) (str goes-on " -> " ends) (named 'Lid)))
@@ -234,7 +234,7 @@
 			(define splits-off (str "(pr M (pr Un " at-work-text ") e. Lo -> " off ")"))
 			(define lift-text (str "(" limits #" /\ (" fits #" /\ " splits-off ")) -> " (lift "blr_lispNames" "blr_lispLater" names-now)))
 			# whatever the loop knows: 2 more names for those in the memory
-			(define row-text (str "(" limits #" /\ " splits-off ") -> " (lift "blr_lispRanked" "blr_later" "Y")))
+			(define row-text (str "(" limits #" /\ " splits-off ") -> " (lift "blr_lispRanked" "blr_lispGrows" "Y")))
 			(define row-bound (append lift-bound '(n2 x2)))
 			(let* ((F (add-theorem F4 (sym "Split") `((,@next-classes ,@(more 'counts '()) class) (b set) (bound m set)) (str "(" way-in " -> " ends " -> " (row-ok total) ") -> " splits) (named 'Lid)))
 					(F (add-theorem F (sym "Lift") `((,@lift-classes Nn Xo class) (b set) (bound ,@lift-bound set) ,@all-sets ,@lift-sets) lift-text

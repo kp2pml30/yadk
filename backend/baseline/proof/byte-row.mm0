@@ -24,6 +24,6 @@ theorem blr_octetsRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs
       (((mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_list) u8 Lk /\ mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_shift) u8 mz) /\
         blt_words M (blr_outside A S) (pAdd A blf_current) mz Lk mz E X) /\ (pr Hv Wv e. X /\ (pNat Wv /\ paLT Wv (pow2 (pMul u8 Rv)))))) /\
       (pr M (pr Un (pr (blt_with (blt_put blc_op_octets Fn An Bv Cv Dv Vv) E X) Is)) e. Lo -> blr_splitsSlot Lo M A Un (blr_octetsItems Cv Vv Lv E X Is) Bc Sh Be Lv Cv Sl) ->
-    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_later A) Lo (blt_put blc_op_octets Fn An Bv Cv Dv Vv) E X Is
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_lispGrows A) Lo (blt_put blc_op_octets Fn An Bv Cv Dv Vv) E X Is
       Y Un (blr_octetsItems Cv Vv Lv E X Is) Y Rn (pAdd (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u2))))) (pAdd (pMul (Tb1 (Tb1 u2)) Rv) (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4)))))))) mz bln_row_octets
       P L R N b $;

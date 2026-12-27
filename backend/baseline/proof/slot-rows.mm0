@@ -27,7 +27,7 @@ theorem blr_wordRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs L
   (hLv: $ xSet Lv $) (hY: $ xSet Y $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $):
   $ ((pNat Vv /\ paLT Vv u80000000) /\ (pr M (pr Un (pr (blt_with (blt_put blc_op_word Fn An Bv Cv Dv Vv) E X) Is)) e. Lo ->
         blr_splitsSlot Lo M A Un (blr_wordItems Cv Vv Lv Is) Bc Sh Be Lv Cv Sl)) ->
-    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_later A) Lo (blt_put blc_op_word Fn An Bv Cv Dv Vv) E X Is
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_lispGrows A) Lo (blt_put blc_op_word Fn An Bv Cv Dv Vv) E X Is
       Y Un (blr_wordItems Cv Vv Lv Is) Y Rn (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u4)))))) mz bln_row_word P L R N b $;
 --| What `row-two` makes: a new object of 2 slots, the next block, and in it the head of the kind `Vv`, the constants of the slots `Bv` and `Dv`, and the slot `Cv` of `rt`
 def blr_twoItems (Bv Cv Dv Vv Lv Is: class): class =
@@ -54,5 +54,5 @@ theorem blr_twoRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Lo
   (hLv: $ xSet Lv $) (hY: $ xSet Y $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $):
   $ (((paLT Bv Cv /\ paLT Dv Cv) /\ (pNat Vv /\ paLT Vv u10)) /\ (pr M (pr Un (pr (blt_with (blt_put blc_op_two Fn An Bv Cv Dv Vv) E X) Is)) e. Lo ->
         blr_splitsSlot Lo M A Un (blr_twoItems Bv Cv Dv Vv Lv Is) Bc Sh Be Lv Cv Sl)) ->
-    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_later A) Lo (blt_put blc_op_two Fn An Bv Cv Dv Vv) E X Is
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_lispGrows A) Lo (blt_put blc_op_two Fn An Bv Cv Dv Vv) E X Is
       Y Un (blr_twoItems Bv Cv Dv Vv Lv Is) Y Rn (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) mz bln_row_two P L R N b $;

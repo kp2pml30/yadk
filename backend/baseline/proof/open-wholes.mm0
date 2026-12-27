@@ -73,7 +73,7 @@ theorem blz_enterRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs 
   $ ((sx_isNat Qn /\ A. i A. v (pr i v e. Li -> paLT i Ns)) /\ (pr M (pr Un (pr (blt_with (blt_put blc_op_enter Fn An (natv Qn) Cv Dv Vv) Ew X) Is)) e. Lo ->
         blr_entersAny Lo M A Un (blr_enterItems (natv Qn) Is) Bc Sl)) /\
       pr (pr Y (pr (blt_with (blt_put blc_op_enter Fn An (natv Qn) Cv Dv Vv) Ew X) Is)) (pr Y (blr_enterItems (natv Qn) Is)) e. Rr ->
-    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_later A) Lo (blt_put blc_op_enter Fn An (natv Qn) Cv Dv Vv) Ew X Is
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_lispGrows A) Lo (blt_put blc_op_enter Fn An (natv Qn) Cv Dv Vv) Ew X Is
         Y Un (blr_enterItems (natv Qn) Is) Y Rn (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2))))) mz bln_row_enter P L R N b /\
       (blz_shows Rr En (blz_is u1 Hk Is Uc Re) ->
         blz_sets Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Y Ns (natv Qn) Bi Ns (pr (blt_with (blt_put blc_op_enter Fn An (natv Qn) Cv Dv Vv) Ew X) Is) Re) $;

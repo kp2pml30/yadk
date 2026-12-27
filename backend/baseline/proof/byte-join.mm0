@@ -20,7 +20,7 @@ theorem blz_octetsRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs
       (((yb_bits u40 (natv Vn) /\ (paLT (natv Vn) Ns /\ lz_onlyAt Li (natv Vn) Ec)) /\ Ec = lp_bytes (sxd_bytes Oc)) /\
         (pr (pr Y (pr (blt_with (blt_put blc_op_octets Fn Fa Bv (natv Vn) Dv Vv) E X) Is)) (pr Y (blr_octetsItems (natv Vn) Vv (natv Mn) E X Is)) e. Rr /\
           pr (pr Hk (blt_with (blt_put blc_any_block mz mz (natv Mn) mz mz mz) u2 (blr_anyTypes u2))) Dn e. En)) ->
-    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_later A) Lo (blt_put blc_op_octets Fn Fa Bv (natv Vn) Dv Vv) E X Is
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_lispGrows A) Lo (blt_put blc_op_octets Fn Fa Bv (natv Vn) Dv Vv) E X Is
         Y Un (blr_octetsItems (natv Vn) Vv (natv Mn) E X Is) Y Rn (pAdd (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u2))))) (pAdd (pMul (Tb1 (Tb1 u2)) Rv) (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4))))))))
         mz bln_row_octets P L R N b /\
       (blz_sets Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk Dn Ns Ef Bi (ms (natv Vn)) Is Re ->
@@ -64,7 +64,7 @@ theorem blz_octetsLoops (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K 
           blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K) /\
         blr_body M A C S Z Zs (blr_lispPlaces A) (blr_lispRanked A) Lo Co Cc Cb Bw Is (pr (blt_with (blt_put blc_op_octets Fn Fa Bv (natv Vn) Dv Vv) E X) Is) Y Un Qx Rx) /\
         (Rg = pAdd mz Rn /\ pNat Rn))) /\
-    A. m (((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_remains A B S Z (blr_later A) Y M m) /\
+    A. m (((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_remains A B S Z (blr_lispGrows A) Y M m) /\
         (blr_coming m A S Zs (blr_lispPlaces A) (blr_octetsItems (natv Vn) Vv (natv Mn) E X Is) /\
           (pr m Y e. (blr_lispRanked A) /\ pr m (pr Un (blr_octetsItems (natv Vn) Vv (natv Mn) E X Is)) e. Lo))) ->
       blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b N) ->
