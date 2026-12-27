@@ -6,7 +6,7 @@
 		(backend object proof tac)
 		(only (backend baseline proof walk) add-theorem)
 		(only (backend baseline proof made) nest)
-		(only (backend baseline proof pairs) cases rests listed indexed joined hyp sets-for)
+		(only (backend baseline proof pairs) cases new-cases rests listed indexed joined hyp sets-for)
 		(prefix (only (backend baseline proof bottoms) F) backend/baseline/proof/bottoms:)
 		(prefix (only (backend baseline proof typelists) F) backend/baseline/proof/typelists:)
 		(prefix (only (backend baseline proof shuts) F) backend/baseline/proof/shuts:))
@@ -50,7 +50,7 @@
 			(named `(Lsyl (blu_showsLift hY ,item-set hP hIs hJ ,(num 0) hYn hJs hK) (iand anr (Lsyl (iand
 				(Lsyl (!! blq_objectsAt w1 (xSetP (xSetP hY (xSetP ,item-set hIs)) (xSetP hYn hJs)))
 					(iand anl (Lsyl (blr_objectPairsIn hY ,(apply pS field-sets) hE hX hIs hYn hJs) (Lsyl (!! blq_forAt t1 ,@opened-names ,@field-sets) (orrd anr)))))
-				(Lsyl blz_notOpens (Lsyl (mtd (!! bpr_restsShut o t z p v s) (a1i (!! bpr_opensItem i1 r1 x1 ,@(cdr field-sets) hFo hE hX))) anr))) anl))))))
+				(Lsyl blz_notOpens (Lsyl (mtd (! bpr_restsShut Bs Y ,@fields E X Is Yn Js o t z p v s) (a1i (!! bpr_opensItem i1 r1 x1 ,@(cdr field-sets) hFo hE hX))) anr))) anl))))))
 
 		# --The case C: with the op O of its list, or the slot S, as set variables or classes
 		(define (cond-of c) (list-ref c 2))
@@ -63,6 +63,8 @@
 		(define with-sets (cases (cons "o" V) (cons "s" V)))
 		(define with-classes (cases (cons "O" 'hO) (cons "S" 'hS)))
 		(define count (length with-sets))
+		# those of `op-new` stand behind them
+		(define all-count (+ count (length (new-cases "t" "s" "p" "v" "z"))))
 		(define (more c) (cond ((listed c) '(O)) ((indexed c) '(S)) (else '())))
 		(define (named-as prefix c) (string->symbol (str prefix (car c))))
 		(define (words-set c) (if (string? (list-ref c 4)) '((hL "xSet (blr_listed u2 u1 u2 mz X u2)")) '()))
@@ -79,7 +81,14 @@
 					((equal? k "(yb_set Y Ax (pr mz mz))") `(abp_setSet hY (xSetP hAx (xSetP ,z ,z))))
 					(else `(abp_setSet hY (xSetP hAx (xSetP ,(num 2) hFv)))))))
 		(define (op-of c) (if (listed c) "(pAdd O blc_up)" (car (cadr c))))
-		(define (op-set c) (if (listed c) 'blm_addSet (num (cadr (cadr c)))))
+		(define (op-set c) (if (or (listed c) (equal? (car c) "JumpIndirect")) 'blm_addSet (num (cadr (cadr c)))))
+		# those of the classes NAMES that TEXT has
+		(define (used names text)
+			(define words
+				(let loop ((cs (string->list text)) (word '()) (words '()))
+					(define (done) (cons (list->string (reverse word)) words))
+					(cond ((null? cs) (done)) ((memv (car cs) '(#\space #\( #\))) (loop (cdr cs) '() (done))) (else (loop (cdr cs) (cons (car cs) word) words)))))
+			(filter (λ (x) (member (symbol->string x) words)) names))
 		(define given-names '(Fn Ax Bx Cx Dx Fv))
 		(define binder-names '(Y E X Is K P J))
 		(define (put-of c) (str "(blt_put " (op-of c) " " (joined (map symbol->string given-names)) ")"))
@@ -87,15 +96,15 @@
 			(fold (λ (F at)
 					(lets ((k (car at)) (c (cadr at)) (c-set (list-ref at 2)) (own (more c)))
 						(let* ((F (if (null? own) F
-									(add-theorem F (named-as "blq_caseC_" c) `((Bs Y ,@fields E X Is Yn Js ,@own class) (bound t z p v set) (,(if (listed c) 'o 's) set))
+									(add-theorem F (named-as "blq_caseC_" c) `((,@(used `(Bs Y ,@fields E X Is Yn Js) (body c "O")) ,@own class) (bound t z p v set) (,(if (listed c) 'o 's) set))
 										(str (if (listed c) "o = O" "s = S") " -> (" (body c-set "o") " <-> " (body c "O") ")") '(:steps (by congr)))))
 								(leaf `(iand ,(if (listed c) `(iand ,same (Lsyl anl (Lsyl anr anl))) same) (iand ,(if (listed c) '(Lsyl anr (Lsyl anr anl)) '(Lsyl anr anl)) (iand ,same ,same))))
-								(proof (if (null? own) leaf `(!! xPut ,(if (listed c) 'o1 's1) ,(hyp (car own)) (mpbird (Lsyl (!! ,(named-as "blq_caseC_" c) t1 z1 p1 v1) anr) (Lsyl ,leaf anl))))))
+								(proof (if (null? own) leaf `(!! xPut ,(if (listed c) 'o1 's1) ,(hyp (car own)) (mpbird (Lsyl (!! ,(named-as "blq_caseC_" c) t z p v) anr) (Lsyl ,leaf anl))))))
 							(add-theorem F (named-as "blq_lift" c)
 								`((Bs Rr En ,@given-names ,@binder-names ,@own class) (bound t z p v set) ,@(sets-for given-names) ,@(sets-for binder-names) ,@(sets-for own) ,@(words-set c))
 								(str #"(blq_objects Bs Rr /\ " (if (listed c) (str "(" (listed c) #" O /\ " (cond-of c) ")") (cond-of c)) #") /\ blu_shows Rr En (blz_is mz (pr K " (known-of c) ") " (pushed-of c)
 									" P J) -> blu_shows Rr En (blz_is mz (pr K Y) (pr (blt_with " (put-of c) " E X) Is) P J)")
-								(named `(Lsyl (!! blq_lift o2 t2 z2 p2 v2 s2 ,(op-set c) ,@(cdr field-sets) hY hE hX hIs ,(yn-set c) ,(js-set c) hK hP hJ)
-									(iand (iand (Lsyl anl anl) ,(nest k count proof)) anr)))))))
+								(named `(Lsyl (!! blq_lift o1 t z p v s1 ,(op-set c) ,@(cdr field-sets) hY hE hX hIs ,(yn-set c) ,(js-set c) hK hP hJ)
+									(iand (iand (Lsyl anl anl) ,(nest k all-count proof)) anr)))))))
 				F (zip (λ (k p) (list k (car p) (cdr p))) (iota 0 1 count) (zip cons with-classes with-sets))))
 	))
