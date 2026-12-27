@@ -10,9 +10,15 @@ def bli_arms (J Vf A B C O S Ls Ad Nb Ka Ku P L R Sr D I Hw Jc In Im Fu Sb Db: c
       (blr_between B C z /\ blr_between B C (pAdd z blc_size_branch))) /\ pNat r) ->
     (blr_stays A B S (pAdd z blc_size_branch) (blr_forked J Vf m A B C O S g h Sr D w z f r Ls Ad Nb Jc In Im Fu) /\
       blr_arms J Vf m A B C O S g Im h Sb Db w z f Ls Ad Nb r (blr_forked J Vf m A B C O S g h Sr D w z f r Ls Ad Nb Jc In Im Fu) Ka Ku P L R n b)) $;
+--| The octets of a comparison that is fused are written at its branch, which has 6 of them from the comparison
+def bli_saved: class = $ Tb0 (Tb1 u1) $;
+--| There is room for what the items `Is` cost when `Sv` octets of `Q` are kept aside
+def bli_spared (C Z Co Cc Cb Is Sv Q Rg: class) (.o: set): wff = $ E. o (((pNat Sv /\ pNat o) /\ pAdd Sv o = Q) /\ blr_rooms C Z Co Cc Cb Is o Rg) $;
+--| `Oc` octets are what `Fi` pays and the `Sv` that were kept
+def bli_takes (Co Fi Sv Oc: class) (.j: set): wff = $ E. j ((pNat j /\ bli_most Co Fi j) /\ Oc = pAdd j Sv) $;
 --| What the ledger pays for a branch, `Tc` steps among them: `Kx` for all steps besides its row, and the room of an open branch
-def bli_branches (J Vf A B C O S Ls Ad Nb Ka Ku Kx Co Cc Cb P L R Sr D I Fi E X Hw Xc Jc Sa Da Sb Db In Im Fu Tc: class) (b: set) (.o .p: set): wff =
-  $ E. o E. p ((((pNat o /\ pAdd I o = In) /\ bli_most Co (blt_with Fi E X) o) /\
+def bli_branches (J Vf A B C O S Ls Ad Nb Ka Ku Kx Co Cc Cb P L R Sr D I Fi E X Hw Xc Jc Sa Da Sb Db In Im Fu Sv Tc: class) (b: set) (.o .p: set): wff =
+  $ E. o E. p ((((pNat o /\ pAdd I o = In) /\ bli_takes Co (blt_with Fi E X) Sv o) /\
       ((bli_most Cc (blt_with Fi E X) u1 /\ bli_most Cb (blt_with Fi E X) blc_size_branch) /\ (pNat p /\ ~ paLT Tc (pAdd p Kx)))) /\
     (blr_rowed J A L -> bli_opens J Vf A B C O S Ls Ad Nb P L R Sr D I Fi E X Hw Xc Jc Sa Da In Im o Fu p b /\ bli_arms J Vf A B C O S Ls Ad Nb Ka Ku P L R Sr D I Hw Jc In Im Fu Sb Db b)) $;
 --| The rows of the ends of arms, from any state: `ended`, and `next` with the item that a 2nd arm starts with

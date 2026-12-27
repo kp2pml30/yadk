@@ -38,10 +38,13 @@
 					(worked "a" k e x) #" /\ " (sp "blr_kept A B S" z "Eh" y m "a") ")) -> " (goal-at "bln_go" "a" n) ")) -> " (goal-at "bln_next" m (entered k e n)))))
 		(def F bli_passes ((J Vf A B C O S Ls Ad Nb Kp Kq Zs Dp Ev Eh Lo Co Cc Cb P L R class) (b set) (dummy g h w z f m v c n s d i q r y u k e x l p a set)) wff (forall passes-vars passes-text))
 		(define F (at-terms F "bli_passesAt" passes-args b-set passes-is passes-vars '(a) passes-text))
+		# what is known of the items while `Hw` waits: also that there is room for them without the octets kept for the comparison
+		(define (spared-of is q r) (sp "bli_spared C Z Co Cc Cb" is "bli_saved" q r))
+		(define (waiting-of m is js un q r) (str "(" (body-of m "Z" is js "Y" un q r) #" /\ " (spared-of js q r) ")"))
 		(define (held-inner g h w f k e x l a c n m v i q r u)
 			(let ((js (list-of k e x l)))
 				(str "((((((" (sp "blm_ready P L" m "A" n) #" /\ blr_rowed J A L) /\ blr_says A Nb Lo) /\ " (worked m k e x) #") /\ ((blr_between B C Z /\ paLT Ij blc_most) /\ (" (sp "blt_dues Ct Cw Kp Kq" u k e x l a) #" /\ " (sp "blt_costs Ct Cw (blm_and" u "X) Js" c) #"))) /\ ("
-					(all-of v m g h w "Z" f "Hw" i "Sr" "D" "I" q r) #" /\ " (body-of m "Z" l js "Y" u q r) #")) /\ " (sp "blr_ends J Vf" m "A B C O S" g "Ij" h w "Z" f "Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Js (blm_and" u "X)" r c "P L R" n "b") ") -> "
+					(all-of v m g h w "Z" f "Hw" i "Sr" "D" "I" q r) #" /\ " (waiting-of m l js u q r) #")) /\ " (sp "blr_ends J Vf" m "A B C O S" g "Ij" h w "Z" f "Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Js (blm_and" u "X)" r c "P L R" n "b") ") -> "
 					(goal-at "bln_go" m (sp "(pAdd" a (str n ")"))))))
 		(define (held-text g h w f k e x l a c n m v i q r u) (str "Ra = " (list-of k e x l) " -> (" (held-inner g h w f k e x l a c n m v i q r u) ")"))
 		(define held-vars '(g h w f k e x l a c n m v i q r u))
@@ -62,7 +65,7 @@
 				,@(map (λ (v) (list (string->symbol (str "s" (symbol->string v))) (str "xSet " (symbol->string v)))) '(G H W F Fc Ec Wc Rd Na Nc N M V Kc Q Rg Un))
 				(hHeld ,(str "Gi -> " any-is)) (hIs ,(str "Gi -> Ra = " (list-of "Fc" "Ec" "Wc" "Rd"))) (hReady "Gi -> blm_ready P L M A N") (hRowed "Gi -> blr_rowed J A L") (hSays "Gi -> blr_says A Nb Lo")
 				(hWork ,(str "Gi -> " (worked "M" "Fc" "Ec" "Wc"))) (hBetween "Gi -> blr_between B C Z") (hMost "Gi -> paLT Ij blc_most") (hSum "Gi -> blt_dues Ct Cw Kp Kq Un Fc Ec Wc Rd Na") (hAfter "Gi -> blt_costs Ct Cw (blm_and Un X) Js Nc")
-				(hAll ,(str "Gi -> " (all-of "V" "M" "G" "H" "W" "Z" "F" "Hw" "Kc" "Sr" "D" "I" "Q" "Rg"))) (hBody ,(str "Gi -> " (body-of "M" "Z" "Rd" (list-of "Fc" "Ec" "Wc" "Rd") "Y" "Un" "Q" "Rg")))
+				(hAll ,(str "Gi -> " (all-of "V" "M" "G" "H" "W" "Z" "F" "Hw" "Kc" "Sr" "D" "I" "Q" "Rg"))) (hBody ,(str "Gi -> " (waiting-of "M" "Rd" (list-of "Fc" "Ec" "Wc" "Rd") "Un" "Q" "Rg")))
 				(hEnds ,(str "Gi -> " (sp "blr_ends J Vf M A B C O S G Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Js (blm_and Un X) Rg Nc P L R N b"))))
 			(str "Gi -> " (goal-at "bln_go" "M" "(pAdd Na N)"))
 			(named `(Lmpd (iand (iand (iand (iand (iand (iand hReady hRowed) hSays) hWork) (iand (iand hBetween hMost) (iand hSum hAfter))) (iand hAll hBody)) hEnds)
@@ -72,18 +75,20 @@
 		(define notes-of (notes-with "Kp"))
 		(define own-notes (notes-with "(blt_entering Kp Kq Fi E)"))
 		(define notes-has
-			(str "E. p (((bli_most Co " item #" mz /\ bli_most Cc " item #" mz) /\ (pNat p /\ ~ paLT Tc (pAdd p Kp))) /\ (blr_rowed J A L -> bli_anyhold J Vf A B C O S Ls Ad Nb P L R Sr D I Fi E X Cx Of p b))"))
+			(str "E. p (((bli_most Co " item #" bli_saved /\ bli_most Cc " item #" mz) /\ (pNat p /\ ~ paLT Tc (pAdd p Kp))) /\ (blr_rowed J A L -> bli_anyhold J Vf A B C O S Ls Ad Nb P L R Sr D I Fi E X Cx Of p b))"))
 		(def F bli_notes ((J Vf A B C O S Ls Ad Nb Kp Co Cc P L R Sr D I Fi E X Cx Of Tc class) (b set) (dummy p set)) wff notes-has)
 		(theorem F bli_notesOut ((J Vf A B C O S Ls Ad Nb Kp Co Cc P L R Sr D I Fi E X Cx Of Tc class) (b set) (bound p set)) (str (notes-of "Tc") " -> " notes-has) 'Lid)
 
-		# --Such an item takes no room
+		# --Such an item takes no room, and what it pays is kept
 		(theorem F bli_noneOff ((K Q class)) #"pNat K /\ pAdd mz K = Q -> K = Q" (proof (by lia :cert ((0 1)))))
 		(theorem F bli_roomsC ((C Z Co Cc Cb R Q Rg Qn Rn class)) #"Q = Qn /\ Rg = Rn -> (blr_rooms C Z Co Cc Cb R Q Rg <-> blr_rooms C Z Co Cc Cb R Qn Rn)" (proof (by congr)))
-		(theorem F bli_roomsFree ((C Z Co Cc Cb F R Q Rg class) (bound q r set) (hF "xSet F") (hR "xSet R"))
-			#"(blr_rooms C Z Co Cc Cb (pr F R) Q Rg /\ (pNat Q /\ pNat Rg)) /\ (bli_most Co F mz /\ bli_most Cc F mz) -> blr_rooms C Z Co Cc Cb R Q Rg"
-			(let ((none `(La1i ,(bkM-nat 0))))
-				`(Lmpd (Lsyl (!! bli_roomsOff q r hF hR) (iand anl (iand (iand ,none ,(on 'anr 'anl)) (iand ,none ,(on 'anr 'anr))))) ,(elim '(q r)
-					`(exp (mpbid (Lsyl bli_roomsC (iand (Lsyl bli_noneOff ,(on 'anr 'anl 'anl)) (Lsyl bli_noneOff ,(on 'anr 'anl 'anr)))) ,(on 'anr 'anr)))))))
+		(theorem F bli_roomsKeep ((C Z Co Cc Cb F R Q Rg class) (bound q r o set) (hF "xSet F") (hR "xSet R"))
+			(str #"(blr_rooms C Z Co Cc Cb (pr F R) Q Rg /\ (pNat Q /\ pNat Rg)) /\ (bli_most Co F bli_saved /\ bli_most Cc F mz) -> " (spared-of "R" "Q" "Rg"))
+			(let ((none `(La1i ,(bkM-nat 0))) (saved `(La1i ,(bkM-nat 6))))
+				`(Lmpd (Lsyl (!! bli_roomsOff q r hF hR) (iand anl (iand (iand ,saved ,(on 'anr 'anl)) (iand ,none ,(on 'anr 'anr))))) ,(elim '(q r)
+					`(exp (Lsyl (!! bli_sparedPut o xSetS) (iand (iand (iand ,saved ,(on 'anr 'anl 'anl 'anl)) ,(on 'anr 'anl 'anl 'anr))
+						(mpbid (Lsyl bli_roomsC (iand ,same (Lsyl bli_noneOff ,(on 'anr 'anl 'anr)))) ,(on 'anr 'anr)))))))))
+		(theorem F bli_sparedListC ((C Z Co Cc Cb Is Js Q Rg class)) (str "Is = Js -> (" (spared-of "Is" "Q" "Rg") " <-> " (spared-of "Js" "Q" "Rg") ")") (proof (by congr)))
 		(theorem F bli_notesFit ((P W N K A Na M class))
 			#"((((pNat P /\ pNat K) /\ pNat W) /\ (pNat N /\ pNat A)) /\ pNat Na) /\ ((M = pAdd Na N /\ pAdd Na K = pAdd A W) /\ ~ paLT A (pAdd P K)) -> ~ paLT M (pAdd P (pAdd W N))" (proof (by lia :cert ((2 1) (1 -1) (0 -1)))))
 		(theorem F bli_bodyListC ((M A C S Z Zs Dp Ev Lo Co Cc Cb Is Js Y Un Q Rg class))
@@ -99,13 +104,15 @@
 			"Gi -> blr_runs J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N b"
 			# 5 is what the ledger pays, 6 the state behind the row, 7 the body there, 8 the next item, 9 its steps besides entering, and 10 the state where it is at work
 			(let* ((nat-rest (λ (d) `(sylc pAddNat ,(nat-w d) ,(nat-n d)))) (low-item `(Lsyl bli_lowItem (iand ,(run 5 'work) (Lsyl bli_usualLow ,(g 5 'hF)))))
-					(rooms `(Lsyl (!! bli_roomsFree q1 r1 (xSetP sFi (xSetP sE sX)) sIs) (iand (iand ,(snd (body 6)) (iand ,(from 6 3 'anr 'anl) ,(from 6 3 'anr 'anr))) ,(from 6 5 'anl 'anl))))
+					(spared `(Lsyl (!! bli_roomsKeep q1 r1 w1 (xSetP sFi (xSetP sE sX)) sIs) (iand (iand ,(snd (body 6)) (iand ,(from 6 3 'anr 'anl) ,(from 6 3 'anr 'anr))) ,(from 6 5 'anl 'anl))))
+					(rooms `(Lsyl (!! bli_sparedRooms q1 w1) ,spared))
 					(after `(Lsyl (!! bli_bodyLow x5 y5 l5 m5 n5 y6 ,S ,S sFi sE sX sIs sY ,S)
 						(iand (iand (iand ,(from 6 3 'anl 'anl) ,(run 6 'between)) (iand (iand ,(g 6 'hQuiet) (iand ,(g 6 'hLows) ,(g 6 'hF))) ,(from 6 6 'anr))) (iand ,(body 6) ,rooms))))
 					(first (λ (d) `(Lsyl (!! bli_heldFirst k3 e3 x3 l3) ,(g d 'hB)))) (there (λ (d . way) (apply from (append (list d 8) way))))
 					(moves (λ (kept ends) `(Lsyl (bli_endsMove ,S ,S sY sY) (iand (iand ,kept ,(g 10 'hLink)) ,ends))))
 					(at-work `(bli_heldEnter sG sH sW sF ,S ,S ,S ,S ,S sNc sN ,S ,S ,S ,S ,S ,S ,(snd (first 10)) ,(there 10 'anl) ,(ready 10 (nat-n 10) (from 10 10 'anl 'anl)) ,(run 10 'rowed) ,(run 10 'says)
-						,(from 10 10 'anr 'anl) ,(run 10 'between) ,(run 10 'most) ,(from 10 9 'anl 'anl) ,(run 10 'sum-after) ,(from 10 10 'anl 'anl) ,(from 10 10 'anl 'anr)
+						,(from 10 10 'anr 'anl) ,(run 10 'between) ,(run 10 'most) ,(from 10 9 'anl 'anl) ,(run 10 'sum-after) ,(from 10 10 'anl 'anl)
+						(iand ,(from 10 10 'anl 'anr) (mpbid (Lsyl bli_sparedListC ,(there 10 'anl)) ,(g 4 spared)))
 						,(moves (from 10 10 'anr 'anr) (moves (from 10 7 'anr) (run 10 'ends)))))
 					(owed `(Lsyl (!! bli_owedSome n3 v3 w3 u3 ,S ,S ,S ,S) (iand ,(fst (g 8 'hKp)) (mpbid (Lsyl bli_costsListC ,(there 8 'anl)) ,(from 8 4 'anl 'anl 'anl)))))
 					(place (λ way (apply pth (append (list (first 9) 'anl 'anl 'anr) way))))
@@ -134,7 +141,7 @@
 			(let ((text (λ (g h w f k e x l a c n m v i q r u)
 						(let ((js (list-of k e x l)))
 							(str "((((((" (sp "blm_ready P L" m "A" n) #" /\ blr_rowed J A L) /\ blr_says A Nb Lo) /\ " (worked m k e x) #") /\ ((blr_between B C Z /\ paLT Ij blc_most) /\ (" (sp "blt_dues Ct Cw Kp Kq" u k e x l a) #" /\ " (sp "blt_costs Ct Cw (blm_and" u "Xb) Js" c) #"))) /\ ("
-								(all-of v m g h w "Z" f "Hw" i "Sr" "D" "I" q r) #" /\ " (body-of m "Z" l js "Y" u q r) #")) /\ " (sp "blr_ends J Vf" m "A B C O S" g "Ij" h w "Z" f "Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Js (blm_and" u "Xb)" r c "P L R" n "b") ") -> "
+								(all-of v m g h w "Z" f "Hw" i "Sr" "D" "I" q r) #" /\ " (waiting-of m l js u q r) #")) /\ " (sp "blr_ends J Vf" m "A B C O S" g "Ij" h w "Z" f "Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Js (blm_and" u "Xb)" r c "P L R" n "b") ") -> "
 								(goal-at "bln_go" m (sp "(pAdd" a (str n ")"))))))))
 				(str #"(k = Fi /\ (e = E /\ x = X)) /\ l = Ra -> ((" (small-first text) ") <-> (" (big-first text) "))"))
 			(proof (by congr)))
@@ -143,7 +150,7 @@
 		(define quantified '(G H W F Na Nc N))
 		(define F (add-closed F 'bli_forkHeld
 			`((Gi wff) (,@branch-args class) (b set) (bound a u set) (dummies g h w f k e x l y c n m v i q r set) ,@(sets (filter (λ (v) (not (memq v quantified))) arm-sets))
-				,@(arm-hyps "Hw") (hEnter "Gi -> blr_entered Hw Fi") (hI #"Gi -> (pNat I /\ pNat Ij) /\ ~ paLT Ij I") (hSums ,(str "Gi -> bli_sums Ct Cw " whole " Js")))
+				,@(arm-hyps "Hw" "bli_saved") (hEnter "Gi -> blr_entered Hw Fi") (hI #"Gi -> (pNat I /\ pNat Ij) /\ ~ paLT Ij I") (hSums ,(str "Gi -> bli_sums Ct Cw " whole " Js")))
 			(str "Gi -> " (held-of "bli_heldgoes" "Hw" whole arm-sums))
 			(let* ((there (λ (set x p) `(Lmpd (La1i ,set) (!! eximd ,x (exp ,p))))) (is `(xInjD (xSetP sFi (xSetP sE sX)) sRa (xSetP xSetS (xSetP xSetS xSetS)) xSetS anr)) (parts `(xInjD sFi (xSetP sE sX) xSetS (xSetP xSetS xSetS) ,(fst is)))
 					(words `(xInjD sE sX xSetS xSetS ,(snd parts))) (known (λ way (apply from (append '(2 2) way)))))
@@ -152,5 +159,5 @@
 						(iand ,same (iand (Lsyl (bli_forkShut sE sX) ,(g 4 'hF)) ,(g 4 'hEnter)))))))) hI) hSums)
 					,(all-in given-vars `(exp (mpbird (Lsyl bli_heldC (iand (iand (opsSym ,(fst parts)) (iand (opsSym ,(fst words)) (opsSym ,(snd words)))) (opsSym ,(snd is))))
 						(exp ,(branch-goes 2 (append '(M V K U) quantified) (list (known 'anl 'anl 'anl 'anl 'anl 'anl) `(iand ,(known 'anl 'anl 'anl 'anl 'anl 'anr) ,(known 'anl 'anl 'anl 'anl 'anr)) (known 'anl 'anl 'anl 'anr 'anl)
-							(known 'anl 'anl 'anr 'anl 'anl) (known 'anl 'anl 'anr 'anl 'anr) (known 'anl 'anl 'anr 'anr) (known 'anl 'anr 'anl) (known 'anl 'anr 'anr) (known 'anr))))))))))))
+							(known 'anl 'anl 'anr 'anl 'anl) (known 'anl 'anl 'anr 'anl 'anr) (known 'anl 'anl 'anr 'anr) (known 'anl 'anr 'anl) (known 'anl 'anr 'anr 'anl) (known 'anr) (known 'anl 'anr 'anr 'anr))))))))))))
 ))

@@ -60,12 +60,12 @@
 					(λ (f e x n s d a c m)
 						(let ((test (sp "(bl_test" s "(sx_bWord" (str n "))"))))
 							(str "(((blt_branch " f " " n #" /\ " (sp "blt_fork Vf Ls" test not-zero a c m) #") /\ paLT " m " u100000000" (regular s) " -> "
-								(costs f e x (sp "bli_branches" J "Ka Ku" (pays f e (arm-steps "Ka")) "Co Cc Cb P L R" s d a f e x "mz" test not-zero s d s d c m "mz t b"))))))
+								(costs f e x (sp "bli_branches" J "Ka Ku" (pays f e (arm-steps "Ka")) "Co Cc Cb P L R" s d a f e x "mz" test not-zero s d s d c m "mz mz t b"))))))
 				(list "bli_allJoins" '(J Vf A B C O S Ls Ad Nb Ku Kf Ke Kp Kq Co Cc Cb Ct P L R) '(f n o s d a c m u v) '(t)
 					(λ (f n o s d a c m u v)
 						(let* ((test (sp "(bl_test" s (str o ")"))) (jump (sp "(bl_fuse" n o "(sx_bBranch" n u (str v "))"))) (note (sp "(pr" n (str o ")"))) (wide (sp "(yb_set" d "(natv" (str n ")") "u1)")) (put (λ (k) (sp "(bl_set" s n (str "(sx_pConst " k "))")))))
 							(str "((((blt_branch " f " " n #" /\ blr_compares " n " " o #") /\ " (sp "blt_fork Vf Ls" test jump a c m) #") /\ paLT " m " u100000000" (regular s) " -> "
-								(costs f "mz" "mz" (sp "bli_branches" J "Kf Ku" (pays f "mz" (arm-steps "Kf")) "Co Cc Cb P L R" s d a f "mz mz" note test jump (put "(sx_B1 sx_Z)") wide (put "sx_Z") wide c m "(pAdd u1 (natv" (str n "))") "t b"))))))
+								(costs f "mz" "mz" (sp "bli_branches" J "Kf Ku" (pays f "mz" (arm-steps "Kf")) "Co Cc Cb P L R" s d a f "mz mz" note test jump (put "(sx_B1 sx_Z)") wide (put "sx_Z") wide c m "(pAdd u1 (natv" (str n "))") "bli_saved t b"))))))
 				(list "bli_allHeads" '(J Vf A B C O S Ls Ad Nb Ku Ke Kp Kq Co Cc Cw Ct P L R) '(f e x o a k l u) '(t)
 					(λ (f e x o a k l u) (str "(((blt_starts " f " " o #" /\ blt_address Ls " o " (pAdd Ad " a #")) /\ pNat " a #") /\ "(sp "blt_params" k e x l) ") -> "
 						(costs f e x (sp "bli_headed" J "Ku" (pays f e "Ke") "Co Cc Cw P L R" a f e x o k u l "t b")))))

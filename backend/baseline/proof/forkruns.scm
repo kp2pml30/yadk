@@ -60,20 +60,21 @@
 		(define (goes z eh s d ra i x js ij) (sp "Gi -> bli_goes J Vf A B C O S" z "Ls Ad Nb Kw Ku Kp Kq Zs Dp Ev" eh "Lo Co Cc Cb Ct Cw P L R" s d "Y" ra i x js ij "b"))
 		(define arm-sets '(A G H W Z F Y Ua Ub Uc Fi E X Sa Da Sb Db In Ib Im Ra Rb Fc Ec Wc Rd Js T1 T2 Na Nc N))
 		(define arm-args '(J Vf A B C O S G H Sr D W Z F Ls Ad Nb Ka Ku Kp Kq Ke Zs Dp Ev Eg Eh Lo Cr Co Cc Cb Ct Cw Y Ua Ub Uc Fi E X Cx Xc Jc Sa Da Sb Db I In Ib Im Ij Fu Ra Rb Fc Ec Wc Rd Js T1 T2 Kw Na Nc P L R N))
-		(define (arm-hyps hw)
+		# where HW waits, with SV octets that the ledger kept for it
+		(define (arm-hyps hw sv)
 			`((hKs #"Gi -> pNat Ke /\ (pNat Ka /\ pNat Ku)") (hKp #"Gi -> blt_paysEnter Ct Kp Kq /\ pNat Kw") (hF "Gi -> blt_branch Fi Cx") (hLater "Gi -> ~ blt_opens (blt_with Fc Ec Wc)")
 				(hFork "Gi -> blt_fork Vf Ls Xc Jc I In Im") (hLink "Gi -> blr_links Eh") (hLinkIn "Gi -> blr_links Eg") (hFiner "Gi -> blr_finer Eg Eh")
 				(hQuiet "Gi -> blr_quiet A B C S Nb Ev Eg Lo") (hLows "Gi -> blr_lowsGo Lo") (hUn "Gi -> blr_undoes A B C S Nb Ev Eg Lo Cr")
 				(hCr ,(str "Gi -> A. u pr (pr u Ra) (pr (blm_and (blm_and u Ua) Ub) " later ") e. Cr"))
 				(hT "Gi -> bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Kq Zs Dp Ev Eh Lo Co Cc Cb P L R b") (hTIn "Gi -> bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Kq Zs Dp Ev Eg Lo Co Cc Cb P L R b")
 				(hClose "Gi -> bli_closes J Vf A B C O S Ls Ad Nb Zs Dp Ev Eg Lo Co Cc Cb Ke P L R b") (hMeet "Gi -> bli_meets J Vf A B C O S Ls Ad Nb Zs Dp Ev Eg Lo Co Cc Cb Kp Kq P L R b")
-				(hRow ,(str "Gi -> A. a (pr (blt_with Fi E X) a e. Ct -> bli_branches J Vf A B C O S Ls Ad Nb Ka Ku (pAdd (blt_entering Kp Kq Fi E) (pAdd Ke (pAdd Ka Ku))) Co Cc Cb P L R Sr D I Fi E X " hw " Xc Jc Sa Da Sb Db In Im Fu a b)"))
+				(hRow ,(str "Gi -> A. a (pr (blt_with Fi E X) a e. Ct -> bli_branches J Vf A B C O S Ls Ad Nb Ka Ku (pAdd (blt_entering Kp Kq Fi E) (pAdd Ke (pAdd Ka Ku))) Co Cc Cb P L R Sr D I Fi E X " hw " Xc Jc Sa Da Sb Db In Im Fu " sv " a b)"))
 				(hOne ,(goes past "Eg" "Sa" "Da" "Ra" "In" "(pr T1 Ua)" "Rb" "Ib")) (hGap ,(sp "Gi -> bli_gaps J Vf A B C O S" past "Ls Ad Nb Ku Zs Dp Ev Eg Lo Co Cc Cb Ct Cw P L R Rb Ib Ub" later "Im b")) (hTwo ,(goes "Z" "Eh" "Sb" "Db" later "Im" "(pr T2 Uc)" "Js" "Ij"))))
 		(define arm-sums "(blm_and Ua (blm_and Ub Uc))")
 		# `bli_forkGo` in a context D deep, with what is known of the state there, where the variables SMALL are sets
 		(define (branch-goes d small state)
 			(let ((is (λ (v) (if (memq v small) S (string->symbol (str "s" (symbol->string v)))))) (known (λ (h) (if (eq? h 'hCr) `(Lsyl (!! eal u) ,(g d h)) (g d h)))))
-				`(!! bli_forkGo a ,@(map is '(M V K A G H W Z F Y U Ua Ub Uc Fi E X Sa Da Sb Db In Ib Im Ra Rb Fc Ec Wc Rd Js T1 T2 Na Nc N)) ,@(map known (map car (arm-hyps "mz"))) ,@state)))
+				`(!! bli_forkGo a ,@(map is '(M V K A G H W Z F Y U Ua Ub Uc Fi E X Sa Da Sb Db In Ib Im Ra Rb Fc Ec Wc Rd Js T1 T2 Na Nc N)) ,@(map known (map car (arm-hyps "mz" "mz"))) ,@state)))
 
 		# --Where nothing waits
 		(define waits `(Lsyl bli_forkWaits (iand (iand (Lsyl bli_allWaits ,(run 1 'all)) (iand ,(run 1 'entered) ,(from 1 1 'anl 'anl 'anr 'anl 'anl 'anr))) ,(g 1 'hF))))
@@ -81,9 +82,10 @@
 		(define state `(iand (mpbird (Lsyl bli_allC (iand ,(fst due-is) (iand ,(fst (snd due-is)) (opsSym ,waits)))) ,(run 1 'all)) ,(snd (snd due-is))))
 		(define F (add-closed F 'bli_forkRuns
 			`((Gi wff) (,@arm-args class) (b set) (bound a u set) (dummies m v k h s d i q g n o r x2 f2 r2 set)
-				,@(map (λ (v) (list (string->symbol (str "s" (symbol->string v))) (str "xSet " (symbol->string v)))) arm-sets) ,@(arm-hyps "mz"))
+				,@(map (λ (v) (list (string->symbol (str "s" (symbol->string v))) (str "xSet " (symbol->string v)))) arm-sets) ,@(arm-hyps "mz" "mz"))
 			(sp "Gi -> blr_runs J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y" the-branch "Fi E X Ra I" arm-sums "Js Ij Na Nc P L R N b")
 			`(Lsyl (!! bli_runsSet ,@runs-vars) ,(all-in runs-vars `(exp ,(cut state
 				`(mpbid ,(congr 'congr_blp_ok same same same same same same same (from 2 2 'anr))
-					,(branch-goes 2 '(M V K U) (list (run 2 'ready) `(iand ,(run 2 'rowed) ,(run 2 'says)) (run 2 'work) (run 2 'between) (run 2 'most) `(iand ,(run 2 'sum) ,(run 2 'sum-after)) (from 2 2 'anl) (run 2 'body) (run 2 'ends))))))))))
+					,(branch-goes 2 '(M V K U) (list (run 2 'ready) `(iand ,(run 2 'rowed) ,(run 2 'says)) (run 2 'work) (run 2 'between) (run 2 'most) `(iand ,(run 2 'sum) ,(run 2 'sum-after)) (from 2 2 'anl) (run 2 'body) (run 2 'ends)
+						`(Lsyl (!! bli_sparedNone x2 ,S) (iand (Lsyl bli_allRoom ,(from 2 2 'anl)) ,(snd (run 2 'body)))))))))))))
 ))

@@ -28,6 +28,16 @@
 
 		(theorem F bli_heldFit ((Pc Kp T H N M class)) #"((pNat Pc /\ pNat Kp) /\ ((pNat T /\ pNat H) /\ (pNat N /\ pNat M))) /\ ~ paLT (pAdd M Kp) (pAdd T (pAdd (pAdd Pc Kp) H)) -> ~ paLT (pAdd M N) (pAdd Pc (pAdd T (pAdd H N)))"
 			(proof (by lia :cert ((0 1)))))
+		# what is kept for the comparison is left of the room for the new items too
+		(theorem F bli_sameLeft ((H C D R class)) #"(pNat H /\ (pNat C /\ pNat D)) /\ (pAdd H C = R /\ pAdd H D = R) -> D = C" (proof (by lia :cert ((0 -1) (1 1)))))
+		(define F (add-theorem F 'bli_sparedSpend `((C Z Co Cc Cb Fi T Q Rg H X class) (bound o c x q j n t f r v w y i z set) (hT "xSet T"))
+			(str #"((bli_spared C Z Co Cc Cb Fi bli_saved Q Rg /\ pNat Rg) /\ (pNat H /\ ((bli_spends Co Fi T mz /\ bli_spends Cc Fi T H) /\ bli_spends Cb Fi T mz))) /\ (pNat X /\ pAdd H X = Rg) -> "
+				"bli_spared C Z Co Cc Cb T bli_saved Q X")
+			(named `(Lmpd (Lsyl (!! bli_sparedOut o) ,(on 'anl 'anl 'anl)) (!! opsElim o (exp
+				(Lmpd (Lsyl (!! bli_roomsSpend c x q j n t f r v w y i z hT) (iand (iand ,(on 'anr 'anr) (iand ,(on 'anr 'anl 'anl 'anr) ,(on 'anl 'anl 'anl 'anr))) ,(on 'anl 'anl 'anr))) (!! opsElim c (exp
+					(Lsyl (!! bli_sparedPut x xSetS) (iand ,(on 'anl 'anr 'anl) (mpbid (Lsyl bli_roomsC (iand ,same (Lsyl bli_sameLeft
+							(iand (iand ,(on 'anl 'anl 'anl 'anr 'anl) (iand ,(on 'anl 'anl 'anr 'anl) ,(on 'anr 'anl 'anl))) (iand ,(on 'anl 'anl 'anr 'anr) ,(on 'anr 'anl 'anr))))))
+						,(on 'anr 'anr)))))))))))))
 		(theorem F bli_enteredHigh ((Hw F class) (bound x f set)) "~ blt_isLow F -> blr_entered Hw F" (named '(orrd (orld Lid))))
 		(define whole "(pr (blt_with Fi E X) Is)")
 		(define (held-of y ra) (sp "bli_heldgoes J Vf A B C O S Z Ls Ad Nb Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sr D" y "Hw" ra "I Xb Js Ij b"))
@@ -37,7 +47,7 @@
 		(define (own n) (take pool n))
 		(define item-set '(xSetP sFi (xSetP sE sX)))
 		(define F (add-closed F 'bli_liftHeld
-			`((Gi wff) (,@runs-args class) (b set) (bound m set) (dummies ,@(filter (λ (x) (not (eq? x 'm))) given-vars) t1 c1 m2 k2 e2 x2 l2 a5 a7 w7 n3 ,@pool set) ,@(sets '(A Z Sr D Hw I Fi E X Is Y Ts Yn))
+			`((Gi wff) (,@runs-args class) (b set) (bound m set) (dummies ,@(filter (λ (x) (not (eq? x 'm))) given-vars) t1 c1 m2 k2 e2 x2 l2 a5 a7 w7 n3 o3 c3 ,@pool set) ,@(sets '(A Z Sr D Hw I Fi E X Is Y Ts Yn))
 				(hKu "Gi -> pNat Ku") (hKp "Gi -> blt_paysEnter Ct Kp Kq") (hHigh "Gi -> ~ blt_isLow Fi") (hShut "Gi -> ~ blt_opens (blt_with Fi E X)") (hDeep "Gi -> A. m (blr_allowed m A S Dp Fi E X -> blr_roomy m A)")
 				(hLink "Gi -> blr_links Eh") (hT "Gi -> bli_passes J Vf A B C O S Ls Ad Nb Kp Kq Zs Dp Ev Eh Lo Co Cc Cb P L R b")
 				(hRow "Gi -> bli_lifts J Vf A B C O S Ls Ad Nb Ku (blt_entering Kp Kq Fi E) Zs Dp Ev Eh Lo Co Cc Cb Ct Fi E X Is Y Ts Yn Kc Pc P L R b") (hB ,(str "Gi -> " (held-of "Yn" "Ts"))))
@@ -45,17 +55,19 @@
 			# 2 is the state at `go`, 3 has the changes that are left, 4 the steps for the items made, 5 the state behind the row, 6 the first of these items, 7 its steps besides entering, 8 the state where it is at work
 			(let* ((ledger (λ (d . way) (apply pth (cons `(Lsyl bli_liftsOut ,(g d 'hRow)) way)))) (nat-kc (λ (d) (ledger d 'anl 'anl 'anl))) (nat-pc (λ (d) (ledger d 'anl 'anl 'anr)))
 					(ku (λ (d) (g d 'hKu))) (pays (λ (d) `(Lsyl (blt_paysEnterAt sFi sE sX ,S) ,(g d 'hKp)))) (nat-kk (λ (d) `(sylc pMulNat ,(ku d) ,(nat-kc d)))) (known (λ (d . way) (apply from (append (list d 2) way))))
-					(old (λ (d . way) (apply known (append (list d 'anl 'anl) way)))) (all (λ (d) (known d 'anl 'anr 'anl))) (body (λ (d . way) (apply known (append (list d 'anl 'anr 'anr) way))))
+					(old (λ (d . way) (apply known (append (list d 'anl 'anl) way)))) (all (λ (d) (known d 'anl 'anr 'anl))) (body (λ (d . way) (apply known (append (list d 'anl 'anr 'anr 'anl) way))))
 					(is-ready (λ (d) (old d 'anl 'anl 'anl 'anl))) (rowed (λ (d) (old d 'anl 'anl 'anl 'anr))) (says (λ (d) (old d 'anl 'anl 'anr))) (work (λ (d) (old d 'anl 'anr))) (between (λ (d) (old d 'anr 'anl 'anl)))
 					(most (λ (d) (old d 'anr 'anl 'anr))) (cost (λ (d) (old d 'anr 'anr 'anl))) (cost-js (λ (d) (old d 'anr 'anr 'anr)))
 					(kp (λ (d) `(Lmpd (Lsyl (!! bli_costsOff a7 w7 ,item-set sIs) ,(snd (cost d))) ,(elim '(a7 w7) `(exp ,(fst `(Lmpd ,(on 'anr 'anl 'anl 'anr) ,(pays (+ d 1)))))))))
 					(nat-n (λ (d) (pth (is-ready d) 'anl 'anr))) (nat-more (λ (d) `(sylc pAddNat ,(nat-kk d) ,(nat-n d)))) (nat-t (λ (d) `(Lsyl bli_costsNat ,(from d 4 'anl)))) (nat-next (λ (d) `(sylc pAddNat ,(nat-t d) ,(nat-more d))))
 					(ready (λ (d nat now) `(Lsyl blr_allReady (iand (iand ,(is-ready d) ,nat) ,now)))) (behind (λ (d . way) (apply from (append (list d 5) way)))) (first (λ (d) `(Lsyl (!! bli_heldFirst k2 e2 x2 l2) ,(g d 'hB))))
+					(spared `(Lsyl (!! bli_sparedSpend o3 c3 ,@(own 12) sTs) (iand (iand (iand ,(known 3 'anl 'anr 'anr 'anr) (Lsyl blr_allNat ,(all 3))) (iand ,(nat-kc 3) ,(ledger 3 'anl 'anr 'anl))) ,(from 3 3 'anl))))
 					(there `(mpbird (Lsyl bli_allC (iand (iand (iand ,same ,same) (iand ,same ,same)) (iand ,(from 4 3 'anl 'anr) ,same))) ,(all 4)))
 					(ends `(Lsyl bli_endsLess (iand (iand (iand (iand ,(ku 8) ,(nat-kc 8)) (iand (Lsyl bli_costsNat ,(cost-js 8)) ,(nat-n 8))) ,(from 8 3 'anl 'anr))
 						(Lsyl (bli_endsMove ,S ,S sY sYn) (iand (iand ,(behind 8 'anl 'anr 'anl) ,(g 8 'hLink)) ,(known 8 'anr))))))
 					(at-work `(bli_heldEnter ,S ,S ,S ,S ,S ,S ,S ,S ,S ,S blm_addSet ,S ,S ,S ,S ,S ,S ,(snd (first 8)) ,(from 8 6 'anl) ,(ready 8 (nat-more 8) (from 8 8 'anl 'anl)) ,(rowed 8) ,(says 8) ,(from 8 8 'anr 'anl)
-						,(between 8) ,(most 8) ,(from 8 7 'anl 'anl) ,(cost-js 8) ,(from 8 8 'anl 'anl) ,(from 8 8 'anl 'anr) (Lsyl (bli_endsMove ,S ,S sYn sYn) (iand (iand ,(from 8 8 'anr 'anr) ,(g 8 'hLink)) ,ends))))
+						,(between 8) ,(most 8) ,(from 8 7 'anl 'anl) ,(cost-js 8) ,(from 8 8 'anl 'anl)
+						(iand ,(from 8 8 'anl 'anr) (mpbid (Lsyl bli_sparedListC ,(from 8 6 'anl)) ,(g 5 spared))) (Lsyl (bli_endsMove ,S ,S sYn sYn) (iand (iand ,(from 8 8 'anr 'anr) ,(g 8 'hLink)) ,ends))))
 					(after `(iand (iand ,(behind 7 'anr 'anl) (iand (Lmpd ,(body 7 'anl 'anr 'anl) (Lsyl (bli_staysAt ,(num 1)) ,(behind 7 'anl 'anr 'anr))) ,(behind 7 'anr 'anr))) ,(from 7 3 'anr)))
 					(owed `(Lsyl (!! bli_owedSome n3 ,@(own 3) ,S ,S ,S ,S) (iand ,(g 6 'hKp) (mpbid (Lsyl bli_costsListC ,(from 6 6 'anl)) ,(from 6 4 'anl)))))
 					(place (λ way (apply pth (append (list (first 7) 'anl 'anl 'anr) way)))) (nat-own (from 7 7 'anl 'anl 'anl))

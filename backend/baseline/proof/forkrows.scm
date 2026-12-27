@@ -2,6 +2,8 @@
 (define-library (backend baseline proof forkrows)
 	(import (owl toplevel)
 		(core file)
+		(only (frontend sx baseline proof blocks) number-text)
+		(only (backend object proof tac) named)
 		(only (backend baseline proof branches) at-terms)
 		(only (backend baseline proof bodyruns) sp all-of)
 		(prefix (only (backend baseline proof payoffs) F) backend/baseline/proof/payoffs:)
@@ -32,12 +34,22 @@
 		(define arms-is "bli_arms J Vf A B C O S Ls Ad Nb Ka Ku P L R Sr D I Hw Jc In Im Fu Sb Db b")
 		(def F bli_arms ((J Vf A B C O S Ls Ad Nb Ka Ku P L R Sr D I Hw Jc In Im Fu Sb Db class) (b set) (dummy m v k g h w z f q r n set)) wff (forall row-vars arms-text))
 		(define F (at-terms F "bli_armsAt" arms-args b-set arms-is row-vars '() arms-text))
-		(define (branches-of kx cost) (sp "bli_branches J Vf A B C O S Ls Ad Nb Ka Ku" kx "Co Cc Cb P L R Sr D I Fi E X Hw Xc Jc Sa Da Sb Db In Im Fu" cost "b"))
+		# --The octets of a comparison that is fused are written at its branch, which has 6 of them from the comparison
+		(def F bli_saved () class (number-text 6))
+		(define spared-has #"E. o (((pNat Sv /\ pNat o) /\ pAdd Sv o = Q) /\ blr_rooms C Z Co Cc Cb Is o Rg)")
+		(def F bli_spared ((C Z Co Cc Cb Is Sv Q Rg class) (dummy o set)) wff spared-has)
+		(theorem F bli_sparedOut ((C Z Co Cc Cb Is Sv Q Rg class) (bound o set)) (str "bli_spared C Z Co Cc Cb Is Sv Q Rg -> " spared-has) (named 'Lid))
+		(theorem F bli_sparedIn ((C Z Co Cc Cb Is Sv Q Rg class) (bound o set)) (str spared-has " -> bli_spared C Z Co Cc Cb Is Sv Q Rg") (named 'Lid))
+		(define takes-has #"E. j ((pNat j /\ bli_most Co Fi j) /\ Oc = pAdd j Sv)")
+		(def F bli_takes ((Co Fi Sv Oc class) (dummy j set)) wff takes-has)
+		(theorem F bli_takesOut ((Co Fi Sv Oc class) (bound j set)) (str "bli_takes Co Fi Sv Oc -> " takes-has) (named 'Lid))
+
+		(define (branches-of kx cost) (sp "bli_branches J Vf A B C O S Ls Ad Nb Ka Ku" kx "Co Cc Cb P L R Sr D I Fi E X Hw Xc Jc Sa Da Sb Db In Im Fu Sv" cost "b"))
 		(define branches-has
-			(str "E. o E. p ((((pNat o /\\ pAdd I o = In) /\\ bli_most Co " item #" o) /\ ((bli_most Cc " item #" u1 /\ bli_most Cb " item #" blc_size_branch) /\ (pNat p /\ ~ paLT Tc (pAdd p Kx)))) /\ "
+			(str "E. o E. p ((((pNat o /\\ pAdd I o = In) /\\ bli_takes Co " item #" Sv o) /\ ((bli_most Cc " item #" u1 /\ bli_most Cb " item #" blc_size_branch) /\ (pNat p /\ ~ paLT Tc (pAdd p Kx)))) /\ "
 				"(blr_rowed J A L -> " (opens-is "o" "p") #" /\ " arms-is "))"))
-		(def F bli_branches ((J Vf A B C O S Ls Ad Nb Ka Ku Kx Co Cc Cb P L R Sr D I Fi E X Hw Xc Jc Sa Da Sb Db In Im Fu Tc class) (b set) (dummy o p set)) wff branches-has)
-		(theorem F bli_branchesOut ((J Vf A B C O S Ls Ad Nb Ka Ku Kx Co Cc Cb P L R Sr D I Fi E X Hw Xc Jc Sa Da Sb Db In Im Fu Tc class) (b set) (bound o p set))
+		(def F bli_branches ((J Vf A B C O S Ls Ad Nb Ka Ku Kx Co Cc Cb P L R Sr D I Fi E X Hw Xc Jc Sa Da Sb Db In Im Fu Sv Tc class) (b set) (dummy o p set)) wff branches-has)
+		(theorem F bli_branchesOut ((J Vf A B C O S Ls Ad Nb Ka Ku Kx Co Cc Cb P L R Sr D I Fi E X Hw Xc Jc Sa Da Sb Db In Im Fu Sv Tc class) (b set) (bound o p set))
 			(str (branches-of "Kx" "Tc") " -> " branches-has) 'Lid)
 		(define (closes-text i h w z f)
 			(str #"(blr_rowed J A L /\ blr_between B C " z ") -> " (sp "blr_closes J Vf A B C O S" i h w z f "Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Ke P L R b")))
