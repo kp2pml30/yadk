@@ -1,0 +1,21 @@
+import "correct.mm0";
+import "../../../../bootstrap/yair-compiler/correct.mm0";
+import "../free.mm0";
+--| The pairs of a text `i` and an ELF `o` of the compiler as the file `X`: like `lcc_directFor`, with the histories of `X` in place of the program's
+def lcc_elfFor (X F: class) (.i .o .h .a .n: set): class = $ relationClass i o (E. h E. a E. n ((h ec. elf_regTraces X /\
+  (bytes_seq i n /\ a = io_cat F i)) /\ ((io_in h a /\ io_out h o) /\ io_exits h mz))) $;
+--| The octets `T` are a text of the compiler: it has no objects, and its blocks are those of the proofs
+def lcc_isText (T: class) (.d .r .q: set): wff = $ E. d E. r E. q (((sxt_text (sxd_bytes T) d /\ yr_program d = sx_yIs r) /\
+  yt_bottom r = sx_Some q) /\ lcc_isDirect (sxd_prog q)) $;
+--| `X` does only what the text `T` allows, whose readings are all 1 program: what `yc_correct` and `yc_compiles` say of an ELF
+def lcc_elfOf (T X: class) (.p .d: set): wff = $ E. p (A. d (sxt_text (sxd_bytes T) d -> yr_program d = sx_yIs p) /\
+  refines (elf_regTraces X) (yt_traces p)) $;
+theorem lcc_elfMade (T O: class): $ sx_isList abs_byte T /\ yc_main T = sx_ok O -> lcc_elfOf T (sxd_bytes O) $;
+theorem lm_elfCorrectOf (T X F N P: class): $ (lcc_isText T /\ lcc_elfOf T X) /\ (lct_front F N P /\ (lct_reader F /\ lct_baseline F)) ->
+  lm_correct (lcc_elfFor X F) $;
+--| The ELF `O` that the YAIR compiler gives for a text of the Lisp compiler is a correct compiler with the runtime `F`, for the strict and for the
+--| free meaning of the Lisp. Not said: that a run of it ever exits with 0
+theorem lm_elfCorrect (T O F N P: class): $ ((sx_isList abs_byte T /\ yc_main T = sx_ok O) /\ lcc_isText T) /\
+  (lct_front F N P /\ (lct_reader F /\ lct_baseline F)) -> lm_correct (lcc_elfFor (sxd_bytes O) F) $;
+theorem lf_elfCorrect (T O F N P: class): $ ((sx_isList abs_byte T /\ yc_main T = sx_ok O) /\ lcc_isText T) /\
+  (lct_front F N P /\ (lct_reader F /\ lct_baseline F)) -> lf_correct (lcc_elfFor (sxd_bytes O) F) $;
