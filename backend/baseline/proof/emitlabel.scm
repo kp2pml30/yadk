@@ -231,7 +231,7 @@
 			(let* ((name (car s)) (k (cadr s)) (known (caddr s)) (pre (λ (part) (pre-of (on 'anr) part))) (g (up 2)) (opened '(Lsyl anr anl)) (use (λ (p) `(Lsyl ,p ,g)))
 					(load (λ (eq) `(mpbid ,(congr 'congr_mem_raw_loadRel same same same eq) ,(fst opened)))))
 				(add-theorem F name `((,@classes class) (b set) (bound m ,@run-names l q o i r s m1 n1 m2 n2 w1 x1 p1 set) ,@hyps (hBl "xSet Bl")) (label-text (number-text k) #false (label-steps k))
-					`(Lmpd (Lsyl (!! blr_wordOf l) (iand ,(pre 'table) ,(pth (pre 'near) 'anl))) (!! opsElim e (exp (Lmpd (Lsyl (!! blr_entryCases x p d) ,(on 'anr 'anr)) (eord
+					`(Lmpd (Lsyl (!! blr_tableWord l) (iand ,(pre 'table) ,(pth (pre 'near) 'anl))) (!! opsElim e (exp (Lmpd (Lsyl (!! blr_entryCases x p d) ,(on 'anr 'anr)) (eord
 						(!! opsElim x (exp (Lsyl ,known ,(with-extra g `(iand ,(on 'anr 'anl) ,(load (on 'anr 'anr)))))))
 						(!! opsElim p (!! opsElim d (exp (Lsyl (!! ,(string->symbol (str "blr_labelWait" (number->string k))) m ,@(apart wait-names) ,@all-hyps hBl)
 							,(with-extra g `(iand (iand ,(on 'anr 'anl 'anl) ,(load (on 'anr 'anl 'anr)))
