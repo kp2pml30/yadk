@@ -33,11 +33,13 @@ def blr_blocks (M N A Nb: class) (.l .e .f: set): wff = $ A. l A. e (((pNat l /\
   E. f (mem_raw_loadRel N (pAdd (pAdd A blc_size_arena) (pMul u8 l)) u8 f /\ (blr_odd e <-> blr_odd f))) $;
 theorem blr_blocksFar (M N A B C O S Sx Nb: class): $ (bls_order A B C O S /\ (blm_far Sx (blm_span (pAdd A blc_size_arena) B) /\ blm_same Sx M N)) /\
   (pNat Nb /\ ~ paLT B (pAdd (pAdd A blc_size_arena) (pMul u8 Nb))) -> blr_blocks M N A Nb $;
+--| What can wait: the name `X` bound to a comparison of 2 names
+def blr_compares (X Of: class) (.y .z: set): wff = $ blt_isName X /\ E. y E. z ((blt_isName y /\ blt_isName z) /\ (Of = sx_bEq y z \/ Of = sx_bLtu y z)) $;
 --| While `Hw` waits the state is the one before it: `Sr`, `D` and `I`, with the room `Q` and `Rg` and the steps `N`. As if it were done, which `flush` takes `Kw`
 --| steps and 2 changes for, that is the state `Sn`, `Dn` and `In` with `Qn`, `Rn` and `Nn`. All that is said of the code is said of the 2nd state
 def blr_due (V Ls Kw Hw Sr D I Q Rg N Sn Dn In Qn Rn Nn: class) (.x .f .r: set): wff =
   $ Hw = mz /\ (((Sn = Sr /\ Dn = D) /\ (In = I /\ Qn = Q)) /\ (Rn = Rg /\ Nn = N)) \/
-    E. x E. f E. r ((((Hw = pr x f /\ blt_isName x) /\ r = Sr) /\ ((Sn = bl_after r x f /\ Dn = yb_set D (natv x) u1) /\ blt_text V Ls (bl_op r f) I In)) /\
+    E. x E. f E. r ((((Hw = pr x f /\ blr_compares x f) /\ r = Sr) /\ ((Sn = bl_after r x f /\ Dn = yb_set D (natv x) u1) /\ blt_text V Ls (bl_op r f) I In)) /\
       ((pAdd I Q = pAdd In Qn /\ (Rg = pAdd u2 Rn /\ N = pAdd Kw Nn)) /\ (pNat Qn /\ pNat Rn))) $;
 theorem blr_dueNone (V Ls Kw Sr D I Q Rg N: class): $ T. -> mz = mz /\ blr_due V Ls Kw mz Sr D I Q Rg N Sr D I Q Rg N $;
 --| The item at work is `Fi` with the `E` words `X`, and lies where neither a row of rank 0 nor the start or the end of an arm writes
