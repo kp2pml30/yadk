@@ -1,0 +1,8 @@
+import "armframes.mm0";
+import "armways.mm0";
+--| Just one slot left: refusal after writing the first item
+theorem lrl_choiceShort (P L R M A Q E N W X G K F: class) (b u s: set) (hM: $ xSet M $) (hA: $ xSet A $):
+  $ (((lrc_ready P L M A Q E /\ lrc_fields M A Q) /\ (pNat N /\ lrl_refuses P L R A Q N b)) /\
+      (lrl_popped M A Q u s /\ lrl_savedArms M A X G K F)) /\
+    ((yb_bits u40 W /\ yb_bits u40 (ms F)) /\ paLT (lrc_consts_at A Q) (pAdd u u80)) ->
+    blp_leads P L R (blm_word L bln_row_choice_71) M (sxd_from1 (cgr_w A (cgr_w W mz))) b (pAdd u100 N) $;
