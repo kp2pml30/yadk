@@ -35,7 +35,7 @@
 
 		# --The memory at such a block
 		(theorem F blp_oneMoreNot ((L class)) "pNat L -> ~ pAdd u1 L = mz" (proof (by lia)))
-		(theorem F blp_oneLessLia ((L C class)) #"(pNat L /\ pNat C) /\ pAdd u1 L = pAdd u1 C -> L = C" (proof (by lia)))
+		(theorem F blp_oneLessLia ((L C class)) #"(pNat L /\ pNat C) /\ pAdd u1 L = pAdd u1 C -> L = C" (proof (by lia :cert ((0 1)))))
 		(theorem F blp_oneLess ((L C class)) #"pNat L /\ pAdd u1 L = pAdd u1 C -> L = C"
 			'(Lsyl blp_oneLessLia (iand (iand anl (Lsyl pAddNatR (mtd (Lsyl blp_oneMoreNot anl) (exp (mEqTrd (Lsyl anr anl) anr))))) anr)))
 		(theorem F blp_holdsNames ((A M class) (g p j w d set) (bound c s l g1 a z i j1 w1 d1 set)) "blp_holds A M (blp_state g p j w d) -> blp_booked A M w"
@@ -49,14 +49,14 @@
 		(theorem F blp_namedAll ((E A M B class) (bound s n x set)) (str "blp_named E A M B -> E. s E. n E. x " (has "B" "s" "n" "x")) 'Lid)
 		(theorem F blp_entryLike ((E B C S X Y class)) #"C = B /\ X = Y -> (pr C (pr S X) e. E <-> pr B (pr S Y) e. E)" (proof (by congr)))
 		(theorem F blp_holdsAs ((A M S T class)) "S = T -> (blp_holds A M S <-> blp_holds A M T)" (proof (by congr)))
-		(theorem F blp_blockNames ((A N K E G O W X class) (m u r e b set) (bound s t y g h p q j k u1 w m1 z c1 s1 x1 n2 x2 r5 s5 set) (hX "xSet X"))
+		(theorem F blp_blockNames ((A N K E G O W X class) (m u r e b set) (bound s t y g h p q j k u5 w m1 z c1 s1 x1 n2 x2 r5 s5 set) (hX "xSet X"))
 			#"pNat b /\ pr m (pr u (pr (blt_with (blt_put blc_op_block mz mz (pAdd u1 b) mz mz mz) (pAdd u2 e) X) r)) e. blp_lo A N K E G O W -> blp_named E A m b"
 			# opened: 1 the state, 2 that behind the item, 3 what the step says, 4 the entry, 5 the names of the memory
 			(let* ((zero (num 0)) (block (num (offset "blc_op-block"))) (item-set `(xSetP (xSetP ,block (xSetP ,zero (xSetP ,zero (xSetP blm_addSet (xSetP ,zero (xSetP ,zero ,zero)))))) (xSetP blm_addSet hX)))
 					(says (fst `(Lsyl (blp_stepOut ,block ,zero ,zero blm_addSet ,zero ,zero ,zero blm_addSet hX) (iand (La1i ,(ne (offset "blc_op-block") (offset "blc_op-start"))) ,(on 'anr 'anr)))))
 					(books (on 'anr 'anl 'anr 'anr 'anr 'anl)) (held `(Lsyl blp_holdsNames (mpbid (Lsyl blp_holdsAs ,(from 2 'anr 'anl 'anl 'anl)) ,(from 4 'anr 'anl 'anl 'anl)))))
 				(with-dummies ,(names-of 0) (open `(Lsyl (!! blp_loItemAt y s t ,item-set) anr) (list '(s) (open (on 'anr 'anr) (list '(t)
-					(open `(Lsyl (!! blp_stepSaysAll g h p q j k u1 w m1 z r5 s5) ,says) (list '(g h p q j k u1 w m1 z)
+					(open `(Lsyl (!! blp_stepSaysAll g h p q j k u5 w m1 z r5 s5) ,says) (list '(g h p q j k u5 w m1 z)
 						`(Lmpd (Lmpd ,same ,(pth books 'anl 'anl 'anr)) (eord
 							(exp (sylc absurd (Lsyl blp_oneMoreNot ,(from 4 'anl)) anr))
 							(exp ,(open 'anr (list '(c1 s1 x1)
@@ -98,7 +98,9 @@
 		(theorem F blp_knowsWays ((E H F X B Y class) (bound s n w set)) (str "blp_knows E H F X B Y -> " (ways "s" "n" "w")) 'Lid)
 		(theorem F blp_someEntryC ((E B X Y class)) "X = Y -> (pr B X e. E <-> pr B Y e. E)" (proof (by congr)))
 		(theorem F blp_someEntry ((E B X class) (bound w set) (hX "xSet X")) "pr B X e. E -> E. w pr B w e. E" (named (put '(w) '(hX) 'blp_someEntryC 'Lid)))
-		(theorem F blp_keyFor ((M Y G K V W Ev class)) #"Y = yb_set G K V /\ V = W -> (pr M Y e. Ev <-> pr M (yb_set G K W) e. Ev)" (proof (by congr)))
+		(theorem F blp_keySame ((G K V W class)) "V = W -> yb_set G K V = yb_set G K W" (proof (by congr)))
+		(theorem F blp_keyIn ((M Y X Ev class)) "Y = X -> (pr M Y e. Ev <-> pr M X e. Ev)" (proof (by congr)))
+		(theorem F blp_keyFor ((M Y G K V W Ev class)) #"Y = yb_set G K V /\ V = W -> (pr M Y e. Ev <-> pr M (yb_set G K W) e. Ev)" '(Lsyl blp_keyIn (mEqTrd anl (Lsyl blp_keySame anr))))
 		(theorem F pub blp_loKnowsOn ((A V K E G Q W N class)) "blp_entries E N -> blr_knowsOn A E (blr_lispRanked A) (blp_lo A V K E G Q W)"
 			(let* ((listed `(ax_mp (iani ,(bkM-nat 2) (iani ,(bkM-nat 64) (iani ,(bkM-nat 64) ,(bkM-nat 0)))) blp_listedSet)) (given (λ (k . steps) (apply from (append (list k 'anr) steps)))) (args `(blr_argsSet ,V))
 					# opened: 1 the names that the entry of the block and the memory have
