@@ -1,0 +1,96 @@
+# The bodies of the blocks with their records: each step reads its record, goes on with the rest, and gives what is left behind the body
+(define-library (frontend lisp compiler frontbodies)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (core form) assert-text)
+		(only (model amd64 mem sem) bkM-nat bkM-lt bkM-suc bkM-mul)
+		(only (model yair link tac) note)
+		(only (frontend lisp source machine) flat)
+		(only (frontend lisp source fine) add-theorem)
+		(backend object proof tac)
+		(prefix (only (frontend lisp compiler frontlists) F) frontend/lisp/compiler/frontlists:))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/compiler/frontbodies"))
+		(import-unit F frontend/lisp/compiler/frontlists:F)
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define by-congr '(:steps (by congr)))
+		(define refl '(La1i mEqId))
+		(define (pair a b) `(sylc xPairEq ,a ,b))
+		(define (all-of . ps) (foldr (λ (p q) (if q (list 'iand p q) p)) #false ps))
+
+		# -- Sets from others
+		(theorem F lctPairSet ((A B class)) #"xSet A /\ xSet B -> xSet (pr A B)"
+			`(!! opsUse a anl (!! opsUse b (Lsyl anr anl) (mpbid (Lsyl skvSetEq ,(pair (at 2 1) (at 2 2))) (La1i (xSetP xSetS xSetS))))))
+		(define (pairs . xs) (let ((r (reverse xs))) (fold (λ (t x) `(Lsyl lctPairSet (iand ,x ,t))) (car r) (cdr r))))
+		(theorem F lctAtSet ((P T class)) #"pNat P /\ pNat T -> xSet (blv_at P T)" (pairs '(Lsyl lctNatSet anl) '(Lsyl lctNatSet anr)))
+		(theorem F lctBodySet ((U G K V class)) #"(xSet U /\ xSet G) /\ (xSet K /\ xSet V) -> xSet (blv_isBody U G K V)" '(Lsyl lctPairSet (iand (Lsyl lctPairSet anl) (Lsyl lctPairSet anr))))
+		(theorem F lctLetSet ((X F K class) (hX "xSet X") (hF "xSet F")) "xSet K -> xSet (yb_let X F K)" (pairs `(La1i ,(num 5)) '(La1i hX) '(La1i hF) 'Lid))
+		(theorem F lctDoSet ((F K class) (hF "xSet F")) "xSet K -> xSet (yb_do F K)" (pairs `(La1i ,(num 6)) '(La1i hF) 'Lid))
+		(theorem F lctBranchSet ((X K J class) (hX "xSet X")) #"xSet K /\ xSet J -> xSet (yb_branch X K J)" (pairs `(La1i ,(num 7)) '(La1i hX) 'anl 'anr))
+		(theorem F lctPutSet ((G X T class) (hX "xSet X") (hT "xSet T")) "xSet G -> xSet (yb_set G X T)"
+			'(!! opsUse g Lid (mpbid (Lsyl skvSetEq (Lsyl skvSetEqMap anr)) (La1i (abp_setSet xSetS (xSetP hX hT))))))
+
+		# -- The rules of a body for sets that a context has. PUTS is a list of (NAME . PROOF) in the order of the E., where a path proves it from the premise
+		(define body-rule "(blv_bodyRule O P H)")
+		(define (ind x) (str "sx_ind " body-rule " (blv_isBody " x ")"))
+		(define (puts d xs body)
+			(let loop ((d d) (xs xs))
+				(if (null? xs) body
+					(let ((p (cdar xs))) `(!! sxrPut ,(caar xs) ,(if (symbol? p) `(La1i ,p) `(Lsyl ,(apply on p) ,(up d))) ,(loop (+ d 1) (cdr xs)))))))
+		(define (closes case below1 below2 set) `(Lsyl (!! blsClose x1 z1 y1 i1 (Lsyl (bi2i blsBodyAt) ,case)) (iand (iand Lid (iand ,below1 ,below2)) ,set)))
+		(define sets-uw #"(xSet U /\ xSet W)")
+		(define (do-side u w g f r) (str "(blv_do H " g " " f " " r #" /\ blv_record O " u " " r " mz " w ")"))
+		(define (branch-side u w g x) (str "(pr " x " (yb_bv u1) e. " g #" /\ blv_record O " u " (blv_put (pAdd H (Tb1 (Tb1 u4))) mz mz " x " mz mz mz) mz " w ")"))
+		(theorem F lctBodyC ((A B C D U G K V class)) #"A = U /\ (B = G /\ (C = K /\ D = V)) -> blv_isBody A B C D = blv_isBody U G K V" by-congr)
+		(theorem F lctLetC ((A B C D E J U G X F K V class)) #"A = U /\ (B = G /\ (C = X /\ (D = F /\ (E = K /\ J = V)))) -> blv_isBody A B (yb_let C D E) J = blv_isBody U G (yb_let X F K) V"
+			by-congr)
+		(theorem F lctDoC ((A B C D E U G F K V class)) #"A = U /\ (B = G /\ (C = F /\ (D = K /\ E = V))) -> blv_isBody A B (yb_do C D) E = blv_isBody U G (yb_do F K) V" by-congr)
+		(theorem F lctBranchC ((A B C D E J U G X K M V class))
+			#"A = U /\ (B = G /\ (C = X /\ (D = K /\ (E = M /\ J = V)))) -> blv_isBody A B (yb_branch C D E) J = blv_isBody U G (yb_branch X K M) V" by-congr)
+		(theorem F lctDoSideC ((H O A B C D E U W G F R class))
+			(str #"A = U /\ (B = W /\ (C = G /\ (D = F /\ E = R))) -> (" (do-side "A" "B" "C" "D" "E") " <-> " (do-side "U" "W" "G" "F" "R") ")") by-congr)
+		(theorem F lctBranchSideC ((H O A B C D U W G X class))
+			(str #"A = U /\ (B = W /\ (C = G /\ D = X)) -> (" (branch-side "A" "B" "C" "D") " <-> " (branch-side "U" "W" "G" "X") ")") by-congr)
+		(theorem F lctLetRule ((O P H U W G X F R T K V class) (hX "xSet X") (hF "xSet F") (hR "xSet R") (hT "xSet T"))
+			(str "(blsLetSide O P H U W G X F R T /\\ " (ind "W (yb_set G X T) K V") ") /\\ (" sets-uw #" /\ (xSet G /\ (xSet K /\ xSet V))) -> " (ind "U G (yb_let X F K) V"))
+			(let ((e (λ (k) (at 14 (+ 5 k)))) (below '(Lsyl anr anl)))
+				(named (closes
+					`(orld (orld (orrd ,(puts 5 '((u anr anl anl) (g anr anr anl) (x . hX) (f . hF) (k anr anr anr anl) (v anr anr anr anr) (w anr anl anr) (r . hR) (t . hT))
+						`(iand
+							(iand (mpbird (Lsyl blsLetC ,(all-of (e 1) (e 7) (e 2) (e 3) (e 4) (e 8) (e 9))) ,(pth (up 14) 'anl 'anl))
+								(Lsyl smMem (iand (mEqTrd ,(at 14 1) (opsSym (Lsyl blsNextC ,(all-of (e 7) (e 2) (e 3) (e 9) (e 5) (e 6))))) ,(at 14 4))))
+							(mEqTrd ,(at 14 3) (opsSym (Lsyl lctLetC ,(all-of (e 1) (e 2) (e 3) (e 4) (e 5) (e 6))))))))))
+					below below `(Lsyl lctBodySet (iand (iand ,(on 'anr 'anl 'anl) ,(on 'anr 'anr 'anl)) (iand (Lsyl (lctLetSet hX hF) ,(on 'anr 'anr 'anr 'anl)) ,(on 'anr 'anr 'anr 'anr))))))))
+		(theorem F lctDoRule ((O P H U W G F R K V class) (hF "xSet F") (hR "xSet R"))
+			(str "(" (do-side "U" "W" "G" "F" "R") #" /\ " (ind "W G K V") ") /\\ (" sets-uw #" /\ (xSet G /\ (xSet K /\ xSet V))) -> " (ind "U G (yb_do F K) V"))
+			(let ((e (λ (k) (at 12 (+ 5 k)))) (below '(Lsyl anr anl)))
+				(named (closes
+					`(orld (orrd ,(puts 5 '((u anr anl anl) (g anr anr anl) (f . hF) (k anr anr anr anl) (v anr anr anr anr) (w anr anl anr) (r . hR))
+						`(iand
+							(iand (mpbird (Lsyl lctDoSideC ,(all-of (e 1) (e 6) (e 2) (e 3) (e 7))) ,(pth (up 12) 'anl 'anl))
+								(Lsyl smMem (iand (mEqTrd ,(at 12 1) (opsSym (Lsyl lctBodyC ,(all-of (e 6) (e 2) (e 4) (e 5))))) ,(at 12 4))))
+							(mEqTrd ,(at 12 3) (opsSym (Lsyl lctDoC ,(all-of (e 1) (e 2) (e 3) (e 4) (e 5)))))))))
+					below below `(Lsyl lctBodySet (iand (iand ,(on 'anr 'anl 'anl) ,(on 'anr 'anr 'anl)) (iand (Lsyl (lctDoSet hF) ,(on 'anr 'anr 'anr 'anl)) ,(on 'anr 'anr 'anr 'anr))))))))
+		(theorem F lctBranchRule ((O P H U W M G X K J V class) (hX "xSet X"))
+			(str "(" (branch-side "U" "W" "G" "X") #" /\ (" (ind "W G K M") #" /\ " (ind "M G J V") ")) /\\ ((" sets-uw #" /\ xSet M) /\ (xSet G /\ ((xSet K /\ xSet J) /\ xSet V))) -> "
+				(ind "U G (yb_branch X K J) V"))
+			(let ((e (λ (k) (at 13 (+ 5 k)))))
+				(named (closes
+					`(orrd ,(puts 5 '((u anr anl anl anl) (g anr anr anl) (x . hX) (k anr anr anr anl anl) (j anr anr anr anl anr) (v anr anr anr anr) (w anr anl anl anr) (t anr anl anr))
+						`(iand
+							(iand (mpbird (Lsyl lctBranchSideC ,(all-of (e 1) (e 7) (e 2) (e 3))) ,(pth (up 13) 'anl 'anl))
+								(iand (Lsyl smMem (iand (mEqTrd ,(at 13 1) (opsSym (Lsyl lctBodyC ,(all-of (e 7) (e 2) (e 4) (e 8))))) ,(at 13 4)))
+									(Lsyl smMem (iand (mEqTrd ,(at 13 2) (opsSym (Lsyl lctBodyC ,(all-of (e 8) (e 2) (e 5) (e 6))))) ,(at 13 5)))))
+							(mEqTrd ,(at 13 3) (opsSym (Lsyl lctBranchC ,(all-of (e 1) (e 2) (e 3) (e 4) (e 5) (e 6))))))))
+					(on 'anl 'anr 'anl) (on 'anl 'anr 'anr)
+					`(Lsyl lctBodySet (iand (iand ,(on 'anr 'anl 'anl 'anl) ,(on 'anr 'anr 'anl)) (iand (Lsyl (lctBranchSet hX) ,(on 'anr 'anr 'anr 'anl)) ,(on 'anr 'anr 'anr 'anr))))))))
+		(theorem F lctEndRule ((O P H U G K V class))
+			(str #"blv_end O P U H G K V /\ ((xSet U /\ xSet G) /\ (xSet K /\ xSet V)) -> " (ind "U G K V"))
+			(named `(Lsyl (!! blsLeaf y1 i1 (Lsyl (bi2i blsBodyAt) (orld (orld (orld
+				,(puts 1 '((u anr anl anl) (g anr anl anr) (k anr anr anl) (v anr anr anr))
+					`(iand (mpbird (Lsyl blsEndC ,(all-of (at 5 2) (at 5 3) (at 5 4) (at 5 5))) (Lsyl anl ,(up 5)))
+						(mEqTrd ,(at 5 1) (opsSym (Lsyl lctBodyC ,(all-of (at 5 2) (at 5 3) (at 5 4) (at 5 5))))))))))))
+				(iand Lid (Lsyl lctBodySet anr)))))
+	))

@@ -1,0 +1,178 @@
+# The lists of the records: the names of a jump and the types of parameters, each from its last member on
+(define-library (frontend lisp compiler frontlists)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (model amd64 mem sem) bkM-nat bkM-lt bkM-suc)
+		(only (model yair link tac) uses split split-ex note)
+		(only (frontend lisp source fine) add-theorem)
+		(backend object proof tac)
+		(prefix (only (backend object proof leword) F) backend/object/proof/leword:)
+		(prefix (only (frontend lisp compiler frontops) F) frontend/lisp/compiler/frontops:))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/compiler/frontlists"))
+		(import-unit F frontend/lisp/compiler/frontops:F)
+		(import-unit F backend/object/proof/leword:F)
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define by-congr '(:steps (by congr)))
+
+		# -- Numbers below others
+		(theorem F lctUnder ((E class) (x set)) #"pNat E /\ paLT x E -> pNat x" '(Lsyl lzUnderNat (iand anl (Lsyl lzUnderNext anr))))
+		(theorem F lctCutIs ((J K E class)) #"((pNat J /\ pNat E) /\ K = ms J) /\ paLT K (ms E) -> paLT J E" (proof (by lia :cert ((0 -1) (1 1)))))
+		(theorem F lctCut ((E class) (k set) (bound j u set)) #"pNat E /\ paLT k (ms E) -> k = mz \/ E. j (k = ms j /\ paLT j E)"
+			(let ((j-is (on 'anr 'anl)))
+				`(casesd (exp (orld anr)) (exp (orrd (Lmpd (Lsyl (!! obl_pred j u) (iand (Lsyl powFin (Lsyl lzUnderNat anl)) anr))
+					(!! eximd j (exp (iand (Lsyl anr ,j-is)
+						(Lsyl lctCutIs (iand (iand (iand (Lsyl indNatCv (Lsyl anl ,j-is)) ,(on 'anl 'anl 'anl)) (Lsyl anr ,j-is)) ,(on 'anl 'anl 'anr))))))))))))
+		(theorem F lctFirstIs ((E I K class)) #"((pNat E /\ I = mz) /\ K = I) -> paLT K (ms E) /\ I = pAdd mz K" (proof (by lia :cert (((1 1) (0 1)) ((1 -1))))))
+		(theorem F lctLaterIs ((E I J K M class)) #"((pNat E /\ pNat M) /\ ((paLT M E /\ J = pAdd mz M) /\ I = ms J)) /\ K = I -> paLT K (ms E) /\ I = pAdd mz K"
+			(proof (by lia :cert (((2 1) (1 1) (0 1) (3 1)) ((2 -1))))))
+		(theorem F lctZeroIs ((K class)) #"K = mz -> pAdd mz K = mz" (proof (by lia :cert ((0 1)))))
+		(theorem F lctPlusIs ((J K class)) #"pNat J /\ K = ms J -> pAdd mz K = ms (pAdd mz J)" (proof (by lia :cert ((0 1)))))
+		(theorem F lctShiftIs ((J K I M class)) #"((pNat J /\ pNat K) /\ (M = pAdd J K /\ I = ms M)) -> I = pAdd (ms J) K" (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F lctShiftTo ((J K class)) #"pNat J /\ pNat K -> pAdd (ms J) K = ms (pAdd J K)" (proof (by lia)))
+		(theorem F lctNatAdd ((J K class)) #"pNat J /\ pNat K -> pNat (pAdd J K)" '(sylc pAddNat anl anr))
+
+		# -- Rows
+		(theorem F lctAtC ((A M N class) (w set)) "M = N -> (pr M w e. A <-> pr N w e. A)" by-congr)
+		(theorem F lctAsRow ((A M N V class) (bound t w set)) #"skv_is A N V /\ M = N -> E. t A. w (pr M w e. A <-> w = t)"
+			'(!! sxrPut t (Lsyl skv_set anl) (!! iald w (bitrd (Lsyl lctAtC (Lsyl anr anl)) (bitrd (Lsyl skvAt (Lsyl anl anl)) (Lsyl Teqeq2 (opsSym anr)))))))
+		(theorem F lctOfRow ((A N class) (bound t w set)) #"xSet N -> E. t A. w (pr N w e. A <-> w = t) -> E. t skv_is A N t"
+			(named '(!! eximd t (exp (iand (iand anl (La1i xSetS)) anr)))))
+		(theorem F lctRowIn ((A J E class) (bound i w k set)) #"blv_row A J E /\ pr i w e. A -> E. k (paLT k E /\ i = pAdd J k)"
+			(named '(Lmpd anr (Lsyl (Lsyl (!! eal w) (!! eal i)) (Lsyl anl anl)))))
+		(theorem F lctRowHas ((A J E class) (bound k t w set)) #"(blv_row A J E /\ (pNat J /\ pNat E)) /\ paLT k E -> E. t skv_is A (pAdd J k) t"
+			(named '(Lmpd (Lmpd anr (Lsyl (!! eal k) (Lsyl anr (Lsyl anl anl))))
+				(Lsyl (!! lctOfRow t w) (Lsyl lctNatSet (sylc pAddNat (Lsyl anl (Lsyl anr anl)) (Lsyl lctUnder (iand (Lsyl anr (Lsyl anr anl)) anr))))))))
+		(theorem F lctRowNil ((J class)) "blv_row mz J mz"
+			(named '(ax_mp tru (iand (!! iald i (!! iald w (La1i (Lsyl xNone (iand (La1i mEqId) Lid))))) (!! iald k (La1i blsNone))))))
+		(theorem F lctRowCons ((L E X class) (hX "xSet X")) #"pNat E /\ blv_row L mz E -> blv_row (sxd_cons X L) mz (ms E)"
+			(named `(iand
+				(!! iald i (!! iald w (exp ,(split-ex '(Lsyl (bi1i (!! sxd_consAt j)) anr)
+					`(!! xPut k xSetS (Lsyl lctFirstIs (iand (iand ,(on 'anl 'anl 'anl 'anl) ,(on 'anl 'anr 'anl)) anr)))
+					'(j)
+					(uses '(m) `(Lsyl (!! lctRowIn j w m) (iand ,(on 'anl 'anl 'anr) ,(on 'anr 'anr)))
+						`(!! xPut k xSetS (Lsyl lctLaterIs (iand (iand
+							(iand ,(on 'anl 'anl 'anl 'anl 'anl) (Lsyl lctUnder (iand ,(on 'anl 'anl 'anl 'anl 'anl) ,(on 'anl 'anr 'anl))))
+							(iand ,(on 'anl 'anr) ,(on 'anl 'anl 'anr 'anl))) anr))))))))
+				(!! iald k (exp ,(split-ex '(Lsyl (!! lctCut j u) (iand (Lsyl anl anl) anr))
+					'(Lsyl (!! lctAsRow t w) (iand (La1i (skv_cons0 hX)) (Lsyl lctZeroIs anr)))
+					'(j)
+					(uses '(s) `(Lsyl (!! lctRowHas j s w) (iand (iand ,(on 'anl 'anl 'anr) (iand (La1i pZeroNat) ,(on 'anl 'anl 'anl))) ,(on 'anr 'anr)))
+						`(Lsyl (!! lctAsRow t w) (iand (Lsyl skv_consS anr)
+							(Lsyl lctPlusIs (iand (Lsyl lctUnder (iand ,(on 'anl 'anl 'anl 'anl) ,(on 'anl 'anr 'anr))) ,(on 'anl 'anr 'anl))))))))))))
+		(theorem F lctRowFrom ((L J E class)) #"(pNat J /\ pNat E) /\ blv_row L J E -> blv_row (sxd_from1 L) (ms J) E"
+			(named `(iand
+				(!! iald i (!! iald w (exp ,(uses '(j) '(Lsyl (bi1i (!! sxd_from1At j)) anr)
+					`(Lmpd (Lsyl (!! lctRowIn j w k) (iand ,(on 'anl 'anl 'anr) ,(on 'anr 'anr)))
+						(!! eximd k (exp (iand (Lsyl anl anr)
+							(Lsyl lctShiftIs (iand (iand ,(on 'anl 'anl 'anl 'anl 'anl) (Lsyl lctUnder (iand ,(on 'anl 'anl 'anl 'anl 'anr) ,(on 'anr 'anl))))
+								(iand ,(on 'anr 'anr) ,(on 'anl 'anr 'anl))))))))))))
+				(!! iald k (exp ,(uses '(s) `(Lsyl (!! lctRowHas k s w) (iand (iand (Lsyl anr anl) (Lsyl anl anl)) anr))
+					`(Lsyl (!! lctAsRow t w) (iand (Lsyl skv_from1 anr)
+						(Lsyl lctShiftTo (iand ,(on 'anl 'anl 'anl 'anl) (Lsyl lctUnder (iand ,(on 'anl 'anl 'anl 'anr) ,(on 'anl 'anr)))))))))))))
+
+		# -- The `E` words from `J` on are the names `L`, `lct_names`, or say the types `L`, `lct_kinds`; `lct_args` and `lct_params` read them, from the rest `R`
+		# up to the rest `Q` at the word `M`
+		(define (word-row j t) (str "blv_word O P " j " " t))
+		(def F local lct_kind ((O P J T class) (dummy x set)) wff #"E. x (blv_word O P J x /\ blv_kind blv_up T x)")
+		(define (kind-row j t) (str "lct_kind O P " j " " t))
+		(define (rows row) (str #"pNat E /\ (blv_row L mz E /\ A. k A. t (paLT k E /\ pr k t e. L -> " (row "(pAdd J k)" "t") "))"))
+		(def F local lct_names ((O P J L E class) (dummy k t set)) wff (rows word-row))
+		(def F local lct_kinds ((O P J L E class) (dummy k t set)) wff (rows kind-row))
+		(define (reads has) (str "lct_at O P J R -> " has #" O P J L E /\ lct_at O P M Q"))
+		(def F local lct_args ((O P J L R E M Q class)) wff (reads "lct_names"))
+		(def F local lct_params ((O P J L R E M Q class)) wff (reads "lct_kinds"))
+		(theorem F lctJoinIs ((J K I class)) #"(pNat J /\ pNat I) /\ K = ms I -> pAdd (ms J) I = pAdd J K" (proof (by lia :cert ((0 -1)))))
+		(theorem F lctJoinZero ((J K class)) #"pNat J /\ K = mz -> J = pAdd J K" (proof (by lia :cert ((0 -1)))))
+		(define (add-rows u has row name more)
+			(define (sym s) (string->symbol (str name s)))
+			(lets
+				((u (add-theorem u (sym "C") '((O P J K S T class)) (str #"J = K /\ S = T -> (" (row "J" "S") " <-> " (row "K" "T") ")") by-congr))
+					(u (add-theorem u (sym "Each") '((O P J L E class) (bound k t set))
+						(str has #" O P J L E /\ (paLT k E /\ pr k t e. L) -> " (row "(pAdd J k)" "t")) (named '(Lmpd anr (Lsyl (Lsyl (!! eal t) (!! eal k)) (Lsyl anr (Lsyl anr anl)))))))
+					(u (add-theorem u (sym "Nil") '((O P J class)) (str has " O P J mz mz")
+						(named '(iani pZeroNat (iani lctRowNil (ax_mp tru (!! iald k (!! iald t (La1i (Lsyl blsNone anl))))))))))
+					(u (add-theorem u (sym "Cons") '((O P J L E X class) (hX "xSet X"))
+						(str "(pNat J /\\ " (row "J" "X") #") /\ " has " O P (ms J) L E -> " has " O P J (sxd_cons X L) (ms E)")
+						(named `(iand (Lsyl lctNatSuc (Lsyl anl anr)) (iand (Lsyl (lctRowCons hX) (iand (Lsyl anl anr) (Lsyl anl (Lsyl anr anr))))
+							(!! iald k (!! iald t (exp ,(split-ex '(Lsyl (!! lctCut j u) (iand (Lsyl anl (Lsyl anr anl)) (Lsyl anl anr)))
+								`(mpbid (Lsyl ,(sym "C") (iand (Lsyl lctJoinZero (iand ,(on 'anl 'anl 'anl 'anl) anr)) (opsSym (mpbid (Lsyl skvConsZero anr) ,(on 'anl 'anr 'anr)))))
+									,(on 'anl 'anl 'anl 'anr))
+								'(j)
+								`(mpbid (Lsyl ,(sym "C") (iand (Lsyl lctJoinIs (iand (iand ,(on 'anl 'anl 'anl 'anl) (Lsyl lctUnder (iand ,(on 'anl 'anl 'anr 'anl) ,(on 'anr 'anr)))) ,(on 'anr 'anl))) (La1i mEqId)))
+									(Lsyl (!! ,(sym "Each") j t) (iand ,(on 'anl 'anl 'anr)
+										(iand ,(on 'anr 'anr) (mpbid (Lsyl skvConsUp ,(on 'anr 'anl)) ,(on 'anl 'anr 'anr)))))))))))))))
+					(u (add-theorem u (sym "Done") '((O P J Q class)) (str more " O P J mz Q mz J Q") `(iand (La1i ,(sym "Nil")) Lid))))
+				u))
+		(define F (add-rows F "lct_names" word-row "lctNames" "lct_args"))
+		(define F (add-rows F "lct_kinds" kind-row "lctKinds" "lct_params"))
+		(define more-hyps '((bX "yb_bits u40 X") (hj "ms J = K") (he "ms E = N")))
+		(theorem F lctKindC ((T X Y class)) "X = Y -> (blv_kind blv_up T X <-> blv_kind blv_up T Y)" by-congr)
+		(theorem F lctNumC ((O P J K L E N class)) #"J = K /\ E = N -> (lct_names O P J L E <-> lct_names O P K L N)" by-congr)
+		(theorem F lctKindNumC ((O P J K L E N class)) #"J = K /\ E = N -> (lct_kinds O P J L E <-> lct_kinds O P K L N)" by-congr)
+		(define next '(Lsyl (!! lctNext i b m j k hj) Lid))
+		(define nat-j '(Lsyl anr lctNats))
+		(theorem F lctArg ((O NO P J K X L R E N M Q class) (bound i b m j k set) (hO "bytes_seq O NO") (bX "yb_bits u40 X") (hj "ms J = K") (he "ms E = N")
+				(h "lct_args O P K L R E M Q"))
+			"lct_args O P J (sxd_cons X L) (lct_word X R) N M Q"
+			`(iand (mpbid (La1i (ax_mp (iani mEqId he) lctNumC)) (Lsyl (lctNamesCons (lctSetOf bX))
+					(iand (iand ,nat-j (Lsyl (lctRead hO) (iand Lid (La1i bX)))) (mpbird (La1i (ax_mp (iani hj mEqId) lctNumC)) (Lsyl anl (Lsyl h ,next))))))
+				(Lsyl anr (Lsyl h ,next))))
+		(theorem F lctParam ((O NO P J K X T L R E N M Q class) (bound i b m j k set) (hO "bytes_seq O NO") (hT "xSet T") (hk "blv_kind blv_up T X") (bX "yb_bits u40 X")
+				(hj "ms J = K") (he "ms E = N") (h "lct_params O P K L R E M Q"))
+			"lct_params O P J (sxd_cons T L) (lct_word X R) N M Q"
+			(named `(iand (mpbid (La1i (ax_mp (iani mEqId he) lctKindNumC)) (Lsyl (lctKindsCons hT)
+					(iand (iand ,nat-j (!! xPut x (lctSetOf bX) (iand
+							(mpbird (Lsyl blsWordC (iand (La1i mEqId) anr)) (Lsyl (lctRead hO) (iand anl (La1i bX)))) (mpbird (Lsyl lctKindC anr) (La1i hk)))))
+						(mpbird (La1i (ax_mp (iani hj mEqId) lctKindNumC)) (Lsyl anl (Lsyl h ,next))))))
+				(Lsyl anr (Lsyl h ,next)))))
+
+		# -- What a jump needs: a name of `L` has the type that `S` has at its place
+		(def F local lct_fits ((G L S class) (dummy p x t set)) wff #"A. p A. x A. t (pr p x e. L /\ pr p t e. S -> pr x t e. G)")
+		(define (each p) `(!! iald p (!! iald x (!! iald t (exp ,p)))))
+		(define (fit-at in x t) `(Lsyl (!! lctFit j x t) (iand ,in (iand ,x ,t))))
+		(theorem F lctFit ((G L S class) (bound p x t set)) #"lct_fits G L S /\ (pr p x e. L /\ pr p t e. S) -> pr x t e. G"
+			'(Lmpd anr (Lsyl (Lsyl (!! eal t) (Lsyl (!! eal x) (!! eal p))) anl)))
+		(theorem F lctFitsNil ((G S class)) "lct_fits G mz S" (named `(ax_mp tru ,(each '(Lsyl xNone (iand (La1i mEqId) (Lsyl anl anr)))))))
+		(theorem F lctFitsCons ((G L S X T class) (g "pr X T e. G") (h "lct_fits G L S")) "lct_fits G (sxd_cons X L) (sxd_cons T S)"
+			(named `(ax_mp h ,(each (split-ex '(Lsyl (bi1i (!! sxd_consAt j)) (Lsyl anl anr))
+				`(sylc xElL (sylc xPairEq (opsSym (Lsyl anr anr)) (opsSym (mpbid (Lsyl skvConsZero (Lsyl anl anr)) ,(on 'anl 'anr 'anr)))) (La1i g))
+				'(j) (fit-at (on 'anl 'anl) (on 'anr 'anr) `(mpbid (Lsyl skvConsUp ,(on 'anr 'anl)) ,(on 'anl 'anr 'anr))))))))
+		# the 1st one of `T` is for something that is no name
+		(define (add-shifted u name t up)
+			(add-theorem u name '((G L S T class) (h "lct_fits G L S")) (str "lct_fits G (sxd_from1 L) (" t " S)")
+				(named `(ax_mp h ,(each (uses '(j) '(Lsyl (bi1i (!! sxd_from1At j)) (Lsyl anl anr))
+					(fit-at (on 'anl 'anl) (on 'anr 'anr) `(mpbid (Lsyl ,up ,(on 'anr 'anl)) ,(on 'anl 'anr 'anr)))))))))
+		(define F (add-shifted F 'lctFitsFrom "sxd_from1" 'skvFromUp))
+		(define F (add-shifted F 'lctFitsPast "sxd_cons T" 'skvConsUp))
+
+		# -- The names of a record from the word `F` of its list on, for the parameters from the 1st or the 2nd on
+		(theorem F lctWordTo ((O P Q J K X class)) "P = Q /\\ J = K -> (blv_word O P J X <-> blv_word O Q K X)" by-congr)
+		(theorem F lctItem ((O P T J K X class)) #"((pNat P /\ pNat T) /\ blv_word O P K X) /\ pAdd u8 J = K -> blv_item O (blv_at P T) J X"
+			(named `(!! sxrPut p (Lsyl lctNatSet ,(on 'anl 'anl 'anl)) (!! sxrPut t (Lsyl lctNatSet ,(on 'anl 'anl 'anl 'anr))
+				(iand (sylc xPairEq (opsSym ,(at 2 1)) (opsSym ,(at 2 2)))
+					(mpbird (Lsyl lctWordTo (iand ,(at 2 1) ,(on 'anl 'anl 'anr))) ,(on 'anl 'anl 'anl 'anr)))))))
+		(theorem F lctRowToC ((L J K E class)) "J = K -> (blv_row L J E <-> blv_row L K E)" by-congr)
+		(theorem F lctPlaceIs ((F J K class)) #"(pNat F /\ pNat K) /\ pAdd u8 F = J -> pAdd u8 (pAdd F K) = pAdd J K" (proof (by lia :cert ((0 1)))))
+		(theorem F lctSkip0 ((K class)) "pNat K -> pAdd mz K = K" (proof (by lia)))
+		(theorem F lctSkip1 ((K class)) "pNat K -> ms (pAdd mz K) = pAdd u1 K" (proof (by lia)))
+		(theorem F lctSkip2 ((K class)) "pNat K -> ms (ms (pAdd mz K)) = pAdd u2 K" (proof (by lia)))
+		(define (add-named u name list j skip is once)
+			(let ((nat (λ (z k) `(Lsyl lctUnder (iand ,(pth z 'anr 'anl) ,k)))) (names (on 'anl 'anr)) (row (λ (z) (pth z 'anr 'anr 'anl))))
+				(add-theorem u name '((O P T L E J F class) (hF "pNat F") (hj "pAdd u8 F = J"))
+					(str #"(pNat P /\ pNat T) /\ lct_names O P J L E -> blv_names O (blv_at P T) F " list " " j " E")
+					(named `(iand ,(once (row 'Lid) (pth 'Lid 'anr 'anl))
+						(!! iald k (exp ,(uses '(s) `(Lsyl (!! lctRowHas k s w) (iand (iand ,(row 'anl) (iand (La1i pZeroNat) ,(pth 'anl 'anr 'anl))) anr))
+							(let* ((z (up 3)) (k-nat (nat z (on 'anl 'anl 'anr))))
+								`(!! xPut x xSetS (iand
+									(Lsyl lctItem (iand (iand (Lsyl anl ,z) (Lsyl (!! lctNamesEach k x) (iand (Lsyl anr ,z) (iand ,(on 'anl 'anl 'anr)
+											(sylc xElL (sylc xPairEq (Lsyl lctSkip0 ,k-nat) (opsSym anr)) (Lsyl skv_val (Lsyl anr anl)))))))
+										(Lsyl lctPlaceIs (iand (iand (La1i hF) ,k-nat) (La1i hj)))))
+									(sylc xElL (sylc xPairEq (Lsyl ,skip ,k-nat) (opsSym anr)) (Lsyl skv_val ,(is (on 'anl 'anr)))))))))))))))
+		(define (row-from j to row e) `(mpbid (La1i (ax_mp ,(bkM-suc j) lctRowToC)) (Lsyl lctRowFrom (iand (iand (La1i ,(bkM-nat j)) ,e) ,row))))
+		(define F (add-named F 'lctNames1 "(sxd_from1 L)" "u1" 'lctSkip1 (λ (p) `(Lsyl skv_from1 ,p)) (λ (row e) (row-from 0 1 row e))))
+		(define F (add-named F 'lctNames2 "(sxd_from1 (sxd_from1 L))" "u2" 'lctSkip2 (λ (p) `(Lsyl skv_from1 (Lsyl skv_from1 ,p)))
+			(λ (row e) (row-from 1 2 (row-from 0 1 row e) e))))
+	))
