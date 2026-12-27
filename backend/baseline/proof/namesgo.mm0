@@ -2,3 +2,5 @@ import "blockslo.mm0";
 import "entering.mm0";
 --| Behind the start of a block all is known of the names of rank 2 that was known in front of it
 theorem blp_lispNamesGo (A B C O S Nb E: class): $ bls_order A B C O S -> blr_namesGo A B C S Nb (blr_lispRanked A) (blr_later A) (blp_en E) $;
+--| And so where it starts in between the arms of a branch
+theorem blp_lispNamesGrow (A B C O S Nb E: class): $ bls_order A B C O S -> blr_namesGo A B C S Nb (blr_lispRanked A) (blr_lispGrows A) (blp_en E) $;
