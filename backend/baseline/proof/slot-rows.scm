@@ -55,7 +55,7 @@
 		(define splits-text
 			(str #"((((" (word-at "M" "block_count" "Bc") #" /\ (pNat Bc /\ paLT Bc " (number-text blocks) #")) /\ (" (word-at "M" "shift" "Sh") #" /\ (pNat Lv /\ pAdd Lv Sh = Bc))) /\ "
 				"(" (word-at "M" "blocks_end" "Be") #" /\ paLT Bc Be)) /\ (" (word-at "M" "slot" "Sn") #" /\ (" (word-at "M" "slots" "Sl") #" /\ paLT Sn Sl))) /\ "
-				#"A. m ((blm_same (blr_slotting A) M m /\ (" (word-at "m" "block_count" "(pAdd u1 Bc)") #" /\ (" (word-at "m" "slot" "(pAdd u1 Sn)")
+				#"A. m ((blm_same (blr_slotting A) M m /\ (" (word-at "m" "block_count" "(pAdd u1 Bc)") #" /\ " (word-at "m" "slot" "(pAdd u1 Sn)")
 				")) -> pr m (pr Un Js) e. Lo)"))
 		(def F pub blr_splitsSlot ((Lo M A Un Js Bc Sh Be Lv Sn Sl class) (dummy m set)) wff splits-text)
 		(theorem F blr_splitsSlotAll ((Lo M A Un Js Bc Sh Be Lv Sn Sl class) (bound m set)) (str "blr_splitsSlot Lo M A Un Js Bc Sh Be Lv Sn Sl -> " splits-text) (named 'Lid))
