@@ -1,0 +1,12 @@
+import "logs.mm0";
+import "../../../../backend/baseline/proof/steps.mm0";
+--| The compiler's arena is at `A`, and its field `out` leads to the `N` octets at `U`
+def lct_out (M A U N: class): wff = $ ((pNat A /\ paLT (pAdd A u10000) word_mod64) /\ mem_raw_loadRel M (pAdd A blf_out) u8 U) /\
+  (((pNat U /\ pNat N) /\ paLT (pAdd U N) word_mod64) /\ mem_raw_readable M U N) $;
+--| `K` has all histories that have read `F` and written these octets
+def lct_writes (P L K F M U N: class): wff = $ (yb_layout P L /\ blb_has P) /\ (lct_quiet K /\ lct_ends K F (bytes_slice M U N)) $;
+theorem lct_errHigh (R: class) {e: set}: $ linux_amd64_error R -> ~ paLT R u8000000000000000 $;
+--| Whatever Linux takes of each write, `drain` keeps the claim: it exits with 0 only when all octets are written
+theorem lct_drained (P L K F M A U N: class) (b: set) (hM: $ xSet M $) (hA: $ xSet A $) (hU: $ xSet U $) (hN: $ xSet N $):
+  $ (lct_writes P L K F M U N /\ lct_out M A U N) /\ lct_open b F mz ->
+    cgr_ok P L (lct_on (yb_step P L) K) bln_drain M (sxd_from1 (cgr_w mz (cgr_w A (cgr_w N mz)))) b $;

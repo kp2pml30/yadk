@@ -1,0 +1,130 @@
+# The loop that writes the ELF to stdout: only when all of it is written there is an exit with 0
+(define-library (frontend lisp compiler top drain)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (model amd64 mem sem) bkM-nat bkM-lt)
+		(frontend sx baseline proof tac)
+		(only (backend object proof simtac) V mps congr)
+		(only (backend baseline proof walk) bits-of)
+		(only (frontend lisp compiler top blocktac) walk-calls)
+		(prefix (only (frontend lisp compiler top logs) F) frontend/lisp/compiler/top/logs:)
+		(prefix (only (backend baseline proof steps) F) backend/baseline/proof/steps:))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/compiler/top/drain"))
+		(import-unit F frontend/lisp/compiler/top/logs:F)
+		(import-unit F backend/baseline/proof/steps:F)
+		(define str string-append)
+
+		(def F lct_out ((M A U N class)) wff
+			#"((pNat A /\ paLT (pAdd A u10000) word_mod64) /\ mem_raw_loadRel M (pAdd A blf_out) u8 U) /\ (((pNat U /\ pNat N) /\ paLT (pAdd U N) word_mod64) /\ mem_raw_readable M U N)")
+		(def F lct_writes ((P L K F M U N class)) wff #"(yb_layout P L /\ blb_has P) /\ (lct_quiet K /\ lct_ends K F (bytes_slice M U N))")
+		(define (drain i b) (str "cgr_ok P L (lct_on (yb_step P L) K) bln_drain M (sxd_from1 (cgr_w " i " (cgr_w A (cgr_w N mz)))) " b))
+
+		# --Sums
+		(theorem F lct_outAt ((A class)) #"pNat A /\ paLT (pAdd A u10000) word_mod64 -> paLT (pAdd A blf_out) word_mod64" (proof (by lia :cert ((0 1)))))
+		(theorem F lct_outRest ((U N C class) (i set)) #"((pNat U /\ pNat N) /\ paLT (pAdd U N) word_mod64) /\ (((pNat i /\ pNat C) /\ pAdd i C = N) /\ paLT i N) -> ((pNat (pAdd U i) /\ paLT (pAdd U i) word_mod64) /\ (paLT N word_mod64 /\ paLT C word_mod64)) /\ (pAdd C i = N /\ ~ paLT N (pAdd i C))"
+			(proof (by lia :cert (((#false ((1 1) (0 1))) (((1 1)) ((0 1) (1 1)))) (((0 1)) ((0 1)))))))
+		(theorem F lct_outNext ((U N C R class) (i j n set)) #"((pNat U /\ pNat N) /\ paLT (pAdd U N) word_mod64) /\ ((((pNat i /\ pNat C) /\ pAdd i C = N) /\ (pNat R /\ ~ paLT C R)) /\ ((pNat n /\ pAdd R n = C) /\ j = pAdd i R)) -> (pNat j /\ paLT j word_mod64) /\ pAdd j n = N"
+			(proof (by lia :cert ((#false ((2 1) (1 1) (0 1) (3 1))) ((0 1) (1 1) (2 1))))))
+		(theorem F lct_outEnds ((N C class) (i set)) #"((pNat i /\ pNat C) /\ pAdd i C = N) /\ ~ paLT i N -> pNat N /\ ~ paLT N i" (proof (by lia :cert (#false ((0 1))))))
+		(theorem F lct_outAll ((N C class) (i set)) #"((pNat i /\ pNat C) /\ pAdd i C = N) /\ ~ paLT i N -> i = N"
+			(split `(sylc word_compare ,(pth 'anl 'anl 'anl) (Lsyl anl lct_outEnds))
+				(split `(bytes_leCases (Lsyl (Lsyl anl lct_outEnds) anl) anr) '(opsSym anr) `(sylc absurd (Lsyl (Lsyl anr lct_outEnds) ,(up 2)) anr))
+				`(sylc absurd ,(snd 'anl) anr)))
+		(theorem F lct_outPart ((I C R class)) #"(pNat I /\ pNat C) /\ (pNat R /\ ~ paLT C R) -> ~ paLT (pAdd I C) (pAdd I R)" (proof (by lia :cert ((0 1)))))
+		(theorem F lct_errHigh1 ((R class) (e set)) #"pNat R /\ ((word_below u1000 e /\ paLT mz e) /\ pAdd R e = word_mod64) -> ~ paLT R u8000000000000000" (proof (by lia :cert ((0 -1) (1 1)))))
+		(theorem F pub lct_errHigh ((R class) (bound e set)) #"linux_amd64_error R -> ~ paLT R u8000000000000000"
+			(uses '(e) '(Lsyl anr (!! sklErrE e)) '(Lsyl lct_errHigh1 (iand (Lsyl sklErrNat anl) anr))))
+
+		# --The octets written are the first `J` ones
+		(theorem F lct_lenC ((A B N K class)) "N = K -> bytes_cat A N B = bytes_cat A K B" (proof (by congr)))
+		(theorem F lct_sliceNext ((M U I C R J class))
+			#"((pNat U /\ (pNat I /\ pNat C)) /\ mem_raw_readable M U (pAdd I C)) /\ ((pNat R /\ ~ paLT C R) /\ J = pAdd I R) -> io_cat (bytes_slice M U I) (seq_take (bytes_slice M (pAdd U I) C) R) = bytes_slice M U J"
+			(let* ((nats (pth 'anl 'anl 'anr)) (nu (pth 'anl 'anl 'anl)) (nr (pth 'anr 'anl 'anl))
+					(cut `(Lsyl sklCut (iand (iand ,nu (iand (iand ,(fst nats) ,nr) (iand (sylc pAddNat ,(fst nats) ,(snd nats)) (Lsyl lct_outPart (iand ,nats ,(pth 'anr 'anl)))))) ,(snd 'anl)))))
+				(named `(mEqTrd (Lsyl skmCatC (iand ,same (Lsyl (!! skmSliceHead q1 q2 q3 q4 q5 q6) (iand (sylc pAddNat ,nu ,(fst nats)) (iand (iand ,nr ,(snd nats)) ,(pth 'anr 'anl 'anr))))))
+					(mEqTrd (Lsyl lct_lenC (Lsyl x_seqLength ,(pth cut 'anl 'anl 'anr))) (mEqTrd (opsSym ,(snd cut)) (Lsyl skmSliceLenC (opsSym ,(snd 'anr)))))))))
+
+		# --1 turn with C octets left
+		(theorem F lct_openOutC ((A O S class) (h set)) "O = S -> (lct_open h A O <-> lct_open h A S)" (proof (by congr)))
+		(define left #"(((pNat i /\ pNat c) /\ pAdd i c = N) /\ lct_open b F (bytes_slice M U i))")
+		(theorem F lct_readC ((M A N K class)) "N = K -> (mem_raw_readable M A N <-> mem_raw_readable M A K)" (proof (by congr)))
+		# the same with fewer than T octets left
+		(def F local lct_fewer ((P L K F M A U N T class) (dummy c i b set)) wff (str "A. c A. i A. b (paLT c T /\\ " left " -> " (drain "i" "b") ")"))
+		(theorem F lct_fewerIs ((P L K F M A U N T class) (bound c i b set)) (str "lct_fewer P L K F M A U N T <-> (A. c A. i A. b (paLT c T /\\ " left " -> " (drain "i" "b") "))") 'Lbiid)
+		(theorem F lct_fewerAt ((P L K F M A U N T class) (bound c i b set)) (str "lct_fewer P L K F M A U N T -> paLT c T /\\ " left " -> " (drain "i" "b"))
+			(all-of '(c i b) 'Lid))
+		(theorem F lct_fewerC ((P L K F M A U N T X class)) "T = X -> (lct_fewer P L K F M A U N T <-> lct_fewer P L K F M A U N X)" (proof (by congr)))
+		(theorem F lct_drainTurn ((P L K F M A U N class) (i c b set) (bound r e d h1 n j q1 q2 q3 q4 q5 q6 set) (hM "xSet M") (hA "xSet A") (hU "xSet U") (hN "xSet N"))
+			(str #"((lct_writes P L K F M U N /\ lct_out M A U N) /\ " left #") /\ lct_fewer P L K F M A U N c -> " (drain "i" "b"))
+			(let* ((given (λ (d . path) (apply pth (cons (up d) (append '(anl anl) path))))) (layout (λ (d) (given d 'anl 'anl 'anl)))
+					(quiet (λ (d) (given d 'anl 'anr 'anl))) (out (λ (d . path) (apply pth (cons (given d 'anr) path)))) (state (λ (d . path) (apply pth (cons (up d) (append '(anl anr) path)))))
+					(keeps (λ (d open) `(Lsyl lct_openKeeps (iand ,(quiet d) ,open))))
+					(rest (λ (d) `(Lsyl lct_outRest (iand ,(out d 'anr 'anl) (iand ,(state d 'anl) ,(at d 1))))))
+					(bits (λ (p) `(Lsyl obl_ltBits ,p))) (word (λ (n lt) (bits `(iand ,n ,lt))))
+					(size (λ (d) (word (state d 'anl 'anl 'anr) (pth (rest d) 'anl 'anr 'anr))))
+					(cut (λ (d) `(Lsyl (!! sklCut) (iand (iand ,(out d 'anr 'anl 'anl 'anl) (iand ,(state d 'anl 'anl) (iand ,(out d 'anr 'anl 'anl 'anr) ,(pth (rest d) 'anr 'anr)))) ,(out d 'anr 'anr)))))
+					# after the write: 1 that something is left, 2 what it did, 3 the history
+					(says (λ (d) `(Lsyl lct_writeSays (iand (iand ,(state d 'anr) ,(at d 2)) ,(at d 3)))))
+					(fails (λ (d open) (list 'exit (keeps d open)
+						`(Lsyl (lct_exitFails ,(num 2)) (iand (iand (iand ,(quiet (+ d 1)) (Lsyl ,open anl)) (La1i ,(ne 2 0))) anr)) 'h1)))
+					(on (λ (go) `(casesd
+						(exp ,(split (says 4)
+							`(sylc absurd (Lsyl (!! lct_errHigh e) ,(fst 'anr)) ,(at 5 4))
+							`(casesd
+								(exp ,(go (layout 6) 'hM `((14 yes ,(at 6 4)) (15 yes ,(at 6 6)) ,(fails 6 (snd (at 6 5))))))
+								(exp ,(uses '(n) `(Lsyl (!! skmGap n) (iand (iand ,(fst (snd (fst (at 6 5)))) ,(state 6 'anl 'anl 'anr)) ,(snd (snd (fst (at 6 5))))))
+									(let ((count (λ (d) (snd (fst (at d 5))))))
+										`(!! opsUse j (La1i blm_addSet)
+											,(note `(Lsyl sklPassed (iand (iand ,(state 8 'anl 'anl 'anr) (iand ,(fst (count 8)) ,(at 8 6))) ,(at 8 7)))
+												(note `(Lsyl lct_outNext (iand ,(out 9 'anr 'anl) (iand (iand ,(state 9 'anl) ,(count 9)) (iand ,(snd (at 9 9)) ,(at 9 8)))))
+													(let ((is `(Lsyl lct_sliceNext (iand (iand (iand ,(out 10 'anr 'anl 'anl 'anl) ,(state 10 'anl 'anl))
+																(mpbird (Lsyl lct_readC ,(state 10 'anl 'anr)) ,(out 10 'anr 'anr))) (iand ,(count 10) ,(at 10 8))))))
+														(go (layout 10) 'hM `((14 yes ,(at 10 4)) (15 no ,(at 10 6)) (16 ,V (iand (opsSym ,(at 10 8)) ,(bits (fst (at 10 10)))))
+															(jump (Lmpd (iand ,(fst (at 10 9)) (iand (iand (iand ,(fst (fst (at 10 10))) ,(fst (snd (at 10 9)))) ,(snd (at 10 10)))
+																	(mpbid (Lsyl lct_openOutC ,is) ,(snd (at 10 5)))))
+																(Lsyl (!! lct_fewerAt n j d) ,(snd (up 10)))))))))))))))))
+						(exp ,(split (says 4)
+							(go (layout 5) 'hM `((14 no ,(at 5 4)) ,(fails 5 (snd (at 5 5)))))
+							(go (layout 5) 'hM `((14 no ,(at 5 4)) ,(fails 5 (snd (at 5 5)))))))))))
+				`(casesd
+					(exp ,(walk-calls "drain" (layout 1) 'hM (list V 'hA 'hN) `(Lsyl blb_at_drain ,(given 1 'anl 'anl 'anr))
+						`((6 yes ,(at 1 1))
+							(8 blm_addSet (iand ,same ,(word `(sylc pAddNat ,(out 1 'anl 'anl 'anl) (La1i ,(bkM-nat 8560))) `(Lsyl lct_outAt ,(out 1 'anl 'anl)))))
+							(9 hU ,(out 1 'anl 'anr))
+							(10 blm_addSet (iand ,same ,(bits (pth (rest 1) 'anl 'anl))))
+							(11 ,V (iand ,(pth (rest 1) 'anr 'anl) (iand ,(word (out 1 'anr 'anl 'anl 'anr) (pth (rest 1) 'anl 'anr 'anl)) ,(size 1))))
+							(12 ,(keeps 1 (state 1 'anr)) (iand ,(size 1) ,(pth (cut 1) 'anl 'anl 'anl)) (r e d) ,on))))
+					(exp ,(let ((all (λ (d) `(Lsyl lct_outAll (iand ,(state d 'anl) ,(at d 1))))))
+						(walk-calls "drain" (layout 1) 'hM (list V 'hA 'hN) `(Lsyl blb_at_drain ,(given 1 'anl 'anl 'anr))
+							`((6 no ,(at 1 1)) (exit ,(keeps 1 (state 1 'anr))
+								(Lsyl lct_exitEnds (iand (iand ,(given 2 'anl 'anr 'anr) (mpbid (Lsyl lct_openOutC (Lsyl skmSliceLenC ,(all 2))) ,(state 2 'anr))) anr)) h1))))))))
+
+		# --All turns
+		(theorem F lct_drainLoop ((G wff) (P L K F M A U N T class) (bound h t c i b n j d set) (hM "xSet M") (hA "xSet A") (hU "xSet U") (hN "xSet N")
+				(is #"G -> lct_writes P L K F M U N /\ lct_out M A U N"))
+			"G -> pNat T -> lct_fewer P L K F M A U N T"
+			(let ((each (λ (xs p) `(Lsyl (bi2i (!! lct_fewerIs ,@xs)) ,(foldr (λ (x p) `(!! iald ,x ,p)) `(exp ,p) xs)))) (nat (λ (p) (pth p 'anr 'anl 'anl 'anr))))
+				(named `(!! interpIndD h t lct_fewerC lct_fewerC lct_fewerC lct_fewerC
+					,(each '(c i b) `(sylc absurd (Lsyl ordZeroLeast ,(nat 'anr)) ,(fst 'anr)))
+					(exp ,(each '(c i b) `(Lsyl (lct_drainTurn hM hA hU hN) (iand (iand (Lsyl is ,(up 3)) ,(snd 'anr))
+						,(each '(n j d) `(Lmpd (iand (Lsyl sklFewer (iand (iand ,(at 4 1) ,(fst (at 4 3))) (iand (iand ,(nat (at 4 3)) ,(nat 'anr)) ,(fst 'anr)))) ,(snd 'anr))
+							(Lsyl (!! lct_fewerAt n j d) ,(at 4 2))))))))))))
+		(theorem F lct_drainC ((P L K M A N X Y B D class)) (str #"X = Y /\ B = D -> (" (drain "X" "B") " <-> " (drain "Y" "D") ")") (proof (by congr)))
+		(theorem F lct_openH ((A O class) (h g set)) "h = g -> (lct_open h A O <-> lct_open g A O)"
+			(named '(aneqd (aneqd (aneqd lct_logH lct_logH) (La1i Lbiid)) (noteqd ioExitsH))))
+		(theorem F lct_drainNone ((N class)) #"pNat N -> (pNat mz /\ pNat N) /\ (pNat N /\ ~ paLT N (pAdd mz N))" (proof (by lia)))
+		(theorem F lct_drainStart ((N class) (c i set)) #"(pNat N /\ c = N) /\ i = mz -> paLT c (ms N) /\ ((pNat i /\ pNat c) /\ pAdd i c = N)" (proof (by lia :cert (((0 1)) (#false ((0 1) (1 1)))))))
+		(theorem F pub lct_drained ((P L K F M A U N class) (b set) (hM "xSet M") (hA "xSet A") (hU "xSet U") (hN "xSet N"))
+			(str #"(lct_writes P L K F M U N /\ lct_out M A U N) /\ lct_open b F mz -> " (drain "mz" "b"))
+			(let* ((nat (pth 'anl 'anr 'anr 'anl 'anl 'anr))
+					(none `(Lsyl sklSliceAt0 ,(pth `(Lsyl sklCut (iand (iand ,(pth 'anl 'anr 'anr 'anl 'anl 'anl) (Lsyl lct_drainNone ,nat)) ,(pth 'anl 'anr 'anr 'anr))) 'anl 'anl 'anr)))
+					(start `(Lsyl lct_drainStart (iand (iand (Lsyl ,nat ,(up 3)) ,(at 3 1)) ,(at 3 2)))))
+				(named (wits `((c hN) (i ,(num 0)) (h ,V))
+					`(mpbid (Lsyl lct_drainC (iand ,(at 3 2) ,(at 3 3)))
+						(Lmpd (iand ,(fst start) (iand ,(snd start)
+								(mpbird (bitrd (Lsyl lct_openH ,(at 3 3)) (Lsyl lct_openOutC (mEqTrd (Lsyl skmSliceLenC ,(at 3 2)) (Lsyl ,none ,(up 3))))) ,(snd (up 3)))))
+							(Lsyl (!! lct_fewerAt c i h) (Lsyl (Lmpd (Lsyl pSuccNat ,nat) (lct_drainLoop hM hA hU hN anl)) ,(up 3)))))))))
+	))
