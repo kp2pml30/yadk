@@ -104,9 +104,10 @@
 		(define goes-vars '(g h w z f k e x l t v a c n))
 		(define (goes-text g h w z f k e x l t v a c n)
 			(str "(" (sp "Ra = pr (blt_with" k e (str x ")") l) #" /\ " (sp "X = pr" t v) ") -> " (sp "blr_runs J Vf A B C O S" g h w z f "Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y" t k e x l "I" v "Js Ij" a c "P L R" n "b")))
-		(define goes-in (str "(" some-item #" /\ ((pNat I /\ pNat Ij) /\ ~ paLT Ij I))"))
+		(define goes-in (str "((" some-item #" /\ ((pNat I /\ pNat Ij) /\ ~ paLT Ij I)) /\ bli_sums Ct Ra Js)"))
 		(define any-is (str "bli_any" (substring goes-is 4 (string-length goes-is))))
 		(def F bli_anygoes ((J Vf A B C O S Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I X Js Ij class) (b set) (dummy g h w z f k e x l t v a c n set)) wff (closed goes-vars goes-text))
+		(def F bli_sums ((C R T class) (dummy n m set)) wff "A. n (blt_sum C R n -> E. m blt_sum C T m)")
 		(def F bli_goes ((J Vf A B C O S Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I X Js Ij class) (b set) (dummy k e x l set)) wff (str goes-in #" /\ " any-is))
 		(define F (add-theorem F 'bli_goesFirst `((,@goes-args class) (b set) (bound k e x l set)) (str goes-is " -> " goes-in #" /\ " any-is) (named 'Lid)))
 		(define F (add-theorem F 'bli_goesSet `((,@goes-args class) (b set) (bound ,@goes-vars set)) (str goes-in #" /\ " (closed goes-vars goes-text) " -> " goes-is) (named 'Lid)))
@@ -130,14 +131,14 @@
 					# what is known behind `enter`: the item, the state there with its parts, and what is known of it besides
 					(g3 (λ (h) `(Lsyl ,h ,(up 3)))) (item (λ steps (apply pth (cons (at 3 1) steps)))) (st (λ steps (apply pth (cons (at 3 2) steps))))
 					(which (st 'anr 'anl 'anr 'anr)) (ready (st 'anl 'anr)))
-				(with-dummies ,(names-of 2) `(Lmpd ,(fst first) ,(elim names `(exp
+				(with-dummies ,(names-of 2) `(Lmpd ,(pth first 'anl 'anl) ,(elim names `(exp
 					(Lmpd (iand (iand (iand (iand ,(fst (g1 'hReady)) ,(g1 'hBz)) ,(on 'anr 'anr)) (mpbid (Lsyl bli_listC ,(on 'anr 'anl)) ,(g1 'hI)))
 							,(all-in '(a c t) `(exp ,(under-inside (on 'anr 'anl 'anl) inside-parts
 								`(Lmpd (iand (iand
 											(iand
 												(iand (iand (iand (iand (iand ,(pth ready 'anl 'anl) ,(snd (g3 'hReady))) ,(snd ready)) ,(fst (g3 'hRow))) ,(snd (g3 'hRow))) ,(st 'anr 'anl 'anl))
 												(iand (iand (iand ,(st 'anr 'anl 'anr 'anl) (Lmpd ,which (eord (exp (mpbird (Lsyl bli_unfusedC anr) (La1i (ax_mp tru bli_unfusedNone)))) (exp (mpbird (Lsyl bli_unfusedC anr) (Lsyl hF ,(up 4)))))))
-														(iand ,(g3 'hBz) (iand ,(g3 (pth first 'anr 'anr)) ,(g3 'hMost))))
+														(iand ,(g3 'hBz) (iand ,(g3 (pth first 'anl 'anr 'anr)) ,(g3 'hMost))))
 													(iand (mpbid (Lsyl bli_sumListC ,(item 'anl)) ,(fst (g3 'hSum))) ,(snd (g3 'hSum)))))
 											anr)
 										(Lsyl (bli_endsMove sM xSetS sY sY) (iand (iand ,(st 'anr 'anr) ,(g3 'hLink)) ,(g3 'hEnd))))

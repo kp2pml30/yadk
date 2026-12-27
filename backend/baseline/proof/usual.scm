@@ -131,4 +131,7 @@
 			(as-fork `(!! opsUse i (La1i ,(num fork)) (Lsyl (!! bli_lowSet i s) (mpbird (Lsyl bli_lowC anr) (iand ,(on 'anl 'anr) (Lsyl anr ,fork-low))))))))
 		(define F (add-closed F 'bli_forkShut '((F X E Y class) (dummies n a c d v s j r x set) (hE "xSet E") (hY "xSet Y")) "blt_branch F X -> ~ blt_opens (blt_with F E Y)"
 			(as-fork `(Lsyl (!! bli_shut j r x hE hY ,(num fork) xSetS) (iand anr ,fork-low)))))
+		(define F (add-closed F 'bli_forkIn '((F X L class) (dummies n a c d v s m set) (hL "xSet L")) "blt_branch F X -> ~ blt_starts F L"
+			(named `(inotda (Lmpd (Lsyl (!! bli_forkAs n a c d v s) anl) (!! opsElim s (exp (Lmpd (Lsyl (!! bli_startAs n a c d v m hL) (Lsyl anr anl)) (!! opsElim m (exp
+				(sylc absurd (La1i ,(ne fork 0)) ,(fst `(xInjD ,(num fork) xSetS ,(num 0) xSetS (mEqTrd (opsSym anlr) anr))))))))))))))
 ))

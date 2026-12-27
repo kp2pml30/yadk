@@ -1,4 +1,5 @@
 import "usual.mm0";
+import "loopshapes.mm0";
 --| The row of the item `Fi` from any state with the registers and places `Sr`, the widths `D` and the text up to `I`: it adds `Oc` octets and `Jc` changes, in `Pc` steps from `go` on
 def bli_anyrow (J Vf A B C O S Ls Ad Nb Kw P L R Sr D I Fi E X Sn Dn In Oc Jc Pc: class) (b: set) (.m .v .k .g .h .w .z .f .q .r .n: set): wff =
   $ A. m A. v A. k A. g A. h A. w A. z A. f A. q A. r A. n

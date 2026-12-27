@@ -27,8 +27,10 @@ def bli_anygoes (J Vf A B C O S Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R 
     (.g .h .w .z .f .k .e .x .l .t .v .a .c .n: set): wff =
   $ A. g A. h A. w A. z A. f A. k A. e A. x A. l A. t A. v A. a A. c A. n ((Ra = pr (blt_with k e x) l /\ X = pr t v) ->
       blr_runs J Vf A B C O S g h w z f Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y t k e x l I v Js Ij a c P L R n b) $;
+--| Where the items `R` have a sum by `C`, those of `T`, that are behind some of them, have one too
+def bli_sums (C R T: class) (.n .m: set): wff = $ A. n (blt_sum C R n -> E. m blt_sum C T m) $;
 def bli_goes (J Vf A B C O S Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I X Js Ij: class) (b: set) (.k .e .x .l: set): wff =
-  $ (E. k E. e E. x E. l (Ra = pr (blt_with k e x) l /\ ~ blt_opens (blt_with k e x)) /\ ((pNat I /\ pNat Ij) /\ ~ paLT Ij I)) /\
+  $ ((E. k E. e E. x E. l (Ra = pr (blt_with k e x) l /\ ~ blt_opens (blt_with k e x)) /\ ((pNat I /\ pNat Ij) /\ ~ paLT Ij I)) /\ bli_sums Ct Ra Js) /\
     bli_anygoes J Vf A B C O S Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I X Js Ij b $;
 --| `next` with the items of such a member to come
 theorem bli_next (Gi: wff) (J Vf M A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Zs Dp Ev Eh Lo Co Cc Cb Ct Hw Sr D Y Ra I T Xb Js Ij Un Q Rg Na Nc P L R Ns N: class) (b: set)
