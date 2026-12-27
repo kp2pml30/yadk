@@ -1,0 +1,9 @@
+import "drain.mm0";
+--| `loaded` keeps the claim from every state in which all of stdin is at `I` and nothing is written
+def lct_loads (P L K I: class) {.m .a .n .d: set}: wff = $ A. m A. a A. n A. d (skl_inv m I a /\ (n = x_len a /\ lct_open d a mz) ->
+  cgr_ok P L (lct_on (yb_step P L) K) bln_loaded m (sxd_from1 (cgr_w I (cgr_w n mz))) d) $;
+def lct_reads (P L K I: class): wff = $ (yb_layout P L /\ blb_has P) /\ (lct_quiet K /\ lct_loads P L K I) $;
+--| Whatever Linux gives to each read, `fill` keeps the claim if `loaded` does
+theorem lct_filled (P L K I M: class) (b: set) (hM: $ xSet M $) (hI: $ xSet I $):
+  $ (lct_reads P L K I /\ skl_inv M I mz) /\ lct_open b mz mz ->
+    cgr_ok P L (lct_on (yb_step P L) K) bln_fill M (sxd_from1 (cgr_w mz (cgr_w I mz))) b $;
