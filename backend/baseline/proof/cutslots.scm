@@ -35,16 +35,16 @@
 		(theorem F blp_beforeLia ((L C class)) #"(pNat L /\ pNat C) /\ pAdd u1 L = pAdd u1 C -> L = C" (proof (by lia)))
 		(theorem F blp_before ((L C class)) #"pNat L /\ pAdd u1 L = pAdd u1 C -> L = C"
 			'(Lsyl blp_beforeLia (iand (iand anl (Lsyl pAddNatR (mtd (Lsyl blp_nextNot anl) (exp (mEqTrd (Lsyl anr anl) anr))))) anr)))
-		(theorem F blp_entryC ((E L C Y class)) "L = C -> (pr L Y e. E <-> pr C Y e. E)" (proof (by congr)))
+		(theorem F blp_entryFor ((E L C Y class)) "L = C -> (pr L Y e. E <-> pr C Y e. E)" (proof (by congr)))
 		(define entry #"E. s E. x (pr L (pr s x) e. E /\ W = pr u1 x)")
 		(def F pub blp_entryAt ((E L W class) (dummy s x set)) wff entry)
 		(theorem F blp_entryAll ((E L W class) (bound s x set)) (str "blp_entryAt E L W -> " entry) 'Lid)
-		(theorem F blp_entryOf ((E L W class) (bound s x set)) #"pr L (pr s x) e. E /\ W = pr u1 x -> blp_entryAt E L W" (named (ex '(s x) 'Lid)))
+		(theorem F blp_entryMade ((E L W class) (bound s x set)) #"pr L (pr s x) e. E /\ W = pr u1 x -> blp_entryAt E L W" (named (ex '(s x) 'Lid)))
 		(define split #"E. c E. s E. x E. l ((G = pr (pAdd u1 c) l /\ pr c (pr s x) e. E) /\ W = pr u1 x)")
 		(theorem F blp_splitAll ((E G W class) (bound c s x l set)) (str "blp_split E G W -> " split) 'Lid)
 		(theorem F blp_splitAt ((E L X W class) (hX "xSet X")) #"pNat L /\ blp_split E (pr (pAdd u1 L) X) W -> blp_entryAt E L W"
 			(named (open '(Lsyl (!! blp_splitAll c1 s1 x1 l1) anr) (list '(c1 s1 x1 l1)
-				`(Lsyl (!! blp_entryOf s1 x1) (iand (mpbird (Lsyl blp_entryC (Lsyl blp_before (iand ,(on 'anl 'anl) ,(fst `(xInjD blm_addSet hX blm_addSet ,V ,(on 'anr 'anl 'anl)))))) ,(on 'anr 'anl 'anr))
+				`(Lsyl (!! blp_entryMade s1 x1) (iand (mpbird (Lsyl blp_entryFor (Lsyl blp_before (iand ,(on 'anl 'anl) ,(fst `(xInjD blm_addSet hX blm_addSet ,V ,(on 'anr 'anl 'anl)))))) ,(on 'anr 'anl 'anr))
 					,(on 'anr 'anr)))))))
 
 		# --What an op of the slots does to the stage and the names
@@ -91,7 +91,7 @@
 			(define (below b)
 				(cond ((equal? b "Lv") `(Lsyl blp_upLia ,count-nat)) ((equal? b "u1") `(Lsyl blp_lowOne (iand ,count-nat ,(known 'anr 'anr 'anl)))) (else (error "cutslots: a call of" b))))
 			(define behind
-				`(mpbid (Lsyl blp_courseC (iand ,same ,(tr (from 2 'anr 'anl) `(Lsyl blp_partC (iand (iand ,(on 'anl 'anr 'anr) ,(snd (fst `(Lsyl ,did ,(up 2))))) ,(tr (snd (snd `(Lsyl ,did ,(up 2)))) (on 'anr 'anr)))))))
+				`(mpbid (Lsyl blp_courseC (iand ,same ,(tr (from 2 'anr 'anl) `(Lsyl blp_sideC (iand (iand ,(on 'anl 'anr 'anr) ,(snd (fst `(Lsyl ,did ,(up 2))))) ,(tr (snd (snd `(Lsyl ,did ,(up 2)))) (on 'anr 'anr)))))))
 					,(from 3 'anr 'anl)))
 			(define facts
 				(append (list behind not-head `(sylc pAddNat (La1i ,(bkM-nat 1)) ,count-nat) (known 'anl 'anr 'anl) (known 'anl 'anr 'anr) (known 'anr 'anl) (below "Lv") (on 'anr 'anl) (from 4 'anr 'anr) `(orld ,same))

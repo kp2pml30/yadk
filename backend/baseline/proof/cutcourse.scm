@@ -25,7 +25,7 @@
 		(only (backend baseline proof binds) bind-items)
 		(prefix (only (backend baseline proof pushcourse) F) backend/baseline/proof/pushcourse:)
 		(prefix (only (backend baseline proof stepouts) F) backend/baseline/proof/stepouts:))
-	(export F with-lists index-of no plain op-is is-lisp not-lisp-case slot-ops)
+	(export F with-lists index-of says no plain op-is is-lisp not-lisp-case slot-ops)
 	(begin
 		(define F (unit "backend/baseline/proof/cutcourse"))
 		(import-unit F backend/baseline/proof/pushcourse:F)
@@ -49,7 +49,7 @@
 		(theorem F blp_ownLia ((B C class)) #"(pNat C /\ pNat B) /\ paLT (pAdd u1 B) C -> paLT (pAdd u1 B) (pAdd u1 C)" (proof (by lia :cert ((0 1)))))
 		(theorem F blp_lowOne ((C class)) #"pNat C /\ paLT (Tb1 (Tb1 (Tb0 (Tb1 u1)))) C -> paLT (pAdd u1 u1) (pAdd u1 C)" (proof (by lia :cert ((0 1)))))
 		(theorem F blp_lowSix ((C class)) #"pNat C /\ paLT (Tb1 (Tb1 (Tb0 (Tb1 u1)))) C -> paLT (pAdd u1 (Tb0 (Tb1 u1))) (pAdd u1 C)" (proof (by lia :cert ((0 1)))))
-		(theorem F blp_partC ((H G J W Z Q K T class)) #"(Q = G /\ K = J) /\ T = W -> blp_state H Q K T Z = blp_state H G J W Z" (proof (by congr)))
+		(theorem F blp_sideC ((H G J W Z Q K T class)) #"(Q = G /\ K = J) /\ T = W -> blp_state H Q K T Z = blp_state H G J W Z" (proof (by congr)))
 
 		# --What an op does to the stage, the lambdas and the names
 		(define first (op "op-program"))
@@ -128,7 +128,7 @@
 						,(nest 1 4 `(iand ,(nest (index-of op-name '("any-block" "any-addr" "any-jump" "op-program" "op-body" "op-rest" "op-enter" "op-closure" "op-lambda" "op-frame")) 10 same) ,same)))))))
 					(else (error "cutcourse: a call of" b))))
 			(define does `(Lsyl (,(string->symbol (str "blp_does_" (number->string k))) ,@(if (null? j-hyps) '() (sets-of (list d-name 'Le)))) ,(on 'anr 'anr)))
-			(define behind `(mpbid (Lsyl blp_courseC (iand ,same ,(tr (on 'anr 'anl) `(Lsyl blp_partC ,does)))) ,(from 1 'anr 'anl)))
+			(define behind `(mpbid (Lsyl blp_courseC (iand ,same ,(tr (on 'anr 'anl) `(Lsyl blp_sideC ,does)))) ,(from 1 'anr 'anl)))
 			(define facts
 				(append (list behind `(Lsyl ,(snd out) anl) 'blm_natNext (known 'anl 'anr 'anl) (known 'anl 'anr 'anr)
 						(known 'anr 'anl) (below "Lv") (given 'anr 'anl) (given 'anr 'anr) `(orrd ,same))

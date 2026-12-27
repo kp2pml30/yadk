@@ -1,0 +1,39 @@
+import "cutprogram.mm0";
+--| Where `F` and the items `R` go through with `C` blocks, `Js` do with as many, whose names are `X`
+def blp_goesOn (E K F R Js C X: class) (.p .q .g .j .w .d: set): wff = $ A. p A. q A. g A. j A. w A. d
+  (blp_course E K (pr F R) (blp_state (pr C (pr p q)) g j w d) -> blp_course E K Js (blp_state (pr C (pr p q)) g j X d)) $;
+--| So do the items of each row that names a value or ends a block, with nothing said of the names, and of a row that starts a block, with the names of this one
+theorem blp_constantGoes (E K Is Fn An Bv Cv Dv Vv Ec Xw C: class) (hIs: $ xSet Is $)
+  (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hEc: $ xSet Ec $) (hXw: $ xSet Xw $) (hC: $ xSet C $):
+  $ T. -> blp_goesOn E K (blt_with (blt_put blc_op_constant Fn An Bv Cv Dv Vv) Ec Xw) Is
+    (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 An) mz mz mz Bv) mz mz) (pr (blt_with (blt_put blc_op_get mz (pAdd (Tb1 u1) An) u2 (pAdd u4 An) mz mz) mz mz) Is)) C mz $;
+theorem blp_variableGoes (E K Is Fn An Bv Cv Dv Vv Ec Xw C: class) (hIs: $ xSet Is $)
+  (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hEc: $ xSet Ec $) (hXw: $ xSet Xw $) (hC: $ xSet C $):
+  $ T. -> blp_goesOn E K (blt_with (blt_put blc_op_variable Fn An Bv Cv Dv Vv) Ec Xw) Is
+    (pr (blt_with (blt_put blc_op_outwards mz (pAdd (Tb1 u1) An) (pAdd (Tb1 u1) Bv) Cv (pAdd u4 An) mz) Ec Xw) Is) C mz $;
+theorem blp_isFalseGoes (E K Is Fn An Bv Cv Dv Vv Ec Xw C: class) (hIs: $ xSet Is $)
+  (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hEc: $ xSet Ec $) (hXw: $ xSet Xw $) (hC: $ xSet C $):
+  $ T. -> blp_goesOn E K (blt_with (blt_put blc_op_is_false Fn An Bv Cv Dv Vv) Ec Xw) Is
+    (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 An) mz mz mz mz) mz mz)
+    (pr (blt_with (blt_put blc_op_get_octets u8 (pAdd (Tb1 u2) An) (pAdd (Tb1 u1) Bv) (pAdd u4 An) mz mz) mz mz)
+    (pr (blt_with (blt_put blc_any_const u40 (pAdd u4 An) mz mz mz (Tb1 (Tb0 (Tb1 u1)))) mz mz)
+    (pr (blt_with (blt_put blc_any_eq mz (pAdd (Tb1 u1) An) (pAdd (Tb1 u2) An) (pAdd u4 An) mz mz) mz mz) Is)))) C mz $;
+theorem blp_branchGoes (E K Is Fn An Bv Cv Dv Vv Ec Xw C: class) (hIs: $ xSet Is $)
+  (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hEc: $ xSet Ec $) (hXw: $ xSet Xw $) (hC: $ xSet C $):
+  $ T. -> blp_goesOn E K (blt_with (blt_put blc_op_lisp_branch Fn An Bv Cv Dv Vv) Ec Xw) Is
+    (pr (blt_with (blt_put blc_any_branch mz mz (pAdd (Tb1 u1) Bv) mz mz mz) mz mz) Is) C mz $;
+theorem blp_returnGoes (E K Is Fn An Bv Cv Dv Vv Ec Xw C Wt: class) (hIs: $ xSet Is $)
+  (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hEc: $ xSet Ec $) (hXw: $ xSet Xw $) (hC: $ xSet C $) (hWt: $ xSet Wt $):
+  $ T. -> blp_goesOn E K (blt_with (blt_put blc_op_return Fn An Bv Cv Dv Vv) Ec Xw) Is
+    (pr (blt_with (blt_put blc_any_jump mz mz (Tb0 (Tb1 (Tb0 (Tb1 u1)))) mz mz mz) (Tb1 u1) Wt) Is) C mz $;
+theorem blp_bodyGoes (E K Is Fn An Bv Cv Dv Vv Ec Xw C Wt Sy Xs: class) (hIs: $ xSet Is $)
+  (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hEc: $ xSet Ec $) (hXw: $ xSet Xw $) (hC: $ xSet C $) (hWt: $ xSet Wt $)
+  (hSy: $ xSet Sy $) (hXs: $ xSet Xs $):
+  $ pr Bv (pr Sy Xs) e. E -> blp_goesOn E K (blt_with (blt_put blc_op_body Fn An Bv Cv Dv Vv) Ec Xw) Is
+    (pr (blt_with (blt_put blc_any_block mz mz Bv mz mz mz) (Tb1 u1) Wt) (pr (blt_with (blt_put blc_any_to_any mz u4 u1 mz mz mz) mz mz) Is)) C (pr u1 Xs) $;
+theorem blp_restGoes (E K Is Fn An Bv Cv Dv Vv Ec Xw C Nv Nm Ws Wt Sy Xs: class) (hIs: $ xSet Is $)
+  (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hEc: $ xSet Ec $) (hXw: $ xSet Xw $) (hC: $ xSet C $)
+  (hNv: $ xSet Nv $) (hNm: $ xSet Nm $) (hWs: $ xSet Ws $) (hWt: $ xSet Wt $) (hSy: $ xSet Sy $) (hXs: $ xSet Xs $):
+  $ pr Bv (pr Sy Xs) e. E -> blp_goesOn E K (blt_with (blt_put blc_op_rest Fn An Bv Cv Dv Vv) Ec Xw) Is
+    (pr (blt_with (blt_put blc_any_block mz mz Bv mz mz mz) (Tb1 u1) Wt)
+    (pr (blt_with (blt_put blc_op_load_names mz mz mz mz (pAdd (Tb1 u1) Nv) u1) Nm Ws) Is)) C (pr u1 Xs) $;

@@ -1,7 +1,7 @@
 import "arming.mm0";
 import "loopshapes.mm0";
 import "recordshapes.mm0";
-import "every.mm0";
+import "opened.mm0";
 theorem blr_sizedOut (Ev A C M Y: class) (hM: $ xSet M $) (hY: $ xSet Y $): $ pr M Y e. blr_sized Ev A C -> (pr M Y e. Ev /\ blr_dated M A) /\ pr blc_names C e. Y $;
 theorem blr_sizedIn (Ev A C M Y: class) (hM: $ xSet M $) (hY: $ xSet Y $): $ (pr M Y e. Ev /\ blr_dated M A) /\ pr blc_names C e. Y -> pr M Y e. blr_sized Ev A C $;
 theorem blr_fitsPut (C H X Z: class) (hC: $ xSet C $): $ ~ blc_names = X /\ blr_fitting C H -> blr_fitting C (yb_set H X Z) $;
@@ -28,10 +28,6 @@ theorem blr_sizedLift (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs
   (hM: $ xSet M $) (hY: $ xSet Y $) (hYn: $ xSet Yn $):
   $ ((pr blc_names Sz e. Y -> pr blc_names Sz e. Yn) /\ blr_atLeast Eh A) /\ blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Rn Kt Kc Bl P L R N b ->
     blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp (blr_sized Ev A Sz) Eh Lo Fi E X Is Y Un Js Yn Rn Kt Kc Bl P L R N b $;
-theorem blr_sizedRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn P L R N Sz: class) (b: set)
-  (hM: $ xSet M $) (hY: $ xSet Y $) (hYn: $ xSet Yn $):
-  $ ((pr blc_names Sz e. Y -> pr blc_names Sz e. Yn) /\ blr_atLeast Eh A) /\ bpr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn P L R N b ->
-    bpr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp (blr_sized Ev A Sz) Eh Lo Fi E X Is Y Un Js Yn P L R N b $;
 --| `blr_knowsOn` with it: the names `h` of the items have the number too
 def blr_knowsSized (A Bs Ev Sz Lo: class) (.m .h .y .u .r .b .e .x .k: set): wff = $ A. m A. h A. y A. u A. r A. b A. e A. x A. k (
   ((pr m (blr_args e x y) e. blr_sized Ev A Sz /\ blr_fitting Sz h) /\

@@ -125,7 +125,7 @@
 				((blp_course E K r (blp_start H D) /\ blp_below (pAdd u1 H) D) /\ pr (pAdd I u40) (pr blc_up " ops ") e. G)"))
 		(define zeros `(xSetP ,zero ,zero))
 		(define names-set `(xSetP ,(num 1) (xSetP ,zero blr_anySet)))
-		(define start-set `(xSetP (xSetP blm_addSet ,zeros) (xSetP (xSetP ,zero ,zeros) (xSetP ,zeros (xSetP ,names-set hD)))))
+		(define start-set `(xSetP (xSetP (xSetP blm_addSet ,zeros) (xSetP ,zero ,zeros)) (xSetP ,zeros (xSetP ,names-set hD))))
 		# in front, with what is cleared behind it
 		(define (was . steps) (apply from (cons 1 steps)))
 		(define header (on 'anr 'anl 'anl 'anl))

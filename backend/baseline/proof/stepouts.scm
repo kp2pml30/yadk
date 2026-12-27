@@ -95,9 +95,9 @@
 		(define (words-eq p) (let ((q `(xInjD hCn (xSetP hPn hLn) ,V (xSetP ,V ,V) ,p))) `(iand ,(fst q) (xInjD hPn hLn ,V ,V ,(snd q)))))
 		(define count-sets '((hCn "xSet Cn") (hPn "xSet Pn") (hLn "xSet Ln")))
 		(define (counted c p l) (str "((pNat " c #" /\ (pNat " p #" /\ pNat " l #")) /\ H = pr (pAdd u1 " c ") (pr (pAdd u1 " p ") (pAdd u2 " l ")))"))
-		(theorem F blp_countedC ((H C P L D Q M class)) (str #"C = D /\ (P = Q /\ L = M) -> (" (counted "C" "P" "L") " <-> " (counted "D" "Q" "M") ")") (proof (by congr)))
+		(theorem F blp_countedFor ((H C P L D Q M class)) (str #"C = D /\ (P = Q /\ L = M) -> (" (counted "C" "P" "L") " <-> " (counted "D" "Q" "M") ")") (proof (by congr)))
 		(theorem F blp_splitCounts ((I Cn Pn Ln H class) (hCn "xSet Cn") (hPn "xSet Pn") (hLn "xSet Ln")) (str #"blp_splits I /\ blp_counts I (pr Cn (pr Pn Ln)) H -> " (counted "Cn" "Pn" "Ln"))
-			(named (open 'anr (list '(c s l) `(mpbird (Lsyl blp_countedC ,(words-eq (on 'anr 'anl 'anl))) (iand ,(on 'anr 'anl 'anr)
+			(named (open 'anr (list '(c s l) `(mpbird (Lsyl blp_countedFor ,(words-eq (on 'anr 'anl 'anl))) (iand ,(on 'anr 'anl 'anr)
 				,(let ((right '(Lsyl anr anr)) (is only-at))
 					(cases (on 'anr 'anr) (list `(sylc absurd ,(fst (is 1)) (Lsyl anl anr)) (cases 'anr (list `(sylc absurd ,(fst (snd (is 2))) (Lsyl anl anr)) (cases 'anr (list right (cases 'anr (list
 						`(sylc absurd ,(fst (snd (snd (is 4)))) (Lsyl anl anr))

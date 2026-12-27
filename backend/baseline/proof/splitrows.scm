@@ -75,7 +75,7 @@
 		(theorem F blp_loLambdaEnd ((A V K E G Q W M U R class) (bound h set) (hM "xSet M") (hU "xSet U") (hR "xSet R")) (str "pr M (pr U R) e. " lo " -> E. h " (word "lambda_end" "h"))
 			(named (open '(Lsyl (!! blp_loOut s1 hM hU hR) Lid) (list '(s1)
 				(open (on 'anr 'anr 'anl 'anl) (list '(c1 p1 l1 g1 a1 z1 i1 h w1 d1) `(Lsyl (!! iex h) ,(on 'anr 'anr 'anl 'anr 'anr))))))))
-		(theorem F blp_turnC ((C G W Z I J D H class)) #"I = D /\ J = H -> blp_state C G (pr I J) W Z = blp_state C G (pr D H) W Z" (proof (by congr)))
+		(theorem F blp_turnedC ((C G W Z I J D H class)) #"I = D /\ J = H -> blp_state C G (pr I J) W Z = blp_state C G (pr D H) W Z" (proof (by congr)))
 
 		# --The rows
 		(define (goes-text g?)
@@ -100,7 +100,7 @@
 			(define h (if (eq? kind 'lambda) "Le" "Hl"))
 			(define with-goes
 				(let* ((step (if g? (on 'anr 'anl) 'anr)) (turn `(iand (Lsyl (blp_lambdaFirst hIs ,@(sets-of fields) hEc hXw blm_addSet ,V ,V ,V ,V ,V ,V ,V) ,(fst step)) ,(on 'anr 'anr)))
-						(course (if (eq? kind 'lambda) `(mpbid (Lsyl blp_courseC (iand ,same (Lsyl blp_turnC ,turn))) ,(fst step)) (fst step)))
+						(course (if (eq? kind 'lambda) `(mpbid (Lsyl blp_courseC (iand ,same (Lsyl blp_turnedC ,turn))) ,(fst step)) (fst step)))
 						(j-set (case kind ((off) V) ((group) pair) (else 'hLe))))
 					(add-theorem F goes-name `((E K Is ,@more Sy Nx Tx ,@(if (eq? kind 'group) '(Hl) '()) class) (hIs "xSet Is") ,@(map is-set (append more '(Sy Nx Tx))))
 						(str #"pNat Bv /\ " entry " -> " (goes h))
