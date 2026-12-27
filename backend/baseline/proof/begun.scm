@@ -141,7 +141,7 @@
 		(define count-fits `(Lsyl (blp_courseCount hK xSetS blm_addSet ,zeros (xSetP ,zero ,zeros) (xSetP ,zeros (xSetP ,names-set hD))) ,(was 'anr 'anl 'anl)))
 		(define below (was 'anr 'anl 'anr))
 		(define book
-			`(Lsyl (blp_bookedOf ,zero blr_anySet) (iand ,same (iand (Lsyl (!! blp_firstBook l1 w1 x1 e1) (iand (iand ,(was 'anl 'anl 'anr 'anl) ,(tables 'anr 'anl)) ,(cleared 'anl 'anl 'anr 'anr 'anl)))
+			`(Lsyl (blp_bookedOf ,zero blr_anySet) (iand ,same (iand (Lsyl (!! blp_firstBook l1 w1 x1 e1) (iand (iand ,(was 'anl 'anl 'anr 'anl) ,(tables 'anr 'anl)) ,(cleared 'anl 'anl 'anr 'anr)))
 				(La1i (ax_mp tru blp_namesEnough))))))
 		(theorem F blp_namesEnough () "T. -> ~ paLT blc_names (ms (ms mz))" (proof (by lia)))
 		(theorem F blp_begunAt ((A N K E G W I H D class) (o m r set) (bound j r1 h1 j1 k1 l1 w1 x1 e1 i1 set) (hD "xSet D") (hK "xSet K"))
