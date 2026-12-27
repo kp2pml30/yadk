@@ -2,10 +2,9 @@ import "tariff.mm0";
 import "payoffs.mm0";
 import "weighings.mm0";
 --| An item is put on: the sum grows by what the table `T` has for its op and the number of its words. The words may be any class
-theorem bld_putOn (T I N A B C D V E X K W R M: class) (hI: $ xSet I $) (hN: $ xSet N $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hD: $ xSet D $)
-  (hV: $ xSet V $) (hE: $ xSet E $) (hR: $ xSet R $) (hK: $ xSet K $) (hW: $ xSet W $) (hM: $ xSet M $):
+theorem bld_putOn (T I Z E X K W R M: class) (hI: $ xSet I $) (hZ: $ xSet Z $) (hE: $ xSet E $) (hR: $ xSet R $) (hK: $ xSet K $) (hW: $ xSet W $) (hM: $ xSet M $):
   $ ((blt_sum (bld_costs T) R M /\ pNat M) /\ (pNat K /\ pNat W)) /\ (pNat E /\ pr I (pr K W) e. T) ->
-    blt_sum (bld_costs T) (pr (blt_with (blt_put I N A B C D V) E X) R) (pAdd (pAdd K (pMul W E)) M) /\ pNat (pAdd (pAdd K (pMul W E)) M) $;
+    blt_sum (bld_costs T) (pr (blt_with (pr I Z) E X) R) (pAdd (pAdd K (pMul W E)) M) /\ pNat (pAdd (pAdd K (pMul W E)) M) $;
 --| It is taken off: the sum was that of the others, and what the table has for the item
 theorem bld_takenOff (T I Z E X R M: class) {m k w: set} (hI: $ xSet I $) (hZ: $ xSet Z $) (hE: $ xSet E $) (hR: $ xSet R $) (hX: $ xSet X $) (hM: $ xSet M $):
   $ blt_sum (bld_costs T) (pr (blt_with (pr I Z) E X) R) M ->
