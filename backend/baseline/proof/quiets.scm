@@ -116,7 +116,7 @@
 			(named (put '(c s l) '(hC hP hL) 'blp_leavesC 'Lid)))
 		(define (entry s x) (str "(pr B (pr " s " " x #") e. E /\ S = pr u1 " x ")"))
 		(theorem F blp_entryC ((E B S P X Q Y class)) (str #"P = Q /\ X = Y -> (" (entry "P" "X") " <-> " (entry "Q" "Y") ")") (proof (by congr)))
-		(theorem F blp_entryOf ((E B S P X class) (bound s x set) (hP "xSet P") (hX "xSet X")) (str (entry "P" "X") " -> E. s E. x " (entry "s" "x"))
+		(theorem F blp_quietEntry ((E B S P X class) (bound s x set) (hP "xSet P") (hX "xSet X")) (str (entry "P" "X") " -> E. s E. x " (entry "s" "x"))
 			(put '(s x) '(hP hX) 'blp_entryC 'Lid))
 		(define (called g r s) (str "(" g " = pr " r " " s #" /\ A. y (blp_calls F y -> paLT y " r "))"))
 		(theorem F blp_calledC ((F G R S P Q class) (bound y set)) (str #"R = P /\ S = Q -> (" (called "G" "R" "S") " <-> " (called "G" "P" "Q") ")") (proof (by congr)))
@@ -163,7 +163,7 @@
 					(iand (iand (orld ,same) (iand ,same ,same)) (iand
 						(iand (Lsyl (blp_countsOf hCn hPn hLn) (iand (iand ,same ,(on 'anl 'anl 'anl)) ,(nest 1 5 `(iand (orld ,same) ,same)))) ,(ex '(a z) (nest 4 5 `(iand ,not-lisp ,same))))
 						(iand ,(ex '(i j) (nest 3 4 `(iand ,not-lisp ,same))) (iand
-							(iand (iand (iand (a1d (Lsyl (!! blp_entryOf s x hSy hXn) (iand ,(on 'anl 'anr 'anr 'anl) ,same))) (exp ,(never "op-block")))
+							(iand (iand (iand (a1d (Lsyl (!! blp_quietEntry s x hSy hXn) (iand ,(on 'anl 'anr 'anr 'anl) ,same))) (exp ,(never "op-block")))
 									(exp ,(none-of any '("op-word" "op-two" "op-octets") 'anr)))
 								(iand (exp (sylc absurd ,not-lisp anr)) ,(cases (on 'anr 'anl) '((orld anr) (orrd (orld anr))))))
 							(Lsyl (blp_leavesOf hCn hPn hLn) (iand ,same ,(nest 2 4 `(iand (orld ,same) (iand ,(on 'anl 'anl 'anr) ,(on 'anl 'anr 'anr 'anr))))))))))
