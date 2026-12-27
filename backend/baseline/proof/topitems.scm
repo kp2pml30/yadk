@@ -35,11 +35,11 @@
 		(theorem F bpt_sourceOp ((I R X class) (bound i r x set) (hI "xSet I")) (str "blp_isSource (pr (pr I R) X) -> " (ranged "I"))
 			(named `(Lsyl ,(el-ex '(i r x) `(mpbird (Lsyl bpt_rangedC (Lsyl (xFst hI xSetS) (Lsyl (xFst (blt_leadSet hI) ,pair) anl))) anr)) (!! bpt_sourceAll i r x))))
 		(define in-range `(iani (ordIrrefl ,(bkM-nat first-op)) (sxrLtAsym ,(bkM-nat first-op) ,(bkM-lt first-op last-op))))
-		(theorem F bpt_programSource ((t e x f set) (bound o set)) "f = blt_with (pr blc_op_program t) e x -> blp_isSource f"
+		(theorem F bpt_programSource ((F class) (t e x set) (bound o set)) "F = blt_with (pr blc_op_program t) e x -> blp_isSource F"
 			(named `(!! opsUse i (La1i ,(num first-op)) (!! opsUse r (La1i ,V) (!! opsUse o (La1i ,pair) (Lsyl (!! bpt_sourceMade i r o) (iand
 				,(tr (up 3) `(sylc xPairEq (sylc xPairEq (opsSym ,(at 3 1)) (opsSym ,(at 3 2))) (opsSym ,(at 3 3)))) (mpbird (Lsyl bpt_rangedC ,(at 3 1)) (La1i ,in-range)))))))))
 		(theorem F bpt_programAll ((F class) (bound t e x set)) "blp_isProgram F -> E. t E. e E. x F = blt_with (pr blc_op_program t) e x" (named 'Lid))
-		(theorem F blp_programSource ((f set) (bound t e x o set)) "blp_isProgram f -> blp_isSource f"
+		(theorem F bpt_programIs ((F class) (bound t e x o set)) "blp_isProgram F -> blp_isSource F"
 			(named (open '(!! bpt_programAll t e x) (list '(t e x) '(Lsyl (!! bpt_programSource o) anr)))))
 
 		# --The lists
