@@ -16,6 +16,7 @@
 		(prefix (only (backend baseline proof rownames) F) backend/baseline/proof/rownames:)
 		(prefix (only (backend baseline proof rowmoves) F) backend/baseline/proof/rowmoves:)
 		(prefix (only (backend baseline proof rowputs) F) backend/baseline/proof/rowputs:)
+		(prefix (only (backend baseline proof rowknowns) F) backend/baseline/proof/rowknowns:)
 		(prefix (only (backend baseline proof rownews) F) backend/baseline/proof/rownews:))
 	(export F needed needed-item)
 	(begin
@@ -23,6 +24,7 @@
 		(import-unit F backend/baseline/proof/rownames:F)
 		(import-unit F backend/baseline/proof/rowmoves:F)
 		(import-unit F backend/baseline/proof/rowputs:F)
+		(import-unit F backend/baseline/proof/rowknowns:F)
 		(import-unit F backend/baseline/proof/rownews:F)
 		(define str string-append)
 		(define (on . steps) (apply pth (cons 'Lid steps)))

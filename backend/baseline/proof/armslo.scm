@@ -7,7 +7,6 @@
 		(only (frontend lisp source machine) flat)
 		(only (frontend sx text terms) eqs open ex)
 		(backend object proof tac)
-		(only (backend baseline proof items) ind-none ind-one)
 		(only (backend baseline proof made) on from same sym cases)
 		(only (backend baseline proof common) field offset)
 		(backend baseline proof regions)
@@ -19,7 +18,8 @@
 		(prefix (only (backend baseline proof arming) F) backend/baseline/proof/arming:)
 		(prefix (only (backend baseline proof armnames) F) backend/baseline/proof/armnames:)
 		(prefix (only (backend baseline proof stilllo) F) backend/baseline/proof/stilllo:)
-		(prefix (only (backend baseline proof lasting) F) backend/baseline/proof/lasting:))
+		(prefix (only (backend baseline proof lasting) F) backend/baseline/proof/lasting:)
+		(prefix (only (backend baseline proof passages) F) backend/baseline/proof/passages:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/armslo"))
@@ -27,38 +27,15 @@
 		(import-unit F backend/baseline/proof/armnames:F)
 		(import-unit F backend/baseline/proof/stilllo:F)
 		(import-unit F backend/baseline/proof/lasting:F)
+		(import-unit F backend/baseline/proof/passages:F)
 		(define (str . parts) (flat (foldr string-append "" parts)))
 		(define (op name) (offset (string-append "blc_" name)))
 		(define V 'xSetS)
 		(define pair `(xSetP ,V ,V))
 
-		# --The way from the branch to the 2nd arm
-		(def F pub blp_isProgram ((F class) (dummy t e x set)) wff "E. t E. e E. x F = blt_with (pr blc_op_program t) e x")
-		(define (passed-row i y) (str "E. r " y #" = pr r r \/ E. f E. r E. s ((pr r s e. " i #" /\ ~ blp_isProgram f) /\ " y " = pr (pr f r) s)"))
-		(def F pub blp_passedRule ((dummy i y f r s set)) class (str "relationClass i y (" (passed-row "i" "y") ")"))
-		(def F pub blp_passed ((R S class)) wff "sx_ind blp_passedRule (pr R S)")
 		(def F pub blp_arms ((dummy x y u r v s set)) class #"relationClass x y (E. u E. r E. v E. s ((x = pr u r /\ y = pr v s) /\ blp_passed r s))")
-		(theorem F bpa_isProgramC ((F G class)) "F = G -> (blp_isProgram F <-> blp_isProgram G)" (proof (by congr)))
-		(def F local bpa_row ((I Y class) (dummy f r s set)) wff (passed-row "I" "Y"))
-		(theorem F bpa_rowC ((I J X Y class)) #"I = J /\ X = Y -> (bpa_row I X <-> bpa_row J Y)" (proof (by congr)))
-		(theorem F bpa_rowAt ((i y set)) "iterEdge i y blp_passedRule <-> bpa_row i y"
-			(named `(!! relationAt i1 y1 @ exp @ Lsyl bpa_rowC (iand ,(eqs 'anl) ,(eqs 'anr)))))
-		(theorem F bpa_noneRow ((i y set) (bound r set)) "y = pr r r -> bpa_row i y" (named '(orld (Lsyl (!! iex r) Lid))))
-		(theorem F bpa_moreRow ((i y set) (bound f r s set)) #"(pr r s e. i /\ ~ blp_isProgram f) /\ y = pr (pr f r) s -> bpa_row i y" (named `(orrd ,(ex '(f r s) 'Lid))))
-		(theorem F bpa_passedNone ((bound r set)) "T. -> blp_passed r r" (named (ind-none 'bpa_rowAt pair '(Lsyl (!! bpa_noneRow r) Lid))))
-		(theorem F bpa_passedMore ((bound f r s set)) #"blp_passed r s /\ ~ blp_isProgram f -> blp_passed (pr f r) s"
-			(named (ind-one 'bpa_rowAt `(xSetP ,pair ,V) 'anl
-				'(Lsyl (!! bpa_moreRow f r s) (iand (iand (Lsyl blt_mem (iand (Lsyl anr (Lsyl anl anl)) anr)) (Lsyl anr (Lsyl anl (Lsyl anl anl)))) (Lsyl anr anl))))))
-		(theorem F bpa_passedC ((R S T U class)) #"R = T /\ S = U -> (blp_passed R S <-> blp_passed T U)" (proof (by congr)))
-		(theorem F pub blp_passedNone ((R class) (hR "xSet R")) "T. -> blp_passed R R"
-			(named '(!! opsUse r (La1i hR) (mpbid (Lsyl bpa_passedC (iand anr anr)) (La1i (ax_mp tru (!! bpa_passedNone r)))))))
-		(theorem F pub blp_passedMore ((F R S class) (hF "xSet F") (hR "xSet R") (hS "xSet S")) #"blp_passed R S /\ ~ blp_isProgram F -> blp_passed (pr F R) S"
-			(named `(!! opsUse f (La1i hF) (!! opsUse r (La1i hR) (!! opsUse s (La1i hS)
-				(mpbid (Lsyl bpa_passedC (iand (sylc xPairEq ,(at 3 1) ,(at 3 2)) ,(at 3 3))) (Lsyl (!! bpa_passedMore f r s) (iand
-					(mpbird (Lsyl bpa_passedC (iand ,(at 3 2) ,(at 3 3))) ,(fst (up 3)))
-					(mpbird (noteqd (Lsyl bpa_isProgramC ,(at 3 1))) ,(snd (up 3)))))))))))
 
-		# --On such a way the names stay or are given up
+		# --On the way from the branch to the 2nd arm the names stay or are given up
 		(define six-names '(g p j w d h q k x e))
 		(define (names-row g p j w d h q k x e) (str "((S = " (st g p j w d) #" /\ T = " (st h q k x e) #") /\ (" x " = " w #" \/ " x " = mz))"))
 		(define names-text (str "E. g E. p E. j E. w E. d E. h E. q E. k E. x E. e " (apply names-row (map symbol->string six-names))))
@@ -265,7 +242,7 @@
 			(let ((arm (str "((" order #" /\ " wide #") /\ ((blm_same " arming #" n q /\ blr_blocks n q A K) /\ blr_again m q A))")))
 				(str "(" arm #" /\ (blp_holds A m P /\ " (memory "n" "T") #")) /\ (T = " (st "g" "p" "j" "w" "d") #" /\ (blp_course E K R " chosen #" /\ ((v = w \/ v = mz) /\ bpa_names P " chosen "))) -> " (memory "q" chosen)))
 			(let* ((still `(Lsyl blp_memoryStill (iand ,(on 'anr 'anr 'anr 'anl) (mpbid (Lsyl blp_memoryC (iand ,same ,(on 'anr 'anl))) ,(on 'anl 'anr 'anr)))))
-					(booked `(Lsyl (!! bpa_bookedArm n1 x1 n2 x2 n3 x3 y3 t3) (iand (iand (iand ,(on 'anl 'anl 'anl 'anl) ,(on 'anl 'anl 'anr 'anl 'anl)) ,(on 'anl 'anl 'anr 'anr))
+					(booked `(Lsyl bpa_bookedArm (iand (iand (iand ,(on 'anl 'anl 'anl 'anl) ,(on 'anl 'anl 'anr 'anl 'anl)) ,(on 'anl 'anl 'anr 'anr))
 						(iand (Lsyl (!! bpa_bookedNames g1 p1 j1 w1 d1 h1 q1 k1 x4 e1) (iand ,(on 'anl 'anr 'anl) ,(on 'anr 'anr 'anr 'anr)))
 							(Lsyl (!! bpa_bookedHolds c s l g2 a z i j2 w2 d2) (Lsyl (Lsyl anl anl) ,still)))))))
 				(named `(Lsyl (bpa_memoryKept hK hR) (iand (iand ,(on 'anl 'anl) (iand ,(on 'anr 'anr 'anl) ,booked)) ,still)))))

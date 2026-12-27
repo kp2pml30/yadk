@@ -1,0 +1,9 @@
+import "items.mm0";
+import "../../../frontend/sx/text/unique.mm0";
+--| From the list `R` some items off the top lead to the list `S`, and none of them was an `op-program`
+def blp_isProgram (F: class) (.t .e .x: set): wff = $ E. t E. e E. x F = blt_with (pr blc_op_program t) e x $;
+def blp_passedRule (.i .y .f .r .s: set): class = $ relationClass i y (E. r y = pr r r \/ E. f E. r E. s ((pr r s e. i /\ ~ blp_isProgram f) /\ y = pr (pr f r) s)) $;
+def blp_passed (R S: class): wff = $ sx_ind blp_passedRule (pr R S) $;
+theorem blp_passedNone (R: class) (hR: $ xSet R $): $ T. -> blp_passed R R $;
+theorem blp_passedMore (F R S: class) (hF: $ xSet F $) (hR: $ xSet R $) (hS: $ xSet S $): $ blp_passed R S /\ ~ blp_isProgram F -> blp_passed (pr F R) S $;
+theorem blp_passedOut (F R S: class) (hF: $ xSet F $) (hR: $ xSet R $) (hS: $ xSet S $): $ blp_passed (pr F R) S -> S = pr F R \/ blp_passed R S $;

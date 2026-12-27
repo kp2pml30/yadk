@@ -31,11 +31,11 @@
 				(iand ,room-n (Lsyl blz_lowsAny ,nat-n)))))
 		(define any-now (on 'anr 'anr 'anr))
 		(define (few k) (list (num k) `(La1i ,(bkM-nat k)) `(Lsyl blz_roomFew (La1i (iani ,(bkM-nat k) ,(bkM-lt k 3))))))
-		(define (steps-of F name given text) (add-theorem F name '((E Nv class)) (str given " -> " (fits-text text)) '(:steps (by lia))))
+		(define (steps-of F name classes given text proof) (add-theorem F name `((,@classes class)) (str given " -> " (fits-text text)) `(:steps ,proof)))
 
 		(define body-items (str "(pr " block " (pr (blt_with (blt_put blc_any_to_any mz u4 u1 mz mz mz) mz mz) Is))"))
 		(define body-steps "(Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))")
-		(define F (steps-of F 'bpl_stepsBody "pNat E" body-steps))
+		(define F (steps-of F 'bpl_stepsBody '(E) "pNat E" body-steps '(by lia)))
 		(define F
 			(row-lift F 'bpl_liftBody "op-body" fields "E" "row-body" later '(n x) (asks "op-body" fields "E" (str "blr_namesOn Lo M A Un " body-items " u2 " (anys "u2") " Bc"))
 				body-items (made "u2") body-steps '(La1i bpl_stepsBody)
@@ -46,7 +46,7 @@
 		(define rest-items (str "(pr " block " (pr (blt_with (blt_put blc_op_load_names mz mz mz mz (pAdd (Tb1 u1) Nv) u1) Nm (blr_namesFrom Nm mz)) Is))"))
 		(define rest-steps "(pAdd (Tb0 (Tb1 u2)) (pAdd (pMul (Tb1 (Tb0 (Tb0 (Tb1 u2)))) E) (pAdd (Tb1 (Tb1 (Tb1 u1))) (pAdd (pMul u10 Nv) (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))))")
 		(define nats #"(pNat Nv /\ pNat E)")
-		(define F (steps-of F 'bpl_stepsRest (str nats #" /\ Nv = pAdd E (Tb1 u1)") rest-steps))
+		(define F (steps-of F 'bpl_stepsRest '(E Nv) (str nats #" /\ Nv = pAdd E (Tb1 u1)") rest-steps '(by lia :cert (#false ((0 16))))))
 		(define rest-given
 			(str "(" nats #" /\ ((paLT E " (number-text (- (offset "blc_names") 13)) #" /\ (Nv = pAdd E (Tb1 u1) /\ (pNat Nm /\ pAdd Nm u1 = Nv))) /\ blr_zeros X)) /\ "
 				(asks "op-rest" fields "E" (str "blr_namesOn Lo M A Un " rest-items " Nv " (anys "Nv") " Bc"))))
@@ -60,7 +60,7 @@
 
 		(define program-items "(blr_programItems Bv Vv Lv Is)")
 		(define program-steps "(Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u8)))))")
-		(define F (steps-of F 'bpl_stepsProgram "pNat E" program-steps))
+		(define F (steps-of F 'bpl_stepsProgram '(E) "pNat E" program-steps '(by lia)))
 		(define F
 			(row-lift F 'bpl_liftProgram "op-program" fields "E" "row-program" later '(n x)
 				(str "(" (below "Vv" slots) #" /\ ~ paLT Vv " (number-text 10) #") /\ " (asks "op-program" fields "E" (str "blr_splitsRun Lo M A Un " program-items " Bc Sh Be Lv Vv")))
@@ -70,7 +70,7 @@
 
 		(define enter-items "(blr_enterItems Bv Is)")
 		(define enter-steps "(Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))")
-		(define F (steps-of F 'bpl_stepsEnter "pNat E" enter-steps))
+		(define F (steps-of F 'bpl_stepsEnter '(E) "pNat E" enter-steps '(by lia)))
 		(define F
 			(row-lift F 'bpl_liftEnter "op-enter" fields "E" "row-enter" "(blr_lispGrows A)" '(n x m k z)
 				(asks "op-enter" fields "E" (str "blr_entersAny Lo M A Un " enter-items " Bc Sl")) enter-items "Y" enter-steps '(La1i bpl_stepsEnter)

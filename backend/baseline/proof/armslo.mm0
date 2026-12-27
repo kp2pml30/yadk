@@ -2,12 +2,7 @@ import "arming.mm0";
 import "armnames.mm0";
 import "stilllo.mm0";
 import "lasting.mm0";
---| From the list `R` some items off the top lead to the list `S`, and none of them was an `op-program`
-def blp_isProgram (F: class) (.t .e .x: set): wff = $ E. t E. e E. x F = blt_with (pr blc_op_program t) e x $;
-def blp_passedRule (.i .y .f .r .s: set): class = $ relationClass i y (E. r y = pr r r \/ E. f E. r E. s ((pr r s e. i /\ ~ blp_isProgram f) /\ y = pr (pr f r) s)) $;
-def blp_passed (R S: class): wff = $ sx_ind blp_passedRule (pr R S) $;
-theorem blp_passedNone (R: class) (hR: $ xSet R $): $ T. -> blp_passed R R $;
-theorem blp_passedMore (F R S: class) (hF: $ xSet F $) (hR: $ xSet R $) (hS: $ xSet S $): $ blp_passed R S /\ ~ blp_isProgram F -> blp_passed (pr F R) S $;
+import "passages.mm0";
 --| The lists at the start of both arms of a branch, each with the blocks that were read
 def blp_arms (.x .y .u .r .v .s: set): class = $ relationClass x y (E. u E. r E. v E. s ((x = pr u r /\ y = pr v s) /\ blp_passed r s)) $;
 theorem blp_armsPair (U R V S: class) (hU: $ xSet U $) (hR: $ xSet R $) (hV: $ xSet V $) (hS: $ xSet S $): $ blp_passed R S -> pr (pr U R) (pr V S) e. blp_arms $;
