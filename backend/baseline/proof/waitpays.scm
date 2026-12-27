@@ -1,4 +1,4 @@
-# What the blocks that haven't started may still cost: K for each place that means one of them. A block that starts pays from it for all that waits for it
+# What the blocks that haven't started may still cost: K for each place that means one of them. A block that starts takes its own off
 (define-library (backend baseline proof waitpays)
 	(import (owl toplevel)
 		(core file)
@@ -53,9 +53,6 @@
 
 		# --Block l starts
 		(define blocks #"(bcn_alone Ls Nb /\ (pNat l /\ paLT l Nb))")
-		(define covers (str "A. p A. n (blr_tally V Ls Z l p n -> ~ paLT q (pMul K n))"))
-		(define (takes u w f h) (str "(((bcn_adds " u " l " w #" /\ ~ bly_has " u #" l) /\ pr " u " " f " e. " waits ") -> E. " h " ((pNat " h #" /\ pr " w " " h " e. " waits #") /\ ~ paLT " f " (pAdd q " h ")))"))
-		(define (paid q) (str #"((pNat q /\ " covers #") /\ A. u A. w A. f " (takes "u" "w" "f" "h") ")"))
 		(theorem F bcn_covered ((K V Ls Z class) (l q e p n set))
 			(str "((" sized #" /\ (pNat e /\ bcn_count (bcn_places V Ls Z l) " double #" e)) /\ q = pMul K e) /\ blr_tally V Ls Z l p n -> ~ paLT q (pMul K n)")
 			(let* ((g (λ steps (apply on (append '(anl anl) steps)))) (under `(Lsyl bcn_tallyUnder (iand (iand ,(g 'anl 'anr) anr) ,(g 'anr 'anr)))))
@@ -76,11 +73,6 @@
 						(mpbird (noteqd ,(congr 'congr_paLT (from 3 'anr 'anr) (tr `(sylc pAddEq ,(from 4 'anl 'anr 'anr) ,put)
 								`(Lsyl bcn_timesTurn (iand (sylc pMulNat ,(k 4) ,e) (sylc pMulNat ,(k 4) ,a))) (sym `(Dmuladd ,(k 4) ,a ,e)))))
 							(Lsyl bcn_moreTimes (iand (iand (iand ,(k 4) (sylc pAddNat ,a ,e)) ,c) ,(snd two))))))))))))))))
-		(theorem F pub bcn_waitsStart ((K V Ls Z Nb class) (l set) (bound q p n u w f h set)) (str sized #" /\ " blocks " -> E. q " (paid "q"))
-			(named `(Lmpd (Lsyl (!! bcn_total e1) ,(whole (on 'anl))) (!! opsElim e1 (exp (!! opsUse q1 (Lsyl abl_natSet (sylc pMulNat ,(on 'anl 'anl 'anl) ,(on 'anr 'anl))) (!! xPut q ,S (iand
-				(iand (mpbird (Lsyl bNatCong ,put) (sylc pMulNat ,(from 2 'anl 'anl 'anl) ,(from 2 'anr 'anl)))
-					(!! iald p (!! iald n (exp (Lsyl bcn_covered (iand (iand (iand ,(from 3 'anl 'anl) ,(from 3 'anr)) (Lsyl ,put anl)) anr))))))
-				(!! iald u (!! iald w (!! iald f (exp (Lsyl (!! bcn_taken h) (iand (iand ,(from 3 'anl) (iand ,(from 3 'anr) (Lsyl ,put anl))) anr))))))))))))))
 
 		# --All of them cost no more than twice the length of the ELF
 		(theorem F pub bcn_waitsMost ((K V Ls Z Nb class) (u f set)) (str sized #" /\ pr u f e. " waits " -> ~ paLT (pMul K " double ") f")
