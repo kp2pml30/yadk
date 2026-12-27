@@ -36,7 +36,7 @@
 
 		# --The types of the names of the new block are all `any`
 		(define any '(La1i sx_isOTy_oAny))
-		(theorem F blz_anysC ((S T E J class)) #"S = T /\ E = J -> (blz_kinds S E (blr_anyTypes E) <-> blz_kinds T J (blr_anyTypes J))" (proof (by congr)))
+		(theorem F blz_slotAnysC ((S T E J class)) #"S = T /\ E = J -> (blz_kinds S E (blr_anyTypes E) <-> blz_kinds T J (blr_anyTypes J))" (proof (by congr)))
 		(theorem F blz_anysIsC ((S E X Y class)) "X = Y -> (blz_kinds S E X <-> blz_kinds S E Y)" (proof (by congr)))
 		(theorem F blz_anysNone ((bound b t c x set)) "T. -> blz_kinds sx_Nil mz (blr_anyTypes mz)"
 			(named '(iand (iand (La1i sx_isList_Nil) (mEqTrd (Lsyl natvEq blz_lenNil) (La1i natv_Z))) (!! iald b (!! iald t (!! iald c (exp (Lsyl blz_nilNot anr))))))))
@@ -48,15 +48,14 @@
 		(theorem F blz_typesC ((S T class)) "S = T -> s_lz_types S sx_oAny = s_lz_types T sx_oAny" (proof (by congr)))
 		(theorem F blz_anysTwo () (str "T. -> s_lz_types (s_lz_types sx_Nil sx_oAny) sx_oAny = " kinds)
 			`(mEqTrd (Lsyl blz_typesC blz_anysOne) (mEqTrd (Lsyl blz_typesUnder (iand ,any (iand (Lsyl sx_isOTy_el ,any) (La1i sx_isList_Nil)))) (sylc sx_Cons_eq ,same blz_anysOne))))
-		(theorem F blz_anyKinds () (str "T. -> blz_kinds " kinds " u2 (blr_anyTypes u2)")
-			`(mpbid (Lsyl blz_anysC (iand blz_anysTwo (mEqTrd (Lsyl Tsuceq blr_anyCount_0) blr_anyCount_1)))
-				(Lsyl blz_anysMore (iand (Lsyl blz_anysMore (iand blz_anysNone ,(nat 0))) (La1i (ax_mp ,(bkM-nat 0) blp_natUp))))))
+		(theorem F blz_slotAnyKinds () (str "T. -> blz_kinds " kinds " u2 (blr_anyTypes u2)")
+			(named `(mpbid (Lsyl blz_slotAnysC (iand blz_anysTwo (mEqTrd (Lsyl Tsuceq blr_anyCount_0) blr_anyCount_1)))
+				(Lsyl blz_anysMore (iand (Lsyl blz_anysMore (iand blz_anysNone ,(nat 0))) (La1i (ax_mp ,(bkM-nat 0) blp_natUp)))))))
 
 		# --The 2 halves
 		(theorem F blz_slotItemsC ((Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk D Ns Ef Bi V R J Re class))
 			"R = J -> (blz_sets Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk D Ns Ef Bi V R Re <-> blz_sets Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk D Ns Ef Bi V J Re)" (proof (by congr)))
 
-		(define only-means '(Ui Ii Ti Ai Oi Wi Yi Ci Li Ns Ef Bi Re))
 		(define only-lifts '(J V Vf B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Rn P L R N))
 
 		# The rows make an object of R slots and SIZE octets with the word `w`, and keep it in the slot `v`
@@ -122,15 +121,15 @@
 			(define opens-not `(Lsyl (blz_opensNot ,(num op) ,op-rest-set ,top-set ,@(map (λ (o) (ne op (offset o))) '("blc_op-block" "blc_any-block" "blc_op-start")) ,(bkM-lt (offset "blc_op-rest") op)) (La1i tru)))
 			(define loop-means (without '(Ui Ii Ti Ai Oi Wi Ci Ef Bi Re) mean-classes))
 			(let* ((F (list-ref joined 3))
-					(F (add-theorem F (named-it "Lift") `((,@lift-classes ,@(without only-means mean-classes) ,@only-means class) (b set) ,@lift-sets) (str given " -> " ranked)
-						`(Lsyl (,(string->symbol (str "blr_" row "Row")) hM hA hIs hFn hFa ,(set-of (car fields)) sxd_natvSet ,(set-of (cadr fields)) ,(set-of (caddr fields)) sxd_natvSet ,@(map hyp row-more) hY hB hC hO hG hZ)
-							(iand ,((get 'limits) (number-at (nums-at 'Lid)) (more-at 'Lid) (values-at 'Lid)) ,(on 'anl 'anr)))))
+					(F (add-theorem F (named-it "Lift") `((,@lift-classes ,@(without (get-or 'unused '(Yi)) loop-means) class) (b set) ,@lift-sets) (str given " -> " ranked)
+						(named `(Lsyl (,(string->symbol (str "blr_" row "Row")) hM hA hIs hFn hFa ,(set-of (car fields)) sxd_natvSet ,(set-of (cadr fields)) ,(set-of (caddr fields)) sxd_natvSet ,@(map hyp row-more) hY hB hC hO hG hZ)
+							(iand ,((get 'limits) (number-at (nums-at 'Lid)) (more-at 'Lid) (values-at 'Lid)) ,(on 'anl 'anr))))))
 					(F (add-theorem F (named-it "Means") `((,@(without lifts-alone lift-classes) ,@mean-classes class) ,@mean-sets) (str given " -> " means)
 						`(exp (Lsyl (blz_setsLift hY hY (xSetP (xSetP ,(num op) ,op-rest-set) ,top-set) hIs ,(caddr joined))
 							(iand
 								(mpbird (Lsyl blz_slotItemsC (Lsyl ,(named-it "Texts") ,((get 'word-is) (more-at 'anl))))
 									(Lsyl (,(named-it "Sets") hEc ,@(map hyp (get 'names)) hHk hY hDn ,@(map hyp numbers) ,@(map hyp (get-or 'mean-sets '())) ,from-set blr_anySet hIs hRe)
-										(iand (iand (iand ,((get-or 'nums-for (λ (number more) (nums-at 'anl))) (number-at (nums-at 'anl)) (more-at 'anl)) (iand (Lsyl blz_namesOne (La1i tru)) (iand (Lsyl blz_anyKinds (La1i tru)) ,(on 'anl 'anr 'anr 'anr)))) (iand ,(on 'anl 'anr 'anl 'anl) ,((get-or 'values-for (λ (more values) values)) (more-at 'anl) (values-at 'anl)))) anr)))
+										(iand (iand (iand ,((get-or 'nums-for (λ (number more) (nums-at 'anl))) (number-at (nums-at 'anl)) (more-at 'anl)) (iand (Lsyl blz_namesOne (La1i tru)) (iand (Lsyl blz_slotAnyKinds (La1i tru)) ,(on 'anl 'anr 'anr 'anr)))) (iand ,(on 'anl 'anr 'anl 'anl) ,((get-or 'values-for (λ (more values) values)) (more-at 'anl) (values-at 'anl)))) anr)))
 								(iand ,(on 'anl 'anr 'anr 'anl) ,opens-not))))))
 					(F (add-public F (named-it "Row") `((,@lift-classes ,@mean-classes class) (b set) ,@all-sets) (str given " -> " ranked #" /\ (" means ")")
 						`(iand (,(named-it "Lift") ,@(map car lift-sets)) (,(named-it "Means") ,@(map car mean-sets)))))
@@ -145,7 +144,7 @@
 
 		(define F (slot-join F "word"
 			`((way ,word-way) (slots 0) (numbers (Vn Mn Wn)) (more #false) (fields (Bv Dv Wn)) (made (Vn Wn)) (parts ()) (letters ()) (word "(natv Wn)") (word-set sxd_natvSet) (word-is ,(λ (more) same))
-				(names ()) (values ,#"(lz_small Yi Ec (natv Wn) /\ yb_bits u40 (natv Wn))")
+				(names ()) (unused ()) (values ,#"(lz_small Yi Ec (natv Wn) /\ yb_bits u40 (natv Wn))")
 				(limits ,(λ (number more values) `(iand (Lsyl natvNat ,(number 'Wn)) (Lsyl anl ,(fst values))))))))
 		(define F (slot-join F "two"
 			`((way ,two-way) (slots 2) (numbers (Vn Mn Wn An Gn)) (fields (An Gn Vv)) (made (An Vn Gn Vv)) (parts ,(append (part-items 0 'a) (part-items 1 'g))) (letters ((a . An) (g . Gn)))
