@@ -57,5 +57,5 @@
 			F (foldr append '() (map car takes:groups))))
 		(theorem F bcn_takesHas ((I K H G P Q class)) "bld_takes I K H G P Q -> bcn_has I"
 			(cases (map (λ (g) `(Lsyl ,(cases (map (λ (op) `(mpbird bcn_hasC (La1i ,(has-name op)))) (car g))) anl)) takes:groups)))
-		(theorem F pub bcn_stepsCover () "bld_covers bcn_steps" (named `(!! ax_gen i ,(el-ex '(k1 h1 g1 p1 q1) 'bcn_takesHas))))
+		(theorem F pub bcn_stepsCover () "bld_covers bcn_steps" (named `(!! ax_gen i ,(el-ex '(k h g p r) 'bcn_takesHas))))
 ))
