@@ -58,7 +58,7 @@
 		(def F blr_unplaced ((O A Be class) (dummy l set)) wff #"A. l ((pNat l /\ paLT l Be) -> mem_raw_loadRel O (pAdd (pAdd A blc_size_arena) (pMul u8 l)) u8 mz)")
 		(def F blr_cleared ((M O A I N K class) (dummy r h j x v w set)) wff
 			(str "E. r E. h E. j ((((" (header "rank" "r") #" /\ " (header "blocks" "h") #") /\ (blt_records N j /\ (blr_fixed O A /\ blr_headed O A r h (pAdd j u2)))) /\ "
-				"(((" (word "block_count" "(pAdd h u1)") #" /\ (" (word "stage" "mz") #" /\ " (word "wide" "mz") #")) /\ (" (word "last_block" "mz") #" /\ " (word "scope" "mz") #")) /\ "
+				"(((" (word "block_count" "(pAdd h u1)") #" /\ (" (word "stage" "mz") #" /\ " (word "wide" "mz") #")) /\ (" (word "last_block" "mz") #" /\ (" (word "scope" "mz") #" /\ " (word "gen" "mz") #"))) /\ "
 				"(" (word "blocks_seen" "mz") #" /\ (" (word "lambda" "mz") #" /\ " (word "lambda_end" "mz") #")))) /\ "
 				"(((" (word "next" "(pAdd I u40)") #" /\ " (word "stop" "(pAdd I N)") #") /\ " (word "top" "(pAdd A blf_stack)") #") /\ (blr_ranged O A r /\ blr_unplaced O A (pAdd j u2)))) /\ "
 				#"(A. x A. v A. w (blr_isKnown x -> bla_words M (blr_knownName A x) v w -> bla_words O (blr_knownName A x) mz w) /\ blm_same (blm_span A (pAdd A K)) M O)"))

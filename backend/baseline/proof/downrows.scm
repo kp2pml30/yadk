@@ -69,7 +69,7 @@
 
 		# and nothing is of another value
 		(theorem F blq_plainValue ((O Z class)) #"blq_value O Z /\ blq_plain O -> Z = pr mz mz"
-			(named `(Lmpd anl (eord (exp ,(with 'm1 'anr (with 'k1 'anr `(sylc absurd ,(from 3 'anr 'anr) (Lsyl (!! iex m1) (Lsyl (!! iex k1) ,(from 0 'anr 'anl))))))) (exp (Lsyl anr anr))))))
+			(named `(Lmpd anl (eord (exp ,(with 'm1 'anr (with 'k1 'anr `(sylc absurd ,(from 3 'anr 'anr) (Lsyl (!! iex m1) (Lsyl (!! iex k1) ,(from 0 'anr 'anl))))))) (exp (Lsyl anl (Lsyl anr anr)))))))
 		(define (add-nat F name kind numbers)
 			(add-theorem F name '((I class)) (str kind " I -> pNat I") (foldr (λ (k r) (let ((p `(mpbird bNatCong (La1i ,(bkM-nat k))))) (if r `(eori ,p ,r) p))) #false numbers)))
 		(define F (add-nat F 'blq_natOne "bpr_isOne" ones))

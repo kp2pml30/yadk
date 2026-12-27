@@ -63,6 +63,9 @@
 			(flat #"A. m A. u A. i A. f A. e A. x A. r ((pr m (pr u (pr i (pr (blt_with f e x) r))) e. Lo /\ (E. l blt_starts f l \/ E. t f = pr blc_op_start t)) -> blr_alone Ev C)"))
 		(def F blr_lowsGo ((Lo class) (dummy m u f e x r l set)) wff
 			#"A. m A. u A. f A. e A. x A. r ((pr m (pr u (pr (blt_with f e x) r)) e. Lo /\ (blt_isLow f /\ ~ E. l blt_starts f l)) -> pr m (pr u r) e. Lo)")
+		(def F blr_calledThere ((A Lo class) (dummy m u i n a b c d v e x r set)) wff
+			(flat #"A. m A. u A. i A. n A. a A. b A. c A. d A. v A. e A. x A. r (pr m (pr u (pr (blt_with (blt_put i n a b c d v) e x) r)) e. Lo ->
+			((i = blc_any_addr \/ i = blc_any_jump) -> blr_there m A (pAdd u1 b)) /\ (i = blc_op_new -> blr_there m A (pAdd u1 c) /\ blr_there m A (pAdd u1 d)))"))
 		(def F blr_lasts ((A Lo class) (dummy m u c set)) wff
 			(str #"A. m A. u (pr m (pr u mz) e. Lo -> blr_started m A u /\ (E. c (" (word "m" "blocks_seen" "c") #" /\ " (word "m" "block_count" "c") #") /\ "
 				"(" (word "m" "rank" "u2") " -> " (word "m" "stage" "u2") ")))"))

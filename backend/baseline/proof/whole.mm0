@@ -41,7 +41,7 @@ def blr_cleared (M O A I N K: class) (.r .h .j .x .v .w: set): wff =
   $ E. r E. h E. j ((((mem_raw_loadRel M (pAdd I blf_header_rank) u8 r /\ mem_raw_loadRel M (pAdd I blf_header_blocks) u8 h) /\
       (blt_records N j /\ (blr_fixed O A /\ blr_headed O A r h (pAdd j u2)))) /\
     (((mem_raw_loadRel O (pAdd A blf_block_count) u8 (pAdd h u1) /\ (mem_raw_loadRel O (pAdd A blf_stage) u8 mz /\ mem_raw_loadRel O (pAdd A blf_wide) u8 mz)) /\
-      (mem_raw_loadRel O (pAdd A blf_last_block) u8 mz /\ mem_raw_loadRel O (pAdd A blf_scope) u8 mz)) /\
+      (mem_raw_loadRel O (pAdd A blf_last_block) u8 mz /\ (mem_raw_loadRel O (pAdd A blf_scope) u8 mz /\ mem_raw_loadRel O (pAdd A blf_gen) u8 mz))) /\
       (mem_raw_loadRel O (pAdd A blf_blocks_seen) u8 mz /\ (mem_raw_loadRel O (pAdd A blf_lambda) u8 mz /\ mem_raw_loadRel O (pAdd A blf_lambda_end) u8 mz)))) /\
     (((mem_raw_loadRel O (pAdd A blf_next) u8 (pAdd I u40) /\ mem_raw_loadRel O (pAdd A blf_stop) u8 (pAdd I N)) /\ mem_raw_loadRel O (pAdd A blf_top) u8 (pAdd A blf_stack)) /\
       (blr_ranged O A r /\ blr_unplaced O A (pAdd j u2)))) /\

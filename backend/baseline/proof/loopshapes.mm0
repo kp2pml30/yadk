@@ -63,6 +63,10 @@ def blr_lone (C Ev Lo: class) (.m .u .i .f .e .x .r .l .t: set): wff = $ A. m A.
 --| For `Lo` any other item of rank 0 is done when it is at work
 def blr_lowsGo (Lo: class) (.m .u .f .e .x .r .l: set): wff = $
   A. m A. u A. f A. e A. x A. r ((pr m (pr u (pr (blt_with f e x) r)) e. Lo /\ (blt_isLow f /\ ~ E. l blt_starts f l)) -> pr m (pr u r) e. Lo) $;
+--| The blocks that an item of rank 1 at work names are there already
+def blr_calledThere (A Lo: class) (.m .u .i .n .a .b .c .d .v .e .x .r: set): wff = $
+  A. m A. u A. i A. n A. a A. b A. c A. d A. v A. e A. x A. r (pr m (pr u (pr (blt_with (blt_put i n a b c d v) e x) r)) e. Lo ->
+  ((i = blc_any_addr \/ i = blc_any_jump) -> blr_there m A (pAdd u1 b)) /\ (i = blc_op_new -> blr_there m A (pAdd u1 c) /\ blr_there m A (pAdd u1 d))) $;
 --| And where nothing is to come the program is whole: each block that was read has started, and there are as many as `finish` wants
 def blr_lasts (A Lo: class) (.m .u .c: set): wff = $
   A. m A. u (pr m (pr u mz) e. Lo -> blr_started m A u /\ (E. c (mem_raw_loadRel m (pAdd A blf_blocks_seen) u8 c /\ mem_raw_loadRel m (pAdd A blf_block_count) u8 c) /\
