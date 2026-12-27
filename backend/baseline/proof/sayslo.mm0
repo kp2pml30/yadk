@@ -1,5 +1,9 @@
 import "stilllo.mm0";
 import "pushcourse.mm0";
 import "lasting.mm0";
---| By `Lo` of rank 2 each block that an item of rank 0 names is one of the `K`, and is counted already
+--| By `Lo` of rank 2 each block that the item at work calls is one of the `K`, and is counted already
+theorem blp_loCalls (A V K Es G Q W: class) (m u f e x r y: set) {t: set} (hK: $ xSet K $):
+  $ pr m (pr u (pr (blt_with f e x) r)) e. blp_lo A V K Es G Q W /\ blp_calls (blt_with f e x) y ->
+    ((pNat y /\ paLT y K) /\ E. t (mem_raw_loadRel m (pAdd A blf_block_count) u8 t /\ paLT y t)) $;
+--| So each block that an item of rank 0 names is one of the `K`, and is counted already
 theorem blp_loSays (A V K Es G Q W: class) (hK: $ xSet K $): $ blr_says A K (blp_lo A V K Es G Q W) $;
