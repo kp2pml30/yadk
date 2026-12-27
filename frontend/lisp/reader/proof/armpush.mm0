@@ -1,0 +1,27 @@
+import "armfinish.mm0";
+import "armways.mm0";
+--| From the raw postcondition of the two-push path to the next iteration.
+theorem lrl_choicePushed (P L R M A Q O Y T F U K: class) (b o p y q v w s d r u: set) {m h i j n z a l g k f x: set}
+  (hA: $ xSet A $) (hK: $ pNat K $):
+  $ (((lrl_goesOn P L R A Q O Y T F o w K b /\ o = lra_st (pr h i) j n z a l) /\
+      (w = pAdd d v /\ lrl_does M (lrc_nodes A Q) (lrn_leafs Y T) (lrc_symbols A Q) u2 p g k f x y h d)) /\
+    lrl_working P L M A Q O Y T F U (pr (ms f) (pr (ms f) q)) q v w s i (lra_one f (lra_let f (ll_isFalse x) j)) n z a l) /\
+    ((((pNat A /\ pNat Q) /\ lrl_stack M (lrc_todos A Q) u s) /\
+      (~ paLT (lrc_consts_at A Q) (pAdd u u80) /\ mem_raw_loadRel M (pAdd p u10) u8 r)) /\
+     (blm_same (blm_and (blm_span (pAdd A blf_reader_todo) (pAdd A blf_reader_todos)) (blm_span (pAdd u mz) (pAdd u u80))) M m /\
+      (lrc_top m A (pAdd u u80) /\
+       (mem_raw_loadRel m u u8 mz /\
+       (mem_raw_loadRel m (pAdd u u8) u8 p /\
+       (mem_raw_loadRel m (pAdd u u10) u8 g /\
+       (mem_raw_loadRel m (pAdd u (Tb0 (Tb0 (Tb0 (Tb1 u1))))) u8 k /\
+       (mem_raw_loadRel m (pAdd u u20) u8 (ms f) /\
+       (mem_raw_loadRel m (pAdd u (Tb0 (Tb0 (Tb0 (Tb1 u2))))) u8 mz /\
+       (mem_raw_loadRel m (pAdd u (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) u8 mz /\
+       (mem_raw_loadRel m (pAdd u u40) u8 mz /\
+       (mem_raw_loadRel m (pAdd u (Tb0 (Tb0 (Tb0 (Tb1 u4))))) u8 r /\
+       (mem_raw_loadRel m (pAdd u (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) u8 g /\
+       (mem_raw_loadRel m (pAdd u (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2)))))) u8 k /\
+       (mem_raw_loadRel m (pAdd u (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) u8 (ms f) /\
+       (mem_raw_loadRel m (pAdd u (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))))) u8 mz /\
+        mem_raw_loadRel m (pAdd u (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))))) u8 mz)))))))))))))))) ->
+    blp_ok P L R lrc_next m (sxd_from1 (cgr_w A mz)) b (lrl_left Q w K) $;
