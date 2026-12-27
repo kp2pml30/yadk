@@ -63,7 +63,7 @@ theorem blz_programRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Z
 --| What `Lo` has to give to `row-enter` whatever the names are: all `Sl` constants are there, and the items `Js` are right at the stage of the bodies, with the same names
 def blr_entersAny (Lo M A Un Js Bc Sl: class) (.m .n .x: set): wff =
   $ (mem_raw_loadRel M (pAdd A blf_block_count) u8 Bc /\ (mem_raw_loadRel M (pAdd A blf_slot) u8 Sl /\ mem_raw_loadRel M (pAdd A blf_slots) u8 Sl)) /\
-    A. m ((blm_same (blr_recording A) M m /\ (mem_raw_loadRel m (pAdd A blf_block_count) u8 Bc /\
+    A. m ((blm_same (blr_staging A) M m /\ (mem_raw_loadRel m (pAdd A blf_block_count) u8 Bc /\
       ((mem_raw_loadRel m (pAdd A blf_stage) u8 u2 /\ (mem_raw_loadRel m (pAdd A blf_slot) u8 Sl /\ mem_raw_loadRel m (pAdd A blf_slots) u8 Sl)) /\
         E. n E. x (blr_lispBook M A n x /\ blr_lispBook m A n x)))) -> pr m (pr Un Js) e. Lo) $;
 --| Both halves of `row-enter`: what the loop knows stays, and with all `Ns` constants in `rt` it is safe to go to the entry's block `Qn`

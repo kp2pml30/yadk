@@ -1,6 +1,7 @@
 import "anys.mm0";
 import "cuts.mm0";
 import "programs.mm0";
+import "stagings.mm0";
 import "steadies.mm0";
 --| What `row-program` makes: the block `Bv`, a new object of `Vv` slots and 8 octets, the next block with the label `Lv`, and in it the size of nothing given out,
 --| 0, in the octets of the object, which is then `rt`
@@ -17,7 +18,7 @@ def blr_programItems (Bv Vv Lv Is: class): class =
 def blr_splitsRun (Lo M A Un Js Bc Sh Be Lv Sl: class) (.m: set): wff =
   $ (((mem_raw_loadRel M (pAdd A blf_block_count) u8 Bc /\ (pNat Bc /\ paLT Bc u10000000000)) /\ (mem_raw_loadRel M (pAdd A blf_shift) u8 Sh /\ (pNat Lv /\ pAdd Lv Sh = Bc))) /\
       (mem_raw_loadRel M (pAdd A blf_blocks_end) u8 Be /\ paLT Bc Be)) /\
-    A. m ((blm_same (blr_recording A) M m /\ (mem_raw_loadRel m (pAdd A blf_block_count) u8 (pAdd u1 Bc) /\
+    A. m ((blm_same (blr_staging A) M m /\ (mem_raw_loadRel m (pAdd A blf_block_count) u8 (pAdd u1 Bc) /\
       ((mem_raw_loadRel m (pAdd A blf_stage) u8 u1 /\ (mem_raw_loadRel m (pAdd A blf_slot) u8 mz /\ mem_raw_loadRel m (pAdd A blf_slots) u8 Sl)) /\
         blr_lispBook m A mz (blr_anyTypes (ms (ms mz)))))) -> pr m (pr Un Js) e. Lo) $;
 --| `row-program`: it makes these items of the record at work, for `Vv` constants, of which every program has 10

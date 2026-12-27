@@ -183,7 +183,7 @@
 		(define (counts-at m) (str "mem_raw_loadRel " m " (pAdd A blf_block_count) u8 Bc"))
 		(define (slots-at m) (str "(mem_raw_loadRel " m #" (pAdd A blf_slot) u8 Sl /\ mem_raw_loadRel " m " (pAdd A blf_slots) u8 Sl)"))
 		(define enters-text
-			(str "(" (counts-at "M") #" /\ " (slots-at "M") #") /\ A. m ((blm_same (blr_recording A) M m /\ (" (counts-at "m") #" /\ ((mem_raw_loadRel m (pAdd A blf_stage) u8 u2 /\ "
+			(str "(" (counts-at "M") #" /\ " (slots-at "M") #") /\ A. m ((blm_same (blr_staging A) M m /\ (" (counts-at "m") #" /\ ((mem_raw_loadRel m (pAdd A blf_stage) u8 u2 /\ "
 				(slots-at "m") #") /\ " stays "))) -> pr m (pr Un Js) e. Lo)"))
 		(def F pub blr_entersAny ((Lo M A Un Js Bc Sl class) (dummy m n x set)) wff enters-text)
 		(theorem F blr_entersAnyAll ((Lo M A Un Js Bc Sl class) (bound m n x set)) (str "blr_entersAny Lo M A Un Js Bc Sl -> " enters-text) (named 'Lid))

@@ -1,4 +1,5 @@
 import "cuts.mm0";
+import "stagings.mm0";
 import "steadies.mm0";
 --| What `row-enter` makes: the address of the 1st block of the Lisp, and the jump to the runtime's block that runs it, with `rt` and this address
 def blr_enterItems (Bv Is: class): class =
@@ -7,7 +8,7 @@ def blr_enterItems (Bv Is: class): class =
 --| What `Lo` has to give to `row-enter`: all `Sl` constants are there, and the items `Js` are right at the stage of the bodies
 def blr_entersOn (Lo M A Un Js Nx Tx Bc Sl: class) (.m: set): wff =
   $ (mem_raw_loadRel M (pAdd A blf_block_count) u8 Bc /\ (mem_raw_loadRel M (pAdd A blf_slot) u8 Sl /\ mem_raw_loadRel M (pAdd A blf_slots) u8 Sl)) /\
-    A. m ((blm_same (blr_recording A) M m /\ (mem_raw_loadRel m (pAdd A blf_block_count) u8 Bc /\
+    A. m ((blm_same (blr_staging A) M m /\ (mem_raw_loadRel m (pAdd A blf_block_count) u8 Bc /\
       ((mem_raw_loadRel m (pAdd A blf_stage) u8 u2 /\ (mem_raw_loadRel m (pAdd A blf_slot) u8 Sl /\ mem_raw_loadRel m (pAdd A blf_slots) u8 Sl)) /\
         blr_lispBook m A Nx Tx))) -> pr m (pr Un Js) e. Lo) $;
 --| `row-enter`: it makes these items of the record at work, and the names stay as they are

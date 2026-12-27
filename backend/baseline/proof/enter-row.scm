@@ -15,13 +15,16 @@
 		(only (backend baseline proof objects) add-public)
 		(backend baseline proof regions)
 		(only (backend baseline proof splits) made-text pushed-chain recording-spans)
+		(only (backend baseline proof stagings) staging-spans)
 		(only (backend baseline proof steadies) jump-to typed typed-set)
 		(prefix (only (backend baseline proof cuts) F) backend/baseline/proof/cuts:)
+		(prefix (only (backend baseline proof stagings) F) backend/baseline/proof/stagings:)
 		(prefix (only (backend baseline proof steadies) F) backend/baseline/proof/steadies:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/enter-row"))
 		(import-unit F backend/baseline/proof/cuts:F)
+		(import-unit F backend/baseline/proof/stagings:F)
 		(import-unit F backend/baseline/proof/steadies:F)
 		(define str string-append)
 		(define (on . steps) (apply pth (cons 'Lid steps)))
@@ -64,7 +67,7 @@
 		# --What `Lo` has to give
 		(define (word-at m f v) (str "mem_raw_loadRel " m " (pAdd A blf_" f ") u8 " v))
 		(define on-text
-			(str "(" (word-at "M" "block_count" "Bc") #" /\ (" (word-at "M" "slot" "Sl") #" /\ " (word-at "M" "slots" "Sl") #")) /\ A. m ((blm_same (blr_recording A) M m /\ (" (word-at "m" "block_count" "Bc")
+			(str "(" (word-at "M" "block_count" "Bc") #" /\ (" (word-at "M" "slot" "Sl") #" /\ " (word-at "M" "slots" "Sl") #")) /\ A. m ((blm_same (blr_staging A) M m /\ (" (word-at "m" "block_count" "Bc")
 				#" /\ ((" (word-at "m" "stage" "u2") #" /\ (" (word-at "m" "slot" "Sl") #" /\ " (word-at "m" "slots" "Sl") #")) /\ blr_lispBook m A Nx Tx))) -> pr m (pr Un Js) e. Lo)"))
 		(def F pub blr_entersOn ((Lo M A Un Js Nx Tx Bc Sl class) (dummy m set)) wff on-text)
 		(theorem F blr_entersOnAll ((Lo M A Un Js Nx Tx Bc Sl class) (bound m set)) (str "blr_entersOn Lo M A Un Js Nx Tx Bc Sl -> " on-text) (named 'Lid))
@@ -108,6 +111,7 @@
 			(let* ((ready (on 'anl 'anl 'anl)) (ordered (on 'anl 'anl 'anr)) (item-p (on 'anl 'anr)) (nn (on 'anr 'anl 'anl)) (book (on 'anr 'anl 'anr 'anl)) (way-p (on 'anr 'anr 'anl)) (low (pth ready 'anr 'anl 'anr))
 					(goes-now `(Lsyl (!! blr_entersOnAll m) ,(on 'anr 'anl 'anr 'anr))) (at-start (fst goes-now)) (got (λ (i) (fst (after-facts i 'anr))))
 					(wrote-m `(Lsyl blm_sameLess (iand (Lsyl blr_enterWrites ,(up ordered)) ,(got 0)))) (recorded `(Lsyl blm_sameLess (iand ,(region-less (up ordered) spans recording-spans) ,wrote-m)))
+					(staged `(Lsyl blm_sameLess (iand ,(region-less (up ordered) spans staging-spans) ,wrote-m)))
 					(k-fits `(iand (Lsyl blr_twoNat ,(up (fst nn))) (mpbid (noteqd ,(congr 'congr_paLT same `(Lsyl blr_twoMore ,(up (fst nn))))) ,(up (snd nn)))))
 					(any-bound `(iand ,(up (fst nn)) (Lsyl blr_belowNext ,(up (fst nn)))))
 					(spares `(iand ,(region-far (up ordered) spans '(("numbers" "types"))) (Lsyl blm_farLess (iand ,(region-far (up ordered) spans '(("types" "places"))) (Lsyl blr_enterTypes (iand ,(up ordered) ,k-fits))))))
@@ -118,7 +122,7 @@
 					(post `(iand (iand ,recorded (iand ,(got 1) ,grown)) (iand
 						(iand (Lmpd ,new-book (Lsyl (!! blr_lispSays k x) (La1i (iani xSetS (iani (iani hNn hXt) (xSetP hNn hXt))))))
 							(Lsyl (!! blr_stillLast d f u v i j k w x hM xSetS hNn) (iand (iand (La1i (xSetP hNn hXt)) ,firm) ,after)))
-						(Lmpd (iand ,recorded (iand ,(got 3) (iand (iand ,(got 4) (iand ,(got 5) ,(got 6))) ,new-book))) (Lsyl (!! eal m) ,(up (snd goes-now))))))))
+						(Lmpd (iand ,staged (iand ,(got 3) (iand (iand ,(got 4) (iand ,(got 5) ,(got 6))) ,new-book))) (Lsyl (!! eal m) ,(up (snd goes-now))))))))
 				(named `(Lsyl (!! blr_enter_way_in m hM) (iand ,ready (iand
 					(!! iald m (exp (Lmpd ,post (Lsyl (!! eal m) ,(up `(Lsyl (!! blr_steadyEndingAll m) ,(on 'anr 'anr 'anr)))))))
 					,(needs (list-ref enter-way 2)
