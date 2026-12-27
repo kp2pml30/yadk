@@ -44,7 +44,7 @@
 		# --The comparisons: TAG, the constructor, its op, the condition of the jump, and the way behind `compare`
 		(define op-eq (offset "blc_op-eq"))
 		(define op-ltu (offset "blc_op-ltu"))
-		(define kinds (map (λ (jump more) (list (car jump) (cadr jump) (car more) (caddr jump) (cadr more))) jumps (list (list op-eq branch-eq) (list op-ltu branch-ltu))))
+		(define kinds (zip (λ (jump more) (list (car jump) (cadr jump) (car more) (caddr jump) (cadr more))) jumps (list (list op-eq branch-eq) (list op-ltu branch-ltu))))
 		(define (tag-of k) (car k))
 		(define (term-of k) (str "(sx_" (cadr k) " Y Yz)"))
 		(define (op-of k) (list-ref k 2))
