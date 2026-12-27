@@ -48,10 +48,16 @@ def blr_blocksGo (A B C S Nb Lo: class) (.m .n .u .f .e .x .r .l .k .t: set): wf
 def blr_namesGo (A B C S Nb Ev Eh En: class) (.m .n .h .f .e .x .v .l: set): wff = $
   A. m A. n A. h A. f A. e A. x A. v A. l (((pr m h e. Ev /\ pr (pr h (blt_with f e x)) v e. En) /\
     ((blt_starts f l /\ blr_fresh m A l e) /\ (blm_same (blr_beginning A B C S) m n /\ blr_begins m n A Nb l))) -> pr n v e. Ev /\ pr h (pr m n) e. Eh) $;
+--| The names `H` have the number `C` of blocks. And no name is of a later block than `last-block`: `Ev` has only such pairs
+def blr_fitting (C H: class): wff = $ blr_single H /\ pr blc_names C e. H $;
+def blr_dated (M A: class) (.g .c: set): wff = $ E. g E. c ((mem_raw_loadRel M (pAdd A blf_gen) u8 g /\ mem_raw_loadRel M (pAdd A blf_last_block) u8 c) /\ ~ paLT c g) $;
+def blr_dates (A Ev: class) (.m .y: set): wff = $ A. m A. y (pr m y e. Ev -> blr_dated m A) $;
+def blr_sized (Ev A C: class) (.m .y: set): class = $ relationClass m y ((pr m y e. Ev /\ blr_dated m A) /\ pr blc_names C e. y) $;
 --| Behind a 1st arm the names that are known may be others than the `h` of `blt_shows`. A block or the start comes right behind another item only in rank 0, where
 --| `Ev` has any `h`
-def blr_lone (A Ev Lo: class) (.m .u .i .f .e .x .r .h .l .t: set): wff = $ A. m A. u A. i A. f A. e A. x A. r A. h (
-  ((pr m (pr u (pr i (pr (blt_with f e x) r))) e. Lo /\ (E. l blt_starts f l \/ E. t f = pr blc_op_start t)) /\ (blr_room m A h /\ blr_single h)) -> pr m h e. Ev) $;
+def blr_alone (Ev C: class) (.n .y .h: set): wff = $ A. n A. y A. h ((pr n y e. Ev /\ blr_fitting C h) -> pr n h e. Ev) $;
+def blr_lone (C Ev Lo: class) (.m .u .i .f .e .x .r .l .t: set): wff = $ A. m A. u A. i A. f A. e A. x A. r (
+  (pr m (pr u (pr i (pr (blt_with f e x) r))) e. Lo /\ (E. l blt_starts f l \/ E. t f = pr blc_op_start t)) -> blr_alone Ev C) $;
 --| For `Lo` any other item of rank 0 is done when it is at work
 def blr_lowsGo (Lo: class) (.m .u .f .e .x .r .l: set): wff = $
   A. m A. u A. f A. e A. x A. r ((pr m (pr u (pr (blt_with f e x) r)) e. Lo /\ (blt_isLow f /\ ~ E. l blt_starts f l)) -> pr m (pr u r) e. Lo) $;
