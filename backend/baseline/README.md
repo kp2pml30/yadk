@@ -175,6 +175,19 @@ With records as output, the names and widths of the ranks 0 and 1 aren't all che
 
 Refused although `ol-program` takes it: `forget` in rank 1 (52) with a name from 4096 on.
 
+## How long it takes
+
+The steps are linear in the octets of the input. `proof/linear` proves that for the numbers of steps in its tables; that the rows keep to these numbers
+is not proved for all of them yet. A step is 1 op or jump of the compiler's own code after the lowering of M-YAIR, not an instruction of the processor and no
+time. For `N` octets of input there are at most `(2688 + 128 * r) * N` steps, and a constant for the start and the end:
+
+- 2688 for the items: a row takes at most 2048 steps and 256 for each word of its item, and the record pays for all items that are made of it
+- `r` is 1 turn of the loop that patches the places which wait for a block. An octet of input becomes at most 64 octets of ELF, and each of these is counted
+  as 2 places
+
+This is a bound for the worst input, with round numbers, and far from what a program takes: most rows have 60 to 800 steps, and a place that waits has 4
+octets of its own. Only times were measured, no steps: the 1.764 ms above are 15 ns for each octet of records.
+
 ## Files
 
 - `arena.myair`: the input, the ops, the state, the limits, the used fields of each op

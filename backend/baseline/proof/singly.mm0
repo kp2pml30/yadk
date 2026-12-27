@@ -1,0 +1,6 @@
+import "tolls.mm0";
+import "onesum.mm0";
+--| The table `T` has 1 row at most for each op
+def bld_single (T: class) (.i .k .w .p .q: set): wff = $ A. i A. k A. w A. p A. q ((pr i (pr k w) e. T /\ pr i (pr p q) e. T) -> (k = p /\ w = q)) $;
+--| Then each item has 1 cost at most
+theorem bld_costsOnce (T: class): $ bld_single T -> bli_once (bld_costs T) $;

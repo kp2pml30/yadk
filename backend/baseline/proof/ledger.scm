@@ -42,19 +42,19 @@
 		(def F bld_changes0 ((dummy i y k h g set)) class (table "h u1"))
 		(def F bld_opens0 ((dummy i y k h g set)) class (table "g mz"))
 
-		# --A cost set from a table: K and W for each word of the list
-		(define cost "pr (blt_with (blt_put i n a b c d v) e x) (pAdd k (pMul w e))")
-		(define cost-names '(i n a b c d v e x k w))
-		(define some "E. i E. n E. a E. b E. c E. d E. v E. e E. x E. k E. w ")
+		# --A cost set from a table: K and W for each word of the list. What is behind the op `i` of an item doesn't matter
+		(define cost "pr (blt_with (pr i a) e x) (pAdd k (pMul w e))")
+		(define cost-names '(i a e x k w))
+		(define some "E. i E. a E. e E. x E. k E. w ")
 		(define (cost-is y) (str some "(" y " = " cost #" /\ (pNat e /\ pr i (pr k w) e. T))"))
-		(def F bld_costs ((T class) (dummy y i n a b c d v e x k w set)) class (str "{y | " (cost-is "y") "}"))
-		(theorem F bld_costC ((T Z class) (y set) (bound i n a b c d v e x k w set)) (str "y = Z -> (" (cost-is "y") " <-> " (cost-is "Z") ")") (proof (by congr)))
-		(theorem F bld_costSet ((T class) (y set) (bound i n a b c d v e x k w set)) (str "y = " cost #" /\ (pNat e /\ pr i (pr k w) e. T) -> y e. bld_costs T")
+		(def F bld_costs ((T class) (dummy y i a e x k w set)) class (str "{y | " (cost-is "y") "}"))
+		(theorem F bld_costC ((T Z class) (y set) (bound i a e x k w set)) (str "y = Z -> (" (cost-is "y") " <-> " (cost-is "Z") ")") (proof (by congr)))
+		(theorem F bld_costSet ((T class) (y set) (bound i a e x k w set)) (str "y = " cost #" /\ (pNat e /\ pr i (pr k w) e. T) -> y e. bld_costs T")
 			(named `(Lsyl (ax_mp xSetS (!! sx_abI z1 z2 (!! bld_costC ,@cost-names))) ,(ex cost-names 'Lid))))
 		(define cost-in (str #"pNat e /\ pr i (pr k w) e. T -> " cost " e. bld_costs T"))
 		(define V 'xSetS)
-		(theorem F bld_costIn ((T class) (bound i n a b c d v e x k w set)) cost-in
-			(named `(!! opsUse y (La1i (xSetP (xSetP (xSetP ,V (xSetP ,V (xSetP ,V (xSetP ,V (xSetP ,V (xSetP ,V ,V)))))) (xSetP ,V ,V)) blm_addSet))
+		(theorem F bld_costIn ((T class) (bound i a e x k w set)) cost-in
+			(named `(!! opsUse y (La1i (xSetP (xSetP (xSetP ,V ,V) (xSetP ,V ,V)) blm_addSet))
 				(sylc xElL anr (Lsyl (!! bld_costSet ,@cost-names) (iand anr anl))))))
 		# U for each of what an item costs is at most S for each octet of its record
 		(define fits #"(pNat k /\ pNat w) /\ ~ paLT (pMul S (pAdd u40 (pMul u8 e))) (pMul U (pAdd k (pMul w e)))")
@@ -97,10 +97,10 @@
 		(theorem F bld_more ((T U S Z Q I N A B C D V E X K W R class) (n set) (hI "xSet I") (hN "xSet N") (hA "xSet A") (hB "xSet B") (hC "xSet C") (hD "xSet D") (hV "xSet V")
 				(hE "xSet E") (hX "xSet X") (hK "xSet K") (hW "xSet W") (hR "xSet R"))
 			(str "(" known #") /\ (blt_sum (bld_costs T) R n /\ bld_bound U S Z " rec " n) -> blt_sum (bld_costs T) " item " " paid #" /\ bld_bound U S Z Q " paid)
-			(let* ((nE (on 'anl 'anl 'anr 'anr)) (mem (on 'anl 'anr)) (in `(Lsyl (bld_fitsInAt hI hK hW hE) (iand ,(on 'anl 'anl 'anl) (iand ,mem ,nE))))
+			(let* ((behind '(xSetP hN (xSetP hA (xSetP hB (xSetP hC (xSetP hD hV)))))) (nE (on 'anl 'anl 'anr 'anr)) (mem (on 'anl 'anr)) (in`(Lsyl (bld_fitsInAt hI hK hW hE) (iand ,(on 'anl 'anl 'anl) (iand ,mem ,nE))))
 					(price `(sylc pAddNat ,(fst (fst in)) (sylc pMulNat ,(snd (fst in)) ,nE))) (bound (on 'anr 'anr)))
-				`(iand (Lsyl (bld_sumInAt (xSetP (xSetP hI (xSetP hN (xSetP hA (xSetP hB (xSetP hC (xSetP hD hV)))))) (xSetP hE hX)) hR blm_addSet xSetS)
-						(iand (iand ,(on 'anr 'anl) (Lsyl (bld_costInAt hI hN hA hB hC hD hV hE hX hK hW) (iand ,nE ,mem))) (iand ,price ,(fst (fst (fst bound))))))
+				`(iand (Lsyl (bld_sumInAt (xSetP (xSetP hI ,behind) (xSetP hE hX)) hR blm_addSet xSetS)
+						(iand (iand ,(on 'anr 'anl) (Lsyl (bld_costInAt hI ,behind hE hX hK hW) (iand ,nE ,mem))) (iand ,price ,(fst (fst (fst bound))))))
 					(Lsyl bld_boundMore (iand (iand (iand ,bound (Lsyl bld_fitsNat ,(on 'anl 'anl 'anl))) (iand ,(on 'anl 'anl 'anr) ,price)) ,(snd in))))))
 		(theorem F bld_paysIn ((T R U S Z Q N class) (hN "xSet N")) #"blt_sum (bld_costs T) R N /\ bld_bound U S Z Q N -> bld_pays T U S Z Q R"
 			(named '(!! xPut n hN (mpbird (Lsyl bld_paysC anr) anl))))
