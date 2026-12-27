@@ -79,7 +79,7 @@
 				#"(pNat z /\ pAdd z (blt_part j blc_branch_share blc_branch_slack) = c) -> blr_rooms c z Co Cc Cb Js q g)"))
 		(def F blt_layout ((N Nb Rr En Y Co Cc Cb Ct Cw R X J L V T class) (dummy f b c x t set)) wff
 			(str #"(((bly_labels L /\ bly_elf V J) /\ (paLT J blc_most /\ blt_address L mz (pAdd u400000 blt_header))) /\ "
-				#"(blt_fits X /\ (A. b ((pNat b /\ paLT b Nb) <-> E. c pr b c e. X) /\ A. b ((pNat b /\ paLT b Nb) -> E. x blt_address L b x)))) /\ "
+				#"(blt_fits X /\ (A. b ((pNat b /\ paLT b Nb) <-> E. c pr b c e. X) /\ (A. b ((pNat b /\ paLT b Nb) -> E. x blt_address L b x) /\ A. b A. x ((blt_address L b x /\ ~ paLT x u400000) -> paLT b Nb))))) /\ "
 				"A. f (blt_isStart f -> blt_shows V L u400000 Rr En (blt_is u1 mz mz Y " (start "f") #" blt_header X mz J) /\ "
 				"(blt_costs Ct Cw mz " (start "f") #" T /\ (blt_roomy N Co Cc Cb " (start "f") #" /\ E. t (blt_sum Co " (start "f") #" t /\ ~ paLT (pAdd blt_header t) (x_len V)))))"))
 		(def F blr_begun ((P L M A I N K Nb Y Dp Ev Lo Co Cc Cb R Ls V Nx O class) (dummy f j b c o q g s d w u r k h x set)) wff
@@ -90,8 +90,9 @@
 				"E. k E. h E. x ((" (header "rank" "k") #" /\ " (header "blocks" "h") #") /\ (blt_records N x /\ blr_headed j A k h (pAdd x u2)))))"))
 
 		# --What is to be proved
+		(def F blt_natural ((W class) (dummy b t set)) wff "A. b A. t (pr b t e. W -> pNat b)")
 		(def F blt_given ((P L M A I N K W Nx class)) wff
-			#"(((yb_layout P L /\ blb_has P) /\ pNat Nx) /\ blt_room M A I N K) /\ (blv_records M I N (blv_lisp W) /\ (blv_validLisp W /\ lcc_wellMade W))")
+			#"(((yb_layout P L /\ blb_has P) /\ pNat Nx) /\ blt_room M A I N K) /\ (blv_records M I N (blv_lisp W) /\ (blv_validLisp W /\ (lcc_wellMade W /\ blt_natural W)))")
 		(def F blt_plan ((P L M A I N K W Nb Rr En Y Dp Ev Lo Co Cc Cb Ct Cw R Q X J Ls V T Nx class)) wff
 			#"blt_given P L M A I N K W Nx /\ (blt_source M A I N K Nb Rr En Y Dp Ev Lo R Q /\ blt_layout N Nb Rr En Y Co Cc Cb Ct Cw R X J Ls V T)")
 		(define run "(sxd_from1 (cgr_w A mz))")

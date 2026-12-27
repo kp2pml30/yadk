@@ -65,11 +65,11 @@ def blt_roomy (N Co Cc Cb Js: class) (.j .z .c .q .g .s: set): wff = $ A. j A. z
   (blt_records N j /\ ((pNat q /\ pAdd (pAdd blc_head_size q) u10 = blt_part j blc_out_share_large blc_out_slack) /\
     ((pNat g /\ (pNat s /\ paLT s blc_size_change)) /\ pAdd (pMul blc_size_change g) s = blt_part j blc_change_share_large blc_change_slack))) /\
       (pNat z /\ pAdd z (blt_part j blc_branch_share blc_branch_slack) = c) -> blr_rooms c z Co Cc Cb Js q g) $;
---| 2. How the ELF `V` is laid out for these items: it shows the blocks `X`, which are those with the numbers below `Nb`, each with an address, and is not longer than
+--| 2. How the ELF `V` is laid out for these items: it shows the blocks `X`, which are those with the numbers below `Nb`, each with an address, as no other has within the code, and is not longer than
 --| the compiler allows. There is room for all, `T` is the sum of the steps, and `Co` covers all octets of the ELF
 def blt_layout (N Nb Rr En Y Co Cc Cb Ct Cw R X J L V T: class) (.f .b .c .x .t: set): wff = $
   (((bly_labels L /\ bly_elf V J) /\ (paLT J blc_most /\ blt_address L mz (pAdd u400000 blt_header))) /\
-    (blt_fits X /\ (A. b ((pNat b /\ paLT b Nb) <-> E. c pr b c e. X) /\ A. b ((pNat b /\ paLT b Nb) -> E. x blt_address L b x)))) /\
+    (blt_fits X /\ (A. b ((pNat b /\ paLT b Nb) <-> E. c pr b c e. X) /\ (A. b ((pNat b /\ paLT b Nb) -> E. x blt_address L b x) /\ A. b A. x ((blt_address L b x /\ ~ paLT x u400000) -> paLT b Nb))))) /\
   A. f (blt_isStart f -> blt_shows V L u400000 Rr En (blt_is u1 mz mz Y (pr (blt_with f mz mz) R) blt_header X mz J) /\
     (blt_costs Ct Cw mz (pr (blt_with f mz mz) R) T /\ (blt_roomy N Co Cc Cb (pr (blt_with f mz mz) R) /\
       E. t (blt_sum Co (pr (blt_with f mz mz) R) t /\ ~ paLT (pAdd blt_header t) (x_len V))))) $;
@@ -82,9 +82,10 @@ def blr_begun (P L M A I N K Nb Y Dp Ev Lo Co Cc Cb R Ls V Nx O: class) (.f .j .
         blr_body O A c K b (pAdd I N) Dp Ev Lo Co Cc Cb mz R (pr (blt_with f mz mz) R) Y mz q r)) /\ (blm_same (blm_span A (pAdd A K)) M O /\
       E. k E. h E. x ((mem_raw_loadRel M (pAdd I blf_header_rank) u8 k /\ mem_raw_loadRel M (pAdd I blf_header_blocks) u8 h) /\
         (blt_records N x /\ blr_headed j A k h (pAdd x u2))))) $;
---| The records of the program `W` are the input, and `W` is one that the reader may make: within the limits, and never undefined
+--| The records of the program `W` are the input, and `W` is one that the reader may make: within the limits, its lambdas at numbers, and never undefined
+def blt_natural (W: class) (.b .t: set): wff = $ A. b A. t (pr b t e. W -> pNat b) $;
 def blt_given (P L M A I N K W Nx: class): wff = $ (((yb_layout P L /\ blb_has P) /\ pNat Nx) /\ blt_room M A I N K) /\
-  (blv_records M I N (blv_lisp W) /\ (blv_validLisp W /\ lcc_wellMade W)) $;
+  (blv_records M I N (blv_lisp W) /\ (blv_validLisp W /\ (lcc_wellMade W /\ blt_natural W))) $;
 def blt_plan (P L M A I N K W Nb Rr En Y Dp Ev Lo Co Cc Cb Ct Cw R Q X J Ls V T Nx: class): wff = $ blt_given P L M A I N K W Nx /\
   (blt_source M A I N K Nb Rr En Y Dp Ev Lo R Q /\ blt_layout N Nb Rr En Y Co Cc Cb Ct Cw R X J Ls V T) $;
 --| From `compile` with these arguments the run gets to `compiled` with the ELF `V`, each step the only one there, after at most `Rt` steps for each octet and `Bs` more
