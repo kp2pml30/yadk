@@ -24,6 +24,7 @@
 		(define (on . steps) (apply pth (cons 'Lid steps)))
 		(define same '(La1i mEqId))
 		(define (n k) `(La1i ,(bkM-nat k)))
+		(define (ands ps) (if (null? (cdr ps)) (car ps) `(iand ,(car ps) ,(ands (cdr ps)))))
 		(define others "(cgr_w A (cgr_w Tv (cgr_w Ov mz)))")
 		(define regs 205162659442003)
 
