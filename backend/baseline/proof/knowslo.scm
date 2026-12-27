@@ -49,14 +49,14 @@
 		(theorem F blp_namedAll ((E A M B class) (bound s n x set)) (str "blp_named E A M B -> E. s E. n E. x " (has "B" "s" "n" "x")) 'Lid)
 		(theorem F blp_entryLike ((E B C S X Y class)) #"C = B /\ X = Y -> (pr C (pr S X) e. E <-> pr B (pr S Y) e. E)" (proof (by congr)))
 		(theorem F blp_holdsAs ((A M S T class)) "S = T -> (blp_holds A M S <-> blp_holds A M T)" (proof (by congr)))
-		(theorem F blp_blockNames ((A N K E G O W X class) (m u r e b set) (bound s t y g h p q j k u1 w m1 z c1 s1 x1 n2 x2 set) (hX "xSet X"))
+		(theorem F blp_blockNames ((A N K E G O W X class) (m u r e b set) (bound s t y g h p q j k u1 w m1 z c1 s1 x1 n2 x2 r5 s5 set) (hX "xSet X"))
 			#"pNat b /\ pr m (pr u (pr (blt_with (blt_put blc_op_block mz mz (pAdd u1 b) mz mz mz) (pAdd u2 e) X) r)) e. blp_lo A N K E G O W -> blp_named E A m b"
 			# opened: 1 the state, 2 that behind the item, 3 what the step says, 4 the entry, 5 the names of the memory
 			(let* ((zero (num 0)) (block (num (offset "blc_op-block"))) (item-set `(xSetP (xSetP ,block (xSetP ,zero (xSetP ,zero (xSetP blm_addSet (xSetP ,zero (xSetP ,zero ,zero)))))) (xSetP blm_addSet hX)))
 					(says (fst `(Lsyl (blp_stepOut ,block ,zero ,zero blm_addSet ,zero ,zero ,zero blm_addSet hX) (iand (La1i ,(ne (offset "blc_op-block") (offset "blc_op-start"))) ,(on 'anr 'anr)))))
 					(books (on 'anr 'anl 'anr 'anr 'anr 'anl)) (held `(Lsyl blp_holdsNames (mpbid (Lsyl blp_holdsAs ,(from 2 'anr 'anl 'anl 'anl)) ,(from 4 'anr 'anl 'anl 'anl)))))
 				(with-dummies ,(names-of 0) (open `(Lsyl (!! blp_loItemAt y s t ,item-set) anr) (list '(s) (open (on 'anr 'anr) (list '(t)
-					(open says (list '(g h p q j k u1 w m1 z)
+					(open `(Lsyl (!! blp_stepSaysAll g h p q j k u1 w m1 z r5 s5) ,says) (list '(g h p q j k u1 w m1 z)
 						`(Lmpd (Lmpd ,same ,(pth books 'anl 'anl 'anr)) (eord
 							(exp (sylc absurd (Lsyl blp_oneMoreNot ,(from 4 'anl)) anr))
 							(exp ,(open 'anr (list '(c1 s1 x1)
@@ -104,7 +104,7 @@
 					# opened: 1 the names that the entry of the block and the memory have
 					(ranked (λ (k) `(Lsyl (!! blp_argsRanked s2 l2 x2 y2 z2 w2 t2 c2 ,V ,V ,V) (iand (Lsyl anl (Lsyl (!! blr_rankOut n2 x2 ,V ,args) ,(given k 'anl 'anl))) ,(given k 'anl 'anr))))))
 				(with-dummies ,(names-of 0) (ialds '(m h y u r b e x k) `(exp
-					,(open `(Lsyl (!! blp_namedAll s1 n1 w1) (Lsyl (!! blp_blockNames s3 t3 y3 g3 h3 p3 q3 j3 k3 u3 w3 m3 z3 c3 s4 x3 n3 x4 ,listed) (iand ,(on 'anr 'anr 'anr 'anl) ,(on 'anr 'anr 'anl)))) (list '(s1 n1 w1)
+					,(open `(Lsyl (!! blp_namedAll s1 n1 w1) (Lsyl (!! blp_blockNames s3 t3 y3 g3 h3 p3 q3 j3 k3 u3 w3 m3 z3 c3 s4 x3 n3 x4 r6 s6 ,listed) (iand ,(on 'anr 'anr 'anr 'anl) ,(on 'anr 'anr 'anl)))) (list '(s1 n1 w1)
 						(cases `(Lsyl (!! blp_knowsWays s5 n5 w5) ,(given 1 'anr 'anr 'anr)) (list
 							(open 'anr (list '(s5 n5 w5)
 								`(mpbird (Lsyl blp_keyFor (iand ,(on 'anr 'anr) ,(snd `(xInjD ,V ,pair ,V ,pair (Lsyl (blr_singleThen ,V ,triple ,triple) (iand ,(from 3 'anl 'anl) (iand ,(on 'anr 'anl) ,(from 2 'anr 'anl))))))))
