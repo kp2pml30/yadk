@@ -27,7 +27,7 @@
 			(named `(Lmpd (Lsyl (!! sx_abE z1 z2 (!! bld_costC i a e x k p)) Lid) ,(elim '(i a e x k p) `(exp (Lmpd (Lsyl (!! bld_octetsGot h g q ,S) ,(on 'anr 'anr 'anr)) ,(elim '(h g q) `(exp
 				(Lsyl (ax_mp (xSetP ,S ,one) (!! sx_abI z1 z2 (!! bld_rowedC i a e x))) (Lsyl ,(ex '(i a e x) 'Lid) (iand
 					(sylc xPairEq (Lsyl ,(fst `(xInjD ,S ,S (xSetP ,two ,two) blm_addSet Lid)) ,(on 'anl 'anr 'anl)) ,same)
-					(Lsyl ,(ex '(k h g p q) 'Lid) anr)))))))))))))
+					(Lsyl ,(ex '(k h g p q) 'Lid) anr))))))))))))
 
 		(def F local bcn_rows ((R class) (dummy m set)) wff #"E. m (blt_sum bld_rowed R m /\ pNat m)")
 		(theorem F bcn_rowsC ((R W class)) "R = W -> (bcn_rows R <-> bcn_rows W)" (proof (by congr)))
