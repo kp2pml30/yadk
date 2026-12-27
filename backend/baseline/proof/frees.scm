@@ -7,7 +7,7 @@
 		(backend object proof tac)
 		(only (backend object proof simtac) congr)
 		(only (bootstrap sx lib context) sym)
-		(only (backend baseline proof walk) le)
+		(only (backend baseline proof walk) le add-theorem)
 		(only (backend baseline proof common) field)
 		(only (backend baseline proof ways) way-steps)
 		(backend baseline proof regions)
@@ -21,7 +21,7 @@
 		(backend baseline proof chains)
 		(prefix (only (backend baseline proof freeloop) F) backend/baseline/proof/freeloop:)
 		(prefix (only (backend baseline proof freeback) F) backend/baseline/proof/freeback:))
-	(export F free-contract)
+	(export F free-contract free-few)
 	(begin
 		(define F (unit "backend/baseline/proof/frees"))
 		(import-unit F backend/baseline/proof/freeloop:F)
@@ -108,4 +108,10 @@
 									(via-back (known 'ringed (λ (st) (on 'anr 'anl)) (known 'backed (λ (st) (on 'anr 'anr))
 										(via-store free-end (λ (st) '()) queue-behind
 											(finish (list #false))))))))))))))))
+
+		# the same theorem without the names that its proof binds, for rows
+		(define free-few (cons 'blr_freesFew (append (take (cdr free-contract) 3) '(0 7))))
+		(define F
+			(add-theorem F 'blr_freesFew (filter (λ (b) (not (eq? (car b) 'bound))) (turn-binders '(Qu) 0)) (turn-text "free" '("A") lap-room "(bl_spills U Qu X)" "Qu" free-to 7 free-most '("A") base)
+				`(!! blr_frees ,@(take pool free-used) hM hA hB hC hO hG hZ)))
 ))
