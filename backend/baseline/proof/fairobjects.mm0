@@ -1,0 +1,5 @@
+import "fairrows.mm0";
+import "pairs.mm0";
+--| Each pair of `Rr` is so
+def blp_fairs (Rr: class) (.h .f .r .k .c: set): wff = $ A. h A. f A. r A. k A. c (pr (pr h (pr f r)) (pr k c) e. Rr -> blp_fair f r c) $;
+theorem blr_objectPairsFair (Bs: class): $ blp_fairs (blr_objectPairs Bs) $;

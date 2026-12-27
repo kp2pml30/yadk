@@ -71,7 +71,7 @@
 				`(Lsyl (!! bpl_ownLift l p q0) (iand
 					(iand (La1i (ax_mp (ax_mp (iani ,(le (offset "blc_op-program") octets-op) ,(bkM-lt octets-op (offset "blc_op-fill"))) (blr_recordOf ,(num octets-op) ,item-set))
 							(blr_recordFirst ,(num octets-op) ,item-set ,(le (offset "blc_up") octets-op))))
-						(Lsyl bpl_oneMore (iand ,(pth nums 'anl 'anl 'anl) ,(pth nums 'anl 'anr 'anr 'anr))))
+						(Lsyl bpl_oneMore (iand ,(pth nums 'anl 'anl) ,(pth nums 'anr 'anr 'anr))))
 					(!! iald l (exp (Lsyl (blr_octetsRow ,@row-sets hE hX xSetS hHv hWv hY ,@ends)
 						(iand (iand ,(on 'anl 'anl 'anl) (iand anr ,(on 'anl 'anl 'anr))) ,(on 'anl 'anr)))))))))
 	))

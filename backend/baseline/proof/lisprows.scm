@@ -63,7 +63,7 @@
 			(apply (λ (name op fields count given js next-type steps facts thm sets low)
 				(define steps-name (sym "bpl_steps" name))
 				(define F1
-					(add-theorem F steps-name '((E Nn Vv class)) (str (if facts (car facts) (str "pNat " count)) " -> " (fits-text count steps)) '(:steps (by lia))))
+					(add-theorem F steps-name `((,@(if facts '(E Nn Vv) (list (string->symbol count))) class)) (str (if facts (car facts) (str "pNat " count)) " -> " (fits-text count steps)) '(:steps (by lia))))
 				(define few-now (apply on (cons 'anr low)))
 				(define then (if next-type (str "(pr " next " " (typed (car next-type)) ")") "(pr Nn Xt)"))
 				(define sets-then
