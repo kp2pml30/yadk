@@ -58,11 +58,11 @@
 						(iand (iand Lid (iand (Lsyl anr anl) (Lsyl anr anl)))
 							(Lsyl lctPairSet (iand (Lsyl lctPairSet (iand (La1i hU) (Lsyl (lctPutSet hB ,(num 0)) anr))) (La1i hV))))))))
 
-		# `lct_tells`: from the octets `R` at the place `Y`, behind `T` instructions, on up to the cursor `V` there are the blocks of `P` from `B` on
-		(def F local lct_tells ((O P N B D Y T R V class)) wff
-			#"lct_at O Y mz R -> ((xSet D /\ lct_span D B N) /\ sx_ind (blv_blocksRule O P blv_up) (pr (pr (blv_at Y T) D) V))")
-		(theorem F lctTellsNone ((O P N Z S class) (hn "pNat N") (hz "pNat Z") (hs "pNat S")) "lct_tells O P N N mz Z S mz (blv_at Z S)"
-			`(iand (iand (La1i ,(num 0)) (La1i (lctSpanNil hn))) (La1i (blsNoBlocks (xSetP (xSetN hz) (xSetN hs))))))
+		# `lct_tells`: from the octets `R` at the place `Y`, behind `T` instructions, on there are the blocks of `P` from `B` on, and then `Q` at `X`, behind `U`
+		(def F local lct_tells ((O P N B D Y T R X U Q class)) wff
+			#"lct_at O Y mz R -> (((xSet D /\ lct_span D B N) /\ sx_ind (blv_blocksRule O P blv_up) (pr (pr (blv_at Y T) D) (blv_at X U))) /\ lct_at O X mz Q)")
+		(theorem F lctTellsNone ((O P N Z S Q class) (hn "pNat N") (hz "pNat Z") (hs "pNat S")) "lct_tells O P N N mz Z S Q Z S Q"
+			`(iand (iand (iand (La1i ,(num 0)) (La1i (lctSpanNil hn))) (La1i (blsNoBlocks (xSetP (xSetN hz) (xSetN hs))))) Lid))
 		(theorem F lctNextC ((D B C N class)) "B = C -> (lct_span D B N <-> lct_span D C N)" by-congr)
 		(theorem F lctFromPast ((M class) (j w set) (bound y set)) "pr (ms j) w e. sxd_from1 M -> pr j w e. M"
 			'(!! opsUse y (La1i obl_msSet) (mpbid (Lsyl skvFromUp anr) (sylc xElL (sylc xPairEq (opsSym anr) (La1i mEqId)) anl))))
@@ -83,22 +83,22 @@
 					(iand (iand (La1i (ax_mp hp anr)) (iand (Lsyl anl ,(up 4)) (La1i hf))) (Lsyl anr ,(up 4))))))))))
 		(define F
 			(add-theorem F 'lctTellsBlock
-				`((O NO P N B C K L D Y T R E M R1 W S1 Q Z S2 V class) (bound i b m j k x t y set) (hO "bytes_seq O NO") (hp "skv_is P B (pr (sxd_from1 L) K)") (hL "xSet L") (hK "xSet K")
+				`((O NO P N B C K L D Y T R E M R1 W S1 Q Z S2 X U V class) (bound i b m j k x t y set) (hO "bytes_seq O NO") (hp "skv_is P B (pr (sxd_from1 L) K)") (hL "xSet L") (hK "xSet K")
 					(hf #"blv_isFew E /\ blv_row (sxd_from1 L) u1 E") (bB "yb_bits u40 B") (hN "pNat N") (hl "paLT B N") (hc "ms B = C")
-					(bH "yb_bits u40 blv_up") (bE "yb_bits u40 E") (hY "pNat Y") (hT "pNat T") (hW "pNat W") (hS "pNat S1") (hZ "pNat Z") (hS2 "pNat S2") (hV "xSet V")
+					(bH "yb_bits u40 blv_up") (bE "yb_bits u40 E") (hY "pNat Y") (hT "pNat T") (hW "pNat W") (hS "pNat S1") (hZ "pNat Z") (hS2 "pNat S2") (hX "pNat X") (hU "pNat U")
 					(hz "pAdd (pAdd Y u40) (pMul u8 E) = W") (hm "pAdd Y (pMul u8 M) = W") (hs "pAdd T (ms E) = S1")
-					(ha "lct_params O Y u8 L R E M R1") (hb "lct_goes O P (sxd_from1 L) K W S1 R1 Z S2 Q") (h "lct_tells O P N C D Z S2 Q V"))
-				"lct_tells O P N B (yb_set D B mz) Y T (lct_record blv_up mz E mz B mz mz mz R) V"
+					(ha "lct_params O Y u8 L R E M R1") (hb "lct_goes O P (sxd_from1 L) K W S1 R1 Z S2 Q") (h "lct_tells O P N C D Z S2 Q X U V"))
+				"lct_tells O P N B (yb_set D B mz) Y T (lct_record blv_up mz E mz B mz mz mz R) X U V"
 				(let ((b '(lctNatOf bB)) (l '(ax_mp hL sxd_from1Set)) (at (λ (p t) `(xSetP (xSetN ,p) (xSetN ,t)))))
 					(note '(Lsyl (!! lctRecord i b m j k hO bH lctZeroBits bE lctZeroBits bB lctZeroBits lctZeroBits lctZeroBits hz hs) (iand Lid (La1i hT)))
 						(note '(Lsyl ha (Lsyl anr anr))
 							(note `(Lsyl hb (iand (La1i (iani ,l hS)) (Lsyl (!! lctMove i b k hm) (Lsyl anr anr))))
 								(note '(Lsyl h (Lsyl anl (Lsyl anr anr)))
-									(let ((span `(mpbird (La1i (ax_mp hc lctNextC)) ,(on 'anr 'anl 'anr))))
-										`(iand (iand (Lsyl (lctPutSet (xSetN ,b) ,(num 0)) ,(on 'anr 'anl 'anl)) (Lsyl (lctSpanPut ,b hN hl) ,span))
-											(Lsyl (lctMoreRule ,(at 'hY 'hT) (xSetN ,b) hV ,(at 'hZ 'hS2))
+									(let ((span `(mpbird (La1i (ax_mp hc lctNextC)) ,(on 'anr 'anl 'anl 'anr))))
+										`(iand (iand (iand (Lsyl (lctPutSet (xSetN ,b) ,(num 0)) ,(on 'anr 'anl 'anl 'anl)) (Lsyl (lctSpanPut ,b hN hl) ,span))
+											(Lsyl (lctMoreRule ,(at 'hY 'hT) (xSetN ,b) ,(at 'hX 'hU) ,(at 'hZ 'hS2))
 												(iand (iand (iand (Lsyl (!! lctSpanNot k ,b) ,span)
 														(Lsyl (!! lctBlockOf x j t y hp hL hK hf (lctSetOf bE) ,(at 'hW 'hS))
 															(iand ,(on 'anl 'anl 'anl 'anr 'anl) (iand (Lsyl (!! lctKindsMore j t y) (iand (La1i (iani hY hT)) ,(on 'anl 'anl 'anr 'anl))) ,(on 'anl 'anr 'anr 'anr)))))
-													,(on 'anr 'anr)) ,(on 'anr 'anl 'anl))))))))))))
+													,(on 'anr 'anl 'anr)) ,(on 'anr 'anl 'anl 'anl)))) ,(on 'anr 'anr))))))))))
 	))

@@ -142,7 +142,7 @@
 				'(j) (fit-at (on 'anl 'anl) (on 'anr 'anr) `(mpbid (Lsyl skvConsUp ,(on 'anr 'anl)) ,(on 'anl 'anr 'anr))))))))
 		# the 1st one of `T` is for something that is no name
 		(define (add-shifted u name t up)
-			(add-theorem u name '((G L S T class) (h "lct_fits G L S")) (str "lct_fits G (sxd_from1 L) (" t " S)")
+			(add-theorem u name `((G L S ,@(if (eq? up 'skvConsUp) '(T) '()) class) (h "lct_fits G L S")) (str "lct_fits G (sxd_from1 L) (" t " S)")
 				(named `(ax_mp h ,(each (uses '(j) '(Lsyl (bi1i (!! sxd_from1At j)) (Lsyl anl anr))
 					(fit-at (on 'anl 'anl) (on 'anr 'anr) `(mpbid (Lsyl ,up ,(on 'anr 'anl)) ,(on 'anl 'anr 'anr)))))))))
 		(define F (add-shifted F 'lctFitsFrom "sxd_from1" 'skvFromUp))

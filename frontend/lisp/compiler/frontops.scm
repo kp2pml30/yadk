@@ -53,7 +53,7 @@
 					(else (lets ((u p (walk u (cadr shape) n)) (u q (walk u (caddr shape) n))) (values u (list 'iand p q))))))
 			(lets ((u p (walk u shape 0)))
 				(add-theorem u name
-					(append (list (append '(P G X) (map string->symbol cs) '(class))) (set-hyps cs) (zip (λ (g i) (list (sym "g" i) g)) gs (iota 0 1 (length gs))))
+					(append (list (append (if (member "blv_op" (words head)) '(P G X) '(G)) (map string->symbol cs) '(class))) (set-hyps cs) (zip (λ (g i) (list (sym "g" i) g)) gs (iota 0 1 (length gs))))
 					head (named `(ax_mp tru ,p)))))
 		(define (add-set u name cs text proof)
 			(add-theorem u (sym name "Set") (append (if (null? cs) '() (list (append (map string->symbol cs) '(class)))) (set-hyps cs)) (str "xSet " text) proof))
@@ -114,7 +114,7 @@
 				(objects 0 (put 1 `(and F (and ,shape (and R T))))) (list (num 10) (num 0) 'hA)))
 		(define F (add-boxed F 'lctToAny '("A") (get "A" "yo_any") '(dis 0 2 0)))
 		(define F (add-boxed F 'lctCodeAny '("A" "S") (get "A" "(yb_code S)") `(dis 1 2 ,(put 1 0))))
-		(define F (add-value F 'lctNone '() '() "yo_refEmpty" "(Tb0 (Tb1 (Tb0 (Tb1 u4)))) mz X mz mz mz mz" "yo_any" (objects 1 frt) (list (num 11) (num 0))))
+		(define F (add-value F 'lctEmptyRef '() '() "yo_refEmpty" "(Tb0 (Tb1 (Tb0 (Tb1 u4)))) mz X mz mz mz mz" "yo_any" (objects 1 frt) (list (num 11) (num 0))))
 
 		# -- The ops without a value
 		(define (add-do u name cs gs f fields shape s)
