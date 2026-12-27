@@ -74,12 +74,11 @@
 		(define (deep k . steps) (apply on (append (map (λ (_) 'anl) (iota 0 1 k)) steps)))
 		(define (state k) `(iand ,(deep k 'anr 'anl) ,(deep k 'anr 'anr 'anl)))
 		(define F
-			# the block that is named is one that was read
-			(let* ((ranked `(Lsyl (blr_aboveAt hM hY) (iand ,(on 'anl 'anl 'anl 'anr 'anl) ,(on 'anr 'anr 'anr 'anl)))) (seen `(iand ,ranked ,(on 'anl 'anl 'anr))))
-				(row-lists F 'blr_liftJump "row-jump" any-jump 1 '(Ct) #"(pNat Bx /\ (pr blc_names Ct e. Y /\ paLT Bx Ct))" jump-pushed (apply way-steps jump-way)
-					`(Lmpd (Lsyl (!! blr_blockSeen t hM hY hCt) ,seen) (!! opsElim t (exp ,(of-words 1 any-jump (on 'anl 'anr 'anl 'anr)
-						`(Lsyl (blr_jump_makes hM hIs hDp ,@(makes-hyps any-jump jump-pushed))
-							(iand (iand anr (iand (Lsyl (Lsyl (blr_blockSmall hM hY hCt) ,seen) ,(on 'anl 'anl)) ,(on 'anl 'anr))) ,(state 2))))))))))
+			# the function has the block that is named
+			(row-lists F 'blr_liftJump "row-jump" any-jump 1 '() #"(pNat Bx /\ blr_there M A (pAdd u1 Bx))" jump-pushed (apply way-steps jump-way)
+				`(Lmpd (Lsyl (!! blr_thereSeen t) ,(on 'anl 'anl 'anr)) (!! opsElim t (exp ,(of-words 1 any-jump (on 'anl 'anr 'anl 'anr)
+					`(Lsyl (blr_jump_makes hM hIs hDp ,@(makes-hyps any-jump jump-pushed))
+						(iand (iand anr (iand (Lsyl (!! blr_thereSmall t) ,(on 'anl 'anl 'anl 'anl 'anr)) ,(on 'anl 'anr))) ,(state 2)))))))))
 
 		(define any-indirect (jump-head (cons "(pAdd blc_up blc_op_jump_indirect)" 'blm_addSet)))
 		(define indirect-pushed (list (list 'list "jump-indirect" '(lin 2 (1 Bx)) '(1 2) from-work)))
