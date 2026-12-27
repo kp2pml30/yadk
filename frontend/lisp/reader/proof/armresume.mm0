@@ -1,0 +1,10 @@
+import "armcalls.mm0";
+import "armpush.mm0";
+import "armroom.mm0";
+--| Successful return from the branch record: two slots available and the next name fits a word
+theorem lrl_choiceBoth (P L R M A Q O Y T F U K W: class) (b o p y q v w s d u: set) {h i j n z a l g k f x: set}
+  (hM: $ xSet M $) (hA: $ xSet A $) (hK: $ pNat K $):
+  $ (((lrl_goesOn P L R A Q O Y T F o w K b /\ o = lra_st (pr h i) j n z a l) /\ w = pAdd d v) /\
+    lrl_armAt P L M A Q O Y T F U (pr (ms f) (pr (ms f) q)) q v w s i (lra_one f (lra_let f (ll_isFalse x) j)) n z a l p g k f x y h d u) /\
+    ((yb_bits u40 W /\ yb_bits u40 (ms f)) /\ ~ paLT (lrc_consts_at A Q) (pAdd u u80)) ->
+    blp_leads P L R (blm_word L bln_row_choice_71) M (sxd_from1 (cgr_w A (cgr_w W mz))) b (pAdd u100 (lrl_left Q w K)) $;
