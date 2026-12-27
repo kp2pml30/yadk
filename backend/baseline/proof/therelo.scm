@@ -16,6 +16,7 @@
 		(import-unit F backend/baseline/proof/stepouts:F)
 		(define (str . parts) (flat (foldr string-append "" parts)))
 		(define V 'xSetS)
+		(define (ialds names p) (foldr (λ (x p) `(!! iald ,x ,p)) p names))
 		(define (there y) (str "(pNat " y #" /\ E. t (mem_raw_loadRel m (pAdd A blf_block_count) u8 t /\ paLT " y " t))"))
 		(define (at-work f) (str "pr m (pr u (pr (blt_with " f " e x) r)) e. blp_lo A V K Es G Q W"))
 		(define (called f y) (str "(" (at-work f) #" /\ blp_calls (blt_with " f " e x) " y " -> " (there y) ")"))
