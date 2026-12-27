@@ -12,7 +12,7 @@
 		(only (backend baseline proof lifting) heads texts most)
 		(prefix (only (backend baseline proof lifting) F) backend/baseline/proof/lifting:)
 		(prefix (only (backend baseline proof ranks) F) backend/baseline/proof/ranks:))
-	(export F lisp-lift lisp-lifted lisp-heads)
+	(export F lisp-lift lisp-lifted)
 	(begin
 		(define F (unit "backend/baseline/proof/lisplifting"))
 		(import-unit F backend/baseline/proof/lifting:F)

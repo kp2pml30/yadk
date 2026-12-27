@@ -37,8 +37,8 @@
 
 		# F with the theorem NAME, that GIVEN gives the lift of the item to JS and THEN: STEPS is the text of the steps, FITS proves from GIVEN that they are few enough
 		# where `E` is a number, and MACHINE proves the lift of the row for each `r`
-		(define all-classes `(,@(filter (λ (x) (not (memq x '(Dp Ev Eh)))) heads) E X Is Y Un P L R N Nn Fn An Bv Cv Dv Vv Kn Kp Wv Xt Nv Nm Bc Sh Be Lv Le Sl))
-		(define all-sets '(M A B C O G Z E X Is Y Un Nn Fn An Bv Cv Dv Vv Kn Kp Wv Xt Nv Nm Bc Lv))
+		(define all-classes `(,@(filter (λ (x) (not (memq x '(Dp Ev Eh)))) heads) E X Is Y Un P L R N Nn Fn An Bv Cv Dv Vv Kn Kp Hv Rv Wv Xt Nv Nm Bc Sh Be Lv Le Sl))
+		(define all-sets '(M A B C O G Z E X Is Y Un Nn Fn An Bv Cv Dv Vv Kn Kp Hv Wv Xt Nv Nm Bc Lv))
 		(define (hyp x) (sym "h" (symbol->string x)))
 		(define (row-lift F name op fields count block grown bound given js then steps fits machine)
 			(let* ((text (str given " -> " (lisp-lifted places ranked grown (item-of op fields) count js then)))
