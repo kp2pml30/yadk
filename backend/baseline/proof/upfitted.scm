@@ -81,7 +81,8 @@
 		(define (made q-set r-set x-set fit) `(exp (Lsyl (blp_fitMade ,q-set ,V ,r-set ,x-set ,V) (iand ,fit ,(from 0 'anl 'anr)))))
 		(define (ready q-set x-set p) `(Lsyl (blp_fitE ,q-set ,V ,V ,x-set ,V) (Lsyl (!! ble_inFine o1) (iand anr ,p))))
 		(define (parts p) `(Lsyl blp_bodyOf (iand ,(ready z `(xSetP ,V ,V) p) (La1i ,(ne 0 1)))))
-		(define (body-made form term blocks blocks-set) (made z item-set `(xSetP ,form ,blocks-set) `(Lsyl (blp_bodyAt ,form ,blocks-set) (iand (iand ,term ,blocks) (La1i ,(ne 0 1))))))
+		(define (body-behind first form term blocks blocks-set) (made z first `(xSetP ,form ,blocks-set) `(Lsyl (blp_bodyAt ,form ,blocks-set) (iand (iand ,term ,blocks) (La1i ,(ne 0 1))))))
+		(define (body-made form term blocks blocks-set) (body-behind item-set form term blocks blocks-set))
 		(define two-set `(blz_andSet ,V ,V))
 		(theorem F blp_fitRow ((Rr En class) (i y set) (bound o1 set)) "blz_showsRow Rr En i y -> A. o1 (o1 es. i -> o1 ec. blp_fitReady) -> y ec. blp_fitReady"
 			(let ((cases
@@ -89,9 +90,9 @@
 							(list '(h f e x r t) (body-made V `(Lsyl blp_endFits ,(row)) '(La1i (ax_mp tru blp_fitNo)) z))
 							(list '(h f e x r t g n o j) (body-made (form-set 'sx_oLet_set 3) `(Lsyl blp_fitTermLet (iand (Lsyl blp_letFits ,(row 'anr)) ,(fst (parts (row 'anl))))) (snd (parts (row 'anl))) V))
 							(list '(h f e x r t g o j) (body-made (form-set 'sx_oDo_set 2) `(Lsyl blp_fitTermDo (iand (Lsyl blp_doFits ,(row 'anr)) ,(fst (parts (row 'anl))))) (snd (parts (row 'anl))) V))
-							(list '(h f e x r t g n j u q m)
+							(list '(h f r t g n j u q m)
 								(let ((arm `(Lsyl blp_bodyOf (iand ,(ready (num 2) `(xSetP ,V ,V) (row 'anr 'anl)) (La1i ,(ne 2 1))))) (first (parts (row 'anl))))
-									(body-made (form-set 'sx_oBranch_set 3) `(Lsyl blp_fitTermBranch (iand (Lsyl (!! blp_branchNat b) ,(row 'anr 'anr)) (iand ,(fst first) ,(fst arm)))) `(Lsyl blp_fitBoth (iand ,(snd first) ,(snd arm))) two-set)))
+									(body-behind `(xSetP ,(pS V z z) ,V) (form-set 'sx_oBranch_set 3) `(Lsyl blp_fitTermBranch (iand (Lsyl (!! blp_branchNat b) ,(row 'anr 'anr)) (iand ,(fst first) ,(fst arm)))) `(Lsyl blp_fitBoth (iand ,(snd first) ,(snd arm))) two-set)))
 							(list '(h r j u q m v)
 								(let ((body (parts (row 'anr 'anl))))
 									(made (num 2) V `(xSetP ,V ,two-set) `(Lsyl (blp_bodyAt ,V ,two-set) (iand (iand ,(fst body) (Lsyl blp_fitBoth (iand (Lsyl blp_blocksOf ,(ready (num 1) V (row 'anl))) ,(snd body)))) (La1i ,(ne 2 1)))))))

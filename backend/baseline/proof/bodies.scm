@@ -33,8 +33,8 @@
 					(is "mz" "h" item "(pr (sx_oLet n o t) g)" "j") (is-set zero item-set `(xSetP ,(node 'sx_oLet_set 3) ,V)))
 				(list "Do" '(h f e x r t g o j) (list (is "mz" "h" "r" "(pr t g)" "j")) "blz_do f o"
 					(is "mz" "h" item "(pr (sx_oDo o t) g)" "j") (is-set zero item-set `(xSetP ,(node 'sx_oDo_set 2) ,V)))
-				(list "Branch" '(h f e x r t g n j u q m) (list (is "mz" "h" "r" "(pr t g)" "j") (is "u2" "h" "j" "(pr u q)" "m")) "blz_branch f n"
-					(is "mz" "h" item "(pr (sx_oBranch n t u) (blm_and g q))" "m") (is-set zero item-set `(xSetP ,(node 'sx_oBranch_set 3) ,(sets V V))))
+				(list "Branch" '(h f r t g n j u q m) (list (is "mz" "h" "r" "(pr t g)" "j") (is "u2" "h" "j" "(pr u q)" "m")) "blz_branch f n"
+					(is "mz" "h" "(pr (blt_with f mz mz) r)" "(pr (sx_oBranch n t u) (blm_and g q))" "m") (is-set zero `(xSetP ,(pS V zero zero) ,V) `(xSetP ,(node 'sx_oBranch_set 3) ,(sets V V))))
 				(list "Arm" '(h r j u q m v) (list (is "u1" "h" "r" "q" "j") (is "mz" "h" "j" "(pr u v)" "m")) "T."
 					(is "u2" "h" "r" "(pr u (blm_and q v))" "m") (is-set (num 2) V `(xSetP ,V ,(sets V V))))
 				(list "Lift" '(h f x r j q k c) (list (is "q" "k" "c" "x" "j")) #"(pr (pr h (pr f r)) (pr k c) e. Rr /\ (q = u1 <-> blt_opens f))"
