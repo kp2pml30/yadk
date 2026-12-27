@@ -99,7 +99,7 @@
 				,(cases (on 'anr 'anr) (list (none-of any '("op-block" "op-start") first) (cases 'anr (list right
 					(cases 'anr (list (none-of any split-ops first) (cases 'anr (list (none-of any '("op-program") first) `(sylc absurd ,first (La1i (orrd (orld (orld mEqId)))))))))))))))))))
 		# the same for both: K is the op, and THEIRS its name in the theorems
-		(define F (fold (λ (F theirs text k)
+		(define (first-steps F theirs text k)
 			(define lisp `(sylc absurd (La1i ,(rank-1 k)) (Lsyl anl (Lsyl anr anr))))
 			(define (name part) (string->symbol (str "blp_" theirs part)))
 			(define F1 (add-theorem F (name "Stages") '((B C W P Q class) (bound a z set)) (str "blp_stages " text " B C W P Q -> Q = P")
@@ -112,7 +112,7 @@
 						(cases 'anr (list `(sylc absurd (La1i ,(rank-1 k)) (Lsyl anl (Lsyl anl anr))) right)))))))))))
 			(add-theorem F2 (name "Books") '((E B G S T class)) (str "blp_books E " text #" B G S T -> T = S \/ T = mz")
 				(named (cases (on 'anr 'anr) (list '(orld anr) (cases 'anr (list '(orrd anr) (none-of k '("op-program") 'anr))))))))
-			F '("start" "any") '("blc_op_start" "blc_any_block") (list start any)))
+		(define F (first-steps (first-steps F "start" "blc_op_start" start) "any" "blc_any_block" any))
 		(define first-left #"((G = pr c (pr s l) /\ s = mz) /\ blp_takes mz S T)")
 		(def F local blp_leavesFirst ((G S T class) (dummy c s l set)) wff (str "E. c E. s E. l " first-left))
 		(define (leaves-as leaf) (ex '(c s l) `(iand (iand ,(on 'anr 'anl) ,(leaf '(Lsyl anl (Lsyl anr anr)))) ,(leaf '(Lsyl anr (Lsyl anr anr))))))

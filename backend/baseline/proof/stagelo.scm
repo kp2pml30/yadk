@@ -131,7 +131,7 @@
 		(define item-set (λ (k) (pS (apply pS (cons (num k) (sets-of fields))) 'hEc 'hXw)))
 		(define (pushed-set items lists)
 			(fold (λ (r xs) `(xSetP (xSetP ,(apply pS (map cdr (item-values xs))) ,(if (listed? xs) `(xSetP ,(cdr (value (count-of xs))) ,(cdr (assq (words-of xs) lists))) `(xSetP ,(num 0) ,(num 0)))) ,r)) 'hIs items))
-		(define (typed-set types) (fold (λ (x i t) `(blz_typedSet ,x ,(num i) ,(num t))) (num 0) (iota 0 1 (length types)) types))
+		(define (typed-set types) (fold (λ (x it) `(blz_typedSet ,x ,(num (car it)) ,(num (cdr it)))) (num 0) (zip cons (iota 0 1 (length types)) types)))
 		(define enter-lists `((Wt . ,(typed-set '(2 3)))))
 		(define enter-items (list (list "any-jump" 0 0 2 0 0 0 2 '(at A 0) 0 'Wt) (list "any-addr" 0 3 'Bv 0 0 0)))
 		(define F
