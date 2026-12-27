@@ -1,0 +1,4 @@
+import "words.mm0";
+import "branched.mm0";
+--| The words that `push-list` gives an item are a set for any set of words behind the first `G`
+theorem blp_listedSet (G X0 X1 X2 U: class) (x: set): $ pNat G /\ (pNat X0 /\ (pNat X1 /\ pNat X2)) -> xSet (blr_listed G X0 X1 X2 x U) $;
