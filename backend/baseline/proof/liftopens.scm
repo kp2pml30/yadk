@@ -78,7 +78,7 @@
 				(hRow "Gi -> bli_opening J Vf A B C O S Ls Ad Nb Ku (blt_entering Kp Kq Fi E) Zs Dp Ev Eh Lo Co Cc Cb Ct Fi E X Is Y Ts Yn Kc Pc P L R b") (hB ,(str "Gi -> " (blocks-of "Yn" "Ts"))))
 			(str "Gi -> " (blocks-of "Y" whole))
 			# 1 is what the sums are for, 2 the state at `next`, opened in 3, 4 the steps for the items made, 5 the names there, 6 the state at `go`, opened in 7, 8 the changes that are left, 9 the state behind the row
-			(let* ((ledger (λ (d . way) (apply pth (cons `(Lsyl (!! bli_openingLedger t0 sY) ,(g d 'hRow)) way)))) (nat-kc (λ (d) (ledger d 'anl 'anl 'anl))) (nat-pc (λ (d) (ledger d 'anl 'anl 'anr)))
+			(let* ((ledger (λ (d . way) (apply pth (cons `(Lsyl (!! bli_openingLedger t0 sY) ,(g d 'hRow)) way)))) (nat-kc (λ (d) (ledger d 'anl 'anl))) (nat-pc (λ (d) (ledger d 'anl 'anr)))
 					(first '(Lsyl (!! bli_blocksFirst h w f u a2 c2) hB)) (pays (λ (d) `(Lsyl (blt_paysEnterAt sFi sE sX ,S) ,(g d 'hKp))))
 					(kb (λ (d) `(Lmpd (Lsyl (!! bli_costsOff a7 w7 ,item-set sIs) ,(from d 1 'anr 'anr 'anl)) ,(elim '(a7 w7) `(exp ,(fst `(Lmpd ,(on 'anr 'anl 'anl 'anr) ,(pays (+ d 1)))))))))
 					(i-most `(Lsyl bli_mostLess (iand (iand ,(g 5 (pth first 'anl 'anl)) (La1i ,(bkM-nat (offset "blc_most")))) (iand ,(g 5 (pth first 'anl 'anr)) ,(from 5 1 'anr 'anl)))))
@@ -104,12 +104,12 @@
 							(!! iald m2 (exp ,next)))
 						(Lsyl (!! bli_liftOut m2) (Lmpd ,(between 8) (Lsyl (bli_anyliftAt ,S ,S ,S ,S ,S ,S sZ ,S ,(num 0) ,S ,S sI ,S ,S ,S blm_addSet)
 							(Lmpd ,(rowed 8) (Lsyl anr (Lsyl bli_liftsOut ,(from 8 5 'anr 'anr)))))))))
-					(rooms `(Lsyl (!! bli_roomsSpend c1 ,@(own 12) sTs) (iand (iand ,(state 7 7 'anr 'anr) (iand (Lsyl bli_allRoom ,(state 7 7 'anl)) (Lsyl blr_allNat ,(state 7 7 'anl)))) (iand ,(nat-kc 7) ,(ledger 7 'anl 'anr 'anl)))))
+					(rooms `(Lsyl (!! bli_roomsSpend c1 ,@(own 12) sTs) (iand (iand ,(state 7 7 'anr 'anr) (iand (Lsyl bli_allRoom ,(state 7 7 'anl)) (Lsyl blr_allNat ,(state 7 7 'anl)))) (iand ,(nat-kc 7) ,(ledger 7 'anr 'anl)))))
 					(worked `(Lmpd (Lsyl (!! blr_fromOut v2 k2 q2) ,(on 'anr 'anl)) ,(elim '(v2 k2 q2) `(exp (Lmpd ,rooms (!! opsElim c1 (exp ,row)))))))
 					(entered `(Lmpd (iand (iand (Lsyl blr_allReady (iand (iand ,(from 5 2 'anl) (sylc pAddNat ,(nat-pc 5) ,(nat-next 5))) ,(state 5 3 'anl))) (Lmpd (iand ,(lo 5 3) ,(coming 5 3)) (Lsyl (bli_nestsAt ,S ,S) ,(g 5 'hNest))))
 							(iand (Lsyl (!! blr_fromSet v k q) (iand ,(state 5 3 'anl) (iand (iand ,(coming 5 3) (iand ,(flag 5 3) (iand ,(from 5 5 'anl 'anl) ,(lo 5 3)))) ,(state 5 3 'anr 'anr)))) (!! iald m (exp ,worked))))
 						(Lsyl (!! bli_entersAt m ,S ,S ,S ,S ,S ,S ,S blm_addSet) (Lmpd (iand (iand ,(rowed 5) ,(between 5)) (iand ,(g 5 'hOpens) ,i-most)) (Lsyl (bli_beginsAt sI ,S ,S sZ ,S sFi sE sX sIs) ,(g 5 'hBegin))))))
-					(steps `(Lsyl (!! bli_spendCosts t1 ,@(own 12) sTs) (iand ,(from 3 1 'anr 'anr 'anl) (iand ,(ledger 3 'anl 'anr 'anr) (sylc pAddNat (sylc pAddNat ,(nat-pc 3) ,(kb 3)) ,(nat-kk 3))))))
+					(steps `(Lsyl (!! bli_spendCosts t1 ,@(own 12) sTs) (iand ,(from 3 1 'anr 'anr 'anl) (iand ,(ledger 3 'anr 'anr) (sylc pAddNat (sylc pAddNat ,(nat-pc 3) ,(kb 3)) ,(nat-kk 3))))))
 					(ahead `(exp (Lmpd (Lsyl (!! bli_aheadPut ,@(own 5) ,S sFi sE sX sIs) anr) (Lsyl ,(from 4 2 'anr 'anl 'anr) anl))))
 					# the names there and those that the row leaves
 					(started `(Lmpd (Lsyl (!! bli_nameOf x5 sY ,S) (iand ,(names 4 3) ,ahead)) (!! eximd x5 (exp
@@ -120,7 +120,7 @@
 								(Lmpd ,entered (Lsyl (!! blp_lessOk ,@(own 1) ,S ,run-set) (iand (sylc pAddNat ,(nat-a 5) ,(nat-z 5))
 									(Lsyl bli_openFit (iand (iand (iand ,(nat-pc 5) ,(kb 5)) (iand (iand ,(nat-t 5) ,(nat-kk 5)) (iand ,(nat-z 5) ,(nat-a 5)))) ,(from 5 4 'anr)))))))))))))))))
 				`(Lsyl (!! bli_blocksSet h w f u a2 c2) (iand
-					(iand ,(fst first) (Lsyl (!! bli_sumsSpend a7 w7 h w f u a2 ,@(own 12) ,item-set sIs sTs) (iand (iand ,(ledger 0 'anl 'anr 'anr)
+					(iand ,(fst first) (Lsyl (!! bli_sumsSpend a7 w7 h w f u a2 ,@(own 12) ,item-set sIs sTs) (iand (iand ,(ledger 0 'anr 'anr)
 						(!! iald a7 (exp (sylc pAddNat (sylc pAddNat ,(nat-pc 1) ,(fst `(Lmpd anr ,(pays 1)))) ,(nat-kk 1))))) ,(snd first))))
 					,(all-in '(h w f u a2 c2) `(exp (Lsyl (!! bli_namedSet n g a3 s d y z c3) ,(all-in '(n g a3 s d y z) `(exp ,main))))))))))
 ))

@@ -27,12 +27,12 @@
 		(define lift-args '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Ts Yn Rn Kt Kc Bl P L R N))
 		(define (lift-of lo) (sp "blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh" lo "Fi E X Is Y Un Ts Yn Rn Kt Kc Bl P L R N b"))
 		(define (behind lo) (str "((" (all-of "V" "m" "G" "H" "W" "Z" "F" "Hw" "K" "Sr" "D" "I" "Q" "Rn") #" /\ blr_remains A B S Z Eh Y M m) /\ (blr_coming m A S Zs Dp Ts /\ (pr m Yn e. Ev /\ pr m (pr Un Ts) e. " lo ")))"))
+		(define on-args '(J Vf M A B C O S G I Q H Sr D W Z F Hw Ls Ad Nb K V Zs Dp Ev Eh Lo Y Un Ts Yn Rn P L R N))
+		(define (onward-of lo) (sp "bli_onward J Vf M A B C O S G I Q H Sr D W Z F Hw Ls Ad Nb K V Zs Dp Ev Eh" lo "Y Un Ts Yn Rn P L R N b"))
 		(define (runs-of lo)
 			(str #"((((blm_ready P L M A N /\ ((blr_high M A S Fi E X /\ blr_allowed M A S Dp Fi E X) /\ blr_roomy M A)) /\ " (all-of "V" "M" "G" "H" "W" "Z" "F" "Hw" "K" "Sr" "D" "I" "Q" "Rg") #") /\ "
 				#"((blr_coming M A S Zs Dp Is /\ (pr M Y e. Ev /\ pr M (pr Un " whole ") e. " lo #")) /\ (Rg = pAdd Kc Rn /\ pNat Rn))) /\ "
 				(onward-of lo) ") -> " (goal-at "Bl" "M" "(pAdd Kt N)")))
-		(define on-args '(J Vf M A B C O S G I Q H Sr D W Z F Hw Ls Ad Nb K V Zs Dp Ev Eh Lo Y Un Ts Yn Rn P L R N))
-		(define (onward-of lo) (sp "bli_onward J Vf M A B C O S G I Q H Sr D W Z F Hw Ls Ad Nb K V Zs Dp Ev Eh" lo "Y Un Ts Yn Rn P L R N b"))
 		(define onward-text (str "(" (behind "Lo") " -> " (goal-at "bln_next" "m" "N") ")"))
 		(define F (add-def F 'bli_onward `((,@on-args class) (b set) (dummy m set)) (str "A. m " onward-text)))
 		(define F (add-theorem F 'bli_onwardAt `((,@on-args class) (b set) (bound m set)) (str (onward-of "Lo") " -> " onward-text) (named '(!! eal m))))
