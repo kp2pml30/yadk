@@ -72,3 +72,5 @@ def blr_undoes (A B C S Nb Ev Eh Lo Cr: class) (.m .n .o .x .y: set): wff =
     (((pr m y e. Ev /\ pr y (pr m n) e. Eh) /\ (blr_again m o A /\ blr_sameGen m o A)) -> (pr o y e. Ev /\ pr y (pr m o) e. Eh)) /\
       ((blr_again m o A /\ (pr m x e. Lo /\ pr x y e. Cr)) -> (pr n y e. Lo -> pr o y e. Lo))) $;
 def blr_links (Eh: class) (.m .n .o .y .z: set): wff = $ A. m A. n A. o A. y A. z ((pr y (pr m n) e. Eh /\ pr z (pr n o) e. Eh) -> pr y (pr m o) e. Eh) $;
+--| Within an arm no names are set back, so what is kept there, `Eg`, may be more than between bodies, `Eh`
+def blr_finer (Eg Eh: class) (.m .n .y: set): wff = $ A. m A. n A. y (pr y (pr m n) e. Eg -> pr y (pr m n) e. Eh) $;

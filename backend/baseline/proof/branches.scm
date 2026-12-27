@@ -110,6 +110,8 @@
 		(def F blr_undoes ((A B C S Nb Ev Eh Lo Cr class) (dummy m n o x y set)) wff (str "A. m A. n A. o A. x A. y (" (undoes-text "m" "n" "o" "x" "y") ")"))
 		(define (links-text m n o y z) (str "(pr " y " (pr " m " " n #") e. Eh /\ pr " z " (pr " n " " o ") e. Eh) -> pr " y " (pr " m " " o ") e. Eh"))
 		(def F blr_links ((Eh class) (dummy m n o y z set)) wff (str "A. m A. n A. o A. y A. z (" (links-text "m" "n" "o" "y" "z") ")"))
+		(define (finer-text m n y) (str "pr " y " (pr " m " " n ") e. Eg -> pr " y " (pr " m " " n ") e. Eh"))
+		(def F blr_finer ((Eg Eh class) (dummy m n y set)) wff (str "A. m A. n A. y (" (finer-text "m" "n" "y") ")"))
 
 		# --What stays from the end of the 1st arm to the 2nd one: all that is behind the stack may change
 		(define (at-field order name) `(Lsyl blr_fieldNat (iand (Lsyl bls_natA ,order) ,(n (if (number? name) name (field name))))))
@@ -249,6 +251,7 @@
 		(define F (at-terms F "blr_armStaysAt" '(A B S Z Br) '() "blr_stays A B S Z Br" '(m n x) '() stays-text))
 		(define F (at-terms F "blr_undoesAt" '(A B C S Nb Ev Eh Lo Cr) '() "blr_undoes A B C S Nb Ev Eh Lo Cr" '(m n o x y) '() undoes-text))
 		(define F (at-terms F "blr_linksAt" '(Eh) '() "blr_links Eh" '(m n o y z) '() links-text))
+		(define F (at-terms F "blr_finerAt" '(Eg Eh) '() "blr_finer Eg Eh" '(m n y) '() finer-text))
 		(define (ends-text m v k s d q g e y)
 			(str "((" (all v m "G" "Ij" q "H" s d "W" "Z" "F" g "mz" k) #" /\ " (kept "Z" "Y" "M" m) #") /\ ((pNat " e #" /\ pAdd " g " " e #" = Rr) /\ " (bodied m "Z" "u1" "Js" "Js" y "Un" q g) ")) -> "
 				(goal "bln_ended" m (str "(pAdd (pAdd Nc (pMul Ku " e ")) N)"))))
