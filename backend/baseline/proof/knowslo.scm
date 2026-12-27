@@ -6,9 +6,9 @@
 		(only (model amd64 mem sem) bkM-nat)
 		(only (bootstrap sx lib context) tr)
 		(only (frontend lisp source machine) flat)
-		(only (frontend sx text terms) open ex)
+		(only (frontend sx text terms) open ex el-ex leaf)
 		(backend object proof tac)
-		(only (backend baseline proof made) on from same sym cases)
+		(only (backend baseline proof made) on from same sym)
 		(only (backend baseline proof common) offset)
 		(only (backend baseline proof items) wits)
 		(only (backend baseline proof quiets) put)
@@ -30,6 +30,8 @@
 		(define V 'xSetS)
 		(define pair `(xSetP ,V ,V))
 		(define triple `(xSetP ,V ,pair))
+		# a case `E. NAMES R` of a disjunction, whose closed form the context doesn't keep; BODY : G /\ R -> Q
+		(define (opened names body) `(Lcom12 ,(el-ex names (leaf body))))
 		(define (elims names p) (foldr (λ (x p) `(!! opsElim ,x ,p)) p names))
 		(define (ialds names p) (foldr (λ (x p) `(!! iald ,x ,p)) p names))
 
@@ -54,21 +56,21 @@
 			# opened: 1 the state, 2 that behind the item, 3 what the step says, 4 the entry, 5 the names of the memory
 			(let* ((zero (num 0)) (block (num (offset "blc_op-block"))) (item-set `(xSetP (xSetP ,block (xSetP ,zero (xSetP ,zero (xSetP blm_addSet (xSetP ,zero (xSetP ,zero ,zero)))))) (xSetP blm_addSet hX)))
 					(says (fst `(Lsyl (blp_stepOut ,block ,zero ,zero blm_addSet ,zero ,zero ,zero blm_addSet hX) (iand (La1i ,(ne (offset "blc_op-block") (offset "blc_op-start"))) ,(on 'anr 'anr)))))
-					(books (on 'anr 'anl 'anr 'anr 'anr 'anl)) (held `(Lsyl blp_holdsNames (mpbid (Lsyl blp_holdsAs ,(from 2 'anr 'anl 'anl 'anl)) ,(from 4 'anr 'anl 'anl 'anl)))))
+					(books (on 'anr 'anl 'anr 'anr 'anr 'anl)) (held `(Lsyl blp_holdsNames (mpbid (Lsyl blp_holdsAs ,(from 1 'anr 'anl 'anl 'anl)) ,(from 3 'anr 'anl 'anl 'anl)))))
 				(with-dummies ,(names-of 10) (open `(Lsyl (!! blp_loItemAt y s t ,item-set) anr) (list '(s) (open (on 'anr 'anr) (list '(t)
 					(open `(Lsyl (!! blp_stepSaysAll g h p q j k u5 w m1 z r5 s5) ,says) (list '(g h p q j k u5 w m1 z)
 						`(Lmpd (Lmpd ,same ,(pth books 'anl 'anl 'anr)) (eord
 							(exp (sylc absurd (Lsyl blp_oneMoreNot ,(from 4 'anl)) anr))
-							(exp ,(open 'anr (list '(c1 s1 x1)
-								(cases held (list
-									`(sylc absurd (La1i (xPairNe ,(num 1))) ,(tr (sym (from 1 'anr 'anr)) 'anr))
-									(open 'anr (list '(n2 x2)
+							,(opened '(c1 s1 x1)
+								`(Lmpd ,held (eord
+									(exp (sylc absurd (La1i (xPairNe ,(num 1))) ,(tr (sym (from 1 'anr 'anr)) 'anr)))
+									,(opened '(n2 x2)
 										`(Lsyl (!! blp_namedOf s1 n2 x2) (iand
 											(mpbid (Lsyl blp_entryLike (iand
-													,(sym `(Lsyl blp_oneLess (iand ,(from 7 'anl) ,(from 2 'anr 'anl 'anl))))
-													,(snd `(xInjD ,(num 1) ,V ,(num 1) ,pair ,(tr (sym (from 2 'anr 'anr)) (on 'anr 'anl))))))
-												,(from 2 'anr 'anl 'anr))
-											,(on 'anr 'anr)))))))))))))))))))))
+													,(sym `(Lsyl blp_oneLess (iand ,(from 5 'anl) ,(from 1 'anr 'anl 'anl))))
+													,(snd `(xInjD ,(num 1) ,V ,(num 1) ,pair ,(tr (sym (from 1 'anr 'anr)) (on 'anr 'anl))))))
+												,(from 1 'anr 'anl 'anr))
+											,(on 'anr 'anr)))))))))))))))))))
 
 		# --What is known there
 		(theorem F blr_argsKnows ((M A S L I X Y H class) (bound x z set)) "blr_knows M A S L (blr_args I X Y) -> blr_knows M A S L (blr_args I X H)"
@@ -107,10 +109,10 @@
 					(ranked (λ (k) `(Lsyl (!! blp_argsRanked s2 l2 x2 y2 z2 w2 t2 c2 ,V ,V ,V) (iand (Lsyl anl (Lsyl (!! blr_rankOut n2 x2 ,V ,args) ,(given k 'anl 'anl))) ,(given k 'anl 'anr))))))
 				(with-dummies ,(names-of 4) (ialds '(m h y u r b e x k) `(exp
 					,(open `(Lsyl (!! blp_namedAll s1 n1 w1) (Lsyl (!! blp_blockNames s3 t3 y3 g3 h3 p3 v3 j3 k3 u3 w3 m3 z3 c3 s4 x3 n3 x4 r6 s6 ,listed) (iand ,(on 'anr 'anr 'anr 'anl) ,(on 'anr 'anr 'anl)))) (list '(s1 n1 w1)
-						(cases `(Lsyl (!! blp_knowsWays s5 n5 w5) ,(given 1 'anr 'anr 'anr)) (list
-							(open 'anr (list '(s5 n5 w5)
-								`(mpbird (Lsyl blp_keyFor (iand ,(on 'anr 'anr) ,(snd `(xInjD ,V ,pair ,V ,pair (Lsyl (blr_singleThen ,V ,triple ,triple) (iand ,(from 3 'anl 'anl) (iand ,(on 'anr 'anl) ,(from 2 'anr 'anl))))))))
-									(Lsyl (!! blp_nameRanked n6 x6 i6 j6 ,V ,args ,V ,V) (iand ,(ranked 3) (iand ,(from 2 'anr 'anr)
-										(Lsyl (!! blp_entryLow b s1 n1 w1) (iand ,(from 3 'anl) ,(from 2 'anr 'anl)))))))))
-							`(sylc absurd ,(on 'anr 'anl) (Lsyl (!! blp_someEntry w5 ,triple) ,(from 1 'anr 'anl))))))))))))
+						`(Lmpd (Lsyl (!! blp_knowsWays s5 n5 w5) ,(given 1 'anr 'anr 'anr)) (eord
+							,(opened '(s5 n5 w5)
+								`(mpbird (Lsyl blp_keyFor (iand ,(on 'anr 'anr) ,(snd `(xInjD ,V ,pair ,V ,pair (Lsyl (blr_singleThen ,V ,triple ,triple) (iand ,(from 2 'anl 'anl) (iand ,(on 'anr 'anl) ,(from 1 'anr 'anl))))))))
+									(Lsyl (!! blp_nameRanked n6 x6 i6 j6 ,V ,args ,V ,V) (iand ,(ranked 2) (iand ,(from 1 'anr 'anr)
+										(Lsyl (!! blp_entryLow b s1 n1 w1) (iand ,(from 2 'anl) ,(from 1 'anr 'anl))))))))
+							(exp (sylc absurd ,(on 'anr 'anl) (Lsyl (!! blp_someEntry w5 ,triple) ,(from 1 'anr 'anl)))))))))))))
 	))
