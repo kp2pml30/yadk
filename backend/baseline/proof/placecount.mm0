@@ -1,0 +1,8 @@
+import "placelist.mm0";
+--| `N` is how many numbers below `J` the class `D` has
+def bcn_countRule (D: class) (.i .y .j .n: set): class = $ relationClass i y (y = pr mz mz \/
+  (E. j E. n (((pr j n e. i /\ (pNat j /\ pNat n)) /\ j e. D) /\ y = pr (ms j) (ms n)) \/ E. j E. n (((pr j n e. i /\ (pNat j /\ pNat n)) /\ ~ j e. D) /\ y = pr (ms j) n))) $;
+def bcn_count (D J N: class): wff = $ sx_ind (bcn_countRule D) (pr J N) $;
+--| There is 1 count, and it is a number
+theorem bcn_total (D J: class) {n: set}: $ pNat J -> E. n (pNat n /\ bcn_count D J n) $;
+theorem bcn_once (D J K L: class) (hK: $ xSet K $) (hL: $ xSet L $): $ pNat J /\ (bcn_count D J K /\ bcn_count D J L) -> pNat K /\ K = L $;
