@@ -1,0 +1,8 @@
+import "../../amd64-bootstrap/proof/sx/len.mm0";
+import "endings.mm0";
+import "upfits.mm0";
+import "downops.mm0";
+import "downitems.mm0";
+--| The names `s` that a jump of a program with objects gives are the `E` words `X`: 2 higher and behind 1 and 2, they are those that the pair pushes
+theorem blq_namesUp (E X: class) (s: set): $ blz_names E X s ->
+  blt_names (pAdd u2 E) (blr_listed u2 u1 u2 mz X u2) (sx_Cons (sx_B1 sx_Z) (sx_Cons (sx_B0 (sx_B1 sx_Z)) (ol_xs s))) $;

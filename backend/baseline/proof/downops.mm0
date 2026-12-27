@@ -1,0 +1,8 @@
+import "made.mm0";
+import "typing.mm0";
+import "../../object/proof/args.mm0";
+import "../../object/proof/eqs.mm0";
+--| The widths `K` have those of `D` at the names of the program, so not at those that the lowering has for itself
+def blq_keeps (D K: class) (.y .w: set): wff = $ A. y A. w (blz_isName y /\ pr (pAdd u2 y) w e. D -> pr (pAdd u2 y) w e. K) $;
+--| The op `O` gives no constant, and so nothing that the lowering knows
+def blq_plain (O: class) (.m .k: set): wff = $ ol_result (sx_oB O) = sx_kOther /\ ~ E. m E. k O = sx_bConst m k $;
