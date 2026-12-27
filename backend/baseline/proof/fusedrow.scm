@@ -4,7 +4,6 @@
 		(core file)
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat bkM-ne)
-		(only (bootstrap sx enc gen) sx-sym-ne)
 		(only (bootstrap sx lib context) tr sym)
 		(only (bootstrap sx-compiler decode bridge) sxb-natv)
 		(only (backend object proof eval) equation)
@@ -25,11 +24,14 @@
 		(only (backend baseline proof branchways) branch-held branch-eq branch-ltu)
 		(only (backend baseline proof firstfused) fused-steps)
 		(only (backend baseline proof plainrow) set-hyps left-text right-text forked-text later-text row-start row-room add-row-run add-opens)
+		(only (backend baseline proof fusedjumps) jumps not-the)
+		(prefix (only (backend baseline proof fusedjumps) F) backend/baseline/proof/fusedjumps:)
 		(prefix (only (backend baseline proof fusedopen) F) backend/baseline/proof/fusedopen:)
 		(prefix (only (backend baseline proof plainrow) F) backend/baseline/proof/plainrow:))
 	(export F row-steps)
 	(begin
 		(define F (unit "backend/baseline/proof/fusedrow"))
+		(import-unit F backend/baseline/proof/fusedjumps:F)
 		(import-unit F backend/baseline/proof/fusedopen:F)
 		(import-unit F backend/baseline/proof/plainrow:F)
 		(define str string-append)
@@ -42,13 +44,12 @@
 		# --The comparisons: TAG, the constructor, its op, the condition of the jump, and the way behind `compare`
 		(define op-eq (offset "blc_op-eq"))
 		(define op-ltu (offset "blc_op-ltu"))
-		(define kinds (list (list "Eq" "bEq" op-eq #x85 branch-eq) (list "Ltu" "bLtu" op-ltu #x83 branch-ltu)))
+		(define kinds (map (λ (jump more) (list (car jump) (cadr jump) (car more) (caddr jump) (cadr more))) jumps (list (list op-eq branch-eq) (list op-ltu branch-ltu))))
 		(define (tag-of k) (car k))
 		(define (term-of k) (str "(sx_" (cadr k) " Y Yz)"))
 		(define (op-of k) (list-ref k 2))
 		(define (jump-of k) (list-ref k 3))
 		(define (way-of k) (list-ref k 4))
-		(define (not-the k other) `(La1i ,(sx-sym-ne (string->symbol (cadr k)) (string->symbol (cadr other)))))
 
 		# --Its words where it waits
 		(define (word name x) (str "mem_raw_loadRel M (pAdd A blf_" name ") u8 " x))
@@ -73,17 +74,9 @@
 		(generate F (λ (env mutation) (map (λ (r) (equation env r 'bl_load 'bl_ri 'bl_reg 'bl_cmp)) '((blr_testIsEq (S Y Z) () (bl_test S (sx_bEq Y Z))) (blr_testIsLtu (S Y Z) () (bl_test S (sx_bLtu Y Z)))))))
 		(define F
 			(fold (λ (F k)
-				(define head `(mEqTrd (Lsyl sx_headEq anr) (La1i sx_headNode)))
-				(define num `(mpbird (Lsyl sx_indCong (La1i sx_arg1Node)) anl))
-				(define its-name `(mpbird (sylc sxa_eqV ,num anl) (La1i sx_arg1Node)))
-				(define by-head (if (eq? k (car kinds)) (list `(Lsyl ws_ifT ,head)) (list `(Lsyl ws_ifF (mtbird (Lsyl Teqeq1 ,head) ,(not-the k (car kinds)))) `(Lsyl ws_ifT ,head))))
-				(add-theorem
-					(add-theorem F (tagged "blr_fusedText" (tag-of k)) '((V Ls S Of Y Yz I J class))
-						(str "Of = " (term-of k) " -> blt_text V Ls (bl_test S Of) I J -> blt_text V Ls (bl_cmp (sx_arg1 S) Y Yz sx_Nil) I J")
-						`(exp (mpbid (Lsyl blr_textOf (mEqTrd (sylc bl_testEq ,same anl) (La1i ,(tagged "blr_testIs" (tag-of k))))) anr)))
-					(tagged "blr_fusedJump" (tag-of k)) '((X Of Y Yz T U class))
-					(str #"sx_isNat X /\ Of = " (term-of k) " -> natv (bl_fuse X Of (sx_bBranch X T U)) = " (number-text (jump-of k)))
-					`(mEqTrd (Lsyl natvEq ,(apply tr `((Lsyl ws_ifT (La1i sx_headNode)) (Lsyl ws_ifT ,its-name) ,@by-head))) ,(sxb-natv (jump-of k)))))
+				(add-theorem F (tagged "blr_fusedText" (tag-of k)) '((V Ls S Of Y Yz I J class))
+					(str "Of = " (term-of k) " -> blt_text V Ls (bl_test S Of) I J -> blt_text V Ls (bl_cmp (sx_arg1 S) Y Yz sx_Nil) I J")
+					`(exp (mpbid (Lsyl blr_textOf (mEqTrd (sylc bl_testEq ,same anl) (La1i ,(tagged "blr_testIs" (tag-of k))))) anr))))
 				F kinds))
 
 		# --The room
