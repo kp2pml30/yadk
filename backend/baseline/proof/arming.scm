@@ -140,7 +140,7 @@
 		(define arms `(iand ,(on 'anl 'anl 'anl) ,(on 'anl 'anr 'anl)))
 		(define had (on 'anr 'anl 'anl))
 		(define grew (on 'anr 'anl 'anr))
-		(define again (on 'anr 'anr))
+		(define again (on 'anr 'anr 'anl))
 		(define (undone was grown) `(Lsyl (blr_rankedUndo ,@S3) (iand (iand ,arms (iand ,was ,grown)) ,again)))
 		(define F (add-public F 'blr_rankedUndoes '((A B C O S Nb Lo Cr class)) (str order #" /\ blr_loArms A B C S Nb Lo Cr -> blr_undoes A B C S Nb (blr_ranked A) (blr_later A) Lo Cr")
 			(undoes (let ((r (undone had `(Lsyl (bi1i (blr_laterIs ,@S3)) ,grew)))) `(iand ,(fst r) (Lsyl (bi2i (blr_laterIs ,@S3)) ,(snd r)))))))

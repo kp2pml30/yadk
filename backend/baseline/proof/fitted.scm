@@ -82,8 +82,6 @@
 		(theorem F blp_headsAre ((f e x r set) (bound l n a c d v t set)) (str starts " -> blp_heads (" front ")")
 			(named `(eori ,(el-ex '(l n a c d v) `(Lsyl (blp_headOf ,(op "blc_op-block") (xSetP ,V (xSetP ,V (xSetP ,V (xSetP ,V ,two))))) (iand Lid (orld ,same))))
 				(!! eex t (Lsyl (blp_headOf ,(op "blc_op-start") ,V) (iand Lid (orrd ,same)))))))
-		(def F pub blr_loneSized ((Ev Sz Lo class) (dummy m u i f e x r n y h l t set)) wff
-			(str "A. m A. u A. i A. f A. e A. x A. r ((pr m (pr u (pr i (" front #"))) e. Lo /\ " starts #") -> A. n A. y A. h ((pr n y e. Ev /\ blr_fitting Sz h) -> pr n h e. Ev))"))
-		(define F (add-public F 'blp_loneSized '((Ev Sz A N K E G O W class)) "T. -> blr_loneSized Ev Sz (blp_lo A N K E G O W)"
+		(define F (add-public F 'blp_loneSized '((Ev Sz A N K E G O W class)) "T. -> blr_lone Sz Ev (blp_lo A N K E G O W)"
 			(named (ialds '(m u i f e x r) `(exp (sylc absurd (Lsyl (blp_loBehindAt (xSetP (xSetP ,V ,two) ,V)) ,(on 'anr 'anl)) (Lsyl (!! blp_headsAre l1 n1 a1 c1 d1 v1 t1) ,(on 'anr 'anr))))))))
 	))
