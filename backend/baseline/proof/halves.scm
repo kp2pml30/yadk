@@ -54,13 +54,13 @@
 						(mEqTrd ,(back 'anl 'anr) (mEqTrd ,(snd (at 3 1)) (opsSym (Lsyl Taddeq2 anr))))))))
 				(named `(iand
 					(!! iald j (exp (!! opsUseNat i (sylc pAddNat ,(nat-v 0) anrl)
-						(Lmpd (Lmpd (iand anrl (mpbird ,below (Lsyl blr_behindBelow (iand ,(nats 1 (fst (row 1))) ,(snd (row 1)))))) (Lsyl (!! blr_wordHas i w) ,(given 1 'anl)))
+						(Lmpd (Lmpd (iand (Lsyl indNatCv anrl) (mpbird ,below (Lsyl blr_behindBelow (iand ,(nats 1 (fst (row 1))) ,(snd (row 1)))))) (Lsyl (!! blr_wordHas i w) ,(given 1 'anl)))
 							(!! eximd w (exp (Lsyl (bi2i blr_suffixAt) (iand ,(fst (row 2)) (mpbid (Lsyl blr_rowMoved ,(on 'anl 'anr 'anr)) anr)))))))))
 					(!! iald j (!! iald w (exp (iand
 						(iand ,(nat-j 0) (!! opsUseNat i (sylc pAddNat ,(nat-v 0) ,(nat-j 0))
 							(Lsyl blr_behindLess (iand ,(nats 1 (nat-j 1)) (mpbid ,below ,(pth word 'anl 'anr))))))
 						(!! opsUseNat i (sylc pAddNat ,(nat-v 0) ,(nat-j 0)) (Lmpd (Lsyl (!! blr_wordOut k v) ,(snd word)) (eord
-							(exp (sylc absurd (Lsyl blr_notBelow (Lsyl anrl anl)) anrl))
+							(exp (sylc absurd (Lsyl blr_notBelow (Lsyl indNatCv (Lsyl anrl anl))) anrl))
 							(!! opsElim k (!! opsElim v (exp (!! opsUse h (La1i xSetS) (Lsyl (!! blr_wordBack h v) (iand
 								(iand (mpbird (Lsyl bNatCong anr) ,(nat-j 3)) (mEqTrd (Lsyl blr_zeroPlus (mpbird (Lsyl bNatCong anr) ,(nat-j 3))) anr))
 								(iand (iand (mpbid (Lsyl blr_atMoved ,place) ,(back 'anr 'anl 'anl)) (mpbid (noteqd ,(congr 'congr_paLT same `(Lsyl Taddeq1 ,place))) ,(back 'anr 'anl 'anr)))

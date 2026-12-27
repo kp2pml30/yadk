@@ -47,9 +47,9 @@
 		# --The words of the item in 2 parts, from the proofs of what is said of them and of `split-text`
 		(define split-text (str #"(((pNat Vx /\ paLT Vx " most-text #") /\ (pNat Es /\ paLT Es " most-text #")) /\ (pAdd Es Vx = E /\ (yb_bits u40 E /\ yb_bits u40 Es)))"))
 		(define behind-text "cgr_sum Lk (pAdd mz (pMul u8 Vx)) Ls")
-		(theorem F blr_partLess ((D V E class)) #"(pNat D /\ pNat V) /\ pAdd D V = E -> ~ paLT E V" (proof (by lia :cert ((0 -1)))))
+		(theorem F blr_partLess ((D V E class)) #"(pNat D /\ pNat V) /\ pAdd D V = E -> ~ paLT E V" (proof (by lia :cert ((0 1)))))
 		(theorem F blr_partsFew ((D V E class)) (str #"((pNat D /\ pNat V) /\ pNat E) /\ (pAdd D V = E /\ paLT E " names-text #") -> (paLT V " most-text #" /\ paLT D " most-text #") /\ paLT D " names-text)
-			(proof (by lia :cert (((0 1) (1 1)) ((0 1) (1 1)) ((0 1) (1 1))))))
+			(proof (by lia :cert ((((0 1) (1 1)) ((0 1) (1 1))) ((0 1) (1 1))))))
 		(theorem F blr_plainSum ((L V X class)) #"(pNat L /\ pNat V) /\ pAdd L (pAdd mz (pMul u8 V)) = X -> pAdd L (pMul u8 V) = X" (proof (by lia :cert ((0 1)))))
 		(define (prefix-of split) (λ (w e l s)
 			(let ((v (pth split 'anl 'anl 'anl)) (d (pth split 'anl 'anr 'anl)))
