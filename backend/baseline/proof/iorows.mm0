@@ -1,0 +1,7 @@
+import "../../amd64-baseline/proof/toeqs.mm0";
+import "endtexts.mm0";
+import "fewnames.mm0";
+import "freedregs.mm0";
+import "frees.mm0";
+import "letwords.mm0";
+import "iowalks.mm0";

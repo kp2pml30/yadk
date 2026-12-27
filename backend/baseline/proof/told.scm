@@ -164,10 +164,10 @@
 		(theorem F blr_knowsPut ((M N A S L X V Y class) (hV "xSet V")) (str knowing #" /\ blr_knows M A S L Y -> blr_knows N A S L (yb_set Y X V)")
 			(named '(!! iald x (exp (blr_knowsPut1 hV)))))
 		(theorem F blr_notNames ((X class)) "blr_isKnown X -> ~ blc_names = X" `(mtd (Lsyl ordIrrefl anl) (exp (mpbird ,(congr 'congr_paLT same '(opsSym anr)) (Lsyl anr anl)))))
-		(theorem F blr_upToPut ((Y X V class) (t set)) #"blr_isKnown X /\ blr_upTo Y t -> blr_upTo (yb_set Y X V) t"
+		(theorem F blr_countNatPut ((Y X V class)) #"blr_isKnown X /\ blr_countNat Y -> blr_countNat (yb_set Y X V)"
 			(named `(!! iald c (exp (Lmpd (Lsyl (blr_putOutOf ,(num (offset "blc_names"))) anr) (eord
 				(exp (sylc absurd (Lsyl blr_notNames ,(on 'anl 'anl 'anl)) (Lsyl anl anr)))
-				(exp (Lmpd (Lsyl anr anr) (Lsyl (!! eal c) (Lsyl (!! blr_upToAll c) ,(on 'anl 'anl 'anr)))))))))))
+				(exp (Lmpd (Lsyl anr anr) (Lsyl (!! eal c) (Lsyl (!! blr_countNatAll c) ,(on 'anl 'anl 'anr)))))))))))
 		(theorem F blr_roomPut ((M A Y X V class)) #"blr_isKnown X /\ blr_room M A Y -> blr_room M A (yb_set Y X V)"
-			(named `(Lmpd (Lsyl (!! blr_roomOut t) anr) (!! opsElim t (exp (Lsyl (!! blr_roomOf t) (iand anrl (Lsyl blr_upToPut (iand anll anrr)))))))))
+			(named `(Lmpd (Lsyl (!! blr_roomOut t) anr) (!! opsElim t (exp (Lsyl (!! blr_roomOf t) (iand anrl (Lsyl blr_countNatPut (iand anll anrr)))))))))
 	))

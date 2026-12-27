@@ -7,16 +7,17 @@
 		(only (bootstrap sx lib context) tr)
 		(only (frontend sx text terms) el-ex)
 		(only (bootstrap sx enc gen) sx-sym-ne)
-		(only (logic nat peano logic cong) congr-lemmas)
 		(backend object proof tac)
 		(only (backend baseline proof made) with)
 		(prefix (only (backend baseline proof gathered) F) backend/baseline/proof/gathered:)
-		(prefix (only (backend baseline proof placed) F) backend/baseline/proof/placed:))
+		(prefix (only (backend baseline proof placed) F) backend/baseline/proof/placed:)
+		(prefix (only (backend baseline proof samerecords) F) backend/baseline/proof/samerecords:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/format"))
 		(import-unit F backend/baseline/proof/gathered:F)
 		(import-unit F backend/baseline/proof/placed:F)
+		(import-unit F backend/baseline/proof/samerecords:F)
 		(define str string-append)
 		(define (from d . steps) (apply pth (cons (up d) steps)))
 		(define same '(La1i mEqId))
@@ -81,11 +82,6 @@
 		(theorem F ble_bottomOf ((M I N P class) (bound o p set) (hP "xSet P")) (str #"blv_records M I N (blv_bottom P) -> E. o ((bytes_seq o N /\ bytes_slice M I N = o) /\ E. p " spelled ")")
 			(let ((other (λ (rank) `(!! eximi p (sylc absurd (La1i ,(ne 0 rank)) (Lsyl anl (xInjD ,(num 0) hP ,(num rank) ,V anl)))))))
 				`(!! eximi o (iand anl (Lsyl (eori (!! eximi p anr) (eori ,(other 1) ,(other 2))) anr)))))
-		(define F
-			(congr-lemmas F
-				'((blv_at 2 #f) (blv_put 7 #f) (blv_word 4 #t) (blv_record 5 #t) (blv_item 4 #t) (blv_row 3 #t) (blv_names 6 #t) (blv_kind 3 #t) (blv_isFew 1 #t)
-					(blv_isName 1 #t) (blv_op 7 #t) (blv_do 4 #t) (blv_goes 4 #t) (blv_blockGoes 5 #t) (blv_end 7 #t) (blv_isBody 4 #f) (blv_bodyRule 3 #f)
-					(blv_block 6 #t) (blv_blocksRule 3 #f) (blv_blocks 6 #t))))
 		(theorem F ble_rankC ((O P K U N class) (n h c t set)) #"(h = mz /\ c = N) /\ n = K -> (blv_blocks O P mz K U (blv_at c t) <-> blv_blocks O P h n U (blv_at N t))"
 			`(Lsyl congr_blv_blocks (iand ,same (iand ,same (iand ,(sym '(Lsyl anl anl)) (iand ,(sym 'anr) (iand ,same (Lsyl congr_blv_at (iand (Lsyl anr anl) ,same)))))))))
 

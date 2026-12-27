@@ -58,7 +58,7 @@
 		(def F blr_unplaced ((O A Be class) (dummy l set)) wff #"A. l ((pNat l /\ paLT l Be) -> mem_raw_loadRel O (pAdd (pAdd A blc_size_arena) (pMul u8 l)) u8 mz)")
 		(def F blr_cleared ((M O A I N K class) (dummy r h j x v w set)) wff
 			(str "E. r E. h E. j ((((" (header "rank" "r") #" /\ " (header "blocks" "h") #") /\ (blt_records N j /\ (blr_fixed O A /\ blr_headed O A r h (pAdd j u2)))) /\ "
-				"(((" (word "block_count" "(pAdd h u1)") #" /\ (" (word "stage" "mz") #" /\ " (word "wide" "mz") #")) /\ (" (word "last_block" "mz") #" /\ " (word "scope" "mz") #")) /\ "
+				"(((" (word "block_count" "(pAdd h u1)") #" /\ (" (word "stage" "mz") #" /\ " (word "wide" "mz") #")) /\ (" (word "last_block" "mz") #" /\ (" (word "scope" "mz") #" /\ " (word "gen" "mz") #"))) /\ "
 				"(" (word "blocks_seen" "mz") #" /\ (" (word "lambda" "mz") #" /\ " (word "lambda_end" "mz") #")))) /\ "
 				"(((" (word "next" "(pAdd I u40)") #" /\ " (word "stop" "(pAdd I N)") #") /\ " (word "top" "(pAdd A blf_stack)") #") /\ (blr_ranged O A r /\ blr_unplaced O A (pAdd j u2)))) /\ "
 				#"(A. x A. v A. w (blr_isKnown x -> bla_words M (blr_knownName A x) v w -> bla_words O (blr_knownName A x) mz w) /\ blm_same (blm_span A (pAdd A K)) M O)"))
@@ -77,11 +77,11 @@
 			(str #"A. j A. z A. c A. q A. g A. s ((blt_records N j /\ ((pNat q /\ pAdd (pAdd blc_head_size q) u10 = blt_part j blc_out_share_large blc_out_slack) /\ "
 				#"((pNat g /\ (pNat s /\ paLT s blc_size_change)) /\ pAdd (pMul blc_size_change g) s = blt_part j blc_change_share_large blc_change_slack))) /\ "
 				#"(pNat z /\ pAdd z (blt_part j blc_branch_share blc_branch_slack) = c) -> blr_rooms c z Co Cc Cb Js q g)"))
-		(def F blt_layout ((N Nb Rr En Y Co Cc Cb Ct R X J L V T class) (dummy f b c x set)) wff
+		(def F blt_layout ((N Nb Rr En Y Co Cc Cb Ct Cw R X J L V T class) (dummy f b c x t set)) wff
 			(str #"(((bly_labels L /\ bly_elf V J) /\ (paLT J blc_most /\ blt_address L mz (pAdd u400000 blt_header))) /\ "
 				#"(blt_fits X /\ (A. b ((pNat b /\ paLT b Nb) <-> E. c pr b c e. X) /\ A. b ((pNat b /\ paLT b Nb) -> E. x blt_address L b x)))) /\ "
 				"A. f (blt_isStart f -> blt_shows V L u400000 Rr En (blt_is u1 mz mz Y " (start "f") #" blt_header X mz J) /\ "
-				"(blt_sum Ct " (start "f") #" T /\ blt_roomy N Co Cc Cb " (start "f") "))"))
+				"(blt_costs Ct Cw mz " (start "f") #" T /\ (blt_roomy N Co Cc Cb " (start "f") #" /\ E. t (blt_sum Co " (start "f") #" t /\ ~ paLT (pAdd blt_header t) (x_len V)))))"))
 		(def F blr_begun ((P L M A I N K Nb Y Dp Ev Lo Co Cc Cb R Ls V Nx O class) (dummy f j b c o q g s d w u r k h x set)) wff
 			(str "E. f E. j E. b E. c E. o E. q E. g E. s E. d E. w E. u E. r ("
 				#"(((blm_ready P L O A Nx /\ blr_rowed j A L) /\ ((blt_isStart f /\ blr_high O A K f mz mz) /\ blr_allowed O A K Dp f mz mz)) /\ "
@@ -92,8 +92,8 @@
 		# --What is to be proved
 		(def F blt_given ((P L M A I N K W Nx class)) wff
 			#"(((yb_layout P L /\ blb_has P) /\ pNat Nx) /\ blt_room M A I N K) /\ (blv_records M I N (blv_lisp W) /\ (blv_validLisp W /\ lcc_wellMade W))")
-		(def F blt_plan ((P L M A I N K W Nb Rr En Y Dp Ev Lo Co Cc Cb Ct R Q X J Ls V T Nx class)) wff
-			#"blt_given P L M A I N K W Nx /\ (blt_source M A I N K Nb Rr En Y Dp Ev Lo R Q /\ blt_layout N Nb Rr En Y Co Cc Cb Ct R X J Ls V T)")
+		(def F blt_plan ((P L M A I N K W Nb Rr En Y Dp Ev Lo Co Cc Cb Ct Cw R Q X J Ls V T Nx class)) wff
+			#"blt_given P L M A I N K W Nx /\ (blt_source M A I N K Nb Rr En Y Dp Ev Lo R Q /\ blt_layout N Nb Rr En Y Co Cc Cb Ct Cw R X J Ls V T)")
 		(define run "(sxd_from1 (cgr_w A mz))")
 		(define compile "blp_ok P L Rn bln_compile M (sxd_from1 (cgr_w A (cgr_w I (cgr_w N (cgr_w K mz))))) b ")
 		(def F blt_done ((P L Rn M A K V Nx class) (b set) (dummy o set)) wff (str "A. o (blt_written M A K V o -> blp_ok P L Rn bln_compiled o " run " b Nx)"))

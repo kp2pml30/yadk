@@ -11,7 +11,7 @@
 		(only (backend baseline proof terms) str)
 		(only (backend baseline proof weighings) weigh-by)
 		(prefix (only (backend baseline proof weighings) F) backend/baseline/proof/weighings:))
-	(export F row-weighs)
+	(export F rows row-weighs)
 	(begin
 		(define F (unit "backend/baseline/proof/weighed-rows"))
 		(import-unit F backend/baseline/proof/weighings:F)

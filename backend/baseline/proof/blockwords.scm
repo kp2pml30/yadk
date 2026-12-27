@@ -57,11 +57,11 @@
 								(Lsyl anr (Lsyl (!! blt_earlyAt p a (xSetP hB xSetS)) (iand anr (Lsyl (Lsyl ,(on 'anr 'anl 'anr 'anr) ,(up 2)) anl))))))
 							(tr `(Lsyl ,(on 'anr 'anr) ,(up 2)) is))))))))))))
 		(theorem F blr_firstC ((K I X class) (o set)) "o = X -> (blr_first K I o <-> blr_first K I X)" (proof (by congr)))
-		(theorem F blr_firstAll ((V K B I X class) (bound i y o v set) (hB "xSet B")) "sx_ind (blt_chainRule V K B) X -> X e. blr_firsts K I"
+		(theorem F blr_entryFirsts ((V K B I X class) (bound i y o v set) (hB "xSet B")) "sx_ind (blt_chainRule V K B) X -> X e. blr_firsts K I"
 			(named '(!! sx_indInd2 i y o (La1i (Lsyl (Lsyl sx_elAt (Lsyl (ax_mp xSetS (!! sx_abI o v blr_firstC)) (blr_firstRow hB))) (bi1i blt_chainAt))))))
 		(theorem F blr_chainFirst ((V K B I class) (p d set) (bound i y o v p1 d1 set) (hB "xSet B")) #"blt_early K I /\ blt_chain V K B p d -> p = mz \/ ~ paLT I (pAdd p u4)"
 			(let ((p-is `(Lsyl anl (xInjD ,V ,V ,V ,V ,(on 'anr 'anl)))))
-				(named `(Lmpd (Lmpd anl (Lsyl (Lsyl (!! sx_abE o v blr_firstC) (!! blr_firstAll i y o v hB)) anr)) (!! opsElim p1 (!! opsElim d1 (exp
+				(named `(Lmpd (Lmpd anl (Lsyl (Lsyl (!! sx_abE o v blr_firstC) (!! blr_entryFirsts i y o v hB)) anr)) (!! opsElim p1 (!! opsElim d1 (exp
 					(mpbird (oreqd (Teqeqd ,p-is ,same) (noteqd ,(congr 'congr_paLT same `(Lsyl Taddeq1 ,p-is)))) ,(on 'anr 'anr)))))))))
 
 		(theorem F blr_entryCases ((V Ls Z K B E class) (bound x p d set))
@@ -71,7 +71,7 @@
 		# --The words of the other blocks
 		(define near (str #"((pNat A /\ pNat B) /\ (pNat Nb /\ pNat Bl)) /\ (~ paLT B " (word "Nb") #" /\ paLT Bl Nb)"))
 		(theorem F blr_wordStruct ((A L K class)) (str #"((pNat A /\ pNat L) /\ pNat K) /\ ~ paLT " (number-text arena) " K -> ~ paLT " (word-at "L") " (pAdd A K)") (proof (by lia :cert ((0 1)))))
-		(theorem F blr_wordOut ((B O I E class)) #"((pNat B /\ pNat O) /\ (pNat I /\ pNat E)) /\ (~ paLT O B /\ ~ paLT B E) -> ~ paLT (pAdd (pAdd O I) mz) E" (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F blr_entryOut ((B O I E class)) #"((pNat B /\ pNat O) /\ (pNat I /\ pNat E)) /\ (~ paLT O B /\ ~ paLT B E) -> ~ paLT (pAdd (pAdd O I) mz) E" (proof (by lia :cert ((0 1) (1 1)))))
 		(theorem F blr_wordAfter ((A L N class)) (str #"((pNat A /\ pNat L) /\ pNat N) /\ paLT N L -> ~ paLT " (word-at "L") " (pAdd " (word-at "N") " u8)") (proof (by lia :cert ((0 8)))))
 		(theorem F blr_wordBefore ((A L N class)) (str #"((pNat A /\ pNat L) /\ pNat N) /\ paLT L N -> ~ paLT (pAdd " (word-at "N") " mz) (pAdd " (word-at "L") " u8)") (proof (by lia :cert ((0 8)))))
 		(theorem F blr_upTo2 ((L N class)) #"(pNat L /\ pNat N) /\ ~ paLT L N -> paLT N (ms L)" (proof (by lia :cert ((0 1)))))
@@ -87,7 +87,7 @@
 				`(iand ,nat-l (Lsyl blh_clearBoth (iand
 					(Lsyl blh_clearBoth (iand
 						(Lsyl blk_clear (orld (Lsyl blr_wordStruct (iand (iand (iand ,a ,nL) ,(n (field "out-end"))) (La1i ,(le (field "out-end") arena))))))
-						(Lsyl blk_clear (orrd (Lsyl blr_wordOut (iand (iand (iand (Lsyl bls_natB ,ord) (Lsyl bls_natO ,ord)) (iand ,(on 'anl 'anl 'anr) (sylc pAddNat ,nat-l ,(n 8))))
+						(Lsyl blk_clear (orrd (Lsyl blr_entryOut (iand (iand (iand (Lsyl bls_natB ,ord) (Lsyl bls_natO ,ord)) (iand ,(on 'anl 'anl 'anr) (sylc pAddNat ,nat-l ,(n 8))))
 							(iand (Lsyl blr_upBlocks ,ord) (Lsyl blr_wordTo ,near-l))))))))
 					(Lsyl blk_clear (casesd (exp (orrd (Lsyl blr_wordBefore (iand (Lsyl ,two anl) anr))))
 						(exp (Lmpd (Lsyl blr_orOver (iand (Lsyl (iand ,nL ,nBl) anl) anr)) (eord (exp (sylc absurd (Lsyl ,(on 'anr 'anr) ,(up 2)) anr))
@@ -123,17 +123,17 @@
 		(theorem F blr_wordOver ((A B O S Nb Bl class)) (str near-at " -> ~ paLT " (word-at "Bl") " A") (proof (by lia)))
 		(theorem F blr_wordIn ((A B O S Nb Bl class)) (str near-at " -> ~ paLT (pAdd A S) (pAdd " (word-at "Bl") " u8)") (proof (by lia :cert ((2 8) (1 1) (3 1) (4 1)))))
 		(theorem F blr_blockOver ((A B O S Nb Bl class)) (str near-at #" /\ ~ paLT Bl " (number-text (expt 2 44)) " -> paLT u800000000000 (pAdd A S)") (proof (by lia :cert ((5 8) (2 8) (1 1) (3 1) (4 1)))))
-		(theorem F blr_blockLess ((A B O S Nb Bl class)) (str near-at " -> pNat Bl /\\ paLT Bl " (number-text (expt 2 44)))
+		(theorem F blr_blockNear ((A B O S Nb Bl class)) (str near-at " -> pNat Bl /\\ paLT Bl " (number-text (expt 2 44)))
 			`(iand ,(on 'anl 'anr 'anl 'anr) (casesd (exp anr) (exp (sylc absurd ,(on 'anl 'anl 'anl 'anl 'anr) blr_blockOver)))))
 		(define wide
 			(let ((ord (on 'anl 'anr)) (area (on 'anl 'anl 'anl)))
 				`(iand (iand (iand ,area (iand (Lsyl bls_natB ,ord) (Lsyl bls_natO ,ord))) (iand ,(on 'anr 'anl 'anr) ,(on 'anr 'anr))) (iand (Lsyl blr_upBlocks ,ord) (Lsyl bls_upOut ,ord)))))
-		(theorem F blr_wordArea ((M A B C O S Nb Bl class)) (str size-of " -> blm_area M " (word "Bl") " u8")
+		(theorem F blr_nearArea ((M A B C O S Nb Bl class)) (str size-of " -> blm_area M " (word "Bl") " u8")
 			`(Lsyl blk_part (iand ,(on 'anl 'anl) (iand (iand (Lsyl blt_wordNat anr) ,(n 8)) (iand (Lsyl blr_wordOver ,wide) (Lsyl blr_wordIn ,wide))))))
-		(theorem F blr_wordBelow ((M A B C O S Nb Bl class)) (str size-of " -> pNat Bl /\\ paLT Bl " (number-text (expt 2 44))) `(Lsyl blr_blockLess ,wide))
-		(theorem F blr_zeroMore ((X K class)) "pNat (pMul K X) -> pAdd mz (pMul K X) = pMul K X" '(Dadd01 Lid))
+		(theorem F blr_wordBelow ((M A B C O S Nb Bl class)) (str size-of " -> pNat Bl /\\ paLT Bl " (number-text (expt 2 44))) `(Lsyl blr_blockNear ,wide))
+		(theorem F blr_entryZero ((X K class)) "pNat (pMul K X) -> pAdd mz (pMul K X) = pMul K X" '(Dadd01 Lid))
 		(theorem F blr_wordSum ((M A B C O S Nb Bl class)) (str size-of " -> cgr_sum (pAdd A blc_size_arena) (pAdd mz (pMul u8 Bl)) " (word "Bl"))
-			`(iand (sylc pAddEq ,same (Lsyl blr_zeroMore (sylc pMulNat ,(n 8) ,(on 'anr 'anl 'anr 'anr)))) (Lsyl blm_baseBits blr_wordArea)))
+			`(iand (sylc pAddEq ,same (Lsyl blr_entryZero (sylc pMulNat ,(n 8) ,(on 'anr 'anl 'anr 'anr)))) (Lsyl blm_baseBits blr_nearArea)))
 
 		# --The ELF is below 2^31 and so are its places
 		(theorem F blr_linkedBlocks ((J Vf A O Ad class) (bound w set)) "blr_linked J Vf A O Ad -> mem_raw_loadRel J (pAdd A blf_blocks) u8 (pAdd A blc_size_arena)"

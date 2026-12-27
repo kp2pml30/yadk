@@ -2,8 +2,9 @@
 (define-library (backend baseline proof blockbooks)
 	(import (owl toplevel)
 		(core file)
+		(only (model amd64 mem sem) bkM-nat bkM-lt)
 		(only (frontend lisp source machine) flat)
-		(only (frontend sx text terms) eqs open)
+		(only (frontend sx text terms) eqs el-ex)
 		(backend object proof tac)
 		(only (backend object proof simtac) congr)
 		(only (backend baseline proof common) offset)
@@ -21,7 +22,22 @@
 		(define V 'xSetS)
 		(define (eals xs p) (fold (λ (p x) `(Lsyl (!! eal ,x) ,p)) p xs))
 		(define (ialds xs p) (foldr (λ (x p) `(!! iald ,x ,p)) p xs))
-		(define (keeps-to d p) `(Lmpd ,p (Lsyl (!! eal f) ,d)))
+		(define (keeps-to out d p) `(Lmpd ,p (Lsyl (!! eal f) (Lsyl (!! ,out f) ,d))))
+		(define (later made body) `(Lsyl (!! ,made f) (!! iald f (exp ,body))))
+
+		# --With all entries F that keep those of H, a body, a block or all blocks split these blocks off
+		(define body-later "A. f (blp_keeps H f -> blp_bodySplits O C L f U N K V X A Z)")
+		(def F local blp_bodyFits ((O C L U N K V X A Z H class) (dummy f set)) wff body-later)
+		(theorem F blp_bodyFitsOut ((O C L U N K V X A Z H class) (bound f set)) (str "blp_bodyFits O C L U N K V X A Z H -> " body-later) 'Lid)
+		(theorem F blp_bodyFitsMade ((O C L U N K V X A Z H class) (bound f set)) (str body-later " -> blp_bodyFits O C L U N K V X A Z H") 'Lid)
+		(define block-later "A. f (blp_keeps H f -> blp_blockSplits O W C L f U B V A Z)")
+		(def F local blp_blockFits ((O W C L U B V A Z H class) (dummy f set)) wff block-later)
+		(theorem F blp_blockFitsOut ((O W C L U B V A Z H class) (bound f set)) (str "blp_blockFits O W C L U B V A Z H -> " block-later) 'Lid)
+		(theorem F blp_blockFitsMade ((O W C L U B V A Z H class) (bound f set)) (str block-later " -> blp_blockFits O W C L U B V A Z H") 'Lid)
+		(define blocks-later "A. f (blp_keeps H f -> sx_ind (blp_blocksRule O W C L f) (pr (pr (pr U D) V) (pr A Z)))")
+		(def F local blp_blocksFit ((O W C L U D V A Z H class) (dummy f set)) wff blocks-later)
+		(theorem F blp_blocksFitOut ((O W C L U D V A Z H class) (bound f set)) (str "blp_blocksFit O W C L U D V A Z H -> " blocks-later) 'Lid)
+		(theorem F blp_blocksFitMade ((O W C L U D V A Z H class) (bound f set)) (str blocks-later " -> blp_blocksFit O W C L U D V A Z H") 'Lid)
 
 		# --Each block of W has its entry
 		(define (words n) (str "(blp_anyWords (ms (ms " n ")))"))
@@ -43,7 +59,7 @@
 				,(ialds '(m k) `(exp (Lsyl blp_keepsAny (iand (iand ,(from 2 'anr) (La1i ,V)) (Lsyl (!! blp_firstFrame b a k m) (iand (iand ,(from 2 'anl) ,(from 1 'anr)) anr)))))))))))
 
 		# --The body of a block with N names
-		(define (booked h c text) (str #"((pNat " c #" /\ blp_entries " h " " c #") /\ blp_keeps e " h #") /\ A. f (blp_keeps " h " f -> " text ")"))
+		(define (booked h c text) (str #"((pNat " c #" /\ blp_entries " h " " c #") /\ blp_keeps e " h #") /\ " text " " h))
 		(theorem F blp_wordsRowC ((E A B C D class)) #"A = C /\ B = D -> (blp_anyWordAt E A B <-> blp_anyWordAt E C D)" (proof (by congr)))
 		(theorem F blp_wordsIn ((E class) (j w set)) "pr j w e. blp_anyWords E <-> blp_anyWordAt E j w"
 			(named `(bitr3 xEdge (!! relationAt i1 y1 (exp (Lsyl blp_wordsRowC (iand ,(eqs 'anl) ,(eqs 'anr))))))))
@@ -53,13 +69,15 @@
 		(theorem F blp_twoBelow ((N class)) #"pNat N -> paLT mz (ms (ms N)) /\ paLT u1 (ms (ms N))" (proof (by lia)))
 		(theorem F pub blp_hasAnyWords ((N class)) (str "pNat N -> blp_hasAny " (words "N"))
 			(named `(iand (Lsyl (!! blp_wordsHave j w) (iand (La1i pZeroNat) (Lsyl anl blp_twoBelow))) (Lsyl (!! blp_wordsHave j w) (iand (La1i ,(bkM-nat 1)) (Lsyl anr blp_twoBelow))))))
-		(theorem F blp_blockBody ((O C L W N class) (w k v set) (bound a e h c f g x set))
-			(str #"((E. g blv_fine W N g k /\ (pNat N /\ ~ paLT blv_mostNames N)) /\ (pNat a /\ blp_entries e a)) /\ blv_code O C L w N k v -> "
-				"E. h E. c (" (booked "h" "c" (str "blp_bodySplits O C L f w N k v " (words "N") " a c")) ")")
-			(named `(Lmpd ,(on 'anl 'anl 'anl) (!! opsElim g (exp (!! opsUse x (La1i blp_anyWordsSet)
-				(Lmpd (Lsyl (!! blp_codeBooks g x a e h c f) (iand ,(from 2 'anr) (iand (iand ,(from 2 'anl 'anr) (iand anlr ,(from 2 'anl 'anl 'anr)))
-						(mpbird (Lsyl blp_anyIn anr) (Lsyl blp_hasAnyWords ,(from 2 'anl 'anl 'anr 'anl))))))
-					(!! eximd h (!! eximd c (anim2d (!! alimd f (imim2d (exp (mpbid (Lsyl blp_bodyTypesC anlr) anr))))))))))))))
+		(define (body-of fine) (str #"((" fine #" /\ (pNat N /\ ~ paLT blv_mostNames N)) /\ (pNat a /\ blp_entries e a)) /\ blv_code O C L w N k v -> "
+			"E. h E. c (" (booked "h" "c" (str "blp_bodyFits O C L w N k v " (words "N") " a c")) ")"))
+		(theorem F blp_bodyWith ((O C L W N class) (w k v set) (bound a e h c f g x set)) (body-of "blv_fine W N g k")
+			(named `(!! opsUse x (La1i blp_anyWordsSet)
+				(Lmpd (Lsyl (!! blp_codeBooks g x a e h c f) (iand ,(from 1 'anr) (iand (iand ,(from 1 'anl 'anr) (iand ,(from 1 'anl 'anl 'anl) ,(from 1 'anl 'anl 'anr)))
+						(mpbird (Lsyl blp_anyIn anr) (Lsyl blp_hasAnyWords ,(from 1 'anl 'anl 'anr 'anl))))))
+					(!! eximd h (!! eximd c (anim2d (exp (Lsyl (!! blp_bodyFitsMade f) (imp (!! alimd f (imim2d (exp (mpbid (Lsyl blp_bodyTypesC anlr) anr))))))))))))))
+		(theorem F blp_blockBody ((O C L W N class) (w k v set) (bound a e h c f g x set)) (body-of "E. g blv_fine W N g k")
+			'(imp (imp (imp (!! eex g (exp (exp (exp (!! blp_bodyWith a e h c f g x)))))))))
 
 		# --A lambda or a frame
 		(define lambda-row #"(pr b (pr blv_lambdaTypes k) e. W /\ blv_record O u (blv_put (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2))))) mz mz n mz mz mz) mz w)")
@@ -71,32 +89,38 @@
 		(theorem F blp_splitsFrame ((O W C L E class) (u b v a c set) (bound n k w i set)) (str #"pr b n e. C /\ (" (frame-row with-three) #" /\ " (parts with-three) ") -> blp_blockSplits O W C L E u b v a c")
 			(named (ex '(n k w) '(anim2 (syl orr (!! iex i))))))
 		(define given #"(blv_validLisp W /\ ((pNat a /\ blp_entries e a) /\ blp_firstBooks W C e))")
-		(define block-claim (str "E. h E. c (" (booked "h" "c" "blp_blockSplits O W C L f u b v a c") ")"))
+		(define block-claim (str "E. h E. c (" (booked "h" "c" "blp_blockFits O W C L u b v a c") ")"))
 		(theorem F blp_twoFew () "~ paLT (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))))))) u2" (proof (by lia)))
 		(theorem F blp_blockLambda ((O W C L class) (bound u b v a e n k w h c f g x m i set))
 			(str given #" /\ (pr b n e. C /\ (" lambda-row #" /\ blv_code O C L w u2 k v)) -> " block-claim)
 			(let ((row (λ (d) (from d 'anr 'anr 'anl))))
 				(named `(Lmpd (Lsyl (!! blp_blockBody a e h c f g x) (iand (iand (iand (Lsyl (!! blp_fineLambda b k g) (iand ,(on 'anl 'anl) ,(fst (row 0)))) (La1i (iani ,(bkM-nat 2) blp_twoFew))) ,(on 'anl 'anr 'anl)) ,(on 'anr 'anr 'anr)))
-					(!! eximd h (!! eximd c (exp (iand ,(from 0 'anr 'anl) (!! iald f (exp (Lsyl (!! blp_splitsLambda n k w i) (iand ,(from 2 'anr 'anl) (iand ,(row 2) (iand
+					(!! eximd h (!! eximd c (exp (iand ,(from 0 'anr 'anl) ,(later 'blp_blockFitsMade `(Lsyl (!! blp_splitsLambda n k w i) (iand ,(from 2 'anr 'anl) (iand ,(row 2) (iand
 						(Lsyl blp_keepsAny (iand (iand (Lsyl blp_keepsTwo (iand ,(from 1 'anr 'anl 'anr) anr)) (La1i ,(num 2))) (Lsyl (!! blp_firstLambda b n k m) (iand (iand ,(from 2 'anl 'anr 'anr) ,(from 2 'anr 'anl)) ,(fst (row 2))))))
-						,(keeps-to (from 1 'anr 'anr) 'anr)))))))))))))))
+						,(keeps-to 'blp_bodyFitsOut (from 1 'anr 'anr) 'anr))))))))))))))
 		(theorem F blp_threeMore ((I class)) (str #"pNat I -> pNat (pAdd I (Tb1 u1)) /\ ~ paLT (pAdd I (Tb1 u1)) (Tb1 u1)") (proof (by lia)))
 		(theorem F blp_fewNames ((N class)) #"pNat N /\ ~ paLT (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))))) N -> ~ paLT (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))))))) N" (proof (by lia :cert ((0 1)))))
 		(theorem F blp_entryManyC ((E B N M class)) (str "N = M -> (blp_entry E B N " (words "N") " <-> blp_entry E B M " (words "M") ")") (proof (by congr)))
 		(theorem F blp_nowNamesC ((N M class)) #"N = M -> (pNat N /\ ~ paLT N (Tb1 u1) <-> pNat M /\ ~ paLT M (Tb1 u1))" (proof (by congr)))
+		(theorem F blp_countNat ((O U R E V class) (bound p t i1 n1 b1 c1 d1 g1 m1 set)) "blv_record O U R E V -> pNat E"
+			(el-ex '(p t) `(Lsyl ,(el-ex '(i1 n1 b1 c1 d1 g1 m1) `(Lsyl ble_wordNat ,(on 'anr 'anl 'anr 'anl))) anr)))
 		(theorem F blp_blockFrame ((O W C L class) (bound u b v a e n k w i h c f g x m set))
 			(str given #" /\ (pr b n e. C /\ (" (frame-row with-three) #" /\ blv_code O C L w " with-three " k v)) -> " block-claim)
-			(let* ((row (λ (d) (from d 'anr 'anr 'anl))) (sized '(Lsyl blp_threeMore (Lsyl anr (Lsyl ble_recordFields (Lsyl anl (Lsyl anr (Lsyl anl (Lsyl anr anr)))))))) (fine `(Lsyl (!! blp_fineFrame b k g) (iand (iand ,(on 'anl 'anl) ,(fst (row 0))) ,sized))))
+			(let* ((row (λ (d) (from d 'anr 'anr 'anl))) (sized '(Lsyl blp_threeMore (Lsyl (!! blp_countNat p1 t1 i1 n1 b1 c1 d1 g1 m1) (Lsyl anl (Lsyl anr (Lsyl anl (Lsyl anr anr))))))) (fine `(Lsyl (!! blp_fineFrame b k g) (iand (iand ,(on 'anl 'anl) ,(fst (row 0))) ,sized))))
 				(named `(Lmpd (Lsyl (!! blp_blockBody a e h c f g x) (iand (iand (iand ,(snd fine) (iand ,(fst sized) (Lsyl blp_fewNames ,(fst fine)))) ,(on 'anl 'anr 'anl)) ,(on 'anr 'anr 'anr)))
-					(!! eximd h (!! eximd c (exp (iand ,(from 0 'anr 'anl) (!! iald f (exp (Lsyl (!! blp_splitsFrame n k w i) (iand ,(from 2 'anr 'anl) (iand ,(row 2) (iand
+					(!! eximd h (!! eximd c (exp (iand ,(from 0 'anr 'anl) ,(later 'blp_blockFitsMade `(Lsyl (!! blp_splitsFrame n k w i) (iand ,(from 2 'anr 'anl) (iand ,(row 2) (iand
 						(Lsyl blp_keepsAny (iand (iand (Lsyl blp_keepsTwo (iand ,(from 1 'anr 'anl 'anr) anr)) (Lsyl abl_natSet (Lsyl ,(fst sized) ,(up 2)))) (!! opsUse m (Lsyl abl_natSet (Lsyl ,(fst sized) ,(up 2)))
 							(mpbid (Lsyl blp_entryManyC anr) (Lsyl (!! blp_firstFrame b n k m) (iand (iand ,(from 3 'anl 'anr 'anr) ,(from 3 'anr 'anl))
 								(iand (mpbird (Lsyl blp_nowNamesC anr) (Lsyl ,sized ,(up 3))) (mpbird (Lsyl blp_inTypesC (Lsyl blp_framesC anr)) ,(fst (row 3))))))))))
-						,(keeps-to (from 1 'anr 'anr) 'anr)))))))))))))))
+						,(keeps-to 'blp_bodyFitsOut (from 1 'anr 'anr) 'anr))))))))))))))
+		(theorem F blp_blockArms ((O W C L class) (bound u b v a e h c f g x m n k w i set))
+			(str given #" /\ pr b n e. C -> (" lambda-row #" /\ blv_code O C L w u2 k v) \/ E. i (" (frame-row with-three) #" /\ blv_code O C L w " with-three " k v) -> " block-claim)
+			(named `(eord
+				(exp (Lsyl (!! blp_blockLambda u b v a e n k w h c f g x m i) (iand ,(from 1 'anl) (iand ,(from 1 'anr) anr))))
+				(!! opsElim i (exp (Lsyl (!! blp_blockFrame u b v a e n k w i h c f g x m) (iand ,(from 1 'anl) (iand ,(from 1 'anr) anr))))))))
 		(theorem F blp_blockBooks ((O W C L class) (bound u b v a e h c f g x m n k w i set)) (str given #" /\ blv_codeBlock O W C L u b v -> " block-claim)
-			(named `(Lmpd anr ,(el-ex '(n k w) `(exp (Lmpd ,(from 0 'anr 'anr) (eord
-				(exp (Lsyl (!! blp_blockLambda u b v a e n k w h c f g x m i) (iand ,(from 1 'anl 'anl) (iand ,(from 1 'anr 'anl) anr))))
-				(!! opsElim i (exp (Lsyl (!! blp_blockFrame u b v a e n k w i h c f g x m) (iand ,(from 1 'anl 'anl) (iand ,(from 1 'anr 'anl) anr))))))))))))
+			(named `(Lmpd anr (!! opsElim n (!! opsElim k (!! opsElim w (exp (Lmpd ,(from 0 'anr 'anr)
+				(Lsyl (!! blp_blockArms u b v a e h c f g x m n k w i) (iand ,(from 0 'anl 'anl) ,(from 0 'anr 'anl)))))))))))
 
 		# --All blocks
 		(define (blocks e u d v a c) (str "sx_ind (blp_blocksRule O W C L " e ") (pr (pr (pr " u " " d ") " v ") (pr " a " " c "))"))
@@ -116,26 +140,28 @@
 			(named `(Lmpd (La1i (xSetP (xSetP (xSetP ,V ,set-set) ,V) (xSetP ,V ,V))) (Lmpd anr (!! sx_indI1c x y (exp (exp (!! iald i (exp (Lsyl (bi2i blp_blocksEdge) (Lsyl (!! blp_blocksMoreRow u b d v w a c z)
 				(iand (iand ,(from 3 'anl) (Lsyl blt_mem (iand ,(from 2 'anr) anr))) ,(from 1 'anr)))))))))))))
 
-		(define blocks-claim (str "E. h E. c (" (booked "h" "c" (blocks "f" "U" "D" "V" "a" "c")) ")"))
+		(define (all-booked h c) (booked h c (str "blp_blocksFit O W C L U D V a " c)))
+		(define blocks-claim (str "E. h E. c (" (all-booked "h" "c") ")"))
 		(define all-blocks (str "A. a A. e (" given " -> " blocks-claim ")"))
-		(def F local blp_blocksBooked ((O W C L U D V class) (dummy a e h c f set)) wff all-blocks)
-		(theorem F blp_blocksBookedMade ((O W C L U D V class) (bound a e h c f set)) (str all-blocks " -> blp_blocksBooked O W C L U D V") 'Lid)
-		(theorem F blp_blocksBookedAt ((O W C L U D V class) (bound a e h c f set)) (str "blp_blocksBooked O W C L U D V -> " given " -> " blocks-claim) (eals '(a e) 'Lid))
-		(theorem F blp_blocksToC ((O W C L U D V class) (e a h c g b set) (bound f set)) (str #"h = g /\ c = b -> ((" (booked "h" "c" (blocks "f" "U" "D" "V" "a" "c")) ") <-> (" (booked "g" "b" (blocks "f" "U" "D" "V" "a" "b")) "))") (proof (by congr)))
-		(theorem F blp_blocksTo ((O W C L U D V class) (e a g b set) (bound h c f set)) (str (booked "g" "b" (blocks "f" "U" "D" "V" "a" "b")) " -> " blocks-claim)
-			(named `(!! xPut h ,V (!! xPut c ,V (mpbird (Lsyl (!! blp_blocksToC f) (iand anlr anr)) ,(up 2))))))
-		(theorem F blp_blocksBookedNone ((O W C L class) (u set) (bound a e h c f set)) "T. -> blp_blocksBooked O W C L u mz u"
-			(named `(Lsyl (!! blp_blocksBookedMade a e h c f) ,(ialds '(a e) `(exp (Lsyl (!! blp_blocksTo h c f) (iand (iand ,(from 0 'anr 'anr 'anl) (La1i blp_keepsSelf))
-				(!! iald f (exp (Lsyl (!! blp_blocksNone u a) ,(from 1 'anr 'anr 'anl 'anl)))))))))))
+		(def F local blp_blocksBooked ((O W C L U D V class) (dummy a e h c set)) wff all-blocks)
+		(theorem F blp_blocksBookedMade ((O W C L U D V class) (bound a e h c set)) (str all-blocks " -> blp_blocksBooked O W C L U D V") 'Lid)
+		(theorem F blp_blocksBookedOut ((O W C L U D V class) (bound a e h c set)) (str "blp_blocksBooked O W C L U D V -> " all-blocks) 'Lid)
+		(theorem F blp_blocksBookedAt ((O W C L U D V class) (bound a e h c set)) (str "blp_blocksBooked O W C L U D V -> " given " -> " blocks-claim) (eals '(a e) '(!! blp_blocksBookedOut a e h c)))
+		(theorem F blp_blocksToC ((O W C L U D V class) (e a h c g b set)) (str #"h = g /\ c = b -> ((" (all-booked "h" "c") ") <-> (" (all-booked "g" "b") "))") (proof (by congr)))
+		(theorem F blp_blocksTo ((O W C L U D V class) (e a g b set) (bound h c set)) (str (all-booked "g" "b") " -> " blocks-claim)
+			(named `(!! xPut h ,V (!! xPut c ,V (mpbird (Lsyl blp_blocksToC (iand anlr anr)) ,(up 2))))))
+		(theorem F blp_blocksBookedNone ((O W C L class) (bound u a e h c f set)) "T. -> blp_blocksBooked O W C L u mz u"
+			(named `(Lsyl (!! blp_blocksBookedMade a e h c) ,(ialds '(a e) `(exp (Lsyl (!! blp_blocksTo h c) (iand (iand ,(from 0 'anr 'anr 'anl) (La1i blp_keepsSelf))
+				,(later 'blp_blocksFitMade `(Lsyl (!! blp_blocksNone u a) ,(from 1 'anr 'anr 'anl 'anl))))))))))
 		(theorem F blp_blocksBookedMore ((O W C L class) (bound u b d v w set) (bound a e h c f c1 h1 g x m n k i w1 set))
 			#"(~ pr b mz e. d /\ blv_codeBlock O W C L u b w) /\ blp_blocksBooked O W C L w d v -> blp_blocksBooked O W C L u (yb_set d b mz) v"
-			(named `(Lsyl (!! blp_blocksBookedMade a e h c f) ,(ialds '(a e) `(exp
+			(named `(Lsyl (!! blp_blocksBookedMade a e h c) ,(ialds '(a e) `(exp
 				(Lmpd (Lsyl (!! blp_blockBooks u b w a e h1 c1 f g x m n k w1 i) (iand anr ,(from 1 'anl 'anr))) (!! opsElim h1 (!! opsElim c1 (exp
-					(Lmpd (Lmpd (iand ,(from 1 'anr 'anl) (iand ,(from 0 'anr 'anl 'anl) (Lsyl blp_firstKeeps (iand ,(from 1 'anr 'anr 'anr) ,(from 0 'anr 'anl 'anr))))) (Lsyl (!! blp_blocksBookedAt c1 h1 h c f) ,(from 2 'anr)))
+					(Lmpd (Lmpd (iand ,(from 1 'anr 'anl) (iand ,(from 0 'anr 'anl 'anl) (Lsyl blp_firstKeeps (iand ,(from 1 'anr 'anr 'anr) ,(from 0 'anr 'anl 'anr))))) (Lsyl (!! blp_blocksBookedAt c1 h1 h c) ,(from 2 'anr)))
 						(!! eximd h (!! eximd c (exp (iand
 							(iand ,(from 0 'anr 'anl 'anl) (Lsyl blp_keepsTwo (iand ,(from 1 'anr 'anl 'anr) ,(from 0 'anr 'anl 'anr))))
-							(!! iald f (exp (Lsyl (!! blp_blocksMore u b d v w a c1 c) (iand (iand ,(from 4 'anl 'anl)
-								,(keeps-to (from 2 'anr 'anr) `(Lsyl blp_keepsTwo (iand ,(from 1 'anr 'anl 'anr) anr)))) ,(keeps-to (from 1 'anr 'anr) 'anr)))))))))))))))))))
+							,(later 'blp_blocksFitMade `(Lsyl (!! blp_blocksMore u b d v w a c1 c) (iand (iand ,(from 4 'anl 'anl)
+								,(keeps-to 'blp_blockFitsOut (from 2 'anr 'anr) `(Lsyl blp_keepsTwo (iand ,(from 1 'anr 'anl 'anr) anr)))) ,(keeps-to 'blp_blocksFitOut (from 1 'anr 'anr) 'anr))))))))))))))))))
 
 		# --By induction over the records
 		(define (fine-row y) (str "A. u A. d A. v (" y " = pr (pr u d) v -> blp_blocksBooked O W C L u d v)"))
@@ -151,7 +177,7 @@
 		(theorem F blp_blocksFineMade ((O W C L D class) (y u1 v1 set) (bound u d v set) (hD "xSet D")) #"blp_blocksBooked O W C L u1 D v1 /\ y = pr (pr u1 D) v1 -> y ec. blp_blocksFine O W C L"
 			(let ((halves `(xInjD (xSetP ,V hD) ,V (xSetP ,V ,V) ,V anr)))
 				(named `(sylc sx_elEq anr (sylc (!! sx_abI y1 z1 (!! blp_blocksFineC u d v)) (La1i (xSetP (xSetP ,V hD) ,V))
-					(exp ,(ialds '(u d v) `(exp (mpbid (Lsyl blp_blocksBookedC (iand (xInjD ,V hD ,V ,V (Lsyl anl ,halves)) (Lsyl anr ,halves))) ,(from 2 'anl))))))))))
+					,(ialds '(u d v) `(exp (mpbid (Lsyl blp_blocksBookedC (iand (xInjD ,V hD ,V ,V (Lsyl anl ,halves)) (Lsyl anr ,halves))) ,(from 1 'anl)))))))))
 		(define records-none "E. u y = pr (pr u mz) u")
 		(define records-more #"E. u E. b E. d E. v E. w (((~ pr b mz e. d /\ blv_codeBlock O W C L u b w) /\ pr (pr w d) v e. i) /\ y = pr (pr u (yb_set d b mz)) v)")
 		(def F local blp_recordsRow ((O W C L class) (i y set) (dummy u v w b d set)) wff (str records-none #" \/ " records-more))
@@ -161,13 +187,14 @@
 		(define many '(a e h c f c1 h1 g x m n k i2 w1))
 		(theorem F blp_blocksFineRow ((O W C L class) (i y set) (bound o1 set)) "blp_recordsRow O W C L i y -> A. o1 (o1 es. i -> o1 ec. blp_blocksFine O W C L) -> y ec. blp_blocksFine O W C L"
 			(named `(eori
-				,(el-ex '(u) `(exp (Lsyl (!! blp_blocksFineMade u3 d3 v3 ,(num 0)) (iand (La1i (ax_mp tru (!! blp_blocksBookedNone a e h c f))) anl))))
+				,(el-ex '(u) `(exp (Lsyl (!! blp_blocksFineMade u3 d3 v3 ,(num 0)) (iand (La1i (ax_mp tru (!! blp_blocksBookedNone u a e h c f))) anl))))
 				,(el-ex '(u b d v w) `(exp (Lsyl (!! blp_blocksFineMade u3 d3 v3 ,set-set) (iand
-					(Lsyl (!! blp_blocksBookedMore ,@many) (iand ,(from 1 'anl 'anl) (Lsyl (!! blp_blocksFineE u2 d2 v2) (iand (La1i ,V) (Lsyl (!! blp_inFine o1) (iand anr ,(from 1 'anl 'anr)))))))
+					(Lsyl (!! blp_blocksBookedMore u b d v w ,@many) (iand ,(from 1 'anl 'anl) (Lsyl (!! blp_blocksFineE u2 d2 v2) (iand (La1i ,V) (Lsyl (!! blp_inFine o1) (iand anr ,(from 1 'anl 'anr)))))))
 					,(from 0 'anl 'anr))))))))
 		(theorem F blp_blocksFineAll ((O W C L X class)) "sx_ind (blv_codeBlocksRule O W C L) X -> X e. blp_blocksFine O W C L"
 			(named '(!! sx_indInd2 i y o1 (Lcom12 (Lsyl (!! blp_blocksFineRow o1) (bi1i blp_recordsRowAt))))))
 		(theorem F pub blp_blockSplitsAll ((O W C L D class) (u v set) (bound a e h c f set))
-			(str #"(xSet D /\ blv_codeBlocks O W C L D u v) /\ " given " -> E. h E. c (" (booked "h" "c" (blocks "f" "u" "D" "v" "a" "c")) ")")
-			(named `(Lmpd anr (Lsyl (!! blp_blocksBookedAt a e h c f) (Lsyl (!! blp_blocksFineE u2 d2 v2) (iand anll (Lsyl blp_blocksFineAll anlr)))))))
+			(str #"(xSet D /\ blv_codeBlocks O W C L D u v) /\ " given #" -> E. h E. c (((pNat c /\ blp_entries h c) /\ blp_keeps e h) /\ A. f (blp_keeps h f -> " (blocks "f" "u" "D" "v" "a" "c") "))")
+			(named `(Lmpd (Lmpd anr (Lsyl (!! blp_blocksBookedAt a e h c) (Lsyl (!! blp_blocksFineE u2 d2 v2) (iand anll (Lsyl blp_blocksFineAll anlr)))))
+				(!! eximd h (!! eximd c (exp (iand anrl (Lsyl (!! blp_blocksFitOut f) anrr))))))))
 	))

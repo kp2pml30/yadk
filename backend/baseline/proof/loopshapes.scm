@@ -56,12 +56,16 @@
 		(def F blr_fitting ((C H class)) wff #"blr_single H /\ pr blc_names C e. H")
 		(def F blr_dated ((M A class) (dummy g c set)) wff (str "E. g E. c ((" (word "M" "gen" "g") #" /\ " (word "M" "last_block" "c") #") /\ ~ paLT c g)"))
 		(def F blr_dates ((A Ev class) (dummy m y set)) wff "A. m A. y (pr m y e. Ev -> blr_dated m A)")
+		(def F blr_begunOnly ((A Lo class) (dummy m u r set)) wff "A. m A. u A. r (pr m (pr u r) e. Lo -> blr_started m A u)")
 		(def F blr_sized ((Ev A C class) (dummy m y set)) class #"relationClass m y ((pr m y e. Ev /\ blr_dated m A) /\ pr blc_names C e. y)")
 		(def F blr_alone ((Ev C class) (dummy n y h set)) wff #"A. n A. y A. h ((pr n y e. Ev /\ blr_fitting C h) -> pr n h e. Ev)")
 		(def F blr_lone ((C Ev Lo class) (dummy m u i f e x r l t set)) wff
 			(flat #"A. m A. u A. i A. f A. e A. x A. r ((pr m (pr u (pr i (pr (blt_with f e x) r))) e. Lo /\ (E. l blt_starts f l \/ E. t f = pr blc_op_start t)) -> blr_alone Ev C)"))
 		(def F blr_lowsGo ((Lo class) (dummy m u f e x r l set)) wff
 			#"A. m A. u A. f A. e A. x A. r ((pr m (pr u (pr (blt_with f e x) r)) e. Lo /\ (blt_isLow f /\ ~ E. l blt_starts f l)) -> pr m (pr u r) e. Lo)")
+		(def F blr_calledThere ((A Lo class) (dummy m u i n a b c d v e x r set)) wff
+			(flat #"A. m A. u A. i A. n A. a A. b A. c A. d A. v A. e A. x A. r (pr m (pr u (pr (blt_with (blt_put i n a b c d v) e x) r)) e. Lo ->
+			((i = blc_any_addr \/ i = blc_any_jump) -> blr_there m A (pAdd u1 b)) /\ (i = blc_op_new -> blr_there m A (pAdd u1 c) /\ blr_there m A (pAdd u1 d)))"))
 		(def F blr_lasts ((A Lo class) (dummy m u c set)) wff
 			(str #"A. m A. u (pr m (pr u mz) e. Lo -> blr_started m A u /\ (E. c (" (word "m" "blocks_seen" "c") #" /\ " (word "m" "block_count" "c") #") /\ "
 				"(" (word "m" "rank" "u2") " -> " (word "m" "stage" "u2") ")))"))

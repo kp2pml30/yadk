@@ -76,7 +76,7 @@
 		(theorem F bls_apartUp ((A F T N class)) #"((pNat A /\ (pNat T /\ pNat N)) /\ pNat F) /\ paLT N T -> ~ pAdd (pAdd A F) (pMul u10 T) = pAdd (pAdd A F) (pMul u10 N)" (proof (by lia :cert (gt ((0 16))))))
 		(theorem F bls_nameNe ((A T N class)) #"(pNat A /\ (pNat T /\ pNat N)) /\ ~ T = N -> ~ blk_name A T = blk_name A N"
 			`(Lmpd (Lsyl blk_twoNames (iand ,(on 'anl 'anr) anr)) (eord ,@(map (λ (l) `(exp (Lsyl ,l (iand (iand ,(on 'anl 'anl) (La1i ,(bkM-nat (field "places")))) anr)))) '(bls_apart bls_apartUp)))))
-		(theorem F bls_put ((H wff) (W M A G E D Q T P X V R class) (bound n x v w set) (hX "xSet X") (hV "xSet V") (hR "xSet R")
+		(theorem F bls_putIn ((H wff) (W M A G E D Q T P X V R class) (bound n x v w set) (hX "xSet X") (hV "xSet V") (hR "xSet R")
 				(places "H -> bls_places W A G E D") (types #"H -> (sx_isPlaces E /\ sx_isNat T) /\ sx_isPlace P") (new #"H -> bla_words M (blk_name A (natv T)) X V /\ bls_is G X V P R")
 				(name #"H -> pNat A /\ bls_isName (natv T)")
 				(rest #"H /\ bls_isName (natv n) -> ~ blk_name A (natv T) = blk_name A (natv n) -> bla_words W (blk_name A (natv n)) x v -> bla_words M (blk_name A (natv n)) x v")

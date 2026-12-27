@@ -1,0 +1,12 @@
+import "liftruns.mm0";
+import "heldruns.mm0";
+--| 1 item of a higher rank in front while `Hw` waits for the branch on it, from its row and from what the induction says of the items `Ts` that it makes
+theorem bli_liftHeld (Gi: wff) (J Vf A B C O S Z Ls Ad Nb Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sr D Hw I Fi E X Is Y Ts Yn Kc Pc Xb Js Ij: class) (b: set) {m: set}
+  (sA: $ xSet A $) (sZ: $ xSet Z $) (sSr: $ xSet Sr $) (sD: $ xSet D $) (sHw: $ xSet Hw $) (sI: $ xSet I $) (sFi: $ xSet Fi $) (sE: $ xSet E $) (sX: $ xSet X $) (sIs: $ xSet Is $)
+  (sY: $ xSet Y $) (sTs: $ xSet Ts $) (sYn: $ xSet Yn $)
+  (hKu: $ Gi -> pNat Ku $) (hKp: $ Gi -> blt_paysEnter Ct Kp Kq $) (hHigh: $ Gi -> ~ blt_isLow Fi $) (hShut: $ Gi -> ~ blt_opens (blt_with Fi E X) $)
+  (hDeep: $ Gi -> A. m (blr_allowed m A S Dp Fi E X -> blr_roomy m A) $)
+  (hLink: $ Gi -> blr_links Eh $) (hT: $ Gi -> bli_passes J Vf A B C O S Ls Ad Nb Kp Kq Zs Dp Ev Eh Lo Co Cc Cb P L R b $)
+  (hRow: $ Gi -> bli_lifts J Vf A B C O S Ls Ad Nb Ku (blt_entering Kp Kq Fi E) Zs Dp Ev Eh Lo Co Cc Cb Ct Fi E X Is Y Ts Yn Kc Pc P L R b $)
+  (hB: $ Gi -> bli_heldgoes J Vf A B C O S Z Ls Ad Nb Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sr D Yn Hw Ts I Xb Js Ij b $):
+  $ Gi -> bli_heldgoes J Vf A B C O S Z Ls Ad Nb Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sr D Y Hw (pr (blt_with Fi E X) Is) I Xb Js Ij b $;

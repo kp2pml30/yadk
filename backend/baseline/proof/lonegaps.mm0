@@ -1,0 +1,7 @@
+import "blockruns.mm0";
+--| What the induction says of blocks holds for those between 2 arms, with `Lo` for a body, where the 2nd arm starts with `Fc`
+theorem bli_gapsLonely (Gi: wff) (J Vf A B C O S Z Ls Ad Nb Ku Zs Dp Ev Eh Lo Cn Co Cc Cb Ct Cw P L R Y Ra I X Fc Ec Wc Rd Ij: class) (b: set)
+  (sY: $ xSet Y $) (sRa: $ xSet Ra $) (sFc: $ xSet Fc $) (sEc: $ xSet Ec $) (sWc: $ xSet Wc $) (sRd: $ xSet Rd $) (sX: $ xSet X $)
+  (hSays: $ Gi -> blr_says A Nb Lo $) (hFit: $ Gi -> blr_fitting Cn Y $) (hLater: $ Gi -> ~ blt_opens (blt_with Fc Ec Wc) $)
+  (hB: $ Gi -> bli_blocks J Vf A B C O S Z Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Y Ra I X (pr (blt_with Fc Ec Wc) Rd) Ij b $):
+  $ Gi -> bli_gaps J Vf A B C O S Z Ls Ad Nb Ku Zs Dp Ev Eh (blr_lonely Ev Cn Lo) Co Cc Cb Ct Cw P L R Ra I X (pr (blt_with Fc Ec Wc) Rd) Ij b $;

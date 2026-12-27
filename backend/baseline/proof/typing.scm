@@ -47,7 +47,7 @@
 		(def F blq_uses ((G class) (dummy m k y x u set)) wff (clauses "G" use-rows))
 		# what is known of a name, as the loop knows it: `pr u1 mz` for an object, `pr u2 v` for the constant v, and else `pr mz mz`
 		(def F blq_value ((G Z class) (dummy m k set)) wff
-			(flat #"E. m E. k (G = sx_bConst m k /\ (paLT (natv k) u10000000000000000 /\ Z = pr u2 (natv k))) \/ (~ E. m E. k G = sx_bConst m k /\ Z = pr mz mz)"))
+			(flat #"E. m E. k (G = sx_bConst m k /\ (paLT (natv k) u10000000000000000 /\ Z = pr u2 (natv k))) \/ (~ E. m E. k G = sx_bConst m k /\ (Z = pr mz mz /\ ~ E. k G = sx_bAddr k))"))
 		(def F blq_bound ((V Y class) (dummy p v set)) wff "E. p E. v pr (natv Y) (pr p v) e. V")
 		(def F blq_slot ((V Y class) (dummy p v set)) wff #"E. p E. v (pr (natv Y) (pr p v) e. V /\ (p = u2 -> paLT v u10000000000))")
 		(def F blq_block ((N K class)) wff "paLT (ms (natv K)) N")

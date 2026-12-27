@@ -1,4 +1,5 @@
 import "../../../../backend/collector/proof/clear.mm0";
+import "../../../../backend/baseline/proof/samerecords.mm0";
 import "holds.mm0";
 --| The fields that stay as they are in the second loop. What changes only octets that are far from them, a set `S`, keeps `lrc_ready`
 def lrc_fixed (A: class): class = $

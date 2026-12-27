@@ -11,3 +11,4 @@ theorem bli_usualIn (F L: class) (hL: $ xSet L $):$ bli_usual F -> ~ blt_starts 
 --| A branch is of rank 0 too, and starts no body
 theorem bli_forkLow (F X: class): $ blt_branch F X -> blt_isLow F $;
 theorem bli_forkShut (F X E Y: class) (hE: $ xSet E $) (hY: $ xSet Y $): $ blt_branch F X -> ~ blt_opens (blt_with F E Y) $;
+theorem bli_forkIn (F X L: class) (hL: $ xSet L $): $ blt_branch F X -> ~ blt_starts F L $;

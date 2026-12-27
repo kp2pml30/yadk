@@ -61,9 +61,17 @@
 				(named `(iand (iand (Lsyl ble_octetsPaid ,(known (from 0 'anr 'anl 'anl) 'anl)) (Lsyl ble_changesPaid ,(known (from 0 'anr 'anl 'anr) 'anr 'anl)))
 					(!! xPut r hR (mpbird (Lsyl ble_branchesC anr) (Lsyl (iand (iand ,(from 0 'anr 'anr 'anl 'anl) ,(from 0 'anr 'anr 'anr)) (Lsyl ble_opensPaid ,(known (from 0 'anr 'anr 'anl) 'anr 'anr))) anl)))))))
 		(theorem F ble_stackLia ((A class)) (str "pNat A -> pNat (pAdd A blf_stack) /\\ (~ paLT (pAdd A blf_stack) (pAdd A blf_stack) /\\ ~ paLT (pAdd A blf_blocks) (pAdd A blf_stack))") (proof (by lia)))
+		# only records are to come here, so it doesn't matter which spans the items may have
+		(define (first-in spans q x) (str "blt_comes M " spans " (blr_outside A S) (pAdd A blf_stack) Z Dp (pAdd A blf_stack) " q " " x))
+		(theorem F ble_firstC ((M A S T Z Dp Q X P Y class)) (str #"Q = P /\ X = Y -> (" (first-in "T" "Q" "X") " <-> " (first-in "T" "P" "Y") ")") (proof (by congr)))
+		(theorem F ble_firstSpans ((M A S Z Dp Q X class) (bound q x set)) (str (first-in "(blr_apart A (pAdd A blf_stack) S)" "Q" "X") " -> " (first-in "(blr_aparts A S)" "Q" "X"))
+			(let ((same-both `(Lsyl ble_firstC (iand ,(from 1 'anr) anr))))
+				`(Lmpd (Lsyl anl (Lsyl anr anr)) (!! opsElim q (exp (Lmpd ,(from 1 'anr 'anr 'anr) (!! opsElim x (exp
+					(mpbid ,same-both (Lmpd (mpbird ,same-both ,(from 2))
+						(Lsyl (blt_comesFirst blm_addSet xSetS xSetS) (La1i (ax_mp tru (iand blm_same0 blr_farOutside))))))))))))))
 		(theorem F pub ble_firstStack ((M A S Z Dp Q X class))
 			#"pNat A /\ ble_due M (blr_apart A (pAdd A blf_stack) S) (blr_outside A S) (pAdd A blf_stack) Z Dp Q X -> blr_stack M A S Z Dp X (pAdd A blf_stack) Q"
-			'(iand (Lsyl ble_stackLia anl) (Lsyl anl anr)))
+			(named '(iand (Lsyl ble_stackLia anl) (Lsyl (!! ble_firstSpans q x) (Lsyl anl anr)))))
 
 		# --An item that names only blocks below K, as many as were read or more
 		(define fields '(i n a b c d v))

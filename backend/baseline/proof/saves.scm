@@ -48,12 +48,12 @@
 					(Lmpd ,(saved-case (on 'anl 'anl 'anl 'anr)) (eord
 						(exp (sylc absurd ,(on 'anl 'anl 'anr 'anr) anrl))
 						(exp (iand (Lsyl blr_sumNone2 ,sum) (iand (mpbid ,(congr 'congr_mem_raw_loadRel same same same `(Lsyl blr_sumNone1 ,sum)) ,(fst load)) ,(snd load))))))))))))
-		(theorem F blr_savedC ((I J K class)) "I = J -> (paLT I K <-> paLT J K)" (proof (by congr)))
+		(theorem F blr_savedLessC ((I J K class)) "I = J -> (paLT I K <-> paLT J K)" (proof (by congr)))
 		(theorem F blr_savedNoneAt ((M T Qc Lk Sh En X Vn Nn I class) (bound i v h z set)) (str kept #" /\ ((pNat I /\ paLT I En) /\ ~ paLT I Vn) -> Sh = mz")
 			(let ((of (λ steps (apply on (append '(anl anr) steps)))))
 				(named `(!! opsUseNat i ,(on 'anr 'anl 'anl) (Lsyl anl (Lsyl (!! blr_savedNone i v h z) (iand ,(on 'anl 'anl) (iand
-					(iand (mpbird (Lsyl bNatCong anrr) ,(of 'anl 'anl)) (mpbird (Lsyl blr_savedC anrr) ,(of 'anl 'anr)))
-					(mpbird (noteqd (Lsyl blr_savedC anrr)) ,(of 'anr))))))))))
+					(iand (mpbird (Lsyl bNatCong anrr) ,(of 'anl 'anl)) (mpbird (Lsyl blr_savedLessC anrr) ,(of 'anl 'anr)))
+					(mpbird (noteqd (Lsyl blr_savedLessC anrr)) ,(of 'anr))))))))))
 
 		# --One of the names: so there are names, and so words of 0
 		(define counted #"((pNat Vn /\ pNat Nn) /\ pAdd Vn Nn = En)")
@@ -68,7 +68,7 @@
 				`(Lmpd (Lsyl (!! blr_someWord i v h z) (iand ,(on 'anl 'anl 'anl 'anl) ,under)) (!! opsElim v (!! eximd z (exp
 					(Lmpd ,(saved-case (on 'anl 'anl 'anl 'anl 'anr)) (eord
 						(exp (iand
-							(iand (mpbid (Lsyl blr_savedC (mEqTrd ,value-is (mEqTrd (Lsyl Taddeq2 ,shift) (opsSym (Lsyl blm_zero ,nat-z))))) ,(on 'anr 'anr)) ,shift)
+							(iand (mpbid (Lsyl blr_savedLessC (mEqTrd ,value-is (mEqTrd (Lsyl Taddeq2 ,shift) (opsSym (Lsyl blm_zero ,nat-z))))) ,(on 'anr 'anr)) ,shift)
 							,load))
 						(exp (sylc absurd ,(on 'anr 'anl) ,(on 'anl 'anl 'anr 'anr)))))))))))
 	))

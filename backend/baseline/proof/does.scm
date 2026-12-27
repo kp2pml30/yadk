@@ -16,8 +16,8 @@
 		(define (on . steps) (apply pth (cons 'Lid steps)))
 		(define Z0 (num 0))
 		(theorem F blt_startIs ((F class)) "F = pr blc_op_start mz -> blt_isStart F" (named `(!! xPut t ,Z0 ,(tr 'anl `(sylc xPairEq ,same (opsSym anr))))))
-		(theorem F pub blt_elfDoes ((P L M A I N K W Rr En Y Dp Ev Lo Co Cc Cb Ct Nx class) (r q x j l v n k set))
-			"blt_plan P L M A I N K W k Rr En Y Dp Ev Lo Co Cc Cb Ct r q x j l v n Nx -> refines (elf_regTraces v) (yb_traces (blt_bottom x))"
+		(theorem F pub blt_elfDoes ((P L M A I N K W Rr En Y Dp Ev Lo Co Cc Cb Ct Cw Nx class) (r q x j l v n k set))
+			"blt_plan P L M A I N K W k Rr En Y Dp Ev Lo Co Cc Cb Ct Cw r q x j l v n Nx -> refines (elf_regTraces v) (yb_traces (blt_bottom x))"
 			(let ((plan (λ steps `(Lsyl ,(apply on (append '(anr anr) steps)) anl))) (start (pS 'xSetS Z0 Z0)))
 				(named `(!! opsUse f (La1i (xSetP (xSetN ,(nat 80)) ,Z0)) (Lsyl (!! blt_refined z b k1 t ,Z0 (blt_pairSet ,Z0) (xSetP ,start xSetS) ,Z0)
 					(iand ,(plan 'anl 'anl) (iand ,(plan 'anl 'anr 'anl) (Lsyl anl (Lmpd (Lsyl blt_startIs anr) (Lsyl (!! eal f) ,(plan 'anr)))))))))))

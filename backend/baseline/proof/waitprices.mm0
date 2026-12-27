@@ -1,0 +1,8 @@
+import "waitplaces.mm0";
+--| The places of the ELF `V` that mean block `B`, each as 2 times where it is and its kind, and those of the blocks below `Nb` that `U` doesn't have
+def bcn_places (V Ls Z B: class) (.j .p .f: set): class = $ {j | E. p E. f ((pNat p /\ j = (pAdd f (pMul u2 p))) /\ blt_means V Ls Z p B f)} $;
+def bcn_opens (V Ls Z Nb U: class) (.j .l: set): class = $ {j | E. l (((pNat l /\ paLT l Nb) /\ ~ bly_has U l) /\ j e. bcn_places V Ls Z l)} $;
+--| No 2 blocks below `Nb` have 1 address
+def bcn_alone (Ls Nb: class) (.l .m .x: set): wff = $ A. l A. m A. x ((((pNat l /\ paLT l Nb) /\ (pNat m /\ paLT m Nb)) /\ (blt_address Ls l x /\ blt_address Ls m x)) -> l = m) $;
+--| `W` has the blocks of `U` and `L`
+def bcn_adds (U L W: class) (.m: set): wff = $ A. m (bly_has W m <-> (bly_has U m \/ m = L)) $;

@@ -1,0 +1,8 @@
+import "liftruns.mm0";
+import "lones.mm0";
+--| A row that makes items `Ts` of which the first opens no body holds with `Lo` for a body too
+theorem bli_liftsLonely (J Vf A B C O S Ls Ad Nb Ku Kp Zs Dp Ev Eh Lo Co Cc Cb Ct Fi E X Is Y Ts Yn Kc Pc P L R Cn: class) (b: set) {k e x l: set}
+  (hFi: $ xSet Fi $) (hE: $ xSet E $) (hX: $ xSet X $) (hIs: $ xSet Is $):
+  $ bli_lifts J Vf A B C O S Ls Ad Nb Ku Kp Zs Dp Ev Eh Lo Co Cc Cb Ct Fi E X Is Y Ts Yn Kc Pc P L R b /\
+      E. k E. e E. x E. l (Ts = pr (blt_with k e x) l /\ ~ blt_opens (blt_with k e x)) ->
+    bli_lifts J Vf A B C O S Ls Ad Nb Ku Kp Zs Dp Ev Eh (blr_lonely Ev Cn Lo) Co Cc Cb Ct Fi E X Is Y Ts Yn Kc Pc P L R b $;
