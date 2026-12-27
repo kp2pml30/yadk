@@ -425,6 +425,7 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item
 			Blocks are checked against contracts only, never against bodies, so #code{safe} of the parts gives
 			#code{safe} of the whole (B3)
+		#item: A module with its theorems, what is internal to it, and linking with proofs: #doc-ref("yair/lib")
 
 #section{Example}
 	#code(lang: "plain")
@@ -482,8 +483,7 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item: A program has at most 2 million instructions, where each word of a list counts as 1 more
 		#item
 			A program is 1 library here. What is larger is several libraries, and a jump from one to another takes its
-			address from a table, as in a shared object. How such libraries are linked is not specified yet: #ref{Y11.1}
-			makes 1 program of all its modules
+			address from a table, as in a shared object: #doc-ref("yair/lib")
 
 #index-sections(#f)
 

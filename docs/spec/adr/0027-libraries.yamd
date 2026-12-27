@@ -1,0 +1,34 @@
+#use(std/code)
+#use(std/xref)
+
+#section(prefix: "ADR" n: 27){A Library Is A Program With Its Proof}::
+
+Accepted, 2026-12-27. Concerns #doc-ref("yair/lib"); builds on #ref{ADR1} and #ref{ADR21}
+
+#section{Context}
+	#list(indexed: #t)
+		#item: #ref{Y11} links modules by the contracts of their blocks, which carries safety and nothing else
+		#item: Nothing said what a module looks like in a file, or how one is loaded by a program that runs
+		#item: Nothing kept a module from using a block that another one did not mean to give away
+
+#section{Decision}
+	#list(indexed: #t)
+		#item: A lib is a program, an #code{.mm0} and an #code{.mmb}. Imported theorems are axioms, exported ones are theorems
+		#item: Libs for static and for dynamic linking are the same. Linking 2 libs gives a lib
+		#item: Names are local to a lib, and only imports and exports are seen from outside
+		#item: 2 exports with the same name are an error
+		#item: A lib is 1 file, an #code{.mmb} with the other parts in its index
+
+#section{Reasons}
+	#list(indexed: #t)
+		#item: The checker that exists already does all the checking. There is no format for proofs or statements to invent
+		#item
+			What is hidden needs no protection in a run: a block that cannot be named, and of which nothing is known, cannot
+			be used by a program that is proved
+		#item: An unchanged #code{mm0-c} accepts the file, as it skips entries of the index that it does not know
+
+#section{Turned Down}
+	#list(indexed: #t)
+		#item: Names of lib and name, unique everywhere: useful as a convention, but no tool needs it
+		#item: A rule against circles between libs: a circle of proofs cannot be written down in an #code{.mmb}
+		#item: To fix whether the #code{.mm0} contains the program: both ways work, and the choice can wait

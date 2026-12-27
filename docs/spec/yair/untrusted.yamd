@@ -23,7 +23,8 @@ A direction; nothing here is implemented. Terms are those of #doc-ref("yair/core
 			dialect it allows, and 1 theorem, #code{safe P}, where #code{P} is the program that arrived, as a term (#ref{Y1.2})
 		#item
 			#code{mm0-c} checks the MMB that arrived against that #code{.mm0}. A sender cannot choose what is
-			proven, only prove it; no program is read out of an MMB
+			proven, only prove it; no program is taken from an MMB without a check that #code{P} is that program
+			(#ref{YB6.3} of #doc-ref("yair/lib"))
 		#item: The sender owes nothing but that proof
 
 #section{The Policy}
@@ -85,7 +86,7 @@ A direction; nothing here is implemented. Terms are those of #doc-ref("yair/core
 			Sender and host must have the same models, octet for octet; how a version of them is named
 		#item
 			An MMB holds everything from the axioms on. Sharing the proofs of a library between many
-			programs is not designed
+			programs is what #doc-ref("yair/lib") is for
 		#item
 			Threads: with a race as UB and no #code{assume}, every plain access needs a proof that the
 			thread holds the permission

@@ -1,0 +1,161 @@
+#use(std/code)
+#use(std/xref)
+#index-prefix("YB")
+
+#section{Libraries}::
+
+A library, #emph{lib} for short, is a YAIR program with a list of what it needs, a list of what it gives, and a proof that the
+second follows from the first. It is the module of #ref{Y4} of #doc-ref("yair/core") with its theorems. It is not called a
+module, as that word belongs to WASM. #ref{ADR27} has the reasons. A direction; nothing here is implemented but a tool for #ref{YB7}
+
+#index-sections
+
+#section{Parts}
+	#list(indexed: #t)
+		#item
+			A lib is 3 things
+			#list(style: "-")
+				#item: its program, in YAIR
+				#item: its statements, an #code{.mm0}
+				#item: its proof, an #code{.mmb}
+		#item
+			Imports are of 3 sorts
+			#list(style: "-")
+				#item: a block, with its types and its contract (#ref{Y4.3})
+				#item
+					a definition of the other lib. In the #code{.mm0} it is a #code{term}, also if the other lib shows its body: what the
+					body says is imported as a theorem
+				#item: a theorem about these. In the #code{.mm0} it is an #code{axiom}
+		#item
+			Exports are of the same 3 sorts: a block of this lib (#ref{Y4.4}), a definition, whose body the #code{.mm0} may leave out,
+			and a #code{theorem}. A lib does not export what it imports
+		#item
+			The proof shows, from the imports and the base, that the exported theorems hold and that the program is safe: every
+			block keeps its contract, and UB is reached only through a false #code{assume} (#ref{Y1.2}). Safety may come from the
+			theorem of a verified compiler (#ref{Y1.3}), applied to this program
+		#item
+			The base is what libs have in common: the logic, the models, and the definitions of the dialects and contracts in use.
+			Every axiom and term of the #code{.mm0} is one of the base or an import
+		#item
+			The theorems are about the program of the same lib. Whether the #code{.mm0} contains the program, with a theorem
+			that it is safe, is left open, and so is how a theorem names an imported block. If the theorem is not there, whoever checks the lib
+			adds it to what is checked: a checker says nothing about one that only the #code{.mmb} has. It is no export
+		#item
+			The unit is the file: a lib has 1 list of imports and 1 of exports. A program within #ref{Y14} is 1 lib, and what is
+			larger is several
+		#item: What runs has no open import: each is given by a lib or by the host
+
+#section{Names}
+	#list(indexed: #t)
+		#item
+			A name of a block in a program means a block of this lib or an entry of its imports. A program with any other name is
+			not valid (#ref{Y1.5})
+		#item
+			Only imports and exports have names that others see. Any other block or definition is internal: its name means nothing
+			outside, and 2 libs may use the same one for different things
+		#item
+			By convention the name of an export starts with that of its lib, as in #code{sha2_update}. It is no rule: no tool asks
+			for it or takes a name apart
+
+#section{Internal Blocks}
+	A lib that is proved can neither call an internal block of another lib nor refer to it, unless that lib hands it out
+	#list(indexed: #t)
+		#item: No program can name it (#ref{YB2.1})
+		#item
+			No exported theorem names it, neither directly nor by a definition whose body is shown. A theorem may say that there is a
+			block with some property, or use a definition without its body
+		#item
+			A word is no way to it: #ref{YC2.2} of #doc-ref("yair/code-ptr") asks for a proof that a #code{code} value has this
+			word, and others know nothing that would prove it. #code{choose} could be a way around that (#ref{YB6.4})
+		#item
+			A lib may hand out an internal block as a #code{code} value, such as a continuation or an entry of a table. Who has
+			the value may jump to it under its contract
+		#item: All of this is checked before a run and costs nothing in it
+
+#section{Theorems}
+	#list(indexed: #t)
+		#item
+			An import states all that its user may rely on: that it is safe to enter, what it does, and the laws of any state
+			that it hides. A proof uses nothing else about the other lib
+		#item
+			So a lib may be replaced by any other that exports the same, and no lib that imports it is proved again
+		#item
+			An exported theorem is about every program that contains the blocks of the lib and gives its imports, wherever the
+			blocks stand in it and whatever numbers they have there
+
+#section{Linking}
+	Linking #code{A} and #code{B} gives a lib #code{C}
+
+	#code(lang: "plain")
+		C.exports = A.exports + B.exports
+		C.imports = A.imports + B.imports - C.exports
+		C.proof   : C.imports |- C.exports
+
+	#list(indexed: #t)
+		#item: The program of #code{C} has the blocks of both. Internal names are made fresh, so none of them meet
+		#item: An import is given by the export of the same sort with the same name
+		#item
+			An export has to state the same as the import that it gives, once all names are resolved: the same types and contract,
+			the same arguments and sorts of a definition, or the same theorem. If it states more, whoever links or loads adds a
+			proof that this is enough, which is checked and counts as a theorem of its own
+		#item
+			2 exports of the same sort with the same name are an error, however the libs are linked. The linker never picks one
+		#item: 2 imports of the same sort with the same name are 1 import if they state the same, and an error otherwise
+		#item
+			The bases agree: what both have is the same, bodies of definitions included. #code{C} has all that either has
+		#item
+			The linker may be told to leave out exports. This is done after imports are given. What is left out becomes internal, so
+			the theorems that name it are left out with it (#ref{YB3.2})
+		#item
+			The libs may import blocks from each other, as a block is proved from the contracts of others and not from their
+			proofs (#ref{Y11.2}). Theorems and definitions cannot rest on each other in a circle: a proof in an #code{.mmb} uses
+			only what stands before it, so #code{C} would have no proof
+		#item
+			The linker is not trusted with the proof, which is checked as that of any other lib. Whoever uses #code{C} still reads or
+			compares its statements: a linker could have changed those
+		#item: If #code{C} would be beyond #ref{Y14}, the libs stay apart, as in #ref{YB6}
+
+#section{Static And Dynamic}
+	There is 1 sort of lib. The same file is linked ahead of time into a larger lib, or loaded by a program that runs. The rules
+	of #ref{YB5} hold for both. Who loads a lib that it did not make also does the following, before any block of it runs
+	#list(indexed: #t)
+		#item
+			It has the proof checked. The checker is trusted for that (#ref{TB1.2} of #doc-ref("trusted-base"))
+		#item
+			It takes nothing of the base from the lib. The base is its own, and any other axiom or term is an import: otherwise the
+			lib could prove its theorems from an axiom of its choice, or give #code{safe} another meaning
+		#item: It makes sure that the program that will run, with its imports and exports, is the one that was proved
+		#item
+			It allows only dialects that it has, and no #code{assume} (#ref{YU3.1} and #ref{YU3.2} of #doc-ref("yair/untrusted")),
+			as a lib could prove anything by one. Until #ref{YD13} is settled, it also allows no #code{choose} whose formula speaks of
+			#code{code} values
+		#item
+			It counts a theorem or a definition as given only when the lib that exports it has been checked and has all of its own
+			theorems and definitions given. If the theorem rests on the contract of an imported block, this holds for the lib of
+			that block, too. Libs that need theorems or definitions of each other are linked first
+		#item
+			All imports of a definition are given by 1 lib. A theorem that mentions it may come from another lib, if that one was
+			given the same definition
+		#item
+			It may load libs that import blocks from each other, but only together: none of them runs before all are checked
+		#item
+			How a jump from 1 lib to another is made is up to who links them: directly in 1 program, or by an address from a table
+			(#ref{Y14.7})
+
+#section{File}
+	#list(indexed: #t)
+		#item
+			A lib is 1 file: its #code{.mmb}, with the other 2 parts stored in it and found through its index. A checker skips entries
+			of the index that it does not know, so it checks a lib as any #code{.mmb}
+		#item
+			The entry of a part has 16 octets: a tag of 4, the length of the part in 4, and its position in the file in 8, both
+			least octet first
+			#list(style: "-")
+				#item: #code{MM0} and a space: the statements, as text
+				#item: #code{YAIR}: the program
+		#item
+			Each of the 2 tags is there exactly once. A part starts at a multiple of 8, behind the start of the proofs, and ends
+			before the index. The parts do not overlap
+		#item
+			A checker of an #code{.mmb} reads the statements from its own input and never looks at the parts. So whoever checks a lib
+			gives it the statements, and does #ref{YB6.2} and #ref{YB6.3} besides
