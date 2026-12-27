@@ -1,0 +1,6 @@
+import "fixed.mm0";
+import "relate.mm0";
+--| A state in which the loop of rank 2 may run: `J` has the table of the rows, and the rank and the `Gv` blocks of the header; the log at `B`, the code at `C` and its end `O` are in order, and the
+--| words of `Nb` blocks are in front of `B`
+def bli_placed (J A B C O S L Nb Gv: class) (.e: set): wff =
+  $ ((blr_rowed J A L /\ E. e blr_headed J A u2 Gv e) /\ bls_order A B C O S) /\ (pNat Nb /\ ~ paLT B (pAdd (pAdd A blc_size_arena) (pMul u8 Nb))) $;
