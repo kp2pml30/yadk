@@ -1,8 +1,4 @@
 import "fitted.mm0";
-import "upblocks.mm0";
-import "numbering.mm0";
 --| A block with an entry starts with what this says
 theorem blp_enTells (E: class) (h f e x b n w: set):
   $ (blp_entry E b n w /\ blp_tidy x) /\ blz_starts f b -> pr (pr h (blt_with f e x)) (yb_set (blr_args e x h) blr_lispKey (pr n w)) e. blp_en E $;
---| Each block of the text may start in `En` of a program of rank 2, whatever is known in front of it
-theorem blp_enEnters (E: class): $ blp_enters (blp_en E) $;

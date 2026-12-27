@@ -1,0 +1,6 @@
+import "splitlo.mm0";
+import "stilllo.mm0";
+import "seenlow.mm0";
+--| By `Lo` of rank 2 the block of an item of rank 0 may start, and when it has it is read
+theorem blp_loBlocks (A B C O S V K E G Q W: class) (hK: $ xSet K $):
+  $ blp_room A B C O S K W -> blr_blocksGo A B C S K (blp_lo A V K E G Q W) $;

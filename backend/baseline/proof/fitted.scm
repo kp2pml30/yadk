@@ -4,7 +4,7 @@
 		(core file)
 		(only (logic nat peano logic cong) congr-lemmas)
 		(only (model amd64 mem sem) bkM-nat)
-		(only (frontend sx text terms) el-ex leaf open)
+		(only (frontend sx text terms) el-ex ex leaf open)
 		(backend object proof tac)
 		(only (backend object proof simtac) congr)
 		(only (backend baseline proof walk) add-theorem)
@@ -15,13 +15,17 @@
 		(only (backend baseline proof pairs) cases indexed listed all-by pair-names)
 		(only (backend baseline proof quiets) put)
 		(prefix (only (backend baseline proof sized) F) backend/baseline/proof/sized:)
+		(prefix (only (backend baseline proof pairs) F) backend/baseline/proof/pairs:)
 		(prefix (only (backend baseline proof quiets) F) backend/baseline/proof/quiets:)
+		(prefix (only (backend baseline proof numbering) F) backend/baseline/proof/numbering:)
 		(prefix (only (backend baseline proof tidy) F) backend/baseline/proof/tidy:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/fitted"))
 		(import-unit F backend/baseline/proof/sized:F)
+		(import-unit F backend/baseline/proof/pairs:F)
 		(import-unit F backend/baseline/proof/quiets:F)
+		(import-unit F backend/baseline/proof/numbering:F)
 		(import-unit F backend/baseline/proof/tidy:F)
 		(define (str . parts) (foldr string-append "" parts))
 		(define (on . steps) (apply pth (cons 'Lid steps)))
@@ -51,25 +55,28 @@
 					(Lsyl (!! sx_abE w0 v0 (!! bpr_memberC ,@pair-names)) anl) Lid)))))
 
 		# --Into the next body: `En` of a program of rank 2, whose books are E
-		(define at-text #"E. h E. f E. e E. x E. b (I = pr h (blt_with f e x) /\ ((blt_starts f b /\ Y = h) \/ (blz_starts f b /\ (blp_tidy x /\ (blp_knows E h e x b Y \/ (~ E. y blp_knows E h e x b y /\ Y = blr_args e x h))))))")
-		(def F pub blp_enAt ((E I Y class) (dummy h f e x b y set)) wff at-text)
+		(define at-text #"E. h E. f E. e E. x E. b (I = pr h (blt_with f e x) /\ ((blt_starts f b /\ Y = h) \/ (blz_starts f b /\ (blp_tidy x /\ E. n E. w (blp_entry E b n w /\ Y = yb_set (blr_args e x h) blr_lispKey (pr n w))))))")
+		(def F pub blp_enAt ((E I Y class) (dummy h f e x b n w set)) wff at-text)
 		(define F (related F 'blp_en '(E) 'blp_enAt))
-		(theorem F blp_enAll ((E I Y class) (bound h f e x b y set)) (str "blp_enAt E I Y -> " at-text) 'Lid)
+		(theorem F blp_entryKnows ((E H F X B Y class) (bound s n w set)) #"blp_entry E B n w /\ Y = yb_set (blr_args F X H) blr_lispKey (pr n w) -> blp_knows E H F X B Y"
+			(named `(orld ,(open 'anl (list '(s) (ex '(s n w) `(iand anr ,(on 'anl 'anr))))))))
+		(theorem F blp_entryFits ((E C H F X B Y class) (bound n w set) (hC "xSet C")) #"E. n E. w (blp_entry E B n w /\ Y = yb_set (blr_args F X H) blr_lispKey (pr n w)) -> blr_fitting C H -> blr_fitting C Y"
+			(named '(!! eex n (!! eex w (exp (Lsyl (blr_fitsKnows hC) (iand (Lsyl (!! blp_entryKnows s1 n w) anl) anr)))))))
+		(theorem F blp_enAll ((E I Y class) (bound h f e x b n w set)) (str "blp_enAt E I Y -> " at-text) 'Lid)
 		(define F (add-public F 'blp_enFits '((E C H G K class) (hC "xSet C") (hH "xSet H") (hG "xSet G") (hK "xSet K")) #"pr (pr H G) K e. blp_en E /\ blr_fitting C H -> blr_fitting C K"
 			(let ((front `(xInjD hH hG ,V (xSetP ,V ,two) ,(on 'anr 'anl))))
-				(named (open '(Lsyl (!! blp_enAll h f e x b y1)(mpbid (Lsyl blp_enIs (La1i (iani (xSetP hH hG) hK))) anl)) (list '(h f e x b)
+				(named (open '(Lsyl (!! blp_enAll h f e x b n1 w1) (mpbid (Lsyl blp_enIs (La1i (iani (xSetP hH hG) hK))) anl)) (list '(h f e x b)
 					`(Lmpd ,(on 'anr 'anr) (Lmpd (mpbid (Lsyl blr_fittingC ,(fst front)) ,(on 'anl 'anr)) (exp (eord
 						(exp ,(fits (on 'anr 'anr) 'anlr))
-						(exp (Lmpd ,(on 'anr 'anr 'anr) (eord
-							(exp (Lsyl (blr_fitsKnows hC) (iand anr (Lsyl anlr anl))))
-							(exp ,(fits (on 'anr 'anr) '(Lsyl (blr_fitsArgs hC) (Lsyl anlr anl)))))))))))))))))
+						(exp (sylc (!! blp_entryFits n1 w1 hC) ,(on 'anr 'anr 'anr) ,(on 'anl 'anr)))))))))))))
 		(define F (add-public F 'blp_enThrough '((E C class) (hC "xSet C")) "T. -> blr_fitsThrough C (blp_en E)"
 			(named (ialds '(h f e x v) `(La1i (blp_enFits hC ,V (xSetP ,V ,two) ,V))))))
 
 		# --Behind the item at work no body starts
 		(define (lo r) (str "pr m (pr u (pr f " r ")) e. blp_lo A N K E G O W -> ~ blp_heads " r))
+		(theorem F blp_stepNotHead ((E K class) (f r s set) (bound t set)) #"E. t (blp_course E K r t /\ blp_step E f r s t) -> ~ blp_heads r" (named '(!! eex t (Lsyl anr anr))))
 		(theorem F blp_loBehind ((A N K E G O W class) (m u f r set) (bound s t set)) (lo "r")
-			(named (open '(!! blp_loNext s t) (list '(s) (open (on 'anr 'anr) (list '(t) (on 'anr 'anr 'anr)))))))
+			(named (open '(!! blp_loNext s t) (list '(s) '(Lsyl (!! blp_stepNotHead t) (Lsyl anr anr))))))
 		(theorem F blp_loBehindC ((A N K E G O W R class) (m u f r set)) (str "r = R -> ((" (lo "r") ") <-> (" (lo "R") "))") (proof (by congr)))
 		(theorem F blp_loBehindAt ((A N K E G O W R class) (m u f set) (bound r set) (hR "xSet R")) (lo "R")
 			`(ax_mp tru ,(wits '((r hR)) '(mpbid (Lsyl blp_loBehindC anr) (La1i blp_loBehind)))))

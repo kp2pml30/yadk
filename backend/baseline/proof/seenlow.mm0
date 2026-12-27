@@ -1,0 +1,5 @@
+import "coursed.mm0";
+--| `P` blocks were seen, of `K`, and `L` is the number of the last one, which fits its field
+def blp_low (K P L: class): wff = $ (pNat P /\ (pNat K /\ ~ paLT K P)) /\ (pNat L /\ paLT L u10000000000) $;
+theorem blp_courseLow (E K R C P L X W: class) (hK: $ xSet K $) (hR: $ xSet R $) (hC: $ xSet C $) (hP: $ xSet P $) (hL: $ xSet L $) (hX: $ xSet X $) (hW: $ xSet W $):
+  $ blp_course E K R (pr (pr (pr C (pr P L)) X) W) -> blp_low K P L $;
