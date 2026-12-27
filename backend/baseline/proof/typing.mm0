@@ -66,30 +66,36 @@ def blq_value (G Z: class) (.m .k: set): wff = $ E. m E. k (G = sx_bConst m k /\
 def blq_bound (V Y: class) (.p .v: set): wff = $ E. p E. v pr (natv Y) (pr p v) e. V $;
 def blq_slot (V Y: class) (.p .v: set): wff = $ E. p E. v (pr (natv Y) (pr p v) e. V /\ (p = u2 -> paLT v u10000000000)) $;
 def blq_block (N K: class): wff = $ paLT (ms (natv K)) N $;
+--| The name `Y` has 64 bits, as objects, slots and sizes have them; and a list `S` is of fewer than 2^10
+def blq_long (D Y: class): wff = $ pr (pAdd u2 (natv Y)) u40 e. D $;
+def blq_short (S: class): wff = $ paLT (natv (list_len S)) u400 $;
 --| The op `G` of rank 1 gives a value of the width `W`, of which `Z` is known; it may be done; and `T` may end a body
 def blq_op (N D V G W Z: class) (.g .k .y .s .x .m: set): wff = $ A. g (G = sx_oB g -> blq_uses g /\ (blq_width D g W /\ blq_value g Z)) /\ (
   A. k (G = sx_oAddr k -> blq_block N k /\ (W = mz /\ Z = pr mz mz)) /\ (
   A. y (G = sx_oToAny y -> blq_bound V y /\ (W = u40 /\ Z = pr u1 mz)) /\ (
   A. s A. y (G = sx_oCast s y -> W = mz /\ Z = pr mz mz) /\ (
-  A. y A. x (G = sx_oGet y x -> blq_slot V x /\ (W = u40 /\ Z = pr u1 mz)) /\ (
-  A. m A. y A. x (G = sx_oLoad m y x -> blq_bound V x /\ (W = pMul u8 (natv m) /\ Z = pr mz mz)) /\
+  A. y A. x (G = sx_oGet y x -> ((blq_long D y /\ blq_long D x) /\ blq_slot V x) /\ (W = u40 /\ Z = pr u1 mz)) /\ (
+  A. m A. y A. x (G = sx_oLoad m y x -> (blq_long D y /\ blq_bound V x) /\ (W = pMul u8 (natv m) /\ Z = pr mz mz)) /\
   (G = sx_oEmpty -> W = u40 /\ Z = pr u1 mz)))))) $;
-def blq_act (V G: class) (.g .m .y .x .u: set): wff = $ A. g (G = sx_oB g -> blq_uses g) /\ (A. y A. x A. u (G = sx_oSet y x u -> blq_slot V x) /\
-  A. m A. y A. x A. u (G = sx_oStore m y x u -> blq_bound V x)) $;
-def blq_last (N V T: class) (.k .s .y .x .l .t: set): wff = $ E. k E. s (T = sx_oJump k s /\ blq_block N k) \/ (E. y E. s T = sx_oJumpInd y s \/ (E. y T = sx_oExit y \/
-  E. y E. x E. k E. s E. l E. t (T = sx_oNew y x k s l t /\ ((blq_bound V y /\ blq_bound V x) /\ (blq_block N k /\ blq_block N l))))) $;
+def blq_act (D V G: class) (.g .m .y .x .u: set): wff = $ A. g (G = sx_oB g -> blq_uses g) /\ (
+  A. y A. x A. u (G = sx_oSet y x u -> (blq_long D y /\ blq_long D x) /\ blq_slot V x) /\
+  A. m A. y A. x A. u (G = sx_oStore m y x u -> blq_long D y /\ blq_bound V x)) $;
+def blq_last (N D V T: class) (.k .s .y .x .l .t: set): wff = $ E. k E. s (T = sx_oJump k s /\ (blq_block N k /\ blq_short s)) \/ (
+  E. y E. s (T = sx_oJumpInd y s /\ blq_short s) \/ (E. y T = sx_oExit y \/
+  E. y E. x E. k E. s E. l E. t (T = sx_oNew y x k s l t /\ (((blq_long D y /\ blq_long D x) /\ (blq_bound V y /\ blq_bound V x)) /\
+    ((blq_block N k /\ blq_short s) /\ (blq_block N l /\ blq_short t)))))) $;
 --| So it is in all of the body `T`, before which the names have the widths `D` and are known as `V`
 def blq_bodyRule (N: class) (.i .y .d .v .x .o .t .w .z .u: set): class = $ relationClass i y (
-  E. d E. v E. t (blq_last N v t /\ y = pr (pr d v) t) \/ (
+  E. d E. v E. t (blq_last N d v t /\ y = pr (pr d v) t) \/ (
   E. d E. v E. x E. o E. t E. w E. z ((pr (pr (yb_set d (pAdd u2 (natv x)) w) (yb_set v (natv x) z)) t e. i /\ blq_op N d v o w z) /\ y = pr (pr d v) (sx_oLet x o t)) \/ (
-  E. d E. v E. o E. t ((pr (pr d v) t e. i /\ blq_act v o) /\ y = pr (pr d v) (sx_oDo o t)) \/
+  E. d E. v E. o E. t ((pr (pr d v) t e. i /\ blq_act d v o) /\ y = pr (pr d v) (sx_oDo o t)) \/
   E. d E. v E. x E. t E. u ((pr (pr d v) t e. i /\ (pr (pr d v) u e. i /\ T.)) /\ y = pr (pr d v) (sx_oBranch x t u))))) $;
 def blq_body (N D V T: class): wff = $ sx_ind (blq_bodyRule N) (pr (pr D V) T) $;
-theorem blq_bodyEnd (N D V T: class) (hD: $ xSet D $) (hV: $ xSet V $) (hT: $ xSet T $): $ blq_last N V T -> sx_ind (blq_bodyRule N) (pr (pr D V) T) $;
+theorem blq_bodyEnd (N D V T: class) (hD: $ xSet D $) (hV: $ xSet V $) (hT: $ xSet T $): $ blq_last N D V T -> sx_ind (blq_bodyRule N) (pr (pr D V) T) $;
 theorem blq_bodyLet (N D V X O T W Z: class) (hD: $ xSet D $) (hV: $ xSet V $) (hX: $ xSet X $) (hO: $ xSet O $) (hT: $ xSet T $) (hW: $ xSet W $) (hZ: $ xSet Z $):
   $ (sx_ind (blq_bodyRule N) (pr (pr (yb_set D (pAdd u2 (natv X)) W) (yb_set V (natv X) Z)) T) /\ blq_op N D V O W Z) -> sx_ind (blq_bodyRule N) (pr (pr D V) (sx_oLet X O T)) $;
 theorem blq_bodyDo (N D V O T: class) (hD: $ xSet D $) (hV: $ xSet V $) (hO: $ xSet O $) (hT: $ xSet T $):
-  $ (sx_ind (blq_bodyRule N) (pr (pr D V) T) /\ blq_act V O) -> sx_ind (blq_bodyRule N) (pr (pr D V) (sx_oDo O T)) $;
+  $ (sx_ind (blq_bodyRule N) (pr (pr D V) T) /\ blq_act D V O) -> sx_ind (blq_bodyRule N) (pr (pr D V) (sx_oDo O T)) $;
 theorem blq_bodyBranch (N D V X T U: class) (hD: $ xSet D $) (hV: $ xSet V $) (hX: $ xSet X $) (hT: $ xSet T $) (hU: $ xSet U $):
   $ (sx_ind (blq_bodyRule N) (pr (pr D V) T) /\ (sx_ind (blq_bodyRule N) (pr (pr D V) U) /\ T.)) -> sx_ind (blq_bodyRule N) (pr (pr D V) (sx_oBranch X T U)) $;
 --| The parameters of the types `S` are the names from 1 on: `D` has the width `W` and `V` what is known, `Z`, of each `T` of them
@@ -98,7 +104,7 @@ def blq_param (T W Z: class) (.n .s: set): wff = $ (T = sx_oAny /\ (W = u40 /\ Z
 def blq_params (S D V: class) (.b .t .c .w .z: set): wff = $ A. b A. t A. c (S = list_append b (sx_Cons t c) ->
   E. w E. z ((pr (pAdd u2 (ms (natv (list_len b)))) w e. D /\ pr (ms (natv (list_len b))) z e. V) /\ blq_param t w z)) $;
 --| So it is in all blocks `Q`, given as numbers with lists of types and terms, and each has fewer than 2^10 parameters
-def blq_sound (N Q: class) (.b .s .t .d .v: set): wff = $ A. b A. s A. t (pr b (pr s t) e. Q -> paLT (natv (list_len s)) u400 /\
+def blq_sound (N Q: class) (.b .s .t .d .v: set): wff = $ A. b A. s A. t (pr b (pr s t) e. Q -> blq_short s /\
   A. d A. v (blq_params s d v -> blq_body N d v t)) $;
 --| What an item counts for in the limit of the reader: 1, and 1 for each of its words
 def blq_words (.z .f .e .x: set): class = $ {z | E. f E. e E. x z = pr (blt_with f e x) (ms e)} $;

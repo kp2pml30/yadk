@@ -51,6 +51,8 @@
 		(def F blq_bound ((V Y class) (dummy p v set)) wff "E. p E. v pr (natv Y) (pr p v) e. V")
 		(def F blq_slot ((V Y class) (dummy p v set)) wff #"E. p E. v (pr (natv Y) (pr p v) e. V /\ (p = u2 -> paLT v u10000000000))")
 		(def F blq_block ((N K class)) wff "paLT (ms (natv K)) N")
+		(def F blq_long ((D Y class)) wff "pr (pAdd u2 (natv Y)) u40 e. D")
+		(def F blq_short ((S class)) wff "paLT (natv (list_len S)) u400")
 		(define other "Z = pr mz mz")
 		(define op-rows
 			(list
@@ -58,31 +60,32 @@
 				(list "oAddr" '(k) (str #"blq_block N k /\ (W = mz /\ " other ")"))
 				(list "oToAny" '(y) #"blq_bound V y /\ (W = u40 /\ Z = pr u1 mz)")
 				(list "oCast" '(s y) (str #"W = mz /\ " other))
-				(list "oGet" '(y x) #"blq_slot V x /\ (W = u40 /\ Z = pr u1 mz)")
-				(list "oLoad" '(m y x) (str #"blq_bound V x /\ (W = pMul u8 (natv m) /\ " other ")"))
+				(list "oGet" '(y x) #"((blq_long D y /\ blq_long D x) /\ blq_slot V x) /\ (W = u40 /\ Z = pr u1 mz)")
+				(list "oLoad" '(m y x) (str #"(blq_long D y /\ blq_bound V x) /\ (W = pMul u8 (natv m) /\ " other ")"))
 				(list "oEmpty" '() #"W = u40 /\ Z = pr u1 mz")))
-		(define act-rows (list (list "oB" '(g) "blq_uses g") (list "oSet" '(y x u) "blq_slot V x") (list "oStore" '(m y x u) "blq_bound V x")))
+		(define act-rows (list (list "oB" '(g) "blq_uses g") (list "oSet" '(y x u) #"(blq_long D y /\ blq_long D x) /\ blq_slot V x")
+			(list "oStore" '(m y x u) #"blq_long D y /\ blq_bound V x")))
 		(def F blq_op ((N D V G W Z class) (dummy g k y s x m set)) wff (clauses "G" op-rows))
-		(def F blq_act ((V G class) (dummy g m y x u set)) wff (clauses "G" act-rows))
-		(def F blq_last ((N V T class) (dummy k s y x l t set)) wff
-			(flat #"E. k E. s (T = sx_oJump k s /\ blq_block N k) \/ (E. y E. s T = sx_oJumpInd y s \/ (E. y T = sx_oExit y \/
-			E. y E. x E. k E. s E. l E. t (T = sx_oNew y x k s l t /\ ((blq_bound V y /\ blq_bound V x) /\ (blq_block N k /\ blq_block N l)))))"))
+		(def F blq_act ((D V G class) (dummy g m y x u set)) wff (clauses "G" act-rows))
+		(def F blq_last ((N D V T class) (dummy k s y x l t set)) wff
+			(flat #"E. k E. s (T = sx_oJump k s /\ (blq_block N k /\ blq_short s)) \/ (E. y E. s (T = sx_oJumpInd y s /\ blq_short s) \/ (E. y T = sx_oExit y \/
+			E. y E. x E. k E. s E. l E. t (T = sx_oNew y x k s l t /\ (((blq_long D y /\ blq_long D x) /\ (blq_bound V y /\ blq_bound V x)) /\ ((blq_block N k /\ blq_short s) /\ (blq_block N l /\ blq_short t))))))"))
 
 		# --A member ((D, V), T): so are all ops in the body T, before which the names have the widths D and are known as V. A rule is (NAME NAMES PREMISES SIDE MADE SET), as in `bodies`
 		(define both `(xSetP ,V ,V))
 		(define (node thm k) (fold (λ (p _) `(ax_mp ,V ,p)) thm (iota 0 1 k)))
 		(define rules
 			(list
-				(list "End" '(d v t) '() "blq_last N v t" "pr (pr d v) t" `(xSetP ,both ,V))
+				(list "End" '(d v t) '() "blq_last N d v t" "pr (pr d v) t" `(xSetP ,both ,V))
 				(list "Let" '(d v x o t w z) '("pr (pr (yb_set d (pAdd u2 (natv x)) w) (yb_set v (natv x) z)) t") "blq_op N d v o w z" "pr (pr d v) (sx_oLet x o t)"
 					`(xSetP ,both ,(node 'sx_oLet_set 3)))
-				(list "Do" '(d v o t) '("pr (pr d v) t") "blq_act v o" "pr (pr d v) (sx_oDo o t)" `(xSetP ,both ,(node 'sx_oDo_set 2)))
+				(list "Do" '(d v o t) '("pr (pr d v) t") "blq_act d v o" "pr (pr d v) (sx_oDo o t)" `(xSetP ,both ,(node 'sx_oDo_set 2)))
 				(list "Branch" '(d v x t u) '("pr (pr d v) t" "pr (pr d v) u") "T." "pr (pr d v) (sx_oBranch x t u)" `(xSetP ,both ,(node 'sx_oBranch_set 3)))))
 		(define (rule-row rule) (str (conj (append (map (λ (p) (str p " e. i")) (list-ref rule 2)) (list (list-ref rule 3)))) #" /\ y = " (list-ref rule 4)))
 		(define rows (or-of (map (λ (rule) (str (foldr (λ (x r) (str "E. " (symbol->string x) " " r)) "" (cadr rule)) "(" (rule-row rule) ")")) rules)))
 		(def F blq_bodyRule ((N class) (dummy i y d v x o t w z u set)) class (str "relationClass i y (" rows ")"))
 		(def F blq_body ((N D V T class)) wff "sx_ind (blq_bodyRule N) (pr (pr D V) T)")
-		(define F (congr-lemmas F '((blq_op 6 #t) (blq_act 2 #t) (blq_last 3 #t) (blq_body 4 #t))))
+		(define F (congr-lemmas F '((blq_op 6 #t) (blq_act 3 #t) (blq_last 4 #t) (blq_body 4 #t))))
 		(def F local blq_bodyRow ((N class) (i y set) (dummy d v x o t w z u set)) wff rows)
 		(theorem F blq_bodyRowC ((N class) (i y j z set)) #"i = j /\ y = z -> (blq_bodyRow N i y <-> blq_bodyRow N j z)" (proof (by congr)))
 		(theorem F blq_bodyAt ((N class) (i y set)) "iterEdge i y (blq_bodyRule N) <-> blq_bodyRow N i y"
@@ -113,7 +116,7 @@
 		(def F blq_params ((S D V class) (dummy b t c w z set)) wff
 			(flat #"A. b A. t A. c (S = list_append b (sx_Cons t c) -> E. w E. z ((pr (pAdd u2 (ms (natv (list_len b)))) w e. D /\ pr (ms (natv (list_len b))) z e. V) /\ blq_param t w z))"))
 		(def F blq_sound ((N Q class) (dummy b s t d v set)) wff
-			(flat #"A. b A. s A. t (pr b (pr s t) e. Q -> paLT (natv (list_len s)) u400 /\ A. d A. v (blq_params s d v -> blq_body N d v t))"))
+			(flat #"A. b A. s A. t (pr b (pr s t) e. Q -> blq_short s /\ A. d A. v (blq_params s d v -> blq_body N d v t))"))
 
 		# What an item counts for in the limit of the reader: 1, and 1 for each of its words
 		(def F blq_words ((dummy z f e x set)) class "{z | E. f E. e E. x z = pr (blt_with f e x) (ms e)}")
