@@ -26,7 +26,7 @@
 		(theorem F blr_behindC ((X J class) (i w set)) "i = J -> (pr i w e. X <-> pr J w e. X)" (proof (by congr)))
 		(theorem F blr_behindNat ((J class)) "pNat J -> pNat (ms J)" (proof (by lia)))
 		(theorem F blr_behindMore ((J K class)) #"(pNat J /\ pNat K) /\ paLT J K -> paLT (ms J) (ms K)" (proof (by lia :cert ((0 1)))))
-		(theorem F blr_behindLess ((J K class)) #"(pNat J /\ pNat K) /\ paLT (ms J) (ms K) -> paLT J K" (proof (by lia :cert ((0 1)))))
+		(theorem F blr_laterLess ((J K class)) #"(pNat J /\ pNat K) /\ paLT (ms J) (ms K) -> paLT J K" (proof (by lia :cert ((0 1)))))
 		(theorem F blr_behindSum ((L J class)) #"pNat L /\ pNat J -> pAdd L (pMul u8 (ms J)) = pAdd (pAdd L u8) (pMul u8 J)" (proof (by lia)))
 		(define next-set '(La1i (ax_mp xSetS skvSucSet)))
 		(define old "blt_words M T Q mz L S (ms K) X")
@@ -48,7 +48,7 @@
 					(sum `(mEqTrd (Lsyl Taddeq2 (Lsyl Tmuleq2 (mEqTrd (Lsyl blr_zeroIs ,(back 'anl)) ,(low i-is))))
 						(Lsyl blr_behindSum (iand ,(low (on 'anl 'anl 'anr 'anr 'anl)) ,(low nat-j))))))
 				(named `(!! opsUse i ,next-set (iand
-					(iand ,nat-j (Lsyl blr_behindLess (iand (iand ,nat-j ,(on 'anl 'anl 'anr 'anl)) (mpbid ,(congr 'congr_paLT i-is same) ,(snd i-below)))))
+					(iand ,nat-j (Lsyl blr_laterLess (iand (iand ,nat-j ,(on 'anl 'anl 'anr 'anl)) (mpbid ,(congr 'congr_paLT i-is same) ,(snd i-below)))))
 					(Lmpd (Lsyl (!! blr_wordOut k z) ,(snd was)) (eord
 						(exp (sylc absurd (Lsyl blr_notBelow ,(low (fst i-below))) anrl))
 						(!! opsElim k (!! opsElim z (exp (Lmpd
