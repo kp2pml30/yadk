@@ -1,0 +1,18 @@
+import "fill.mm0";
+--| What the baseline's theorems say of the run is what is said here, whatever the number of the steps
+theorem lct_okUn (P L K I M G N: class) (b: set) (hM: $ xSet M $) (hG: $ xSet G $):
+  $ blp_ok P L (lct_on (yb_step P L) K) I M G b N -> cgr_ok P L (lct_on (yb_step P L) K) I M G b $;
+theorem lct_okIn (P L K I M G: class) (b: set) (hM: $ xSet M $) (hG: $ xSet G $):
+  $ cgr_ok P L (lct_on (yb_step P L) K) I M G b -> blp_ok P L (lct_on (yb_step P L) K) I M G b mz $;
+--| `loaded` keeps the claim wherever Linux puts the room for stdin
+def lct_loadsAny (P L K: class) {.i: set}: wff = $ A. i lct_loads P L K i $;
+theorem lct_started (P L K M: class) (b: set) {e r m h1: set} (hM: $ xSet M $):
+  $ ((yb_layout P L /\ blb_has P) /\ (lct_quiet K /\ lct_loadsAny P L K)) /\ lct_open b mz mz ->
+    cgr_ok P L (lct_on (yb_step P L) K) bln_start M (sxd_from1 mz) b $;
+--| The octets from `out` to `pos` are `V`
+def lct_elfAt (M A V: class) {.u: set}: wff = $ E. u (((pNat u /\ mem_raw_loadRel M (pAdd A blf_out) u8 u) /\
+  mem_raw_loadRel M (pAdd A blf_pos) u8 (pAdd u (x_len V))) /\ bytes_slice M u (x_len V) = V) $;
+theorem lct_compiled (P L K F M A V: class) (b: set) {u n: set} (hM: $ xSet M $) (hA: $ xSet A $):
+  $ (((yb_layout P L /\ blb_has P) /\ (lct_quiet K /\ lct_ends K F V)) /\ ((pNat A /\ paLT (pAdd A u10000) word_mod64) /\ x_seq V)) /\
+      (lct_elfAt M A V /\ lct_open b F mz) ->
+    blp_ok P L (lct_on (yb_step P L) K) bln_compiled M (sxd_from1 (cgr_w A mz)) b mz $;

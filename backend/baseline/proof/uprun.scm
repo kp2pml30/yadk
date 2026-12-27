@@ -295,4 +295,16 @@
 		(theorem F pub blp_runtimeProgram ((P class)) "blv_runtime P -> blp_program P blp_fines"
 			(named `(iand (La1i (ax_mp tru blp_finesClosed)) (!! iald b (!! iald s (!! ialda k
 				(Lsyl (anim2 (blp_finesIn ,V)) (Lmpd anr (Lsyl (!! blp_soundAt s k t) (Lmpd (Lsyl (!! blp_rowBelow b x1 j1) (iand (iand (Lsyl anr anl) (La1i ,(bkM-nat count))) anr)) (Lsyl (!! eal b) (Lsyl ,(below count) anl))))))))))))
+
+		# --With the start too, which has 1 word as its type
+		(define start-types '((oBv 64)))
+		(define start-is `(xInjD ,V ,V ,(types-set start-types) ,(set-of-body (cadr (list-ref runtime-code 1))) (Lsyl anr anr)))
+		(theorem F blp_startedOne ((s k set) (bound t set)) (str #"s = sxd_from1 (sxd_cons (yb_bv u40) mz) /\ k = lzb_1 -> (E. t (sx_isList sxt_OTy t /\ s = sxd_from1 (yod_ty t))) /\ k e. blp_fines")
+			(named `(iand
+				(Lmpd (La1i (ax_mp (ax_mp tru ,(types-of start-types)) (!! blp_typedOpen t))) (!! eximd t (exp (iand (Lsyl anl anr) ,(tr '(Lsyl anl anl) '(Lsyl sxd_from1Eq (Lsyl anr anr)))))))
+				(Lsyl (blp_finesIn ,V) (mpbird (Lsyl blp_fineC anr) (La1i (ax_mp tru blp_fine_1)))))))
+		(theorem F pub blp_startedProgram ((P class)) "blv_runtime P -> blp_program (blv_started P) blp_fines"
+			(named `(iand (La1i (ax_mp tru blp_finesClosed)) (!! iald b (!! iald s (!! ialda k (Lmpd (Lsyl (bi1i (smSetAt ,V ,two)) anr) (eord
+				(exp (Lsyl (!! blp_startedOne t) ,start-is))
+				(exp (Lsyl (!! blp_programAt b s k t) (iand (Lsyl blp_runtimeProgram (Lsyl anl anl)) (Lsyl anr anr))))))))))))
 	))

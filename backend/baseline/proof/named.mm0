@@ -1,4 +1,6 @@
-import "names.mm0";
+import "newfew.mm0";
+import "newone.mm0";
+import "newmore.mm0";
 --| What a row knows of the names may be used to show it
 theorem blr_liftEver (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Rn Kt Kc Bl P L R N: class) (b: set):
   $ (pr M Y e. Ev -> blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Rn Kt Kc Bl P L R N b) ->

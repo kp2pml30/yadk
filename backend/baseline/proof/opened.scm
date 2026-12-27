@@ -2,7 +2,6 @@
 (define-library (backend baseline proof opened)
 	(import (owl toplevel)
 		(core file)
-		(only (core mm1) with-dummies)
 		(only (core form) def-text)
 		(only (frontend sx baseline proof blocks) number-text)
 		(backend object proof tac)
@@ -17,6 +16,7 @@
 		(import-unit F backend/baseline/proof/entered:F)
 		(define str string-append)
 		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define (ands ps) (foldr (λ (p r) (if r `(iand ,p ,r) p)) #false ps))
 
 		# --`Eh` has in it that the numbers of the blocks only grow
 		(def F pub blr_atLeast ((Eh A class) (dummy m n y set)) wff "A. m A. n A. y (pr y (pr m n) e. Eh -> blr_grown m n A)")
@@ -60,10 +60,10 @@
 			(let* ((need (λ (k . steps) (apply pth (cons (up k) (cons 'anr steps))))) (post (λ steps (apply pth (cons 'anr steps))))
 					(wide `(Lsyl anr (Lsyl (blr_atLeastAt hM xSetS hY) (iand ,(need 2 'anl 'anr) ,(post 'anl 'anr 'anl 'anr)))))
 					(room `(Lmpd ,(pth (up 1) 'anr 'anl 'anr 'anl 'anr 'anl) ,(need 2 'anr 'anl))))
-				(with-dummies (m m0 h0 y0 u0 r0 b0 e0 x0 k0) `(Lsyl blr_liftIn (exp (Lsyl blr_liftOut (iand anll (iand anrl (Lsyl (!! blr_liftGoesOf m) (!! iald m (exp
+				(named `(Lsyl blr_liftIn (exp (Lsyl blr_liftOut (iand anll (iand anrl (Lsyl (!! blr_liftGoesOf m) (!! iald m (exp
 					(Lmpd (iand ,(post 'anl) (iand ,(post 'anr 'anl) (iand
 							(Lmpd (iand (iand ,(post 'anr 'anr 'anl) (iand (Lsyl blr_roomMove (iand ,(fst room) ,wide)) ,(snd room))) (iand ,(post 'anr 'anr 'anr) ,(need 2 'anr 'anr)))
 								(Lsyl (!! blr_knowsOnAt m0 h0 y0 u0 r0 b0 e0 x0 k0 xSetS hH hY hUn hIs hBx hE hX hK) ,(need 2 'anl 'anl)))
 							,(post 'anr 'anr 'anr))))
-						(Lsyl (!! eal m) (Lsyl (!! blr_liftGoesAll m) ,(pth (up 1) 'anr 'anr))))))))))))))
+						(Lsyl (!! eal m) (Lsyl (!! blr_liftGoesAll m) ,(pth (up 1) 'anr 'anr))))))))))))))))
 	))
