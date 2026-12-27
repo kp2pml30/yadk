@@ -41,7 +41,7 @@
 				(named `(Lsyl (bi2i (!! bytes_sliceAt j)) (iand ,below
 					(Lmpd ,(snd `(Lsyl (bi1i (!! bytes_sliceAt j)) (mpbird (Lsyl blt_octetsC ,(on 'anl 'anr 'anr)) anr)))
 						(!! eximd j (exp (iand ,(on 'anr 'anl) (Lmpd ,(on 'anr 'anr) (Lsyl (!! blm_sameOctet j b)
-							(iand ,(on 'anl 'anl 'anl 'anl) (mpbird (Lsyl blt_freeC ,(on 'anr 'anl)) (Lsyl ,free anl))))))))))))))
+							(iand ,(on 'anl 'anl 'anl 'anl) (mpbid (Lsyl blt_freeC ,(on 'anr 'anl)) (Lsyl ,free anl))))))))))))))
 		(theorem F blt_inputSlice ((S O M I N V class) (bound i b c j set) (hI "xSet I") (hN "xSet N")) (str kept " -> bytes_slice M I N = V")
 			(let ((seq (on 'anr 'anl 'anr)))
 				(named `(Lsyl (!! blr_sliceIs i b c) (iand
@@ -67,5 +67,5 @@
 			(let ((input `(Lsyl (blt_inputStays hI hN) (iand ,(on 'anl 'anl 'anl) (iand ,(on 'anr 'anl) ,(on 'anl 'anl 'anr))))))
 				(named `(!! iald m (!! iald r (exp (Lsyl (!! blt_lispOnTop s hN ,S) (iand
 					(iand ,(on 'anl 'anr) (Lsyl (!! blt_nextsFollow s) (Lsyl (blp_nextsAre blm_addSet) (iand (La1i blt_comingPairsAre) ,input))))
-					(mpbird (La1i (ax_mp blt_comingPairsAre (blj_inPlace (ax_mp ,(bkM-nat 40) abl_natSet)))) (iand ,(n 40) ,(on 'anr 'anr)))))))))))
+					(mpbird (La1i (ax_mp blt_comingPairsAre (blj_inPlace (ax_mp ,(bkM-nat 64) abl_natSet)))) (iand ,(n 64),(on 'anr 'anr)))))))))))
 	))
