@@ -11,12 +11,14 @@
 		(only (backend baseline proof walk) add-theorem)
 		(only (backend baseline proof terms) add-public)
 		(prefix (only (backend baseline proof steptable) F groups row-steps word-steps) steps:)
-		(prefix (only (backend baseline proof waitpays) F) backend/baseline/proof/waitpays:))
+		(prefix (only (backend baseline proof waitpays) F) backend/baseline/proof/waitpays:)
+		(prefix (only (backend baseline proof shapes) F) backend/baseline/proof/shapes:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/leaststeps"))
 		(import-unit F steps:F)
 		(import-unit F backend/baseline/proof/waitpays:F)
+		(import-unit F backend/baseline/proof/shapes:F)
 		(define str string-append)
 		(define (on . steps) (apply pth (cons 'Lid steps)))
 		(define (from k . steps) (apply pth (cons (up k) steps)))
@@ -64,4 +66,27 @@
 				(named `(iand (sylc pAddNat ,nat-p (sylc pMulNat ,nat-q ,nat-d))
 					(Lsyl bcn_readLess (iand (iand (iand (iand (iand ,(pth costs 'anr 'anl) ,(pth costs 'anl)) (iand ,nat-d (sylc pMulNat ,nat-q ,nat-d))) ,nat-p)
 						(iand ,(on 'anl 'anl 'anl 'anr) ,(on 'anr 'anr))) (iand ,turned ,(pth costs 'anr 'anr)))))))))
+
+		# --Only the words of a record are read, all of them or none
+		(define asks #"E. i E. r (F1 = pr i r /\ paLT i blc_op_fill)")
+		(define drawn (str #"{j | j e. E /\ " asks "}"))
+		(define (few d) (str "(pNat " d #" /\ ~ paLT E " d ")"))
+		(theorem F bcn_takenC ((E class) (P wff) (a w set)) #"a = w -> ((a e. E /\ P) <-> (w e. E /\ P))" (proof (by congr)))
+		(theorem F bcn_drawnAll ((E class) (P wff) (bound j w set)) #"P -> {j | j e. E /\ P} = E"
+			`(Lsyl (bi2i (!! df_cleq w)) (!! iald w (bitrd (La1i (!! mBeta j (Lsyl bcn_takenC (bi2i mSetEq))))
+				(ibid (exp (Lsyl (ax_mp (! mEqId w) sx_elEq) ,(on 'anr 'anl))) (exp (iand (Lsyl sx_elOf anr) anl)))))))
+		(theorem F bcn_drawnNone ((E class) (P wff) (bound j set)) #"~ P -> {j | j e. E /\ P} = mz"
+			`(!! mAbsCond j (ibid (exp (sylc absurd anl ,(on 'anr 'anr))) (La1i (sylc absurd Lid (La1i eqid))))))
+		(theorem F bcn_drawnC ((E D B class)) (str "D = B -> (" (few "D") " <-> " (few "B") ")") (proof (by congr)))
+		(theorem F bcn_selfLess ((E class)) "pNat E -> ~ paLT E E" (proof (by lia)))
+		(theorem F bcn_noneLess ((E class)) "pNat E -> ~ paLT E mz" (proof (by lia)))
+		(theorem F bcn_drawnOf ((F1 E class) (bound i r j w set)) (str "pNat E -> " (few drawn))
+			`(cases (exp (mpbird (Lsyl bcn_drawnC (Lsyl (!! bcn_drawnAll j w) anl)) (iand anr (Lsyl bcn_selfLess anr))))
+				(exp (mpbird (Lsyl bcn_drawnC (Lsyl (!! bcn_drawnNone j) anl)) (iand (La1i ,(bkM-nat 0)) (Lsyl bcn_noneLess anr))))))
+		(theorem F bcn_drawnFew ((F1 E class) (bound i r j w set)) (str "pNat E -> " (few "(blt_drawn F1 E)")) (named '(!! bcn_drawnOf i r j w)))
+		(define F (add-public F 'bcn_paysEnter '((Kp Kq class))
+			#"(pNat Kp /\ ~ paLT u800 Kp) /\ (pNat Kq /\ ~ paLT u100 Kq) -> blt_paysEnter (bld_costs bcn_steps) Kp Kq"
+			(let ((read `(Lsyl (!! bcn_drawnFew i r j w) ,(pth `(Lsyl (!! bcn_atLeast i a e x k w z1 z2 ,S ,S ,S ,S) anr) 'anl))))
+				(named (foldr (λ (x p) `(!! iald ,x ,p))
+					`(exp (Lsyl (bcn_stepsLeast ,S ,S ,S ,S) (iand (iand anl ,(pth read 'anl)) (iand anr ,(pth read 'anr))))) '(k0 e0 x0 a0))))))
 ))

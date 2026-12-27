@@ -218,7 +218,7 @@
 			(str "(" pre #" /\ " after #") /\ (mem_raw_loadRel M " (word "L") #" u8 E /\ ~ blr_odd E) -> " goal)
 			(let* ((top (λ (k) (foldr (λ (_ r) (cons 'anl r)) '() (iota 0 1 k)))) (at-h (λ (k) (apply on (append (top k) '(anl anl)))))
 					(parts (λ (k f) (let* ((h (at-h k)) (all-block (pth h 'anl 'anr)) (all (fst all-block)) (at (snd all-block))) (f h all at (λ (x) (all-part all x)) (near-of all at)))))
-					(entry (parts 0 (λ (h all at a near-p) `(Lsyl (!! blr_wordOf l) (iand ,(a 'table) ,(pth at 'anl))))))
+					(entry (parts 0 (λ (h all at a near-p) `(Lsyl (!! blr_tableWord l) (iand ,(a 'table) ,(pth at 'anl))))))
 					(waiting (parts 1 (λ (h all at a near-p)
 						`(Lsyl (!! blr_waitingEntry p d x q f) (iand (mpbid ,(congr 'congr_blt_entry same same same same same `(sylc abp_loadUniq ,(on 'anr 'anl) ,(on 'anl 'anr 'anl))) ,(on 'anr 'anr)) ,(on 'anl 'anr 'anr))))))
 					# E, P and D are known: 1 level for the word and 1 for them
