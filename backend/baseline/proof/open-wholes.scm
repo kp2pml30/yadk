@@ -194,7 +194,7 @@
 					(Lsyl (!! eal m) (Lsyl ,(snd all) anl)))))))))
 		(define enter-items (str "(blr_enterItems " q " Is)"))
 		(define enter-record (record-of (item-of "op-enter" op-fields) "Ew"))
-		(define enter-lift ((lifts "op-enter" (item-of "op-enter" op-fields) "Ew" enter-items (number-text 87)) "blr_lispRanked" "blr_later" "Y" "Y"))
+		(define enter-lift ((lifts "op-enter" (item-of "op-enter" op-fields) "Ew" enter-items (number-text 87)) "blr_lispRanked" "blr_lispGrows" "Y" "Y"))
 		(define enter-given
 			(str #"((sx_isNat Qn /\ A. i A. v (pr i v e. Li -> paLT i Ns)) /\ " (wants "op-enter" "Ew") "blr_entersAny Lo M A Un " enter-items #" Bc Sl)) /\ pr (pr Y (pr " enter-record " Is)) (pr Y " enter-items ") e. Rr"))
 		(define enter-means (str "blz_shows Rr En (blz_is u1 Hk Is Uc Re) -> " (sets "Hk" "Y" q "Bi" "Ns" (str "(pr " enter-record " Is)"))))

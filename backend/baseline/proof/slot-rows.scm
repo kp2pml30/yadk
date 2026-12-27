@@ -17,12 +17,14 @@
 		(only (core form) def-text)
 		(backend baseline proof regions)
 		(only (backend baseline proof splits) pushed-chain made-text stored-text recording-spans)
+		(only (backend baseline proof stagings) slotting-spans)
 		(only (backend baseline proof slotways) word-way two-way word-items two-items small few-kinds most)
 		(only (backend baseline proof keeps) fits-text)
 		(prefix (only (backend baseline proof cuts) F) backend/baseline/proof/cuts:)
 		(prefix (only (backend baseline proof anys) F) backend/baseline/proof/anys:)
 		(prefix (only (backend baseline proof keeps) F) backend/baseline/proof/keeps:)
-		(prefix (only (backend baseline proof slotways) F) backend/baseline/proof/slotways:))
+		(prefix (only (backend baseline proof slotways) F) backend/baseline/proof/slotways:)
+		(prefix (only (backend baseline proof stagings) F) backend/baseline/proof/stagings:))
 	(export F slot-row)
 	(begin
 		(define F (unit "backend/baseline/proof/slot-rows"))
@@ -30,6 +32,7 @@
 		(import-unit F backend/baseline/proof/anys:F)
 		(import-unit F backend/baseline/proof/keeps:F)
 		(import-unit F backend/baseline/proof/slotways:F)
+		(import-unit F backend/baseline/proof/stagings:F)
 		(define str string-append)
 		(define (on . steps) (apply pth (cons 'Lid steps)))
 		(define (under first) (λ steps (apply on (append first steps))))
@@ -52,10 +55,10 @@
 		(define splits-text
 			(str #"((((" (word-at "M" "block_count" "Bc") #" /\ (pNat Bc /\ paLT Bc " (number-text blocks) #")) /\ (" (word-at "M" "shift" "Sh") #" /\ (pNat Lv /\ pAdd Lv Sh = Bc))) /\ "
 				"(" (word-at "M" "blocks_end" "Be") #" /\ paLT Bc Be)) /\ (" (word-at "M" "slot" "Sn") #" /\ (" (word-at "M" "slots" "Sl") #" /\ paLT Sn Sl))) /\ "
-				#"A. m ((blm_same (blr_recording A) M m /\ (" (word-at "m" "block_count" "(pAdd u1 Bc)") #" /\ (" (word-at "m" "slot" "(pAdd u1 Sn)")
-				#" /\ E. n E. x (blr_lispBook M A n x /\ blr_lispBook m A n x)))) -> pr m (pr Un Js) e. Lo)"))
-		(def F pub blr_splitsSlot ((Lo M A Un Js Bc Sh Be Lv Sn Sl class) (dummy m n x set)) wff splits-text)
-		(theorem F blr_splitsSlotAll ((Lo M A Un Js Bc Sh Be Lv Sn Sl class) (bound m n x set)) (str "blr_splitsSlot Lo M A Un Js Bc Sh Be Lv Sn Sl -> " splits-text) (named 'Lid))
+				#"A. m ((blm_same (blr_slotting A) M m /\ (" (word-at "m" "block_count" "(pAdd u1 Bc)") #" /\ " (word-at "m" "slot" "(pAdd u1 Sn)")
+				")) -> pr m (pr Un Js) e. Lo)"))
+		(def F pub blr_splitsSlot ((Lo M A Un Js Bc Sh Be Lv Sn Sl class) (dummy m set)) wff splits-text)
+		(theorem F blr_splitsSlotAll ((Lo M A Un Js Bc Sh Be Lv Sn Sl class) (bound m set)) (str "blr_splitsSlot Lo M A Un Js Bc Sh Be Lv Sn Sl -> " splits-text) (named 'Lid))
 
 		# --Numbers and words
 		(theorem F blr_slotLess ((M Q X class)) (str "mem_raw_loadRel M Q u8 X -> paLT X " (number-text (expt 2 64))) '(mpbid (La1i (ordLtCongR blm_pow64)) (Lsyl (Lsyl anr anr) blm_loadBits)))
@@ -77,8 +80,8 @@
 
 		# The row ROW of the op OP with the items ITEMS, in which are the names VARS. LIMITS is the text of what it checks, and LIMIT-FACTS gives from its proof what the way needs.
 		# BESIDES has what only a row with words has: the `lists` of the first items with words and their `places`, the `words` of the item at work, the other `classes` and
-		# `sets`; `inner`, what the block needs in place of LIMITS, by `inner-proof` from these, `pNat A` and the item at work; the `chain` of the pushes and `word-proof` for it;
-		# and the number of the `steps` and the `whole` block, of which WAY is only the last way
+		# `sets`; `inner`, what the block needs in place of LIMITS, by `inner-proof` from these, `pNat A` and the item at work; the `word-proof` for the pushes;
+		# and the number of the `steps`, the `counts` that it depends on and the `whole` block, of which WAY is only the last way
 		(define (slot-row F row op vars items way limits limit-facts besides)
 			(define (sym s) (string->symbol (str "blr_" row s)))
 			(define (called s) (symbol->string (sym s)))
@@ -121,7 +124,7 @@
 			(define own-classes (more 'classes '()))
 			(define end-classes (append '(P L R N M A B C O S Zs Lo Un Is) (append item-vars (append '(Nn Xo Bc Sh Be Lv Sl) (append (more 'words '()) own-classes)))))
 			(define F1
-				(let* ((F ((more 'chain pushed-chain) F (sym "Pushed") pushed-items (append chain-vars '(Xt Xn))))
+				(let* ((F (pushed-chain F (sym "Pushed") pushed-items (append chain-vars '(Xt Xn))))
 						(F (put F 'decls (cons (list 'def (sym "Items") 'pub (def-text (sym "Items") `((,@vars Is class)) 'class (made-text (with-words items (append own-lists (list any-types (string->symbol next-names)))))) #false) (get F 'decls '()))))
 						(F (put F 'decls (cons (list 'def (sym "Ending") 'local (def-text (sym "Ending") `((,@next-classes class) (b set) (dummy m set)) 'wff ends) #false) (get F 'decls '()))))
 						(F (add-theorem F (sym "EndingAll") `((,@next-classes class) (b set) (bound m set)) (str goes-on " -> " ends) (named 'Lid)))
@@ -157,8 +160,9 @@
 					(let* ((g (under '(anl anl))) (ordered (g 'anl 'anl 'anr)) (ready (g 'anl 'anl 'anl)) (book (g 'anr 'anl 'anr 'anl 'anl)) (fits (g 'anr 'anl 'anr 'anl 'anr)) (off (g 'anr 'anl 'anr 'anr)) (wrote-m (on 'anl 'anr))
 							(nat-n (fst (snd `(Lsyl blm_loadBits ,(fst book))))) (low-arena (pth ready 'anr 'anl 'anr))
 							(two-fits `(iand (Lsyl blr_twoNat ,nat-n) (mpbid (noteqd ,(congr 'congr_paLT same `(Lsyl blr_twoMore ,nat-n))) ,(fst fits))))
-							(got (λ (i) (part i (length left) 'anr))) (off-now `(Lsyl (!! blr_splitsSlotAll m n x) ,off)) (count (pth off-now 'anl 'anl 'anl 'anl))
+							(got (λ (i) (part i (length left) 'anr))) (off-now `(Lsyl (!! blr_splitsSlotAll m) ,off)) (count (pth off-now 'anl 'anl 'anl 'anl))
 							(recorded `(Lsyl blm_sameLess (iand ,(region-less ordered spans recording-spans) ,wrote-m)))
+							(slotted `(Lsyl blm_sameLess (iand ,(region-less ordered spans slotting-spans) ,wrote-m)))
 							(far-types `(Lsyl blm_farLess (iand ,(region-far ordered spans '(("types" "places"))) (Lsyl blr_roomTypes (iand ,ordered ,two-fits)))))
 							(spares `(iand ,(region-far ordered spans '(("numbers" "types"))) ,far-types))
 							(before `(iand (iand (iand ,ordered (iand ,nat-n (Lsyl blr_belowNext ,nat-n))) ,low-arena) (iand (iand ,wrote-m ,spares) ,book)))
@@ -177,14 +181,14 @@
 							(iand
 								(iand (Lmpd ,grown (Lsyl (!! blr_lispSays n x) (La1i (iani xSetS (iani (iani hNn hXo) (xSetP hNn hXo))))))
 									(Lsyl (!! blr_stillLast d f u v i j k w x hM xSetS hNn) (iand (iand (La1i (xSetP hNn hXo)) ,firm) ,after)))
-								(Lmpd (iand ,recorded (iand ,(got 1) (iand ,(got 2) (Lsyl (!! blr_sameNames n x hNn hXo) (iand ,book ,grown))))) (Lsyl (!! eal m) (Lsyl anr ,off-now)))))))))
+								(Lmpd (iand ,slotted (iand ,(got 1) ,(got 2))) (Lsyl (!! eal m) (Lsyl anr ,off-now)))))))))
 
 			# --The block
 			(define (row-ok k) (str "blp_ok P L R " block-id " M " run " b " k))
 			(define total (str "(pAdd " steps " N)"))
 			# what the way needs, from the proof TO of what is given
 			(define (known to)
-					(let* ((nat-a (to 'anl 'anl 'anl 'anr 'anl 'anl 'anl)) (own-item (to 'anl 'anr)) (limit (to 'anr 'anl 'anl)) (off-now `(Lsyl (!! blr_splitsSlotAll m n x) ,(to 'anr 'anl 'anr 'anr)))
+					(let* ((nat-a (to 'anl 'anl 'anl 'anr 'anl 'anl 'anl)) (own-item (to 'anl 'anr)) (limit (to 'anr 'anl 'anl)) (off-now `(Lsyl (!! blr_splitsSlotAll m) ,(to 'anr 'anl 'anr 'anr)))
 							(counted (pth off-now 'anl 'anl)) (slot (pth off-now 'anl 'anr)) (bc (pth counted 'anl 'anl)) (sh (pth counted 'anl 'anr)) (be (snd counted)) (way-in (to 'anr 'anr 'anl))
 							(nat-of (λ (load) (fst (snd `(Lsyl blm_loadBits ,load))))) (nat-sh (nat-of (fst sh)))
 							(lv `(iand ,(pth sh 'anr 'anl) (Lsyl blr_labelBelow (iand (iand (iand ,(pth sh 'anr 'anl) ,nat-sh) ,(pth sh 'anr 'anr)) ,(pth bc 'anr 'anr)))))
@@ -230,9 +234,9 @@
 			(define splits-off (str "(pr M (pr Un " at-work-text ") e. Lo -> " off ")"))
 			(define lift-text (str "(" limits #" /\ (" fits #" /\ " splits-off ")) -> " (lift "blr_lispNames" "blr_lispLater" names-now)))
 			# whatever the loop knows: 2 more names for those in the memory
-			(define row-text (str "(" limits #" /\ " splits-off ") -> " (lift "blr_lispRanked" "blr_later" "Y")))
+			(define row-text (str "(" limits #" /\ " splits-off ") -> " (lift "blr_lispRanked" "blr_lispGrows" "Y")))
 			(define row-bound (append lift-bound '(n2 x2)))
-			(let* ((F (add-theorem F4 (sym "Split") `((,@next-classes class) (b set) (bound m set)) (str "(" way-in " -> " ends " -> " (row-ok total) ") -> " splits) (named 'Lid)))
+			(let* ((F (add-theorem F4 (sym "Split") `((,@next-classes ,@(more 'counts '()) class) (b set) (bound m set)) (str "(" way-in " -> " ends " -> " (row-ok total) ") -> " splits) (named 'Lid)))
 					(F (add-theorem F (sym "Lift") `((,@lift-classes Nn Xo class) (b set) (bound ,@lift-bound set) ,@all-sets ,@lift-sets) lift-text
 						(let* ((code (offset op)) (op-set (num code)) (rest (apply pS (map hyp-of item-vars))) (in (under '(anl anl anr))) (ready (in 'anl 'anl)))
 							(named `(Lsyl (blr_liftFirst hA hB hC hO hG hZ hIs) (iand

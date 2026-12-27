@@ -105,7 +105,7 @@
 			(define steps (or (get-or 'steps #false) (number-text (apply way-steps (get 'way)))))
 			# what the loop knows, `Y`, stays, whatever it is
 			(define ranked
-				(str "blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_later A) Lo (blt_put blc_op_" row " Fn Fa " (text (car fields)) " (natv Vn) "
+				(str "blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_lispGrows A) Lo (blt_put blc_op_" row " Fn Fa " (text (car fields)) " (natv Vn) "
 					(text (cadr fields)) " " (text (caddr fields)) ") E X Is Y Un " items " Y Rn " steps " mz bln_row_" row " P L R N b"))
 			(define (sets d v r) (str "blz_sets Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Hk " d " Ns Ef Bi " v " " r " Re"))
 			(define means (str (sets "Dn" "(ms (natv Vn))" "Is") " -> " (sets "Y" "(natv Vn)" (str "(pr " whole " Is)"))))
@@ -139,7 +139,7 @@
 						`(exp (Lsyl (blt_showsLift hSa hDa hY (xSetP (xSetP ,(num op) ,op-rest-set) ,top-set) hIs hIa hNd ,(caddr joined) hJa hY ,(num 0) hTx)
 							(iand anr (iand ,(on 'anl 'anr 'anr 'anl) (Lsyl blz_notOpens ,opens-not))))))))
 				(add-public F (named-it "Loops") `((,@lift-classes ,@loop-means ,@loop-classes class) (b set) (bound m set) ,@lift-sets)
-					(loops (str "(" given ")") (str "(blt_put blc_op_" row " Fn Fa " (text (car fields)) " (natv Vn) " (text (cadr fields)) " " (text (caddr fields)) ") E X") items "Y" "blr_later" (str "row_" row) steps)
+					(loops (str "(" given ")") (str "(blt_put blc_op_" row " Fn Fa " (text (car fields)) " (natv Vn) " (text (cadr fields)) " " (text (caddr fields)) ") E X") items "Y" "blr_lispGrows" (str "row_" row) steps)
 					(loops-from `(Lsyl (,(named-it "Lift") ,@(map car lift-sets)) (Lsyl anl anl))))))
 
 		(define F (slot-join F "word"
