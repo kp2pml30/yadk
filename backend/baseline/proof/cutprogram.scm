@@ -180,7 +180,7 @@
 						,(tr (snd counted) `(Lsyl blp_countsFor (iand ,same (iand (Lsyl blp_twoMore ,nat-p) (Lsyl blp_fourMore ,nat-l))))) (iand
 							(Lsyl blp_programStage ,(row 3 'anl 'anr)) (iand (Lsyl blp_programLambdas ,(row 3 'anr 'anl)) (iand ,same ,same)))))))) ,(from 4 'anr 'anl)))
 					(facts (list behind `(Lsyl ,(cdr says) ,(up 4)) `(sylc pAddNat (La1i ,(bkM-nat 1)) ,nat-c) nat-p nat-l
-						(fst (left 3)) `(Lsyl blp_ownLia (iand (iand ,nat-c ,(given 'anl 'anr 'anl)) ,(own-block "op-program" (snd below)))) (from 2 'anr) (on 'anr 'anr) `(orld ,same)
+						(fst (left 3)) `(Lsyl blp_ownLess (iand ,nat-c ,(own-block "op-program" (snd below)))) (from 2 'anr) (on 'anr 'anr) `(orld ,same)
 						`(Lsyl blp_nextNot ,nat-p) `(Lsyl blp_upLia ,nat-c) (from 1 'anr) (on 'anr 'anl)
 						`(Lsyl (blp_onlySplit (xSetP hPn hLn)) (iand (iand ,(given 'anl 'anr 'anr) ,(given 'anr 'anl 'anr)) (Lsyl blp_programNames ,(row 3 'anr 'anr 'anl))))
 						`(Lsyl blp_upLia ,nat-c) `(Lsyl blp_lowOne (iand ,nat-c ,(fst below))))))

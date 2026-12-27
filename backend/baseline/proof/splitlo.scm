@@ -11,7 +11,7 @@
 		(only (backend baseline proof made) on from sym same)
 		(only (backend baseline proof coursed) put)
 		(only (backend baseline proof lasting) stay-in)
-		(only (backend baseline proof cuts) splitting-spans grouping-spans)
+		(only (backend baseline proof splits) splitting-spans grouping-spans)
 		(backend baseline proof regions)
 		(prefix (only (backend baseline proof parted) F) backend/baseline/proof/parted:)
 		(prefix (only (backend baseline proof sizes) F) backend/baseline/proof/sizes:)

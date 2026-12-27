@@ -16,7 +16,7 @@ theorem blp_closureSplits (A B C O S M V K E G Q W Un Is Nx Tx Be Sy Fn An Bv Cv
   (hM: $ xSet M $) (hK: $ xSet K $) (hUn: $ xSet Un $) (hIs: $ xSet Is $) (hNx: $ xSet Nx $) (hTx: $ xSet Tx $) (hSy: $ xSet Sy $)
   (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hEc: $ xSet Ec $) (hXw: $ xSet Xw $) (hLv: $ xSet Lv $)
   (hNn: $ xSet Nn $) (hXt: $ xSet Xt $):
-  $ ((((blp_room A B C O S K W /\ pNat Bv) /\ ((~ paLT blc_names (ms (ms Nx)) /\ pNat Lv) /\
+  $ (((blp_room A B C O S K W /\ ((~ paLT blc_names (ms (ms Nx)) /\ pNat Lv) /\
       (mem_raw_loadRel M (pAdd A blf_block_count) u8 (pAdd u1 Lv) /\ mem_raw_loadRel M (pAdd A blf_blocks_end) u8 Be))) /\ pr Lv (pr Sy (pr Nx Tx)) e. E) /\
       pr M (pr Un (pr (blt_with (blt_put blc_op_closure Fn An Bv Cv Dv Vv) Ec Xw) Is)) e. blp_lo A V K E G Q W) ->
     blr_splitsOff (blp_lo A V K E G Q W) M A Un (blr_closureItems Nn Bv Cv Vv Lv Xt Is) Nx Tx (pAdd u1 Lv) u1 Be Lv $;
@@ -24,7 +24,7 @@ theorem blp_frameSplits (A B C O S M V K E G Q W Un Is Nx Tx Be Sy Fn An Bv Cv D
   (hM: $ xSet M $) (hK: $ xSet K $) (hUn: $ xSet Un $) (hIs: $ xSet Is $) (hNx: $ xSet Nx $) (hTx: $ xSet Tx $) (hSy: $ xSet Sy $)
   (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hEc: $ xSet Ec $) (hXw: $ xSet Xw $) (hLv: $ xSet Lv $)
   (hNn: $ xSet Nn $) (hYn: $ xSet Yn $) (hXt: $ xSet Xt $):
-  $ ((((blp_room A B C O S K W /\ pNat Bv) /\ ((~ paLT blc_names (ms (ms Nx)) /\ pNat Lv) /\
+  $ (((blp_room A B C O S K W /\ ((~ paLT blc_names (ms (ms Nx)) /\ pNat Lv) /\
       (mem_raw_loadRel M (pAdd A blf_block_count) u8 (pAdd u1 Lv) /\ mem_raw_loadRel M (pAdd A blf_blocks_end) u8 Be))) /\ pr Lv (pr Sy (pr Nx Tx)) e. E) /\
       pr M (pr Un (pr (blt_with (blt_put blc_op_frame Fn An Bv Cv Dv Vv) Ec Xw) Is)) e. blp_lo A V K E G Q W) ->
     blr_splitsOff (blp_lo A V K E G Q W) M A Un (blr_frameItems Nn Bv Vv Yn Lv Xt Is) Nx Tx (pAdd u1 Lv) u1 Be Lv $;
@@ -32,7 +32,7 @@ theorem blp_applySplits (A B C O S M V K E G Q W Un Is Nx Tx Be Sy Fn An Bv Cv D
   (hM: $ xSet M $) (hK: $ xSet K $) (hUn: $ xSet Un $) (hIs: $ xSet Is $) (hNx: $ xSet Nx $) (hTx: $ xSet Tx $) (hSy: $ xSet Sy $)
   (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hEc: $ xSet Ec $) (hXw: $ xSet Xw $) (hLv: $ xSet Lv $)
   (hNn: $ xSet Nn $) (hYn: $ xSet Yn $) (hXt: $ xSet Xt $):
-  $ ((((blp_room A B C O S K W /\ pNat Bv) /\ ((~ paLT blc_names (ms (ms Nx)) /\ pNat Lv) /\
+  $ (((blp_room A B C O S K W /\ ((~ paLT blc_names (ms (ms Nx)) /\ pNat Lv) /\
       (mem_raw_loadRel M (pAdd A blf_block_count) u8 (pAdd u1 Lv) /\ mem_raw_loadRel M (pAdd A blf_blocks_end) u8 Be))) /\ pr Lv (pr Sy (pr Nx Tx)) e. E) /\
       pr M (pr Un (pr (blt_with (blt_put blc_op_apply Fn An Bv Cv Dv Vv) Ec Xw) Is)) e. blp_lo A V K E G Q W) ->
     blr_splitsOff (blp_lo A V K E G Q W) M A Un (blr_applyItems Nn Bv Cv Vv Yn Lv Xt Is) Nx Tx (pAdd u1 Lv) u1 Be Lv $;
@@ -40,7 +40,7 @@ theorem blp_bindSplits (A B C O S M V K E G Q W Un Is Nx Tx Be Sy Fn An Bv Cv Dv
   (hM: $ xSet M $) (hK: $ xSet K $) (hUn: $ xSet Un $) (hIs: $ xSet Is $) (hNx: $ xSet Nx $) (hTx: $ xSet Tx $) (hSy: $ xSet Sy $)
   (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hEc: $ xSet Ec $) (hXw: $ xSet Xw $) (hLv: $ xSet Lv $)
   (hNn: $ xSet Nn $) (hXt: $ xSet Xt $):
-  $ ((((blp_room A B C O S K W /\ pNat Bv) /\ ((~ paLT blc_names (ms (ms Nx)) /\ pNat Lv) /\
+  $ (((blp_room A B C O S K W /\ ((~ paLT blc_names (ms (ms Nx)) /\ pNat Lv) /\
       (mem_raw_loadRel M (pAdd A blf_block_count) u8 (pAdd u1 Lv) /\ mem_raw_loadRel M (pAdd A blf_blocks_end) u8 Be))) /\ pr Lv (pr Sy (pr Nx Tx)) e. E) /\
       pr M (pr Un (pr (blt_with (blt_put blc_op_bind Fn An Bv Cv Dv Vv) Ec Xw) Is)) e. blp_lo A V K E G Q W) ->
     blr_splitsOff (blp_lo A V K E G Q W) M A Un (blr_bindItems Nn Bv Cv Lv Xt Is) Nx Tx (pAdd u1 Lv) u1 Be Lv $;
@@ -48,7 +48,7 @@ theorem blp_groupSplits (A B C O S M V K E G Q W Un Is Nx Tx Be Sy Fn An Bv Cv D
   (hM: $ xSet M $) (hK: $ xSet K $) (hUn: $ xSet Un $) (hIs: $ xSet Is $) (hNx: $ xSet Nx $) (hTx: $ xSet Tx $) (hSy: $ xSet Sy $)
   (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hEc: $ xSet Ec $) (hXw: $ xSet Xw $) (hLv: $ xSet Lv $)
   (hNn: $ xSet Nn $) (hXt: $ xSet Xt $):
-  $ ((((blp_room A B C O S K W /\ pNat Bv) /\ ((~ paLT blc_names (ms (ms Nx)) /\ pNat Lv) /\
+  $ (((blp_room A B C O S K W /\ ((~ paLT blc_names (ms (ms Nx)) /\ pNat Lv) /\
       (mem_raw_loadRel M (pAdd A blf_block_count) u8 (pAdd u1 Lv) /\ mem_raw_loadRel M (pAdd A blf_blocks_end) u8 Be))) /\ pr Lv (pr Sy (pr Nx Tx)) e. E) /\
       pr M (pr Un (pr (blt_with (blt_put blc_op_group Fn An Bv Cv Dv Vv) Ec Xw) Is)) e. blp_lo A V K E G Q W) ->
     blr_splitsGroup (blp_lo A V K E G Q W) M A Un (blr_groupItems Nn Bv Vv Lv Xt Is) Nx Tx (pAdd u1 Lv) u1 Be Lv u1 (pAdd u1 Vv) $;
@@ -56,7 +56,7 @@ theorem blp_lambdaSplits (A B C O S M V K E G Q W Un Is Nx Tx Be Sy Fn An Bv Cv 
   (hM: $ xSet M $) (hK: $ xSet K $) (hUn: $ xSet Un $) (hIs: $ xSet Is $) (hNx: $ xSet Nx $) (hTx: $ xSet Tx $) (hSy: $ xSet Sy $)
   (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hDn: $ xSet Dn $) (hVv: $ xSet Vv $) (hEc: $ xSet Ec $) (hXw: $ xSet Xw $) (hLv: $ xSet Lv $)
   (hNn: $ xSet Nn $) (hXt: $ xSet Xt $) (hLe: $ xSet Le $):
-  $ ((((blp_room A B C O S K W /\ mem_raw_loadRel M (pAdd A blf_lambda_end) u8 Le) /\ pNat Bv) /\ ((~ paLT blc_names (ms (ms Nx)) /\ pNat Lv) /\
+  $ (((blp_room A B C O S K W /\ mem_raw_loadRel M (pAdd A blf_lambda_end) u8 Le) /\ ((~ paLT blc_names (ms (ms Nx)) /\ pNat Lv) /\
       (mem_raw_loadRel M (pAdd A blf_block_count) u8 (pAdd u1 Lv) /\ mem_raw_loadRel M (pAdd A blf_blocks_end) u8 Be))) /\ pr Lv (pr Sy (pr Nx Tx)) e. E) /\
       pr M (pr Un (pr (blt_with (blt_put blc_op_lambda Fn An Bv Cv Dn Vv) Ec Xw) Is)) e. blp_lo A V K E G Q W) ->
     blr_splitsGroup (blp_lo A V K E G Q W) M A Un (blr_lambdaItems Nn Bv Cv Dn Vv Lv Xt Is) Nx Tx (pAdd u1 Lv) u1 Be Lv (pAdd u1 Dn) Le $;

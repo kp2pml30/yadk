@@ -74,7 +74,7 @@
 				(named (open 'Lid (list '(n2 a2 c2 d2 v2) `(iand ,(fst whole) ,(fst `(xInjD ,V ,triple ,V ,triple ,(snd `(xInjD ,V (xSetP ,V ,triple) ,V (xSetP ,V ,triple) ,rest))))))))))
 		(theorem F blp_startFirst ((o l set) (bound n2 a2 c2 d2 v2 set)) "blt_starts (pr blc_op_start o) l -> blc_op_start = blc_op_block"
 			(named (open 'Lid (list '(n2 a2 c2 d2 v2) (fst `(xInjD (xSetN ,(bkM-nat (op "op-start"))) ,V ,op-set ,six anr))))))
-		(theorem F blp_startNot ((o l set)) "~ blt_starts (pr blc_op_start o) l" `(mt blp_startFirst ,(ne (op "op-start") (op "op-block"))))
+		(theorem F blp_startNot ((o l set)) "~ blt_starts (pr blc_op_start o) l" (named `(mt blp_startFirst ,(ne (op "op-start") (op "op-block")))))
 		(theorem F blp_startsSame ((F G L class)) "F = G -> (blt_starts F L <-> blt_starts G L)" (proof (by congr)))
 		(theorem F blp_opFirst ((I J O class)) "I = J -> pr I O = pr J O" (proof (by congr)))
 		(define put-text "(blt_put i n a b c d v)")
