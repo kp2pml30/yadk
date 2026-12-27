@@ -218,7 +218,7 @@
 						(Lsyl (!! blp_ofCountOf q9 l9 p j w m1) (iand (Lsyl blp_ofCountAt (iand ,(fst turn) ,(of 4 'anl 'anl))) ,(of 4 'anl 'anr))))))
 				(named `(Lsyl (!! blp_recountsOf m) (!! iald m (exp
 					,(open '(Lsyl (!! blp_loItem s t y1) anr) (list '(s) (open (on 'anr 'anr) (list '(t)
-						(open `(Lsyl anl ,(says 2)) (list '(g h p q j k u1 w m1 z1)
+						(open `(Lsyl (!! blp_stepSaysAll g h p q j k u1 w m1 z1 r5 s5) ,(fst (says 2))) (list '(g h p q j k u1 w m1 z1)
 							(open (on 'anr 'anl 'anr 'anl 'anl) (list '(c9 q9 l9)
 								`(Lsyl blp_loMade (iand
 									(Lmpd (iand (Lmpd ,(of 4 'anl 'anl) (Lsyl (!! blp_callsUnder r5 s5) ,(of 3 'anr))) ,passed) (Lsyl (!! blp_quietAt t c9) ,(given 'anr)))
