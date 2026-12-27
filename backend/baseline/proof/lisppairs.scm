@@ -58,7 +58,7 @@
 		(define (knows n x) (str "(yb_set Y blr_lispKey (pr " n " " x "))"))
 		(define (fresh n) (knows n (str "(blr_anyTypes (ms (ms " n ")))")))
 		(define kept (knows "n" "y"))
-		(define (named w) (knows "(ms n)" (str "(blr_lispTyped y (ms (ms n)) " w ")")))
+		(define (one-more w)(knows "(ms n)" (str "(blr_lispTyped y (ms (ms n)) " w ")")))
 		(define known (str #"(pr blr_lispKey (pr n y) e. Y /\ " (below "n" few) ")"))
 		# the record has the number of the names as its 1st one, and also as that of its words
 		(define counted "Ax = n")
@@ -80,18 +80,18 @@
 					(conj (list (str "paLT Fv " slots) (str #"(pNat h /\ " (below "r" "u8") ")") #"(Fv = pAdd (pMul u8 h) r /\ E = pAdd u1 h)" (str #"(pr h w e. X /\ " (below "w" "(pow2 (pMul u8 r))") ")") label))
 					"Y" "(blr_octetsItems Cx Fv m E X Is)")
 				(list "Enter" '("blc_op_enter" 89) '() "pNat Bx" "Y" "(blr_enterItems Bx Is)")
-				(list "Constant" '("blc_op_constant" 90) '(n y) (conj (list known counted "pNat Bx")) (named any)
+				(list "Constant" '("blc_op_constant" 90) '(n y) (conj (list known counted "pNat Bx")) (one-more any)
 					(items (list (put "blc_any_const" "u40" (free-at 4 "n") "mz" "mz" "mz" "Bx") (put "blc_op_get" "mz" (free-at 3 "n") "u2" (free-at 4 "n") "mz" "mz"))))
-				(list "Variable" '("blc_op_variable" 91) '(n y) (conj (list known counted (below "Bx" "n") (below "Cx" slots) "blr_zeros X")) (named any)
+				(list "Variable" '("blc_op_variable" 91) '(n y) (conj (list known counted (below "Bx" "n") (below "Cx" slots) "blr_zeros X")) (one-more any)
 					(items (list (put-with "blc_op_outwards" (list "mz" (free-at 3 "n") (free-at 3 "Bx") "Cx" (free-at 4 "n") "mz") "E" "X"))))
-				(list "IsFalse" '("blc_op_is_false" 92) '(n y) (conj (list known counted (below "Bx" "n"))) (named "u1")
+				(list "IsFalse" '("blc_op_is_false" 92) '(n y) (conj (list known counted (below "Bx" "n"))) (one-more "u1")
 					(items (list (put "blc_any_const" "u40" (free-at 4 "n") "mz" "mz" "mz" "mz") (put "blc_op_get_octets" "u8" (free-at 5 "n") (free-at 3 "Bx") (free-at 4 "n") "mz" "mz")
 						(put "blc_any_const" "u40" (free-at 4 "n") "mz" "mz" "mz" (number-text 13)) (put "blc_any_eq" "mz" (free-at 3 "n") (free-at 5 "n") (free-at 4 "n") "mz" "mz"))))
-				(list "Closure" '("blc_op_closure" 93) '(n y m) (conj (list known filled (below "Cx" "n") (below "Fv" "u10000000") label)) (named any) "(blr_closureItems n Bx Cx Fv m y Is)")
-				(list "Group" '("blc_op_group" 94) '(n y m) (conj (list known filled (below "Bx" "n") (below "Fv" slots) label)) (named any) "(blr_groupItems n Bx Fv m y Is)")
+				(list "Closure" '("blc_op_closure" 93) '(n y m) (conj (list known filled (below "Cx" "n") (below "Fv" "u10000000") label)) (one-more any) "(blr_closureItems n Bx Cx Fv m y Is)")
+				(list "Group" '("blc_op_group" 94) '(n y m) (conj (list known filled (below "Bx" "n") (below "Fv" slots) label)) (one-more any) "(blr_groupItems n Bx Fv m y Is)")
 				(list "Lambda" '("blc_op_lambda" 95) '(n y m) (conj (list known #"(pAdd Cx u1 = n /\ (E = n /\ blr_zeros X))" (below "Cx" "n") (below "Dx" words) (below "Fv" "u10000000") label)) kept
 					"(blr_lambdaItems n Bx Cx Dx Fv m y Is)")
-				(list "Frame" '("blc_op_frame" 96) '(n y m z) (conj (list known counted (below "Fv" slots) #"(paLT mz n /\ pAdd Fv n = E)" #"(blr_saves X Fv n /\ blr_keeps z Fv X)" label)) (named any)
+				(list "Frame" '("blc_op_frame" 96) '(n y m z) (conj (list known counted (below "Fv" slots) #"(paLT mz n /\ pAdd Fv n = E)" #"(blr_saves X Fv n /\ blr_keeps z Fv X)" label)) (one-more any)
 					"(blr_frameItems n Bx Fv z m y Is)")
 				(list "LispBranch" '("blc_op_lisp_branch" 97) '(n y) (conj (list known (below "Bx" "n"))) kept (items (list (put "blc_any_branch" "mz" "mz" (free-at 3 "Bx") "mz" "mz" "mz"))))
 				(list "Return" '("blc_op_return" 98) '(n y) (conj (list known (below "Bx" "n") (below "Cx" "n"))) kept
@@ -100,7 +100,7 @@
 				(list "Apply" '("blc_op_apply" 99) '(n y m z)
 					(conj (list known (below "Bx" "n") (below "Cx" "n") (below "Fv" slots) #"(paLT mz n /\ pAdd Fv n = E)" #"(blr_saves X Fv n /\ blr_keeps z Fv X)" label)) kept
 					"(blr_applyItems n Bx Cx Fv z m y Is)")
-				(list "Bind" '("blc_op_bind" 100) '(n y m) (conj (list known filled (below "Bx" "n") (below "Cx" "n") label)) (named any) "(blr_bindItems n Bx Cx m y Is)")
+				(list "Bind" '("blc_op_bind" 100) '(n y m) (conj (list known filled (below "Bx" "n") (below "Cx" "n") label)) (one-more any) "(blr_bindItems n Bx Cx m y Is)")
 				(list "Fill" '("blc_op_fill" 101) '(k w) (conj (list of-object turning more #"(pr mz w e. X /\ bls_isName w)")) "Y"
 					(items (list (put "blc_any_const" "u40" "Dx" "mz" "mz" "mz" "Fv") (put "blc_op_set" "mz" "mz" "u1" "Dx" (free-at 3 "w") "mz")
 						(put-with "blc_op_fill" '("mz" "mz" "mz" "mz" "Dx" "(pAdd u1 Fv)") "k" "(blt_later X)"))))

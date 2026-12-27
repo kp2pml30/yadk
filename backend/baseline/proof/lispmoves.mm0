@@ -1,0 +1,13 @@
+import "typelists.mm0";
+import "lisppairs.mm0";
+--| A pair of rank 2 is also there with `Z` known in front of it, where `Z` has the names of rank 2 that `Y` has, or whatever `Z` has where the item opens a body. Behind it these
+--| names are as behind the first pair, and all else is as in `Z`
+theorem blr_lispPairsMove (K Z Y Fi E X Is Yn Js: class) {t a z: set}
+  (hY: $ xSet Y $) (hFi: $ xSet Fi $) (hE: $ xSet E $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hYn: $ xSet Yn $) (hJs: $ xSet Js $) (hZ: $ xSet Z $):
+  $ pr (pr Y (pr (blt_with Fi E X) Is)) (pr Yn Js) e. blr_lispPairs K /\ (blt_opens (blt_with Fi E X) \/ A. z (pr blr_lispKey z e. Y -> pr blr_lispKey z e. Z)) ->
+    E. t (pr (pr Z (pr (blt_with Fi E X) Is)) (pr t Js) e. blr_lispPairs K /\ (A. z (pr blr_lispKey z e. Yn -> pr blr_lispKey z e. t) /\
+      A. a A. z (~ a = blr_lispKey -> (pr a z e. Z <-> pr a z e. t)))) $;
+--| None is there for an item of rank 0
+theorem blr_lispPairsHigh (K Y Fi E X Is Yn Js: class)
+  (hY: $ xSet Y $) (hFi: $ xSet Fi $) (hE: $ xSet E $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hYn: $ xSet Yn $) (hJs: $ xSet Js $):
+  $ pr (pr Y (pr (blt_with Fi E X) Is)) (pr Yn Js) e. blr_lispPairs K -> ~ blt_isLow Fi $;
