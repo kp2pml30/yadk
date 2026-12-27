@@ -131,12 +131,12 @@
 		(define top-text (str "blr_topmost A S Zs Dp Lo Wt -> " topped))
 		(theorem F blr_toppedOn ((A S Zs Dp Lo Wt class) (bound m u f r n set)) top-text (alls '(m u f r n) 'Lid))
 		(define F (fold (over-classes '(A S Zs Dp Lo Wt)) F (list (list 'blr_toppedOn '(m u f r n) top-text))))
-		(theorem F blr_noneOpen ((B class)) "pNat B -> pAdd B (pMul blc_size_branch mz) = B" (proof (by lia)))
+		(theorem F blr_openNone ((B class)) "pNat B -> pAdd B (pMul blc_size_branch mz) = B" (proof (by lia)))
 		(theorem F pub blr_unnestedAt ((M A B S Z Zs Dp Lo Wt Un F R K class) (hM "xSet M") (hF "xSet F") (hR "xSet R") (hU "xSet Un"))
 			(str #"(blr_topmost A S Zs Dp Lo Wt /\ (pr M (pr Un (pr F R)) e. Lo /\ blr_coming M A S Zs Dp (pr F R))) /\ ((mem_raw_loadRel M (pAdd A blf_top) u8 (pAdd A blf_stack) /\ blt_awaits Wt (pr F R) K) /\ "
 				#"(pNat B /\ (pNat K /\ Z = pAdd B (pMul blc_size_branch K)))) -> blr_unnested M A B Z F")
 			(let ((none `(!! opsUse k1(Lsyl blr_natSet ,(on 'anl 'anr 'anr 'anr 'anl)) (mEqTrd (opsSym anr) (Lmpd
 						(iand (iand ,(on 'anl 'anl 'anl 'anr) (iand ,(on 'anl 'anl 'anr 'anl 'anl) (iand ,(on 'anl 'anr 'anr) ,(on 'anl 'anr 'anl)))) (mpbird (Lsyl blt_countC anr) ,(on 'anl 'anl 'anr 'anl 'anr)))
 						(Lsyl (blr_toppedOnAt hM hU hF hR xSetS) ,(on 'anl 'anl 'anl 'anl)))))))
-				(named `(exp (mEqTrd ,(on 'anl 'anr 'anr 'anr 'anr) (mEqTrd (sylc pAddEq ,same (sylc pMulEq ,same ,none)) (Lsyl blr_noneOpen ,(on 'anl 'anr 'anr 'anl))))))))
+				(named `(exp (mEqTrd ,(on 'anl 'anr 'anr 'anr 'anr) (mEqTrd (sylc pAddEq ,same (sylc pMulEq ,same ,none)) (Lsyl blr_openNone ,(on 'anl 'anr 'anr 'anl))))))))
 ))
