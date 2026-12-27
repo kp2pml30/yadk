@@ -137,7 +137,7 @@
 					(F (add-public F (named-it "Shown") `((,@(without lifts-alone lift-classes) ,@loop-means ,@show-classes class) ,@(sets-of (append (cons 'Y row-sets) (append (without '(Re) own-sets) show-sets))))
 						(str given " -> " (shown "Y" items) " -> " (shown "Y" (str "(pr " whole " Is)")))
 						`(exp (Lsyl (blt_showsLift hSa hDa hY (xSetP (xSetP ,(num op) ,op-rest-set) ,top-set) hIs hIa hNd ,(caddr joined) hJa hY ,(num 0) hTx)
-							(iand anr (iand ,(on 'anl 'anr 'anr 'anl) (Lsyl blz_notOpens ,opens-not))))))))
+							(iand anr (iand ,(on 'anl 'anr 'anr 'anl) (Lsyl blz_liftOpens (Lsyl blz_notOpens ,opens-not)))))))))
 				(add-public F (named-it "Loops") `((,@lift-classes ,@loop-means ,@loop-classes class) (b set) (bound m set) ,@lift-sets)
 					(loops (str "(" given ")") (str "(blt_put blc_op_" row " Fn Fa " (text (car fields)) " (natv Vn) " (text (cadr fields)) " " (text (caddr fields)) ") E X") items "Y" "blr_lispGrows" (str "row_" row) steps)
 					(loops-from `(Lsyl (,(named-it "Lift") ,@(map car lift-sets)) (Lsyl anl anl))))))

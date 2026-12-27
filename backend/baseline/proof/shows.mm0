@@ -53,7 +53,7 @@ def blt_opens (F: class) (.i .r .x: set): wff = $ E. i E. r E. x (F = pr (pr i r
 def blt_names (E X S: class) (.b .x .c: set): wff = $ (sx_isList sxt_Nat S /\ natv (list_len S) = E) /\
   A. b A. x A. c (S = list_append b (sx_Cons x c) -> pr (natv (list_len b)) (natv x) e. X /\ blt_isName x) $;
 def blt_end (F E X T: class) (.i .n .a .b .c .d .v .m .s: set): wff = $ E. i E. n E. a E. b E. c E. d E. v E. m ((F = blt_put i n a b c d v /\ (sx_isNat m /\ natv m = b)) /\ (
-  E. s (blt_names E X s /\ (i = blc_op_jump /\ T = sx_bJump m s \/ i = blc_op_jump_indirect /\ (bls_isName b /\ T = sx_bJumpInd m s))) \/
+  E. s ((blt_names E X s /\ paLT E blc_names) /\ (i = blc_op_jump /\ T = sx_bJump m s \/ i = blc_op_jump_indirect /\ (bls_isName b /\ T = sx_bJumpInd m s))) \/
   i = blc_op_exit /\ (bls_isName b /\ T = sx_bExit m))) $;
 --| The words `X` are the types `T` of the `E` parameters, the names from 1 on, which get the widths `D`: 65 is that of all large ones
 def blt_kind (T X: class) (.n .s: set): wff =

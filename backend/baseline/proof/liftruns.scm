@@ -102,7 +102,7 @@
 		(theorem F bli_dueNats ((V Ls Kw Hw Sr D I Q Rg N Sn Dn In Qn Rn Nn class) (bound x f r set)) (str (due "Hw" "Q" "Rg" "N" "Qn" "Rn" "Nn") #" /\ ((pNat Q /\ pNat Rg) /\ (pNat Kw /\ pNat Nn)) -> (pNat Qn /\ pNat Rn) /\ pNat N")
 			(named `(Lmpd anl (eord (exp (iand (iand (mpbird (Lsyl obl_natC ,(on 'anr 'anr 'anl 'anr 'anr)) ,(on 'anl 'anr 'anl 'anl)) (mpbird (Lsyl obl_natC ,(on 'anr 'anr 'anr 'anl)) ,(on 'anl 'anr 'anl 'anr)))
 					(mpbid (Lsyl obl_natC ,(on 'anr 'anr 'anr 'anr)) ,(on 'anl 'anr 'anr 'anr))))
-				,(elim '(x f r) `(exp (iand ,(on 'anr 'anr 'anr)
+				,(elim '(x f r) `(exp (iand ,(on 'anr 'anr 'anr 'anl)
 					(mpbird (Lsyl obl_natC ,(on 'anr 'anr 'anl 'anr 'anr)) (sylc pAddNat ,(on 'anl 'anr 'anr 'anl) ,(on 'anl 'anr 'anr 'anr))))))))))
 		(define given (str "((" (due "Hw" "Q" "Rg" "N" "Qn" "Rn" "Nn") #" /\ ((pNat K /\ pNat Y) /\ pAdd K Y = Rn)) /\ (((pNat Kw /\ pNat Nn) /\ (pNat T /\ pNat Nx)) /\ ~ paLT Nn (pAdd T Nx)))"))
 		(define (left x m) (str "((pNat " x #" /\ pAdd K " x #" = Rg) /\ (" (due "Hw" "Q" x m "Qn" "Y" "Nx") #" /\ (pNat " m #" /\ ~ paLT N (pAdd T " m "))))"))
@@ -124,7 +124,7 @@
 					(exp (Lsyl (!! bli_leftSome x m hY hNx) (iand (iand ,(snd nats) (mEqTrd ,sum ,(is 'anr 'anr 'anl)))
 						(iand (orld (iand ,(is 'anl) (iand ,(is 'anr 'anl) (iand ,same ,same)))) (iand ,(pth steps 'anr 'anr) (mpbid (noteqd ,(congr 'congr_paLT (is 'anr 'anr 'anr) same)) ,fit))))))
 					,(elim '(p f r) `(exp (Lsyl (!! bli_leftSome x m blm_addSet blm_addSet) (iand (iand (sylc pAddNat ,(n 2) ,(snd nats)) (Lsyl bli_waitSum (iand ,nats (iand ,sum ,(is 'anr 'anl 'anr 'anl)))))
-						(iand (orrd ,(ex '(p f r) `(iand ,(is 'anl) (iand (iand ,(is 'anr 'anl 'anl) (iand ,same ,same)) (iand ,(is 'anr 'anr 'anl) ,(snd nats))))))
+						(iand (orrd ,(ex '(p f r) `(iand ,(is 'anl) (iand (iand ,(is 'anr 'anl 'anl) (iand ,same ,same)) (iand (iand ,(is 'anr 'anr 'anl 'anl) ,(snd nats)) ,(pth steps 'anr 'anr))))))
 							(iand (sylc pAddNat ,(pth steps 'anl 'anl) ,(pth steps 'anr 'anr)) (Lsyl bli_waitFit (iand ,steps (iand ,(is 'anr 'anl 'anr 'anr) ,fit))))))))))))))
 
 		# --The item and its row

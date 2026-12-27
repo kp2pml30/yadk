@@ -46,10 +46,10 @@
 		# --What waits, as if it were done
 		(define (due x f r)
 			(str #"(((pr Cx Of = pr " x " " f #" /\ blr_compares " x " " f #") /\ " r #" = Sr) /\ ((Sn = bl_after " r " " x " " f #" /\ Dn = yb_set D (natv " x #") u1) /\ blt_text V Ls (bl_op " r " " f #") I In)) /\ "
-				#"((pAdd I Q = pAdd In Qn /\ (Rg = pAdd u2 Rn /\ pAdd Kw N = pAdd Kw N)) /\ (pNat Qn /\ pNat Rn))"))
+				#"((pAdd I Q = pAdd In Qn /\ (Rg = pAdd u2 Rn /\ pAdd Kw N = pAdd Kw N)) /\ ((pNat Qn /\ pNat Rn) /\ pNat N))"))
 		(theorem F bli_dueC ((V Ls Kw Sr D I Q Rg Sn Dn In Qn Rn N Cx Of class) (x f r set)) (str #"x = Cx /\ (f = Of /\ r = Sr) -> ((" (due "x" "f" "r") ") <-> (" (due "Cx" "Of" "Sr") "))") (proof (by congr)))
 		(theorem F bli_dueWaits ((V Ls Kw Sr D I Q Rg Sn Dn In Qn Rn N Cx Of class) (bound x f r set) (hX "xSet Cx") (hF "xSet Of") (hS "xSet Sr"))
-			(str #"(blr_compares Cx Of /\ ((Sn = bl_after Sr Cx Of /\ Dn = yb_set D (natv Cx) u1) /\ blt_text V Ls (bl_op Sr Of) I In)) /\ ((pAdd I Q = pAdd In Qn /\ Rg = pAdd u2 Rn) /\ (pNat Qn /\ pNat Rn)) -> "
+			(str #"(blr_compares Cx Of /\ ((Sn = bl_after Sr Cx Of /\ Dn = yb_set D (natv Cx) u1) /\ blt_text V Ls (bl_op Sr Of) I In)) /\ ((pAdd I Q = pAdd In Qn /\ Rg = pAdd u2 Rn) /\ ((pNat Qn /\ pNat Rn) /\ pNat N)) -> "
 				"blr_due V Ls Kw (pr Cx Of) Sr D I Q Rg (pAdd Kw N) Sn Dn In Qn Rn N")
 			(named (wits '((x hX) (f hF) (r hS)) `(orrd ,(ex '(x f r) `(mpbird (Lsyl bli_dueC (iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3))))
 				(Lsyl (iand (iand (iand (iand ,same ,(on 'anl 'anl)) ,same) ,(on 'anl 'anr)) (iand (iand ,(on 'anr 'anl 'anl) (iand ,(on 'anr 'anl 'anr) ,same)) ,(on 'anr 'anr))) ,(up 3))))))))
@@ -79,7 +79,7 @@
 						(Lsyl (bli_endsMove ,S ,S sY sY) (iand (iand ,(from 8 8 'anr) ,(g 8 'hLink)) ,(run 8 'ends))))))
 					(due `(Lsyl (!! bli_dueWaits x2 f2 r2 sCx sOf sSr) (iand (iand ,(g 8 'hName) ,(g 8 'hDue)) (iand (iand
 						(Lsyl bli_octetsDue (iand (iand (iand (iand ,(from 8 3 'anl 'anr) ,(nat-o 8)) ,(pth (left 8) 'anl 'anl)) ,(from 8 5 'anl 'anl 'anl 'anr)) ,(pth (left 8) 'anl 'anr)))
-						(opsSym ,(pth (left 8) 'anr 'anr))) (iand ,(pth (left 8) 'anl 'anl) ,(pth (left 8) 'anr 'anl))))))
+						(opsSym ,(pth (left 8) 'anr 'anr))) (iand (iand ,(pth (left 8) 'anl 'anl) ,(pth (left 8) 'anr 'anl)) ,(nat-behind 8))))))
 					(next `(bli_next ,S sG sH sW sZ sF (xSetP sCx sOf) sSn sDn sY sIn sTn sXb ,S ,S ,S ,S sNc blm_addSet blm_addSet ,(g 8 'hKp) ,(g 8 'hT) ,(g 8 'hLink) ,(g 8 'hB)
 						(iand ,(ready 8 (nat-rest 8) (from 8 7 'anl)) ,(nat-later 8)) (iand ,(run 8 'rowed) ,(run 8 'says)) ,(run 8 'between) ,(run 8 'most)
 						(iand ,(from 8 4 'anl 'anl 'anl) ,(run 8 'sum-after)) ,(g 8 'hFuse)
