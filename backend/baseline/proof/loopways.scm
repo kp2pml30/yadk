@@ -1,0 +1,15 @@
+# `bli_ways` for the pairs that are fair
+(define-library (backend baseline proof loopways)
+	(import (owl toplevel)
+		(core file)
+		(backend object proof tac)
+		(only (backend baseline proof objects) add-public)
+		(prefix (only (backend baseline proof given) F) backend/baseline/proof/given:)
+		(prefix (only (backend baseline proof fairways) F) backend/baseline/proof/fairways:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/loopways"))
+		(import-unit F backend/baseline/proof/given:F)
+		(import-unit F backend/baseline/proof/fairways:F)
+		(define F (add-public F 'bli_waysFair '((Rr class)) "blp_fairs Rr -> bli_ways Rr blt_weights (blp_tops blt_weights) blp_arms" (named '(!! blp_fairsWays u v r f s n))))
+	))

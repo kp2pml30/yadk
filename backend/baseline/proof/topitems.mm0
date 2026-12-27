@@ -1,0 +1,15 @@
+import "ontop.mm0";
+import "passages.mm0";
+--| An item that begins a program, a body or the rest of one, all of them of rank 2
+def blp_isSource (F: class) (.i .r .x: set): wff = $ E. i E. r E. x (F = pr (pr i r) x /\ (~ paLT i blc_op_program /\ ~ paLT blc_op_rest i)) $;
+--| The lists of items where each of these has none to end, itself and all behind it counted
+def blp_topRule (Wt: class) (.i .y .f .r .n: set): class = $ relationClass i y (y = mz \/
+  E. f E. r ((r e. i /\ (blp_isSource f -> A. n (blt_awaits Wt (pr f r) n -> n = mz))) /\ y = pr f r)) $;
+def blp_tops (Wt: class) (.r: set): class = $ {r | sx_ind (blp_topRule Wt) r} $;
+theorem blp_topsNone (Wt: class): $ mz e. blp_tops Wt $;
+theorem blp_topsOn (Wt F R: class) (hF: $ xSet F $) (hR: $ xSet R $): $ R e. blp_tops Wt /\ ~ blp_isSource F -> pr F R e. blp_tops Wt $;
+theorem blp_topsRest (Wt F R: class) (hF: $ xSet F $) (hR: $ xSet R $): $ pr F R e. blp_tops Wt -> R e. blp_tops Wt $;
+theorem blp_topsFirst (Wt F R N: class) (hF: $ xSet F $) (hR: $ xSet R $) (hN: $ xSet N $):
+  $ (pr F R e. blp_tops Wt /\ blp_isSource F) /\ blt_awaits Wt (pr F R) N -> N = mz $;
+--| So is each list where any item that opens a body has none to end
+theorem blp_topsFrom (Wt X: class): $ blt_onTop Wt X -> X e. blp_tops Wt $;

@@ -1,0 +1,4 @@
+import "loopshapes.mm0";
+import "splitlo.mm0";
+--| Where nothing is to come, all blocks that `Lo` of rank 2 counts were seen, those that were read are known, and the program had its end
+theorem blp_loLasts (A V K E G Q W: class) (hK: $ xSet K $): $ blr_lasts A (blp_lo A V K E G Q W) $;

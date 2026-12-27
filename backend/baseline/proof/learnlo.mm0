@@ -1,0 +1,5 @@
+import "lasting.mm0";
+import "tells.mm0";
+--| `Lo` of rank 2 stays also where the names of rank 1 change
+theorem blp_loLearns (A B C O S N K E G Q W: class) (hK: $ xSet K $):
+  $ bls_order A B C O S /\ (pNat W /\ ~ paLT W S) -> blr_loLearns A B C S K (blp_lo A N K E G Q W) $;

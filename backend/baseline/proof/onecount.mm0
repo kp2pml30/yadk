@@ -1,0 +1,5 @@
+import "weighings.mm0";
+import "../../../frontend/sx/text/unique.mm0";
+--| At most 1 number of bodies is to end in a list of items
+theorem blt_awaitsOne (R N M: class) (hR: $ xSet R $) (hN: $ xSet N $) (hM: $ xSet M $):
+  $ blt_awaits blt_weights R N /\ blt_awaits blt_weights R M -> M = N $;

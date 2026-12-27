@@ -1,0 +1,28 @@
+import "calls.mm0";
+import "../../../sx/baseline/proof/write.mm0";
+--| `A` is all that the history `h` moved for the file `W`
+def lct_log (W: class) (h: set) (A: class) (.a: set): wff = $ E. a (a = A /\ io_log W h a) $;
+--| `h` has read `A` from stdin and written `O` to stdout, and there was no exit with 0
+def lct_open (h: set) (A O: class): wff = $ ((lct_log mz h A /\ lct_log u1 h O) /\ (x_seq A /\ x_seq O)) /\ ~ io_exits h mz $;
+--| `K` has every history without an exit with 0; and every one that has read `A` and written `O`
+def lct_quiet (K: class) (.h: set): wff = $ A. h (~ io_exits h mz -> h ec. K) $;
+def lct_ends (K A O: class) (.h: set): wff = $ A. h (lct_log mz h A /\ lct_log u1 h O -> h ec. K) $;
+--| The event `e` moved the octets `D` from stdin and `S` to stdout
+def lct_moves (e: set) (D S: class): wff = $ (io_octets mz e = D /\ io_octets u1 e = S) /\ ~ e = linux_amd64_exitEvent mz $;
+theorem lct_openNil (h: set): $ h = mz -> lct_open h mz mz $;
+--| A read of up to `C` octets put the first `r` octets of some `w` into the log
+def lct_took (M U C A O: class) (r m k .w: set): wff = $ E. w ((bytes_seq w C /\ m = seq_write M U w C) /\
+  ((pNat r /\ ~ paLT C r) /\ lct_open k (io_cat A (bytes_slice w mz r)) O)) $;
+theorem lct_readSays (M U C A O: class) (r m e h k: set) (hC: $ xSet C $):
+  $ (lct_open h A O /\ linux_amd64_readRel M mz U C r m e) /\ k = pr e h ->
+    linux_amd64_error r /\ lct_open k A O \/ lct_took M U C A O r m k $;
+theorem lct_writeSays (M U C A O: class) (r e h k: set):
+  $ (lct_open h A O /\ linux_amd64_writeRel M u1 U C r e) /\ k = pr e h -> linux_amd64_error r /\ lct_open k A O \/
+    (~ linux_amd64_error r /\ (pNat r /\ ~ paLT C r)) /\ lct_open k A (io_cat O (seq_take (bytes_slice M U C) r)) $;
+--| A write to stderr moves nothing that counts
+theorem lct_errorSays (M U C A O: class) (r e h k: set):
+  $ (lct_open h A O /\ linux_amd64_writeRel M u2 U C r e) /\ k = pr e h -> lct_open k A O $;
+theorem lct_openKeeps (K A O: class) (b: set): $ lct_quiet K /\ lct_open b A O -> b ec. K $;
+theorem lct_exitFails (K A O C: class) (h k: set) (hC: $ xSet C $):
+  $ ((lct_quiet K /\ lct_open h A O) /\ ~ C = mz) /\ k = pr (linux_amd64_exitEvent C) h -> k ec. K $;
+theorem lct_exitEnds (K A O: class) (h k: set): $ (lct_ends K A O /\ lct_open h A O) /\ k = pr (linux_amd64_exitEvent mz) h -> k ec. K $;

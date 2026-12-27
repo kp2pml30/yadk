@@ -1,0 +1,22 @@
+import "pairgoes.mm0";
+import "tolled-steps.mm0";
+import "liftopens.mm0";
+--| Each pair of rank 1 is a row for the loop, paid by the tables of costs
+theorem bli_objectLifts (J Vf A B C O S Ls Ad Nb Ku Kp Kq Zs Dp Ev Eh Lo Cn Fi E X Is Y Ts Yn P L R Bs: class) (b: set) {q p: set}
+  (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hE: $ xSet E $) (hX: $ xSet X $) (hDp: $ blr_pushesLow A Dp $)
+  (hFi: $ xSet Fi $) (hYn: $ xSet Yn $) (hTs: $ xSet Ts $) (hCn: $ xSet Cn $):
+  $ (bli_objectsReady A B C O S Nb Ev Eh Lo Bs /\ bli_cheap Ku Kp Kq) /\ pr (pr Y (pr (blt_with Fi E X) Is)) (pr Yn Ts) e. blr_objectPairs Bs ->
+    E. q E. p bli_lifts J Vf A B C O S Ls Ad Nb Ku (blt_entering Kp Kq Fi E) Zs Dp (blr_sized Ev A Cn) Eh Lo
+      (bld_costs bld_octets) (bld_costs bld_changes) (bld_costs bld_opens) (bld_costs bcn_steps) Fi E X Is Y Ts Yn q p P L R b $;
+--| A row is an opening where it leaves the names of its pair, whatever is known in front of it
+theorem bli_openingFrom (J Vf A B C O S Ls Ad Nb Ku Kb Zs Dp Ev Eh Lo Co Cc Cb Ct Fi E X Is Y Ts Yn Kc Pc P L R: class) (b: set) {y: set} (hYn: $ xSet Yn $):
+  $ A. y ((bli_heads Fi -> y = Y) -> bli_lifts J Vf A B C O S Ls Ad Nb Ku Kb Zs Dp Ev Eh Lo Co Cc Cb Ct Fi E X Is y Ts Yn Kc Pc P L R b) ->
+    bli_opening J Vf A B C O S Ls Ad Nb Ku Kb Zs Dp Ev Eh Lo Co Cc Cb Ct Fi E X Is Y Ts Yn Kc Pc P L R b $;
+--| So is each pair whose item opens a body
+theorem bli_objectOpens (J Vf A B C O S Ls Ad Nb Ku Kp Kq Zs Dp Ev Eh Lo Cn Fi E X Is Y Ts Yn P L R Bs: class) (b: set) {q p: set}
+  (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hE: $ xSet E $) (hX: $ xSet X $) (hDp: $ blr_pushesLow A Dp $)
+  (hFi: $ xSet Fi $) (hYn: $ xSet Yn $) (hTs: $ xSet Ts $) (hCn: $ xSet Cn $):
+  $ ((bli_objectsReady A B C O S Nb Ev Eh Lo Bs /\ bli_cheap Ku Kp Kq) /\ (blr_fitting Cn Y /\ blt_opens (blt_with Fi E X))) /\
+      pr (pr Y (pr (blt_with Fi E X) Is)) (pr Yn Ts) e. blr_objectPairs Bs ->
+    E. q E. p bli_opening J Vf A B C O S Ls Ad Nb Ku (blt_entering Kp Kq Fi E) Zs Dp (blr_sized Ev A Cn) Eh Lo
+      (bld_costs bld_octets) (bld_costs bld_changes) (bld_costs bld_opens) (bld_costs bcn_steps) Fi E X Is Y Ts Yn q p P L R b $;

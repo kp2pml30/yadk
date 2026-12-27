@@ -1,0 +1,3 @@
+import "fairobjects.mm0";
+import "lisppairs.mm0";
+theorem blr_lispPairsFair (Es K: class): $ blp_fairs (blr_lispPairs Es K) $;

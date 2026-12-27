@@ -1,0 +1,11 @@
+import "arming.mm0";
+import "armnames.mm0";
+import "stilllo.mm0";
+import "lasting.mm0";
+import "passages.mm0";
+--| The lists at the start of both arms of a branch, each with the blocks that were read
+def blp_arms (.x .y .u .r .v .s: set): class = $ relationClass x y (E. u E. r E. v E. s ((x = pr u r /\ y = pr v s) /\ blp_passed r s)) $;
+theorem blp_armsPair (U R V S: class) (hU: $ xSet U $) (hR: $ xSet R $) (hV: $ xSet V $) (hS: $ xSet S $): $ blp_passed R S -> pr (pr U R) (pr V S) e. blp_arms $;
+--| At the start of a 2nd arm `Lo` goes on with the names of the branch, or with none
+theorem blp_loArms (A B C O S J K E G Z W: class) (hK: $ xSet K $):
+  $ ((bls_order A B C O S /\ (pNat W /\ ~ paLT W S)) /\ blp_entries E K) -> blr_loArms A B C S K (blp_lo A J K E G Z W) blp_arms $;

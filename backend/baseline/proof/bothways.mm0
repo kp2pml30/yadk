@@ -1,0 +1,8 @@
+import "fairrows.mm0";
+import "passed.mm0";
+--| Lists with the start of a body only at their end keep that under such pairs
+theorem blp_fairsKeep (Rr: class): $ blp_fairs Rr -> blt_kept Rr (blp_tops blt_weights) $;
+--| And a way of the loop to an item `G` that opens none, where `N` bodies are to end, is one over the items alone
+theorem blp_fairsPassed (Rr G T N R: class) (hG: $ xSet G $) (hT: $ xSet T $) (hN: $ xSet N $) (hR: $ xSet R $):
+  $ (blp_fairs Rr /\ ((pNat N /\ blt_awaits blt_weights (pr G T) N) /\ (~ N = mz /\ ~ blt_opens G))) /\
+    blt_passed Rr blt_weights (blp_tops blt_weights) N R (pr G T) -> blp_passed R (pr G T) $;

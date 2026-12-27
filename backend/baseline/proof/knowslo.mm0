@@ -1,0 +1,7 @@
+import "../../../logic/nat/peano/ops/addend.mm0";
+import "stilllo.mm0";
+import "listsets.mm0";
+import "opened.mm0";
+import "numbering.mm0";
+--| By `Lo` of rank 2 all is known at the start of a block of the text that its entry in the books `E` says
+theorem blp_loKnowsOn (A V K E G Q W N: class): $ blp_entries E N -> blr_knowsOn A E (blr_lispRanked A) (blp_lo A V K E G Q W) $;

@@ -1,0 +1,20 @@
+import "fixed.mm0";
+import "forks.mm0";
+import "rowchains.mm0";
+import "liftlonely.mm0";
+--| Each op with a row is below the number of the ops
+theorem blr_rowBelow (K B: class): $ blb_row K B -> pNat K /\ paLT K (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))))) $;
+--| A lift from the block of the row is one from `go`, which finds that block in the table of the rows
+theorem blr_liftGo (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Rn Kt Kc P L R N Ko Qo Bl: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hKo: $ xSet Ko $) (hQo: $ xSet Qo $) (hBl: $ xSet Bl $):
+  $ ((blr_rowed J A L /\ (Fi = pr Ko Qo /\ blb_row Ko Bl)) /\ pNat Kt) /\
+      blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Rn Kt Kc Bl P L R N b ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Rn (pAdd (Tb1 (Tb1 u2)) Kt) Kc bln_go P L R N b $;
+--| Room for more changes is room for fewer
+theorem blr_allFewer (J V Vf M A B C O S G I Q H Sr D W Z F Rg Rn T Hw Ls Ad Nb K: class):
+  $ (pNat T /\ pNat Rn) /\ (Rg = pAdd T Rn /\ blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K) -> blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K $;
+--| So a row that makes `Ko` changes has a lift with any number from there on
+theorem blr_liftFewer (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Rn Kt Kc Ko T Bl P L R N: class) (b: set):
+  $ ((pNat Ko /\ pNat T) /\ Kc = pAdd Ko T) /\
+      blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn (pAdd T Rn) Kt Ko Bl P L R N b ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Rn Kt Kc Bl P L R N b $;

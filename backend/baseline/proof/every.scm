@@ -48,13 +48,13 @@
 		(theorem F bpr_blockMost ((E class)) (str "pNat E -> ~ paLT (pAdd (pMul u80 E) u400) " steps) (proof (by lia :cert ((0 1)))))
 		(define block-sets `(hM hA hB hC hO hG hZ hY hUn hE hX hIs ,@fields-sets hDp))
 		(define more-sets '((hHk "xSet Hk") (hYn "xSet Yn")))
-		(define block-premise (str "(" fits #" /\ " (paid (item-of any) block-made) #") /\ (" block-cond #" /\ (" known #" /\ (" (told "Hk") #" /\ blp_knows Bs Hk E X Bx Yn)))"))
+		(define block-premise (str "(" fits #" /\ " (paid (item-of any) block-made) #") /\ (" block-cond #" /\ (" known #" /\ (" (told "Hk") #" /\ (pNat Bx /\ blp_knows Bs Hk E X Bx Yn))))"))
 		(define F (add-theorem F 'bpr_liftsBlock `((,@base-classes ,@fields Hk Yn Bs class) (b set) (bound k r o q g h c g1 j set) ,@item-hyps ,@(sets-for fields) ,@more-sets)
 			(str block-premise " -> " (lifted (item-of any) block-made "Yn"))
 			(let ((block-set `(xSetN ,(bkM-nat (cadr (assoc "row-block" baseline-code))))))
-				`(Lmpd (Lsyl (!! blr_liftBlock k r ,@block-sets) (iand ,(on 'anl 'anl) (iand (iand (Lmpd (La1i (ax_mp tru (!! bpr_isAny q ,rest-set))) ,(on 'anl 'anr 'anl)) ,(on 'anr 'anl 'anl)) ,(on 'anr 'anl 'anr))))
+				`(Lmpd (Lsyl (!! blr_liftBlock k r ,@block-sets) (iand ,(on 'anl 'anl 'anl) (iand (iand (Lmpd (La1i (ax_mp tru (!! bpr_isAny q ,rest-set))) ,(on 'anl 'anr 'anl)) ,(on 'anr 'anl 'anl)) ,(on 'anr 'anl 'anr))))
 					(!! opsElim k (exp (Lsyl (!! bpr_made r o q g h c g1 j hM ,(num any-block) ,rest-set ,block-set ,V hE)
-						(iand (iand (iand (La1i ,(row-is any-block)) (orld (iand ,same ,same))) (iand ,(on 'anr 'anl) (exp (Lsyl (iand bpr_blockSteps bpr_blockMost) anr))))
+						(iand (iand (iand ,(row-is any-block) (orld (iand ,same ,same))) (iand ,(on 'anr 'anl) (exp (Lsyl (iand bpr_blockSteps bpr_blockMost) anr))))
 							(!! iald r (Lsyl (blr_openKnown hM hHk hY hUn hIs hBx hE hX hYn) (iand (Lsyl (!! eal r) ,(on 'anr 'anr)) ,(on 'anl 'anr 'anr))))))))))))
 
 		# --What a pair is
@@ -75,18 +75,18 @@
 			`(mpbird (Lsyl bpr_liftC (iand (Lsyl bpr_itemC ,(on 'anr 'anl)) (iand ,(on 'anr 'anr 'anr 'anr) ,same)))
 				(Lsyl (!! bpr_liftsBlock k r o1 q g h c1 g1 j ,@sevens-hyps hHk hYn)
 					(iand (iand ,(on 'anl 'anl 'anl 'anl) (mpbid (Lsyl bpr_paidC (iand (Lsyl bpr_itemC ,(on 'anr 'anl)) ,(on 'anr 'anr 'anr 'anr))) ,(on 'anl 'anl 'anl 'anr)))
-						(iand ,(on 'anr 'anr 'anl) (iand ,(on 'anl 'anl 'anr) (iand ,(on 'anl 'anr) ,(on 'anr 'anr 'anr 'anl)))))))))
+						(iand ,(on 'anr 'anr 'anl) (iand ,(on 'anl 'anl 'anr) (iand ,(on 'anl 'anr) (iand ,(on 'anr 'anr 'anl 'anr 'anl 'anl) ,(on 'anr 'anr 'anr 'anl))))))))))
 		(define (paid-as fi= p) `(iand ,(fst p) (mpbid (Lsyl bpr_paidC (iand ,fi= ,same)) ,(snd p))))
 		(define pair-binders `((,@base-classes Fi Js Yn Bs class) (b set) (bound ,@outer s1 l1 x1 y1 set) ,@item-hyps (hYn "xSet Yn")))
 		(define start-names `(t i n a b0 c d v ,@(filter (λ (x) (not (eq? x 't1))) free)))
 		(define F (add-theorem F 'bpr_liftsFor pair-binders (str all-needed #" /\ blr_pairFor " pair-args " -> " (lifted "Fi" "Js" "Yn"))
-			(let* ((need (λ (k) (in k 'anl))) (told-own `(exp (Lsyl (!! bpr_ownKnown s1 l1 x1 y1 hM hY) (iand ,(pth (need 4) 'anl 'anl 'anr 'anl 'anl) anr)))))
+			(let* ((need (λ (k) (in k 'anl))) (told-own `(exp (Lsyl (!! bpr_ownKnown s1 l1 x1 y1 hM hY) (iand ,(pth (need 3) 'anl 'anl 'anl 'anr 'anl 'anl) anr)))))
 				`(Lmpd (Lsyl (!! bpr_forAll t i n a b0 c d v) anr) (eord
 					(exp (Lsyl (!! bpr_liftsStart ,@start-names ,@(names item-hyps)) (iand ,(pth (need 1) 'anl) anr)))
-					(exp (Lmpd anr ,(elim-seven `(exp (mpbird (Lsyl bpr_liftC (iand anrl (iand ,same ,same))) (Lmpd (Lsyl (!! bpr_atAll o t z p v s) anrr) (eord
+					,(elim-seven `(exp (mpbird (Lsyl bpr_liftC (iand anrl (iand ,same ,same))) (Lmpd (Lsyl (!! bpr_atAll o t z p v s) anrr) (eord
 						(exp (Lsyl (!! bpr_blockAt ,@outer ,@(names item-hyps) ,@seven-sets hY hYn)
-							(iand (iand (iand ,(paid-as (in 1 'anr 'anl) (pth (need 3) 'anl)) ,(pth (need 3) 'anr)) ,told-own) anr)))
-						(exp (Lsyl (!! bpr_liftsRest o s t z p v ,@free ,@(names item-hyps) ,@seven-sets) (iand ,(paid-as (in 1 'anr 'anl) (pth (need 3) 'anl)) anr)))))))))))))))
+							(iand (iand (iand ,(paid-as (in 1 'anr 'anl) (pth (need 2) 'anl)) ,(pth (need 2) 'anr)) ,told-own) anr)))
+						(exp (Lsyl (!! bpr_liftsRest o s t z p v ,@free ,@(names item-hyps) ,@seven-sets) (iand ,(paid-as (in 1 'anr 'anl) (pth (need 2) 'anl)) anr)))))))))))))
 
 		(theorem F bpr_withC ((Fi Fj E X class)) "Fi = Fj -> (blt_opens (blt_with Fi E X) <-> blt_opens (blt_with Fj E X))" (proof (by congr)))
 
@@ -98,12 +98,12 @@
 			(let ((need (λ (k) (in k 'anl))))
 				`(Lmpd (Lsyl (!! bpr_forAll t i n a b0 c d v) ,(on 'anr 'anl)) (eord
 					(exp (sylc absurd ,(in 1 'anr 'anr 'anr) anrl))
-					(exp (Lmpd anr ,(elim-seven `(exp (Lmpd (Lsyl (!! bpr_atAll o t z p v s) anrr) (eord
+					,(elim-seven `(exp (Lmpd (Lsyl (!! bpr_atAll o t z p v s) anrr) (eord
 						(exp (mpbird (Lsyl bpr_liftC (iand ,(in 1 'anr 'anl) (iand ,same ,same)))
 							(Lsyl (!! bpr_blockAt ,@outer ,@(names item-hyps) ,@seven-sets hHk hYn)
-								(iand (iand (iand ,(paid-as (in 1 'anr 'anl) (pth (need 3) 'anl 'anl)) ,(pth (need 3) 'anl 'anr)) ,(pth (need 3) 'anr)) anr))))
+								(iand (iand (iand ,(paid-as (in 1 'anr 'anl) (pth (need 2) 'anl 'anl)) ,(pth (need 2) 'anl 'anr)) ,(pth (need 2) 'anr)) anr))))
 						(exp (sylc absurd (Lsyl (!! bpr_restsShut o t z p v s) anr) (Lsyl (!! bpr_opensItem i1 r1 x1 ,@seven-sets ,V hE hX)
-							(mpbid (Lsyl bpr_withC ,(in 1 'anr 'anl)) ,(in 3 'anr 'anr 'anl))))))))))))))))
+							(mpbid (Lsyl bpr_withC ,(in 1 'anr 'anl)) ,(in 2 'anr 'anr 'anl))))))))))))))
 
 		# --The same of the set. Each of its pairs has the blocks that `Lo` counts for the item, whatever is read already
 		(define tally-names (cons 'u pair-names))

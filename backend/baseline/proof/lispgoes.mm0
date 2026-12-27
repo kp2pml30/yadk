@@ -1,0 +1,21 @@
+import "everylisp.mm0";
+import "pairgoes.mm0";
+import "lispfits.mm0";
+theorem bli_lispGoes (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Ts Yn P L R N Rn: class) (b: set) (hM: $ xSet M $) (hA: $ xSet A $):
+  $ (blr_rowed J A L /\ pNat E) /\ blr_lispLift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Ts Yn P L R N b ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Ts Yn Rn (pAdd (Tb1 (Tb1 u2)) (pAdd (pMul u80 (blt_drawn Fi E)) u400)) mz bln_go P L R N b $;
+--| Each pair of rank 2 goes from any state, where all that is known has the number `Cn` of names
+theorem bli_lispAnylift (J Vf A B C O S Ls Ad Zs E X Is Y Ts Yn P L R K Vl Es Go Qo Wo Cn Fi: class) (b: set)
+  (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hE: $ xSet E $) (hX: $ xSet X $)
+  (hFi: $ xSet Fi $) (hYn: $ xSet Yn $) (hTs: $ xSet Ts $) (hCn: $ xSet Cn $):
+  $ ((blp_room A B C O S (pAdd u1 K) Wo /\ (pNat K /\ blp_entries Es K)) /\ pr (pr Y (pr (blt_with Fi E X) Is)) (pr Yn Ts) e. blr_lispPairs Es K) /\ (pNat E /\ blr_rowed J A L) ->
+    bli_anylift J Vf A B C O S Ls Ad (pAdd u1 K) Zs (blr_lispPlaces A) (blr_sized (blr_lispRanked A) A Cn) (blr_later A) (blp_lo A Vl (pAdd u1 K) Es Go Qo Wo)
+      Fi E X Is Y Ts Yn mz (pAdd (Tb1 (Tb1 u2)) (pAdd (pMul u80 (blt_drawn Fi E)) u400)) P L R b $;
+--| Where the item opens no body it keeps what an arm of a branch knows
+theorem bli_lispAnyliftGrows (J Vf A B C O S Ls Ad Zs E X Is Y Ts Yn P L R K Vl Es Go Qo Wo Cn Fi: class) (b: set)
+  (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hE: $ xSet E $) (hX: $ xSet X $)
+  (hFi: $ xSet Fi $) (hYn: $ xSet Yn $) (hTs: $ xSet Ts $) (hCn: $ xSet Cn $):
+  $ (((blp_room A B C O S (pAdd u1 K) Wo /\ (pNat K /\ blp_entries Es K)) /\ pr (pr Y (pr (blt_with Fi E X) Is)) (pr Yn Ts) e. blr_lispPairs Es K) /\ ~ blt_opens (blt_with Fi E X)) /\
+      (pNat E /\ blr_rowed J A L) ->
+    bli_anylift J Vf A B C O S Ls Ad (pAdd u1 K) Zs (blr_lispPlaces A) (blr_sized (blr_lispRanked A) A Cn) (blr_lispGrows A) (blp_lo A Vl (pAdd u1 K) Es Go Qo Wo)
+      Fi E X Is Y Ts Yn mz (pAdd (Tb1 (Tb1 u2)) (pAdd (pMul u80 (blt_drawn Fi E)) u400)) P L R b $;

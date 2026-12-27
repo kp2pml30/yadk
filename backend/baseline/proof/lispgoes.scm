@@ -1,0 +1,61 @@
+# The row of a pair of rank 2 from `go` on and from any state, with the number of names that all known in the memory has. It makes no changes
+(define-library (backend baseline proof lispgoes)
+	(import (owl toplevel)
+		(core file)
+		(only (model amd64 mem sem) bkM-nat)
+		(only (frontend sx text terms) open)
+		(backend object proof tac)
+		(only (backend baseline proof walk) add-theorem)
+		(only (backend baseline proof objects) add-public)
+		(prefix (only (backend baseline proof everylisp) F) backend/baseline/proof/everylisp:)
+		(prefix (only (backend baseline proof pairgoes) F) backend/baseline/proof/pairgoes:)
+		(prefix (only (backend baseline proof lispfits) F) backend/baseline/proof/lispfits:)
+		(prefix (only (backend baseline proof pairpays) row-steps) backend/baseline/proof/pairpays:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/lispgoes"))
+		(import-unit F backend/baseline/proof/everylisp:F)
+		(import-unit F backend/baseline/proof/pairgoes:F)
+		(import-unit F backend/baseline/proof/lispfits:F)
+		(define (str . parts) (foldr string-append "" parts))
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define S 'xSetS)
+		(define zero `(La1i ,(bkM-nat 0)))
+		(define not-less `(La1i (ordIrrefl ,(bkM-nat 0))))
+
+		# --1 state
+		(define any-classes '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Ts Yn P L R N))
+		(define state "J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Ts Yn")
+		(define word-steps "(pAdd (pMul u80 (blt_drawn Fi E)) u400)")
+		(define F (add-theorem F 'bli_lispSome `((,@any-classes class) (b set) (bound o q g set))
+			(str "blr_lispLift " state #" P L R N b -> E. o E. q E. g ((Fi = pr o q /\ blb_row o g) /\ bli_rowAny " state " P L R N " word-steps " mz g b)") (named 'Lid)))
+		(define F (add-public F 'bli_lispGoes `((,@any-classes Rn class) (b set) (hM "xSet M") (hA "xSet A"))
+			(str #"(blr_rowed J A L /\ pNat E) /\ blr_lispLift " state " P L R N b -> blr_lift " state " Rn " backend/baseline/proof/pairpays:row-steps " mz bln_go P L R N b")
+			(named (open '(Lsyl (!! bli_lispSome o q g) anr) (list '(o q g)
+				`(Lsyl (bli_rowGoes hM hA ,S ,S ,S) (iand (iand (iand
+					(iand ,(on 'anl 'anl 'anl) (Lsyl bpl_mostNat (Lsyl anl (Lsyl (!! bcn_drawnFew i r j w) ,(on 'anl 'anl 'anr))))) ,(on 'anr 'anl))
+					(iand (iand ,zero ,zero) ,not-less)) ,(on 'anr 'anr))))))))
+
+		# --Any state
+		(define anylift-args '(J Vf A B C O S Ls Ad Zs E X Is Y Ts Yn P L R K Vl Es Go Qo Wo Cn Fi))
+		(define blocks "(pAdd u1 K)")
+		(define (anylift eh)
+			(str "bli_anylift J Vf A B C O S Ls Ad " blocks " Zs (blr_lispPlaces A) (blr_sized (blr_lispRanked A) A Cn) " eh " (blp_lo A Vl " blocks " Es Go Qo Wo) Fi E X Is Y Ts Yn mz "
+				backend/baseline/proof/pairpays:row-steps " P L R b"))
+		(define given #"((blp_room A B C O S (pAdd u1 K) Wo /\ (pNat K /\ blp_entries Es K)) /\ pr (pr Y (pr (blt_with Fi E X) Is)) (pr Yn Ts) e. blr_lispPairs Es K)")
+		(define rowed #"(pNat E /\ blr_rowed J A L)")
+		(define set-hyps '((hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hIs "xSet Is") (hY "xSet Y") (hE "xSet E") (hX "xSet X") (hFi "xSet Fi") (hYn "xSet Yn") (hTs "xSet Ts") (hCn "xSet Cn")))
+		(define own-state '(m1 v1 k1 g1 h1 w1 z1 f1 p1 s1 d1 i1 q1x r1 u1x n1))
+		(define (all-in names p) (foldr (λ (x p) `(!! iald ,x ,p)) p names))
+		# by LIFT of everylisp.scm, from GIVEN with the path PAIR to its pair; ATLEAST is what `EH` says of the numbers. 1 is what is given, 2 that the branches fit it, 3 what the memory knows
+		(define (add-any F name eh more lift pair atleast)
+			(add-public F name `((,@anylift-args class) (b set) ,@set-hyps) (str "(" (if more (str "(" given #" /\ " more ")") given) #" /\ " rowed ") -> " (anylift eh))
+				(let* ((known-now `(Lsyl (bli_sizedFits ,S hY) (iand (La1i (ax_mp tru blr_lispAbove)) anr))) (first (λ way (apply on (append '(anl anl) way)))) (member (apply first pair)))
+					(named `(Lsyl (!! bli_anyliftSet ,@own-state) ,(all-in own-state `(exp (Lsyl blr_liftEver (exp
+						(Lsyl (blr_sizedLift ,S hY hYn) (iand
+							(iand (exp (Lsyl ,(snd `(Lsyl bli_fittingIs (Lsyl (blr_lispPairsFit hCn hY hFi hE hX hIs hYn hTs) (iand ,member ,(snd known-now))))) anl)) (La1i (ax_mp tru ,atleast)))
+							(Lsyl (bli_lispGoes ,S hA) (iand (iand ,(first 'anr 'anr) ,(first 'anr 'anl))
+								(Lsyl (,lift ,S hA hB hC hO ,S ,S hIs hY ,S hE hX hFi hYn hTs) ,(first 'anl)))))))))))))))
+		(define F (add-any F 'bli_lispAnylift "(blr_later A)" #false 'blr_lispPairsLift '(anl anr) 'blr_laterAtLeast))
+		(define F (add-any F 'bli_lispAnyliftGrows "(blr_lispGrows A)" "~ blt_opens (blt_with Fi E X)" 'blr_lispPairsGrow '(anl anl anr) 'blr_growsAtLeast))
+	))

@@ -1,0 +1,4 @@
+import "given.mm0";
+import "fairways.mm0";
+--| What the loop asks of its ways through a body holds for all pairs that are fair
+theorem bli_waysFair (Rr: class): $ blp_fairs Rr -> bli_ways Rr blt_weights (blp_tops blt_weights) blp_arms $;

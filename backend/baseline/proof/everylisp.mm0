@@ -1,0 +1,19 @@
+import "lispmoves.mm0";
+import "liftnames.mm0";
+import "liftslots.mm0";
+import "liftcuts.mm0";
+import "liftrounds.mm0";
+--| Each pair of rank 2 has its lift by `blp_lo`, where the numbers of the blocks are kept
+theorem blr_lispPairsLift (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Zs E X Is Y Un Js Yn P L R N Kl K Vl Es Go Qo Wo Fi: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hE: $ xSet E $) (hX: $ xSet X $) (hFi: $ xSet Fi $) (hYn: $ xSet Yn $) (hJs: $ xSet Js $):
+  $ (blp_room A B C O S (pAdd u1 K) Wo /\ (pNat K /\ blp_entries Es K)) /\ pr (pr Y (pr (blt_with Fi E X) Is)) (pr Yn Js) e. blr_lispPairs Es K ->
+    blr_lispLift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad (pAdd u1 K) Kl Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_later A) (blp_lo A Vl (pAdd u1 K) Es Go Qo Wo)
+      Fi E X Is Y Un Js Yn P L R N b $;
+--| Where the item opens no body, all is kept that an arm of a branch knows
+theorem blr_lispPairsGrow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Zs E X Is Y Un Js Yn P L R N Kl K Vl Es Go Qo Wo Fi: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hUn: $ xSet Un $)
+  (hE: $ xSet E $) (hX: $ xSet X $) (hFi: $ xSet Fi $) (hYn: $ xSet Yn $) (hJs: $ xSet Js $):
+  $ ((blp_room A B C O S (pAdd u1 K) Wo /\ (pNat K /\ blp_entries Es K)) /\ pr (pr Y (pr (blt_with Fi E X) Is)) (pr Yn Js) e. blr_lispPairs Es K) /\ ~ blt_opens (blt_with Fi E X) ->
+    blr_lispLift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad (pAdd u1 K) Kl Zs (blr_lispPlaces A) (blr_lispRanked A) (blr_lispGrows A) (blp_lo A Vl (pAdd u1 K) Es Go Qo Wo)
+      Fi E X Is Y Un Js Yn P L R N b $;

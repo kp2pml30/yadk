@@ -1,0 +1,31 @@
+import "objectruns.mm0";
+import "tolled-lisp-steps.mm0";
+import "lispgoes.mm0";
+import "topitems.mm0";
+--| Each pair of rank 2 is a row for the loop, paid by the tables of costs
+theorem bli_lispLifts (J Vf A B C O S Ls Ad Ku Kp Kq Zs Vl Es Go Qo Wo K Cn Fi E X Is Y Ts Yn P L R: class) (b: set) {q p: set}
+  (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hE: $ xSet E $) (hX: $ xSet X $)
+  (hFi: $ xSet Fi $) (hYn: $ xSet Yn $) (hTs: $ xSet Ts $) (hCn: $ xSet Cn $):
+  $ ((blp_room A B C O S (pAdd u1 K) Wo /\ (pNat K /\ blp_entries Es K)) /\ bli_cheap Ku Kp Kq) /\ pr (pr Y (pr (blt_with Fi E X) Is)) (pr Yn Ts) e. blr_lispPairs Es K ->
+    E. q E. p bli_lifts J Vf A B C O S Ls Ad (pAdd u1 K) Ku (blt_entering Kp Kq Fi E) Zs (blr_lispPlaces A) (blr_sized (blr_lispRanked A) A Cn) (blr_later A)
+      (blp_lo A Vl (pAdd u1 K) Es Go Qo Wo) (bld_costs bld_octets) (bld_costs bld_changes) (bld_costs bld_opens) (bld_costs bcn_steps) Fi E X Is Y Ts Yn q p P L R b $;
+--| Within an arm of a branch it is one where its item opens no body
+theorem bli_lispLiftsGrow (J Vf A B C O S Ls Ad Ku Kp Kq Zs Vl Es Go Qo Wo K Cn Fi E X Is Y Ts Yn P L R: class) (b: set) {q p: set}
+  (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hE: $ xSet E $) (hX: $ xSet X $)
+  (hFi: $ xSet Fi $) (hYn: $ xSet Yn $) (hTs: $ xSet Ts $) (hCn: $ xSet Cn $):
+  $ ((blp_room A B C O S (pAdd u1 K) Wo /\ (pNat K /\ blp_entries Es K)) /\ bli_cheap Ku Kp Kq) /\
+      (pr (pr Y (pr (blt_with Fi E X) Is)) (pr Yn Ts) e. blr_lispPairs Es K /\ ~ blt_opens (blt_with Fi E X)) ->
+    E. q E. p bli_lifts J Vf A B C O S Ls Ad (pAdd u1 K) Ku (blt_entering Kp Kq Fi E) Zs (blr_lispPlaces A) (blr_sized (blr_lispRanked A) A Cn) (blr_lispGrows A)
+      (blp_lo A Vl (pAdd u1 K) Es Go Qo Wo) (bld_costs bld_octets) (bld_costs bld_changes) (bld_costs bld_opens) (bld_costs bcn_steps) Fi E X Is Y Ts Yn q p P L R b $;
+--| An item of rank 2 that opens a body is one of the source, so none comes within an arm
+theorem bli_lispSource (Es K Y Fi E X Is Yn Ts: class)
+  (hY: $ xSet Y $) (hFi: $ xSet Fi $) (hE: $ xSet E $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hYn: $ xSet Yn $) (hTs: $ xSet Ts $):
+  $ pr (pr Y (pr (blt_with Fi E X) Is)) (pr Yn Ts) e. blr_lispPairs Es K /\ blt_opens (blt_with Fi E X) -> blp_isSource (blt_with Fi E X) $;
+--| One that opens a body goes from any names in front of it
+theorem bli_lispOpens (J Vf A B C O S Ls Ad Ku Kp Kq Zs Vl Es Go Qo Wo K Cn Fi E X Is Y Ts Yn P L R: class) (b: set) {q p: set}
+  (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hE: $ xSet E $) (hX: $ xSet X $)
+  (hFi: $ xSet Fi $) (hYn: $ xSet Yn $) (hTs: $ xSet Ts $) (hCn: $ xSet Cn $):
+  $ ((blp_room A B C O S (pAdd u1 K) Wo /\ (pNat K /\ blp_entries Es K)) /\ bli_cheap Ku Kp Kq) /\
+      (pr (pr Y (pr (blt_with Fi E X) Is)) (pr Yn Ts) e. blr_lispPairs Es K /\ blt_opens (blt_with Fi E X)) ->
+    E. q E. p bli_opening J Vf A B C O S Ls Ad (pAdd u1 K) Ku (blt_entering Kp Kq Fi E) Zs (blr_lispPlaces A) (blr_sized (blr_lispRanked A) A Cn) (blr_later A)
+      (blp_lo A Vl (pAdd u1 K) Es Go Qo Wo) (bld_costs bld_octets) (bld_costs bld_changes) (bld_costs bld_opens) (bld_costs bcn_steps) Fi E X Is Y Ts Yn q p P L R b $;

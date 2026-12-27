@@ -1,0 +1,6 @@
+import "sized.mm0";
+import "lifted.mm0";
+theorem blr_sizedRow (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn P L R N Sz: class) (b: set)
+  (hM: $ xSet M $) (hY: $ xSet Y $) (hYn: $ xSet Yn $):
+  $ ((pr blc_names Sz e. Y -> pr blc_names Sz e. Yn) /\ blr_atLeast Eh A) /\ bpr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn P L R N b ->
+    bpr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp (blr_sized Ev A Sz) Eh Lo Fi E X Is Y Un Js Yn P L R N b $;

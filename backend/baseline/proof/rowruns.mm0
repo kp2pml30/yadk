@@ -1,0 +1,30 @@
+import "lispruns.mm0";
+import "lowplaces.mm0";
+import "withins.mm0";
+import "given.mm0";
+--| All that the induction over the source asks of the pairs of both ranks, where the numbers of the blocks are kept, and where all is that an arm knows
+theorem bli_rowLifts (J Vf A B C O S Ls Ad Ku Kp Kq Zs Vl Es Go Qo Wo K Cn Rr P L R: class) (b: set)
+  (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hCn: $ xSet Cn $):
+  $ ((((blp_room A B C O S (pAdd u1 K) Wo /\ (pNat K /\ blp_entries Es K)) /\ bli_cheap Ku Kp Kq) /\
+      bli_objectsReady A B C O S (pAdd u1 K) (blr_lispRanked A) (blr_later A) (blp_lo A Vl (pAdd u1 K) Es Go Qo Wo) Es) /\ bli_within Rr Es K) ->
+    bli_allLifts J Vf A B C O S Ls Ad (pAdd u1 K) Ku Kp Kq Zs (blr_lispPlaces A) (blr_sized (blr_lispRanked A) A Cn) (blr_later A) (blp_lo A Vl (pAdd u1 K) Es Go Qo Wo)
+      (bld_costs bld_octets) (bld_costs bld_changes) (bld_costs bld_opens) (bld_costs bcn_steps) Rr P L R b $;
+theorem bli_rowLiftsGrow (J Vf A B C O S Ls Ad Ku Kp Kq Zs Vl Es Go Qo Wo K Cn Rr P L R: class) (b: set)
+  (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hCn: $ xSet Cn $):
+  $ ((((blp_room A B C O S (pAdd u1 K) Wo /\ (pNat K /\ blp_entries Es K)) /\ bli_cheap Ku Kp Kq) /\
+      bli_objectsReady A B C O S (pAdd u1 K) (blr_lispRanked A) (blr_lispGrows A) (blp_lo A Vl (pAdd u1 K) Es Go Qo Wo) Es) /\ bli_within Rr Es K) ->
+    bli_allLifts J Vf A B C O S Ls Ad (pAdd u1 K) Ku Kp Kq Zs (blr_lispPlaces A) (blr_sized (blr_lispRanked A) A Cn) (blr_lispGrows A) (blp_lo A Vl (pAdd u1 K) Es Go Qo Wo)
+      (bld_costs bld_octets) (bld_costs bld_changes) (bld_costs bld_opens) (bld_costs bcn_steps) Rr P L R b $;
+theorem bli_rowOpenings (J Vf A B C O S Ls Ad Ku Kp Kq Zs Vl Es Go Qo Wo K Cn Rr Tp Wt P L R N: class) (b: set)
+  (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hCn: $ xSet Cn $):
+  $ ((((blp_room A B C O S (pAdd u1 K) Wo /\ (pNat K /\ blp_entries Es K)) /\ bli_cheap Ku Kp Kq) /\
+      bli_objectsReady A B C O S (pAdd u1 K) (blr_lispRanked A) (blr_later A) (blp_lo A Vl (pAdd u1 K) Es Go Qo Wo) Es) /\ bli_within Rr Es K) ->
+    bli_allOpenings J Vf A B C O S Ls Ad (pAdd u1 K) Ku Kp Kq Zs (blr_lispPlaces A) (blr_sized (blr_lispRanked A) A Cn) (blr_later A) (blp_lo A Vl (pAdd u1 K) Es Go Qo Wo)
+      (bld_costs bld_octets) (bld_costs bld_changes) (bld_costs bld_opens) (bld_costs bcn_steps) Rr Tp Wt P L R N Cn b $;
+--| Within an arm no item of the source is at work, and of rank 2 only such an item opens a body
+theorem bli_rowOpeningsGrow (J Vf A B C O S Ls Ad Ku Kp Kq Zs Vl Es Go Qo Wo K Cn Rr Wt P L R N: class) (b: set)
+  (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hCn: $ xSet Cn $) (hN: $ xSet N $):
+  $ (((((blp_room A B C O S (pAdd u1 K) Wo /\ (pNat K /\ blp_entries Es K)) /\ bli_cheap Ku Kp Kq) /\
+      bli_objectsReady A B C O S (pAdd u1 K) (blr_lispRanked A) (blr_lispGrows A) (blp_lo A Vl (pAdd u1 K) Es Go Qo Wo) Es) /\ bli_within Rr Es K) /\ ~ N = mz) ->
+    bli_allOpenings J Vf A B C O S Ls Ad (pAdd u1 K) Ku Kp Kq Zs (blr_lispPlaces A) (blr_sized (blr_lispRanked A) A Cn) (blr_lispGrows A) (blp_lo A Vl (pAdd u1 K) Es Go Qo Wo)
+      (bld_costs bld_octets) (bld_costs bld_changes) (bld_costs bld_opens) (bld_costs bcn_steps) Rr (blp_tops Wt) Wt P L R N Cn b $;

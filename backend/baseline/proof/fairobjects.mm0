@@ -1,0 +1,3 @@
+import "fairrows.mm0";
+import "pairs.mm0";
+theorem blr_objectPairsFair (Bs: class): $ blp_fairs (blr_objectPairs Bs) $;

@@ -1,0 +1,20 @@
+import "splitlo.mm0";
+import "cutslots.mm0";
+import "slot-rows.mm0";
+import "byte-row.mm0";
+--| `Lo` gives to each row that fills a slot of `rt` what it wants: the slot `Cv` of its item is the next one of the `Sl`
+theorem blp_wordSlots (A B C O S M V K E G Q W Un Is Be Sl Fn An Bv Cv Dv Vv Ec Xw Lv: class) (hM: $ xSet M $) (hK: $ xSet K $) (hUn: $ xSet Un $) (hIs: $ xSet Is $)
+  (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hEc: $ xSet Ec $) (hXw: $ xSet Xw $) (hLv: $ xSet Lv $):
+  $ ((blp_room A B C O S K W /\ (pNat Lv /\ (mem_raw_loadRel M (pAdd A blf_block_count) u8 (pAdd u1 Lv) /\ mem_raw_loadRel M (pAdd A blf_blocks_end) u8 Be))) /\
+      mem_raw_loadRel M (pAdd A blf_slots) u8 Sl) /\ pr M (pr Un (pr (blt_with (blt_put blc_op_word Fn An Bv Cv Dv Vv) Ec Xw) Is)) e. blp_lo A V K E G Q W ->
+    blr_splitsSlot (blp_lo A V K E G Q W) M A Un (blr_wordItems Cv Vv Lv Is) (pAdd u1 Lv) u1 Be Lv Cv Sl $;
+theorem blp_twoSlots (A B C O S M V K E G Q W Un Is Be Sl Fn An Bv Cv Dv Vv Ec Xw Lv: class) (hM: $ xSet M $) (hK: $ xSet K $) (hUn: $ xSet Un $) (hIs: $ xSet Is $)
+  (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hEc: $ xSet Ec $) (hXw: $ xSet Xw $) (hLv: $ xSet Lv $):
+  $ ((blp_room A B C O S K W /\ (pNat Lv /\ (mem_raw_loadRel M (pAdd A blf_block_count) u8 (pAdd u1 Lv) /\ mem_raw_loadRel M (pAdd A blf_blocks_end) u8 Be))) /\
+      mem_raw_loadRel M (pAdd A blf_slots) u8 Sl) /\ pr M (pr Un (pr (blt_with (blt_put blc_op_two Fn An Bv Cv Dv Vv) Ec Xw) Is)) e. blp_lo A V K E G Q W ->
+    blr_splitsSlot (blp_lo A V K E G Q W) M A Un (blr_twoItems Bv Cv Dv Vv Lv Is) (pAdd u1 Lv) u1 Be Lv Cv Sl $;
+theorem blp_octetsSlots (A B C O S M V K E G Q W Un Is Be Sl Fn An Bv Cv Dv Vv Ec Xw Lv: class) (hM: $ xSet M $) (hK: $ xSet K $) (hUn: $ xSet Un $) (hIs: $ xSet Is $)
+  (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hEc: $ xSet Ec $) (hXw: $ xSet Xw $) (hLv: $ xSet Lv $):
+  $ ((blp_room A B C O S K W /\ (pNat Lv /\ (mem_raw_loadRel M (pAdd A blf_block_count) u8 (pAdd u1 Lv) /\ mem_raw_loadRel M (pAdd A blf_blocks_end) u8 Be))) /\
+      mem_raw_loadRel M (pAdd A blf_slots) u8 Sl) /\ pr M (pr Un (pr (blt_with (blt_put blc_op_octets Fn An Bv Cv Dv Vv) Ec Xw) Is)) e. blp_lo A V K E G Q W ->
+    blr_splitsSlot (blp_lo A V K E G Q W) M A Un (blr_octetsItems Cv Vv Lv Ec Xw Is) (pAdd u1 Lv) u1 Be Lv Cv Sl $;

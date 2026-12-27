@@ -1,0 +1,162 @@
+# The claim of `direct`: it is quiet, the right ELF ends it, and an input that doesn't begin with the runtime keeps it for ever
+(define-library (frontend lisp compiler top claim)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (model amd64 mem sem) bkM-nat)
+		(frontend sx baseline proof tac)
+		(only (backend object proof simtac) V)
+		(prefix (only (frontend lisp compiler top input) F) frontend/lisp/compiler/top/input:))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/compiler/top/claim"))
+		(import-unit F frontend/lisp/compiler/top/input:F)
+		(define str string-append)
+		(define (n k) `(La1i ,(bkM-nat k)))
+		(define (neg p) `(Lsyl inot (exp ,p)))
+		(define (flip p) `(opsSym ,p))
+
+		# --Octets in octets
+		(define within "(bytes_at A i b -> bytes_at U i b)")
+		(def F lct_in ((U A class) (dummy i b set)) wff (str "A. i A. b " within))
+		(theorem F lct_inIs ((U A class) (bound i b set)) (str "lct_in U A <-> A. i A. b " within) 'Lbiid)
+		(theorem F lct_inAt ((U A class) (bound i b set)) (str "lct_in U A -> " within) (all-of '(i b) 'Lid))
+		(theorem F lct_inC ((U W A B class)) #"U = W /\ A = B -> (lct_in U A <-> lct_in W B)" (proof (by congr)))
+		(define (each p) `(Lsyl (bi2i (!! lct_inIs i b)) (!! iald i (!! iald b (exp ,p)))))
+		(theorem F lct_inSelf ((U A class) (bound i b set)) "U = A -> lct_in U A" (each '(mpbird (Lsyl xEdgeC anl) anr)))
+		(theorem F lct_inFirst ((A B N class) (bound i b set)) "T. -> lct_in (bytes_cat A N B) A" (each '(Lsyl bytes_catL anr)))
+		(theorem F lct_inSome ((A B D class) (bound i b set)) #"lct_in A D -> lct_in (io_cat A B) D"
+			(each '(Lsyl bytes_catL (Lmpd anr (Lsyl (!! lct_inAt i b) anl)))))
+		(theorem F lct_inSlice ((U A S K class) (bound i b j set)) "lct_in U A -> lct_in (bytes_slice U S K) (bytes_slice A S K)"
+			(let ((at-a '(Lsyl (bi1i (!! bytes_sliceAt j)) anr)))
+				(each `(Lsyl (bi2i (!! bytes_sliceAt j)) (iand ,(fst at-a) (Lmpd ,(snd at-a)
+					(!! eximd j (exp (iand ,(fst 'anr) (Lmpd ,(snd 'anr) (Lsyl (!! lct_inAt j b) ,(fst (up 1)))))))))))))
+		(theorem F lct_inAll ((U A N class) (bound i b c set)) #"(bytes_seq A N /\ bytes_seq U N) /\ lct_in U A -> A = U"
+			`(Lmpd (!! iald i (!! iald b (ibid (Lsyl (!! lct_inAt i b) anr)
+					(exp ,(uses '(c) `(Lmpd ,(fst `(Lmpd anr (Lsyl (!! bytes_bound i b) ,(pth (up 1) 'anl 'anr)))) (Lsyl (!! bytes_total i c) ,(pth (up 1) 'anl 'anl)))
+						`(mpbird (Lsyl edgeR (Lmpd (Lmpd anr (Lsyl (!! lct_inAt i c) ,(snd (up 2)))) (Lmpd ,(at 2 1) (Lsyl (!! bytes_unique i b c) ,(pth (up 2) 'anl 'anr))))) anr))))))
+				(Lmpd ,(snd 'anl) (Lsyl (!! bytes_ext i b) ,(fst 'anl)))))
+		(theorem F lct_inShort ((U A N M class) (bound i b set)) #"(bytes_seq A N /\ bytes_seq U M) /\ lct_in U A -> ~ paLT M N"
+			(neg `(!! opsUseNat i (Lsyl bytes_nat ,(pth (up 1) 'anl 'anr))
+				,(uses '(b) `(Lmpd (iand ,(fst 'anr) (mpbird (Lsyl lct_lessC ,(snd 'anr)) ,(at 2 1))) (Lsyl (!! bytes_total i b) ,(pth (up 2) 'anl 'anl)))
+					`(sylc absurd (Lmpd ,(snd (at 3 2)) (Lsyl (!! bytes_seqEnd i b) ,(pth (up 3) 'anl 'anr))) (Lmpd anr (Lsyl (!! lct_inAt i b) ,(snd (up 3)))))))))
+		(theorem F lct_upTo ((N X class)) #"(pNat N /\ pNat X) /\ ~ paLT N X -> X = N \/ paLT X N" (proof (by lia :cert ((0 1)))))
+		(theorem F lct_sliceSeq ((A N S K class)) #"bytes_seq A N /\ ((pNat S /\ pNat K) /\ ~ paLT N (pAdd S K)) -> bytes_seq (bytes_slice A S K) K"
+			`(Lmpd (Lsyl lct_upTo (iand (iand (Lsyl bytes_nat anl) (sylc pAddNat ,(pth 'anr 'anl 'anl) ,(pth 'anr 'anl 'anr))) ,(snd 'anr)))
+				(Lmpd ,(pth 'anr 'anl 'anr) (Lmpd ,(pth 'anr 'anl 'anl) (Lsyl bytes_sliceSeq anl)))))
+		(theorem F lct_shorter ((N M X class)) #"((pNat N /\ pNat M) /\ pNat X) /\ (~ paLT M N /\ ~ paLT N X) -> ~ paLT M X" (proof (by lia :cert ((1 1) (0 1)))))
+		(theorem F lct_inPart ((U A N M S K class) (bound i b j c set))
+			#"((bytes_seq A N /\ bytes_seq U M) /\ lct_in U A) /\ ((pNat S /\ pNat K) /\ ~ paLT N (pAdd S K)) -> bytes_slice A S K = bytes_slice U S K"
+			`(Lsyl (!! lct_inAll i b c) (iand (iand (Lsyl lct_sliceSeq (iand ,(pth 'anl 'anl 'anl) anr))
+					(Lsyl lct_sliceSeq (iand ,(pth 'anl 'anl 'anr) (iand ,(fst 'anr) (Lsyl lct_shorter (iand (iand (iand (Lsyl bytes_nat ,(pth 'anl 'anl 'anl)) (Lsyl bytes_nat ,(pth 'anl 'anl 'anr)))
+						(sylc pAddNat ,(pth 'anr 'anl 'anl) ,(pth 'anr 'anl 'anr))) (iand (Lsyl (!! lct_inShort i b) anl) ,(snd 'anr))))))))
+				(Lsyl (!! lct_inSlice i b j) ,(snd 'anl)))))
+
+		# --What is read is the runtime and a text behind it, if it goes on to be that. T is the length in the head of F, R that in the head of A
+		(theorem F lct_seqLenC ((A N M class)) "N = M -> (bytes_seq A N <-> bytes_seq A M)" (proof (by congr)))
+		(theorem F lct_catsC ((A B D N M class)) #"A = B /\ N = M -> bytes_cat A N D = bytes_cat B M D" (proof (by congr)))
+		(define cut #"((bytes_seq F H /\ bytes_seq A N) /\ (bytes_seq I L /\ lct_in (io_cat F I) A))")
+		(theorem F lct_viewSeq ((A N class)) "bytes_seq A N -> bytes_seq A (x_len A)" '(mpbird (Lsyl lct_seqLenC x_seqLength) Lid))
+		(theorem F lct_wholeSeq ((F H I L class)) #"bytes_seq F H /\ bytes_seq I L -> bytes_seq (io_cat F I) (pAdd (x_len F) L)" '(sylc bytes_catSeq (Lsyl lct_viewSeq anl) anr))
+		(define whole `(Lsyl lct_wholeSeq (iand ,(pth 'anl 'anl 'anl) ,(pth 'anl 'anr 'anl))))
+		(theorem F lct_zeroUp ((H N Q class)) #"(pNat H /\ pNat Q) /\ pAdd H Q = N -> ~ paLT N (pAdd mz H)" (proof (by lia :cert ((0 1)))))
+		(theorem F lct_zeroSelf ((H class)) #"pNat H -> ~ paLT H (pAdd mz H)" (proof (by lia)))
+		(theorem F lct_cutHead ((F A H N I L Q class) (bound i b j c set)) (str cut #" /\ (pNat Q /\ pAdd H Q = N) -> bytes_slice A mz H = F")
+			(let* ((nat (λ (p) `(Lsyl bytes_nat ,p))) (f (pth 'anl 'anl 'anl)) (from (λ (a in up) `(Lsyl (!! lct_inPart i b j c) (iand (iand (iand ,a ,whole) ,in) (iand (iand (La1i pZeroNat) ,(nat f)) ,up))))))
+				`(mEqTrd ,(from (pth 'anl 'anl 'anr) (pth 'anl 'anr 'anr) `(Lsyl lct_zeroUp (iand (iand ,(nat f) ,(fst 'anr)) ,(snd 'anr))))
+					(mEqTrd (opsSym ,(from f '(Lsyl (!! lct_inFirst i b) (La1i tru)) `(Lsyl lct_zeroSelf ,(nat f)))) ,(snd `(Lsyl (!! sklWhole i b j c) ,f))))))
+		(theorem F lct_cutText ((F A H N I L Q class) (bound i b j c set)) (str cut #" /\ (pNat Q /\ pAdd H Q = N) -> bytes_seq (seq_drop A H) Q /\ A = io_cat F (seq_drop A H)")
+			(let ((given (λ (rule) `(Lmpd ,(snd 'anr) (Lmpd ,(fst 'anr) (Lmpd (Lsyl bytes_nat ,(pth 'anl 'anl 'anl)) (Lsyl ,rule (Lsyl (bi1i seq_bytes) ,(pth 'anl 'anl 'anr)))))))))
+				`(iand (Lsyl (bi2i seq_bytes) ,(given 'seq_dropSeq))
+					(mEqTrd (opsSym ,(given 'seq_takeDrop)) (Lsyl lct_catsC (iand (Lsyl (!! lct_cutHead i b j c) Lid) (opsSym (Lsyl x_seqLength ,(pth 'anl 'anl 'anl)))))))))
+		(define fourth "(pAdd mz (pMul u8 u4))")
+		(theorem F lct_fourth () (str fourth " = u20") (proof (by lia)))
+		(theorem F lct_fourthNat () (str "pNat " fourth) (proof (by lia)))
+		(theorem F lct_headLong ((R Q N class)) (str #"(pNat R /\ pNat Q) /\ pAdd (pAdd u40 R) Q = N -> ~ paLT N (pAdd " fourth " u8)") (proof (by lia :cert ((0 1)))))
+		(theorem F lct_headOnly ((T class)) (str "pNat T -> ~ paLT (pAdd u40 T) (pAdd " fourth " u8)") (proof (by lia)))
+		(theorem F lct_headSame ((F A T N I L Q R class) (bound i b j c set))
+			#"(((bytes_seq F (pAdd u40 T) /\ bytes_seq A N) /\ (bytes_seq I L /\ lct_in (io_cat F I) A)) /\ (blv_word F mz u4 T /\ blv_word A mz u4 R)) /\ (pNat Q /\ pAdd (pAdd u40 R) Q = N) -> T = R"
+			(let* ((given (λ path (apply pth (cons 'anl (cons 'anl path))))) (f (given 'anl 'anl)) (word (λ (side) (pth 'anl 'anr side))) (nat (λ (p) `(Lsyl (Lsyl anl obl_bitsWord) (Lsyl blm_loadBits ,p))))
+					(all `(Lsyl lct_wholeSeq (iand ,f ,(given 'anr 'anl))))
+					(from (λ (a in up) `(Lsyl (!! lct_inPart i b j c) (iand (iand (iand ,a ,all) ,in) (iand (iand (La1i lct_fourthNat) ,(n 8)) ,up))))))
+				`(Lmpd ,(word 'anr) (Lsyl abp_mvLdU (Lmpd ,(word 'anl) (Lsyl ble_loadSame
+					(mEqTrd ,(from f '(Lsyl (!! lct_inFirst i b) (La1i tru)) `(Lsyl lct_headOnly ,(nat (word 'anl))))
+						(opsSym ,(from (given 'anl 'anr) (given 'anr 'anr) `(Lsyl lct_headLong (iand (iand ,(nat (word 'anr)) ,(fst 'anr)) ,(snd 'anr))))))))))))
+		# the word of the head in the memory
+		(theorem F lct_placeC ((M I X Y K class)) "X = Y -> bytes_slice M (pAdd I X) K = bytes_slice M (pAdd I Y) K" (proof (by congr)))
+		(theorem F lct_sliceC ((A B S K class)) "A = B -> bytes_slice A S K = bytes_slice B S K" (proof (by congr)))
+		(theorem F lct_headRead ((M I B A R class)) (str #"skm_buf M I B A /\ (mem_raw_loadRel M (pAdd I u20) u8 R /\ ~ paLT (x_len A) (pAdd " fourth " u8)) -> blv_word A mz u4 R")
+			(let ((slice `(mEqTrd (Lsyl lct_sliceC (opsSym ,(pth 'anl 'anr 'anr))) (mEqTrd (Lsyl obl_sliceSlice (iand (iand (iand ,(pth 'anl 'anl 'anl 'anl) (La1i lct_fourthNat)) (iand ,(n 8) (Lsyl bytes_nat ,(pth 'anl 'anl 'anr 'anl)))) ,(snd 'anr)))
+						(Lsyl lct_placeC (La1i lct_fourth))))))
+				`(Lmpd ,(fst 'anr) (Lsyl ble_loadSame (opsSym ,slice)))))
+
+		# --The logs only grow
+		(define grown-is #"v = pr t h /\ io_log W h z -> lct_in z A")
+		(def F local lct_grown ((W A class) (dummy v t h z set)) class (str "{v | A. t A. h A. z (" grown-is ")}"))
+		(theorem F lct_grownIs ((W A class) (v set) (bound t h z set)) (str "v ec. lct_grown W A <-> A. t A. h A. z (" grown-is ")")
+			'(!! mBeta g1 @ !! aleqd t @ !! aleqd h @ !! aleqd z @ imeq1d @ aneq1d @ Lsyl Teqeq1 (bi2i mSetEq)))
+		(theorem F lct_grownAt ((W A class) (v set) (bound t h z set)) (str "v ec. lct_grown W A -> " grown-is) (all-of '(t h z) '(bi1i (!! lct_grownIs t h z))))
+		(define (inj e) `(xInjD ,V ,V ,V ,V ,e))
+		(define (to-grown p) `(Lsyl (bi2i (!! lct_grownIs t h z)) (!! iald t (!! iald h (!! iald z (exp ,p))))))
+		(theorem F lct_grownHere ((W A class) (s b x a set) (bound t h z set)) #"(a = A /\ io_log W b a) /\ x = pr s b -> x ec. lct_grown W A"
+			(named (to-grown `(Lsyl (!! lct_inSelf i b1) (mEqTrd (sylc io_logOne (mpbird (Lsyl ioLogH ,(snd (inj (tr2 (snd (up 1)) (fst 'anr))))) ,(snd 'anr)) ,(pth (up 1) 'anl 'anr)) ,(pth (up 1) 'anl 'anl))))))
+		(define before #"(v ec. lct_grown W A /\ v = pr s g)")
+		(theorem F lct_grownSame ((W A class) (v d set) (bound s g z set)) (str "(" before #" /\ d = g) /\ io_log W d z -> lct_in z A")
+			`(Lmpd (iand ,(pth 'anl 'anl 'anr) (mpbid (Lsyl ioLogH ,(snd 'anl)) anr)) (Lsyl (!! lct_grownAt s g z) ,(pth 'anl 'anl 'anl))))
+		(theorem F lct_grownMore ((W A class) (v e d set) (bound s g z a i b1 set)) (str "(" before #" /\ d = pr e g) /\ io_log W d z -> lct_in z A")
+			(uses '(a) `(Lsyl (!! ioLogConsE a) (iand anr ,(snd 'anl)))
+				`(mpbird (Lsyl lct_inC (iand ,(snd 'anr) ,same)) (Lsyl (!! lct_inSome i b1) (Lmpd (iand ,(pth (up 1) 'anl 'anl 'anr) ,(fst 'anr)) (Lsyl (!! lct_grownAt s g a) ,(pth (up 1) 'anl 'anl 'anl)))))))
+		(theorem F lct_stepHist ((P Q wff) (e g d s u set)) #"P /\ (e = mz /\ d = g \/ ~ e = mz /\ d = pr e g) \/ Q /\ (u = s /\ d = pr e g) -> d = g \/ d = pr e g"
+			`(eor ,(split 'anr '(orld (Lsyl anr anr)) '(orrd (Lsyl anr anr))) (orrd (Lsyl anr anr))))
+		(theorem F lct_grownStep ((G wff) (S W A class) (v w set) (bound t h z x1 y1 s1 g e u d a i b1 set)) #"(G /\ v ec. lct_grown W A) /\ iterEdge v w (run_step S) -> w ec. lct_grown W A"
+			(named (uses2 '(x1 y1) `(Lsyl (!! xRelE x1 y1 ,V ,V) (Lsyl (bi1i xEdge) anr)) '(s1 g e u d)
+				(to-grown (note (flip (snd (inj (tr2 (tr2 (snd (at 3 1)) (snd (fst (at 3 2)))) (fst 'anr)))))
+					(let* ((was `(iand ,(pth (up 5) 'anl 'anr) ,(tr2 (fst (at 5 1)) (fst (fst (at 5 2)))))) (log `(mpbird (Lsyl ioLogH ,(flip (at 5 4))) ,(snd (at 5 3)))))
+						(split `(Lsyl lct_stepHist ,(snd (at 4 2))) `(Lsyl (!! lct_grownSame s1 g z) (iand (iand ,was anr) ,log)) `(Lsyl (!! lct_grownMore s1 g z a i b1) (iand (iand ,was anr) ,log)))))))))
+		(theorem F lct_grows ((S W A class) (s b a x y set) (bound v w t h z set))
+			#"((a = A /\ io_log W b a) /\ x = pr s b) /\ io_chain x (run_step S) y -> (y = pr t h /\ io_log W h z -> lct_in z A)"
+			(named '(Lsyl (!! lct_grownAt t h z) (Lsyl (!! ioInd v w lct_grownStep) (iand (iand (La1i tru) (Lsyl lct_grownHere anl)) anr)))))
+
+		# --The claim. X is a text, O an ELF
+		(define good #"E. p (lm_text X p /\ refines (elf_regTraces O) (lm_linux (lm_limited lp_table lp_operations p)))")
+		(def F lct_good ((X O class) (dummy p set)) wff good)
+		(theorem F lct_goodC ((X Y O Q class)) #"X = Y /\ O = Q -> (lct_good X O <-> lct_good Y Q)" (proof (by congr)))
+		(def F local lct_behind ((F class) (i a set) (dummy n set)) wff #"E. n (bytes_seq i n /\ a = io_cat F i)")
+		(theorem F lct_behindE ((F class) (i a set) (bound n set)) #"lct_behind F i a -> E. n (bytes_seq i n /\ a = io_cat F i)" 'Lid)
+		(define (kept h) (str #"(lct_behind F i a /\ ((io_in " h #" a /\ io_out " h #" o) /\ io_exits " h " mz) -> lct_good i o)"))
+		(theorem F lct_keepsIs ((F class) (h set) (bound i a o n set)) (str "h ec. lct_keeps F <-> A. i A. a A. o " (kept "h"))
+			(named '(!! mBeta g1 @ !! aleqd i @ !! aleqd a @ !! aleqd o @ imeq1d @ aneq2d @ aneqd (aneqd (Lsyl ioLogH (bi2i mSetEq)) (Lsyl ioLogH (bi2i mSetEq))) (Lsyl ioExitsH (bi2i mSetEq)))))
+		(define (to-kept p) `(Lsyl (bi2i (!! lct_keepsIs i a o n)) (!! iald i (!! iald a (!! iald o (exp ,p))))))
+		(theorem F pub lct_keepsQuiet ((F class) (bound h i a o n set)) "T. -> lct_quiet (lct_keeps F)"
+			`(!! iald h (exp ,(to-kept `(sylc absurd ,(at 2 1) ,(snd (snd 'anr)))))))
+		(theorem F lct_catCancel1 ((F I X L N class) (bound i b j set))
+			#"(bytes_seq F (x_len F) /\ (bytes_seq I L /\ bytes_seq X N)) /\ io_cat F I = io_cat F X -> lct_in X I"
+			(let* ((base (λ path (apply pth (cons (up 2) (cons 'anl path))))) (in `(Lsyl (!! bytes_bound i b) ,(base 'anr 'anl))) (fin (fst (fst `(Lmpd ,(at 2 1) ,in))))
+					(right (λ (seq) `(Lmpd (opsSym anr) (Lmpd ,fin (Lmpd ,seq (Lsyl (!! bytes_catRightAt j i b) ,(base 'anl))))))))
+				`(Lsyl (bi2i (!! lct_inIs i b)) (!! iald i (!! iald b (exp (!! opsUse j (La1i blm_addSet)
+					(mpbid ,(right (base 'anr 'anr)) (mpbid (Lsyl xEdgeC ,(snd (up 2))) (mpbird ,(right (base 'anr 'anl)) ,(at 2 1)))))))))))
+		(theorem F lct_notLess ((L N class)) #"(pNat L /\ pNat N) /\ (~ paLT N L /\ ~ paLT L N) -> L = N"
+			`(Lmpd (Lsyl lct_upTo (iand (iand ,(snd 'anl) ,(fst 'anl)) ,(fst 'anr))) (eord (exp anr) (exp (sylc absurd ,(snd (at 2 1)) anr)))))
+		(theorem F lct_catCancel ((F I X L N class) (bound i b j c set))
+			#"(bytes_seq F (x_len F) /\ (bytes_seq I L /\ bytes_seq X N)) /\ io_cat F I = io_cat F X -> I = X"
+			(let* ((into `(Lsyl (!! lct_catCancel1 i b j) Lid)) (back `(Lsyl (!! lct_catCancel1 i b j) (iand (iand ,(pth 'anl 'anl) (iand ,(pth 'anl 'anr 'anr) ,(pth 'anl 'anr 'anl))) (opsSym anr)))))
+				(note `(Lsyl lct_notLess (iand (iand (Lsyl bytes_nat ,(pth 'anl 'anr 'anl)) (Lsyl bytes_nat ,(pth 'anl 'anr 'anr)))
+						(iand (Lsyl (!! lct_inShort i b) (iand ,(snd 'anl) ,into)) (Lsyl (!! lct_inShort i b) (iand (iand ,(pth 'anl 'anr 'anr) ,(pth 'anl 'anr 'anl)) ,back)))))
+					`(Lsyl (!! lct_inAll i b c) (iand (iand (mpbid (Lsyl lct_seqLenC anr) ,(pth (up 1) 'anl 'anr 'anl)) ,(pth (up 1) 'anl 'anr 'anr)) (Lsyl ,into anl))))))
+		(theorem F pub lct_keepsEnds ((F X N O class) (bound h i a o n c d set)) #"(bytes_seq F (x_len F) /\ bytes_seq X N) /\ lct_good X O -> lct_ends (lct_keeps F) (io_cat F X) O"
+			(named `(!! iald h (exp ,(uses '(c) (fst 'anr) (uses '(d) (snd (at 2 1)) (to-kept (uses '(n) `(Lsyl (!! lct_behindE n) ,(fst 'anr))
+				(let ((log (λ (side) (pth (at 5 4) 'anr 'anl side))) (base (λ path (apply pth (cons (up 5) path)))))
+					`(mpbird (Lsyl lct_goodC (iand
+							(Lsyl (!! lct_catCancel i1 b1 j1 c1) (iand (iand ,(base 'anl 'anl) (iand ,(fst 'anr) ,(base 'anl 'anr)))
+								(mEqTrd (opsSym ,(snd 'anr)) (mEqTrd (sylc io_logOne ,(log 'anl) ,(snd (at 5 2))) ,(fst (at 5 2))))))
+							(mEqTrd (sylc io_logOne ,(log 'anr) ,(snd (at 5 3))) ,(fst (at 5 3)))))
+						,(base 'anr)))))))))))
+		# from a state whose input can't become the runtime with a text behind it
+		(def F lct_lost ((F A class) (dummy i n set)) wff #"~ E. i E. n (bytes_seq i n /\ lct_in (io_cat F i) A)")
+		(theorem F lct_lostIs ((F A class) (bound i n set)) #"lct_lost F A <-> ~ E. i E. n (bytes_seq i n /\ lct_in (io_cat F i) A)" 'Lbiid)
+		(theorem F pub lct_lostOn ((S F A class) (s b set) (bound x y t h i a o n c v w set)) #"lct_log mz b A /\ lct_lost F A -> pr s b e. lct_on S (lct_keeps F)"
+			(named `(Lsyl (bi2i (!! lct_onAt x y t h)) (!! iald x (!! iald y (!! iald t (!! iald h (exp ,(to-kept (uses '(n) `(Lsyl (!! lct_behindE n) ,(fst 'anr)) (uses '(c) (fst (up 3))
+				`(sylc absurd (Lsyl (bi1i (!! lct_lostIs i n)) ,(snd (up 4))) ,(ex '(i n)
+					`(iand ,(fst (at 4 3)) (mpbid (Lsyl lct_inC (iand ,(snd (at 4 3)) ,same))
+						(Lmpd (iand ,(pth (at 4 1) 'anl 'anr) ,(pth (at 4 2) 'anr 'anl 'anl)) (Lsyl (!! lct_grows v w t h a) (iand (iand anr ,(pth (at 4 1) 'anl 'anl)) ,(snd (at 4 1))))))))))))))))))))
+	))

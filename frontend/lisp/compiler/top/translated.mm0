@@ -1,0 +1,12 @@
+import "claim.mm0";
+import "placed.mm0";
+import "../made.mm0";
+--| `lct_well` is `lct_on` of the claim
+theorem lct_toWell (P L F I M G B N: class): $ blp_ok P L (lct_on (yb_step P L) (lct_keeps F)) I M G B N -> blp_ok P L (lct_well P L F) I M G B N $;
+theorem lct_fromWell (P L F I M G N: class) (b: set) (hM: $ xSet M $) (hG: $ xSet G $):
+  $ blp_ok P L (lct_well P L F) I M G b N -> cgr_ok P L (lct_on (yb_step P L) (lct_keeps F)) I M G b $;
+--| `text-is-read` keeps the claim if the records that it gets are those of a program for the text that was read behind `F`
+theorem lct_textRead (F X Q: class) {p l m a k i n w b e z m1 a1 w1 r s v g h t x y o u c d j q: set}:
+  $ (((yb_layout p l /\ blb_has p) /\ (bytes_seq F (x_len F) /\ bytes_seq X Q)) /\ lct_open b (io_cat F X) mz) /\
+      (lct_baseline F /\ (((pNat a /\ pNat k) /\ ~ paLT u800000000000 (pAdd a k)) /\ lct_read m a k X i n)) ->
+    cgr_ok p l (lct_on (yb_step p l) (lct_keeps F)) bln_text_is_read m (sxd_from1 (cgr_w a (cgr_w i (cgr_w n mz)))) b $;

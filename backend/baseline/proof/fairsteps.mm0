@@ -1,0 +1,7 @@
+import "onecount.mm0";
+import "topitems.mm0";
+--| The row of the item `F` in front of `R` makes the items `C`, `R` at their end. They keep the bodies at the end, and a way through them to the item `g` of a 2nd arm
+--| can begin in `R`, unless `g` opens a body, or more is to end there than at `F`, or as much and `F` opens none
+def blp_fair (F R C: class) (.m .g .t .n: set): wff = $ (pr F R e. blp_tops blt_weights -> C e. blp_tops blt_weights) /\
+  A. m A. g A. t A. n (((blt_awaits blt_weights (pr F R) m /\ blt_awaits blt_weights (pr g t) n) /\ blp_passed C (pr g t)) ->
+    blp_passed R (pr g t) \/ (blt_opens g \/ (paLT m n \/ (n = m /\ ~ blt_opens F)))) $;

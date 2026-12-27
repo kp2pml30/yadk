@@ -123,7 +123,7 @@
 		(def F blr_liftsWithTwo ((J V Vf A B C O S G I Q H Sr D W Z F Rm Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Ye Re Kb Kc Sv Sw Bn P L R N class) (b set) (dummy m set)) wff
 			(str "A. m (" (conj (stashed "m" '(Sv Sw))) " -> " lift ")"))
 		(theorem F blr_oneLess ((K R class)) #"pNat K /\ pNat R -> pAdd (pAdd u1 K) R = ms (pAdd K R)" (proof (by lia)))
-		(theorem F blr_countUp ((K1 K2 N class)) (str #"pNat K1 /\ (pNat K2 /\ pNat N) -> pAdd (pAdd K1 (pAdd " (number-text assign-steps) " K2)) N = pAdd K1 (pAdd " (number-text assign-steps) " (pAdd K2 N))") (proof (by lia)))
+		(theorem F blr_countOver ((K1 K2 N class)) (str #"pNat K1 /\ (pNat K2 /\ pNat N) -> pAdd (pAdd K1 (pAdd " (number-text assign-steps) " K2)) N = pAdd K1 (pAdd " (number-text assign-steps) " (pAdd K2 N))") (proof (by lia)))
 		(theorem F blr_knownWordLow ((K G class)) (str #"(pNat K /\ paLT K u10000) /\ (pNat G /\ paLT G u10000000000) -> pNat (pAdd K (pMul u10000 G)) /\ paLT (pAdd K (pMul u10000 G)) " (number-text (expt 2 64))) (proof (by lia :cert (#false ((0 1) (1 65536))))))
 		(theorem F blr_wordBits ((K G class)) #"(pNat K /\ paLT K u10000) /\ (pNat G /\ paLT G u10000000000) -> yb_bits u40 (pAdd K (pMul u10000 G))"
 			`(iand (La1i (iani (iani ,(bkM-nat 64) ,(bkM-lt 0 64)) ,(le 64 64))) (iand (Lsyl anl blr_knownWordLow) (Lsyl (bi2i (ordLtCongR blm_pow64)) (Lsyl anr blr_knownWordLow)))))
@@ -181,7 +181,7 @@
 						(named `(exp (Lmpd
 							(Lsyl anl (Lsyl (blr_seen hM hY hXn) (iand (Lsyl (blr_aboveAt hM hY) (iand ,(on 'anl 'anl 'anl 'anr 'anl) ,(on 'anr 'anl 'anr 'anl 'anr 'anl))) ,(on 'anl 'anl 'anr 'anl))))
 							(!! opsElim s (exp (mpbird
-									,(congr 'congr_blp_ok same same same same same same same `(mEqTrd ,(congr 'congr_pAdd '(opsSym (La1i hs)) same) (Lsyl blr_countUp (iand (La1i ha) (iand (La1i hb) ,nat-n)))))
+									,(congr 'congr_blp_ok same same same same same same same `(mEqTrd ,(congr 'congr_pAdd '(opsSym (La1i hs)) same) (Lsyl blr_countOver (iand (La1i ha) (iand (La1i hb) ,nat-n)))))
 									(Lmpd
 										(!! iald m (exp (Lsyl (!! ,(sym "blr_fromAssign") n v w e1 e2 e3 e4 e5 e6 x y p q u o ,@(map car near))
 											(iand (iand (iand ,(on 'anl 'anl 'anl 'anl) ,(on 'anl 'anl 'anr 'anl)) (iand ,(on 'anl 'anl 'anl 'anr 'anr) ,(on 'anl 'anl 'anr 'anr)))
