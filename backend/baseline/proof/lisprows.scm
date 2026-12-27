@@ -2,7 +2,7 @@
 (define-library (backend baseline proof lisprows)
 	(import (owl toplevel)
 		(core file)
-		(only (model amd64 mem sem) bkM-nat)
+		(only (model amd64 mem sem) bkM-nat bkM-lt)
 		(only (frontend sx baseline proof blocks) number-text)
 		(backend object proof tac)
 		(only (backend baseline proof code) baseline-code)
@@ -36,13 +36,16 @@
 		(define (asks op fields count text) (str "(pr M (pr Un " (whole-of op fields count) ") e. Lo -> " text ")"))
 
 		# F with the theorem NAME, that GIVEN gives the lift of the item to JS and THEN: STEPS is the text of the steps, FITS proves from GIVEN that they are few enough
-		# where `E` is a number, and MACHINE proves the lift of the row for each `r`
+		# where `E` is a number, or for the ops from `fill` on just that they are at most 1024, and MACHINE proves the lift of the row for each `r`
 		(define all-classes `(,@(filter (λ (x) (not (memq x '(Dp Ev Eh)))) heads) E X Is Y Un P L R N Nn Fn An Bv Cv Dv Vv Kn Kp Hv Rv Wv Xt Nv Nm Bc Sh Be Lv Le Sl))
 		(define all-sets '(M A B C O G Z E X Is Y Un Nn Fn An Bv Cv Dv Vv Kn Kp Hv Wv Xt Nv Nm Bc Lv))
 		(define (hyp x) (sym "h" (symbol->string x)))
-		(define (row-lift F name op fields count block grown bound given js then steps fits machine)
+		(define (not-below a b) (if (= a b) `(ordIrrefl ,(bkM-nat a)) `(sxrLtAsym ,(bkM-nat b) ,(bkM-lt b a))))
+		(define (row-lift F name opfields count block grown bound given js then steps fits machine)
 			(let* ((text (str given " -> " (lisp-lifted places ranked grown (item-of op fields) count js then)))
-					(k (offset (str "blc_" op))))
+					(k (offset (str "blc_" op))) (rest-set (apply pS (map cdr fields))) (fill (offset "blc_op-fill"))
+					# FITS is for `E` words, or for no word where the item comes again with 1 word less
+					(fits (if (< k fill) `(bpl_fitsLow ,(num k) ,rest-set ,(bkM-lt k fill) ,fits) `(bpl_fitsFlat ,(num k) ,rest-set ,(not-below k fill) ,fits))))
 				(add-theorem F name `((,@(named-in text all-classes) class) (b set) (bound ,@bound r o q g g1 j set)
 						,@(map (λ (v) (list (hyp v) (str "xSet " (symbol->string v)))) (named-in text all-sets)))
 					text

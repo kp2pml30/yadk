@@ -1,0 +1,19 @@
+import "liftlonely.mm0";
+import "leaststeps.mm0";
+--| The changes `Kc` and the steps `Pc` of a row that makes `Kd` changes for an item with `E` words. No item in the memory has an `E` that is no number, so there both may be 0
+def bli_takes (Fi E Kd Kc Pc: class): wff =
+  $ (pNat E /\ (Kc = Kd /\ Pc = pAdd (Tb1 (Tb1 u2)) (pAdd (pMul u80 (blt_drawn Fi E)) u400))) \/ (~ pNat E /\ (Kc = mz /\ Pc = mz)) $;
+theorem bli_takesSome (Fi E Kd: class) {q p: set} (hKd: $ xSet Kd $): $ T. -> E. q E. p bli_takes Fi E Kd q p $;
+--| What entering an item, and each change in its row, may cost at most
+def bli_cheap (Ku Kp Kq: class): wff = $ (pNat Ku /\ ~ paLT u40 Ku) /\ ((pNat Kp /\ ~ paLT u300 Kp) /\ (pNat Kq /\ ~ paLT u40 Kq)) $;
+theorem bli_spendsFew (C F T H K: class) (hF: $ xSet F $) (hT: $ xSet T $): $ ((pNat H /\ pNat K) /\ ~ paLT H K) /\ bli_spends C F T H -> bli_spends C F T K $;
+--| So a row from any state, with items that pay for each other by the tables, is one for the loop
+theorem bli_liftsPaid (J Vf A B C O S Ls Ad Nb Ku Kp Kq Zs Dp Ev Eh Lo To Tc Tb Tt Fi E X Is Y Ts Yn Kd Kc Pc P L R: class) (b: set)
+  (hFi: $ xSet Fi $) (hE: $ xSet E $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hTs: $ xSet Ts $):
+  $ ((bli_takes Fi E Kd Kc Pc /\ (pNat E -> pNat Kd /\ ~ paLT (pAdd (blt_drawn Fi E) u1) Kd)) /\ bli_cheap Ku Kp Kq) /\
+      ((((bli_spends (bld_costs To) (pr (blt_with Fi E X) Is) Ts mz /\ (pNat E -> bli_spends (bld_costs Tc) (pr (blt_with Fi E X) Is) Ts Kd)) /\
+            bli_spends (bld_costs Tb) (pr (blt_with Fi E X) Is) Ts mz) /\
+          (pNat E -> bli_spends (bld_costs Tt) (pr (blt_with Fi E X) Is) Ts (pAdd u800 (pMul u100 (blt_drawn Fi E))))) /\
+        (pNat E /\ blr_rowed J A L ->
+          bli_anylift J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Fi E X Is Y Ts Yn Kd (pAdd (Tb1 (Tb1 u2)) (pAdd (pMul u80 (blt_drawn Fi E)) u400)) P L R b)) ->
+    bli_lifts J Vf A B C O S Ls Ad Nb Ku (blt_entering Kp Kq Fi E) Zs Dp Ev Eh Lo (bld_costs To) (bld_costs Tc) (bld_costs Tb) (bld_costs Tt) Fi E X Is Y Ts Yn Kc Pc P L R b $;

@@ -25,16 +25,14 @@
 		# without one these
 		(define (round F name op fields limits row sets more turn turn-steps end end-steps)
 			(let* ((called (λ (s) (string->symbol (str "bpl_" s name)))) (block (str "row-" (list->string (cdr (cdr (cdr (string->list op)))))))
-					(steps (λ (F s nat count text) (add-theorem F (called s) (if (string=? count "mz") '() '((Kn class)))
-						(str "pNat " nat " -> (pNat " text #" /\ ~ paLT (pAdd (pMul u80 " count ") u400) " text ")") '(:steps (by lia)))))
+					(steps (λ (F s text) (add-theorem F (called s) '() (str "T. -> (pNat " text #" /\ ~ paLT (pAdd (pMul u80 mz) u400) " text ")") '(:steps (by lia)))))
 					(recounts (λ (count js) (str "blr_recounts Lo Un " (whole-of op fields count) " " js)))
 					(before (str "(" limits #" /\ " loop #") /\ ")) (lift (λ (sets) `(Lsyl (,row hM hA hB hC hO hG hZ hIs hY hUn ,@sets) anl)))
-					(nat (apply on (if (string=? more "pNat Kn") '(anr anl) '(anr anl anl))))
-					(F (steps (steps F "stepsTurn" "Kn" "(ms Kn)" turn-steps) "stepsEnd" "mz" "mz" end-steps))
+					(F (steps (steps F "stepsTurn" turn-steps) "stepsEnd" end-steps))
 					(F (row-lift F (called "turn") op fields "(ms Kn)" block grows '() (str before "(" more #" /\ " (recounts "(ms Kn)" turn) ")") turn "Y" turn-steps
-						`(exp (Lsyl ,(called "stepsTurn") (Lsyl ,nat anl))) `(Lmpd anr ,(fst (lift sets))))))
+						`(ax_mp tru ,(called "stepsTurn")) `(Lmpd anr ,(fst (lift sets))))))
 				(row-lift F (called "end") op fields "mz" block grows '() (str before (recounts "mz" end)) end "Y" end-steps
-					`(La1i ,(called "stepsEnd")) `(Lmpd anr ,(snd (lift (map (λ (h) (if (memq h '(hKn hWv)) (num 0) h)) sets)))))))
+					`(ax_mp tru ,(called "stepsEnd")) `(Lmpd anr ,(snd (lift (map (λ (h) (if (memq h '(hKn hWv)) (num 0) h)) sets)))))))
 
 		(define many "u10000000000")
 		(define few-steps "(Tb1 u4)")

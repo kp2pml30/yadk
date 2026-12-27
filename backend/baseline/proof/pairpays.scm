@@ -1,0 +1,120 @@
+# A row of a higher rank from any state, whose items pay for each other by the tables of costs, is `bli_lifts` from `go` on, with the entering paid
+(define-library (backend baseline proof pairpays)
+	(import (owl toplevel)
+		(core file)
+		(only (core form) def-text)
+		(only (model amd64 mem sem) bkM-nat)
+		(only (frontend sx text terms) ex)
+		(backend object proof tac)
+		(only (backend baseline proof walk) add-theorem)
+		(only (backend baseline proof objects) add-public)
+		(only (backend baseline proof bodyruns) sp)
+		(prefix (only (backend baseline proof liftlonely) F) backend/baseline/proof/liftlonely:)
+		(prefix (only (backend baseline proof payoffs) F) backend/baseline/proof/payoffs:)
+		(prefix (only (backend baseline proof leaststeps) F) backend/baseline/proof/leaststeps:))
+	(export F row-steps)
+	(begin
+		(define F (unit "backend/baseline/proof/pairpays"))
+		(import-unit F backend/baseline/proof/liftlonely:F)
+		(import-unit F backend/baseline/proof/payoffs:F)
+		(import-unit F backend/baseline/proof/leaststeps:F)
+		(define (str . parts) (foldr string-append "" parts))
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define (from k . steps) (apply pth (cons (up k) steps)))
+		(define same '(La1i mEqId))
+		(define S 'xSetS)
+		(define two `(xSetP ,S ,S))
+		(define (n k) `(La1i ,(bkM-nat k)))
+		(define (all-in names p) (foldr (λ (x p) `(!! iald ,x ,p)) p names))
+		(define (elim names p) (foldr (λ (x p) `(!! opsElim ,x ,p)) p names))
+
+		# --Changes and steps. The row has 11 steps in `go` in front of its own, and those for each word only where `enter` reads them all: the others come again with 1 word less
+		(define drawn "(blt_drawn Fi E)")
+		(define (steps-for d) (str "(pAdd (Tb1 (Tb1 u2)) (pAdd (pMul u80 " d ") u400))"))
+		(define row-steps (steps-for drawn))
+		(def F pub bli_takes ((Fi E Kd Kc Pc class)) wff (str #"(pNat E /\ (Kc = Kd /\ Pc = " row-steps #")) \/ (~ pNat E /\ (Kc = mz /\ Pc = mz))"))
+		(define F (add-public F 'bli_takesSome '((Fi E Kd class) (bound q p set) (hKd "xSet Kd")) "T. -> E. q E. p bli_takes Fi E Kd q p"
+			(let ((with (λ (side set-q set-p) `(exp (!! opsUse q (La1i ,set-q) (exp (!! opsUse p (La1i ,set-p) (exp ,(ex '(q p) `(,side (iand ,(from 2 'anr) (iand ,(from 1 'anr) anr))))))))))))
+				(named `(cases ,(with 'orld 'hKd 'blm_addSet) ,(with 'orrd (num 0) (num 0)))))))
+		(def F pub bli_cheap ((Ku Kp Kq class)) wff #"(pNat Ku /\ ~ paLT u40 Ku) /\ ((pNat Kp /\ ~ paLT u300 Kp) /\ (pNat Kq /\ ~ paLT u40 Kq))")
+
+		# --Less room for what the row itself takes
+		(define (spends-text) "blt_sum C F n -> E. t (blt_sum C T t /\\ ~ paLT n (pAdd t K))")
+		(theorem F bli_spendsSet ((C F T K class) (bound n t set)) (str "A. n (" (spends-text) ") -> bli_spends C F T K") (named 'Lid))
+		(theorem F bli_leftFew ((N T H K class)) #"((pNat N /\ pNat T) /\ (pNat H /\ pNat K)) /\ (~ paLT H K /\ ~ paLT N (pAdd T H)) -> ~ paLT N (pAdd T K)" (proof (by lia :cert ((1 1) (0 1)))))
+		(define F (add-public F 'bli_spendsFew '((C F T H K class) (hF "xSet F") (hT "xSet T")) #"((pNat H /\ pNat K) /\ ~ paLT H K) /\ bli_spends C F T H -> bli_spends C F T K"
+			(let ((sum-nat (λ (set-r sum) `(Lsyl (!! bli_sumNat f r v w y i z ,set-r ,S) ,sum))))
+				(named `(Lsyl (!! bli_spendsSet n t) (!! iald n (exp (Lmpd (Lmpd anr (Lsyl (!! bli_spendsAt t ,S) ,(on 'anl 'anr))) (!! eximd t (exp
+					(iand ,(on 'anr 'anl) (Lsyl bli_leftFew (iand (iand (iand ,(sum-nat 'hF (on 'anl 'anr)) ,(sum-nat 'hT (on 'anr 'anl))) ,(on 'anl 'anl 'anl 'anl)) (iand ,(on 'anl 'anl 'anl 'anr) ,(on 'anr 'anr)))))))))))))))
+
+		# --An item in a table of costs has a number of words
+		(theorem F bld_costsNat ((T F1 E X J class) (bound i a e x k w z1 z2 set) (hF "xSet F1") (hE "xSet E") (hX "xSet X") (hJ "xSet J"))
+			"pr (blt_with F1 E X) J e. bld_costs T -> pNat E"
+			(let* ((whole `(xInjD (xSetP hF (xSetP hE hX)) hJ (xSetP ,two ,two) blm_addSet ,(on 'anr 'anl))) (words (fst `(xInjD hE hX ,S ,S ,(snd `(xInjD hF (xSetP hE hX) ,two ,two ,(fst whole)))))))
+				(named `(Lmpd (Lsyl (!! sx_abE z1 z2 (!! bld_costC i a e x k w)) Lid) ,(elim '(i a e x k w) `(exp (mpbird (Lsyl bcn_natC ,words) ,(on 'anr 'anr 'anl))))))))
+		(define item-hyps '((hFi "xSet Fi") (hE "xSet E") (hX "xSet X") (hIs "xSet Is")))
+		(define item "(pr (blt_with Fi E X) Is)")
+		(theorem F bli_spendsNever ((T Fi E X Is Ts K class) (bound n t v w0 i a e x k w z1 z2 set) (hFi "xSet Fi") (hE "xSet E") (hX "xSet X") (hIs "xSet Is"))
+			(str "~ pNat E -> bli_spends (bld_costs T) " item " Ts K")
+			(named `(Lsyl (!! bli_spendsSet n t) (!! iald n (exp (sylc absurd anl (Lmpd (Lsyl (!! bli_sumOff v w0 (xSetP hFi (xSetP hE hX)) hIs ,S) anr)
+				,(elim '(v w0) `(exp (Lsyl (!! bld_costsNat i a e x k w z1 z2 hFi hE hX ,S) ,(on 'anr 'anl 'anl 'anr)))))))))))
+
+		# --No memory has an item with another `E` at work
+		(define lift-classes '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Ts Yn Rn Kt Kc Bl P L R N))
+		(define F (add-theorem F 'blr_liftNever `((,@lift-classes class) (b set))
+			"~ pNat E -> blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Ts Yn Rn Kt Kc Bl P L R N b"
+			(named `(exp (sylc absurd anl (Lsyl anl (Lsyl anr (Lsyl blm_loadBits ,(on 'anr 'anl 'anl 'anl 'anr 'anl 'anl 'anr 'anl 'anl 'anl)))))))))
+		(define any-args '(J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Fi E X Is Y Ts Yn Kc Pc P L R))
+		(define own-state '(m1 v1 k1 g1 h1 w1 z1 f1 p1 s1 d1 i1 q1 r1 u1x n1))
+		(define (any-of kc pc) (sp "bli_anylift J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Fi E X Is Y Ts Yn" kc pc "P L R b"))
+		(define F (add-theorem F 'bli_anyliftNever `((,@any-args class) (b set) (bound ,@own-state set)) (str "~ pNat E -> " (any-of "Kc" "Pc"))
+			`(Lsyl (!! bli_anyliftSet ,@own-state) ,(all-in own-state '(exp (Lsyl blr_liftNever anl))))))
+
+		# --What is paid
+		(theorem F bli_lessOver ((A B C class)) #"((pNat A /\ pNat B) /\ pNat C) /\ (~ paLT A B /\ ~ paLT B C) -> ~ paLT A C" (proof (by lia :cert ((1 1) (0 1)))))
+		(define k40 (n 64))
+		(theorem F bli_timesLess ((C D Q class) (bound i set)) #"((pNat D /\ pNat C) /\ (pNat Q /\ ~ paLT u40 Q)) /\ ~ paLT C D -> ~ paLT (pMul u40 C) (pMul Q D)"
+			(let ((d (on 'anl 'anl 'anl)) (c (on 'anl 'anl 'anr)) (q (on 'anl 'anr 'anl)))
+				`(Lsyl bli_lessOver (iand (iand (iand (sylc pMulNat ,k40 ,c) (sylc pMulNat ,q ,c)) (sylc pMulNat ,q ,d)) (iand
+					(mpbid (Lsyl bcn_turnedC (iand (Dmulcom ,c ,k40) (Dmulcom ,c ,q))) (Lsyl (!! bcn_moreTimes i) (iand (iand (iand ,c ,q) ,k40) ,(on 'anl 'anr 'anr))))
+					(Lsyl (!! bcn_moreTimes i) (iand (iand (iand ,q ,d) ,c) anr)))))))
+		(define (has-for d) (str "(pAdd u800 (pMul u100 " d "))"))
+		(define has (has-for drawn))
+		(define (takes d po pu) (str "(pAdd (pAdd " (steps-for d) " (pAdd Kp " po ")) " pu ")"))
+		(theorem F bli_hasNat ((D class)) (str "pNat D -> pNat " (has-for "D")) (proof (by lia)))
+		(theorem F bli_rowNat ((D class)) (str "pNat D -> pNat " (steps-for "D")) (proof (by lia)))
+		(theorem F bli_itemPays ((D Kp Po Pu class))
+			(str #"((pNat D /\ pNat Kp) /\ (pNat Po /\ pNat Pu)) /\ ((~ paLT u300 Kp /\ ~ paLT (pMul u40 D) Po) /\ ~ paLT (pMul u40 (pAdd D u1)) Pu) -> ~ paLT " (has-for "D") " " (takes "D" "Po" "Pu"))
+			(proof (by lia :cert ((1 1) (2 1) (0 1)))))
+		(theorem F bli_selfLess ((D class)) "pNat D -> ~ paLT D D" (proof (by lia)))
+		(define (few i r j w) `(Lsyl anl (Lsyl (!! bcn_drawnFew ,i ,r ,j ,w) Lid)))
+		(define paid (takes drawn (str "(pMul Kq " drawn ")") "(pMul Ku Kd)"))
+		(theorem F bli_takesPay ((Fi E Kd Ku Kp Kq class) (bound i r j w i1 set))
+			(str #"(pNat E /\ (pNat Kd /\ ~ paLT (pAdd " drawn #" u1) Kd)) /\ bli_cheap Ku Kp Kq -> (pNat " has #" /\ pNat " paid #") /\ ~ paLT " has " " paid)
+			(let* ((d `(Lsyl ,(few 'i 'r 'j 'w) ,(on 'anl 'anl))) (kd (on 'anl 'anr 'anl)) (ku (on 'anr 'anl)) (kp (on 'anr 'anr 'anl)) (kq (on 'anr 'anr 'anr))
+					(po `(sylc pMulNat ,(fst kq) ,d)) (pu `(sylc pMulNat ,(fst ku) ,kd)))
+				(named `(iand (iand (Lsyl bli_hasNat ,d) (sylc pAddNat (sylc pAddNat (Lsyl bli_rowNat ,d) (sylc pAddNat ,(fst kp) ,po)) ,pu))
+					(Lsyl bli_itemPays (iand (iand (iand ,d ,(fst kp)) (iand ,po ,pu)) (iand
+						(iand ,(snd kp) (Lsyl (!! bli_timesLess i1) (iand (iand (iand ,d ,d) ,kq) (Lsyl bli_selfLess ,d))))
+						(Lsyl (!! bli_timesLess i1) (iand (iand (iand ,kd (sylc pAddNat ,d ,(n 1))) ,ku) ,(on 'anl 'anr 'anr))))))))))
+
+		# --Both cases
+		(define lifts-classes '(J Vf A B C O S Ls Ad Nb Ku Kp Kq Zs Dp Ev Eh Lo To Tc Tb Tt Fi E X Is Y Ts Yn))
+		(define (lifts-of kc pc)
+			(sp "bli_lifts J Vf A B C O S Ls Ad Nb Ku (blt_entering Kp Kq Fi E) Zs Dp Ev Eh Lo (bld_costs To) (bld_costs Tc) (bld_costs Tb) (bld_costs Tt) Fi E X Is Y Ts Yn" kc pc "P L R b"))
+		(define (spends t k) (str "bli_spends (bld_costs " t ") " item " Ts " k))
+		(define F (add-theorem F 'bli_liftsC `((,@lifts-classes Kc Pc Kd Pd P L R class) (b set)) (str #"Kc = Kd /\ Pc = Pd -> (" (lifts-of "Kc" "Pc") " <-> " (lifts-of "Kd" "Pd") ")") '(:steps (by congr))))
+		(define F (add-public F 'bli_liftsPaid `((,@lifts-classes Kd Kc Pc P L R class) (b set) ,@item-hyps (hTs "xSet Ts"))
+			(str #"((bli_takes Fi E Kd Kc Pc /\ (pNat E -> pNat Kd /\ ~ paLT (pAdd " drawn #" u1) Kd)) /\ bli_cheap Ku Kp Kq) /\ ((((" (spends "To" "mz") #" /\ (pNat E -> " (spends "Tc" "Kd") #")) /\ " (spends "Tb" "mz")
+				#") /\ (pNat E -> " (spends "Tt" has) #")) /\ (pNat E /\ blr_rowed J A L -> " (any-of "Kd" row-steps) ")) -> " (lifts-of "Kc" "Pc"))
+			(let* ((e (on 'anr 'anl)) (kd `(Lmpd ,e ,(on 'anl 'anl 'anl 'anr))) (paid-by (λ way (apply on (append '(anl anr anl) way))))
+					(never `(!! bli_spendsNever n t v w0 i a e x k w z1 z2 hFi hE hX hIs)))
+				(named `(Lmpd ,(on 'anl 'anl 'anl) (eord
+					(exp (mpbird (Lsyl bli_liftsC ,(on 'anr 'anr)) (iand (iand (iand ,(fst kd) (Lsyl bli_rowNat (Lsyl ,(few 'i 'r 'j 'w) ,e)))
+						(iand (iand (iand ,(paid-by 'anl 'anl 'anl) (Lmpd ,e ,(paid-by 'anl 'anl 'anr))) ,(paid-by 'anl 'anr))
+							(Lsyl (bli_spendsFew (xSetP (xSetP hFi (xSetP hE hX)) hIs) hTs) (iand (Lsyl (!! bli_takesPay i r j w i1) (iand (iand ,e ,kd) ,(on 'anl 'anl 'anr))) (Lmpd ,e ,(paid-by 'anr))))))
+						(exp (Lmpd (iand (Lsyl ,e anl) anr) (Lsyl ,(on 'anl 'anr 'anr) anl))))))
+					(exp (mpbird (Lsyl bli_liftsC ,(on 'anr 'anr)) (iand (iand (iand ,(n 0) ,(n 0))
+						(iand (iand (iand ,(paid-by 'anl 'anl 'anl) (Lsyl ,never ,e)) ,(paid-by 'anl 'anr)) (Lsyl ,never ,e)))
+						(exp (Lsyl (!! bli_anyliftNever ,@own-state) (Lsyl ,e anl))))))))))))
+	))

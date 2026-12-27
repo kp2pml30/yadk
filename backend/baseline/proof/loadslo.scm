@@ -15,12 +15,14 @@
 		(only (backend baseline proof splitcount) count-is moved-names)
 		(prefix (only (backend baseline proof splitlo) F) backend/baseline/proof/splitlo:)
 		(prefix (only (backend baseline proof splitleft) F) backend/baseline/proof/splitleft:)
+		(prefix (only (backend baseline proof cutcourse) F) backend/baseline/proof/cutcourse:)
 		(prefix (only (backend baseline proof onesum) F) backend/baseline/proof/onesum:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/loadslo"))
 		(import-unit F backend/baseline/proof/splitlo:F)
 		(import-unit F backend/baseline/proof/splitleft:F)
+		(import-unit F backend/baseline/proof/cutcourse:F)
 		(import-unit F backend/baseline/proof/onesum:F)
 		(define (str . parts) (flat (foldr string-append "" parts)))
 		(define (op name) (offset (string-append "blc_" name)))
@@ -39,11 +41,11 @@
 				(str (at-work "K" "Fi") " -> E. " (symbol->string var) " " word-text)
 				(named (open '(!! blp_loOut s hM hUn (xSetP hFi hIs)) (list '(s) shown)))))
 		(define F (loads F 'blp_loCount 'c (word "block_count" "c")
-			(open (on 'anr 'anr 'anl 'anl) (list '(c s1 l1 g1 a1 z i1 j w1 d1) `(Lsyl (!! iex c) ,(on 'anr 'anl 'anr 'anl))))))
+			(open (on 'anr 'anr 'anl 'anl) (list holds-names `(!! xPut c ,V (mpbird (Lsyl blp_loadedC anr) ,(from 1 'anr 'anl 'anr 'anl)))))))
 		(define F (loads F 'blp_loEnd 'e (word "blocks_end" "e")
 			(open (on 'anr 'anr 'anr 'anl 'anr 'anl) (list '(j1) `(!! xPut e blm_addSet (mpbird (Lsyl blp_loadedC anr) ,(from 1 'anr 'anr 'anl)))))))
 		(define F (loads F 'blp_loLambdas 'j (word "lambda_end" "j")
-			(open (on 'anr 'anr 'anl 'anl) (list holds-names `(Lsyl (!! iex j) ,(on 'anr 'anr 'anl 'anr 'anr))))))
+			(open (on 'anr 'anr 'anl 'anl) (list '(c1 s1 l1 g1 a1 z i1 j2 w1 d1) `(!! xPut j ,V (mpbird (Lsyl blp_loadedC anr) ,(from 1 'anr 'anr 'anl 'anr 'anr)))))))
 
 		# --An item splits 1 block off, or none
 		(define (off f v) (str "pr " f " " v " e. blp_splitsOff"))
@@ -68,7 +70,7 @@
 
 		# --The label. `C` blocks are counted in front of the item and `N` split off behind it
 		(theorem F blp_labelLia ((K L C N class))
-			#"((pNat K /\ pNat L) /\ (pNat C /\ pNat N)) /\ (pAdd (pAdd u1 C) N = pAdd u1 K /\ pAdd (pAdd u1 L) N = K) -> C = pAdd u1 L" (proof (by lia)))
+			#"((pNat K /\ pNat L) /\ (pNat C /\ pNat N)) /\ (pAdd (pAdd u1 C) N = pAdd u1 K /\ pAdd (pAdd u1 L) N = K) -> C = pAdd u1 L" (proof (by lia :cert ((1 -1) (0 1)))))
 		(theorem F blp_labelBehindC ((B C N K class)) "B = u1 -> (pAdd (pAdd B C) N = pAdd u1 K <-> pAdd (pAdd u1 C) N = pAdd u1 K)" (proof (by congr)))
 		(theorem F blp_labelLeftC ((L M N K class)) "M = N -> (pAdd (pAdd u1 L) M = K <-> pAdd (pAdd u1 L) N = K)" (proof (by congr)))
 		(define item-set '(xSetP (xSetP hI hRw) hXw))

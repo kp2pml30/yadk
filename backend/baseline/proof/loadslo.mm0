@@ -1,5 +1,6 @@
 import "splitlo.mm0";
 import "splitleft.mm0";
+import "cutcourse.mm0";
 import "onesum.mm0";
 --| What `Lo` of rank 2 says of the words of the arena, with the item `Fi` at work
 theorem blp_loCount (A V K E G Q W M Un Fi Is: class) {c: set} (hM: $ xSet M $) (hUn: $ xSet Un $) (hFi: $ xSet Fi $) (hIs: $ xSet Is $):
