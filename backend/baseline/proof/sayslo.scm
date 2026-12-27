@@ -29,7 +29,7 @@
 		# --An item that names a block calls it
 		(define (naming i) (str "(" i #" = blc_op_block \/ (" i #" = blc_op_addr \/ " i " = blc_op_jump))"))
 		(theorem F blp_namingFor ((I J class)) (str "I = J -> (" (naming "I") " <-> " (naming "J") ")") (proof (by congr)))
-		(theorem F blp_startNames ((I class)) (str "I = blc_op_start -> ~ " (naming "I"))
+		(theorem F blp_startNoNaming ((I class)) (str "I = blc_op_start -> ~ " (naming "I"))
 			(let ((never (λ (name) `(sylc absurd (La1i ,(ne start (op name))) ,(tr (sym '(Lsyl anl anl)) 'anr)))))
 				`(mtd (La1i (ordIrrefl ,(bkM-nat 0))) (exp ,(cases 'anr (list (never "op-block")
 					(cases 'anr (map (λ (name) `(sylc absurd (La1i ,(ne start (op name))) ,(tr (sym '(Lsyl anl (Lsyl anl anl))) 'anr))) '("op-addr" "op-jump")))))))))
@@ -46,7 +46,7 @@
 				(named (cases 'anl (list
 					`(Lsyl (!! blp_putCalls i n a b c d v e1 x1) (iand anr (iand (mpbid (Lsyl blp_namingFor ,(fst eq)) ,(from 1 'anr 'anr)) ,(fst `(xInjD ,V ,V ,V ,triple ,(snd third))))))
 					(open `(Lsyl (!! blp_startItem o) ,(on 'anr 'anr)) (list '(o2)
-						`(sylc absurd (Lsyl blp_startNames ,(tr (fst `(xInjD ,V (xSetP ,V (xSetP ,V ,pair)) ,V ,V ,(tr (sym (from 2 'anr 'anl)) 'anr))) (from 1 'anr 'anl))) ,(from 2 'anr 'anr)))))))))
+						`(sylc absurd (Lsyl blp_startNoNaming ,(tr (fst `(xInjD ,V (xSetP ,V (xSetP ,V ,pair)) ,V ,V ,(tr (sym (from 2 'anr 'anl)) 'anr))) (from 1 'anr 'anl))) ,(from 2 'anr 'anr)))))))))
 
 		# --The count
 		(define (word x) (str "mem_raw_loadRel M (pAdd A blf_block_count) u8 " x))

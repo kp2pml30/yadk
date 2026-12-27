@@ -98,8 +98,8 @@
 						(iand (iand ,(y 1 'anr) (Lsyl (blp_grownOf blm_addSet ,pair ,triple ,pair ,V ,V ,V) (iand (iand ,(state-is 1) ,same) (iand (Lsyl blp_nextNat ,(nat-l 1)) ,(t 1)))))
 							(iand (Lsyl (blp_newerOf blm_addSet) (iand ,(load-count 1) ,(on 'anr 'anr 'anl)))
 								(iand (iand
-										(Lsyl (blp_stageOf ,(num 1) blm_addSet ,V) (iand (mpbid (Lsyl blp_wordC ,(fst (stage-is 1))) ,(stays '("stage" "slot") "stage" (h 1 'anr 'anl 'anl 'anl)))
-											(orrd (iand ,(on 'anr 'anr 'anr) (mpbid (Lsyl blp_wordC ,(snd (slots-are 1))) ,(stays '("slots" "lambda") "slots" (snd (slots-now 1))))))))
+										(Lsyl (blp_stageOf ,(num 1) blm_addSet ,V) (iand (mpbid (Lsyl blp_countWordFor ,(fst (stage-is 1))) ,(stays '("stage" "slot") "stage" (h 1 'anr 'anl 'anl 'anl)))
+											(orrd (iand ,(on 'anr 'anr 'anr) (mpbid (Lsyl blp_countWordFor ,(snd (slots-are 1))) ,(stays '("slots" "lambda") "slots" (snd (slots-now 1))))))))
 										(Lsyl (blp_lambdasOf ,V ,V) (Lsyl blp_lambdasStay (iand ,(g-for (far '("lambda" "body"))) ,(h 1 'anr 'anl 'anr)))))
 									(Lsyl (!! blp_bookedKept n1 x1) (iand ,(g-for (all-far own-spans)) ,(h 1 'anr 'anr)))))))
 					,(s 1 'anr))))
@@ -113,7 +113,7 @@
 								(open `(Lsyl (!! blp_slotGoesAll y1) ,goes) (list '(y1)
 									`(iand (iand
 											(iand (iand (iand ,(load-count 0) ,(fst (fst sizes))) (iand ,(s 0 'anr 'anr 'anl 'anl 'anl) ,(snd (fst sizes)))) (iand ,(load-end 0) ,(snd sizes)))
-											(iand (mpbid (Lsyl blp_wordC ,(fst (slots-are 0))) ,(fst (slots-now 0))) (iand ,(b 0 'anr)
+											(iand (mpbid (Lsyl blp_countWordFor ,(fst (slots-are 0))) ,(fst (slots-now 0))) (iand ,(b 0 'anr)
 												(mpbid (Lsyl blp_slotsC (mEqTrd (opsSym ,(snd (slots-are 0))) (sylc abp_loadUniq ,(snd (slots-now 0)) ,(b 0 'anr)))) ,(y 0 'anl 'anr)))))
 										(!! iald m1 (exp ,next))))))))))))))
 		(define F (row F "word" "op-word" (with-lists word-items '(Xt Xn)) "(blr_wordItems Cv Vv Lv Is)"))

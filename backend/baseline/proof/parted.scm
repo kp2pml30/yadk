@@ -108,7 +108,7 @@
 					(table (for-table (pth g2 'anl 'anl) (pth g2 'anl 'anr))))
 				(named (open (on 'anr 'anl 'anl) (list '(c1 s1 g1 j1 w1 d1 z1)
 					(open (from 1 'anr 'anr 'anr) (list '(c2 s2 g2 j2 w2 d2)
-						`(Lsyl (blp_blocksOf blm_addSet ,V hG hJ hW ,V) (iand (Lsyl (!! blp_knownLast l1 e1) (iand ,table ,(pth g2 'anr 'anr 'anl)))
+						`(Lsyl (blp_openBlocks blm_addSet ,V hG hJ hW ,V) (iand (Lsyl (!! blp_knownLast l1 e1) (iand ,table ,(pth g2 'anr 'anr 'anl)))
 							(iand ,state (iand ,below (Lsyl (!! blp_openLast l1 e1) (iand (iand ,table (iand ,count ,below))
 								(Lsyl (!! blp_openMore l1 e1) (iand (iand (iand ,(fst (fst count)) ,nat) ,(snd count)) (iand ,takes ,(snd old)))))))))))))))))
 	))

@@ -19,14 +19,14 @@
 		(def F pub blp_low ((K P L class)) wff #"(pNat P /\ (pNat K /\ ~ paLT K P)) /\ (pNat L /\ paLT L u10000000000)")
 
 		# --What 1 item does
-		(define grown '((blp_lowOne "u1" "u1") (blp_lowTwo "u1" "u2") (blp_lowFour "u2" "u4")))
+		(define grown '((blp_seenLowOne "u1" "u1") (blp_seenLowTwo "u1" "u2") (blp_lowFour "u2" "u4")))
 		(define whole (λ (p l) (str "((pNat " p #" /\ (pNat K /\ ~ paLT K " p #")) /\ (pNat " l #" /\ paLT " l " u10000000000))")))
 		(define less (λ (a b) (str #"(pNat P /\ pNat L) /\ " (whole (str "(pAdd " a " P)") (str "(pAdd " b " L)")) " -> " (whole "P" "L"))))
 		(theorem F blp_lowLia1 ((K P L class)) (less "u1" "u1") (proof (by lia :cert ((#false (#false ((0 1)))) (#false ((1 1)))))))
 		(theorem F blp_lowLia2 ((K P L class)) (less "u1" "u2") (proof (by lia :cert ((#false (#false ((0 1)))) (#false ((1 1)))))))
 		(theorem F blp_lowLia4 ((K P L class)) (less "u2" "u4") (proof (by lia :cert ((#false (#false ((0 1)))) (#false ((1 1)))))))
-		(theorem F blp_lowOne ((K P L class)) #"(pNat P /\ pNat L) /\ blp_low K (pAdd u1 P) (pAdd u1 L) -> blp_low K P L" 'blp_lowLia1)
-		(theorem F blp_lowTwo ((K P L class)) #"(pNat P /\ pNat L) /\ blp_low K (pAdd u1 P) (pAdd u2 L) -> blp_low K P L" 'blp_lowLia2)
+		(theorem F blp_seenLowOne ((K P L class)) #"(pNat P /\ pNat L) /\ blp_low K (pAdd u1 P) (pAdd u1 L) -> blp_low K P L" 'blp_lowLia1)
+		(theorem F blp_seenLowTwo ((K P L class)) #"(pNat P /\ pNat L) /\ blp_low K (pAdd u1 P) (pAdd u2 L) -> blp_low K P L" 'blp_lowLia2)
 		(theorem F blp_lowFour ((K P L class)) #"(pNat P /\ pNat L) /\ blp_low K (pAdd u2 P) (pAdd u4 L) -> blp_low K P L" 'blp_lowLia4)
 		(define (row c2 s2 l2) (str "(g = pr c (pr s l) /\\ (h = pr " c2 " (pr " s2 " " l2 #") /\ (blp_low K " s2 " " l2 " -> blp_low K s l)))"))
 		(theorem F blp_lowRowC ((K A B D X Y Z class) (g h c s l set)) (str #"A = X /\ (B = Y /\ D = Z) -> (" (row "A" "B" "D") " <-> " (row "X" "Y" "Z") ")") (proof (by congr)))
@@ -35,7 +35,7 @@
 			(let* ((made (λ (c-set lemma)
 						(ex '(c s l) (put '(c2 s2 l2) (list c-set 'blm_addSet 'blm_addSet) 'blp_lowRowC
 							`(iand ,(from 1 'anr 'anl 'anl) (iand (Lsyl anr anr) (exp (Lsyl ,lemma (iand ,(from 2 'anr 'anl 'anr 'anr) anr)))))))))
-					(all (list (made V 'blp_lowOne) (made V 'blp_lowTwo) (made 'blm_addSet 'blp_lowTwo) (made 'blm_addSet 'blp_lowFour)
+					(all (list (made V 'blp_seenLowOne) (made V 'blp_seenLowTwo) (made 'blm_addSet 'blp_seenLowTwo) (made 'blm_addSet 'blp_lowFour)
 						(ex '(c s l) (put '(c2 s2 l2) (list V V V) 'blp_lowRowC `(iand ,(from 1 'anr 'anl 'anl) (iand ,(tr '(Lsyl anr anr) (from 1 'anr 'anl 'anl)) (La1i Lid))))))))
 				(named (open 'Lid (list '(c s l) `(Lmpd (Lsyl anr anr) ,(foldr (λ (k r) (if r `(eord (exp ,k) ,r) `(exp ,k))) #false all)))))))
 
@@ -44,17 +44,17 @@
 		(def F local blp_seenIn ((K Y class) (dummy r c p l x w set)) wff (str "E. r E. c E. p E. l E. x E. w " (inside "Y" "r" "c" "p" "l" "x" "w")))
 		(theorem F blp_seenInC ((K Y R C P L X W A B D G H I class))
 			(str #"R = A /\ (C = B /\ (P = D /\ (L = G /\ (X = H /\ W = I)))) -> (" (inside "Y" "R" "C" "P" "L" "X" "W") " <-> " (inside "Y" "A" "B" "D" "G" "H" "I") ")") (proof (by congr)))
-		(theorem F blp_seenPut ((K Y R C P L X W class) (hR "xSet R") (hC "xSet C") (hP "xSet P") (hL "xSet L") (hX "xSet X") (hW "xSet W")) (str (inside "Y" "R" "C" "P" "L" "X" "W") " -> blp_seenIn K Y")
+		(theorem F blp_seenLowPut ((K Y R C P L X W class) (hR "xSet R") (hC "xSet C") (hP "xSet P") (hL "xSet L") (hX "xSet X") (hW "xSet W")) (str (inside "Y" "R" "C" "P" "L" "X" "W") " -> blp_seenIn K Y")
 			(named (put '(r c p l x w) '(hR hC hP hL hX hW) 'blp_seenInC 'Lid)))
 		(theorem F blp_seenOf ((K X Y class)) "X = Y -> (blp_seenIn K X <-> blp_seenIn K Y)" (proof (by congr)))
-		(theorem F blp_lowC ((K P L D G class)) #"P = D /\ L = G -> (blp_low K P L <-> blp_low K D G)" (proof (by congr)))
+		(theorem F blp_isLowFor ((K P L D G class)) #"P = D /\ L = G -> (blp_low K P L <-> blp_low K D G)" (proof (by congr)))
 		(theorem F blp_seenGet ((K R C P L X W class) (bound r c p l x w set) (hR "xSet R") (hC "xSet C") (hP "xSet P") (hL "xSet L") (hX "xSet X") (hW "xSet W"))
 			"blp_seenIn K (pr R (pr (pr (pr C (pr P L)) X) W)) -> blp_low K P L"
 			(let* ((nums '(xSetP hC (xSetP hP hL))) (triple `(xSetP ,V ,pair))
 					(state `(Lsyl anr (xInjD hR (xSetP (xSetP ,nums hX) hW) ,V (xSetP (xSetP ,triple ,V) ,V) ,(on 'anr 'anl))))
 					(counts (fst `(xInjD ,nums hX ,triple ,V ,(fst `(xInjD (xSetP ,nums hX) hW (xSetP ,triple ,V) ,V ,state)))))
 					(two `(xInjD hP hL ,V ,V ,(snd `(xInjD hC (xSetP hP hL) ,V ,pair ,counts)))))
-				(named (open 'Lid (list '(r c p l x w) `(mpbird (Lsyl blp_lowC (iand ,(fst two) ,(snd two))) ,(on 'anr 'anr)))))))
+				(named (open 'Lid (list '(r c p l x w) `(mpbird (Lsyl blp_isLowFor (iand ,(fst two) ,(snd two))) ,(on 'anr 'anr)))))))
 		(define turn-names '(i5 n5 a5 b5 c5 d5 v5 e5 x5 g h p q j k u w m z))
 		(theorem F blp_partsEq ((G H P Q class)) "G = H -> pr (pr G P) Q = pr (pr H P) Q" (proof (by congr)))
 		(theorem F blp_seenStep ((E K class) (f r s t y set) (bound i5 n5 a5 b5 c5 d5 v5 e5 x5 g h p q j k u w m z c s0 l c2 s2 l2 set))
@@ -62,7 +62,7 @@
 			(let* ((state-is (λ (side count) (tr (from 1 'anr 'anl 'anl 'anr side) `(Lsyl blp_partsEq ,count)))))
 				(named (open (on 'anl 'anr 'anl) (list turn-names
 					(open `(Lsyl (!! blp_countsLow c s0 l c2 s2 l2) ,(on 'anr 'anl 'anr 'anl 'anl)) (list '(c s0 l c2 s2 l2)
-						`(Lsyl (blp_seenPut ,pair ,V ,V ,V ,V (xSetP ,V ,pair)) (iand ,(tr (from 2 'anr) `(sylc xPairEq ,same ,(state-is 'anl (on 'anr 'anl))))
+						`(Lsyl (blp_seenLowPut ,pair ,V ,V ,V ,V (xSetP ,V ,pair)) (iand ,(tr (from 2 'anr) `(sylc xPairEq ,same ,(state-is 'anl (on 'anr 'anl))))
 							(Lmpd (Lsyl (!! blp_seenGet r6 c6 p6 l6 x6 w6 ,V ,V ,V ,V ,V (xSetP ,V ,pair)) (mpbid (Lsyl blp_seenOf (sylc xPairEq ,same ,(state-is 'anr (on 'anr 'anr 'anl)))) ,(from 2 'anl 'anl)))
 								,(on 'anr 'anr 'anr)))))))))))
 		(theorem F blp_endLow ((K L class)) #"(pNat K /\ pNat L) /\ paLT L u10000000000 -> blp_low K K L" '(iand (iand (Lsyl anl anl) (iand (Lsyl anl anl) (Lsyl ordIrrefl (Lsyl anl anl)))) (iand (Lsyl anr anl) anr)))
@@ -70,7 +70,7 @@
 		(define all #"A. o1 (o1 es. i -> o1 ec. {v | blp_seenIn K v})")
 		(theorem F blp_seenRow ((E K class) (i y set) (bound o1 v l z j w f r s t set) (hK "xSet K")) (str "blp_courseRow E K i y -> " all " -> y ec. {v | blp_seenIn K v}")
 			(named `(exp (Lsyl sx_elAt (Lsyl (ax_mp xSetS (!! sx_abI v w6 blp_seenOf)) ,(open 'anl
-				(list '(l z j w) `(Lsyl (blp_seenPut ,(num 0) hK hK ,V (xSetP ,(num 2) ,V) (xSetP ,pair (xSetP ,V ,(num 0)))) (iand ,(on 'anr 'anr) (Lsyl blp_endLow ,(on 'anr 'anl)))))
+				(list '(l z j w) `(Lsyl (blp_seenLowPut ,(num 0) hK hK ,V (xSetP ,(num 2) ,V) (xSetP ,pair (xSetP ,V ,(num 0)))) (iand ,(on 'anr 'anr) (Lsyl blp_endLow ,(on 'anr 'anl)))))
 				(list '(f r s t) `(Lsyl (!! blp_seenStep ,@(names 25)) (iand (iand
 					(Lsyl (!! sx_abE v w6 blp_seenOf) (Lmpd ,(on 'anr 'anl 'anl) (Lsyl (!! sxuSub o1) ,(from 1 'anr)))) ,(on 'anr 'anl 'anr)) ,(on 'anr 'anr))))))))))
 		(theorem F blp_seenAll ((E K X class) (bound i y o1 v set) (hK "xSet K")) "sx_ind (blp_courseRule E K) X -> blp_seenIn K X"

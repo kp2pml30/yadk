@@ -19,10 +19,10 @@
 		# --The image
 		(def F local blp_shifts ((G U class) (y z set) (dummy k v set)) wff #"E. k E. v (y = pr k v /\ z = pr (pAdd G k) (pAdd v U))")
 		(def F local blp_shifted ((G U class) (y set) (dummy w set)) wff "E. w blp_shifts G U y w")
-		(theorem F blp_moved ((G U class) (k v h j set)) #"k = h /\ v = j -> pr (pAdd G k) (pAdd v U) = pr (pAdd G h) (pAdd j U)" (proof (by congr)))
+		(theorem F blp_listMoved ((G U class) (k v h j set)) #"k = h /\ v = j -> pr (pAdd G k) (pAdd v U) = pr (pAdd G h) (pAdd j U)" (proof (by congr)))
 		(theorem F blp_shiftsOne ((G U class) (y z w set)) #"blp_shifts G U y z /\ blp_shifts G U y w -> z = w"
 			(named (open 'anl (list '(k v) (open (from 1 'anr) (list '(h j)
-				(tr (from 1 'anr 'anr) (tr `(Lsyl blp_moved (xInjD ,V ,V ,V ,V ,(tr (sym (from 1 'anr 'anl)) (on 'anr 'anl)))) (sym (on 'anr 'anr))))))))))
+				(tr (from 1 'anr 'anr) (tr `(Lsyl blp_listMoved (xInjD ,V ,V ,V ,V ,(tr (sym (from 1 'anr 'anl)) (on 'anr 'anl)))) (sym (on 'anr 'anr))))))))))
 		(theorem F blp_shiftedOut ((G U class) (y set) (bound w set)) "blp_shifted G U y -> E. w blp_shifts G U y w" 'Lid)
 		(theorem F blp_shiftsFun ((G U class) (bound x y z set)) "A. y E. x A. z (blp_shifts G U y z -> z =s x)"
 			(named `(!! ax_gen y (cases

@@ -70,7 +70,7 @@
 				(add-theorem F 'blp_blocksOther `((A K N U P T ,@state-names Gy Jy Wy class) ,@(map is-set (append state-names '(Gy Jy Wy))))
 					(str turned #" /\ blp_blocks A K N U P -> blp_blocks A K N U T")
 					(named (open (on 'anr 'anr) (list '(c1 s1 g1 j1 w1 d1)
-						`(Lsyl (blp_blocksOf hCn hPn hGy hJy hWy hDx) (iand ,(on 'anl 'anr 'anl) (iand ,(snd turn) (mpbird (Lsyl blp_partC (iand ,c-is ,d-is)) ,(on 'anr 'anr)))))))))))
+						`(Lsyl (blp_openBlocks hCn hPn hGy hJy hWy hDx) (iand ,(on 'anl 'anr 'anl) (iand ,(snd turn) (mpbird (Lsyl blp_partC (iand ,c-is ,d-is)) ,(on 'anr 'anr)))))))))))
 		(define F
 			(let ((parts (halves (tr (sym (from 2 'anl 'anl)) (from 1 'anr 'anl 'anl)) pair triple pair)))
 				(add-theorem F 'blp_twoTurned `((A J K M N P ,@state-names class) ,@(map is-set state-names))
@@ -143,7 +143,7 @@
 					(stage-is (λ (d) `(xInjD ,V ,pair ,(num 1) ,pair ,(y d 'anl)))) (slots-are (λ (d) `(xInjD ,V ,V ,V ,V ,(snd (stage-is d)))))
 					(slots-now (λ (d) `(Lmpd ,(h d 'anr 'anl 'anl 'anr) (eord (exp (sylc absurd (La1i ,(ne 1 0)) (mEqTrd (opsSym (Lsyl ,(fst (stage-is d)) anl)) anr))) (exp anr)))))
 					(all-slots (λ (d) (tr (sym (snd (slots-are d))) `(sylc abp_loadUniq ,(snd (slots-now d)) ,(b d 'anr 'anr)))))
-					(in-new (λ (p) `(mpbird (Lsyl blp_wordC ,(all-slots 1)) ,p)))
+					(in-new (λ (p) `(mpbird (Lsyl blp_countWordFor ,(all-slots 1)) ,p)))
 					(g-for (λ (span) `(iand ,order (iand (Lsyl ,(far entering-spans span) ,order) ,same-now)))) (now-set `(xSetP ,(num 2) ,pair))
 					(next `(Lsyl (blp_loTurned ,V hK hUn (xSetP ,(item-set (op "op-enter")) hIs) ,(pushed-set enter-items enter-lists) hBc ,pair ,triple ,pair ,V ,V ,now-set ,pair ,(num 0)
 							(xSetP (xSetP (xSetP hBc ,pair) ,now-set) (xSetP ,pair (xSetP ,(num 0) ,V)))) (iand
@@ -159,7 +159,7 @@
 						(open (on 'anr 'anr 'anl 'anl) (list holds-names
 							(open `(Lsyl (!! blp_enterGoesAll y1) ,goes) (list '(y1)
 								`(iand (iand ,(b 0 'anr 'anl) (iand
-										(mpbid (Lsyl blp_wordC ,(tr (fst (slots-are 0)) (all-slots 0))) ,(fst (slots-now 0))) ,(b 0 'anr 'anr)))
+										(mpbid (Lsyl blp_countWordFor ,(tr (fst (slots-are 0)) (all-slots 0))) ,(fst (slots-now 0))) ,(b 0 'anr 'anr)))
 									(!! iald m1 (exp ,next)))))))))))))
 		(theorem F blp_noneC ((M A X Y class)) "X = Y -> (blr_lispBook M A mz (blr_anyTypes X) <-> blr_lispBook M A mz (blr_anyTypes Y))" (proof (by congr)))
 		(define none "(pr mz (blr_anyTypes u2))")

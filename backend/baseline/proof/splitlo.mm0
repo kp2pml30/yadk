@@ -12,7 +12,7 @@ def blp_goesOff (E K F R Js L X: class) (.p .q .g .j .w .d .z: set): wff = $ A. 
 def blp_goesGroup (E K F R Js L X La Le H: class) (.p .q .g .i .j .w .d .z: set): wff = $ A. p A. q A. g A. i A. j A. w A. d A. z (
   ((blp_course E K (pr F R) (blp_state (pr (pAdd u1 L) (pr p q)) g (pr i j) w d) /\ blp_takes (pAdd u1 L) z d) /\ j = H) ->
     blp_course E K Js (blp_state (pr (pAdd u1 (pAdd u1 L)) (pr p q)) g (pr La Le) (pr u1 X) z)) $;
-theorem blp_splitsOff (A B C O S M V K E G Q W Un Fi Is Js Nx Tx Be Lv: class)
+theorem blp_loSplitsOff (A B C O S M V K E G Q W Un Fi Is Js Nx Tx Be Lv: class)
   (hM: $ xSet M $) (hK: $ xSet K $) (hUn: $ xSet Un $) (hFi: $ xSet Fi $) (hIs: $ xSet Is $) (hJs: $ xSet Js $) (hNx: $ xSet Nx $) (hTx: $ xSet Tx $):
   $ ((blp_room A B C O S K W /\ blp_goesOff E K Fi Is Js Lv (pr Nx Tx)) /\ ((~ paLT blc_names (ms (ms Nx)) /\ pNat Lv) /\
       (mem_raw_loadRel M (pAdd A blf_block_count) u8 (pAdd u1 Lv) /\ mem_raw_loadRel M (pAdd A blf_blocks_end) u8 Be))) /\

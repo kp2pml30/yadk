@@ -118,7 +118,7 @@
 			(define given `(iand (iand ,room ,going) ,(from d 'anl 'anl 'anr)))
 			(define end-set (case kind ((off) '()) ((group) (list (num 1) 'blm_addSet)) (else '(blm_addSet hLe))))
 			(define shown
-				`(Lsyl (,(if g? 'blp_splitsGroup 'blp_splitsOff) hM hK hUn ,(item-set op-name fields) hIs ,made-set hNx hTx ,@end-set)
+				`(Lsyl (,(if g? 'blp_splitsGroup 'blp_loSplitsOff) hM hK hUn ,(item-set op-name fields) hIs ,made-set hNx hTx ,@end-set)
 					(iand ,(case kind ((off) given) ((group) `(iand ,given anr)) (else `(iand ,given ,(on 'anl 'anl 'anl 'anr)))) ,(from d 'anr))))
 			(add-public with-goes (sym "blp_" name "Splits") `((A B C O S M V K E G Q W Un Is Nx Tx Be Sy ,@more class) ,@(map is-set uses))
 				(str "(((" (if (eq? kind 'lambda) (str #"blp_room A B C O S K W /\ " (word "lambda_end" "Le")) "blp_room A B C O S K W") #") /\ " base #") /\ " entry #") /\ " (at-work op-name fields)

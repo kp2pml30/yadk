@@ -40,7 +40,7 @@
 		(define (blocks c s g j w d) (str "(S = blp_state (pr " c " " s ") " g " " j " " w " " d #" /\ (blp_below " c " " d #" /\ blp_open A K M " c " " d "))"))
 		(theorem F blp_blocksC ((A K M S C P G J W D X Y T U V R class))
 			(str #"C = X /\ (P = Y /\ (G = T /\ (J = U /\ (W = V /\ D = R)))) -> (" (blocks "C" "P" "G" "J" "W" "D") " <-> " (blocks "X" "Y" "T" "U" "V" "R") ")") (proof (by congr)))
-		(theorem F blp_blocksOf ((A K M U S C P G J W D class) (hC "xSet C") (hP "xSet P") (hG "xSet G") (hJ "xSet J") (hW "xSet W") (hD "xSet D"))
+		(theorem F blp_openBlocks ((A K M U S C P G J W D class) (hC "xSet C") (hP "xSet P") (hG "xSet G") (hJ "xSet J") (hW "xSet W") (hD "xSet D"))
 			(str #"blp_known A K M U /\ " (blocks "C" "P" "G" "J" "W" "D") " -> blp_blocks A K M U S")
 			(named `(iand anl ,(put '(c s g j w d) '(hC hP hG hJ hW hD) 'blp_blocksC 'anr))))
 		(define (places q i n) (str "((" (word "next" q) #" /\ (" (word "lowest" i) #" /\ " (word "ops" n) #")) /\ pr " q " (pr " i " " n ") e. G)"))
@@ -68,9 +68,9 @@
 		(theorem F blp_numberHigh ((A J class)) (str below-names " -> ~ paLT (pAdd A " (number-text (field "types")) ") (pAdd " (place "J") " u8)") (proof (by lia :cert ((1 8)))))
 		(theorem F blp_numberTop ((A J class)) (str below-names " -> ~ paLT u800000000000 (pAdd " (place "J") " u8)") (proof (by lia :cert ((0 1) (1 8)))))
 		(define (behind k w) (str "((pNat " k #" /\ pAdd mz " k #" = J) /\ ((blt_at M T L (pMul u8 " k ") " w #" /\ ~ paLT u800000000000 (pAdd (pAdd L (pMul u8 " k #")) u8)) /\ X = pAdd " w " mz))"))
-		(theorem F blp_behindC ((M T L J X K W Q Y class)) (str #"K = Q /\ W = Y -> (" (behind "K" "W") " <-> " (behind "Q" "Y") ")") (proof (by congr)))
+		(theorem F blp_nextFor ((M T L J X K W Q Y class)) (str #"K = Q /\ W = Y -> (" (behind "K" "W") " <-> " (behind "Q" "Y") ")") (proof (by congr)))
 		(theorem F blp_behindOf ((M T L J X K W class) (hK "xSet K") (hW "xSet W")) (str (behind "K" "W") " -> blt_word M T mz mz L mz J X")
-			(named `(orrd ,(put '(k w) '(hK hW) 'blp_behindC 'Lid))))
+			(named `(orrd ,(put '(k w) '(hK hW) 'blp_nextFor 'Lid))))
 		(define (names-are p) `(mpbid (Lsyl blr_namesFromIs (La1i (iani xSetS xSetS))) ,p))
 		(theorem F blp_firstNumbers ((M A class) (bound j w set))
 			(str low #" /\ blr_fixed M A -> blt_words M (blm_span (pAdd A blf_numbers) (pAdd A blf_types)) mz mz (pAdd A blf_numbers) mz blc_names (blr_namesFrom blc_names mz)")
@@ -98,7 +98,7 @@
 		(theorem F blp_startCourse ((E K R H D class)) "blp_course E K R (blp_start H D) -> blp_course E K R (blp_state (pr (pAdd u1 H) (pr mz mz)) (pr mz (pr mz mz)) (pr mz mz) (pr u1 (pr mz (blr_anyTypes u2))) D)" 'Lid)
 		(theorem F blp_evenLia ((X class)) #"pNat X -> ~ mz = pAdd u1 (pMul u2 X)" (proof (by lia)))
 		(theorem F blp_notOdd () "~ blr_odd mz" (named '(!! nexi x (ax_mp (sylc absurd (Lsyl blp_evenLia anl) anr) inot))))
-		(theorem F blp_wordC ((M Q X Y class)) "X = Y -> (mem_raw_loadRel M Q u8 X <-> mem_raw_loadRel M Q u8 Y)" (proof (by congr)))
+		(theorem F blp_countWordFor ((M Q X Y class)) "X = Y -> (mem_raw_loadRel M Q u8 X <-> mem_raw_loadRel M Q u8 Y)" (proof (by congr)))
 		(theorem F blp_oddC ((X Y class)) "X = Y -> (blr_odd X <-> blr_odd Y)" (proof (by congr)))
 		(theorem F blp_knownNone ((A K M class) (bound l w set)) "T. -> blp_known A K M mz"
 			(named `(!! iald l (exp (sylc absurd (La1i (!! nexi w obl_noPair)) anr)))))
@@ -108,7 +108,7 @@
 			(str #"blr_unplaced O A (pAdd J u2) /\ ((((pNat K /\ pNat C) /\ ~ paLT K C) /\ blp_below C D) /\ " at-end ") -> blp_open A K O C D")
 			(let ((in `(Lsyl (!! blp_openIn l) (iand ,(on 'anl 'anr 'anl) anr))))
 				(named `(!! iald l (exp (!! xPut e ,zero (iand
-					(mpbird (Lsyl blp_wordC anr) (Lsyl (Lmpd (iand ,(fst in) (Lsyl blp_firstLia (iand ,in ,(on 'anl 'anr 'anr)))) (Lsyl (!! eal l) ,(on 'anl 'anl))) anl))
+					(mpbird (Lsyl blp_countWordFor anr) (Lsyl (Lmpd (iand ,(fst in) (Lsyl blp_firstLia (iand ,in ,(on 'anl 'anr 'anr)))) (Lsyl (!! eal l) ,(on 'anl 'anl))) anl))
 					(mpbird (noteqd (Lsyl blp_oddC anr)) (La1i blp_notOdd)))))))))
 		(theorem F blp_endC ((N K J L class)) #"J = L -> ((blt_records N J -> ~ paLT (pAdd J u2) K) <-> (blt_records N L -> ~ paLT (pAdd L u2) K))" (proof (by congr)))
 		(theorem F blp_endAt ((N K class) (bound j set) (t set)) #"A. j (blt_records N j -> ~ paLT (pAdd j u2) K) -> (blt_records N t -> ~ paLT (pAdd t u2) K)"
@@ -144,7 +144,7 @@
 		(define book
 			`(Lsyl (blp_bookedOf ,zero blr_anySet) (iand ,same (iand (Lsyl (!! blp_firstBook l1 w1 x1 e1) (iand (iand ,(was 'anl 'anl 'anr 'anl) ,(tables 'anr 'anl)) ,(cleared 'anl 'anl 'anr 'anr)))
 				(La1i (ax_mp tru blp_namesEnough))))))
-		(define count-now `(mpbid (Lsyl blp_wordC ,(tr `(Lsyl blp_countC ,blocks-is) `(Lsyl blp_countLia ,given-nat))) ,(cleared 'anl 'anl 'anl)))
+		(define count-now `(mpbid (Lsyl blp_countWordFor ,(tr `(Lsyl blp_countC ,blocks-is) `(Lsyl blp_countLia ,given-nat))) ,(cleared 'anl 'anl 'anl)))
 		(theorem F blp_startTwo ((H class)) #"pNat H /\ paLT mz H -> paLT u1 (pAdd u1 H)" (proof (by lia)))
 		(theorem F blp_startTwoC ((M Q X Y class)) #"X = Y -> (mem_raw_loadRel M Q u8 X /\ paLT u1 X <-> mem_raw_loadRel M Q u8 Y /\ paLT u1 Y)" (proof (by congr)))
 		(theorem F blp_namesEnough () "T. -> ~ paLT blc_names (ms (ms mz))" (proof (by lia)))
@@ -155,7 +155,7 @@
 					(Lsyl (blp_holdsOf blm_addSet ,zero ,zero ,zero ,zero ,zero ,zero ,zero ,names-set hD) (iand
 						(iand ,same (iand ,count-now (iand ,(cleared 'anr 'anl) ,(cleared 'anl 'anr 'anl))))
 						(iand (iand (iand ,(cleared 'anl 'anl 'anr 'anl) (orld ,same)) ,(cleared 'anr 'anr)) ,book)))
-					(Lsyl (blp_blocksOf blm_addSet ,zeros (xSetP ,zero ,zeros) ,zeros ,names-set hD) (iand (La1i (ax_mp tru (!! blp_knownNone l1 w1)))
+					(Lsyl (blp_openBlocks blm_addSet ,zeros (xSetP ,zero ,zeros) ,zeros ,names-set hD) (iand (La1i (ax_mp tru (!! blp_knownNone l1 w1)))
 						(iand ,same (iand ,below (Lsyl (!! blp_unplacedOpen l1 e1) (iand ,(loop 'anr 'anr) (iand (iand ,count-fits ,below) ,end-nat))))))))
 					(iand (iand (iand ,(ranked (tables 'anr 'anr 'anr)) ,(was 'anl 'anr 'anr 'anl)) (iand (Lsyl (!! iex j1) (iand ,(tables 'anl) (iand ,(tables 'anr 'anr 'anl 'anr) ,enough)))
 						,(put '(t1) '(blm_addSet) 'blp_startTwoC `(iand ,count-now (Lsyl blp_startTwo (iand (Lsyl anl (Lsyl anr (Lsyl blm_loadBits ,(snd header)))) ,(was 'anr 'anr 'anr)))))))

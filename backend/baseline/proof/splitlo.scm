@@ -193,6 +193,6 @@
 								(list '(t1)
 									`(iand (iand (iand (iand ,(load-count 0) ,(fst (fst sizes))) (iand ,(s 0 'anr 'anr 'anl 'anl 'anl) ,(snd (fst sizes)))) (iand ,(load-end 0) ,(snd sizes)))
 										(!! iald m1 (exp ,next)))))))))))))
-		(define F (split F #false 'blp_splitsOff "blr_splitsOff" "blp_goesOff" "(blr_splitting A)" splitting-spans))
+		(define F (split F #false 'blp_loSplitsOff "blr_splitsOff" "blp_goesOff" "(blr_splitting A)" splitting-spans))
 		(define F (split F #true 'blp_splitsGroup "blr_splitsGroup" "blp_goesGroup" "(blr_grouping A)" grouping-spans))
 	))

@@ -45,7 +45,7 @@
 		(define F (add-theorem F 'blp_callsFold `((I N A B C D V Ec Xw G class) (bound r s y t set) ,@(map is-set (append words '(Ec Xw))))
 			(str #"E. r E. s (G = pr r s /\ A. y (blp_calls " item #" y -> paLT y r)) -> E. r E. s (G = pr r s /\ blp_callsBelow I B C D r)")
 			(named `(!! eximi r (!! eximi s (iand anl (!! iald t (exp (Lmpd (Lsyl (blp_callsIn ,@item-sets) anr) (Lsyl (!! blp_callAt y) ,(on 'anl 'anr)))))))))))
-		(theorem F blp_partsC ((E I B C D V L J K M N O P class) (g h p q j k u w m z set))
+		(theorem F blp_stepPartsC ((E I B C D V L J K M N O P class) (g h p q j k u w m z set))
 			(str #"(I = J /\ (B = K /\ (C = M /\ (D = N /\ (V = O /\ L = P))))) -> (" (parts "I" "B" "C" "D" "V" "L") " <-> " (parts "J" "K" "M" "N" "O" "P") ")") (proof (by congr)))
 		(define seven (λ (f) (pairs (map f words))))
 		(define (set-of x) (car (is-set x)))
@@ -57,7 +57,7 @@
 		(define (item-eqs eq)
 			(let* ((whole `(xInjD ,(seven set-of) (xSetP hEc hXw) ,(seven var) (xSetP ,V ,V) ,eq)))
 				(append (injected-to (sets-of words) (fst whole)) (injected-to '(hEc hXw) (snd whole)))))
-		(define F (add-theorem F 'blp_startIs `((I N A B C D V Ec Xw class) (i e x set) (bound o set) ,@(map is-set (append words '(Ec Xw))))
+		(define F (add-theorem F 'blp_startOpIs `((I N A B C D V Ec Xw class) (i e x set) (bound o set) ,@(map is-set (append words '(Ec Xw))))
 			(str "E. o " item " = blt_with (pr i o) e x -> i = blc_op_start -> I = blc_op_start")
 			`(!! eex o (exp (mEqTrd ,(fst `(xInjD hI ,(pairs (sets-of (cdr words))) ,V ,V ,(fst `(xInjD ,(seven set-of) (xSetP hEc hXw) (xSetP ,V ,V) (xSetP ,V ,V) anl)))) anr)))))
 		(define F (add-public F 'blp_stepOut `((E I N A B C D V Ec Xw R S T class) ,@(map is-set (append words '(Ec Xw))))
@@ -66,9 +66,9 @@
 					(calls (on 'anl 'anr 'anr)))
 				(named `(iand ,(open (on 'anr 'anl) (list '(i n a b c d v e x g h p q j k u w m z)
 					(cases (on 'anr 'anl 'anl 'anl) (list
-						(ex '(g h p q j k u w m z) `(iand (iand ,states (mpbird (Lsyl blp_partsC ,(ands-of (map (λ (k) (list-ref eqs k)) '(0 3 4 5 6 7)))) ,whole))
+						(ex '(g h p q j k u w m z) `(iand (iand ,states (mpbird (Lsyl blp_stepPartsC ,(ands-of (map (λ (k) (list-ref eqs k)) '(0 3 4 5 6 7)))) ,whole))
 							(Lsyl (!! blp_callsFold r s y t ,@item-sets) ,calls)))
-						`(sylc absurd ,(on 'anl 'anl 'anl) (Lmpd ,(on 'anr 'anl) (Lsyl (!! blp_startIs o ,@item-sets) ,(on 'anr 'anr))))))))
+						`(sylc absurd ,(on 'anl 'anl 'anl) (Lmpd ,(on 'anr 'anl) (Lsyl (!! blp_startOpIs o ,@item-sets) ,(on 'anr 'anr))))))))
 					,(on 'anr 'anr))))))
 
 		# --What it says where the row splits its block

@@ -56,7 +56,7 @@
 		(theorem F blp_blockLambdas ((D W S T class) (bound i j set)) "blp_lambdas blc_op_block D W S T -> T = S"
 			(named (open 'Lid (list '(i j)
 				(cases 'anr (list (none-of '("op-lambda") first) (cases 'anr (list (none-of '("op-group") first) (cases 'anr (list (not-lisp '(Lsyl anl (Lsyl anl anr))) right))))))))))
-		(theorem F blp_blockBooks ((E B G S T class)) #"blp_books E blc_op_block B G S T -> T = S \/ T = mz"
+		(theorem F blp_blockNamed ((E B G S T class)) #"blp_books E blc_op_block B G S T -> T = S \/ T = mz"
 			(named (cases (on 'anr 'anr) (list '(orld anr) (cases 'anr (list '(orrd anr) (none-of '("op-program") 'anr)))))))
 		(define left-text #"((G = pr c (pr s l) /\ (s = mz -> B = mz /\ E = mz)) /\ blp_takes B S T)")
 		(def F local blp_leavesUp ((B E G S T class) (dummy c s l set)) wff (str "E. c E. s E. l " left-text))
@@ -107,7 +107,7 @@
 										,(tr (fst (first-of 2)) `(Lsyl blp_stateIs (iand (iand ,(pth counts 'anl 'anl) ,same) (iand ,same (iand ,same ,same)))))
 										,(tr (snd (first-of 2)) `(Lsyl blp_stateIs (iand (iand ,(pth counts 'anr) ,(same-part 2 'blp_blockStages 'anl 'anr)) (iand ,(same-part 2 'blp_blockLambdas 'anr 'anl) (iand ,same ,same))))))
 									,(pth counts 'anl 'anr))
-									(iand ,(same-part 2 'blp_blockBooks 'anr 'anr 'anl)
+									(iand ,(same-part 2 'blp_blockNamed 'anr 'anr 'anl)
 										(iand (Lsyl blp_ifZero (iand ,seen ,(pth leaves 'anl 'anr))) ,(pth leaves 'anr))))))))))))))
 
 		# --What the start of a block leaves alone, and what it writes
@@ -238,7 +238,7 @@
 					(old `(mpbird (Lsyl blp_partedC (iand ,c-is ,d-is)) ,(on 'anr 'anr)))
 					(begins (from 1 'anl 'anl 'anl)) (takes (from 1 'anl 'anr 'anr)) (under `(iand ,(from 1 'anl 'anr 'anl) ,(fst old))))
 				(named (open '(Lsyl anr anr) (list '(c1 s1 g1 j1 w1 d1)
-					`(Lsyl (blp_blocksOf ,V ,more ,V ,V ,V ,V) (iand
+					`(Lsyl (blp_openBlocks ,V ,more ,V ,V ,V ,V) (iand
 						(Lsyl (!! blp_knownBlock l1 e d f2) (iand (iand ,(from 1 'anl 'anl) (Lsyl (!! blp_openFirst b l1 e) (iand ,under (iand ,takes ,(snd old))))) ,(from 1 'anr 'anl)))
 						(iand ,same (iand (Lsyl (!! blp_belowTakes l1) (iand ,takes ,(fst old))) (Lsyl (!! blp_openBlock b l1 e f2 x1) (iand (iand ,begins ,under) (iand ,takes ,(snd old)))))))))))))
 

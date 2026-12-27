@@ -51,7 +51,7 @@
 		(theorem F blp_firstOut ((E B S class) (bound c s x set)) (str #"blp_firstNames E B S -> B = mz \/ E. c E. s E. x " first-row) 'Lid)
 		(define (entered c s x) (str "((B = pAdd u1 " c #" /\ pr " c " (pr " s " " x #") e. E) /\ S = pr u1 " x ")"))
 		(theorem F blp_enteredC ((E B S C P X D Q Y class)) (str #"C = D /\ (P = Q /\ X = Y) -> (" (entered "C" "P" "X") " <-> " (entered "D" "Q" "Y") ")") (proof (by congr)))
-		(theorem F blp_enteredOf ((E B S C P X class) (hC "xSet C") (hP "xSet P") (hX "xSet X")) (str (entered "C" "P" "X") " -> blp_firstNames E B S")
+		(theorem F blp_enteredAs ((E B S C P X class) (hC "xSet C") (hP "xSet P") (hX "xSet X")) (str (entered "C" "P" "X") " -> blp_firstNames E B S")
 			(named `(orrd ,(put '(c s x) '(hC hP hX) 'blp_enteredC 'Lid))))
 		(define next-calls '("any-block" "any-addr" "any-jump" "op-program" "op-body" "op-rest" "op-enter" "op-closure" "op-lambda" "op-frame"))
 		(define split-ops '("op-word" "op-two" "op-octets" "op-closure" "op-group" "op-lambda" "op-frame" "op-apply" "op-bind"))
@@ -126,7 +126,7 @@
 				(cases (on 'anr 'anr) (list (none-of any '("op-block") first) (cases 'anr (list (none-of any '("op-start") first)
 					(cases 'anr (list p `(sylc absurd ,first (La1i (orrd (orld mEqId))))))))))))))))
 		(theorem F blp_anyNames ((E G S T class) (b set) (bound s x set)) "blp_books E blc_any_block b G S T -> blp_firstNames E (pAdd u1 b) S"
-			(named (open `(Lmpd ,same ,(on 'anl 'anl 'anl)) (list '(s x) `(Lsyl (blp_enteredOf ,V ,V ,V) (iand (iand ,same ,(on 'anr 'anl)) ,(on 'anr 'anr)))))))
+			(named (open `(Lmpd ,same ,(on 'anl 'anl 'anl)) (list '(s x) `(Lsyl (blp_enteredAs ,V ,V ,V) (iand (iand ,same ,(on 'anr 'anl)) ,(on 'anr 'anr)))))))
 
 		# --Its turn
 		(define item "(blt_with f e x)")
@@ -216,7 +216,7 @@
 							(pass-on (append (cons (num k) (map cdr (cadr i))) (map cdr (caddr i))) (car r) `(La1i ,(quiet-at k)) (if (equal? (car i) "op-jump") (own-call k 'anl) (quiet-calls k)) (cdr r)))))
 				(cons V 'anr) starts)))
 		(define block-set `(xSetP ,(pairs (list (num block) (num 0) (num 0) (num 0) (num 0) (num 0) (num 0))) (xSetP ,(num 0) (ax_mp (iani ,(bkM-nat 0) (iani ,(bkM-nat 0) (iani ,(bkM-nat 0) ,(bkM-nat 0)))) blr_listedNone))))
-		(theorem F blp_startSet ((r set)) "xSet (blr_startItems r)" `(xSetP ,block-set ,starts-set))
+		(theorem F blp_startItemsSet ((r set)) "xSet (blr_startItems r)" `(xSetP ,block-set ,starts-set))
 		(define (counted-state p l g j w m) (str "(S = blp_state (pr c (pr " p " " l ")) " g " " j " " w " " m #" /\ (pNat c /\ (pNat " p #" /\ pNat " l ")))"))
 		(theorem F blp_ofCountC ((S P L G J W M X Y H K U N class) (c set))
 			(str #"P = X /\ (L = Y /\ (G = H /\ (J = K /\ (W = U /\ M = N)))) -> (" (counted-state "P" "L" "G" "J" "W" "M") " <-> " (counted-state "X" "Y" "H" "K" "U" "N") ")") (proof (by congr)))
@@ -233,7 +233,7 @@
 			(str "((" start-facts #" /\ (" (course "r" (after "u1")) #" /\ ~ blp_heads r)) /\ " (memory "m" "v" before) ") -> pr m (pr v (blr_startItems r)) e. " lo)
 			(let* ((above `(Lsyl blp_countAbove (iand ,(on 'anr 'anl 'anl) ,(on 'anr 'anr 'anl)))) (nat (on 'anl 'anl 'anl))
 					(passed `(Lsyl (!! blp_passedAt t1 y9) (iand (iand ,above ,nat) ,(on 'anl 'anr)))) (zero-is (on 'anl 'anl 'anr 'anr 'anl)))
-				(named `(mpbird (La1i (ax_mp (iani ,V (xSetP ,V blp_startSet)) blp_loIs)) (Lsyl (blp_loOf ,V blp_startSet ,before-set) (iand
+				(named `(mpbird (La1i (ax_mp (iani ,V (xSetP ,V blp_startItemsSet)) blp_loIs)) (Lsyl (blp_loOf ,V blp_startItemsSet ,before-set) (iand
 					(iand ,same (Lsyl (blp_courseStep ,block-set ,starts-set ,before-set ,after-set) (iand ,(pth passed 'anl 'anl)
 						(Lsyl (blp_stepBlock ,@(map (λ (_) (num 0)) (iota 0 1 7)) ,(caddr (caddr block-set)) ,V ,V ,V ,V ,V ,V ,V ,V ,V) (iand
 							(iand (iand ,nat (a1d (iand ,same ,same))) (iand (Lsyl blp_aboveZero (iand ,(fst nat) ,above)) (iand (orld ,same),(on 'anl 'anl 'anr 'anr 'anr))))
@@ -289,7 +289,7 @@
 		(theorem F blp_blocksCounted ((A K M N U class) (c s l p j u y set) (bound c1 s1 g1 j1 w1 d1 l1 e1 f1 set))
 			(str #"(blr_blocks M N A K /\ ((pNat K /\ pNat c) /\ ~ paLT K c)) /\ blp_blocks A K M U " before " -> blp_blocks A K N U " behind)
 			(let ((old '(Lsyl (!! blp_blocksOld c1 s1 g1 j1 w1 d1) anr)))
-				(named `(Lsyl (blp_blocksOf ,V (xSetP ,V blm_addSet) ,V ,V ,V ,V) (iand (Lsyl (!! blp_knownKept l1 e1 f1) (iand ,(on 'anl 'anl) ,(on 'anr 'anl)))
+				(named `(Lsyl (blp_openBlocks ,V (xSetP ,V blm_addSet) ,V ,V ,V ,V) (iand (Lsyl (!! blp_knownKept l1 e1 f1) (iand ,(on 'anl 'anl) ,(on 'anr 'anl)))
 					(iand ,same (iand ,(fst old) (Lsyl (!! blp_openKept l1 e1 f1) (iand (iand ,(on 'anl 'anl) (iand ,(on 'anl 'anr) ,(fst old))) ,(snd old))))))))))
 
 		# --`Lo` in it
