@@ -1,0 +1,4 @@
+import "reads.mm0";
+--| The compiler of `direct.mm0` is correct with the runtime `F`, if the reader and the baseline do what is asked of them there
+theorem lct_madeSo: $ lct_made $;
+theorem lm_directCorrect (F N P: class): $ lct_front F N P /\ (lct_reader F /\ lct_baseline F) -> lm_correct (lcc_directFor F) $;
