@@ -1,0 +1,25 @@
+# `Lo` of rank 2 names only blocks that have started, and what an arm keeps of the names is more than what the rest does
+(define-library (backend baseline proof begunlo)
+	(import (owl toplevel)
+		(core file)
+		(only (core mm1) with-dummies)
+		(only (core form) assert-text)
+		(backend object proof tac)
+		(prefix (only (backend baseline proof branches) F) backend/baseline/proof/branches:)
+		(prefix (only (backend baseline proof ranks) F) backend/baseline/proof/ranks:)
+		(prefix (only (backend baseline proof lastlo) F) backend/baseline/proof/lastlo:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/begunlo"))
+		(import-unit F backend/baseline/proof/branches:F)
+		(import-unit F backend/baseline/proof/ranks:F)
+		(import-unit F backend/baseline/proof/lastlo:F)
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define V 'xSetS)
+		(theorem F blp_loStartedBy ((A N K E G O W class) (bound m u r s l e set)) "T. -> blr_begunOnly A (blp_lo A N K E G O W)"
+			(named `(!! iald m (!! iald u (!! iald r (exp (Lmpd (Lsyl (!! blp_loOpen s) anr) (!! opsElim s (exp (Lsyl (!! blp_knownStarted l e) ,(on 'anr 'anr 'anl 'anr 'anl)))))))))))
+		(theorem F pub blp_loStarted ((A N K E G O W class)) "T. -> blr_begunOnly A (blp_lo A N K E G O W)" (with-dummies (d1 d2 d3 d4 d5 d6) '(blp_loStartedBy)))
+		(theorem F blr_growsFinerBy ((A class) (bound m n y set)) "T. -> blr_finer (blr_lispGrows A) (blr_later A)"
+			(named `(!! iald m (!! iald n (!! iald y (exp (Lsyl (bi2i (blr_laterIs ,V ,V ,V)) (Lsyl anl (Lsyl (blr_lispGrowsOut ,V ,V ,V) anr)))))))))
+		(theorem F pub blr_growsFiner ((A class)) "T. -> blr_finer (blr_lispGrows A) (blr_later A)" (with-dummies (d1 d2 d3) '(blr_growsFinerBy)))
+	))

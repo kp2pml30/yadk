@@ -1,0 +1,6 @@
+import "branches.mm0";
+import "ranks.mm0";
+import "lastlo.mm0";
+--| `Lo` of rank 2 names only blocks that have started, and what an arm keeps of the names is more than what the rest does
+theorem blp_loStarted (A N K E G O W: class): $ T. -> blr_begunOnly A (blp_lo A N K E G O W) $;
+theorem blr_growsFiner (A: class): $ T. -> blr_finer (blr_lispGrows A) (blr_later A) $;
