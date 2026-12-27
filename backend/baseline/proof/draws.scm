@@ -159,7 +159,7 @@
 		(define F (put F 'decls (cons (list 'def 'blr_drawnTo 'local (def-text 'blr_drawnTo `((,@classes P L R N class) (b set) (dummy m set)) 'wff goes) #false) (get F 'decls '()))))
 		(define goes-on (fold (λ (t c) (str t " " (symbol->string c))) "blr_drawnTo" (append classes '(P L R N b))))
 		(define F (add-theorem F 'blr_drawnIn `((,@classes P L R N class) (b set) (bound m set)) (str goes " -> " goes-on) (named 'Lid)))
-		(define F (add-theorem F 'blr_drawnOut `((,@classes P L R N class) (b set) (bound m set)) (str goes-on " -> " goes) (named 'Lid)))
+		(define F (add-theorem F 'blr_inputOut `((,@classes P L R N class) (b set) (bound m set)) (str goes-on " -> " goes) (named 'Lid)))
 		(define next-fact (list 'gN (str "Gi -> " goes-on)))
 		(define way-facts
 			(append facts
@@ -193,7 +193,7 @@
 			(let ((hyps (map car facts)))
 				(padded steps `(Lsyl (!! ,name m hM) (iand gR (iand
 					(!! iald m (exp (Lmpd (blr_drawnState ,@(map car sets) hT hQ xSetS ,@(map lifted hyps) (Lsyl blm_sameLess (iand ,(lifted less) ,(on 'anr 'anl))) ,(on 'anr 'anr 'anl) ,work)
-						(Lsyl (Lsyl (!! eal m) (Lsyl (!! blr_drawnOut m) gN)) anl))))
+						(Lsyl (Lsyl (!! eal m) (Lsyl (!! blr_inputOut m) gN)) anl))))
 					,(needs given (append more way-proofs))))))))
 		(define item-names '(i u x y c d v l s))
 		(define more-sets'((hT "xSet T") (hQ "xSet Qx")))

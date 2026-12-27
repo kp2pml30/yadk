@@ -33,4 +33,6 @@
 			(named `(iand
 				(exp ,(cases 'anr (map (λ (k) (block `(orrd (orld (iand ,(nest k 10 'anr) ,same))))) '(1 2))))
 				(exp (iand ,(new 'orld) ,(new 'orrd))))))
+		(theorem F pub blp_loCalledThere ((A V K Es G Q W class) (hK "xSet K")) "blr_calledThere A (blp_lo A V K Es G Q W)"
+			(named `(ax_mp tru ,(ialds '(m u i n a b c d v e x r) '(exp (Lsyl anr (!! blp_loThere t hK)))))))
 	))

@@ -5,7 +5,7 @@
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat bkM-add)
 		(only (frontend lisp source machine) flat)
-		(only (frontend sx text terms) el-ex)
+		(only (frontend sx text terms) el-ex eqs)
 		(backend object proof tac)
 		(only (backend object proof simtac) congr)
 		(only (backend baseline proof walk) add-theorem)
@@ -88,7 +88,7 @@
 			(named (lefts (list
 				(el-ex '(a) (step "keeps" 86 (num 0) 'anr))
 				(el-ex '(b d y z) `(Lsyl ,(lefts (list (step "keeps" 87 (num 0) 'anr) (step "keeps" 87 (num 0) 'anr))) anr))
-				(el-ex '(s n e r p t) (step "keeps" 88 S (on 'anr 'anl 'anr)))))))
+				(el-ex '(s1 n e r p t) (step "keeps" 88 S (on 'anr 'anl 'anr)))))))
 
 		# --Members of a relation of the records that say something of 2 cursors, the first and the last of NAMES
 		(define (joined names) (apply str (map (λ (x) (str " " (symbol->string x))) names)))
@@ -151,7 +151,7 @@
 					(F (add-theorem F (sym name "RowAt") `((,@params class) (i y set)) (str "iterEdge i y (" rule ps ") <-> " (is "i" "y"))
 						(named `(!! relationAt i1 y1 (exp (Lsyl ,(sym name "RowC") (iand ,(eqs 'anl) ,(eqs 'anr))))))))
 					(F (add-theorem F (sym name "RowFine") `((,@params Fs class) (i y set) (bound o1 set) ,@hyps) (str (is "i" "y") " -> A. o1 (o1 es. i -> o1 ec. blt_" cls " O Fs) -> y ec. blt_" cls " O Fs") (named proof))))
-				(add-theorem F (sym name "All") `((,@params Fs X class) ,@hyps) (str "sx_ind (" rule ps ") X -> X e. blt_" cls " O Fs")
+				(add-theorem F (sym name "All") `((,@params Fs Mm class) ,@hyps) (str "sx_ind (" rule ps ") Mm -> Mm e. blt_" cls " O Fs")
 					(named `(!! sx_indInd2 i y o1 (Lcom12 (Lsyl (!! ,(sym name "RowFine") o1 ,@(map car hyps)) (bi1i ,(sym name "RowAt")))))))))
 		(define eq (on 'anl 'anr))
 		(define (got . steps) (apply on (cons 'anl (cons 'anl steps))))
@@ -259,20 +259,23 @@
 		(define F (ruled F "blt_codeBlocks" "blv_codeBlocksRule" '(O W C L) "wholes" '() (blocks-proof 'blt_codeBlockWhole)))
 
 		# --The whole: from octet 40 to the end
+		(theorem F blt_wholeToC ((O Fs U K T D class)) "T = D -> (blt_whole O Fs U (blv_at K T) <-> blt_whole O Fs U (blv_at K D))" (proof (by congr)))
 		(theorem F blt_spelledWhole ((O K W Fs class) (bound t set) (hK "xSet K")) "blv_spellsLisp O K W -> E. t blt_whole O Fs (blv_at u40 mz) (blv_at K t)"
-			(let* ((end-set `(xSetP hK ,S)) (last `(Lsyl (blt_wholesE ,S ,S ,end-set) (Lsyl blt_codeBlocksAll ,(on 'anr 'anr)))))
-				(named (el-ex '(n t1) (el-ex '(p s y c l u v w x b d) `(Lsyl (!! iex t) (Lsyl blt_startAhead (iand
-					(iand (Lsyl (blt_blocksWhole ,(pS (num 64) (num 0)) ,S) ,(on 'anl 'anr 'anl)) ,(step "leads" 83 (num 0) (on 'anl 'anr 'anr)))
-					(iand (iand (Lsyl (blt_keepersE ,S ,(num 0) ,S) (Lsyl (blt_slotsAll ,S) ,(on 'anr 'anl 'anl))) ,(step "closes" 89 (num 0) (on 'anr 'anl 'anr))) ,last)))))))))
+			(let* ((end-set `(xSetP hK ,S)) (last `(Lsyl (blt_wholesE ,S ,S ,end-set) (Lsyl blt_codeBlocksAll ,(on 'anr 'anr))))
+					(all `(Lsyl blt_startAhead (iand
+						(iand (Lsyl (blt_blocksWhole ,(pS (num 64) (num 0)) ,S) ,(on 'anl 'anr 'anl)) ,(step "leads" 83 (num 0) (on 'anl 'anr 'anr)))
+						(iand (iand (Lsyl (blt_keepersE ,S ,(num 0) ,S) (Lsyl (blt_slotsAll ,S) ,(on 'anr 'anl 'anl))) ,(step "closes" 89 (num 0) (on 'anr 'anl 'anr))) ,last)))))
+				(named (el-ex '(n t1 p s y c l u v w x b d) `(!! xPut t ,S (mpbird (Lsyl blt_wholeToC anr) (Lsyl ,all anl)))))))
 		(theorem F blt_placeC ((Fs P Q R class)) "P = Q -> (pr P R e. Fs <-> pr Q R e. Fs)" (proof (by congr)))
 		(define ends-there "A. s (pr K s e. Fs -> s = mz)")
-		(theorem F blt_endAhead ((Fs K T class) (bound s set) (hK "xSet K")) (str ends-there " -> blt_ahead Fs (blv_at K T) mz")
+		(def F local blt_endsAll ((Fs K class) (dummy s set)) wff ends-there)
+		(theorem F blt_endAhead ((Fs K T class) (hK "xSet K")) "blt_endsAll Fs K -> blt_ahead Fs (blv_at K T) mz"
 			(named `(!! iald p (!! iald t (!! iald s (exp (mpbird (Lsyl blt_listC (Lmpd
 				(mpbird (Lsyl blt_placeC (Lsyl (xFst hK ,S) ,(on 'anr 'anl))) ,(on 'anr 'anr 'anr)) (Lsyl (!! eal s) anl))) (La1i blt_readyNone))))))))
 		(theorem F pub blt_lispReady ((O K W Fs R class) (bound s set) (hK "xSet K") (hR "xSet R"))
 			(str #"(blv_spellsLisp O K W /\ (blt_follows O Fs /\ " ends-there #")) /\ pr u40 R e. Fs -> blt_ready R mz")
 			(named `(Lsyl (blt_aheadAt ,(num 64) ,(num 0) hR) (iand
-				(!! opsUse t (Lsyl (!! blt_spelledWhole t hK) ,(on 'anl 'anl)) (Lmpd (Lsyl (!! blt_endAhead s hK) ,(on 'anl 'anl 'anr 'anr)) (Lmpd ,(on 'anl 'anl 'anr 'anl) anr)))
+				(!! opsUse t (Lsyl (!! blt_spelledWhole t hK) ,(on 'anl 'anl)) (Lmpd (Lsyl (blt_endAhead hK),(on 'anl 'anl 'anr 'anr)) (Lmpd ,(on 'anl 'anl 'anr 'anl) anr)))
 				(iand ,same (iand (La1i ,(bkM-nat 64)) anr))))))
 		(theorem F pub blt_lispOnTop ((O K W Fs R class) (bound s set) (hK "xSet K") (hR "xSet R"))
 			(str #"(blv_spellsLisp O K W /\ (blt_follows O Fs /\ " ends-there #")) /\ pr u40 R e. Fs -> blt_onTop blt_weights R")

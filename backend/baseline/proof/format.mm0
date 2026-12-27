@@ -1,5 +1,6 @@
 import "gathered.mm0";
 import "placed.mm0";
+import "samerecords.mm0";
 --| The labels `L` have an address for each block below `N`
 def ble_reaches (L N: class) (.b .x: set): wff = $ A. b ((pNat b /\ paLT b N) -> E. x blt_address L b x) $;
 --| A valid input `P` of rank 0 at `I`, with `Nb` blocks: its records are items to come, all paid for, and for some labels there is code for them as blocks, from any

@@ -182,7 +182,7 @@
 						(iand (,(named-it "Lift") ,@(map car lift-sets)) (,(named-it "Means") ,@(map car mean-sets))))))
 
 			# --What the loop has of it
-			(define shut `(Lsyl blz_notOpens (Lsyl (blz_opensNot ,(num op) ,op-rest-set ,top-set ,@(map (λ (o) (ne op (offset o))) '("blc_op-block" "blc_any-block" "blc_op-start")) ,(bkM-lt (offset "blc_op-rest") op)) (La1i tru))))
+			(define shut `(Lsyl blz_liftOpens (Lsyl blz_notOpens (Lsyl (blz_opensNot ,(num op) ,op-rest-set ,top-set ,@(map (λ (o) (ne op (offset o))) '("blc_op-block" "blc_any-block" "blc_op-start")) ,(bkM-lt (offset "blc_op-rest") op)) (La1i tru)))))
 			(define (add-shown F)
 				(add-public F (named-it "Shown") `((,@(without only-lifts lift-classes) ,@(without only-means mean-classes) ,@show-classes class) ,@(without-sets '(Ki Re) mean-sets) ,@(sets-of show-sets))
 					(str given " -> " (shown made items) " -> " (shown "Y" (str "(pr " whole " Is)")))

@@ -62,7 +62,7 @@ def blq_uses (G: class) (.m .k .y .x .u: set): wff = $
 --| What is known of a name is `pr u1 mz` for an object, `pr u2 v` for the constant `v`, and else `pr mz mz`: that of the op `G` of rank 0. In `V` the name `Y` is bound;
 --| and as a slot it is one that an object can have, if it is known; and block `K` is one of the program, where `N` counts 1 more
 def blq_value (G Z: class) (.m .k: set): wff = $ E. m E. k (G = sx_bConst m k /\ (paLT (natv k) u10000000000000000 /\ Z = pr u2 (natv k))) \/
-  (~ E. m E. k G = sx_bConst m k /\ Z = pr mz mz) $;
+  (~ E. m E. k G = sx_bConst m k /\ (Z = pr mz mz /\ ~ E. k G = sx_bAddr k)) $;
 def blq_bound (V Y: class) (.p .v: set): wff = $ E. p E. v pr (natv Y) (pr p v) e. V $;
 def blq_slot (V Y: class) (.p .v: set): wff = $ E. p E. v (pr (natv Y) (pr p v) e. V /\ (p = u2 -> paLT v u10000000000)) $;
 def blq_block (N K: class): wff = $ paLT (ms (natv K)) N $;

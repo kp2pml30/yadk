@@ -1,0 +1,16 @@
+# The pairs of rank 1 by the table of steps: an item pays for what its row pushes and for the row itself
+(define-library (backend baseline proof tolled-steps)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (frontend sx baseline proof blocks) number-text)
+		(prefix (only (backend baseline proof tolled-objects) F add-pairs) backend/baseline/proof/tolled-objects:)
+		(prefix (only (backend baseline proof steptable) F row-steps word-steps steps-row) backend/baseline/proof/steptable:))
+	(export F spent)
+	(begin
+		(define F (unit "backend/baseline/proof/tolled-steps"))
+		(import-unit F backend/baseline/proof/steptable:F)
+		(import-unit F backend/baseline/proof/tolled-objects:F)
+		(define spent (string-append "(pAdd (" (number-text backend/baseline/proof/steptable:row-steps) ") (pMul (" (number-text backend/baseline/proof/steptable:word-steps) ") E))"))
+		(define F (backend/baseline/proof/tolled-objects:add-pairs F (list "steps" "bcn_steps" backend/baseline/proof/steptable:steps-row spent)))
+))

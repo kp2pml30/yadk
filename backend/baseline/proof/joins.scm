@@ -198,7 +198,7 @@
 				(iand (blz_closureLift ,@(map car lift-sets)) (blz_closureMeans ,@(map car mean-sets))))))
 
 		# --That the loop can use both halves at once: the same `Y` is in what the items show and in what the memory has in front of the row
-		(define shut `(Lsyl blz_notOpens (Lsyl (blz_opensNot ,(num op) ,op-rest-set ,top-set ,@(map (λ (o) (ne op (offset o))) '("blc_op-block" "blc_any-block" "blc_op-start")) ,(bkM-lt (offset "blc_op-rest") op)) (La1i tru))))
+		(define shut `(Lsyl blz_liftOpens (Lsyl blz_notOpens (Lsyl (blz_opensNot ,(num op) ,op-rest-set ,top-set ,@(map (λ (o) (ne op (offset o))) '("blc_op-block" "blc_any-block" "blc_op-start")) ,(bkM-lt (offset "blc_op-rest") op)) (La1i tru)))))
 		(define show-sets (sets-of '(Sa Da Ia Tx Ja Nd)))
 		(define (shown known js) (str "blt_shows Vs Lq Zq Rr En (blt_is mz Sa Da " known " " js " Ia Tx Ja Nd)"))
 		(define F (add-public F 'blz_closureShown `((,@(no only-lifts lift-classes) ,@mean-classes Vs Lq Zq Sa Da Ia Tx Ja Nd class) ,@mean-sets ,@show-sets)

@@ -1,3 +1,4 @@
+import "fusedjumps.mm0";
 import "fusedopen.mm0";
 import "plainrow.mm0";
 --| The row of a branch on the comparison `Of` that waits for it, `eq` or `ltu`, whose flags the jump takes

@@ -84,12 +84,12 @@
 		(theorem F blr_hasAddress ((U Ls Nb B class) (bound b x y m set)) #"blr_labels U Ls Nb /\ (pNat B /\ paLT B Nb) -> E. x blt_address Ls B x"
 			`(!! opsUse b (Lsyl abl_natSet ,(on 'anr 'anl)) (Lmpd ,(on 'anl 'anr) (mpbid (Lsyl blr_hasAddressC anr) (Lsyl (!! blr_hasAddressAt b x y m) ,(on 'anl 'anl))))))
 		(define (label-of y m) (str #"((sx_isNat " y #" /\ bl_place U " y " = sx_pLab " m #") -> (pNat (natv " m #") /\ paLT (natv " m ") Nb))"))
-		(theorem F blr_labelBelowC ((U Nb Y Cn class) (y m set)) (str #"y = Y /\ m = Cn -> (" (label-of "y" "m") " <-> " (label-of "Y" "Cn") ")") (proof (by congr)))
-		(theorem F blr_labelBelowAt ((U Ls Nb class) (bound b x y m set)) (str "blr_labels U Ls Nb -> " (label-of "y" "m")) (named '(Lsyl (!! eal m) (Lsyl (!! eal y) anr))))
-		(theorem F blr_labelBelow ((U Ls Nb Y Cn class) (bound b x y m set)) #"blr_labels U Ls Nb /\ (sx_isNat Y /\ (sx_isNat Cn /\ bl_place U Y = sx_pLab Cn)) -> pNat (natv Cn) /\ paLT (natv Cn) Nb"
+		(theorem F blr_labelUnderC ((U Nb Y Cn class) (y m set)) (str #"y = Y /\ m = Cn -> (" (label-of "y" "m") " <-> " (label-of "Y" "Cn") ")") (proof (by congr)))
+		(theorem F blr_labelUnderAt ((U Ls Nb class) (bound b x y m set)) (str "blr_labels U Ls Nb -> " (label-of "y" "m")) (named '(Lsyl (!! eal m) (Lsyl (!! eal y) anr))))
+		(theorem F blr_labelUnder ((U Ls Nb Y Cn class) (bound b x y m set)) #"blr_labels U Ls Nb /\ (sx_isNat Y /\ (sx_isNat Cn /\ bl_place U Y = sx_pLab Cn)) -> pNat (natv Cn) /\ paLT (natv Cn) Nb"
 			(let ((g (λ path (apply on (append '(anl anl) path)))))
 				`(!! opsUse y (Lsyl sx_indSet ,(on 'anr 'anl)) (!! opsUse m (Lsyl sx_indSet ,(on 'anl 'anr 'anr 'anl)) (Lmpd (iand ,(g 'anr 'anl) ,(g 'anr 'anr 'anr))
-					(mpbid (Lsyl blr_labelBelowC (iand anlr anr)) (Lsyl (!! blr_labelBelowAt b x y m) ,(g 'anl))))))))
+					(mpbid (Lsyl blr_labelUnderC (iand anlr anr)) (Lsyl (!! blr_labelUnderAt b x y m) ,(g 'anl))))))))
 
 		# what `emit-label` needs, from the text with the label
 		(theorem F blt_meansSet ((V Ls Z P B class) (bound x w set)) #"(blt_address Ls B x /\ blt_four V P w) /\ w = x -> blt_means V Ls Z P B mz" (named (ex '(x w) `(iand anl (orld (iand ,same anr))))))

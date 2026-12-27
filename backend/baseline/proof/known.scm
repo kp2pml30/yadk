@@ -62,13 +62,16 @@
 		(def F blr_counted ((M A S L class)) wff (str "(" (word "M" "scope" "S") #" /\ " (word "M" "last_block" "L") #") /\ ((pNat S /\ ~ paLT L S) /\ blr_isBlock L)"))
 		(def F blr_knows ((M A S L Y class) (dummy x z set)) wff #"A. x (blr_isKnown x -> E. z (blr_knownAt M A S L x z /\ pr x z e. Y))")
 		(def F blr_book ((M A Y S L class)) wff #"blr_counted M A S L /\ (blr_single Y /\ blr_knows M A S L Y)")
-		# and behind the names, how many blocks there are at least
-		(define up-to #"A. c (pr blc_names c e. Y -> pNat c /\ ~ paLT t c)")
-		(def F local blr_upTo ((Y class) (t set) (dummy c set)) wff up-to)
-		(theorem F blr_upToAll ((Y class) (t set) (bound c set)) (str "blr_upTo Y t -> " up-to) 'Lid)
-		(def F blr_room ((M A Y class) (dummy t c set)) wff (str "E. t (" (word "M" "block_count" "t") #" /\ " up-to ")"))
-		(theorem F blr_roomOut ((M A Y class) (bound t set)) (str "blr_room M A Y -> E. t (" (word "M" "block_count" "t") #" /\ blr_upTo Y t)") 'Lid)
-		(theorem F blr_roomOf ((M A Y class) (bound t set)) (str (word "M" "block_count" "t") #" /\ blr_upTo Y t -> blr_room M A Y") (named (ex '(t) 'Lid)))
+		# and behind the names, how many blocks there are in the end
+		(define count-nat "A. c (pr blc_names c e. Y -> pNat c)")
+		(def F local blr_countNat ((Y class) (dummy c set)) wff count-nat)
+		(theorem F blr_countNatAll ((Y class) (bound c set)) (str "blr_countNat Y -> " count-nat) 'Lid)
+		(def F blr_room ((M A Y class) (dummy t c set)) wff (str "E. t (" (word "M" "block_count" "t") #" /\ " count-nat ")"))
+		(theorem F blr_roomOut ((M A Y class) (bound t set)) (str "blr_room M A Y -> E. t (" (word "M" "block_count" "t") #" /\ blr_countNat Y)") 'Lid)
+		(theorem F blr_roomOf ((M A Y class) (bound t set)) (str (word "M" "block_count" "t") #" /\ blr_countNat Y -> blr_room M A Y") (named (ex '(t) 'Lid)))
+		(define there (str "E. t (" (word "M" "block_count" "t") #" /\ paLT X t)"))
+		(def F blr_there ((M A X class) (dummy t set)) wff (str #"pNat X /\ " there))
+		(theorem F blr_thereOut ((M A X class) (bound t set)) (str "blr_there M A X -> " there) '(Lsyl anr Lid))
 		(define (some m y) (str "((E. s E. l blr_book " m " A " y #" s l) /\ blr_room " m " A " y ")"))
 		(def F blr_ranked ((A class) (dummy m y s l set)) class (str "relationClass m y " (some "m" "y")))
 
@@ -178,20 +181,25 @@
 			(named `(!! opsUseNat i ,(on 'anr 'anl) (!! opsUseNat j (Lsyl ,(load-nat (on 'anl 'anr)) anl) (Lmpd ,(up 2) (mpbid (Lsyl blr_widerC (iand ,(snd (at 2 1)) ,(snd (at 2 2)))) (La1i (!! blr_widerSet i j))))))))
 		(theorem F blr_sameWord ((M Q X Y Z class)) #"(mem_raw_loadRel M Q u8 X /\ mem_raw_loadRel M Q u8 Y) /\ ~ paLT Z Y -> ~ paLT Z X"
 			`(mpbird (noteqd ,(congr 'congr_paLT same '(sylc abp_loadUniq anll anlr))) anr))
-		(theorem F blr_sameLeft ((M Q X Y Z class)) #"(mem_raw_loadRel M Q u8 X /\ mem_raw_loadRel M Q u8 Y) /\ ~ paLT Y Z -> ~ paLT X Z"
-			`(mpbird (noteqd ,(congr 'congr_paLT '(sylc abp_loadUniq anll anlr) same)) anr))
 		(theorem F blr_widerThen ((M N O A class)) #"blr_wider M N A /\ blr_wider N O A -> blr_wider M O A"
 			(named `(Lmpd anr (Lmpd anl (!! opsElim i (!! opsElim j (exp (!! opsElim h (!! opsElim k (exp
 				(Lsyl blr_widerIn (iand (iand ,(on 'anl 'anr 'anl 'anl) ,(on 'anr 'anl 'anr)) (iand ,(on 'anl 'anr 'anr 'anl)
 					(Lsyl blk_less1 (iand (iand (iand (iand ,(load-nat (on 'anr 'anl 'anr)) ,(load-nat (on 'anl 'anr 'anl 'anr))) ,(on 'anl 'anr 'anr 'anl)) ,(on 'anl 'anr 'anr 'anr))
 						(Lsyl blr_sameWord (iand (iand ,(on 'anl 'anr 'anl 'anr) ,(on 'anr 'anl 'anl)) ,(on 'anr 'anr 'anr))))))))))))))))))
-		(theorem F blr_upToMove ((M Q Y class) (t i j set) (bound c set)) #"(blr_upTo Y t /\ (pNat j /\ pNat i)) /\ ((mem_raw_loadRel M Q u8 i /\ mem_raw_loadRel M Q u8 t) /\ ~ paLT j i) -> blr_upTo Y j"
-			(named `(!! iald c (exp (Lmpd (Lmpd anr (Lsyl (!! eal c) (Lsyl (!! blr_upToAll c) ,(on 'anl 'anl 'anl)))) (exp (iand anrl
-				(Lsyl blk_less1 (iand (iand (iand ,(in 2 'anl 'anr) anrl) (Lsyl blr_sameLeft (iand ,(in 2 'anr 'anl) anrr))) ,(in 2 'anr 'anr))))))))))
 		(theorem F blr_roomMove ((M N A Y class)) #"blr_room M A Y /\ blr_wider M N A -> blr_room N A Y"
-			(named `(Lmpd anr (Lmpd (Lsyl (!! blr_roomOut t) anl) (!! opsElim t (exp (!! opsElim i (!! opsElim j (exp (Lsyl (!! blr_roomOf j) (iand ,(on 'anr 'anl 'anr)
-				(Lsyl (!! blr_upToMove c) (iand (iand ,(on 'anl 'anr 'anr) (iand ,(load-nat (on 'anr 'anl 'anr)) ,(load-nat (on 'anr 'anl 'anl))))
-					(iand (iand ,(on 'anr 'anl 'anl) ,(on 'anl 'anr 'anl)) ,(on 'anr 'anr 'anr)))))))))))))))
+			(named `(Lmpd anr (Lmpd (Lsyl (!! blr_roomOut t) anl) (!! opsElim t (exp (!! opsElim i (!! opsElim j (exp (Lsyl (!! blr_roomOf j) (iand ,(on 'anr 'anl 'anr) ,(on 'anl 'anr 'anr))))))))))))
+		# a block that is there, by its number, which is 1 more than its name in rank 1
+		(theorem F blr_loadLess ((M Q X class)) (str "mem_raw_loadRel M Q u8 X -> paLT X " (number-text (expt 2 64))) '(mpbid (La1i (ordLtCongR blm_pow64)) (Lsyl (Lsyl anr anr) blm_loadBits)))
+		(theorem F blr_underNext ((B T class)) #"(pNat B /\ pNat T) /\ paLT (pAdd u1 B) T -> paLT B T" (proof (by lia :cert ((0 1)))))
+		(theorem F blr_underTop ((B T class))
+			(str #"(pNat B /\ pNat T) /\ (paLT (pAdd u1 B) T /\ paLT T " (number-text (expt 2 64)) ") -> paLT B " (number-text (- (expt 2 64) 1)))
+			(proof (by lia :cert ((0 1) (1 1)))))
+		(define named-there #"pNat B /\ blr_there M A (pAdd u1 B)")
+		(theorem F blr_thereSeen ((M A B class) (bound t set)) (str named-there " -> E. t (" (word "M" "block_count" "t") #" /\ paLT B t)")
+			(named `(Lmpd (Lsyl (!! blr_thereOut t) anr) (!! eximd t (exp (iand anrl (Lsyl blr_underNext (iand (iand anll ,(load-nat 'anrl)) anrr))))))))
+		(theorem F blr_thereSmall ((M A B class) (bound t set)) (str named-there #" -> pNat B /\ paLT B " (number-text (- (expt 2 64) 1)))
+			(named `(iand anl (Lmpd (Lsyl (!! blr_thereOut t) anr) (!! opsElim t (exp (Lsyl blr_underTop
+				(iand (iand anll ,(load-nat 'anrl)) (iand anrr (Lsyl blr_loadLess anrl))))))))))
 		(theorem F blr_numberedThen ((M N O A class)) #"blr_numbered M N A /\ blr_numbered N O A -> blr_numbered M O A"
 			(named `(Lmpd anr (Lmpd anl (!! opsElim k (!! opsElim l (exp (!! opsElim i (!! opsElim j (exp
 				(Lsyl blr_numberedIn (iand (iand ,(on 'anl 'anr 'anl 'anl) ,(on 'anr 'anl 'anr)) (iand (iand ,(on 'anl 'anr 'anr 'anl 'anl)

@@ -33,12 +33,14 @@ def blr_blocks (M N A Nb: class) (.l .e .f: set): wff = $ A. l A. e (((pNat l /\
   E. f (mem_raw_loadRel N (pAdd (pAdd A blc_size_arena) (pMul u8 l)) u8 f /\ (blr_odd e <-> blr_odd f))) $;
 theorem blr_blocksFar (M N A B C O S Sx Nb: class): $ (bls_order A B C O S /\ (blm_far Sx (blm_span (pAdd A blc_size_arena) B) /\ blm_same Sx M N)) /\
   (pNat Nb /\ ~ paLT B (pAdd (pAdd A blc_size_arena) (pMul u8 Nb))) -> blr_blocks M N A Nb $;
+--| What can wait: the name `X` bound to a comparison of 2 names
+def blr_compares (X Of: class) (.y .z: set): wff = $ blt_isName X /\ E. y E. z ((blt_isName y /\ blt_isName z) /\ (Of = sx_bEq y z \/ Of = sx_bLtu y z)) $;
 --| While `Hw` waits the state is the one before it: `Sr`, `D` and `I`, with the room `Q` and `Rg` and the steps `N`. As if it were done, which `flush` takes `Kw`
 --| steps and 2 changes for, that is the state `Sn`, `Dn` and `In` with `Qn`, `Rn` and `Nn`. All that is said of the code is said of the 2nd state
 def blr_due (V Ls Kw Hw Sr D I Q Rg N Sn Dn In Qn Rn Nn: class) (.x .f .r: set): wff =
   $ Hw = mz /\ (((Sn = Sr /\ Dn = D) /\ (In = I /\ Qn = Q)) /\ (Rn = Rg /\ Nn = N)) \/
-    E. x E. f E. r (((Hw = pr x f /\ r = Sr) /\ ((Sn = bl_after r x f /\ Dn = yb_set D (natv x) u1) /\ blt_text V Ls (bl_op r f) I In)) /\
-      (pAdd I Q = pAdd In Qn /\ (Rg = pAdd u2 Rn /\ N = pAdd Kw Nn))) $;
+    E. x E. f E. r ((((Hw = pr x f /\ blr_compares x f) /\ r = Sr) /\ ((Sn = bl_after r x f /\ Dn = yb_set D (natv x) u1) /\ blt_text V Ls (bl_op r f) I In)) /\
+      ((pAdd I Q = pAdd In Qn /\ (Rg = pAdd u2 Rn /\ N = pAdd Kw Nn)) /\ ((pNat Qn /\ pNat Rn) /\ pNat Nn))) $;
 theorem blr_dueNone (V Ls Kw Sr D I Q Rg N: class): $ T. -> mz = mz /\ blr_due V Ls Kw mz Sr D I Q Rg N Sr D I Q Rg N $;
 --| The item at work is `Fi` with the `E` words `X`, and lies where neither a row of rank 0 nor the start or the end of an arm writes
 def blr_item (M A S Fi E X: class) (.p .t: set): wff =
@@ -139,7 +141,7 @@ def blr_ends (J Vf M A B C O S G Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb 
       ((pNat e /\ pAdd g e = Rr) /\ blr_body m A C S Z Zs Dp Ev Lo Co Cc Cb u1 Js Js y Un q g)) ->
       blp_ok P L R bln_ended m (sxd_from1 (cgr_w A mz)) b (pAdd (pAdd Nc (pMul Ku e)) N)) $;
 --| What is proved by induction of each body, by `blt_shows ... (blt_is mz Sr D Y (pr (blt_with Fi E X) Is) I (pr T Xb) Js Ij)`: from `go` with its first item at
---| work to `ended`, its arms and the blocks at their ends included. `Ct` has the steps of each item, `Na` is their sum for all items to come and `Nc` that for `Js`.
+--| work to `ended`, its arms and the blocks at their ends included. `Ct` has the steps of each item, `Na` is what `blt_costs` has for all items to come, without the entering of the 1st, and `Nc` that for `Js`.
 --| The ELF has less than `blc_most` octets at its end
 def blr_work (M A S Fi E X: class): wff = $ (blt_isLow Fi /\ blr_item M A S Fi E X) \/ (~ blt_isLow Fi /\ blr_high M A S Fi E X) $;
 --| `enter` lets a comparison wait only for a branch on it or behind an item of a higher rank; and `T` is no branch that is 1 with what waits
@@ -147,10 +149,19 @@ def blr_entered (Hw Fi: class) (.x .f: set): wff = $ Hw = mz \/ (~ blt_isLow Fi 
 def blr_unfused (Hw T: class) (.x .f: set): wff = $ A. x A. f (Hw = pr x f -> bl_fuse x f T = sx_Z) $;
 --| `Lo` lets no item name a block that the function doesn't have
 def blr_says (A Nb Lo: class) (.m .u .f .e .x .r: set): wff = $ A. m A. u A. f A. e A. x A. r (pr m (pr u (pr (blt_with f e x) r)) e. Lo -> blr_labelled m A Nb f) $;
-def blr_runs (J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N: class) (b: set)
+--| `N` steps for the items `R` where the blocks `U` have started: their sum by `Ct`, and by `Cw` what fills in the addresses of the blocks that haven't
+def blt_costs (Ct Cw U R N: class) (.s .f: set): wff = $ E. s E. f ((blt_sum Ct R s /\ pr U f e. Cw) /\ ((pNat s /\ pNat f) /\ N = pAdd s f)) $;
+--| `next` and `enter` for an item `F` of `E` words. Only a record is read word by word, and none has an op from `blc_op_fill` on.
+--| Each item pays for its own by `C`; `blt_dues` is what the items cost where that of the 1st one is done
+def blt_drawn (F E: class) (.i .r .j: set): class = $ {j | j e. E /\ E. i E. r (F = pr i r /\ paLT i blc_op_fill)} $;
+def blt_entering (Kp Kq F E: class): class = $ pAdd Kp (pMul Kq (blt_drawn F E)) $;
+def blt_paysEnter (C Kp Kq: class) (.k .e .x .a: set): wff =
+  $ A. k A. e A. x A. a (pr (blt_with k e x) a e. C -> pNat (blt_entering Kp Kq k e) /\ ~ paLT a (blt_entering Kp Kq k e)) $;
+def blt_dues (Ct Cw Kp Kq U Fi E X Is N: class): wff = $ pNat N /\ blt_costs Ct Cw U (pr (blt_with Fi E X) Is) (pAdd N (blt_entering Kp Kq Fi E)) $;
+def blr_runs (J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N: class) (b: set)
     (.m .v .k .h .s .d .i .q .g .n .o .r .u: set): wff =
   $ A. m A. v A. k A. h A. s A. d A. i A. q A. g A. n A. o A. r A. u (((((((blm_ready P L m A N /\ blr_rowed J A L) /\ blr_says A Nb Lo) /\ (blr_work m A S Fi E X /\ blr_allowed m A S Dp Fi E X)) /\
-      (((blr_entered h Fi /\ blr_unfused h T) /\ (blr_between B C Z /\ (~ paLT Ij I /\ paLT Ij blc_most))) /\ (blt_sum Ct (pr (blt_with Fi E X) Is) Na /\ blt_sum Ct Js Nc))) /\
+      (((blr_entered h Fi /\ blr_unfused h T) /\ (blr_between B C Z /\ (~ paLT Ij I /\ paLT Ij blc_most))) /\ (blt_dues Ct Cw Kp Kq u Fi E X Is Na /\ blt_costs Ct Cw (blm_and u Xb) Js Nc))) /\
       ((blr_all J v Vf m A B C O S G i q H s d W Z F g h Ls Ad Nb k /\ blr_due Vf Ls Kw h s d i q g n Sr D I o r (pAdd Na N)) /\
         blr_body m A C S Z Zs Dp Ev Lo Co Cc Cb u1 Is (pr (blt_with Fi E X) Is) Y u o r)) /\
       blr_ends J Vf m A B C O S G Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Js (blm_and u Xb) r Nc P L R N b) -> blp_ok P L R bln_go m (sxd_from1 (cgr_w A mz)) b n) $;

@@ -1,0 +1,4 @@
+import "weighed-objects.mm0";
+import "lisppairs.mm0";
+--| The items that a row of rank 2 makes end and begin as many bodies as the row's own item
+theorem blr_lispPairsHigh (Es K: class): $ blt_weighsHigh (blr_lispPairs Es K) blt_weights $;

@@ -1,0 +1,15 @@
+import "tolls.mm0";
+import "pairs.mm0";
+--| The row for an item `Fi` with `E` words makes `D` changes itself
+def bld_makes (Fi E D: class) (.o .q: set): wff = $ E. o E. q (Fi = pr o q /\ bpr_spends o E D) $;
+--| What a row of rank 1 pushes costs no more than its own item
+theorem bld_pairFor_octets (Bs Y Fi E X Is Yn Js N: class) {t i n a b c d v o s m u: set} (hE: $ xSet E $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hN: $ xSet N $):
+  $ blr_pairFor Bs Y Fi E X Is Yn Js -> blt_sum (bld_costs bld_octets) (pr (blt_with Fi E X) Is) N ->
+    E. m ((blt_sum (bld_costs bld_octets) Js m /\ pNat m) /\ ~ paLT N m) $;
+--| The changes that the row makes itself are paid too
+theorem bld_pairFor_changes (Bs Y Fi E X Is Yn Js N: class) {t i n a b c d v o s m u: set} (hE: $ xSet E $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hN: $ xSet N $):
+  $ blr_pairFor Bs Y Fi E X Is Yn Js -> blt_sum (bld_costs bld_changes) (pr (blt_with Fi E X) Is) N ->
+    E. m ((blt_sum (bld_costs bld_changes) Js m /\ pNat m) /\ A. u (bld_makes Fi E u -> ~ paLT N (pAdd m u))) $;
+theorem bld_pairFor_opens (Bs Y Fi E X Is Yn Js N: class) {t i n a b c d v o s m u: set} (hE: $ xSet E $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hN: $ xSet N $):
+  $ blr_pairFor Bs Y Fi E X Is Yn Js -> blt_sum (bld_costs bld_opens) (pr (blt_with Fi E X) Is) N ->
+    E. m ((blt_sum (bld_costs bld_opens) Js m /\ pNat m) /\ ~ paLT N m) $;

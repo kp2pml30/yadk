@@ -1,0 +1,15 @@
+import "blockruns.mm0";
+import "unnested.mm0";
+--| The list with the item `F` in front of `R` may stand on the way to one where `N` bodies are to end: it has more, or as many and it opens one
+def blt_onWay (Wt Tp N F R: class) (.n: set): wff = $ pr F R e. Tp /\ E. n ((pNat n /\ blt_awaits Wt (pr F R) n) /\ (paLT N n \/ (n = N /\ blt_opens F))) $;
+--| From the items `R` on to `S`, 1 item off or lifted at a time
+def blt_passRule (Rr Wt Tp N: class) (.i .y .f .r .s .h .k .c: set): class = $ relationClass i y (E. r y = pr r r \/
+  E. f E. r E. s ((blt_onWay Wt Tp N f r /\ (pr r s e. i \/ E. h E. k E. c (pr (pr h (pr f r)) (pr k c) e. Rr /\ pr c s e. i))) /\ y = pr (pr f r) s)) $;
+def blt_passed (Rr Wt Tp N R S: class): wff = $ sx_ind (blt_passRule Rr Wt Tp N) (pr R S) $;
+--| `Tp` keeps its lists of items with 1 item off, and with one lifted
+def blt_kept (Rr Tp: class) (.h .f .r .k .c: set): wff = $ A. f A. r (pr f r e. Tp -> r e. Tp) /\
+  A. h A. f A. r A. k A. c ((pr (pr h (pr f r)) (pr k c) e. Rr /\ pr f r e. Tp) -> c e. Tp) $;
+--| From the start of a body, or of blocks, there is such a way to the items behind it
+theorem blt_showsPassed (V Ls Z Rr En Wt Tp: class) {q s d h r i x c j k: set}:
+  $ ((blt_weighsLow Wt /\ blt_weighsHigh Rr Wt) /\ blt_kept Rr Tp) /\ (blt_shows V Ls Z Rr En (blt_is q s d h r i x c j) /\ r e. Tp) ->
+    c e. Tp /\ ((pNat k /\ blt_awaits Wt c k) -> blt_passed Rr Wt Tp k r c) $;

@@ -138,7 +138,7 @@
 				`(iand (Lsyl (bls_groundKeep hA hB hC hO hG) (iand ,(c 'ground) (Lsyl blm_sameLess (iand (Lsyl bls_marksWrites ,(c 'order)) ,(all step)))))
 					(iand (iand ,(text (on 'anl 'anl) step 'bls_afterMarks) ,(pos (on 'anl 'anl) step (region-far (c 'order) (marks-to "assign-frame") pos-list)))
 						(iand ,(c 'room) (iand ,(mps 'bl_putTy (c 'places-type) (fst name) (on 'anr 'anl 'anr))
-							(!! bls_put n x v w hK hV hR ,(c 'places) (iand (iand ,(c 'places-type) ,(fst name)) ,(on 'anr 'anl 'anr)) (iand ,(on 'anl 'anr 'anr 'anl) ,(on 'anr 'anr 'anl))
+							(!! bls_putIn n x v w hK hV hR ,(c 'places) (iand (iand ,(c 'places-type) ,(fst name)) ,(on 'anr 'anl 'anr)) (iand ,(on 'anl 'anr 'anr 'anl) ,(on 'anr 'anr 'anl))
 								(iand (Lsyl bls_natA ,(c 'order)) ,(snd name))
 								(exp (Lsyl (bll_othersAt sxd_natvSet xSetS xSetS) (iand (Lsyl ,(on 'anl 'anr 'anr 'anr) anll) (iand (Lsyl bls_isOwn anlr) anr))))
 								,(on 'anr 'anr 'anr 'anl)

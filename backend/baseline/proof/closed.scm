@@ -116,7 +116,7 @@
 			(let ((w (λ steps `(Lsyl ble_namedNat ,(apply from (cons 0 (cons 'anr steps)))))))
 				(named `(Lsyl ,(el-ex '(i n a b c d v) `(iand ,(ex '(i n a b c d v) `(iand anl (iand ,(w 'anr 'anl 'anl) ,(w 'anr 'anr 'anr)))) ,(w 'anl 'anr 'anl))) (Lsyl anr ble_recordAt)))))
 		(define (name-is m b) (str "(sx_isNat " m #" /\ natv " m " = " b ")"))
-		(define (end-kinds i b m) (str "(E. s (blt_names E X s /\\ (" i #" = blc_op_jump /\ T = sx_bJump " m #" s \/ " i #" = blc_op_jump_indirect /\ (bls_isName " b #" /\ T = sx_bJumpInd " m #" s))) \/ "
+		(define (end-kinds i b m) (str "(E. s ((blt_names E X s /\\ paLT E blc_names) /\\ (" i #" = blc_op_jump /\ T = sx_bJump " m #" s \/ " i #" = blc_op_jump_indirect /\ (bls_isName " b #" /\ T = sx_bJumpInd " m #" s))) \/ "
 			i #" = blc_op_exit /\ (bls_isName " b #" /\ T = sx_bExit " m "))"))
 		(define (end-text i n a b c d v m) (str "((F = " (fold (λ (r x) (str r " " x)) "blt_put" (list i n a b c d v)) #" /\ " (name-is m b) #") /\ " (end-kinds i b m) ")"))
 		(theorem F ble_endC ((F E X T I B class) (i n a b c d v r m set) (bound s set))
@@ -130,10 +130,12 @@
 		# --The 3 ends. The record R has the op I, and the block or the name b
 		(theorem F ble_putBare ((R I B class)) #"R = blv_put (pAdd mz I) mz mz B mz mz mz /\ pNat I -> R = blt_put I mz mz B mz mz mz"
 			(tr 'anl `(Lsyl ble_putC (iand (Dadd01 anr) ,same))))
+		(theorem F ble_fewLess ((X class)) #"pNat X /\ ~ paLT (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))))) X -> paLT X blc_names" (proof (by lia :cert ((0 1)))))
+		(theorem F ble_fewNames ((X class)) "blv_isFew X -> paLT X blc_names" 'ble_fewLess)
 		(theorem F ble_goesTo ((G A P b E class) (bound s set)) #"blv_blockGoes P G b A E -> E. s blv_goes G A s E"
 			(named '(!! eximi s (!! eex k anr))))
 		(define (kind s)
-			(str "(blt_names E X " s " /\\ (I = blc_op_jump /\\ T = sx_bJump m " s " \\/ I = blc_op_jump_indirect /\\ (bls_isName B /\\ T = sx_bJumpInd m " s ")))"))
+			(str "((blt_names E X " s " /\\ paLT E blc_names) /\\ (I = blc_op_jump /\\ T = sx_bJump m " s " \\/ I = blc_op_jump_indirect /\\ (bls_isName B /\\ T = sx_bJumpInd m " s ")))"))
 		(theorem F ble_kindC ((E X T I B class) (m r s set)) (str "r = s -> (" (kind "r") " <-> " (kind "s") ")") (proof (by congr)))
 		(theorem F ble_kindIs ((E X T I B class) (m s set) (bound r set)) (str (kind "s") " -> E. r " (kind "r")) (named '(!! xPut r xSetS (mpbird (Lsyl ble_kindC anr) anl))))
 		(define (the-record k) (str "(blv_put (pAdd mz " (text k) ") mz mz b mz mz mz)"))
@@ -156,7 +158,7 @@
 							(iand (iand (iand ,is-term ,head) ,(short (string->symbol (str "blq_end" (substring name 1 (string-length name)))) is-term
 									`(Lsyl ,fits (iand ,(snd (fields rec)) ,(tr '(La1i (ax_mp sx_arg2Node ble_countC)) (snd list-of))))))
 								(!! ialda l (Lsyl (ble_endIs ,(num k) xSetS) (iand (iand ,(is k) ,(term-is (at 4 3) name?))
-									(orld (Lsyl ble_kindIs (iand (Lsyl ble_namesIs (iand anr ,(at 4 2))) ,kind))))))))))))))
+									(orld (Lsyl ble_kindIs (iand (iand (Lsyl ble_namesIs (iand anr ,(at 4 2))) (Lsyl ble_fewNames (Lsyl anl (Lsyl anl ,(at 4 1))))) ,kind))))))))))))))
 		(define at-place #"ble_agrees G D /\ (")
 		(define (with-names k) (str "(blv_record O (blv_at p t) " (the-record k) #" e V /\ blv_names O (blv_at p t) mz A u1 e)"))
 		(theorem F ble_jumpEnd ((O P G D A K V class) (p t b set) (bound e set)) (str at-place #"(K = yb_jump b A /\ blv_blockGoes P G b A e) /\ " (with-names 20) ") -> ble_closes O p t V")

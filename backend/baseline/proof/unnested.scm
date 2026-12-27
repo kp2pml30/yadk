@@ -9,7 +9,7 @@
 		(only (backend object proof simtac) congr)
 		(backend baseline proof induct)
 		(prefix (only (backend baseline proof loopshapes) F) backend/baseline/proof/loopshapes:))
-	(export F)
+	(export F count-rows)
 	(begin
 		(define F (unit "backend/baseline/proof/unnested"))
 		(import-unit F backend/baseline/proof/loopshapes:F)
@@ -109,7 +109,7 @@
 		(define (arms in weight mode)
 			`(Lsyl (blt_overArms ,(car weight) ,S) (iand (iand (iand ,(a-body (in 0) not-blocks) (iand ,(in 1) ,(a-body (in 2) not-blocks))) ,(cadr weight)) ,mode)))
 		(define same-row (λ (lemma . path) (λ (in at) `(Lsyl (blt_overSame ,item-set ,S) (iand (iand ,(a-body (in 0) not-blocks) ,(known-as lemma (apply at path))) ,not-blocks)))))
-		(define rows
+		(define count-rows
 			(list
 				(row 'end (λ (in at) `(Lsyl (blt_overEnd ,item-set ,S) (iand ,(known-as '(!! blt_lowEnd f e x t) (at 'anl 'anl)) ,not-blocks))))
 				(row 'let (same-row '(!! blt_lowLet f e x d n o w) 'anl 'anl 'anr 'anl))
@@ -120,7 +120,7 @@
 				(row 'lift (λ (in at) `(Lsyl blt_overHigh (iand ,(in 0) (iand ,(on 'anr 'anr) (Lsyl ,(at 'anl 'anr 'anl) anl))))))
 				(row 'none (λ (in at) '(La1i (ax_mp tru blt_overNone))))
 				(row 'block (λ (in at) `(Lsyl (blt_overBlock ,item-set ,S) (iand (iand ,(a-body (in 0) not-blocks) ,(in 1)) ,(known-as '(!! blt_lowStart f e x o) (at 'anl 'anr 'anl 'anl))))))))
-		(define F (shows-induction F "blt_counting" '(Wt Rr) '(V Ls Z Rr En) "blt_counted" rows))
+		(define F (shows-induction F "blt_counting" '(Wt Rr) '(V Ls Z Rr En) "blt_counted" count-rows))
 		(theorem F pub blt_awaitsOver ((V Ls Z Rr En Wt class) (bound q s d h r i x c j k set))
 			(str weighs #" /\ (blt_shows V Ls Z Rr En (blt_is q s d h r i x c j) /\ (pNat k /\ blt_awaits Wt c k)) -> (q = u1 -> blt_awaits Wt r k) /\ (~ q = u1 -> blt_awaits Wt r (ms k))")
 			`(Lsyl (blt_overAt ,S) (iand (Lsyl blt_countedOut (iand (Lsyl (blt_countingAt ,S ,S ,S ,S ,S ,S ,S ,S ,S) (Lsyl blt_countingAll ,(on 'anr 'anl))) anl)) ,(on 'anr 'anr))))
@@ -131,12 +131,12 @@
 		(define top-text (str "blr_topmost A S Zs Dp Lo Wt -> " topped))
 		(theorem F blr_toppedOn ((A S Zs Dp Lo Wt class) (bound m u f r n set)) top-text (alls '(m u f r n) 'Lid))
 		(define F (fold (over-classes '(A S Zs Dp Lo Wt)) F (list (list 'blr_toppedOn '(m u f r n) top-text))))
-		(theorem F blr_noneOpen ((B class)) "pNat B -> pAdd B (pMul blc_size_branch mz) = B" (proof (by lia)))
+		(theorem F blr_openNone ((B class)) "pNat B -> pAdd B (pMul blc_size_branch mz) = B" (proof (by lia)))
 		(theorem F pub blr_unnestedAt ((M A B S Z Zs Dp Lo Wt Un F R K class) (hM "xSet M") (hF "xSet F") (hR "xSet R") (hU "xSet Un"))
 			(str #"(blr_topmost A S Zs Dp Lo Wt /\ (pr M (pr Un (pr F R)) e. Lo /\ blr_coming M A S Zs Dp (pr F R))) /\ ((mem_raw_loadRel M (pAdd A blf_top) u8 (pAdd A blf_stack) /\ blt_awaits Wt (pr F R) K) /\ "
 				#"(pNat B /\ (pNat K /\ Z = pAdd B (pMul blc_size_branch K)))) -> blr_unnested M A B Z F")
 			(let ((none `(!! opsUse k1(Lsyl blr_natSet ,(on 'anl 'anr 'anr 'anr 'anl)) (mEqTrd (opsSym anr) (Lmpd
 						(iand (iand ,(on 'anl 'anl 'anl 'anr) (iand ,(on 'anl 'anl 'anr 'anl 'anl) (iand ,(on 'anl 'anr 'anr) ,(on 'anl 'anr 'anl)))) (mpbird (Lsyl blt_countC anr) ,(on 'anl 'anl 'anr 'anl 'anr)))
 						(Lsyl (blr_toppedOnAt hM hU hF hR xSetS) ,(on 'anl 'anl 'anl 'anl)))))))
-				(named `(exp (mEqTrd ,(on 'anl 'anr 'anr 'anr 'anr) (mEqTrd (sylc pAddEq ,same (sylc pMulEq ,same ,none)) (Lsyl blr_noneOpen ,(on 'anl 'anr 'anr 'anl))))))))
+				(named `(exp (mEqTrd ,(on 'anl 'anr 'anr 'anr 'anr) (mEqTrd (sylc pAddEq ,same (sylc pMulEq ,same ,none)) (Lsyl blr_openNone ,(on 'anl 'anr 'anr 'anl))))))))
 ))

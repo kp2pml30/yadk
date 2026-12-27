@@ -10,11 +10,11 @@
 		(only (backend baseline proof made) on sym cases)
 		(only (backend baseline proof common) offset)
 		(only (backend baseline proof quiets) put)
-		(prefix (only (backend baseline proof fitted) F) backend/baseline/proof/fitted:))
+		(prefix (only (backend baseline proof enpairs) F) backend/baseline/proof/enpairs:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/entering"))
-		(import-unit F backend/baseline/proof/fitted:F)
+		(import-unit F backend/baseline/proof/enpairs:F)
 		(define (str . parts) (flat (foldr string-append "" parts)))
 		(define V 'xSetS)
 		(define pair `(xSetP ,V ,V))

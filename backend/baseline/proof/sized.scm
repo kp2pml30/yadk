@@ -79,13 +79,13 @@
 
 		# --Names with this number have room wherever others with it are known
 		(theorem F blr_sizeC ((C K Y class)) "K = C -> (pr blc_names K e. Y <-> pr blc_names C e. Y)" (proof (by congr)))
-		(theorem F blr_fitsUpTo ((C Y H class) (t set) (bound c set) (hC "xSet C")) #"blr_upTo Y t /\ (pr blc_names C e. Y /\ blr_fitting C H) -> blr_upTo H t"
+		(theorem F blr_fitsCountNat ((C Y H class) (bound c set) (hC "xSet C")) #"blr_countNat Y /\ (pr blc_names C e. Y /\ blr_fitting C H) -> blr_countNat H"
 			(let ((same-one `(Lsyl (blr_singleThen ,names-set ,V hC) (iand ,(on 'anl 'anr 'anr 'anl) (iand anr ,(on 'anl 'anr 'anr 'anr))))))
-				`(!! iald c (exp (Lmpd (mpbird (Lsyl blr_sizeC ,same-one) ,(on 'anl 'anr 'anl)) (Lsyl (!! eal c) (Lsyl (!! blr_upToAll c) ,(on 'anl 'anl))))))))
+				`(!! iald c (exp (Lmpd (mpbird (Lsyl blr_sizeC ,same-one) ,(on 'anl 'anr 'anl)) (Lsyl (!! eal c) (Lsyl (!! blr_countNatAll c) ,(on 'anl 'anl))))))))
 		(define F (add-public F 'blr_fitsRoom '((A C M Y H class) (hC "xSet C") (hM "xSet M") (hY "xSet Y"))
 			#"pr M Y e. blr_ranked A /\ (pr blc_names C e. Y /\ blr_fitting C H) -> blr_room M A H"
 			(named `(Lmpd (Lsyl (!! blr_roomOut t) (Lsyl anr (Lsyl (bi1i (!! blr_rankedIs s l x y hM hY)) anl)))
-				(!! opsElim t (exp (Lsyl (!! blr_roomOf t) (iand anrl (Lsyl (!! blr_fitsUpTo c hC) (iand anrr ,(on 'anl 'anr)))))))))))
+				(!! opsElim t (exp (Lsyl (!! blr_roomOf t) (iand anrl (Lsyl (!! blr_fitsCountNat c hC) (iand anrr ,(on 'anl 'anr)))))))))))
 
 		# --The generation is at most the last block: where neither is written, and where the first is the same and the second doesn't go down
 		(define same '(La1i mEqId))

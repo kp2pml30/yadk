@@ -52,6 +52,8 @@ def blr_namesGo (A B C S Nb Ev Eh En: class) (.m .n .h .f .e .x .v .l: set): wff
 def blr_fitting (C H: class): wff = $ blr_single H /\ pr blc_names C e. H $;
 def blr_dated (M A: class) (.g .c: set): wff = $ E. g E. c ((mem_raw_loadRel M (pAdd A blf_gen) u8 g /\ mem_raw_loadRel M (pAdd A blf_last_block) u8 c) /\ ~ paLT c g) $;
 def blr_dates (A Ev: class) (.m .y: set): wff = $ A. m A. y (pr m y e. Ev -> blr_dated m A) $;
+--| `Lo` has read only blocks that have started, so a fresh block isn't read yet
+def blr_begunOnly (A Lo: class) (.m .u .r: set): wff = $ A. m A. u A. r (pr m (pr u r) e. Lo -> blr_started m A u) $;
 def blr_sized (Ev A C: class) (.m .y: set): class = $ relationClass m y ((pr m y e. Ev /\ blr_dated m A) /\ pr blc_names C e. y) $;
 --| Behind a 1st arm the names that are known may be others than the `h` of `blt_shows`. A block or the start comes right behind another item only in rank 0, where
 --| `Ev` has any `h`
@@ -61,6 +63,10 @@ def blr_lone (C Ev Lo: class) (.m .u .i .f .e .x .r .l .t: set): wff = $ A. m A.
 --| For `Lo` any other item of rank 0 is done when it is at work
 def blr_lowsGo (Lo: class) (.m .u .f .e .x .r .l: set): wff = $
   A. m A. u A. f A. e A. x A. r ((pr m (pr u (pr (blt_with f e x) r)) e. Lo /\ (blt_isLow f /\ ~ E. l blt_starts f l)) -> pr m (pr u r) e. Lo) $;
+--| The blocks that an item of rank 1 at work names are there already
+def blr_calledThere (A Lo: class) (.m .u .i .n .a .b .c .d .v .e .x .r: set): wff = $
+  A. m A. u A. i A. n A. a A. b A. c A. d A. v A. e A. x A. r (pr m (pr u (pr (blt_with (blt_put i n a b c d v) e x) r)) e. Lo ->
+  ((i = blc_any_addr \/ i = blc_any_jump) -> blr_there m A (pAdd u1 b)) /\ (i = blc_op_new -> blr_there m A (pAdd u1 c) /\ blr_there m A (pAdd u1 d))) $;
 --| And where nothing is to come the program is whole: each block that was read has started, and there are as many as `finish` wants
 def blr_lasts (A Lo: class) (.m .u .c: set): wff = $
   A. m A. u (pr m (pr u mz) e. Lo -> blr_started m A u /\ (E. c (mem_raw_loadRel m (pAdd A blf_blocks_seen) u8 c /\ mem_raw_loadRel m (pAdd A blf_block_count) u8 c) /\

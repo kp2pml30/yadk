@@ -3,7 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(only (frontend lisp source machine) flat)
-		(only (frontend sx text terms) eqs)
+		(only (frontend sx text terms) eqs el-ex)
 		(backend object proof tac)
 		(prefix (only (backend baseline proof opbooks) F) backend/baseline/proof/opbooks:)
 		(prefix (only (backend baseline proof narrow) F) backend/baseline/proof/narrow:))
@@ -70,21 +70,30 @@
 		# --The claim for a body, from any entries that were there before
 		(def F pub blp_codeStart ((W N K class) (g x a e set)) wff
 			#"((pNat a /\ blp_entries e a) /\ (blv_fine W N g K /\ (pNat N /\ ~ paLT blv_mostNames N))) /\ blp_hasAny x")
-		(define (booked h b) (str #"((pNat " b #" /\ blp_entries " h " " b #") /\ blp_keeps e " h #") /\ A. f (blp_keeps " h " f -> blp_bodySplits O C L f U N K V x a " b ")"))
+		# with all entries F that keep those of H the body splits these blocks off
+		(define body-later "A. f (blp_keeps H f -> blp_bodySplits O C L f U N K V X A B)")
+		(def F local blp_bodyLater ((O C L U N K V X A B H class) (dummy f set)) wff body-later)
+		(theorem F blp_bodyLaterOut ((O C L U N K V X A B H class) (bound f set)) (str "blp_bodyLater O C L U N K V X A B H -> " body-later) 'Lid)
+		(theorem F blp_bodyLaterMade ((O C L U N K V X A B H class) (bound f set)) (str body-later " -> blp_bodyLater O C L U N K V X A B H") 'Lid)
+		(define op-later "A. f (blp_keeps H f -> blp_opSplits f N X F A T B)")
+		(def F local blp_opLater ((N X F A T B H class) (dummy f set)) wff op-later)
+		(theorem F blp_opLaterOut ((N X F A T B H class) (bound f set)) (str "blp_opLater N X F A T B H -> " op-later) 'Lid)
+		(theorem F blp_opLaterMade ((N X F A T B H class) (bound f set)) (str op-later " -> blp_opLater N X F A T B H") 'Lid)
+		(define (booked h b) (str #"((pNat " b #" /\ blp_entries " h " " b #") /\ blp_keeps e " h #") /\ blp_bodyLater O C L U N K V x a " b " " h))
 		(define claim (str "E. h E. b (" (booked "h" "b") ")"))
 		(define all-claims (str "A. g A. x A. a A. e (blp_codeStart W N K g x a e -> " claim ")"))
-		(def F local blp_codeBooked ((O C L W U N K V class) (dummy g x a e h b f set)) wff all-claims)
-		(theorem F blp_bookedAll ((O C L W U N K V class) (bound g x a e h b f set)) (str "blp_codeBooked O C L W U N K V -> " all-claims) 'Lid)
-		(theorem F blp_bookedMade ((O C L W U N K V class) (bound g x a e h b f set)) (str all-claims " -> blp_codeBooked O C L W U N K V") 'Lid)
-		(theorem F blp_bookedAt ((O C L W U N K V class) (bound g x a e h b f set)) (str "blp_codeBooked O C L W U N K V -> blp_codeStart W N K g x a e -> " claim)
-			(eals '(g x a e) '(!! blp_bookedAll g x a e h b f)))
-		(define all-bound '(g x a e h b f))
+		(def F local blp_codeBooked ((O C L W U N K V class) (dummy g x a e h b set)) wff all-claims)
+		(theorem F blp_bookedAll ((O C L W U N K V class) (bound g x a e h b set)) (str "blp_codeBooked O C L W U N K V -> " all-claims) 'Lid)
+		(theorem F blp_bookedMade ((O C L W U N K V class) (bound g x a e h b set)) (str all-claims " -> blp_codeBooked O C L W U N K V") 'Lid)
+		(theorem F blp_bookedAt ((O C L W U N K V class) (bound g x a e h b set)) (str "blp_codeBooked O C L W U N K V -> blp_codeStart W N K g x a e -> " claim)
+			(eals '(g x a e) '(!! blp_bookedAll g x a e h b)))
+		(define all-bound '(g x a e h b))
 		(define (claims body) `(Lsyl (!! blp_bookedMade ,@all-bound) ,(ialds '(g x a e) `(exp ,body))))
 
 		# with B and H for the last number and the entries
-		(theorem F blp_claimC ((O C L U N K V class) (e x a h g b d set) (bound f set)) (str #"h = g /\ b = d -> ((" (booked "h" "b") ") <-> (" (booked "g" "d") "))") (proof (by congr)))
-		(theorem F blp_claimOf ((O C L U N K V class) (e x a g d set) (bound h b f set)) (str (booked "g" "d") " -> " claim)
-			(named `(!! xPut h ,V (!! xPut b ,V (mpbird (Lsyl (!! blp_claimC f) (iand anlr anr)) ,(up 2))))))
+		(theorem F blp_claimC ((O C L U N K V class) (e x a h g b d set)) (str #"h = g /\ b = d -> ((" (booked "h" "b") ") <-> (" (booked "g" "d") "))") (proof (by congr)))
+		(theorem F blp_claimOf ((O C L U N K V class) (e x a g d set) (bound h b set)) (str (booked "g" "d") " -> " claim)
+			(named `(!! xPut h ,V (!! xPut b ,V (mpbird (Lsyl blp_claimC (iand anlr anr)) ,(up 2))))))
 
 		(theorem F blp_mostNext ((N class)) #"pNat N /\ paLT N (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))))))) -> ~ paLT (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))))))) (ms N)" (proof (by lia :cert ((0 1)))))
 		(theorem F blp_mostFew ((N class)) #"pNat N /\ ~ paLT (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))))))) N -> paLT N (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))" (proof (by lia :cert ((0 1)))))
@@ -94,51 +103,55 @@
 		(theorem F blp_fineTypesIn ((W N K G class) (g set)) "g = G -> (blv_fine W N g K <-> blv_fine W N G K)" (proof (by congr)))
 		(theorem F blp_anyIn ((X x class)) "x = X -> (blp_hasAny x <-> blp_hasAny X)" (proof (by congr)))
 		(theorem F blp_bodyTypesC ((O C L E U N K V A B X Y class)) "X = Y -> (blp_bodySplits O C L E U N K V X A B <-> blp_bodySplits O C L E U N K V Y A B)" (proof (by congr)))
-		(define (at-f d keeps) `(Lmpd ,keeps (Lsyl (!! eal f) ,d)))
+		(define (at-f out d keeps) `(Lmpd ,keeps (Lsyl (!! eal f) (Lsyl (!! ,out f) ,d))))
+		(define (later body) `(Lsyl (!! blp_bodyLaterMade f) (!! iald f (exp ,body))))
 		# the names of a let, with T for the type of what its op gives
-		(theorem F blp_opBookedOut ((F class) (n x a e set) (bound t h b f set))
+		(theorem F blp_opBookedAll ((F class) (n x a e set) (bound t h b f set))
 			#"blp_opBooked F n x a e -> E. t E. h E. b (((pNat b /\ blp_entries h b) /\ blp_keeps e h) /\ A. f (blp_keeps h f -> blp_opSplits f n x F a t b))" 'Lid)
+		(theorem F blp_opBookedOut ((F class) (n x a e set) (bound t h b set))
+			#"blp_opBooked F n x a e -> E. t E. h E. b (((pNat b /\ blp_entries h b) /\ blp_keeps e h) /\ blp_opLater n x F a t b h)"
+			(named `(Lmpd (!! blp_opBookedAll t h b f) (!! eximd t (!! eximd h (!! eximd b (exp (iand anrl (Lsyl (!! blp_opLaterMade f) anrr)))))))))
 		(theorem F blp_stepLet ((O C L W class) (bound u n f1 k v w set) (bound g x a e h b f t s h1 c g1 x1 set))
 			#"blv_lispOp O C L n u f1 w /\ (xSet (ms n) -> blp_codeBooked O C L W w (ms n) k v) -> blp_codeBooked O C L W u n (yb_let n f1 k) v"
 			(let* ((start (λ (d . st) (apply from (cons d (cons 'anr st))))) (nat-n (λ (d) (start d 'anl 'anr 'anr 'anl))) (few (λ (d) `(Lsyl (!! blp_narrowLet s) ,(start d 'anl 'anr 'anl)))))
 				(named (claims
 					`(Lmpd ,(snd (few 0)) (!! opsElim s (exp
-						(Lmpd (Lsyl (Lsyl (!! blp_opBookedOut t h1 c f) blp_opBooks) (iand (iand (iand ,(start 1 'anl 'anl) (iand ,(nat-n 1) ,(fst (few 1)))) ,(start 1 'anr)) ,(from 2 'anl))) ,(elims '(t h1 c)
+						(Lmpd (Lsyl (Lsyl (!! blp_opBookedOut t h1 c) blp_opBooks) (iand (iand (iand ,(start 1 'anl 'anl) (iand ,(nat-n 1) ,(fst (few 1)))) ,(start 1 'anr)) ,(from 2 'anl))) ,(elims '(t h1 c)
 							`(!! opsUse g1 (La1i (yl_setSet ,V (xSetP ,V ,V))) (!! opsUse x1 (Lsyl (!! blp_typedOf x1 k9) ,(nat-n 3))
 								(Lmpd (Lmpd
 										(iand (iand ,(from 2 'anr 'anl 'anl) (iand (mpbird (Lsyl blp_fineTypesIn ,(from 1 'anr)) ,(from 3 'anr)) (iand (Lsyl pSuccNat ,(nat-n 4)) (Lsyl blp_mostNext (iand ,(nat-n 4) ,(fst (few 4)))))))
 											(mpbird (Lsyl blp_anyIn anr) (Lsyl blp_anyMore ,(start 4 'anr))))
-										(Lsyl (!! blp_bookedAt g1 x1 c h1 h b f) (Lmpd (Lsyl abl_natSet (Lsyl pSuccNat ,(nat-n 4))) ,(from 5 'anr))))
+										(Lsyl (!! blp_bookedAt g1 x1 c h1 h b) (Lmpd (Lsyl abl_natSet (Lsyl pSuccNat ,(nat-n 4))) ,(from 5 'anr))))
 									(!! eximd h (!! eximd b (exp (iand
 										(iand ,(from 0 'anr 'anl 'anl) (Lsyl blp_keepsTwo (iand ,(from 3 'anr 'anl 'anr) ,(from 0 'anr 'anl 'anr))))
-										(!! iald f (exp (Lsyl (!! blp_splitLet u n f1 k v w x t a b c) (iand
-											(iand ,(from 7 'anl) ,(at-f (from 4 'anr 'anr) `(Lsyl blp_keepsTwo (iand ,(from 1 'anr 'anl 'anr) anr))))
-											(mpbid (Lsyl blp_bodyTypesC ,(from 2 'anr)) ,(at-f (from 1 'anr 'anr) 'anr))))))))))))))))))))))
+										,(later `(Lsyl (!! blp_splitLet u n f1 k v w x t a b c) (iand
+											(iand ,(from 7 'anl) ,(at-f 'blp_opLaterOut (from 4 'anr 'anr) `(Lsyl blp_keepsTwo (iand ,(from 1 'anr 'anl 'anr) anr))))
+											(mpbid (Lsyl blp_bodyTypesC ,(from 2 'anr)) ,(at-f 'blp_bodyLaterOut (from 1 'anr 'anr) 'anr)))))))))))))))))))))
 		(theorem F blp_stepBranch ((O C L W class) (bound u n y1 k j v w e1 set) (bound g x a e h b f h1 c set))
 			(str "blv_record O u (blv_put (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz y1 mz mz mz) mz w /\\ "
 				#"(blp_codeBooked O C L W w n k e1 /\ blp_codeBooked O C L W e1 n j v) -> blp_codeBooked O C L W u n (yb_branch y1 k j) v")
 			(let* ((fine (λ (d) `(Lsyl blp_narrowBranch ,(from d 'anr 'anl 'anr 'anl))))
 					(goes (λ (d has arm) `(iand (iand ,has (iand ,(arm (fine d)) ,(from d 'anr 'anl 'anr 'anr))) ,(from d 'anr 'anr)))))
 				(named (claims
-					`(Lmpd (Lmpd ,(goes 0 (from 0 'anr 'anl 'anl) fst) (Lsyl (!! blp_bookedAt g x a e h1 c f) ,(from 1 'anr 'anl))) ,(elims '(h1 c)
-						`(Lmpd (Lmpd ,(goes 1 (from 0 'anr 'anl 'anl) snd) (Lsyl (!! blp_bookedAt g x c h1 h b f) ,(from 2 'anr 'anr)))
+					`(Lmpd (Lmpd ,(goes 0 (from 0 'anr 'anl 'anl) fst) (Lsyl (!! blp_bookedAt g x a e h1 c) ,(from 1 'anr 'anl))) ,(elims '(h1 c)
+						`(Lmpd (Lmpd ,(goes 1 (from 0 'anr 'anl 'anl) snd) (Lsyl (!! blp_bookedAt g x c h1 h b) ,(from 2 'anr 'anr)))
 							(!! eximd h (!! eximd b (exp (iand
 								(iand ,(from 0 'anr 'anl 'anl) (Lsyl blp_keepsTwo (iand ,(from 1 'anr 'anl 'anr) ,(from 0 'anr 'anl 'anr))))
-								(!! iald f (exp (Lsyl (!! blp_splitBranch u n y1 k j v w e1 x a b c) (iand ,(from 4 'anl) (iand
-									,(at-f (from 2 'anr 'anr) `(Lsyl blp_keepsTwo (iand ,(from 1 'anr 'anl 'anr) anr)))
-									,(at-f (from 1 'anr 'anr) 'anr)))))))))))))))))
+								,(later `(Lsyl (!! blp_splitBranch u n y1 k j v w e1 x a b c) (iand ,(from 4 'anl) (iand
+									,(at-f 'blp_bodyLaterOut (from 2 'anr 'anr) `(Lsyl blp_keepsTwo (iand ,(from 1 'anr 'anl 'anr) anr)))
+									,(at-f 'blp_bodyLaterOut (from 1 'anr 'anr) 'anr))))))))))))))))
 		(theorem F blp_stepReturn ((O C L W class) (bound u n k y1 v set) (bound g x a e h b f set)) (str return-given " -> blp_codeBooked O C L W u n (ll_return k y1) v")
-			(named (claims `(Lsyl (!! blp_claimOf h b f) (iand (iand ,(from 0 'anr 'anl 'anl) (La1i blp_keepsSelf))
-				(!! iald f (exp (Lsyl (!! blp_splitReturn u n k y1 v x a) (iand ,(from 2) ,(from 1 'anr 'anl 'anl 'anl))))))))))
+			(named (claims `(Lsyl (!! blp_claimOf h b) (iand (iand ,(from 0 'anr 'anl 'anl) (La1i blp_keepsSelf))
+				,(later `(Lsyl (!! blp_splitReturn u n k y1 v x a) (iand ,(from 2) ,(from 1 'anr 'anl 'anl 'anl)))))))))
 		(define apply-of (str #"(blv_record O u (blv_put (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz y1 k mz e1) (pAdd e1 n) v /\ (blv_args O u e1 l /\ blv_zeros O u e1 n))"))
 		(theorem F blp_stepApply ((O C L W class) (bound u n y1 l k e1 v set) (bound g x a e h b f h1 c set)) (str apply-of " -> blp_codeBooked O C L W u n (ll_apply y1 l k) v")
 			(let ((nat-a (λ (d) (from d 'anr 'anl 'anl 'anl))))
 				(named (claims `(Lmpd (Lsyl (!! blp_growOne h1 s1 b1 s2 n1 x1 i1 j1 ,V)
 						(iand ,(from 0 'anr 'anl 'anl) (iand (iand ,(from 0 'anr 'anl 'anr 'anr 'anl) (Lsyl blp_mostFew ,(from 0 'anr 'anl 'anr 'anr))) ,(from 0 'anr 'anr))))
-					(!! opsElim h1 (exp (!! opsUse c (Lsyl abl_natSet (Lsyl pSuccNat ,(nat-a 1))) (Lsyl (!! blp_claimOf h b f) (iand
+					(!! opsElim h1 (exp (!! opsUse c (Lsyl abl_natSet (Lsyl pSuccNat ,(nat-a 1))) (Lsyl (!! blp_claimOf h b) (iand
 						(iand (iand (mpbird (Lsyl bNatCong anr) (Lsyl pSuccNat ,(nat-a 2))) (mpbird (Lsyl blp_entriesC (iand ,same anr)) ,(from 1 'anr 'anl 'anl))) ,(from 1 'anr 'anl 'anr))
-						(!! iald f (exp (Lsyl (!! blp_splitApply u n y1 l k e1 v x a) (iand
-							(iand ,(from 4) (iand ,(nat-a 3) (Lsyl blp_keepsEntry (iand (iand anr (La1i (iani ,V (iani ,V ,V)))) ,(from 2 'anr 'anr))))) ,(from 1 'anr)))))))))))))))
+						,(later `(Lsyl (!! blp_splitApply u n y1 l k e1 v x a) (iand
+							(iand ,(from 4) (iand ,(nat-a 3) (Lsyl blp_keepsEntry (iand (iand anr (La1i (iani ,V (iani ,V ,V)))) ,(from 2 'anr 'anr))))) ,(from 1 'anr))))))))))))))
 
 		# --All bodies: a member of the relation is booked if those that it needs are
 		(define (fine-row y) (str "A. u A. n A. k A. v (" y " = blv_isCode u n k v -> blp_codeBooked O C L W u n k v)"))
@@ -155,7 +168,7 @@
 			"blp_codeBooked O C L W u1 n1 K v1 /\\ y = blv_isCode u1 n1 K v1 -> y ec. blp_codeFine O C L W"
 			(let ((halves `(xInjD (xSetP ,V ,V) (xSetP hK ,V) (xSetP ,V ,V) (xSetP ,V ,V) anr)))
 				(named `(sylc sx_elEq anr (sylc (!! sx_abI y1 z1 (!! blp_codeFineC u n k v)) (La1i (xSetP (xSetP ,V ,V) (xSetP hK ,V)))
-					(exp ,(ialds '(u n k v) `(exp (mpbid (Lsyl blp_codeBookedC (iand (xInjD ,V ,V ,V ,V (Lsyl anl ,halves)) (xInjD hK ,V ,V ,V (Lsyl anr ,halves)))) ,(from 2 'anl))))))))))
+					,(ialds '(u n k v) `(exp (mpbid (Lsyl blp_codeBookedC (iand (xInjD ,V ,V ,V ,V (Lsyl anl ,halves)) (xInjD hK ,V ,V ,V (Lsyl anr ,halves)))) ,(from 1 'anl)))))))))
 		(define code-let #"E. u E. n E. f E. k E. v E. w ((blv_lispOp O C L n u f w /\ blv_isCode w (ms n) k v e. i) /\ y = blv_isCode u n (yb_let n f k) v)")
 		(define code-branch (str "E. u E. n E. x E. k E. j E. v E. w E. e ((blv_record O u (blv_put (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz x mz mz mz) mz w /\\ "
 			#"(blv_isCode w n k e e. i /\ blv_isCode e n j v e. i)) /\ y = blv_isCode u n (yb_branch x k j) v)"))
@@ -173,14 +186,15 @@
 		(define (row names k-set p) (el-ex names `(exp (Lsyl (!! blp_codeFineMade u3 n3 k3 v3 ,k-set) (iand ,p ,(from 0 'anl 'anr))))))
 		(theorem F blp_codeFineRow ((O C L W class) (i y set) (bound o1 set)) "blp_codeRow O C L i y -> A. o1 (o1 es. i -> o1 ec. blp_codeFine O C L W) -> y ec. blp_codeFine O C L W"
 			(named `(eori (eori (eori
-				,(row '(u n f k v w) let-set `(Lsyl blp_stepLet (iand ,(from 1 'anl 'anl) (exp ,(member-of 1 'anr (from 2 'anl 'anr))))))
-				,(row '(u n x k j v w e) branch-set `(Lsyl blp_stepBranch (iand ,(from 1 'anl 'anl) (iand ,(member-of 0 `(La1i ,V) (from 1 'anl 'anr 'anl)) ,(member-of 0 `(La1i ,V) (from 1 'anl 'anr 'anr)))))))
-				,(row '(u n k x v) return-set `(Lsyl blp_stepReturn ,(from 1 'anl))))
-				,(row '(u n x l k e v) apply-set `(Lsyl blp_stepApply ,(from 1 'anl))))))
+				,(row '(u n f k v w) let-set `(Lsyl (!! blp_stepLet u n f k v w g8 x8 a8 e8 h8 b8 f8 t8 s8 h9 c8 g9 x9) (iand ,(from 1 'anl 'anl) (exp ,(member-of 1 'anr (from 2 'anl 'anr))))))
+				,(row '(u n x k j v w e) branch-set `(Lsyl (!! blp_stepBranch u n x k j v w e g8 x8 a8 e8 h8 b8 f8 h9 c8) (iand ,(from 1 'anl 'anl) (iand ,(member-of 0 `(La1i ,V) (from 1 'anl 'anr 'anl)) ,(member-of 0 `(La1i ,V) (from 1 'anl 'anr 'anr)))))))
+				,(row '(u n k x v) return-set `(Lsyl (!! blp_stepReturn u n k x v g8 x8 a8 e8 h8 b8 f8) ,(from 1 'anl))))
+				,(row '(u n x l k e v) apply-set `(Lsyl (!! blp_stepApply u n x l k e v g8 x8 a8 e8 h8 b8 f8 h9 c8) ,(from 1 'anl))))))
 		(theorem F blp_codeFineAll ((O C L W X class)) "sx_ind (blv_codeRule O C L) X -> X e. blp_codeFine O C L W"
 			(named '(!! sx_indInd2 i y o1 (Lcom12 (Lsyl (!! blp_codeFineRow o1) (bi1i blp_codeRowAt))))))
 		(theorem F pub blp_codeBooks ((O C L W N class) (u k v set) (bound g x a e h b f set))
 			(str #"blv_code O C L u N k v /\ blp_codeStart W N k g x a e -> E. h E. b (((pNat b /\ blp_entries h b) /\ blp_keeps e h) /\ "
 				"A. f (blp_keeps h f -> blp_bodySplits O C L f u N k v x a b))")
-			(named `(Lmpd anr (Lsyl (!! blp_bookedAt g x a e h b f) (Lsyl (!! blp_codeFineE u2 n2 k2 v2) (iand (Lsyl abl_natSet ,(on 'anr 'anl 'anr 'anr 'anl)) (Lsyl blp_codeFineAll anl)))))))
+			(named `(Lmpd (Lmpd anr (Lsyl (!! blp_bookedAt g x a e h b) (Lsyl (!! blp_codeFineE u2 n2 k2 v2) (iand (Lsyl abl_natSet ,(on 'anr 'anl 'anr 'anr 'anl)) (Lsyl blp_codeFineAll anl)))))
+				(!! eximd h (!! eximd b (exp (iand anrl (Lsyl (!! blp_bodyLaterOut f) anrr))))))))
 	))

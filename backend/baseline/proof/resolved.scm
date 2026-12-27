@@ -134,7 +134,7 @@
 					(both (λ (first second) `(Lsyl blm_sameThen (iand (Lsyl blm_sameLess (iand (Lsyl blm_lessLeft ,first) ,same-m)) (Lsyl blm_sameLess (iand (Lsyl blm_lessRight ,second) ,same-n))))))
 					(out (region-less ord '((O End)) '((O End)))))
 				(named `(iand (iand
-						(Lsyl (blr_stateResolved hA hB hC hO hG hZ) (iand ,(a 'state) (iand ,(both out `(Lsyl blr_blockWord ,near-p)) (iand
+						(Lsyl (blr_stateResolved hA hB hC hO hG hZ) (iand ,(a 'state) (iand ,(both out `(Lsyl blr_blockWordLess ,near-p)) (iand
 							(Lsyl blo_keep (iand (iand ,(w 'anl 'anr) ,same-n) (iand ,(a 'nat-o) (Lsyl blr_afterOne (iand (iand ,ord ,(a 'nat-i)) ,near-p)))))
 							(Lmpd (Lmpd ,(pth (a 'to) 'anr 'anr) (Lsyl blr_textOwed (iand ,(a 'owed) ,here))) (Lsyl blt_owedText (iand ,(w 'anr 'anl 'anl) ,here)))))))
 						(iand (iand (iand ,(w 'anr 'anl 'anl) ,(w 'anr 'anl 'anr)) ,(a 'linked)) (iand ,(a 'size)
@@ -171,7 +171,7 @@
 					(gl0 `(Lmpd ,(on 'anr 'anr) (eord ,(bit 0) ,(bit 1)))) (gl (up1 gl0))
 					(stays (λ (k set p) (let ((t (list (list k (+ k 8))))) `(Lmpd ,p (Lsyl (blm_sameLoad blm_addSet ,set) (iand ,same-m (iand (Lsyl blr_fieldNat (iand (Lsyl bls_natA ,ord) ,(n k))) ,(region-far-word ord k (region-far ord '((O End)) t) t))))))))
 					(count (pth pre-p 'anr 'anl 'anr)) (nat-e (fst (snd `(Lsyl blm_loadBits ,count)))) (few-is (on 'anr 'anr))
-					(natN (pth ready 'anl 'anr)) (x-less `(Lsyl (!! blr_addressLess a b1) ,(pth at 'anr 'anl))) (base-p `(Lsyl blr_wordArea (iand (iand ,area ,ord) ,near-p)))
+					(natN (pth ready 'anl 'anr)) (x-less `(Lsyl (!! blr_addressLess a b1) ,(pth at 'anr 'anl))) (base-p `(Lsyl blr_nearArea (iand (iand ,area ,ord) ,near-p)))
 					(args `(Lsyl blr_args4 (iand ,(fst gl) (iand (Lsyl bls_natA ,ord) (iand (Lsyl blt_wordNat ,near-p) ,(fst x-less))))))
 					(go (λ (way more) (let ((k (apply way-steps way)))
 						`(exp (Lmpd (Lsyl (!! ,(string->symbol (str (car way) "_in")) n xSetS) (iand (iand (iand ,(pth ready 'anl 'anl) ,natN) (Lsyl (blk_sameArea hA) (iand ,same-m ,(snd ready)))) (iand
@@ -218,7 +218,7 @@
 			(str "(" pre #" /\ " after #") /\ (mem_raw_loadRel M " (word "L") #" u8 E /\ ~ blr_odd E) -> " goal)
 			(let* ((top (λ (k) (foldr (λ (_ r) (cons 'anl r)) '() (iota 0 1 k)))) (at-h (λ (k) (apply on (append (top k) '(anl anl)))))
 					(parts (λ (k f) (let* ((h (at-h k)) (all-block (pth h 'anl 'anr)) (all (fst all-block)) (at (snd all-block))) (f h all at (λ (x) (all-part all x)) (near-of all at)))))
-					(entry (parts 0 (λ (h all at a near-p) `(Lsyl (!! blr_wordOf l) (iand ,(a 'table) ,(pth at 'anl))))))
+					(entry (parts 0 (λ (h all at a near-p) `(Lsyl (!! blr_tableWord l) (iand ,(a 'table) ,(pth at 'anl))))))
 					(waiting (parts 1 (λ (h all at a near-p)
 						`(Lsyl (!! blr_waitingEntry p d x q f) (iand (mpbid ,(congr 'congr_blt_entry same same same same same `(sylc abp_loadUniq ,(on 'anr 'anl) ,(on 'anl 'anr 'anl))) ,(on 'anr 'anr)) ,(on 'anl 'anr 'anr))))))
 					# E, P and D are known: 1 level for the word and 1 for them
@@ -226,13 +226,13 @@
 						(let* ((i (a 'nat-i)) (ord (a 'order)) (ready (pth h 'anl 'anl)) (nats `(iand (iand (Lsyl bls_natA ,ord) (Lsyl bls_natS ,ord)) (iand ,(a 'nat-o) ,i))))
 							`(Lsyl (!! blr_loopsIs n1) (Lsyl (blr_loopsAll hA hBo hC hO hG hL ,V ,V) (iand
 								(iand (iand (iand (iand ,ready ,(a 'ground)) (iand ,(a 'linked) (iand (iand ,i (Lsyl blr_roomFour (iand ,nats ,(a 'room))))
-											(iand ,(pth at 'anr) (Lsyl blm_baseBits (Lsyl blr_wordArea (iand (iand ,(a 'area) ,ord) ,near-p)))))))
+											(iand ,(pth at 'anr) (Lsyl blm_baseBits (Lsyl blr_nearArea (iand (iand ,(a 'area) ,ord) ,near-p)))))))
 										,(a 'owed))
 									(iand (sylc pAddNat ,(n end-steps) ,(pth ready 'anl 'anr)) (Lsyl (!! blr_lastTurns m w k g n v i hA hBo hC hO hG hZ hE) ,(on 'anl 'anl 'anl))))
 								,(on 'anr 'anl 'anr))))))))
 					(start (parts 3 (λ (h all at a near-p) `(Lsyl (!! blr_waitsFrom l e j b1 p1 q1 g1) (iand (iand ,(pth (a 'to) 'anl 'anl) (iand ,(a 'owed) ,(a 'holes))) ,(on 'anl 'anr 'anr))))))
 					(p-is (on 'anl 'anr 'anl 'anl)))
 				(named `(Lmpd ,entry (!! opsElim e (exp (Lmpd ,waiting (!! opsElim p (!! opsElim d (exp (Lmpd (Lsyl anr ,loops) (!! opsElim n1 (exp (Lsyl (!! blr_resolvedMake p n1) (iand ,(on 'anr 'anl)
-					(mpbid (Lsyl blr_startC ,(tr `(Lsyl blr_zeroMore (sylc pMulNat ,(n 2) ,(fst p-is))) (sym (snd p-is))))
+					(mpbid (Lsyl blr_startC ,(tr `(Lsyl blr_entryZero (sylc pMulNat ,(n 2) ,(fst p-is))) (sym (snd p-is))))
 						(Lmpd (iand ,start (La1i (ax_mp mEqId orl))) (Lsyl (blr_onFrom hM hV hK) ,(on 'anr 'anr))))))))))))))))))))
 ))

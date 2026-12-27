@@ -157,10 +157,10 @@
 						,(no 'anrl (on 'anl 'anr 'anl)))))
 					(exp (Lmpd ,(rows (on 'anl 'anr 'anr)) (eord ,(no (on 'anl 'anr 'anl) 'anrl)
 						(exp (Lmpd (iand ,(on 'anl 'anr 'anr) anrr) (Lsyl (!! eal w) (Lsyl (!! eal z) (Lsyl (!! eal x) (Lsyl (!! blr_singleAll x z w) ,(in 3))))))))))))))))))
-		(theorem F blr_argsUpTo ((I X Y class) (t set) (bound c set)) "blr_upTo Y t -> blr_upTo (blr_args I X Y) t"
-			`(!! iald c (exp (Lmpd (Lsyl (blr_argsKept xSetS) anr) (Lsyl (!! eal c) (Lsyl (!! blr_upToAll c) anl))))))
+		(theorem F blr_argsCountNat ((I X Y class) (bound c set)) "blr_countNat Y -> blr_countNat (blr_args I X Y)"
+			`(!! iald c (exp (Lmpd (Lsyl (blr_argsKept xSetS) anr) (Lsyl (!! eal c) (Lsyl (!! blr_countNatAll c) anl))))))
 		(theorem F blr_argsRoom ((M A I X Y class) (bound t c set)) "blr_room M A Y -> blr_room M A (blr_args I X Y)"
-			`(Lmpd (!! blr_roomOut t) (!! opsElim t (exp (Lsyl (!! blr_roomOf t) (iand anrl (Lsyl (!! blr_argsUpTo c) anrr)))))))
+			`(Lmpd (!! blr_roomOut t) (!! opsElim t (exp (Lsyl (!! blr_roomOf t) (iand anrl (Lsyl (!! blr_argsCountNat c) anrr)))))))
 		(define next "(pAdd u1 L)")
 		(define was (str "(" (word "M" "last_block" "L") #" /\ (pNat L /\ paLT " next " u10000000000))"))
 		(define now (str "(" (word "N" "last_block" next) #" /\ " (word "N" "scope" next) ")"))

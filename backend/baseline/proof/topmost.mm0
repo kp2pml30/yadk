@@ -1,0 +1,15 @@
+import "loopshapes.mm0";
+import "course.mm0";
+import "ontop.mm0";
+--| From each place of `G` on, in any memory that is `O` outside of the `W` octets at `A`, no item opens a body while one is to end
+def blt_topPlaces (A S Zs Dp G O W: class) (.m .q .i .r: set): wff = $ A. m A. q A. i A. r (
+  (blm_same (blm_span A (pAdd A W)) O m /\ pr q i e. G) /\ blt_comes m (blr_aparts A S) (blr_outside A S) (pAdd A blf_stack) Zs Dp (pAdd A blf_stack) q r ->
+    blt_onTop blt_weights r) $;
+--| The same for 1 place `Q`; it's handed on to the one behind the record there
+def blt_topPlace (A S Zs Dp O W Q: class) (.m .r: set): wff = $ A. m A. r (
+  blm_same (blm_span A (pAdd A W)) O m /\ blt_comes m (blr_aparts A S) (blr_outside A S) (pAdd A blf_stack) Zs Dp (pAdd A blf_stack) Q r -> blt_onTop blt_weights r) $;
+theorem blt_topPlacesOf (A S Zs Dp G O W: class) {q i: set}: $ A. q A. i (pr q i e. G -> blt_topPlace A S Zs Dp O W q) -> blt_topPlaces A S Zs Dp G O W $;
+theorem blt_topNext (A S Zs Dp O W T Q F E X: class) (hQ: $ xSet Q $) (hF: $ xSet F $) (hE: $ xSet E $) (hX: $ xSet X $):
+  $ (blt_topPlace A S Zs Dp O W Q /\ blt_record O T Q F E X) /\ ((blm_far (blm_span A (pAdd A W)) T /\ blm_less T (blr_outside A S)) /\ pr mz F e. Dp) ->
+    blt_topPlace A S Zs Dp O W (pAdd (pAdd Q blc_size_record) (pMul u8 E)) $;
+theorem blr_topmostOf (A S Zs Dp N K E G O W: class): $ blt_topPlaces A S Zs Dp G O W -> blr_topmost A S Zs Dp (blp_lo A N K E G O W) blt_weights $;

@@ -1,0 +1,56 @@
+import "lones.mm0";
+import "lastruns.mm0";
+--| What the blocks that haven't started take goes down by `Q` where the block `L` starts, whatever else has started
+def bli_frees (Cw Fi L K T Q: class) (.u .f .h: set): wff =
+  $ A. u A. f ((~ bly_has u L /\ pr u f e. Cw) -> E. h ((pNat h /\ pr (blm_and u (blt_block Fi K T)) h e. Cw) /\ ~ paLT f (pAdd Q h))) $;
+--| As `blr_gaps`, but where a block or the start comes next the names are those of the member, `Y`
+def bli_named (J Vf A B C O S I Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Un Is Js Xb Na Nc P L R: class) (b: set) (.m .g .a .s .d .y .c .z: set): wff =
+  $ A. m A. g A. a A. s A. d A. y A. z ((blm_ready P L m A z /\
+      ((blr_from J Vf m A B C O S a I H s d W Z F g Ls Ad Nb Zs Dp Ev Lo Co Cc Cb mz Is Is y Un /\ (bli_ahead (pr Un Is) -> pr m Y e. Ev)) /\
+        A. c blr_till J Vf m A B C O S c Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb bln_next mz y Js (blm_and Un Xb) g Nc P L R z b)) ->
+    blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b (pAdd Na z)) $;
+--| As `bli_gaps`, for the member with the names `Y`
+def bli_blocks (J Vf A B C O S Z Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Y Ra I X Js Ij: class) (b: set) (.h .w .f .u .a .c: set): wff =
+  $ (((pNat I /\ pNat Ij) /\ ~ paLT Ij I) /\ bli_sums Ct Cw Ra Js) /\ A. h A. w A. f A. u A. a A. c (
+    (((blr_rowed J A L /\ blr_says A Nb Lo) /\ blr_between B C Z) /\ (paLT Ij blc_most /\ (blt_costs Ct Cw u Ra a /\ blt_costs Ct Cw (blm_and u X) Js c))) ->
+      bli_named J Vf A B C O S I Ij h w Z f Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y u Ra Js X a c P L R b) $;
+--| `next` and `enter` where no body is open and `Fi` comes, which may open one: it goes to `go` with it at work
+def bli_enters (J Vf A B C O S I H W Z F Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Fi E X Is Kb P L R: class) (b: set) (.m .u .g .a .s .d .y .z .n: set): wff =
+  $ A. m A. u A. g A. a A. s A. d A. y A. z (((blm_ready P L m A z /\ (mem_raw_loadRel m (pAdd A blf_top) u8 (pAdd A blf_stack) -> blr_unnested m A B Z (blt_with Fi E X))) /\
+      (blr_from J Vf m A B C O S a I H s d W Z F g Ls Ad Nb Zs Dp Ev Lo Co Cc Cb mz (pr (blt_with Fi E X) Is) (pr (blt_with Fi E X) Is) y u /\
+        A. n ((blr_from J Vf n A B C O S a I H s d W Z F g Ls Ad Nb Zs Dp Ev Lo Co Cc Cb mz Is (pr (blt_with Fi E X) Is) y u /\
+            ((blr_work n A S Fi E X /\ blr_allowed n A S Dp Fi E X) /\ blr_kept A B S Z Eh y m n)) -> blp_ok P L R bln_go n (sxd_from1 (cgr_w A mz)) b z))) ->
+    blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b (pAdd Kb z)) $;
+def bli_begins (J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Kp Kq P L R: class) (b: set) (.i .h .w .z .f .k .e .x .l: set): wff =
+  $ A. i A. h A. w A. z A. f A. k A. e A. x A. l (((blr_rowed J A L /\ blr_between B C z) /\ (blt_opens (blt_with k e x) /\ paLT i blc_most)) ->
+    bli_enters J Vf A B C O S i h w z f Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb k e x l (blt_entering Kp Kq k e) P L R b) $;
+--| With an empty stack no branch is open where `Fi` opens a body, which `blr_unnestedAt` gives
+def bli_nests (A B S Z Zs Dp Lo Fi E X Is: class) (.m .u: set): wff =
+  $ A. m A. u ((pr m (pr u (pr (blt_with Fi E X) Is)) e. Lo /\ blr_coming m A S Zs Dp (pr (blt_with Fi E X) Is)) ->
+    (mem_raw_loadRel m (pAdd A blf_top) u8 (pAdd A blf_stack) -> blr_unnested m A B Z (blt_with Fi E X))) $;
+--| The row of the block `Fi` from any state: no octets, `Kc` changes, `Pc` steps
+def bli_anyheads (J Vf A B C O S Ls Ad Nb P L R I Fi E X Bk Ty Dn Pc Kc: class) (b: set) (.v .m .g .q .h .s .d .w .z .f .r .k .l .c .n: set): wff =
+  $ A. v A. m A. g A. q A. h A. s A. d A. w A. z A. f A. r A. k A. l A. c A. n
+    blr_heads J v Vf m A B C O S g I q h s d w z f r Ls Ad Nb k Fi E X Bk Ty Dn l c Pc Kc bln_go P L R n b $;
+--| What the ledger pays for a block, `Tc` steps among them: `p` for its row, `Kx` for all steps besides, and those of the changes. The places that wait take `q` more, from `Cw`
+def bli_headed (J Vf A B C O S Ls Ad Nb Ku Kx Co Cc Cw P L R I Fi E X Bk Ty Tb Dn Tc: class) (b: set) (.c .p .q: set): wff =
+  $ E. c E. p E. q (((bli_most Co (blt_with Fi E X) mz /\ (pNat c /\ (bli_most Cc (blt_with Fi E X) c /\ ~ paLT c E))) /\
+      ((pNat p /\ pNat q) /\ (bli_frees Cw Fi Bk Ty Tb q /\ ~ paLT Tc (pAdd (pAdd p Kx) (pMul Ku c))))) /\
+    (blr_rowed J A L -> bli_anyheads J Vf A B C O S Ls Ad Nb P L R I Fi E X Bk Ty Dn (pAdd p q) c b)) $;
+--| A block in front, from its row, from what the induction says of its body, with `Lo` for a body, and of the blocks behind it
+theorem bli_blockRuns (Gi: wff)
+  (J Vf A B C O S Z Ls Ad Nb Kw Ku Kp Kq Ke Zs Dp Ev Eh En Lo Cn Co Cc Cb Ct Cw P L R I Fi E X Bk Ty Tb Dn Ra Rb Js Y Yn Xb Xc Ib Ij: class) (b: set) {a: set}
+  (sA: $ xSet A $) (sZ: $ xSet Z $) (sI: $ xSet I $) (sFi: $ xSet Fi $) (sE: $ xSet E $) (sX: $ xSet X $) (sBk: $ xSet Bk $) (sTy: $ xSet Ty $) (sTb: $ xSet Tb $) (sDn: $ xSet Dn $)
+  (sRa: $ xSet Ra $) (sRb: $ xSet Rb $) (sJs: $ xSet Js $) (sY: $ xSet Y $) (sYn: $ xSet Yn $) (sXb: $ xSet Xb $) (sIb: $ xSet Ib $)
+  (sBl: $ xSet (blt_block Fi Ty Tb) $) (sTe: $ xSet (bl_enter Ty) $)
+  (hKs: $ Gi -> pNat Ke /\ pNat Ku $) (hKp: $ Gi -> blt_paysEnter Ct Kp Kq /\ pNat Kw $) (hF: $ Gi -> blt_starts Fi Bk $) (hParams: $ Gi -> blt_address Ls Bk (pAdd Ad I) /\ blt_params Ty E X Dn $)
+  (hEn: $ Gi -> pr (pr Y (blt_with Fi E X)) Yn e. En $) (hFit: $ Gi -> blr_fitting Cn Y $) (hLink: $ Gi -> blr_links Eh $) (hQuiet: $ Gi -> blr_quiet A B C S Nb Ev Eh Lo $)
+  (hDates: $ Gi -> blr_dates A Ev $) (hReads: $ Gi -> blr_begunOnly A Lo $) (hBlocks: $ Gi -> blr_blocksGo A B C S Nb Lo $) (hNames: $ Gi -> blr_namesGo A B C S Nb Ev Eh En $)
+  (hLone: $ Gi -> blr_lone Cn Ev Lo $)
+  (hBegin: $ Gi -> bli_begins J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Kp Kq P L R b $) (hNest: $ Gi -> bli_nests A B S Z Zs Dp Lo Fi E X Ra $)
+  (hT: $ Gi -> bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Kq Zs Dp Ev Eh (blr_lonely Ev Cn Lo) Co Cc Cb P L R b $)
+  (hClose: $ Gi -> bli_closes J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh (blr_lonely Ev Cn Lo) Co Cc Cb Ke P L R b $)
+  (hRow: $ Gi -> A. a (pr (blt_with Fi E X) a e. Ct -> bli_headed J Vf A B C O S Ls Ad Nb Ku (pAdd (blt_entering Kp Kq Fi E) Ke) Co Cc Cw P L R I Fi E X Bk Ty Tb Dn a b) $)
+  (hB: $ Gi -> bli_goes J Vf A B C O S Z Ls Ad Nb Kw Ku Kp Kq Zs Dp Ev Eh (blr_lonely Ev Cn Lo) Co Cc Cb Ct Cw P L R (bl_enter Ty) Dn Yn Ra I (pr Tb Xb) Rb Ib b $)
+  (hRest: $ Gi -> bli_blocks J Vf A B C O S Z Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Y Rb Ib Xc Js Ij b $):
+  $ Gi -> bli_blocks J Vf A B C O S Z Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Y (pr (blt_with Fi E X) Ra) I (blm_and (blt_block Fi Ty Tb) (blm_and Xb Xc)) Js Ij b $;

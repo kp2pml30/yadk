@@ -67,7 +67,7 @@
 			A. b A. x A. c (S = list_append b (sx_Cons x c) -> pr (natv (list_len b)) (natv x) e. X /\ blt_isName x)"))
 		(def F blt_end ((F E X T class) (dummy i n a b c d v m s set)) wff
 			(flat #"E. i E. n E. a E. b E. c E. d E. v E. m ((F = blt_put i n a b c d v /\ (sx_isNat m /\ natv m = b)) /\ (
-			E. s (blt_names E X s /\ (i = blc_op_jump /\ T = sx_bJump m s \/ i = blc_op_jump_indirect /\ (bls_isName b /\ T = sx_bJumpInd m s))) \/
+			E. s ((blt_names E X s /\ paLT E blc_names) /\ (i = blc_op_jump /\ T = sx_bJump m s \/ i = blc_op_jump_indirect /\ (bls_isName b /\ T = sx_bJumpInd m s))) \/
 			i = blc_op_exit /\ (bls_isName b /\ T = sx_bExit m)))"))
 		(def F blt_kind ((T X class) (dummy n s set)) wff
 			#"E. n (T = sx_bBv n /\ (blt_isWidth X /\ natv n = X \/ X = blc_any_type /\ natv n = u40)) \/ E. s (T = sx_bCodeOf s /\ X = mz)")

@@ -1,0 +1,3 @@
+import "singles.mm0";
+--| Items that have a sum of octets have only ops with rows
+theorem bcn_rowsOf (R N: class) {m: set} (hR: $ xSet R $) (hN: $ xSet N $): $ blt_sum (bld_costs bld_octets) R N -> E. m (blt_sum bld_rowed R m /\ pNat m) $;
