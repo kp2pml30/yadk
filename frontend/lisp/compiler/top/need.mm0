@@ -1,0 +1,15 @@
+import "start.mm0";
+--| `N` octets are `J` times 64 and less than 64 more, and `Z` is what `need` gives for them: `blt_records` and `blt_need` of the baseline
+def lct_parts (N J: class) (.k: set): wff = $ E. k ((pNat J /\ pNat k) /\ (pAdd (pMul u40 J) k = N /\ paLT k u40)) $;
+def lct_partOf (J S T: class): class = $ pAdd (pMul (pAdd J u1) S) T $;
+def lct_need (N Z: class) (.j: set): wff = $ E. j (lct_parts N j /\
+  Z = pAdd (pAdd (pAdd (pAdd blc_size_arena (lct_partOf j u8 u8)) (lct_partOf j blc_branch_share blc_branch_slack))
+    (lct_partOf j blc_change_share_large blc_change_slack)) (lct_partOf j blc_out_share_large blc_out_slack)) $;
+--| `compile` keeps the claim with as many octets as `need` gives, wherever Linux puts them
+def lct_compiles (P L K M I T: class) (b: set) (.z .m .a: set): wff = $ A. z A. m A. a (
+  (lct_need T z /\ (linux_amd64_mmapRel M z a m /\ ~ linux_amd64_error a)) ->
+    cgr_ok P L (lct_on (yb_step P L) K) bln_compile m (sxd_from1 (cgr_w a (cgr_w I (cgr_w T (cgr_w z mz))))) b) $;
+theorem lct_needed (P L K F M A I T: class) (b: set) {j k z r m e h1: set} (hM: $ xSet M $) (hA: $ xSet A $) (hI: $ xSet I $) (hT: $ xSet T $):
+  $ (((yb_layout P L /\ blb_has P) /\ lct_quiet K) /\ lct_open b F mz) /\
+      (((yb_bits u40 A /\ yb_bits u40 I) /\ (pNat T /\ ~ paLT u800000000000 T)) /\ lct_compiles P L K M I T b) ->
+    cgr_ok P L (lct_on (yb_step P L) K) bln_text_is_read M (sxd_from1 (cgr_w A (cgr_w I (cgr_w T mz)))) b $;
