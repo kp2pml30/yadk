@@ -1,0 +1,71 @@
+import "given.mm0";
+import "armslo.mm0";
+import "topitems.mm0";
+import "enpairs.mm0";
+import "weights.mm0";
+import "steptable.mm0";
+import "tariff.mm0";
+import "waitpays.mm0";
+import "ranks.mm0";
+import "begunlo.mm0";
+import "rowstates.mm0";
+--| The names on the stack, the items to come, and these where what starts a body is alone
+def bli_names (A K: class): class = $ blr_sized (blr_lispRanked A) A (pAdd u1 K) $;
+def bli_items (A N K Es G M W: class): class = $ blp_lo A N (pAdd u1 K) Es G M W $;
+def bli_itemsAlone (A N K Es G M W: class): class = $ blr_lonely (bli_names A K) (pAdd u1 K) (bli_items A N K Es G M W) $;
+--| `bli_given` for a program of the Lisp, of what each part of the proof says. The rows of rank 0 and the 2nd arm are those of `htable` and `hmeets`. Where no branch is
+--| open what is kept is `blr_later A`, and within an arm `blr_lispGrows A`: the hypotheses of the 1st end with `0`, those of the 2nd with `N`. `Rr` are the pairs of
+--| both higher ranks, and `Gi` says what is known of the input
+theorem bli_givenOf (Gi: wff) (J Vf A B C O S L Gv N K Es G M W Rr Ls Ad Kw Ku Ka Kf Ke Kp Kq Kc Zs Cb P R: class) {b n: set}
+  (hnumbers: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> ((pNat Kw /\ pNat Ku) /\ (pNat Ka /\ pNat Kf)) /\ pNat Ke $)
+  (hpays: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> blt_paysEnter (bld_costs bcn_steps) Kp Kq /\
+    ((bli_once (bld_costs bcn_steps) /\ bli_once (bcn_waits Kc Vf Ls Ad (pAdd u1 K))) /\ bli_total (bcn_waits Kc Vf Ls Ad (pAdd u1 K))) $)
+  (hsays: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> blr_says A (pAdd u1 K) (bli_items A N K Es G M W) $)
+  (hlows: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> blr_lowsGo (bli_items A N K Es G M W) $)
+  (hlone: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> blr_lone (pAdd u1 K) (bli_names A K) (bli_items A N K Es G M W) $)
+  (hdates: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> blr_dates A (bli_names A K) $)
+  (hblocks: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> blr_blocksGo A B C S (pAdd u1 K) (bli_items A N K Es G M W) $)
+  (htop: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> blr_topmost A S Zs (blr_lispPlaces A) (bli_items A N K Es G M W) blt_weights $)
+  (hundoes: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> blr_undoes A B C S (pAdd u1 K) (bli_names A K) (blr_lispGrows A) (bli_items A N K Es G M W) blp_arms $)
+  (hweighs: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> blt_weighsLow blt_weights /\ blt_weighsHigh Rr blt_weights $)
+  (hkept: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> blt_kept Rr (blp_tops blt_weights) $)
+  (hpairs: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> bli_pairs A S (blr_lispPlaces A) Rr $)
+  (hfits: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> bli_fits (pAdd u1 K) Rr (blp_en Es) $)
+  (hways: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> bli_ways Rr blt_weights (blp_tops blt_weights) blp_arms $)
+  (htable: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> bli_table J Vf A B C O S Ls Ad (pAdd u1 K) Kw Ku Ka Kf Ke Kp Kq
+    (bld_costs bld_octets) (bld_costs bld_changes) Cb (bld_costs bcn_steps) (bcn_waits Kc Vf Ls Ad (pAdd u1 K)) P L R b $)
+  (hmeets: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> bli_meets J Vf A B C O S Ls Ad (pAdd u1 K) Zs (blr_lispPlaces A) (bli_names A K) (blr_lispGrows A) (bli_itemsAlone A N K Es G M W)
+    (bld_costs bld_octets) (bld_costs bld_changes) Cb Kp Kq P L R b $)
+  (hlinks0: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> blr_links (blr_later A) $)
+  (hquiet0: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> blr_quiet A B C S (pAdd u1 K) (bli_names A K) (blr_later A) (bli_items A N K Es G M W) $)
+  (hnames0: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> blr_namesGo A B C S (pAdd u1 K) (bli_names A K) (blr_later A) (blp_en Es) $)
+  (hturns0: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> bli_turns J Vf A B C O S Ls Ad (pAdd u1 K) Kw Kp Kq Zs (blr_lispPlaces A) (bli_names A K) (blr_later A) (bli_itemsAlone A N K Es G M W)
+    (bld_costs bld_octets) (bld_costs bld_changes) Cb P L R b $)
+  (hpasses0: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> bli_passes J Vf A B C O S Ls Ad (pAdd u1 K) Kp Kq Zs (blr_lispPlaces A) (bli_names A K) (blr_later A) (bli_itemsAlone A N K Es G M W)
+    (bld_costs bld_octets) (bld_costs bld_changes) Cb P L R b $)
+  (hcloses0: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> bli_closes J Vf A B C O S Ls Ad (pAdd u1 K) Zs (blr_lispPlaces A) (bli_names A K) (blr_later A) (bli_itemsAlone A N K Es G M W)
+    (bld_costs bld_octets) (bld_costs bld_changes) Cb Ke P L R b $)
+  (hbegins0: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> bli_begins J Vf A B C O S Ls Ad (pAdd u1 K) Zs (blr_lispPlaces A) (bli_names A K) (blr_later A) (bli_items A N K Es G M W)
+    (bld_costs bld_octets) (bld_costs bld_changes) Cb Kp Kq P L R b $)
+  (hlifts0: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> bli_allLifts J Vf A B C O S Ls Ad (pAdd u1 K) Ku Kp Kq Zs (blr_lispPlaces A) (bli_names A K) (blr_later A) (bli_items A N K Es G M W)
+    (bld_costs bld_octets) (bld_costs bld_changes) Cb (bld_costs bcn_steps) Rr P L R b $)
+  (hopens0: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> bli_allOpenings J Vf A B C O S Ls Ad (pAdd u1 K) Ku Kp Kq Zs (blr_lispPlaces A) (bli_names A K) (blr_later A) (bli_items A N K Es G M W)
+    (bld_costs bld_octets) (bld_costs bld_changes) Cb (bld_costs bcn_steps) Rr (blp_tops blt_weights) blt_weights P L R mz (pAdd u1 K) b $)
+  (hlinksN: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> blr_links (blr_lispGrows A) $)
+  (hquietN: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> blr_quiet A B C S (pAdd u1 K) (bli_names A K) (blr_lispGrows A) (bli_items A N K Es G M W) $)
+  (hnamesN: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> blr_namesGo A B C S (pAdd u1 K) (bli_names A K) (blr_lispGrows A) (blp_en Es) $)
+  (hturnsN: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> bli_turns J Vf A B C O S Ls Ad (pAdd u1 K) Kw Kp Kq Zs (blr_lispPlaces A) (bli_names A K) (blr_lispGrows A) (bli_itemsAlone A N K Es G M W)
+    (bld_costs bld_octets) (bld_costs bld_changes) Cb P L R b $)
+  (hpassesN: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> bli_passes J Vf A B C O S Ls Ad (pAdd u1 K) Kp Kq Zs (blr_lispPlaces A) (bli_names A K) (blr_lispGrows A) (bli_itemsAlone A N K Es G M W)
+    (bld_costs bld_octets) (bld_costs bld_changes) Cb P L R b $)
+  (hclosesN: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> bli_closes J Vf A B C O S Ls Ad (pAdd u1 K) Zs (blr_lispPlaces A) (bli_names A K) (blr_lispGrows A) (bli_itemsAlone A N K Es G M W)
+    (bld_costs bld_octets) (bld_costs bld_changes) Cb Ke P L R b $)
+  (hbeginsN: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> bli_begins J Vf A B C O S Ls Ad (pAdd u1 K) Zs (blr_lispPlaces A) (bli_names A K) (blr_lispGrows A) (bli_items A N K Es G M W)
+    (bld_costs bld_octets) (bld_costs bld_changes) Cb Kp Kq P L R b $)
+  (hliftsN: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> bli_allLifts J Vf A B C O S Ls Ad (pAdd u1 K) Ku Kp Kq Zs (blr_lispPlaces A) (bli_names A K) (blr_lispGrows A) (bli_items A N K Es G M W)
+    (bld_costs bld_octets) (bld_costs bld_changes) Cb (bld_costs bcn_steps) Rr P L R b $)
+  (hopensN: $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) /\ (pNat n /\ ~ n = mz) -> bli_allOpenings J Vf A B C O S Ls Ad (pAdd u1 K) Ku Kp Kq Zs (blr_lispPlaces A) (bli_names A K) (blr_lispGrows A)
+    (bli_items A N K Es G M W) (bld_costs bld_octets) (bld_costs bld_changes) Cb (bld_costs bcn_steps) Rr (blp_tops blt_weights) blt_weights P L R n (pAdd u1 K) b $):
+  $ (Gi /\ bli_placed J A B C O S L (pAdd u1 K) Gv) -> bli_given J Vf A B C O S Ls Ad (pAdd u1 K) Kw Ku Ka Kf Ke Kp Kq Zs (blr_lispPlaces A) (bli_names A K) (blr_lispGrows A) (blr_later A)
+    (bli_items A N K Es G M W) blp_arms (pAdd u1 K) (bld_costs bld_octets) (bld_costs bld_changes) Cb (bld_costs bcn_steps) (bcn_waits Kc Vf Ls Ad (pAdd u1 K)) Rr
+    (blp_en Es) (blp_tops blt_weights) blt_weights P L R $;
