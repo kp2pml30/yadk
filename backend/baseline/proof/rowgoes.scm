@@ -30,6 +30,7 @@
 		(define (str . parts) (foldr string-append "" parts))
 		(define (on . steps) (apply pth (cons 'Lid steps)))
 		(define same '(La1i mEqId))
+		(define (n k) `(La1i ,(bkM-nat k)))
 		(define count (quotient (- (field "used") (field "rows")) 8))
 
 		# --Each op with a row is below COUNT
