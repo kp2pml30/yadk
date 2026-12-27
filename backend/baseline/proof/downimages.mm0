@@ -1,0 +1,20 @@
+import "meant.mm0";
+import "pairs.mm0";
+import "downops.mm0";
+--| The item `F` with the op `O` of rank 0 in a program with objects, by the number of names that it gets: with the names 2 higher it is a let with the lowered op, of the
+--| width `W`, where the names have the widths `K`. The first row has the ops that aren't lifted as they are
+def blq_image (K F X O W: class) (.i .n .b .c .d .v .m .k: set): wff = $ E. i E. n E. b E. c E. d E. v (F = blt_put i n (natv X) b c d v /\ (
+  (i = blc_op_addr \/ (i = blc_op_to_word \/ i = blt_opCode)) \/ (
+  (i = blc_op_const /\ (E. m E. k (O = sx_bConst m k /\ (sx_isNat k /\ natv k = v)) /\ blt_let K (blt_put i n (pAdd u2 (natv X)) mz mz mz v) (ol_x X) (ol_bottom O) W)) \/ (
+  ((bpr_isOne i /\ (i = blc_op_load -> blt_isSize n)) /\ ((blz_isName b /\ blq_plain O) /\
+    blt_let K (blt_put i n (pAdd u2 (natv X)) (pAdd u2 b) mz mz v) (ol_x X) (ol_bottom O) W)) \/ (
+  (bpr_isTwo i /\ (((blz_isName b /\ blz_isName c) /\ blq_plain O) /\
+    blt_let K (blt_put i n (pAdd u2 (natv X)) (pAdd u2 b) (pAdd u2 c) mz mz) (ol_x X) (ol_bottom O) W)) \/
+  (bpr_isThree i /\ (((blz_isName b /\ (blz_isName c /\ blz_isName d)) /\ blq_plain O) /\
+    blt_let K (blt_put i mz (pAdd u2 (natv X)) (pAdd u2 b) (pAdd u2 c) (pAdd u2 d) mz) (ol_x X) (ol_bottom O) W))))))) $;
+theorem blq_letImage (H D K F X O S: class) (w: set):
+  $ (blq_keeps D K /\ (blq_uses O /\ blq_width D O w)) /\ ((sx_isNat X /\ blz_isName (natv X)) /\ blt_let H F X O S) -> blq_image K F X O w $;
+def blq_imageDo (F O: class) (.i .n .a .y .x .d .v: set): wff = $ E. i E. n E. a E. y E. x E. d E. v (F = blt_put i n a (natv y) (natv x) d v /\
+  ((i = blc_op_store /\ blt_isSize n \/ i = blt_opForget) /\ ((blz_isName (natv y) /\ blz_isName (natv x)) /\
+    blt_do (blt_put i n mz (pAdd u2 (natv y)) (pAdd u2 (natv x)) mz mz) (ol_bottom O)))) $;
+theorem blq_doImage (F O: class): $ blq_uses O /\ blt_do F O -> blq_imageDo F O $;

@@ -12,12 +12,16 @@
 		(only (backend baseline proof assigns) assign-steps)
 		(only (backend baseline proof items) wits)
 		(only (backend baseline proof objects) conj part add-public field-hyp field-set item-text vars-of set-binders lift-classes lift-sets)
-		(only (backend baseline proof names) rows behind called addr-behind)
-		(prefix (only (backend baseline proof names) F) backend/baseline/proof/names:))
+		(only (backend baseline proof names) called)
+		(prefix (only (backend baseline proof newfew) F rows addr-behind) backend/baseline/proof/newfew:)
+		(prefix (only (backend baseline proof newone) F rows) backend/baseline/proof/newone:)
+		(prefix (only (backend baseline proof newmore) F rows) backend/baseline/proof/newmore:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/named"))
-		(import-unit F backend/baseline/proof/names:F)
+		(import-unit F backend/baseline/proof/newfew:F)
+		(import-unit F backend/baseline/proof/newone:F)
+		(import-unit F backend/baseline/proof/newmore:F)
 		(define str string-append)
 		(define (on . steps) (apply pth (cons 'Lid steps)))
 		(define (n k) `(La1i ,(bkM-nat k)))
@@ -63,7 +67,7 @@
 						`(Lsyl (,(called name "_asks") hM ,@vars) (iand ,(on 'anl 'anr 'anr) ,(on 'anr 'anl)))
 						#false
 						`(Lsyl (,(called name "_gives") xSetS ,@vars) (iand ,(all-of kept) anr))))) r))
-		(define F (fold row F (reverse rows)))
+		(define F (fold row F (append (reverse backend/baseline/proof/newfew:rows) (append backend/baseline/proof/newone:rows (reverse backend/baseline/proof/newmore:rows)))))
 
 		# --The row of an address: a block is one that was read, as `Y` says how many there are
 		(theorem F blr_upToC ((Y C class) (t c set)) #"c = C -> ((pr blc_names c e. Y -> pNat c /\ ~ paLT t c) <-> (pr blc_names C e. Y -> pNat C /\ ~ paLT t C))" (proof (by congr)))
@@ -105,5 +109,5 @@
 										(iand (Lsyl (blr_aboveAt xSetS (abp_setSet hY (xSetP hAx (xSetP ,(num kind) ,(num value))))) (iand ,(on 'anl 'anl 'anl 'anr 'anl) ,(on 'anl 'anr)))
 											(iand ,(pth (seen 'anl 'anl) 'anr 'anl)
 												(iand (Lsyl (blr_countPut hCt) (iand ,(pth (seen 'anl 'anl) 'anl) ,(pth (seen 'anl 'anl) 'anr 'anr 'anl))) ,(pth (seen 'anl 'anl) 'anr 'anr 'anr))))))
-								anr))))) addr-behind))
+								anr))))) backend/baseline/proof/newfew:addr-behind))
 	))

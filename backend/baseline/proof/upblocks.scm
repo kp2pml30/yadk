@@ -90,8 +90,8 @@
 		(theorem F blp_startSays ((P F class) (b set)) (str "F = " start-put #" /\ bly_has P b -> ble_says P F")
 			`(Lsyl (ble_saysPut ,(num 37) ,z ,z ,V ,z ,z ,z) (iand anl (iand (exp ,(pth 'anl 'anr)) (La1i (sylc absurd (La1i ,(ne 37 79)) Lid))))))
 		# what is known of the word that `En` gives in front of a block
-		(def F blp_enters ((En class) (dummy h f e x o v set)) wff #"A. h A. f A. e A. x A. o (blz_starts f o /\ blp_tidy x -> E. v pr (pr h (blt_with f e x)) v e. En)")
-		(theorem F blp_entersAt ((En class) (bound h f e x o v set)) #"blp_enters En /\ (blz_starts f o /\ blp_tidy x) -> E. v pr (pr h (blt_with f e x)) v e. En" `(Lmpd anr ,(behind-all '(h f e x o) 'anl)))
+		(def F blp_enters ((En P class) (dummy h f e x o v set)) wff #"A. h A. f A. e A. x A. o ((blz_starts f o /\ blp_tidy x) /\ bly_has P o -> E. v pr (pr h (blt_with f e x)) v e. En)")
+		(theorem F blp_entersAt ((En P class) (bound h f e x o v set)) #"blp_enters En P /\ ((blz_starts f o /\ blp_tidy x) /\ bly_has P o) -> E. v pr (pr h (blt_with f e x)) v e. En" `(Lmpd anr ,(behind-all '(h f e x o) 'anl)))
 		(theorem F blp_kindsC ((O U W S E class) (bound j u y set))
 			#"U = W -> (A. j A. u (paLT j E /\ pr (ms j) u e. S -> E. y (blv_item O U j y /\ blv_kind blv_up u y)) <-> A. j A. u (paLT j E /\ pr (ms j) u e. S -> E. y (blv_item O W j y /\ blv_kind blv_up u y)))" (proof (by congr)))
 		(theorem F blp_kindsAt ((O U S E class) (p t set) (bound j u y set))
@@ -100,7 +100,7 @@
 		(theorem F blp_typedNames ((O S T E class) (p q set)) (str typed-given " -> blp_typing S") (named '(!! blp_typedKnown d)))
 
 		# --1 block before others
-		(define given #"((blp_gathers O P Fs /\ blp_enters En) /\ blp_program P C)")
+		(define given #"((blp_gathers O P Fs /\ blp_enters En P) /\ blp_program P C)")
 		(define block-text (λ (s k e w)
 			(str "((A. x (pr b x e. P <-> x = pr " s " " k #") /\ (blv_record O u " start-put " " e " " w #" /\ (blv_isFew " e #" /\ blv_row " s " u1 " e #"))) /\ (A. j A. t (paLT j " e #" /\ pr (ms j) t e. " s #" -> E. x (blv_item O u j x /\ blv_kind blv_up t x)) /\ sx_ind (blv_bodyRule O P blv_up) (blv_isBody " w " " s " " k " v)))")))
 		(theorem F blp_blockOpen ((O P class) (u b v set) (bound s k e w x j t set)) (str "blv_block O P blv_up u b v -> E. s E. k E. e E. w " (block-text "s" "k" "e" "w")) 'Lid)
@@ -139,7 +139,7 @@
 																		(iand ,(full 18) (iand (Lsyl blp_startItem ,(step 18 5)) (Lsyl blp_startSays (iand ,(step 18 5) (Lsyl (ble_hasIn (xSetP ,V ,V)) (Lsyl (!! blp_onlyIn x) ,(step 18 4 'anl 'anl))))))))
 																	(iand ,(step 18 9) ,(step 18 18 'anl 'anl)))
 																	(Lsyl (!! blp_gather p t f e z1 m1 l1 r1) ,(gathers 18)))
-																(!! iald h9 ,(with 'v1 `(Lsyl (!! blp_entersAt h9 f e l1 b v1) (iand ,(g 18 'anl 'anl 'anr) (iand (Lsyl blp_startIs ,(step 18 5)) (Lsyl blp_tidyList ,(step 18 9)))))
+																(!! iald h9 ,(with 'v1 `(Lsyl (!! blp_entersAt h9 f e l1 b v1) (iand ,(g 18 'anl 'anl 'anr) (iand (iand (Lsyl blp_startIs ,(step 18 5)) (Lsyl blp_tidyList ,(step 18 9))) (Lsyl (ble_hasIn (xSetP ,V ,V)) (Lsyl (!! blp_onlyIn x) ,(step 18 4 'anl 'anl))))))
 																	`(Lsyl (blz_showsBlock ,@(map (λ (_) V) (iota 0 1 6)) ,z ,@(map (λ (_) V) (iota 0 1 6))) (iand (Lsyl (!! blp_shownAt h1) ,(step 19 18 'anr)) (iand (Lsyl (!! blp_showsAny h1) ,(step 19 16 'anl 'anr))
 																		(iand (iand (Lsyl blp_startIs ,(step 19 5)) (Lsyl blp_typedKinds (iand ,(typed 19) ,(step 19 9)))) anr)))))))
 																(Lsyl (blp_tellsMore ,V ,V) (iand (iand ,(step 18 4 'anl 'anl) (Lsyl blp_sameBlock (iand ,(step 18 8 'anr) ,(step 18 18 'anl 'anr 'anr)))) ,(step 18 16 'anr)))))))))))))))))))))))
