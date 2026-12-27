@@ -59,9 +59,9 @@
 		(theorem F blp_courseFor2 ((Es K R S T class)) "S = T -> (blp_course Es K R S <-> blp_course Es K R T)" (proof (by congr)))
 		# with the parts of the step at hand, whose last one says that all that the item calls is counted
 		(define (counted y) (str "((pNat " y #" /\ paLT " y #" K) /\ E. t (mem_raw_loadRel m (pAdd A blf_block_count) u8 t /\ paLT " y " t))"))
-		(theorem F blp_countedC ((A T X class) (m y set)) #"T = X -> (mem_raw_loadRel m (pAdd A blf_block_count) u8 T /\ paLT y T <-> mem_raw_loadRel m (pAdd A blf_block_count) u8 X /\ paLT y X)" (proof (by congr)))
+		(theorem F blp_countedEq ((A T X class) (m y set)) #"T = X -> (mem_raw_loadRel m (pAdd A blf_block_count) u8 T /\ paLT y T <-> mem_raw_loadRel m (pAdd A blf_block_count) u8 X /\ paLT y X)" (proof (by congr)))
 		(theorem F blp_countedOf ((A class) (m y r set) (bound t set)) #"mem_raw_loadRel m (pAdd A blf_block_count) u8 r /\ paLT y r -> E. t (mem_raw_loadRel m (pAdd A blf_block_count) u8 t /\ paLT y t)"
-			(put '(t) `(,V) 'blp_countedC 'Lid))
+			(put '(t) `(,V) 'blp_countedEq 'Lid))
 		(theorem F blp_loCalled ((A Es K class) (m f e x r s0 t0 g p j u1 m1 y set) (bound t r5 s5 y2 c1 s1 l1 g2 a1 z1 i1 j1 w1 d1 set) (hK "xSet K"))
 			(str #"E. r5 E. s5 (g = pr r5 s5 /\ A. y2 (blp_calls " item #" y2 -> paLT y2 r5)) -> (((blp_holds A m s0 /\ (blp_course Es K r t0 /\ blp_step Es " item #" r s0 t0)) /\
 				s0 = blp_state g p j u1 m1) -> (blp_calls " item " y -> " (counted "y") "))")
