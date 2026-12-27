@@ -1,0 +1,40 @@
+# The names of the items keep the block count through each pair of rank 1
+(define-library (backend baseline proof objectfits)
+	(import (owl toplevel)
+		(core file)
+		(only (frontend sx text terms) el-ex leaf)
+		(backend object proof tac)
+		(only (backend baseline proof walk) add-theorem)
+		(only (backend baseline proof objects) add-public)
+		(only (backend baseline proof pairs) cases new-cases named-of listed all-by pair-names)
+		(prefix (only (backend baseline proof sized) F) backend/baseline/proof/sized:)
+		(prefix (only (backend baseline proof pairs) F) backend/baseline/proof/pairs:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/objectfits"))
+		(import-unit F backend/baseline/proof/sized:F)
+		(import-unit F backend/baseline/proof/pairs:F)
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define V 'xSetS)
+		(define (fits eq p) `(mpbird (Lsyl blr_fittingC ,eq) ,p))
+
+		# --Each case leaves the names as they are, or gives 1 name a value, or starts a block
+		(theorem F blr_newNot ((X class)) "blr_isNew X -> ~ blc_names = X" '(Lsyl blr_sizeNot blr_newKnown))
+		(define (kept c)
+			(let* ((eq (on 'anl 'anr 'anr 'anl)) (new (if (equal? (car c) "Empty") (on 'anl 'anr 'anl) (on 'anl 'anr 'anl 'anl)))
+					(p `(exp ,(fits eq (if (equal? (list-ref c 3) "Y") 'anr `(Lsyl (blr_fitsPut hC) (iand (Lsyl blr_newNot ,new) anr)))))))
+				(foldr (λ (x p) `(!! eex ,x ,p)) p (if (listed c) '(o) (named-of c)))))
+		(define F (add-theorem F 'blr_pairAtFits '((Bs Y Fo Fn Ax Bx Cx Dx Fv E X Is Yn Js C class) (bound o t s p v z set) (hC "xSet C"))
+			"blr_pairAt Bs Y Fo Fn Ax Bx Cx Dx Fv E X Is Yn Js -> blr_fitting C Y -> blr_fitting C Yn"
+			(all-by (λ (p r) `(eori ,p ,r)) (cons `(exp (Lsyl (blr_fitsKnows hC) (iand ,(on 'anl 'anr 'anr 'anl) anr))) (map kept (append (cases (cons "o" V) (cons "s" V)) (new-cases "t" "s" "p" "v" "z")))))))
+		(define F (add-theorem F 'blr_pairForFits '((Bs Y Fi E X Is Yn Js C class) (bound i n a b c d v o t s p w z set) (hC "xSet C"))
+			"blr_pairFor Bs Y Fi E X Is Yn Js -> blr_fitting C Y -> blr_fitting C Yn"
+			(named `(eori (exp ,(fits (on 'anl 'anr 'anl) 'anr))
+				,(el-ex '(i n a b c d v) `(exp (Lmpd anr (Lsyl (!! blr_pairAtFits o t s p w z hC) ,(on 'anl 'anr)))))))))
+		(define F (add-public F 'blr_objectPairsFit '((Bs C H I K J class) (hC "xSet C") (hH "xSet H") (hI "xSet I") (hK "xSet K") (hJ "xSet J"))
+			#"pr (pr H I) (pr K J) e. blr_objectPairs Bs /\ blr_fitting C H -> blr_fitting C K"
+			(let* ((item '(xSetP (xSetP xSetS (xSetP xSetS xSetS)) xSetS)) (both `(xInjD (xSetP hH hI) (xSetP hK hJ) (xSetP ,V ,item) (xSetP ,V ,V) ,(on 'anr 'anl)))
+					(front `(xInjD hH hI ,V ,item ,(fst both))) (back `(xInjD hK hJ ,V ,V ,(snd both))))
+				(named `(sylc ,(el-ex pair-names (leaf (fits (fst back) `(Lmpd (mpbid (Lsyl blr_fittingC ,(fst front)) ,(on 'anl 'anr)) (Lsyl (!! blr_pairForFits i n a b c d v o t s p w z hC) ,(on 'anr 'anr))))))
+					(Lsyl (!! sx_abE w0 v0 (!! bpr_memberC ,@pair-names)) anl) Lid)))))
+	))

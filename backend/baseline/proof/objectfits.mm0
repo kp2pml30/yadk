@@ -1,0 +1,5 @@
+import "sized.mm0";
+import "pairs.mm0";
+--| Each pair of rank 1 keeps the names `H` fitting
+theorem blr_objectPairsFit (Bs C H I K J: class) (hC: $ xSet C $) (hH: $ xSet H $) (hI: $ xSet I $) (hK: $ xSet K $) (hJ: $ xSet J $):
+  $ pr (pr H I) (pr K J) e. blr_objectPairs Bs /\ blr_fitting C H -> blr_fitting C K $;

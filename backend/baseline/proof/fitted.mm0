@@ -1,11 +1,7 @@
 import "sized.mm0";
-import "pairs.mm0";
 import "quiets.mm0";
 import "enpairs.mm0";
---| Each pair of rank 1 keeps the names `H` fitting
-theorem blr_objectPairsFit (Bs C H I K J: class) (hC: $ xSet C $) (hH: $ xSet H $) (hI: $ xSet I $) (hK: $ xSet K $) (hJ: $ xSet J $):
-  $ pr (pr H I) (pr K J) e. blr_objectPairs Bs /\ blr_fitting C H -> blr_fitting C K $;
---| `En` of a program of rank 2 does so too
+--| `En` of a program of rank 2 keeps the names `H` fitting
 theorem blp_enFits (E C H G K: class) (hC: $ xSet C $) (hH: $ xSet H $) (hG: $ xSet G $) (hK: $ xSet K $):
   $ pr (pr H G) K e. blp_en E /\ blr_fitting C H -> blr_fitting C K $;
 theorem blp_enThrough (E C: class) (hC: $ xSet C $): $ T. -> blr_fitsThrough C (blp_en E) $;
