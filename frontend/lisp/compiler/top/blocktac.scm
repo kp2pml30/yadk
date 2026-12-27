@@ -21,7 +21,7 @@
 		(only (backend object proof simtac) V mps)
 		(only (backend baseline proof walk) bits-of le)
 		(only (backend baseline proof code) baseline-code))
-	(export walk-calls params-set)
+	(export walk-calls enter-block params-set)
 	(begin
 		(define calls '((bRead 0 lct_letRead) (bWrite 1 lct_letWrite) (bMmap 2 lct_letMmap)))
 		(define (sym . xs) (string->symbol (apply string-append (map (λ (x) (if (number? x) (number->string x) x)) xs))))
@@ -139,9 +139,12 @@
 					(let ((given (or (fact 'exit) (error "walk-calls: no fact for the exit" k))) (c (cadr k)))
 						`(!! lct_exit ,(caddr given) ,hm ,hg ,(num c) ,(set-of env c) ,(car given) ,(at-of env c) ,(cadr given))))
 				(else (error "walk-calls: no such end yet" k))))
-		# `cgr_ok` of the block NAME with the parameters HS; HAS proves that the program has it
-		(define (walk-calls name layout hm hs has facts)
+		# `cgr_ok` of the block NAME with the parameters HS; HAS proves that the program has it. (GOES ENV K) proves `cgr_goes` along its body K
+		(define (enter name hs has goes)
 			(let* ((k (cadddr (assoc name baseline-code))) (ps (map typed hs))
 					(types `(Lsyl cgr_typesFrom ,(foldr (λ (p r) `(Lsyl (cgr_typesCons ,(type (car p)) ,(cdr p)) ,r)) '(La1i cgr_typesNil) ps))))
 				(mps `(cgr_enter ,(body-set k)) `(sylc xElL (sylc xPairEq ,same (sylc xPairEq (opsSym ,types) ,same)) ,has)
-					(walk layout hm (list (cons 'params ps)) facts k))))))
+					(goes (list (cons 'params ps)) k))))
+		(define (walk-calls name layout hm hs has facts) (enter name hs has (λ (env k) (walk layout hm env facts k))))
+		# (GOES HG HJ) proves `cgr_goes` in the block, with the sets of its environment and of its body
+		(define (enter-block name hs has goes) (enter name hs has (λ (env k) (goes (env-set env) (body-set k)))))))

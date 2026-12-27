@@ -1,0 +1,4 @@
+import "translated.mm0";
+--| `loaded` keeps the claim, wherever stdin is in the memory, if the reader and the baseline do what `direct.mm0` asks of them
+theorem lct_loadsClaim (F N P: class) {p l i m a n r q k m1 b t x j c s m2 h n2 w e z m3 a1 w1 r1 s1 v g h1 x1 y o u d q1 n1 h3 i1 b1 c1: set}:
+  $ ((yb_layout p l /\ blb_has p) /\ (lct_reader F /\ lct_baseline F)) /\ lct_front F N P -> lct_loadsAny p l (lct_keeps F) $;
