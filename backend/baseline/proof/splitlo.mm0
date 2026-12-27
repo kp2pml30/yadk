@@ -1,0 +1,25 @@
+import "parted.mm0";
+import "sizes.mm0";
+import "cuts.mm0";
+--| `Lo` of rank 2 gives to each row that splits its block what `blr_splitsOff` and `blr_splitsGroup` say, if its items go through where its own item does.
+--| The arena has room for the addresses of `K` blocks, and the memory that `Lo` speaks of has at least all of it
+def blp_room (A B C O S K W: class): wff = $ bls_order A B C O S /\ ((pNat K /\ ~ paLT B (pAdd (pAdd A blc_size_arena) (pMul u8 K))) /\ (pNat W /\ ~ paLT W S)) $;
+--| Where `F` and the items `R` go through with `L` as the number of the last block, `Js` do with 1 block more, whose names are `X`
+def blp_goesOff (E K F R Js L X: class) (.p .q .g .j .w .d .z: set): wff = $ A. p A. q A. g A. j A. w A. d A. z (
+  (blp_course E K (pr F R) (blp_state (pr (pAdd u1 L) (pr p q)) g j w d) /\ blp_takes (pAdd u1 L) z d) ->
+    blp_course E K Js (blp_state (pr (pAdd u1 (pAdd u1 L)) (pr p q)) g j (pr u1 X) z)) $;
+--| The same for a row that sets the lambdas still to come to those from `La` to `Le`, where `H` is the end of them in front of it
+def blp_goesGroup (E K F R Js L X La Le H: class) (.p .q .g .i .j .w .d .z: set): wff = $ A. p A. q A. g A. i A. j A. w A. d A. z (
+  ((blp_course E K (pr F R) (blp_state (pr (pAdd u1 L) (pr p q)) g (pr i j) w d) /\ blp_takes (pAdd u1 L) z d) /\ j = H) ->
+    blp_course E K Js (blp_state (pr (pAdd u1 (pAdd u1 L)) (pr p q)) g (pr La Le) (pr u1 X) z)) $;
+theorem blp_splitsOff (A B C O S M V K E G Q W Un Fi Is Js Nx Tx Be Lv: class)
+  (hM: $ xSet M $) (hK: $ xSet K $) (hUn: $ xSet Un $) (hFi: $ xSet Fi $) (hIs: $ xSet Is $) (hJs: $ xSet Js $) (hNx: $ xSet Nx $) (hTx: $ xSet Tx $):
+  $ ((blp_room A B C O S K W /\ blp_goesOff E K Fi Is Js Lv (pr Nx Tx)) /\ ((~ paLT blc_names (ms (ms Nx)) /\ pNat Lv) /\
+      (mem_raw_loadRel M (pAdd A blf_block_count) u8 (pAdd u1 Lv) /\ mem_raw_loadRel M (pAdd A blf_blocks_end) u8 Be))) /\
+    pr M (pr Un (pr Fi Is)) e. blp_lo A V K E G Q W -> blr_splitsOff (blp_lo A V K E G Q W) M A Un Js Nx Tx (pAdd u1 Lv) u1 Be Lv $;
+theorem blp_splitsGroup (A B C O S M V K E G Q W Un Fi Is Js Nx Tx Be Lv La Le Hl: class)
+  (hM: $ xSet M $) (hK: $ xSet K $) (hUn: $ xSet Un $) (hFi: $ xSet Fi $) (hIs: $ xSet Is $) (hJs: $ xSet Js $) (hNx: $ xSet Nx $) (hTx: $ xSet Tx $)
+  (hLa: $ xSet La $) (hLe: $ xSet Le $):
+  $ (((blp_room A B C O S K W /\ blp_goesGroup E K Fi Is Js Lv (pr Nx Tx) La Le Hl) /\ ((~ paLT blc_names (ms (ms Nx)) /\ pNat Lv) /\
+      (mem_raw_loadRel M (pAdd A blf_block_count) u8 (pAdd u1 Lv) /\ mem_raw_loadRel M (pAdd A blf_blocks_end) u8 Be))) /\ mem_raw_loadRel M (pAdd A blf_lambda_end) u8 Hl) /\
+    pr M (pr Un (pr Fi Is)) e. blp_lo A V K E G Q W -> blr_splitsGroup (blp_lo A V K E G Q W) M A Un Js Nx Tx (pAdd u1 Lv) u1 Be Lv La Le $;

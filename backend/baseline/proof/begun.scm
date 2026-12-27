@@ -95,6 +95,7 @@
 		# --No block has an address
 		(define ops "(Tb1 (Tb1 (Tb0 (Tb1 u2))))")
 		(def F pub blp_start ((H D class)) class "blp_state (pr (pAdd u1 H) (pr mz mz)) (pr mz (pr mz mz)) (pr mz mz) (pr u1 (pr mz (blr_anyTypes u2))) D")
+		(theorem F blp_startCourse ((E K R H D class)) "blp_course E K R (blp_start H D) -> blp_course E K R (blp_state (pr (pAdd u1 H) (pr mz mz)) (pr mz (pr mz mz)) (pr mz mz) (pr u1 (pr mz (blr_anyTypes u2))) D)" 'Lid)
 		(theorem F blp_evenLia ((X class)) #"pNat X -> ~ mz = pAdd u1 (pMul u2 X)" (proof (by lia)))
 		(theorem F blp_notOdd () "~ blr_odd mz" (named '(!! nexi x (ax_mp (sylc absurd (Lsyl blp_evenLia anl) anr) inot))))
 		(theorem F blp_wordC ((M Q X Y class)) "X = Y -> (mem_raw_loadRel M Q u8 X <-> mem_raw_loadRel M Q u8 Y)" (proof (by congr)))
@@ -138,7 +139,7 @@
 		(define (ranked p) `(Lmpd ,p (eord (exp (sylc absurd (La1i ,(ne 2 0)) ,(tr (sym `(Lsyl ,rank-is anl)) (on 'anr 'anl)))) (exp ,(on 'anr 'anr)))))
 		(define enough `(Lmpd ,(tables 'anl) (Lsyl (!! blp_endAt j) ,(was 'anl 'anr 'anr 'anr))))
 		(define end-nat `(iand (Lsyl (!! blp_recordsNat k1) ,(tables 'anl)) ,enough))
-		(define count-fits `(Lsyl (blp_courseCount hK xSetS blm_addSet ,zeros (xSetP ,zero ,zeros) (xSetP ,zeros (xSetP ,names-set hD))) ,(was 'anr 'anl 'anl)))
+		(define count-fits `(Lsyl (blp_courseCount hK xSetS blm_addSet ,zeros (xSetP ,zero ,zeros) (xSetP ,zeros (xSetP ,names-set hD))) (Lsyl blp_startCourse ,(was 'anr 'anl 'anl))))
 		(define below (was 'anr 'anl 'anr))
 		(define book
 			`(Lsyl (blp_bookedOf ,zero blr_anySet) (iand ,same (iand (Lsyl (!! blp_firstBook l1 w1 x1 e1) (iand (iand ,(was 'anl 'anl 'anr 'anl) ,(tables 'anr 'anl)) ,(cleared 'anl 'anl 'anr 'anr)))
@@ -147,7 +148,7 @@
 		(theorem F blp_begunAt ((A N K E G W I H D class) (o m r set) (bound j r1 h1 j1 k1 l1 w1 x1 e1 i1 set) (hD "xSet D") (hK "xSet K"))
 			(str given " -> blp_loAt A N K E G o W m (pr mz r)")
 			(named (open (on 'anl 'anl 'anl 'anl) (list '(r1 h1 j1)
-				`(Lsyl (blp_loOf ,zero xSetS ,start-set) (iand (iand ,same ,(was 'anr 'anl 'anl)) (iand (iand
+				`(Lsyl (blp_loOf ,zero xSetS ,start-set) (iand (iand ,same (Lsyl blp_startCourse ,(was 'anr 'anl 'anl))) (iand (iand
 					(Lsyl (blp_holdsOf blm_addSet ,zero ,zero ,zero ,zero ,zero ,zero ,zero ,names-set hD) (iand
 						(iand ,same (iand (mpbid (Lsyl blp_wordC ,(tr `(Lsyl blp_countC ,blocks-is) `(Lsyl blp_countLia ,given-nat))) ,(cleared 'anl 'anl 'anl)) (iand ,(cleared 'anr 'anl) ,(cleared 'anl 'anr 'anl))))
 						(iand (iand (iand ,(cleared 'anl 'anl 'anr 'anl) (orld ,same)) ,(cleared 'anr 'anr)) ,book)))

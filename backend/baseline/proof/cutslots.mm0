@@ -1,0 +1,7 @@
+import "../../../logic/nat/peano/ops/addend.mm0";
+import "cutcourse.mm0";
+--| `W` are the names that the books `E` have in front of block `L`
+def blp_entryAt (E L W: class) (.s .x: set): wff = $ E. s E. x (pr L (pr s x) e. E /\ W = pr u1 x) $;
+--| The items `R` go through with `U` blocks and the slot behind `C`, where `G` is the stage with the slot `C` next. `P` are the other 2 counts
+def blp_slotGoes (E K R U P C G J W Z: class) (.z: set): wff =
+  $ E. z ((G = pr u1 (pr C z) /\ paLT C z) /\ blp_course E K R (blp_state (pr U P) (pr u1 (pr (pAdd u1 C) z)) J W Z)) $;
