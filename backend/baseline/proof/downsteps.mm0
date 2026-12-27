@@ -1,0 +1,11 @@
+import "made.mm0";
+import "typing.mm0";
+import "../../../frontend/sx/text/unique.mm0";
+--| What the typing of a body says of its first op, and that the rest is typed: for each kind of op
+theorem blq_letOf (N: class) (d v x o t: set) {w z: set}: $ blq_body N d v (sx_oLet x o t) ->
+  E. w E. z (blq_body N (yb_set d (pAdd u2 (natv x)) w) (yb_set v (natv x) z) t /\ blq_op N d v o w z) $;
+theorem blq_doOf (N: class) (d v o t: set): $ blq_body N d v (sx_oDo o t) -> blq_body N d v t /\ blq_act d v o $;
+theorem blq_branchOf (N: class) (d v x t u: set): $ blq_body N d v (sx_oBranch x t u) -> blq_body N d v t /\ blq_body N d v u $;
+theorem blq_jumpOf (N: class) (d v l c: set): $ blq_body N d v (sx_oJump l c) -> blq_block N l /\ blq_short c $;
+theorem blq_newOf (N: class) (d v y x k s l t: set): $ blq_body N d v (sx_oNew y x k s l t) ->
+  ((blq_long d y /\ blq_long d x) /\ (blq_bound v y /\ blq_bound v x)) /\ ((blq_block N k /\ blq_short s) /\ (blq_block N l /\ blq_short t)) $;
