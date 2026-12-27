@@ -1,6 +1,6 @@
 import "armstack.mm0";
 --| After both records and two successful pushes. The second pointer is read from the first node in M.
-theorem lrl_choiceNext (P L R M A Q O Y T F U K D: class) (b o p g k f x y h q v w s i d j n z a l r u: set) {m: set}
+theorem lrl_choiceNext (P L R M A Q O Y T F U K D: class) (b o p y q v w s d r u: set) {m h i j n z a l g k f x: set}
   (hA: $ xSet A $) (hK: $ pNat K $):
   $ (((lrl_goesOn P L R A Q O Y T F o w K b /\ o = lra_st (pr h i) j n z a l) /\
       (w = pAdd d v /\ lrl_does M (lrc_nodes A Q) (lrn_leafs Y T) (lrc_symbols A Q) u2 p g k f x y h d)) /\

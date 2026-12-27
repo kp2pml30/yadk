@@ -31,7 +31,7 @@
 		(define (restore i j)
 			(str "((t = lra_st " i " " j #" n z a l /\ lrl_rest P L M A Q O Y T F w (pr E (pr C s)) " i " " j #" n z a l) /\ "
 				change #") /\ " pushed " -> lrl_state P L m A Q O Y T F t w"))
-		(theorem F lrlTwoOn ((P L M A Q O Y T F D C E class) (s u w t m i j set) (bound n z a l set) (hA "xSet A") (hC "xSet C") (hE "xSet E")) (restore "i" "j")
+		(theorem F lrlTwoOn ((P L M A Q O Y T F D C E class) (s u w t m set) (bound i j n z a l set) (hA "xSet A") (hC "xSet C") (hE "xSet E")) (restore "i" "j")
 			(let* ((old (fst 'anl)) (changed (fst (snd 'anl))) (prefix (snd (snd 'anl))) (nu (fst prefix))
 					(kept `(Lsyl lrl_stackKept (iand (iand ,(fst changed) ,(snd (snd changed))) ,(snd prefix))))
 					(one `(Lsyl (lrl_itemPush hC blm_addSet xSetS xSetS) (iand (iand (iand ,nu ,(fst (snd 'anr))) ,refl) ,kept)))
@@ -41,11 +41,11 @@
 				`(Lsyl (!! lrlStateOfAt i j n z a l ,sets blm_addSet) (iand
 					(iand ,(fst old) (Lsyl (lrlRestMoves hA ,sets) (iand ,stay ,(snd old)))) (iand ,(fst 'anr) ,both)))))
 		(define F (lifted F 'lrlTwoOnAt '(P L M A Q O Y T F D C E)
-			'((s u w t m set) (bound n z a l set) (hA "xSet A") (hC "xSet C") (hE "xSet E")) '((i I) (j J)) restore '(!! lrlTwoOn n z a l hA hC hE)))
+			'((s u w t m set) (bound n z a l set) (hA "xSet A") (hC "xSet C") (hE "xSet E")) '((i I) (j J)) restore '(!! lrlTwoOn i j n z a l hA hC hE)))
 		(theorem F lrlChoicePointer ((M U G K F R H class))
 			"R = H -> (lrl_holds M U (lrl_todo mz R G K F mz mz) <-> lrl_holds M U (lrl_todo mz H G K F mz mz))" (proof (by congr)))
 		(theorem F lrlChoiceWord ((M P R H class)) "blv_word M P u2 R -> blv_word M P u2 H -> R = H" 'abp_loadUniq)
-		(theorem F pub lrl_choiceNext ((P L R M A Q O Y T F U K D class) (b o p g k f x y h q v w s i d j n z a l r u set) (bound m set) (hA "xSet A") (hK "pNat K"))
+		(theorem F pub lrl_choiceNext ((P L R M A Q O Y T F U K D class) (b o p y q v w s d r u set) (bound m h i j n z a l g k f x set) (hA "xSet A") (hK "pNat K"))
 			(flat #"(((lrl_goesOn P L R A Q O Y T F o w K b /\ o = lra_st (pr h i) j n z a l) /\
 				  (w = pAdd d v /\ lrl_does M (lrc_nodes A Q) (lrn_leafs Y T) (lrc_symbols A Q) u2 p g k f x y h d)) /\
 				lrl_working P L M A Q O Y T F U (pr (ms f) (pr (ms f) q)) q v w s i (lra_one f (lra_let f (ll_isFalse x) j)) n z a l) /\
