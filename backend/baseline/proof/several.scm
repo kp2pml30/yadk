@@ -3,6 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(only (model amd64 mem sem) bkM-nat bkM-add bkM-lt bkM-ne)
+		(only (core mm1) with-dummies)
 		(only (frontend sx baseline proof blocks) number-text)
 		(backend object proof tac)
 		(only (backend object proof simtac) congr)
@@ -113,6 +114,8 @@
 			(define octets (size-of items))
 			(define vars (names-of-items items))
 			(define froms (froms-of items))
+			# a list that is a part of the words of the item has a count of its own
+			(define whole (cond ((null? froms) '()) ((any (λ (f) (eq? (cadr f) 'E)) froms) '(E X)) (else '(X))))
 			(define (base . steps) (apply on (append (if (null? froms) '(anl) '(anl anl)) steps)))
 			(define nat-p (base 'anr 'anl 'anl))
 			(define end (base 'anr 'anr 'anr))
@@ -161,7 +164,7 @@
 			(define loads
 				(conj (foldr append '() (zip (λ (i t) (map (λ (w) (str "mem_raw_loadRel m " (at-text "p" (+ (* item i) (car w))) " u8 " (value-name (cdr w)))) t)) (iota 0 1 count) tables))))
 			(define given (str #"(bls_order A B C O S /\ blr_fitsIn A p " (number-text octets) ")"))
-			(add-theorem F name `((A B C O S Zs Dp Is ,@(if (null? froms) '() '(E X)) ,@vars class) (p m set) (hIs "xSet Is") ,may-low ,@(set-binders vars))
+			(add-theorem F name `((A B C O S Zs Dp Is ,@whole ,@vars class) (p m set) (hIs "xSet Is") ,may-low ,@(set-binders vars))
 				(str (if (null? froms) given (str "(" given #" /\ " (conj (map (λ (f) (from-text "m" f)) froms)) ")"))
 					#" /\ " loads " -> blr_grows m A S Zs Dp p (pAdd p " (number-text octets) ") Is " (made-text items))
 				(let loop ((a 0) (xs items) (grown '(Lsyl blr_growsNone (La1i tru))) (made (cons #true 'hIs)))
@@ -189,6 +192,8 @@
 				(Lsyl (!! blr_more g j hM hK hS hL) (iand (Lsyl blr_args1 ,(on 'anl 'anl 'anl 'anl)) ,(on 'anl 'anl 'anl 'anr)))))))))
 		(define makes-classes '(M A B C O S Zs Dp Is E X P L R N))
 		(define (at-the-item head) (str "(blm_ready P L M A N /\\ blr_high M A S " (item-text head) " E X)"))
+		# as `named`, for 2 parts of the words of the item, which leave 21 names
+		(define (named-parts pre) (with-dummies ,(names-of 21) pre))
 		# WAY pushes PUSHED with the item HEAD at work, from GIVEN, each (TEXT . KEYED) with KEYED from its proof, and that of the area of the state, to what `needs` wants.
 		# OF are the other names in GIVEN, MOST the steps to count. Where an item has words of the one at work, `words-text` of Lk and Wk is given before the others.
 		# With ARGS it is `blr_makesAt` in the steps of the way, under NAME_own
@@ -219,7 +224,7 @@
 					(classes `(,@makes-classes ,@(add-new vars of) class)) (hyps `((hM "xSet M") (hIs "xSet Is") ,may-low ,@(set-binders vars)))
 					(before (str (conj (map car given)) #" /\ (" (at-the-item head) #" /\ bls_order A B C O S) -> "))
 					(F (add-theorem F own `(,classes (b set) (bound p m set) ,@hyps) (str before (apply makes-text (append (list pushed (cadr the-way) steps) args)))
-						(named `(!! iald p (exp (exp (Lsyl (,(string->symbol (str (car the-way) "_in")) hM) (iand ,ready (iand (Lmpd anr ,post)
+						((if (> (length froms) 1) named-parts named) `(!! iald p (exp (exp (Lsyl (,(string->symbol (str (car the-way) "_in")) hM) (iand ,ready (iand (Lmpd anr ,post)
 							,(needs (list-ref the-way 2)
 								(append keyed (append loads
 									`(((load A "item") . ,(fst high)) ((load A "top") . ,(pth top 'anl 'anl)) ((base Pv) . ,(pth top 'anr 'anl)) ((apart A) . ,(pth top 'anr 'anr))))))))))))))))
