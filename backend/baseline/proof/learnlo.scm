@@ -6,7 +6,6 @@
 		(backend object proof tac)
 		(only (backend baseline proof made) on)
 		(backend baseline proof regions)
-		(only (backend baseline proof calms) far-writes)
 		(only (backend baseline proof lasting) eximds)
 		(prefix (only (backend baseline proof lasting) F) backend/baseline/proof/lasting:)
 		(prefix (only (backend baseline proof tells) F) backend/baseline/proof/tells:))
