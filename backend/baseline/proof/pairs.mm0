@@ -13,7 +13,7 @@ def bpr_isDo (O: class): wff = $ O = Tb1 (Tb1 u4) \/ O = Tb0 (Tb1 (Tb1 u2)) $;
 --| The rows that leave what is known as it is, and those that say something of 1 name
 def bpr_isStill (I: class): wff = $ I = Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))) \/ (I = Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1)))) \/ (I = Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1)))) \/
   (I = Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))) \/ (I = Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))) \/ (I = Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1)))) \/ (I = Tb0 (Tb0 (Tb1 (Tb1 u4))) \/
-  (I = Tb0 (Tb1 (Tb1 (Tb1 u4))) \/ I = Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))))))) $;
+  (I = Tb0 (Tb1 (Tb1 (Tb1 u4))) \/ I = Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))))))) $;
 def bpr_isNaming (I: class): wff = $ I = Tb0 (Tb1 (Tb1 u4)) \/ (I = Tb1 (Tb1 (Tb1 u4)) \/ (I = Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) \/ (I = Tb0 (Tb1 (Tb0 (Tb1 u4))) \/
   (I = Tb1 (Tb1 (Tb0 (Tb1 u4))) \/ (I = Tb1 (Tb0 (Tb1 (Tb1 u4))) \/ (I = Tb1 (Tb1 (Tb1 (Tb1 u4))) \/ (I = Tb0 (Tb0 (Tb1 (Tb1 u2))) \/ (I = Tb1 (Tb0 (Tb1 (Tb1 u2))) \/
   (I = Tb0 (Tb1 (Tb1 (Tb1 u2))) \/ (I = Tb1 (Tb1 (Tb1 (Tb1 u2))) \/ (I = Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) \/ (I = Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))) \/
@@ -21,7 +21,7 @@ def bpr_isNaming (I: class): wff = $ I = Tb0 (Tb1 (Tb1 u4)) \/ (I = Tb1 (Tb1 (Tb
   (I = Tb0 (Tb1 (Tb0 (Tb1 u2))) \/ (I = Tb1 (Tb1 (Tb0 (Tb1 u2))) \/ (I = Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))) \/ (I = Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))) \/
   (I = Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))) \/ (I = Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))) \/ (I = u40 \/ (I = Tb1 u20 \/ (I = Tb0 (Tb1 u10) \/ (I = Tb1 (Tb1 u10) \/
   (I = Tb0 (Tb0 (Tb1 u8)) \/ (I = Tb0 (Tb1 (Tb1 u8)) \/ (I = Tb0 (Tb0 (Tb0 (Tb1 u4))) \/ (I = Tb1 (Tb0 (Tb0 (Tb1 u4))) \/ (I = Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u1)))) \/
-  I = Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u1))))))))))))))))))))))))))))))))))))) $;
+  I = Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u1)))))))))))))))))))))))))))))))))))) $;
 --| The most changes `C` that the row of the op `I` with `E` words makes
 def bpr_spends (I E C: class): wff = $ (I = blc_any_block /\ C = E) \/ ((bpr_isStill I /\ C = mz) \/ (bpr_isNaming I /\ C = u1)) $;
 --| 1 case for each row: from what is known, `Y`, and the item with its words `X` before the items `Is` to `Yn` and `Js`. `Bs` has the names of rank 2 at the blocks of the
