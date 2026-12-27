@@ -15,7 +15,7 @@
 		(only (backend baseline proof objects) add-public)
 		(backend baseline proof regions)
 		(only (backend baseline proof splits) made-text pushed-chain recording-spans)
-		(only (backend baseline proof stagings) staging-spans)
+		(only (backend baseline proof stagings) entering-spans)
 		(only (backend baseline proof steadies) jump-to typed typed-set)
 		(prefix (only (backend baseline proof cuts) F) backend/baseline/proof/cuts:)
 		(prefix (only (backend baseline proof stagings) F) backend/baseline/proof/stagings:)
@@ -67,7 +67,7 @@
 		# --What `Lo` has to give
 		(define (word-at m f v) (str "mem_raw_loadRel " m " (pAdd A blf_" f ") u8 " v))
 		(define on-text
-			(str "(" (word-at "M" "block_count" "Bc") #" /\ (" (word-at "M" "slot" "Sl") #" /\ " (word-at "M" "slots" "Sl") #")) /\ A. m ((blm_same (blr_staging A) M m /\ (" (word-at "m" "block_count" "Bc")
+			(str "(" (word-at "M" "block_count" "Bc") #" /\ (" (word-at "M" "slot" "Sl") #" /\ " (word-at "M" "slots" "Sl") #")) /\ A. m ((blm_same (blr_entering A) M m /\ (" (word-at "m" "block_count" "Bc")
 				#" /\ ((" (word-at "m" "stage" "u2") #" /\ (" (word-at "m" "slot" "Sl") #" /\ " (word-at "m" "slots" "Sl") #")) /\ blr_lispBook m A Nx Tx))) -> pr m (pr Un Js) e. Lo)"))
 		(def F pub blr_entersOn ((Lo M A Un Js Nx Tx Bc Sl class) (dummy m set)) wff on-text)
 		(theorem F blr_entersOnAll ((Lo M A Un Js Nx Tx Bc Sl class) (bound m set)) (str "blr_entersOn Lo M A Un Js Nx Tx Bc Sl -> " on-text) (named 'Lid))
@@ -111,7 +111,7 @@
 			(let* ((ready (on 'anl 'anl 'anl)) (ordered (on 'anl 'anl 'anr)) (item-p (on 'anl 'anr)) (nn (on 'anr 'anl 'anl)) (book (on 'anr 'anl 'anr 'anl)) (way-p (on 'anr 'anr 'anl)) (low (pth ready 'anr 'anl 'anr))
 					(goes-now `(Lsyl (!! blr_entersOnAll m) ,(on 'anr 'anl 'anr 'anr))) (at-start (fst goes-now)) (got (λ (i) (fst (after-facts i 'anr))))
 					(wrote-m `(Lsyl blm_sameLess (iand (Lsyl blr_enterWrites ,(up ordered)) ,(got 0)))) (recorded `(Lsyl blm_sameLess (iand ,(region-less (up ordered) spans recording-spans) ,wrote-m)))
-					(staged `(Lsyl blm_sameLess (iand ,(region-less (up ordered) spans staging-spans) ,wrote-m)))
+					(staged `(Lsyl blm_sameLess (iand ,(region-less (up ordered) spans entering-spans) ,wrote-m)))
 					(k-fits `(iand (Lsyl blr_twoNat ,(up (fst nn))) (mpbid (noteqd ,(congr 'congr_paLT same `(Lsyl blr_twoMore ,(up (fst nn))))) ,(up (snd nn)))))
 					(any-bound `(iand ,(up (fst nn)) (Lsyl blr_belowNext ,(up (fst nn)))))
 					(spares `(iand ,(region-far (up ordered) spans '(("numbers" "types"))) (Lsyl blm_farLess (iand ,(region-far (up ordered) spans '(("types" "places"))) (Lsyl blr_enterTypes (iand ,(up ordered) ,k-fits))))))
