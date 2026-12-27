@@ -74,14 +74,14 @@
 		(theorem F blr_againName ((M N A X class) (bound n w v u set)) (str #"blr_again M N A /\ pNat X -> " (one-again "X" "w" "v"))
 			`(!! opsUse n (Lsyl abl_natSet anr) (mpbid (Lsyl blr_againC anr) ,(eals '(n w v) `(Lsyl (Lsyl anl (!! blr_againOut n w v u)) anll)))))
 		(define known-n (str "(pAdd " (number-text names) " X)"))
-		(theorem F blr_highNat ((X class)) (str "pNat X -> pNat " known-n) (proof (by lia)))
+		(theorem F blr_armingNat ((X class)) (str "pNat X -> pNat " known-n) (proof (by lia)))
 		(theorem F blr_highBelow ((X class)) (str #"pNat X /\ paLT X " (number-text names) " -> paLT " known-n " u2000") (proof (by lia :cert ((0 1)))))
 		(theorem F blr_highNot ((X class)) (str "pNat X -> ~ paLT " known-n " " (number-text names)) (proof (by lia)))
 		(theorem F blr_highName ((X class)) #"blr_isKnown X -> blk_isName (pAdd blc_names X) /\ ~ bls_isName (pAdd blc_names X)"
-			(named '(iand (iand (Lsyl blr_highNat anl) blr_highBelow) (inotda (sylc absurd (Lsyl blr_highNot anll) anrr)))))
+			(named '(iand (iand (Lsyl blr_armingNat anl) blr_highBelow) (inotda (sylc absurd (Lsyl blr_highNot anll) anrr)))))
 		(theorem F blr_againRestored ((M N A class) (bound x n w v u s set)) "blr_again M N A -> blr_restored M N A"
 			`(Lsyl (!! blr_restoredOf s) (iand
-				(!! iald x (!! iald w (!! iald v (exp (Lmpd (Lsyl blr_highName anr) (Lsyl (!! blr_againName n w v u) (iand anl (Lsyl blr_highNat anrl))))))))
+				(!! iald x (!! iald w (!! iald v (exp (Lmpd (Lsyl blr_highName anr) (Lsyl (!! blr_againName n w v u) (iand anl (Lsyl blr_armingNat anrl))))))))
 				(!! iald s (Lsyl anl (Lsyl (!! eal s) (Lsyl anr (!! blr_againOut n w v s))))))))
 		(theorem F blr_armGrown ((A B C O S M N K class) (bound k l i j x set)) (str "(" order #" /\ blm_same " arming #" N K) /\ blr_grown M N A -> blr_grown M K A")
 			(let ((stays (λ (name p) (let ((ord (on 'anl 'anl 'anl)))
