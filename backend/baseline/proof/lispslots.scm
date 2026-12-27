@@ -62,6 +62,9 @@
 		(theorem F bpl_oneMore ((E Hv class)) #"pNat Hv /\ E = pAdd u1 Hv -> ~ E = mz" (proof (by lia :cert (gt ((0 -1))))))
 		(define octets-op (offset "blc_op-octets"))
 		(define item-set (apply pS (map cdr fields)))
+		(theorem F bpl_octetsFirst ((A R class) (hR "xSet R")) "blr_onlyFirst (blr_lispPlaces A) (pr blc_op_octets R)"
+			(named `(ax_mp (ax_mp (iani ,(le (offset "blc_op-program") octets-op) ,(bkM-lt octets-op (offset "blc_op-fill"))) (blr_recordOf ,(num octets-op) hR))
+				(blr_recordFirst ,(num octets-op) hR ,(le (offset "blc_up") octets-op)))))
 		(define nums (on 'anl 'anl))
 		(define F
 			(row-lift F 'bpl_liftOctets "op-octets" fields "E" "row-octets" grows '(l p q0)
@@ -69,8 +72,7 @@
 					#"(pr Hv Wv e. X /\ (pNat Wv /\ paLT Wv (pow2 (pMul u8 Rv))))) /\ " (slot "op-octets" octets-items))
 				octets-items "Y" octets-steps `(exp (Lsyl bpl_stepsOctets (iand ,(pth nums 'anl 'anl 'anr) anr)))
 				`(Lsyl (!! bpl_ownLift l p q0) (iand
-					(iand (La1i (ax_mp (ax_mp (iani ,(le (offset "blc_op-program") octets-op) ,(bkM-lt octets-op (offset "blc_op-fill"))) (blr_recordOf ,(num octets-op) ,item-set))
-							(blr_recordFirst ,(num octets-op) ,item-set ,(le (offset "blc_up") octets-op))))
+					(iand (La1i (bpl_octetsFirst ,item-set))
 						(Lsyl bpl_oneMore (iand ,(pth nums 'anl 'anl) ,(pth nums 'anr 'anr 'anr))))
 					(!! iald l (exp (Lsyl (blr_octetsRow ,@row-sets hE hX xSetS hHv hWv hY ,@ends)
 						(iand (iand ,(on 'anl 'anl 'anl) (iand anr ,(on 'anl 'anl 'anr))) ,(on 'anl 'anr)))))))))
