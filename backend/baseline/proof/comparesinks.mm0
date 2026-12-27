@@ -1,1 +1,13 @@
 import "comparehold.mm0";
+--| The row of `eq`: it writes no octet and leaves the comparison waiting for the item behind it
+theorem blr_sinkEq (J V Vf M A B C O S G I Q H Sr D W Z F Rg Ls Ad Nb K Ni Cx Yx Zx Di Vi E X P L R N: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hX: $ xSet Cx $) (hY: $ xSet Yx $) (hT: $ xSet Zx $)
+  (hNi: $ xSet Ni $) (hDi: $ xSet Di $) (hVi: $ xSet Vi $):
+  $ blt_isName Cx /\ (blt_isName Yx /\ blt_isName Zx) ->
+    blr_holds J V Vf M A B C O S G I Q H Sr D W Z F Rg Ls Ad Nb K (blt_put blc_op_eq Ni (natv Cx) (natv Yx) (natv Zx) Di Vi) E X Cx (sx_bEq Yx Zx) (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) bln_sink_compare P L R N b $;
+--| The same for `ltu`
+theorem blr_sinkLtu (J V Vf M A B C O S G I Q H Sr D W Z F Rg Ls Ad Nb K Ni Cx Yx Zx Di Vi E X P L R N: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hX: $ xSet Cx $) (hY: $ xSet Yx $) (hT: $ xSet Zx $)
+  (hNi: $ xSet Ni $) (hDi: $ xSet Di $) (hVi: $ xSet Vi $):
+  $ blt_isName Cx /\ (blt_isName Yx /\ blt_isName Zx) ->
+    blr_holds J V Vf M A B C O S G I Q H Sr D W Z F Rg Ls Ad Nb K (blt_put blc_op_ltu Ni (natv Cx) (natv Yx) (natv Zx) Di Vi) E X Cx (sx_bLtu Yx Zx) (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) bln_sink_compare P L R N b $;
