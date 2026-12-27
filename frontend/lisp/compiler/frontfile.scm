@@ -26,7 +26,7 @@
 		(import-unit F frontend/lisp/compiler/frontfacts:F)
 		(import-unit F frontend/lisp/compiler/frontoctets:F)
 		(define (pair-text n) (str "(pr " (types-text (car (block n))) " " (body-name n) ")"))
-		(def F local lct_started () class (str "yb_set lct_blocks " (number-text count) " " (pair-text count)))
+		(def F local lct_runtimeStarted () class (str "yb_set lct_blocks " (number-text count) " " (pair-text count)))
 
 		# -- Facts on numbers and blocks
 		(define distinct (fold (λ (s x) (put s (bits-names x) x)) empty (append '(37 79) all-words)))
@@ -37,8 +37,8 @@
 					(u (add-theorem u body '() (str "xSet " (body-name n)) (set-of-body (cadr b))))
 					(u (add-theorem u (sym "lctRow_" n) '() (str "blv_isFew " (number-text (length (car b))) #" /\ blv_row " (types-text (car b)) " u1 " (number-text (length (car b)))) (row-proof (car b)))))
 				(define (has u name p proof) (add-theorem u (sym name n) '() (str "skv_is " p " " (number-text n) " " (pair-text n)) proof))
-				(if (= n count) (has u "lctHas_" "lct_started" `(ax_mp (iani ,(num n) ,pair) skv_here))
-					(has (has u "lctIn_" "lct_blocks" (has-proof n pair)) "lctHas_" "lct_started" `(ax_mp (iani ,(ne n count) ,(sym "lctIn_" n)) skv_there)))))
+				(if (= n count) (has u "lctHas_" "lct_runtimeStarted" `(ax_mp (iani ,(num n) ,pair) skv_here))
+					(has (has u "lctIn_" "lct_blocks" (has-proof n pair)) "lctHas_" "lct_runtimeStarted" `(ax_mp (iani ,(ne n count) ,(sym "lctIn_" n)) skv_there)))))
 		(define F (fold add-block F (iota 0 1 (+ count 1))))
 
 		# -- The blocks. PLACES has the octet of each block and the instructions before it
@@ -52,7 +52,7 @@
 		(define (cursor n) (let ((c (list-ref places n))) (str (number-text (car c)) " " (number-text (cdr c)))))
 		(define tells-binders '((O NO R class) (bound i b m j k x t y set) (hO "bytes_seq O NO")))
 		(define (tells-text n)
-			(str "lct_tells O lct_started " (number-text count) " " (number-text n) " " (set-name n) " " (cursor n) " " (if (= n count) "R" (str "(lct_from_" n " R)")) " " (cursor count) " R"))
+			(str "lct_tells O lct_runtimeStarted " (number-text count) " " (number-text n) " " (set-name n) " " (cursor n) " " (if (= n count) "R" (str "(lct_from_" n " R)")) " " (cursor count) " R"))
 		(define F (add-theorem F (sym "lctTells_" count) tells-binders (tells-text count) `(lctTellsNone ,(bkM-nat count) ,(bkM-nat (car end)) ,(bkM-nat (cdr end)))))
 		(define (add-set u n)
 			(let ((name (sym "lct_have_" n)))
