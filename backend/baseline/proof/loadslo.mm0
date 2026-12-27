@@ -1,0 +1,20 @@
+import "splitlo.mm0";
+import "splitleft.mm0";
+import "onesum.mm0";
+--| What `Lo` of rank 2 says of the words of the arena, with the item `Fi` at work
+theorem blp_loCount (A V K E G Q W M Un Fi Is: class) {c: set} (hM: $ xSet M $) (hUn: $ xSet Un $) (hFi: $ xSet Fi $) (hIs: $ xSet Is $):
+  $ pr M (pr Un (pr Fi Is)) e. blp_lo A V K E G Q W -> E. c mem_raw_loadRel M (pAdd A blf_block_count) u8 c $;
+theorem blp_loEnd (A V K E G Q W M Un Fi Is: class) {e: set} (hM: $ xSet M $) (hUn: $ xSet Un $) (hFi: $ xSet Fi $) (hIs: $ xSet Is $):
+  $ pr M (pr Un (pr Fi Is)) e. blp_lo A V K E G Q W -> E. e mem_raw_loadRel M (pAdd A blf_blocks_end) u8 e $;
+theorem blp_loLambdas (A V K E G Q W M Un Fi Is: class) {j: set} (hM: $ xSet M $) (hUn: $ xSet Un $) (hFi: $ xSet Fi $) (hIs: $ xSet Is $):
+  $ pr M (pr Un (pr Fi Is)) e. blp_lo A V K E G Q W -> E. j mem_raw_loadRel M (pAdd A blf_lambda_end) u8 j $;
+--| The label that the items behind leave to the 1st one, which splits a block off, is that of the next block
+theorem blp_loLabel (A V K E G Q W M Un I Rw Xw Is Lv: class)
+  (hM: $ xSet M $) (hUn: $ xSet Un $) (hI: $ xSet I $) (hRw: $ xSet Rw $) (hXw: $ xSet Xw $) (hIs: $ xSet Is $):
+  $ (pr M (pr Un (pr (pr (pr I Rw) Xw) Is)) e. blp_lo A V (pAdd u1 K) E G Q W /\ (blp_splits I \/ I = blc_op_program)) /\ ((pNat K /\ pNat Lv) /\ blp_left K Is (pAdd u1 Lv)) ->
+    mem_raw_loadRel M (pAdd A blf_block_count) u8 (pAdd u1 Lv) $;
+--| Behind `program` the slots are counted, and a constant is one of them
+theorem blp_loSlots (A V K E G Q W M Un Is I Fn An Bv Cv Dv Vv Ec Xw: class) {z: set} (hM: $ xSet M $) (hUn: $ xSet Un $) (hIs: $ xSet Is $) (hI: $ xSet I $)
+  (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hEc: $ xSet Ec $) (hXw: $ xSet Xw $):
+  $ (~ I = blc_op_start /\ (~ I = blc_op_program /\ blp_isLisp I)) /\ pr M (pr Un (pr (blt_with (blt_put I Fn An Bv Cv Dv Vv) Ec Xw) Is)) e. blp_lo A V K E G Q W ->
+    E. z (mem_raw_loadRel M (pAdd A blf_slots) u8 z /\ (I = blc_op_constant -> paLT Bv z)) $;

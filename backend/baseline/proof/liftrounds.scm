@@ -1,0 +1,51 @@
+# The pairs of the rows of rank 2 that work through a list have their lifts with `blp_lo`: `fill`, `load-names`, `outwards` and `put-words`, with a word left and without one
+(define-library (backend baseline proof liftrounds)
+	(import (owl toplevel)
+		(core file)
+		(backend object proof tac)
+		(only (backend baseline proof made) on)
+		(only (backend baseline proof liftlo) lo-lift cnd base)
+		(prefix (only (backend baseline proof liftlo) F) backend/baseline/proof/liftlo:)
+		(prefix (only (backend baseline proof lisprounds) F) backend/baseline/proof/lisprounds:)
+		(prefix (only (backend baseline proof lasting) F) backend/baseline/proof/lasting:)
+		(prefix (only (backend baseline proof turnslo) F) backend/baseline/proof/turnslo:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/liftrounds"))
+		(import-unit F backend/baseline/proof/liftlo:F)
+		(import-unit F backend/baseline/proof/lisprounds:F)
+		(import-unit F backend/baseline/proof/lasting:F)
+		(import-unit F backend/baseline/proof/turnslo:F)
+		(define str string-append)
+		(define (sym . ts) (string->symbol (apply str ts)))
+		(define same '(La1i mEqId))
+		(define V 'xSetS)
+		(define (zero eq) (list "mz" (num 0) eq))
+		(define (kept x h) (list x h same))
+
+		# Both cases of NAME, whose conditions have 1 part for the count behind the first M ones and then MORE? 1 for its word: (FIELDS C) are the words of the item, where C has
+		# the parts of the condition, OWN those of the row's lift, LO the name of what `Lo` gives and LO-SETS the words that it has there
+		(define (round F name op-name M word? fields own lo lo-sets limits)
+			(define (case-of F what n own-more e lo-more more)
+				(let ((c (cnd n)))
+					(lo-lift F (str name (if (equal? what "turn") "" "End")) (sym "bpl_" what name) '() op-name "(blr_lispGrows A)" (fields (λ (i . steps) (apply c (cons 0 (cons i steps))))) (e c)
+						(append own-more own) '() (on 'anr 'anr 'anr 'anr 'anl)
+						`(iand (iand ,(limits (λ (i . steps) (apply c (cons 0 (cons i steps))))) (iand ,(fst (base 0 'anl)) (Lsyl (blp_loKeeps blm_addSet) (Lsyl bpl_order ,(base 0 'anl)))))
+							,(more c `(La1i (ax_mp tru (,(sym "blp_" lo) hUn ,@lo-more ,@lo-sets hX hIs))))))))
+			(let* ((words (if word? (list V) '()))
+					(F (case-of F "turn" (+ M (if word? 2 1)) (cons (cons 'Kn V) (if word? (list (cons 'Wv V)) '())) (λ (c) (list "(ms k)" V (c 0 M 'anr))) (cons V words)
+						(λ (c lo) `(iand ,(if word? `(iand ,(c 0 M 'anl) ,(c 0 (+ M 1))) (c 0 M 'anl)) ,lo)))))
+				(case-of F "end" (+ M 1) '() (λ (c) (list "mz" (num 0) (c 0 M))) '() (λ (c lo) lo))))
+		(define (none . xs) (map (λ (x) (cons x #false)) xs))
+		(define (loop-fields c) (list (zero (c 0 'anl)) (zero (c 0 'anr 'anl)) (zero (c 0 'anr 'anr 'anl)) (zero (c 0 'anr 'anr 'anr)) (kept "Dx" 'hDx) (kept "Fv" 'hFv)))
+		(define F (round F "Fill" "op-fill" 2 #true loop-fields (none 'Fn 'An 'Bv 'Cv) "fill" '(hDx hFv) (λ (c) (c 1))))
+		(define F (round F "LoadNames" "op-load-names" 2 #false loop-fields (none 'Fn 'An 'Bv 'Cv) "load" '(hDx hFv) (λ (c) (c 1))))
+		(define F
+			(round F "Outwards" "op-outwards" 1 #false
+				(λ (c) (list (zero (c 0 'anl 'anl)) (kept "Ax" 'hAx) (kept "Bx" 'hBx) (kept "Cx" 'hCx) (kept "Dx" 'hDx) (zero (c 0 'anl 'anr)))) (none 'Fn 'Vv) "out" '(hAx hBx hCx hDx)
+				(λ (c) (c 0 'anr))))
+		(define F
+			(round F "PutWords" "op-put-words" 2 #true
+				(λ (c) (list (zero (c 0 'anl)) (zero (c 0 'anr 'anl)) (zero (c 0 'anr 'anr 'anl)) (zero (c 0 'anr 'anr 'anr 'anl)) (zero (c 0 'anr 'anr 'anr 'anr)) (kept "Fv" 'hFv)))
+				(none 'Fn 'An 'Bv 'Cv 'Dv) "store" '(hFv) (λ (c) (c 1))))
+	))
