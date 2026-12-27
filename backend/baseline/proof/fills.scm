@@ -105,11 +105,11 @@
 		(theorem F blz_fillOpensOut ((Fi class) (bound i r x set)) (str #"blt_opens Fi -> E. i E. r E. x (Fi = pr (pr i r) x /\ " (opens "i") ")") 'Lid)
 		(theorem F blz_fillOpensC ((I J class)) (str "I = J -> (" (opens "I") " <-> " (opens "J") ")") (proof (by congr)))
 		(define fill (offset "blc_op-fill"))
-		(theorem F blz_fillShut ((R X class) (bound i r x set) (hR "xSet R") (hX "xSet X")) "T. -> (mz = u1 <-> blt_opens (pr (pr blc_op_fill R) X))"
+		(theorem F blz_fillShut ((R X class) (bound i r x set) (hR "xSet R") (hX "xSet X")) "T. -> blz_lifts mz (pr (pr blc_op_fill R) X)"
 			(let ((ne (λ (c) `(sylc absurd (La1i ,(bkM-ne fill (offset c))) Lid))) (hI (num fill)))
-				(named `(ibid (La1i (sylc absurd (La1i ,(bkM-ne 0 1)) Lid)) (exp (Lmpd (Lsyl (!! blz_fillOpensOut i r x) anr) (!! opsElim i (!! opsElim r (!! opsElim x (exp (Lsyl
+				(named `(Lsyl blz_notOpens (casesd (exp (Lmpd (Lsyl (!! blz_fillOpensOut i r x) anr) (!! opsElim i (!! opsElim r (!! opsElim x (exp (Lsyl
 					(eori ,(ne "blc_op-block") (eori ,(ne "blc_any-block") (eori ,(ne "blc_op-start") (sylc absurd anr (La1i ,(bkM-lt (offset "blc_op-rest") fill))))))
-					(mpbird (Lsyl blz_fillOpensC (Lsyl anl (xInjD ,hI hR xSetS xSetS (Lsyl anl (xInjD (xSetP ,hI hR) hX (xSetP xSetS xSetS) xSetS anrl))))) anrr))))))))))))
+					(mpbird (Lsyl blz_fillOpensC (Lsyl anl (xInjD ,hI hR xSetS xSetS (Lsyl anl (xInjD (xSetP ,hI hR) hX (xSetP xSetS xSetS) xSetS anrl))))) anrr)))))))) (exp anr))))))
 
 		# --The induction over the list
 		(define (shows v e x t) (str "blz_shows Rr En (blz_is mz H (pr " (with "(natv Dn)" v e x) " Is) (pr " t " G) J)"))

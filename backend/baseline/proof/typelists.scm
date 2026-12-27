@@ -162,6 +162,23 @@
 			(named '(Lmpd Lid (!! interpIndD k1 k2 blz_seqGoodC blz_seqGoodC blz_seqGoodC blz_seqGoodC blz_seqNone blz_seqMore))))
 		(theorem F blz_seqLow ((J E class)) (str #"(pNat J /\ pNat E) /\ (paLT J E /\ ~ paLT " (number-text small) #" E) -> paLT (pAdd J u2) " (number-text (+ small 2))) (proof (by lia :cert ((0 1) (1 1)))))
 		(theorem F blz_seqNotZero ((J class)) "pNat J -> ~ pAdd J u2 = mz" (proof (by lia)))
+
+		# --Lists all of whose words are names
+		(theorem F blz_noneAre () "T. -> blz_areNames mz" (named '(!! iald j (!! ialda w (Lsyl (!! blt_noEl u1) anr)))))
+		(theorem F blz_areRowC ((J K W T class)) #"J = K /\ W = T -> (pNat J /\ blz_isName W <-> pNat K /\ blz_isName T)" (proof (by congr)))
+		(theorem F blz_typedAre ((X K T class)) #"blz_areNames X /\ (pNat K /\ blz_isName T) -> blz_areNames (blr_lispTyped X K T)"
+			(named `(!! iald j (!! ialda w (Lmpd (mpbid (Lsyl blr_lispTypedIs (iand ,V ,V)) anr) (eord
+				(exp (Lmpd anr (Lsyl (!! blz_areNamesAt j w) ,(from 2 'anl)))) (exp (mpbird (Lsyl blz_areRowC anr) ,(from 2 'anr)))))))))
+		(define names-end (number-text (+ small 2)))
+		(define (from-fits e s) (str "(paLT mz " s #" /\ ~ paLT " names-end " (pAdd " e " " s "))"))
+		(theorem F blz_fromLow ((J E S class)) (str #"((pNat J /\ pNat E) /\ pNat S) /\ (paLT J E /\ ~ paLT " names-end " (pAdd E S)) -> paLT (pAdd J S) " names-end) (proof (by lia :cert ((1 1) (0 1)))))
+		(theorem F blz_fromMore ((J S class)) #"(pNat J /\ pNat S) /\ paLT mz S -> ~ pAdd J S = mz" (proof (by lia :cert (gt ((0 1))))))
+		(theorem F blz_fromAre ((E S class)) (str #"(pNat E /\ pNat S) /\ " (from-fits "E" "S") " -> blz_areNames (blr_namesFrom E S)")
+			(let* ((row `(mpbid (Lsyl blr_namesFromIs (iand ,V ,V)) anr)) (j-nat (fst (fst row))))
+				(named `(!! iald j (!! ialda w (iand ,j-nat (mpbird (Lsyl blz_nameC ,(snd row)) (iand (sylc pAddNat ,j-nat ,(from 1 'anl 'anr))
+					(iand (Lsyl blz_fromMore (iand (iand ,j-nat ,(from 1 'anl 'anr)) ,(from 1 'anr 'anl)))
+						(Lsyl blz_fromLow (iand (iand (iand ,j-nat ,(from 1 'anl 'anl)) ,(from 1 'anl 'anr)) (iand ,(snd (fst row)) ,(from 1 'anr 'anr)))))))))))))
+		(theorem F blz_seqFrom ((E class)) (str #"pNat E /\ ~ paLT " (number-text small) " E -> " (from-fits "E" "u2")) (proof (by lia :cert (#false ((0 1))))))
 		(define F (add-public F 'blz_seqNames '((N E class))
 			(str #"(sx_isNat N /\ natv N = E) /\ (pNat E /\ ~ paLT " (number-text small) " E) -> blz_names E (blr_namesFrom E u2) (s_lz_seq N " (digits 2) ")")
 			(let* ((e (λ (d) (from d 'anr 'anl)))
@@ -170,10 +187,11 @@
 					(here `(Lsyl (ble_goodAt xSetS) (iand ,(good 1) anr)))
 					(nat `(Lsyl natvNat ,(fst here)))
 					(row `(mpbid (La1i (blz_seqsIs sxd_natvSet)) (mpbid (Lsyl ble_plainC ,nat) ,(snd here)))))
-				(named `(iand ,(fst (good 0)) (!! iald b (!! iald x (!! ialda c (iand
+				(named `(iand (iand ,(fst (good 0)) (!! iald b (!! iald x (!! ialda c (iand
 					(mpbird (Lsyl blr_namesFromIs (iand ,N ,N)) (iand ,(fst row) ,(snd (snd row))))
 					(iand ,(fst (snd row)) (mpbird (Lsyl blz_nameC ,(snd (snd row))) (iand (sylc pAddNat ,nat (La1i ,(bkM-nat 2)))
-						(iand (Lsyl blz_seqNotZero ,nat) (Lsyl blz_seqLow (iand (iand ,nat ,(e 1)) (iand ,(snd (fst row)) ,(from 1 'anr 'anr)))))))))))))))))
+						(iand (Lsyl blz_seqNotZero ,nat) (Lsyl blz_seqLow (iand (iand ,nat ,(e 1)) (iand ,(snd (fst row)) ,(from 1 'anr 'anr)))))))))))))
+					(Lsyl blz_fromAre (iand (iand ,(e 0) (La1i ,(bkM-nat 2))) (Lsyl blz_seqFrom anr))))))))
 
 		# --An item that starts no body, in place of the items that its row pushes
 		(define opens (λ (i) (str "(" i #" = blc_op_block \/ (" i #" = blc_any_block \/ (" i #" = blc_op_start \/ (~ paLT " i #" blc_op_program /\ ~ paLT blc_op_rest " i "))))")))
@@ -187,7 +205,6 @@
 			"T. -> ~ blt_opens (pr (pr I R) X)"
 			(let ((not (λ (h) `(exp (sylc absurd (La1i ,h) anr)))))
 				(named `(casesd (exp (Lmpd (Lsyl (!! blz_opensAt i r x hI hR hX) anr) (eord ,(not 'h1) (eord ,(not 'h2) (eord ,(not 'h3) (exp (sylc absurd anrr (La1i h4)))))))) (exp anr))))))
-		(theorem F blz_notOpens ((F class)) "~ blt_opens F -> (mz = u1 <-> blt_opens F)" `(ibid (exp (sylc absurd (La1i ,(ne 0 1)) anr)) (exp (sylc absurd anl anr))))
 		(define F (add-public F 'blz_doesLift '((Rr En U I T A O W Y C L H D Dn N S K F R J Re class)
 				(hD "xSet D") (hDn "xSet Dn") (hF "xSet F") (hR "xSet R") (hJ "xSet J"))
 			#"blz_does Rr En U I T A O W Y C L H Dn N S J K Re /\ (pr (pr D (pr F R)) (pr Dn J) e. Rr /\ ~ blt_opens F) -> blz_does Rr En U I T A O W Y C L H D N S (pr F R) K Re"

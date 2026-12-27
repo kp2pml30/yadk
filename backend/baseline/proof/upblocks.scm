@@ -42,13 +42,13 @@
 		(theorem F blp_toldIs ((G K T class) (o x set) (bound k t set) (hK "xSet K") (hT "xSet T")) (str (told "K" "T" "G") " -> E. k E. t " (told "k" "t" "G"))
 			(named `(!! xPut k hK (!! xPut t hT (mpbird (Lsyl blp_toldC (iand ,(at 2 1) ,(at 2 2))) ,(up 2))))))
 		(theorem F blp_onlyC ((P S K class) (b x y set)) "x = y -> ((pr b x e. P <-> x = pr S K) <-> (pr b y e. P <-> y = pr S K))" (proof (by congr)))
-		(theorem F blp_onlyAt ((P S K class) (b y set) (bound x set)) "A. x (pr b x e. P <-> x = pr S K) -> (pr b y e. P <-> y = pr S K)" (named (use-at 'x V 'Lid '(mpbid (Lsyl blp_onlyC anr) anl))))
+		(theorem F blp_soleAt ((P S K class) (b y set) (bound x set)) "A. x (pr b x e. P <-> x = pr S K) -> (pr b y e. P <-> y = pr S K)" (named (use-at 'x V 'Lid '(mpbid (Lsyl blp_onlyC anr) anl))))
 		(theorem F blp_tellsMore ((P K T class) (d b s j g set) (bound w set) (hK "xSet K") (hT "xSet T"))
 			(str #"(A. w (pr b w e. P <-> w = pr s j) /\ " (same-block "K" "T") #" = pr s j) /\ blp_tells P d g -> blp_tells P (yb_set d b mz) (blm_and (blz_block b K T) (blm_and mz g))")
 			(named `(!! iald o (!! ialda x (Lmpd (Lsyl ,(one-more 'bi1i) ,(from 0 'anr 'anl)) (eord
 				(exp (Lsyl (!! blp_toldIs k t hK hT) (iand
 					(Lsyl blz_inLeft (mpbird (Lsyl ble_elClass (Lsyl anl anr)) (La1i (ax_mp tru (blz_inOne ,V hK hT)))))
-					,(tr (from 1 'anl 'anl 'anr) (sym `(Lmpd (mpbid (Lsyl ble_elClass (Lsyl anl anr)) ,(from 1 'anr 'anr)) (Lsyl bi1 (Lsyl (!! blp_onlyAt w),(from 1 'anl 'anl 'anl)))))))))
+					,(tr (from 1 'anl 'anl 'anr) (sym `(Lmpd (mpbid (Lsyl ble_elClass (Lsyl anl anr)) ,(from 1 'anr 'anr)) (Lsyl bi1 (Lsyl (!! blp_soleAt w),(from 1 'anl 'anl 'anl)))))))))
 				(exp (Lmpd (Lsyl (!! blp_tellsAt o x k t) (iand ,(from 1 'anl 'anr) (iand (Lsyl anr anr) ,(from 1 'anr 'anr))))
 					(La1i (!! eximi k (!! eximi t (iand (Lsyl blz_inRight (Lsyl blz_inRight anl)) anr))))))))))))
 
