@@ -1,0 +1,6 @@
+import "whole.mm0";
+import "refined.mm0";
+import "waitprices.mm0";
+--| In an ELF that `blt_shows` relates to its blocks no 2 of them have 1 address
+theorem bcn_layoutAlone (N Nb Rr En Y Co Cc Cb Ct R X J L V T: class) (hV: $ xSet V $) (hX: $ xSet X $) (hJ: $ xSet J $):
+  $ blt_layout N Nb Rr En Y Co Cc Cb Ct R X J L V T -> bcn_alone L Nb $;
