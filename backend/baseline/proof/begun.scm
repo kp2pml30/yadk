@@ -122,7 +122,7 @@
 			(str #"((blr_cleared o m A I N W /\ (" low #" /\ ~ paLT W blc_size_arena)) /\
 				((mem_raw_loadRel o (pAdd I blf_header_rank) u8 u2 /\ mem_raw_loadRel o (pAdd I blf_header_blocks) u8 H) /\
 				(paLT K u10000000000 /\ A. j (blt_records N j -> ~ paLT (pAdd j u2) K)))) /\
-				((blp_course E K r (blp_start H D) /\ blp_below (pAdd u1 H) D) /\ (pr (pAdd I u40) (pr blc_up " ops ") e. G /\ paLT mz H))"))
+				((blp_course E K r (blp_start H D) /\ blp_below (pAdd u1 H) D) /\ (pr (pAdd I u40) (pr blc_up " ops #") e. G /\ paLT mz H))"))
 		(define zeros `(xSetP ,zero ,zero))
 		(define names-set `(xSetP ,(num 1) (xSetP ,zero blr_anySet)))
 		(define start-set `(xSetP (xSetP (xSetP blm_addSet ,zeros) (xSetP ,zero ,zeros)) (xSetP ,zeros (xSetP ,names-set hD))))
@@ -145,7 +145,7 @@
 			`(Lsyl (blp_bookedOf ,zero blr_anySet) (iand ,same (iand (Lsyl (!! blp_firstBook l1 w1 x1 e1) (iand (iand ,(was 'anl 'anl 'anr 'anl) ,(tables 'anr 'anl)) ,(cleared 'anl 'anl 'anr 'anr)))
 				(La1i (ax_mp tru blp_namesEnough))))))
 		(define count-now `(mpbid (Lsyl blp_countWordFor ,(tr `(Lsyl blp_countC ,blocks-is) `(Lsyl blp_countLia ,given-nat))) ,(cleared 'anl 'anl 'anl)))
-		(theorem F blp_startTwo ((H class)) #"pNat H /\ paLT mz H -> paLT u1 (pAdd u1 H)" (proof (by lia)))
+		(theorem F blp_startTwo ((H class)) #"pNat H /\ paLT mz H -> paLT u1 (pAdd u1 H)" (proof (by lia :cert ((0 1)))))
 		(theorem F blp_startTwoC ((M Q X Y class)) #"X = Y -> (mem_raw_loadRel M Q u8 X /\ paLT u1 X <-> mem_raw_loadRel M Q u8 Y /\ paLT u1 Y)" (proof (by congr)))
 		(theorem F blp_namesEnough () "T. -> ~ paLT blc_names (ms (ms mz))" (proof (by lia)))
 		(theorem F blp_begunAt ((A N K E G W I H D class) (o m r set) (bound j r1 h1 j1 k1 l1 w1 x1 e1 i1 t1 set) (hD "xSet D") (hK "xSet K"))
