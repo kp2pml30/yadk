@@ -12,20 +12,18 @@
 		(backend object proof tac)
 		(only (frontend lisp compiler frontoctets) block-records rest-size all-words)
 		(only (frontend lisp compiler frontfacts) bits-names seq-proof list-row)
-		(prefix (only (frontend lisp compiler frontfile) F) frontend/lisp/compiler/frontfile:)
-		(prefix (only (frontend lisp compiler direct) F) frontend/lisp/compiler/direct:))
+		(prefix (only (frontend lisp compiler frontfile) F) frontend/lisp/compiler/frontfile:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/compiler/frontreal"))
 		(import-unit F frontend/lisp/compiler/frontfile:F)
-		(import-unit F frontend/lisp/compiler/direct:F)
 		(define (on . steps) (apply pth (cons 'Lid steps)))
 		(define by-congr '(:steps (by congr)))
 		(define (sym s n) (string->symbol (str s n)))
 
 		# -- From the first record on, all blocks
 		(theorem F lctSpanAll ((D N class) (bound k set)) "lct_span D mz N -> A. k (pr k mz e. D <-> paLT k N)"
-			'(!! iald k (bitrd (!! lctSpanAt k) (ibii anr (iand (casesd (exp (Lsyl blsNone anr)) (exp anr)) Lid)))))
+			'(!! iald k (bitrd (!! lctSpanAt k) (La1i (ax_mp (ax_mp tru (casesd (exp (Lsyl blsNone anr)) (exp anr))) bian1)))))
 		(theorem F lctBehindC ((O U R V class) (w set)) "w = V -> (blv_record O U R mz w <-> blv_record O U R mz V)" by-congr)
 		(theorem F lctSpanC ((O P U N V D class) (d set) (bound k set))
 			#"d = D -> ((A. k (pr k mz e. d <-> paLT k N) /\ sx_ind (blv_blocksRule O P blv_up) (pr (pr U d) V)) <-> (A. k (pr k mz e. D <-> paLT k N) /\ sx_ind (blv_blocksRule O P blv_up) (pr (pr U D) V)))"
@@ -36,12 +34,13 @@
 			(let ((z 'lctZeroBits))
 				`(!! xPut w (xSetP ,(num 128) ,(num 1)) (mpbird (Lsyl lctBehindC anr) (Lsyl anl
 					(Lsyl (!! lctReadNone i b m j k hO hH ,z ,z ,z ,z ,z ,z ,(bkM-nat 128) ,(bkM-add 64 64) ,(bkM-add 0 1)) (iand anl (La1i ,(bkM-nat 0)))))))))
-		(theorem F lctAllBlocks
-			((O NO P N D Q X U R class) (bound i b m j k w d set) (hO "bytes_seq O NO") (hH "yb_bits u40 blv_up") (h ,(str "lct_tells O P N mz D u40 mz " first-record " X U R")))
-			(str "lct_at O u40 mz " first-record " -> blv_blocks O P blv_up N (blv_at u40 mz) (blv_at X U)")
-			(named (note 'h `(iand (Lsyl (!! lctFirstBlock i b m j k w hO hH) anl)
-				(!! sxrPut d ,(on 'anr 'anl 'anl 'anl) (mpbird (Lsyl (!! lctSpanC k) anr)
-					(iand (Lsyl (!! lctSpanAll k) ,(on 'anl 'anr 'anl 'anl 'anr)) ,(on 'anl 'anr 'anl 'anr))))))))
+		(define F
+			(add-theorem F 'lctAllBlocks
+				`((O NO P N D Q X U R class) (bound i b m j k w d set) (hO "bytes_seq O NO") (hH "yb_bits u40 blv_up") (h ,(str "lct_tells O P N mz D u40 mz " first-record " X U R")))
+				(str "lct_at O u40 mz " first-record " -> blv_blocks O P blv_up N (blv_at u40 mz) (blv_at X U)")
+				(named (note 'h `(iand (Lsyl (!! lctFirstBlock i b m j k w hO hH) anl)
+					(!! sxrPut d ,(on 'anr 'anl 'anl 'anl) (mpbird (Lsyl (!! lctSpanC k) anr)
+						(iand (Lsyl (!! lctSpanAll k) ,(on 'anl 'anr 'anl 'anl 'anr)) ,(on 'anl 'anr 'anl 'anr)))))))))
 
 		# -- The header
 		(define header (foldr (λ (x r) (str "(lct_word " x " " r ")")) "R" '("u1" "B" "u1" "mz" "E" "mz" "mz" "mz")))
@@ -65,7 +64,7 @@
 		(define (records n) (block-records n (list-ref runtime-code n)))
 		(define sizes (foldr (λ (n r) (cons (+ (rest-size (records n)) (car r)) r)) '(0) (iota 0 1 count)))
 		(define (seq-text n) (str "bytes_seq " (if (= n count) "mz" (str "(lct_from_" n " mz)")) " " (number-text (list-ref sizes n))))
-		(theorem F lctNoOctets () "bytes_seq mz mz" 'bytes_seqEmpty)
+		(theorem F lctNoOctets () "bytes_seq mz mz" (named 'bytes_emptySeq))
 		(define (seq-name n) (if (= n count) 'lctNoOctets (sym "lctOctets_" n)))
 		(define F (fold (λ (u n) (add-theorem u (seq-name n) '() (seq-text n) (seq-proof (records n) (list-ref sizes (+ n 1)) (seq-name (+ n 1))))) F (reverse (iota 0 1 count))))
 		(define size (+ 64 (car sizes)))
@@ -88,7 +87,10 @@
 				(!! xPut r ,(num (car sizes)) (mpbird (Lsyl lctSizeIs anr) (iand ,(on 'anl 'anr 'anr) (La1i (Teqcom ,(bkM-add 64 (car sizes)))))))))))
 		(theorem F lctFileBlocks ((bound i b m j k w d x t y set)) (str "blv_blocks lct_file (blv_started lct_blocks) blv_up lz_runtimeBlocks (blv_at u40 mz) (blv_at " N " " (number-text instructions) ")")
 			`(ax_mp (ax_mp (!! lctFileHeader i b m j k) anr) (!! lctAllBlocks i b m j k w d lctFileOctets ,(bits-names 37) (!! lctTells_0 i b m j k x t y lctFileOctets))))
-		(theorem F pub lct_fileIsFront () (str "lct_front lct_file " N " lct_blocks")
-			(named `(iani (iani (iani lctFileOctets lctIsRuntime) (!! lctFileWords i1 b1 m1 j1 k1 r1))
+		(theorem F pub lct_fileReads ((bound r t set))
+			(str "((bytes_seq lct_file " N #" /\ blv_runtime lct_blocks) /\ ((blv_word lct_file mz mz u1 /\ blv_word lct_file mz u1 lz_runtimeBlocks) /\ "
+				#"(blv_word lct_file mz u2 u1 /\ E. r (blv_word lct_file mz u4 r /\ " N #" = pAdd u40 r)))) /\ "
+				"E. t blv_blocks lct_file (blv_started lct_blocks) blv_up lz_runtimeBlocks (blv_at u40 mz) (blv_at " N " t)")
+			(named `(iani (iani (iani lctFileOctets lctIsRuntime) (!! lctFileWords i1 b1 m1 j1 k1 r))
 				(ax_mp (!! lctFileBlocks i1 b1 m1 j1 k1 w1 d1 x1 t1 y1) (!! xPut t ,(num instructions) (mpbird (Lsyl lctEndIs anr) anl))))))
 	))
