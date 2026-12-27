@@ -6,6 +6,7 @@
 		(only (bootstrap sx lib context) tr)
 		(only (frontend lisp source machine) flat)
 		(only (frontend sx text terms) open)
+		(only (frontend sx baseline proof blocks) number-text)
 		(backend object proof tac)
 		(only (backend baseline proof made) on from same sym cases nest)
 		(only (backend baseline proof common) offset)

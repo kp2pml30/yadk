@@ -122,7 +122,7 @@
 			(str #"((blr_cleared o m A I N W /\ (" low #" /\ ~ paLT W blc_size_arena)) /\
 				((mem_raw_loadRel o (pAdd I blf_header_rank) u8 u2 /\ mem_raw_loadRel o (pAdd I blf_header_blocks) u8 H) /\
 				(paLT K u10000000000 /\ A. j (blt_records N j -> ~ paLT (pAdd j u2) K)))) /\
-				((blp_course E K r (blp_start H D) /\ blp_below (pAdd u1 H) D) /\ pr (pAdd I u40) (pr blc_up " ops ") e. G)"))
+				((blp_course E K r (blp_start H D) /\ blp_below (pAdd u1 H) D) /\ (pr (pAdd I u40) (pr blc_up " ops ") e. G /\ paLT mz H))"))
 		(define zeros `(xSetP ,zero ,zero))
 		(define names-set `(xSetP ,(num 1) (xSetP ,zero blr_anySet)))
 		(define start-set `(xSetP (xSetP (xSetP blm_addSet ,zeros) (xSetP ,zero ,zeros)) (xSetP ,zeros (xSetP ,names-set hD))))
@@ -144,19 +144,23 @@
 		(define book
 			`(Lsyl (blp_bookedOf ,zero blr_anySet) (iand ,same (iand (Lsyl (!! blp_firstBook l1 w1 x1 e1) (iand (iand ,(was 'anl 'anl 'anr 'anl) ,(tables 'anr 'anl)) ,(cleared 'anl 'anl 'anr 'anr)))
 				(La1i (ax_mp tru blp_namesEnough))))))
+		(define count-now `(mpbid (Lsyl blp_wordC ,(tr `(Lsyl blp_countC ,blocks-is) `(Lsyl blp_countLia ,given-nat))) ,(cleared 'anl 'anl 'anl)))
+		(theorem F blp_startTwo ((H class)) #"pNat H /\ paLT mz H -> paLT u1 (pAdd u1 H)" (proof (by lia)))
+		(theorem F blp_startTwoC ((M Q X Y class)) #"X = Y -> (mem_raw_loadRel M Q u8 X /\ paLT u1 X <-> mem_raw_loadRel M Q u8 Y /\ paLT u1 Y)" (proof (by congr)))
 		(theorem F blp_namesEnough () "T. -> ~ paLT blc_names (ms (ms mz))" (proof (by lia)))
-		(theorem F blp_begunAt ((A N K E G W I H D class) (o m r set) (bound j r1 h1 j1 k1 l1 w1 x1 e1 i1 set) (hD "xSet D") (hK "xSet K"))
+		(theorem F blp_begunAt ((A N K E G W I H D class) (o m r set) (bound j r1 h1 j1 k1 l1 w1 x1 e1 i1 t1 set) (hD "xSet D") (hK "xSet K"))
 			(str given " -> blp_loAt A N K E G o W m (pr mz r)")
 			(named (open (on 'anl 'anl 'anl 'anl) (list '(r1 h1 j1)
 				`(Lsyl (blp_loOf ,zero xSetS ,start-set) (iand (iand ,same (Lsyl blp_startCourse ,(was 'anr 'anl 'anl))) (iand (iand
 					(Lsyl (blp_holdsOf blm_addSet ,zero ,zero ,zero ,zero ,zero ,zero ,zero ,names-set hD) (iand
-						(iand ,same (iand (mpbid (Lsyl blp_wordC ,(tr `(Lsyl blp_countC ,blocks-is) `(Lsyl blp_countLia ,given-nat))) ,(cleared 'anl 'anl 'anl)) (iand ,(cleared 'anr 'anl) ,(cleared 'anl 'anr 'anl))))
+						(iand ,same (iand ,count-now (iand ,(cleared 'anr 'anl) ,(cleared 'anl 'anr 'anl))))
 						(iand (iand (iand ,(cleared 'anl 'anl 'anr 'anl) (orld ,same)) ,(cleared 'anr 'anr)) ,book)))
 					(Lsyl (blp_blocksOf blm_addSet ,zeros (xSetP ,zero ,zeros) ,zeros ,names-set hD) (iand (La1i (ax_mp tru (!! blp_knownNone l1 w1)))
 						(iand ,same (iand ,below (Lsyl (!! blp_unplacedOpen l1 e1) (iand ,(loop 'anr 'anr) (iand (iand ,count-fits ,below) ,end-nat))))))))
-					(iand (iand (iand ,(ranked (tables 'anr 'anr 'anr)) ,(was 'anl 'anr 'anr 'anl)) (Lsyl (!! iex j1) (iand ,(tables 'anl) (iand ,(tables 'anr 'anr 'anl 'anr) ,enough))))
+					(iand (iand (iand ,(ranked (tables 'anr 'anr 'anr)) ,(was 'anl 'anr 'anr 'anl)) (iand (Lsyl (!! iex j1) (iand ,(tables 'anl) (iand ,(tables 'anr 'anr 'anl 'anr) ,enough)))
+						,(put '(t1) '(blm_addSet) 'blp_startTwoC `(iand ,count-now (Lsyl blp_startTwo (iand (Lsyl anl (Lsyl anr (Lsyl blm_loadBits ,(snd header)))) ,(was 'anr 'anr 'anr)))))))
 						(Lsyl (blp_readsOf blm_addSet ,(num 37) ,(num 43)) (iand (iand ,(was 'anl 'anl 'anl 'anr 'anr) ,(was 'anl 'anl 'anr 'anr))
-							(iand (iand ,(loop 'anl 'anl 'anl) ,(ranked (loop 'anr 'anl))) ,(was 'anr 'anr))))))))))))
+							(iand (iand ,(loop 'anl 'anl 'anl) ,(ranked (loop 'anr 'anl))) ,(was 'anr 'anr 'anl))))))))))))
 		(theorem F pub blp_loBegun ((A N K E G W I H D class) (o m r set) (bound j set) (hD "xSet D") (hK "xSet K")) (str given " -> pr m (pr mz r) e. blp_lo A N K E G o W")
-			(named `(mpbird (La1i (ax_mp (iani xSetS (xSetP ,zero xSetS)) blp_loIs)) (!! blp_begunAt j r1 h1 j1 k1 l1 w1 x1 e1 i1 hD hK))))
+			(named `(mpbird (La1i (ax_mp (iani xSetS (xSetP ,zero xSetS)) blp_loIs)) (!! blp_begunAt j r1 h1 j1 k1 l1 w1 x1 e1 i1 t1 hD hK))))
 	))

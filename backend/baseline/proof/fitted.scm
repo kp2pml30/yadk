@@ -58,8 +58,10 @@
 		(define at-text #"E. h E. f E. e E. x E. b (I = pr h (blt_with f e x) /\ ((blt_starts f b /\ Y = h) \/ (blz_starts f b /\ (blp_tidy x /\ E. n E. w (blp_entry E b n w /\ Y = yb_set (blr_args e x h) blr_lispKey (pr n w))))))")
 		(def F pub blp_enAt ((E I Y class) (dummy h f e x b n w set)) wff at-text)
 		(define F (related F 'blp_en '(E) 'blp_enAt))
+		(theorem F blp_madeKnows ((E H F X B Y class) (bound s n w set)) #"pr B (pr s (pr n w)) e. E /\ Y = yb_set (blr_args F X H) blr_lispKey (pr n w) -> blp_knows E H F X B Y"
+			(named `(orld ,(ex '(s n w) 'Lid))))
 		(theorem F blp_entryKnows ((E H F X B Y class) (bound s n w set)) #"blp_entry E B n w /\ Y = yb_set (blr_args F X H) blr_lispKey (pr n w) -> blp_knows E H F X B Y"
-			(named `(orld ,(open 'anl (list '(s) (ex '(s n w) `(iand anr ,(on 'anl 'anr))))))))
+			(named (open 'anl (list '(s) `(Lsyl (!! blp_madeKnows s n w) (iand anr ,(on 'anl 'anr)))))))
 		(theorem F blp_entryFits ((E C H F X B Y class) (bound n w set) (hC "xSet C")) #"E. n E. w (blp_entry E B n w /\ Y = yb_set (blr_args F X H) blr_lispKey (pr n w)) -> blr_fitting C H -> blr_fitting C Y"
 			(named '(!! eex n (!! eex w (exp (Lsyl (blr_fitsKnows hC) (iand (Lsyl (!! blp_entryKnows s1 n w) anl) anr)))))))
 		(theorem F blp_enAll ((E I Y class) (bound h f e x b n w set)) (str "blp_enAt E I Y -> " at-text) 'Lid)
@@ -78,8 +80,8 @@
 		(theorem F blp_loBehind ((A N K E G O W class) (m u f r set) (bound s t set)) (lo "r")
 			(named (open '(!! blp_loNext s t) (list '(s) '(Lsyl (!! blp_stepNotHead t) (Lsyl anr anr))))))
 		(theorem F blp_loBehindC ((A N K E G O W R class) (m u f r set)) (str "r = R -> ((" (lo "r") ") <-> (" (lo "R") "))") (proof (by congr)))
-		(theorem F blp_loBehindAt ((A N K E G O W R class) (m u f set) (bound r set) (hR "xSet R")) (lo "R")
-			`(ax_mp tru ,(wits '((r hR)) '(mpbid (Lsyl blp_loBehindC anr) (La1i blp_loBehind)))))
+		(theorem F blp_loBehindAt ((A N K E G O W R class) (m u f set) (bound r s t set) (hR "xSet R")) (lo "R")
+			`(ax_mp tru ,(wits '((r hR)) '(mpbid (Lsyl blp_loBehindC anr) (La1i (!! blp_loBehind s t))))))
 		(define front "pr (blt_with f e x) r")
 		(define (head i n y z) (str "(" front " = pr (pr (pr " i " " n ") " y ") " z #" /\ (" i " = blc_op_block \\/ " i " = blc_op_start))"))
 		(theorem F blp_headC ((I N Y Z class) (f e x r i n y z set)) (str #"i = I /\ (n = N /\ (y = Y /\ z = Z)) -> (" (head "i" "n" "y" "z") " <-> " (head "I" "N" "Y" "Z") ")") (proof (by congr)))

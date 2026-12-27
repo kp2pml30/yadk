@@ -14,7 +14,9 @@ def blp_newer (A M N: class) (.c: set): wff = $ E. c (mem_raw_loadRel M (pAdd A 
 theorem blp_holdsGrown (A B C O S X M N P T G J W: class) (hG: $ xSet G $) (hJ: $ xSet J $) (hW: $ xSet W $):
   $ ((bls_order A B C O S /\ (blp_partSpares A B X /\ blm_same X M N)) /\ blp_holds A M P) /\
     ((blp_grown P T G J W /\ blp_newer A M N) /\ ((blp_stageAt A N G /\ blp_lambdaAt A N J) /\ blp_booked A N W)) -> blp_holds A N T $;
-theorem blp_frameGrown (A B C O S X M N J K: class): $ (bls_order A B C O S /\ (blp_partSpares A B X /\ blm_same X M N)) /\ blp_frame A J K M -> blp_frame A J K N $;
+def blp_twoBlocks (A N: class) (.t: set): wff = $ E. t (mem_raw_loadRel N (pAdd A blf_block_count) u8 t /\ paLT u1 t) $;
+theorem blp_twoGrown (A M N J K: class) {c t z: set}: $ blp_newer A M N /\ blp_frame A J K M -> blp_twoBlocks A N $;
+theorem blp_frameGrown (A B C O S X M N J K: class): $ (bls_order A B C O S /\ (blp_partSpares A B X /\ blm_same X M N)) /\ (blp_twoBlocks A N /\ blp_frame A J K M) -> blp_frame A J K N $;
 theorem blp_readsGrown (A B C O S X M N G Q W: class):
   $ (bls_order A B C O S /\ (blp_partSpares A B X /\ blm_same X M N)) /\ (blm_same (blm_span A (pAdd A W)) M N /\ blp_reads A G Q W M) -> blp_reads A G Q W N $;
 theorem blp_blocksGrown (A B C O S X M N K U E R P T G J W: class) (hK: $ xSet K $) (hR: $ xSet R $) (hG: $ xSet G $) (hJ: $ xSet J $) (hW: $ xSet W $):

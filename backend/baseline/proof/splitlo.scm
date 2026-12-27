@@ -52,7 +52,7 @@
 				(named `(mpbird (La1i (ax_mp (iani hN (xSetP hU hR)) blp_loIs)) (Lsyl (blp_loOf hU hR hT) (iand (iand ,same ,course) (iand
 					(iand (Lsyl (blp_holdsGrown hY hJ hI) (iand (iand ,g ,(was 'anl 'anl)) (iand (iand ,grown ,(turn 'anr 'anl)) ,(turn 'anr 'anr))))
 						(Lsyl (blp_blocksGrown hK hR hY hJ hI) (iand (iand ,g ,(place 'anr 'anl)) (iand (iand ,grown ,course) ,(was 'anl 'anr)))))
-					(iand (Lsyl blp_frameGrown (iand ,g ,(was 'anr 'anl)))
+					(iand (Lsyl blp_frameGrown (iand ,g (iand (Lsyl (!! blp_twoGrown c1 t1 z1) (iand ,(turn 'anr 'anl) ,(was 'anr 'anl))) ,(was 'anr 'anl))))
 						(Lsyl blp_readsGrown (iand ,g (iand (Lsyl blp_wholeWithin (iand (iand (iand ,(place 'anl) ,(place 'anr 'anr)) ,(write 'anr 'anl)) ,(write 'anr 'anr))) ,(was 'anr 'anr)))))))))))))
 
 		# --The block that is new is none of those still to start
@@ -142,7 +142,7 @@
 		(define blocks "u10000000000")
 		(theorem F blp_frameC ((X Y K class)) "X = Y -> (~ paLT X K <-> ~ paLT Y K)" (proof (by congr)))
 		(theorem F blp_frameEnd ((A N K M Be class)) (str #"blp_frame A N K M /\ " (word "M" "blocks_end" "Be") " -> ~ paLT Be K")
-			(named (open (on 'anl 'anr) (list '(j1) `(mpbird (Lsyl blp_frameC (sylc abp_loadUniq ,(on 'anl 'anr) ,(on 'anr 'anr 'anl))) ,(on 'anr 'anr 'anr))))))
+			(named (open (on 'anl 'anr 'anl) (list '(j1) `(mpbird (Lsyl blp_frameC (sylc abp_loadUniq ,(on 'anl 'anr) ,(on 'anr 'anr 'anl))) ,(on 'anr 'anr 'anr))))))
 		(theorem F blp_offLia ((K L Be class)) (str #"((pNat K /\ (pNat L /\ pNat Be)) /\ (~ paLT K " new #" /\ ~ paLT Be K)) /\ paLT K " blocks
 			#" -> ((pNat (pAdd u1 L) /\ paLT (pAdd u1 L) " blocks #") /\ (pNat L /\ pAdd L u1 = pAdd u1 L)) /\ paLT (pAdd u1 L) Be") (proof (by lia)))
 		(theorem F blp_nextNat ((L class)) "pNat L -> pNat (pAdd u1 L)" (proof (by lia)))

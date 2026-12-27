@@ -10,9 +10,9 @@ def blp_holds (A M S: class) (.c .s .l .g .a .z .i .j .w .d: set): wff = $
     (((mem_raw_loadRel M (pAdd A blf_stage) u8 g /\ (g = mz \/ (mem_raw_loadRel M (pAdd A blf_slot) u8 a /\ mem_raw_loadRel M (pAdd A blf_slots) u8 z))) /\
       (mem_raw_loadRel M (pAdd A blf_lambda) u8 i /\ mem_raw_loadRel M (pAdd A blf_lambda_end) u8 j)) /\
       blp_booked A M w)) $;
---| The arena has a word for each of the `K` blocks, and the runtime starts at block 1
-def blp_frame (A N K M: class) (.j: set): wff = $ (mem_raw_loadRel M (pAdd A blf_shift) u8 u1 /\ paLT K u10000000000) /\
-  E. j (blt_records N j /\ (mem_raw_loadRel M (pAdd A blf_blocks_end) u8 (pAdd j u2) /\ ~ paLT (pAdd j u2) K)) $;
+--| The arena has a word for each of the `K` blocks, and the runtime starts at block 1, which there is
+def blp_frame (A N K M: class) (.j .t: set): wff = $ (mem_raw_loadRel M (pAdd A blf_shift) u8 u1 /\ paLT K u10000000000) /\
+  (E. j (blt_records N j /\ (mem_raw_loadRel M (pAdd A blf_blocks_end) u8 (pAdd j u2) /\ ~ paLT (pAdd j u2) K)) /\ E. t (mem_raw_loadRel M (pAdd A blf_block_count) u8 t /\ paLT u1 t)) $;
 --| The addresses of the blocks `U` are known, and those of the ones still to start and of the ones that there will be are not
 def blp_known (A K M U: class) (.l .e: set): wff = $ A. l (bly_has U l -> (pNat l /\ paLT l K) /\ E. e (mem_raw_loadRel M (pAdd (pAdd A blc_size_arena) (pMul u8 l)) u8 e /\ blr_odd e)) $;
 def blp_below (C D: class) (.l: set): wff = $ A. l (l e. D -> pNat l /\ paLT l C) $;

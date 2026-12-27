@@ -2,3 +2,6 @@ import "fitted.mm0";
 --| A block with an entry starts with what this says
 theorem blp_enTells (E: class) (h f e x b n w: set):
   $ (blp_entry E b n w /\ blp_tidy x) /\ blz_starts f b -> pr (pr h (blt_with f e x)) (yb_set (blr_args e x h) blr_lispKey (pr n w)) e. blp_en E $;
+--| And only it does, with no words in `args` that aren't
+theorem blp_enBack (E: class) (h f e x b y: set) {n w: set}:
+  $ pr (pr h (blt_with f e x)) y e. blp_en E /\ blz_starts f b -> blp_tidy x /\ E. n E. w (blp_entry E b n w /\ y = yb_set (blr_args e x h) blr_lispKey (pr n w)) $;

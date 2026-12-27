@@ -245,7 +245,8 @@
 		# --All else
 		(theorem F blp_frameBlock ((A B C O S X M N J K class)) (str given #" /\ blp_frame A J K M -> blp_frame A J K N")
 			(named `(iand (iand ,(stay 'anl "shift" 4 (on 'anr 'anl 'anl)) ,(on 'anr 'anl 'anr))
-				(Lmpd ,(on 'anr 'anr) ,(eximds '(j) `(iand ,(on 'anr 'anl) (iand ,(stay (on 'anl 'anl) "blocks-end" 3 (on 'anr 'anr 'anl)) ,(on 'anr 'anr 'anr))))))))
+				(iand (Lmpd ,(on 'anr 'anr 'anl) ,(eximds '(j) `(iand ,(on 'anr 'anl) (iand ,(stay (on 'anl 'anl) "blocks-end" 3 (on 'anr 'anr 'anl)) ,(on 'anr 'anr 'anr)))))
+					(Lmpd ,(on 'anr 'anr 'anr) ,(eximds '(t) `(iand ,(stay (on 'anl 'anl) "block-count" 3 (on 'anr 'anl)) ,(on 'anr 'anr))))))))
 		(theorem F blp_readsBlock ((A B C O S X M N G Q W class)) (str given #" /\ (blm_same (blm_span A (pAdd A W)) M N /\ blp_reads A G Q W M) -> blp_reads A G Q W N")
 			(let ((g (on 'anl 'anl)))
 				(named `(iand (iand (Lsyl blm_sameThen (iand ,(on 'anr 'anr 'anl 'anl) ,(on 'anr 'anl))) ,(on 'anr 'anr 'anl 'anr))

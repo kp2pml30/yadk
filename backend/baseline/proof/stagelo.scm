@@ -10,6 +10,7 @@
 		(only (backend baseline proof walk) add-theorem)
 		(only (backend baseline proof objects) add-public)
 		(only (backend baseline proof made) on from sym same cases)
+		(only (backend baseline proof coursed) put)
 		(only (backend baseline proof lasting) stay-in spare-in)
 		(only (backend baseline proof splits) item-values listed? count-of words-of value splitting-spans)
 		(only (backend baseline proof quiets) is-set sets-of)
@@ -70,7 +71,15 @@
 					(str turned #" /\ blp_blocks A K N U P -> blp_blocks A K N U T")
 					(named (open (on 'anr 'anr) (list '(c1 s1 g1 j1 w1 d1)
 						`(Lsyl (blp_blocksOf hCn hPn hGy hJy hWy hDx) (iand ,(on 'anl 'anr 'anl) (iand ,(snd turn) (mpbird (Lsyl blp_partC (iand ,c-is ,d-is)) ,(on 'anr 'anr)))))))))))
-		(define (memory m u s) (str "((blp_holds A " m " " s #" /\ blp_blocks A K " m " " u " " s #") /\ (blp_frame A V K " m #" /\ blp_reads A G Q W " m "))"))
+		(define F
+			(let ((parts (halves (tr (sym (from 2 'anl 'anl)) (from 1 'anr 'anl 'anl)) pair triple pair)))
+				(add-theorem F 'blp_twoTurned `((A J K M N P ,@state-names class) ,@(map is-set state-names))
+					(str "(P = " old #" /\ " (word "N" "block_count" "Cn") #") /\ (blp_holds A M P /\ blp_frame A J K M) -> blp_twoBlocks A N")
+					(named (open (on 'anr 'anl) (list '(c1 s1 l1 g1 a1 z1 i1 j1 w1 d1)
+						(open (from 1 'anr 'anr 'anr 'anr) (list '(t)
+							(put '(z) '(hCn) 'blp_twoC `(iand ,(from 2 'anl 'anr)
+								(mpbird ,(congr 'congr_paLT same `(mEqTrd ,(fst (counts-of parts pair triple)) (sylc abp_loadUniq ,(from 1 'anr 'anl 'anr 'anl) ,(on 'anr 'anl)))) ,(on 'anr 'anr))))))))))))
+		(define (memory m u s)(str "((blp_holds A " m " " s #" /\ blp_blocks A K " m " " u " " s #") /\ (blp_frame A V K " m #" /\ blp_reads A G Q W " m "))"))
 		(define within "(blm_span (pAdd A mz) (pAdd A S))")
 		(define F
 			(let* ((place (λ steps (apply on (append '(anl anl anl) steps)))) (write (λ steps (apply on (append '(anl anl anr) steps)))) (turn (λ steps (apply on (append '(anl anr) steps)))) (was (λ steps (apply on (cons 'anr steps))))
@@ -83,7 +92,9 @@
 							(Lsyl (blp_blocksOther ,@state-sets hGy hJy hWy) (iand ,(turn 'anl 'anl) (Lsyl (blp_blocksLast hK hFi) (iand
 								(iand (iand ,(place 'anl) (iand ,(spare-in spares g far-table) ,(write 'anr 'anr))) (iand ,(turn 'anl 'anr 'anl) ,(place 'anr 'anl)))
 								,(was 'anl 'anr))))))
-						(iand (Lsyl blp_frameGrown (iand ,g ,(was 'anr 'anl)))
+						(iand (Lsyl blp_frameGrown (iand ,g (iand
+								(Lsyl (blp_twoTurned ,@state-sets) (iand (iand (Lsyl anl ,(turn 'anl 'anl)) ,(turn 'anr 'anl 'anl)) (iand ,(was 'anl 'anl) ,(was 'anr 'anl))))
+								,(was 'anr 'anl))))
 							(Lsyl blp_readsGrown (iand ,g (iand (Lsyl blp_wholeWithin (iand (iand (iand ,(place 'anl) ,(place 'anr 'anr)) ,(write 'anr 'anl)) ,(write 'anr 'anr))) ,(was 'anr 'anr)))))))))))))
 
 		# --A row that only names a value
