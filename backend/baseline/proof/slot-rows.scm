@@ -78,7 +78,7 @@
 		# The row ROW of the op OP with the items ITEMS, in which are the names VARS. LIMITS is the text of what it checks, and LIMIT-FACTS gives from its proof what the way needs.
 		# BESIDES has what only a row with words has: the `lists` of the first items with words and their `places`, the `words` of the item at work, the other `classes` and
 		# `sets`; `inner`, what the block needs in place of LIMITS, by `inner-proof` from these, `pNat A` and the item at work; the `chain` of the pushes and `word-proof` for it;
-		# and the number of the `steps` and the `whole` block, of which WAY is only the last way
+		# and the number of the `steps`, with the `step-classes` in it, and the `whole` block, of which WAY is only the last way
 		(define (slot-row F row op vars items way limits limit-facts besides)
 			(define (sym s) (string->symbol (str "blr_" row s)))
 			(define (called s) (symbol->string (sym s)))
@@ -232,7 +232,7 @@
 			# whatever the loop knows: 2 more names for those in the memory
 			(define row-text (str "(" limits #" /\ " splits-off ") -> " (lift "blr_lispRanked" "blr_later" "Y")))
 			(define row-bound (append lift-bound '(n2 x2)))
-			(let* ((F (add-theorem F4 (sym "Split") `((,@next-classes class) (b set) (bound m set)) (str "(" way-in " -> " ends " -> " (row-ok total) ") -> " splits) (named 'Lid)))
+			(let* ((F (add-theorem F4 (sym "Split") `((,@next-classes ,@(more 'step-classes '()) class) (b set) (bound m set)) (str "(" way-in " -> " ends " -> " (row-ok total) ") -> " splits) (named 'Lid)))
 					(F (add-theorem F (sym "Lift") `((,@lift-classes Nn Xo class) (b set) (bound ,@lift-bound set) ,@all-sets ,@lift-sets) lift-text
 						(let* ((code (offset op)) (op-set (num code)) (rest (apply pS (map hyp-of item-vars))) (in (under '(anl anl anr))) (ready (in 'anl 'anl)))
 							(named `(Lsyl (blr_liftFirst hA hB hC hO hG hZ hIs) (iand
