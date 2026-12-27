@@ -156,7 +156,7 @@
 				(sY "xSet Y") (sTn "xSet Tn") (sXb "xSet Xb") (sJs "xSet Js") (sNa "xSet Na") (sNc "xSet Nc") (sN "xSet N") (hKu "Gi -> pNat Ku") (hKp "Gi -> pNat Kp") (hF "Gi -> bli_usual Fi")
 				(hT "Gi -> bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Zs Dp Ev Eh Lo Co Cc Cb P L R b") (hLink "Gi -> blr_links Eh") (hQuiet "Gi -> blr_quiet A B C S Nb Ev Eh Lo") (hLows "Gi -> blr_lowsGo Lo")
 				(hRow ,(str "Gi -> A. a (pr " item " a e. Ct -> " rows-at ")"))
-				(hB "Gi -> bli_goes J Vf A B C O S Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sn Dn Y Is In (pr Tn Xb) Js Ij b")))
+				(hB "Gi -> bli_goes J Vf A B C O S Z Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sn Dn Y Is In (pr Tn Xb) Js Ij b")))
 		(define F (add-closed F 'bli_plainRuns `((Gi wff) (,@next-args class) (b set) (bound a set) (dummies ,@runs-vars h9 s9 d9 i9 q9 g9 n9 x9 f9 r9 w1 o1 j1 p1 q1 r1 m1 v2 k1 x2 f2 r2 v4 x5 y5 l5 m5 n5 y6 j3 f3 r3 v3 w3 y3 i3 z3 set) ,@plain-hyps)
 			"Gi -> blr_runs J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N b"
 			(let* ((nat-kj (λ (d) `(sylc pMulNat ,(g d 'hKu) ,(from d 5 'anl 'anr 'anl 'anl)))) (paid (λ (d) (from d 5 'anl 'anr 'anr)))

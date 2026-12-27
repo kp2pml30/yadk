@@ -22,22 +22,23 @@ def bli_turns (J Vf A B C O S Ls Ad Nb Kw Kp Zs Dp Ev Eh Lo Co Cc Cb P L R: clas
           (((blr_work a A S k e x /\ blr_allowed a A S Dp k e x) /\ (blr_entered c k /\ (c = mz \/ c = p))) /\ blr_kept A B S z Eh y m a)) ->
         blp_ok P L R bln_go a (sxd_from1 (cgr_w A mz)) b t)) ->
     blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b (pAdd Kp n)) $;
---| What the induction says of a member of `blt_shows` with `Q` = 0, `blt_is mz Sr D Y Ra I X Js Ij`: `blr_runs`, whatever is open and in the log
-def bli_anygoes (J Vf A B C O S Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I X Js Ij: class) (b: set)
-    (.g .h .w .z .f .k .e .x .l .t .v .a .c .n: set): wff =
-  $ A. g A. h A. w A. z A. f A. k A. e A. x A. l A. t A. v A. a A. c A. n ((Ra = pr (blt_with k e x) l /\ X = pr t v) ->
-      blr_runs J Vf A B C O S g h w z f Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y t k e x l I v Js Ij a c P L R n b) $;
+--| What the induction says of a member of `blt_shows` with `Q` = 0, `blt_is mz Sr D Y Ra I X Js Ij`: `blr_runs`, whatever is open and in the log. How many branches are
+--| open the items to come say, `blt_awaits`, and so `Z`
+def bli_anygoes (J Vf A B C O S Z Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I X Js Ij: class) (b: set)
+    (.g .h .w .f .k .e .x .l .t .v .a .c .n: set): wff =
+  $ A. g A. h A. w A. f A. k A. e A. x A. l A. t A. v A. a A. c A. n ((Ra = pr (blt_with k e x) l /\ X = pr t v) ->
+      blr_runs J Vf A B C O S g h w Z f Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y t k e x l I v Js Ij a c P L R n b) $;
 --| Where the items `R` have a sum by `C`, those of `T`, that are behind some of them, have one too
 def bli_sums (C R T: class) (.n .m: set): wff = $ A. n (blt_sum C R n -> E. m blt_sum C T m) $;
-def bli_goes (J Vf A B C O S Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I X Js Ij: class) (b: set) (.k .e .x .l: set): wff =
+def bli_goes (J Vf A B C O S Z Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I X Js Ij: class) (b: set) (.k .e .x .l: set): wff =
   $ ((E. k E. e E. x E. l (Ra = pr (blt_with k e x) l /\ ~ blt_opens (blt_with k e x)) /\ ((pNat I /\ pNat Ij) /\ ~ paLT Ij I)) /\ bli_sums Ct Ra Js) /\
-    bli_anygoes J Vf A B C O S Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I X Js Ij b $;
+    bli_anygoes J Vf A B C O S Z Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I X Js Ij b $;
 --| `next` with the items of such a member to come
 theorem bli_next (Gi: wff) (J Vf M A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Zs Dp Ev Eh Lo Co Cc Cb Ct Hw Sr D Y Ra I T Xb Js Ij Un Q Rg Na Nc P L R Ns N: class) (b: set)
   (sM: $ xSet M $) (sG: $ xSet G $) (sH: $ xSet H $) (sW: $ xSet W $) (sZ: $ xSet Z $) (sF: $ xSet F $) (sHw: $ xSet Hw $) (sSr: $ xSet Sr $) (sD: $ xSet D $) (sY: $ xSet Y $)
   (sI: $ xSet I $) (sT: $ xSet T $) (sXb: $ xSet Xb $) (sUn: $ xSet Un $) (sQ: $ xSet Q $) (sRg: $ xSet Rg $) (sNa: $ xSet Na $) (sNc: $ xSet Nc $) (sNs: $ xSet Ns $) (sN: $ xSet N $)
   (hT: $ Gi -> bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Zs Dp Ev Eh Lo Co Cc Cb P L R b $) (hLink: $ Gi -> blr_links Eh $)
-  (hB: $ Gi -> bli_goes J Vf A B C O S Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I (pr T Xb) Js Ij b $)
+  (hB: $ Gi -> bli_goes J Vf A B C O S Z Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I (pr T Xb) Js Ij b $)
   (hReady: $ Gi -> blm_ready P L M A Ns /\ pNat N $) (hRow: $ Gi -> blr_rowed J A L /\ blr_says A Nb Lo $) (hBz: $ Gi -> blr_between B C Z $) (hMost: $ Gi -> paLT Ij blc_most $)
   (hSum: $ Gi -> blt_sum Ct Ra Na /\ blt_sum Ct Js Nc $) (hF: $ Gi -> blr_unfused Hw T $)
   (hI: $ Gi -> bli_inside J Vf M A B C O S G H W Z F Ls Ad Nb Kw Zs Dp Ev Lo Co Cc Cb Hw Ra Ra Y Un Sr D I Q Rg Ns (pAdd Na N) $)

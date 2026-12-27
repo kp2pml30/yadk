@@ -1,0 +1,5 @@
+import "bodyruns.mm0";
+--| `C` has 1 cost for an item at most
+def bli_once (C: class) (.f .v .w: set): wff = $ A. f A. v A. w ((pr f v e. C /\ pr f w e. C) -> v = w) $;
+--| Then items have 1 sum at most
+theorem bli_sumOnce (C R N M: class) (hR: $ xSet R $) (hN: $ xSet N $) (hM: $ xSet M $): $ bli_once C /\ (blt_sum C R N /\ blt_sum C R M) -> M = N $;

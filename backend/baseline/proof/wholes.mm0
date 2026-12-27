@@ -4,7 +4,7 @@ theorem bli_nextsOf (Gi: wff) (J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Zs Dp 
   (sG: $ xSet G $) (sH: $ xSet H $) (sW: $ xSet W $) (sZ: $ xSet Z $) (sF: $ xSet F $) (sSr: $ xSet Sr $) (sD: $ xSet D $) (sY: $ xSet Y $) (sI: $ xSet I $) (sT: $ xSet T $) (sXb: $ xSet Xb $)
   (sNa: $ xSet Na $) (sNc: $ xSet Nc $) (sN: $ xSet N $)
   (hT: $ Gi -> bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Zs Dp Ev Eh Lo Co Cc Cb P L R b $) (hLink: $ Gi -> blr_links Eh $)
-  (hB: $ Gi -> bli_goes J Vf A B C O S Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I (pr T Xb) Js Ij b $)
+  (hB: $ Gi -> bli_goes J Vf A B C O S Z Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I (pr T Xb) Js Ij b $)
   (hRow: $ Gi -> blr_rowed J A L /\ blr_says A Nb Lo $) (hBz: $ Gi -> blr_between B C Z $) (hMost: $ Gi -> paLT Ij blc_most $)
   (hSum: $ Gi -> blt_sum Ct Ra Na /\ blt_sum Ct Js Nc $) (hNat: $ Gi -> pNat Kp /\ pNat Na $):
   $ Gi -> blr_nexts J Vf A B C O S G I Ij H Sr D W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Ra Js Xb (pAdd Kp Na) Nc P L R N b $;
@@ -12,7 +12,7 @@ theorem bli_nextsOf (Gi: wff) (J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Zs Dp 
 theorem bli_worksOf (Gi: wff) (J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y Fi E X Is I T Xb Js Ij Na Nc P L R N: class) (b: set)
   (sG: $ xSet G $) (sH: $ xSet H $) (sW: $ xSet W $) (sZ: $ xSet Z $) (sF: $ xSet F $) (sSr: $ xSet Sr $) (sD: $ xSet D $) (sI: $ xSet I $) (sT: $ xSet T $) (sXb: $ xSet Xb $)
   (sNa: $ xSet Na $) (sNc: $ xSet Nc $) (sN: $ xSet N $) (sFi: $ xSet Fi $) (sE: $ xSet E $) (sX: $ xSet X $) (sIs: $ xSet Is $)
-  (hB: $ Gi -> bli_goes J Vf A B C O S Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y (pr (blt_with Fi E X) Is) I (pr T Xb) Js Ij b $)
+  (hB: $ Gi -> bli_goes J Vf A B C O S Z Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y (pr (blt_with Fi E X) Is) I (pr T Xb) Js Ij b $)
   (hRow: $ Gi -> blr_rowed J A L /\ blr_says A Nb Lo $) (hBz: $ Gi -> blr_between B C Z $) (hMost: $ Gi -> paLT Ij blc_most $)
   (hSum: $ Gi -> blt_sum Ct (pr (blt_with Fi E X) Is) Na /\ blt_sum Ct Js Nc $):
   $ Gi -> blr_works J Vf A B C O S G I Ij H Sr D W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Fi E X Is Js Xb Na Nc P L R N b $;

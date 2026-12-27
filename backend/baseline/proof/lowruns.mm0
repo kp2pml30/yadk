@@ -17,5 +17,5 @@ theorem bli_plainRuns (Gi: wff) (J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Zs D
   (hT: $ Gi -> bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Zs Dp Ev Eh Lo Co Cc Cb P L R b $)
   (hLink: $ Gi -> blr_links Eh $) (hQuiet: $ Gi -> blr_quiet A B C S Nb Ev Eh Lo $) (hLows: $ Gi -> blr_lowsGo Lo $)
   (hRow: $ Gi -> A. a (pr (blt_with Fi E X) a e. Ct -> bli_rows J Vf A B C O S Ls Ad Nb Kw Ku Kp Co Cc P L R Sr D I Fi E X Sn Dn In a b) $)
-  (hB: $ Gi -> bli_goes J Vf A B C O S Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sn Dn Y Is In (pr Tn Xb) Js Ij b $):
+  (hB: $ Gi -> bli_goes J Vf A B C O S Z Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sn Dn Y Is In (pr Tn Xb) Js Ij b $):
   $ Gi -> blr_runs J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N b $;
