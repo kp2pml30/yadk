@@ -45,7 +45,7 @@
 		(theorem F blq_keyNames ((N class)) "pNat N -> ~ N = ms N" (proof (by lia)))
 		(theorem F blq_knownRow ((E X H Y P Z class) (hP "xSet P") (hZ "xSet Z")) (str "blq_extends Y " args #" /\ blr_isKnown P -> (pr P Z e. Y <-> " (as-arg "P" "Z") ")")
 			(named `(bitrd (Lsyl (blq_extendsAt hP hZ) (iand anl (Lsyl blr_keyFar anr))) (bitrd (La1i (!! blr_argsIs x1 z1 hP hZ)) (ibid
-				(exp (Lmpd anr (eord (exp anrr) (exp (sylc absurd (Lsyl anr anl) ,(from 2 'anr))))))
+				(exp (Lmpd anr (eord (exp anrr) (exp (sylc absurd (Lsyl anl anr) ,(from 2 'anr))))))
 				(exp (orld (iand anlr anr))))))))
 
 		# --The lowering
@@ -57,8 +57,8 @@
 					(values (λ (k) `(xInjD ,V ,V ,(num k) ,z ,(from 1 'anr 'anr)))) (arg (from 1 'anr 'anl)))
 				(named `(iand (sylc ol_paramsTy ,(types-of 'anll) (La1i ,(sxb-isnat 1))) (!! iald y1 (!! iald t1 (!! iald x1 (exp (exp
 					(Lmpd (mpbid (Lsyl (blq_knownRow sxd_natvSet (xSetP ,V ,V)) (iand ,(from 2 'anr) (Lsyl blq_isRow (Lsyl anr ,name)))) anr) (eord
-						(exp (Lmpd ,by-type (eord (exp (orld (iand ,(fst (values 1)) anrr))) (exp (sylc absurd (Lsyl anr anl) ,arg)))))
-						(exp (Lmpd ,by-type (eord (exp (sylc absurd ,arg (Lsyl anr anl))) (exp (orrd (orrd (iand ,(fst (values 0)) anrr))))))))))))))))))
+						(exp (Lmpd ,by-type (eord (exp (orld (iand ,(fst (values 1)) anrr))) (exp (sylc absurd (Lsyl anl anr) ,arg)))))
+						(exp (Lmpd ,by-type (eord (exp (sylc absurd ,arg (Lsyl anl anr))) (exp (orrd (orrd (iand ,(fst (values 0)) anrr))))))))))))))))))
 
 		# --The typing: 1 parameter, at the place J
 		(define (param-row w z) (str "((pr (pAdd u2 (ms J)) " w " e. d /\\ pr (ms J) " z #" e. Y) /\ blq_param t " w " " z ")"))
@@ -66,7 +66,13 @@
 		(theorem F blq_paramPut ((J Y W Z class) (d t set) (bound w z set) (hW "xSet W") (hZ "xSet Z")) (str (param-row "W" "Z") " -> E. w E. z " (param-row "w" "z"))
 			`(!! xPut w hW (!! xPut z hZ (mpbird (Lsyl blq_paramRowC (iand ,(at 2 1) ,(at 2 2))) ,(up 2)))))
 		(theorem F blq_oneUpLia ((N class)) "pNat N -> ms N = pAdd u1 N" (proof (by lia)))
-		(define placed (str #"(((blr_single X /\ pr J x e. X) /\ (pNat J /\ paLT J E)) /\ (" extends #" /\ blr_isKnown (ms J))) /\ d = blq_widths X E"))
+		(theorem F blq_widthIsC ((T W Z class) (m n set)) #"m = n -> (T = sx_oBv m /\ (W = natv m /\ Z = pr mz mz) <-> T = sx_oBv n /\ (W = natv n /\ Z = pr mz mz))" (proof (by congr)))
+		(theorem F blq_someWidth ((T class) (n set) (bound m set)) #"T = sx_oBv n -> E. m (T = sx_oBv m /\ (natv n = natv m /\ pr mz mz = pr mz mz))"
+			`(!! xPut m ,V (mpbird (Lsyl blq_widthIsC anr) (iand anl (iand ,same ,same)))))
+		(theorem F blq_codeIsC ((T class) (r s set)) #"r = s -> (T = sx_oCodeOf r /\ (mz = mz /\ pr mz mz = pr mz mz) <-> T = sx_oCodeOf s /\ (mz = mz /\ pr mz mz = pr mz mz))" (proof (by congr)))
+		(theorem F blq_someCode ((T class) (s set) (bound r set)) #"T = sx_oCodeOf s -> E. r (T = sx_oCodeOf r /\ (mz = mz /\ pr mz mz = pr mz mz))"
+			`(!! xPut r ,V (mpbird (Lsyl blq_codeIsC anr) (iand anl (iand ,same ,same)))))
+		(define placed (str#"(((blr_single X /\ pr J x e. X) /\ (pNat J /\ paLT J E)) /\ (" extends #" /\ blr_isKnown (ms J))) /\ d = blq_widths X E"))
 		(theorem F blq_paramMade ((E X H Y J class) (d t x set) (bound w z set) (hJ "xSet J")) (str "(" placed #") /\ blz_kind t x -> E. w E. z " (param-row "w" "z"))
 			(let* ((g (λ (d) (from d 'anl))) (word (λ (d) (pth (g d) 'anl 'anl 'anl))) (place (λ (d) (pth (g d) 'anl 'anl 'anr))) (row (λ (d) (pth (g d) 'anl 'anr))) (up1 (λ (d) `(Lsyl blq_oneUpLia ,(fst (place d)))))
 					(made (λ (d w-set z-set nat wide arg param)
@@ -79,10 +85,10 @@
 						`(orld (iand (Lsyl (blq_isArgSet hJ) (iand ,(place 1) (iand ,(up1 1) (mpbid (Lsyl ble_elC (iand ,same anrr)) ,(snd (word 1)))))) ,same)) `(orld (iand anrl (iand ,same ,same)))))
 					(eord
 						(exp ,(with 'n1 'anr (let ((narrow '(Lsyl anr (Lsyl anl (Lsyl anl anr)))) (n '(Lsyl anlr anr)))
-							(made 2 'sxd_natvSet (pair 0) `(Lsyl natvNat (Lsyl anl ,n)) `(orld (iand ,narrow (Lsyl anr ,n))) (no-arg 2 narrow) `(orrd (orld (!! iex n1 (iand (Lsyl anr anr) (iand ,same ,same)))))))))
+							(made 2 'sxd_natvSet (pair 0) `(Lsyl natvNat (Lsyl anl ,n)) `(orld (iand ,narrow (Lsyl anr ,n))) (no-arg 2 narrow) '(orrd (orld (Lsyl (!! blq_someWidth m1) (Lsyl anr anr))))))))
 						(exp ,(with 's1 'anr (let* ((zero '(Lsyl anlr anr)) (narrow `(Lsyl blq_zeroNarrow ,zero)))
-							(made 2 z (pair 0) '(La1i pZeroNat) `(orld (iand ,narrow ,(sym zero))) (no-arg 2 narrow) `(orrd (orrd (!! iex s1 (iand (Lsyl anr anr) (iand ,same ,same)))))))))))))))
-		(theorem F blq_fewLia ((J E class)) #"(pNat J /\ paLT J E) /\ (pNat E /\ paLT E u400) -> pNat (ms J) /\ paLT (ms J) u1000" (proof (by lia)))
+							(made 2 z (pair 0) '(La1i pZeroNat) `(orld (iand ,narrow ,(sym zero))) (no-arg 2 narrow) `(orrd (orrd (Lsyl (!! blq_someCode r1) (Lsyl anr anr))))))))))))))
+		(theorem F blq_fewLia ((J E class)) #"(pNat J /\ paLT J E) /\ (pNat E /\ paLT E u400) -> pNat (ms J) /\ paLT (ms J) u1000" (proof (by lia :cert (#false ((0 1) (1 1))))))
 		(theorem F blq_shortC ((E L class)) "L = E -> (paLT L u400 <-> paLT E u400)" (proof (by congr)))
 		(define start (str "((" kinds #" /\ " extends #") /\ blq_short S)"))
 		(theorem F blq_startParams ((E X H Y S class) (d set)) (str start #" /\ d = blq_widths X E -> blq_params S d Y")
@@ -93,7 +99,7 @@
 					(few `(iand (mpbid (Lsyl blq_isNatC ,len) (Lsyl natvNat (sylc list_lenTy ,types (La1i sxt_OTySized)))) (mpbid (Lsyl blq_shortC ,len) ,(from 2 'anl 'anr)))))
 				(named `(!! iald b1 (!! iald t1 (!! ialda c1 ,(with 'x1 at-b
 					`(Lsyl (!! blq_paramMade w1 z1 sxd_natvSet) (iand
-						(iand (iand (iand (iand ,(snd (fst (all 2))) (Lsyl anr anl)) (iand ,nat ,less)) (iand ,(snd (all 2)) (Lsyl blq_fewLia (iand (iand ,nat ,less) ,few)))) ,(from 2 'anr))
+						(iand (iand (iand (iand ,(snd (fst (all 2))) (Lsyl anl anr)) (iand ,nat ,less)) (iand ,(snd (all 2)) (Lsyl blq_fewLia (iand (iand ,nat ,less) ,few)))) ,(from 2 'anr))
 						(Lsyl anr anr))))))))))
 
 		# --All of it
