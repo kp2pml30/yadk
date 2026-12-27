@@ -15,8 +15,8 @@
 		(import-unit F frontend/lisp/reader/proof/armframes:F)
 		(import-unit F frontend/lisp/reader/proof/rowrecords:F)
 		(define str string-append)
-		(def F lrl_armAt ((P L M A Q O Y T F U C H V W S I J D Z B R G K X N Y1 I1 E U1 class)) wff
-			(flat #"(lrl_working P L M A Q O Y T F U C H V W S I J D Z B /\
+		(def F lrl_armAt ((P L M A Q O Y T F U C H V W S I J D Z1 Z B R G K X N Y1 I1 E U1 class)) wff
+			(flat #"(lrl_working P L M A Q O Y T F U C H V W S I J D Z1 Z B /\
 				lrl_does M (lrc_nodes A Q) (lrn_leafs Y T) (lrc_symbols A Q) u2 R G K X N Y1 I1 E) /\
 				(lrl_popped M A Q U1 S /\ lrl_savedArms M A R G K X)"))
 		(define (branch t)
