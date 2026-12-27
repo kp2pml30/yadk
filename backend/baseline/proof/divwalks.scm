@@ -15,7 +15,7 @@
 		(only (backend baseline proof aluwalks) item three way-name at-block frame start-way behind-way next-way wide-items add-ways)
 		(prefix (only (backend baseline proof multext) F) backend/baseline/proof/multext:)
 		(prefix (only (backend baseline proof aluwalks) F) backend/baseline/proof/aluwalks:))
-	(export F divide-ops divide-ways div-octets)
+	(export F divide-ops divide-ways div-octets old-items register parts saves returns results rests)
 	(begin
 		(define F (unit "backend/baseline/proof/divwalks"))
 		(import-unit F backend/baseline/proof/multext:F)
@@ -45,8 +45,10 @@
 		(define register '(lin 0 (8 U) (1 V)))
 		(define parts '((below U 2) (below V 8)))
 		(define own-way (start-way row (append three (cons '(below Nw 256) wide-items)) '(218) 209 '(Nw)))
+		# in place of `wide-items` for a place of the block H
+		(define old-items `((below K ,third) (below H ,(expt 2 40)) (name Y Q) (load Q 0 (lin 0 (1 K) (,third H))) (load A "gen" G) (fact (eq H G) no "~ H = G")))
 		(define old-way
-			(let ((way (start-way row (append three `((below K ,third) (below H ,(expt 2 40)) (name Y Q) (load Q 0 (lin 0 (1 K) (,third H))) (load A "gen" G) (fact (eq H G) no "~ H = G"))) '(218) 209 '(0))))
+			(let ((way (start-way row (append three old-items) '(218) 209 '(0))))
 				(cons (string-append (car way) "_old") (cdr way))))
 		(define count-way (behind-way row 209 '(Rv) "take" '(Nw) (cons '(below Rv 16) (item-items 'Qc "c" 'Z)) "move" (list (number-text 1) "Z") 196 '(Nw Rv)))
 		(define operand-way (behind-way row 196 '() "move" '(Nw Rv) (item-items 'Qb "b" 'Y) "move" (list (number-text 0) "Y") 183 '(Nw Rv)))

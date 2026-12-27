@@ -33,7 +33,7 @@
 		(prefix (only (backend baseline proof signeds) F) backend/baseline/proof/signeds:)
 		(prefix (only (backend baseline proof signedtext) F) backend/baseline/proof/signedtext:)
 		(prefix (only (backend baseline proof signedwalks) F) backend/baseline/proof/signedwalks:))
-	(export F)
+	(export F add-signed of-item field-words lit reg-num)
 	(begin
 		(define F (unit "backend/baseline/proof/signedrows"))
 		(import-unit F backend/amd64-baseline/proof/toeqs:F)

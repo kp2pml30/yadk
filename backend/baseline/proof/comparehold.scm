@@ -14,7 +14,7 @@
 		(only (backend baseline proof logs) logged)
 		(backend baseline proof regions)
 		(prefix (only (backend baseline proof rowchains) F) backend/baseline/proof/rowchains:))
-	(export F compare-most run-sets)
+	(export F compare-way compare-most run-sets)
 	(begin
 		(define F (unit "backend/baseline/proof/comparehold"))
 		(import-unit F backend/baseline/proof/rowchains:F)

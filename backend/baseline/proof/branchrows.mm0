@@ -1,0 +1,21 @@
+import "goforks.mm0";
+import "forked.mm0";
+import "forkrows.mm0";
+--| The row of a branch where no comparison waits, as the induction takes it
+theorem bli_opensPlain (J Vf A B C O S Ls Ad Nb P L R Sr D I Cx Fi E X In Im Oc: class) (b: set) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $):
+  $ blr_rowed J A L /\ (blt_branch Fi Cx /\ paLT Im u100000000) ->
+    bli_opens J Vf A B C O S Ls Ad Nb P L R Sr D I Fi E X mz (bl_test Sr (sx_bWord Cx)) (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) Sr D In Im Oc mz (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u4))))))) b $;
+--| And that of a branch on the comparison `Of` that waits for it
+theorem bli_opensFused (J Vf A B C O S Ls Ad Nb P L R Sr D I Cx Fi E X Of Y Yz Ta Ub In Im Oc: class) (b: set) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $)
+  (hX: $ xSet Cx $) (hF: $ xSet Of $):
+  $ blr_rowed J A L /\ ((blt_branch Fi Cx /\ paLT Im u100000000) /\ ((blt_isName Y /\ blt_isName Yz) /\ (Of = sx_bEq Y Yz \/ Of = sx_bLtu Y Yz))) ->
+    bli_opens J Vf A B C O S Ls Ad Nb P L R Sr D I Fi E X (pr Cx Of) (bl_test Sr Of) (bl_fuse Cx Of (sx_bBranch Cx Ta Ub)) (bl_set Sr Cx (sx_pConst (sx_B1 sx_Z))) (yb_set D (natv Cx) u1) In Im Oc
+      (pAdd u1 (natv Cx)) (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1))))))))) b $;
+--| Its 2nd arm, where the jump has fused no comparison
+theorem bli_armsPlain (J Vf A B C O S Ls Ad Nb P L R Sr D I Hw Jc In Im: class) (b: set) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $):
+  $ blr_rowed J A L /\ paLT Im u100000000 ->
+    bli_arms J Vf A B C O S Ls Ad Nb (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u4)))))) (Tb1 u8) P L R Sr D I Hw Jc In Im mz Sr D b $;
+--| And where it has fused the comparison `Cx`: that is 0 in this arm
+theorem bli_armsFused (J Vf A B C O S Ls Ad Nb P L R Sr D I Hw Jc In Im Cx: class) (b: set) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $):
+  $ (blr_rowed J A L /\ paLT Im u100000000) /\ blt_isName Cx ->
+    bli_arms J Vf A B C O S Ls Ad Nb (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2))))))) (Tb1 u8) P L R Sr D I Hw Jc In Im (pAdd u1 (natv Cx)) (bl_set Sr Cx (sx_pConst sx_Z)) (yb_set D (natv Cx) u1) b $;
