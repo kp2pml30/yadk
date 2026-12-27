@@ -68,13 +68,13 @@
 
 		# --The rows
 		(define shared-text
-			(str #"(((pr blc_names Ct e. Y /\ ((pNat Cx /\ paLT Cx Ct) /\ (pNat Dx /\ paLT Dx Ct))) /\ " ops-text #") /\ ((blr_areWords X /\ " all-read #") /\ ((pNat E /\ paLT E " names-text #") /\ ((pNat Es /\ pNat Vx) /\ pAdd Es Vx = E))))"))
+			(str #"((((pNat Cx /\ blr_there M A (pAdd u1 Cx)) /\ (pNat Dx /\ blr_there M A (pAdd u1 Dx))) /\ " ops-text #") /\ ((blr_areWords X /\ " all-read #") /\ ((pNat E /\ paLT E " names-text #") /\ ((pNat Es /\ pNat Vx) /\ pAdd Es Vx = E))))"))
 		# K deep behind the premise of the row, what the item at work is, and the state
 		(define (base k . steps) (apply pth (cons (up k) steps)))
 		(define (given k . steps) (apply base (cons k (append '(anl anl anr) steps))))
 		(define (shared k . steps) (apply given (cons k (cons 'anl steps))))
 		(define (ranked k) `(Lsyl (blr_aboveAt hM hY) (iand ,(base k 'anl 'anl 'anl 'anr 'anl) ,(base k 'anr 'anr 'anr 'anl))))
-		(define (seen k x) `(iand ,(ranked k) (iand ,(shared k 'anl 'anl 'anr x 'anl) (iand ,(shared k 'anl 'anl 'anl) ,(shared k 'anl 'anl 'anr x 'anr)))))
+		(define (seen k x) (shared k 'anl 'anl x))
 		(define (op-at k x) (shared k 'anl 'anr x))
 		(define (looked k x hX pair-set) `(Lsyl blr_look (Lsyl (blr_knownFind hM hY ,hX ,pair-set) (iand ,(ranked k) (iand (Lsyl blr_nameSmall ,(op-at k x)) ,(given k 'anr 'anl x))))))
 		(define (count-of k) (shared k 'anr 'anr 'anl))
@@ -92,8 +92,8 @@
 					`(Lmpd ,((cdr (car steps)) k) ,(foldr (λ (x p) `(!! opsElim ,x ,p)) `(exp ,(loop (cdr steps) (+ k 1))) (car (car steps)))))))
 		(define (openings set-a set-b)
 			(list
-				(cons '(t) (λ (k) `(Lsyl (!! blr_blockSeen t hM hY hCt) ,(seen k 'anl))))
-				(cons '(t1) (λ (k) `(Lsyl (!! blr_blockSeen t1 hM hY hCt) ,(seen k 'anr))))
+				(cons '(t) (λ (k) `(Lsyl (!! blr_thereSeen t) ,(seen k 'anl))))
+				(cons '(t1) (λ (k) `(Lsyl (!! blr_thereSeen t1) ,(seen k 'anr))))
 				(cons '(l s2) (λ (k) `(Lsyl (!! blr_highWords l s2) (iand ,(lists-op 3 new-head) ,(base k 'anr 'anl 'anr)))))
 				(cons '(s r g v) (λ (k) `(Lsyl (!! blr_lookedOut s r g v) ,(looked k 'anl 'hAx set-a))))
 				(cons '(s1 r1 g1 v1) (λ (k) `(Lsyl (!! blr_lookedOut s1 r1 g1 v1) ,(looked k 'anr 'hBx set-b))))))
@@ -107,7 +107,7 @@
 			`(iand (Lsyl blr_partLess ,(parts-of last)) (iand ,(fst (at 5 1)) (iand ,(snd (at 5 1)) (mpbid ,(congr 'congr_paLT same `(sylc abp_loadUniq ,(fst (at 5 2)) ,(fst (at 5 1)))) ,(snd (at 5 2)))))))
 		(define checked
 			`(iand (iand (iand ,(base last 'anr 'anl) ,(base last 'anr 'anr 'anl)) (iand ,asked ,(shared last 'anl 'anr))) (iand ,(shared last 'anr 'anl) ,(count-of last))))
-		(define both-blocks `(iand (Lsyl (blr_blockSmall hM hY hCt) ,(seen last 'anl)) (Lsyl (blr_blockSmall hM hY hCt) ,(seen last 'anr))))
+		(define both-blocks `(iand (Lsyl (!! blr_thereSmall t2) ,(seen last 'anl)) (Lsyl (!! blr_thereSmall t2) ,(seen last 'anr))))
 		(define state-now `(iand ,(base last 'anr 'anl) ,(base last 'anr 'anr 'anl)))
 		(define (makes-hyps pushed) (map (λ (x) (if (memq x '(Lk Wk)) 'xSetS (if (eq? x 'Ls) 'blm_addSet (field-hyp x)))) (add-new new-vars (names-of-items pushed))))
 		(theorem F blr_makesC ((M A S Zs Dp Is Js Oc Bl Kt Ku P L R N class) (b set))
@@ -162,7 +162,7 @@
 				(intros (openings set-a set-b) (λ (k) makes)) (new-set pushed)))
 		(define F
 			(let ((number-a `(Lsyl (blr_knownNumber hVa xSetS xSetS) ,(look-a))) (number-b `(Lsyl (blr_knownNumber hVb xSetS xSetS) ,(look-b))))
-				(new-row F 'blr_liftNewKnown '(Ct Es Va Vb Qo)
+				(new-row F 'blr_liftNewKnown '(Es Va Vb Qo)
 					(str "(" (names-text "(pr u2 Va)" "(pr u2 Vb)") #" /\ ((" (half-of "Va") #" /\ " (half-of "Vb") #") /\ (~ pAdd Va Vb = mz /\ (" (half-of "Qo") #" /\ " slots-text "))))")
 					known-pushed known-way (pS (num 2) 'hVa) (pS (num 2) 'hVb)
 					(new-makes 'blr_newKnownMakes 'blr_newKnownChain known-way known-pushed 'hVa 'hVb (fst number-a) (words-of-b (fst number-b))
@@ -171,7 +171,7 @@
 						`(iand ,(more-at 'anl) ,(more-at 'anr 'anr))))))
 		(define F
 			(let ((value (λ (words) `(Lsyl blm_loadBits ,(pth words 'anl 'anl 'anr)))))
-				(new-row F 'blr_liftNew '(Ct Es Za Zb) (str "(" (names-text "Za" "Zb") #" /\ ~ blr_fixedSizes Za Zb)") unknown-pushed unknown-way 'hZa 'hZb
+				(new-row F 'blr_liftNew '(Es Za Zb) (str "(" (names-text "Za" "Zb") #" /\ ~ blr_fixedSizes Za Zb)") unknown-pushed unknown-way 'hZa 'hZb
 					(new-makes 'blr_newUnknownMakes 'blr_newUnknownChain unknown-way unknown-pushed 'xSetS 'xSetS (look-a 'anl) (words-of-b (look-b 'anl))
 						`(mtd ,(more-at) (exp (Lsyl (!! blr_sizesKnown v v1) (iand (iand (iand (Lsyl ,(look-a 'anr) anl) (Lsyl ,(look-b 'anr) anl)) (Lsyl ,scope-same anl)) anr))))
 						`(iand ,(value (look-a 'anl)) ,(value (look-b 'anl)))))))

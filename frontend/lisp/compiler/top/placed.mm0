@@ -1,0 +1,10 @@
+import "input.mm0";
+import "../../../../backend/amd64-bootstrap/proof/mmmem.mm0";
+--| `C` octets that Linux maps at `R` are 0, and apart from all that could be read before, which stays
+theorem lct_slicePast (M C R N A L: class): $ (linux_amd64_mmapRel M C R N /\ ~ linux_amd64_error R) /\ (pNat A /\ mem_raw_readable M A L) ->
+  bytes_slice N A L = bytes_slice M A L $;
+theorem lct_zeros (M C R N: class) {i b t j: set}: $ (linux_amd64_mmapRel M C R N /\ ~ linux_amd64_error R) /\ pNat C -> bytes_slice N R C = seq_rep mz C $;
+theorem lct_farNew (M C R N A L: class) {g b j i k: set}: $ ((linux_amd64_mmapRel M C R N /\ ~ linux_amd64_error R) /\ pNat C) /\
+  ((pNat A /\ mem_raw_readable M A L) /\ (paLT mz C /\ paLT mz L)) -> blm_far (blm_span R (pAdd R C)) (blm_span A (pAdd A L)) $;
+--| The room that `input-is-there` asks for
+theorem lct_needsNat (Q R: class): $ (pNat Q /\ paLT Q blc_most_text) /\ pNat R -> pNat (lct_needs Q R) /\ paLT mz (lct_needs Q R) $;

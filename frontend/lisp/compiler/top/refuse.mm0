@@ -1,0 +1,8 @@
+import "start.mm0";
+import "../../reader/proof/smallway.mm0";
+import "../../../../backend/baseline/proof/sums.mm0";
+import "../../../../backend/object/proof/leword.mm0";
+--| `unreadable` keeps every quiet claim: it writes nothing to stdout and never exits with 0
+theorem lct_refused (P L K F A W: class) (w b: set) {s q d y n j o r e h1 h t c i m x u v z: set} (hA: $ xSet A $) (hW: $ xSet W $):
+  $ (((yb_layout P L /\ blb_has P) /\ lct_quiet K) /\ lct_open b F mz) /\ (blm_area w A blc_size_reader /\ yb_bits u40 W) ->
+    cgr_ok P L (lct_on (yb_step P L) K) bln_unreadable w (sxd_from1 (cgr_w A (cgr_w W mz))) b $;

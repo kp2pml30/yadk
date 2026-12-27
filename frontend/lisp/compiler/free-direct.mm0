@@ -1,0 +1,4 @@
+import "free.mm0";
+import "top/correct.mm0";
+--| The compiler of `direct.mm0` is correct for the free meaning with the runtime `F`, if the reader and the baseline do what is asked of them there
+theorem lf_directCorrect (F N P: class): $ lct_front F N P /\ (lct_reader F /\ lct_baseline F) -> lf_correct (lcc_directFor F) $;

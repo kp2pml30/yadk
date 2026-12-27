@@ -1,0 +1,4 @@
+import "../../../backend/baseline/proof/spelt.mm0";
+def lct_word (X R: class): class = $ bytes_cat (mem_raw_le u8 X) u8 R $;
+def lct_record (I N E A B C D V R: class): class = $
+  lct_word I (lct_word N (lct_word E (lct_word A (lct_word B (lct_word C (lct_word D (lct_word V R))))))) $;

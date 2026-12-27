@@ -11,7 +11,7 @@ def lcc_directFor (F: class) (.i .o .p .h .a .n: set): class = $ relationClass i
 --| The `N` octets `F` in front of the text: a head, whose word 4 is how many octets follow, and the blocks `P` of the runtime as records
 def lct_front (F N P: class) (.r .t: set): wff = $ ((bytes_seq F N /\ blv_runtime P) /\
   ((blv_word F mz mz u1 /\ blv_word F mz u1 lz_runtimeBlocks) /\ (blv_word F mz u2 u1 /\ E. r (blv_word F mz u4 r /\ N = pAdd u40 r)))) /\
-  E. t blv_blocks F P blv_up lz_runtimeBlocks (blv_at u40 mz) (blv_at N t) $;
+  E. t blv_blocks F (blv_started P) blv_up lz_runtimeBlocks (blv_at u40 mz) (blv_at N t) $;
 --| 2. How it goes on. The history `h` keeps the claim; from the state `s` with the history `b` all histories do
 def lct_keeps (F: class) (.h .i .a .o .n .p: set): class = $ {h | A. i A. a A. o (E. n (bytes_seq i n /\ a = io_cat F i) /\ ((io_in h a /\ io_out h o) /\ io_exits h mz) ->
   E. p (lm_text i p /\ refines (elf_regTraces o) (lm_linux (lm_limited lp_table lp_operations p))))} $;

@@ -20,7 +20,7 @@
 			(str #"relationClass i o (E. p E. h E. a E. n (((lcc_isDirect p /\ h ec. yb_traces p) /\ " text #") /\ " success "))"))
 		(def F lct_front ((F N P class) (dummy r t set)) wff
 			(str #"((bytes_seq F N /\ blv_runtime P) /\ ((blv_word F mz mz u1 /\ blv_word F mz u1 lz_runtimeBlocks) /\ (blv_word F mz u2 u1 /\ E. r (blv_word F mz u4 r /\ N = pAdd u40 r)))) /\ "
-				"E. t blv_blocks F P blv_up lz_runtimeBlocks (blv_at u40 mz) (blv_at N t)"))
+				"E. t blv_blocks F (blv_started P) blv_up lz_runtimeBlocks (blv_at u40 mz) (blv_at N t)"))
 
 		# -- How it goes on
 		(def F lct_keeps ((F class) (dummy h i a o n p set)) class

@@ -1,0 +1,3 @@
+import "frontfile.mm0";
+--| What `lct_front` asks for, of the octets that `../reader/runtime.scm` writes and of the program `lct_blocks`
+theorem lct_fileReads {r t: set}: $ ((bytes_seq lct_file (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))))) /\ blv_runtime lct_blocks) /\ ((blv_word lct_file mz mz u1 /\ blv_word lct_file mz u1 lz_runtimeBlocks) /\ (blv_word lct_file mz u2 u1 /\ E. r (blv_word lct_file mz u4 r /\ (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))))) = pAdd u40 r)))) /\ E. t blv_blocks lct_file (blv_started lct_blocks) blv_up lz_runtimeBlocks (blv_at u40 mz) (blv_at (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))))) t) $;

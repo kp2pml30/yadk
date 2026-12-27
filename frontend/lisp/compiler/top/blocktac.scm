@@ -1,0 +1,150 @@
+# Walks along blocks of code.scm with system calls, by the lemmas of the collector's walktac.scm and the rules of calls.scm. Names have 64 bits, 1 or
+# any other number of them
+#
+# FACTS has what the ops on the way need, by the name that they set, nothing for a const:
+#   (X SET P)               add, sub, mul, shl, shr and load: P what the lemma of the op asks of the value with the set SET
+#   (X SET P wrap)          an add or sub modulo 2^64
+#   (X SET P)               trunc and zext: P is `pNat V /\ paRem A 2^K V` and `yb_bits u40 V`
+#   (X ANSWER P)            eq and ltu: ANSWER yes or no, P that it is so
+#   (X KEEPS BUF NAMES ON)  a read, write or mmap: KEEPS that the history is in the claim, BUF what the rule asks of the buffer or the size,
+#                           NAMES the bound names of the rule. (ON GO) proves what follows, in the context with 2 facts more, or 1 for mmap:
+#                           (GO LAYOUT HM FACTS) is the walk from there
+# The rest by its own name:
+#   (exit KEEPS ENDS NAME)  ENDS that the history NAME, with the exit, is in the claim
+#   (jump OK)               OK that the run goes on in the next block
+#   (store SET REL)         the only store on the way, SET that the memory behind it is a set, REL that it is that of the store
+# The code of a branch that isn't taken needs none
+(define-library (frontend lisp compiler top blocktac)
+	(import (owl toplevel)
+		(backend object proof tac)
+		(only (model amd64 mem sem) bkM-nat bkM-lt bkM-suc)
+		(only (backend object proof simtac) V mps)
+		(only (backend baseline proof walk) bits-of le)
+		(only (backend baseline proof code) baseline-code))
+	(export walk-calls enter-block params-set)
+	(begin
+		(define calls '((bRead 0 lct_letRead) (bWrite 1 lct_letWrite) (bMmap 2 lct_letMmap)))
+		(define (sym . xs) (string->symbol (apply string-append (map (λ (x) (if (number? x) (number->string x) x)) xs))))
+
+		# --Sets. A parameter is the set of its value, or (bit SET)
+		(define Z (num 0))
+		(define (type w) (pS Z (num w)))
+		(define (cons-set a b) `(ax_mp ,b (ax_mp ,a sxd_consSet)))
+		(define (list-set xs) `(ax_mp ,(foldr cons-set Z xs) sxd_from1Set))
+		(define (value w x) (list 'xSetP (type w) x))
+		(define (typed p) (if (and (pair? p) (eq? (car p) 'bit)) (cons 1 (cadr p)) (cons 64 p)))
+		(define (types-values ps) (list-set (map (λ (p) (value (car p) (cdr p))) ps)))
+		(define (params-set hs) (types-values (map typed hs)))
+		(define (op-set f)
+			(let* ((n (λ (i) (num (list-ref f i)))) (int (λ (k i j) (pS (num 1) (num k) (n i) (n j)))))
+				(case (car f)
+					((bConst) (pS Z Z (n 1) (n 2)))
+					((bAdd) (int 0 2 3)) ((bSub) (int 1 2 3)) ((bEq) (int 2 1 2)) ((bLtu) (int 3 1 2)) ((bZext) (int 4 1 2)) ((bTrunc) (int 5 1 2))
+					((bShl) (int 6 2 3)) ((bLshr) (int 7 1 2)) ((bMul) (int 8 2 3))
+					((bLoad) (pS (num 2) Z (n 1) (n 2)))
+					((bStore) (pS (num 2) (num 1) (n 1) (n 2) (n 3)))
+					((bRead bWrite bMmap) (apply pS (append (list (num 4) (num (cadr (assq (car f) calls)))) (map num (cdr f)))))
+					(else (error "walk-calls: no set of" f)))))
+		(define (body-set k)
+			(case (car k)
+				((oLet) (pS (num 5) (num (cadr k)) (op-set (cadr (caddr k))) (body-set (cadddr k))))
+				((oDo) (pS (num 6) (op-set (cadr (cadr k))) (body-set (caddr k))))
+				((oBranch) (pS (num 7) (num (cadr k)) (body-set (caddr k)) (body-set (cadddr k))))
+				((oJump) (pS (num 8) (num (cadr k)) (list-set (map num (caddr k)))))
+				((oExit) (pS (num 4) (num 3) (num (cadr k))))
+				(else (error "walk-calls: no set of" k))))
+
+		# --An environment is a list of (NAME WIDTH . SET), the last name set first, then (params (WIDTH . SET) ..)
+		(define (env-set env)
+			(let ((e (car env)))
+				(if (eq? (car e) 'params) (types-values (cdr e)) `(abp_setSet ,(env-set (cdr env)) (xSetP ,(num (car e)) ,(value (cadr e) (cddr e)))))))
+		# (WIDTH SET . PROOF), closed
+		(define (look env a)
+			(let ((e (car env)))
+				(cond
+					((eq? (car e) 'params)
+						(let* ((p (list-ref (cdr e) (- a 1))) (x (value (car p) (cdr p))))
+							(cons (car p) (cons (cdr p) `(cgr_from ,(num (- a 1)) ,x ,(bkM-suc (- a 1))
+								,(let loop ((k (- a 1))) (if (= k 0) `(cgr_first ,x) `(cgr_next ,(num (- k 1)) ,x ,(bkM-suc (- k 1)) ,(loop (- k 1))))))))))
+					((= (car e) a) (cons (cadr e) (cons (cddr e) `(cgr_here ,(num a) ,(value (cadr e) (cddr e))))))
+					(else
+						(let ((r (look (cdr env) a)))
+							(cons (car r) (cons (cadr r) `(cgr_there ,(num (car e)) ,(value (cadr e) (cddr e)) ,(num a) ,(value (car r) (cadr r)) ,(ne a (car e)) ,(cddr r)))))))))
+		(define (set-of env a) (cadr (look env a)))
+		(define (at-of env a) `(La1i ,(cddr (look env a))))
+
+		# --The ops: (WIDTH SET PROOF), PROOF of `obl_does`
+		(define (does env f given)
+			(let* ((arg (λ (i) (list-ref f i))) (wrap? (and (pair? given) (= (length given) 3)))
+					(both (λ (lemma a b set p) (mps (list lemma (num a) (num b) (set-of env a) (set-of env b) set) `(La1i (iani ,(cddr (look env a)) ,(cddr (look env b)))) p)))
+					(two (λ (lemma) (list 64 (car given) (both lemma (arg 2) (arg 3) (car given) (cadr given)))))
+					(test (λ (lemma) (let ((yes? (eq? (car given) 'yes)))
+						(list 1 (num (if yes? 1 0)) (both lemma (arg 1) (arg 2) (num (if yes? 1 0)) `(,(if yes? 'orld 'orrd) (iand ,(cadr given) ,same)))))))
+					(shift (λ (lemma k a) (list 64 (car given)
+						(mps (list lemma (num a) (num k) (set-of env a) (car given) (bkM-nat (expt 2 k)) (sym "blm_pow" k)) (at-of env a) (cadr given))))))
+				(if (or given (eq? (car f) 'bConst)) 0 (error "walk-calls: no fact for" f))
+				(case (car f)
+					((bConst) (list (arg 1) (num (arg 2)) `(La1i (ax_mp ,(bits-of (arg 1) (arg 2)) (obl_doesConst ,(num (arg 1)) ,(num (arg 2)))))))
+					((bAdd) (two (if wrap? 'blm_doesAddWrap 'obl_doesAdd)))
+					((bSub) (two (if wrap? 'blm_doesSubWrap 'obl_doesSub)))
+					((bMul) (two 'lct_doesMul))
+					((bEq) (test (if (= (car (look env (arg 1))) 1) 'blr_doesEqBit 'obl_doesEq)))
+					((bLtu) (test 'obl_doesLtu))
+					((bShl) (shift 'cgr_doesShl (arg 2) (arg 3)))
+					((bLshr) (shift 'cgr_doesShr (arg 1) (arg 2)))
+					((bTrunc) (let ((k (arg 1)) (a (arg 2)))
+						(list k (car given) (mps (list 'blm_doesTrunc (num a) (num k) (set-of env a) (car given) (sym "blm_pow" k) `(iani (iani ,(bkM-nat k) ,(bkM-lt 0 k)) ,(le k 64)))
+							(at-of env a) (cadr given)))))
+					((bZext) (let* ((a (arg 2)) (w (car (look env a))))
+						(list 64 (set-of env a) (mps (list 'blm_doesZext (num a) (num w) (set-of env a) (le w 64)) (at-of env a) (cadr given)))))
+					((bLoad) (list 64 (car given) (mps (list 'cgr_doesLoad (num (arg 1)) (set-of env (arg 1)) (car given)) (at-of env (arg 1)) (cadr given))))
+					(else (error "walk-calls: no such op yet" f)))))
+
+		# LAYOUT proves that of the output, HM is the set of the memory: `cgr_goes` along the body K
+		(define (walk layout hm env facts k)
+			(define (fact key) (let ((f (assoc key facts))) (if f (cdr f) #false)))
+			(define hg (env-set env))
+			(define (then x w set) (cons (cons x (cons w set)) env))
+			(define (call x f rest)
+				(let* ((given (or (fact x) (error "walk-calls: no fact for" f))) (names (cdr f)) (ats (map (λ (a) (cddr (look env a))) names))
+						(at (if (= (length names) 1) `(iand (La1i ,(car ats)) ,(cadr given)) `(La1i (iani (iani ,(car ats) ,(cadr ats)) ,(caddr ats))))))
+					`(!! ,(caddr (assq (car f) calls)) ,@(caddr given) ,hm ,hg ,(num x) ,@(map num names) ,(body-set rest) ,@(map (λ (a) (set-of env a)) names) ,(car given)
+						,at ,@(if (= (length names) 1) '() (list (cadr given)))
+						,((cadddr given) (λ (layout hm facts) (walk layout hm (then x 64 V) facts rest))))))
+			(case (car k)
+				((oLet)
+					(let ((x (cadr k)) (f (cadr (caddr k))) (rest (cadddr k)))
+						(if (assq (car f) calls) (call x f rest)
+							(let ((d (does env f (fact x))))
+								(mps `(cgr_let ,hm ,hg ,(num x) ,(op-set f) ,(body-set rest) ,(type (car d)) ,(cadr d)) `(iand ,layout ,(caddr d))
+									(walk layout hm (then x (car d) (cadr d)) facts rest))))))
+				((oDo)
+					(let* ((f (cadr (cadr k))) (given (fact 'store)) (a (cadr f)) (b (cadddr f)))
+						(if (and given (eq? (car f) 'bStore) (= (caddr f) 8)) 0 (error "walk-calls: no store of 8 octets, or no fact for it" f))
+						(mps `(cgr_do ,hm ,(car given) ,hg ,(op-set f) ,(body-set (caddr k)))
+							`(iand ,layout ,(mps `(cgr_doesStore ,(num a) ,(num b) ,(set-of env a) ,(set-of env b)) `(La1i (iani ,(cddr (look env a)) ,(cddr (look env b)))) (cadr given)))
+							(walk layout (car given) env facts (caddr k)))))
+				((oBranch)
+					(let* ((c (cadr k)) (yes? (equal? (set-of env c) (num 1))))
+						(if (or yes? (equal? (set-of env c) (num 0))) 0 (error "walk-calls: no answer for the branch on" c))
+						(mps `(,(if yes? 'cgr_yes 'cgr_no) ,hm ,hg ,(num c) ,(body-set (caddr k)) ,(body-set (cadddr k))) `(iand ,layout ,(at-of env c))
+							(walk layout hm env facts (if yes? (caddr k) (cadddr k))))))
+				((oJump)
+					(mps `(cgr_jump ,hm ,hg ,(num (cadr k)) ,(list-set (map num (caddr k))))
+						`(iand ,layout (La1i (Lsyl cgr_argsFrom ,(foldr
+							(λ (a rest) (let ((e (look env a))) (mps `(cgr_argsCons ,(num a) ,(value (car e) (cadr e))) `(iand Lid (La1i ,(cddr e))) rest)))
+							'(La1i cgr_argsNil) (caddr k)))))
+						(car (or (fact 'jump) (error "walk-calls: no fact for the jump" k)))))
+				((oExit)
+					(let ((given (or (fact 'exit) (error "walk-calls: no fact for the exit" k))) (c (cadr k)))
+						`(!! lct_exit ,(caddr given) ,hm ,hg ,(num c) ,(set-of env c) ,(car given) ,(at-of env c) ,(cadr given))))
+				(else (error "walk-calls: no such end yet" k))))
+		# `cgr_ok` of the block NAME with the parameters HS; HAS proves that the program has it. (GOES ENV K) proves `cgr_goes` along its body K
+		(define (enter name hs has goes)
+			(let* ((k (cadddr (assoc name baseline-code))) (ps (map typed hs))
+					(types `(Lsyl cgr_typesFrom ,(foldr (λ (p r) `(Lsyl (cgr_typesCons ,(type (car p)) ,(cdr p)) ,r)) '(La1i cgr_typesNil) ps))))
+				(mps `(cgr_enter ,(body-set k)) `(sylc xElL (sylc xPairEq ,same (sylc xPairEq (opsSym ,types) ,same)) ,has)
+					(goes (list (cons 'params ps)) k))))
+		(define (walk-calls name layout hm hs has facts) (enter name hs has (λ (env k) (walk layout hm env facts k))))
+		# (GOES HG HJ) proves `cgr_goes` in the block, with the sets of its environment and of its body
+		(define (enter-block name hs has goes) (enter name hs has (λ (env k) (goes (env-set env) (body-set k)))))))
