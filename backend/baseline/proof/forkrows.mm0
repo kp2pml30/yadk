@@ -1,0 +1,23 @@
+import "payoffs.mm0";
+import "testing.mm0";
+--| The row of the branch `Fi` from any state with `Sr`, `D` and `I`, while `Hw` waits: `Oc` octets and 1 change, in `Pc` steps from `go` on. The 1st arm starts with `Sa` and `Da`
+def bli_opens (J Vf A B C O S Ls Ad Nb P L R Sr D I Fi E X Hw Xc Jc Sa Da In Im Oc Fu Pc: class) (b: set) (.m .v .k .g .h .w .z .f .q .r .n: set): wff =
+  $ A. m A. v A. k A. g A. h A. w A. z A. f A. q A. r A. n
+    blr_opens J v Vf m A B C O S g I (pAdd Oc q) h Sr D w z f (ms r) Hw Ls Ad Nb k Fi E X Xc Jc Sa Da In Im q r (blr_forked J Vf m A B C O S g h Sr D w z f r Ls Ad Nb Jc In Im Fu) Pc bln_go P L R n b $;
+--| And what is known of its 2nd arm, which starts with `Sb` and `Db`
+def bli_arms (J Vf A B C O S Ls Ad Nb Ka Ku P L R Sr D I Hw Jc In Im Fu Sb Db: class) (b: set) (.m .v .k .g .h .w .z .f .q .r .n: set): wff =
+  $ A. m A. v A. k A. g A. h A. w A. z A. f A. q A. r A. n (((blr_all J v Vf m A B C O S g I q h Sr D w z f (ms r) Hw Ls Ad Nb k /\
+      (blr_between B C z /\ blr_between B C (pAdd z blc_size_branch))) /\ pNat r) ->
+    (blr_stays A B S (pAdd z blc_size_branch) (blr_forked J Vf m A B C O S g h Sr D w z f r Ls Ad Nb Jc In Im Fu) /\
+      blr_arms J Vf m A B C O S g Im h Sb Db w z f Ls Ad Nb r (blr_forked J Vf m A B C O S g h Sr D w z f r Ls Ad Nb Jc In Im Fu) Ka Ku P L R n b)) $;
+--| What the ledger pays for a branch, `Tc` steps among them: `Kx` for all steps besides its row, and the room of an open branch
+def bli_branches (J Vf A B C O S Ls Ad Nb Ka Ku Kx Co Cc Cb P L R Sr D I Fi E X Hw Xc Jc Sa Da Sb Db In Im Fu Tc: class) (b: set) (.o .p: set): wff =
+  $ E. o E. p ((((pNat o /\ pAdd I o = In) /\ bli_most Co (blt_with Fi E X) o) /\
+      ((bli_most Cc (blt_with Fi E X) u1 /\ bli_most Cb (blt_with Fi E X) blc_size_branch) /\ (pNat p /\ ~ paLT Tc (pAdd p Kx)))) /\
+    (blr_rowed J A L -> bli_opens J Vf A B C O S Ls Ad Nb P L R Sr D I Fi E X Hw Xc Jc Sa Da In Im o Fu p b /\ bli_arms J Vf A B C O S Ls Ad Nb Ka Ku P L R Sr D I Hw Jc In Im Fu Sb Db b)) $;
+--| The rows of the ends of arms, from any state: `ended`, and `next` with the item that a 2nd arm starts with
+def bli_closes (J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Ke P L R: class) (b: set) (.i .h .w .z .f: set): wff =
+  $ A. i A. h A. w A. z A. f ((blr_rowed J A L /\ blr_between B C z) -> blr_closes J Vf A B C O S i h w z f Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Ke P L R b) $;
+def bli_meets (J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Km P L R: class) (b: set) (.i .h .w .z .f .k .e .x .l: set): wff =
+  $ A. i A. h A. w A. z A. f A. k A. e A. x A. l (((blr_rowed J A L /\ blr_between B C z) /\ ~ blt_opens (blt_with k e x)) ->
+    blr_meets J Vf A B C O S i h w z f Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb k e x l Km P L R b) $;
