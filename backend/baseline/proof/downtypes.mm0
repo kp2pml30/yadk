@@ -1,0 +1,12 @@
+import "../../object/proof/eqs.mm0";
+import "typed.mm0";
+import "downnames.mm0";
+--| The widths of the names of a block with the words `X` for its `E` parameters: the 2 of the runtime have 64 bits, 0 and those behind the parameters none
+def blq_widths (X E: class) (.n .w .k .x: set): class = $ relationClass n w ((pNat n /\ pNat w) /\
+  (E. k E. x (((pNat k /\ paLT k E) /\ n = pAdd u2 (ms k)) /\ (pr k x e. X /\ blt_widthOf x w)) \/
+    (((n = u1 \/ n = u2) /\ w = u40) \/ ((n = mz \/ paLT (pAdd u2 E) n) /\ w = mz)))) $;
+theorem blq_widthsSet (X E: class) {l: set}: $ T. -> E. l l = blq_widths X E $;
+--| With them the lowered types `s` are those of the block
+theorem blq_typesUp (E X: class) (s d: set): $ (blz_kinds s E X /\ blr_single X) /\ d = blq_widths X E ->
+  blt_params (sx_Cons (sx_bBv (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) (sx_Cons (sx_bBv (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) (ol_types s)))
+    (pAdd u2 E) (blr_listed u2 u40 u40 mz X mz) d $;

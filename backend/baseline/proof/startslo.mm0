@@ -1,0 +1,16 @@
+import "recountlo.mm0";
+import "blockslo.mm0";
+import "begins.mm0";
+--| An `op-block` may start with the names of an entry: those of its number without 1. Block 0 has none
+def blp_firstNames (E B S: class) (.c .s .x: set): wff = $ B = mz \/ E. c E. s E. x ((B = pAdd u1 c /\ pr c (pr s x) e. E) /\ S = pr u1 x) $;
+theorem blp_stepBlock (E R N A B C D V Ec Xw Cn Pn Ln G J U W M Z: class) (hN: $ xSet N $) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hD: $ xSet D $)
+  (hV: $ xSet V $) (hEc: $ xSet Ec $) (hXw: $ xSet Xw $) (hCn: $ xSet Cn $) (hPn: $ xSet Pn $) (hLn: $ xSet Ln $) (hG: $ xSet G $) (hJ: $ xSet J $) (hU: $ xSet U $)
+  (hW: $ xSet W $) (hM: $ xSet M $) (hZ: $ xSet Z $):
+  $ (((pNat Cn /\ (pNat Pn /\ pNat Ln)) /\ (Pn = mz -> B = mz /\ Ec = mz)) /\ (paLT B Cn /\ (blp_firstNames E B U /\ blp_takes B M Z))) /\ ((W = U \/ W = mz) /\ ~ blp_heads R) ->
+    blp_step E (blt_with (blt_put blc_op_block N A B C D V) Ec Xw) R (blp_state (pr Cn (pr Pn Ln)) G J U M) (blp_state (pr Cn (pr (pAdd u1 Pn) (pAdd u1 Ln))) G J W Z) $;
+--| What the row of `op-start` pushes goes through where that item does
+theorem blp_startRecounts (A V K Es G Q W: class) (u f o e x r: set): $ f = pr blc_op_start o -> blr_recounts (blp_lo A V K Es G Q W) u (pr (blt_with f e x) r) (blr_startItems r) $;
+--| So does the `op-block` that the row of `any-block` pushes, once that has counted its first block
+theorem blp_anyStarts (A B C O S V K Es G Q W: class) (u f n a b c d v e x r: set) (hK: $ xSet K $):
+  $ blp_room A B C O S K W /\ f = blt_put blc_any_block n a b c d v -> blr_starts A K (blp_lo A V K Es G Q W) u (pr (blt_with f e x) r)
+    (pr (blt_with (blt_put blc_op_block mz mz (pAdd u1 b) mz mz mz) (pAdd u2 e) (blr_listed u2 u40 u40 mz x mz)) r) $;

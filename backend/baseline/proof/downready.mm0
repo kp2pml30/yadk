@@ -1,0 +1,8 @@
+import "downknown.mm0";
+import "downitems.mm0";
+import "downpairs.mm0";
+import "../../../bootstrap/sx-compiler/decode/bridge.mm0";
+import "../../object/proof/forms.mm0";
+--| In front of an op, by `blq_ready`: the items `R` to `J` show the lowered term of `T`, with the blocks `G`
+def blq_shown (Rr En N S D V R T G J: class) (.k .y .e: set): wff =
+  $ A. k A. y A. e (blq_ready N S D V k y e -> blu_shows Rr En (blz_is mz (pr k y) R (pr (ol_term T e) G) J)) $;

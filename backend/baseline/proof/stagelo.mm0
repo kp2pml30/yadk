@@ -1,0 +1,24 @@
+import "cutnames.mm0";
+import "typelists.mm0";
+import "open-wholes.mm0";
+--| `Lo` gives to a row that only names a value what it wants, if the items that it pushes go through with these names or with none
+theorem blp_namesOn (A B C O S M V K E G Q W Un Fi Is Js Nx Tx Bc Wy: class)
+  (hM: $ xSet M $) (hK: $ xSet K $) (hUn: $ xSet Un $) (hFi: $ xSet Fi $) (hIs: $ xSet Is $) (hJs: $ xSet Js $) (hNx: $ xSet Nx $) (hTx: $ xSet Tx $) (hBc: $ xSet Bc $) (hWy: $ xSet Wy $):
+  $ ((blp_room A B C O S K W /\ blp_goesOn E K Fi Is Js Bc Wy) /\ ((Wy = mz \/ (Wy = pr u1 (pr Nx Tx) /\ ~ paLT blc_names (ms (ms Nx)))) /\
+      mem_raw_loadRel M (pAdd A blf_block_count) u8 Bc)) /\
+    pr M (pr Un (pr Fi Is)) e. blp_lo A V K E G Q W -> blr_namesOn (blp_lo A V K E G Q W) M A Un Js Nx Tx Bc $;
+--| To the row of the entry
+theorem blp_entersAny (A B C O S M V K E G Q W Un Is Bc Sl Fn An Bv Cv Dv Vv Ec Xw: class)
+  (hM: $ xSet M $) (hK: $ xSet K $) (hUn: $ xSet Un $) (hIs: $ xSet Is $) (hBc: $ xSet Bc $)
+  (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hEc: $ xSet Ec $) (hXw: $ xSet Xw $):
+  $ (blp_room A B C O S K W /\ (mem_raw_loadRel M (pAdd A blf_block_count) u8 Bc /\ mem_raw_loadRel M (pAdd A blf_slots) u8 Sl)) /\
+    pr M (pr Un (pr (blt_with (blt_put blc_op_enter Fn An Bv Cv Dv Vv) Ec Xw) Is)) e. blp_lo A V K E G Q W ->
+      blr_entersAny (blp_lo A V K E G Q W) M A Un (blr_enterItems Bv Is) Bc Sl $;
+--| To the row of the program, whose block `Bv` and the next one have no names
+theorem blp_splitsRun (A B C O S M V K E G Q W Un Is Be Lv Fn An Bv Cv Dv Vv Ec Xw: class)
+  (hM: $ xSet M $) (hK: $ xSet K $) (hUn: $ xSet Un $) (hIs: $ xSet Is $) (hLv: $ xSet Lv $)
+  (hFn: $ xSet Fn $) (hAn: $ xSet An $) (hBv: $ xSet Bv $) (hCv: $ xSet Cv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hEc: $ xSet Ec $) (hXw: $ xSet Xw $):
+  $ ((blp_room A B C O S K W /\ ((pNat Bv /\ pNat Lv) /\ (blp_onlyAt E Bv (pr mz (blr_anyTypes u2)) /\ blp_onlyAt E Lv (pr mz (blr_anyTypes u2))))) /\
+      (mem_raw_loadRel M (pAdd A blf_block_count) u8 (pAdd u1 Lv) /\ mem_raw_loadRel M (pAdd A blf_blocks_end) u8 Be)) /\
+    pr M (pr Un (pr (blt_with (blt_put blc_op_program Fn An Bv Cv Dv Vv) Ec Xw) Is)) e. blp_lo A V K E G Q W ->
+      blr_splitsRun (blp_lo A V K E G Q W) M A Un (blr_programItems Bv Vv Lv Is) (pAdd u1 Lv) u1 Be Lv Vv $;

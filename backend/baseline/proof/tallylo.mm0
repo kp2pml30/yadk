@@ -1,0 +1,6 @@
+import "startslo.mm0";
+import "lifting.mm0";
+import "shuts.mm0";
+--| `Lo` of rank 2 counts the blocks right for each pair of rank 1: the row of `any-block` starts one, and the other rows leave the count as it is
+theorem blp_loPaid (A B C O S V K Es G Q W Bs: class) (u h f e x r k j: set) (hK: $ xSet K $):
+  $ blp_room A B C O S K W /\ pr (pr h (pr (blt_with f e x) r)) (pr k j) e. blr_objectPairs Bs -> bpr_paid A K (blp_lo A V K Es G Q W) u f e x r j $;

@@ -1,0 +1,6 @@
+import "splitlo.mm0";
+import "cutslots.mm0";
+--| Behind the entry the course goes on from the slots `z`, all of them filled, to the 1st block
+def blp_enterGoes (E K R C G J M: class) (.z: set): wff = $ E. z (G = pr u1 (pr z z) /\ blp_course E K R (blp_state C (pr u2 (pr z z)) J mz M)) $;
+--| The books `E` have the names `X` for block `L`, and no others
+def blp_onlyAt (E L X: class) (.s .x: set): wff = $ E. s pr L (pr s X) e. E /\ A. s A. x (pr L (pr s x) e. E -> x = X) $;

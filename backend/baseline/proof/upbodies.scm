@@ -214,7 +214,7 @@
 														(iand (Lsyl (blp_itemPut blm_addSet ,z ,z ,V ,z ,z ,z) (iand ,put ,(numbered 19))) (Lsyl blp_branchSays ,put)))) ,(pth first 'anl 'anl)))
 													(iand ,(mp* 'sx_isOTerm_oBranch (pth name 'anl 'anl) (ok first) (ok second))
 														,(tr (mp* 'yod_termBranch (pth name 'anl 'anl) (ok first) (ok second)) `(Lsyl blp_branchC3 (iand (iand ,(snd name) ,(is first)) ,(is second))))))
-													(!! iald h (mpbid (La1i (ax_mp (ax_mp tru ble_andNone) blp_bothC)) (Lsyl (blz_showsBranch ,@bare-sets ,z ,V ,V ,V ,z ,V) (iand (Lsyl (!! blp_shownAt h1) ,(snd first))
+													(!! iald h (mpbid (La1i (ax_mp (ax_mp tru ble_andNone) blp_bothC)) (Lsyl (blz_showsBranch ,V ,V ,V ,V ,z ,V ,V ,V ,z ,V) (iand (Lsyl (!! blp_shownAt h1) ,(snd first))
 														(iand (Lsyl blp_showsArm (Lsyl (!! blp_shownAt h1) ,(snd second))) (Lsyl (blz_isBranch ,V ,V ,V) (iand ,name ,(branch-is put))))))))))))))))))))))))))
 
 		# --All bodies: a member of the relation is fine if what it needs is

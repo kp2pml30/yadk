@@ -1,0 +1,32 @@
+import "made.mm0";
+import "meant.mm0";
+import "terms.mm0";
+--| The items of rank 0 that the rows of rank 1 push: where the names and the numbers have the values that the item has, it is the instruction with them
+theorem blq_itemConst (Kw A Nw Vw M N K: class) (hM: $ xSet M $) (hN: $ xSet N $) (hK: $ xSet K $):
+  $ ((blt_isName M /\ natv M = A) /\ ((sx_isNat N /\ natv N = Nw) /\ ((sx_isNat K /\ natv K = Vw) /\ blt_isWidth Nw))) ->
+    blt_let Kw (blt_put blc_op_const Nw A mz mz mz Vw) M (sx_bConst N K) Nw $;
+theorem blq_itemAddr (Kw A B M K: class) (hM: $ xSet M $) (hK: $ xSet K $):
+  $ ((blt_isName M /\ natv M = A) /\ (sx_isNat K /\ natv K = B)) -> blt_let Kw (blt_put blc_op_addr mz A B mz mz mz) M (sx_bAddr K) mz $;
+theorem blq_itemZext (Kw A B M Y N: class) (hM: $ xSet M $) (hY: $ xSet Y $) (hN: $ xSet N $):
+  $ ((blt_isName M /\ natv M = A) /\ ((blt_isName Y /\ natv Y = B) /\ (sx_isNat N /\ natv N = u40))) ->
+    blt_let Kw (blt_put blc_op_zext u40 A B mz mz mz) M (sx_bZext N Y) u40 $;
+theorem blq_itemShl (Kw A B Vw M Y N K: class) (hM: $ xSet M $) (hY: $ xSet Y $) (hN: $ xSet N $) (hK: $ xSet K $):
+  $ ((blt_isName M /\ natv M = A) /\ ((blt_isName Y /\ natv Y = B) /\ ((sx_isNat N /\ natv N = u40) /\ ((sx_isNat K /\ natv K = Vw) /\ pr B u40 e. Kw)))) ->
+    blt_let Kw (blt_put blc_op_shl u40 A B mz mz Vw) M (sx_bShl N K Y) u40 $;
+theorem blq_itemWord (Kw A B M Y: class) (hM: $ xSet M $) (hY: $ xSet Y $):
+  $ ((blt_isName M /\ natv M = A) /\ (blt_isName Y /\ natv Y = B)) -> blt_let Kw (blt_put blc_op_to_word mz A B mz mz mz) M (sx_bWord Y) u40 $;
+theorem blq_itemCode (Kw A B M Y S: class) (hM: $ xSet M $) (hY: $ xSet Y $) (hS: $ xSet S $):
+  $ ((blt_isName M /\ natv M = A) /\ ((blt_isName Y /\ natv Y = B) /\ sx_isList sxt_BTy S)) ->
+    blt_let Kw (blt_put blt_opCode mz A B mz mz mz) M (sx_bCode S Y) mz $;
+theorem blq_itemLoad (Kw A B Nw M Y N: class) (hM: $ xSet M $) (hY: $ xSet Y $) (hN: $ xSet N $):
+  $ ((blt_isName M /\ natv M = A) /\ ((blt_isName Y /\ natv Y = B) /\ ((sx_isNat N /\ natv N = Nw) /\ blt_isSize Nw))) ->
+    blt_let Kw (blt_put blc_op_load Nw A B mz mz mz) M (sx_bLoad Y N) (pMul u8 Nw) $;
+theorem blq_itemAdd (Kw A B Cw M Y X N: class) (hM: $ xSet M $) (hY: $ xSet Y $) (hX: $ xSet X $) (hN: $ xSet N $):
+  $ ((blt_isName M /\ natv M = A) /\ ((blt_isName Y /\ natv Y = B) /\ ((blt_isName X /\ natv X = Cw) /\ ((sx_isNat N /\ natv N = u40) /\ pr B u40 e. Kw)))) ->
+    blt_let Kw (blt_put blc_op_add u40 A B Cw mz mz) M (sx_bAdd N Y X) u40 $;
+theorem blq_itemSub (Kw A B Cw M Y X N: class) (hM: $ xSet M $) (hY: $ xSet Y $) (hX: $ xSet X $) (hN: $ xSet N $):
+  $ ((blt_isName M /\ natv M = A) /\ ((blt_isName Y /\ natv Y = B) /\ ((blt_isName X /\ natv X = Cw) /\ ((sx_isNat N /\ natv N = u40) /\ pr B u40 e. Kw)))) ->
+    blt_let Kw (blt_put blc_op_sub u40 A B Cw mz mz) M (sx_bSub N Y X) u40 $;
+theorem blq_itemStore (B Cw Nw Y X N: class) (hY: $ xSet Y $) (hX: $ xSet X $) (hN: $ xSet N $):
+  $ ((blt_isName Y /\ natv Y = B) /\ ((blt_isName X /\ natv X = Cw) /\ ((sx_isNat N /\ natv N = Nw) /\ blt_isSize Nw))) ->
+    blt_do (blt_put blc_op_store Nw mz B Cw mz mz) (sx_bStore Y N X) $;

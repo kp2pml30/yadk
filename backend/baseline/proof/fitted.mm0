@@ -1,0 +1,17 @@
+import "sized.mm0";
+import "pairs.mm0";
+import "quiets.mm0";
+import "numbering.mm0";
+import "tidy.mm0";
+--| Each pair of rank 1 keeps the names `H` fitting
+theorem blr_objectPairsFit (Bs C H I K J: class) (hC: $ xSet C $) (hH: $ xSet H $) (hI: $ xSet I $) (hK: $ xSet K $) (hJ: $ xSet J $):
+  $ pr (pr H I) (pr K J) e. blr_objectPairs Bs /\ blr_fitting C H -> blr_fitting C K $;
+--| `En` of a program of rank 2, whose books are `E`: a block of rank 0 starts with the names in front of it, one of the text with what the program says of it
+def blp_enAt (E I Y: class) (.h .f .e .x .b .n .w: set): wff = $ E. h E. f E. e E. x E. b (I = pr h (blt_with f e x) /\
+  ((blt_starts f b /\ Y = h) \/ (blz_starts f b /\ (blp_tidy x /\ E. n E. w (blp_entry E b n w /\ Y = yb_set (blr_args e x h) blr_lispKey (pr n w)))))) $;
+def blp_en (E: class) (.j .w: set): class = $ relationClass j w (blp_enAt E j w) $;
+theorem blp_enFits (E C H G K: class) (hC: $ xSet C $) (hH: $ xSet H $) (hG: $ xSet G $) (hK: $ xSet K $):
+  $ pr (pr H G) K e. blp_en E /\ blr_fitting C H -> blr_fitting C K $;
+theorem blp_enThrough (E C: class) (hC: $ xSet C $): $ T. -> blr_fitsThrough C (blp_en E) $;
+--| Right behind another item no body starts in a program of rank 2: so whatever fits is known there, in any memory
+theorem blp_loneSized (Ev Sz A N K E G O W: class): $ T. -> blr_lone Sz Ev (blp_lo A N K E G O W) $;

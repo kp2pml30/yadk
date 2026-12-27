@@ -1,0 +1,5 @@
+import "listsets.mm0";
+import "halves.mm0";
+--| The words of `op-new` for either of its blocks are a set for any set of words
+theorem blp_prefixSet (V: class) (x: set): $ xSet (blr_prefix x V) $;
+theorem blp_suffixSet (V: class) (x: set): $ pNat V -> xSet (blr_suffix x V) $;

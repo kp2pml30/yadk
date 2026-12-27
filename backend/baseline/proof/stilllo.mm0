@@ -1,0 +1,4 @@
+import "loopshapes.mm0";
+import "stepouts.mm0";
+--| For `Lo` of rank 2 any item of rank 0 that starts no block is done when it is at work: the state stays, but for the names of rank 2, that may be given up
+theorem blp_loLows (A N K E G O W: class): $ blr_lowsGo (blp_lo A N K E G O W) $;

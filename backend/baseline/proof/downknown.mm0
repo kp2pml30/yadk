@@ -1,0 +1,16 @@
+import "ranks.mm0";
+import "downops.mm0";
+import "../../../bootstrap/sx-compiler/decode/nat/lsum.mm0";
+--| What the lowering of objects knows of a name, `K`, where the typing has the kind `P` with `W` for it: an `any`, the number `W`, or nothing
+def blq_knownAt (K P W: class) (.c: set): wff =
+  $ P = u1 /\ K = sx_kAny \/ (E. c (P = u2 /\ ((sx_isNat c /\ natv c = W) /\ K = sx_kNum c)) \/ P = mz /\ K = sx_kOther) $;
+--| So it is with all names of the program that the typing has in `V`, by the list `E` of the lowering
+def blq_told (E V: class) (.y .t .x: set): wff = $ sx_isList sxt_OBind E /\ A. y A. t A. x
+  ((sx_isNat y /\ blz_isName (natv y)) -> pr (natv y) (pr t x) e. V -> blq_knownAt (ol_known y E) t x) $;
+--| The rows, which have `Y`, know of these names all that the typing does
+def blq_knows (V Y: class) (.y .z: set): wff = $ A. y A. z (blz_isName y /\ pr y z e. V -> pr y z e. Y) $;
+--| The names of rank 2 that `S` has are those of `Y`, whatever is known of the others
+def blq_sees (S Y: class) (.z: set): wff = $ A. z (pr blr_lispKey z e. S -> pr blr_lispKey z e. Y) $;
+--| In front of an op of a body of a program with `N` blocks: the typing has the widths `D` and the kinds `V` of the names, and what the layout has for them, the widths `K`,
+--| what the rows know, `Y`, and the list `E` of the lowering, agrees with it. Of the names of rank 2 it is what `S` has
+def blq_ready (N S D V K Y E: class): wff = $ (blq_keeps D K /\ blq_knows V Y) /\ (blq_told E V /\ ((pNat N /\ pr blc_names N e. Y) /\ blq_sees S Y)) $;

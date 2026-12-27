@@ -1,0 +1,25 @@
+# The books have 1 entry for a block, so what it says is all that they say of the block
+(define-library (backend baseline proof onlyhere)
+	(import (owl toplevel)
+		(core file)
+		(only (frontend sx text terms) open)
+		(backend object proof tac)
+		(only (backend baseline proof made) on from)
+		(prefix (only (backend baseline proof cutprogram) F) backend/baseline/proof/cutprogram:)
+		(prefix (only (backend baseline proof numbering) F) backend/baseline/proof/numbering:)
+		(prefix (only (backend baseline proof ranks) F) backend/baseline/proof/ranks:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/onlyhere"))
+		(import-unit F backend/baseline/proof/cutprogram:F)
+		(import-unit F backend/baseline/proof/numbering:F)
+		(import-unit F backend/baseline/proof/ranks:F)
+		(define V 'xSetS)
+		(theorem F blp_entryOut ((E B N X class) (bound s set)) "blp_entry E B N X -> E. s pr B (pr s (pr N X)) e. E" 'Lid)
+		(theorem F blp_entrySame ((E B N X class) (s t x set) (hB "xSet B") (hN "xSet N") (hX "xSet X"))
+			#"(blr_single E /\ pr B (pr s (pr N X)) e. E) /\ pr B (pr t x) e. E -> x = pr N X"
+			(snd `(xInjD ,V ,V ,V (xSetP hN hX) (Lsyl (blr_singleThen hB (xSetP ,V ,V) (xSetP ,V (xSetP hN hX))) (iand ,(on 'anl 'anl) (iand anr ,(on 'anl 'anr)))))))
+		(theorem F pub blp_entryOnly ((E K B N X class) (hB "xSet B") (hN "xSet N") (hX "xSet X")) #"blp_entries E K /\ blp_entry E B N X -> blp_onlyAt E B (pr N X)"
+			(named `(iand (Lsyl (!! blp_entryOut s) anr) ,(open '(Lsyl (!! blp_entryOut u) anr) (list '(u)
+				`(!! iald s1 (!! iald x1 (exp (Lsyl (blp_entrySame hB hN hX) (iand (iand ,(from 2 'anl 'anl) ,(on 'anl 'anr)) anr))))))))))
+	))

@@ -1,0 +1,33 @@
+import "recountlo.mm0";
+import "behinds.mm0";
+--| Each turn of `row-fill`, `row-load-names`, `row-outwards` and `row-put-words` pushes what `Lo` of rank 2 lets through where it has the item, and so does the end
+theorem blp_fillTurn (A V K Es G Q W Un Kn Wv Dv Vv X Is: class)
+  (hUn: $ xSet Un $) (hKn: $ xSet Kn $) (hWv: $ xSet Wv $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hX: $ xSet X $) (hIs: $ xSet Is $):
+  $ T. -> blr_recounts (blp_lo A V K Es G Q W) Un (pr (blt_with (blt_put blc_op_fill mz mz mz mz Dv Vv) (ms Kn) X) Is)
+      (pr (blt_with (blt_put blc_any_const u40 Dv mz mz mz Vv) mz mz) (pr (blt_with (blt_put blc_op_set mz mz u1 Dv (pAdd (Tb1 u1) Wv) mz) mz mz)
+      (pr (blt_with (blt_put blc_op_fill mz mz mz mz Dv (pAdd u1 Vv)) Kn (blt_later X)) Is))) $;
+theorem blp_fillDone (A V K Es G Q W Un Dv Vv X Is: class) (hUn: $ xSet Un $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hX: $ xSet X $) (hIs: $ xSet Is $):
+  $ T. -> blr_recounts (blp_lo A V K Es G Q W) Un (pr (blt_with (blt_put blc_op_fill mz mz mz mz Dv Vv) mz X) Is) Is $;
+theorem blp_loadTurn (A V K Es G Q W Un Kn Dv Vv X Is: class)
+  (hUn: $ xSet Un $) (hKn: $ xSet Kn $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hX: $ xSet X $) (hIs: $ xSet Is $):
+  $ T. -> blr_recounts (blp_lo A V K Es G Q W) Un (pr (blt_with (blt_put blc_op_load_names mz mz mz mz Dv Vv) (ms Kn) X) Is)
+      (pr (blt_with (blt_put blc_any_const u40 Dv mz mz mz Vv) mz mz) (pr (blt_with (blt_put blc_op_get mz (pAdd (Tb1 u1) Vv) u1 Dv mz mz) mz mz)
+      (pr (blt_with (blt_put blc_op_load_names mz mz mz mz Dv (pAdd u1 Vv)) Kn (blt_later X)) Is))) $;
+theorem blp_loadDone (A V K Es G Q W Un Dv Vv X Is: class) (hUn: $ xSet Un $) (hDv: $ xSet Dv $) (hVv: $ xSet Vv $) (hX: $ xSet X $) (hIs: $ xSet Is $):
+  $ T. -> blr_recounts (blp_lo A V K Es G Q W) Un (pr (blt_with (blt_put blc_op_load_names mz mz mz mz Dv Vv) mz X) Is) Is $;
+theorem blp_outTurn (A V K Es G Q W Un Kn Zv Ov Cv Xv X Is: class)
+  (hUn: $ xSet Un $) (hKn: $ xSet Kn $) (hZv: $ xSet Zv $) (hOv: $ xSet Ov $) (hCv: $ xSet Cv $) (hXv: $ xSet Xv $) (hX: $ xSet X $) (hIs: $ xSet Is $):
+  $ T. -> blr_recounts (blp_lo A V K Es G Q W) Un (pr (blt_with (blt_put blc_op_outwards mz Zv Ov Cv Xv mz) (ms Kn) X) Is)
+      (pr (blt_with (blt_put blc_any_const u40 Xv mz mz mz mz) mz mz) (pr (blt_with (blt_put blc_op_get mz Zv Ov Xv mz mz) mz mz)
+      (pr (blt_with (blt_put blc_op_outwards mz Zv Zv Cv Xv mz) Kn (blt_later X)) Is))) $;
+theorem blp_outDone (A V K Es G Q W Un Zv Ov Cv Xv X Is: class)
+  (hUn: $ xSet Un $) (hZv: $ xSet Zv $) (hOv: $ xSet Ov $) (hCv: $ xSet Cv $) (hXv: $ xSet Xv $) (hX: $ xSet X $) (hIs: $ xSet Is $):
+  $ T. -> blr_recounts (blp_lo A V K Es G Q W) Un (pr (blt_with (blt_put blc_op_outwards mz Zv Ov Cv Xv mz) mz X) Is)
+      (pr (blt_with (blt_put blc_any_const u40 Xv mz mz mz (pAdd u1 Cv)) mz mz) (pr (blt_with (blt_put blc_op_get mz Zv Ov Xv mz mz) mz mz) Is)) $;
+theorem blp_storeTurn (A V K Es G Q W Un Kn Wv Vv X Is: class)
+  (hUn: $ xSet Un $) (hKn: $ xSet Kn $) (hWv: $ xSet Wv $) (hVv: $ xSet Vv $) (hX: $ xSet X $) (hIs: $ xSet Is $):
+  $ T. -> blr_recounts (blp_lo A V K Es G Q W) Un (pr (blt_with (blt_put blc_op_put_words mz mz mz mz mz Vv) (ms Kn) X) Is)
+      (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz Vv) mz mz) (pr (blt_with (blt_put blc_any_const u40 u4 mz mz mz Wv) mz mz)
+      (pr (blt_with (blt_put blc_op_put_octets u8 mz u1 (Tb1 u1) u4 mz) mz mz) (pr (blt_with (blt_put blc_op_put_words mz mz mz mz mz (pAdd u8 Vv)) Kn (blt_later X)) Is)))) $;
+theorem blp_storeDone (A V K Es G Q W Un Vv X Is: class) (hUn: $ xSet Un $) (hVv: $ xSet Vv $) (hX: $ xSet X $) (hIs: $ xSet Is $):
+  $ T. -> blr_recounts (blp_lo A V K Es G Q W) Un (pr (blt_with (blt_put blc_op_put_words mz mz mz mz mz Vv) mz X) Is) Is $;

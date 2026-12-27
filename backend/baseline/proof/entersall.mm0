@@ -1,0 +1,6 @@
+import "entering.mm0";
+import "upblocks.mm0";
+--| Each block of `P` has its entry in the books `E`
+def blp_hasEntries (E P: class) (.o .n .w: set): wff = $ A. o (bly_has P o -> E. n E. w blp_entry E o n w) $;
+--| Then `En` has a pair for each item that starts one
+theorem blp_enEnters (E P: class): $ blp_hasEntries E P -> blp_enters (blp_en E) P $;

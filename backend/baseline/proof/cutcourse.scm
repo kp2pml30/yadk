@@ -25,7 +25,7 @@
 		(only (backend baseline proof binds) bind-items)
 		(prefix (only (backend baseline proof pushcourse) F) backend/baseline/proof/pushcourse:)
 		(prefix (only (backend baseline proof stepouts) F) backend/baseline/proof/stepouts:))
-	(export F)
+	(export F with-lists index-of says no plain op-is is-lisp not-lisp-case slot-ops)
 	(begin
 		(define F (unit "backend/baseline/proof/cutcourse"))
 		(import-unit F backend/baseline/proof/pushcourse:F)
@@ -46,10 +46,13 @@
 		(theorem F blp_callsLess ((I B C D L Y class) (hY "xSet Y")) #"blp_callsBelow I B C D L /\ blp_callsOn I B C D Y -> paLT Y L"
 			(named `(!! opsUse y (La1i hY) (mpbid (Lsyl blp_isBelow anr) (Lmpd (mpbird (Lsyl blp_callsYC anr) ,(on 'anl 'anr)) (Lsyl (!! eal y) ,(on 'anl 'anl)))))))
 		(theorem F blp_upLia ((C class)) "pNat C -> paLT C (pAdd u1 C)" (proof (by lia)))
-		(theorem F blp_ownLia ((B C class)) #"(pNat C /\ pNat B) /\ paLT (pAdd u1 B) C -> paLT (pAdd u1 B) (pAdd u1 C)" (proof (by lia :cert ((0 1)))))
+		(theorem F blp_ownLia ((B C class)) #"(pNat C /\ paLT (pAdd u1 B) C) /\ pNat B -> paLT (pAdd u1 B) (pAdd u1 C)" (proof (by lia :cert ((0 1)))))
+		(theorem F blp_someNext ((C class)) "pNat C -> paLT mz (pAdd u1 C)" (proof (by lia)))
+		(theorem F blp_ownLess ((B C class)) #"pNat C /\ paLT (pAdd u1 B) C -> paLT (pAdd u1 B) (pAdd u1 C)"
+			`(Lmpd (La1i em) (eord (exp (mpbird (Lsyl blp_isBelow anr) (Lsyl blp_someNext ,(on 'anl 'anl)))) (exp (Lsyl blp_ownLia (iand anl (Lsyl pAddNatR anr)))))))
 		(theorem F blp_lowOne ((C class)) #"pNat C /\ paLT (Tb1 (Tb1 (Tb0 (Tb1 u1)))) C -> paLT (pAdd u1 u1) (pAdd u1 C)" (proof (by lia :cert ((0 1)))))
 		(theorem F blp_lowSix ((C class)) #"pNat C /\ paLT (Tb1 (Tb1 (Tb0 (Tb1 u1)))) C -> paLT (pAdd u1 (Tb0 (Tb1 u1))) (pAdd u1 C)" (proof (by lia :cert ((0 1)))))
-		(theorem F blp_partC ((H G J W Z Q K T class)) #"(Q = G /\ K = J) /\ T = W -> blp_state H Q K T Z = blp_state H G J W Z" (proof (by congr)))
+		(theorem F blp_sideC ((H G J W Z Q K T class)) #"(Q = G /\ K = J) /\ T = W -> blp_state H Q K T Z = blp_state H G J W Z" (proof (by congr)))
 
 		# --What an op does to the stage, the lambdas and the names
 		(define first (op "op-program"))
@@ -65,8 +68,8 @@
 		# J1 and J2 are the lambdas in front of and behind the op NAME, and LAMBDAS proves it from `pr S T` as the cases of `blp_lambdas`
 		(define (says F name d-name j1 j2 j-hyps lambdas)
 			(let ((k (op name)) (id (str "blc_" (mm0-name name))))
-				(add-theorem F (string->symbol (str "blp_does_" (number->string k))) `((E B C ,d-name V G Q ,(if (null? j-hyps) 'Jv 'Le) K H W T class) ,@j-hyps)
-					(str "(blp_stages " id #" B C V G Q /\ blp_lambdas " id " " (symbol->string d-name) " V " j1 #" K) /\ blp_books E " id #" B H W T -> (Q = G /\ K = " j2 #") /\ T = mz")
+				(add-theorem F (string->symbol (str "blp_does_" (number->string k))) `((E B C ,d-name Vv G Q ,(if (null? j-hyps) 'Jv 'Le) K H W T class) ,@j-hyps)
+					(str "(blp_stages " id #" B C Vv G Q /\ blp_lambdas " id " " (symbol->string d-name) " Vv " j1 #" K) /\ blp_books E " id #" B H W T -> (Q = G /\ K = " j2 #") /\ T = mz")
 					(named `(iand (iand
 						,(open (on 'anl 'anl) (list '(a z) (cases 'anr (list (no k '("op-program") op-is) (cases 'anr (list (no k slot-ops op-is) (cases 'anr (list (no k '("op-enter") op-is)
 							(cases 'anr (list '(Lsyl anr (Lsyl anl (Lsyl anr (Lsyl anr anr)))) '(Lsyl anr anr)))))))))))
@@ -75,10 +78,21 @@
 		(define not-lisp-case (λ (k) `(sylc absurd ,op-is ,(is-lisp k))))
 		(define (plain k)
 			(cases 'anr (list (no k '("op-lambda") op-is) (cases 'anr (list (no k '("op-group") op-is) (cases 'anr (list '(Lsyl anr (Lsyl anr anr)) '(Lsyl anr anr))))))))
+		(define (lambda-cases k p)
+			(cases 'anr (list p (cases 'anr (list (no k '("op-group") op-is) (cases 'anr (list `(sylc absurd (Lsyl anr ,op-is) (orld ,same)) (not-lisp-case k))))))))
 		(define (of-lambda k)
-			(cases 'anr (list
-				(let ((was `(xInjD hDn hLe hDn ,V (Lsyl anl (Lsyl anl (Lsyl anr anr)))))) `(mEqTrd (Lsyl anr (Lsyl anr anr)) (sylc xPairEq ,same (opsSym ,(snd was)))))
-				(cases 'anr (list (no k '("op-group") op-is) (cases 'anr (list `(sylc absurd (Lsyl anr ,op-is) (orld ,same)) (not-lisp-case k))))))))
+			(lambda-cases k (let ((was `(xInjD hDn hLe hDn ,V (Lsyl anl (Lsyl anl (Lsyl anr anr)))))) `(mEqTrd (Lsyl anr (Lsyl anr anr)) (sylc xPairEq ,same (opsSym ,(snd was)))))))
+		# the lambda at work is the first of those that are still to come
+		(define F
+			(let* ((k (op "op-lambda")) (parts '(Fn An Bv Cv Dn Vv)) (counts '(Cn Pn Ln)) (others '(Gx Iv Jv Wb Mx)) (put-sets (append (list (num k)) (append (sets-of parts) '(hEc hXw))))
+					(item-set (pS (apply pS (cons (num k) (sets-of parts))) 'hEc 'hXw)) (state-set '(xSetP (xSetP (xSetP hCn (xSetP hPn hLn)) hGx) (xSetP (xSetP hIv hJv) (xSetP hWb hMx))))
+					(vars (append parts (append '(Ec Xw) (append counts others)))))
+				(add-theorem F 'blp_lambdaFirst `((E K Is ,@vars class) (hIs "xSet Is") ,@(map is-set vars))
+					"blp_course E K (pr (blt_with (blt_put blc_op_lambda Fn An Bv Cv Dn Vv) Ec Xw) Is) (blp_state (pr Cn (pr Pn Ln)) Gx (pr Iv Jv) Wb Mx) -> Iv = Dn"
+					(named (open `(Lsyl (!! blp_courseOut t ,item-set hIs ,state-set) Lid) (list '(t)
+						(open `(Lsyl anr (Lsyl (!! blp_splitSays q k w hCn hPn hLn hGx (xSetP hIv hJv) hWb hMx) (iand ,(nest (index-of "op-lambda" split-ops) 9 same)
+								(Lsyl anl (Lsyl (blp_stepOut ,@put-sets) (iand (La1i ,(ne k (op "op-start"))) ,(on 'anr 'anr))))))) (list '(q k w)
+							(open (on 'anr 'anr 'anl 'anr) (list '(i j) (lambda-cases k `(Lsyl anl (xInjD hIv hJv hDn ,V (Lsyl anl (Lsyl anl (Lsyl anr anr))))))))))))))))
 		(define (of-group k)
 			(cases 'anr (list (no k '("op-lambda") op-is) (cases 'anr (list '(Lsyl anr (Lsyl anr anr)) (cases 'anr (list `(sylc absurd (Lsyl anr ,op-is) (orrd ,same)) (not-lisp-case k))))))))
 
@@ -88,9 +102,8 @@
 		(define (cut-course F name op-name d-name items vars j1 j2 j-hyps j-set lambdas)
 			(define k (op op-name))
 			(define id (str "blc_" (mm0-name op-name)))
-			(define F (says F op-name d-name j1 j2 j-hyps lambdas))
 			(define pushed (string->symbol (str "blp_" name "Pushed")))
-			(define F (pushes F pushed items vars))
+			(define with-both (pushes (says F op-name d-name j1 j2 j-hyps lambdas) pushed items vars))
 			(define fields `(Fn An Bv Cv ,d-name Vv))
 			(define others (filter (λ (v) (not (memq v (append fields '(Lv Le))))) vars))
 			(define j-vars (if (null? j-hyps) '(Jv) '(Le)))
@@ -114,20 +127,20 @@
 					((equal? b "Lv") `(Lsyl blp_upLia ,count-nat))
 					((equal? b "u1") `(Lsyl blp_lowOne (iand ,count-nat ,low)))
 					((equal? b (number-text 6)) `(Lsyl blp_lowSix (iand ,count-nat ,low)))
-					((equal? b "Bv") `(Lsyl blp_ownLia (iand (iand ,count-nat ,(given 'anl 'anr)) (Lsyl (blp_callsLess blm_addSet) (iand ,(known 'anr 'anr 'anr)
+					((equal? b "Bv") `(Lsyl blp_ownLess (iand ,count-nat (Lsyl (blp_callsLess blm_addSet) (iand ,(known 'anr 'anr 'anr)
 						,(nest 1 4 `(iand ,(nest (index-of op-name '("any-block" "any-addr" "any-jump" "op-program" "op-body" "op-rest" "op-enter" "op-closure" "op-lambda" "op-frame")) 10 same) ,same)))))))
 					(else (error "cutcourse: a call of" b))))
 			(define does `(Lsyl (,(string->symbol (str "blp_does_" (number->string k))) ,@(if (null? j-hyps) '() (sets-of (list d-name 'Le)))) ,(on 'anr 'anr)))
-			(define behind `(mpbid (Lsyl blp_courseC (iand ,same ,(tr (on 'anr 'anl) `(Lsyl blp_partC ,does)))) ,(from 1 'anr 'anl)))
+			(define behind `(mpbid (Lsyl blp_courseC (iand ,same ,(tr (on 'anr 'anl) `(Lsyl blp_sideC ,does)))) ,(from 1 'anr 'anl)))
 			(define facts
 				(append (list behind `(Lsyl ,(snd out) anl) 'blm_natNext (known 'anl 'anr 'anl) (known 'anl 'anr 'anr)
 						(known 'anr 'anl) (below "Lv") (given 'anr 'anl) (given 'anr 'anr) `(orrd ,same))
 					(map below (push-calls items))))
 			(define counted-facts (map (λ (p) (if (eq? p 'blm_natNext) `(sylc pAddNat (La1i ,(bkM-nat 1)) ,count-nat) p)) facts))
-			(add-theorem F (string->symbol (str "blp_" name "Course")) `((E K Is ,@own-vars class) (hIs "xSet Is") ,@(map is-set own-vars))
-				(str "(blp_course E K (pr " item " Is) " (state-of count j1 "Wb" "Mx") #" /\ pNat Bv) /\ (pr Lv (pr Sy Xs) e. E /\ blp_takes " count " Zx Mx) ->
+			(add-theorem with-both (string->symbol (str "blp_" name "Course")) `((E K Is ,@own-vars class) (hIs "xSet Is") ,@(map is-set own-vars))
+				(str "blp_course E K (pr " item " Is) " (state-of count j1 "Wb" "Mx") #" /\ (pr Lv (pr Sy Xs) e. E /\ blp_takes " count " Zx Mx) ->
 					blp_course E K " (made-text items) " " (state-of (str "(pAdd u1 " count ")") j2 "(pr u1 Xs)" "Zx"))
-				(named (open `(Lsyl (!! blp_courseOut t ,item-set hIs ,state-set) ,(on 'anl 'anl)) (list '(t)
+				(named (open `(Lsyl (!! blp_courseOut t ,item-set hIs ,state-set) anl) (list '(t)
 					(open (snd split) (list '(q k w)
 						`(Lsyl (,pushed hIs blm_addSet hPn hLn hGx ,(cadr j-set) ,(num 0) hZx hMx hXs hSy ,@(sets-of vars)) ,(foldr (λ (p r) (if r `(iand ,p ,r) p)) #false counted-facts)))))))))
 		# ITEMS with the names LISTS of their words

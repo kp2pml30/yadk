@@ -1,0 +1,43 @@
+import "arming.mm0";
+import "loopshapes.mm0";
+import "recordshapes.mm0";
+import "opened.mm0";
+theorem blr_sizedOut (Ev A C M Y: class) (hM: $ xSet M $) (hY: $ xSet Y $): $ pr M Y e. blr_sized Ev A C -> (pr M Y e. Ev /\ blr_dated M A) /\ pr blc_names C e. Y $;
+theorem blr_sizedIn (Ev A C M Y: class) (hM: $ xSet M $) (hY: $ xSet Y $): $ (pr M Y e. Ev /\ blr_dated M A) /\ pr blc_names C e. Y -> pr M Y e. blr_sized Ev A C $;
+theorem blr_fitsPut (C H X Z: class) (hC: $ xSet C $): $ ~ blc_names = X /\ blr_fitting C H -> blr_fitting C (yb_set H X Z) $;
+theorem blr_fitsArgs (C I X H: class) (hC: $ xSet C $): $ blr_fitting C H -> blr_fitting C (blr_args I X H) $;
+theorem blr_fitsKnows (Bs C H F X B K: class) (hC: $ xSet C $): $ blp_knows Bs H F X B K /\ blr_fitting C H -> blr_fitting C K $;
+--| They have room wherever others with the number are known
+theorem blr_fitsRoom (A C M Y H: class) (hC: $ xSet C $) (hM: $ xSet M $) (hY: $ xSet Y $):
+  $ pr M Y e. blr_ranked A /\ (pr blc_names C e. Y /\ blr_fitting C H) -> blr_room M A H $;
+--| What the rows and the loop ask of `Ev` holds for it with both too
+theorem blr_sizedAbove (Ev Sz A: class): $ blr_above Ev A -> blr_above (blr_sized Ev A Sz) A $;
+theorem blr_sizedDates (Ev Sz A: class): $ T. -> blr_dates A (blr_sized Ev A Sz) $;
+theorem blr_sizedQuiet (A B C O S Nb Ev Eh Lo Sz: class): $ bls_order A B C O S /\ blr_quiet A B C S Nb Ev Eh Lo -> blr_quiet A B C S Nb (blr_sized Ev A Sz) Eh Lo $;
+theorem blr_sizedLearns (A B C O S Nb Ev Eh Lo Sz: class) (hSz: $ xSet Sz $): $ bls_order A B C O S /\ blr_learns A B C S Nb Ev Eh Lo -> blr_learns A B C S Nb (blr_sized Ev A Sz) Eh Lo $;
+theorem blr_sizedRenews (A B C O S Nb Ev Eh Sz: class) (hSz: $ xSet Sz $): $ bls_order A B C O S /\ blr_renews A Nb Ev Eh -> blr_renews A Nb (blr_sized Ev A Sz) Eh $;
+theorem blr_sizedUndoes (A B C O S Nb Ev Eh Lo Cr Sz: class):
+  $ (bls_order A B C O S /\ blr_atLeast Eh A) /\ blr_undoes A B C S Nb Ev Eh Lo Cr -> blr_undoes A B C S Nb (blr_sized Ev A Sz) Eh Lo Cr $;
+theorem blr_sizedDraws (A B C O S Ev Eh Sz: class): $ bls_order A B C O S /\ blr_drawsQuiet A Ev Eh -> blr_drawsQuiet A (blr_sized Ev A Sz) Eh $;
+--| Into the next body: both are the number of its block, and `En` has to keep the count
+def blr_fitsThrough (Sz En: class) (.h .f .e .x .v: set): wff = $ A. h A. f A. e A. x A. v ((pr (pr h (blt_with f e x)) v e. En /\ blr_fitting Sz h) -> blr_fitting Sz v) $;
+theorem blr_sizedNames (A B C S Nb Ev Eh En Sz: class):
+  $ blr_fitsThrough Sz En /\ (blr_above Ev A /\ blr_namesGo A B C S Nb Ev Eh En) -> blr_namesGo A B C S Nb (blr_sized Ev A Sz) Eh En $;
+--| And so do the rows that keep the number
+theorem blr_sizedLift (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Rn Kt Kc Bl P L R N Sz: class) (b: set)
+  (hM: $ xSet M $) (hY: $ xSet Y $) (hYn: $ xSet Yn $):
+  $ ((pr blc_names Sz e. Y -> pr blc_names Sz e. Yn) /\ blr_atLeast Eh A) /\ blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn Rn Kt Kc Bl P L R N b ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp (blr_sized Ev A Sz) Eh Lo Fi E X Is Y Un Js Yn Rn Kt Kc Bl P L R N b $;
+--| `blr_knowsOn` with it: the names `h` of the items have the number too
+def blr_knowsSized (A Bs Ev Sz Lo: class) (.m .h .y .u .r .b .e .x .k: set): wff = $ A. m A. h A. y A. u A. r A. b A. e A. x A. k (
+  ((pr m (blr_args e x y) e. blr_sized Ev A Sz /\ blr_fitting Sz h) /\
+    (pr m (pr u (pr (blt_with (blt_put blc_op_block mz mz (pAdd u1 b) mz mz mz) (pAdd u2 e) (blr_listed u2 u40 u40 mz x mz)) r)) e. Lo /\ (pNat b /\ blp_knows Bs h e x b k))) ->
+  pr m k e. blr_sized Ev A Sz) $;
+theorem blr_sizedKnows (A Bs Ev Sz Lo: class) (hSz: $ xSet Sz $): $ blr_above Ev A /\ blr_knowsOn A Bs Ev Lo -> blr_knowsSized A Bs Ev Sz Lo $;
+theorem blr_openSized (J V Vf M A B C O S G I Q Sr D W Z F Rg Hw Ls Ad Nb Kb Zs Dp Ev Eh Lo Fi Un Rn Kt Kc Bl P L R N H Y Is Bx E X K Bs Hd Sz: class) (b: set)
+  (hM: $ xSet M $) (hH: $ xSet H $) (hY: $ xSet Y $) (hUn: $ xSet Un $) (hIs: $ xSet Is $) (hBx: $ xSet Bx $) (hE: $ xSet E $) (hX: $ xSet X $) (hK: $ xSet K $):
+  $ blr_lift J V Vf M A B C O S G I Q Hd Sr D W Z F Rg Hw Ls Ad Nb Kb Zs Dp (blr_sized Ev A Sz) Eh Lo Fi E X Is Y Un
+      (pr (blt_with (blt_put blc_op_block mz mz (pAdd u1 Bx) mz mz mz) (pAdd u2 E) (blr_listed u2 u40 u40 mz X mz)) Is) (blr_args E X Y) Rn Kt Kc Bl P L R N b /\
+    ((blr_knowsSized A Bs Ev Sz Lo /\ blr_fitting Sz H) /\ (pNat Bx /\ blp_knows Bs H E X Bx K)) ->
+    blr_lift J V Vf M A B C O S G I Q Hd Sr D W Z F Rg Hw Ls Ad Nb Kb Zs Dp (blr_sized Ev A Sz) Eh Lo Fi E X Is Y Un
+      (pr (blt_with (blt_put blc_op_block mz mz (pAdd u1 Bx) mz mz mz) (pAdd u2 E) (blr_listed u2 u40 u40 mz X mz)) Is) K Rn Kt Kc Bl P L R N b $;

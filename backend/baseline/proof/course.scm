@@ -26,8 +26,8 @@
 			(((mem_raw_loadRel M (pAdd A blf_stage) u8 g /\ (g = mz \/ (mem_raw_loadRel M (pAdd A blf_slot) u8 a /\ mem_raw_loadRel M (pAdd A blf_slots) u8 z))) /\
 				(mem_raw_loadRel M (pAdd A blf_lambda) u8 i /\ mem_raw_loadRel M (pAdd A blf_lambda_end) u8 j)) /\
 				blp_booked A M w))"))
-		(def F pub blp_frame ((A N K M class) (dummy j set)) wff (str #"(mem_raw_loadRel M (pAdd A blf_shift) u8 u1 /\ paLT K u10000000000) /\
-			E. j (blt_records N j /\ (mem_raw_loadRel M (pAdd A blf_blocks_end) u8 (pAdd j u2) /\ ~ paLT (pAdd j u2) K))"))
+		(def F pub blp_frame ((A N K M class) (dummy j t set)) wff (str #"(mem_raw_loadRel M (pAdd A blf_shift) u8 u1 /\ paLT K u10000000000) /\
+			(E. j (blt_records N j /\ (mem_raw_loadRel M (pAdd A blf_blocks_end) u8 (pAdd j u2) /\ ~ paLT (pAdd j u2) K)) /\ E. t (mem_raw_loadRel M (pAdd A blf_block_count) u8 t /\ paLT u1 t))"))
 		(define (block-word odd?) (str "E. e (mem_raw_loadRel M (pAdd (pAdd A blc_size_arena) (pMul u8 l)) u8 e /\\ " (if odd? "" "~ ") "blr_odd e)"))
 		(def F pub blp_known ((A K M U class) (dummy l e set)) wff (str #"A. l (bly_has U l -> (pNat l /\ paLT l K) /\ " (block-word #true) ")"))
 		(def F pub blp_below ((C D class) (dummy l set)) wff #"A. l (l e. D -> pNat l /\ paLT l C)")

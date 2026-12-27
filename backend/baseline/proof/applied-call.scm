@@ -35,14 +35,14 @@
 		(theorem F blz_lastIs () (str "T. -> " (number-text 3) " = ms u2") (proof (by lia)))
 		(theorem F blz_fourIs () (str "T. -> ms (ms (ms (ms mz))) = " (number-text 4)) (proof (by lia)))
 		(theorem F blz_fourNames ((X A B D E class) (hA "xSet A") (hB "xSet B") (hD "xSet D") (hE "xSet E"))
-			(str (name-row "mz" "A") #" /\ (" (name-row "u1" "B") #" /\ (" (name-row "u2" "D") #" /\ " (name-row (number-text 3) "E")
-				")) -> blz_names " (number-text 4) " X (sx_Cons A (sx_Cons B (sx_Cons D (sx_Cons E sx_Nil))))")
+			(str "(" (name-row "mz" "A") #" /\ (" (name-row "u1" "B") #" /\ (" (name-row "u2" "D") #" /\ " (name-row (number-text 3) "E")
+				#"))) /\ blz_areNames X -> blz_names " (number-text 4) " X (sx_Cons A (sx_Cons B (sx_Cons D (sx_Cons E sx_Nil))))")
 			(let* ((more (λ (rest set) `(ax_mp ,rest (ax_mp ,set sx_Cons_set)))) (set-1 (more 'sx_Nil_set 'hE)) (set-2 (more set-1 'hD)) (set-3 (more set-2 'hB))
 					(step (λ (k set rest-set good row) `(Lsyl (blz_nameStep ,(num k) ,set ,rest-set) (iand (iand ,good ,row) (La1i ,(bkM-nat k))))))
 					(from-k (λ (is p) `(mpbid (Lsyl blz_goodC (iand (La1i (ax_mp tru ,is)) ,same)) ,p))))
-				(named `(Lsyl blz_goodNames (mpbid (Lsyl blz_goodC (iand ,same (La1i (ax_mp tru blz_fourIs))))
+				(named `(Lsyl blz_goodNames (iand (mpbid (Lsyl blz_goodC (iand ,same (La1i (ax_mp tru blz_fourIs))))
 					,(step 0 'hA set-3 (from-k 'blz_oneIs (step 1 'hB set-2 (from-k 'blz_twoIs (step 2 'hD set-1 (from-k 'blz_lastIs
-						(step 3 'hE 'sx_Nil_set '(Lsyl ble_goodNone (La1i tru)) (on 'anr 'anr 'anr))) (on 'anr 'anr 'anl))) (on 'anr 'anl))) 'anl))))))
+						(step 3 'hE 'sx_Nil_set '(Lsyl ble_goodNone (La1i tru)) (on 'anl 'anr 'anr 'anr))) (on 'anl 'anr 'anr 'anl))) (on 'anl 'anr 'anl))) (on 'anl 'anl))) anr)))))
 
 		# --What is pushed, in GIVEN and then what is behind the row
 		(define call-given (given #"(sx_isNat Bn /\ (sx_isNat Cn /\ sx_isList sxt_Nat Ln))" (str #"(blz_isName (lz_free (natv Bn)) /\ (blz_isName (lz_free (natv Cn)) /\ " kept-text "))")))
@@ -68,7 +68,8 @@
 			(define at `(Lsyl blr_lispTypedIs (iand (La1i ,(num i)) (La1i sxd_natvSet))))
 			(fold (λ (p _) `(mpbird ,at (orld ,p))) `(mpbird ,at (orrd (iand ,same ,(at-value 5 x)))) (iota i 1 3)))
 		(define named-words (zip (λ (i x) `(iand (iand ,(at-value 4 x) (mpbird (Lsyl blz_nameC ,(at-value 5 x)) ,(at-value 6 x))) ,(said i x))) places four))
-		(define names-of `(Lsyl (blz_fourNames ,@(map set-of four)) ,(foldr (λ (p r) (if r `(iand ,p ,r) p)) #false named-words)))
+		(define words-are (fold (λ (p at) `(Lsyl blz_typedAre (iand ,p (iand (La1i ,(bkM-nat (car at))) ,(at-value 6 (cdr at)))))) '(Lsyl blz_noneAre (La1i tru)) (zip cons places four)))
+		(define names-of `(Lsyl (blz_fourNames ,@(map set-of four)) (iand ,(foldr (λ (p r) (if r `(iand ,p ,r) p)) #false named-words) ,words-are)))
 		(define jump-item (item-of "any-jump" nothing nothing to-block nothing nothing nothing))
 		(define count (cons (number-text 4) (num 4)))
 		(define rest-state (list #false #false "Is" 'hIs))

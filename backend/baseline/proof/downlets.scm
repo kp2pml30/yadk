@@ -1,0 +1,162 @@
+# The lets of rank 1 that become 1 item: the item in front of a body that shows its lowered term shows that of the let
+(define-library (backend baseline proof downlets)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (model amd64 mem sem) bkM-nat bkM-lt)
+		(only (bootstrap sx-compiler decode bridge) sxb-isnat)
+		(backend object proof tac)
+		(only (backend object proof eval) equation)
+		(only (backend baseline proof walk) add-theorem)
+		(only (backend baseline proof made) from same nest)
+		(only (backend baseline proof terms) str V)
+		(only (backend baseline proof downready) low word shows)
+		(prefix (only (backend baseline proof downimages) F) backend/baseline/proof/downimages:)
+		(prefix (only (backend baseline proof downready) F) backend/baseline/proof/downready:))
+	(export F z nat node x-set word-set types-set cons-text let-node let-binders let-text let-item let-parts finish push next-by result-is upx up-of named-row)
+	(begin
+		(define F (unit "backend/baseline/proof/downlets"))
+		(import-unit F backend/baseline/proof/downimages:F)
+		(import-unit F backend/baseline/proof/downready:F)
+		(define z (num 0))
+		(define nat 'sxd_natvSet)
+
+		# --What the lowering knows of the values that aren't of rank 0
+		(generate F (λ (env mutation) (map (λ (r) (equation env r))
+			'((blq_resultAddr (L) () (ol_result (sx_oAddr L))) (blq_resultToAny (Y) () (ol_result (sx_oToAny Y))) (blq_resultCast (S Y) () (ol_result (sx_oCast S Y)))
+				(blq_resultGet (Y I) () (ol_result (sx_oGet Y I))) (blq_resultLoad (N Y I) () (ol_result (sx_oLoad N Y I))) (blq_resultEmpty () () (ol_result (sx_oEmpty)))))))
+
+		# --Sets: that of a node of a term from those of its parts
+		(define (node thm . parts) (fold (λ (p s) `(ax_mp ,s ,p)) thm parts))
+		(define x-set (node 'ol_xSet V))
+		(define word-set `(ax_mp ,(sxb-isnat 64) sx_indSet))
+		(define words-set (node 'sx_bBv_set word-set))
+		(define types-set (node 'sx_Cons_set words-set (node 'sx_Cons_set words-set (node 'ol_typesSet V))))
+		(define cons-text (str "(sx_Cons (sx_bBv " word ") (sx_Cons (sx_bBv " word ") (ol_types s)))"))
+		(define (let-node x op rest) (node 'sx_bLet_set x op rest))
+
+		# --A let of `x` with the op OP of rank 1, whose item has the fields PUT, in front of the body `t`: its value has the width W, and P and U are known of it. MORE is what else holds
+		(define (let-binders sets) `((Bs Rr En N S D V class) (k u e r t g j x f h ,@sets set) (bound t1 z1 p1 v1 c1 set) (hN "xSet N")))
+		(define (item-of put) (str "(blt_with (blt_put " put ") f h)"))
+		(define (let-text op put w p v more)
+			(str #"(((blq_objects Bs Rr /\ blq_ready N S D V k u e) /\ blq_shown Rr En N S (yb_set D (pAdd u2 (natv x)) " w ") (yb_set V (natv x) (pr " p " " v #")) r t g j) /\ (sx_isOTerm (sx_oLet x " op
+				#" t) /\ " (low "x") #")) /\ (" more ") -> " (shows "(pr k u)" (str "(pr " (item-of put) " r)") (str "(pr (ol_term (sx_oLet x " op " t) e) g)") "j")))
+		# the parts of that at the depth D
+		(define (let-parts d)
+			(let ((g (λ steps (apply from (cons d (cons 'anl steps))))))
+				(list (g 'anl 'anl 'anl) (g 'anl 'anl 'anr) (g 'anl 'anr) (g 'anr 'anl) (g 'anr 'anr))))
+		(define (objects l) (list-ref l 0))
+		(define (ready l) (list-ref l 1))
+		(define (shown l) (list-ref l 2))
+		(define (is-term l) (list-ref l 3))
+		(define (low-x l) (list-ref l 4))
+		(define (told l) (pth (ready l) 'anr 'anl))
+		(define (upx p) `(Lsyl blq_upIs ,p))
+		(define (up-of l) (upx (low-x l)))
+		# ROW-IS by the lift, with its condition, from what the items that it pushes show; LET-EQ is the lowered let with the term of set TERM-SET
+		(define (lift-by name bounds fields own term-set)
+			`(!! ,name ,@bounds ,@fields ,V ,V ,V ,V ,V (xSetP ,term-set ,V) ,V ,@own))
+		(define (finish l let-eq lift condition pushed)
+			`(mpbird (Lsyl blq_termC (mEqTrd (sylc obq_termLet ,(is-term l) ,(fst (told l))) ,let-eq)) (Lsyl ,lift (iand (iand ,(objects l) ,condition) ,pushed))))
+		# the item with the fields FIELDS in front of R, as the let of NAME with OP of the width W, and with the widths K; Y is what the rows know from there on
+		(define (push fields k-set y-set r-set rest-set name-set op-set w-set rest item)
+			`(Lsyl (blu_showsLet ,y-set ,(apply pS fields) ,z ,z ,r-set ,rest-set ,V ,name-set ,op-set ,V ,k-set ,w-set) (iand ,rest ,item)))
+		(define (result-is eq at-kind) `(mpbird (Lsyl blq_knownC (iand ,eq (iand ,same ,same))) ,at-kind))
+		(define (next-by l ready k-set w-set p-set u-set known)
+			`(Lsyl (blq_next hN ,p-set ,u-set ,k-set ,V ,w-set) (iand (iand (iand ,ready ,(shown l)) ,(low-x l)) ,known)))
+		(define (rest-of op-set) (node 'ol_termSet V (node 'sx_Cons_set (node 'sx_kBind_set V (node 'ol_resultSet op-set)) V)))
+		(define (known-set p u) `(abp_setSet ,V (xSetP ,nat (xSetP ,p ,u))))
+
+		# with 1 item only: the fields that the row takes and those that it pushes; OP-SET is the set of the op of rank 1, and LOW-SET that of the lowered one
+		(define (let-item l lift bounds fields own condition pushed op-set low-set w-set p-set u-set let-eq known item)
+			(let ((rest (rest-of op-set)))
+				(finish l let-eq (lift-by lift bounds fields own (let-node x-set low-set rest)) condition
+					(push pushed V (known-set p-set u-set) V rest x-set low-set w-set (next-by l (ready l) V w-set p-set u-set known) item))))
+		(define (named-row d build) (named (build (let-parts d) (λ steps (apply from (cons d (cons 'anr steps)))))))
+		(define up 'blm_addSet)
+		(define one (num 1))
+		(define word-width (num 64))
+		(define bounds '(t1 z1 p1 v1))
+		(define word-is '(Lsyl blq_wordIs (La1i tru)))
+		(define any-known '(La1i blq_anyAt))
+		(define other-known '(La1i blq_otherAt))
+		(define (new l) `(Lsyl blq_isNew ,(snd (low-x l))))
+		(define (row-name p) `(Lsyl blq_isRow ,(snd p)))
+		# that the rows have what the typing has of a name, and that the lowering has it
+		(define (rows-know l a p-set mem) `(Lsyl (blq_knowsAt ,nat (xSetP ,p-set ,V)) (iand ,(pth (ready l) 'anl 'anr) (iand ,(snd a) ,mem))))
+		(define (told-of l a p-set mem) `(Lsyl (!! blq_toldAt t2 x2 ,p-set ,V) (iand (iand ,(told l) ,a) ,mem)))
+
+		(define F (add-theorem F 'blq_letObject (let-binders '(a s))
+			(let-text "(sx_oToAny a)" "blc_any_to_any mz (natv x) (natv a) mz mz mz" "u40" "u1" "mz" (str (low "a") #" /\ pr (natv a) (pr u1 s) e. V"))
+			(named-row 0 (λ (l side)
+				(let ((a (side 'anl)) (mem (side 'anr)))
+					(let-item l 'blq_liftAnyObject bounds `(,z ,nat ,nat ,z ,z ,z) '() `(iand ,(new l) (iand ,(row-name a) (Lsyl (!! iex s) ,(rows-know l a one mem))))
+						`(,(num 7) ,word-width ,up ,up ,z ,z ,z) (node 'sx_oToAny_set V) (node 'sx_bZext_set word-set x-set) word-width one z
+						`(Lsyl obq_letToAny (Lsyl (!! blq_isAny c1) ,(told-of l a one mem))) (result-is '(La1i blq_resultToAny) any-known)
+						`(Lsyl (blq_itemZext ,x-set ,x-set ,word-set) (iand ,(up-of l) (iand ,(upx a) ,word-is)))))))))
+		(define F (add-theorem F 'blq_letWord (let-binders '(a p s))
+			(let-text "(sx_oToAny a)" "blc_any_to_any mz (natv x) (natv a) mz mz mz" "u40" "u1" "mz" (str (low "a") #" /\ (pr (natv a) (pr p s) e. V /\ ~ p = u1)"))
+			(named-row 0 (λ (l side)
+				(let ((a (side 'anl)) (mem (side 'anr 'anl)) (other (side 'anr 'anr)))
+					(let-item l 'blq_liftAnyWord bounds `(,z ,nat ,nat ,z ,z ,z) '() `(iand ,(new l) (iand ,(row-name a) (Lsyl (!! iex p) (Lsyl (!! iex s) (iand ,(rows-know l a V mem) ,other)))))
+						`(,(num 11) ,z ,up ,up ,z ,z ,z) (node 'sx_oToAny_set V) (node 'sx_bWord_set x-set) word-width one z
+						`(Lsyl obq_letOfCode (Lsyl (!! blq_notAny c1) (iand ,(told-of l a V mem) ,other))) (result-is '(La1i blq_resultToAny) any-known)
+						`(Lsyl (blq_itemWord ,x-set ,x-set) (iand ,(up-of l) ,(upx a)))))))))
+
+		(theorem F blq_moreLia ((N class)) "pNat N -> ms N = pAdd u1 N" (proof (by lia)))
+		(theorem F blq_incIs ((X class)) #"sx_isNat X -> sx_isNat (nat_inc X) /\ natv (nat_inc X) = pAdd u1 (natv X)"
+			'(iand nat_incTy (mEqTrd sxa_incV (Lsyl blq_moreLia natvNat))))
+		(theorem F blq_belowLia ((B N class)) #"(pNat B /\ pNat N) /\ paLT (ms B) N -> paLT B N" (proof (by lia)))
+		(theorem F blq_blockC ((Y B N class) (t set)) #"t = N -> ((pr blc_names t e. Y /\ paLT B t) <-> (pr blc_names N e. Y /\ paLT B N))" (proof (by congr)))
+		(theorem F blq_blockIs ((Y A N class) (bound t set) (hN "xSet N"))
+			#"(pNat N /\ pr blc_names N e. Y) /\ (sx_isNat A /\ blq_block N A) -> pNat (natv A) /\ E. t (pr blc_names t e. Y /\ paLT (natv A) t)"
+			`(iand (Lsyl natvNat anrl) (!! xPut t hN (mpbird (Lsyl blq_blockC anr) (iand ,(from 1 'anl 'anr)
+				(Lsyl blq_belowLia (iand (iand (Lsyl natvNat ,(from 1 'anr 'anl)) ,(from 1 'anl 'anl)) ,(from 1 'anr 'anr))))))))
+		(define F (add-theorem F 'blq_letAddr (let-binders '(a))
+			(let-text "(sx_oAddr a)" "blc_any_addr mz (natv x) (natv a) mz mz mz" "mz" "mz" "mz" #"sx_isNat a /\ blq_block N a")
+			(named-row 0 (λ (l side)
+				(let-item l 'blq_liftAddr bounds `(,z ,nat ,nat ,z ,z ,z) '() `(iand ,(new l) (Lsyl (!! blq_blockIs t1 hN) (iand ,(pth (ready l) 'anr 'anr 'anl) ,(side))))
+					`(,(num 2) ,z ,up ,up ,z ,z ,z) (node 'sx_oAddr_set V) (node 'sx_bAddr_set (node 'nat_incSet V)) z z z
+					'(La1i obq_letAddr) (result-is '(La1i blq_resultAddr) other-known)
+					`(Lsyl (blq_itemAddr ,x-set ,(node 'nat_incSet V)) (iand ,(up-of l) (Lsyl blq_incIs ,(side 'anl)))))))))
+		(define F (add-theorem F 'blq_letEmpty (let-binders '())
+			(let-text "sx_oEmpty" "blc_op_empty mz (natv x) mz mz mz mz" "u40" "u1" "mz" "T.")
+			(named-row 0 (λ (l side)
+				(let-item l 'blq_liftEmpty bounds `(,z ,nat ,z ,z ,z ,z) '() (new l) `(,one ,word-width ,up ,z ,z ,z ,z) 'sx_oEmpty_set (node 'sx_bConst_set word-set 'sx_Z_set) word-width one z
+					'(La1i obq_letEmpty) (result-is '(La1i blq_resultEmpty) any-known)
+					`(Lsyl (blq_itemConst ,x-set ,word-set sx_Z_set) (iand ,(up-of l) (iand ,word-is (iand (iand (La1i sx_isNat_Z) (La1i natv_Z)) (La1i blq_wordWide))))))))))
+		(define list-is
+			(let ((cons-is (λ (p) `(sylc sx_isList_Cons (La1i (ax_mp (ax_mp ,(sxb-isnat 64) sx_isBTy_bBv) sx_isBTy_el)) ,p)))) (λ (p) (cons-is (cons-is `(Lsyl ol_typesTy ,p))))))
+		(define F (add-theorem F 'blq_letCast (let-binders '(a s))
+			(let-text "(sx_oCast s a)" "(pAdd blt_opCode blc_up) mz (natv x) (natv a) mz mz mz" "mz" "mz" "mz" (str (low "a") #" /\ sx_isList sxt_OTy s"))
+			(named-row 0 (λ (l side)
+				(let-item l 'blq_liftOne bounds `(,z ,nat ,nat ,z ,z ,z) (list (num 12))
+					`(iand ,(nest 4 9 same) (iand ,(new l) (iand ,(row-name (side 'anl)) (exp (sylc absurd (La1i ,(ne 12 13)) anr)))))
+					`(,(num 12) ,z ,up ,up ,z ,z ,z) (node 'sx_oCast_set V V) (node 'sx_bCode_set types-set x-set) z z z
+					'(La1i obq_letCast) (result-is '(La1i blq_resultCast) other-known)
+					`(Lsyl (blq_itemCode ,x-set ,x-set ,types-set) (iand ,(up-of l) (iand ,(upx (side 'anl)) ,(list-is (side 'anr))))))))))
+
+		# --The ops of rank 0, by the item with the names 2 higher that `blq_image` has
+		(define (image-item i n fields) (str "blt_let k (blt_put " i " " n " (pAdd u2 (natv x)) " fields ") (ol_x x) (ol_bottom a) w"))
+		(define op-set (node 'sx_oB_set V))
+		(define low-set (node 'ol_bottomSet V))
+		(define (rows-of xs) (foldr (λ (x r) (if r (str "(blz_isName " x #" /\ " r ")") (str "blz_isName " x))) #false xs))
+		(define F (add-theorem F 'blq_letConst (let-binders '(a n b c d v w m s))
+			(let-text "(sx_oB a)" "blc_any_const n (natv x) b c d v" "w" "u2" "v"
+				(str #"((a = sx_bConst m s /\ (sx_isNat s /\ natv s = v)) /\ yb_bits u40 v) /\ " (image-item "blc_op_const" "n" "mz mz mz v")))
+			(named-row 0 (λ (l side)
+				(let-item l 'blq_liftConst bounds `(,V ,nat ,V ,V ,V ,V) '() `(iand ,(new l) ,(side 'anl 'anr)) `(,one ,V ,up ,z ,z ,z ,V) op-set low-set V (num 2) V
+					'(La1i obq_letB) (result-is `(mEqTrd (Lsyl blq_resultC ,(side 'anl 'anl 'anl)) (La1i obq_resultConst)) `(Lsyl (!! blq_numAt c1 ,V) ,(side 'anl 'anl 'anr))) (side 'anr))))))
+		(define (add-lifted F name lift kind more xs fields given pushed)
+			(add-theorem F name (let-binders '(a i n b c d v w))
+				(let-text "(sx_oB a)" "(pAdd i blc_up) n (natv x) b c d v" "w" "mz" "mz"
+					(str "(" kind #" i /\ " more #") /\ ((" (rows-of xs) #" /\ blq_plain a) /\ " (image-item "i" (car fields) (cadr fields)) ")"))
+				(named-row 0 (λ (l side)
+					(let ((name-at (λ (i) (let ((n (length xs)) (p (side 'anr 'anl 'anl))) `(Lsyl blq_isRow ,(let loop ((i i) (n n) (p p)) (if (= n 1) p (if (= i 0) (fst p) (loop (- i 1) (- n 1) (snd p))))))))))
+						(let-item l lift bounds `(,V ,nat ,V ,V ,V ,V) (list V) `(iand ,(side 'anl 'anl) (iand ,(new l) ,(given name-at (side 'anl 'anr))))
+							pushed op-set low-set V z z '(La1i obq_letB) (result-is (side 'anr 'anl 'anr 'anl) other-known) (side 'anr 'anr)))))))
+		(define F (add-lifted F 'blq_letOne 'blq_liftOne "bpr_isOne" "(i = blc_op_load -> blt_isSize n)" '("b") '("n" "(pAdd u2 b) mz mz v") (λ (at more) `(iand ,(at 0) ,more)) `(,V ,V ,up ,up ,z ,z ,V)))
+		(define F (add-lifted F 'blq_letTwo 'blq_liftTwo "bpr_isTwo" "T." '("b" "c") '("n" "(pAdd u2 b) (pAdd u2 c) mz mz") (λ (at more) `(iand ,(at 0) ,(at 1))) `(,V ,V ,up ,up ,up ,z ,z)))
+		(define F (add-lifted F 'blq_letThree 'blq_liftThree "bpr_isThree" "T." '("b" "c" "d") '("mz" "(pAdd u2 b) (pAdd u2 c) (pAdd u2 d) mz") (λ (at more) `(iand ,(at 0) (iand ,(at 1) ,(at 2))))
+			`(,V ,z ,up ,up ,up ,up ,z)))
+	))
