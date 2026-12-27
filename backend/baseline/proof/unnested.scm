@@ -9,7 +9,7 @@
 		(only (backend object proof simtac) congr)
 		(backend baseline proof induct)
 		(prefix (only (backend baseline proof loopshapes) F) backend/baseline/proof/loopshapes:))
-	(export F)
+	(export F count-rows)
 	(begin
 		(define F (unit "backend/baseline/proof/unnested"))
 		(import-unit F backend/baseline/proof/loopshapes:F)
@@ -109,7 +109,7 @@
 		(define (arms in weight mode)
 			`(Lsyl (blt_overArms ,(car weight) ,S) (iand (iand (iand ,(a-body (in 0) not-blocks) (iand ,(in 1) ,(a-body (in 2) not-blocks))) ,(cadr weight)) ,mode)))
 		(define same-row (λ (lemma . path) (λ (in at) `(Lsyl (blt_overSame ,item-set ,S) (iand (iand ,(a-body (in 0) not-blocks) ,(known-as lemma (apply at path))) ,not-blocks)))))
-		(define rows
+		(define count-rows
 			(list
 				(row 'end (λ (in at) `(Lsyl (blt_overEnd ,item-set ,S) (iand ,(known-as '(!! blt_lowEnd f e x t) (at 'anl 'anl)) ,not-blocks))))
 				(row 'let (same-row '(!! blt_lowLet f e x d n o w) 'anl 'anl 'anr 'anl))
@@ -120,7 +120,7 @@
 				(row 'lift (λ (in at) `(Lsyl blt_overHigh (iand ,(in 0) (iand ,(on 'anr 'anr) (Lsyl ,(at 'anl 'anr 'anl) anl))))))
 				(row 'none (λ (in at) '(La1i (ax_mp tru blt_overNone))))
 				(row 'block (λ (in at) `(Lsyl (blt_overBlock ,item-set ,S) (iand (iand ,(a-body (in 0) not-blocks) ,(in 1)) ,(known-as '(!! blt_lowStart f e x o) (at 'anl 'anr 'anl 'anl))))))))
-		(define F (shows-induction F "blt_counting" '(Wt Rr) '(V Ls Z Rr En) "blt_counted" rows))
+		(define F (shows-induction F "blt_counting" '(Wt Rr) '(V Ls Z Rr En) "blt_counted" count-rows))
 		(theorem F pub blt_awaitsOver ((V Ls Z Rr En Wt class) (bound q s d h r i x c j k set))
 			(str weighs #" /\ (blt_shows V Ls Z Rr En (blt_is q s d h r i x c j) /\ (pNat k /\ blt_awaits Wt c k)) -> (q = u1 -> blt_awaits Wt r k) /\ (~ q = u1 -> blt_awaits Wt r (ms k))")
 			`(Lsyl (blt_overAt ,S) (iand (Lsyl blt_countedOut (iand (Lsyl (blt_countingAt ,S ,S ,S ,S ,S ,S ,S ,S ,S) (Lsyl blt_countingAll ,(on 'anr 'anl))) anl)) ,(on 'anr 'anr))))

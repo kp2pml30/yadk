@@ -74,7 +74,8 @@
 		# PARAMS are classes, with those in SHOWS, the first 5 arguments of `blt_shows`; SAYS is a constant that takes PARAMS and the 9 parts. PROOFS has for each row by its
 		# name a function of the proofs of what SAYS has for its premises, and one from a path into what else the row knows to its proof: in the context of these the result
 		# gives SAYS of the member that the row makes. The unit gets NAMEAll, `blt_shows .. X -> X e. NAMEs PARAMS`, and NAMEAt, with sets for the parts, that says what such a member has
-		(define (shows-induction F name params shows says proofs)
+		# GIVEN are hypotheses on PARAMS that the proofs use, as `(NAME TEXT)`, which NAMEAll has too
+		(define (shows-induction F name params shows says proofs . given)
 			(define (as what) (string->symbol (str name what)))
 			(define set-of (str name "s" (words params)))
 			(define (said xs) (str says (words params) (words xs)))
@@ -118,9 +119,9 @@
 						(named `(!! opsUse t (Lsyl (bi1i (!! df_clel t)) anr)
 							(sylc xElL ,(on 'anr 'anl) (Lsyl sx_elOf (sylc (!! sx_hypAt z) ,(on 'anl 'anl) (Lsyl (bi1i mMember) ,(on 'anr 'anr)))))))))
 					(shown (append params (remove (λ (c) (or (string? c) (memq c params))) shows)))
-					(F (add F "Row" `((,@shown class) (i y set) (bound o1 set)) (str "blt_showsRow" (words shows) " i y -> A. o1 (o1 es. i -> o1 ec. " set-of ") -> y ec. " set-of)
+					(F (add F "Row" `((,@shown class) (i y set) (bound o1 set) ,@given) (str "blt_showsRow" (words shows) " i y -> A. o1 (o1 es. i -> o1 ec. " set-of ") -> y ec. " set-of)
 						(named (foldr (λ (r rest) (if rest `(eori ,(one-row r) ,rest) (one-row r))) #false rows))))
-					(F (add F "All" `((,@shown X class)) (str "blt_shows" (words shows) " X -> X e. " set-of)
-						(named `(!! sx_indInd2 i y o1 (Lcom12 (Lsyl (!! ,(as "Row") o1) (bi1i blt_showsAt))))))))
+					(F (add F "All" `((,@shown X class) ,@given) (str "blt_shows" (words shows) " X -> X e. " set-of)
+						(named `(!! sx_indInd2 i y o1 (Lcom12 (Lsyl (!! ,(as "Row") o1 ,@(map car given)) (bi1i blt_showsAt))))))))
 				F))
 ))
