@@ -9,7 +9,7 @@
 		(only (backend baseline proof branches) at-terms)
 		(only (backend baseline proof follows) add-def)
 		(except (backend baseline proof bodyruns) F)
-		(only (backend baseline proof lowruns) S g from run all1 nat-n nat-w nat-a sum-is nat-all count left rooms body ready low-item first-off run-set kept-low)
+		(only (backend baseline proof lowruns) S g from run all1 nat-n nat-w nat-a sum-is nat-all nat-own count left rooms body ready low-item first-off run-set kept-low)
 		(prefix (only (backend baseline proof onesum) F) backend/baseline/proof/onesum:)
 		(prefix (only (backend baseline proof forkgoes) F) backend/baseline/proof/forkgoes:))
 	(export F)
@@ -39,9 +39,9 @@
 		(define F (at-terms F "bli_anylastAt" last-args b-set (anylast-is "Oc" "Jc" "Pc") row-vars '() last-text))
 		(define item "(blt_with Fi E X)")
 		(define lasts-has
-			(str "E. o E. j E. p ((((pNat o /\\ pAdd I o = In) /\\ bli_most Co " item #" o) /\ ((pNat j /\ bli_most Cc " item #" j) /\ (pNat p /\ ~ paLT Tc (pAdd p (pMul Ku j))))) /\ (blr_rowed J A L -> " (anylast-is "o" "j" "p") "))"))
-		(def F bli_lasts ((J Vf A B C O S Ls Ad Nb Ku Co Cc P L R Sr D I Fi E X In Tc class) (b set) (dummy o j p set)) wff lasts-has)
-		(theorem F bli_lastsOut ((J Vf A B C O S Ls Ad Nb Ku Co Cc P L R Sr D I Fi E X In Tc class) (b set) (bound o j p set)) (str "bli_lasts J Vf A B C O S Ls Ad Nb Ku Co Cc P L R Sr D I Fi E X In Tc b -> " lasts-has) 'Lid)
+			(str "E. o E. j E. p ((((pNat o /\\ pAdd I o = In) /\\ bli_most Co " item #" o) /\ ((pNat j /\ bli_most Cc " item #" j) /\ (pNat p /\ ~ paLT Tc (pAdd (pAdd Kp p) (pMul Ku j))))) /\ (blr_rowed J A L -> " (anylast-is "o" "j" "p") "))"))
+		(def F bli_lasts ((J Vf A B C O S Ls Ad Nb Ku Kp Co Cc P L R Sr D I Fi E X In Tc class) (b set) (dummy o j p set)) wff lasts-has)
+		(theorem F bli_lastsOut ((J Vf A B C O S Ls Ad Nb Ku Kp Co Cc P L R Sr D I Fi E X In Tc class) (b set) (bound o j p set)) (str "bli_lasts J Vf A B C O S Ls Ad Nb Ku Kp Co Cc P L R Sr D I Fi E X In Tc b -> " lasts-has) 'Lid)
 		(theorem F bli_lastOut ((J V Vf M A B C O S G I Q H Sr D W Z F Rg Ls Ad Nb K Fi E X In Qn Rn Kt Kc Bl P L R N class) (b set) (bound m v k s d set))
 			(str "blr_last J V Vf M A B C O S G I Q H Sr D W Z F Rg Ls Ad Nb K Fi E X In Qn Rn Kt Kc Bl P L R N b -> (((((blm_ready P L M A N /\\ (blr_item M A S Fi E X /\\ blr_labelled M A Nb Fi)) /\\ "
 				(all-of "V" "M" "G" "H" "W" "Z" "F" "mz" "K" "Sr" "D" "I" "Q" "Rg") #") /\ ((pAdd I Q = pAdd In Qn /\ (pNat Qn /\ ~ paLT Qn blc_most_octets)) /\ (Rg = pAdd Kc Rn /\ pNat Rn))) /\ "
@@ -49,18 +49,18 @@
 
 		# --The last item
 		(theorem F bli_goneBy ((J R G class)) #"(pNat J /\ pNat R) /\ pAdd J R = G -> pAdd R J = G" (proof (by lia :cert ((0 1)))))
-		(theorem F bli_lastFit ((P K W C N A M Na class))
-			#"(((pNat P /\ pNat K) /\ (pNat W /\ pNat C)) /\ (pNat N /\ pNat A)) /\ ((M = pAdd Na N /\ Na = pAdd A W) /\ (C = W /\ ~ paLT A (pAdd P K))) -> ~ paLT M (pAdd P (pAdd (pAdd C K) N))"
-			(proof (by lia :cert ((2 1) (1 -1) (3 1) (0 -1)))))
+		(theorem F bli_lastFit ((P K W C N A M Na Kp class))
+			#"((((pNat P /\ pNat K) /\ (pNat W /\ pNat C)) /\ (pNat N /\ pNat A)) /\ (pNat Na /\ pNat Kp)) /\ ((M = pAdd Na N /\ pAdd Na Kp = pAdd A W) /\ (C = W /\ ~ paLT A (pAdd (pAdd Kp P) K))) -> ~ paLT M (pAdd P (pAdd (pAdd C K) N))"
+			(proof (by lia :cert ((3 1) (2 1) (1 -1) (0 -1)))))
 		# nothing has started between what costs P
 		(define (read-none p) `(mpbid (Lsyl bli_costsReadC (La1i (!! bli_andNone x7 u7))) ,p))
-		(define last-names '(J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I Ij Na Nc P L R N))
+		(define last-names '(J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I Ij Na Nc P L R N))
 		(define F (add-closed F 'bli_lastRuns `((Gi wff) (,@last-names class) (b set) (bound a set)
 				(dummies ,@runs-vars w1 o1 j1 p1 q1 r1 m1 v2 k1 s2 d2 x2 f2 r2 v4 x5 y5 l5 m5 n5 y6 j3 x7 u7 set)
 				,@(map (λ (v) (list (string->symbol (str "s" (symbol->string v))) (str "xSet " (symbol->string v)))) '(A Fi E X Is Y Na Nc G H W Z F N))
-				(hKu "Gi -> pNat Ku") (hF "Gi -> bli_usual Fi") (hOnce #"Gi -> bli_once Ct /\ bli_once Cw") (hQuiet "Gi -> blr_quiet A B C S Nb Ev Eh Lo") (hLows "Gi -> blr_lowsGo Lo")
-				(hRow ,(str "Gi -> A. a (pr " item " a e. Ct -> bli_lasts J Vf A B C O S Ls Ad Nb Ku Co Cc P L R Sr D I Fi E X Ij a b)")))
-			"Gi -> blr_runs J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I mz Is Ij Na Nc P L R N b"
+				(hKu "Gi -> pNat Ku") (hKp #"Gi -> blt_paysEnter Ct Kp Kq /\ pNat Kw") (hF "Gi -> bli_usual Fi") (hOnce #"Gi -> bli_once Ct /\ bli_once Cw") (hQuiet "Gi -> blr_quiet A B C S Nb Ev Eh Lo") (hLows "Gi -> blr_lowsGo Lo")
+				(hRow ,(str "Gi -> A. a (pr " item " a e. Ct -> bli_lasts J Vf A B C O S Ls Ad Nb Ku (blt_entering Kp Kq Fi E) Co Cc P L R Sr D I Fi E X Ij a b)")))
+			"Gi -> blr_runs J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I mz Is Ij Na Nc P L R N b"
 			(let* ((nat-j (λ (d) (from d 5 'anl 'anr 'anl 'anl))) (nat-kj (λ (d) `(sylc pMulNat ,(g d 'hKu) ,(nat-j d)))) (paid (λ (d) (from d 5 'anl 'anr 'anr)))
 					(nat-c (λ (d) `(Lsyl bli_costsNat ,(run d 'sum-after)))) (nat-later (λ (d) `(sylc pAddNat (sylc pAddNat ,(nat-c d) ,(nat-kj d)) ,(nat-n d))))
 					(after `(Lsyl (!! bli_bodyLow x5 y5 l5 m5 n5 y6 ,S ,S sFi sE sX sIs sY ,S)
@@ -81,7 +81,7 @@
 						(Lmpd (Lsyl (!! bli_roomsOff q1 r1 (xSetP sFi (xSetP sE sX)) sIs) (iand (iand ,(snd (body 5)) (iand ,(from 5 3 'anr 'anl) ,(from 5 3 'anr 'anr)))
 								(iand (iand ,(from 5 5 'anl 'anl 'anl 'anl) ,(from 5 5 'anl 'anl 'anr)) ,(from 5 5 'anl 'anr 'anl))))
 							,(elim '(q1 r1) `(exp (Lmpd ,row (Lsyl (!! blp_lessOk j3 ,S ,run-set) (iand (Lsyl bli_natSum (iand (iand ,(nat-all 6) ,(nat-n 6)) ,(count 6)))
-								(Lsyl bli_lastFit (iand (iand (iand (iand ,(fst (paid 6)) ,(nat-kj 6)) (iand ,(nat-w 6) ,(nat-c 6))) (iand ,(nat-n 6) ,(nat-a 6)))
+								(Lsyl bli_lastFit (iand (iand (iand (iand (iand ,(fst (paid 6)) ,(nat-kj 6)) (iand ,(nat-w 6) ,(nat-c 6))) (iand ,(nat-n 6) ,(nat-a 6))) (iand ,(nat-all 6) ,(nat-own 6)))
 									(iand (iand ,(count 6) ,(sum-is 6))
 										(iand (Lsyl (bli_costsOnce ,S sIs) (iand ,(g 6 'hOnce) (iand ,(from 6 4 'anl 'anl 'anl) ,(read-none (run 6 'sum-after))))) ,(snd (paid 6)))))))))))))))))))
 

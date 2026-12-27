@@ -26,7 +26,9 @@
 
 		# --The words of the statements
 		(define gaps-args '(J Vf A B C O S Z Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Ra I X Js Ij))
-		(define (gaps-of z ra i x js ij) (sp "bli_gaps J Vf A B C O S" z "Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R" ra i x js ij "b"))
+		(define (gaps-with eh) (λ (z ra i x js ij) (sp "bli_gaps J Vf A B C O S" z "Ls Ad Nb Ku Zs Dp Ev" eh "Lo Co Cc Cb Ct Cw P L R" ra i x js ij "b")))
+		(define gaps-of (gaps-with "Eh"))
+		(define gaps-in (gaps-with "Eg"))
 		(define (gaps-text h w f u a c)
 			(str #"(((blr_rowed J A L /\ blr_says A Nb Lo) /\ blr_between B C Z) /\ (paLT Ij blc_most /\ (" (sp "blt_costs Ct Cw" u "Ra" a) #" /\ " (sp "blt_costs Ct Cw (blm_and" u "X) Js" c) "))) -> "
 				(sp "blr_gaps J Vf A B C O S I Ij" h w "Z" f "Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb" u "Ra Js X" a c "P L R b")))
@@ -76,27 +78,34 @@
 
 		# --Numbers
 		(theorem F bli_oneMore ((R G class)) #"pNat R /\ pAdd u1 R = G -> ms R = G" (proof (by lia :cert ((0 1)))))
-		(theorem F bli_mostLess ((I J K class)) #"((pNat I /\ pNat J) /\ pNat K) /\ (~ paLT J I /\ paLT J K) -> paLT I K" (proof (by lia :cert ((0 1) (1 1)))))
-		(theorem F bli_forkFit ((P Kp Ke Km Ka Ku W N A M class))
-			#"((pNat P /\ ((pNat Kp /\ pNat Ke) /\ (pNat Km /\ (pNat Ka /\ pNat Ku)))) /\ (pNat W /\ (pNat N /\ pNat A))) /\ (M = pAdd A W /\ ~ paLT A (pAdd P (pAdd Kp (pAdd Ke (pAdd Km (pAdd Ka Ku)))))) -> ~ paLT (pAdd M N) (pAdd P (pAdd (pAdd Kp W) (pAdd Ke (pAdd Km (pAdd Ka (pAdd Ku N))))))"
+		(theorem F bli_forkFit ((P K Ke Ka Ku W N A M class))
+			#"(((pNat P /\ (pNat Ke /\ (pNat Ka /\ pNat Ku))) /\ (pNat W /\ (pNat N /\ pNat A))) /\ (pNat M /\ pNat K)) /\ (pAdd M K = pAdd A W /\ ~ paLT A (pAdd P (pAdd K (pAdd Ke (pAdd Ka Ku))))) -> ~ paLT (pAdd M N) (pAdd P (pAdd W (pAdd Ke (pAdd Ka (pAdd Ku N)))))"
 			(proof (by lia :cert ((1 1) (0 -1)))))
+		(theorem F bli_placeAbove ((B Z class)) #"(pNat B /\ pNat Z) /\ ~ paLT Z B -> paLT B (pAdd Z blc_size_branch)" (proof (by lia :cert ((0 1)))))
+		(define F (add-closed F 'bli_sumsOwed '((Ct Cw Kp Kq R Fi E X Is U V N class) (bound m set) (dummies t v w j set) (sF "xSet Fi") (sE "xSet E") (sX "xSet X") (sIs "xSet Is") (sU "xSet U") (sV "xSet V") (sN "xSet N"))
+			#"(blt_paysEnter Ct Kp Kq /\ bli_sums Ct Cw R (pr (blt_with Fi E X) Is)) /\ blt_costs Ct Cw U R N -> E. m (blt_dues Ct Cw Kp Kq V Fi E X Is m /\ pNat (blt_entering Kp Kq Fi E))"
+			`(Lmpd (Lmpd anr (Lsyl (!! bli_sumsAt t sU sV sN) ,(on 'anl 'anr))) (!! opsElim t (exp
+				(Lmpd (Lsyl (!! bli_owedSome m v w j sF sE sX sIs) (iand ,(on 'anl 'anl 'anl) anr)) (!! eximd m (exp ,(on 'anr 'anl)))))))))
 		(theorem F bli_endsC ((J Vf M A B C O S G Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Js Un Rr Rn Nc P L R N class) (b set))
 			(let ((ends (λ (r) (sp "blr_ends J Vf M A B C O S G Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Js Un" r "Nc P L R N b")))) (str "Rr = Rn -> (" (ends "Rr") " <-> " (ends "Rn") ")")) (proof (by congr)))
 
 		# --The branch
 		(define later "(pr (blt_with Fc Ec Wc) Rd)")
-		(define (goes z s d ra i x js ij) (sp "Gi -> bli_goes J Vf A B C O S" z "Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R" s d "Y" ra i x js ij "b"))
+		# `Eg` is what is kept within the 1st arm, `Eh` in the body of the branch
+		(define (goes z eh s d ra i x js ij) (sp "Gi -> bli_goes J Vf A B C O S" z "Ls Ad Nb Kw Ku Kp Kq Zs Dp Ev" eh "Lo Co Cc Cb Ct Cw P L R" s d "Y" ra i x js ij "b"))
 		(define go-sets '(M V K A G H W Z F Y U Ua Ub Uc Fi E X Sa Da Sb Db In Ib Im Ra Rb Fc Ec Wc Rd Js T1 T2 Na Nc N))
-		(define go-args '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Ka Ku Kp Ke Km Zs Dp Ev Eh Lo Cr Co Cc Cb Ct Cw Y U Ua Ub Uc Fi E X Cx Xc Jc Sa Da Sb Db In Ib Im Ij Fu Ra Rb Fc Ec Wc Rd Js T1 T2 Kw Na Nc P L R N))
+		(define go-args '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Ka Ku Kp Kq Ke Zs Dp Ev Eg Eh Lo Cr Co Cc Cb Ct Cw Y U Ua Ub Uc Fi E X Cx Xc Jc Sa Da Sb Db In Ib Im Ij Fu Ra Rb Fc Ec Wc Rd Js T1 T2 Kw Na Nc P L R N))
 		(define go-hyps
-			`((hKs #"Gi -> (pNat Kp /\ pNat Ke) /\ (pNat Km /\ (pNat Ka /\ pNat Ku))") (hF "Gi -> blt_branch Fi Cx") (hLater "Gi -> ~ blt_opens (blt_with Fc Ec Wc)")
-				(hFork "Gi -> blt_fork Vf Ls Xc Jc I In Im") (hLink "Gi -> blr_links Eh") (hQuiet "Gi -> blr_quiet A B C S Nb Ev Eh Lo") (hLows "Gi -> blr_lowsGo Lo") (hUn "Gi -> blr_undoes A B C S Nb Ev Eh Lo Cr")
+			`((hKs #"Gi -> pNat Ke /\ (pNat Ka /\ pNat Ku)") (hKp #"Gi -> blt_paysEnter Ct Kp Kq /\ pNat Kw") (hF "Gi -> blt_branch Fi Cx") (hLater "Gi -> ~ blt_opens (blt_with Fc Ec Wc)")
+				(hFork "Gi -> blt_fork Vf Ls Xc Jc I In Im") (hLink "Gi -> blr_links Eh") (hLinkIn "Gi -> blr_links Eg") (hFiner "Gi -> blr_finer Eg Eh")
+				(hQuiet "Gi -> blr_quiet A B C S Nb Ev Eg Lo") (hLows "Gi -> blr_lowsGo Lo") (hUn "Gi -> blr_undoes A B C S Nb Ev Eg Lo Cr")
 				(hCr ,(str "Gi -> pr (pr U Ra) (pr (blm_and (blm_and U Ua) Ub) " later ") e. Cr"))
-				(hT "Gi -> bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Zs Dp Ev Eh Lo Co Cc Cb P L R b") (hClose ,(str "Gi -> " closes-is)) (hMeet ,(str "Gi -> " meets-is))
-				(hRow ,(str "Gi -> A. a (pr " item " a e. Ct -> " (branches-of "(pAdd Kp (pAdd Ke (pAdd Km (pAdd Ka Ku))))" "a") ")"))
-				(hOne ,(goes (past "Z") "Sa" "Da" "Ra" "In" "(pr T1 Ua)" "Rb" "Ib")) (hGap ,(str "Gi -> " (gaps-of (past "Z") "Rb" "Ib" "Ub" later "Im"))) (hTwo ,(goes "Z" "Sb" "Db" later "Im" "(pr T2 Uc)" "Js" "Ij"))
+				(hT "Gi -> bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Kq Zs Dp Ev Eh Lo Co Cc Cb P L R b") (hTIn "Gi -> bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Kq Zs Dp Ev Eg Lo Co Cc Cb P L R b")
+				(hClose "Gi -> bli_closes J Vf A B C O S Ls Ad Nb Zs Dp Ev Eg Lo Co Cc Cb Ke P L R b") (hMeet "Gi -> bli_meets J Vf A B C O S Ls Ad Nb Zs Dp Ev Eg Lo Co Cc Cb Kp Kq P L R b")
+				(hRow ,(str "Gi -> A. a (pr " item " a e. Ct -> " (branches-of "(pAdd (blt_entering Kp Kq Fi E) (pAdd Ke (pAdd Ka Ku)))" "a") ")"))
+				(hOne ,(goes (past "Z") "Eg" "Sa" "Da" "Ra" "In" "(pr T1 Ua)" "Rb" "Ib")) (hGap ,(str "Gi -> " (gaps-in (past "Z") "Rb" "Ib" "Ub" later "Im"))) (hTwo ,(goes "Z" "Eh" "Sb" "Db" later "Im" "(pr T2 Uc)" "Js" "Ij"))
 				(hReady "Gi -> blm_ready P L M A N") (hRowed #"Gi -> blr_rowed J A L /\ blr_says A Nb Lo") (hWork "Gi -> blr_work M A S Fi E X") (hBz "Gi -> blr_between B C Z") (hMost "Gi -> paLT Ij blc_most")
-				(hSum ,(str "Gi -> blt_costs Ct Cw U (pr " item #" Ra) Na /\ blt_costs Ct Cw (blm_and U (blm_and Ua (blm_and Ub Uc))) Js Nc")) (hAll ,(str "Gi -> " (all-of "V" "M" "G" "H" "W" "Z" "F" "Hw" "K" "Sr" "D" "I" "Q" "Rg")))
+				(hSum ,(str #"Gi -> blt_dues Ct Cw Kp Kq U Fi E X Ra Na /\ blt_costs Ct Cw (blm_and U (blm_and Ua (blm_and Ub Uc))) Js Nc")) (hAll ,(str "Gi -> " (all-of "V" "M" "G" "H" "W" "Z" "F" "Hw" "K" "Sr" "D" "I" "Q" "Rg")))
 				(hBody ,(str "Gi -> " (body-of "M" "Z" "Ra" (str "(pr " item " Ra)") "Y" "U" "Q" "Rg")))
 				(hEnd "Gi -> blr_ends J Vf M A B C O S G Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Js (blm_and U (blm_and Ua (blm_and Ub Uc))) Rg Nc P L R N b")))
 		# what is known where the ledger is taken apart: `Oc` octets, `Pc` steps, `Qn` and `Rn` left, and `Wa`, `Wb`, `Wd` steps for the items from the arms and the blocks on
@@ -104,23 +113,21 @@
 		(define all-now (all-of "V" "M" "G" "H" "W" "Z" "F" "Hw" "K" "Sr" "D" "I" "(pAdd Oc Qn)" "(ms Rn)"))
 		(define known-now #"(blr_coming M A S Zs Dp Ra /\ (mem_raw_loadRel M (pAdd A blf_body) u8 u1 /\ (pr M Y e. Ev /\ pr M (pr U (pr (blt_with Fi E X) Ra)) e. Lo)))")
 		(define rooms-now (rooms (past "Z") "Ra" "Qn" "Rn"))
-		(define sums-now (str #"(blt_costs Ct Cw U Ra Wa /\ blt_costs Ct Cw (blm_and U Ua) Rb Wb) /\ (blt_costs Ct Cw (blm_and (blm_and U Ua) Ub) " later #" Wd /\ blt_costs Ct Cw (blm_and U (blm_and Ua (blm_and Ub Uc))) Js Nc)"))
-		(define mid-steps "(pAdd Pc (pAdd (pAdd Kp Wa) (pAdd Ke (pAdd Km (pAdd Ka (pAdd Ku N))))))")
+		(define sums-now (str #"(blt_costs Ct Cw U Ra Wa /\ blt_costs Ct Cw (blm_and U Ua) Rb Wb) /\ (blt_dues Ct Cw Kp Kq (blm_and (blm_and U Ua) Ub) Fc Ec Wc Rd Wd /\ blt_costs Ct Cw (blm_and U (blm_and Ua (blm_and Ub Uc))) Js Nc)"))
+		(define mid-steps "(pAdd Pc (pAdd Wa (pAdd Ke (pAdd Ka (pAdd Ku N)))))")
 		(define mid-args (append (filter (λ (x) (not (memq x '(Q Rg Na)))) go-args) '(Oc Pc Qn Rn Wa Wb Wd)))
 		(define mid-sets (append (filter (λ (x) (not (eq? x 'Na))) go-sets) '(Qn Rn Wa Wb Wd)))
 		(define mid-hyps
 			(append (filter (λ (h) (not (memq (car h) '(hRow hSum hAll hBody hEnd)))) go-hyps)
-				`((hBn ,(str "Gi -> blr_between B C " (past "Z"))) (hOct ,(str "Gi -> " opened)) (hNatRn "Gi -> pNat Rn") (hNatW "Gi -> pNat Wa") (hSums ,(str "Gi -> " sums-now)) (hAll ,(str "Gi -> " all-now)) (hKnown ,(str "Gi -> " known-now))
+				`((hBn ,(str "Gi -> blr_between B C " (past "Z"))) (hOct ,(str "Gi -> " opened)) (hNatRn "Gi -> pNat Rn") (hNatW "Gi -> pNat Wa") (hNatE "Gi -> pNat (blt_entering Kp Kq Fc Ec)") (hSums ,(str "Gi -> " sums-now)) (hAll ,(str "Gi -> " all-now)) (hKnown ,(str "Gi -> " known-now))
 					(hRooms ,(str "Gi -> " rooms-now)) (hRow ,(str "Gi -> " (opens-is "Oc" "Pc") #" /\ " arms-is))
 					(hEnd "Gi -> blr_ends J Vf M A B C O S G Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Js (blm_and U (blm_and Ua (blm_and Ub Uc))) (ms Rn) Nc P L R N b"))))
 		(define (sets-of names) (map (λ (v) (list (string->symbol (str "s" (symbol->string v))) (str "xSet " (symbol->string v)))) names))
 		(define end 0)
 		(define (k . way) (apply pth (cons (g end 'hKs) way)))
-		(define kp (k 'anl 'anl))
-		(define ke (k 'anl 'anr))
-		(define km (k 'anr 'anl))
-		(define ka (k 'anr 'anr 'anl))
-		(define ku (k 'anr 'anr 'anr))
+		(define ke (k 'anl))
+		(define ka (k 'anr 'anl))
+		(define ku (k 'anr 'anr))
 		(define nat-n (pth (g end 'hReady) 'anl 'anr))
 		(define one-read '(blm_andSet sU sUa))
 		(define all-read `(blm_andSet ,one-read sUb))
@@ -142,19 +149,19 @@
 			`((Gi wff) (,@mid-args class) (b set) (bound ,@mid-names set) ,@(sets-of mid-sets) ,@mid-hyps)
 			(str "Gi -> " (goal-at "bln_go" "M" mid-steps))
 			`(!! blr_branched w f e sM sY sG sU sUa sUb sQn sRn sRa sRb ,later-set
-				,nat-n ,ku (sylc pAddNat ,kp hNatW) ,@(map (λ (p) `(Lsyl bli_costsNat ,p)) (list (pth 'hSums 'anl 'anr) (pth 'hSums 'anr 'anl) (pth 'hSums 'anr 'anr)))
-				,ka ,km ,ke hNatRn ,same hReady (Lsyl blr_allOrder hAll) hBz hBn
+				,nat-n ,ku hNatW (Lsyl bli_costsNat ,(pth 'hSums 'anl 'anr)) ,(pth 'hSums 'anr 'anl 'anl) (Lsyl bli_costsNat ,(pth 'hSums 'anr 'anr))
+				,ka hNatE ,ke hNatRn ,same hReady (Lsyl blr_allOrder hAll) hBz hBn
 				(iand (iand (Lsyl bli_lowItem (iand hWork (Lsyl bli_forkLow hF))) (iand hAll hFork))
 					(iand (Lsyl bli_octetsFit (iand (iand (iand (Lsyl bli_allNatI hAll) ,(pth 'hOct 'anl 'anl)) ,(snd 'hOct)) ,(pth 'hOct 'anl 'anr))) ,(snd 'hOct)))
 				(iand ,(fst 'hKnown) ,(pth 'hKnown 'anr 'anl)) ,(pth 'hKnown 'anr 'anr 'anl)
 				(Lmpd (iand ,(pth 'hKnown 'anr 'anr 'anr) (iand (Lsyl bli_forkLow hF) ,not-start)) (Lsyl (blr_lowsGoAt sM sU sFi sE sX sRa) hLows))
-				hCr hRooms ,(fst (arms 'sRn)) hLink hUn hQuiet
+				hCr hRooms ,(fst (arms 'sRn)) hLink hLinkIn hFiner hUn hQuiet
 				(Lsyl (bli_opensAt sM sV sK sG sH sW sZ sF sQn sRn blm_addSet) ,(fst 'hRow))
-				(bli_nextsOf sG ,log-set ,S blm_addSet ,S sSa sDa sY sU sIn sT1 sUa sWa sWb blm_addSet hT hLink hOne hRowed hBn ,ib-most
-					,(fst 'hSums) (iand ,kp hNatW))
+				(bli_nextsOf sG ,log-set ,S blm_addSet ,S sSa sDa sY sU sIn sT1 sUa sWa sWb blm_addSet hTIn hLinkIn hOne hRowed hBn ,ib-most
+					,(fst 'hSums) hKp hNatW)
 				(Lmpd (iand ,(fst rowed) hBn) (Lsyl (bli_closesAt sIb ,log-set ,S blm_addSet ,S) hClose))
-				(Lmpd (iand (iand hRowed hBn) (iand ,im-most (iand ,(pth 'hSums 'anl 'anr) ,(pth 'hSums 'anr 'anl)))) (Lsyl (bli_gapsAt ,log-set ,S ,S ,one-read sWb sWd) (Lsyl bli_gapsAny hGap)))
-				(Lmpd (iand (iand ,(fst rowed) hBn) hLater) (Lsyl (bli_meetsAt sIm ,log-set ,S blm_addSet ,S sFc sEc sWc sRd) hMeet))
+				(Lmpd (iand (iand hRowed hBn) (iand ,im-most (iand ,(pth 'hSums 'anl 'anr) ,(pth 'hSums 'anr 'anl 'anr)))) (Lsyl (bli_gapsAt ,log-set ,S ,S ,one-read sWb blm_addSet) (Lsyl bli_gapsAny hGap)))
+				(Lmpd (iand (iand (iand ,(fst rowed) hBn) (iand (Lsyl bli_placeAbove (iand (iand (Lsyl bls_natB (Lsyl blr_allOrder hAll)) ,(fst 'hBz)) ,(pth 'hBz 'anr 'anl))) ,im-most)) hLater) (Lsyl (bli_meetsAt sIm ,log-set ,S blm_addSet ,S sFc sEc sWc sRd) hMeet))
 				,(snd (arms 'blm_addSet))
 				(bli_worksOf sG sH sW sZ sF sSb sDb ,all-read sIm sT2 sUc sWd sNc blm_addSet sFc sEc sWc sRd hTwo hRowed hBz hMost
 					(iand ,(pth 'hSums 'anr 'anl) (mpbid (Lsyl bli_costsReadC (opsSym (La1i (Teqtr (!! blm_andAssoc x8) (!! blm_andAssoc x8))))) ,(pth 'hSums 'anr 'anr))))
@@ -165,9 +172,9 @@
 				(dummies ,@mid-names w1 t2 t3 o1 p1 q1 r1 t7 x7 n7 v7 w7 z7 i7 j7 s7 j8 set)
 				,@(sets-of go-sets) ,@go-hyps)
 			(str "Gi -> " (goal-at "bln_go" "M" "(pAdd Na N)"))
-			`(Lmpd (Lsyl (!! bli_costsOff a w1 ,item-set sRa) ,(fst 'hSum)) ,(elim '(a w1) `(exp
+			`(Lmpd (Lsyl (!! bli_costsOff a w1 ,item-set sRa) ,(pth 'hSum 'anl 'anr)) ,(elim '(a w1) `(exp
 				(Lmpd (Lmpd ,(on 'anr 'anl 'anl 'anl) (Lsyl (!! bli_sumsAt t2 sU ,one-read xSetS) (Lsyl ,(pth one-sums 'anl 'anr) anl))) ,(elim '(t2) `(exp
-					(Lmpd (Lmpd anr (Lsyl (!! bli_sumsAt t3 ,one-read ,all-read xSetS) ,(pth (gap-first 2) 'anr))) ,(elim '(t3) `(exp
+					(Lmpd (Lsyl (!! bli_sumsOwed t3 sFc sEc sWc sRd ,one-read ,all-read xSetS) (iand (iand ,(fst (g 2 'hKp)) ,(pth (gap-first 2) 'anr)) anr)) ,(elim '(t3) `(exp
 						(Lmpd (Lsyl (!! bli_branchesOut o1 p1) (Lmpd ,(from 3 1 'anl 'anl 'anr) (Lsyl (!! eal a) ,(g 3 'hRow)))) ,(elim '(o1 p1) `(exp
 							(Lmpd (Lsyl (!! bli_roomsOpen q1 r1 t7 x7 n7 v7 w7 z7 i7 j7 s7 ,item-set sRa) (iand
 									(iand (iand ,(snd (g 4 'hBody)) (iand (Lsyl bli_allRoom ,(g 4 'hAll)) (Lsyl blr_allNat ,(g 4 'hAll))))
@@ -178,10 +185,11 @@
 									`(Lmpd
 										(!! bli_forkMid ,@mid-names ,@(map car (sets-of (filter (λ (x) (not (eq? x 'Na))) go-sets))) ,S ,S ,S ,S ,S
 											,@(map (λ (h) (out (car h))) (filter (λ (h) (not (memq (car h) '(hRow hSum hAll hBody hEnd)))) go-hyps))
-											,(from 6 5 'anr 'anr) (iand ,(from 6 4 'anl 'anl 'anl) ,(from 6 5 'anl 'anl 'anl)) ,(from 6 5 'anl 'anr 'anl) ,(from 6 1 'anl 'anr 'anr)
-											(iand (iand ,(from 6 1 'anl 'anl 'anl) ,(from 6 2)) (iand ,(from 6 3) ,(snd (out 'hSum)))) anr ,(fst (out 'hBody)) ,(from 6 5 'anr 'anl)
+											,(from 6 5 'anr 'anr) (iand ,(from 6 4 'anl 'anl 'anl) ,(from 6 5 'anl 'anl 'anl)) ,(from 6 5 'anl 'anr 'anl) ,(from 6 1 'anl 'anr 'anr) ,(from 6 3 'anr)
+											(iand (iand ,(from 6 1 'anl 'anl 'anl) ,(from 6 2)) (iand ,(from 6 3 'anl),(snd (out 'hSum)))) anr ,(fst (out 'hBody)) ,(from 6 5 'anr 'anl)
 											(Lmpd ,(fst (out 'hRowed)) ,(from 6 4 'anr)) (mpbid (Lsyl bli_endsC (opsSym (Lsyl bli_oneMore ,(from 6 5 'anl 'anr)))) ,(out 'hEnd)))
-										(Lsyl (!! blp_lessOk j8 sM ,run-set) (iand (sylc pAddNat (Lsyl bli_natSum (iand ,(from 6 1 'anl 'anr) ,(from 6 1 'anr))) ,(pth (out 'hReady) 'anl 'anr))
-											(Lsyl bli_forkFit (iand (iand (iand ,(from 6 4 'anl 'anr 'anr 'anl) ,(out 'hKs)) (iand ,(from 6 1 'anl 'anr 'anr) (iand ,(pth (out 'hReady) 'anl 'anr) ,(from 6 1 'anl 'anr 'anl))))
+										(Lsyl (!! blp_lessOk j8 sM ,run-set) (iand (sylc pAddNat ,(pth (out 'hSum) 'anl 'anl) ,(pth (out 'hReady) 'anl 'anr))
+											(Lsyl bli_forkFit (iand (iand (iand (iand ,(from 6 4 'anl 'anr 'anr 'anl) ,(out 'hKs)) (iand ,(from 6 1 'anl 'anr 'anr) (iand ,(pth (out 'hReady) 'anl 'anr) ,(from 6 1 'anl 'anr 'anl))))
+													(iand ,(pth (out 'hSum) 'anl 'anl) ,(fst `(Lmpd ,(from 6 1 'anl 'anl 'anr) (Lsyl (blt_paysEnterAt sFi sE sX ,S) ,(fst (out 'hKp)))))))
 												(iand ,(from 6 1 'anr) ,(from 6 4 'anl 'anr 'anr 'anr)))))))))))))))))))))))))
 ))
