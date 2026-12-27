@@ -1,0 +1,17 @@
+# Where the rows that fill `rt` write: besides what each row that splits its block does, the next slot, or the stage and both numbers of the slots
+(define-library (backend baseline proof stagings)
+	(import (owl toplevel)
+		(core file)
+		(backend object proof tac)
+		(backend baseline proof regions)
+		(only (backend baseline proof splits) splitting-spans)
+		(prefix (only (backend baseline proof splits) F) backend/baseline/proof/splits:))
+	(export F slotting-spans staging-spans)
+	(begin
+		(define F (unit "backend/baseline/proof/stagings"))
+		(import-unit F backend/baseline/proof/splits:F)
+		(define slotting-spans (cons '("slot" "slots") splitting-spans))
+		(define staging-spans (cons '("stage" "lambda") splitting-spans))
+		(def F pub blr_slotting ((A class)) class (region-text slotting-spans))
+		(def F pub blr_staging ((A class)) class (region-text staging-spans))
+	))
