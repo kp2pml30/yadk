@@ -134,7 +134,7 @@
 					(both (λ (first second) `(Lsyl blm_sameThen (iand (Lsyl blm_sameLess (iand (Lsyl blm_lessLeft ,first) ,same-m)) (Lsyl blm_sameLess (iand (Lsyl blm_lessRight ,second) ,same-n))))))
 					(out (region-less ord '((O End)) '((O End)))))
 				(named `(iand (iand
-						(Lsyl (blr_stateResolved hA hB hC hO hG hZ) (iand ,(a 'state) (iand ,(both out `(Lsyl blr_blockWord ,near-p)) (iand
+						(Lsyl (blr_stateResolved hA hB hC hO hG hZ) (iand ,(a 'state) (iand ,(both out `(Lsyl blr_blockWordLess ,near-p)) (iand
 							(Lsyl blo_keep (iand (iand ,(w 'anl 'anr) ,same-n) (iand ,(a 'nat-o) (Lsyl blr_afterOne (iand (iand ,ord ,(a 'nat-i)) ,near-p)))))
 							(Lmpd (Lmpd ,(pth (a 'to) 'anr 'anr) (Lsyl blr_textOwed (iand ,(a 'owed) ,here))) (Lsyl blt_owedText (iand ,(w 'anr 'anl 'anl) ,here)))))))
 						(iand (iand (iand ,(w 'anr 'anl 'anl) ,(w 'anr 'anl 'anr)) ,(a 'linked)) (iand ,(a 'size)
