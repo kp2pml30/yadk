@@ -158,7 +158,7 @@
 					(Lsyl (blp_openBlocks blm_addSet ,zeros (xSetP ,zero ,zeros) ,zeros ,names-set hD) (iand (La1i (ax_mp tru (!! blp_knownNone l1 w1)))
 						(iand ,same (iand ,below (Lsyl (!! blp_unplacedOpen l1 e1) (iand ,(loop 'anr 'anr) (iand (iand ,count-fits ,below) ,end-nat))))))))
 					(iand (iand (iand ,(ranked (tables 'anr 'anr 'anr)) ,(was 'anl 'anr 'anr 'anl)) (iand (Lsyl (!! iex j1) (iand ,(tables 'anl) (iand ,(tables 'anr 'anr 'anl 'anr) ,enough)))
-						,(put '(t1) '(blm_addSet) 'blp_startTwoC `(iand ,count-now (Lsyl blp_startTwo (iand (Lsyl anl (Lsyl anr (Lsyl blm_loadBits ,(snd header)))) ,(was 'anr 'anr 'anr)))))))
+						,(put '(t1) '(blm_addSet) 'blp_startTwoC `(iand ,count-now (Lsyl blp_startTwo (iand ,given-nat ,(was 'anr 'anr 'anr)))))))
 						(Lsyl (blp_readsOf blm_addSet ,(num 37) ,(num 43)) (iand (iand ,(was 'anl 'anl 'anl 'anr 'anr) ,(was 'anl 'anl 'anr 'anr))
 							(iand (iand ,(loop 'anl 'anl 'anl) ,(ranked (loop 'anr 'anl))) ,(was 'anr 'anr 'anl))))))))))))
 		(theorem F pub blp_loBegun ((A N K E G W I H D class) (o m r set) (bound j set) (hD "xSet D") (hK "xSet K")) (str given " -> pr m (pr mz r) e. blp_lo A N K E G o W")

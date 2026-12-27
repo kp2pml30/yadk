@@ -56,13 +56,13 @@
 										(iand (iand ,(of 4 'anr) ,(of 5 'anr)) ,(pth all 'anr 'anr 'anr)))))))))))))))))
 
 		# --All else
-		(theorem F blp_twoLia ((C T class)) #"pNat T /\ (T = C /\ paLT u1 T) -> paLT u1 (pAdd u1 C)" (proof (by lia)))
+		(theorem F blp_twoLia ((C T class)) #"pNat T /\ (T = C /\ paLT u1 T) -> paLT u1 (pAdd u1 C)" (proof (by lia :cert ((1 1) (0 1)))))
 		(define (two-at t) (str "(mem_raw_loadRel N (pAdd A blf_block_count) u8 " t #" /\ paLT u1 " t ")"))
 		(theorem F blp_twoC ((A N T U class)) (str "T = U -> (" (two-at "T") " <-> " (two-at "U") ")") (proof (by congr)))
 		(def F pub blp_twoBlocks ((A N class) (dummy t set)) wff (str "E. t " (two-at "t")))
 		(theorem F pub blp_twoGrown ((A M N J K class) (bound c t z set)) #"blp_newer A M N /\ blp_frame A J K M -> blp_twoBlocks A N"
-			(named `(Lmpd ,(on 'anr 'anr 'anr) (!! eex t (exp (Lmpd ,(on 'anl 'anl) (!! eex c (exp ,(put '(z)'(blm_addSet) 'blp_twoC
-				`(iand ,(on 'anr 'anr) (Lsyl blp_twoLia (iand (Lsyl anl (Lsyl anr (Lsyl blm_loadBits ,(on 'anl 'anr 'anl)))) (iand (sylc abp_loadUniq ,(on 'anl 'anr 'anl) ,(on 'anr 'anl)) ,(on 'anl 'anr 'anr))))))))))))))
+			(named (open (on 'anr 'anr 'anr) (list '(t) (open (on 'anl 'anl) (list '(c) (put '(z) '(blm_addSet) 'blp_twoC
+				`(iand ,(on 'anr 'anr) (Lsyl blp_twoLia (iand (Lsyl anl (Lsyl anr (Lsyl blm_loadBits ,(on 'anl 'anr 'anl)))) (iand (sylc abp_loadUniq ,(on 'anl 'anr 'anl) ,(on 'anr 'anl)) ,(on 'anl 'anr 'anr))))))))))))
 		(theorem F pub blp_frameGrown ((A B C O S X M N J K class)) (str given #" /\ (blp_twoBlocks A N /\ blp_frame A J K M) -> blp_frame A J K N")
 			(named `(iand (iand ,(stay 'anl "shift" 0 (on 'anr 'anr 'anl 'anl)) ,(on 'anr 'anr 'anl 'anr))
 				(iand (Lmpd ,(on 'anr 'anr 'anr 'anl) ,(eximds '(j) `(iand ,(on 'anr 'anl) (iand ,(stay (on 'anl 'anl) "blocks-end" 2 (on 'anr 'anr 'anl)) ,(on 'anr 'anr 'anr)))))

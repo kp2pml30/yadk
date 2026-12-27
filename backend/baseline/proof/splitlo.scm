@@ -144,7 +144,7 @@
 		(theorem F blp_frameEnd ((A N K M Be class)) (str #"blp_frame A N K M /\ " (word "M" "blocks_end" "Be") " -> ~ paLT Be K")
 			(named (open (on 'anl 'anr 'anl) (list '(j1) `(mpbird (Lsyl blp_frameC (sylc abp_loadUniq ,(on 'anl 'anr) ,(on 'anr 'anr 'anl))) ,(on 'anr 'anr 'anr))))))
 		(theorem F blp_offLia ((K L Be class)) (str #"((pNat K /\ (pNat L /\ pNat Be)) /\ (~ paLT K " new #" /\ ~ paLT Be K)) /\ paLT K " blocks
-			#" -> ((pNat (pAdd u1 L) /\ paLT (pAdd u1 L) " blocks #") /\ (pNat L /\ pAdd L u1 = pAdd u1 L)) /\ paLT (pAdd u1 L) Be") (proof (by lia)))
+			#" -> ((pNat (pAdd u1 L) /\ paLT (pAdd u1 L) " blocks #") /\ (pNat L /\ pAdd L u1 = pAdd u1 L)) /\ paLT (pAdd u1 L) Be") (proof (by lia :cert (((#false ((0 1) (2 1))) #false) ((0 1) (1 1))))))
 		(theorem F blp_nextNat ((L class)) "pNat L -> pNat (pAdd u1 L)" (proof (by lia)))
 		(define (split F g? name def-name goes-name region spans)
 			(let* ((params (append '(A B C O S M V K E G Q W Un Fi Is Js Nx Tx Be Lv) (if g? '(La Le Hl) '())))
@@ -162,7 +162,7 @@
 					(load-nat (λ (p) `(Lsyl anl (Lsyl anr (Lsyl blm_loadBits ,p)))))
 					(state-is (λ (d) (tr (h d 'anl 'anl) `(Lsyl blp_countS (sylc abp_loadUniq ,(h d 'anl 'anr 'anl) ,(load-count d))))))
 					(count-set 'blm_addSet) (pair `(xSetP ,V ,V)) (triple `(xSetP ,V ,pair))
-					(names-set '(xSetP blm_addSet (xSetP hNx hTx)))
+					(names-set `(xSetP ,(num 1) (xSetP hNx hTx)))
 					(lambda-set (if g? '(xSetP hLa hLe) pair))
 					(old-course (λ (d) `(mpbid (Lsyl blp_courseC (iand ,same ,(state-is d))) ,(s d 'anl))))
 					(goes-sets (append (list V V triple) (if g? (list V V) (list pair)) (list V V V)))
