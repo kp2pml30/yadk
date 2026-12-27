@@ -62,8 +62,8 @@
 		(define kt-fits (fits "(blt_drawn (pr Oo Qo) E)"))
 		(theorem F bpl_belowC ((A B C class)) "A = B -> (paLT A C <-> paLT B C)" (proof (by congr)))
 		(theorem F bpl_drawnLow ((O Q E class) (bound i r j w set) (hO "xSet O") (hQ "xSet Q")) "paLT O blc_op_fill -> blt_drawn (pr O Q) E = E"
-			(named `(Lsyl (!! bcn_drawnAll j w) (!! opsUse i (La1i hO) (exp (!! opsUse r (La1i hQ) (exp ,(ex '(i r)
-				`(iand (sylc xPairEq (opsSym ,(from 1 'anr)) (opsSym anr)) (mpbird (Lsyl bpl_belowC ,(from 1 'anr)) ,(up 2)))))))))))
+			(named `(Lsyl (!! bcn_drawnAll j w) (!! opsUse i (La1i hO) (!! opsUse r (La1i hQ) ,(ex '(i r)
+				`(iand (sylc xPairEq (opsSym ,(from 1 'anr)) (opsSym anr)) (mpbird (Lsyl bpl_belowC ,(from 1 'anr)) ,(up 2)))))))))
 		(theorem F bpl_drawnHigh ((O Q E class) (bound i r j set) (hO "xSet O") (hQ "xSet Q")) "~ paLT O blc_op_fill -> blt_drawn (pr O Q) E = mz"
 			(named `(Lsyl (!! bcn_drawnNone j) (con3 (!! eex i (!! eex r (mpbird (Lsyl bpl_belowC ,(fst `(xInjD hO hQ ,V ,V anl))) anr)))))))
 		(theorem F bpl_fitsC ((D T Kt class)) (str "D = T -> (" (fits "D") " <-> " (fits "T") ")") (proof (by congr)))

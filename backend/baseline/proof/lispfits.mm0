@@ -1,0 +1,6 @@
+import "sized.mm0";
+import "lispmoves.mm0";
+--| Each pair of rank 2 keeps the names `Y` fitting
+theorem blr_lispPairsFit (Es K C Y Fi E X Is Yn Js: class) (hC: $ xSet C $)
+  (hY: $ xSet Y $) (hFi: $ xSet Fi $) (hE: $ xSet E $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hYn: $ xSet Yn $) (hJs: $ xSet Js $):
+  $ pr (pr Y (pr (blt_with Fi E X) Is)) (pr Yn Js) e. blr_lispPairs Es K /\ blr_fitting C Y -> blr_fitting C Yn $;

@@ -34,9 +34,9 @@
 		(define row-steps (steps-for drawn))
 		(def F pub bli_takes ((Fi E Kd Kc Pc class)) wff (str #"(pNat E /\ (Kc = Kd /\ Pc = " row-steps #")) \/ (~ pNat E /\ (Kc = mz /\ Pc = mz))"))
 		(define F (add-public F 'bli_takesSome '((Fi E Kd class) (bound q p set) (hKd "xSet Kd")) "T. -> E. q E. p bli_takes Fi E Kd q p"
-			(let ((with (λ (side set-q set-p) `(exp (!! opsUse q (La1i ,set-q) (exp (!! opsUse p (La1i ,set-p) (exp ,(ex '(q p) `(,side (iand ,(from 2 'anr) (iand ,(from 1 'anr) anr))))))))))))
+			(let ((with (λ (side set-q set-p) `(exp (!! opsUse q (La1i ,set-q) (!! opsUse p (La1i ,set-p) ,(ex '(q p) `(,side (iand ,(from 2 'anl) (iand ,(from 1 'anr) anr))))))))))
 				(named `(cases ,(with 'orld 'hKd 'blm_addSet) ,(with 'orrd (num 0) (num 0)))))))
-		(def F pub bli_cheap ((Ku Kp Kq class)) wff #"(pNat Ku /\ ~ paLT u40 Ku) /\ ((pNat Kp /\ ~ paLT u300 Kp) /\ (pNat Kq /\ ~ paLT u40 Kq))")
+		(def F pub bli_cheap ((Ku Kp Kq class)) wff #"(pNat Ku /\ ~ paLT u40 Ku) /\ ((pNat Kp /\ ~ paLT (pAdd u200 u100) Kp) /\ (pNat Kq /\ ~ paLT u40 Kq))")
 
 		# --Less room for what the row itself takes
 		(define (spends-text) "blt_sum C F n -> E. t (blt_sum C T t /\\ ~ paLT n (pAdd t K))")
@@ -84,7 +84,7 @@
 		(theorem F bli_hasNat ((D class)) (str "pNat D -> pNat " (has-for "D")) (proof (by lia)))
 		(theorem F bli_rowNat ((D class)) (str "pNat D -> pNat " (steps-for "D")) (proof (by lia)))
 		(theorem F bli_itemPays ((D Kp Po Pu class))
-			(str #"((pNat D /\ pNat Kp) /\ (pNat Po /\ pNat Pu)) /\ ((~ paLT u300 Kp /\ ~ paLT (pMul u40 D) Po) /\ ~ paLT (pMul u40 (pAdd D u1)) Pu) -> ~ paLT " (has-for "D") " " (takes "D" "Po" "Pu"))
+			(str #"((pNat D /\ pNat Kp) /\ (pNat Po /\ pNat Pu)) /\ ((~ paLT (pAdd u200 u100) Kp /\ ~ paLT (pMul u40 D) Po) /\ ~ paLT (pMul u40 (pAdd D u1)) Pu) -> ~ paLT " (has-for "D") " " (takes "D" "Po" "Pu"))
 			(proof (by lia :cert ((1 1) (2 1) (0 1)))))
 		(theorem F bli_selfLess ((D class)) "pNat D -> ~ paLT D D" (proof (by lia)))
 		(define (few i r j w) `(Lsyl anl (Lsyl (!! bcn_drawnFew ,i ,r ,j ,w) Lid)))
