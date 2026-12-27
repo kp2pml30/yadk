@@ -65,6 +65,7 @@
 							(Lsyl (!! bli_tillEnds ,@ends-names2) ,(from 2 1 'anr 'anr)))))))))))
 
 		# --With the 1st item at work
+		(theorem F bli_enteredNone ((Fi class) (bound x f set)) "T. -> blr_entered mz Fi" (named `(orld ,same)))
 		(define F (add-closed F 'bli_worksOf
 			`((Gi wff) (,@run-args Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y Fi E X Is I T Xb Js Ij Na Nc P L R N class) (b set) (dummies m u g v k q x2 f2 ,@ends-names2 k3 e3 x3 l3 set)
 				,@(sets '(G H W Z F Sr D I T Xb Na Nc N Fi E X Is)) ,@(known-hyps "(pr (blt_with Fi E X) Is)"))
@@ -73,7 +74,7 @@
 				`(Lsyl (!! bli_worksSet m u g) ,(all-in '(m u g) `(exp ,(open-from (on 'anr 'anr 'anl)
 					`(Lmpd (iand (iand (iand
 									(iand (iand (iand ,(from 2 1 'anl 'anl) ,(fst row)) ,(snd row)) ,(from 2 1 'anl 'anr))
-									(iand (iand (iand (orld ,same) (La1i (ax_mp tru (!! bli_unfusedNone x2 f2)))) (iand ,(g 2 'hBz) (iand ,(snd (snd (fst goes))) ,(g 2 'hMost)))) ,(g 2 'hSum)))
+									(iand (iand (iand (La1i (ax_mp tru (!! bli_enteredNone x2 f2))) (La1i (ax_mp tru (!! bli_unfusedNone x2 f2)))) (iand ,(g 2 'hBz) (iand ,(pth goes 'anl 'anl 'anr 'anr) ,(g 2 'hMost)))) ,(g 2 'hSum)))
 								(iand (iand ,(from 2 2 'anl) ,no-due) ,(from 2 2 'anr)))
 							(Lsyl (!! bli_tillEnds ,@ends-names2) ,(from 2 1 'anr 'anr)))
 						(Lsyl (bli_runsAt ,S ,S ,S ,(num 0) sSr sD sI ,S ,S blm_addSet ,S ,S ,S) (Lmpd (iand ,same ,same)
