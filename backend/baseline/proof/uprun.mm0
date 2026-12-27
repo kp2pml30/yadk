@@ -5,3 +5,4 @@ def blp_fine (K: class) (.c: set): wff = $ E. c (blp_closed c /\ K e. c) $;
 def blp_fines (.k: set): class = $ {k | blp_fine k} $;
 --| The runtime is a program with such bodies, and with types of terms
 theorem blp_runtimeProgram (P: class): $ blv_runtime P -> blp_program P blp_fines $;
+theorem blp_startedProgram (P: class): $ blv_runtime P -> blp_program (blv_started P) blp_fines $;
