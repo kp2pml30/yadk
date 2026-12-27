@@ -133,7 +133,7 @@
 		(theorem F blp_listedFor ((G X0 X1 X2 U X class) (x set)) (str "x = X -> ((T. -> " (listed-set "x") ") <-> (T. -> " (listed-set "X") "))") (proof (by congr)))
 		(theorem F blp_listedNats ((G X0 X1 X2 U class) (x set) (hn #"pNat G /\ (pNat X0 /\ (pNat X1 /\ pNat X2))")) (str "T. -> " (listed-set "x")) '(La1i (ax_mp hn blp_listedSet)))
 		(theorem F blp_listedAny ((G X0 X1 X2 U X class) (bound x set) (hX "xSet X") (hn #"pNat G /\ (pNat X0 /\ (pNat X1 /\ pNat X2))")) (listed-set "X")
-			(named `(ax_mp tru ,(wits '((x hX)) '(mpbid (Lsyl blp_listedFor anr) (La1i (blp_listedNats hn)))))))
+			(named `(ax_mp tru (ax_mp tru ,(wits '((x hX)) '(mpbid (Lsyl blp_listedFor anr) (La1i (blp_listedNats hn))))))))
 		(define (new-call F name word side)
 			(add-theorem F name '((B C D L class) (bound y set)) (str "blp_callsBelow blc_op_new B C D L -> paLT (pAdd u1 " word ") L")
 				(wits '((y blm_addSet)) `(mpbid (Lsyl blp_belowFor anr) (Lmpd (orrd (orrd (orld (iand ,same (,side anr))))) (Lsyl (!! eal y) anl))))))
