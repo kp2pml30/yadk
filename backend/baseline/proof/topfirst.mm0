@@ -1,0 +1,9 @@
+import "topmost.mm0";
+import "aheads-lisp.mm0";
+import "onlynext.mm0";
+--| The input is still there after what changes nothing of it
+theorem blt_inputStays (S O M U I N V: class) (hI: $ xSet I $) (hN: $ xSet N $): $ ble_input O U I N V /\ (blm_same S O M /\ blm_far S (blm_span I (pAdd I N))) -> ble_input M U I N V $;
+--| The first record of a program of rank 2 is such a place
+theorem blt_topStart (A S Dp O W I N V P: class) (hI: $ xSet I $) (hN: $ xSet N $):
+  $ (ble_input O (blr_outside A S) I N V /\ blm_far (blm_span A (pAdd A W)) (blm_span I (pAdd I N))) /\ blv_spellsLisp V N P ->
+    blt_topPlace A S (pAdd I N) Dp O W (pAdd I u40) $;
