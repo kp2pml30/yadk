@@ -1,0 +1,7 @@
+import "frontreal.mm0";
+import "free-direct.mm0";
+--| The octets `lct_file` in front of a text are the runtime, and it is the program `lct_blocks`
+theorem lct_fileIsFront: $ lct_front lct_file (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))))) lct_blocks $;
+--| The compiler with the real runtime is correct for the strict and for the free meaning, if the reader and the baseline do what is asked of them there
+theorem lm_fileCorrect: $ lct_reader lct_file /\ lct_baseline lct_file -> lm_correct (lcc_directFor lct_file) $;
+theorem lf_fileCorrect: $ lct_reader lct_file /\ lct_baseline lct_file -> lf_correct (lcc_directFor lct_file) $;
