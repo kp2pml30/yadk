@@ -205,22 +205,23 @@
 		(theorem F blp_ofCountAt ((T class) (g p j w m c q l set)) #"T = blp_state g p j w m /\ g = pr c (pr q l) -> T = blp_state (pr c (pr q l)) p j w m" '(mpbid (Lsyl blp_frontFor anr) anl))
 		(theorem F blp_quietAt ((Es K I B C D Is Js class) (bound z k set)) (str #"blp_quietTo Es K I B C D Is Js -> blp_callsBelow I B C D k /\ " (passes "Is" "z" "k") " -> blp_course Es K Js z") '(Lsyl (!! eal k) (!! eal z)))
 		(theorem F blp_belowCount ((I B C D X Y class)) "X = Y -> (blp_callsBelow I B C D X <-> blp_callsBelow I B C D Y)" (proof (by congr)))
-		(theorem F pub blp_quietRecounts ((A V K Es G Q W class) (u f i n a b c d v e x r y set))
+		(theorem F blp_callsUnder ((I B C D G class) (c q l set) (bound r5 s5 set))
+			#"E. r5 E. s5 (G = pr r5 s5 /\ blp_callsBelow I B C D r5) -> (G = pr c (pr q l) -> blp_callsBelow I B C D c)"
+			(named `(!! eex r5 (!! eex s5 (exp (mpbid (Lsyl blp_belowCount (Lsyl anl (xInjD ,V ,V ,V (xSetP ,V ,V) ,(tr (sym (on 'anl 'anl)) 'anr)))) ,(on 'anl 'anr)))))))
+		(theorem F pub blp_quietRecounts((A V K Es G Q W class) (u f i n a b c d v e x r y set))
 			(str #"(blp_isQuiet i /\ f = " put-item #") /\ blp_quietTo Es K i b c d r y -> blr_recounts (blp_lo A V K Es G Q W) u (pr (blt_with f e x) r) y")
-			# the premise with the member of `Lo`, then what is opened: 1 the state, 2 that behind the item, 3 its parts, 4 the counts, 5 the count with the calls
-			(let* ((of (λ (i . steps) (apply from (cons (- 5 i) (cons 'anr steps))))) (given (λ steps (apply from (cons 5 (cons 'anl steps))))) (quiet (given 'anl 'anl))
+			# the premise with the member of `Lo`, then what is opened: 1 the state, 2 that behind the item, 3 its parts, 4 the counts
+			(let* ((of (λ (i . steps) (apply from (cons (- 4 i) (cons 'anr steps))))) (given (λ steps (apply from (cons 4 (cons 'anl steps))))) (quiet (given 'anl 'anl))
 					(says (λ (d) `(Lsyl (blp_stepOut ,@(map (λ (_) V) (iota 0 1 9))) (iand (Lsyl anr (Lsyl blp_quietNeither ,(from d 'anl 'anl 'anl))) (mpbid (Lsyl blp_stepItem ,(from d 'anl 'anl 'anr)) ,(from (- d 2) 'anr 'anr))))))
 					(turn `(Lsyl blp_quietTurn (iand ,quiet (iand ,(of 3 'anl 'anl 'anr) ,(of 3 'anl 'anr)))))
-					(count-is `(Lsyl anl (xInjD ,V ,V ,V (xSetP ,V ,V) ,(tr (sym (of 5 'anl)) (of 4 'anl 'anl)))))
-					(passed `(iand (iand ,(of 2 'anl) (Lsyl anr ,(says 5)))
+					(passed `(iand (iand ,(of 2 'anl) (Lsyl anr ,(says 4)))
 						(Lsyl (!! blp_ofCountOf q9 l9 p j w m1) (iand (Lsyl blp_ofCountAt (iand ,(fst turn) ,(of 4 'anl 'anl))) ,(of 4 'anl 'anr))))))
 				(named `(Lsyl (!! blp_recountsOf m) (!! iald m (exp
 					,(open '(Lsyl (!! blp_loItem s t y1) anr) (list '(s) (open (on 'anr 'anr) (list '(t)
 						(open `(Lsyl anl ,(says 2)) (list '(g h p q j k u1 w m1 z1)
 							(open (on 'anr 'anl 'anr 'anl 'anl) (list '(c9 q9 l9)
-								(open (from 1 'anr 'anr) (list '(r5 s5)
-									`(Lsyl blp_loMade (iand
-										(Lmpd (iand (mpbid (Lsyl blp_belowCount ,count-is) ,(of 5 'anr)) ,passed) (Lsyl (!! blp_quietAt t c9) ,(given 'anr)))
-										(mpbird (Lsyl blp_memoryC (iand ,same ,(fst turn)))
-											(Lsyl blp_memoryStill (iand ,(snd turn) (mpbid (Lsyl blp_memoryC (iand ,same ,(of 3 'anl 'anl 'anl))) ,(of 1 'anl)))))))))))))))))))))))
+								`(Lsyl blp_loMade (iand
+									(Lmpd (iand (Lmpd ,(of 4 'anl 'anl) (Lsyl (!! blp_callsUnder r5 s5) ,(of 3 'anr))) ,passed) (Lsyl (!! blp_quietAt t c9) ,(given 'anr)))
+									(mpbird (Lsyl blp_memoryC (iand ,same ,(fst turn)))
+										(Lsyl blp_memoryStill (iand ,(snd turn) (mpbid (Lsyl blp_memoryC (iand ,same ,(of 3 'anl 'anl 'anl))) ,(of 1 'anl)))))))))))))))))))))
 	))

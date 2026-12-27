@@ -163,16 +163,15 @@
 			`(!! opsUse y (La1i blm_addSet) (mpbid (Lsyl blp_belowFor anr) (Lmpd (orrd (orld (iand (orld ,same) anr))) (Lsyl (!! eal y) anl)))))
 		(theorem F blp_anyTurn ((E class) (b c0 d v e sa sb set) (bound g h p q j k u w y z r s c1 s1 l1 c2 s2 l2 r1 s3 y2 set))
 			"blp_stepSays E blc_any_block b c0 d v e sa sb -> blp_anyTurned E sa sb b"
-			(let* ((parts (on 'anr 'anl 'anr)) (first-of `(Lsyl ,(on 'anr 'anl 'anl) ,(up 3))) (part-at (λ (d lemma . path) `(Lsyl ,lemma (Lsyl ,(apply pth (cons parts path)) ,(up d)))))
-					(part-of (λ (lemma . path) (apply part-at (cons 3 (cons lemma path))))) (counts (from 2 'anr)) (leaves (from 1 'anr)))
+			(let* ((parts (on 'anr 'anl 'anr)) (first-of `(Lsyl ,(on 'anr 'anl 'anl) ,(up 2))) (part-at (λ (d lemma . path) `(Lsyl ,lemma (Lsyl ,(apply pth (cons parts path)) ,(up d)))))
+					(part-of (λ (lemma . path) (apply part-at (cons 2 (cons lemma path))))) (counts (from 1 'anr)) (leaves (on 'anr)))
 				(named (open 'Lid (list '(g h p q j k u w y z)
 					(open `(Lsyl (!! blp_anyCounts c1 s1 l1) ,(pth parts 'anl 'anl)) (list '(c1 s1 l1)
 						(open (part-at 1 '(!! blp_anyLeaves c2 s2 l2) 'anr 'anr 'anr) (list '(c2 s2 l2)
-							(open (from 2 'anr 'anr) (list '(r1 s3)
-								(ex '(c1 s1 l1 p j u w y z) `(iand (iand ,(states-of first-of part-of '(blp_anyStages blp_anyLambdas) counts)
-										(iand ,(part-of 'blp_anyBooks 'anr 'anr 'anl) (iand (iand (Lsyl blp_notZero (iand ,(seen-is leaves counts) ,(pth leaves 'anl 'anr))) ,(pth leaves 'anr))
-											,(part-of '(!! blp_anyNames s4 x4) 'anr 'anr 'anl))))
-									(mpbid (Lsyl blp_isAbove ,(fst `(xInjD ,V ,V ,V ,pair ,(tr (sym (on 'anr 'anl)) (pth counts 'anl 'anl))))) (Lsyl (!! blp_anyBelow y2) ,(on 'anr 'anr))))))))))))))))
+							(ex '(c1 s1 l1 p j u w y z) `(iand (iand ,(states-of first-of part-of '(blp_anyStages blp_anyLambdas) counts)
+									(iand ,(part-of 'blp_anyBooks 'anr 'anr 'anl) (iand (iand (Lsyl blp_notZero (iand ,(seen-is leaves counts) ,(pth leaves 'anl 'anr))) ,(pth leaves 'anr))
+										,(part-of '(!! blp_anyNames s4 x4) 'anr 'anr 'anl))))
+								(Lsyl (!! blp_anyBelow y2) (Lmpd ,(pth counts 'anl 'anl) (Lsyl (!! blp_callsUnder r1 s3) ,(from 2 'anr 'anr)))))))))))))))
 
 		# --`Lo` where the program starts
 		(define lo "(blp_lo A V K Es G Q W)")
