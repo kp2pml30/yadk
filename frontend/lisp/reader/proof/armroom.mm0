@@ -1,0 +1,8 @@
+import "armweights.mm0";
+--| Two stack slots, disjoint from the reader and the node whose link supplies the second arm
+theorem lrl_choiceRoom (P L M A Q K V G H F X Y I W: class) (p u s: set) {r: set}:
+  $ (lrc_ready P L M A Q K /\ lrl_does M (lrc_nodes A Q) V (lrc_symbols A Q) u2 p G H F X Y I W) /\
+    (lrl_stack M (lrc_todos A Q) u s /\ ~ paLT (lrc_consts_at A Q) (pAdd u u80)) ->
+    E. r (((blm_area M u u80 /\ blm_apart (pAdd A mz) (pAdd A blc_size_reader) (pAdd u mz) (pAdd u u80)) /\
+      (blm_area M p u20 /\ blm_apart (pAdd A mz) (pAdd A blc_size_reader) (pAdd p mz) (pAdd p u20))) /\
+      (blm_apart (pAdd u mz) (pAdd u u80) (pAdd p mz) (pAdd p u20) /\ mem_raw_loadRel M (pAdd p u10) u8 r)) $;
