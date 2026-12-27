@@ -1,0 +1,43 @@
+import "every.mm0";
+import "rowgoes.mm0";
+import "tolled-objects.mm0";
+import "pairpays.mm0";
+import "fitted.mm0";
+--| The changes of a row of rank 1 are at most 1 more than the words of its item, all of which are read
+theorem bld_makesFew (Fi E D: class): $ pNat E /\ bld_makes Fi E D -> (pNat D /\ ~ paLT (pAdd E u1) D) $;
+theorem bld_makesDrawn (Fi E D: class): $ bld_makes Fi E D -> blt_drawn Fi E = E $;
+--| A row of any rank from its block `Bl` on, whatever is left of the changes
+def bli_rowAny (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Ts Yn P L R N Kt Kc Bl: class) (b: set) (.r: set): wff =
+  $ A. r blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Ts Yn r Kt Kc Bl P L R N b $;
+--| From `go` on it may make any number `Kd` of changes that isn't below its own
+theorem bli_rowGoes (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Ts Yn P L R N Rn Kt Kd Kc Oo Qo Bl: class) (b: set)
+  (hM: $ xSet M $) (hA: $ xSet A $) (hOo: $ xSet Oo $) (hQo: $ xSet Qo $) (hBl: $ xSet Bl $):
+  $ (((blr_rowed J A L /\ pNat Kt) /\ (Fi = pr Oo Qo /\ blb_row Oo Bl)) /\ ((pNat Kd /\ pNat Kc) /\ ~ paLT Kd Kc)) /\
+      bli_rowAny J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Ts Yn P L R N Kt Kc Bl b ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Ts Yn Rn (pAdd (Tb1 (Tb1 u2)) Kt) Kd bln_go P L R N b $;
+theorem bli_objectGoes (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Ts Yn P L R N Kd Rn: class) (b: set) (hM: $ xSet M $) (hA: $ xSet A $):
+  $ ((blr_rowed J A L /\ pNat E) /\ bld_makes Fi E Kd) /\
+      bpr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Ts Yn P L R N b ->
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Ts Yn Rn (pAdd (Tb1 (Tb1 u2)) (pAdd (pMul u80 E) u400)) Kd bln_go P L R N b $;
+--| What the pairs of rank 1 ask, whatever the state
+def bli_objectsReady (A B C O S Nb Ev Eh Lo Bs: class): wff = $
+  ((((blr_quiet A B C S Nb Ev Eh Lo /\ blr_learns A B C S Nb Ev Eh Lo) /\ (blr_above Ev A /\ blr_renews A Nb Ev Eh)) /\ blr_calledThere A Lo) /\ blr_tallies A Nb Lo (blr_objectPairs Bs)) /\
+    ((blr_knowsOn A Bs Ev Lo /\ blr_atLeast Eh A) /\ bls_order A B C O S) $;
+--| Each of them has a row, which makes some number of changes
+theorem bli_objectMakes (A B C O S Nb Dp Ev Eh Lo Fi E X Is Y Ts Yn Bs: class) {c: set}
+  (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hE: $ xSet E $) (hX: $ xSet X $) (hDp: $ blr_pushesLow A Dp $)
+  (hFi: $ xSet Fi $) (hYn: $ xSet Yn $) (hTs: $ xSet Ts $):
+  $ bli_objectsReady A B C O S Nb Ev Eh Lo Bs /\ pr (pr Y (pr (blt_with Fi E X) Is)) (pr Yn Ts) e. blr_objectPairs Bs -> E. c bld_makes Fi E c $;
+--| With them it goes from any state, where all that is known has the number `Cn` of names
+theorem bli_objectAnylift (J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Fi E X Is Y Ts Yn Kd P L R Bs Cn: class) (b: set)
+  (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hE: $ xSet E $) (hX: $ xSet X $) (hDp: $ blr_pushesLow A Dp $)
+  (hFi: $ xSet Fi $) (hYn: $ xSet Yn $) (hTs: $ xSet Ts $) (hCn: $ xSet Cn $):
+  $ (bli_objectsReady A B C O S Nb Ev Eh Lo Bs /\ ((pNat E /\ blr_rowed J A L) /\ bld_makes Fi E Kd)) /\ pr (pr Y (pr (blt_with Fi E X) Is)) (pr Yn Ts) e. blr_objectPairs Bs ->
+    bli_anylift J Vf A B C O S Ls Ad Nb Zs Dp (blr_sized Ev A Cn) Eh Lo Fi E X Is Y Ts Yn Kd (pAdd (Tb1 (Tb1 u2)) (pAdd (pMul u80 (blt_drawn Fi E)) u400)) P L R b $;
+--| An item that starts a block goes from whatever is known, `Y`, if the names `Hk` of its pair have that number too
+theorem bli_objectAnyliftOpen (J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Fi E X Is Y Ts Yn Kd P L R Bs Cn Hk: class) (b: set) {t: set}
+  (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hIs: $ xSet Is $) (hY: $ xSet Y $) (hE: $ xSet E $) (hX: $ xSet X $) (hDp: $ blr_pushesLow A Dp $)
+  (hFi: $ xSet Fi $) (hYn: $ xSet Yn $) (hTs: $ xSet Ts $) (hCn: $ xSet Cn $) (hHk: $ xSet Hk $):
+  $ (bli_objectsReady A B C O S Nb Ev Eh Lo Bs /\ ((pNat E /\ blr_rowed J A L) /\ bld_makes Fi E Kd)) /\ (blr_fitting Cn Hk /\
+      (pr (pr Hk (pr (blt_with Fi E X) Is)) (pr Yn Ts) e. blr_objectPairs Bs /\ (blt_opens (blt_with Fi E X) /\ ~ E. t Fi = pr blc_op_start t))) ->
+    bli_anylift J Vf A B C O S Ls Ad Nb Zs Dp (blr_sized Ev A Cn) Eh Lo Fi E X Is Y Ts Yn Kd (pAdd (Tb1 (Tb1 u2)) (pAdd (pMul u80 (blt_drawn Fi E)) u400)) P L R b $;

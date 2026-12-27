@@ -64,22 +64,24 @@
 
 		# --A block with `blp_ok` is there, so its word leads to it
 		(define args "(sxd_from1 (cgr_w A mz))")
-		(theorem F blr_goTypes ((A class)) (str "yb_types " args " = sxd_from1 (sxd_cons (yb_bv u40) mz)") '(cgr_typesFrom cgr_typesOne))
+		(define word-set `(xSetP ,(num 0) ,(num 64)))
+		(theorem F blr_goTypes ((A class) (hA "xSet A")) (str "yb_types " args " = sxd_from1 (sxd_cons (yb_bv u40) mz)") `(ax_mp (ax_mp cgr_typesNil (cgr_typesCons ,word-set hA)) cgr_typesFrom))
 		(theorem F blr_goTypesSetC ((S T class)) "S = T -> (xSet S <-> xSet T)" (proof (by congr)))
-		(theorem F blr_goTypesSet ((A class)) (str "xSet (yb_types " args ")") `(ax_mp (ax_mp blr_goTypes sxd_from1Set) (ax_mp blr_goTypes (bi2i blr_goTypesSetC))))
+		(theorem F blr_goTypesSet ((A class) (hA "xSet A")) (str "xSet (yb_types " args ")")
+			`(ax_mp (ax_mp (ax_mp ,(num 0) (ax_mp ,word-set sxd_consSet)) sxd_from1Set) (bi2i (ax_mp (blr_goTypes hA) blr_goTypesSetC))))
 		(theorem F blr_okBlock ((P L R I M G N class) (b set) (bound j set)) #"blp_ok P L R I M G b N -> E. j (pr I (pr (yb_types G) j) e. P /\ blp_goes P L R M G j b N)" (named 'Lid))
-		(theorem F blr_okLeads ((P L R I M A N class) (b set) (hI "xSet I")) (str #"yb_layout P L /\ blp_ok P L R I M " args " b N -> blp_leads P L R (blm_word L I) M " args " b N")
+		(theorem F blr_okLeads ((P L R I M A N class) (b set) (hI "xSet I") (hA "xSet A")) (str #"yb_layout P L /\ blp_ok P L R I M " args " b N -> blp_leads P L R (blm_word L I) M " args " b N")
 			(named (open '(Lsyl (!! blr_okBlock j) anr) (list '(j)
-				`(Lmpd ,(on 'anl 'anr) (Lsyl (blm_leads hI blr_goTypesSet xSetS) (iand ,(on 'anl 'anl) ,(on 'anr 'anl))))))))
+				`(Lmpd ,(on 'anl 'anr) (Lsyl (blm_leads hI (blr_goTypesSet hA) xSetS) (iand ,(on 'anl 'anl) ,(on 'anr 'anl))))))))
 
 		# --The op of an item of a higher rank, at its place
 		(theorem F blr_opWordC ((M T Q I K class)) "I = K -> (blt_at M T Q mz I <-> blt_at M T Q mz K)" (proof (by congr)))
 		(theorem F blr_headAll ((M T Q Fi E class) (bound i n a b0 c d v set))
 			(str #"blt_head M T Q Fi E -> E. i E. n E. a E. b0 E. c E. d E. v (Fi = blt_put i n a b0 c d v /\ (((blt_at M T Q mz i /\ blt_at M T Q blf_work_n n) /\ (blt_at M T Q blf_work_a a /\ blt_at M T Q blf_work_b b0)) /\ "
 				#"((blt_at M T Q blf_work_c c /\ blt_at M T Q blf_work_d d) /\ blt_at M T Q blf_work_v v)))") (named 'anr))
-		(theorem F blr_headOp ((M T Q Fi E K R class) (hK "xSet K")) #"blt_head M T Q Fi E /\ Fi = pr K R -> blt_at M T Q mz K"
+		(theorem F blr_headOp ((M T Q Fi E K R class) (hK "xSet K") (hR "xSet R"))#"blt_head M T Q Fi E /\ Fi = pr K R -> blt_at M T Q mz K"
 			(named (open '(Lsyl (!! blr_headAll i n a b0 c d v) anl) (list '(i n a b0 c d v)
-				`(mpbid (Lsyl blr_opWordC ,(fst `(xInjD xSetS ,(apply pS (map (λ (_) 'xSetS) (iota 0 1 6))) hK xSetS (mEqTrd (opsSym ,(on 'anr 'anl)) ,(on 'anl 'anr))))) ,(on 'anr 'anr 'anl 'anl 'anl))))))
+				`(mpbid (Lsyl blr_opWordC ,(fst `(xInjD xSetS ,(apply pS (map (λ (_) 'xSetS) (iota 0 1 6))) hK hR (mEqTrd (opsSym ,(on 'anr 'anl)) ,(on 'anl 'anr))))) ,(on 'anr 'anr 'anl 'anl 'anl))))))
 
 		# --The lift
 		(define (lift rg rn kt kc bl) (str "blr_lift J V Vf M A B C O S G I Q H Sr D W Z F " rg " Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Ts Yn " rn " " kt " " kc " " bl " P L R N b"))
@@ -87,13 +89,13 @@
 		(theorem F blr_goSteps ((K N class)) (str #"pNat K /\ pNat N -> pAdd " go-steps " (pAdd K N) = pAdd (pAdd " go-steps " K) N") (proof (by lia)))
 		(define lift-classes '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Ts Yn Rn Kt Kc P L R N))
 		(define given #"((blr_rowed J A L /\ (Fi = pr Ko Qo /\ blb_row Ko Bl)) /\ pNat Kt)")
-		(define F (add-public F 'blr_liftGo `((,@lift-classes Ko Qo Bl class) (b set) (hM "xSet M") (hKo "xSet Ko") (hBl "xSet Bl"))
+		(define F (add-public F 'blr_liftGo `((,@lift-classes Ko Qo Bl class) (b set) (hM "xSet M") (hA "xSet A") (hKo "xSet Ko") (hQo "xSet Qo") (hBl "xSet Bl"))
 			(str given #" /\ " (lift "Rg" "Rn" "Kt" "Kc" "Bl") " -> " (lift "Rg" "Rn" (str "(pAdd " go-steps " Kt)") "Kc" "bln_go"))
 			(let* ((own (on 'anl 'anl 'anl)) (row (pth own 'anr)) (state (on 'anr 'anl 'anl)) (ready (pth state 'anl 'anl)) (high (pth state 'anl 'anr 'anl 'anl)) (core (pth state 'anr 'anl 'anl 'anl))
 					(area (snd ready)) (nat-n (pth ready 'anl 'anr)) (nat-kt (on 'anl 'anl 'anr)) (small `(Lsyl blr_rowBelow ,(snd row)))
-					(op `(Lsyl (blr_headOp hKo) (iand ,(pth high 'anr 'anl) ,(fst row)))) (at-item (fst high)) (zero `(Lsyl blm_zero ,(fst (snd `(Lsyl blm_loadBits ,at-item)))))
+					(op `(Lsyl (blr_headOp hKo hQo) (iand ,(pth high 'anr 'anl) ,(fst row)))) (at-item (fst high)) (zero `(Lsyl blm_zero ,(fst (snd `(Lsyl blm_loadBits ,at-item)))))
 					(row-area `(Lsyl blr_goArea (iand ,area ,small)))
-					(leads `(Lsyl (blr_okLeads hBl) (iand ,(pth ready 'anl 'anl 'anl) (Lmpd anr ,(on 'anl 'anr))))))
+					(leads `(Lsyl (blr_okLeads hBl hA) (iand ,(pth ready 'anl 'anl 'anl) (Lmpd anr ,(on 'anl 'anr))))))
 				(named `(exp (mpbid ,(congr 'congr_blp_ok same same same same same same same `(Lsyl blr_goSteps (iand ,nat-kt ,nat-n)))
 					(Lsyl (!! blw_goRow_in m hM) (iand (iand (iand ,(pth ready 'anl 'anl) (sylc pAddNat ,nat-kt ,nat-n)) ,area) (iand
 						(!! iald m (exp (mpbid (Lsyl blr_goLead anr) (Lsyl ,leads anl))))
@@ -134,7 +136,7 @@
 				(named `(iand (iand (iand ,(part 'anl 'anl 'anl) (iand ,(part 'anl 'anl 'anr 'anl) (Lsyl blr_withinFewer (iand anl ,(part 'anl 'anl 'anr 'anr))))) ,(part 'anl 'anr)) ,(part 'anr))))))
 
 		# --So a row that makes `Ko` changes has a lift with any number from there on
-		(theorem F blr_fewerRoom ((Rg Kc Ko T Rn class)) (str #"((pNat Ko /\ pNat T) /\ pNat Rn) /\ (Kc = pAdd Ko T /\ Rg = pAdd Kc Rn) -> Rg = pAdd Ko " more) (proof (by lia)))
+		(theorem F blr_fewerRoom ((Rg Kc Ko T Rn class)) (str #"((pNat Ko /\ pNat T) /\ pNat Rn) /\ (Kc = pAdd Ko T /\ Rg = pAdd Kc Rn) -> Rg = pAdd Ko " more) (proof (by lia :cert ((0 1) (1 1)))))
 		(define F (add-public F 'blr_liftFewer `((,@(filter (λ (c) (not (memq c '(P L R N)))) lift-classes) Ko T Bl P L R N class) (b set))
 			(str #"((pNat Ko /\ pNat T) /\ Kc = pAdd Ko T) /\ " (lift "Rg" more "Kt" "Ko" "Bl") " -> " (lift "Rg" "Rn" "Kt" "Kc" "Bl"))
 			(let* ((state (λ way (apply on (append '(anr anl) way)))) (sum (on 'anl 'anl)) (nat-t (pth sum 'anl 'anr)) (nat-rn (state 'anr 'anr 'anr)))
