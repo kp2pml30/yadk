@@ -49,10 +49,10 @@
 				`(Lsyl (!! blm_areaWord x) (iand ,(on 'anl 'anl) (iand ,(on 'anr 'anl) (Lsyl blr_inArea (iand
 					(iand (iand ,(pth order 'anl 'anl) (iand ,(pth end 'anl) ,(pth order 'anl 'anr))) (iand (iand ,(pth order 'anr 'anl 'anl) ,(pth end 'anr 'anr)) ,(pth order 'anr 'anr))) anr)))))))
 		(define kept (str "(" bounds #" /\ blm_same (blr_inner A B S (pAdd Z blc_size_branch)) M N)"))
-		(theorem F blr_ownStays ((M N A B C O S Z Q X class) (hQ "xSet Q")) (str "(" kept #" /\ " inside ") -> mem_raw_loadRel M Q u8 X -> mem_raw_loadRel N Q u8 X")
+		(theorem F blr_keptWordStays ((M N A B C O S Z Q X class) (hQ "xSet Q")) (str "(" kept #" /\ " inside ") -> mem_raw_loadRel M Q u8 X -> mem_raw_loadRel N Q u8 X")
 			(named `(Lsyl (!! blr_branchStays x hQ) (iand (iand (iand ,(on 'anl 'anl 'anl) ,(on 'anl 'anl 'anr 'anr)) anr) ,(on 'anl 'anr)))))
 		(theorem F blr_seesStays ((W M N A B C O S Z P Q class) (hQ "xSet Q")) (str "(" kept #" /\ " inside ") -> bls_sees W M P Q -> bls_sees W N P Q")
-			(named '(!! alimd x (Lsyl imim2 (blr_ownStays hQ)))))
+			(named '(!! alimd x (Lsyl imim2 (blr_keptWordStays hQ)))))
 
 		# --The open branch in N: its mark K, its hole at E, and the word Fu of the comparison that was fused into the jump
 		(define (word m base name x) (str "mem_raw_loadRel " m " (pAdd " base " blf_" name ") u8 " x))
@@ -64,7 +64,7 @@
 		(theorem F blr_branchKept ((M N R A B C O S Z G Oo K E Fu class))
 			(str #"(" bounds #" /\ blm_same (blr_inner A B S (pAdd Z blc_size_branch)) N R) -> blr_branch M N A Z G Oo K E Fu -> blr_branch M R A Z G Oo K E Fu")
 			(let* ((at (λ (name) `(iand anl (Lsyl blr_atIn (iand (iand ,(numbers-of (on 'anl 'anl)) (La1i (iani ,(bkM-nat (offset name)) ,(le (offset name) (- size 8))))) ,same)))))
-					(word (λ (name . path) `(Lmpd ,(apply on (cons 'anr path)) (Lsyl (blr_ownStays blm_addSet) ,(at name)))))
+					(word (λ (name . path) `(Lmpd ,(apply on (cons 'anr path)) (Lsyl (blr_keptWordStays blm_addSet) ,(at name)))))
 					(sees (λ (name . path) `(Lmpd ,(apply on (cons 'anr path)) (Lsyl (blr_seesStays blm_addSet) ,(at name))))))
 				(named `(exp (iand
 					(iand (iand ,(on 'anr 'anl 'anl 'anl) ,(word "blf_branch_mark" 'anl 'anl 'anr))
