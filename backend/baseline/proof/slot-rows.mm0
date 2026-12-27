@@ -2,13 +2,14 @@ import "cuts.mm0";
 import "anys.mm0";
 import "keeps.mm0";
 import "slotways.mm0";
---| What `Lo` has to give to a row that fills the next slot `Sn` of `rt`: as `blr_splitsOff`, that there is this slot, and that the items `Js` are right with 1 slot more and the same names
-def blr_splitsSlot (Lo M A Un Js Bc Sh Be Lv Sn Sl: class) (.m .n .x: set): wff =
+import "stagings.mm0";
+--| What `Lo` has to give to a row that fills the next slot `Sn` of `rt`: as `blr_splitsOff`, that there is this slot, and that the items `Js` are right with 1 slot more
+def blr_splitsSlot (Lo M A Un Js Bc Sh Be Lv Sn Sl: class) (.m: set): wff =
   $ ((((mem_raw_loadRel M (pAdd A blf_block_count) u8 Bc /\ (pNat Bc /\ paLT Bc u10000000000)) /\ (mem_raw_loadRel M (pAdd A blf_shift) u8 Sh /\ (pNat Lv /\ pAdd Lv Sh = Bc))) /\
       (mem_raw_loadRel M (pAdd A blf_blocks_end) u8 Be /\ paLT Bc Be)) /\
       (mem_raw_loadRel M (pAdd A blf_slot) u8 Sn /\ (mem_raw_loadRel M (pAdd A blf_slots) u8 Sl /\ paLT Sn Sl))) /\
-    A. m ((blm_same (blr_recording A) M m /\ (mem_raw_loadRel m (pAdd A blf_block_count) u8 (pAdd u1 Bc) /\
-      (mem_raw_loadRel m (pAdd A blf_slot) u8 (pAdd u1 Sn) /\ E. n E. x (blr_lispBook M A n x /\ blr_lispBook m A n x)))) -> pr m (pr Un Js) e. Lo) $;
+    A. m ((blm_same (blr_slotting A) M m /\ (mem_raw_loadRel m (pAdd A blf_block_count) u8 (pAdd u1 Bc) /\
+      mem_raw_loadRel m (pAdd A blf_slot) u8 (pAdd u1 Sn))) -> pr m (pr Un Js) e. Lo) $;
 --| What `row-word` makes: a new object without slots, the next block with the label `Lv` and 2 names of any type, and in it the word `Vv` and the slot `Cv` of `rt`
 def blr_wordItems (Cv Vv Lv Is: class): class =
   $ (pr (blt_with (blt_put blc_any_const u40 (Tb1 u1) mz mz mz mz) mz mz)

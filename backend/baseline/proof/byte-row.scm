@@ -69,7 +69,7 @@
 		(define (from k) (sym "blr_octetsFrom" k))
 		(define (started w k) (str "(" ready #" /\ " (ok "M" "mz" "mz" "K") #") /\ (pNat " w #" /\ paLT " w " " (number-text (bound-of k)) ") -> " (ok "M" (number-text k) w (turns (number-text k) "K"))))
 		(define F (add-theorem F (from 0) '((P L R M A W K class) (b set) (hM "xSet M")) (started "W" 0)
-			`(mpbird (Lsyl blr_octetsOkC (iand (iand ,same ,same) (iand (Lsyl blr_belowOne anr)(Lsyl blr_octetsNone ,(on 'anl 'anl 'anl 'anr))))) ,(on 'anl 'anr))))
+			`(mpbird (Lsyl blr_octetsOkC (iand (iand ,same ,same) (iand (Lsyl blr_belowOne anr) (Lsyl blr_octetsNone ,(on 'anl 'anl 'anl 'anr))))) ,(on 'anl 'anr))))
 		(define F
 			(fold
 				(λ (F k)
@@ -269,6 +269,6 @@
 				F))
 		(define F
 			(slot-row F "octets" "blc_op-octets" '(Cv Vv Lv E X) items end-way limits limit-facts
-				(list (cons 'steps steps) (cons 'step-classes '(Rv)) (cons 'lists '(X)) (cons 'places '(Lk)) (cons 'words '(E X)) (cons 'classes '(Lk Hv Rv Wv)) (cons 'sets '(E X Lk Hv Wv))
+				(list (cons 'steps steps) (cons 'counts '(Rv)) (cons 'lists '(X)) (cons 'places '(Lk)) (cons 'words '(E X)) (cons 'classes '(Lk Hv Rv Wv)) (cons 'sets '(E X Lk Hv Wv))
 					(cons 'inner inner) (cons 'inner-proof inner-proof) (cons 'word-proof word-proof) (cons 'whole whole))))
 	))
