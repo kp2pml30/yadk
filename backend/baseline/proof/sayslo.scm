@@ -56,19 +56,25 @@
 				(named (open 'Lid (list '(c1 s1 l1 g1 a1 z1 i1 j1 w1 d1) `(mpbird (Lsyl blp_countWord ,(fst `(xInjD ,V ,V ,V ,pair ,(fst front)))) ,(on 'anr 'anl 'anr 'anl)))))))
 		(theorem F blp_holdsFor ((A M S T class)) "S = T -> (blp_holds A M S <-> blp_holds A M T)" (proof (by congr)))
 		(theorem F blp_courseFor2 ((Es K R S T class)) "S = T -> (blp_course Es K R S <-> blp_course Es K R T)" (proof (by congr)))
+		# with the parts of the step at hand, whose last one says that all that the item calls is counted
+		(theorem F blp_loSaysOf ((A Es K class) (m f e x r s0 t0 g p j u1 m1 set) (bound i n a b c d v e1 x1 o r5 s5 y2 i3 n3 a3 b3 r3 c1 s1 l1 g2 a1 z1 i1 j1 w1 d1 set) (hK "xSet K"))
+			(str #"E. r5 E. s5 (g = pr r5 s5 /\ A. y2 (blp_calls " item #" y2 -> paLT y2 r5)) -> (((blp_holds A m s0 /\ (blp_course Es K r t0 /\ blp_step Es " item #" r s0 t0)) /\
+				(" is-item #" /\ s0 = blp_state g p j u1 m1)) -> blr_labelled m A K f)")
+			(let* ((is (tr (from 1 'anr 'anr 'anr) `(Lsyl blp_stateIs (iand (iand ,(from 1 'anl 'anl) ,same) (iand ,same (iand ,same ,same))))))
+					(course `(mpbid (Lsyl blp_courseFor2 ,is) (Lsyl (blp_courseStep (xSetP ,V ,pair) ,V ,V ,V) ,(from 1 'anr 'anl 'anr))))
+					(count `(Lsyl (blp_courseCount hK (xSetP (xSetP ,V ,pair) ,V) ,V ,V ,V ,triple) ,course))
+					(less `(Lmpd (Lsyl (!! blp_labelCalls i n a b c d v e1 x1 o) (iand ,(from 1 'anr 'anr 'anl) anr)) (Lsyl (!! blp_callAt y2) ,(from 1 'anl 'anr))))
+					(has `(Lsyl (!! blp_holdsCount c1 s1 l1 g2 a1 z1 i1 j1 w1 d1) (mpbid (Lsyl blp_holdsFor ,is) ,(from 1 'anr 'anl 'anl))))
+					(nat `(Lsyl lzUnderNat (iand ,(pth count 'anl 'anr) (Lsyl lzUnderNext ,less)))))
+				(named `(!! eex r5 (!! eex s5 (exp (!! iald i3 (!! iald n3 (!! iald a3 (!! iald b3 (!! iald r3 (exp
+					(iand (iand ,nat (Lsyl blp_belowLia (iand ,count (iand ,nat ,less)))) (Lsyl (!! iex r5) (iand ,has ,less)))))))))))))))
 		(theorem F blp_loSaysAt ((A V K Es G Q W class) (m u f e x r set) (bound s0 t0 y1 set) (hK "xSet K"))
 			(str "pr m (pr u (pr " item " r)) e. blp_lo A V K Es G Q W -> blr_labelled m A K f")
-			# opened: 1 the state, 2 that behind the item, 3 its parts, 4 the count, and 5 the words of the item
-			(let* ((is (tr (from 2 'anr 'anl 'anl 'anr 'anl) `(Lsyl blp_stateIs (iand (iand ,(on 'anl 'anr 'anl) ,same) (iand ,same (iand ,same ,same))))))
-					(course `(mpbid (Lsyl blp_courseFor2 ,is) (Lsyl (blp_courseStep (xSetP ,V ,pair) ,V ,V ,V) ,(from 3 'anr))))
-					(count `(Lsyl (blp_courseCount hK (xSetP (xSetP ,V ,pair) ,V) ,V ,V ,V ,triple) ,course))
-					(less `(Lmpd (Lsyl (!! blp_labelCalls i n a b c d v e1 x1 o) (iand ,(from 2 'anr 'anl 'anl 'anl) anr)) (Lsyl (!! blp_callAt y2) ,(on 'anl 'anr 'anr))))
-					(has `(Lsyl (!! blp_holdsCount c1 s1 l1 g2 a1 z1 i1 j1 w1 d1) (mpbid (Lsyl blp_holdsFor ,is) ,(from 4 'anr 'anl 'anl 'anl))))
-					(nat `(Lsyl lzUnderNat (iand ,(pth count 'anl 'anr) (Lsyl lzUnderNext ,less)))))
-				(named (open '(!! blp_loItem s0 t0 y1) (list '(s0) (open (on 'anr 'anr) (list '(t0)
-					(open (on 'anr 'anr 'anl) (list '(i n a b c d v e1 x1 g h p q j k u1 w m1 z) (open (on 'anr 'anr) (list '(r5 s5)
-						`(!! iald i3 (!! iald n3 (!! iald a3 (!! iald b3 (!! iald r3 (exp
-							(iand (iand ,nat (Lsyl blp_belowLia (iand ,count (iand ,nat ,less)))) (Lsyl (!! iex r5) (iand ,has ,less))))))))))))))))))))
+			# opened: 1 the state, 2 that behind the item, 3 its parts
+			(named (open '(!! blp_loItem s0 t0 y1) (list '(s0) (open (on 'anr 'anr) (list '(t0)
+				(open (on 'anr 'anr 'anl) (list '(i n a b c d v e1 x1 g h p q j k u1 w m1 z)
+					`(Lmpd (iand (iand ,(from 2 'anr 'anl 'anl 'anl) ,(from 1 'anr)) (iand ,(on 'anr 'anl 'anl 'anl) ,(on 'anr 'anl 'anl 'anr 'anl)))
+						(Lsyl (!! blp_loSaysOf i n a b c d v e1 x1 o r5 s5 y2 i3 n3 a3 b3 r3 c1 s1 l1 g2 a1 z1 i1 j1 w1 d1 hK) ,(on 'anr 'anr)))))))))))
 		(theorem F pub blp_loSays ((A V K Es G Q W class) (hK "xSet K")) "blr_says A K (blp_lo A V K Es G Q W)"
 			(named '(!! ax_gen m (!! ax_gen u (!! ax_gen f (!! ax_gen e (!! ax_gen x (!! ax_gen r (!! blp_loSaysAt s0 t0 y1 hK)))))))))
 	))
