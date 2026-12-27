@@ -64,7 +64,7 @@
 			(let* ((F (add-public F (called "Shown") `((Rr En ,@vars X Is Y ,@show-classes class) ,@(sets-of (append vars '(X Is Y))) ,@(sets-of show-sets))
 						(str (if asks (str "((" turns #" Rr /\ " given #") /\ " asks ")") (str "(" turns #" Rr /\ " given ")")) " -> " (shown "Y" items) " -> " (shown "Y" whole))
 						`(exp (Lsyl (blt_showsLift hSa hDa hY ,(item-set item) hIs hIa hNd ,(listed-set made) hJa hY ,zero hTx)
-							(iand anr (iand ,pair (La1i (ax_mp (ax_mp tru (!! ,shut i0 r0 x0 ,(rest-set item) ,(word-set item))) blz_liftOpens))))))))))
+							(iand anr (iand ,pair (La1i (ax_mp (ax_mp tru (!! ,shut i0 r0 x0 ,(rest-set item) ,(word-set item))) blz_liftOpens)))))))))
 				(add-public F (called "Loops") `((,@lift-classes ,@vars ,@loop-classes class) (b set) (bound m set) ,@(sets-of (append lift-vars vars)))
 					(loops (str "(" given #" /\ (blr_loStays A B C S Nb Lo /\ " (asking asks (str "blr_recounts Lo Un " whole " " items)) "))") fits items "Y" "blr_lispGrows" (mm0-name row-name) (number-text steps))
 					(loops-from row))))
