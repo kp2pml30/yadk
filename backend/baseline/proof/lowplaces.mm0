@@ -1,3 +1,4 @@
+import "../../../frontend/lisp/lower/proof/names.mm0";
 import "several.mm0";
 import "lisps.mm0";
 --| An item of rank 0 may be at each place that rank 2 allows
