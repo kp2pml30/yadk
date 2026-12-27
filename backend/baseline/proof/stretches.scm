@@ -17,6 +17,7 @@
 		(define zero (num 0))
 		(define one (num 1))
 		(define item-set (pS (pS S S S) S))
+		(define bare-set (pS (pS S (num 0) (num 0)) S))
 		(define (inj a b c d eq) `(xInjD ,a ,b ,c ,d ,eq))
 
 		# --The lifted items without those that start a block
@@ -95,8 +96,8 @@
 		(define do-row
 			(el-ex '(h f e x r t g o j) (leaf (body `(xSetP ,(node 'sx_oDo_set 2) xSetS) `(Lsyl ,(with 'blz_showsDo 9) (iand ,(shown (on 'anr 'anl 'anl)) ,(on 'anr 'anl 'anr)))))))
 		(define branch-row
-			(el-ex '(h f e x r t g n j u q m) (leaf (body `(xSetP ,(node 'sx_oBranch_set 3) ,both)
-				`(Lsyl ,(with 'blz_showsBranch 12) (iand ,(shown (on 'anr 'anl 'anl)) (iand ,(shown (on 'anr 'anl 'anr 'anl)) ,(on 'anr 'anl 'anr 'anr))))))))
+			(el-ex '(h f r t g n j u q m) (leaf (other zero `(La1i ,(ne 0 1)) bare-set `(xSetP ,(node 'sx_oBranch_set 3) ,both)
+				`(Lsyl ,(with 'blz_showsBranch 10) (iand ,(shown (on 'anr 'anl 'anl)) (iand ,(shown (on 'anr 'anl 'anr 'anl)) ,(on 'anr 'anl 'anr 'anr))))))))
 		(define arm-row
 			(el-ex '(h r j u q m v) (leaf (other (num 2) `(La1i ,(ne 2 1)) S `(xSetP xSetS ,both)
 				`(Lsyl ,(with 'blz_showsArm 7) (iand ,(shown (on 'anr 'anl 'anl)) (iand ,(shown (on 'anr 'anl 'anr 'anl)) ,(on 'anr 'anl 'anr 'anr))))))))

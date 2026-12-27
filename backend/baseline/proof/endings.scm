@@ -141,7 +141,7 @@
 			(let* ((yes (λ (d what) (part-of (from d 'anl 'anr) what))) (no (λ (d what) (part-of (from d 'anr) what)))
 					(term (m:sets-to 'sx_oBranch_set (m:set-of asked) 'xSetS 'xSetS)) (blocks '(blz_andSet xSetS (blz_andSet xSetS xSetS)))
 					(arm `(Lsyl (blz_showsArm hD xSetS hRa xSetS xSetS xSetS xSetS) (iand ,(yes 0 'rest) (iand ,(no 0 'body) (La1i tru)))))
-					(branched `(Lsyl (blz_showsBranch hD ,(m:item-set branch-item) ,(num 0) ,(num 0) hIs xSetS xSetS ,(m:set-of asked) xSetS xSetS (blz_andSet xSetS xSetS) xSetS)
+					(branched `(Lsyl (blz_showsBranch hD ,(m:item-set branch-item) hIs xSetS xSetS ,(m:set-of asked) xSetS xSetS (blz_andSet xSetS xSetS) xSetS)
 						(iand ,(yes 0 'body) (iand ,arm (Lsyl (blz_isBranch ,(m:item-set branch-item) ,(m:set-of asked) ,(m:nat-set asked)) (iand ,(m:name-is asked) ,same))))))
 					(has-all (on 'anr 'anr)) (firsts `(Lsyl blz_hasLeft ,has-all)) (seconds `(Lsyl blz_hasRight ,firsts))
 					(has (λ (is x y) `(mpbird (Lsyl blz_hasC ,is) (Lsyl blz_hasBoth (iand ,x ,y)))))
