@@ -1,0 +1,8 @@
+import "sayslo.mm0";
+import "stepouts.mm0";
+--| By `Lo` of rank 2 the blocks that the item of rank 1 at work names are among those that there are now
+theorem blp_loThere (A V K Es G Q W: class) (m u i n a b c d v e x r: set) {t: set} (hK: $ xSet K $):
+  $ pr m (pr u (pr (blt_with (blt_put i n a b c d v) e x) r)) e. blp_lo A V K Es G Q W ->
+    (((i = blc_any_addr \/ i = blc_any_jump) -> (pNat (pAdd u1 b) /\ E. t (mem_raw_loadRel m (pAdd A blf_block_count) u8 t /\ paLT (pAdd u1 b) t))) /\
+      (i = blc_op_new -> ((pNat (pAdd u1 c) /\ E. t (mem_raw_loadRel m (pAdd A blf_block_count) u8 t /\ paLT (pAdd u1 c) t)) /\
+        (pNat (pAdd u1 d) /\ E. t (mem_raw_loadRel m (pAdd A blf_block_count) u8 t /\ paLT (pAdd u1 d) t))))) $;

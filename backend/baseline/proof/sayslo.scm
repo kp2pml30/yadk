@@ -9,6 +9,7 @@
 		(backend object proof tac)
 		(only (backend baseline proof made) on from same sym cases)
 		(only (backend baseline proof common) offset)
+		(only (backend baseline proof coursed) put)
 		(prefix (only (backend baseline proof stilllo) F) backend/baseline/proof/stilllo:)
 		(prefix (only (backend baseline proof pushcourse) F) backend/baseline/proof/pushcourse:)
 		(prefix (only (backend baseline proof lasting) F) backend/baseline/proof/lasting:))
@@ -58,6 +59,9 @@
 		(theorem F blp_courseFor2 ((Es K R S T class)) "S = T -> (blp_course Es K R S <-> blp_course Es K R T)" (proof (by congr)))
 		# with the parts of the step at hand, whose last one says that all that the item calls is counted
 		(define (counted y) (str "((pNat " y #" /\ paLT " y #" K) /\ E. t (mem_raw_loadRel m (pAdd A blf_block_count) u8 t /\ paLT " y " t))"))
+		(theorem F blp_countedC ((A T X class) (m y set)) #"T = X -> (mem_raw_loadRel m (pAdd A blf_block_count) u8 T /\ paLT y T <-> mem_raw_loadRel m (pAdd A blf_block_count) u8 X /\ paLT y X)" (proof (by congr)))
+		(theorem F blp_countedOf ((A class) (m y r set) (bound t set)) #"mem_raw_loadRel m (pAdd A blf_block_count) u8 r /\ paLT y r -> E. t (mem_raw_loadRel m (pAdd A blf_block_count) u8 t /\ paLT y t)"
+			(put '(t) `(,V) 'blp_countedC 'Lid))
 		(theorem F blp_loCalled ((A Es K class) (m f e x r s0 t0 g p j u1 m1 y set) (bound t r5 s5 y2 c1 s1 l1 g2 a1 z1 i1 j1 w1 d1 set) (hK "xSet K"))
 			(str #"E. r5 E. s5 (g = pr r5 s5 /\ A. y2 (blp_calls " item #" y2 -> paLT y2 r5)) -> (((blp_holds A m s0 /\ (blp_course Es K r t0 /\ blp_step Es " item #" r s0 t0)) /\
 				s0 = blp_state g p j u1 m1) -> (blp_calls " item " y -> " (counted "y") "))")
@@ -68,7 +72,7 @@
 					(has `(Lsyl (!! blp_holdsCount c1 s1 l1 g2 a1 z1 i1 j1 w1 d1) (mpbid (Lsyl blp_holdsFor ,is) ,(from 1 'anr 'anl 'anl))))
 					(nat `(Lsyl lzUnderNat (iand ,(pth count 'anl 'anr) (Lsyl lzUnderNext ,less)))))
 				(named `(!! eex r5 (!! eex s5 (exp (exp
-					(iand (iand ,nat (Lsyl blp_belowLia (iand ,count (iand ,nat ,less)))) (Lsyl (!! iex r5) (iand ,has ,less))))))))))
+					(iand (iand ,nat (Lsyl blp_belowLia (iand ,count (iand ,nat ,less)))) (Lsyl (!! blp_countedOf t) (iand ,has ,less))))))))))
 		# opened: 1 the state, 2 that behind the item, 3 its parts. D facts behind them CALLS proves that the item calls the block
 		(define (opened member body)
 			(open `(Lsyl (!! blp_loItem s0 t0 y1) ,member) (list '(s0) (open (on 'anr 'anr) (list '(t0)
