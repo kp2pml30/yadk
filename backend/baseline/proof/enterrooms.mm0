@@ -1,0 +1,10 @@
+import "enterways.mm0";
+import "recordruns.mm0";
+import "draws.mm0";
+import "payoffs.mm0";
+--| Each word of an item costs at least 34 octets by `Co` and 1 change by `Cc`: for these `enter` wants room besides that for the largest item
+def blt_perWord (Co Cc: class) (.f .e .x .k: set): wff = $ A. f A. e A. x A. k ((pr (blt_with f e x) k e. Co -> ~ paLT k (pMul (Tb0 (Tb1 u8)) e)) /\
+  (pr (blt_with f e x) k e. Cc -> ~ paLT k e)) $;
+--| The next change goes to a place behind which there is room for all that `enter` asks for with `E` words
+def blr_changeLeft (M A O E: class) (.c: set): wff = $ E. c (mem_raw_loadRel M (pAdd A blf_change) u8 c /\
+  (pNat c /\ ~ paLT O (pAdd (Tb0 (Tb0 (Tb0 (Tb1 u10)))) (pAdd c (pMul (Tb0 (Tb0 (Tb0 (Tb1 u1)))) E))))) $;
