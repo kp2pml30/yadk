@@ -11,7 +11,7 @@
 		(backend object proof tac)
 		(only (backend baseline proof walk) add-theorem)
 		(prefix (only (backend baseline proof ledger) F) backend/baseline/proof/ledger:))
-	(export F row-steps word-steps steps-of steps-row)
+	(export F row-steps word-steps groups steps-of steps-row)
 	(begin
 		(define F (unit "backend/baseline/proof/steptable"))
 		(import-unit F backend/baseline/proof/ledger:F)

@@ -1,0 +1,61 @@
+# Each op has 1 row in the tables of the octets and of the steps, and the steps have one for all ops of the octets
+(define-library (backend baseline proof singles)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (bootstrap sx lib context) tr sym)
+		(only (frontend sx text terms) el-ex)
+		(only (frontend sx baseline proof blocks) number-text)
+		(backend object proof tac)
+		(only (backend object proof simtac) congr)
+		(only (backend baseline proof walk) add-theorem)
+		(prefix (only (backend baseline proof tariff) groups) takes:)
+		(prefix (only (backend baseline proof steptable) F groups steps-of) steps:)
+		(prefix (only (backend baseline proof singly) F) backend/baseline/proof/singly:)
+		(prefix (only (backend baseline proof affords) F) backend/baseline/proof/affords:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/singles"))
+		(import-unit F steps:F)
+		(import-unit F backend/baseline/proof/singly:F)
+		(import-unit F backend/baseline/proof/affords:F)
+		(define str string-append)
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define (sym-of . xs) (string->symbol (apply str xs)))
+		(define S 'xSetS)
+		(define same '(La1i mEqId))
+		(define (all-by f xs) (if (null? (cdr xs)) (car xs) (f (car xs) (all-by f (cdr xs)))))
+		(define (cases ps) (all-by (λ (p r) `(eori ,p ,r)) ps))
+		(define (elim names p) (foldr (λ (x p) `(!! opsElim ,x ,p)) p names))
+		(define (gens names p) (foldr (λ (x p) `(!! ax_gen ,x ,p)) p names))
+
+		# --2 rows of 1 op are the same. ONLY names what the only row of an op is, SAME-OP puts the op into the 2nd row, and PATHS are the 2 costs in a row
+		(define (sole groups only same-op paths)
+			`(imp ,(cases (map (λ (g) `(imp ,(cases (map (λ (op)
+				(let ((here (on 'anl 'anr)) (there `(Lsyl ,(only op) (mpbid (Lsyl ,same-op ,(on 'anl 'anl)) anr))))
+					`(exp (exp (iand ,@(map (λ (path) (tr (apply pth (cons here path)) (sym (apply pth (cons there path))))) paths)))))) (car g))))) groups))))
+		(theorem F bcn_spendsOpC ((I J K W class)) "I = J -> (bcn_spends I K W <-> bcn_spends J K W)" (proof (by congr)))
+		(theorem F bcn_takesOpC ((I J K H G P Q class)) "I = J -> (bld_takes I K H G P Q <-> bld_takes J K H G P Q)" (proof (by congr)))
+		(theorem F bcn_spendsSole ((I K W A B class)) #"bcn_spends I K W /\ bcn_spends I A B -> K = A /\ W = B"
+			(sole steps:groups (λ (op) (sym-of "bcn_spendsOnly" (number->string op))) 'bcn_spendsOpC '((anl) (anr))))
+		(theorem F bcn_takesSole ((I K H G P Q A B C D E class)) #"bld_takes I K H G P Q /\ bld_takes I A B C D E -> K = A /\ P = D"
+			(sole takes:groups (λ (op) (sym-of "bld_only" (number->string op))) 'bcn_takesOpC '((anl) (anr anr anr anl))))
+		(theorem F bcn_octetsSole ((i k w p q set) (bound h g r h1 g1 r1 set)) #"pr i (pr k w) e. bld_octets /\ pr i (pr p q) e. bld_octets -> k = p /\ w = q"
+			(named `(Lmpd (Lsyl (!! bld_octetsGot h g r ,S) anl) ,(elim '(h g r) `(exp (Lmpd (Lsyl (!! bld_octetsGot h1 g1 r1 ,S) ,(on 'anl 'anr))
+				,(elim '(h1 g1 r1) `(exp (Lsyl bcn_takesSole (iand ,(on 'anl 'anr) anr))))))))))
+		(theorem F pub bcn_octetsSingle () "bld_single bld_octets" (named (gens '(i k w p q) '(!! bcn_octetsSole h g r h1 g1 r1))))
+		(theorem F pub bcn_stepsSingle () "bld_single bcn_steps"
+			(named (gens '(i k w p q) `(Lsyl bcn_spendsSole (iand (Lsyl (bcn_stepsGot ,S) anl) (Lsyl (bcn_stepsGot ,S) anr))))))
+
+		# --The ops of the octets have steps
+		(def F local bcn_has ((I class) (dummy k w set)) wff "E. k E. w pr I (pr k w) e. bcn_steps")
+		(theorem F bcn_hasC ((I J class)) "I = J -> (bcn_has I <-> bcn_has J)" (proof (by congr)))
+		(define (has-name op) (sym-of "bcn_has" (number->string op)))
+		(define F (fold (λ (F op) (let ((costs (map num (steps:steps-of op))))
+				(add-theorem F (has-name op) '() (str "bcn_has " (number-text op))
+					(named `(ax_mp (ax_mp ,(sym-of "bcn_spends" (number->string op)) (bcn_stepsIn ,(num op) ,@costs)) (!! bld_cover k w ,@costs))))))
+			F (foldr append '() (map car takes:groups))))
+		(theorem F bcn_takesHas ((I K H G P Q class)) "bld_takes I K H G P Q -> bcn_has I"
+			(cases (map (λ (g) `(Lsyl ,(cases (map (λ (op) `(mpbird bcn_hasC (La1i ,(has-name op)))) (car g))) anl)) takes:groups)))
+		(theorem F pub bcn_stepsCover () "bld_covers bcn_steps" (named `(!! ax_gen i ,(el-ex '(k1 h1 g1 p1 q1) 'bcn_takesHas))))
+))
