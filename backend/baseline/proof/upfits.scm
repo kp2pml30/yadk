@@ -245,15 +245,15 @@
 
 		# --The ends of bodies
 		(theorem F blp_namesSmall ((E X S class)) "blz_names E X S -> blp_small S"
-			(named `(!! iald b (!! iald x (!! ialda c (Lsyl (anim2 (Lsyl anr anr)) (Lsyl anr (Lmpd (Lsyl anr anr) (Lsyl (!! eal c) (Lsyl (!! eal x) (Lsyl (!! eal b) ,(from 0 'anl 'anr))))))))))))
+			(named `(!! iald b (!! iald x (!! ialda c (Lsyl (anim2 (Lsyl anr anr)) (Lsyl anr (Lmpd (Lsyl anr anr) (Lsyl (!! eal c) (Lsyl (!! eal x) (Lsyl (!! eal b) ,(from 0 'anl 'anl 'anr))))))))))))
 		(theorem F blp_lowC ((A B C class)) "A = B -> (paLT A C <-> paLT B C)" (proof (by congr)))
 		(theorem F blp_lowName ((X A class)) (str "blz_name X A -> " (low-name "X")) `(iand (Lsyl anl anl) (mpbird (Lsyl blp_lowC anr),(pth 'anl 'anr 'anr 'anr))))
 		(theorem F pub blp_endFits ((F E X G class)) "blz_end F E X G -> blp_fitTerm G"
 			(let ((made (λ (names lemma args) (opened names 'anr `(mpbird (Lsyl blp_fitTermC ,(last-fact 'anr 'anr)) (Lsyl ,lemma ,args))))))
 				(named `(Lmpd Lid ,(choose (list
-					(made '(b s y) 'blp_fitTermJump `(iand ,(nat-at 'anl 'anl) ,(last-fact 'anl 'anr 'anl 'anl)))
+					(made '(b s y) 'blp_fitTermJump `(iand ,(nat-at 'anl 'anl) ,(last-fact 'anl 'anr 'anl 'anl 'anl)))
 					(made '(a b c d v k l s t y z) 'blp_fitTermNew `(iand (iand (Lsyl blp_lowName ,(last-fact 'anl 'anl 'anl)) (Lsyl blp_lowName ,(last-fact 'anl 'anl 'anr)))
 						(iand (iand ,(nat-at 'anl 'anr 'anl 'anl) ,(nat-at 'anl 'anr 'anl 'anr)) (iand ,(last-fact 'anl 'anr 'anr 'anl 'anl) (Lsyl blp_namesSmall ,(last-fact 'anl 'anr 'anr 'anr))))))
-					(made '(b s y) 'blp_fitTermInd `(iand ,(name-at 'anl 'anl) ,(last-fact 'anl 'anr 'anl 'anl)))
+					(made '(b s y) 'blp_fitTermInd `(iand ,(name-at 'anl 'anl) ,(last-fact 'anl 'anr 'anl 'anl 'anl)))
 					(made '(b y) 'blp_fitTermExit (name-at 'anl))))))))
 	))

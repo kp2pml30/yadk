@@ -10,13 +10,15 @@
 		(only (backend baseline proof made) from priced same sym use-at with)
 		(prefix (only (backend baseline proof placed) F) backend/baseline/proof/placed:)
 		(prefix (only (backend baseline proof upbodies) F) backend/baseline/proof/upbodies:)
-		(prefix (only (backend baseline proof upkinds) F) backend/baseline/proof/upkinds:))
+		(prefix (only (backend baseline proof upkinds) F) backend/baseline/proof/upkinds:)
+		(prefix (only (backend baseline proof tidy) F) backend/baseline/proof/tidy:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/upblocks"))
 		(import-unit F backend/baseline/proof/placed:F)
 		(import-unit F backend/baseline/proof/upbodies:F)
 		(import-unit F backend/baseline/proof/upkinds:F)
+		(import-unit F backend/baseline/proof/tidy:F)
 		(define str string-append)
 		(define V 'xSetS)
 		(define z (num 0))
@@ -40,13 +42,13 @@
 		(theorem F blp_toldIs ((G K T class) (o x set) (bound k t set) (hK "xSet K") (hT "xSet T")) (str (told "K" "T" "G") " -> E. k E. t " (told "k" "t" "G"))
 			(named `(!! xPut k hK (!! xPut t hT (mpbird (Lsyl blp_toldC (iand ,(at 2 1) ,(at 2 2))) ,(up 2))))))
 		(theorem F blp_onlyC ((P S K class) (b x y set)) "x = y -> ((pr b x e. P <-> x = pr S K) <-> (pr b y e. P <-> y = pr S K))" (proof (by congr)))
-		(theorem F blp_onlyAt ((P S K class) (b y set) (bound x set)) "A. x (pr b x e. P <-> x = pr S K) -> (pr b y e. P <-> y = pr S K)" (named (use-at 'x V 'Lid '(mpbid (Lsyl blp_onlyC anr) anl))))
+		(theorem F blp_soleAt ((P S K class) (b y set) (bound x set)) "A. x (pr b x e. P <-> x = pr S K) -> (pr b y e. P <-> y = pr S K)" (named (use-at 'x V 'Lid '(mpbid (Lsyl blp_onlyC anr) anl))))
 		(theorem F blp_tellsMore ((P K T class) (d b s j g set) (bound w set) (hK "xSet K") (hT "xSet T"))
 			(str #"(A. w (pr b w e. P <-> w = pr s j) /\ " (same-block "K" "T") #" = pr s j) /\ blp_tells P d g -> blp_tells P (yb_set d b mz) (blm_and (blz_block b K T) (blm_and mz g))")
 			(named `(!! iald o (!! ialda x (Lmpd (Lsyl ,(one-more 'bi1i) ,(from 0 'anr 'anl)) (eord
 				(exp (Lsyl (!! blp_toldIs k t hK hT) (iand
 					(Lsyl blz_inLeft (mpbird (Lsyl ble_elClass (Lsyl anl anr)) (La1i (ax_mp tru (blz_inOne ,V hK hT)))))
-					,(tr (from 1 'anl 'anl 'anr) (sym `(Lmpd (mpbid (Lsyl ble_elClass (Lsyl anl anr)) ,(from 1 'anr 'anr)) (Lsyl bi1 (Lsyl (!! blp_onlyAt w),(from 1 'anl 'anl 'anl)))))))))
+					,(tr (from 1 'anl 'anl 'anr) (sym `(Lmpd (mpbid (Lsyl ble_elClass (Lsyl anl anr)) ,(from 1 'anr 'anr)) (Lsyl bi1 (Lsyl (!! blp_soleAt w),(from 1 'anl 'anl 'anl)))))))))
 				(exp (Lmpd (Lsyl (!! blp_tellsAt o x k t) (iand ,(from 1 'anl 'anr) (iand (Lsyl anr anr) ,(from 1 'anr 'anr))))
 					(La1i (!! eximi k (!! eximi t (iand (Lsyl blz_inRight (Lsyl blz_inRight anl)) anr))))))))))))
 
@@ -88,8 +90,8 @@
 		(theorem F blp_startSays ((P F class) (b set)) (str "F = " start-put #" /\ bly_has P b -> ble_says P F")
 			`(Lsyl (ble_saysPut ,(num 37) ,z ,z ,V ,z ,z ,z) (iand anl (iand (exp ,(pth 'anl 'anr)) (La1i (sylc absurd (La1i ,(ne 37 79)) Lid))))))
 		# what is known of the word that `En` gives in front of a block
-		(def F blp_enters ((En class) (dummy h f e x o v set)) wff "A. h A. f A. e A. x A. o (blz_starts f o -> E. v pr (pr h (blt_with f e x)) v e. En)")
-		(theorem F blp_entersAt ((En class) (bound h f e x o v set)) #"blp_enters En /\ blz_starts f o -> E. v pr (pr h (blt_with f e x)) v e. En" `(Lmpd anr ,(behind-all '(h f e x o) 'anl)))
+		(def F blp_enters ((En P class) (dummy h f e x o v set)) wff #"A. h A. f A. e A. x A. o ((blz_starts f o /\ blp_tidy x) /\ bly_has P o -> E. v pr (pr h (blt_with f e x)) v e. En)")
+		(theorem F blp_entersAt ((En P class) (bound h f e x o v set)) #"blp_enters En P /\ ((blz_starts f o /\ blp_tidy x) /\ bly_has P o) -> E. v pr (pr h (blt_with f e x)) v e. En" `(Lmpd anr ,(behind-all '(h f e x o) 'anl)))
 		(theorem F blp_kindsC ((O U W S E class) (bound j u y set))
 			#"U = W -> (A. j A. u (paLT j E /\ pr (ms j) u e. S -> E. y (blv_item O U j y /\ blv_kind blv_up u y)) <-> A. j A. u (paLT j E /\ pr (ms j) u e. S -> E. y (blv_item O W j y /\ blv_kind blv_up u y)))" (proof (by congr)))
 		(theorem F blp_kindsAt ((O U S E class) (p t set) (bound j u y set))
@@ -98,7 +100,7 @@
 		(theorem F blp_typedNames ((O S T E class) (p q set)) (str typed-given " -> blp_typing S") (named '(!! blp_typedKnown d)))
 
 		# --1 block before others
-		(define given #"((blp_gathers O P Fs /\ blp_enters En) /\ blp_program P C)")
+		(define given #"((blp_gathers O P Fs /\ blp_enters En P) /\ blp_program P C)")
 		(define block-text (λ (s k e w)
 			(str "((A. x (pr b x e. P <-> x = pr " s " " k #") /\ (blv_record O u " start-put " " e " " w #" /\ (blv_isFew " e #" /\ blv_row " s " u1 " e #"))) /\ (A. j A. t (paLT j " e #" /\ pr (ms j) t e. " s #" -> E. x (blv_item O u j x /\ blv_kind blv_up t x)) /\ sx_ind (blv_bodyRule O P blv_up) (blv_isBody " w " " s " " k " v)))")))
 		(theorem F blp_blockOpen ((O P class) (u b v set) (bound s k e w x j t set)) (str "blv_block O P blv_up u b v -> E. s E. k E. e E. w " (block-text "s" "k" "e" "w")) 'Lid)
@@ -137,7 +139,7 @@
 																		(iand ,(full 18) (iand (Lsyl blp_startItem ,(step 18 5)) (Lsyl blp_startSays (iand ,(step 18 5) (Lsyl (ble_hasIn (xSetP ,V ,V)) (Lsyl (!! blp_onlyIn x) ,(step 18 4 'anl 'anl))))))))
 																	(iand ,(step 18 9) ,(step 18 18 'anl 'anl)))
 																	(Lsyl (!! blp_gather p t f e z1 m1 l1 r1) ,(gathers 18)))
-																(!! iald h9 ,(with 'v1 `(Lsyl (!! blp_entersAt h9 f e l1 b v1) (iand ,(g 18 'anl 'anl 'anr) (Lsyl blp_startIs ,(step 18 5))))
+																(!! iald h9 ,(with 'v1 `(Lsyl (!! blp_entersAt h9 f e l1 b v1) (iand ,(g 18 'anl 'anl 'anr) (iand (iand (Lsyl blp_startIs ,(step 18 5)) (Lsyl blp_tidyList ,(step 18 9))) (Lsyl (ble_hasIn (xSetP ,V ,V)) (Lsyl (!! blp_onlyIn x) ,(step 18 4 'anl 'anl))))))
 																	`(Lsyl (blz_showsBlock ,@(map (λ (_) V) (iota 0 1 6)) ,z ,@(map (λ (_) V) (iota 0 1 6))) (iand (Lsyl (!! blp_shownAt h1) ,(step 19 18 'anr)) (iand (Lsyl (!! blp_showsAny h1) ,(step 19 16 'anl 'anr))
 																		(iand (iand (Lsyl blp_startIs ,(step 19 5)) (Lsyl blp_typedKinds (iand ,(typed 19) ,(step 19 9)))) anr)))))))
 																(Lsyl (blp_tellsMore ,V ,V) (iand (iand ,(step 18 4 'anl 'anl) (Lsyl blp_sameBlock (iand ,(step 18 8 'anr) ,(step 18 18 'anl 'anr 'anr)))) ,(step 18 16 'anr)))))))))))))))))))))))

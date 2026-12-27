@@ -34,11 +34,19 @@
 		(theorem F blp_listingAt ((E X S K W class) (bound k w set) (hK "xSet K") (hW "xSet W")) (str #"blp_listing E X S /\ pr K W e. sxd_nats S -> " (listed-row "K" "W"))
 			(named `(!! opsUse k (La1i hK) (!! opsUse w (La1i hW) (mpbid (Lsyl blp_listedC (iand ,(at 2 1) ,(at 2 2)))
 				(Lmpd (mpbird (Lsyl blp_inC (iand ,(at 2 1) (iand ,(at 2 2) ,same))) ,(from 2 'anr)) (Lsyl (!! eal w) (Lsyl (!! eal k) ,(from 2 'anl 'anr)))))))))
-		(theorem F pub blp_namesOf ((E X S L class)) #"L = X /\ blp_listing E X S -> blz_names E L S"
+		(theorem F blp_isNameC ((A B class)) "A = B -> (blz_isName A <-> blz_isName B)" (proof (by congr)))
+		(theorem F blp_areNamesC ((X Y class)) "X = Y -> (blz_areNames X <-> blz_areNames Y)" (proof (by congr)))
+		(theorem F blp_wordOne2 ((O P J X Y class)) #"blv_word O P J X /\ blv_word O P J Y -> X = Y" '(sylc abp_loadUniq anl anr))
+		(theorem F blp_listedAre ((O P E S class) (bound j w v set)) "blp_listing E (ble_list O P E) S -> blz_areNames (ble_list O P E)"
+			(let* ((row (λ (p) `(mpbid (La1i ble_listIn) ,p))) (here (row 'anr)) (j-nat (fst (fst here))) (at `(Lsyl (!! blp_listingAt k1 w1 ,V ,V) (iand ,(from 2) anr))))
+				(named `(!! iald j (!! ialda w (iand ,j-nat ,(with 'v
+					`(Lmpd (iand ,j-nat (mpbird (Lsyl blp_ltC (iand ,same ,(from 1 'anl 'anr))) ,(snd (fst here)))) (Lsyl (!! blp_natsThere j v) (Lsyl blp_natsOf ,(from 1 'anl 'anl))))
+					`(mpbird (Lsyl blp_isNameC (Lsyl blp_wordOne2 (iand ,(snd (row (from 1 'anr))) ,(snd (row (fst at)))))) ,(snd at)))))))))
+		(theorem F pub blp_namesOf ((O P E S L class)) #"L = ble_list O P E /\ blp_listing E (ble_list O P E) S -> blz_names E L S"
 			(let* ((at `(Lsyl (!! blp_natsEachAt x c ,V) (iand (Lsyl blp_natsOf ,(from 1 'anr 'anl 'anl)) anr)))
 					(in `(Lsyl (!! blp_listingAt k w sxd_natvSet sxd_natvSet) (iand ,(from 1 'anr) ,(pth at 'anr 'anr)))))
-				(named `(iand (Lsyl anl anr) (!! iald b (!! iald x (!! ialda c
-					(iand (mpbird (Lsyl ble_inSame ,(from 1 'anl)) ,(fst in)) (iand (Lsyl sx_isNat_elE ,(pth at 'anr 'anl)) ,(snd in))))))))))
+				(named `(iand (iand (Lsyl anl anr) (!! iald b (!! iald x (!! ialda c
+					(iand (mpbird (Lsyl ble_inSame ,(from 1 'anl)) ,(fst in)) (iand (Lsyl sx_isNat_elE ,(pth at 'anr 'anl)) ,(snd in))))))) (mpbird (Lsyl blp_areNamesC anl) (Lsyl (!! blp_listedAre j w v) anr))))))
 		(theorem F pub blp_listFull ((O P E S class)) "blp_listing E (ble_list O P E) S -> ble_full O P E"
 			(named `(!! ialda k (Lmpd (Lmpd (iand ,(from 0 'anr 'anl) (mpbird (Lsyl blp_ltC (iand ,same ,(from 0 'anl 'anl 'anr))) ,(from 0 'anr 'anr)))
 					(Lsyl (!! blp_natsThere k w) (Lsyl blp_natsOf ,(from 0 'anl 'anl 'anl))))

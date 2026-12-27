@@ -86,10 +86,13 @@
 		(theorem F blz_nameLia ((N class)) (str #"pNat N /\ paLT N " names-end " -> paLT N u1000") (proof (by lia :cert ((0 1)))))
 		(theorem F pub blz_isOwn ((N class)) "blz_isName N -> bls_isName N" '(iand anl (Lsyl blz_nameLia (iand anl anrr))))
 		(def F blz_name ((X N class)) wff #"(sx_isNat X /\ blz_isName N) /\ natv X = N")
+		(def F blz_areNames ((X class) (dummy j w set)) wff #"A. j A. w (pr j w e. X -> pNat j /\ blz_isName w)")
+		(theorem F blz_areNamesAt ((X class) (bound j w set)) #"blz_areNames X -> pr j w e. X -> pNat j /\ blz_isName w" (named '(Lsyl (!! eal w) (!! eal j))))
 		(def F blz_names ((E X S class) (dummy b x c set)) wff
-			(flat #"(sx_isList sxt_Nat S /\ natv (list_len S) = E) /\ A. b A. x A. c (S = list_append b (sx_Cons x c) -> pr (natv (list_len b)) (natv x) e. X /\ (sx_isNat x /\ blz_isName (natv x)))"))
+			(flat #"((sx_isList sxt_Nat S /\ natv (list_len S) = E) /\ A. b A. x A. c (S = list_append b (sx_Cons x c) -> pr (natv (list_len b)) (natv x) e. X /\ (sx_isNat x /\ blz_isName (natv x)))) /\ blz_areNames X"))
+		(theorem F blz_namesAre ((E X S class)) "blz_names E X S -> blz_areNames X" (named 'anr))
 		(theorem F pub blz_namesOwn ((E X S class)) "blz_names E X S -> blt_names E X S"
-			(named '(ax_mp (!! alimi b (!! alimi x (!! alimi c (imim2i (ax_mp (ax_mp blz_isOwn anim2) anim2))))) anim2)))
+			(named '(Lsyl (ax_mp (!! alimi b (!! alimi x (!! alimi c (imim2i (ax_mp (ax_mp blz_isOwn anim2) anim2))))) anim2) anl)))
 		(theorem F congr_natv ((X Y class)) "X = Y -> natv X = natv Y" 'natvEq)
 		(theorem F congr_list_len ((X Y class)) "X = Y -> list_len X = list_len Y" 'list_lenEq)
 		(define F

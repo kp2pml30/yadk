@@ -1,0 +1,7 @@
+import "entered.mm0";
+import "uplists.mm0";
+import "downargs.mm0";
+--| At the start of the block `B` with the words `X` for the types `S` of its `E` parameters, where `H` was known: with the widths of these types the lowering goes on
+theorem blq_startReady (Bs H B E X Y S N: class) (d: set) (hN: $ xSet N $):
+  $ ((((blz_kinds S E X /\ blr_single X) /\ blp_knows Bs H E X B Y) /\ blq_short S) /\ d = blq_widths X E) /\ (pNat N /\ pr blc_names N e. H) ->
+    blq_params S d Y /\ blq_ready N Y d Y d Y (ol_params S (sx_B1 sx_Z)) $;
