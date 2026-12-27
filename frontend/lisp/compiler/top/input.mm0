@@ -1,0 +1,17 @@
+import "need.mm0";
+import "refuse.mm0";
+import "../direct.mm0";
+--| `read-text` keeps the claim with an arena of the size that is right for `Q` octets of text, wherever Linux puts it
+def lct_begun (P L K M I N R Q: class) (b: set) (.k .p: set): wff = $ A. k A. p (
+  linux_amd64_mmapRel M (lct_needs Q R) k p /\ ~ linux_amd64_error k ->
+    cgr_ok P L (lct_on (yb_step P L) K) bln_read_text p (sxd_from1 (cgr_w k (cgr_w I (cgr_w N (cgr_w R mz))))) b) $;
+--| It does so for each text that `N` octets have room for behind `R` octets of records, and for those that the head at `I` gives
+def lct_hopes (P L K M I N R: class) (b: set) (.q: set): wff = $ A. q (
+  (((pNat q /\ paLT q u8000000) /\ paLT R u100000000) /\ paRem R u8 mz) /\ pAdd (pAdd u40 R) q = N -> lct_begun P L K M I N R q b) $;
+def lct_asks (P L K M I N: class) (b: set) (.r: set): wff = $ A. r (
+  mem_raw_loadRel M (pAdd I u20) u8 r /\ paLT r u100000000 -> lct_hopes P L K M I N r b) $;
+--| Whatever stdin was, `loaded` keeps a quiet claim if `read-text` does
+def lct_asksAny (P L K I: class) (.m .a .n .d: set): wff = $ A. m A. a A. n A. d (
+  skl_inv m I a /\ (n = x_len a /\ lct_open d a mz) -> lct_asks P L K m I n d) $;
+theorem lct_loadsAll (P L K I: class) {m a n d p l p1 l1 a1 f g k w e s q d1 y n1 j o r h1 h t c i m1 x u v z: set} (hI: $ xSet I $):
+  $ ((yb_layout P L /\ blb_has P) /\ lct_quiet K) /\ lct_asksAny P L K I -> lct_loads P L K I $;
