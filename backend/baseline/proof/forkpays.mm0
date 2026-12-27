@@ -1,0 +1,16 @@
+import "branchrows.mm0";
+--| A branch where no comparison waits as the induction takes it, with `Oc` octets, if its ledger has 621 steps besides `Kx`
+theorem bli_forksPlain (J Vf A B C O S Ls Ad Nb Kx Co Cc Cb P L R Sr D I Fi E X Cx In Im Oc Tc: class) (b: set) {o p: set}
+  (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hOc: $ xSet Oc $):
+  $ (((pNat Oc /\ pAdd I Oc = In) /\ bli_takes Co (blt_with Fi E X) mz Oc) /\ ((bli_most Cc (blt_with Fi E X) u1 /\ bli_most Cb (blt_with Fi E X) blc_size_branch) /\
+      ~ paLT Tc (pAdd (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u4))))))) Kx))) /\ (blt_branch Fi Cx /\ paLT Im u100000000) ->
+    bli_branches J Vf A B C O S Ls Ad Nb (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u4)))))) (Tb1 u8) Kx Co Cc Cb P L R Sr D I Fi E X mz (bl_test Sr (sx_bWord Cx))
+      (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) Sr D Sr D In Im mz mz Tc b $;
+--| And one that is fused with the comparison `Of`, with 810 steps
+theorem bli_forksFused (J Vf A B C O S Ls Ad Nb Kx Co Cc Cb P L R Sr D I Fi E X Cx Of Y Yz Ta Ub In Im Oc Tc: class) (b: set) {o p: set}
+  (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hOc: $ xSet Oc $) (hX: $ xSet Cx $) (hF: $ xSet Of $):
+  $ ((((pNat Oc /\ pAdd I Oc = In) /\ bli_takes Co (blt_with Fi E X) bli_saved Oc) /\ ((bli_most Cc (blt_with Fi E X) u1 /\ bli_most Cb (blt_with Fi E X) blc_size_branch) /\
+      ~ paLT Tc (pAdd (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1))))))))) Kx))) /\ (blt_branch Fi Cx /\ paLT Im u100000000)) /\
+      ((blt_isName Y /\ blt_isName Yz) /\ (Of = sx_bEq Y Yz \/ Of = sx_bLtu Y Yz)) ->
+    bli_branches J Vf A B C O S Ls Ad Nb (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2))))))) (Tb1 u8) Kx Co Cc Cb P L R Sr D I Fi E X (pr Cx Of) (bl_test Sr Of) (bl_fuse Cx Of (sx_bBranch Cx Ta Ub))
+      (bl_set Sr Cx (sx_pConst (sx_B1 sx_Z))) (yb_set D (natv Cx) u1) (bl_set Sr Cx (sx_pConst sx_Z)) (yb_set D (natv Cx) u1) In Im (pAdd u1 (natv Cx)) bli_saved Tc b $;
