@@ -45,11 +45,11 @@
 
 		# --What waits, as if it were done
 		(define (due x f r)
-			(str #"(((pr Cx Of = pr " x " " f #" /\ blt_isName " x #") /\ " r #" = Sr) /\ ((Sn = bl_after " r " " x " " f #" /\ Dn = yb_set D (natv " x #") u1) /\ blt_text V Ls (bl_op " r " " f #") I In)) /\ "
-				#"((pAdd I Q = pAdd In Qn /\ (Rg = pAdd u2 Rn /\ pAdd Kw N = pAdd Kw N)) /\ (pNat Qn /\ pNat Rn))"))
+			(str #"(((pr Cx Of = pr " x " " f #" /\ blr_compares " x " " f #") /\ " r #" = Sr) /\ ((Sn = bl_after " r " " x " " f #" /\ Dn = yb_set D (natv " x #") u1) /\ blt_text V Ls (bl_op " r " " f #") I In)) /\ "
+				#"((pAdd I Q = pAdd In Qn /\ (Rg = pAdd u2 Rn /\ pAdd Kw N = pAdd Kw N)) /\ ((pNat Qn /\ pNat Rn) /\ pNat N))"))
 		(theorem F bli_dueC ((V Ls Kw Sr D I Q Rg Sn Dn In Qn Rn N Cx Of class) (x f r set)) (str #"x = Cx /\ (f = Of /\ r = Sr) -> ((" (due "x" "f" "r") ") <-> (" (due "Cx" "Of" "Sr") "))") (proof (by congr)))
 		(theorem F bli_dueWaits ((V Ls Kw Sr D I Q Rg Sn Dn In Qn Rn N Cx Of class) (bound x f r set) (hX "xSet Cx") (hF "xSet Of") (hS "xSet Sr"))
-			(str #"(blt_isName Cx /\ ((Sn = bl_after Sr Cx Of /\ Dn = yb_set D (natv Cx) u1) /\ blt_text V Ls (bl_op Sr Of) I In)) /\ ((pAdd I Q = pAdd In Qn /\ Rg = pAdd u2 Rn) /\ (pNat Qn /\ pNat Rn)) -> "
+			(str #"(blr_compares Cx Of /\ ((Sn = bl_after Sr Cx Of /\ Dn = yb_set D (natv Cx) u1) /\ blt_text V Ls (bl_op Sr Of) I In)) /\ ((pAdd I Q = pAdd In Qn /\ Rg = pAdd u2 Rn) /\ ((pNat Qn /\ pNat Rn) /\ pNat N)) -> "
 				"blr_due V Ls Kw (pr Cx Of) Sr D I Q Rg (pAdd Kw N) Sn Dn In Qn Rn N")
 			(named (wits '((x hX) (f hF) (r hS)) `(orrd ,(ex '(x f r) `(mpbird (Lsyl bli_dueC (iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3))))
 				(Lsyl (iand (iand (iand (iand ,same ,(on 'anl 'anl)) ,same) ,(on 'anl 'anr)) (iand (iand ,(on 'anr 'anl 'anl) (iand ,(on 'anr 'anl 'anr) ,same)) ,(on 'anr 'anr))) ,(up 3))))))))
@@ -65,7 +65,7 @@
 				(sY "xSet Y") (sTn "xSet Tn") (sXb "xSet Xb") (sJs "xSet Js") (sNa "xSet Na") (sNc "xSet Nc") (sN "xSet N") (sSr "xSet Sr") (sD "xSet D") (sI "xSet I") (sCx "xSet Cx") (sOf "xSet Of")
 				(hKu "Gi -> pNat Ku") (hKp #"Gi -> blt_paysEnter Ct Kp Kq /\ pNat Kw") (hF "Gi -> bli_usual Fi")
 				(hT "Gi -> bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Kq Zs Dp Ev Eh Lo Co Cc Cb P L R b") (hLink "Gi -> blr_links Eh") (hQuiet "Gi -> blr_quiet A B C S Nb Ev Eh Lo") (hLows "Gi -> blr_lowsGo Lo")
-				(hName "Gi -> blt_isName Cx") (hDue #"Gi -> (Sn = bl_after Sr Cx Of /\ Dn = yb_set D (natv Cx) u1) /\ blt_text Vf Ls (bl_op Sr Of) I In") (hFuse "Gi -> blr_unfused (pr Cx Of) Tn")
+				(hName "Gi -> blr_compares Cx Of") (hDue #"Gi -> (Sn = bl_after Sr Cx Of /\ Dn = yb_set D (natv Cx) u1) /\ blt_text Vf Ls (bl_op Sr Of) I In") (hFuse "Gi -> blr_unfused (pr Cx Of) Tn")
 				(hRow ,(str "Gi -> A. a (pr " item " a e. Ct -> " (waits-of "(blt_entering Kp Kq Fi E)" "a") ")"))
 				(hB "Gi -> bli_goes J Vf A B C O S Z Ls Ad Nb Kw Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sn Dn Y Is In (pr Tn Xb) Js Ij b")))
 		(define F (add-closed F 'bli_waitRuns `((Gi wff) (,@wait-args class) (b set) (bound a set) (dummies ,@runs-vars w1 o1 p1 q1 r1 m1 x2 f2 r2 x5 y5 l5 m5 n5 y6 j3 set) ,@wait-hyps)
@@ -79,7 +79,7 @@
 						(Lsyl (bli_endsMove ,S ,S sY sY) (iand (iand ,(from 8 8 'anr) ,(g 8 'hLink)) ,(run 8 'ends))))))
 					(due `(Lsyl (!! bli_dueWaits x2 f2 r2 sCx sOf sSr) (iand (iand ,(g 8 'hName) ,(g 8 'hDue)) (iand (iand
 						(Lsyl bli_octetsDue (iand (iand (iand (iand ,(from 8 3 'anl 'anr) ,(nat-o 8)) ,(pth (left 8) 'anl 'anl)) ,(from 8 5 'anl 'anl 'anl 'anr)) ,(pth (left 8) 'anl 'anr)))
-						(opsSym ,(pth (left 8) 'anr 'anr))) (iand ,(pth (left 8) 'anl 'anl) ,(pth (left 8) 'anr 'anl))))))
+						(opsSym ,(pth (left 8) 'anr 'anr))) (iand (iand ,(pth (left 8) 'anl 'anl) ,(pth (left 8) 'anr 'anl)) ,(nat-behind 8))))))
 					(next `(bli_next ,S sG sH sW sZ sF (xSetP sCx sOf) sSn sDn sY sIn sTn sXb ,S ,S ,S ,S sNc blm_addSet blm_addSet ,(g 8 'hKp) ,(g 8 'hT) ,(g 8 'hLink) ,(g 8 'hB)
 						(iand ,(ready 8 (nat-rest 8) (from 8 7 'anl)) ,(nat-later 8)) (iand ,(run 8 'rowed) ,(run 8 'says)) ,(run 8 'between) ,(run 8 'most)
 						(iand ,(from 8 4 'anl 'anl 'anl) ,(run 8 'sum-after)) ,(g 8 'hFuse)

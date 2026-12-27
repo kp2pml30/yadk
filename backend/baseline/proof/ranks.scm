@@ -52,12 +52,12 @@
 			`(mtd (La1i (ax_mp ,names-nat blr_keyOver)) (exp (mpbid ,(congr 'congr_paLT 'anr same) (Lsyl anr anl)))))
 		(theorem F blr_keyMore ((K class)) "pNat K -> ~ K = ms K"
 			`(mtd ordIrrefl (exp (mpbird ,(congr 'congr_paLT same 'anr) (Lsyl blr_belowNext anl)))))
-		(theorem F blr_upToKey ((Y V class) (t set)) "blr_upTo Y t -> blr_upTo (yb_set Y blr_lispKey V) t"
+		(theorem F blr_countNatKey ((Y V class)) "blr_countNat Y -> blr_countNat (yb_set Y blr_lispKey V)"
 			(named `(!! iald c (exp (Lmpd (Lsyl (blr_putOutOf ,(num names)) anr) (eord
 				(exp (sylc absurd (La1i (ax_mp ,names-nat blr_keyMore)) (Lsyl anl anr)))
-				(exp (Lmpd (Lsyl anr anr) (Lsyl (!! eal c) (Lsyl (!! blr_upToAll c) ,(on 'anl 'anl)))))))))))
+				(exp (Lmpd (Lsyl anr anr) (Lsyl (!! eal c) (Lsyl (!! blr_countNatAll c) ,(on 'anl 'anl)))))))))))
 		(theorem F blr_roomKey ((M A Y V class)) "blr_room M A Y -> blr_room M A (yb_set Y blr_lispKey V)"
-			(named `(Lmpd (!! blr_roomOut t) (!! opsElim t (exp (Lsyl (!! blr_roomOf t) (iand anrl (Lsyl blr_upToKey anrr))))))))
+			(named `(Lmpd (!! blr_roomOut t) (!! opsElim t (exp (Lsyl (!! blr_roomOf t) (iand anrl (Lsyl blr_countNatKey anrr))))))))
 		(theorem F blr_knowsKey ((M A S L Y V class)) "blr_knows M A S L Y -> blr_knows M A S L (yb_set Y blr_lispKey V)"
 			(named `(!! iald x (exp (Lmpd (Lmpd anr (Lsyl (!! eal x) (Lsyl (!! blr_knowsAll x z) anl))) (!! eximd z (exp (iand anrl
 				(Lsyl (!! blr_putIn i j xSetS xSetS) (orrd (iand (Lsyl blr_keyFar anlr) anrr)))))))))))

@@ -1,0 +1,7 @@
+import "waitpays.mm0";
+--| The block `F` starts, `l`, with the body of `G` and `T`: 1 number `q` pays for each of its tallies, and the price of all that waits falls by it
+theorem bcn_waitsFrees (K V Ls Z Nb F G T: class) (l: set) {q p n u f h: set} (hP: $ xSet (pr G T) $):
+  $ ((pNat K /\ pNat (x_len V)) /\ (bcn_alone Ls Nb /\ (pNat l /\ paLT l Nb))) /\ blt_starts F l ->
+    E. q ((pNat q /\ A. p A. n (blr_tally V Ls Z l p n -> ~ paLT q (pMul K n))) /\
+      A. u A. f ((~ bly_has u l /\ pr u f e. bcn_waits K V Ls Z Nb) ->
+        E. h ((pNat h /\ pr (blm_and u (blt_block F G T)) h e. bcn_waits K V Ls Z Nb) /\ ~ paLT f (pAdd q h)))) $;

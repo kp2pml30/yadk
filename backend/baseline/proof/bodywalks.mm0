@@ -1,0 +1,34 @@
+import "numbering.mm0";
+import "stretches.mm0";
+import "typelists.mm0";
+import "ranks.mm0";
+--| The walk over a body of the Lisp's program: its records are items that do what it does. 1 premise for each kind of record, so that a row is proved on its own
+--| 1. `Fs` has the pairs of a place and the items to come from there on; those that split off what is left from the number `A` on, for the blocks up to `Kb`
+def blz_someTypes (N S X: class) (.m: set): wff = $ E. m (N = natv m /\ blz_named m S X) $;
+--| From the place `P` on there are items that do `K` with `N` names of the types `X`, before the items `Z`
+def blz_walkMade (Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Fs Kb N K X A P Z: class) (.r .h .d .s: set): wff = $ E. r ((pr P r e. Fs /\ blp_left Kb r A) /\
+  A. h A. d A. s ((pr blr_lispKey (pr N X) e. d /\ blz_someTypes N s X) -> blz_does (blz_inside Rr) En Ui Ii Ti Ai Oi Wi Yi Ci Li h d N (yod_ty s) r K Z)) $;
+--| So it is up to the cursor `V`, whatever is behind that splits off what is left from `B` on
+def blz_walkBehind (Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Fs Kb N K V X A B P: class) (.q .m .z: set): wff = $ E. q E. m ((V = blv_at q m /\ (pNat q /\ pNat m)) /\
+  A. z ((pr q z e. Fs /\ blp_left Kb z B) -> blz_walkMade Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Fs Kb N K X A P z)) $;
+def blz_bodyWalked (Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Fs Kb U N K V X A B: class) (.p .t: set): wff = $ A. p A. t (((U = blv_at p t /\ (pNat p /\ pNat t)) /\ pNat N) ->
+  blz_walkBehind Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Fs Kb N K V X A B p) $;
+--| 2. What the rows give
+def blz_letWalks (O C L E Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Fs Kb: class) (.u .n .f .k .v .w .x .t .a .b .c: set): wff = $ A. u A. n A. f A. k A. v A. w A. x A. t A. a A. b A. c (
+  ((blv_lispOp O C L n u f w /\ blp_opSplits E n x f a t c) /\ (pNat n -> blz_bodyWalked Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Fs Kb w (ms n) k v (blr_lispTyped x (ms (ms n)) t) c b)) ->
+    blz_bodyWalked Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Fs Kb u n (yb_let n f k) v x a b) $;
+def blz_branchWalks (O Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Fs Kb: class) (.u .n .y1 .k .j .v .w .e .x .a .b .c: set): wff = $ A. u A. n A. y1 A. k A. j A. v A. w A. e A. x A. a A. b A. c (
+  (blv_record O u (blv_put (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz y1 mz mz mz) mz w /\
+    (blz_bodyWalked Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Fs Kb w n k e x a c /\ blz_bodyWalked Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Fs Kb e n j v x c b)) ->
+    blz_bodyWalked Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Fs Kb u n (yb_branch y1 k j) v x a b) $;
+def blz_returnWalks (O Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Fs Kb: class) (.u .n .k .y1 .v .x .a: set): wff = $ A. u A. n A. k A. y1 A. v A. x A. a (
+  (blv_record O u (blv_put (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz k y1 mz mz) mz v /\ pNat a) ->
+    blz_bodyWalked Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Fs Kb u n (ll_return k y1) v x a a) $;
+def blz_applyWalks (O E Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Fs Kb: class) (.u .n .y1 .l .k .e .v .x .a .b: set): wff = $ A. u A. n A. y1 A. l A. k A. e A. v A. x A. a A. b (
+  (((blv_record O u (blv_put (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz mz y1 k mz e) (pAdd e n) v /\ (blv_args O u e l /\ blv_zeros O u e n)) /\ (pNat a /\ blp_entry E a n x)) /\ b = ms a) ->
+    blz_bodyWalked Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Fs Kb u n (ll_apply y1 l k) v x a b) $;
+def blz_allWalks (O C L E Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Fs Kb: class): wff = $ (blz_letWalks O C L E Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Fs Kb /\ blz_branchWalks O Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Fs Kb) /\
+  (blz_returnWalks O Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Fs Kb /\ blz_applyWalks O E Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Fs Kb) $;
+--| 3. All bodies
+theorem blz_bodyWalks (O C L E Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Fs Kb N X: class) (u k v a b: set) (hN: $ xSet N $) (hX: $ xSet X $):
+  $ blz_allWalks O C L E Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Fs Kb /\ blp_bodySplits O C L E u N k v X a b -> blz_bodyWalked Rr En Ui Ii Ti Ai Oi Wi Yi Ci Li Fs Kb u N k v X a b $;

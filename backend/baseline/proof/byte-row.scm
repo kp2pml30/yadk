@@ -11,9 +11,7 @@
 		(only (backend baseline proof ways) needs below-word)
 		(only (backend baseline proof zeros) current at-work)
 		(only (backend baseline proof cutways) size-of)
-		(only (backend baseline proof highs) not-listed)
 		(backend baseline proof regions)
-		(only (backend baseline proof splits) made-text stored-text)
 		(only (backend baseline proof slot-rows) slot-row)
 		(only (backend baseline proof byteways) start-way turn-way end-way start-steps turn-steps end-steps items-of many eighths full)
 		(prefix (only (backend baseline proof laters) F) backend/baseline/proof/laters:)
@@ -34,10 +32,7 @@
 		(define (sym . xs) (string->symbol (apply str (map (λ (x) (if (number? x) (number->string x) (if (symbol? x) (symbol->string x) x))) xs))))
 		(define same '(La1i mEqId))
 		(define item (offset "blc_size_work"))
-		(define names (offset "blc_names"))
-		(define fill (offset "blc_op-fill"))
 		(define order "bls_order A B C O S")
-		(define (conj xs) (foldr (λ (x r) (if r (str "(" x " /\\ " r ")") x)) #false xs))
 
 		# --The loop, with the number of the octets left and the word of them
 		(define (ok m i w k) (str "blp_ok P L R bln_octets " m " (sxd_from1 (cgr_w " i " (cgr_w " w " (cgr_w A mz)))) b " k))
@@ -48,7 +43,6 @@
 		(theorem F blr_octetsOkC ((P L R M W A I J X Y K G class) (b set))
 			(str #"(M = W /\ I = J) /\ (X = Y /\ K = G) -> (" (ok "M" "I" "X" "K") " <-> " (ok "W" "J" "Y" "G") ")") (proof (by congr)))
 		(theorem F blr_octetsAtC ((P L R M A I J W K class) (b set)) (str "I = J -> (" (ok "M" "I" "W" (turns "I" "K")) " <-> " (ok "M" "J" "W" (turns "J" "K")) ")") (proof (by congr)))
-		(theorem F blr_octetsOnly ((W class)) #"pNat W /\ paLT W u1 -> W = mz" (proof (by lia :cert ((0 1)))))
 		(theorem F blr_octetsNone ((K class)) (str "pNat K -> " (turns "mz" "K") " = K") (proof (by lia)))
 		(theorem F blr_octetsPow ((X Y class)) "X = Y -> pow2 X = pow2 Y" (proof (by congr)))
 		(theorem F blr_octetsPowC ((X Y class)) "X = Y -> pow2 (pMul u8 X) = pow2 (pMul u8 Y)" (proof (by congr)))
@@ -75,7 +69,7 @@
 		(define (from k) (sym "blr_octetsFrom" k))
 		(define (started w k) (str "(" ready #" /\ " (ok "M" "mz" "mz" "K") #") /\ (pNat " w #" /\ paLT " w " " (number-text (bound-of k)) ") -> " (ok "M" (number-text k) w (turns (number-text k) "K"))))
 		(define F (add-theorem F (from 0) '((P L R M A W K class) (b set) (hM "xSet M")) (started "W" 0)
-			`(mpbird (Lsyl blr_octetsOkC (iand (iand ,same ,same) (iand (Lsyl blr_octetsOnly anr) (Lsyl blr_octetsNone ,(on 'anl 'anl 'anl 'anr))))) ,(on 'anl 'anr))))
+			`(mpbird (Lsyl blr_octetsOkC (iand (iand ,same ,same) (iand (Lsyl blr_belowOne anr) (Lsyl blr_octetsNone ,(on 'anl 'anl 'anl 'anr))))) ,(on 'anl 'anr))))
 		(define F
 			(fold
 				(λ (F k)
@@ -118,10 +112,10 @@
 		(define (word-low k word) `(iand ,(fst word) (mpbid ,(congr 'congr_paLT same `(Lsyl ,(sym "blr_octetsBound" k) anr)) ,(snd word))))
 		(define F (add-theorem F 'blr_octetsFull '((Rv Wv class)) (str fits " -> paLT Wv " (number-text full))
 			(by-number '(anl anl) (on 'anl 'anr) (λ (k g) `(Lsyl ,(sym "blr_octetsFits" k) ,(word-low k (g 'anr)))))))
-		(define F (add-theorem F 'blr_octetsTurns '((P L R M A Rv Wv K class) (b set) (hM "xSet M"))
+		(define F (add-theorem F 'blr_octetsTurns '((P L R M A Rv Wv K class) (b set) (bound r q m set) (hM "xSet M"))
 			(str "(" ready #" /\ " (ok "M" "mz" "mz" "K") #") /\ " fits " -> " (ok "M" "Rv" "Wv" (turns "Rv" "K")))
-			(named (by-number '(anr anl anl) (on 'anr 'anl 'anr)
-				(λ (k g) `(mpbird (Lsyl blr_octetsAtC anr) (Lsyl (,(from k) hM) (iand ,(g 'anl) ,(word-low k (g 'anr 'anr))))))))))
+			(by-number '(anr anl anl) (on 'anr 'anl 'anr)
+				(λ (k g) `(mpbird (Lsyl blr_octetsAtC anr) (Lsyl ,(if (= k 0) `(,(from k) hM) `(!! ,(from k) r q m hM)) (iand ,(g 'anl) ,(word-low k (g 'anr 'anr)))))))))
 
 		# --The last word of the list
 		(define last-at "(pAdd Lk (pMul u8 Hv))")
@@ -146,66 +140,8 @@
 					(iand ,(on 'anr 'anl) (Lsyl blm_farClear (iand (La1i (ax_mp tru blr_farOutside)) anr))) ,(region-less 'anl slot-spans arena-spans))))
 				(Lsyl blr_octetsSlotC ,(on 'anr 'anl)))))
 
-		# --The pushes: as in `splits`, but the item of `put-words` is of a higher rank, and its words are those of the item at work
 		(define (hyp-of v) (sym "h" v))
-		(define (value v)
-			(cond ((symbol? v) (cons (symbol->string v) (hyp-of v))) ((number? v) (cons (if (= v 0) "mz" (number-text v)) (num v)))
-				((eq? (car v) 'at) (cons (str "(pAdd " (symbol->string (cadr v)) " " (number-text (caddr v)) ")") 'blm_addSet)) (else (cons #false 'blm_addSet))))
-		(define (listed? xs) (> (length xs) 7))
-		(define (op-of xs) (offset (str "blc_" (car xs))))
-		(define (own? xs) (>= (op-of xs) fill))
-		(define most 4864)
 		(define bottom "(pAdd A blf_stack)")
-		(define slot (str "(pAdd (pAdd A " (number-text (field "stack")) ") K)"))
-		(theorem F blr_octetsRoom ((A K class)) (str #"(pNat A /\ pNat K) /\ ~ paLT " (number-text item) " K -> ~ paLT (pAdd A blf_blocks) (pAdd " slot " blr_partRoom)") (proof (by lia :cert ((0 1)))))
-		(define at-stack "(blr_apart A (pAdd A blf_stack) S)")
-		(define (chain F name items vars)
-			(define counts (map (λ (xs) (if (listed? xs) 11 8)) items))
-			(define all (fold + 0 counts))
-			(define (part i n p) (if (= i 0) (if (= n 1) p (fst p)) (part (- i 1) (- n 1) (snd p))))
-			(define with-words (filter (λ (i) (listed? (list-ref items i))) (iota 0 1 (length items))))
-			(define (index-of i xs) (if (= i (car xs)) 0 (+ 1 (index-of i (cdr xs)))))
-			(define (list-words xs)
-				(str "blt_words m " (if (own? xs) (str at-stack " (pAdd A blf_current)") "(blm_span (pAdd A blf_numbers) (pAdd A blf_places)) mz") " mz "
-					(car (value (list-ref xs 8))) " " (car (value (list-ref xs 9))) " " (car (value (list-ref xs 7))) " " (symbol->string (list-ref xs 10))))
-			(define nat-a '(Lsyl bls_natA anll))
-			(define ordered (on 'anl 'anl))
-			(define (sum a b) `(Lsyl blr_slotSum (iand (iand ,nat-a (iand ,(n a) ,(n b))) (La1i ,(bkM-add a b)))))
-			(define (word i j at)
-				(let ((w (part (+ (fold + 0 (take counts i)) j) all 'anr)) (a (* item i)))
-					(if (or (= a 0) (= at 0)) w `(mpbid ,(congr 'congr_mem_raw_loadRel same (sum a at) same same) ,w))))
-			(define (inner a) `(iand (iand ,nat-a ,(n a)) (La1i ,(le a most))))
-			(define deepest (* item (offset "blc_most-pushes")))
-			(define (fits a)
-				(if (= a 0) `(Lsyl blr_firstFits (iand ,ordered (iand ,(n item) (La1i ,(le item deepest)))))
-					`(iand (iand (Lsyl blr_slotNat (iand ,nat-a ,(n a))) (Lsyl blr_slotLow (iand ,nat-a ,(n a)))) (iand ,(n item) (Lsyl blr_slotEnd ,(inner a))))))
-			(define (room a) (if (= a 0) `(Lsyl blr_firstRoom (iand (iand ,nat-a ,(n deepest)) (La1i ,(le deepest deepest)))) `(Lsyl blr_slotRoom ,(inner a))))
-			(define (step i xs grown made)
-				(let* ((a (* item i)) (fs (cons (num (op-of xs)) (map (λ (v) (cdr (value v))) (cdr (take xs 7))))) (rest (apply pS (cdr fs)))
-						(low `(Lsyl (blr_highPlace blm_addSet ,(car fs) ,rest) (iand (La1i (iani ,(bkM-lt (op-of xs) (offset "blc_op-program")) ,(bkM-lt (op-of xs) fill))) ,(room a))))
-						(puts (foldr (λ (j r) (let ((w (word i j (* 8 j)))) (if r `(iand ,w ,r) w))) #false (iota 0 1 8)))
-						(ends (λ () `(iand (iand ,(word i 8 (offset "blf_work_front")) ,(word i 9 (offset "blf_work_list"))) ,(word i 10 (offset "blf_work_shift")))))
-						(sets (map (λ (k) (cdr (value (list-ref xs k)))) (if (listed? xs) '(7 8 9) '())))
-						(words (λ () `(iand (iand ,(part (index-of i with-words) (length with-words) (on 'anl 'anr)) (La1i ,(bkM-lt (list-ref xs 9) names))) (La1i ,(hyp-of (list-ref xs 10))))))
-						(base `(iand ,ordered ,(fits a)))
-						(next
-							(cond
-								((not (listed? xs))
-									`(Lsyl (blr_growsBare blm_addSet ,@fs ,made) (iand (iand ,base (iand ,grown (iand ,low (La1i (!! blr_opBare j k ,(car fs) ,rest ,(not-listed (op-of xs))))))) ,puts)))
-								((own? xs)
-									`(Lsyl (!! blr_growsWork g l s blm_addSet ,@fs ,made ,@sets) (iand (iand (iand ,base (iand ,grown
-										(Lsyl (!! blr_partPlace j k blm_addSet ,(car fs) ,rest) (iand (iand ,(fst (fst (fits a))) (Lsyl blr_fieldNat (iand ,nat-a ,(n (field "blocks")))))
-											(iand (La1i ,(le fill (op-of xs))) (Lsyl blr_octetsRoom (iand (iand ,nat-a ,(n a)) (La1i ,(le a item))))))))) ,(words))
-										(iand ,puts ,(ends)))))
-								(else `(Lsyl (!! blr_growsHigh g l s blm_addSet ,@fs ,made ,@sets) (iand (iand (iand ,base (iand ,grown ,low)) ,(words)) (iand ,puts ,(ends))))))))
-					(if (= a 0) next `(mpbird ,(congr 'congr_blr_grows same same same same same same (sum a item) same same) ,next))))
-			(define (with-item xs made)
-				(pS (pS (apply pS (cons (num (op-of xs)) (map (λ (v) (cdr (value v))) (cdr (take xs 7))))) (if (listed? xs) (pS (cdr (value (list-ref xs 7))) (hyp-of (list-ref xs 10))) (pS (num 0) (num 0)))) made))
-			(add-theorem F name `((A B C O S Zs Is ,@vars class) (m set) (bound g l s j k set) (hIs "xSet Is") ,@(map (λ (v) (list (hyp-of v) (str "xSet " (symbol->string v)))) vars))
-				(str "(" order #" /\ " (conj (map (λ (i) (list-words (list-ref items i))) with-words)) #") /\ " (stored-text items) " -> blr_grows m A S Zs (blr_lispPlaces A) " bottom
-					" (pAdd " bottom " " (number-text (size-of items)) ") Is " (made-text items))
-				(let loop ((i 0) (xs items) (grown '(Lsyl blr_growsNone (La1i tru))) (made 'hIs))
-					(if (null? xs) grown (loop (+ i 1) (cdr xs) (step i (car xs) grown made) (with-item (car xs) made))))))
 
 		# --What the row checks: there are Vv octets, 8 Hv + Rv, in E words, of which the last one is Wv
 		(define length-text "(pAdd (pMul u8 Hv) Rv)")
@@ -275,13 +211,14 @@
 		(define (at-field nat-a name) `(Lsyl blr_fieldNat (iand ,nat-a ,(n (field name)))))
 		(define (span-text b from to) (str "(blm_span (pAdd " b " " (number-text from) ") (pAdd " b " " (number-text to) "))"))
 		(define end-writes (str "(blm_and " (span-text "A" (field "top") (field "stack")) " (blm_and " (span-text bottom 0 octets) " " (span-text "A" (field "block-count") (field "blocks-seen")) "))"))
-		(theorem F blr_octetsWrote ((A class)) (str "pNat A -> blm_less " end-writes " " (region-text end-spans))
+		# with `blr_octetsStackPast`, which `slot-row` adds
+		(define (add-wrote F) (add-theorem F 'blr_octetsWrote '((A class)) (str "pNat A -> blm_less " end-writes " " (region-text end-spans))
 			(let* ((f (λ (name) (at-field 'Lid name))) (plus (λ (k) `(Lsyl blr_fieldNat (iand ,(f "stack") ,(n k)))))
 					(whole (λ (a b into) `(Lsyl blm_lessSpan ,(into `(Lsyl blm_underEnds (iand (iand (iand ,(f a) ,(f b)) (iand ,(f a) ,(f b))) (iand (Lsyl ordIrrefl ,(f a)) (Lsyl ordIrrefl ,(f b)))))))))
 					(right (λ (p) `(Lsyl blm_underRight ,p))) (left (λ (p) `(Lsyl blm_underLeft ,p))))
 				(named `(Lsyl blm_lessAnd (iand ,(whole "top" "stack" left) (Lsyl blm_lessAnd (iand
 					(Lsyl blm_lessSpan ,(right (left `(Lsyl blm_underEnds (iand (iand (iand ,(plus 0) ,(plus octets)) (iand ,(f "stack") ,(f "blocks"))) (iand (Lsyl blr_startPlus ,(f "stack")) blr_octetsStackPast))))))
-					,(whole "block-count" "blocks-seen" (λ (p) (right (right p)))))))))))
+					,(whole "block-count" "blocks-seen" (λ (p) (right (right p))))))))))))
 		(define (whole F binders given total known post)
 			(define sets (map car (cdddr binders)))
 			(define bounds (filter (λ (x) (not (eq? x 'set))) (cdr (caddr binders))))
@@ -289,7 +226,7 @@
 			(define (inner-of g) (g 'anr 'anl 'anl))
 			(define (ready-at g same-y steps) `(iand (iand ,(g 'anl 'anl 'anl 'anl 'anl) ,steps) (Lsyl (blm_sameArea hA ,(num (offset "blc_size_arena"))) (iand ,same-y ,(g 'anl 'anl 'anl 'anr)))))
 			(let* ((F
-						(add-theorem F 'blr_octetsEnds binders (str "(" given #" /\ " written ") -> " (ok "y" "mz" "mz" rest-steps))
+						(add-theorem (add-wrote F) 'blr_octetsEnds binders (str "(" given #" /\ " written ") -> " (ok "y" "mz" "mz" rest-steps))
 							(let* ((g (under '(anl))) (same-y (on 'anr 'anl)) (ordered (g 'anl 'anl 'anr)) (nat-a `(Lsyl bls_natA ,ordered))
 									(stays (λ (ordered nat-a same-w spans k p) (let ((at (list (list k (+ k 8)))))
 										`(Lmpd ,p (Lsyl (!! blt_loadStays x blm_addSet) (iand ,same-w (iand (Lsyl blr_fieldNat (iand ,nat-a ,(n k))) ,(region-far-word ordered k (region-far ordered spans at) at))))))))
@@ -303,7 +240,7 @@
 									(wrote-m `(Lsyl blm_sameLess (iand (Lsyl blr_octetsWrote ,nat-m) ,(on 'anr 'anl))))
 									(all-m `(Lsyl blm_sameThen (iand (Lsyl blm_sameLess (iand ,(region-less ordered-m slot-spans row-spans) ,(up same-y))) (Lsyl blm_sameLess (iand ,(region-less ordered-m end-spans row-spans) ,wrote-m)))))
 									(slot-m (stays ordered-m nat-m wrote-m end-spans (field "slot") (up (on 'anr 'anr)))))
-								(named `(Lsyl (!! blr_octets_end_in m xSetS) (iand ,(ready-at g same-y `(Lsyl blr_octetsRest ,(g 'anl 'anl 'anl 'anl 'anr))) (iand
+								(named `(Lsyl (!! blr_octets_end_in m xSetS) (iand ,(ready-at g same-y (g 'anl 'anl 'anl 'anl 'anr)) (iand
 									(!! iald m (exp (Lmpd
 										(Lsyl ,post (iand (iand ,(h) ,all-m) (iand ,(on 'anr 'anr 'anl) (iand ,(on 'anr 'anr 'anr 'anl) (iand ,slot-m ,(on 'anr 'anr 'anr 'anr))))))
 										(Lsyl (!! eal m) (Lsyl (!! blr_octetsEndingAll m) ,(h 'anr 'anr 'anr))))))
@@ -316,7 +253,7 @@
 								(lengths '(lin 0 (8 Hv) (1 Rv))) (count '(lin 1 (1 Hv))) (g (under '(anl))))
 							(named `(mpbid (Lsyl blr_octetsStepsC (Lsyl blr_octetsSum (iand ,(nat-r p) ,nat-n)))
 								(Lsyl (!! blr_octets_start_in y hM) (iand (iand (iand ,(pth ready 'anl 'anl) (Lsyl blr_octetsAll (iand ,(nat-r p) ,rest))) ,(pth ready 'anr)) (iand
-									(!! iald y (exp (Lsyl (blr_octetsTurns xSetS) (iand
+									(!! iald y (exp (Lsyl (!! blr_octetsTurns w q m xSetS) (iand
 										(iand ,(ready-at g (on 'anr 'anl) `(Lsyl ,rest anl)) (Lsyl (!! blr_octetsEnds ,@bounds ,@sets) Lid))
 										,(fits (inner-of g))))))
 									,(needs (list-ref start-way 2)
@@ -332,6 +269,6 @@
 				F))
 		(define F
 			(slot-row F "octets" "blc_op-octets" '(Cv Vv Lv E X) items end-way limits limit-facts
-				(list (cons 'steps steps) (cons 'lists '(X)) (cons 'places '(Lk)) (cons 'words '(E X)) (cons 'classes '(Lk Hv Rv Wv)) (cons 'sets '(E X Lk Hv Wv))
-					(cons 'inner inner) (cons 'inner-proof inner-proof) (cons 'chain chain) (cons 'word-proof word-proof) (cons 'whole whole))))
+				(list (cons 'steps steps) (cons 'counts '(Rv)) (cons 'lists '(X)) (cons 'places '(Lk)) (cons 'words '(E X)) (cons 'classes '(Lk Hv Rv Wv)) (cons 'sets '(E X Lk Hv Wv))
+					(cons 'inner inner) (cons 'inner-proof inner-proof) (cons 'word-proof word-proof) (cons 'whole whole))))
 	))

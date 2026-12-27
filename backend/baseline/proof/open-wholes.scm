@@ -179,22 +179,21 @@
 							anr))))))))
 
 		# --`row-enter`: what it wants of `Lo` for whatever names the memory has
-		(define stays #"E. n E. x (blr_lispBook M A n x /\ blr_lispBook m A n x)")
 		(define (counts-at m) (str "mem_raw_loadRel " m " (pAdd A blf_block_count) u8 Bc"))
 		(define (slots-at m) (str "(mem_raw_loadRel " m #" (pAdd A blf_slot) u8 Sl /\ mem_raw_loadRel " m " (pAdd A blf_slots) u8 Sl)"))
 		(define enters-text
-			(str "(" (counts-at "M") #" /\ " (slots-at "M") #") /\ A. m ((blm_same (blr_recording A) M m /\ (" (counts-at "m") #" /\ ((mem_raw_loadRel m (pAdd A blf_stage) u8 u2 /\ "
-				(slots-at "m") #") /\ " stays "))) -> pr m (pr Un Js) e. Lo)"))
-		(def F pub blr_entersAny ((Lo M A Un Js Bc Sl class) (dummy m n x set)) wff enters-text)
-		(theorem F blr_entersAnyAll ((Lo M A Un Js Bc Sl class) (bound m n x set)) (str "blr_entersAny Lo M A Un Js Bc Sl -> " enters-text) (named 'Lid))
-		(theorem F blr_entersGoes ((Lo M A Un Js Bc Sl class) (n x set) (bound m k z set)) #"blr_entersAny Lo M A Un Js Bc Sl /\ blr_lispBook M A n x -> blr_entersOn Lo M A Un Js n x Bc Sl"
-			(let ((all '(Lsyl (!! blr_entersAnyAll m k z) anl)))
+			(str "(" (counts-at "M") #" /\ " (slots-at "M") #") /\ A. m ((blm_same (blr_entering A) M m /\ (" (counts-at "m") #" /\ (mem_raw_loadRel m (pAdd A blf_stage) u8 u2 /\ "
+				(slots-at "m") "))) -> pr m (pr Un Js) e. Lo)"))
+		(def F pub blr_entersAny ((Lo M A Un Js Bc Sl class) (dummy m set)) wff enters-text)
+		(theorem F blr_entersAnyAll ((Lo M A Un Js Bc Sl class) (bound m set)) (str "blr_entersAny Lo M A Un Js Bc Sl -> " enters-text) (named 'Lid))
+		(theorem F blr_entersGoes ((Lo M A Un Js Nx Tx Bc Sl class) (bound m set)) "blr_entersAny Lo M A Un Js Bc Sl -> blr_entersOn Lo M A Un Js Nx Tx Bc Sl"
+			(let ((all '(!! blr_entersAnyAll m)))
 				(named `(iand ,(fst all) (!! iald m (exp (Lmpd
-					(iand ,(on 'anr 'anl) (iand ,(on 'anr 'anr 'anl) (iand ,(on 'anr 'anr 'anr 'anl) (Lsyl (!! blr_sameNames k z xSetS xSetS) (iand ,(on 'anl 'anr) ,(on 'anr 'anr 'anr 'anr))))))
+					(iand ,(on 'anr 'anl) (iand ,(on 'anr 'anr 'anl) ,(on 'anr 'anr 'anr 'anl)))
 					(Lsyl (!! eal m) (Lsyl ,(snd all) anl)))))))))
 		(define enter-items (str "(blr_enterItems " q " Is)"))
 		(define enter-record (record-of (item-of "op-enter" op-fields) "Ew"))
-		(define enter-lift ((lifts "op-enter" (item-of "op-enter" op-fields) "Ew" enter-items (number-text 87)) "blr_lispRanked" "blr_later" "Y" "Y"))
+		(define enter-lift ((lifts "op-enter" (item-of "op-enter" op-fields) "Ew" enter-items (number-text 87)) "blr_lispRanked" "blr_lispGrows" "Y" "Y"))
 		(define enter-given
 			(str #"((sx_isNat Qn /\ A. i A. v (pr i v e. Li -> paLT i Ns)) /\ " (wants "op-enter" "Ew") "blr_entersAny Lo M A Un " enter-items #" Bc Sl)) /\ pr (pr Y (pr " enter-record " Is)) (pr Y " enter-items ") e. Rr"))
 		(define enter-means (str "blz_shows Rr En (blz_is u1 Hk Is Uc Re) -> " (sets "Hk" "Y" q "Bi" "Ns" (str "(pr " enter-record " Is)"))))
@@ -211,7 +210,7 @@
 						(Lsyl (blr_liftStays hM hY) (Lsyl (!! blr_liftEachOf n x) (!! iald n (!! iald x (exp
 							(Lsyl (blr_enterStarts hM hA hIs xSetS xSetS sxd_natvSet hBc hFn hAn hCv hDv hVv ,@ends) (iand
 								(iand (Lsyl (Lsyl anl (Lsyl anr (Lsyl blm_loadBits anl))) ,(on 'anr 'anl)) ,(fst rest))
-								(exp (Lsyl (!! blr_entersGoes m k z) (iand (Lmpd anr ,(on 'anl 'anl 'anl 'anr)) ,(on 'anl 'anr 'anl)))))))))))
+								(exp (Lsyl (!! blr_entersGoes m) (Lmpd anr ,(on 'anl 'anl 'anl 'anr)))))))))))
 						(exp (Lsyl (blz_setsLift hY hY (xSetP ,op-set ,top-set) hIs ,items-set) (iand
 							(Lsyl (!! blz_enterSets i v hHk hY hQn ,names-set hIs hUc hRe) (iand (iand (iand ,(on 'anl 'anl 'anl 'anl) ,(always 'blz_enterNames)) ,(on 'anl 'anl 'anl 'anr)) anr))
 							(iand ,(on 'anl 'anr) ,(opens-not "op-enter" fields-set top-set))))))))))

@@ -38,7 +38,7 @@
 		(define (frame-is block) `(iani ,(bkM-nat (frame-of block)) ,(le (frame-of block) (field "args"))))
 
 		# --`emit-label`
-		(theorem F blr_goesOf ((J Vf M A B C O S G I Q H U D E X Ls T Ad Nb F P L R W Rs N class) (b set) (bound m v k i v1 k1 set) (hF #"pNat F /\ ~ paLT blf_args F"))
+		(theorem F blr_goesThere ((J Vf M A B C O S G I Q H U D E X Ls T Ad Nb F P L R W Rs N class) (b set) (bound m v k i v1 k1 set) (hF #"pNat F /\ ~ paLT blf_args F"))
 			(str "(" (going-text "(bls_emits A O S F)" "X" "Rs") #" /\ (bls_order A B C O S /\ pNat I)) -> " (goes-text "F" "Rs"))
 			(let* ((ord (on 'anl 'anr 'anl)) (nI (on 'anl 'anr 'anr)) (f '(ax_mp hF anl)))
 				(named `(!! iald m (!! iald v (!! iald k (exp (Lsyl (!! blr_goingTo m v1 k1 i ,V ,V) (iand ,(on 'anl 'anl) (iand ,(on 'anr 'anl) (iand
@@ -52,7 +52,7 @@
 		(define F
 			(add-theorem F 'blr_label (any-binders '(Lb) label-used) (any-text "emit-label" '("A" "(natv Lb)" "mz") 4 "(sx_Cons (sx_iLab Lb) X)" (label-steps 0) '("A") label-pre)
 				(let* ((core (λ (k) (core-of (given-of 'core) k))) (rest (any-given 'rest)) (pre (any-given 'pre)) (owed (pth rest 'anl 'anl 'anl))
-						(goes `(Lsyl (!! blr_goesOf ,@(take pool 6) ,(frame-is "emit-label")) (iand ,(given-of 'back) (iand ,(core 'order) ,(core 'nat-i)))))
+						(goes `(Lsyl (!! blr_goesThere ,@(take pool 6) ,(frame-is "emit-label")) (iand ,(given-of 'back) (iand ,(core 'order) ,(core 'nat-i)))))
 						(next `(Lsyl (!! blr_labelNext ,@(take pool 16)) (iand (iand (iand ,(core 'to) ,owed) ,(any-given 'labels)) ,pre))))
 					`(Lsyl (!! blr_emitLabelAt ,@(take pool label-used) ,@all-sets sxd_natvSet) (iand (iand (iand ,(given-of 'ready) ,goes) ,(on 'anl 'anr))
 						(iand (iand ,rest ,(fst next)) (iand (iand ,(snd pre) (Lsyl blr_behindStart (Lsyl blr_owedFrom ,owed))) ,(snd next))))))))
@@ -93,7 +93,7 @@
 		(define (the-case st) (snd (has st 'pre)))
 		# what `emit-label` needs of the number of the block
 		(define (label-near named)
-			(λ (st) `(iand ,(the-number st) (Lsyl (!! blr_labelBelow ,@(take pool 4)) (iand ,(has st 'labels) (iand ,(fst (fst (named (base-of st)))) ,(snd (the-case st))))))))
+			(λ (st) `(iand ,(the-number st) (Lsyl (!! blr_labelUnder ,@(take pool 4)) (iand ,(has st 'labels) (iand ,(fst (fst (named (base-of st)))) ,(snd (the-case st))))))))
 		(define (register-is lemma) (λ (st) `(Lsyl natvEq (Lsyl ,lemma ,(label-is st)))))
 
 		# --fetch

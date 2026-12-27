@@ -86,10 +86,11 @@
 		(theorem F pub blr_blocksFar ((M N A B C O S Sx Nb class))
 			(str #"(bls_order A B C O S /\ (blm_far Sx (blm_span (pAdd A blc_size_arena) B) /\ blm_same Sx M N)) /\ " blocks-size " -> blr_blocks M N A Nb")
 			(named `(!! iald l (!! iald e (exp (Lsyl (!! blr_blockSet f) (Lmpd anrr (Lsyl blt_wordStays (iand anl anrl)))))))))
+		(def F blr_compares ((X Of class) (dummy y z set)) wff #"blt_isName X /\ E. y E. z ((blt_isName y /\ blt_isName z) /\ (Of = sx_bEq y z \/ Of = sx_bLtu y z))")
 		(def F blr_due ((V Ls Kw Hw Sr D I Q Rg N Sn Dn In Qn Rn Nn class) (dummy x f r set)) wff
 			(str #"Hw = mz /\ (((Sn = Sr /\ Dn = D) /\ (In = I /\ Qn = Q)) /\ (Rn = Rg /\ Nn = N)) \/ "
-				#"E. x E. f E. r ((((Hw = pr x f /\ blt_isName x) /\ r = Sr) /\ ((Sn = bl_after r x f /\ Dn = yb_set D (natv x) u1) /\ blt_text V Ls (bl_op r f) I In)) /\ "
-				#"((pAdd I Q = pAdd In Qn /\ (Rg = pAdd u2 Rn /\ N = pAdd Kw Nn)) /\ (pNat Qn /\ pNat Rn)))"))
+				#"E. x E. f E. r ((((Hw = pr x f /\ blr_compares x f) /\ r = Sr) /\ ((Sn = bl_after r x f /\ Dn = yb_set D (natv x) u1) /\ blt_text V Ls (bl_op r f) I In)) /\ "
+				#"((pAdd I Q = pAdd In Qn /\ (Rg = pAdd u2 Rn /\ N = pAdd Kw Nn)) /\ ((pNat Qn /\ pNat Rn) /\ pNat Nn)))"))
 		(theorem F pub blr_dueNone ((V Ls Kw Sr D I Q Rg N class)) #"T. -> mz = mz /\ blr_due V Ls Kw mz Sr D I Q Rg N Sr D I Q Rg N"
 			(named `(iand ,same (orld (iand ,same (iand (iand (iand ,same ,same) (iand ,same ,same)) (iand ,same ,same)))))))
 		(def F blr_item ((M A S Fi E X class) (dummy p t set)) wff

@@ -1,0 +1,5 @@
+import "bottoms.mm0";
+import "typelists.mm0";
+import "shuts.mm0";
+--| Every pair of rank 1 is in `Rr`, where `Bs` has the names of rank 2 at the blocks of the text
+def blq_objects (Bs Rr: class) (.w: set): wff = $ A. w (w e. blr_objectPairs Bs -> w e. Rr) $;

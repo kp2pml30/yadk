@@ -1,0 +1,6 @@
+import "made.mm0";
+import "blockways.mm0";
+import "../../amd64-bootstrap/proof/mem.mm0";
+--| The words `X` of an item are words, and each place has only 1
+def blp_tidy (X: class) (.j .v .w: set): wff = $ blr_areWords X /\ A. j A. v A. w (pr j v e. X /\ pr j w e. X -> v = w) $;
+theorem blp_tidyList (O P E: class) (l: set): $ l = ble_list O P E -> blp_tidy l $;

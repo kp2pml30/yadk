@@ -15,7 +15,7 @@ theorem bli_waitRuns (Gi: wff) (J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Kq Zs
   (hKu: $ Gi -> pNat Ku $) (hKp: $ Gi -> blt_paysEnter Ct Kp Kq /\ pNat Kw $) (hF: $ Gi -> bli_usual Fi $)
   (hT: $ Gi -> bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Kq Zs Dp Ev Eh Lo Co Cc Cb P L R b $)
   (hLink: $ Gi -> blr_links Eh $) (hQuiet: $ Gi -> blr_quiet A B C S Nb Ev Eh Lo $) (hLows: $ Gi -> blr_lowsGo Lo $)
-  (hName: $ Gi -> blt_isName Cx $) (hDue: $ Gi -> (Sn = bl_after Sr Cx Of /\ Dn = yb_set D (natv Cx) u1) /\ blt_text Vf Ls (bl_op Sr Of) I In $) (hFuse: $ Gi -> blr_unfused (pr Cx Of) Tn $)
+  (hName: $ Gi -> blr_compares Cx Of $) (hDue: $ Gi -> (Sn = bl_after Sr Cx Of /\ Dn = yb_set D (natv Cx) u1) /\ blt_text Vf Ls (bl_op Sr Of) I In $) (hFuse: $ Gi -> blr_unfused (pr Cx Of) Tn $)
   (hRow: $ Gi -> A. a (pr (blt_with Fi E X) a e. Ct -> bli_waits J Vf A B C O S Ls Ad Nb Kw Ku (blt_entering Kp Kq Fi E) Co Cc P L R Sr D I Fi E X Cx Of In a b) $)
   (hB: $ Gi -> bli_goes J Vf A B C O S Z Ls Ad Nb Kw Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sn Dn Y Is In (pr Tn Xb) Js Ij b $):
   $ Gi -> blr_runs J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N b $;

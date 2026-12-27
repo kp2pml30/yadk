@@ -14,8 +14,10 @@ def blr_isBlock (L: class): wff = $ pNat L /\ paLT L u10000000000 $;
 def blr_counted (M A S L: class): wff = $ (mem_raw_loadRel M (pAdd A blf_scope) u8 S /\ mem_raw_loadRel M (pAdd A blf_last_block) u8 L) /\ ((pNat S /\ ~ paLT L S) /\ blr_isBlock L) $;
 def blr_knows (M A S L Y: class) (.x .z: set): wff = $ A. x (blr_isKnown x -> E. z (blr_knownAt M A S L x z /\ pr x z e. Y)) $;
 def blr_book (M A Y S L: class): wff = $ blr_counted M A S L /\ (blr_single Y /\ blr_knows M A S L Y) $;
---| `Y` may also have, behind the names, how many blocks there are at least: what a jump may name
-def blr_room (M A Y: class) (.t .c: set): wff = $ E. t (mem_raw_loadRel M (pAdd A blf_block_count) u8 t /\ A. c (pr blc_names c e. Y -> pNat c /\ ~ paLT t c)) $;
+--| `Y` may also have, behind the names, how many blocks there are in the end: what a jump may name
+def blr_room (M A Y: class) (.t .c: set): wff = $ E. t (mem_raw_loadRel M (pAdd A blf_block_count) u8 t /\ A. c (pr blc_names c e. Y -> pNat c)) $;
+--| The block with the number `X` is there already: a block has 1 more as its number than as its name in rank 1
+def blr_there (M A X: class) (.t: set): wff = $ pNat X /\ E. t (mem_raw_loadRel M (pAdd A blf_block_count) u8 t /\ paLT X t) $;
 --| `Ev` of rank 1: the pairs of a memory and what is known of all names in it
 def blr_ranked (A: class) (.m .y .s .l: set): class = $ relationClass m y ((E. s E. l blr_book m A y s l) /\ blr_room m A y) $;
 --| What a program of a higher rank knows, `Ev`, has this in it

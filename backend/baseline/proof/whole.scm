@@ -8,6 +8,8 @@
 		(prefix (only (backend baseline proof filed) F) backend/baseline/proof/filed:)
 		(prefix (only (backend baseline proof fits) F) backend/baseline/proof/fits:)
 		(prefix (only (backend baseline proof known) F) backend/baseline/proof/known:)
+		(prefix (only (backend baseline proof typing) F) backend/baseline/proof/typing:)
+		(prefix (only (backend baseline proof courses) F) backend/baseline/proof/courses:)
 		(prefix (only (backend object proof export lower) F) backend/object/proof/export/lower:)
 		(prefix (only (frontend lisp compiler linux) F) frontend/lisp/compiler/linux:))
 	(export F)
@@ -19,6 +21,8 @@
 		(import-unit F backend/baseline/proof/filed:F)
 		(import-unit F backend/baseline/proof/fits:F)
 		(import-unit F backend/baseline/proof/known:F)
+		(import-unit F backend/baseline/proof/typing:F)
+		(import-unit F backend/baseline/proof/courses:F)
 		(import-unit F backend/object/proof/export/lower:F)
 		(import-unit F frontend/lisp/compiler/linux:F)
 		(define str string-append)
@@ -54,16 +58,21 @@
 		(def F blr_unplaced ((O A Be class) (dummy l set)) wff #"A. l ((pNat l /\ paLT l Be) -> mem_raw_loadRel O (pAdd (pAdd A blc_size_arena) (pMul u8 l)) u8 mz)")
 		(def F blr_cleared ((M O A I N K class) (dummy r h j x v w set)) wff
 			(str "E. r E. h E. j ((((" (header "rank" "r") #" /\ " (header "blocks" "h") #") /\ (blt_records N j /\ (blr_fixed O A /\ blr_headed O A r h (pAdd j u2)))) /\ "
-				"(((" (word "block_count" "(pAdd h u1)") #" /\ (" (word "stage" "mz") #" /\ " (word "wide" "mz") #")) /\ (" (word "last_block" "mz") #" /\ " (word "scope" "mz") #")) /\ "
+				"(((" (word "block_count" "(pAdd h u1)") #" /\ (" (word "stage" "mz") #" /\ " (word "wide" "mz") #")) /\ (" (word "last_block" "mz") #" /\ (" (word "scope" "mz") #" /\ " (word "gen" "mz") #"))) /\ "
 				"(" (word "blocks_seen" "mz") #" /\ (" (word "lambda" "mz") #" /\ " (word "lambda_end" "mz") #")))) /\ "
 				"(((" (word "next" "(pAdd I u40)") #" /\ " (word "stop" "(pAdd I N)") #") /\ " (word "top" "(pAdd A blf_stack)") #") /\ (blr_ranged O A r /\ blr_unplaced O A (pAdd j u2)))) /\ "
 				#"(A. x A. v A. w (blr_isKnown x -> bla_words M (blr_knownName A x) v w -> bla_words O (blr_knownName A x) mz w) /\ blm_same (blm_span A (pAdd A K)) M O)"))
 		(define (start f) (str "(pr (blt_with " f " mz mz) R)"))
+		(def F blt_started ((K R class) (dummy e h d g j w y set)) wff
+			(str #"E. e E. h E. d E. g E. j E. w ((pNat h /\ A. y (y e. d <-> (pNat y /\ paLT y h))) /\ blp_course e K R (blp_state (pr h (pr mz mz)) g j w d))"))
+		(def F blt_sound ((Nb R Q class) (dummy b c t f set)) wff
+			(str #"(blq_sound Nb Q /\ A. b ((pNat b /\ paLT (ms b) Nb) <-> E. c pr b c e. Q)) /\ "
+				#"(E. t (blt_sum blq_words R t /\ ~ paLT blv_most t) /\ A. f (blt_isStart f -> blt_started Nb " (start "f") "))"))
 		(def F blt_source ((M A I N K Nb Rr En Y Dp Ev Lo R Q class) (dummy o f set)) wff
-			(str #"((blt_comes M (blr_apart A (pAdd A blf_stack) K) (blr_outside A K) (pAdd A blf_stack) (pAdd I N) Dp (pAdd A blf_stack) (pAdd I u40) R /\ "
+			(str #"(((blt_comes M (blr_apart A (pAdd A blf_stack) K) (blr_outside A K) (pAdd A blf_stack) (pAdd I N) Dp (pAdd A blf_stack) (pAdd I u40) R /\ "
 				#"blz_shows Rr En (blz_is u1 Y R Q mz)) /\ (blt_fitsObjects Q /\ (blr_says A Nb Lo /\ (pNat Nb /\ ~ paLT (pAdd N u80) (pMul u40 Nb))))) /\ "
 				#"A. o A. f (blr_cleared M o A I N K /\ blt_isStart f -> "
-				#"(pr o Y e. Ev /\ pr o (pr mz " (start "f") #") e. Lo) /\ blr_mayBe o A K Dp f mz mz (pAdd A blf_stack))"))
+				#"(pr o Y e. Ev /\ pr o (pr mz " (start "f") #") e. Lo) /\ blr_mayBe o A K Dp f mz mz (pAdd A blf_stack))) /\ blt_sound Nb R Q"))
 		(def F blt_roomy ((N Co Cc Cb Js class) (dummy j z c q g s set)) wff
 			(str #"A. j A. z A. c A. q A. g A. s ((blt_records N j /\ ((pNat q /\ pAdd (pAdd blc_head_size q) u10 = blt_part j blc_out_share_large blc_out_slack) /\ "
 				#"((pNat g /\ (pNat s /\ paLT s blc_size_change)) /\ pAdd (pMul blc_size_change g) s = blt_part j blc_change_share_large blc_change_slack))) /\ "

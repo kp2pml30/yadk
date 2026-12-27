@@ -1,3 +1,4 @@
 import "rowchains.mm0";
+import "loopshapes.mm0";
 import "comes.mm0";
 import "branchtest.mm0";

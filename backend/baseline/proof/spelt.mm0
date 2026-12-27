@@ -1,4 +1,4 @@
-import "records.mm0";
+import "samerecords.mm0";
 import "../../object/proof/zeros.mm0";
 --| A program with its octets: `blv_spells` holds for something. The program has 1 block and ends with the status 3
 def bls_program: class = $ yb_set mz mz (pr mz (yb_let u1 (yb_const u40 (Tb1 u1)) (linux_amd64_exit u1))) $;

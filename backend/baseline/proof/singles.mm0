@@ -1,0 +1,7 @@
+import "steptable.mm0";
+import "singly.mm0";
+import "affords.mm0";
+--| Each op has 1 row in the tables of the octets and of the steps, so an item has 1 cost, and the steps have a row for all ops that the octets have one for
+theorem bcn_octetsSingle: $ bld_single bld_octets $;
+theorem bcn_stepsSingle: $ bld_single bcn_steps $;
+theorem bcn_stepsCover: $ bld_covers bcn_steps $;

@@ -1,0 +1,10 @@
+import "steptable.mm0";
+import "waitpays.mm0";
+import "shapes.mm0";
+--| Each item has the steps for reading its record and for going to its row: `Kp`, and `Kq` for each of `D` words, where `D` is not above the number of its words
+theorem bcn_stepsLeast (F E X A Kp Kq D: class) (hF: $ xSet F $) (hE: $ xSet E $) (hX: $ xSet X $) (hA: $ xSet A $):
+  $ (((pNat Kp /\ ~ paLT u800 Kp) /\ (pNat Kq /\ ~ paLT u100 Kq)) /\ pNat D) /\ (pr (blt_with F E X) A e. bld_costs bcn_steps /\ ~ paLT E D) ->
+    pNat (pAdd Kp (pMul Kq D)) /\ ~ paLT A (pAdd Kp (pMul Kq D)) $;
+--| So by `bcn_steps` each item pays for its own entering
+theorem bcn_paysEnter (Kp Kq: class):
+  $ (pNat Kp /\ ~ paLT u800 Kp) /\ (pNat Kq /\ ~ paLT u100 Kq) -> blt_paysEnter (bld_costs bcn_steps) Kp Kq $;

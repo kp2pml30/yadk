@@ -1,0 +1,8 @@
+import "rowsums.mm0";
+import "waitpays.mm0";
+--| All steps together are linear in the octets `N` of the input: an octet pays for 2688 steps of the items, and for `Kr` steps at each of the 128 places in the 64 octets
+--| of the ELF that it may become. `Kc` and `Kf` are the steps before and behind the items
+theorem bcn_linear (P L M A I N K W Nb Rr En Y Dp Ev Lo Cc Cb R Q X J Ls V T Nx Kr Ad Kc Kf: class) (hR: $ xSet R $):
+  $ (pNat Kr /\ (pNat Kc /\ pNat Kf)) /\
+    blt_plan P L M A I N K W Nb Rr En Y Dp Ev Lo (bld_costs bld_octets) Cc Cb (bld_costs bcn_steps) (bcn_waits Kr V Ls Ad Nb) R Q X J Ls V T Nx ->
+      blt_linear N T Kc Kf (pAdd (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))))))) (pMul u80 Kr)) (pAdd Kc Kf) $;

@@ -15,9 +15,11 @@ def blz_num (X N: class): wff = $ sx_isNat X /\ natv X = N $;
 def blz_isName (N: class): wff = $ pNat N /\ (~ N = mz /\ paLT N (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))) $;
 theorem blz_isOwn (N: class): $ blz_isName N -> bls_isName N $;
 def blz_name (X N: class): wff = $ (sx_isNat X /\ blz_isName N) /\ natv X = N $;
---| The `E` words `X` are the names of the list `S`
-def blz_names (E X S: class) (.b .x .c: set): wff = $ (sx_isList sxt_Nat S /\ natv (list_len S) = E) /\
-  A. b A. x A. c (S = list_append b (sx_Cons x c) -> pr (natv (list_len b)) (natv x) e. X /\ (sx_isNat x /\ blz_isName (natv x))) $;
+--| Every word of `X` is a name
+def blz_areNames (X: class) (.j .w: set): wff = $ A. j A. w (pr j w e. X -> pNat j /\ blz_isName w) $;
+--| The `E` words `X` are the names of the list `S`, and no others are there
+def blz_names (E X S: class) (.b .x .c: set): wff = $ ((sx_isList sxt_Nat S /\ natv (list_len S) = E) /\
+  A. b A. x A. c (S = list_append b (sx_Cons x c) -> pr (natv (list_len b)) (natv x) e. X /\ (sx_isNat x /\ blz_isName (natv x)))) /\ blz_areNames X $;
 theorem blz_namesOwn (E X S: class): $ blz_names E X S -> blt_names E X S $;
 --| The item `F` defines the name `X` as the op `G`
 def blz_let (F X G: class) (.n .a .b .c .d .v .m .s .y .z .i .h .o .w: set): wff = $ E. n E. a E. v E. m E. y ((blz_name X a /\ (blz_num m n /\ blz_num y v)) /\ (F = blt_put blc_any_const n a mz mz mz v /\ G = sx_oB (sx_bConst m y))) \/

@@ -4,6 +4,8 @@ import "records.mm0";
 import "filed.mm0";
 import "fits.mm0";
 import "known.mm0";
+import "typing.mm0";
+import "courses.mm0";
 import "../../object/proof/export/lower.mm0";
 import "../../../frontend/lisp/compiler/linux.mm0";
 --| The compiler as a whole, for a program of the Lisp's dialect: what is to be proved, and what each part of the proof says
@@ -39,18 +41,25 @@ def blr_cleared (M O A I N K: class) (.r .h .j .x .v .w: set): wff =
   $ E. r E. h E. j ((((mem_raw_loadRel M (pAdd I blf_header_rank) u8 r /\ mem_raw_loadRel M (pAdd I blf_header_blocks) u8 h) /\
       (blt_records N j /\ (blr_fixed O A /\ blr_headed O A r h (pAdd j u2)))) /\
     (((mem_raw_loadRel O (pAdd A blf_block_count) u8 (pAdd h u1) /\ (mem_raw_loadRel O (pAdd A blf_stage) u8 mz /\ mem_raw_loadRel O (pAdd A blf_wide) u8 mz)) /\
-      (mem_raw_loadRel O (pAdd A blf_last_block) u8 mz /\ mem_raw_loadRel O (pAdd A blf_scope) u8 mz)) /\
+      (mem_raw_loadRel O (pAdd A blf_last_block) u8 mz /\ (mem_raw_loadRel O (pAdd A blf_scope) u8 mz /\ mem_raw_loadRel O (pAdd A blf_gen) u8 mz))) /\
       (mem_raw_loadRel O (pAdd A blf_blocks_seen) u8 mz /\ (mem_raw_loadRel O (pAdd A blf_lambda) u8 mz /\ mem_raw_loadRel O (pAdd A blf_lambda_end) u8 mz)))) /\
     (((mem_raw_loadRel O (pAdd A blf_next) u8 (pAdd I u40) /\ mem_raw_loadRel O (pAdd A blf_stop) u8 (pAdd I N)) /\ mem_raw_loadRel O (pAdd A blf_top) u8 (pAdd A blf_stack)) /\
       (blr_ranged O A r /\ blr_unplaced O A (pAdd j u2)))) /\
   (A. x A. v A. w (blr_isKnown x -> bla_words M (blr_knownName A x) v w -> bla_words O (blr_knownName A x) mz w) /\ blm_same (blm_span A (pAdd A K)) M O) $;
+--| The items `R` have a course that reads `K` blocks and starts each of them once: those that the header counts, with the start of rank 1, are to start before it
+def blt_started (K R: class) (.e .h .d .g .j .w .y: set): wff = $ E. e E. h E. d E. g E. j E. w ((pNat h /\ A. y (y e. d <-> (pNat y /\ paLT y h))) /\
+  blp_course e K R (blp_state (pr h (pr mz mz)) g j w d)) $;
+--| What the layout needs besides: the names in the blocks `Q` with objects are bound, with the widths that their uses ask for, and the blocks are those with the
+--| numbers below `Nb` - 1; each item that starts a block starts one of its own; and there are no more items, with their words, than the reader allows
+def blt_sound (Nb R Q: class) (.b .c .t .f: set): wff = $ (blq_sound Nb Q /\ A. b ((pNat b /\ paLT (ms b) Nb) <-> E. c pr b c e. Q)) /\
+  (E. t (blt_sum blq_words R t /\ ~ paLT blv_most t) /\ A. f (blt_isStart f -> blt_started Nb (pr (blt_with f mz mz) R))) $;
 --| 1. What the records are: the items `R`, which are the blocks `Q` with objects. There will be `Nb` blocks, for which the arena has words, and what the ranks
 --| ask for holds at the start
 def blt_source (M A I N K Nb Rr En Y Dp Ev Lo R Q: class) (.o .f: set): wff = $
-  ((blt_comes M (blr_apart A (pAdd A blf_stack) K) (blr_outside A K) (pAdd A blf_stack) (pAdd I N) Dp (pAdd A blf_stack) (pAdd I u40) R /\
+  (((blt_comes M (blr_apart A (pAdd A blf_stack) K) (blr_outside A K) (pAdd A blf_stack) (pAdd I N) Dp (pAdd A blf_stack) (pAdd I u40) R /\
       blz_shows Rr En (blz_is u1 Y R Q mz)) /\ (blt_fitsObjects Q /\ (blr_says A Nb Lo /\ (pNat Nb /\ ~ paLT (pAdd N u80) (pMul u40 Nb))))) /\
   A. o A. f (blr_cleared M o A I N K /\ blt_isStart f ->
-    (pr o Y e. Ev /\ pr o (pr mz (pr (blt_with f mz mz) R)) e. Lo) /\ blr_mayBe o A K Dp f mz mz (pAdd A blf_stack)) $;
+    (pr o Y e. Ev /\ pr o (pr mz (pr (blt_with f mz mz) R)) e. Lo) /\ blr_mayBe o A K Dp f mz mz (pAdd A blf_stack))) /\ blt_sound Nb R Q $;
 --| The parts of the arena are large enough for the items `Js`: `q` octets behind the header and 16 more, `g` changes and `s` octets that are left
 def blt_roomy (N Co Cc Cb Js: class) (.j .z .c .q .g .s: set): wff = $ A. j A. z A. c A. q A. g A. s (
   (blt_records N j /\ ((pNat q /\ pAdd (pAdd blc_head_size q) u10 = blt_part j blc_out_share_large blc_out_slack) /\

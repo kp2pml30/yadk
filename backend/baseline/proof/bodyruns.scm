@@ -181,7 +181,7 @@
 					(exp (Lsyl (!! bli_dueLessSet n hX) (iand (iand ,(snd nats) (mEqTrd (opsSym ,(on 'anr 'anr 'anr 'anr)) ,sum)) (orld (iand ,(on 'anr 'anl) (iand ,(on 'anr 'anr 'anl) (iand ,(on 'anr 'anr 'anr 'anl) ,same)))))))
 					,(elim '(x f r) `(exp (Lsyl (!! bli_dueLessSet n blm_addSet) (iand
 						(iand (sylc pAddNat ,(pth nats 'anl 'anl) ,(snd nats)) (Lsyl bli_dueLessSum (iand ,nats (iand ,(on 'anr 'anr 'anl 'anr 'anr) ,sum))))
-						(orrd ,(ex '(x f r) `(iand ,(on 'anr 'anl) (iand (iand ,(on 'anr 'anr 'anl 'anl) (iand ,(on 'anr 'anr 'anl 'anr 'anl) ,same)) ,(on 'anr 'anr 'anr)))))))))))))))
+						(orrd ,(ex '(x f r) `(iand ,(on 'anr 'anl) (iand (iand ,(on 'anr 'anr 'anl 'anl) (iand ,(on 'anr 'anr 'anl 'anr 'anl) ,same)) (iand ,(on 'anr 'anr 'anr 'anl) ,(snd nats))))))))))))))))
 		(define (inside-left n nn) (inside-of "M" "G" "H" "W" "Z" "F" "Hw" "Is" "Js" "Y" "Un" "Sn" "Dn" "In" "Qn" "Rn" n nn))
 		(define F (add-theorem F 'bli_insideLess `((,@inside-args K X class) (bound n ,@inside-parts x f r set) (hX "xSet X"))
 			(str "(" (inside-left "N" "Nn") less-given "((pNat n /\\ N = pAdd K n) /\\ " (inside-left "n" "X") ")")

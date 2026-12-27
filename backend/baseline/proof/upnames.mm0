@@ -6,7 +6,7 @@ import "upops.mm0";
 --| The names `S` are the `E` words `X`, each by its position
 def blp_listing (E X S: class) (.k .w: set): wff = $ (sx_isList sxt_Nat S /\ natv (list_len S) = E) /\
   A. k A. w (pr k w e. sxd_nats S -> (pr k w e. X /\ blz_isName w)) $;
-theorem blp_namesOf (E X S L: class): $ L = X /\ blp_listing E X S -> blz_names E L S $;
+theorem blp_namesOf (O P E S L: class): $ L = ble_list O P E /\ blp_listing E (ble_list O P E) S -> blz_names E L S $;
 theorem blp_listFull (O P E S: class): $ blp_listing E (ble_list O P E) S -> ble_full O P E $;
 --| The arguments `A` of a term have the names `S`, with positions that are `J` higher
 def blp_moved (A J S: class) (.k .w: set): wff = $ sx_isList sxt_Nat S /\ A. k A. w (pNat k -> (pr (pAdd J k) w e. A <-> pr k w e. sxd_nats S)) $;

@@ -1,0 +1,5 @@
+import "starts.mm0";
+import "calms.mm0";
+--| A row that starts a block may do so for the sets of rank 2: at the start of the block the names of rank 2 are known as before it, and `Eh` goes on there
+theorem blr_lispRenews (A B C O S Nb: class): $ bls_order A B C O S -> blr_renews A Nb (blr_lispRanked A) (blr_lispGrows A) $;
+theorem blr_lispRenewsLater (A B C O S Nb: class): $ bls_order A B C O S -> blr_renews A Nb (blr_lispRanked A) (blr_later A) $;

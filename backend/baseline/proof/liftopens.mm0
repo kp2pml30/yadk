@@ -1,0 +1,17 @@
+import "liftruns.mm0";
+import "blockruns.mm0";
+--| The items `T` begin with a block or the start
+def bli_heading (T: class) (.u: set): wff = $ E. u bli_ahead (pr u T) $;
+--| The row of an item that opens a body, from any names `y` of the state to some `t`. Only where a block or the start comes the names are those of the member: `Y` in
+--| front of the item, `Yn` behind it
+def bli_opening (J Vf A B C O S Ls Ad Nb Ku Kb Zs Dp Ev Eh Lo Co Cc Cb Ct Fi E X Is Y Ts Yn Kc Pc P L R: class) (b: set) (.y .t: set): wff =
+  $ A. y ((bli_heads Fi -> y = Y) -> E. t ((bli_heading Ts -> t = Yn) /\ bli_lifts J Vf A B C O S Ls Ad Nb Ku Kb Zs Dp Ev Eh Lo Co Cc Cb Ct Fi E X Is y Ts t Kc Pc P L R b)) $;
+--| Such an item in front, from its row and from what the induction says of the items `Ts` that it makes
+theorem bli_liftOpens (Gi: wff) (J Vf A B C O S Z Ls Ad Nb Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R I Fi E X Is Y Ts Yn Kc Pc Xb Js Ij: class) (b: set) {m: set}
+  (sA: $ xSet A $) (sZ: $ xSet Z $) (sI: $ xSet I $) (sFi: $ xSet Fi $) (sE: $ xSet E $) (sX: $ xSet X $) (sIs: $ xSet Is $) (sY: $ xSet Y $) (sTs: $ xSet Ts $) (sYn: $ xSet Yn $)
+  (hKu: $ Gi -> pNat Ku $) (hKp: $ Gi -> blt_paysEnter Ct Kp Kq $) (hHigh: $ Gi -> ~ blt_isLow Fi $) (hOpens: $ Gi -> blt_opens (blt_with Fi E X) $) (hDeep: $ Gi -> A. m (blr_allowed m A S Dp Fi E X -> blr_roomy m A) $)
+  (hLink: $ Gi -> blr_links Eh $) (hQuiet: $ Gi -> blr_quiet A B C S Nb Ev Eh Lo $)
+  (hBegin: $ Gi -> bli_begins J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Kp Kq P L R b $) (hNest: $ Gi -> bli_nests A B S Z Zs Dp Lo Fi E X Is $)
+  (hRow: $ Gi -> bli_opening J Vf A B C O S Ls Ad Nb Ku (blt_entering Kp Kq Fi E) Zs Dp Ev Eh Lo Co Cc Cb Ct Fi E X Is Y Ts Yn Kc Pc P L R b $)
+  (hB: $ Gi -> bli_blocks J Vf A B C O S Z Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Yn Ts I Xb Js Ij b $):
+  $ Gi -> bli_blocks J Vf A B C O S Z Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Y (pr (blt_with Fi E X) Is) I Xb Js Ij b $;

@@ -1,0 +1,76 @@
+# What is left of the names of an item, from the number I on
+(define-library (backend baseline proof leftnames)
+	(import (owl toplevel)
+		(core file)
+		(only (bootstrap sx lib context) tr sym)
+		(only (backend object proof simtac) V congr)
+		(backend object proof tac)
+		(prefix (only (frontend sx baseline proof queue-lists) F) frontend/sx/baseline/proof/queue-lists:)
+		(prefix (only (backend baseline proof shows) F) backend/baseline/proof/shows:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/leftnames"))
+		(import-unit F backend/baseline/proof/shows:F)
+		(import-unit F frontend/sx/baseline/proof/queue-lists:F)
+		(define str string-append)
+		(define (on . steps) (apply pth (cons 'Lid steps)))
+		(define same '(La1i mEqId))
+		(define names "sx_isList sxt_Nat ")
+		(define (len l) (str "(natv (list_len " l "))"))
+		(define nil-t '(La1i sx_isList_Nil))
+		(define (set-of p) `(Lsyl sx_indSet ,p))
+		(define (length-nat p) `(Lsyl natvNat (sylc list_lenTy ,p (La1i sxt_NatSized))))
+		(define (list-is eq) `(Lsyl sx_indCong ,eq))
+		(define (length-is eq) `(Lsyl natvEq (Lsyl list_lenEq ,eq)))
+		(define (sized-of p) `(Lsyl (ax_mp sxt_NatSized sx_isListSized) ,p))
+		(define (append-nil p) `(Lsyl skqAppN (iand (La1i (ax_mp sx_isList_Nil (ax_mp sxt_NatSized sx_isListSized))) ,(set-of p))))
+
+		# --S from I on is R
+		(define (before a r) (str "(S = list_append " a " " r #" /\ (" names a #" /\ " (len a) " = I))"))
+		(def F local blr_ahead ((S I R class) (dummy a set)) wff (str "E. a " (before "a" "R")))
+		(theorem F blr_aheadIs ((S I R class) (bound a set)) (str "blr_ahead S I R -> E. a " (before "a" "R")) (named 'Lid))
+		(theorem F blr_aheadC ((S I J R class)) "I = J -> (blr_ahead S I R <-> blr_ahead S J R)" (proof (by congr)))
+		(theorem F blr_aheadFirst ((S class) (bound a set)) (str names "S -> blr_ahead S mz S")
+			(named `(!! skqPut a (La1i sx_Nil_set) (iand
+				,(tr (sym (append-nil 'anl)) `(sylc list_appendEq ,(sym 'anr) ,same))
+				(iand (mpbird ,(list-is 'anr) ,nil-t) ,(tr (length-is 'anr) '(La1i skqLenNil)))))))
+
+		# --Its first one
+		(define row (str #"(blr_ahead S I (sx_Cons X C) /\ (X e. sxt_Nat /\ " names "C))"))
+		(theorem F blr_oneAppend ((X C class)) (str #"X e. sxt_Nat /\ " names "C -> list_append (sx_Cons X sx_Nil) C = sx_Cons X C")
+			(let ((one `(sylc sx_isList_Cons anl ,nil-t)))
+				(tr `(Lsyl skqAppC (iand (iand (iand ,(sized-of one) (Lsyl sxx_elSet anl)) (La1i sx_Nil_set)) ,(set-of 'anr))) `(sylc sx_Cons_eq ,same ,(append-nil 'anr)))))
+		(theorem F blr_oneLonger ((I K class)) #"pNat I /\ K = mz -> pAdd I (ms K) = ms I" (proof (by lia :cert ((0 1)))))
+		(theorem F blr_aheadNext ((S I X C class) (bound a b set)) (str row " -> blr_ahead S (ms I) C")
+			(let* ((one `(sylc sx_isList_Cons ,(on 'anl 'anr 'anl) ,nil-t)) (a (on 'anr 'anr 'anl)) (joined `(sxn_syl3 list_appendTy ,a ,one (La1i sxt_NatSized))) (up (λ (p) `(Lsyl ,p anl)))
+					(is (on 'anr 'anr 'anr)) (nat-i `(mpbid (Lsyl bNatCong ,is) ,(length-nat a))))
+				(named `(Lmpd (Lsyl (!! blr_aheadIs a) anl) (!! opsElim a (exp
+					(!! skqPut b ,(set-of joined) (iand
+						,(tr (up (on 'anr 'anl)) (up `(sylc list_appendEq ,same ,(sym `(Lsyl blr_oneAppend ,(on 'anl 'anr)))))
+							(up (sym `(sylc (skqAppApp sxt_NatSized) ,a (iand ,one ,(set-of (on 'anl 'anr 'anr)))))) `(sylc list_appendEq ,(sym 'anr) ,same))
+						(iand (mpbird ,(list-is 'anr) ,(up joined))
+							,(tr (length-is 'anr) (up (tr `(sylc (skqLenApp sxt_NatSized) ,a ,one)
+								`(sylc pAddEq ,is (Lsyl (skqLenCons sxt_NatSized) (iand ,(on 'anl 'anr 'anl) ,nil-t)))
+								`(Lsyl blr_oneLonger (iand ,nat-i (La1i skqLenNil)))))))))))))))
+
+		# --It and the words W of the item
+		(theorem F blr_namesAt1 ((E W S class) (bound b x c set)) (str "blt_names E W S -> (" names #"S /\ " (len "S") #" = E) /\ (S = list_append b (sx_Cons x c) -> pr " (len "b") #" (natv x) e. W /\ blt_isName x)")
+			(named `(iand anl (Lsyl (!! eal c) (Lsyl (!! eal x) (Lsyl (!! eal b) anr))))))
+		(theorem F blr_isNameC ((X Y class)) "X = Y -> (blt_isName X <-> blt_isName Y)" (proof (by congr)))
+		(theorem F blr_aheadWord ((E W S I X C class) (bound a b x c set)) (str "blt_names E W S /\\ " row #" -> pr I (natv X) e. W /\ blt_isName X")
+			(let ((up2 (λ (p) `(Lsyl ,p ,(on 'anl 'anl)))) (cut (λ (st) (foldr (λ (_ p) `(Lsyl ,p anl)) 'anr (iota 0 1 st)))))
+				(named `(Lmpd (Lsyl (!! blr_aheadIs a) ,(on 'anr 'anl)) (!! opsElim a (exp
+					(!! opsUse x (Lsyl sxx_elSet ,(on 'anl 'anr 'anr 'anl)) (!! opsUse c ,(set-of (on 'anl 'anl 'anr 'anr 'anr))
+						(mpbid (aneqd
+								,(congr 'congr_wcel (congr 'congr_pr (up2 (on 'anr 'anr 'anr)) `(Lsyl natvEq ,(cut 1))) same) (Lsyl blr_isNameC ,(cut 1)))
+							(Lmpd ,(tr (up2 (on 'anr 'anl)) `(sylc list_appendEq ,same ,(sym `(sylc sx_Cons_eq ,(cut 1) ,(cut 0)))))
+								(Lsyl anr (Lsyl (!! blr_namesAt1 a x c) ,(up2 (on 'anl 'anl))))))))))))))
+		(theorem F blr_aheadSize ((S I R class) (bound a set)) (str "blr_ahead S I R /\\ " names #"R -> pNat I /\ pAdd I " (len "R") " = " (len "S"))
+			(let ((a (on 'anr 'anr 'anl)) (is (on 'anr 'anr 'anr)))
+				(named `(Lmpd (Lsyl (!! blr_aheadIs a) anl) (!! opsElim a (exp (iand (mpbid (Lsyl bNatCong ,is) ,(length-nat a))
+					,(sym (tr (length-is (on 'anr 'anl)) `(sylc (skqLenApp sxt_NatSized) ,a ,(on 'anl 'anr)) `(sylc pAddEq ,is ,same))))))))))
+		(theorem F blr_aheadOver ((I K E class)) #"(pNat I /\ K = mz) /\ pAdd I K = E -> I = E" (proof (by lia :cert ((1 1) (0 -1)))))
+		(theorem F blr_aheadNone ((E W S I class)) #"blt_names E W S /\ blr_ahead S I sx_Nil -> I = E"
+			(let ((size `(Lsyl (!! blr_aheadSize a) (iand anr ,nil-t))))
+				(named `(Lsyl blr_aheadOver (iand (iand (Lsyl anl ,size) (La1i skqLenNil)) ,(tr `(Lsyl anr ,size) '(Lsyl anr (Lsyl anl (Lsyl (!! blr_namesAt1 b x c) anl)))))))))
+))

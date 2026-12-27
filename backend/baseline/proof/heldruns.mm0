@@ -1,55 +1,56 @@
 import "forkruns.mm0";
 --| `next` and `enter` together where `p` waits for the branch on it: at that branch, and at an item of a higher rank, it goes on to wait and has no code
-def bli_passes (J Vf A B C O S Ls Ad Nb Kp Zs Dp Ev Eh Lo Co Cc Cb P L R: class) (b: set)
+def bli_passes (J Vf A B C O S Ls Ad Nb Kp Kq Zs Dp Ev Eh Lo Co Cc Cb P L R: class) (b: set)
     (.g .h .w .z .f .m .v .c .n .s .d .i .q .r .y .u .k .e .x .l .p .a: set): wff =
   $ A. g A. h A. w A. z A. f A. m A. v A. c A. n A. s A. d A. i A. q A. r A. y A. u A. k A. e A. x A. l A. p (
-    ((((blm_ready P L m A n /\ blr_between B C z) /\ (~ blt_opens (blt_with k e x) /\ blr_entered p k)) /\
+    ((((blm_ready P L m A n /\ blr_between B C z) /\ ((~ blt_opens (blt_with k e x) /\ paLT i blc_most) /\ blr_entered p k)) /\
         (blr_all J v Vf m A B C O S g i q h s d w z f r p Ls Ad Nb c /\ blr_body m A C S z Zs Dp Ev Lo Co Cc Cb u1 (pr (blt_with k e x) l) (pr (blt_with k e x) l) y u q r)) /\
       A. a (((blr_all J v Vf a A B C O S g i q h s d w z f r p Ls Ad Nb c /\ blr_body a A C S z Zs Dp Ev Lo Co Cc Cb u1 l (pr (blt_with k e x) l) y u q r) /\
           ((blr_work a A S k e x /\ blr_allowed a A S Dp k e x) /\ blr_kept A B S z Eh y m a)) -> blp_ok P L R bln_go a (sxd_from1 (cgr_w A mz)) b n)) ->
-    blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b (pAdd Kp n)) $;
+    blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b (pAdd (blt_entering Kp Kq k e) n)) $;
 --| What the induction says of a member of `blt_shows` with `Q` = 2, `blt_is u2 (pr Sr Hw) D Y Ra I X Js Ij`: from `go` with its first item at work, while `Hw` waits
-def bli_anyheld (J Vf A B C O S Z Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sr D Y Hw Ra I X Js Ij: class) (b: set)
+def bli_anyheld (J Vf A B C O S Z Ls Ad Nb Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sr D Y Hw Ra I X Js Ij: class) (b: set)
     (.g .h .w .f .k .e .x .l .a .c .n .m .v .i .q .r .u: set): wff =
   $ A. g A. h A. w A. f A. k A. e A. x A. l A. a A. c A. n A. m A. v A. i A. q A. r A. u (Ra = pr (blt_with k e x) l -> (
     (((((blm_ready P L m A n /\ blr_rowed J A L) /\ blr_says A Nb Lo) /\ (blr_work m A S k e x /\ blr_allowed m A S Dp k e x)) /\
-        ((blr_between B C Z /\ paLT Ij blc_most) /\ (blt_costs Ct Cw u (pr (blt_with k e x) l) a /\ blt_costs Ct Cw (blm_and u X) Js c))) /\
+        ((blr_between B C Z /\ paLT Ij blc_most) /\ (blt_dues Ct Cw Kp Kq u k e x l a /\ blt_costs Ct Cw (blm_and u X) Js c))) /\
       (blr_all J v Vf m A B C O S g I q h Sr D w Z f r Hw Ls Ad Nb i /\ blr_body m A C S Z Zs Dp Ev Lo Co Cc Cb u1 l (pr (blt_with k e x) l) Y u q r)) /\
     blr_ends J Vf m A B C O S g Ij h w Z f Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Js (blm_and u X) r c P L R n b) ->
       blp_ok P L R bln_go m (sxd_from1 (cgr_w A mz)) b (pAdd a n)) $;
-def bli_heldgoes (J Vf A B C O S Z Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sr D Y Hw Ra I X Js Ij: class) (b: set) (.k .e .x .l: set): wff =
+def bli_heldgoes (J Vf A B C O S Z Ls Ad Nb Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sr D Y Hw Ra I X Js Ij: class) (b: set) (.k .e .x .l: set): wff =
   $ ((E. k E. e E. x E. l (Ra = pr (blt_with k e x) l /\ (~ blt_opens (blt_with k e x) /\ blr_entered Hw k)) /\ ((pNat I /\ pNat Ij) /\ ~ paLT Ij I)) /\ bli_sums Ct Cw Ra Js) /\
-    bli_anyheld J Vf A B C O S Z Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sr D Y Hw Ra I X Js Ij b $;
+    bli_anyheld J Vf A B C O S Z Ls Ad Nb Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sr D Y Hw Ra I X Js Ij b $;
 --| What the ledger pays for a comparison that is fused: the branch pays for the code
 def bli_notes (J Vf A B C O S Ls Ad Nb Kp Co Cc P L R Sr D I Fi E X Cx Of Tc: class) (b: set) (.p: set): wff =
   $ E. p (((bli_most Co (blt_with Fi E X) mz /\ bli_most Cc (blt_with Fi E X) mz) /\ (pNat p /\ ~ paLT Tc (pAdd p Kp))) /\
     (blr_rowed J A L -> bli_anyhold J Vf A B C O S Ls Ad Nb P L R Sr D I Fi E X Cx Of p b)) $;
 --| A comparison in front of items among which the branch on it comes
-theorem bli_heldRuns (Gi: wff) (J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N Cx Of: class) (b: set) {a: set}
+theorem bli_heldRuns (Gi: wff) (J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N Cx Of: class) (b: set) {a: set}
   (sA: $ xSet A $) (sG: $ xSet G $) (sH: $ xSet H $) (sW: $ xSet W $) (sZ: $ xSet Z $) (sF: $ xSet F $) (sFi: $ xSet Fi $) (sE: $ xSet E $) (sX: $ xSet X $) (sIs: $ xSet Is $)
   (sY: $ xSet Y $) (sNa: $ xSet Na $) (sNc: $ xSet Nc $) (sN: $ xSet N $) (sSr: $ xSet Sr $) (sD: $ xSet D $) (sI: $ xSet I $) (sCx: $ xSet Cx $) (sOf: $ xSet Of $)
-  (hKp: $ Gi -> pNat Kp $) (hF: $ Gi -> bli_usual Fi $)
-  (hT: $ Gi -> bli_passes J Vf A B C O S Ls Ad Nb Kp Zs Dp Ev Eh Lo Co Cc Cb P L R b $)
+  (hKp: $ Gi -> blt_paysEnter Ct Kp Kq /\ pNat Kw $) (hF: $ Gi -> bli_usual Fi $)
+  (hT: $ Gi -> bli_passes J Vf A B C O S Ls Ad Nb Kp Kq Zs Dp Ev Eh Lo Co Cc Cb P L R b $)
   (hLink: $ Gi -> blr_links Eh $) (hQuiet: $ Gi -> blr_quiet A B C S Nb Ev Eh Lo $) (hLows: $ Gi -> blr_lowsGo Lo $)
-  (hRow: $ Gi -> A. a (pr (blt_with Fi E X) a e. Ct -> bli_notes J Vf A B C O S Ls Ad Nb Kp Co Cc P L R Sr D I Fi E X Cx Of a b) $)
-  (hB: $ Gi -> bli_heldgoes J Vf A B C O S Z Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sr D Y (pr Cx Of) Is I Xb Js Ij b $):
-  $ Gi -> blr_runs J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N b $;
+  (hRow: $ Gi -> A. a (pr (blt_with Fi E X) a e. Ct -> bli_notes J Vf A B C O S Ls Ad Nb (blt_entering Kp Kq Fi E) Co Cc P L R Sr D I Fi E X Cx Of a b) $)
+  (hB: $ Gi -> bli_heldgoes J Vf A B C O S Z Ls Ad Nb Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sr D Y (pr Cx Of) Is I Xb Js Ij b $):
+  $ Gi -> blr_runs J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N b $;
 --| The branch that `Hw` waits for, in front of its arms and the blocks between them
 theorem bli_forkHeld (Gi: wff)
-  (J Vf A B C O S Z Sr D Ls Ad Nb Ka Ku Kp Ke Km Zs Dp Ev Eh Lo Cr Co Cc Cb Ct Cw Y Ua Ub Uc Hw Fi E X Cx Xc Jc Sa Da Sb Db I In Ib Im Ij Fu Ra Rb Fc Ec Wc Rd Js T1 T2 Kw P L R: class) (b: set) {a u: set}
+  (J Vf A B C O S Z Sr D Ls Ad Nb Ka Ku Kp Kq Ke Zs Dp Ev Eg Eh Lo Cr Co Cc Cb Ct Cw Y Ua Ub Uc Hw Fi E X Cx Xc Jc Sa Da Sb Db I In Ib Im Ij Fu Ra Rb Fc Ec Wc Rd Js T1 T2 Kw P L R: class) (b: set) {a u: set}
   (sA: $ xSet A $) (sZ: $ xSet Z $) (sY: $ xSet Y $)
   (sUa: $ xSet Ua $) (sUb: $ xSet Ub $) (sUc: $ xSet Uc $) (sFi: $ xSet Fi $) (sE: $ xSet E $) (sX: $ xSet X $) (sSa: $ xSet Sa $) (sDa: $ xSet Da $) (sSb: $ xSet Sb $) (sDb: $ xSet Db $)
   (sIn: $ xSet In $) (sIb: $ xSet Ib $) (sIm: $ xSet Im $) (sRa: $ xSet Ra $) (sRb: $ xSet Rb $) (sFc: $ xSet Fc $) (sEc: $ xSet Ec $) (sWc: $ xSet Wc $) (sRd: $ xSet Rd $) (sJs: $ xSet Js $)
   (sT1: $ xSet T1 $) (sT2: $ xSet T2 $)
-  (hKs: $ Gi -> (pNat Kp /\ pNat Ke) /\ (pNat Km /\ (pNat Ka /\ pNat Ku)) $) (hF: $ Gi -> blt_branch Fi Cx $) (hLater: $ Gi -> ~ blt_opens (blt_with Fc Ec Wc) $)
-  (hFork: $ Gi -> blt_fork Vf Ls Xc Jc I In Im $) (hLink: $ Gi -> blr_links Eh $) (hQuiet: $ Gi -> blr_quiet A B C S Nb Ev Eh Lo $) (hLows: $ Gi -> blr_lowsGo Lo $)
-  (hUn: $ Gi -> blr_undoes A B C S Nb Ev Eh Lo Cr $) (hCr: $ Gi -> A. u pr (pr u Ra) (pr (blm_and (blm_and u Ua) Ub) (pr (blt_with Fc Ec Wc) Rd)) e. Cr $)
-  (hT: $ Gi -> bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Zs Dp Ev Eh Lo Co Cc Cb P L R b $) (hClose: $ Gi -> bli_closes J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Ke P L R b $)
-  (hMeet: $ Gi -> bli_meets J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Km P L R b $)
+  (hKs: $ Gi -> pNat Ke /\ (pNat Ka /\ pNat Ku) $) (hKp: $ Gi -> blt_paysEnter Ct Kp Kq /\ pNat Kw $) (hF: $ Gi -> blt_branch Fi Cx $) (hLater: $ Gi -> ~ blt_opens (blt_with Fc Ec Wc) $)
+  (hFork: $ Gi -> blt_fork Vf Ls Xc Jc I In Im $) (hLink: $ Gi -> blr_links Eh $) (hLinkIn: $ Gi -> blr_links Eg $) (hFiner: $ Gi -> blr_finer Eg Eh $)
+  (hQuiet: $ Gi -> blr_quiet A B C S Nb Ev Eg Lo $) (hLows: $ Gi -> blr_lowsGo Lo $) (hUn: $ Gi -> blr_undoes A B C S Nb Ev Eg Lo Cr $)
+  (hCr: $ Gi -> A. u pr (pr u Ra) (pr (blm_and (blm_and u Ua) Ub) (pr (blt_with Fc Ec Wc) Rd)) e. Cr $)
+  (hT: $ Gi -> bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Kq Zs Dp Ev Eh Lo Co Cc Cb P L R b $) (hTIn: $ Gi -> bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Kq Zs Dp Ev Eg Lo Co Cc Cb P L R b $)
+  (hClose: $ Gi -> bli_closes J Vf A B C O S Ls Ad Nb Zs Dp Ev Eg Lo Co Cc Cb Ke P L R b $) (hMeet: $ Gi -> bli_meets J Vf A B C O S Ls Ad Nb Zs Dp Ev Eg Lo Co Cc Cb Kp Kq P L R b $)
   (hRow: $ Gi -> A. a (pr (blt_with Fi E X) a e. Ct ->
-    bli_branches J Vf A B C O S Ls Ad Nb Ka Ku (pAdd Kp (pAdd Ke (pAdd Km (pAdd Ka Ku)))) Co Cc Cb P L R Sr D I Fi E X Hw Xc Jc Sa Da Sb Db In Im Fu a b) $)
-  (hOne: $ Gi -> bli_goes J Vf A B C O S (pAdd Z blc_size_branch) Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sa Da Y Ra In (pr T1 Ua) Rb Ib b $)
-  (hGap: $ Gi -> bli_gaps J Vf A B C O S (pAdd Z blc_size_branch) Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Rb Ib Ub (pr (blt_with Fc Ec Wc) Rd) Im b $)
-  (hTwo: $ Gi -> bli_goes J Vf A B C O S Z Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sb Db Y (pr (blt_with Fc Ec Wc) Rd) Im (pr T2 Uc) Js Ij b $)
+    bli_branches J Vf A B C O S Ls Ad Nb Ka Ku (pAdd (blt_entering Kp Kq Fi E) (pAdd Ke (pAdd Ka Ku))) Co Cc Cb P L R Sr D I Fi E X Hw Xc Jc Sa Da Sb Db In Im Fu a b) $)
+  (hOne: $ Gi -> bli_goes J Vf A B C O S (pAdd Z blc_size_branch) Ls Ad Nb Kw Ku Kp Kq Zs Dp Ev Eg Lo Co Cc Cb Ct Cw P L R Sa Da Y Ra In (pr T1 Ua) Rb Ib b $)
+  (hGap: $ Gi -> bli_gaps J Vf A B C O S (pAdd Z blc_size_branch) Ls Ad Nb Ku Zs Dp Ev Eg Lo Co Cc Cb Ct Cw P L R Rb Ib Ub (pr (blt_with Fc Ec Wc) Rd) Im b $)
+  (hTwo: $ Gi -> bli_goes J Vf A B C O S Z Ls Ad Nb Kw Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sb Db Y (pr (blt_with Fc Ec Wc) Rd) Im (pr T2 Uc) Js Ij b $)
   (hEnter: $ Gi -> blr_entered Hw Fi $) (hI: $ Gi -> (pNat I /\ pNat Ij) /\ ~ paLT Ij I $) (hSums: $ Gi -> bli_sums Ct Cw (pr (blt_with Fi E X) Ra) Js $):
-  $ Gi -> bli_heldgoes J Vf A B C O S Z Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sr D Y Hw (pr (blt_with Fi E X) Ra) I (blm_and Ua (blm_and Ub Uc)) Js Ij b $;
+  $ Gi -> bli_heldgoes J Vf A B C O S Z Ls Ad Nb Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sr D Y Hw (pr (blt_with Fi E X) Ra) I (blm_and Ua (blm_and Ub Uc)) Js Ij b $;

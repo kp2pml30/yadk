@@ -3,6 +3,7 @@
 # (add-last-run F NAME CLASSES HYPS BLOCK ITEM PRE TEXT MOST USED CHAIN) has the item opened, which is at Pi: ITEM has the texts of the 7 words. CHAIN has to write TEXT,
 # and (has STATE 'pre) proves PRE
 #   (finish-last STATE)                   on to `ended`, where no text is left
+# (add-last-row F NAME RUN CLASSES HYPS SETS BLOCK ITEM PRE TEXT MOST USED HEAD) is `blr_last` from the run of that name: HEAD proves by SETS that the 7 words are sets
 (define-library (backend baseline proof lastchains)
 	(import (owl toplevel)
 		(core file)
@@ -18,12 +19,14 @@
 		(only (backend baseline proof links) args-text add-linked name-at set-all has pool)
 		(only (backend baseline proof anychains) settled)
 		(prefix (only (backend baseline proof rowchains) F) backend/baseline/proof/rowchains:)
+		(prefix (only (backend baseline proof loopshapes) F) backend/baseline/proof/loopshapes:)
 		(prefix (only (backend baseline proof comes) F) backend/baseline/proof/comes:)
 		(prefix (only (backend baseline proof branchtest) F) backend/baseline/proof/branchtest:))
-	(export F last-hyps add-last-run finish-last)
+	(export F last-hyps add-last-run add-last-row finish-last)
 	(begin
 		(define F (unit "backend/baseline/proof/lastchains"))
 		(import-unit F backend/baseline/proof/rowchains:F)
+		(import-unit F backend/baseline/proof/loopshapes:F)
 		(import-unit F backend/baseline/proof/comes:F)
 		(import-unit F backend/baseline/proof/branchtest:F)
 		(define str string-append)
@@ -81,10 +84,26 @@
 					(cons 'item (on 'anl 'anr 'anl)) (cons 'was was) (cons 'sums sums) (cons 'then (on 'anl 'anr 'anr 'anr))
 					(cons 'row #true) (cons 'rest rest) (cons 'labels (pth was 'anl 'anr 'anr)) (cons 'past #false) (cons 'nat-start nat-i) (cons 'hv 'hV) (cons 'hk 'hK))))
 		(define last-hyps '((hM "xSet M") (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G") (hZ "xSet Z") (hV "xSet V") (hK "xSet K") (hS "xSet Sr") (hD "xSet D")))
+		(define (run-goal block item pre text most)
+			(str (given item) #" /\ ((" pre #") /\ blt_text Vf Ls " text " I In) -> blp_ok P L R bln_" (mm0-name block) " M " args " b (pAdd " (number-text most) " N)"))
 		(define (add-last-run F name more hyps block item pre text most used chain)
-			(add-linked F name `((,@classes Pi Ti ,@more class) (b set) (bound ,@(take pool used) set) ,@last-hyps ,@hyps)
-				(str (given item) #" /\ ((" pre #") /\ blt_text Vf Ls " text " I In) -> blp_ok P L R bln_" (mm0-name block) " M " args " b (pAdd " (number-text most) " N)")
+			(add-linked F name `((,@classes Pi Ti ,@more class) (b set) (bound ,@(take pool used) set) ,@last-hyps ,@hyps) (run-goal block item pre text most)
 				most used (list `(Lsyl bls_natA ,(core-of old-core 'order))) '(#false) (on 'anl 'anl 'anl 'anl 'anr) start chain))
+
+		# --The row
+		(define (add-last-row F name run more hyps sets block item pre text most used head)
+			(let* ((x (λ steps (apply on (append '(anl anr anl) steps)))) (rg (x 'anr 'anr)) (does (string->symbol (str run "_does"))) (hyp-names (append (map car last-hyps) (map car hyps)))
+					(all `(Lsyl blr_allLeft (iand ,rg ,(x 'anl 'anr))))
+					(context `(iand (iand ,(x 'anl 'anl 'anl) ,all) (iand (iand ,(on 'anr 'anl) ,(snd `(Lsyl (blr_headWords ,@head) ,(on 'anr 'anr))))
+						(iand (iand ,(x 'anr 'anl) ,(snd rg)) (Lsyl (!! blr_afterLastIs m v k s d) ,(on 'anl 'anr 'anr)))))))
+				(add-theorem
+					# without the names, as there would be too many
+					(add-theorem F does `((,@classes Pi Ti ,@more class) (b set) ,@last-hyps ,@hyps) (run-goal block item pre text most)
+						(named `(!! ,(string->symbol run) ,@(take pool used) ,@hyp-names)))
+					(string->symbol name) `((,@classes Rg E X ,@more class) (b set) (bound p t m v k s d set) ,@last-hyps ,@hyps ,@sets)
+					(str "(" pre #") /\ blt_text Vf Ls " text " I In -> blr_last J V Vf M A B C O S G I Q H Sr D W Z F Rg Ls Ad Nb K (blt_put" (foldr (λ (x r) (str " " x r)) "" item) ") E X In Qn Rn "
+						(number-text most) " mz bln_" (mm0-name block) " P L R N b")
+					`(exp (Lmpd (Lsyl (!! blr_itemOut p t) ,(on 'anr 'anl 'anl 'anl 'anr 'anl)) (!! opsElim p (!! opsElim t (exp (Lsyl (,does ,@hyp-names) (iand ,context ,(on 'anl 'anl)))))))))))
 
 		# --The end
 		(define (finish-last st)
