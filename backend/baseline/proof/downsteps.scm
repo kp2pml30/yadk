@@ -1,0 +1,127 @@
+# What the typing of a body says of its first op and of the rest
+(define-library (backend baseline proof downsteps)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (bootstrap sx lib context) tr)
+		(only (bootstrap sx enc gen) sx-sym-ne)
+		(only (frontend sx text terms) eqs el-ex leaf)
+		(backend object proof tac)
+		(only (backend baseline proof made) from same with)
+		(only (backend baseline proof terms) str V)
+		(only (backend baseline proof walk) add-theorem)
+		(prefix (only (backend baseline proof made) F) backend/baseline/proof/made:)
+		(prefix (only (backend baseline proof typing) F) backend/baseline/proof/typing:)
+		(prefix (only (frontend sx text unique) F) frontend/sx/text/unique:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/downsteps"))
+		(import-unit F backend/baseline/proof/made:F)
+		(import-unit F backend/baseline/proof/typing:F)
+		(import-unit F frontend/sx/text/unique:F)
+		(define (symbol . parts) (string->symbol (foldr str "" parts)))
+		# Q from P, a disjunction `a \/ (b \/ (c ..` of cases (NAMES BODY), where BODY has its case behind the context
+		(define (cases-of p . cases)
+			`(Lmpd ,p (Lcom12 ,(foldr (λ (c r) (let ((q (el-ex (car c) (leaf (cadr c))))) (if r `(eori ,q ,r) q))) #false cases))))
+
+		# --The rows of the rule, with the bodies that are in I
+		(define end-row #"E. d E. v E. t (blq_last N d v t /\ Y = pr (pr d v) t)")
+		(define let-row #"E. d E. v E. x E. o E. t E. w E. z ((pr (pr (yb_set d (pAdd u2 (natv x)) w) (yb_set v (natv x) z)) t e. I /\ blq_op N d v o w z) /\ Y = pr (pr d v) (sx_oLet x o t))")
+		(define do-row #"E. d E. v E. o E. t ((pr (pr d v) t e. I /\ blq_act d v o) /\ Y = pr (pr d v) (sx_oDo o t))")
+		(define branch-row #"E. d E. v E. x E. t E. u ((pr (pr d v) t e. I /\ (pr (pr d v) u e. I /\ T.)) /\ Y = pr (pr d v) (sx_oBranch x t u))")
+		(def F local blq_stepRow ((N I Y class) (dummy d v x o t w z u set)) wff (str end-row #" \/ (" let-row #" \/ (" do-row #" \/ " branch-row "))"))
+		(theorem F blq_stepRowC ((N I J X Y class)) #"I = J /\ X = Y -> (blq_stepRow N I X <-> blq_stepRow N J Y)" (proof (by congr)))
+		(theorem F blq_stepAt ((N class) (i y set)) "iterEdge i y (blq_bodyRule N) <-> blq_stepRow N i y"
+			(with-dummies (d1 d2 d3 d4 d5 d6 d7 d8) `(!! relationAt i1 y1 @ exp @ Lsyl blq_stepRowC (iand ,(eqs 'anl) ,(eqs 'anr)))))
+		(theorem F blq_stepUp ((N J Y class) (i set) (bound z set)) "A. z (z es. i -> z ec. J) -> blq_stepRow N i Y -> blq_stepRow N J Y"
+			(let ((goes '(!! sxuSub z)) (each (λ (names p) (foldr (λ (x p) `(!! eximd ,x ,p)) p names))))
+				(named `(orimd (La1i Lid) (orimd ,(each '(d1 v1 x1 o1 t1 w1 z1) `(anim1d (anim1d ,goes)))
+					(orimd ,(each '(d1 v1 o1 t1) `(anim1d (anim1d ,goes))) ,(each '(d1 v1 x1 t1 u1) `(anim1d (animd ,goes (anim1d ,goes))))))))))
+		(theorem F blq_stepMono ((N class) (bound z set)) "sx_mono (blq_bodyRule N)"
+			(named '(!! ax_gen r1 @ !! ax_gen s1 @ !! iald y1 @ exp @ Lsyl (bi2i blq_stepAt) @ sylc (!! blq_stepUp z) (Lsyl (bi2i (!! aleqi z (imeq2i mMember))) anl) (Lsyl (bi1i blq_stepAt) anr))))
+		(def F local blq_steps ((N class) (dummy p set)) class "{p | sx_ind (blq_bodyRule N) p}")
+		(theorem F blq_stepsAt ((N D V T class)) "pr (pr D V) T e. blq_steps N -> blq_body N D V T" (named '(!! sx_abE p1 v1 sx_indCong)))
+		(theorem F blq_stepsAll ((N class) (j set) (bound z set)) "A. z (z es. j -> sx_ind (blq_bodyRule N) z) -> A. z (z es. j -> z ec. blq_steps N)"
+			(named '(bi2i (!! aleqi z (imeq2i (ax_mp mEqId (!! indBeta p1 sx_indCong)))))))
+		(theorem F blq_stepOpen ((N D V T class) (bound j y z set)) "blq_body N D V T -> blq_stepRow N (blq_steps N) (pr (pr D V) T)"
+			(named (with 'y '(ax_mp (!! blq_stepMono z) (!! sx_indInv y j z)) (with 'j '(Lsyl anr anr)
+				`(mpbid (Lsyl blq_stepRowC (iand ,same (Lsyl anl anlr)))
+					(sylc (!! blq_stepUp z) (Lsyl (!! blq_stepsAll z) (Lsyl anl anr)) (Lsyl (bi1i blq_stepAt) (Lsyl anr anr))))))))
+
+		# --The ends aren't lets, acts or branches
+		(define (head-is k eq) (tr '(La1i (Teqcom sx_headNode)) `(Lsyl sx_headEq ,eq)))
+		(define ends '((oJump k1 s1) (oJumpInd y1 s1) (oExit y1) (oNew y1 x1 k1 s1 l1 t1)))
+		(define (not-end k)
+			(apply cases-of (cons 'anl (map (λ (e) (list (cdr e) `(sylc absurd (La1i ,(sx-sym-ne (car e) k))
+				,(tr '(La1i (Teqcom sx_headNode)) `(opsSym (Lsyl sx_headEq ,(if (eq? (car e) 'oExit) 'anr '(Lsyl anl anr)))) '(Lsyl anr anl))))) ends))))
+		(define (add-not-end F k)
+			(add-theorem F (symbol "blq_notEnd_" (symbol->string k)) '((N D V T class) (Q wff)) (str #"blq_last N D V T /\ sx_head T = sym_" (symbol->string k) " -> Q") (named (not-end k))))
+		(define F (fold add-not-end F '(oLet oDo oBranch)))
+
+		# --The first op. The row for another one than K can't be: its term is that of K
+		(define two `(xSetP ,V ,V))
+		(define (node thm k) (fold (λ (p _) `(ax_mp ,V ,p)) thm (iota 0 1 k)))
+		(define arity '((oLet . 3) (oDo . 2) (oBranch . 3)))
+		(define (set-of k) (if (eq? k 'end) V (node (symbol "sx_" (symbol->string k) "_set") (cdr (assq k arity)))))
+		(define (halves k here-set) `(xInjD ,two ,here-set ,two ,(set-of k) anrr))
+		(define (inj k i eq) `(Lsyl ,(symbol "sx_" (symbol->string k) "_inj" (number->string i)) ,eq))
+		(define (parts-of k) (let ((h (halves k (set-of k)))) (let ((dv `(xInjD ,V ,V ,V ,V ,(fst h)))) (append (list (fst dv) (snd dv)) (map (λ (i) (inj k i (snd h))) (iota 1 1 (+ 1 (cdr (assq k arity)))))))))
+		(define (other k) (list (cdr (assq k '((oLet d1 v1 x1 o1 t1 w1 z1) (oDo d1 v1 o1 t1) (oBranch d1 v1 x1 t1 u1))))))
+		(define (not-it k here here-set)
+			(if (eq? k 'end)
+				(list '(d1 v1 t1) `(Lsyl ,(symbol "blq_notEnd_" (symbol->string here)) (iand (Lsyl anl anr) ,(tr `(Lsyl sx_headEq (opsSym ,(snd (halves 'end here-set)))) '(La1i sx_headNode)))))
+				(append (other k) (list `(sylc absurd (La1i ,(sx-sym-ne here k)) ,(tr '(La1i (Teqcom sx_headNode)) `(Lsyl sx_headEq ,(snd (halves k here-set))) '(La1i sx_headNode)))))))
+		(define (step here it) (named (apply cases-of (cons '(!! blq_stepOpen j2 y2 z2) (map (λ (k) (if (eq? k here) it (not-it k here (set-of here)))) '(end oLet oDo oBranch))))))
+		(define was '(Lsyl anl anr))
+
+		(define (let-body d v x t w z) (str "blq_body N (yb_set " d " (pAdd u2 (natv " x ")) " w ") (yb_set " v " (natv " x ") " z ") " t))
+		(define (let-text d v x o t w z) (str "(" (let-body d v x t w z) #" /\ blq_op N " d " " v " " o " " w " " z ")"))
+		(def F local blq_letStep ((N D V X O T class) (dummy w z set)) wff (str "E. w E. z " (let-text "D" "V" "X" "O" "T" "w" "z")))
+		(theorem F blq_letStepC ((N D V X O T E U Y P S class) (w z set)) (str #"(D = E /\ V = U) /\ (X = Y /\ (O = P /\ T = S)) -> (" (let-text "D" "V" "X" "O" "T" "w" "z") " <-> " (let-text "E" "U" "Y" "P" "S" "w" "z") ")")
+			(proof (by congr)))
+		(theorem F blq_letStepIn ((N class) (d v x o t set)) "blq_body N d v (sx_oLet x o t) -> blq_letStep N d v x o t"
+			(let ((p (parts-of 'oLet)))
+				(step 'oLet (list '(d1 v1 x1 o1 t1 w z) `(Lsyl (!! iex w) (Lsyl (!! iex z)
+					(mpbird (Lsyl blq_letStepC (iand (iand ,(list-ref p 0) ,(list-ref p 1)) (iand ,(list-ref p 2) (iand ,(list-ref p 3) ,(list-ref p 4)))))
+						(iand (Lsyl blq_stepsAt ,(fst was)) ,(snd was)))))))))
+		(theorem F pub blq_letOf ((N class) (d v x o t set) (bound w z set)) (str "blq_body N d v (sx_oLet x o t) -> E. w E. z " (let-text "d" "v" "x" "o" "t" "w" "z")) 'blq_letStepIn)
+
+		(define (do-text d v o t) (str "blq_body N " d " " v " " t #" /\ blq_act " d " " v " " o))
+		(theorem F blq_doStepC ((N D V O T E U P S class)) (str #"(D = E /\ V = U) /\ (O = P /\ T = S) -> (" (do-text "D" "V" "O" "T") " <-> " (do-text "E" "U" "P" "S") ")") (proof (by congr)))
+		(theorem F pub blq_doOf ((N class) (d v o t set)) (str "blq_body N d v (sx_oDo o t) -> " (do-text "d" "v" "o" "t"))
+			(let ((p (parts-of 'oDo)))
+				(step 'oDo (list '(d1 v1 o1 t1) `(mpbird (Lsyl blq_doStepC (iand (iand ,(list-ref p 0) ,(list-ref p 1)) (iand ,(list-ref p 2) ,(list-ref p 3))))
+					(iand (Lsyl blq_stepsAt ,(fst was)) ,(snd was)))))))
+
+		(theorem F blq_bodyIsC ((N D V T E U S class)) #"(D = E /\ V = U) /\ T = S -> (blq_body N D V T <-> blq_body N E U S)" (proof (by congr)))
+		(theorem F pub blq_branchOf ((N class) (d v x t u set)) #"blq_body N d v (sx_oBranch x t u) -> blq_body N d v t /\ blq_body N d v u"
+			(let* ((p (parts-of 'oBranch)) (arm (λ (i mem) `(mpbird (Lsyl blq_bodyIsC (iand (iand ,(list-ref p 0) ,(list-ref p 1)) ,(list-ref p i))) (Lsyl blq_stepsAt ,mem)))))
+				(step 'oBranch (list '(d1 v1 x1 t1 u1) `(iand ,(arm 3 (fst was)) ,(arm 4 (fst (snd was))))))))
+
+		# --The ends
+		(theorem F blq_lastIsC ((N D V T E U S class)) #"(D = E /\ V = U) /\ T = S -> (blq_last N D V T <-> blq_last N E U S)" (proof (by congr)))
+		(define (end-step here here-set)
+			(define eqs-in (halves 'end here-set))
+			(define dv `(xInjD ,V ,V ,V ,V ,(fst eqs-in)))
+			(named (apply cases-of (append (list '(!! blq_stepOpen j2 y2 z2) (list '(d1 v1 t1) `(mpbird (Lsyl blq_lastIsC (iand ,dv ,(snd eqs-in))) ,was)))
+				(map (λ (k) (not-it k here here-set)) '(oLet oDo oBranch))))))
+		(define jump-set (node 'sx_oJump_set 2))
+		(define new-set (node 'sx_oNew_set 6))
+		(theorem F blq_jumpLast ((N class) (d v l c set)) "blq_body N d v (sx_oJump l c) -> blq_last N d v (sx_oJump l c)" (end-step 'oJump jump-set))
+		(theorem F blq_newLast ((N class) (d v y x k s l t set)) "blq_body N d v (sx_oNew y x k s l t) -> blq_last N d v (sx_oNew y x k s l t)" (end-step 'oNew new-set))
+		# the case of the end HERE, by its body IT
+		(define (last-step first here it)
+			(named (apply cases-of (cons first (map (λ (e) (list (cdr e) (if (eq? (car e) here) it
+				`(sylc absurd (La1i ,(sx-sym-ne here (car e))) ,(tr '(La1i (Teqcom sx_headNode)) `(Lsyl sx_headEq ,(if (eq? (car e) 'oExit) 'anr '(Lsyl anl anr))) '(La1i sx_headNode)))))) ends)))))
+		(define (end-part k i) (inj k i '(Lsyl anl anr)))
+		(theorem F blq_jumpIsC ((N L C K S class)) #"L = K /\ C = S -> (blq_block N L /\ blq_short C <-> blq_block N K /\ blq_short S)" (proof (by congr)))
+		(theorem F pub blq_jumpOf ((N class) (d v l c set)) #"blq_body N d v (sx_oJump l c) -> blq_block N l /\ blq_short c"
+			(last-step 'blq_jumpLast 'oJump `(mpbird (Lsyl blq_jumpIsC (iand ,(end-part 'oJump 1) ,(end-part 'oJump 2))) (Lsyl anr anr))))
+		(define (new-text y x k s l t)
+			(str "((blq_long d " y #" /\ blq_long d " x #") /\ (blq_bound v " y #" /\ blq_bound v " x #")) /\ ((blq_block N " k #" /\ blq_short " s #") /\ (blq_block N " l #" /\ blq_short " t "))"))
+		(theorem F blq_newIsC ((N Y X K S L T A B C E P Q class) (d v set)) (str #"((Y = A /\ X = B) /\ (K = C /\ S = E)) /\ (L = P /\ T = Q) -> (" (new-text "Y" "X" "K" "S" "L" "T") " <-> " (new-text "A" "B" "C" "E" "P" "Q") ")")
+			(proof (by congr)))
+		(theorem F pub blq_newOf ((N class) (d v y x k s l t set)) (str "blq_body N d v (sx_oNew y x k s l t) -> " (new-text "y" "x" "k" "s" "l" "t"))
+			(let ((p (λ (i) (end-part 'oNew i))))
+				(last-step 'blq_newLast 'oNew `(mpbird (Lsyl blq_newIsC (iand (iand (iand ,(p 1) ,(p 2)) (iand ,(p 3) ,(p 4))) (iand ,(p 5) ,(p 6)))) (Lsyl anr anr)))))
+	))
