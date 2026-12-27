@@ -94,7 +94,7 @@
 					(ev (pth st 'anr 'anl 'anr 'anl)) (steps `(sylc pAddNat (La1i ,(bkM-nat assign-steps)) (sylc pAddNat ,nat-kb ,nat-t))))
 				`(Lsyl (!! blr_doesOf o) (exp (Lmpd
 					(Lsyl (!! blr_scopedOut s) (Lsyl anl (Lsyl (blr_seen hM hY hXn) (iand (Lsyl (blr_aboveAt hM hY) (iand ,(pth given 'anl 'anr 'anl) ,ev)) ,known))))
-					(!! opsElim s (exp (mpbird ,(steps-same (at 1 `(Lsyl blr_countUp (iand ,(fst nats) (iand ,nat-kb ,nat-t)))))
+					(!! opsElim s (exp (mpbird ,(steps-same (at 1 `(Lsyl blr_countOver (iand ,(fst nats) (iand ,nat-kb ,nat-t)))))
 						(Lmpd
 							(!! iald m (exp (Lsyl (!! blr_fromAssignWith n v w e1 e2 e3 e4 e5 e6 x y p q u o ,@(map car known-hyps) mEqId)
 								(iand (iand (iand ,(at 2 given) ,(at 2 st)) (iand ,(at 2 (on 'anl 'anl 'anr 'anr)) ,(at 2 (on 'anr 'anr)))) (iand (iand anlr ,(at 2 (snd nats))) anr)))))
