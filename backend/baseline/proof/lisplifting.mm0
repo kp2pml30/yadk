@@ -1,0 +1,10 @@
+import "lifting.mm0";
+import "ranks.mm0";
+--| The table has a row for the op of `Fi` of rank 2, which lifts it in at most 128 `E` + 1024 steps and changes nothing of what the loop counts
+def blr_lispLift (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn P L R N: class) (b: set) (.o .q .g .r: set): wff = $
+  E. o E. q E. g ((Fi = pr o q /\ blb_row o g) /\
+    A. r blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Un Js Yn r (pAdd (pMul u80 E) u400) mz g P L R N b) $;
+--| A row that keeps what an arm of a branch knows is also one behind which only the numbers of the blocks count
+theorem blr_lispLiftLater (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Lo Fi E X Is Y Un Js Yn P L R N: class) (b: set) (hM: $ xSet M $) (hY: $ xSet Y $):
+  $ blr_lispLift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev (blr_lispGrows A) Lo Fi E X Is Y Un Js Yn P L R N b ->
+    blr_lispLift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev (blr_later A) Lo Fi E X Is Y Un Js Yn P L R N b $;
