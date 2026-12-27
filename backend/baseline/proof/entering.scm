@@ -1,0 +1,28 @@
+# `En` of a program of rank 2 has a pair for each item that starts a block of the text
+(define-library (backend baseline proof entering)
+	(import (owl toplevel)
+		(core file)
+		(only (frontend sx text terms) ex)
+		(backend object proof tac)
+		(only (backend baseline proof quiets) put)
+		(prefix (only (backend baseline proof fitted) F) backend/baseline/proof/fitted:)
+		(prefix (only (backend baseline proof upblocks) F) backend/baseline/proof/upblocks:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/entering"))
+		(import-unit F backend/baseline/proof/fitted:F)
+		(import-unit F backend/baseline/proof/upblocks:F)
+		(define (str . parts) (foldr string-append "" parts))
+		(define V 'xSetS)
+		(define args-set `(blr_argsSet ,V))
+		(define (known y) (str #"(blp_knows E h e x o " y #" \/ (~ E. y blp_knows E h e x o y /\ " y " = blr_args e x h))"))
+		(theorem F blp_enFor ((E H F X B Y Z class) (bound y set))
+			#"Y = Z -> ((blp_knows E H F X B Y \/ (~ E. y blp_knows E H F X B y /\ Y = blr_args F X H)) <-> (blp_knows E H F X B Z \/ (~ E. y blp_knows E H F X B y /\ Z = blr_args F X H)))"
+			(proof (by congr)))
+		(theorem F blp_enKnown ((E class) (h e x o set) (bound v y set)) (str "T. -> E. v " (known "v"))
+			(named `(La1i (ax_mp exmid (eori
+				(!! eex y (!! xPut v ,V (mpbird (Lsyl (!! blp_enFor y2) anr) (orld anl))))
+				(!! xPut v ,args-set (mpbird (Lsyl (!! blp_enFor y2) anr) (orrd (iand anl (La1i mEqId))))))))))
+		(define (entry h f e x b w) (str "(pr " h " (blt_with " f " " e " " x ") = pr h (blt_with f e x) /\\ " "x"))
+		(theorem F pub blp_enEnters ((E class)) "blp_enters (blp_en E)" (named 'Lid))
+	))

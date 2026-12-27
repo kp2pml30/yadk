@@ -15,12 +15,14 @@
 		(only (backend baseline proof pairs) cases indexed listed all-by pair-names)
 		(only (backend baseline proof quiets) put)
 		(prefix (only (backend baseline proof sized) F) backend/baseline/proof/sized:)
-		(prefix (only (backend baseline proof quiets) F) backend/baseline/proof/quiets:))
+		(prefix (only (backend baseline proof quiets) F) backend/baseline/proof/quiets:)
+		(prefix (only (backend baseline proof tidy) F) backend/baseline/proof/tidy:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/fitted"))
 		(import-unit F backend/baseline/proof/sized:F)
 		(import-unit F backend/baseline/proof/quiets:F)
+		(import-unit F backend/baseline/proof/tidy:F)
 		(define (str . parts) (foldr string-append "" parts))
 		(define (on . steps) (apply pth (cons 'Lid steps)))
 		(define V 'xSetS)
@@ -49,17 +51,18 @@
 					(Lsyl (!! sx_abE w0 v0 (!! bpr_memberC ,@pair-names)) anl) Lid)))))
 
 		# --Into the next body: `En` of a program of rank 2, whose books are E
-		(def F pub blp_tidy ((X class) (dummy j v w set)) wff #"blr_areWords X /\ A. j A. v A. w (pr j v e. X /\ pr j w e. X -> v = w)")
-		(define at-text #"E. h E. f E. e E. x E. b (I = pr h (blt_with f e x) /\ ((blt_starts f b /\ Y = h) \/ (blz_starts f b /\ (blp_knows E h e x b Y /\ blp_tidy x))))")
-		(def F pub blp_enAt ((E I Y class) (dummy h f e x b set)) wff at-text)
+		(define at-text #"E. h E. f E. e E. x E. b (I = pr h (blt_with f e x) /\ ((blt_starts f b /\ Y = h) \/ (blz_starts f b /\ (blp_tidy x /\ (blp_knows E h e x b Y \/ (~ E. y blp_knows E h e x b y /\ Y = blr_args e x h))))))")
+		(def F pub blp_enAt ((E I Y class) (dummy h f e x b y set)) wff at-text)
 		(define F (related F 'blp_en '(E) 'blp_enAt))
-		(theorem F blp_enAll ((E I Y class) (bound h f e x b set)) (str "blp_enAt E I Y -> " at-text) 'Lid)
+		(theorem F blp_enAll ((E I Y class) (bound h f e x b y set)) (str "blp_enAt E I Y -> " at-text) 'Lid)
 		(define F (add-public F 'blp_enFits '((E C H G K class) (hC "xSet C") (hH "xSet H") (hG "xSet G") (hK "xSet K")) #"pr (pr H G) K e. blp_en E /\ blr_fitting C H -> blr_fitting C K"
 			(let ((front `(xInjD hH hG ,V (xSetP ,V ,two) ,(on 'anr 'anl))))
-				(named (open '(Lsyl (!! blp_enAll h f e x b) (mpbid (Lsyl blp_enIs (La1i (iani (xSetP hH hG) hK))) anl)) (list '(h f e x b)
+				(named (open '(Lsyl (!! blp_enAll h f e x b y1)(mpbid (Lsyl blp_enIs (La1i (iani (xSetP hH hG) hK))) anl)) (list '(h f e x b)
 					`(Lmpd ,(on 'anr 'anr) (Lmpd (mpbid (Lsyl blr_fittingC ,(fst front)) ,(on 'anl 'anr)) (exp (eord
 						(exp ,(fits (on 'anr 'anr) 'anlr))
-						(exp (Lsyl (blr_fitsKnows hC) (iand ,(on 'anr 'anr 'anl) anlr)))))))))))))
+						(exp (Lmpd ,(on 'anr 'anr 'anr) (eord
+							(exp (Lsyl (blr_fitsKnows hC) (iand anr (Lsyl anlr anl))))
+							(exp ,(fits (on 'anr 'anr) '(Lsyl (blr_fitsArgs hC) (Lsyl anlr anl)))))))))))))))))
 		(define F (add-public F 'blp_enThrough '((E C class) (hC "xSet C")) "T. -> blr_fitsThrough C (blp_en E)"
 			(named (ialds '(h f e x v) `(La1i (blp_enFits hC ,V (xSetP ,V ,two) ,V))))))
 

@@ -110,7 +110,7 @@
 		(theorem F blr_gensFor ((M N A G H class)) (str "G = H -> (" (same-gen "G") " <-> " (same-gen "H") ")") (proof (by congr)))
 		(define (load-nat p) `(Lsyl anl (Lsyl anr (Lsyl blm_loadBits ,p))))
 		(theorem F blr_sameGenIn ((M N A G class)) (str (same-gen "G") " -> blr_sameGen M N A")
-			(named `(!! opsUseNat g ,(load-nat 'anl) (Lsyl (!! blr_sameGenOf g) (mpbird (Lsyl blr_gensFor anr) anl)))))
+			(named `(!! opsUseNat g ,(load-nat 'anl) (Lsyl (!! blr_sameGenOf g) (mpbird (Lsyl blr_gensFor anrr) anl)))))
 		(theorem F blr_datedGrown ((M N A class)) #"(blr_dated M A /\ blr_sameGen M N A) /\ blr_grown M N A -> blr_dated N A"
 			(let ((d (λ steps (apply on (append '(anl anl anr) steps)))) (n (λ steps (apply on (append '(anl anr) steps)))) (g (λ steps (apply on (cons 'anr steps)))))
 				(named (open '(Lsyl (!! blr_datedAll g c) (Lsyl anl anl)) (list '(g c) (open '(Lsyl anl (Lsyl anr anl)) (list '(k l) (open '(Lsyl (!! blr_sameGenAll h) (Lsyl anr (Lsyl anl (Lsyl anl anl)))) (list '(h)
@@ -124,9 +124,9 @@
 					`(Lsyl (!! blr_sameGenOf g) (iand ,(on 'anr 'anl 'anl) ,((stays (on 'anl 'anl 'anl) "gen" gen (region-far (on 'anl 'anl 'anl) counts gen) (on 'anl 'anl 'anr)) (on 'anr 'anl 'anl)))))))))
 		(theorem F blr_datedC ((N A G H C D class)) (str #"G = H /\ C = D -> ((" (word "N" "gen" "G") #" /\ " (word "N" "last_block" "C") ") <-> (" (word "N" "gen" "H") #" /\ " (word "N" "last_block" "D") "))") (proof (by congr)))
 		(theorem F blr_datedBoth ((N A G class)) (str (word "N" "gen" "G") #" /\ " (word "N" "last_block" "G") " -> blr_dated N A")
-			(let ((words `(mpbird (Lsyl blr_datedC (iand ,(at 2 1) ,(at 2 2))) ,(up 2))))
+			(let* ((is-g (pth (at 2 1) 'anr)) (is-c (pth (at 2 2) 'anr)) (words `(mpbird (Lsyl blr_datedC (iand ,is-g ,is-c)) ,(up 2))))
 				(named `(!! opsUseNat g ,(load-nat 'anl) (!! opsUseNat c (Lsyl ,(load-nat 'anl) anl) (Lsyl (!! blr_datedOf g c) (iand ,words
-					(mpbird (noteqd ,(congr 'congr_paLT same `(mEqTrd ,(at 2 1) (opsSym ,(at 2 2))))) (Lsyl ordIrrefl ,(load-nat (snd words)))))))))))
+					(mpbird (noteqd ,(congr 'congr_paLT same `(mEqTrd ,is-g (opsSym ,is-c)))) (Lsyl ordIrrefl ,(load-nat (snd words)))))))))))
 
 		# --What the rows and the loop ask of `Ev`. OUT opens that the set is there with its number and the date, from P
 		(define big "(blr_sized Ev A Sz)")

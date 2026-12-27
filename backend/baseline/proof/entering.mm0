@@ -1,0 +1,4 @@
+import "fitted.mm0";
+import "upblocks.mm0";
+--| Each block of the text may start in `En` of a program of rank 2, whatever is known in front of it
+theorem blp_enEnters (E: class): $ blp_enters (blp_en E) $;

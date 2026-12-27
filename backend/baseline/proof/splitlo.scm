@@ -44,7 +44,7 @@
 						(mpbird (Lsyl blp_courseC (iand (Lsyl ,(snd parts) anl) anr)) (Lsyl (Lsyl anr (Lsyl anl anr)) anl))
 						(mpbird (Lsyl blp_memoryC (iand (Lsyl ,(fst parts) anl) anr)) (Lsyl (Lsyl anr anr) anl)))))))))
 		(define within "(blm_span (pAdd A mz) (pAdd A S))")
-		(theorem F blp_loGrown ((A B C O S X M N V K E G Q W U R P T Y J I class) ,@(map is-set '(N K U R T Y J I)))
+		(define F (add-theorem F 'blp_loGrown `((A B C O S X M N V K E G Q W U R P T Y J I class) ,@(map is-set '(N K U R T Y J I)))
 			(str "((" room #" /\ (blp_partSpares A B X /\ (blm_less X " within #" /\ blm_same X M N))) /\ ((blp_course E K R T /\ blp_grown P T Y J I) /\ (blp_newer A M N /\
 				((blp_stageAt A N Y /\ blp_lambdaAt A N J) /\ blp_booked A N I)))) /\ " (memory "M" "U" "P") " -> pr N (pr U R) e. " lo)
 			(let* ((place (λ steps (apply on (append '(anl anl anl) steps)))) (write (λ steps (apply on (append '(anl anl anr) steps)))) (turn (λ steps (apply on (append '(anl anr) steps)))) (was (λ steps (apply on (cons 'anr steps))))
@@ -53,7 +53,7 @@
 					(iand (Lsyl (blp_holdsGrown hY hJ hI) (iand (iand ,g ,(was 'anl 'anl)) (iand (iand ,grown ,(turn 'anr 'anl)) ,(turn 'anr 'anr))))
 						(Lsyl (blp_blocksGrown hK hR hY hJ hI) (iand (iand ,g ,(place 'anr 'anl)) (iand (iand ,grown ,course) ,(was 'anl 'anr)))))
 					(iand (Lsyl blp_frameGrown (iand ,g ,(was 'anr 'anl)))
-						(Lsyl blp_readsGrown (iand ,g (iand (Lsyl blp_wholeWithin (iand (iand (iand ,(place 'anl) ,(place 'anr 'anr)) ,(write 'anr 'anl)) ,(write 'anr 'anr))) ,(was 'anr 'anr))))))))))))
+						(Lsyl blp_readsGrown (iand ,g (iand (Lsyl blp_wholeWithin (iand (iand (iand ,(place 'anl) ,(place 'anr 'anr)) ,(write 'anr 'anl)) ,(write 'anr 'anr))) ,(was 'anr 'anr)))))))))))))
 
 		# --The block that is new is none of those still to start
 		(theorem F blp_ltL ((L X C class)) "L = X -> (paLT L C <-> paLT X C)" (proof (by congr)))
@@ -68,13 +68,13 @@
 		(theorem F blp_takesNew ((L D class) (bound z l d x set) (hL "xSet L") (hD "xSet D")) "T. -> ~ L e. D -> E. z blp_takes L z D"
 			`(!! opsUse l (La1i hL) (!! opsUse d (La1i hD) (mpbid (Lsyl blp_takesSetC (iand ,(at 2 1) ,(at 2 2))) (La1i (!! blp_takesSet z x))))))
 		(theorem F blp_belowC2 ((C D X Y class)) #"C = X /\ D = Y -> (blp_below C D <-> blp_below X Y)" (proof (by congr)))
-		(theorem F blp_blocksNew ((A K M U L P G J W D class) (bound z set) ,@(map is-set '(L P G J W D)))
+		(define F (add-theorem F 'blp_blocksNew `((A K M U L P G J W D class) (bound z set) ,@(map is-set '(L P G J W D)))
 			#"blp_blocks A K M U (blp_state (pr L P) G J W D) /\ pNat L -> E. z blp_takes L z D"
 			(let* ((eq `(xInjD (xSetP (xSetP hL hP) hG) (xSetP hJ (xSetP hW hD)) (xSetP (xSetP ,V ,V) ,V) (xSetP ,V (xSetP ,V ,V)) ,(on 'anr 'anl)))
 					(c-is (fst `(xInjD hL hP ,V ,V ,(fst `(xInjD (xSetP hL hP) hG (xSetP ,V ,V) ,V ,(fst eq))))))
 					(d-is (snd `(xInjD hW hD ,V ,V ,(snd `(xInjD hJ (xSetP hW hD) ,V (xSetP ,V ,V) ,(snd eq)))))))
 				(named (open (on 'anl 'anr) (list '(c1 s1 g1 j1 w1 d1)
-					`(Lmpd (Lsyl (!! blp_belowNot l1 hL) (iand ,(on 'anl 'anr) (mpbird (Lsyl blp_belowC2 (iand ,c-is ,d-is)) ,(on 'anr 'anr 'anl)))) (Lsyl (!! blp_takesNew z l2 d2 x2 hL hD) (La1i tru))))))))
+					`(Lmpd (Lsyl (!! blp_belowNot l1 hL) (iand ,(on 'anl 'anr) (mpbird (Lsyl blp_belowC2 (iand ,c-is ,d-is)) ,(on 'anr 'anr 'anl)))) (Lsyl (!! blp_takesNew z l2 d2 x2 hL hD) (La1i tru)))))))))
 
 		# --The parts of the state
 		(define (stage m g a z) (str "(" (word m "stage" g) #" /\ (" g #" = mz \/ (" (word m "slot" a) #" /\ " (word m "slots" z) ")))"))
@@ -93,8 +93,8 @@
 		(define (grown c p y u v d z) (str "((S = blp_state (pr " c " " p ") " y " " u " " v " " d #" /\ T = blp_state (pr (pAdd u1 " c ") " p ") G J W " z #") /\ (pNat " c #" /\ blp_takes " c " " z " " d "))"))
 		(theorem F blp_grownC ((S T G J W C P Y U V D Z C2 P2 Y2 U2 V2 D2 Z2 class))
 			(str #"C = C2 /\ (P = P2 /\ (Y = Y2 /\ (U = U2 /\ (V = V2 /\ (D = D2 /\ Z = Z2))))) -> (" (grown "C" "P" "Y" "U" "V" "D" "Z") " <-> " (grown "C2" "P2" "Y2" "U2" "V2" "D2" "Z2") ")") (proof (by congr)))
-		(theorem F blp_grownOf ((S T G J W C P Y U V D Z class) ,@(map is-set '(C P Y U V D Z))) (str (grown "C" "P" "Y" "U" "V" "D" "Z") " -> blp_grown S T G J W")
-			(named (put '(c s g j w d z) '(hC hP hY hU hV hD hZ) 'blp_grownC 'Lid)))
+		(define F (add-theorem F 'blp_grownOf `((S T G J W C P Y U V D Z class) ,@(map is-set '(C P Y U V D Z))) (str (grown "C" "P" "Y" "U" "V" "D" "Z") " -> blp_grown S T G J W")
+			(named (put '(c s g j w d z) '(hC hP hY hU hV hD hZ) 'blp_grownC 'Lid))))
 		(theorem F blp_countS ((C D P G J W Z class)) "C = D -> blp_state (pr C P) G J W Z = blp_state (pr D P) G J W Z" (proof (by congr)))
 		(theorem F blp_blocksS ((A K M U S T class)) "S = T -> (blp_blocks A K M U S <-> blp_blocks A K M U T)" (proof (by congr)))
 		# what isn't written stays, in 1 span
