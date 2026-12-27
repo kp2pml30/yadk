@@ -1,0 +1,13 @@
+import "waitprices.mm0";
+--| What the blocks below `Nb` that `u` doesn't have may still cost: `K` for each place that means one of them
+def bcn_waits (K V Ls Z Nb: class) (.u .f .n: set): class = $ relationClass u f (E. n (bcn_count (bcn_opens V Ls Z Nb u) (pMul u2 (x_len V)) n /\ f = pMul K n)) $;
+--| Each set of blocks has 1 price
+theorem bcn_waitsTotal (K V Ls Z Nb: class) (u: set) {f: set}: $ (pNat K /\ pNat (x_len V)) -> E. f (pNat f /\ pr u f e. bcn_waits K V Ls Z Nb) $;
+theorem bcn_waitsOnce (K V Ls Z Nb: class) (u f g: set): $ (pNat K /\ pNat (x_len V)) /\ (pr u f e. bcn_waits K V Ls Z Nb /\ pr u g e. bcn_waits K V Ls Z Nb) -> f = g $;
+--| Block `l` starts: 1 number `q` pays for each of its tallies, and the price falls by it
+theorem bcn_waitsStart (K V Ls Z Nb: class) (l: set) {q p n u w f h: set}: $ (pNat K /\ pNat (x_len V)) /\ (bcn_alone Ls Nb /\ (pNat l /\ paLT l Nb)) ->
+  E. q ((pNat q /\ A. p A. n (blr_tally V Ls Z l p n -> ~ paLT q (pMul K n))) /\
+    A. u A. w A. f (((bcn_adds u l w /\ ~ bly_has u l) /\ pr u f e. bcn_waits K V Ls Z Nb) ->
+      E. h ((pNat h /\ pr w h e. bcn_waits K V Ls Z Nb) /\ ~ paLT f (pAdd q h)))) $;
+--| No price is above 2 places for each octet of the ELF
+theorem bcn_waitsMost (K V Ls Z Nb: class) (u f: set): $ (pNat K /\ pNat (x_len V)) /\ pr u f e. bcn_waits K V Ls Z Nb -> ~ paLT (pMul K (pMul u2 (x_len V))) f $;

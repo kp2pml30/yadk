@@ -75,7 +75,7 @@
 		(theorem F bcn_addressLow ((Ls B X class) (bound m n set)) (str #"blt_address Ls B X -> pNat X /\ paLT X " max32) (named `(iand blt_addressNat (!! eex m (!! eex n ,(on 'anl 'anr 'anr))))))
 		(theorem F bcn_addressOf ((Ls B X Y class)) "X = Y -> (blt_address Ls B X <-> blt_address Ls B Y)" (proof (by congr)))
 		(theorem F bcn_bothOf ((Ls L M X Y class)) #"X = Y -> (blt_address Ls L X /\ blt_address Ls M X <-> blt_address Ls L Y /\ blt_address Ls M Y)" (proof (by congr)))
-		(theorem F bcn_reachC((F Q W X Z class)) (str "W = Z -> (" (reaches "W" "X") " <-> " (reaches "Z" "X") ")") (proof (by congr)))
+		(theorem F bcn_reachC ((F Q W X Z class)) (str "W = Z -> (" (reaches "W" "X") " <-> " (reaches "Z" "X") ")") (proof (by congr)))
 		(theorem F bcn_meansOne ((V Ls Z P L M F class) (bound x set))
 			#"blt_means V Ls Z P L F /\ blt_means V Ls Z P M F -> E. x (blt_address Ls L x /\ blt_address Ls M x)"
 			(let* ((one (on 'anl 'anr)) (two 'anr) (low (λ (side) `(Lsyl bcn_addressLow ,(pth side 'anl 'anl)))))
