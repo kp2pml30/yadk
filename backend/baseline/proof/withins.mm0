@@ -1,0 +1,6 @@
+import "fairobjects.mm0";
+import "fairlisp.mm0";
+--| Each of the pairs `Rr` is one of rank 1 or of rank 2
+def bli_within (Rr Es K: class) (.w: set): wff = $ A. w (w e. Rr -> (w e. blr_objectPairs Es \/ w e. blr_lispPairs Es K)) $;
+theorem bli_withinAt (Rr Es K W: class) (hW: $ xSet W $): $ bli_within Rr Es K /\ W e. Rr -> W e. blr_objectPairs Es \/ W e. blr_lispPairs Es K $;
+theorem bli_withinFair (Rr Es K: class): $ bli_within Rr Es K -> blp_fairs Rr $;
