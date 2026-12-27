@@ -42,7 +42,10 @@
 					(iand (orld (Lsyl lrcZeroBehind (iand ,nu ,past))) ,load))))
 		(theorem F pub lrl_choiceRoom ((P L M A Q K V G H F X Y I W class) (p u s set) (bound r set))
 			(flat (str #"(lrc_ready P L M A Q K /\ lrl_does M (lrc_nodes A Q) V (lrc_symbols A Q) u2 p G H F X Y I W) /\ " stack " -> E. r " result))
-			(let* ((nats `(Lsyl lrc_readyNats ,(fst 'anl))) (bounds `(iand (Lsyl lrc_nat_nodes ,nats) (Lsyl lrc_nat_symbols ,nats))))
-				(open `(Lsyl (!! lrl_choiceItems c1 e1 r a1 b1) (iand ,bounds ,(snd 'anl))) (list '(c1 e1 r a1 b1)
-					(ex '(r) `(Lsyl lrlArmPlaced (iand (iand ,(down (fst 'anl)) ,(down 'anr)) ,(snd (fst 'anr)))))))))
+			(let* ((nats `(Lsyl lrc_readyNats ,(fst 'anl))) (bounds `(iand (Lsyl lrc_nat_nodes ,nats) (Lsyl lrc_nat_symbols ,nats)))
+					(items `(Lsyl (!! lrl_choiceItems c1 e1 r a1 b1) (iand ,bounds ,(snd 'anl))))
+					(placed `(Lsyl lrlArmPlaced (iand (iand ,(down (fst 'anl)) ,(down 'anr)) ,(snd (fst 'anr))))))
+				# Keep the link under its existential while dropping the two expressions and their weights.
+				(el items (el-ex '(c1 e1)
+					`(Lcom12 (!! eximd r (Lcom12 ,(el-ex '(a1 b1) (leaf placed)))))))))
 ))
