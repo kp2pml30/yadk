@@ -159,7 +159,7 @@
 			`((hMost "Gi -> paLT Ib blc_most") (hSum ,(str "Gi -> blt_costs Ct Cw " read-un #" Ra Wa /\ blt_costs Ct Cw (blm_and " read-un " Xb) Rb Wb"))
 				(hEnd ,(str "Gi -> A. m (" (kept "Y" "M" "m") " -> " (body-ends "m") ")"))))
 		(define F (add-theorem F 'bli_headInner
-			`((Gi wff) (,@go-args class) (b set) (bound ,@inner-names set) ,@go-sets ,@start-hyps ,@rows-hyps ,@more-hyps ,@inner-hyps)
+			`((Gi wff) (,@given-args class) (b set) (bound ,@inner-names set) ,@go-sets ,@start-hyps ,@rows-hyps ,@more-hyps ,@inner-hyps)
 			(str #"Gi -> A. m A. v A. k ((" (body-state "v" "m" "k") #" /\ " heads-post ") -> " (goal-at "bln_next" "m" steps-in) ")")
 			(let* ((lo (pth 'hKnown 'anr 'anr 'anr)) (nat-in '(sylc pAddNat (Lsyl anr (Lsyl anl hNats)) (Lsyl anr hNats)))
 					(l1 (λ (h) `(Lsyl ,h anl))) (l2 (λ (h) `(Lsyl ,h ,(up 2))))
