@@ -25,7 +25,7 @@
 		(define (listed . xs) (foldr (λ (x p) `(ax_mp ,p (ax_mp ,(cell x) sxd_consSet))) (num 0) xs))
 		(define (add-public F name binders text proof)
 			(put F 'decls (cons (list 'theorem name 'pub (assert-text "theorem" name binders text) (cons proof binders)) (get F 'decls '()))))
-		(define F (add-public F 'blt_lispOf `((P L Rn M A I N K W Co Cc Cb Kc Kf Rt Bs Nx class) (bound r q x j l v n k e set) (b set) (Rr En Y Dp Ev Lo Ct (class k e)) (Cw (class k e l v)) (Kn (wff k e))
+		(define F (add-public F 'blt_lispOf `((P L Rn M A I N K W Co Cc Cb Kc Kf Rt Bs Nx class) (bound r q x j l v n k e b set) (Rr En Y Dp Ev Lo Ct (class k e)) (Cw (class k e l v)) (Kn (wff k e))
 				(hM "xSet M") (hA "xSet A") (hI "xSet I") (hN "xSet N") (hK "xSet K")
 				(hsource ,(str given " -> E. r E. q E. k E. e ((" source #" /\ Kn) /\ refines " objects " (lm_linux " events "))"))
 				(hlayout ,(str "(" given #" /\ " source #") /\ Kn -> E. v E. x E. l E. j E. n (blt_layout N k Rr En Y Co Cc Cb Ct Cw r x j l v n" #" /\ refines " bottom " " objects ")"))

@@ -2,7 +2,7 @@ import "whole.mm0";
 import "does.mm0";
 --| The compiler is proved if each of these parts is. `hsource` and `hlayout` choose, and say what the blocks with objects and those of the bottom do; the others hold
 --| for all that these 2 may choose. Only the steps `Cw` may depend on the ELF: a block takes some for each place that waits for it. `k` is the number of blocks, and `e` what else the sets of the ranks 1 and 2 and what is known at the start take from the input; `Kn` is what `hsource` knows of both
-theorem blt_lispOf (P L Rn M A I N K W Co Cc Cb Kc Kf Rt Bs Nx: class) {r q x j l v n k e: set} (b: set) (Rr En Y Dp Ev Lo Ct: class k e) (Cw: class k e l v) (Kn: wff k e)
+theorem blt_lispOf (P L Rn M A I N K W Co Cc Cb Kc Kf Rt Bs Nx: class) {r q x j l v n k e b: set} (Rr En Y Dp Ev Lo Ct: class k e) (Cw: class k e l v) (Kn: wff k e)
   (hM: $ xSet M $) (hA: $ xSet A $) (hI: $ xSet I $) (hN: $ xSet N $) (hK: $ xSet K $)
   (hsource: $ blt_given P L M A I N K W Nx -> E. r E. q E. k E. e ((blt_source M A I N K k Rr En Y Dp Ev Lo r q /\ Kn) /\
     refines (yo_traces (blt_objects q)) (lm_linux (ll_traces lp_table lp_operations W))) $)
