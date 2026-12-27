@@ -142,7 +142,7 @@
 		(define count-fits `(Lsyl (blp_courseCount hK xSetS blm_addSet ,zeros (xSetP ,zero ,zeros) (xSetP ,zeros (xSetP ,names-set hD))) (Lsyl blp_startCourse ,(was 'anr 'anl 'anl))))
 		(define below (was 'anr 'anl 'anr))
 		(define book
-			`(Lsyl (blp_bookedOf ,zero blr_anySet) (iand ,same (iand (Lsyl (!! blp_firstBook l1 w1 x1 e1) (iand (iand ,(was 'anl 'anl 'anr 'anl) ,(tables 'anr 'anl)) ,(cleared 'anl 'anl 'anr 'anr 'anl)))
+			`(Lsyl (blp_bookedOf ,zero blr_anySet) (iand ,same (iand (Lsyl (!! blp_firstBook l1 w1 x1 e1) (iand (iand ,(was 'anl 'anl 'anr 'anl) ,(tables 'anr 'anl)) ,(cleared 'anl 'anl 'anr 'anr)))
 				(La1i (ax_mp tru blp_namesEnough))))))
 		(define count-now `(mpbid (Lsyl blp_countWordFor ,(tr `(Lsyl blp_countC ,blocks-is) `(Lsyl blp_countLia ,given-nat))) ,(cleared 'anl 'anl 'anl)))
 		(theorem F blp_startTwo ((H class)) #"pNat H /\ paLT mz H -> paLT u1 (pAdd u1 H)" (proof (by lia :cert ((0 1)))))

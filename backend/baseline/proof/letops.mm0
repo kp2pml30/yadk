@@ -1,0 +1,4 @@
+import "shows.mm0";
+--| What an item binds a name to is an instruction of the program
+theorem blt_letNat (D F X G W: class) {i n b c d v: set}: $ blt_let D F X G W -> sx_isNat X $;
+theorem blt_letIsOp (D F X G W: class) {i n b c d v y x u: set}: $ blt_let D F X G W -> sx_isBOp G $;
