@@ -30,9 +30,9 @@ def bld_row0 (I K H G: class): wff = $
 def bld_octets0 (.i .y .k .h .g: set): class = $ relationClass i y (E. k E. h E. g (bld_row0 i k h g /\ y = pr k (Tb0 (Tb1 u8)))) $;
 def bld_changes0 (.i .y .k .h .g: set): class = $ relationClass i y (E. k E. h E. g (bld_row0 i k h g /\ y = pr h u1)) $;
 def bld_opens0 (.i .y .k .h .g: set): class = $ relationClass i y (E. k E. h E. g (bld_row0 i k h g /\ y = pr g mz)) $;
---| What the items cost by the table `T`, for `blt_sum`
-def bld_costs (T: class) (.y .i .n .a .b .c .d .v .e .x .k .w: set): class = $ {y | E. i E. n E. a E. b E. c E. d E. v E. e E. x E. k E. w (
-  y = pr (blt_with (blt_put i n a b c d v) e x) (pAdd k (pMul w e)) /\ (pNat e /\ pr i (pr k w) e. T))} $;
+--| What the items cost by the table `T`, for `blt_sum`. What is behind the op `i` of an item doesn't matter
+def bld_costs (T: class) (.y .i .a .e .x .k .w: set): class =
+  $ {y | E. i E. a E. e E. x E. k E. w (y = pr (blt_with (pr i a) e x) (pAdd k (pMul w e)) /\ (pNat e /\ pr i (pr k w) e. T))} $;
 --| `U` octets for each unit that an item costs are at most `S` for each octet of its record
 def bld_fits (T U S: class) (.i .k .w .e: set): wff = $ (pNat U /\ pNat S) /\ A. i A. k A. w A. e (pr i (pr k w) e. T /\ pNat e ->
   (pNat k /\ pNat w) /\ ~ paLT (pMul S (pAdd u40 (pMul u8 e))) (pMul U (pAdd k (pMul w e)))) $;

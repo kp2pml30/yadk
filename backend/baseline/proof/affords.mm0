@@ -1,0 +1,19 @@
+import "tolls.mm0";
+import "recordfirst.mm0";
+import "whole.mm0";
+--| The op `I` has a row in the table of what the items take
+def bld_known (I: class) (.k .h .g .p .q: set): wff = $ E. k E. h E. g E. p E. q bld_takes I k h g p q $;
+--| For `blt_sum`: there is a sum for the items `R` just if the op of each of them has a row
+def bld_rowed (.y .i .z .e .x: set): class = $ {y | E. i E. z E. e E. x (y = pr (blt_with (pr i z) e x) u1 /\ bld_known i)} $;
+--| The table `T` has costs for each op with a row
+def bld_covers (T: class) (.i .k .w: set): wff = $ A. i (bld_known i -> E. k E. w pr i (pr k w) e. T) $;
+theorem bld_octetsCover: $ bld_covers bld_octets $;
+theorem bld_changesCover: $ bld_covers bld_changes $;
+theorem bld_opensCover: $ bld_covers bld_opens $;
+--| The records from `Q` to `Z` pay for what is made of them, by any table that fits
+theorem bld_recordsPay (M G H B Z Dp Q R T U S N: class) (hB: $ xSet B $) (hZ: $ xSet Z $) (hQ: $ xSet Q $) (hR: $ xSet R $) (hN: $ xSet N $):
+  $ (((bld_fits T U S /\ bld_covers T) /\ (pNat Z /\ pNat Q)) /\ blt_comes M G H B Z Dp B Q R) /\ blt_sum bld_rowed R N -> bld_pays T U S Z Q R $;
+--| So the arena has room for the start and all items of the input of `N` octets at `I`
+theorem bld_roomy (M G H B Dp I N R F: class) (s: set) (hB: $ xSet B $) (hR: $ xSet R $):
+  $ ((pNat N /\ pNat I) /\ (blt_comes M G H B (pAdd I N) Dp B (pAdd I u40) R /\ blt_sum bld_rowed R s)) /\ blt_isStart F ->
+    blt_roomy N (bld_costs bld_octets) (bld_costs bld_changes) (bld_costs bld_opens) (pr (blt_with F mz mz) R) $;

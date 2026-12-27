@@ -1,4 +1,6 @@
 import "items.mm0";
+import "made.mm0";
+import "../../../frontend/sx/text/unique.mm0";
 --| How all items of a program of the Lisp's dialect go through, one after the other: what each of them does to the words of the memory that count, and that it ends with `K` blocks.
 --| The ops of rank 2 that a record may have, and those of them that split their block
 def blp_isLisp (O: class): wff = $ ~ paLT O blc_op_program /\ ~ paLT blc_op_bind O $;
