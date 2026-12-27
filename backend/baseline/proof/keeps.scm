@@ -59,12 +59,12 @@
 		(define F
 			(add-theorem F 'blr_staysGoes
 				`((,@(append (without '(Ev Eh Yn Kt Bl) row-classes) '(Nn Xn)) class) (b set) (bound m n x set) (hM "xSet M") (hY "xSet Y") (hNn "xSet Nn") (hXn "xSet Xn"))
-				(str "((" before #" /\ " known #") /\ " (goes ranked "(blr_later A)" "Y" "Y") ") -> " (after-text own "(blr_lispLater A)" "(pr Nn Xn)" "(pr Nn Xn)" "m"))
+				(str "((" before #" /\ " known #") /\ " (goes ranked "(blr_lispGrows A)" "Y" "Y") ") -> " (after-text own "(blr_lispLater A)" "(pr Nn Xn)" "(pr Nn Xn)" "m"))
 				(let* ((kept (on 'anr 'anl 'anr 'anl)) (there (on 'anl 'anl 'anr)) (stays (on 'anr 'anr 'anr)) (row `(Lsyl (blr_lispLaterOut hM xSetS (xSetP hNn hXn)) ,(snd kept)))
 						(was `(Lsyl (Lsyl anl (!! blr_rankOut n x hM hY)) ,(on 'anl 'anl 'anl 'anr 'anl 'anr 'anl))) (firm `(iand ,was ,(fst row)))
 						(book `(Lsyl (!! blr_lispKnows n x xSetS hNn hXn) ,(fst stays))))
 					(named `(exp (Lmpd
-						(iand (iand ,(on 'anr 'anl 'anl) (iand (iand ,(fst kept) (Lsyl (bi2i (blr_laterIs hM xSetS hY)) (Lsyl (blr_firmGrown hM hY) ,firm))) ,(on 'anr 'anl 'anr 'anr)))
+						(iand (iand ,(on 'anr 'anl 'anl) (iand (iand ,(fst kept) (Lsyl (blr_lispGrowsIn hM xSetS hY) (iand (Lsyl (blr_firmGrown hM hY) ,firm) ,(snd row)))) ,(on 'anr 'anl 'anr 'anr)))
 							(iand ,(on 'anr 'anr 'anl) (iand
 								(Lsyl (blr_rankIn xSetS hY hNn hXn) (iand (Lsyl (blr_firmRanked hM xSetS hY) ,firm)
 									(iand ,(fst there) (iand ,book ,(pth there 'anr 'anr)))))
@@ -73,7 +73,7 @@
 
 		# in the context ((for all names /\ (what was known /\ it goes on)) /\ the names)
 		(define F
-			(add-public F 'blr_liftStays `((,@classes Y class) (b set) (hM "xSet M") (hY "xSet Y")) (str each " -> " (lift-text ranked "(blr_later A)" "Y" "Y"))
+			(add-public F 'blr_liftStays `((,@classes Y class) (b set) (hM "xSet M") (hY "xSet Y")) (str each " -> " (lift-text ranked "(blr_lispGrows A)" "Y" "Y"))
 				(let* ((given (on 'anl 'anr 'anl)) (in (λ steps (pth (apply pth (cons given '(anr anl))) 'anl))) (coming (pth given 'anr 'anl)) (names-now (on 'anr 'anr))
 						(own-lift `(Lmpd ,names-now (Lsyl (!! eal x) (Lsyl (!! eal n) (Lsyl (!! blr_liftEachAll n x) ,(on 'anl 'anl))))))
 						(says `(Lmpd ,(fst names-now) (Lsyl (!! blr_lispSays k z) (La1i (iani hM (iani (iani xSetS xSetS) (xSetP xSetS xSetS))))))))
