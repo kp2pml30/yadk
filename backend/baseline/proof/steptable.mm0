@@ -1,0 +1,6 @@
+import "ledger.mm0";
+--| How many steps an item of the op `I`, of any rank, takes at most with all that is made of it: `K`, and `W` for each word of its list. The numbers are `counts` in the proof
+def bcn_spends (I K W: class): wff;
+def bcn_steps (.i .y .k .w: set): class = $ relationClass i y (E. k E. w (bcn_spends i k w /\ y = pr k w)) $;
+--| Each octet of a record pays for 1344 of them
+theorem bcn_stepsPaid: $ bld_fits bcn_steps u1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2))))))))) $;
