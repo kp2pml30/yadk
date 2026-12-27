@@ -125,7 +125,7 @@
 		# --A row that makes an object: what is behind it is a block of its own, M, whose names are those of the N before and the object
 		(theorem F blz_namesC ((E X S T class)) "S = T -> (blz_names E X S <-> blz_names E X T)" (proof (by congr)))
 		(theorem F blz_namesAll ((E X S class) (bound b x c set))
-			#"blz_names E X S -> (sx_isList sxt_Nat S /\ natv (list_len S) = E) /\ A. b A. x A. c (S = list_append b (sx_Cons x c) -> pr (natv (list_len b)) (natv x) e. X /\ (sx_isNat x /\ blz_isName (natv x)))" 'Lid)
+			#"blz_names E X S -> (sx_isList sxt_Nat S /\ natv (list_len S) = E) /\ A. b A. x A. c (S = list_append b (sx_Cons x c) -> pr (natv (list_len b)) (natv x) e. X /\ (sx_isNat x /\ blz_isName (natv x)))" (named 'anl))
 		(theorem F blz_namesList ((E X S class)) #"blz_names E X S -> sx_isList sxt_Nat S /\ natv (list_len S) = E" (named '(Lsyl anl (!! blz_namesAll b x c))))
 		(define n-ty (on 'anl 'anl 'anl 'anl 'anl))
 		(define m-ty (on 'anl 'anl 'anl 'anl 'anr))

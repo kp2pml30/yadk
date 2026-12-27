@@ -11,7 +11,7 @@ def blu_showsRule (Rr En: class) (.i .y .h .f .e .x .r .t .g .n .o .j .u .q .m .
     y = blz_is mz (pr k h) (pr (blt_with f mz mz) r) (pr (sx_bBranch n t u) (blm_and g q)) m) \/ (
   E. h E. r E. j E. u E. q E. m E. v E. k ((blz_is u1 (pr k h) r q j e. i /\ (blz_is mz (pr k h) j (pr u v) m e. i /\ T.)) /\
     y = blz_is u2 (pr k h) r (pr u (blm_and q v)) m) \/ (
-  E. h E. f E. x E. r E. j E. q E. k E. c E. u ((blz_is q (pr u k) c x j e. i /\ (pr (pr h (pr f r)) (pr k c) e. Rr /\ (q = u1 <-> blt_opens f))) /\
+  E. h E. f E. x E. r E. j E. q E. k E. c E. u ((blz_is q (pr u k) c x j e. i /\ (pr (pr h (pr f r)) (pr k c) e. Rr /\ blz_lifts q f)) /\
     y = blz_is q (pr u h) (pr f r) x j) \/ (
   E. h E. r E. k (T. /\ y = blz_is u1 (pr k h) r mz r) \/ (
   E. h E. f E. e E. x E. r E. t E. g E. n E. o E. j E. u E. m E. v E. k E. c (
@@ -36,7 +36,7 @@ theorem blu_showsArm (Rr En H R J U Q M V K: class) (hH: $ xSet H $) (hR: $ xSet
   $ (blu_shows Rr En (blz_is u1 (pr K H) R Q J) /\ (blu_shows Rr En (blz_is mz (pr K H) J (pr U V) M) /\ T.)) -> blu_shows Rr En (blz_is u2 (pr K H) R (pr U (blm_and Q V)) M) $;
 theorem blu_showsLift (Rr En H F X R J Q K C U: class) (hH: $ xSet H $) (hF: $ xSet F $) (hX: $ xSet X $) (hR: $ xSet R $) (hJ: $ xSet J $) (hQ: $ xSet Q $) (hK: $ xSet K $)
   (hC: $ xSet C $) (hU: $ xSet U $):
-  $ (blu_shows Rr En (blz_is Q (pr U K) C X J) /\ (pr (pr H (pr F R)) (pr K C) e. Rr /\ (Q = u1 <-> blt_opens F))) -> blu_shows Rr En (blz_is Q (pr U H) (pr F R) X J) $;
+  $ (blu_shows Rr En (blz_is Q (pr U K) C X J) /\ (pr (pr H (pr F R)) (pr K C) e. Rr /\ blz_lifts Q F)) -> blu_shows Rr En (blz_is Q (pr U H) (pr F R) X J) $;
 theorem blu_showsNone (Rr En H R K: class) (hH: $ xSet H $) (hR: $ xSet R $) (hK: $ xSet K $): $ T. -> blu_shows Rr En (blz_is u1 (pr K H) R mz R) $;
 theorem blu_showsBlock (Rr En H F E X R T G N O J U M V K C: class) (hH: $ xSet H $) (hF: $ xSet F $) (hE: $ xSet E $) (hX: $ xSet X $) (hR: $ xSet R $) (hT: $ xSet T $) (hG: $ xSet G $)
   (hN: $ xSet N $) (hO: $ xSet O $) (hJ: $ xSet J $) (hU: $ xSet U $) (hM: $ xSet M $) (hV: $ xSet V $) (hK: $ xSet K $) (hC: $ xSet C $):
