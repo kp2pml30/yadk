@@ -16,12 +16,14 @@
 		(only (backend baseline proof objects) add-public)
 		(backend baseline proof regions)
 		(only (backend baseline proof splits) made-text pushed-chain recording-spans)
+		(only (backend baseline proof stagings) staging-spans)
 		(only (backend baseline proof steadies) typed typed-set)
 		(only (backend baseline proof anys) deepest)
 		(only (backend baseline proof programs) program-way program-items program-steps many fewest blocks backs-at args-at)
 		(prefix (only (backend baseline proof anys) F) backend/baseline/proof/anys:)
 		(prefix (only (backend baseline proof cuts) F) backend/baseline/proof/cuts:)
 		(prefix (only (backend baseline proof programs) F) backend/baseline/proof/programs:)
+		(prefix (only (backend baseline proof stagings) F) backend/baseline/proof/stagings:)
 		(prefix (only (backend baseline proof steadies) F) backend/baseline/proof/steadies:))
 	(export F)
 	(begin
@@ -29,6 +31,7 @@
 		(import-unit F backend/baseline/proof/anys:F)
 		(import-unit F backend/baseline/proof/cuts:F)
 		(import-unit F backend/baseline/proof/programs:F)
+		(import-unit F backend/baseline/proof/stagings:F)
 		(import-unit F backend/baseline/proof/steadies:F)
 		(define str string-append)
 		(define (on . steps) (apply pth (cons 'Lid steps)))
@@ -112,7 +115,7 @@
 		(define (word-at m f v) (str "mem_raw_loadRel " m " (pAdd A blf_" f ") u8 " v))
 		(define off-text
 			(str #"(((" (word-at "M" "block_count" "Bc") #" /\ (pNat Bc /\ paLT Bc " (number-text blocks) #")) /\ (" (word-at "M" "shift" "Sh") #" /\ (pNat Lv /\ pAdd Lv Sh = Bc))) /\ "
-				"(" (word-at "M" "blocks_end" "Be") #" /\ paLT Bc Be)) /\ A. m ((blm_same (blr_recording A) M m /\ (" (word-at "m" "block_count" "(pAdd u1 Bc)") #" /\ ((" (word-at "m" "stage" "u1") #" /\ ("
+				"(" (word-at "M" "blocks_end" "Be") #" /\ paLT Bc Be)) /\ A. m ((blm_same (blr_staging A) M m /\ (" (word-at "m" "block_count" "(pAdd u1 Bc)") #" /\ ((" (word-at "m" "stage" "u1") #" /\ ("
 				(word-at "m" "slot" "mz") #" /\ " (word-at "m" "slots" "Sl") #")) /\ blr_lispBook m A mz " no-names "))) -> pr m (pr Un Js) e. Lo)"))
 		(def F pub blr_splitsRun ((Lo M A Un Js Bc Sh Be Lv Sl class) (dummy m set)) wff off-text)
 		(theorem F blr_splitsRunAll ((Lo M A Un Js Bc Sh Be Lv Sl class) (bound m set)) (str "blr_splitsRun Lo M A Un Js Bc Sh Be Lv Sl -> " off-text) (named 'Lid))
@@ -157,6 +160,7 @@
 					(stack-at (λ (k) (if (= k 0) `(Lsyl blm_baseBits ,area) `(Lsyl (blm_atBits ,(bkM-nat k) ,(le k octets)) ,area))))
 					(got (λ (i) (fst (after-facts i 'anr)))) (wrote-m `(Lsyl blm_sameLess (iand (Lsyl blr_programWrites ,(up ordered)) ,(got 0))))
 					(recorded `(Lsyl blm_sameLess (iand ,(region-less (up ordered) spans recording-spans) ,wrote-m)))
+					(staged `(Lsyl blm_sameLess (iand ,(region-less (up ordered) spans staging-spans) ,wrote-m)))
 					(numbers `(Lmpd ,(up (pth book 'anr 'anl)) (Lsyl blt_words_keep (iand ,wrote-m ,(region-far (up ordered) spans '(("numbers" "types")))))))
 					(types `(Lmpd (Lsyl (!! blr_anyWords_2 j w x z) (iand (iand ,(up ordered) ,(up low)) ,(up first))) (Lsyl blt_words_keep (iand ,wrote-m
 						(Lsyl blm_farLess (iand ,(region-far (up ordered) spans '(("types" "places"))) (Lsyl blr_typesLess (iand ,(up ordered) (La1i (iani ,(bkM-nat 2) ,(bkM-lt 2 names)))))))))))
@@ -168,7 +172,7 @@
 						(iand (iand ,(up ordered) (iand ,(args-now 1 `(iand ,(got 8) ,(got 9))) (iand ,new-names ,(args-now 0 (got 7))))) ,(after-facts 10 'anr))))
 					(post `(iand (iand ,recorded (iand ,(got 1) ,grown)) (iand
 						(iand (Lmpd ,new-book (Lsyl (!! blr_lispSays k x) (La1i (iani xSetS (iani (iani ,none-set blr_anySet) (xSetP ,none-set blr_anySet)))))) (Lsyl (blr_lispFreshIn hM xSetS (xSetP hNn hXt)) ,firm))
-						(Lmpd (iand ,recorded (iand ,(got 2) (iand (iand ,(got 3) (iand ,(got 4) ,(got 5))) ,new-book))) (Lsyl (!! eal m) ,(up (snd off-now))))))))
+						(Lmpd (iand ,staged (iand ,(got 2) (iand (iand ,(got 3) (iand ,(got 4) ,(got 5))) ,new-book))) (Lsyl (!! eal m) ,(up (snd off-now))))))))
 				(named `(Lsyl (!! blr_program_way_in m hM) (iand ,ready (iand
 					(!! iald m (exp (Lmpd ,post (Lsyl (!! eal m) ,(up `(Lsyl (!! blr_freshEndingAll m) ,(on 'anr 'anr 'anr)))))))
 					,(needs (list-ref program-way 2)
