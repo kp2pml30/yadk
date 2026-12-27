@@ -1,0 +1,13 @@
+import "input.mm0";
+--| The octets `A` are where they are in `U`, too
+def lct_in (U A: class) (.i .b: set): wff = $ A. i A. b (bytes_at A i b -> bytes_at U i b) $;
+--| `O` is an ELF that does what the program does that the text `X` is
+def lct_good (X O: class) (.p: set): wff = $
+  E. p (lm_text X p /\ refines (elf_regTraces O) (lm_linux (lm_limited lp_table lp_operations p))) $;
+theorem lct_keepsQuiet (F: class) {h i a o n: set}: $ T. -> lct_quiet (lct_keeps F) $;
+theorem lct_keepsEnds (F X N O: class) {h i a o n c d: set}:
+  $ (bytes_seq F (x_len F) /\ bytes_seq X N) /\ lct_good X O -> lct_ends (lct_keeps F) (io_cat F X) O $;
+--| No text behind `F` begins with the octets `A`. A run that has read them keeps the claim, whatever it does
+def lct_lost (F A: class) (.i .n: set): wff = $ ~ E. i E. n (bytes_seq i n /\ lct_in (io_cat F i) A) $;
+theorem lct_lostOn (S F A: class) (s b: set) {x y t h i a o n c v w: set}:
+  $ lct_log mz b A /\ lct_lost F A -> pr s b e. lct_on S (lct_keeps F) $;
