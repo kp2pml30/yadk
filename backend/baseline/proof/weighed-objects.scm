@@ -15,7 +15,7 @@
 		(only (backend baseline proof pairs) cases new-cases named-of listed ones twos threes dos all-by pair-names)
 		(prefix (only (backend baseline proof weighed-rows) F) backend/baseline/proof/weighed-rows:)
 		(prefix (only (backend baseline proof pairs) F) backend/baseline/proof/pairs:))
-	(export F)
+	(export F high)
 	(begin
 		(define F (unit "backend/baseline/proof/weighed-objects"))
 		(import-unit F backend/baseline/proof/weighed-rows:F)
@@ -58,11 +58,13 @@
 			(str "blr_pairFor Bs Y Fi E X Is Yn Js -> " (awaits "Js" "N") " -> " (awaits "(pr (blt_with Fi E X) Is)" "N"))
 			(named `(eori (imp (!! eex t (exp ,(row-weighs 80 '(0 1 18 3 6 19 1 20 20) 'hIs 'hN 'anl (on 'anr 'anr)))))
 				,(el-ex '(i n a b c d v) `(exp (mpbird (Lsyl blt_wholeC ,(on 'anl 'anl)) (Lmpd anr (Lsyl (!! blt_pairAtWeighs o s hIs hN) ,(on 'anl 'anr))))))))))
-		(theorem F pub blr_objectPairsHigh ((Bs class)) "blt_weighsHigh (blr_objectPairs Bs) blt_weights"
+		# for a set of pairs with the congruence MEMBER-C of its members, from the theorem FOR-WEIGHS on 1 of them
+		(define (high member-c for-weighs)
 			(let* ((both `(xInjD ,(pS S (pS S S)) ,(pS S S) (xSetP xSetS (xSetP (xSetP xSetS (xSetP xSetS xSetS)) xSetS)) ,(pS S S) ,(on 'anr 'anl)))
 					(front (snd `(xInjD xSetS ,(pS S S) xSetS (xSetP (xSetP xSetS (xSetP xSetS xSetS)) xSetS) ,(fst both)))) (items (snd `(xInjD xSetS xSetS xSetS xSetS ,(snd both)))))
 				(named `(!! ax_gen h0 (!! ax_gen f0 (!! ax_gen r0 (!! ax_gen k0 (!! ax_gen c0 (!! ax_gen n0
 					(sylc ,(el-ex pair-names (leaf `(mpbird (Lsyl blt_awaitsC (iand ,front ,same))
-							(Lmpd (mpbid (Lsyl blt_awaitsC (iand ,items ,same)) ,(on 'anl 'anr)) (Lsyl (!! blt_pairForWeighs t i n a b c d v o s xSetS xSetS) ,(on 'anr 'anr))))))
-						(Lsyl (!! sx_abE w v (!! bpr_memberC ,@pair-names)) anl) Lid))))))))))
+							(Lmpd (mpbid (Lsyl blt_awaitsC (iand ,items ,same)) ,(on 'anl 'anr)) (Lsyl ,for-weighs ,(on 'anr 'anr))))))
+						(Lsyl (!! sx_abE w v (!! ,member-c ,@pair-names)) anl) Lid))))))))))
+		(theorem F pub blr_objectPairsHigh ((Bs class)) "blt_weighsHigh (blr_objectPairs Bs) blt_weights" (high 'bpr_memberC '(!! blt_pairForWeighs t i n a b c d v o s xSetS xSetS)))
 	))
