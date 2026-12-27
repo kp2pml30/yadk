@@ -1,0 +1,8 @@
+import "armslo.mm0";
+import "sized.mm0";
+--| With 1 block more the entries are still those of blocks
+theorem blp_moreEntries (E K: class): $ pNat K /\ blp_entries E K -> blp_entries E (pAdd u1 K) $;
+--| A 2nd arm in a program of the Lisp may take back what the 1st one did, with the names of `K` blocks and the start
+theorem bli_undoesOf (A B C O S N K Es G M W: class):
+  $ (bls_order A B C O S /\ (pNat W /\ ~ paLT W S)) /\ (pNat K /\ blp_entries Es K) ->
+    blr_undoes A B C S (pAdd u1 K) (blr_sized (blr_lispRanked A) A (pAdd u1 K)) (blr_lispGrows A) (blp_lo A N (pAdd u1 K) Es G M W) blp_arms $;
