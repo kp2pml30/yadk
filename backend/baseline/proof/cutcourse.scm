@@ -68,8 +68,8 @@
 		# J1 and J2 are the lambdas in front of and behind the op NAME, and LAMBDAS proves it from `pr S T` as the cases of `blp_lambdas`
 		(define (says F name d-name j1 j2 j-hyps lambdas)
 			(let ((k (op name)) (id (str "blc_" (mm0-name name))))
-				(add-theorem F (string->symbol (str "blp_does_" (number->string k))) `((E B C ,d-name V G Q ,(if (null? j-hyps) 'Jv 'Le) K H W T class) ,@j-hyps)
-					(str "(blp_stages " id #" B C V G Q /\ blp_lambdas " id " " (symbol->string d-name) " V " j1 #" K) /\ blp_books E " id #" B H W T -> (Q = G /\ K = " j2 #") /\ T = mz")
+				(add-theorem F (string->symbol (str "blp_does_" (number->string k))) `((E B C ,d-name Vv G Q ,(if (null? j-hyps) 'Jv 'Le) K H W T class) ,@j-hyps)
+					(str "(blp_stages " id #" B C Vv G Q /\ blp_lambdas " id " " (symbol->string d-name) " Vv " j1 #" K) /\ blp_books E " id #" B H W T -> (Q = G /\ K = " j2 #") /\ T = mz")
 					(named `(iand (iand
 						,(open (on 'anl 'anl) (list '(a z) (cases 'anr (list (no k '("op-program") op-is) (cases 'anr (list (no k slot-ops op-is) (cases 'anr (list (no k '("op-enter") op-is)
 							(cases 'anr (list '(Lsyl anr (Lsyl anl (Lsyl anr (Lsyl anr anr)))) '(Lsyl anr anr)))))))))))
