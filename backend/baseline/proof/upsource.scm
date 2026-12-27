@@ -59,38 +59,48 @@
 		(def F local blp_firsts ((D N class) (dummy o set)) wff "A. o (pr o mz e. D <-> paLT o N)")
 		(theorem F blp_firstsAt ((D N class) (bound o set)) "blp_firsts D N -> (pr o mz e. D <-> paLT o N)" '(!! eal o))
 		(define below-n #"(blp_firsts D N /\ (blv_row P mz N /\ pNat N))")
-		(theorem F blp_tellsAll ((P D N G class)) (str below-n #" /\ blp_tells P D G -> blp_carries P G")
+		# the records may be read with a program S that has more blocks than those that are there
+		(def F blp_within ((P S class) (dummy o x set)) wff "A. o A. x (pr o x e. P -> pr o x e. S)")
+		(theorem F blp_withinAt ((P S class) (bound o x set)) #"blp_within P S /\ pr o x e. P -> pr o x e. S" '(Lmpd anr (Lsyl (!! eal x) (Lsyl (!! eal o) anl))))
+		(theorem F blp_tellsAll ((P S D N G class)) (str "(" below-n #" /\ blp_within P S) /\ blp_tells S D G -> blp_carries P G")
 			(named `(!! iald o (!! ialda x (Lsyl (!! blp_tellsAt o x k t) (iand ,(from 0 'anl 'anr) (iand
-				(mpbird (Lsyl (!! blp_firstsAt o) ,(from 0 'anl 'anl 'anl)) (Lsyl (!! blp_rowLess o x j) (iand ,(from 0 'anl 'anl 'anr) anr))) anr)))))))
+				(mpbird (Lsyl (!! blp_firstsAt o) ,(from 0 'anl 'anl 'anl 'anl)) (Lsyl (!! blp_rowLess o x j) (iand ,(from 0 'anl 'anl 'anl 'anr) anr)))
+				(Lsyl (!! blp_withinAt o x) (iand ,(from 0 'anl 'anl 'anr) anr)))))))))
 
 		(define shown #"E. q E. m ((V = blv_at q m /\ (pNat q /\ pNat m)) /\ A. y (pr q y e. Fs -> E. r E. g ((pr Q r e. Fs /\ A. h blz_shows Rr En (blz_is u1 h r g y)) /\ blp_carries P g)))")
 		(def F blp_shown ((Rr En Fs P V Q class) (dummy q m y r g h set)) wff shown)
 		(theorem F blp_shownIs ((Rr En Fs P V Q class) (bound q m y r g h set)) (str shown " -> blp_shown Rr En Fs P V Q") 'Lid)
-		(theorem F blp_rowsHold ((Rr En Fs P D N V Q class)) (str "blp_rows Rr En Fs P D V Q /\\ " below-n " -> blp_shown Rr En Fs P V Q")
+		(theorem F blp_rowsHold ((Rr En Fs P S D N V Q class)) (str "blp_rows Rr En Fs S D V Q /\\ (" below-n #" /\ blp_within P S) -> blp_shown Rr En Fs P V Q")
 			(named (opened '(q m) '(Lsyl (!! blp_rowsOpen q m x2) anl)
 				`(Lsyl (!! blp_shownIs q m y r g h) (Lsyl (!! iex q) (Lsyl (!! iex m) (iand (Lsyl anl anr) (!! ialda y
 					(Lmpd (Lsyl (!! blp_seenIs r g h) (Lsyl (!! blp_rowAt x2) (iand ,(from 1 'anr 'anr) anr)))
 						(!! eximd r (!! eximd g (exp (iand (Lsyl anl anr) (Lsyl blp_tellsAll (iand ,(from 4 'anr) (Lsyl anr anr))))))))))))))))
 		(theorem F blp_blocksOpen ((O P N U V class) (bound d set)) #"blv_blocks O P blv_up N U V -> E. d (blp_firsts d N /\ sx_ind (blv_blocksRule O P blv_up) (pr (pr U d) V))" (named 'anr))
-		(define given #"((blp_gathers O P Fs /\ blp_enters En P) /\ blp_program P C)")
-		(define (blocks q t) (str "(blv_blocks O P blv_up N (blv_at " q " " t #") V /\ (pNat " q #" /\ pNat " t "))"))
-		(define row #"(blv_row P mz N /\ pNat N)")
+		(define given #"((blp_gathers O S Fs /\ blp_enters En S) /\ blp_program S C)")
+		(define (blocks q t) (str "(blv_blocks O S blv_up N (blv_at " q " " t #") V /\ (pNat " q #" /\ pNat " t "))"))
+		(define row #"((blv_row P mz N /\ pNat N) /\ blp_within P S)")
 		(theorem F blp_natSame ((A B class)) "A = B -> (pNat A <-> pNat B)" (proof (by congr)))
 		(theorem F blp_shownFromC ((Rr En Fs P V Q p class)) "p = Q -> (blp_shown Rr En Fs P V p <-> blp_shown Rr En Fs P V Q)" (proof (by congr)))
-		(theorem F blp_shownFrom ((O P Rr En Fs C N U V class) (bound p t set) (hU "xSet U") (hV "xSet V"))
-			(str given #" /\ (" row #" /\ (blv_blocks O P blv_up N U V /\ (U = blv_at p t /\ (pNat p /\ pNat t)))) -> blp_shown Rr En Fs P V p")
+		(theorem F blp_shownFrom ((O P S Rr En Fs C N U V class) (bound p t set) (hU "xSet U") (hV "xSet V"))
+			(str given #" /\ (" row #" /\ (blv_blocks O S blv_up N U V /\ (U = blv_at p t /\ (pNat p /\ pNat t)))) -> blp_shown Rr En Fs P V p")
 			(named (with 'd '(Lsyl (!! blp_blocksOpen d) (Lsyl anl (Lsyl anr anr)))
 				`(Lsyl blp_rowsHold (iand
 					(Lsyl (!! blp_placedAt p t) (iand (Lsyl (blp_allPlaced hU ,V hV) (iand ,(from 1 'anl) (Lsyl anr anr))) ,(from 1 'anr 'anr 'anr)))
-					(iand (Lsyl anl anr) ,(from 1 'anr 'anl)))))))
-		(theorem F pub blp_blocksShown ((O P Rr En Fs C N Q T V class) (hQ "xSet Q") (hT "xSet T") (hV "xSet V")) (str given #" /\ (" row #" /\ " (blocks "Q" "T") ") -> blp_shown Rr En Fs P V Q")
+					(iand (iand (Lsyl anl anr) ,(from 1 'anr 'anl 'anl)) ,(from 1 'anr 'anl 'anr)))))))
+		(theorem F pub blp_blocksShown ((O P S Rr En Fs C N Q T V class) (hQ "xSet Q") (hT "xSet T") (hV "xSet V")) (str given #" /\ (" row #" /\ " (blocks "Q" "T") ") -> blp_shown Rr En Fs P V Q")
 			(named `(!! opsUse p (La1i hQ) (!! opsUse t (La1i hT) (mpbid (Lsyl blp_shownFromC ,(at 2 1)) (Lsyl (!! blp_shownFrom p t (xSetP hQ hT) hV) (iand ,(from 2 'anl) (iand ,(from 2 'anr 'anl)
 				(iand ,(from 2 'anr 'anr 'anl) (iand ,(sym `(sylc xPairEq ,(at 2 1) ,(at 2 2)))
 					(iand (mpbird (Lsyl blp_natSame ,(at 2 1)) ,(from 2 'anr 'anr 'anr 'anl)) (mpbird (Lsyl blp_natSame ,(at 2 2)) ,(from 2 'anr 'anr 'anr 'anr)))))))))))))
+		(theorem F blp_notStart ((K N class)) #"(pNat N /\ K = N) -> ~ paLT K N" (proof (by lia :cert ((0 -1)))))
+		(theorem F blp_startedHas ((P class)) "blv_runtime P -> blp_within P (blv_started P)"
+			(named `(!! iald o (!! ialda x (Lsyl (bi2i (smSetAt ,V ,V)) (orrd (iand
+				(casesd (exp (sylc absurd (Lsyl blp_notStart (iand (La1i ,(bkM-nat 69)) anr))
+					(Lsyl (Lsyl (!! blp_rowLess o x j) (iand (iand (Lsyl anr anl) (La1i ,(bkM-nat 69))) anr)) anl))) (exp anr))
+				anr)))))))
 		(theorem F pub blp_runtimeShown ((O P Rr En Fs V class) (hV "xSet V"))
-			#"((blp_gathers O P Fs /\ blp_enters En P) /\ blv_runtime P) /\ blv_blocks O P blv_up lz_runtimeBlocks (blv_at u40 mz) V -> blp_shown Rr En Fs P V u40"
-			`(Lsyl (blp_blocksShown ,(num 64) ,(num 0) hV) (iand (iand ,(pth 'anl 'anl) (Lsyl blp_runtimeProgram ,(pth 'anl 'anr)))
-				(iand (iand (Lsyl anr ,(pth 'anl 'anr)) (La1i ,(bkM-nat 69))) (iand anr (La1i (iani ,(bkM-nat 64) pZeroNat)))))))
+			#"((blp_gathers O (blv_started P) Fs /\ blp_enters En (blv_started P)) /\ blv_runtime P) /\ blv_blocks O (blv_started P) blv_up lz_runtimeBlocks (blv_at u40 mz) V -> blp_shown Rr En Fs P V u40"
+			`(Lsyl (blp_blocksShown ,(num 64) ,(num 0) hV) (iand (iand ,(pth 'anl 'anl) (Lsyl blp_startedProgram ,(pth 'anl 'anr)))
+				(iand (iand (iand (Lsyl anr ,(pth 'anl 'anr)) (La1i ,(bkM-nat 69))) (Lsyl blp_startedHas ,(pth 'anl 'anr))) (iand anr (La1i (iani ,(bkM-nat 64) pZeroNat)))))))
 
 		# --So a program with these blocks has the runtime
 		(theorem F blp_carriesThe ((P G Q O X class)) #"(blp_carries P G /\ blz_has Q G) /\ skv_is P O X -> skv_is Q O X"
