@@ -49,10 +49,12 @@
 
 		# --The place is the one that the memory has, and with an empty stack the items from there on are those to come
 		(theorem F blt_fromPlaceC ((M A S Zs Dp P Q U V R class)) (str #"P = U /\ Q = V -> (" (comes "M" "P" "Q" "R") " <-> " (comes "M" "U" "V" "R") ")") (proof (by congr)))
+		(theorem F blt_comingOut ((M A S Zs Dp Is class) (bound p q set)) (str #"blr_coming M A S Zs Dp Is -> E. p E. q (((mem_raw_loadRel M (pAdd A blf_top) u8 p /\ mem_raw_loadRel M (pAdd A blf_next) u8 q) /\ "
+			#"mem_raw_loadRel M (pAdd A blf_stop) u8 Zs) /\ blr_stack M A S Zs Dp Is p q)") (named 'Lid))
 		(theorem F blt_comingOnTop ((A S Zs Dp G O W R class) (bound m set) (hR "xSet R"))
 			#"((blt_topPlaces A S Zs Dp G O W /\ blp_reads A G O W m) /\ blr_coming m A S Zs Dp R) /\ mem_raw_loadRel m (pAdd A blf_top) u8 (pAdd A blf_stack) -> blt_onTop blt_weights R"
 			(named (opened '(q i n) (from 0 'anl 'anl 'anr 'anr)
-				(opened '(p0 q0) (from 1 'anl 'anr)
+				(opened '(p0 q0) `(Lsyl (!! blt_comingOut p0 q0) ,(from 1 'anl 'anr))
 					`(Lmpd (iand (iand ,(from 2 'anl 'anl 'anr 'anl 'anl) ,(from 1 'anr 'anr))
 							(mpbid (Lsyl blt_fromPlaceC (iand
 									(sylc abp_loadUniq ,(from 0 'anr 'anl 'anl 'anl) ,(from 2 'anr))
