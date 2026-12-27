@@ -128,15 +128,15 @@
 							`(Lsyl (blj_summedPut (xSetP xSetS xSetS) xSetS xSetS xSetS xSetS blm_addSet)
 								(iand (iand ,(tr (from 2 'anr) `(sylc xPairEq ,same ,(from 1 'anr 'anl 'anl 'anl))) (Lsyl anl ,step)) (Lsyl anr ,step))))))))))
 		(define all #"A. o1 (o1 es. i -> o1 ec. {v | blj_summed K v})")
-		(theorem F blj_summedRow ((E K class) (i y set) (bound o1 v l z j w d f r s t set) (hK "xSet K")) (str "blp_courseRow E K i y -> " all " -> y ec. {v | blj_summed K v}")
+		(theorem F blj_summedRow ((E K class) (i y set) (bound o1 v l z j w f r s t set) (hK "xSet K")) (str "blp_courseRow E K i y -> " all " -> y ec. {v | blj_summed K v}")
 			(let ((k-nat (on 'anr 'anl 'anl 'anl)))
 				(named `(exp (Lsyl sx_elAt (Lsyl (ax_mp xSetS (!! sx_abI v w6 blj_summedOf)) ,(open 'anl
-					(list '(l z j w d) `(Lsyl (blj_summedPut ,(num 0) hK (xSetP hK xSetS) (xSetP ,(num 2) xSetS) (xSetP (xSetP xSetS xSetS) (xSetP xSetS xSetS)) ,(num 0))
+					(list '(l z j w) `(Lsyl (blj_summedPut ,(num 0) hK (xSetP hK xSetS) (xSetP ,(num 2) xSetS) (xSetP (xSetP xSetS xSetS) (xSetP xSetS ,(num 0))) ,(num 0))
 						(iand (iand ,(on 'anr 'anr) (La1i blt_sumNone)) (iand (iand ,k-nat (La1i ,(bkM-nat 0))) (Dadd02 ,k-nat)))))
 					(list '(f r s t) `(Lsyl (!! blj_summedStep f r v1 c1 x1 p1 g1 z1 q1 k1 n1) (iand (iand
 						(Lsyl (!! sx_abE v w6 blj_summedOf) (Lmpd ,(on 'anr 'anl 'anl) (Lsyl (!! sxuSub o1) ,(from 1 'anr)))) ,(on 'anr 'anl 'anr)) ,(on 'anr 'anr)))))))))))
 		(theorem F blj_courseSummed ((E K X class) (bound i y o1 v set) (hK "xSet K")) "sx_ind (blp_courseRule E K) X -> blj_summed K X"
-			(named '(Lsyl (!! sx_abE v w6 blj_summedOf) (!! sx_indInd2 i y o1 (Lcom12 (Lsyl (!! blj_summedRow o1 v l5 z5 j5 w5 d5 f5 r5 s5 t5 hK) (bi1i blp_courseAt)))))))
+			(named '(Lsyl (!! sx_abE v w6 blj_summedOf) (!! sx_indInd2 i y o1 (Lcom12 (Lsyl (!! blj_summedRow o1 v l5 z5 j5 w5 f5 r5 s5 t5 hK) (bi1i blp_courseAt)))))))
 		(theorem F pub blj_courseSum ((E K R C X P W class) (hK "xSet K") (hR "xSet R") (hC "xSet C") (hX "xSet X") (hP "xSet P") (hW "xSet W"))
 			"blp_course E K R (pr (pr (pr C X) P) W) -> blp_left K R C"
 			(named `(Lsyl (!! eximi n1 (iand anl (Lsyl anr anr))) (Lsyl (blj_summedIn hR hC hX hP hW) (!! blj_courseSummed i5 y5 o5 v5 hK)))))
