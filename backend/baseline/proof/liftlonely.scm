@@ -5,6 +5,7 @@
 		(backend object proof tac)
 		(only (backend object proof simtac) congr)
 		(only (backend baseline proof walk) add-theorem)
+		(only (backend baseline proof follows) add-def)
 		(except (backend baseline proof bodyruns) F)
 		(only (backend baseline proof lowruns) S)
 		(prefix (only (backend baseline proof liftruns) F) backend/baseline/proof/liftruns:)
@@ -29,26 +30,35 @@
 		(define (runs-of lo)
 			(str #"((((blm_ready P L M A N /\ ((blr_high M A S Fi E X /\ blr_allowed M A S Dp Fi E X) /\ blr_roomy M A)) /\ " (all-of "V" "M" "G" "H" "W" "Z" "F" "Hw" "K" "Sr" "D" "I" "Q" "Rg") #") /\ "
 				#"((blr_coming M A S Zs Dp Is /\ (pr M Y e. Ev /\ pr M (pr Un " whole ") e. " lo #")) /\ (Rg = pAdd Kc Rn /\ pNat Rn))) /\ "
-				"A. m (" (behind lo) " -> " (goal-at "bln_next" "m" "N") ")) -> " (goal-at "Bl" "M" "(pAdd Kt N)")))
+				(onward-of lo) ") -> " (goal-at "Bl" "M" "(pAdd Kt N)")))
+		(define on-args '(J Vf M A B C O S G I Q H Sr D W Z F Hw Ls Ad Nb K V Zs Dp Ev Eh Lo Y Un Ts Yn Rn P L R N))
+		(define (onward-of lo) (sp "bli_onward J Vf M A B C O S G I Q H Sr D W Z F Hw Ls Ad Nb K V Zs Dp Ev Eh" lo "Y Un Ts Yn Rn P L R N b"))
+		(define onward-text (str "(" (behind "Lo") " -> " (goal-at "bln_next" "m" "N") ")"))
+		(define F (add-def F 'bli_onward `((,@on-args class) (b set) (dummy m set)) (str "A. m " onward-text)))
+		(define F (add-theorem F 'bli_onwardAt `((,@on-args class) (b set) (bound m set)) (str (onward-of "Lo") " -> " onward-text) (named '(!! eal m))))
+		(define F (add-theorem F 'bli_onwardSet `((,@on-args class) (b set) (bound m set)) (str "A. m " onward-text " -> " (onward-of "Lo")) (named 'Lid)))
 		(define F (add-theorem F 'bli_liftSet `((,@lift-args class) (b set) (bound m set)) (str "(" (runs-of "Lo") ") -> " (lift-of "Lo")) (named 'Lid)))
 		(theorem F bli_listIn ((M Un K Lo T class)) "K = T -> (pr M (pr Un K) e. Lo <-> pr M (pr Un T) e. Lo)" (proof (by congr)))
 		(define first-of "E. k E. e E. x E. l (Ts = pr (blt_with k e x) l /\\ ~ blt_opens (blt_with k e x))")
+		(def F local bli_shuts ((Ts class) (dummy k e x l set)) wff first-of)
+		(theorem F bli_shutsSet ((Ts class) (bound k e x l set)) (str first-of " -> bli_shuts Ts") (named 'Lid))
+		(theorem F bli_shutsOut ((Ts class) (bound k e x l set)) (str "bli_shuts Ts -> " first-of) (named 'Lid))
 		(define own-names '(u5 f5 e5 x5 r5 l5 t5 n5 a5 c5 d5 v5 s5 j5 q5 y5 m5 z5))
 		(define F (add-theorem F 'bli_lonelyFirst `((Ev Cn Lo M Un Ts class) (bound k e x l ,@own-names set) (hM "xSet M") (hUn "xSet Un"))
-			(str #"pr M (pr Un Ts) e. Lo /\ " first-of " -> pr M (pr Un Ts) e. " lonely)
-			`(Lmpd anr ,(elim '(k e x l) `(exp (mpbird (Lsyl bli_listIn ,(on 'anr 'anl))
+			(str #"pr M (pr Un Ts) e. Lo /\ bli_shuts Ts -> pr M (pr Un Ts) e. " lonely)
+			`(Lmpd (Lsyl (!! bli_shutsOut k e x l) anr) ,(elim '(k e x l) `(exp (mpbird (Lsyl bli_listIn ,(on 'anr 'anl))
 				(Lsyl (!! bli_lonelyShut ,@own-names hM hUn ,S ,S ,S ,S) (iand (mpbid (Lsyl bli_listIn ,(on 'anr 'anl)) ,(on 'anl 'anl)) ,(on 'anr 'anr)))))))))
 		(define F (add-theorem F 'bli_liftLonely
 			`((,@lift-args Cn class) (b set) (bound m k e x l ,@own-names set) (hM "xSet M") (hUn "xSet Un") (hFi "xSet Fi") (hE "xSet E") (hX "xSet X") (hIs "xSet Is"))
-			(str (lift-of "Lo") #" /\ " first-of " -> " (lift-of lonely))
+			(str (lift-of "Lo") #" /\ bli_shuts Ts -> " (lift-of lonely))
 			# 1 is the state with `Lo` for a body, 2 that behind the row
 			(let ((state (λ way (apply on (append '(anr anl) way)))))
 				`(Lsyl (!! bli_liftSet m) (exp (Lmpd
 					(iand (iand ,(state 'anl) (iand (iand ,(state 'anr 'anl 'anl) (iand ,(state 'anr 'anl 'anr 'anl)
 								(Lsyl (!! bli_lonelyLess m5 y5 hM (xSetP hUn (xSetP (xSetP hFi (xSetP hE hX)) hIs))) ,(state 'anr 'anl 'anr 'anr)))) ,(state 'anr 'anr)))
-						(!! iald m (exp (Lmpd (iand ,(on 'anr 'anl) (iand ,(on 'anr 'anr 'anl) (iand ,(on 'anr 'anr 'anr 'anl)
+						(Lsyl (!! bli_onwardSet m) (!! iald m (exp (Lmpd (iand ,(on 'anr 'anl) (iand ,(on 'anr 'anr 'anl) (iand ,(on 'anr 'anr 'anr 'anl)
 								(Lsyl (!! bli_lonelyFirst k e x l ,@own-names ,S hUn) (iand ,(on 'anr 'anr 'anr 'anr) ,(on 'anl 'anl 'anr))))))
-							(Lsyl (!! eal m) ,(on 'anl 'anr 'anr))))))
+							(Lsyl (!! bli_onwardAt m) ,(on 'anl 'anr 'anr)))))))
 					(Lsyl (!! bli_liftOut m) ,(on 'anl 'anl))))))))
 
 		# --Any state, and with what the ledger pays
@@ -61,7 +71,7 @@
 		(define own-state '(m1 v1 k1 g1 h1 w1 z1 f1 p1 s1 d1 i1 q1 r1 u1x n1))
 		(define F (add-theorem F 'bli_anyliftLonely
 			`((,@any-args Cn class) (b set) (bound ,@own-state m k e x l ,@own-names set) (hFi "xSet Fi") (hE "xSet E") (hX "xSet X") (hIs "xSet Is"))
-			(str (any-of "Lo") #" /\ " first-of " -> " (any-of lonely))
+			(str (any-of "Lo") #" /\ bli_shuts Ts -> " (any-of lonely))
 			`(Lsyl (!! bli_anyliftSet ,@own-state) ,(all-in own-state `(exp (Lsyl (!! bli_liftLonely m k e x l ,@own-names ,S ,S hFi hE hX hIs)
 				(iand (Lmpd anr (Lsyl (bli_anyliftAt ,@(map (λ (x) S) own-state)) ,(on 'anl 'anl))) ,(on 'anl 'anr))))))))
 		(define lifts-args '(J Vf A B C O S Ls Ad Nb Ku Kp Zs Dp Ev Eh Lo Co Cc Cb Ct Fi E X Is Y Ts Yn Kc Pc P L R))
@@ -69,5 +79,5 @@
 		(define F (add-closed F 'bli_liftsLonely
 			`((,@lifts-args Cn class) (b set) (bound k e x l set) (dummies ,@own-state m ,@own-names set) (hFi "xSet Fi") (hE "xSet E") (hX "xSet X") (hIs "xSet Is"))
 			(str (lifts-of "Lo") #" /\ " first-of " -> " (lifts-of lonely))
-			(named `(iand ,(on 'anl 'anl) (exp (Lsyl (!! bli_anyliftLonely ,@own-state m k e x l ,@own-names hFi hE hX hIs) (iand (Lmpd anr ,(on 'anl 'anl 'anr)) ,(on 'anl 'anr))))))))
+			(named `(iand ,(on 'anl 'anl) (exp (Lsyl (!! bli_anyliftLonely ,@own-state m k e x l ,@own-names hFi hE hX hIs) (iand (Lmpd anr ,(on 'anl 'anl 'anr)) (Lsyl (!! bli_shutsSet k e x l) ,(on 'anl 'anr)))))))))
 ))
