@@ -21,8 +21,8 @@
 		(define (on . steps) (apply pth (cons 'Lid steps)))
 		(define (sym-of . xs) (string->symbol (apply str xs)))
 
-		# --No row takes more steps itself than ROW-STEPS and WORD-STEPS for each word of its item. `sink-block` and the jumps take the most
-		(define row-steps 1024)
+		# --No row takes more steps itself than ROW-STEPS and WORD-STEPS for each word of its item. A branch takes the most, as it pays for both of its arms too
+		(define row-steps 2048)
 		(define word-steps 128)
 		# ((OPS) ITEMS WORDS ITEMS-A-WORD LISTS-A-WORD): the items that are made of 1, itself among them, and the words of their lists besides its own; then for each word of its
 		# own how many items there are and how many lists have it. A row that goes on with the rest of its list takes ROW-STEPS each time, and none for the words
@@ -83,7 +83,7 @@
 		# --The octets of a record pay
 		(define most (+ 1 (fold max 0 (map cadr groups))))
 		(define by-word (foldr (λ (g r) (if (memv (caddr g) r) r (cons (caddr g) r))) '() groups))
-		(define an-octet 1344)
+		(define an-octet 2624)
 		(define low (str "(pNat K /\\ paLT K " (number-text most) ")"))
 		(define (bound w) (str "~ paLT (pMul " (number-text an-octet) " (pAdd u40 (pMul u8 E))) (pMul u1 (pAdd K (pMul " w " E)))"))
 		(define (paid-name w) (sym-of "bcn_paid" (number->string w)))
