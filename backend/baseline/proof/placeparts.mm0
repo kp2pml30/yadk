@@ -1,0 +1,7 @@
+import "placecount.mm0";
+--| `D` and `E` are parts of `H` without a common number
+def bcn_parts (D E H: class) (.i: set): wff = $ A. i ((i e. D -> i e. H /\ ~ i e. E) /\ (i e. E -> i e. H)) $;
+theorem bcn_two (D E H J: class) (a b c: set): $ (bcn_parts D E H /\ pNat J) /\ (bcn_count D J a /\ (bcn_count E J b /\ bcn_count H J c)) ->
+  ((pNat a /\ pNat b) /\ pNat c) /\ ~ paLT c (pAdd a b) $;
+theorem bcn_mono (D J K: class) (a c: set) {i: set}: $ ((pNat J /\ pNat K) /\ ~ paLT K J) /\ (bcn_count D J a /\ bcn_count D K c) -> (pNat a /\ pNat c) /\ ~ paLT c a $;
+theorem bcn_passed (D K: class) {j a: set} (c: set): $ ((pNat j /\ pNat K) /\ paLT j K) /\ (j e. D /\ (bcn_count D j a /\ bcn_count D K c)) -> ~ paLT c (ms a) $;
