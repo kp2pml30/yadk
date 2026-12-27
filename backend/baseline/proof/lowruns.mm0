@@ -10,7 +10,7 @@ def bli_rows (J Vf A B C O S Ls Ad Nb Kw Ku Kp Co Cc P L R Sr D I Fi E X Sn Dn I
     (blr_rowed J A L -> bli_anyrow J Vf A B C O S Ls Ad Nb Kw P L R Sr D I Fi E X Sn Dn In o j p b)) $;
 --| 1 item more in front, which is no branch: `blr_runs` from its row and from what the induction says of the items behind it
 theorem bli_plainRuns (Gi: wff) (J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y T Fi E X Is I Tn Xb Js Ij Sn Dn In Na Nc P L R N: class) (b: set) {a: set}
-  (sG: $ xSet G $) (sH: $ xSet H $) (sW: $ xSet W $) (sZ: $ xSet Z $) (sF: $ xSet F $) (sFi: $ xSet Fi $) (sE: $ xSet E $) (sX: $ xSet X $) (sIs: $ xSet Is $) (sSn: $ xSet Sn $)
+  (sA: $ xSet A $) (sG: $ xSet G $) (sH: $ xSet H $) (sW: $ xSet W $) (sZ: $ xSet Z $) (sF: $ xSet F $) (sFi: $ xSet Fi $) (sE: $ xSet E $) (sX: $ xSet X $) (sIs: $ xSet Is $) (sSn: $ xSet Sn $)
   (sDn: $ xSet Dn $) (sIn: $ xSet In $) (sY: $ xSet Y $) (sTn: $ xSet Tn $) (sXb: $ xSet Xb $) (sJs: $ xSet Js $) (sNa: $ xSet Na $) (sNc: $ xSet Nc $) (sN: $ xSet N $)
   (hKu: $ Gi -> pNat Ku $) (hKp: $ Gi -> pNat Kp $) (hF: $ Gi -> bli_usual Fi $)
   (hT: $ Gi -> bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Zs Dp Ev Eh Lo Co Cc Cb P L R b $)
