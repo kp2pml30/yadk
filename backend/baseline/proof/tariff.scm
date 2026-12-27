@@ -11,7 +11,7 @@
 		(only (backend baseline proof walk) add-theorem)
 		(only (backend baseline proof terms) add-public)
 		(prefix (only (backend baseline proof ledger) F) backend/baseline/proof/ledger:))
-	(export F takes-at costs-of)
+	(export F takes-at costs-of groups)
 	(begin
 		(define F (unit "backend/baseline/proof/tariff"))
 		(import-unit F backend/baseline/proof/ledger:F)
