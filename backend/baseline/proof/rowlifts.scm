@@ -33,7 +33,7 @@
 		(define (recalled op . more) (append `(hE hX hDp ,(num op)) (append fields-sets more)))
 		# the parts of a condition of N parts, whose last one is that behind the `E.`
 		(define (parts n) (λ (p) (let loop ((n n) (p p)) (if (= n 1) 'anr `(iand ,(fst p) ,(loop (- n 1) (snd p)))))))
-		(define (behind-last n vars) (list vars (apply on (map (λ (i) 'anr) (iota 0 1 n))) (parts n)))
+		(define (behind-last n vars) (list vars (apply on (map (λ (i) 'anr) (iota 1 1 n))) (parts n)))
 		(define rows
 			(list
 				(list "AnyObject" 'blr_liftAnyObject "row-to-any" 156 1 'recalled (recalled 48 V) (behind-last 3 '(v)))
