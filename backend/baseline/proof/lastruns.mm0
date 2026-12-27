@@ -1,0 +1,21 @@
+import "onesum.mm0";
+import "forkgoes.mm0";
+--| The row of an item at the end of a body from any state, with the text from `I` to `In`: `Oc` octets, `Jc` changes, `Pc` steps
+def bli_anylast (J Vf A B C O S Ls Ad Nb P L R Sr D I Fi E X In Oc Jc Pc: class) (b: set) (.m .v .k .g .h .w .z .f .q .r .n: set): wff =
+  $ A. m A. v A. k A. g A. h A. w A. z A. f A. q A. r A. n
+    blr_last J v Vf m A B C O S g I (pAdd Oc q) h Sr D w z f (pAdd Jc r) Ls Ad Nb k Fi E X In q r Pc Jc bln_go P L R n b $;
+def bli_lasts (J Vf A B C O S Ls Ad Nb Ku Co Cc P L R Sr D I Fi E X In Tc: class) (b: set) (.o .j .p: set): wff =
+  $ E. o E. j E. p ((((pNat o /\ pAdd I o = In) /\ bli_most Co (blt_with Fi E X) o) /\
+      ((pNat j /\ bli_most Cc (blt_with Fi E X) j) /\ (pNat p /\ ~ paLT Tc (pAdd p (pMul Ku j))))) /\
+    (blr_rowed J A L -> bli_anylast J Vf A B C O S Ls Ad Nb P L R Sr D I Fi E X In o j p b)) $;
+--| A body that is only its end
+theorem bli_lastRuns (Gi: wff) (J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I Ij Na Nc P L R N: class) (b: set) {a: set}
+  (sA: $ xSet A $) (sFi: $ xSet Fi $) (sE: $ xSet E $) (sX: $ xSet X $) (sIs: $ xSet Is $) (sY: $ xSet Y $) (sNa: $ xSet Na $) (sNc: $ xSet Nc $)
+  (sG: $ xSet G $) (sH: $ xSet H $) (sW: $ xSet W $) (sZ: $ xSet Z $) (sF: $ xSet F $) (sN: $ xSet N $)
+  (hKu: $ Gi -> pNat Ku $) (hF: $ Gi -> bli_usual Fi $) (hOnce: $ Gi -> bli_once Ct /\ bli_once Cw $) (hQuiet: $ Gi -> blr_quiet A B C S Nb Ev Eh Lo $) (hLows: $ Gi -> blr_lowsGo Lo $)
+  (hRow: $ Gi -> A. a (pr (blt_with Fi E X) a e. Ct -> bli_lasts J Vf A B C O S Ls Ad Nb Ku Co Cc P L R Sr D I Fi E X Ij a b) $):
+  $ Gi -> blr_runs J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I mz Is Ij Na Nc P L R N b $;
+--| No block between the arms
+theorem bli_noGaps (Gi: wff) (J Vf A B C O S Z Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Ra I: class) (b: set) (sRa: $ xSet Ra $) (hTotal: $ Gi -> bli_total Cw $)
+  (hKu: $ Gi -> pNat Ku $) (hI: $ Gi -> pNat I $) (hOnce: $ Gi -> bli_once Ct /\ bli_once Cw $) (hQuiet: $ Gi -> blr_quiet A B C S Nb Ev Eh Lo $):
+  $ Gi -> bli_gaps J Vf A B C O S Z Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Ra I mz Ra I b $;

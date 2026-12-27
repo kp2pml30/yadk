@@ -3,8 +3,8 @@ theorem bli_sumsSame (C W R: class): $ bli_total W -> bli_sums C W R R $;
 --| 1 item more in front of items that have a cost
 theorem bli_sumsMore (C W F R T: class) (hF: $ xSet F $) (hR: $ xSet R $): $ bli_sums C W R T -> bli_sums C W (pr F R) T $;
 --| What the induction says of a body, from the run with its 1st item at work, whatever is open and in the log
-theorem bli_goesOf (Gi: wff) (J Vf A B C O S Z Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sr D Y Fi E X Is I T Xb Js Ij: class) (b: set) {g h w f a c n: set}
+theorem bli_goesOf (Gi: wff) (J Vf A B C O S Z Ls Ad Nb Kw Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sr D Y Fi E X Is I T Xb Js Ij: class) (b: set) {g h w f a c n: set}
   (sFi: $ xSet Fi $) (sE: $ xSet E $) (sX: $ xSet X $) (sIs: $ xSet Is $) (sT: $ xSet T $) (sXb: $ xSet Xb $)
   (hShut: $ Gi -> ~ blt_opens (blt_with Fi E X) $) (hI: $ Gi -> (pNat I /\ pNat Ij) /\ ~ paLT Ij I $) (hSums: $ Gi -> bli_sums Ct Cw (pr (blt_with Fi E X) Is) Js $)
-  (hRuns: $ Gi -> A. g A. h A. w A. f A. a A. c A. n blr_runs J Vf A B C O S g h w Z f Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I Xb Js Ij a c P L R n b $):
-  $ Gi -> bli_goes J Vf A B C O S Z Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sr D Y (pr (blt_with Fi E X) Is) I (pr T Xb) Js Ij b $;
+  (hRuns: $ Gi -> A. g A. h A. w A. f A. a A. c A. n blr_runs J Vf A B C O S g h w Z f Ls Ad Nb Kw Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I Xb Js Ij a c P L R n b $):
+  $ Gi -> bli_goes J Vf A B C O S Z Ls Ad Nb Kw Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sr D Y (pr (blt_with Fi E X) Is) I (pr T Xb) Js Ij b $;
