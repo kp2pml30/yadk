@@ -1,0 +1,21 @@
+import "lowruns.mm0";
+--| The row of the comparison `Fi` from any state with `Sr`, `D` and `I`, in `Pc` steps from `go` on: it only notes that `Of` for the name `Cx` waits
+def bli_anyhold (J Vf A B C O S Ls Ad Nb P L R Sr D I Fi E X Cx Of Pc: class) (b: set) (.m .v .k .g .h .w .z .f .q .r .n: set): wff =
+  $ A. m A. v A. k A. g A. h A. w A. z A. f A. q A. r A. n blr_holds J v Vf m A B C O S g I q h Sr D w z f r Ls Ad Nb k Fi E X Cx Of Pc bln_go P L R n b $;
+--| What the ledger pays for it: also the octets, the 2 changes and the `Kw` steps that `flush` takes for it later
+def bli_waits (J Vf A B C O S Ls Ad Nb Kw Ku Kp Co Cc P L R Sr D I Fi E X Cx Of In Tc: class) (b: set) (.o .p: set): wff =
+  $ E. o E. p ((((pNat o /\ pAdd I o = In) /\ bli_most Co (blt_with Fi E X) o) /\
+      (bli_most Cc (blt_with Fi E X) u2 /\ (pNat p /\ ~ paLT Tc (pAdd (pAdd Kp (pAdd p Kw)) (pMul Ku u2))))) /\
+    (blr_rowed J A L -> bli_anyhold J Vf A B C O S Ls Ad Nb P L R Sr D I Fi E X Cx Of p b)) $;
+--| A comparison in front that the item behind it isn't fused with: it waits there, and what the induction says holds for the state as if it were done
+theorem bli_waitRuns (Gi: wff) (J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I Tn Xb Js Ij Sn Dn In Na Nc P L R N Cx Of: class) (b: set) {a: set}
+  (sA: $ xSet A $) (sG: $ xSet G $) (sH: $ xSet H $) (sW: $ xSet W $) (sZ: $ xSet Z $) (sF: $ xSet F $) (sFi: $ xSet Fi $) (sE: $ xSet E $) (sX: $ xSet X $) (sIs: $ xSet Is $) (sSn: $ xSet Sn $)
+  (sDn: $ xSet Dn $) (sIn: $ xSet In $) (sY: $ xSet Y $) (sTn: $ xSet Tn $) (sXb: $ xSet Xb $) (sJs: $ xSet Js $) (sNa: $ xSet Na $) (sNc: $ xSet Nc $) (sN: $ xSet N $)
+  (sSr: $ xSet Sr $) (sD: $ xSet D $) (sI: $ xSet I $) (sCx: $ xSet Cx $) (sOf: $ xSet Of $)
+  (hKu: $ Gi -> pNat Ku $) (hKp: $ Gi -> pNat Kp $) (hKw: $ Gi -> pNat Kw $) (hF: $ Gi -> bli_usual Fi $)
+  (hT: $ Gi -> bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Zs Dp Ev Eh Lo Co Cc Cb P L R b $)
+  (hLink: $ Gi -> blr_links Eh $) (hQuiet: $ Gi -> blr_quiet A B C S Nb Ev Eh Lo $) (hLows: $ Gi -> blr_lowsGo Lo $)
+  (hDue: $ Gi -> (Sn = bl_after Sr Cx Of /\ Dn = yb_set D (natv Cx) u1) /\ blt_text Vf Ls (bl_op Sr Of) I In $) (hFuse: $ Gi -> blr_unfused (pr Cx Of) Tn $)
+  (hRow: $ Gi -> A. a (pr (blt_with Fi E X) a e. Ct -> bli_waits J Vf A B C O S Ls Ad Nb Kw Ku Kp Co Cc P L R Sr D I Fi E X Cx Of In a b) $)
+  (hB: $ Gi -> bli_goes J Vf A B C O S Z Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sn Dn Y Is In (pr Tn Xb) Js Ij b $):
+  $ Gi -> blr_runs J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N b $;

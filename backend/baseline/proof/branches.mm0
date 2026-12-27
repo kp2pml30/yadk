@@ -8,19 +8,19 @@ def blr_till (J Vf M A B C O S G Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb 
   $ A. m A. s A. d A. g A. e A. y ((blr_from J Vf m A B C O S G Ij H s d W Z F g Ls Ad Nb Zs Dp Ev Lo Co Cc Cb Bw Js Js y Un /\
       (blr_kept A B S Z Eh Y M m /\ (pNat e /\ pAdd g e = Rr))) -> blp_ok P L R Bl m (sxd_from1 (cgr_w A mz)) b (pAdd (pAdd Nc (pMul Ku e)) N)) $;
 --| What a body gives, as `blr_runs`: with its 1st item `Fi` at work, and from `next` on, where all items `Is` of it are to come
-def blr_works (J Vf A B C O S G I Ij H Sr D W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Fi E X Is Js Xb Na Nc P L R N: class) (b: set) (.m .u .g: set): wff =
-  $ A. m A. u A. g (((blm_ready P L m A N /\ (blr_work m A S Fi E X /\ blr_allowed m A S Dp Fi E X)) /\
-      (blr_from J Vf m A B C O S G I H Sr D W Z F g Ls Ad Nb Zs Dp Ev Lo Co Cc Cb u1 Is (pr (blt_with Fi E X) Is) Y u /\
-        blr_till J Vf m A B C O S G Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb bln_ended u1 Y Js (blm_and u Xb) g Nc P L R N b)) ->
+def blr_works (J Vf A B C O S G I Ij H Sr D W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Un Fi E X Is Js Xb Na Nc P L R N: class) (b: set) (.m .g: set): wff =
+  $ A. m A. g (((blm_ready P L m A N /\ (blr_work m A S Fi E X /\ blr_allowed m A S Dp Fi E X)) /\
+      (blr_from J Vf m A B C O S G I H Sr D W Z F g Ls Ad Nb Zs Dp Ev Lo Co Cc Cb u1 Is (pr (blt_with Fi E X) Is) Y Un /\
+        blr_till J Vf m A B C O S G Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb bln_ended u1 Y Js (blm_and Un Xb) g Nc P L R N b)) ->
     blp_ok P L R bln_go m (sxd_from1 (cgr_w A mz)) b (pAdd Na N)) $;
-def blr_nexts (J Vf A B C O S G I Ij H Sr D W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Is Js Xb Na Nc P L R N: class) (b: set) (.m .u .g: set): wff =
-  $ A. m A. u A. g ((blm_ready P L m A N /\ (blr_from J Vf m A B C O S G I H Sr D W Z F g Ls Ad Nb Zs Dp Ev Lo Co Cc Cb u1 Is Is Y u /\
-        blr_till J Vf m A B C O S G Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb bln_ended u1 Y Js (blm_and u Xb) g Nc P L R N b)) ->
+def blr_nexts (J Vf A B C O S G I Ij H Sr D W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Un Is Js Xb Na Nc P L R N: class) (b: set) (.m .g: set): wff =
+  $ A. m A. g ((blm_ready P L m A N /\ (blr_from J Vf m A B C O S G I H Sr D W Z F g Ls Ad Nb Zs Dp Ev Lo Co Cc Cb u1 Is Is Y Un /\
+        blr_till J Vf m A B C O S G Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb bln_ended u1 Y Js (blm_and Un Xb) g Nc P L R N b)) ->
     blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b (pAdd Na N)) $;
 --| What the blocks give between the arms, from `next` to `next`: any state, names and block are before them
-def blr_gaps (J Vf A B C O S I Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Is Js Xb Na Nc P L R: class) (b: set) (.m .u .g .a .s .d .y .c .z: set): wff =
-  $ A. m A. u A. g A. a A. s A. d A. y A. z ((blm_ready P L m A z /\ (blr_from J Vf m A B C O S a I H s d W Z F g Ls Ad Nb Zs Dp Ev Lo Co Cc Cb mz Is Is y u /\
-        A. c blr_till J Vf m A B C O S c Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb bln_next mz y Js (blm_and u Xb) g Nc P L R z b)) ->
+def blr_gaps (J Vf A B C O S I Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Un Is Js Xb Na Nc P L R: class) (b: set) (.m .g .a .s .d .y .c .z: set): wff =
+  $ A. m A. g A. a A. s A. d A. y A. z ((blm_ready P L m A z /\ (blr_from J Vf m A B C O S a I H s d W Z F g Ls Ad Nb Zs Dp Ev Lo Co Cc Cb mz Is Is y Un /\
+        A. c blr_till J Vf m A B C O S c Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb bln_next mz y Js (blm_and Un Xb) g Nc P L R z b)) ->
     blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b (pAdd Na z)) $;
 --| `ended`: the body is no longer open, in `Ke` steps
 def blr_closes (J Vf A B C O S I H W Z F Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Ke P L R: class) (b: set) (.m .n .u .g .a .s .d .y .r .z: set): wff =
@@ -63,10 +63,12 @@ def blr_arms (J Vf M A B C O S G Im H Sb Db W Z F Ls Ad Nb Rn Br Ka Ku P L R N: 
     blp_ok P L R bln_second_arm m (sxd_from1 (cgr_w A mz)) b (pAdd (pAdd Ka (pMul Ku x)) N)) $;
 --| `Br` depends on nothing that the 1st arm and the blocks change
 def blr_stays (A B S Z Br: class) (.m .n .x: set): wff = $ A. m A. n A. x (blm_same (blr_inner A B S Z) m n -> pr m x e. Br -> pr n x e. Br) $;
+--| The generation is the same
+def blr_sameGen (M N A: class) (.g: set): wff = $ E. g (mem_raw_loadRel M (pAdd A blf_gen) u8 g /\ mem_raw_loadRel N (pAdd A blf_gen) u8 g) $;
 --| What the names of a higher rank need for a 2nd arm: from `m` on the 1st arm came to `n`, and `o` has the words of `m` again. `Cr` has the pairs of the blocks read
 --| and the items to come at the start of a 1st arm and at that of the 2nd one. And `Eh` can be chained
 def blr_undoes (A B C S Nb Ev Eh Lo Cr: class) (.m .n .o .x .y: set): wff =
   $ A. m A. n A. o A. x A. y ((blm_same (blr_arming A B C S) n o /\ blr_blocks n o A Nb) ->
-    (((pr m y e. Ev /\ pr y (pr m n) e. Eh) /\ blr_again m o A) -> (pr o y e. Ev /\ pr y (pr m o) e. Eh)) /\
+    (((pr m y e. Ev /\ pr y (pr m n) e. Eh) /\ (blr_again m o A /\ blr_sameGen m o A)) -> (pr o y e. Ev /\ pr y (pr m o) e. Eh)) /\
       ((blr_again m o A /\ (pr m x e. Lo /\ pr x y e. Cr)) -> (pr n y e. Lo -> pr o y e. Lo))) $;
 def blr_links (Eh: class) (.m .n .o .y .z: set): wff = $ A. m A. n A. o A. y A. z ((pr y (pr m n) e. Eh /\ pr z (pr n o) e. Eh) -> pr y (pr m o) e. Eh) $;

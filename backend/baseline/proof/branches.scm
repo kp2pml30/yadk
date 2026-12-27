@@ -46,21 +46,21 @@
 				(goal "Bl" m (str "(pAdd (pAdd Nc (pMul Ku " e ")) N)"))))
 		(def F blr_till ((J Vf M A B C O S G Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Bl Bw Y Js Un Rr Nc P L R N class) (b set) (dummy m s d g e y set)) wff
 			(str "A. m A. s A. d A. g A. e A. y (" (till-text "m" "s" "d" "g" "e" "y") ")"))
-		(define (works-text m u g)
-			(str "((" (ready m "N") #" /\ " (at-item m) #") /\ (" (from m "G" "I" "H" "Sr" "D" "W" "Z" "F" g "u1" "Is" first-item "Y" u) #" /\ "
-				(till m "G" "Ij" "H" "W" "Z" "F" "bln_ended" "u1" "Y" "Js" (str "(blm_and " u " Xb)") g "Nc" "N") ")) -> " (goal "bln_go" m "(pAdd Na N)")))
-		(def F blr_works ((J Vf A B C O S G I Ij H Sr D W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Fi E X Is Js Xb Na Nc P L R N class) (b set) (dummy m u g set)) wff
-			(str "A. m A. u A. g (" (works-text "m" "u" "g") ")"))
-		(define (nexts-text m u g)
-			(str "(" (ready m "N") #" /\ (" (from m "G" "I" "H" "Sr" "D" "W" "Z" "F" g "u1" "Is" "Is" "Y" u) #" /\ "
-				(till m "G" "Ij" "H" "W" "Z" "F" "bln_ended" "u1" "Y" "Js" (str "(blm_and " u " Xb)") g "Nc" "N") ")) -> " (goal "bln_next" m "(pAdd Na N)")))
-		(def F blr_nexts ((J Vf A B C O S G I Ij H Sr D W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Is Js Xb Na Nc P L R N class) (b set) (dummy m u g set)) wff
-			(str "A. m A. u A. g (" (nexts-text "m" "u" "g") ")"))
-		(define (gaps-text m u g a s d y z)
-			(str "(" (ready m z) #" /\ (" (from m a "I" "H" s d "W" "Z" "F" g "mz" "Is" "Is" y u) #" /\ A. c "
-				(till m "c" "Ij" "H" "W" "Z" "F" "bln_next" "mz" y "Js" (str "(blm_and " u " Xb)") g "Nc" z) ")) -> " (goal "bln_next" m (str "(pAdd Na " z ")"))))
-		(def F blr_gaps ((J Vf A B C O S I Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Is Js Xb Na Nc P L R class) (b set) (dummy m u g a s d y c z set)) wff
-			(str "A. m A. u A. g A. a A. s A. d A. y A. z (" (gaps-text "m" "u" "g" "a" "s" "d" "y" "z") ")"))
+		(define (works-text m g)
+			(str "((" (ready m "N") #" /\ " (at-item m) #") /\ (" (from m "G" "I" "H" "Sr" "D" "W" "Z" "F" g "u1" "Is" first-item "Y" "Un") #" /\ "
+				(till m "G" "Ij" "H" "W" "Z" "F" "bln_ended" "u1" "Y" "Js" "(blm_and Un Xb)" g "Nc" "N") ")) -> " (goal "bln_go" m "(pAdd Na N)")))
+		(def F blr_works ((J Vf A B C O S G I Ij H Sr D W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Un Fi E X Is Js Xb Na Nc P L R N class) (b set) (dummy m g set)) wff
+			(str "A. m A. g (" (works-text "m" "g") ")"))
+		(define (nexts-text m g)
+			(str "(" (ready m "N") #" /\ (" (from m "G" "I" "H" "Sr" "D" "W" "Z" "F" g "u1" "Is" "Is" "Y" "Un") #" /\ "
+				(till m "G" "Ij" "H" "W" "Z" "F" "bln_ended" "u1" "Y" "Js" "(blm_and Un Xb)" g "Nc" "N") ")) -> " (goal "bln_next" m "(pAdd Na N)")))
+		(def F blr_nexts ((J Vf A B C O S G I Ij H Sr D W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Un Is Js Xb Na Nc P L R N class) (b set) (dummy m g set)) wff
+			(str "A. m A. g (" (nexts-text "m" "g") ")"))
+		(define (gaps-text m g a s d y z)
+			(str "(" (ready m z) #" /\ (" (from m a "I" "H" s d "W" "Z" "F" g "mz" "Is" "Is" y "Un") #" /\ A. c "
+				(till m "c" "Ij" "H" "W" "Z" "F" "bln_next" "mz" y "Js" "(blm_and Un Xb)" g "Nc" z) ")) -> " (goal "bln_next" m (str "(pAdd Na " z ")"))))
+		(def F blr_gaps ((J Vf A B C O S I Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Un Is Js Xb Na Nc P L R class) (b set) (dummy m g a s d y c z set)) wff
+			(str "A. m A. g A. a A. s A. d A. y A. z (" (gaps-text "m" "g" "a" "s" "d" "y" "z") ")"))
 		(define (closes-text m u g a s d y r z)
 			(let ((at (λ (m bw) (from m a "I" "H" s d "W" "Z" "F" g bw r r y u))))
 				(str "(" (ready m z) #" /\ (" (at m "u1") #" /\ A. n ((" (at "n" "mz") #" /\ " (kept "Z" y m "n") ") -> " (goal "bln_next" "n" z) "))) -> " (goal "bln_ended" m (str "(pAdd Ke " z ")")))))
@@ -102,8 +102,10 @@
 			(str "A. m A. v A. k A. q A. w A. f A. e A. a A. s A. d A. g A. x (" (arms-text "m" "v" "k" "q" "w" "f" "e" "a" "s" "d" "g" "x") ")"))
 		(define (stays-text m n x) (str "blm_same (blr_inner A B S Z) " m " " n " -> pr " m " " x " e. Br -> pr " n " " x " e. Br"))
 		(def F blr_stays ((A B S Z Br class) (dummy m n x set)) wff (str "A. m A. n A. x (" (stays-text "m" "n" "x") ")"))
+		(define (gens-text g) (str "mem_raw_loadRel M (pAdd A blf_gen) u8 " g #" /\ mem_raw_loadRel N (pAdd A blf_gen) u8 " g))
+		(def F blr_sameGen ((M N A class) (dummy g set)) wff (str "E. g (" (gens-text "g") ")"))
 		(define (undoes-text m n o x y)
-			(str "(blm_same (blr_arming A B C S) " n " " o #" /\ blr_blocks " n " " o " A Nb) -> (((pr " m " " y #" e. Ev /\ pr " y " (pr " m " " n #") e. Eh) /\ blr_again " m " " o " A) -> "
+			(str "(blm_same (blr_arming A B C S) " n " " o #" /\ blr_blocks " n " " o " A Nb) -> (((pr " m " " y #" e. Ev /\ pr " y " (pr " m " " n #") e. Eh) /\ (blr_again " m " " o #" A /\ blr_sameGen " m " " o " A)) -> "
 				"(pr " o " " y #" e. Ev /\ pr " y " (pr " m " " o #") e. Eh)) /\ ((blr_again " m " " o #" A /\ (pr " m " " x #" e. Lo /\ pr " x " " y " e. Cr)) -> (pr " n " " y " e. Lo -> pr " o " " y " e. Lo))"))
 		(def F blr_undoes ((A B C S Nb Ev Eh Lo Cr class) (dummy m n o x y set)) wff (str "A. m A. n A. o A. x A. y (" (undoes-text "m" "n" "o" "x" "y") ")"))
 		(define (links-text m n o y z) (str "(pr " y " (pr " m " " n #") e. Eh /\ pr " z " (pr " n " " o ") e. Eh) -> pr " y " (pr " m " " o ") e. Eh"))
@@ -232,12 +234,12 @@
 							,(fold (λ (p v) `(Lsyl (!! eal ,v) ,p)) `(Lsyl (!! ,all ,@vars ,@inner) ,(up d)) vars))))))
 				(add-theorem F (sym name) `(,@binders ,@within ,@given) (str head " -> (" (apply text bigs) ")") (with-dummies ,(names-of d) `(,in ,@hs)))))
 		(define b-set '((b set)))
-		(define F (at-terms F "blr_worksAt" '(J Vf A B C O S G I Ij H Sr D W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Fi E X Is Js Xb Na Nc P L R N) b-set
-			"blr_works J Vf A B C O S G I Ij H Sr D W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Fi E X Is Js Xb Na Nc P L R N b" '(m u g) '() works-text))
-		(define F (at-terms F "blr_nextsAt" '(J Vf A B C O S G I Ij H Sr D W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Is Js Xb Na Nc P L R N) b-set
-			"blr_nexts J Vf A B C O S G I Ij H Sr D W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Is Js Xb Na Nc P L R N b" '(m u g) '() nexts-text))
-		(define F (at-terms F "blr_gapsAt" '(J Vf A B C O S I Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Is Js Xb Na Nc P L R) b-set
-			"blr_gaps J Vf A B C O S I Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Is Js Xb Na Nc P L R b" '(m u g a s d y z) '(c) gaps-text))
+		(define F (at-terms F "blr_worksAt" '(J Vf A B C O S G I Ij H Sr D W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Un Fi E X Is Js Xb Na Nc P L R N) b-set
+			"blr_works J Vf A B C O S G I Ij H Sr D W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Un Fi E X Is Js Xb Na Nc P L R N b" '(m g) '() works-text))
+		(define F (at-terms F "blr_nextsAt" '(J Vf A B C O S G I Ij H Sr D W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Un Is Js Xb Na Nc P L R N) b-set
+			"blr_nexts J Vf A B C O S G I Ij H Sr D W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Un Is Js Xb Na Nc P L R N b" '(m g) '() nexts-text))
+		(define F (at-terms F "blr_gapsAt" '(J Vf A B C O S I Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Un Is Js Xb Na Nc P L R) b-set
+			"blr_gaps J Vf A B C O S I Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Un Is Js Xb Na Nc P L R b" '(m g a s d y z) '(c) gaps-text))
 		(define F (at-terms F "blr_closesAt" '(J Vf A B C O S I H W Z F Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Ke P L R) b-set
 			"blr_closes J Vf A B C O S I H W Z F Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Ke P L R b" '(m u g a s d y r z) '(n) closes-text))
 		(define F (at-terms F "blr_meetsAt" '(J Vf A B C O S I H W Z F Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Fi E X Is Km P L R) b-set
@@ -269,7 +271,12 @@
 		(define all-args '(J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K))
 		(define F (add-theorem F 'blr_allNat `((,@all-args class)) (str all-is " -> pNat Rg") (named `(Lsyl bll_withinNat ,(on 'anl 'anl 'anr 'anr)))))
 		(define F (add-theorem F 'blr_allOrder `((,@all-args class)) (str all-is " -> bls_order A B C O S") (named (core-of (on 'anl 'anl 'anl) 'order))))
-		(define F (add-theorem F 'blr_allReady `((,@all-args U P L N T class)) (str #"(blm_ready P L U A N /\ pNat T) /\ " all-is " -> blm_ready P L M A T")
+		(define F (add-theorem F 'blr_allGen `((,@all-args class)) (str all-is " -> mem_raw_loadRel M (pAdd A blf_gen) u8 G") (named (core-of (on 'anl 'anl 'anl) 'gen))))
+		(theorem F blr_sameGenSet ((M N A class) (bound g set)) (str "(" (gens-text "g") ") -> blr_sameGen M N A") (named (ex '(g) 'Lid)))
+		(theorem F blr_sameGenC ((M N A T class) (g set)) (str "g = T -> ((" (gens-text "g") ") <-> (" (gens-text "T") "))") (proof (by congr)))
+		(theorem F blr_sameGenAt ((M N A T class) (bound g set) (hT "xSet T")) (str "(" (gens-text "T") ") -> blr_sameGen M N A")
+			`(ax_mp tru ,(wits '((g hT)) `(mpbid (imeqd (Lsyl blr_sameGenC ,(at 1 1)) (La1i Lbiid)) (La1i (!! blr_sameGenSet g))))))
+		(define F (add-theorem F 'blr_allReady`((,@all-args U P L N T class)) (str #"(blm_ready P L U A N /\ pNat T) /\ " all-is " -> blm_ready P L M A T")
 			(let* ((order '(Lsyl blr_allOrder anr)) (a `(Lsyl bls_natA ,order)) (size (offset "blc_size_arena")))
 				(named `(iand (iand ,(on 'anl 'anl 'anl 'anl) ,(on 'anl 'anr)) (Lsyl blk_part (iand ,(core-of (on 'anr 'anl 'anl 'anl) 'area)
 					(iand (iand ,a ,(n size)) (iand (Lsyl ordIrrefl ,a) (Lsyl bls_upEnd (iand ,order (La1i (iani ,(bkM-nat size) ,(le size size))))))))))))))

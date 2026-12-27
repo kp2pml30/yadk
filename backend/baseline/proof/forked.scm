@@ -11,11 +11,14 @@
 		(only (backend baseline proof armwalks) kinds named-for)
 		(only (backend baseline proof armundo) turn-steps)
 		(only (backend baseline proof secondarm) total)
-		(prefix (only (backend baseline proof secondarm) F) backend/baseline/proof/secondarm:))
+		(only (backend baseline proof testing) args behind saved member)
+		(prefix (only (backend baseline proof secondarm) F) backend/baseline/proof/secondarm:)
+		(prefix (only (backend baseline proof testing) F) backend/baseline/proof/testing:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/forked"))
 		(import-unit F backend/baseline/proof/secondarm:F)
+		(import-unit F backend/baseline/proof/testing:F)
 		(define str string-append)
 		(define (on . steps) (apply pth (cons 'Lid steps)))
 		(define same '(La1i mEqId))
@@ -28,9 +31,6 @@
 					(!! iald u (iand (syld ,(word 'anl 'anl) ,(word 'anr 'anl)) (syld ,(word 'anl 'anr) ,(word 'anr 'anr))))))))
 
 		# --The memory R behind the test: the text and what waits are any, and the jump over the 1st arm comes next
-		(define args "J Vf M A B C O S G H Sr D W Z F Rn Ls Ad Nb Jc In Im")
-		(define (behind v r i q k) (str "((blr_all J " v " Vf " r " A B C O S G " i " " q " H Sr D W Z F (ms Rn) mz Ls Ad Nb " k #" /\ blt_fork Vf Ls sx_Nil Jc " i #" In Im) /\ blr_again M " r " A)"))
-		(def F blr_tested ((J Vf M A B C O S G H Sr D W Z F Rn Ls Ad Nb Jc In Im R class) (dummy v i q k set)) wff (str "E. v E. i E. q E. k " (behind "v" "R" "i" "q" "k")))
 		(theorem F blr_testedC ((J V Vf M A B C O S G I Q H Sr D W Z F Rn Ls Ad Nb Jc In Im R K class) (v i q k set))
 			(str #"((v = V /\ i = I) /\ q = Q) /\ k = K -> (" (behind "v" "R" "i" "q" "k") " <-> " (behind "V" "R" "I" "Q" "K") ")") (proof (by congr)))
 		(theorem F blr_testedPut ((J V Vf M A B C O S G I Q H Sr D W Z F Rn Ls Ad Nb Jc In Im R K class) (bound v i q k set) (hV "xSet V") (hI "xSet I") (hQ "xSet Q") (hK "xSet K"))
@@ -41,10 +41,7 @@
 		(define F (congr-lemmas F '((blr_saved 8 #f))))
 
 		# --A member
-		(define (saved r) (str "blr_saved " r " A Z G O In Fu Rn"))
-		(define (member m y) (str "E. r E. z (" y #" = pr r z /\ (blr_tested " args #" r /\ pr " m " " y " e. " (saved "r") "))"))
 		(define forked (str "blr_forked " args " Fu"))
-		(def F blr_forked ((J Vf M A B C O S G H Sr D W Z F Rn Ls Ad Nb Jc In Im Fu class) (dummy m y r z set)) class (str "relationClass m y (" (member "m" "y") ")"))
 		(theorem F blr_forkedC ((J Vf M A B C O S G H Sr D W Z F Rn Ls Ad Nb Jc In Im Fu class) (m y v w set) (bound r z set)) (str #"m = v /\ y = w -> (" (member "m" "y") " <-> " (member "v" "w") ")") (proof (by congr)))
 		(theorem F blr_forkedAt ((J Vf M A B C O S G H Sr D W Z F Rn Ls Ad Nb Jc In Im Fu class) (m y set) (bound r z set)) (str "pr m y e. " forked " <-> " (member "m" "y"))
 			`(bitr3 xEdge (!! relationAt x1 y1 @ exp @ Lsyl (!! blr_forkedC r z) (iand ,(eqs 'anl) ,(eqs 'anr)))))
