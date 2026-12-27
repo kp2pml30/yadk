@@ -1,6 +1,6 @@
 import "steptable.mm0";
 import "tolled-objects.mm0";
---| An item of rank 1 pays for what its row pushes, and has 2048 steps and 128 for each word of its list left for the row itself
+--| An item of rank 1 pays for what its row pushes, and has 2048 steps and 256 for each word of its list left for the row itself
 theorem bld_pairFor_steps (Bs Y Fi E X Is Yn Js N: class) {t i n a b c d v o s m u: set} (hE: $ xSet E $) (hX: $ xSet X $) (hIs: $ xSet Is $) (hN: $ xSet N $):
   $ blr_pairFor Bs Y Fi E X Is Yn Js -> blt_sum (bld_costs bcn_steps) (pr (blt_with Fi E X) Is) N ->
-    E. m ((blt_sum (bld_costs bcn_steps) Js m /\ pNat m) /\ ~ paLT N (pAdd m (pAdd (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 u2)))))))))) (pMul u80 E)))) $;
+    E. m ((blt_sum (bld_costs bcn_steps) Js m /\ pNat m) /\ ~ paLT N (pAdd m (pAdd (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 u2)))))))))) (pMul u100 E)))) $;
