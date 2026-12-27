@@ -1,0 +1,18 @@
+# The lifts of the cases of rank 1 whose rows read a value, and of `set`
+(define-library (backend baseline proof rowmoves)
+	(import (owl toplevel)
+		(core file)
+		(only (backend baseline proof rowlifts) with-cases)
+		(prefix (only (backend baseline proof rowlifts) F) backend/baseline/proof/rowlifts:)
+		(prefix (only (backend baseline proof loadrow) F) backend/baseline/proof/loadrow:)
+		(prefix (only (backend baseline proof getrow) F) backend/baseline/proof/getrow:)
+		(prefix (only (backend baseline proof setrow) F) backend/baseline/proof/setrow:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/rowmoves"))
+		(import-unit F backend/baseline/proof/rowlifts:F)
+		(import-unit F backend/baseline/proof/loadrow:F)
+		(import-unit F backend/baseline/proof/getrow:F)
+		(import-unit F backend/baseline/proof/setrow:F)
+		(define F (with-cases F '("LoadStart" "Load" "GetSlot" "Get" "SetSlot" "Set")))
+	))

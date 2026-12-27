@@ -1,1 +1,4 @@
-import "rowlifts.mm0";
+import "rownames.mm0";
+import "rowmoves.mm0";
+import "rowputs.mm0";
+import "rownews.mm0";
