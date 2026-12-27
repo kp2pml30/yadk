@@ -51,25 +51,24 @@
 			(add-theorem F 'bpl_ownLift `((,@heads Fi E X Is Y Un Js Yn P L R N Rn Kt Bl class) (b set) (bound l p q set))
 				(str #"(blr_onlyFirst Dp Fi /\ ~ E = mz) /\ A. l (" words " -> " lift ") -> " lift)
 				(let* ((now (λ steps (apply on (cons 'anr (cons 'anl steps))))) (all (now 'anl 'anr)) (order (core-of (pth all 'anl 'anl 'anl) 'order)))
-					(named `(Lsyl blr_liftIn (exp (Lmpd
-						(Lsyl (!! blr_firstOuter p q) (iand ,(now 'anr 'anl 'anl)
-							(iand (iand ,(now 'anl 'anl 'anr 'anl 'anr) ,(on 'anl 'anl 'anl)) (Lsyl bls_natA ,order))))
-						(eord (exp (sylc absurd ,(on 'anl 'anl 'anl 'anr) anr))
-							(!! opsElim l (exp (Lsyl blr_liftOut (iand (Lmpd anr (Lsyl (!! eal l) ,(on 'anl 'anl 'anr))) ,(on 'anl 'anr)))))))))))))
+					(named `(Lsyl blr_liftIn (exp (Lsyl blr_liftOut (iand (Lsyl (!! eex l Lid) (Lmpd
+						(Lmpd (Lsyl (!! blr_firstOuter p q) (iand ,(now 'anr 'anl 'anl) (iand (iand ,(now 'anl 'anl 'anr 'anl 'anr) ,(on 'anl 'anl 'anl)) (Lsyl bls_natA ,order))))
+							(eord (exp (sylc absurd ,(on 'anl 'anl 'anl 'anr) anr)) (exp anr)))
+						(Lsyl (!! exim l) ,(on 'anl 'anr)))) anr))))))))
 
 		(define octets-items "(blr_octetsItems Cv Vv Lv E X Is)")
 		(define octets-steps "(pAdd (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u2))))) (pAdd (pMul (Tb1 (Tb1 u2)) Rv) (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4))))))))")
-		(theorem F bpl_stepsOctets ((E Rv class)) (str #"(pNat Rv /\ paLT Rv u8) /\ pNat E -> " (fits-text octets-steps)) (proof (by lia)))
-		(theorem F bpl_oneMore ((E Hv class)) #"pNat Hv /\ E = pAdd u1 Hv -> ~ E = mz" (proof (by lia)))
+		(theorem F bpl_stepsOctets ((E Rv class)) (str #"(pNat Rv /\ paLT Rv u8) /\ pNat E -> " (fits-text octets-steps)) (proof (by lia :cert (#false ((0 11))))))
+		(theorem F bpl_oneMore ((E Hv class)) #"pNat Hv /\ E = pAdd u1 Hv -> ~ E = mz" (proof (by lia :cert (gt ((0 -1))))))
 		(define octets-op (offset "blc_op-octets"))
 		(define item-set (apply pS (map cdr fields)))
 		(define nums (on 'anl 'anl))
 		(define F
-			(row-lift F 'bpl_liftOctets "op-octets" fields "E" "row-octets" grows '(l p q)
+			(row-lift F 'bpl_liftOctets "op-octets" fields "E" "row-octets" grows '(l p q0)
 				(str #"(((pNat Hv /\ (pNat Rv /\ paLT Rv u8)) /\ (paLT Vv u8000000 /\ (Vv = pAdd (pMul u8 Hv) Rv /\ E = pAdd u1 Hv))) /\ "
 					#"(pr Hv Wv e. X /\ (pNat Wv /\ paLT Wv (pow2 (pMul u8 Rv))))) /\ " (slot "op-octets" octets-items))
 				octets-items "Y" octets-steps `(exp (Lsyl bpl_stepsOctets (iand ,(pth nums 'anl 'anl 'anr) anr)))
-				`(Lsyl (!! bpl_ownLift l p q) (iand
+				`(Lsyl (!! bpl_ownLift l p q0) (iand
 					(iand (La1i (ax_mp (ax_mp (iani ,(le (offset "blc_op-program") octets-op) ,(bkM-lt octets-op (offset "blc_op-fill"))) (blr_recordOf ,(num octets-op) ,item-set))
 							(blr_recordFirst ,(num octets-op) ,item-set ,(le (offset "blc_up") octets-op))))
 						(Lsyl bpl_oneMore (iand ,(pth nums 'anl 'anl 'anl) ,(pth nums 'anl 'anr 'anr 'anr))))
