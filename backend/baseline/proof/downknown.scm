@@ -104,15 +104,13 @@
 		(theorem F blq_keepsZero ((D K S W class) (bound y w set)) #"blq_keeps D K /\ S = mz -> blq_keeps D (yb_set K S W)" (own "mz" '(Lsyl blq_zeroLia anl)))
 		(theorem F blq_keepsTop ((D K S W class) (bound y w set)) (str #"blq_keeps D K /\ S = " (text 4095) " -> blq_keeps D (yb_set K S W)") (own "top" '(Lsyl blq_topLia (iand anl anrr))))
 
-		# --The names of rank 2 are the same in S and in Y, whatever is known of the others
-		(define (sees-row z) (str "(pr blr_lispKey " z " e. S <-> pr blr_lispKey " z " e. Y)"))
+		# --The names of rank 2 that S has are those of Y, whatever is known of the others
+		(define (sees-row z) (str "(pr blr_lispKey " z " e. S -> pr blr_lispKey " z " e. Y)"))
 		(def F blq_sees ((S Y class) (dummy z set)) wff (str "A. z " (sees-row "z")))
 		(theorem F blq_notKey ((P class)) "blr_isKnown P -> ~ blr_lispKey = P" '(mtd blr_keyFar (exp (opsSym anr))))
 		(define key-set `(obl_msSetC ,(num 4096)))
 		(theorem F blq_seesSet ((S Y X Z class)) #"blq_sees S Y /\ blr_isKnown X -> blq_sees S (yb_set Y X Z)"
-			(named `(!! iald z1 (bitrd (Lsyl (!! eal z1) anl) (ibid
-				(exp (Lsyl (bi2i (obl_setAt ,key-set ,V)) (orrd (iand (Lsyl blq_notKey ,(from 1 'anr)) anr))))
-				(exp (Lmpd (Lsyl (bi1i (obl_setAt ,key-set ,V)) anr) (eord (exp (sylc absurd (Lsyl blq_notKey ,(from 2 'anr)) (Lsyl anl anr))) (exp anrr)))))))))
+			(named `(!! ialda z1 (Lsyl (bi2i (obl_setAt ,key-set ,V)) (orrd (iand (Lsyl blq_notKey ,(from 1 'anr)) (Lmpd anr (Lsyl (!! eal z1) ,(from 1 'anl)))))))))
 
 		# --N is the number of blocks, S has the names of rank 2, D and V what the typing knows, K the widths, Y what the rows know, and E the list of the lowering
 		(def F blq_ready ((N S D V K Y E class)) wff #"(blq_keeps D K /\ blq_knows V Y) /\ (blq_told E V /\ ((pNat N /\ pr blc_names N e. Y) /\ blq_sees S Y))")
