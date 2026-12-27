@@ -11,4 +11,4 @@
 		(import-unit F frontend/lisp/compiler/free:F)
 		(import-unit F frontend/lisp/compiler/top/correct:F)
 		(theorem F pub lf_directCorrect ((F N P class)) #"lct_front F N P /\ (lct_reader F /\ lct_baseline F) -> lf_correct (lcc_directFor F)"
-			'(Lsyl lm_directCorrect lf_correctOf))))
+			'(Lsyl lf_correctOf lm_directCorrect))))

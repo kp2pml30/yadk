@@ -15,5 +15,5 @@
 		(import-unit F frontend/lisp/compiler/free-direct:F)
 		(theorem F pub lct_fileIsFront () (str "lct_front lct_file " (number-text (* 8 (length all-words))) " lct_blocks") (named '(!! lct_fileReads r1 t1)))
 		(define asked #"lct_reader lct_file /\ lct_baseline lct_file")
-		(theorem F pub lm_fileCorrect () (str asked " -> lm_correct (lcc_directFor lct_file)") '(Lsyl (iand (La1i lct_fileIsFront) Lid) lm_directCorrect))
-		(theorem F pub lf_fileCorrect () (str asked " -> lf_correct (lcc_directFor lct_file)") '(Lsyl lm_fileCorrect lf_correctOf))))
+		(theorem F pub lm_fileCorrect () (str asked " -> lm_correct (lcc_directFor lct_file)") '(Lsyl lm_directCorrect (iand (La1i lct_fileIsFront) Lid)))
+		(theorem F pub lf_fileCorrect () (str asked " -> lf_correct (lcc_directFor lct_file)") '(Lsyl lf_correctOf lm_fileCorrect))))
