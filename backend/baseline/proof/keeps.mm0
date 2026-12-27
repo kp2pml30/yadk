@@ -10,4 +10,4 @@ theorem blr_liftEachOf (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Z
 --| Such a row is one for whatever the loop knows, and leaves that as it is
 theorem blr_liftStays (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Lo Fi E X Is Un Js Rn Kt Kc Bl P L R N Y: class) (b: set) (hM: $ xSet M $) (hY: $ xSet Y $):
   $ blr_liftEach J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Lo Fi E X Is Un Js Rn Kt Kc Bl P L R N b ->
-    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp (blr_lispRanked A) (blr_later A) Lo Fi E X Is Y Un Js Y Rn Kt Kc Bl P L R N b $;
+    blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp (blr_lispRanked A) (blr_lispGrows A) Lo Fi E X Is Y Un Js Y Rn Kt Kc Bl P L R N b $;

@@ -230,7 +230,7 @@
 			(define splits-off (str "(pr M (pr Un " at-work-text ") e. Lo -> " off ")"))
 			(define lift-text (str "(" limits #" /\ (" fits #" /\ " splits-off ")) -> " (lift "blr_lispNames" "blr_lispLater" names-now)))
 			# whatever the loop knows: 2 more names for those in the memory
-			(define row-text (str "(" limits #" /\ " splits-off ") -> " (lift "blr_lispRanked" "blr_later" "Y")))
+			(define row-text (str "(" limits #" /\ " splits-off ") -> " (lift "blr_lispRanked" "blr_lispGrows" "Y")))
 			(define row-bound (append lift-bound '(n2 x2)))
 			(let* ((F (add-theorem F4 (sym "Split") `((,@next-classes ,@(more 'step-classes '()) class) (b set) (bound m set)) (str "(" way-in " -> " ends " -> " (row-ok total) ") -> " splits) (named 'Lid)))
 					(F (add-theorem F (sym "Lift") `((,@lift-classes Nn Xo class) (b set) (bound ,@lift-bound set) ,@all-sets ,@lift-sets) lift-text
