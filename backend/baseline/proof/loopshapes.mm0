@@ -52,6 +52,8 @@ def blr_namesGo (A B C S Nb Ev Eh En: class) (.m .n .h .f .e .x .v .l: set): wff
 def blr_fitting (C H: class): wff = $ blr_single H /\ pr blc_names C e. H $;
 def blr_dated (M A: class) (.g .c: set): wff = $ E. g E. c ((mem_raw_loadRel M (pAdd A blf_gen) u8 g /\ mem_raw_loadRel M (pAdd A blf_last_block) u8 c) /\ ~ paLT c g) $;
 def blr_dates (A Ev: class) (.m .y: set): wff = $ A. m A. y (pr m y e. Ev -> blr_dated m A) $;
+--| `Lo` has read only blocks that have started, so a fresh block isn't read yet
+def blr_begunOnly (A Lo: class) (.m .u .r: set): wff = $ A. m A. u A. r (pr m (pr u r) e. Lo -> blr_started m A u) $;
 def blr_sized (Ev A C: class) (.m .y: set): class = $ relationClass m y ((pr m y e. Ev /\ blr_dated m A) /\ pr blc_names C e. y) $;
 --| Behind a 1st arm the names that are known may be others than the `h` of `blt_shows`. A block or the start comes right behind another item only in rank 0, where
 --| `Ev` has any `h`

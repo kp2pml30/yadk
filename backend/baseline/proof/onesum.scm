@@ -44,6 +44,7 @@
 					,(elim '(f r v w) `(exp (sylc absurd (La1i (xPairNe xSetS)) (opsSym ,(fst `(xInjD ,(num 0) hM (xSetP xSetS xSetS) blm_addSet (mEqTrd ,back ,(on 'anr 'anr)))))))))))))))))))
 
 		# --The 2 rows
+		(theorem F bli_sumListC ((C R T N class)) "R = T -> (blt_sum C R N <-> blt_sum C T N)" (proof (by congr)))
 		(define claim #"(y = pr r n /\ blt_sum C r m)")
 		(theorem F bli_aloneNone ((C class) (y r n m set) (bound f1 r1 v1 w1 y1 i1 z1 set)) (str "y = pr mz mz /\\ " claim " -> m = n")
 			(let ((is `(xInjD xSetS xSetS ,(num 0) ,(num 0) (mEqTrd (opsSym ,(on 'anr 'anl)) anl))))
@@ -65,4 +66,13 @@
 		(define F (add-closed F 'bli_sumOnce '((C R N M class) (dummies i y z p v set) (hR "xSet R") (hN "xSet N") (hM "xSet M")) #"bli_once C /\ (blt_sum C R N /\ blt_sum C R M) -> M = N"
 			`(Lmpd (iand ,same ,(on 'anr 'anr)) (Lsyl (bli_soleAt hR hN hM) (Lsyl bli_aloneOnce (iand
 				(Lsyl (!! sx_abE p v bli_aloneC) (Lsyl (!! sx_indInd2 i y z (Lcom12 (Lsyl (!! bli_aloneRow z p) (bi1i blt_sumAt)))) ,(on 'anr 'anl))) anl))))))
+
+		# --Nor do they cost 2 things, where `W` has 1 cost for the blocks that haven't started
+		(define F (add-closed F 'bli_costsOnce '((C W U R N M class) (dummies s f t g set) (hU "xSet U") (hR "xSet R"))
+			#"(bli_once C /\ bli_once W) /\ (blt_costs C W U R N /\ blt_costs C W U R M) -> M = N"
+			`(Lmpd (Lsyl (!! bli_costsOut s f) ,(on 'anr 'anl)) ,(elim '(s f) `(exp (Lmpd (Lsyl (!! bli_costsOut t g) ,(pth (up 1) 'anr 'anr)) ,(elim '(t g) `(exp
+				(mEqTrd ,(pth (at 2 2) 'anr 'anr) (mEqTrd ,(congr 'congr_pAdd
+						`(Lsyl (bli_sumOnce hR ,S ,S) (iand ,(pth (up 2) 'anl 'anl) (iand ,(pth (at 2 1) 'anl 'anl) ,(pth (at 2 2) 'anl 'anl))))
+						`(Lmpd (iand ,(pth (at 2 2) 'anl 'anr) ,(pth (at 2 1) 'anl 'anr)) (Lsyl (bli_onceAt hU ,S ,S) ,(pth (up 2) 'anl 'anr))))
+					(opsSym ,(pth (at 2 1) 'anr 'anr))))))))))))
 ))

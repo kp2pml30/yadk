@@ -3,3 +3,4 @@ import "bodyruns.mm0";
 def bli_once (C: class) (.f .v .w: set): wff = $ A. f A. v A. w ((pr f v e. C /\ pr f w e. C) -> v = w) $;
 --| Then items have 1 sum at most
 theorem bli_sumOnce (C R N M: class) (hR: $ xSet R $) (hN: $ xSet N $) (hM: $ xSet M $): $ bli_once C /\ (blt_sum C R N /\ blt_sum C R M) -> M = N $;
+theorem bli_costsOnce (C W U R N M: class) (hU: $ xSet U $) (hR: $ xSet R $): $ (bli_once C /\ bli_once W) /\ (blt_costs C W U R N /\ blt_costs C W U R M) -> M = N $;

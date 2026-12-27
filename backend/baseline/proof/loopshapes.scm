@@ -56,6 +56,7 @@
 		(def F blr_fitting ((C H class)) wff #"blr_single H /\ pr blc_names C e. H")
 		(def F blr_dated ((M A class) (dummy g c set)) wff (str "E. g E. c ((" (word "M" "gen" "g") #" /\ " (word "M" "last_block" "c") #") /\ ~ paLT c g)"))
 		(def F blr_dates ((A Ev class) (dummy m y set)) wff "A. m A. y (pr m y e. Ev -> blr_dated m A)")
+		(def F blr_begunOnly ((A Lo class) (dummy m u r set)) wff "A. m A. u A. r (pr m (pr u r) e. Lo -> blr_started m A u)")
 		(def F blr_sized ((Ev A C class) (dummy m y set)) class #"relationClass m y ((pr m y e. Ev /\ blr_dated m A) /\ pr blc_names C e. y)")
 		(def F blr_alone ((Ev C class) (dummy n y h set)) wff #"A. n A. y A. h ((pr n y e. Ev /\ blr_fitting C h) -> pr n h e. Ev)")
 		(def F blr_lone ((C Ev Lo class) (dummy m u i f e x r l t set)) wff

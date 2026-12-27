@@ -59,7 +59,7 @@
 			(proof (by lia :cert ((1 -1) (2 1) (0 -1)))))
 
 		# --The comparison and `next` behind it, where it waits
-		(define wait-args '(J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y T Fi E X Is I Tn Xb Js Ij Sn Dn In Na Nc P L R N Cx Of))
+		(define wait-args '(J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I Tn Xb Js Ij Sn Dn In Na Nc P L R N Cx Of))
 		(define wait-hyps
 			`((sA "xSet A") (sG "xSet G") (sH "xSet H") (sW "xSet W") (sZ "xSet Z") (sF "xSet F") (sFi "xSet Fi") (sE "xSet E") (sX "xSet X") (sIs "xSet Is") (sSn "xSet Sn") (sDn "xSet Dn") (sIn "xSet In")
 				(sY "xSet Y") (sTn "xSet Tn") (sXb "xSet Xb") (sJs "xSet Js") (sNa "xSet Na") (sNc "xSet Nc") (sN "xSet N") (sSr "xSet Sr") (sD "xSet D") (sI "xSet I") (sCx "xSet Cx") (sOf "xSet Of")
@@ -67,15 +67,15 @@
 				(hT "Gi -> bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Zs Dp Ev Eh Lo Co Cc Cb P L R b") (hLink "Gi -> blr_links Eh") (hQuiet "Gi -> blr_quiet A B C S Nb Ev Eh Lo") (hLows "Gi -> blr_lowsGo Lo")
 				(hDue #"Gi -> (Sn = bl_after Sr Cx Of /\ Dn = yb_set D (natv Cx) u1) /\ blt_text Vf Ls (bl_op Sr Of) I In") (hFuse "Gi -> blr_unfused (pr Cx Of) Tn")
 				(hRow ,(str "Gi -> A. a (pr " item " a e. Ct -> " (waits-of "a") ")"))
-				(hB "Gi -> bli_goes J Vf A B C O S Z Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sn Dn Y Is In (pr Tn Xb) Js Ij b")))
-		(define F (add-closed F 'bli_waitRuns `((Gi wff) (,@wait-args class) (b set) (bound a set) (dummies ,@runs-vars w1 o1 p1 q1 r1 m1 x2 f2 r2 x5 y5 l5 m5 n5 y6 j3 f3 r3 v3 w3 y3 i3 z3 set) ,@wait-hyps)
-			"Gi -> blr_runs J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N b"
+				(hB "Gi -> bli_goes J Vf A B C O S Z Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sn Dn Y Is In (pr Tn Xb) Js Ij b")))
+		(define F (add-closed F 'bli_waitRuns `((Gi wff) (,@wait-args class) (b set) (bound a set) (dummies ,@runs-vars w1 o1 p1 q1 r1 m1 x2 f2 r2 x5 y5 l5 m5 n5 y6 j3 set) ,@wait-hyps)
+			"Gi -> blr_runs J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N b"
 			(let* ((two `(La1i ,(bkM-nat 2))) (nat-kj (λ (d) `(sylc pMulNat ,(g d 'hKu) ,two))) (nat-later (λ (d) `(sylc pAddNat ,(nat-kj d) ,(nat-n d)))) (nat-behind (λ (d) `(sylc pAddNat ,(nat-w d) ,(nat-later d))))
 					(nat-rest (λ (d) `(sylc pAddNat ,(g d 'hKw) ,(nat-behind d)))) (nat-next (λ (d) `(sylc pAddNat ,(g d 'hKp) ,(nat-rest d)))) (nat-o (λ (d) (from d 5 'anl 'anl 'anl 'anl)))
 					# 7 is the state behind the row, 8 the body
 					(after `(Lsyl (!! bli_bodyLow x5 y5 l5 m5 n5 y6 ,S ,S sFi sE sX sIs sY ,S)
 						(iand (iand (iand ,(from 7 3 'anl 'anl) ,(run 7 'between)) (iand (iand ,(g 7 'hQuiet) (iand ,(g 7 'hLows) ,(g 7 'hF))) ,(from 7 7 'anr))) (iand ,(body 7) ,(rooms 7)))))
-					(ends `(Lsyl bli_endsLess (iand (iand (iand (iand ,(g 8 'hKu) ,two) (iand (Lsyl (!! bli_sumNat f3 r3 v3 w3 y3 i3 z3 sJs sNc) ,(run 8 'sum-after)) ,(nat-n 8))) ,(pth (left 8) 'anr 'anr))
+					(ends `(Lsyl bli_endsLess (iand (iand (iand (iand ,(g 8 'hKu) ,two) (iand (Lsyl bli_costsNat ,(run 8 'sum-after)) ,(nat-n 8))) ,(pth (left 8) 'anr 'anr))
 						(Lsyl (bli_endsMove ,S ,S sY sY) (iand (iand ,(from 8 8 'anr) ,(g 8 'hLink)) ,(run 8 'ends))))))
 					(due `(Lsyl (!! bli_dueWaits x2 f2 r2 sCx sOf sSr) (iand ,(g 8 'hDue) (iand (iand
 						(Lsyl bli_octetsDue (iand (iand (iand (iand ,(from 8 3 'anl 'anr) ,(nat-o 8)) ,(pth (left 8) 'anl 'anl)) ,(from 8 5 'anl 'anl 'anl 'anr)) ,(pth (left 8) 'anl 'anr)))

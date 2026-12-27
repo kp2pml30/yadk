@@ -113,9 +113,9 @@
 		(define run-set `(ax_mp (ax_mp ,(num 0) (ax_mp (xSetP (xSetP ,(num 0) ,(num 64)) sA) sxd_consSet)) sxd_from1Set))
 
 		# --The item, its row, and `next` behind it
-		(define F (add-theorem F 'bli_runsSet `((J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N class) (b set) (bound ,@runs-vars set))
+		(define F (add-theorem F 'bli_runsSet `((J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N class) (b set) (bound ,@runs-vars set))
 			(str (foldr (λ (v p) (str "A. " (symbol->string v) " " p)) "(" runs-vars) (apply runs-text (map symbol->string runs-vars))
-				") -> blr_runs J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N b") (named 'Lid)))
+				") -> blr_runs J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N b") (named 'Lid)))
 		(theorem F bli_rowOut ((J V Vf M A B C O S G I Q H Sr D W Z F Rg Ls Ad Nb K Kw Fi E X Sn Dn In Qn Rn Kt Kc Bl P L R N class) (b set))
 			(str "blr_row J V Vf M A B C O S G I Q H Sr D W Z F Rg Ls Ad Nb K Kw Fi E X Sn Dn In Qn Rn Kt Kc Bl P L R N b -> (((((blm_ready P L M A N /\\ (blr_item M A S Fi E X /\\ blr_labelled M A Nb Fi)) /\\ "
 				(all-text "mz" "Sr" "D" "I" "Q" "Rg") #") /\ ((pAdd I Q = pAdd In Qn /\ (pNat Qn /\ ~ paLT Qn blc_most_octets)) /\ (Rg = pAdd Kc Rn /\ pNat Rn))) /\ "
@@ -148,23 +148,23 @@
 		# From a proof MIDDLE for the first item with its costs `a`, in the context of the levels 1 to 4
 		(define (first-off middle)
 			`(Lsyl (!! bli_runsSet ,@runs-vars) ,(all-in runs-vars `(exp ,(cut state (cut numbers
-				`(Lmpd (Lsyl (!! bli_sumOff a w1 (xSetP sFi (xSetP sE sX)) sIs sNa) ,(run 3 'sum)) ,(elim '(a w1) `(exp ,middle)))))))))
-		(define next-args '(J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y T Fi E X Is I Tn Xb Js Ij Sn Dn In Na Nc P L R N))
+				`(Lmpd (Lsyl (!! bli_costsOff a w1 (xSetP sFi (xSetP sE sX)) sIs) ,(run 3 'sum)) ,(elim '(a w1) `(exp ,middle)))))))))
+		(define next-args '(J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I Tn Xb Js Ij Sn Dn In Na Nc P L R N))
 		(define rows-at (str "bli_rows J Vf A B C O S Ls Ad Nb Kw Ku Kp Co Cc P L R Sr D I Fi E X Sn Dn In a b"))
 		(define plain-hyps
 			`((sA "xSet A") (sG "xSet G") (sH "xSet H") (sW "xSet W") (sZ "xSet Z") (sF "xSet F") (sFi "xSet Fi") (sE "xSet E") (sX "xSet X") (sIs "xSet Is") (sSn "xSet Sn") (sDn "xSet Dn") (sIn "xSet In")
 				(sY "xSet Y") (sTn "xSet Tn") (sXb "xSet Xb") (sJs "xSet Js") (sNa "xSet Na") (sNc "xSet Nc") (sN "xSet N") (hKu "Gi -> pNat Ku") (hKp "Gi -> pNat Kp") (hF "Gi -> bli_usual Fi")
 				(hT "Gi -> bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Zs Dp Ev Eh Lo Co Cc Cb P L R b") (hLink "Gi -> blr_links Eh") (hQuiet "Gi -> blr_quiet A B C S Nb Ev Eh Lo") (hLows "Gi -> blr_lowsGo Lo")
 				(hRow ,(str "Gi -> A. a (pr " item " a e. Ct -> " rows-at ")"))
-				(hB "Gi -> bli_goes J Vf A B C O S Z Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sn Dn Y Is In (pr Tn Xb) Js Ij b")))
-		(define F (add-closed F 'bli_plainRuns `((Gi wff) (,@next-args class) (b set) (bound a set) (dummies ,@runs-vars h9 s9 d9 i9 q9 g9 n9 x9 f9 r9 w1 o1 j1 p1 q1 r1 m1 v2 k1 x2 f2 r2 v4 x5 y5 l5 m5 n5 y6 j3 f3 r3 v3 w3 y3 i3 z3 set) ,@plain-hyps)
-			"Gi -> blr_runs J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N b"
+				(hB "Gi -> bli_goes J Vf A B C O S Z Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sn Dn Y Is In (pr Tn Xb) Js Ij b")))
+		(define F (add-closed F 'bli_plainRuns `((Gi wff) (,@next-args class) (b set) (bound a set) (dummies ,@runs-vars h9 s9 d9 i9 q9 g9 n9 x9 f9 r9 w1 o1 j1 p1 q1 r1 m1 v2 k1 x2 f2 r2 v4 x5 y5 l5 m5 n5 y6 j3 set) ,@plain-hyps)
+			"Gi -> blr_runs J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N b"
 			(let* ((nat-kj (λ (d) `(sylc pMulNat ,(g d 'hKu) ,(from d 5 'anl 'anr 'anl 'anl)))) (paid (λ (d) (from d 5 'anl 'anr 'anr)))
 					(nat-later (λ (d) `(sylc pAddNat ,(nat-kj d) ,(nat-n d)))) (nat-rest (λ (d) `(sylc pAddNat ,(nat-w d) ,(nat-later d)))) (nat-next (λ (d) `(sylc pAddNat ,(g d 'hKp) ,(nat-rest d))))
 					# behind the row: 7 is the state there, 8 the body
 					(after `(Lsyl (!! bli_bodyLow x5 y5 l5 m5 n5 y6 ,S ,S sFi sE sX sIs sY ,S)
 						(iand (iand (iand ,(from 7 3 'anl 'anl) ,(run 7 'between)) (iand (iand ,(g 7 'hQuiet) (iand ,(g 7 'hLows) ,(g 7 'hF))) ,(from 7 7 'anr))) (iand ,(body 7) ,(rooms 7)))))
-					(ends `(Lsyl bli_endsLess (iand (iand (iand (iand ,(g 8 'hKu) ,(from 8 5 'anl 'anr 'anl 'anl)) (iand (Lsyl (!! bli_sumNat f3 r3 v3 w3 y3 i3 z3 sJs sNc) ,(run 8 'sum-after)) ,(nat-n 8))) ,(pth (left 8) 'anr 'anr))
+					(ends `(Lsyl bli_endsLess (iand (iand (iand (iand ,(g 8 'hKu) ,(from 8 5 'anl 'anr 'anl 'anl)) (iand (Lsyl bli_costsNat ,(run 8 'sum-after)) ,(nat-n 8))) ,(pth (left 8) 'anr 'anr))
 						(Lsyl (bli_endsMove ,S ,S sY sY) (iand (iand ,(from 8 8 'anr) ,(g 8 'hLink)) ,(run 8 'ends))))))
 					(next `(bli_next ,S sG sH sW sZ sF ,(num 0) sSn sDn sY sIn sTn sXb ,S ,S ,S ,S sNc blm_addSet blm_addSet ,(g 8 'hT) ,(g 8 'hLink) ,(g 8 'hB)
 						(iand ,(ready 8 (nat-rest 8) (from 8 7 'anl)) ,(nat-later 8)) (iand ,(run 8 'rowed) ,(run 8 'says)) ,(run 8 'between) ,(run 8 'most)
