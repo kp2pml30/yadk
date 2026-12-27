@@ -104,6 +104,13 @@
 						,(num own) hIs ,(rule-of own) ,@(if (opens? own) '() (list shut))) ,(go (caddr (walk own ops))))))))
 		(define F (fold add-row F rows))
 
+		# --All pairs of a set
+		(define fairs-text "A. h A. f A. r A. k A. c (pr (pr h (pr f r)) (pr k c) e. Rr -> blp_fair f r c)")
+		(def F pub blp_fairs ((Rr class) (dummy h f r k c set)) wff fairs-text)
+		(theorem F bpf_fairsOut ((Rr class) (bound h f r k c set)) (str "blp_fairs Rr -> " fairs-text) (named 'Lid))
+		(theorem F bpf_fairsMade ((Rr class) (bound h f r k c set)) (str fairs-text " -> blp_fairs Rr") (named 'Lid))
+		(theorem F bpf_fairC ((F R C G T D class)) #"F = G /\ (R = T /\ C = D) -> (blp_fair F R C <-> blp_fair G T D)" (proof (by congr)))
+
 		# --The use: HF proves in the context that the front of the row's item is a pair of OWN, HJ that the items are pairs with the ops OPS
 		(theorem F bpf_rowC ((F G X Is J T class)) #"F = G /\ J = T -> (blp_fair (pr F X) Is J <-> blp_fair (pr G X) Is T)" (proof (by congr)))
 		(define (row-fair own ops his hf hj)

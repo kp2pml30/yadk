@@ -1,4 +1,4 @@
-import "fairobjects.mm0";
+import "fairrows.mm0";
 import "passed.mm0";
 --| Lists with the start of a body only at their end keep that under such pairs
 theorem blp_fairsKeep (Rr: class): $ blp_fairs Rr -> blt_kept Rr (blp_tops blt_weights) $;

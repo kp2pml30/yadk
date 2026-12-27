@@ -8,12 +8,12 @@
 		(only (backend object proof simtac) congr)
 		(only (backend baseline proof walk) add-theorem)
 		(only (backend baseline proof terms) str add-public)
-		(prefix (only (backend baseline proof fairobjects) F) backend/baseline/proof/fairobjects:)
+		(prefix (only (backend baseline proof fairrows) F) backend/baseline/proof/fairrows:)
 		(prefix (only (backend baseline proof passed) F) backend/baseline/proof/passed:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/bothways"))
-		(import-unit F backend/baseline/proof/fairobjects:F)
+		(import-unit F backend/baseline/proof/fairrows:F)
 		(import-unit F backend/baseline/proof/passed:F)
 		(define V 'xSetS)
 		(define pair `(xSetP ,V ,V))
@@ -45,12 +45,12 @@
 		# --An item on the way to where N bodies are to end begins no program
 		(define stands (str "((pNat n /\\ " (awaits "(pr F R)" "n") #") /\ (paLT N n \/ (n = N /\ blt_opens F)))"))
 		(theorem F bpw_onWay ((N F R class) (bound n set)) (str "blt_onWay blt_weights " tops " N F R -> pr F R e. " tops #" /\ E. n " stands) (named 'Lid))
-		(theorem F bpw_noneLess ((N M class)) #"(pNat N /\ M = mz) /\ paLT N M -> N = mz" (proof (by lia)))
+		(theorem F bpw_noneLess ((N M class)) #"(pNat N /\ pNat M) /\ paLT N M -> ~ M = mz" (proof (by lia :cert (gt ((0 1))))))
 		(theorem F bpw_noProgram ((N F R class) (bound n set) (hF "xSet F") (hR "xSet R")) (str #"(pNat N /\ ~ N = mz) /\ blt_onWay blt_weights " tops " N F R -> ~ blp_isProgram F")
 			(let ((none `(Lsyl (blp_topsFirst hF hR ,V) (iand (iand (Lsyl anl (Lsyl (!! bpw_onWay n6) ,(from 2 'anl 'anr))) (Lsyl (!! bpt_programIs t5 e5 x5 o5) ,(from 2 'anr))) ,(from 1 'anr 'anl 'anr)))))
 				(named `(mtd ,(on 'anl 'anr) (exp ,(open `(Lsyl anr (Lsyl (!! bpw_onWay n) ,(on 'anl 'anr)))
 					(list '(n) (open (on 'anr 'anr)
-						(list '() `(Lsyl bpw_noneLess (iand (iand ,(from 2 'anl 'anl 'anl) ,none) anr)))
+						(list '() `(sylc absurd (Lsyl bpw_noneLess (iand (iand ,(from 2 'anl 'anl 'anl) ,(from 1 'anr 'anl 'anl)) anr)) ,none))
 						(list '() `(mEqTrd ,(sym (on 'anr 'anl)) ,none))))))))))
 
 		# --A way from the items of its row is one from it
@@ -60,9 +60,9 @@
 		(theorem F bpw_behind ((F R C M G T N class) (hM "xSet M") (hG "xSet G") (hT "xSet T") (hN "xSet N")) (str "blp_fair F R C -> " (behind-text "M" "G" "T" "N"))
 			(named `(!! opsUse m (La1i hM) (!! opsUse g (La1i hG) (!! opsUse t (La1i hT) (!! opsUse n (La1i hN) (mpbid (Lsyl bpw_behindC (iand (iand ,(at 4 1) ,(at 4 2)) (iand ,(at 4 3) ,(at 4 4))))
 				(Lsyl (!! eal n) (Lsyl (!! eal t) (Lsyl (!! eal g) (Lsyl (!! eal m) (Lsyl (!! bpw_behindAll m g t n) ,(up 4)))))))))))))
-		(theorem F bpw_notLess ((N M class)) #"(pNat N /\ pNat M) /\ paLT N M -> ~ paLT M N" (proof (by lia)))
-		(theorem F bpw_notSame ((N M class)) #"(pNat N /\ pNat M) /\ paLT N M -> ~ N = M" (proof (by lia)))
-		(theorem F bpw_sameNot ((N M class)) #"(pNat N /\ pNat M) /\ M = N -> ~ paLT M N" (proof (by lia)))
+		(theorem F bpw_notLess ((N M class)) #"(pNat N /\ pNat M) /\ paLT N M -> ~ paLT M N" (proof (by lia :cert ((0 1)))))
+		(theorem F bpw_notSame ((N M class)) #"(pNat N /\ pNat M) /\ paLT N M -> ~ N = M" (proof (by lia :cert (lt ((0 1))))))
+		(theorem F bpw_sameNot ((N M class)) #"(pNat N /\ pNat M) /\ M = N -> ~ paLT M N" (proof (by lia :cert ((0 -1)))))
 		(theorem F bpw_apart ((N M F class) (Q wff)) #"(pNat N /\ pNat M) /\ ((paLT N M \/ (M = N /\ blt_opens F)) /\ (paLT M N \/ (N = M /\ ~ blt_opens F))) -> Q"
 			(open (on 'anr 'anl)
 				(list '() (open (from 1 'anr 'anr)

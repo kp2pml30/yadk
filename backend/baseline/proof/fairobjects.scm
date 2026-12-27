@@ -24,13 +24,7 @@
 		(define V 'xSetS)
 		(define up 37)
 
-		# --All pairs of a set
-		(define fairs-text "A. h A. f A. r A. k A. c (pr (pr h (pr f r)) (pr k c) e. Rr -> blp_fair f r c)")
-		(def F pub blp_fairs ((Rr class) (dummy h f r k c set)) wff fairs-text)
-		(theorem F bpf_fairsOut ((Rr class) (bound h f r k c set)) (str "blp_fairs Rr -> " fairs-text) (named 'Lid))
-		(theorem F bpf_fairsMade ((Rr class) (bound h f r k c set)) (str fairs-text " -> blp_fairs Rr") (named 'Lid))
-		(theorem F bpf_fairC ((F R C G T D class)) #"F = G /\ (R = T /\ C = D) -> (blp_fair F R C <-> blp_fair G T D)" (proof (by congr)))
-		# for the set with members as MEMBER-C has them, by FOR-PAIR for an item `Fi`
+		# --All pairs of the set with members as MEMBER-C has them, by FOR-PAIR for an item `Fi`
 		(define (all-fair member-c for-pair)
 			(let* ((words `(xSetP ,V (xSetP ,V ,V))) (pair `(xSetP ,V ,V))
 					(both `(xInjD (xSetP ,V ,pair) ,pair (xSetP ,V (xSetP ,words ,V)) ,pair ,(on 'anr 'anl)))
