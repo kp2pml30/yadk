@@ -1,9 +1,11 @@
 import "splits.mm0";
---| Where the rows that fill `rt` write, besides what each row that splits its block does. A row that takes the next slot: the stage, the number of the slots and the lambdas stay
+--| Where the rows that fill `rt` write. A row that takes the next slot: the names, the stage, the number of the slots and the lambdas stay
 def blr_slotting (A: class): class = $ blm_and (blm_span (pAdd A blf_slot) (pAdd A blf_slots)) (blm_and (blm_span (pAdd A blf_top) (pAdd A blf_stack))
-  (blm_and (blm_span (pAdd A blf_stack) (pAdd A blf_blocks)) (blm_and (blm_span (pAdd A blf_block_count) (pAdd A blf_blocks_seen))
-    (blm_and (blm_span (pAdd A blf_wide) (pAdd A blf_opens)) (blm_and (blm_span (pAdd A blf_args) (pAdd A blf_numbers)) (blm_span (pAdd A blf_types) (pAdd A blf_places))))))) $;
---| The rows of the program and of its entry set the stage and both numbers of the slots: the lambdas stay
+  (blm_and (blm_span (pAdd A blf_stack) (pAdd A blf_blocks)) (blm_span (pAdd A blf_block_count) (pAdd A blf_blocks_seen)))) $;
+--| The row of the entry sets the stage: the names, both numbers of the slots, the lambdas and the number of the blocks stay
+def blr_entering (A: class): class = $ blm_and (blm_span (pAdd A blf_stage) (pAdd A blf_slot)) (blm_and (blm_span (pAdd A blf_top) (pAdd A blf_stack))
+  (blm_and (blm_span (pAdd A blf_stack) (pAdd A blf_blocks)) (blm_span (pAdd A blf_args) (pAdd A blf_numbers)))) $;
+--| The row of the program sets the stage, both numbers of the slots and the names: the lambdas stay
 def blr_staging (A: class): class = $ blm_and (blm_span (pAdd A blf_stage) (pAdd A blf_lambda)) (blm_and (blm_span (pAdd A blf_top) (pAdd A blf_stack))
   (blm_and (blm_span (pAdd A blf_stack) (pAdd A blf_blocks)) (blm_and (blm_span (pAdd A blf_block_count) (pAdd A blf_blocks_seen))
     (blm_and (blm_span (pAdd A blf_wide) (pAdd A blf_opens)) (blm_and (blm_span (pAdd A blf_args) (pAdd A blf_numbers)) (blm_span (pAdd A blf_types) (pAdd A blf_places))))))) $;
