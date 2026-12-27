@@ -34,7 +34,7 @@
 		(define row-steps (steps-for drawn))
 		(def F pub bli_takes ((Fi E Kd Kc Pc class)) wff (str #"(pNat E /\ (Kc = Kd /\ Pc = " row-steps #")) \/ (~ pNat E /\ (Kc = mz /\ Pc = mz))"))
 		(define F (add-public F 'bli_takesSome '((Fi E Kd class) (bound q p set) (hKd "xSet Kd")) "T. -> E. q E. p bli_takes Fi E Kd q p"
-			(let ((with (λ (side set-q set-p) `(exp (!! opsUse q (La1i ,set-q) (!! opsUse p (La1i ,set-p) ,(ex '(q p) `(,side (iand ,(from 2 'anl) (iand ,(from 1 'anr) anr))))))))))
+			(let ((with (λ (side set-q set-p) `(exp (!! xPut q ,set-q (!! xPut p ,set-p (,side (iand ,(from 2 'anl) (iand ,(from 1 'anr) anr)))))))))
 				(named `(cases ,(with 'orld 'hKd 'blm_addSet) ,(with 'orrd (num 0) (num 0)))))))
 		(def F pub bli_cheap ((Ku Kp Kq class)) wff #"(pNat Ku /\ ~ paLT u40 Ku) /\ ((pNat Kp /\ ~ paLT (pAdd u200 u100) Kp) /\ (pNat Kq /\ ~ paLT u40 Kq))")
 
