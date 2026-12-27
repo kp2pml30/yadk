@@ -52,7 +52,7 @@
 		(define F (add-theorem F 'bpr_liftsBlock `((,@base-classes ,@fields Hk Yn Bs class) (b set) (bound k r o q g h c g1 j set) ,@item-hyps ,@(sets-for fields) ,@more-sets)
 			(str block-premise " -> " (lifted (item-of any) block-made "Yn"))
 			(let ((block-set `(xSetN ,(bkM-nat (cadr (assoc "row-block" baseline-code))))))
-				`(Lmpd (Lsyl (!! blr_liftBlock k r ,@block-sets) (iand ,(on 'anl 'anl) (iand (iand (Lmpd (La1i (ax_mp tru (!! bpr_isAny q ,rest-set))) ,(on 'anl 'anr 'anl)) ,(on 'anr 'anl 'anl)) ,(on 'anr 'anl 'anr))))
+				`(Lmpd (Lsyl (!! blr_liftBlock k r ,@block-sets) (iand ,(on 'anl 'anl 'anl) (iand (iand (Lmpd (La1i (ax_mp tru (!! bpr_isAny q ,rest-set))) ,(on 'anl 'anr 'anl)) ,(on 'anr 'anl 'anl)) ,(on 'anr 'anl 'anr))))
 					(!! opsElim k (exp (Lsyl (!! bpr_made r o q g h c g1 j hM ,(num any-block) ,rest-set ,block-set ,V hE)
 						(iand (iand (iand ,(row-is any-block) (orld (iand ,same ,same))) (iand ,(on 'anr 'anl) (exp (Lsyl (iand bpr_blockSteps bpr_blockMost) anr))))
 							(!! iald r (Lsyl (blr_openKnown hM hHk hY hUn hIs hBx hE hX hYn) (iand (Lsyl (!! eal r) ,(on 'anr 'anr)) ,(on 'anl 'anr 'anr))))))))))))
@@ -80,7 +80,7 @@
 		(define pair-binders `((,@base-classes Fi Js Yn Bs class) (b set) (bound ,@outer s1 l1 x1 y1 set) ,@item-hyps (hYn "xSet Yn")))
 		(define start-names `(t i n a b0 c d v ,@(filter (λ (x) (not (eq? x 't1))) free)))
 		(define F (add-theorem F 'bpr_liftsFor pair-binders (str all-needed #" /\ blr_pairFor " pair-args " -> " (lifted "Fi" "Js" "Yn"))
-			(let* ((need (λ (k) (in k 'anl))) (told-own `(exp (Lsyl (!! bpr_ownKnown s1 l1 x1 y1 hM hY) (iand ,(pth (need 3) 'anl 'anl 'anr 'anl 'anl) anr)))))
+			(let* ((need (λ (k) (in k 'anl))) (told-own `(exp (Lsyl (!! bpr_ownKnown s1 l1 x1 y1 hM hY) (iand ,(pth (need 3) 'anl 'anl 'anl 'anr 'anl 'anl) anr)))))
 				`(Lmpd (Lsyl (!! bpr_forAll t i n a b0 c d v) anr) (eord
 					(exp (Lsyl (!! bpr_liftsStart ,@start-names ,@(names item-hyps)) (iand ,(pth (need 1) 'anl) anr)))
 					,(elim-seven `(exp (mpbird (Lsyl bpr_liftC (iand anrl (iand ,same ,same))) (Lmpd (Lsyl (!! bpr_atAll o t z p v s) anrr) (eord

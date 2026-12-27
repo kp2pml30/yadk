@@ -13,11 +13,13 @@
 		(only (backend baseline proof items) wits)
 		(only (backend baseline proof fixed) row-is)
 		(only (backend baseline proof pairs) ones twos threes dos still-is naming-is ands joined hyp sets-for)
+		(prefix (only (backend baseline proof loopshapes) F) backend/baseline/proof/loopshapes:)
 		(prefix (only (backend baseline proof pairs) F) backend/baseline/proof/pairs:)
 		(prefix (only (backend baseline proof recalls) F) backend/baseline/proof/recalls:))
 	(export F heads texts most lift lifted fits paid facts-c facts-of list-facts)
 	(begin
 		(define F (unit "backend/baseline/proof/lifting"))
+		(import-unit F backend/baseline/proof/loopshapes:F)
 		(import-unit F backend/baseline/proof/pairs:F)
 		(import-unit F backend/baseline/proof/recalls:F)
 		(define str string-append)
@@ -35,7 +37,7 @@
 		(def F pub bpr_paid ((A Nb Lo Un Fi E X Is Js class)) wff
 			(str "(bpr_isBlock Fi -> blr_starts A Nb Lo Un " behind #" Js) /\ (~ bpr_isBlock Fi -> blr_recounts Lo Un " behind " Js)"))
 		(def F pub bpr_fits ((A B C S Z Nb Ev Eh Lo class)) wff
-			#"(blr_quiet A B C S Nb Ev Eh Lo /\ blr_learns A B C S Nb Ev Eh Lo) /\ ((blr_above Ev A /\ blr_between B C Z) /\ blr_renews A Nb Ev Eh)")
+			#"((blr_quiet A B C S Nb Ev Eh Lo /\ blr_learns A B C S Nb Ev Eh Lo) /\ ((blr_above Ev A /\ blr_between B C Z) /\ blr_renews A Nb Ev Eh)) /\ blr_calledThere A Lo")
 		(define fits "bpr_fits A B C S Z Nb Ev Eh Lo")
 		(define (paid fi js) (str "bpr_paid A Nb Lo Un " fi " E X Is " js))
 

@@ -64,7 +64,7 @@
 		(theorem F bpr_recountsC ((Lo Un Fi Fj E X Is Js class)) (str "Fi = Fj -> (blr_recounts Lo Un (pr (blt_with Fi E X) Is) Js <-> blr_recounts Lo Un (pr (blt_with Fj E X) Is) Js)") (proof (by congr)))
 		(define F (add-theorem F 'bpr_startRow `((,@base-classes Rn class) (b set) (bound t ,@start-words q1 set) ,@item-hyps)
 			(str "(" fits #" /\ " (paid start-item "(blr_startItems Is)") ") -> " (lift start-item "(blr_startItems Is)" "Y" "Rn" (number-text 111) "mz" "bln_row_start"))
-			(let ((high (on 'anr 'anr 'anl 'anr)) (is 'anrl) (base (on 'anl 'anl 'anl)))
+			(let ((high (on 'anr 'anr 'anl 'anr)) (is 'anrl) (base (on 'anl 'anl 'anl 'anl)))
 				`(Lsyl blr_liftHigh (exp (Lmpd ,high ,(foldr (λ (x p) `(!! opsElim ,x ,p))
 					`(exp (mpbird (Lsyl bpr_someLiftC ,is) (Lsyl (blr_liftStart ,@common hDp ,V ,V ,V ,V ,V ,V ,V)
 						(iand ,(pth base 'anl 'anl) (iand ,(pth base 'anr 'anl 'anl) (mpbid (Lsyl bpr_recountsC ,is)
