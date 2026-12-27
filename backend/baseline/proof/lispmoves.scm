@@ -134,9 +134,9 @@
 		(theorem F bpr_lowAll ((F class) (bound i r set)) #"blt_isLow F -> E. i E. r (F = pr i r /\ paLT i blc_up)" 'Lid)
 		(theorem F bpr_lowOf ((I R class) (bound i r set) (hI "xSet I") (hR "xSet R")) "blt_isLow (pr I R) -> paLT I blc_up"
 			`(Lmpd (!! bpr_lowAll i r) (!! opsElim i (!! opsElim r (exp (mpbird (Lsyl bpr_highC (Lsyl anl (xInjD hI hR ,V ,V anrl))) anrr))))))
-		(theorem F bpr_lowC ((F G class)) "F = G -> (blt_isLow F <-> blt_isLow G)" (proof (by congr)))
+		(theorem F bpr_lispLowC ((F G class)) "F = G -> (blt_isLow F <-> blt_isLow G)" (proof (by congr)))
 		(theorem F bpr_notLow ((F I R class) (hI "xSet I") (hR "xSet R")) #"F = pr I R /\ ~ paLT I blc_up -> ~ blt_isLow F"
-			(named '(mtd anr (exp (Lsyl (!! bpr_lowOf i r hI hR) (mpbid (Lsyl bpr_lowC anll) anr))))))
+			(named '(mtd anr (exp (Lsyl (!! bpr_lowOf i r hI hR) (mpbid (Lsyl bpr_lispLowC anll) anr))))))
 		(define F (add-public F 'blr_lispPairsNotLow `((Es K ,@pair-classes class) ,@(sets-for pair-classes)) (str (pair-of "Y" "Yn") " -> ~ blt_isLow Fi")
 			(named `(Lmpd (Lsyl (!! bpr_lispForAll ,@seven) (blr_lispPairsOut hY hFi hE hX hIs hYn hJs))
 				,(elim-seven `(exp (Lsyl (bpr_notLow ,V ,(pS V V V V V V)) (iand ,(on 'anr 'anl) (Lsyl (!! bpr_lispHigh ,@all-names) ,(on 'anr 'anr))))))))))

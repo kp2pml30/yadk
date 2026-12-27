@@ -33,7 +33,14 @@
 		(define (recalled op . more) (append `(hE hX hDp ,(num op)) (append fields-sets more)))
 		# the parts of a condition of N parts, whose last one is that behind the `E.`
 		(define (parts n) (λ (p) (let loop ((n n) (p p)) (if (= n 1) 'anr `(iand ,(fst p) ,(loop (- n 1) (snd p)))))))
-		(define (behind-last n vars) (list vars (apply on (map (λ (i) 'anr) (iota 1 1 n))) (parts n)))
+		(define (behind-last n vars) (list vars (apply on (map (λ (i) 'anr) (iota 1 1 n))) (parts n) n))
+		# from INNER, which has T. for the `E.` of the condition and what is behind that next to it, for the condition of ELIM itself: the `E.` can't stay while its name is fixed
+		(define (opened elim inner)
+			(let* ((n (list-ref elim 3)) (last-at (- n 1)) (part (λ (i) (apply on (append '(anr) (map (λ (_) 'anr) (iota 0 1 i)) '(anl))))) (in-turn (iota 0 1 last-at))
+					(moved `(Lsyl ,inner (iand (iand ,(at n 1) ,(foldr (λ (i r) `(iand ,(at n (+ i 2)) ,r)) '(La1i tru) in-turn)) ,(up n)))))
+				(fold (λ (p i) `(Lmpd ,(part i) ,p))
+					`(Lmpd anl (Lsyl ,(foldr (λ (x p) `(!! eex ,x ,p)) (fold (λ (p _) `(exp ,p)) moved (iota 0 1 n)) (car elim)) (Lsyl ,(cadr elim) anr)))
+					in-turn)))
 		(define rows
 			(list
 				(list "AnyObject" 'blr_liftAnyObject "row-to-any" 156 1 'recalled (recalled 48 V) (behind-last 3 '(v)))
@@ -129,7 +136,7 @@
 							(!! iald r (Lsyl (,row ,@common ,@sets) ,premise)))))
 				(add-theorem F (case-name c) `((,@base-classes ,@fields ,@(own-of c) class) (b set) (bound r o q g k c g1 j q1 t z p v set) ,@item-hyps ,@(sets-for fields) ,@(sets-for (own-of c)))
 					(str "(" fits #" /\ " (paid (item-of op) (pushed-of c)) #") /\ " (if (listed c) (str "(" (listed c) #" Op /\ " (cond-of c) ")") (cond-of c)) " -> " (lifted (item-of op) (pushed-of c) (known-of c)))
-					(if elim `(Lmpd (Lsyl ,(cadr elim) anr) ,(foldr (λ (x p) `(!! opsElim ,x ,p)) `(exp ,inner) (car elim))) inner)))
+					(if elim (opened elim inner) inner)))
 				(assoc (car c) rows)))
 			F (filter (λ (c) (member (car c) names)) class-cases)))
 	))

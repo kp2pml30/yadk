@@ -80,13 +80,13 @@
 		(define pair-binders `((,@base-classes Fi Js Yn Bs class) (b set) (bound ,@outer s1 l1 x1 y1 set) ,@item-hyps (hYn "xSet Yn")))
 		(define start-names `(t i n a b0 c d v ,@(filter (λ (x) (not (eq? x 't1))) free)))
 		(define F (add-theorem F 'bpr_liftsFor pair-binders (str all-needed #" /\ blr_pairFor " pair-args " -> " (lifted "Fi" "Js" "Yn"))
-			(let* ((need (λ (k) (in k 'anl))) (told-own `(exp (Lsyl (!! bpr_ownKnown s1 l1 x1 y1 hM hY) (iand ,(pth (need 4) 'anl 'anl 'anr 'anl 'anl) anr)))))
+			(let* ((need (λ (k) (in k 'anl))) (told-own `(exp (Lsyl (!! bpr_ownKnown s1 l1 x1 y1 hM hY) (iand ,(pth (need 3) 'anl 'anl 'anr 'anl 'anl) anr)))))
 				`(Lmpd (Lsyl (!! bpr_forAll t i n a b0 c d v) anr) (eord
 					(exp (Lsyl (!! bpr_liftsStart ,@start-names ,@(names item-hyps)) (iand ,(pth (need 1) 'anl) anr)))
-					(exp (Lmpd anr ,(elim-seven `(exp (mpbird (Lsyl bpr_liftC (iand anrl (iand ,same ,same))) (Lmpd (Lsyl (!! bpr_atAll o t z p v s) anrr) (eord
+					,(elim-seven `(exp (mpbird (Lsyl bpr_liftC (iand anrl (iand ,same ,same))) (Lmpd (Lsyl (!! bpr_atAll o t z p v s) anrr) (eord
 						(exp (Lsyl (!! bpr_blockAt ,@outer ,@(names item-hyps) ,@seven-sets hY hYn)
-							(iand (iand (iand ,(paid-as (in 1 'anr 'anl) (pth (need 3) 'anl)) ,(pth (need 3) 'anr)) ,told-own) anr)))
-						(exp (Lsyl (!! bpr_liftsRest o s t z p v ,@free ,@(names item-hyps) ,@seven-sets) (iand ,(paid-as (in 1 'anr 'anl) (pth (need 3) 'anl)) anr)))))))))))))))
+							(iand (iand (iand ,(paid-as (in 1 'anr 'anl) (pth (need 2) 'anl)) ,(pth (need 2) 'anr)) ,told-own) anr)))
+						(exp (Lsyl (!! bpr_liftsRest o s t z p v ,@free ,@(names item-hyps) ,@seven-sets) (iand ,(paid-as (in 1 'anr 'anl) (pth (need 2) 'anl)) anr)))))))))))))
 
 		(theorem F bpr_withC ((Fi Fj E X class)) "Fi = Fj -> (blt_opens (blt_with Fi E X) <-> blt_opens (blt_with Fj E X))" (proof (by congr)))
 
@@ -98,12 +98,12 @@
 			(let ((need (λ (k) (in k 'anl))))
 				`(Lmpd (Lsyl (!! bpr_forAll t i n a b0 c d v) ,(on 'anr 'anl)) (eord
 					(exp (sylc absurd ,(in 1 'anr 'anr 'anr) anrl))
-					(exp (Lmpd anr ,(elim-seven `(exp (Lmpd (Lsyl (!! bpr_atAll o t z p v s) anrr) (eord
+					,(elim-seven `(exp (Lmpd (Lsyl (!! bpr_atAll o t z p v s) anrr) (eord
 						(exp (mpbird (Lsyl bpr_liftC (iand ,(in 1 'anr 'anl) (iand ,same ,same)))
 							(Lsyl (!! bpr_blockAt ,@outer ,@(names item-hyps) ,@seven-sets hHk hYn)
-								(iand (iand (iand ,(paid-as (in 1 'anr 'anl) (pth (need 3) 'anl 'anl)) ,(pth (need 3) 'anl 'anr)) ,(pth (need 3) 'anr)) anr))))
+								(iand (iand (iand ,(paid-as (in 1 'anr 'anl) (pth (need 2) 'anl 'anl)) ,(pth (need 2) 'anl 'anr)) ,(pth (need 2) 'anr)) anr))))
 						(exp (sylc absurd (Lsyl (!! bpr_restsShut o t z p v s) anr) (Lsyl (!! bpr_opensItem i1 r1 x1 ,@seven-sets ,V hE hX)
-							(mpbid (Lsyl bpr_withC ,(in 1 'anr 'anl)) ,(in 3 'anr 'anr 'anl))))))))))))))))
+							(mpbid (Lsyl bpr_withC ,(in 1 'anr 'anl)) ,(in 2 'anr 'anr 'anl))))))))))))))
 
 		# --The same of the set. Each of its pairs has the blocks that `Lo` counts for the item, whatever is read already
 		(define tally-names (cons 'u pair-names))
