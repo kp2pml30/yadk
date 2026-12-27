@@ -72,7 +72,7 @@
 					(Lmpd (Lsyl (!! blp_seenIs r g h) (Lsyl (!! blp_rowAt x2) (iand ,(from 1 'anr 'anr) anr)))
 						(!! eximd r (!! eximd g (exp (iand (Lsyl anl anr) (Lsyl blp_tellsAll (iand ,(from 4 'anr) (Lsyl anr anr))))))))))))))))
 		(theorem F blp_blocksOpen ((O P N U V class) (bound d set)) #"blv_blocks O P blv_up N U V -> E. d (blp_firsts d N /\ sx_ind (blv_blocksRule O P blv_up) (pr (pr U d) V))" (named 'anr))
-		(define given #"((blp_gathers O P Fs /\ blp_enters En) /\ blp_program P C)")
+		(define given #"((blp_gathers O P Fs /\ blp_enters En P) /\ blp_program P C)")
 		(define (blocks q t) (str "(blv_blocks O P blv_up N (blv_at " q " " t #") V /\ (pNat " q #" /\ pNat " t "))"))
 		(define row #"(blv_row P mz N /\ pNat N)")
 		(theorem F blp_natSame ((A B class)) "A = B -> (pNat A <-> pNat B)" (proof (by congr)))
@@ -88,7 +88,7 @@
 				(iand ,(from 2 'anr 'anr 'anl) (iand ,(sym `(sylc xPairEq ,(at 2 1) ,(at 2 2)))
 					(iand (mpbird (Lsyl blp_natSame ,(at 2 1)) ,(from 2 'anr 'anr 'anr 'anl)) (mpbird (Lsyl blp_natSame ,(at 2 2)) ,(from 2 'anr 'anr 'anr 'anr)))))))))))))
 		(theorem F pub blp_runtimeShown ((O P Rr En Fs V class) (hV "xSet V"))
-			#"((blp_gathers O P Fs /\ blp_enters En) /\ blv_runtime P) /\ blv_blocks O P blv_up lz_runtimeBlocks (blv_at u40 mz) V -> blp_shown Rr En Fs P V u40"
+			#"((blp_gathers O P Fs /\ blp_enters En P) /\ blv_runtime P) /\ blv_blocks O P blv_up lz_runtimeBlocks (blv_at u40 mz) V -> blp_shown Rr En Fs P V u40"
 			`(Lsyl (blp_blocksShown ,(num 64) ,(num 0) hV) (iand (iand ,(pth 'anl 'anl) (Lsyl blp_runtimeProgram ,(pth 'anl 'anr)))
 				(iand (iand (Lsyl anr ,(pth 'anl 'anr)) (La1i ,(bkM-nat 69))) (iand anr (La1i (iani ,(bkM-nat 64) pZeroNat)))))))
 

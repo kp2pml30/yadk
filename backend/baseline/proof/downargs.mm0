@@ -1,0 +1,8 @@
+import "../../object/proof/params.mm0";
+import "starts.mm0";
+import "downknown.mm0";
+import "downtypes.mm0";
+--| What the lowering knows, `K`, of the name `Y` of a block with the words `X` for its `E` parameters: that it is an object if the words say so, else nothing
+def blq_asType (E X Y K: class): wff = $ blr_isArg E X Y /\ K = sx_kAny \/ ~ blr_isArg E X Y /\ K = sx_kOther $;
+theorem blq_paramsKnown (E X S: class) (y: set): $ (blz_kinds S E X /\ blr_single X) /\ (sx_isNat y /\ ~ natv y = mz) ->
+  blq_asType E X (natv y) (ol_known y (ol_params S (sx_B1 sx_Z))) $;

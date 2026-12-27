@@ -1,0 +1,5 @@
+import "../../../bootstrap/sx/enc/ind.mm0";
+import "made.mm0";
+import "grows.mm0";
+--| The words that the pair of a jump pushes are a set
+theorem blq_wordsSet (h: set): $ xSet (blr_listed u2 u1 u2 mz h u2) $;

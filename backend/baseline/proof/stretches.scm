@@ -17,6 +17,7 @@
 		(define zero (num 0))
 		(define one (num 1))
 		(define item-set (pS (pS S S S) S))
+		(define bare-set (pS (pS S (num 0) (num 0)) S))
 		(define (inj a b c d eq) `(xInjD ,a ,b ,c ,d ,eq))
 
 		# --The lifted items without those that start a block
@@ -95,15 +96,15 @@
 		(define do-row
 			(el-ex '(h f e x r t g o j) (leaf (body `(xSetP ,(node 'sx_oDo_set 2) xSetS) `(Lsyl ,(with 'blz_showsDo 9) (iand ,(shown (on 'anr 'anl 'anl)) ,(on 'anr 'anl 'anr)))))))
 		(define branch-row
-			(el-ex '(h f e x r t g n j u q m) (leaf (body `(xSetP ,(node 'sx_oBranch_set 3) ,both)
-				`(Lsyl ,(with 'blz_showsBranch 12) (iand ,(shown (on 'anr 'anl 'anl)) (iand ,(shown (on 'anr 'anl 'anr 'anl)) ,(on 'anr 'anl 'anr 'anr))))))))
+			(el-ex '(h f r t g n j u q m) (leaf (other zero `(La1i ,(ne 0 1)) bare-set `(xSetP ,(node 'sx_oBranch_set 3) ,both)
+				`(Lsyl ,(with 'blz_showsBranch 10) (iand ,(shown (on 'anr 'anl 'anl)) (iand ,(shown (on 'anr 'anl 'anr 'anl)) ,(on 'anr 'anl 'anr 'anr))))))))
 		(define arm-row
 			(el-ex '(h r j u q m v) (leaf (other (num 2) `(La1i ,(ne 2 1)) S `(xSetP xSetS ,both)
 				`(Lsyl ,(with 'blz_showsArm 7) (iand ,(shown (on 'anr 'anl 'anl)) (iand ,(shown (on 'anr 'anl 'anr 'anl)) ,(on 'anr 'anl 'anr 'anr))))))))
 		(define lifted (on 'anr 'anl 'anr 'anl))
 		(define opening (on 'anr 'anl 'anr 'anr))
 		(define lift-row
-			(el-ex '(h f x r j q k c) (leaf (other S `(mpbird (noteqd ,opening) (Lsyl (blz_insideNot xSetS xSetS xSetS ,(pS S S)) ,lifted)) (pS S S) S
+			(el-ex '(h f x r j q k c) (leaf (other S `(mpbird (noteqd (Lsyl blz_liftOpens ,opening)) (Lsyl (blz_insideNot xSetS xSetS xSetS ,(pS S S)) ,lifted)) (pS S S) S
 				`(Lsyl ,(with 'blz_showsLift 8) (iand ,(shown (on 'anr 'anl 'anl)) (iand (Lsyl blz_insideFew ,lifted) ,opening)))))))
 		(define none-row
 			(el-ex '(h r) (leaf `(sylc sx_elEq ,eq (Lsyl (blz_joinsOne xSetS xSetS ,zero xSetS)
@@ -152,7 +153,7 @@
 		(theorem F pub blz_tellsLift ((Rr En U I T A O W Y C L H F R K J Re V Z class) (hH "xSet H") (hF "xSet F") (hR "xSet R") (hK "xSet K") (hJ "xSet J") (hRe "xSet Re"))
 			#"blz_tells Rr En U I T A O W Y C L K J Re V Z /\ (pr (pr H (pr F R)) (pr K J) e. Rr /\ blt_opens F) -> blz_tells Rr En U I T A O W Y C L H (pr F R) Re V Z"
 			(named `(Lmpd (Lsyl (!! blz_tellsOut g p) anl) (!! opsElim g (exp (Lsyl (!! blz_tellsOf p xSetS) (iand
-				(Lsyl (blz_showsLift hH hF xSetS hR hRe ,one hK hJ) (iand ,(on 'anr 'anl) (iand ,(on 'anl 'anr 'anl) (ibid (exp ,(on 'anl 'anl 'anr 'anr)) (exp ,same)))))
+				(Lsyl (blz_showsLift hH hF xSetS hR hRe ,one hK hJ) (iand ,(on 'anr 'anl) (iand ,(on 'anl 'anr 'anl) (Lsyl blz_doesOpen ,(on 'anl 'anr 'anr)))))
 				,(on 'anr 'anr))))))))
 		# each program is in both classes: LEFT and RIGHT have the facts on the 2 parts, HAS that it has the blocks, and WITH adds the world to that
 		(define (in-both left right has with) `(sylc (!! al2imi p (exp (exp (Lsyl (blz_bothIn xSetS) (iand

@@ -31,7 +31,7 @@
 					(is "mz" "(pr k h)" test "(pr (sx_bBranch n t u) (blm_and g q))" "m") (is-set zero both test-set `(xSetP ,(node 'sx_bBranch_set 3) ,(sets V V))))
 				(list "Arm" '(h r j u q m v k) (list (is "u1" "(pr k h)" "r" "q" "j") (is "mz" "(pr k h)" "j" "(pr u v)" "m")) "T."
 					(is "u2" "(pr k h)" "r" "(pr u (blm_and q v))" "m") (is-set (num 2) both V `(xSetP ,V ,(sets V V))))
-				(list "Lift" '(h f x r j q k c u) (list (is "q" "(pr u k)" "c" "x" "j")) #"(pr (pr h (pr f r)) (pr k c) e. Rr /\ (q = u1 <-> blt_opens f))"
+				(list "Lift" '(h f x r j q k c u) (list (is "q" "(pr u k)" "c" "x" "j")) #"(pr (pr h (pr f r)) (pr k c) e. Rr /\ blz_lifts q f)"
 					(is "q" "(pr u h)" "(pr f r)" "x" "j") (is-set V both `(xSetP ,V ,V) V))
 				(list "None" '(h r k) '() "T." (is "u1" "(pr k h)" "r" "mz" "r") (is-set (num 1) both V zero))
 				# the widths C at the start of a block are those of its parameters, which have the types K
