@@ -42,40 +42,41 @@
 		(define (pays f e more) (str "(pAdd " (entering f e) " " more ")"))
 		(define arm-steps (λ (k) (str "(pAdd Ke (pAdd " k " Ku))")))
 		(define jump "(bl_fuse n o (sx_bBranch n u v))")
+		(define (regular s) (str #") /\ abl_regsOk " s ")"))
 		(define clauses
 			(list
 				(list "bli_allLets" '(J Vf A B C O S Ls Ad Nb Kw Ku Kp Kq Co Cc Ct P L R) '(f e x d n o w s a c) '(t)
-					(λ (f e x d n o w s a c) (str "(" (sp "blt_let" d f n o w) #" /\ blt_text Vf Ls (bl_op " s " " o ") " a " " c ") -> (" (costs f e x (sp "bli_rows" J "Kw Ku" (entering f e) "Co Cc P L R" s d a f e x "(bl_after" s n (str o ")") "(yb_set" d (str "(natv " n ")") (str w ")") c "t b"))
+					(λ (f e x d n o w s a c) (str "(((" (sp "blt_let" d f n o w) #" /\ blt_text Vf Ls (bl_op " s " " o ") " a " " c (regular s) #" /\ blr_single " d ") -> ("(costs f e x (sp "bli_rows" J "Kw Ku" (entering f e) "Co Cc P L R" s d a f e x "(bl_after" s n (str o ")") "(yb_set" d (str "(natv " n ")") (str w ")") c "t b"))
 						#" \/ ((" w #" = u1 /\ blr_compares " n " " o #") /\ " (costs f e x (sp "bli_waits" J "Kw Ku" (entering f e) "Co Cc P L R" s d a f e x n o c "t b")) "))")))
 				(list "bli_allTests" '(J Vf A B C O S Ls Ad Nb Kp Kq Co Cc Ct P L R) '(f e x d n o w s a u v) '(t)
-					(λ (f e x d n o w s a u v) (str "(" (sp "blt_let" d f n o w) #" /\ ~ bl_fuse " n " " o " (sx_bBranch " n " " u " " v ") = sx_Z) -> (blr_compares " n " " o #" /\ "
+					(λ (f e x d n o w s a u v) (str "((" (sp "blt_let" d f n o w) #" /\ ~ bl_fuse " n " " o " (sx_bBranch " n " " u " " v ") = sx_Z" (regular s) " -> (blr_compares " n " " o #" /\ "
 						(costs f e x (sp "bli_notes" J (entering f e) "Co Cc P L R" s d a f e x n o "t b")) ")")))
 				(list "bli_allDos" '(J Vf A B C O S Ls Ad Nb Kw Ku Kp Kq Co Cc Ct P L R) '(f e x o s d a c) '(t)
-					(λ (f e x o s d a c) (str "(blt_do " f " " o #" /\ blt_text Vf Ls (bl_op " s " " o ") " a " " c ") -> " (costs f e x (sp "bli_rows" J "Kw Ku" (entering f e) "Co Cc P L R" s d a f e x s d c "t b")))))
+					(λ (f e x o s d a c) (str "((blt_do " f " " o #" /\ blt_text Vf Ls (bl_op " s " " o ") " a " " c (regular s) " -> "(costs f e x (sp "bli_rows" J "Kw Ku" (entering f e) "Co Cc P L R" s d a f e x s d c "t b")))))
 				(list "bli_allEnds" '(J Vf A B C O S Ls Ad Nb Ku Kp Kq Co Cc Ct P L R) '(f e x o s d a c p) '(t)
-					(λ (f e x o s d a c p) (str "(" (sp "blt_end" f e x o) #" /\ ((sx_isNat " p #" /\ natv " p " = pAdd Ad " c #") /\ blt_text Vf Ls (bl_end " s " " o " Ls " p ") " a " " c ")) -> (paLT " c #" u100000000 /\ "
+					(λ (f e x o s d a c p) (str "((" (sp "blt_end" f e x o) #" /\ ((sx_isNat " p #" /\ natv " p " = pAdd Ad " c #") /\ blt_text Vf Ls (bl_end " s " " o " Ls " p ") " a " " c ")" (regular s) " -> (paLT " c #" u100000000 /\ "
 						(costs f e x (sp "bli_lasts" J "Ku" (entering f e) "Co Cc P L R" s d a f e x c "t b")) ")")))
 				(list "bli_allForks" '(J Vf A B C O S Ls Ad Nb Ku Ka Ke Kp Kq Co Cc Cb Ct P L R) '(f e x n s d a c m) '(t)
 					(λ (f e x n s d a c m)
 						(let ((test (sp "(bl_test" s "(sx_bWord" (str n "))"))))
-							(str "((blt_branch " f " " n #" /\ " (sp "blt_fork Vf Ls" test not-zero a c m) #") /\ paLT " m " u100000000) -> "
+							(str "(((blt_branch " f " " n #" /\ " (sp "blt_fork Vf Ls" test not-zero a c m) #") /\ paLT " m " u100000000" (regular s) " -> "
 								(costs f e x (sp "bli_branches" J "Ka Ku" (pays f e (arm-steps "Ka")) "Co Cc Cb P L R" s d a f e x "mz" test not-zero s d s d c m "mz t b"))))))
 				(list "bli_allJoins" '(J Vf A B C O S Ls Ad Nb Ku Kf Ke Kp Kq Co Cc Cb Ct P L R) '(f n o s d a c m u v) '(t)
 					(λ (f n o s d a c m u v)
 						(let* ((test (sp "(bl_test" s (str o ")"))) (jump (sp "(bl_fuse" n o "(sx_bBranch" n u (str v "))"))) (note (sp "(pr" n (str o ")"))) (wide (sp "(yb_set" d "(natv" (str n ")") "u1)")) (put (λ (k) (sp "(bl_set" s n (str "(sx_pConst " k "))")))))
-							(str "(((blt_branch " f " " n #" /\ blr_compares " n " " o #") /\ " (sp "blt_fork Vf Ls" test jump a c m) #") /\ paLT " m " u100000000) -> "
+							(str "((((blt_branch " f " " n #" /\ blr_compares " n " " o #") /\ " (sp "blt_fork Vf Ls" test jump a c m) #") /\ paLT " m " u100000000" (regular s) " -> "
 								(costs f "mz" "mz" (sp "bli_branches" J "Kf Ku" (pays f "mz" (arm-steps "Kf")) "Co Cc Cb P L R" s d a f "mz mz" note test jump (put "(sx_B1 sx_Z)") wide (put "sx_Z") wide c m "(pAdd u1 (natv" (str n "))") "t b"))))))
 				(list "bli_allHeads" '(J Vf A B C O S Ls Ad Nb Ku Ke Kp Kq Co Cc Cw Ct P L R) '(f e x o a k l u) '(t)
-					(λ (f e x o a k l u) (str "((blt_starts " f " " o #" /\ blt_address Ls " o " (pAdd Ad " a #")) /\ " (sp "blt_params" k e x l) ") -> "
+					(λ (f e x o a k l u) (str "(((blt_starts " f " " o #" /\ blt_address Ls " o " (pAdd Ad " a #")) /\ pNat " a #") /\ "(sp "blt_params" k e x l) ") -> "
 						(costs f e x (sp "bli_headed" J "Ku" (pays f e "Ke") "Co Cc Cw P L R" a f e x o k u l "t b")))))
 				(list "bli_allLifts" '(J Vf A B C O S Ls Ad Nb Ku Kp Kq Zs Dp Ev E Lo Co Cc Cb Ct Rr P L R) '(h i e x r k c) '(q p)
 					(λ (h i e x r k c) (str "(pr (pr " h " (pr " (with i e x) " " r ")) (pr " k " " c #") e. Rr /\ ~ blt_opens " (with i e x) ") -> "
 						E (sp "bli_lifts" J "Ku" (entering i e) "Zs Dp Ev E Lo Co Cc Cb Ct" i e x r h c k "q p P L R b"))))
-				(list "bli_allOpenings" '(J Vf A B C O S Ls Ad Nb Ku Kp Kq Zs Dp Ev E Lo Co Cc Cb Ct Rr Tp Wt P L R N) '(h i e x r k c) '(q p)
-					(λ (h i e x r k c) (str "((pr (pr " h " (pr " (with i e x) " " r ")) (pr " k " " c #") e. Rr /\ blt_opens " (with i e x) #") /\ (pr " (with i e x) " " r #" e. Tp /\ blt_awaits Wt (pr " (with i e x) " " r ") N)) -> "
+				(list "bli_allOpenings" '(J Vf A B C O S Ls Ad Nb Ku Kp Kq Zs Dp Ev E Lo Co Cc Cb Ct Rr Tp Wt P L R N Cn) '(h i e x r k c) '(q p)
+					(λ (h i e x r k c) (str "(((pr (pr " h " (pr " (with i e x) " " r ")) (pr " k " " c #") e. Rr /\ blt_opens " (with i e x) #") /\ blr_fitting Cn " h #") /\ (pr " (with i e x) " " r #" e. Tp /\ blt_awaits Wt (pr " (with i e x) " " r ") N)) -> "
 						E (sp "bli_opening" J "Ku" (entering i e) "Zs Dp Ev E Lo Co Cc Cb Ct" i e x r h c k "q p P L R b"))))))
 		# without them a clause of the branches has more variables than mm0-c takes
-		(define F (congr-lemmas F '((blr_all 24 #t) (blt_fork 7 #t) (blr_forked 23 #f) (blr_stays 5 #t) (bli_most 3 #t))))
+		(define F (congr-lemmas F '((blr_all 24 #t) (blt_fork 7 #t) (blr_forked 23 #f) (blr_stays 5 #t) (bli_most 3 #t) (abl_regsOk 1 #t))))
 		(define F
 			(fold (λ (F clause)
 				(lets ((name (list-ref clause 0)) (params (list-ref clause 1)) (vars (list-ref clause 2)) (inner (list-ref clause 3)) (text (list-ref clause 4)))
