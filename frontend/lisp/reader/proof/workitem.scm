@@ -50,6 +50,8 @@
 				  (pAdd (pAdd u100 (pMul u20 E)) N)")
 			(let* ((bounds `(Lsyl lrlItemBounds ,(down (fst (fst (fst 'anl)))))) (len (down (fst (snd (fst (fst (snd 'anl)))))))
 					(end `(Lsyl lrlWorkEnd (iand ,(fst (snd bounds)) ,len))) (far (nodes 'lrlNewFars bounds end))
-					(kept (carry bounds (fst 'anr) far (down (fst 'anr)))) (go `(Lsyl (!! eal m) ,(down (fst (snd 'anr))))))
-				`(Lsyl (lrl_workRecord hM hA hF) (iand anl (iand (!! iald m (exp (Lmpd (iand anr ,kept) ,go))) ,(snd (snd 'anr)))))))
+					(kept (carry bounds (fst 'anr) far (down 'anr)))
+					# Keep the quantified continuation out of the context generalized over m.
+					(go `(Lsyl (!! alimd m (imim1d (exp (iand anr ,kept)))) (iand anl ,(fst 'anr)))))
+				`(Lsyl (lrl_workRecord hM hA hF) (iand anl (iand (Lmpd ,(fst (snd 'anr)) ,go) ,(snd (snd 'anr)))))))
 ))
