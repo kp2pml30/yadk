@@ -39,7 +39,7 @@
 				(foldr (λ (x p) `(!! eex ,x ,p)) p (if (listed c) '(o) (named-of c)))))
 		(define F (add-theorem F 'blr_pairAtFits '((Bs Y Fo Fn Ax Bx Cx Dx Fv E X Is Yn Js C class) (bound o t s p v z set) (hC "xSet C"))
 			"blr_pairAt Bs Y Fo Fn Ax Bx Cx Dx Fv E X Is Yn Js -> blr_fitting C Y -> blr_fitting C Yn"
-			(named (all-by (λ (p r) `(eori ,p ,r)) (cons `(exp (Lsyl (blr_fitsKnows hC) (iand ,(on 'anl 'anr 'anr 'anl) anr))) (map kept (append (cases (cons "o" V) (cons "s" V)) (new-cases "t" "s" "p" "v" "z"))))))))
+			(all-by (λ (p r) `(eori ,p ,r)) (cons `(exp (Lsyl (blr_fitsKnows hC) (iand ,(on 'anl 'anr 'anr 'anl) anr))) (map kept (append (cases (cons "o" V) (cons "s" V)) (new-cases "t" "s" "p" "v" "z")))))))
 		(define F (add-theorem F 'blr_pairForFits '((Bs Y Fi E X Is Yn Js C class) (bound i n a b c d v o t s p w z set) (hC "xSet C"))
 			"blr_pairFor Bs Y Fi E X Is Yn Js -> blr_fitting C Y -> blr_fitting C Yn"
 			(named `(eori (exp ,(fits (on 'anl 'anr 'anl) 'anr))
