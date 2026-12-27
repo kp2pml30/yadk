@@ -37,9 +37,11 @@
 		# --The step
 		(define (parts i b c d v e)
 			(str "((blp_counts " i #" g h /\ blp_stages " i " " b " " c " " v #" p q) /\ (blp_lambdas " i " " d " " v #" j k /\ (blp_books E " i " " b #" g u w /\ blp_leaves " i " " b " " e " g m z)))"))
-		(def F pub blp_stepSays ((E I B C D V Ec S T class) (dummy g h p q j k u w m z r s set)) wff
-			(str #"E. g E. h E. p E. q E. j E. k E. u E. w E. m E. z (((S = blp_state g p j u m /\ T = blp_state h q k w z) /\ " (parts "I" "B" "C" "D" "V" "Ec") #") /\
-				E. r E. s (g = pr r s /\ blp_callsBelow I B C D r))"))
+		(define says-text (str #"E. g E. h E. p E. q E. j E. k E. u E. w E. m E. z (((S = blp_state g p j u m /\ T = blp_state h q k w z) /\ " (parts "I" "B" "C" "D" "V" "Ec") #") /\
+			E. r E. s (g = pr r s /\ blp_callsBelow I B C D r))"))
+		(def F pub blp_stepSays ((E I B C D V Ec S T class) (dummy g h p q j k u w m z r s set)) wff says-text)
+		# with names for the last 2, which stay closed where the others are opened
+		(theorem F blp_stepSaysAll ((E I B C D V Ec S T class) (bound g h p q j k u w m z r s set)) (str "blp_stepSays E I B C D V Ec S T -> " says-text) 'Lid)
 		(theorem F blp_callC ((F R Y Z class)) "Y = Z -> ((blp_calls F Y -> paLT Y R) <-> (blp_calls F Z -> paLT Z R))" (proof (by congr)))
 		(theorem F blp_callAt ((F R class) (bound y set) (t set)) "A. y (blp_calls F y -> paLT y R) -> (blp_calls F t -> paLT t R)" '(!! get y (Lsyl (bi1d blp_callC) (Lsyl (bi2i mSetEq) Lid))))
 		(define F (add-theorem F 'blp_callsFold `((I N A B C D V Ec Xw G class) (bound r s y t set) ,@(map is-set (append words '(Ec Xw))))

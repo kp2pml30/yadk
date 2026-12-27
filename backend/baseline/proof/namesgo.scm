@@ -51,16 +51,15 @@
 
 		# --All that is known
 		(theorem F blp_beginRanked ((M N A B C O S Nb L E Y class) (bound s l x y n i j k w v z a c d t set) (hM "xSet M") (hN "xSet N") (hY "xSet Y"))
-			(str "(" started #" /\ " begun #") /\ pr M Y e. blr_lispRanked A -> pr N Y e. blr_lispRanked A /\ blr_grown M N A")
+			(str "(" started #" /\ " begun #") /\ pr M Y e. blr_lispRanked A -> (pr N Y e. blr_lispRanked A /\ (blr_widens M N A /\ blr_typesStay M N A)) /\ blr_grown M N A")
 			# opened: 1 the names of rank 2
 			(let* ((was '(Lsyl (!! blr_rankOut n x hM hY) anr)) (rank `(Lsyl (bi1i (!! blr_rankedIs s l x y hM hY)) ,(fst was)))
 					(grown `(iand (Lsyl (!! blp_beginNumbered s c a d) ,(on 'anl 'anr)) (Lsyl (!! blp_beginWider t c x) (iand ,(on 'anl 'anl) ,(snd rank)))))
-					(again `(Lsyl (blr_rankedAgain hM hN hY) (iand (iand ,(fst was) (Lsyl (!! blp_beginRestored s x w v) ,(on 'anl 'anl))) ,grown))) (start (from 1 'anl 'anl)))
+					(again `(Lsyl (blr_rankedAgain hM hN hY) (iand (iand ,(fst was) (Lsyl (!! blp_beginRestored s x w v) ,(on 'anl 'anl))) ,grown))) (start (from 1 'anl 'anl))
+					(keep `(Lsyl (!! blr_lispKeep z i j k w ,V)
+						(iand (iand (Lsyl anl ,start) (iand (iand ,(far start 0) (iand ,(far start 1) ,(far start 2))) (Lsyl anr ,start))) (iand ,(on 'anr 'anr 'anl) ,(on 'anr 'anr 'anr 'anl))))))
 				(named `(iand ,(open (snd was) (list '(n x)
-					`(Lsyl (!! blr_rankIn i j hN hY ,V ,V) (iand (Lsyl ,again anl) (iand ,(on 'anr 'anl) (iand
-						(Lsyl anl (Lsyl (!! blr_lispKeep z i j k w ,V)
-							(iand (iand (Lsyl anl ,start) (iand (iand ,(far start 0) (iand ,(far start 1) ,(far start 2))) (Lsyl anr ,start))) (iand ,(on 'anr 'anr 'anl) ,(on 'anr 'anr 'anr 'anl)))))
-						,(on 'anr 'anr 'anr))))))) ,grown))))
+					`(iand (Lsyl (!! blr_rankIn i j hN hY ,V ,V) (iand (Lsyl ,again anl) (iand ,(on 'anr 'anl) (iand ,(fst keep) ,(on 'anr 'anr 'anr))))) ,(snd keep)))) ,grown))))
 
 		# --The pair of such an item
 		(theorem F blp_enLow ((E class) (h f e x v l set) (bound h2 f2 e2 x2 b2 n w set)) #"pr (pr h (blt_with f e x)) v e. blp_en E /\ blt_starts f l -> v = h"
@@ -70,11 +69,16 @@
 						(tr (on 'anr 'anr) (sym `(Lsyl ,(fst eq) anl)))
 						`(sylc absurd (Lsyl blp_notFirst ,(on 'anr 'anl)) (mpbid (Lsyl blp_startsT (Lsyl ,first anl)) ,(from 2 'anr))))))))))
 		(theorem F blp_knownFor ((N K H Ev class)) "K = H -> (pr N K e. Ev <-> pr N H e. Ev)" (proof (by congr)))
-		(theorem F pub blp_lispNamesGo ((A B C O S Nb E class)) "bls_order A B C O S -> blr_namesGo A B C S Nb (blr_lispRanked A) (blr_later A) (blp_en E)"
+		# INTO from both that the memory has grown, and the names and types of rank 2 with it
+		(define (names-go into)
 			(let ((got `(Lsyl (!! blp_beginRanked s1 l1 x1 y1 n1 i1 j1 k1 w1 v1 z1 a1 c1 d1 t1 ,V ,V ,V)
 						(iand (iand (iand anl ,(on 'anr 'anr 'anr 'anl)) (iand ,(on 'anr 'anr 'anr 'anr) ,(on 'anr 'anr 'anl 'anr))) ,(on 'anr 'anl 'anl)))))
 				(named (foldr (λ (x p) `(!! iald ,x ,p))
-					`(exp (iand (mpbird (Lsyl blp_knownFor (Lsyl (!! blp_enLow h2 f2 e2 x2 b2 n2 w2) (iand ,(on 'anr 'anl 'anr) ,(on 'anr 'anr 'anl 'anl)))) ,(fst got))
-						(Lsyl (bi2i (blr_laterIs ,V ,V ,V)) ,(snd got))))
+					`(exp (iand (mpbird (Lsyl blp_knownFor (Lsyl (!! blp_enLow h2 f2 e2 x2 b2 n2 w2) (iand ,(on 'anr 'anl 'anr) ,(on 'anr 'anr 'anl 'anl)))) ,(fst (fst got)))
+						,(into (snd got) (snd (fst got)))))
 					'(m n h f e x v l)))))
+		(theorem F pub blp_lispNamesGo ((A B C O S Nb E class)) "bls_order A B C O S -> blr_namesGo A B C S Nb (blr_lispRanked A) (blr_later A) (blp_en E)"
+			(names-go (λ (grown calm) `(Lsyl (bi2i (blr_laterIs ,V ,V ,V)) ,grown))))
+		(theorem F pub blp_lispNamesGrow ((A B C O S Nb E class)) "bls_order A B C O S -> blr_namesGo A B C S Nb (blr_lispRanked A) (blr_lispGrows A) (blp_en E)"
+			(names-go (λ (grown calm) `(Lsyl (blr_lispGrowsIn ,V ,V ,V) (iand ,grown ,calm)))))
 	))

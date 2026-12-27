@@ -79,13 +79,13 @@
 
 		# --Names with this number have room wherever others with it are known
 		(theorem F blr_sizeC ((C K Y class)) "K = C -> (pr blc_names K e. Y <-> pr blc_names C e. Y)" (proof (by congr)))
-		(theorem F blr_fitsUpTo ((C Y H class) (t set) (bound c set) (hC "xSet C")) #"blr_upTo Y t /\ (pr blc_names C e. Y /\ blr_fitting C H) -> blr_upTo H t"
+		(theorem F blr_fitsCountNat ((C Y H class) (bound c set) (hC "xSet C")) #"blr_countNat Y /\ (pr blc_names C e. Y /\ blr_fitting C H) -> blr_countNat H"
 			(let ((same-one `(Lsyl (blr_singleThen ,names-set ,V hC) (iand ,(on 'anl 'anr 'anr 'anl) (iand anr ,(on 'anl 'anr 'anr 'anr))))))
-				`(!! iald c (exp (Lmpd (mpbird (Lsyl blr_sizeC ,same-one) ,(on 'anl 'anr 'anl)) (Lsyl (!! eal c) (Lsyl (!! blr_upToAll c) ,(on 'anl 'anl))))))))
+				`(!! iald c (exp (Lmpd (mpbird (Lsyl blr_sizeC ,same-one) ,(on 'anl 'anr 'anl)) (Lsyl (!! eal c) (Lsyl (!! blr_countNatAll c) ,(on 'anl 'anl))))))))
 		(define F (add-public F 'blr_fitsRoom '((A C M Y H class) (hC "xSet C") (hM "xSet M") (hY "xSet Y"))
 			#"pr M Y e. blr_ranked A /\ (pr blc_names C e. Y /\ blr_fitting C H) -> blr_room M A H"
 			(named `(Lmpd (Lsyl (!! blr_roomOut t) (Lsyl anr (Lsyl (bi1i (!! blr_rankedIs s l x y hM hY)) anl)))
-				(!! opsElim t (exp (Lsyl (!! blr_roomOf t) (iand anrl (Lsyl (!! blr_fitsUpTo c hC) (iand anrr ,(on 'anl 'anr)))))))))))
+				(!! opsElim t (exp (Lsyl (!! blr_roomOf t) (iand anrl (Lsyl (!! blr_fitsCountNat c hC) (iand anrr ,(on 'anl 'anr)))))))))))
 
 		# --The generation is at most the last block: where neither is written, and where the first is the same and the second doesn't go down
 		(define same '(La1i mEqId))
@@ -109,6 +109,8 @@
 		(theorem F blr_sameGenOf ((M N A class) (bound g set)) (str (same-gen "g") " -> blr_sameGen M N A") (named (ex '(g) 'Lid)))
 		(theorem F blr_gensFor ((M N A G H class)) (str "G = H -> (" (same-gen "G") " <-> " (same-gen "H") ")") (proof (by congr)))
 		(define (load-nat p) `(Lsyl anl (Lsyl anr (Lsyl blm_loadBits ,p))))
+		(theorem F blr_sameLeft ((M Q X Y Z class)) #"(mem_raw_loadRel M Q u8 X /\ mem_raw_loadRel M Q u8 Y) /\ ~ paLT Y Z -> ~ paLT X Z"
+			`(mpbird (noteqd ,(congr 'congr_paLT '(sylc abp_loadUniq anll anlr) same)) anr))
 		(theorem F blr_sameGenIn ((M N A G class)) (str (same-gen "G") " -> blr_sameGen M N A")
 			(named `(!! opsUseNat g ,(load-nat 'anl) (Lsyl (!! blr_sameGenOf g) (mpbird (Lsyl blr_gensFor anrr) anl)))))
 		(theorem F blr_datedGrown ((M N A class)) #"(blr_dated M A /\ blr_sameGen M N A) /\ blr_grown M N A -> blr_dated N A"
@@ -209,7 +211,7 @@
 		(define (starts-with e x b r) (str "(pr (blt_with (blt_put blc_op_block mz mz (pAdd u1 " b ") mz mz mz) (pAdd u2 " e ") (blr_listed u2 u40 u40 mz " x " mz)) " r ")"))
 		(define (known m h y u r b e x k)
 			(str "(((pr " m " (blr_args " e " " x " " y #") e. blr_sized Ev A Sz /\ blr_fitting Sz " h #") /\ (pr " m " (pr " u " " (starts-with e x b r) #") e. Lo /\ (pNat " b #" /\ blp_knows Bs " h " " e " " x " " b " " k
-				"))) -> pr" m " " k " e. blr_sized Ev A Sz)"))
+				"))) -> pr " m " " k " e. blr_sized Ev A Sz)"))
 		(define one (apply known (map symbol->string bound)))
 		(define F (put F 'decls (cons (list 'def 'blr_knowsSized 'pub (def-text 'blr_knowsSized '((A Bs Ev Sz Lo class) (dummy m h y u r b e x k set)) 'wff (str (all bound) one)) #false) (get F 'decls '()))))
 		(define F (add-theorem F 'blr_knowsSizedAll '((A Bs Ev Sz Lo class) (bound m h y u r b e x k set)) (str "blr_knowsSized A Bs Ev Sz Lo -> " (all bound) one) 'Lid))

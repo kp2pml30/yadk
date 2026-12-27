@@ -34,7 +34,7 @@
 		(define (starts-with e x b r) (str "(pr (blt_with (blt_put blc_op_block mz mz (pAdd u1 " b ") mz mz mz) (pAdd u2 " e ") (blr_listed u2 u40 u40 mz " x " mz)) " r ")"))
 		(define (known m h y u r b e x k)
 			(str "(((pr " m " (blr_args " e " " x " " y #") e. Ev /\ (blr_room " m " A " h #" /\ blr_single " h #")) /\ (pr " m " (pr " u " " (starts-with e x b r) #") e. Lo /\ (pNat " b #" /\ blp_knows Bs " h " " e " " x " " b " " k
-				"))) -> pr" m " " k " e. Ev)"))
+				"))) -> pr " m " " k " e. Ev)"))
 		(define bound '(m h y u r b e x k))
 		(define all (foldr (λ (x r) (str "A. " (symbol->string x) " " r)) "" bound))
 		(define one (apply known (map symbol->string bound)))

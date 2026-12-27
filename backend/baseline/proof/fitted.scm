@@ -1,32 +1,25 @@
-# The names of the items keep the block count through each pair, in a body and into the next one; and in a program of rank 2 a body starts right behind no item
+# The names of the items keep the block count into the next body; and in a program of rank 2 a body starts right behind no item
 (define-library (backend baseline proof fitted)
 	(import (owl toplevel)
 		(core file)
-		(only (logic nat peano logic cong) congr-lemmas)
 		(only (model amd64 mem sem) bkM-nat)
-		(only (frontend sx text terms) el-ex ex leaf open)
+		(only (frontend sx text terms) el-ex ex open)
 		(backend object proof tac)
 		(only (backend object proof simtac) congr)
 		(only (backend baseline proof walk) add-theorem)
 		(only (backend baseline proof common) offset)
 		(only (backend baseline proof items) wits)
-		(only (backend baseline proof lisps) related)
 		(only (backend baseline proof objects) add-public)
-		(only (backend baseline proof pairs) cases new-cases named-of listed all-by pair-names)
 		(only (backend baseline proof quiets) put)
 		(prefix (only (backend baseline proof sized) F) backend/baseline/proof/sized:)
-		(prefix (only (backend baseline proof pairs) F) backend/baseline/proof/pairs:)
 		(prefix (only (backend baseline proof quiets) F) backend/baseline/proof/quiets:)
-		(prefix (only (backend baseline proof numbering) F) backend/baseline/proof/numbering:)
-		(prefix (only (backend baseline proof tidy) F) backend/baseline/proof/tidy:))
+		(prefix (only (backend baseline proof enpairs) F) backend/baseline/proof/enpairs:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/fitted"))
 		(import-unit F backend/baseline/proof/sized:F)
-		(import-unit F backend/baseline/proof/pairs:F)
 		(import-unit F backend/baseline/proof/quiets:F)
-		(import-unit F backend/baseline/proof/numbering:F)
-		(import-unit F backend/baseline/proof/tidy:F)
+		(import-unit F backend/baseline/proof/enpairs:F)
 		(define (str . parts) (foldr string-append "" parts))
 		(define (on . steps) (apply pth (cons 'Lid steps)))
 		(define V 'xSetS)
@@ -34,37 +27,13 @@
 		(define (fits eq p) `(mpbird (Lsyl blr_fittingC ,eq) ,p))
 		(define (ialds names p) (foldr (λ (x p) `(!! iald ,x ,p)) p names))
 
-		# --In a body: each case leaves the names as they are, or gives 1 name a value, or starts a block
-		(theorem F blr_newNot ((X class)) "blr_isNew X -> ~ blc_names = X" '(Lsyl blr_sizeNot blr_newKnown))
-		(define (kept c)
-			(let* ((eq (on 'anl 'anr 'anr 'anl)) (new (if (equal? (car c) "Empty") (on 'anl 'anr 'anl) (on 'anl 'anr 'anl 'anl)))
-					(p `(exp ,(fits eq (if (equal? (list-ref c 3) "Y") 'anr `(Lsyl (blr_fitsPut hC) (iand (Lsyl blr_newNot ,new) anr)))))))
-				(foldr (λ (x p) `(!! eex ,x ,p)) p (if (listed c) '(o) (named-of c)))))
-		(define F (add-theorem F 'blr_pairAtFits '((Bs Y Fo Fn Ax Bx Cx Dx Fv E X Is Yn Js C class) (bound o t s p v z set) (hC "xSet C"))
-			"blr_pairAt Bs Y Fo Fn Ax Bx Cx Dx Fv E X Is Yn Js -> blr_fitting C Y -> blr_fitting C Yn"
-			(named (all-by (λ (p r) `(eori ,p ,r)) (cons `(exp (Lsyl (blr_fitsKnows hC) (iand ,(on 'anl 'anr 'anr 'anl) anr))) (map kept (append (cases (cons "o" V) (cons "s" V)) (new-cases "t" "s" "p" "v" "z"))))))))
-		(define F (add-theorem F 'blr_pairForFits '((Bs Y Fi E X Is Yn Js C class) (bound i n a b c d v o t s p w z set) (hC "xSet C"))
-			"blr_pairFor Bs Y Fi E X Is Yn Js -> blr_fitting C Y -> blr_fitting C Yn"
-			(named `(eori (exp ,(fits (on 'anl 'anr 'anl) 'anr))
-				,(el-ex '(i n a b c d v) `(exp (Lmpd anr (Lsyl (!! blr_pairAtFits o t s p w z hC) ,(on 'anl 'anr)))))))))
-		(define F (add-public F 'blr_objectPairsFit '((Bs C H I K J class) (hC "xSet C") (hH "xSet H") (hI "xSet I") (hK "xSet K") (hJ "xSet J"))
-			#"pr (pr H I) (pr K J) e. blr_objectPairs Bs /\ blr_fitting C H -> blr_fitting C K"
-			(let* ((item '(xSetP (xSetP xSetS (xSetP xSetS xSetS)) xSetS)) (both `(xInjD (xSetP hH hI) (xSetP hK hJ) (xSetP ,V ,item) ,two ,(on 'anr 'anl)))
-					(front `(xInjD hH hI ,V ,item ,(fst both))) (back `(xInjD hK hJ ,V ,V ,(snd both))))
-				(named `(sylc ,(el-ex pair-names (leaf (fits (fst back) `(Lmpd (mpbid (Lsyl blr_fittingC ,(fst front)) ,(on 'anl 'anr)) (Lsyl (!! blr_pairForFits i n a b c d v o t s p w z hC) ,(on 'anr 'anr))))))
-					(Lsyl (!! sx_abE w0 v0 (!! bpr_memberC ,@pair-names)) anl) Lid)))))
-
 		# --Into the next body: `En` of a program of rank 2, whose books are E
-		(define at-text #"E. h E. f E. e E. x E. b (I = pr h (blt_with f e x) /\ ((blt_starts f b /\ Y = h) \/ (blz_starts f b /\ (blp_tidy x /\ E. n E. w (blp_entry E b n w /\ Y = yb_set (blr_args e x h) blr_lispKey (pr n w))))))")
-		(def F pub blp_enAt ((E I Y class) (dummy h f e x b n w set)) wff at-text)
-		(define F (related F 'blp_en '(E) 'blp_enAt))
 		(theorem F blp_madeKnows ((E H F X B Y class) (bound s n w set)) #"pr B (pr s (pr n w)) e. E /\ Y = yb_set (blr_args F X H) blr_lispKey (pr n w) -> blp_knows E H F X B Y"
 			(named `(orld ,(ex '(s n w) 'Lid))))
 		(theorem F blp_entryKnows ((E H F X B Y class) (bound s n w set)) #"blp_entry E B n w /\ Y = yb_set (blr_args F X H) blr_lispKey (pr n w) -> blp_knows E H F X B Y"
 			(named (open 'anl (list '(s) `(Lsyl (!! blp_madeKnows s n w) (iand anr ,(on 'anl 'anr)))))))
 		(theorem F blp_entryFits ((E C H F X B Y class) (bound n w set) (hC "xSet C")) #"E. n E. w (blp_entry E B n w /\ Y = yb_set (blr_args F X H) blr_lispKey (pr n w)) -> blr_fitting C H -> blr_fitting C Y"
 			(named '(!! eex n (!! eex w (exp (Lsyl (blr_fitsKnows hC) (iand (Lsyl (!! blp_entryKnows s1 n w) anl) anr)))))))
-		(theorem F blp_enAll ((E I Y class) (bound h f e x b n w set)) (str "blp_enAt E I Y -> " at-text) 'Lid)
 		(define F (add-public F 'blp_enFits '((E C H G K class) (hC "xSet C") (hH "xSet H") (hG "xSet G") (hK "xSet K")) #"pr (pr H G) K e. blp_en E /\ blr_fitting C H -> blr_fitting C K"
 			(let ((front `(xInjD hH hG ,V (xSetP ,V ,two) ,(on 'anr 'anl))))
 				(named (open '(Lsyl (!! blp_enAll h f e x b n1 w1) (mpbid (Lsyl blp_enIs (La1i (iani (xSetP hH hG) hK))) anl)) (list '(h f e x b)

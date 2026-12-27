@@ -165,7 +165,7 @@
 			"blp_stepSays E blc_any_block b c0 d v e sa sb -> blp_anyTurned E sa sb b"
 			(let* ((parts (on 'anr 'anl 'anr)) (first-of `(Lsyl ,(on 'anr 'anl 'anl) ,(up 2))) (part-at (λ (d lemma . path) `(Lsyl ,lemma (Lsyl ,(apply pth (cons parts path)) ,(up d)))))
 					(part-of (λ (lemma . path) (apply part-at (cons 2 (cons lemma path))))) (counts (from 1 'anr)) (leaves (on 'anr)))
-				(named (open 'Lid (list '(g h p q j k u w y z)
+				(named (open '(Lsyl (!! blp_stepSaysAll g h p q j k u w y z r1 s3) Lid) (list '(g h p q j k u w y z)
 					(open `(Lsyl (!! blp_anyCounts c1 s1 l1) ,(pth parts 'anl 'anl)) (list '(c1 s1 l1)
 						(open (part-at 1 '(!! blp_anyLeaves c2 s2 l2) 'anr 'anr 'anr) (list '(c2 s2 l2)
 							(ex '(c1 s1 l1 p j u w y z) `(iand (iand ,(states-of first-of part-of '(blp_anyStages blp_anyLambdas) counts)

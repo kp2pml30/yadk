@@ -1,0 +1,7 @@
+import "numbering.mm0";
+import "ranks.mm0";
+import "tidy.mm0";
+--| `En` of a program of rank 2, whose books are `E`: a block of rank 0 starts with the names in front of it, one of the text with what the program says of it
+def blp_enAt (E I Y: class) (.h .f .e .x .b .n .w: set): wff = $ E. h E. f E. e E. x E. b (I = pr h (blt_with f e x) /\
+  ((blt_starts f b /\ Y = h) \/ (blz_starts f b /\ (blp_tidy x /\ E. n E. w (blp_entry E b n w /\ Y = yb_set (blr_args e x h) blr_lispKey (pr n w)))))) $;
+def blp_en (E: class) (.j .w: set): class = $ relationClass j w (blp_enAt E j w) $;

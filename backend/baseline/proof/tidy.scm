@@ -20,10 +20,10 @@
 			(let ((row '(mpbid (Lsyl ble_listIs anl) anr)))
 				`(iand ,(fst (fst row)) ,(snd row))))
 		(theorem F blp_listWords ((O P E class) (l set)) "l = ble_list O P E -> blr_areWords l"
-			(named '(!! iald j1 (!! ialda w1 (iand (Lsyl anl blp_listWord) (Lsyl blp_wordBits (Lsyl anr blp_listWord)))))))
+			(with-dummies () '(!! iald j1 (!! ialda w1 (iand (Lsyl anl blp_listWord) (Lsyl blp_wordBits (Lsyl anr blp_listWord)))))))
 		(theorem F blp_listOne ((O P E class) (l j v w set)) #"l = ble_list O P E /\ (pr j v e. l /\ pr j w e. l) -> v = w"
 			(let ((word (λ (side) `(Lsyl anr (Lsyl blp_listWord (iand anl (Lsyl ,side anr)))))))
 				`(Lsyl blp_wordOne (iand ,(word 'anl) ,(word 'anr)))))
 		(theorem F pub blp_tidyList ((O P E class) (l set)) "l = ble_list O P E -> blp_tidy l"
-			(named '(iand blp_listWords (!! iald j1 (!! iald v1 (!! ialda w1 blp_listOne))))))
+			(with-dummies () '(iand blp_listWords (!! iald j1 (!! iald v1 (!! ialda w1 blp_listOne))))))
 	))
