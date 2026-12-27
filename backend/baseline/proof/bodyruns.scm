@@ -9,7 +9,7 @@
 		(only (backend baseline proof walk) add-theorem)
 		(only (backend baseline proof branches) at-terms)
 		(prefix (only (backend baseline proof payoffs) F) backend/baseline/proof/payoffs:))
-	(export F sp all-of body-of inside-of inside-parts under-inside goal-at runs-vars runs-text add-public)
+	(export F sp all-of body-of inside-of inside-parts inside-args inside-is inside-has under-inside goal-at runs-vars runs-text ends-names ends-by add-closed)
 	(begin
 		(define F (unit "backend/baseline/proof/bodyruns"))
 		(import-unit F backend/baseline/proof/payoffs:F)
@@ -21,6 +21,12 @@
 		(define (all-in names p) (foldr (λ (x p) `(!! iald ,x ,p)) p names))
 		(define (add-public F name binders text proof)
 			(put F 'decls (cons (list 'theorem name 'pub (assert-text "theorem" name binders text) (cons proof binders)) (get F 'decls '()))))
+		# a public theorem whose proof has the bound names `(dummies NAMES.. set)`: a local one with them, and the same without
+		(define (add-closed F name binders text proof)
+			(let* ((by (string->symbol (str (symbol->string name) "By"))) (own (λ (b) (eq? (car b) 'dummies))) (open (filter (λ (b) (not (own b))) binders))
+					(count (fold (λ (n b) (if (own b) (+ n (- (length b) 2)) n)) 0 binders)))
+				(add-public (add-theorem F by (map (λ (b) (if (own b) (cons 'bound (cdr b)) b)) binders) text proof) name open text
+					(with-dummies ,(names-of count) (cons by (map car (filter (λ (b) (string? (cadr b))) open)))))))
 
 		# --The words of the statements
 		(define (goal-at block m steps) (sp "blp_ok P L R" block m "(sxd_from1 (cgr_w A mz)) b" steps))
