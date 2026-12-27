@@ -1,0 +1,80 @@
+import "liftopens.mm0";
+import "liftheld.mm0";
+import "liftlonely.mm0";
+import "lonegaps.mm0";
+import "passed.mm0";
+--| What the induction over the source asks of its parts. First the rows of rank 0, each from any state. A name that is bound: its row does it, or only notes that it waits
+def bli_allLets (J Vf A B C O S Ls Ad Nb Kw Ku Kp Kq Co Cc Ct P L R: class) (b: set) (.f .e .x .d .n .o .w .s .a .c .t: set): wff =
+  $ A. f A. e A. x A. d A. n A. o A. w A. s A. a A. c ((blt_let d f n o w /\ blt_text Vf Ls (bl_op s o) a c) ->
+    (A. t (pr (blt_with f e x) t e. Ct ->
+        bli_rows J Vf A B C O S Ls Ad Nb Kw Ku (blt_entering Kp Kq f e) Co Cc P L R s d a f e x (bl_after s n o) (yb_set d (natv n) w) c t b) \/
+      ((w = u1 /\ blr_compares n o) /\ A. t (pr (blt_with f e x) t e. Ct -> bli_waits J Vf A B C O S Ls Ad Nb Kw Ku (blt_entering Kp Kq f e) Co Cc P L R s d a f e x n o c t b)))) $;
+--| One that a branch behind it is fused with is such a comparison, and its row notes that it waits
+def bli_allTests (J Vf A B C O S Ls Ad Nb Kp Kq Co Cc Ct P L R: class) (b: set) (.f .e .x .d .n .o .w .s .a .u .v .t: set): wff =
+  $ A. f A. e A. x A. d A. n A. o A. w A. s A. a A. u A. v ((blt_let d f n o w /\ ~ bl_fuse n o (sx_bBranch n u v) = sx_Z) ->
+    (blr_compares n o /\ A. t (pr (blt_with f e x) t e. Ct ->
+      bli_notes J Vf A B C O S Ls Ad Nb (blt_entering Kp Kq f e) Co Cc P L R s d a f e x n o t b))) $;
+def bli_allDos (J Vf A B C O S Ls Ad Nb Kw Ku Kp Kq Co Cc Ct P L R: class) (b: set) (.f .e .x .o .s .d .a .c .t: set): wff =
+  $ A. f A. e A. x A. o A. s A. d A. a A. c ((blt_do f o /\ blt_text Vf Ls (bl_op s o) a c) -> A. t (pr (blt_with f e x) t e. Ct ->
+    bli_rows J Vf A B C O S Ls Ad Nb Kw Ku (blt_entering Kp Kq f e) Co Cc P L R s d a f e x s d c t b)) $;
+--| The end of a body: its code is within the first 2^32 octets
+def bli_allEnds (J Vf A B C O S Ls Ad Nb Ku Kp Kq Co Cc Ct P L R: class) (b: set) (.f .e .x .o .s .d .a .c .p .t: set): wff =
+  $ A. f A. e A. x A. o A. s A. d A. a A. c A. p ((blt_end f e x o /\ ((sx_isNat p /\ natv p = pAdd Ad c) /\ blt_text Vf Ls (bl_end s o Ls p) a c)) ->
+    (paLT c u100000000 /\ A. t (pr (blt_with f e x) t e. Ct -> bli_lasts J Vf A B C O S Ls Ad Nb Ku (blt_entering Kp Kq f e) Co Cc P L R s d a f e x c t b))) $;
+--| A branch on a name, with `Ka` steps for its arms, and one on a comparison that waits, with `Kf`
+def bli_allForks (J Vf A B C O S Ls Ad Nb Ku Ka Ke Kp Kq Co Cc Cb Ct P L R: class) (b: set) (.f .e .x .n .s .d .a .c .m .t: set): wff =
+  $ A. f A. e A. x A. n A. s A. d A. a A. c A. m (((blt_branch f n /\ blt_fork Vf Ls (bl_test s (sx_bWord n)) (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) a c m) /\ paLT m u100000000) ->
+    A. t (pr (blt_with f e x) t e. Ct -> bli_branches J Vf A B C O S Ls Ad Nb Ka Ku (pAdd (blt_entering Kp Kq f e) (pAdd Ke (pAdd Ka Ku))) Co Cc Cb P L R
+      s d a f e x mz (bl_test s (sx_bWord n)) (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) s d s d c m mz t b)) $;
+def bli_allJoins (J Vf A B C O S Ls Ad Nb Ku Kf Ke Kp Kq Co Cc Cb Ct P L R: class) (b: set) (.f .n .o .s .d .a .c .m .u .v .t: set): wff =
+  $ A. f A. n A. o A. s A. d A. a A. c A. m A. u A. v ((((blt_branch f n /\ blr_compares n o) /\
+      blt_fork Vf Ls (bl_test s o) (bl_fuse n o (sx_bBranch n u v)) a c m) /\ paLT m u100000000) ->
+    A. t (pr (blt_with f mz mz) t e. Ct -> bli_branches J Vf A B C O S Ls Ad Nb Kf Ku (pAdd (blt_entering Kp Kq f mz) (pAdd Ke (pAdd Kf Ku))) Co Cc Cb P L R
+      s d a f mz mz (pr n o) (bl_test s o) (bl_fuse n o (sx_bBranch n u v)) (bl_set s n (sx_pConst (sx_B1 sx_Z))) (yb_set d (natv n) u1)
+      (bl_set s n (sx_pConst sx_Z)) (yb_set d (natv n) u1) c m (pAdd u1 (natv n)) t b)) $;
+def bli_allHeads (J Vf A B C O S Ls Ad Nb Ku Ke Kp Kq Co Cc Cw Ct P L R: class) (b: set) (.f .e .x .o .a .k .l .u .t: set): wff =
+  $ A. f A. e A. x A. o A. a A. k A. l A. u (((blt_starts f o /\ blt_address Ls o (pAdd Ad a)) /\ blt_params k e x l) ->
+    A. t (pr (blt_with f e x) t e. Ct -> bli_headed J Vf A B C O S Ls Ad Nb Ku (pAdd (blt_entering Kp Kq f e) Ke) Co Cc Cw P L R a f e x o k u l t b)) $;
+--| The pairs `Rr` of the higher ranks, where `E` is what is kept: the row of an item that opens no body, and of one that does, where `N` bodies are still to end
+def bli_allLifts (J Vf A B C O S Ls Ad Nb Ku Kp Kq Zs Dp Ev E Lo Co Cc Cb Ct Rr P L R: class) (b: set) (.h .i .e .x .r .k .c .q .p: set): wff =
+  $ A. h A. i A. e A. x A. r A. k A. c ((pr (pr h (pr (blt_with i e x) r)) (pr k c) e. Rr /\ ~ blt_opens (blt_with i e x)) ->
+    E. q E. p bli_lifts J Vf A B C O S Ls Ad Nb Ku (blt_entering Kp Kq i e) Zs Dp Ev E Lo Co Cc Cb Ct i e x r h c k q p P L R b) $;
+def bli_allOpenings (J Vf A B C O S Ls Ad Nb Ku Kp Kq Zs Dp Ev E Lo Co Cc Cb Ct Rr Tp Wt P L R N: class) (b: set) (.h .i .e .x .r .k .c .q .p: set): wff =
+  $ A. h A. i A. e A. x A. r A. k A. c (((pr (pr h (pr (blt_with i e x) r)) (pr k c) e. Rr /\ blt_opens (blt_with i e x)) /\
+      (pr (blt_with i e x) r e. Tp /\ blt_awaits Wt (pr (blt_with i e x) r) N)) ->
+    E. q E. p bli_opening J Vf A B C O S Ls Ad Nb Ku (blt_entering Kp Kq i e) Zs Dp Ev E Lo Co Cc Cb Ct i e x r h c k q p P L R b) $;
+--| All the rows of rank 0 together
+def bli_table (J Vf A B C O S Ls Ad Nb Kw Ku Ka Kf Ke Kp Kq Co Cc Cb Ct Cw P L R: class) (b: set): wff =
+  $ ((bli_allLets J Vf A B C O S Ls Ad Nb Kw Ku Kp Kq Co Cc Ct P L R b /\ bli_allTests J Vf A B C O S Ls Ad Nb Kp Kq Co Cc Ct P L R b) /\
+      (bli_allDos J Vf A B C O S Ls Ad Nb Kw Ku Kp Kq Co Cc Ct P L R b /\ bli_allEnds J Vf A B C O S Ls Ad Nb Ku Kp Kq Co Cc Ct P L R b)) /\
+    ((bli_allForks J Vf A B C O S Ls Ad Nb Ku Ka Ke Kp Kq Co Cc Cb Ct P L R b /\ bli_allJoins J Vf A B C O S Ls Ad Nb Ku Kf Ke Kp Kq Co Cc Cb Ct P L R b) /\
+      bli_allHeads J Vf A B C O S Ls Ad Nb Ku Ke Kp Kq Co Cc Cw Ct P L R b) $;
+--| All that the induction asks where `N` branches are open: `E` is `Eh` where that's 0, and `Eg` within an arm. What the loop does between 2 items has `Lo` for a body
+def bli_steps (J Vf A B C O S Ls Ad Nb Kw Ku Ke Kp Kq Zs Dp Ev Eg E Lo Cn Co Cc Cb Ct Rr En Tp Wt P L R N: class) (b: set): wff =
+  $ (((blr_links E /\ blr_quiet A B C S Nb Ev E Lo) /\ (blr_namesGo A B C S Nb Ev E En /\ blr_finer Eg E)) /\
+      ((bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Kq Zs Dp Ev E (blr_lonely Ev Cn Lo) Co Cc Cb P L R b /\
+          bli_passes J Vf A B C O S Ls Ad Nb Kp Kq Zs Dp Ev E (blr_lonely Ev Cn Lo) Co Cc Cb P L R b) /\
+        (bli_closes J Vf A B C O S Ls Ad Nb Zs Dp Ev E (blr_lonely Ev Cn Lo) Co Cc Cb Ke P L R b /\ bli_begins J Vf A B C O S Ls Ad Nb Zs Dp Ev E Lo Co Cc Cb Kp Kq P L R b))) /\
+    (bli_allLifts J Vf A B C O S Ls Ad Nb Ku Kp Kq Zs Dp Ev E Lo Co Cc Cb Ct Rr P L R b /\
+      bli_allOpenings J Vf A B C O S Ls Ad Nb Ku Kp Kq Zs Dp Ev E Lo Co Cc Cb Ct Rr Tp Wt P L R N b) $;
+--| Each item of a pair is of a higher rank, and finds room for the words it reads
+def bli_pairs (A S Dp Rr: class) (.h .f .r .k .c .i .e .x .m .l: set): wff =
+  $ A. h A. f A. r A. k A. c (pr (pr h (pr f r)) (pr k c) e. Rr -> E. i E. e E. x (f = blt_with i e x /\
+    (~ blt_isLow i /\ A. m (blr_allowed m A S Dp i e x -> blr_roomy m A)))) $;
+--| The names of a higher rank that fit still do behind an item, and at the start of a block
+def bli_fits (Cn Rr En: class) (.h .f .r .k .c: set): wff = $ A. h A. f A. r A. k A. c ((pr (pr h (pr f r)) (pr k c) e. Rr /\ blr_fitting Cn h) -> blr_fitting Cn k) /\
+  A. h A. f A. k ((pr (pr h f) k e. En /\ blr_fitting Cn h) -> blr_fitting Cn k) $;
+--| `Cr` has the way from the items `r` behind a branch to those of its 2nd arm
+def bli_ways (Rr Wt Tp Cr: class) (.u .v .r .f .s .n: set): wff = $ A. u A. v A. r A. f A. s A. n (
+  ((blt_passed Rr Wt Tp n r (pr f s) /\ blt_awaits Wt (pr f s) n) /\ ((r e. Tp /\ ~ n = mz) /\ ~ blt_opens f)) -> pr (pr u r) (pr v (pr f s)) e. Cr) $;
+--| What doesn't depend on the program that runs: the ledger, `Lo`, the pairs
+def bli_ground (A B C S Nb Kw Ku Ka Kf Ke Kp Kq Zs Dp Ev Eg Lo Cr Cn Ct Cw Rr En Tp Wt: class): wff =
+  $ ((((pNat B /\ pNat Kw) /\ (pNat Ku /\ (pNat Ka /\ pNat Kf))) /\ (pNat Ke /\ blt_paysEnter Ct Kp Kq)) /\ ((bli_once Ct /\ bli_once Cw) /\ bli_total Cw)) /\
+    ((((blr_says A Nb Lo /\ blr_lowsGo Lo) /\ (blr_lone Cn Ev Lo /\ blr_dates A Ev)) /\ ((blr_begunOnly A Lo /\ blr_blocksGo A B C S Nb Lo) /\
+        (blr_topmost A S Zs Dp Lo Wt /\ blr_undoes A B C S Nb Ev Eg Lo Cr))) /\
+      (((blt_weighsLow Wt /\ blt_weighsHigh Rr Wt) /\ blt_kept Rr Tp) /\ ((bli_pairs A S Dp Rr /\ bli_fits Cn Rr En) /\ bli_ways Rr Wt Tp Cr))) $;
+def bli_given (J Vf A B C O S Ls Ad Nb Kw Ku Ka Kf Ke Kp Kq Zs Dp Ev Eg Eh Lo Cr Cn Co Cc Cb Ct Cw Rr En Tp Wt P L R: class) (.b .n: set): wff =
+  $ bli_ground A B C S Nb Kw Ku Ka Kf Ke Kp Kq Zs Dp Ev Eg Lo Cr Cn Ct Cw Rr En Tp Wt /\ A. b (
+    (bli_table J Vf A B C O S Ls Ad Nb Kw Ku Ka Kf Ke Kp Kq Co Cc Cb Ct Cw P L R b /\ bli_meets J Vf A B C O S Ls Ad Nb Zs Dp Ev Eg (blr_lonely Ev Cn Lo) Co Cc Cb Kp Kq P L R b) /\
+    (bli_steps J Vf A B C O S Ls Ad Nb Kw Ku Ke Kp Kq Zs Dp Ev Eg Eh Lo Cn Co Cc Cb Ct Rr En Tp Wt P L R mz b /\
+      A. n ((pNat n /\ ~ n = mz) -> bli_steps J Vf A B C O S Ls Ad Nb Kw Ku Ke Kp Kq Zs Dp Ev Eg Eg Lo Cn Co Cc Cb Ct Rr En Tp Wt P L R n b))) $;

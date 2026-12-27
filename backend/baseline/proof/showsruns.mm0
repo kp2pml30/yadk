@@ -1,0 +1,6 @@
+import "given.mm0";
+import "waitruns.mm0";
+--| What the source shows runs: the blocks `r` of a program, where no branch is open behind them, from what the rows and the loop give
+theorem bli_showsBlocks (J Vf A B C O S Ls Ad Nb Kw Ku Ka Kf Ke Kp Kq Zs Dp Ev Eg Eh Lo Cr Cn Co Cc Cb Ct Cw Rr En Tp Wt P L R: class) {b: set} (s d h r i x c j: set) (sA: $ xSet A $):
+  $ (bli_given J Vf A B C O S Ls Ad Nb Kw Ku Ka Kf Ke Kp Kq Zs Dp Ev Eg Eh Lo Cr Cn Co Cc Cb Ct Cw Rr En Tp Wt P L R /\ blt_shows Vf Ls Ad Rr En (blt_is u1 s d h r i x c j)) /\
+    (blt_awaits Wt c mz /\ (r e. Tp /\ blr_fitting Cn h)) -> bli_blocks J Vf A B C O S B Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R h r i x c j b $;
