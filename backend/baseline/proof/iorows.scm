@@ -110,7 +110,7 @@
 					(chain-end (chain-by (chain-by (chain-from to) 7 (post 1) (λ (to low) `(Lsyl (!! ,(string->symbol (call-name k)) ,(name-at in 8)) (iand ,to ,low)))) 3 (post 2)
 						(chain-mov (own-reg (next-reg in)) (fixed-reg 0))))))
 				(bundled next)))
-		# behind `bundled` only the last memory and the register of `take` are known: the names between them are free again for the call, and those behind it for `given`
+		# constants keep the ELF, so only the names in front of the mark and the last memory and position are in use: the last constant starts at the mark again, since `given` binds 25
 		(define (marked next) (λ (st) (next (set-all st 'mark (has st 'next)))))
 		(define (restart next)
 			(λ (st) (if (< (- (has st 'next) (has st 'mark)) 12) (error "iorows: the last name is in use" (has st 'next)) (next (set-all st 'next (has st 'mark))))))
@@ -167,7 +167,8 @@
 			(define call (+ 3 (length mmap-constants)))
 			(add-io F "Mmap" "sink-mmap" "mmap" '(("Cb" hY)) 'blr_mmapIs mmap-ways (cons move-few (map (λ (c) const-contract) mmap-constants))
 				(λ (operand end)
-					(marked (moving (way 2) '((Qb . "b")) (operand 1) 6 (way 3)
-						(foldr (λ (c next) (setting (way (car c)) (cdr c) (way (+ (car c) 1)) next)) (restart (calling (way call) (saved "emit-constant" 1) 9 end))
+					(moving (way 2) '((Qb . "b")) (operand 1) 6 (way 3)
+						(marked (foldr (λ (c next) (let ((step (setting (way (car c)) (cdr c) (way (+ (car c) 1)) next))) (if (= (car c) (- call 1)) (restart step) step)))
+							(calling (way call) (saved "emit-constant" 1) 9 end)
 							(zip cons (iota 3 1 call) mmap-constants)))))))
 ))
