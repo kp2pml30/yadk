@@ -1,4 +1,4 @@
-import "listsets.mm0";
+import "partsets.mm0";
 import "stilllo.mm0";
 import "pushcourse.mm0";
 import "pairs.mm0";

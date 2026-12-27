@@ -1,0 +1,6 @@
+import "cutprogram.mm0";
+import "numbering.mm0";
+import "ranks.mm0";
+--| What an entry says is all that the books `E` say of its block
+theorem blp_entryOnly (E K B N X: class) (hB: $ xSet B $) (hN: $ xSet N $) (hX: $ xSet X $):
+  $ blp_entries E K /\ blp_entry E B N X -> blp_onlyAt E B (pr N X) $;
