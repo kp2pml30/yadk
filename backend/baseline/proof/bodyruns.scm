@@ -9,7 +9,7 @@
 		(only (backend baseline proof walk) add-theorem)
 		(only (backend baseline proof branches) at-terms)
 		(prefix (only (backend baseline proof payoffs) F) backend/baseline/proof/payoffs:))
-	(export F sp all-of body-of inside-of inside-parts under-inside goal-at runs-vars runs-text add-public)
+	(export F sp all-of body-of inside-of inside-parts inside-args inside-is inside-has under-inside goal-at runs-vars runs-text ends-names ends-by add-closed)
 	(begin
 		(define F (unit "backend/baseline/proof/bodyruns"))
 		(import-unit F backend/baseline/proof/payoffs:F)
@@ -21,6 +21,12 @@
 		(define (all-in names p) (foldr (λ (x p) `(!! iald ,x ,p)) p names))
 		(define (add-public F name binders text proof)
 			(put F 'decls (cons (list 'theorem name 'pub (assert-text "theorem" name binders text) (cons proof binders)) (get F 'decls '()))))
+		# a public theorem whose proof has the bound names `(dummies NAMES.. set)`: a local one with them, and the same without
+		(define (add-closed F name binders text proof)
+			(let* ((by (string->symbol (str (symbol->string name) "By"))) (own (λ (b) (eq? (car b) 'dummies))) (open (filter (λ (b) (not (own b))) binders))
+					(count (fold (λ (n b) (if (own b) (+ n (- (length b) 2)) n)) 0 binders)))
+				(add-public (add-theorem F by (map (λ (b) (if (own b) (cons 'bound (cdr b)) b)) binders) text proof) name open text
+					(with-dummies ,(names-of count) (cons by (map car (filter (λ (b) (string? (cadr b))) open)))))))
 
 		# --The words of the statements
 		(define (goal-at block m steps) (sp "blp_ok P L R" block m "(sxd_from1 (cgr_w A mz)) b" steps))
@@ -92,16 +98,17 @@
 				#") /\ " (body-of m "Z" "Is" "(pr (blt_with Fi E X) Is)" "Y" u o r) #")) /\ " (sp "blr_ends J Vf" m "A B C O S G Ij H W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Js (blm_and" u "Xb)" r "Nc P L R N b") ") -> " (goal-at "bln_go" m n)))
 		(define F (at-terms F "bli_runsAt" '(J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N) '((b set))
 			"blr_runs J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y T Fi E X Is I Xb Js Ij Na Nc P L R N b" runs-vars '() runs-text))
-		(define goes-args '(J Vf A B C O S Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I X Js Ij))
-		(define goes-is "bli_goes J Vf A B C O S Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I X Js Ij b")
+		(define goes-args '(J Vf A B C O S Z Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I X Js Ij))
+		(define goes-is "bli_goes J Vf A B C O S Z Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I X Js Ij b")
 		(define some-item #"E. k E. e E. x E. l (Ra = pr (blt_with k e x) l /\ ~ blt_opens (blt_with k e x))")
-		(define goes-vars '(g h w z f k e x l t v a c n))
-		(define (goes-text g h w z f k e x l t v a c n)
-			(str "(" (sp "Ra = pr (blt_with" k e (str x ")") l) #" /\ " (sp "X = pr" t v) ") -> " (sp "blr_runs J Vf A B C O S" g h w z f "Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y" t k e x l "I" v "Js Ij" a c "P L R" n "b")))
-		(define goes-in (str "(" some-item #" /\ ((pNat I /\ pNat Ij) /\ ~ paLT Ij I))"))
+		(define goes-vars '(g h w f k e x l t v a c n))
+		(define (goes-text g h w f k e x l t v a c n)
+			(str "(" (sp "Ra = pr (blt_with" k e (str x ")") l) #" /\ " (sp "X = pr" t v) ") -> " (sp "blr_runs J Vf A B C O S" g h w "Z" f "Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y" t k e x l "I" v "Js Ij" a c "P L R" n "b")))
+		(define goes-in (str "((" some-item #" /\ ((pNat I /\ pNat Ij) /\ ~ paLT Ij I)) /\ bli_sums Ct Ra Js)"))
 		(define any-is (str "bli_any" (substring goes-is 4 (string-length goes-is))))
-		(def F bli_anygoes ((J Vf A B C O S Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I X Js Ij class) (b set) (dummy g h w z f k e x l t v a c n set)) wff (closed goes-vars goes-text))
-		(def F bli_goes ((J Vf A B C O S Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I X Js Ij class) (b set) (dummy k e x l set)) wff (str goes-in #" /\ " any-is))
+		(def F bli_anygoes ((J Vf A B C O S Z Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I X Js Ij class) (b set) (dummy g h w f k e x l t v a c n set)) wff (closed goes-vars goes-text))
+		(def F bli_sums ((C R T class) (dummy n m set)) wff "A. n (blt_sum C R n -> E. m blt_sum C T m)")
+		(def F bli_goes ((J Vf A B C O S Z Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I X Js Ij class) (b set) (dummy k e x l set)) wff (str goes-in #" /\ " any-is))
 		(define F (add-theorem F 'bli_goesFirst `((,@goes-args class) (b set) (bound k e x l set)) (str goes-is " -> " goes-in #" /\ " any-is) (named 'Lid)))
 		(define F (add-theorem F 'bli_goesSet `((,@goes-args class) (b set) (bound ,@goes-vars set)) (str goes-in #" /\ " (closed goes-vars goes-text) " -> " goes-is) (named 'Lid)))
 		(define F (at-terms F "bli_goesAt" goes-args '((b set)) any-is goes-vars '() goes-text))
@@ -114,7 +121,7 @@
 		(define next-args '(J Vf M A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Zs Dp Ev Eh Lo Co Cc Cb Ct Hw Sr D Y Ra I T Xb Js Ij Un Q Rg Na Nc P L R Ns N))
 		(define next-hyps
 			(list (list 'hT (str "Gi -> " turns-head)) (list 'hLink "Gi -> blr_links Eh")
-				(list 'hB "Gi -> bli_goes J Vf A B C O S Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I (pr T Xb) Js Ij b")
+				(list 'hB "Gi -> bli_goes J Vf A B C O S Z Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct P L R Sr D Y Ra I (pr T Xb) Js Ij b")
 				(list 'hReady #"Gi -> blm_ready P L M A Ns /\ pNat N") (list 'hRow #"Gi -> blr_rowed J A L /\ blr_says A Nb Lo") (list 'hBz "Gi -> blr_between B C Z") (list 'hMost "Gi -> paLT Ij blc_most")
 				(list 'hSum #"Gi -> blt_sum Ct Ra Na /\ blt_sum Ct Js Nc") (list 'hF "Gi -> blr_unfused Hw T")
 				(list 'hI (str "Gi -> " (inside-of "M" "G" "H" "W" "Z" "F" "Hw" "Ra" "Ra" "Y" "Un" "Sr" "D" "I" "Q" "Rg" "Ns" "(pAdd Na N)")))
@@ -124,18 +131,18 @@
 					# what is known behind `enter`: the item, the state there with its parts, and what is known of it besides
 					(g3 (λ (h) `(Lsyl ,h ,(up 3)))) (item (λ steps (apply pth (cons (at 3 1) steps)))) (st (λ steps (apply pth (cons (at 3 2) steps))))
 					(which (st 'anr 'anl 'anr 'anr)) (ready (st 'anl 'anr)))
-				(with-dummies ,(names-of 2) `(Lmpd ,(fst first) ,(elim names `(exp
+				(with-dummies ,(names-of 2) `(Lmpd ,(pth first 'anl 'anl) ,(elim names `(exp
 					(Lmpd (iand (iand (iand (iand ,(fst (g1 'hReady)) ,(g1 'hBz)) ,(on 'anr 'anr)) (mpbid (Lsyl bli_listC ,(on 'anr 'anl)) ,(g1 'hI)))
 							,(all-in '(a c t) `(exp ,(under-inside (on 'anr 'anl 'anl) inside-parts
 								`(Lmpd (iand (iand
 											(iand
 												(iand (iand (iand (iand (iand ,(pth ready 'anl 'anl) ,(snd (g3 'hReady))) ,(snd ready)) ,(fst (g3 'hRow))) ,(snd (g3 'hRow))) ,(st 'anr 'anl 'anl))
 												(iand (iand (iand ,(st 'anr 'anl 'anr 'anl) (Lmpd ,which (eord (exp (mpbird (Lsyl bli_unfusedC anr) (La1i (ax_mp tru bli_unfusedNone)))) (exp (mpbird (Lsyl bli_unfusedC anr) (Lsyl hF ,(up 4)))))))
-														(iand ,(g3 'hBz) (iand ,(g3 (pth first 'anr 'anr)) ,(g3 'hMost))))
+														(iand ,(g3 'hBz) (iand ,(g3 (pth first 'anl 'anr 'anr)) ,(g3 'hMost))))
 													(iand (mpbid (Lsyl bli_sumListC ,(item 'anl)) ,(fst (g3 'hSum))) ,(snd (g3 'hSum)))))
 											anr)
 										(Lsyl (bli_endsMove sM xSetS sY sY) (iand (iand ,(st 'anr 'anr) ,(g3 'hLink)) ,(g3 'hEnd))))
 									(Lsyl (bli_runsAt ,@(map (λ (x) 'xSetS) '(m v k h s d i q g n)) sQ sRg sUn) (Lmpd (iand ,(item 'anl) ,same)
-										(Lsyl (bli_goesAt sG sH sW sZ sF xSetS xSetS xSetS xSetS sT sXb sNa sNc sN) ,(g3 (snd goes))))))))))
+										(Lsyl (bli_goesAt sG sH sW sF xSetS xSetS xSetS xSetS sT sXb sNa sNc sN) ,(g3 (snd goes))))))))))
 						(Lsyl (bli_turnsAt sG sH sW sZ sF sM sHw sNs blm_addSet sSr sD sI sQ sRg sY sUn xSetS xSetS xSetS xSetS) ,(g1 'hT))))))))))
 ))

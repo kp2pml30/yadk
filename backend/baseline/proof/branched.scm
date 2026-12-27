@@ -169,7 +169,7 @@
 		(define (nat-go g) (nats (g 'hTc) (nat-end g)))
 		(define (nat-meet g) (nats (g 'hKm) (nats (g 'hKa) (nat-end g))))
 		(define (times g x) `(sylc pMulNat ,(g 'hKu) ,x))
-		(define arm-hyps (append go-hyps '(hOrder hBz hArm hUn hEv hLo hCr hReady hTc sX sRa sRc)))
+		(define arm-hyps (append go-hyps '(hOrder hBz hArm hUn hEv hLo hCr hReady hTc sX sRa sRc hStart sG)))
 		(define F (station F 'blr_atArm arm-hyps '(m a s d y g)
 			(str #"Gi /\ ((" (inv "m") #" /\ " (inner "m" "a" "Im" "s" "d" "g" "mz" "Rd" later "y" u2s) #") /\ (" (at-item "m") #" /\ " (gone "Ax" "g" "Rn") ")) -> "
 				(goal "bln_second_arm" "m" (n-arm "Ax")))
@@ -178,7 +178,7 @@
 					(all0 (on 'anr 'anl)) (same-arm (on 'anr 'anr 'anl 'anl)) (blocks (on 'anr 'anr 'anl 'anr)) (again (on 'anr 'anr 'anr 'anl)) (open (on 'anr 'anr 'anr 'anr))
 					(order (g 'hOrder)) (keeps `(iand ,order (Lsyl blm_sameLess (iand (Lsyl blr_armingBehind ,order) ,same-arm))))
 					(undo (λ (from set) `(Lmpd (iand ,same-arm ,blocks) (Lsyl (blr_undoesAt sM xSetS xSetS ,from ,set) ,(g 'hUn)))))
-					(names `(Lmpd (iand (iand ,(g 'hEv) ,(snd kept0)) ,again) ,(fst (undo 'sY 'sY)))) (reads `(Lmpd (iand ,again (iand ,(g 'hLo) ,(g 'hCr))) ,(snd (undo '(xSetP sU sRa) `(xSetP ,set-2 sRc))))))
+					(names `(Lmpd (iand (iand ,(g 'hEv) ,(snd kept0)) (iand ,again (Lsyl (!! blr_sameGenAt p2 sG) (iand (Lsyl blr_allGen ,(pth (g 'hStart) 'anl 'anr 'anl)) (Lsyl blr_allGen ,all0))))) ,(fst (undo 'sY 'sY)))) (reads `(Lmpd (iand ,again (iand ,(g 'hLo) ,(g 'hCr))) ,(snd (undo '(xSetP sU sRa) `(xSetP ,set-2 sRc))))))
 				(named (open-from (on 'anr 'anl 'anr)
 					`(Lmpd (iand (iand ,(ready-by (before 'anl) (nat-go h) (before 'anr 'anl 'anr)) ,(before 'anr 'anr 'anr))
 							(iand (iand ,(on 'anr 'anl) ,(before 'anr 'anl 'anl 'anr)) (!! iald n (!! iald o (!! iald r (exp
@@ -202,7 +202,7 @@
 							(iand ,(on 'anr 'anr 'anl) ,(on 'anl 'anr 'anr 'anr)))))))))
 					(Lsyl (blr_meetsAt xSetS ,set-2 xSetS xSetS xSetS xSetS xSetS blm_addSet) ,(g 'hMeet))))))
 
-		(define gap-hyps (append (filter (λ (h) (not (eq? h 'sX))) meet-hyps) '(hGap hTb sG)))
+		(define gap-hyps (append (filter (λ (h) (not (eq? h 'sX))) meet-hyps) '(hGap hTb)))
 		(define F (station F 'blr_gapTill gap-hyps '(m y g x c)
 			(str #"Gi /\ (" (inv "m") #" /\ " (gone "x" "g" "Rn") ") -> "
 				(sp "blr_till J Vf m A B C O S c Im" log-in "w" next-end "f Ls Ad Nb Ku" ends "bln_next mz y" later u2s "g Tc P L R" (n-gap "x") "b"))
