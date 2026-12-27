@@ -6,6 +6,7 @@
 (define-library (backend baseline proof iorows)
 	(import (owl toplevel)
 		(core file)
+		(only (core mm1) with-dummies)
 		(only (model amd64 mem sem) bkM-nat bkM-lt)
 		(only (frontend sx baseline proof blocks) number-text)
 		(backend object proof tac)
@@ -73,7 +74,8 @@
 		(define (changes k) (if (= k 0) "Rn" (strs (list "(ms " (changes (- k 1)) ")"))))
 		(define left 9)
 		(theorem F blr_count9 ((Rn class)) (strs (list "pNat Rn -> pAdd " (number-text left) " Rn = " (changes left))) (proof (by lia)))
-		(define (names st k) (map (λ (i) (name-at st i)) (iota 0 1 k)))
+		(theorem F blr_linkedFixed ((J Vf A O Ad class)) "blr_linked J Vf A O Ad -> blr_fixed J A" (with-dummies (w) 'anr))
+		(define (names st k)(map (λ (i) (name-at st i)) (iota 0 1 k)))
 		(define (regs-of st) (pth (has st 'was) 'anl 'anr))
 		# the call of `free`, whose text behind is a set by SET. The registers in front of the row are those of `bl_free` then
 		(define (freeing back set next)
@@ -82,7 +84,7 @@
 					(let ((was (has st 'was)))
 						(next (set-all st 'was `(iand (iand ,(pth was 'anl 'anl) (Lsyl (!! blr_freeRegs ,@(names st 5)) ,(regs-of st))) ,(snd was)))))))
 			(via-turn free-few
-				(λ (st) (let ((pre `(Lsyl (!! blr_freePre ,@(names st 4)) ,(regs-of st)))) `(iand ,(fst pre) (iand ,(snd pre) (iand (La1i ,set) ,(pth (has st 'rest) 'anl 'anr 'anr))))))
+				(λ (st) (let ((pre `(Lsyl (!! blr_freePre ,@(names st 4)) ,(regs-of st)))) `(iand ,(fst pre) (iand ,(snd pre) (iand (La1i ,set) (Lsyl blr_linkedFixed ,(pth (has st 'rest) 'anl 'anr)))))))
 				(freed (relabel (λ (st) (snd (regs-of st)))
 					(replace 'places (λ (st) (sym (fst '(La1i blr_freeIs))))
 						(requeue (λ (st) (sym (snd '(La1i blr_freeIs)))) (bundled (returned back next))))))))
@@ -108,9 +110,10 @@
 					(chain-end (chain-by (chain-by (chain-from to) 7 (post 1) (λ (to low) `(Lsyl (!! ,(string->symbol (call-name k)) ,(name-at in 8)) (iand ,to ,low)))) 3 (post 2)
 						(chain-mov (own-reg (next-reg in)) (fixed-reg 0))))))
 				(bundled next)))
-		# behind `bundled` only the last memory is known, so its name has to stay and those in front are free again: `given` binds these
+		# behind `bundled` only the last memory and the register of `take` are known: the names between them are free again for the call, and those behind it for `given`
+		(define (marked next) (λ (st) (next (set-all st 'mark (has st 'next)))))
 		(define (restart next)
-			(λ (st) (if (< (has st 'next) (+ (list-ref given-contract 4) 1)) (error "iorows: the last name is in use" (has st 'next)) (next (set-all st 'next 0)))))
+			(λ (st) (if (< (- (has st 'next) (has st 'mark)) 12) (error "iorows: the last name is in use" (has st 'next)) (next (set-all st 'next (has st 'mark))))))
 
 		# --Rows
 		(define all-names '((Qa "a" X) (Qb "b" Y) (Qc "c" Z) (Qd "d" Lw)))
@@ -164,7 +167,7 @@
 			(define call (+ 3 (length mmap-constants)))
 			(add-io F "Mmap" "sink-mmap" "mmap" '(("Cb" hY)) 'blr_mmapIs mmap-ways (cons move-few (map (λ (c) const-contract) mmap-constants))
 				(λ (operand end)
-					(moving (way 2) '((Qb . "b")) (operand 1) 6 (way 3)
-						(foldr (λ (c next) (setting (way (car c)) (cdr c) (way (+ (car c) 1)) next)) (calling (way call) (saved "emit-constant" 1) 9 (restart end))
-							(zip cons (iota 3 1 call) mmap-constants))))))
+					(marked (moving (way 2) '((Qb . "b")) (operand 1) 6 (way 3)
+						(foldr (λ (c next) (setting (way (car c)) (cdr c) (way (+ (car c) 1)) next)) (restart (calling (way call) (saved "emit-constant" 1) 9 end))
+							(zip cons (iota 3 1 call) mmap-constants)))))))
 ))
