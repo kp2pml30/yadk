@@ -1,18 +1,18 @@
 import "waitruns.mm0";
 --| What `blr_branched` asks of an arm, from what the induction says of its items: the 1st arm comes from `next`
-theorem bli_nextsOf (Gi: wff) (J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y Un Ra I T Xb Js Ij Na Nc P L R N: class) (b: set)
+theorem bli_nextsOf (Gi: wff) (J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y Un Ra I T Xb Js Ij Na Nc P L R N: class) (b: set)
   (sG: $ xSet G $) (sH: $ xSet H $) (sW: $ xSet W $) (sZ: $ xSet Z $) (sF: $ xSet F $) (sSr: $ xSet Sr $) (sD: $ xSet D $) (sY: $ xSet Y $) (sUn: $ xSet Un $)
   (sI: $ xSet I $) (sT: $ xSet T $) (sXb: $ xSet Xb $) (sNa: $ xSet Na $) (sNc: $ xSet Nc $) (sN: $ xSet N $)
-  (hT: $ Gi -> bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Zs Dp Ev Eh Lo Co Cc Cb P L R b $) (hLink: $ Gi -> blr_links Eh $)
-  (hB: $ Gi -> bli_goes J Vf A B C O S Z Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sr D Y Ra I (pr T Xb) Js Ij b $)
+  (hT: $ Gi -> bli_turns J Vf A B C O S Ls Ad Nb Kw Kp Kq Zs Dp Ev Eh Lo Co Cc Cb P L R b $) (hLink: $ Gi -> blr_links Eh $)
+  (hB: $ Gi -> bli_goes J Vf A B C O S Z Ls Ad Nb Kw Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sr D Y Ra I (pr T Xb) Js Ij b $)
   (hRow: $ Gi -> blr_rowed J A L /\ blr_says A Nb Lo $) (hBz: $ Gi -> blr_between B C Z $) (hMost: $ Gi -> paLT Ij blc_most $)
-  (hSum: $ Gi -> blt_costs Ct Cw Un Ra Na /\ blt_costs Ct Cw (blm_and Un Xb) Js Nc $) (hNat: $ Gi -> pNat Kp /\ pNat Na $):
-  $ Gi -> blr_nexts J Vf A B C O S G I Ij H Sr D W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Un Ra Js Xb (pAdd Kp Na) Nc P L R N b $;
+  (hSum: $ Gi -> blt_costs Ct Cw Un Ra Na /\ blt_costs Ct Cw (blm_and Un Xb) Js Nc $) (hKp: $ Gi -> blt_paysEnter Ct Kp Kq /\ pNat Kw $) (hNat: $ Gi -> pNat Na $):
+  $ Gi -> blr_nexts J Vf A B C O S G I Ij H Sr D W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Un Ra Js Xb Na Nc P L R N b $;
 --| And the 2nd one from `go`, with its 1st item at work
-theorem bli_worksOf (Gi: wff) (J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y Un Fi E X Is I T Xb Js Ij Na Nc P L R N: class) (b: set)
+theorem bli_worksOf (Gi: wff) (J Vf A B C O S G H W Z F Ls Ad Nb Kw Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw Sr D Y Un Fi E X Is I T Xb Js Ij Na Nc P L R N: class) (b: set)
   (sG: $ xSet G $) (sH: $ xSet H $) (sW: $ xSet W $) (sZ: $ xSet Z $) (sF: $ xSet F $) (sSr: $ xSet Sr $) (sD: $ xSet D $) (sUn: $ xSet Un $) (sI: $ xSet I $) (sT: $ xSet T $) (sXb: $ xSet Xb $)
   (sNa: $ xSet Na $) (sNc: $ xSet Nc $) (sN: $ xSet N $) (sFi: $ xSet Fi $) (sE: $ xSet E $) (sX: $ xSet X $) (sIs: $ xSet Is $)
-  (hB: $ Gi -> bli_goes J Vf A B C O S Z Ls Ad Nb Kw Ku Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sr D Y (pr (blt_with Fi E X) Is) I (pr T Xb) Js Ij b $)
+  (hB: $ Gi -> bli_goes J Vf A B C O S Z Ls Ad Nb Kw Ku Kp Kq Zs Dp Ev Eh Lo Co Cc Cb Ct Cw P L R Sr D Y (pr (blt_with Fi E X) Is) I (pr T Xb) Js Ij b $)
   (hRow: $ Gi -> blr_rowed J A L /\ blr_says A Nb Lo $) (hBz: $ Gi -> blr_between B C Z $) (hMost: $ Gi -> paLT Ij blc_most $)
-  (hSum: $ Gi -> blt_costs Ct Cw Un (pr (blt_with Fi E X) Is) Na /\ blt_costs Ct Cw (blm_and Un Xb) Js Nc $):
+  (hSum: $ Gi -> blt_dues Ct Cw Kp Kq Un Fi E X Is Na /\ blt_costs Ct Cw (blm_and Un Xb) Js Nc $):
   $ Gi -> blr_works J Vf A B C O S G I Ij H Sr D W Z F Ls Ad Nb Ku Zs Dp Ev Eh Lo Co Cc Cb Y Un Fi E X Is Js Xb Na Nc P L R N b $;

@@ -45,8 +45,9 @@
 		(def F bli_closes ((J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Ke P L R class) (b set) (dummy i h w z f set)) wff (forall '(i h w z f) closes-text))
 		(define F (at-terms F "bli_closesAt" '(J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Ke P L R) b-set closes-is '(i h w z f) '() closes-text))
 		(define (meets-text i h w z f k e x l)
-			(str #"((blr_rowed J A L /\ blr_between B C " z #") /\ ~ blt_opens (blt_with " k " " e " " x ")) -> " (sp "blr_meets J Vf A B C O S" i h w z f "Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb" k e x l "Km P L R b")))
-		(define meets-is "bli_meets J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Km P L R b")
-		(def F bli_meets ((J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Km P L R class) (b set) (dummy i h w z f k e x l set)) wff (forall '(i h w z f k e x l) meets-text))
-		(define F (at-terms F "bli_meetsAt" '(J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Km P L R) b-set meets-is '(i h w z f k e x l) '() meets-text))
+			(str #"(((blr_rowed J A L /\ blr_between B C " z #") /\ (paLT B " z #" /\ paLT " i #" blc_most)) /\ ~ blt_opens (blt_with " k " " e " " x ")) -> "
+				(sp "blr_meets J Vf A B C O S" i h w z f "Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb" k e x l "(blt_entering Kp Kq" k (str e ")") "P L R b")))
+		(define meets-is "bli_meets J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Kp Kq P L R b")
+		(def F bli_meets ((J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Kp Kq P L R class) (b set) (dummy i h w z f k e x l set)) wff (forall '(i h w z f k e x l) meets-text))
+		(define F (at-terms F "bli_meetsAt" '(J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Kp Kq P L R) b-set meets-is '(i h w z f k e x l) '() meets-text))
 ))

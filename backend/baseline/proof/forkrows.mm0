@@ -18,6 +18,6 @@ def bli_branches (J Vf A B C O S Ls Ad Nb Ka Ku Kx Co Cc Cb P L R Sr D I Fi E X 
 --| The rows of the ends of arms, from any state: `ended`, and `next` with the item that a 2nd arm starts with
 def bli_closes (J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Ke P L R: class) (b: set) (.i .h .w .z .f: set): wff =
   $ A. i A. h A. w A. z A. f ((blr_rowed J A L /\ blr_between B C z) -> blr_closes J Vf A B C O S i h w z f Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Ke P L R b) $;
-def bli_meets (J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Km P L R: class) (b: set) (.i .h .w .z .f .k .e .x .l: set): wff =
-  $ A. i A. h A. w A. z A. f A. k A. e A. x A. l (((blr_rowed J A L /\ blr_between B C z) /\ ~ blt_opens (blt_with k e x)) ->
-    blr_meets J Vf A B C O S i h w z f Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb k e x l Km P L R b) $;
+def bli_meets (J Vf A B C O S Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Kp Kq P L R: class) (b: set) (.i .h .w .z .f .k .e .x .l: set): wff =
+  $ A. i A. h A. w A. z A. f A. k A. e A. x A. l ((((blr_rowed J A L /\ blr_between B C z) /\ (paLT B z /\ paLT i blc_most)) /\ ~ blt_opens (blt_with k e x)) ->
+    blr_meets J Vf A B C O S i h w z f Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb k e x l (blt_entering Kp Kq k e) P L R b) $;
