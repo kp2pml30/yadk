@@ -9,14 +9,13 @@
 		(prefix (only (backend baseline proof pairgoes) F objects-ready member-of) backend/baseline/proof/pairgoes:)
 		(prefix (only (backend baseline proof tolled-steps) F) backend/baseline/proof/tolled-steps:)
 		(prefix (only (backend baseline proof liftopens) F) backend/baseline/proof/liftopens:))
-	(export F)
+	(export F tables cost-names cost-sets add-spends none-more all-left item-steps)
 	(begin
 		(define F (unit "backend/baseline/proof/objectruns"))
 		(import-unit F backend/baseline/proof/pairgoes:F)
 		(import-unit F backend/baseline/proof/tolled-steps:F)
 		(import-unit F backend/baseline/proof/liftopens:F)
 		(define (str . parts) (foldr string-append "" parts))
-		(define (sym-of . xs) (string->symbol (apply str xs)))
 		(define (on . steps) (apply pth (cons 'Lid steps)))
 		(define (from k . steps) (apply pth (cons (up k) steps)))
 		(define S 'xSetS)
@@ -30,21 +29,26 @@
 		(define (spends table k) (str "bli_spends (bld_costs " table ") " item " Ts " k))
 		(define (sum-nat set-of sum) `(Lsyl (!! bli_sumNat f r v w y i z ,set-of ,S) ,sum))
 		(define item-set '(xSetP (xSetP hFi (xSetP hE hX)) hIs))
-		# F with the theorem NAME that GIVEN gives this: PAIR proves the pair from it, U is the name for the row's own changes, and LEFT gets what the table says of the sums
-		(define (add-spends F name binders given pair table k u left)
-			(add-theorem F name `((Bs Hk Fi E X Is Yn Ts ,@(car binders) class) ,@(cdr binders) (bound n1 t1 t i n a b0 c d v o s u1x f r w y z set) ,@cost-sets) (str given " -> " (spends table k))
-				(named `(Lsyl (!! bli_spendsSet n1 t1) (!! iald n1 (exp (Lmpd
-					(Lmpd anr (Lsyl (!! ,(sym-of "bld_pairFor_" (if (equal? table "bcn_steps") "steps" (list->string (drop (string->list table) 4)))) t i n a b0 c d v o s t1 ,u hE hX hIs ,S) (Lsyl ,pair anl)))
+		(define cost-names '(n1 t1 t i n a b0 c d v o s u1x n2 m2 h k0 f r w y z))
+		# F with the theorem NAME that GIVEN gives this: BY says of TABLE that the sum of the item leaves some `t1` for what the row makes, PAIR proves from GIVEN what it asks, and
+		# LEFT gets what that says of the sums
+		(define (add-spends F name binders given pair by table k left)
+			(add-theorem F name `(,@binders (bound ,@cost-names set) ,@cost-sets) (str given " -> " (spends table k))
+				(named `(Lsyl (!! bli_spendsSet n1 t1) (!! iald n1 (exp (Lmpd (Lmpd anr (Lsyl ,by (Lsyl ,pair anl)))
 					(!! eximd t1 (exp (iand ,(on 'anr 'anl 'anl) ,(left `(iand ,(sum-nat item-set (on 'anl 'anr)) ,(on 'anr 'anl 'anr)) (on 'anr 'anr))))))))))))
 		(theorem F bli_noneMore ((N M class)) #"(pNat N /\ pNat M) /\ ~ paLT N M -> ~ paLT N (pAdd M mz)" (proof (by lia :cert ((0 1)))))
 		(define (none-more nats less) `(Lsyl bli_noneMore (iand ,nats ,less)))
-		(define F (add-spends F 'bli_objectOctets '(()) pair 'Lid "bld_octets" "mz" 'u1x none-more))
-		(define F (add-spends F 'bli_objectOpened '(()) pair 'Lid "bld_opens" "mz" 'u1x none-more))
-		(define made (str "(" pair #" /\ bld_makes Fi E k)"))
-		(define F (add-spends F 'bli_objectChanges '(() (k set)) made 'anl "bld_changes" "k" 'k (λ (_ less) `(Lmpd ,(on 'anl 'anl 'anr) (Lsyl (!! eal k) ,less)))))
+		(define (all-left _ less) less)
+		(define (object-table name u) `(!! ,name t i n a b0 c d v o s t1 ,u hE hX hIs ,S))
+		(define object-classes '(Bs Hk Fi E X Is Yn Ts class))
+		(define F (add-spends F 'bli_objectOctets (list object-classes) pair 'Lid (object-table 'bld_pairFor_octets 'u1x) "bld_octets" "mz" none-more))
+		(define F (add-spends F 'bli_objectOpened (list object-classes) pair 'Lid (object-table 'bld_pairFor_opens 'u1x) "bld_opens" "mz" none-more))
+		(define F (add-spends F 'bli_objectChanges (list object-classes '(k set)) (str "(" pair #" /\ bld_makes Fi E k)") 'anl (object-table 'bld_pairFor_changes 'k) "bld_changes" "k"
+			(λ (_ less) `(Lmpd ,(on 'anl 'anl 'anr) (Lsyl (!! eal k) ,less)))))
 		(define (steps-left d) (str "(pAdd u800 (pMul u100 " d "))"))
+		(define item-steps (steps-left "(blt_drawn Fi E)"))
 		(theorem F bli_leftStepsC ((D E N M class)) (str "D = E -> (~ paLT N (pAdd M " (steps-left "D") ") <-> ~ paLT N (pAdd M " (steps-left "E") "))") (proof (by congr)))
-		(define F (add-spends F 'bli_objectSteps '((Kd)) (str "(" pair #" /\ bld_makes Fi E Kd)") 'anl "bcn_steps" (steps-left "(blt_drawn Fi E)") 'u1x
+		(define F (add-spends F 'bli_objectSteps (list (cons 'Kd object-classes)) (str "(" pair #" /\ bld_makes Fi E Kd)") 'anl (object-table 'bld_pairFor_steps 'u1x) "bcn_steps" item-steps
 			(λ (_ less) `(mpbird (Lsyl bli_leftStepsC (Lsyl bld_makesDrawn ,(on 'anl 'anl 'anr))) ,less))))
 
 		# --So a row from any state is one for the loop
@@ -57,7 +61,7 @@
 		(define F (add-theorem F 'bli_objectPaid `((,@heads Kc Pc P L R Bs Hk class) (b k set) ,@cost-sets)
 			(str #"((bli_cheap Ku Kp Kq /\ (bld_makes Fi E k /\ bli_takes Fi E k Kc Pc)) /\ " pair #") /\ (pNat E /\ blr_rowed J A L -> " (anylift "Y") ") -> " (runs-of "bli_lifts" "Y" "Kc" "Pc"))
 			(let* ((given (λ way (apply on (append '(anl anl) way)))) (makes (given 'anr 'anl)) (pair-is (on 'anl 'anr)) (both `(iand ,pair-is ,makes))
-					(cost (λ (name x) `(Lsyl (!! ,name n1 t1 t i n a b0 c d v o s u1x f r w y z hFi hE hX hIs hTs) ,x))))
+					(cost (λ (name x) `(Lsyl (!! ,name ,@cost-names hFi hE hX hIs hTs) ,x))))
 				(named `(Lsyl (bli_liftsPaid hFi hE hX hIs hTs) (iand
 					(iand (iand ,(given 'anr 'anr) (exp (mpbird (Lsyl bli_fewC (Lsyl bld_makesDrawn (Lsyl ,makes anl))) (Lsyl bld_makesFew (iand anr (Lsyl ,makes anl)))))) ,(given 'anl))
 					(iand (iand (iand (iand ,(cost 'bli_objectOctets pair-is) (exp (Lsyl ,(cost 'bli_objectChanges both) anl))) ,(cost 'bli_objectOpened pair-is)) (exp (Lsyl ,(cost 'bli_objectSteps both) anl))) anr)))))))
