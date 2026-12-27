@@ -31,13 +31,13 @@ theorem blr_sizedLift (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs
 --| `blr_knowsOn` with it: the names `h` of the items have the number too
 def blr_knowsSized (A Bs Ev Sz Lo: class) (.m .h .y .u .r .b .e .x .k: set): wff = $ A. m A. h A. y A. u A. r A. b A. e A. x A. k (
   ((pr m (blr_args e x y) e. blr_sized Ev A Sz /\ blr_fitting Sz h) /\
-    (pr m (pr u (pr (blt_with (blt_put blc_op_block mz mz (pAdd u1 b) mz mz mz) (pAdd u2 e) (blr_listed u2 u40 u40 mz x mz)) r)) e. Lo /\ blp_knows Bs h e x b k)) ->
+    (pr m (pr u (pr (blt_with (blt_put blc_op_block mz mz (pAdd u1 b) mz mz mz) (pAdd u2 e) (blr_listed u2 u40 u40 mz x mz)) r)) e. Lo /\ (pNat b /\ blp_knows Bs h e x b k))) ->
   pr m k e. blr_sized Ev A Sz) $;
 theorem blr_sizedKnows (A Bs Ev Sz Lo: class) (hSz: $ xSet Sz $): $ blr_above Ev A /\ blr_knowsOn A Bs Ev Lo -> blr_knowsSized A Bs Ev Sz Lo $;
 theorem blr_openSized (J V Vf M A B C O S G I Q Sr D W Z F Rg Hw Ls Ad Nb Kb Zs Dp Ev Eh Lo Fi Un Rn Kt Kc Bl P L R N H Y Is Bx E X K Bs Hd Sz: class) (b: set)
   (hM: $ xSet M $) (hH: $ xSet H $) (hY: $ xSet Y $) (hUn: $ xSet Un $) (hIs: $ xSet Is $) (hBx: $ xSet Bx $) (hE: $ xSet E $) (hX: $ xSet X $) (hK: $ xSet K $):
   $ blr_lift J V Vf M A B C O S G I Q Hd Sr D W Z F Rg Hw Ls Ad Nb Kb Zs Dp (blr_sized Ev A Sz) Eh Lo Fi E X Is Y Un
       (pr (blt_with (blt_put blc_op_block mz mz (pAdd u1 Bx) mz mz mz) (pAdd u2 E) (blr_listed u2 u40 u40 mz X mz)) Is) (blr_args E X Y) Rn Kt Kc Bl P L R N b /\
-    ((blr_knowsSized A Bs Ev Sz Lo /\ blr_fitting Sz H) /\ blp_knows Bs H E X Bx K) ->
+    ((blr_knowsSized A Bs Ev Sz Lo /\ blr_fitting Sz H) /\ (pNat Bx /\ blp_knows Bs H E X Bx K)) ->
     blr_lift J V Vf M A B C O S G I Q Hd Sr D W Z F Rg Hw Ls Ad Nb Kb Zs Dp (blr_sized Ev A Sz) Eh Lo Fi E X Is Y Un
       (pr (blt_with (blt_put blc_op_block mz mz (pAdd u1 Bx) mz mz mz) (pAdd u2 E) (blr_listed u2 u40 u40 mz X mz)) Is) K Rn Kt Kc Bl P L R N b $;

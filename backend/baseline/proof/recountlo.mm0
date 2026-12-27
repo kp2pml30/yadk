@@ -1,0 +1,16 @@
+import "listsets.mm0";
+import "stilllo.mm0";
+import "pushcourse.mm0";
+import "pairs.mm0";
+--| A state with `C` blocks
+def blp_ofCount (S C: class) (.q .l .g .j .w .m: set): wff = $ E. q E. l E. g E. j E. w E. m (S = blp_state (pr C (pr q l)) g j w m /\ (pNat C /\ (pNat q /\ pNat l))) $;
+--| From each state from which `Is` go through and an item of the op `I` may stand in front of them, `Js` go through too
+def blp_quietTo (Es K I B C D Is Js: class) (.z .k: set): wff = $ A. z A. k (blp_callsBelow I B C D k /\
+  ((blp_course Es K Is z /\ ~ blp_heads Is) /\ blp_ofCount z k) -> blp_course Es K Js z) $;
+--| So `Lo` of rank 2 has `Js` where it has the item with `Is`
+theorem blp_quietRecounts (A V K Es G Q W: class) (u f i n a b c d v e x r y: set):
+  $ (blp_isQuiet i /\ f = blt_put i n a b c d v) /\ blp_quietTo Es K i b c d r y -> blr_recounts (blp_lo A V K Es G Q W) u (pr (blt_with f e x) r) y $;
+--| Each row of rank 1 but that of a block pushes such items
+theorem blp_pairsQuiet (Es K Bs Y Fo Fn Ax Bx Cx Dx Fv E Is Yn Js: class) (x: set)
+  (hFn: $ xSet Fn $) (hAx: $ xSet Ax $) (hBx: $ xSet Bx $) (hCx: $ xSet Cx $) (hDx: $ xSet Dx $) (hFv: $ xSet Fv $) (hE: $ xSet E $) (hIs: $ xSet Is $):
+  $ blr_pairAt Bs Y Fo Fn Ax Bx Cx Dx Fv E x Is Yn Js /\ ~ Fo = blc_any_block -> blp_isQuiet Fo /\ blp_quietTo Es K Fo Bx Cx Dx Is Js $;

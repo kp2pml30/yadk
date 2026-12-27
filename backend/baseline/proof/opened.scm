@@ -33,8 +33,8 @@
 		(define classes '(H Y Un Is Bx E X K))
 		(define (starts-with e x b r) (str "(pr (blt_with (blt_put blc_op_block mz mz (pAdd u1 " b ") mz mz mz) (pAdd u2 " e ") (blr_listed u2 u40 u40 mz " x " mz)) " r ")"))
 		(define (known m h y u r b e x k)
-			(str "(((pr " m " (blr_args " e " " x " " y #") e. Ev /\ (blr_room " m " A " h #" /\ blr_single " h #")) /\ (pr " m " (pr " u " " (starts-with e x b r) #") e. Lo /\ blp_knows Bs " h " " e " " x " " b " " k
-				")) -> pr " m " " k " e. Ev)"))
+			(str "(((pr " m " (blr_args " e " " x " " y #") e. Ev /\ (blr_room " m " A " h #" /\ blr_single " h #")) /\ (pr " m " (pr " u " " (starts-with e x b r) #") e. Lo /\ (pNat " b #" /\ blp_knows Bs " h " " e " " x " " b " " k
+				"))) -> pr" m " " k " e. Ev)"))
 		(define bound '(m h y u r b e x k))
 		(define all (foldr (λ (x r) (str "A. " (symbol->string x) " " r)) "" bound))
 		(define one (apply known (map symbol->string bound)))
@@ -55,7 +55,7 @@
 		(define row-classes '(J V Vf M A B C O S G I Q Sr D W Z F Rg Hw Ls Ad Nb Kb Zs Dp Ev Eh Lo Fi Un Rn Kt Kc Bl P L R N H Y Is Bx E X K Bs))
 		(define js (starts-with "E" "X" "Bx" "Is"))
 		(define (lift yn) (str "blr_lift J V Vf M A B C O S G I Q Hd Sr D W Z F Rg Hw Ls Ad Nb Kb Zs Dp Ev Eh Lo Fi E X Is Y Un " js " " yn " Rn Kt Kc Bl P L R N b"))
-		(define needs #"((blr_knowsOn A Bs Ev Lo /\ blr_atLeast Eh A) /\ ((pr M Y e. Ev -> blr_room M A H /\ blr_single H) /\ blp_knows Bs H E X Bx K))")
+		(define needs #"((blr_knowsOn A Bs Ev Lo /\ blr_atLeast Eh A) /\ ((pr M Y e. Ev -> blr_room M A H /\ blr_single H) /\ (pNat Bx /\ blp_knows Bs H E X Bx K)))")
 		(define F (add-public F 'blr_openKnown `((,@row-classes Hd class) (b set) ,@given-sets) (str (lift "(blr_args E X Y)") #" /\ " needs " -> " (lift "K"))
 			(let* ((need (λ (k . steps) (apply pth (cons (up k) (cons 'anr steps))))) (post (λ steps (apply pth (cons 'anr steps))))
 					(wide `(Lsyl anr (Lsyl (blr_atLeastAt hM xSetS hY) (iand ,(need 2 'anl 'anr) ,(post 'anl 'anr 'anl 'anr)))))

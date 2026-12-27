@@ -208,8 +208,8 @@
 		(define bound '(m h y u r b e x k))
 		(define (starts-with e x b r) (str "(pr (blt_with (blt_put blc_op_block mz mz (pAdd u1 " b ") mz mz mz) (pAdd u2 " e ") (blr_listed u2 u40 u40 mz " x " mz)) " r ")"))
 		(define (known m h y u r b e x k)
-			(str "(((pr " m " (blr_args " e " " x " " y #") e. blr_sized Ev A Sz /\ blr_fitting Sz " h #") /\ (pr " m " (pr " u " " (starts-with e x b r) #") e. Lo /\ blp_knows Bs " h " " e " " x " " b " " k
-				")) -> pr " m " " k " e. blr_sized Ev A Sz)"))
+			(str "(((pr " m " (blr_args " e " " x " " y #") e. blr_sized Ev A Sz /\ blr_fitting Sz " h #") /\ (pr " m " (pr " u " " (starts-with e x b r) #") e. Lo /\ (pNat " b #" /\ blp_knows Bs " h " " e " " x " " b " " k
+				"))) -> pr" m " " k " e. blr_sized Ev A Sz)"))
 		(define one (apply known (map symbol->string bound)))
 		(define F (put F 'decls (cons (list 'def 'blr_knowsSized 'pub (def-text 'blr_knowsSized '((A Bs Ev Sz Lo class) (dummy m h y u r b e x k set)) 'wff (str (all bound) one)) #false) (get F 'decls '()))))
 		(define F (add-theorem F 'blr_knowsSizedAll '((A Bs Ev Sz Lo class) (bound m h y u r b e x k set)) (str "blr_knowsSized A Bs Ev Sz Lo -> " (all bound) one) 'Lid))
@@ -217,7 +217,7 @@
 			(let* ((args `(blr_argsSet ,V)) (was `(Lsyl (blr_sizedOut ,V ,args) ,(on 'anr 'anl 'anl))) (fit (on 'anr 'anl 'anr)) (rest (on 'anr 'anr))
 					(room `(Lsyl (blr_fitsRoom hSz ,V ,args) (iand (Lsyl (blr_aboveAt ,V ,args) (iand ,(on 'anl 'anl) ,(known-in was))) (iand ,(snd was) ,fit))))
 					(knows `(Lmpd (iand (iand ,(known-in was) (iand ,room ,(fst fit))) ,rest) ,(eals bound `(Lsyl (!! blr_knowsOnAll ,@bound) ,(on 'anl 'anr))))))
-				(named (ialds bound `(exp ,(into V knows (date-in was) `(Lsyl anr (Lsyl (blr_fitsKnows hSz) (iand ,(snd rest) ,fit))))))))))
+				(named (ialds bound `(exp ,(into V knows (date-in was) `(Lsyl anr (Lsyl (blr_fitsKnows hSz) (iand ,(snd (snd rest)) ,fit))))))))))
 		(define given-classes (cons 'M classes))
 		(define given (apply known (map symbol->string given-classes)))
 		(define set-of (λ (c) (string->symbol (str "h" (symbol->string c)))))
@@ -231,7 +231,7 @@
 		(define (block-lift yn)
 			(str "blr_lift J V Vf M A B C O S G I Q Hd Sr D W Z F Rg Hw Ls Ad Nb Kb Zs Dp (blr_sized Ev A Sz) Eh Lo Fi E X Is Y Un " (starts-with "E" "X" "Bx" "Is") " " yn " Rn Kt Kc Bl P L R N b"))
 		(define F (add-public F 'blr_openSized `((,@open-classes class) (b set) ,@given-sets)
-			(str (block-lift "(blr_args E X Y)") #" /\ ((blr_knowsSized A Bs Ev Sz Lo /\ blr_fitting Sz H) /\ blp_knows Bs H E X Bx K) -> " (block-lift "K"))
+			(str (block-lift "(blr_args E X Y)") #" /\ ((blr_knowsSized A Bs Ev Sz Lo /\ blr_fitting Sz H) /\ (pNat Bx /\ blp_knows Bs H E X Bx K)) -> " (block-lift "K"))
 			(let ((need (λ steps (apply pth (cons (up 2) (cons 'anr steps))))) (post (λ steps (apply pth (cons 'anr steps)))))
 				(named `(Lsyl blr_liftIn (exp (Lsyl blr_liftOut (iand anll (iand anrl (Lsyl (!! blr_liftGoesOf m) (!! iald m (exp
 					(Lmpd (iand ,(post 'anl) (iand ,(post 'anr 'anl) (iand

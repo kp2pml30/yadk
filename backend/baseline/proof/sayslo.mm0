@@ -1,0 +1,4 @@
+import "stilllo.mm0";
+import "pushcourse.mm0";
+--| By `Lo` of rank 2 each block that an item of rank 0 names is one of the `K`, and is counted already
+theorem blp_loSays (A V K Es G Q W: class) (hK: $ xSet K $): $ blr_says A K (blp_lo A V K Es G Q W) $;
