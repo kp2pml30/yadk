@@ -523,7 +523,9 @@
 				((no (λ (other ps) (leaf (clash2 tag parts other ps (fst (up 2)) (fst 'anr)))))
 					(real (leaf (ex '(p x) `(mpbid (Lsyl ,cong (Lsyl ,lem (mEqTrd (opsSym ,(fst (up 2))) ,(fst 'anr)))) (iand ,(at 2 1) ,(snd 'anr)))))))
 				(el 'anr (el-ex '(a1 p k1 b1 x) (el-and
-					(if (eq? real-is 'load) (el-or real (no 1 (list V V V)) (no 2 (list V V))) (el-or (no 0 (list V V)) real (no 2 (list V V)))))))))
+					(cond ((eq? real-is 'load) (el-or real (no 1 (list V V V)) (no 2 (list V V))))
+						((eq? real-is 'store) (el-or (no 0 (list V V)) real (no 2 (list V V))))
+						(else (el-or (no 0 (list V V)) (no 1 (list V V V)) real))))))))
 		(def F local yg_loads ((G M V N class) (a k set) (dummy p x set)) wff
 			#"E. p E. x (yb_at G a (yb_bv u40) p /\ (mem_raw_loadRel M p k x /\ (V = pr (yb_bv (pMul u8 k)) x /\ N = M)))")
 		(def F local yg_stores ((G M V N class) (a k b set) (dummy p x set)) wff
@@ -556,6 +558,116 @@
 				`(!! opsUse a1 (La1i yg_setS) (!! opsUse k1 (La1i yg_setS) (!! opsUse b1 (La1i yg_setS) (Lsyl (!! yg_memStore a1 p k1 b1 x) (iand
 					(Lsyl yg_storeEq (iand (iand (opsSym anllr) (opsSym anlr)) (opsSym anr)))
 					(mpbird (Lsyl yg_storeC (iand (iand anllr anlr) anr)) ,(snd (up 3))))))))))
+		(theorem F yg_forgetI ((a b a1 b1 set)) #"mem_raw_forget a b = mem_raw_forget a1 b1 -> a1 = a /\ b1 = b"
+			`(Lsyl (anim Teqcom Teqcom) ,(tuple-inj 2 (n 2) (n 2) V V)))
+		(theorem F yg_forgetC ((G M V N P X A B A2 B2 class))
+			#"A = A2 /\ B = B2 -> (yb_at G A (yb_bv u40) P /\ (yb_at G B (yb_bv u40) X /\ (mem_raw_forgetRel M P X N /\ V = mz)) <-> yb_at G A2 (yb_bv u40) P /\ (yb_at G B2 (yb_bv u40) X /\ (mem_raw_forgetRel M P X N /\ V = mz)))"
+			(proof (by congr)))
+		(def F local yg_forgets ((G M V N class) (a b set) (dummy p x set)) wff
+			#"E. p E. x (yb_at G a (yb_bv u40) p /\ (yb_at G b (yb_bv u40) x /\ (mem_raw_forgetRel M p x N /\ V = mz)))")
+		(theorem F yg_forgetE ((F G M V N class) (a b set)) #"F = mem_raw_forget a b /\ mem_raw_op F G M V N -> yg_forgets G M V N a b"
+			(mem-inv 'forget 2 (list V V) 'yg_forgetI 'yg_forgetC))
+		(theorem F yg_forgetEq ((A B A2 B2 class)) #"A = A2 /\ B = B2 -> mem_raw_forget A B = mem_raw_forget A2 B2" (proof (by congr)))
+		(theorem F yg_memForget ((F G M V N class) (bound a p k b x set))
+			#"F = mem_raw_forget a b /\ (yb_at G a (yb_bv u40) p /\ (yb_at G b (yb_bv u40) x /\ (mem_raw_forgetRel M p x N /\ V = mz))) -> mem_raw_op F G M V N"
+			(ex '(a p k b x) '(iand anrl (orrd (iand anl anrr)))))
+		(theorem F pub yb_opForget ((P L G M V N E class) (bound a b p x set))
+			#"yb_op P L (mem_raw_forget a b) G M V N E <-> E = mz /\ E. p E. x (yb_at G a (yb_bv u40) p /\ (yb_at G b (yb_bv u40) x /\ (mem_raw_forgetRel M p x N /\ V = mz)))"
+			(op-iff 'yg_forgetE
+				`(!! opsUse a1 (La1i yg_setS) (!! opsUse b1 (La1i yg_setS) (Lsyl (!! yg_memForget a1 p k b1 x) (iand (Lsyl yg_forgetEq (iand (opsSym anlr) (opsSym anr)))
+					(mpbird (Lsyl yg_forgetC (iand anlr anr)) ,(snd (up 2)))))))))
+
+		# An op of the system is none of another dialect
+		(define (only-core own) (let ((o (other own 0 1))) (el 'anr (el-or (el-ex '(n1 x1) o) (el-ex '(b1 s1 k1 w1) o)))))
+		(define (only-mem own) (let ((o (other own 2 2))) (el 'anr (el-ex '(a p k b x) (el-and (el-or o o o))))))
+		(theorem F yg_sysCore ((P L F G V Y class) (Q wff)) #"F = pr u4 Y /\ yb_core P L F G V -> Q" (only-core 4))
+		(theorem F yg_sysInt ((F G V Y class) (Q wff)) #"F = pr u4 Y /\ yb_int F G V -> Q" (no-int 4))
+		(theorem F yg_sysCptr ((P L F G V Y class) (Q wff)) #"F = pr u4 Y /\ code_ptr_op P L F G V -> Q" (no-cptr 4))
+		(theorem F yg_sysMem ((F G M V N Y class) (Q wff)) #"F = pr u4 Y /\ mem_raw_op F G M V N -> Q" (only-mem 4))
+		(theorem F yg_sysWasi ((F G M V M2 E Y class) (Q wff)) #"F = pr u4 Y /\ wasip1_op F G M V M2 E -> Q" (no-wasi 4))
+		(theorem F yg_opSys ((P L F G M V N E Y class)) #"F = pr u4 Y /\ yb_op P L F G M V N E -> linux_amd64_op F G M V N E"
+			(let ((no (λ (t d p) `(Lsyl ,t (iand ,(fst (up d)) ,p)))))
+				(split 'anr
+					(split 'anr
+						(split (fst 'anr) (split 'anr (no 'yg_sysCore 4 'anr) (no 'yg_sysInt 4 'anr)) (no 'yg_sysCptr 3 'anr))
+						(no 'yg_sysMem 2 (fst 'anr)))
+					(split 'anr 'anr (no 'yg_sysWasi 2 'anr)))))
+		(theorem F yg_mmapI ((a a1 set)) #"linux_amd64_mmap a = linux_amd64_mmap a1 -> a1 = a" `(Lsyl Teqcom ,(tuple-inj 2 (n 4) (n 2) V)))
+		(theorem F yg_atA ((G A B T X class)) #"A = B -> (yb_at G A T X <-> yb_at G B T X)" (proof (by congr)))
+		(def F local yg_mmaps ((G M V N class) (a set) (dummy c r set)) wff
+			#"E. c E. r (yb_at G a (yb_bv u40) c /\ (linux_amd64_mmapRel M c r N /\ V = pr (yb_bv u40) r))")
+		(theorem F yg_mmapE ((F G M V N E class) (a set)) #"F = linux_amd64_mmap a /\ linux_amd64_op F G M V N E -> E = mz /\ yg_mmaps G M V N a"
+			(let ((not-sys (λ (tag) (leaf (clash-in 4 2 (list V) tag (list V V V) (fst (up 3)) (fst 'anr))))))
+				(el 'anr (el-ex '(n1 c r) (el-and (el-or
+					(el-ex '(f1 a1 x1 p1) (el-and (el-or (not-sys 0) (not-sys 1))))
+					(leaf `(iand ,(snd (snd 'anr)) ,(ex '(c r) `(iand
+						(mpbid (Lsyl yg_atA (Lsyl yg_mmapI (mEqTrd (opsSym ,(fst (up 2))) ,(fst 'anr)))) ,(fst (at 2 1)))
+						(iand ,(fst (snd 'anr)) ,(snd (at 2 1)))))))))))))
+		(theorem F yg_sysMmap ((F G M V N E class) (bound a c r set))
+			#"F = linux_amd64_mmap a /\ ((yb_at G a (yb_bv u40) c /\ V = pr (yb_bv u40) r) /\ (linux_amd64_mmapRel M c r N /\ E = mz)) -> linux_amd64_op F G M V N E"
+			(with-dummies (f x p b) (ex '(a c r) '(iand anrl (orrd (iand anl anrr))))))
+		(theorem F yg_mmapEq ((A B class)) #"A = B -> linux_amd64_mmap A = linux_amd64_mmap B" (proof (by congr)))
+		(theorem F pub yb_opMmap ((P L G M V N E class) (bound a c r set))
+			#"yb_op P L (linux_amd64_mmap a) G M V N E <-> E = mz /\ E. c E. r (yb_at G a (yb_bv u40) c /\ (linux_amd64_mmapRel M c r N /\ V = pr (yb_bv u40) r))"
+			`(ibii (Lsyl yg_mmapE (iand (La1i mEqId) (Lsyl yg_opSys (iand (La1i mEqId) Lid))))
+				(imp (Lcom12 ,(el-ex '(c r) (leaf `(orrd (orld (!! opsUse a1 (La1i yg_setS) (Lsyl (!! yg_sysMmap a1 c r)
+					(iand (Lsyl yg_mmapEq (opsSym anr)) (iand
+						(iand (mpbird (Lsyl yg_atA anr) ,(sel (up 1) 'anr 'anl)) ,(sel (up 1) 'anr 'anr 'anr))
+						(iand ,(sel (up 1) 'anr 'anr 'anl) ,(fst (up 1)))))))))))))))
+
+		# An op of `int` is none of another dialect
+		(theorem F yg_intCore ((P L F G V Y class) (Q wff)) #"F = pr u1 Y /\ yb_core P L F G V -> Q" (only-core 1))
+		(theorem F yg_intCptr ((P L F G V Y class) (Q wff)) #"F = pr u1 Y /\ code_ptr_op P L F G V -> Q" (no-cptr 1))
+		(theorem F yg_intMem ((F G M V N Y class) (Q wff)) #"F = pr u1 Y /\ mem_raw_op F G M V N -> Q" (only-mem 1))
+		(theorem F yg_intSys ((F G M V M2 E Y class) (Q wff)) #"F = pr u1 Y /\ linux_amd64_op F G M V M2 E -> Q" (no-sys 1))
+		(theorem F yg_intWasi ((F G M V M2 E Y class) (Q wff)) #"F = pr u1 Y /\ wasip1_op F G M V M2 E -> Q" (no-wasi 1))
+		(theorem F yg_opInt ((P L F G M V N E Y class)) #"F = pr u1 Y /\ yb_op P L F G M V N E -> yb_int F G V /\ (N = M /\ E = mz)"
+			(let ((no (λ (t d p) `(Lsyl ,t (iand ,(fst (up d)) ,p)))))
+				(split 'anr
+					(split 'anr
+						`(iand ,(split (fst 'anr) (split 'anr (no 'yg_intCore 4 'anr) 'anr) (no 'yg_intCptr 3 'anr)) ,(snd 'anr))
+						(no 'yg_intMem 2 (fst 'anr)))
+					(split 'anr (no 'yg_intSys 2 'anr) (no 'yg_intWasi 2 'anr)))))
+		(theorem F yg_ltuI ((a b a1 b1 set)) #"yb_ltu a b = yb_ltu a1 b1 -> a1 = a /\ b1 = b"
+			`(Lsyl (anim Teqcom Teqcom) ,(tuple-inj 2 (n 1) (n 3) V V)))
+		(theorem F yg_ltuC ((G A B A2 B2 T X Y class)) #"A = A2 /\ B = B2 -> (yb_at G A T X /\ yb_at G B T Y <-> yb_at G A2 T X /\ yb_at G B2 T Y)" (proof (by congr)))
+		(theorem F yg_ltuEq ((A B A2 B2 class)) #"A = A2 /\ B = B2 -> yb_ltu A B = yb_ltu A2 B2" (proof (by congr)))
+		(theorem F yg_bvEq ((N X N2 X2 class)) #"N = N2 /\ X = X2 -> pr (yb_bv N) X = pr (yb_bv N2) X2" (proof (by congr)))
+		(theorem F yg_bitsEq ((N X N2 X2 class)) #"N = N2 /\ X = X2 -> (yb_bits N X <-> yb_bits N2 X2)" (proof (by congr)))
+		(def F local yg_ltus ((G V class) (a b set) (dummy w x y set)) wff
+			#"E. w E. x E. y ((yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ (paLT x y /\ V = pr (yb_bv u1) u1 \/ ~ paLT x y /\ V = pr (yb_bv u1) mz))")
+		(theorem F yg_ltuE ((F G V class) (a b set)) #"F = yb_ltu a b /\ yb_int F G V -> yg_ltus G V a b"
+			(lets
+				((no (λ (tag) (leaf (clash-in 1 3 (list V V) tag (list V V) (fst (up 3)) (fst 'anr)))))
+					(value `(iand ,(fst 'anr) (mEqTrd ,(fst (at 4 1)) (Lsyl yg_bvEq (iand ,(sel (up 1) 'anr 'anr 'anl) ,(snd 'anr))))))
+					(real (leaf (ex '(w x y) `(iand
+						(mpbid (Lsyl yg_ltuC (Lsyl yg_ltuI (mEqTrd (opsSym ,(fst (up 3))) ,(fst 'anr)))) ,(at 3 2))
+						,(split (snd (snd 'anr)) `(orld ,value) `(orrd ,value)))))))
+				(with-dummies (i m) (el 'anr (el-ex '(n1 z) (el-and (el-or
+					(el-ex '(a1 b1 w x y) (el-and (el-or (no 0) (no 1) (no 2) real (no 8) (no 9) (no 10))))
+					(el-ex '(a1 k1 w x) (el-and (el-or (no 4) (no 5) (no 6) (no 7))))
+					(el-ex '(a1 b1 w x y) (el-and (el-or (no 11) (no 12) (no 13) (no 14) (no 15) (no 16) (no 17) (no 18) (no 19))))
+					(el-ex '(a1 k1 w x) (el-and (el-or (no 20) (no 21)))))))))))
+		(theorem F yg_intLtu ((F G V class) (bound a b w x y m z set))
+			#"F = yb_ltu a b /\ ((V = pr (yb_bv m) z /\ yb_bits m z) /\ ((yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ (m = u1 /\ (paLT x y /\ z = u1 \/ ~ paLT x y /\ z = mz)))) -> yb_int F G V"
+			(ex '(m z) `(iand anrl (orld (orld (orld ,(ex '(a b w x y) '(iand (Lsyl anl anrr) (orld (orld (orld (orrd (iand anl (Lsyl anr anrr))))))))))))))
+		(theorem F yg_bits1 ((X class) (hn #"pNat X") (hl #"paLT X u2")) #"yb_bits u1 X"
+			`(iani (iani (iani ,(bkM-nat 1) ,(bkM-lt 0 1)) (mt (ax_mp ,(bkM-lt 1 64) (ax_mp ,(bkM-nat 1) ordTrans)) (ordIrrefl ,(bkM-nat 1))))
+				(iani hn (mpbir (ordLtCongR ,(pow2-num 1)) hl))))
+		(theorem F yg_ltuBack ((G V class) (a b set)) #"yg_ltus G V a b -> yb_int (yb_ltu a b) G V"
+			(let ((side (λ (k lt or)
+						`(!! opsUse z (La1i ,(n k)) (Lsyl (!! yg_intLtu a1 b1 w x y m z) (iand (Lsyl yg_ltuEq (iand (opsSym ,(at 6 2)) (opsSym ,(at 6 3)))) (iand
+							(iand (mEqTrd ,(snd (at 6 5)) (Lsyl yg_bvEq (iand (opsSym ,(at 6 4)) (opsSym anr))))
+								(mpbird (Lsyl yg_bitsEq (iand ,(at 6 4) anr)) (La1i (yg_bits1 ,(bkM-nat k) ,lt))))
+							(iand (mpbird (Lsyl yg_ltuC (iand ,(at 6 2) ,(at 6 3))) ,(fst (at 6 1)))
+								(iand ,(at 6 4) (,or (iand ,(fst (at 6 5)) anr)))))))))))
+				(el 'Lid (el-ex '(w x y) (leaf `(!! opsUse a1 (La1i yg_setS) (!! opsUse b1 (La1i yg_setS) (!! opsUse m (La1i ,(n 1))
+					,(split (snd (at 4 1)) (side 1 (bkM-lt 1 2) 'orld) (side 0 (bkM-lt 0 2) 'orrd))))))))))
+		(theorem F pub yb_opLtu ((P L G M V N E class) (bound a b w x y set))
+			#"yb_op P L (yb_ltu a b) G M V N E <-> E = mz /\ (N = M /\ E. w E. x E. y ((yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ (paLT x y /\ V = pr (yb_bv u1) u1 \/ ~ paLT x y /\ V = pr (yb_bv u1) mz)))"
+			`(ibii
+				,(note '(Lsyl yg_opInt (iand (La1i mEqId) Lid)) `(iand ,(sel 'anr 'anr 'anr) (iand ,(sel 'anr 'anr 'anl) (Lsyl yg_ltuE (iand (La1i mEqId) ,(fst 'anr))))))
+				(orld (orld (iand (orld (orrd (Lsyl yg_ltuBack anrr))) (iand anrl anl))))))
 
 		# An op of the core is none of another dialect
 		(theorem F yg_coreInt ((F G V Y class) (Q wff)) #"F = pr mz Y /\ yb_int F G V -> Q" (no-int 0))
