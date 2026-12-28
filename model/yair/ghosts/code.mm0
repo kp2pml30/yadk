@@ -14,14 +14,14 @@ def yg_code (P L: class) (n: set) (S W Q: class) (.j .g .h .m .k: set): wff =
   $ E. k yb_blockAt P L S W k /\ A. j A. g A. h A. m A. k ((j es. n /\ yb_blockAt P L S W k) /\ (yb_types g = S /\ pr g h e. Q) ->
     yg_mem m /\ yg_in m h -> yg_safe P L j m g k) $;
 --| The ops: from a rest that is fine after it to the body with the op in front. `R` is all that the op doesn't take
-theorem yg_okLoad (P L A Y K X R Q G V J: class) {n m: set}:
-  $ finiteNat n /\ zSucc n m -> yb_at G Y (yb_bv u40) A /\ (mem_raw_size K /\ yb_bits (pMul u8 K) X) ->
-    yg_ok P L n (yg_and (yg_own A K X) R) (yb_set G V (pr (yb_bv (pMul u8 K)) X)) J ->
-    yg_ok P L m (yg_and (yg_own A K X) R) G (yb_let V (mem_raw_load Y K) J) $;
+theorem yg_okLoad (P L U A Y K X R Q G V J: class) {n m: set}:
+  $ finiteNat n /\ zSucc n m -> yg_share U -> yb_at G Y (yb_bv u40) A /\ (mem_raw_size K /\ yb_bits (pMul u8 K) X) ->
+    yg_ok P L n (yg_and (yg_own U A K X) R) (yb_set G V (pr (yb_bv (pMul u8 K)) X)) J ->
+    yg_ok P L m (yg_and (yg_own U A K X) R) G (yb_let V (mem_raw_load Y K) J) $;
 theorem yg_okStore (P L A Y Z K X O R G J: class) {n m: set}:
   $ finiteNat n /\ zSucc n m -> (yb_at G Y (yb_bv u40) A /\ yb_at G Z (yb_bv (pMul u8 K)) X) /\ (mem_raw_size K /\ (yb_bits (pMul u8 K) X /\ yb_bits (pMul u8 K) O)) ->
-    yg_ok P L n (yg_and (yg_own A K X) R) G J ->
-    yg_ok P L m (yg_and (yg_own A K O) R) G (yb_do (mem_raw_store Y K Z) J) $;
+    yg_ok P L n (yg_and (yg_own yg_all A K X) R) G J ->
+    yg_ok P L m (yg_and (yg_own yg_all A K O) R) G (yb_do (mem_raw_store Y K Z) J) $;
 theorem yg_okJumpInd (P L S W Q R G C A: class) {n m h: set}:
   $ finiteNat n /\ zSucc n m -> yb_argsOk G A /\ (S = yb_types (yb_args G A) /\ yb_at G C (yb_code S) W) ->
     yg_code P L m S W Q -> A. h (h ec. R -> pr (yb_args G A) h e. Q) -> yg_ok P L m R G (yb_jumpInd C A) $;

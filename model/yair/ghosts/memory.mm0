@@ -1,35 +1,42 @@
 import "../bottom/mem_raw.mm0";
 import "../../../logic/sep/piece.mm0";
---| Ghosts of the memory of 1 thread. An atom says that the octet `B` is at the address `I`, and that this is mine alone or that
---| anyone may know it, as nobody will write it again
-def yg_mine (I B: class): class = $ pr mz (pr I B) $;
+--| Ghosts of the memory of 1 thread. An atom says that the octet `B` is at the address `I`, and either that a part `U` of the
+--| right to it is mine, or that anyone may know it, as nobody will write it again. The parts of the right to 1 octet are the
+--| numbers: who has all of them may write, who has any may read. Any class `Q` of numbers is a share
+def yg_mine (U I B: class): class = $ pr mz (pr U (pr I B)) $;
 def yg_frozen (I B: class): class = $ pr u1 (pr I B) $;
 def yg_shared (.x .i .b: set): class = $ {x | E. i E. b x = yg_frozen i b} $;
+def yg_all (.u: set): class = $ {u | finiteNat u} $;
+def yg_share (Q: class) (.u: set): wff = $ E. u u ec. Q /\ A. u (u ec. Q -> u ec. yg_all) $;
 --| `P * Q`
 def yg_and (P Q: class): class = $ sp_sep yg_shared P Q $;
 --| A memory: 1 octet at an address at most
 def yg_mem (M: class) (.i .b .c: set): wff = $ A. i A. b (bytes_at M i b -> word_below word_mod8 b) /\
   A. i A. b A. c (bytes_at M i b -> bytes_at M i c -> b =s c) $;
---| What the piece `h` says is true of the memory `M`, and nothing in it is both mine and frozen
-def yg_in (M: class) (h .i .b .c: set): wff = $ A. i A. b (yg_mine i b e. h \/ yg_frozen i b e. h -> bytes_at M i b) /\
-  A. i A. b A. c ~ (yg_mine i b e. h /\ yg_frozen i c e. h) $;
---| `mem_range`: the `K` octets of `W` are at `A` and mine; `mem_roRange`: the same, frozen
-def yg_range (A K W: class) (.h .x .j .i .b: set): class =
-  $ {h | A. x (x es. h <-> E. j E. i E. b ((word_below K j /\ pAdd A j = i) /\ (bytes_at W j b /\ x = yg_mine i b)))} $;
+--| What the piece `h` says is true of the memory `M`, and no octet in it is both mine and frozen
+def yg_in (M: class) (h .u .i .b .c: set): wff = $ A. u A. i A. b (yg_mine u i b e. h \/ yg_frozen i b e. h -> bytes_at M i b) /\
+  A. u A. i A. b A. c ~ (yg_mine u i b e. h /\ yg_frozen i c e. h) $;
+--| `mem_range`: the `K` octets of `W` are at `A`, and the share `Q` of them is mine; `mem_roRange`: the same, frozen
+def yg_range (Q A K W: class) (.h .x .u .j .i .b: set): class =
+  $ {h | A. x (x es. h <-> E. u E. j E. i E. b ((u ec. Q /\ (word_below K j /\ pAdd A j = i)) /\ (bytes_at W j b /\ x = yg_mine u i b)))} $;
 def yg_roRange (A K W: class) (.h .x .j .i .b: set): class =
   $ {h | A. x (x es. h <-> E. j E. i E. b ((word_below K j /\ pAdd A j = i) /\ (bytes_at W j b /\ x = yg_frozen i b)))} $;
 --| `mem_own`, `mem_ro`: the word `X`
-def yg_own (A K X: class): class = $ yg_range A K (mem_raw_le K X) $;
+def yg_own (Q A K X: class): class = $ yg_range Q A K (mem_raw_le K X) $;
 def yg_ro (A K X: class): class = $ yg_roRange A K (mem_raw_le K X) $;
 theorem yg_roPersistent (A K W: class): $ sp_persistent yg_shared (yg_roRange A K W) $;
---| No 2 pieces overlap: with 2 owned octets at 1 address nothing is true
-theorem yg_apart (M A X Y R: class) (h: set): $ (pNat A /\ (bytes_seq X u1 /\ bytes_seq Y u1)) /\ (yg_mem M /\ yg_in M h) -> ~ h ec. yg_and (yg_range A u1 X) (yg_and (yg_range A u1 Y) R) $;
---| A load gives what the ghost says, owned or frozen
-theorem yg_loadRange (M A K W R: class) (h: set):
-  $ (pNat A /\ bytes_seq W K) /\ (yg_mem M /\ yg_in M h) -> h ec. yg_and (yg_range A K W) R -> bytes_slice M A K = W $;
+--| Who may write an octet is alone with it: beside all of it there is no share of it
+theorem yg_apart (M Q A X Y R: class) (h: set): $ ((pNat A /\ yg_share Q) /\ (bytes_seq X u1 /\ bytes_seq Y u1)) /\ (yg_mem M /\ yg_in M h) ->
+  ~ h ec. yg_and (yg_range yg_all A u1 X) (yg_and (yg_range Q A u1 Y) R) $;
+--| 2 shares of 1 range say the same
+theorem yg_agree (M Q O A K X Y R: class) (h: set): $ ((pNat A /\ (yg_share Q /\ yg_share O)) /\ (bytes_seq X K /\ bytes_seq Y K)) /\ (yg_mem M /\ yg_in M h) ->
+  h ec. yg_and (yg_range Q A K X) (yg_and (yg_range O A K Y) R) -> X = Y $;
+--| A load gives what the ghost says, for any share and for frozen octets
+theorem yg_loadRange (M Q A K W R: class) (h: set):
+  $ ((pNat A /\ yg_share Q) /\ bytes_seq W K) /\ (yg_mem M /\ yg_in M h) -> h ec. yg_and (yg_range Q A K W) R -> bytes_slice M A K = W $;
 theorem yg_loadRo (M A K W R: class) (h: set):
   $ (pNat A /\ bytes_seq W K) /\ (yg_mem M /\ yg_in M h) -> h ec. yg_and (yg_roRange A K W) R -> bytes_slice M A K = W $;
---| A store changes the ghost of its range and leaves the rest `R` as it is
+--| A store asks for the whole right, changes the ghost of its range and leaves the rest `R` as it is
 theorem yg_storeRange (M A K V W R: class) (h: set) {k: set}:
-  $ (pNat A /\ (bytes_seq V K /\ bytes_seq W K)) /\ (yg_mem M /\ yg_in M h) -> h ec. yg_and (yg_range A K V) R ->
-    yg_mem (seq_write M A W K) /\ E. k (yg_in (seq_write M A W K) k /\ k ec. yg_and (yg_range A K W) R) $;
+  $ (pNat A /\ (bytes_seq V K /\ bytes_seq W K)) /\ (yg_mem M /\ yg_in M h) -> h ec. yg_and (yg_range yg_all A K V) R ->
+    yg_mem (seq_write M A W K) /\ E. k (yg_in (seq_write M A W K) k /\ k ec. yg_and (yg_range yg_all A K W) R) $;
