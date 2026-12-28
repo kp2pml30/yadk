@@ -4,14 +4,12 @@
 		(core mm1)
 		(logic zf gather)
 		(logic zf context)
-		(prefix (only (model yair bottom mem_raw) F) model/yair/bottom/mem_raw:)
-		(prefix (only (logic seq ops) F) logic/seq/ops:)
+		(prefix (only (model yair bottom access) F) model/yair/bottom/access:)
 		(prefix (only (logic sep piece) F) logic/sep/piece:))
 	(export F)
 	(begin
 		(define F (unit "model/yair/ghosts/memory"))
-		(import-unit F model/yair/bottom/mem_raw:F)
-		(import-unit F logic/seq/ops:F)
+		(import-unit F model/yair/bottom/access:F)
 		(import-unit F logic/sep/piece:F)
 		(def F yg_mine ((U I B class)) class #"pr mz (pr U (pr I B))")
 		(def F yg_frozen ((I B class)) class #"pr u1 (pr I B)")
@@ -29,49 +27,6 @@
 			#"{h | A. x (x es. h <-> E. j E. i E. b ((word_below K j /\ pAdd A j = i) /\ (bytes_at W j b /\ x = yg_frozen i b)))}")
 		(def F yg_own ((Q A K X class)) class #"yg_range Q A K (mem_raw_le K X)")
 		(def F yg_ro ((A K X class)) class #"yg_roRange A K (mem_raw_le K X)")
-		# Pairs of sets are sets and equal by their parts
-		(theorem F yg_flip ((a b c set)) #"a =s b -> (c es. a <-> c es. b)" '(ibid ax_9 (Lsyl ax_9 eqcom)))
-		(theorem F yg_singleAt ((a x set) (bound y set)) #"upair a a x <-> A. y (y es. x <-> y = a)"
-			'(aleqi (bieq2 (bitr oridm (bicom mSetEq)))))
-		(theorem F yg_doubleAt ((a b x set) (bound y set)) #"upair a b x <-> A. y (y es. x <-> (y = a \/ y = b))"
-			'(aleqi (bieq2 (oreqi (bicom mSetEq) (bicom mSetEq)))))
-		(theorem F yg_prC ((bound y set) (A B class) (s set))
-			#"s ec. pr A B <-> A. y (y es. s <-> y = A) \/ A. y (y es. s <-> (y = A \/ y = B))"
-			'(!! mBeta x (oreqd (!! aleqd y (bieq1d yg_flip)) (!! aleqd y (bieq1d yg_flip)))))
-		(theorem F yg_prAt ((a b x set)) #"x ec. pr a b <-> upair a a x \/ upair a b x"
-			'(bitr (!! yg_prC y) (oreqi (bicom (!! yg_singleAt y)) (bicom (!! yg_doubleAt y)))))
-		(theorem F yg_upC ((a b u w set)) #"u =s w -> (upair a b u <-> upair a b w)" '(!! aleqd z (bieq1d yg_flip)))
-		(theorem F yg_upIs ((a b s x set)) #"upair a b s -> (x =s s <-> upair a b x)"
-			'(ibid (Lcom12 (bi2d yg_upC)) (Lcom12 upUnique)))
-		(theorem F yg_upQ ((a b s t p set) (bound x set))
-			#"upair a a s /\ upair a b t -> (upair s t p <-> A. x (x es. p <-> upair a a x \/ upair a b x))"
-			'(!! aleqd x (bieq2d (bitrd (oreq1d (Lsyl yg_upIs anl)) (oreq2d (Lsyl yg_upIs anr))))))
-		(theorem F yg_op ((a b p set)) #"zOp a b p <-> p = pr a b"
-			'(bitr4
-				(ibii (!! eex s (!! eex t (impbi yg_upQ)))
-					(Lmpd (La1i pairExists) (!! eximd s (exp (Lmpd (La1i pairExists) (!! eximd t (exp
-						(iand (iand anlr anr) (mpbird (Lsyl yg_upQ (iand anlr anr)) anll)))))))))
-				(bitr df_cleq (!! aleqi x (bieq mMember yg_prAt)))))
-		(theorem F yg_prEq ((A B C D class)) #"A = C -> B = D -> pr A B = pr C D"
-			'(exp (!! mAbsCond x (oreqd (!! aleqd y (bieq2d (Lsyl Teqeq2 anl)))
-				(!! aleqd y (bieq2d (oreqd (Lsyl Teqeq2 anl) (Lsyl Teqeq2 anr))))))))
-		(theorem F yg_prInj ((a b c d set)) #"pr a b = pr c d -> a = c /\ b = d"
-			'(!! opsUse p (La1i orderedPairExists) (Lsyl (anim (bi2i mSetEq) (bi2i mSetEq)) (sylc opInject anr
-				(Lsyl (bi2i yg_op) (mEqTrd (Lsyl (bi1i yg_op) anr) anl))))))
-		(def F local yg_isSet ((A class) (dummy a set)) wff #"E. a a = A")
-		(theorem F yg_setS ((a set)) #"yg_isSet a" '(!! put x (a1d (bi2i mSetEq)) (! mEqId (cv a))))
-		(theorem F yg_setN ((A class) (h #"pNat A")) #"yg_isSet A" '(ax_mp h (!! eximi a anr)))
-		(theorem F yg_setP ((A B class) (ha #"yg_isSet A") (hb #"yg_isSet B")) #"yg_isSet (pr A B)"
-			'(ax_mp tru (!! opsUse a (La1i ha) (!! opsUse b (La1i hb) (!! opsUse p (La1i orderedPairExists)
-				(Lsyl (!! iex p) (mEqTrd (Lsyl (bi1i yg_op) anr) (sylc yg_prEq anllr anlr))))))))
-		(theorem F yg_prInjD ((G wff) (A B C D class) (ha #"yg_isSet A") (hb #"yg_isSet B") (hc #"yg_isSet C") (hd #"yg_isSet D")
-				(e #"G -> pr A B = pr C D"))
-			#"G -> A = C /\ B = D"
-			(proof
-				(in #"(((G /\ a1 = A) /\ b1 = B) /\ c1 = C) /\ d1 = D -> a1 = c1 /\ b1 = d1"
-					(Lsyl yg_prInj (mEqTrd (sylc yg_prEq an3lr anllr) (mEqTrd (Lsyl e an4l) (opsSym (sylc yg_prEq anlr anr))))))
-				(!! opsUse a1 (La1i ha) (!! opsUse b1 (La1i hb) (!! opsUse c1 (La1i hc) (!! opsUse d1 (La1i hd)
-					(iand (mEqTrd (opsSym an3lr) (mEqTrd (Lsyl anl in) anlr)) (mEqTrd (opsSym anllr) (mEqTrd (Lsyl anr in) anr)))))))))
 		# The atoms are sets, equal by their parts, and none is both mine and frozen
 		(define tag0 '(yg_setN pZeroNat))
 		(define tag1 '(yg_setN (gd1 pZeroNat)))
@@ -396,12 +351,6 @@
 				'(Lsyl (!! yg_clashM x u j i b) (iand (Lsyl anll anl) (iand (Lsyl anl anr) (iand (Lsyl anrr anr) (Lsyl anr anlr)))))))
 		(def F local yg_join ((k a r set) (dummy x set)) wff #"A. x (x es. k <-> x es. a \/ x es. r)")
 		(theorem F yg_joinAt ((k a r set) (bound x set)) #"yg_join k a r -> (x es. k <-> x es. a \/ x es. r)" '(!! eal x))
-		(theorem F yg_inSome ((a t x set) (bound z set)) #"a es. t /\ x es. a -> E. z (x es. z /\ z es. t)"
-			'(! put z a _ _ (exp (iand (mpbird (Lsyl yg_flip anl) (Lsyl anr anr)) (mpbird (Lsyl elemEq anl) (Lsyl anl anr))))))
-		(def F local yg_un ((d t set) (dummy x z set)) wff #"A. x (E. z (x es. z /\ z es. t) -> x es. d)")
-		(theorem F yg_unSet ((t set) (bound d set)) #"E. d yg_un d t" '(!! ax_un d x z))
-		(theorem F yg_inUn ((d a t set) (bound x z set)) #"yg_un d t /\ a es. t -> x es. a -> x es. d"
-			'(exp (Lmpd (Lsyl (!! yg_inSome z) (iand anlr anr)) (Lsyl (!! eal x) anll))))
 		(theorem F yg_joinSet ((a r set) (bound k set)) #"E. k yg_join k a r"
 			`(ax_mp tru ,(uses '(t) '(La1i (!! pairExists t)) (uses '(d) '(La1i (!! yg_unSet d))
 				`(Lmpd (La1i (! separate d k x (or (wel x a) (wel x r)))) (!! eximd k (!! alimd x (exp (bitrd anr (Lsyl bian1a (eord

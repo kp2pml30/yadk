@@ -13,7 +13,6 @@
 		(import-unit F logic/nat/equations:F)
 		(import-unit F logic/nat/peano/binders/binders:F)
 		(import-unit F logic/nat/numeral/bridge:F)
-		(tactic F gather gather)
 		(def F sp_back ((R class) (dummy a b set)) class #"relationClass a b (iterEdge b a R)")
 		(def F sp_safe ((R U class) (n s set) (dummy k t set)) wff
 			#"A. k A. t (k es. n /\ t ec. U -> ~ foldVal t (sp_back R) k s)")

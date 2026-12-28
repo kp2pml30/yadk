@@ -1,5 +1,4 @@
-import "../bottom/mem_raw.mm0";
-import "../../../logic/seq/ops.mm0";
+import "../bottom/access.mm0";
 import "../../../logic/sep/piece.mm0";
 --| Ghosts of the memory of 1 thread. An atom says that the octet `B` is at the address `I`, and either that a part `U` of the
 --| right to it is mine, or that anyone may know it, as nobody will write it again. The parts of the right to 1 octet are the

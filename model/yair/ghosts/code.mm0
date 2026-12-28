@@ -1,9 +1,5 @@
 import "memory.mm0";
-import "../bottom/machine.mm0";
 import "../../../logic/sep/safe.mm0";
---| Names, bodies and words have to be sets, for a step names each of them. An environment is a set that gives a name 1 value at most
-def yg_set (A: class) (.a: set): wff = $ E. a a = A $;
-def yg_env (G: class) (.a .v .w: set): wff = $ yg_set G /\ A. a A. v A. w (pr a v e. G -> pr a w e. G -> v = w) $;
 --| The steps of program `P` with the layout `L`, without their events, and the states whose behaviour is undefined
 def yg_go (P L: class) (.s .t .e: set): class = $ relationClass s t (E. e pr s (pr e t) e. yb_step P L) $;
 def yg_bad (P L: class) (.s: set): class = $ {s | run_ub (yb_step P L) s} $;
