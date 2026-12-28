@@ -77,8 +77,10 @@ YA_ELAB=$lisp BASELINE=$dir/baseline backend/baseline/lisp.sh backend/baseline/t
 		'-18446744073709551617 -536870912' 9903520314283042199729864704 34359738368 -1 '-536870913 -1' 536870913 536870913 0
 ) || fail "arithmetic.scm: other output"
 programs=frontend/lisp/tests/programs
-YA_ELAB=$lisp BASELINE=$dir/baseline backend/baseline/lisp.sh $programs/eqv.scm "$dir/eqv" 2>/dev/null || fail "lisp.sh ends with $?"
-"$dir/eqv" | cmp - $programs/eqv.out || fail "eqv.scm: other output"
+for name in eqv symbols strings; do
+	YA_ELAB=$lisp BASELINE=$dir/baseline backend/baseline/lisp.sh "$programs/$name.scm" "$dir/$name" 2>/dev/null || fail "$name: lisp.sh ends with $?"
+	"$dir/$name" | cmp - "$programs/$name.out" || fail "$name.scm: other output"
+done
 YA_ELAB=$lisp BASELINE=$dir/baseline backend/baseline/lisp.sh $programs/files.scm "$dir/files" 2>/dev/null || fail "lisp.sh ends with $?"
 mkdir "$dir/in"
 : >"$dir/in/closed"

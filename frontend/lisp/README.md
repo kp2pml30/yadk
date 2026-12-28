@@ -130,6 +130,8 @@ Besides those of the specification:
 - `+`, `-`, `*`, `=` and `<` take 2 arguments, `error` 1, and `apply` a procedure and 1 list. The expander takes other numbers of
   arguments; the program then ends with `error: wrong count`, without a place
 - `map` and `for-each` take 1 list
+- `string-map` takes 1 text. `string-length`, `string-ref` and `substring` count octets, `string-ref` gives an octet, and `substring` needs
+  both positions
 - There is no `let-values`, `define-values` or `let-syntax`
 - A value is not seen by its own procedures: in `(define f (let ((k 1)) (lambda (n) (f n))))` the inner `f` is used before its
   definition. `(define f (let ((k 1)) (letrec ((f (lambda (n) (f n)))) f)))` works

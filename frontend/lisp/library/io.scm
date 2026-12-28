@@ -1,14 +1,76 @@
 # Texts, and the actions of the real world. Behind list.scm
 
 (define (text? x) (and (typed? x) (eq? (type-name x) 'utf8)))
+(define (octets-of-text t) (if (text? t) (inner t) (error "not a text")))
 (define (bytevector->list b)
 	(let loop ((i (bytevector-length b)) (l '())) (if (= i 0) l (loop (- i 1) (cons (bytevector-u8-ref b (- i 1)) l)))))
-(define (string->bytes t) (bytevector->list (inner t)))
-# octets that are UTF-8 as a text; nothing looks whether they are
-(define (bytes->string l) (typed 'utf8 (list->bytevector l)))
+(define (string->bytes t) (bytevector->list (octets-of-text t)))
+# octets that are known to be UTF-8, a list, as a text
+(define (text-of-octets l) (typed 'utf8 (list->bytevector l)))
+(define (bytes->string l) (if (utf8? l) (text-of-octets l) (error "bytes->string: not UTF-8")))
+# whether the octets L are UTF-8: no longer code than it takes, no surrogate, none above #x10ffff
+(define (utf8? l)
+	(or (null? l)
+		(let ((a (car l)) (r (cdr l)))
+			(cond
+				((< a 128) (utf8? r))
+				((< a 194) #f)
+				((< a 224) (utf8-tail? 1 128 191 r))
+				((< a 240) (utf8-tail? 2 (if (= a 224) 160 128) (if (= a 237) 159 191) r))
+				((< a 245) (utf8-tail? 3 (if (= a 240) 144 128) (if (= a 244) 143 191) r))
+				(else #f)))))
+# N more octets, the first of them from LOW to HIGH
+(define (utf8-tail? n low high l)
+	(if (= n 0) (utf8? l) (and (pair? l) (<= low (car l)) (<= (car l) high) (utf8-tail? (- n 1) 128 191 (cdr l)))))
 (define (symbol->string s) (typed 'utf8 (symbol->octets s)))
 # the symbol with this name, the same one that the program has
-(define (string->symbol t) (octets->symbol (inner t)))
+(define (string->symbol t) (octets->symbol (octets-of-text t)))
+
+# Lengths and positions count octets. A character is its code point
+
+(define (string-length t) (bytevector-length (octets-of-text t)))
+(define (string-ref t i) (bytevector-u8-ref (octets-of-text t) i))
+# an octet that is not the first one of its character
+(define (goes-on? o) (and (< 127 o) (< o 192)))
+# from octet A on, up to B
+(define (substring t a b)
+	(let*
+		((s (octets-of-text t)) (n (bytevector-length s))
+			(inside? (lambda (i) (and (< i n) (goes-on? (bytevector-u8-ref s i))))))
+		(cond
+			((or (< a 0) (< b a) (< n b)) (error "substring: no such positions"))
+			((or (inside? a) (inside? b)) (error "substring: inside of a character"))
+			(else (let loop ((i b) (l '())) (if (= i a) (text-of-octets l) (loop (- i 1) (cons (bytevector-u8-ref s (- i 1)) l))))))))
+(define (string-append . ts) (text-of-octets (foldr (lambda (t l) (append (string->bytes t) l)) '() ts)))
+(define (string=? a b . ts)
+	(let ((s (octets-of-text a))) (foldr (lambda (t r) (and (equal? s (octets-of-text t)) r)) #t (cons b ts))))
+# the character whose first octet is at I
+(define (char-at s i)
+	(let ((o (bytevector-u8-ref s i)) (more (lambda (k) (band (bytevector-u8-ref s (+ i k)) 63))))
+		(cond
+			((< o 128) o)
+			((< o 224) (bior (<< (band o 31) 6) (more 1)))
+			((< o 240) (bior (<< (band o 15) 12) (bior (<< (more 1) 6) (more 2))))
+			(else (bior (<< (band o 7) 18) (bior (<< (more 1) 12) (bior (<< (more 2) 6) (more 3))))))))
+(define (char-size c) (cond ((< c 128) 1) ((< c 2048) 2) ((< c 65536) 3) (else 4)))
+# the octets of C before those of L
+(define (char-octets c l)
+	(let ((tail (lambda (shift) (bior 128 (band (>> c shift) 63)))))
+		(cond
+			((or (< c 0) (< 1114111 c) (and (< 55295 c) (< c 57344))) (error "string-map: not a character"))
+			((< c 128) (cons c l))
+			((< c 2048) (cons (bior 192 (>> c 6)) (cons (tail 0) l)))
+			((< c 65536) (cons (bior 224 (>> c 12)) (cons (tail 6) (cons (tail 0) l))))
+			(else (cons (bior 240 (>> c 18)) (cons (tail 12) (cons (tail 6) (cons (tail 0) l))))))))
+# as `fold` and `foldr`, on the characters
+(define (string-fold f a t)
+	(let* ((s (octets-of-text t)) (n (bytevector-length s)))
+		(let loop ((i 0) (a a)) (if (= i n) a (let ((c (char-at s i))) (loop (+ i (char-size c)) (f a c)))))))
+(define (string-foldr f a t)
+	(let ((s (octets-of-text t)))
+		(let loop ((i (bytevector-length s)) (a a)) (if (= i 0) a (let ((i (char-start s (- i 1)))) (loop i (f (char-at s i) a)))))))
+(define (char-start s i) (if (goes-on? (bytevector-u8-ref s i)) (char-start s (- i 1)) i))
+(define (string-map f t) (text-of-octets (string-foldr (lambda (c l) (char-octets (f c) l)) '() t)))
 
 # the octets of an integer in decimal before those of L
 (define (decimal n l) (if (< n 0) (cons #\- (decimal-of (- 0 n) l)) (decimal-of n l)))
@@ -26,7 +88,7 @@
 # the text of texts and integers side by side
 (define (str . xs) (text-of xs))
 (define (text-of xs)
-	(bytes->string
+	(text-of-octets
 		(foldr
 			(lambda (x l) (cond ((integer? x) (decimal x l)) ((text? x) (append (string->bytes x) l)) (else (error "str: neither a text nor an integer"))))
 			'() xs)))
@@ -123,17 +185,3 @@
 		((= i (bytevector-length b)) (pure (list 'Ok (cons a line))))
 		((= (bytevector-u8-ref b i) #\newline) (and-then (f a (reverse line)) (lambda (a) (chunk-lines f a '() b (+ i 1)))))
 		(else (chunk-lines f a (cons (bytevector-u8-ref b i) line) b (+ i 1)))))
-# whether the octets L are UTF-8: no longer code than it takes, no surrogate, none above #x10ffff
-(define (utf8? l)
-	(or (null? l)
-		(let ((a (car l)) (r (cdr l)))
-			(cond
-				((< a 128) (utf8? r))
-				((< a 194) #f)
-				((< a 224) (utf8-tail? 1 128 191 r))
-				((< a 240) (utf8-tail? 2 (if (= a 224) 160 128) (if (= a 237) 159 191) r))
-				((< a 245) (utf8-tail? 3 (if (= a 240) 144 128) (if (= a 244) 143 191) r))
-				(else #f)))))
-# N more octets, the first of them from LOW to HIGH
-(define (utf8-tail? n low high l)
-	(if (= n 0) (utf8? l) (and (pair? l) (<= low (car l)) (<= (car l) high) (utf8-tail? (- n 1) 128 191 (cdr l)))))

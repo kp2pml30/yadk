@@ -1,0 +1,16 @@
+# Whether each run of octets, 1 in a line of digits, is UTF-8, for strings.sh; the octets of those that are, forth and back
+(define (numbers l)
+	(let loop ((l l) (n #f) (out '()))
+		(cond
+			((null? l) (reverse (if n (cons n out) out)))
+			((= (car l) #\space) (loop (cdr l) #f (if n (cons n out) out)))
+			(else (loop (cdr l) (+ (* (or n 0) 10) (- (car l) #\0)) out)))))
+(define (list-text l) (foldr (lambda (n s) (str " " n s)) "" l))
+(define (said l)
+	(if (utf8? l)
+		(let ((t (bytes->string l)))
+			(str "yes" (list-text (string-foldr cons '() t)) (if (equal? (string->bytes (string-map (lambda (c) c) t)) l) "" " other octets")))
+		"no"))
+(define (lines l line)
+	(cond ((null? l) (pure '())) ((= (car l) #\newline) (do (print (said (numbers (reverse line)))) (lines (cdr l) '()))) (else (lines (cdr l) (cons (car l) line)))))
+(define main (do (<- l read-all) (lines l '())))
