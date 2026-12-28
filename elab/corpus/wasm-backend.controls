@@ -103,13 +103,13 @@
 			[
 				[
 					"backend/wasm/image.scm",
-					"((or ('bRead _ _ _) ('bWrite _ _ _)) 'False)",
-					"((or ('bRead _ _ _) ('bWrite _ _ _)) 'True)"
+					"((or ('bRead _ _ _) ('bWrite _ _ _) ('bAsk _ _ _ _ _) ('bList _ _ _)) 'False)",
+					"((or ('bRead _ _ _) ('bWrite _ _ _) ('bAsk _ _ _ _ _) ('bList _ _ _)) 'True)"
 				],
 				[
 					"backend/wasm/proof/export/image.mm0",
-					"(ws_if (sx_head X1 = sym_bRead \\/ sx_head X1 = sym_bWrite) sx_False",
-					"(ws_if (sx_head X1 = sym_bRead \\/ sx_head X1 = sym_bWrite) sx_True"
+					"(ws_if (sx_head X1 = sym_bRead \\/ sx_head X1 = sym_bWrite \\/ sx_head X1 = sym_bAsk \\/ sx_head X1 = sym_bList) sx_False",
+					"(ws_if (sx_head X1 = sym_bRead \\/ sx_head X1 = sym_bWrite \\/ sx_head X1 = sym_bAsk \\/ sx_head X1 = sym_bList) sx_True"
 				]
 			],
 			"backend/wasm/proof/names",
