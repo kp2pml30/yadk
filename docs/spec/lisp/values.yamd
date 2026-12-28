@@ -29,10 +29,8 @@ predicate asks for; how an implementation stores it is not of the language (#doc
 			value, the empty list too, is true
 		#item: #def("lisp-empty-list"){Empty list}: #code{()}, 1 value, the end of a list
 		#item
-			#def("lisp-int"){Integer}: an exact integer of any size. To a program there is 1 kind: a
-			#ref{lisp-small-int} and a bigger one differ in the implementation only, and under #code{eq?}
-			(#doc-ref("lisp/equality")). A character is an integer, its Unicode scalar value; there is no kind of
-			characters
+			#def("lisp-int"){Integer}: an exact integer of any size. There is 1 kind of them (#ref{LV2.1}). A character
+			is an integer, its Unicode scalar value; there is no kind of characters
 		#item
 			#def("lisp-symbol"){Symbol}: a name. 2 symbols are the same when their names are, octet by octet; that an
 			implementation keeps 1 object per name is not of the language
@@ -53,19 +51,19 @@ predicate asks for; how an implementation stores it is not of the language (#doc
 			are of 1 type when their type names are the same symbol: types are compatible by name. A type has no
 			operations of its own yet (#ref{LVD3})
 
-#section{Small Integer}
+#section{Integers Of Any Size}
 	#list(indexed: #t)
 		#item
-			A #def("lisp-small-int"){small integer} is an #ref{lisp-int} of a range that this section fixes, the same
-			on every implementation and every width of a word. It is the only place where the language tells a small
-			integer from a big one, and every other document refers here
+			Every operation on integers means the same for all of them. Nothing wraps around, and no size is a limit
+			of the language
 		#item
-			The range is 30 bits with a sign, from #code{-2^29} to #code{2^29 - 1} (#ref{LVD1}). It fits a word of 32
-			bits beside the tags of an implementation, and contains every Unicode scalar value, so a character is always
-			a small integer
+			An implementation may keep integers of different sizes in different ways, such as small ones in a word and
+			big ones in an object (#doc-ref("lisp/practice")). That is not of the language: no value, answer or error
+			tells a program which way an integer is kept
 		#item
-			What depends on it: #code{eq?} and #code{eqv?} (#doc-ref("lisp/equality")). Arithmetic, comparison by
-			#code{=} and #code{equal?} do not: they see integers
+			What a size costs is time and memory, as with every other value. A program that lacks memory for an integer
+			ends as one that lacks it for a list does: it gives up, and never goes on with a wrong
+			number
 
 #section{Library Kinds}
 	Made of the built-in kinds by the library. The list says how, so that both implementations and the proofs agree
@@ -114,8 +112,8 @@ predicate asks for; how an implementation stores it is not of the language (#doc
 #section{Open}
 	#list(prefix: "D")
 		#item
-			Closed on 2026-12-24: the range of the #ref{lisp-small-int} is 30 bits with a sign (#ref{LV2.2}). The user
-			asked for at least 16 or 17 bits and left the rest to the lead
+			Closed on 2026-12-28: the language has no small integers, and so no range of them (#ref{LV2.2}). It is a
+			detail of the implementation
 		#item
 			Strings. Closed on 2026-12-24: text is a typed value #code{utf8} over octets (#ref{LV3.4}), and a position
 			in a text and its length count octets, as UTF-8 cannot be indexed by characters. The library walks a text
