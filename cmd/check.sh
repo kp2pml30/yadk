@@ -241,6 +241,7 @@ YA_ELAB=$lisp YA_PROVE=$prove bash "$t/yair/check.sh" ${YAIRCC_E2E:+--e2e}
 bash frontend/myair/tests/check.sh "$lisp"
 # YART in M-YAIR
 bash yart/pages/tests/check.sh "$lisp"
+bash yart/digits/tests/check.sh "$lisp"
 if [[ -n ${BASELINE_LARGE:-} ]]; then
 	bash backend/baseline/tests/check.sh "$lisp" 150 1 all
 	bash backend/baseline/tests/parts.sh "$lisp" 1000000

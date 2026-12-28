@@ -47,6 +47,7 @@
 (dialect mem_raw)
 (dialect linux_amd64)
 (dialect ref)
+(dialect span)
 
 (block start ()
 	# the buffer, and the table of files.myair
