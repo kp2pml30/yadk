@@ -29,6 +29,7 @@ cmp "$dir/blocks" <(from_compiled "$dir/both.yair" | head -c "$(stat -c %s "$dir
 [[ $(sed '/^(block compiled /,$d' "$dir/baseline.yair" | grep -c '^(block ') == $(sed '/^(block compiled /,$d' "$dir/both.yair" | grep -c '^(block ') ]] ||
 	fail "the blocks of the compiler have other numbers with the reader in front"
 "$lisp" -I . -I elab backend/baseline/tests/blocks.scm "$dir/both.yair" "${both[@]}" || fail "the blocks in the proofs are others: write them with --write"
+"$lisp" -I elab -I . backend/baseline/tests/push.scm
 sed -E 's/^(\(define [a-z]+-share(-large)?) .*/\1 1)/' backend/baseline/parts.myair >"$dir/tight.myair"
 cmp -s "$dir/tight.myair" backend/baseline/parts.myair && fail "no other share"
 build tight "$dir/tight.myair"

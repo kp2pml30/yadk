@@ -67,3 +67,17 @@ structure, the parameters of each loop, the frames, and the name, rank and numbe
   `(PUSH ...)` or `(if C ITEMS ITEMS)`. The pushes run from the last one to the first, so the first one is on top of the stack
 - A PUSH is an item, normally a use of a macro. It has to push exactly 1 item and counts as 1, which isn't checked; the names it sets are its own. `(macro (NAME ARG ...) (items PUSH ...))`
   stands for several and counts as these
+
+## Planning a simple stack push for a proof
+
+`(frontend myair stack)` works on a single expanded block, not on a macro name. The baseline proofs use `push-plan` for the
+continuations of `assign` in `row-lift-1`, `row-lift-2`, `row-lift-3`, `row-const`, `row-addr` and `row-empty` only.
+It follows the words of the block from its one parameter A, through loads of `item`, its fields and `top`, to the stores and
+the jump to `next`. With p the old top, `push` writes `op n 0 a b c 0 v` at p and advances top by the size of `work`.
+`push-put` writes zero for v, reads the new top, steps back one slot and writes d. The plan gives the final eight words and
+the inputs needed by the walk, or `#false` outside the supported forms. It doesn't check that arbitrary lowerings push.
+
+The plan isn't trusted. `backend/baseline/proof/names.scm` uses it for `push-way`; `way` proves the actual block, including
+both stores to d, and `gives` checks the result against the independently specified item. The proofs still need room,
+non-overflow and separation, not just field offsets. The frame allows changes only in `[A+192,A+200)` and `[p,p+128)`
+for this layout. Only the first 64 octets of the slot get initial values.
