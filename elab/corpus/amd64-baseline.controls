@@ -37,8 +37,8 @@
 		],
 		[
 			"elf-write-is-2",
-			"x_reg R x_rax = u1 /\\\n    (linux_amd64_writeRel",
-			"x_reg R x_rax = u2 /\\\n    (linux_amd64_writeRel"
+			"x_reg R x_rax = u1 /\\\n      (linux_amd64_writeRel",
+			"x_reg R x_rax = u2 /\\\n      (linux_amd64_writeRel"
 		],
 		[
 			"elf-entry-off-by-16",
