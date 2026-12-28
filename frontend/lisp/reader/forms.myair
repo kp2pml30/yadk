@@ -294,6 +294,7 @@
 	# the last node is made first
 	(now! made nil-slot)
 	(loop wait-elements ((q v))
+		(invariant (ways (carry kind is-list is-dotted)))
 		(when (!= q 0)
 			(let r (after q))
 			(waits (if (!= r 0) do-element (if (= kind is-dotted) do-datum do-element)) q 0 0 0 0 0)

@@ -5,6 +5,8 @@
 		(only (frontend sx baseline proof blocks) number-text)
 		(only (backend baseline proof common) ok-goal)
 		(only (backend baseline proof ways) way way-go)
+		(only (frontend myair ways) loop-ways prove-family)
+		(only (frontend lisp reader proof loopnotes) loop-intent)
 		(prefix (only (frontend lisp reader proof smallway) F) frontend/lisp/reader/proof/smallway:))
 	(export F made-way made-ways string-way typed-way count-way counted-way end-way push-ways full-way)
 	(begin
@@ -52,16 +54,12 @@
 		(define F (apply way (cons F end-way)))
 		(define (fits yes) `(fact (ltu E (at I 64)) ,(if yes 'yes 'no) ,(str (if yes "" "~ ") "paLT E (pAdd I u40)")))
 		(define node `((base X 32) (fact (eq (at X 0) 0) no "~ X = mz") (word Y) (load X 16 Y) (word E) (load A "reader_todo" (at I 0)) (load A "reader_todo-end" E)))
-		(define (push-way name k what next is through)
-			(list name "wait-elements"
-				`(,ready (base I 64) ,@node (apart A 0 "reader_primitives" I 0 64) (apart X 0 32 I 0 64) ,(fits #false) ,@is)
-				`((at X 0) (at A 0) ,k) `(,@through "row-datum+123") '(spans (A "reader_todo" "reader_todos") (I 0 64))
-				`((load A "reader_todo" (at I 64)) (load I 0 ,what) (load I 8 (at X 0)) ,@(map (λ (c) `(load I ,c 0)) '(16 24 32 40 48))) (ok-goal "wait-elements" (list next "A" (number-text k)))))
-		(define more '((fact (eq Y 0) no "~ Y = mz"))) (define last '((fact (eq Y 0) yes "Y = mz")))
 		(define push-ways
-			(list (push-way "lrw_waitMore" 3 12 "Y" more '()) (push-way "lrw_waitLast" 3 12 "Y" last '("row-datum+127"))
-				(push-way "lrw_dottedMore" 4 12 "Y" more '()) (push-way "lrw_dottedLast" 4 11 "Y" last '("row-datum+127"))))
-		(define F (fold (λ (F w) (apply way (cons F w))) F push-ways))
+			(loop-ways loop-intent '((q (at X 0)) (R (at A 0))) 'K
+				`(,ready (base I 64) ,@node (apart A 0 "reader_primitives" I 0 64) (apart X 0 32 I 0 64) ,(fits #false))
+				'(spans (A "reader_todo" "reader_todos") (I 0 64))
+				'((more "lrw_waitMore" (fact (eq Y 0) no "~ Y = mz")) (last "lrw_waitLast" (fact (eq Y 0) yes "Y = mz")))))
+		(define F (prove-family F push-ways))
 		# I is any place here, as the items may end next to it
 		(define full-way
 			(list "lrw_waitFull" "wait-elements" `(,ready ,@node (base I 0) (word K) (word O) (fact (add (at I 0) 64) O "cgr_sum I u40 O") (fact (ltu E O) yes "paLT E O")) '((at X 0) (at A 0) K) '() '(still) '()

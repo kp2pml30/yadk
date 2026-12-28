@@ -17,6 +17,7 @@
 		(only (frontend lisp reader proof piles) record-text)
 		(only (frontend lisp reader proof dataways) list-ways element-ways)
 		(only (frontend lisp reader proof waitways) end-way push-ways full-way)
+		(only (frontend myair ways) path-way)
 		(prefix (only (frontend lisp reader proof plainrows) F) frontend/lisp/reader/proof/plainrows:)
 		(prefix (only (frontend lisp reader proof piles) F) frontend/lisp/reader/proof/piles:))
 	(export F)
@@ -158,7 +159,7 @@
 					(top (old (on 'anl 'anr 'anr 'anl))) (made (old (on 'anl 'anr 'anr 'anr))) (goes (old (on 'anr 'anl))) (stops (old (on 'anr 'anr)))
 					(ready (pth g 'anl 'anl 'anl)) (nat-n (pth g 'anl 'anl 'anr)) (placed (pth g 'anl 'anr)) (has (pth g 'anr 'anl 'anl)) (nats `(Lsyl lrc_readyNats ,ready)) (here `(iand ,ready ,placed)) (order (order-of ready placed))
 					(there `(iand ,ready ,node)) (nat-x `(Lsyl anl (Lsyl lrcNodeIn ,there))) (todo-end (todo-end-of has))
-					(common `(((base X) . (Lsyl lrc_nodeArea ,there)) ((fact (eq (at X 0) 0)) . (Lsyl lrc_nodeNot0 ,there)) ((word Y) . (Lsyl blm_loadBits (Lsyl lrcSlotTo2 ,slot))) ((load X 16) . (Lsyl lrcSlotTo2 ,slot))
+					(common `(((word K) . (La1i ,(bits-of 64 kind))) ((base X) . (Lsyl lrc_nodeArea ,there)) ((fact (eq (at X 0) 0)) . (Lsyl lrc_nodeNot0 ,there)) ((word Y) . (Lsyl blm_loadBits (Lsyl lrcSlotTo2 ,slot))) ((load X 16) . (Lsyl lrcSlotTo2 ,slot))
 						((load A "reader_todo") . ,top) ((load A "reader_todo-end") . ,todo-end) ((word E) . (Lsyl blm_loadBits ,todo-end))))
 					(turn-of (λ (way more extra forall)
 						(waited more `(Lsyl (,(way-in way) hM) (iand (Lsyl lrc_readyWalk (iand ,ready ,nat-n)) (iand (!! iald o (exp ,forall)) ,(needs (items-of way) (append extra common))))) nat-x kind nats nat-n))))
@@ -168,7 +169,7 @@
 					(let ((full-area (area-of ready placed 0 `(Lsyl lrcEndZero (iand ,(nat-of-item placed) ,(pth placed 'anr 'anr))))))
 						(named `(casesd
 							(exp ,(turn-of full-way 'lrcWaitStop
-								`(((base I) . ,full-area) ((word K) . (La1i ,(bits-of 64 kind))) ((word O) . ,(low-word 'lrcOnceLow full-area)) ((fact (add (at I 0) 64)) . (iand (La1i mEqId) ,(low-word 'lrcOnceLow full-area)))
+								`(((base I) . ,full-area) ((word O) . ,(low-word 'lrcOnceLow full-area)) ((fact (add (at I 0) 64)) . (iand (La1i mEqId) ,(low-word 'lrcOnceLow full-area)))
 									((fact (ltu E O)) . anr))
 								`(Lsyl (!! lrc_stopsAt o ,(num 41)) (iand ,(old stops) (iand (Lsyl lrcSameOf anr) (La1i ,(bits-of 64 41)))))))
 							(exp ,(turn-of way more
@@ -180,8 +181,8 @@
 										(Lsyl (!! eal o) ,(old goes))))))))))))
 		(define F
 			(fold (λ (F r) (apply push-row (cons F r))) F
-				(zip (λ (way r) (cons (car r) (cons way (cdr r)))) push-ways
-					'(("lrc_waitMore" 3 12 "~ v = mz") ("lrc_waitLast" 3 12 "v = mz") ("lrc_dottedMore" 4 12 "~ v = mz") ("lrc_dottedLast" 4 11 "v = mz")))))
+				(map (λ (r) (cons (car r) (cons (path-way push-ways (caddr r) (cadr r)) (cddr r))))
+					'(("lrc_waitMore" more 3 12 "~ v = mz") ("lrc_waitLast" last 3 12 "v = mz") ("lrc_dottedMore" more 4 12 "~ v = mz") ("lrc_dottedLast" last 4 11 "v = mz")))))
 
 		# all nodes wait
 		(define F (row-steps F 'lrcEndMore (after end-way "N")))

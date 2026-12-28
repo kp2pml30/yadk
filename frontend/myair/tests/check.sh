@@ -19,6 +19,13 @@ for bad in missing repeat malformed width nonparam stale lost cycle overlap late
 	if ways "$bad" >"$dir/out" 2>"$dir/err" || ! grep -q "^error: myair" "$dir/err"; then fail "loop ways: $bad"; fi
 done
 
+both=(backend/baseline/{parts,arena,start}.myair frontend/lisp/reader/compile.myair backend/baseline/{main,loop,amd64,objects,lisp}.myair
+	frontend/lisp/reader/{parts,arena,main,text,records,forms}.myair)
+"$lisp" -I elab -I . frontend/myair/tests/loopnotes.scm wait-elements "${both[@]}" >"$dir/notes"
+cmp "$dir/notes" frontend/lisp/reader/proof/loopnotes.scm
+expand "${both[@]}" >"$dir/both.yair"
+"$lisp" -I . -I elab backend/baseline/tests/blocks.scm "$dir/both.yair" "${both[@]}"
+
 count=0 wrong=0
 while IFS=$'\t' read -r want text; do
 	printf '%s\n' "${text//@/$'\n'}" >"$dir/refused.myair"
