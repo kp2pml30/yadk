@@ -211,6 +211,16 @@ belonged to the draft that #ref{ADR22} replaced and are not used again
 			#code{(let () (ref_share v (S ...) thm))}: takes the ghosts of all slots and octets of #code{v} with the share 1 and gives the fact
 			#code{any_writable v}, for good. So nobody has a ghost of contents that a write by right could make false
 		#item
+			#code{ref_slotAlways v i u}: whoever writes slot #code{i} of #code{v}, it holds a value of which #code{P} is true, where the program declares
+			#code{(ref_invariant u P)}, #code{P} a type of ghosts of a value that is #code{persistent}. It is #code{persistent} too
+			#list(style: "-")
+				#item: a read, #code{(let (x X) (any-read-slot v i V thm))}, gives #code{X}, a #code{P x}, and doesn't say which value it is
+				#item: a write, #code{(let () (any-write-slot v i x V X thm))}, takes an #code{X} of the type #code{P x}
+				#item
+					it is made from a #code{ref_slot v i x} of the share 1 and a #code{P x}, by an op without effect. The slot can't be written by
+					right alone, so #code{any_writable v} isn't given for such an object
+				#item: with it a slot may hold what others change, of which the kind and the contract still are known: vectors, variables, tables
+		#item
 			These are pieces of the store of objects (#ref{Y2.7}), and #code{ref_heap} is one of raw memory, a level below. The lowering turns the
 			first into what #code{h} says
 		#item
