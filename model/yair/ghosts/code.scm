@@ -265,7 +265,7 @@
 						(k (Lsyl ,nat-of-size (Lsyl anl (Lsyl anr (Lsyl anr ,p))))) (x (Lsyl yg_natSet (Lsyl anrl (Lsyl anr (Lsyl anr (Lsyl anr ,p))))))
 						(v (Lsyl anl anlr)) (j (Lsyl anr anlr)))
 					'yg_ldPC 'yg_ldOkC '(!! yg_ldSets n m g a y k x v j))))
-		(theorem F pub yg_okLoad ((P L U A Y K X R Q G V J class) (bound n m set))
+		(theorem F pub yg_okLoad ((P L U A Y K X R G V J class) (bound n m set))
 			#"finiteNat n /\ zSucc n m -> (yg_env G /\ pNat A) /\ (yg_set Y /\ (yg_set V /\ yg_set J)) -> yg_share U -> yb_at G Y (yb_bv u40) A /\ (mem_raw_size K /\ yb_bits (pMul u8 K) X) -> yg_ok P L n (yg_and (yg_own U A K X) R) (yb_set G V (pr (yb_bv (pMul u8 K)) X)) J -> yg_ok P L m (yg_and (yg_own U A K X) R) G (yb_let V (mem_raw_load Y K) J)"
 			`(exp (exp (exp (exp (Lsyl (!! yg_ldAll n m) (iand ,(snd (at 4 1)) (iand (iand ,(up 4)
 				(iand (iand ,(fst (fst (at 4 1))) ,(fst (at 4 3))) (iand (iand ,(snd (fst (at 4 1))) ,(at 4 2)) ,(snd (at 4 3))))) anr))))))))

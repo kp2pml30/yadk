@@ -5,6 +5,9 @@ import "../../../logic/word/pow.mm0";
 def yg_set (A: class) (.a: set): wff = $ E. a a = A $;
 def yg_env (G: class) (.a .v .w: set): wff = $ yg_set G /\ A. a A. v A. w (pr a v e. G -> pr a w e. G -> v = w) $;
 theorem yg_envPut (G X V: class): $ yg_env G /\ (yg_set X /\ yg_set V) -> yg_env (yb_set G X V) $;
+--| What an environment has at the name just set and at any other
+theorem yb_atNew (G N T X: class): $ yg_set N /\ yg_set (pr T X) -> yb_at (yb_set G N (pr T X)) N T X $;
+theorem yb_atOld (G N V A T X: class): $ yg_set A /\ yg_set (pr T X) -> ~ A = N -> yb_at G A T X -> yb_at (yb_set G N V) A T X $;
 theorem yg_wordSet (N X: class): $ yb_bits N X -> yg_set (pr (yb_bv N) X) $;
 --| A memory that is a set is one after a store too
 theorem yg_writeSet (M A W K: class): $ yg_set M -> pNat A /\ bytes_seq W K -> yg_set (seq_write M A W K) $;

@@ -178,7 +178,7 @@
 		(theorem F yg_putC ((A W A2 W2 X U G class))
 			#"A = A2 /\ W = W2 -> ((A = X /\ W = U \/ ~ A = X /\ pr A W e. G) <-> (A2 = X /\ W2 = U \/ ~ A2 = X /\ pr A2 W2 e. G))"
 			(proof (by congr)))
-		(theorem F yg_putAt ((g x u a w set)) #"pr a w e. yb_set g x u <-> (a = x /\ w = u \/ ~ a = x /\ pr a w e. g)"
+		(theorem F yg_putAt ((G X U class) (a w set)) #"pr a w e. yb_set G X U <-> (a = X /\ w = U \/ ~ a = X /\ pr a w e. G)"
 			'(bitr (bicom yg_edge) (!! relationAt a1 w1 (exp (Lsyl yg_putC (iand (Lsyl (bi2i mSetEq) anl) (Lsyl (bi2i mSetEq) anr)))))))
 		(theorem F yg_putSet ((g x u set)) #"yg_set (yb_set g x u)"
 			`(ax_mp tru (!! opsUse p (La1i orderedPairExists) (!! opsUse q (La1i (! pairExists p p q)) (Lsyl (!! yg_setIn t) (iand (La1i yg_setS)
@@ -198,6 +198,13 @@
 			`(!! opsUse g (Lsyl yg_envIs anl) (!! opsUse x (Lsyl anrl anl) (!! opsUse u (Lsyl anrr anll)
 				(mpbid (Lsyl yg_putE (iand (iand ,(at 3 1) ,(at 3 2)) ,(at 3 3)))
 					(Lsyl yg_envPutS (mpbird (Lsyl yg_envC ,(at 3 1)) ,(fst (up 3)))))))))
+		(theorem F pub yb_atNew ((G N T X class)) #"yg_set N /\ yg_set (pr T X) -> yb_at (yb_set G N (pr T X)) N T X"
+			'(!! opsUse a anl (!! opsUse w (Lsyl anr anl) (sylc yg_elL (sylc yg_prEq anlr anr) (Lsyl (bi2i yg_putAt) (orld (iand anlr anr)))))))
+		(theorem F pub yb_atOld ((G N V A T X class))
+			#"yg_set A /\ yg_set (pr T X) -> ~ A = N -> yb_at G A T X -> yb_at (yb_set G N V) A T X"
+			(let ((eq '(sylc yg_prEq anlr anr)))
+				`(exp (exp (!! opsUse a (Lsyl anl anll) (!! opsUse w (Lsyl (Lsyl anr anll) anl) (sylc yg_elL ,eq (Lsyl (bi2i yg_putAt) (orrd (iand
+					(mpbird (noteqd (Lsyl Teqeq1 anlr)) (Lsyl anlr anll)) (sylc yg_elL (opsSym ,eq) (Lsyl anr anll))))))))))))
 		(theorem F yg_natSet ((A class)) #"pNat A -> yg_set A" '(!! eximi a anr))
 		(theorem F pub yg_wordSet ((N X class)) #"yb_bits N X -> yg_set (pr (yb_bv N) X)" '(Lsyl yg_prSet (Lsyl yg_natSet anrl)))
 		(theorem F yg_inNe ((bound s set) (C class)) #"s ec. C -> ~ C = mz" '(mpi mNoBits (Lsyl con3 (Lcom12 (bi1d (!! eal s))))))

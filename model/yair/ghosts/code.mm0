@@ -18,7 +18,7 @@ theorem yg_okJumpInd (P L S W Q R G C A: class) {n m h: set}:
   $ finiteNat n /\ zSucc n m -> (yg_env G /\ (yg_set C /\ (yg_set A /\ yg_set W))) /\ (yb_argsOk G A /\ (S = yb_types (yb_args G A) /\ yb_at G C (yb_code S) W)) ->
     yg_code P L m S W Q -> A. h (h ec. R -> pr (yb_args G A) h e. Q) -> yg_ok P L m R G (yb_jumpInd C A) $;
 --| The ops: from a rest that is fine after it to the body with the op in front. `R` is all that the op doesn't take
-theorem yg_okLoad (P L U A Y K X R Q G V J: class) {n m: set}:
+theorem yg_okLoad (P L U A Y K X R G V J: class) {n m: set}:
   $ finiteNat n /\ zSucc n m -> (yg_env G /\ pNat A) /\ (yg_set Y /\ (yg_set V /\ yg_set J)) ->
     yg_share U -> yb_at G Y (yb_bv u40) A /\ (mem_raw_size K /\ yb_bits (pMul u8 K) X) ->
     yg_ok P L n (yg_and (yg_own U A K X) R) (yb_set G V (pr (yb_bv (pMul u8 K)) X)) J ->
