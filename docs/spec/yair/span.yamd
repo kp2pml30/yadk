@@ -5,7 +5,7 @@
 #section{Dialect span}::
 
 A run of octets of any owner, raw memory or an object, as 1 value. An op on octets exists once, a library such as big
-integers is written once, over spans, and a callee gets octets without a copy. Decided on 2026-12-29 and not implemented; names
+integers is written once, over spans, and a callee gets octets without a copy. M-YAIR has it, by a lowering of its own that isn't proved; names
 are proposed. Terms are those of #doc-ref("yair/core")
 
 #index-sections
