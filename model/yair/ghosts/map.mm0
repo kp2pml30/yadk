@@ -1,0 +1,33 @@
+import "rules.mm0";
+import "share.mm0";
+--| Octets that were not mapped have nothing in common with the ghosts `R` that one has: each octet of these is in the memory. So a
+--| range of new octets is all mine and beside `R`
+theorem yg_freshRange (M A K W R: class) (h: set) {i b k: set}: $ (pNat A /\ bytes_seq W K) /\ (yg_mem M /\ yg_in M h) ->
+  A. i A. b (bytes_at M i b -> ~ seq_win A K i) -> h ec. R ->
+    yg_mem (seq_write M A W K) /\ E. k (yg_in (seq_write M A W K) k /\ k ec. yg_and (yg_range yg_all A K W) R) $;
+--| A map of `C` octets: an error and nothing new, or the whole right to octets that are 0. Which of the 2 it is, only the word tells
+theorem yg_okMmap (P L R G V Y C J: class) {n r: set}: $ finiteNat n -> yg_env G /\ (yg_set V /\ (yg_set Y /\ yg_set J)) ->
+  yb_at G Y (yb_bv u40) C /\ pNat C ->
+  A. r (linux_amd64_error r -> yg_ok P L n R (yb_set G V (pr (yb_bv u40) r)) J) ->
+  A. r (pNat r /\ ~ paLT u800000000000 (pAdd r C) ->
+    yg_ok P L n (yg_and (yg_range yg_all r C (seq_rep mz C)) R) (yb_set G V (pr (yb_bv u40) r)) J) ->
+  yg_ok P L n R G (yb_let V (linux_amd64_mmap Y) J) $;
+--| To forget a range gives it back with octets `w` that nobody knows
+theorem yg_okForgetRange (P L A K W R G Y Z J: class) {n w: set}: $ finiteNat n -> yg_env G /\ (yg_set Y /\ (yg_set Z /\ yg_set J)) ->
+  (yb_at G Y (yb_bv u40) A /\ yb_at G Z (yb_bv u40) K) /\ (pNat A /\ bytes_seq W K) ->
+  A. w (bytes_seq w K -> yg_ok P L n (yg_and (yg_range yg_all A K w) R) G J) ->
+  yg_ok P L n (yg_and (yg_range yg_all A K W) R) G (yb_do (mem_raw_forget Y Z) J) $;
+--| The same where the range is of no use any more
+theorem yg_okForget (P L A K W R G Y Z J: class) {n: set}: $ finiteNat n -> yg_env G /\ (yg_set Y /\ (yg_set Z /\ yg_set J)) ->
+  (yb_at G Y (yb_bv u40) A /\ yb_at G Z (yb_bv u40) K) /\ (pNat A /\ bytes_seq W K) ->
+  yg_ok P L n R G J -> yg_ok P L n (yg_and (yg_range yg_all A K W) R) G (yb_do (mem_raw_forget Y Z) J) $;
+--| `Z` tells if the word `X` is below `Y`
+theorem yg_givesLtu (P L G A B X Y Z: class): $ yg_env G /\ ((yg_set A /\ yg_set B) /\ (yg_set X /\ yg_set Y)) ->
+  yb_at G A (yb_bv u40) X /\ yb_at G B (yb_bv u40) Y -> paLT X Y /\ Z = u1 \/ ~ paLT X Y /\ Z = mz ->
+  yg_gives P L G (yb_ltu A B) (yg_just (pr (yb_bv u1) Z)) $;
+--| The first octets of a range of zeros are the word 0
+theorem yg_rangeWord (Q A K N: class): $ (pNat A /\ ~ paLT word_mod64 (pAdd A K)) /\ (mem_raw_size K /\ pNat N) ->
+  sp_le (yg_range Q A (pAdd K N) (seq_rep mz (pAdd K N))) (yg_and (yg_own Q A K mz) (yg_range Q (pAdd A K) N (seq_rep mz N))) $;
+--| A word and the octets after it are a range
+theorem yg_wordRange (Q A K X N W: class): $ bytes_seq W N ->
+  sp_le (yg_and (yg_own Q A K X) (yg_range Q (pAdd A K) N W)) (yg_range Q A (pAdd K N) (bytes_cat (mem_raw_le K X) K W)) $;

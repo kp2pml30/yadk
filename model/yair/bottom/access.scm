@@ -8,7 +8,7 @@
 		(prefix (only (logic seq ops) F) logic/seq/ops:)
 		(prefix (only (logic word pow) F) logic/word/pow:)
 		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:))
-	(export F el el-ex el-and el-or leaf ex wits inj pS ne sel)
+	(export F el el-ex el-and el-or leaf ex wits inj pS ne sel pow2-num)
 	(begin
 		(define F (unit "model/yair/bottom/access"))
 		(import-unit F model/yair/bottom/machine:F)
