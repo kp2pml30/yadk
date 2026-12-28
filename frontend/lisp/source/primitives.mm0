@@ -53,6 +53,9 @@ def lp_shr: class = $ Tb1 (Tb1 (Tb0 (Tb1 u1))) $;
 def lp_band: class = $ Tb0 (Tb0 (Tb1 (Tb1 u1))) $;
 def lp_bior: class = $ Tb1 (Tb0 (Tb1 (Tb1 u1))) $;
 def lp_bxor: class = $ Tb0 (Tb1 (Tb1 (Tb1 u1))) $;
+--| `symbol->octets` and `octets->symbol` have no row in the table below: they are tested only
+def lp_nameOf: class = $ Tb1 (Tb1 (Tb1 (Tb1 u1))) $;
+def lp_symbolOf: class = $ Tb0 (Tb0 (Tb0 (Tb0 (Tb0 u1)))) $;
 --| The primitive `N` gives `V` for the 1 argument `X`; for the 2 arguments `X`, `Y`; for 2 integers. Of octets: from a list of
 --| them, how many, the one at a position from 0 on. Of a typed value: from its name, a symbol, and a value, the name, the value
 def lp_unary (N X V: class) (.y .n: set): wff = $

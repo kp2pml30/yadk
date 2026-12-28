@@ -16,7 +16,7 @@
 		(define numbers
 			'((cons . 0) (car . 1) (cdr . 2) (null? . 3) (pair? . 4) (eq? . 5) (+ . 6) (- . 7) (* . 8) (quotient . 9) (remainder . 10) (= . 11) (< . 12)
 				(integer? . 13) (symbol? . 14) (boolean? . 15) (procedure? . 16) (bytes? . 17) (of-list . 18) (length . 19) (at . 20) (typed? . 21) (type . 22)
-				(type-name . 23) (inner . 24) (error . 25) (<< . 26) (>> . 27) (band . 28) (bior . 29) (bxor . 30)))
+				(type-name . 23) (inner . 24) (error . 25) (<< . 26) (>> . 27) (band . 28) (bior . 29) (bxor . 30) (name-of . 31) (symbol-of . 32)))
 		(define (small? x) (or (and (integer? x) (<= -536870912 x 536870911)) (symbol? x) (null? x) (boolean? x)))
 		(define values-of-each-kind
 			(list 0 1 -1 2 536870911 -536870912 536870912 -536870913 18446744073709551616 -340282366920938463463374607431768211456 '() #true #false 'a 'utf8 '(1 . a) '(65 66) '(65 . 66) '(65 256) '(-1) '(65 a) (vector 'prim 1)

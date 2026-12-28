@@ -102,6 +102,11 @@ predicate asks for; how an implementation stores it is not of the language (#doc
 			#code{pair?}, #code{procedure?}, #code{bytevector?}, #code{userdata?}, #code{typed?}. Each gives a
 			#ref{lisp-boolean} and never fails; exactly 1 of them holds of a value
 		#item
+			#code{(symbol->string s)} is the name of a #ref{lisp-symbol} as a text, and #code{(string->symbol t)} the symbol
+			with this name, whether the program has it or not: #code{(eq? (string->symbol "a") 'a)} is #code{#t}. The empty
+			text is a name too. They are of the library, over the primitives #code{symbol->octets} and
+			#code{octets->symbol}
+		#item
 			#emph{Proposed}, the names: on a typed value #code{(type-name x)} is its type name and #code{(inner x)}
 			its inner value; #code{(typed NAME V)} makes one. A predicate of a library kind is #code{typed?} and a comparison of the type
 			name

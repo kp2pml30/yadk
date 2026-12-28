@@ -1,0 +1,14 @@
+[abc] yes yes yes yes known
+[utf8] yes yes yes yes known
+[none] yes yes yes yes reason
+[] yes yes yes yes other
+[λ𐍈 (] yes yes yes yes other
+[abcdefgh] yes yes yes yes other
+[abcdefghi] yes yes yes yes other
+ no no no no no yes
+a text
+an action
+ yes
+ yes yes
+ yes
+[abc] yes yes yes yes known

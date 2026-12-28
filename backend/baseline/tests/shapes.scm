@@ -101,50 +101,52 @@
 
 # -- Rank 2
 
-# the blocks of the runtime are only there, 0 to 26; 27 is the start, 28 the body that the program enters, and that may be a constant's target
-(define runtime (each 27 (λ (i) (all (record up 0 0 i 0 0 0) (record (+ up 1) 64 1 0 0 0 5) (record (+ up 22) 0 0 1 0 0 0)))))
-# as many constants as `run-slots` in ../lisp.myair
-(define known 10)
+# the blocks of the runtime are only there, 0 to 27; 28 is the start, 29 the body that the program enters, and that may be a constant's target
+(define runtime (each 28 (λ (i) (all (record up 0 0 i 0 0 0) (record (+ up 1) 64 1 0 0 0 5) (record (+ up 22) 0 0 1 0 0 0)))))
+# as many constants as `run-constants` in ../lisp.myair, and the slot behind them
+(define known 55)
+(define behind (+ known 1))
 # the start with the constants of the runtime and MORE
-(define (program more) (all runtime (record 83 0 0 27 0 0 (+ known more)) (each known (λ (i) (record 86 0 0 0 i 0 5)))))
-(define enter (record 89 0 0 28 0 0 0))
+(define (program more) (all runtime (record 83 0 0 28 0 0 (+ known more)) (each known (λ (i) (record 86 0 0 0 (+ i 1) 0 5)))))
+(define enter (record 89 0 0 29 0 0 0))
 (define leave (record 98 0 0 1 0 0 0))
-(define lambda-28 (record 84 0 0 28 0 0 0))
+(define lambda-29 (record 84 0 0 29 0 0 0))
 # the name 2 and a branch on it
 (define fork (all (record 92 0 2 1 0 0 0) (record 97 0 0 2 0 0 0)))
 (define (bodies name n unit)
 	(let ((times (quotient n (records-in unit))))
-		(list name 2 (+ times 29) (list (all (program 0) enter lambda-28 leave) 1) (list unit times field-b))))
+		(list name 2 (+ times 30) (list (all (program 0) enter lambda-29 leave) 1) (list unit times field-b))))
 # bodies with 16 times (F NAME) in an open arm, where NAME is the next one and as many names are there
-(define (sets name n f) (bodies name n (all (record 84 0 0 29 0 0 0) fork (each 16 (λ (i) (f (+ i 3)))) leave leave)))
-# the constant C, which has the slot `known`, N times
+(define (sets name n f) (bodies name n (all (record 84 0 0 30 0 0 0) fork (each 16 (λ (i) (f (+ i 3)))) leave leave)))
+# the constant C, which has the slot `behind`, N times
 (define (constants name n c)
-	(list name 2 29 (list (program n) 1) (list c n field-c) (list (all enter lambda-28 leave) 1)))
+	(list name 2 30 (list (program n) 1) (list c n field-c) (list (all enter lambda-29 leave) 1)))
 (define (lisp-shapes n)
 	(define few (quotient n 8))
 	(define rare (quotient n 1000))
 	(list
-		(constants "l-word" few (record 86 0 0 0 known 0 5)) (constants "l-pair" few (record 87 0 0 0 known 0 1))
-		(constants "l-octets" few (record-of (list big big 5) 88 0 0 0 known 0 20)) (constants "l-long-octets" rare (record-of (append (copies 7999 big) '(5)) 88 0 0 0 known 0 63999))
-		(constants "l-integer" few (record-of (list #xFFFFFFFF #xFFFFFFFF) 101 0 0 0 known 0 10))
-		(constants "l-long-integer" rare (record-of (copies 8000 #xFFFFFFFF) 101 0 0 0 known 0 2))
-		(sets "l-constant" n (λ (z) (record 90 0 z 0 0 0 0)))
+		(constants "l-word" few (record 86 0 0 0 behind 0 5)) (constants "l-pair" few (record 87 0 0 1 behind 1 1))
+		(constants "l-octets" few (record-of (list big big 5) 88 0 0 0 behind 0 20)) (constants "l-long-octets" rare (record-of (append (copies 7999 big) '(5)) 88 0 0 0 behind 0 63999))
+		(constants "l-integer" few (record-of (list #xFFFFFFFF #xFFFFFFFF) 101 0 0 0 behind 0 10))
+		(constants "l-long-integer" rare (record-of (copies 8000 #xFFFFFFFF) 101 0 0 0 behind 0 2))
+		(constants "l-symbol" few (record 102 0 0 1 behind 0 0))
+		(sets "l-constant" n (λ (z) (record 90 0 z 1 0 0 0)))
 		(sets "l-variable" n (λ (z) (record 91 0 z 0 5 0 0))) (sets "l-outwards" (quotient n 8) (λ (z) (record-of (copies 40 0) 91 0 z 0 5 0 0)))
 		(sets "l-is-false" n (λ (z) (record 92 0 z 1 0 0 0)))
-		(sets "l-closure" few (λ (z) (record-of (copies z 0) 93 0 z 28 0 0 2)))
+		(sets "l-closure" few (λ (z) (record-of (copies z 0) 93 0 z 29 0 0 2)))
 		(sets "l-bind" few (λ (z) (record-of (copies z 0) 100 0 z 0 1 0 0)))
-		(sets "l-frame" few (λ (z) (record-of (append (copies 9 1) (copies z 0)) 96 0 z 28 0 0 9)))
-		(sets "l-group" few (λ (z) (all (record-of (copies z 0) 94 0 z 0 0 0 1) (record-of (copies (+ z 1) 0) 95 0 0 28 z 1 2))))
-		(bodies "l-return" n (all (record 84 0 0 29 0 0 0) leave))
-		(bodies "l-apply" few (all (record 84 0 0 29 0 0 0) (record-of '(0 1 0 1 0 0) 99 0 0 0 1 0 4)))
-		(bodies "l-rest" few (all (record-of (copies 60 0) 85 0 0 29 0 0 0) leave))
-		(bodies "l-long-outwards" (* 3 rare) (all (record 84 0 0 29 0 0 0) (record-of (copies 4000 0) 91 0 2 0 5 0 0) leave))
-		(bodies "l-long-apply" (* 2 rare) (all (record 84 0 0 29 0 0 0) (record-of (copies 4002 0) 99 0 0 0 1 0 4000)))
-		(bodies "l-long-rest" (* 2 rare) (all (record-of (copies 4000 0) 85 0 0 29 0 0 0) leave))
+		(sets "l-frame" few (λ (z) (record-of (append (copies 9 1) (copies z 0)) 96 0 z 29 0 0 9)))
+		(sets "l-group" few (λ (z) (all (record-of (copies z 0) 94 0 z 0 0 0 1) (record-of (copies (+ z 1) 0) 95 0 0 29 z 1 2))))
+		(bodies "l-return" n (all (record 84 0 0 30 0 0 0) leave))
+		(bodies "l-apply" few (all (record 84 0 0 30 0 0 0) (record-of '(0 1 0 1 0 0) 99 0 0 0 1 0 4)))
+		(bodies "l-rest" few (all (record-of (copies 60 0) 85 0 0 30 0 0 0) leave))
+		(bodies "l-long-outwards" (* 3 rare) (all (record 84 0 0 30 0 0 0) (record-of (copies 4000 0) 91 0 2 0 5 0 0) leave))
+		(bodies "l-long-apply" (* 2 rare) (all (record 84 0 0 30 0 0 0) (record-of (copies 4002 0) 99 0 0 0 1 0 4000)))
+		(bodies "l-long-rest" (* 2 rare) (all (record-of (copies 4000 0) 85 0 0 30 0 0 0) leave))
 		# all the lambdas of 1 group, in an open arm
-		(list "l-lambda" 2 29
-			(list (all (program 0) enter lambda-28 fork (record-of (copies 3 0) 94 0 3 0 0 0 few)) 1)
-			(list (record-of (copies 4 0) 95 0 0 28 3 1 2) few field-d)
+		(list "l-lambda" 2 30
+			(list (all (program 0) enter lambda-29 fork (record-of (copies 3 0) 94 0 3 0 0 0 few)) 1)
+			(list (record-of (copies 4 0) 95 0 0 29 3 1 2) few field-d)
 			(list leave 2))))
 
 (define (main sys)

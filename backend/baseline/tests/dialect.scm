@@ -14,10 +14,12 @@
 
 		(define (bytes s) (foldr (λ (c r) (list 'Cons (number->nat c) r)) 'Nil (string->bytes s)))
 		(define (datum d) (list 'lvDatum d))
+		(define (symbol w) (list (datum (list 'ldBytes w)) (datum (list 'ldSym w))))
 		(define (parts d)
 			(case (if (pair? d) (car d) d)
 				((ldPair) (append (parts (cadr d)) (append (parts (caddr d)) (list (datum d)))))
-				((ldTyped) (cons (datum (list 'ldSym (cadr d))) (append (parts (caddr d)) (list (datum d)))))
+				((ldTyped) (append (symbol (cadr d)) (append (parts (caddr d)) (list (datum d)))))
+				((ldSym) (symbol (cadr d)))
 				(else (list (datum d)))))
 		(define (constants t)
 			(case (car t)
@@ -30,11 +32,10 @@
 				(else '())))
 		(define (two a b) (list 'ldPair a (list 'ldPair b 'ldNil)))
 		(define (sym s) (list 'ldSym (bytes s)))
-		(define known (append (parts (two (sym "Ok") 'ldNil)) (append (parts (two (sym "Err") (sym "io"))) (append (parts 'ldTrue) (parts 'ldFalse)))))
-		(define first-symbols (map bytes '("utf8" "pure" "bind" "op" "write" "read" "fail" "put" "exit" "get" "open" "seek" "close" "none" "exists" "denied" "kind" "full"
-				"closed" "memory" "io" "sync")))
-		(define (symbols cs)
-			(once (append first-symbols (foldr (λ (c r) (if (and (eq? (car c) 'lvDatum) (pair? (cadr c)) (eq? (car (cadr c)) 'ldSym)) (cons (cadr (cadr c)) r) r)) '() cs))))
+		(define known
+			(foldr append '()
+				(map parts (ilist (two (sym "Ok") 'ldNil) (two (sym "Err") (sym "io")) 'ldTrue 'ldFalse
+					(map sym '("utf8" "pure" "bind" "op" "write" "read" "fail" "put" "exit" "get" "open" "seek" "close" "none" "exists" "denied" "kind" "full" "closed" "memory" "sync"))))))
 		# 8 octets in a word, the last one not full
 		(define (octet-words l)
 			(let loop ((l l) (w 0) (k 0) (done '()))
@@ -43,9 +44,10 @@
 					((null? l) (reverse (cons w done)))
 					(else (loop (cdr l) (+ w (* (car l) (expt 256 k))) (+ k 1) done)))))
 		(define (digits n) (if (= n 0) '() (cons (remainder n (expt 2 32)) (digits (quotient n (expt 2 32))))))
-		# the record of the constant C, number I of CS
-		(define (constant c i cs names r)
-			(define (at d) (index-of (datum d) cs))
+		(define (slot c cs) (+ 1 (index-of c cs)))
+		# the record of the constant C for the slot I
+		(define (constant c i cs r)
+			(define (at d) (slot (datum d) cs))
 			(define (small w) (record 86 0 0 0 i 0 w '() r))
 			(define (pair kind a b) (record 87 0 0 (at a) i (at b) kind '() r))
 			# N, or -1 - N where KIND is 10
@@ -56,7 +58,7 @@
 					(case (if (pair? d) (car d) d)
 						((ldNil) (small 5)) ((ldFalse) (small 13)) ((ldTrue) (small 21))
 						((ldInt) (integer 2 (num (cadr d)))) ((ldNeg) (integer 10 (num (cadr d))))
-						((ldSym) (small (+ 1 (* 8 (index-of (cadr d) names)))))
+						((ldSym) (record 102 0 0 (at (list 'ldBytes (cadr d))) i 0 0 '() r))
 						((ldPair) (pair 1 (cadr d) (caddr d)))
 						((ldTyped) (pair 7 (list 'ldSym (cadr d)) (caddr d)))
 						(else (let ((l (map num (from-list (cadr d))))) (record 88 0 0 0 i 0 (length l) (octet-words l) r)))))))
@@ -70,7 +72,7 @@
 				((ltLet)
 					(lets ((o (caddr t)) (z (at 1)) (k (term (cadddr t) (+ n 1) place cs r)) (of (λ (i) (num (list-ref o i)))))
 						(case (car o)
-							((loConst) (record 90 0 z (index-of (cadr o) cs) 0 0 0 '() k))
+							((loConst) (record 90 0 z (slot (cadr o) cs) 0 0 0 '() k))
 							((loVar) (record 91 0 z (of 1) (of 3) 0 0 (zeros (of 2)) k))
 							((loIsFalse) (record 92 0 z (of 1) 0 0 0 '() k))
 							((loClosure) (record 93 0 z (place (of 2)) (of 3) 0 (takes (cadr o)) (zeros n) k))
@@ -87,7 +89,7 @@
 		# RUN are the blocks of runtime.yair, of which the last one is left out, Q those of the dialect
 		(define (dialect-records-of run q)
 			(lets ((kept (reverse (cdr (reverse (from-list run))))) (bs (from-list q)) (l (length kept))
-					(cs (once (append known (foldr (λ (b r) (append (constants (list-ref b (- (length b) 1))) r)) '() bs)))) (names (symbols cs))
+					(cs (once (append known (foldr (λ (b r) (append (constants (list-ref b (- (length b) 1))) r)) '() bs))))
 					(ids (map (λ (b) (num (cadr b))) bs)) (place (λ (i) (+ l 1 (index-of i ids))))
 					(count (λ (l) (iota 0 1 (length l)))))
 				(define (block b r)
@@ -97,7 +99,7 @@
 				(header (+ l 1 (length bs)) 2
 					(foldr (λ (c r) (object-block (car c) (cdr c) r))
 						(record 83 0 0 l 0 0 (length cs) '()
-							(foldr (λ (c r) (constant (cdr c) (car c) cs names r)) (record 89 0 0 (place 0) 0 0 0 '() (foldr block '() bs)) (zip cons (count cs) cs)))
+							(foldr (λ (c r) (constant (cdr c) (+ (car c) 1) cs r)) (record 89 0 0 (place 0) 0 0 0 '() (foldr block '() bs)) (zip cons (count cs) cs)))
 						(zip cons (count kept) kept)))))
 
 		# -- Records whose blocks may stand in an open arm, to those with 1 block behind the other, numbered in their order

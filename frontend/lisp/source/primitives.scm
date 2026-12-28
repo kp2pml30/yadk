@@ -55,6 +55,8 @@
 		(def F lp_band () class #"Tb0 (Tb0 (Tb1 (Tb1 u1)))")
 		(def F lp_bior () class #"Tb1 (Tb0 (Tb1 (Tb1 u1)))")
 		(def F lp_bxor () class #"Tb0 (Tb1 (Tb1 (Tb1 u1)))")
+		(def F lp_nameOf () class #"Tb1 (Tb1 (Tb1 (Tb1 u1)))")
+		(def F lp_symbolOf () class #"Tb0 (Tb0 (Tb0 (Tb0 (Tb0 u1))))")
 		(def F lp_unary ((N X V class) (dummy y n set)) wff
 			(flat #"N = lp_car /\ E. y X = lm_pair V y \/
 				N = lp_cdr /\ E. y X = lm_pair y V \/

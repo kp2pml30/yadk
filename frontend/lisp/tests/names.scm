@@ -13,7 +13,8 @@
 		("integer?" . lp_isInteger) ("symbol?" . lp_isSymbol) ("boolean?" . lp_isBoolean) ("procedure?" . lp_isProcedure)
 		("bytevector?" . lp_isBytes) ("list->bytevector" . lp_ofList) ("bytevector-length" . lp_length) ("bytevector-u8-ref" . lp_at)
 		("typed?" . lp_isTyped) ("typed" . lp_type) ("type-name" . lp_typeName) ("inner" . lp_inner) ("error" . lp_error)
-		("<<" . lp_shl) (">>" . lp_shr) ("band" . lp_band) ("bior" . lp_bior) ("bxor" . lp_bxor)))
+		("<<" . lp_shl) (">>" . lp_shr) ("band" . lp_band) ("bior" . lp_bior) ("bxor" . lp_bxor)
+		("symbol->octets" . lp_nameOf) ("octets->symbol" . lp_symbolOf)))
 (define symbols
 	'(("#quote" . lt_quote) ("#lambda" . lt_lambda) ("#if" . lt_if) ("#letrec" . lt_letrec) ("#seq" . lt_seq) ("define" . lt_define) ("main" . lt_main)
 		("quote" . lr_quote) ("quasiquote" . lr_quasi) ("unquote" . lr_unquote) ("unquote-splicing" . lr_splicing) ("utf8" . ln_utf8)

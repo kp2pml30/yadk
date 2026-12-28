@@ -6,6 +6,9 @@
 (define (string->bytes t) (bytevector->list (inner t)))
 # octets that are UTF-8 as a text; nothing looks whether they are
 (define (bytes->string l) (typed 'utf8 (list->bytevector l)))
+(define (symbol->string s) (typed 'utf8 (symbol->octets s)))
+# the symbol with this name, the same one that the program has
+(define (string->symbol t) (octets->symbol (inner t)))
 
 # the octets of an integer in decimal before those of L
 (define (decimal n l) (if (< n 0) (cons #\- (decimal-of (- 0 n) l)) (decimal-of n l)))

@@ -24,8 +24,9 @@ cannot tell, and a proof does not use it
 	#list(indexed: #t)
 		#item
 			A symbol is 1 word per name, so the comparison of 2 symbols is the comparison of 2 words: an interned
-			object in the VM in C, a number in the compiled Lisp, given by the compiler and growing at run time if
-			#code{string->symbol} comes. The language compares names
+			object, in the VM in C and in the compiled Lisp. There 1 table has the names of the program, which are put in
+			at its start, and those that #code{string->symbol} makes. It never forgets one, so a program that makes
+			symbols of its input without a bound grows without a bound. The language compares names
 		#item
 			A #ref{lisp-small-int} is kept in the word itself; a bigger integer is an object. Arithmetic tests for
 			the small case first. #code{eq?} never looks into the object (#ref{LQD1})

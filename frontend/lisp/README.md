@@ -106,6 +106,9 @@ What the expander does today:
 - `case` takes constants that `eqv?` can be true of, so a text or a list among them is an error
 - `eqv?` is a procedure of the library, made of `eq?`, `integer?` and `=`. The core text also has a primitive `eqv?`, another name of its `eq?`,
   which no program gets: the expander writes the library's as `eqv?~1`
+- A symbol is an object with its name as octets, 1 per name, in a table that `rt` reaches (`lower/symbols.myair`). No symbol is ever
+  removed from it. The primitives `symbol->octets` and `octets->symbol` have no row in the meaning (`source/primitives.mm0`): they are
+  tested only, by `tests/strings.sh`
 - A name in front of a form of a body or a file can't be defined behind it there: it would mean 2 things in 1 scope
 - `()` needs no quote
 - `letrec` binds lambdas only
@@ -168,5 +171,5 @@ A remainder keeps the space of its dividend, however short it is.
 ## Missing
 
 - `define-library` and `import`
-- The expander can't compile itself yet: besides those 2 it needs `string->symbol` and `symbol->string`
+- The expander can't compile itself yet: it needs those 2
 - The reader of `push/` refuses names with dots or octets outside of ASCII, which the expander lets through

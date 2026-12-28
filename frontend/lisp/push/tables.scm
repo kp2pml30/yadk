@@ -243,7 +243,8 @@
 		(theorem F lwkGlobalC ((W V J K class)) #"W = V /\ J = K -> (lwkGlobal W J <-> lwkGlobal V K)" (proof (by congr)))
 		(define primitives
 			(map codes '("cons" "car" "cdr" "null?" "pair?" "eq?" "+" "-" "*" "quotient" "remainder" "=" "<" "integer?" "symbol?" "boolean?" "procedure?"
-				"bytevector?" "list->bytevector" "bytevector-length" "bytevector-u8-ref" "typed?" "typed" "type-name" "inner" "error" "<<" ">>" "band" "bior" "bxor")))
+				"bytevector?" "list->bytevector" "bytevector-length" "bytevector-u8-ref" "typed?" "typed" "type-name" "inner" "error" "<<" ">>" "band" "bior" "bxor"
+				"symbol->octets" "octets->symbol")))
 		(define others (map codes '("values" "call-with-values" "apply")))
 		(define eqv (codes "eqv?"))
 		(define numbers (zip cons primitives (iota 0 1 (length primitives))))

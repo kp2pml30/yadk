@@ -58,6 +58,9 @@
 		((inner) (part typed? (λ (x) (vector-ref x 2))))
 		((error)
 			(one (λ (x) (if (and (typed? x) (eq? (vector-ref x 1) 'utf8) (octets? (vector-ref x 2))) (cons 'says (vector-ref (vector-ref x 2) 1)) 'error))))
+		# a character of a symbol here is an octet of the name
+		((name-of) (part symbol? (λ (x) (octets (string->list (symbol->string x))))))
+		((symbol-of) (part octets? (λ (x) (string->symbol (list->string (vector-ref x 1))))))
 		(else (error "primitives: no model of" p))))
 
 # for all pairs of them

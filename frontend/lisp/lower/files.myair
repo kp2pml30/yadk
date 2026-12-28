@@ -9,8 +9,8 @@
 (define file-word #x8000000F)
 (define pair-word #x80000001)
 (define nil-word 5)
-# the reasons, as symbols behind the names of the operations
-(define none 0) (define exists 1) (define denied 2) (define kind 3) (define full 4) (define closed 5) (define memory 6) (define io 7)
+# the reasons, by the slots of `rt` with their symbols
+(define none 41) (define exists 43) (define denied 45) (define kind 47) (define full 49) (define closed 51) (define memory 53) (define io 9)
 
 # of the word W of a value: whether it is an integer, a negative one, and octets, and how many these are
 (macro (is-integer w) (= (int_trunc 1 w) 0))
@@ -21,19 +21,19 @@
 (macro (buffer r) (any-read-octets 64 r 0))
 (macro (entry r fd) (+ (buffer r) buffer-size (<< fd 3)))
 
-# the operation with the word N of its name, on F and at least 1 more argument, the list R with the word Z
-(block operation-on (n (f any) (r any) z (k any) (rt any))
+# the operation with the name N on F and at least 1 more argument, the list R with the word Z
+(block operation-on ((n any) (f any) (r any) z (k any) (rt any))
 	(unless (= z pair-word) (jump wrong-count (rt)))
 	(let p (any-read-slot r 0)) (let q (any-read-slot r 1)) (let u (word q))
 	(when (= u nil-word)
-		(unless (= n 73) (jump wrong-count (rt)))
+		(unless (is-symbol n slot-get rt) (jump wrong-count (rt)))
 		(jump get-part (f (word p) k rt)))
 	(unless (= u pair-word) (jump wrong-count (rt)))
 	(unless (= (word (any-read-slot q 1)) nil-word) (jump wrong-count (rt)))
 	(let s (any-read-slot q 0))
-	(when (= n 57) (jump put-part (f (word p) s (word s) k rt)))
-	(when (= n 81) (jump open-part ((word f) p s (word s) k rt)))
-	(when (= n 89) (jump seek-part (f (word p) s (word s) k rt)))
+	(when (is-symbol n slot-put rt) (jump put-part (f (word p) s (word s) k rt)))
+	(when (is-symbol n slot-open rt) (jump open-part ((word f) p s (word s) k rt)))
+	(when (is-symbol n slot-seek rt) (jump seek-part (f (word p) s (word s) k rt)))
 	(jump wrong-count (rt)))
 
 # goes to NEXT with the descriptor of the file F, a stream or an open one, and the other names
@@ -50,7 +50,7 @@
 
 # -- What an operation gives: (Ok ()), (Ok R) for the integer R below 2^63, (Err REASON)
 
-(block done ((k any) (rt any)) (jump return ((any-read-slot rt 3) k rt)))
+(block done ((k any) (rt any)) (jump return ((any-read-slot rt slot-ok-nil) k rt)))
 (block number (r (k any) (rt any))
 	(if (< r small-end)
 		(ref_new 0 8 (number-small (r k rt)) (no-memory ()))
@@ -63,14 +63,11 @@
 	(let n (if (< r #x100000000) 1 2))
 	(any-write-octets 64 o 0 (+ heap (<< n 4) 2))
 	(ref_new 2 8 (got-list (o k rt)) (no-memory ())))
-(block fail-as (reason (k any) (rt any)) (ref_new 0 8 (fail-name (reason k rt)) (no-memory ())))
-(block fail-name ((o any) reason (k any) (rt any))
-	(any-write-octets 64 o 0 (+ 105 (<< reason 3)))
-	(ref_new 2 8 (fail-list (o k rt)) (no-memory ())))
-(block fail-list ((l any) (o any) (k any) (rt any))
+(block fail-as (reason (k any) (rt any)) (ref_new 2 8 (fail-list (reason k rt)) (no-memory ())))
+(block fail-list ((l any) reason (k any) (rt any))
 	(any-write-octets 64 l 0 pair-word)
-	(any-write-slot l 0 o) (any-write-slot l 1 (any-read-slot rt 1))
-	(jump two (pair-word (any-read-slot (any-read-slot rt 7) 0) l k rt)))
+	(any-write-slot l 0 (any-read-slot rt reason)) (any-write-slot l 1 (any-read-slot rt slot-nil))
+	(jump two (pair-word (any-read-slot rt slot-err) l k rt)))
 
 # -- The operations. A part looks at the arguments, and what is behind `file` has the descriptor
 

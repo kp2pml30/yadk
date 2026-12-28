@@ -6,8 +6,9 @@
 (define run-enter 2)
 (define run-apply 6)
 (define run-return 26)
-# the slots of `rt` that it reads are below this, `lz-known` in lower.scm
-(define run-slots 10)
+(define run-intern 27)
+# how many constants it reads, those in the slots of `rt` from 1 on: `lz-known` in lower.scm. Slot 0 is its own
+(define run-constants 55)
 
 (macro (heap-word kind n) (+ #x80000000 kind (<< n 4)))
 (macro (a-count n) (wanted (< n (<< 1 27)) bad-number))
@@ -77,22 +78,22 @@
 		((num 3 (item v)) (num 4 (item-word 0)) (put-octets 3 4) (rest-of op-put-words 0 0 0 (+ (item v) 8))))
 	(jump next (A)))
 
-# -- The start: `rt` with a slot for each of the v constants, then 1 record for each constant, then `enter`
+# -- The start: `rt` with slot 0 and one for each of the v constants, then 1 record for each constant, then `enter`
 
 (lowering row-program 2 (A)
 	(begin
 		(a-count (item v))
-		(wanted (>= (item v) run-slots) bad-number)
+		(wanted (>= (item v) run-constants) bad-number)
 		(state! stage 1)
-		(state! slot 0)
-		(state! slots (item v))
+		(state! slot 1)
+		(state! slots (+ (item v) 1))
 		(a-split l)
 		(word! args 0 64)
 		(word! args 1 any-type)
 		(word! args 2 64)
 		(state! wide 0))
 	((open-block (item b) (field A arena args) 1)
-		(new-object (item v) 8 2 3 l 1 1)
+		(new-object (+ (item v) 1) 8 2 3 l 1 1)
 		(open-block l (at-word args 1) 2)
 		(num 3 0) (put-octets 3 2) (any-of 2 1))
 	(jump next (A)))
@@ -100,6 +101,8 @@
 # c is the next slot, and there is one
 (macro (a-next-slot)
 	(begin (wanted (= (item c) (state slot)) bad-number) (wanted (< (item c) (state slots)) bad-number) (state! slot (+ (item c) 1))))
+# I is the slot of a constant that is there
+(macro (a-made-slot i) (begin (wanted (!= i 0) bad-number) (wanted (< i (item c)) bad-number)))
 # 1 goes to the slot c of `rt`
 (macro (kept-constant) (put-slot 2 (item c) 3 1))
 # a small value, whose word is v
@@ -111,7 +114,7 @@
 (lowering row-two 2 (A)
 	(begin
 		(a-next-slot)
-		(wanted (< (item b) (item c)) bad-number) (wanted (< (item d) (item c)) bad-number)
+		(a-made-slot (item b)) (a-made-slot (item d))
 		(wanted (< (item v) 16) bad-number) (a-split l))
 	((new-constant 2 8 l)
 		(tag (heap-word (item v) 0) 3 4)
@@ -144,6 +147,16 @@
 		(push-long op-put-words (item e) 0 0 0 0 8 (item list) 0)
 		(kept-constant))
 	(jump next (A)))
+# the symbol whose name are the octets in the slot b: `intern` goes on in the next block with it, `rt` and once more `rt`
+(lowering row-symbol 2 (A)
+	(begin
+		(a-next-slot) (a-made-slot (item b)) (a-split l)
+		(word! types 2 any-type)
+		(word! args 0 4) (word! args 1 3) (word! args 2 2) (word! args 3 2))
+	((get-slot 4 2 (item b) 3) (push any-addr 0 3 l 0 0) (jump-to run-intern 4)
+		(open-block l (field A arena types) 3)
+		(kept-constant))
+	(jump next (A)))
 (lowering row-enter 2 (A)
 	(begin (wanted (= (state slot) (state slots)) bad-order) (state! stage 2) (word! args 0 2) (word! args 1 3))
 	((push any-addr 0 3 (item b) 0 0) (jump-to run-enter 2))
@@ -171,7 +184,7 @@
 
 # the constant in the slot b of `rt`
 (lowering row-constant 2 (A)
-	(begin (let n (state wide)) (wanted (< (item b) (state slots)) bad-number) (a-next-name (item a) n any-type))
+	(begin (let n (state wide)) (wanted (!= (item b) 0) bad-number) (wanted (< (item b) (state slots)) bad-number) (a-next-name (item a) n any-type))
 	((get-slot (+ n 3) 2 (item b) (+ n 4)))
 	(jump next (A)))
 # the variable c of the environment around b by as many frames as the list has words

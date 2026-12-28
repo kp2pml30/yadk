@@ -38,8 +38,8 @@
 (define (expanded fs platform)
 	(let ((ds (foldr
 				(λ (n r) (let ((f (str "frontend/lisp/lower/" n ".myair"))) (append (read-datums f (string->bytes (read-file-string fs f))) r)))
-				'() (list "runtime" "bigint" "bits" "files" platform "program"))))
-		(str "# Written by frontend/lisp/tests/blocks.scm from runtime.myair, bigint.myair, bits.myair, files.myair, linux.myair and program.myair\n"
+				'() (list "runtime" "bigint" "bits" "files" "symbols" platform "program"))))
+		(str "# Written by frontend/lisp/tests/blocks.scm from runtime.myair, bigint.myair, bits.myair, files.myair, symbols.myair, linux.myair and program.myair\n"
 			(foldr (λ (d r) (if (eq? (car (strip d)) 'dialect) (str (strip d) "\n" r) r)) "" ds) (print-blocks (blocks-of (expand-program ds))))))
 (define yair "frontend/lisp/lower/runtime.yair")
 (define (main sys)

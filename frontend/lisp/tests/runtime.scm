@@ -1,7 +1,7 @@
 # The runtime of the compiled Lisp from its text, read and checked by the frontend of YAIR
 (define-library (frontend lisp tests runtime)
 	(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (only (frontend sx text read) rd-text) (only (frontend yair text program) yr-program)
-		(only (frontend yair text check) yk-program) (only (frontend lisp lower lower) lz-no-memory lz-enter lz-apply lz-return))
+		(only (frontend yair text check) yk-program) (only (frontend lisp lower lower) lz-no-memory lz-enter lz-apply lz-return lz-intern))
 	(export nats runtime runtime-of)
 	(begin
 		(define (name s) (fold (λ (n c) (+ c (* 256 n))) 0 (string->bytes s)))
@@ -18,7 +18,7 @@
 				(let ((names (blocks-of (cadr d))))
 					(for-each (λ (c) (if (not (= (name (cdr c)) (list-ref names (nat->number (car c))))) (error "lower: not the number of the block" (cdr c))))
 						(list (cons (lz-no-memory) "no-memory") (cons (lz-enter) "enter") (cons (lz-apply) "apply") (cons (lz-return) "return")
-							(cons (number->nat (- (length names) 1)) "program"))))
+							(cons (lz-intern) "intern") (cons (number->nat (- (length names) 1)) "program"))))
 				(let ((p (yr-program (cadr d))))
 					(if (not (eq? (car p) 'yIs)) (error "lower: runtime.yair is refused:" p))
 					(let ((c (yk-program (cadr p)))) (if (not (eq? c 'ykOk)) (error "lower: a type in runtime.yair:" c)))
