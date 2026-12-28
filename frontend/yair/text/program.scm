@@ -34,7 +34,7 @@
 				(or 'yDialect 'yBlock 'yBv 'yCode 'yNa 'yLet 'yBranch 'yJump 'yJumpInd 'yExit 'yConst 'yAddr
 					'yAdd 'ySub 'yEq 'yLtu 'yZext 'yTrunc 'yShl 'yLshr 'yMul 'yDivu 'yRemu
 					'yAnd 'yOr 'yXor 'yShlBy 'yLshrBy 'yAshrBy 'yAshr 'yLts 'ySext 'yDivs 'yRems
-					'yLoad 'yStore 'yForget 'yWord 'yCodeOf 'yRead 'yWrite 'yMmap
+					'yLoad 'yStore 'yForget 'yWord 'yCodeOf 'yRead 'yWrite 'yMmap 'yAsk 'yList
 					'yAny 'yToAny 'yCast 'yGetKind 'ySame 'yNumSlots 'yNumOctets 'yGet 'ySet 'yGetOctets 'ySetOctets
 					'yEmpty 'yKind 'yNew 'yNewOpaque))
 			(define-fn (yr-any (m (YMap YForm))) (YMap YForm)
@@ -99,10 +99,12 @@
 					#x636f64655f7074725f776f7264 'yWord) # code_ptr_word
 					#x636f64655f7074725f636f6465 'yCodeOf)) # code_ptr_code
 			(define-fn (yr-linux (m (YMap YForm))) (YMap YForm)
-				(yr-put (yr-put (yr-put (yr-put m
+				(yr-put (yr-put (yr-put (yr-put (yr-put (yr-put m
 					#x6c696e75785f616d6436345f72656164 'yRead) # linux_amd64_read
 					#x6c696e75785f616d6436345f7772697465 'yWrite) # linux_amd64_write
 					#x6c696e75785f616d6436345f6d6d6170 'yMmap) # linux_amd64_mmap
+					#x6c696e75785f616d6436345f61736b 'yAsk) # linux_amd64_ask
+					#x6c696e75785f616d6436345f6c697374 'yList) # linux_amd64_list
 					#x6c696e75785f616d6436345f65786974 'yExit)) # linux_amd64_exit
 			(define-fn (yr-ref (m (YMap YForm))) (YMap YForm)
 				(yr-put (yr-put (yr-put (yr-put m
@@ -209,8 +211,12 @@
 						(match f
 							('yRead (yr-is `(bRead ,x ,y ,z) 64))
 							('yWrite (yr-is `(bWrite ,x ,y ,z) 64))
+							('yList (yr-is `(bList ,x ,y ,z) 64))
 							('ySet `(Some (yOp (oSet ,x ,y ,z) 0)))
 							(_ 'None)))
+					# the number of a system call and its words
+					(('Cons ('aNum c) ('Cons ('aVar x _) ('Cons ('aVar y _) ('Cons ('aVar z _) ('Cons ('aVar w _) 'Nil)))))
+						(match f ('yAsk (yr-is `(bAsk ,c ,x ,y ,z ,w) 64)) (_ 'None)))
 					(('Cons ('aVar y _) ('Cons ('aNum k) ('Cons 'aNa 'Nil)))
 						(match f ('yLoad (yr-is `(bLoad ,y ,k) (nat-mul 8 k))) (_ 'None)))
 					(('Cons ('aVar y _) ('Cons ('aNum k) ('Cons ('aVar z _) ('Cons 'aNa 'Nil))))

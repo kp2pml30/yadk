@@ -13,4 +13,4 @@ while ((${#queue[@]})); do
 	while read -r library; do queue+=("${library// //}.scm"); done \
 		< <(grep -oE '\((backend|bootstrap|elab|frontend|logic|model)( [a-z0-9-]+)+\)' "$file" | tr -d '()')
 done
-printf '%s\n' "${!seen[@]}" frontend/lisp/self/{nat,main}.core frontend/lisp/lower/runtime.yair | LC_ALL=C sort | xargs sha256sum --
+printf "%s\n" "${!seen[@]}" frontend/lisp/self/{nat,main}.core | LC_ALL=C sort | xargs sha256sum --

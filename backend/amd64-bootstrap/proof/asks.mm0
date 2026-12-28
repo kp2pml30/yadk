@@ -1,0 +1,24 @@
+import "../../../logic/word/lia.mm0";
+import "../../../logic/bytes/lookup.mm0";
+import "../../../logic/bytes/literal/one.mm0";
+import "../../../logic/bytes/boundary.mm0";
+import "../../../model/yair/bottom/example.mm0";
+--| An address has at most 1 path
+theorem ask_pathOnce (M A S T: class): $ linux_amd64_path M A S /\ linux_amd64_path M A T -> S = T $;
+--| `N` has the octets of `M` where `M` has a window
+def ask_in (M N: class) (.a .k: set): wff =
+  $ A. a A. k (pNat a -> mem_raw_readable M a k -> bytes_slice N a k = bytes_slice M a k) $;
+--| The numbers of other calls
+theorem ask_noRead (M C X Y Z W R E: class): $ linux_amd64_askRel M C X Y Z W R E -> ~ C = mz $;
+theorem ask_noWrite (M C X Y Z W R E: class): $ linux_amd64_askRel M C X Y Z W R E -> ~ C = u1 $;
+theorem ask_noMmap (M C X Y Z W R E: class): $ linux_amd64_askRel M C X Y Z W R E -> ~ C = Tb1 u4 $;
+theorem ask_noExit (M C X Y Z W R E: class): $ linux_amd64_askRel M C X Y Z W R E -> ~ C = Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))) $;
+theorem ask_noList (M C X Y Z W R E: class): $ linux_amd64_askRel M C X Y Z W R E -> ~ C = linux_amd64_listNr $;
+--| A call in a memory with the same octets, and back with another answer
+theorem ask_relIn (M N C X Y Z W R E: class):
+  $ ask_in M N /\ (pNat Y /\ pNat W) -> linux_amd64_askRel M C X Y Z W R E -> linux_amd64_askRel N C X Y Z W R E $;
+theorem ask_relBack (M N C X Y Z W R E R2 E2: class):
+  $ (ask_in M N /\ (pNat Y /\ pNat W)) /\ linux_amd64_askRel M C X Y Z W R E -> linux_amd64_askRel N C X Y Z W R2 E2 ->
+    linux_amd64_askRel M C X Y Z W R2 E2 $;
+theorem ask_relWord (M C X Y Z W R E: class): $ linux_amd64_askRel M C X Y Z W R E -> pNat R /\ paLT R word_mod64 $;
+theorem ask_relSmall (M C X Y Z W R E: class): $ linux_amd64_askRel M C X Y Z W R E -> paLT C u100000000 $;

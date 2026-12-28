@@ -15,6 +15,13 @@ theorem abp_scCellsR (P L: class) (m g x j f a n p: set) {xf xa xn: set}: $ pr (
   E. xf E. xa E. xn (((yb_at g f (yb_bv u40) xf /\ yb_at g a (yb_bv u40) xa) /\ yb_at g n (yb_bv u40) xn) /\ mem_raw_readable m xa xn) $;
 theorem abp_scCellsW (P L: class) (m g x j f a n p: set) {xf xa xn: set}: $ pr (yb_state m g (yb_let x (linux_amd64_write f a n) j)) p e. yb_step P L ->
   E. xf E. xa E. xn (((yb_at g f (yb_bv u40) xf /\ yb_at g a (yb_bv u40) xa) /\ yb_at g n (yb_bv u40) xn) /\ mem_raw_readable m xa xn) $;
+theorem abp_scCellsL (P L: class) (m g x j f a n p: set) {xf xa xn: set}: $ pr (yb_state m g (yb_let x (linux_amd64_list f a n) j)) p e. yb_step P L ->
+  E. xf E. xa E. xn (((yb_at g f (yb_bv u40) xf /\ yb_at g a (yb_bv u40) xa) /\ yb_at g n (yb_bv u40) xn) /\ mem_raw_readable m xa xn) $;
+--| The other calls have an outcome
+theorem abp_scCellsA (P L: class) (m g x j i f a n o p: set) {xf xa xn xo rr e2: set}:
+  $ pr (yb_state m g (yb_let x (linux_amd64_ask i f a n o) j)) p e. yb_step P L -> E. xf E. xa E. xn E. xo E. rr E. e2 (
+    (((yb_at g f (yb_bv u40) xf /\ yb_at g a (yb_bv u40) xa) /\ yb_at g n (yb_bv u40) xn) /\ yb_at g o (yb_bv u40) xo) /\
+    linux_amd64_askRel m i xf xa xn xo rr e2) $;
 --| The bottom steps by read or write with the event of the ELF's syscall, its memory in the ELF's
 theorem abp_scSysR (P L N W: class) (m g x j f a n k xf xa xn p s m2 e: set) {u: set}:
   $ ((yb_at g f (yb_bv u40) xf /\ yb_at g a (yb_bv u40) xa) /\ yb_at g n (yb_bv u40) xn) -> mem_raw_readable m xa xn -> pNat xa ->

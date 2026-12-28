@@ -2,7 +2,7 @@
 (define-library (frontend lisp tests runtime)
 	(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (only (frontend sx text read) rd-text) (only (frontend yair text program) yr-program)
 		(only (frontend yair text check) yk-program) (only (frontend lisp lower lower) lz-no-memory lz-enter lz-apply lz-return))
-	(export nats runtime)
+	(export nats runtime runtime-of)
 	(begin
 		(define (name s) (fold (λ (n c) (+ c (* 256 n))) 0 (string->bytes s)))
 		# the names of the blocks of a text, in their order
@@ -11,9 +11,9 @@
 				(let ((l (cadr d)) (r (blocks-of (caddr d))))
 					(if (= (nat->number (cadr (cadr l))) (name "block")) (cons (nat->number (cadr (cadr (caddr l)))) r) r))))
 		(define (nats l) (foldr (λ (c l) (list 'Cons (number->nat c) l)) 'Nil l))
-		# the blocks of runtime.yair, and that lower.scm has the right numbers of them
-		(define (runtime fs)
-			(let ((d (rd-text (nats (string->bytes (read-file-string fs "frontend/lisp/lower/runtime.yair"))))))
+		# the blocks of the TEXT of a runtime, and that lower.scm has the right numbers of them
+		(define (runtime-of text)
+			(let ((d (rd-text (nats (string->bytes text)))))
 				(if (eq? d 'None) (error "lower: runtime.yair is no text of datums" 0))
 				(let ((names (blocks-of (cadr d))))
 					(for-each (λ (c) (if (not (= (name (cdr c)) (list-ref names (nat->number (car c))))) (error "lower: not the number of the block" (cdr c))))
@@ -22,4 +22,5 @@
 				(let ((p (yr-program (cadr d))))
 					(if (not (eq? (car p) 'yIs)) (error "lower: runtime.yair is refused:" p))
 					(let ((c (yk-program (cadr p)))) (if (not (eq? c 'ykOk)) (error "lower: a type in runtime.yair:" c)))
-					(cadr p))))))
+					(cadr p))))
+		(define (runtime fs) (runtime-of (read-file-string fs "frontend/lisp/lower/runtime.yair")))))

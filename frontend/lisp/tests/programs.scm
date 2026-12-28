@@ -32,6 +32,7 @@
 			'((pure (lambda (x) (typed 'pure x)))
 				(bind (lambda (m f) (typed 'bind (cons m f))))
 				(op (lambda (n x) (typed 'op (cons n (cons x '())))))
+				(put (lambda (f p s) (typed 'op (cons 'put (cons f (cons p (cons s '())))))))
 				(then (lambda (m next) (bind m (lambda (r) next))))
 				(send (lambda (l) (op 'write (list->bytevector l))))
 				(grow (lambda (n l) (if (= n 0) l (grow (- n 1) (cons 65 l)))))))
@@ -142,6 +143,13 @@
 						(() () 4096 0 (bind (op 'read 5) (lambda (r) (send (cons (+ 48 (bytevector-length (car (cdr r)))) '())))))
 						((failed) (65) 4096 2 (bind (op 'read 5) (lambda (r) (if (eq? (car r) 'Err) (if (eq? (car (cdr r)) 'io) (send '(69)) (pure 1)) (pure 2)))))
 						((failed) (65) 4096 2 (bind (op 'read 5) (lambda (r) (op 'write (car (cdr r))))))))
+				# 1 write of a `put`, to both streams, short, failed, and of more octets than the buffer has; `exit`
+				(map (λ (c) (append (cons 'ended (car c)) (list (program (cadr c)))))
+					'((((() 1) () 1 0) (bind (put 1 0 (list->bytevector '(65 66 67))) (lambda (r) (then (send (cons (+ 48 (car (cdr r))) '())) (op 'exit 3)))))
+						(((()) () 4096 0) (bind (put 2 1 (list->bytevector '(65 66 67))) (lambda (r) (send (cons (+ 48 (car (cdr r))) '())))))
+						(((() 0) () 4096 2) (bind (put 2 1 (list->bytevector '(65 66 67))) (lambda (r) (if (eq? (car (cdr r)) 'io) (op 'exit 125) (pure 1)))))
+						(((()) () 4096 0) (then (put 2 2 (list->bytevector '(65 66 67))) (op 'fail "this")))
+						(((()) () 4096 0) (op 'exit 0)) (((()) () 4096 0) (then (send '(65)) (op 'exit 1)))))
 				(map (λ (c) (append (cons 'ended c) (list (program '(bind (send '(65 66)) (lambda (r) (if (eq? (car r) 'Ok) (pure 1) (if (eq? (car (cdr r)) 'io) (send '(69)) (error "other")))))))))
 					'(((() 0) () 4096 2) ((() 1) () 1 3) ((() 2) () 4096 0)))
 				# short writes, and texts of errors around the 24 octets with the 7 before them

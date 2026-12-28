@@ -1,8 +1,0 @@
-import "wide.mm0";
---| The jump by which a primitive ends with an integer, small or not
-theorem lz_toResult (U I T P Y C L H M G N A B X K Z V E: class) (hN: $ xSet N $) (hA: $ xSet A $) (hB: $ xSet B $)
-  (hK: $ xSet K $) (hZ: $ xSet Z $) (hV: $ xSet V $) (hE: $ xSet E $):
-  $ (lz_hasRuntime P /\ lz_stops U I T P Y C L (lm_rt (lm_one V) E)) /\
-      (((lz_world U Y C L H M Z /\ lz_cont Y C H K E) /\ lz_lifted V X) /\
-      ((skv_is G N (pr (yb_bv u40) X) /\ skv_is G A (pr yo_any K)) /\ skv_is G B (pr yo_any Z))) ->
-    lz_goes U I T P Y C L H M G (yb_jump (Tb0 (Tb1 (Tb1 u2))) (sxd_from1 (sxd_cons N (sxd_cons A (sxd_cons B mz))))) (lm_rt (lm_one V) E) $;

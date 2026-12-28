@@ -49,8 +49,11 @@
 				#"(E. b (J = yb_jump b a /\ pr b w e. L) \/ E. c E. s (J = yb_jumpInd c a /\ yb_at G c (yb_code s) w)))"))
 		(def F abl_atExit ((G J R class) (dummy c w set)) wff
 			#"E. c E. w ((J = linux_amd64_exit c /\ yb_at G c (yb_bv u40) w) /\ (x_reg R x_rax = x_exitNr /\ x_reg R x_rdi = w))")
+		(def F abl_callOf ((G O R F A N class) (dummy k j y set)) wff
+			(string-append #"(O = linux_amd64_read F A N /\ x_reg R x_rax = mz \/ O = linux_amd64_write F A N /\ x_reg R x_rax = u1) \/ (O = linux_amd64_list F A N /\ x_reg R x_rax = linux_amd64_listNr \/ "
+				#"E. k E. j E. y (yb_at G j (yb_bv u40) y /\ ((O = linux_amd64_ask k F A N j /\ x_reg R x_rax = k) /\ x_reg R cpu_r10 = y)))"))
 		(def F abl_asks ((G O R class) (dummy f a n u p c set)) wff
-			(string-append #"E. f E. a E. n E. u E. p E. c ((O = linux_amd64_read f a n /\ x_reg R x_rax = mz \/ O = linux_amd64_write f a n /\ x_reg R x_rax = u1) /\ "
+			(string-append #"E. f E. a E. n E. u E. p E. c (abl_callOf G O R f a n /\ "
 				#"(((yb_at G f (yb_bv u40) u /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\ ((x_reg R x_rdi = u /\ x_reg R x_rsi = p) /\ (x_reg R x_rdx = c /\ x_word c)))) \/ "
 				#"E. n E. c ((O = linux_amd64_mmap n /\ yb_at G n (yb_bv u40) c) /\ ((x_reg R x_rax = Tb1 u4 /\ elf_mmapAsk R) /\ x_reg R x_rsi = c))"))
 		(def F abl_atCall ((V B Ls G J P R K class) (dummy x f j s e d i y z set)) wff

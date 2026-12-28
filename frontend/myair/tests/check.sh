@@ -46,7 +46,7 @@ build() {
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/$1.yair" "$dir/$1"
 	chmod +x "$dir/$1"
 }
-for p in forms names; do
+for p in forms names spans; do
 	build "$p"
 	"$dir/$p" || fail "the check $? of $p.myair fails"
 done

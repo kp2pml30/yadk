@@ -22,7 +22,7 @@
 				(sx_bAnd 2 0 1) (sx_bOr 2 0 1) (sx_bXor 2 0 1) (sx_bShlBy 2 1 2) (sx_bLshrBy 2 1 2) (sx_bAshrBy 2 1 2) (sx_bAshr 2 1 2) (sx_bLts 2 1 2) (sx_bSext 2 0 1)
 				(sx_bDivs 2 1 2) (sx_bRems 2 1 2) (sx_bWord 2 0) (sx_bLoad 2 0 1) (sx_bStore 2 0 1 2)
 				(sx_bForget 2 0 1) (sx_bRead 2 0 1 2) (sx_bWrite 2 0 1 2) (sx_bMmap 2 0)
-				(sx_bFdRead 2 0 1 2) (sx_bFdWrite 2 0 1 2)))
+				(sx_bFdRead 2 0 1 2) (sx_bFdWrite 2 0 1 2) (sx_bAsk 2 0 1 2 3 4) (sx_bList 2 0 1 2)))
 		# VALUES, if given, has proofs of the values of terms that are others than the usual ones
 		(define (decoders facts values)
 			(define (value t r) (let ((v (and (pair? values) (assoc t (car values))))) (if v (cons (car r) (cdr v)) r)))

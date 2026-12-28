@@ -61,8 +61,9 @@
 				`(exp (Lmpd (Lsyl (!! cgf_memE a p k b x) anl) ,(elim '(a p k b x) `(Lmpd ,(snd 'anr) (eord (eord ,case ,case) ,case)))))))
 		(theorem F cgf_sysToo ((F G2 M2 V2 N2 E2 P H M G V I N E class)) #"linux_amd64_op F G2 M2 V2 N2 E2 -> yo_op P F H M G V I N E -> linux_amd64_op F G M V N E"
 			(let* ((case (λ (d is) (fst (mps 'obp_opSysE is (at d 1))))) (call `(exp ,(case 4 (fst 'anr)))))
-				`(exp (Lmpd (Lsyl (!! cgf_sysE f a n1 j p c r) anl) ,(elim-in '(n1 c r) `(eord
-					,(elim '(f a j p) `(Lmpd ,(snd 'anr) (eord ,call ,call))) (exp ,(case 3 (fst 'anr)))))))))
+				`(exp (Lmpd (Lsyl (!! cgf_sysE f a n1 j p c r k2 j2 y2) anl) ,(elim-in '(n1 c r) `(eord
+					,(elim-in '(f a j p) `(eord (eord ,call ,call) (eord ,call ,(elim '(k2 j2 y2) (case 4 (pth 'anr 'anr 'anl))))))
+					(exp ,(case 3 (fst 'anr)))))))))
 		(theorem F cgf_fdToo ((F G2 M2 V2 N2 E2 P H M G V I N E class)) #"wasip1_op F G2 M2 V2 N2 E2 -> yo_op P F H M G V I N E -> wasip1_op F G M V N E"
 			(let ((case `(exp ,(fst (mps 'obp_opFdE (fst 'anr) (at 3 1))))))
 				`(exp (Lmpd (Lsyl (!! cgf_fdE f a n1 j p c r) anl) ,(elim '(f a n1 j p c r) `(Lmpd ,(snd 'anr) (eord ,case ,case)))))))

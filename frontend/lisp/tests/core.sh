@@ -29,4 +29,13 @@ ends 0 'AFGH' '' "(define main (typed (#quote op) (cons (#quote write) (cons (li
 ends 0 'A' '' "(define main (typed (#quote op) (cons (#quote write) (cons (list->bytevector (cons (quotient (* (#quote 32768) (#quote 1064960)) (#quote 536870912)) (#quote ()))) (#quote ())))))"
 ends 0 'B' '' "(define main (typed (#quote op) (cons (#quote write) (cons (list->bytevector (cons (- (quotient (#quote -536870912) (#quote -1)) (#quote 536870846)) (#quote ()))) (#quote ())))))"
 ends 1 '' 'error: wrong value\n' "(define main (typed (#quote pure) (quotient (#quote 1) (#quote 0))))"
+# 1 write to a stream from a position on; stdin is not open to write here; a status
+put() { echo "(typed (#quote op) (cons (#quote put) (cons (#quote $1) (cons (#quote $2) (cons (#quote $3) (#quote ()))))))"; }
+ends 0 '' 'BC\n' "(define main $(put 2 1 '#u8(65 66 67 10)'))"
+ends 0 'ABC\n' '' "(define main $(put 1 0 '#u8(65 66 67 10)'))"
+ends 0 '' '' "(define main $(put 0 0 '#u8(65)'))"
+ends 1 '' 'error: wrong value\n' "(define main $(put 3 0 '#u8(65)'))"
+ends 1 '' 'error: wrong value\n' "(define main $(put 1 1 '#u8(65)'))"
+for status in 0 1 3 125; do ends "$status" '' '' "(define main (typed (#quote op) (cons (#quote exit) (cons (#quote $status) (#quote ())))))"; done
+for status in 2 126 256 -1; do ends 1 '' 'error: wrong value\n' "(define main (typed (#quote op) (cons (#quote exit) (cons (#quote $status) (#quote ())))))"; done
 echo "core: $count texts as ELFs: OK"

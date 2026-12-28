@@ -2,17 +2,16 @@
 # lowering of objects and the backend
 # Usage: lower-wasm.scm DIR [FILE ...]
 (import (owl toplevel) (ya sys) (bootstrap sx lang sx) (only (frontend lisp push text) lps-text) (only (frontend lisp lower lower) lz-lower)
-	(only (backend object lower) ol-program-in) (only (backend wasm image) bw-image) (only (frontend lisp tests runtime) nats runtime)
-	(only (frontend lisp tests programs) elves) (only (frontend lisp lower wasip1) wasip1-calls))
+	(only (backend object lower) ol-program-in) (only (backend wasm image) bw-image) (only (frontend lisp tests runtime) nats)
+	(only (frontend lisp tests programs) elves) (only (frontend lisp lower run-wasip1) lz-run-wasip1))
 
 (define (main sys)
 	(let* ((args (cdr (command-line sys))) (dir (car args)) (fs (sys-fs sys)))
 		(define (made what x) (if (eq? x 'None) (error "lower-wasm: refused by" what) (cadr x)))
-		(define run (wasip1-calls (runtime fs)))
 		(define sources (if (null? (cdr args)) elves (map (λ (f) (read-file-string fs f)) (cdr args))))
 		(for-each
 			(λ (c)
-				(let* ((blocks (made "the pushing" (lps-text (nats (string->bytes (cdr c)))))) (low (made "the pass" (lz-lower run blocks)))
+				(let* ((blocks (made "the pushing" (lps-text (nats (string->bytes (cdr c)))))) (low (made "the pass" (lz-lower (lz-run-wasip1) blocks)))
 						# 2 MiB of the 4 GiB are left for the module and the buffer of the runtime
 						(m (made "the backend" (bw-image (made "the lowering of objects" (ol-program-in (number->nat #xFFE00000) low))))))
 					(let loop ((l m) (out '()))

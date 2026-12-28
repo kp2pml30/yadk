@@ -1,0 +1,40 @@
+# Pages of YART over the calls of Linux, which keeps them all: the state is empty. README.md has the convention
+(dialect int)
+(dialect mem_raw)
+(dialect code_ptr)
+(dialect linux_amd64)
+
+(define unit #x10000)
+(define mprotect 10)
+(define munmap 11)
+(define madvise 28)
+(define prot-none 0)
+(define prot-read-write 3)
+(define madv-dontneed 4)
+
+(macro (give x) (jump-indirect ret (x env)))
+(macro (failed x) (<= #x8000000000000000 x))
+
+(block pages-start (s (ret (code (bv 64))) env) (jump-indirect ret (env)))
+
+(block pages-allocate (s n claim (ret (code (bv 64) (bv 64))) env)
+	(when (= n 0) (give 0))
+	# a mapping starts at any page: what is before the first unit in it, and behind the range, goes back
+	(let all (+ n unit))
+	(when (< all n) (give 0))
+	(let got (linux_amd64_mmap all))
+	(when (failed got) (give 0))
+	(let r (<< (>> (+ got (- unit 1)) 16) 16))
+	(let front (- r got))
+	(when (!= front 0) (let _front (linux_amd64_ask munmap got front 0 0)))
+	(let _back (linux_amd64_ask munmap (+ r n) (- unit front) 0 0))
+	(when (= claim 0) (let _none (linux_amd64_ask mprotect r n prot-none 0)))
+	(give r))
+
+(block pages-claim (s a n (ret (code (bv 64) (bv 64))) env)
+	(give (linux_amd64_ask mprotect a n prot-read-write 0)))
+
+(block pages-free (s a n (ret (code (bv 64) (bv 64))) env)
+	# Linux refuses if this cuts a mapping in 2 and there are too many: then the addresses are lost, the memory isn't
+	(when (failed (linux_amd64_ask munmap a n 0 0)) (let _ (linux_amd64_ask madvise a n madv-dontneed 0)))
+	(give 0))

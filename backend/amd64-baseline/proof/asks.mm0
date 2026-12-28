@@ -6,7 +6,7 @@ theorem abl_knownBut (Ls E X P R K G: class) {n t v y: set}: $ abl_known Ls E R 
   abl_known Ls (bl_put E X P) R K (abl_but G (natv X)) $;
 theorem abl_lostPut (E X D R: class) {y z n: set}: $ (abl_words E R /\ abl_vacant E x_r11) /\ ((sx_isPlaces E /\ sx_isNat X) /\ sx_isPlace (sx_pReg D)) ->
   abj_lost (bl_put E X (sx_pReg D)) X R $;
---| The 3 system calls of ops, with their arguments in registers
+--| The system calls of ops, with their arguments in registers
 theorem abl_asksRead (G R Y C Z: class) (u p c: set) {f a n x q d: set}:
   $ ((yb_at G (natv Y) (yb_bv u40) u /\ yb_at G (natv C) (yb_bv u40) p) /\ yb_at G (natv Z) (yb_bv u40) c) /\
     (((x_reg R x_rdi = u /\ x_reg R x_rsi = p) /\ (x_reg R x_rdx = c /\ x_word c)) /\ x_reg R x_rax = mz) ->
@@ -15,6 +15,15 @@ theorem abl_asksWrite (G R Y C Z: class) (u p c: set) {f a n x q d: set}:
   $ ((yb_at G (natv Y) (yb_bv u40) u /\ yb_at G (natv C) (yb_bv u40) p) /\ yb_at G (natv Z) (yb_bv u40) c) /\
     (((x_reg R x_rdi = u /\ x_reg R x_rsi = p) /\ (x_reg R x_rdx = c /\ x_word c)) /\ x_reg R x_rax = u1) ->
     abl_asks G (linux_amd64_write (natv Y) (natv C) (natv Z)) R $;
+theorem abl_asksList (G R Y C Z: class) (u p c: set) {f a n x q d: set}:
+  $ ((yb_at G (natv Y) (yb_bv u40) u /\ yb_at G (natv C) (yb_bv u40) p) /\ yb_at G (natv Z) (yb_bv u40) c) /\
+    (((x_reg R x_rdi = u /\ x_reg R x_rsi = p) /\ (x_reg R x_rdx = c /\ x_word c)) /\ x_reg R x_rax = linux_amd64_listNr) ->
+    abl_asks G (linux_amd64_list (natv Y) (natv C) (natv Z)) R $;
+theorem abl_asksAsk (G R I Y C Z W: class) (u p c t: set) {f a n x q d: set}:
+  $ (((yb_at G (natv Y) (yb_bv u40) u /\ yb_at G (natv C) (yb_bv u40) p) /\ yb_at G (natv Z) (yb_bv u40) c) /\
+    (((x_reg R x_rdi = u /\ x_reg R x_rsi = p) /\ (x_reg R x_rdx = c /\ x_word c)) /\ x_reg R x_rax = natv I)) /\
+    (yb_at G (natv W) (yb_bv u40) t /\ x_reg R cpu_r10 = t) ->
+    abl_asks G (linux_amd64_ask (natv I) (natv Y) (natv C) (natv Z) (natv W)) R $;
 theorem abl_asksMmap (G R Y: class) (c: set) {f a n x q d: set}:
   $ yb_at G (natv Y) (yb_bv u40) c /\ ((x_reg R x_rax = Tb1 u4 /\ elf_mmapAsk R) /\ x_reg R x_rsi = c) -> abl_asks G (linux_amd64_mmap (natv Y)) R $;
 --| `abl_atCall` from what it has inside

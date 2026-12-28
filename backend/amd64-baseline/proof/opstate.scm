@@ -5,7 +5,6 @@
 		(core mm1)
 		(only (backend object proof tac) fst snd pth at up)
 		(only (bootstrap sx lib context) tr mp* sym)
-		(only (logic nat peano logic cong) congr-lemmas)
 		(only (backend amd64-bootstrap proof sx lits) nat)
 		(prefix (only (backend amd64-bootstrap proof sx fop) F) backend/amd64-bootstrap/proof/sx/fop:)
 		(prefix (only (backend amd64-bootstrap proof valzero) F) backend/amd64-bootstrap/proof/valzero:)
@@ -21,7 +20,7 @@
 		(define same '(La1i mEqId))
 		(define (n k) `(La1i ,(nat k)))
 		# apart, as a theorem has at most 55 bound variables
-		(define F (congr-lemmas F '((sxd_op 1 #f))))
+		(theorem F congr_sxd_op ((A1 B1 class)) "A1 = B1 -> sxd_op A1 = sxd_op B1" 'sxd_opCong)
 
 		# what `by-op` closes an op with that the backend refuses
 		(theorem F abl_fitsNot ((A class) (p wff)) #"A = sx_False /\ A = sx_True -> p" `(sylc absurd (La1i obq_neFT) ,(tr (sym 'anl) 'anr)))

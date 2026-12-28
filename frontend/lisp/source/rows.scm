@@ -210,7 +210,11 @@
 		(theorem F rwOperationAt ((n y set)) #"iterEdge n y lp_operations <-> rwOperation n y" (with-dummies (d1 d2 d3) (is-row 'rwOperationC)))
 		(theorem F rwRowOnce ((n y x a e v f w set)) (string-append #"(rwRow n y /\ rwRow n x) /\ " y-is #" -> e = f /\ v = w")
 			(proof (by decide rwPureTwo rwPureError bytes_seq)))
-		(theorem F rwOperationOnce ((n a e v w set)) #"lp_operation n a e v /\ lp_operation n a e w -> v = w" (proof (by decide io_starts bytes_seq finiteNat)))
+		# the operations that `lp_gives` tells of
+		(theorem F rwGivesName ((n a v set)) #"lp_gives n a v -> ((n = ln_put \/ n = ln_get) \/ (n = ln_open \/ n = ln_seek)) \/ n = ln_close"
+			(proof (by decide ln_put ln_get ln_open ln_seek ln_close bytes_seq finiteNat lp_isFile lp_isDir)))
+		(theorem F rwOperationOnce ((n a e v w set)) #"lp_operation n a e v /\ lp_operation n a e w -> v = w"
+			(proof (by decide io_starts bytes_seq finiteNat lp_gives lp_failed (through rwGivesName))))
 		(theorem F rwOperationD ((N A E B K V class)) #"A = B /\ E = K -> (lp_operation N A E V <-> lp_operation N B K V)" (proof (by congr)))
 		(theorem F rwOperationTwo ((n a e b f v w set)) #"(lp_operation n a e v /\ lp_operation n b f w) /\ (a = b /\ e = f) -> v = w"
 			`(Lsyl rwOperationOnce (iand ,(fst 'anl) (mpbird (Lsyl rwOperationD anr) ,(snd 'anl)))))

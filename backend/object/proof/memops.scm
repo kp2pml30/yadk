@@ -58,6 +58,14 @@
 		(theorem F obl_writeOf ((P D G M V M2 E X A N class) (bound x p c r set) (hX #"xSet X") (hA #"xSet A") (hN #"xSet N"))
 			#"yb_op P D (linux_amd64_write X A N) G M V M2 E -> M2 = M /\ E. x E. p E. c E. r ((((yb_at G X (yb_bv u40) x /\ yb_at G A (yb_bv u40) p) /\ yb_at G N (yb_bv u40) c) /\ linux_amd64_writeRel M x p c r E) /\ V = pr (yb_bv u40) r)"
 			(of-names xan `(imp (yb_op P D (linux_amd64_write f1 a1 n1) G M V M2 E) (and SAME ,(exs '(x p c r) `(and (and ,call-at REL) VALUE)))) '(!! abp_opWriteE x p c r)))
+		(theorem F obl_listOf ((P D G M V M2 E X A N class) (bound x p c r set) (hX #"xSet X") (hA #"xSet A") (hN #"xSet N"))
+			#"yb_op P D (linux_amd64_list X A N) G M V M2 E -> E. x E. p E. c E. r ((((yb_at G X (yb_bv u40) x /\ yb_at G A (yb_bv u40) p) /\ yb_at G N (yb_bv u40) c) /\ linux_amd64_listRel M x p c r M2 E) /\ V = pr (yb_bv u40) r)"
+			(of-names xan `(imp (yb_op P D (linux_amd64_list f1 a1 n1) G M V M2 E) ,(exs '(x p c r) `(and (and ,call-at REL) VALUE))) '(!! abp_opListE x p c r)))
+		(define kxanj `((k1 hK) ,@xan (j1 hJ)))
+		(define ask-at `(and ,call-at (yb_at G j1 T y)))
+		(theorem F obl_askOf ((P D G M V M2 E K X A N J class) (bound x p c y r set) (hK #"xSet K") (hX #"xSet X") (hA #"xSet A") (hN #"xSet N") (hJ #"xSet J"))
+			#"yb_op P D (linux_amd64_ask K X A N J) G M V M2 E -> M2 = M /\ E. x E. p E. c E. y E. r (((((yb_at G X (yb_bv u40) x /\ yb_at G A (yb_bv u40) p) /\ yb_at G N (yb_bv u40) c) /\ yb_at G J (yb_bv u40) y) /\ linux_amd64_askRel M K x p c y r E) /\ V = pr (yb_bv u40) r)"
+			(of-names kxanj `(imp (yb_op P D (linux_amd64_ask k1 f1 a1 n1 j1) G M V M2 E) (and SAME ,(exs '(x p c y r) `(and (and ,ask-at (linux_amd64_askRel M k1 x p c y r E)) VALUE)))) '(!! abp_opAskE x p c y r)))
 		(theorem F obl_fdReadOf ((P D G M V M2 E X A N class) (bound x p c r set) (hX #"xSet X") (hA #"xSet A") (hN #"xSet N"))
 			#"yb_op P D (wasip1_read X A N) G M V M2 E -> E. x E. p E. c E. r ((((yb_at G X (yb_bv u40) x /\ yb_at G A (yb_bv u40) p) /\ yb_at G N (yb_bv u40) c) /\ wasip1_readRel M x p c r M2 E) /\ V = pr (yb_bv u40) r)"
 			(of-names xan `(imp (yb_op P D (wasip1_read f1 a1 n1) G M V M2 E) ,(exs '(x p c r) `(and (and ,call-at REL) VALUE))) '(!! abp_opFdReadE x p c r)))
@@ -83,6 +91,15 @@
 		(theorem F obl_ybWrite ((P D G M E X A N class) (x p c r set) (hX #"xSet X") (hA #"xSet A") (hN #"xSet N"))
 			#"((yb_at G X (yb_bv u40) x /\ yb_at G A (yb_bv u40) p) /\ yb_at G N (yb_bv u40) c) /\ linux_amd64_writeRel M x p c r E -> yb_op P D (linux_amd64_write X A N) G M (pr (yb_bv u40) r) M E"
 			(of-names xan `(imp (and ,call-at REL) (yb_op P D (linux_amd64_write f1 a1 n1) G M V M E)) 'abp_opWrite))
+		(theorem F obl_ybList ((P D G M M2 E X A N class) (x p c r set) (hX #"xSet X") (hA #"xSet A") (hN #"xSet N"))
+			#"((yb_at G X (yb_bv u40) x /\ yb_at G A (yb_bv u40) p) /\ yb_at G N (yb_bv u40) c) /\ linux_amd64_listRel M x p c r M2 E -> yb_op P D (linux_amd64_list X A N) G M (pr (yb_bv u40) r) M2 E"
+			(of-names xan `(imp (and ,call-at REL) (yb_op P D (linux_amd64_list f1 a1 n1) G M V M2 E)) 'abp_opList))
+		(theorem F obl_askOp ((P L G M E class) (k f a n j x p c y r set))
+			#"(((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\ yb_at G j (yb_bv u40) y) /\ linux_amd64_askRel M k x p c y r E -> yb_op P L (linux_amd64_ask k f a n j) G M (pr (yb_bv u40) r) M E"
+			'(Lsyl abp_opAsk (iand anll (iand anlr anr))))
+		(theorem F obl_ybAsk ((P D G M E K X A N J class) (x p c y r set) (hK #"xSet K") (hX #"xSet X") (hA #"xSet A") (hN #"xSet N") (hJ #"xSet J"))
+			#"(((yb_at G X (yb_bv u40) x /\ yb_at G A (yb_bv u40) p) /\ yb_at G N (yb_bv u40) c) /\ yb_at G J (yb_bv u40) y) /\ linux_amd64_askRel M K x p c y r E -> yb_op P D (linux_amd64_ask K X A N J) G M (pr (yb_bv u40) r) M E"
+			(of-names kxanj `(imp (and ,ask-at (linux_amd64_askRel M k1 x p c y r E)) (yb_op P D (linux_amd64_ask k1 f1 a1 n1 j1) G M V M E)) 'obl_askOp))
 		(theorem F obl_ybFdRead ((P D G M M2 E X A N class) (x p c r set) (hX #"xSet X") (hA #"xSet A") (hN #"xSet N"))
 			#"((yb_at G X (yb_bv u40) x /\ yb_at G A (yb_bv u40) p) /\ yb_at G N (yb_bv u40) c) /\ wasip1_readRel M x p c r M2 E -> yb_op P D (wasip1_read X A N) G M (pr (yb_bv u40) r) M2 E"
 			(of-names xan `(imp (and ,call-at REL) (yb_op P D (wasip1_read f1 a1 n1) G M V M2 E)) 'abp_opFdRead))
@@ -97,17 +114,25 @@
 			(of-names '((a1 hA) (n1 hN)) '(imp (and (yb_at G a1 T p) (and (yb_at G n1 T x) REL)) (yb_op P D (mem_raw_forget a1 n1) G M V M2 E)) 'abp_opForget))
 
 		# the op of the program: that of a system call, I of read and write, and that of mem_raw, I of the 3
-		(define (yo-call body)
+		(define (yo-call ats body)
 			(named `(Lsyl obp_opSys ,(put-names '() `((n1 hN) (c1 ,V) (r1 ,V)) (λ (lf eq)
-				`(iand (iand ,(lf '(yb_at G n1 (yb_bv (u40)) c1) 'anlr) ,(eq #f '(pr (yb_bv (u40)) r1)))
+				`(iand (iand ,(lf '(yb_at G n1 (yb_bv (u40)) c1) (snd ats)) ,(eq #f '(pr (yb_bv (u40)) r1)))
 					(orld ,(put-names `((n1 . ,(at 3 1)) (c1 . ,(at 3 2)) (r1 . ,(at 3 3))) `((f1 hX) (a1 hA) (x1 ,V) (p1 ,V)) (λ (lf eq)
-						`(iand ,(lf '(and (yb_at G f1 (yb_bv (u40)) x1) (yb_at G a1 (yb_bv (u40)) p1)) (pth (up 3) 'anl 'anl)) ,(body lf eq)))))))))))
+						`(iand ,(lf '(and (yb_at G f1 (yb_bv (u40)) x1) (yb_at G a1 (yb_bv (u40)) p1)) `(Lsyl ,(fst ats) ,(up 3))) ,(body lf eq)))))))))))
 		(theorem F obl_yoRead ((Q H G M M2 E X A N class) (x p c r set) (hX #"xSet X") (hA #"xSet A") (hN #"xSet N"))
 			#"((yb_at G X (yb_bv u40) x /\ yb_at G A (yb_bv u40) p) /\ yb_at G N (yb_bv u40) c) /\ linux_amd64_readRel M x p c r M2 E -> yo_op Q (linux_amd64_read X A N) H M G (pr (yb_bv u40) r) H M2 E"
-			(yo-call (λ (lf eq) `(orld (iand ,(eq #f '(linux_amd64_read f1 a1 n1)) ,(lf '(linux_amd64_readRel M x1 p1 c1 r1 M2 E) (snd (up 3))))))))
+			(yo-call 'anl (λ (lf eq) `(orld (orld (iand ,(eq #f '(linux_amd64_read f1 a1 n1)) ,(lf '(linux_amd64_readRel M x1 p1 c1 r1 M2 E) (snd (up 3)))))))))
 		(theorem F obl_yoWrite ((Q H G M E X A N class) (x p c r set) (hX #"xSet X") (hA #"xSet A") (hN #"xSet N"))
 			#"((yb_at G X (yb_bv u40) x /\ yb_at G A (yb_bv u40) p) /\ yb_at G N (yb_bv u40) c) /\ linux_amd64_writeRel M x p c r E -> yo_op Q (linux_amd64_write X A N) H M G (pr (yb_bv u40) r) H M E"
-			(yo-call (λ (lf eq) `(orrd (iand ,(eq #f '(linux_amd64_write f1 a1 n1)) (iand ,(lf '(linux_amd64_writeRel M x1 p1 c1 r1 E) (snd (up 3))) ,same))))))
+			(yo-call 'anl (λ (lf eq) `(orld (orrd (iand ,(eq #f '(linux_amd64_write f1 a1 n1)) (iand ,(lf '(linux_amd64_writeRel M x1 p1 c1 r1 E) (snd (up 3))) ,same)))))))
+		(theorem F obl_yoList ((Q H G M M2 E X A N class) (x p c r set) (hX #"xSet X") (hA #"xSet A") (hN #"xSet N"))
+			#"((yb_at G X (yb_bv u40) x /\ yb_at G A (yb_bv u40) p) /\ yb_at G N (yb_bv u40) c) /\ linux_amd64_listRel M x p c r M2 E -> yo_op Q (linux_amd64_list X A N) H M G (pr (yb_bv u40) r) H M2 E"
+			(yo-call 'anl (λ (lf eq) `(orrd (orld (iand ,(eq #f '(linux_amd64_list f1 a1 n1)) ,(lf '(linux_amd64_listRel M x1 p1 c1 r1 M2 E) (snd (up 3)))))))))
+		(theorem F obl_yoAsk ((Q H G M E K X A N J class) (x p c y r set) (hK #"xSet K") (hX #"xSet X") (hA #"xSet A") (hN #"xSet N") (hJ #"xSet J"))
+			#"(((yb_at G X (yb_bv u40) x /\ yb_at G A (yb_bv u40) p) /\ yb_at G N (yb_bv u40) c) /\ yb_at G J (yb_bv u40) y) /\ linux_amd64_askRel M K x p c y r E -> yo_op Q (linux_amd64_ask K X A N J) H M G (pr (yb_bv u40) r) H M E"
+			(yo-call (fst 'anl) (λ (lf eq) `(orrd (orrd ,(put-names (zip (λ (n i) (cons n (at 7 i))) '(n1 c1 r1 f1 a1 x1 p1) '(1 2 3 4 5 6 7)) `((k1 hK) (j1 hJ) (y1 ,V)) (λ (lf eq)
+				`(iand ,(lf '(yb_at G j1 (yb_bv (u40)) y1) (pth (up 7) 'anl 'anr))
+					(iand ,(eq #f '(linux_amd64_ask k1 f1 a1 n1 j1)) (iand ,(lf '(linux_amd64_askRel M k1 x1 p1 c1 y1 r1 E) (snd (up 7))) ,same))))))))))
 		(define (yo-fd body)
 			(named `(Lsyl obp_opFd ,(put-names '() `((f1 hX) (a1 hA) (n1 hN) (x1 ,V) (p1 ,V) (c1 ,V) (r1 ,V)) (λ (lf eq)
 				`(iand

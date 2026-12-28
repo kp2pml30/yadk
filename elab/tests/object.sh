@@ -37,4 +37,15 @@ for name in known-0-0 unknown-0-0; do
 	got=0; no_arena "$name" || got=$?
 	[[ $got == 1 ]] || fail "$name without an arena: exit $got, not 1"
 done
+
+# the system calls that linux_amd64_ask makes, by both backends
+"$lisp" -I . elab/tests/object/text.scm elab/tests/object/asks.yair "$s" asks
+for b in bootstrap baseline; do
+	chmod +x "$s/asks-$b.elf"
+	d=$(mktemp -d -p "$s")
+	got=0
+	(cd "$d" && exec timeout 10 "$s/asks-$b.elf") || got=$?
+	[[ $got == 0 ]] || fail "asks by the $b backend: exit $got, not 0"
+	rmdir "$d"
+done
 echo "object: OK, $n programs, $refused refused"

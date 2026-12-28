@@ -207,7 +207,7 @@
 					(zeq (fst (fst (fst ce))))
 					(ce2 `(mpbird (Lsyl abp_mmCallZ ,zeq) ,ce))
 					(err `(mpbird (Lsyl abp_mmErrC ,zeq) ,(snd zz)))
-					(sys `(iand ,ce2 (orrd (iand ,(at 8 4) (iand ,(at 8 5) (iand (orld (iand ,err ,same)) ,(at 8 8)))))))
+					(sys `(iand ,ce2 (orld (orrd (iand ,(at 8 4) (iand ,(at 8 5) (iand (orld (iand ,err ,same)) ,(at 8 8))))))))
 					(go (app '(!! abp_mmGoE qq u) (up 8) (at 8 1) (at 8 2) (at 8 3) sys (at 8 2))))
 				(with-dummies (i1 b1 i2 b2) (exps 5 (drop '(!! abp_mmErrEx z e) '(z)
 					(drop `(Lsyl (!! abp_mmCallSet s j (! xSetS r) xSetS) ,(fst (at 6 6))) '(s)

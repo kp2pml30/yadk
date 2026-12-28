@@ -53,6 +53,13 @@ for target in wasm amd64; do
 	ends 1 '' 'error: line 1: no ) for it' "${run[@]}" "$dir/brackets" <<<'(a'
 	ends 0 '' '' lispc frontend/lisp/tests/programs/garbage.scm "$dir/garbage" "${option[@]}" </dev/null
 	collects "${host[@]}" "$dir/garbage"
+	ends 0 '' '' lispc frontend/lisp/tests/programs/streams.scm "$dir/streams" "${option[@]}" </dev/null
+	for case in 3: 0:abc; do
+		in=${case#*:} got=0
+		timeout 60 "${run[@]}" "$dir/streams" < <(printf %s "$in") >"$dir/out" 2>"$dir/err" || got=$?
+		[[ $got == "${case%%:*}" && $(<"$dir/out") == "octets: ${#in}" && $(head -n 1 "$dir/err") == 'first 1, then 70000' ]] &&
+			[[ $(sed -n 2p "$dir/err" | wc -c) == 70001 && $(wc -l <"$dir/err") == 2 ]] || fail "streams: exit $got, stdout $(<"$dir/out"), stderr $(head -c 300 "$dir/err")"
+	done
 	echo "lispc: the programs for $target: OK"
 done
 

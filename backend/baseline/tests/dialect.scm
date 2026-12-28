@@ -31,7 +31,8 @@
 		(define (two a b) (list 'ldPair a (list 'ldPair b 'ldNil)))
 		(define (sym s) (list 'ldSym (bytes s)))
 		(define known (append (parts (two (sym "Ok") 'ldNil)) (append (parts (two (sym "Err") (sym "io"))) (append (parts 'ldTrue) (parts 'ldFalse)))))
-		(define first-symbols (map bytes '("utf8" "pure" "bind" "op" "write" "read" "fail")))
+		(define first-symbols (map bytes '("utf8" "pure" "bind" "op" "write" "read" "fail" "put" "exit" "get" "open" "seek" "close" "none" "exists" "denied" "kind" "full"
+				"closed" "memory" "io" "sync")))
 		(define (symbols cs)
 			(once (append first-symbols (foldr (λ (c r) (if (and (eq? (car c) 'lvDatum) (pair? (cadr c)) (eq? (car (cadr c)) 'ldSym)) (cons (cadr (cadr c)) r) r)) '() cs))))
 		# 8 octets in a word, the last one not full

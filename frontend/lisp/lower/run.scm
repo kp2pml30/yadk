@@ -5,8 +5,8 @@
 	(begin
 		(define-sx lisp-run (sx-yair-object)
 			(define-fn (lz-run) (List OBlock) '
-(Cons (oBlock Nil (oLet 1 (oB (bConst 64 65536)) (oLet 2 (oB (bMmap 1)) (oLet 3 (oB (bConst 64 140737488355328)) (oLet 4 (oB (bLtu 2 3))
-  (oBranch 4 (oJump 136 (Cons 2 Nil)) (oJump 1 Nil)))))))
+(Cons (oBlock Nil (oLet 1 (oB (bConst 64 589824)) (oLet 2 (oB (bMmap 1)) (oLet 3 (oB (bConst 64 140737488355328)) (oLet 4 (oB (bLtu 2 3))
+  (oBranch 4 (oJump 176 (Cons 2 Nil)) (oJump 1 Nil)))))))
 (Cons (oBlock Nil (oLet 1 (oB (bConst 64 2)) (oExit 1)))
 (Cons (oBlock (Cons oAny (Cons (oCodeOf (Cons oAny (Cons oAny (Cons oAny Nil)))) Nil)) (oLet 3 (oB (bConst 64 1)) (oLet 4 (oB (bConst 64
   8)) (oNew 3 4 3 (Cons 1 (Cons 2 Nil)) 1 Nil))))
@@ -144,9 +144,9 @@
   (oBranch 7 (oLet 8 (oB (bConst 64 3)) (oLet 9 (oB (bConst 64 8)) (oNew 8 9 33 (Cons 2 (Cons 3 (Cons 4 (Cons 5 Nil)))) 1 Nil))) (oLet 8
   (oB (bConst 64 25)) (oLet 9 (oB (bEq 1 8)) (oBranch 9 (oLet 10 (oB (bConst 64 0)) (oLet 11 (oLoad 8 3 10) (oLet 12 (oB (bConst 64
   2147483649)) (oLet 13 (oB (bEq 11 12)) (oBranch 13 (oLet 14 (oB (bConst 64 1)) (oLet 15 (oGet 3 14) (oLet 16 (oLoad 8 15 10) (oLet 17
-  (oB (bConst 64 5)) (oLet 18 (oB (bEq 16 17)) (oBranch 18 (oLet 19 (oLoad 8 2 10) (oLet 20 (oGet 3 10) (oLet 21 (oLoad 8 20 10) (oJump 38
-  (Cons 19 (Cons 20 (Cons 21 (Cons 4 (Cons 5 Nil))))))))) (oJump 51 (Cons 5 Nil)))))))) (oJump 51 (Cons 5 Nil))))))) (oJump 52 (Cons 5
-  Nil)))))))))
+  (oB (bConst 64 5)) (oLet 18 (oB (bEq 16 17)) (oLet 19 (oLoad 8 2 10) (oLet 20 (oGet 3 10) (oBranch 18 (oLet 21 (oLoad 8 20 10) (oJump 38
+  (Cons 19 (Cons 20 (Cons 21 (Cons 4 (Cons 5 Nil))))))) (oJump 136 (Cons 19 (Cons 20 (Cons 15 (Cons 16 (Cons 4 (Cons 5 Nil)))))))))))))))
+  (oJump 51 (Cons 5 Nil))))))) (oJump 52 (Cons 5 Nil)))))))))
 (Cons (oBlock (Cons oAny (Cons oAny (Cons oAny (Cons oAny (Cons oAny Nil))))) (oLet 6 (oB (bConst 64 0)) (oLet 7 (oB (bConst 64 1)) (oLet
   8 (oB (bConst 64 2)) (oLet 9 (oB (bConst 64 8)) (oLet 10 (oB (bConst 64 2147483661)) (oDo (oStore 8 1 6 10) (oLet 11 (oAddr 35) (oLet 12
   (oToAny 11) (oDo (oSet 1 6 12) (oDo (oSet 1 7 3) (oDo (oSet 1 8 4) (oNew 8 9 34 (Cons 1 (Cons 2 (Cons 5 Nil))) 1 Nil)))))))))))))
@@ -161,12 +161,15 @@
 (Cons (oBlock (Cons oAny (Cons oAny (Cons oAny (Cons oAny Nil)))) (oLet 5 (oB (bConst 64 0)) (oLet 6 (oB (bConst 64 1)) (oLet 7 (oB
   (bConst 64 2)) (oLet 8 (oB (bConst 64 2147483661)) (oDo (oStore 8 1 5 8) (oLet 9 (oAddr 31) (oLet 10 (oToAny 9) (oDo (oSet 1 5 10) (oLet
   11 (oGet 3 7) (oDo (oSet 1 6 11) (oLet 12 (oGet 3 6) (oJump 6 (Cons 12 (Cons 2 (Cons 1 (Cons 4 Nil)))))))))))))))))
-(Cons (oBlock (Cons (oBv 64) (Cons oAny (Cons (oBv 64) (Cons oAny (Cons oAny Nil))))) (oLet 6 (oB (bConst 64 33)) (oLet 7 (oB (bEq 1 6))
-  (oBranch 7 (oLet 8 (oB (bLshr 31 3)) (oLet 9 (oB (bShl 64 4 8)) (oLet 10 (oB (bTrunc 4 3)) (oLet 11 (oB (bZext 64 10)) (oLet 12 (oB
-  (bAdd 64 9 11)) (oLet 13 (oB (bConst 64 21)) (oLet 14 (oB (bEq 12 13)) (oBranch 14 (oLet 15 (oB (bConst 64 2)) (oLet 16 (oB (bConst 64
-  8)) (oNew 15 16 39 (Cons 2 (Cons 4 (Cons 5 Nil))) 1 Nil))) (oJump 52 (Cons 5 Nil)))))))))) (oLet 8 (oB (bConst 64 41)) (oLet 9 (oB (bEq
-  1 8)) (oBranch 9 (oJump 44 (Cons 3 (Cons 4 (Cons 5 Nil)))) (oLet 10 (oB (bConst 64 49)) (oLet 11 (oB (bEq 1 10)) (oBranch 11 (oJump 55
-  (Cons 2 (Cons 5 Nil))) (oJump 52 (Cons 5 Nil))))))))))))
+(Cons (oBlock (Cons (oBv 64) (Cons oAny (Cons (oBv 64) (Cons oAny (Cons oAny Nil))))) (oLet 6 (oB (bConst 64 65)) (oLet 7 (oB (bEq 1 6))
+  (oBranch 7 (oJump 165 (Cons 3 (Cons 5 Nil))) (oLet 8 (oB (bConst 64 97)) (oLet 9 (oB (bEq 1 8)) (oBranch 9 (oJump 160 (Cons 2 (Cons 4
+  (Cons 5 Nil)))) (oLet 10 (oB (bConst 64 169)) (oLet 11 (oB (bEq 1 10)) (oBranch 11 (oLet 12 (oAddr 161) (oLet 13 (oB (bConst 64 0))
+  (oJump 137 (Cons 2 (Cons 12 (Cons 13 (Cons 13 (Cons 5 (Cons 4 (Cons 5 Nil)))))))))) (oLet 12 (oB (bConst 64 33)) (oLet 13 (oB (bEq 1
+  12)) (oBranch 13 (oLet 14 (oB (bLshr 31 3)) (oLet 15 (oB (bShl 64 4 14)) (oLet 16 (oB (bTrunc 4 3)) (oLet 17 (oB (bZext 64 16)) (oLet 18
+  (oB (bAdd 64 15 17)) (oLet 19 (oB (bConst 64 21)) (oLet 20 (oB (bEq 18 19)) (oBranch 20 (oLet 21 (oB (bConst 64 2)) (oLet 22 (oB (bConst
+  64 8)) (oNew 21 22 39 (Cons 2 (Cons 4 (Cons 5 Nil))) 1 Nil))) (oJump 52 (Cons 5 Nil)))))))))) (oLet 14 (oB (bConst 64 41)) (oLet 15 (oB
+  (bEq 1 14)) (oBranch 15 (oJump 44 (Cons 3 (Cons 4 (Cons 5 Nil)))) (oLet 16 (oB (bConst 64 49)) (oLet 17 (oB (bEq 1 16)) (oBranch 17
+  (oJump 55 (Cons 2 (Cons 5 Nil))) (oJump 52 (Cons 5 Nil)))))))))))))))))))))
 (Cons (oBlock (Cons oAny (Cons oAny (Cons oAny (Cons oAny Nil)))) (oLet 5 (oB (bConst 64 0)) (oLet 6 (oB (bConst 64 1)) (oLet 7 (oB
   (bConst 64 8)) (oDo (oSet 1 5 2) (oDo (oSet 1 6 3) (oLet 8 (oLoad 8 4 5) (oJump 40 (Cons 1 (Cons 7 (Cons 5 (Cons 8 (Cons 4
   Nil)))))))))))))
@@ -638,5 +641,184 @@
   (oBv 64) (Cons (oBv 64) (Cons (oBv 64) (Cons (oBv 64) (Cons (oBv 64) Nil)))))))))))))) (oLet 15 (oB (bConst 64 1)) (oLet 16 (oB (bAdd 64
   14 15)) (oLet 17 (oB (bShl 64 3 16)) (oLet 18 (oB (bXor 1 13)) (oDo (oStore 8 2 17 18) (oLet 19 (oB (bAdd 64 14 15)) (oJump 132 (Cons 19
   (Cons 2 (Cons 3 (Cons 4 (Cons 5 (Cons 6 (Cons 7 (Cons 8 (Cons 9 (Cons 10 (Cons 11 (Cons 12 (Cons 13 Nil)))))))))))))))))))))
+(Cons (oBlock (Cons (oBv 64) (Cons oAny (Cons oAny (Cons (oBv 64) (Cons oAny (Cons oAny Nil)))))) (oLet 7 (oB (bConst 64 2147483649))
+  (oLet 8 (oB (bEq 4 7)) (oBranch 8 (oLet 9 (oB (bConst 64 0)) (oLet 10 (oGet 3 9) (oLet 11 (oB (bConst 64 1)) (oLet 12 (oGet 3 11) (oLet
+  13 (oLoad 8 12 9) (oLet 14 (oB (bConst 64 5)) (oLet 15 (oB (bEq 13 14)) (oBranch 15 (oLet 16 (oB (bConst 64 73)) (oLet 17 (oB (bEq 1
+  16)) (oBranch 17 (oLet 18 (oLoad 8 10 9) (oJump 151 (Cons 2 (Cons 18 (Cons 5 (Cons 6 Nil)))))) (oJump 51 (Cons 6 Nil))))) (oLet 16 (oB
+  (bEq 13 7)) (oBranch 16 (oLet 17 (oGet 12 11) (oLet 18 (oLoad 8 17 9) (oLet 19 (oB (bEq 18 14)) (oBranch 19 (oLet 20 (oGet 12 9) (oLet
+  21 (oB (bConst 64 57)) (oLet 22 (oB (bEq 1 21)) (oBranch 22 (oLet 23 (oLoad 8 10 9) (oLet 24 (oLoad 8 20 9) (oJump 147 (Cons 2 (Cons 23
+  (Cons 20 (Cons 24 (Cons 5 (Cons 6 Nil))))))))) (oLet 23 (oB (bConst 64 81)) (oLet 24 (oB (bEq 1 23)) (oBranch 24 (oLet 25 (oLoad 8 2 9)
+  (oLet 26 (oLoad 8 20 9) (oJump 155 (Cons 25 (Cons 10 (Cons 20 (Cons 26 (Cons 5 (Cons 6 Nil))))))))) (oLet 25 (oB (bConst 64 89)) (oLet
+  26 (oB (bEq 1 25)) (oBranch 26 (oLet 27 (oLoad 8 10 9) (oLet 28 (oLoad 8 20 9) (oJump 162 (Cons 2 (Cons 27 (Cons 20 (Cons 28 (Cons 5
+  (Cons 6 Nil))))))))) (oJump 51 (Cons 6 Nil)))))))))))) (oJump 51 (Cons 6 Nil)))))) (oJump 51 (Cons 6 Nil)))))))))))) (oJump 51 (Cons 6
+  Nil))))))
+(Cons (oBlock (Cons oAny (Cons (oCodeOf (Cons (oBv 64) (Cons (oBv 64) (Cons (oBv 64) (Cons oAny (Cons oAny (Cons oAny Nil))))))) (Cons
+  (oBv 64) (Cons (oBv 64) (Cons oAny (Cons oAny (Cons oAny Nil))))))) (oLet 8 (oB (bConst 64 0)) (oLet 9 (oLoad 8 1 8) (oLet 10 (oB
+  (bTrunc 1 9)) (oLet 11 (oB (bConst 1 0)) (oLet 12 (oB (bEq 10 11)) (oBranch 12 (oLet 13 (oB (bConst 64 6)) (oLet 14 (oB (bLtu 9 13))
+  (oBranch 14 (oLet 15 (oB (bLshr 1 9)) (oJumpInd 2 (Cons 15 (Cons 3 (Cons 4 (Cons 5 (Cons 6 (Cons 7 Nil)))))))) (oJump 52 (Cons 7
+  Nil))))) (oJump 138 (Cons 1 (Cons 2 (Cons 3 (Cons 4 (Cons 5 (Cons 6 (Cons 7 Nil)))))))))))))))
+(Cons (oBlock (Cons oAny (Cons (oCodeOf (Cons (oBv 64) (Cons (oBv 64) (Cons (oBv 64) (Cons oAny (Cons oAny (Cons oAny Nil))))))) (Cons
+  (oBv 64) (Cons (oBv 64) (Cons oAny (Cons oAny (Cons oAny Nil))))))) (oLet 8 (oB (bConst 64 0)) (oLet 9 (oLoad 8 1 8) (oLet 10 (oB
+  (bConst 64 2147483663)) (oLet 11 (oB (bEq 9 10)) (oBranch 11 (oLet 12 (oB (bConst 64 8)) (oLet 13 (oLoad 8 1 12) (oLet 14 (oLoad 8 7 8)
+  (oLet 15 (oB (bConst 64 65536)) (oLet 16 (oB (bAdd 64 14 15)) (oLet 17 (oB (bShl 64 3 13)) (oLet 18 (oB (bAdd 64 16 17)) (oLet 19 (oB
+  (bLoad 18 8)) (oLet 20 (oB (bConst 64 16)) (oLet 21 (oLoad 8 1 20) (oLet 22 (oB (bEq 19 21)) (oBranch 22 (oJumpInd 2 (Cons 13 (Cons 3
+  (Cons 4 (Cons 5 (Cons 6 (Cons 7 Nil))))))) (oLet 23 (oB (bConst 64 5)) (oJump 144 (Cons 23 (Cons 6 (Cons 7 Nil))))))))))))))))) (oJump
+  52 (Cons 7 Nil))))))))
+(Cons (oBlock (Cons oAny (Cons oAny Nil)) (oLet 3 (oB (bConst 64 3)) (oLet 4 (oGet 2 3) (oJump 26 (Cons 4 (Cons 1 (Cons 2 Nil)))))))
+(Cons (oBlock (Cons (oBv 64) (Cons oAny (Cons oAny Nil))) (oLet 4 (oB (bConst 64 536870912)) (oLet 5 (oB (bLtu 1 4)) (oBranch 5 (oLet 6
+  (oB (bConst 64 0)) (oLet 7 (oB (bConst 64 8)) (oNew 6 7 141 (Cons 1 (Cons 2 (Cons 3 Nil))) 1 Nil))) (oLet 6 (oB (bConst 64 0)) (oLet 7
+  (oB (bConst 64 24)) (oNew 6 7 142 (Cons 1 (Cons 2 (Cons 3 Nil))) 1 Nil)))))))
+(Cons (oBlock (Cons oAny (Cons (oBv 64) (Cons oAny (Cons oAny Nil)))) (oLet 5 (oB (bConst 64 0)) (oLet 6 (oB (bShl 64 1 2)) (oDo (oStore 8
+  1 5 6) (oLet 7 (oB (bConst 64 2)) (oLet 8 (oB (bConst 64 8)) (oNew 7 8 48 (Cons 1 (Cons 3 (Cons 4 Nil))) 1 Nil)))))))
+(Cons (oBlock (Cons oAny (Cons (oBv 64) (Cons oAny (Cons oAny Nil)))) (oLet 5 (oB (bConst 64 8)) (oLet 6 (oB (bConst 64 4294967295)) (oLet
+  7 (oB (bAnd 2 6)) (oDo (oStore 8 1 5 7) (oLet 8 (oB (bConst 64 16)) (oLet 9 (oB (bLshr 32 2)) (oDo (oStore 8 1 8 9) (oLet 10 (oB (bConst
+  64 4294967296)) (oLet 11 (oB (bLtu 2 10)) (oBranch 11 (oLet 12 (oB (bConst 64 1)) (oJump 143 (Cons 12 (Cons 1 (Cons 3 (Cons 4 Nil))))))
+  (oLet 12 (oB (bConst 64 2)) (oJump 143 (Cons 12 (Cons 1 (Cons 3 (Cons 4 Nil)))))))))))))))))
+(Cons (oBlock (Cons (oBv 64) (Cons oAny (Cons oAny (Cons oAny Nil)))) (oLet 5 (oB (bConst 64 8)) (oLet 6 (oB (bConst 64 0)) (oLet 7 (oB
+  (bShl 64 4 1)) (oLet 8 (oB (bConst 64 2147483648)) (oLet 9 (oB (bAdd 64 8 7)) (oLet 10 (oB (bConst 64 2)) (oLet 11 (oB (bAdd 64 9 10))
+  (oDo (oStore 8 2 6 11) (oNew 10 5 48 (Cons 2 (Cons 3 (Cons 4 Nil))) 1 Nil))))))))))
+(Cons (oBlock (Cons (oBv 64) (Cons oAny (Cons oAny Nil))) (oLet 4 (oB (bConst 64 0)) (oLet 5 (oB (bConst 64 8)) (oNew 4 5 145 (Cons 1
+  (Cons 2 (Cons 3 Nil))) 1 Nil))))
+(Cons (oBlock (Cons oAny (Cons (oBv 64) (Cons oAny (Cons oAny Nil)))) (oLet 5 (oB (bConst 64 0)) (oLet 6 (oB (bShl 64 3 2)) (oLet 7 (oB
+  (bConst 64 105)) (oLet 8 (oB (bAdd 64 7 6)) (oDo (oStore 8 1 5 8) (oLet 9 (oB (bConst 64 2)) (oLet 10 (oB (bConst 64 8)) (oNew 9 10 146
+  (Cons 1 (Cons 3 (Cons 4 Nil))) 1 Nil)))))))))
+(Cons (oBlock (Cons oAny (Cons oAny (Cons oAny (Cons oAny Nil)))) (oLet 5 (oB (bConst 64 0)) (oLet 6 (oB (bConst 64 2147483649)) (oDo
+  (oStore 8 1 5 6) (oDo (oSet 1 5 2) (oLet 7 (oB (bConst 64 1)) (oLet 8 (oGet 4 7) (oDo (oSet 1 7 8) (oLet 9 (oB (bConst 64 7)) (oLet 10
+  (oGet 4 9) (oLet 11 (oGet 10 5) (oJump 17 (Cons 6 (Cons 11 (Cons 1 (Cons 3 (Cons 4 Nil)))))))))))))))))
+(Cons (oBlock (Cons oAny (Cons (oBv 64) (Cons oAny (Cons (oBv 64) (Cons oAny (Cons oAny Nil)))))) (oLet 7 (oB (bTrunc 1 2)) (oLet 8 (oB
+  (bConst 1 0)) (oLet 9 (oB (bEq 7 8)) (oBranch 9 (oLet 10 (oB (bLshr 31 4)) (oLet 11 (oB (bShl 64 4 10)) (oLet 12 (oB (bTrunc 4 4)) (oLet
+  13 (oB (bZext 64 12)) (oLet 14 (oB (bAdd 64 11 13)) (oLet 15 (oB (bConst 64 21)) (oLet 16 (oB (bEq 14 15)) (oBranch 16 (oLet 17 (oB
+  (bConst 64 2147483648)) (oLet 18 (oB (bSub 64 4 17)) (oLet 19 (oB (bLshr 4 18)) (oLet 20 (oB (bLshr 1 2)) (oLet 21 (oB (bLtu 20 19))
+  (oBranch 21 (oLet 22 (oAddr 148) (oLet 23 (oB (bConst 64 8)) (oLet 24 (oB (bAdd 64 20 23)) (oLet 25 (oB (bAdd 64 19 23)) (oJump 137
+  (Cons 1 (Cons 22 (Cons 24 (Cons 25 (Cons 3 (Cons 5 (Cons 6 Nil)))))))))))) (oJump 52 (Cons 6 Nil)))))))) (oJump 52 (Cons 6 Nil))))))))))
+  (oJump 52 (Cons 6 Nil)))))))
+(Cons (oBlock (Cons (oBv 64) (Cons (oBv 64) (Cons (oBv 64) (Cons oAny (Cons oAny (Cons oAny Nil)))))) (oLet 7 (oB (bConst 64 0)) (oLet 8
+  (oLoad 8 6 7) (oJump 149 (Cons 2 (Cons 7 (Cons 1 (Cons 3 (Cons 4 (Cons 5 (Cons 6 (Cons 8 Nil))))))))))))
+(Cons (oBlock (Cons (oBv 64) (Cons (oBv 64) (Cons (oBv 64) (Cons (oBv 64) (Cons oAny (Cons oAny (Cons oAny (Cons (oBv 64) Nil))))))))
+  (oLet 9 (oB (bEq 1 4)) (oBranch 9 (oJump 150 (Cons 3 (Cons 8 (Cons 2 (Cons 6 (Cons 7 Nil)))))) (oLet 10 (oB (bConst 64 65536)) (oLet 11
+  (oB (bEq 2 10)) (oBranch 11 (oJump 150 (Cons 3 (Cons 8 (Cons 2 (Cons 6 (Cons 7 Nil)))))) (oLet 12 (oB (bAdd 64 8 2)) (oLet 13 (oLoad 1 5
+  1) (oDo (oB (bStore 12 1 13)) (oLet 14 (oB (bConst 64 1)) (oLet 15 (oB (bAdd 64 1 14)) (oLet 16 (oB (bAdd 64 2 14)) (oJump 149 (Cons 15
+  (Cons 16 (Cons 3 (Cons 4 (Cons 5 (Cons 6 (Cons 7 (Cons 8 Nil)))))))))))))))))))))
+(Cons (oBlock (Cons (oBv 64) (Cons (oBv 64) (Cons (oBv 64) (Cons oAny (Cons oAny Nil))))) (oLet 6 (oB (bWrite 1 2 3)) (oLet 7 (oB (bLtu 3
+  6)) (oBranch 7 (oJump 166 (Cons 6 (Cons 4 (Cons 5 Nil)))) (oLet 8 (oB (bConst 64 0)) (oLet 9 (oB (bEq 6 8)) (oBranch 9 (oJump 43 (Cons 4
+  (Cons 5 Nil))) (oJump 140 (Cons 6 (Cons 4 (Cons 5 Nil)))))))))))
+(Cons (oBlock (Cons oAny (Cons (oBv 64) (Cons oAny (Cons oAny Nil)))) (oLet 5 (oB (bTrunc 1 2)) (oLet 6 (oB (bConst 1 0)) (oLet 7 (oB (bEq
+  5 6)) (oBranch 7 (oLet 8 (oB (bConst 64 0)) (oLet 9 (oB (bEq 2 8)) (oBranch 9 (oJump 52 (Cons 4 Nil)) (oLet 10 (oB (bConst 64
+  2147483648)) (oLet 11 (oB (bLtu 2 10)) (oBranch 11 (oLet 12 (oB (bConst 64 1073741824)) (oLet 13 (oB (bLtu 2 12)) (oLet 14 (oB (bEq 13
+  6)) (oJump 152 (Cons 14 (Cons 1 (Cons 2 (Cons 3 (Cons 4 Nil))))))))) (oLet 12 (oB (bLshr 3 2)) (oLet 13 (oB (bTrunc 1 12)) (oLet 14 (oB
+  (bZext 64 13)) (oLet 15 (oB (bConst 64 1)) (oLet 16 (oB (bEq 14 15)) (oJump 152 (Cons 16 (Cons 1 (Cons 2 (Cons 3 (Cons 4
+  Nil))))))))))))))))) (oJump 52 (Cons 4 Nil)))))))
+(Cons (oBlock (Cons (oBv 1) (Cons oAny (Cons (oBv 64) (Cons oAny (Cons oAny Nil))))) (oBranch 1 (oJump 52 (Cons 5 Nil)) (oLet 6 (oB
+  (bConst 64 131072)) (oLet 7 (oB (bLtu 3 6)) (oBranch 7 (oLet 8 (oB (bLshr 1 3)) (oJump 153 (Cons 8 (Cons 2 (Cons 4 (Cons 5 Nil))))))
+  (oLet 8 (oB (bConst 64 65536)) (oJump 153 (Cons 8 (Cons 2 (Cons 4 (Cons 5 Nil)))))))))))
+(Cons (oBlock (Cons (oBv 64) (Cons oAny (Cons oAny (Cons oAny Nil)))) (oLet 5 (oAddr 154) (oJump 137 (Cons 2 (Cons 5 (Cons 1 (Cons 1 (Cons
+  4 (Cons 3 (Cons 4 Nil))))))))))
+(Cons (oBlock (Cons (oBv 64) (Cons (oBv 64) (Cons (oBv 64) (Cons oAny (Cons oAny (Cons oAny Nil)))))) (oLet 7 (oB (bConst 64 0)) (oLet 8
+  (oLoad 8 6 7) (oLet 9 (oB (bRead 1 8 2)) (oLet 10 (oB (bLtu 2 9)) (oBranch 10 (oJump 166 (Cons 9 (Cons 5 (Cons 6 Nil)))) (oLet 11 (oB
+  (bLshr 3 9)) (oLet 12 (oB (bShl 64 3 11)) (oLet 13 (oB (bConst 64 16)) (oLet 14 (oB (bAdd 64 12 13)) (oNew 7 14 46 (Cons 9 (Cons 8 (Cons
+  5 (Cons 6 Nil)))) 1 Nil)))))))))))
+(Cons (oBlock (Cons (oBv 64) (Cons oAny (Cons oAny (Cons (oBv 64) (Cons oAny (Cons oAny Nil)))))) (oLet 7 (oB (bTrunc 1 1)) (oLet 8 (oB
+  (bConst 1 0)) (oLet 9 (oB (bEq 7 8)) (oBranch 9 (oLet 10 (oB (bConst 64 12)) (oLet 11 (oB (bLtu 1 10)) (oBranch 11 (oLet 12 (oB (bLshr
+  31 4)) (oLet 13 (oB (bShl 64 4 12)) (oLet 14 (oB (bTrunc 4 4)) (oLet 15 (oB (bZext 64 14)) (oLet 16 (oB (bAdd 64 13 15)) (oLet 17 (oB
+  (bConst 64 21)) (oLet 18 (oB (bEq 16 17)) (oBranch 18 (oLet 19 (oB (bConst 64 2147483648)) (oLet 20 (oB (bSub 64 4 19)) (oLet 21 (oB
+  (bLshr 4 20)) (oLet 22 (oB (bLshr 1 1)) (oLet 23 (oB (bConst 64 0)) (oLet 24 (oLoad 8 2 23) (oLet 25 (oAddr 157) (oLet 26 (oB (bTrunc 1
+  24)) (oLet 27 (oB (bEq 26 8)) (oBranch 27 (oLet 28 (oB (bEq 24 23)) (oBranch 28 (oLet 29 (oB (bConst 64 18446744073709551516)) (oJump
+  157 (Cons 29 (Cons 22 (Cons 21 (Cons 3 (Cons 5 (Cons 6 Nil)))))))) (oLet 29 (oB (bLtu 24 19)) (oBranch 29 (oLet 30 (oB (bConst 64
+  1073741824)) (oLet 31 (oB (bLtu 24 30)) (oLet 32 (oB (bEq 31 8)) (oJump 156 (Cons 32 (Cons 5 (Cons 6 Nil))))))) (oLet 30 (oB (bLshr 3
+  24)) (oLet 31 (oB (bTrunc 1 30)) (oLet 32 (oB (bZext 64 31)) (oLet 33 (oB (bConst 64 1)) (oLet 34 (oB (bEq 32 33)) (oJump 156 (Cons 34
+  (Cons 5 (Cons 6 Nil))))))))))))) (oJump 138 (Cons 2 (Cons 25 (Cons 22 (Cons 21 (Cons 3 (Cons 5 (Cons 6 Nil)))))))))))))))))) (oJump 52
+  (Cons 6 Nil)))))))))) (oJump 52 (Cons 6 Nil))))) (oJump 52 (Cons 6 Nil)))))))
+(Cons (oBlock (Cons (oBv 1) (Cons oAny (Cons oAny Nil))) (oLet 4 (oB (bConst 64 0)) (oBranch 1 (oJump 52 (Cons 3 Nil)) (oJump 144 (Cons 4
+  (Cons 2 (Cons 3 Nil)))))))
+(Cons (oBlock (Cons (oBv 64) (Cons (oBv 64) (Cons (oBv 64) (Cons oAny (Cons oAny (Cons oAny Nil)))))) (oLet 7 (oB (bConst 64 4096)) (oLet
+  8 (oB (bLtu 3 7)) (oBranch 8 (oLet 9 (oB (bConst 64 0)) (oLet 10 (oLoad 8 6 9) (oJump 158 (Cons 9 (Cons 1 (Cons 2 (Cons 3 (Cons 4 (Cons
+  5 (Cons 6 (Cons 10 Nil))))))))))) (oLet 9 (oB (bConst 64 7)) (oJump 144 (Cons 9 (Cons 5 (Cons 6 Nil)))))))))
+(Cons (oBlock (Cons (oBv 64) (Cons (oBv 64) (Cons (oBv 64) (Cons (oBv 64) (Cons oAny (Cons oAny (Cons oAny (Cons (oBv 64) Nil))))))))
+  (oLet 9 (oB (bConst 64 0)) (oLet 10 (oB (bEq 1 4)) (oBranch 10 (oLet 11 (oB (bAdd 64 8 1)) (oLet 12 (oB (bConst 8 0)) (oDo (oB (bStore
+  11 1 12)) (oJump 167 (Cons 2 (Cons 8 (Cons 3 (Cons 6 (Cons 7 Nil))))))))) (oLet 11 (oB (bConst 64 8)) (oLet 12 (oB (bAdd 64 1 11)) (oLet
+  13 (oLoad 1 5 12) (oLet 14 (oB (bConst 8 0)) (oLet 15 (oB (bEq 13 14)) (oBranch 15 (oJump 144 (Cons 9 (Cons 6 (Cons 7 Nil)))) (oLet 16
+  (oB (bAdd 64 8 1)) (oDo (oB (bStore 16 1 13)) (oLet 17 (oB (bConst 64 1)) (oLet 18 (oB (bAdd 64 1 17)) (oJump 158 (Cons 18 (Cons 2 (Cons
+  3 (Cons 4 (Cons 5 (Cons 6 (Cons 7 (Cons 8 Nil)))))))))))))))))))))))
+(Cons (oBlock (Cons oAny (Cons (oBv 64) (Cons oAny (Cons oAny Nil)))) (oLet 5 (oB (bConst 64 0)) (oLet 6 (oLoad 8 4 5) (oLet 7 (oB (bConst
+  64 65536)) (oLet 8 (oB (bAdd 64 6 7)) (oLet 9 (oB (bShl 64 3 2)) (oLet 10 (oB (bAdd 64 8 9)) (oLet 11 (oB (bLoad 10 8)) (oLet 12 (oB
+  (bConst 64 1)) (oLet 13 (oB (bAdd 64 11 12)) (oDo (oB (bStore 10 8 13)) (oLet 14 (oB (bConst 64 2147483663)) (oDo (oStore 8 1 5 14)
+  (oLet 15 (oB (bConst 64 8)) (oDo (oStore 8 1 15 2) (oLet 16 (oB (bConst 64 16)) (oDo (oStore 8 1 16 13) (oLet 17 (oB (bConst 64 2))
+  (oNew 17 15 48 (Cons 1 (Cons 3 (Cons 4 Nil))) 1 Nil)))))))))))))))))))
+(Cons (oBlock (Cons oAny (Cons oAny (Cons oAny Nil))) (oLet 4 (oB (bConst 64 0)) (oLet 5 (oLoad 8 1 4) (oLet 6 (oB (bConst 64 2147483663))
+  (oLet 7 (oB (bEq 5 6)) (oBranch 7 (oLet 8 (oB (bConst 64 8)) (oLet 9 (oLoad 8 1 8) (oLet 10 (oB (bConst 64 16)) (oLet 11 (oLoad 8 1 10)
+  (oLet 12 (oLoad 8 3 4) (oLet 13 (oB (bConst 64 65536)) (oLet 14 (oB (bAdd 64 12 13)) (oLet 15 (oB (bShl 64 3 9)) (oLet 16 (oB (bAdd 64
+  14 15)) (oLet 17 (oB (bLoad 16 8)) (oLet 18 (oB (bEq 17 11)) (oBranch 18 (oLet 19 (oB (bConst 64 1)) (oLet 20 (oB (bAdd 64 11 19)) (oDo
+  (oB (bStore 16 8 20)) (oJump 173 (Cons 9 (Cons 2 (Cons 3 Nil))))))) (oJump 139 (Cons 2 (Cons 3 Nil))))))))))))))) (oJump 52 (Cons 3
+  Nil))))))))
+(Cons (oBlock (Cons (oBv 64) (Cons (oBv 64) (Cons (oBv 64) (Cons oAny (Cons oAny (Cons oAny Nil)))))) (oJump 174 (Cons 1 (Cons 5 (Cons 6
+  Nil)))))
+(Cons (oBlock (Cons oAny (Cons (oBv 64) (Cons oAny (Cons (oBv 64) (Cons oAny (Cons oAny Nil)))))) (oLet 7 (oB (bTrunc 1 2)) (oLet 8 (oB
+  (bConst 1 0)) (oLet 9 (oB (bEq 7 8)) (oBranch 9 (oLet 10 (oB (bConst 64 6)) (oLet 11 (oB (bLtu 2 10)) (oBranch 11 (oLet 12 (oB (bTrunc 1
+  4)) (oLet 13 (oB (bEq 12 8)) (oBranch 13 (oLet 14 (oB (bLshr 1 2)) (oLet 15 (oAddr 175) (oLet 16 (oB (bConst 64 2147483648)) (oLet 17
+  (oB (bLtu 4 16)) (oBranch 17 (oLet 18 (oB (bLshr 1 4)) (oLet 19 (oB (bConst 64 536870912)) (oLet 20 (oB (bLtu 18 19)) (oBranch 20 (oJump
+  163 (Cons 18 (Cons 1 (Cons 5 (Cons 6 (Cons 14 (Cons 15 Nil))))))) (oLet 21 (oB (bConst 64 1073741824)) (oLet 22 (oB (bSub 64 18 21))
+  (oJump 163 (Cons 22 (Cons 1 (Cons 5 (Cons 6 (Cons 14 (Cons 15 Nil))))))))))))) (oLet 18 (oB (bLshr 4 4)) (oLet 19 (oB (bTrunc 27 18))
+  (oLet 20 (oB (bZext 64 19)) (oLet 21 (oB (bConst 64 2)) (oLet 22 (oB (bLtu 21 20)) (oBranch 22 (oLet 23 (oB (bConst 64 7)) (oJump 144
+  (Cons 23 (Cons 5 (Cons 6 Nil))))) (oLet 23 (oB (bEq 20 21)) (oBranch 23 (oLet 24 (oB (bConst 64 16)) (oLet 25 (oLoad 8 3 24) (oJump 164
+  (Cons 25 (Cons 1 (Cons 3 (Cons 4 (Cons 5 (Cons 6 (Cons 14 (Cons 15 Nil))))))))))) (oLet 24 (oB (bConst 64 0)) (oJump 164 (Cons 24 (Cons
+  1 (Cons 3 (Cons 4 (Cons 5 (Cons 6 (Cons 14 (Cons 15 Nil))))))))))))))))))))))) (oJump 52 (Cons 6 Nil))))) (oJump 52 (Cons 6 Nil)))))
+  (oJump 52 (Cons 6 Nil)))))))
+(Cons (oBlock (Cons (oBv 64) (Cons oAny (Cons oAny (Cons oAny (Cons (oBv 64) (Cons (oCodeOf (Cons (oBv 64) (Cons (oBv 64) (Cons (oBv 64)
+  (Cons oAny (Cons oAny (Cons oAny Nil))))))) Nil)))))) (oJump 137 (Cons 2 (Cons 6 (Cons 5 (Cons 1 (Cons 4 (Cons 3 (Cons 4 Nil)))))))))
+(Cons (oBlock (Cons (oBv 64) (Cons oAny (Cons oAny (Cons (oBv 64) (Cons oAny (Cons oAny (Cons (oBv 64) (Cons (oCodeOf (Cons (oBv 64) (Cons
+  (oBv 64) (Cons (oBv 64) (Cons oAny (Cons oAny (Cons oAny Nil))))))) Nil)))))))) (oLet 9 (oB (bConst 64 2147483648)) (oLet 10 (oB (bLtu 1
+  9)) (oBranch 10 (oLet 11 (oB (bConst 64 8)) (oLet 12 (oLoad 8 3 11) (oLet 13 (oB (bShl 64 32 1)) (oLet 14 (oB (bAdd 64 12 13)) (oLet 15
+  (oB (bLshr 3 4)) (oLet 16 (oB (bTrunc 1 15)) (oLet 17 (oB (bZext 64 16)) (oLet 18 (oB (bConst 64 0)) (oLet 19 (oB (bSub 64 18 17)) (oLet
+  20 (oB (bXor 14 19)) (oJump 137 (Cons 2 (Cons 8 (Cons 7 (Cons 20 (Cons 6 (Cons 5 (Cons 6 Nil)))))))))))))))))) (oLet 11 (oB (bConst 64
+  7)) (oJump 144 (Cons 11 (Cons 5 (Cons 6 Nil)))))))))
+(Cons (oBlock (Cons (oBv 64) (Cons oAny Nil)) (oLet 3 (oB (bTrunc 1 1)) (oLet 4 (oB (bConst 1 0)) (oLet 5 (oB (bEq 3 4)) (oBranch 5 (oLet
+  6 (oB (bConst 64 252)) (oLet 7 (oB (bLtu 1 6)) (oBranch 7 (oLet 8 (oB (bConst 64 4)) (oLet 9 (oB (bEq 1 8)) (oBranch 9 (oJump 52 (Cons 2
+  Nil)) (oLet 10 (oB (bLshr 1 1)) (oExit 10))))) (oJump 52 (Cons 2 Nil))))) (oJump 52 (Cons 2 Nil)))))))
+(Cons (oBlock (Cons (oBv 64) (Cons oAny (Cons oAny Nil))) (oLet 4 (oB (bConst 64 0)) (oLet 5 (oB (bSub 64 4 1)) (oLet 6 (oB (bConst 64 2))
+  (oLet 7 (oB (bEq 5 6)) (oBranch 7 (oJump 144 (Cons 4 (Cons 2 (Cons 3 Nil)))) (oLet 8 (oB (bConst 64 17)) (oLet 9 (oB (bEq 5 8)) (oBranch
+  9 (oLet 10 (oB (bConst 64 1)) (oJump 144 (Cons 10 (Cons 2 (Cons 3 Nil))))) (oLet 10 (oB (bConst 64 39)) (oLet 11 (oB (bEq 5 10))
+  (oBranch 11 (oLet 12 (oB (bConst 64 1)) (oJump 144 (Cons 12 (Cons 2 (Cons 3 Nil))))) (oLet 12 (oB (bConst 64 1)) (oLet 13 (oB (bEq 5
+  12)) (oBranch 13 (oJump 144 (Cons 6 (Cons 2 (Cons 3 Nil)))) (oLet 14 (oB (bConst 64 13)) (oLet 15 (oB (bEq 5 14)) (oBranch 15 (oJump 144
+  (Cons 6 (Cons 2 (Cons 3 Nil)))) (oLet 16 (oB (bConst 64 30)) (oLet 17 (oB (bEq 5 16)) (oBranch 17 (oJump 144 (Cons 6 (Cons 2 (Cons 3
+  Nil)))) (oLet 18 (oB (bConst 64 9)) (oLet 19 (oB (bEq 5 18)) (oBranch 19 (oLet 20 (oB (bConst 64 3)) (oJump 144 (Cons 20 (Cons 2 (Cons 3
+  Nil))))) (oLet 20 (oB (bConst 64 20)) (oLet 21 (oB (bEq 5 20)) (oBranch 21 (oLet 22 (oB (bConst 64 3)) (oJump 144 (Cons 22 (Cons 2 (Cons
+  3 Nil))))) (oLet 22 (oB (bConst 64 21)) (oLet 23 (oB (bEq 5 22)) (oBranch 23 (oLet 24 (oB (bConst 64 3)) (oJump 144 (Cons 24 (Cons 2
+  (Cons 3 Nil))))) (oLet 24 (oB (bConst 64 29)) (oLet 25 (oB (bEq 5 24)) (oBranch 25 (oLet 26 (oB (bConst 64 3)) (oJump 144 (Cons 26 (Cons
+  2 (Cons 3 Nil))))) (oLet 26 (oB (bConst 64 27)) (oLet 27 (oB (bEq 5 26)) (oBranch 27 (oLet 28 (oB (bConst 64 4)) (oJump 144 (Cons 28
+  (Cons 2 (Cons 3 Nil))))) (oLet 28 (oB (bConst 64 28)) (oLet 29 (oB (bEq 5 28)) (oBranch 29 (oLet 30 (oB (bConst 64 4)) (oJump 144 (Cons
+  30 (Cons 2 (Cons 3 Nil))))) (oLet 30 (oB (bConst 64 122)) (oLet 31 (oB (bEq 5 30)) (oBranch 31 (oLet 32 (oB (bConst 64 4)) (oJump 144
+  (Cons 32 (Cons 2 (Cons 3 Nil))))) (oLet 32 (oB (bConst 64 12)) (oLet 33 (oB (bEq 5 32)) (oBranch 33 (oLet 34 (oB (bConst 64 6)) (oJump
+  144 (Cons 34 (Cons 2 (Cons 3 Nil))))) (oLet 34 (oB (bConst 64 23)) (oLet 35 (oB (bEq 5 34)) (oBranch 35 (oLet 36 (oB (bConst 64 6))
+  (oJump 144 (Cons 36 (Cons 2 (Cons 3 Nil))))) (oLet 36 (oB (bConst 64 24)) (oLet 37 (oB (bEq 5 36)) (oBranch 37 (oLet 38 (oB (bConst 64
+  6)) (oJump 144 (Cons 38 (Cons 2 (Cons 3 Nil))))) (oLet 38 (oB (bConst 64 7)) (oJump 144 (Cons 38 (Cons 2 (Cons 3
+  Nil))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+(Cons (oBlock (Cons (oBv 64) (Cons (oBv 64) (Cons (oBv 64) (Cons oAny (Cons oAny Nil))))) (oLet 6 (oB (bConst 64 0)) (oLet 7 (oB (bEq 3
+  6)) (oBranch 7 (oLet 8 (oB (bConst 64 524544)) (oJump 172 (Cons 8 (Cons 1 (Cons 2 (Cons 4 (Cons 5 Nil))))))) (oLet 8 (oB (bConst 64 1))
+  (oLet 9 (oB (bEq 3 8)) (oBranch 9 (oLet 10 (oB (bConst 64 525121)) (oJump 171 (Cons 10 (Cons 1 (Cons 2 (Cons 4 (Cons 5 Nil))))))) (oLet
+  10 (oB (bConst 64 2)) (oLet 11 (oB (bEq 3 10)) (oBranch 11 (oLet 12 (oB (bConst 64 525633)) (oJump 170 (Cons 12 (Cons 1 (Cons 2 (Cons 4
+  (Cons 5 Nil))))))) (oLet 12 (oB (bConst 64 3)) (oLet 13 (oB (bEq 3 12)) (oBranch 13 (oLet 14 (oB (bConst 64 524737)) (oJump 169 (Cons 14
+  (Cons 1 (Cons 2 (Cons 4 (Cons 5 Nil))))))) (oLet 14 (oB (bConst 64 4)) (oLet 15 (oB (bEq 3 14)) (oBranch 15 (oLet 16 (oB (bConst 64
+  590080)) (oJump 168 (Cons 16 (Cons 1 (Cons 2 (Cons 4 (Cons 5 Nil))))))) (oLet 16 (oB (bConst 64 524546)) (oJump 168 (Cons 16 (Cons 1
+  (Cons 2 (Cons 4 (Cons 5 Nil)))))))))))))))))))))))
+(Cons (oBlock (Cons (oBv 64) (Cons (oBv 64) (Cons (oBv 64) (Cons oAny (Cons oAny Nil))))) (oJump 169 (Cons 1 (Cons 2 (Cons 3 (Cons 4 (Cons
+  5 Nil)))))))
+(Cons (oBlock (Cons (oBv 64) (Cons (oBv 64) (Cons (oBv 64) (Cons oAny (Cons oAny Nil))))) (oJump 170 (Cons 1 (Cons 2 (Cons 3 (Cons 4 (Cons
+  5 Nil)))))))
+(Cons (oBlock (Cons (oBv 64) (Cons (oBv 64) (Cons (oBv 64) (Cons oAny (Cons oAny Nil))))) (oJump 171 (Cons 1 (Cons 2 (Cons 3 (Cons 4 (Cons
+  5 Nil)))))))
+(Cons (oBlock (Cons (oBv 64) (Cons (oBv 64) (Cons (oBv 64) (Cons oAny (Cons oAny Nil))))) (oJump 172 (Cons 1 (Cons 2 (Cons 3 (Cons 4 (Cons
+  5 Nil)))))))
+(Cons (oBlock (Cons (oBv 64) (Cons (oBv 64) (Cons (oBv 64) (Cons oAny (Cons oAny Nil))))) (oLet 6 (oB (bConst 64 0)) (oLet 7 (oB (bConst
+  64 438)) (oLet 8 (oB (bAsk 257 2 3 1 7)) (oLet 9 (oB (bConst 64 18446744073709547520)) (oLet 10 (oB (bLtu 9 8)) (oBranch 10 (oJump 166
+  (Cons 8 (Cons 4 (Cons 5 Nil)))) (oLet 11 (oB (bConst 64 65536)) (oLet 12 (oB (bLtu 8 11)) (oBranch 12 (oLet 13 (oB (bConst 64 24)) (oNew
+  6 13 159 (Cons 8 (Cons 4 (Cons 5 Nil))) 1 Nil)) (oJump 1 Nil)))))))))))
+(Cons (oBlock (Cons (oBv 64) (Cons oAny (Cons oAny Nil))) (oLet 4 (oB (bConst 64 0)) (oLet 5 (oB (bAsk 3 1 4 4 4)) (oLet 6 (oB (bConst 64
+  18446744073709551607)) (oLet 7 (oB (bEq 5 6)) (oBranch 7 (oJump 52 (Cons 3 Nil)) (oJump 139 (Cons 2 (Cons 3 Nil)))))))))
+(Cons (oBlock (Cons (oBv 64) (Cons oAny (Cons oAny Nil))) (oLet 4 (oB (bConst 64 0)) (oLet 5 (oB (bAsk 74 1 4 4 4)) (oLet 6 (oB (bEq 5 4))
+  (oBranch 6 (oJump 139 (Cons 2 (Cons 3 Nil))) (oLet 7 (oB (bConst 64 18446744073709551594)) (oLet 8 (oB (bEq 5 7)) (oBranch 8 (oLet 9 (oB
+  (bConst 64 3)) (oJump 144 (Cons 9 (Cons 2 (Cons 3 Nil))))) (oJump 166 (Cons 5 (Cons 2 (Cons 3 Nil))))))))))))
+(Cons (oBlock (Cons (oBv 64) (Cons (oBv 64) (Cons (oBv 64) (Cons oAny (Cons oAny (Cons oAny Nil)))))) (oLet 7 (oB (bConst 64 0)) (oLet 8
+  (oB (bAsk 8 1 3 2 7)) (oLet 9 (oB (bConst 64 18446744073709547520)) (oLet 10 (oB (bLtu 9 8)) (oBranch 10 (oJump 166 (Cons 8 (Cons 5
+  (Cons 6 Nil)))) (oJump 140 (Cons 8 (Cons 5 (Cons 6 Nil))))))))))
 (Cons (oBlock (Cons (oBv 64) Nil) (oJump 1 Nil))
-Nil)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+Nil)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))

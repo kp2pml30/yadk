@@ -5,11 +5,13 @@
 		(core mm1)
 		(only (logic nat peano logic cong) congr-lemmas congr-name)
 		(backend object proof tac)
+		(prefix (only (backend amd64-bootstrap proof asks) F) backend/amd64-bootstrap/proof/asks:)
 		(prefix (only (backend amd64-bootstrap proof frame) F) backend/amd64-bootstrap/proof/frame:)
 		(prefix (only (backend amd64-bootstrap proof exist) F) backend/amd64-bootstrap/proof/exist:))
 	(export F)
 	(begin
 		(define F (unit "backend/object/proof/mem"))
+		(import-unit F backend/amd64-bootstrap/proof/asks:F)
 		(import-unit F backend/amd64-bootstrap/proof/frame:F)
 		(import-unit F backend/amd64-bootstrap/proof/exist:F)
 		(def F obl_split ((N M W class) (dummy i b set)) wff
@@ -108,6 +110,10 @@
 		(theorem F pub obl_writeOut ((N M W F A K R E class))
 			#"obl_split N M W /\ pNat A -> mem_raw_readable M A K -> (linux_amd64_writeRel N F A K R E <-> linux_amd64_writeRel M F A K R E)"
 			`(exp @ aneqd ,same-seq (aneq1d (Lsyl Teqeq2 (Lsyl congr_linux_amd64_writeEvent (iand ,same (iand ,same-window ,same)))))))
+		# the paths of the program are in the output
+		(theorem F obl_askInIs ((M N class) (bound a k set)) #"ask_in M N <-> A. a A. k (pNat a -> mem_raw_readable M a k -> bytes_slice N a k = bytes_slice M a k)" 'biid)
+		(theorem F pub obl_askIn ((N M W class)) #"obl_split N M W -> ask_in M N"
+			(named '(Lsyl (bi2i (!! obl_askInIs a k)) (!! iald a (!! iald k (exp (exp (sylc obl_sliceIn anl anr))))))))
 		(theorem F pub obl_mmapIn ((N M W K R N2 class))
 			#"obl_split N M W -> linux_amd64_mmapRel N K R N2 -> linux_amd64_mmapRel M K R M /\ obl_split N2 M W \/ linux_amd64_mmapRel M K R (seq_write M R (seq_rep mz K) K) /\ obl_split N2 (seq_write M R (seq_rep mz K) K) W"
 			(named

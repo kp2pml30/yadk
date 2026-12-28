@@ -1,6 +1,0 @@
-import "digittrim.mm0";
---| The word of an integer in an object: the number of digits and the sign, as the runtime takes them out
-theorem lz_wideCount (N P W: class): $ ((pNat N /\ paLT N u8000000) /\ (pNat P /\ paLT P u2)) /\ W = lz_isWide N P ->
-  word_div W u10 (pAdd u8000000 N) /\ paRem (pAdd u8000000 N) u8000000 N $;
-theorem lz_wideSign (N P W: class): $ ((pNat N /\ paLT N u8000000) /\ (pNat P /\ paLT P u2)) /\ W = lz_isWide N P ->
-  word_div W u8 (pAdd u10000000 (pAdd (pMul u2 N) P)) /\ paRem (pAdd u10000000 (pAdd (pMul u2 N) P)) u2 P $;

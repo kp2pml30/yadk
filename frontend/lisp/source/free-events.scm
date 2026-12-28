@@ -80,7 +80,7 @@
 		(def F local lfvIsOver ((Z N A K class) (dummy l set)) wff (str "E. l (lfvIs Z N A l /\\ " (same 4 'K 'l) ")"))
 		(define F
 			(add-related F 'lfvOpOver '((s z n b k e w set)) (str "(" (same 6 's 'z) " /\\ lfvIs s n b k) /\\ lp_operation n b e w -> lfvIsOver z n b k")
-				'bytes_seq 'io_starts 'finiteNat '(through lfwBySym lfwByBytes lfwByNat)))
+				'bytes_seq 'io_starts 'finiteNat '(through lfwBySym lfwByBytes lfwByNat lfwByNeg lfwByFile)))
 		(def F local lfvCan ((Z E T class) (dummy u set)) wff (str "E. u (lfvDoes Z E u /\\ " (same 6 'T 'u) ")"))
 		(theorem F lfvOver ((s z e t set)) (str (same 6 's 'z) " /\\ lfvDoes s e t -> lfvCan z e t")
 			(open '(Lsyl lfvDoesOf anr)
@@ -121,7 +121,7 @@
 		(define F (add-theorem F 'lfvSeeText '((s n b k set)) #"lfvIs s n b k /\ lfvText b -> lfzIsText s" '(:steps (by decide))))
 		(define F
 			(add-from-eager F 'lfvFit '((n a b e w set)) (str "(" (same 0 'b 'a) " /\\ " (tidy 0 'b) ") /\\ lp_operation n a e w -> lfvFits b a")
-				'bytes_seq 'io_starts 'finiteNat 'lf_holds 'lfwSus '(through lfzNoSym lfwFromSym lfwFromBytes lfwFromNat) '(back lfzHoldsSelf lfwAtHead lfwAtTail) '(same lfcHoldsC lfySusC)))
+				'bytes_seq 'io_starts 'finiteNat 'lf_holds 'lfwSus '(through lfzNoSym lfwFromSym lfwFromBytes lfwFromNat lfwFromNeg lfwFromFile) '(back lfzHoldsSelf lfwAtHead lfwAtTail) '(same lfcHoldsC lfySusC)))
 		(define F (add-theorem F 'lfvNamed '((n a e w set)) #"lp_operation n a e w -> rwIsSymbol n" '(:steps (by decide bytes_seq io_starts finiteNat))))
 		(def F local lfvLike ((S N A L class) (dummy b k set)) wff
 			(str "E. b E. k (S = lm_rt (lm_one (la_op N b)) (pr lm_kRun k) /\\ ((" (same 0 'b 'A) " /\\ " (tidy 0 'b) ") /\\ " (same 4 'k 'L) "))"))

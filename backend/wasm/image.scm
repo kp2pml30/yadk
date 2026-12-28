@@ -12,7 +12,7 @@
 			(define-fn (bw-fits-op (f BOp) (n Nat) (e (List Bind))) Bool
 				(match f
 					((or ('bFdRead y z w) ('bFdWrite y z w)) (bool-and (ab-name y) (bool-and (ab-name z) (ab-name w))))
-					((or ('bRead _ _ _) ('bWrite _ _ _)) 'False)
+					((or ('bRead _ _ _) ('bWrite _ _ _) ('bAsk _ _ _ _ _) ('bList _ _ _)) 'False)
 					(_ (ab-fits-op f n e))))
 			(define-fn (bw-fits (t BTerm) (n Nat) (e (List Bind))) Bool
 				(match t

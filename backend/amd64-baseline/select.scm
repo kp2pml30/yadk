@@ -81,7 +81,7 @@
 					(('bAddr l) (bl-set s x `(pLab ,l)))
 					((or ('bZext _ y) ('bWord y) ('bCode _ y)) (bl-copy s x y))
 					((or ('bShl _ k _) ('bLshr k _)) (if (nat-lt k 64) (bl-take s x) (bl-set s x '(pConst 0))))
-					((or ('bRead _ _ _) ('bWrite _ _ _) ('bMmap _)) (bl-take (bl-free s) x))
+					((or ('bRead _ _ _) ('bWrite _ _ _) ('bMmap _) ('bAsk _ _ _ _ _) ('bList _ _ _)) (bl-take (bl-free s) x))
 					(_ (bl-take s x))))
 
 			# -- Instructions, on 64 bits; o is the opcode
@@ -200,6 +200,8 @@
 									(_ (bl-rm #x8B d b 'Nil))))))
 					(('bRead h p l) (bl-io e 0 h p l d))
 					(('bWrite h p l) (bl-io e 1 h p l d))
+					(('bAsk c h p l w) (bl-mov e 10 w (bl-io e c h p l d)))
+					(('bList h p l) (bl-io e 217 h p l d))
 					# PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE
 					(('bMmap n)
 						(bl-mov e 6 n (bl-const 7 0 (bl-const 2 3 (bl-const 10 #x4022 (bl-const 8 #xFFFFFFFFFFFFFFFF (bl-const 9 0 (bl-sys 9 d))))))))
@@ -214,7 +216,7 @@
 					((or ('bConst _ _) ('bAddr _) ('bForget _ _)) 'Nil)
 					((or ('bZext _ y) ('bWord y) ('bCode _ y)) (match s (('regs e _) (if (bl-known e y) 'Nil (bl-let s f)))))
 					((or ('bShl _ k _) ('bLshr k _)) (if (nat-lt k 64) (bl-let s f) 'Nil))
-					((or ('bRead _ _ _) ('bWrite _ _ _) ('bMmap _)) (match s (('regs e q) (bl-spills e q (bl-let (bl-free s) f)))))
+					((or ('bRead _ _ _) ('bWrite _ _ _) ('bMmap _) ('bAsk _ _ _ _ _) ('bList _ _ _)) (match s (('regs e q) (bl-spills e q (bl-let (bl-free s) f)))))
 					(('bStore y k z)
 						(match s
 							(('regs e _)

@@ -129,14 +129,15 @@
 				`(iand (iand (Lsyl anl ,types) (Lsyl anl ,yes)) (iand (Lsyl anr ,types) (Lsyl anr ,yes)))))
 		(theorem F bwd_opTest ((O N D class))
 			(s #"bw_fits_op O N D = ws_if (sx_head O = sym_bFdRead \/ sx_head O = sym_bFdWrite) (bool_and (ab_name (sx_arg1 O)) (bool_and (ab_name (sx_arg2 O)) (ab_name (sx_arg3 O)))) "
-				#"(ws_if (sx_head O = sym_bRead \/ sx_head O = sym_bWrite) sx_False (ab_fits_op O N D))") 'mEqId)
+				#"(ws_if (sx_head O = sym_bRead \/ sx_head O = sym_bWrite \/ sx_head O = sym_bAsk \/ sx_head O = sym_bList) sx_False (ab_fits_op O N D))") 'mEqId)
 		(define no-false `(ax_mp (Lmpd ,(tr (sym head) '(Lsyl sx_headEq Lid) head) (La1i (ax_mp ,(sx-sym-ne 'False 'True) absurd))) inot))
 		(theorem F bwd_falseNot () "~ sx_False = sx_True" no-false)
 		(theorem F pub bwd_opFits ((O N D class)) #"~ bwd_calls O /\ bw_fits_op O N D = sx_True -> ab_fits_op O N D = sx_True /\ ~ abl_isCall O"
 			(lets ((but (λ (p) `(mtd anl (exp ,p))))(now (tr `(La1i bwd_opTest) `(Lsyl ws_ifF ,(but '(orld anr)))))
 					(no-io `(mtd (La1i bwd_falseNot) (exp ,(tr (sym (tr (old now) '(Lsyl ws_ifT anr))) (old 'anr))))))
 				`(iand ,(tr (sym (tr now `(Lsyl ws_ifF ,no-io))) 'anr)
-					(mtd (La1i bwd_falseNot) (exp (Lmpd anr (eord (exp (sylc absurd ,(old (old no-io)) anr)) (exp (sylc absurd ,(old (old (but '(orrd anr)))) anr)))))))))
+					(mtd (La1i bwd_falseNot) (exp (Lmpd anr ,(let ((refused (λ (h) `(exp (sylc absurd ,(old (old no-io)) ,h)))))
+						`(eord (eord ,(refused '(orld (orld anr))) (exp (sylc absurd ,(old (old (but '(orrd anr)))) anr))) (eord ,(refused '(orld (orrd anr))) ,(refused '(orrd anr)))))))))))
 
 		# -- The module at a body
 

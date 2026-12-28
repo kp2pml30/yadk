@@ -1,0 +1,17 @@
+# As ./linux.myair for WASIp1: the streams, and no file yet. The calls that read and write get their names from ./wasip1.scm
+
+(macro (when-errno e n reason k r) (when (= e n) (jump fail-as (reason k r))))
+(block failed (r (k any) (rt any))
+	(let e (- 0 r))
+	(when-errno e 44 none k rt)
+	(when-errno e 20 exists k rt) (when-errno e 55 exists k rt)
+	(when-errno e 63 denied k rt) (when-errno e 2 denied k rt) (when-errno e 69 denied k rt)
+	(when-errno e 8 kind k rt) (when-errno e 54 kind k rt) (when-errno e 31 kind k rt) (when-errno e 70 kind k rt)
+	(when-errno e 22 full k rt) (when-errno e 51 full k rt) (when-errno e 19 full k rt)
+	(when-errno e 48 memory k rt) (when-errno e 41 memory k rt) (when-errno e 33 memory k rt)
+	(jump fail-as (io k rt)))
+
+(block open-call (fd buf m (k any) (rt any)) (jump fail-as (io k rt)))
+(block close-call (fd (k any) (rt any)) (jump done (k rt)))
+(block sync-call (fd (k any) (rt any)) (jump fail-as (io k rt)))
+(block seek-call (fd m x (s any) (k any) (rt any)) (jump fail-as (io k rt)))

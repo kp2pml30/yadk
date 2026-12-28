@@ -63,7 +63,7 @@
 				(parts '(a p k b x) (split 'anr
 					(split 'anr `(Lsyl abp_narrowSized (iand ,(pth 'anr 'anr 'anl 'anr 'anl) ,(pth 'anr 'anr 'anr 'anl))) none) none))))
 		(theorem F abp_linuxNarrow ((F G M V N E class) (bound n c r set)) "linux_amd64_op F G M V N E -> abp_narrow V"
-			(with-dummies (f a x p) (parts '(n c r) (is-64 (pth 'anl 'anr)))))
+			(with-dummies (f a x p k j y) (parts '(n c r) (is-64 (pth 'anl 'anr)))))
 		(theorem F abp_wasiNarrow ((F G M V N E class) (bound f a n x p c r set)) "wasip1_op F G M V N E -> abp_narrow V"
 			(parts '(f a n x p c r) (is-64 (pth 'anl 'anr 'anr))))
 		(theorem F pub abp_opNarrow ((P L F G M V N E class)) "yb_op P L F G M V N E -> abp_narrow V"

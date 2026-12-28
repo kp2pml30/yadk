@@ -44,3 +44,5 @@ theorem abs_fopWrite (N E D P W: class): $ ab_fits_op (sx_bWrite D P W) N E = bo
 theorem abs_fopMmap (N E W: class): $ ab_fits_op (sx_bMmap W) N E = ab_name W $;
 theorem abs_fopFdRead (N E D P W: class): $ ab_fits_op (sx_bFdRead D P W) N E = sx_False $;
 theorem abs_fopFdWrite (N E D P W: class): $ ab_fits_op (sx_bFdWrite D P W) N E = sx_False $;
+theorem abs_fopAsk (N E C D P L W: class): $ ab_fits_op (sx_bAsk C D P L W) N E = bool_and (ws_if (sx_head (nat_lt__1 C (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))))))))))))) = sym_Lt) sx_True sx_False) (bool_and (ab_name D) (bool_and (ab_name P) (bool_and (ab_name L) (ab_name W)))) $;
+theorem abs_fopList (N E D P W: class): $ ab_fits_op (sx_bList D P W) N E = bool_and (ab_name D) (bool_and (ab_name P) (ab_name W)) $;

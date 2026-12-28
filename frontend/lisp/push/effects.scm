@@ -19,6 +19,14 @@
 		(theorem F lqnOneNat ((M class) (a n set)) #"a = lm_one (lp_nat n) -> lqnSolid M a" (one-of '(8 . n) 'lqnPlainNat))
 		(theorem F lqnOneBytes ((M class) (a s set)) #"a = lm_one (lp_bytes s) -> lqnSolid M a" (one-of '(4 . s) 'lqnPlainBytes))
 		(theorem F lqnOneText ((M class) (a s set)) #"a = lm_one (lp_utf8 s) -> lqnSolid M a" (one-of `(11 (10 . ,utf8) 4 . s) 'lqnUtf8))
+		(theorem F lqnBehind ((M class) (a p s set)) #"a = lm_pair (lp_nat p) (lm_one (lp_bytes s)) -> lqnSolid M a"
+			`(!! opsUse n1 (La1i ,(tset '(8 . p))) (!! opsUse b1 (La1i ,(tset '(2 (4 . s) 0 . 0)))
+				(Lsyl lqnPair (iand ,(tr (up 2) `(sylc xPairEq ,refl (sylc xPairEq ,(sym (at 2 1)) ,(sym (at 2 2)))))
+					(iand (Lsyl lqnPlainNat ,(at 2 1)) (Lsyl lqnOneBytes ,(at 2 2))))))))
+		(theorem F lqnPart ((M class) (a f p s set)) #"a = lp_part f p s -> lqnSolid M a"
+			`(!! opsUse n1 (La1i ,(tset '(8 . f))) (!! opsUse b1 (La1i ,(tset '(2 (8 . p) 2 (4 . s) 0 . 0)))
+				(Lsyl lqnPair (iand ,(tr (up 2) `(sylc xPairEq ,refl (sylc xPairEq ,(sym (at 2 1)) ,(sym (at 2 2)))))
+					(iand (Lsyl lqnPlainNat ,(at 2 1)) (Lsyl lqnBehind ,(at 2 2))))))))
 
 		# -- What a row gives: nothing or 1 value
 		(def F local lqnGiven ((M V class) (dummy w set)) wff #"E. w (V = lm_one w /\ lpr_value M w w)")
@@ -38,6 +46,11 @@
 				`(!! opsUse n1 (La1i ,(tset '(4 . s))) (Lsyl lqnOk (iand
 					,(tr (at 2 1) `(sylc xPairEq ,refl (sylc xPairEq ,refl (sylc xPairEq ,refl (sylc xPairEq ,(sym 'anr) ,refl)))))
 					(Lsyl lqnPlainBytes anr))))))
+		(theorem F lqnToldNat ((M class) (v n set)) #"v = lm_one (lp_ok (lp_nat n)) -> lqnGiven M v"
+			(told `(2 ,ok 2 (8 . n) 0 . 0)
+				`(!! opsUse n1 (La1i ,(tset '(8 . n))) (Lsyl lqnOk (iand
+					,(tr (at 2 1) `(sylc xPairEq ,refl (sylc xPairEq ,refl (sylc xPairEq ,refl (sylc xPairEq ,(sym 'anr) ,refl)))))
+					(Lsyl lqnPlainNat anr))))))
 		(theorem F lqnToldErr ((M class) (v set)) #"v = lm_one lp_errIo -> lqnGiven M v"
 			(told `(2 (10 . ,(word '(69 114 114))) 2 (10 . ,(word '(105 111))) 0 . 0) '(Lsyl lqnErr anr)))
 
@@ -46,19 +59,38 @@
 		(theorem F lqnWrite ((M class) (n set)) #"n = ln_write -> lqnSolid M n" (symbol-is '(119 114 105 116 101)))
 		(theorem F lqnRead ((M class) (n set)) #"n = ln_read -> lqnSolid M n" (symbol-is '(114 101 97 100)))
 		(theorem F lqnFail ((M class) (n set)) #"n = ln_fail -> lqnSolid M n" (symbol-is '(102 97 105 108)))
+		(theorem F lqnPut ((M class) (n set)) #"n = ln_put -> lqnSolid M n" (symbol-is '(112 117 116)))
+		(theorem F lqnExit ((M class) (n set)) #"n = ln_exit -> lqnSolid M n" (symbol-is '(101 120 105 116)))
 		(theorem F lqnOperName ((M class) (n a e v set)) #"lp_operation n a e v -> lqnSolid M n"
-			(with-dummies (d1 d2 d3 d4) '(eor (eor (Lsyl lqnWrite anl) (Lsyl lqnRead anl)) (Lsyl lqnFail (Lsyl anl anl)))))
+			(with-dummies (d1 d2 d3 d4 d5)
+				'(eor (eor (eor (eor (Lsyl lqnWrite anl) (Lsyl lqnRead anl)) (Lsyl lqnFail (Lsyl anl anl))) (Lsyl lqnPut anl)) (Lsyl lqnExit (Lsyl anl anl)))))
+		(define (one-is p) `(sylc xPairEq ,refl (sylc xPairEq ,p ,refl)))
+		(theorem F lqnPutArgs ((M class) (a v set)) #"lp_puts a v -> lqnSolid M a"
+			(with-dummies (d1) (open 'Lid (list '(f p s k) `(Lsyl lqnPart ,(fst (fst 'anr)))))))
+		(theorem F lqnPutValue ((M class) (w v p k set) (bound n set))
+			#"v = lp_errIo \/ E. n (v = lp_ok (lp_nat n) /\ (finiteNat n /\ (paLT mz n /\ ~ paLT k (pAdd p n)))) -> w = lm_one v -> lqnGiven M w"
+			`(eori (exp (Lsyl lqnToldErr ,(tr 'anr (one-is 'anl)))) (!! eex n (exp (Lsyl lqnToldNat ,(tr 'anr (one-is (fst 'anl))))))))
+		(theorem F lqnPutGives ((M class) (w x v set) (bound n set)) #"w = lm_one v /\ lp_puts x v -> lqnGiven M w"
+			(open 'anr (list '(f p s k) `(Lmpd ,(fst (up 1)) (Lsyl (!! lqnPutValue n) ,(snd 'anr))))))
 		(theorem F lqnOperArgs ((M class) (n a e v set)) #"lp_operation n a e v -> lqnSolid M a"
 			'(eor
 				(eor
-					(Lsyl (!! eex s (!! eex k (!! eex t (Lsyl lqnOneBytes (Lsyl anl (Lsyl anl anl)))))) anr)
-					(Lsyl (!! eex p (Lsyl lqnOneNat (Lsyl anl anl))) anr))
-				(Lsyl (!! eex s (!! eex k (Lsyl lqnOneText (Lsyl anl anl)))) anr)))
-		(theorem F lqnOperGives ((M class) (n a e v set)) #"lp_operation n a e v -> v = mz \/ lqnGiven M v"
+					(eor
+						(eor
+							(Lsyl (!! eex s (!! eex k (!! eex t (Lsyl lqnOneBytes (Lsyl anl (Lsyl anl anl)))))) anr)
+							(Lsyl (!! eex p (Lsyl lqnOneNat (Lsyl anl anl))) anr))
+						(Lsyl (!! eex s (!! eex k (Lsyl lqnOneText (Lsyl anl anl)))) anr))
+					(Lsyl (!! eex w (Lsyl lqnPutArgs anl)) anr))
+				(Lsyl (!! eex p (Lsyl lqnOneNat (Lsyl anl anl))) anr)))
+		(theorem F lqnOperGives ((M class) (n a e v set) (bound d1 set)) #"lp_operation n a e v -> v = mz \/ lqnGiven M v"
 			'(eor
 				(eor
-					(Lsyl orr (Lsyl (!! eex s (!! eex k (!! eex t (Lsyl (eor (Lsyl lqnToldDone anr) (Lsyl lqnToldErr anr)) anr)))) anr))
-					(Lsyl orr (Lsyl (!! eex p (Lsyl (eor (Lsyl lqnToldErr anr) (!! eex s (!! eex k (Lsyl lqnToldBytes (Lsyl anr anr))))) anr)) anr)))
+					(eor
+						(eor
+							(Lsyl orr (Lsyl (!! eex s (!! eex k (!! eex t (Lsyl (eor (Lsyl lqnToldDone anr) (Lsyl lqnToldErr anr)) anr)))) anr))
+							(Lsyl orr (Lsyl (!! eex p (Lsyl (eor (Lsyl lqnToldErr anr) (!! eex s (!! eex k (Lsyl lqnToldBytes (Lsyl anr anr))))) anr)) anr)))
+						(Lsyl orl (Lsyl anr anl)))
+					(Lsyl orr (Lsyl (!! eex w (Lsyl (!! lqnPutGives d1) (iand (Lsyl anr anr) anl))) anr)))
 				(Lsyl orl (Lsyl anr anl))))
 		(def F local lqnOperRow ((N Y class) (dummy a e v set)) wff #"E. a E. e E. v (Y = pr a (pr e v) /\ lp_operation N a e v)")
 		(theorem F lqnOperRowC ((n m y x set)) #"n = m /\ y = x -> (lqnOperRow n y <-> lqnOperRow m x)" (proof (by congr)))
@@ -132,4 +164,4 @@
 			(let ((is (λ (lemma side) (sym `(Lsyl lqnIs (iand (Lsyl ,lemma (Lsyl lqnOperOut anr)) ,(side 'anl)))))))
 				`(Lsyl lqnLinePut (iand
 					(sylc xElL (sylc xPairEq ,(is 'lqnOperName fst) (sylc xPairEq ,(is 'lqnOperArgs snd) ,refl)) anr)
-					(Lsyl lqnGiveOuts (Lsyl lqnOperGives (Lsyl lqnOperOut anr)))))))))
+					(Lsyl lqnGiveOuts (Lsyl (!! lqnOperGives d1) (Lsyl lqnOperOut anr)))))))))

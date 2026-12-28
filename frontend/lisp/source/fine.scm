@@ -72,7 +72,7 @@
 			(let ((is (str "y = " (of-kind (kind r) (list-ref r 2)))))
 				(binds (names r) (if (null? (parts r)) is (str "(" (conj (map (λ (p) (in (car p) (cadr p))) (parts r))) " /\\ " is ")")))))
 		(def F local lfPlain ((N class)) wff
-			#"((N = mz \/ N = u1) \/ (N = u4 \/ N = Tb1 u2)) \/ (((N = Tb0 (Tb1 u1) \/ N = Tb1 (Tb1 u1)) \/ (N = u8 \/ N = Tb1 u4)) \/ N = Tb0 (Tb1 u2))")
+			#"((N = mz \/ N = u1) \/ (N = u4 \/ N = Tb1 u2)) \/ (((N = Tb0 (Tb1 u1) \/ N = Tb1 (Tb1 u1)) \/ (N = u8 \/ N = Tb1 u4)) \/ (N = Tb0 (Tb1 u2) \/ N = Tb1 (Tb0 (Tb1 u1))))")
 		(def F local lfIsRec ((Y R G class) (dummy h set)) wff #"E. h (h = lm_recEnv R G /\ Y = pr u1 h)")
 		(define first-rows (list #"E. n E. x (lfPlain n /\ y = pr mz (pr n x))" #"E. r E. g ((pr u2 r e. i /\ pr u1 g e. i) /\ lfIsRec y r g)"))
 		(define all-rows (append first-rows (map row-text rows)))

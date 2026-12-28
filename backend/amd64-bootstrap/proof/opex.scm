@@ -5,12 +5,14 @@
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat bkM-add bkM-lt bkM-ne)
 		(prefix (only (backend amd64-bootstrap proof opmove) F) backend/amd64-bootstrap/proof/opmove:)
-		(prefix (only (backend amd64-bootstrap proof steps) F) backend/amd64-bootstrap/proof/steps:))
+		(prefix (only (backend amd64-bootstrap proof steps) F) backend/amd64-bootstrap/proof/steps:)
+		(prefix (only (backend amd64-bootstrap proof asks) F) backend/amd64-bootstrap/proof/asks:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-bootstrap/proof/opex"))
 		(import-unit F backend/amd64-bootstrap/proof/opmove:F)
 		(import-unit F backend/amd64-bootstrap/proof/steps:F)
+		(import-unit F backend/amd64-bootstrap/proof/asks:F)
 		# a context is G /\ P1 /\ ... /\ Pd: `(at d i)` proves Pi, `(up d)` G
 		(define (up k) (if (= k 1) 'anl (list 'Lsyl (up (- k 1)) 'anl)))
 		(define (at d i) (if (= d i) 'anr (list 'Lsyl 'anr (up (- d i)))))
@@ -73,8 +75,13 @@
 					(bad (λ (d ne i) `(sylc absurd (La1i ,ne) (mEqTrd (opsSym ,(at d 2)) ,(fst i)))))
 					(call (cases '(q3 r3 k3 e3)
 						`(Lmpd ,(snd (snd (fst (snd (at 5 5)))))
-							(eord (exp (Lmpd ,(at 6 6) (eord (exp ,(bad 7 (bkM-ne 60 0) (at 7 7))) (exp ,(bad 7 (bkM-ne 60 1) (at 7 7))))))
-								(exp ,(bad 6 (bkM-ne 60 9) (at 6 6)))))))
+							(eord
+								(exp (Lmpd ,(at 6 6) (eord
+									(exp (Lmpd ,(at 7 7) (eord (exp ,(bad 8 (bkM-ne 60 0) (at 8 8))) (exp ,(bad 8 (bkM-ne 60 1) (at 8 8))))))
+									(exp ,(bad 7 (bkM-ne 60 9) (at 7 7))))))
+								(exp (Lmpd ,(at 6 6) (eord
+									(exp ,(bad 7 (bkM-ne 60 217) (at 7 7)))
+									(exp (sylc absurd (Lsyl ask_noExit ,(fst (at 7 7))) ,(at 7 2))))))))))
 					(exit `(Lmpd ,(at 5 4) (Lsyl (!! abx_exitInj e3) ,(snd (at 5 5))))))
 				(exps 3 (drop '(La1i (xSetP xSetS xSetS)) '(u)
 					`(Lmpd (sylc (!! abp_elfSys q3 r3 k3 e3) ,sys ,step) (eord ,call (exp ,exit)))))))

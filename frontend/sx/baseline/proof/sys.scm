@@ -26,7 +26,9 @@
 									`(xTag ,(num want) ,(num k) ,(ne want k) ,same
 										,(snd (inj (num 4) `(xSetP ,(num want) ,want-set) (num 4) `(xSetP ,(num k) ,k-set) (fst 'anr)))))))))
 				(el-ex '(n1 c1 r1) (el-and (el-or
-					(el-ex '(f1 a1 x1 p1) (el-and (el-or (case 0 TRIPLE) (case 1 TRIPLE))))
+					(el-ex '(f1 a1 x1 p1) (el-and (el-or
+						(el-or (case 0 TRIPLE) (case 1 TRIPLE))
+						(el-or (case 5 TRIPLE) (el-ex '(k1 j1 y1) (el-and (case 4 (pS V V V V V))))))))
 					(case 2 V))))))
 		(define (rest want want-set) (snd (inj (num want) want-set (num want) want-set (snd (inj (num 4) `(xSetP ,(num want) ,want-set) (num 4) `(xSetP ,(num want) ,want-set) (fst 'anr))))))
 		# the word at a name known to have the value AT, for the name that a proof P gives
@@ -79,7 +81,7 @@
 						`(orld ,(put-names (map (λ (x) (cons x (eq x #f))) '(n1 c1 r1)) (map (λ (x) (list x V)) '(f1 a1 x1 p1))
 							(λ (lf2 eq2)
 								`(iand (iand ,(lf2 '(yb_at G f1 (yb_bv u40) x1) (known (pth 'anl 'anl 'anl) 3)) ,(lf2 '(yb_at G a1 (yb_bv u40) p1) (known (pth 'anl 'anl 'anr) 3)))
-									(orld (iand ,(eq2 #f '(linux_amd64_read f1 a1 n1)) ,(lf2 '(linux_amd64_readRel M x1 p1 c1 r1 N E) `(Lsyl anr ,(up 3)))))))))))))
+									(orld (orld (iand ,(eq2 #f '(linux_amd64_read f1 a1 n1)) ,(lf2 '(linux_amd64_readRel M x1 p1 c1 r1 N E) `(Lsyl anr ,(up 3))))))))))))))
 		# A read may fail and leave the buffer as it was
 		(theorem F skvReadEx ((m x p c set) (bound r q e w d i b set))
 			#"mem_raw_writable m p c /\ pNat p -> E. r E. q E. e linux_amd64_readRel m x p c r q e"
@@ -206,7 +208,7 @@
 						`(orld ,(put-names (map (λ (x) (cons x (eq x #f))) '(n1 c1 r1)) (map (λ (x) (list x V)) '(f1 a1 x1 p1))
 							(λ (lf2 eq2)
 								`(iand (iand ,(lf2 '(yb_at G f1 (yb_bv u40) x1) (known (pth 'anl 'anl 'anl) 3)) ,(lf2 '(yb_at G a1 (yb_bv u40) p1) (known (pth 'anl 'anl 'anr) 3)))
-									(orrd (iand ,(eq2 #f '(linux_amd64_write f1 a1 n1)) (iand ,(lf2 '(linux_amd64_writeRel M x1 p1 c1 r1 E) `(Lsyl anr ,(up 3))) ,refl)))))))))))
+									(orld (orrd (iand ,(eq2 #f '(linux_amd64_write f1 a1 n1)) (iand ,(lf2 '(linux_amd64_writeRel M x1 p1 c1 r1 E) `(Lsyl anr ,(up 3))) ,refl))))))))))))
 		(theorem F skvWriteEx ((m x p c set) (bound r e w set)) #"mem_raw_readable m p c -> E. r E. e linux_amd64_writeRel m x p c r e"
 			`(!! opsUse w (Lsyl abp_scSliceSet Lid)
 				,(map-ex '(r) '(La1i (ax_mp tru (!! skvErrEx r e)))

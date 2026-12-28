@@ -77,7 +77,7 @@
 					(else (has '(d e t u) head bv-set any first)))))
 		(theorem F pub bwd_opGives ((O P Q Z D L H M V N E class)) (s "sx_isBOp O -> " (gives-all "O"))
 			(by-op 'bwd_opGivesCg 'bwd_opGivesIs (λ (name types) (split name types (pth 'anr 'anr)
-				(if (member name '("Store" "Forget" "Read" "Write" "Mmap")) #f
+				(if (member name '("Store" "Forget" "Read" "Write" "Mmap" "Ask" "List")) #f
 					(let ((inv (inversion name types (pth 'anr 'anr)))) `(iand (Lsyl anl ,inv) (Lmpd (Lsyl anr ,inv) ,(word-of name types)))))))
 				(pth 'anr 'anl 'anl 'anr)))
 
@@ -120,7 +120,8 @@
 		(theorem F bwd_opFineCg ((P W L Z D H E X Y class) (m o set)) "X = Y -> (bwd_fineAs X P W L Z D H E m o <-> bwd_fineAs Y P W L Z D H E m o)" (proof (by congr)))
 		(theorem F pub bwd_opFine ((O P W L Z D H E class) (m o set) (bound n set)) (s "sx_isBOp O -> " (fine-all "O"))
 			(lets ((op (pth 'anr 'anr 'anr)) (none (λ (type p) `(sylc absurd (La1i (xPairNe ,type)) (opsSym ,p)))) (bv64 `(xSetP ,zero-set (xSetN bwd_nat40)))
-					(numbers (λ (n types) (let ((num (λ path `(Lsyl natvNat ,(apply pth (cons types path)))))) (if (= n 1) (num) `(iand (iand ,(num 'anl) ,(num 'anr 'anl)) ,(num 'anr 'anr))))))
+					(numbers (λ (n types) (let ((num (λ path `(Lsyl natvNat ,(apply pth (cons types path)))))) (cond ((= n 1) (num)) ((= n 3) `(iand (iand ,(num 'anl) ,(num 'anr 'anl)) ,(num 'anr 'anr)))
+						(else `(iand (iand ,(num 'anl) (iand (iand ,(num 'anr 'anl) ,(num 'anr 'anr 'anl)) ,(num 'anr 'anr 'anr 'anl))) ,(num 'anr 'anr 'anr 'anr)))))))
 					(io (λ (name types) `(Lsyl (!! ,(cat "abl_inv" name) d e t u) (iand ,(numbers 3 types) (mpbid (Lsyl abl_opOf (La1i ,(cat "sxd_op" name))) ,op)))))
 					(no-io (λ (exs p) `(Lmpd ,p ,(elims exs `(exp ,(none bv64 '(Lsyl anr anr))))))))
 				(named (by-op 'bwd_opFineCg '(!! bwd_opFineIs n) (λ (name types)
@@ -128,6 +129,8 @@
 						((equal? name "Read") (no-io '(d e t u) (io name types)))
 						((equal? name "Write") (no-io '(d e t u) `(Lsyl anr ,(io name types))))
 						((equal? name "Mmap") (no-io '(d e) `(Lsyl anr (Lsyl (!! abl_invMmap d e) (iand ,(numbers 1 types) (mpbid (Lsyl abl_opOf (La1i sxd_opMmap)) ,op))))))
+						((equal? name "List") (no-io '(d e t u) (io name types)))
+						((equal? name "Ask") (no-io '(t u i j l) `(Lsyl anr (Lsyl (!! abl_invAsk t u i j l) (iand ,(numbers 5 types) (mpbid (Lsyl abl_opOf (La1i sxd_opAsk)) ,op))))))
 						((equal? name "Store") `(!! xPut n xSetS (iand
 							(mpbird (Lsyl abl_opTo (iand ,same (iand anr (opsSym (Lsyl ,(pth (inversion name types op) 'anl 'anr) anl))))) (Lsyl ,op anl)) (La1i (orl sx_headNode)))))
 						((equal? name "Forget")

@@ -213,8 +213,9 @@
 		(theorem F lfaStill ((s e t set)) #"lfdEvent s e t -> lfsStill s" (cases* 'Lid `(orrd (orld ,(fst 'anr))) `(orld (orld (Lsyl lfvEndOk ,(fst 'anr))))))
 		(define F (add-tidy F 'lfaTidyDone '((t set)) (str "t = mz /\\ mz = mz -> " (tidy 8 't))))
 		(theorem F lfaAlikeC ((a b c set)) #"a = b -> (lm_alike a c <-> lm_alike b c)" (proof (by congr)))
-		(theorem F lfaAlikeIn ((a b set) (bound s t u set)) #"(a = b \/ E. s E. t E. u (a = lm_out s t /\ b = lm_out s u)) \/ (lm_isRead a /\ lm_isRead b) -> lm_alike a b" 'Lid)
-		(theorem F lfaAlike ((a b set)) #"a = b -> lm_alike a b" '(Lsyl (!! lfaAlikeIn s t u) (orld (orld Lid))))
+		(theorem F lfaAlikeIn ((a b set) (bound s t u n x v w set))
+			#"((a = b \/ E. s E. t E. u (a = lm_out s t /\ b = lm_out s u)) \/ (lm_isRead a /\ lm_isRead b)) \/ E. n E. x E. v E. w (a = lm_asked n x v /\ b = lm_asked n x w) -> lm_alike a b" 'Lid)
+		(theorem F lfaAlike ((a b set)) #"a = b -> lm_alike a b" '(Lsyl (!! lfaAlikeIn s t u n x v w) (orld (orld (orld Lid)))))
 		(theorem F lfaMeet ((t e f u g w set))
 			(str "((lfsOwn t e /\\ " (fine 6 'e) ") /\\ lfdEvent e f u) /\\ lfdEvent t g w -> lm_alike f g /\\ (f = g -> lfsOwn w u)")
 			(cases* 'anr

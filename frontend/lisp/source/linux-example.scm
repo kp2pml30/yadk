@@ -15,17 +15,19 @@
 		(import-unit F frontend/lisp/source/linux:F)
 		(import-unit F logic/nat/peano/logic/cong:F)
 		(define F (congr-lemmas F '((pr 2 #f))))
+		(define (word codes) (foldr (λ (c l) `(2 (8 . ,c) . ,l)) '(0 . 0) codes))
 		(define (spares k) (map (λ (i) (string->symbol (str "d" i))) (iota 1 1 (+ k 1))))
 
 		(theorem F pub lke_ok ((G H class)) #"lk_event lm_ok G H <-> H = pr (linux_amd64_exitEvent mz) G"
-			(let ((other (λ (names o) (el-ex names (leaf (clashed (meet '(0 . 0) o (fst (fst 'anr)))))))))
+			(let*
+				((clash (λ (is) (λ (names o) (el-ex names (leaf (clashed (meet '(0 . 0) o is))))))) (other (clash (fst (fst 'anr)))) (asked (clash (fst 'anr))))
 				(with-dummies (d1 d2 d3 d4 d5 d6)
 					`(ibii
 						,(el 'Lid
 							(el-or
 								(list (leaf (snd 'anr)) (other '(m g) '(1 . m)) (other '(n m g) '(4 . 0)) (other '(s t g) '(2 s . t)) (other '(s n r) '(3 . s))
-									(other '(n r) '(5 . 0)))))
-						,(nth-or 0 6 `(iand ,refl Lid))))))
+									(other '(n r) '(5 . 0)) (asked '(m n) `(6 (10 . ,(word '(112 117 116))) m . n)) (asked '(n) '(7 . n)))))
+						,(nth-or 0 8 `(iand ,refl Lid))))))
 
 		# -- Writes
 
@@ -70,7 +72,7 @@
 			(with-dummies ,(spares 4)
 				(gets 0 '((h lkCallSet))
 					(wits '((q (! xSetS m)))
-						(nth-or 1 6 (ex '(q h)
+						(nth-or 1 8 (ex '(q h)
 							`(iand
 								(iand (Lsyl xEq2 ,(sym 'anr)) (mpbird (Lsyl lkTellsC (iand (Lsyl lkSaidC anr) ,(at 2 1))) (Lsyl lkTold ,(up 2))))
 								(Lsyl xEq2 ,(sym (at 2 1))))))))))
@@ -115,8 +117,13 @@
 					`(Lmpd ,(snd 'anl) ,(snd `(Lsyl lkWPUse (iand
 						(Lsyl (!! ioInd v w (lkWPS hf hc)) (iand (iand (La1i tru) (Lsyl (lkWP0 ioSeqNil ,(num-set 0)) ,(fst (fst 'anr)))) ,(snd 'anr)))
 						,(snd (fst 'anr)))))))))
-		(theorem F lkFails ((F S C class) (t g k set) (hf #"xSet F") (hc #"xSet C")) #"lk_fails F S t g k /\ io_exits k C -> io_exits g C"
+		(theorem F lkFails ((F S T C class) (g k set) (hf #"xSet F") (hc #"xSet C")) #"lk_fails F S T g k /\ io_exits k C -> io_exits g C"
 			(open 'anl (list '(b n r) (skip write-event (snd 'anl) (snd 'anr)))))
+		(theorem F lkMoves ((F S T N C class) (g k set) (hf #"xSet F") (hn #"xSet N") (hc #"xSet C")) #"lk_moves F S T N g k /\ io_exits k C -> io_exits g C"
+			(open 'anl (list '(b m) (skip `(1 ,(the 'F 'hf) b . ,(the 'N 'hn)) (snd 'anl) (snd 'anr)))))
+		(theorem F lkPuts ((X V C class) (g k set) (hc #"xSet C")) #"lk_put X V g k /\ io_exits k C -> io_exits g C"
+			`(imp ,(el-ex '(f p s)
+				`(Lsyl (eori ,(el-ex '(n) '(Lsyl (exp (lkMoves xSetS xSetS hc)) anr)) (Lsyl (exp (lkFails xSetS hc)) anr)) anr))))
 		(theorem F lkExitsBack ((g h set) (C class)) #"h = g /\ io_exits h C -> io_exits g C" '(mpbid (Lsyl ioExitsH anl) anr))
 		(theorem F lkTells ((S C class) (g k set) (hc #"xSet C")) #"lk_tells S g k /\ io_exits k C -> io_exits g C"
 			(open 'anl
@@ -186,31 +193,38 @@
 						`(Lsyl (!! lkSomeH i h f) (Lsyl (!! iex i) (iand ,(fst (snd (fst 'anr)))
 							(Lmpd (Lsyl lkMore (iand ,(snd 'anr) ,(snd 'anl))) (Lsyl (!! lkJUse i l f) (iand ,at-end ,(snd (fst (fst 'anr)))))))))))))
 
-		# the events with an exit with C are the only ones: IS a proof that one is in Q
-		(define (only c is)
+		# the events with an exit with C are the only ones: ENDS a proof that one is in Q which isn't that of `exit`, and QUITS for that
+		(define (only c ends quits)
 			(lets ((hc (num-set c)) (has (snd 'anl))
 					(skip (λ (event p) `(Lsyl (lkSkip ,(tset event) ,(clashed (meet event (cons 60 c) 'Lid)) Lid) (iand ,has ,p))))
-					(quit (λ (i is back) (if (= i c) `(orld ,is) `(orrd ,(back (skip (cons 60 i) (snd 'anr))))))))
+					(quit (λ (i back) (if (= i c) `(orld ,ends) `(orrd ,(back (skip (cons 60 i) (snd 'anr))))))))
 				(open 'anl
-					(list '() (quit 0 is (λ (p) p)))
-					(list '(o h) (quit 1 is (λ (p) `(Lsyl (lkTells ,hc) (iand ,(snd (fst 'anr)) ,p)))))
-					(list '(n o h) (quit 2 is (λ (p) `(Lsyl (lkTells ,hc) (iand ,(snd (snd (fst 'anr))) ,p)))))
+					(list '() (quit 0 (λ (p) p)))
+					(list '(o h) (quit 1 (λ (p) `(Lsyl (lkTells ,hc) (iand ,(snd (fst 'anr)) ,p)))))
+					(list '(n o h) (quit 2 (λ (p) `(Lsyl (lkTells ,hc) (iand ,(snd (snd (fst 'anr))) ,p)))))
 					(list '(s t h) `(orrd (Lsyl (lkWrites ,(num-set 1) ,hc) (iand ,(snd (fst 'anr))
 						,(cases* (snd 'anr)
 							`(Lsyl lkExitsBack (iand ,(snd 'anr) ,(down has)))
 							`(Lsyl (lkFails ,(num-set 1) ,hc) (iand ,(snd 'anr) ,(down has))))))))
 					(list '(s n r) `(orrd ,(skip '(0 0 n r . s) (snd (fst 'anr)))))
-					(list '(n r) `(orrd ,(skip '(0 0 n r . 0) (snd (fst 'anr))))))))
-		(define eq-at '(!! mBeta x (Lsyl Teqeq1 (bi2i mSetEq))))
+					(list '(n r) `(orrd ,(skip '(0 0 n r . 0) (snd (fst 'anr)))))
+					(list '(o n) `(orrd (Lsyl (lkPuts ,hc) (iand ,(snd 'anr) ,has))))
+					(list '(n)
+						(cases* `(Lsyl (lkExits ,(tset '(60 . n))) (iand ,has ,(snd 'anr)))
+							`(orld ,(quits (tr (down (fst 'anr)) `(Lsyl xEq2 ,(snd `(xInjD ,(num-set 60) xSetS ,(num-set 60) ,hc anr))))))
+							'(orrd anr))))))
+		# AT rewrites what the events of an end satisfy but that of `exit`
 		(define (needs c in at)
-			`(exp (Lsyl (!! eximi h (anim2 (!! eximi e (anim1 (bi1i ,at))))) (!! lkNeeds h e e1 k1 j1 ,(only c `(Lsyl (bi2i ,at) ,in))))))
+			(let ((at `(!! mBeta x (oreqd ,at (Lsyl Teqeq1 (bi2i mSetEq))))))
+				`(exp (Lsyl (!! eximi h (anim2 (!! eximi e (anim1 (bi1i ,at)))))
+					(!! lkNeeds h e e1 k1 j1 ,(only c `(Lsyl (bi2i ,at) (orld ,in)) (λ (p) `(Lsyl (bi2i ,at) (orrd ,p)))))))))
+		(define is-at '(Lsyl Teqeq1 (bi2i mSetEq)))
 		(theorem F pub lke_exit0 ((H class) (g set) (bound h e set))
-			#"g ec. lm_linux H -> io_exits g mz -> E. h (h ec. H /\ E. e (e = lm_ok /\ io_has h e))"
-			(needs 0 (fst 'anr) eq-at))
+			#"g ec. lm_linux H -> io_exits g mz -> E. h (h ec. H /\ E. e ((e = lm_ok \/ e = lm_exit mz) /\ io_has h e))"
+			(needs 0 (fst 'anr) is-at))
 		(theorem F pub lke_exit1 ((H class) (g set) (bound h e m set))
-			#"g ec. lm_linux H -> io_exits g u1 -> E. h (h ec. H /\ E. e (E. m e = lm_err m /\ io_has h e))"
-			(needs 1 `(!! xPut m (! xSetS o) ,(tr (down (fst (fst 'anr))) `(Lsyl xEq2 ,(sym 'anr))))
-				'(!! mBeta x (!! exeqd m (Lsyl Teqeq1 (bi2i mSetEq))))))
+			#"g ec. lm_linux H -> io_exits g u1 -> E. h (h ec. H /\ E. e ((E. m e = lm_err m \/ e = lm_exit u1) /\ io_has h e))"
+			(needs 1 `(!! xPut m (! xSetS o) ,(tr (down (fst (fst 'anr))) `(Lsyl xEq2 ,(sym 'anr)))) `(!! exeqd m ,is-at)))
 		(theorem F pub lke_exit2 ((H class) (g set) (bound h e set))
-			#"g ec. lm_linux H -> io_exits g u2 -> E. h (h ec. H /\ E. e (e = lm_gaveUp /\ io_has h e))"
-			(needs 2 (fst (fst 'anr)) eq-at))))
+			#"g ec. lm_linux H -> io_exits g u2 -> E. h (h ec. H /\ E. e ((e = lm_gaveUp \/ e = lm_exit u2) /\ io_has h e))"
+			(needs 2 (fst (fst 'anr)) is-at))))

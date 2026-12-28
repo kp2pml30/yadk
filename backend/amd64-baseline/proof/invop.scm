@@ -22,6 +22,10 @@
 		(define coded (list '("y" "z") '("Y" "Z") #"xSet Y /\ pNat Z" (list (pth 'anl 'anl) `(Lsyl ,nat ,(pth 'anl 'anr)))))
 		(define three (list '("y" "k" "z") '("Y" "K" "Z") #"(pNat Y /\ pNat K) /\ pNat Z"
 			(list `(Lsyl ,nat ,(pth 'anl 'anl 'anl)) `(Lsyl ,nat ,(pth 'anl 'anl 'anr)) `(Lsyl ,nat ,(pth 'anl 'anr)))))
+		(define five
+			(let ((path (λ path `(Lsyl ,nat ,(apply pth (cons 'anl path))))))
+				(list '("i" "y" "k" "z" "w") '("I" "Y" "K" "Z" "W") #"(pNat I /\ ((pNat Y /\ pNat K) /\ pNat Z)) /\ pNat W"
+					(list (path 'anl 'anl) (path 'anl 'anr 'anl 'anl) (path 'anl 'anr 'anl 'anr) (path 'anl 'anr 'anr) (path 'anr)))))
 		# LEMMA says of the op T of names that its step gives R, where the EXS are bound
 		(define (inversion u cong name lemma kind exs t r)
 			(lets ((xs (car kind)) (ys (cadr kind)) (d (length xs))
@@ -77,6 +81,10 @@
 			(λ (y k z) (str pre "E. x E. p E. c E. b ((((yb_at G " y #" (yb_bv u40) x /\ yb_at G " k #" (yb_bv u40) p) /\ yb_at G " z #" (yb_bv u40) c) /\ " rel #") /\ V = pr (yb_bv u40) b)")))
 		(define F (inversion F 'abl_ivcRead 'abl_invRead 'abp_opReadE three '(x p c b) (op "linux_amd64_read") (call "" "linux_amd64_readRel M x p c b N E")))
 		(define F (inversion F 'abl_ivcWrite 'abl_invWrite 'abp_opWriteE three '(x p c b) (op "linux_amd64_write") (call #"N = M /\ " "linux_amd64_writeRel M x p c b E")))
+		(define F (inversion F 'abl_ivcList 'abl_invList 'abp_opListE three '(x p c b) (op "linux_amd64_list") (call "" "linux_amd64_listRel M x p c b N E")))
+		(define F (inversion F 'abl_ivcAsk 'abl_invAsk 'abp_opAskE five '(x p c u b) (op "linux_amd64_ask")
+			(λ (i y k z w) (str #"N = M /\ E. x E. p E. c E. u E. b (((((yb_at G " y #" (yb_bv u40) x /\ yb_at G " k #" (yb_bv u40) p) /\ yb_at G " z #" (yb_bv u40) c) /\ yb_at G " w
+				#" (yb_bv u40) u) /\ linux_amd64_askRel M " i #" x p c u b E) /\ V = pr (yb_bv u40) b)"))))
 
 		# the ops of 32 and 64 bits: of 2 words with a word of the same width, by the relation REL
 		(define (wide2 rel)

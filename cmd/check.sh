@@ -239,6 +239,8 @@ YA_PROVE=$prove bash "$t/wasmcc-check.sh"
 YA_ELAB=$lisp YA_PROVE=$prove bash "$t/yair/check.sh" ${YAIRCC_E2E:+--e2e}
 # M-YAIR and the baseline compiler that is written in it; with BASELINE_LARGE=1 more programs, and the large inputs of 1,000,000 records
 bash frontend/myair/tests/check.sh "$lisp"
+# YART in M-YAIR
+bash yart/pages/tests/check.sh "$lisp"
 if [[ -n ${BASELINE_LARGE:-} ]]; then
 	bash backend/baseline/tests/check.sh "$lisp" 150 1 all
 	bash backend/baseline/tests/parts.sh "$lisp" 1000000

@@ -19,9 +19,9 @@
 
 		# -- The rows of the 2 tables
 		(theorem F lcRowUp ((n y a e v set)) #"(rwRow n y /\ y = pr a (pr e v)) /\ e = lm_gaveUp -> mz = u1" (proof (by decide lp_pure bytes_seq)))
-		(theorem F lcOperationUp ((n y a e v set)) #"(rwOperation n y /\ y = pr a (pr e v)) /\ e = lm_gaveUp -> mz = u1" (proof (by decide bytes_seq io_starts finiteNat)))
+		(theorem F lcOperationUp ((n y a e v set)) #"(rwOperation n y /\ y = pr a (pr e v)) /\ e = lm_gaveUp -> mz = u1" (proof (by decide bytes_seq io_starts finiteNat lp_gives lp_failed)))
 		(theorem F lcOperationsAlike ((n y x a e v f w set)) #"(rwOperation n y /\ rwOperation n x) /\ (y = pr a (pr e v) /\ x = pr a (pr f w)) -> lm_alike e f"
-			(proof (by decide bytes_seq io_starts finiteNat)))
+			(proof (by decide bytes_seq io_starts finiteNat lp_gives lp_failed (through rwGivesName))))
 		# Y, <a, <e, v>>, as an edge from n, D facts behind the one that <n, Y> is in the class, P; EDGES says what its edges are
 		(define (edge edges d p) `(Lsyl (bi1i ,edges) (Lsyl (bi2i xEdge) (sylc xElL (sylc xPairEq ,refl ,(sym (at d d))) ,p))))
 		(define triple '(La1i (xSetP xSetS (xSetP xSetS xSetS))))

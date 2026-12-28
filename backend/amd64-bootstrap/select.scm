@@ -48,6 +48,11 @@
 			(define-fn (ab-sys (c Nat) (f Nat) (p Nat) (n Nat) (x Nat)) (List Ins)
 				(ab-push f (ab-raw '(Cons #x5F Nil) (ab-push p (ab-raw '(Cons #x5E Nil) (ab-push n
 					(ab-raw `(Cons #x5A (Cons #x6A (Cons ,c (Cons #x58 (Cons #x0F (Cons #x05 Nil)))))) (ab-put x))))))))
+			# also by r10, and any C below 2^31
+			(define-fn (ab-sys4 (c Nat) (f Nat) (p Nat) (n Nat) (w Nat) (x Nat)) (List Ins)
+				(ab-push f (ab-raw '(Cons #x5F Nil) (ab-push p (ab-raw '(Cons #x5E Nil) (ab-push n (ab-raw '(Cons #x5A Nil) (ab-push w
+					(ab-raw '(Cons #x41 (Cons #x5A (Cons #x68 Nil)))
+						`(Cons (iQuad ,c) ,(ab-raw '(Cons #x58 (Cons #x0F (Cons #x05 Nil))) (ab-put x))))))))))))
 			# the code of `bLet x F`; of `bDo F` with x = 0
 			(define-fn (ab-op (x Nat) (f BOp)) (List Ins)
 				(match f
@@ -107,6 +112,9 @@
 					((or ('bFdRead _ _ _) ('bFdWrite _ _ _)) 'Nil)
 					(('bRead fd p n) (ab-sys 0 fd p n x))
 					(('bWrite fd p n) (ab-sys 1 fd p n x))
+					(('bAsk c fd p n w) (ab-sys4 c fd p n w x))
+					# getdents64 has no 4th word
+					(('bList fd p n) (ab-sys4 217 fd p n n x))
 					# PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE
 					(('bMmap n)
 						(ab-push n

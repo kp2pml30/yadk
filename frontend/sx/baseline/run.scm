@@ -1,6 +1,7 @@
 # YAIR with objects run on the host, a test tool: 1 run of the machine of model/yair/object/machine.mm0
 #   (yo-run P IN CHUNK ROOM FAIL)  of a `(List OBlock)`, IN the octets of stdin. A read or a write moves at most CHUNK octets, the
-#                                  ref_new number ROOM + 1 has no memory, the system call number FAIL, from 1 on, fails (0: none).
+#                                  ref_new number ROOM + 1 has no memory, the system call number FAIL, from 1 on, fails (0: none), and
+#                                  each `linux_amd64_ask` does.
 #                                  Gives (EXIT OUT STATS), STATS an ff: `steps`, `blocks`, `new`, `octets` of all objects, and `err`,
 #                                  the octets on stderr
 # A state without a step is an error: so a test sees each op whose obligation is false and each block entered with other types
@@ -144,6 +145,7 @@
 									((bMmap)
 										(let ((n (word g (cadr f) 64)) (calls (+ calls 1)))
 											(if (= calls fail) (on (bits 64 error-word) h m top in calls out) (on (bits 64 top) h m (+ top (* bound (quotient (+ n (- bound 1)) bound))) in calls out))))
+									((bAsk) (on (bits 64 error-word) h m top in (+ calls 1) out))
 									((bRead bWrite)
 										(lets ((fd (word g (cadr f) 64)) (a (word g (caddr f) 64)) (n (word g (cadddr f) 64)) (calls (+ calls 1)))
 											(mapped a n)
