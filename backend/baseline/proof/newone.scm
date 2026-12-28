@@ -9,8 +9,8 @@
 		(only (backend baseline proof walk) add-theorem le)
 		(only (backend baseline proof common) offset)
 		(only (backend baseline proof ways) way way-steps)
-		(only (backend baseline proof objects) current part field-hyp vars-of set-binders nothing lifted bottom-op)
-		(only (backend baseline proof names) asks asks-way asks-text asks-classes new-name plain-name one row-of lifted-head some-op load-field up a b octets)
+		(only (backend baseline proof objects) current part field-hyp vars-of set-binders nothing lifted)
+		(only (backend baseline proof names) asks asks-way asks-text asks-classes new-name plain-name one lifted-head some-op b octets)
 		(prefix (only (backend baseline proof names) F) backend/baseline/proof/names:))
 	(export F rows)
 	(begin
@@ -51,10 +51,7 @@
 					`(Lmpd (La1i em) (eord
 						(exp (Lmpd (Lmpd anr ,(given 1 3)) (eord (exp ,(use 2 (cadr lift-1-ways) '(anlr anr))) (exp ,(use 2 (caddr lift-1-ways) '(anlr anr))))))
 						(exp ,(use 1 (car lift-1-ways) (list `(Lsyl blr_notLoad (iand ,(pth (given 1 1) 'anl) anr))))))))))
-		(define made
-			(lets ((F steps (one F 'blr_lift1 lifted-head lift-1-given lift-1 lift-1-back 0 0 lift-1-pushed
-					(append bottom-op (append a (append b (list (load-field "n" 'Fn) (load-field "v" 'Fv))))) (list 'Zv 'Fn 0 (up 'Ax) (up 'Bx) 0 0 'Fv))))
-				(cons F steps)))
+		(define made (one F 'blr_lift1 lifted-head lift-1-given lift-1 lift-1-back 0 0 lift-1-pushed lift-1-steps))
 		(define F (car made))
-		(define rows (list (row-of 'blr_lift1 lifted-head lift-1-given lift-1 lift-1-back 0 0 lift-1-pushed lift-1-steps (cdr made))))
+		(define rows (list (cdr made)))
 	))
