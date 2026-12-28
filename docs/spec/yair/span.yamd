@@ -4,60 +4,83 @@
 
 #section{Dialect span}::
 
-A borrow of octets: 1 shape for a run of octets of any owner, so that an op on octets exists once and a callee gets
-them without a copy. A direction; nothing here is implemented. Terms are those of #doc-ref("yair/core")
+A run of octets of any owner, raw memory or an object, as 1 value. An op on octets exists once, a library such as big
+integers is written once, over spans, and a callee gets octets without a copy. M-YAIR has it, by a lowering of its own that isn't proved; names
+are proposed. Terms are those of #doc-ref("yair/core")
 
 #index-sections
 
 #section{Value}
 	#list(indexed: #t)
 		#item
-			#code{(span ro)} and #code{(span rw)}: an opaque value that names a run of octets from 0 with a
-			length. No address of the machine appears here
+			#code{(span)}: an owner, an offset and a length. The octets of the owner from the offset on, as many as the length says. The
+			owner may move, the span stays right
 		#item
-			A span is a block parameter or a #code{let} name only: it is kept in no slot and is no
-			#code{any}. A #code{code} value has no environment, so no span is left once a continuation runs that does not
-			take one
+			#code{(span-pinned)}: an owner, an address and a length. Its octets never move, so their address may be given to the
+			system. The owner is there so that the collector doesn't free it while the span lives
 		#item
-			In the logic a span has a range, the octets of its owner that it names. Whoever made the span
-			knows the range; a callee does not
+			The owner is an object, or nobody: then the octets are raw memory (#doc-ref("yair/mem_raw")), whose life is up to the ghosts
+		#item
+			Both are opaque values for block parameters and #code{let} names only. They are kept in no slot and are no
+			#code{any}. A span whose owner is an object keeps it alive, as an #code{any} would
+		#item: A value gives no right to the octets by itself. Rights are ghosts (#ref{YS4})
 
 #section{Ops}
+	#code{s} is a span of either type. #code{S} is a ghost of #ref{YS4} for it
+
 	#list(indexed: #t)
 		#item: #code{(span_len s)}: the length in octets, a word
 		#item
-			#code{(span_load n s i ord thm)}: #code{n} bits at octet #code{i}, little endian; obligation
-			#code{i + n/8 <= span_len s}
-		#item: #code{(span_store n s i v ord thm)}: on #code{(span rw)} only, by validation; the same obligation
+			#code{(let (x S2) (span_load n s i ord S thm))}: #code{n} bits at octet #code{i}, little endian. #code{S2} is as #code{S}, any share of
+			the range will do; obligation #code{i + n/8 <= span_len s}. Fact: #code{x} is what #code{S} says is there
 		#item
-			#code{(span_sub s i n thm)}: a span of the same kind over #code{n} octets from octet #code{i};
-			obligation #code{i + n <= span_len s}. An #code{rw} span may be narrowed to #code{ro}
+		#item
+			A store with a #code{span_open} in place of #code{S} has the obligation #code{span_writable s} too: a fact that #code{any-span} gives where
+			the object may be written by right or by a #code{ref_open}, and #code{wasm_mem_span} always
+			#code{(let (S2) (span_store n s i v ord S thm))}: #code{S} has to be the whole right, the share 1, and #code{S2} has the
+			new octets; the same obligation
+		#item
+			#code{(span_sub s i n thm)}: a span of the same type over #code{n} octets from octet #code{i};
+			obligation #code{i + n <= span_len s}. The ghost of #code{s} may be split by a #code{view} to fit it
+		#item: #code{(span_unpin s)}: the #code{(span)} of the same octets as the #code{(span-pinned)} #code{s}. There is no way back
 
 #section{Makers}
 	1 per owner of octets, an op of the owner's dialect
 
 	#list(indexed: #t)
 		#item
-			#code{(mem_raw_span k a n thm)}: over a range of the address space
-			(#doc-ref("yair/mem_raw")); obligation #code{readable a n}, or #code{writable a n} for #code{rw}
+			#code{(let (s S) (mem_raw_span a n P thm))}: a #code{(span-pinned)} over a range of the address space
+			(#doc-ref("yair/mem_raw")); #code{P} is a #code{mem_range} or a #code{mem_roRange} of it, and #code{S} is the same as a ghost of #code{s}
 		#item
-			#code{(wasm_mem_span k m a n thm)}: over a range of a WASM memory
-			(#doc-ref("yair/wasm-mem")); obligation #code{a + n <= size m}
+			#code{(let (s S) (any-span v a n P thm))}: a #code{(span)} over the octets of the object #code{v} from octet #code{a} on; obligation
+			#code{a + n <= any_numOctets v}, and the right to read #code{v} (#ref{Y6.15}). #code{P} is a #code{ref_octets} of the same octets
+			(#doc-ref("yair/ref")), or is left out: then #code{S} is a #code{span_open}
 		#item
-			A span is made only over octets that never move. An object (#ref{Y2.7}) may move, so it has no
-			maker; its octets are read and written by the ops of the core (#ref{Y6.19})
-		#item: A new owner of octets that do not move adds 1 maker and no twin of any op on octets
+			#code{(let (s S) (wasm_mem_span m a n thm))}: a #code{(span-pinned)} over a range of a WASM memory
+			(#doc-ref("yair/wasm-mem")); obligation #code{a + n <= s} for a ghost #code{wasm_mem_atLeast m s}. #code{S} is a #code{span_open}, as anybody
+			may write a WASM memory at any time. There is no #code{P}
+		#item
+			An object that is made pinned, so that its collector never moves it, would give a #code{(span-pinned)} with itself as the owner.
+			There is no such object yet
+		#item: A new owner of octets adds 1 maker and no twin of any op on octets
 
-#section{Contracts}
+#section{Ghosts}
 	#list(indexed: #t)
 		#item
-			The contract of a call says what it may change: the octets of the #code{rw} spans it was given
-			and a private region of the callee. The #code{pre} of the continuation says that the state agrees with the
-			state at the call outside them
+			#code{span_range s w q}: the octets of #code{s} are the sequence #code{w}, and the share #code{q} of the right to them is here
+			(#ref{Y15.13}). By a #code{view} it is the ghost that the maker took, for who knows how #code{s} was made; a callee
+			doesn't, and needs not
+		#item: #code{span_roRange s w}: the same for octets that nobody will ever write again. #code{persistent}
 		#item
-			It is a formula over the state, as every #code{pre} is (#ref{Y5.3}). No ownership is passed at a
-			call and no release is proven: a later call that uses an old range breaks its own contract
-		#item: An #code{ro} span has no store by validation, so its octets are among those that did not change
+			#code{span_open s}: the octets may be read, and written if the object of #code{s} may be, by others at any time too. #code{persistent}. A
+			load with it gives any value and no fact. That is for objects of kinds that everyone may write, whose code comes without
+			a proof about contents
+		#item
+			There are no 2 types of spans for reading and for writing: whether a callee may write is said by the share it is lent, and it
+			gives the ghost back to the continuation
+		#item
+			The contract of a call says what it may change: what it takes with the share 1. What the caller keeps is in its frame
+			(#ref{Y15.8})
 		#item
 			An event of a call that takes a span holds the octets as they are at the call; the copy is in
 			the logic only
@@ -65,20 +88,23 @@ them without a copy. A direction; nothing here is implemented. Terms are those o
 #section{Lowering}
 	#list(indexed: #t)
 		#item
-			Into #code{mem_raw}, by a proven pass from YAIR to YAIR: a span becomes 2 words, an address and
-			a length; an access adds the index to the address; a maker is an addition at most. No backend knows the type
-		#item: The range of a span becomes a range of addresses, and a contract of #ref{YS4.1} a fact of #code{mem_raw}
+			By a proven pass from YAIR to YAIR, into #code{mem_raw}. A #code{(span)} becomes 3 words: the owner without its tag, 0 for nobody; an offset
+			from there; the length. The maker adds the size of the header to the offset once
 		#item
-			A lowered span is an address that nothing corrects: a collector has no map of the block
-			parameters (#ref{Y8.9}). It stays right because of #ref{YS3.3}
+			An access is at owner + offset + #code{i}, with no compare and no tag to remove, the same for memory and for objects. A compiler
+			may keep the sum in a register until the next op that may collect
+		#item
+			The collector knows from the types of the parameters which word is the owner of a span, moves the object and corrects the
+			word. Offset and length stay
+		#item: A #code{(span-pinned)} is the owner, the address and the length. #code{span_unpin} subtracts the owner from the address
+		#item: No backend knows the types
 
 #index-sections(#f)
 
 #section{Open}
 	#list(prefix: "D")
-		#item: Whether a span may go to another thread; as written (#ref{YS1.2}) it may not
+		#item: Whether a span may go to another thread
 		#item
-			#code{mem_raw} and #code{wasm_mem} have a load and a store of their own beside those of a
-			span: whether theirs stay, or every access to their octets goes through a span
-		#item: How the private region of a callee is named in a contract (#ref{YMD2})
-		#item: An op of the system call dialect takes an address and a length; where a span turns into them
+			#code{mem_raw} and the core have a load and a store of their own beside those of a span. They stay for now, as what a span is
+			lowered to; whether a frontend should still emit them
+		#item: How a wide loop over a span is written so that the bound is checked once

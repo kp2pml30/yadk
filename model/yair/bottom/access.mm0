@@ -1,0 +1,26 @@
+import "machine.mm0";
+import "../../../logic/seq/ops.mm0";
+import "../../../logic/word/pow.mm0";
+--| Names, bodies and words have to be sets, for a step names each of them. An environment is a set that gives a name 1 value at most
+def yg_set (A: class) (.a: set): wff = $ E. a a = A $;
+def yg_env (G: class) (.a .v .w: set): wff = $ yg_set G /\ A. a A. v A. w (pr a v e. G -> pr a w e. G -> v = w) $;
+theorem yg_envPut (G X V: class): $ yg_env G /\ (yg_set X /\ yg_set V) -> yg_env (yb_set G X V) $;
+--| What an environment has at the name just set and at any other
+theorem yb_atNew (G N T X: class): $ yg_set N /\ yg_set (pr T X) -> yb_at (yb_set G N (pr T X)) N T X $;
+theorem yb_atOld (G N V A T X: class): $ yg_set A /\ yg_set (pr T X) -> ~ A = N -> yb_at G A T X -> yb_at (yb_set G N V) A T X $;
+theorem yg_wordSet (N X: class): $ yb_bits N X -> yg_set (pr (yb_bv N) X) $;
+--| A memory that is a set is one after a store too
+theorem yg_writeSet (M A W K: class): $ yg_set M -> pNat A /\ bytes_seq W K -> yg_set (seq_write M A W K) $;
+--| The octets of a word, which they determine
+theorem mem_raw_leSeq (K X: class): $ mem_raw_size K -> yb_bits (pMul u8 K) X -> bytes_seq (mem_raw_le K X) K $;
+theorem mem_raw_leInj (K X Y: class): $ pNat K -> yb_bits (pMul u8 K) X -> yb_bits (pMul u8 K) Y -> mem_raw_le K X = mem_raw_le K Y -> X = Y $;
+--| What a load and a store do, among all ops
+theorem yb_opLoad (P L G M V N E: class) {a k p x: set}: $ yb_op P L (mem_raw_load a k) G M V N E <->
+  E = mz /\ E. p E. x (yb_at G a (yb_bv u40) p /\ (mem_raw_loadRel M p k x /\ (V = pr (yb_bv (pMul u8 k)) x /\ N = M))) $;
+theorem yb_opStore (P L G M V N E: class) {a k b p x: set}: $ yb_op P L (mem_raw_store a k b) G M V N E <->
+  E = mz /\ E. p E. x (yb_at G a (yb_bv u40) p /\ (yb_at G b (yb_bv (pMul u8 k)) x /\ (mem_raw_storeRel M p k x N /\ V = mz))) $;
+--| The steps from a body with an op in front are those of the op
+theorem yb_stepLet (P L: class) (t: set) {m g x f j e v n: set}: $ pr (yb_state m g (yb_let x f j)) t e. yb_step P L <->
+  E. e E. v E. n (t = pr e (yb_state n (yb_set g x v) j) /\ (yb_op P L f g m v n e /\ ~ v = mz)) $;
+theorem yb_stepDo (P L: class) (t: set) {m g f j e v n: set}: $ pr (yb_state m g (yb_do f j)) t e. yb_step P L <->
+  E. e E. v E. n (t = pr e (yb_state n g j) /\ (yb_op P L f g m v n e /\ v = mz)) $;

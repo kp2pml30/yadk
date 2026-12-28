@@ -1,0 +1,17 @@
+import "../nat/equations.mm0";
+import "../nat/peano/binders/binders.mm0";
+import "../nat/numeral/bridge.mm0";
+--| From the state `s` the steps `R` reach no state of `U`, "undefined", in less than `n` of them. That is how a contract may speak
+--| of the contracts of other code, theirs of others, and so on: of each for 1 step less
+def sp_back (R: class) (.a .b: set): class = $ relationClass a b (iterEdge b a R) $;
+def sp_safe (R U: class) (n s .k .t: set): wff = $ A. k A. t (k es. n /\ t ec. U -> ~ foldVal t (sp_back R) k s) $;
+theorem sp_safeNone (R U: class) (n s: set): $ zEmpty n -> sp_safe R U n s $;
+theorem sp_safeLess (R U: class) {n: set} (m s: set): $ finiteNat n /\ m es. n -> sp_safe R U n s -> sp_safe R U m s $;
+theorem sp_safeStep (R U: class) (s: set) {n m t: set}:
+  $ (finiteNat n /\ zSucc n m) /\ (~ s ec. U /\ A. t (iterEdge s t R -> sp_safe R U n t)) -> sp_safe R U m s $;
+--| What holds for a number if it does for all smaller ones holds for each: the rule for the blocks of a program that jump in circles
+theorem sp_below (P: class) (k: set) {n m: set}:
+  $ A. n (finiteNat n /\ A. m (m es. n -> m ec. P) -> n ec. P) -> finiteNat k -> k ec. P $;
+--| Safe for any number of steps is never undefined
+theorem sp_sound (R U: class) (s k t: set) {n: set}:
+  $ A. n (finiteNat n -> sp_safe R U n s) -> foldVal s R k t -> ~ t ec. U $;

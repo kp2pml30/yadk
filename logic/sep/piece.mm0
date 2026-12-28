@@ -1,0 +1,18 @@
+import "../nat/numeral/bridge.mm0";
+--| Pieces of a state are sets of atoms, such as "address 8 holds 1, and it is mine". The atoms of the class `S` may be shared,
+--| any other atom is in 1 piece only
+def sp_part (S: class) (h a b .x: set): wff = $ A. x (((x es. h -> x es. a \/ x es. b) /\ ((x es. a -> x es. h) /\ (x es. b -> x es. h))) /\
+  (x es. a /\ x es. b -> x ec. S)) $;
+--| A type of ghosts is the class of the pieces that it allows. `P * Q`: a piece of `P` beside one of `Q`
+def sp_sep (S P Q: class) (.h .a .b: set): class = $ {h | E. a E. b (sp_part S h a b /\ (a ec. P /\ b ec. Q))} $;
+def sp_emp (.h: set): class = $ {h | zEmpty h} $;
+def sp_le (P Q: class) (.h: set): wff = $ A. h (h ec. P -> h ec. Q) $;
+--| Ghosts that may be used any number of times
+def sp_persistent (S P: class) (.h .x: set): wff = $ A. h (h ec. P -> A. x (x es. h -> x ec. S)) $;
+theorem sp_leId (P: class): $ sp_le P P $;
+theorem sp_leTrans (P Q R: class): $ sp_le P Q -> sp_le Q R -> sp_le P R $;
+theorem sp_comm (S P Q: class): $ sp_le (sp_sep S P Q) (sp_sep S Q P) $;
+theorem sp_mono (S P Q A B: class): $ sp_le P A -> sp_le Q B -> sp_le (sp_sep S P Q) (sp_sep S A B) $;
+theorem sp_unit (S P: class): $ sp_le P (sp_sep S P sp_emp) $;
+theorem sp_dup (S P: class): $ sp_persistent S P -> sp_le P (sp_sep S P P) $;
+theorem sp_assoc (S P Q R: class): $ sp_le (sp_sep S (sp_sep S P Q) R) (sp_sep S P (sp_sep S Q R)) $;

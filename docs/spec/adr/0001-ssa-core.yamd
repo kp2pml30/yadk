@@ -42,4 +42,4 @@ Accepted, 2026-11-26. Concerns #doc-ref("yair/core")
 		#item
 			Optimizations across blocks get no help from the core: they need their own representation and a
 			proof or a validation of the way back
-		#item: The size of state terms (#ref{YD9}) is not addressed by this decision
+		#item: The size of state terms is not addressed by this decision; #ref{ADR28} removes them
