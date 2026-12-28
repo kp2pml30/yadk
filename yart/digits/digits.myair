@@ -19,7 +19,7 @@
 (macro (turn-digits to)
 	(begin (let n (digits to)) (loop turn ((i 0)) (when (< i n) (put-digit to i (int_xor (digit to i) low-mask)) (turn (+ i 1))))))
 
-# N becomes how many digits of A are left without the zeros at its end, 1 or more, for the item THEN
+# N becomes how many digits of A, which has 1 or more, are left without the zeros at its end, but at least 1, for the item THEN
 (macro (count-digits a n then)
 	(loop count ((n (digits a)))
 		(when (< 1 n) (when (= (digit a (- n 1)) 0) (count (- n 1))))
