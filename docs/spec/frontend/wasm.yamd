@@ -93,7 +93,7 @@ WASM to #doc-ref("yair/core") (F1, R3.1)
 			The trap point is defined by #code{used} on the source module, never by #code{sp}: optimizations
 			may shrink frames, they may not move the trap
 		#item
-			Invariant: octets of #code{stack} in use #code{≤ 8 × used}; with #ref{WF4.4} it gives #code{writable} for
+			Invariant: octets of #code{stack} in use #code{≤ 8 × used}; with #ref{WF4.4} it gives the ghost of the range of
 			every frame access
 		#item: A host function declares its cost in its contract
 

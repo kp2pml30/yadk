@@ -26,10 +26,10 @@ platform is proven to provide them. A direction; the contracts are not written a
 			an object, as a plain #code{any}
 		#item
 			The object and those below it that #code{yart} defines are opaque (#ref{Y2.8}). The #code{pre} gives the
-			right to read them (#ref{Y6.15}), says that they have at least these slots and what is in them, and gives no other right. #code{yart} adds no type and no
+			right to read them (#ref{Y6.15}) and says that they have at least these slots; what is in them is said by #code{ref_slotRo} ghosts (#ref{YR14.4}). No other right is given. #code{yart} adds no type and no
 			op for this
 		#item
-			The #code{pre} says what each slot holds. A slot gives an #code{any}, so a #code{code} value taken
+			The ghosts say what each slot holds. A slot gives an #code{any}, so a #code{code} value taken
 			from one is cast with a proof from it (#ref{Y6.12})
 		#item
 			The slots, with the numbers 0 to 5 in this order; a later one goes to the end
@@ -82,7 +82,7 @@ platform is proven to provide them. A direction; the contracts are not written a
 			An operation unseals what it gets. For anything but a handle of its own module, also as the 2nd directory
 			of #code{rename}, it gives an error, so no caller proves whose handle it has
 		#item
-			After #code{close} each operation is still defined and gives #code{closed}. There are no finalizers: a handle
+			After #code{close} each other operation is still defined and gives #code{closed}. There are no finalizers: a handle
 			that nobody closes stays open until the program ends
 		#item
 			2 handles may stand for 1 file, opened twice or handed over so. Closing one leaves the other open
@@ -109,6 +109,13 @@ platform is proven to provide them. A direction; the contracts are not written a
 			What fails gives 1 of these errors, the same on every platform: #code{none}, no such file; #code{exists},
 			also a directory that is not empty; #code{denied}; #code{kind}, a directory or not one; #code{full}; #code{closed};
 			#code{memory}, none for a new handle; #code{io}, any other
+		#item
+			#code{close} can't fail, its result is always 0. It promises nothing about what was written: who has to know calls #code{flush}, or
+			#code{sync} for the storage, before it, and each of them says whether it worked. A 2nd #code{close} of a handle does nothing
+			#list(style: "-")
+				#item
+					on Linux the system is called once and never again, also after #code{EINTR}, as the descriptor is free by then and may be another
+					file. #code{EBADF} is a bug of #code{yart} and ends the program; every other error is ignored
 
 #section(n: 7){IO}
 	#list(indexed: #t)
@@ -147,6 +154,34 @@ platform is proven to provide them. A direction; the contracts are not written a
 			A platform may refuse a path that another takes: #code{wasip1} refuses absolute ones and those that lead out
 			of the directory
 
+#section(n: 8){Pages}
+	Raw memory in whole units, for collectors, allocators and buffers. The names are proposed
+
+	#list(indexed: #t)
+		#item
+			The unit is 64 KiB on every platform. Sizes are counts of octets, multiples of the unit, and so are addresses. The address 0 is never given
+		#item: #code{s} is the state, 8 octets that #code{pages_start (s k kctx)} sets. Who calls holds its ghost, so 2 calls are never at once
+		#item
+			#code{pages_allocate (s n claim k kctx)}: #code{n} octets that nobody else has, or 0 if there are none. With #code{claim} 1 they
+			can be used at once, may hold anything, and come with a #code{mem_range} (#ref{YM3.5} of #doc-ref("yair/mem_raw")). With #code{claim} 0 only the
+			addresses are taken: no octet is there yet, an access is UB, and the ghost is #code{pages_taken r n}. It is used once, and a #code{view}
+			splits and joins it as it does ranges
+		#item
+			#code{pages_claim (s a n k kctx)}: takes #code{pages_taken a n} and gives a #code{mem_range} of the same octets, as if they had been claimed
+			from the start, and 0; or an error, and #code{pages_taken a n} is given back
+		#item
+			#code{pages_free (s a n k kctx)}: gives a range back, or a part of one, and takes its #code{mem_range} or its #code{pages_taken}. It
+			can't fail
+		#item
+			What is freed goes back to the system where the system takes it. Where it doesn't, it stays in a list of #code{yart}, which the
+			next #code{pages_allocate} looks through before it asks the system
+			#list(style: "-")
+				#item: #code{linux-amd64}: #code{mmap}, without access for #code{claim} 0; #code{mprotect} to claim; #code{munmap}
+				#item
+					#code{wasip1}: #code{memory.grow}, and the list, as a linear memory never shrinks. All of it is usable, so #code{claim} 0
+					takes memory at once
+		#item: Pages are no part of the objects of #ref{YT2.2}, as a program over them has raw memory in its bottom anyway
+
 #section(n: 4){Layers}
 	#code(lang: "plain")
 		graph LR
@@ -184,7 +219,7 @@ platform is proven to provide them. A direction; the contracts are not written a
 	#list(prefix: "D")
 		#item
 			What a contract says about contents: that a file in memory gives back what was written, whichever of its
-			handles was used, and what a call of other code leaves as it is (#ref{YD22}). Safety needs none of it (#ref{YR13.3}), and
+			handles was used, and what a call of other code leaves as it is (#ref{Y15}). Safety needs none of it (#ref{YR13.3}), and
 			theorems about the files of a system speak of the calls in the trace
 		#item(n: 4)
 			Imports are to be redesigned: what an #code{import} states, so that what is proven against it stays

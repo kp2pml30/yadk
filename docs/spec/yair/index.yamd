@@ -20,3 +20,4 @@ dialects, gives it (#ref{Y10.8}). A program is linked against the contracts of #
 	span.yamd
 	untrusted.yamd
 	lib.yamd
+	examples.yamd

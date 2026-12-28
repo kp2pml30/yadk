@@ -1,0 +1,11 @@
+import "code.mm0";
+--| The block `swap` of the example in docs/spec/yair/core.yamd without its ghosts: the words at `p` and `q` change places. The names
+--| 1, 2 and 3 are its parameters `p`, `q` and `ret`, 4 and 5 are `x` and `y`
+def ex_swap: class = $ yb_let u4 (mem_raw_load u1 u8) (yb_let (Tb1 u2) (mem_raw_load u2 u8)
+  (yb_do (mem_raw_store u1 u8 (Tb1 u2)) (yb_do (mem_raw_store u2 u8 u4) (yb_jumpInd (Tb1 u1) mz)))) $;
+--| Whoever holds `mem_own V 8 X * mem_own W 8 Y * R` and `code C (mem_own V 8 Y * mem_own W 8 X * R)` may enter it, for any frame `R`
+theorem ex_swapOk (P L V W X Y C Q R G: class) {n h: set}:
+  $ finiteNat n /\ yg_env G -> (yb_at G u1 (yb_bv u40) V /\ yb_at G u2 (yb_bv u40) W) /\ (yg_set C /\ yb_at G (Tb1 u1) (yb_code mz) C) ->
+    (pNat V /\ pNat W) /\ (yb_bits u40 X /\ yb_bits u40 Y) ->
+    yg_code P L n mz C Q -> A. h (h ec. yg_and (yg_own yg_all V u8 Y) (yg_and (yg_own yg_all W u8 X) R) -> pr mz h e. Q) ->
+    yg_ok P L n (yg_and (yg_own yg_all V u8 X) (yg_and (yg_own yg_all W u8 Y) R)) G ex_swap $;
