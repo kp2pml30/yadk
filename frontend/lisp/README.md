@@ -12,8 +12,7 @@ The whole was verified up to commit 58738083e, for a runtime without files and w
 
 `self/` is the compiler from core text on, 2 and 3 with the collector, as a program of this language, for Linux and WASM
 
-`cmd/lispc.sh` normally runs the compiler that
-compiled itself, and no theorem links the text of `self/` to the verified SX functions. Only tests compare the two
+`cmd/lispc.sh` normally runs the compiler that compiled itself. Only tests compare the text of `self/` with the functions of SX
 
 ```sh
 cmd/lispc.sh PROGRAM.scm PROGRAM.wasm && wasmtime PROGRAM.wasm
