@@ -53,7 +53,7 @@
 			((= k 35) (is (list 'bLts (N bn) (N (car b)) (N y)) 1))
 			((< k 39) (is (list (list-ref '(bAnd bOr bXor) (- k 36)) (N (car b)) (N y)) (cdr b)))
 			((< k 44) (is (list (list-ref '(bShlBy bLshrBy bAshrBy bDivs bRems) (- k 39)) (N bn) (N (car b)) (N y)) (cdr b)))
-			((< k 46) (is (list 'bAsk (N (modulo c (expt 2 32))) (N y) (N z) (N w) (N (car b))) 64))
+			((< k 46) (is (list 'bAsk (N (modulo c (expt 2 31))) (N y) (N z) (N w) (N (car b))) 64))
 			(else (is (list 'bLoad (N y) (N 8)) 64)))))
 (define (a-do e s)
 	(lets ((k s (pick s 4)) (y s (any-name e s)) (z s (any-name e s)))
@@ -294,7 +294,7 @@
 		# products and divisions: a name that is too high in each place, and a width of 0
 		(in-bottom 5 '(23 64 0 4096 1 1 0 0)) (in-bottom 5 '(23 64 0 2 4096 1 0 0)) (in-bottom 5 '(23 64 0 2 1 4096 0 0)) (in-bottom 6 '(23 0 0 2 3 1 0 0))
 		# a call of Linux: its number, 2 names in the list, 1 that is too high there
-		(in-bottom 8 (list 16 0 0 2 1 1 1 (expt 2 32))) (in-bottom 7 '(16 0 2 2 1 1 1 3 1 1)) (in-bottom 5 '(16 0 1 2 1 1 1 3 4096))
+		(in-bottom 8 (list 16 0 0 2 1 1 1 (expt 2 31))) (in-bottom 7 '(16 0 2 2 1 1 1 3 1 1)) (in-bottom 5 '(16 0 1 2 1 1 1 3 4096))
 		(in-body-of-objects 7 '(53 0 2 2 1 1 1 3 1 1)) (in-body-of-objects 5 '(53 0 1 2 1 1 1 3 4096)) (in-body-of-objects 5 (list 53 0 1 2 1 1 1 3 (- (expt 2 64) 1)))
 		(in-bottom 5 '(24 0 0 4096 1 1 0 0)) (in-bottom 5 '(24 0 0 2 4096 1 0 0)) (in-bottom 5 '(25 0 0 2 1 4096 0 0))
 		# the ops of 32 and 64 bits: such names, and another width than that of the operand
@@ -308,7 +308,7 @@
 # What an op uses, by the places of the words in its record: 1 is n, 2 the list, then a, b, c, d and v
 (define bottom-uses
 	'((0 2 4) (1 1 3 7) (2 3 4) (3 1 3 4 5) (4 1 3 4 5) (5 3 4 5) (6 3 4 5) (7 1 3 4) (8 1 3 4) (9 1 3 4 7) (10 3 4 7) (11 3 4) (12 3 4) (13 1 3 4)
-		(14 1 4 5) (15 4 5) (16 3 4 5 6) (17 3 4 5 6) (18 3 4) (19 4) (20 2 4) (21 2 4) (22 4) (23 1 3 4 5) (24 3 4 5) (25 3 4 5)
+		(14 1 4 5) (15 4 5) (16 2 3 4 5 6 7) (17 3 4 5 6) (18 3 4) (19 4) (20 2 4) (21 2 4) (22 4) (23 1 3 4 5) (24 3 4 5) (25 3 4 5)
 		(26 3 4 5) (27 3 4 5) (28 3 4 5) (29 1 3 4 5) (30 1 3 4 5) (31 1 3 4 5) (32 1 3 4 7) (33 1 3 4 5) (34 1 3 4) (35 1 3 4 5) (36 1 3 4 5)))
 (define object-uses (append (map (λ (u) (cons (+ 37 (car u)) (cdr u))) bottom-uses) '((74 3) (75 3 4 5) (76 4 5 6) (77 1 3 4 5) (78 1 4 5 6) (79 2 3 4 5 6 7))))
 (define lisp-uses

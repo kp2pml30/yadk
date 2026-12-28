@@ -97,7 +97,7 @@ A program of rank 0 or 1 has only records of its rank. One of rank 2 has blocks 
 | 13 | `n a b` | `n` octets at `b` |
 | 14 | `n b c` | `c` to the `n` octets at `b` |
 | 15 | `b c` | The memory at `b` is forgotten, `c` octets |
-| 16 | `a b c d v` list | Linux's call `v`, below 2^32, with the arguments `b c d` and the one in the list, if there is one. `read` is the call 0 |
+| 16 | `a b c d v` list | Linux's call `v`, below 2^31, with the arguments `b c d` and the one in the list, if there is one. `read` is the call 0 |
 | 17 | `a b c d` | Linux's `write`: the file, the address, the octets |
 | 18 | `a b` | Linux's `mmap` of `b` octets |
 | 19 | `b` | A branch: the 1st arm if `b` is 1 |

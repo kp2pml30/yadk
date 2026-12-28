@@ -372,7 +372,7 @@
 # SYSCALL number N, its result to register R
 (macro (system n r) (begin (emit (+ #x050F00000000B8 (<< n 8)) 7) (emit-registers #x8B r 0) (taken (item a) 64)))
 (block sink-ask (A)
-	(wanted (< (item v) (<< 1 32)) bad-number)
+	(wanted (< (item v) (<< 1 31)) bad-number)
 	(wanted (<= (item e) 1) bad-list)
 	(jump transfer (A (item v))))
 (block sink-write (A) (jump transfer (A 1)))
