@@ -1,0 +1,10 @@
+import "digitsum.mm0";
+import "cuts.mm0";
+import "bitdigits.mm0";
+--| The runtime's masks of 32 bits: `Q` has them all where `T` is 1, and `and` and `xor` with it give the lower digit and the turned one
+def lz_lowMask: class = $ Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1
+  (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))))))))))))))))))))) $;
+def lz_ones (T Q: class): wff = $ T = mz /\ Q = mz \/ T = u1 /\ Q = lz_lowMask $;
+theorem lz_maskAnd (X Q R: class): $ (pNat Q /\ pNat R) /\ lz_cut X lz_base Q R -> abp_isAnd u40 X lz_lowMask R $;
+theorem lz_maskXor (T Q B X: class): $ (pNat B /\ paLT B lz_base) /\ (lz_inverse T B lz_base X /\ lz_ones T Q) -> abp_isXor u40 B Q X $;
+theorem lz_onesDigit (T Q: class): $ lz_ones T Q -> lz_inverse T mz lz_base Q $;

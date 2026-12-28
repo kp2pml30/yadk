@@ -1,0 +1,37 @@
+import "paid.mm0";
+--| An environment is a set
+theorem skc_given (Q: wff) (P R N J W G K: class) (go: $ Q /\ xSet G -> skc_run P R N J W G K $): $ Q -> skc_run P R N J W G K $;
+--| What holds from any environment holds from this one, whatever names its values have
+theorem skc_anywhere (Q: wff) (P R N J W G K: class) {g: set} (go: $ Q -> skc_run P R N J W g K $): $ Q -> skc_run P R N J W G K $;
+--| The rules of `run.mm0` for `skc_run`, which count `I` down to `J`. A let of a value that isn't known: the rest for any
+theorem skc_letAny (Q: wff) (P R N J I W G X F K: class) {v: set} (hX: $ xSet X $) (hF: $ xSet F $) (hK: $ xSet K $)
+  (hJ: $ pNat J $) (hj: $ pAdd J u1 = I $) (go: $ Q -> skc_run P R N J W (yb_set G X v) K $):
+  $ Q -> skc_run P R N I W G (yb_let X F K) $;
+theorem skc_let (Q: wff) (P R N J I W G X F K C: class) {h m: set} (hX: $ xSet X $) (hF: $ xSet F $) (hK: $ xSet K $)
+  (hJ: $ pNat J $) (hj: $ pAdd J u1 = I $) (op: $ Q -> skv_op P F h m G C h m $) (go: $ Q -> skc_run P R N J W (yb_set G X C) K $):
+  $ Q -> skc_run P R N I W G (yb_let X F K) $;
+theorem skc_do (Q: wff) (P R N J I W G F K: class) (hF: $ xSet F $) (hK: $ xSet K $) (hJ: $ pNat J $) (hj: $ pAdd J u1 = I $)
+  (go: $ Q -> skc_run P R N J W G K $): $ Q -> skc_run P R N I W G (yb_do F K) $;
+theorem skc_branch (Q: wff) (P R N J I W G C K L: class) (hC: $ xSet C $) (hK: $ xSet K $) (hL: $ xSet L $)
+  (hJ: $ pNat J $) (hj: $ pAdd J u1 = I $) (yes: $ Q -> skc_run P R N J W G K $) (no: $ Q -> skc_run P R N J W G L $):
+  $ Q -> skc_run P R N I W G (yb_branch C K L) $;
+theorem skc_branch1 (Q: wff) (P R N J I W G C K L: class) (hC: $ xSet C $) (hK: $ xSet K $) (hL: $ xSet L $)
+  (hJ: $ pNat J $) (hj: $ pAdd J u1 = I $) (at: $ Q -> skv_is G C (pr (yb_bv u1) u1) $) (go: $ Q -> skc_run P R N J W G K $):
+  $ Q -> skc_run P R N I W G (yb_branch C K L) $;
+theorem skc_branch0 (Q: wff) (P R N J I W G C K L: class) (hC: $ xSet C $) (hK: $ xSet K $) (hL: $ xSet L $)
+  (hJ: $ pNat J $) (hj: $ pAdd J u1 = I $) (at: $ Q -> skv_is G C (pr (yb_bv u1) mz) $) (go: $ Q -> skc_run P R N J W G L $):
+  $ Q -> skc_run P R N I W G (yb_branch C K L) $;
+theorem skc_jump (Q: wff) (P R N J I W G B A S L: class) (hB: $ xSet B $) (hA: $ xSet A $) (hS: $ xSet S $) (hL: $ xSet L $)
+  (hJ: $ pNat J $) (hj: $ pAdd J u1 = I $) (at: $ Q -> skv_is P B (pr S L) $) (go: $ Q -> skc_run P R N J W (yb_args G A) L $):
+  $ Q -> skc_run P R N I W G (yb_jump B A) $;
+--| An argument in the environment of the block jumped to, whatever the others are
+theorem skc_argsAt (G M N X C: class): $ skv_is M N X /\ skv_is G X C -> skv_is (yb_args G M) N C $;
+--| A ref_new of `X` slots and `Y` octets leaves `U` of the octets `W`, whether there is memory or not
+theorem skc_new (Q: wff) (P R N J I W U G C D B A E M X Y S L S2 L2: class) {o: set}
+  (hC: $ xSet C $) (hD: $ xSet D $) (hB: $ xSet B $) (hA: $ xSet A $) (hE: $ xSet E $) (hM: $ xSet M $) (hX: $ xSet X $) (hY: $ xSet Y $)
+  (hS: $ xSet S $) (hL: $ xSet L $) (hS2: $ xSet S2 $) (hL2: $ xSet L2 $) (hJ: $ pNat J $) (hj: $ pAdd J u1 = I $)
+  (le: $ Q /\ pNat W -> (pNat (pAdd (pMul u8 X) Y) /\ pNat U) /\ ~ paLT W (pAdd (pAdd (pMul u8 X) Y) U) $)
+  (cnt: $ Q -> skv_is G C (pr (yb_bv u40) X) /\ skv_is G D (pr (yb_bv u40) Y) $)
+  (at: $ Q -> skv_is P B (pr S L) /\ skv_is P E (pr S2 L2) $)
+  (go: $ Q -> skc_run P R N J U (yo_newArgs G A o) L $) (no: $ Q -> skc_run P R N J U (yb_args G M) L2 $):
+  $ Q -> skc_run P R N I W G (yo_new C D B A E M) $;

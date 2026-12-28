@@ -1,0 +1,6 @@
+import "../../source/bits.mm0";
+import "codes.mm0";
+import "sums.mm0";
+--| `P` is the integer `A` modulo `2^30`: half the word that the runtime has for it
+def lz_low (A P: class) (.n: set): wff = $ pNat P /\ (A = lp_nat P /\ paLT P u20000000 \/
+  E. n (finiteNat n /\ ((A = lp_neg n /\ paLT n u20000000) /\ pAdd (ms n) P = u40000000))) $;

@@ -119,7 +119,7 @@
 		(theorem F lzMadeRow ((Y C H class) (bound x v w z a c n b r g h i x1 y set)) clo-text
 			(let ((g (λ path (apply pth (cons (up 3) path)))))
 				`(Lmpd (La1i ,(pS (num 0) V (num 3) (pS V V) V V)) (Lmpd ,(pth 'anr 'anr 'anr) (!! sx_indI1c x1 y (exp (exp (!! iald i (exp
-					(Lsyl (bi2i lzRowAt) (orld (orld (Lsyl (!! lzValueRow x v w z a c n b r g h) ,(ex '(x) (dis 4 5 (ex '(n b r g h z c)
+					(Lsyl (bi2i lzRowAt) (orld (orld (Lsyl (!! lzValueRow x v w z a c n b r g h) ,(ex '(x) (dis 4 6 (ex '(n b r g h z c)
 						`(iand (iand ,(at 3 2) ,(g 'anl 'anl)) (iand ,(g 'anl 'anr) (iand ,(g 'anr 'anl)
 							(iand ,(g 'anr 'anr 'anl) (Lsyl sktMem (iand ,(at 3 1) ,(at 3 3)))))))))))))))))))))))
 		(theorem F lzMadeRowC ((Y C H X Q B R G E Z A class) (x n b r g h z c set))

@@ -1,7 +1,8 @@
 # ya-elab -I . -I elab frontend/lisp/tests/blocks.scm [--write]: whether the proofs have the blocks of runtime.yair as they are, in
 # ../lower/proof/code.scm on the host, in ../lower/proof/blocks.mm0 as terms and in ../lower/run.scm as data of SX, for WASIp1 in
-# ../lower/run-wasip1.scm, or writes them
-(import (owl toplevel) (ya sys) (only (bootstrap sx lang sx) nat->number) (only (core form) def-text) (only (frontend sx baseline run) yo-host)
+# ../lower/run-wasip1.scm, or writes them. First the same for runtime.yair itself, which comes from the .myair files next to it
+(import (owl toplevel) (ya sys) (only (frontend lisp expand read) read-datums) (only (frontend myair expand) expand-program blocks-of strip)
+	(only (frontend myair print) print-blocks) (only (bootstrap sx lang sx) nat->number) (only (core form) def-text) (only (frontend sx baseline run) yo-host)
 	(only (frontend lisp lower proof blocks) runtime-statements) (only (frontend lisp lower wasip1) wasip1-calls)
 	(only (frontend lisp tests runtime) runtime))
 
@@ -47,10 +48,20 @@
 		(let loop ((x (literals data)) (n 0) (out ""))
 			(if (eq? x 'Nil) (str out "Nil" (make-string n #\))) (loop (caddr x) (+ n 1) (str out (wrap (str "(Cons " (cadr x)) "  ")))))
 		"))))\n"))
+# the text of runtime.yair
+(define (expanded fs)
+	(let ((ds (foldr
+				(λ (n r) (let ((f (str "frontend/lisp/lower/" n ".myair"))) (append (read-datums f (string->bytes (read-file-string fs f))) r)))
+				'() '("runtime" "bigint" "bits" "program"))))
+		(str "# Written by frontend/lisp/tests/blocks.scm from runtime.myair, bigint.myair, bits.myair and program.myair\n"
+			(foldr (λ (d r) (if (eq? (car (strip d)) 'dialect) (str (strip d) "\n" r) r)) "" ds) (print-blocks (blocks-of (expand-program ds))))))
+(define yair "frontend/lisp/lower/runtime.yair")
 (define (main sys)
-	(let* ((write? (member "--write" (cdr (command-line sys)))) (fs (sys-fs sys)) (data (runtime fs)) (all (yo-host data))
+	(let* ((write? (member "--write" (cdr (command-line sys)))) (fs (sys-fs sys)) (text (expanded fs))
+			(data (begin (if write? (write-file-string fs yair text)) (runtime fs))) (all (yo-host data))
 			(blocks (map cdr (take all (- (length all) 1)))))
-		(let loop ((files (list (cons "frontend/lisp/lower/proof/code.scm" (code-text blocks))
+		(let loop ((files (list (cons yair text)
+					(cons "frontend/lisp/lower/proof/code.scm" (code-text blocks))
 					(cons "frontend/lisp/lower/proof/blocks.mm0" (mm0-text blocks))
 					(cons "frontend/lisp/lower/run.scm" (run-text "" "the blocks of runtime.yair" data))
 					(cons "frontend/lisp/lower/run-wasip1.scm"
@@ -59,4 +70,4 @@
 				((null? files) (write-stdout sys (str "lisp runtime as terms: " bad " differ\n")) (if (= bad 0) 0 1))
 				(write? (write-file-string fs (car (car files)) (cdr (car files))) (loop (cdr files) bad))
 				((equal? (cdr (car files)) (read-file-string fs (car (car files)))) (loop (cdr files) bad))
-				(else (write-stderr sys (str (car (car files)) ": not what runtime.yair gives\n")) (loop (cdr files) (+ bad 1)))))))
+				(else (write-stderr sys (str (car (car files)) ": not what the .myair files give\n")) (loop (cdr files) (+ bad 1)))))))

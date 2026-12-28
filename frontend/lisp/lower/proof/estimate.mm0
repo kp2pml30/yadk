@@ -1,0 +1,23 @@
+import "window.mm0";
+import "orsum.mm0";
+import "digitprod.mm0";
+--| What a round of the division reads of the rest `V`, whose divisor `B` has the first digit at place `J` and is taken off from place `Q` on:
+--| the digits `c` and `p`, and `u` below them, of which `h` moves over the place of `p`
+def lz_estimated (D J Q V B A S Z T: class) (.x .c .y .p .u .h: set): wff = $ E. x E. c E. y E. p E. u E. h (
+  (((lz_digits D (pAdd (ms J) Q) x /\ lz_digitAt D (pAdd (ms J) Q) c) /\ (lz_digitAt D (pAdd J Q) p /\ lz_under D (pAdd J Q) u)) /\
+    (V = pAdd x (pMul c (lz_weight (pAdd (ms J) Q))) /\ (finiteNat h /\ word_div u Z h))) /\
+  lz_windowed y p c h (lz_weight Q) V B (lz_weight J) A S Z T) $;
+theorem lz_estimate (D J Q V B A S Z T: class):
+  $ ((lz_topped B (lz_weight J) A S Z T /\ (pNat J /\ pNat Q)) /\ (lz_digits D (ms (pAdd (ms J) Q)) V /\ paLT V (pMul (pMul B (lz_weight Q)) lz_base))) ->
+    lz_estimated D J Q V B A S Z T $;
+--| The words of the window
+theorem lz_estimateWords (X D C H G V B P A K J T: class): $ lz_windowed X D C H G V B P A (pow2 K) (pow2 J) T /\ pNat K ->
+  ((paLT (pMul C (pow2 (pAdd K u20))) word_mod64 /\ paLT (pMul D (pow2 K)) word_mod64) /\
+    (paLT (pAdd H (pMul D (pow2 K))) word_mod64 /\ paLT (pAdd (pAdd H (pMul D (pow2 K))) (pMul C (pow2 (pAdd K u20)))) word_mod64)) /\
+  lz_window C D (pow2 K) H = pAdd (pAdd H (pMul D (pow2 K))) (pMul C (pow2 (pAdd K u20))) $;
+theorem lz_estimateOrs (X D C H G V B P A K J T: class): $ lz_windowed X D C H G V B P A (pow2 K) (pow2 J) T /\ ((pNat K /\ pNat J) /\ pAdd K J = u20) ->
+  abp_isOr u40 (pMul D (pow2 K)) H (pAdd H (pMul D (pow2 K))) /\
+  abp_isOr u40 (pMul C (pow2 (pAdd K u20))) (pAdd H (pMul D (pow2 K))) (pAdd (pAdd H (pMul D (pow2 K))) (pMul C (pow2 (pAdd K u20)))) $;
+--| Its quotient `E` never takes too much off, and is 0 only where the first digit is
+theorem lz_estimateCase (X D C H G V B P A S Z T E R: class): $ (lz_windowed X D C H G V B P A S Z T /\ (pNat E /\ pNat R)) /\ lz_cut (lz_window C D S H) T E R ->
+  (E = mz -> C = mz) /\ ~ paLT V (pMul (pMul B E) G) $;

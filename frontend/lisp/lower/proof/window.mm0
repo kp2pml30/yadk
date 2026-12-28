@@ -1,0 +1,14 @@
+import "guess.mm0";
+--| A round of the division: the rest `V` has the digits `C` and `D` above `X`, of which `H` moves over the place of `D`, and is less than the
+--| divisor `B` one place higher; `A` is the first digit of `B`, `P` and `G` are what digits count there and at the place, and `T` is above
+--| the first digits of `B`
+def lz_topped (B P A S Z T: class): wff = $ (((pNat A /\ pNat B) /\ (pNat P /\ pNat T)) /\ lz_split S Z) /\
+  ((paLT (pMul A S) lz_base /\ paLT B (pMul (ms A) P)) /\ (~ paLT lz_base T /\ ~ paLT (pMul T P) (pMul B S))) $;
+def lz_windowed (X D C H G V B P A S Z T: class): wff = $ (((pNat X /\ pNat D) /\ (pNat C /\ pNat H)) /\ (pNat G /\ lz_topped B P A S Z T)) /\
+  (((paLT D lz_base /\ paLT H S) /\ ~ paLT (pMul X S) (pMul H (pMul P G))) /\
+    (V = pAdd (pAdd X (pMul D (pMul P G))) (pMul C (pMul (pMul P G) lz_base)) /\ paLT V (pMul (pMul B G) lz_base))) $;
+def lz_window (C D S H: class): class = $ pAdd (pMul (pAdd (pMul C lz_base) D) S) H $;
+theorem lz_windowWord (X D C H G V B P A S Z T: class): $ lz_windowed X D C H G V B P A S Z T -> paLT (lz_window C D S H) word_mod64 $;
+theorem lz_windowQuotient (X D C H G V B P A S Z T E: class): $ (lz_windowed X D C H G V B P A S Z T /\ pNat E) /\ ~ paLT (lz_window C D S H) (pMul E T) ->
+  ~ paLT V (pMul (pMul B E) G) $;
+theorem lz_windowLess (X D C H G V B P A S Z T: class): $ lz_windowed X D C H G V B P A S Z T /\ paLT (lz_window C D S H) T -> C = mz $;

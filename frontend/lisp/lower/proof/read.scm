@@ -47,7 +47,7 @@
 		# -- A value
 
 		(define shut
-			'(:steps (by decide lz_word lz_takes lz_slot lz_octets lz_code ll_within ll_drop lz_member
+			'(:steps (by decide lz_word lz_takes lz_slot lz_octets lz_code ll_within ll_drop lz_member lz_hasOctets lz_digits lz_isWide lz_weight mem_raw_loadRel
 				(same lzWordC lzSlotC lzOctetsC lzCodeC lzWithinC lzMemberC ldrDropC lzTakesC lzBytesC lzArgsC lzBlockC))))
 		(theorem F lzPairRow ((Y C H I class) (x v w set))
 			#"lz_valueRow Y C H I (lz_mValue x (lm_pair v w)) -> lz_word H x lz_isPair /\ (lzHas I H x mz v /\ lzHas I H x u1 w)" shut)

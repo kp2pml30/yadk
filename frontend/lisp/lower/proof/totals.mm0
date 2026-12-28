@@ -1,0 +1,7 @@
+import "summed.mm0";
+import "ready.mm0";
+--| What the block `sum` makes is a value of `+` with `D` = 0, and of `-` with the other sign of the 2nd number and `D` = 1
+theorem lz_totalSome (A F B Q D: class) {x: set}: $ (pNat A /\ pNat B) /\ (lz_bit F /\ (lz_bit Q /\ lz_bit D)) -> E. x lz_total x A F B Q D $;
+theorem lz_totalAdd (V W X A F B Q: class): $ ((pNat A /\ pNat B) /\ (lz_signs V A F /\ lz_signs W B Q)) /\ lz_total X A F B Q mz -> lp_arith lp_add V W X $;
+theorem lz_totalSub (V W X A F B Q R: class): $ (((pNat A /\ pNat B) /\ (lz_signs V A F /\ lz_signs W B Q)) /\ lz_differs Q u1 R) /\ lz_total X A F B R u1 ->
+  lp_arith lp_sub V W X $;

@@ -82,22 +82,22 @@
 		(define (set-of env n v) `(ax_mp (iani ,env (iani ,(num n) ,v)) skvSetSet))
 		(define (here n v) `(La1i (ax_mp (iani ,(num n) ,v) skv_here)))
 		(define (past n k p) `(Lsyl skv_there (iand (La1i ,(ne n k)) ,p)))
-		(theorem F pub lz_storeWordRun ((Q wff) (I T P X K H M G R N S D E V W J B class) (o set) (bound h d f set) (hG #"xSet G") (hV #"xSet V") (hW #"xSet W") (hJ #"xSet J")
-				(is #"Q -> (skv_is G u1 (pr yo_any (yo_ofObj o)) /\ lz_makingOf K H R N S D o) /\ (lz_laid D N E V /\ ((yb_bits u40 V /\ yb_bits u40 W) /\ ~ paLT N (pAdd V u8)))")
-				(go #"Q /\ ((lz_makingOf K h R N S d o /\ lz_laid d N (io_cat E (mem_raw_le u8 W)) (pAdd V u8)) /\ lz_carries G f mz) -> skr_run I T P X h M f J B"))
+		(theorem F pub lz_storeRun ((Q wff) (I T P X K H M G R N S D V W J B class) (o set) (bound h d f set) (hG #"xSet G") (hV #"xSet V") (hW #"xSet W") (hJ #"xSet J")
+				(is #"Q -> (skv_is G u1 (pr yo_any (yo_ofObj o)) /\ lz_makingOf K H R N S D o) /\ ((yb_bits u40 V /\ yb_bits u40 W) /\ E. d mem_raw_storeRel D V u8 W d)")
+				(go #"Q /\ ((lz_makingOf K h R N S d o /\ mem_raw_storeRel D V u8 W d) /\ lz_carries G f mz) -> skr_run I T P X h M f J B"))
 			#"Q -> skr_run I T P X H M G (lz_storeWord V W J) B"
 			(let* ((base (λ (d . path) (apply pth `((Lsyl is ,(up d)) ,@path)))) (store (pS (num 10) (num 9) (num 8) (num 1) (num 3) (num 4))) (v (word-of 'hV)) (w (word-of 'hW))
 					(env (set-of (set-of 'hG 3 v) 4 w)))
 				`(skr_sets
-					(skr_let ,(num 3) ,(number 'hV) ,(pS (num 5) (num 4) (number 'hW) (pS (num 6) store 'hJ)) ,(const-of (base 1 'anr 'anr 'anl 'anl))
-						(skr_let ,(num 4) ,(number 'hW) ,(pS (num 6) store 'hJ) ,(const-of (base 1 'anr 'anr 'anl 'anr))
-							,(uses '(d) `(Lsyl (!! lzvStore d) (iand ,(base 1 'anl 'anr 'anr 'anl 'anr 'anr 'anr) ,(base 1 'anr)))
+					(skr_let ,(num 3) ,(number 'hV) ,(pS (num 5) (num 4) (number 'hW) (pS (num 6) store 'hJ)) ,(const-of (base 1 'anr 'anl 'anl))
+						(skr_let ,(num 4) ,(number 'hW) ,(pS (num 6) store 'hJ) ,(const-of (base 1 'anr 'anl 'anr))
+							,(uses '(d) (base 1 'anr 'anr)
 								`(skr_do ,store hJ
 									(Lsyl (skv_opWriteOctets ,(num 1) ,(num 3) ,(num 4) ,(num 8) ,(num 64) lzEight8)
 										(iand ,(at 2 1) (iand
 											(iand
 												(iand ,(past 1 4 (past 1 3 (base 2 'anl 'anl))) ,(base 2 'anl 'anr 'anr))
-												(iand (iand ,(past 3 4 (here 3 v)) ,(here 4 w)) ,(fst 'anr)))
+												(iand (iand ,(past 3 4 (here 3 v)) ,(here 4 w)) anr))
 											(La1i (iani (iani hV hW) ,V)))))
 									(!! opsUse h (Lsyl skvSetSet (iand ,(fst (at 2 1)) (La1i (iani ,V (ax_mp ,V lzObjectSet)))))
 										(!! opsUse f (La1i ,env)
@@ -105,6 +105,25 @@
 												(Lsyl go (iand ,(up 4) (iand
 													(iand (mpbird (Lsyl lzyMakingC ,(at 2 1))
 															(Lsyl lzyMakingSet (iand ,(base 4 'anl 'anr) (iand ,(base 4 'anl 'anr 'anr 'anl 'anr 'anr 'anl) (La1i ,V)))))
-														,(snd (at 3 1)))
+														,(at 3 1))
 													(mpbird (Lsyl lzCarriesC anr) (La1i lzyBoth)))))))))))))))
+		(theorem F lzvLaidD ((D A N E I class)) #"D = A -> (lz_laid D N E I <-> lz_laid A N E I)" (proof (by congr)))
+		(theorem F lzvStored ((D N E V W A class) (bound d set))
+			(str #"(xSet D /\ (lz_laid D N E V /\ ((yb_bits u40 V /\ yb_bits u40 W) /\ ~ paLT N (pAdd V u8)))) /\ mem_raw_storeRel D V u8 W A -> "
+				"lz_laid A N (io_cat E (mem_raw_le u8 W)) (pAdd V u8)")
+			(uses '(d) '(Lsyl (!! lzvStore d) anl)
+				`(mpbird (Lsyl lzvLaidD (mEqTrd ,(pth 'anl 'anr 'anr 'anr) (opsSym ,(pth 'anr 'anl 'anr 'anr)))) ,(snd 'anr))))
+		(theorem F lzvStoredAt ((D N E V W A class))
+			(str #"(xSet D /\ (lz_laid D N E V /\ ((yb_bits u40 V /\ yb_bits u40 W) /\ ~ paLT N (pAdd V u8)))) /\ mem_raw_storeRel D V u8 W A -> "
+				"lz_laid A N (io_cat E (mem_raw_le u8 W)) (pAdd V u8)") (named '(!! lzvStored d)))
+		(theorem F pub lz_storeWordRun ((Q wff) (I T P X K H M G R N S D E V W J B class) (o set) (bound h d f set) (hG #"xSet G") (hV #"xSet V") (hW #"xSet W") (hJ #"xSet J")
+				(is #"Q -> (skv_is G u1 (pr yo_any (yo_ofObj o)) /\ lz_makingOf K H R N S D o) /\ (lz_laid D N E V /\ ((yb_bits u40 V /\ yb_bits u40 W) /\ ~ paLT N (pAdd V u8)))")
+				(go #"Q /\ ((lz_makingOf K h R N S d o /\ lz_laid d N (io_cat E (mem_raw_le u8 W)) (pAdd V u8)) /\ lz_carries G f mz) -> skr_run I T P X h M f J B"))
+			#"Q -> skr_run I T P X H M G (lz_storeWord V W J) B"
+			(let ((stored `(iand ,(pth 'is 'anl 'anr 'anr 'anl 'anr 'anr 'anr) (Lsyl anr is))))
+				`(!! lz_storeRun h d f hG hV hW hJ
+					(iand (Lsyl anl is) (iand ,(pth 'is 'anr 'anr 'anl),(map-ex '(d) `(Lsyl (!! lzvStore d) ,stored) '(Lsyl anl anr))))
+					(Lsyl go (iand anl (iand
+						(iand ,(pth 'anr 'anl 'anl) (Lsyl lzvStoredAt (iand (Lsyl ,stored anl) ,(pth 'anr 'anl 'anr))))
+						,(snd 'anr)))))))
 		))

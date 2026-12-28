@@ -31,6 +31,14 @@
 (define (all ok? l) (or (null? l) (and (ok? (car l)) (all ok? (cdr l)))))
 (define (list-ref l n) (if (= n 0) (car l) (list-ref (cdr l) (- n 1))))
 
+# each bit the other way round
+(define (bnot n) (- -1 n))
+# N to the power K, from 0 on, by squaring: a square that is not needed is not made, as it may be too big
+(define (expt n k)
+	(if (< k 0) (error "expt: negative exponent")
+		(let loop ((n n) (k k) (r 1))
+			(let ((r (if (= (band k 1) 0) r (* r n)))) (if (< k 2) r (loop (* n n) (>> k 1) r))))))
+
 # by structure; closures have none
 (define (equal? a b)
 	(cond

@@ -51,7 +51,8 @@ limited "$wasmtime" "$dir/0.wasm" <"$dir" >"$dir/out" 2>"$dir/err" || got=$?
 [[ $got == 1 ]] || fail "0 reads a directory: exit $got"
 ends 1 1 && [[ $(<"$dir/out") == A && $(<"$dir/err") == "error: no such thing" ]] || fail "1: other output"
 ends 2 0 && [[ $(<"$dir/out") == "(000300000000000000" ]] || fail "2: other output"
-ends 3 2 && [[ ! -s $dir/out ]] || fail "3: other output"
+# 21 is the first digit
+ends 3 0 && [[ $(<"$dir/out") == -E47483648 ]] || fail "3: other output"
 n=4
 for size in 65536 65537 200000; do
 	ends "$n" 0 && as "$size" | cmp - "$dir/out"

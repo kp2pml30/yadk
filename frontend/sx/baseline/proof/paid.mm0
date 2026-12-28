@@ -1,0 +1,23 @@
+import "new.mm0";
+--| The octets that a step from the body `K` asks for: those of the object of a `ref_new`, 8 for each slot; else none
+def skc_asks (G K W: class) (.r .b .j .a .c .d .x .y: set): wff = $
+  E. r E. b E. j E. a E. c E. d E. x E. y (K = yo_new r b j a c d /\
+    ((yb_at G r (yb_bv u40) x /\ yb_at G b (yb_bv u40) y) /\ W = pAdd (pMul u8 x) y)) \/
+  ~ E. r E. b E. j E. a E. c E. d K = yo_new r b j a c d /\ W = mz $;
+--| The steps of the machine that do not start in `R`, beside counts of the steps so far and of the octets that they asked for
+def skc_counts (P R: class) (.x .y .s .e .z .l .v .h .m .g .k .w: set): class = $ relationClass x y (
+  E. s E. e E. z E. l E. v E. h E. m E. g E. k E. w (
+    (((s = yo_state h m g k /\ skc_asks g k w) /\ pr s (pr e z) e. yo_step P) /\ ~ s e. R) /\
+    (x = pr s (pr l v) /\ y = pr z (pr (ms l) (pAdd v w))))) $;
+--| From the state `S` no run takes more than `N` steps, or asks for more than `W` octets, before it is in `R`
+def skc_within (P R S N W: class) (.l .v .x .y .z .k .u: set): wff = $ A. l A. v A. x A. y (
+  (pNat l /\ pNat v) /\ (x = pr S (pr l v) /\ io_chain x (skc_counts P R) y) ->
+  E. z E. k E. u (y = pr z (pr k u) /\ (~ paLT (pAdd l N) k /\ ~ paLT (pAdd v W) u))) $;
+--| From the environment `G` and the body `K` it is `N` steps and the numeral `J` more, whatever the store and the memory are
+def skc_run (P R N J W G K: class) (.h .m: set): wff =
+  $ ((pNat N /\ pNat J) /\ pNat W) /\ xSet G -> A. h A. m skc_within P R (yo_state h m G K) (pAdd N J) W $;
+--| What a smaller budget is enough for, a larger one is
+theorem skc_less (Q: wff) (P R N J W G K N2 J2 W2: class) (n: $ Q -> (pNat N2 /\ pNat J2) /\ pNat W2 $)
+  (le: $ Q -> ~ paLT (pAdd N J) (pAdd N2 J2) /\ ~ paLT W W2 $) (go: $ Q -> skc_run P R N2 J2 W2 G K $): $ Q -> skc_run P R N J W G K $;
+--| Nothing is counted from a state in `R` on
+theorem skc_end (Q: wff) (P R N J W G K: class) {h m g: set} (hK: $ xSet K $) (on: $ yo_state h m g K e. R $): $ Q -> skc_run P R N J W G K $;

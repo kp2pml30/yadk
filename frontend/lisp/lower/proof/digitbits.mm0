@@ -1,0 +1,8 @@
+import "masks.mm0";
+--| `C` is digit `J` of the number `X`
+def lz_digitIs (X J C: class) (.l .h: set): wff = $ (pNat J /\ (pNat C /\ paLT C lz_base)) /\ E. l E. h (((pNat l /\ pNat h) /\ paLT l (lz_weight J)) /\
+  X = pAdd l (pMul (pAdd C (pMul h lz_base)) (lz_weight J))) $;
+--| Octets have the lowest `J` digits of the number `O`, whose next digit is `C`
+def lz_lowDigits (D J O: class) (.l .h: set): wff = $ E. l E. h ((lz_digits D J l /\ pNat h) /\ O = pAdd l (pMul h (lz_weight J))) $;
+def lz_lowNext (D J O C: class) (.l .h: set): wff = $ (pNat C /\ paLT C lz_base) /\ E. l E. h ((lz_digits D J l /\ pNat h) /\
+  O = pAdd l (pMul (pAdd C (pMul h lz_base)) (lz_weight J))) $;

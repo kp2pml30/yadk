@@ -1,0 +1,4 @@
+import "bitdigits.mm0";
+--| `or` of a multiple of a power of 2 and a number below that power is their sum
+theorem lz_orSum (W D A X Y R: class): $ ((pNat W /\ pNat D) /\ (pAdd W D = u40 /\ (lz_hasBits W Y /\ pNat A))) /\ (X = pMul A (pow2 W) /\ R = pAdd Y X) ->
+  abp_isOr u40 X Y R $;

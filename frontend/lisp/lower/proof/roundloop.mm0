@@ -1,0 +1,5 @@
+import "compares.mm0";
+import "estimate.mm0";
+import "twomade.mm0";
+--| 2 new objects, the 1st with the octets `D` and the 2nd with the octets `E`
+def lz_madeBoth (H N D X G M E Y: class) (.j: set): wff = $ E. j (lz_madeAt H j N D X /\ lz_madeAt j G M E Y) $;

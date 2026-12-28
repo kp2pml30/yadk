@@ -1,0 +1,8 @@
+import "digitloop.mm0";
+import "digitadd.mm0";
+--| The sign `G` is the other one than `F`
+def lz_flips (F G: class): wff = $ F = mz /\ G = u1 \/ F = u1 /\ G = mz $;
+--| The octets `D` have the digits of `E` from digit `I` on; and digits below it that lack to `lz_base - 1` what `E` has
+def lz_digitsFrom (E D I: class) (.j .b: set): wff = $ A. j A. b (~ paLT j I /\ lz_digitAt E j b -> lz_digitAt D j b) $;
+def lz_turning (E D I: class) (.s .v: set): wff = $ E. s E. v ((lz_digits E I s /\ lz_digits D I v) /\
+  (lz_inverse u1 s (lz_weight I) v /\ lz_digitsFrom E D I)) $;

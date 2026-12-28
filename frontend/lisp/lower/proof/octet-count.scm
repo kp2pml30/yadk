@@ -35,6 +35,7 @@
 		(theorem F lzTallyHalf ((Q W class)) #"(pNat Q /\ W = pMul u2 Q) /\ paLT W (Tb0 u100) -> paLT Q u8000000 /\ paLT Q word_mod8"
 			(split '(La1i em) `(iand (Lsyl lzTallyFar (iand ,(pth 'anl 'anl 'anl) anr)) anr) '(sylc absurd (Lsyl lzTallyHigh (iand (Lsyl anl anl) anr)) anlr)))
 		(theorem F lzTallyTwice ((B W class)) #"(pNat B /\ paLT B word_mod8) /\ W = pMul u2 B -> paLT W (Tb0 u100)" (proof (by lia :cert ((0 1) (1 2)))))
+		(theorem F lzTallyUnder ((W class)) #"pNat W /\ paLT W (Tb0 u100) -> paLT W u80000000" (proof (by lia :cert ((0 1)))))
 		(theorem F lzTallyLast ((N D class)) (str "((pNat N /\\ pNat D) /\\ pAdd N (ms D) = u8000000) /\\ D = mz -> N = " last) (proof (by lia :cert ((0 1) (1 -1)))))
 		(theorem F lzTallyMore ((N D A class))
 			(str "((pNat N /\\ pNat A) /\\ pAdd N (ms D) = u8000000) /\\ D = ms A -> ~ N = " last " /\\ (pAdd (pAdd N u1) (ms A) = u8000000 /\\ paLT (pAdd N u1) word_mod64)")
@@ -164,7 +165,7 @@
 								((equal 64 0 nat-n (lit most) (λ (d) (fst (more d)))) k d env (λ (env) (let ((k (after 1 k))) (branch k d env 0 (next (else-of k) d env)))))))))))
 					(found (λ (k d env)
 						(note `(Lsyl lzTallyHalf (iand ,(half d) ,(at d 12)))
-							(note `(mEqTrd ,(at 13 5) (Lsyl lzPairHead (Lsyl lzHalfNat (iand (iand (Lsyl lz_wordNumber (iand ,(object 13) (mpbid ,(int 13) ,(at 13 11)))) ,(half 13)) ,(fst 'anr)))))
+							(note `(mEqTrd ,(at 13 5) (Lsyl lzPairHead (Lsyl lzHalfNat (iand (iand (Lsyl lz_wordNumber (iand ,(object 13) (iand (mpbid ,(int 13) ,(at 13 11)) (Lsyl lzTallyUnder (iand ,(nat-e 13) ,(at 13 12)))))) ,(half 13)) ,(fst 'anr)))))
 								(end k 14 env)))))
 					(bit (λ (b) (cons (num b) (as-bit b (λ (d) (at d 12)))))))
 				(λ (k d env)

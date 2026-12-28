@@ -7,16 +7,19 @@
 # octets that are UTF-8 as a text; nothing looks whether they are
 (define (bytes->string l) (typed 'utf8 (list->bytevector l)))
 
-# The octets of an integer in decimal before those of L. All sums are of negative numbers, whose range is the wider one, and there is
-# no division
-(define (decimal n l) (if (< n 0) (cons #\- (digits n (powers n -1 '()) l)) (digits (- 0 n) (powers (- 0 n) -1 '()) l)))
+# the octets of an integer in decimal before those of L
+(define (decimal n l) (if (< n 0) (cons #\- (decimal-of (- 0 n) l)) (decimal-of n l)))
+# N isn't negative; 8 digits at a time
+(define (decimal-of n l)
+	(if (< n 100000000) (digits n (powers n 1 '()) l)
+		(decimal-of (quotient n 100000000) (digits (remainder n 100000000) '(10000000 1000000 100000 10000 1000 100 10 1) l))))
 # the powers of 10 that go into N, the biggest one first, from P on
 (define (powers n p l)
 	(let loop ((k 9) (s p) (r (- n p)))
-		(cond ((= k 0) (powers n s (cons p l))) ((< p r) (cons p l)) (else (loop (- k 1) (+ s p) (- r p))))))
+		(cond ((= k 0) (powers n s (cons p l))) ((< r p) (cons p l)) (else (loop (- k 1) (+ s p) (- r p))))))
 (define (digits n ps l)
 	(if (null? ps) l
-		(let loop ((n n) (d #\0)) (if (< (car ps) n) (cons d (digits n (cdr ps) l)) (loop (- n (car ps)) (+ d 1))))))
+		(let loop ((n n) (d #\0)) (if (< n (car ps)) (cons d (digits n (cdr ps) l)) (loop (- n (car ps)) (+ d 1))))))
 # the text of texts and integers side by side
 (define (str . xs) (text-of xs))
 (define (text-of xs)

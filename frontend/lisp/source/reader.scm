@@ -207,8 +207,8 @@
 				(cons (ilist (sym "eqv?") '(6 . 5))
 					(zip (λ (s n) (ilist (sym s) 6 n))
 						'("cons" "car" "cdr" "null?" "pair?" "eq?" "+" "-" "*" "quotient" "remainder" "=" "<" "integer?" "symbol?" "boolean?" "procedure?"
-							"bytevector?" "list->bytevector" "bytevector-length" "bytevector-u8-ref" "typed?" "typed" "type-name" "inner" "error")
-						(iota 0 1 26)))))
+							"bytevector?" "list->bytevector" "bytevector-length" "bytevector-u8-ref" "typed?" "typed" "type-name" "inner" "error" "<<" ">>" "band" "bior" "bxor")
+						(iota 0 1 31)))))
 		(define (pair-datum? d) (= (car d) 2))
 		# the items of a datum that is a list, else #f
 		(define (items d)

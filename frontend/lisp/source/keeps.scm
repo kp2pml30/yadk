@@ -69,7 +69,9 @@
 		(define F
 			(add-decided F 'klBinary '((n x y v set)) (str "(" (fine 0 'x) " /\\ " (fine 0 'y) ") /\\ lp_binary n x y v -> " (fine 0 'v)) 'lp_small 'x_seq 'bytes_at))
 		(define F (add-decided F 'klArith '((n x y v set)) (str "lp_arith n x y v -> " (fine 0 'v)) '(through klDiff)))
-		(define F (add-decided F 'klPureRow '((n a v set)) (str (fine 0 'a) " /\\ rwPure n a v -> " (fine 0 'v)) '(through klUnary klBinary klArith)))
+		(define F (add-decided F 'klInt '((v set)) (str "lp_isInt v -> " (fine 0 'v)) '(through klDiff)))
+		(theorem F klBits ((n x y v set)) (str "lp_bits n x y v -> " (fine 0 'v)) '(Lsyl klInt (Lsyl anr lp_bitsInts)))
+		(define F (add-decided F 'klPureRow '((n a v set)) (str (fine 0 'a) " /\\ rwPure n a v -> " (fine 0 'v)) '(through klUnary klBinary klArith klBits)))
 		(theorem F klPure ((n a v set)) (str (fine 0 'a) " /\\ lp_pure n a v -> " (fine 0 'v)) '(Lsyl klPureRow (anim2 rwPureOf)))
 		(theorem F klPureC ((N A V M B W class)) #"N = M /\ (A = B /\ V = W) -> (lp_pure N A V <-> lp_pure M B W)" (proof (by congr)))
 		(theorem F klOperationC ((N A E V M B D W class)) #"N = M /\ (A = B /\ (E = D /\ V = W)) -> (lp_operation N A E V <-> lp_operation M B D W)" (proof (by congr)))
