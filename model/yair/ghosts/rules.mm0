@@ -1,0 +1,23 @@
+import "program.mm0";
+--| The values that op `F` may give are those of `U`. It has one, whatever the memory is, and does nothing else
+def yg_gives (P L G F U: class) (.m .v .u .e: set): wff = $ (E. v v ec. U /\ A. v (v ec. U -> ~ v = mz)) /\
+  A. m A. v A. u A. e (yb_op P L F G m v u e <-> e = mz /\ (u = m /\ v ec. U)) $;
+def yg_just (V: class) (.v: set): class = $ {v | v = V} $;
+theorem yg_okExit (P L Q G C W: class) {n: set}:
+  $ finiteNat n -> yg_env G /\ (yg_set C /\ yg_set W) -> yb_at G C (yb_bv u40) W -> yg_ok P L n Q G (linux_amd64_exit C) $;
+--| In each arm the condition is known
+theorem yg_okBranch (P L Q G C X I J: class) {n: set}: $ finiteNat n -> yg_env G /\ (yg_set C /\ (yg_set I /\ yg_set J)) ->
+  yb_at G C (yb_bv u1) X /\ (X = u1 \/ X = mz) -> (X = u1 -> yg_ok P L n Q G I) -> (X = mz -> yg_ok P L n Q G J) -> yg_ok P L n Q G (yb_branch C I J) $;
+--| The word `W` of the block is not known, so its contract is to hold for any
+theorem yg_okJump (P L S K Q R G B A: class) {n w: set}: $ finiteNat n -> yg_env G /\ (yg_set B /\ (yg_set K /\ yg_set A)) ->
+  yb_layout P L /\ (pr B (pr S K) e. P /\ (yb_argsOk G A /\ S = yb_types (yb_args G A))) ->
+  A. w (pr B w e. L -> yg_code P L n S w Q) -> yg_enters n R (yb_args G A) Q -> yg_ok P L n R G (yb_jump B A) $;
+--| Any op that only gives a value
+theorem yg_okLet (P L Q G X F J U: class) {n v: set}: $ finiteNat n -> yg_env G /\ (yg_set X /\ (yg_set F /\ yg_set J)) ->
+  yg_gives P L G F U -> A. v (v ec. U -> yg_ok P L n Q (yb_set G X v) J) -> yg_ok P L n Q G (yb_let X F J) $;
+theorem yg_givesConst (P L G N X: class): $ yb_bits N X -> yg_gives P L G (yb_const N X) (yg_just (pr (yb_bv N) X)) $;
+theorem yg_okConst (P L Q G V N X J: class) {n: set}: $ finiteNat n -> yg_env G /\ (yg_set V /\ yg_set J) -> yb_bits N X ->
+  yg_ok P L n Q (yb_set G V (pr (yb_bv N) X)) J -> yg_ok P L n Q G (yb_let V (yb_const N X) J) $;
+theorem yg_okAddr (P L Q G V B S K J: class) {n w: set}: $ finiteNat n -> yg_env G /\ (yg_set V /\ yg_set J) ->
+  yb_layout P L /\ (pr B (pr S K) e. P /\ (yg_set B /\ (yg_set S /\ yg_set K))) ->
+  A. w (pr B w e. L -> yg_ok P L n Q (yb_set G V (pr (yb_code S) w)) J) -> yg_ok P L n Q G (yb_let V (yb_addr B) J) $;

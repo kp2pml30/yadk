@@ -19,8 +19,19 @@ theorem yb_opLoad (P L G M V N E: class) {a k p x: set}: $ yb_op P L (mem_raw_lo
   E = mz /\ E. p E. x (yb_at G a (yb_bv u40) p /\ (mem_raw_loadRel M p k x /\ (V = pr (yb_bv (pMul u8 k)) x /\ N = M))) $;
 theorem yb_opStore (P L G M V N E: class) {a k b p x: set}: $ yb_op P L (mem_raw_store a k b) G M V N E <->
   E = mz /\ E. p E. x (yb_at G a (yb_bv u40) p /\ (yb_at G b (yb_bv (pMul u8 k)) x /\ (mem_raw_storeRel M p k x N /\ V = mz))) $;
+theorem yb_opConst (P L G M V N E: class) (n x: set):
+  $ yb_op P L (yb_const n x) G M V N E <-> E = mz /\ (N = M /\ (yb_bits n x /\ V = pr (yb_bv n) x)) $;
+theorem yb_opAddr (P L G M V N E: class) (b: set) {s k w: set}: $ yb_op P L (yb_addr b) G M V N E <->
+  E = mz /\ (N = M /\ E. s E. k E. w ((pr b (pr s k) e. P /\ pr b w e. L) /\ V = pr (yb_code s) w)) $;
 --| The steps from a body with an op in front are those of the op
 theorem yb_stepLet (P L: class) (t: set) {m g x f j e v n: set}: $ pr (yb_state m g (yb_let x f j)) t e. yb_step P L <->
   E. e E. v E. n (t = pr e (yb_state n (yb_set g x v) j) /\ (yb_op P L f g m v n e /\ ~ v = mz)) $;
 theorem yb_stepDo (P L: class) (t: set) {m g f j e v n: set}: $ pr (yb_state m g (yb_do f j)) t e. yb_step P L <->
   E. e E. v E. n (t = pr e (yb_state n g j) /\ (yb_op P L f g m v n e /\ v = mz)) $;
+--| The steps from the end of a body
+theorem yb_stepExit (P L: class) (t: set) {m g c w: set}: $ pr (yb_state m g (linux_amd64_exit c)) t e. yb_step P L <->
+  E. w (t = pr (linux_amd64_exitEvent w) mz /\ yb_at g c (yb_bv u40) w) $;
+theorem yb_stepBranch (P L: class) (t: set) {m g c i j: set}: $ pr (yb_state m g (yb_branch c i j)) t e. yb_step P L <->
+  t = pr mz (yb_state m g i) /\ yb_at g c (yb_bv u1) u1 \/ t = pr mz (yb_state m g j) /\ yb_at g c (yb_bv u1) mz $;
+theorem yb_stepJump (P L: class) (t: set) {m g b a j: set}: $ pr (yb_state m g (yb_jump b a)) t e. yb_step P L <->
+  E. j (t = pr mz (yb_state m (yb_args g a) j) /\ (yb_argsOk g a /\ pr b (pr (yb_types (yb_args g a)) j) e. P)) $;
