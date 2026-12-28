@@ -81,7 +81,7 @@ platform is proven to provide them. A direction; the contracts are not written a
 		#item
 			An operation unseals what it gets. For anything but a handle of its own module, also as the 2nd directory
 			of #code{rename}, it gives an error, so no caller proves whose handle it has
-		#item(n: 14)
+		#item
 			After #code{close} each other operation is still defined and gives #code{closed}. There are no finalizers: a handle
 			that nobody closes stays open until the program ends
 		#item
@@ -109,13 +109,13 @@ platform is proven to provide them. A direction; the contracts are not written a
 			What fails gives 1 of these errors, the same on every platform: #code{none}, no such file; #code{exists},
 			also a directory that is not empty; #code{denied}; #code{kind}, a directory or not one; #code{full}; #code{closed};
 			#code{memory}, none for a new handle; #code{io}, any other
+		#item
 			#code{close} can't fail, its result is always 0. It promises nothing about what was written: who has to know calls #code{flush}, or
 			#code{sync} for the storage, before it, and each of them says whether it worked. A 2nd #code{close} of a handle does nothing
 			#list(style: "-")
 				#item
 					on Linux the system is called once and never again, also after #code{EINTR}, as the descriptor is free by then and may be another
 					file. #code{EBADF} is a bug of #code{yart} and ends the program; every other error is ignored
-		#item(n: 8)
 
 #section(n: 7){IO}
 	#list(indexed: #t)
