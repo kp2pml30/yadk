@@ -19,6 +19,10 @@ theorem yg_okLe (P L Q R G K: class) (n: set): $ sp_le R Q -> yg_ok P L n Q G K 
 --| A ghost may be left
 theorem yg_okDrop (P L Q R G K: class) (n: set): $ yg_ok P L n Q G K -> yg_ok P L n (yg_and Q R) G K $;
 theorem yg_codeLess (P L S W Q: class) {n: set} (m: set): $ finiteNat n /\ m es. n -> yg_code P L n S W Q -> yg_code P L m S W Q $;
+--| A contract that lets less in is one too
+theorem yg_codeLe (P L S W Q R: class) (n: set): $ sp_le Q R -> yg_code P L n S W R -> yg_code P L n S W Q $;
+--| The rules ask for a number of steps that the ghosts don't name. Where these are a contract for `n` steps, take a new name for it
+theorem yg_okSteps (P L Q G K: class) (n: set) {m: set}: $ A. m (m = n -> yg_ok P L m Q G K) -> yg_ok P L n Q G K $;
 theorem yg_okJumpInd(P L S W Q R G C A: class) {n: set}:
   $ finiteNat n -> (yg_env G /\ (yg_set C /\ (yg_set A /\ yg_set W))) /\ (yb_argsOk G A /\ (S = yb_types (yb_args G A) /\ yb_at G C (yb_code S) W)) ->
     yg_code P L n S W Q -> yg_enters n R (yb_args G A) Q -> yg_ok P L n R G (yb_jumpInd C A) $;

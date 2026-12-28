@@ -174,6 +174,16 @@
 			(named '(exp (iand (Lsyl anl anr) (!! iald j (!! iald g (!! iald h (!! iald i (!! iald k (syld
 				(exp (iand (iand (Lmpd (Lsyl anll anr) (Lmpd (Lsyl anr anll) (Lsyl (!! sp_trIn n j) (Lsyl anl anll)))) (Lsyl anlr anr)) (Lsyl anr anr)))
 				(Lsyl (!! yg_codeAt j g h i k) anr)))))))))))
+		(theorem F yg_leEl ((Q R A class)) #"sp_le Q R -> A e. Q -> A e. R"
+			'(syl6 (bi2i (!! df_clel x)) (syl5 (bi1i (!! df_clel x)) (!! eximd x (exp (iand anrl (Lmpd anrr (Lsyl (!! sp_leAt x) anl))))))))
+		(theorem F pub yg_codeLe ((P L S W Q R class) (n set)) #"sp_le Q R -> yg_code P L n S W R -> yg_code P L n S W Q"
+			(named '(exp (iand (Lsyl anl anr) (!! iald j (!! iald g (!! iald h (!! iald i (!! iald k (syld
+				(exp (iand (Lsyl anl anr) (iand (Lsyl anrl anr) (sylc yg_leEl anll (Lsyl anrr anr)))))
+				(Lsyl (!! yg_codeAt j g h i k) anr)))))))))))
+		(theorem F yg_okN ((P L Q G K class) (m n set)) #"m =s n -> (yg_ok P L m Q G K <-> yg_ok P L n Q G K)"
+			(named '(!! aleqd u (!! aleqd h (imeq2d (!! aleqd s (imeq2d (!! aleqd k (!! aleqd t (imeq1d (aneq1d sp_flipE)))))))))))
+		(theorem F pub yg_okSteps ((P L Q G K class) (n set) (bound m set)) #"A. m (m = n -> yg_ok P L m Q G K) -> yg_ok P L n Q G K"
+			'(!! get m (exp (mpbid (Lsyl yg_okN anl) (Lmpd (Lsyl (bi2i mSetEq) anl) anr)))))
 		(theorem F yg_predIn ((n m set)) #"zSucc n m -> n es. m" '(mpbird succMember (La1i (orr (ax_mp eqid Lid)))))
 		(theorem F yg_typesC ((G H class)) #"G = H -> yb_types G = yb_types H" (proof (by congr)))
 		(theorem F yg_toE ((P L M G A W class) (t set) (bound j set))
