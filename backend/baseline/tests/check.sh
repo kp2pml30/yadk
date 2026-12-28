@@ -79,4 +79,9 @@ YA_ELAB=$lisp BASELINE=$dir/baseline backend/baseline/lisp.sh backend/baseline/t
 programs=frontend/lisp/tests/programs
 YA_ELAB=$lisp BASELINE=$dir/baseline backend/baseline/lisp.sh $programs/eqv.scm "$dir/eqv" 2>/dev/null || fail "lisp.sh ends with $?"
 "$dir/eqv" | cmp - $programs/eqv.out || fail "eqv.scm: other output"
+YA_ELAB=$lisp BASELINE=$dir/baseline backend/baseline/lisp.sh $programs/files.scm "$dir/files" 2>/dev/null || fail "lisp.sh ends with $?"
+mkdir "$dir/in"
+: >"$dir/in/closed"
+chmod 0 "$dir/in/closed"
+(cd "$dir/in" && printf 'from stdin' | "$dir/files" 2>/dev/null) | cmp - $programs/files.out || fail "files.scm: other output"
 echo "baseline: $count programs, $full of them refused by a small arena, and $broken broken ones: OK"

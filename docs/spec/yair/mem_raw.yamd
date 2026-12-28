@@ -26,47 +26,50 @@ direction; the model has memories with handles today. Terms are those of #doc-re
 #section{Ops}
 	#list(indexed: #t)
 		#item
-			#code{(mem_raw_load a k ord thm)}: the #code{k} octets that the map holds at #code{a} to
-			#code{a + k - 1}, as a word, little endian; the state is the same after it; obligation #code{readable a k}
+			#code{(let (x P2) (mem_raw_load a k ord P thm))}: the #code{k} octets at #code{a} to #code{a + k - 1}, as a word, little endian.
+			It takes #code{P} and gives a ghost of the same type back; obligation: #code{P} is #code{mem_own a k v} with any share, or #code{mem_ro a k v},
+			for some #code{v}. Fact: #code{x = v}
 		#item
-			#code{(mem_raw_store a k v ord thm)}: no result. The map after it holds the octets of #code{v},
-			little endian, at #code{a} to #code{a + k - 1} and is the same elsewhere; the mapped set is the same;
-			obligation #code{writable a k}
+			#code{(let (P2) (mem_raw_store a k y ord P thm))}: puts #code{y} there, little endian; obligation: #code{P} is
+			#code{mem_own a k v}. #code{P2} is #code{mem_own a k y}
 		#item(n: 5)
-			#code{(mem_raw_forget a n thm)}: no result. The map after it holds some octets at #code{a} to
-			#code{a + n - 1}, chosen once and not said which, and is the same elsewhere; the mapped set is the same;
-			obligation #code{writable a n}. A load after it gives the same unknown octets each time. It lowers to
+			#code{(let (P2) (mem_raw_forget a n P thm))}: takes a #code{mem_range a n w} and gives a #code{mem_range a n u} of which
+			#code{u} is not said, chosen once. A load after it gives the same unknown octets each time. It lowers to
 			nothing: the octets that are there are 1 of the choices
+		#item(n: 6)
+			#code{(let (P2) (mem_raw_freeze a n P thm))}: takes a #code{mem_range a n w} and gives it to read only, for good. It lowers to nothing
+		#item(n: 7)
+			In the raw program, which has no ghosts, an access is UB when one of its octets is not mapped. A ghost of an octet implies that it is
+			mapped. A store to frozen octets is no UB there: no program with proofs has one
 		#item(n: 3)
 			Nothing else changes the map: no other op of this dialect, no op of the core, no jump. Ops of
-			other dialects change it only as they say, system calls among them. So a load gives what the last store
-			there put, however many blocks ran between the 2
+			other dialects change it only as they say, system calls among them
 		#item(n: 4): #code{ord} is that of #ref{Y9.3}; alignment is asked by neither op
 
-#section{Facts}
+#section{Ghosts}
+	The types of ghosts (#ref{Y15}) of this dialect
+
 	#list(indexed: #t)
+		#item(n: 5)
+			#code{mem_range a n w q}: the #code{n} octets at #code{a} are the sequence #code{w}, and the share #code{q} of the right to them is here (#ref{Y15.13}). Without
+			#code{q} the share is 1: nobody else reads or writes them. No range wraps
+			around the end of the address space
+		#item: #code{mem_own a k x q}: #code{x} is below #code{2^(8 * k)}, and #code{mem_range} of its #code{k} octets, little endian
 		#item
-			A fact about the mapped set survives a store; a fact about the content survives only a store
-			proven not to overlap
+			#code{mem_ro a k x} and #code{mem_roRange a n w}: the same to read only. They are #code{persistent}: anyone may have them, and
+			nobody will write these octets again
 		#item
-			The contract of a call says what it may change: the octets it was lent and a private region of
-			the callee. The #code{pre} of the continuation says that the state agrees with the state at the call outside
-			them
+			A range may be split at any place, and 2 that touch may be joined, by a #code{view} (#ref{Y15.6})
 		#item
-			A plain access needs the permission of its thread for the octets (#ref{Y9.2}). 2 threads that touch
-			1 octet without it race, which is UB; a frontend proves the permission or assumes it
-		#item
-			In a run without UB the octets that a thread holds are changed by that thread only, so #ref{YM3.2}
-			holds with threads as without
+			The contract of a call says what it may change: what it takes. What the caller keeps is in its frame (#ref{Y15.8})
 
 #section{Use}
 	#list(indexed: #t)
 		#item
-			Stack: a range and a word pointing into it; "needs at most #code{n} octets" is the #code{pre}
-			formula #code{writable (sp - n) n} (#ref{Y8.2}). A frame that is left is forgotten (#ref{YM2.5}), so a pass may drop
-			the stores into it; #code{readable} and #code{writable} stay facts of the system and say nothing of what
-			a program still uses
-		#item: A C whose memory safety is assumed emits these ops with #code{assume} for their obligations
+			Stack: a range and a word pointing into it; "needs at most #code{n} octets" is 1
+			ghost of the range below #code{sp} (#ref{Y8.2}). A frame that is left is forgotten (#ref{YM2.5}), so a pass may drop
+			the stores into it
+		#item: A C whose memory safety is assumed takes the ghosts from an #code{assume} (#ref{YMD5})
 		#item
 			The dialects of references, of spans and of WASM memory are lowered into this one by proven
 			passes; after them a program has no other memory
@@ -75,11 +78,10 @@ direction; the model has memories with handles today. Terms are those of #doc-re
 
 #section{Open}
 	#list(prefix: "D")
-		#item: How a formula names the content, now and at an earlier program point
-		#item
-			How a private region is named and kept apart from the octets of a caller: who owns which range
-		#item
+		#item(n: 3)
 			An access to an address that is reserved and has no content: UB, or a trap that is defined.
 			The second lets a lowering drop a compare
 		#item: A backend whose target has no address space of this kind, as WASM
-		#item: The ghost ops that move permissions, and what the atomic orders mean (#ref{YD3}, #ref{YD4}, #ref{YD5})
+		#item(n: 5)
+			How an #code{assume} gives a ghost, which a C whose memory safety is assumed needs at each access
+		#item: What the atomic orders mean (#ref{YD3}, #ref{YD4})

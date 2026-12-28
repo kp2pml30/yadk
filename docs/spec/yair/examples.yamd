@@ -1,0 +1,102 @@
+#use(std/code)
+#use(std/xref)
+#index-prefix("YE")
+
+#section{Blocks With Ghosts}::
+
+3 pieces of a runtime in the form of #ref{Y15}, by hand and not checked by a tool. They show what each kind of ghost is for. A
+name of a theorem, such as #code{add_1}, stands for its proof
+
+#index-sections
+
+#section{Digits Over Spans}
+	The loop of a sum of big integers: digits of 64 bits, #code{o} := #code{a} + #code{b} from digit #code{i} on
+
+	#code(lang: "plain")
+		(block add
+			((i (bv 64)) (c (bv 1)) (n (bv 64)) (o (span)) (a (span)) (b (span)) (ret (code (bv 1))))
+			(ghost
+				(A seq) (B seq) (D seq) (q share) (r share) (R type)
+				(SA (span_range a A q)) (SB (span_range b B r)) (SO (span_range o D 1)) (F R))
+			(pre #"(i < n /\ n < 2^60) /\ (span_len o = 8*n /\ span_len a = 8*n /\ span_len b = 8*n) /\
+				code ret (k => span_range a A q * span_range b B r * (E. D2 span_range o D2 1) * R)")
+			(let one (const 64 1))
+			(let at (int_shl 3 i))
+			(let (x SA1) (span_load 64 a at na SA add_1))
+			(let (y SB1) (span_load 64 b at na SB add_2))
+			(let xy (int_add x y))
+			(let c1 (int_ltu xy x))
+			(let cw (int_zext 64 c))
+			(let z (int_add xy cw))
+			(let c2 (int_ltu z xy))
+			(let c3 (int_or c1 c2))
+			(let ((D1 seq) (SO1 (span_range o D1 1))) (span_store 64 o at z na SO add_3))
+			(let j (int_add i one))
+			(let more (int_ltu j n))
+			(branch more
+				((jump add (j c3 n o a b ret) (A B D1 q r R SA1 SB1 SO1 F) add_4))
+				((jump-indirect ret (c3) (SA1 SB1 SO1 F) add_5))))
+
+	#list(indexed: #t)
+		#item
+			#code{a} + #code{a}: the caller has 1 ghost of the octets of #code{a}, splits its share and passes a half for each operand. So #code{add} is written
+			once, and no proof asks whether #code{a} and #code{b} are 1 object. That #code{o} is another one is said by its share 1
+		#item: The digits may be in an object that a collection moves between 2 calls, or in raw memory. #code{add} does not know
+		#item: Every bound is the same formula, #code{8*i + 8 <= 8*n}, from #code{pre}
+		#item: To prove also that the sum is right, #code{D2} gets a formula in place of #code{E.}. Nothing else changes
+
+#section{A Buffer Kept By The Runtime}
+	#code{rt} is the object with the state of the runtime. The address of its buffer for input, raw memory of 64 KiB, is in its octets
+
+	#code(lang: "plain")
+		runtime rt :=
+			E. p E. w  ref_octets rt 0 8 (le 8 p) * mem_range p 65536 w
+
+		(block fill
+			((fd (bv 64)) (rt any) (ret (code (bv 64))))
+			(ghost (R type) (T (runtime rt)) (F R))
+			(pre #"any_numOctets rt = 8 /\ code ret (n => runtime rt * R)")
+			(let ((p nat) (w seq) (O (ref_octets rt 0 8 (le 8 p))) (M (mem_range p 65536 w))) (view (T) fill_1))
+			(let zero (const 64 0)) (let size (const 64 65536))
+			(let (a O1) (any-read-octets 64 rt zero O fill_2))
+			(let (s S) (mem_raw_span a size M fill_3))
+			(let (n (u seq) (S1 (span_range s u 1))) (linux_amd64_read fd s S fill_4))
+			(let ((T1 (runtime rt))) (view (O1 S1) fill_5))
+			(jump-indirect ret (n) (T1 F) fill_6))
+
+	#list(indexed: #t)
+		#item
+			A ghost can't be put into an object. What belongs to the runtime is 1 ghost #code{runtime rt}, a type that the library
+			defines, and every block of it takes it and gives it back. An importer sees the name only (#ref{Y15.9})
+		#item: While #code{fill} has taken #code{T} apart, nobody else can use the buffer: there is no 2nd #code{runtime rt}
+		#item: 1 thread, 1 #code{rt}: a buffer per thread needs nothing more
+
+#section{Values Of A Language}
+	A vector of a Lisp may be written by everyone who has it, but each slot always holds a value of the Lisp. A closure is called without
+	knowing who made it
+
+	#code(lang: "plain")
+		(ref_invariant lisp #"value")
+
+		value v :=
+			small v \/ (any_kind v = vector_kind /\ A. i < any_numSlots v: ref_slotAlways v i lisp) \/
+			(any_kind v = closure_kind /\ E. c (ref_slotRo v 0 (to_any c) /\ code c (args => value args * lisp_state)) /\ ...)
+
+		(block set
+			((v any) (i (bv 64)) (x any) (ret (code)))
+			(ghost (R type) (V (ref_slotAlways v i lisp)) (X (value x)) (F R))
+			(pre #"i < any_numSlots v /\ code ret R")
+			(let () (any-write-slot v i x V X set_1))
+			(jump-indirect ret () (F) set_2))
+
+	#list(indexed: #t)
+		#item
+			#code{vector_kind} and #code{closure_kind} are kinds of the dialect of the language (#ref{Y10.7}). Their makers give the ghosts of all slots,
+			as #code{ref_newOpaque} does, and bit 2 of the kinds is not set
+		#item
+			#code{value v} and #code{ref_slotAlways} are #code{persistent}, so values are copied as a Lisp copies them, and no share is counted
+		#item: What a slot holds now is not known, only that it is a value: that is what a test of the kind and a call need
+		#item
+			#code{value} is about itself, through slots. It is no circle: a ghost #code{ref_slotAlways} holds the name #code{lisp} and not the
+			formula, and #code{code} is about fewer jumps (#ref{ADR28.12})
+

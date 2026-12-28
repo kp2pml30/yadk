@@ -16,18 +16,24 @@ are seen from outside a program. The model is #code{model/yair/bottom/linux_amd6
 			Operands and results are words of 64 bits. A result is a count, an address or an error; an error is
 			#code{2^64 - e} for an #code{e} from 1 to 4095, and which one is not said
 		#item
-			#code{(linux_amd64_read fd a n thm)}: some count up to #code{n}, or an error. The octets read are at
-			#code{a}; those behind them, up to #code{a + n - 1}, are unknown after it, all #code{n} after an error. Obligation
-			#code{writable a n}. The count 0 is the end of the input
+			#code{(let (r S2) (linux_amd64_read fd s S thm))}: #code{s} is a #code{(span-pinned)} (#doc-ref("yair/span")). Some count up to its length, or an error. The octets read are at
+			its beginning; those behind them are unknown after it, all of them after an error. Obligation:
+			#code{S} is a #code{span_range s w 1}, and #code{S2} is that range with these octets. The count 0 is the end of the input
 		#item
-			#code{(linux_amd64_write fd a n thm)}: some count up to #code{n}, or an error. Linux took the first
-			octets, as many as the count says; memory is the same. Obligation #code{readable a n}
+			#code{(let (r S2) (linux_amd64_write fd s S thm))}: #code{s} is a #code{(span-pinned)}. Some count up to its length, or an error. Linux took the first
+			octets, as many as the count says; #code{S2} is as #code{S}. Obligation: #code{S} is any share of the range, or a #code{span_roRange}
 		#item
-			#code{(linux_amd64_mmap n)}: the address of #code{n} octets that were not mapped, all 0, readable and
-			writable, ending by #code{2^47}; or an error. No obligation
+			#code{(let (r P) (linux_amd64_mmap n))}: the address of #code{n} octets that were not mapped, all 0, readable and
+			writable, ending by #code{2^47}, and #code{P} is their #code{mem_range}; or an error, and #code{P} is a #code{mem_range} of 0 octets. No obligation
 		#item
 			#code{(linux_amd64_exit c)}: a terminator, the end of the process with the status #code{c}, of which
 			Linux keeps the lowest 8 bits
+		#item
+			#code{(let (r) (linux_amd64_ask c x y z w))}: the call with the constant number #code{c} and 4 words. The model knows #code{lseek},
+			#code{close}, #code{fsync}, #code{openat}, #code{mkdirat}, #code{unlinkat} and #code{renameat}, which leave the memory of the program alone; with
+			any other number it is UB, so nothing is said of it: #code{mprotect}, #code{munmap} and #code{madvise}, which pages of YART use
+		#item
+			#code{(let (r S2) (linux_amd64_list fd s S thm))}: #code{getdents64}, with the same ghosts as #code{linux_amd64_read}
 		#item
 			A program handles both a short count and an error: no op promises that a call works, and
 			#code{linux_amd64_mmap} may always fail
@@ -36,8 +42,8 @@ are seen from outside a program. The model is #code{model/yair/bottom/linux_amd6
 			nothing checks it. On a real Linux these change it too
 			#list(style: "-")
 				#item
-					A write of the program itself to #code{/proc/self/mem}, once it can open files and seek. With the ops
-					above alone it cannot
+					A write of the program itself to #code{/proc/self/mem}: with #code{linux_amd64_ask} it can open that file and seek in it. This is an
+					assumption of every theorem about a program that opens files, and nothing here confines the path
 				#item: Another process or a debugger, by #code{/proc/PID/mem} or #code{ptrace}
 				#item: A write to a raw device, as root
 
@@ -55,7 +61,7 @@ are seen from outside a program. The model is #code{model/yair/bottom/linux_amd6
 
 #section{Start}
 	#list(indexed: #t)
-		#item: A run starts at the first block of the raw text, which has no parameters, with nothing mapped
+		#item: A run starts at the first block of the raw text, which has no parameters and no ghosts and whose #code{pre} is proven, with nothing mapped
 		#item
 			There are no arguments of the process and no environment yet. The descriptors 0, 1 and 2 are words
 			like others; nothing says that they are open

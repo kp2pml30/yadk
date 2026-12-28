@@ -110,11 +110,11 @@
 	(unless (< g 12) (jump wrong-argument (rt)))
 	(unless (is-octets z) (jump wrong-argument (rt)))
 	(let c (length-of z)) (let m (>> g 1)) (let w (word d)) (let next (addr open-path))
-	# an open directory, or number 0, where paths start at the current one; no other number is one
+	# an open directory, or number 0, where paths start at the current one. The other streams are none
 	(unless (is-integer w) (jump handle (d next m c s k rt)))
 	(when (= w 0) (jump open-path (#xFFFFFFFFFFFFFF9C m c s k rt)))
-	(when (is-negative w) (jump wrong-argument (rt)))
-	(jump fail-as (none k rt)))
+	(unless (< w 6) (jump wrong-argument (rt)))
+	(jump fail-as (kind k rt)))
 # the path goes to the buffer with a 0 behind it, and has none in it
 (block open-path (fd m c (s any) (k any) (rt any))
 	(unless (< c 4096) (jump fail-as (io k rt)))
@@ -154,10 +154,10 @@
 		(let y (if (< x small-end) x (- x #x40000000)))
 		(jump file (f next m y rt k rt)))
 	(let c (count-of z))
-	(when (< 2 c) (jump fail-as (io k rt)))
 	(let high (if (= c 2) (digit s 1) 0))
-	(unless (< high heap) (jump fail-as (io k rt)))
-	(jump file (f next m (int_xor (+ (digit s 0) (<< high 32)) (- 0 (sign-bit z))) rt k rt)))
+	# -2^63 stands for what 64 bits don't hold, as Linux refuses it too
+	(let y (if (if (< c 3) (< high heap) (const 1 0)) (int_xor (+ (digit s 0) (<< high 32)) (- 0 (sign-bit z))) #x8000000000000000))
+	(jump file (f next m y rt k rt)))
 
 # the end with the status that has the word W, but 2 is only for a program that gives up
 (block leave (w (rt any))
