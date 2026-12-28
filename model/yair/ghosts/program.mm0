@@ -1,0 +1,18 @@
+import "code.mm0";
+--| `C` gives each block of a program a contract, the class of all `x` with `<b, x>` in `C` for the block `b`. `yg_pre Q J G`: the pieces with
+--| which `Q` lets one in for `J` steps with the arguments `G`
+def yg_of (C B: class) (.x: set): class = $ {x | pr B x e. C} $;
+def yg_pre (Q J G: class) (.h: set): class = $ {h | pr J (pr G h) e. Q} $;
+--| `code (addr b) (C b)` for each block `b`
+def yg_codes (P L C: class) (n: set) (.b .s .k .w: set): wff =
+  $ A. b A. s A. k A. w (pr b (pr s k) e. P /\ pr b w e. L -> yg_code P L n s w (yg_of C b)) $;
+--| Each block runs as its contract says, if the others do so for fewer steps. That is all there is to prove of a program
+def yg_blocks (P L C: class) (.n .b .s .k .g: set): wff =
+  $ A. n A. b A. s A. k A. g ((finiteNat n /\ pr b (pr s k) e. P) /\ ((yg_env g /\ yb_types g = s) /\ yg_codes P L C n) ->
+    yg_ok P L n (yg_pre (yg_of C b) n g) g k) $;
+theorem yg_ofAt (C B X: class): $ yg_set X -> (X e. yg_of C B <-> pr B X e. C) $;
+theorem yg_preAt (Q J G: class) (h: set): $ h ec. yg_pre Q J G <-> pr J (pr G h) e. Q $;
+theorem yg_codesAll (P L C: class) (n: set): $ yb_layout P L /\ yg_blocks P L C -> finiteNat n -> yg_codes P L C n $;
+--| A run of a program whose blocks are fine has no undefined behaviour, if block 0 asks for no ghosts. `t` is any state it gets to
+theorem yg_program (P L C: class) (s k t: set) {n: set}: $ yb_layout P L /\ yg_blocks P L C ->
+  A. n (finiteNat n -> yg_enters n sp_emp mz (yg_of C mz)) -> s ec. yb_start P -> foldVal s (yg_go P L) k t -> ~ run_ub (yb_step P L) t $;

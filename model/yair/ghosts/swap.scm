@@ -44,8 +44,8 @@
 		(define store2 (pS (n 6) (op-store 2 4) ret))
 		(define store1 (pS (n 6) (op-store 1 5) store2))
 		(define load2 (pS (n 5) (n 5) (pS (n 2) (n 0) (n 2) (n 8)) store1))
-		(theorem F pub ex_swapOk ((P L V W X Y C Q R G class) (bound n h set))
-			#"finiteNat n /\ yg_env G -> (yb_at G u1 (yb_bv u40) V /\ yb_at G u2 (yb_bv u40) W) /\ (yg_set C /\ yb_at G (Tb1 u1) (yb_code mz) C) -> (pNat V /\ pNat W) /\ (yb_bits u40 X /\ yb_bits u40 Y) -> yg_code P L n mz C Q -> A. h (h ec. yg_and (yg_own yg_all V u8 Y) (yg_and (yg_own yg_all W u8 X) R) -> pr mz h e. Q) -> yg_ok P L n (yg_and (yg_own yg_all V u8 X) (yg_and (yg_own yg_all W u8 Y) R)) G ex_swap"
+		(theorem F pub ex_swapOk ((P L V W X Y C Q R G class) (bound n set))
+			#"finiteNat n /\ yg_env G -> (yb_at G u1 (yb_bv u40) V /\ yb_at G u2 (yb_bv u40) W) /\ (yg_set C /\ yb_at G (Tb1 u1) (yb_code mz) C) -> (pNat V /\ pNat W) /\ (yb_bits u40 X /\ yb_bits u40 Y) -> yg_code P L n mz C Q -> yg_enters n (yg_and (yg_own yg_all V u8 Y) (yg_and (yg_own yg_all W u8 X) R)) mz Q -> yg_ok P L n (yg_and (yg_own yg_all V u8 X) (yg_and (yg_own yg_all W u8 Y) R)) G ex_swap"
 			(lets
 				((fin '(Lsyl anl an4l)) (env '(Lsyl anr an4l))
 					(nv (fst (fst (at 4 2)))) (nw (snd (fst (at 4 2)))) (bx (fst (snd (at 4 2)))) (by (snd (snd (at 4 2))))
@@ -68,5 +68,5 @@
 						(load e1 (sets (n 2) (n 5) store1) nw q1 by (front
 							(store (sets (n 1) (n 5) store2) p2 y2 nv by bx (front
 								(store (sets (n 2) (n 4) ret) q2 x2 nw bx by (front
-									`(Lmpd anr (Lmpd ,(at 4 3) (Lmpd (iand (iand ,e2 (iand (La1i ,(n 3)) ,set-c)) ,c2) (Lsyl (!! yg_okReturn n h) ,fin))))))))))))))))))
+									`(Lmpd anr (Lmpd ,(at 4 3) (Lmpd (iand (iand ,e2 (iand (La1i ,(n 3)) ,set-c)) ,c2) (Lsyl (!! yg_okReturn n) ,fin))))))))))))))))))
 ))
