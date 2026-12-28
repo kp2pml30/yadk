@@ -185,7 +185,7 @@
 (define bad-width 6)
 # too many words in a list, or in rank 2 another number than the op needs
 (define bad-list 7)
-# a slot whose place is not below 2^64; in rank 2 a count or a slot from 2^27 on, fewer constants than the runtime reads, a constant or lambda not in the next slot, a constant that isn't there, or a word that no small value has
+# a slot whose place is not below 2^64; the number of a call from 2^31 on; in rank 2 a count or a slot from 2^27 on, fewer constants than the runtime reads, a constant or lambda not in the next slot, a constant that isn't there, or a word that no small value has
 (define bad-number 8)
 # code that would reach the cells
 (define too-long 9)
