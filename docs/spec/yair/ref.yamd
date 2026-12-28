@@ -216,14 +216,14 @@ belonged to the draft that #ref{ADR22} replaced and are not used again
 					#code{ref_new} takes it and gives it back with 1 object more. For 1 thread this is all there is of stopping the world: a
 					collection happens nowhere else
 				#item
-					a collection moves objects and leaves #code{h} as it is, but that weak references may be empty after it. So the ghosts
+					a collection moves objects and leaves #code{h} as it is. So the ghosts
 					above stay true
 				#item
 					an object that nothing reaches stays in #code{h}, and only its memory goes: a ghost of it may still be there, but no
 					value to use it with
 		#item
-			The ghost of a weak reference (#ref{YR12.1}) says that it holds this object or nothing, which a collection keeps true. Only
-			a read tells which
+			A weak reference (#ref{YR12.1}) is an object whose content is the runtime's, as what a lock guards. #code{h} says that it is one
+			and not what it holds, so a collection may empty it. A read gives an object or nothing, and no fact says which
 
 #index-sections(#f)
 
