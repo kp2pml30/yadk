@@ -1,0 +1,16 @@
+import "map.mm0";
+import "call.mm0";
+import "swap.mm0";
+--| A program with memory of its own: it maps a page of 4096 octets, stores the length of it there, loads that word, forgets the page
+--| and exits with the word. If there is no page it exits with the error. The names are 1 the length, 2 the address or the error, 3 the
+--| limit of addresses 2^47, 4 whether the word of 2 is above it, as only an error is, and 5 the loaded word
+def ex_pageWork: class = $ yb_do (mem_raw_store u2 u8 u1) (yb_let (Tb1 u2) (mem_raw_load u2 u8)
+  (yb_do (mem_raw_forget u2 u1) (linux_amd64_exit (Tb1 u2)))) $;
+def ex_pageTest: class = $ yb_let (Tb1 u1) (yb_const u40 u800000000000) (yb_let u4 (yb_ltu (Tb1 u1) u2)
+  (yb_branch u4 (linux_amd64_exit u2) ex_pageWork)) $;
+def ex_pageBody: class = $ yb_let u1 (yb_const u40 u1000) (yb_let u2 (linux_amd64_mmap u1) ex_pageTest) $;
+def ex_page: class = $ yg_just (pr mz (pr mz ex_pageBody)) $;
+theorem ex_pageStarts {s: set}: $ E. s s ec. yb_start ex_page $;
+theorem ex_pagePlaced {l: set}: $ E. l yb_layout ex_page l $;
+theorem ex_pageOk (L: class) (s k t: set): $ yb_layout ex_page L -> s ec. yb_start ex_page -> foldVal s (yg_go ex_page L) k t ->
+  ~ run_ub (yb_step ex_page L) t $;
