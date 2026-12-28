@@ -57,7 +57,8 @@
 	(free b (* 2 unit) was-front))
 (block was-front (_ e) (free (+ (get e local b) (* 3 unit)) (* 2 unit) was-back))
 (block was-back (_ e) (free (get e local a) unit was-one))
-(block was-one (_ e) (ends-marked (get e local c) (* 2 unit)) (free (get e local c) (* 2 unit) done))
+(block was-one (_ e) (free (get e local c) 0 was-none))
+(block was-none (_ e) (ends-marked (get e local c) (* 2 unit)) (free (get e local c) (* 2 unit) done))
 (block done (_ e) (linux_amd64_exit 0))
 
 # 2: 1000 times 1 GiB, which only fits if it is given back

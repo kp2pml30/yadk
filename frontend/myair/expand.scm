@@ -154,39 +154,51 @@
 		(define (number-here x at g) (or (number-of x at g (λ (_) #f)) (complain (place-of x at) (str "not a number that is known here: " (strip x)))))
 
 		(define (check-width n at) (if (not (<= 1 n 64)) (complain at (str "a width is 1 to 64, not " n))))
-		# -- Spans (docs/spec/yair/span.yamd): 3 values, named after the span. An owner of nobody is the empty object, whose address is 0
-		(define span-parts
-			'((span ("-owner" . any) ("-offset" . (bv 64)) ("-len" . (bv 64))) (span-pinned ("-owner" . any) ("-address" . (bv 64)) ("-len" . (bv 64)))))
-		(define (part x s) (string->symbol (str x (car s))))
-		(define (span-type x) (let ((t (strip x))) (and (pair? t) (null? (cdr t)) (assq (car t) span-parts))))
-		# the type T with the spans in it as what they are
-		(define (flat t)
+		(define (append-all ls) (foldr append '() ls))
+		# -- Spans (docs/spec/yair/span.yamd): 3 values, an owner, a start and a length. In a scope a span is 1 name with (KIND OWNER START
+		# LENGTH), and `(KIND)` is its type until the text is written. An owner of nobody is the empty object, whose address is 0
+		(define (span-type? t) (and (pair? t) (memq (car t) '(span span-pinned)) (null? (cdr t))))
+		(define span-values (list (cons "-owner" 'any) (cons "-start" (bits 64)) (cons "-len" (bits 64))))
+		# the type T with the spans in it as their 3 values
+		(define (flat-type t)
 			(if (and (pair? t) (eq? (car t) 'code))
-				(cons 'code (foldr (λ (t r) (let ((s (span-type t))) (if s (append (map cdr (cdr s)) r) (cons (flat t) r)))) '() (cdr t)))
+				(cons 'code (foldr (λ (t r) (if (span-type? t) (append (map cdr span-values) r) (cons (flat-type t) r))) '() (cdr t)))
 				t))
+		# the names of the output that V is, and (NAME . TYPE) for each if T is the type of V
+		(define (names-of v) (if (pair? v) (cdr v) (list v)))
+		(define (typed-names v t) (if (pair? v) (zip (λ (n s) (cons n (cdr s))) (cdr v) span-values) (list (cons v t))))
 		(define (type-here x at)
-			(let ((t (flat (strip x))))
+			(let ((t (strip x)))
 				(if (and (word? t) (= (count t) 2) (integer? (cadr t))) (check-width (cadr t) (place-of x at)))
 				(if (or (eq? t 'any) (and (pair? t) (eq? (car t) 'code)) (and (word? t) (= (count t) 2) (integer? (cadr t)))) t
 					(complain (place-of x at) (str "no type: " t)))))
-		# A list of (NAME . TYPE), 1 but for a span, of X or (X TYPE), where X alone is a word
+		# (NAME . TYPE) of X or (X TYPE), where X alone is a word
 		(define (param x at)
 			(let ((d (peel x)) (at (place-of x at)))
 				(cond
-					((symbol? d) (list (cons (new-name x at) (bits 64))))
-					((and (pair? d) (= (count d) 2))
-						(lets ((name (new-name (car d) at)) (s (span-type (cadr d))))
-							(if s (map (λ (p) (cons (part name p) (cdr p))) (cdr s)) (list (cons name (type-here (cadr d) at))))))
+					((symbol? d) (cons (new-name x at) (bits 64)))
+					((and (pair? d) (= (count d) 2)) (cons (new-name (car d) at) (let ((t (strip (cadr d)))) (if (span-type? t) t (type-here (cadr d) at)))))
 					(else (complain at "a parameter is NAME or (NAME TYPE)")))))
 		(define (params-of x at)
-			(let ((d (peel x))) (if (or (null? d) (pair? d)) (foldr (λ (p r) (append (param p (place-of x at)) r)) '() d) (complain (place-of x at) "a list of parameters has to be here"))))
+			(let ((d (peel x))) (if (or (null? d) (pair? d)) (map (λ (p) (param p (place-of x at))) d) (complain (place-of x at) "a list of parameters has to be here"))))
+		# (NAME . VALUE) for each of the parameters PS, where a span has the names NAME-owner and so on, or others if a parameter has one of them
+		(define (param-values ps)
+			(foldr
+				(λ (p r)
+					(define (named tail)
+						(let loop ((n (str (car p) tail)))
+							(if (find (λ (q) (eq? (car q) (string->symbol n))) ps) (loop (str n "+0")) (string->symbol n))))
+					(cons (cons (car p) (if (span-type? (cdr p)) (cons (car (cdr p)) (map (λ (s) (named (car s))) span-values)) (car p))) r))
+				'() ps))
 
 		# -- The state of an expansion, which goes from body to body: a counter for names, the new blocks, the last one first, what is said
 		# of loops, the name of the block of the text
 		# PASSED has the names from outside that a loop of the name passes on, as far as they are known
 		(define-record-type state (state-of n blocks notes name passed) state?
 			(n st-n) (blocks st-blocks) (notes st-notes) (name st-name) (passed st-passed))
-		(define-record-type block (make-block name params items place) block? (name block-name) (params block-params) (items block-items) (place block-place))
+		(define-record-type block (flat-block name params items place) block? (name block-name) (params block-params) (items block-items) (place block-place))
+		(define (make-block name params items place)
+			(flat-block name (map (λ (p) (cons (car p) (flat-type (cdr p)))) params) items place))
 		(define (with-n st n) (state-of n (st-blocks st) (st-notes st) (st-name st) (st-passed st)))
 		(define (with-blocks st bs) (state-of (st-n st) bs (st-notes st) (st-name st) (st-passed st)))
 		(define (with-passed st name vs) (state-of (st-n st) (st-blocks st) (st-notes st) (st-name st) (cons (cons name vs) (st-passed st))))
@@ -249,54 +261,12 @@
 			(define (known x at sc) (number-of x at g (hidden? sc)))
 			(define (known-here x at sc) (or (known x at sc) (complain (place-of x at) (str "not a number that is known here: " (strip x)))))
 
-			# (KIND OWNER START LENGTH) of the span that X is, as expressions, or #f
-			(define (span-named s sc)
-				(and (not (assq s (sc-vars sc))) (assq (part s '("-owner")) (sc-vars sc))
-					(let ((k (if (assq (part s '("-offset")) (sc-vars sc)) (car span-parts) (cadr span-parts))))
-						(cons (car k) (map (λ (p) (part s p)) (cdr k))))))
-			(define (span-of x at sc)
-				(lets ((x (opened x at g)) (at (place-of x at)) (h (head x)))
-					(define (put l) (cons (car l) (map (λ (e) (put-at at e)) (cdr l))))
-					(cond
-						((name? x) (let ((s (span-named (peel x) sc))) (and s (put s))))
-						((eq? h 'any-span) (cons 'span (operands x 3 at)))
-						((eq? h 'mem_raw_span) (put (cons 'span-pinned (cons '(ref_empty) (operands x 2 at)))))
-						((eq? h 'span_sub)
-							(lets ((as (operands x 3 at)) (s (span-here (car as) at sc)))
-								(put (list (car s) (cadr s) (plus-index (caddr s) (cadr as) at sc) (caddr as)))))
-						((eq? h 'span_unpin)
-							(let ((s (span-here (car (operands x 1 at)) at sc)))
-								(if (eq? (car s) 'span) (complain at (str (strip (cadr (peel x))) " is no span-pinned")))
-								(cons 'span (cdr s))))
-						(else #f))))
-			(define (span-here x at sc) (or (span-of x at sc) (complain (place-of x at) (str (strip x) " is no span"))))
-			(define (plus-index a i at sc) (if (equal? (known i at sc) 0) a (put-at at (list '+ a i))))
-			(define (with-parts xs at sc) (foldr (λ (x r) (let ((s (span-of x at sc))) (if s (append (cdr s) r) (cons x r)))) '() xs))
-			# a `let` for each value of the span NAME, which S is
-			(define (span-lets name s at) (zip (λ (p e) (put-at at (list 'let (part name p) e))) (cdr (assq (car s) span-parts)) (cdr s)))
-			# the parameters XS of a loop, where a span is 3 of them
-			(define (loop-parts xs at sc)
-				(foldr
-					(λ (x r)
-						(lets ((at (place-of x at)) (d (peel x)) (first? (and (pair? d) (= (count d) 2) (name? (car d)))) (s (span-of (if first? (cadr d) x) at sc)))
-							(cond
-								((not s) (cons x r))
-								(first? (append (map (λ (l) (put-at at (cdr (peel l)))) (span-lets (new-name (car d) at) s at)) r))
-								(else (append (cdr s) r)))))
-					'() xs))
-			# the access that stands for one to a span: X is (OP BITS S I ...)
-			(define (access x at sc)
-				(lets ((as (cdr (peel x))) (load? (eq? (head x) 'span_load)) (n (known-here (car as) at sc)) (s (span-here (cadr as) at sc)) (i (plus-index (caddr s) (caddr as) at sc)))
-					(if (not (memv n '(8 64))) (complain at (str "an access has 8 or 64 bits, not " n)))
-					(put-at at
-						(if (eq? (car s) 'span)
-							(append (list (if load? 'any-read-octets 'any-write-octets) n (cadr s) i) (cdddr as))
-							(append (list (if load? 'mem_raw_load 'mem_raw_store) i (quotient n 8)) (append (cdddr as) '(na)))))))
-
 			# -- Values: (K VALUE SCOPE STATE). BIND is the name in the output for a new value, or #f; WIDTH what a number gets, or #f
 
 			(define (made op type constant bind at sc st k)
-				(define (done v st) (k v (add-value (emit sc (list 'let v op) at) v type constant) st))
+				# the ops with a type in them
+				(define out (if (memq (car op) '(code_ptr_code cast)) (cons (car op) (cons (flat-type (cadr op)) (cddr op))) op))
+				(define (done v st) (k v (add-value (emit sc (list 'let v out) at) v type constant) st))
 				(if bind (done bind st) (fresh 't sc st done)))
 			(define (literal n width bind at sc st k)
 				(check-width (or width 64) at)
@@ -310,9 +280,57 @@
 					(cond
 						(n (literal n width bind at sc st k))
 						((name? x)
-							(let ((v (assq (peel x) (sc-vars sc)))) (if v (k (cdr v) sc st) (complain at (str "no such name here: " (peel x))))))
+							(let ((v (assq (peel x) (sc-vars sc))))
+								(cond
+									((not v) (complain at (str "no such name here: " (peel x))))
+									((pair? (cdr v)) (complain at (str (peel x) " is a span, which stands for no single value")))
+									(else (k (cdr v) sc st)))))
 						(h (operation h x width bind at sc st k))
 						(else (complain at (str "no expression: " (strip x)))))))
+			# -- Spans: (K V SCOPE STATE), where V is that of a span in a scope. All 3 values are made, in order, also those that nothing uses
+			(define (span? x at sc)
+				(let ((x (opened x at g)))
+					(if (name? x) (let ((v (assq (peel x) (sc-vars sc)))) (and v (pair? (cdr v)))) (memq (head x) '(any-span mem_raw_span span_sub span_unpin)))))
+			(define (word-value x at sc st k) (value x 64 #f at sc st (λ (v sc st) (wants-bits x v at sc 64) (k v sc st))))
+			(define (added a x at sc st k)
+				(if (equal? (known x at sc) 0) (k a sc st)
+					(word-value x at sc st
+						(λ (i sc st) (if (equal? (constant-of a sc) '(64 . 0)) (k i sc st) (made (list 'int_add a i) (bits 64) #f #f at sc st k))))))
+			(define (span-value x at sc st k)
+				(if (not (span? x at sc)) (complain (place-of x at) (str (strip x) " is no span")))
+				(lets ((x (opened x at g)) (at (place-of x at)) (h (head x)))
+					(define (words kind owner a n sc st)
+						(word-value a at sc st (λ (a sc st) (word-value n at sc st (λ (n sc st) (k (list kind owner a n) sc st))))))
+					(case h
+						((any-span)
+							(let ((as (operands x 3 at)))
+								(value (car as) #f #f at sc st
+									(λ (o sc st)
+										(if (not (eq? (type-of o sc) 'any)) (complain at (str (strip (car as)) " is " (type-of o sc) ", not any")))
+										(words 'span o (cadr as) (caddr as) sc st)))))
+						((mem_raw_span)
+							(let ((as (operands x 2 at))) (made '(ref_empty) 'any #f #f at sc st (λ (o sc st) (words 'span-pinned o (car as) (cadr as) sc st)))))
+						((span_sub)
+							(let ((as (operands x 3 at)))
+								(span-value (car as) at sc st
+									(λ (s sc st)
+										(added (caddr s) (cadr as) at sc st
+											(λ (a sc st) (word-value (caddr as) at sc st (λ (n sc st) (k (list (car s) (cadr s) a n) sc st)))))))))
+						# no maker gives an owner to a span-pinned yet, so its address is the offset from nobody
+						((span_unpin)
+							(let ((s (car (operands x 1 at))))
+								(span-value s at sc st
+									(λ (v sc st)
+										(if (not (eq? (car v) 'span-pinned)) (complain at (str (strip s) " is no span-pinned")))
+										(k (cons 'span (cdr v)) sc st)))))
+						(else (k (cdr (assq (peel x) (sc-vars sc))) sc st)))))
+			(define (any-value x width at sc st k) (if (span? x at sc) (span-value x at sc st k) (value x width #f at sc st k)))
+			(define (type-of-any v sc) (if (pair? v) (list (car v)) (type-of v sc)))
+			# (K KIND BITS OWNER START SCOPE STATE) of an access to the span S at octet I
+			(define (reached n s i at sc st k)
+				(let ((n (known-here n at sc)))
+					(if (not (memv n '(8 64))) (complain at (str "an access has 8 or 64 bits, not " n)))
+					(span-value s at sc st (λ (s sc st) (added (caddr s) i at sc st (λ (a sc st) (k (car s) n (cadr s) a sc st)))))))
 			(define (width-of v at sc)
 				(let ((t (type-of v sc))) (if (word? t) (cadr t) (complain at (str "not a number of bits but " t)))))
 			(define (wants-bits x v at sc n)
@@ -389,9 +407,14 @@
 								(let ((w (width-of v at sc)))
 									(check-wide h w at)
 									(literal (- (expt 2 w) 1) w #f at sc st (λ (m sc st) (made (list 'int_xor v m) (bits w) #f bind at sc st k)))))))
-					((span_len) (value (cadddr (span-here (car (n-operands 1)) at sc)) 64 bind at sc st k))
-					((span_load) (n-operands 3) (value (access x at sc) width bind at sc st k))
 					((const) (let ((as (n-operands 2))) (literal (known-here (cadr as) at sc) (known-here (car as) at sc) bind at sc st k)))
+					((span_len) (span-value (car (n-operands 1)) at sc st (λ (s sc st) (k (cadddr s) sc st))))
+					((span_load)
+						(let ((as (n-operands 3)))
+							(reached (car as) (cadr as) (caddr as) at sc st
+								(λ (kind n o a sc st)
+									(made (if (eq? kind 'span) (list 'any-read-octets n o a) (list 'mem_raw_load a (quotient n 8) 'na)) (bits n) #f bind at sc st k)))))
+					((any-span mem_raw_span span_sub span_unpin) (complain at (str h " gives a span, which stands for no single value")))
 					# the lowest N bits
 					((mask)
 						(lets ((as (n-operands 2)) (n (known-here (car as) at sc)))
@@ -504,12 +527,12 @@
 					(define (first-of xs) (fold (λ (t a) (or t (type-in a at sc))) #f xs))
 					(cond
 						((known x at sc) #f)
-						((name? x) (let ((v (assq (peel x) (sc-vars sc)))) (and v (type-of (cdr v) sc))))
+						((name? x) (let ((v (assq (peel x) (sc-vars sc)))) (and v (not (pair? (cdr v))) (type-of (cdr v) sc))))
+						((eq? h 'span_len) (bits 64))
+						((eq? h 'span_load) (bits (known-here (car (operands x 3 at)) at sc)))
 						((not h) #f)
 						((memq h '(+ - * << >>)) (first-of as))
 						((memq h '(= != < > <= >= not)) (bits 1))
-						((eq? h 'span_len) (bits 64))
-						((eq? h 'span_load) (bits (known-here (car (operands x 3 at)) at sc)))
 						((memq h '(field element)) (bits 64))
 						((eq? h 'mask) (first-of (cdr (operands x 2 at))))
 						((eq? h 'int_not) (first-of (operands x 1 at)))
@@ -591,12 +614,12 @@
 										(if (ends? as (map car (sc-loops sc))) (last-here))
 										(body as at sc st (let ((more (behind-it))) (and more (cons #f more)))))
 									((let)
-										(lets ((xs (n-operands 2)) (name (new-name (car xs) at)) (s (span-of (cadr xs) at sc)))
-											(if (or (assq name (sc-vars sc)) (span-named name sc)) (complain at (str "set before: " name)))
+										(lets ((xs (n-operands 2)) (name (new-name (car xs) at)))
+											(if (assq name (sc-vars sc)) (complain at (str "set before: " name)))
 											(cond
-												(s (body (append (span-lets name s at) rest) at sc st fall))
 												((eq? (head (opened (cadr xs) at g)) 'call)
 													(called (cdr (peel (opened (cadr xs) at g))) name at sc st (λ (r) (behind-with (with-var sc name r)))))
+												((span? (cadr xs) at sc) (span-value (cadr xs) at sc st (λ (v sc st) (go (with-var sc name v) st))))
 												(else
 													(free-name name sc st
 														(λ (v st) (value (cadr xs) #f v at sc st (λ (v sc st) (go (with-var sc name v) st)))))))))
@@ -634,10 +657,17 @@
 													(let ((t (type-of c sc)))
 														(if (not (and (pair? t) (eq? (car t) 'code))) (complain (place-of (car xs) at) (str (strip (car xs)) " is " t ", not code")))
 														(arguments (str "the code " (strip (car xs))) (items-of (cadr xs) at) (cdr t) at sc st (λ (vs sc st) (ended sc (list 'jump-indirect c vs) at st))))))))
-									((span_store) (n-operands 4) (body (cons (access x at sc) rest) at sc st fall))
 									((linux_amd64_exit)
 										(last-here)
 										(value (car (n-operands 1)) 64 #f at sc st (λ (v sc st) (ended sc (list h v) at st))))
+									((span_store)
+										(let ((xs (n-operands 4)))
+											(reached (car xs) (cadr xs) (caddr xs) at sc st
+												(λ (kind n o a sc st)
+													(value (cadddr xs) n #f at sc st
+														(λ (w sc st)
+															(wants-bits (cadddr xs) w at sc n)
+															(go (emit sc (if (eq? kind 'span) (list 'any-write-octets n o a w) (list 'mem_raw_store a (quotient n 8) w 'na)) at) st)))))))
 									((ref_new)
 										(last-here)
 										(let ((xs (n-operands 4)))
@@ -694,17 +724,16 @@
 			)
 			(define (items-of x at) (let ((d (peel x))) (if (or (pair? d) (null? d)) d (complain (place-of x at) "a list has to be here"))))
 			# (K VALUES SCOPE STATE) of the arguments XS of WHAT for the parameters TYPES, or for any with #f
-			(define (arguments what as types at sc st k)
-				(define xs (with-parts as at sc))
+			(define (arguments what xs types at sc st k)
 				(if (and types (not (= (count xs) (count types))))
 					(complain at (str what " takes " (count types) " values, here are " (count xs))))
 				(let loop ((xs xs) (types types) (vs '()) (sc sc) (st st))
 					(if (null? xs) (k (reverse vs) sc st)
 						(let ((t (and types (car types))))
-							(value (car xs) (and t (word? t) (cadr t)) #f at sc st
+							(any-value (car xs) (and t (word? t) (cadr t)) at sc st
 								(λ (v sc st)
-									(if (and t (not (equal? t (type-of v sc)))) (complain (place-of (car xs) at) (str (strip (car xs)) " is " (type-of v sc) ", but " what " wants " t)))
-									(loop (cdr xs) (and types (cdr types)) (cons v vs) sc st)))))))
+									(if (and t (not (equal? t (type-of-any v sc)))) (complain (place-of (car xs) at) (str (strip (car xs)) " is " (type-of-any v sc) ", but " what " wants " t)))
+									(loop (cdr xs) (and types (cdr types)) (append (reverse (names-of v)) vs) sc st)))))))
 			# the block X of the text with its types
 			(define (block-of x at)
 				(no-procedure x at)
@@ -783,10 +812,12 @@
 					(arguments (str "the loop " (car l)) as (map cdr state) at sc st
 						(λ (vs sc st)
 							(let loop ((ps params) (vs vs) (r '()))
+								(define (these l) (append (reverse l) r))
 								(cond
 									((null? ps) (ended sc (list 'jump (car l) (append (reverse r) (caddr l))) at st))
-									((car (car ps)) (loop (cdr ps) vs (cons (car (car ps)) r)))
-									(else (loop (cdr ps) (cdr vs) (cons (car vs) r)))))))))
+									((car (car ps)) (loop (cdr ps) vs (these (names-of (car (car ps))))))
+									((span-type? (cdr (car ps))) (loop (cdr ps) (cdddr vs) (these (list (car vs) (cadr vs) (caddr vs)))))
+									(else (loop (cdr ps) (cdr vs) (these (list (car vs)))))))))))
 			(define (looped as at sc st more)
 				(if (or (null? as) (null? (cdr as))) (complain at "a loop is (loop NAME (PARAM ...) ITEM ...)"))
 				(lets ((name (new-name (car as) at)) (invariant (and (pair? (cddr as)) (eq? (head (caddr as)) 'invariant) (caddr as)))
@@ -795,33 +826,36 @@
 					(if (word-of name g) (complain at (str "the loop " name " has the name of " (word-of name g))))
 					(if (assq name (sc-loops sc)) (complain at (str "a loop in one of the same name: " name)))
 					# PS: (NAME VALUE TYPE FIXED?), FIRST: what the jump to it gives
-					(let start ((xs (loop-parts (items-of (cadr as) at) at sc)) (ps '()) (first '()) (sc1 sc) (st st))
+					(let start ((xs (items-of (cadr as) at)) (ps '()) (first '()) (sc1 sc) (st st))
 						(if (pair? xs)
 							(lets ((x (car xs)) (here (place-of x at)) (d (peel x)) (x-name (new-name (if (pair? d) (car d) x) here)))
 								(cond
 									((assq x-name ps) (complain here (str "set before: " x-name)))
 									((pair? d)
 										(if (not (= (count d) 2)) (complain here "a parameter of a loop is NAME or (NAME FIRST)"))
-										(value (cadr d) #f #f here (scope-of (sc-vars sc) (sc-loops sc) (sc-items sc1) (sc-values sc1)) st
+										(any-value (cadr d) #f here (scope-of (sc-vars sc) (sc-loops sc) (sc-items sc1) (sc-values sc1)) st
 											(λ (v sc1 st)
-												(let ((t (type-of v sc1)))
-													(free-name x-name sc1 st
-														(λ (p st)
-															(start (cdr xs) (cons (list x-name p t #f) ps) (cons v first) sc1 st)))))))
+												(define (with p st) (start (cdr xs) (cons (list x-name p (type-of-any v sc1) #f) ps) (cons v first) sc1 st))
+												(if (pair? v)
+													(let own ((tails (map car span-values)) (r '()) (st st))
+														(if (null? tails) (with (cons (car v) (reverse r)) st)
+															(fresh (str x-name (car tails)) sc1 st (λ (n st) (own (cdr tails) (cons n r) st)))))
+													(free-name x-name sc1 st with)))))
 									(else
 										(let ((v (assq x-name (sc-vars sc))))
 											(if (not v) (complain here (str "no such name here: " x-name)))
-											(start (cdr xs) (cons (list x-name (cdr v) (type-of (cdr v) sc1) #t) ps) (cons (cdr v) first) sc1 st)))))
-							(lets ((ps (reverse ps)) (first (reverse first)) (params (map (λ (p) (cons (and (cadddr p) (cadr p)) (caddr p))) ps))
+											(start (cdr xs) (cons (list x-name (cdr v) (type-of-any (cdr v) sc1) #t) ps) (cons (cdr v) first) sc1 st)))))
+							(lets ((ps (reverse ps)) (first (append-all (map names-of (reverse first)))) (params (map (λ (p) (cons (and (cadddr p) (cadr p)) (caddr p))) ps))
+									(own (append-all (map (λ (p) (typed-names (cadr p) (caddr p))) ps)))
 									(vars (fold (λ (vs p) (cons (cons (car p) (cadr p)) vs)) (sc-vars sc) ps))
-									(values (fold (λ (vs p) (cons (list (cadr p) (caddr p) #f) vs)) (sc-values sc1) ps)))
+									(values (fold (λ (vs p) (cons (list (car p) (cdr p) #f) vs)) (sc-values sc1) own)))
 								# a round passes on the names from outside, which are known only when the body is there: until they stay the same
 								(let round ((outer (let ((p (assq name (st-passed st)))) (if p (cdr p) '()))) (st st))
 									(lets ((r (body items at (scope-of vars (cons (list name params outer) (sc-loops sc)) '() values) (with-blocks st '()) (and more (cons #f more))))
-											(vs (filter (λ (v) (not (find (λ (p) (eq? (cadr p) (car v))) ps))) (taken (car r) (sc-values sc1))))
+											(vs (filter (λ (v) (not (assq (car v) own))) (taken (car r) (sc-values sc1))))
 											(now (map car (values-only vs))))
 										(if (equal? now outer)
-											(lets ((all (append (map (λ (p) (cons (cadr p) (caddr p))) ps) (map (λ (v) (cons (car v) (cadr v))) (values-only vs)))) (st2 (cdr r)))
+											(lets ((all (append own (map (λ (v) (cons (car v) (cadr v))) (values-only vs)))) (st2 (cdr r)))
 												(ended sc1 (list 'jump name (append first outer)) at
 													(with-note
 														(with-blocks st2 (append (st-blocks st2) (cons (make-block name all (constants-again vs (car r) at) at) (st-blocks st))))
@@ -829,9 +863,10 @@
 											(round now (with-passed (knowing st (cdr r)) name now))))))))))
 
 			(let loop ((l ps)) (if (pair? l) (begin (if (assq (car (car l)) (cdr l)) (complain at (str "set before: " (car (car l))))) (loop (cdr l)))))
-			(lets ((sc (scope-of (map (λ (p) (cons (car p) (car p))) ps) '() '() (reverse (map (λ (p) (list (car p) (cdr p) #f)) ps))))
+			(lets ((vars (param-values ps)) (flat (append-all (zip (λ (x p) (typed-names (cdr x) (cdr p))) vars ps)))
+					(sc (scope-of vars '() '() (reverse (map (λ (p) (list (car p) (cdr p) #f)) flat))))
 					(r (body items at sc (state-of 0 '() '() name '()) #f)) (st (cdr r)))
-				(list (cons (make-block name ps (car r) at) (reverse (st-blocks st))) (reverse (st-notes st)))))
+				(list (cons (make-block name flat (car r) at) (reverse (st-blocks st))) (reverse (st-notes st)))))
 
 		# -- Lowerings: (lowering NAME RANK (PARAM ...) FIRST ITEMS LAST), where ITEMS is (PUSH ...) or (if C ITEMS ITEMS). The pushes are made from the
 		# last one to the first. A macro that stands for several is (items PUSH ...)
@@ -954,7 +989,6 @@
 					((code-table) (add-table g x at))
 					(else (complain at (str "no form of a program: " h))))))
 
-		(define (append-all ls) (foldr append '() ls))
 		(define-record-type output (output-of blocks notes) output? (blocks blocks-of) (notes notes-of))
 		(define (expand-form g x)
 			(lets ((h (head x)) (as (cdr (peel x))) (at (place-of x #f)) (block (λ (ps items) (expand-block g (peel (car as)) (params-of ps at) items at))))

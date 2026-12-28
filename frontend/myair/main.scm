@@ -11,5 +11,8 @@
 		(define (lines ds r) (foldr (λ (d r) (string-append (str d) "\n" r)) r ds))
 		(if (null? names) (error "usage: main.scm [--notes] FILE ..."))
 		(lets ((ds (foldr (λ (n r) (append (datums n) r)) '() names)) (out (expand-program ds))
-				(dialects (filter (λ (d) (and (pair? d) (eq? (car d) 'dialect) (not (equal? d '(dialect span))))) (map strip ds))))
+				(all (filter (λ (d) (and (pair? d) (eq? (car d) 'dialect))) (map strip ds)))
+				# a span has an object for its owner, so what comes out needs `ref`
+				(dialects (append (if (and (member '(dialect span) all) (not (member '(dialect ref) all))) '((dialect ref)) '())
+					(filter (λ (d) (not (equal? d '(dialect span)))) all))))
 			(if (write-stdout sys (if notes? (lines (notes-of out) "") (lines dialects (print-blocks (blocks-of out))))) 0 1))))

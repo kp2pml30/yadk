@@ -38,7 +38,9 @@
 
 (block pages-claim (s a n (ret (code (bv 64) (bv 64))) env) (give 0))
 
-(block pages-free (s a n (ret (code (bv 64) (bv 64))) env) (jump pages-put (s a n ret env)))
+(block pages-free (s a n (ret (code (bv 64) (bv 64))) env)
+	(when (= n 0) (give 0))
+	(jump pages-put (s a n ret env)))
 
 (block pages-put (s p n (ret (code (bv 64) (bv 64))) env)
 	(loop pages-place ((c s) (n n))

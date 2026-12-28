@@ -1,7 +1,7 @@
 # Spans over raw memory and over objects, by the same blocks. Exits with 0, else with the number of the check
 (dialect int)
 (dialect mem_raw)
-(dialect ref)
+
 (dialect span)
 (dialect linux_amd64)
 
@@ -48,4 +48,21 @@
 		(when (< 6 (span_len r)) (halves (span_sub r 0 (>> (span_len r) 1)) (+ n 1)))
 		(check 26 (= n 2)) (check 27 (= (span_len r) 6)))
 	(loop fixed ((n 0) s) (when (< n 3) (fixed (+ n 1))) (check 28 (= (digit s 2) 13)))
+	(let a (linux_amd64_mmap 4096))
+	(let m (mem_raw_span a 24)) (put-digit m 0 #xFFFFFFFFFFFFFFFF)
+	(jump hides (o m)))
+# a span in a loop hides one of another kind, or an object, of the same name
+(block hides ((s any) (m (span-pinned)))
+	(loop once ((s (span_sub m 8 8)) (go (= 1 1)))
+		(when go (span_store 64 s 0 31) (once s (= 1 0))))
+	(check 30 (= (digit m 1) 31))
+	(loop again ((m (any-span s 0 8)) (go (= 1 1)))
+		(when go (span_store 64 m 0 32) (again m (= 1 0))))
+	(check 31 (= (any-read-octets 64 s 0) 32)) (check 32 (= (digit m 0) #xFFFFFFFFFFFFFFFF))
+	(let s-offset 5) (let s-len 6)
+	(check 33 (= (span_len (any-span s s-offset s-len)) 6))
+	(jump parts ((any-span s 0 48) 1 2)))
+(block parts ((s (span)) s-owner s-len)
+	(check 34 (= (+ s-owner s-len) 3)) (check 35 (= (span_len s) 48))
+	(span_store 8 s 47 200) (check 36 (= (span_load 8 s 47) 200))
 	(linux_amd64_exit 0))
