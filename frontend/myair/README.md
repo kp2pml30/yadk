@@ -70,7 +70,7 @@ structure, the parameters of each loop, the frames, and the name, rank and numbe
 
 ## Ways around a loop
 
-`tests/loopnotes.scm LOOP FILE ...` checks one named loop against the expanded parameters and prints the reader's data library. Use the same inputs as `backend/baseline/tests/check.sh` (`both`), compare with the checked-in library and check the blocks with `backend/baseline/tests/blocks.scm` too. PARAM must be an exact expanded name, not a guess at a fresh name. NUMBERs are distinct names in the baseline `blc_` table.
+`tests/loopnotes.scm LOOP FILE ...` checks one named loop against the expanded parameters and prints the reader's data library. Use the same inputs as `backend/baseline/tests/check.sh` (`both`), compare with the checked-in library and check the blocks with `backend/baseline/tests/blocks.scm` too. PARAM must be an exact expanded name, not a guess at a fresh name. NUMBERs are distinct names in the baseline `blc_` table. The loop name, all expanded parameter names and all NUMBERs must match `[A-Za-z_][A-Za-z0-9_-]*`.
 
 In `(frontend myair ways)`, `(loop-ways note bindings K given changes cases)` takes `(PARAM value)` bindings for all other parameters, a fresh symbol K, and the explicit assumptions and spans of `backend/baseline/proof/ways.scm`. Each case is `(key theorem-prefix extra-given ...)`. Follow the checked baseline blocks back to the loop for each case and number. Only word parameters, word constants, place plus constant, word loads before stores, determined equality and unsigned comparisons, branches, word stores within the spans and direct jumps are supported. Stores must be disjoint by offset or explicit apartness. The caller still supplies bounds, facts and their semantic proofs.
 

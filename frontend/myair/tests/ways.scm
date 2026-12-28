@@ -17,7 +17,7 @@
 			((equal? test "repeat") (carry (list 'loop 'again ps '(invariant (ways (carry t is-list is-list))))))
 			((equal? test "malformed") (carry (list 'loop 'again ps '(invariant (ways (carry t 4))))))
 			((equal? test "width") (carry (list 'loop 'again '((x bv 64) (t bv 32)) inv)))
-			((equal? test "nonparam") (carry (list 'loop 'again '((x bv 64) (t+1 bv 64)) inv)))
+			((equal? test "nonparam") (carry (list 'loop 'again '((x bv 64) (other bv 64)) inv)))
 			((equal? test "stale") (loop-note 'again (list note) (list (cons 'again (reverse ps)))))
 			((equal? test "ok")
 				(lets ((family (plan code)) (w (path-way family 3 'more))
