@@ -237,6 +237,11 @@
 		(in-body 8 (list 94 0 2 2 0 0 0 (expt 2 27) 0 0)) (in-body 8 (list 91 0 0 2 0 (expt 2 27) 0 0)) (in-body 5 '(90 0 0 3 0 0 0 0))
 		# 8 octets need 2 words; a word that no small value has
 		(in-start 7 (list 88 0 1 0 0 last 0 8 0)) (in-start 8 (list 86 0 0 0 0 last 0 (expt 2 31))) (in-start 8 (list 87 0 0 0 0 last 0 16))
+		# integers: no digit, one that is too large, a last one of 0, a small number, another kind, not in the next slot
+		(in-start 7 (list 101 0 0 0 0 last 0 2)) (in-start 8 (list 101 0 2 0 0 last 0 2 (expt 2 32) 1)) (in-start 8 (list 101 0 2 0 0 last 0 10 5 0))
+		(in-start 8 (list 101 0 1 0 0 last 0 2 (- (expt 2 29) 1))) (in-start 8 (list 101 0 1 0 0 last 0 10 0))
+		(in-start 8 (list 101 0 1 0 0 last 0 5 (expt 2 29))) (in-start 8 (list 101 0 1 0 0 known 0 2 (expt 2 29)))
+		(in-body 3 (list 101 0 1 0 0 known 0 2 (expt 2 29)))
 		# constants: too many of them, fewer than the runtime reads; not in the next slot, too few; a pair of 1 that comes later, or of itself
 		(at-start 8 (list 83 0 0 0 27 0 0 (expt 2 27))) (at-start 8 (list 83 0 0 0 27 0 0 last)) (at-start 8 '(83 0 0 0 27 0 0 0))
 		(in-start 8 (list 86 0 0 0 0 last 0 5) (list 86 0 0 0 0 known 0 5))
@@ -265,7 +270,7 @@
 		(in-body 3 '(92 0 0 2 0 0 0 0) '(97 0 0 0 2 0 0 0) '(98 0 0 0 1 0 0 0) '(84 0 0 0 29 0 0 0))
 		(wrong 2 3 (list '(37 0 0 0 0 0 0 0) '(38 1 0 1 0 0 0 1) '(56 0 0 0 1 0 0 0) '(59 0 0 0 1 0 0 0) '(37 0 0 0 1 0 0 0)))
 		# ops of rank 1, 0 and the compiler's own
-		(in-body 2 '(38 64 0 1 0 0 0 1)) (in-body 2 '(1 64 0 1 0 0 0 1)) (in-body 2 '(101 0 0 0 0 0 0 0)) (in-body 2 '(105 0 0 0 0 0 0 0))
+		(in-body 2 '(38 64 0 1 0 0 0 1)) (in-body 2 '(1 64 0 1 0 0 0 1)) (in-body 2 '(102 0 0 0 0 0 0 0)) (in-body 2 '(106 0 0 0 0 0 0 0))
 		(cons '(4 2) (raw-records 2 2 (append ends-with-1 (list '(0 0 0 0 1 0 0 0)))))
 		(cons '(2 2) (raw-records 1 2 (list '(37 0 0 0 0 0 0 0) '(90 0 0 1 0 0 0 0))))
 		(cons '(1 2) (raw-records 1 1 (list '(84 0 0 0 0 0 0 0))))
@@ -302,7 +307,7 @@
 (define object-uses (append (map (λ (u) (cons (+ 37 (car u)) (cdr u))) bottom-uses) '((74 3) (75 3 4 5) (76 4 5 6) (77 1 3 4 5) (78 1 4 5 6) (79 2 3 4 5 6 7))))
 (define lisp-uses
 	'((83 4 7) (84 4) (85 2 4) (86 5 7) (87 4 5 6 7) (88 2 5 7) (89 4) (90 3 4) (91 2 3 4 5) (92 3 4) (93 2 3 4 5 7) (94 2 3 4 7) (95 2 4 5 6 7)
-		(96 2 3 4 7) (97 4) (98 4 5) (99 2 4 5 7) (100 2 3 4 5)))
+		(96 2 3 4 7) (97 4) (98 4 5) (99 2 4 5 7) (100 2 3 4 5) (101 2 5 7)))
 # a record of each op with a 1 in a field that it doesn't use, where BEFORE are the records in front of it
 (define (unused blocks rank before uses)
 	(foldr append '()
