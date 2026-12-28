@@ -174,4 +174,4 @@ A remainder keeps the space of its dividend, however short it is.
 
 - `define-library` and `import`
 - The expander can't compile itself yet: it needs those 2
-- The reader of `push/` refuses names with dots or octets outside of ASCII, which the expander lets through
+- The reader of `push/` refuses names in bars, with dots or octets outside of ASCII, which the expander lets through

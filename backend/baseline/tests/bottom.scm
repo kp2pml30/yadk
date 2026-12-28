@@ -238,8 +238,8 @@
 		(in-body 5 '(99 0 4 0 0 1 0 2 1 2 0 0)) (in-body 7 '(99 0 2 0 0 1 0 3 0 0))
 		(in-body 7 '(100 0 1 2 0 1 0 0 0)) (in-body 5 '(100 0 2 2 2 1 0 0 0 0)) (in-body 5 '(100 0 2 2 0 2 0 0 0 0)) (in-body 5 '(100 0 2 3 0 1 0 0 0 0))
 		(in-body 8 (list 94 0 2 2 0 0 0 (expt 2 27) 0 0)) (in-body 8 (list 91 0 0 2 0 (expt 2 27) 0 0)) (in-body 5 '(90 0 0 3 1 0 0 0))
-		# 8 octets need 2 words; a word that no small value has
-		(in-start 7 (list 88 0 1 0 0 last 0 8 0)) (in-start 8 (list 86 0 0 0 0 last 0 (expt 2 31))) (in-start 8 (list 87 0 0 0 1 last 1 16))
+		# 8 octets need 2 words; words that no small value has, 1 is a symbol
+		(in-start 7 (list 88 0 1 0 0 last 0 8 0)) (in-start 8 (list 86 0 0 0 0 last 0 (expt 2 31))) (in-start 8 (list 86 0 0 0 0 last 0 1)) (in-start 8 (list 87 0 0 0 1 last 1 16))
 		# integers: no digit, one that is too large, a last one of 0, a small number, another kind, not in the next slot
 		(in-start 7 (list 101 0 0 0 0 last 0 2)) (in-start 8 (list 101 0 2 0 0 last 0 2 (expt 2 32) 1)) (in-start 8 (list 101 0 2 0 0 last 0 10 5 0))
 		(in-start 8 (list 101 0 1 0 0 last 0 2 (- (expt 2 29) 1))) (in-start 8 (list 101 0 1 0 0 last 0 10 0))

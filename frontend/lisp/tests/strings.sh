@@ -34,7 +34,7 @@ refused() {
 	cases+="(($count) $1) " messages+=("${2:-wrong value}") count=$((count + 1))
 }
 for e in '(symbol->string "a")' "(symbol->string '())" '(symbol->string 1)' '(symbol->string car)' '(string-ref "abc" 3)' '(string-ref "" 0)' '(string-ref "a" -1)' \
-	'(string-ref "a" (<< 1 64))' "(string-ref \"a\" 'a)" "(substring \"abc\" 'a 1)" "(string-map (lambda (c) 'a) \"a\")" "(bytes->string '(97 -1))" "(bytes->string '(a))"; do
+	'(string-ref "a" (<< 1 64))' "(string-ref \"a\" 'a)" "(substring \"abc\" 'a 1)" "(string-map (lambda (c) 'a) \"a\")" "(bytes->string '(a))"; do
 	refused "$e"
 done
 for e in '(string->symbol 5)' "(string->symbol 'a)" '(string->symbol #u8(97))' "(string-length 'a)" '(string-length #u8(97))' '(string-ref 5 0)' "(substring '() 0 0)" \
@@ -45,9 +45,10 @@ done
 for e in '"abc" 0 4' '"abc" -1 2' '"abc" 2 1' '"" 0 1' '"abc" 0 (<< 1 64)' '"abc" 4 4'; do refused "(substring $e)" "substring: no such positions"; done
 for e in '"é" 0 1' '"é" 1 2' '"é" 1 1' '"€" 0 2' '"€" 1 3' '"a𐍈" 1 4' '"𐍈b" 2 5'; do refused "(substring $e)" "substring: inside of a character"; done
 for c in -1 55296 57343 1114112 '(<< 1 64)'; do refused "(string-map (lambda (c) $c) \"a\")" "string-map: not a character"; done
-for l in 128 255 256 '195' '195 97' '192 128' '193 191' '224 159 191' '237 160 128' '240 143 191 191' '244 144 128 128' '245 128 128 128' '240 144 128' '97 226 130'; do
+for l in -1 '97 -1' 128 255 256 '195' '195 97' '192 128' '193 191' '224 159 191' '237 160 128' '240 143 191 191' '244 144 128 128' '245 128 128 128' '240 144 128' '97 226 130'; do
 	refused "(bytes->string '($l))" "bytes->string: not UTF-8"
 done
+refused '(symbol->string (octets->symbol #u8(195 97)))' "bytes->string: not UTF-8"
 echo "(define main (do (<- l read-all) (print (length l)) (print (equal? 0 (case (length l) $cases)))))" >"$dir/refused.scm"
 made "$dir/refused.scm"
 for ((n = 0; n < count; n++)); do

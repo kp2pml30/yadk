@@ -13,6 +13,7 @@
 	(or (null? l)
 		(let ((a (car l)) (r (cdr l)))
 			(cond
+				((< a 0) #f)
 				((< a 128) (utf8? r))
 				((< a 194) #f)
 				((< a 224) (utf8-tail? 1 128 191 r))
@@ -22,7 +23,7 @@
 # N more octets, the first of them from LOW to HIGH
 (define (utf8-tail? n low high l)
 	(if (= n 0) (utf8? l) (and (pair? l) (<= low (car l)) (<= (car l) high) (utf8-tail? (- n 1) 128 191 (cdr l)))))
-(define (symbol->string s) (typed 'utf8 (symbol->octets s)))
+(define (symbol->string s) (bytes->string (bytevector->list (symbol->octets s))))
 # the symbol with this name, the same one that the program has
 (define (string->symbol t) (octets->symbol (octets-of-text t)))
 

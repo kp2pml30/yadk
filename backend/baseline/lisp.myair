@@ -105,9 +105,9 @@
 (macro (a-made-slot i) (begin (wanted (!= i 0) bad-number) (wanted (< i (item c)) bad-number)))
 # 1 goes to the slot c of `rt`
 (macro (kept-constant) (put-slot 2 (item c) 3 1))
-# a small value, whose word is v
+# a small value, whose word is v. A symbol is none: it has a name, see 102
 (lowering row-word 2 (A)
-	(begin (a-next-slot) (wanted (< (item v) (<< 1 31)) bad-number) (a-split l))
+	(begin (a-next-slot) (wanted (< (item v) (<< 1 31)) bad-number) (wanted (!= (mask 3 (item v)) 1) bad-number) (a-split l))
 	((new-constant 0 8 l) (tag (item v) 3 4) (kept-constant))
 	(jump next (A)))
 # an object of the kind v with the constants in the slots b and d
