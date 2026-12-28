@@ -28,13 +28,13 @@ are seen from outside a program. The model is #code{model/yair/bottom/linux_amd6
 		#item
 			#code{(linux_amd64_exit c)}: a terminator, the end of the process with the status #code{c}, of which
 			Linux keeps the lowest 8 bits
-		#item(n: 7)
+		#item
 			#code{(let (r) (linux_amd64_ask c x y z w))}: the call with the constant number #code{c} and 4 words. The model knows #code{lseek},
 			#code{close}, #code{fsync}, #code{openat}, #code{mkdirat}, #code{unlinkat} and #code{renameat}, which leave the memory of the program alone; with
 			any other number it is UB, so nothing is said of it: #code{mprotect}, #code{munmap} and #code{madvise}, which pages of YART use
-		#item(n: 8)
+		#item
 			#code{(let (r S2) (linux_amd64_list fd s S thm))}: #code{getdents64}, with the same ghosts as #code{linux_amd64_read}
-		#item(n: 5)
+		#item
 			A program handles both a short count and an error: no op promises that a call works, and
 			#code{linux_amd64_mmap} may always fail
 		#item
