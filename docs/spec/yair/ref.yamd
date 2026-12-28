@@ -52,17 +52,17 @@ belonged to the draft that #ref{ADR22} replaced and are not used again
 					the 1st parameter of #code{ok} is an #code{any}; the other parameters of both blocks match the
 					arguments, by validation
 				#item
-					facts of the new object #code{o} and the state #code{s'} after: #code{any_kind o = ref_kind},
+					facts of the new object #code{o}: #code{any_kind o = ref_kind},
 					#code{any_numSlots o = r}, #code{any_numOctets o = b}, every slot holds #code{(ref_empty)}, every
-					octet is 0, and #code{s'} is the current state with #code{o} added, so nothing that existed has
+					octet is 0. Nothing that existed has
 					changed
 				#item: a later write to #code{o} changes no other object
 				#item: #code{r} and #code{b} are words of the 1 width that the platform fixes
 				#item
 					#code{fail} is taken when memory is out and a collection did not help; nothing says when that is
 				#item
-					obligation of #code{fail}: its #code{pre} at the current state; of #code{ok}: its #code{pre} of
-					#code{o}, its arguments and #code{s'}, for every #code{o} and #code{s'} of which the facts above hold
+					obligation of #code{fail} and #code{ok}: as of a #code{jump}, for
+					#code{ok} with every #code{o} of which the facts above hold
 				#item
 					what lives across the allocation is the arguments of #code{ok} (#ref{Y8.9}). By convention #code{fail} gets
 					the same ones, so that it can raise an error of the language or free something and try again
@@ -183,12 +183,47 @@ belonged to the draft that #ref{ADR22} replaced and are not used again
 			not by whom
 		#item
 			A sealed object is never written. What it holds can be, by who has the right: #code{P} speaks of what stays,
-			such as rights and counts, and not of what the octets are at the moment (#ref{YD22})
+			such as rights and counts, and not of what the octets are at the moment
 		#item
 			The same object may be sealed twice, and a block may unseal several objects
 		#item
 			Lowering: an object with 1 slot and a word that stands for #code{u}, so unsealing is a test of the kind and
 			of that word
+
+#section(n: 14){Ghosts}
+	What a program may know of the contents of objects, by the ghosts of #ref{Y15}. They name objects and never an address. The names
+	are proposed
+
+	#list(indexed: #t)
+		#item
+			#code{ref_slot v i x}: slot #code{i} of #code{v} holds #code{x}, and nobody else writes it. #code{ref_octets v a n w}: the same of
+			#code{n} octets from octet #code{a} on. With one, a read gives a fact on the result, and a write gives the ghost with the new contents
+		#item
+			Without one a read still needs only the right to read (#ref{Y6.15}), and its result is any value: so code that came without a
+			proof runs as before
+		#item
+			Whoever has the right to write an object could break such a ghost. So only a maker of objects that not everyone may write
+			gives them: an opaque object comes with all of its slots and octets, an ordinary one with none
+		#item
+			To read only, for good: #code{ref_slotRo v i x} and #code{ref_octetsRo v a n w}, which are #code{persistent}. The first forms become
+			these by an op without effect. It asks that no right to write #code{v} was handed on
+		#item
+			Below this level the runtime holds 1 ghost for the whole heap, #code{ref_heap h}: all raw memory of it, headers included.
+			#code{h} says which objects there are and what they hold, without an address. No program sees it
+			#list(style: "-")
+				#item: a read or a write of an object takes it, uses the raw octets of the object, and gives it back
+				#item
+					#code{ref_new} takes it and gives it back with 1 object more. For 1 thread this is all there is of stopping the world: a
+					collection happens nowhere else
+				#item
+					a collection moves objects and leaves #code{h} as it is, but that weak references may be empty after it. So the ghosts
+					above stay true
+				#item
+					an object that nothing reaches stays in #code{h}, and only its memory goes: a ghost of it may still be there, but no
+					value to use it with
+		#item
+			The ghost of a weak reference (#ref{YR12.1}) says that it holds this object or nothing, which a collection keeps true. Only
+			a read tells which
 
 #index-sections(#f)
 

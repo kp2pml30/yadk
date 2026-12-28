@@ -51,12 +51,11 @@ them without a copy. A direction; nothing here is implemented. Terms are those o
 #section{Contracts}
 	#list(indexed: #t)
 		#item
-			The contract of a call says what it may change: the octets of the #code{rw} spans it was given
-			and a private region of the callee. The #code{pre} of the continuation says that the state agrees with the
-			state at the call outside them
+			The contract of a call says what it may change: the octets of the #code{rw} spans it was given, as it takes their
+			ghosts (#ref{Y15}). What the caller keeps is in its frame (#ref{Y15.8})
 		#item
-			It is a formula over the state, as every #code{pre} is (#ref{Y5.3}). No ownership is passed at a
-			call and no release is proven: a later call that uses an old range breaks its own contract
+			A span is a value and gives no right by itself: the octets belong to whoever has the ghost of the range. So a later call
+			that uses an old range has no ghost for it. How a span and its ghost go together is not decided
 		#item: An #code{ro} span has no store by validation, so its octets are among those that did not change
 		#item
 			An event of a call that takes a span holds the octets as they are at the call; the copy is in
@@ -80,5 +79,5 @@ them without a copy. A direction; nothing here is implemented. Terms are those o
 		#item
 			#code{mem_raw} and #code{wasm_mem} have a load and a store of their own beside those of a
 			span: whether theirs stay, or every access to their octets goes through a span
-		#item: How the private region of a callee is named in a contract (#ref{YMD2})
+		#item: Whether the ghost of the range is a part of the span or stands beside it (#ref{YS4.2})
 		#item: An op of the system call dialect takes an address and a length; where a span turns into them

@@ -62,7 +62,7 @@ The core language: frontends compile into it, backends compile it into machine c
 			#doc-ref("yair/mem_raw"); a memory of WASM is a value of #doc-ref("yair/wasm-mem"); a program that uses
 			neither has none. What the core has in place of a memory is the store of objects (#ref{Y2.7})
 		#item: Thread: the current block and the values of its parameters
-		#item: Ghost state: exists only in the logic, erased from the machine (permissions, #ref{Y9.2})
+		#item: Ghost state: exists only in the logic, erased from the machine (#ref{Y15})
 		#item
 			Trace: the events emitted so far, by dialect ops, by calls to unlinked imports and by jumps to the
 			#code{code} values of the host (#ref{ADR21.7})
@@ -133,24 +133,23 @@ The core language: frontends compile into it, backends compile it into machine c
 	#code(lang: "plain")
 		(block name
 			((x (bv 64)) ...)
-			(ghost (j nat) ...)
+			(ghost (j nat) ... (P (own x 8 j)) ...)
 			(pre #"...")
 			op ...
 			terminator)
 
 	#list(indexed: #t)
 		#item: The only unit of code: there are no functions and no calls
-		#item: Parameters are words or opaque values; ghost parameters are logic variables, erased
-		#item: #code{pre}: a formula over parameters, ghost parameters and the state at entry
+		#item: Parameters are words or opaque values; ghost parameters are logic variables and ghosts (#ref{Y15}), erased
+		#item: #code{pre}: a formula over parameters and logic variables. It cannot speak of the state (#ref{Y15.10})
 		#item: No termination claim: any block may run forever, see #ref{Y8.3}
 		#item
 			Body: straight-line ops, then 1 terminator; #code{branch} makes it a tree, there are no joins and no
 			loops inside a block
 		#item: #code{(let x op)} names a result; no shadowing; operands are names, never nested ops
-		#item: Contract of a block: entered in a state satisfying #code{pre}, it does not reach UB
+		#item: Contract of a block: entered with #code{pre} and its ghosts, it does not reach UB
 		#item
-			An obligation is a formula over the entry state: the state at an op is a term built from the entry
-			state and earlier results, so no proof goes stale
+			An obligation is a formula over values: parameters, logic variables and earlier results. So no proof goes stale
 			#list(style: "-")
 				#item
 					hypotheses available: #code{pre}, every earlier #code{assume}, #code{have} and #code{choose} formula, the
@@ -210,7 +209,7 @@ The core language: frontends compile into it, backends compile it into machine c
 					whether they are 1 value
 		#item
 			Rights: #code{any_readable v}, #code{any_writable v} and #code{any_comparable v} are formulas
-			over a value and the state. A #code{code} value has none of them. A bound in #ref{Y6.17} to #ref{Y6.19} is a formula, so it
+			over a value alone, as no op takes one back. A #code{code} value has none of them. A bound in #ref{Y6.17} to #ref{Y6.19} is a formula, so it
 			needs no right; a count is read at run time only with the right to read
 			#list(style: "-")
 				#item
@@ -245,15 +244,15 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item
 			#code{(jump b (args) (ghost-args) thm)}
 			#list(style: "-")
-				#item: obligation: #code{pre} of #code{b} at the current state
+				#item: obligation: #code{pre} of #code{b}, and that the ghosts passed have the types it asks for (#ref{Y15.7})
 				#item: the number and types of the arguments match the parameters of #code{b}, by validation (#ref{Y1.5})
 		#item
-			#code{(jump-indirect v (args) thm)}: #code{v} is a #code{code} value whose type matches the
+			#code{(jump-indirect v (args) (ghosts) thm)}: #code{v} is a #code{code} value whose type matches the
 			arguments, by validation
 			#list(style: "-")
-				#item: obligation: #code{code v Q}, and #code{Q} of the arguments and the current state
+				#item: obligation: #code{code v Q}, and #code{Q} of the arguments and the ghosts
 				#item
-					#code{code v Q}: #code{v} is the #code{code} value of a block that, entered with arguments and state in
+					#code{code v Q}: #code{v} is the #code{code} value of a block that, entered with arguments and ghosts in
 					#code{Q}, does not reach UB
 		#item
 			#code{(branch c body body)}: #code{c} is a #code{(bv 1)}; the 1st body runs under the hypothesis
@@ -278,7 +277,7 @@ The core language: frontends compile into it, backends compile it into machine c
 			Stack: a range of #code{mem_raw} and a word pointing into it, both ordinary; or frame objects
 			#list(style: "-")
 				#item: a range holds octets only: a saved continuation is a #code{code} value and goes into a slot of an object (#ref{Y2.6})
-				#item: "needs at most #code{n} octets of stack" is the #code{pre} formula #code{writable (sp - n) n}
+				#item: "needs at most #code{n} octets of stack" is 1 ghost of the range below #code{sp}
 				#item: recursion error: compare #code{sp} with the limit, jump to the error path
 				#item: frames are not a concept; a frontend wanting a frame count passes a counter
 				#item: the layout is chosen by the frontend, so the bound and the point of exhaustion are the same on every backend
@@ -429,32 +428,26 @@ The core language: frontends compile into it, backends compile it into machine c
 
 #section{Example}
 	#code(lang: "plain")
-		(dialect int)
 		(dialect mem_raw)
 
-		# acc + sum of n octets at p, returned to ret
-		(block sum
-			((p (bv 64)) (n (bv 64)) (acc (bv 64)) (ret (code (bv 64))))
-			(ghost)
-			(pre #"readable p n /\ code ret (r => true)")
-			(let zero (const 64 0))
-			(let done (int_eq n zero))
-			(branch done
-				(
-					(jump-indirect ret (acc) sum_done))
-				(
-					(let x (mem_raw_load p 1 na sum_load))
-					(let wide (int_zext 64 x))
-					(let acc2 (int_add acc wide))
-					(let one (const 64 1))
-					(let p2 (int_add p one))
-					(let n2 (int_sub n one))
-					(jump sum (p2 n2 acc2 ret) () sum_step))))
+		# the words at p and q change places
+		(block swap
+			((p (bv 64)) (q (bv 64)) (ret (code)))
+			(ghost
+				(a nat) (b nat)
+				(P (mem_own p 8 a)) (Q (mem_own q 8 b)) (F frame))
+			(pre #"code ret (mem_own p 8 b * mem_own q 8 a * F)")
+			(let (x P1) (mem_raw_load p 8 na P swap_p))
+			(let (y Q1) (mem_raw_load q 8 na Q swap_q))
+			(let (P2) (mem_raw_store p 8 y na P1 swap_p))
+			(let (Q2) (mem_raw_store q 8 x na Q1 swap_q))
+			(jump-indirect ret () (P2 Q2 F) swap_ret))
 
 	#list(style: "-")
-		#item: #code{sum_load}: #code{pre /\ done = 0 -> readable p 1}
-		#item: #code{sum_step}: #code{pre /\ done = 0 -> readable p2 n2 /\ code ret (r => true)}
-		#item: #code{sum_done}: #code{pre /\ done = 1 -> code ret (r => true)}
+		#item: The loads give the facts #code{x = a} and #code{y = b}
+		#item: #code{swap_ret}: with #code{pre}, #code{x = a} and #code{y = b}, what is passed is what #code{ret} asks for
+		#item: #code{p} and #code{q} differ, as no 2 pieces overlap. Nobody has to say so
+		#item: At run time 2 loads, 2 stores and the jump are left
 
 #section{Backends}
 	#list(indexed: #t)
@@ -485,12 +478,58 @@ The core language: frontends compile into it, backends compile it into machine c
 			A program is 1 library here. What is larger is several libraries, and a jump from one to another takes its
 			address from a table, as in a shared object: #doc-ref("yair/lib")
 
+#section{Ghosts}
+	What a program may rely on beside values is a ghost: a thing that exists only in the logic, is passed along by name, and is
+	used once. So no formula speaks of the state, and nothing has to be proven again only because something else was
+	written. For 1 thread. #ref{ADR28} has the reasons
+
+	#list(indexed: #t)
+		#item
+			The type of a ghost is a class of pieces of the state, an MM0 term over values and logic variables. Which pieces there are is
+			said by the dialects; #code{own a k x} of #doc-ref("yair/mem_raw") is such a type
+		#item
+			A block holds the ghosts of its #code{ghost} list, and at each op those that the ops before gave it and none took
+			#list(style: "-")
+				#item: the pieces of all ghosts held are in the state, and no 2 of them overlap
+				#item: so what is written through one leaves the others as they are, and there is nothing to prove about them
+		#item
+			An op declares what it takes and what it gives: #code{(let (x P2) (op a P thm))} takes #code{P} and gives the word #code{x} and
+			the ghost #code{P2}. An op with ghosts and no result is #code{(let (P2) (op ...))}
+		#item
+			A ghost is used at most once on each way through a block, by validation: a name that was taken is not there any more, and both
+			bodies of a #code{branch} start with the same ghosts. One that is left at the end is lost, and with it the right
+		#item
+			A ghost may be used any number of times if its type is #code{persistent}: a theorem says that its pieces take
+			nothing away from others. #code{ro} is such a type
+		#item
+			#code{(let (Q ...) (view (P ...) thm))}: no effect. It takes the ghosts #code{P ...} and gives #code{Q ...}; obligation: every piece of
+			the first ones together is a piece of the second ones together. It splits and joins ranges, and folds and unfolds
+			types that a library defines, such as a list in memory
+		#item
+			The types of ghosts match by proof and not by validation: where a #code{jump} passes #code{own p 8 y} for
+			#code{own p 8 b}, #code{y = b} is a part of its obligation
+		#item
+			#code{code v Q}: #code{Q} is over the arguments and the ghosts handed over. A block that returns takes 1 more ghost
+			of any type, the frame, and #code{Q} asks for it back: it is all that the caller keeps and the block doesn't know
+			#list(style: "-")
+				#item: by convention it is the last ghost and named #code{F}
+		#item
+			A library may export the name of a type of ghosts without its definition. The theorems of the importer then hold for every
+			type, and nobody else can take such a ghost apart (#doc-ref("yair/lib"))
+		#item
+			#code{pre} is over the parameters and logic variables. It holds at every entry, so the #code{pre} and the ghosts of all blocks
+			are together the invariant of the program
+		#item
+			Checking a block gives 1 MM0 theorem: whoever holds its ghosts and has its #code{pre} runs its body without UB to the jump, and
+			has there what the target asks for. The proof takes 1 theorem per op, so its size is that of the block. 1 theorem for all
+			programs gives #code{safe} from those of the blocks, by induction over the jumps
+
 #index-sections(#f)
 
 #section{Open}
 	#list(prefix: "D")
 		#item(n: 2)
-			#code{code} contracts whose #code{Q} mentions #code{code}: circular, needs step indexing or a
+			#code{code} contracts whose #code{Q} mentions #code{code}: circular. Proposed: #code{code} counts jumps (#ref{ADR28.8}), or a
 			restriction
 			#list(style: "-")
 				#item
@@ -498,15 +537,11 @@ The core language: frontends compile into it, backends compile it into machine c
 					#code{pre} of each; first-order, enough for #ref{WF7.3}
 		#item: Reasoning about shared state (#ref{Y9.5}): global invariant, rely / guarantee, or protocols
 		#item: Which weak memory model exactly, and whether load buffering is allowed
-		#item: Ghost ops of #ref{Y9.2}: their list and obligations
-		#item(n: 9): Size of the state terms of #ref{Y5.8} for long blocks (R0.3)
+		#item: What becomes of the ghosts of #ref{Y15} with several threads
 		#item(n: 13)
 			#code{choose} over an arbitrary formula has no generic lowering, a backend needs a way to compute a
 			witness: allow it only inside dialect op transitions, or attach an erased realizer. As written it is also a
 			way around the rights of #ref{Y6.15}: a formula may say that 2 values are equal or what a slot holds, and asks none
-		#item(n: 22)
-			Content facts (#ref{Y8.7}) proven instead of assumed: ownership and framing in contracts, what a block
-			leaves untouched across a jump; needed for a language whose types guarantee memory safety
 		#item(n: 25)
 			A maker in the core, #code{any-new} with the kind as an operand and an obligation that the
 			dialect of the kind proves. As written each maker is lowered by the bottom layer, so a new kind of slots

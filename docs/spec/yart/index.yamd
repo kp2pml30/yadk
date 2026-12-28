@@ -184,7 +184,7 @@ platform is proven to provide them. A direction; the contracts are not written a
 	#list(prefix: "D")
 		#item
 			What a contract says about contents: that a file in memory gives back what was written, whichever of its
-			handles was used, and what a call of other code leaves as it is (#ref{YD22}). Safety needs none of it (#ref{YR13.3}), and
+			handles was used, and what a call of other code leaves as it is (#ref{Y15}). Safety needs none of it (#ref{YR13.3}), and
 			theorems about the files of a system speak of the calls in the trace
 		#item(n: 4)
 			Imports are to be redesigned: what an #code{import} states, so that what is proven against it stays

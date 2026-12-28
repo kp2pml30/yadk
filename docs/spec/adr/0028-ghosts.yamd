@@ -1,0 +1,39 @@
+#use(std/code)
+#use(std/xref)
+
+#section(prefix: "ADR" n: 28){Rights To Memory Are Ghosts That Are Passed Along}::
+
+Accepted, 2026-12-29; the forms and names are proposed. For 1 thread. Concerns #doc-ref("yair/core"), #doc-ref("yair/mem_raw") and #doc-ref("yair/ref")
+
+#section{Context}
+	#list(indexed: #t)
+		#item
+			A #code{pre} was a formula over the whole state. A write made the state another one, so each block had to prove again
+			all that it had not touched, and a loop had to repeat what only a block behind it needs
+		#item: With threads there is no whole state that 1 thread could speak of
+		#item: What a caller keeps had to be said as "the state agrees outside of what was lent"
+		#item: Triples don't fit: a block never returns, so it has no postcondition
+
+#section{Decision}
+	#list(indexed: #t)
+		#item
+			Separation logic, with names in place of a formula with #code{*}: the right to a piece of memory and what it holds are 1 ghost
+			(#ref{Y15}), which an op takes and gives back
+		#item: #code{pre} speaks of values only and keeps its name. All of them together are the invariant of the program
+		#item: The garbage collector is a part of the maker of objects and has the whole heap as 1 ghost; a program names objects only
+		#item
+			"Runs without UB" is defined by what a body does, up to its jump, and each op has 1 theorem about it. There is no
+			separate notion of a well typed program, so no checker has to be trusted: the ghosts are counted by the logic itself
+		#item: No own logic in YAIR still (#ref{Y0.3}): a type of ghosts is an MM0 class of pieces of the state, without new axioms
+
+#section{Consequences}
+	#list(indexed: #t)
+		#item: Every op on memory has other operands, and the proofs about memory so far don't carry over
+		#item
+			An import needs no more than a name, the ghosts and a #code{pre}, and what a library gives back is said by what it asks of #code{ret}.
+			A fact that holds everywhere can't be used by a library, unless it is of a #code{persistent} ghost that it is given
+		#item
+			#code{code v Q} in a #code{pre} is about other blocks, whose #code{pre} may have #code{code} again. So "without UB" is said for the
+			next #code{n} jumps, and #code{code} promises it for fewer. Only the definitions and the 1 theorem for all programs see #code{n}
+		#item: Open: several threads (#ref{YD3}, #ref{YD5}), pinned objects, and a collector that runs beside the program
+
