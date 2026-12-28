@@ -19,7 +19,8 @@
 		# -- From an object
 
 		# P says that v is of the kind I of lzNoInt, the end of the context at depth D that it is an integer
-		(define (other i d p) `(sylc absurd (La1i ,(ne 0 1)) (Lsyl lzNoInt (iand ,(dis i 9 p) (Lsyl anr ,(up d))))))
+		(define (other i d p) `(sylc absurd (La1i ,(ne 0 1)) (Lsyl lzNoInt (iand ,(dis i 9 p) (Lsyl anl (Lsyl anr ,(up d)))))))
+		(define (region d) (snd (snd (up d))))
 		(theorem F lzSmallCount ((Y V W class) (bound n m set))
 			(str "lz_small Y V W -> paLT W u80000000 /\\ (((V = lm_nil \\/ (V = lm_false \\/ V = lp_true)) \\/ (lzAPrim V \\/ lzASym V)) \\/ lz_number V W)")
 			`(iand (Lsyl anl (!! lzSmallE n m)) ,(split-ex '(Lsyl anr (!! lzSmallE n m))
@@ -28,19 +29,40 @@
 				(split '(Lsyl anr anr)
 					`(orld (orrd ,(split 'anr `(orld (Lsyl (!! lzPrimI n) ,(ex '(n) (fst 'anr)))) `(orrd (Lsyl anl (Lsyl (!! lzSymRow m) anr))))))
 					`(orrd (Lsyl (!! lzNumberI n) ,(ex '(n) `(iand (iand (Lsyl anl (Lsyl anr anl)) ,(fst 'anr)) ,(snd 'anr)))))))))
-		(theorem F lzNumberOf ((Y H X W class) (v set) (bound n m s b r g set)) #"lz_kind Y H X v W /\ lp_isInt v -> lz_number v W"
-			`(Lmpd anl (eord (eord (eord (eord
-				(exp ,(split `(Lsyl anr (Lsyl (!! lzSmallCount n m) anr))
-					(split 'anr
-						(split 'anr (other 0 4 'anr) (split 'anr (other 1 5 'anr) (other 2 5 'anr)))
-						(split 'anr (other 3 4 'anr) (other 4 4 'anr)))
-					'anr))
+		(define (kinds small wide)
+			`(Lmpd anl (eord (eord (eord (eord (eord
+				(exp ,small)
 				(exp ,(other 5 1 (fst 'anr))))
 				(exp ,(other 6 1 (fst 'anr))))
 				,(case-ex '(s n) (other 7 1 `(Lsyl (!! lzBytesI s) ,(ex '(s) (pth 'anr 'anl 'anl))))))
-				,(case-ex '(n b r g) (other 8 1 `(Lsyl (!! lzCloI n b r g) ,(ex '(n b r g) (fst 'anr))))))))
-		(theorem F pub lz_wordNumber ((Y C H W class) (x v set)) #"(lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W)) /\ lp_isInt v -> lz_number v W"
+				,(case-ex '(n b r g) (other 8 1 `(Lsyl (!! lzCloI n b r g) ,(ex '(n b r g) (fst 'anr))))))
+				(exp ,wide))))
+		(theorem F lzNumberOf ((Y H X W class) (v set) (bound n m s b r g set)) #"lz_kind Y H X v W /\ (lp_isInt v /\ paLT W u80000000) -> lz_number v W"
+			(kinds
+				(split `(Lsyl anr (Lsyl (!! lzSmallCount n m) anr))
+					(split 'anr
+						(split 'anr (other 0 4 'anr) (split 'anr (other 1 5 'anr) (other 2 5 'anr)))
+						(split 'anr (other 3 4 'anr) (other 4 4 'anr)))
+					'anr)
+				`(sylc absurd ,(fst (snd '(Lsyl lzWideKind anr))) ,(region 1))))
+		(theorem F lzWideOf ((Y H X W class) (v set) (bound n m s b r g set)) #"lz_kind Y H X v W /\ (lp_isInt v /\ ~ paLT W u80000000) -> lz_wide H X v W"
+			(kinds `(sylc absurd ,(region 1) (Lsyl anl (Lsyl (!! lzSmallCount n m) anr))) 'anr))
+		(define object #"(lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W))")
+		(theorem F pub lz_wordNumber ((Y C H W class) (x v set)) (str object #" /\ (lp_isInt v /\ paLT W u80000000) -> lz_number v W")
 			(named '(Lsyl (!! lzNumberOf q1 q2 q3 q4 q5 q6) (iand (Lsyl lz_repKind anl) anr))))
+		(theorem F pub lz_wordWide ((Y C H W class) (x v set)) (str object #" /\ (lp_isInt v /\ ~ paLT W u80000000) -> lz_wide H x v W")
+			(named '(Lsyl (!! lzWideOf q1 q2 q3 q4 q5 q6) (iand (Lsyl lz_repKind anl) anr))))
+		(theorem F lzWideLessC ((n m set)) #"n = m -> (paLT n u20000000 <-> paLT m u20000000)" (proof (by congr)))
+		(theorem F lzWideNat ((H X W class) (v a set) (Q wff)) #"lz_wide H X v W /\ (v = lp_nat a /\ paLT a u20000000) -> Q"
+			'(:steps (by decide (same lzWideLessC) lz_hasOctets lz_digits lz_isWide lz_weight mem_raw_loadRel)))
+		(theorem F lzOctetSmall ((b class)) #"pNat b /\ paLT b word_mod8 -> paLT b u20000000" (proof (by lia :cert ((0 1)))))
+		# an octet has the word of a small value
+		(theorem F lzOctetNumber ((Y C H W class) (x v set) (bound a b y set)) (str object #" /\ (v = lp_nat a /\ word_below word_mod8 a) -> lz_number v W")
+			(let ((nat-a '(word_belowNat (Lsyl anr anr))))
+				(split '(La1i em)
+					`(Lsyl lz_wordNumber (iand ,(fst 'anl) (iand (Lsyl (!! lzNatInt a b y) (iand (Lsyl ,nat-a anl) ,(pth 'anl 'anr 'anl))) anr)))
+					`(Lsyl lzWideNat (iand (Lsyl lz_wordWide (iand ,(fst 'anl) (iand (Lsyl (!! lzNatInt a b y) (iand (Lsyl ,nat-a anl) ,(pth 'anl 'anr 'anl))) anr)))
+						(iand ,(pth 'anl 'anr 'anl) (Lsyl lzOctetSmall (iand (Lsyl ,nat-a anl) (Lsyl anr ,(pth 'anl 'anr 'anr))))))))))
 
 		# -- Its number from 0 on
 

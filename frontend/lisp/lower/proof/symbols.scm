@@ -25,6 +25,7 @@
 		(theorem F lzSymTyped ((v a set) (Q wff)) #"lz_aTyped v /\ v = lp_sym a -> Q" '(:steps (by decide)))
 		(theorem F lzSymBytes ((v a s set) (Q wff)) #"v = lp_bytes s /\ v = lp_sym a -> Q" '(:steps (by decide)))
 		(theorem F lzSymClo ((v a n b r g set) (Q wff)) #"v = lm_clo n b r g /\ v = lp_sym a -> Q" '(:steps (by decide)))
+		(theorem F lzSymWide ((H X W class) (v a set) (Q wff)) #"lz_wide H X v W /\ v = lp_sym a -> Q" '(:steps (by decide lz_hasOctets lz_digits lz_isWide lz_weight mem_raw_loadRel)))
 		(theorem F lzNumC ((Y N class) (m a set)) #"m = a -> (pr m N e. Y <-> pr a N e. Y)" (proof (by congr)))
 		(theorem F lzSymCase ((Y W N class) (v a set) (bound m set))
 			#"v = lp_sym a -> (E. m ((v = lp_sym m /\ pr m N e. Y) /\ W = pAdd (pMul u8 N) u1)) -> pr a N e. Y /\ W = pAdd (pMul u8 N) u1"
@@ -42,10 +43,10 @@
 		(define object "(lz_storeOnce H /\\ (lz_rep Y C H x v /\\ lz_word H x W))")
 		(theorem F lzSymWord ((Y C H W class) (x v a set) (bound n m s c b r g set)) (str object " /\\ v = lp_sym a -> " row)
 			(let ((is (snd 'anl)) (no (λ (thm) `(exp (Lsyl ,thm (iand ,(fst 'anr) ,(snd 'anl)))))))
-				`(Lmpd (Lsyl lz_repKind anl) (eord (eord (eord (eord
+				`(Lmpd (Lsyl lz_repKind anl) (eord (eord (eord (eord (eord
 					(exp (Lsyl (!! lzSymSmall n m) (iand anr ,is))) ,(no 'lzSymPair)) ,(no 'lzSymTyped))
 					,(case-ex '(s c) `(Lsyl lzSymBytes (iand ,(pth 'anr 'anl 'anl) ,is))))
-					,(case-ex '(c b r g)`(Lsyl lzSymClo (iand ,(fst 'anr) ,is)))))))
+					,(case-ex '(c b r g)`(Lsyl lzSymClo (iand ,(fst 'anr) ,is)))) (exp (Lsyl lzSymWide (iand anr ,is)))))))
 
 		# -- The symbol with the number K
 

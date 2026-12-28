@@ -62,16 +62,16 @@
 		(theorem F pub lz_subRow ((A B V class) (x y s set)) (str ints "(lp_diff V s u40000000 /\\ pAdd s y = pAdd x u40000000) -> lp_arith lp_sub A B V")
 			(row 1 `(Lsyl lz_diffShift (iand ,(fst 'anr) (iand (Lsyl lzSubNats ,two)
 				(Lsyl lzSubSum (iand (iand ,two (Lsyl anl (Lsyl lzDiffNats ,(fst 'anr)))) ,(snd 'anr))))))))
-		(theorem F lzMulSum ((X Y S P class))
-			#"((pNat X /\ pNat Y) /\ (pNat S /\ pNat P)) /\ pAdd S (pMul u20000000 (pAdd X Y)) = pAdd P (pAdd u400000000000000 u40000000) -> pAdd S (pAdd (pMul X u20000000) (pMul u20000000 Y)) = pAdd (pAdd P (pMul u20000000 u20000000)) u40000000"
+		(theorem F lzMulSum ((X Y S P D class))
+			#"((pNat X /\ pNat Y) /\ ((pNat S /\ pNat D) /\ pNat P)) /\ pAdd S (pMul u20000000 (pAdd X Y)) = pAdd P (pAdd u400000000000000 D) -> pAdd S (pAdd (pMul X u20000000) (pMul u20000000 Y)) = pAdd (pAdd P (pMul u20000000 u20000000)) D"
 			(proof (by lia :cert ((0 1)))))
 		(define half-nat `(La1i ,(bkM-nat (expt 2 29))))
-		(theorem F pub lz_mulRow ((A B V class) (x y s set))
-			(str ints "(lp_diff V s u40000000 /\\ pAdd s (pMul u20000000 (pAdd x y)) = pAdd (pMul x y) (pAdd u400000000000000 u40000000)) -> lp_arith lp_mul A B V")
+		(theorem F pub lz_mulRow ((A B V D class) (x y s set))
+			(str ints "(lp_diff V s D /\\ pAdd s (pMul u20000000 (pAdd x y)) = pAdd (pMul x y) (pAdd u400000000000000 D)) -> lp_arith lp_mul A B V")
 			(let* ((times (λ (p q) `(sylc pMulNat ,p ,q))) (p-nat (times (fst (nats fst)) (fst (nats snd)))))
 				(row 2 `(Lsyl lz_diffShift (iand ,(fst 'anr) (iand
 					(iand (sylc pAddNat ,p-nat ,(times half-nat half-nat)) (sylc pAddNat ,(times (fst (nats fst)) half-nat) ,(times half-nat (fst (nats snd)))))
-					(Lsyl lzMulSum (iand (iand ,two (iand (Lsyl anl (Lsyl lzDiffNats ,(fst 'anr))) ,p-nat)) ,(snd 'anr)))))))))
+					(Lsyl lzMulSum (iand (iand ,two (iand (Lsyl lzDiffNats ,(fst 'anr)) ,p-nat)) ,(snd 'anr)))))))))
 		(theorem F lzSaysC ((V class) (A B wff)) #"(A <-> B) -> (lp_says V A <-> lp_says V B)" '(oreqd (aneqd (La1i Lbiid) Lid) (aneqd (La1i Lbiid) (noteqd Lid))))
 		(theorem F lzEvenSum ((X Y H class)) #"((pNat X /\ pNat Y) /\ pNat H) /\ pAdd X H = pAdd Y H -> X = Y" (proof (by lia :cert ((0 1)))))
 		(theorem F lzDiffFrom ((Z A B C class)) #"A = C -> (lp_diff Z A B <-> lp_diff Z C B)" (proof (by congr)))

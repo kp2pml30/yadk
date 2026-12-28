@@ -1,7 +1,7 @@
 # Texts for lower.scm: what a program is made of, every error and every way to give up; and random ones
 (define-library (frontend lisp tests programs)
 	(import (owl toplevel) (only (frontend lisp source eval) calm) (only (frontend lisp tests random) mix random-texts))
-	(export ends outside swept refusals elves random-program)
+	(export ends outside swept elves random-program)
 	(begin
 		# -- The texts are written as data: `lambda` is `#lambda`, a constant other than a symbol needs no quote, and `#(N ...)` are octets
 
@@ -68,6 +68,8 @@
 							(cons (quotient 7 2) (cons (remainder 7 2) (cons (quotient 6 2) (remainder 6 2)))) (cons (quotient 536870911 2) (remainder 536870911 2))
 							(cons (quotient 12345 256) (cons (remainder 12345 256) (cons (quotient 255 256) (remainder 256 256)))) (cons (quotient 536870911 256) (remainder 536870911 256))
 							(cons (* 2 3) (cons (* -32768 16384) (* -3 -5))) (cons (quotient -7 2) (cons (remainder -7 2) (cons (quotient 7 -2) (remainder 7 -2)))) (cons (quotient -7 -2) (remainder -7 -2))
+							(cons (<< 67108863 3) (cons (<< -1 29) (<< 0 536870911))) (cons (>> 536870911 28) (cons (>> -536870912 29) (>> 536870911 30))) (cons (>> -7 1) (>> -5 536870911))
+							(cons (band -3 6) (cons (bior -536870912 536870911) (bxor -1 536870911))) (cons (band -536870912 -1) (cons (bior 5 -8) (bxor -7 -9)))
 							# only false is false
 							(if 0 1 2) (if '() 1 2) (if #f 1 2) (if 'false 1 2) (if car 1 2) (if "" 1 2) (if #() 1 2) (seq 1 2) (seq (cons 1 2) (seq car 3))
 							# eq? is true of small integers, symbols, () and the 2 truths
@@ -97,6 +99,7 @@
 						(5 1) ('a) (#f) ('(1) 2) ("a") (#(1) 0) ((lambda (x) x)) ((lambda () 0) 1) ((lambda (x) x) 1 2) ((lambda (x y) x) 1) (car) (car '(1) 2) (cons 1) (cons 1 2 3) (eq? 1)
 						(+ 1) (null?) (error) (error "a" 1) (typed 'a) (inner) (null? 1 2) (+ 1 2 3)
 						(car 5) (car '()) (cdr 'a) (cdr car) (car "a") (+ 1 'a) (+ 'a 1) (- '(1) 1) (< 1 #f) (= 'a 'a) (* 'a 1) (quotient 1 0) (remainder 1 0) (quotient 1 'a)
+						(<< 0 -1) (>> 1 -536870912) (<< 1 'a) (>> 'a 1) (band 1 #f) (bior '() 1) (bxor "a" 1) (<< 1) (bxor 1 2 3)
 						(list->bytevector 5) (list->bytevector '(256)) (list->bytevector '(-1)) (list->bytevector (cons 1 2)) (list->bytevector '(a)) (bytevector-length "a") (bytevector-u8-ref #(1) 1)
 						(bytevector-u8-ref #(1) -1) (bytevector-u8-ref #() 0) (typed 5 1) (typed "a" 1) (type-name 5) (inner #(1)) (inner '(1))
 						(error 5) (error 'a) (error '(65)) (error #(65)) (error "") (error "no such thing") (error (typed 'utf8 '(65))) (error (typed 'a #(65)))
@@ -114,9 +117,14 @@
 				(map (λ (l) (list 'ended (forms (append actions l))))
 					'(((a (cons 1 2)) (b a) (main (send (cons (+ 64 (car b)) '())))) ((a (car 5)) (b (error "b")) (main (pure 1))) ((a (error "a")) (main (error "main")))
 						((even (lambda (n) (if (= n 0) 69 (odd (- n 1))))) (odd (lambda (n) (if (= n 0) 79 (even (- n 1))))) (a (even 9)) (f (lambda (x) (cons a (cons x '())))) (main (send (f (odd 9)))))))
-				(map (λ (e) (list 'gave-up (program e)))
+				# integers that aren't small; `show` gives the first of 9 digits as another octet where 9 are too few
+				(map (λ (e) (list 'ended (shown e)))
 					'((+ 536870911 1) (+ 536870911 536870911) (- (- 0 536870911) 2) (- 0 -536870912) (* 32768 16384) (* -536870912 -1) (quotient -536870912 -1)
-						(bind (send '(65 66)) (lambda (r) (+ 536870911 1)))))))
+						(<< 1 29) (<< -1 30) (= (<< 1 64) 18446744073709551616) (>> (<< 5 100) 99) (= (band (<< -1 70) (<< 1 71)) 2361183241434822606848)
+						(= (bxor -1 (<< 1 40)) -1099511627777) (= (+ (<< 1 64) 5) 18446744073709551621) (= (- -6 (<< 1 64)) -18446744073709551622)
+						(- (+ 536870911 1) 1) 536870912 -536870913 (quotient (* 123456789 987654321) 987654321) (remainder (* 123456789 987654321) 10000)
+						(integer? 536870912) (eq? 536870912 536870912) (= 536870912 536870912) (< -536870913 -536870912) (cons 4294967296 (cons 1000000007 -1000000007))))
+				(map (λ (e) (list 'ended (program e))) '('(1 (536870912)) 340282366920938463463374607431768211456 (bytevector-u8-ref #(1 2) 4294967296) (list->bytevector '(4294967296)) (car 536870912) (536870912)))))
 
 		# (END WORLD IN CHUNK FAIL TEXT): the world of eval.scm, and the same for yo-run. The 1st system call maps the buffer
 		(define (letters n) (map (λ (i) (+ 97 (modulo i 26))) (iota 0 1 n)))
@@ -145,9 +153,8 @@
 			(map program
 				'((then (send (cons 65 '(66))) (op 'write (inner "bc"))) (car 1) (letrec ((f (lambda (x) (if (null? x) (pure x) (g x)))) (g (lambda (y) (f (cdr y))))) (f '(1 "ab" a)))
 					((lambda (k) (k (k 5))) (lambda (x) (+ x 1))) (bind (op 'read 5) (lambda (r) (op 'write (car (cdr r))))))))
-		(define refusals (map program '(536870912 -536870913 '(1 (536870912)) 340282366920938463463374607431768211456)))
 
-		# as ELFs, in the order of lower.sh: cat, an error with its message, a loop, a give up; as much output as the buffer of the runtime
+		# as ELFs, in the order of lower.sh: cat, an error with its message, a loop, a large product; as much output as the buffer of the runtime
 		# holds, 1 octet more, and several times as much
 		(define elves
 			(append
@@ -158,7 +165,7 @@
 								(main (bind (op 'read 65536) cat)))))
 					(program '(then (send '(65 10)) (op 'fail "no such thing")))
 					(shown '((lambda (f) (cons (f 300000 0) (f 5 -5))) (letrec ((go (lambda (n a) (if (= n 0) a (go (- n 1) (+ a 1)))))) go)))
-					(program '(+ 536870911 1)))
+					(shown '(* 32768 -65536)))
 				(map (λ (n) (program `(send (grow ,n '())))) '(65536 65537 200000))))
 
 		(define text-of (random-texts (forms shows) '("0" "1" "-1" "2" "3" "10" "536870911" "-536870912")))

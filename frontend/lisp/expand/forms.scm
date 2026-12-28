@@ -8,7 +8,7 @@
 	(begin
 		(define primitives
 			'(values call-with-values apply cons car cdr null? pair? eq? eqv? + - * quotient remainder = < integer? symbol? boolean? procedure? bytevector?
-				list->bytevector bytevector-length bytevector-u8-ref typed? typed type-name inner error))
+				list->bytevector bytevector-length bytevector-u8-ref typed? typed type-name inner error << >> band bior bxor))
 		(define forms
 			'(quote lambda if letrec define let let* letrec* begin cond case and or when unless case-lambda quasiquote define-record-type define-syntax
 				syntax-rules do))

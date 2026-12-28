@@ -1,0 +1,6 @@
+import "digitops.mm0";
+import "masks.mm0";
+import "slots.mm0";
+--| The object `X` in the store `G` has the first `I` digits `D` of a sum, `C` is carried, and `M` digits of the 2nd number `F` are read
+def lz_adding (H G N E F R J X M I D C: class) (.o .y: set): wff = $ E. o E. y (X = yo_ofObj o /\ (lz_counting H G (ms N) D o /\ (lz_digits F M y /\
+  lz_summed D E R J I C y))) $;

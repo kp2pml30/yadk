@@ -5,7 +5,8 @@
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat bkM-lt)
 		(frontend sx baseline proof tac)
-		(only (frontend sx baseline proof blocks) block-of)
+		(only (core form) assert-text)
+		(only (frontend sx baseline proof blocks) block-of number-text)
 		(prefix (only (frontend sx baseline proof blocks) F) frontend/sx/baseline/proof/blocks:))
 	(export F BV64 ANY look put-word put-test run-let run-do object-of enter const-op test-op word-op set-of-op set-of-body set-of-args type-set set-of-types args-ok args-are types-are from1 word-of run-jump run-new)
 	(begin
@@ -31,7 +32,7 @@
 		(define (put-test k b env) (cons (list k `(La1i (xSetP (xSetP ,(num 0) ,(num 1)) ,(num b))) #t) env))
 		(define (set-of-args xs) `(skxFromSet ,(foldr (λ (x r) `(skxConsSet ,(num x) ,r)) (num 0) xs)))
 		(define tags
-			'((bConst 0 0) (oAddr 0 1) (oToAny 10 0) (bAdd 1 0) (bSub 1 1) (bEq 1 2) (bLtu 1 3) (bZext 1 4) (bTrunc 1 5) (bShl 1 6) (bLshr 1 7) (bMul 1 8) (bDivu 1 9) (bRemu 1 10) (bLoad 2 0) (bStore 2 1)
+			'((bConst 0 0) (oAddr 0 1) (oToAny 10 0) (bAdd 1 0) (bSub 1 1) (bEq 1 2) (bLtu 1 3) (bZext 1 4) (bTrunc 1 5) (bShl 1 6) (bLshr 1 7) (bMul 1 8) (bDivu 1 9) (bRemu 1 10) (bAnd 1 11) (bOr 1 12) (bXor 1 13) (bShlBy 1 14) (bLshrBy 1 15) (bLoad 2 0) (bStore 2 1)
 				(bRead 4 0) (bWrite 4 1) (bMmap 4 2) (oGet 10 6) (oSet 10 7) (oLoad 10 8) (oStore 10 9)))
 		(define (set-of-op f)
 			(case (car f)
@@ -40,7 +41,7 @@
 				(else
 					(let ((t (assq (car f) tags)))
 						(if (not t) (error "exec: this op is not known:" f))
-						(foldr (λ (k r) `(xSetP ,(num k) ,r)) (apply pS (map num (if (memq (car f) '(bAdd bSub bMul bShl)) (cddr f) (cdr f)))) (cdr t))))))
+						(foldr (λ (k r) `(xSetP ,(num k) ,r)) (apply pS (map num (if (memq (car f) '(bAdd bSub bMul bShl bShlBy bLshrBy)) (cddr f) (cdr f)))) (cdr t))))))
 		# a proof that a body is a set
 		(define (set-of-body k)
 			(case (car k)
@@ -76,10 +77,11 @@
 		(define (object-of set) (cons ANY `(Lsyl abpD_prSet ,set)))
 		# the environment of a block with the arguments VALS
 		(define places '(skxOne skxTwo skxThree skxFour skxFive skxSix skxSeven skxEight))
+		(define (place-of i) (if (<= i 8) (list-ref places (- i 1)) (string->symbol (str "skxPlace" i))))
 		(define (enter vals)
 			(zip (λ (v i)
 				(list i `(mpd (Lsyl skv_from1 ,(foldr (λ (_ p) `(Lsyl skv_consS ,p)) `(Lsyl skv_cons0 (Lsyl abpD_prSet ,(cdr v))) (iota 1 1 i)))
-						(La1i (ax_mp (iani (iani mEqId ,(list-ref places (- i 1))) mEqId) skv_isEq))) #f))
+						(La1i (ax_mp (iani (iani mEqId ,(place-of i)) mEqId) skv_isEq))) #f))
 				vals (iota 1 1 (+ 1 (length vals)))))
 		# to block N, S-SET and J-SET prove that its types and its body are sets
 		(define (run-jump n env xs vals s-set j-set at go)
@@ -98,6 +100,14 @@
 		(theorem F skxSix () #"ms (ms (ms (ms (ms (ms mz))))) = Tb0 (Tb1 u1)" (proof (by lia)))
 		(theorem F skxSeven () #"ms (ms (ms (ms (ms (ms (ms mz)))))) = Tb1 (Tb1 u1)" (proof (by lia)))
 		(theorem F skxEight () #"ms (ms (ms (ms (ms (ms (ms (ms mz))))))) = u8" (proof (by lia)))
+		(define F
+			(fold
+				(λ (u i)
+					(let ((name (place-of i)))
+						(put u 'decls (cons (list 'theorem name 'local
+								(assert-text "theorem" name '() (str (fold (λ (n _) (str "ms (" n ")")) "mz" (iota 0 1 i)) " = " (number-text i))) '((:steps (by lia))))
+							(get u 'decls '())))))
+				F (iota 9 1 19)))
 		(theorem F skxBits ((X class)) #"pNat X /\ paLT X word_mod64 -> yb_bits u40 X"
 			`(iand (La1i skxOk64) (iand anl (mpbird (La1i (ordLtCongR abp_pow64)) anr))))
 		(theorem F skxRemC ((X Y S M class)) #"X = Y -> (paRem X M S <-> paRem Y M S)" (proof (by congr)))

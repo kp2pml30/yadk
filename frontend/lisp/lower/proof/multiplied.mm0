@@ -1,0 +1,12 @@
+import "digitnew.mm0";
+import "digitprod.mm0";
+import "rounds.mm0";
+--| From the block `signed` the machine goes to the state `S`, as `lz_trimsTo` has it for `trim`
+def lz_signsTo (U I T P Y C L H M S O F Z N G V: class) (.h .d: set): wff = $ A. h A. d (lz_madeAt H h N d O /\ lz_digits d N V -> lz_goes U I T P Y C L h M
+  (sxd_from1 (sxd_cons (pr yo_any O) (sxd_cons (pr (yb_bv u40) N) (sxd_cons (pr (yb_bv u40) G) (sxd_cons (pr yo_any F) (sxd_cons (pr yo_any Z) mz)))))) lzb_74 S) $;
+--| The block `product`: a new object `X` gets the product of 2 numbers of digits
+theorem lz_productDigits (U I T P Y C L H M S A B N J W G F Z X NA NB: class) (p q t: set) (hA: $ xSet A $) (hB: $ xSet B $) (hG: $ xSet G $) (hF: $ xSet F $) (hZ: $ xSet Z $)
+    (hX: $ xSet X $): $ ((lz_hasRuntime P /\ (lz_hasOctets H A p /\ lz_hasOctets H B q)) /\ ((lz_digits p N NA /\ lz_digits q J NB) /\
+      ((W = pAdd N J /\ paLT W u100000000) /\ lz_signsTo U I T P Y C L H M S X F Z W G (pMul NA NB)))) /\ lz_newDigits H t W X ->
+  lz_goes U I T P Y C L t M (sxd_from1 (sxd_cons (pr yo_any X) (sxd_cons (pr yo_any A) (sxd_cons (pr (yb_bv u40) N) (sxd_cons (pr yo_any B)
+    (sxd_cons (pr (yb_bv u40) J) (sxd_cons (pr (yb_bv u40) G) (sxd_cons (pr yo_any F) (sxd_cons (pr yo_any Z) mz))))))))) lzb_98 S $;

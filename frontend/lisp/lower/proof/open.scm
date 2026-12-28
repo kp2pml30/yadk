@@ -24,6 +24,7 @@
 
 		(theorem F lzWordC ((H I X Y W V class)) #"H = I /\ (X = Y /\ W = V) -> (lz_word H X W <-> lz_word I Y V)" (proof (by congr)))
 		(theorem F lzOctetsC ((H I X Y S T N M class)) #"H = I /\ (X = Y /\ (S = T /\ N = M)) -> (lz_octets H X S N <-> lz_octets I Y T M)" (proof (by congr)))
+		(theorem F lzWideC ((H I X Y V U W T class)) #"H = I /\ (X = Y /\ (V = U /\ W = T)) -> (lz_wide H X V W <-> lz_wide I Y U T)" (proof (by congr)))
 		(theorem F lzTakesC ((H I X Y N M class)) #"H = I /\ (X = Y /\ N = M) -> (lz_takes H X N <-> lz_takes I Y M)" (proof (by congr)))
 		(theorem F lzBytesC ((N M class)) #"N = M -> lz_isBytes N = lz_isBytes M" (proof (by congr)))
 
@@ -38,7 +39,7 @@
 		(define slot (A I M))
 		(define two-slots (E '(v w a c) (A I (A slot slot))))
 		(theorem F lzValueUp ((Y C H J T class) (i set) (bound z set)) (up-text "lz_valueRow Y C H")
-			(E '(x) (O I two-slots two-slots I (E '(n b r g h z1 c) (A I (A I (A I slot)))))))
+			(E '(x) (O I two-slots two-slots I (E '(n b r g h z1 c) (A I (A I (A I slot)))) I)))
 		(theorem F lzEnvUp ((C H J T class) (i set) (bound z set)) (up-text "lz_envRow C H")
 			(E '(x) (O I (E '(g z1) (A slot (O (E '(a n) (A I (A I M))) (E '(r) (A I '(!! alimd j (!! alimd n (!! alimd b (La1i Lid))))))))))))
 		(theorem F lzContUp ((C H J T class) (i set) (bound z set)) (up-text "lz_contRow C H")
@@ -72,7 +73,7 @@
 		(define envs "lz_envRow C H")
 		(define conts "lz_contRow C H")
 		(define parts "lz_partRow H")
-		(define shut '(:steps (by decide lz_word lz_takes lz_slot lz_octets lz_small lz_code lz_member ll_within ll_drop)))
+		(define shut '(:steps (by decide lz_word lz_takes lz_slot lz_octets lz_small lz_wide lz_code lz_member ll_within ll_drop)))
 		(theorem F lzEnvNoValue ((C H I class) (y x v set) (Q wff)) (is-not envs value) shut)
 		(theorem F lzContNoValue ((C H I class) (y x v set) (Q wff)) (is-not conts value) shut)
 		(theorem F lzPartNoValue ((H I class) (y x v set) (Q wff)) (is-not parts value) shut)

@@ -5,8 +5,8 @@ theorem lz_diffCross (Z A B C D: class): $ lp_diff Z A B /\ lp_diff Z C D -> pAd
 theorem lz_addRow (A B V: class) (x y: set): $ (lp_diff A x u20000000 /\ lp_diff B y u20000000) /\ lp_diff V (pAdd x y) u40000000 -> lp_arith lp_add A B V $;
 theorem lz_subRow (A B V: class) (x y s: set): $ (lp_diff A x u20000000 /\ lp_diff B y u20000000) /\
   (lp_diff V s u40000000 /\ pAdd s y = pAdd x u40000000) -> lp_arith lp_sub A B V $;
-theorem lz_mulRow (A B V: class) (x y s: set): $ (lp_diff A x u20000000 /\ lp_diff B y u20000000) /\
-  (lp_diff V s u40000000 /\ pAdd s (pMul u20000000 (pAdd x y)) = pAdd (pMul x y) (pAdd u400000000000000 u40000000)) -> lp_arith lp_mul A B V $;
+theorem lz_mulRow (A B V D: class) (x y s: set): $ (lp_diff A x u20000000 /\ lp_diff B y u20000000) /\
+  (lp_diff V s D /\ pAdd s (pMul u20000000 (pAdd x y)) = pAdd (pMul x y) (pAdd u400000000000000 D)) -> lp_arith lp_mul A B V $;
 theorem lz_equalRow (A B V: class) (x y: set): $ (lp_diff A x u20000000 /\ lp_diff B y u20000000) /\ lp_says V (x = y) -> lp_arith lp_equal A B V $;
 theorem lz_lessRow (A B V: class) (x y: set): $ (lp_diff A x u20000000 /\ lp_diff B y u20000000) /\ lp_says V (paLT x y) -> lp_arith lp_less A B V $;
 --| `V` is the integer `N`, or `-N` where the bit `C` is 1; the bit `O` says whether the bits `C` and `E` differ

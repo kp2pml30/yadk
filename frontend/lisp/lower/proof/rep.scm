@@ -9,7 +9,8 @@
 		(prefix (only (backend amd64-bootstrap proof sx dec) F) backend/amd64-bootstrap/proof/sx/dec:)
 		(prefix (only (model yair object machine) F) model/yair/object/machine:)
 		(prefix (only (frontend lisp dialect machine) F) frontend/lisp/dialect/machine:)
-		(prefix (only (frontend sx baseline proof safe) F) frontend/sx/baseline/proof/safe:))
+		(prefix (only (frontend sx baseline proof safe) F) frontend/sx/baseline/proof/safe:)
+		(prefix (only (frontend lisp lower proof numerals) F) frontend/lisp/lower/proof/numerals:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/rep"))
@@ -18,6 +19,7 @@
 		(import-unit F frontend/sx/baseline/proof/safe:F)
 		(import-unit F backend/amd64-bootstrap/proof/sx/dec:F)
 		(import-unit F logic/nat/peano/logic/cong:F)
+		(import-unit F frontend/lisp/lower/proof/numerals:F)
 		(define V 'xSetS)
 
 		(def F lz_ofBody ((B class)) class #"pr u2 B")
@@ -51,6 +53,12 @@
 		(def F lz_isArgs ((N class)) class #"lz_heap (Tb1 u4) N")
 		(def F lz_isGroup () class #"lz_heap (Tb1 (Tb1 u2)) mz")
 		(def F lz_isCont () class #"lz_heap (Tb1 (Tb0 (Tb1 u1))) mz")
+		(def F lz_hasOctets ((H X D class) (dummy o r b s set)) wff #"E. o E. r E. b E. s (X = yo_ofObj o /\ yo_has H o yo_refKind r b s D)")
+		(def F lz_signs ((X N P class)) wff #"P = mz /\ X = lp_nat N \/ P = u1 /\ X = lp_neg N")
+		(def F lz_isWide ((N P class)) class #"lz_heap (pAdd u2 (pMul u8 P)) N")
+		(def F lz_wide ((H X V W class) (dummy n m b p d set)) wff
+			(flat #"E. n E. m E. b E. p E. d (((lz_hasOctets H X d /\ mem_raw_loadRel d mz u8 W) /\ (lz_digits d n b /\ lz_signs V b p)) /\
+				((paLT n u8000000 /\ W = lz_isWide n p) /\ (~ paLT b u20000000 /\ (n = ms m /\ ~ paLT b (lz_weight m)))))"))
 		(def F lz_mValue ((X V class)) class #"pr mz (pr X V)")
 		(def F lz_mEnv ((X G class)) class #"pr u1 (pr X G)")
 		(def F lz_mCont ((X K class)) class #"pr u2 (pr X K)")
@@ -65,7 +73,8 @@
 					((lz_slot H x mz a /\ lz_mValue a v e. I) /\ (lz_slot H x u1 c /\ lz_mValue c w e. I))) \/
 				E. v E. n (T = lz_mValue x (lp_bytes v) /\ ((paLT n u8000000 /\ lz_word H x (lz_isBytes n)) /\ lz_octets H x v n)) \/
 				E. n E. b E. r E. g E. h E. z E. c ((T = lz_mValue x (lm_clo n b r g) /\ lz_takes H x n) /\
-					((lz_slot H x mz c /\ lz_code C (lz_ofBody b) c) /\ (ll_within r g h /\ (lz_slot H x u1 z /\ lz_mEnv z h e. I)))))"))
+					((lz_slot H x mz c /\ lz_code C (lz_ofBody b) c) /\ (ll_within r g h /\ (lz_slot H x u1 z /\ lz_mEnv z h e. I)))) \/
+				E. v E. w (T = lz_mValue x v /\ lz_wide H x v w))"))
 		(def F lz_member ((C H X J N B class) (dummy z c set)) wff
 			(flat #"E. z E. c ((lz_slot H X (ms J) z /\ lz_takes H z N) /\
 				((lz_slot H z mz c /\ lz_code C (lz_ofBody B) c) /\ lz_slot H z u1 X))"))
@@ -124,6 +133,8 @@
 		(theorem F lzSlotKeep ((H I X P Z class)) #"lz_grows H I -> lz_slot H X P Z -> lz_slot I X P Z" has)
 		(theorem F lzOctetsKeep ((H I X S N class)) #"lz_grows H I -> lz_octets H X S N -> lz_octets I X S N" has)
 		(theorem F lzTakesKeep ((H I X Q class)) #"lz_grows H I -> lz_takes H X Q -> lz_takes I X Q" (E '(w) '(anim1d lzWordKeep)))
+		(theorem F lzAllOctetsKeep ((H I X class) (d set)) #"lz_grows H I -> lz_hasOctets H X d -> lz_hasOctets I X d" (E '(o r b s) '(anim2d (!! lzHasKeep o v))))
+		(theorem F lzWideKeep ((H I X V W class)) #"lz_grows H I -> lz_wide H X V W -> lz_wide I X V W" (E '(n m b p d) (A (A (A 'lzAllOctetsKeep I) I) I)))
 		(define W 'lzWordKeep)
 		(define Z 'lzSlotKeep)
 		(define T 'lzTakesKeep)
@@ -134,7 +145,7 @@
 		(theorem F lzValueKeep ((Y C H I class) (i y set)) #"lz_grows H I -> lz_valueRow Y C H i y -> lz_valueRow Y C I i y"
 			(E '(x)
 				(O (E '(v w) (A I (A W I))) two-slots two-slots (E '(v n) (A I (A (A I W) 'lzOctetsKeep)))
-					(E '(n b r g h z c) (A (A I T) (A slot (A I slot)))))))
+					(E '(n b r g h z c) (A (A I T) (A slot (A I slot)))) (E '(v w) (A I 'lzWideKeep)))))
 		(theorem F lzEnvKeep ((C H I class) (i y set)) #"lz_grows H I -> lz_envRow C H i y -> lz_envRow C I i y"
 			(E '(x)
 				(O I

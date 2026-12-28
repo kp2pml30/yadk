@@ -7,7 +7,7 @@
 		(frontend sx baseline proof tac)
 		(only (frontend sx baseline proof exec) ANY BV64 look enter run-let const-op set-of-body)
 		(only (frontend lisp lower proof answers) run-to))
-	(export up-by width pow typed-lit lit lit-below then else-of after known-at put-val put-lit seen here-at const equal equal-to below split-at branch difference sum product divu remu shr shl trunc zext
+	(export up-by width pow typed-lit lit lit-below then else-of after known-at put-val put-lit seen here-at const equal equal-to below split-at branch difference sum product divu remu and64 or64 xor64 shl-by shr-by shr shl trunc zext
 		given goes base fact ready state runtime named-at looks ands args finish give-up wrong go-on known WORD equal64 dispatch
 		to-twice stores ands test as-bit once operand-of part-of halved)
 	(begin
@@ -86,6 +86,20 @@
 							(go (put-val (cadr k) 64 nat env)))))))
 		(define divu (division 'skv_opDivu))
 		(define remu (division 'skv_opRemu))
+		# RULE for an op of each bit, or a shift by a word, whose op says the width; REL is what it says of the 3 numbers
+		(define (bitwise rule operands)
+			(λ (a b nat bound rel)
+				(λ (k d env go)
+					(let ((ops (operands (cadr (caddr k)))))
+						(run-let k (word 64)
+							`(Lsyl (,rule ,(num 64)) (iand ,(stores d) (iand (iand (iand ,((seen env (car ops)) d) ,((seen env (cadr ops)) d)) (iand ,(a d) ,(b d)))
+								(iand ,(bits 64 nat bound d) (iand (La1i (ax_mp mEqId orr)) ,(rel d))))))
+							(go (put-val (cadr k) 64 nat env)))))))
+		(define and64 (bitwise 'skv_opAnd cdr))
+		(define or64 (bitwise 'skv_opOr cdr))
+		(define xor64 (bitwise 'skv_opXor cdr))
+		(define shl-by (bitwise 'skv_opShlBy cddr))
+		(define shr-by (bitwise 'skv_opLshrBy cddr))
 		(define (operand k) (let ((o (cadr (caddr k)))) (caddr o)))
 		(define (shift-by k) (cadr (cadr (caddr k))))
 		(define (shr a nat bound div)
@@ -154,7 +168,8 @@
 					(all-of '(g) `(Lsyl (!! ,@thm hK hZ hE hS) (iand (iand ,(ready d) (iand ,(state d) ,fact)) ,(at (λ (n) (cadr (assq n env2))))))))))
 		(define (known h) (cons ANY `(La1i ,h)))
 		(define (once d) `(Lsyl anl (Lsyl anl (Lsyl lzWorldE ,(fst (state d))))))
-		# the word of a value: its object is on SIDE of the facts, its half and last bit come at depth E, and depth Z says whether the bit is 0
+		# the word of a value: its object is on SIDE of the facts, its half and last bit come at depth E, and depth Z says whether the bit is 0.
+		# The integer is small where LOW says that the word is below 2^31, and wide where OVER says that it isn't
 		(define (operand-of side e z)
 			(let*
 				((object (fact 'anl side)) (nat-v (λ (d) `(Lsyl lz_wordNat ,(snd (object d))))) (fin-q (λ (d) (pth (at d e) 'anl 'anl))) (fin-r (λ (d) (pth (at d e) 'anl 'anr)))
@@ -164,8 +179,10 @@
 				(list nat-v nat-q nat-r (λ (d) (snd (is d))) rem
 					(λ (d) `(Lsyl lz_cutDiv (iand (iand ,((lit 2) d) (iand ,(nat-q d) ,(fin-r d))) ,(is d))))
 					(λ (d) `(mpbid (noteqd ,(int d)) ,(zero d)))
-					(λ (d) `(Lsyl lz_wordNumber (iand ,(known d) (mpbid ,(int d) ,(zero d)))))
-					(λ (d) `(Lsyl lzHalfEven (iand ,(nat-q d) (iand ,(fst (is d)) ,(zero d))))))))
+					(λ (d low) `(Lsyl lz_wordNumber (iand ,(known d) (iand (mpbid ,(int d) ,(zero d)) ,low))))
+					(λ (d) `(Lsyl lzHalfEven (iand ,(nat-q d) (iand ,(fst (is d)) ,(zero d)))))
+					(λ (d over) `(Lsyl lz_wordWide (iand ,(known d) (iand (mpbid ,(int d) ,(zero d)) ,over))))
+					(λ (d) `(mpbid ,(int d) ,(zero d))))))
 		(define (part-of w) (λ (n) (list-ref w n)))
 		(define (halved w d q r) `(Lsyl (!! lz_cutSome ,q ,r) (iand ,((car w) d) (La1i (iani ,(bkM-nat 2) ,(bkM-lt 0 2))))))
 		(define WORD (cons BV64 '(La1i xSetS)))

@@ -109,6 +109,22 @@ predicate asks for; how an implementation stores it is not of the language (#doc
 			As long as #ref{LVD4} is open, the type name alone promises nothing of the inner value: anyone may make
 			#code{(typed 'rational 5)}, and a proof about a library takes what it needs as a premise
 
+#section{Shifts and Bits}
+	#list(indexed: #t)
+		#item
+			5 primitives of 2 #ref{lisp-int}s of any size: #code{<<}, #code{>>}, #code{band}, #code{bior} and #code{bxor}.
+			Anything else as an operand is an error
+		#item
+			#code{(<< x n)} is #code{x * 2^n}. #code{(>> x n)} is #code{x / 2^n} rounded down, for a negative
+			#code{x} too: #code{(>> -7 1)} is #code{-4}, and #code{(>> -1 n)} is #code{-1} for every #code{n}
+		#item: A negative count is an error for both, also where #code{x} is 0; a count has no upper bound
+		#item
+			#code{band}, #code{bior} and #code{bxor} see an integer in 2's complement with infinitely many bits of the
+			sign: #code{(band -3 6)} is 4, #code{(bior -3 6)} is -1, #code{(bxor -3 6)} is -5
+		#item
+			The library has #code{(bnot x)}, which is #code{-1 - x}, and #code{(expt x n)} for an #code{n} from 0 on,
+			where #code{(expt 0 0)} is 1; a negative #code{n} is an error
+
 #index-sections(#f)
 
 #section{Open}

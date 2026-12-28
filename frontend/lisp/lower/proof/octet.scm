@@ -165,6 +165,15 @@
 			(let ((is `(Lsyl (!! lzIndexIs q1) (iand ,(snd 'anl) ,(pth 'anr 'anl 'anr)))) (same `(Lsyl lzSameBytes (iand ,(pth 'anr 'anl 'anl) ,(pth 'anl 'anl 'anr)))))
 				(named `(mpbid (Lsyl word_ltCongL ,is)
 					(Lsyl anr (Lsyl anl (Lsyl sknBound (iand ,(pth 'anl 'anl 'anl) (mpbid (Lsyl lzOctetSet ,same) ,(pth 'anr 'anr 'anl 'anr))))))))))
+		(theorem F lzIndexLow ((X Q R N class)) (str cut-wide "u2 Q) R /\\ paLT R u2)) /\\ ((pNat N /\\ paLT N u8000000) /\\ paLT Q N) -> paLT X u80000000") (proof (by lia :cert ((0 1) (1 1) (3 2) (2 2)))))
+		(theorem F lzPlaceLess ((Q N class)) #"(pNat Q /\ pNat N) /\ (paLT Q N /\ paLT N u8000000) -> paLT Q u20000000" (proof (by lia :cert ((0 1) (1 1)))))
+		# an index into N octets is a small number
+		(theorem F lzIndexRow ((A B V N class) (s y n b set))
+			(str "((bytes_seq s N /\\ A = lp_bytes s) /\\ paLT N u8000000) /\\ (" (row "A" "B" "V") ") -> B = lp_nat n /\\ paLT n u20000000")
+			(let*
+				((same `(Lsyl lzSameBytes (iand ,(pth 'anr 'anl 'anl) ,(pth 'anl 'anl 'anr))))
+					(bound `(Lsyl sknBound (iand ,(pth 'anl 'anl 'anl) (mpbid (Lsyl lzOctetSet ,same) ,(pth 'anr 'anr 'anl 'anr))))))
+				`(iand ,(pth 'anr 'anl 'anr) (Lsyl lzPlaceLess (iand (iand (word_belowNat (Lsyl anl ,bound)) (Lsyl bytes_nat ,(pth 'anl 'anl 'anl))) (iand (Lsyl anr (Lsyl anl ,bound)) ,(snd 'anl)))))))
 		(theorem F lzIndexInt ((A B V class) (y b set) (bound n set)) (str (row "A" "B" "V") " -> lp_isInt B")
 			(named `(Lsyl (!! lzNatInt n q1 q2) (iand (word_belowNat (Lsyl anl (Lsyl sknBound ,(pth 'anr 'anl)))) ,(pth 'anl 'anr)))))
 		(define is-octets
@@ -177,13 +186,14 @@
 						(list nat-u low-u
 							(λ (d) `(mpbird (Lsyl skxRemC (mEqTrd (Lsyl lzPlusTurn (iand ,(nat-u d) ,((lit heap) d))) (opsSym ,(word-is d)))) (Lsyl skxRemSelf (iand ,(nat-v d) ,(low-v d)))))))
 					(m (list nat-n (λ (d) `(Lsyl lzCountWide (iand ,(nat-n d) ,(small d)))) (λ (d) `(Lsyl lzTagDiv ,(nat-n d)))))
-					(whole (λ (d) `(iand ,((index 7) d) (iand ,(nat-q d) ,((index 8) d)))))
+					(whole (λ (d low) `(iand ,((index 7) d low) (iand ,(nat-q d) ,((index 8) d)))))
+					(low-index (λ (d) `(Lsyl lzIndexLow (iand (iand (iand ,(nat-w d) (iand ,(nat-q d) ,(nat-r d))) ,(snd (at d 2))) (iand (iand ,(nat-n d) ,(small d)) ,(at d 6))))))
 					(place (λ (d) `(Lsyl lzPlaceWide (iand (iand ,(nat-q d) ,(nat-n d)) (iand ,(at d 6) ,(small d))))))
 					# the octet z of depth 7
 					(range (λ (d) `(Lsyl anr (Lsyl sknBound (iand ,(seq d) ,(at d 7)))))) (nat-z (λ (d) `(Lsyl indNatCv ,(fst (range d)))))
 					(wide-z (λ (d) `(Lsyl lzOctetWide (iand ,(nat-z d) ,(snd (range d))))))
 					(nat-p (λ (d) `(sylc pAddNat ,((lit 8) d) ,(nat-q d)))) (low-p (λ (d) (snd (place d))))
-					(value (λ (d) `(Lsyl (!! lzOctetIn k q z v) (iand (iand ,(is d) (Lsyl lzHalfNat (iand ,(whole d) ,(fst (place d))))) (iand (Lsyl x_seqView ,(seq d)) ,(at d 7))))))
+					(value (λ (d) `(Lsyl (!! lzOctetIn k q z v) (iand (iand ,(is d) (Lsyl lzHalfNat (iand ,(whole d (low-index d)) ,(fst (place d))))) (iand (Lsyl x_seqView ,(seq d)) ,(at d 7))))))
 					(load (λ (k d env go)
 						(run-let k (pS (num 0) (num 8))
 							`(Lsyl (lz_opOctet ,(num 1) ,(num (cadddr (caddr k))))
@@ -203,7 +213,9 @@
 						(uses '(z) `(Lmpd (iand ,(pth (up 4) 'anr 'anl 'anl) anr) (Lmpd ,(seq 6) (La1i (!! bytes_total q z))))
 							(run 7 1 1 (λ (k d env) (branch k d env 1 (let ((k (then k))) (branch k d env 1 (found (then k) d env)))))))
 						(run 6 1 0 (λ (k d env) (branch k d env 1 (let ((k (then k))) (branch k d env 0
-							(wrong (else-of k) d env (none `(sylc absurd ,(at 7 6) (Lsyl lzIndexIn (iand (iand (iand ,(seq 7) ,(is 7)) ,(whole 7)) anr)))))))))))
+							(wrong (else-of k) d env (none (split '(La1i em)
+								`(sylc absurd ,(at 8 6) (Lsyl lzIndexIn (iand (iand (iand ,(seq 8) ,(is 8)) ,(whole 8 'anr)) anlr)))
+								`(Lsyl lzWideNat (iand ,((index 9) 8 'anr) (Lsyl lzIndexRow (iand (iand (iand ,(seq 8) ,(is 8)) ,(small 8)) anlr)))))))))))))
 					(split '(La1i em) (run 6 0 1 even-no) (run 6 0 0 even-no))))))
 		(theorem F lzBytesOrNot ((A class) (bound k s set)) #"(E. k A = lp_bytes k) \/ ~ (E. s A = lp_bytes s)" '(ax_mp em (eori (Lsyl orl (!! eex s (!! lzBytesSome k))) orr)))
 		(theorem F lzOctetBlock ((U I T P Y C L H M G W S K Z E V1 V2 class) (a b c x y set) (bound g s k q r n t l m e f v w p z set)

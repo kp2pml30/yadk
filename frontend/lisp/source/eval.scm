@@ -47,6 +47,16 @@
 		(define (part ok get) (λ (x) (and (ok x) (pure (get x)))))
 		(define (integers f) (λ (x y) (and (int? x) (int? y) (pure (f (value->int x) (value->int y))))))
 		(define (divided f) (λ (x y) (and (int? x) (int? y) (not (= (value->int y) 0)) (pure (int (f (value->int x) (value->int y)))))))
+		(define (shifted f) (λ (x y) (and (int? x) (= (car y) 8) (pure (int (f (value->int x) (expt 2 (cdr y))))))))
+		(define (floored a b) (if (< a 0) (- -1 (quotient (- -1 a) b)) (quotient a b)))
+		(define (bits-and a b)
+			(cond
+				((and (< a 0) (< b 0)) (- -1 (bior (- -1 a) (- -1 b))))
+				((< a 0) (bits-and b a))
+				((< b 0) (- a (band a (- -1 b))))
+				(else (band a b))))
+		(define (bits-or a b) (- -1 (bits-and (- -1 a) (- -1 b))))
+		(define (bits-xor a b) (- (bits-or a b) (bits-and a b)))
 		(define unary
 			(list
 				(cons 1 (part pair-value? cadr))
@@ -76,7 +86,12 @@
 				(cons 11 (integers (λ (a b) (bool (= a b)))))
 				(cons 12 (integers (λ (a b) (bool (< a b)))))
 				(cons 20 (λ (x y) (and (bytes? x) (= (car y) 8) (< (cdr y) (length (cddr x))) (pure (int (list-ref (cddr x) (cdr y)))))))
-				(cons 22 (λ (x y) (and (symbol-value? x) (pure (ilist 11 x y)))))))
+				(cons 22 (λ (x y) (and (symbol-value? x) (pure (ilist 11 x y)))))
+				(cons 26 (shifted *))
+				(cons 27 (shifted floored))
+				(cons 28 (integers (λ (a b) (int (bits-and a b)))))
+				(cons 29 (integers (λ (a b) (int (bits-or a b)))))
+				(cons 30 (integers (λ (a b) (int (bits-xor a b)))))))
 		(define (primitive n as)
 			(cond
 				((not as) #false)

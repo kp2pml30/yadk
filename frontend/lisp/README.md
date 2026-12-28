@@ -96,9 +96,42 @@ Besides those of the specification:
 - A value is not seen by its own procedures: in `(define f (let ((k 1)) (lambda (n) (f n))))` the inner `f` is used before its
   definition. `(define f (let ((k 1)) (letrec ((f (lambda (n) (f n)))) f)))` works
 
+## Differences to the Lisp in C
+
+A script of `ya-elab` runs on both; `bootstrap/lisp` differs in these:
+
+- `>>` of a negative integer rounds towards 0 there: `(>> -7 1)` is -3, here -4
+- `>>` of a small integer by a count of more than 1 word is wrong there; here it is 0 or -1
+- `band`, `bior` and `bxor` of a negative integer are errors there
+- `(<< 0 n)` with a negative `n` is 0 there, and an error here as every negative count is
+- `expt` with a negative exponent gives a rational there
+
+## What integers cost
+
+An integer outside of 30 bits is an object of 8 octets and 8 more for each digit of 32 bits. Steps are those of the YAIR of the runtime,
+from the block named to `return` or to giving up, for operands of `n` and `m` digits, 1 or more. Octets are those asked for on the way;
+each object also has its header.
+
+| | Steps | Octets | Proof |
+|---|---|---|---|
+| `+`, `-` | 96 max(n, m) + 116 | 8 (max(n, m) + 2) + 8 | `lz_plusPaid`, `lz_minusPaid`, from `strings` |
+| `=`, for 2 numbers of n digits | 32 n + 26 | 0 | `lz_samePaid`, from `same-digits` |
+| `<` | 32 n + 28 | 0 | `lz_belowPaid`, from `below` |
+| `*` | 32 ((n + 1) m + 2 (n + m)) + 78 | 8 (n + m + 1) + 8 | `lz_timesPaid`, from `operate` |
+
+They are in `lower/proof/{measured,matched,grid}.mm0`, and hold for any run, whatever is in the digits. So a sum has room for at most
+1 digit more than its longer operand. Proved per block only, no theorem joins them to a whole program. Not in them:
+
+- What comes before these blocks: finding the primitive, and for `+ - *` 16 octets for the digit of each small operand
+- For `*`, the copies of negative operands: `magnitude` makes one with 1 digit more, which `n` and `m` then count
+- `quotient` and `remainder`, which are only measured: 2n by n bits takes 0.35 s, 1.38 s and 5.62 s for 10 times 50,000, 100,000 and
+  200,000 bits as ELF, so 4 times as long for twice the length. That a digit of the quotient needs few tries follows from its estimate, and isn't proved
+- The collector's work
+
+A remainder keeps the space of its dividend, however short it is.
+
 ## Missing
 
 - `define-library` and `import`
 - The expander can't compile itself yet: besides those 2 it needs `string->symbol` and `symbol->string`
-- Every compiled result of more than 30 bits gives up
 - The reader of `push/` refuses names with dots or octets outside of ASCII, which the expander lets through

@@ -1,4 +1,4 @@
-# The jumps by which a primitive ends: to `no-memory`, `small`, `answer` and `result`
+# The jumps by which a primitive ends: to `no-memory`, `small` and `answer`
 (define-library (frontend lisp lower proof answers)
 	(import (owl toplevel)
 		(core file)
@@ -9,7 +9,7 @@
 		(only (frontend lisp lower proof makes) body-of has)
 		(prefix (only (frontend lisp lower proof makes) F) frontend/lisp/lower/proof/makes:)
 		(prefix (only (frontend lisp lower proof ints) F) frontend/lisp/lower/proof/ints:))
-	(export F run-to BIT pow)
+	(export F run-to BIT pow statement runtime state condition names to-small)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/answers"))
 		(import-unit F frontend/lisp/lower/proof/makes:F)
@@ -109,7 +109,7 @@
 			(statement-in truths "X = u1 /\\ V = lp_true \\/ X = mz /\\ V = lm_false" "u1" "X" to-answer)
 			(named (split (condition 0) (by-bit 'lzAnswerYes) (by-bit 'lzAnswerNo))))
 
-		# -- `result`
+		# -- Words of 30 bits
 
 		(define (pow n)
 			(if (= n 1) 'abp_pow1
@@ -125,53 +125,4 @@
 		(theorem F lzWide2 ((X class)) #"pNat X /\ paLT X u40000000 -> paLT (pMul u2 X) word_mod64" (proof (by lia :cert ((0 2)))))
 		(theorem F lzTimes2 ((X class)) #"pNat X -> pMul X u2 = pMul u2 X" (proof (by lia)))
 		(theorem F lzShl1 ((X class)) #"pNat X -> pMul X (pow2 u1) = pMul u2 X" '(mEqTrd (La1i (Tmuleq2 abp_pow1)) lzTimes2))
-		(define k22 (body-of 22))
-		(define cond22 "lp_diff V X u40000000 /\\ (pNat X /\\ paLT X word_mod64)")
-		(theorem F lzToResult ((U I T P Y C L H M G N A B X K Z V E class) (bound g r set) (hN #"xSet N") (hA #"xSet A") (hB #"xSet B")
-				(hK #"xSet K") (hZ #"xSet Z") (hV #"xSet V") (hE #"xSet E"))
-			(statement cond22 "u40" "X" "(Tb0 (Tb1 (Tb1 u2)))")
-			(let*
-				((stores (λ (d) (at d 1))) (nat (λ (d) (pth (condition d) 'anr 'anl))) (lit (λ (n) `(La1i ,(bkM-nat n))))
-					(low (expt 2 29)) (high (* 3 (expt 2 29)))
-					(vals (λ (d) (list (word-of (nat d)) (known 'hK) (known 'hZ))))
-					(put (λ (k set env) (cons (list k `(La1i ,set) #t) env))) (put-bit (λ (k b env) (put k (pS BIT (num b)) env)))
-					(env1 (λ (d) (put-word 4 (lit low) (enter (vals d))))) (env2 (λ (d) (put-word 6 (lit high) (put-bit 5 0 (env1 d)))))
-					(env3 (λ (d) (put 8 (pS BV30 V) (put-bit 7 1 (env2 d))))) (env4 (λ (d) (put 9 (pS BV64 V) (env3 d))))
-					# the let K of whether X is below the constant N at C, and the branch behind it; the last fact says B
-					(below (λ (k d env b c n go)
-						(let* ((k2 (cadddr k)) (t (cadr k2)) (yes? (= b 1)))
-							(run-let k BIT (test-op 'skv_opLtu (stores d) (look env 1) (look env c) (nat d) (lit n) `(,(if yes? 'orld 'orrd) (iand anr ,refl)))
-								`(,(if yes? 'skr_branch1 'skr_branch0) ,(num t) ,(set-of-body (caddr k2)) ,(set-of-body (cadddr k2))
-									(Lsyl skv_here (La1i (iani ,(num t) ,(pS BIT (num b))))) ,go)))))
-					(stop (λ (d) (all-of '(g) `(Lsyl lz_toStop ,(runtime d)))))
-					(under (cadddr k22)) (rest (cadddr (cadddr under))) (over (cadddr rest)) (cut (caddr (cadddr over))) (wide (cadddr cut)) (double (cadddr wide))
-					(nr `(Lsyl indNatCv ,(fst 'anr))) (rem (snd 'anr)) (small `(iand ,nr (Lsyl lzRemLt ,rem)))
-					(nw `(sylc pMulNat ,(lit 2) ,nr)) (word `(iand ,nw (Lsyl lzWide2 ,small)))
-					(fits
-						(uses '(r) `(Lsyl (ax_mp ,(bkM-lt 0 (expt 2 30)) (ax_mp ,(bkM-nat (expt 2 30)) (!! word_remTotal r))) ,(nat 3))
-							(run-let cut BV30
-								`(Lsyl (skv_opTrunc ,(num 30) ,(num 64)) (iand ,(stores 4) (iand (iand ,(look (put-bit 7 1 (env2 4)) 1) (iand ,(nat 4) (La1i lzNarrow30)))
-									(iand (Lsyl lzBits30 ,small) (mpbird (La1i (ax_mp lzPow30 sklRemBitC)) ,rem)))))
-								(run-let wide BV64
-									`(Lsyl (skv_opZext ,(num 64) ,(num 30)) (iand ,(stores 4) (iand (iand ,(look (env3 4) 8) (iand ,nr (La1i lzNarrow30)))
-										(Lsyl skxBits (iand ,nr (Lsyl lzWide1 ,small))))))
-									(run-let double BV64
-										`(Lsyl (skv_opShl ,(num 1) ,(num 64)) (iand ,(stores 4) (iand (iand ,(look (env4 4) 9) ,nr)
-											(iand (Lsyl skxBits ,word) (mpbird (Lsyl skxRemC (Lsyl lzShl1 ,nr)) (Lsyl skxRemSelf ,word))))))
-										(to-small 10 (put-word 10 nw (env4 4)) 4
-											`(iand (Lsyl lz_intSmall (iand ,(fst (condition 4)) (iand
-													(iand ,(at 4 2) (mpbird (La1i (ordLtCongR ,(bkM-add (expt 2 30) low))) ,(at 4 3))) (iand ,nr ,rem))))
-												,word))))))))
-				`(!! iald g (skr_sets ,(run-to 22 '(hN hA hB) (names 1) (vals 1) (fst (runtime 1))
-					(run-let k22 BV64 (const-op (stores 1) low)
-						(split '(La1i em)
-							(below under 2 (env1 2) 1 4 low (stop 2))
-							(below under 2 (env1 2) 0 4 low
-								(run-let rest BV64 (const-op (stores 2) high)
-									(split '(La1i em)
-										(below over 3 (env2 3) 1 6 high fits)
-										(below over 3 (env2 3) 0 6 high (stop 3))))))))))))
-		(theorem F pub lz_toResult ((U I T P Y C L H M G N A B X K Z V E class) (hN #"xSet N") (hA #"xSet A") (hB #"xSet B")
-				(hK #"xSet K") (hZ #"xSet Z") (hV #"xSet V") (hE #"xSet E"))
-			(statement cond22 "u40" "X" "(Tb0 (Tb1 (Tb1 u2)))") (named '(lzToResult hN hA hB hK hZ hV hE)))
 ))

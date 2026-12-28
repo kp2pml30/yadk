@@ -1,0 +1,23 @@
+import "digitat.mm0";
+import "digits.mm0";
+import "../../../../backend/object/proof/leword.mm0";
+--| The number of no digits, and of 1 digit more
+theorem lz_digitsNone (D: class): $ lz_digits D mz mz $;
+theorem lz_digitsMore (D N X C: class): $ lz_digits D N X /\ lz_digitAt D N C -> lz_digits D (ms N) (pAdd X (pMul C (lz_weight N))) $;
+theorem lz_digitsLast (D N X: class) {x c: set}: $ pNat N /\ lz_digits D (ms N) X ->
+  E. x E. c ((lz_digits D N x /\ lz_digitAt D N c) /\ X = pAdd x (pMul c (lz_weight N))) $;
+--| They have 1 value, which is below `lz_weight N`
+theorem lz_digitsZero (D X: class): $ lz_digits D mz X -> X = mz $;
+theorem lz_digitsNat (D N X: class): $ lz_digits D N X -> pNat N /\ (pNat X /\ paLT X (lz_weight N)) $;
+theorem lz_digitsOnce (D N X Z: class): $ lz_digits D N X /\ lz_digits D N Z -> X = Z $;
+--| Each of them is there, and the first `I` ones have the rest of the value by `lz_weight I`
+theorem lz_digitsRead (D N X I: class) {c: set}: $ lz_digits D N X /\ (pNat I /\ paLT I N) -> E. c lz_digitAt D I c $;
+theorem lz_digitsFirst (D N X I: class) {x h: set}: $ lz_digits D N X /\ (pNat I /\ ~ paLT N I) ->
+  E. x E. h (lz_digits D I x /\ (pNat h /\ X = pAdd x (pMul h (lz_weight I)))) $;
+--| Octets with the same first `N` digits
+def lz_digitsSame (D E N: class) (.j .d: set): wff = $ A. j A. d (paLT j N /\ lz_digitAt D j d -> lz_digitAt E j d) $;
+theorem lz_digitSameAt (D E N J X: class): $ lz_digitsSame D E N /\ (paLT J N /\ lz_digitAt D J X) -> lz_digitAt E J X $;
+theorem lz_digitsKeep (D E N X: class): $ lz_digitsSame D E N /\ lz_digits D N X -> lz_digits E N X $;
+theorem lz_digitsButSame (D E I N: class): $ lz_digitsBut D E I /\ (pNat I /\ ~ paLT I N) -> lz_digitsSame D E N $;
+--| A new object
+theorem lz_digitsZeros (Q N: class): $ (pNat Q /\ pNat N) /\ ~ paLT Q (lz_room N) -> lz_digits (seq_rep mz Q) N mz $;

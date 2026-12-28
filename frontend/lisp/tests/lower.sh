@@ -40,7 +40,8 @@ as() { head -c "$1" /dev/zero | tr '\0' A; }
 ends 0 0 && cmp "$dir/in" "$dir/out"
 ends 1 1 && [[ $(<"$dir/out") == A && $(<"$dir/err") == "error: no such thing" ]] || fail "ELF 1: other output"
 ends 2 0 && [[ $(<"$dir/out") == "(000300000000000000" ]] || fail "ELF 2: other output"
-ends 3 2 && [[ ! -s $dir/out ]] || fail "ELF 3: other output"
+# 21 is the first digit
+ends 3 0 && [[ $(<"$dir/out") == -E47483648 ]] || fail "ELF 3: other output"
 n=4
 for size in 65536 65537 200000; do
 	ends "$n" 0 && as "$size" | cmp - "$dir/out"

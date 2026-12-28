@@ -126,6 +126,8 @@
 	(list
 		(constants "l-word" few (record 86 0 0 0 known 0 5)) (constants "l-pair" few (record 87 0 0 0 known 0 1))
 		(constants "l-octets" few (record-of (list big big 5) 88 0 0 0 known 0 20)) (constants "l-long-octets" rare (record-of (append (copies 7999 big) '(5)) 88 0 0 0 known 0 63999))
+		(constants "l-integer" few (record-of (list #xFFFFFFFF #xFFFFFFFF) 101 0 0 0 known 0 10))
+		(constants "l-long-integer" rare (record-of (copies 8000 #xFFFFFFFF) 101 0 0 0 known 0 2))
 		(sets "l-constant" n (λ (z) (record 90 0 z 0 0 0 0)))
 		(sets "l-variable" n (λ (z) (record 91 0 z 0 5 0 0))) (sets "l-outwards" (quotient n 8) (λ (z) (record-of (copies 40 0) 91 0 z 0 5 0 0)))
 		(sets "l-is-false" n (λ (z) (record 92 0 z 1 0 0 0)))

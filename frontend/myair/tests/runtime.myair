@@ -38,18 +38,17 @@
 		(jump answer (is k rt))))
 
 (macro (integer v) (int_zext 64 (+ (int_trunc 30 (>> v 1)) half)))
-(block arithmetic (i v w (k any) (rt any))
-	(let zero (const 1 0))
-	(let is-v (= (int_trunc 1 v) 0))
-	(let is-w (= (int_trunc 1 w) 0))
-	(if is-v
-		(if is-w
+(block arithmetic (i (a any) (b any) v w (k any) (rt any))
+	(let both (int_or v w)) (let zero (const 1 0))
+	(let integers (= (int_trunc 1 both) 0)) (let small (< both heap))
+	(if integers
+		(if small
 			(begin (let least (const 30 half)) (let x (integer v)) (let y (integer w)) (jump compute (i x y k rt)))
-			(wrong))
+			(jump big (i a b v w k rt)))
 		(wrong)))
 (block result (s (k any) (rt any))
-	(when (< s half) (jump no-memory ()))
-	(if (< s #x60000000) (jump small ((<< (int_zext 64 (int_trunc 30 s)) 1) k rt)) (jump no-memory ())))
+	(when (< s half) (jump wide (s k rt)))
+	(if (< s #x60000000) (jump small ((<< (int_zext 64 (int_trunc 30 s)) 1) k rt)) (jump wide (s k rt))))
 (block answer ((t (bv 1)) (k any) (rt any))
 	(if t (jump return ((any-read-slot rt true) k rt)) (jump return ((any-read-slot rt false) k rt))))
 (block small (w (k any) (rt any))

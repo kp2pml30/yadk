@@ -1,4 +1,4 @@
-import "primitives.mm0";
+import "bits.mm0";
 import "example.mm0";
 import "text-example.mm0";
 --| The proof program derives, for each case of tests/cases.scm that has no event and takes at most 40 steps, that this machine

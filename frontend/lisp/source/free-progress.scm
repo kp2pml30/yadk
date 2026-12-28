@@ -170,9 +170,8 @@
 					(cases* 'anr
 						`(orld (!! xPut v1 (! xSetS v) (mpbird (Lsyl lfwUnaryC (iand ,refl (iand ,(at 2 1) anr))) ,(snd (up 3)))))
 						(cases* 'anr (some '(a b) 'lfzCar) (cases* 'anr (some '(a b) 'lfzCdr) (cases* 'anr (some '(a b) 'lfzName) (cases* 'anr (some '(a b) 'lfzInner) whether))))))))
-		(def F local lfzHas2 ((N Y C class) (dummy v set)) wff #"E. v (lp_binary N Y C v \/ lp_arith N Y C v)")
-		(theorem F lfzOfBinary ((bound v set) (n y c set)) #"lp_binary n y c v -> lfzHas2 n y c" '(Lsyl (!! iex v) orl))
-		(theorem F lfzOfArith ((bound v set) (n y c set)) #"lp_arith n y c v -> lfzHas2 n y c" '(Lsyl (!! iex v) orr))
+		(def F local lfzHas2 ((N Y C class) (dummy v set)) wff #"E. v (lp_binary N Y C v \/ lp_arith N Y C v \/ lp_bits N Y C v)")
+		(theorem F lfzOfBinary ((bound v set) (n y c set)) #"lp_binary n y c v -> lfzHas2 n y c" '(Lsyl (!! iex v) (Lsyl orl orl)))
 		(define results2
 			'(("Cons" () "n = lp_cons /\\ mz = mz" "lm_pair y c" (2 y . c)) ("EqYes" () "n = lp_eq /\\ (y = c /\\ lp_small y)" "lp_true" (7 . 0))
 				("EqNo" () "n = lp_eq /\\ ~ (y = c /\\ lp_small y)" "lm_false" (1 . 0)) ("Type" (a) "n = lp_type /\\ y = lp_sym a" "lp_typed y c" (11 y . c))))
@@ -194,18 +193,21 @@
 				(cases* 'lfzCans2
 					'(orrd anr)
 					(cases* 'anr
-						`(orld (!! xPut v1 (! xSetS v) (orld (mpbird (Lsyl lfwBinaryC (iand ,refl (iand ,(fst (at 2 1)) (iand ,(snd (at 2 1)) anr)))) ,(snd (up 3))))))
+						`(orld (!! xPut v1 (! xSetS v) (orld (orld (mpbird (Lsyl lfwBinaryC (iand ,refl (iand ,(fst (at 2 1)) (iand ,(snd (at 2 1)) anr)))) ,(snd (up 3)))))))
 						(cases* 'anr (of 'lfzCons)
 							(cases* 'anr
 								(cases* '(La1i (! em #"y = c /\ lp_small y")) `(orld (Lsyl lfzEqYes (iand ,(at 2 1) anr))) `(orld (Lsyl lfzEqNo (iand ,(at 2 1) anr))))
 								(open 'anr (list '(a1) (of 'lfzType)))))))))
-		(theorem F lfzArith ((n x y a c v set)) (str "(" (same 0 'y 'x) " /\\ " (same 0 'c 'a) ") /\\ lp_arith n x a v -> lfzHas2 n y c \\/ " sus2)
-			(note '(Lsyl lfwArithInts anr)
+		(define (on-ints op) (str "(" (same 0 'y 'x) " /\\ " (same 0 'c 'a) ") /\\ " op " n x a v -> lfzHas2 n y c \\/ " sus2))
+		(define (by-ints ints-of side cong)
+			(note `(Lsyl ,ints-of anr)
 				(cases* `(Lsyl lfwIntBack (iand ,(fst (fst (up 1))) ,(fst 'anr)))
 					(cases* `(Lsyl lfwIntBack (iand ,(snd (fst (up 2))) ,(snd (at 2 1))))
-						`(orld (!! xPut v1 (! xSetS v) (orrd (mpbird (Lsyl lfwArithD (iand ,refl (iand ,(at 3 1) (iand ,(at 3 2) anr)))) ,(snd (up 4))))))
+						`(orld (!! xPut v1 (! xSetS v) ,(side `(mpbird (Lsyl ,cong (iand ,refl (iand ,(at 3 1) (iand ,(at 3 2) anr)))) ,(snd (up 4))))))
 						'(orrd (orrd anr)))
 					'(orrd (orld anr)))))
+		(theorem F lfzArith ((n x y a c v set)) (on-ints "lp_arith") (by-ints 'lfwArithInts (λ (p) `(orld (orrd ,p))) 'lfwArithD))
+		(theorem F lfzBits ((n x y a c v set)) (on-ints "lp_bits") (by-ints 'lfwBitsInts (λ (p) `(orrd ,p)) 'lfwBitsD))
 
 		# -- So for all calls that give a value
 		(def F local lfzHas ((N A class) (dummy v set)) wff #"E. v rwPure N A v")
@@ -244,9 +246,10 @@
 						(open `(Lsyl lfzTwoOf (iand ,(moved (fst (fst (up 2))) (fst 'anr)) ,(snd (fst (up 2)))))
 							(list '(y c)
 								(let ((finish
-										(λ (which)
-											(cases* `(Lsyl ,which (iand ,(snd (at 2 1)) anr))
-												(open 'anr (list '(w) `(Lsyl (!! lfzGives2 w y c) (iand ,(fst (at 4 1)) anr))))
-												(cases* 'anr `(Lsyl lfzHeld (Lsyl lfzHeld2 (iand ,(fst (at 4 1)) anr))) `(Lsyl lfzHeld (Lsyl lfzHeld3 (iand ,(fst (at 4 1)) anr))))))))
-									(cases* (snd (at 2 1)) (finish 'lfzBinary) (finish 'lfzArith)))))))))
+										(λ (which d)
+											(let ((is (fst (at (+ d 2) 1))))
+												(cases* `(Lsyl ,which (iand ,(snd (at d 1)) anr))
+													(open 'anr (list '(w) `(Lsyl (!! lfzGives2 w y c) (iand ,is anr))))
+													(cases* 'anr `(Lsyl lfzHeld (Lsyl lfzHeld2 (iand ,is anr))) `(Lsyl lfzHeld (Lsyl lfzHeld3 (iand ,is anr)))))))))
+									(cases* (snd (at 2 1)) (cases* 'anr (finish 'lfzBinary 3) (finish 'lfzArith 3)) (finish 'lfzBits 2)))))))))
 	))

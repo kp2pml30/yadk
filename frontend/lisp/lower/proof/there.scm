@@ -34,11 +34,11 @@
 		(define (name . parts) (string->symbol (apply str parts)))
 		(define (names pre xs) (map (λ (x) (name pre x)) xs))
 		(define ops '(oB oAddr oToAny oCast oGet oSet oLoad oStore))
-		(define words '(bConst bAdd bSub bMul bDivu bRemu bEq bLtu bZext bTrunc bShl bLshr bLoad bStore bRead bWrite bMmap bFdRead bFdWrite))
+		(define words '(bConst bAdd bSub bMul bDivu bRemu bEq bLtu bZext bTrunc bShl bLshr bAnd bOr bXor bShlBy bLshrBy bLoad bStore bRead bWrite bMmap bFdRead bFdWrite))
 		(define terms '(oLet oDo oBranch oJump oJumpInd oExit oNew))
 		# the terms of the model that a value has
 		(define model
-			'(sxd_from1 sxd_cons yb_bv yb_code yo_any yb_const yb_eq yb_ltu yb_zext yb_trunc yb_shl yb_lshr yb_add yb_sub yb_mul yb_divu yb_remu mem_raw_load mem_raw_store
+			'(sxd_from1 sxd_cons yb_bv yb_code yo_any yb_const yb_eq yb_ltu yb_zext yb_trunc yb_shl yb_lshr yb_add yb_sub yb_mul yb_divu yb_remu yb_and yb_or yb_xor yb_shlBy yb_lshrBy mem_raw_load mem_raw_store
 				linux_amd64_read linux_amd64_write linux_amd64_mmap wasip1_read wasip1_write yb_addr yo_toAny yo_cast yo_readSlot yo_writeSlot yo_readOctets yo_writeOctets
 				yb_let yb_do yb_branch yb_jump yb_jumpInd linux_amd64_exit yo_new pr Tb0 Tb1))
 		(define functions '(s_lz_but_last list_len nat_inc))
@@ -51,7 +51,7 @@
 				(append '(rules ws_fstPr ws_sndPr yod_progNil yod_progCons yod_blockBlock yod_tyNil yod_tyCons yod_tyBv yod_tyAny yod_tyCodeOf yod_opB yod_opAddr
 						yod_opToAny yod_opCast yod_opGet yod_opSetSlot yod_opLoad yod_opStore sxd_natsNil sxd_natsCons natv_Z natv_B0 natv_B1
 						yod_termLet yod_termDo yod_termBranch yod_termJump yod_termJumpInd yod_termExit yod_termNew
-						sxd_opConst sxd_opAdd sxd_opSub sxd_opEq sxd_opLtu sxd_opZext sxd_opTrunc sxd_opShl sxd_opLshr sxd_opLoad sxd_opStore sxd_opRead sxd_opWrite sxd_opMmap
+						sxd_opConst sxd_opAdd sxd_opSub sxd_opEq sxd_opLtu sxd_opZext sxd_opTrunc sxd_opShl sxd_opLshr sxd_opAnd sxd_opOr sxd_opXor sxd_opShlBy sxd_opLshrBy sxd_opLoad sxd_opStore sxd_opRead sxd_opWrite sxd_opMmap
 						sxd_opFdRead sxd_opFdWrite)
 					(for-functions "__rc_app"))
 				(append '(congs sx_indCong rec_appEqA lztPrEq Tb0eq Tb1eq lztProgEq lztNatsEq lztTermEq lztTyEq lztArgsEq yod_blockEq yod_opCong sxd_opCong natvEq)

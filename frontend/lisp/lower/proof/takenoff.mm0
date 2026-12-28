@@ -1,0 +1,17 @@
+import "digitprod.mm0";
+import "ints.mm0";
+--| `I` digits of the 1st number, in `B`, are multiplied with `Y` and taken off the number `V` from place `J` on: `D` has `M` digits of what
+--| is left, and `C` is still to be taken off
+def lz_takenOff (B D M J Y V C I: class) (.s .r: set): wff = $ E. s E. r ((lz_digits B I s /\ lz_digits D M r) /\
+  pAdd r (pMul (pMul s Y) (lz_weight J)) = pAdd V (pMul C (lz_weight (pAdd I J)))) $;
+theorem lz_takenOffNone (B D M J Y V: class): $ (pNat J /\ pNat Y) /\ lz_digits D M V -> lz_takenOff B D M J Y V mz mz $;
+theorem lz_takenOffNext (B D G M J Y V C I A X Z Q: class): $ (((pNat I /\ pNat J) /\ ((pNat Y /\ pNat V) /\ (pNat C /\ pNat Q))) /\ lz_takenOff B D M J Y V C I) /\
+    (((lz_digitAt B I A /\ lz_digitAt D (pAdd I J) X) /\ (lz_digitAt G (pAdd I J) Z /\ lz_digitsBut D G (pAdd I J))) /\
+      (paLT (pAdd I J) M /\ pAdd (pAdd (pMul A Y) C) Z = pAdd (pMul lz_base Q) X)) ->
+  lz_takenOff B G M J Y V Q (ms I) $;
+--| The digit above them is enough for the last `C`, where all of it isn't more than `V`
+theorem lz_takenOffFits (B D J Y V C I A X: class): $ ((lz_takenOff B D (ms (pAdd I J)) J Y V C I /\ lz_digits B I A) /\ lz_digitAt D (pAdd I J) X) /\
+    (((pNat J /\ pNat Y) /\ (pNat V /\ pNat C)) /\ ~ paLT V (pMul (pMul A Y) (lz_weight J))) -> ~ paLT X C $;
+theorem lz_takenOffEnd (B D G M J Y V C I A X Z: class) {u: set}: $ (lz_takenOff B D M J Y V C I /\ (lz_digits B I A /\ ((pNat J /\ pNat Y) /\ (pNat V /\ pNat C)))) /\
+    (((lz_digitAt D (pAdd I J) X /\ lz_digitAt G (pAdd I J) Z) /\ lz_digitsBut D G (pAdd I J)) /\ (paLT (pAdd I J) M /\ X = pAdd Z C)) ->
+  E. u (lz_digits G M u /\ pAdd u (pMul (pMul A Y) (lz_weight J)) = V) $;

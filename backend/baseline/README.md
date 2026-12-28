@@ -153,6 +153,7 @@ frame's own ones come first.
 | 98 | `b c` | `c` to the continuation `b` |
 | 99 | `b c v` list | `b` with the first `v` names of the list and the continuation `c` |
 | 100 | `a b c` list | The environment `b` with a frame around it that has the value `c` as its variable 0 |
+| 101 | `c v` list | The constant in the slot `c` is an integer outside of 30 bits: a number `N` where `v` is 2, `-1 - N` where it is 10. The list has the digits of `N` of 32 bits, the lowest one first and the last one not 0 |
 
 **Words that are only paid for** are 0: a list has 1 for each frame or name that the lowering has to go through, so the output is
 linear in the input. For 85 and 91 that is the whole list. 93 to 96, 99 and 100 make an object and take each name of the body along,

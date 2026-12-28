@@ -1,0 +1,37 @@
+import "low.mm0";
+--| The sums behind shifts and ops of each bit of integers of any size. `P` is what a digit in the base `B` counts at the place of a round.
+--| To the left by `K`: `S` are the digits written so far and `C` is carried, `X` the digits read so far, `A` the next one, which becomes
+--| `Q` and carries `D`; `J` came in from the right
+theorem lz_leftRound (B P K S C X J A Q D: class): $ ((((pNat B /\ pNat P) /\ (pNat K /\ pNat S)) /\ ((pNat C /\ pNat X) /\ (pNat J /\ pNat A))) /\ (pNat Q /\ pNat D)) /\
+    (pAdd S (pMul C P) = pAdd (pMul X K) J /\ pAdd (pMul A K) C = pAdd Q (pMul D B)) ->
+  pAdd (pAdd S (pMul Q P)) (pMul D (pMul P B)) = pAdd (pMul (pAdd X (pMul A P)) K) J $;
+--| To the right by `K`, where `K T` is `B`: `L` is the upper part of the digit before and `R` what fell out at the right; `A` is `D` and
+--| its lower part `U`
+theorem lz_rightRound (B P K T S L X R A Q D U: class): $ ((((pNat P /\ pNat K) /\ (pNat T /\ pNat S)) /\ ((pNat L /\ pNat R) /\ (pNat D /\ pNat U))) /\ B = pMul T K) /\
+    (X = pAdd (pMul (pAdd S (pMul L P)) K) R /\ (A = pAdd (pMul D K) U /\ Q = pAdd (pMul U T) L)) ->
+  pAdd X (pMul A (pMul P B)) = pAdd (pMul (pAdd (pAdd S (pMul Q P)) (pMul D (pMul P B))) K) R $;
+--| The rows of the shifts: to the left ones come in from the right where the integer is negative
+theorem lz_shlBig (X V N C J P: class): $ ((pNat N /\ pNat C) /\ pNat J) /\ ((lz_signs X N P /\ lz_signs V (pAdd (pMul N (pow2 C)) J) P) /\
+    (P = mz /\ J = mz \/ P = u1 /\ pAdd u1 J = pow2 C)) -> lp_bits lp_shl X (lp_nat C) V $;
+theorem lz_shrBig (X V Q C R P: class): $ ((pNat Q /\ pNat C) /\ (pNat R /\ paLT R (pow2 C))) /\
+    (lz_signs X (pAdd (pMul Q (pow2 C)) R) P /\ lz_signs V Q P) -> lp_bits lp_shr X (lp_nat C) V $;
+--| `X` has no more than `W` bits
+def lz_hasBits (W X: class): wff = $ pNat X /\ paLT X (pow2 W) $;
+--| `T` is the number `N` of `W` bits, with each bit inverted where `P` is 1
+def lz_turned (W N P T: class): wff = $ lz_hasBits W N /\ (P = mz /\ T = N \/ P = u1 /\ (pNat T /\ pAdd (ms N) T = pow2 W)) $;
+--| The `D` bits of `A` above the `W` bits of `N`
+theorem lz_turnedRound (W D N P T A U: class): $ (pNat W /\ pNat D) /\ (lz_turned W N P T /\ lz_turned D A P U) ->
+  lz_turned (pAdd W D) (pAdd N (pMul A (pow2 W))) P (pAdd T (pMul U (pow2 W))) $;
+theorem lz_andRound (W D X Y Z A B C: class): $ (((pNat W /\ pNat D) /\ (lz_hasBits W X /\ lz_hasBits W Y)) /\ (lz_hasBits W Z /\ ((pNat A /\ pNat B) /\ pNat C))) /\
+  (abp_isAnd W X Y Z /\ abp_isAnd D A B C) -> abp_isAnd (pAdd W D) (pAdd X (pMul A (pow2 W))) (pAdd Y (pMul B (pow2 W))) (pAdd Z (pMul C (pow2 W))) $;
+theorem lz_orRound (W D X Y Z A B C: class): $ (((pNat W /\ pNat D) /\ (lz_hasBits W X /\ lz_hasBits W Y)) /\ (lz_hasBits W Z /\ ((pNat A /\ pNat B) /\ pNat C))) /\
+  (abp_isOr W X Y Z /\ abp_isOr D A B C) -> abp_isOr (pAdd W D) (pAdd X (pMul A (pow2 W))) (pAdd Y (pMul B (pow2 W))) (pAdd Z (pMul C (pow2 W))) $;
+theorem lz_xorRound (W D X Y Z A B C: class): $ (((pNat W /\ pNat D) /\ (lz_hasBits W X /\ lz_hasBits W Y)) /\ (lz_hasBits W Z /\ ((pNat A /\ pNat B) /\ pNat C))) /\
+  (abp_isXor W X Y Z /\ abp_isXor D A B C) -> abp_isXor (pAdd W D) (pAdd X (pMul A (pow2 W))) (pAdd Y (pMul B (pow2 W))) (pAdd Z (pMul C (pow2 W))) $;
+--| The rows of the ops of each bit, by the op on the turned numbers and on the signs
+theorem lz_bandBig (W X Y V N M O P Q R S T U: class): $ pNat W /\ (((lz_signs X N P /\ lz_turned W N P S) /\ (lz_signs Y M Q /\ lz_turned W M Q T)) /\
+  (lz_signs V O R /\ lz_turned W O R U)) /\ (abp_isAnd W S T U /\ (R = u1 <-> P = u1 /\ Q = u1)) -> lp_bits lp_band X Y V $;
+theorem lz_biorBig (W X Y V N M O P Q R S T U: class): $ pNat W /\ (((lz_signs X N P /\ lz_turned W N P S) /\ (lz_signs Y M Q /\ lz_turned W M Q T)) /\
+  (lz_signs V O R /\ lz_turned W O R U)) /\ (abp_isOr W S T U /\ (R = u1 <-> P = u1 \/ Q = u1)) -> lp_bits lp_bior X Y V $;
+theorem lz_bxorBig (W X Y V N M O P Q R S T U: class): $ pNat W /\ (((lz_signs X N P /\ lz_turned W N P S) /\ (lz_signs Y M Q /\ lz_turned W M Q T)) /\
+  (lz_signs V O R /\ lz_turned W O R U)) /\ (abp_isXor W S T U /\ (R = u1 <-> ~ (P = u1 <-> Q = u1))) -> lp_bits lp_bxor X Y V $;
