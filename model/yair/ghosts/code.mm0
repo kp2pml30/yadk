@@ -1,0 +1,29 @@
+import "memory.mm0";
+import "../bottom/machine.mm0";
+import "../../../logic/sep/safe.mm0";
+--| The steps of program `P` with the layout `L`, without their events, and the states whose behaviour is undefined
+def yg_go (P L: class) (.s .t .e: set): class = $ relationClass s t (E. e pr s (pr e t) e. yb_step P L) $;
+def yg_bad (P L: class) (.s: set): class = $ {s | run_ub (yb_step P L) s} $;
+def yg_safe (P L: class) (n: set) (M G K: class) (.s: set): wff = $ A. s (s = yb_state M G K -> sp_safe (yg_go P L) (yg_bad P L) n s) $;
+--| The body `K` runs for `n` steps without undefined behaviour from the environment `G` and any memory in which a piece of `Q` is true
+def yg_ok (P L: class) (n: set) (Q G K: class) (.m .h: set): wff =
+  $ A. m A. h ((yg_mem m /\ yg_in m h) /\ h ec. Q -> yg_safe P L n m G K) $;
+--| `code v Q`: `W` is the `code` value of a block with parameters of the types `S`. `Q` has the pairs `<g, h>` of arguments and
+--| a piece with which it may be entered. It holds for less than `n` steps, so a `Q` may speak of `code` itself
+def yg_code (P L: class) (n: set) (S W Q: class) (.j .g .h .m .k: set): wff =
+  $ E. k yb_blockAt P L S W k /\ A. j A. g A. h A. m A. k ((j es. n /\ yb_blockAt P L S W k) /\ (yb_types g = S /\ pr g h e. Q) ->
+    yg_mem m /\ yg_in m h -> yg_safe P L j m g k) $;
+--| The ops: from a rest that is fine after it to the body with the op in front. `R` is all that the op doesn't take
+theorem yg_okLoad (P L A Y K X R Q G V J: class) {n m: set}:
+  $ finiteNat n /\ zSucc n m -> yb_at G Y (yb_bv u40) A /\ (mem_raw_size K /\ yb_bits (pMul u8 K) X) ->
+    yg_ok P L n (yg_and (yg_own A K X) R) (yb_set G V (pr (yb_bv (pMul u8 K)) X)) J ->
+    yg_ok P L m (yg_and (yg_own A K X) R) G (yb_let V (mem_raw_load Y K) J) $;
+theorem yg_okStore (P L A Y Z K X O R G J: class) {n m: set}:
+  $ finiteNat n /\ zSucc n m -> (yb_at G Y (yb_bv u40) A /\ yb_at G Z (yb_bv (pMul u8 K)) X) /\ (mem_raw_size K /\ (yb_bits (pMul u8 K) X /\ yb_bits (pMul u8 K) O)) ->
+    yg_ok P L n (yg_and (yg_own A K X) R) G J ->
+    yg_ok P L m (yg_and (yg_own A K O) R) G (yb_do (mem_raw_store Y K Z) J) $;
+theorem yg_okJumpInd (P L S W Q R G C A: class) {n m h: set}:
+  $ finiteNat n /\ zSucc n m -> yb_argsOk G A /\ (S = yb_types (yb_args G A) /\ yb_at G C (yb_code S) W) ->
+    yg_code P L m S W Q -> A. h (h ec. R -> pr (yb_args G A) h e. Q) -> yg_ok P L m R G (yb_jumpInd C A) $;
+--| Fewer ghosts asked for, or the same in another order
+theorem yg_okLe (P L Q R G K: class) (n: set): $ sp_le R Q -> yg_ok P L n Q G K -> yg_ok P L n R G K $;
