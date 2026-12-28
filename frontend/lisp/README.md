@@ -5,15 +5,15 @@ The language of `docs/spec/lisp`, compiled to machine code. A program goes throu
 1. `expand/`: source to core text, the `#` forms and calls. Not verified; its output is a text that a person can read. `push/` doesn't
    know `#let` yet, so for it the expander writes called lambdas instead (`--called-lambdas`)
 2. `push/`: core text to the blocks of `dialect/`, verified against the meaning in `source/`
-3. `lower/`: these blocks to YAIR, verified, and the verified collector and backend from there
+2. `push/`: core text to the blocks of `dialect/`. Its proofs against the meaning in `source/` are here, without a gate
+3. `lower/`: these blocks to YAIR, tested. The runtime is written in M-YAIR, `lower/*.myair`. The collector and the backends are verified
 
-`compiler/` puts 2 and 3 together: what the ELF or the WASM file does, the meaning of the core text allows. That is
-`lm_amd64CollectedCorrect` in `collected.mm0` and `lm_wasmCollectedCorrect` in `wasmcollected.mm0`. A run may always give up or stop, and
-one that goes on in silence forever is not excluded
+The whole was verified up to commit 58738083e, for a runtime without files and with integers of 30 bits: `lm_amd64CollectedCorrect` and
+`lm_wasmCollectedCorrect` in `compiler/` there. Its proofs go over 1 map for the memory and are not carried on
 
 `self/` is the compiler from core text on, 2 and 3 with the collector, as a program of this language, for Linux and WASM
 
-Trusted without a proof: the expander, and that the compiler which runs is the verified one. `cmd/lispc.sh` normally runs the compiler that
+Besides, `cmd/lispc.sh` normally runs the compiler that
 compiled itself, and no theorem links the text of `self/` to the verified SX functions. Only tests compare the two
 
 ```sh
