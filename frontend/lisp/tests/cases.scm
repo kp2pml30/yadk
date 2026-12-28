@@ -37,7 +37,7 @@
 				("3" (quotient -7 -2)) ("-1" (remainder -7 -2)) ("0" (quotient 1 2)) ("0" (remainder 6 3)) ("15241578750190522111111101" (* 123456789 123456789000000009))
 				("123456789000000009" (quotient 15241578750190522111111101 123456789)) ("(#t #f #f)" (list (< 1 2) (< 2 1) (< 1 1))) ("(#t . #f)" (cons (< -2 -1) (< 0 -1)))
 				("(#t . #f)" (cons (= 2 2) (= 2 3))) ("(#t #f #t #t #f #f)" (list (eq? 'a 'a) (eq? 'a 'b) (eq? '() '()) (eq? #f #f) (eq? #f '()) (eq? 0 #f)))
-				("(#t #t #f #f)" (list (eq? 16777215 16777215) (eqv? -536870911 (+ 1 -536870912)) (eqv? 1 2) (eqv? '(1) '(2))))
+				("(#t #t #f #f #t #f)" (list (eq? 16777215 16777215) (eqv? -536870911 (+ 1 -536870912)) (eqv? 1 2) (eqv? '(1) '(2)) (eqv? 536870912 536870912) (eqv? 536870912 -536870913)))
 				("(#t #f #f)" (map pair? '((1) () 1))) ("(#t #f #f)" (map integer? '(1 a ()))) ("(#t #t #f)" (map boolean? '(#t #f 0))) ("(#t #f #f)" (map symbol? '(a () 0)))
 				("(#t #t #f)" (list (procedure? car) (procedure? (lambda () 0)) (procedure? 'car))) ("p" (lambda (x) x))
 				("(12 -12 0 5)" (list (<< 3 2) (<< -3 2) (<< 0 9) (<< 5 0))) ("1180591620717411303424" (<< 1 70)) ("(3 0 5)" (list (>> 7 1) (>> 7 3) (>> 5 0)))
@@ -106,7 +106,7 @@
 				# octets that are not there
 				("" error "#f" quiet (bytevector-u8-ref #u8(1) 1)) ("" error "#f" quiet (bytevector-u8-ref #u8(1) -1)) ("" error "#f" quiet (bytevector-length '(1)))
 				# what `eq?` does not compare: there integers of more than 24 bits, here what is no small integer
-				("#t" quiet "#f" quiet (eq? 16777216 16777216)) ("#f" quiet "#t" quiet (let ((l '(1))) (eq? l l))) ("#f" quiet "#t" quiet (let ((f (lambda () 1))) (eq? f f))) ("#f" quiet "#t" quiet (eqv? 536870912 536870912))
+				("#t" quiet "#f" quiet (eq? 16777216 16777216)) ("#f" quiet "#t" quiet (let ((l '(1))) (eq? l l))) ("#f" quiet "#t" quiet (let ((f (lambda () 1))) (eq? f f)))
 				# the name of a named `let` is seen by its first values there
 				("1" quiet "p" quiet (let ((l 1)) (let l ((x l)) x)))
 				# a text is a typed value
