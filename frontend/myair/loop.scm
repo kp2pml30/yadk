@@ -1,0 +1,22 @@
+# The opt-in part of a loop note. Names here are those of the expanded block.
+(define-library (frontend myair loop)
+	(import (owl toplevel))
+	(export loop-note carry)
+	(begin
+		(define (distinct? xs) (or (null? xs) (and (not (member (car xs) (cdr xs))) (distinct? (cdr xs)))))
+		(define (carry note)
+			(define (bad) (error "myair: expected a word loop with (invariant (ways (carry PARAM NUMBER ...)))" note))
+			(if (not (and (list? note) (= (length note) 4) (eq? (car note) 'loop) (symbol? (cadr note)) (list? (caddr note))
+					(every (λ (p) (and (pair? p) (symbol? (car p)) (equal? (cdr p) '(bv 64)))) (caddr note)))) (bad))
+			(lets ((ps (map car (caddr note))) (inv (cadddr note)))
+				(if (not (and (distinct? ps) (list? inv) (= (length inv) 2) (eq? (car inv) 'invariant)
+						(list? (cadr inv)) (= (length (cadr inv)) 2) (eq? (caadr inv) 'ways))) (bad))
+				(let ((c (cadadr inv)))
+					(if (and (list? c) (>= (length c) 3) (eq? (car c) 'carry) (memq (cadr c) ps)
+							(every symbol? (cddr c)) (distinct? (cddr c))) (cdr c) (bad)))))
+		(define (loop-note name notes blocks)
+			(define (one xs) (if (= (length xs) 1) (car xs) (error "myair: expected one loop" name)))
+			(let ((n (one (filter (λ (n) (and (eq? (car n) 'loop) (eq? (cadr n) name))) notes))))
+				(carry n)
+				(if (equal? (caddr n) (cdr (one (filter (λ (b) (eq? (car b) name)) blocks)))) n
+					(error "myair: other loop parameters" name))))))

@@ -13,6 +13,11 @@ fail() { echo "myair: $*" >&2; exit 1; }
 expand() { "$lisp" -I elab -I . frontend/myair/main.scm "$@"; }
 
 "$lisp" -I elab -I . frontend/myair/tests/runtime.scm
+ways() { "$lisp" -I elab -I . frontend/myair/tests/ways.scm "$@"; }
+ways
+for bad in missing repeat malformed width nonparam stale lost cycle overlap late op; do
+	if ways "$bad" >"$dir/out" 2>"$dir/err" || ! grep -q "^error: myair" "$dir/err"; then fail "loop ways: $bad"; fi
+done
 
 count=0 wrong=0
 while IFS=$'\t' read -r want text; do

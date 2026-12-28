@@ -38,7 +38,7 @@ the width that its place needs, 64 if nothing says so, and 1 constant serves all
   value but gets its place among the parameters here. The other names from outside that it uses follow behind these; constants are
   made again instead. `(NAME NEXT ...)` is the next round, also from inside a loop in it. A body that comes to its end leaves the loop.
   Nothing outside of it can jump to it, and it can't have the name of a macro or of a word of M-YAIR
-- `(invariant ...)` as the first item of a loop has no meaning yet, the notes have it with the parameters
+- `(invariant ...)` as the first item of a loop is recorded with the parameters, without changing the program. For the optional proof use below, write `(invariant (ways (carry PARAM NUMBER ...)))`
 - `(local ITEM ...)`: the same as `begin`, but the names it sets aren't known behind it
 - `(jump B (X ...))`, `(jump-indirect X (X ...))`, `(ref_new X Y (B (X ...)) (B (X ...)))`, `(linux_amd64_exit X)` end a body
 
@@ -67,3 +67,11 @@ structure, the parameters of each loop, the frames, and the name, rank and numbe
   `(PUSH ...)` or `(if C ITEMS ITEMS)`. The pushes run from the last one to the first, so the first one is on top of the stack
 - A PUSH is an item, normally a use of a macro. It has to push exactly 1 item and counts as 1, which isn't checked; the names it sets are its own. `(macro (NAME ARG ...) (items PUSH ...))`
   stands for several and counts as these
+
+## Ways around a loop
+
+`tests/loopnotes.scm LOOP FILE ...` checks one named loop against the expanded parameters and prints the reader's data library. Use the same inputs as `backend/baseline/tests/check.sh` (`both`), compare with the checked-in library and check the blocks with `backend/baseline/tests/blocks.scm` too. PARAM must be an exact expanded name, not a guess at a fresh name. NUMBERs are distinct names in the baseline `blc_` table.
+
+In `(frontend myair ways)`, `(loop-ways note bindings K given changes cases)` takes `(PARAM value)` bindings for all other parameters, a fresh symbol K, and the explicit assumptions and spans of `backend/baseline/proof/ways.scm`. Each case is `(key theorem-prefix extra-given ...)`. Follow the checked baseline blocks back to the loop for each case and number. Only word parameters, word constants, place plus constant, word loads before stores, determined equality and unsigned comparisons, branches, word stores within the spans and direct jumps are supported. Stores must be disjoint by offset or explicit apartness. The caller still supplies bounds, facts and their semantic proofs.
+
+The carried parameter must return in its own slot. A jump can copy it without observing it; any operation using it specializes the path. Otherwise the way requires `(word K)` and keeps K symbolic. `(path-way family number key)` retrieves the descriptor. `(prove-family F family)` emits the ordinary checked contracts once per equal descriptor apart from theorem name. Neither annotations nor the planner are proof rules.
