@@ -48,6 +48,7 @@
 					(list 'code_ptr_word '(value) word) (list 'code_ptr_code '(type value) car)
 					(list 'linux_amd64_read '(value value value) word) (list 'linux_amd64_write '(value value value) word)
 					(list 'linux_amd64_mmap '(value) word)
+					(list 'linux_amd64_ask '(number value value value value) word) (list 'linux_amd64_list '(value value value) word)
 					(list 'to-any '(value) object) (list 'cast '(type value) car) (list 'any-eq '(value value) bit)
 					(list 'any-read-slot '(value value) object) (list 'any-write-slot '(value value value) none)
 					(list 'any-read-octets '(number value value) width) (list 'any-write-octets '(number value value wide) none)
