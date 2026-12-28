@@ -76,4 +76,10 @@ YA_ELAB=$lisp BASELINE=$dir/baseline backend/baseline/lisp.sh backend/baseline/t
 	printf '%s: %s %s %s\n' '18446744073709551617 536870912' 9903520314283042199729864704 34359738368 1 '-18446744073709551617 536870912' -9903520314283042199729864704 -34359738368 -1 '18446744073709551617 -536870912' -9903520314283042199729864704 -34359738368 1 \
 		'-18446744073709551617 -536870912' 9903520314283042199729864704 34359738368 -1 '-536870913 -1' 536870913 536870913 0
 ) || fail "arithmetic.scm: other output"
+files=frontend/lisp/tests/programs/files
+YA_ELAB=$lisp BASELINE=$dir/baseline backend/baseline/lisp.sh $files.scm "$dir/files" 2>/dev/null || fail "lisp.sh ends with $?"
+mkdir "$dir/in"
+: >"$dir/in/closed"
+chmod 0 "$dir/in/closed"
+(cd "$dir/in" && printf 'from stdin' | "$dir/files" 2>/dev/null) | cmp - $files.out || fail "files.scm: other output"
 echo "baseline: $count programs, $full of them refused by a small arena, and $broken broken ones: OK"
