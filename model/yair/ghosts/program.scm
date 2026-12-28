@@ -89,12 +89,8 @@
 		(theorem F yg_emptyTypes ((z set)) #"zEmpty z -> yb_types z = mz" '(mEqTrd (Lsyl yg_typesC mZeroBridge) (La1i yg_noTypes)))
 		(theorem F yg_startE ((P class) (s set) (bound k set)) #"s ec. yb_start P -> E. k (pr mz (pr mz k) e. P /\ s = yb_state mz mz k)"
 			'(bi1i (!! mBeta x (!! exeqd k (aneq2d (Lsyl Teqeq1 (bi2i mSetEq)))))))
-		(theorem F yg_safeOf ((P L M G K class) (n s set)) #"yg_safe P L n M G K -> s = yb_state M G K -> sp_safe (yg_go P L) (yg_bad P L) n s"
-			'(!! get t (bi1d (imeqd (Lsyl Teqeq1 (bi2i mSetEq)) sp_safeEq))))
 		(theorem F yg_ofC ((X C B D class)) #"B = D -> (X e. yg_of C B <-> X e. yg_of C D)" (proof (by congr)))
 		(theorem F yg_entersN ((n m set) (R G Q class)) #"n =s m -> (yg_enters n R G Q <-> yg_enters m R G Q)" (named '(!! aleqd j (!! aleqd h (imeq1d (aneq1d sp_flipE))))))
-		(theorem F yg_badAt ((P L class) (s set)) #"s ec. yg_bad P L <-> run_ub (yb_step P L) s"
-			'(!! mBeta x (aneqd (noteqd (Lsyl Teqeq1 (bi2i mSetEq))) (noteqd (!! exeqd p (Lsyl yg_elC (Lsyl yg_prEq1 (bi2i mSetEq))))))))
 		(def F local yg_opens ((C class) (dummy n set)) wff #"A. n (finiteNat n -> yg_enters n sp_emp mz (yg_of C mz))")
 		(theorem F yg_opensAt ((C class) (n set)) #"yg_opens C -> finiteNat n -> yg_enters n sp_emp mz (yg_of C mz)" (named '(!! get i (bi1d (imeqd bFin yg_entersN)))))
 		(theorem F yg_startSafe ((P L C class) (s set) (bound n set))

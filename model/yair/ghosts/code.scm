@@ -41,6 +41,8 @@
 				(iand (Lsyl anl (Lsyl anr anr)) (Lsyl yg_inSub (iand (Lsyl anr (Lsyl anr anr)) (Lsyl yg_subA (Lsyl anl anl))))) (Lsyl anrl anl)))))))))
 		(theorem F yg_safeAt ((P L M G K class) (n set) (bound t set))
 			#"yg_safe P L n M G K -> t = yb_state M G K -> sp_safe (yg_go P L) (yg_bad P L) n t" '(!! eal t))
+		(theorem F yg_safeOf ((P L M G K class) (n s set)) #"yg_safe P L n M G K -> s = yb_state M G K -> sp_safe (yg_go P L) (yg_bad P L) n s"
+			'(!! get t (bi1d (imeqd (Lsyl Teqeq1 (bi2i mSetEq)) sp_safeEq))))
 		# Fewer steps are fine too, and 0 always: so a rule may take a number of steps with 1 before it
 		(theorem F yg_okLess ((P L Q G K class) (bound n m set)) #"finiteNat n /\ zSucc n m -> yg_ok P L m Q G K -> yg_ok P L n Q G K"
 			(named '(exp (!! iald u (!! iald h (exp (!! iald s (exp (sylc (!! sp_safeLess m)
@@ -143,8 +145,9 @@
 		(theorem F yg_goC ((S E T S2 T2 R class)) #"S = S2 /\ T = T2 -> (pr S (pr E T) e. R <-> pr S2 (pr E T2) e. R)" (proof (by congr)))
 		(theorem F yg_goE ((P L class) (s t set) (bound e set)) #"iterEdge s t (yg_go P L) -> E. e pr s (pr e t) e. yb_step P L"
 			'(bi1i (!! relationAt x y (exp (!! exeqd e (Lsyl yg_goC (iand (Lsyl (bi2i mSetEq) anl) (Lsyl (bi2i mSetEq) anr))))))))
-		(theorem F yg_badE ((P L class) (s set) (bound p set)) #"s ec. yg_bad P L -> ~ E. p pr s p e. yb_step P L"
-			'(Lsyl anr (bi1i (!! mBeta x (aneqd (noteqd (Lsyl Teqeq1 (bi2i mSetEq))) (noteqd (!! exeqd p (Lsyl yg_elC (Lsyl yg_prEq1 (bi2i mSetEq))))))))))
+		(theorem F yg_badAt ((P L class) (s set)) #"s ec. yg_bad P L <-> run_ub (yb_step P L) s"
+			'(!! mBeta x (aneqd (noteqd (Lsyl Teqeq1 (bi2i mSetEq))) (noteqd (!! exeqd p (Lsyl yg_elC (Lsyl yg_prEq1 (bi2i mSetEq))))))))
+		(theorem F yg_badE ((P L class) (s set) (bound p set)) #"s ec. yg_bad P L -> ~ E. p pr s p e. yb_step P L" (named '(Lsyl anr (bi1i yg_badAt))))
 		(theorem F yg_someP ((S X R class) (bound p set) (h #"yg_set X")) #"pr S X e. R -> E. p pr S p e. R"
 			'(!! opsUse q (La1i h) (!! put p (exp (sylc yg_elL (Lsyl yg_prEq2 (mEqTrd (opsSym (Lsyl anr anr)) (opsSym (Lsyl (bi2i mSetEq) anl)))) (Lsyl anl anr))))))
 		(theorem F yg_blockC ((P L S W J W2 class)) #"W = W2 -> (yb_blockAt P L S W J <-> yb_blockAt P L S W2 J)" (proof (by congr)))
