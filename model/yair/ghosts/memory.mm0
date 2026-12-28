@@ -2,12 +2,14 @@ import "../bottom/access.mm0";
 import "../../../logic/sep/piece.mm0";
 --| Ghosts of the memory of 1 thread. An atom says that the octet `B` is at the address `I`, and either that a part `U` of the
 --| right to it is mine, or that anyone may know it, as nobody will write it again. The parts of the right to 1 octet are the
---| numbers: who has all of them may write, who has any may read. Any class `Q` of numbers is a share
+--| numbers: who has all of them may write, who has any may read
 def yg_mine (U I B: class): class = $ pr mz (pr U (pr I B)) $;
 def yg_frozen (I B: class): class = $ pr u1 (pr I B) $;
 def yg_shared (.x .i .b: set): class = $ {x | E. i E. b x = yg_frozen i b} $;
 def yg_all (.u: set): class = $ {u | finiteNat u} $;
-def yg_share (Q: class) (.u: set): wff = $ E. u u ec. Q /\ A. u (u ec. Q -> u ec. yg_all) $;
+--| A share `Q` is a class of numbers with all of `R`, `R + (M + 1)`, `R + 2 * (M + 1)`, ... in it, so there are 2 shares in each
+def yg_row (R M Q: class) (.t: set): wff = $ (pNat R /\ pNat M) /\ A. t (finiteNat t -> pAdd R (pMul (ms M) t) e. Q) $;
+def yg_share (Q: class) (.u .r .m: set): wff = $ A. u (u ec. Q -> u ec. yg_all) /\ E. r E. m yg_row r m Q $;
 --| `P * Q`
 def yg_and (P Q: class): class = $ sp_sep yg_shared P Q $;
 --| A memory: 1 octet at an address at most

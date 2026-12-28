@@ -15,7 +15,8 @@
 		(def F yg_frozen ((I B class)) class #"pr u1 (pr I B)")
 		(def F yg_shared ((dummy x i b set)) class #"{x | E. i E. b x = yg_frozen i b}")
 		(def F yg_all ((dummy u set)) class #"{u | finiteNat u}")
-		(def F yg_share ((Q class) (dummy u set)) wff #"E. u u ec. Q /\ A. u (u ec. Q -> u ec. yg_all)")
+		(def F yg_row ((R M Q class) (dummy t set)) wff #"(pNat R /\ pNat M) /\ A. t (finiteNat t -> pAdd R (pMul (ms M) t) e. Q)")
+		(def F yg_share ((Q class) (dummy u r m set)) wff #"A. u (u ec. Q -> u ec. yg_all) /\ E. r E. m yg_row r m Q")
 		(def F yg_and ((P Q class)) class #"sp_sep yg_shared P Q")
 		(def F yg_mem ((M class) (dummy i b c set)) wff
 			#"A. i A. b (bytes_at M i b -> word_below word_mod8 b) /\ A. i A. b A. c (bytes_at M i b -> bytes_at M i c -> b =s c)")
@@ -55,6 +56,9 @@
 			'(Lsyl (bi2i (!! df_clel x)) (Lsyl (!! iex x) (iand anl (Lsyl (bi2i mMember) anr)))))
 		(theorem F yg_elE ((bound x set) (h set) (C class)) #"C e. h -> E. x (x = C /\ x es. h)"
 			'(Lsyl (!! eximi x (anim Lid (bi1i mMember))) (bi1i (!! df_clel x))))
+		(theorem F yg_setEl ((t set) (C class)) #"t e. C <-> t ec. C"
+			'(ibii (Lsyl (!! eex x (mpbid (Lsyl yg_isC (Lsyl (bi1i mSetEq) anl)) anr)) (bi1i (!! df_clel x)))
+				(Lsyl (bi2i (!! df_clel x)) (!! put x (exp (iand (Lsyl (bi2i mSetEq) anl) (mpbird (Lsyl yg_isC anl) anr)))))))
 		# What a piece says of the memory
 		(theorem F yg_inAt ((M class) (h set) (bound u i b set))
 			#"yg_in M h -> (yg_mine u i b e. h \/ yg_frozen i b e. h -> bytes_at M i b) /\ (yg_mine u i b e. h -> u ec. yg_all)"
@@ -109,8 +113,10 @@
 		(theorem F yg_saysAt ((M A K W class) (bound j i b set))
 			#"yg_says M A K W -> (word_below K j /\ pAdd A j = i) /\ bytes_at W j b -> bytes_at M i b"
 			'(Lsyl (!! eal b) (Lsyl (!! eal i) (!! eal j))))
-		(theorem F yg_shareSome ((Q class) (bound u set)) #"yg_share Q -> E. u u ec. Q" (named 'anl))
-		(theorem F yg_shareAll ((Q class) (bound u set)) #"yg_share Q -> u ec. Q -> u ec. yg_all" (named '(Lsyl (!! eal u) anr)))
+		(theorem F yg_rowSome ((R M Q class) (bound u set)) #"yg_row R M Q -> E. u u ec. Q"
+			(named '(!! opsUse z (La1i emptySet) (Lsyl (Lsyl (!! eximi u anr) (bi1i (!! df_clel u))) (Lmpd (Lsyl finiteZero anr) (Lsyl (!! eal z) (Lsyl anr anl)))))))
+		(theorem F yg_shareSome ((Q class) (bound u set)) #"yg_share Q -> E. u u ec. Q" (named '(Lsyl (!! eex r (!! eex m (!! yg_rowSome u))) anr)))
+		(theorem F yg_shareAll ((Q class) (bound u set)) #"yg_share Q -> u ec. Q -> u ec. yg_all" (named '(Lsyl (!! eal u) anl)))
 		(theorem F yg_rangeSays ((M Q A K W class) (h a set))
 			#"(yg_share Q /\ yg_in M h) /\ (yg_sub a h /\ a ec. yg_range Q A K W) -> yg_says M A K W"
 			`(!! iald j (!! iald i (!! iald b (exp ,(uses '(u) '(Lsyl (!! yg_shareSome u) (Lsyl anll anl)) (uses '(x) '(La1i (!! yg_mineSet x))
@@ -180,7 +186,12 @@
 					(Lsyl yg_rangeSays (iand (iand (Lsyl anrr (Lsyl anll anr)) (Lsyl anrr anr)) (iand (sylc yg_subTrans (Lsyl anlr anl) (Lsyl yg_subB (Lsyl anll anl))) (Lsyl anrr anl)))))))
 		(theorem F yg_allAt ((bound u set) (v set)) #"v ec. yg_all <-> finiteNat v" '(!! mBeta u bFin))
 		(theorem F yg_allSome ((bound u set)) #"E. u u ec. yg_all" '(!! eximi u (Lsyl (bi2i (!! yg_allAt w)) finiteZero) emptySet))
-		(theorem F yg_allShare () #"yg_share yg_all" '(iani (!! yg_allSome u) (!! ax_gen u Lid)))
+		(theorem F yg_natAll ((A class)) #"pNat A -> A e. yg_all"
+			'(!! opsUseNat n Lid (Lsyl (bi2i (!! df_clel n)) (Lsyl (!! iex n) (iand anrr (Lsyl (bi2i (!! yg_allAt w)) anrl))))))
+		(theorem F yg_allShare () #"yg_share yg_all"
+			(let ((zero (λ (p) `(Lsyl indNatCv (Lsyl finiteZero ,p)))))
+				(named `(iani (!! ax_gen u Lid) (ax_mp emptySet (!! eximi r (Lmpd (La1i emptySet) (!! eximd m (exp (iand (iand ,(zero 'anl) ,(zero 'anr))
+					(!! iald t (exp (Lsyl yg_natAll (sylc pAddNat ,(zero 'anll) (sylc pMulNat (Lsyl pSuccNat ,(zero 'anlr)) (Lsyl indNatCv anr))))))))))))))))
 		(theorem F yg_below1 ((z set)) #"zEmpty z -> word_below u1 z"
 			'(lit_belowRep (La1i pZeroNat) (La1i (ax_mp (ordLtSuccSelf pZeroNat) (bi1i (ax_mp (Teqcom Tb10) ordLtCongR)))) mZeroBridge))
 		# An octet that is all mine beside a share of it would be shared

@@ -22,9 +22,6 @@
 		(define (n k) (list 'yg_setN (bkM-nat k)))
 
 		# Classes with 1 element
-		(theorem F yg_setEl ((t set) (C class)) #"t e. C <-> t ec. C"
-			'(ibii (Lsyl (!! eex x (mpbid (Lsyl yg_isC (Lsyl (bi1i mSetEq) anl)) anr)) (bi1i (!! df_clel x)))
-				(Lsyl (bi2i (!! df_clel x)) (!! put x (exp (iand (Lsyl (bi2i mSetEq) anl) (mpbird (Lsyl yg_isC anl) anr)))))))
 		(theorem F yg_justE ((A X class)) #"A e. yg_just X -> A = X"
 			'(Lsyl (!! eex x (mEqTrd (opsSym anl) (Lsyl (bi1i yg_justAt) anr))) (bi1i (!! df_clel x))))
 		(theorem F yg_justI ((X class)) #"yg_set X -> X e. yg_just X"
