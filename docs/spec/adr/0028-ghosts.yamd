@@ -37,3 +37,10 @@ Accepted, 2026-12-29; the forms and names are proposed. For 1 thread. Concerns #
 			next #code{n} jumps, and #code{code} promises it for fewer. Only the definitions and the 1 theorem for all programs see #code{n}
 		#item: Open: several threads (#ref{YD3}, #ref{YD5}), pinned objects, and a collector that runs beside the program
 
+#section{Spans}
+	#list(indexed: #t)
+		#item
+			A span is an owner, an offset and a length, so octets of objects and of raw memory have 1 shape, and libraries are written over it.
+			This replaces "only over octets that never move" and the 2 types #code{(span ro)} and #code{(span rw)} of #ref{ADR20}: shares say who may write
+		#item: The system gets #code{(span-pinned)} only, which has an address. It becomes a #code{(span)}, never the other way
+

@@ -133,14 +133,16 @@ The core language: frontends compile into it, backends compile it into machine c
 	#code(lang: "plain")
 		(block name
 			((x (bv 64)) ...)
-			(ghost (j nat) ... (P (own x 8 j)) ...)
+			(ghost (j nat) (R type) ... (P (mem_own x 8 j)) (F R) ...)
 			(pre #"...")
 			op ...
 			terminator)
 
 	#list(indexed: #t)
 		#item: The only unit of code: there are no functions and no calls
-		#item: Parameters are words or opaque values; ghost parameters are logic variables and ghosts (#ref{Y15}), erased
+		#item
+			Parameters are words or opaque values. Ghost parameters are logic variables, of which one of the sort #code{type} stands for a type of
+			ghosts, and ghosts (#ref{Y15}). They are erased
 		#item: #code{pre}: a formula over parameters and logic variables. It cannot speak of the state (#ref{Y15.10})
 		#item: No termination claim: any block may run forever, see #ref{Y8.3}
 		#item
@@ -152,7 +154,7 @@ The core language: frontends compile into it, backends compile it into machine c
 			An obligation is a formula over values: parameters, logic variables and earlier results. So no proof goes stale
 			#list(style: "-")
 				#item
-					hypotheses available: #code{pre}, every earlier #code{assume}, #code{have} and #code{choose} formula, the
+					hypotheses available: #code{pre}, the facts that earlier ops give, every earlier #code{assume}, #code{have} and #code{choose} formula, the
 					conditions of enclosing #code{branch} arms
 		#item: A slot holds the name of an MM0 theorem whose statement is the obligation
 
@@ -163,7 +165,9 @@ The core language: frontends compile into it, backends compile it into machine c
 			#code{(addr b)}: the #code{code} value of block #code{b}
 			#list(style: "-")
 				#item: its type lists the types of the parameters of #code{b}; ghost parameters are not a part of it
-				#item: the only fact about it: #code{code (addr b) Q} where #code{Q} is #code{pre} of #code{b}
+				#item
+					the only fact about it: #code{code (addr b) Q} where #code{Q} says: for some values of the logic variables of #code{b}, #code{pre} of
+					#code{b} and exactly the ghosts of its list. An import has the same contract
 				#item
 					it has no address at this level: no op of the core and no axiom yields one; #doc-ref("yair/code-ptr") gives it a word
 				#item: no axiom says that the #code{code} values of 2 blocks differ, so a backend may give them 1 address
@@ -233,11 +237,12 @@ The core language: frontends compile into it, backends compile it into machine c
 			#code{any_readable v /\ i < any_numSlots v}
 		#item
 			#code{(any-write-slot v i x thm)}: puts the #code{any} value #code{x} into slot #code{i};
-			obligation #code{any_writable v /\ i < any_numSlots v}
+			obligation #code{any_writable v /\ i < any_numSlots v}. In place of the right it takes a #code{ref_slot v i} (#ref{YR14.1}):
+			#code{(let (S2) (any-write-slot v i x S thm))}, and a read #code{(let (y S2) (any-read-slot v i S thm))}
 		#item
 			#code{(any-read-octets n v a thm)}: #code{n} bits at octet #code{a}, little endian; obligation
 			#code{any_readable v /\ a + n/8 <= any_numOctets v}. #code{(any-write-octets n v a x thm)} likewise, with
-			#code{any_writable v}
+			#code{any_writable v}, and both with a #code{ref_octets} in place of the right
 
 #section{Terminators}
 	#list(indexed: #t)
@@ -318,9 +323,8 @@ The core language: frontends compile into it, backends compile it into machine c
 			#code{thread_spawn} is a dialect op
 			taking a #code{code} value
 		#item
-			Permissions are ghost state: per octet, #code{excl t}, #code{shared ts} or #code{atomic}
+			Permissions are ghosts (#ref{Y15}). How they and the shares of #ref{Y15.13} look with several threads is open (#ref{YD5})
 			#list(style: "-")
-				#item: #code{readable} and #code{writable} are formulas over it, not kinds of pointer
 				#item: ghost ops move permissions; a thread gives away only what it holds
 		#item
 			#code{ord}, an operand of every access of a memory dialect: #code{na}, #code{rlx}, #code{acq},
@@ -351,7 +355,10 @@ The core language: frontends compile into it, backends compile it into machine c
 			A dialect is a set of ops and of opaque types (#ref{Y2.1}); an op declares
 			#list(style: "-")
 				#item: operand and result types
-				#item: its obligation
+				#item: its obligation, the ghosts it takes and those it gives
+				#item
+					a theorem that every other piece of the state is there after it as before, and all that may be shared (#ref{Y15.5}) in any case. What
+					may be shared is fixed for all dialects of a program
 				#item: its transition as an MM0 relation over state and trace; it must take finitely many steps
 				#item: beside ops it may bring terminators (#ref{Y7.5}), kinds of objects and theorems (#ref{Y10.7})
 		#item
@@ -435,12 +442,12 @@ The core language: frontends compile into it, backends compile it into machine c
 			((p (bv 64)) (q (bv 64)) (ret (code)))
 			(ghost
 				(a nat) (b nat)
-				(P (mem_own p 8 a)) (Q (mem_own q 8 b)) (F frame))
-			(pre #"code ret (mem_own p 8 b * mem_own q 8 a * F)")
+				(P (mem_own p 8 a)) (Q (mem_own q 8 b)) (R type) (F R))
+			(pre #"code ret (mem_own p 8 b * mem_own q 8 a * R)")
 			(let (x P1) (mem_raw_load p 8 na P swap_p))
 			(let (y Q1) (mem_raw_load q 8 na Q swap_q))
-			(let (P2) (mem_raw_store p 8 y na P1 swap_p))
-			(let (Q2) (mem_raw_store q 8 x na Q1 swap_q))
+			(let (P2) (mem_raw_store p 8 y na P1 swap_p1))
+			(let (Q2) (mem_raw_store q 8 x na Q1 swap_q1))
 			(jump-indirect ret () (P2 Q2 F) swap_ret))
 
 	#list(style: "-")
@@ -480,17 +487,17 @@ The core language: frontends compile into it, backends compile it into machine c
 
 #section{Ghosts}
 	What a program may rely on beside values is a ghost: a thing that exists only in the logic, is passed along by name, and is
-	used once. So no formula speaks of the state, and nothing has to be proven again only because something else was
+	used once if somebody could still make it false (#ref{Y15.14}). So no formula speaks of the state, and nothing has to be proven again only because something else was
 	written. For 1 thread. #ref{ADR28} has the reasons
 
 	#list(indexed: #t)
 		#item
 			The type of a ghost is a class of pieces of the state, an MM0 term over values and logic variables. Which pieces there are is
-			said by the dialects; #code{own a k x} of #doc-ref("yair/mem_raw") is such a type
+			said by the dialects; #code{mem_own a k x} of #doc-ref("yair/mem_raw") is such a type
 		#item
 			A block holds the ghosts of its #code{ghost} list, and at each op those that the ops before gave it and none took
 			#list(style: "-")
-				#item: the pieces of all ghosts held are in the state, and no 2 of them overlap
+				#item: the pieces of all ghosts held are in the state, and no 2 of them overlap but in what nobody will ever change
 				#item: so what is written through one leaves the others as they are, and there is nothing to prove about them
 		#item
 			An op declares what it takes and what it gives: #code{(let (x P2) (op a P thm))} takes #code{P} and gives the word #code{x} and
@@ -499,18 +506,19 @@ The core language: frontends compile into it, backends compile it into machine c
 			A ghost is used at most once on each way through a block, by validation: a name that was taken is not there any more, and both
 			bodies of a #code{branch} start with the same ghosts. One that is left at the end is lost, and with it the right
 		#item
-			A ghost may be used any number of times if its type is #code{persistent}: a theorem says that its pieces take
-			nothing away from others. #code{ro} is such a type
+			#code{(let (P1 P2) (dup P thm))}: 2 ghosts from 1, no effect. Obligation: the type of #code{P} is #code{persistent}, that is, its pieces take
+			nothing away from others. #code{mem_ro} is such a type
 		#item
-			#code{(let (Q ...) (view (P ...) thm))}: no effect. It takes the ghosts #code{P ...} and gives #code{Q ...}; obligation: every piece of
+			#code{(let ((j nat) ... (Q type) ...) (view (P ...) thm))}: no effect. It takes the ghosts #code{P ...} and gives #code{Q ...} of the types
+			written, for some values of the new logic variables #code{j ...}; obligation: every piece of
 			the first ones together is a piece of the second ones together. It splits and joins ranges, and folds and unfolds
 			types that a library defines, such as a list in memory
 		#item
-			The types of ghosts match by proof and not by validation: where a #code{jump} passes #code{own p 8 y} for
-			#code{own p 8 b}, #code{y = b} is a part of its obligation
+			The types of ghosts match by proof and not by validation: where a #code{jump} passes #code{mem_own p 8 y} for
+			#code{mem_own p 8 b}, #code{y = b} is a part of its obligation
 		#item
-			#code{code v Q}: #code{Q} is over the arguments and the ghosts handed over. A block that returns takes 1 more ghost
-			of any type, the frame, and #code{Q} asks for it back: it is all that the caller keeps and the block doesn't know
+			#code{code v Q}: #code{Q} is over the arguments and the ghosts handed over. A block that returns takes 1 more ghost,
+			the frame #code{(F R)} with a logic variable #code{R} for its type, and #code{Q} asks for it back: it is all that the caller keeps and the block doesn't know
 			#list(style: "-")
 				#item: by convention it is the last ghost and named #code{F}
 		#item
@@ -523,13 +531,29 @@ The core language: frontends compile into it, backends compile it into machine c
 			Checking a block gives 1 MM0 theorem: whoever holds its ghosts and has its #code{pre} runs its body without UB to the jump, and
 			has there what the target asks for. The proof takes 1 theorem per op, so its size is that of the block. 1 theorem for all
 			programs gives #code{safe} from those of the blocks, by induction over the jumps
+		#item(n: 13)
+			Shares. A right may be cut in shares, rational numbers above 0 that add up to 1. Any share is enough to read, only the
+			whole, 1, to write. 2 shares of the same octets say the same contents, and a #code{view} splits and joins them. So several may read
+			what nobody writes meanwhile, and whoever has all shares again may write
+		#item
+			Which ghosts are used once: those whose statement somebody could still make false
+			#list(style: "-")
+				#item
+					used once: every right to write or to hold still what is there, whole or a share (#code{mem_range}, #code{ref_slot},
+					#code{span_range}, #code{ref_heap}), and a ghost of a type that is not known, such as the frame
+				#item: any number of times: what nobody will ever change (#code{mem_ro}, #code{ref_slotRo}, #code{span_roRange}) or what says nothing of contents (#code{span_open})
+				#item: no ghosts, so any number of times: values, logic variables, facts, #code{code v Q}
+		#item
+			This needs no rule of its own in the logic and no axiom. Ghosts held together are joined by #code{*}, which is a definition: the state has
+			2 parts without common atoms, one for each. A program that passes #code{own p 8 a} twice has to prove that the 1 atom it holds
+			is 2 atoms, which is false. The count of names in #ref{Y15.4} only gives a better message
 
 #index-sections(#f)
 
 #section{Open}
 	#list(prefix: "D")
 		#item(n: 2)
-			#code{code} contracts whose #code{Q} mentions #code{code}: circular. Proposed: #code{code} counts jumps (#ref{ADR28.8}), or a
+			#code{code} contracts whose #code{Q} mentions #code{code}: circular. Proposed: #code{code} counts jumps (#ref{ADR28.12}), or a
 			restriction
 			#list(style: "-")
 				#item

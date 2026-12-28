@@ -27,11 +27,12 @@ dialect is named #code{wasm_mem} in a program, since a name has no hyphen (#ref{
 		#item: #code{(wasm_mem_size m)}: the size in octets, a word. Pages are arithmetic of the frontend
 		#item
 			#code{(wasm_mem_load n m a ord thm)}: #code{n} bits at index #code{a}, little endian;
-			obligation #code{a + n/8 <= size m}. #code{(wasm_mem_store n m a v ord thm)} likewise
+			obligation #code{a + n/8 <= s} for a ghost #code{wasm_mem_atLeast m s}, "the size is at least #code{s}", which is #code{persistent} and given by
+			#code{wasm_mem_new}, #code{wasm_mem_size} and #code{wasm_mem_grow}. #code{(wasm_mem_store n m a v ord thm)} likewise
 		#item
 			#code{(wasm_mem_grow m d)}: a #code{(bv 1)}. On 1 the size is larger by #code{d} and the new
 			octets are 0; it may refuse, and then nothing changed
-		#item: #code{(wasm_mem_span k m a n thm)}: a range of a memory as a span, to lend to a call (#ref{YS3.2})
+		#item: #code{(wasm_mem_span m a n P thm)}: a range of a memory as a span, to lend to a call (#ref{YS3.3})
 
 #section{Facts}
 	#list(indexed: #t)

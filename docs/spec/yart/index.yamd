@@ -26,10 +26,10 @@ platform is proven to provide them. A direction; the contracts are not written a
 			an object, as a plain #code{any}
 		#item
 			The object and those below it that #code{yart} defines are opaque (#ref{Y2.8}). The #code{pre} gives the
-			right to read them (#ref{Y6.15}), says that they have at least these slots and what is in them, and gives no other right. #code{yart} adds no type and no
+			right to read them (#ref{Y6.15}) and says that they have at least these slots; what is in them is said by #code{ref_slotRo} ghosts (#ref{YR14.4}). No other right is given. #code{yart} adds no type and no
 			op for this
 		#item
-			The #code{pre} says what each slot holds. A slot gives an #code{any}, so a #code{code} value taken
+			The ghosts say what each slot holds. A slot gives an #code{any}, so a #code{code} value taken
 			from one is cast with a proof from it (#ref{Y6.12})
 		#item
 			The slots, with the numbers 0 to 5 in this order; a later one goes to the end
