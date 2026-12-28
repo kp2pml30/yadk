@@ -54,7 +54,7 @@ The operations, each at most 1 system call but for `write` and `fail`:
 | `(sync FILE)` | whether all that was written has reached the storage | `(Ok ())` |
 | `(exit STATUS)` | the end with 0 to 125, but not with 2, which is that of a program that gave up | |
 
-Any other argument ends the program with an error. The modes of `open` are 0 to read, 1 to write from empty, 2 to append, 3 to write a
+Any other argument ends the program with an error, as do no octets to `put`, 0 octets to `get` and a stream to `close`. The modes of `open` are 0 to read, 1 to write from empty, 2 to append, 3 to write a
 file that isn't there yet, 4 a directory, for `open` only, and 5 to read and write a file that is there. `put`, `get`, `open`, `seek` and
 `sync` give `(Err REASON)` when they fail: `none`, there is no such file; `exists`; `denied`; `kind`, a directory where it takes a file, a
 file where it takes a directory, or a file that can't do this; `full`; `closed`; `memory`; or `io`, all else. The system may give the number

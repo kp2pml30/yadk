@@ -21,7 +21,7 @@
 # one with a width, or #false
 (define (name-of-width e s) (let ((ok (filter (λ (b) (> (cdr b) 0)) e))) (if (null? ok) (values #false s) (choose s ok))))
 (define (an-op e blocks wild? s)
-	(lets ((k s (pick s 46)) (y s (any-name e s)) (z s (any-name e s)) (w s (any-name e s)) (b s (name-of-width e s))
+	(lets ((k s (pick s 48)) (y s (any-name e s)) (z s (any-name e s)) (w s (any-name e s)) (b s (name-of-width e s))
 			(k (if b k 0)) (b (or b (cons 0 1))) (n s (choose s widths))
 			(c s (choose s constants)) (r s (pick s 15000)) (c2 (if (= 0 (modulo r 3)) c (modulo r 5000))) (shift s (pick s 66)) (l s (pick s blocks))
 			(odd s (pick s 60)) (bn (if (and wild? (= odd 0)) (+ (cdr b) 1) (cdr b))))
@@ -53,6 +53,7 @@
 			((= k 35) (is (list 'bLts (N bn) (N (car b)) (N y)) 1))
 			((< k 39) (is (list (list-ref '(bAnd bOr bXor) (- k 36)) (N (car b)) (N y)) (cdr b)))
 			((< k 44) (is (list (list-ref '(bShlBy bLshrBy bAshrBy bDivs bRems) (- k 39)) (N bn) (N (car b)) (N y)) (cdr b)))
+			((< k 46) (is (list 'bAsk (N (modulo c (expt 2 32))) (N y) (N z) (N w) (N (car b))) 64))
 			(else (is (list 'bLoad (N y) (N 8)) 64)))))
 (define (a-do e s)
 	(lets ((k s (pick s 4)) (y s (any-name e s)) (z s (any-name e s)))
@@ -112,6 +113,7 @@
 			((bConst bAddr) f)
 			((bZext bTrunc bShl bLshr bAshr bSext) (append (reverse (cdr (reverse f))) (list (name (list-ref f (- (length f) 1))))))
 			((bAdd bSub bMul bShlBy bLshrBy bAshrBy bLts bDivs bRems) (list (car f) (cadr f) (name (caddr f)) (name (cadddr f))))
+			((bAsk) (cons 'bAsk (cons (cadr f) (map name (cddr f)))))
 			((bLoad) (list 'bLoad (name (cadr f)) (caddr f)))
 			((bStore) (list 'bStore (name (cadr f)) (caddr f) (name (cadddr f))))
 			((bCode) (list 'bCode (cadr f) (name (caddr f))))
@@ -227,6 +229,7 @@
 (define (in-group v why . rs) (wrong 30 why (append begun (cons (list 94 0 2 2 0 0 0 v 0 0) rs))))
 (define (in-bottom why r) (cons (list 3 why) (raw-records 1 0 (list '(0 0 0 0 0 0 0 0) '(1 64 0 1 0 0 0 1) r '(22 0 0 0 1 0 0 0)))))
 (define (a-lambda c d) (list 95 0 3 0 2 c d 2 0 0 0))
+(define (in-body-of-objects why r) (cons (list 3 why) (raw-records 1 1 (list (quote (37 0 0 0 0 0 0 0)) (quote (38 64 0 1 0 0 0 1)) r (quote (59 0 0 0 1 0 0 0))))))
 (define odd-records
 	(list
 		# a charge that is too short; a block that isn't there; too many arguments; a list with too few names, and with one that is not set
@@ -290,6 +293,9 @@
 		(cons '(2 2) (raw-records 3 0 (list '(0 0 0 0 0 0 0 0) '(57 0 0 0 1 0 0 0) '(0 0 0 0 1 0 0 0) '(1 64 0 1 0 0 0 1) '(22 0 0 0 1 0 0 0) '(0 0 0 0 2 0 0 0) '(1 64 0 1 0 0 0 2) '(22 0 0 0 1 0 0 0))))
 		# products and divisions: a name that is too high in each place, and a width of 0
 		(in-bottom 5 '(23 64 0 4096 1 1 0 0)) (in-bottom 5 '(23 64 0 2 4096 1 0 0)) (in-bottom 5 '(23 64 0 2 1 4096 0 0)) (in-bottom 6 '(23 0 0 2 3 1 0 0))
+		# a call of Linux: its number, 2 names in the list, 1 that is too high there
+		(in-bottom 8 (list 16 0 0 2 1 1 1 (expt 2 32))) (in-bottom 7 '(16 0 2 2 1 1 1 3 1 1)) (in-bottom 5 '(16 0 1 2 1 1 1 3 4096))
+		(in-body-of-objects 7 '(53 0 2 2 1 1 1 3 1 1)) (in-body-of-objects 5 '(53 0 1 2 1 1 1 3 4096)) (in-body-of-objects 5 (list 53 0 1 2 1 1 1 3 (- (expt 2 64) 1)))
 		(in-bottom 5 '(24 0 0 4096 1 1 0 0)) (in-bottom 5 '(24 0 0 2 4096 1 0 0)) (in-bottom 5 '(25 0 0 2 1 4096 0 0))
 		# the ops of 32 and 64 bits: such names, and another width than that of the operand
 		(in-bottom 5 '(26 0 0 4096 1 1 0 0)) (in-bottom 5 '(27 0 0 2 4096 1 0 0)) (in-bottom 5 '(28 0 0 2 1 4096 0 0)) (in-bottom 5 '(29 64 0 2 1 4096 0 0))

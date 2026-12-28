@@ -35,8 +35,8 @@
 (define (write octets) (op 'write octets))
 (define (read n) (op 'read n))
 (define (fail message) (op 'fail message))
-# 1 write to a stream, 0 for stdin, 1 for stdout, 2 for stderr, of the octets from a position on: `(Ok COUNT)`, maybe not all of them, or
-# `(Err io)`; the end with a status from 0 to 125 other than 2, which is that of a program that gave up
+# 1 write to a file, or to a stream, 0 for stdin, 1 for stdout, 2 for stderr, of the octets from a position on, 1 or more: `(Ok COUNT)`, maybe
+# not all of them, or `(Err REASON)`; the end with a status from 0 to 125 other than 2, which is that of a program that gave up
 (define (put stream position octets) (op 'put stream position octets))
 (define (exit status) (op 'exit status))
 # 1 read of up to N octets of a file, or of a stream: `(Ok OCTETS)`, none at the end
@@ -46,7 +46,7 @@
 (define (open mode directory path) (op 'open mode directory path))
 # the position goes to OFFSET from the start, 0, from where it is, 1, or from the end, 2: `(Ok POSITION)`, from the start
 (define (seek file from offset) (op 'seek file from offset))
-# `(Ok ())` always, also for a file that is closed. It says nothing about what was written: who has to know calls `flush` or `sync` before it
+# of a file that `open` gave: `(Ok ())` always, also if it is closed. It says nothing about what was written: who has to know calls `flush` or `sync` before it
 (define (close file) (op 'close file))
 # whether all that was put into the file has reached the system: nothing here holds it back, so `put` said it already
 (define (flush file) (pure '(Ok ())))
@@ -105,6 +105,7 @@
 (define (write-file name x) (with-file 1 name (lambda (file) (put-all file (octets-of x)))))
 (define (append-file name x) (with-file 2 name (lambda (file) (put-all file (octets-of x)))))
 (define (octets-of x) (if (text? x) (inner x) x))
+# FROM and TO are 2 files: a copy onto itself would leave none of it
 (define (copy-file from to)
 	(with-file 0 from
 		(lambda (in) (with-file 1 to (lambda (out) (fold-chunks in (lambda (a b) (put-all out b)) '()))))))

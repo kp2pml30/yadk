@@ -371,12 +371,18 @@
 
 # SYSCALL number N, its result to register R
 (macro (system n r) (begin (emit (+ #x050F00000000B8 (<< n 8)) 7) (emit-registers #x8B r 0) (taken (item a) 64)))
-(block sink-read (A) (jump transfer (A 0)))
+(block sink-ask (A)
+	(wanted (< (item v) (<< 1 32)) bad-number)
+	(wanted (<= (item e) 1) bad-list)
+	(jump transfer (A (item v))))
 (block sink-write (A) (jump transfer (A 1)))
+# only `ask` may have a list
 (block transfer (A n)
 	(a-name (item a)) (a-name (item b)) (a-name (item c)) (a-name (item d))
+	(when (= (item e) 1) (a-name (item-word 0)))
 	(call free (A))
 	(let r (call take (A)))
+	(when (= (item e) 1) (call move (A 10 (item-word 0))))
 	(call move (A 7 (item b)))
 	(call move (A 6 (item c)))
 	(call move (A 2 (item d)))

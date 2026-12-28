@@ -31,4 +31,8 @@ got=0; (cd "$dir/in" && limited_to 1G 60 ../no-stdin <&-) >"$dir/out" || got=$?;
 got=0; (cd "$dir/in" && limited_to 1G 60 ../no-stdin <.) >"$dir/out" || got=$?; says "$got" $'get: kind\nopen: none'
 got=0; limited_to 1G 60 "$WASMTIME" "$dir/no-stdin.wasm" <&- >"$dir/out" || got=$?; says "$got" $'get: Ok\nopen: io'
 got=0; limited_to 1G 60 "$WASMTIME" "$dir/no-stdin.wasm" <"$dir" >"$dir/out" || got=$?; says "$got" $'get: kind\nopen: io'
+# without any stream a file gets the number of none
+cmd/lispc.sh frontend/lisp/tests/programs/closed-streams.scm "$dir/closed-streams" --target amd64
+got=0; (cd "$dir/in" && limited_to 1G 60 bash -c 'exec ../closed-streams <&- >&- 2>&-') || got=$?
+[[ $got == 0 && $(<"$dir/in/kept") == mine ]] || fail "closed streams: exit $got, $(<"$dir/in/kept")"
 echo 'files: OK'

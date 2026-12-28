@@ -70,6 +70,7 @@
 		(ops (name "load") rank n (+ o 13) 8 15 0 0 0)
 		(shape (name "store") rank n (record (+ o 14) 8 0 15 16 0 0))
 		(ops (name "read") rank n (+ o 16) 0 15 16 15 0)
+		(shape (name "ask") rank n (record-of (list 14) (+ o 16) 0 13 15 16 15 257))
 		(ops (name "mmap") rank n (+ o 18) 0 15 0 0 0)
 		(ops (name "mul") rank n (+ o 23) 64 13 16 0 0)
 		(ops (name "remu") rank n (+ o 25) 0 15 16 0 0)

@@ -19,6 +19,15 @@
 	(let flags (if (= m 0) #x80100 (if (= m 1) #x80341 (if (= m 2) #x80541 (if (= m 3) #x801C1 (if (= m 4) #x90100 #x80102))))))
 	(let r (linux_amd64_ask 257 fd buf flags #x1B6))
 	(when (< errors r) (jump failed (r k rt)))
+	# a stream that was closed before the program began leaves its number free, which would make the file that stream: F_DUPFD_CLOEXEC
+	# gives another one, from 3 on
+	(when (< r 3)
+		(let s (linux_amd64_ask 72 r 1030 3 0))
+		(let _ (linux_amd64_ask 3 r 0 0 0))
+		(when (< errors s) (jump failed (s k rt)))
+		(jump descriptor (s k rt)))
+	(jump descriptor (r k rt)))
+(block descriptor (r (k any) (rt any))
 	(unless (< r 65536) (jump no-memory ()))
 	(ref_new 0 24 (opened (r k rt)) (no-memory ())))
 # 1 call, whatever it says, as Linux has closed the file also when it was interrupted or could not write. EBADF would be an error in the
@@ -35,4 +44,6 @@
 (block seek-call (fd m x (s any) (k any) (rt any))
 	(let r (linux_amd64_ask 8 fd x m 0))
 	(when (< errors r) (jump failed (r k rt)))
+	# of /proc/self/mem and the like
+	(when (<= #x8000000000000000 r) (jump fail-as (io k rt)))
 	(jump number (r k rt)))
