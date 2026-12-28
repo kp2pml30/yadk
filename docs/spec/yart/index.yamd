@@ -81,8 +81,15 @@ platform is proven to provide them. A direction; the contracts are not written a
 		#item
 			An operation unseals what it gets. For anything but a handle of its own module, also as the 2nd directory
 			of #code{rename}, it gives an error, so no caller proves whose handle it has
-		#item
-			After #code{close} each operation is still defined and gives #code{closed}. There are no finalizers: a handle
+		#item(n: 14)
+			#code{close} can't fail, its result is always 0. It promises nothing about what was written: who has to know calls #code{flush}, or
+			#code{sync} for the storage, before it, and each of them says whether it worked. A 2nd #code{close} of a handle does nothing
+			#list(style: "-")
+				#item
+					on Linux the system is called once and never again, also after #code{EINTR}, as the descriptor is free by then and may be another
+					file. #code{EBADF} is a bug of #code{yart} and ends the program; every other error is ignored
+		#item(n: 8)
+			After #code{close} each other operation is still defined and gives #code{closed}. There are no finalizers: a handle
 			that nobody closes stays open until the program ends
 		#item
 			2 handles may stand for 1 file, opened twice or handed over so. Closing one leaves the other open
@@ -146,6 +153,31 @@ platform is proven to provide them. A direction; the contracts are not written a
 		#item
 			A platform may refuse a path that another takes: #code{wasip1} refuses absolute ones and those that lead out
 			of the directory
+
+#section(n: 8){Pages}
+	Raw memory in whole units, for collectors, allocators and buffers. The names are proposed
+
+	#list(indexed: #t)
+		#item
+			The unit is 64 KiB on every platform. Sizes are counts of octets, multiples of the unit, and so are addresses. The address 0 is never given
+		#item
+			#code{pages_allocate (n claim k kctx)}: #code{n} octets that nobody else has, or 0 if there are none. With #code{claim} 1 they
+			can be used at once, are all 0, and come with a #code{mem_range} (#ref{YM3.5} of #doc-ref("yair/mem_raw")). With #code{claim} 0 only the
+			addresses are taken: no octet is there yet, and an access is UB
+		#item
+			#code{pages_claim (a n k kctx)}: makes a part of a range that was taken with #code{claim} 0 usable, as if it had been claimed from the
+			start; 0 or an error. What can't be claimed stays taken
+		#item
+			#code{pages_free (a n k kctx)}: gives a range back, or a part of one, claimed or not, and takes its #code{mem_range}. It can't fail
+		#item
+			What is freed goes back to the system where the system takes it. Where it doesn't, it stays in a list of #code{yart}, which the
+			next #code{pages_allocate} looks through before it asks the system
+			#list(style: "-")
+				#item: #code{linux-amd64}: #code{mmap}, without access for #code{claim} 0; #code{mprotect} to claim; #code{munmap}
+				#item
+					#code{wasip1}: #code{memory.grow}, and the list, as a linear memory never shrinks. All of it is usable, so #code{claim} 0
+					takes memory at once
+		#item: Pages are no part of the objects of #ref{YT2.2}, as a program over them has raw memory in its bottom anyway
 
 #section(n: 4){Layers}
 	#code(lang: "plain")
