@@ -154,8 +154,8 @@
 		(theorem F lrcSameOf ((S M O class)) "M = O -> blm_same S M O" `(mpbid ,(congr 'congr_blm_same same same 'Lid) (La1i (ax_mp tru blm_same0))))
 		(define prim-in `(La1i (iani ,(bkM-nat (offset "blf_reader_primitives")) ,(le (offset "blf_reader_primitives") (offset "blc_size_reader")))))
 		(define F (row-steps F 'lrcWaitStop (after full-way "N")))
-		(define (push-row F name way kind what is)
-			(let* ((more (cat name "More")) (up2 (λ (p) (old (old p)))) (g (old (on 'anl 'anl))) (node (old (on 'anl 'anr 'anl 'anl 'anl))) (slot (old (on 'anl 'anr 'anl 'anl 'anr))) (is-proof (old (on 'anl 'anr 'anl 'anr)))
+		(define (push-row F name key kind what is)
+			(let* ((way (path-way push-ways kind key)) (more (cat name "More")) (g (old (on 'anl 'anl))) (node (old (on 'anl 'anr 'anl 'anl 'anl))) (slot (old (on 'anl 'anr 'anl 'anl 'anr))) (is-proof (old (on 'anl 'anr 'anl 'anr)))
 					(top (old (on 'anl 'anr 'anr 'anl))) (made (old (on 'anl 'anr 'anr 'anr))) (goes (old (on 'anr 'anl))) (stops (old (on 'anr 'anr)))
 					(ready (pth g 'anl 'anl 'anl)) (nat-n (pth g 'anl 'anl 'anr)) (placed (pth g 'anl 'anr)) (has (pth g 'anr 'anl 'anl)) (nats `(Lsyl lrc_readyNats ,ready)) (here `(iand ,ready ,placed)) (order (order-of ready placed))
 					(there `(iand ,ready ,node)) (nat-x `(Lsyl anl (Lsyl lrcNodeIn ,there))) (todo-end (todo-end-of has))
@@ -181,8 +181,7 @@
 										(Lsyl (!! eal o) ,(old goes))))))))))))
 		(define F
 			(fold (λ (F r) (apply push-row (cons F r))) F
-				(map (λ (r) (cons (car r) (cons (path-way push-ways (caddr r) (cadr r)) (cddr r))))
-					'(("lrc_waitMore" more 3 12 "~ v = mz") ("lrc_waitLast" last 3 12 "v = mz") ("lrc_dottedMore" more 4 12 "~ v = mz") ("lrc_dottedLast" last 4 11 "v = mz")))))
+				'(("lrc_waitMore" more 3 12 "~ v = mz") ("lrc_waitLast" last 3 12 "v = mz") ("lrc_dottedMore" more 4 12 "~ v = mz") ("lrc_dottedLast" last 4 11 "v = mz"))))
 
 		# all nodes wait
 		(define F (row-steps F 'lrcEndMore (after end-way "N")))

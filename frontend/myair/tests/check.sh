@@ -23,6 +23,7 @@ both=(backend/baseline/{parts,arena,start}.myair frontend/lisp/reader/compile.my
 	frontend/lisp/reader/{parts,arena,main,text,records,forms}.myair)
 "$lisp" -I elab -I . frontend/myair/tests/loopnotes.scm wait-elements "${both[@]}" >"$dir/notes"
 cmp "$dir/notes" frontend/lisp/reader/proof/loopnotes.scm
+"$lisp" -I elab -I . frontend/myair/tests/reader-ways.scm
 expand "${both[@]}" >"$dir/both.yair"
 "$lisp" -I . -I elab backend/baseline/tests/blocks.scm "$dir/both.yair" "${both[@]}"
 

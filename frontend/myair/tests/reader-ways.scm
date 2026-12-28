@@ -1,0 +1,17 @@
+(import (owl toplevel) (ya sys)
+	(only (frontend lisp reader proof waitways) push-ways)
+	(only (frontend myair ways) path-way))
+
+(define (main sys)
+	(define (way n key) (path-way push-ways n key))
+	(define (effects w what)
+		(equal? (list-ref w 6) `((load A 184 (at I 64)) (load I 0 ,what) (load I 8 (at X 0))
+			(load I 16 0) (load I 24 0) (load I 32 0) (load I 40 0) (load I 48 0))))
+	(lets ((more (way 3 'more)) (list-last (way 3 'last)) (dotted-last (way 4 'last)))
+		(if (and (= (length push-ways) 4) (equal? more (way 4 'more))
+				(equal? (list-ref more 3) '((at X 0) (at A 0) K)) (member '(word K) (caddr more))
+				(equal? (list-ref list-last 3) '((at X 0) (at A 0) 3)) (equal? (list-ref dotted-last 3) '((at X 0) (at A 0) 4))
+				(= (length (list-ref more 4)) 1) (= (length (list-ref list-last 4)) 2)
+				(equal? (list-ref list-last 4) (list-ref dotted-last 4))
+				(effects more 12) (effects list-last 12) (effects dotted-last 11)) 0
+			(error "myair: wrong wait-elements ways" push-ways))))
