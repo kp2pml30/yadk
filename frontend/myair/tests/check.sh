@@ -19,6 +19,13 @@ for bad in missing repeat malformed width nonparam stale lost cycle overlap late
 	if ways "$bad" >"$dir/out" 2>"$dir/err" || ! grep -q "^error: myair" "$dir/err"; then fail "loop ways: $bad"; fi
 done
 
+for number in $'|is-list\nis-dotted|' '|123|'; do
+	if printf '(block start (t) (loop again (t) (invariant (ways (carry t %s))) (again)))\n' "$number" |
+		"$lisp" -I elab -I . frontend/myair/tests/loopnotes.scm again /dev/stdin >"$dir/out" 2>"$dir/err" || ! grep -q "^error: myair" "$dir/err"; then
+		fail "unsafe loop number: $number"
+	fi
+done
+
 both=(backend/baseline/{parts,arena,start}.myair frontend/lisp/reader/compile.myair backend/baseline/{main,loop,amd64,objects,lisp}.myair
 	frontend/lisp/reader/{parts,arena,main,text,records,forms}.myair)
 "$lisp" -I elab -I . frontend/myair/tests/loopnotes.scm wait-elements "${both[@]}" >"$dir/notes"
