@@ -402,15 +402,11 @@
 		(theorem F yg_unSet ((t set) (bound d set)) #"E. d yg_un d t" '(!! ax_un d x z))
 		(theorem F yg_inUn ((d a t set) (bound x z set)) #"yg_un d t /\ a es. t -> x es. a -> x es. d"
 			'(exp (Lmpd (Lsyl (!! yg_inSome z) (iand anlr anr)) (Lsyl (!! eal x) anll))))
-		(theorem F yg_upL ((a b p set)) #"upair a b p -> a es. p"
-			'(!! get z (exp (mpbid (Lsyl elemEq anl) (mpbird anr (orld anl))))))
-		(theorem F yg_upR ((a b p set)) #"upair a b p -> b es. p"
-			'(!! get z (exp (mpbid (Lsyl elemEq anl) (mpbird anr (orrd anl))))))
 		(theorem F yg_joinSet ((a r set) (bound k set)) #"E. k yg_join k a r"
 			`(ax_mp tru ,(uses '(t) '(La1i (!! pairExists t)) (uses '(d) '(La1i (!! yg_unSet d))
 				`(Lmpd (La1i (! separate d k x (or (wel x a) (wel x r)))) (!! eximd k (!! alimd x (exp (bitrd anr (Lsyl bian1a (eord
-					(Lsyl (!! yg_inUn x z) (iand anlr (Lsyl yg_upL anllr)))
-					(Lsyl (!! yg_inUn x z) (iand anlr (Lsyl yg_upR anllr))))))))))))))
+					(Lsyl (!! yg_inUn x z) (iand anlr (Lsyl upLeft anllr)))
+					(Lsyl (!! yg_inUn x z) (iand anlr (Lsyl upRight anllr))))))))))))))
 		# The piece after the store
 		(def F local yg_put ((M A K V W class) (h a r c k set)) wff
 			#"(yg_st M A K V W h a r /\ yg_new (seq_write M A W K) a c) /\ yg_join k c r")
