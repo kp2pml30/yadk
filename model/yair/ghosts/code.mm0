@@ -26,14 +26,29 @@ theorem yg_okJumpInd(P L S W Q R G C A: class) {n: set}:
 theorem yg_okReturn (P L W Q R G C: class) {n: set}:
   $ finiteNat n -> (yg_env G /\ (yg_set C /\ yg_set W)) /\ yb_at G C (yb_code mz) W ->
     yg_code P L n mz W Q -> yg_enters n R mz Q -> yg_ok P L n R G (yb_jumpInd C mz) $;
+--| What a ghost says of its word may be used
+theorem yg_okOwnWord (P L Q A K X R G J: class) (n: set):
+  $ (yg_word A K X -> yg_ok P L n (yg_and (yg_own Q A K X) R) G J) -> yg_ok P L n (yg_and (yg_own Q A K X) R) G J $;
+theorem yg_okRoWord (P L A K X R G J: class) (n: set):
+  $ (yg_word A K X -> yg_ok P L n (yg_and (yg_ro A K X) R) G J) -> yg_ok P L n (yg_and (yg_ro A K X) R) G J $;
 --| The ops: from a rest that is fine after it to the body with the op in front. `R` is all that the op doesn't take
 theorem yg_okLoad (P L U A Y K X R G V J: class) {n: set}:
-  $ finiteNat n -> (yg_env G /\ pNat A) /\ (yg_set Y /\ (yg_set V /\ yg_set J)) ->
-    yg_share U -> yb_at G Y (yb_bv u40) A /\ (mem_raw_size K /\ yb_bits (pMul u8 K) X) ->
+  $ finiteNat n -> yg_env G /\ (yg_set Y /\ (yg_set V /\ yg_set J)) -> yb_at G Y (yb_bv u40) A -> yg_share U ->
     yg_ok P L n (yg_and (yg_own U A K X) R) (yb_set G V (pr (yb_bv (pMul u8 K)) X)) J ->
     yg_ok P L n (yg_and (yg_own U A K X) R) G (yb_let V (mem_raw_load Y K) J) $;
+theorem yg_okLoadRo (P L A Y K X R G V J: class) {n: set}:
+  $ finiteNat n -> yg_env G /\ (yg_set Y /\ (yg_set V /\ yg_set J)) -> yb_at G Y (yb_bv u40) A ->
+    yg_ok P L n (yg_and (yg_ro A K X) R) (yb_set G V (pr (yb_bv (pMul u8 K)) X)) J ->
+    yg_ok P L n (yg_and (yg_ro A K X) R) G (yb_let V (mem_raw_load Y K) J) $;
 theorem yg_okStore (P L A Y Z K X O R G J: class) {n: set}:
-  $ finiteNat n -> (yg_env G /\ pNat A) /\ (yg_set Y /\ (yg_set Z /\ yg_set J)) ->
-    (yb_at G Y (yb_bv u40) A /\ yb_at G Z (yb_bv (pMul u8 K)) X) /\ (mem_raw_size K /\ (yb_bits (pMul u8 K) X /\ yb_bits (pMul u8 K) O)) ->
+  $ finiteNat n -> yg_env G /\ (yg_set Y /\ (yg_set Z /\ yg_set J)) ->
+    (yb_at G Y (yb_bv u40) A /\ yb_at G Z (yb_bv (pMul u8 K)) X) /\ yb_bits (pMul u8 K) X ->
     yg_ok P L n (yg_and (yg_own yg_all A K X) R) G J ->
     yg_ok P L n (yg_and (yg_own yg_all A K O) R) G (yb_do (mem_raw_store Y K Z) J) $;
+--| `view`: other ghosts for the same memory. To freeze is such a change, for it lowers to nothing
+theorem yg_okView (P L Q R G K: class) {n m h i: set}: $ A. m A. h ((yg_mem m /\ yg_in m h) /\ h ec. R -> E. i (yg_in m i /\ i ec. Q)) ->
+  yg_ok P L n Q G K -> yg_ok P L n R G K $;
+theorem yg_okFreezeRange (P L A K W R G J: class) (n: set): $ pNat A /\ bytes_seq W K ->
+  yg_ok P L n (yg_and (yg_roRange A K W) R) G J -> yg_ok P L n (yg_and (yg_range yg_all A K W) R) G J $;
+theorem yg_okFreeze (P L A K X R G J: class) (n: set):
+  $ yg_ok P L n (yg_and (yg_ro A K X) R) G J -> yg_ok P L n (yg_and (yg_own yg_all A K X) R) G J $;

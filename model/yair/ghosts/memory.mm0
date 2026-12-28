@@ -21,9 +21,13 @@ def yg_range (Q A K W: class) (.h .x .u .j .i .b: set): class =
   $ {h | A. x (x es. h <-> E. u E. j E. i E. b ((u ec. Q /\ (word_below K j /\ pAdd A j = i)) /\ (bytes_at W j b /\ x = yg_mine u i b)))} $;
 def yg_roRange (A K W: class) (.h .x .j .i .b: set): class =
   $ {h | A. x (x es. h <-> E. j E. i E. b ((word_below K j /\ pAdd A j = i) /\ (bytes_at W j b /\ x = yg_frozen i b)))} $;
+--| `X` is a word of `K` octets, and `K` octets from `A` on end where the address space does
+def yg_word (A K X: class): wff = $ (pNat A /\ ~ paLT word_mod64 (pAdd A K)) /\ (mem_raw_size K /\ yb_bits (pMul u8 K) X) $;
 --| `mem_own`, `mem_ro`: the word `X`
-def yg_own (Q A K X: class): class = $ yg_range Q A K (mem_raw_le K X) $;
-def yg_ro (A K X: class): class = $ yg_roRange A K (mem_raw_le K X) $;
+def yg_own (Q A K X: class) (.h: set): class = $ {h | yg_word A K X /\ h ec. yg_range Q A K (mem_raw_le K X)} $;
+def yg_ro (A K X: class) (.h: set): class = $ {h | yg_word A K X /\ h ec. yg_roRange A K (mem_raw_le K X)} $;
+theorem yg_ownIs (Q A K X: class) (h: set): $ h ec. yg_own Q A K X <-> yg_word A K X /\ h ec. yg_range Q A K (mem_raw_le K X) $;
+theorem yg_roIs (A K X: class) (h: set): $ h ec. yg_ro A K X <-> yg_word A K X /\ h ec. yg_roRange A K (mem_raw_le K X) $;
 theorem yg_roPersistent (A K W: class): $ sp_persistent yg_shared (yg_roRange A K W) $;
 --| Who may write an octet is alone with it: beside all of it there is no share of it
 theorem yg_apart (M Q A X Y R: class) (h: set): $ ((pNat A /\ yg_share Q) /\ (bytes_seq X u1 /\ bytes_seq Y u1)) /\ (yg_mem M /\ yg_in M h) ->
@@ -40,3 +44,6 @@ theorem yg_loadRo (M A K W R: class) (h: set):
 theorem yg_storeRange (M A K V W R: class) (h: set) {k: set}:
   $ (pNat A /\ (bytes_seq V K /\ bytes_seq W K)) /\ (yg_mem M /\ yg_in M h) -> h ec. yg_and (yg_range yg_all A K V) R ->
     yg_mem (seq_write M A W K) /\ E. k (yg_in (seq_write M A W K) k /\ k ec. yg_and (yg_range yg_all A K W) R) $;
+--| Who has the whole right may give it up for good
+theorem yg_freezeRange (M A K W R: class) (h: set) {k: set}: $ (pNat A /\ bytes_seq W K) /\ (yg_mem M /\ yg_in M h) ->
+  h ec. yg_and (yg_range yg_all A K W) R -> E. k (yg_in M k /\ k ec. yg_and (yg_roRange A K W) R) $;

@@ -25,8 +25,14 @@
 			#"{h | A. x (x es. h <-> E. u E. j E. i E. b ((u ec. Q /\ (word_below K j /\ pAdd A j = i)) /\ (bytes_at W j b /\ x = yg_mine u i b)))}")
 		(def F yg_roRange ((A K W class) (dummy h x j i b set)) class
 			#"{h | A. x (x es. h <-> E. j E. i E. b ((word_below K j /\ pAdd A j = i) /\ (bytes_at W j b /\ x = yg_frozen i b)))}")
-		(def F yg_own ((Q A K X class)) class #"yg_range Q A K (mem_raw_le K X)")
-		(def F yg_ro ((A K X class)) class #"yg_roRange A K (mem_raw_le K X)")
+		(def F yg_word ((A K X class)) wff #"(pNat A /\ ~ paLT word_mod64 (pAdd A K)) /\ (mem_raw_size K /\ yb_bits (pMul u8 K) X)")
+		(def F yg_own ((Q A K X class) (dummy h set)) class #"{h | yg_word A K X /\ h ec. yg_range Q A K (mem_raw_le K X)}")
+		(def F yg_ro ((A K X class) (dummy h set)) class #"{h | yg_word A K X /\ h ec. yg_roRange A K (mem_raw_le K X)}")
+		(theorem F yg_isC ((a b set) (C class)) #"a =s b -> (a ec. C <-> b ec. C)" '(ibid ax_8b (Lsyl ax_8b eqcom)))
+		(theorem F pub yg_ownIs ((Q A K X class) (h set)) #"h ec. yg_own Q A K X <-> yg_word A K X /\ h ec. yg_range Q A K (mem_raw_le K X)"
+			'(!! mBeta k (aneq2d yg_isC)))
+		(theorem F pub yg_roIs ((A K X class) (h set)) #"h ec. yg_ro A K X <-> yg_word A K X /\ h ec. yg_roRange A K (mem_raw_le K X)"
+			'(!! mBeta k (aneq2d yg_isC)))
 		# The atoms are sets, equal by their parts, and none is both mine and frozen
 		(define tag0 '(yg_setN pZeroNat))
 		(define tag1 '(yg_setN (gd1 pZeroNat)))
@@ -276,6 +282,12 @@
 				(n #"yg_st M A K V W h a r /\ (x = yg_frozen i b /\ x es. r) -> ~ seq_win A K i"
 					(Lsyl inot (Lcom12 (!! eex j (Lcom12 (exp (Lsyl (!! yg_clashF x j i b) (iand anll (iand anr (Lsyl anr anl))))))))))
 				(mpbird (Lsyl seq_writeOut n) m)))
+		# At most 1 image is what replacement asks for
+		(theorem F yg_one ((bound y x z w set) (G (wff y)) (p (wff y z)) (q (wff y w)) (hc #"w =s z -> (q <-> p)") (hu #"(G /\ q) /\ p -> z =s w"))
+			#"G -> E. x A. z (p -> z =s x)"
+			'(Lmpd (La1i em) (eord
+				(Lcom12 (!! eex w (Lcom12 (exp (!! put x (exp (!! iald z (exp (mpbird (Lsyl eqeq2 anll) (Lsyl hu (iand anlr anr)))))))))))
+				(La1i (! put x y _ _ (La1i (!! iald z (Lsyl absurd (Lsyl (!! get w (bi1d (noteqd hc))) (bi2i alnex))))))))))
 		# The new range: the atoms of the old one with the octets that are now in the memory `N`
 		(def F local yg_move ((N class) (y z set) (dummy u i b c set)) wff
 			#"E. u E. i E. b E. c ((y = yg_mine u i b /\ z = yg_mine u i c) /\ bytes_at N i c)")
@@ -294,17 +306,11 @@
 				'(Lmpd (Lsyl (!! yg_moveAt u i b v t d e) (iand (Lsyl anll anlr) anr)) (exp
 					(Lsyl yg_mineEq (iand (iand (Lsyl anl anr) (Lsyl anlr anllr))
 						(Lmpd (Lsyl anr anllr) (sylc (!! yg_memU i e c) (Lsyl anll an3l) (Lsyl anr anr))))))))))
-		(theorem F yg_moveSome ((N class) (bound x y z w set)) #"yg_mem N -> E. w yg_move N y w -> E. x A. z (yg_move N y z -> z =s x)"
-			'(Lcom12 (!! eex w (Lcom12 (exp (!! put x (exp (!! iald z (exp (mpbird (Lsyl eqeq2 anll) (Lsyl (!! yg_moveU y z w) (iand anlr anr))))))))))))
 		(theorem F yg_moveC ((N class) (y z w set)) #"w =s z -> (yg_move N y w <-> yg_move N y z)"
 			(named '(!! exeqd u (!! exeqd i (!! exeqd b (!! exeqd c (aneq1d (aneq2d (Lsyl Teqeq1 (bi2i mSetEq))))))))))
-		(theorem F yg_moveNone ((N class) (bound x y z w set)) #"~ E. w yg_move N y w -> E. x A. z (yg_move N y z -> z =s x)"
-			'(! put x y _ _ (La1i (!! iald z (Lsyl absurd (Lsyl (!! get w (bi1d (noteqd yg_moveC))) (bi2i alnex)))))))
-		(theorem F yg_moveOne ((N class) (bound x y z set)) #"yg_mem N -> E. x A. z (yg_move N y z -> z =s x)"
-			'(Lmpd (La1i em) (eord (!! yg_moveSome x y z w) (La1i (!! yg_moveNone x y z w)))))
 		(def F local yg_new ((N class) (a k set) (dummy z y set)) wff #"A. z (z es. k <-> E. y (y es. a /\ yg_move N y z))")
 		(theorem F yg_newSet ((N class) (a set) (bound k set)) #"yg_mem N -> E. k yg_new N a k"
-			'(Lsyl (! ax_rep k y z a (yg_move N y z)) (!! iald y (!! yg_moveOne k y z))))
+			'(Lsyl (! ax_rep k y z a (yg_move N y z)) (!! iald y (!! yg_one y k z w yg_moveC (!! yg_moveU y z w)))))
 		(theorem F yg_newAt ((N class) (a k set) (bound x y set)) #"yg_new N a k -> (x es. k <-> E. y (y es. a /\ yg_move N y x))" '(!! eal x))
 		(def F local yg_atom ((A K W class) (x set) (dummy u j i b set)) wff
 			#"E. u E. j E. i E. b ((u ec. yg_all /\ (word_below K j /\ pAdd A j = i)) /\ (bytes_at W j b /\ x = yg_mine u i b))")
@@ -408,4 +414,102 @@
 				(s #"(sp_part yg_shared h a r /\ (a ec. yg_range yg_all A K V /\ r ec. R)) /\ ((pNat A /\ (bytes_seq V K /\ bytes_seq W K)) /\ (yg_mem M /\ yg_in M h)) -> yg_st M A K V W h a r"
 					(iand anr (iand (Lsyl anl anl) (Lsyl anrl anl))))
 				(!! yg_andE a r (iand (Lsyl yg_stMem2 s) (Lsyl (!! yg_stEnd k) (iand s (Lsyl anrr anl)))))))
+
+		# To freeze a range takes the parts of the right out of its atoms. The memory stays, so both V and W are what it has there
+		(theorem F yg_frozenInj ((x i b j c set)) #"x = yg_frozen i b /\ x = yg_frozen j c -> i =s j /\ b =s c"
+			`(Lsyl (anim (bi1i mSetEq) (bi1i mSetEq)) (yg_prInjD yg_setS yg_setS yg_setS yg_setS
+				(Lsyl anr (yg_prInjD ,tag1 ,two ,tag1 ,two (mEqTrd (opsSym anl) anr))))))
+		(theorem F yg_frozenC ((i b j c set)) #"i =s j /\ b =s c -> yg_frozen i b = yg_frozen j c"
+			'(Lsyl (ax_mp mEqId yg_prEq) (sylc yg_prEq (Lsyl (bi2i mSetEq) anl) (Lsyl (bi2i mSetEq) anr))))
+		(def F local yg_cool ((y z set) (dummy u i b set)) wff #"E. u E. i E. b (y = yg_mine u i b /\ z = yg_frozen i b)")
+		(theorem F yg_coolI ((bound y z u i b set)) #"y = yg_mine u i b /\ z = yg_frozen i b -> yg_cool y z" '(Lsyl (!! iex u) (Lsyl (!! iex i) (!! iex b))))
+		(theorem F yg_coolE ((y z set) (bound u i b set)) #"yg_cool y z -> E. u E. i E. b (y = yg_mine u i b /\ z = yg_frozen i b)" 'Lid)
+		(theorem F yg_coolC ((y z w set)) #"w =s z -> (yg_cool y w <-> yg_cool y z)"
+			(named '(!! exeqd u (!! exeqd i (!! exeqd b (aneq2d (Lsyl Teqeq1 (bi2i mSetEq))))))))
+		(theorem F yg_coolU ((bound y z w set)) #"(y =s y /\ yg_cool y w) /\ yg_cool y z -> z =s w"
+			(uses '(u i b) '(Lsyl (!! yg_coolE u i b) anr) (uses '(v j c) '(Lsyl (!! yg_coolE v j c) (Lsyl anlr anl))
+				'(Lsyl (bi1i mSetEq) (mEqTrd (Lsyl anr anlr) (mEqTrd (Lsyl yg_frozenC (Lsyl anr (Lsyl yg_mineInj (iand (Lsyl anl anlr) (Lsyl anl anr))))) (opsSym (Lsyl anr anr))))))))
+		(def F local yg_ice ((a c set) (dummy z y set)) wff #"A. z (z es. c <-> E. y (y es. a /\ yg_cool y z))")
+		(theorem F yg_iceSet ((a set) (bound c set)) #"E. c yg_ice a c"
+			'(ax_mp (!! ax_gen y (ax_mp eqid (!! yg_one y c z w yg_coolC (!! yg_coolU y z w)))) (! ax_rep c y z a (yg_cool y z))))
+		(theorem F yg_iceAt ((a c set) (bound x y set)) #"yg_ice a c -> (x es. c <-> E. y (y es. a /\ yg_cool y x))" '(!! eal x))
+		(def F local yg_cold ((A K W class) (x set) (dummy j i b set)) wff
+			#"E. j E. i E. b ((word_below K j /\ pAdd A j = i) /\ (bytes_at W j b /\ x = yg_frozen i b))")
+		(theorem F yg_coldI ((A K W class) (bound x j i b set))
+			#"(word_below K j /\ pAdd A j = i) /\ (bytes_at W j b /\ x = yg_frozen i b) -> yg_cold A K W x" '(Lsyl (!! iex j) (Lsyl (!! iex i) (!! iex b))))
+		(theorem F yg_coldE ((A K W class) (x set) (bound j i b set))
+			#"yg_cold A K W x -> E. j E. i E. b ((word_below K j /\ pAdd A j = i) /\ (bytes_at W j b /\ x = yg_frozen i b))" 'Lid)
+		(theorem F yg_iceE ((M A K W class) (h a r c set) (bound x set)) #"(yg_st M A K W W h a r /\ yg_ice a c) /\ x es. c -> yg_cold A K W x"
+			(uses '(y) '(mpbid (Lsyl (!! yg_iceAt x y) anlr) anr)
+				(uses '(u j i b) '(sylc (!! yg_rangeE y u j i b) (Lsyl yg_stA (Lsyl anl anll)) (Lsyl anl anr))
+					(uses '(v t d) '(Lsyl (!! yg_coolE v t d) (Lsyl anr anlr))
+						'(Lsyl (!! yg_coldI x j i b) (iand (Lsyl (Lsyl anr anl) anlr) (iand (Lsyl (Lsyl anl anr) anlr)
+							(mEqTrd (Lsyl anr anr) (Lsyl yg_frozenC (Lsyl anr (Lsyl yg_mineInj (iand (Lsyl anl anr) (Lsyl (Lsyl anr anr) anlr)))))))))))))
+		(theorem F yg_iceI ((M A K W class) (h a r c set) (bound x set)) #"(yg_st M A K W W h a r /\ yg_ice a c) /\ yg_cold A K W x -> x es. c"
+			(uses '(j i b) '(Lsyl (!! yg_coldE j i b) anr) (uses '(u) '(La1i (!! yg_allSome u)) (uses '(y) '(La1i (!! yg_mineSet y))
+				'(mpbird (Lsyl (!! yg_iceAt x y) (Lsyl anlr (Lsyl anl anll))) (Lsyl (!! iex y) (iand
+					(sylc (!! yg_rangeI y u j i b) (Lsyl yg_stA (Lsyl anll (Lsyl anl anll)))
+						(iand (iand anlr (Lsyl anl anllr)) (iand (Lsyl (Lsyl anl anr) anllr) anr)))
+					(Lsyl (!! yg_coolI y x u i b) (iand anr (Lsyl (Lsyl anr anr) anllr))))))))))
+		(theorem F yg_iceRange ((M A K W class) (h a r c set)) #"yg_st M A K W W h a r /\ yg_ice a c -> c ec. yg_roRange A K W"
+			'(Lsyl (bi2i (!! yg_roRangeAt x j i b)) (!! iald x (ibid (exp (!! yg_iceE x)) (exp (!! yg_iceI x))))))
+		(theorem F yg_coldIn ((M A K W class) (h a r set) (bound x i b set)) #"yg_st M A K W W h a r /\ (yg_cold A K W x /\ x = yg_frozen i b) -> bytes_at M i b"
+			(uses '(j t d) '(Lsyl (!! yg_coldE j t d) (Lsyl anl anr))
+				'(Lmpd (Lsyl yg_frozenInj (iand (Lsyl (Lsyl anr anr) anr) (Lsyl (Lsyl anr anr) anl))) (exp
+					(mpbid (Lsyl edgeR (Lsyl anr anr)) (mpbid (Lsyl edgeL (Lsyl anl anr))
+						(sylc (!! yg_saysAt j t d) (Lsyl yg_rangeSays (iand (iand (La1i yg_allShare) (Lsyl yg_stIn an3l)) (iand (Lsyl yg_subA (Lsyl yg_stPart an3l)) (Lsyl yg_stA an3l))))
+							(iand (Lsyl anl anlr) (Lsyl (Lsyl anl anr) anlr)))))))))
+		(def F local yg_kept ((M A K W class) (h a r c k set)) wff #"(yg_st M A K W W h a r /\ yg_ice a c) /\ yg_join k c r")
+		(theorem F yg_keptOr ((M A K W class) (h a r c k set) (bound x set)) #"yg_kept M A K W h a r c k /\ x es. k -> yg_cold A K W x \/ x es. r"
+			'(Lmpd (mpbid (Lsyl (!! yg_joinAt x) (Lsyl anr anl)) anr) (eord (exp (orld (Lsyl (!! yg_iceE x) (iand (Lsyl anl anll) anr)))) (exp (orrd anr)))))
+		(theorem F yg_keptSub ((M A K W class) (h a r c k set) (bound x set)) #"yg_kept M A K W h a r c k -> x es. r -> x es. h"
+			'(Lsyl (!! yg_subAt x) (Lsyl yg_subB (Lsyl yg_stPart anll))))
+		(theorem F yg_coldMine ((A K W class) (bound x u i b set) (q (wff x u i b))) #"yg_cold A K W x /\ x = yg_mine u i b -> q"
+			(uses '(j t d) '(Lsyl (!! yg_coldE j t d) anl) '(Lsyl yg_mineFrozen (iand anlr (Lsyl anr anrr)))))
+		(theorem F yg_keptM ((M A K W class) (h a r c k set) (bound x u i b set))
+			#"yg_kept M A K W h a r c k /\ (x = yg_mine u i b /\ x es. k) -> bytes_at M i b /\ u ec. yg_all"
+			'(Lmpd (Lsyl (!! yg_keptOr x) (iand anl (Lsyl anr anr))) (eord (exp (Lsyl (!! yg_coldMine x u i b) (iand anr (Lsyl anl anlr))))
+				(exp (sylc (!! yg_inM x u i b) (Lsyl yg_stIn (Lsyl anll anll)) (iand (Lsyl anl anlr) (Lmpd anr (Lsyl (!! yg_keptSub x) anll))))))))
+		(theorem F yg_keptF ((M A K W class) (h a r c k set) (bound x i b set)) #"yg_kept M A K W h a r c k /\ (x = yg_frozen i b /\ x es. k) -> bytes_at M i b"
+			'(Lmpd (Lsyl (!! yg_keptOr x) (iand anl (Lsyl anr anr))) (eord (exp (Lsyl (!! yg_coldIn x i b) (iand (Lsyl anll anll) (iand anr (Lsyl anl anlr)))))
+				(exp (sylc (!! yg_inF x i b) (Lsyl yg_stIn (Lsyl anll anll)) (iand (Lsyl anl anlr) (Lmpd anr (Lsyl (!! yg_keptSub x) anll))))))))
+		(theorem F yg_coldClash ((M A K W class) (h a r set) (bound x y u i b d set) (q (wff x y u i b d)))
+			#"yg_st M A K W W h a r /\ (((x = yg_mine u i b /\ x es. r) /\ u ec. yg_all) /\ (yg_cold A K W y /\ y = yg_frozen i d)) -> q"
+			(uses '(j t e) '(Lsyl (!! yg_coldE j t e) (Lsyl anl (Lsyl anr anr)))
+				'(Lmpd (Lsyl yg_frozenInj (iand (Lsyl (Lsyl anr anr) anr) (Lsyl (Lsyl anr (Lsyl anr anr)) anl))) (exp
+					(Lsyl (!! yg_clashM x u j i b) (iand an3l (iand
+						(iand (Lsyl (Lsyl anr anl) anllr) (iand (Lsyl anll anlr) (mEqTrd (Lsyl (Lsyl anr anl) anlr) (Lsyl (bi2i mSetEq) (Lsyl anl anr)))))
+						(Lsyl (Lsyl anl anl) anllr))))))))
+		(theorem F yg_keptN ((M A K W class) (h a r c k set) (bound x y u i b d set) (q (wff x y u i b d)))
+			#"yg_kept M A K W h a r c k /\ ((x = yg_mine u i b /\ x es. k) /\ (y = yg_frozen i d /\ y es. k)) -> q"
+			'(Lmpd (Lsyl (!! yg_keptOr x) (iand anl (Lsyl anr anrl))) (eord (exp (Lsyl (!! yg_coldMine x u i b) (iand anr (Lsyl anl (Lsyl anrl anl)))))
+				(exp (Lmpd (Lsyl (!! yg_keptOr y) (iand anll (Lsyl anr (Lsyl anrr anl)))) (eord
+					(exp (Lsyl (!! yg_coldClash x y u i b d) (iand (Lsyl anll an3l) (iand
+						(iand (iand (Lsyl anl (Lsyl anrl anll)) anlr) (Lsyl anr (Lsyl (!! yg_keptM x u i b) (iand an3l (Lsyl anrl anll)))))
+						(iand anr (Lsyl anl (Lsyl anrr anll)))))))
+					(exp (sylc (!! yg_inN x y u i b d) (Lsyl yg_stIn (Lsyl anll an3l)) (iand
+						(iand (Lsyl anl (Lsyl anrl anll)) (Lmpd anlr (Lsyl (!! yg_keptSub x) an3l)))
+						(iand (Lsyl anl (Lsyl anrr anll)) (Lmpd anr (Lsyl (!! yg_keptSub y) an3l))))))))))))
+		(theorem F yg_keptIn ((M A K W class) (h a r c k set)) #"yg_kept M A K W h a r c k -> yg_in M k"
+			(named '(iand
+				(!! iald u (!! iald i (!! iald b (iand
+					(eord (!! yg_putEl x (Lsyl anl (!! yg_keptM x u i b))) (!! yg_putEl x (!! yg_keptF x i b)))
+					(!! yg_putEl x (Lsyl anr (!! yg_keptM x u i b)))))))
+				(!! iald u (!! iald i (!! iald b (!! iald d (Lsyl inot (impd
+					(!! yg_putEl x (!! yg_putEl y (Lsyl (!! yg_keptN x y u i b d) (iand anll (iand anlr anr))))))))))))))
+		(theorem F yg_coldShared ((A K W class) (bound x set)) #"yg_cold A K W x -> x ec. yg_shared"
+			(uses '(j i b) '(!! yg_coldE j i b) '(Lsyl (!! yg_sharedI x i b) (Lsyl anrr anr))))
+		(theorem F yg_keptPart ((M A K W class) (h a r c k set)) #"yg_kept M A K W h a r c k -> sp_part yg_shared k c r"
+			'(!! sp_partI x (bi1d (Lsyl (!! yg_joinAt x) anr)) (syl5 orl (bi2d (Lsyl (!! yg_joinAt x) anr))) (syl5 orr (bi2d (Lsyl (!! yg_joinAt x) anr)))
+				(exp (Lsyl (!! yg_coldShared x) (Lsyl (!! yg_iceE x) (iand (Lsyl anl anl) (Lsyl anl anr)))))))
+		(theorem F yg_keptAll ((M A K W R class) (h a r c k set)) #"yg_kept M A K W h a r c k /\ r ec. R -> yg_in M k /\ k ec. yg_and (yg_roRange A K W) R"
+			'(iand (Lsyl yg_keptIn anl) (Lsyl sp_sepI2 (iand (Lsyl yg_keptPart anl) (iand (Lsyl yg_iceRange anll) anr)))))
+		(theorem F yg_freezeEnd ((M A K W R class) (h a r set) (bound k set))
+			#"yg_st M A K W W h a r /\ r ec. R -> E. k (yg_in M k /\ k ec. yg_and (yg_roRange A K W) R)"
+			(uses '(c) '(La1i (!! yg_iceSet c))
+				'(Lmpd (La1i (!! yg_joinSet k)) (!! eximd k (exp (Lsyl yg_keptAll (iand (iand (iand (Lsyl anl anll) anlr) anr) (Lsyl anr anll))))))))
+		(theorem F pub yg_freezeRange ((M A K W R class) (h set) (bound k set))
+			#"(pNat A /\ bytes_seq W K) /\ (yg_mem M /\ yg_in M h) -> h ec. yg_and (yg_range yg_all A K W) R -> E. k (yg_in M k /\ k ec. yg_and (yg_roRange A K W) R)"
+			'(!! yg_andE a r (Lsyl (!! yg_freezeEnd k) (iand
+				(iand (iand (iand (Lsyl anll anr) (iand (Lsyl anlr anr) (Lsyl anlr anr))) (Lsyl anr anr)) (iand anll (Lsyl anl anlr))) (Lsyl anr anlr)))))
 ))
