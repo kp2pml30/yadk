@@ -1,0 +1,40 @@
+(define-library (t collect)
+	(import (owl toplevel) (core file) (only (core mm1) with-dummies)
+		(only (core tactic) refine) (logic zf collect)
+		(prefix (only (logic zf logic) F) logic:))
+	(export F)
+	(begin
+		(define F (unit "collect"))
+		(import-unit F logic:F)
+		(def F local collectPair ((a b wff)) wff #"b /\ a")
+		(def F local collectTwice ((a wff)) wff #"collectPair a a")
+		(def F local blow ((a b wff)) wff #"collectTwice (collectTwice (collectTwice (collectTwice (collectTwice (collectTwice (collectTwice (collectTwice (a /\ b))))))))")
+		(def F local collectDummy ((a wff) (dummy x set)) wff #"a /\ A. x a")
+		(theorem F collectOne ((a b c wff)) #"a /\ (b /\ c) -> b /\ c" (refine collect))
+		(theorem F collectMany ((a b c wff)) #"a /\ (b /\ c) -> (c /\ a) /\ (b /\ c)" (refine collect))
+		(theorem F collectAlias ((a b wff)) #"collectPair a b -> collectTwice a" (refine collect))
+		(theorem F collectNested ((a b c wff) (h #"b -> c")) #"a /\ b -> c" `(Lsyl h ,collect))
+		(theorem F collectExplicit ((a b c wff) (h #"b -> c")) #"a /\ b -> c"
+			`(! Lmpd (wa a b) b c ,collect (La1i h)))
+		(theorem F collectBound ((bound x set) (a b (wff x))) #"A. x (a /\ b) -> A. x b"
+			(with-dummies () `(!! alimi x ,collect)))
+		(theorem F collectMeta ((a b wff) (h #"a /\ a -> b")) #"a -> b"
+			`(Lsyl h (iand ,collect ,collect)))
+		(theorem F collectKnown ((a b c wff) (h #"a /\ b -> c")) #"a /\ b -> c"
+			`(Lsyl h (iand ,collect ,collect)))
+		(theorem F collectUnused ((a b c wff) (h #"a -> b")) #"a /\ c -> b"
+			`(Lsyl h ,collect))
+		(theorem F collectSibling ((a b wff)) #"blow a a /\ b -> b" (refine collect))
+		(theorem F collectWhole ((a b wff)) #"blow a b -> blow a b" (refine collect))
+		(theorem F collectMixed ((a b c wff)) #"blow a a /\ collectPair b c -> b" (refine collect))
+		# NEGATIVE
+		(theorem F collectLimit ((a b wff)) #"blow a b -> b" (refine collect))
+		(theorem F collectMissing ((a b wff)) #"a -> b" (refine collect))
+		(theorem F collectOpaque ((a b wff)) #"a \/ b -> a" (refine collect))
+		(theorem F collectCapture ((bound x set) (a b (wff x))) #"A. x (a /\ b) -> A. x a" (refine collect))
+		(theorem F collectImp ((a b wff)) #"(a -> b) -> b" (refine collect))
+		(theorem F collectDummyBad ((a wff)) #"collectDummy a -> a" (refine collect))
+		(theorem F collectShadow ((a b wff) (anl #"a /\ b -> a")) #"a /\ b -> a" (refine collect))
+		(theorem F collectAmbiguous ((a b wff)) #"a /\ b -> a" `(Lmpd ,collect Lid))
+		(theorem F collectShape ((a wff)) #"a" (refine collect))
+))

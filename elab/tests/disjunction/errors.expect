@@ -1,0 +1,20 @@
+named tactic [] tactic gather gave up: missing 1 fact: #\"(a \\/ b) /\\ e -> b \\/ a\"; add the argument or, e.g. (by gather or)
+mixed tactic collect: not found in G: d \\/ (b \\/ a); try (refine collect-or) or ,collect-or inside quasiquote
+nested tactic collect: not found in G: b \\/ a; try (refine collect-or) or ,collect-or inside quasiquote
+retry tactic [] tactic gather gave up: missing 1 fact: #\"a -> a /\\ b \\/ (c \\/ a)\"; add the argument or, e.g. (by gather or)
+oneSide tactic [] tactic gather gave up: missing 1 fact: #\"a \\/ b -> a\"
+noLeak tactic collect-or: not found in G: a
+noHint tactic collect: not found in G: a
+noSuggestion tactic [] tactic gather gave up: missing 1 fact: #\"a \\/ b -> a\"
+alias tactic collect-or: not found in G: b \\/ a
+binder tactic [] tactic gather gave up: missing 1 fact: #\"A. x (a \\/ b) -> A. x (b \\/ a)\"
+implication tactic collect-or: not found in G: b -> a \\/ c
+shadow tactic [] tactic gather gave up: disjunction theorem unavailable or shadowed
+shadowDefault tactic [] tactic gather gave up: missing 1 fact: #\"a \\/ b -> b \\/ a\"
+blocked tactic collect-or: disjunction theorem unavailable or shadowed
+blockedDefault tactic collect: not found in G: b \\/ a
+collectCut tactic collect-or: disjunction search limit reached
+collectDefault tactic collect: not found in G: b \\/ a
+cut tactic [] tactic gather gave up: disjunction search limit reached
+cutDefault tactic [] tactic gather gave up: missing 1 fact: #\"a \\/ b \\/ b \\/ b \\/ b \\/ b \\/ b \\/ b \\/ b \\/ b -> b \\/ a\"
+failed tactic [bad] tactic gather gave up: missing 1 fact: #\"a \\/ b -> b \\/ a\"; add the argument or, e.g. (by gather or)

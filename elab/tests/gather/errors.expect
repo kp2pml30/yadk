@@ -1,0 +1,16 @@
+gatherExample tactic [] tactic gather gave up: missing 2 facts: #\"a /\\ b -> c\"; #\"a /\\ b -> d\"
+gatherOrder tactic [] tactic gather gave up: missing 1 fact: #\"a /\\ b -> c\"
+gatherScope tactic [early] tactic gather gave up: missing 1 fact: #\"a /\\ b -> c\"
+gatherFailed unify [broken] the statements do not unify
+gatherShadow tactic [] tactic gather gave up: shadowed theorem: Lid
+gatherBinder tactic [] tactic gather gave up: missing 1 fact: #\"A. x (a /\\ b) -> A. x a\"
+gatherImp tactic [] tactic gather gave up: missing 1 fact: #\"a -> b -> c\"
+gatherAlias tactic [] tactic gather gave up: missing 1 fact: #\"gatherPair a b -> a\"
+gatherShape tactic [] tactic gather gave up: expected G -> T
+gatherArgs tactic [] tactic gather gave up: takes only optional argument or, no certificates
+gatherOmit tactic [] tactic gather gave up: missing 17 facts: #\"a -> b\"; #\"a -> c\"; #\"a -> d\"; #\"a -> e\"; #\"a -> f\"; #\"a -> g\"; #\"a -> h\"; #\"a -> i\"; #\"a -> j\"; #\"a -> k\"; #\"a -> l\"; #\"a -> m\"; #\"a -> n\"; #\"a -> o\"; #\"a -> p\"; #\"a -> q\" (diagnostic truncated: 1 omitted)
+gatherG tactic [] tactic gather gave up: G limit reached; split or prove explicitly
+gatherTarget tactic [] tactic gather gave up: target limit reached; split or prove explicitly
+gatherInput tactic [] tactic gather gave up: input limit reached; split or prove explicitly
+gatherProof tactic [] tactic gather gave up: proof limit reached; split or prove explicitly
+gatherLong tactic [] tactic gather gave up: missing 2 facts: #\"a -> c\" (diagnostic truncated: 1 omitted)
