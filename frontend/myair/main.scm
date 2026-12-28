@@ -11,5 +11,5 @@
 		(define (lines ds r) (foldr (λ (d r) (string-append (str d) "\n" r)) r ds))
 		(if (null? names) (error "usage: main.scm [--notes] FILE ..."))
 		(lets ((ds (foldr (λ (n r) (append (datums n) r)) '() names)) (out (expand-program ds))
-				(dialects (filter (λ (d) (and (pair? d) (eq? (car d) 'dialect))) (map strip ds))))
+				(dialects (filter (λ (d) (and (pair? d) (eq? (car d) 'dialect) (not (equal? d '(dialect span))))) (map strip ds))))
 			(if (write-stdout sys (if notes? (lines (notes-of out) "") (lines dialects (print-blocks (blocks-of out))))) 0 1))))

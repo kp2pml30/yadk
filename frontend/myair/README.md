@@ -28,6 +28,18 @@ the width that its place needs, 64 if nothing says so, and 1 constant serves all
 - `(if C X Y)`
 - every op of YAIR with a value, its operands expressions again
 
+## Spans
+
+The dialect `span` of `docs/spec/yair/span.yamd`, lowered here: 1 name for an owner, a start and a length, so that 1 block works on octets of objects and of raw
+memory. The types `(span)` and `(span-pinned)` stand for parameters, also in `(code ...)`, and a span for an argument, a `let` or a parameter of a loop
+
+- `(any-span V A N)`: N octets of the object V from A on, a `(span)`. `(mem_raw_span A N)`: N octets from the address A on, a `(span-pinned)`
+- `(span_sub S I N)`, `(span_unpin S)`: spans again
+- `(span_len S)`, `(span_load BITS S I)`, and as an item `(span_store BITS S I X)`, with 8 or 64 BITS. Nothing checks I
+- A span S comes out as the names `S-owner`, `S-offset` or `S-address`, and `S-len`. The owner of raw memory is `(ref_empty)`, whose address is 0, so an access is at
+  owner + offset + I for both. That relies on the layout of objects: the value of one is the address of its octet 0
+- An `if` with a value can't give a span, and a call of a procedure can't keep one
+
 ## Items
 
 - `(let NAME X)`, `(set P S F X)`, every op without a value
