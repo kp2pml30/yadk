@@ -538,8 +538,9 @@ The core language: frontends compile into it, backends compile it into machine c
 			has there what the target asks for. The proof takes 1 theorem per op, so its size is that of the block. 1 theorem for all
 			programs gives #code{safe} from those of the blocks, by induction over the jumps
 		#item(n: 13)
-			Shares. A right may be cut in shares, rational numbers above 0 that add up to 1. Any share is enough to read, only the
-			whole, 1, to write. 2 shares of the same octets say the same contents, and a #code{view} splits and joins them. So several may read
+			Shares. The parts of a right are the natural numbers, and a share is a class of them that has all of #code{r}, #code{r + m}, #code{r + 2 * m}, ... in it
+			for some #code{r} and some #code{m} above 0. So each share is 2 shares without a common part. Any share is enough to read, only the
+			whole, all numbers, written 1, to write. 2 shares of the same octets say the same contents, and a #code{view} splits and joins them. So several may read
 			what nobody writes meanwhile, and whoever has all shares again may write
 		#item
 			Which ghosts are used once: those whose statement somebody could still make false
@@ -565,6 +566,9 @@ The core language: frontends compile into it, backends compile it into machine c
 			#code{code} contracts whose #code{Q} mentions #code{code}: circular. Proposed: #code{code} counts jumps (#ref{ADR28.12}), or a
 			restriction
 			#list(style: "-")
+				#item
+					the model does the first, by steps: what #code{code v Q} says for #code{n} steps it says with a #code{Q} for fewer, so #code{Q} may mention any
+					#code{code}, of itself too. If each block keeps its contract, no run of the program has UB (#code{yg_program})
 				#item
 					candidate restriction: the obligation is #code{v = addr b} for some #code{b} of a listed set of blocks, plus
 					#code{pre} of each; first-order, enough for #ref{WF7.3}
