@@ -153,7 +153,7 @@
 
 		(define nats #"(sx_isNat (sx_arg1 O) /\ (sx_isNat (sx_arg2 O) /\ sx_isNat (sx_arg3 O)))")
 		(define args "(natv (sx_arg1 O)) (natv (sx_arg2 O)) (natv (sx_arg3 O))")
-		(theorem F bwd_sxdOp ((A B class)) "A = B -> sxd_op A = sxd_op B" (proof (by congr)))
+		(theorem F bwd_sxdOp ((A B class)) "A = B -> sxd_op A = sxd_op B" 'sxd_opCong)
 		(define (read-as is dec) `(iand (Lsyl anl ,is) ,(tr `(Lsyl bwd_sxdOp (Lsyl anr ,is)) `(La1i ,dec))))
 		(theorem F bwd_readIs ((O class)) (s #"sx_isBOp O /\ sx_head O = sym_bFdRead -> " nats #" /\ sxd_op O = wasip1_read " args) (read-as '(sylc bwd_isFdRead anl anr) 'sxd_opFdRead))
 		(theorem F bwd_writeIs ((O class)) (s #"sx_isBOp O /\ sx_head O = sym_bFdWrite -> " nats #" /\ sxd_op O = wasip1_write " args) (read-as '(sylc bwd_isFdWrite anl anr) 'sxd_opFdWrite))
