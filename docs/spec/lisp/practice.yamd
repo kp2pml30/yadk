@@ -27,13 +27,12 @@ cannot tell, and a proof does not use it
 			object in the VM in C, a number in the compiled Lisp, given by the compiler and growing at run time if
 			#code{string->symbol} comes. The language compares names
 		#item
-			An #ref{lisp-int} from #code{-2^29} to #code{2^29 - 1} is kept in the word itself, which leaves room for tags
-			in 32 bits and holds every Unicode scalar value; a bigger one is an object. Each integer has 1 form only.
-			Arithmetic tests for the small case first
+			A #ref{lisp-small-int} is kept in the word itself; a bigger integer is an object. Arithmetic tests for
+			the small case first. #code{eq?} never looks into the object (#ref{LQD1})
 		#item
-			#code{eq?} is 1 comparison of words, and 1 test of the kind where the words are equal: 2 pointers to 1 pair
-			must give #code{#f}. Where the words differ and both are objects of integers, it compares their digits, in time linear in
-			the length
+			#code{eq?} is 1 comparison of words, and 1 test of the kind where the words are equal and no value of
+			its list: 2 pointers to 1 pair must give #code{#f}
+		#item: #code{eqv?} is #code{eq?}, and where that is #code{#f} and both are objects of integers, a comparison of their digits
 		#item: #code{equal?} compares the words first and is done when they are equal and no closure (#doc-ref("lisp/equality"))
 		#item
 			A kind is a few bits of the word or of the header of an object. The 64 type numbers of the VM of today

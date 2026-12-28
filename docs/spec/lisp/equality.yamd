@@ -12,10 +12,13 @@ cannot be told apart, so an implementation may share or copy at will
 #section(n: 0){Principles}
 	#list(indexed: #t)
 		#item
-			Every comparison is a function of its 2 values, and tells nothing of how an implementation keeps them
-			(#ref{LV2.2})
+			Every comparison is a function of its 2 values. That #code{eq?} tells a
+			#ref("lisp-small-int"){small integer} from a bigger one is a part of that function, with a range that the
+			language fixes (#doc-ref("lisp/values"))
 		#item: #code{eq?} and #code{eqv?} never fail. Where they do not compare, the answer is #code{#f}
-		#item: #code{eq?} is for the kinds of #ref{LQ1.1}. For everything else there is #code{equal?}
+		#item
+			#code{eq?} is for the kinds of #ref{LQ1.1}, and #code{eqv?} for these and integers of any size. For
+			everything else there is #code{equal?}
 
 #section{eq? And eqv?}
 	#list(indexed: #t)
@@ -23,16 +26,22 @@ cannot be told apart, so an implementation may share or copy at will
 			#code{(eq? A B)} is #code{#t} when #code{A} and #code{B} are of 1 kind of this list and the same there
 			#list(style: "-")
 				#item: 2 #ref("lisp-boolean"){booleans}: the same boolean
-				#item: 2 #ref("lisp-int"){integers}, of any size: the same number
+				#item: 2 #ref("lisp-small-int"){small integers}: the same number
 				#item: 2 #ref("lisp-symbol"){symbols}: the same name
 				#item: the #ref("lisp-empty-list"){empty list} twice
 		#item
 			In every other case it is #code{#f}, also for a pair, a closure, octets, a typed value or a
-			#ref{lisp-light-userdata} compared with itself. A rational is a typed value, so it is compared with #code{=}
-		#item: #code{eqv?} is #code{eq?}: 1 function under 2 names. #code{case}, #code{memv} and #code{assv} use it
+			#ref{lisp-light-userdata} compared with itself, and for 2 equal integers that are no
+			#ref("lisp-small-int"){small integers} (#ref{LQD1})
+		#item
+			#code{(eqv? A B)} is #code{#t} when #code{A} and #code{B} are 2 #ref("lisp-int"){integers} of any size and
+			the same number. In every other case it is #code{(eq? A B)}
+		#item
+			#code{case}, #code{memv} and #code{assv} compare with #code{eqv?}, so an integer of any size may be a
+			constant of #code{case}; #code{memq} and #code{assq} compare with #code{eq?}
 		#item
 			A test of a kind by a number of the implementation, where one remains, compares 2
-			#ref("lisp-int"){integers}, so it is within the list
+			#ref("lisp-small-int"){small integers}, so it is within the list
 		#item
 			Both arguments are forced to their #ref{lisp-head-form}, and for a typed value, a pair or octets no
 			further
@@ -41,7 +50,7 @@ cannot be told apart, so an implementation may share or copy at will
 	#list(indexed: #t)
 		#item
 			#emph{Proposed}: #code{(equal? A B)} compares by structure: as #code{eq?} on the kinds of #ref{LQ1.1},
-			pairs part by part, octets octet by octet, typed values by type name and then
+			integers of any size by value, pairs part by part, octets octet by octet, typed values by type name and then
 			inner value. It goes from left to right and stops at the 1st difference:
 			#code{(equal? (cons 1 car) (cons 2 car))} is #code{#f}, and the 2 closures are not looked at. With a free
 			order it would also be an error, and #ref{LE4.2} false
@@ -72,7 +81,7 @@ cannot be told apart, so an implementation may share or copy at will
 	Of 3289 uses of #code{eq?} in the tree on 2026-12-24, by shape
 	#list(indexed: #t)
 		#item
-			About 95% compare with a symbol, a boolean, the empty list or an #ref{lisp-int}, and stay as they
+			About 95% compare with a symbol, a boolean, the empty list or a #ref{lisp-small-int}, and stay as they
 			are
 		#item
 			A unique marker made as a fresh pair, #code{(define missing (list 'missing))}, stops matching and
@@ -90,7 +99,8 @@ cannot be told apart, so an implementation may share or copy at will
 #section{Open}
 	#list(prefix: "D")
 		#item
-			Closed on 2026-12-28: #code{eq?} and #code{eqv?} compare integers of any size by value. An answer that
-			depends on the size would tell a program how an integer is kept, which is a detail of the implementation.
-			2 equal rationals are #code{#f} as typed values
+			Closed on 2026-12-28: 2 equal integers that are no #ref("lisp-small-int"){small integers} are #code{#f}
+			under #code{eq?} and #code{#t} under #code{eqv?}. So #code{eq?} stays a comparison of 2 words and a test of
+			the kind, and never looks into an object, and #code{eqv?} looks into 2 integers only. 2 equal rationals are
+			#code{#f} under both, as typed values
 		#item: Whether #code{equal?} asks a type for its comparison (#ref{LVD3}), for a kind where 2 different inner values mean 1 thing
