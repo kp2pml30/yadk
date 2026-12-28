@@ -8,11 +8,11 @@
 		(only (frontend lisp push ops) use-all)
 		(only (frontend lisp push intro) close-0 close-1)
 		(only (frontend lisp push values) last-step by)
-		(prefix (only (frontend lisp push scopes) F) frontend/lisp/push/scopes:))
+		(prefix (only (frontend lisp push between) F) frontend/lisp/push/between:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/push/args"))
-		(import-unit F frontend/lisp/push/scopes:F)
+		(import-unit F frontend/lisp/push/between:F)
 		(theorem F lqaNilStep ((M class) (v w set) (bound i u z set)) (last-step "v = lm_nil" "w = lm_nil") (proof (by decide lpr_plain lm_binds)))
 		(theorem F lqaNil ((M class) (v w set)) #"v = lm_nil /\ lpr_value M v w -> w = lm_nil" (by 'lqaNilStep))
 		(theorem F lqaOfNilStep ((M class) (v w set) (bound i u z set)) (last-step "w = lm_nil" "v = lm_nil") (proof (by decide lpr_plain lm_binds)))

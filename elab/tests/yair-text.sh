@@ -3,6 +3,8 @@
 # of random programs, and its ELF, which the SX compiler makes, on example/yair
 # Usage: yair-text.sh YA-ELAB SCRATCH, behind sx-text.sh, which leaves the ELF of the SX compiler in SCRATCH
 set -euo pipefail
+source "$(dirname "$0")/../limited.sh"
+limit_script 8G "$@"
 lisp=$(realpath "$1")
 sxc=$(realpath "$2")/sx-text/self.elf
 s=$(realpath "$2")/yair-text

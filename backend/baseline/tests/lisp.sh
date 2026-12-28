@@ -7,6 +7,7 @@ lisp=$1 compiler=$2 dir=$3 count=$4 seed=$5
 cd "$(dirname "$0")/../../.."
 ulimit -c 0
 fail() { echo "baseline, Lisp: $*" >&2; exit 1; }
+source elab/limited.sh
 # TO IN OUT: the compiler with the output TO in the header, which is its 4th word
 compile() {
 	local got=0
@@ -34,6 +35,19 @@ for f in "$dir"/*.lisp; do
 		done
 		refused=$((refused + 1))
 	fi
+done
+for n in "$dir"/{binds,long-bind}; do
+	for to in 0 1 2; do compile "$to" "$n.bind" "$n.to$to" || fail "$(basename "$n"): no output $to: $(<"$dir/err")"; done
+	for to in 1 2; do
+		compile 0 "$n.to$to" "$dir/again" && cmp "$n.to0" "$dir/again" || fail "$(basename "$n"): another ELF from its output $to"
+	done
+	chmod +x "$n.to0"
+done
+[[ $(limited "$dir/binds.to0") == bound ]] || fail "binds: other output"
+for to in 0 1 2; do
+	got=0
+	compile "$to" "$dir/too-long-bind.bind" "$dir/out" || got=$?
+	((got == 1)) || fail "too-long-bind: exit $got, not refused"
 done
 for f in "$dir"/*.broken; do
 	for to in 0 1 2; do
@@ -63,7 +77,7 @@ seq 40000 >"$dir/in"
 # N STATUS: elf N of `elves` in frontend/lisp/tests/programs.scm ends with STATUS, and leaves its output in $dir/out and $dir/err
 ends() {
 	local got=0
-	timeout 60 "$dir/e$1.elf" <"$dir/in" >"$dir/out" 2>"$dir/err" || got=$?
+	limited "$dir/e$1.elf" <"$dir/in" >"$dir/out" 2>"$dir/err" || got=$?
 	[[ $got == "$2" ]] || fail "ELF $1: exit $got, not $2"
 }
 as() { head -c "$1" /dev/zero | tr '\0' A; }

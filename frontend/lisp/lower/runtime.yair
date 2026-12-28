@@ -12,8 +12,8 @@
 #   13 a continuation: code, then what the code finds there
 # All code in slots has the parameters (any any any): for the body of a lambda the continuation, `rt` and the environment, for a
 # continuation itself, `rt` and the value. `rt` has the constants of the program in its slots and the buffer's address at octet 0
-# The first symbols are 0 utf8, 1 pure, 2 bind, 3 op, 4 write, 5 read, 6 fail; the slots 0, 1, 3 and 7 of `rt` have Ok, (), (Ok ())
-# and (Err io)
+# The first symbols are 0 utf8, 1 pure, 2 bind, 3 op, 4 write, 5 read, 6 fail; the slots 0, 1, 3, 7, 8 and 9 of `rt` have Ok, (),
+# (Ok ()), (Err io), #t and #f
 (dialect int)
 (dialect mem_raw)
 (dialect linux_amd64)
@@ -221,7 +221,9 @@
 				((jump no-memory ()))))))
 
 (block answer ((t (bv 1)) (k any) (rt any))
-	(branch t ((let w (const 64 21)) (jump small (w k rt))) ((let w (const 64 13)) (jump small (w k rt)))))
+	(branch t
+		((let true (const 64 8)) (let v (any-read-slot rt true)) (jump return (v k rt)))
+		((let false (const 64 9)) (let v (any-read-slot rt false)) (jump return (v k rt)))))
 (block small ((w (bv 64)) (k any) (rt any))
 	(let zero (const 64 0)) (let eight (const 64 8))
 	(ref_new zero eight (made-small (w k rt)) (no-memory ())))

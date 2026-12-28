@@ -5,6 +5,8 @@
 # Not a part of ../check.sh: about 5 minutes and 4 GB for each target, after self.sh, which takes longer
 # Usage: self.sh YA-ELAB DIR WASMTIME; fixpoint.sh DIR [WASMTIME [TARGET ...]]
 set -euo pipefail
+source "$(dirname "$0")/../../../elab/limited.sh"
+limit_script 8G "$@"
 dir=$1 wasmtime=${2:-wasmtime}
 shift $(($# < 2 ? $# : 2))
 (($#)) || set -- amd64 wasm

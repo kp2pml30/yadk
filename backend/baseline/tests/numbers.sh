@@ -4,6 +4,8 @@
 # with the output to a file
 # Usage: numbers.sh YA-ELAB RECORDS ...
 set -euo pipefail
+source "$(dirname "$0")/../../../elab/limited.sh"
+limit_script 8G "$@"
 lisp=$1
 shift
 cd "$(dirname "$0")/../../.."
@@ -16,7 +18,7 @@ build() {
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/$1.yair" "$dir/$1"
 	chmod +x "$dir/$1"
 }
-build baseline $src/{parts,arena,main,loop,amd64,objects,lisp}.myair
+build baseline $src/{parts,arena,start,alone,main,loop,amd64,objects,lisp}.myair
 build shape $src/tests/shape.myair
 mkdir "$dir/shapes"
 for n; do

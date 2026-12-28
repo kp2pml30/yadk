@@ -3,6 +3,8 @@
 # through backend/object and the backend, 1 of them the YAIR compiler
 # Usage: sx-baseline.sh YA-ELAB SCRATCH
 set -euo pipefail
+source "$(dirname "$0")/../limited.sh"
+limit_script 8G "$@"
 lisp=$(realpath "$1")
 s=$(realpath "$2")/sx-baseline
 cd "$(dirname "$0")/../.."

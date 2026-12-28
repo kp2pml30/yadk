@@ -52,7 +52,7 @@
 		(define (word-datum w) (or (integer 10 w) (and (not (number-like? w)) (symbol w))))
 
 		# -- Behind #
-		(define core-forms (map string->bytes '("quote" "lambda" "if" "letrec" "seq")))
+		(define core-forms (map string->bytes '("quote" "lambda" "if" "letrec" "seq" "let")))
 		(define radices '((98 . 2) (111 . 8) (100 . 10) (120 . 16)))
 		(define characters
 			(map (lambda (e) (cons (string->bytes (car e)) (cdr e)))

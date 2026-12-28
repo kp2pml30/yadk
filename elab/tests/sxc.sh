@@ -3,6 +3,8 @@
 # CPU and exits 0 when it computed what ya-lisp does, 1 on a wrong expected value, and faults when its arena is too small
 # Usage: sxc.sh YA-ELAB SCRATCH
 set -euo pipefail
+source "$(dirname "$0")/../limited.sh"
+limit_script 8G "$@"
 lisp=$(realpath "$1")
 s=$(realpath "$2")/sxc
 cd "$(dirname "$0")/../.."

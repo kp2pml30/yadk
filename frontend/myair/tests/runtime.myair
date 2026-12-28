@@ -1,8 +1,8 @@
 # Blocks of frontend/lisp/lower/runtime.yair as they are written here. A constant that today's text sets earlier than it uses it has a
 # `let` of its own
 (define nil 5)
-(define false 13)
-(define true 21)
+(define true 8)
+(define false 9)
 (define heap #x80000000)
 (define pair #x80000001)
 (define typed #x80000007)
@@ -51,7 +51,7 @@
 	(when (< s half) (jump no-memory ()))
 	(if (< s #x60000000) (jump small ((<< (int_zext 64 (int_trunc 30 s)) 1) k rt)) (jump no-memory ())))
 (block answer ((t (bv 1)) (k any) (rt any))
-	(if t (jump small (true k rt)) (jump small (false k rt))))
+	(if t (jump return ((any-read-slot rt true) k rt)) (jump return ((any-read-slot rt false) k rt))))
 (block small (w (k any) (rt any))
 	(ref_new 0 8 (made-small (w k rt)) (no-memory ())))
 (block made-small ((v any) w (k any) (rt any))

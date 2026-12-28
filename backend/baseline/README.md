@@ -129,8 +129,8 @@ the type of objects, 49 takes such an address back.
 
 First 83, which is there once, then exactly `v` constants for the slots 0, 1 and so on, then 89, then the blocks 84 and 85. The runtime's blocks may
 stand before 83 and between the blocks. Blocks 0 to 26 are those of `frontend/lisp/lower/runtime.yair` in their order, as the output jumps to 1, 2, 6 and 26
-by number, so 83 to 85 only take higher ones. The slots 0 to 7 have the constants of `lz-known` in `frontend/lisp/lower/lower.scm`, which the runtime
-reads, so `v` is at least 8. In a body the names are counted from 0 without a gap; the lambda's or
+by number, so 83 to 85 only take higher ones. The slots 0 to 9 have the constants of `lz-known` in `frontend/lisp/lower/lower.scm`, which the runtime
+reads, so `v` is at least 10, `run-slots`. In a body the names are counted from 0 without a gap; the lambda's or
 frame's own ones come first.
 
 | Op | Uses | |
@@ -152,9 +152,10 @@ frame's own ones come first.
 | 97 | `b` | A branch |
 | 98 | `b c` | `c` to the continuation `b` |
 | 99 | `b c v` list | `b` with the first `v` names of the list and the continuation `c` |
+| 100 | `a b c` list | The environment `b` with a frame around it that has the value `c` as its variable 0 |
 
 **Words that are only paid for** are 0: a list has 1 for each frame or name that the lowering has to go through, so the output is
-linear in the input. For 85 and 91 that is the whole list. 93 to 96 and 99 make an object and take each name of the body along,
+linear in the input. For 85 and 91 that is the whole list. 93 to 96, 99 and 100 make an object and take each name of the body along,
 so their lists have 1 word for each of these, behind the `v` names of 96 and 99.
 
 ## Refusals
@@ -165,7 +166,7 @@ the record, from 1 on, or 0 for the header. The reasons, which are also all limi
 What has to be checked by the compiler that writes the records, as the output may do anything otherwise:
 
 - Types: an op on an object that needs a word, a jump with other arguments than the block has, a closure of a block for a frame
-- That blocks 0 to 26 and the first 8 constants of rank 2 are the runtime's: only that they are there is checked
+- That blocks 0 to 26 and the first 10 constants of rank 2 are the runtime's: only that they are there is checked
 - How many variables an environment has, and how many frames are around it (91)
 - That the ops 26 to 36 are used at 32 or 64 bits, and 34 with 32 to 64
 - That a name is set, in the ranks 0 and 1: some ops notice it, but `exit` doesn't
@@ -174,13 +175,27 @@ With records as output, the names and widths of the ranks 0 and 1 aren't all che
 
 Refused although `ol-program` takes it: `forget` in rank 1 (52) with a name from 4096 on.
 
+## How long it takes
+
+The steps are linear in the octets of the input. This is by the counts below and not
+proved here. A step is 1 op or jump of the compiler's own code after the lowering of M-YAIR, not an instruction of the processor and no
+time. For `N` octets of input there are at most `(3200 + 128 * r) * N` steps, and a constant for the start and the end:
+
+- 3200 for the items: a row takes at most 2048 steps and 256 for each word of its item, a call of Linux 4096, and a jump 8192 and 512 for each word. The
+  record pays for all items that are made of it
+- `r` is 1 turn of the loop that patches the places which wait for a block. An octet of input becomes at most 64 octets of ELF, and each of these is counted
+  as 2 places
+
+This is a bound for the worst input, with round numbers, and far from what a program takes: most rows have 60 to 800 steps, and a place that waits has 4
+octets of its own. Only times were measured, no steps: the 1.764 ms above are 15 ns for each octet of records.
+
 ## Files
 
 - `arena.myair`: the input, the ops, the state, the limits, the used fields of each op
 - `loop.myair`: the loop, the blocks and arms, and the output as records
 - `amd64.myair`, `objects.myair`, `lisp.myair`: the rows of rank 0, 1 and 2
-- `main.myair`: stdin, stdout, exits
-- `parts.myair`: the sizes of the arena's parts, written by `parts.scm` from the rows. An ELF from rank 0 or 1 gets 36 octets of address space for each octet of
-  the input, all else 132
+- `start.myair`: stdin; `alone.myair`: from there to the compiler; `main.myair`: stdout, exits
+- `parts.myair`: the sizes of the arena's parts, written by `parts.scm` from the rows. An ELF from rank 0 or 1 gets 40 octets of address space for each octet of
+  the input, all else 136
 - `lisp.sh`, `records.scm`, `hello.scm`: a program of the Lisp through all of it. `records.scm` takes the encoder of the tests
 - `tests/check.sh [YA-ELAB [COUNT [SEED [all]]]]`: all tests but that of the sizes, which is `tests/parts.sh`

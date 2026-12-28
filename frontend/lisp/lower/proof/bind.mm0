@@ -1,0 +1,16 @@
+import "closure.mm0";
+import "frame.mm0";
+import "beside.mm0";
+--| What the step of the environment with a frame of 1 value more tells
+def lz_bindTo (T D N G X K: class) (.g .v: set): wff = $
+  E. g E. v ((yb_at D G ll_env g /\ yb_at D X ll_value v) /\ T = ll_run (yb_set D N (pr ll_env (lm_pair (ll_args (lm_one v)) g))) K) $;
+theorem lz_bindStep (A O W: class) (s e t d x g y j: set):
+  $ s = ll_run d (yb_let x (ll_bind g y) j) /\ ll_go A O W s e t -> e = mz /\ lz_bindTo t d x g y j $;
+--| A frame with the value of the name `X`, in front of the environment that the name `G` has. The pass has no such row, a compiler
+--| that keeps `ll_bind` until here does
+theorem lz_bindRuns (U I T A O W P Y C L N S M Z G X K J: class)
+  (hN: $ xSet N $) (hS: $ xSet S $) (hM: $ xSet M $) (hZ: $ xSet Z $) (hG: $ xSet G $) (hX: $ xSet X $) (hK: $ xSet K $) (hJ: $ xSet J $):
+  $ (lz_inBody U I T A O W P Y C L N /\
+      lz_cutAt P N S M Z (lz_tag N (lz_isArgs u1) (lz_setSlot (lz_free N) mz (lz_free G) (lz_setSlot (lz_free N) u1 (lz_free X) (lz_nameIt N J))))) /\
+    lz_runs U I T P (lz_sim U P Y C L) Y C L (ms N) (yb_set S N yo_any) K J ->
+  lz_runs U I T P (lz_sim U P Y C L) Y C L N S (yb_let N (ll_bind G X) K) (lz_new N u2 M Z) $;

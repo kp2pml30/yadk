@@ -30,7 +30,7 @@
 		((7) (cons (sub 7) (sub 8)))
 		(else (map sub (iota 20 1 (+ 20 (modulo (quotient (r 9) 65536) 6)))))))
 (define (read-back d)
-	(let ((p (program (string->bytes (print-program (list (list 'main (list 'quote d)))))))) (if (eq? (car p) 'no) p (list (datum (gives p 100000))))))
+	(let ((p (program (string->bytes (print-program (list (list 'main (list 'quote d))) #true))))) (if (eq? (car p) 'no) p (list (datum (gives p 100000))))))
 
 (define (main sys)
 	(lets ((args (map (λ (a) (string->number a 10)) (cdr (command-line sys)))) (seed (* (car args) 1000003)) (count (cadr args)) (constants (quotient count 10)))

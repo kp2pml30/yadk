@@ -1,0 +1,5 @@
+import "one-program.mm0";
+--| `(#let X A B)` and `((#lambda (X) B) A)` are the same expressions, in any scope `S`: what holds of a called lambda holds of `#let`,
+--| and `#let` has no meaning of its own
+theorem lt_letIsCall (s x a b e: set): $
+  lt_expr s (lt_l4 lt_letWord x a b) e <-> lt_expr s (lp_two (lt_l3 lt_lambda (lm_pair x lm_nil) b) a) e $;

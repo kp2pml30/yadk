@@ -550,7 +550,7 @@
 				((of (λ (d) (str (written d) "\n"))) (text (foldr (λ (d l) (str (of d) l)) (of (list 'define 'main (car case))) (cdr case)))
 					# a definition that no step needs would only make every state larger
 					(used (foldr (λ (p l) (if (names? case (car p)) (str (cdr p) l) l)) "\n" library)))
-				(program (string->bytes (print-program (expand-files (list (cons "library" (string->bytes used)) (cons "case" (string->bytes text)))))))))
+				(program (string->bytes (print-program (expand-files (list (cons "library" (string->bytes used)) (cons "case" (string->bytes text)))) #true)))))
 		# the theorem NAMEi of the case Ci of CASES, by its states L, when OK? takes the last
 		(define (add-runs u name cases ok? stmt proof)
 			(cdr

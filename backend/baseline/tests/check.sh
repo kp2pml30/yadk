@@ -2,6 +2,8 @@
 # The baseline compiler as an ELF against `bl-image` of backend/amd64-baseline, after `ol-program` for programs with objects, octet for octet
 # Usage: check.sh [YA-ELAB [COUNT [SEED [all]]]]
 set -euo pipefail
+source "$(dirname "$0")/../../../elab/limited.sh"
+limit_script 8G "$@"
 lisp=${1:-ya-elab}
 cd "$(dirname "$0")/../../.."
 dir=$(mktemp -d)
@@ -11,7 +13,7 @@ fail() { echo "baseline: $*" >&2; exit 1; }
 # NAME PARTS: the compiler with this parts.myair
 build() {
 	local src=backend/baseline
-	"$lisp" -I elab -I . frontend/myair/main.scm "$2" "$src"/{arena,main,loop,amd64,objects,lisp}.myair >"$dir/$1.yair"
+	"$lisp" -I elab -I . frontend/myair/main.scm "$2" "$src"/{arena,start,alone,main,loop,amd64,objects,lisp}.myair >"$dir/$1.yair"
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/$1.yair" "$dir/$1"
 	chmod +x "$dir/$1"
 }

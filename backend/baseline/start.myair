@@ -1,0 +1,16 @@
+# The start of a program that reads all of stdin and goes on with it in `loaded`. Exits with 2 if Linux fails or the input has 2^32 octets or more
+
+(define most-input (<< 1 32))
+(macro (known-to-work c) (unless c (linux_amd64_exit 2)))
+# Linux gives -4095 to -1 for an error
+(macro (worked x) (known-to-work (< x (<< 1 63))))
+
+(block start ()
+	(let input (linux_amd64_mmap most-input))
+	(worked input)
+	(loop fill ((n 0))
+		(known-to-work (< n most-input))
+		(let got (linux_amd64_read 0 (+ input n) (- most-input n)))
+		(worked got)
+		(when (= got 0) (jump loaded (input n)))
+		(fill (+ n got))))

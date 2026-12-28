@@ -10,7 +10,7 @@
 	(begin
 		(define F (unit "frontend/lisp/push/simulates"))
 		(import-unit F frontend/lisp/push/errors:F)
-		(define forms (fold cons 1 (iota 2 1 8)))
+		(define forms (fold cons 1 (iota 2 1 11)))
 
 		# -- Every state but the end has a step, and the meaning is not at its end
 		(theorem F lrwNever ((G A wff) (h #"G /\ A -> mz = u1")) #"G -> ~ A" `(Lsyl inot (exp (sylc absurd (La1i ,(ne 0 1)) h))))
@@ -23,8 +23,14 @@
 		(theorem F lrwDoes ((P M D J class) (y set)) #"lpm_does P M D J y -> ~ y = mz" '(lrwNever lrwDoesNo))
 		(theorem F lrwChosen ((P M D V J K class) (y set)) #"lpm_chosen P M D V J K y -> ~ y = mz"
 			(cases* 'Lid '(Lsyl lrwDoes (Lsyl anr anr)) '(Lsyl lrwDoes (Lsyl anr anr))))
+		(theorem F lrwCut ((P M U class) (y set)) #"lpm_cut P M U y -> ~ y = mz"
+			(with-dummies (v1) (open 'Lid (list '(b1 d1 j1) `(Lsyl lrwDoes (Lsyl (! lpxGoOnAt _ _ _ _ _ y) ,(snd (snd 'anr))))))))
+		(theorem F lrwLost ((P M D J class) (y set)) #"lpm_lost P M D J y -> ~ y = mz"
+			(with-dummies (b1) (open 'Lid (list '(k1 f1 u1 v1) `(Lsyl lrwCut ,(snd (snd 'anr)))))))
+		(theorem F lrwLands ((P M D F O J class) (y set)) #"lpoCanDo P D O /\ lpxLands P M D F O J y -> ~ y = mz"
+			(open 'anl (list '(v0) `(Lsyl (eor lrwDoes lrwLost) (Lmpd anr (Lsyl lpxLandsAt ,(snd (up 1))))))))
 		(theorem F lrwOn ((P M class) (x y set)) #"pr x y e. lpm_states P M -> x = mz /\ y = mz \/ ~ y = mz"
-			(with-dummies (b1 b2 b3 b4) (split forms '(Lsyl lpjCases Lid)
+			(with-dummies (b1 b2 b3 b4 b5) (split forms '(Lsyl lpjCases Lid)
 				(λ (i p d)
 					(case i
 						((1) (open p (list '(d0 j0) '(orrd (Lsyl lrwDoes (Lsyl anr anr))))))
@@ -33,7 +39,10 @@
 						((4) (open p (list '(d0 z0 j0 k0 v0) `(orrd ,(cases* (snd (snd 'anr)) '(Lsyl lrwDoes (Lsyl anr anr)) '(Lsyl lrwDoes (Lsyl anr anr)))))))
 						((5) (open p (list '(v0 w0 u0 k0) `(orrd (Lsyl lrwRt ,(fst (snd 'anr)))))))
 						((6) (open p (list '(v0 w0 a0 b0 u0 k0) `(orrd (Lsyl lrwAp ,(fst (snd 'anr)))))))
-						(else `(orld ,p)))))))
+						((7) `(orld ,p))
+						((8) (open p (list '(d0 f0 o0 j0) '(orrd (Lsyl lrwLands (Lsyl anr anr))))))
+						((9) (open p (list '(d0 j0) '(orrd (Lsyl lrwLost (Lsyl anr anr))))))
+						(else (open p (list '(v0 u0) '(orrd (Lsyl lrwCut (Lsyl anr anr)))))))))))
 
 		# -- The steps of the dialect
 		(def F local lrwSteps ((Q O P S E T class) (dummy m n set)) wff
@@ -128,7 +137,10 @@
 							((4) (goes `(Lsyl lqwBranch ,p)))
 							((5) (open p (list '(v0 w0 u0 k0) (hands `(Lsyl lrwHandsRt ,(fst 'anr))))))
 							((6) (open p (list '(v0 w0 a0 c0 u0 k0) (hands `(Lsyl lrwHandsAp ,(fst 'anr))))))
-							(else `(orld ,(fst p))))))))
+							((7) `(orld ,(fst p)))
+							((8) (goes `(Lsyl lqwBefore ,p)))
+							((9) (goes `(Lsyl lqwLost ,p)))
+							(else (open p (list '(v0 u0) (hands `(Lsyl lrwHandsRt ,(fst 'anr)))))))))))
 		(def F local lrwHas ((S class) (s set) (dummy p set)) wff #"E. p pr s p e. S")
 		(theorem F lrwGives ((P class) (x set)) #"ll_goes lp_table lp_operations P x \/ ll_hands x -> lrwHas (ll_step lp_table lp_operations P) x"
 			(with-dummies (m1 n1) `(!! opsUse p1 (La1i ,(tset '((4 . 0) . 0))) (!! opsUse e1 (La1i ,(tset '(4 . 0))) (!! opsUse t1 (La1i ,(tset 0))

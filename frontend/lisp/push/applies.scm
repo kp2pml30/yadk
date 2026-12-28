@@ -45,10 +45,6 @@
 				(mpbid (Lsyl lmGoC (iand (iand anr ,refl) ,refl)) (Lsyl lqsAskIn (iand (iand anr ,(fst 'anl)) ,(snd 'anl))))))
 
 		# -- Values that go on, of the dialect for K = 0
-		(theorem F lqsOneRel ((M class) (v w set)) #"lpr_value M v w -> lpr_value M (lm_one v) (lm_one w)"
-			`(!! opsUse n1 (La1i ,(tset '(0 . 0)))
-				,(let ((is `(sylc xPairEq ,refl (sylc xPairEq ,refl ,(sym 'anr)))))
-					`(mpbird (Lsyl lpoValueC (iand ,refl (iand ,is ,is))) (Lsyl lpiPair (iand anl (Lsyl lpiPlain (Lsyl lpyNilPlain anr))))))))
 		(theorem F lqsRtRel ((P M U K class) (t z v w set) (hu #"xSet U") (hk #"xSet K"))
 			#"t = lm_rt (lm_one v) U /\ (z = lm_rt (lm_one w) K /\ (lpr_value M v w /\ lpm_cont P M U K)) -> pr t z e. lpm_states P M"
 			(let ((is (λ (v k) `(sylc xPairEq ,refl (sylc xPairEq (sylc xPairEq ,refl (sylc xPairEq ,(sym v) ,refl)) ,(sym k))))) (it (up 4)))
@@ -184,10 +180,10 @@
 				(list '(v0 w0 u0 k0)
 					(let* ((x-is (λ (d) (fst (at d 1)))) (y-is (λ (d) (fst (snd (at d 1))))) (value (λ (d) (fst (snd (snd (at d 1))))))
 							(goes (λ (d) (snd (up d)))) (behind (λ (is p) (tr is `(sylc xPairEq ,refl (sylc xPairEq ,refl ,p)))))
-							(frame (λ (n p)
-								(let ((out `(Lsyl lpkRt (iand (iand ,(fst (fst (up n))) ,p) (iand ,(value n) (iand ,(x-is n) ,(goes n)))))))
+							(frame (λ (lemma n p)
+								(let ((out `(Lsyl ,lemma (iand (iand ,(fst (fst (up n))) ,p) (iand ,(value n) (iand ,(x-is n) ,(goes n)))))))
 									`(orld (iand ,(fst out) (mpbird (Lsyl lpkMeetsC ,(y-is n)) ,(snd out))))))))
-						(split (fold cons 1 (iota 2 1 7)) `(Lsyl lpcOut ,(snd (snd (snd 'anr))))
+						(split (fold cons 1 (iota 2 1 8)) `(Lsyl lpcOut ,(snd (snd (snd 'anr))))
 							(λ (i p d)
 								(let ((n (+ d 1)))
 									(case i
@@ -196,9 +192,9 @@
 												`(!! opsUse z1 (La1i ,(tset 0)) (orrd (Lsyl lqsOnPut (iand
 													(Lsyl lqsEndIn (iand ,(behind (y-is (+ n 1)) (down (snd p))) (iand ,(down (fst out)) anr)))
 													(Lsyl lpjOfEnd (iand ,(down (snd out)) anr))))))))
-										((2) (frame n `(orld (orld ,p))))
-										((3) (frame n `(orld (orrd ,p))))
-										((4) (frame n `(orrd ,p)))
+										((2) (frame 'lpkRt n `(orld (orld ,p))))
+										((3) (frame 'lpkRt n `(orld (orrd ,p))))
+										((4) (frame 'lpkRt n `(orrd ,p)))
 										((5)
 											(open p
 												(list '(u1 k1)
@@ -210,7 +206,7 @@
 																	`(orrd (Lsyl lqsOnPut (iand
 																		(orrd (orld (Lsyl lqsRunsIn (iand ,(behind (y-is (+ n 3)) (snd (snd (at 3 1)))) ,(fst 'anr)))))
 																		(Lmpd (iand ,(at 2 1) ,(fst (at 3 1))) ,(snd 'anr))))))))))))
-										(else
+										((6)
 											(open p
 												(list '(f1 g1 u1 k1)
 													(let* ((n (+ n 1)) (out `(Lsyl lptThenOut (iand ,(behind (x-is n) (fst (snd 'anr))) ,(goes n)))))
@@ -220,4 +216,5 @@
 																	(mpbird (Lsyl lpuToC (iand ,refl anr))
 																		(Lsyl lpuRtThen (iand (Lsyl (!! lpxAll s1 xSetS) ,(behind (y-is (+ n 1)) (snd (snd (at 2 1))))) ,refl)))
 																	(Lsyl (lqsApRel ,(tset '(2 v0 0 . 0)) ,(tset '(2 w0 0 . 0)) ,(tset '((6 . 0) . u1)) ,(tset '((6 . 0) . k1))) (iand ,(down (snd out)) (iand anr
-																		(iand (iand ,(fst (fst (at 2 1))) (Lsyl lqsOneRel ,(value (+ n 1)))) (Lsyl lpcRunIn ,(snd (fst (at 2 1)))))))))))))))))))))))))))
+																		(iand (iand ,(fst (fst (at 2 1))) (Lsyl lqbOne ,(value (+ n 1)))) (Lsyl lpcRunIn ,(snd (fst (at 2 1)))))))))))))))))
+										(else (frame 'lqbRt n p))))))))))))

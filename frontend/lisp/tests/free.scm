@@ -223,7 +223,7 @@
 			(library (map (λ (f) (cons f (string->bytes (read-file-string fs f)))) '("frontend/lisp/library/list.scm" "frontend/lisp/library/io.scm"))))
 		(define (compiled c)
 			(program (string->bytes (print-program (expand-files (append library (list (cons "case" (string->bytes
-				(foldr (λ (d t) (str (written d) "\n" t)) "" (append (cddr c) (list (list 'define 'main (cadr c))))))))))))))
+				(foldr (λ (d t) (str (written d) "\n" t)) "" (append (cddr c) (list (list 'define 'main (cadr c)))))))))) #true))))
 		# (EXPRESSION ENDS INPUT MAIN DEFINITION ...)
 		(define programs (map (λ (c) (cons (compiled (cdr c)) c)) cases))
 		(define (ends p mode) (ends-of (car p) (cons (caddr p) '()) mode limit))

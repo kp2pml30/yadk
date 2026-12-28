@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Optional Linux smoke test, not part of the proof or build gates.
 set -euo pipefail
+source "$(dirname "$0")/../../../../elab/limited.sh"
+limit_script 8G "$@"
 here=$(cd -- "$(dirname -- "$0")" && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT

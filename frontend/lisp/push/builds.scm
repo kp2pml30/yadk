@@ -102,6 +102,30 @@
 		(theorem F lpbRec ((P M class) (e s g k f r t n j set)) rec-goes
 			(close-1 'lpqAt 'lpbRecStep (node-e '(3 t . e) '(5 f (15 3 r . g) . j)) 'anl 'anr))
 
+		(define scope "(lpr_args (lm_qArg x lm_qEnd) s)")
+		(define let-side "lpg_op M s a g o /\\ (n = ms f /\\ m = ms n)")
+		(define let-body (str "lpg_isE b " scope " n k m j"))
+		(theorem F lpbLetStep ((P M class) (x a b s g k f o n m j w z y i set))
+			(str "((((((" let-side ") /\\ w = " let-body ") /\\ z = " let-body ") /\\ y = lpg_isE (lt_let x a b) s g k f (yb_let f o (yb_let n (ll_bind g f) j))) /\\ w es. i) /\\ z es. i)" goes) step)
+		(define let-goes (str "(" let-side ") /\\ lpg_expr P M b " scope " n k m j -> lpg_expr P M (lt_let x a b) s g k f (yb_let f o (yb_let n (ll_bind g f) j))"))
+		(define (let-tree x a b) `(5 7 (2 (2 ,x 0 . 0) . ,b) 7 ,a 6 . 0))
+		(theorem F lpbLet ((P M class) (x a b s g k f o n m j set)) let-goes
+			(close-1 'lpqAt 'lpbLetStep (node-e (let-tree 'x 'a 'b) '(5 f o 5 n (15 6 g . f) . j)) 'anl 'anr))
+		(define let-frame-side "lpg_block P n (lpg_rest (Tb1 u1)) (yb_let (Tb1 u1) (ll_bind u1 mz) j) /\\ (r = ms f /\\ p = yb_set (yb_set mz u1 g) u2 k)")
+		(theorem F lpbLetFrameStep ((P M class) (x a b s g k f n j m r p w z y i set))
+			(str "((((((" let-frame-side ") /\\ w = lpg_isE a s g f r m) /\\ z = lpg_isE b " scope " (Tb1 u1) u2 u4 j) /\\ "
+				"y = lpg_isE (lt_let x a b) s g k f (yb_let f (ll_frame n p) m)) /\\ w es. i) /\\ z es. i)" goes) step)
+		(define let-frame-goes
+			(str "(" let-frame-side ") /\\ (lpg_expr P M a s g f r m /\\ lpg_expr P M b " scope " (Tb1 u1) u2 u4 j) -> lpg_expr P M (lt_let x a b) s g k f (yb_let f (ll_frame n p) m)"))
+		(theorem F lpbLetFrame ((P M class) (x a b s g k f n j m r p set)) let-frame-goes
+			(close-2 'lpqAt 'lpbLetFrameStep (node-e (let-tree 'x 'a 'b) '(5 f (15 4 n . p) . m)) 'anl (fst 'anr) (snd 'anr)))
+		(define cut-body "(yb_let f (ll_frame n p) (yb_let r (ll_const lm_nil) (ll_return f r)))")
+		(theorem F lpbCutStep ((P M class) (e s g k f n j r p x z y i set))
+			(with-1 (str "(" seq-frame-side ")") "lpg_isE e s u1 u2 (Tb1 u1) j" (str "lpg_isE e s g k f " cut-body)) step)
+		(define cut-goes (str "(" seq-frame-side ") /\\ lpg_expr P M e s u1 u2 (Tb1 u1) j -> lpg_expr P M e s g k f " cut-body))
+		(theorem F lpbCut ((P M class) (e s g k f n j r p set)) cut-goes
+			(close-1 'lpqAt 'lpbCutStep (node-e 'e '(5 f (15 4 n . p) 5 r (15 0 0 . 0) 13 f . r)) 'anl 'anr))
+
 		(theorem F lpbEndStep ((P M class) (s g k f l h r y i set))
 			(str "lpg_order l mz (pr h r) /\\ y = lpg_isA lm_end s g k f l (ll_apply h r k)" goes) step)
 		(define end-goes "lpg_order l mz (pr h r) -> lpg_spine P M lm_end s g k f l (ll_apply h r k)")
@@ -126,4 +150,6 @@
 				(list (list 'lpbOp '(e s g k f o) op-goes) (list 'lpbCall '(e s g k f j) call-goes) (list 'lpbIf '(a b c s g k f o n m j h) if-goes)
 					(list 'lpbIfFrame '(a b c s g k f n j h m r p) if-frame-goes) (list 'lpbRec '(e s g k f r t n j) rec-goes)
 					(list 'lpbEnd '(s g k f l h r) end-goes) (list 'lpbArg '(e a s g k f l o n j) arg-goes)
-					(list 'lpbSeq '(a b s g k f o n j) seq-goes) (list 'lpbSeqFrame '(a b s g k f n j m r p) seq-frame-goes) (list 'lpbArgFrame '(e a s g k f l c j m n p q r) arg-frame-goes))))))
+					(list 'lpbSeq '(a b s g k f o n j) seq-goes) (list 'lpbSeqFrame '(a b s g k f n j m r p) seq-frame-goes)
+					(list 'lpbLet '(x a b s g k f o n m j) let-goes) (list 'lpbLetFrame '(x a b s g k f n j m r p) let-frame-goes) (list 'lpbCut '(e s g k f n j r p) cut-goes)
+					(list 'lpbArgFrame '(e a s g k f l c j m n p q r) arg-frame-goes))))))

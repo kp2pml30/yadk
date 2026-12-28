@@ -66,9 +66,10 @@
 			(clear-names (+ i 1))))
 	(word! types 0 any-type)
 	(word! types 1 any-type)
-	# the registers of the parameters, 4 bits each
+	# the registers of the parameters, 4 bits each; at first all are free
+	(state! head 0)
 	(loop fill-order ((i 0) (r #xBA98276FED53))
-		(when (< i 12) (word! order i (mask 4 r)) (fill-order (+ i 1) (>> r 4))))
+		(when (< i 12) (let d (mask 4 r)) (word! order i d) (word! ring i (<< d 12)) (fill-order (+ i 1) (>> r 4))))
 	(fill-table rows (field A arena rows))
 	(fill-used)
 	(if (= to 0) (call head (A))

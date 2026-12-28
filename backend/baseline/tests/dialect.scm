@@ -1,4 +1,5 @@
-# A program of the Lisp's dialect (../../../frontend/lisp/push/datum.scm) as records of rank 2, behind the runtime's blocks as those of rank 1
+# A program of the Lisp's dialect (../../../frontend/lisp/push/datum.scm) as records of rank 2, behind the runtime's blocks as those of rank 1.
+# It may also have the op `(loBind G X)`, which the dialect in SX has not: the environment G with the value X around it
 (define-library (backend baseline tests dialect)
 	(import (owl toplevel) (bootstrap sx lang sx) (only (frontend sx source eval) from-list) (backend baseline tests records))
 	(export dialect-records-of flat)
@@ -29,7 +30,7 @@
 				(else '())))
 		(define (two a b) (list 'ldPair a (list 'ldPair b 'ldNil)))
 		(define (sym s) (list 'ldSym (bytes s)))
-		(define known (append (parts (two (sym "Ok") 'ldNil)) (parts (two (sym "Err") (sym "io")))))
+		(define known (append (parts (two (sym "Ok") 'ldNil)) (append (parts (two (sym "Err") (sym "io"))) (append (parts 'ldTrue) (parts 'ldFalse)))))
 		(define first-symbols (map bytes '("utf8" "pure" "bind" "op" "write" "read" "fail")))
 		(define (symbols cs)
 			(once (append first-symbols (foldr (λ (c r) (if (and (eq? (car c) 'lvDatum) (pair? (cadr c)) (eq? (car (cadr c)) 'ldSym)) (cons (cadr (cadr c)) r) r)) '() cs))))
@@ -68,6 +69,7 @@
 							((loVar) (record 91 0 z (of 1) (of 3) 0 0 (zeros (of 2)) k))
 							((loIsFalse) (record 92 0 z (of 1) 0 0 0 '() k))
 							((loClosure) (record 93 0 z (place (of 2)) (of 3) 0 (takes (cadr o)) (zeros n) k))
+							((loBind) (record 100 0 z (of 1) (of 2) 0 0 (zeros n) k))
 							((loRec)
 								(let ((ls (from-list (cadr o))))
 									(record 94 0 z (of 2) 0 0 (length ls) (zeros n)

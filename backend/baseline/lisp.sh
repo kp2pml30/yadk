@@ -12,12 +12,12 @@ dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 baseline=$(realpath -m -- "${BASELINE:-$dir/baseline}")
 if [[ ! -x $baseline ]]; then
-	"$lisp" -I elab -I . frontend/myair/main.scm $src/{parts,arena,main,loop,amd64,objects,lisp}.myair >"$dir/baseline.yair"
+	"$lisp" -I elab -I . frontend/myair/main.scm $src/{parts,arena,start,alone,main,loop,amd64,objects,lisp}.myair >"$dir/baseline.yair"
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/baseline.yair" "$dir/built"
 	chmod +x "$dir/built"
 	mv -- "$dir/built" "$baseline"
 fi
-"$lisp" -I . frontend/lisp/expand/main.scm frontend/lisp/library/{list,io}.scm "$in" >"$dir/core"
+"$lisp" -I . frontend/lisp/expand/main.scm --called-lambdas frontend/lisp/library/{list,io}.scm "$in" >"$dir/core"
 "$lisp" -I elab -I . $src/records.scm make "$dir/core" "$dir/2"
 from=${EPOCHREALTIME/[.,]/}
 "$baseline" <"$dir/2" >"$dir/elf"

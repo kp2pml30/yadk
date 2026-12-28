@@ -92,8 +92,28 @@
 					(else r)))
 			'() (cdr begins)))
 
-	# FINAL is the first op that isn't for the sink: 0 for an ELF, else the output is records, each item of which is as long as 1 of the input
-	(define (costs-for final)
+	# the items XS of a lowering, where `of-known-sizes` is around those that take the 1st way of their row: a slot or the sizes of a new object
+	# are constants that were pushed since the last item that sets another name. The sizes of rank 2 are below 2^32 by `a-count`
+	(define (marked xs op)
+		(define ops-of-slots (list (value 'op-get 0) (value 'op-set 0)))
+		(define const (value 'any-const 0))
+		(define (known? x names) (pair? (filter (λ (y) (equal? x y)) names)))
+		(let loop ((xs xs) (names '()))
+			(if (null? xs) '()
+				(lets ((x (car xs)) (h (and (pair? x) (car x))) (keep (λ (x names) (cons x (loop (cdr xs) names)))) (o (and (memq h '(push push-long)) (value (cadr x) op))))
+					(cond
+						((memq h '(begin local items)) (loop (append (cdr x) (cdr xs)) names))
+						((and (eq? h 'push) (= o const)) (keep x (cons (list-ref x 3) names)))
+						((and (eq? h 'push) (memv o ops-of-slots) (known? (list-ref x 5) names)) (keep (list 'of-known-sizes x) '()))
+						((and (eq? h 'push-long) (= o (value 'op-new 0)) (known? (list-ref x 3) names) (known? (list-ref x 4) names))
+							(keep (list 'of-known-sizes x) '()))
+						((memq h '(push push-long push-list)) (keep x '()))
+						((expanded x) => (λ (y) (loop (cons y (cdr xs)) names)))
+						(else (keep x names)))))))
+
+	# FINAL is the first op that isn't for the sink: 0 for an ELF, else the output is records, each item of which is as long as 1 of the input.
+	# Unless it KNOWS, an item takes the longest way wherever it is pushed: then what a row takes is at least the sum of what its items take
+	(define (costs-for final knows)
 		# IN is the block or procedure, OP the op at work, and LS are the loops around
 		(define (ends? xs ls)
 			(and (pair? xs)
@@ -139,6 +159,7 @@
 							((and (eq? (cadr x) 'open) (pair? (caddr x))) (fixed 0 0 1 0 1))
 							(else (parts-of (cddr x)))))
 					((push) (pushed (value (cadr x) op) '(0 0 0)))
+					((of-known-sizes) (pushed-by (row-of (value (cadadr x) op) #true) (if (eq? (caadr x) 'push) '(0 0 0) (length-of (caddr (cadr x)) op))))
 					((push-list) (pushed (value (cadr x) op) (length-of (list '+ (list-ref x 8) (list-ref x 3)) op)))
 					# what is left of its list is counted with the row
 					((push-long) (if (= (value (cadr x) op) op) (fixed 0 0 0 1 0) (pushed (value (cadr x) op) (length-of (caddr x) op))))
@@ -162,12 +183,13 @@
 		(define (code name op)
 			(let ((b (find-in blocks name)))
 				(if b (all (list-tail b (if (eq? (car b) 'block) 3 5)) name op '()) (error "parts: no block " name))))
-		(define (pushed op len)
-			(lets ((c (row op)) (per (per-word c)) (k (car len)) (f (car c)) (times (λ (n) (map (λ (k) (* n k)) per))))
+		(define (pushed op len) (pushed-by (row op) len))
+		(define (pushed-by c len)
+			(lets ((per (per-word c)) (k (car len)) (f (car c)) (times (λ (n) (map (λ (k) (* n k)) per))))
 				(list (list (+ (car f) (* k (car per))) (+ (cadr f) (* k (cadr per))) (caddr f) 1 (list-ref f 4) (+ k (list-ref f 5)))
 					'() (times (cadr len)) (times (caddr len)))))
 		(define (pushes l op)
-			(if (and (pair? l) (eq? (car l) 'if)) (most (pushes (caddr l) op) (pushes (cadddr l) op)) (all l 'lowering op '())))
+			(if (and (pair? l) (eq? (car l) 'if)) (most (pushes (caddr l) op) (pushes (cadddr l) op)) (all (if knows (marked l op) l) 'lowering op '())))
 		(define (own op)
 			(lets ((name (row-name op)) (l (find-in lowerings name)))
 				(cond
@@ -182,7 +204,9 @@
 					((= op (value 'op-branch 0)) (add (code name op) (code (row-name (value 'op-arm 0)) op)))
 					(l (all (list (list-ref l 4)) name op '()))
 					(else (code name op)))))
-		(define (row op)
+		(define (row op) (row-of op #false))
+		# SIZED: with the 1st way of its pushes, that for numbers which are known
+		(define (row-of op sized)
 			(let ((l (and (>= op final) (find-in lowerings (row-name op)))))
 				(cond
 					((not l) (own op))
@@ -192,7 +216,9 @@
 							(if (not (and (equal? (cdr round) (cdr none)) (equal? (cdr last) (cdr none)) (= 0 (part round 2)) (= 0 (part round 5))))
 								(error "parts: a round with lists or branches: " (cadr l)))
 							(list (append (take (car last) 3) (cons (max (part last 3) (part round 3)) (list-tail (car last) 4))) '() each each)))
-					(else (add (own op) (pushes (instance (list-ref l 5) (lengths-of (list-ref l 4))) op))))))
+					(else
+						(lets ((ps (instance (list-ref l 5) (lengths-of (list-ref l 4)))))
+							(add (own op) (pushes (if (and sized (eq? (car ps) 'if)) (caddr ps) ps) op)))))))
 		# what a comparison that waits takes, then (OP NAME ALL OWN) for each row, where OWN is without what it pushes
 		(cons (code 'flush 0)
 			(map (λ (r) (list (car r) (cdr r) (row (car r)) (own (car r)))) (filter (λ (r) (or (< (car r) (value 'op-arm 0)) (< (value 'op-finish 0) (car r)))) rows))))
@@ -302,26 +328,26 @@
 	(define start (value 'op-start 0))
 	(define cursors (map (λ (o) (value o 0)) '(op-fill op-outwards op-load-names op-put-words)))
 	(define finals (list 0 up start))
-	(define tables (map costs-for finals))
+	(define tables (map (λ (final) (costs-for final #true)) finals))
 	(define table (foldr append '() (map cdr tables)))
+	(define sums (map (λ (final) (cdr (costs-for final #false))) finals))
 	(define (record? op) (not (or (= op start) (memv op cursors))))
-	(define records (filter (λ (r) (record? (car r))) table))
+	(define records (filter (λ (r) (record? (car r))) (foldr append '() sums)))
 	(define ops (map car (cdar tables)))
 	# the most of (F OP FINAL) for the ops
 	(define (top-of f ops) (fold (λ (m final) (fold (λ (m op) (max m (f op final))) m ops)) 0 finals))
 	(define (of-arms i) (λ (op final) (fold (λ (m s) (max m (list-ref s i))) 0 (arms op final))))
 	(check-writes)
 	(for-each (λ (final) (for-each (λ (op) (check-row op final)) ops)) finals)
-	(list table (filter (λ (r) (< (car r) start)) (cdar tables)) records (caddr (assv start table)) (caar tables)
+	(list (car sums) table (filter (λ (r) (< (car r) start)) (car sums)) records (caddr (assv start table)) (caar tables)
 		(value '(size change) 0) (value '(size branch) 0) (max (value 'head-size 0) (value '(size header) 0)) (value '(size record) 0)
-		(top-of (of-arms 1) ops) (top-of (of-arms 2) (filter record? ops))
-		(- (quotient (value 'stack-size 0) (value '(size work) 0)) (top-of height ops))))
+		(top-of (of-arms 1) ops) (- (quotient (value 'stack-size 0) (value '(size work) 0)) (top-of height ops))))
 
 # -- The defines
 
-# SMALL has the rows of an ELF from the ranks 0 and 1, RECORDS those of all records and outputs, TABLE also what is no record. OPENED is how
-# many branches are open at most while a record is at work besides those before it, LEFT how many more there are then; the stack has ROOM left
-(define (defines-of table small records start flush change branch head size opened left room)
+# SMALL has the sums for an ELF from the ranks 0 and 1, RECORDS those for all records and outputs, TABLE what each row takes, also for what is
+# no record. OPENED is how many branches are open at most while a record is at work besides those before it; the stack has ROOM left
+(define (defines-of table small records start flush change branch head size opened room)
 	(define (top rs f) (fold (λ (m r) (max m (f (caddr r)))) 0 rs))
 	(define (own f) (fold (λ (m r) (max m (f (cadddr r)))) 0 table))
 	(define words (/ size 8))
@@ -335,7 +361,8 @@
 	(define changes (+ (own (λ (c) (part c 1))) (part flush 1)))
 	(define changes-a-word (own (λ (c) (cadr (per-word c)))))
 	(define more (max (part start 5) (top records (λ (c) (part c 5)))))
-	# what comes before an item and what `enter` keeps for its list are both within the share of its record
+	# what comes before an item and what `enter` keeps for its list are both within the share of its record. A share is for the sum of all that an
+	# item is lowered to, as if no branch were closed again
 	(define (share rs i a-word) (top rs (λ (c) (max (part c i) (* words (+ a-word (list-ref (per-word c) i)))))))
 	(define (out-share rs) (power (share rs 0 a-word)))
 	(define (change-share rs) (power (* change (share rs 1 changes-a-word))))
@@ -348,14 +375,15 @@
 		(is 'most-pushes pushes)
 		(is 'out-share (out-share small)) (is 'out-share-large (out-share records))
 		(is 'change-share (change-share small)) (is 'change-share-large (change-share records))
-		(is 'branch-share (power (* branch left)))
+		(is 'branch-share (power (* branch (top records (λ (c) (part c 2))))))
 		# what is there before the first record, and what the last item may take. A store is of 8 octets
 		(is 'out-slack (+ head (part start 0) octets (* more a-word) 8))
 		(is 'change-slack (* change (+ (part start 1) changes (* more changes-a-word))))
 		(is 'branch-slack (* branch opened))))
 
 (define (main sys)
-	(lets ((args (cdr (command-line sys))) (rows? (and (pair? args) (equal? (car args) "--rows"))) (names (if rows? (cdr args) args)))
+	(lets ((args (cdr (command-line sys))) (flag? (λ (s) (and (pair? args) (equal? (car args) s)))) (rows? (flag? "--rows"))
+			(names (if rows? (cdr args) args)))
 		(define (datums name)
 			(let ((text (read-file-string (sys-fs sys) name)))
 				(if text (map strip (read-datums name (string->bytes text))) (error "parts: cannot read " name))))
@@ -363,8 +391,8 @@
 		(define (line . xs) (string-append (foldr (λ (x r) (if (equal? r "") (str x) (string-append (str x) " " r))) "" xs) "\n"))
 		(define text
 			(if rows?
-				(foldr (λ (r s) (let ((c (caddr r))) (string-append (line (car r) (cadr r) (car c) (per-word c)) s))) "" (car t))
+				(foldr (λ (r s) (let ((c (caddr r))) (string-append (line (car r) (cadr r) (car c) (per-word c)) s))) "" (cadr t))
 				(string-append "# Written by parts.scm from the rows, see there: what an item takes at most, then the parts of the arena. A share is the octets for\n"
 					"# each 64 of the input, as many as a record has, rounded up to a power of 2, and a slack is added once\n"
-					(foldr (λ (d s) (string-append (str d) "\n" s)) "" (apply defines-of t)))))
+					(foldr (λ (d s) (string-append (str d) "\n" s)) "" (apply defines-of (cdr t))))))
 		(if (write-stdout sys text) 0 1)))

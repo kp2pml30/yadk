@@ -4,6 +4,8 @@
 # Memory: 1.5 GB for SXC. The compilers never free anything, 13 GB for the text of self.sh, 0.5 GB for the texts here
 # Usage: whole.sh SXC [YA-ELAB [DIR]], where DIR keeps TARGET.sx and TARGET.elf. `cmd/sxv-bootstrap.sh` makes SXC
 set -euo pipefail
+source "$(dirname "$0")/../../../elab/limited.sh"
+limit_script 8G "$@"
 sxc=$(realpath -e -- "$1") lisp=${2:-ya-elab}
 cd "$(dirname "$0")/../../.."
 dir=$(mktemp -d)

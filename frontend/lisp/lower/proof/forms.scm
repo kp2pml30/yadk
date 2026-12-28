@@ -84,7 +84,8 @@
 			(flat #"E. v (F2 = ll_const v /\ V = pr ll_value v) \/ E. g E. e (yb_at D g ll_env e /\ (
 				E. i E. j E. v (F2 = ll_var g i j /\ (ll_look e i j v /\ V = pr ll_value v)) \/
 				E. n E. b E. k (F2 = ll_closure n b g /\ (ll_enters P b (ll_entry mz mz) k /\ V = pr ll_value (lm_clo n b mz e))) \/
-				E. r (F2 = ll_rec r g /\ (lz_hasBodies P r /\ V = pr ll_env (lm_pair (ll_group r) e))))) \/
+				E. r (F2 = ll_rec r g /\ (lz_hasBodies P r /\ V = pr ll_env (lm_pair (ll_group r) e))) \/
+				E. x E. v (F2 = ll_bind g x /\ (yb_at D x ll_value v /\ V = pr ll_env (lm_pair (ll_args (lm_one v)) e))))) \/
 				E. b E. a E. k (F2 = ll_frame b a /\ (((yb_argsOk D a /\ lfNoZero a) /\ ll_enters P b (ll_resume (yb_args D a) mz) k) /\
 					V = pr ll_cont (pr b (yb_args D a)))) \/
 				E. x E. v E. z (F2 = ll_isFalse x /\ (yb_at D x ll_value v /\

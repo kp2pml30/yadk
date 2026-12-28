@@ -90,14 +90,14 @@
 		(define (sym-term l) (list 'sx_ldSym (nums l)))
 		(define (two-term a b) `(sx_ldPair ,a (sx_ldPair ,b (sx_ldNil))))
 		(define ok (sym-term '(79 107)))
-		(define slots `((0 ,ok) (1 (sx_ldNil)) (3 ,(two-term ok '(sx_ldNil))) (7 ,(two-term (sym-term '(69 114 114)) (sym-term '(105 111))))))
+		(define slots `((0 ,ok) (1 (sx_ldNil)) (3 ,(two-term ok '(sx_ldNil))) (7 ,(two-term (sym-term '(69 114 114)) (sym-term '(105 111)))) (8 (sx_ldTrue)) (9 (sx_ldFalse))))
 		(define (options env)
 			(let* ((all (map symbol->string (caddr (env-names env))))
 					(ends? (λ (s p) (let ((n (string-length s)) (m (string-length p))) (and (>= n m) (equal? (substring s (- n m) n) p)))))
 					(pick (λ (p) (map string->symbol (filter (λ (s) (ends? s p)) all)))))
 				(list
 					(cons 'intros
-						(append '(sx_isNat_Z sx_isNat_B0 sx_isNat_B1 sx_isNat_el sx_isList_Nil sx_isList_Cons sx_isLDatum_ldNil sx_isLDatum_ldSym sx_isLDatum_ldPair
+						(append '(sx_isNat_Z sx_isNat_B0 sx_isNat_B1 sx_isNat_el sx_isList_Nil sx_isList_Cons sx_isLDatum_ldNil sx_isLDatum_ldTrue sx_isLDatum_ldFalse sx_isLDatum_ldSym sx_isLDatum_ldPair
 								sx_isLConst_lvDatum sx_isLConst_el sx_isList_el ws_prSet)
 							(filter (λ (n) (equal? (substring (symbol->string n) 0 3) "sx_")) (pick "_set")) (pick "__rc_set") (pick "__rc_stepSet")))
 					(cons 'rules (append '(ws_fstPr ws_sndPr) (pick "__rc_app")))
@@ -198,5 +198,6 @@
 						(iand (iand ,(name 0) ,(name 1)) (iand (iand ,(name 2) ,(name 3)) (iand ,(name 4) (iand ,(name 5) ,(name 6))))))
 					(iand (iand ,(slot 0 ok-is ok-value) ,(slot 1 nil-is 'lpd_datumNil))
 						(iand ,(slot 3 (two-is ok-is nil-is) (two-value ok-is ok-value nil-is 'lpd_datumNil))
-							,(slot 7 (two-is (sym-is e) (sym-is io)) (two-value (sym-is e) (sym-value e) (sym-is io) (sym-value io))))))))
+							(iand ,(slot 7 (two-is (sym-is e) (sym-is io)) (two-value (sym-is e) (sym-value e) (sym-is io) (sym-value io)))
+								(iand ,(slot 8 'sx_isLDatum_ldTrue 'lpd_datumTrue) ,(slot 9 'sx_isLDatum_ldFalse 'lpd_datumFalse))))))))
 		))
