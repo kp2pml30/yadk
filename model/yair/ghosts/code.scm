@@ -4,7 +4,7 @@
 		(core mm1)
 		(logic zf context)
 		(only (model amd64 mem sem) bkM-nat)
-		(only (model yair bottom access) el el-ex el-and el-or leaf ex inj pS ne)
+		(only (model yair bottom access) el el-ex el-and el-or leaf ex inj pS ne sel)
 		(prefix (only (model yair ghosts memory) F) model/yair/ghosts/memory:)
 		(prefix (only (logic sep safe) F) logic/sep/safe:))
 	(export F)
@@ -24,6 +24,43 @@
 			#"yg_ok P L n Q G K -> (yg_mem m /\ yg_in m h) /\ h ec. Q -> yg_safe P L n m G K" '(Lsyl (!! eal h) (!! eal m)))
 		(theorem F pub yg_okLe ((P L Q R G K class) (n set)) #"sp_le R Q -> yg_ok P L n Q G K -> yg_ok P L n R G K"
 			'(exp (!! iald m (!! iald h (exp (Lmpd (iand (Lsyl anl anr) (sylc (!! sp_leAt h) (Lsyl anl anl) (Lsyl anr anr))) (Lsyl (!! yg_okAt m h) (Lsyl anr anl))))))))
+		# A part of a piece says less
+		(theorem F yg_subEl ((a h set) (C class) (bound x set)) #"yg_sub a h -> C e. a -> C e. h"
+			'(!! yg_putEl x (Lsyl (!! yg_elI x) (iand anrl (sylc (!! yg_subAt x) anl anrr)))))
+		(theorem F yg_inSub ((M class) (a h set)) #"yg_in M h /\ yg_sub a h -> yg_in M a"
+			(named '(iand
+				(!! iald u (!! iald i (!! iald b (iand
+					(syld (eord (syl6 orl (Lsyl yg_subEl anr)) (syl6 orr (Lsyl yg_subEl anr))) (Lsyl anl (Lsyl (!! yg_inAt u i b) anl)))
+					(syld (Lsyl yg_subEl anr) (Lsyl anr (Lsyl (!! yg_inAt u i b) anl)))))))
+				(!! iald u (!! iald i (!! iald b (!! iald c (Lmpd (Lsyl (!! eal c) (Lsyl (!! eal b) (Lsyl (!! eal i) (Lsyl (!! eal u) (Lsyl anr anl)))))
+					(con3d (exp (iand (sylc yg_subEl (Lsyl anr anl) anrl) (sylc yg_subEl (Lsyl anr anl) anrr))))))))))))
+		(theorem F pub yg_okDrop ((P L Q R G K class) (n set)) #"yg_ok P L n Q G K -> yg_ok P L n (yg_and Q R) G K"
+			'(!! iald m (!! iald h (impd (exp (!! yg_andE a e (sylc (!! yg_okAt m a) (Lsyl anl anr) (iand
+				(iand (Lsyl anl (Lsyl anr anr)) (Lsyl yg_inSub (iand (Lsyl anr (Lsyl anr anr)) (Lsyl yg_subA (Lsyl anl anl))))) (Lsyl anrl anl)))))))))
+		(theorem F yg_safeAt ((P L M G K class) (n set) (bound t set))
+			#"yg_safe P L n M G K -> t = yb_state M G K -> sp_safe (yg_go P L) (yg_bad P L) n t" '(!! eal t))
+		# Fewer steps are fine too, and 0 always: so a rule may take a number of steps with 1 before it
+		(theorem F yg_okLess ((P L Q G K class) (bound n m set)) #"finiteNat n /\ zSucc n m -> yg_ok P L m Q G K -> yg_ok P L n Q G K"
+			(named '(exp (!! iald u (!! iald h (exp (!! iald s (exp (sylc (!! sp_safeLess m)
+				(iand (Lsyl (imp finiteStep) (Lsyl anl anll)) (mpbird (Lsyl succMember (Lsyl anr (Lsyl anl anll))) (La1i (orr (ax_mp eqid Lid)))))
+				(Lmpd anr (Lsyl (!! yg_safeAt s) (sylc (!! yg_okAt u h) (Lsyl anr anll) anlr))))))))))))
+		(theorem F yg_okNone ((P L Q G K class) (n set)) #"zEmpty n -> yg_ok P L n Q G K"
+			(named '(!! iald u (!! iald h (a1d (!! iald s (a1d sp_safeNone)))))))
+		(def F local yg_nat ((dummy n k set)) class #"{n | zEmpty n \/ E. k (finiteNat k /\ zSucc k n)}")
+		(theorem F yg_natAt ((n set) (bound k set)) #"n ec. yg_nat <-> zEmpty n \/ E. k (finiteNat k /\ zSucc k n)"
+			(named '(!! mBeta x (oreqd (!! aleqd y (noteqd yg_flip)) (!! exeqd k (aneq2d (!! aleqd i (bieq1d yg_flip))))))))
+		(theorem F yg_natFin ((bound n k set)) #"zEmpty n \/ E. k (finiteNat k /\ zSucc k n) -> finiteNat n"
+			'(eori finiteZero (!! eex k (imp finiteStep))))
+		(theorem F yg_natCase ((bound n k set)) #"finiteNat n -> zEmpty n \/ E. k (finiteNat k /\ zSucc k n)"
+			(proof
+				(ind #"zIndC yg_nat"
+					(ax_mp tru (iand (!! iald z (exp (Lsyl (bi2i (!! yg_natAt j)) (orld anr))))
+						(!! iald a (!! iald b (exp (exp (Lsyl (bi2i (!! yg_natAt a)) (orrd (Lsyl (!! iex a)
+							(iand (Lsyl (!! yg_natFin a j) (Lsyl (bi1i (!! yg_natAt j)) anlr)) anr)))))))))))
+				(Lsyl (bi1i (!! yg_natAt k)) (finiteInduction ind))))
+		(theorem F yg_okPred ((P L Q G K class) (bound n k set) (A (wff n)) (hf #"A -> finiteNat n") (h #"A /\ (finiteNat k /\ zSucc k n) -> yg_ok P L n Q G K"))
+			#"A -> yg_ok P L n Q G K"
+			'(Lmpd (Lsyl (!! yg_natCase n k) hf) (eord (La1i yg_okNone) (Lcom12 (!! eex k (Lcom12 (exp h)))))))
 		(define V 'yg_setS)
 		(define (n k) (list 'yg_setN (bkM-nat k)))
 		# The step of an indirect jump
@@ -133,9 +170,7 @@
 		(theorem F yg_codeAt ((P L S W Q class) (n set) (bound j g h m k set))
 			#"yg_code P L n S W Q -> (j es. n /\ yb_blockAt P L S W k) /\ ((yg_env g /\ yb_types g = S) /\ pr g h e. Q) -> yg_mem m /\ yg_in m h -> yg_safe P L j m g k"
 			(named '(Lsyl (!! eal k) (Lsyl (!! eal m) (Lsyl (!! eal h) (Lsyl (!! eal g) (Lsyl (!! eal j) anr)))))))
-		(theorem F yg_safeAt ((P L M G K class) (n set) (bound t set))
-			#"yg_safe P L n M G K -> t = yb_state M G K -> sp_safe (yg_go P L) (yg_bad P L) n t" '(!! eal t))
-		(theorem F yg_typesC ((G H class)) #"G = H -> yb_types G = yb_types H" (proof (by congr)))
+		(theorem F yg_typesC((G H class)) #"G = H -> yb_types G = yb_types H" (proof (by congr)))
 		(theorem F yg_toE ((P L M G A W class) (t set) (bound j set))
 			#"yg_to P L M G A W t -> E. j (t = yb_state M (yb_args G A) j /\ yb_blockAt P L (yb_types (yb_args G A)) W j)" 'Lid)
 		# The jump by the contract `Q` of the code, with 1 step less
@@ -173,13 +208,28 @@
 						(mpbid (Lsyl yg_jiOkC ,eqs) (Lsyl (!! yg_jiSets n m g c a w) (mpbird (Lsyl yg_jiPC ,eqs) (Lsyl anr an4l)))))))))))
 		(theorem F yg_jiS ((P L S T Q G C W class) (m set))
 			#"S = T -> (yb_at G C (yb_code S) W /\ yg_code P L m S W Q <-> yb_at G C (yb_code T) W /\ yg_code P L m T W Q)" (proof (by congr)))
-		(theorem F pub yg_okJumpInd ((P L S W Q R G C A class) (bound n m h set))
-			#"finiteNat n /\ zSucc n m -> (yg_env G /\ (yg_set C /\ (yg_set A /\ yg_set W))) /\ (yb_argsOk G A /\ (S = yb_types (yb_args G A) /\ yb_at G C (yb_code S) W)) -> yg_code P L m S W Q -> A. h (h ec. R -> pr (yb_args G A) h e. Q) -> yg_ok P L m R G (yb_jumpInd C A)"
-			(let ((x (λ (p) `(Lsyl ,p anllr)))
-					(all '(Lsyl (mpbid (Lsyl yg_jiS (Lsyl anl anl)) (iand (Lsyl anr anl) anr)) (iand (Lsyl anrr anllr) anlr))))
-				`(exp (exp (exp (sylc (!! yg_jiAll n m)
+		(theorem F pub yg_okJumpInd ((P L S W Q R G C A class) (bound n h set))
+			#"finiteNat n -> (yg_env G /\ (yg_set C /\ (yg_set A /\ yg_set W))) /\ (yb_argsOk G A /\ (S = yb_types (yb_args G A) /\ yb_at G C (yb_code S) W)) -> yg_code P L n S W Q -> A. h (h ec. R -> pr (yb_args G A) h e. Q) -> yg_ok P L n R G (yb_jumpInd C A)"
+			(let ((x (λ (p) `(Lsyl ,p ,(at 4 1))))
+					(all `(mpbid (Lsyl yg_jiS (Lsyl anrl ,(snd (at 4 1)))) (iand (Lsyl anrr ,(snd (at 4 1))) ,(at 4 2)))))
+				`(exp (exp (exp (!! yg_okPred n k an3l (sylc (!! yg_jiAll k n)
 					(iand (iand (Lsyl yg_envIs ,(x 'anll)) ,(x '(Lsyl anl anlr))) (iand ,(x '(Lsyl anrl anlr)) ,(x '(Lsyl anrr anlr))))
-					(iand (iand an3l (iand (iand ,(x 'anll) ,(x 'anrl)) (Lsyl anl ,all))) (iand (Lsyl anr ,all) anr))))))))
+					(iand (iand anr (iand (iand ,(x 'anll) ,(x 'anrl)) ,(fst all))) (iand ,(snd all) ,(at 4 3))))))))))
+		# A jump without arguments
+		(theorem F yg_noEl ((A class) (q wff)) #"A e. mz -> q" '(Lsyl (!! eex x (sylc absurd (La1i mNoBits) anr)) (bi1i (!! df_clel x))))
+		(theorem F yg_noArgs ((G class)) #"yb_args G mz = mz"
+			'(!! ax_gen t (ibii (Lsyl (!! eex i (!! eex v (Lsyl (!! eex x (Lsyl yg_noEl anl)) anr))) (bi1i relationBit)) (sylc absurd (La1i mNoBits) Lid))))
+		(theorem F yg_noTypes () #"yb_types mz = mz"
+			'(!! ax_gen t (ibii (Lsyl (!! eex i (!! eex v (Lsyl (!! eex x yg_noEl) anr))) (bi1i relationBit)) (sylc absurd (La1i mNoBits) Lid))))
+		(theorem F yg_noOk ((G class)) #"yb_argsOk G mz"
+			(named '(ax_mp tru (iand (!! iald i (!! iald x (La1i yg_noEl))) (!! iald i (!! iald x (!! iald y (La1i yg_noEl))))))))
+		(theorem F yg_allC ((A B R Q class) (bound h set)) #"A = B -> (A. h (h ec. R -> pr A h e. Q) <-> A. h (h ec. R -> pr B h e. Q))" (proof (by congr)))
+		(theorem F pub yg_okReturn ((P L W Q R G C class) (bound n h set))
+			#"finiteNat n -> (yg_env G /\ (yg_set C /\ yg_set W)) /\ yb_at G C (yb_code mz) W -> yg_code P L n mz W Q -> A. h (h ec. R -> pr mz h e. Q) -> yg_ok P L n R G (yb_jumpInd C mz)"
+			`(exp (exp (exp (Lmpd (mpbird (La1i (ax_mp yg_noArgs yg_allC)) anr) (Lmpd anlr (Lmpd
+				(iand (iand ,(sel (at 3 1) 'anl 'anl) (iand ,(sel (at 3 1) 'anl 'anr 'anl) (iand (La1i ,(n 0)) ,(sel (at 3 1) 'anl 'anr 'anr))))
+					(iand (La1i yg_noOk) (iand (La1i (Teqcom (Teqtr (ax_mp yg_noArgs yg_typesC) yg_noTypes))) ,(snd (at 3 1)))))
+				(Lsyl (!! yg_okJumpInd n h) an3l))))))))
 
 		# The ops. What a ghost of a word gives of the memory
 		(theorem F yg_ownSlice ((M U A K X R class) (h set))
@@ -265,10 +315,11 @@
 						(k (Lsyl ,nat-of-size (Lsyl anl (Lsyl anr (Lsyl anr ,p))))) (x (Lsyl yg_natSet (Lsyl anrl (Lsyl anr (Lsyl anr (Lsyl anr ,p))))))
 						(v (Lsyl anl anlr)) (j (Lsyl anr anlr)))
 					'yg_ldPC 'yg_ldOkC '(!! yg_ldSets n m g a y k x v j))))
-		(theorem F pub yg_okLoad ((P L U A Y K X R G V J class) (bound n m set))
-			#"finiteNat n /\ zSucc n m -> (yg_env G /\ pNat A) /\ (yg_set Y /\ (yg_set V /\ yg_set J)) -> yg_share U -> yb_at G Y (yb_bv u40) A /\ (mem_raw_size K /\ yb_bits (pMul u8 K) X) -> yg_ok P L n (yg_and (yg_own U A K X) R) (yb_set G V (pr (yb_bv (pMul u8 K)) X)) J -> yg_ok P L m (yg_and (yg_own U A K X) R) G (yb_let V (mem_raw_load Y K) J)"
-			`(exp (exp (exp (exp (Lsyl (!! yg_ldAll n m) (iand ,(snd (at 4 1)) (iand (iand ,(up 4)
-				(iand (iand ,(fst (fst (at 4 1))) ,(fst (at 4 3))) (iand (iand ,(snd (fst (at 4 1))) ,(at 4 2)) ,(snd (at 4 3))))) anr))))))))
+		(theorem F pub yg_okLoad ((P L U A Y K X R G V J class) (bound n set))
+			#"finiteNat n -> (yg_env G /\ pNat A) /\ (yg_set Y /\ (yg_set V /\ yg_set J)) -> yg_share U -> yb_at G Y (yb_bv u40) A /\ (mem_raw_size K /\ yb_bits (pMul u8 K) X) -> yg_ok P L n (yg_and (yg_own U A K X) R) (yb_set G V (pr (yb_bv (pMul u8 K)) X)) J -> yg_ok P L n (yg_and (yg_own U A K X) R) G (yb_let V (mem_raw_load Y K) J)"
+			`(exp (exp (exp (exp (!! yg_okPred n k an4l (Lsyl (!! yg_ldAll k n) (iand ,(snd (at 5 1)) (iand (iand anr
+				(iand (iand ,(fst (fst (at 5 1))) ,(fst (at 5 3))) (iand (iand ,(snd (fst (at 5 1))) ,(at 5 2)) ,(snd (at 5 3)))))
+				(sylc (!! yg_okLess k n) anr anlr))))))))))
 
 		# A store
 		(theorem F yg_ownWrites ((M A K X O R class) (h set))
@@ -331,8 +382,9 @@
 						(k (Lsyl ,nat-of-size (Lsyl anl (Lsyl anr (Lsyl anr ,p))))) (x (Lsyl yg_natSet (Lsyl anrl (Lsyl anl (Lsyl anr (Lsyl anr (Lsyl anr ,p)))))))
 						(z (Lsyl anl anlr)) (j (Lsyl anr anlr)))
 					'yg_sdPC 'yg_sdOkC '(!! yg_sdSets n m g a y k x z j))))
-		(theorem F pub yg_okStore ((P L A Y Z K X O R G J class) (bound n m set))
-			#"finiteNat n /\ zSucc n m -> (yg_env G /\ pNat A) /\ (yg_set Y /\ (yg_set Z /\ yg_set J)) -> (yb_at G Y (yb_bv u40) A /\ yb_at G Z (yb_bv (pMul u8 K)) X) /\ (mem_raw_size K /\ (yb_bits (pMul u8 K) X /\ yb_bits (pMul u8 K) O)) -> yg_ok P L n (yg_and (yg_own yg_all A K X) R) G J -> yg_ok P L m (yg_and (yg_own yg_all A K O) R) G (yb_do (mem_raw_store Y K Z) J)"
-			`(exp (exp (exp (Lsyl (!! yg_sdAll n m) (iand ,(snd (at 3 1)) (iand (iand ,(up 3)
-				(iand (iand ,(fst (fst (at 3 1))) ,(fst (at 3 2))) (iand ,(snd (fst (at 3 1))) ,(snd (at 3 2))))) anr)))))))
+		(theorem F pub yg_okStore ((P L A Y Z K X O R G J class) (bound n set))
+			#"finiteNat n -> (yg_env G /\ pNat A) /\ (yg_set Y /\ (yg_set Z /\ yg_set J)) -> (yb_at G Y (yb_bv u40) A /\ yb_at G Z (yb_bv (pMul u8 K)) X) /\ (mem_raw_size K /\ (yb_bits (pMul u8 K) X /\ yb_bits (pMul u8 K) O)) -> yg_ok P L n (yg_and (yg_own yg_all A K X) R) G J -> yg_ok P L n (yg_and (yg_own yg_all A K O) R) G (yb_do (mem_raw_store Y K Z) J)"
+			`(exp (exp (exp (!! yg_okPred n k an3l (Lsyl (!! yg_sdAll k n) (iand ,(snd (at 4 1)) (iand (iand anr
+				(iand (iand ,(fst (fst (at 4 1))) ,(fst (at 4 2))) (iand ,(snd (fst (at 4 1))) ,(snd (at 4 2)))))
+				(sylc (!! yg_okLess k n) anr anlr)))))))))
 ))
