@@ -59,7 +59,7 @@
 	(any-write-octets 64 o 0 (<< r 1))
 	(ref_new 2 8 (got-list (o k rt)) (no-memory ())))
 (block number-big ((o any) r (k any) (rt any))
-	(put-digit o 0 (low r)) (put-digit o 1 (>> r 32))
+	(let d (digits-of o 2)) (put-digit d 0 (low r)) (put-digit d 1 (>> r 32))
 	(let n (if (< r #x100000000) 1 2))
 	(any-write-octets 64 o 0 (+ heap (<< n 4) 2))
 	(ref_new 2 8 (got-list (o k rt)) (no-memory ())))
@@ -157,9 +157,10 @@
 		(let y (if (< x small-end) x (- x #x40000000)))
 		(jump file (f next m y rt k rt)))
 	(let c (count-of z))
-	(let high (if (= c 2) (digit s 1) 0))
+	(let d (digits-of s c))
+	(let high (if (= c 2) (digit d 1) 0))
 	# -2^63 stands for what 64 bits don't hold, as Linux refuses it too
-	(let y (if (if (< c 3) (< high heap) (const 1 0)) (int_xor (+ (digit s 0) (<< high 32)) (- 0 (sign-bit z))) #x8000000000000000))
+	(let y (if (if (< c 3) (< high heap) (const 1 0)) (int_xor (+ (digit d 0) (<< high 32)) (- 0 (sign-bit z))) #x8000000000000000))
 	(jump file (f next m y rt k rt)))
 
 # the end with the status that has the word W, but 2 is only for a program that gives up

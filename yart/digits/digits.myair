@@ -1,0 +1,136 @@
+# Natural numbers of any size as spans of digits: 32 bits each, in 8 octets, the lowest one first; a digit is always below 2^32. Nothing is
+# allocated here. TO, A, B, Q and R are names of spans whose lengths are multiples of 8, C, N and the like names or numbers
+
+(define low-mask #xFFFFFFFF)
+(define top-bit #x80000000)
+
+(macro (digits s) (>> (span_len s) 3))
+(macro (digit s i) (span_load 64 s (<< i 3)))
+(macro (put-digit s i x) (span_store 64 s (<< i 3) x))
+(macro (low x) (int_and x low-mask))
+# a digit of ones if P is 1, of zeros if it is 0
+(macro (ones p) (int_mul p low-mask))
+# digit I of S turned to the left by K bits, K below 32, with those of the digit below it and more than 32 bits
+(macro (turned-digit s i k) (int_or (int_shlBy (digit s i) k) (int_lshrBy (if (= i 0) 0 (digit s (- i 1))) (- 32 k))))
+
+# TO has A's count or more
+(macro (copy-digits to a)
+	(begin (let n (digits a)) (loop copy ((i 0)) (when (< i n) (put-digit to i (digit a i)) (copy (+ i 1))))))
+(macro (turn-digits to)
+	(begin (let n (digits to)) (loop turn ((i 0)) (when (< i n) (put-digit to i (int_xor (digit to i) low-mask)) (turn (+ i 1))))))
+
+# N becomes how many digits of A are left without the zeros at its end, 1 or more, for the item THEN
+(macro (count-digits a n then)
+	(loop count ((n (digits a)))
+		(when (< 1 n) (when (= (digit a (- n 1)) 0) (count (- n 1))))
+		then))
+# 1 of 3 items, for A and B with the same count
+(macro (compare-digits a b less equal greater)
+	(loop compare ((j (digits a)))
+		(if (= j 0)
+			equal
+			(begin
+				(let i (- j 1))
+				(let x (digit a i))
+				(let y (digit b i))
+				(when (= x y) (compare i))
+				(if (< x y) less greater)))))
+
+# TO = A + B + C, or with TURNED A + (what the digits of B lack to ones) + C, where B has A's count or fewer and TO that of A. CARRY becomes
+# the 1 or 0 that is left, for the item THEN. A may be TO
+(macro (add-digits to a b turned c carry then)
+	(begin
+		(let all (ones turned))
+		(let n (digits a))
+		(let m (digits b))
+		(loop add ((i 0) (sum c))
+			(when (< i m)
+				(let s (+ (digit a i) (int_xor (digit b i) all) sum))
+				(put-digit to i (low s))
+				(add (+ i 1) (>> s 32)))
+			(loop add-rest ((i i) (carry sum))
+				(when (< i n)
+					(let s (+ (digit a i) all carry))
+					(put-digit to i (low s))
+					(add-rest (+ i 1) (>> s 32)))
+				then))))
+# TO = A + X, X a digit, as `add-digits`; with X = low-mask in each digit it is A - 1, and CARRY is 0 only if A was 0
+(macro (add-digit to a each c carry then)
+	(loop one-more ((i 0) (carry c))
+		(when (< i (digits a))
+			(let s (+ (digit a i) each carry))
+			(put-digit to i (low s))
+			(one-more (+ i 1) (>> s 32)))
+		then))
+
+# TO = A * B; TO has the counts of both together, all 0
+(macro (multiply-digits to a b)
+	(begin
+		(let n (digits a))
+		(let m (digits b))
+		(loop row ((j 0))
+			(when (< j m)
+				(let y (digit b j))
+				(loop column ((i 0) (c 0))
+					(let at (+ i j))
+					(if (< i n)
+						(begin
+							(let s (+ (int_mul (digit a i) y) (digit to at) c))
+							(put-digit to at (low s))
+							(column (+ i 1) (>> s 32)))
+						(put-digit to at c)))
+				(row (+ j 1))))))
+
+# Q = R / B, and R becomes the rest. The last digit of B isn't 0, that of R is, and Q has as many as R has more than B.
+# T is 1 more than the 32 bits of B from its first 1 on, and the window of R is the 64 bits at the same place, so their quotient times B is
+# never too much. It is taken off as often as it isn't 0; then the digit of R at TOP is 0, and B is taken off once more if R isn't below it
+(macro (divide-digits q r b)
+	(loop normal ((s 0) (last (digit b (- (digits b) 1))))
+		(when (< last top-bit) (normal (+ s 1) (<< last 1)))
+		(let m (digits b))
+		(let t (+ (turned-digit b (- m 1) s) 1))
+		(loop place ((j (digits q)))
+			(when (!= j 0)
+				(let at (- j 1))
+				(let top (+ at m))
+				(loop round ((d 0))
+					(let window (int_or (int_shlBy (digit r top) (+ s 32)) (turned-digit r (- top 1) s)))
+					(let e (int_divu window t))
+					(when (= e 0)
+						(loop compare ((h m))
+							(when (!= h 0)
+								(let g (- h 1))
+								(let x (digit r (+ at g)))
+								(let y (digit b g))
+								(when (= x y) (compare g))
+								(when (< x y) (put-digit q at d) (place at)))))
+					(let f (if (= e 0) 1 e))
+					(loop off ((g 0) (c 0))
+						(let to (+ at g))
+						(if (< g m)
+							(begin
+								(let times (+ (int_mul f (digit b g)) c))
+								(let x (- (+ (digit r to) (+ low-mask 1)) (low times)))
+								(put-digit r to (low x))
+								(off (+ g 1) (+ (>> times 32) (- 1 (>> x 32)))))
+							(put-digit r to (- (digit r to) c))))
+					(round (+ d f)))))))
+
+# TO = A moved to the left by Q digits and S bits, S below 32; TO has Q + 1 more than A. What comes in from the right are digits FILL
+(macro (shift-digits-left to a q s fill)
+	(loop fill-ones ((i 0))
+		(when (< i q) (put-digit to i fill) (fill-ones (+ i 1)))
+		(loop carry-up ((j 0) (c (int_lshrBy fill (- 32 s))))
+			(when (< j (digits a))
+				(let t (+ (int_shlBy (digit a j) s) c))
+				(put-digit to (+ q j) (low t))
+				(carry-up (+ j 1) (>> t 32)))
+			(put-digit to (+ q (digits a)) c))))
+# TO = A moved to the right in the same way, Q below its count; TO has Q fewer
+(macro (shift-digits-right to a q s)
+	(loop carry-down ((i 1) (t (int_lshrBy (digit a q) s)))
+		(when (< (+ q i) (digits a))
+			(let x (digit a (+ q i)))
+			(put-digit to (- i 1) (low (+ (int_shlBy x (- 32 s)) t)))
+			(carry-down (+ i 1) (int_lshrBy x s)))
+		(put-digit to (- i 1) t)))
