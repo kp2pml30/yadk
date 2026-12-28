@@ -103,11 +103,33 @@
 		(def F lm_out ((S T class)) class #"pr u2 (pr S T)")
 		(def F lm_in ((S class)) class #"pr (Tb1 u1) S")
 		(def F lm_inFailed () class #"pr (Tb1 u2) mz")
-		(def F lp_operation ((N A E V class) (dummy s t k n set)) wff
+		(def F lm_asked ((N X V class)) class #"pr (Tb0 (Tb1 u1)) (pr N (pr X V))")
+		(def F lm_exit ((C class)) class #"pr (Tb1 (Tb1 u1)) C")
+		(def F lp_failed ((V class) (dummy x set)) wff
+			(flat #"E. x (V = lp_two ln_err x /\ (((x = ln_none \/ x = ln_exists) \/ (x = ln_denied \/ x = ln_kind)) \/
+				((x = ln_full \/ x = ln_closed) \/ (x = ln_memory \/ x = ln_io))))"))
+		(def F lp_isFile ((F class) (dummy n set)) wff #"E. n (F = lp_nat n /\ paLT n (Tb1 u1) \/ F = lp_file n)")
+		(def F lp_isDir ((F class) (dummy n set)) wff #"E. n (F = lp_nat n \/ F = lp_file n)")
+		(def F lp_part ((F P S class)) class #"lm_pair F (lp_two (lp_nat P) (lp_bytes S))")
+		(def F lp_opens ((M D S class)) class #"lm_pair (lp_nat M) (lp_two D (lp_bytes S))")
+		(def F lp_place ((F M Z class)) class #"lm_pair F (lp_two (lp_nat M) Z)")
+		(def F lp_gives ((N X V class) (dummy f p s k n set)) wff
+			(flat #"N = ln_put /\ E. f E. p E. s E. k E. n (((X = lp_part f p s /\ lp_isFile f) /\ (bytes_seq s k /\ paLT p k)) /\
+					((V = lp_nat n /\ finiteNat n) /\ (paLT mz n /\ ~ paLT k (pAdd p n)))) \/
+				N = ln_get /\ E. f E. n E. s E. k (((X = lp_two f (lp_nat n) /\ lp_isFile f) /\ (paLT mz n /\ finiteNat n)) /\
+					(V = lp_bytes s /\ (bytes_seq s k /\ ~ paLT n k))) \/
+				N = ln_open /\ E. p E. f E. s E. k E. n (((X = lp_opens p f s /\ paLT p (Tb0 (Tb1 u1))) /\ (lp_isDir f /\ bytes_seq s k)) /\
+					(V = lp_file n /\ finiteNat n)) \/
+				N = ln_seek /\ E. f E. p E. s E. k E. n (((X = lp_place f p s /\ lp_isFile f) /\
+					(paLT p (Tb1 u1) /\ (finiteNat k /\ (s = lp_nat k \/ s = lp_neg k)))) /\ (V = lp_nat n /\ finiteNat n)) \/
+				N = ln_close /\ (E. n X = lm_one (lp_file n) /\ V = lm_nil)"))
+		(def F lp_operation ((N A E V class) (dummy s t k n v w set)) wff
 			(flat #"N = ln_write /\ E. s E. k E. t (((A = lm_one (lp_bytes s) /\ bytes_seq s k) /\ (E = lm_out s t /\ io_starts s t)) /\
 					(t = s /\ V = lm_one (lp_ok lm_nil) \/ ~ t = s /\ V = lm_one lp_errIo)) \/
 				N = ln_read /\ E. n ((A = lm_one (lp_nat n) /\ (paLT mz n /\ finiteNat n)) /\ (E = lm_inFailed /\ V = lm_one lp_errIo \/
 					E. s E. k ((bytes_seq s k /\ ~ paLT n k) /\ (E = lm_in s /\ V = lm_one (lp_ok (lp_bytes s)))))) \/
-				(N = ln_fail /\ V = mz) /\ E. s E. k ((A = lm_one (lp_utf8 s) /\ bytes_seq s k) /\ E = lm_err s)"))
+				(N = ln_fail /\ V = mz) /\ E. s E. k ((A = lm_one (lp_utf8 s) /\ bytes_seq s k) /\ E = lm_err s) \/
+				E. v E. w ((lp_gives N A v /\ (w = lp_ok v \/ lp_failed w)) /\ (E = lm_asked N A w /\ V = lm_one w)) \/
+				(N = ln_exit /\ V = mz) /\ E. n ((A = lm_one (lp_nat n) /\ (paLT n (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))) /\ ~ n = u2)) /\ E = lm_exit n)"))
 		(def F lp_operations ((dummy n y a e v set)) class
 			#"relationClass n y (E. a E. e E. v (y = pr a (pr e v) /\ lp_operation n a e v))")))

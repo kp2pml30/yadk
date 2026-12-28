@@ -19,6 +19,7 @@ bash frontend/lisp/tests/integers.sh "$elab/bin/ya-elab"
 bash frontend/lisp/tests/bits.sh "$elab/bin/ya-elab"
 bash frontend/lisp/tests/core.sh "$elab/bin/ya-elab"
 bash frontend/lisp/tests/core-collector.sh "$elab/bin/ya-elab"
+bash frontend/lisp/tests/files.sh "$elab/bin/ya-elab"
 package=$(nix build --no-link --print-out-paths .#ya-lisp)
 bash frontend/lisp/tests/calls.sh "$package/bin/ya-lisp"
 bash frontend/lisp/tests/diff.sh "$package/bin/ya-lisp" 1 200 2

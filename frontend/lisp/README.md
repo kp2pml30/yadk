@@ -41,6 +41,41 @@ ya-elab -I elab -I . frontend/lisp/tests/core-elf.scm PROGRAM.core PROGRAM
 		(print "octets: " (length input))))
 ```
 
+The operations, each at most 1 system call but for `write` and `fail`:
+
+| Action | What | Gives |
+|---|---|---|
+| `(write OCTETS)` | all of them to stdout | `(Ok ())` or `(Err io)` |
+| `(put FILE POSITION OCTETS)` | 1 write of those from the position on; for a file 1 is stdout, 2 stderr | `(Ok COUNT)`, at least 1 and maybe not all |
+| `(read N)` | up to N octets of stdin | `(Ok OCTETS)`, none at the end, or `(Err io)` |
+| `(fail TEXT)` | the text to stderr, then the end with status 1 | |
+| `(get FILE N)` | 1 read of up to N octets; 0 is stdin | `(Ok OCTETS)`, none at the end |
+| `(open MODE DIRECTORY PATH)` | opens the path, octets; directory 0 is the current one, and absolute paths work there too | `(Ok FILE)` |
+| `(seek FILE FROM OFFSET)` | goes to the offset from the start, 0, from the present position, 1, or from the end, 2 | `(Ok POSITION)`, from the start |
+| `(close FILE)` | can't fail and says nothing about what was written; nothing for a closed file. The end of the program closes the others | `(Ok ())` |
+| `(sync FILE)` | whether all that was written has reached the storage | `(Ok ())` |
+| `(exit STATUS)` | the end with 0 to 125, but not with 2, which is that of a program that gave up | |
+
+Any other argument ends the program with an error. The modes of `open` are 0 to read, 1 to write from empty, 2 to append, 3 to write a
+file that isn't there yet, 4 a directory, for `open` only, and 5 to read and write a file that is there. `put`, `get`, `open`, `seek` and
+`sync` give `(Err REASON)` when they fail: `none`, there is no such file; `exists`; `denied`; `kind`, a directory where it takes a file, a
+file where it takes a directory, or a file that can't do this; `full`; `closed`; `memory`; or `io`, all else. The system may give the number
+of a closed file to another one; the old one is refused then. The runtime keeps nothing back, so `flush` of the library is always
+`(Ok ())`; a program that has to know calls it before `close` all the same. More than 65536 files open at once make the program give up.
+
+Compiled to WASM, `put` and `get` work on the 3 streams, and `open` gives `(Err io)`. A `get` that fails there may lose octets that had
+arrived. All this is tested and not proved.
+
+Of the library, `print` and `display` write to stdout, `print-error` to stderr, and `put-all` writes all octets to a file. By the name of a
+file, a text: `read-file`, `read-text`, `write-file`, `append-file` and `copy-file`; `with-file`, which closes it behind an action;
+and on an open one `fold-chunks` and `fold-lines`, which don't hold all of it at once:
+
+```scheme
+(define main
+	(with-file 0 "notes" (lambda (file)
+		(fold-lines file (lambda (n line) (do (print n ": " (bytes->string line)) (pure (list 'Ok (+ n 1))))) 1))))
+```
+
 `tests/programs/` has larger ones. `check.sh` runs all tests but the fixpoint of the compiler (`tests/fixpoint.sh`). The proofs
 have no gate any more, so nothing says that they still hold for the code as it is. `source/runs` proves of the short cases of `tests/cases.scm` that the evaluator of the
 tests, `source/eval.scm`, does what the meaning says.
@@ -119,7 +154,7 @@ each object also has its header.
 | `<` | 32 n + 28 | 0 | `lz_belowPaid`, from `below` |
 | `*` | 32 ((n + 1) m + 2 (n + m)) + 78 | 8 (n + m + 1) + 8 | `lz_timesPaid`, from `operate` |
 
-They are in `lower/proof/{measured,matched,grid}.mm0`, and hold for any run, whatever is in the digits. So a sum has room for at most
+They were proved in commit 2a4b49481, in `lower/proof/{measured,matched,grid}.mm0` there, and hold for any run, whatever is in the digits. So a sum has room for at most
 1 digit more than its longer operand. Proved per block only, no theorem joins them to a whole program. Not in them:
 
 - What comes before these blocks: finding the primitive, and for `+ - *` 16 octets for the digit of each small operand

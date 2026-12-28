@@ -1,4 +1,0 @@
-import "ready.mm0";
-import "sums.mm0";
---| What the primitive `I` gives for the 2 values `A` and `B` as numbers
-def lz_sums (I A B: class) (.v: set): class = $ {v | lp_arith I A B v \/ lp_bits I A B v} $;

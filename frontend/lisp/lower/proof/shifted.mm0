@@ -1,7 +1,0 @@
-import "leftmade.mm0";
-import "rightmade.mm0";
-import "digitbits.mm0";
-import "digitnew.mm0";
---| `lz_trimsTo` for each new object, with any number of digits
-def lz_trimsNew (U I T P Y C L H M S F Z G V: class) (.o .n: set): wff = $ A. o A. n (pNat n /\ (~ n = mz /\ paLT n u100000000) ->
-  lz_trimsTo U I T P Y C L H M S (yo_ofObj o) F Z n G V) $;

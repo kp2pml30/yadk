@@ -1,11 +1,11 @@
-# The runner of ../lower/runtime.yair and its operations on the machine of YAIR with objects: `pure`, `bind`, `write`, `read`, `fail`
+# The runner of ../lower/runtime.yair and its operations on the machine of YAIR with objects: `pure`, `bind`, `write`, `read`, `fail`, `put`, `exit`
 # Usage: runner.scm DIR, where DIR/echo.elf becomes a program that writes what it reads
 (import (owl toplevel) (ya sys) (only (frontend lisp tests runtime) runtime) (frontend lisp tests by-hand))
 
 (define (action n e) (list 'type (list 'quote n) e))
 (define (pure e) (action 'pure e))
 (define (bind m f) (action 'bind (list 'cons m f)))
-(define (op n e) (action 'op (list 'cons (list 'quote n) (list 'cons e ''()))))
+(define (op n . es) (action 'op (list 'cons (list 'quote n) (foldr (λ (e l) (list 'cons e l)) ''() es))))
 # the same as constants
 (define (write-now s) (list 'quote (typed 'op (list 'write (octets (string->bytes s))))))
 (define done (list 'quote (typed 'pure '())))
@@ -99,6 +99,45 @@
 					(same x (list 1 '() (said (vector-ref (vector-ref x 2) 1))) (first3 (ends (lowered run (then (op 'fail (built x)) (write-now "a"))) '() 4096 plenty 0)))
 					(fails (op 'fail (built x)) '())))
 			values-of-each-kind)
+
+		# `put` and `exit` with values of every kind in each place
+		(let ((abc (octets '(97 98 99))) (put (λ (f p s) (op 'put f p s))) (counts (λ (n) (list 'Ok n))))
+			(for-each
+				(λ (x)
+					(let ((b (built x)))
+						(fails (op 'put b) '())
+						(fails (op 'put 1 b) '())
+						(fails (op 'put 1 0 (built abc) b) '())
+						# the arguments as 1, and a list that ends otherwise
+						(fails (op 'put (list 'cons 1 (list 'cons 0 (built abc)))) '())
+						(if (not (null? x)) (fails (action 'op (list 'cons ''put (list 'cons 1 (list 'cons 0 (list 'cons (built abc) b))))) '()))
+						(fails (op 'exit 1 b) '())
+						(fails (op 'other 1 0 b) '())
+						(if (not (member x '(0 1 2))) (fails (put b 0 (built abc)) '()))
+						(if (member x '(0 1 2))
+							(ends-well (gives (put 1 b (built abc)) (counts (- 3 x))) (append (drop '(97 98 99) x) t))
+							(fails (put 1 b (built abc)) '()))
+						(if (and (octets? x) (pair? (vector-ref x 1)))
+							(ends-well (gives (put 1 0 b) (counts (length (vector-ref x 1)))) (append (vector-ref x 1) t))
+							(fails (put 1 0 b) '()))
+						(if (and (integer? x) (<= 0 x 125) (not (= x 2)))
+							(check (then (write-now "a") (then (op 'exit b) (write-now "b"))) '() 4096 0 x '(97))
+							(fails (op 'exit b) '()))))
+				(append '(3 125 126 127 255 256) values-of-each-kind))
+			(same 'put-2 (list 0 t '(98 99)) (first3 (ends (lowered run (gives (put 2 1 (built abc)) (counts 2))) '() 4096 plenty 0)))
+			(for-each
+				(λ (n)
+					(for-each
+						(λ (p)
+							(for-each
+								(λ (chunk)
+									(let* ((l (letters n)) (e (λ (r) (replaced 65536 24 (lowered run (gives (put 1 p (constant (octets l))) r))))) (moved (min chunk (min 24 (- n p)))))
+										(same (list 'put n p chunk) (list 0 (append (take (drop l p) moved) t) '()) (first3 (ends (e (counts moved)) '() chunk plenty 0)))
+										# the 1st call maps the buffer
+										(same (list 'put n p 'fails) (list 0 t '()) (first3 (ends (e io) '() chunk plenty 2)))))
+								'(1 23 24 4096)))
+						(filter (λ (p) (< p n)) '(0 1 23 24 25))))
+				'(1 8 23 24 25 48 60)))
 
 		# writes and reads of every length around that of the buffer, here 24, in pieces of every size; each system call that fails
 		(define (small e) (replaced 65536 24 (lowered run e)))

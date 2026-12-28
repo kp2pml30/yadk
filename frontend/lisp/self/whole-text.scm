@@ -1,7 +1,7 @@
 # The text of whole.scm for the SX compiler: `sx-equal?` is a function for its type, and the runtime and the room are constants. PASSES
 # is what the program does, to measure it: `push`, `lower` or `bottom` stop there and give no octets
 # Usage: whole-text.scm TARGET OUT [PASSES]
-(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (frontend lisp self target) (only (frontend lisp tests runtime) runtime)
+(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (frontend lisp self target)
 	(only (frontend sx text join) sx-join))
 
 (define names '((lz-index . lc-same-key) (cg-index . lc-same-pair)))
@@ -24,7 +24,7 @@
 	(lets ((args (cdr (command-line sys))) (fs (sys-fs sys)) (target (string->symbol (car args)))
 			(name (string->symbol (str "sx-lisp-" target))) (passes (if (null? (cddr args)) 'all (string->symbol (caddr args))))
 			(forms (force-ll (read-ll (list->string (sx-join fs '(".") "frontend/lisp/self/whole.scm" name)))))
-			(run (list 'quote (datum (target-runtime target (runtime fs))))) (room (list 'quote (datum (target-room target))))
+			(run (list 'quote (datum (target-runtime target)))) (room (list 'quote (datum (target-room target))))
 			(only (λ (e) (list 'match e '((quote None) (quote LcRefused)) '(_ (quote (ok Nil))))))
 			(body
 				(case passes

@@ -1,7 +1,0 @@
-import "digitnew.mm0";
-import "aside.mm0";
-import "beside.mm0";
-import "thens.mm0";
---| Of 2 new objects either one may be taken as the last one made, so that the program may write to both
-theorem lz_madeTwice (H K N F X M D Y: class) (t: set) {j: set}: $ lz_madeAt H K N F X /\ lz_madeAt K t M D Y ->
-  E. j (lz_madeAt H j M D Y /\ lz_madeAt j t N F X) $;

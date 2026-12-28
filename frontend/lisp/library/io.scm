@@ -35,6 +35,23 @@
 (define (write octets) (op 'write octets))
 (define (read n) (op 'read n))
 (define (fail message) (op 'fail message))
+# 1 write to a stream, 0 for stdin, 1 for stdout, 2 for stderr, of the octets from a position on: `(Ok COUNT)`, maybe not all of them, or
+# `(Err io)`; the end with a status from 0 to 125 other than 2, which is that of a program that gave up
+(define (put stream position octets) (op 'put stream position octets))
+(define (exit status) (op 'exit status))
+# 1 read of up to N octets of a file, or of a stream: `(Ok OCTETS)`, none at the end
+(define (get file n) (op 'get file n))
+# `(Ok FILE)` for a path, octets, from a directory on: 0 for the current one, or a file that mode 4 opened. The modes: 0 to read, 1 to
+# write from empty, 2 to append, 3 to write a file that isn't there yet, 4 a directory, 5 to read and write a file that is there
+(define (open mode directory path) (op 'open mode directory path))
+# the position goes to OFFSET from the start, 0, from where it is, 1, or from the end, 2: `(Ok POSITION)`, from the start
+(define (seek file from offset) (op 'seek file from offset))
+# `(Ok ())` always, also for a file that is closed. It says nothing about what was written: who has to know calls `flush` or `sync` before it
+(define (close file) (op 'close file))
+# whether all that was put into the file has reached the system: nothing here holds it back, so `put` said it already
+(define (flush file) (pure '(Ok ())))
+# whether it has reached the storage. A stream or a pipe has none: `(Err kind)`
+(define (sync file) (op 'sync file))
 
 # the steps, if the test holds; a macro, as a procedure would make the action also where it does not
 (define-syntax when-do (syntax-rules () ((_ test step ...) (if test (do step ...) (pure '())))))
@@ -45,9 +62,74 @@
 # texts and integers to stdout, and `print` ends the line
 (define (display . xs) (expect "write" (write (inner (text-of xs)))))
 (define (print . xs) (expect "write" (write (inner (text-of (append xs '("\n")))))))
+# all octets to a stream, by as many writes as it takes: `(Ok ())`, or `(Err io)` from the first one that failed
+(define (put-all stream octets)
+	(let ((n (bytevector-length octets)))
+		(let loop ((i 0))
+			(if (= i n) (pure '(Ok ()))
+				(do (<- r (put stream i octets)) (if (eq? (car r) 'Ok) (loop (+ i (cadr r))) (pure r)))))))
+# as `print`, to stderr
+(define (print-error . xs) (expect "write" (put-all 2 (inner (text-of (append xs '("\n")))))))
 # all octets of stdin, a list
 (define read-all
 	(let more ((chunks '()))
 		(do
 			(<- b (expect "read" (read 4096)))
 			(if (= (bytevector-length b) 0) (pure (fold (lambda (l c) (append (bytevector->list c) l)) '() chunks)) (more (cons b chunks))))))
+
+# Files by their names, texts from the current directory on. What is not `(Ok ...)` is `(Err REASON)`: `none`, `exists`, `denied`, `kind`
+# for a directory or no directory, `full`, `closed`, `memory`, or `io` for all else
+
+(define (open-file mode name) (open mode 0 (inner name)))
+# the action M, then F's of what it gave, or its `(Err REASON)`
+(define (and-then m f) (do (<- r m) (if (eq? (car r) 'Ok) (f (cadr r)) (pure r))))
+# what F's action on the open file gave, once the file is closed, or why it could not be opened or closed
+(define (with-file mode name f)
+	(and-then (open-file mode name)
+		(lambda (file)
+			(do
+				(<- r (f file))
+				(<- _ (close file))
+				(pure r)))))
+# `(Ok A)`: F's action takes an accumulator and the next octets of the file, and gives `(Ok A)` for the next one or `(Err REASON)`
+(define (fold-chunks file f a)
+	(and-then (get file 65536) (lambda (b) (if (= (bytevector-length b) 0) (pure (list 'Ok a)) (and-then (f a b) (lambda (a) (fold-chunks file f a)))))))
+(define (joined chunks) (fold (lambda (l b) (append (bytevector->list b) l)) '() chunks))
+# all octets of a file, `(Ok OCTETS)`, and as a text, `(Err utf8)` if they are none
+(define (read-file name)
+	(and-then (with-file 0 name (lambda (file) (fold-chunks file (lambda (bs b) (pure (list 'Ok (cons b bs)))) '())))
+		(lambda (bs) (pure (list 'Ok (list->bytevector (joined bs)))))))
+(define (read-text name)
+	(and-then (read-file name) (lambda (b) (pure (if (utf8? (bytevector->list b)) (list 'Ok (typed 'utf8 b)) (list 'Err 'utf8))))))
+# the octets, or a text, into a file: from empty, at its end
+(define (write-file name x) (with-file 1 name (lambda (file) (put-all file (octets-of x)))))
+(define (append-file name x) (with-file 2 name (lambda (file) (put-all file (octets-of x)))))
+(define (octets-of x) (if (text? x) (inner x) x))
+(define (copy-file from to)
+	(with-file 0 from
+		(lambda (in) (with-file 1 to (lambda (out) (fold-chunks in (lambda (a b) (put-all out b)) '()))))))
+# `(Ok A)`: F's action takes an accumulator and a line without its end, a list of octets, and gives `(Ok A)` or `(Err REASON)`. The last
+# line needs no end
+(define (fold-lines file f a)
+	(and-then (fold-chunks file (lambda (s b) (chunk-lines f (car s) (cdr s) b 0)) (cons a '()))
+		(lambda (s) (if (null? (cdr s)) (pure (list 'Ok (car s))) (f (car s) (reverse (cdr s)))))))
+# LINE is what came of the line before octet I of B, last octet first
+(define (chunk-lines f a line b i)
+	(cond
+		((= i (bytevector-length b)) (pure (list 'Ok (cons a line))))
+		((= (bytevector-u8-ref b i) #\newline) (and-then (f a (reverse line)) (lambda (a) (chunk-lines f a '() b (+ i 1)))))
+		(else (chunk-lines f a (cons (bytevector-u8-ref b i) line) b (+ i 1)))))
+# whether the octets L are UTF-8: no longer code than it takes, no surrogate, none above #x10ffff
+(define (utf8? l)
+	(or (null? l)
+		(let ((a (car l)) (r (cdr l)))
+			(cond
+				((< a 128) (utf8? r))
+				((< a 194) #f)
+				((< a 224) (utf8-tail? 1 128 191 r))
+				((< a 240) (utf8-tail? 2 (if (= a 224) 160 128) (if (= a 237) 159 191) r))
+				((< a 245) (utf8-tail? 3 (if (= a 240) 144 128) (if (= a 244) 143 191) r))
+				(else #f)))))
+# N more octets, the first of them from LOW to HIGH
+(define (utf8-tail? n low high l)
+	(if (= n 0) (utf8? l) (and (pair? l) (<= low (car l)) (<= (car l) high) (utf8-tail? (- n 1) 128 191 (cdr l)))))

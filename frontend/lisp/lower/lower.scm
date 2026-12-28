@@ -48,12 +48,20 @@
 					('Nil 'Nil)
 					(('Cons ('lbBody _ t) r) (list-append (lz-consts t) (lz-all-consts r)))
 					(('Cons ('lbRest _ _ u) s) (list-append (lz-consts u) (lz-all-consts s)))))
-			# the symbols that runtime.yair knows by their numbers: utf8, pure, bind, op, write, read, fail
+			# the symbols that runtime.yair knows by their numbers: utf8, pure, bind, op, write, read, fail, put, exit, get, open,
+			# seek, close; none, exists, denied, kind, full, closed, memory, io; sync
 			(define-fn (lz-names) (List (List Nat))
 				'(Cons (Cons 117 (Cons 116 (Cons 102 (Cons 56 Nil)))) (Cons (Cons 112 (Cons 117 (Cons 114 (Cons 101 Nil))))
 					(Cons (Cons 98 (Cons 105 (Cons 110 (Cons 100 Nil)))) (Cons (Cons 111 (Cons 112 Nil))
 					(Cons (Cons 119 (Cons 114 (Cons 105 (Cons 116 (Cons 101 Nil))))) (Cons (Cons 114 (Cons 101 (Cons 97 (Cons 100 Nil))))
-					(Cons (Cons 102 (Cons 97 (Cons 105 (Cons 108 Nil)))) Nil))))))))
+					(Cons (Cons 102 (Cons 97 (Cons 105 (Cons 108 Nil)))) (Cons (Cons 112 (Cons 117 (Cons 116 Nil)))
+					(Cons (Cons 101 (Cons 120 (Cons 105 (Cons 116 Nil)))) (Cons (Cons 103 (Cons 101 (Cons 116 Nil)))
+					(Cons (Cons 111 (Cons 112 (Cons 101 (Cons 110 Nil)))) (Cons (Cons 115 (Cons 101 (Cons 101 (Cons 107 Nil))))
+					(Cons (Cons 99 (Cons 108 (Cons 111 (Cons 115 (Cons 101 Nil))))) (Cons (Cons 110 (Cons 111 (Cons 110 (Cons 101 Nil))))
+					(Cons (Cons 101 (Cons 120 (Cons 105 (Cons 115 (Cons 116 (Cons 115 Nil)))))) (Cons (Cons 100 (Cons 101 (Cons 110 (Cons 105 (Cons 101 (Cons 100 Nil))))))
+					(Cons (Cons 107 (Cons 105 (Cons 110 (Cons 100 Nil)))) (Cons (Cons 102 (Cons 117 (Cons 108 (Cons 108 Nil))))
+					(Cons (Cons 99 (Cons 108 (Cons 111 (Cons 115 (Cons 101 (Cons 100 Nil)))))) (Cons (Cons 109 (Cons 101 (Cons 109 (Cons 111 (Cons 114 (Cons 121 Nil))))))
+					(Cons (Cons 105 (Cons 111 Nil)) (Cons (Cons 115 (Cons 121 (Cons 110 (Cons 99 Nil)))) Nil)))))))))))))))))))))))
 			(define-fn (lz-two (a LDatum) (b LDatum)) LDatum `(ldPair ,a (ldPair ,b ldNil)))
 			# the constants that runtime.yair knows by their slots, with their parts: `(Ok ())`, `(Err io)`, `#t` and `#f`
 			(define-fn (lz-known) (List LConst)

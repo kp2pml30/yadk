@@ -1,8 +1,7 @@
 # The text of the compiler: the functions of its passes (print.scm), nat.core, the blocks of runtime.yair as a string, and main.core
 # Usage: main.scm TARGET OUT, where TARGET is what the compiler makes, `amd64` or `wasm`
 (import (owl toplevel) (ya sys) (bootstrap sx lang sx) (frontend lisp self print) (only (frontend lisp push text) lisp-text)
-	(only (frontend lisp lower lower) lisp-lower) (only (backend collector lower) sx-collector-lower) (frontend lisp self target)
-	(only (frontend lisp tests runtime) runtime))
+	(only (frontend lisp lower lower) lisp-lower) (only (backend collector lower) sx-collector-lower) (frontend lisp self target))
 
 # the definition of `image` for main.core
 (define (image target)
@@ -34,7 +33,7 @@
 	(lets ((fs (sys-fs sys)) (args (cdr (command-line sys))) (file (λ (name) (read-file-string fs (string-append "frontend/lisp/self/" name))))
 			(target (string->symbol (car args))) (b (target-backend target))
 			(ds (definitions (list lisp-text lisp-lower sx-collector-lower (car b)) (list 'lps-text 'lz-lower 'cg-program (cadr b))))
-			(blocks ((datum-of sx-collector-lower) (target-runtime target (runtime fs))))
+			(blocks ((datum-of sx-collector-lower) (target-runtime target)))
 			(text (foldr string-append ""
 					(append (map definition ds)
 						# what is behind the constant sees what is before it, and not the other way

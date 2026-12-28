@@ -4,7 +4,8 @@
 
 (define-library (frontend lisp self target)
 	(import (owl toplevel) (bootstrap sx lang sx) (only (backend amd64-baseline image) sx-bl-image bl-image)
-		(only (backend amd64-bootstrap select) ab-code-end) (only (backend wasm image) sx-bw-image bw-image) (only (frontend lisp lower wasip1) wasip1-calls))
+		(only (backend amd64-bootstrap select) ab-code-end) (only (backend wasm image) sx-bw-image bw-image)
+		(only (frontend lisp lower run) lz-run) (only (frontend lisp lower run-wasip1) lz-run-wasip1))
 	(export target-room target-runtime target-backend)
 	(begin
 		(define (by-target target amd64 wasm)
@@ -13,7 +14,7 @@
 		(define (target-room target)
 			(let ((c (by-target target (ab-code-end) (number->nat #x100000))) (half (by-target target #x1000000000 #x7FE00000)))
 				`(room ,c ,@(map number->nat (list half #x4000000 1)))))
-		(define (target-runtime target blocks) (by-target target blocks (wasip1-calls blocks)))
+		(define (target-runtime target) (by-target target (lz-run) (lz-run-wasip1)))
 		# (PROGRAM NAME FUNCTION)
 		(define (target-backend target)
 			(by-target target (list sx-bl-image 'bl-image bl-image) (list sx-bw-image 'bw-image bw-image)))))

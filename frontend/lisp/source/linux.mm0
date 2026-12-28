@@ -13,20 +13,52 @@ def lk_fails (F S T G H: class) (.b .n .r: set): wff = $ E. b E. n E. r (
   (lk_next S T b n /\ (r = mz \/ linux_amd64_error r)) /\ H = pr (linux_amd64_writeEvent F b r) G) $;
 def lk_tells (S G H: class) (.t .g: set): wff =
   $ E. t E. g (lk_writes u2 S t G g /\ (t = S /\ H = g \/ lk_fails u2 S t g H)) $;
+--| The file `V` has the descriptor `F`
+def lk_fd (V F: class): wff = $ V = lp_nat F /\ paLT F (Tb1 u1) \/ V = lp_file F $;
+--| How the modes open: to read; to write, from empty; at the end; only a new file; a directory; to read and write a file that exists. All
+--| with O_CLOEXEC and O_NOCTTY
+def lk_flags (M F: class) (.k: set): wff = $ E. k (F = pAdd (pAdd u80000 u100) k /\ (((M = mz /\ k = mz \/ M = u1 /\ k = pAdd u200 (pAdd u40 u1)) \/
+  (M = u2 /\ k = pAdd u400 (pAdd u40 u1) \/ M = Tb1 u1 /\ k = pAdd u80 (pAdd u40 u1))) \/ (M = u4 /\ k = u10000 \/ M = Tb1 u2 /\ k = u2))) $;
+--| The word `F` for the directory `D`: AT_FDCWD, which is -100, for the 1 that Linux hands over; absolute paths ignore it
+def lk_dir (D F: class): wff = $ (D = lp_nat mz /\ pNat F) /\ pAdd F (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))) = word_mod64 \/ D = lp_file F $;
+--| The integer `Z`, from -2^63 to 2^63 - 1, is the word `W`
+def lk_word (Z W: class) (.n: set): wff = $ E. n (word_below u8000000000000000 n /\
+  (Z = lp_nat n /\ W = n \/ Z = lp_neg n /\ (pNat W /\ pAdd W (ms n) = word_mod64))) $;
+--| The call `C` with the arguments `A` and the result `R` is the operation `N` on `X`, with the answer `V` if it doesn't fail
+def lk_asks (N X C A R V: class) (.f .g .m .s .t .z: set): wff = $
+  E. m E. f E. g E. s E. t (((N = ln_open /\ X = lp_opens m g s) /\ (C = linux_amd64_openNr /\ (lk_dir g f /\ lk_flags m t))) /\
+    (A = pr f (pr s (pr t (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u1)))))))))) /\ V = lp_file R)) \/
+  E. m E. f E. g E. z E. t (((N = ln_seek /\ X = lp_place g m z) /\ (C = linux_amd64_seekNr /\ (lk_fd g f /\ lk_word z t))) /\
+    (A = pr f (pr t m) /\ V = lp_nat R)) \/
+  ((N = ln_close /\ X = lm_one (lp_file A)) /\ (C = linux_amd64_closeNr /\ V = lm_nil)) $;
+--| The call `B` that is the operation `N` on `X` with the answer `V`: 1 for each, and none only for one that failed. Nothing here says that
+--| a file is still open: that the runtime refuses a closed one, whose number may be another file's by then, is tested, not proved
+def lk_asked (N X V B: class) (.f .g .p .s .n .m .r .c .a .v: set): wff = $
+  E. c E. a E. r E. v ((lk_asks N X c a r v /\ B = linux_amd64_askEvent c a r) /\ (linux_amd64_error r /\ lp_failed V \/ ~ linux_amd64_error r /\ V = lp_ok v)) \/
+  E. f E. g E. n E. r (lk_fd g f /\ (
+    E. p E. s E. m (((N = ln_put /\ X = lp_part g p s) /\ ((paLT mz n /\ (bytes_seq s m /\ ~ paLT m (pAdd p n))) /\ B = linux_amd64_writeEvent f (bytes_slice s p n) r)) /\
+      (io_moved n r /\ V = lp_ok (lp_nat r) \/ (r = mz \/ linux_amd64_error r) /\ lp_failed V)) \/
+    E. s E. m (((N = ln_get /\ X = lp_two g (lp_nat m)) /\ ((paLT mz n /\ ~ paLT m n) /\ B = linux_amd64_readEvent f n r s)) /\
+      ((linux_amd64_count n r /\ bytes_seq s r) /\ V = lp_ok (lp_bytes s) \/ (linux_amd64_error r /\ s = mz) /\ lp_failed V)))) $;
+--| `N` may fail on `X` without a call, as for a closed file or a path with a 0 in it: all but `put` to a stream. So nothing here
+--| promises that a call is made
+def lk_silent (N X: class) (.f .p .s: set): wff = $ ~ (N = ln_put /\ E. f E. p E. s X = lp_part (lp_nat f) p s) $;
 --| `error: `, the message `M` and the end of the line
 def lk_said (M: class): class = $ io_cat (io_cat (seq_cons sxt_e (seq_cons lt_r (seq_cons lt_r
   (seq_cons sxt_o (seq_cons lt_r (seq_cons lr_colon (bytes_one sxt_space))))))) M) (bytes_one sxt_lf) $;
 --| The history `G` goes on to `H` by the calls that stand for the event `E`. An error tells its message on stderr and exits with
 --| 1; a program that gives up, at any time and for any reason, tells anything and exits with 2, so that it is neither success nor an
 --| error of the program
-def lk_event (E G H: class) (.n .m .s .t .g .r: set): wff = $
+def lk_event (E G H: class) (.n .m .s .t .g .r .x .v .c: set): wff = $
   E = lm_ok /\ H = pr (linux_amd64_exitEvent mz) G \/
   E. m E. g ((E = lm_err m /\ lk_tells (lk_said m) G g) /\ H = pr (linux_amd64_exitEvent u1) g) \/
   E. n E. m E. g ((E = lm_gaveUp /\ (bytes_seq m n /\ lk_tells m G g)) /\ H = pr (linux_amd64_exitEvent u2) g) \/
   E. s E. t E. g ((E = lm_out s t /\ lk_writes u1 s t G g) /\ (t = s /\ H = g \/ ~ t = s /\ lk_fails u1 s t g H)) \/
   E. s E. n E. r ((E = lm_in s /\ H = pr (linux_amd64_readEvent mz n r s) G) /\
     (io_moved n r /\ bytes_seq s r \/ paLT mz n /\ (r = mz /\ s = mz))) \/
-  E. n E. r ((E = lm_inFailed /\ H = pr (linux_amd64_readEvent mz n r mz) G) /\ (paLT mz n /\ linux_amd64_error r)) $;
+  E. n E. r ((E = lm_inFailed /\ H = pr (linux_amd64_readEvent mz n r mz) G) /\ (paLT mz n /\ linux_amd64_error r)) \/
+  E. n E. x E. v (E = lm_asked n x v /\ (E. c (lk_asked n x v c /\ H = pr c G) \/ (lk_silent n x /\ lp_failed v) /\ H = G)) \/
+  E. n (E = lm_exit n /\ H = pr (linux_amd64_exitEvent n) G) $;
 --| The histories on Linux of a program with the histories `H`: also those that end within the calls of an event
 def lk_step (.x .y .h .g .e .k: set): class =
   $ relationClass x y (E. h E. g E. e E. k ((x = pr h g /\ y = pr (pr e h) k) /\ lk_event e g k)) $;

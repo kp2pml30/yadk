@@ -1,5 +1,5 @@
-# What every compiled program of the Lisp has: calls, returns, the primitives, the start and the ends. With bigint.myair, bits.myair and
-# program.myair behind it, it becomes runtime.yair, written by ../tests/blocks.scm. The pass (lower.scm) puts that before its blocks,
+# What every compiled program of the Lisp has: calls, returns, the primitives, the start and the ends. With bigint.myair, bits.myair,
+# files.myair, linux.myair and program.myair behind it, it becomes runtime.yair, written by ../tests/blocks.scm. The pass (lower.scm) puts that before its blocks,
 # in place of the last one, `program`, and jumps to the first ones by their numbers
 #
 # A value is an object with a word at octet 0. Below 2^31 the object is a small value, and the word says which:
@@ -12,10 +12,12 @@
 #   fill with such a list; 11 a group of lambdas: the environment, then a closure of each
 #   13 a continuation: code, then what the code finds there
 #   2 and 10 an integer that isn't small, with n digits: bigint.myair
+#   15 a file: files.myair
 # All code in slots has the parameters (any any any): for the body of a lambda the continuation, `rt` and the environment, for a
 # continuation itself, `rt` and the value. `rt` has the constants of the program in its slots and the buffer's address at octet 0
-# The first symbols are 0 utf8, 1 pure, 2 bind, 3 op, 4 write, 5 read, 6 fail; the slots 0, 1, 3, 7, 8 and 9 of `rt` have Ok, (),
-# (Ok ()), (Err io), #t and #f
+# The first symbols are 0 utf8, 1 pure, 2 bind, 3 op, 4 write, 5 read, 6 fail, 7 put, 8 exit, 9 get, 10 open, 11 seek, 12 close, the reasons
+# of failures 13 none, 14 exists, 15 denied, 16 kind, 17 full, 18 closed, 19 memory, 20 io, and 21 sync; the slots 0, 1, 3, 7, 8 and 9 of
+# `rt` have Ok, (), (Ok ()), (Err io), #t and #f
 (stable-names)
 (dialect int)
 (dialect mem_raw)
@@ -23,7 +25,8 @@
 (dialect ref)
 
 (block start ()
-	(let size (const 64 65536))
+	# the buffer, and the table of files.myair
+	(let size (const 64 #x90000))
 	(let buf (linux_amd64_mmap size))
 	(let end (const 64 #x800000000000))
 	(let good (int_ltu buf end))
@@ -316,11 +319,11 @@
 				((let zero (const 64 0)) (let u (any-read-octets 64 b zero)) (let pair (const 64 #x80000001)) (let some (int_eq u pair))
 					(branch some
 						((let one (const 64 1)) (let r (any-read-slot b one)) (let z (any-read-octets 64 r zero))
-							(let nil (const 64 5)) (let single (int_eq z nil))
+							(let nil (const 64 5)) (let single (int_eq z nil)) (let n (any-read-octets 64 a zero)) (let x (any-read-slot b zero))
 							(branch single
-								((let n (any-read-octets 64 a zero)) (let x (any-read-slot b zero)) (let w (any-read-octets 64 x zero))
+								((let w (any-read-octets 64 x zero))
 									(jump operation (n x w k rt)))
-								((jump wrong-count (rt)))))
+								((jump operation-on (n x r z k rt)))))
 						((jump wrong-count (rt)))))
 				((jump wrong-argument (rt)))))))
 # `bind`: `f` waits for the value of the action `m`
@@ -354,6 +357,9 @@
 
 # the operation with the word `n` of its name, on the 1 argument `x` with the word `w`
 (block operation ((n (bv 64)) (x any) (w (bv 64)) (k any) (rt any))
+	(when (= n 65) (jump leave (w rt)))
+	(when (= n 97) (jump close-part (x k rt)))
+	(when (= n 169) (jump file (x (addr sync-file) 0 0 rt k rt)))
 	(let write-name (const 64 33)) (let is-write (int_eq n write-name))
 	(branch is-write
 		((let h (int_lshr 31 w)) (let h4 (int_shl 4 h)) (let l (int_trunc 4 w)) (let l4 (int_zext 64 l)) (let g (int_add h4 l4))

@@ -35,7 +35,7 @@ for run in "$dir/counts.elf" "$WASMTIME $dir/counts.wasm"; do
 done
 # made NAME HALF GROW: $dir/NAME-small.elf, whose collector has these KiB (core-elf.scm)
 made() {
-	"$YA_ELAB" -I . frontend/lisp/expand/main.scm frontend/lisp/library/{list,io}.scm "$dir/$1.scm" >"$dir/core"
+	"$YA_ELAB" -I . frontend/lisp/expand/main.scm --called-lambdas frontend/lisp/library/{list,io}.scm "$dir/$1.scm" >"$dir/core"
 	"$YA_ELAB" -I elab -I . frontend/lisp/tests/core-elf.scm --room $(($2 * 1024)) $(($3 * 1024)) "$dir/core" "$dir/$1-small.elf"
 	chmod +x "$dir/$1-small.elf"
 }

@@ -25,7 +25,9 @@
 		((eq? v car) '(6 . 1))
 		((eq? v cons) '(6 . 0))
 		(else (error "no value of the language:" v))))
-(define (list-value l) (foldr (λ (v l) (ilist 2 v l)) '(0 . 0) l))
+# the arguments of `put`
+(define (part f p s) (list (value f) (value p) s))
+(define (list-value l)(foldr (λ (v l) (ilist 2 v l)) '(0 . 0) l))
 
 # (NUMBER NAME F AGREE?): on the arguments for which AGREE? says so ya-lisp's F has to give what the row gives
 (define (always . _) #true)
@@ -107,7 +109,21 @@
 		(list (operation (name "read") (list (value 2)) '((failed))) (cons '(5 . 0) err-io))
 		(list (operation (name "read") (list (value 0)) calm) #false)
 		(list (operation (name "fail") (list (text "abc")) calm) '((1 seq 97 98 99) . 0))
-		(list (operation (name "stop") (list abc) calm) #false)))
+		(list (operation (name "stop") (list abc) calm) #false)
+		(list (cdr (operation (name "put") (part 2 1 abc) calm)) (ok (value 2)))
+		(list (cdr (operation (name "put") (part 1 0 abc) '(() 1))) (ok (value 1)))
+		(list (cdr (operation (name "put") (part 0 2 abc) '(() 0))) err-io)
+		(list (put-of (car (operation (name "put") (part 2 1 abc) '(() 1)))) '(2 98))
+		(list (operation (name "put") (part 3 0 abc) calm) #false)
+		(list (operation (name "put") (part 1 3 abc) calm) #false)
+		(list (operation (name "put") (part 1 0 (text "abc")) calm) #false)
+		(list (operation (name "put") (list abc) calm) #false)
+		(list (operation (name "put") (append (part 1 0 abc) (list abc)) calm) #false)
+		(list (operation (name "exit") (list (value 0)) calm) '((7 . 0) . 0))
+		(list (operation (name "exit") (list (value 125)) calm) '((7 . 125) . 0))
+		(list (operation (name "exit") (list (value 126)) calm) #false)
+		(list (operation (name "exit") (list (value 2)) calm) #false)
+		(list (operation (name "exit") (list (value -1)) calm) #false)))
 
 # Core expressions of what is written here: `(#quote VALUE)`, VALUE as in machine.mm0, a symbol for a name, a number for a primitive
 (define (core e)

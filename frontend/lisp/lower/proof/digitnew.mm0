@@ -1,6 +1,0 @@
-import "digitloop.mm0";
-import "makes.mm0";
---| The store `G` is `H` and a new object, the value `X`, with room for `N` digits, all of them 0
-def lz_newDigits (H G N X: class) (.d: set): wff = $ E. d (lz_madeAt H G N d X /\ lz_digits d N mz) $;
-theorem lz_newDigitsMade (H G N W: class) (o: set): $ ((lz_storeOnce H /\ lz_storeOk H) /\ yo_makes H mz W o G) /\ (pNat N /\ W = lz_room N) ->
-  lz_newDigits H G N (yo_ofObj o) $;

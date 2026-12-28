@@ -58,7 +58,7 @@
 						(add-from
 							(add-from u (name "lfwOf") (name "lfwBy") ns x 'y is)
 							(name "lfwTo") (name "lfwFrom") ns 'y x (λ (on) (str (is on) " \\/ lfwSus " (on 'y))))))
-				F (append atoms '(("Null" () lm_nil)))))
+				F (append atoms '(("Null" () lm_nil) ("File" (n) (lp_file n))))))
 		(define F (add-lifted F 'lfwMkFine 'lfrFine0 '(x) (λ (on) (fine 0 (on 'x))) (λ (on) (same 0 (on 'x) (on 'x)))))
 		(define F
 			(fold

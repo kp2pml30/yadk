@@ -75,7 +75,11 @@
 		(theorem F klPure ((n a v set)) (str (fine 0 'a) " /\\ lp_pure n a v -> " (fine 0 'v)) '(Lsyl klPureRow (anim2 rwPureOf)))
 		(theorem F klPureC ((N A V M B W class)) #"N = M /\ (A = B /\ V = W) -> (lp_pure N A V <-> lp_pure M B W)" (proof (by congr)))
 		(theorem F klOperationC ((N A E V M B D W class)) #"N = M /\ (A = B /\ (E = D /\ V = W)) -> (lp_operation N A E V <-> lp_operation M B D W)" (proof (by congr)))
-		(define F (add-decided F 'klOperation '((n a e v set)) (str "lp_operation n a e v -> v = mz \\/ " (fine 0 'v)) 'bytes_seq 'io_starts 'finiteNat))
+		(define F (add-decided F 'klGives '((n a v set)) (str "lp_gives n a v -> " (fine 0 'v)) 'bytes_seq 'finiteNat 'lp_isFile 'lp_isDir))
+		(define F (add-decided F 'klFailed '((v set)) (str "lp_failed v -> " (fine 0 'v))))
+		(define F
+			(add-decided F 'klOperation '((n a e v set)) (str "lp_operation n a e v -> v = mz \\/ " (fine 0 'v)) 'bytes_seq 'io_starts 'finiteNat 'lp_gives 'lp_failed
+				'(through klGives klFailed)))
 		(define (row name) (str "(" (fine 0 'a) " /\\ " name " n y) /\\ y = pr a (pr e v) -> v = mz \\/ " (fine 0 'v)))
 		(define F (add-decided F 'klRowOf '((n y a e v set)) (row "rwRow") 'bytes_seq '(through klPure) '(same klPureC)))
 		(define F (add-decided F 'klOperationOf '((n y a e v set)) (row "rwOperation") '(through klOperation) '(same klOperationC)))

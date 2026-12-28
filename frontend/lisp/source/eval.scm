@@ -2,7 +2,7 @@
 # the tuples of the .mm0 files, `pr A B` as `(A . B)`; a map is 0, `(set MAP NAME VALUE)` or `(rec R G)`, octets are `(seq . LIST)`
 (define-library (frontend lisp source eval)
 	(import (owl toplevel))
-	(export start step run gives calm behind lookup one name primitive operation value->int)
+	(export start step run gives calm behind lookup one name primitive operation put-of value->int)
 	(begin
 		# -- Values
 		(define (one v) (ilist 2 v '(0 . 0)))
@@ -111,24 +111,41 @@
 				(else (let ((l (take (car reads) n))) (cons (ilist 3 'seq l) (ok (bytes l)))))))
 		(define (write-to writes l)
 			(let ((t (if (null? writes) l (take l (car writes))))) (cons (ilist 2 (cons 'seq l) (cons 'seq t)) (if (equal? t l) (ok '(0 . 0)) err-io))))
+		# the arguments X as `(F P OCTETS)` with some of the octets behind P, or #f
+		(define (part-of x)
+			(and (pair-value? x) (pair-value? (cddr x)) (pair-value? (cddr (cddr x))) (equal? (cddr (cddr (cddr x))) '(0 . 0))
+				(let ((f (cadr x)) (p (cadr (cddr x))) (s (cadr (cddr (cddr x)))))
+					(and (= (car f) 8) (< (cdr f) 3) (= (car p) 8) (bytes? s) (< (cdr p) (length (cddr s))) (list (cdr f) (cdr p) (cddr s))))))
+		(define (put-to writes x)
+			(let ((part (part-of x)))
+				(and part
+					(let* ((left (- (length (caddr part)) (cadr part))) (n (if (null? writes) left (min left (car writes))))
+							(v (if (= n 0) (two (name "Err") (name "io")) (two (name "Ok") (int n)))))
+						(cons (ilist 6 (name "put") x v) (one v))))))
+		# the stream and the octets of the event E of a `put`
+		(define (put-of e)
+			(let ((part (part-of (caddr e))) (v (cdddr e)))
+				(cons (car part) (if (equal? (cadr v) (name "Ok")) (take (drop (caddr part) (cadr part)) (cdr (cadr (cddr v)))) '()))))
 		# the world behind the event E
 		(define (behind world e)
 			(let ((reads (car world)) (writes (cdr world)))
 				(case (and (pair? e) (car e))
-					((2) (cons reads (if (null? writes) '() (cdr writes))))
+					((2 6) (cons reads (if (null? writes) '() (cdr writes))))
 					((3)
 						(if (null? reads) world
 							(let ((more (drop (car reads) (length (cddr e))))) (cons (if (null? more) (cdr reads) (cons more (cdr reads))) writes))))
 					((5) (cons (cdr reads) writes))
 					(else world))))
 		(define (operation n as world)
-			(and as (= (length as) 1)
-				(let ((x (car as)))
-					(cond
-						((equal? n (name "write")) (and (bytes? x) (write-to (cdr world) (cddr x))))
-						((equal? n (name "read")) (and (= (car x) 8) (> (cdr x) 0) (read-from (car world) (cdr x))))
-						((equal? n (name "fail")) (let ((m (text-of x))) (and m (cons (cons 1 m) 0))))
-						(else #false)))))
+			(let ((x (and (pair? as) (null? (cdr as)) (car as))))
+				(cond
+					((equal? n (name "put")) (and as (put-to (cdr world) (foldr (λ (a r) (ilist 2 a r)) '(0 . 0) as))))
+					((not x) #false)
+					((equal? n (name "write")) (and (bytes? x) (write-to (cdr world) (cddr x))))
+					((equal? n (name "read")) (and (= (car x) 8) (> (cdr x) 0) (read-from (car world) (cdr x))))
+					((equal? n (name "fail")) (let ((m (text-of x))) (and m (cons (cons 1 m) 0))))
+					((equal? n (name "exit")) (and (= (car x) 8) (< (cdr x) 126) (not (= (cdr x) 2)) (cons (cons 7 (cdr x)) 0)))
+					(else #false))))
 
 		# -- machine.mm0: (EVENT . STATE), or #f where the machine has no step of its own
 		(define (go s) (cons 0 s))

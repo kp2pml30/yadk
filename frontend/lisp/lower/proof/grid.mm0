@@ -1,8 +1,0 @@
-import "measured.mm0";
---| From the block `operate` with the number of `*`, 8, and numbers of `N` and of `M` digits: at most 32 ((N + 1) M + 2 (N + M)) + 78 steps,
---| and 8 (N + M + 1) + 8 octets, for an object with N + M digits and maybe a small one
-theorem lz_timesPaid (P W N M G: class):
-  $ ((lz_hasRuntime P /\ (pNat W /\ ~ paLT W (pAdd (pMul (pAdd (pAdd N M) u1) u8) u8))) /\
-      (((pNat N /\ paLT N u80000000) /\ ~ N = mz) /\ ((pNat M /\ paLT M u80000000) /\ paLT (pAdd N M) u80000000))) /\
-      (skv_is G u1 (pr (yb_bv u40) u8) /\ (skv_is G (Tb1 u1) (pr (yb_bv u40) N) /\ skv_is G (Tb0 (Tb1 u1)) (pr (yb_bv u40) M))) ->
-    skc_run P lz_halted (pMul u20 (pAdd (pMul (ms N) M) (pAdd (pAdd N M) (pAdd N M)))) (Tb0 (Tb1 (Tb1 (Tb1 u4)))) W G lzb_94 $;

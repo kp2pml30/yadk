@@ -1,6 +1,0 @@
-import "../../../sx/baseline/proof/paying.mm0";
-import "../../../../logic/zf/levels.mm0";
-import "blocks.mm0";
-import "cuts.mm0";
---| The states at the start of `return` and of `no-memory`, where the bounds of an op of the runtime end
-def lz_halted (.s .h .m .g: set): class = $ {s | E. h E. m E. g (s = yo_state h m g lzb_26 \/ s = yo_state h m g lzb_1)} $;
