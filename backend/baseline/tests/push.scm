@@ -9,7 +9,7 @@
 (define (plan b fields) (push-plan b next fields (offset "blc_size_work") (offset "blc_up")))
 (define (check b inputs index value)
 	(let ((p (plan b field)))
-		(if (not (and p (equal? (car p) inputs) (equal? (list-ref (cadr p) index) value)))
+		(if (not (and p (equal? (car p) inputs) (= (length (cadr p)) 8) (equal? (list-ref (cadr p) index) value)))
 			(error "push: unexpected plan" (list (car b) inputs index value p)))))
 (define (change b old new)
 	(define (edit t) (cond ((equal? t old) new) ((pair? t) (cons (edit (car t)) (edit (cdr t)))) (else t)))
