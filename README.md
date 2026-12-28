@@ -214,4 +214,5 @@ See [docs/contributing/](docs/contributing/README.md)
 
 ## License
 
-GPL-3.0 © 2026 kp2pml30
+GPL-3.0 © 2026 kp2pml30, with the [runtime exception](licenses/runtime-exception.md): programs that you compile with YADK may have any
+license, also with its runtime in them
