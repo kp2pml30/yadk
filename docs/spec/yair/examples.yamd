@@ -20,8 +20,8 @@ name of a theorem, such as #code{add_1}, stands for its proof
 				(SA (span_range a A q)) (SB (span_range b B r)) (SO (span_range o D 1)) (F R))
 			(pre #"(i < n /\ n < 2^60) /\ (span_len o = 8*n /\ span_len a = 8*n /\ span_len b = 8*n) /\
 				code ret (k => span_range a A q * span_range b B r * (E. D2 span_range o D2 1) * R)")
-			(let three (const 64 3)) (let one (const 64 1))
-			(let at (int_shl i three))
+			(let one (const 64 1))
+			(let at (int_shl 3 i))
 			(let (x SA1) (span_load 64 a at na SA add_1))
 			(let (y SB1) (span_load 64 b at na SB add_2))
 			(let xy (int_add x y))
@@ -30,7 +30,7 @@ name of a theorem, such as #code{add_1}, stands for its proof
 			(let z (int_add xy cw))
 			(let c2 (int_ltu z xy))
 			(let c3 (int_or c1 c2))
-			(let (SO1) (span_store 64 o at z na SO add_3))
+			(let ((D1 seq) (SO1 (span_range o D1 1))) (span_store 64 o at z na SO add_3))
 			(let j (int_add i one))
 			(let more (int_ltu j n))
 			(branch more
@@ -90,6 +90,9 @@ name of a theorem, such as #code{add_1}, stands for its proof
 			(jump-indirect ret () (F) set_2))
 
 	#list(indexed: #t)
+		#item
+			#code{vector_kind} and #code{closure_kind} are kinds of the dialect of the language (#ref{Y10.7}). Their makers give the ghosts of all slots,
+			as #code{ref_newOpaque} does, and bit 2 of the kinds is not set
 		#item
 			#code{value v} and #code{ref_slotAlways} are #code{persistent}, so values are copied as a Lisp copies them, and no share is counted
 		#item: What a slot holds now is not known, only that it is a value: that is what a test of the kind and a call need

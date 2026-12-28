@@ -42,8 +42,8 @@ are seen from outside a program. The model is #code{model/yair/bottom/linux_amd6
 			nothing checks it. On a real Linux these change it too
 			#list(style: "-")
 				#item
-					A write of the program itself to #code{/proc/self/mem}, once it can open files and seek. With the ops
-					above alone it cannot
+					A write of the program itself to #code{/proc/self/mem}: with #code{linux_amd64_ask} it can open that file and seek in it. This is an
+					assumption of every theorem about a program that opens files, and nothing here confines the path
 				#item: Another process or a debugger, by #code{/proc/PID/mem} or #code{ptrace}
 				#item: A write to a raw device, as root
 

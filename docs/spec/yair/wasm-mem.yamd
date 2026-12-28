@@ -32,7 +32,7 @@ dialect is named #code{wasm_mem} in a program, since a name has no hyphen (#ref{
 		#item
 			#code{(wasm_mem_grow m d)}: a #code{(bv 1)}. On 1 the size is larger by #code{d} and the new
 			octets are 0; it may refuse, and then nothing changed
-		#item: #code{(wasm_mem_span m a n P thm)}: a range of a memory as a span, to lend to a call (#ref{YS3.3})
+		#item: #code{(wasm_mem_span m a n thm)}: a range of a memory as a span, to lend to a call (#ref{YS3.3})
 
 #section{Facts}
 	#list(indexed: #t)

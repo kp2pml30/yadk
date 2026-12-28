@@ -34,6 +34,9 @@ are proposed. Terms are those of #doc-ref("yair/core")
 			#code{(let (x S2) (span_load n s i ord S thm))}: #code{n} bits at octet #code{i}, little endian. #code{S2} is as #code{S}, any share of
 			the range will do; obligation #code{i + n/8 <= span_len s}. Fact: #code{x} is what #code{S} says is there
 		#item
+		#item
+			A store with a #code{span_open} in place of #code{S} has the obligation #code{span_writable s} too: a fact that #code{any-span} gives where
+			the object may be written by right or by a #code{ref_open}, and #code{wasm_mem_span} always
 			#code{(let (S2) (span_store n s i v ord S thm))}: #code{S} has to be the whole right, the share 1, and #code{S2} has the
 			new octets; the same obligation
 		#item
@@ -53,8 +56,9 @@ are proposed. Terms are those of #doc-ref("yair/core")
 			#code{a + n <= any_numOctets v}, and the right to read #code{v} (#ref{Y6.15}). #code{P} is a #code{ref_octets} of the same octets
 			(#doc-ref("yair/ref")), or is left out: then #code{S} is a #code{span_open}
 		#item
-			#code{(let (s S) (wasm_mem_span m a n P thm))}: a #code{(span-pinned)} over a range of a WASM memory
-			(#doc-ref("yair/wasm-mem")); obligation #code{a + n <= size m}
+			#code{(let (s S) (wasm_mem_span m a n thm))}: a #code{(span-pinned)} over a range of a WASM memory
+			(#doc-ref("yair/wasm-mem")); obligation #code{a + n <= s} for a ghost #code{wasm_mem_atLeast m s}. #code{S} is a #code{span_open}, as anybody
+			may write a WASM memory at any time. There is no #code{P}
 		#item
 			An object that is made pinned, so that its collector never moves it, would give a #code{(span-pinned)} with itself as the owner.
 			There is no such object yet

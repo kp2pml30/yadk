@@ -208,8 +208,9 @@ belonged to the draft that #ref{ADR22} replaced and are not used again
 			To read only, for good: #code{ref_slotRo v i x} and #code{ref_octetsRo v a n w}, which are #code{persistent}. The first forms become
 			these by an op without effect
 		#item
-			#code{(let () (ref_share v (S ...) thm))}: takes the ghosts of all slots and octets of #code{v} with the share 1 and gives the fact
-			#code{any_writable v}, for good. So nobody has a ghost of contents that a write by right could make false
+			#code{(let (W) (ref_share v (S ...) thm))}: takes the ghosts of all slots and octets of #code{v} with the share 1 and gives
+			#code{ref_open v}, which is #code{persistent}: anybody who has it may write all of #code{v}, and nobody knows what is in it. So nobody
+			has a ghost of contents that such a write could make false
 		#item
 			#code{ref_slotAlways v i u}: whoever writes slot #code{i} of #code{v}, it holds a value of which #code{P} is true, where the program declares
 			#code{(ref_invariant u P)}, #code{P} a type of ghosts of a value that is #code{persistent}. It is #code{persistent} too
@@ -218,7 +219,7 @@ belonged to the draft that #ref{ADR22} replaced and are not used again
 				#item: a write, #code{(let () (any-write-slot v i x V X thm))}, takes an #code{X} of the type #code{P x}
 				#item
 					it is made from a #code{ref_slot v i x} of the share 1 and a #code{P x}, by an op without effect. The slot can't be written by
-					right alone, so #code{any_writable v} isn't given for such an object
+					right alone, so the kind of such an object has bit 2 not set, and there is no #code{ref_open v}
 				#item: with it a slot may hold what others change, of which the kind and the contract still are known: vectors, variables, tables
 		#item
 			These are pieces of the store of objects (#ref{Y2.7}), and #code{ref_heap} is one of raw memory, a level below. The lowering turns the

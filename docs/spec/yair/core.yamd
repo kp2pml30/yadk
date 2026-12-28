@@ -213,20 +213,22 @@ The core language: frontends compile into it, backends compile it into machine c
 					whether they are 1 value
 		#item
 			Rights: #code{any_readable v}, #code{any_writable v} and #code{any_comparable v} are formulas
-			over a value alone, as no op takes one back. A #code{code} value has none of them. A bound in #ref{Y6.17} to #ref{Y6.19} is a formula, so it
+			over a value alone, true or false from its making on. A #code{code} value has none of them. A bound in #ref{Y6.17} to #ref{Y6.19} is a formula, so it
 			needs no right; a count is read at run time only with the right to read
 			#list(style: "-")
 				#item
 					the core proves a right from its bit in the kind (#ref{Y2.8}), in every module and without condition. As the
 					kind of a value never changes, neither does such a right
 				#item
-					any other right comes from the dialect that owns the kind, by a theorem under a condition (#ref{Y10.7}), or is a
-					fact that the maker of the object gives (#ref{YR9.5}) and a #code{pre} hands on
+					another right to read is a fact that the maker of the object gives (#ref{YR9.5}) and a #code{pre} hands on
 				#item
-					a right that a maker gave holds in every later state: it is ghost state (#ref{Y2.4}) that only grows, and no
-					op takes it back. It does not say that nobody else writes; that is a promise of its own
+					what is allowed only from some time on is a ghost and never such a formula, as #code{ref_open} (#ref{YR14}): else
+					#code{choose} (#ref{Y6.7}) could take the answer before it is made true
 				#item
-					an op whose right does not hold is UB, whatever the layout would allow, so no proof gets a right from the
+					in the raw program, which has no ghosts, an op on an object is UB beyond the counts of the object or if its kind is frozen. A right or a
+					ghost implies more than that
+				#item
+					no proof gets a right from the
 					opaque kind or from what the op would do
 		#item
 			#code{(any-num-slots v thm)}, #code{(any-num-octets v thm)}: the 2 counts, words of the 1 width
@@ -237,12 +239,12 @@ The core language: frontends compile into it, backends compile it into machine c
 			#code{any_readable v /\ i < any_numSlots v}
 		#item
 			#code{(any-write-slot v i x thm)}: puts the #code{any} value #code{x} into slot #code{i};
-			obligation #code{any_writable v /\ i < any_numSlots v}. In place of the right it takes a #code{ref_slot v i} (#ref{YR14.1}):
+			obligation #code{any_writable v /\ i < any_numSlots v}. In place of the right it takes a #code{ref_open v} or a #code{ref_slot v i} (#ref{YR14}):
 			#code{(let (S2) (any-write-slot v i x S thm))}, and a read #code{(let (y S2) (any-read-slot v i S thm))}
 		#item
 			#code{(any-read-octets n v a thm)}: #code{n} bits at octet #code{a}, little endian; obligation
 			#code{any_readable v /\ a + n/8 <= any_numOctets v}. #code{(any-write-octets n v a x thm)} likewise, with
-			#code{any_writable v}, and both with a #code{ref_octets} in place of the right
+			#code{any_writable v}, and both with a #code{ref_open} or a #code{ref_octets} in place of the right
 
 #section{Terminators}
 	#list(indexed: #t)
@@ -392,8 +394,8 @@ The core language: frontends compile into it, backends compile it into machine c
 					to it
 		#item
 			A dialect may own kinds (#ref{Y2.8}). For each it gives a maker and the bits of #ref{Y2.8}, which are the
-			rights that hold without condition. For a right whose bit is 0 it may give a theorem that proves it for objects
-			of the kind under a condition on its own state
+			rights that hold without condition. For a right whose bit is 0 it may give a ghost, by an op or a maker of its own, that
+			allows the access in its place
 			#list(style: "-")
 				#item
 					a module that does not use the dialect has none of these theorems, in a slot or inside a proof of its
@@ -502,6 +504,10 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item
 			An op declares what it takes and what it gives: #code{(let (x P2) (op a P thm))} takes #code{P} and gives the word #code{x} and
 			the ghost #code{P2}. An op with ghosts and no result is #code{(let (P2) (op ...))}
+			#list(style: "-")
+				#item
+					what isn't known before is named in the same list: #code{(let (x (w seq) (P2 (mem_range a n w))) (op ...))} gives a new logic variable
+					#code{w}, of which the op says something, and a ghost of the type written
 		#item
 			A ghost is used at most once on each way through a block, by validation: a name that was taken is not there any more, and both
 			bodies of a #code{branch} start with the same ghosts. One that is left at the end is lost, and with it the right
@@ -544,9 +550,12 @@ The core language: frontends compile into it, backends compile it into machine c
 				#item: any number of times: what nobody will ever change (#code{mem_ro}, #code{ref_slotRo}, #code{span_roRange}) or what says nothing of contents (#code{span_open})
 				#item: no ghosts, so any number of times: values, logic variables, facts, #code{code v Q}
 		#item
-			This needs no rule of its own in the logic and no axiom. Ghosts held together are joined by #code{*}, which is a definition: the state has
-			2 parts without common atoms, one for each. A program that passes #code{own p 8 a} twice has to prove that the 1 atom it holds
-			is 2 atoms, which is false. The count of names in #ref{Y15.4} only gives a better message
+			This needs no rule of its own in the logic and no axiom. Ghosts held together are joined by #code{*}, which is a definition: the piece that
+			is held has 2 parts, one for each. An atom of a piece says "this part of the right to octet #code{i}, which is #code{b}", or "octet #code{i} is
+			#code{b} forever". The 2 parts have no atom of the first sort in common and may share those of the second. A share is some of the parts of a
+			right, so 2 different shares have no common atom, and as both are true of 1 memory they say the same octet
+		#item
+			A program that passes #code{own p 8 a} twice has to prove that the atoms it holds once are there twice, which is false. The count of names in
 
 #index-sections(#f)
 

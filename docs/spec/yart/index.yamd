@@ -164,12 +164,14 @@ platform is proven to provide them. A direction; the contracts are not written a
 		#item
 			#code{pages_allocate (s n claim k kctx)}: #code{n} octets that nobody else has, or 0 if there are none. With #code{claim} 1 they
 			can be used at once, may hold anything, and come with a #code{mem_range} (#ref{YM3.5} of #doc-ref("yair/mem_raw")). With #code{claim} 0 only the
-			addresses are taken: no octet is there yet, and an access is UB
+			addresses are taken: no octet is there yet, an access is UB, and the ghost is #code{pages_taken r n}. It is used once, and a #code{view}
+			splits and joins it as it does ranges
 		#item
-			#code{pages_claim (s a n k kctx)}: makes a part of a range that was taken with #code{claim} 0 usable, as if it had been claimed from the
-			start; 0 or an error. What can't be claimed stays taken
+			#code{pages_claim (s a n k kctx)}: takes #code{pages_taken a n} and gives a #code{mem_range} of the same octets, as if they had been claimed
+			from the start, and 0; or an error, and #code{pages_taken a n} is given back
 		#item
-			#code{pages_free (s a n k kctx)}: gives a range back, or a part of one, claimed or not, and takes its #code{mem_range}. It can't fail
+			#code{pages_free (s a n k kctx)}: gives a range back, or a part of one, and takes its #code{mem_range} or its #code{pages_taken}. It
+			can't fail
 		#item
 			What is freed goes back to the system where the system takes it. Where it doesn't, it stays in a list of #code{yart}, which the
 			next #code{pages_allocate} looks through before it asks the system
