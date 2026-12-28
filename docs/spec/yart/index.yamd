@@ -160,15 +160,16 @@ platform is proven to provide them. A direction; the contracts are not written a
 	#list(indexed: #t)
 		#item
 			The unit is 64 KiB on every platform. Sizes are counts of octets, multiples of the unit, and so are addresses. The address 0 is never given
+		#item: #code{s} is the state, 8 octets that #code{pages_start (s k kctx)} sets. Who calls holds its ghost, so 2 calls are never at once
 		#item
-			#code{pages_allocate (n claim k kctx)}: #code{n} octets that nobody else has, or 0 if there are none. With #code{claim} 1 they
-			can be used at once, are all 0, and come with a #code{mem_range} (#ref{YM3.5} of #doc-ref("yair/mem_raw")). With #code{claim} 0 only the
+			#code{pages_allocate (s n claim k kctx)}: #code{n} octets that nobody else has, or 0 if there are none. With #code{claim} 1 they
+			can be used at once, may hold anything, and come with a #code{mem_range} (#ref{YM3.5} of #doc-ref("yair/mem_raw")). With #code{claim} 0 only the
 			addresses are taken: no octet is there yet, and an access is UB
 		#item
-			#code{pages_claim (a n k kctx)}: makes a part of a range that was taken with #code{claim} 0 usable, as if it had been claimed from the
+			#code{pages_claim (s a n k kctx)}: makes a part of a range that was taken with #code{claim} 0 usable, as if it had been claimed from the
 			start; 0 or an error. What can't be claimed stays taken
 		#item
-			#code{pages_free (a n k kctx)}: gives a range back, or a part of one, claimed or not, and takes its #code{mem_range}. It can't fail
+			#code{pages_free (s a n k kctx)}: gives a range back, or a part of one, claimed or not, and takes its #code{mem_range}. It can't fail
 		#item
 			What is freed goes back to the system where the system takes it. Where it doesn't, it stays in a list of #code{yart}, which the
 			next #code{pages_allocate} looks through before it asks the system
