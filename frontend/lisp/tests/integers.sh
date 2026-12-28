@@ -16,8 +16,8 @@ ends() {
 	cmp "$1" "$dir/got" || fail "$2.wasm: other output"
 }
 python3 frontend/lisp/tests/integers.py "$seed" "$count" "$bits" "$dir/in" "$dir/want" "$dir/constants.scm"
-cp frontend/lisp/tests/programs/integers.scm "$dir"
-for name in integers constants; do
+cp frontend/lisp/tests/programs/{integers,eqv}.scm "$dir"
+for name in integers constants eqv; do
 	bash cmd/lispc.sh "$dir/$name.scm" "$dir/$name.elf" --target amd64 2>"$dir/err" || fail "$name: $(<"$dir/err")"
 	bash cmd/lispc.sh "$dir/$name.scm" "$dir/$name.wasm" 2>"$dir/err" || fail "$name: $(<"$dir/err")"
 	chmod +x "$dir/$name.elf"
@@ -25,6 +25,8 @@ done
 ends "$dir/want" integers
 head -n 100 "$dir/in" >"$dir/some"
 ends "$dir/some" constants
+# `eq?`, `eqv?` and what compares with it
+ends frontend/lisp/tests/programs/eqv.out eqv
 # counts for `read`
 bash cmd/lispc.sh frontend/lisp/tests/programs/counts.scm "$dir/counts.elf" --target amd64 2>"$dir/err" || fail "counts: $(<"$dir/err")"
 bash cmd/lispc.sh frontend/lisp/tests/programs/counts.scm "$dir/counts.wasm" 2>"$dir/err" || fail "counts: $(<"$dir/err")"
@@ -35,7 +37,7 @@ for run in "$dir/counts.elf" "$WASMTIME $dir/counts.wasm"; do
 done
 # made NAME HALF GROW: $dir/NAME-small.elf, whose collector has these KiB (core-elf.scm)
 made() {
-	"$YA_ELAB" -I . frontend/lisp/expand/main.scm frontend/lisp/library/{list,io}.scm "$dir/$1.scm" >"$dir/core"
+	"$YA_ELAB" -I . frontend/lisp/expand/main.scm --called-lambdas frontend/lisp/library/{list,io}.scm "$dir/$1.scm" >"$dir/core"
 	"$YA_ELAB" -I elab -I . frontend/lisp/tests/core-elf.scm --room $(($2 * 1024)) $(($3 * 1024)) "$dir/core" "$dir/$1-small.elf"
 	chmod +x "$dir/$1-small.elf"
 }

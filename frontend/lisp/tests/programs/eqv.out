@@ -1,0 +1,15 @@
+0 yes yes no yes yes
+-1 yes yes no yes yes
+2^29-1 yes yes no yes yes
+2^29 no yes no yes yes
+-2^29 yes yes no yes yes
+-2^29-1 no yes no yes yes
+2^30 no yes no yes yes
+2^64-1 no yes no yes yes
+2^64 no yes no yes yes
+-2^64 no yes no yes yes
+none no yes no yes yes
+none no yes no yes yes
+2^30 none none
+ yes yes yes yes yes yes no no no no no no no no no
+ no no

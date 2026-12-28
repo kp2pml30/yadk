@@ -177,7 +177,7 @@
 	(any-write-octets 64 p zero w)
 	(any-write-slot p zero a) (any-write-slot p one b)
 	(jump return (p k rt)))
-# eq? and eqv?: 1 small value, and no primitive
+# eq?: 1 small value, and no primitive
 (block same ((v (bv 64)) (w (bv 64)) (k any) (rt any))
 	(let is (int_eq v w))
 	(branch is

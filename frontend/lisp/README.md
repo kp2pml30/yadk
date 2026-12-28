@@ -70,7 +70,9 @@ What the expander does today:
 - `if`, `cond` and `case` without an else, `when` and `unless` give `#f` when nothing is taken. As that is no action, a step of `do`
   that may give such a `#f`, or another constant, is an error. The expander looks through `begin`, `let`, `and`, `or` and the like, but
   not into procedures. The library has `when-do`. It is a macro, as a procedure would make the action also where the test fails
-- `case` compares with `eq?`, so an integer outside of 30 bits, a text or a list among its constants is an error
+- `case` takes constants that `eqv?` can be true of, so a text or a list among them is an error
+- `eqv?` is a procedure of the library, made of `eq?`, `integer?` and `=`. The core text also has a primitive `eqv?`, another name of its `eq?`,
+  which no program gets: the expander writes the library's as `eqv?~1`
 - A name in front of a form of a body or a file can't be defined behind it there: it would mean 2 things in 1 scope
 - `()` needs no quote
 - `letrec` binds lambdas only

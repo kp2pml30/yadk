@@ -46,8 +46,10 @@
 		# C with another innermost scope
 		(define (replacing s c) (context (car c) (cadr c) (cons s (cdr (scopes-of c)))))
 		(define (enter x meaning c) (replacing (with x meaning (innermost c)) c))
-		# the scope of the names `(NAME . MEANING)`, with nothing around it
-		(define (outermost names) (context '("" . 1) 0 (list (fold (lambda (s e) (with (car e) (cdr e) s)) nothing names))))
+		# the scope of the names `(NAME . MEANING)`, with nothing around it; no variable is called OUTS in the core text
+		(define (outermost names outs)
+			(let ((s (make-scope 0 #f empty (fold (lambda (t out) (put t out #t)) empty outs))))
+				(context '("" . 1) 0 (list (fold (lambda (s e) (with (car e) (cdr e) s)) s names)))))
 		# how many names the innermost scope got before X
 		(define (number x c) (cadr (entry (peel x) (innermost c))))
 		# the variables of the innermost scope from the number N on are late
