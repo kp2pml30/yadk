@@ -2,12 +2,14 @@ import "../bottom/access.mm0";
 import "../../../logic/sep/piece.mm0";
 --| Ghosts of the memory of 1 thread. An atom says that the octet `B` is at the address `I`, and either that a part `U` of the
 --| right to it is mine, or that anyone may know it, as nobody will write it again. The parts of the right to 1 octet are the
---| numbers: who has all of them may write, who has any may read. Any class `Q` of numbers is a share
+--| numbers: who has all of them may write, who has any may read
 def yg_mine (U I B: class): class = $ pr mz (pr U (pr I B)) $;
 def yg_frozen (I B: class): class = $ pr u1 (pr I B) $;
 def yg_shared (.x .i .b: set): class = $ {x | E. i E. b x = yg_frozen i b} $;
 def yg_all (.u: set): class = $ {u | finiteNat u} $;
-def yg_share (Q: class) (.u: set): wff = $ E. u u ec. Q /\ A. u (u ec. Q -> u ec. yg_all) $;
+--| A share `Q` is a class of numbers with all of `R`, `R + (M + 1)`, `R + 2 * (M + 1)`, ... in it, so there are 2 shares in each
+def yg_row (R M Q: class) (.t: set): wff = $ (pNat R /\ pNat M) /\ A. t (finiteNat t -> pAdd R (pMul (ms M) t) e. Q) $;
+def yg_share (Q: class) (.u .r .m: set): wff = $ A. u (u ec. Q -> u ec. yg_all) /\ E. r E. m yg_row r m Q $;
 --| `P * Q`
 def yg_and (P Q: class): class = $ sp_sep yg_shared P Q $;
 --| A memory: 1 octet at an address at most
@@ -16,14 +18,18 @@ def yg_mem (M: class) (.i .b .c: set): wff = $ A. i A. b (bytes_at M i b -> word
 --| What the piece `h` says is true of the memory `M`, the parts in it are numbers, and no octet in it is both mine and frozen
 def yg_in (M: class) (h .u .i .b .c: set): wff = $ A. u A. i A. b ((yg_mine u i b e. h \/ yg_frozen i b e. h -> bytes_at M i b) /\ (yg_mine u i b e. h -> u ec. yg_all)) /\
   A. u A. i A. b A. c ~ (yg_mine u i b e. h /\ yg_frozen i c e. h) $;
---| `mem_range`: the `K` octets of `W` are at `A`, and the share `Q` of them is mine; `mem_roRange`: the same, frozen
+--| `mem_range`, for a `W` of `K` octets, which is to be said beside it: they are at `A`, and the share `Q` of them is mine; `mem_roRange`: the same, frozen
 def yg_range (Q A K W: class) (.h .x .u .j .i .b: set): class =
   $ {h | A. x (x es. h <-> E. u E. j E. i E. b ((u ec. Q /\ (word_below K j /\ pAdd A j = i)) /\ (bytes_at W j b /\ x = yg_mine u i b)))} $;
 def yg_roRange (A K W: class) (.h .x .j .i .b: set): class =
   $ {h | A. x (x es. h <-> E. j E. i E. b ((word_below K j /\ pAdd A j = i) /\ (bytes_at W j b /\ x = yg_frozen i b)))} $;
+--| `X` is a word of `K` octets, and `K` octets from `A` on end where the address space does
+def yg_word (A K X: class): wff = $ (pNat A /\ ~ paLT word_mod64 (pAdd A K)) /\ (mem_raw_size K /\ yb_bits (pMul u8 K) X) $;
 --| `mem_own`, `mem_ro`: the word `X`
-def yg_own (Q A K X: class): class = $ yg_range Q A K (mem_raw_le K X) $;
-def yg_ro (A K X: class): class = $ yg_roRange A K (mem_raw_le K X) $;
+def yg_own (Q A K X: class) (.h: set): class = $ {h | yg_word A K X /\ h ec. yg_range Q A K (mem_raw_le K X)} $;
+def yg_ro (A K X: class) (.h: set): class = $ {h | yg_word A K X /\ h ec. yg_roRange A K (mem_raw_le K X)} $;
+theorem yg_ownIs (Q A K X: class) (h: set): $ h ec. yg_own Q A K X <-> yg_word A K X /\ h ec. yg_range Q A K (mem_raw_le K X) $;
+theorem yg_roIs (A K X: class) (h: set): $ h ec. yg_ro A K X <-> yg_word A K X /\ h ec. yg_roRange A K (mem_raw_le K X) $;
 theorem yg_roPersistent (A K W: class): $ sp_persistent yg_shared (yg_roRange A K W) $;
 --| Who may write an octet is alone with it: beside all of it there is no share of it
 theorem yg_apart (M Q A X Y R: class) (h: set): $ ((pNat A /\ yg_share Q) /\ (bytes_seq X u1 /\ bytes_seq Y u1)) /\ (yg_mem M /\ yg_in M h) ->
@@ -40,3 +46,6 @@ theorem yg_loadRo (M A K W R: class) (h: set):
 theorem yg_storeRange (M A K V W R: class) (h: set) {k: set}:
   $ (pNat A /\ (bytes_seq V K /\ bytes_seq W K)) /\ (yg_mem M /\ yg_in M h) -> h ec. yg_and (yg_range yg_all A K V) R ->
     yg_mem (seq_write M A W K) /\ E. k (yg_in (seq_write M A W K) k /\ k ec. yg_and (yg_range yg_all A K W) R) $;
+--| Who has the whole right may give it up for good
+theorem yg_freezeRange (M A K W R: class) (h: set) {k: set}: $ (pNat A /\ bytes_seq W K) /\ (yg_mem M /\ yg_in M h) ->
+  h ec. yg_and (yg_range yg_all A K W) R -> E. k (yg_in M k /\ k ec. yg_and (yg_roRange A K W) R) $;

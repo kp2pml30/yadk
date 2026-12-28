@@ -1,0 +1,15 @@
+import "memory.mm0";
+import "../../../logic/bytes/boundary.mm0";
+--| Each element of `Q` is in `S` or in `T`, no other set is, and none is in both
+def yg_halves (Q S T: class) (.u: set): wff = $ A. u ((u ec. Q <-> u ec. S \/ u ec. T) /\ ~ (u ec. S /\ u ec. T)) $;
+theorem yg_rangeSplit (Q S T A K W: class): $ yg_halves Q S T -> sp_le (yg_range Q A K W) (yg_and (yg_range S A K W) (yg_range T A K W)) $;
+theorem yg_rangeJoin (Q S T A K W: class): $ yg_halves Q S T -> sp_le (yg_and (yg_range S A K W) (yg_range T A K W)) (yg_range Q A K W) $;
+theorem yg_ownSplit (Q S T A K X: class): $ yg_halves Q S T -> sp_le (yg_own Q A K X) (yg_and (yg_own S A K X) (yg_own T A K X)) $;
+theorem yg_ownJoin (Q S T A K X: class): $ yg_halves Q S T -> sp_le (yg_and (yg_own S A K X) (yg_own T A K X)) (yg_own Q A K X) $;
+--| The first `K` octets of a range and the rest
+theorem yg_rangeCut (Q A K N V W: class): $ pNat A /\ (bytes_seq V K /\ bytes_seq W N) ->
+  sp_le (yg_range Q A (pAdd K N) (bytes_cat V K W)) (yg_and (yg_range Q A K V) (yg_range Q (pAdd A K) N W)) $;
+theorem yg_rangeCat (Q A K N V W: class): $ pNat A /\ (bytes_seq V K /\ bytes_seq W N) ->
+  sp_le (yg_and (yg_range Q A K V) (yg_range Q (pAdd A K) N W)) (yg_range Q A (pAdd K N) (bytes_cat V K W)) $;
+--| Who has a share may give a part of it away, any number of times
+theorem yg_shareHalves (Q: class) {s t: set}: $ yg_share Q -> E. s E. t ((yg_share s /\ yg_share t) /\ yg_halves Q s t) $;

@@ -1,0 +1,12 @@
+import "rules.mm0";
+--| A program that hands over a `code` value: block 0 jumps to block 1 with that of block 2, block 1 jumps there, and block 2 ends the
+--| run. The name of the value is 1 in block 0 and 0 in block 1
+def ex_types: class = $ yg_just (pr mz (yb_code mz)) $;
+def ex_pass: class = $ yb_let u1 (yb_addr u2) (yb_jump u1 (yg_just (pr mz u1))) $;
+def ex_call: class = $ yb_jumpInd mz mz $;
+def ex_stop: class = $ yb_let u1 (yb_const u40 mz) (linux_amd64_exit u1) $;
+def ex_prog (.x: set): class = $ {x | (x = pr mz (pr mz ex_pass) \/ x = pr u1 (pr ex_types ex_call)) \/ x = pr u2 (pr mz ex_stop)} $;
+theorem ex_progStarts {s: set}: $ E. s s ec. yb_start ex_prog $;
+--| By the contracts of its blocks no run of it has undefined behaviour. That it has a layout, such as the words 0, 1 and 2, is not proved here
+theorem ex_progOk (L: class) (s k t: set): $ yb_layout ex_prog L -> s ec. yb_start ex_prog -> foldVal s (yg_go ex_prog L) k t ->
+  ~ run_ub (yb_step ex_prog L) t $;
