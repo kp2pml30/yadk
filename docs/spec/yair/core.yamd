@@ -554,7 +554,7 @@ The core language: frontends compile into it, backends compile it into machine c
 			This needs no rule of its own in the logic and no axiom. Ghosts held together are joined by #code{*}, which is a definition: the piece that
 			is held has 2 parts, one for each. An atom of a piece says "this part of the right to octet #code{i}, which is #code{b}", or "octet #code{i} is
 			#code{b} forever". The 2 parts have no atom of the first sort in common and may share those of the second. A share is some of the parts of a
-			right, so 2 different shares have no common atom, and as both are true of 1 memory they say the same octet
+			right, so 2 shares that are held together have no common atom, and as both are true of 1 memory they say the same octet
 		#item
 			A program that passes #code{own p 8 a} twice has to prove that the atoms it holds once are there twice, which is false. The count of names in
 

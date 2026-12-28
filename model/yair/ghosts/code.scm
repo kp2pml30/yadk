@@ -460,9 +460,6 @@
 				'(sylc (!! yg_okAt m i) (Lsyl anlr anl) (iand (iand (Lsyl anll anlr) anrl) anrr)))))))))
 		(theorem F yg_roNew ((A K X R class)) #"yg_word A K X -> sp_le (yg_and (yg_roRange A K (mem_raw_le K X)) R) (yg_and (yg_ro A K X) R)"
 			'(mpi sp_leId (Lsyl sp_mono (!! iald h (exp (bi2i yg_roIs))))))
-		(theorem F pub yg_okView ((P L Q R G K class) (bound n m h i set))
-			#"A. m A. h ((yg_mem m /\ yg_in m h) /\ h ec. R -> E. i (yg_in m i /\ i ec. Q)) -> yg_ok P L n Q G K -> yg_ok P L n R G K"
-			'(!! yg_okViewF))
 		(theorem F pub yg_okFreezeRange ((P L A K W R G J class) (n set))
 			#"pNat A /\ bytes_seq W K -> yg_ok P L n (yg_and (yg_roRange A K W) R) G J -> yg_ok P L n (yg_and (yg_range yg_all A K W) R) G J"
 			(named '(Lsyl yg_okViewF (!! iald m (!! iald h (exp (Lmpd anrr (Lsyl (!! yg_freezeRange i) (iand anl anrl)))))))))

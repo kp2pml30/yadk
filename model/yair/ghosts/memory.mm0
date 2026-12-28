@@ -18,7 +18,7 @@ def yg_mem (M: class) (.i .b .c: set): wff = $ A. i A. b (bytes_at M i b -> word
 --| What the piece `h` says is true of the memory `M`, the parts in it are numbers, and no octet in it is both mine and frozen
 def yg_in (M: class) (h .u .i .b .c: set): wff = $ A. u A. i A. b ((yg_mine u i b e. h \/ yg_frozen i b e. h -> bytes_at M i b) /\ (yg_mine u i b e. h -> u ec. yg_all)) /\
   A. u A. i A. b A. c ~ (yg_mine u i b e. h /\ yg_frozen i c e. h) $;
---| `mem_range`: the `K` octets of `W` are at `A`, and the share `Q` of them is mine; `mem_roRange`: the same, frozen
+--| `mem_range`, for a `W` of `K` octets, which is to be said beside it: they are at `A`, and the share `Q` of them is mine; `mem_roRange`: the same, frozen
 def yg_range (Q A K W: class) (.h .x .u .j .i .b: set): class =
   $ {h | A. x (x es. h <-> E. u E. j E. i E. b ((u ec. Q /\ (word_below K j /\ pAdd A j = i)) /\ (bytes_at W j b /\ x = yg_mine u i b)))} $;
 def yg_roRange (A K W: class) (.h .x .j .i .b: set): class =

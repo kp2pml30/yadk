@@ -49,9 +49,7 @@ theorem yg_okStore (P L A Y Z K X O R G J: class) {n: set}:
     (yb_at G Y (yb_bv u40) A /\ yb_at G Z (yb_bv (pMul u8 K)) X) /\ yb_bits (pMul u8 K) X ->
     yg_ok P L n (yg_and (yg_own yg_all A K X) R) G J ->
     yg_ok P L n (yg_and (yg_own yg_all A K O) R) G (yb_do (mem_raw_store Y K Z) J) $;
---| `view`: other ghosts for the same memory. To freeze is such a change, for it lowers to nothing
-theorem yg_okView (P L Q R G K: class) {n m h i: set}: $ A. m A. h ((yg_mem m /\ yg_in m h) /\ h ec. R -> E. i (yg_in m i /\ i ec. Q)) ->
-  yg_ok P L n Q G K -> yg_ok P L n R G K $;
+--| To freeze: it lowers to nothing, so only the ghosts change. A `view` is `yg_okLe`: it can't take a right that it doesn't have
 theorem yg_okFreezeRange (P L A K W R G J: class) (n: set): $ pNat A /\ bytes_seq W K ->
   yg_ok P L n (yg_and (yg_roRange A K W) R) G J -> yg_ok P L n (yg_and (yg_range yg_all A K W) R) G J $;
 theorem yg_okFreeze (P L A K X R G J: class) (n: set):
