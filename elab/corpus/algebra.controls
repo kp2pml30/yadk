@@ -1,0 +1,130 @@
+{
+	"spec": [
+		[
+			"assoc-without-members",
+			"theorem semigroup_assoc (C F A B D: class): $ semigroup C F → A ∈ C ∧ B ∈ C ∧ D ∈ C → op F (op F A B) D = op F A (op F B D) $;",
+			"theorem semigroup_assoc (C F A B D: class): $ semigroup C F → A ∈ C ∧ B ∈ C → op F (op F A B) D = op F A (op F B D) $;"
+		],
+		[
+			"all-monoids-commute",
+			"theorem sets (C F E: class) (a b: set): $ monoid C F E ∧ commutative C F ∧ (a ∈_class C ∧ b ∈_class C) → op F a b = op F b a $;",
+			"theorem sets (C F E: class) (a b: set): $ monoid C F E ∧ (a ∈_class C ∧ b ∈_class C) → op F a b = op F b a $;"
+		],
+		[
+			"words-of-1-are-a-ring",
+			"theorem ring_word (M: class): $ paLT (ms mz) M → ring",
+			"theorem ring_word (M: class): $ paLT mz M → ring"
+		],
+		[
+			"hole-in-an-operation",
+			"→ op_defined F x y ∧",
+			"→"
+		]
+	],
+	"source": [
+		[
+			"not-commutative",
+			[
+				[
+					"logic/algebra/tests/tactic.scm",
+					"#\"monoid C F E ∧ commutative C F ∧ (a ∈_class C",
+					"#\"monoid C F E ∧ (a ∈_class C"
+				]
+			],
+			"logic/algebra/tests/tactic",
+			"sets",
+			"not known to be commutative"
+		],
+		[
+			"other-operands",
+			[
+				[
+					"logic/algebra/tests/tactic.scm",
+					"#\"A ∈ nat ∧ B ∈ nat ∧ D ∈ nat → op add_nat (op add_nat D B) (op add_nat A mz) = op add_nat A (op add_nat B D)\"",
+					"#\"A ∈ nat ∧ B ∈ nat ∧ D ∈ nat → op add_nat (op add_nat D D) (op add_nat A mz) = op add_nat A (op add_nat B D)\""
+				]
+			],
+			"logic/algebra/tests/tactic",
+			"reorder",
+			"different operands"
+		],
+		[
+			"unknown-member",
+			[
+				[
+					"logic/algebra/tests/tactic.scm",
+					"#\"A ∈ nat ∧ B ∈ nat ∧ D ∈ nat → op add_nat (op add_nat D B) (op add_nat A mz) = op add_nat A (op add_nat B D)\"",
+					"#\"A ∈ nat ∧ B ∈ nat → op add_nat (op add_nat D B) (op add_nat A mz) = op add_nat A (op add_nat B D)\""
+				]
+			],
+			"logic/algebra/tests/tactic",
+			"reorder",
+			"not known to be in the class"
+		],
+		[
+			"unknown-operation",
+			[
+				[
+					"logic/algebra/tests/tactic.scm",
+					"#\"monoid C F E ∧ (A ∈ C",
+					"#\"semigroup C F ∧ (A ∈ C"
+				]
+			],
+			"logic/algebra/tests/tactic",
+			"regroup",
+			"no theorem monoid_f"
+		],
+		[
+			"operands-of-a-monoid",
+			[
+				[
+					"logic/algebra/tests/tactic.scm",
+					"op F (op F A E) (op F B D) = op F (op F A B) (op F E D)",
+					"op F (op F A E) (op F B D) = op F (op F A B) (op F E B)"
+				]
+			],
+			"logic/algebra/tests/tactic",
+			"regroup",
+			"different operands"
+		],
+		[
+			"premise-of-the-instance",
+			[
+				[
+					"logic/algebra/tests/tactic.scm",
+					"paLT mz M ∧ (A ∈ words M",
+					"mz = mz ∧ (A ∈ words M"
+				]
+			],
+			"logic/algebra/tests/tactic",
+			"words_reorder",
+			"no theorem monoid_f"
+		],
+		[
+			"another-class",
+			[
+				[
+					"logic/algebra/tests/tactic.scm",
+					"op add_nat (op add_nat A mz) B ∈ nat",
+					"op add_nat (op add_nat A mz) B ∈ words B"
+				]
+			],
+			"logic/algebra/tests/tactic",
+			"inside",
+			"not the one of the monoid"
+		],
+		[
+			"no-operation",
+			[
+				[
+					"logic/algebra/tests/tactic.scm",
+					"op add_nat (op add_nat A mz) B ∈ nat",
+					"mz ∈ nat"
+				]
+			],
+			"logic/algebra/tests/tactic",
+			"inside",
+			"neither side is a term"
+		]
+	]
+}

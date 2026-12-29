@@ -1,0 +1,18 @@
+import "arith/laws.mm0";
+import "../nat/algebra.mm0";
+
+--| The words are the naturals below `M`, a commutative ring with the operations modulo `M`
+def words (M: class) (.x: set): class = $ {x | word_below M x} $;
+--| The remainder of `T` by `M`, empty where there is none
+def mod (T M: class) (.r .z: set): class = $ {z | ∃ r (finiteNat r ∧ paRem T M r ∧ z ∈_set r)} $;
+def add_word (M: class) (.x .y: set): class = $ operation x y (words M) (mod (pAdd x y) M) $;
+def mul_word (M: class) (.x .y: set): class = $ operation x y (words M) (mod (pMul x y) M) $;
+theorem in_words (M A: class): $ A ∈ words M ↔ pNat A ∧ paLT A M $;
+theorem mod_rem (T M: class): $ paLT mz M → pNat T → paRem T M (mod T M) $;
+theorem op_add_word (M A B: class): $ A ∈ words M ∧ B ∈ words M → op (add_word M) A B = mod (pAdd A B) M $;
+theorem op_mul_word (M A B: class): $ A ∈ words M ∧ B ∈ words M → op (mul_word M) A B = mod (pMul A B) M $;
+theorem commutative_add_word (M: class): $ commutative (words M) (add_word M) $;
+theorem commutative_mul_word (M: class): $ commutative (words M) (mul_word M) $;
+theorem monoid_add_word (M: class): $ paLT mz M → monoid (words M) (add_word M) mz $;
+theorem monoid_mul_word (M: class): $ paLT (ms mz) M → monoid (words M) (mul_word M) (ms mz) $;
+theorem ring_word (M: class): $ paLT (ms mz) M → ring (words M) (add_word M) mz (mul_word M) (ms mz) $;

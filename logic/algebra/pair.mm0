@@ -1,0 +1,11 @@
+import "../nat/pairfun.mm0";
+import "../nat/peano/ops/ops.mm0";
+import "../nat/peano/binders/binders.mm0";
+import "../zf/symbols.mm0";
+
+--| The ordered pair of `A` and `B`, `{{A}, {A, B}}`
+def pair (A B: class) (.x .y: set): class =
+  $ {x | ∀ y (y ∈_set x ↔ y = A) ∨ ∀ y (y ∈_set x ↔ (y = A ∨ y = B))} $;
+def is_set (A: class) (.a: set): wff = $ ∃ a a = A $;
+theorem pair_eq (A B C D: class): $ A = C → B = D → pair A B = pair C D $;
+theorem pair_inj (A B C D: class): $ is_set A → is_set B → is_set C → is_set D → pair A B = pair C D → A = C ∧ B = D $;

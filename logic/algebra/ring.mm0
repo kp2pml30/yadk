@@ -1,0 +1,16 @@
+import "group.mm0";
+
+--| `P` adds with the zero `O`, `M` multiplies with the one `U`
+def semiring (C P O M U: class) (.x .y .z: set): wff = $ (monoid C P O ∧ commutative C P) ∧ monoid C M U ∧
+  ∀ x ∀ y ∀ z (x ∈ C ∧ y ∈ C ∧ z ∈ C → op M x (op P y z) = op P (op M x y) (op M x z) ∧ op M (op P x y) z = op P (op M x z) (op M y z)) ∧
+  ∀ x (x ∈ C → op M O x = O ∧ op M x O = O) $;
+def ring (C P O M U: class): wff = $ semiring C P O M U ∧ group C P O $;
+theorem semiring_add (C P O M U: class): $ semiring C P O M U → monoid C P O $;
+theorem semiring_add_comm (C P O M U: class): $ semiring C P O M U → commutative C P $;
+theorem semiring_mul (C P O M U: class): $ semiring C P O M U → monoid C M U $;
+theorem semiring_mul_add (C P O M U A B D: class):
+  $ semiring C P O M U → A ∈ C ∧ B ∈ C ∧ D ∈ C → op M A (op P B D) = op P (op M A B) (op M A D) $;
+theorem semiring_add_mul (C P O M U A B D: class):
+  $ semiring C P O M U → A ∈ C ∧ B ∈ C ∧ D ∈ C → op M (op P A B) D = op P (op M A D) (op M B D) $;
+theorem semiring_zero_mul (C P O M U A: class): $ semiring C P O M U → A ∈ C → op M O A = O $;
+theorem semiring_mul_zero (C P O M U A: class): $ semiring C P O M U → A ∈ C → op M A O = O $;

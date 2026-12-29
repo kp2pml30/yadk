@@ -1,0 +1,6 @@
+import "monoid.mm0";
+
+def group (C F E: class) (.x .y: set): wff = $ monoid C F E ∧ ∀ x (x ∈ C → ∃ y (y ∈ C ∧ op F x y = E ∧ op F y x = E)) $;
+theorem group_monoid (C F E: class): $ group C F E → monoid C F E $;
+theorem group_inverse {y: set} (C F E A: class): $ group C F E → A ∈ C → ∃ y (y ∈ C ∧ op F A y = E ∧ op F y A = E) $;
+theorem group_cancel (C F E A B D: class): $ group C F E → A ∈ C ∧ B ∈ C ∧ D ∈ C → op F A B = op F A D → B = D $;

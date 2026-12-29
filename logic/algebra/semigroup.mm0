@@ -1,0 +1,7 @@
+import "operation.mm0";
+
+def semigroup (C F: class) (.x .y .z: set): wff = $ ∀ x ∀ y ∀ z (x ∈ C ∧ y ∈ C ∧ z ∈ C → op_defined F x y ∧
+  op F x y ∈ C ∧ op F (op F x y) z = op F x (op F y z)) $;
+theorem semigroup_defined (C F A B: class): $ semigroup C F → A ∈ C ∧ B ∈ C → op_defined F A B $;
+theorem semigroup_closed (C F A B: class): $ semigroup C F → A ∈ C ∧ B ∈ C → op F A B ∈ C $;
+theorem semigroup_assoc (C F A B D: class): $ semigroup C F → A ∈ C ∧ B ∈ C ∧ D ∈ C → op F (op F A B) D = op F A (op F B D) $;

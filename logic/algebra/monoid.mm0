@@ -1,0 +1,8 @@
+import "semigroup.mm0";
+
+def monoid (C F E: class) (.x: set): wff = $ semigroup C F ∧ E ∈ C ∧ ∀ x (x ∈ C → op F E x = x ∧ op F x E = x) $;
+theorem monoid_semigroup (C F E: class): $ monoid C F E → semigroup C F $;
+theorem monoid_unit (C F E: class): $ monoid C F E → E ∈ C $;
+theorem monoid_left (C F E A: class): $ monoid C F E → A ∈ C → op F E A = A $;
+theorem monoid_right (C F E A: class): $ monoid C F E → A ∈ C → op F A E = A $;
+theorem monoid_unit_unique (C F E D: class): $ monoid C F E → monoid C F D → E = D $;

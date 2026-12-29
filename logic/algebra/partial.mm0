@@ -1,0 +1,15 @@
+import "monoid.mm0";
+
+--| A partial commutative monoid: not every 2 elements can be put together. If `x`, `y` and `z` can in 1 order, they can in the other
+def partial_monoid (C F E: class) (.x .y .z: set): wff = $ E ∈ C ∧ ∀ x (x ∈ C → op_defined F E x ∧ op F E x = x) ∧
+  ∀ x ∀ y (x ∈ C ∧ y ∈ C ∧ op_defined F x y → op F x y ∈ C ∧ op_defined F y x ∧ op F x y = op F y x) ∧
+  ∀ x ∀ y ∀ z (x ∈ C ∧ y ∈ C ∧ z ∈ C ∧ op_defined F x y ∧ op_defined F (op F x y) z →
+    op_defined F y z ∧ op_defined F x (op F y z) ∧ op F (op F x y) z = op F x (op F y z)) $;
+theorem partial_unit (C F E: class): $ partial_monoid C F E → E ∈ C $;
+theorem partial_left (C F E A: class): $ partial_monoid C F E → A ∈ C → op_defined F E A ∧ op F E A = A $;
+theorem partial_swap (C F E A B: class): $ partial_monoid C F E → A ∈ C ∧ B ∈ C ∧ op_defined F A B →
+  op F A B ∈ C ∧ op_defined F B A ∧ op F A B = op F B A $;
+theorem partial_assoc (C F E A B D: class): $ partial_monoid C F E →
+  A ∈ C ∧ B ∈ C ∧ D ∈ C ∧ op_defined F A B ∧ op_defined F (op F A B) D →
+  op_defined F B D ∧ op_defined F A (op F B D) ∧ op F (op F A B) D = op F A (op F B D) $;
+theorem monoid_partial (C F E: class): $ monoid C F E ∧ commutative C F → partial_monoid C F E $;

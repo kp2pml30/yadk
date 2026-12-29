@@ -1,0 +1,17 @@
+import "../../nat/algebra.mm0";
+import "../partial.mm0";
+import "../../word/ring.mm0";
+
+theorem regroup (C F E A B D: class): $ monoid C F E ∧ (A ∈ C ∧ B ∈ C ∧ D ∈ C) → op F (op F A E) (op F B D) = op F (op F A B) (op F E D) $;
+theorem reorder (A B D: class): $ A ∈ nat ∧ B ∈ nat ∧ D ∈ nat → op add_nat (op add_nat D B) (op add_nat A mz) = op add_nat A (op add_nat B D) $;
+theorem twice (A B: class): $ A ∈ nat ∧ B ∈ nat → op mul_nat (op mul_nat B A) (op mul_nat B A) = op mul_nat A (op mul_nat A (op mul_nat B B)) $;
+theorem sets (C F E: class) (a b: set): $ monoid C F E ∧ commutative C F ∧ (a ∈_class C ∧ b ∈_class C) → op F a b = op F b a $;
+theorem inside (A B: class): $ A ∈ nat ∧ B ∈ nat → op add_nat (op add_nat A mz) B ∈ nat $;
+theorem words_reorder (M A B D: class): $ paLT mz M ∧ (A ∈ words M ∧ B ∈ words M ∧ D ∈ words M) →
+  op (add_word M) (op (add_word M) D B) A = op (add_word M) A (op (add_word M) B D) $;
+theorem given (G: wff) (C F E A B: class) (m: $ G → monoid C F E $) (c: $ commutative C F $) (a: $ G → A ∈ C $) (b: $ B ∈ C $):
+  $ G → op F (op F B E) A = op F A B $;
+theorem two_carriers (C D F E O A B: class):
+  $ monoid D F O ∧ commutative D F ∧ (monoid C F E ∧ commutative C F) ∧ (A ∈ C ∧ B ∈ C) → op F A B = op F B A $;
+theorem operand (A B D: class): $ A ∈ nat ∧ B ∈ nat ∧ op mul_nat A D ∈ nat →
+  op add_nat (op mul_nat A D) B = op add_nat B (op mul_nat A D) $;

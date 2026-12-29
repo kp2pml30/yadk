@@ -1,0 +1,19 @@
+import "set.mm0";
+
+--| The symbols of mathematics for the terms of set.mm0, beside the ones there: a statement is the same with either. New files use these.
+--| `a ∈_set b`: a set in a set, `a ∈_class A`: a set in a class, `A ∈ B`: a class, or a set, in a class. The last one is the one to prefer
+prefix wal: $∀$ prec 41;
+prefix wex: $∃$ prec 41;
+prefix weu: $∃!$ prec 41;
+prefix wn: $¬$ prec 41;
+infixl wa: $∧$ prec 34;
+infixl or: $∨$ prec 30;
+infixr wi: $→$ prec 25;
+infixl wb: $↔$ prec 20;
+infixl wel: $∈_set$ prec 50;
+infixl welc: $∈_class$ prec 50;
+infixl wcel: $∈$ prec 50;
+
+--| What may stand on either side of `∈`
+theorem mem_class {x: set} (a: set) (A: class): $ a ∈ A ↔ a ∈_class A $;
+theorem mem_set {x: set} (a b: set): $ a ∈ b ↔ a ∈_set b $;

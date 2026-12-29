@@ -1,0 +1,16 @@
+import "pair.mm0";
+
+--| An operation is a class `F` of `<<a, b>, c>`: `c` is `a` times `b`. `op F A B` is that `c` where there is exactly 1, `op_defined`.
+--| Else it is the union of all, so empty where `F` has none, and says nothing
+def op (F A B: class) (.c .z: set): class = $ {z | ∃ c (pair (pair A B) c ∈ F ∧ z ∈_set c)} $;
+def op_defined (F A B: class) (.c: set): wff = $ ∃! c pair (pair A B) c ∈ F $;
+def commutative (C F: class) (.x .y: set): wff = $ ∀ x ∀ y (x ∈ C ∧ y ∈ C → op F x y = op F y x) $;
+--| The operation on `C` that gives `V`, a member of `C`, in which `x` and `y` are the operands
+def operation {x y: set} (C: class) (V: class x y) (.p: set): class =
+  $ {p | ∃ x ∃ y (x ∈ C ∧ y ∈ C ∧ p = pair (pair x y) V)} $;
+theorem op_operation {x y: set} (C A B W: class) (V: class x y):
+  $ x ∈ C ∧ y ∈ C → V ∈ C $ > $ x = A ∧ y = B → V = W $ > $ A ∈ C ∧ B ∈ C → op (operation x y C V) A B = W $;
+theorem commutative_at (C F A B: class): $ commutative C F → A ∈ C ∧ B ∈ C → op F A B = op F B A $;
+theorem operation_defined {x y: set} (C A B W: class) (V: class x y):
+  $ x ∈ C ∧ y ∈ C → V ∈ C $ > $ x = A ∧ y = B → V = W $ > $ A ∈ C ∧ B ∈ C → op_defined (operation x y C V) A B $;
+theorem op_result (F A B: class): $ op_defined F A B → pair (pair A B) (op F A B) ∈ F $;
