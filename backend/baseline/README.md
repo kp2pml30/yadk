@@ -129,7 +129,7 @@ the type of objects, 49 takes such an address back.
 | 79 | `a b c d v` list | A new object of as many slots and octets as the names `a` and `b` say. It goes on in block `c` with the object and the first `v` names of the list, or without memory in block `d` with the other names |
 
 With a collector, 79 calls it when there is no room: the names of its list are kept in the collector's area meanwhile, and then it tries once more. Then names from
-4090 on are refused in its list, as are more than 8192 of them.
+4090 on are refused in its list, as are more than 8192 of them and those wider than 64 bits.
 
 ### Rank 2
 
@@ -183,15 +183,17 @@ What has to be checked by the compiler that writes the records, as the output ma
 
 With records as output, the names and widths of the ranks 0 and 1 aren't all checked. Such records may be refused when they are read again.
 
+An ELF has less than 2^31 octets of code, and more is refused. 700,000 records and words of lists always fit.
+
 Refused although `ol-program` takes it: `forget` in rank 1 (52) with a name from 4096 on.
 
 ## How long it takes
 
 The steps are linear in the octets of the input. This is by the counts below and not
 proved here. A step is 1 op or jump of the compiler's own code after the lowering of M-YAIR, not an instruction of the processor and no
-time. For `N` octets of input there are at most `(3200 + 512 * r) * N` steps, and a constant for the start and the end:
+time. For `N` octets of input there are at most `(6000 + 512 * r) * N` steps, and a constant for the start and the end:
 
-- 3200 for the items: a row takes at most 2048 steps and 256 for each word of its item, a call of Linux 4096, and a jump 8192 and 512 for each word. The
+- 6000 for the items: a row takes at most 2048 steps and 256 for each word of its item, a call of Linux 4096, and a jump 8192 and 512 for each word. The
   record pays for all items that are made of it
 - `r` is 1 turn of the loop that patches the places which wait for a block. An octet of input becomes at most 256 octets of ELF, and each of these is counted
   as 2 places

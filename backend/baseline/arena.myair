@@ -139,7 +139,7 @@
 (struct word it)
 # what the block has: MARK is the last change before the branch. For amd64 QUAD is the address of the 4 octets with the length of the 1st arm,
 # FUSED the name of the condition + 1 if that is a comparison
-(struct branch mark gen scope wide quad fused (ring (* 12 8)))
+(struct branch mark gen scope wide lowest ops quad fused (ring (* 12 8)))
 
 (struct arena
 	# the end of the input, its next record, and the item at work, which is that of the stack or a copy

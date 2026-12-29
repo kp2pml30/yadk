@@ -18,17 +18,23 @@ sources=($src/{loop,amd64,objects,lisp}.myair)
 cmp "$dir/parts.myair" $src/parts.myair || fail "write parts.myair again: parts.scm $src/{arena,main,loop,amd64,objects,lisp}.myair"
 
 # WHAT DEFINITION: with it instead of the one in the sources, parts.scm says WHAT
+pids=()
 noticed() {
-	echo "$2" >"$dir/other.myair"
-	"$lisp" -I elab -I . $src/parts.scm "$dir/other.myair" $src/{arena,main}.myair "${sources[@]}" >"$dir/other" 2>&1 || true
-	grep -qF -- "$1" "$dir/other" || fail "not noticed, $1: $2"
+	local other=$dir/other${#pids[@]}
+	echo "$2" >"$other.myair"
+	{
+		"$lisp" -I elab -I . $src/parts.scm "$other.myair" $src/{arena,main}.myair "${sources[@]}" >"$other" 2>&1 || true
+		grep -qF -- "$1" "$other" || fail "not noticed, $1: $2"
+	} &
+	pids+=($!)
+	((${#pids[@]} % 4)) || wait -n || exit 1
 }
 end='(jump next (A))'
 jump='(push-list op-jump 1 2 1 2 0 0 0 0)' block='(push-list op-block 1 2 64 64 0 0 0 0)'
 # 8 branches count, whether they are closed or not
 noticed '(define branch-share 2048)' "(lowering row-empty 1 (A) (begin) ($(printf "(push-branch 0) $jump %.0s" {1..8})) $end)"
 # 5 branches stay open, as a block follows each arm
-noticed '(define branch-slack 720)' "(lowering row-empty 1 (A) (begin) ($(printf "(push-branch 0) $jump $block %.0s" {1..5})) $end)"
+noticed '(define branch-slack 800)' "(lowering row-empty 1 (A) (begin) ($(printf "(push-branch 0) $jump $block %.0s" {1..5})) $end)"
 noticed 'more than 2 blocks' "(lowering row-word 2 (A) (begin (a-split l) (a-split k) (a-split m)) ((num 3 0)) $end)"
 noticed 'more than 2 blocks' "(lowering row-body 2 (A) (begin (a-split l) (a-split k)) ((open-code (item b))) $end)"
 noticed 'the stack is too small' '(define stack-size (* 40 (size work)))'
@@ -40,12 +46,13 @@ noticed 'the bound is for 1 loop' "(block sink-forget (A) (loop loads ((i 0)) (e
 sets='(get-slot 4 2 (item c) 3)'
 noticed '(define change-share-large 16384)' "(define stack-size (* 400 (size work)))
 	(macro (new-constant r b l) (items (new-object r b 3 4 l 2 1) (open-block l (field A arena types) 2) $(printf "$sets %.0s" {1..16})))"
+for pid in "${pids[@]}"; do wait "$pid" || exit 1; done
 
-# 2 million records and words, as many as a program may have, have to be less than 2^31 octets of ELF: at most 1000 each, of which a
+# 700,000 records and words always have to fit into the 2^31 octets of an ELF: at most 3000 each, of which a
 # comparison that waits takes up to 38
 "$lisp" -I elab -I . $src/parts.scm --rows $src/{arena,main}.myair "${sources[@]}" >"$dir/rows"
 most=$(tr -d '()' <"$dir/rows" | awk '$1 == 0 && NR > 1 { exit } { print $3; print $9 }' | sort -n | tail -1)
-((most + 38 <= 1000)) || fail "an item takes up to $most octets of ELF"
+((most + 38 <= 3000)) || fail "an item takes up to $most octets of ELF"
 
 # NAME FILE ...: the program of the files
 build() {

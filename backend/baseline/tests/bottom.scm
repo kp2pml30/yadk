@@ -305,6 +305,11 @@
 		(cons (quote (5 5)) (heaped 2 (raw-records 4 1 (new-with 1 4090)))) (cons (quote (5 7)) (heaped 2 (raw-records 4 1 (new-with 8193 1))))
 		(cons (quote (5 2)) (heaped 1 (raw-records 3 1 (append ends-with-1 (list (quote (0 0 0 0 1 0 0 0)) (quote (38 64 0 1 0 0 0 1)) (quote (22 0 0 0 1 0 0 0)) (quote (0 0 0 0 2 0 0 0)))))))
 		(cons (quote (5 4)) (heaped 1 (raw-records 3 1 (append ends-with-1 (list (quote (0 0 0 0 1 0 0 0)) (quote (20 0 0 0 3 0 0 0)) (quote (0 0 0 0 2 0 0 0)))))))
+		# block 0 with a parameter, of rank 0; rank 0 in the 2nd arm of a block of rank 1, behind a block of rank 0; a name of 128 bits beside a new object
+		(cons (quote (1 3)) (heaped 1 (raw-records 3 1 (cons (quote (0 0 1 0 0 0 0 0 64)) (a-heap 1)))))
+		(cons (quote (8 2)) (heaped 1 (raw-records 3 1 (list (quote (37 0 0 0 0 0 0 0)) (quote (38 1 0 1 0 0 0 1)) (quote (56 0 0 0 1 0 0 0)) (quote (59 0 0 0 1 0 0 0))
+			(quote (0 0 0 0 1 0 0 0)) (quote (1 64 0 1 0 0 0 1)) (quote (22 0 0 0 1 0 0 0)) (quote (1 64 0 1 0 0 0 1))))))
+		(cons (quote (6 6)) (heaped 3 (raw-records 5 1 (append ends-with-1 (list (quote (37 0 1 0 1 0 0 0 128)) (quote (38 64 0 4 0 0 0 1)) (quote (79 0 1 4 4 2 2 1 1)) (quote (37 0 0 0 2 0 0 0)) (quote (38 64 0 1 0 0 0 1)) (quote (59 0 0 0 1 0 0 0))) (a-heap 3)))))
 		# a new end of the heap
 		(cons '(4 2) (raw-records 3 1
 			(list '(37 0 0 0 0 0 0 0) '(38 64 0 1 0 0 0 1) '(38 64 0 2 0 0 0 0) '(1 64 0 2 0 0 0 0) '(79 0 0 1 2 1 2 0)

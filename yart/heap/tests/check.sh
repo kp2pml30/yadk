@@ -18,7 +18,7 @@ expand() { "$lisp" -I elab -I . frontend/myair/main.scm "${@:2}" >"$1"; }
 pids=()
 for p in linux_amd64 wasip1; do expand "$dir/$p.yair" yart/heap/{$p,heap}.myair yart/pages/$p.myair & pids+=($!); done
 for h in stress often; do expand "$dir/$h.yair" yart/heap/tests/$h.myair yart/heap/heap.myair yart/pages/linux_amd64.myair & pids+=($!); done
-expand "$dir/run.yair" yart/heap/tests/run.myair & pids+=($!)
+for p in run tight; do expand "$dir/$p.yair" yart/heap/tests/$p.myair & pids+=($!); done
 baseline=${2:-$dir/baseline}
 if [[ -z ${2:-} ]]; then
 	{ expand "$dir/baseline.yair" backend/baseline/{parts,arena,start,alone,main,loop,amd64,objects,lisp}.myair \
@@ -40,6 +40,11 @@ for h in linux_amd64 often stress; do
 	(ulimit -v 300000 && echo x | timeout 60 "$dir/$h") || got=$?
 	((got == 3)) || fail "$h without memory: exit $got, not 3"
 done
+
+"$lisp" -I elab -I . yart/heap/tests/records.scm "$dir/tight.yair" "$dir/linux_amd64.yair" "$dir/tight.1"
+to 0 "$dir/tight.1" "$dir/tight"
+chmod +x "$dir/tight"
+for ((k = 12; k <= 60; k += 2)); do (ulimit -v $((k * 1000)) && timeout 60 "$dir/tight") || fail "tight with $k MB: exit $?"; done
 
 # NAME FILE HEAP
 made() { YA_ELAB=$lisp BASELINE=$baseline HEAP=$3 backend/baseline/lisp.sh "$2" "$dir/$1" 2>/dev/null; }
@@ -66,4 +71,4 @@ for name in "${names[@]}"; do cmp "$dir/$name.got" "$programs/$name.out" || fail
 [[ $(timeout 60 "$dir/arithmetic") == "$(timeout 60 "$dir/plain")" ]] || fail "arithmetic.scm: other output than without a collector"
 # about 18 GiB of objects
 [[ $(limited_to 64M 120 "$dir/garbage") == "all is what it was" ]] || fail "garbage.scm: exit $? or other output"
-echo "heap: 1 program with objects and 6 of the Lisp: OK"
+echo "heap: 2 programs with objects and 6 of the Lisp: OK"

@@ -13,8 +13,12 @@
 				(let ((p (yr-program (made "the reader" (rd-text (foldr (λ (c l) (list 'Cons (number->nat c) l)) 'Nil (string->bytes text)))))))
 					(if (not (eq? (car p) 'yIs)) (error "heap: no program" p))
 					(let ((c (yk-program (cadr p)))) (if (not (eq? c 'ykOk)) (error "heap: a type" c)))
-					(let loop ((rs (cdr (split-records (list-tail (numbers (records-of (made "the lowering" (yc-lower (cadr p))))) 8)))))
-						(if (= (car (car rs)) 0) rs (loop (cdr rs)))))))
+					(lets ((all (split-records (list-tail (numbers (records-of (made "the lowering" (yc-lower (cadr p))))) 8)))
+							(blocks (filter (λ (r) (= (car r) 0)) all)))
+						# the program finds these by their numbers
+						(if (not (equal? (map caddr (take blocks 3)) '(0 1 5))) (error "heap: heap-start and heap-collect have to be the blocks 1 and 2 of" path))
+						(let loop ((rs (cdr all)))
+							(if (= (car (car rs)) 0) rs (loop (cdr rs))))))))
 		# the program L, octets, with the records HEAP behind its own
 		(define (with-heap heap l)
 			(lets ((h (numbers (take l 64))) (blocks (cadr h)))

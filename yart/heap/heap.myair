@@ -9,9 +9,9 @@
 # in the word below the octets of an object: this, the slots << 32 and the octets; or while a copy is made, where that one has its octets
 (define mark (<< 1 63))
 # at the start of the area. The objects of the program follow, up to `roots-end`; the words that are none are at the area's end.
-# The half in use has SIZE octets from START on and is full up to END; SPARE is the other half, or 0. The copy goes to the TO-SIZE octets at TO.
-# DIRTY is where zeros begin in the spare half; NEED is what has to fit behind END; ROUND is 1 while the copy goes to halves of another size
-(struct heap pages start size end spare dirty to to-size need roots-end ret round (pad 32))
+# Both halves of SIZE octets are at BASE. The one in use begins at START and is full up to END; SPARE is the other one, of zeros. The copy goes to the TO-SIZE
+# octets at TO. NEED is what has to fit behind END; ROUND is 1 while the copy goes to new halves, at TO
+(struct heap pages base size start end spare to to-size need roots-end ret round (pad 32))
 
 (macro (at p) (mem_raw_load p 8 na))
 (macro (at! p x) (mem_raw_store p 8 x na))
@@ -22,13 +22,13 @@
 (macro (in-use h) (+ (- (get h heap end) (get h heap start)) (get h heap need)))
 (macro (clear from to) (loop heap-clear ((p from)) (when (!= p to) (at! p 0) (heap-clear (+ p 8)))))
 
-# stands for the program, which jumps to the next 2 blocks by their numbers
+# stands for the program, which jumps to the next 2 blocks by their numbers, so these stay the next 2
 (block no-program () (linux_amd64_exit 0))
 (block heap-start ((ret (code (bv 64) (bv 64))))
 	(let h (linux_amd64_mmap area))
 	(when (<= mark h) (linux_amd64_exit 2))
 	(set h heap ret (code_ptr_word ret))
-	(set h heap spare 0)
+	(set h heap size least)
 	(jump pages-start ((field h heap pages) (addr heap-first) h)))
 (block heap-collect (free limit wanted roots-end (ret (code (bv 64) (bv 64))))
 	(let h (at limit))
@@ -38,20 +38,17 @@
 	(set h heap roots-end roots-end)
 	(set h heap ret (code_ptr_word ret))
 	(set h heap round 0)
-	(let n (get h heap size))
-	(set h heap to-size n)
-	(let spare (get h heap spare))
-	(when (!= spare 0) (jump heap-copy (h spare)))
-	(jump pages-allocate ((field h heap pages) n 1 (addr heap-fresh) h)))
+	(set h heap to-size (get h heap size))
+	(jump heap-copy (h (get h heap spare))))
 
-(block heap-first (h)
-	(set h heap size least)
-	(jump pages-allocate ((field h heap pages) least 1 (addr heap-made) h)))
+(block heap-first (h) (jump pages-allocate ((field h heap pages) (<< least 1) 1 (addr heap-made) h)))
 (block heap-made (p h)
 	(when (= p 0) (linux_amd64_exit 2))
+	(when (= zeroed 0) (clear p (+ p (<< least 1))))
+	(set h heap base p)
 	(set h heap start p)
 	(set h heap end p)
-	(when (= zeroed 0) (clear p (+ p least)))
+	(set h heap spare (+ p least))
 	(jump heap-return (h)))
 
 # the free part ends before a word with the address of the area
@@ -80,11 +77,7 @@
 		(at! q o)
 		(round (+ p 8) (+ q 8) (+ o (octets-of w)))))
 
-(block heap-fresh (to h)
-	(when (= to 0) (jump heap-return (h)))
-	(when (= zeroed 0) (clear to (+ to (get h heap to-size))))
-	(jump heap-copy (h to)))
-# from here on TO holds zeros
+# TO holds zeros
 (block heap-copy (h to)
 	(set h heap to to)
 	(let f (get h heap start))
@@ -112,37 +105,36 @@
 	(let p (get h heap start))
 	(let n (get h heap size))
 	(let dirty (get h heap end))
-	(set h heap start (get h heap to))
-	(set h heap size (get h heap to-size))
+	(let to (get h heap to))
+	(let to-size (get h heap to-size))
+	(set h heap start to)
+	(set h heap size to-size)
 	(set h heap end free)
-	# both halves of the size before go back
 	(when (= (get h heap round) 1)
-		(set h heap to-size n)
-		(jump pages-free ((field h heap pages) p n (addr heap-free-spare) h)))
+		(let base (get h heap base))
+		(set h heap base to)
+		(set h heap spare (+ to to-size))
+		(jump pages-free ((field h heap pages) base (<< n 1) (addr heap-freed) h)))
 	(set h heap spare p)
-	(set h heap dirty dirty)
+	(clear p dirty)
 	# more than half of it in use, or less than an eighth: 1 more copy, to halves of 4 times what is in use
-	(set h heap round 1)
 	(let used (in-use h))
 	(let wanted (units (<< used 2)))
 	(when (< n (<< used 1)) (jump heap-resize (h wanted)))
 	(when (< least n) (when (< (<< used 3) n) (jump heap-resize (h (if (< wanted least) least wanted)))))
-	(jump heap-settle (h)))
-(block heap-free-spare (_ h)
-	(let spare (get h heap spare))
-	(set h heap spare 0)
-	(jump pages-free ((field h heap pages) spare (get h heap to-size) (addr heap-freed) h)))
-(block heap-freed (_ h) (jump heap-return (h)))
-(block heap-settle (h)
-	(clear (get h heap spare) (get h heap dirty))
 	(jump heap-return (h)))
+(block heap-freed (_ h) (jump heap-return (h)))
 
 (block heap-resize (h n)
 	(set h heap to-size n)
-	(jump pages-allocate ((field h heap pages) n 1 (addr heap-resized) h)))
-# without that many pages, half of them may do
+	(jump pages-allocate ((field h heap pages) (<< n 1) 1 (addr heap-resized) h)))
 (block heap-resized (to h)
-	(when (!= to 0) (jump heap-fresh (to h)))
-	(let n (units (>> (get h heap to-size) 1)))
-	(when (< (get h heap size) n) (when (< (+ (in-use h) 8) n) (jump heap-resize (h n))))
-	(jump heap-settle (h)))
+	(let n (get h heap to-size))
+	(when (!= to 0)
+		(when (= zeroed 0) (clear to (+ to (<< n 1))))
+		(set h heap round 1)
+		(jump heap-copy (h to)))
+	# without that many pages, half of them may do
+	(let less (units (>> n 1)))
+	(when (< (get h heap size) less) (when (< (+ (in-use h) 8) less) (jump heap-resize (h less))))
+	(jump heap-return (h)))

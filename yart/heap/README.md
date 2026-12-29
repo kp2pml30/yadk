@@ -14,7 +14,7 @@ A copying collector in [M-YAIR](../../frontend/myair/README.md), over the [pages
 2 halves of the same size, of which 1 is in use. When it is full, what the program can still reach is copied to the other one, breadth first and
 without a stack. The old half is cleared after that, so a new object always has zeros.
 
-If more than half is in use after a collection, or less than an eighth, it is copied once more, to halves of 4 times the size in use, at least
+If more than half is in use after a collection, or less than an eighth, it is copied once more, to 2 new halves of 4 times the size in use each, at least
 4 MiB. Without memory for these it goes on with the ones it has.
 
 ## An object
@@ -36,7 +36,7 @@ The program makes the objects itself and calls the collector only if there is no
 ## Limits
 
 - 1 thread
-- Less than 2^31 slots and 2^31 octets in an object, and 8192 names beside a new one. The compiler refuses or checks both
+- Less than 2^31 slots and 2^32 octets in an object; for more the program goes on as without memory. At most 8192 names beside a new one, which the compiler checks
 - A slot has an object or the address of a block, no other word
 
 `tests/check.sh [YA-ELAB [BASELINE]]`: a program with objects and names of all kinds, also until there is no memory left, and 6 of the Lisp. Some of

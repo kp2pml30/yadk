@@ -126,8 +126,13 @@
 	(let op (get p record op))
 	# each block of a program with several ranks says of which one it is
 	(when (!= (state rank) 0)
+		# a 2nd arm is of the rank of the 1st one, whatever blocks came in between
+		(when (= (state body) 0)
+			(when (!= (state open) (state opens))
+				(let f (- (state open) (size branch)))
+				(rank-ops (get f branch lowest) (get f branch ops))))
 		(when (= op any-block) (rank-ops up (- op-start up)))
-		(when (= op op-block) (when (!= (state heap) 0) (rank-ops 0 up))))
+		(when (= op op-block) (when (!= (state heap) 0) (wanted (!= (get p record b) 0) bad-order) (rank-ops 0 up))))
 	(when (= (state rank) 2)
 		(when (<= (- op op-program) (- op-rest op-program)) (rank-ops op-program (- op-fill op-program))))
 	(wanted (< (- op (state lowest)) (state ops)) bad-rank)
@@ -206,6 +211,8 @@
 		(set f branch gen (state gen))
 		(set f branch scope (state scope))
 		(set f branch wide (state wide))
+		(set f branch lowest (state lowest))
+		(set f branch ops (state ops))
 		(state! open (+ f (size branch)))))
 (block second-arm (A)
 	(let f (- (state open) (size branch)))

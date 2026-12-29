@@ -103,7 +103,12 @@
 		(blocks "new" 1 n (new 0 0 #false)) (blocks "new-known" 1 n (new 0 0 #true)) (blocks "new-20" 1 (quotient n 2) (new 10 10 #false))
 		(blocks "new-2000" 1 (quotient n 400) (new 0 2000 #false))
 		(heaped (blocks "new" 1 few (new 0 0 #false))) (heaped (blocks "new-known" 1 few (new 0 0 #true))) (heaped (blocks "new-20" 1 (quotient few 4) (new 10 10 #false)))
-		(heaped (blocks "new-2000" 1 (quotient n 1000) (new 0 2000 #false)))))
+		# a block of rank 0 at the end of an arm, then the other arm of rank 1
+		(heaped (list "arm" 1 3
+			(list (all (record up 0 0 0 0 0 0) (record (+ up 1) 1 1 0 0 0 1) (record (+ up 19) 0 0 1 0 0 0) (record (+ up 22) 0 0 1 0 0 0)
+				(record 0 0 0 1 0 0 0) (record 1 64 1 0 0 0 1) (record 22 0 0 1 0 0 0) (record (+ up 1) 64 1 0 0 0 1) (record (+ up 22) 0 0 1 0 0 0)
+				(record 0 0 0 2 0 0 0) (record 1 64 1 0 0 0 1) (record 22 0 0 1 0 0 0)) 1)))
+		(heaped (blocks "new-2000" 1 (max 4 (quotient n 1000)) (new 0 2000 #false)))))
 
 # -- Rank 2
 
