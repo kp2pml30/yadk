@@ -1,0 +1,51 @@
+import "class.mm0";
+
+--| A relation is a class `R` of pairs: `related R A B` is that `A` stands in it to `B`
+def related (R A B: class): wff = $ pair A B ∈ R $;
+--| The relation of the `x` and `y` that `P` holds of
+def relation {x y: set} (P: wff x y) (.p: set): class = $ {p | ∃ x ∃ y (p = pair x y ∧ P)} $;
+--| All in `R` is a pair of 2 members of `C`
+def relation_on (C R: class) (.p .x .y: set): wff = $ ∀ p (p ∈ R → ∃ x ∃ y (p = pair x y ∧ x ∈ C ∧ y ∈ C)) $;
+def inverse (R: class) (.x .y: set): class = $ relation x y (related R y x) $;
+--| `R`, then `S`
+def compose (R S: class) (.x .y .z: set): class = $ relation x y (∃ z (related R x z ∧ related S z y)) $;
+--| The part of `R` between members of `C`
+def restrict (R C: class) (.x .y: set): class = $ relation x y (related R x y ∧ x ∈ C ∧ y ∈ C) $;
+def irreflexive (R: class) (.x: set): wff = $ ∀ x ¬ related R x x $;
+def transitive (R: class) (.x .y .z: set): wff = $ ∀ x ∀ y ∀ z (related R x y ∧ related R y z → related R x z) $;
+--| Any 2 different members of `C` are related, one way or the other
+def total_on (C R: class) (.x .y: set): wff = $ ∀ x ∀ y (x ∈ C ∧ y ∈ C ∧ ¬ x = y → related R x y ∨ related R y x) $;
+theorem related_relation {x y: set} (a b: set) (q: wff) (P: wff x y):
+  $ x = a ∧ y = b → (P ↔ q) $ > $ related (relation x y P) a b ↔ q $;
+theorem relation_on_relation {x y: set} (G: wff) (C: class) (P: wff x y):
+  $ G ∧ P → x ∈ C ∧ y ∈ C $ > $ G → relation_on C (relation x y P) $;
+theorem relation_sub {x y: set} (G: wff) (S: class) (P: wff x y): $ G ∧ P → related S x y $ > $ G → relation x y P ⊆ S $;
+theorem related_sub (R S: class) (a b: set): $ R ⊆ S → related R a b → related S a b $;
+--| A relation on `C` is a part of another when all that it relates are related there
+theorem sub_of_related (C R S: class) {x y: set}: $ relation_on C R → ∀ x ∀ y (related R x y → related S x y) → R ⊆ S $;
+theorem related_inverse (R: class) (a b: set): $ related (inverse R) a b ↔ related R b a $;
+theorem related_compose (R S: class) (a b: set) {z: set}: $ related (compose R S) a b ↔ ∃ z (related R a z ∧ related S z b) $;
+theorem related_restrict (R C: class) (a b: set): $ related (restrict R C) a b ↔ related R a b ∧ a ∈ C ∧ b ∈ C $;
+theorem related_union (R S: class) (a b: set): $ related (union_class R S) a b ↔ related R a b ∨ related S a b $;
+theorem related_inter (R S: class) (a b: set): $ related (inter_class R S) a b ↔ related R a b ∧ related S a b $;
+theorem relation_on_at (C R: class) (a b: set): $ relation_on C R → related R a b → a ∈ C ∧ b ∈ C $;
+theorem relation_on_wider (C D R: class): $ relation_on C R → C ⊆ D → relation_on D R $;
+theorem relation_on_sub (C R S: class): $ relation_on C R → S ⊆ R → relation_on C S $;
+theorem relation_on_inverse (C R: class): $ relation_on C R → relation_on C (inverse R) $;
+theorem relation_on_restrict (R C: class): $ relation_on C (restrict R C) $;
+theorem relation_on_union (C R S: class): $ relation_on C R ∧ relation_on C S → relation_on C (union_class R S) $;
+theorem relation_on_inter (C R S: class): $ relation_on C R → relation_on C (inter_class R S) $;
+theorem restrict_sub (R C: class): $ restrict R C ⊆ R $;
+theorem irreflexive_at (R: class) (a: set): $ irreflexive R → ¬ related R a a $;
+theorem irreflexive_sub (R S: class): $ S ⊆ R → irreflexive R → irreflexive S $;
+theorem irreflexive_inverse (R: class): $ irreflexive R → irreflexive (inverse R) $;
+theorem transitive_at (R: class) (a b c: set): $ transitive R → related R a b ∧ related R b c → related R a c $;
+theorem transitive_inverse (R: class): $ transitive R → transitive (inverse R) $;
+theorem transitive_restrict (R C: class): $ transitive R → transitive (restrict R C) $;
+theorem transitive_inter (R S: class): $ transitive R ∧ transitive S → transitive (inter_class R S) $;
+theorem transitive_compose (R: class): $ transitive R → compose R R ⊆ R $;
+theorem total_on_at (C R: class) (a b: set): $ total_on C R → a ∈ C ∧ b ∈ C ∧ ¬ a = b → related R a b ∨ related R b a $;
+theorem total_on_inverse (C R: class): $ total_on C R → total_on C (inverse R) $;
+theorem total_on_restrict (C D R: class): $ total_on C R → D ⊆ C → total_on D (restrict R D) $;
+--| A relation on a set is a set
+theorem relation_on_is_set (C R: class): $ is_set C → relation_on C R → is_set R $;

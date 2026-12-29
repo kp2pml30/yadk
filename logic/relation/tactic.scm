@@ -1,0 +1,194 @@
+# `(by taut H ..)` proves a goal that follows from the statements of the hypotheses or steps H .. by propositional logic alone:
+# what is no `→ ∧ ∨ ↔ ¬` is an atom. `(by inst H a ..)` proves `G → P'` from H of `G0 → ∀ x .. P`, or of `∀ x .. P`, where
+# P' is P with the set variables a .. for x .., and G0 follows from G as for `taut`; `(by exi H a ..)` proves `G → ∃ x .. P`
+# from H of `G → P'`. A definition whose value is the `∀` or `∃` stands for it. For H of `inst` a statement too, as data: `(F A)`
+# is short for a step of `F A → F A`
+(define-library (logic relation tactic)
+	(import (owl toplevel)
+		(core file)
+		(mm0 env)
+		(prefix (only (logic algebra operation) F) logic/algebra/operation:)
+		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:))
+	(export F)
+	(begin
+		(define F (unit "logic/relation/tactic"))
+		(import-unit F logic/algebra/operation:F)
+		(import-unit F logic/nat/peano/logic/cong:F)
+		(theorem F tc_weq ((G wff) (a b c d set) (h #"G → a = b") (k #"G → c = d")) #"G → (a =s c ↔ b =s d)"
+			'(eqeqd (Lsyl (bi1i mSetEq) h) (Lsyl (bi1i mSetEq) k)))
+		(theorem F tc_wel ((G wff) (a b c d set) (h #"G → a = b") (k #"G → c = d")) #"G → (a ∈_set c ↔ b ∈_set d)"
+			'(bitrd (Lsyl elem_eq (Lsyl (bi1i mSetEq) h)) (Lsyl flip (Lsyl (bi1i mSetEq) k))))
+		(theorem F tc_welc ((G wff) (a b set) (C D class) (h #"G → a = b") (k #"G → C = D")) #"G → (a ∈_class C ↔ b ∈_class D)"
+			'(bitrd (Lsyl mem_at (Lsyl (bi1i mSetEq) h)) (Lsyl bCEval k)))
+		(theorem F tc_wcel ((G wff) (A B C D class) (h #"G → A = B") (k #"G → C = D")) #"G → (A ∈ C ↔ B ∈ D)"
+			'(!! exeqd x (aneqd (Lsyl Teqeq2 h) (Lsyl bCEval k))))
+		(theorem F tc_inst ((bound x set) (a set) (G (wff x)) (q wff) (p (wff x)) (c #"x = a → (p ↔ q)") (h #"G → ∀ x p")) #"G → q"
+			'(Lsyl (!! get x (Lsyl Lbi1 (Lsyl c (bi2i mSetEq)))) h))
+		(theorem F tc_exi ((bound x set) (a set) (G (wff x)) (q wff) (p (wff x)) (c #"x = a → (p ↔ q)") (h #"G → q")) #"G → ∃ x p"
+			'(Lsyl (!! put x (Lsyl Lbi2 (Lsyl c (bi2i mSetEq)))) h))
+
+		(define (form? x head) (and (pair? x) (eq? (car x) head)))
+		(define (statement ctx name) (let ((h (assq name (get ctx 'hyps '())))) (and h (cadr h))))
+		# --Taut
+
+		# What is known of e where each atom of `known`, ((ATOM TRUE? . PROOF) ..), is: (#true . PROOF) of `C → e`,
+		# (#false . PROOF) of `C → ¬ e`, or (split . ATOM) for an atom that decides more
+		(define (eval e known)
+			(define (split? r) (eq? (car r) 'split))
+			(cond
+				((form? e 'wtru) '(#t La1i tru))
+				((form? e 'wn)
+					(let ((a (eval (cadr e) known)))
+						(cond ((split? a) a) ((car a) (cons #f `(Lsyl notnot1 ,(cdr a)))) (else (cons #t (cdr a))))))
+				((form? e 'wi)
+					(lets ((a (eval (cadr e) known)) (b (eval (caddr e) known)))
+						(cond
+							((eq? (car a) #f) (cons #t `(Lsyl absurd ,(cdr a))))
+							((eq? (car b) #t) (cons #t `(a1d ,(cdr b))))
+							((split? a) a)
+							((split? b) b)
+							(else (cons #f `(Lmpd ,(cdr b) (Lsyl (Lsyl con3 Lmpcom) ,(cdr a))))))))
+				((form? e 'wa)
+					(lets ((a (eval (cadr e) known)) (b (eval (caddr e) known)))
+						(cond
+							((eq? (car a) #f) (cons #f `(Lsyl (con3 anl) ,(cdr a))))
+							((eq? (car b) #f) (cons #f `(Lsyl (con3 anr) ,(cdr b))))
+							((split? a) a)
+							((split? b) b)
+							(else (cons #t `(iand ,(cdr a) ,(cdr b)))))))
+				((form? e 'or)
+					(lets ((a (eval (cadr e) known)) (b (eval (caddr e) known)))
+						(cond
+							((eq? (car a) #t) (cons #t `(orld ,(cdr a))))
+							((eq? (car b) #t) (cons #t `(orrd ,(cdr b))))
+							((split? a) a)
+							((split? b) b)
+							(else (cons #f `(sylibr notor (iand ,(cdr a) ,(cdr b))))))))
+				((form? e 'wb)
+					(lets ((a (eval (cadr e) known)) (b (eval (caddr e) known)))
+						(cond
+							((split? a) a)
+							((split? b) b)
+							((and (car a) (car b)) (cons #t `(sylc bith ,(cdr a) ,(cdr b))))
+							((car a) (cons #f `(Lmpd ,(cdr b) (Lsyl (Lsyl con3 (Lcom12 Lbi1)) ,(cdr a)))))
+							((car b) (cons #f `(Lmpd ,(cdr a) (Lsyl (Lsyl con3 (Lcom12 Lbi2)) ,(cdr b)))))
+							(else (cons #t `(sylc binth ,(cdr a) ,(cdr b)))))))
+				((assoc e known) => cdr)
+				(else (cons 'split e))))
+		# (#true . PROOF) of `C → e`, or (#false ATOM ..), the atoms that are true where e is not
+		(define (decide e known)
+			(let ((r (eval e known)))
+				(cond
+					((eq? (car r) #t) r)
+					((eq? (car r) #f) (cons #f (map car (filter cadr known))))
+					(else
+						(lets ((deeper (map (λ (k) (cons (car k) (cons (cadr k) `(anwl ,(cddr k))))) known))
+								(yes (decide e (cons (cons (cdr r) '(#t . anr)) deeper))))
+							(if (car yes)
+								(let ((no (decide e (cons (cons (cdr r) '(#f . anr)) deeper))))
+									(if (car no) (cons #t `(casesda ,(cdr yes) ,(cdr no))) no))
+								yes))))))
+		# a proof of e, or #false
+		(define (tautology e) (let ((r (decide e '()))) (and (car r) `(ax_mp tru ,(cdr r)))))
+		(tactic F taut
+			(λ (goal ctx args cert)
+				(let ((ss (map (λ (a) (statement ctx a)) args)))
+					(if (all self ss)
+						(let ((r (decide (foldr (λ (s e) (list 'wi s e)) goal ss) '())))
+							(if (car r)
+								(values (fold (λ (t a) (list 'ax_mp a t)) `(ax_mp tru ,(cdr r)) args) #f)
+								(values #f (str "it does not follow where only these hold: " (cdr r)))))
+						(values #f "an argument is no hypothesis or step")))))
+		# --Inst
+
+		(define (subst e sub)
+			(if (pair? e) (cons (car e) (map (λ (y) (subst y sub)) (cdr e))) (let ((v (assq e sub))) (if v (cdr v) e))))
+		(define (def-of env e) (let ((d (and (pair? e) (env-term env (car e))))) (and d (eq? (decl-kind d) 'def) (list-ref d 5) d)))
+		# the value of the application e of the definition d, its dummies named PREFIX and a number from n on
+		(define (unfold d e prefix n)
+			(subst (list-ref d 5)
+				(append (zip (λ (b v) (cons (binder-name b) v)) (term-args d) (cdr e))
+					(zip (λ (v i) (cons (car v) (string->symbol (string-append prefix (number->string (+ n i))))))
+						(list-ref d 4) (iota 0 1 (length (list-ref d 4)))))))
+		# e with a for the free x
+		(define (replace env x a e)
+			(cond
+				((not (pair? e)) (if (eq? e x) a e))
+				((let ((d (env-term env (car e))))
+						(and d (any self (zip (λ (b v) (and (eq? (binder-kind b) 'bound) (eq? v x))) (term-args d) (cdr e)))))
+					e)
+				(else (cons (car e) (map (λ (y) (replace env x a y)) (cdr e))))))
+		(define connectives
+			'((wa aneqd . #f) (or oreqd . #f) (wi imeqd . #f) (wb bieqd . #f) (wn noteqd . #f) (wceq Teqeqd . #t) (wcel tc_wcel . #t)))
+		(define quantifiers '((wex . exeqd) (wal . aleqd) (cab . mAbsCond)))
+		# a proof of `x = a → (e ↔ e')`, e' being e with a for x; or #false
+		(define (same env x a e)
+			(define (var v) (if (eq? v x) 'Lid `(La1i (! mEqId (cv ,v)))))
+			(define (walk e n class?)
+				(cond
+					((equal? (replace env x a e) e) `(La1i (! ,(if class? 'mEqId 'Lbiid) ,e)))
+					((equal? e (list 'cv x)) 'Lid)
+					((assq (car e) connectives)
+						=> (λ (c) (let ((ps (map (λ (y) (walk y n (cddr c))) (cdr e)))) (and (all self ps) (cons (cadr c) ps)))))
+					((assq (car e) quantifiers)
+						=> (λ (c) (let ((p (walk (caddr e) n #f))) (and p (list '!! (cdr c) (cadr e) p)))))
+					((eq? (car e) 'weq) (list 'tc_weq (var (cadr e)) (var (caddr e))))
+					((eq? (car e) 'wel) (list 'tc_wel (var (cadr e)) (var (caddr e))))
+					((eq? (car e) 'welc) (let ((p (walk (caddr e) n #t))) (and p (list 'tc_welc (var (cadr e)) p))))
+					((def-of env e) => (λ (d) (walk (unfold d e "_s" n) (+ n (length (list-ref d 4))) class?)))
+					(else #f)))
+			(walk e 0 #f))
+		# e, or its value where that has the head and e does not
+		(define (opened env e head n)
+			(let ((d (and (not (form? e head)) (def-of env e))))
+				(let ((v (and d (opened env (unfold d e "_q" n) head (+ n (length (list-ref d 4))))))) (if (form? v head) v e))))
+		(define (dummy? x) (and (symbol? x) (let ((s (symbol->string x))) (and (> (string-length s) 2) (string=? (substring s 0 2) "_q")))))
+		# the names that x has where pattern has the dummies of `opened`, as an association list, or #false
+		(define (match pattern x sub)
+			(cond
+				((not sub) #f)
+				((dummy? pattern)
+					(let ((old (assq pattern sub))) (cond ((not old) (cons (cons pattern x) sub)) ((equal? (cdr old) x) sub) (else #f))))
+				((and (pair? pattern) (pair? x)) (match (cdr pattern) (cdr x) (match (car pattern) (car x) sub)))
+				((equal? pattern x) sub)
+				(else #f)))
+		# term with the dummies named as in x, which is to be what body is
+		(define (named term body x) (let ((sub (match body x '()))) (if sub (subst term sub) term)))
+		(tactic F inst
+			(λ (goal ctx args cert)
+				(lets ((env (get ctx 'env #f)) (g (and (form? goal 'wi) (cadr goal)))
+						(h (and (pair? args) (if (pair? (car args)) (list 'wi (car args) (car args)) (statement ctx (car args)))))
+						(name (and (pair? args) (if (pair? (car args)) `(! Lid ,(car args)) (car args))))
+						(bare? (not (form? h 'wi)))
+						(term
+							(cond
+								((not (and g h)) #f)
+								(bare? `(La1i ,name))
+								((equal? (cadr h) g) name)
+								((tautology (list 'wi g (cadr h))) => (λ (given) `(Lsyl ,name ,given)))
+								(else #f))))
+					(if term
+						(let loop ((body (if bare? h (caddr h))) (term term) (vs (cdr args)) (n 0))
+							(if (null? vs) (values (named term body (caddr goal)) #f)
+								(let ((body (opened env body 'wal n)))
+									(if (form? body 'wal)
+										(lets ((x (cadr body)) (p (caddr body)) (c (same env x (car vs) p)) (q (replace env x (car vs) p)))
+											(if c
+												(loop q `(! tc_inst ,x ,(car vs) ,g ,q ,p ,c ,term) (cdr vs) (+ n 8))
+												(values #f "no congruence for a part of the statement")))
+										(values #f "more variables than quantifiers")))))
+						(values #f "it takes a hypothesis, a step or a statement that the `G` of a goal `G → ..` gives")))))
+		(tactic F exi
+			(λ (goal ctx args cert)
+				(lets ((env (get ctx 'env #f)) (g (and (form? goal 'wi) (cadr goal))) (h (and (pair? args) (statement ctx (car args)))))
+					# (TERM . BODY), body what the step is to state
+					(define (build body vs n)
+						(if (null? vs) (cons (car args) body)
+							(let ((body (opened env body 'wex n)))
+								(and (form? body 'wex)
+									(lets ((x (cadr body)) (p (caddr body)) (c (same env x (car vs) p))
+											(inner (and c (build (replace env x (car vs) p) (cdr vs) (+ n 8)))))
+										(and inner (cons `(! tc_exi ,x ,(car vs) ,g ,(replace env x (car vs) p) ,p ,c ,(car inner)) (cdr inner))))))))
+					(let ((p (and g (form? h 'wi) (build (caddr goal) (cdr args) 0))))
+						(if p (values (named (car p) (cdr p) (caddr h)) #f)
+							(values #f "it takes a step `G → ..` and a variable for each `∃` of a goal `G → ∃ ..`"))))))))

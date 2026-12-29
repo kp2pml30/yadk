@@ -1,0 +1,47 @@
+import "../algebra/operation.mm0";
+
+--| The classes that sets are put together with. A member is a set, and theorems take it as a set variable
+def empty_class (.x: set): class = $ {x | ¬ x = x} $;
+def union_class (A B: class) (.x: set): class = $ {x | x ∈ A ∨ x ∈ B} $;
+def inter_class (A B: class) (.x: set): class = $ {x | x ∈ A ∧ x ∈ B} $;
+def single_class (A: class) (.x: set): class = $ {x | x = A} $;
+--| `C` with `A`, and without it
+def adjoin_class (C A: class): class = $ union_class C (single_class A) $;
+def remove_class (C A: class) (.x: set): class = $ {x | x ∈ C ∧ ¬ x = A} $;
+def sub_class (A B: class) (.x: set): wff = $ ∀ x (x ∈ A → x ∈ B) $;
+infixl sub_class: $⊆$ prec 50;
+--| A part that is not all
+def proper_sub_class (A B: class): wff = $ A ⊆ B ∧ ¬ B ⊆ A $;
+infixl proper_sub_class: $⊂$ prec 50;
+theorem in_empty (a: set): $ ¬ a ∈ empty_class $;
+theorem in_union (A B: class) (a: set): $ a ∈ union_class A B ↔ a ∈ A ∨ a ∈ B $;
+theorem in_inter (A B: class) (a: set): $ a ∈ inter_class A B ↔ a ∈ A ∧ a ∈ B $;
+theorem in_single (A: class) (a: set): $ a ∈ single_class A ↔ a = A $;
+theorem in_adjoin (C A: class) (a: set): $ a ∈ adjoin_class C A ↔ a ∈ C ∨ a = A $;
+theorem in_remove (C A: class) (a: set): $ a ∈ remove_class C A ↔ a ∈ C ∧ ¬ a = A $;
+theorem sub_mem (A B Q: class): $ A ⊆ B → Q ∈ A → Q ∈ B $;
+theorem sub_refl (A: class): $ A ⊆ A $;
+theorem sub_trans (A B C: class): $ A ⊆ B ∧ B ⊆ C → A ⊆ C $;
+theorem sub_antisym (A B: class): $ A ⊆ B ∧ B ⊆ A → A = B $;
+theorem sub_of_eq (A B: class): $ A = B → A ⊆ B $;
+theorem empty_sub (A: class): $ empty_class ⊆ A $;
+theorem sub_empty (A: class): $ A ⊆ empty_class → A = empty_class $;
+theorem sub_union_left (A B: class): $ A ⊆ union_class A B $;
+theorem sub_union_right (A B: class): $ B ⊆ union_class A B $;
+theorem union_sub (A B C: class): $ A ⊆ C ∧ B ⊆ C → union_class A B ⊆ C $;
+theorem inter_sub_left (A B: class): $ inter_class A B ⊆ A $;
+theorem inter_sub_right (A B: class): $ inter_class A B ⊆ B $;
+theorem sub_inter (A B C: class): $ C ⊆ A ∧ C ⊆ B → C ⊆ inter_class A B $;
+theorem inter_of_sub (A B: class): $ A ⊆ B → inter_class B A = A $;
+theorem sub_adjoin (C A: class): $ C ⊆ adjoin_class C A $;
+theorem remove_sub (C A: class): $ remove_class C A ⊆ C $;
+--| Taking a member out and putting it back, and the other way round
+theorem adjoin_remove (C: class) (a: set): $ a ∈ C → adjoin_class (remove_class C a) a = C $;
+theorem remove_adjoin (C: class) (a: set): $ ¬ a ∈ C → remove_class (adjoin_class C a) a = C $;
+theorem adjoin_member (C: class) (a: set): $ a ∈ C → adjoin_class C a = C $;
+theorem proper_sub_irrefl (A: class): $ ¬ A ⊂ A $;
+theorem proper_sub_witness (A B: class) {x: set}: $ A ⊂ B → ∃ x (x ∈ B ∧ ¬ x ∈ A) $;
+--| A part of a set is a set, and so is a set with 1 more member
+theorem sub_is_set (A B: class): $ is_set B → A ⊆ B → is_set A $;
+theorem empty_is_set: $ is_set empty_class $;
+theorem adjoin_is_set (C: class) (a: set): $ is_set C → is_set (adjoin_class C a) $;
