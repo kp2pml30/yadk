@@ -1,0 +1,40 @@
+import "closure.mm0";
+
+def strict_order (C R: class): wff = $ relation_on C R ∧ irreflexive R ∧ transitive R $;
+--| `D` is a part of `C` that has, with each of its members, all that `R` puts before it: a prefix
+def down_closed (C R D: class) (.x .y: set): wff = $ D ⊆ C ∧ ∀ x ∀ y (related R x y ∧ y ∈ D → x ∈ D) $;
+--| `A` is in `C` and nothing of `C` is after it, and before it
+def maximal (C R A: class) (.x: set): wff = $ A ∈ C ∧ ∀ x (x ∈ C → ¬ related R A x) $;
+def minimal (C R A: class) (.x: set): wff = $ A ∈ C ∧ ∀ x (x ∈ C → ¬ related R x A) $;
+--| All that is before `A`
+def before (R A: class) (.x: set): class = $ {x | related R x A} $;
+theorem strict_order_on (C R: class) (a b: set): $ strict_order C R → related R a b → a ∈ C ∧ b ∈ C $;
+theorem strict_order_irrefl (C R: class) (a: set): $ strict_order C R → ¬ related R a a $;
+theorem strict_order_trans (C R: class) (a b c: set): $ strict_order C R → related R a b ∧ related R b c → related R a c $;
+theorem strict_order_asym (C R: class) (a b: set): $ strict_order C R → related R a b → ¬ related R b a $;
+theorem strict_order_inverse (C R: class): $ strict_order C R → strict_order C (inverse R) $;
+theorem strict_order_restrict (C D R: class): $ strict_order C R → strict_order D (restrict R D) $;
+theorem strict_order_acyclic (C R: class): $ strict_order C R → acyclic R ∧ closure R = R $;
+theorem down_closed_intro {x y: set} (G: wff) (C R D: class):
+  $ G → D ⊆ C $ > $ G ∧ (related R x y ∧ y ∈ D) → x ∈ D $ > $ G → down_closed C R D $;
+theorem down_closed_at (C R D: class) (a b: set): $ down_closed C R D → related R a b ∧ b ∈ D → a ∈ D $;
+theorem down_closed_sub (C R D: class): $ down_closed C R D → D ⊆ C $;
+theorem down_closed_empty (C R: class): $ down_closed C R empty_class $;
+theorem down_closed_all (C R: class): $ relation_on C R → down_closed C R C $;
+theorem down_closed_union (C R D E: class): $ down_closed C R D ∧ down_closed C R E → down_closed C R (union_class D E) $;
+theorem down_closed_inter (C R D E: class): $ down_closed C R D ∧ down_closed C R E → down_closed C R (inter_class D E) $;
+theorem in_before (R: class) (a b: set): $ b ∈ before R a ↔ related R b a $;
+--| What is before `a`, with `a` or without it, is a prefix
+theorem down_closed_before (C R: class) (a: set): $ relation_on C R ∧ transitive R → down_closed C R (before R a) $;
+theorem down_closed_adjoin_before (C R: class) (a: set):
+  $ relation_on C R ∧ transitive R ∧ a ∈ C → down_closed C R (adjoin_class (before R a) a) $;
+--| A prefix with 1 more member, all before which is in the prefix
+theorem down_closed_adjoin (C R D: class) (a: set) {x: set}:
+  $ down_closed C R D ∧ a ∈ C ∧ ∀ x (related R x a → x ∈ D) → down_closed C R (adjoin_class D a) $;
+theorem maximal_in (C R: class) (a: set): $ maximal C R a → a ∈ C $;
+theorem maximal_at (C R: class) (a b: set): $ maximal C R a → b ∈ C → ¬ related R a b $;
+theorem minimal_in (C R: class) (a: set): $ minimal C R a → a ∈ C $;
+theorem minimal_at (C R: class) (a b: set): $ minimal C R a → b ∈ C → ¬ related R b a $;
+theorem minimal_inverse (C R: class) (a: set): $ minimal C R a ↔ maximal C (inverse R) a $;
+--| A prefix without one of its last members
+theorem down_closed_remove (C R D: class) (a: set): $ down_closed C R D ∧ maximal D R a → down_closed C R (remove_class D a) $;
