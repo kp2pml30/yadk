@@ -53,7 +53,7 @@
 # Those of a directory are also to make directories and files, to cut files, to open, to list, to rename from and to, and to remove directories and files
 (define file-rights #x200077)
 (define folder-rights #x62B6610)
-(block host-open (fd p n mode (h any) (g any) (k (code any (bv 64) any)) (kctx any))
+(block host-open (fd p n mode (h any) (g any) (rt any) (k (code any (bv 64) any)) (kctx any))
 	(let to (+ p 8192))
 	(mem_raw_store to 8 0 na)
 	# creat 1, directory 2, excl 4, trunc 8
@@ -66,7 +66,7 @@
 	(let r (mem_raw_load to 8 na))
 	# the host has not all streams
 	(when (< r 3) (let _ (wasip1_fd_close r)) (jump open-failed (err-io k kctx)))
-	(jump opened (r h g k kctx)))
+	(jump opened (r h g rt k kctx)))
 
 (macro (host-at r fd p n what)
 	(let r
@@ -77,7 +77,7 @@
 
 # of `fd_fdstat_get` the flags are at octet 2, the rights at 8; of `fd_filestat_get` the kind is at 16, the size at 32
 (macro (entry-kind-of t) (if (= t 4) 1 (if (= t 3) 2 (if (= t 7) 3 0))))
-(block host-info (fd buf (o any) from n (k (code (bv 64) any)) (kctx any))
+(block host-info (fd buf (o any) from n (k (code (bv 64) (bv 64) any)) (kctx any))
 	(let r (- 0 (wasip1_fd_filestat_get fd (+ buf 64))))
 	(check-call r)
 	(let kind (entry-kind-of (mask 8 (mem_raw_load (+ buf 80) 8 na))))
@@ -100,14 +100,14 @@
 # -- The entries of a directory: the cookie at octet 0, the length of the name at 16, the kind at 20, and the name from 24 on, with nothing behind it. The last one
 # may be cut
 
-(block host-list ((f any) (o any) from n (k (code (bv 64) any)) (kctx any))
-	(let buf (state f state-buffer)) (let v (vector buf))
+(block host-list ((f any) (o any) from n (rt any) (k (code (bv 64) (bv 64) any)) (kctx any))
+	(let buf (io-buffer rt)) (let v (vector buf))
 	(mem_raw_store v 8 0 na)
 	(let r (- 0 (wasip1_fd_readdir (state f state-fd) buf files-buffer (state f state-cookie) v)))
 	(check-call r)
 	(let used (mem_raw_load v 8 na))
 	(when (= used 0) (state! f state-cookie 0) (give 0))
-	(jump list-out ((+ buf used) f o from n k kctx)))
+	(jump list-out ((+ buf used) f o from n rt k kctx)))
 (macro (entry-length e) (mask 32 (mem_raw_load (+ e 16) 8 na)))
 (macro (entry-size e) (+ (entry-length e) 24))
 (macro (entry-missing e end) (if (< (- end e) 24) (const 1 1) (< (- end e) (entry-size e))))

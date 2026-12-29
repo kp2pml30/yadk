@@ -11,9 +11,11 @@ A program has `../copy/copy.myair`, `layout.myair`, 1 of the platforms and `file
 
 ## Convention
 
-- `files-start (buf k kctx)`: goes on at `k (streams directories kctx)`. `buf` is the address of `files-room` octets that stay with this library; the program may use them between
-	its calls too
-- An operation: `op (sealed_descr args ... k kctx)`, then `k (r kctx)`, or `k (handle r kctx)` for `open`. `r` is a count, or an error, which is `err-io` or more
+- `rt`: the object that a program passes along, 1 per thread. Its octets 0 to 7 are the address of `files-room` octets of raw memory for this thread, which the program may use
+	between the calls too. No handle keeps it
+- `files-start (rt k kctx)`: goes on at `k (streams directories kctx)`
+- An operation: `op (sealed_descr args ... rt k kctx)`, then `k (error result kctx)`, or `k (handle error kctx)` for `open`. `error` is 0, or 1 to 8 for `err-none` to `err-io`, and then
+	`result` is 0
 	- `close`, `sync`, `flush`: no arguments
 	- `info`, `read`, `write`, `list`: `o from n`, the octets of the object `o` from `from` on, `n` of them. `read` and `write` do at most 65536 at once
 	- `seek`: `offset from`, where `from` is 0 for the start, 1 for the current position, 2 for the end
@@ -25,7 +27,7 @@ A program has `../copy/copy.myair`, `layout.myair`, 1 of the platforms and `file
 ## Limits
 
 - In WASM a closed stream stays open for the host, as WASIp1 can't keep its number from the next file
-- 1 thread: all handles share the buffer
+- 1 thread at a time per handle, as nothing guards its state: the flag that it is closed, and where `list` goes on
 - `sync` of a directory gives `kind` in wasmtime
 - `list` gives `full` if there is no room for even 1 name. It goes on where the last call ended, and starts over behind the end
 

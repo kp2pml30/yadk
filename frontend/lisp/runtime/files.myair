@@ -19,14 +19,13 @@
 (macro (is-octets w) (= (+ (<< (>> w 31) 4) (mask 4 w)) 21))
 (macro (length-of w) (>> (- w heap) 4))
 (macro (word v) (any-read-octets 64 v 0))
-(macro (buffer r) (any-read-octets 64 r 0))
 
 # `intern` in runtime.myair comes here with the first symbol of the program
 (block intern-first ((e any) (s any) (next (code any any any)) (rt any) (k any)) (any-write-slot rt 0 e) (jump symbols-intern (s next rt k)))
 # `enter` in runtime.myair comes here, behind all constants
 (block enter-files ((c any) (rt any) (body (code any any any)))
 	(any-write-slot c 0 rt) (any-write-slot c 1 (to-any body))
-	(jump files-start ((buffer rt) (addr enter-handles) c)))
+	(jump files-start (rt (addr enter-handles) c)))
 (block enter-handles ((s any) (d any) (c any))
 	(let rt (any-read-slot c 0)) (let body (cast (code any any any) (any-read-slot c 1)))
 	(any-write-slot (env rt) env-streams s) (any-write-slot (env rt) env-folders d)
@@ -59,8 +58,10 @@
 	(jump-indirect next ((any-read-slot (any-read-slot (env rt) env-streams) (>> g 1)) c a b s)))
 (macro (operation-of h i) (any-read-slot (any-read-slot h handle-vtable) i))
 (macro (sealed-of h) (any-read-slot h handle-descr))
+# of the object that an operation comes back with
+(macro (rt-of c) (any-read-slot c 1))
 
-# -- What an operation gives: (Ok ()), (Ok R) for the integer R below 2^63, (Err REASON). Those that a handle comes back to have the result R and that object C
+# -- What an operation gives: (Ok ()), (Ok R) for the integer R below 2^63, (Err REASON). Those that a handle comes back to have its error E and result R, and that object C
 
 (block done ((k any) (rt any)) (jump return ((any-read-slot rt slot-ok-nil) k rt)))
 (block number (r (k any) (rt any))
@@ -75,19 +76,19 @@
 	(let n (if (< r #x100000000) 1 2))
 	(any-write-octets 64 o 0 (+ heap (<< n 4) 2))
 	(ref_new 2 8 (got-list (o k rt)) (no-memory ())))
-# the symbols of the errors from `err-none` down to `err-memory` are in the slots 41, 43 and so on, but `io` has its own
-(block refused (r (k any) (rt any)) (ref_new 2 8 (refused-list (r k rt)) (no-memory ())))
-(block refused-list ((l any) r (k any) (rt any))
+# the symbols of the errors from `err-none` up to `err-memory` are in the slots 41, 43 and so on, but `io` has its own
+(block refused (e (k any) (rt any)) (ref_new 2 8 (refused-list (e k rt)) (no-memory ())))
+(block refused-list ((l any) e (k any) (rt any))
 	(any-write-octets 64 l 0 pair-word)
-	(any-write-slot l 0 (any-read-slot rt (if (= r err-io) slot-io (+ 39 (<< (- 0 r) 1))))) (any-write-slot l 1 (any-read-slot rt slot-nil))
+	(any-write-slot l 0 (any-read-slot rt (if (= e err-io) slot-io (+ 39 (<< e 1))))) (any-write-slot l 1 (any-read-slot rt slot-nil))
 	(jump two (pair-word (any-read-slot rt slot-err) l k rt)))
-(block came-number (r (c any))
-	(let k (any-read-slot c 0)) (let rt (any-read-slot c 1))
-	(when (<= err-io r) (jump refused (r k rt)))
+(block came-number (e r (c any))
+	(let k (any-read-slot c 0)) (let rt (rt-of c))
+	(when (!= e 0) (jump refused (e k rt)))
 	(jump number (r k rt)))
-(block came-done (r (c any))
-	(let k (any-read-slot c 0)) (let rt (any-read-slot c 1))
-	(when (<= err-io r) (jump refused (r k rt)))
+(block came-done (e _ (c any))
+	(let k (any-read-slot c 0)) (let rt (rt-of c))
+	(when (!= e 0) (jump refused (e k rt)))
 	(jump done (k rt)))
 
 # -- The operations. A part looks at the arguments, and what is behind `file` has the handle H
@@ -100,7 +101,7 @@
 	(unless (< p c) (jump wrong-argument (rt)))
 	(jump file (f (addr put-file) (+ p 8) (- c p) s k rt)))
 (block put-file ((h any) (c any) from n (s any))
-	(jump-indirect (cast (code any any (bv 64) (bv 64) (code (bv 64) any) any) (operation-of h vt-write)) ((sealed-of h) s from n (addr came-number) c)))
+	(jump-indirect (cast (code any any (bv 64) (bv 64) any (code (bv 64) (bv 64) any) any) (operation-of h vt-write)) ((sealed-of h) s from n (rt-of c) (addr came-number) c)))
 
 # up to as many octets as the integer with the word I says, and as the buffer has
 (block get-part ((f any) i (k any) (rt any))
@@ -114,11 +115,11 @@
 	(jump get-into (h c n s)))
 (block get-first ((o any) (h any) (c any) n (rt any)) (any-write-slot (env rt) env-input o) (jump get-into (h c n rt)))
 (block get-into ((h any) (c any) n (rt any))
-	(jump-indirect (cast (code any any (bv 64) (bv 64) (code (bv 64) any) any) (operation-of h vt-read))
-		((sealed-of h) (any-read-slot (env rt) env-input) 0 n (addr came-octets) c)))
-(block came-octets (r (c any))
-	(let k (any-read-slot c 0)) (let rt (any-read-slot c 1))
-	(when (<= err-io r) (jump refused (r k rt)))
+	(jump-indirect (cast (code any any (bv 64) (bv 64) any (code (bv 64) (bv 64) any) any) (operation-of h vt-read))
+		((sealed-of h) (any-read-slot (env rt) env-input) 0 n rt (addr came-octets) c)))
+(block came-octets (e r (c any))
+	(let k (any-read-slot c 0)) (let rt (rt-of c))
+	(when (!= e 0) (jump refused (e k rt)))
 	(ref_new 0 (+ (<< (>> r 3) 3) 16) (get-made (r k rt)) (no-memory ())))
 (block get-made ((o any) r (k any) (rt any))
 	(any-write-octets 64 o 0 (+ heap (<< r 4) 5))
@@ -144,9 +145,9 @@
 	(unless rooted (jump open-from (h 8 n c)))
 	# such a path doesn't need the directory, but it has to be one that is open
 	(any-write-octets 64 c 16 n)
-	(jump-indirect (cast (code any any (bv 64) (bv 64) (code (bv 64) any) any) (operation-of h vt-info)) ((sealed-of h) c 8 1 (addr open-checked) c)))
-(block open-checked (r (c any))
-	(when (<= err-io r) (jump refused (r (any-read-slot c 0) (any-read-slot c 1))))
+	(jump-indirect (cast (code any any (bv 64) (bv 64) any (code (bv 64) (bv 64) any) any) (operation-of h vt-info)) ((sealed-of h) c 8 1 rt (addr open-checked) c)))
+(block open-checked (e _ (c any))
+	(when (!= e 0) (jump refused (e (any-read-slot c 0) (any-read-slot c 1))))
 	(unless (= (any-read-octets 8 c 8) 2) (jump refused (err-kind (any-read-slot c 0) (any-read-slot c 1))))
 	(jump open-rooted ((any-read-octets 64 c 16) c)))
 (block open-rooted (n (c any))
@@ -154,11 +155,11 @@
 	(jump files-find ((any-read-slot (env (any-read-slot c 1)) env-folders) (any-read-slot c 2) 8 n (addr open-from) c)))
 (block open-from ((h any) from n (c any))
 	(when (any-eq h (ref_empty)) (jump refused (err-denied (any-read-slot c 0) (any-read-slot c 1))))
-	(jump-indirect (cast (code any any (bv 64) (bv 64) (bv 64) (code any (bv 64) any) any) (operation-of h vt-open))
-		((sealed-of h) (any-read-slot c 2) from n (any-read-octets 64 c 0) (addr came-file) c)))
-(block came-file ((h any) r (c any))
-	(let k (any-read-slot c 0)) (let rt (any-read-slot c 1))
-	(when (<= err-io r) (jump refused (r k rt)))
+	(jump-indirect (cast (code any any (bv 64) (bv 64) (bv 64) any (code any (bv 64) any) any) (operation-of h vt-open))
+		((sealed-of h) (any-read-slot c 2) from n (any-read-octets 64 c 0) (rt-of c) (addr came-file) c)))
+(block came-file ((h any) e (c any))
+	(let k (any-read-slot c 0)) (let rt (rt-of c))
+	(when (!= e 0) (jump refused (e k rt)))
 	(ref_new 1 8 (new-file (h k rt)) (no-memory ())))
 (block new-file ((o any) (h any) (k any) (rt any))
 	(any-write-octets 64 o 0 file-word) (any-write-slot o 0 h)
@@ -169,9 +170,9 @@
 	(unless (= (word f) file-word) (jump wrong-argument (rt)))
 	(jump file (f (addr close-file) 0 0 rt k rt)))
 (block close-file ((h any) (c any) a b (s any))
-	(jump-indirect (cast (code any (code (bv 64) any) any) (operation-of h vt-close)) ((sealed-of h) (addr came-done) c)))
+	(jump-indirect (cast (code any any (code (bv 64) (bv 64) any) any) (operation-of h vt-close)) ((sealed-of h) (rt-of c) (addr came-done) c)))
 (block sync-file ((h any) (c any) a b (s any))
-	(jump-indirect (cast (code any (code (bv 64) any) any) (operation-of h vt-sync)) ((sealed-of h) (addr came-done) c)))
+	(jump-indirect (cast (code any any (code (bv 64) (bv 64) any) any) (operation-of h vt-sync)) ((sealed-of h) (rt-of c) (addr came-done) c)))
 
 # the words I of what the offset counts from, 0, 2 or 4, and Z of the offset S, which goes to 64 bits
 (block seek-part ((f any) i (s any) z (k any) (rt any))
@@ -190,7 +191,7 @@
 	(let y (if (if (< c 3) (< high heap) (const 1 0)) (int_xor (+ (digit d 0) (<< high 32)) (- 0 (sign-bit z))) #x8000000000000000))
 	(jump file (f next m y rt k rt)))
 (block seek-file ((h any) (c any) m x (s any))
-	(jump-indirect (cast (code any (bv 64) (bv 64) (code (bv 64) any) any) (operation-of h vt-seek)) ((sealed-of h) x m (addr came-number) c)))
+	(jump-indirect (cast (code any (bv 64) (bv 64) any (code (bv 64) (bv 64) any) any) (operation-of h vt-seek)) ((sealed-of h) x m (rt-of c) (addr came-number) c)))
 
 # the end with the status that has the word W, but 2 is only for a program that gives up
 (block leave (w (rt any))

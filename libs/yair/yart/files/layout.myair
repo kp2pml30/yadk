@@ -12,16 +12,15 @@
 (define vt-list 7) (define vt-open 8) (define vt-remove 9) (define vt-mkdir 10) (define vt-rmdir 11) (define vt-rename 12)
 (define vt-size 13)
 
-# a result from `err-io` on is an error
-(define err-none #xFFFFFFFFFFFFFFFF)
-(define err-exists #xFFFFFFFFFFFFFFFE)
-(define err-denied #xFFFFFFFFFFFFFFFD)
-(define err-kind #xFFFFFFFFFFFFFFFC)
-(define err-full #xFFFFFFFFFFFFFFFB)
-(define err-closed #xFFFFFFFFFFFFFFFA)
-(define err-memory #xFFFFFFFFFFFFFFF9)
-(define err-io #xFFFFFFFFFFFFFFF8)
-
+# 0 is none
+(define err-none 1)
+(define err-exists 2)
+(define err-denied 3)
+(define err-kind 4)
+(define err-full 5)
+(define err-closed 6)
+(define err-memory 7)
+(define err-io 8)
 (define open-read 0)
 (define open-write 1)
 (define open-append 2)
@@ -32,22 +31,23 @@
 # a path has fewer octets
 (define most-path 4096)
 
-# the octets of what `files-start` is given
+# RT is the object that a program passes along, 1 per thread. Its octets from 0 on are the address of this many octets of raw memory, which only that thread uses
 (define files-buffer 65536)
 (define files-room (+ files-buffer 64))
+(macro (io-buffer rt) (any-read-octets 64 rt 0))
 
 # -- The state of a handle, which only the blocks here see: the vtable in its slot, and these octets. The descriptor is that of the system, the cookie says
-# where `list` goes on. 1 thread: all states share the buffer
+# where `list` goes on
 
 (define state-fd 0)
 # 1 for a directory
 (define state-folder 8)
 (define state-closed 16)
-(define state-buffer 24)
-(define state-cookie 32)
-(define state-octets 40)
+(define state-cookie 24)
+(define state-octets 32)
 (macro (state f i) (any-read-octets 64 f i))
 (macro (state! f i x) (any-write-octets 64 f i x))
 
-# the end of an operation, with K and KCTX
-(macro (give r) (jump-indirect k (r kctx)))
+# the ends of an operation, with K and KCTX: the result R, or the error E
+(macro (give r) (jump-indirect k (0 r kctx)))
+(macro (refuse e) (jump-indirect k (e 0 kctx)))

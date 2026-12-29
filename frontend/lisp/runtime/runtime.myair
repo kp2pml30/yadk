@@ -461,7 +461,7 @@
 (block put ((fd (bv 64)) (p (bv 64)) (n (bv 64)) (next (code (bv 1) any any any)) (x any) (y any) (rt any))
 	(let zero (const 64 0)) (let done (int_eq n zero))
 	(branch done ((jump-indirect next (done x y rt)))
-		((host-write r fd p n (buffer rt))
+		((host-write r fd p n (io-buffer rt))
 			(let failed (int_ltu n r)) (let none (int_eq r zero)) (let no (const 1 0))
 			(branch failed ((jump-indirect next (no x y rt)))
 				((branch none ((jump-indirect next (no x y rt)))

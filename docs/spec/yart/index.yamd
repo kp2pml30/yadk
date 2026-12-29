@@ -75,9 +75,9 @@ platform is proven to provide them. A direction; the contracts are not written a
 			The handle and its vtable may be read, are opaque as what is below #ref{YT2.2}, and are never written once
 			they are made. The descriptor of a system or the flag that a handle is closed is in the state, which nobody sees
 		#item
-			A call: #code{op (sealed_descr args ... k kctx)}, where #code{k} is a #code{code} value. It returns by a jump
-			to #code{k} with #code{kctx} and the result: 1 word, a count or an error. #code{open} gives an #code{any} too, the
-			new handle, or #code{(ref_empty)} with an error
+			A call: #code{op (sealed_descr args ... rt k kctx)}, where #code{k} is a #code{code} value and #code{rt} is as in #ref{YT6.15}. It returns by
+			the jump #code{k (error result kctx)}, both 1 word: an error of #ref{YT6.13} and 0, or 0 and the result, as a count. The
+			result of #code{open} is an #code{any}, #code{k (handle error kctx)}: the new handle, or #code{(ref_empty)} with an error
 		#item
 			An operation unseals what it gets. For anything but a handle of its own module, also as the 2nd directory
 			of #code{rename}, it gives an error, so no caller proves whose handle it has
@@ -106,22 +106,26 @@ platform is proven to provide them. A direction; the contracts are not written a
 			The kind and the bits 0 to 2 of a handle never change. The size does, and another process that shares the file can
 			change bit 3
 		#item
-			What fails gives 1 of these errors, the same on every platform: #code{none}, no such file; #code{exists},
-			also a directory that is not empty; #code{denied}; #code{kind}, a directory or not one; #code{full}; #code{closed};
-			#code{memory}, none for a new handle; #code{io}, any other
+			What fails gives 1 of these errors, the same on every platform: 1 #code{none}, no such file; 2 #code{exists},
+			also a directory that is not empty; 3 #code{denied}; 4 #code{kind}, a directory or not one; 5 #code{full}; 6 #code{closed};
+			7 #code{memory}, none for a new handle; 8 #code{io}, any other. 0 is no error
 		#item
-			#code{close} can't fail, its result is always 0. It promises nothing about what was written: who has to know calls #code{flush}, or
+			#code{close} of a handle can't fail, its error and its result are always 0. It promises nothing about what was written: who has to know calls #code{flush}, or
 			#code{sync} for the storage, before it, and each of them says whether it worked. A 2nd #code{close} of a handle does nothing
 			#list(style: "-")
 				#item
 					on Linux the system is called once and never again, also after #code{EINTR}, as the descriptor is free by then and may be another
 					file. #code{EBADF} is a bug of #code{yart} and ends the program; every other error is ignored
+		#item
+			#code{rt} is the object that a program passes along, 1 per thread. Its octets 0 to 7 are the address of the buffer for
+			input and output, 65600 octets of raw memory that belong to this thread. The caller guarantees that. An operation uses the buffer of the #code{rt} it is given and
+			keeps neither of them, so no handle has a buffer
 
 #section(n: 7){IO}
 	#list(indexed: #t)
 		#item
 			#code{read} and #code{write} take an object, an offset in its octets and a count, with the right to write or
-			to read it. So a program without raw memory can call them. Proposed: the same over spans, as operations of their own
+			to read it. So a program needs no op on raw memory to call them, only an #code{rt} with a buffer (#ref{YT6.15}). Proposed: the same over spans, as operations of their own
 		#item: #code{write} gives the count of octets accepted. It promises no output
 		#item: #code{read} gives the count of octets read. The count 0 is the end of the input
 		#item
@@ -265,5 +269,5 @@ platform is proven to provide them. A direction; the contracts are not written a
 			Ways around #ref{YT2.5}: #code{choose} takes any formula (#ref{Y6.7}), so it gives identity and contents with
 			no right (#ref{YD13}); the word of a #code{code} value (#ref{YC2.1}) tells whether 2 handles share a block
 		#item
-			Which words are the errors of #ref{YT6.13}, apart from every count and position. Proposed: #code{2^64 - 1} for #code{none}, and so on in their order down to
-			#code{2^64 - 8} for #code{io}
+			Who makes the #code{rt} of #ref{YT6.15} and its buffer: the program, as now, for which it needs raw memory, or #code{yart}, which hands over 1 at
+			the entry and 1 to each new thread
