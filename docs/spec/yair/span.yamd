@@ -34,15 +34,19 @@ are proposed. Terms are those of #doc-ref("yair/core")
 			#code{(let (x S2) (span_load n s i ord S thm))}: #code{n} bits at octet #code{i}, little endian. #code{S2} is as #code{S}, any share of
 			the range will do; obligation #code{i + n/8 <= span_len s}. Fact: #code{x} is what #code{S} says is there
 		#item
+			#code{(let (S2) (span_store n s i v ord S thm))}: #code{S} has to be the whole right, the share 1, and #code{S2} has the
+			new octets; the same obligation
 		#item
 			A store with a #code{span_open} in place of #code{S} has the obligation #code{span_writable s} too: a fact that #code{any-span} gives where
 			the object may be written by right or by a #code{ref_open}, and #code{wasm_mem_span} always
-			#code{(let (S2) (span_store n s i v ord S thm))}: #code{S} has to be the whole right, the share 1, and #code{S2} has the
-			new octets; the same obligation
 		#item
 			#code{(span_sub s i n thm)}: a span of the same type over #code{n} octets from octet #code{i};
 			obligation #code{i + n <= span_len s}. The ghost of #code{s} may be split by a #code{view} to fit it
 		#item: #code{(span_unpin s)}: the #code{(span)} of the same octets as the #code{(span-pinned)} #code{s}. There is no way back
+		#item
+			#code{(span_behind t s)}: 1 if the 2 have the same owner and #code{t} starts behind the start of #code{s}, else 0. Raw memory is 1 owner. It needs no ghost, as an
+			address is not seen: which of 2 ranges is first is the same after the owner moved. Obligation: #code{span_comparable} of both, a fact that #code{any-span}
+			gives where #code{any_comparable v} is true (#ref{Y6.14} of #doc-ref("yair/core")), and the makers over raw and WASM memory always
 
 #section{Makers}
 	1 per owner of octets, an op of the owner's dialect

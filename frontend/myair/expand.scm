@@ -74,7 +74,7 @@
 		(define (stable? g) (pair? (get g 'stable '())))
 
 		(define words '(let begin local items call return dispatch fill-table if when unless branch loop set jump jump-indirect linux_amd64_exit wasip1_proc_exit ref_new get field element size offset mask not int_not addr
-			invariant + - * << >> = != < > <= >= span_len span_load span_store span_sub span_unpin any-span mem_raw_span))
+			invariant + - * << >> = != < > <= >= span_len span_behind span_load span_store span_sub span_unpin any-span mem_raw_span))
 		# whether NAME has a meaning at the head of a form
 		(define (word-of name g) (cond ((assq name (macros-of g)) "a macro") ((or (memq name words) (assq name ops)) "a word of M-YAIR") (else #f)))
 		# the operands of a form that name structures, fields, tables or blocks, where no value can be
@@ -423,6 +423,23 @@
 									(literal (- (expt 2 w) 1) w #f at sc st (λ (m sc st) (made (list 'int_xor v m) (bits w) #f bind at sc st k)))))))
 					((const) (let ((as (n-operands 2))) (literal (known-here (cadr as) at sc) (known-here (car as) at sc) bind at sc st k)))
 					((span_len) (span-value (car (n-operands 1)) at sc st (λ (s sc st) (k (cadddr s) sc st))))
+					# no backend has `int_and` for 1 bit
+					((span_behind)
+						(let ((as (n-operands 2)))
+							(define (wide-bit op sc st k)
+								(made op (bits 1) #f #f at sc st (λ (b sc st) (made (list 'int_zext 64 b) (bits 64) #f #f at sc st k))))
+							(span-value (car as) at sc st
+								(λ (s sc st)
+									(span-value (cadr as) at sc st
+										(λ (t sc st)
+											(wide-bit (list 'any-eq (cadr s) (cadr t)) sc st
+												(λ (same sc st)
+													(wide-bit (list 'int_ltu (caddr t) (caddr s)) sc st
+														(λ (more sc st)
+															(made (list 'int_and same more) (bits 64) #f #f at sc st
+																(λ (both sc st)
+																	(literal 1 64 #f at sc st
+																		(λ (one sc st) (made (list 'int_eq both one) (bits 1) #f bind at sc st k)))))))))))))))
 					((span_load)
 						(let ((as (n-operands 3)))
 							(reached (car as) (cadr as) (caddr as) at sc st
@@ -543,6 +560,7 @@
 						((known x at sc) #f)
 						((name? x) (let ((v (assq (peel x) (sc-vars sc)))) (and v (not (pair? (cdr v))) (type-of (cdr v) sc))))
 						((eq? h 'span_len) (bits 64))
+						((eq? h 'span_behind) (bits 1))
 						((eq? h 'span_load) (bits (known-here (car (operands x 3 at)) at sc)))
 						((not h) #f)
 						((memq h '(+ - * << >>)) (first-of as))

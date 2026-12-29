@@ -182,6 +182,32 @@ platform is proven to provide them. A direction; the contracts are not written a
 					takes memory at once
 		#item: Pages are no part of the objects of #ref{YT2.2}, as a program over them has raw memory in its bottom anyway
 
+#section(n: 9){Copies}
+	Octets from 1 span to another of the same length (#doc-ref("yair/span")), of any owner. The names are proposed
+
+	#list(indexed: #t)
+		#item
+			#code{span_copy_forward (t s)}: from the first octet on, right if the 2 share no octet or #code{t} doesn't start behind the start of #code{s}.
+			#code{span_copy_backward (t s)}: from the last one on, right if they share none or #code{t} doesn't start before #code{s}
+		#item
+			#code{span_copy (t s)}: always right, for spans with #code{span_comparable}. It is the second if #code{(span_behind t s)} is 1 (#ref{YS2.7} of #doc-ref("yair/span")), else the first
+		#item
+			The accesses are #code{na}. Apart: the ghosts are a #code{span_range t u} with the share 1 and a #code{span_range s w q} with any share #code{q}, and
+			they come back with #code{w} in both
+		#item
+			With octets in common nobody can have both of these. The ghost is then 1 range of the owner that has all octets of the 2, with the share 1, and what
+			#code{s} held before is at #code{t} after
+		#item
+			A bottom may have an implementation of its own, in which no collection happens between the first octet and the last: the owners stay where they are. The
+			fallback is a loop that promises nothing about that. A program can't tell them apart
+			#list(style: "-")
+				#item: today every platform has the loop
+				#item: possible: #code{rep movsb} for #code{linux-amd64}, #code{memory.copy} for #code{wasip1}, each a new op of its bottom
+		#item
+			For a span that has only a #code{span_open}, as one over a WASM memory, that takes the place of its range, for #code{t} with #code{span_writable t}. Then nothing is
+			known of what is at #code{t} after
+		#item: Other threads may see any part of a copy that is not done. Slots are never copied so, as an access of them is at least #code{unordered}
+
 #section(n: 4){Layers}
 	#code(lang: "plain")
 		graph LR

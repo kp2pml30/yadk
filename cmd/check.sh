@@ -245,6 +245,7 @@ bash libs/yair/yart/pages/tests/check.sh "$lisp"
 bash libs/yair/bigint/tests/check.sh "$lisp"
 bash libs/yair/hash/tests/check.sh "$lisp"
 bash libs/yair/symbols/tests/check.sh "$lisp"
+bash libs/yair/yart/copy/tests/check.sh "$lisp"
 bash libs/yair/yart/heap/tests/check.sh "$lisp"
 if [[ -n ${BASELINE_LARGE:-} ]]; then
 	bash backend/baseline/tests/check.sh "$lisp" 150 1 all
