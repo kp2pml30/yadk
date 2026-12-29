@@ -5,6 +5,8 @@ def value (F A: class) (.c .z: set): class = $ {z | ∃ c (pair A c ∈ F ∧ z 
 def value_defined (F A: class) (.c: set): wff = $ ∃! c pair A c ∈ F $;
 --| `F` gives exactly 1 value at each member of `C`
 def function_on (C F: class) (.x: set): wff = $ ∀ x (x ∈ C → value_defined F x) $;
+--| All in `F` is a pair with its first part in `C`
+def domain_in (C F: class) (.p .x .y: set): wff = $ ∀ p (p ∈ F → ∃ x ∃ y (p = pair x y ∧ x ∈ C)) $;
 --| `[C]`: each member of `C` to itself
 def identity_on (C: class) (.x .y: set): class = $ relation x y (x ∈ C ∧ x = y) $;
 --| `A × B`: each member of `A` to each member of `B`
@@ -21,6 +23,7 @@ theorem value_at (F A: class) (c: set): $ value_defined F A → (pair A c ∈ F 
 theorem value_is_set (F A: class): $ value_defined F A → is_set (value F A) $;
 theorem value_result (F A: class): $ value_defined F A → pair A (value F A) ∈ F $;
 theorem function_on_at (C F: class) (a: set): $ function_on C F → a ∈ C → value_defined F a $;
+theorem domain_in_at (C F: class) (a b: set): $ domain_in C F → related F a b → a ∈ C $;
 theorem related_identity_on (C: class) (a b: set): $ related (identity_on C) a b ↔ a ∈ C ∧ a = b $;
 theorem related_cross (A B: class) (a b: set): $ related (cross_class A B) a b ↔ a ∈ A ∧ b ∈ B $;
 theorem in_minus (A B: class) (a: set): $ a ∈ minus_class A B ↔ a ∈ A ∧ ¬ a ∈ B $;

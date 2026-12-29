@@ -10,6 +10,7 @@
 		(def F value ((F A class) (dummy c z set)) class #"{z | ∃ c (pair A c ∈ F ∧ z ∈_set c)}")
 		(def F value_defined ((F A class) (dummy c set)) wff #"∃! c pair A c ∈ F")
 		(def F function_on ((C F class) (dummy x set)) wff #"∀ x (x ∈ C → value_defined F x)")
+		(def F domain_in ((C F class) (dummy p x y set)) wff #"∀ p (p ∈ F → ∃ x ∃ y (p = pair x y ∧ x ∈ C))")
 		(def F identity_on ((C class) (dummy x y set)) class #"relation x y (x ∈ C ∧ x = y)")
 		(def F cross_class ((A B class) (dummy x y set)) class #"relation x y (x ∈ A ∧ y ∈ B)")
 		(def F minus_class ((A B class) (dummy x set)) class #"{x | x ∈ A ∧ ¬ x ∈ B}")
@@ -53,6 +54,18 @@
 				(by taut n i)))
 		(theorem F pub function_on_at ((C F class) (a set)) #"function_on C F → a ∈ C → value_defined F a"
 			(proof (h #"function_on C F → function_on C F" Lid) (by inst h a)))
+		(theorem F pub domain_in_at ((C F class) (a b set)) #"domain_in C F → related F a b → a ∈ C"
+			(proof
+				(i #"(domain_in C F ∧ related F a b) ∧ q = pair a b → (q ∈ F → ∃ x ∃ y (q = pair x y ∧ x ∈ C))" (by inst (domain_in C F) q))
+				(e #"(domain_in C F ∧ related F a b) ∧ q = pair a b → (q ∈ F ↔ pair a b ∈ F)" (by congr))
+				(r #"related F a b ↔ pair a b ∈ F" Lbiid)
+				(t1 #"q = pair a b → q = pair x y → pair a b = pair x y" Teqtr3)
+				(inj #"pair a b = pair x y → a = x ∧ b = y" pair_inj_set)
+				(ca #"a = x → (a ∈ C ↔ x ∈ C)" (by congr))
+				(f #"(domain_in C F ∧ related F a b) ∧ q = pair a b → (q = pair x y ∧ x ∈ C → a ∈ C)" (by taut t1 inj ca))
+				(g #"(domain_in C F ∧ related F a b) ∧ q = pair a b → (∃ x ∃ y (q = pair x y ∧ x ∈ C) → a ∈ C)" (!! opsElim x (!! opsElim y f)))
+				(k #"(domain_in C F ∧ related F a b) ∧ q = pair a b → a ∈ C" (by taut i e r g))
+				(exp (!! opsUse q (La1i (pair_is_set set_is_set set_is_set)) k))))
 		(theorem F pub related_identity_on ((C class) (a b set)) #"related (identity_on C) a b ↔ a ∈ C ∧ a = b"
 			(proof (c #"x = a ∧ y = b → (x ∈ C ∧ x = y ↔ a ∈ C ∧ a = b)" (by subst)) (!! related_relation x y c)))
 		(theorem F pub related_cross ((A B class) (a b set)) #"related (cross_class A B) a b ↔ a ∈ A ∧ b ∈ B"
