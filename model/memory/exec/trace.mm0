@@ -1,0 +1,18 @@
+import "exec.mm0";
+import "../../../logic/seq/core.mm0";
+
+--| `S` is the sequence (`seq_of`) of the labels of the events of the thread `T`, in the order of `po`:
+--| `f` numbers the events of the thread
+def thread_trace (G T S: class) (.n .f .i .j .a .b .l: set): wff = $ ∃ n ∃ f (
+  (seq_of f n (ex_thread G T) ∧ seq_of S n seq_univ) ∧
+  ∀ a (a ∈ ex_thread G T → ∃ i bytes_at f i a) ∧
+  ∀ i ∀ j ∀ a ∀ b (bytes_at f i a ∧ bytes_at f j b → (paLT i j ↔ related (ex_po G) a b)) ∧
+  ∀ i ∀ a (bytes_at f i a → ∃ l (l = ex_label G a ∧ bytes_at S i l))) $;
+--| A program `P` is a class of pairs of a thread and a sequence of labels that it may make.
+--| `G` is a run of it: each thread of `G` but init has its trace in `P`
+def runs (P G: class) (.t .x .s: set): wff =
+  $ ∀ t (¬ t = tid_init ∧ ∃ x x ∈ ex_thread G t → ∃ s (pair t s ∈ P ∧ thread_trace G t s)) $;
+theorem runs_at (P G: class) (t a: set) {s: set}:
+  $ runs P G → ¬ t = tid_init ∧ a ∈ ex_thread G t → ∃ s (pair t s ∈ P ∧ thread_trace G t s) $;
+--| The graph with no events is a run of each program
+theorem runs_empty (P: class): $ runs P empty_class $;
