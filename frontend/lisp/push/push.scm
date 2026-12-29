@@ -59,7 +59,15 @@
 					(Cons (Cons 116 (Cons 121 (Cons 112 (Cons 101 (Cons 45 (Cons 110 (Cons 97 (Cons 109 (Cons 101 Nil))))))))) # type-name
 					(Cons (Cons 105 (Cons 110 (Cons 110 (Cons 101 (Cons 114 Nil))))) # inner
 					(Cons (Cons 101 (Cons 114 (Cons 114 (Cons 111 (Cons 114 Nil))))) # error
-						Nil)))))))))))))))))))))))))))
+					(Cons (Cons 60 (Cons 60 Nil)) (Cons (Cons 62 (Cons 62 Nil)) # << >>
+					(Cons (Cons 98 (Cons 97 (Cons 110 (Cons 100 Nil)))) # band
+					(Cons (Cons 98 (Cons 105 (Cons 111 (Cons 114 Nil)))) # bior
+					(Cons (Cons 98 (Cons 120 (Cons 111 (Cons 114 Nil)))) # bxor
+					# symbol->octets
+					(Cons (Cons 115 (Cons 121 (Cons 109 (Cons 98 (Cons 111 (Cons 108 (Cons 45 (Cons 62 (Cons 111 (Cons 99 (Cons 116 (Cons 101 (Cons 116 (Cons 115 Nil))))))))))))))
+					# octets->symbol
+					(Cons (Cons 111 (Cons 99 (Cons 116 (Cons 101 (Cons 116 (Cons 115 (Cons 45 (Cons 62 (Cons 115 (Cons 121 (Cons 109 (Cons 98 (Cons 111 (Cons 108 Nil))))))))))))))
+						Nil))))))))))))))))))))))))))))))))))
 
 			# where a name is bound: the frames, the innermost one first
 			(define-type LPlace (or 'lpNone ('lpAt Nat Nat)))

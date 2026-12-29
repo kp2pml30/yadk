@@ -120,7 +120,8 @@
 								(el-or (el-and2 (el-ex '(a1 p1 k1 b1 x1) (el-and (el-or (no 2 4) (no 2 4) (no 2 4)))))
 									(el-or
 										(el-ex '(n1 c1 r1)
-											(el-and (el-or (el-ex '(f1 a1 x1 p1) (el-and (el-or (no 4 4) (no 4 4)))) (no 4 3))))
+											(el-and (el-or (el-ex '(f1 a1 x1 p1) (el-and (el-or (el-or (no 4 4) (no 4 4)) (el-or (no 4 4) (el-ex '(k1 j1 y1) (el-and (no 4 5)))))))
+												(no 4 3))))
 										(el-ex '(f1 a1 n1 x1 p1 c1 r1) (el-and (el-or (no 16 3) (no 16 3))))))))))))
 
 		(define addr-set (pS (num 0) (num 1) V))

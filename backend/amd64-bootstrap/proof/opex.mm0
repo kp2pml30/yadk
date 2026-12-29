@@ -1,5 +1,6 @@
 import "opmove.mm0";
 import "steps.mm0";
+import "asks.mm0";
 --| A state `A` of the ELF within the code at `Q` of the exit, no event so far, has `M` in its memory, and each of its steps
 --| is silent and stays within the code, or is the exit with the event of the word `X`
 def abp_exOp (N Q M A H X: class) (.p .r .k .e .c: set): wff = $

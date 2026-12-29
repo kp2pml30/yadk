@@ -12,6 +12,9 @@
 		'((define (integers? a b) (if (integer? a) (if (integer? b) #t (error "no integers")) (error "no integers")))
 			(define (plus a b) (if (integers? a b) (+ a b) 0)) (define (minus a b) (if (integers? a b) (- a b) 0)) (define (times a b) (if (integers? a b) (* a b) 0))
 			(define (level a b) (if (integers? a b) (= a b) 0)) (define (below a b) (if (integers? a b) (< a b) 0))
+			(define (natural a) (if (integer? a) (if (< a 0) (- 0 a) a) (error "no integer")))
+			(define (left a n) (if (integer? a) (<< a n) 0)) (define (right a n) (>> (natural a) n))
+			(define (both a b) (band (natural a) (natural b))) (define (either a b) (bior (natural a) (natural b))) (define (one a b) (bxor (natural a) (natural b)))
 			(define (is a b) (if (integer? a) (if (integer? b) (= a b) #f) (if (or (symbol? a) (null? a) (boolean? a)) (eq? a b) #f)))
 			(define (size b) (if (bytevector? b) (bytevector-length b) (error "no octets")))
 			(define (at b i) (if (< i (size b)) (bytevector-u8-ref b i) (error "no such octet")))
@@ -113,7 +116,9 @@
 				(else
 					(case want
 						((int)
-							(case (r 6 8)
+							(case (r 6 10)
+								((8) (list (pick 7 '(left right)) (sub 0 env 'int) (r 8 70)))
+								((9) (list (pick 7 '(both either one)) (sub 0 env 'int) (sub 1 env 'int)))
 								((0) (list (sub 0 env 'fun) (sub 1 env 'int)))
 								((1) (list 'car (sub 0 env 'list)))
 								((2) (list 'size (sub 0 env 'octets)))

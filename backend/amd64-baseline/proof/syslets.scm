@@ -128,6 +128,23 @@
 			(io-says "(sx_bRead U1 U2 U3)") (io-proof "Read" 0))
 		(theorem F abl_callWrite ((V B L Ls X J S D Q Z U1 U2 U3 class) (m g b0 e r k w0 n o set) (bound a1 a2 a3 c q h x f j t u a4 d i l v y z p a set))
 			(io-says "(sx_bWrite U1 U2 U3)") (io-proof "Write" 1))
+		(theorem F abl_callList ((V B L Ls X J S D Q Z U1 U2 U3 class) (m g b0 e r k w0 n o set) (bound a1 a2 a3 c q h x f j t u a4 d i l v y z p a set))
+			(io-says "(sx_bList U1 U2 U3)") (io-proof "List" 217))
+		(theorem F abl_callAsk ((V B L Ls X J S D Q Z U1 U2 U3 U4 U5 class) (m g b0 e r k w0 n o set) (bound a1 a2 a3 c q h x f j t u a4 d i l v y z p a a5 set))
+			(let ((op "(sx_bAsk U1 U2 U3 U4 U5)")) (s #"(sx_isNat U1 /\ (sx_isNat U2 /\ (sx_isNat U3 /\ (sx_isNat U4 /\ sx_isNat U5)))) /\ (" (calls-in op) ") -> " (calls-out op)))
+			(let* ((ty (λ (k . path) `(Lsyl ,(apply pth (append '(anl anl) path)) ,(up k)))) (num (λ path `(Lsyl natvNat ,(apply pth (cons 'anl path)))))
+					(at-names (pth 'anr 'anl 'anl)) (ats (fst at-names)) (says (pth 'anr 'anr)) (io (fst says))
+					(inv `(Lsyl (!! abl_invAsk a1 a2 a3 a5 c) (iand
+						(iand (iand ,(num 'anl) (iand (iand ,(num 'anr 'anl) ,(num 'anr 'anr 'anl)) ,(num 'anr 'anr 'anr 'anl))) ,(num 'anr 'anr 'anr 'anr))
+						(mpbid (Lsyl abl_opOf (La1i sxd_opAsk)) ,(pth 'anr 'anr 'anr)))))
+					(word (pth `(Lsyl abl_knownAt (iand ,(pth 'anr 'anl 'anl 'anl) (iand (iand ,(ty 3 'anr 'anr 'anr 'anl) (iand (La1i ,word-type) (La1i xSetS))) (Lsyl ,(snd ats) ,(up 3))))) 'anr 'anl)))
+				(proof "Ask" (snd inv) '(a1 a2 a3 a5 c)
+					(λ (ready open end) `(mpbird (Lsyl abl_letOf (La1i abl_toIsAsk)) (!! abl_doAsk x f j a4 t
+						(iand (iand ,ready ,open) (iand ,(ty 2 'anl) (Lsyl ask_relSmall (Lsyl ,(pth 'anr 'anl 'anr) ,(up 2)))))
+						(iand (iand (iand ,(ty 2 'anr 'anl) ,(ty 2 'anr 'anr 'anl)) ,(ty 2 'anr 'anr 'anr 'anl)) ,(ty 2 'anr 'anr 'anr 'anr)) (Lsyl ,at-names ,(up 2)) ,end)))
+					`(Lsyl (!! abl_asksAsk i l v y z p) (iand
+						(iand (Lsyl ,ats ,(up 3)) (iand (iand ,(fst io) (iand ,(pth io 'anr 'anl) ,word)) ,(pth io 'anr 'anr)))
+						(iand (Lsyl ,(snd at-names) ,(up 3)) ,(snd says)))))))
 		(theorem F abl_callMmap ((V B L Ls X J S D Q Z U1 class) (m g b0 e r k w0 n o set) (bound a1 a2 a3 c q h x f j t u a4 d i l v y z p a set))
 			(s #"sx_isNat U1 /\ (" (calls-in "(sx_bMmap U1)") ") -> " (calls-out "(sx_bMmap U1)"))
 			(let ((at (pth 'anr 'anl 'anl)))
@@ -135,7 +152,8 @@
 					(λ (ready open end) `(!! abl_doMmap x f j t u a4 d (iand ,ready ,open) (Lsyl ,(pth 'anl 'anl) ,(up 2)) (Lsyl ,at ,(up 2)) ,end))
 					`(Lsyl (!! abl_asksMmap i l v y z p) (iand (Lsyl ,at ,(up 3)) ,(pth 'anr 'anr))))))
 
-		(theorem F abl_isCallIs ((F class)) #"abl_isCall F <-> (sx_head F = sym_bRead \/ sx_head F = sym_bWrite) \/ sx_head F = sym_bMmap" 'biid)
+		(theorem F abl_isCallIs ((F class))
+			#"abl_isCall F <-> ((sx_head F = sym_bRead \/ sx_head F = sym_bWrite) \/ sx_head F = sym_bMmap) \/ (sx_head F = sym_bAsk \/ sx_head F = sym_bList)" 'biid)
 		(def F local abl_callsAs ((V B L Ls X J S D Q Z F class) (m g b0 e r k w0 n o set)) wff (gated "F"))
 		(theorem F abl_callsIs ((V B L Ls X J S D Q Z F class) (m g b0 e r k w0 n o set)) (s "abl_callsAs V B L Ls X J S D Q Z F m g b0 e r k w0 n o <-> (" (gated "F") ")") 'biid)
 		(theorem F abl_callsTo ((V B L Ls X J S D Q Z I Y C U A W class) (m g b0 e r k w0 n o set))
@@ -147,8 +165,9 @@
 			(by-op 'abl_callsCg 'abl_callsIs (λ (name types)
 				(let ((no (λ (con) `(exp (sylc absurd (mtbird (Lsyl Teqeq1 (La1i sx_headNode)) (La1i ,(sx-sym-ne (cat "b" name) con))) anr)))))
 					(if (call name)
-						`(Lsyl (!! ,(cat "abl_call" name) a1 a2 a3 c0 q h x f j t u a4 d i l v0 y z p a0) (iand ,types ,(pth 'anr 'anr)))
-						`(Lmpd (Lsyl (bi1i abl_isCallIs) ,(pth 'anr 'anl)) (eord (eord ,(no 'bRead) ,(no 'bWrite)) ,(no 'bMmap))))))))
+						`(Lsyl (!! ,(cat "abl_call" name) a1 a2 a3 c0 q h x f j t u a4 d i l v0 y z p a0 . ,(if (equal? name "Ask") '(a5) '())) (iand ,types ,(pth 'anr 'anr)))
+						`(Lmpd (Lsyl (bi1i abl_isCallIs) ,(pth 'anr 'anl))
+							(eord (eord (eord ,(no 'bRead) ,(no 'bWrite)) ,(no 'bMmap)) (eord ,(no 'bAsk) ,(no 'bList)))))))))
 
 		# -- The body
 

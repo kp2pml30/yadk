@@ -1,0 +1,101 @@
+# Numbers of random digits in raw memory, whose results check each other. Exits with 0, else with the number of the check
+(dialect int)
+(dialect mem_raw)
+(dialect span)
+(dialect linux_amd64)
+
+(macro (check n x) (unless x (linux_amd64_exit n)))
+(macro (next r) (+ (int_mul r 6364136223846793005) 1442695040888963407))
+(define width #x2000)
+(macro (area base i n) (span_unpin (mem_raw_span (+ base (int_mul i width)) (<< n 3))))
+# digits that are often 0 or all ones, as these are the ones that carry; the last one of a number isn't 0
+(macro (a-digit r) (if (< (>> r 62) 1) 0 (if (< (>> r 61) 4) low-mask (>> (<< r 8) 32))))
+
+(block start ()
+	(let base (linux_amd64_mmap #x100000))
+	(jump again (base 0 12345)))
+# A has N digits, B has M
+(block numbers (base k r n m)
+	(let a (area base 0 n))
+	(let b (area base 1 m))
+	(loop fill ((i 0) (r r))
+		(when (< i n) (put-digit a i (a-digit r)) (fill (+ i 1) (next r)))
+		(loop fill-b ((i 0) (r r))
+			(when (< i m) (put-digit b i (a-digit r)) (fill-b (+ i 1) (next r)))
+			(when (= (digit b (- m 1)) 0) (put-digit b (- m 1) (+ (>> r 40) 1)))
+			(jump products (base k r a b)))))
+# A * B, then plus A, by B: the quotient is A, and with A below B the rest is it
+(block products (base k r (a (span)) (b (span)))
+	(let n (digits a))
+	(let m (digits b))
+	(let p (area base 2 (+ n m)))
+	(loop clear ((i 0)) (when (< i (+ n m)) (put-digit p i 0) (clear (+ i 1))))
+	(multiply-digits p a b)
+	# the same product the other way round
+	(let p2 (area base 3 (+ n m)))
+	(loop clear2 ((i 0)) (when (< i (+ n m)) (put-digit p2 i 0) (clear2 (+ i 1))))
+	(multiply-digits p2 b a)
+	(compare-digits p p2 (linux_amd64_exit 1) (jump quotients (base k r a b p)) (linux_amd64_exit 1)))
+# R = P + (B - 1), whose quotient is A and whose rest is B - 1
+(block quotients (base k r (a (span)) (b (span)) (p (span)))
+	(let less (area base 4 (digits b)))
+	(add-digit less b low-mask 0 carry
+		(begin
+			(check 2 (= carry 1))
+			(let rest (area base 5 (+ (digits p) 1)))
+			(add-digits rest p less 0 0 c
+				(begin
+					(check 3 (= c 0))
+					(put-digit rest (digits p) 0)
+					(let q (area base 6 (+ (digits a) 1)))
+					(divide-digits q rest b)
+					(check 4 (= (digit q (digits a)) 0))
+					(let q1 (span_sub q 0 (span_len a)))
+					(compare-digits q1 a (linux_amd64_exit 5) (jump rests (base k r a b less rest)) (linux_amd64_exit 5)))))))
+(block rests (base k r (a (span)) (b (span)) (less (span)) (rest (span)))
+	(count-digits rest n (check 6 (<= n (digits b))))
+	(let r1 (span_sub rest 0 (span_len b)))
+	(compare-digits r1 less (linux_amd64_exit 7) (jump orders (base k r a b r1)) (linux_amd64_exit 7)))
+# B - 1 is below B
+(block orders (base k r (a (span)) (b (span)) (less (span)))
+	(compare-digits less b (jump orders-back (base k r a b less)) (linux_amd64_exit 17) (linux_amd64_exit 17)))
+(block orders-back (base k r (a (span)) (b (span)) (less (span)))
+	(compare-digits b less (linux_amd64_exit 18) (linux_amd64_exit 18) (jump moved (base k r a b))))
+# to the left and back, by a random count of bits
+(block moved (base k r (a (span)) (b (span)))
+	(let s (>> r 59))
+	(let q (mask 3 (>> r 50)))
+	(let up (area base 7 (+ (digits a) q 1)))
+	(let fill (ones (mask 1 k)))
+	(shift-digits-left up a q s fill)
+	(when (!= q 0) (check 8 (= (digit up 0) fill)))
+	(let down (area base 8 (+ (digits a) 1)))
+	(shift-digits-right down up q s)
+	(check 9 (= (digit down (digits a)) 0))
+	(let d (span_sub down 0 (span_len a)))
+	(compare-digits d a (linux_amd64_exit 10) (jump differences (base k r a b)) (linux_amd64_exit 10)))
+# (A + C) - C, with C the lower digits of B and no more than A has; A - A is 0, and -1 minus it all ones
+(block differences (base k r (a (span)) (b (span)))
+	(let c (span_sub b 0 (if (< (span_len b) (span_len a)) (span_len b) (span_len a))))
+	(let t (area base 9 (digits a)))
+	(add-digits t a c 0 0 carry
+		(add-digits t t c 1 1 back
+			(begin
+				(check 11 (= back (- 1 carry)))
+				(compare-digits t a (linux_amd64_exit 12) (jump zeros (base k r a)) (linux_amd64_exit 12))))))
+(block zeros (base k r (a (span)))
+	(let t (area base 9 (digits a)))
+	(copy-digits t a)
+	(add-digits t t a 1 1 one
+		(begin
+			(check 13 (= one 1))
+			(count-digits t n (check 14 (= n 1)))
+			(check 15 (= (digit t 0) 0))
+			(turn-digits t)
+			(check 16 (= (digit t (- (digits t) 1)) low-mask))
+			(jump again (base k r)))))
+(block again (base k r)
+	(let r1 (next r))
+	(let r2 (next r1))
+	(when (= k 3000) (linux_amd64_exit 0))
+	(jump numbers (base (+ k 1) r2 (+ (>> r1 59) 1) (+ (>> r2 60) 1))))

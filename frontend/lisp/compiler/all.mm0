@@ -1,5 +1,0 @@
-import "example.mm0";
-import "collected.mm0";
-import "wasmcollected.mm0";
-import "free-collected.mm0";
-import "free-wasmcollected.mm0";

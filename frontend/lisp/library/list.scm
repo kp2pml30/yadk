@@ -31,6 +31,16 @@
 (define (all ok? l) (or (null? l) (and (ok? (car l)) (all ok? (cdr l)))))
 (define (list-ref l n) (if (= n 0) (car l) (list-ref (cdr l) (- n 1))))
 
+# each bit the other way round
+(define (bnot n) (- -1 n))
+# N to the power K, from 0 on, by squaring: a square that is not needed is not made, as it may be too big
+(define (expt n k)
+	(if (< k 0) (error "expt: negative exponent")
+		(let loop ((n n) (k k) (r 1))
+			(let ((r (if (= (band k 1) 0) r (* r n)))) (if (< k 2) r (loop (* n n) (>> k 1) r))))))
+
+# integers of any size by their numbers, all else as `eq?`
+(define (eqv? a b) (or (eq? a b) (and (integer? a) (integer? b) (= a b))))
 # by structure; closures have none
 (define (equal? a b)
 	(cond
@@ -44,6 +54,8 @@
 		(else (eq? a b))))
 # what L has from the first X on; the first pair of L with the key X
 (define (memq x l) (cond ((null? l) #f) ((eq? x (car l)) l) (else (memq x (cdr l)))))
+(define (memv x l) (cond ((null? l) #f) ((eqv? x (car l)) l) (else (memv x (cdr l)))))
 (define (member x l) (cond ((null? l) #f) ((equal? x (car l)) l) (else (member x (cdr l)))))
 (define (assq x l) (cond ((null? l) #f) ((eq? x (caar l)) (car l)) (else (assq x (cdr l)))))
+(define (assv x l) (cond ((null? l) #f) ((eqv? x (caar l)) (car l)) (else (assv x (cdr l)))))
 (define (assoc x l) (cond ((null? l) #f) ((equal? x (caar l)) (car l)) (else (assoc x (cdr l)))))

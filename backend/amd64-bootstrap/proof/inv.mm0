@@ -90,6 +90,12 @@ theorem abp_opReadE (P L G M V M2 E: class) (f a n: set) {x p c r: set}: $ yb_op
 theorem abp_opWriteE (P L G M V M2 E: class) (f a n: set) {x p c r: set}: $ yb_op P L (linux_amd64_write f a n) G M V M2 E ->
   M2 = M /\ E. x E. p E. c E. r ((((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\
     linux_amd64_writeRel M x p c r E) /\ V = pr (yb_bv u40) r) $;
+theorem abp_opListE (P L G M V M2 E: class) (f a n: set) {x p c r: set}: $ yb_op P L (linux_amd64_list f a n) G M V M2 E ->
+  E. x E. p E. c E. r ((((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\
+    linux_amd64_listRel M x p c r M2 E) /\ V = pr (yb_bv u40) r) $;
+theorem abp_opAskE (P L G M V M2 E: class) (k f a n j: set) {x p c y r: set}: $ yb_op P L (linux_amd64_ask k f a n j) G M V M2 E ->
+  M2 = M /\ E. x E. p E. c E. y E. r (((((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\
+    yb_at G j (yb_bv u40) y) /\ linux_amd64_askRel M k x p c y r E) /\ V = pr (yb_bv u40) r) $;
 theorem abp_opFdReadE (P L G M V M2 E: class) (f a n: set) {x p c r: set}: $ yb_op P L (wasip1_read f a n) G M V M2 E ->
   E. x E. p E. c E. r ((((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\
     wasip1_readRel M x p c r M2 E) /\ V = pr (yb_bv u40) r) $;

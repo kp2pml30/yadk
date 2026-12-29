@@ -58,7 +58,7 @@
 						(add-from
 							(add-from u (name "lfwOf") (name "lfwBy") ns x 'y is)
 							(name "lfwTo") (name "lfwFrom") ns 'y x (λ (on) (str (is on) " \\/ lfwSus " (on 'y))))))
-				F (append atoms '(("Null" () lm_nil)))))
+				F (append atoms '(("Null" () lm_nil) ("File" (n) (lp_file n))))))
 		(define F (add-lifted F 'lfwMkFine 'lfrFine0 '(x) (λ (on) (fine 0 (on 'x))) (λ (on) (same 0 (on 'x) (on 'x)))))
 		(define F
 			(fold
@@ -152,12 +152,16 @@
 				'(:steps (by decide lp_diff lp_isInt lp_says paLT (through lfwDiffInt lfwDiffOver lfwDiffUnder)))))
 		(theorem F lfwArithC ((N X A Y B V class)) #"X = Y /\ A = B -> (lp_arith N X A V <-> lp_arith N Y B V)" (proof (by congr)))
 		(theorem F lfwFineIs ((v w set)) (str (fine 0 'v) " /\\ v = w -> " (same 0 'v 'w)) `(mpbid ,(same-on refl 'anr) (Lsyl lfrFine0 anl)))
-		(theorem F lfwArithRow ((n x y a b v w set))
-			(str "((" (same 0 'x 'y) " /\\ " (same 0 'a 'b) ") /\\ lp_arith n x a v) /\\ lp_arith n y b w -> " (same 0 'v 'w))
-			(let ((ints `(Lsyl lfwArithInts ,(snd 'anl))))
-				`(Lsyl lfwFineIs (iand (Lsyl klArith ,(snd 'anl))
-					(Lsyl rwArithFun (iand ,(snd 'anl)
-						(mpbid (Lsyl lfwArithC (iand (Lsyl lfwIntOne (iand ,(fst (fst 'anl)) ,(fst ints))) (Lsyl lfwIntOne (iand ,(snd (fst 'anl)) ,(snd ints))))) anr)))))))
+		(theorem F lfwBitsInts ((n x a v set)) #"lp_bits n x a v -> lp_isInt x /\ lp_isInt a" '(Lsyl anl lp_bitsInts))
+		(theorem F lfwBitsC ((N X A Y B V class)) #"X = Y /\ A = B -> (lp_bits N X A V <-> lp_bits N Y B V)" (proof (by congr)))
+		(define (row-of ints-of fine-of once cong)
+			(let ((ints `(Lsyl ,ints-of ,(snd 'anl))))
+				`(Lsyl lfwFineIs (iand (Lsyl ,fine-of ,(snd 'anl))
+					(Lsyl ,once (iand ,(snd 'anl)
+						(mpbid (Lsyl ,cong (iand (Lsyl lfwIntOne (iand ,(fst (fst 'anl)) ,(fst ints))) (Lsyl lfwIntOne (iand ,(snd (fst 'anl)) ,(snd ints))))) anr)))))))
+		(define (row-text op) (str "((" (same 0 'x 'y) " /\\ " (same 0 'a 'b) ") /\\ " op " n x a v) /\\ " op " n y b w -> " (same 0 'v 'w)))
+		(theorem F lfwArithRow ((n x y a b v w set)) (row-text "lp_arith") (row-of 'lfwArithInts 'klArith 'rwArithFun 'lfwArithC))
+		(theorem F lfwBitsRow ((n x y a b v w set)) (row-text "lp_bits") (row-of 'lfwBitsInts 'klBits 'lp_bitsOnce 'lfwBitsC))
 
 		# -- A suspension among the arguments is there for `lf_holds`
 		(define F (add-theorem F 'lfwPutHere '((s v l y i set)) #"mz = mz /\ y = lf_put s v (lm_pair s l) (lm_pair v l) -> lfePut i y" '(:steps (by decide))))
@@ -194,30 +198,35 @@
 
 		# -- So for all calls that give a value
 		(theorem F lfwNotBoth ((n x y a b v w set)) #"lp_binary n x a v /\ lp_arith n y b w -> mz = u1" (proof (by decide lp_diff lp_divides lp_says x_seq bytes_at)))
+		(theorem F lfwBinaryBits ((n x y a b v w set)) #"lp_binary n x a v /\ lp_bits n y b w -> mz = u1" '(Lsyl rwBitsOnly (iand anr (Lsyl orl anl))))
+		(theorem F lfwArithBits ((n x y a b v w set)) #"lp_arith n x a v /\ lp_bits n y b w -> mz = u1" '(Lsyl rwBitsOnly (iand anr (Lsyl orr anl))))
 		(theorem F lfwUnaryC ((N X V M Y W class)) #"N = M /\ (X = Y /\ V = W) -> (lp_unary N X V <-> lp_unary M Y W)" (proof (by congr)))
 		(theorem F lfwBinaryC ((N X A V M Y B W class)) #"N = M /\ (X = Y /\ (A = B /\ V = W)) -> (lp_binary N X A V <-> lp_binary M Y B W)" (proof (by congr)))
 		(theorem F lfwArithD ((N X A V M Y B W class)) #"N = M /\ (X = Y /\ (A = B /\ V = W)) -> (lp_arith N X A V <-> lp_arith M Y B W)" (proof (by congr)))
+		(theorem F lfwBitsD ((N X A V M Y B W class)) #"N = M /\ (X = Y /\ (A = B /\ V = W)) -> (lp_bits N X A V <-> lp_bits M Y B W)" (proof (by congr)))
 		(theorem F lfwPureC ((N A V M B W class)) #"N = M /\ (A = B /\ V = W) -> (rwPure N A V <-> rwPure M B W)" (proof (by congr)))
 		(define (pures u name binders premise conclusion . more)
 			(apply add-related
-				(ilist u name binders (str "((" (same 0 'a 'b) " /\\ rwPure n a v) /\\ rwPure n b w)" premise " -> " conclusion) 'lp_unary 'lp_binary 'lp_arith 'lfwSus 'lf_holds '(same lfwUnaryC lfwBinaryC lfwArithD lfcHoldsC) more)))
+				(ilist u name binders (str "((" (same 0 'a 'b) " /\\ rwPure n a v) /\\ rwPure n b w)" premise " -> " conclusion) 'lp_unary 'lp_binary 'lp_arith 'lp_bits 'lfwSus 'lf_holds '(same lfwUnaryC lfwBinaryC lfwArithD lfwBitsD lfcHoldsC) more)))
 		(define F
 			(fold
 				(λ (u m)
 					(lets ((is (str "n = " (cadr m))) (n (λ (s) (string->symbol (str s (car m)))))
 							(u (add-theorem u (n "lfwUnary") '((n x v set)) (str "lp_unary n x v /\\ " is " -> mz = u1") '(:steps (by decide lp_says lp_octets bytes_seq lp_isInt lp_isProc))))
 							(u (add-theorem u (n "lfwArith") '((n x y v set)) (str "lp_arith n x y v /\\ " is " -> mz = u1") '(:steps (by decide lp_says lp_diff lp_divides))))
+							(u (add-theorem u (n "lfwBitsIs") '((n set)) (str "lbiIsBits n /\\ " is " -> mz = u1") '(:steps (by decide))))
+							(u (add-theorem u (n "lfwBits") '((n x y v set)) (str "lp_bits n x y v /\\ " is " -> mz = u1") `(Lsyl ,(n "lfwBitsIs") (anim1 lbiBitsIs))))
 							(u (add-theorem u (n "lfwMaker") '((n x y a b v w set))
 									(str "(((" (same 0 'x 'y) " /\\ " (same 0 'a 'b) ") /\\ lp_binary n x a v) /\\ lp_binary n y b w) /\\ " is " -> " (same 0 'v 'w))
 									`(Lsyl lfwMakerRow (iand anl (Lsyl ,(if (eq? (car m) 'Cons) 'orl 'orr) anr))))))
 						(pures u (n "lfwPure") '((n a b v w set)) (str " /\\ " is) (same 0 'v 'w)
-							(list 'through (n "lfwUnary") (n "lfwMaker") (n "lfwArith") 'lfwNotBoth))))
+							(list 'through (n "lfwUnary") (n "lfwMaker") (n "lfwArith") (n "lfwBits") 'lfwNotBoth 'lfwBinaryBits 'lfwArithBits))))
 				F '((Cons lp_cons) (Type lp_type))))
 		(theorem F lfwUnaryLooks ((n x y v w set)) (str "(" (same 0 'x 'y) " /\\ lp_unary n x v) /\\ lp_unary n y w -> " (same 0 'v 'w) " \\/ lfwSus x")
 			`(Lsyl lfwUnaryRow (iand (iand ,(fst 'anl) (Lsyl rwUnaryOf ,(snd 'anl))) (Lsyl rwUnaryOf anr))))
 		(define F
 			(pures F 'lfwPureLooks '((n a b v w set)) "" (str (same 0 'v 'w) " \\/ lf_holds a")
-				'(through lfwUnaryLooks lfwBinaryRow lfwArithRow lfwNotBoth) '(back lfwAtHead lfwAtTail)))
+				'(through lfwUnaryLooks lfwBinaryRow lfwArithRow lfwBitsRow lfwNotBoth lfwBinaryBits lfwArithBits) '(back lfwAtHead lfwAtTail)))
 		(define (is-maker p) `(Lsyl ,p (iand ,(fst (up 1)) anr)))
 		(def F local lfwMakes ((N class)) wff #"N = lp_cons \/ N = lp_type")
 		(theorem F lfwPureMakes ((n a b v w set))

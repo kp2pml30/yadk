@@ -57,8 +57,13 @@
 					(no-io (λ (p) `(Lmpd ,p ,(elims '(d e t u) `(exp ,(none '(Lsyl anr anr))))))))
 				(by-op 'abl_opFineCg '(!! abl_opFineIs n) (λ (name types)
 					(cond
-						((equal? name "Read") (no-io (io name types)))
+						((or (equal? name "Read") (equal? name "List")) (no-io (io name types)))
 						((equal? name "Write") (no-io (snd (io name types))))
+						((equal? name "Ask")
+							(let ((num (λ path `(Lsyl natvNat ,(apply pth (cons types path))))))
+								`(Lmpd ,(snd `(Lsyl (!! abl_invAsk x t u i l) (iand
+										(iand (iand ,(num 'anl) (iand (iand ,(num 'anr 'anl) ,(num 'anr 'anr 'anl)) ,(num 'anr 'anr 'anr 'anl))) ,(num 'anr 'anr 'anr 'anr))
+										(mpbid (Lsyl abl_opOf (La1i sxd_opAsk)) ,op)))) ,(elims '(x t u i l) `(exp ,(none '(Lsyl anr anr)))))))
 						((equal? name "Mmap") `(Lmpd ,(snd `(Lsyl (!! abl_invMmap d e) (iand ,(numbers 1 types) (mpbid (Lsyl abl_opOf (La1i sxd_opMmap)) ,op)))) ,(elims '(d e) `(exp ,(none '(Lsyl anr anr))))))
 						((equal? name "Store") `(!! xPut n xSetS (iand
 							(mpbird (Lsyl abl_opTo (iand ,same (iand anr (opsSym (Lsyl ,(pth (inversion name types op) 'anl 'anr) anl))))) (Lsyl ,op anl)) (La1i (orl sx_headNode)))))

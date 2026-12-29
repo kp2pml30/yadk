@@ -73,5 +73,17 @@ YA_ELAB=$lisp BASELINE=$dir/baseline backend/baseline/lisp.sh backend/baseline/t
 		'536870911 1' 536870911 536870911 0 '-536870911 1' -536870911 -536870911 0 '536870911 -1' -536870911 -536870911 0 '-536870911 -1' 536870911 536870911 0 \
 		'23170 23170' 536848900 1 0 '-23170 23170' -536848900 -1 0 '23170 -23170' -536848900 -1 0 '-23170 -23170' 536848900 1 0 '-536870912 1' -536870912 -536870912 0
 	echo 0
+	printf '%s: %s %s %s\n' '18446744073709551617 536870912' 9903520314283042199729864704 34359738368 1 '-18446744073709551617 536870912' -9903520314283042199729864704 -34359738368 -1 '18446744073709551617 -536870912' -9903520314283042199729864704 -34359738368 1 \
+		'-18446744073709551617 -536870912' 9903520314283042199729864704 34359738368 -1 '-536870913 -1' 536870913 536870913 0
 ) || fail "arithmetic.scm: other output"
+programs=frontend/lisp/tests/programs
+for name in eqv symbols strings; do
+	YA_ELAB=$lisp BASELINE=$dir/baseline backend/baseline/lisp.sh "$programs/$name.scm" "$dir/$name" 2>/dev/null || fail "$name: lisp.sh ends with $?"
+	"$dir/$name" | cmp - "$programs/$name.out" || fail "$name.scm: other output"
+done
+YA_ELAB=$lisp BASELINE=$dir/baseline backend/baseline/lisp.sh $programs/files.scm "$dir/files" 2>/dev/null || fail "lisp.sh ends with $?"
+mkdir "$dir/in"
+: >"$dir/in/closed"
+chmod 0 "$dir/in/closed"
+(cd "$dir/in" && printf 'from stdin' | "$dir/files" 2>/dev/null) | cmp - $programs/files.out || fail "files.scm: other output"
 echo "baseline: $count programs, $full of them refused by a small arena, and $broken broken ones: OK"

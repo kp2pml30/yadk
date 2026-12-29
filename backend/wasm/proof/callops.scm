@@ -49,7 +49,8 @@
 
 		(generate F (λ (env mutation) (map (λ (r) (equation env r))
 			'((bwd_tyRead (A B C D) () (ab_ty (sx_bRead A B C) D)) (bwd_tyWrite (A B C D) () (ab_ty (sx_bWrite A B C) D)) (bwd_tyMmap (A D) () (ab_ty (sx_bMmap A) D))
-				(bwd_tyFdRead (A B C D) () (ab_ty (sx_bFdRead A B C) D)) (bwd_tyFdWrite (A B C D) () (ab_ty (sx_bFdWrite A B C) D))))))
+				(bwd_tyFdRead (A B C D) () (ab_ty (sx_bFdRead A B C) D)) (bwd_tyFdWrite (A B C D) () (ab_ty (sx_bFdWrite A B C) D))
+				(bwd_tyAsk (A B C D E G) () (ab_ty (sx_bAsk A B C D E) G)) (bwd_tyList (A B C D) () (ab_ty (sx_bList A B C) D))))))
 		(define typed #"sxd_op O = pr u4 X \/ sxd_op O = pr u10 X -> natv (ab_ty O D) = u40")
 		(def F local bwd_typeAs ((O X D class)) wff typed)
 		(theorem F bwd_typeAsIs ((O X D class)) (s "bwd_typeAs O X D <-> (" typed ")") 'biid)
@@ -57,7 +58,7 @@
 		(define groups '(("Const" . mz) ("Addr" . mz) ("Word" . (Tb1 u1)) ("Code" . (Tb1 u1)) ("Load" . u2) ("Store" . u2) ("Forget" . u2)))
 		(theorem F pub bwd_callType ((O X D class)) (s "sx_isBOp O -> " typed)
 			(by-op 'bwd_typeAsC 'bwd_typeAsIs (λ (name types)
-				(if (member name '("Read" "Write" "Mmap" "FdRead" "FdWrite"))
+				(if (member name '("Read" "Write" "Mmap" "FdRead" "FdWrite" "Ask" "List"))
 					`(mEqTrd (La1i (ax_mp ,(cat "bwd_ty" name) natvEq)) ,(sxb-natv 64))
 					(lets ((tag (let ((g (assoc name groups))) (if g (cdr g) 'u1)))
 							(not (λ (t) `(exp (xTag ,(set-of tag) ,(set-of t) ,(tag-ne tag t) (La1i ,(cat "sxd_op" name)) anr)))))

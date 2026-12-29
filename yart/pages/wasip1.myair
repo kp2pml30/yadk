@@ -1,0 +1,61 @@
+# Pages of YART over a linear memory, which never shrinks: what is freed stays in a list. README.md has the convention
+(dialect int)
+(dialect mem_raw)
+(dialect code_ptr)
+(dialect linux_amd64)
+
+(define unit #x10000)
+# at the start of each free range, sorted by address, no 2 of which touch. The state is the head of the list, a `next` alone
+(struct range next size)
+
+(macro (give x) (jump-indirect ret (x env)))
+(macro (failed x) (<= #x8000000000000000 x))
+
+(block pages-start (s (ret (code (bv 64))) env)
+	(set s range next 0)
+	(jump-indirect ret (env)))
+
+# all of the memory can be used, so CLAIM changes nothing
+(block pages-allocate (s n claim (ret (code (bv 64) (bv 64))) env)
+	(when (= n 0) (give 0))
+	(loop pages-walk ((c s))
+		(let p (get c range next))
+		(when (!= p 0)
+			(let has (get p range size))
+			(when (< has n) (pages-walk p))
+			(if (= has n)
+				(set c range next (get p range next))
+				(set p range size (- has n)))
+			(give (+ p (- has n)))))
+	(let got (linux_amd64_mmap n))
+	(when (failed got) (give 0))
+	(when (!= got 0) (give got))
+	# no range is at 0, which ends the list
+	(when (= n unit) (jump pages-allocate (s n claim ret env)))
+	(let more (linux_amd64_mmap unit))
+	(when (failed more) (jump pages-put (s unit (- n unit) ret env)))
+	(give unit))
+
+(block pages-claim (s a n (ret (code (bv 64) (bv 64))) env) (give 0))
+
+(block pages-free (s a n (ret (code (bv 64) (bv 64))) env)
+	(when (= n 0) (give 0))
+	(jump pages-put (s a n ret env)))
+
+(block pages-put (s p n (ret (code (bv 64) (bv 64))) env)
+	(loop pages-place ((c s) (n n))
+		(let y (get c range next))
+		(when (!= y 0)
+			(when (< y p) (pages-place y n))
+			(when (= (+ p n) y)
+				(set c range next (get y range next))
+				(pages-place c (+ n (get y range size)))))
+		(when (!= c s)
+			(let t (get c range size))
+			(when (= (+ c t) p)
+				(set c range size (+ t n))
+				(give 0)))
+		(set p range next y)
+		(set p range size n)
+		(set c range next p))
+	(give 0))

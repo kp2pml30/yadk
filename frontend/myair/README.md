@@ -13,6 +13,9 @@ All of YAIR's text can be used too and comes out unchanged. What is wrong in a u
   loop or its parameters, is its own everywhere in it, also in front of the `let`, unless the name is an ARG. A `define`d number in it is that number
   everywhere. Its other free names are those of the place of use. An ARG that stands twice in it is evaluated twice
 - `(block NAME (PARAM ...) ITEM ...)`: PARAM is (NAME TYPE), or NAME for a word
+- `(stable-names)`, anywhere in the FILEs: made blocks (`BLOCK+N`, and `BLOCK-LOOP+N` for the loop of a macro) are counted on their own,
+  so that another expression or `let` in BLOCK doesn't change their names. Without it the values of BLOCK count too; that numbering goes
+  once the proof of the baseline has moved over
 
 ## Expressions
 
@@ -27,6 +30,19 @@ the width that its place needs, 64 if nothing says so, and 1 constant serves all
 - `(field P S F)`: the address of a field; `(element P S I)`: that of element I of an array; `(get P S F)`: the value of a field
 - `(if C X Y)`
 - every op of YAIR with a value, its operands expressions again
+
+## Spans
+
+The dialect `span` of `docs/spec/yair/span.yamd`, lowered here: 1 name for an owner, a start and a length, so that 1 block works on octets of objects and of raw
+memory. `(span)` and `(span-pinned)` are types of parameters, also in `(code ...)`; a span stands for an argument, in a `let` and as a parameter of a loop. A
+program with them has `(dialect span)`
+
+- `(any-span V A N)`: N octets of the object V from A on, a `(span)`. `(mem_raw_span A N)`: N octets from the address A on, a `(span-pinned)`
+- `(span_sub S I N)`, `(span_unpin S)`: spans again
+- `(span_len S)`, `(span_load BITS S I)`, and as an item `(span_store BITS S I X)`, with 8 or 64 BITS. Nothing checks I
+- A span is 3 values in the output, with names that a program can't use. The owner of raw memory is `(ref_empty)`, whose address is 0, so a `(span)` is accessed at
+  owner + start + I for both. That relies on the layout of objects: the value of one is the address of its octet 0
+- An `if` can't give a span, and a call of a procedure can't keep one
 
 ## Items
 

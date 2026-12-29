@@ -8,19 +8,31 @@ def lw_fails (F S T G H: class) (.b .n .r .e: set): wff = $ E. b E. n (lk_next S
     E. r (linux_amd64_count n r /\ H = pr (w32_failedEvent (linux_amd64_writeEvent F b r) e) G))))) $;
 def lw_tells (S G H: class) (.t .g: set): wff =
   $ E. t E. g (lk_writes u2 S t G g /\ (t = S /\ H = g \/ lw_fails u2 S t g H)) $;
---| A read of stdin fails: it's refused, or fails after the octets `d`, which are lost to the program
-def lw_readFails (G H: class) (.n .r .d .e: set): wff = $ E. e (wp1_errno e /\ (H = pr (w32_refusedEvent mz mz e) G \/ E. n E. r E. d (
-    (paLT mz n /\ (linux_amd64_count n r /\ bytes_seq d r)) /\ H = pr (w32_failedEvent (linux_amd64_readEvent mz n r d) e) G))) $;
---| The history `G` goes on to `H` by the calls that stand for the event `E`, as `lk_event`: `proc_exit` with 0, 1 or 2 at the ends. A
+--| A read of the file `F` fails: it's refused, or fails after the octets `d`, which are lost to the program
+def lw_readFails (F G H: class) (.n .r .d .e: set): wff = $ E. e (wp1_errno e /\ (H = pr (w32_refusedEvent mz F e) G \/ E. n E. r E. d (
+    (paLT mz n /\ (linux_amd64_count n r /\ bytes_seq d r)) /\ H = pr (w32_failedEvent (linux_amd64_readEvent F n r d) e) G))) $;
+--| 1 write of the octets of `S` behind the first ones `T` takes `N` of them
+def lw_moves (F S T N G H: class) (.b .m: set): wff = $ E. b E. m (
+  (lk_next S T b m /\ io_moved m N) /\ H = pr (linux_amd64_writeEvent F b N) G) $;
+--| The call that is the operation `N` on `X` with the answer `V`. Only `put` and `get` have one
+def lw_asked (N X V G H: class) (.f .g .p .s .n .m .r: set): wff = $ E. f E. g (lk_fd g f /\ (
+  E. p E. s ((N = ln_put /\ X = lp_part g p s) /\ (
+    E. n (V = lp_ok (lp_nat n) /\ lw_moves f s (seq_take s p) n G H) \/ lp_failed V /\ lw_fails f s (seq_take s p) G H)) \/
+  E. m ((N = ln_get /\ X = lp_two g (lp_nat m)) /\ (lp_failed V /\ lw_readFails f G H \/
+    E. s E. n E. r (((paLT mz n /\ ~ paLT m n) /\ (linux_amd64_count n r /\ bytes_seq s r)) /\
+      (V = lp_ok (lp_bytes s) /\ H = pr (linux_amd64_readEvent f n r s) G)))))) $;
+--| The history `G` goes on to `H` by the calls that stand for the event `E`, as `lk_event`: `proc_exit` with the status at the ends. A
 --| trap, and a return from `_start`, stand for none
-def lw_event (E G H: class) (.n .m .s .t .g .r: set): wff = $
+def lw_event (E G H: class) (.n .m .s .t .g .r .x .v: set): wff = $
   E = lm_ok /\ H = pr (linux_amd64_exitEvent mz) G \/
   E. m E. g ((E = lm_err m /\ lw_tells (lk_said m) G g) /\ H = pr (linux_amd64_exitEvent u1) g) \/
   E. n E. m E. g ((E = lm_gaveUp /\ (bytes_seq m n /\ lw_tells m G g)) /\ H = pr (linux_amd64_exitEvent u2) g) \/
   E. s E. t E. g ((E = lm_out s t /\ lk_writes u1 s t G g) /\ (t = s /\ H = g \/ ~ t = s /\ lw_fails u1 s t g H)) \/
   E. s E. n E. r ((E = lm_in s /\ H = pr (linux_amd64_readEvent mz n r s) G) /\
     (io_moved n r /\ bytes_seq s r \/ paLT mz n /\ (r = mz /\ s = mz))) \/
-  E = lm_inFailed /\ lw_readFails G H $;
+  E = lm_inFailed /\ lw_readFails mz G H \/
+  E. n E. x E. v (E = lm_asked n x v /\ (lw_asked n x v G H \/ (lk_silent n x /\ lp_failed v) /\ H = G)) \/
+  E. n (E = lm_exit n /\ H = pr (linux_amd64_exitEvent n) G) $;
 --| The histories on WASIp1 of a program with the histories `H`: also those that end within the calls of an event
 def lw_step (.x .y .h .g .e .k: set): class =
   $ relationClass x y (E. h E. g E. e E. k ((x = pr h g /\ y = pr (pr e h) k) /\ lw_event e g k)) $;

@@ -5,11 +5,13 @@
 		(core mm1)
 		(frontend sx text terms)
 		(only (frontend sx source tac) tset)
-		(prefix (only (frontend lisp push solids) F) frontend/lisp/push/solids:))
+		(prefix (only (frontend lisp push solids) F) frontend/lisp/push/solids:)
+		(prefix (only (frontend lisp source bits) F) frontend/lisp/source/bits:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/push/prims"))
 		(import-unit F frontend/lisp/push/solids:F)
+		(import-unit F frontend/lisp/source/bits:F)
 		# only the way from the dialect, K = 0, needs that the results are related
 		(def F local lqmThen ((M K V W class)) wff #"K = mz -> lpr_value M V W")
 		(theorem F lqmThenOf ((M class) (k v w set)) #"lqaEither M k v w -> lqmThen M k v w"
@@ -143,10 +145,16 @@
 		(theorem F lqmArithV ((n x y v set)) #"lp_arith n x y v -> lpr_plain v"
 			(proof (by decide lpr_plain lp_says lp_diff (through lqmSaid lqkDiff))))
 		(theorem F lqmArithC ((N X Y V C D class)) #"X = C /\ Y = D -> (lp_arith N X Y V <-> lp_arith N C D V)" (proof (by congr)))
-		(theorem F lqmArith ((M class) (k n x y c d v set)) #"lp_arith n x y v /\ (lqaEither M k x c /\ lqaEither M k y d) -> lp_arith n c d v /\ lqmThen M k v v"
+		(theorem F lqmInt ((x set)) #"lp_isInt x -> lpr_plain x" (proof (by decide lpr_plain lp_diff (through lqkDiff))))
+		(theorem F lqmBitsC ((N X Y V C D class)) #"X = C /\ Y = D -> (lp_bits N X Y V <-> lp_bits N C D V)" (proof (by congr)))
+		(define (kept op) (str op #" n x y v /\ (lqaEither M k x c /\ lqaEither M k y d) -> " op #" n c d v /\ lqmThen M k v v"))
+		# from what is plain, by the lemmas X, Y and V
+		(define (keep cong x y v)
 			(let ((same (λ (lemma side) `(Lsyl lqkPlainOf (iand (Lsyl ,lemma anl) ,(side 'anr))))))
-				`(iand (mpbird (Lsyl lqmArithC (iand ,(same 'lqmArithX fst) ,(same 'lqmArithY snd))) anl)
-					(Lsyl lqmPlain (Lsyl lqmArithV anl)))))
+				`(iand (mpbird (Lsyl ,cong (iand ,(same x fst) ,(same y snd))) anl) (Lsyl lqmPlain (Lsyl ,v anl)))))
+		(theorem F lqmArith ((M class) (k n x y c d v set)) (kept "lp_arith") (keep 'lqmArithC 'lqmArithX 'lqmArithY 'lqmArithV))
+		(theorem F lqmBits ((M class) (k n x y c d v set)) (kept "lp_bits")
+			(let ((int (λ (p) `(Lsyl lqmInt ,p)))) (keep 'lqmBitsC (int (fst (fst 'lp_bitsInts))) (int (snd (fst 'lp_bitsInts))) (int (snd 'lp_bitsInts)))))
 
 		# -- The arguments
 		(def F local lqmOneTo ((M K X C class) (dummy y set)) wff #"E. y (C = lm_one y /\ lqaEither M K X y)")
@@ -174,7 +182,7 @@
 		(theorem F lqmPurePut ((M K N C V class) (w set)) #"lp_pure N C w /\ lqmThen M K V w -> lqmPureTo M K N C V"
 			'(!! xPut w1 xSetS (mpbird (Lsyl lqmPureC anr) anl)))
 		(def F local lqmOneIs ((N C X W class)) wff #"C = lm_one X /\ lp_unary N X W")
-		(def F local lqmTwoIs ((N C X Y W class)) wff #"C = lp_two X Y /\ (lp_binary N X Y W \/ lp_arith N X Y W)")
+		(def F local lqmTwoIs ((N C X Y W class)) wff #"C = lp_two X Y /\ (lp_binary N X Y W \/ lp_arith N X Y W \/ lp_bits N X Y W)")
 		(theorem F lqmOneIsC ((N C X W U class)) #"X = U -> (lqmOneIs N C X W <-> lqmOneIs N C U W)" (proof (by congr)))
 		(theorem F lqmTwoIsC ((N C X Y W U V class)) #"X = U /\ Y = V -> (lqmTwoIs N C X Y W <-> lqmTwoIs N C U V W)" (proof (by congr)))
 		(theorem F lqmPureOne ((n c x w set)) #"lqmOneIs n c x w -> lp_pure n c w"
@@ -191,8 +199,9 @@
 				(list '(x1 y1)
 					(open `(Lsyl lqmTwo (iand ,(fst 'anr) ,(snd 'anl)))
 						(list '(c1 d1)
-							(cases* (snd (at 2 1))
-								(open `(Lsyl lqmBinary (iand anr ,(snd (at 2 1))))
-									(list '(w1) `(Lsyl lqmPurePut (iand (Lsyl lqmPureTwo (iand ,(fst (at 3 1)) (orld ,(fst 'anr)))) ,(snd 'anr)))))
-								(let ((is `(Lsyl lqmArith (iand anr ,(snd (at 2 1))))))
-									`(Lsyl lqmPurePut (iand (Lsyl lqmPureTwo (iand ,(fst (at 2 1)) (orrd ,(fst is)))) ,(snd is))))))))))))
+							(let ((put (λ (is head side) `(Lsyl lqmPurePut (iand (Lsyl lqmPureTwo (iand ,(fst head) ,(side (fst is)))) ,(snd is))))))
+								(cases* (snd (at 2 1))
+									(cases* 'anr
+										(open `(Lsyl lqmBinary (iand anr ,(snd (at 3 1)))) (list '(w1) (put 'anr (at 4 1) (λ (p) `(orld (orld ,p))))))
+										(put `(Lsyl lqmArith (iand anr ,(snd (at 3 1)))) (at 3 1) (λ (p) `(orld (orrd ,p)))))
+									(put `(Lsyl lqmBits (iand anr ,(snd (at 2 1)))) (at 2 1) (λ (p) `(orrd ,p))))))))))))

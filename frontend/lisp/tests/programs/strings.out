@@ -1,0 +1,21 @@
+[] 0  yes yes yes
+[abc] 3 97 98 99  yes yes yes
+[aé€𐍈z] 11 97 233 8364 66376 122  yes yes yes
+0: 0  yes yes
+1: 1  yes yes
+127: 127  yes yes
+128: 194 128  yes yes
+2047: 223 191  yes yes
+2048: 224 160 128  yes yes
+55295: 237 159 191  yes yes
+57344: 238 128 128  yes yes
+65535: 239 191 191  yes yes
+65536: 240 144 128 128  yes yes
+1114111: 244 143 191 191  yes yes
+97 99 195 169 
+[][][aé€𐍈z][é][€][𐍈][é€𐍈]
+[][a][][é€𐍈]
+[𐍈ê₭a{]
+ yes yes no no no yes no no
+ yes yes yes
+5000 2000 37535000 yes yes

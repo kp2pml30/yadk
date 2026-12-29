@@ -9,11 +9,17 @@ theorem obl_forgetCan (N A K X: class) (m: set) {y: set}:
 theorem obl_readAny (W N M F A K R X E: class) {y: set} (hM: $ xSet M $):
   $ pNat A /\ mem_raw_writable M A K -> linux_amd64_readRel N F A K R X E ->
     E. y (linux_amd64_readRel M F A K R y E /\ (obl_split N M W -> obl_split X y W)) $;
+theorem obl_listAny (W N M F A K R X E: class) {y: set} (hM: $ xSet M $):
+  $ pNat A /\ mem_raw_writable M A K -> linux_amd64_listRel N F A K R X E ->
+    E. y (linux_amd64_listRel M F A K R y E /\ (obl_split N M W -> obl_split X y W)) $;
+theorem obl_listWindow (M F A K R X E: class): $ linux_amd64_listRel M F A K R X E -> mem_raw_readable M A K $;
 theorem obl_fdReadAny (W N M F A K R X E: class) {y: set} (hM: $ xSet M $):
   $ pNat A /\ mem_raw_writable M A K -> wasip1_readRel N F A K R X E ->
     E. y (wasip1_readRel M F A K R y E /\ (obl_split N M W -> obl_split X y W)) $;
 --| The result of a system call is a word
 theorem obl_readBits (M F A K R X E: class): $ yb_bits u40 K -> linux_amd64_readRel M F A K R X E -> yb_bits u40 R $;
+theorem obl_listBits (M F A K R X E: class): $ yb_bits u40 K -> linux_amd64_listRel M F A K R X E -> yb_bits u40 R $;
+theorem obl_askBits (M C X Y Z W R E: class): $ linux_amd64_askRel M C X Y Z W R E -> yb_bits u40 R $;
 theorem obl_writeBits (M F A K R E: class): $ yb_bits u40 K -> linux_amd64_writeRel M F A K R E -> yb_bits u40 R $;
 theorem obl_fdReadBits (M F A K R X E: class): $ yb_bits u40 K -> wasip1_readRel M F A K R X E -> yb_bits u40 R $;
 theorem obl_fdWriteBits (M F A K R E: class): $ yb_bits u40 K -> wasip1_writeRel M F A K R E -> yb_bits u40 R $;

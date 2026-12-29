@@ -7,6 +7,7 @@
 		(only (frontend sx source tac) tset meet clashed inst)
 		(rename (only (frontend lisp source steps) groups inst rule-of cong invert) (inst fill))
 		(only (frontend lisp source once) grows same-out same-of same-in)
+		(only (frontend lisp source machine) flat)
 		(prefix (only (frontend lisp source text) F) frontend/lisp/source/text:)
 		(prefix (only (frontend sx text unique) F) frontend/sx/text/unique:)
 		(prefix (only (frontend sx source example) F) frontend/sx/source/example:)
@@ -21,8 +22,9 @@
 		(import-unit F frontend/lisp/source/example:F)
 		(import-unit F frontend/lisp/source/once:F)
 		(def F lm_isRead ((E class) (dummy s set)) wff #"E. s E = lm_in s \/ E = lm_inFailed")
-		(def F lm_alike ((E F class) (dummy s t u set)) wff
-			#"(E = F \/ E. s E. t E. u (E = lm_out s t /\ F = lm_out s u)) \/ (lm_isRead E /\ lm_isRead F)")
+		(def F lm_alike ((E F class) (dummy s t u n x v w set)) wff
+			(flat #"((E = F \/ E. s E. t E. u (E = lm_out s t /\ F = lm_out s u)) \/ (lm_isRead E /\ lm_isRead F)) \/
+				E. n E. x E. v E. w (E = lm_asked n x v /\ F = lm_asked n x w)"))
 		(def F lm_row ((P N A E V class)) wff #"pr N (pr A (pr E V)) e. P")
 		(def F lm_clearTable ((P class) (dummy n a e v f w set)) wff
 			#"A. n A. a A. e A. v A. f A. w (lm_row P n a e v /\ lm_row P n a f w -> (lm_alike e f /\ (e = f -> v = w)) /\ ~ e = lm_gaveUp)")
@@ -177,7 +179,7 @@
 			(note (fst `(Lmpd (iand ,(fst (snd 'anl)) ,(fst 'anr)) (Lsyl lnRows ,(fst 'anl))))
 				`(iand ,(fst 'anr) (exp (Lsyl lnAfterOnce (iand (iand ,(snd (snd (fst (up 2)))) ,(snd (snd (up 2)))) (Lmpd anr ,(snd (at 2 1)))))))))
 		(theorem F lnEqual ((e o t z set)) #"e = o /\ t = z -> lm_alike e o /\ (e = o -> t = z)"
-			(with-dummies (d1 d2 d3) `(iand (orld (orld anl)) (exp ,(down 'anr)))))
+			(with-dummies (d1 d2 d3 d4 d5 d6 d7) `(iand (orld (orld (orld anl))) (exp ,(down 'anr)))))
 
 		# -- 2 steps from 1 state
 		(define tables #"(lm_clearTable P /\ lm_clearTable O)")

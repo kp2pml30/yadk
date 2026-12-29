@@ -20,7 +20,7 @@
 					(yb_lshr 2 #f) (yb_mul 2 #f) (yb_divu 2 #f) (yb_remu 2 #f)
 					(yb_const 2 #f) (yb_addr 1 #f) (yb_code 1 #f) (code_ptr_word 1 #f) (code_ptr_code 2 #f)
 					(yb_blockAt 5 #t) (mem_raw_load 2 #f) (mem_raw_store 3 #f) (mem_raw_forget 2 #f) (mem_raw_forgetRel 4 #t)
-					(linux_amd64_read 3 #f) (linux_amd64_write 3 #f) (linux_amd64_mmap 1 #f)
+					(linux_amd64_read 3 #f) (linux_amd64_write 3 #f) (linux_amd64_list 3 #f) (linux_amd64_ask 5 #f) (linux_amd64_mmap 1 #f)
 					(wasip1_read 3 #f) (wasip1_write 3 #f) (wasip1_readRel 7 #t) (wasip1_writeRel 6 #t) (wcel 2 #t) (paLT 2 #t) (pMul 2 #f))))
 		(define m '(La1i mEqId))
 		(define (up k) (if (= k 1) 'anl (list 'Lsyl (up (- k 1)) 'anl)))
@@ -174,9 +174,9 @@
 			(mem 2 'b (λ (lf eq)
 				`(iand ,(eq '(mem_raw_forget a b))
 					(iand ,(lf '(yb_at G b (yb_bv u40) x) 'anr 'anl) (iand ,(lf '(mem_raw_forgetRel M p x M2) 'anr 'anr) ,m))))))
-		# a call of read or write, R its own disjunct
-		(define (sys r)
-			(named `(orrd (orld ,(wit* '(n1 c1 r1 f1 a1 x1 p1) (λ (lf eq)
+		# a call with a file and an address, R its own disjunct, with the names MORE
+		(define (sys more r)
+			(named `(orrd (orld ,(wit* (append '(n1 c1 r1 f1 a1 x1 p1) more) (λ (lf eq)
 				(ex '(n1 c1 r1)
 					`(iand (iand ,(lf '(yb_at G n (yb_bv u40) c) 'anl 'anr) ,(eq '(pr (yb_bv u40) r)))
 						(orld ,(ex '(f1 a1 x1 p1)
@@ -184,12 +184,22 @@
 								,(r lf eq))))))))))))
 		(define (read-by op rel) (λ (lf eq) `(orld (iand ,(eq op) ,(lf rel 'anr)))))
 		(define (write-by op rel) (λ (lf eq) `(orrd (iand ,(eq op) (iand ,(lf rel 'anr) ,m)))))
+		(define (first-two r) (λ (lf eq) `(orld ,(r lf eq))))
+		(define (last-two r) (λ (lf eq) `(orrd ,(r lf eq))))
 		(theorem F pub abp_opRead ((P L G M M2 E class) (f a n x p c r set))
 			#"((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\ linux_amd64_readRel M x p c r M2 E -> yb_op P L (linux_amd64_read f a n) G M (pr (yb_bv u40) r) M2 E"
-			(sys (read-by '(linux_amd64_read f a n) '(linux_amd64_readRel M x p c r M2 E))))
+			(sys '() (first-two (read-by '(linux_amd64_read f a n) '(linux_amd64_readRel M x p c r M2 E)))))
 		(theorem F pub abp_opWrite ((P L G M E class) (f a n x p c r set))
 			#"((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\ linux_amd64_writeRel M x p c r E -> yb_op P L (linux_amd64_write f a n) G M (pr (yb_bv u40) r) M E"
-			(sys (write-by '(linux_amd64_write f a n) '(linux_amd64_writeRel M x p c r E))))
+			(sys '() (first-two (write-by '(linux_amd64_write f a n) '(linux_amd64_writeRel M x p c r E)))))
+		(theorem F pub abp_opList ((P L G M M2 E class) (f a n x p c r set))
+			#"((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\ linux_amd64_listRel M x p c r M2 E -> yb_op P L (linux_amd64_list f a n) G M (pr (yb_bv u40) r) M2 E"
+			(sys '() (last-two (read-by '(linux_amd64_list f a n) '(linux_amd64_listRel M x p c r M2 E)))))
+		(theorem F pub abp_opAsk ((P L G M E class) (k f a n j x p c y r set))
+			#"((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\ (yb_at G j (yb_bv u40) y /\ linux_amd64_askRel M k x p c y r E) -> yb_op P L (linux_amd64_ask k f a n j) G M (pr (yb_bv u40) r) M E"
+			(sys '(k1 j1 y1) (last-two (λ (lf eq)
+				`(orrd ,(ex '(k1 j1 y1) `(iand ,(lf '(yb_at G j (yb_bv u40) y) 'anr 'anl)
+					(iand ,(eq '(linux_amd64_ask k f a n j)) (iand ,(lf '(linux_amd64_askRel M k x p c y r E) 'anr 'anr) ,m)))))))))
 		# a call of WASIp1, R its own disjunct
 		(define (fd r)
 			(named `(orrd (orrd ,(wit '(f1 a1 n1 x1 p1 c1 r1) (λ (lf eq)

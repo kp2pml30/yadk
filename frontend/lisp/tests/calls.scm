@@ -25,12 +25,16 @@
 		((eq? v car) '(6 . 1))
 		((eq? v cons) '(6 . 0))
 		(else (error "no value of the language:" v))))
-(define (list-value l) (foldr (λ (v l) (ilist 2 v l)) '(0 . 0) l))
+# the arguments of `put`
+(define (part f p s) (list (value f) (value p) s))
+(define (list-value l)(foldr (λ (v l) (ilist 2 v l)) '(0 . 0) l))
 
 # (NUMBER NAME F AGREE?): on the arguments for which AGREE? says so ya-lisp's F has to give what the row gives
 (define (always . _) #true)
 # `eq?` of ya-lisp compares places, so that small numbers and what is shared are left to `eqv?`; of others the row says #f
 (define (compared x y) (if (integer? x) (<= -536870912 x 536870911) (not (or (pair? x) (bytevector? x) (procedure? x)))))
+# the ops of bits of ya-lisp have no negative operands, and there `>>` rounds to 0
+(define (natural? x y) (and (<= 0 x) (<= 0 y)))
 (define unary
 	(list
 		(list 1 "car" car always) (list 2 "cdr" cdr always) (list 3 "null?" null? always) (list 4 "pair?" pair? always)
@@ -41,7 +45,10 @@
 	(list
 		(list 0 "cons" cons always) (list 5 "eqv?" eqv? compared) (list 6 "+" + always) (list 7 "-" - always) (list 8 "*" * always)
 		(list 9 "quotient" quotient always) (list 10 "remainder" remainder always) (list 11 "=" = always) (list 12 "<" < always)
-		(list 20 "bytevector-u8-ref" bytevector-u8-ref always)))
+		(list 20 "bytevector-u8-ref" bytevector-u8-ref always) (list 28 "band" band natural?) (list 29 "bior" bior natural?) (list 30 "bxor" bxor natural?)))
+# on a pool of its own, as `<<` by a large count has no room for its value
+(define shifts (list (list 26 "<<" << always) (list 27 ">>" >> natural?)))
+(define counts '(0 1 2 23 24 25 29 30 32 48 100 -1 a ()))
 
 (define (check row as)
 	(let ((r (primitive (car row) (map value as))))
@@ -88,7 +95,12 @@
 		(list (primitive 5 (list (value -536870913) (value -536870913))) (gives-value no))
 		# a wrong number of arguments, a list that has another end, a primitive that is not there
 		(list (primitive 1 '()) #false) (list (primitive 1 (list yes yes)) #false) (list (primitive 0 (list yes)) #false)
-		(list (primitive 6 (list (value 1) (value 2) (value 3))) #false) (list (primitive 1 #false) #false) (list (primitive 26 (list yes)) #false)
+		(list (primitive 6 (list (value 1) (value 2) (value 3))) #false) (list (primitive 1 #false) #false) (list (primitive 31 (list yes)) #false)
+		# a shift rounds down and has a count from 0 on; each negative integer has 1 bits without end
+		(list (primitive 26 (list (value -3) (value 2))) (gives-value (value -12))) (list (primitive 26 (list (value 1) (value -1))) #false)
+		(list (primitive 27 (list (value -7) (value 1))) (gives-value (value -4))) (list (primitive 27 (list (value 1) (value -1))) #false)
+		(list (primitive 28 (list (value -3) (value 6))) (gives-value (value 4))) (list (primitive 29 (list (value -3) (value 6))) (gives-value (value -1)))
+		(list (primitive 30 (list (value -3) (value 6))) (gives-value (value -5))) (list (primitive 28 (list yes (value 1))) #false)
 		(list (operation (name "write") (list abc) calm) (cons '(2 (seq 97 98 99) seq 97 98 99) (ok '(0 . 0))))
 		(list (operation (name "write") (list abc) '(() 1)) (cons '(2 (seq 97 98 99) seq 97) err-io))
 		(list (operation (name "write") (list (text "abc")) calm) #false)
@@ -97,7 +109,21 @@
 		(list (operation (name "read") (list (value 2)) '((failed))) (cons '(5 . 0) err-io))
 		(list (operation (name "read") (list (value 0)) calm) #false)
 		(list (operation (name "fail") (list (text "abc")) calm) '((1 seq 97 98 99) . 0))
-		(list (operation (name "stop") (list abc) calm) #false)))
+		(list (operation (name "stop") (list abc) calm) #false)
+		(list (cdr (operation (name "put") (part 2 1 abc) calm)) (ok (value 2)))
+		(list (cdr (operation (name "put") (part 1 0 abc) '(() 1))) (ok (value 1)))
+		(list (cdr (operation (name "put") (part 0 2 abc) '(() 0))) err-io)
+		(list (put-of (car (operation (name "put") (part 2 1 abc) '(() 1)))) '(2 98))
+		(list (operation (name "put") (part 3 0 abc) calm) #false)
+		(list (operation (name "put") (part 1 3 abc) calm) #false)
+		(list (operation (name "put") (part 1 0 (text "abc")) calm) #false)
+		(list (operation (name "put") (list abc) calm) #false)
+		(list (operation (name "put") (append (part 1 0 abc) (list abc)) calm) #false)
+		(list (operation (name "exit") (list (value 0)) calm) '((7 . 0) . 0))
+		(list (operation (name "exit") (list (value 125)) calm) '((7 . 125) . 0))
+		(list (operation (name "exit") (list (value 126)) calm) #false)
+		(list (operation (name "exit") (list (value 2)) calm) #false)
+		(list (operation (name "exit") (list (value -1)) calm) #false)))
 
 # Core expressions of what is written here: `(#quote VALUE)`, VALUE as in machine.mm0, a symbol for a name, a number for a primitive
 (define (core e)
@@ -151,7 +177,9 @@
 			((8) (memv 0 as))
 			((11 12 19) #true)
 			((20) (bytevector? (car as)))
+			((26) (eqv? 0 (car as)))
 			(else #false))))
+(define (each-pair rows xs ys) (foldr append '() (map (λ (row) (foldr append '() (map (λ (x) (map (λ (y) (cons row (list x y))) ys)) xs))) rows)))
 (define (main sys)
 	(lets
 		# `mix` adds its arguments, so that seeds side by side would have the same integers
@@ -159,16 +187,16 @@
 			(wrong (remove (λ (c) (equal? (car c) (cadr c))) (append rows programs)))
 			(calls
 				(append (foldr append '() (map (λ (row) (map (λ (x) (cons row (list x))) pool)) unary))
-					(foldr append '() (map (λ (row) (foldr append '() (map (λ (x) (map (λ (y) (cons row (list x y))) pool)) pool))) binary))
+					(each-pair binary pool pool) (each-pair shifts pool counts)
 					(foldr append '()
 						(map (λ (i) (let ((as (list (random-integer (mix seed (* 2 i))) (random-integer (mix seed (+ 1 (* 2 i))))))) (map (λ (row) (cons row as)) binary)))
 							(iota 0 1 n)))))
 			(results (map (λ (c) (check (car c) (cdr c))) calls))
 			# of the calls without a row those of a few values, 1 of each kind
 			(few (list 0 7 340282366920938463463374607431768211455 '() 'a #false '(1 2 . 3) '(256) (bytevector 1 2 255) car))
-			(none (filter (λ (c) (and (all (λ (x) (memq x few)) (cdr c)) (eq? 'none (check (car c) (cdr c))) (not (lenient? (car (car c)) (cdr c)))))
+			(none (filter (λ (c) (and (all (λ (x) (or (memq x few) (memv x '(-1)))) (cdr c)) (eq? 'none (check (car c) (cdr c))) (not (lenient? (car (car c)) (cdr c)))))
 					(append (foldr append '() (map (λ (row) (map (λ (x) (cons row (list x))) few)) unary))
-						(foldr append '() (map (λ (row) (foldr append '() (map (λ (x) (map (λ (y) (cons row (list x y))) few)) few))) binary))))))
+						(each-pair binary few few) (each-pair shifts few '(7 -1 a ()))))))
 		(if (pair? wrong) (error "not as by hand:" (car wrong)))
 		(fold
 			(λ (i c)

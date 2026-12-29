@@ -1,5 +1,6 @@
 import "machine.mm0";
 import "../../../model/linux/io.mm0";
+import "../../../model/yair/bottom/int.mm0";
 --| The first primitives, and the first operations of the runner of the real world. `Z` is the integer `A - B`
 def lp_diff (Z A B: class) (.n: set): wff = $ (pNat A /\ pNat B) /\
   E. n (finiteNat n /\ (Z = lp_nat n /\ A = pAdd B n \/ Z = lp_neg n /\ B = pAdd A (ms n))) $;
@@ -47,6 +48,14 @@ def lp_type: class = $ Tb0 (Tb1 (Tb1 u2)) $;
 def lp_typeName: class = $ Tb1 (Tb1 (Tb1 u2)) $;
 def lp_inner: class = $ Tb0 (Tb0 (Tb0 (Tb1 u1))) $;
 def lp_error: class = $ Tb1 (Tb0 (Tb0 (Tb1 u1))) $;
+def lp_shl: class = $ Tb0 (Tb1 (Tb0 (Tb1 u1))) $;
+def lp_shr: class = $ Tb1 (Tb1 (Tb0 (Tb1 u1))) $;
+def lp_band: class = $ Tb0 (Tb0 (Tb1 (Tb1 u1))) $;
+def lp_bior: class = $ Tb1 (Tb0 (Tb1 (Tb1 u1))) $;
+def lp_bxor: class = $ Tb0 (Tb1 (Tb1 (Tb1 u1))) $;
+--| `symbol->octets` and `octets->symbol` have no row in the table below: they are tested only
+def lp_nameOf: class = $ Tb1 (Tb1 (Tb1 (Tb1 u1))) $;
+def lp_symbolOf: class = $ Tb0 (Tb0 (Tb0 (Tb0 (Tb0 u1)))) $;
 --| The primitive `N` gives `V` for the 1 argument `X`; for the 2 arguments `X`, `Y`; for 2 integers. Of octets: from a list of
 --| them, how many, the one at a position from 0 on. Of a typed value: from its name, a symbol, and a value, the name, the value
 def lp_unary (N X V: class) (.y .n: set): wff = $
@@ -77,8 +86,23 @@ def lp_arith (N X Y V: class) (.a .b .c .d .r: set): wff = $
     N = lp_equal /\ lp_says V (X = Y) \/
     N = lp_less /\ lp_says V (paLT (pAdd a d) (pAdd b c)))) \/
   E. r (N = lp_quotient /\ lp_divides V r X Y \/ N = lp_remainder /\ lp_divides r V X Y) $;
+--| `V` is the integer `X` times `2^K`, and `R` more
+def lp_scaled (V X K R: class) (.a .b: set): wff = $ E. a E. b (lp_diff X a b /\
+  lp_diff V (pAdd (pMul a (pow2 K)) R) (pMul b (pow2 K))) $;
+--| Bit `I` of the integer `X`, counted from the lowest, is 1. This is 2's complement with sign bits without end: `-1 - n` has the bits
+--| of `n`, inverted
+def lp_bit (X I: class) (.n: set): wff = $ E. n (finiteNat n /\ (X = lp_nat n /\ yb_bit n I \/ X = lp_neg n /\ ~ yb_bit n I)) $;
+--| Shifts by `n` from 0 on, and `and`, `or`, `xor` of each bit. `X` shifted to the right is `V` where `X` is `V` times `2^n` and a
+--| rest below `2^n` more, so `V` is rounded down, also below 0
+def lp_bits (N X Y V: class) (.n .r .i: set): wff = $
+  N = lp_shl /\ E. n ((finiteNat n /\ Y = lp_nat n) /\ lp_scaled V X n mz) \/
+  N = lp_shr /\ E. n E. r ((finiteNat n /\ Y = lp_nat n) /\ (word_below (pow2 n) r /\ lp_scaled X V n r)) \/
+  ((lp_isInt X /\ lp_isInt Y) /\ lp_isInt V) /\ (
+    N = lp_band /\ A. i (finiteNat i -> (lp_bit V i <-> lp_bit X i /\ lp_bit Y i)) \/
+    N = lp_bior /\ A. i (finiteNat i -> (lp_bit V i <-> lp_bit X i \/ lp_bit Y i)) \/
+    N = lp_bxor /\ A. i (finiteNat i -> (lp_bit V i <-> ~ (lp_bit X i <-> lp_bit Y i)))) $;
 def lp_pure (N A V: class) (.x .y: set): wff = $ E. x (A = lm_one x /\ lp_unary N x V) \/
-  E. x E. y (A = lp_two x y /\ (lp_binary N x y V \/ lp_arith N x y V)) $;
+  E. x E. y (A = lp_two x y /\ (lp_binary N x y V \/ lp_arith N x y V \/ lp_bits N x y V)) $;
 --| All primitives. `(error TEXT)` ends the program with the text as its message
 def lp_table (.n .y .a .e .v .w .s .k: set): class = $ relationClass n y (E. a E. e E. v (y = pr a (pr e v) /\ (
   e = mz /\ E. w (v = lm_one w /\ lp_pure n a w) \/
@@ -88,13 +112,44 @@ def lp_table (.n .y .a .e .v .w .s .k: set): class = $ relationClass n y (E. a E
 def lm_out (S T: class): class = $ pr u2 (pr S T) $;
 def lm_in (S: class): class = $ pr (Tb1 u1) S $;
 def lm_inFailed: class = $ pr (Tb1 u2) mz $;
+--| 1 call of the platform: the operation `N` with the arguments `X`, a list, got the answer `V`; the end with the status `C`
+def lm_asked (N X V: class): class = $ pr (Tb0 (Tb1 u1)) (pr N (pr X V)) $;
+def lm_exit (C: class): class = $ pr (Tb1 (Tb1 u1)) C $;
+--| An operation failed, for 1 of these reasons; which one is the platform's word
+def lp_failed (V: class) (.x: set): wff = $ E. x (V = lp_two ln_err x /\ (((x = ln_none \/ x = ln_exists) \/ (x = ln_denied \/ x = ln_kind)) \/
+  ((x = ln_full \/ x = ln_closed) \/ (x = ln_memory \/ x = ln_io)))) $;
+--| The streams 0, 1 and 2, or a file; a directory: the number of one that was handed over, or an opened one
+def lp_isFile (F: class) (.n: set): wff = $ E. n (F = lp_nat n /\ paLT n (Tb1 u1) \/ F = lp_file n) $;
+def lp_isDir (F: class) (.n: set): wff = $ E. n (F = lp_nat n \/ F = lp_file n) $;
+--| The arguments of `put`, `(F P S)`: a file, a position and octets; of `open`, `(M D S)`: a mode, a directory and a path from there;
+--| of `seek`, `(F M Z)`: the file, what the offset `Z` counts from, 0 the start, 1 the position, 2 the end
+def lp_part (F P S: class): class = $ lm_pair F (lp_two (lp_nat P) (lp_bytes S)) $;
+def lp_opens (M D S: class): class = $ lm_pair (lp_nat M) (lp_two D (lp_bytes S)) $;
+def lp_place (F M Z: class): class = $ lm_pair F (lp_two (lp_nat M) Z) $;
+--| `N` takes the arguments `X`, a list of plain values, and may give `('Ok V)`
+def lp_gives (N X V: class) (.f .p .s .k .n: set): wff = $
+  N = ln_put /\ E. f E. p E. s E. k E. n (((X = lp_part f p s /\ lp_isFile f) /\ (bytes_seq s k /\ paLT p k)) /\
+    ((V = lp_nat n /\ finiteNat n) /\ (paLT mz n /\ ~ paLT k (pAdd p n)))) \/
+  N = ln_get /\ E. f E. n E. s E. k (((X = lp_two f (lp_nat n) /\ lp_isFile f) /\ (paLT mz n /\ finiteNat n)) /\
+    (V = lp_bytes s /\ (bytes_seq s k /\ ~ paLT n k))) \/
+  N = ln_open /\ E. p E. f E. s E. k E. n (((X = lp_opens p f s /\ paLT p (Tb0 (Tb1 u1))) /\ (lp_isDir f /\ bytes_seq s k)) /\
+    (V = lp_file n /\ finiteNat n)) \/
+  N = ln_seek /\ E. f E. p E. s E. k E. n (((X = lp_place f p s /\ lp_isFile f) /\ (paLT p (Tb1 u1) /\ (finiteNat k /\ (s = lp_nat k \/ s = lp_neg k)))) /\
+    (V = lp_nat n /\ finiteNat n)) \/
+  N = ln_close /\ (E. n X = lm_one (lp_file n) /\ V = lm_nil) $;
 --| The operations: `(op 'write OCTETS)` to stdout, `('Ok ())` when it wrote all; `(op 'read N)`, `('Ok OCTETS)` for up to `N` octets
---| of stdin; `(op 'fail TEXT)`, the end with the text as its message
-def lp_operation (N A E V: class) (.s .t .k .n: set): wff = $
+--| of stdin; `(op 'fail TEXT)`, the end with the text as its message; `(op 'exit C)`, the end with a status from 0 to 125, but not 2,
+--| that of a program that gives up. By `lp_gives`: `(op 'put F P OCTETS)`, 1 write of the next octets from `P` on, `('Ok COUNT)`, at
+--| least 1 and maybe not all; `(op 'get F N)`, 1 read; `(op 'open M D PATH)`, `('Ok FILE)`; `(op 'seek F M Z)`, `('Ok POSITION)`;
+--| `(op 'close FILE)`. No argument of an operation is a pair: free.mm0 evaluates
+--| only the arguments themselves and the octets of a text
+def lp_operation (N A E V: class) (.s .t .k .n .v .w: set): wff = $
   N = ln_write /\ E. s E. k E. t (((A = lm_one (lp_bytes s) /\ bytes_seq s k) /\ (E = lm_out s t /\ io_starts s t)) /\
     (t = s /\ V = lm_one (lp_ok lm_nil) \/ ~ t = s /\ V = lm_one lp_errIo)) \/
   N = ln_read /\ E. n ((A = lm_one (lp_nat n) /\ (paLT mz n /\ finiteNat n)) /\ (E = lm_inFailed /\ V = lm_one lp_errIo \/
     E. s E. k ((bytes_seq s k /\ ~ paLT n k) /\ (E = lm_in s /\ V = lm_one (lp_ok (lp_bytes s)))))) \/
-  (N = ln_fail /\ V = mz) /\ E. s E. k ((A = lm_one (lp_utf8 s) /\ bytes_seq s k) /\ E = lm_err s) $;
+  (N = ln_fail /\ V = mz) /\ E. s E. k ((A = lm_one (lp_utf8 s) /\ bytes_seq s k) /\ E = lm_err s) \/
+  E. v E. w ((lp_gives N A v /\ (w = lp_ok v \/ lp_failed w)) /\ (E = lm_asked N A w /\ V = lm_one w)) \/
+  (N = ln_exit /\ V = mz) /\ E. n ((A = lm_one (lp_nat n) /\ (paLT n (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))) /\ ~ n = u2)) /\ E = lm_exit n) $;
 def lp_operations (.n .y .a .e .v: set): class =
   $ relationClass n y (E. a E. e E. v (y = pr a (pr e v) /\ lp_operation n a e v)) $;

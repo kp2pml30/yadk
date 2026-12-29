@@ -1,0 +1,49 @@
+# What the operations on files ask Linux for. ./wasip1.myair has the same blocks
+
+(define errors #xFFFFFFFFFFFFF000)
+(macro (when-errno e n reason k r) (when (= e n) (jump fail-as (reason k r))))
+# (Err REASON) for the result R of a call that failed
+(block failed (r (k any) (rt any))
+	(let e (- 0 r))
+	(when-errno e 2 none k rt)
+	(when-errno e 17 exists k rt) (when-errno e 39 exists k rt)
+	(when-errno e 1 denied k rt) (when-errno e 13 denied k rt) (when-errno e 30 denied k rt)
+	(when-errno e 9 kind k rt) (when-errno e 20 kind k rt) (when-errno e 21 kind k rt) (when-errno e 29 kind k rt)
+	(when-errno e 27 full k rt) (when-errno e 28 full k rt) (when-errno e 122 full k rt)
+	(when-errno e 12 memory k rt) (when-errno e 23 memory k rt) (when-errno e 24 memory k rt)
+	(jump fail-as (io k rt)))
+
+# the path in the buffer from the directory FD on. The flags of the modes: O_CLOEXEC and O_NOCTTY; to write, to append and to make a new
+# file with O_WRONLY and O_CREAT, and O_TRUNC, O_APPEND or O_EXCL; O_DIRECTORY; O_RDWR
+(block open-call (fd buf m (k any) (rt any))
+	(let flags (if (= m 0) #x80100 (if (= m 1) #x80341 (if (= m 2) #x80541 (if (= m 3) #x801C1 (if (= m 4) #x90100 #x80102))))))
+	(let r (linux_amd64_ask 257 fd buf flags #x1B6))
+	(when (< errors r) (jump failed (r k rt)))
+	# a stream that was closed before the program began leaves its number free, which would make the file that stream: F_DUPFD_CLOEXEC
+	# gives another one, from 3 on
+	(when (< r 3)
+		(let s (linux_amd64_ask 72 r 1030 3 0))
+		(let _ (linux_amd64_ask 3 r 0 0 0))
+		(when (< errors s) (jump failed (s k rt)))
+		(jump descriptor (s k rt)))
+	(jump descriptor (r k rt)))
+(block descriptor (r (k any) (rt any))
+	(unless (< r 65536) (jump no-memory ()))
+	(ref_new 0 24 (opened (r k rt)) (no-memory ())))
+# 1 call, whatever it says, as Linux has closed the file also when it was interrupted or could not write. EBADF would be an error in the
+# table, and then the descriptor of somebody else may be closed: the program ends
+(block close-call (fd (k any) (rt any))
+	(when (= (linux_amd64_ask 3 fd 0 0 0) #xFFFFFFFFFFFFFFF7) (jump wrong-argument (rt)))
+	(jump done (k rt)))
+# EINVAL is for what has no storage
+(block sync-call (fd (k any) (rt any))
+	(let r (linux_amd64_ask 74 fd 0 0 0))
+	(when (= r 0) (jump done (k rt)))
+	(when (= r #xFFFFFFFFFFFFFFEA) (jump fail-as (kind k rt)))
+	(jump failed (r k rt)))
+(block seek-call (fd m x (s any) (k any) (rt any))
+	(let r (linux_amd64_ask 8 fd x m 0))
+	(when (< errors r) (jump failed (r k rt)))
+	# of /proc/self/mem and the like
+	(when (<= #x8000000000000000 r) (jump fail-as (io k rt)))
+	(jump number (r k rt)))

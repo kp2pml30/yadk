@@ -13,6 +13,15 @@ theorem abl_doIo (G: wff) (N X V E Ls T Q D H M Y C Z I: class) (r k x p c: set)
   (hv: $ G -> (yb_at H (natv Y) (yb_bv u40) x /\ yb_at H (natv C) (yb_bv u40) p) /\ yb_at H (natv Z) (yb_bv u40) c $)
   (hx: $ G /\ (abl_now N V Ls Q H M s k /\ ((x_reg s x_rdi = x /\ x_reg s x_rsi = p) /\ (x_reg s x_rdx = c /\ x_reg s x_rax = natv I))) ->
     abl_does N X V E Ls T (abl_sys D) s k $): $ G -> abl_does N X V E Ls T (bl_io Q I Y C Z D) r k $;
+--| With a 4th word in r10
+theorem abl_doAsk (G: wff) (N X V E Ls T Q D H M Y C Z W I: class) (r k x p c t: set) {a b d e s: set}
+  (hr: $ G -> (abl_now N V Ls Q H M r k /\ abl_openFor Q) /\ (sx_isNat I /\ paLT (natv I) u100000000) $)
+  (ht: $ G -> ((sx_isNat Y /\ sx_isNat C) /\ sx_isNat Z) /\ sx_isNat W $)
+  (hv: $ G -> ((yb_at H (natv Y) (yb_bv u40) x /\ yb_at H (natv C) (yb_bv u40) p) /\ yb_at H (natv Z) (yb_bv u40) c) /\ yb_at H (natv W) (yb_bv u40) t $)
+  (hx: $ G /\ (abl_now N V Ls Q H M s k /\
+      (((x_reg s x_rdi = x /\ x_reg s x_rsi = p) /\ (x_reg s x_rdx = c /\ x_reg s x_rax = natv I)) /\ x_reg s cpu_r10 = t)) ->
+    abl_does N X V E Ls T (abl_sys D) s k $):
+  $ G -> abl_does N X V E Ls T (bl_mov Q (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z)))) W (bl_io Q I Y C Z D)) r k $;
 --| And an mmap of as many octets as the name `Y` says
 theorem abl_doMmap (G: wff) (N X V E Ls T Q D H M Y: class) (r k c: set) {a b d e f g s: set}
   (hr: $ G -> abl_now N V Ls Q H M r k /\ abl_openFor Q $) (ht: $ G -> sx_isNat Y $) (hv: $ G -> yb_at H (natv Y) (yb_bv u40) c $)

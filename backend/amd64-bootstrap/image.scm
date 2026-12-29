@@ -78,7 +78,7 @@
 					((or ('bEq _ _) ('bLtu _ _) ('bLts _ _ _)) 1)
 					((or ('bLshr _ y) ('bDivu y _) ('bRemu y _) ('bAnd y _) ('bOr y _) ('bXor y _)) (ab-width e y))
 					(('bLoad _ k) (nat-mul 8 k))
-					((or ('bWord _) ('bRead _ _ _) ('bWrite _ _ _) ('bMmap _) ('bFdRead _ _ _) ('bFdWrite _ _ _)) 64)
+					((or ('bWord _) ('bRead _ _ _) ('bWrite _ _ _) ('bMmap _) ('bFdRead _ _ _) ('bFdWrite _ _ _) ('bAsk _ _ _ _ _) ('bList _ _ _)) 64)
 					((or ('bAddr _) ('bCode _ _) ('bStore _ _ _) ('bForget _ _)) 0)))
 			(define-fn (ab-wide (n Nat)) Bool (bool-and (nat-lt 0 n) (nat-lt n 65)))
 			(define-fn (ab-as (n Nat) (e (List Bind)) (y Nat)) Bool (bool-and (ab-wide n) (nat-eq n (ab-width e y))))
@@ -96,7 +96,10 @@
 					((or ('bZext w y) ('bTrunc w y) ('bSext w y)) (bool-and (ab-wide w) (ab-name y)))
 					(('bLoad y k) (bool-and (ab-octets k) (ab-name y)))
 					((or ('bLshr _ y) ('bWord y) ('bCode _ y) ('bMmap y)) (ab-name y))
-					((or ('bRead y z w) ('bWrite y z w)) (bool-and (ab-name y) (bool-and (ab-name z) (ab-name w))))
+					((or ('bRead y z w) ('bWrite y z w) ('bList y z w)) (bool-and (ab-name y) (bool-and (ab-name z) (ab-name w))))
+					# PUSH takes a constant below 2^31 as it is
+					(('bAsk c x y z w)
+						(bool-and (nat-lt c #x80000000) (bool-and (ab-name x) (bool-and (ab-name y) (bool-and (ab-name z) (ab-name w))))))
 					(('bForget _ _) 'True)
 					# those of WASIp1
 					((or ('bFdRead _ _ _) ('bFdWrite _ _ _)) 'False)))

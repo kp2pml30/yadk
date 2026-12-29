@@ -21,7 +21,7 @@
 			(append '("lm_values" "lm_cwv" "lm_apply")
 				(map (λ (p) (str "(lm_prim lp_" p ")"))
 					'(cons car cdr isNull isPair eq eq add sub mul quotient remainder equal less isInteger isSymbol isBoolean isProcedure isBytes ofList length at
-							isTyped type typeName inner error))))
+							isTyped type typeName inner error shl shr band bior bxor nameOf symbolOf))))
 		(define (global-name i) (string->symbol (str "ltGlobal" i)))
 		(define F
 			(fold (λ (u ig) (add-decided u (global-name (car ig)) '() (str "mz = mz -> " (fine 0 (cdr ig))))) F (zip cons (iota 0 1 (length globals)) globals)))

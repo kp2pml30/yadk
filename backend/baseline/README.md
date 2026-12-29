@@ -97,7 +97,8 @@ A program of rank 0 or 1 has only records of its rank. One of rank 2 has blocks 
 | 13 | `n a b` | `n` octets at `b` |
 | 14 | `n b c` | `c` to the `n` octets at `b` |
 | 15 | `b c` | The memory at `b` is forgotten, `c` octets |
-| 16, 17 | `a b c d` | Linux's `read` and `write`: the file, the address, the octets |
+| 16 | `a b c d v` list | Linux's call `v`, below 2^31, with the arguments `b c d` and the one in the list, if there is one. `read` is the call 0 |
+| 17 | `a b c d` | Linux's `write`: the file, the address, the octets |
 | 18 | `a b` | Linux's `mmap` of `b` octets |
 | 19 | `b` | A branch: the 1st arm if `b` is 1 |
 | 20, 21 | `b` list | A jump to block `b`, or to the address `b`, with the names in the list |
@@ -127,10 +128,11 @@ the type of objects, 49 takes such an address back.
 
 ### Rank 2
 
-First 83, which is there once, then exactly `v` constants for the slots 0, 1 and so on, then 89, then the blocks 84 and 85. The runtime's blocks may
-stand before 83 and between the blocks. Blocks 0 to 26 are those of `frontend/lisp/lower/runtime.yair` in their order, as the output jumps to 1, 2, 6 and 26
-by number, so 83 to 85 only take higher ones. The slots 0 to 9 have the constants of `lz-known` in `frontend/lisp/lower/lower.scm`, which the runtime
-reads, so `v` is at least 10, `run-slots`. In a body the names are counted from 0 without a gap; the lambda's or
+First 83, which is there once, then exactly `v` constants for the slots 1, 2 and so on, then 89, then the blocks 84 and 85. The runtime's blocks may
+stand before 83 and between the blocks. Blocks 0 to 27 are those of `frontend/lisp/lower/runtime.yair` in their order, as the output jumps to 1, 2, 6, 26
+and 27 by number, so 83 to 85 only take higher ones. Slot 0 is the runtime's own, for its table of symbols, and no op may name it. The slots 1 to 55 have
+the constants of `lz-known` in `frontend/lisp/lower/lower.scm`, which the runtime reads, so `v` is at least 55, `run-constants`. In a body the names are
+counted from 0 without a gap; the lambda's or
 frame's own ones come first.
 
 | Op | Uses | |
@@ -153,6 +155,8 @@ frame's own ones come first.
 | 98 | `b c` | `c` to the continuation `b` |
 | 99 | `b c v` list | `b` with the first `v` names of the list and the continuation `c` |
 | 100 | `a b c` list | The environment `b` with a frame around it that has the value `c` as its variable 0 |
+| 101 | `c v` list | The constant in the slot `c` is an integer outside of 30 bits: a number `N` where `v` is 2, `-1 - N` where it is 10. The list has the digits of `N` of 32 bits, the lowest one first and the last one not 0 |
+| 102 | `b c` | The constant in the slot `c` is the symbol whose name is the octets in the slot `b`, which come before it |
 
 **Words that are only paid for** are 0: a list has 1 for each frame or name that the lowering has to go through, so the output is
 linear in the input. For 85 and 91 that is the whole list. 93 to 96, 99 and 100 make an object and take each name of the body along,
@@ -166,7 +170,8 @@ the record, from 1 on, or 0 for the header. The reasons, which are also all limi
 What has to be checked by the compiler that writes the records, as the output may do anything otherwise:
 
 - Types: an op on an object that needs a word, a jump with other arguments than the block has, a closure of a block for a frame
-- That blocks 0 to 26 and the first 10 constants of rank 2 are the runtime's: only that they are there is checked
+- That blocks 0 to 27 and the first 55 constants of rank 2 are the runtime's: only that they are there is checked
+- That the slot `b` of 102 has octets
 - How many variables an environment has, and how many frames are around it (91)
 - That the ops 26 to 36 are used at 32 or 64 bits, and 34 with 32 to 64
 - That a name is set, in the ranks 0 and 1: some ops notice it, but `exit` doesn't

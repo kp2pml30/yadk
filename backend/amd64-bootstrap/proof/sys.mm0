@@ -1,8 +1,15 @@
 import "../../../model/linux/elf.mm0";
---| `syscall` with rax 0, 1 or 9 is read, write or mmap
+import "asks.mm0";
+--| `syscall` with rax 0, 1, 9 or 217 is read, write, mmap or getdents64
 theorem abp_sysRead (K R S K2 E: class): $ x_reg R x_rax = mz -> elf_syscall K R S K2 E ->
   x_callEffect R S (x_reg S x_rax) /\ linux_amd64_readRel K (x_reg R x_rdi) (x_reg R x_rsi) (x_reg R x_rdx) (x_reg S x_rax) K2 E $;
 theorem abp_sysWrite (K R S K2 E: class): $ x_reg R x_rax = u1 -> elf_syscall K R S K2 E ->
   x_callEffect R S (x_reg S x_rax) /\ (linux_amd64_writeRel K (x_reg R x_rdi) (x_reg R x_rsi) (x_reg R x_rdx) (x_reg S x_rax) E /\ K2 = K) $;
 theorem abp_sysMmap (K R S K2 E: class): $ x_reg R x_rax = Tb1 u4 -> elf_syscall K R S K2 E ->
   x_callEffect R S (x_reg S x_rax) /\ (elf_mmapAsk R /\ (linux_amd64_mmapRel K (x_reg R x_rsi) (x_reg S x_rax) K2 /\ E = mz)) $;
+theorem abp_sysList (K R S K2 E: class): $ x_reg R x_rax = linux_amd64_listNr -> elf_syscall K R S K2 E ->
+  x_callEffect R S (x_reg S x_rax) /\ linux_amd64_listRel K (x_reg R x_rdi) (x_reg R x_rsi) (x_reg R x_rdx) (x_reg S x_rax) K2 E $;
+--| With a number of `linux_amd64_askRel` it is that call
+theorem abp_sysAsk (K R S K2 E M C X Y Z W V D: class): $ linux_amd64_askRel M C X Y Z W V D -> x_reg R x_rax = C -> elf_syscall K R S K2 E ->
+  x_callEffect R S (x_reg S x_rax) /\
+    (linux_amd64_askRel K (x_reg R x_rax) (x_reg R x_rdi) (x_reg R x_rsi) (x_reg R x_rdx) (x_reg R cpu_r10) (x_reg S x_rax) E /\ K2 = K) $;

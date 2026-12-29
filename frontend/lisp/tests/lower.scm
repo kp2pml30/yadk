@@ -1,19 +1,29 @@
 # The output of ../lower/lower.scm on the machine of YAIR with objects against the pushed blocks on that of the dialect: the programs
 # of programs.scm, and random ones. A run may give up instead, with a start of the output
 #   lower.scm SEED COUNT
-(import (owl toplevel) (ya sys) (only (frontend lisp push text) lps-text) (only (frontend lisp source eval) calm)
+(import (owl toplevel) (ya sys) (only (frontend lisp push text) lps-text) (only (frontend lisp source eval) calm put-of)
 	(only (bootstrap sx lang sx) number->nat) (only (frontend lisp lower lower) lz-lower lz-small) (only (frontend sx baseline run) yo-run)
 	(only (frontend lisp tests runtime) nats runtime) (only (frontend lisp tests by-hand) plenty replaced said starts?)
 	(only (frontend lisp tests push) pusher run-pushed) (frontend lisp tests programs))
 
 (define fuel 3000000)
-(define (output events) (foldr (λ (e l) (if (= (car e) 2) (append (cdr (cddr e)) l) l)) '() (reverse events)))
+# what the events wrote to the stream F
+(define (output f events)
+	(foldr
+		(λ (e l)
+			(case (car e)
+				((2) (if (= f 1) (append (cdr (cddr e)) l) l))
+				((6) (let ((p (put-of e))) (if (= f (car p)) (append (cdr p) l) l)))
+				(else l)))
+		'() (reverse events)))
 # (STATUS OUT ERR) of a run of the dialect; ERR is #f where the message is free, and the whole is #f without an end
 (define (expected p)
-	(let ((out (output (cadr p))))
+	(let ((out (output 1 (cadr p))) (err (output 2 (cadr p))))
 		(case (caar p)
 			((fuel) #false)
-			((ended) (let ((e (car (cadr p)))) (if (= (car e) 1) (list 1 out (said (cddr e))) (list 0 out '()))))
+			((ended)
+				(let ((e (car (cadr p))))
+					(case (car e) ((1) (list 1 out (append err (said (cddr e))))) ((7) (list (cdr e) out err)) (else (list 0 out err)))))
 			((error) (list 1 out #false))
 			(else (error "lower: the pushed program is stuck:" p)))))
 (define (gave-up? got want) (and (= (car got) 2) (starts? (cadr got) (cadr want))))
@@ -61,7 +71,6 @@
 						(iota 0 1 (+ new 1)))
 					(let ((got (yo-run p '() 4096 plenty 1))) (if (not (equal? (list (car got) (cadr got)) '(2 ()))) (wrong source got 'no-buffer)))))
 			swept)
-		(for-each (λ (source) (must 'refused source (lowered source))) refusals)
 		# the bound of sizes, as no program here can reach it
 		(for-each (λ (c) (if (not (eq? (lz-small (number->nat (car c))) (cdr c))) (error "lower: the bound:" (car c))))
 			'((0 . True) (134217727 . True) (134217728 . False)))
@@ -69,6 +78,6 @@
 		(let ((q (cadr (lps-text (nats (string->bytes "(define main ((#lambda (x) (typed (#quote pure) x)) (#quote ())))"))))))
 			(if (eq? (lz-lower run q) 'None) (error "lower: refused:" q))
 			(if (not (eq? (lz-lower run `(Cons (lbRest ,(number->nat 1) Nil (ltReturn ,(number->nat 2) ,(number->nat 0))) ,q)) 'None)) (error "lower: 2 blocks with 1 number:" q)))
-		(debug-print "lower: " (length ends) " with 1 end, " (length outside) " with the world, " (length swept) " swept, " (length refusals) " refused: OK")
+		(debug-print "lower: " (length ends) " with 1 end, " (length outside) " with the world, " (length swept) " swept: OK")
 		(debug-print "lower: random " (tally (map (λ (i) (calmly (random-program seed i))) (iota 0 1 count))))
 		0))

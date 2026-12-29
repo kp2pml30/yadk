@@ -10,7 +10,8 @@
 		(frontend sx text terms)
 		(only (frontend sx source tac) tset meet clashed)
 		(only (frontend lisp source reader) program)
-		(only (frontend lisp source eval) step calm)
+		(only (frontend lisp source eval) step calm value->int)
+		(only (frontend lisp source bits) bits-literal)
 		(only (frontend lisp expand program) expand-files)
 		(only (frontend lisp expand print) print-program)
 		(only (frontend lisp tests cases) written expressions failures differences)
@@ -18,6 +19,7 @@
 		(prefix (only (frontend sx source forms) F) frontend/sx/source/forms:)
 		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:)
 		(prefix (only (frontend lisp source primitives) F) frontend/lisp/source/primitives:)
+		(prefix (only (frontend lisp source bits) F) frontend/lisp/source/bits:)
 		(prefix (only (frontend lisp source numbers) F) frontend/lisp/source/numbers:)
 		(prefix (only (frontend lisp source example) F) frontend/lisp/source/example:)
 		(prefix (only (frontend lisp source rec-env) F) frontend/lisp/source/rec-env:)
@@ -26,6 +28,7 @@
 	(begin
 		(define F (unit "frontend/lisp/source/runs"))
 		(import-unit F frontend/lisp/source/primitives:F)
+		(import-unit F frontend/lisp/source/bits:F)
 		(import-unit F frontend/lisp/source/numbers:F)
 		(import-unit F frontend/lisp/source/example:F)
 		(import-unit F frontend/lisp/source/rec-env:F)
@@ -223,8 +226,8 @@
 
 		# -- Of 2 arguments
 		(theorem F lmrTwoC ((N X Y Z W V class))
-			#"X = Z /\ Y = W -> (lp_binary N X Y V \/ lp_arith N X Y V <-> lp_binary N Z W V \/ lp_arith N Z W V)" (proof (by congr)))
-		(theorem F lmrTwo ((N X Y V class) (hx #"xSet X") (hy #"xSet Y") (h #"lp_binary N X Y V \/ lp_arith N X Y V")) #"lp_pure N (lp_two X Y) V"
+			#"X = Z /\ Y = W -> (lp_binary N X Y V \/ lp_arith N X Y V \/ lp_bits N X Y V <-> lp_binary N Z W V \/ lp_arith N Z W V \/ lp_bits N Z W V)" (proof (by congr)))
+		(theorem F lmrTwo ((N X Y V class) (hx #"xSet X") (hy #"xSet Y") (h #"lp_binary N X Y V \/ lp_arith N X Y V \/ lp_bits N X Y V")) #"lp_pure N (lp_two X Y) V"
 			(closed (wits '((x1 hx) (y1 hy))
 				(nth-or 1 2 (ex '(x1 y1) `(iand (sylc xPairEq ,refl (sylc xPairEq ,(sym (at 2 1)) (sylc xPairEq ,refl (sylc xPairEq ,(sym (at 2 2)) ,refl))))
 					(mpbird (Lsyl lmrTwoC (iand ,(at 2 1) ,(at 2 2))) (La1i h))))))))
@@ -407,7 +410,10 @@
 				(else (arith n x y v))))
 		(define (primitive n as v)
 			(lets ((x (cadr as)) (more (cddr as)))
-				(if (equal? more '(0 . 0)) (unary n x v) `(lmrTwo ,(tset x) ,(tset (cadr more)) ,(binary n x (cadr more) v)))))
+				(if (equal? more '(0 . 0)) (unary n x v)
+					(let ((y (cadr more)))
+						`(lmrTwo ,(tset x) ,(tset y)
+							,(if (< n 26) `(ax_mp ,(binary n x y v) orl) `(ax_mp ,(bits-literal (- n 26) (value->int x) (value->int y) (value->int v)) orr)))))))
 
 		# -- The states of eval.scm with the proofs that their maps and octets are sets
 		(define (part-set s r g)

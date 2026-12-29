@@ -80,6 +80,8 @@
 		(mem_raw_load name number name thm) (mem_raw_store name number name name thm) (mem_raw_forget name name thm)
 		(code_ptr_word name) (code_ptr_code type name thm)
 		(linux_amd64_read name name name thm) (linux_amd64_write name name name thm) (linux_amd64_mmap name)
+		(linux_amd64_ask number name name name name thm)
+		(linux_amd64_list name name name thm)
 		(to-any name) (cast type name thm) (any-get-kind name) (any-eq name name thm)
 		(any-num-slots name thm) (any-num-octets name thm) (any-read-slot name name thm) (any-write-slot name name name thm)
 		(any-read-octets number name name thm) (any-write-octets number name name name thm) (ref_empty) (ref_kind)))

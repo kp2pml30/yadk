@@ -7,8 +7,8 @@
 	(export start scan layers)
 	(begin
 		(define primitives
-			'(values call-with-values apply cons car cdr null? pair? eq? eqv? + - * quotient remainder = < integer? symbol? boolean? procedure? bytevector?
-				list->bytevector bytevector-length bytevector-u8-ref typed? typed type-name inner error))
+			'(values call-with-values apply cons car cdr null? pair? eq? + - * quotient remainder = < integer? symbol? boolean? procedure? bytevector?
+				list->bytevector bytevector-length bytevector-u8-ref typed? typed type-name inner error << >> band bior bxor symbol->octets octets->symbol))
 		(define forms
 			'(quote lambda if letrec define let let* letrec* begin cond case and or when unless case-lambda quasiquote define-record-type define-syntax
 				syntax-rules do))
@@ -16,10 +16,12 @@
 		(define core-forms
 			(cons (cons let-word 'core-let) (map (lambda (s) (cons (string->symbol (str "#" s)) s)) '(quote lambda if letrec seq))))
 		(define lambda-forms (list 'lambda 'case-lambda (string->symbol "#lambda")))
+		# `eqv?` of the core text is its `eq?`; that of the language is in the library
 		(define start
 			(outermost
 				(append (map (lambda (s) (list s 'prim s)) primitives)
-					(append (map (lambda (s) (list s 'form s)) forms) (map (lambda (e) (list (car e) 'form (car e))) core-forms)))))
+					(append (map (lambda (s) (list s 'form s)) forms) (map (lambda (e) (list (car e) 'form (car e))) core-forms)))
+				'(eqv?)))
 
 		# -- Expressions of the core
 		(define (prim name . es) (cons 'call (cons (list 'var name) es)))
@@ -91,7 +93,7 @@
 				((call) (and (eq? (car (cadr e)) 'lambda) (constant-of (caddr (cadr e)))))
 				(else #f)))
 		(define (small-integer? x) (and (integer? x) (<= -536870912 x) (<= x 536870911)))
-		(define (compared? x) (or (symbol? x) (null? x) (eq? x #t) (eq? x #f) (small-integer? x)))
+		(define (by-eq? x) (or (symbol? x) (null? x) (eq? x #t) (eq? x #f) (small-integer? x)))
 
 		# C at the place of D
 		(define (placed-as d c) (context (car d) (cadr c) (cdr (cdr c))))
@@ -282,13 +284,18 @@
 									(lambda (e c) (list 'if e (list 'call (expand (caddr (shape l 3 3 d)) (placed-as d c)) e) (clauses (cdr xs) c)))))
 							(else (list 'if (expand (car l) d) (sequence (cdr l) d) (clauses (cdr xs) c)))))))
 			(define (cases key xs c)
-				(define (constant x d)
-					(let ((v (written x d))) (if (compared? (cadr v)) v (wrong (at x d) "case takes no constant that eq? is false of, see equal?"))))
+				# whether KEY is `eqv?` to the constant X
+				(define (key-is x d)
+					(let* ((v (written x d)) (n (cadr v)))
+						(cond
+							((by-eq? n) (prim 'eq? key v))
+							((integer? n) (list 'if (prim 'integer? key) (prim '= key v) false))
+							(else (wrong (at x d) "case takes no constant that eqv? is false of, see equal?")))))
 				(if (null? xs) (nothing 'case c)
 					(let* ((l (clause (car xs) c)) (d (at (car xs) c)) (then (if (receiver? l d) (list 'call (expand (caddr (shape l 3 3 d)) d) key) (sequence (cdr l) d))))
 						(cond
 							((not (word? (car l) 'else d))
-								(let ((tests (map (lambda (x) (prim 'eq? key (constant x d))) (list-of (car l) d))))
+								(let ((tests (map (lambda (x) (key-is x d)) (list-of (car l) d))))
 									(if (null? tests) (cases key (cdr xs) c) (list 'if (either tests) then (cases key (cdr xs) c)))))
 							((null? (cdr xs)) then)
 							(else (wrong d "else before another clause"))))))

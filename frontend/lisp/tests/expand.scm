@@ -27,6 +27,8 @@
 		(list (cond (#f 1) (else 2)) (cond (#f 1)) (cond (#f 1) (4 => (lambda (x) (+ x 1))) (else 9)) (cond ((= 1 1) 2 3)))
 		(map (lambda (x) (case x ((1 2) 'low) ((a #t) 'other) ((()) 'nil) ((9) => (lambda (y) (+ y 1))) (else 'none))) '(1 2 a #t () 9 b))
 		(case 5 ((1) 2)) (case (+ 1 1) ((2) 'two) (else 'no)) (case 7 ((1) 2) (else => (lambda (x) x)))
+		(list (eqv? 5 5) (eqv? 5 6) (eqv? 536870912 536870912) (eqv? -536870913 -536870913) (eqv? 18446744073709551616 -18446744073709551616) (eqv? 536870912 'a) (eqv? 'a 'a) (eqv? '() #f))
+		(memv 536870912 '(a 536870911 536870912 2)) (memv 1 '(2 3)) (assv 536870912 '((1 . 2) (a . 3) (536870912 . 4))) (assv 'b '((a . 1)))
 		(list (and) (and 1) (and 1 2 3) (and 1 #f 3) (or) (or 1) (or #f 2) (or #f #f)) (list (when 1 2 3) (when #f 1) (unless #f 2 3) (unless 1 2))
 		(let ((f (case-lambda (() 0) ((x) (list x)) ((x y) (list y x)) ((x . r) (cons r x))))) (list (f) (f 1) (f 1 2) (f 1 2 3)))
 		(let ((x 5) (l '(1 2))) `(a ,x ,@l ,@(map (lambda (y) (+ y 1)) l) (,x . ,x) . ,l)) `(1 `(2 ,(3 ,(+ 1 3)))) `(1 . ,(+ 1 1)) `,(+ 1 2) `(,@'(1 2))		# the library
@@ -45,6 +47,11 @@
 		'((1 #true) "(let ((if 1) (list 2) (x 3)) (cons (cond (#f x) (x => (lambda (y) (- y 2)))) (cons (and list x if #t) '())))")
 		'(3 "(let ((if 1) (it 3) (x 5)) (or #f (car (cons #f 0)) it))") '(3 "(let ((it 3)) (cond ((car (cons #f 0))) (else it)))")
 		'(4 "(let ((it 3)) (cond ((car '(1)) => (lambda (x) (+ x it))) (else it)))") '((9 5) "(let ((key 9) (eq? 1)) (case (+ 2 3) ((5) => (lambda (x) (cons key (cons x '())))) (else key)))")
+		'(#true "(let ((integer? 1) (= 2) (eqv? 3) (key 4)) (case (* 536870912 1) ((536870912) #t) (else key)))") '(#false "(let ((l '(1))) (eqv? l l))")
+		# `case` of ya-lisp compares places, so it finds no large integer
+		'((1 3 2 2 2 18446744073709551617 3 3 3 3 3)
+			"(map (lambda (x) (case x ((536870912) 1) ((-536870913 5 z) 2) ((18446744073709551616) => (lambda (y) (+ y 1))) (else 3)))
+				'(536870912 -536870912 -536870913 5 z 18446744073709551616 18446744073709551615 \"a\" () #f (1)))")
 		'((1 2 3) "(let ((append 1) (cons 2) (l '(3)) (car 0) (null? 0)) `(,append ,@(begin `(,cons)) ,@l))")
 		'((7 1 2) "(let ((arguments 7) (car 1) (cdr 2) (pair? 3) (null? 4)) ((case-lambda ((x) 0) ((x y) (list arguments x y))) car cdr))")
 		'((1 2) "(let ((lambda 1) (let 2)) (list lambda let))") '(6 "(let ((begin (lambda (x) (+ x 1)))) (begin 5))") '(5 "(let ((quote (lambda (x) x)) (a 5)) 'a)")

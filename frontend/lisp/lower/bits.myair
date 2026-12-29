@@ -1,0 +1,100 @@
+# Shifts and the ops of each bit, for runtime.myair: 26 `<<`, 27 `>>`, 28 `band`, 29 `bior`, 30 `bxor`. `compute` comes to `bit-ops` with
+# 2 small integers, each 2^29 more, and `big` to `big-bits` with the objects where not both are small. -1 - N has the bits of N, inverted
+
+(block bit-ops ((i (bv 64)) (x (bv 64)) (y (bv 64)) (k any) (rt any))
+	(let half (const 64 #x20000000)) (let and (const 64 28)) (let shifts (int_ltu i and))
+	(branch shifts
+		((let negative (int_ltu y half))
+			(branch negative ((jump wrong-argument (rt)))
+				((let c (int_sub y half)) (let end (const 64 30)) (let near (int_ltu c end))
+					(branch near ((jump shift (i x c k rt))) ((jump shift-far (i x c k rt)))))))
+		# the last 30 bits of both integers
+		((let p (int_xor x half)) (let q (int_xor y half)) (let is-and (int_eq i and))
+			(branch is-and ((let r (int_and p q)) (let w (int_shl 1 r)) (jump small (w k rt)))
+				((let or (const 64 29)) (let is-or (int_eq i or))
+					(branch is-or ((let r (int_or p q)) (let w (int_shl 1 r)) (jump small (w k rt)))
+						((let r (int_xor p q)) (let w (int_shl 1 r)) (jump small (w k rt)))))))))
+(block shift ((i (bv 64)) (x (bv 64)) (c (bv 64)) (k any) (rt any))
+	(let half (const 64 #x20000000)) (let all (const 64 #x40000000)) (let left (const 64 26)) (let is-left (int_eq i left))
+	(branch is-left
+		((let a (int_shlBy x c)) (let b (int_shlBy half c)) (let z (int_add a all)) (let s (int_sub z b)) (jump result (s k rt)))
+		((let a (int_lshrBy x c)) (let b (int_lshrBy half c)) (let z (int_add a all)) (let s (int_sub z b)) (jump result (s k rt)))))
+# by 30 or more: to the left it gets digits, to the right only the sign is left
+(block shift-far ((i (bv 64)) (x (bv 64)) (c (bv 64)) (k any) (rt any))
+	(let left (const 64 26)) (let is-left (int_eq i left))
+	(branch is-left
+		((let half (const 64 #x20000000)) (let z (int_xor x half)) (let v (int_shl 1 z)) (jump shift-small (i v c k rt)))
+		((let a (int_lshr 29 x)) (let most (const 64 #x3fffffff)) (let s (int_add a most)) (jump result (s k rt)))))
+
+# -- Not both are small
+
+(block big-bits (i (a any) (b any) v w (k any) (rt any))
+	(when (< i 28) (jump shift-count (i a b v w k rt)))
+	(when (< v heap) (ref_new 0 (room 1) (first-digit (i v b w k rt)) (no-memory ())))
+	(when (< w heap) (ref_new 0 (room 1) (second-digit (i a v w k rt)) (no-memory ())))
+	(jump strings (i a (count-of v) (sign-bit v) b (count-of w) (sign-bit w) k rt)))
+# a count of 2 digits or more is more than all bits, so to the left only 0 has a result
+(block shift-count (i (a any) (b any) v w (k any) (rt any))
+	(when (< w heap)
+		(when (= (>> w 30) 1) (jump wrong-argument (rt)))
+		(jump shift-digits (i a v (>> w 1) k rt)))
+	(when (= (sign-bit w) 1) (jump wrong-argument (rt)))
+	(when (= (count-of w) 1) (jump shift-digits (i a v (digit (digits-of b 1) 0) k rt)))
+	(when (= i 27) (jump shift-digits (i a v #x100000000 k rt)))
+	(if (= v 0) (jump small (0 k rt)) (jump no-memory ())))
+(block shift-digits (i (a any) v c (k any) (rt any))
+	(when (< v heap) (jump shift-small (i v c k rt)))
+	(jump shift-string (i a (count-of v) (sign-bit v) c k rt)))
+# the small integer with the word V becomes 1 digit
+(block shift-small (i v c (k any) (rt any))
+	(when (= v 0) (jump small (0 k rt)))
+	(ref_new 0 (room 1) (shift-digit (i v c k rt)) (no-memory ())))
+(block shift-digit ((o any) i v c (k any) (rt any))
+	(put-small o v)
+	(jump shift-string (i o 1 (>> v 30) c k rt)))
+(block shift-string (i (a any) n p c (k any) (rt any))
+	(if (= i 26) (jump shifted-left (a n p c k rt)) (jump shifted-right (a n p c k rt))))
+
+# what an integer with the sign P has beyond its digits, and what comes in from the right, is `(ones p)`
+(block shifted-left ((a any) n p c (k any) (rt any))
+	(let q (>> c 5))
+	(ref_new 0 (room (+ n q 1)) (left-made (a n p q (int_and c 31) k rt)) (no-memory ())))
+(block left-made ((o any) (a any) n p q s (k any) (rt any))
+	(let to (digits-of o (+ n q 1)))
+	(let x (digits-of a n))
+	(shift-digits-left to x q s (ones p))
+	(jump trim (o (+ q n 1) p k rt)))
+
+(block shifted-right ((a any) n p c (k any) (rt any))
+	(let q (>> c 5))
+	(unless (< q n) (jump small ((<< (int_and (- 0 p) small-mask) 1) k rt)))
+	(ref_new 0 (room (- n q)) (right-made (a n p q (int_and c 31) k rt)) (no-memory ())))
+(block right-made ((o any) (a any) n p q s (k any) (rt any))
+	(let to (digits-of o (- n q)))
+	(let x (digits-of a n))
+	(shift-digits-right to x q s)
+	(jump trim (o (- n q) p k rt)))
+
+# the op I of 2 words
+(macro (op-of i x y) (if (= i 28) (int_and x y) (if (= i 29) (int_or x y) (int_xor x y))))
+# strings of digits as in `strings`
+(block bits-of (i (a any) n p (b any) m q (k any) (rt any))
+	(when (< n m) (jump bits-of (i b m q a n p k rt)))
+	(ref_new 0 (room n) (bits-made (i a n p b m q k rt)) (no-memory ())))
+(block bits-made ((o any) i (a any) n p (b any) m q (k any) (rt any))
+	(let to (digits-of o n))
+	(let da (digits-of a n))
+	(let db (digits-of b m))
+	(let sign (op-of i p q))
+	(let turn-a (ones p))
+	(let turn-b (ones q))
+	(let turn (ones sign))
+	(loop each-digit ((j 0))
+		(when (!= j n)
+			(let b-digit (if (< j m) (digit db j) 0))
+			(let x (int_xor (digit da j) turn-a))
+			(let y (int_xor b-digit turn-b))
+			(let z (op-of i x y))
+			(put-digit to j (int_xor z turn))
+			(each-digit (+ j 1)))
+		(jump trim (o n sign k rt))))

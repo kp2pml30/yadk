@@ -35,3 +35,19 @@ theorem skv_opLshr (P H M G K A W X Z: class) (hK: $ xSet K $) (hW: $ xSet W $):
 theorem skv_opZext (P H M G K A W X: class) (hK: $ xSet K $) (hW: $ xSet W $):
   $ (xSet H /\ xSet M) /\ ((skv_is G A (pr (yb_bv W) X) /\ (pNat X /\ ~ paLT K W)) /\ yb_bits K X) ->
     skv_op P (yb_zext K A) H M G (pr (yb_bv K) X) H M $;
+--| The ops that only words of 32 and of 64 bits have. The count of a shift by a word is `Y` modulo `W`
+theorem skv_opAnd (P H M G A B W X Y Z: class) (hW: $ xSet W $):
+  $ (xSet H /\ xSet M) /\ (((skv_is G A (pr (yb_bv W) X) /\ skv_is G B (pr (yb_bv W) Y)) /\ (pNat X /\ pNat Y)) /\
+      (yb_bits W Z /\ (yb_wide W /\ abp_isAnd W X Y Z))) -> skv_op P (yb_and A B) H M G (pr (yb_bv W) Z) H M $;
+theorem skv_opOr (P H M G A B W X Y Z: class) (hW: $ xSet W $):
+  $ (xSet H /\ xSet M) /\ (((skv_is G A (pr (yb_bv W) X) /\ skv_is G B (pr (yb_bv W) Y)) /\ (pNat X /\ pNat Y)) /\
+      (yb_bits W Z /\ (yb_wide W /\ abp_isOr W X Y Z))) -> skv_op P (yb_or A B) H M G (pr (yb_bv W) Z) H M $;
+theorem skv_opXor (P H M G A B W X Y Z: class) (hW: $ xSet W $):
+  $ (xSet H /\ xSet M) /\ (((skv_is G A (pr (yb_bv W) X) /\ skv_is G B (pr (yb_bv W) Y)) /\ (pNat X /\ pNat Y)) /\
+      (yb_bits W Z /\ (yb_wide W /\ abp_isXor W X Y Z))) -> skv_op P (yb_xor A B) H M G (pr (yb_bv W) Z) H M $;
+theorem skv_opShlBy (P H M G A B W X Y Z: class) (hW: $ xSet W $):
+  $ (xSet H /\ xSet M) /\ (((skv_is G A (pr (yb_bv W) X) /\ skv_is G B (pr (yb_bv W) Y)) /\ (pNat X /\ pNat Y)) /\
+      (yb_bits W Z /\ (yb_wide W /\ abp_isShl W X Y Z))) -> skv_op P (yb_shlBy A B) H M G (pr (yb_bv W) Z) H M $;
+theorem skv_opLshrBy (P H M G A B W X Y Z: class) (hW: $ xSet W $):
+  $ (xSet H /\ xSet M) /\ (((skv_is G A (pr (yb_bv W) X) /\ skv_is G B (pr (yb_bv W) Y)) /\ (pNat X /\ pNat Y)) /\
+      (yb_bits W Z /\ (yb_wide W /\ abp_isLshr W X Y Z))) -> skv_op P (yb_lshrBy A B) H M G (pr (yb_bv W) Z) H M $;

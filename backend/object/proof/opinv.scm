@@ -79,7 +79,8 @@
 					(sys
 						(if (eq? want 'sys) (leaf (real 2))
 							(el-ex '(n1 c1 r1)
-								(el-and (el-or (el-ex '(f1 a1 x1 p1) (el-and (el-or (no 4 4) (no 4 4)))) (no 4 3))))))
+								(el-and (el-or (el-ex '(f1 a1 x1 p1) (el-and (el-or (el-or (no 4 4) (no 4 4)) (el-or (no 4 4) (el-ex '(k1 j1 y1) (el-and (no 4 5)))))))
+									(no 4 3))))))
 					(fd (if (eq? want 'fd) (leaf (real 2)) (el-ex '(f1 a1 n1 x1 p1 c1 r1) (el-and (el-or (no 16 3) (no 16 3)))))))
 				(el op
 					(el-or (el-and2 (el-or value (el-ex '(n1 x1) (form 'const 2)) int)) (el-and2 object)

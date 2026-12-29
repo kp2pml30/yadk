@@ -106,6 +106,8 @@
 (macro (a-given-block l) (wanted (< l (state given)) bad-block))
 (macro (opens-a-body op)
 	(if (= op op-block) 1 (if (= op any-block) 1 (if (= op op-start) 1 (<= (- op op-program) (- op-rest op-program))))))
+# a constant, or the end of them
+(macro (is-constant op) (if (<= (- op op-integer) (- op-symbol op-integer)) 1 (<= (- op op-word) (- op-enter op-word))))
 (block next-record (A)
 	(let p (state next))
 	(state! records (+ (state records) 1))
@@ -129,10 +131,10 @@
 	(when (= (state rank) 2)
 		(when (opens-a-body op) (wanted (= (state open) (state opens)) bad-order))
 		(when (>= op op-program)
-			(wanted (= (state stage) (if (= op op-program) 0 (if (<= (- op op-word) (- op-enter op-word)) 1 2))) bad-order)
+			(wanted (= (state stage) (if (= op op-program) 0 (if (is-constant op) 1 2))) bad-order)
 			(wanted (= (= op op-lambda) (!= (state lambda) (state lambda-end))) bad-order)
 			# the blocks up to the last one that is jumped to by number are the runtime's
-			(when (<= op op-rest) (wanted (< run-return (get p record b)) bad-block))))
+			(when (<= op op-rest) (wanted (< run-intern (get p record b)) bad-block))))
 	(when (= op op-block)
 		(loop types ((i 0))
 			(when (< i e)

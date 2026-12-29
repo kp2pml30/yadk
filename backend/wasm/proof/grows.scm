@@ -68,7 +68,7 @@
 		(define let-body "(sx_bLet X O J)")
 		(generate F (λ (env mutation) (list (equation env '(bwd_codeMmap (A K Y) () (bw_op Y (sx_bMmap A) K)) 'bw_grow))))
 		(theorem F bwd_codeOpC ((X O A K class)) "O = A -> bw_op X O K = bw_op X A K" (mp* 'bw_opEq same 'Lid same))
-		(theorem F bwd_sxdOpC ((O A class)) "O = A -> sxd_op O = sxd_op A" (proof (by congr)))
+		(theorem F bwd_sxdOpC ((O A class)) "O = A -> sxd_op O = sxd_op A" 'sxd_opCong)
 		(define grown-code "(bw_grow A X (bw_body J))")
 		(theorem F bwd_growBody ((X O J A class)) (s "sx_isBTerm " let-body #" /\ O = sx_bMmap A -> bw_body " let-body " = " grown-code)
 			`(mEqTrd ,(mp* 'bwd_bodyLet '(Lsyl sx_isBTermSized anl) '(Lsyl sx_indSet anl)) (mEqTrd (Lsyl bwd_codeOpC anr) (La1i bwd_codeMmap))))

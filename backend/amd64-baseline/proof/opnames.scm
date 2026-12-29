@@ -30,7 +30,7 @@
 
 		# the width that `ab_ty` computes
 		(generate F (λ (env mutation)
-			(map (λ (o) (let ((vars (take '(A B C) (cadr o))))
+			(map (λ (o) (let ((vars (take '(A B C I J) (cadr o))))
 					(equation env (list (cat "abl_ty" (car o)) (cons 'D vars) '() `(ab_ty (,(cat "sx_b" (car o)) ,@vars) D)) 'ab_width 'nat_mul)))
 				op-forms)))
 
