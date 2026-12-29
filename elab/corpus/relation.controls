@@ -1,0 +1,69 @@
+{
+	"spec": [
+		[
+			"cycle-of-irreflexive",
+			"$ irreflexive R ∧ transitive R → acyclic R $",
+			"$ irreflexive R → acyclic R $"
+		],
+		[
+			"extension-of-any-relation",
+			"finite C ∧ strict_order C R → ∃ t ((strict_order C t ∧ total_on C t) ∧ R ⊆ t) $",
+			"finite C ∧ relation_on C R → ∃ t ((strict_order C t ∧ total_on C t) ∧ R ⊆ t) $"
+		],
+		[
+			"last-of-infinite",
+			"$ finite C → irreflexive R ∧ transitive R → ∃ x x ∈ C → ∃ m maximal C R m $",
+			"$ irreflexive R ∧ transitive R → ∃ x x ∈ C → ∃ m maximal C R m $"
+		],
+		[
+			"induction-without-step",
+			"$ empty_class ∈ P → ∀ c ∀ a (c ∈ P ∧ ¬ a ∈ c → adjoin_class c a ∈ P) → finite C → C ∈ P $",
+			"$ empty_class ∈ P → finite C → C ∈ P $"
+		],
+		[
+			"prefix-of-another-order",
+			"$ strict_order C T ∧ R ⊆ T → down_closed C R (before T a) $",
+			"$ strict_order C T → down_closed C R (before T a) $"
+		]
+	],
+	"source": [
+		[
+			"member-of-empty",
+			[
+				[
+					"logic/relation/tests/relation.scm",
+					"(by taut f g h)",
+					"(by taut f g)"
+				]
+			],
+			"logic/relation/tests/relation",
+			"one_sized",
+			"it does not follow"
+		],
+		[
+			"one-way-alone",
+			[
+				[
+					"logic/relation/order.scm",
+					"(by taut i t)",
+					"(by taut i)"
+				]
+			],
+			"logic/relation/order",
+			"strict_order_asym",
+			"it does not follow"
+		],
+		[
+			"order-without-relation",
+			[
+				[
+					"logic/relation/tests/relation.scm",
+					"(de #\"strict_order C w ∧ R ⊆ w → down_closed C R (before w a)\" down_closed_extension)",
+					"(de #\"strict_order C w → down_closed C R (before w a)\" down_closed_extension)"
+				]
+			],
+			"logic/relation/tests/relation",
+			"extension_prefixes"
+		]
+	]
+}

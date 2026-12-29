@@ -1,0 +1,10 @@
+import "../linear.mm0";
+import "../size.mm0";
+
+theorem two_steps (R: class) (a b c: set): $ related R a b ∧ related R b c → related (closure R) a c $;
+theorem no_cycle (C R: class) (a: set): $ strict_order C R → ¬ related (closure R) a a $;
+theorem pair_finite (a b: set): $ finite (adjoin_class (adjoin_class empty_class a) b) $;
+theorem one_sized (a: set) {n m: set}: $ zEmpty n ∧ zSucc n m → has_size (adjoin_class empty_class a) m $;
+--| A total order around a strict order of a finite class, and all its prefixes are prefixes of that order
+theorem extension_prefixes (C R: class) {t a: set}:
+  $ finite C ∧ strict_order C R → ∃ t (((strict_order C t ∧ total_on C t) ∧ R ⊆ t) ∧ ∀ a down_closed C R (before t a)) $;

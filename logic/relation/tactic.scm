@@ -2,7 +2,7 @@
 # what is no `→ ∧ ∨ ↔ ¬` is an atom. `(by inst H a ..)` proves `G → P'` from H of `G0 → ∀ x .. P`, or of `∀ x .. P`, where
 # P' is P with the set variables a .. for x .., and G0 follows from G as for `taut`; `(by exi H a ..)` proves `G → ∃ x .. P`
 # from H of `G → P'`. A definition whose value is the `∀` or `∃` stands for it. For H of `inst` a statement too, as data: `(F A)`
-# is short for a step of `F A → F A`
+# is short for a step of `F A → F A`. `(by subst)` proves `x = a ∧ .. → (P ↔ P')` for set variables, P' being P with a .. for x ..
 (define-library (logic relation tactic)
 	(import (owl toplevel)
 		(core file)
