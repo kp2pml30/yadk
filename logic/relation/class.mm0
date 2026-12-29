@@ -1,6 +1,6 @@
 import "../algebra/operation.mm0";
 
---| The classes that sets are put together with. A member is a set, and theorems take it as a set variable
+--| The classes that sets are put together with. A member is a set, and most theorems take it as a set variable
 def empty_class (.x: set): class = $ {x | ¬ x = x} $;
 def union_class (A B: class) (.x: set): class = $ {x | x ∈ A ∨ x ∈ B} $;
 def inter_class (A B: class) (.x: set): class = $ {x | x ∈ A ∧ x ∈ B} $;

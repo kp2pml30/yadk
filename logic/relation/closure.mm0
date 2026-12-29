@@ -4,7 +4,7 @@ import "basic.mm0";
 def reaches (R: class) (a b: set) (.n .v .w: set): wff = $ ∃ n foldVal a (relationClass v w (related R v w)) n b $;
 --| The transitive closure of `R`: `x` reaches some `z`, and 1 more step is from `z` to `y`
 def closure (R: class) (.x .y .z: set): class = $ relation x y (∃ z (reaches R x z ∧ related R z y)) $;
---| No member reaches itself
+--| No member is back at itself after 1 step or more
 def acyclic (R: class): wff = $ irreflexive (closure R) $;
 theorem reaches_refl (R: class) (a: set): $ reaches R a a $;
 theorem reaches_step (R: class) (a b c: set): $ reaches R a b ∧ related R b c → reaches R a c $;
@@ -12,7 +12,7 @@ theorem reaches_induction (R P: class) (a b: set) {x y: set}:
   $ a ∈ P → ∀ x ∀ y (x ∈ P ∧ related R x y → y ∈ P) → reaches R a b → b ∈ P $;
 theorem related_closure_base (R: class) (a b: set): $ related R a b → related (closure R) a b $;
 theorem related_closure_step (R: class) (a b c: set): $ related (closure R) a b ∧ related R b c → related (closure R) a c $;
---| What holds after 1 step from `a` and is kept by each step, holds of all that `a` reaches
+--| What holds after 1 step from `a` and is kept by each step, holds of all that the closure relates `a` to
 theorem closure_induction (R P: class) (a b: set) {x y: set}:
   $ ∀ y (related R a y → y ∈ P) → ∀ x ∀ y (x ∈ P ∧ related R x y → y ∈ P) → related (closure R) a b → b ∈ P $;
 theorem related_closure_trans (R: class) (a b c: set): $ related (closure R) a b ∧ related (closure R) b c → related (closure R) a c $;
