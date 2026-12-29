@@ -1,19 +1,29 @@
 # Rank 1, ops with objects, to rank 0, as ../object/lower.scm: block B becomes B + 1, the name X becomes X + 2, 1 and 2 are the start and the
-# end of the free part of the heap, 0 and 4095 are for 1 value at a time
+# end of the free part of the heap, 0 and 4095 are for 1 value at a time. With a collector (../../yart/heap) the word at the end of the free part is
+# the address of its area, and the 3 names below 4095 are for `op-new`
 
-(define heap (<< 1 40))
+(define heap-octets (<< 1 40))
 (define scratch 4095)
+# in the area: up to where the objects are, from where on the other words are; and 8
+(define low-end 4094)
+(define high-end 4093)
+(define eight 4092)
+(define area-size #x20000)
+(define area-objects 128)
 
-# -- What is known of a name: it is an object, or this number
+# -- What is known of a name: it is an object, or this number; and the width of what is none, 0 for an address in the code, 65 for one that no op takes
 
 (define other 0)
 (define object 1)
 (define number 2)
 (macro (known-about x) (get (known-name x) place what))
-(macro (known-kind x) (if (= (>> (known-about x) 16) (state scope)) (mask 16 (known-about x)) other))
+(macro (known-kind x) (if (= (>> (known-about x) 16) (state scope)) (mask 8 (known-about x)) other))
+(macro (known-width x) (>> (mask 16 (known-about x)) 8))
 (macro (known-number x) (get (known-name x) place value))
-(macro (known! x k v) (call assign (A (known-name x) (+ (<< (state scope) 16) k) v)))
+(macro (known! x k n v) (call assign (A (known-name x) (+ (<< (state scope) 16) (<< n 8) k) v)))
+(macro (within-64 n) (if (<= n 64) n 65))
 (macro (a-new-name x) (wanted (< (- x 1) (- names 3)) bad-name))
+(macro (a-list-name x) (wanted (< x (if (= (state heap) 0) (- names 3) (- names 6))) bad-name))
 
 # -- What is pushed
 
@@ -73,13 +83,15 @@
 
 # -- The start of the program, its blocks and jumps
 
-# maps the heap, or has an empty one
+# maps the heap, or has an empty one; the collector's block does all that by itself
 (lowering row-start 1 (A) (begin)
-	((push-list op-block 0 0 0 0 0 0 0 0)
-		(push-const 0 (state heap-size)) (push op-mmap 0 1 0 0 0) (push-add 2 1 0) (push op-ltu 0 0 2 1 0)
-		(push-branch 0)
-			(push-const 1 0) (push-list op-jump 1 2 1 1 0 0 0 0)
-			(push-list op-jump 1 2 1 2 0 0 0 0))
+	(if (= (state heap) 0)
+		((push-list op-block 0 0 0 0 0 0 0 0)
+			(push-const 0 (state heap-size)) (push op-mmap 0 1 0 0 0) (push-add 2 1 0) (push op-ltu 0 0 2 1 0)
+			(push-branch 0)
+				(push-const 1 0) (push-list op-jump 1 2 1 1 0 0 0 0)
+				(push-list op-jump 1 2 1 2 0 0 0 0))
+		((push-list op-block 0 0 0 0 0 0 0 0) (push op-addr 0 scratch 1 0 0) (push-list op-jump (+ (state heap) 1) 1 scratch 0 0 0 0 0)))
 	(jump next (A)))
 
 (lowering row-block 1 (A)
@@ -89,7 +101,8 @@
 		(loop objects ((i 0))
 			(when (< i (item e))
 				(when (< (+ i 1) names)
-					(when (= (item-word i) any-type) (known! (+ i 1) object 0))
+					(let n (item-word i))
+					(known! (+ i 1) (if (= n any-type) object other) (if (= n any-type) 0 (within-64 n)) 0)
 					(objects (+ i 1))))))
 	((push-list op-block (+ (item b) 1) 2 64 64 0 (item list) (item e) (item shift)))
 	(jump next (A)))
@@ -103,17 +116,28 @@
 # -- Ops of the bottom, with 1, 2 or 3 operands
 
 (macro (bottom-op) (- (item op) up))
-(macro (lifted-name x) (begin (a-new-name x) (known! x other 0)))
+(macro (lifted-name x n) (begin (a-new-name x) (known! x other n 0)))
 (lowering row-lift-1 1 (A)
-	(begin (a-name (item b)) (when (= (item op) any-load) (an-access (item n))) (lifted-name (item a)))
+	(begin
+		(a-name (item b))
+		(when (= (item op) any-load) (an-access (item n)))
+		(let w
+			(if (= (item op) any-load) (<< (item n) 3)
+				(if (!= (item n) 0) (within-64 (item n)) (if (= (item op) any-from-any) 0 (if (= (item op) any-mmap) 64 (known-width (item b)))))))
+		(lifted-name (item a) w))
 	((push (bottom-op) (item n) (+ (item a) 2) (+ (item b) 2) 0 (item v)))
 	(jump next (A)))
 (lowering row-lift-2 1 (A)
-	(begin (a-name (item b)) (a-name (item c)) (lifted-name (item a)))
+	(begin
+		(a-name (item b)) (a-name (item c))
+		(let w
+			(if (= (item op) any-lts) 1
+				(if (!= (item n) 0) (within-64 (item n)) (if (<= (- (item op) any-eq) 1) 1 (known-width (item b))))))
+		(lifted-name (item a) w))
 	((push (bottom-op) (item n) (+ (item a) 2) (+ (item b) 2) (+ (item c) 2) 0))
 	(jump next (A)))
 (lowering row-lift-3 1 (A)
-	(begin (a-name (item b)) (a-name (item c)) (a-name (item d)) (lifted-name (item a)))
+	(begin (a-name (item b)) (a-name (item c)) (a-name (item d)) (lifted-name (item a) 64))
 	((push-put (bottom-op) 0 (+ (item a) 2) (+ (item b) 2) (+ (item c) 2) (+ (item d) 2)))
 	(jump next (A)))
 (lowering row-lift-do-1 1 (A) (a-name (item b)) ((push (bottom-op) 0 0 (+ (item b) 2) 0 0)) (jump next (A)))
@@ -122,11 +146,11 @@
 	((push (bottom-op) (item n) 0 (+ (item b) 2) (+ (item c) 2) 0))
 	(jump next (A)))
 (lowering row-const 1 (A)
-	(begin (a-new-name (item a)) (known! (item a) number (item v)))
+	(begin (a-new-name (item a)) (known! (item a) number (within-64 (item n)) (item v)))
 	((push op-const (item n) (+ (item a) 2) 0 0 (item v)))
 	(jump next (A)))
 (lowering row-addr 1 (A)
-	(begin (a-new-name (item a)) (a-block (item b)) (known! (item a) other 0))
+	(begin (a-new-name (item a)) (a-block (item b)) (known! (item a) other 0 0))
 	((push op-addr 0 (+ (item a) 2) (+ (item b) 1) 0 0))
 	(jump next (A)))
 
@@ -137,13 +161,13 @@
 		(a-new-name (item a))
 		(a-name (item b))
 		(let kind (known-kind (item b)))
-		(known! (item a) object 0))
+		(known! (item a) object 0 0))
 	(if (= kind object)
 		((push op-zext 64 (+ (item a) 2) (+ (item b) 2) 0 0))
 		((push op-to-word 0 (+ (item a) 2) (+ (item b) 2) 0 0)))
 	(jump next (A)))
 (lowering row-empty 1 (A)
-	(begin (a-new-name (item a)) (known! (item a) object 0))
+	(begin (a-new-name (item a)) (known! (item a) object 0 0))
 	((push-const (+ (item a) 2) 0))
 	(jump next (A)))
 
@@ -161,7 +185,7 @@
 		(let kind (known-kind (item c)))
 		(let i (known-number (item c)))
 		(a-slot kind i)
-		(known! (item a) object 0))
+		(known! (item a) object 0 0))
 	(if (= kind number)
 		((known-slot i) (push op-load 8 (+ (item a) 2) 0 0 0))
 		((any-slot) (push op-load 8 (+ (item a) 2) 0 0 0)))
@@ -185,7 +209,7 @@
 		(a-name (item b))
 		(a-name (item c))
 		(let start (at-the-start))
-		(known! (item a) other 0))
+		(known! (item a) other (<< (item n) 3) 0))
 	(if start
 		((push op-load (item n) (+ (item a) 2) (+ (item b) 2) 0 0))
 		((push-add 0 (+ (item b) 2) (+ (item c) 2)) (push op-load (item n) (+ (item a) 2) 0 0 0)))
@@ -199,49 +223,136 @@
 
 # -- New objects: a slots and b octets; the list has the v arguments of block c, then those of block d
 
-(macro (push-made new-start made)
-	(push-list op-jump (+ (item c) 1) 3 new-start 2 made (item list) (item v) (+ (item shift) 2)))
-(macro (push-failed)
-	(push-list op-jump (+ (item d) 1) 2 1 2 0 (+ (item list) (* (item v) 8)) (- (item e) (item v)) (+ (item shift) 2)))
-# 0 is the size, and becomes the end, if the heap has the room
-(macro (with-room) (items (push-add 0 1 0) (push op-ltu 0 scratch 2 0 0) (push-branch scratch) (push-failed)))
-(macro (placed) (items (push-add scratch 1 scratch) (push-made 0 scratch)))
-(macro (none-of x) (push op-eq 0 scratch x 0 0))
-(lowering row-new 1 (A)
+# L is the next free number of a block
+(macro (a-split l)
 	(begin
-		(wanted (<= (item v) (item e)) bad-list)
+		(let l (- (state block-count) (state shift)))
+		(wanted (< (state block-count) (state blocks-end)) full)
+		(state! block-count (+ (state block-count) 1))))
+# what has as many parts as its list: 1 of them, then the rest
+(macro (rest-of o y z u i) (push-long o (- (item e) 1) (item a) y z u i (+ (item list) 8) (item shift)))
+
+# SIZED is whether both numbers are known, fit and aren't both 0
+(macro (a-new r b slots octets sized)
+	(begin
 		(a-block (item c))
 		(a-block (item d))
 		(let r (item a))
 		(let b (item b))
-		(wanted (< r (- names 3)) bad-name)
-		(wanted (< b (- names 3)) bad-name)
+		(a-list-name r)
+		(a-list-name b)
+		(when (!= (state heap) 0) (wanted (<= (item e) 8192) bad-list))
 		(loop check-names ((i 0))
-			(when (< i (item e)) (wanted (< (item-word i) (- names 3)) bad-name) (check-names (+ i 1))))
+			(when (< i (item e)) (a-list-name (item-word i)) (check-names (+ i 1))))
 		(let slots (known-number r))
 		(let octets (known-number b))
-		(let both (if (= (known-kind r) number) (= (known-kind b) number) 0))
-		(let small (if (< slots (<< 1 32)) (< octets (<< 1 32)) 0))
-		(let some (!= (+ slots octets) 0)))
-	(if (if both (if small some 0) 0)
-		((push-const 0 (<< (+ slots (>> (+ octets 15) 3)) 3))
-			(with-room)
-			(push-const scratch (<< (+ slots 1) 3))
-			(placed))
-		((push op-lshr 0 scratch (+ r 2) 0 32) (push op-lshr 0 0 (+ b 2) 0 32) (push-add scratch scratch 0) (push-const 0 0) (none-of scratch)
-			(push-branch scratch)
-				(push-add scratch (+ r 2) (+ b 2)) (none-of scratch)
-				(push-branch scratch)
-					(push-made 1 0)
-					(push-const 0 15) (push-add 0 (+ b 2) 0) (push op-lshr 0 0 0 0 3) (push-add 0 (+ r 2) 0) (push op-shl 64 0 0 0 3)
-					(with-room)
-					(push-const scratch 1) (push-add scratch (+ r 2) scratch) (push op-shl 64 scratch scratch 0 3)
-					(placed)
-				(push-failed)))
+		(let both-known (if (= (known-kind r) number) (= (known-kind b) number) 0))
+		(let small (if (< slots (if (= (state heap) 0) (<< 1 32) (<< 1 31))) (< octets (<< 1 32)) 0))
+		(let some (!= (+ slots octets) 0))
+		(let sized (if both-known (if small some 0) 0))))
+
+(macro (push-made new-start made)
+	(push-list op-jump (+ (item c) 1) 3 new-start 2 made (item list) (item v) (+ (item shift) 2)))
+(macro (push-failed)
+	(push-list op-jump (+ (item d) 1) 2 1 2 0 (+ (item list) (* (item v) 8)) (- (item e) (item v)) (+ (item shift) 2)))
+(macro (push-same o) (push-long o (item e) (item a) (item b) (item c) (item d) (item v) (item list) (item shift)))
+# 0 is the size, and becomes the end; the next item is what happens if the heap has no room for that
+(macro (without-room) (items (push-add 0 1 0) (push op-ltu 0 scratch 2 0 0) (push-branch scratch)))
+(macro (placed) (items (push-add scratch 1 scratch) (push-made 0 scratch)))
+(macro (none-of x) (push op-eq 0 scratch x 0 0))
+(macro (known-size slots octets) (push-const 0 (<< (+ slots (>> (+ octets 15) 3)) 3)))
+# with the slots below 2^K, K at most 32, else it fails as the last item says, after the one behind this for the size 0
+(macro (when-large r b k)
+	(items
+		(push op-lshr 0 scratch (+ r 2) 0 k) (push op-lshr 0 0 (+ b 2) 0 32) (push-add scratch scratch 0) (push-const 0 0) (none-of scratch)
+		(push-branch scratch)
+			(push-add scratch (+ r 2) (+ b 2)) (none-of scratch)
+			(push-branch scratch)))
+(macro (any-size r b)
+	(items (push-const 0 15) (push-add 0 (+ b 2) 0) (push op-lshr 0 0 0 0 3) (push-add 0 (+ r 2) 0) (push op-shl 64 0 0 0 3)))
+# the word below the octets, for the collector
+(macro (known-word slots octets)
+	(items
+		(push-const scratch (<< slots 3)) (push-add scratch 1 scratch)
+		(push-const eight (+ (<< 1 63) (<< slots 32) octets)) (push op-store 8 0 scratch eight 0)
+		(push-const eight 8) (push-add scratch scratch eight) (push-made 0 scratch)))
+(macro (any-word r b)
+	(items
+		(push op-shl 64 scratch (+ r 2) 0 3) (push-add scratch 1 scratch)
+		(push-const eight #x80000000) (push-add eight (+ r 2) eight) (push op-shl 64 eight eight 0 32) (push-add eight eight (+ b 2))
+		(push op-store 8 0 scratch eight 0)
+		(push-const eight 8) (push-add scratch scratch eight) (push-made 0 scratch)))
+(lowering row-new 1 (A)
+	(begin (wanted (<= (item v) (item e)) bad-list) (a-new r b slots octets sized))
+	(if sized
+		(if (= (state heap) 0)
+			((known-size slots octets) (without-room) (push-failed) (push-const scratch (<< (+ slots 1) 3)) (placed))
+			((known-size slots octets) (without-room) (push-same op-collect) (known-word slots octets)))
+		(if (= (state heap) 0)
+			((when-large r b 32) (push-made 1 0)
+				(any-size r b) (without-room) (push-failed)
+				(push-const scratch 1) (push-add scratch (+ r 2) scratch) (push op-shl 64 scratch scratch 0 3) (placed)
+				(push-failed))
+			((when-large r b 31) (push-made 1 0)
+				(any-size r b) (without-room) (push-same op-collect)
+				(any-word r b)
+				(push-failed))))
 	(jump next (A)))
+
+# -- The collector. All names of the list go to its area, those of objects from the start on, the others from the end on, and come back in a block of
+# their own, which tries again
+
+(macro (at-the-area)
+	(items
+		(push op-load 8 low-end 2 0 0) (push-const eight 8)
+		(push-const high-end area-size) (push-add high-end low-end high-end)
+		(push-const scratch area-objects) (push-add low-end low-end scratch)))
+(macro (save-word x) (items (push op-sub 64 high-end high-end eight 0) (push op-store 8 0 high-end x 0)))
+(macro (bring-word x) (items (push op-sub 64 high-end high-end eight 0) (push op-load 8 x high-end 0 0)))
+(macro (collected l)
+	(items (push op-addr 0 scratch (+ l 1) 0 0) (push-long op-jump 5 0 (+ (state heap) 2) 0 0 0 (field A arena asked) 0)
+		(push-list op-block (+ l 1) 2 64 64 0 0 0 0)))
+(lowering row-collect 1 (A)
+	(begin (wanted (<= (item v) (item e)) bad-list) (a-new r b slots octets sized) (a-split l))
+	(if sized
+		((at-the-area) (push-same op-save) (collected l) (at-the-area) (push-same op-bring) (push-same op-again))
+		((at-the-area) (save-word (+ r 2)) (save-word (+ b 2)) (push-same op-save) (collected l)
+			(at-the-area) (bring-word (+ r 2)) (bring-word (+ b 2)) (push-same op-bring) (push-same op-again)))
+	(jump next (A)))
+(lowering row-again 1 (A)
+	(begin (wanted (<= (item v) (item e)) bad-list) (a-new r b slots octets sized))
+	(if sized
+		((known-size slots octets) (without-room) (push-failed) (known-word slots octets))
+		((when-large r b 31) (push-made 1 0) (any-size r b) (without-room) (push-failed) (any-word r b) (push-failed)))
+	(jump next (A)))
+# the rest of the list; what is in the other fields was for the whole item
+(macro (names-left o) (rest-of o 0 0 0 0))
+(lowering row-save 1 (A)
+	(begin)
+	(if (= (item e) 0) ()
+		(if (= (known-kind (item-word 0)) object)
+			((push op-store 8 0 low-end (+ (item-word 0) 2) 0) (push-add low-end low-end eight) (names-left op-save))
+			(if (= (known-width (item-word 0)) 64)
+				((save-word (+ (item-word 0) 2)) (names-left op-save))
+				(if (= (known-width (item-word 0)) 0)
+					((push op-to-word 0 scratch (+ (item-word 0) 2) 0 0) (save-word scratch) (names-left op-save))
+					((push op-zext 64 scratch (+ (item-word 0) 2) 0 0) (save-word scratch) (names-left op-save))))))
+	(jump next (A)))
+(lowering row-bring 1 (A)
+	(begin)
+	(if (= (item e) 0) ()
+		(if (= (known-kind (item-word 0)) object)
+			((push op-load 8 (+ (item-word 0) 2) low-end 0 0) (push-add low-end low-end eight) (names-left op-bring))
+			(if (= (known-width (item-word 0)) 64)
+				((bring-word (+ (item-word 0) 2)) (names-left op-bring))
+				(if (= (known-width (item-word 0)) 0)
+					((bring-word scratch) (push op-to-code 0 (+ (item-word 0) 2) scratch 0 0) (names-left op-bring))
+					((bring-word scratch) (push op-trunc (known-width (item-word 0)) (+ (item-word 0) 2) scratch 0 0) (names-left op-bring))))))
+	(jump next (A)))
+
 (lowering row-ask 1 (A)
 	(begin
-		(a-name (item b)) (a-name (item c)) (a-name (item d)) (lifted-name (item a))
+		(a-name (item b)) (a-name (item c)) (a-name (item d)) (lifted-name (item a) 64)
 		(wanted (<= (item e) 1) bad-list)
 		(when (= (item e) 1) (a-name (item-word 0))))
 	((push-long op-ask (item e) (+ (item a) 2) (+ (item b) 2) (+ (item c) 2) (+ (item d) 2) (item v) (item list) (+ (item shift) 2)))

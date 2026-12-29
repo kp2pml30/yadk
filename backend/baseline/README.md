@@ -24,18 +24,18 @@ and from the root of the repository
 
 prints
 
-	115624 octets of records to 60517 octets of ELF in 1.764 ms
+	305320 octets of records to 252708 octets of ELF in 4.162 ms
 	Hello, world!
 
-The time is that of the baseline alone, with its start and all input and output; 1.6 to 2.9 ms in 7 runs. The program, its library and the runtime are all
-in there. The first run also builds the compiler as the file `BASELINE`, which takes about 20 s; delete that file when the sources change.
-`example/lisp/queens.scm` works as well: 156208 octets of records in 2.2 ms. There is no collector yet, so memory only grows.
+The time is that of the baseline alone, with its start and all input and output; the middle one of 7 runs, 3.8 to 4.6 ms. The program, its library, the runtime and the
+[collector](../../yart/heap/README.md) are all in there. The first run also builds the compiler as the file `BASELINE`, which takes about 20 s; delete that file when the sources change.
+`example/lisp/queens.scm` works as well. With `HEAP=none` there is no collector: `hello` has 98943 octets then, and memory only grows.
 
 With `--wasm` in front of the other arguments it is a module, with the runtime for WASIp1, to run as `wasmtime /tmp/hello.wasm`:
 
-	266304 octets of records to 71859 octets of WASM in 2.500 ms
+	302752 octets of records to 184526 octets of WASM in 3.748 ms
 
-That is the middle one of 7 runs, 1.8 to 2.9 ms; the ELF of the same day has 98943 octets and took 2.3 to 3.2 ms.
+That is the middle one of 7 runs too, 2.8 to 4.2 ms. Without a collector it has 71859 octets.
 
 `/tmp/hello.d` has the records in between as text: `rank-2` is the input, `rank-1` and `rank-0` are what the same compiler writes for the outputs 2 and 1. A field
 that is 0 is left out, also where 0 is a name. This lambda, which returns a variable of its environment, is block 159:
@@ -72,7 +72,8 @@ Words of 8 octets, the lowest octet first: 8 for the header, then the records.
 | 1 | The number of blocks |
 | 2 | The rank: 0 for the bottom subset, 1 for objects, 2 for the Lisp's dialect |
 | 3 | What comes out: 0 is the ELF, 1 records of rank 0, 2 records of rank 1, which must be a lower rank than that of the program, 3 the WASM module |
-| 4 to 7 | 0 |
+| 4 | The block `heap-start` of the [collector](../../yart/heap/README.md), whose `heap-collect` is the next block; 0 is none. Only in the ranks 1 and 2 |
+| 5 to 7 | 0 |
 
 A record has the 8 words `op n e a b c d v`, then `e` words, its list. `a` is the name that the op sets, `n` a width or the octets of an access.
 **What an op doesn't use is 0**, so each program has only 1 form for its order of blocks.
@@ -87,6 +88,7 @@ A record names only blocks of the input, whose numbers are below that of the hea
 that just stops is refused, as is one that goes on.
 
 A program of rank 0 or 1 has only records of its rank. One of rank 2 has blocks of rank 2 and of rank 1, for the runtime, and each block has 1 rank.
+With a collector there are blocks of rank 0 too, which are the collector.
 
 ### Rank 0
 
@@ -132,6 +134,9 @@ the type of objects, 49 takes such an address back.
 | 77 | `n a b c` | `n` octets of `b` from `c` on |
 | 78 | `n b c d` | `d` to the `n` octets of `b` from `c` on |
 | 79 | `a b c d v` list | A new object of as many slots and octets as the names `a` and `b` say. It goes on in block `c` with the object and the first `v` names of the list, or without memory in block `d` with the other names |
+
+With a collector, 79 calls it when there is no room: the names of its list are kept in the collector's area meanwhile, and then it tries once more. Then names from
+4090 on are refused in its list, as are more than 8192 of them and those wider than 64 bits.
 
 ### Rank 2
 
@@ -206,24 +211,26 @@ What has to be checked by the compiler that writes the records, as the output ma
 
 With records as output, the names and widths of the ranks 0 and 1 aren't all checked. Such records may be refused when they are read again.
 
+An ELF has less than 2^31 octets of code, and more is refused. 700,000 records and words of lists always fit.
+
 Refused although `ol-program` takes it: `forget` in rank 1 (52) with a name from 4096 on.
 
 ## How long it takes
 
 The steps are linear in the octets of the input. This is by the counts below and not
 proved here. A step is 1 op or jump of the compiler's own code after the lowering of M-YAIR, not an instruction of the processor and no
-time. For `N` octets of input there are at most `(3200 + 128 * r) * N` steps, and a constant for the start and the end:
+time. For `N` octets of input there are at most `(6000 + 512 * r) * N` steps, and a constant for the start and the end:
 
-- 3200 for the items: a row takes at most 2048 steps and 256 for each word of its item, a call of Linux 4096, and a jump 8192 and 512 for each word. The
+- 6000 for the items: a row takes at most 2048 steps and 256 for each word of its item, a call of Linux 4096, and a jump 8192 and 512 for each word. The
   record pays for all items that are made of it
-- `r` is 1 turn of the loop that patches the places which wait for a block. An octet of input becomes at most 64 octets of ELF, and each of these is counted
+- `r` is 1 turn of the loop that patches the places which wait for a block. An octet of input becomes at most 256 octets of ELF, and each of these is counted
   as 2 places
 
 For WASM nothing waits for a block, and `r` is 0. The end takes a constant for each block, each type and each piece, of which an arm makes at most 1, and
 2 turns of loops for each 8 octets of code.
 
 This is a bound for the worst input, with round numbers, and far from what a program takes: most rows have 60 to 800 steps, and a place that waits has 4
-octets of its own. Only times were measured, no steps: the 1.764 ms above are 15 ns for each octet of records.
+octets of its own. Only times were measured, no steps: the 4.162 ms above are 14 ns for each octet of records.
 
 ## Files
 
@@ -231,8 +238,8 @@ octets of its own. Only times were measured, no steps: the 1.764 ms above are 15
 - `loop.myair`: the loop, the blocks and arms, and the output as records
 - `amd64.myair` or `wasm.myair`, `objects.myair`, `lisp.myair`: the rows of rank 0, 1 and 2
 - `start.myair`: stdin; `alone.myair`: from there to the compiler; `main.myair`: stdout, exits
-- `parts.myair`: the sizes of the arena's parts, written by `parts.scm` from the rows. An ELF from rank 0 or 1 gets 40 octets of address space for each octet of
-  the input, all else 136
+- `parts.myair`: the sizes of the arena's parts, written by `parts.scm` from the rows. An ELF from rank 0 or 1 gets 144 octets of address space for each octet of
+  the input, all else 400
 - `lisp.sh`, `records.scm`, `hello.scm`: a program of the Lisp through all of it. `records.scm` takes the encoder of the tests
 - `tests/check.sh [YA-ELAB [COUNT [SEED [all]]]]`: all tests but that of the sizes, which is `tests/parts.sh`. They need a wasmtime, `WASMTIME` or
   that of the PATH

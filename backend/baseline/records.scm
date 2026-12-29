@@ -1,8 +1,9 @@
 # Records for the baseline compiler from the Lisp, and as text to read
-#   records.scm make CORE OUT [wasm]: the core text CORE as records of rank 2, by the 1st pass of the Lisp; `wasm` for the runtime of WASIp1
+#   records.scm make CORE HEAP OUT [wasm]: the core text CORE as records of rank 2, by the 1st pass of the Lisp, with the collector of the text HEAP, or
+#     `none`; `wasm` for the runtime of WASIp1
 #   records.scm show IN: the records IN, 1 in a line, with the fields that aren't 0
 (import (owl toplevel) (ya sys) (only (frontend lisp push text) lps-text) (only (frontend lisp tests runtime) nats runtime)
-	(only (frontend lisp lower run-wasip1) lz-run-wasip1) (backend baseline tests records) (only (backend baseline tests dialect) dialect-records-of))
+	(only (frontend lisp lower run-wasip1) lz-run-wasip1) (backend baseline tests records) (only (backend baseline tests dialect) dialect-records-of) (backend baseline tests heap))
 
 (define bottom
 	'("block" "const" "addr" "add" "sub" "eq" "ltu" "zext" "trunc" "shl" "lshr" "to-word" "to-code" "load" "store" "forget" "read" "write" "mmap"
@@ -29,5 +30,6 @@
 			(for-each (λ (r) (write-stdout sys (shown r))) (split-records (list-tail (numbers (bytevector->list in)) 8)))
 			(let ((q (lps-text (nats (bytevector->list in)))))
 				(if (eq? q 'None) (error "records: refused by the 1st pass:" (cadr args)))
-				(write-file fs (caddr args) (dialect-records-of (if (null? (cdddr args)) (runtime fs) (lz-run-wasip1)) (cadr q)))))
+				(let ((l (dialect-records-of (if (null? (list-tail args 4)) (runtime fs) (lz-run-wasip1)) (cadr q))))
+					(write-file fs (cadddr args) (if (string=? (caddr args) "none") l (with-heap (heap-records fs (caddr args)) l))))))
 		0))

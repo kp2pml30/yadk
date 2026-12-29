@@ -7,8 +7,9 @@
 # -- The input: a header, then records, each with the words of its list behind it
 
 (define version 1)
-# RANK is the highest one of the records; TO is what comes out: 0 is the ELF, 1 records of rank 0, 2 those of rank 1, 3 the WASM module
-(struct header version blocks rank to (pad 32))
+# RANK is the highest one of the records; TO is what comes out: 0 is the ELF, 1 records of rank 0, 2 those of rank 1, 3 the WASM module. HEAP is the first of the
+# 2 blocks of ../../yart/heap that the program jumps to, or 0 without a collector
+(struct header version blocks rank to heap (pad 24))
 # a is what the op sets, the others are names, or numbers of blocks; n is a width or the octets of an access, v a number or a shift. The
 # list of a block, whose number is b, has a width for each parameter, 0 for an address in the code, or `any-type`. A block may also stand
 # at the end of an arm; then the other arm comes behind it
@@ -23,9 +24,11 @@
 (define op-eq 5)
 (define op-ltu 6)
 (define op-zext 7)
+(define op-trunc 8)
 (define op-shl 9)
 (define op-lshr 10)
 (define op-to-word 11)
+(define op-to-code 12)
 (define op-load 13)
 (define op-store 14)
 (define op-ask 16)
@@ -55,6 +58,9 @@
 (define any-addr (+ up op-addr))
 (define any-eq (+ up op-eq))
 (define any-to-any (+ up op-to-word))
+(define any-from-any (+ up op-to-code))
+(define any-mmap (+ up op-mmap))
+(define any-lts (+ up op-lts))
 (define any-load (+ up op-load))
 (define any-store (+ up op-store))
 (define any-branch (+ up op-branch))
@@ -82,10 +88,15 @@
 (define op-outwards 104)
 (define op-load-names 105)
 (define op-put-words 106)
+# rank 1 with a collector: what `op-new` does without room, and then once more; and a name of its list to the area, or from there
+(define op-collect 107)
+(define op-again 108)
+(define op-save 109)
+(define op-bring 110)
 (code-table rows
 	(op-block sink-block) (op-const sink-const) (op-addr sink-addr) (op-add sink-add) (op-sub sink-sub) (op-eq sink-compare)
-	(op-ltu sink-compare) (op-zext sink-zext) (8 sink-trunc) (op-shl sink-shl) (op-lshr sink-lshr) (op-to-word sink-to-word)
-	(12 sink-to-code) (op-load sink-load) (op-store sink-store) (15 sink-forget) (op-ask sink-ask) (17 sink-write) (op-mmap sink-mmap)
+	(op-ltu sink-compare) (op-zext sink-zext) (op-trunc sink-trunc) (op-shl sink-shl) (op-lshr sink-lshr) (op-to-word sink-to-word)
+	(op-to-code sink-to-code) (op-load sink-load) (op-store sink-store) (15 sink-forget) (op-ask sink-ask) (17 sink-write) (op-mmap sink-mmap)
 	(op-branch sink-branch) (op-jump sink-jump) (op-jump-indirect sink-jump-indirect) (op-exit sink-exit)
 	(op-mul sink-mul) (op-divu sink-divide) (op-remu sink-divide)
 	(op-and sink-and) (op-or sink-or) (op-xor sink-xor) (op-shl-by sink-shift-by) (op-lshr-by sink-shift-by) (op-ashr-by sink-shift-by)
@@ -101,14 +112,15 @@
 	(op-program row-program) (op-body row-body) (op-rest row-rest) (op-word row-word) (87 row-two) (88 row-octets) (op-enter row-enter)
 	(90 row-constant) (91 row-variable) (92 row-is-false) (93 row-closure) (94 row-group) (op-lambda row-lambda) (96 row-frame)
 	(97 row-lisp-branch) (98 row-return) (99 row-apply) (op-bind row-bind) (op-integer row-integer) (op-symbol row-symbol)
-	(op-fill row-fill) (op-outwards row-outwards) (op-load-names row-load-names) (op-put-words row-put-words))
+	(op-fill row-fill) (op-outwards row-outwards) (op-load-names row-load-names) (op-put-words row-put-words)
+	(op-collect row-collect) (op-again row-again) (op-save row-save) (op-bring row-bring))
 # the sink that writes records: all ops, `op-arm`, `op-finish`
 (code-table record-rows (0 record-item) (1 go) (2 record-finish))
 
 # -- An item: a record whose list is the F first ones of FRONTS, then the words at LIST, each and SHIFT
 
 (struct work op n e a b c d v front (fronts 24) list shift (pad 16))
-(define stack-size (* 64 (size work)))
+(define stack-size (* 80 (size work)))
 
 # -- The names of the block: where the value of each is, for amd64
 
@@ -127,7 +139,7 @@
 (struct word it)
 # what the block has: MARK is the last change before the branch. For amd64 QUAD is the address of the 4 octets with the length of the 1st arm,
 # FUSED the name of the condition + 1 if that is a comparison; for WASM QUAD is the function, FUSED how many locals it has
-(struct branch mark gen scope wide quad fused (ring (* 12 8)))
+(struct branch mark gen scope wide lowest ops quad fused (ring (* 12 8)))
 
 # For WASM, in the output: octets up to STOP, behind which those of the piece NEXT follow, if it isn't 0; and in front of the 1st piece of a
 # function its type, how many parameters it has, how many locals with these at most, and its last piece
@@ -148,6 +160,8 @@
 	blocks blocks-end block-count blocks-seen shift
 	# how many blocks the header has: a record names no others
 	given
+	# the block that sets up the heap, the one that collects follows it; or 0
+	heap
 	# rank 2: 0 before the start, 1 in it, 2 behind it; the next slot of `rt` and how many it has; the next slot of the group at work and its end
 	stage slot slots lambda lambda-end
 	# whether a body is open; the last number for a block; that of the sink's open one, and of the one of rank 1; and how many names that of rank 2 has
@@ -169,6 +183,8 @@
 	(evict-frame 64) (take-frame 64) (given-frame 64) (free-frame 64) (compare-frame 64) (arguments-frame 128)
 	# lists for items of rank 1: a few words; 0, 1, 2 ..; and the types `any any` with those of the names of rank 2 behind them
 	(args (* 4 8)) (numbers (* names 8)) (types (* names 8))
+	# what the block that collects is given
+	(asked (* 5 8))
 	# what is known of the names of rank 0, and of those of rank 1
 	(places (* names (size place))) (known (* names (size place)))
 	# the octets of the heap that rank 1 asks for
@@ -183,19 +199,20 @@
 
 # the header's version, counts, output or a word behind these that isn't 0, or the end of the input in a record
 (define bad-input 1)
-# an op of another rank than its block, or a block of a rank that the program can't have: rank 0 is only in a program of rank 0
+# an op of another rank than its block, or a block of a rank that the program can't have: rank 0 is only in a program of rank 0 or one with
+# a collector
 (define bad-rank 2)
 # an op outside of a block, a block in a body, a body without an end, another block than 0 at the start, or a block 0 with parameters; in rank 2 a
 # block in an open arm, an op at another stage than its own, or another number of constants or lambdas than was said
 (define bad-order 3)
 # a block that is not there, or is there twice; in rank 2 a start, a lambda or a frame with the number of one of the runtime's blocks
 (define bad-block 4)
-# a name that is not below `names`; in rank 1, 0 or one of the last 2, for `op-new` of the last 3; in rank 2, one that
+# a name that is not below `names`; in rank 1, 0 or one of the last 2, for `op-new` of the last 3, or 6 with a collector; in rank 2, one that
 # is not set, or that isn't the next one or below 4086
 (define bad-name 5)
 # an operand's width that isn't that of the op; a width that is not 1 to 64, though a parameter may have more; an access of octets other than 1 or 8
 (define bad-width 6)
-# too many words in a list, for WASM more than 1000 parameters or arguments, or in rank 2 another number than the op needs
+# too many words in a list, more than 8192 for `op-new` with a collector, for WASM more than 1000 parameters or arguments, or in rank 2 another number than the op needs
 (define bad-list 7)
 # a slot whose place is not below 2^64; the number of a call from 2^31 on, for WASM all but 0; in rank 2 a count or a slot from 2^27 on, fewer constants than the runtime reads, a constant or lambda not in the next slot, a constant that isn't there, or a word that no small value has
 (define bad-number 8)
@@ -208,7 +225,8 @@
 
 # the octets of a part of the arena for an input of N, the last 64 of which may be incomplete; shares and slacks are in parts.myair
 (macro (part-of n share slack) (+ (* (+ (>> n 6) 1) share) slack))
-(macro (blocks-part n) (part-of n (size word) (size word)))
+# a record makes at most 2 blocks
+(macro (blocks-part n) (part-of n (* 2 (size word)) (* 4 (size word))))
 (macro (branch-part n) (part-of n branch-share branch-slack))
 # an ELF from the ranks 0 and 1 needs less than all else, which is LARGE
 (macro (is-large rank to) (if (= rank 2) 1 (!= to 0)))
@@ -251,8 +269,8 @@
 	(begin
 		(uses op-block (+ in-e block-b)) (uses op-const (+ in-n in-a in-v)) (uses op-addr (+ in-a block-b)) (uses op-add (+ in-n in-a in-b in-c))
 		(uses op-sub (+ in-n in-a in-b in-c)) (uses op-eq (+ in-a in-b in-c)) (uses op-ltu (+ in-a in-b in-c)) (uses op-zext (+ in-n in-a in-b))
-		(uses 8 (+ in-n in-a in-b)) (uses op-shl (+ in-n in-a in-b in-v)) (uses op-lshr (+ in-a in-b in-v)) (uses op-to-word (+ in-a in-b))
-		(uses 12 (+ in-a in-b)) (uses op-load (+ in-n in-a in-b)) (uses op-store (+ in-n in-b in-c)) (uses 15 (+ in-b in-c))
+		(uses op-trunc (+ in-n in-a in-b)) (uses op-shl (+ in-n in-a in-b in-v)) (uses op-lshr (+ in-a in-b in-v)) (uses op-to-word (+ in-a in-b))
+		(uses op-to-code (+ in-a in-b)) (uses op-load (+ in-n in-a in-b)) (uses op-store (+ in-n in-b in-c)) (uses 15 (+ in-b in-c))
 		(uses op-ask (+ in-e in-a in-b in-c in-d in-v)) (uses 17 (+ in-a in-b in-c in-d)) (uses op-mmap (+ in-a in-b)) (uses op-branch in-b)
 		(uses op-jump (+ in-e block-b)) (uses op-jump-indirect (+ in-e in-b)) (uses op-exit in-b)
 		(uses op-mul (+ in-n in-a in-b in-c)) (uses op-divu (+ in-a in-b in-c)) (uses op-remu (+ in-a in-b in-c))

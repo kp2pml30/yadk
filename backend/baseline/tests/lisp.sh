@@ -36,18 +36,18 @@ for f in "$dir"/*.lisp; do
 		refused=$((refused + 1))
 	fi
 done
-for n in "$dir"/{binds,long-bind}; do
+for n in "$dir"/{,heap-}{binds,long-bind}; do
 	for to in 0 1 2; do compile "$to" "$n.bind" "$n.to$to" || fail "$(basename "$n"): no output $to: $(<"$dir/err")"; done
 	for to in 1 2; do
 		compile 0 "$n.to$to" "$dir/again" && cmp "$n.to0" "$dir/again" || fail "$(basename "$n"): another ELF from its output $to"
 	done
 	chmod +x "$n.to0"
 done
-[[ $(limited "$dir/binds.to0") == bound ]] || fail "binds: other output"
-for to in 0 1 2; do
+for n in binds heap-binds; do [[ $(limited "$dir/$n.to0") == bound ]] || fail "$n: other output"; done
+for n in {,heap-}too-long-bind-{0,1,2}; do
 	got=0
-	compile "$to" "$dir/too-long-bind.bind" "$dir/out" || got=$?
-	((got == 1)) || fail "too-long-bind: exit $got, not refused"
+	compile "${n##*-}" "$dir/${n%-*}.bind" "$dir/out" || got=$?
+	((got == 1)) || fail "$n: exit $got, not refused"
 done
 for f in "$dir"/*.broken; do
 	for to in 0 1 2; do

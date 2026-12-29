@@ -2,11 +2,16 @@
 # A program of the Lisp to an ELF or a WASM module through the baseline compiler: the expander and the 1st pass of today, then the compiler in M-YAIR
 # Usage: lisp.sh [--wasm] IN.scm OUT [DIR], where DIR gets the records of each rank as text: rank-2, rank-1 and rank-0
 # BASELINE is the compiler, built first if there is none yet, else it is built for each run; YA_ELAB is the ya-elab, else the flake's
+# HEAP is the text of the collector for the target, or `none`, if not that of yart/heap
 set -euo pipefail
 target=
 [[ ${1:-} != --wasm ]] || { target=wasm; shift; }
 (($# == 2 || $# == 3)) || { sed -n 's/^# Usage: /usage: /p' "$0" >&2; exit 2; }
 in=$(realpath -- "$1") out=$(realpath -m -- "$2") show=${3:+$(realpath -m -- "$3")}
+platform=linux_amd64
+[[ -z $target ]] || platform=wasip1
+heap=$(realpath -m -- "${HEAP:-$(dirname "$0")/../../yart/heap/$platform.yair}")
+[[ ${HEAP:-} != none ]] || heap=none
 cd "$(dirname "$0")/../.."
 lisp=${YA_ELAB:-$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab}
 src=backend/baseline
@@ -20,7 +25,7 @@ if [[ ! -x $baseline ]]; then
 	mv -- "$dir/built" "$baseline"
 fi
 "$lisp" -I . frontend/lisp/expand/main.scm --called-lambdas frontend/lisp/library/{list,io}.scm "$in" >"$dir/core"
-"$lisp" -I elab -I . $src/records.scm make "$dir/core" "$dir/records" $target
+"$lisp" -I elab -I . $src/records.scm make "$dir/core" "$heap" "$dir/records" $target
 # TO: the records with this output in the 4th word of the header
 with_output() { head -c 24 "$dir/records"; printf '%b' "\\x0$1"; tail -c +26 "$dir/records"; }
 with_output "$([[ -n $target ]] && echo 3 || echo 0)" >"$dir/2"

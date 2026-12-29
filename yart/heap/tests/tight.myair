@@ -1,0 +1,14 @@
+# 1 object that nearly fills the first half stays, beside 80 MiB of others that don't. That has to work with as little memory as there is at the start, and
+# with any amount more. Exits with 0, or 3 if there is no memory
+(dialect int)
+(dialect ref)
+(dialect linux_amd64)
+
+(define large #x380000)
+(block main () (ref_new 0 large (kept ()) (no-room ())))
+(block no-room () (linux_amd64_exit 3))
+(block kept ((o any)) (any-write-octets 64 o (- large 8) 77) (jump round (o 0)))
+(block round ((o any) i)
+	(when (= i 20000) (linux_amd64_exit (if (= (any-read-octets 64 o (- large 8)) 77) 0 1)))
+	(ref_new 0 4096 (made (o i)) (no-room ())))
+(block made ((x any) (o any) i) (jump round (o (+ i 1))))
