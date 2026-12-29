@@ -1,8 +1,8 @@
 # Written by frontend/lisp/tests/blocks.scm from the .myair files here and yart/digits
 (dialect int)
 (dialect mem_raw)
-(dialect linux_amd64)
 (dialect ref)
+(dialect linux_amd64)
 
 (block start ()
 	(let size (const 64 589824))
@@ -2453,12 +2453,12 @@
 
 (block put-out ((fd (bv 64)) (buf (bv 64)) (n (bv 64)) (k any) (rt any))
 	(let r (linux_amd64_write fd buf n))
-	(let t+1 (int_ltu n r))
-	(branch t+1
+	(let t+2 (int_ltu n r))
+	(branch t+2
 		((jump failed (r k rt)))
-		((let t+2 (const 64 0))
-			(let t+3 (int_eq r t+2))
-			(branch t+3
+		((let t+3 (const 64 0))
+			(let t+4 (int_eq r t+3))
+			(branch t+4
 				((jump io-failed (k rt)))
 				((jump number (r k rt)))))))
 
@@ -2505,14 +2505,14 @@
 	(let t+1 (const 64 0))
 	(let buf (any-read-octets 64 rt t+1))
 	(let r (linux_amd64_read fd buf n))
-	(let t+2 (int_ltu n r))
-	(branch t+2
+	(let t+3 (int_ltu n r))
+	(branch t+3
 		((jump failed (r k rt)))
-		((let t+3 (int_lshr 3 r))
-			(let t+4 (int_shl 3 t+3))
-			(let t+5 (const 64 16))
-			(let t+6 (int_add t+4 t+5))
-			(ref_new t+1 t+6 (got (r buf k rt)) (no-memory ())))))
+		((let t+4 (int_lshr 3 r))
+			(let t+5 (int_shl 3 t+4))
+			(let t+6 (const 64 16))
+			(let t+7 (int_add t+5 t+6))
+			(ref_new t+1 t+7 (got (r buf k rt)) (no-memory ())))))
 
 (block open-part ((g (bv 64)) (d any) (s any) (z (bv 64)) (k any) (rt any))
 	(let t+1 (int_trunc 1 g))
@@ -2719,8 +2719,8 @@
 					(let t+7 (int_eq w t+6))
 					(branch t+7
 						((jump wrong-argument (rt)))
-						((let t+8 (int_lshr 1 w))
-							(linux_amd64_exit t+8))))
+						((let t+9 (int_lshr 1 w))
+							(linux_amd64_exit t+9))))
 				((jump wrong-argument (rt)))))
 		((jump wrong-argument (rt)))))
 

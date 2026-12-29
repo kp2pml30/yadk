@@ -1,0 +1,126 @@
+# As ./linux.myair for WASIp1, for the baseline compiler: ./wasip1.myair has no files, as the backend in SX knows only the calls on streams.
+# `wasip1_F` is the function F of the host, with the errno as its result. Those that give more write it to an address
+(dialect wasip1)
+
+# in the place that the table of files has for the 3 streams: the address and the length of a buffer, 32 bits each, then a count
+(macro (vector r) (+ (buffer r) buffer-size))
+(macro (transfer call r fd p n rt)
+	(begin
+		(let v (vector rt))
+		(mem_raw_store v 8 (+ p (<< n 32)) na) (mem_raw_store (+ v 8) 8 0 na)
+		(let e (call fd v 1 (+ v 8)))
+		(let count (mem_raw_load (+ v 8) 8 na))
+		(let r (if (= e 0) count (- 0 e)))))
+(macro (host-read r fd p n rt) (transfer wasip1_fd_read r fd p n rt))
+(macro (host-write r fd p n rt) (transfer wasip1_fd_write r fd p n rt))
+(macro (host-memory p n) (let p (wasm_grow n)))
+(macro (host-exit status) (wasip1_proc_exit status))
+
+(macro (octet p) (mem_raw_load p 1 na))
+# in the buffer, behind a path: what the host writes, and the name of a directory
+(macro (answer r) (+ (buffer r) 8192))
+(macro (folder-name r) (+ (buffer r) 16384))
+(define most-name 16384)
+
+(macro (when-errno e n reason k r) (when (= e n) (jump fail-as (reason k r))))
+(block failed (r (k any) (rt any))
+	(let e (- 0 r))
+	(when-errno e 44 none k rt)
+	(when-errno e 20 exists k rt) (when-errno e 55 exists k rt)
+	(when-errno e 63 denied k rt) (when-errno e 2 denied k rt) (when-errno e 69 denied k rt)
+	(when-errno e 8 kind k rt) (when-errno e 54 kind k rt) (when-errno e 31 kind k rt) (when-errno e 70 kind k rt) (when-errno e 76 kind k rt)
+	(when-errno e 22 full k rt) (when-errno e 51 full k rt) (when-errno e 19 full k rt)
+	(when-errno e 48 memory k rt) (when-errno e 41 memory k rt) (when-errno e 33 memory k rt)
+	(jump fail-as (io k rt)))
+
+# -- Paths. A path starts at an open directory, or at one of those that the host gave the program, from descriptor 3 on. As in wasi-libc
+# the current directory is /, so a / or ./ at the start says nothing, and of the names that the path starts with the longest one counts
+
+# GO with P, which is FROM without these
+(macro (without-root p from go)
+	(loop skip ((p from))
+		(let o (octet p))
+		(when (= o 47) (skip (+ p 1)))
+		(when (= o 46)
+			(let q (octet (+ p 1)))
+			(when (= q 47) (skip (+ p 2)))
+			(when (= q 0) (skip (+ p 1))))
+		go))
+
+(block open-call (fd buf m (k any) (rt any))
+	(let o (octet buf))
+	(when (= o 0) (jump fail-as (none k rt)))
+	(unless (= o 47)
+		(unless (= fd #xFFFFFFFFFFFFFF9C) (jump open-at (fd buf m k rt))))
+	(without-root p buf (jump folder (3 0 0 p m k rt))))
+# the directory FD, where BEST is the last one that fits, with a name of N octets, or 0
+(block folder (fd best n p m (k any) (rt any))
+	(let to (answer rt)) (let name (folder-name rt))
+	(unless (= (wasip1_fd_prestat_get fd to) 0) (jump chosen (best n p m k rt)))
+	(let w (mem_raw_load to 8 na)) (let size (>> w 32))
+	(unless (= (mask 8 w) 0) (jump folder ((+ fd 1) best n p m k rt)))
+	(unless (< size most-name) (jump folder ((+ fd 1) best n p m k rt)))
+	(unless (= (wasip1_fd_prestat_dir_name fd name size) 0) (jump folder ((+ fd 1) best n p m k rt)))
+	(loop folder-end ((z size))
+		(unless (= z 0) (when (= (octet (+ name (- z 1))) 47) (folder-end (- z 1))))
+		(mem_raw_store (+ name z) 1 (const 8 0) na)
+		(without-root s name (jump fits (fd s best n p m k rt)))))
+(block fits (fd s best n p m (k any) (rt any))
+	(loop common ((i 0))
+		(let x (octet (+ s i))) (let y (octet (+ p i)))
+		(when (= x 0)
+			(when (if (= i 0) (const 1 1) (if (= y 0) (const 1 1) (= y 47)))
+				(when (<= n i) (jump folder ((+ fd 1) fd i p m k rt))))
+			(jump folder ((+ fd 1) best n p m k rt)))
+		(when (= x y) (common (+ i 1)))
+		(jump folder ((+ fd 1) best n p m k rt))))
+(block chosen (fd n p m (k any) (rt any))
+	(when (= fd 0) (jump fail-as (denied k rt)))
+	(without-root q (+ p n)
+		(begin
+			# the directory itself
+			(when (= (octet q) 0) (mem_raw_store q 1 (const 8 46) na) (mem_raw_store (+ q 1) 1 (const 8 0) na))
+			(jump open-at (fd q m k rt)))))
+
+# The path at P from the directory FD on. The rights to read are 2, to write 64, to seek and tell 36, to sync 16, and 1 to sync the octets, which some hosts
+# take for a wish to write. Those of a directory
+# are to make, open and cut files
+(define file-rights #x77)
+(define folder-rights #x82400)
+(block open-at (fd p m (k any) (rt any))
+	(loop path-length ((n 0))
+		(unless (= (octet (+ p n)) 0) (path-length (+ n 1)))
+		(let to (answer rt))
+		(mem_raw_store to 8 0 na)
+		# creat 1, directory 2, excl 4, trunc 8
+		(let how (if (= m 1) 9 (if (= m 2) 1 (if (= m 3) 5 (if (= m 4) 2 0)))))
+		(let rights (if (= m 0) #x36 (if (= m 4) folder-rights (if (= m 5) file-rights #x75))))
+		(let append (if (= m 2) 1 0))
+		# links are followed
+		(let e (wasip1_path_open fd 1 p n how rights (+ file-rights folder-rights) append to))
+		# notcapable, which is elsewhere for a file that was opened for something else
+		(when-errno e 76 denied k rt)
+		(unless (= e 0) (jump failed ((- 0 e) k rt)))
+		(let r (mem_raw_load to 8 na))
+		# the streams have these numbers, and no program can close them
+		(when (< r 3) (jump fail-as (io k rt)))
+		(unless (< r 65536) (jump no-memory ()))
+		(ref_new 0 24 (opened (r k rt)) (no-memory ()))))
+
+# as on Linux, badf would be an error in the table
+(block close-call (fd (k any) (rt any))
+	(when (= (wasip1_fd_close fd) 8) (jump wrong-argument (rt)))
+	(jump done (k rt)))
+# inval and notsup are for what has no storage
+(block sync-call (fd (k any) (rt any))
+	(let e (wasip1_fd_sync fd))
+	(when (= e 0) (jump done (k rt)))
+	(when-errno e 28 kind k rt) (when-errno e 58 kind k rt)
+	(jump failed ((- 0 e) k rt)))
+(block seek-call (fd m x (s any) (k any) (rt any))
+	(let to (answer rt))
+	(let e (wasip1_fd_seek fd x m to))
+	(unless (= e 0) (jump failed ((- 0 e) k rt)))
+	(let r (mem_raw_load to 8 na))
+	(when (<= #x8000000000000000 r) (jump fail-as (io k rt)))
+	(jump number (r k rt)))

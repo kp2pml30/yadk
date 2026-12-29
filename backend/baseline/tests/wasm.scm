@@ -151,13 +151,14 @@
 # what isn't set is 0
 (define unset (raw-records 1 0 (list (block 0) (exit 0))))
 (define (ask v) (raw-records 1 0 (list (block 0) (const 64 1 0) (rec 16 0 2 1 1 1 v) (exit 1))))
+(define (listed v) (raw-records 1 0 (list (block 0) (const 64 1 0) (rec-of '(1) 16 0 2 1 1 1 v) (exit 1))))
 (define runs
 	(list (cons "deep" (deep 3000)) (cons "copy" copy) (cons "no-file" no-file) (cons "end-0" (ends 0)) (cons "end-1" (ends 1)) (cons "end-125" (ends 125))
 		(cons "many-1" (many 1)) (cons "many-127" (many 127)) (cons "many-128" (many 128)) (cons "many-1000" (many 1000)) (cons "turns" turns) (cons "unset" unset)
 		(cons "read" (ask 0)) (cons "too-much" too-much)))
 (define refused
-	(list (cons "close" (ask 3)) (cons "many-1001" (many 1001))
-		(cons "ask" (raw-records 1 0 (list (block 0) (const 64 1 0) (rec-of '(1) 16 0 2 1 1 1 0) (exit 1))))
+	(list (cons "no-list" (ask 3)) (cons "exit" (listed 2)) (cons "import-9" (listed 9)) (cons "path_open-1" (listed 3)) (cons "fd_seek-1" (listed 6)) (cons "many-1001" (many 1001))
+		(cons "fd_read-1" (listed 0))
 		(cons "indirect-1001" (raw-records 1 0 (list (block 0) (rec 2 0 1 0 0 0 0) (rec-of (upto 1001 (λ (_) 1)) 21 0 0 1 0 0 0))))))
 
 (define (main sys)

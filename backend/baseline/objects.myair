@@ -353,7 +353,7 @@
 (lowering row-ask 1 (A)
 	(begin
 		(a-name (item b)) (a-name (item c)) (a-name (item d)) (lifted-name (item a) 64)
-		(wanted (<= (item e) 1) bad-list)
-		(when (= (item e) 1) (a-name (item-word 0))))
+		(wanted (<= (item e) 9) bad-list)
+		(loop operands ((i 0)) (when (< i (item e)) (a-name (item-word i)) (operands (+ i 1)))))
 	((push-long op-ask (item e) (+ (item a) 2) (+ (item b) 2) (+ (item c) 2) (+ (item d) 2) (item v) (item list) (+ (item shift) 2)))
 	(jump next (A)))

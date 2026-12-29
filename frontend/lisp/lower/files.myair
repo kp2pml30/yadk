@@ -1,4 +1,4 @@
-# The operations with several arguments, those on files, and `exit`, for runtime.myair. What they ask the system for is in linux.myair or
+# The operations with several arguments, those on files, and `exit`, for runtime.myair. What they ask the system for is in linux.myair, wasip1-files.myair or
 # wasip1.myair, the reasons of failures too
 #
 # A file is an object with the word 2^31 + 15, its descriptor at octet 8, below 2^16, and at octet 16 the number of the table that says that
@@ -87,7 +87,7 @@
 		(mem_raw_store (+ buf n) 1 (any-read-octets 8 s i) na)
 		(put-copy (+ i 1) (+ n 1))))
 (block put-out (fd buf n (k any) (rt any))
-	(let r (linux_amd64_write fd buf n))
+	(host-write r fd buf n rt)
 	(when (< n r) (jump failed (r k rt)))
 	(when (= r 0) (jump io-failed (k rt)))
 	(jump number (r k rt)))
@@ -100,7 +100,7 @@
 	(let n (if (< i #x20000) (>> i 1) buffer-size)) (let next (addr get-file))
 	(jump file (f next n n rt k rt)))
 (block get-file (fd n m (s any) (k any) (rt any))
-	(let buf (buffer rt)) (let r (linux_amd64_read fd buf n))
+	(let buf (buffer rt)) (host-read r fd buf n rt)
 	(when (< n r) (jump failed (r k rt)))
 	(ref_new 0 (+ (<< (>> r 3) 3) 16) (got (r buf k rt)) (no-memory ())))
 
@@ -165,4 +165,4 @@
 	(unless (is-integer w) (jump wrong-argument (rt)))
 	(unless (< w 252) (jump wrong-argument (rt)))
 	(when (= w 4) (jump wrong-argument (rt)))
-	(linux_amd64_exit (>> w 1)))
+	(host-exit (>> w 1)))

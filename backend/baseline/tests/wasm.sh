@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The modules of the baseline compiler: for the programs that check.sh and lisp.sh have made it refuses what it refuses as an ELF, and else
-# writes a module; those of wasm.scm and programs of the Lisp do in wasmtime what their ELFs do
+# writes a module; those of wasm.scm and programs of the Lisp do in wasmtime what their ELFs do, with files too
 # Usage: wasm.sh YA-ELAB COMPILER TIGHT DIR COUNT SEED, where TIGHT is a compiler with too small an arena, DIR/cases has the programs of bottom.scm
 # and DIR/lisp those of lisp.scm. WASMTIME is the wasmtime
 set -euo pipefail
@@ -31,7 +31,7 @@ for f in "$dir"/cases/*.in "$dir"/lisp/*.lisp "$dir"/lisp/*.bind; do
 		((want == 0)) || fail "$name is taken, but not as an ELF: $why"
 		taken=$((taken + 1))
 	elif ((want == 0)); then
-		# another call than `read`, or too many arguments
+		# a call that the host has not, or too many arguments
 		[[ $(<"$dir/err") == *0[78] ]] || fail "$name is refused: $(<"$dir/err")"
 		other=$((other + 1))
 	else
@@ -96,4 +96,22 @@ for f in backend/baseline/hello.scm backend/baseline/tests/arithmetic.scm $progr
 	[[ -s $dir/out ]] && cmp "$dir/out" "$dir/want" || fail "$name: other output"
 	runs=$((runs + 1))
 done
+
+# files: as on Linux, where the paths start at the current directory
+YA_ELAB=$lisp BASELINE=$compiler backend/baseline/lisp.sh --wasm $programs/files.scm "$dir/run/files.wasm" 2>"$dir/err" || fail "files: $(<"$dir/err")"
+YA_ELAB=$lisp BASELINE=$compiler backend/baseline/lisp.sh --wasm backend/baseline/tests/paths.scm "$dir/run/paths.wasm" 2>"$dir/err" || fail "paths: $(<"$dir/err")"
+mkdir -p "$dir"/run/files "$dir"/run/{root/onefold,root/one,one/twofold,two}
+: >"$dir/run/files/closed"
+chmod 0 "$dir/run/files/closed"
+(cd "$dir/run/files" && printf 'from stdin' | limited_to 1G 60 "$wasmtime" --dir=. --dir=/dev ../files.wasm) >"$dir/out" 2>"$dir/err" || fail "files: exit $?: $(head -c 300 "$dir/err")"
+cmp "$dir/out" $programs/files.out || fail "files: other output"
+[[ $(<"$dir/run/files/f") == kept && $(head -c 29 "$dir/run/files/d" | tail -c 3) == abc ]] || fail "files: other files"
+for d in root root/onefold one one/twofold two; do printf %s "$d" >"$dir/run/$d/f"; done
+printf hidden >"$dir/run/root/one/f"
+printf dot >"$dir/run/root/.f"
+(cd "$dir/run" && limited_to 1G 60 "$wasmtime" --dir=root::. --dir=one::one --dir=two::/one/two/ paths.wasm) >"$dir/out" 2>"$dir/err" || fail "paths: exit $?: $(head -c 300 "$dir/err")"
+cmp "$dir/out" backend/baseline/tests/paths.out || fail "paths: other output"
+[[ $(<"$dir/run/one/new") == made ]] || fail "paths: no new file"
+limited_to 1G 60 "$wasmtime" "$dir/run/paths.wasm" >"$dir/out" 2>"$dir/err" || fail "no paths: exit $?: $(head -c 300 "$dir/err")"
+[[ $(grep -c ': denied$' "$dir/out") == 20 && $(grep -vc ': denied$' "$dir/out") == 1 ]] || fail "no paths: $(<"$dir/out")"
 echo "baseline: $taken programs as modules, $refused refused as for an ELF and $other more; $runs do the same as their ELFs: OK"

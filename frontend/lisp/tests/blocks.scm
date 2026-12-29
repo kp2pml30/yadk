@@ -48,6 +48,7 @@
 			(wasip1 (wasip1-calls (runtime-of (expanded fs "wasip1")))))
 		(let loop ((files (list (cons yair text)
 					(cons "frontend/lisp/lower/run.scm" (run-text "" "the blocks of runtime.yair" data))
+					(cons "frontend/lisp/lower/runtime-wasip1.yair" (expanded fs "wasip1-files"))
 					(cons "frontend/lisp/lower/run-wasip1.scm"
 						(run-text "-wasip1" "the blocks of runtime.yair with the calls of WASIp1" wasip1)))) (bad 0))
 			(cond

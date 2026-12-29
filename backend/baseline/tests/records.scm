@@ -30,6 +30,7 @@
 				((bForget) (plain 15 0 (at 1) (at 2) 0))
 				((bRead bFdRead) (plain 16 0 (at 1) (at 2) (at 3)))
 				((bAsk) (record 16 0 x (at 2) (at 3) (at 4) (at 1) (list (at 5)) r))
+				((bHost) (record 16 0 x 0 0 0 (at 1) (nums (list-ref f 2)) r))
 				((bWrite bFdWrite) (plain 17 0 (at 1) (at 2) (at 3)))
 				((bMmap) (plain 18 0 (at 1) 0 0))
 				((bMul) (plain 23 (at 1) (at 2) (at 3) 0))

@@ -45,14 +45,13 @@
 
 (dialect int)
 (dialect mem_raw)
-(dialect linux_amd64)
 (dialect ref)
 (dialect span)
 
 (block start ()
 	# the buffer, and the table of files.myair
 	(let size (const 64 #x90000))
-	(let buf (linux_amd64_mmap size))
+	(host-memory buf size)
 	(let end (const 64 #x800000000000))
 	(let good (int_ltu buf end))
 	(branch good ((jump program (buf))) ((jump no-memory ()))))
@@ -60,7 +59,7 @@
 # gives up
 (block no-memory ()
 	(let two (const 64 2))
-	(linux_amd64_exit two))
+	(host-exit two))
 
 # the start of the program: `body` with the runner for the action that comes back. Nothing reads its environment, here `rt`
 (block enter ((rt any) (body (code any any any)))
@@ -79,7 +78,7 @@
 	(jump-indirect body (k rt rt)))
 # the outermost continuation: the program has ended well
 (block finish ((k any) (rt any) (v any))
-	(let zero (const 64 0)) (linux_amd64_exit zero))
+	(let zero (const 64 0)) (host-exit zero))
 
 # the call of `f` with `as`, whose first and last slots are still empty
 (block apply ((f any) (as any) (k any) (rt any))
@@ -437,7 +436,7 @@
 		(jump wrong-argument (rt))))
 (block get ((n (bv 64)) (k any) (rt any))
 	(let zero (const 64 0)) (let buf (any-read-octets 64 rt zero))
-	(let r (linux_amd64_read zero buf n)) (let failed (int_ltu n r))
+	(host-read r zero buf n rt) (let failed (int_ltu n r))
 	(branch failed ((jump io-failed (k rt)))
 		((let three (int_lshr 3 r)) (let whole (int_shl 3 three)) (let more (const 64 16)) (let size (int_add whole more))
 			(ref_new zero size (got (r buf k rt)) (no-memory ())))))
@@ -462,7 +461,7 @@
 (block put ((fd (bv 64)) (p (bv 64)) (n (bv 64)) (next (code (bv 1) any any any)) (x any) (y any) (rt any))
 	(let zero (const 64 0)) (let done (int_eq n zero))
 	(branch done ((jump-indirect next (done x y rt)))
-		((let r (linux_amd64_write fd p n))
+		((host-write r fd p n rt)
 			(let failed (int_ltu n r)) (let none (int_eq r zero)) (let no (const 1 0))
 			(branch failed ((jump-indirect next (no x y rt)))
 				((branch none ((jump-indirect next (no x y rt)))
@@ -485,7 +484,7 @@
 	(let m (int_add n seven)) (let fd (const 64 2)) (let next (addr told))
 	(jump put (fd buf m next rt rt rt)))
 (block told ((good (bv 1)) (x any) (y any) (rt any))
-	(let one (const 64 1)) (linux_amd64_exit one))
+	(let one (const 64 1)) (host-exit one))
 
 # a text is octets of the type `utf8`
 (block say-text ((x any) (rt any))
@@ -524,7 +523,7 @@
 	(jump put (fd buf n next t at rt)))
 (block said ((good (bv 1)) (t any) (at any) (rt any))
 	(let zero (const 64 0)) (let i (any-read-octets 64 at zero)) (let buf (any-read-octets 64 rt zero))
-	(branch good ((jump say (t i zero buf rt))) ((let one (const 64 1)) (linux_amd64_exit one))))
+	(branch good ((jump say (t i zero buf rt))) ((let one (const 64 1)) (host-exit one))))
 
 # -- A call with other than the `p` / 2 arguments of `f`, which may take a list of all others
 

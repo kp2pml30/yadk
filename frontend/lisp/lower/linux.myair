@@ -1,5 +1,13 @@
 # What the operations on files ask Linux for. ./wasip1.myair has the same blocks
 
+(dialect linux_amd64)
+
+# What the runtime needs of a platform: R is the count of a read or write of the N octets at P, or 2^64 - errno; P the address of N new octets, or one from 2^47 on
+(macro (host-read r fd p n rt) (let r (linux_amd64_read fd p n)))
+(macro (host-write r fd p n rt) (let r (linux_amd64_write fd p n)))
+(macro (host-memory p n) (let p (linux_amd64_mmap n)))
+(macro (host-exit status) (linux_amd64_exit status))
+
 (define errors #xFFFFFFFFFFFFF000)
 (macro (when-errno e n reason k r) (when (= e n) (jump fail-as (reason k r))))
 # (Err REASON) for the result R of a call that failed

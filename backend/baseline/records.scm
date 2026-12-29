@@ -2,8 +2,8 @@
 #   records.scm make CORE HEAP OUT [wasm]: the core text CORE as records of rank 2, by the 1st pass of the Lisp, with the collector of the text HEAP, or
 #     `none`; `wasm` for the runtime of WASIp1
 #   records.scm show IN: the records IN, 1 in a line, with the fields that aren't 0
-(import (owl toplevel) (ya sys) (only (frontend lisp push text) lps-text) (only (frontend lisp tests runtime) nats runtime)
-	(only (frontend lisp lower run-wasip1) lz-run-wasip1) (backend baseline tests records) (only (backend baseline tests dialect) dialect-records-of) (backend baseline tests heap))
+(import (owl toplevel) (ya sys) (only (frontend lisp push text) lps-text) (only (frontend lisp tests runtime) nats runtime runtime-of)
+	(only (backend baseline tests host) wasip1-text wasip1-data) (backend baseline tests records) (only (backend baseline tests dialect) dialect-records-of) (backend baseline tests heap))
 
 (define bottom
 	'("block" "const" "addr" "add" "sub" "eq" "ltu" "zext" "trunc" "shl" "lshr" "to-word" "to-code" "load" "store" "forget" "read" "write" "mmap"
@@ -22,6 +22,8 @@
 			(zip cons '("n" "a" "b" "c" "d" "v") (cons (cadr r) (take (list-tail r 3) 5)))))
 	(define words (if (= (caddr r) 0) '() (cons " [" (append (cdr (foldr (λ (w l) (append (list " " (number w)) l)) '() (list-tail r 8))) '("]")))))
 	(foldr string-append "\n" (append (list (if (memv (car r) blocks) "" "\t") (list-ref names (car r))) (append fields words))))
+(define (wasip1-runtime fs)
+	(let ((name "frontend/lisp/lower/runtime-wasip1.yair")) (wasip1-data (runtime-of (wasip1-text name (read-file-string fs name))))))
 
 (define (main sys)
 	(lets ((args (cdr (command-line sys))) (fs (sys-fs sys)) (in (read-file fs (cadr args))))
@@ -30,6 +32,6 @@
 			(for-each (λ (r) (write-stdout sys (shown r))) (split-records (list-tail (numbers (bytevector->list in)) 8)))
 			(let ((q (lps-text (nats (bytevector->list in)))))
 				(if (eq? q 'None) (error "records: refused by the 1st pass:" (cadr args)))
-				(let ((l (dialect-records-of (if (null? (list-tail args 4)) (runtime fs) (lz-run-wasip1)) (cadr q))))
+				(let ((l (dialect-records-of (if (null? (list-tail args 4)) (runtime fs) (wasip1-runtime fs)) (cadr q))))
 					(write-file fs (cadddr args) (if (string=? (caddr args) "none") l (with-heap (heap-records fs (caddr args)) l))))))
 		0))

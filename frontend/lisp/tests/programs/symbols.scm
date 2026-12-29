@@ -25,6 +25,6 @@
 		(<- r (typed (made "bind") (cons (typed (made "op") (list (made "write") (inner "an action\n"))) (lambda (r) (typed (made "pure") r)))))
 		(print (truths (eq? (car r) (made "Ok"))))
 		(<- r (read-file "/there/is/no/such/file"))
-		(print (truths (eq? (car r) (made "Err")) (or (eq? (cadr r) (made "none")) (eq? (cadr r) (made "io")))))
+		(print (truths (eq? (car r) (made "Err")) (or (eq? (cadr r) (made "none")) (eq? (cadr r) (made "denied")) (eq? (cadr r) (made "io")))))
 		(print (truths (found? (many 3000) 1)))
 		(row "abc" 'abc)))

@@ -30,7 +30,7 @@
 # is given and may also have a part in a new type; a number has 32 or 64 bits, 7 in each octet
 (define loops
 	'((each . 7) (out . cells) (bring . cells) (sort . turn) (sort-late . late-turn) (keep . ring) (unkeep . ring) (loads . load)
-		(parameters . block) (objects . block) (groups . 5) (signed-groups . 10) (give . give) (kind-words . give) (wasm-parameters . block)))
+		(parameters . block) (objects . block) (groups . 5) (signed-groups . 10) (host-operands . give) (give . give) (kind-words . give) (wasm-parameters . block)))
 
 # -- The source
 
