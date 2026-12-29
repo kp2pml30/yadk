@@ -8,7 +8,7 @@
 
 (define version 1)
 # RANK is the highest one of the records; TO is what comes out: 0 is the ELF, 1 records of rank 0, 2 those of rank 1, 3 the WASM module. HEAP is the first of the
-# 2 blocks of ../../yart/heap that the program jumps to, or 0 without a collector
+# 19 blocks of ../../yart/heap that the program jumps to, or 0 without a collector
 (struct header version blocks rank to heap (pad 24))
 # a is what the op sets, the others are names, or numbers of blocks; n is a width or the octets of an access, v a number or a shift. The
 # list of a block, whose number is b, has a width for each parameter, 0 for an address in the code, or `any-type`. A block may also stand
@@ -93,6 +93,7 @@
 (define op-again 108)
 (define op-save 109)
 (define op-bring 110)
+(define op-collect-here 111)
 (code-table rows
 	(op-block sink-block) (op-const sink-const) (op-addr sink-addr) (op-add sink-add) (op-sub sink-sub) (op-eq sink-compare)
 	(op-ltu sink-compare) (op-zext sink-zext) (op-trunc sink-trunc) (op-shl sink-shl) (op-lshr sink-lshr) (op-to-word sink-to-word)
@@ -113,7 +114,7 @@
 	(90 row-constant) (91 row-variable) (92 row-is-false) (93 row-closure) (94 row-group) (op-lambda row-lambda) (96 row-frame)
 	(97 row-lisp-branch) (98 row-return) (99 row-apply) (op-bind row-bind) (op-integer row-integer) (op-symbol row-symbol)
 	(op-fill row-fill) (op-outwards row-outwards) (op-load-names row-load-names) (op-put-words row-put-words)
-	(op-collect row-collect) (op-again row-again) (op-save row-save) (op-bring row-bring))
+	(op-collect row-collect) (op-again row-again) (op-save row-save) (op-bring row-bring) (op-collect-here row-collect-here))
 # the sink that writes records: all ops, `op-arm`, `op-finish`
 (code-table record-rows (0 record-item) (1 go) (2 record-finish))
 
@@ -160,7 +161,7 @@
 	blocks blocks-end block-count blocks-seen shift
 	# how many blocks the header has: a record names no others
 	given
-	# the block that sets up the heap, the one that collects follows it; or 0
+	# the block that sets up the heap, with the one that collects and those that keep names behind it; or 0
 	heap
 	# rank 2: 0 before the start, 1 in it, 2 behind it; the next slot of `rt` and how many it has; the next slot of the group at work and its end
 	stage slot slots lambda lambda-end
@@ -185,6 +186,8 @@
 	(args (* 4 8)) (numbers (* names 8)) (types (* names 8))
 	# what the block that collects is given
 	(asked (* 5 8))
+	# what a block of the collector that keeps names is given, and whether it can keep those of `op-new`
+	(handed (* 22 8)) shared
 	# what is known of the names of rank 0, and of those of rank 1
 	(places (* names (size place))) (known (* names (size place)))
 	# the octets of the heap that rank 1 asks for

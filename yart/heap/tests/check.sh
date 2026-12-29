@@ -20,6 +20,9 @@ for p in linux_amd64 wasip1; do expand "$dir/$p.yair" yart/heap/{$p,heap}.myair 
 for h in stress often; do expand "$dir/$h.yair" yart/heap/tests/$h.myair yart/heap/heap.myair yart/pages/linux_amd64.myair & pids+=($!); done
 for p in run tight; do expand "$dir/$p.yair" yart/heap/tests/$p.myair & pids+=($!); done
 expand "$dir/wasm-often.yair" yart/heap/tests/wasip1.myair yart/heap/heap.myair yart/pages/wasip1.myair & pids+=($!)
+expand "$dir/wasm-stress.yair" yart/heap/tests/wasip1-stress.myair yart/heap/heap.myair yart/pages/wasip1.myair & pids+=($!)
+"$lisp" -I elab -I . yart/heap/tests/kept.scm >"$dir/kept.myair" || fail "kept.scm"
+expand "$dir/kept.yair" "$dir/kept.myair" & pids+=($!)
 baseline=${2:-$dir/baseline}
 if [[ -z ${2:-} ]]; then
 	{ expand "$dir/baseline.yair" backend/baseline/{parts,arena,start,alone,main,loop,amd64,wasm,objects,lisp}.myair \
@@ -46,6 +49,17 @@ done
 to 0 "$dir/tight.1" "$dir/tight"
 chmod +x "$dir/tight"
 for ((k = 12; k <= 60; k += 2)); do (ulimit -v $((k * 1000)) && timeout 60 "$dir/tight") || fail "tight with $k MB: exit $?"; done
+
+for h in stress wasm-stress; do "$lisp" -I elab -I . yart/heap/tests/records.scm "$dir/kept.yair" "$dir/$h.yair" "$dir/kept-$h.1"; done
+to 0 "$dir/kept-stress.1" "$dir/kept"
+to 3 "$dir/kept-wasm-stress.1" "$dir/kept.wasm"
+chmod +x "$dir/kept"
+got=0
+(ulimit -v 300000 && timeout 60 "$dir/kept") || got=$?
+((got == 3)) || fail "kept: exit $got, not 3"
+got=0
+limited_to 1G 60 "$wasmtime" -W max-memory-size=100000000 "$dir/kept.wasm" || got=$?
+((got == 3)) || fail "kept.wasm: exit $got, not 3"
 
 # NAME FILE HEAP [--wasm]
 made() { YA_ELAB=$lisp BASELINE=$baseline HEAP=$3 backend/baseline/lisp.sh ${4:-} "$2" "$dir/$1" 2>/dev/null; }
@@ -79,4 +93,4 @@ for name in eqv strings symbols; do
 	cmp "$dir/out" "$programs/$name.out" || fail "$name.wasm: other output"
 done
 [[ $(limited_to 256M 120 "$wasmtime" "$dir/garbage.wasm") == "all is what it was" ]] || fail "garbage.wasm: exit $? or other output"
-echo "heap: 2 programs with objects, 6 of the Lisp and 4 modules: OK"
+echo "heap: 3 programs with objects, 6 of the Lisp and 5 modules: OK"

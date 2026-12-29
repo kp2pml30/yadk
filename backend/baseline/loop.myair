@@ -24,7 +24,7 @@
 	(let most-blocks (>> n 6))
 	(wanted (< (- blocks 1) most-blocks) bad-input)
 	(let heap (get input header heap))
-	(when (!= heap 0) (wanted (!= rank 0) bad-input) (wanted (< heap (- blocks 1)) bad-input))
+	(when (!= heap 0) (wanted (!= rank 0) bad-input) (wanted (< heap blocks) bad-input) (wanted (< (+ heap 18) blocks) bad-input))
 	(state! heap heap)
 	(loop clear-header ((i 5)) (when (< i 8) (wanted (= (get (element input word i) word it) 0) bad-input) (clear-header (+ i 1))))
 	(let large (is-large rank to))

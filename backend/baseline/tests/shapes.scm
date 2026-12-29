@@ -89,8 +89,10 @@
 		(blocks (name "jump-4000") rank (quotient n 400) (turned 4000))))
 
 (define (object-shapes n)
-	# with a collector, for which any 2 blocks do here
-	(define (heaped shape) (cons (string-append "heap-" (car shape)) (cdr shape)))
+	# with a collector, for which any 19 blocks do here, so there are as many more
+	(define (heaped shape)
+		(cons* (string-append "heap-" (car shape)) (cadr shape) (+ (caddr shape) 19)
+			(append (cdddr shape) (list (list (all (record up 0 0 (caddr shape) 0 0 0) (record (+ up 1) 64 1 0 0 0 5) (record (+ up 22) 0 0 1 0 0 0)) 19 field-b)))))
 	(define few (quotient n 4))
 	# v arguments for the one block, W for the other
 	(define (new v w known?)

@@ -230,11 +230,13 @@
 (define (in-bottom why r) (cons (list 3 why) (raw-records 1 0 (list '(0 0 0 0 0 0 0 0) '(1 64 0 1 0 0 0 1) r '(22 0 0 0 1 0 0 0)))))
 (define (a-lambda c d) (list 95 0 3 0 2 c d 2 0 0 0))
 (define (in-body-of-objects why r) (cons (list 3 why) (raw-records 1 1 (list (quote (37 0 0 0 0 0 0 0)) (quote (38 64 0 1 0 0 0 1)) r (quote (59 0 0 0 1 0 0 0))))))
-# the records L with a collector from block H on; those of 2 blocks from B on that stand for it, and a new object at record 5 in front of these with N words
+# the records L with a collector from block H on; blocks from B on with as many parameters as KS says; the 19 that stand for a collector; and a new object at
+# record 5 in front of them with N words
 # of the name X in its list
 (define (heaped h l) (append (take l 32) (words (list h) (list-tail l 40))))
-(define (a-heap b)
-	(foldr append '() (zip (λ (b k) (list (append (list 0 0 k 0 b 0 0 0) (map (λ (_) 64) (iota 0 1 k))) (quote (1 64 0 1 0 0 0 1)) (quote (22 0 0 0 1 0 0 0)))) (list b (+ b 1)) (list 1 5))))
+(define (low-blocks b ks)
+	(foldr append '() (zip (λ (b k) (list (append (list 0 0 k 0 b 0 0 0) (map (λ (_) 64) (iota 0 1 k))) (quote (1 64 0 1 0 0 0 1)) (quote (22 0 0 0 1 0 0 0)))) (iota b 1 (+ b (length ks))) ks)))
+(define (a-heap b) (low-blocks b (append (list 1 5) (iota 6 1 23))))
 (define (new-with n x) (append (list '(37 0 0 0 0 0 0 0) '(38 64 0 1 0 0 0 1) (list 38 64 0 4090 0 0 0 1) (list 38 64 0 4089 0 0 0 1)
 	(append (list 79 0 n 0 1 1 1 0) (map (λ (_) x) (iota 0 1 n))) '(37 0 0 0 1 0 0 0) '(38 64 0 1 0 0 0 1) '(59 0 0 0 1 0 0 0)) (a-heap 2)))
 (define odd-records
@@ -300,16 +302,16 @@
 		(cons '(0 1) (raw-records-to 2 1 0 (list '(0 0 0 0 0 0 0 0)))) (cons '(0 1) (raw-records-to 4 1 2 ends-with-1))
 		# a collector in rank 0, or that is not there; blocks of rank 0 without one; a name that it uses, and more names than it has room for; its block with an op
 		# of rank 1, and with a jump to a block that is not there
-		(cons (quote (0 1)) (heaped 1 (raw-records 3 0 (cons (quote (0 0 0 0 0 0 0 0)) (cons (quote (1 64 0 1 0 0 0 1)) (cons (quote (22 0 0 0 1 0 0 0)) (a-heap 1)))))))
-		(cons (quote (0 1)) (heaped 2 (raw-records 3 1 (append ends-with-1 (a-heap 1))))) (cons (quote (4 2)) (raw-records 3 1 (append ends-with-1 (a-heap 1))))
-		(cons (quote (5 5)) (heaped 2 (raw-records 4 1 (new-with 1 4090)))) (cons (quote (5 7)) (heaped 2 (raw-records 4 1 (new-with 8193 1))))
-		(cons (quote (5 2)) (heaped 1 (raw-records 3 1 (append ends-with-1 (list (quote (0 0 0 0 1 0 0 0)) (quote (38 64 0 1 0 0 0 1)) (quote (22 0 0 0 1 0 0 0)) (quote (0 0 0 0 2 0 0 0)))))))
-		(cons (quote (5 4)) (heaped 1 (raw-records 3 1 (append ends-with-1 (list (quote (0 0 0 0 1 0 0 0)) (quote (20 0 0 0 3 0 0 0)) (quote (0 0 0 0 2 0 0 0)))))))
+		(cons (quote (0 1)) (heaped 1 (raw-records 20 0 (cons (quote (0 0 0 0 0 0 0 0)) (cons (quote (1 64 0 1 0 0 0 1)) (cons (quote (22 0 0 0 1 0 0 0)) (a-heap 1)))))))
+		(cons (quote (0 1)) (heaped 2 (raw-records 20 1 (append ends-with-1 (a-heap 1))))) (cons (quote (4 2)) (raw-records 3 1 (append ends-with-1 (a-heap 1))))
+		(cons (quote (5 5)) (heaped 2 (raw-records 21 1 (new-with 1 4090)))) (cons (quote (5 7)) (heaped 2 (raw-records 21 1 (new-with 8193 1))))
+		(cons (quote (5 2)) (heaped 1 (raw-records 20 1 (append ends-with-1 (list (quote (0 0 0 0 1 0 0 0)) (quote (38 64 0 1 0 0 0 1)) (quote (22 0 0 0 1 0 0 0)) (quote (0 0 0 0 2 0 0 0))) (low-blocks 3 (iota 0 1 17))))))
+		(cons (quote (5 4)) (heaped 1 (raw-records 20 1 (append ends-with-1 (list (quote (0 0 0 0 1 0 0 0)) (quote (20 0 0 0 20 0 0 0)) (quote (0 0 0 0 2 0 0 0))) (low-blocks 3 (iota 0 1 17))))))
 		# block 0 with a parameter, of rank 0; rank 0 in the 2nd arm of a block of rank 1, behind a block of rank 0; a name of 128 bits beside a new object
-		(cons (quote (1 3)) (heaped 1 (raw-records 3 1 (cons (quote (0 0 1 0 0 0 0 0 64)) (a-heap 1)))))
-		(cons (quote (8 2)) (heaped 1 (raw-records 3 1 (list (quote (37 0 0 0 0 0 0 0)) (quote (38 1 0 1 0 0 0 1)) (quote (56 0 0 0 1 0 0 0)) (quote (59 0 0 0 1 0 0 0))
-			(quote (0 0 0 0 1 0 0 0)) (quote (1 64 0 1 0 0 0 1)) (quote (22 0 0 0 1 0 0 0)) (quote (1 64 0 1 0 0 0 1))))))
-		(cons (quote (6 6)) (heaped 3 (raw-records 5 1 (append ends-with-1 (list (quote (37 0 1 0 1 0 0 0 128)) (quote (38 64 0 4 0 0 0 1)) (quote (79 0 1 4 4 2 2 1 1)) (quote (37 0 0 0 2 0 0 0)) (quote (38 64 0 1 0 0 0 1)) (quote (59 0 0 0 1 0 0 0))) (a-heap 3)))))
+		(cons (quote (1 3)) (heaped 1 (raw-records 20 1 (cons (quote (0 0 1 0 0 0 0 0 64)) (a-heap 1)))))
+		(cons (quote (8 2)) (heaped 1 (raw-records 20 1 (append (list (quote (37 0 0 0 0 0 0 0)) (quote (38 1 0 1 0 0 0 1)) (quote (56 0 0 0 1 0 0 0)) (quote (59 0 0 0 1 0 0 0))
+			(quote (0 0 0 0 1 0 0 0)) (quote (1 64 0 1 0 0 0 1)) (quote (22 0 0 0 1 0 0 0)) (quote (1 64 0 1 0 0 0 1))) (low-blocks 2 (iota 0 1 18))))))
+		(cons (quote (6 6)) (heaped 3 (raw-records 22 1 (append ends-with-1 (list (quote (37 0 1 0 1 0 0 0 128)) (quote (38 64 0 4 0 0 0 1)) (quote (79 0 1 4 4 2 2 1 1)) (quote (37 0 0 0 2 0 0 0)) (quote (38 64 0 1 0 0 0 1)) (quote (59 0 0 0 1 0 0 0))) (a-heap 3)))))
 		# a new end of the heap
 		(cons '(4 2) (raw-records 3 1
 			(list '(37 0 0 0 0 0 0 0) '(38 64 0 1 0 0 0 1) '(38 64 0 2 0 0 0 0) '(1 64 0 2 0 0 0 0) '(79 0 0 1 2 1 2 0)

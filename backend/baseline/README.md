@@ -24,18 +24,18 @@ and from the root of the repository
 
 prints
 
-	305320 octets of records to 252708 octets of ELF in 4.162 ms
+	336392 octets of records to 180679 octets of ELF in 3.070 ms
 	Hello, world!
 
-The time is that of the baseline alone, with its start and all input and output; the middle one of 7 runs, 3.8 to 4.6 ms. The program, its library, the runtime and the
+The time is that of the baseline alone, with its start and all input and output; the middle one of 7 runs, 3.0 to 3.5 ms. The program, its library, the runtime and the
 [collector](../../yart/heap/README.md) are all in there. The first run also builds the compiler as the file `BASELINE`, which takes about 20 s; delete that file when the sources change.
 `example/lisp/queens.scm` works as well. With `HEAP=none` there is no collector: `hello` has 98943 octets then, and memory only grows.
 
 With `--wasm` in front of the other arguments it is a module, with the runtime for WASIp1, to run as `wasmtime /tmp/hello.wasm`:
 
-	336920 octets of records to 188547 octets of WASM in 3.578 ms
+	367992 octets of records to 131020 octets of WASM in 3.189 ms
 
-That is the middle one of 7 runs too, 3.4 to 4.5 ms. Without a collector it has 75617 octets.
+That is the middle one of 7 runs too, 2.5 to 3.5 ms. Without a collector it has 75617 octets.
 
 `wasmtime --dir=. FILE.wasm` lets a module use the files of the current directory. Paths are as in wasi-libc: the current directory is `/`, so `a`, `./a` and `/a` are
 the same, and of the directories that the host gives, as `--dir=HOST::NAME`, the one with the longest name that the path starts with counts. A path below none of
@@ -77,7 +77,7 @@ Words of 8 octets, the lowest octet first: 8 for the header, then the records.
 | 1 | The number of blocks |
 | 2 | The rank: 0 for the bottom subset, 1 for objects, 2 for the Lisp's dialect |
 | 3 | What comes out: 0 is the ELF, 1 records of rank 0, 2 records of rank 1, which must be a lower rank than that of the program, 3 the WASM module |
-| 4 | The block `heap-start` of the [collector](../../yart/heap/README.md), whose `heap-collect` is the next block; 0 is none. Only in the ranks 1 and 2 |
+| 4 | The block `heap-start` of the [collector](../../yart/heap/README.md), whose `heap-collect` and `heap-keep-0` to `heap-keep-16` are the next blocks; 0 is none. Only in the ranks 1 and 2 |
 | 5 to 7 | 0 |
 
 A record has the 8 words `op n e a b c d v`, then `e` words, its list. `a` is the name that the op sets, `n` a width or the octets of an access.
@@ -140,7 +140,7 @@ the type of objects, 49 takes such an address back.
 | 78 | `n b c d` | `d` to the `n` octets of `b` from `c` on |
 | 79 | `a b c d v` list | A new object of as many slots and octets as the names `a` and `b` say. It goes on in block `c` with the object and the first `v` names of the list, or without memory in block `d` with the other names |
 
-With a collector, 79 calls it when there is no room: the names of its list are kept in the collector's area meanwhile, and then it tries once more. Then names from
+With a collector, 79 calls it when there is no room. If its list has at most 16 names, all of objects, and none for the failure, a `heap-keep-N` of the collector does the rest. Else the names of its list are kept in the collector's area meanwhile, and then it tries once more. Then names from
 4090 on are refused in its list, as are more than 8192 of them and those wider than 64 bits.
 
 ### Rank 2
