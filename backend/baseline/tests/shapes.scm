@@ -89,6 +89,9 @@
 		(blocks (name "jump-4000") rank (quotient n 400) (turned 4000))))
 
 (define (object-shapes n)
+	# with a collector, for which any 2 blocks do here
+	(define (heaped shape) (cons (string-append "heap-" (car shape)) (cdr shape)))
+	(define few (quotient n 4))
 	# v arguments for the one block, W for the other
 	(define (new v w known?)
 		(all (record-of (copies 14 64) up 0 0 1 0 0 0)
@@ -98,7 +101,9 @@
 		(ops "get" 1 n 75 0 13 14 0 0) (ops "get-known" 1 n 75 0 13 17 0 0) (ops "load-at" 1 n 77 8 13 14 0 0)
 		(shape "set" 1 n (record 76 0 0 13 14 14 0)) (shape "store-at" 1 n (record 78 8 0 13 14 14 0))
 		(blocks "new" 1 n (new 0 0 #false)) (blocks "new-known" 1 n (new 0 0 #true)) (blocks "new-20" 1 (quotient n 2) (new 10 10 #false))
-		(blocks "new-2000" 1 (quotient n 400) (new 0 2000 #false))))
+		(blocks "new-2000" 1 (quotient n 400) (new 0 2000 #false))
+		(heaped (blocks "new" 1 few (new 0 0 #false))) (heaped (blocks "new-known" 1 few (new 0 0 #true))) (heaped (blocks "new-20" 1 (quotient few 4) (new 10 10 #false)))
+		(heaped (blocks "new-2000" 1 (quotient n 1000) (new 0 2000 #false)))))
 
 # -- Rank 2
 
@@ -157,7 +162,8 @@
 		(for-each
 			(λ (s)
 				(write-file (sys-fs sys) (string-append dir "/" (car s))
-					(foldr (λ (p r) (append (piece p) r)) '() (cons (list (words (list 1 (caddr s) (cadr s) 0 0 0 0 0)) 1) (cdddr s)))))
+					(foldr (λ (p r) (append (piece p) r)) '()
+						(cons (list (words (list 1 (caddr s) (cadr s) 0 (if (string=? (list->string (take (string->list (string-append (car s) "     ")) 5)) "heap-") 1 0) 0 0 0)) 1) (cdddr s)))))
 			shapes)
 		(write-file (sys-fs sys) (string-append dir "/shapes")
 			(string->bytes

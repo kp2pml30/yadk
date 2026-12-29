@@ -313,6 +313,13 @@
 			((eq? (car t) 'a-split) 1)
 			((expanded t) => splits)
 			(else (fold + 0 (map splits t)))))
+	# with those of the items that it pushes
+	(define (splits-of op final)
+		(let ((l (and (>= op final) (find-in lowerings (row-name op)))))
+			(if l
+				(+ (splits (list-ref l 4))
+					(fold max 0 (map (λ (w) (fold + 0 (map (λ (i) (if (= (car i) op) 0 (splits-of (car i) final))) w))) (or (items-of op final) '()))))
+				0)))
 	(define (check-row op final)
 		(let ((l (find-in lowerings (row-name op))) (ways (items-of op final)))
 			(when ways
@@ -321,12 +328,12 @@
 						(unless (or (within? '(wanted (<= (item v) (item e)) bad-list) begins) (within? '(a-charge (item v) n) begins))
 							(error "parts: v is a length, but not known to be e at most: " (cadr l))))
 					(when (pair? (filter (λ (i) (> (* 8 (caddr i)) (value (cadr (assq 'fronts (filter pair? (find-in structs 'work)))) 0))) all)) (error "parts: too many words in front: " (cadr l)))
-					# the array of blocks has 1 for each record, and 1 more for `op-program`
-					(when (> (+ (splits begins) (if (has? (map car (arms op final)) 'block) 1 0)) (if (= op (value 'op-program 0)) 2 1))
-						(error "parts: more than 1 block: " (cadr l)))))))
+					# the array of blocks has 2 for each record, and 1 more for `op-program`
+					(when (> (+ (splits-of op final) (if (has? (map car (arms op final)) 'block) 1 0)) (if (= op (value 'op-program 0)) 3 2))
+						(error "parts: more than 2 blocks: " (cadr l)))))))
 
 	(define start (value 'op-start 0))
-	(define cursors (map (λ (o) (value o 0)) '(op-fill op-outwards op-load-names op-put-words)))
+	(define cursors (map (λ (o) (value o 0)) '(op-fill op-outwards op-load-names op-put-words op-collect op-again op-save op-bring)))
 	(define finals (list 0 up start))
 	(define tables (map (λ (final) (costs-for final #true)) finals))
 	(define table (foldr append '() (map cdr tables)))

@@ -1,0 +1,3 @@
+# In place of ../linux_amd64.myair: a collection at each new object
+(define zeroed 1)
+(define most-free 0)
