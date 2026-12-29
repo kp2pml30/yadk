@@ -1,0 +1,50 @@
+import "../exec/derived.mm0";
+
+--| The memory of objects. It follows Moiseenko, Meluzzi, Meleshchenko, Kabashnyi, Podkopaev, Chakraborty,
+--| "Relaxed Memory Concurrency Re-executed", POPL 2025: XC20, which is C20 with re-execution.
+--| The locations of objects, the events `new` and freshness are additions of this project.
+--| The locations of the object `O`: its slot `I` and its octet `A`
+def loc_slot (O I: class): class = $ pair mz (pair O I) $;
+def loc_octet (O A: class): class = $ pair (ms mz) (pair O A) $;
+def is_slot (L: class) (.o .i: set): wff = $ ∃ o ∃ i L = loc_slot o i $;
+def is_octet (L: class) (.o .a: set): wff = $ ∃ o ∃ a L = loc_octet o a $;
+--| `L` is a location of the object `O`
+def loc_of (O L: class) (.i: set): wff = $ ∃ i (L = loc_slot O i ∨ L = loc_octet O i) $;
+--| The values: the word `W` and the ref to the object `O`
+def val_word (W: class): class = $ pair mz W $;
+def val_ref (O: class): class = $ pair (ms mz) O $;
+--| The kind of the events that make an object: the location of such an event is the object
+def kind_new: class = $ ms (ms (ms mz)) $;
+def ex_N (G: class) (.x: set): class = $ {x | x ∈ ex_E G ∧ ex_kind G x = kind_new} $;
+--| `N` is the event that makes the object `O`
+def makes (G O N: class): wff = $ N ∈ ex_N G ∧ ex_loc G N = O $;
+--| An object is made by at most 1 event, and no init event is of a location of an object
+def wf_new (G: class) (.x .y .o: set): wff = $ ∀ x ∀ y (x ∈ ex_N G ∧ y ∈ ex_N G ∧ ex_loc G x = ex_loc G y → x = y) ∧
+  ∀ x ∀ o (x ∈ ex_init G → ¬ loc_of o (ex_loc G x)) $;
+--| An access of a slot is atomic, and an access of an octet is not
+def typed (G: class) (.x: set): wff = $ ∀ x (x ∈ ex_access G →
+  (is_slot (ex_loc G x) → ¬ ex_ord G x = ord_na) ∧ (is_octet (ex_loc G x) → ex_ord G x = ord_na)) $;
+--| `(po ∪ rf)+`
+def ex_porf (G: class): class = $ closure (union_class (ex_po G) (ex_rf G)) $;
+--| The access `A` mentions the object `O`: it is of a location of `O`, or its value is the ref to `O`
+def mentions (G O A: class): wff = $ A ∈ ex_access G ∧ (loc_of O (ex_loc G A) ∨ ex_val G A = val_ref O) $;
+--| Each access that mentions an object is after the event that makes the object in `(po ∪ rf)+`, and not before it
+def fresh (G: class) (.x .o .n: set): wff =
+  $ ∀ x ∀ o (mentions G o x → ∃ n (makes G o n ∧ related (ex_porf G) n x ∧ ¬ related (ex_porf G) x n)) $;
+theorem in_ex_N (G: class) (a: set): $ a ∈ ex_N G ↔ a ∈ ex_E G ∧ ex_kind G a = kind_new $;
+theorem ex_N_sub (G: class): $ ex_N G ⊆ ex_E G $;
+theorem kind_new_differs: $ ¬ kind_read = kind_new ∧ ¬ kind_write = kind_new ∧ ¬ kind_fence = kind_new $;
+--| An event that makes an object is no access, and in a well formed graph no init event
+theorem ex_N_not_access (G: class) (a: set): $ a ∈ ex_N G → ¬ a ∈ ex_access G $;
+theorem ex_N_not_init (G: class) (a: set): $ ex_wf G → a ∈ ex_N G → ¬ a ∈ ex_init G $;
+theorem new_unique (G: class) (a b: set): $ wf_new G → a ∈ ex_N G ∧ b ∈ ex_N G ∧ ex_loc G a = ex_loc G b → a = b $;
+theorem makes_unique (G: class) (o a b: set): $ wf_new G → makes G o a ∧ makes G o b → a = b $;
+theorem init_not_object (G: class) (a o: set): $ wf_new G → a ∈ ex_init G → ¬ loc_of o (ex_loc G a) $;
+theorem typed_slot (G: class) (a: set): $ typed G → a ∈ ex_access G ∧ is_slot (ex_loc G a) → ¬ ex_ord G a = ord_na $;
+theorem typed_octet (G: class) (a: set): $ typed G → a ∈ ex_access G ∧ is_octet (ex_loc G a) → ex_ord G a = ord_na $;
+theorem fresh_at (G: class) (o a: set) {n: set}:
+  $ fresh G → mentions G o a → ∃ n (makes G o n ∧ related (ex_porf G) n a ∧ ¬ related (ex_porf G) a n) $;
+--| The graph with no events
+theorem wf_new_empty: $ wf_new empty_class $;
+theorem typed_empty: $ typed empty_class $;
+theorem fresh_empty: $ fresh empty_class $;
