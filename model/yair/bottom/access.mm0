@@ -19,6 +19,13 @@ theorem yb_opLoad (P L G M V N E: class) {a k p x: set}: $ yb_op P L (mem_raw_lo
   E = mz /\ E. p E. x (yb_at G a (yb_bv u40) p /\ (mem_raw_loadRel M p k x /\ (V = pr (yb_bv (pMul u8 k)) x /\ N = M))) $;
 theorem yb_opStore (P L G M V N E: class) {a k b p x: set}: $ yb_op P L (mem_raw_store a k b) G M V N E <->
   E = mz /\ E. p E. x (yb_at G a (yb_bv u40) p /\ (yb_at G b (yb_bv (pMul u8 k)) x /\ (mem_raw_storeRel M p k x N /\ V = mz))) $;
+theorem yb_opForget (P L G M V N E: class) {a b p x: set}: $ yb_op P L (mem_raw_forget a b) G M V N E <->
+  E = mz /\ E. p E. x (yb_at G a (yb_bv u40) p /\ (yb_at G b (yb_bv u40) x /\ (mem_raw_forgetRel M p x N /\ V = mz))) $;
+theorem yb_opMmap (P L G M V N E: class) {a c r: set}: $ yb_op P L (linux_amd64_mmap a) G M V N E <->
+  E = mz /\ E. c E. r (yb_at G a (yb_bv u40) c /\ (linux_amd64_mmapRel M c r N /\ V = pr (yb_bv u40) r)) $;
+theorem yb_opLtu (P L G M V N E: class) {a b w x y: set}: $ yb_op P L (yb_ltu a b) G M V N E <->
+  E = mz /\ (N = M /\ E. w E. x E. y ((yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\
+    (paLT x y /\ V = pr (yb_bv u1) u1 \/ ~ paLT x y /\ V = pr (yb_bv u1) mz))) $;
 theorem yb_opConst (P L G M V N E: class) (n x: set):
   $ yb_op P L (yb_const n x) G M V N E <-> E = mz /\ (N = M /\ (yb_bits n x /\ V = pr (yb_bv n) x)) $;
 theorem yb_opAddr (P L G M V N E: class) (b: set) {s k w: set}: $ yb_op P L (yb_addr b) G M V N E <->
