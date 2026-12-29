@@ -191,8 +191,8 @@ belonged to the draft that #ref{ADR22} replaced and are not used again
 		#item
 			The same object may be sealed twice, and a block may unseal several objects
 		#item
-			Lowering: an object with 1 slot and a word that stands for #code{u}, so unsealing is a test of the kind and
-			of that word
+			Lowering: an object with 2 slots, the 2nd one with the address of a block that stands for #code{u} and that no program can
+			name, and with a mark that says it is sealed. So unsealing is a test of the mark and of that address
 
 #section(n: 14){Ghosts}
 	What a program may know of the contents of objects, by the ghosts of #ref{Y15}. They name objects and never an address. The names

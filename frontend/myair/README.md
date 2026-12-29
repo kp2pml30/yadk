@@ -58,6 +58,11 @@ program with them has `(dialect span)`
 - `(invariant ...)` as the first item of a loop has no meaning yet, the notes have it with the parameters
 - `(local ITEM ...)`: the same as `begin`, but the names it sets aren't known behind it
 - `(jump B (X ...))`, `(jump-indirect X (X ...))`, `(ref_new X Y (B (X ...)) (B (X ...)))`, `(linux_amd64_exit X)`, `(wasip1_proc_exit X)` end a body
+- `(ref_unsealers U (B ...))` is a form of the program: the blocks B may unseal for the list U. `(ref_seal U O (B (X ...)) (B (X ...)))` makes a sealed object with the
+  object O in it, and `(ref_unseal U V (B (X ...)) (B (X ...)))` takes it out again, in a block of U or one made of it. The 1st target gets the object in front of its
+  names; the 2nd one is for no memory, or for whatever V is that `(ref_seal U ...)` did not make. The output has `(ref_sealed U V O)`, which marks the new object V,
+  and `ref_unseal`, and a block U that is only there for its address. YAIR does not have them yet: only the baseline compiler takes them, through
+  `backend/baseline/tests/seal.scm`
 - The dialect `wasip1`: `(wasip1_F X ...)` for the functions `F` of the host in `expand.scm`, with their operands as words and the errno as the result, and
   `(wasm_grow X)`, the address of X new octets or one from 2^47 on. YAIR has no such dialect yet: only the baseline compiler takes it, through
   `backend/baseline/tests/host.scm`

@@ -20,6 +20,7 @@ expand "$dir/linux_amd64.yair" libs/yair/yart/{heap/{linux_amd64,heap},pages/lin
 expand "$dir/wasip1.yair" libs/yair/{yart/heap/{wasip1,heap},freelist/freelist,yart/pages/wasip1}.myair & pids+=($!)
 for h in stress often; do expand "$dir/$h.yair" libs/yair/yart/heap/tests/$h.myair libs/yair/yart/heap/heap.myair libs/yair/yart/pages/linux_amd64.myair & pids+=($!); done
 for p in run tight; do expand "$dir/$p.yair" libs/yair/yart/heap/tests/$p.myair & pids+=($!); done
+expand "$dir/seal.yair" backend/baseline/tests/seal.myair & pids+=($!)
 expand "$dir/wasm-often.yair" libs/yair/yart/heap/tests/wasip1.myair libs/yair/yart/heap/heap.myair libs/yair/{freelist/freelist,yart/pages/wasip1}.myair & pids+=($!)
 expand "$dir/wasm-stress.yair" libs/yair/yart/heap/tests/wasip1-stress.myair libs/yair/yart/heap/heap.myair libs/yair/{freelist/freelist,yart/pages/wasip1}.myair & pids+=($!)
 "$lisp" -I elab -I . libs/yair/yart/heap/tests/kept.scm >"$dir/kept.myair" || fail "kept.scm"
@@ -62,6 +63,28 @@ got=0
 limited_to 1G 60 "$wasmtime" -W max-memory-size=100000000 "$dir/kept.wasm" || got=$?
 ((got == 3)) || fail "kept.wasm: exit $got, not 3"
 
+# sealed objects, also without a collector
+for h in none linux_amd64 stress wasm-none wasm-stress; do
+	heap=$dir/$h.yair
+	[[ $h != *none ]] || heap=none
+	"$lisp" -I elab -I . libs/yair/yart/heap/tests/records.scm "$dir/seal.yair" "$heap" "$dir/seal-$h.1"
+	if [[ $h == wasm-* ]]; then
+		to 3 "$dir/seal-$h.1" "$dir/seal.wasm"
+		limited_to 1G 60 "$wasmtime" "$dir/seal.wasm" </dev/null || fail "seal.wasm: exit $?"
+		continue
+	fi
+	to 0 "$dir/seal-$h.1" "$dir/seal"
+	for rank in 1 2; do
+		to $rank "$dir/seal-$h.1" "$dir/seal.low"
+		to 0 "$dir/seal.low" "$dir/again" && cmp "$dir/seal" "$dir/again" || fail "seal, $h: another ELF from records of rank $((rank - 1))"
+	done
+	chmod +x "$dir/seal"
+	limited_to 1G 60 "$dir/seal" </dev/null || fail "seal, $h: exit $?"
+	got=0
+	(ulimit -v 300000 && echo x | timeout 60 "$dir/seal") || got=$?
+	((got == 3)) || fail "seal, $h, without memory: exit $got, not 3"
+done
+
 # NAME FILE HEAP [--wasm]
 made() { YA_ELAB=$lisp BASELINE=$baseline HEAP=$3 backend/baseline/lisp.sh ${4:-} "$2" "$dir/$1" 2>/dev/null; }
 programs=frontend/lisp/tests/programs names=(eqv strings files symbols)
@@ -94,4 +117,4 @@ for name in eqv strings symbols; do
 	cmp "$dir/out" "$programs/$name.out" || fail "$name.wasm: other output"
 done
 [[ $(limited_to 256M 120 "$wasmtime" "$dir/garbage.wasm") == "all is what it was" ]] || fail "garbage.wasm: exit $? or other output"
-echo "heap: 3 programs with objects, 6 of the Lisp and 5 modules: OK"
+echo "heap: 4 programs with objects, 6 of the Lisp and 5 modules: OK"

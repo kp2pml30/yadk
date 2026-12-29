@@ -373,6 +373,35 @@
 					((bring-word scratch) (push op-trunc (known-width (item-word 0)) (+ (item-word 0) 2) scratch 0 0) (names-left op-bring))))))
 	(jump next (A)))
 
+# -- Sealed objects: 2 slots, the 1st one with the object inside, the 2nd one with the address of the block that stands for the list of unsealers and that no
+# program can name. The word below the octets says so with a collector; without one no other object has a word there but 0
+
+(define sealed-word (+ (<< 1 63) (<< 2 32)))
+# to 0 the address K octets below those of the object x
+(macro (below x k) (items (push-const 0 k) (push op-sub 64 0 (+ x 2) 0 0)))
+(macro (list-word) (items (push op-addr 0 scratch (+ (item b) 1) 0 0) (push op-to-word 0 scratch scratch 0 0)))
+(lowering row-seal 1 (A)
+	(begin (a-block (item b)) (a-list-name (item c)) (a-name (item d)))
+	((below (item c) 16) (push op-store 8 0 0 (+ (item d) 2) 0)
+		(list-word) (below (item c) 24) (push op-store 8 0 0 scratch 0)
+		(push-const scratch sealed-word) (below (item c) 8) (push op-store 8 0 0 scratch 0))
+	(jump next (A)))
+(lowering row-unseal 1 (A)
+	(begin
+		(wanted (<= (item v) (item e)) bad-list)
+		(a-list-name (item a)) (a-block (item b)) (a-block (item c)) (a-block (item d))
+		(loop check-unsealed ((i 0))
+			(when (< i (item e)) (a-list-name (item-word i)) (check-unsealed (+ i 1)))))
+	((push-const 0 (state code-end)) (push op-ltu 0 0 (+ (item a) 2) 0 0)
+		(push-branch 0) (push-failed)
+		(below (item a) 8) (push op-load 8 0 0 0 0) (push-const scratch sealed-word) (push op-eq 0 0 0 scratch 0)
+		(push-branch 0)
+			(below (item a) 24) (push op-load 8 0 0 0 0) (list-word) (push op-eq 0 0 0 scratch 0)
+			(push-branch 0) (below (item a) 16) (push op-load 8 scratch 0 0 0) (push-made 1 scratch)
+			(push-failed)
+		(push-failed))
+	(jump next (A)))
+
 (lowering row-ask 1 (A)
 	(begin
 		(a-name (item b)) (a-name (item c)) (a-name (item d)) (lifted-name (item a) 64)

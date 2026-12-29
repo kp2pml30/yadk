@@ -94,6 +94,10 @@
 (define op-save 109)
 (define op-bring 110)
 (define op-collect-here 111)
+# rank 1 too, behind the others as it has no number left: marks the new object c, of 2 slots, as the sealed one of the list b with the object d in it; and the end
+# of a block, `op-new` but for a, which may be such an object, and the list b
+(define op-seal 112)
+(define op-unseal 113)
 (code-table rows
 	(op-block sink-block) (op-const sink-const) (op-addr sink-addr) (op-add sink-add) (op-sub sink-sub) (op-eq sink-compare)
 	(op-ltu sink-compare) (op-zext sink-zext) (op-trunc sink-trunc) (op-shl sink-shl) (op-lshr sink-lshr) (op-to-word sink-to-word)
@@ -114,7 +118,8 @@
 	(90 row-constant) (91 row-variable) (92 row-is-false) (93 row-closure) (94 row-group) (op-lambda row-lambda) (96 row-frame)
 	(97 row-lisp-branch) (98 row-return) (99 row-apply) (op-bind row-bind) (op-integer row-integer) (op-symbol row-symbol)
 	(op-fill row-fill) (op-outwards row-outwards) (op-load-names row-load-names) (op-put-words row-put-words)
-	(op-collect row-collect) (op-again row-again) (op-save row-save) (op-bring row-bring) (op-collect-here row-collect-here))
+	(op-collect row-collect) (op-again row-again) (op-save row-save) (op-bring row-bring) (op-collect-here row-collect-here)
+	(op-seal row-seal) (op-unseal row-unseal))
 # the sink that writes records: all ops, `op-arm`, `op-finish`
 (code-table record-rows (0 record-item) (1 go) (2 record-finish))
 
@@ -179,7 +184,7 @@
 	(order (* 12 8)) head (ring (* 12 8)) (spare (* 12 8))
 	# the moves of a jump, << 4 the target, and how many read each register
 	count late-count (moves (* 12 8)) (late (* 12 8)) (reads (* 16 8))
-	(rows (* (size rows) 8)) (used (* op-fill 8))
+	(rows (* (size rows) 8)) (used (* (+ op-unseal 1) 8))
 	(head-frame 64) (emit-label-frame 64) (emit-constant-frame 64) (assign-frame 64) (fetch-frame 64) (move-frame 64) (alu-frame 64) (narrow-frame 64) (signed-frame 64)
 	(evict-frame 64) (take-frame 64) (given-frame 64) (free-frame 64) (compare-frame 64) (arguments-frame 128)
 	# lists for items of rank 1: a few words; 0, 1, 2 ..; and the types `any any` with those of the names of rank 2 behind them
@@ -192,6 +197,8 @@
 	(places (* names (size place))) (known (* names (size place)))
 	# the octets of the heap that rank 1 asks for
 	heap-size
+	# below it are the words of blocks, above it the objects
+	code-end
 	# for WASM the function at work and how many locals it has here; how many types there are, their pieces, and the type for each arity, or 0
 	function locals kinds last-kind (first-kind (size piece)) (arities (* 1001 8))
 	(emit-unsigned-frame 64) (emit-signed-frame 64) (a-kind-frame 64) (get-name-frame 64) (put-name-frame 64) (narrow-word-frame 64)
@@ -283,6 +290,7 @@
 		(loop lift-used ((i 0)) (when (< i up) (word! used (+ i up) (word-of used i)) (lift-used (+ i 1))))
 		(uses 74 in-a) (uses op-get (+ in-a in-b in-c)) (uses op-set (+ in-b in-c in-d)) (uses op-get-octets (+ in-n in-a in-b in-c))
 		(uses op-put-octets (+ in-n in-b in-c in-d)) (uses op-new (+ in-e in-a in-b blocks-cd in-v))
+		(uses op-seal (+ block-b in-c in-d)) (uses op-unseal (+ in-e in-a block-b blocks-cd in-v))
 		(uses op-program (+ block-b in-v)) (uses op-body block-b) (uses op-rest (+ in-e block-b)) (uses op-word (+ in-c in-v)) (uses 87 (+ in-b in-c in-d in-v))
 		(uses 88 (+ in-e in-c in-v)) (uses op-enter block-b) (uses 90 (+ in-a in-b)) (uses 91 (+ in-e in-a in-b in-c)) (uses 92 (+ in-a in-b))
 		(uses 93 (+ in-e in-a block-b in-c in-v)) (uses 94 (+ in-e in-a in-b in-v)) (uses op-lambda (+ in-e block-b in-c in-d in-v))

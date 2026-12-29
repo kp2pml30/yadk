@@ -71,14 +71,16 @@
 		(define heads-of (all-of 'head))
 		(define tables-of (all-of 'table))
 		(define procedures-of (all-of 'procedure))
+		# (NAME BLOCK ...), the blocks as in the text
+		(define unsealers-of (all-of 'unsealers))
 		(define (stable? g) (pair? (get g 'stable '())))
 
-		(define words '(let begin local items call return dispatch fill-table if when unless branch loop set jump jump-indirect linux_amd64_exit wasip1_proc_exit ref_new get field element size offset mask not int_not addr
+		(define words '(let begin local items call return dispatch fill-table if when unless branch loop set jump jump-indirect linux_amd64_exit wasip1_proc_exit ref_new ref_seal ref_unseal get field element size offset mask not int_not addr
 			invariant + - * << >> = != < > <= >= span_len span_behind span_load span_store span_sub span_unpin any-span mem_raw_span))
 		# whether NAME has a meaning at the head of a form
 		(define (word-of name g) (cond ((assq name (macros-of g)) "a macro") ((or (memq name words) (assq name ops)) "a word of M-YAIR") (else #f)))
 		# the operands of a form that name structures, fields, tables or blocks, where no value can be
-		(define plain-places '((get 2 3) (set 2 3) (field 2 3) (element 2) (offset 1 2) (size 1) (call 1) (jump 1) (addr 1) (dispatch 1) (fill-table 1)))
+		(define plain-places '((get 2 3) (set 2 3) (field 2 3) (element 2) (offset 1 2) (size 1) (call 1) (jump 1) (addr 1) (dispatch 1) (fill-table 1) (ref_seal 1) (ref_unseal 1)))
 		# (NAME . LOOP?) of each name that the template T sets, but for the ARGS, which are those of the use
 		(define (set-by t args)
 			(define (one x loop? r) (if (and (name? x) (not (memq (peel x) args))) (cons (cons (peel x) loop?) r) r))
@@ -246,7 +248,7 @@
 		(define (used items)
 			(define (names l r) (foldr (λ (a r) (if (and (symbol? a) (not (eq? a 'na))) (cons a r) r)) r l))
 			(define (of-op d r)
-				(case (car d) ((addr) r) ((code_ptr_code cast) (cons (caddr d) r)) (else (names (cdr d) r))))
+				(case (car d) ((addr) r) ((code_ptr_code cast) (cons (caddr d) r)) ((ref_sealed) (names (cddr d) r)) (else (names (cdr d) r))))
 			(foldr
 				(λ (i r)
 					(let ((d (peel i)))
@@ -256,6 +258,7 @@
 							((jump) (names (caddr d) r))
 							((jump-indirect) (cons (cadr d) (names (caddr d) r)))
 							((ref_new) (names (list (cadr d) (caddr d)) (names (cadr (cadddr d)) (names (cadr (car (cddddr d))) r))))
+							((ref_unseal) (cons (caddr d) (names (cadr (cadddr d)) (names (cadr (car (cddddr d))) r))))
 							(else (of-op d r)))))
 				'() items))
 		(define (first-of-each values) (reverse (fold (λ (r v) (if (assq (car v) r) r (cons v r))) '() values)))
@@ -603,7 +606,7 @@
 						(cond
 							((not h) #f)
 							((memq h loops) #t)
-							((memq h '(jump jump-indirect linux_amd64_exit wasip1_proc_exit ref_new return dispatch)) #t)
+							((memq h '(jump jump-indirect linux_amd64_exit wasip1_proc_exit ref_new ref_seal ref_unseal return dispatch)) #t)
 							((memq h '(begin local)) (ends? as loops))
 							((eq? h 'if) (and (= (count as) 3) (arm (cadr as)) (arm (caddr as))))
 							((eq? h 'branch) (and (= (count as) 3) (ends? (peel (cadr as)) loops) (ends? (peel (caddr as)) loops)))
@@ -712,6 +715,37 @@
 																(λ (ok sc st)
 																	(new-target (cadddr xs) 0 at sc st
 																		(λ (no sc st) (ended sc (list 'ref_new r b ok no) at st)))))))))))
+									((ref_seal)
+										(last-here)
+										(let ((xs (n-operands 4)))
+											(an-object (cadr xs) at sc st
+												(λ (o sc st)
+													(new-target (caddr xs) 1 at sc st
+														(λ (ok sc st)
+															(new-target (cadddr xs) 0 at sc st
+																(λ (no sc st)
+																	(value 2 64 #f at sc st
+																		(λ (slots sc st)
+																			(value 0 64 #f at sc st
+																				(λ (octets sc st)
+																					(fresh-block g sc st
+																						(λ (b st)
+																							# the new object gets what is in it in a block of its own
+																							(lets ((xs (map (λ (i) (string->symbol (str "x+" i))) (iota 0 1 (+ (count (cadr ok)) 1))))
+																									(types (map (λ (v) (type-of v sc)) (cadr ok)))
+																									(items (list (list 'ref_sealed (car (unsealers-here (car (n-operands 4)) at)) 'sealed+0 (car xs)) (list 'jump (car ok) (cons 'sealed+0 (cdr xs)))))
+																									(new (make-block b (zip cons (cons 'sealed+0 xs) (cons 'any (cons 'any types))) (map (λ (i) (put-at at i)) items) at)))
+																								(ended sc (list 'ref_new slots octets (list b (cons o (cadr ok))) no) at (with-blocks st (cons new (st-blocks st)))))))))))))))))))
+									((ref_unseal)
+										(last-here)
+										(lets ((xs (n-operands 4)) (u (unsealers-here (car xs) at)))
+											(if (not (memq name (map peel (cdr u)))) (complain at (str name " is none of the unsealers " (car u))))
+											(an-object (cadr xs) at sc st
+												(λ (x sc st)
+													(new-target (caddr xs) 1 at sc st
+														(λ (ok sc st)
+															(new-target (cadddr xs) 0 at sc st
+																(λ (no sc st) (ended sc (list 'ref_unseal (car u) x ok no) at st)))))))))
 									((call) (called as #f at sc st (λ (_) (behind-it))))
 									((return)
 										(last-here)
@@ -775,6 +809,12 @@
 			(define (target xs at sc st k)
 				(let ((b (block-of (car xs) at)))
 					(arguments (car b) (items-of (cadr xs) at) (cdr b) at sc st (λ (vs sc st) (k (car b) vs sc st)))))
+			(define (unsealers-here x at) (or (and (name? x) (assq (peel x) (unsealers-of g))) (complain (place-of x at) (str "no unsealers: " (strip x)))))
+			(define (an-object x at sc st k)
+				(value x #f #f at sc st
+					(λ (v sc st)
+						(if (not (equal? (type-of v sc) 'any)) (complain (place-of x at) (str (strip x) " is " (type-of v sc) ", not any")))
+						(k v sc st))))
 			# (B ARGS) of a `ref_new`, where B gets N values more in front
 			(define (new-target x n at sc st k)
 				(lets ((at (place-of x at)) (xs (items-of x at)))
@@ -909,7 +949,7 @@
 			(foldr
 				(λ (x r)
 					(lets ((at (place-of x at)) (o (car (opened-from x (count r) (count r) (λ (_) #f) block at g))) (h (head o)))
-						(if (or (not h) (memq h '(loop let if when unless branch jump jump-indirect dispatch return linux_amd64_exit wasip1_proc_exit ref_new)))
+						(if (or (not h) (memq h '(loop let if when unless branch jump jump-indirect dispatch return linux_amd64_exit wasip1_proc_exit ref_new ref_seal ref_unseal)))
 							(complain at (str "not 1 push: " (strip x))))
 						(if (eq? h 'items) (pushes (cdr (peel o)) r block at g) (cons (put-at at (list 'local x)) r))))
 				r l))
@@ -1021,6 +1061,11 @@
 										(procedures-of g))
 									(with g 'procedure (list (peel (car as)) (cadr f) (caddr f) result (peel (car place)) at))))))
 					((code-table) (add-table g x at))
+					((ref_unsealers)
+						(lets ((as (operands x 2 at)) (name (new-name (car as) at)) (bs (peel (cadr as))))
+							(if (not (and (pair? bs) (every name? bs))) (complain at "unsealers are (ref_unsealers NAME (BLOCK ...))"))
+							(if (assq name (unsealers-of g)) (complain at (str "2 lists of unsealers are named " name)))
+							(with g 'unsealers (cons name bs))))
 					(else (complain at (str "no form of a program: " h))))))
 
 		(define-record-type output (output-of blocks notes) output? (blocks blocks-of) (notes notes-of))
@@ -1030,7 +1075,18 @@
 					((block) (block (cadr as) (cddr as)))
 					((procedure) (block (cadddr as) (cddddr as)))
 					((lowering) (expand-lowering g x))
+					# a block that nothing jumps to: its address stands for the list
+					((ref_unsealers) (let ((name (peel (car as)))) (list (list (make-block name '() (list (put-at at (list 'jump name '()))) at)) '())))
 					(else #f))))
+		# a program starts at its 1st block, which may be behind lists of unsealers
+		(define (entry-first g bs)
+			(let loop ((lists '()) (others bs))
+				(cond
+					((null? others) bs)
+					((assq (block-name (car others)) (unsealers-of g)) (loop (cons (car others) lists) (cdr others)))
+					(else (cons (car others) (append (reverse lists) (cdr others)))))))
+		(define (check-unsealers g u)
+			(for-each (λ (b) (if (not (assq (peel b) (heads-of g))) (complain (place-of b #f) (str "no such block, or one that a loop makes: " (peel b))))) (cdr u)))
 		(define (check-table g t)
 			(for-each
 				(λ (b)
@@ -1048,7 +1104,7 @@
 							((let) (if (eq? (car (caddr d)) 'addr) (cons (cadr (caddr d)) r) r))
 							((branch) (named (caddr d) (named (cadddr d) r)))
 							((jump) (cons (cadr d) r))
-							((ref_new) (cons (car (cadddr d)) (cons (car (car (cddddr d))) r)))
+							((ref_new ref_unseal) (cons (car (cadddr d)) (cons (car (car (cddddr d))) r)))
 							(else r))))
 				r items))
 		(define (check-frames g notes)
@@ -1083,8 +1139,8 @@
 		# (struct NAME SIZE (FIELD OFFSET OCTETS) ...), (loop NAME ((VALUE . TYPE) ...) INVARIANT), (procedure NAME OFFSET OCTETS RESULT STRUCT),
 		# (dispatch BLOCK TABLE), (lowering NAME RANK MOST COUNTS) with the number of pushes of each arm
 		(define (expand-program ds)
-			(lets ((g (fold add empty ds)) (_ (check-macros (macros-of g))) (_ (check-sets g)) (_ (for-each (λ (t) (check-table g t)) (tables-of g)))
-					(rs (filter self (map (λ (x) (expand-form g x)) ds))) (blocks (append-all (map car rs))))
+			(lets ((g (fold add empty ds)) (_ (check-macros (macros-of g))) (_ (check-sets g)) (_ (for-each (λ (t) (check-table g t)) (tables-of g))) (_ (for-each (λ (u) (check-unsealers g u)) (unsealers-of g)))
+					(rs (filter self (map (λ (x) (expand-form g x)) ds))) (blocks (entry-first g (append-all (map car rs)))))
 				(let loop ((bs blocks) (names '()))
 					(if (pair? bs)
 						(let ((n (block-name (car bs))))

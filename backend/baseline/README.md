@@ -139,6 +139,8 @@ the type of objects, 49 takes such an address back.
 | 77 | `n a b c` | `n` octets of `b` from `c` on |
 | 78 | `n b c d` | `d` to the `n` octets of `b` from `c` on |
 | 79 | `a b c d v` list | A new object of as many slots and octets as the names `a` and `b` say. It goes on in block `c` with the object and the first `v` names of the list, or without memory in block `d` with the other names |
+| 112 | `b c d` | Seals the new object `c`, which has 2 slots and no octets: it holds the object `d` then, for the block `b` that stands for a list of unsealers |
+| 113 | `a b c d v` list | If `a` is sealed for the block `b`, it goes on in block `c` with the object inside and the first `v` names of the list, else in block `d` with the other names |
 
 With a collector, 79 calls it when there is no room. If its list has at most 16 names, all of objects, and none for the failure, a `heap-keep-N` of the collector does the rest. Else the names of its list are kept in the collector's area meanwhile, and then it tries once more. Then names from
 4090 on are refused in its list, as are more than 8192 of them and those wider than 64 bits.
@@ -192,7 +194,8 @@ The module does what that of `backend/wasm` does for the same records, but its o
 - **Types:** 1 for each number of parameters that is used, paid by the block or jump that needs it first. One for each number up to the largest would not be linear in
   the input
 - **Memory:** 1 MiB that the program never gets, then `memory.grow` for 18. Without a collector the heap of rank 1 has 4 GiB less 2 MiB, or nothing if the host has a limit below that. Records of rank 0 that come from a program
-  of rank 1 or 2 ask for the 2^40 octets of the ELF's heap, which no module gets
+  of rank 1 or 2 ask for the 2^40 octets of the ELF's heap, which no module gets. With a collector `ref_unseal` in them takes every address below 2^31 for that of a block, so in a module it fails for
+  every object there
 - **Addresses** are taken modulo 2^32, so an access or a jump outside of what the program may use can hit something else instead of a trap
 - **Calls:** 16 with a list calls the import `v` with the names of the list as its operands, each cut to the width that the function takes, and gives the errno: 0 `fd_read`,
   1 `fd_write`, 3 `path_open`, 4 `fd_close`, 5 `fd_sync`, 6 `fd_seek`, 7 `fd_prestat_get`, 8 `fd_prestat_dir_name`. `b`, `c` and `d` are names that say nothing. Linux's calls by

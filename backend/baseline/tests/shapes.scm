@@ -95,6 +95,7 @@
 			(append (cdddr shape) (list (list (all (record up 0 0 (caddr shape) 0 0 0) (record (+ up 1) 64 1 0 0 0 5) (record (+ up 22) 0 0 1 0 0 0)) 19 field-b)))))
 	(define few (quotient n 4))
 	# v arguments for the one block, W for the other
+	(define (unseal v w) (all (record-of (copies 14 64) up 0 0 1 0 0 0) (record-of (copies (+ v w) 13) 113 0 13 1 1 1 v)))
 	(define (new v w known?)
 		(all (record-of (copies 14 64) up 0 0 1 0 0 0)
 			(if known? (all (record (+ up 1) 64 15 0 0 0 5) (record (+ up 1) 64 16 0 0 0 9)) '())
@@ -102,6 +103,7 @@
 	(list
 		(ops "get" 1 n 75 0 13 14 0 0) (ops "get-known" 1 n 75 0 13 17 0 0) (ops "load-at" 1 n 77 8 13 14 0 0)
 		(shape "set" 1 n (record 76 0 0 13 14 14 0)) (shape "store-at" 1 n (record 78 8 0 13 14 14 0))
+		(shape "seal" 1 n (record 112 0 0 1 13 14 0)) (blocks "unseal" 1 n (unseal 0 0)) (blocks "unseal-20" 1 (quotient n 2) (unseal 10 10))
 		(blocks "new" 1 n (new 0 0 #false)) (blocks "new-known" 1 n (new 0 0 #true)) (blocks "new-20" 1 (quotient n 2) (new 10 10 #false))
 		(blocks "new-2000" 1 (quotient n 400) (new 0 2000 #false))
 		(heaped (blocks "new" 1 few (new 0 0 #false))) (heaped (blocks "new-known" 1 few (new 0 0 #true))) (heaped (blocks "new-20" 1 (quotient few 4) (new 10 10 #false)))

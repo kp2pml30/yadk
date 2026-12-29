@@ -112,6 +112,7 @@
 						(if (and (eq? (value? g) let?) (not (memq (car g) '(bWord bCode)))) (lifted (max x 0) g r) (wrong))))
 				((eq? (car f) 'oSet) (if let? (wrong) (record 76 0 0 (at 1) (at 2) (at 3) 0 '() r)))
 				((eq? (car f) 'oStore) (if let? (wrong) (record 78 (at 1) 0 (at 2) (at 3) (at 4) 0 '() r)))
+				((eq? (car f) 'oSealed) (if let? (wrong) (record 112 0 0 (at 1) (at 2) (at 3) 0 '() r)))
 				((not let?) (wrong))
 				(else
 					(case (car f)
@@ -131,6 +132,8 @@
 				((oJumpInd) (record (+ up 21) 0 0 (at 1) 0 0 0 (nums (caddr t)) r))
 				((oNew)
 					(let ((xs (nums (list-ref t 4)))) (record 79 0 (at 1) (at 2) (at 3) (at 5) (length xs) (append xs (nums (list-ref t 6))) r)))
+				((oUnseal)
+					(let ((xs (nums (list-ref t 4)))) (record 113 0 (at 1) (at 2) (at 3) (at 5) (length xs) (append xs (nums (list-ref t 6))) r)))
 				(else (record (+ up 22) 0 0 (at 1) 0 0 0 '() r))))
 		(define (object-block i b r) (record up 0 0 i 0 0 0 (map object-type (from-list (cadr b))) (object-term (caddr b) r)))
 		(define (object-records-of bs) (program 1 object-block (from-list bs)))))

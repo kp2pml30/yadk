@@ -323,6 +323,13 @@
 		# a call of Linux: its number, 2 names in the list, 1 that is too high there
 		(in-bottom 8 (list 16 0 0 2 1 1 1 (expt 2 31))) (in-bottom 7 '(16 0 2 2 1 1 1 3 1 1)) (in-bottom 5 '(16 0 1 2 1 1 1 3 4096))
 		(in-body-of-objects 7 '(53 0 2 2 1 1 1 3 1 1)) (in-body-of-objects 5 '(53 0 1 2 1 1 1 3 4096)) (in-body-of-objects 5 (list 53 0 1 2 1 1 1 3 (- (expt 2 64) 1)))
+		# sealed objects: in rank 0, the numbers next to them, blocks that are not there, names that are too high, and more arguments than words
+		(in-bottom 2 '(112 0 0 0 0 1 1 0)) (in-body-of-objects 2 '(111 0 0 0 0 0 0 0)) (in-body-of-objects 2 '(114 0 0 0 0 0 0 0))
+		(in-body-of-objects 4 '(112 0 0 0 99 1 1 0)) (in-body-of-objects 5 '(112 0 0 0 0 4096 1 0)) (in-body-of-objects 5 '(112 0 0 0 0 1 4096 0))
+		(in-body-of-objects 4 '(113 0 0 1 99 0 0 0)) (in-body-of-objects 4 '(113 0 0 1 0 99 0 0)) (in-body-of-objects 4 '(113 0 0 1 0 0 99 0))
+		# 4093 is the 1st one that the lowering uses
+		(in-body-of-objects 5 '(112 0 0 0 0 4093 1 0)) (in-body-of-objects 5 '(113 0 0 4093 0 0 0 0))
+		(in-body-of-objects 5 '(113 0 0 4096 0 0 0 0)) (in-body-of-objects 5 '(113 0 1 1 0 0 0 0 4093)) (in-body-of-objects 7 '(113 0 1 1 0 0 0 2 1))
 		(in-bottom 5 '(24 0 0 4096 1 1 0 0)) (in-bottom 5 '(24 0 0 2 4096 1 0 0)) (in-bottom 5 '(25 0 0 2 1 4096 0 0))
 		# the ops of 32 and 64 bits: such names, and another width than that of the operand
 		(in-bottom 5 '(26 0 0 4096 1 1 0 0)) (in-bottom 5 '(27 0 0 2 4096 1 0 0)) (in-bottom 5 '(28 0 0 2 1 4096 0 0)) (in-bottom 5 '(29 64 0 2 1 4096 0 0))
@@ -337,7 +344,7 @@
 	'((0 2 4) (1 1 3 7) (2 3 4) (3 1 3 4 5) (4 1 3 4 5) (5 3 4 5) (6 3 4 5) (7 1 3 4) (8 1 3 4) (9 1 3 4 7) (10 3 4 7) (11 3 4) (12 3 4) (13 1 3 4)
 		(14 1 4 5) (15 4 5) (16 2 3 4 5 6 7) (17 3 4 5 6) (18 3 4) (19 4) (20 2 4) (21 2 4) (22 4) (23 1 3 4 5) (24 3 4 5) (25 3 4 5)
 		(26 3 4 5) (27 3 4 5) (28 3 4 5) (29 1 3 4 5) (30 1 3 4 5) (31 1 3 4 5) (32 1 3 4 7) (33 1 3 4 5) (34 1 3 4) (35 1 3 4 5) (36 1 3 4 5)))
-(define object-uses (append (map (λ (u) (cons (+ 37 (car u)) (cdr u))) bottom-uses) '((74 3) (75 3 4 5) (76 4 5 6) (77 1 3 4 5) (78 1 4 5 6) (79 2 3 4 5 6 7))))
+(define object-uses (append (map (λ (u) (cons (+ 37 (car u)) (cdr u))) bottom-uses) '((74 3) (75 3 4 5) (76 4 5 6) (77 1 3 4 5) (78 1 4 5 6) (79 2 3 4 5 6 7) (112 4 5 6) (113 2 3 4 5 6 7))))
 (define lisp-uses
 	'((83 4 7) (84 4) (85 2 4) (86 5 7) (87 4 5 6 7) (88 2 5 7) (89 4) (90 3 4) (91 2 3 4 5) (92 3 4) (93 2 3 4 5 7) (94 2 3 4 7) (95 2 4 5 6 7)
 		(96 2 3 4 7) (97 4) (98 4 5) (99 2 4 5 7) (100 2 3 4 5) (101 2 5 7) (102 4 5)))
