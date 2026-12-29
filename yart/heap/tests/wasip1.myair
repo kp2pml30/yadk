@@ -1,0 +1,3 @@
+# In place of ../wasip1.myair: a collection for each 64 KiB
+(define zeroed 0)
+(define most-free #x10000)

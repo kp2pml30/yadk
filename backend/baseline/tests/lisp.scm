@@ -3,10 +3,11 @@
 #     DIR/N.want1 is there if it has to be refused. DIR/N.broken has 1 other word in a record of rank 2. The first ones are
 #     `elves` of frontend/lisp/tests/programs.scm, e0 and on; COUNT random ones and `ends` of there follow if COUNT isn't 0
 #     DIR/N.bind have the op `bind`, which `lz-lower` doesn't know: `binds` prints a text, the other ones are at the limit of the names
+#     DIR/heap-N.bind are these with a collector, and DIR/heap-I.broken have 1 other word in what is behind the runtime's blocks
 #   lisp.scm compare DIR: DIR/N.out1 and DIR/N.out0 of the compiler with these
 (import (owl toplevel) (ya sys) (only (bootstrap sx lang sx) number->nat) (only (frontend lisp push text) lps-text) (only (frontend lisp lower lower) lz-lower)
 	(only (backend object lower) ol-program) (only (frontend lisp tests runtime) nats runtime) (frontend lisp tests programs)
-	(backend baseline tests records) (backend baseline tests dialect))
+	(backend baseline tests records) (backend baseline tests dialect) (backend baseline tests heap))
 
 (define num number->nat)
 (define (sx-list l) (foldr (λ (x r) (list 'Cons x r)) 'Nil l))
@@ -97,6 +98,15 @@
 			(write-file fs (file "nested" ".want0") (records-of (cadr (ol-program in-a-row))))
 			(for-each (λ (c) (if (not (write (car c) (caddr c) (cadr c))) (error "lisp: refused by the pass:" (car c)))) by-hand)
 			(for-each (λ (c) (write-file fs (file (car c) ".bind") (dialect-records-of run (cdr c)))) with-bind)
+			(let ((heap (heap-records fs "yart/heap/linux_amd64.yair")))
+				(for-each (λ (c) (write-file fs (file (string-append "heap-" (car c)) ".bind") (with-heap heap (dialect-records-of run (cdr c))))) with-bind)
+				(lets ((l (with-heap heap (dialect-records-of run binds))) (rs (split-records (list-tail (numbers l) 8))) (front _ (take-while (λ (r) (< (car r) 83)) rs)) (low (length front)))
+					(let loop ((i 0) (s (next (+ seed 77))))
+						(when (< i 24)
+							# half of them in the collector
+							(lets ((m s (odd-field l (if (< i 12) low (- (length rs) (length heap))) s)))
+								(write-file fs (file (string-append "heap-" (number->string i 10)) ".broken") m)
+								(loop (+ i 1) s))))))
 			(let ((n (length (filter write-text texts))))
 				(write-stdout sys (string-append (number->string n 10) " programs of the Lisp, of " (number->string (length texts) 10) "\n"))))
 		(define (compare)

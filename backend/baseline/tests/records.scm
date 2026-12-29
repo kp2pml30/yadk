@@ -1,7 +1,7 @@
 # A bottom program (BBlock, as SX data) or one with objects (OBlock) to the records of ../arena.myair, as a list of octets
 (define-library (backend baseline tests records)
 	(import (owl toplevel) (bootstrap sx lang sx) (only (frontend sx source eval) from-list))
-	(export records-of object-records-of raw-records raw-records-to changed-record odd-field next pick choose words record header numbers split-records object-block)
+	(export words records-of object-records-of raw-records raw-records-to changed-record odd-field next pick choose words record header numbers split-records object-block)
 	(begin
 		(define (word n r) (let loop ((i 0) (n n)) (if (= i 8) r (cons (modulo n 256) (loop (+ i 1) (quotient n 256))))))
 		(define (words l r) (foldr word r l))
@@ -28,9 +28,9 @@
 				((bLoad) (plain 13 (at 2) (at 1) 0 0))
 				((bStore) (plain 14 (at 2) (at 1) (at 3) 0))
 				((bForget) (plain 15 0 (at 1) (at 2) 0))
-				((bRead) (plain 16 0 (at 1) (at 2) (at 3)))
+				((bRead bFdRead) (plain 16 0 (at 1) (at 2) (at 3)))
 				((bAsk) (record 16 0 x (at 2) (at 3) (at 4) (at 1) (list (at 5)) r))
-				((bWrite) (plain 17 0 (at 1) (at 2) (at 3)))
+				((bWrite bFdWrite) (plain 17 0 (at 1) (at 2) (at 3)))
 				((bMmap) (plain 18 0 (at 1) 0 0))
 				((bMul) (plain 23 (at 1) (at 2) (at 3) 0))
 				((bDivu) (plain 24 0 (at 1) (at 2) 0))

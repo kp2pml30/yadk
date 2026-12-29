@@ -1,0 +1,43 @@
+# The heap of objects
+
+A copying collector in [M-YAIR](../../frontend/myair/README.md), over the [pages](../pages/README.md) of YART. The
+[baseline compiler](../../backend/baseline/README.md) puts it into a program whose records have it. Tested, not proved
+
+- `heap.myair`: the collector
+- `linux_amd64.myair`, `wasip1.myair`: what differs between the platforms
+- `linux_amd64.yair`, `wasip1.yair`: all of it with the pages, generated for `P` by
+
+		ya-elab -I elab -I . frontend/myair/main.scm yart/heap/{P,heap}.myair yart/pages/P.myair >yart/heap/P.yair
+
+## How it works
+
+2 halves of the same size, of which 1 is in use. When it is full, what the program can still reach is copied to the other one, breadth first and
+without a stack. The old half is cleared after that, so a new object always has zeros.
+
+If more than half is in use after a collection, or less than an eighth, it is copied once more, to 2 new halves of 4 times the size in use each, at least
+4 MiB. Without memory for these it goes on with the ones it has.
+
+## An object
+
+An address points at the octets. The slots are below them, and 1 word in between: 2^63, the number of slots times 2^32, and the number of octets. The empty
+object has no memory.
+
+## Convention
+
+The program makes the objects itself and calls the collector only if there is no room.
+
+- `heap-start (ret)`: goes on at `ret (free limit)`. Exits with 2 without memory
+- `heap-collect (free limit wanted roots-end ret)`: goes on at `ret (free limit)` as well. `wanted` is where `free` would have been with the new object
+- From `free` to `limit` are zeros. The word at `limit` is the address of the area, 128 KiB
+- The program's objects are in the area from octet 128 up to `roots-end`, and are the new ones afterwards. All that has to stay and is no object is
+	kept from the end of the area downwards
+- If there is still no room afterwards, there is no memory for the object
+
+## Limits
+
+- 1 thread
+- Less than 2^31 slots and 2^32 octets in an object; for more the program goes on as without memory. At most 8192 names beside a new one, which the compiler checks
+- A slot has an object or the address of a block, no other word
+
+`tests/check.sh [YA-ELAB [BASELINE]]`: a program with objects and names of all kinds, also until there is no memory left, 6 of the Lisp, and 4 as modules. Some of
+it with a collection at each new object

@@ -1,0 +1,4 @@
+# whether new pages hold zeros
+(define zeroed 1)
+# how much is free after a collection at most, besides what the new object needs
+(define most-free (<< 1 62))

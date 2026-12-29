@@ -20,12 +20,6 @@
 		(wanted (< n (- names 10)) bad-name)
 		(word! types (+ n 2) kind)
 		(state! wide (+ n 1))))
-# L is the next free number of a block
-(macro (a-split l)
-	(begin
-		(let l (- (state block-count) (state shift)))
-		(wanted (< (state block-count) (state blocks-end)) full)
-		(state! block-count (+ (state block-count) 1))))
 # the words of the list from K on are only paid for
 (macro (all-zero k) (loop zeros ((i k)) (when (< i (item e)) (wanted (= (item-word i) 0) not-zero) (zeros (+ i 1)))))
 # the list has K of the N names, then a word for each of the N, as they go to the next block
@@ -52,9 +46,8 @@
 (macro (split r b x y l n) (items (new-object r b x y l 2 (+ n 1)) (open-block l (field A arena types) (+ n 2))))
 (macro (jump-to l count) (push-long any-jump count 0 l 0 0 0 (field A arena args) 0))
 
-# -- What has as many parts as its list: 1 of them, then the rest
+# -- What has as many parts as its list
 
-(macro (rest-of o y z u i) (push-long o (- (item e) 1) (item a) y z u i (+ (item list) 8) (item shift)))
 # the names of the list to the slots of 1 from v on; d is free
 (lowering row-fill 2 (A)
 	(begin)
