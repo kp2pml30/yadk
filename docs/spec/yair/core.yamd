@@ -557,7 +557,7 @@ The core language: frontends compile into it, backends compile it into machine c
 				#item
 					used once: every right to write or to hold still what is there, whole or a share (#code{mem_range}, #code{ref_slot},
 					#code{span_range}, #code{ref_heap}), and a ghost of a type that is not known, such as the frame
-				#item: any number of times: what nobody will ever change (#code{mem_ro}, #code{ref_slotRo}, #code{span_roRange}) or what says nothing of contents (#code{span_open})
+				#item: any number of times: what nobody will ever change (#code{mem_ro}, #code{ref_slotRo}, #code{span_roRange})
 				#item: no ghosts, so any number of times: values, logic variables, facts, #code{code v Q}
 		#item
 			This needs no rule of its own in the logic and no axiom. Ghosts held together are joined by #code{*}, which is a definition: the piece that
