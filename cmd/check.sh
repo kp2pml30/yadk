@@ -240,6 +240,7 @@ YA_ELAB=$lisp YA_PROVE=$prove bash "$t/yair/check.sh" ${YAIRCC_E2E:+--e2e}
 # M-YAIR and the baseline compiler that is written in it, for ELF and WASM; with BASELINE_LARGE=1 more programs, and the large inputs of 1,000,000 records
 bash frontend/myair/tests/check.sh "$lisp"
 # the libraries in M-YAIR
+bash libs/yair/freelist/tests/check.sh "$lisp"
 bash libs/yair/yart/pages/tests/check.sh "$lisp"
 bash libs/yair/bigint/tests/check.sh "$lisp"
 bash libs/yair/hash/tests/check.sh "$lisp"

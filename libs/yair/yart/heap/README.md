@@ -5,7 +5,7 @@ A copying collector in [M-YAIR](../../../../frontend/myair/README.md), over the 
 
 - `heap.myair`: the collector
 - `linux_amd64.myair`, `wasip1.myair`: what differs between the platforms
-- `linux_amd64.yair`, `wasip1.yair`: all of it with the pages, generated for `P` by
+- `linux_amd64.yair`, `wasip1.yair`: all of it with the pages, generated for `P` by this, where `wasip1` has `libs/yair/freelist/freelist.myair` before its pages:
 
 		ya-elab -I elab -I . frontend/myair/main.scm libs/yair/yart/heap/{P,heap}.myair libs/yair/yart/pages/P.myair >libs/yair/yart/heap/P.yair
 

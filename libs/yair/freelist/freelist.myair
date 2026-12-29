@@ -1,0 +1,42 @@
+# Free ranges of raw memory in a list, sorted by address, no 2 of which touch. README.md has the convention
+(dialect int)
+(dialect mem_raw)
+
+# at the start of each free range. The state is the head of the list, a `next` alone. No range is at 0, which ends the list
+(struct free-range next size)
+
+(macro (freelist-start s) (set s free-range next 0))
+
+# the end of the first range that is large enough: FOUND with its address R, else NONE. Both have to end in a jump
+(macro (freelist-take s n r found none)
+	(begin
+		(loop walk ((c s))
+			(let p (get c free-range next))
+			(when (!= p 0)
+				(let has (get p free-range size))
+				(when (< has n) (walk p))
+				(if (= has n)
+					(set c free-range next (get p free-range next))
+					(set p free-range size (- has n)))
+				(let r (+ p (- has n)))
+				found))
+		none))
+
+# THEN has to end in a jump. It is there twice, so it should be short
+(macro (freelist-put s a n then)
+	(loop place ((c s) (n1 n))
+		(let y (get c free-range next))
+		(when (!= y 0)
+			(when (< y a) (place y n1))
+			(when (= (+ a n1) y)
+				(set c free-range next (get y free-range next))
+				(place c (+ n1 (get y free-range size)))))
+		(when (!= c s)
+			(let t (get c free-range size))
+			(when (= (+ c t) a)
+				(set c free-range size (+ t n1))
+				then))
+		(set a free-range next y)
+		(set a free-range size n1)
+		(set c free-range next a)
+		then))

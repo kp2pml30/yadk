@@ -145,6 +145,10 @@ belonged to the draft that #ref{ADR22} replaced and are not used again
 		#item(n: 6)
 			A race on a slot or on octets is not UB (#ref{Y9.6}). A slot of 1 word is written whole by the
 			machine, so this layout pays nothing for it
+		#item(n: 8)
+			In every layout the address of an object is a multiple of 8, and so are those of its slots and of its octet 0. An access of 1, 2, 4 or 8 octets
+			at an octet that is a multiple of its size is therefore aligned, also after the object was moved, and the low 3 bits of a word that
+			names an object are free for a tag
 
 #section{Kinds To Come}
 	Not of this dialect, and not decided beyond what an item says is. Each would be a dialect that owns its kind

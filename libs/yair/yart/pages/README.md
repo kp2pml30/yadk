@@ -4,7 +4,7 @@ Raw memory in units of 64 KiB, as [YART](../../../../docs/spec/yart/index.yamd) 
 blocks: a program is assembled with 1 of them. Tested, not proved
 
 - `linux_amd64.myair` asks Linux each time: `mmap`, `mprotect`, `munmap`. No list, no state
-- `wasip1.myair` grows the linear memory, and keeps what is freed in a list, sorted by address, neighbours joined. `allocate` looks there first and takes the end of
+- `wasip1.myair` grows the linear memory, and keeps what is freed in a [free list](../../freelist/README.md), whose file has to be in front of it. `allocate` looks there first and takes the end of
 	the first range that is large enough
 
 ## Convention

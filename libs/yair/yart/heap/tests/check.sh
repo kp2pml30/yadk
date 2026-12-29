@@ -16,11 +16,12 @@ all_of() { local p; for p; do wait "$p" || fail "a build ends with $?"; done; }
 expand() { "$lisp" -I elab -I . frontend/myair/main.scm "${@:2}" >"$1"; }
 
 pids=()
-for p in linux_amd64 wasip1; do expand "$dir/$p.yair" libs/yair/yart/heap/{$p,heap}.myair libs/yair/yart/pages/$p.myair & pids+=($!); done
+expand "$dir/linux_amd64.yair" libs/yair/yart/{heap/{linux_amd64,heap},pages/linux_amd64}.myair & pids+=($!)
+expand "$dir/wasip1.yair" libs/yair/{yart/heap/{wasip1,heap},freelist/freelist,yart/pages/wasip1}.myair & pids+=($!)
 for h in stress often; do expand "$dir/$h.yair" libs/yair/yart/heap/tests/$h.myair libs/yair/yart/heap/heap.myair libs/yair/yart/pages/linux_amd64.myair & pids+=($!); done
 for p in run tight; do expand "$dir/$p.yair" libs/yair/yart/heap/tests/$p.myair & pids+=($!); done
-expand "$dir/wasm-often.yair" libs/yair/yart/heap/tests/wasip1.myair libs/yair/yart/heap/heap.myair libs/yair/yart/pages/wasip1.myair & pids+=($!)
-expand "$dir/wasm-stress.yair" libs/yair/yart/heap/tests/wasip1-stress.myair libs/yair/yart/heap/heap.myair libs/yair/yart/pages/wasip1.myair & pids+=($!)
+expand "$dir/wasm-often.yair" libs/yair/yart/heap/tests/wasip1.myair libs/yair/yart/heap/heap.myair libs/yair/{freelist/freelist,yart/pages/wasip1}.myair & pids+=($!)
+expand "$dir/wasm-stress.yair" libs/yair/yart/heap/tests/wasip1-stress.myair libs/yair/yart/heap/heap.myair libs/yair/{freelist/freelist,yart/pages/wasip1}.myair & pids+=($!)
 "$lisp" -I elab -I . libs/yair/yart/heap/tests/kept.scm >"$dir/kept.myair" || fail "kept.scm"
 expand "$dir/kept.yair" "$dir/kept.myair" & pids+=($!)
 baseline=${2:-$dir/baseline}
