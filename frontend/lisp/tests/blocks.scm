@@ -38,8 +38,9 @@
 (define (expanded fs platform)
 	(let ((ds (foldr
 				(λ (n r) (let ((f (str n ".myair"))) (append (read-datums f (string->bytes (read-file-string fs f))) r)))
-				'() (cons "yart/digits/digits" (map (λ (n) (str "frontend/lisp/lower/" n)) (list "runtime" "bigint" "bits" "files" "symbols" platform "program"))))))
-		(str "# Written by frontend/lisp/tests/blocks.scm from the .myair files here and yart/digits\n"
+				'() (append '("libs/yair/bigint/digits" "libs/yair/hash/fnv1a") (map (λ (n) (str "frontend/lisp/lower/" n)) '("runtime" "bigint" "bits" "files"))
+					'("libs/yair/symbols/symbols") (map (λ (n) (str "frontend/lisp/lower/" n)) (list "symbols" platform "program"))))))
+		(str "# Written by frontend/lisp/tests/blocks.scm from the .myair files here and in libs/yair\n"
 			(foldr (λ (d r) (if (and (eq? (car (strip d)) 'dialect) (not (equal? (strip d) '(dialect span)))) (str (strip d) "\n" r) r)) "" ds) (print-blocks (blocks-of (expand-program ds))))))
 (define yair "frontend/lisp/lower/runtime.yair")
 (define (main sys)

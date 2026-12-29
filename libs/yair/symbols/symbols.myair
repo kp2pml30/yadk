@@ -1,0 +1,58 @@
+# Symbols: 1 object for each name, so 2 are the same one just if `any-eq` says so. One is an object with the word 1, at octet 8 the hash of its name, in
+# slot 0 its name, any object, and in slot 1 the next symbol of its bucket, or (ref_empty) behind the last one
+#
+# The table with all symbols has at octet 0 how many there are, at octet 8 the number of its slots, the buckets, a power of 2 and more than there are
+# symbols. No symbol is ever removed. 1 thread
+#
+# It needs ../hash/fnv1a.myair, and from who uses it the macros `(symbols-table R)`, the table or (ref_empty) before the first symbol, `(symbols-table! R T)`, which keeps it,
+# `(symbols-name S)`, the span of the octets of the name S, and the block `no-memory ()`. R is any object that all blocks here pass on, with K
+
+(define symbol-word 1)
+(define first-buckets 256)
+(macro (buckets-of t) (any-read-octets 64 t 8))
+(macro (bucket t h) (int_and h (- (buckets-of t) 1)))
+# S becomes the first one of the bucket for the hash H in the table T
+(macro (link t h s)
+	(begin
+		(let b (bucket t h))
+		(any-write-slot s 1 (any-read-slot t b))
+		(any-write-slot t b s)))
+
+# goes to NEXT with the symbol of the name S
+(block symbols-intern ((s any) (next (code any any any)) (rt any) (k any))
+	(let name (symbols-name s))
+	(fnv1a name h (jump symbols-find (h s next rt k))))
+(block symbols-find (h (s any) (next (code any any any)) (rt any) (k any))
+	(let t (symbols-table rt))
+	(when (any-eq t (ref_empty)) (ref_new first-buckets 16 (symbols-first (h s next rt k)) (no-memory ())))
+	(let name (symbols-name s))
+	(loop search ((o (any-read-slot t (bucket t h))))
+		(when (any-eq o (ref_empty)) (ref_new 2 16 (symbols-new (h s next rt k)) (no-memory ())))
+		(let other (symbols-name (any-read-slot o 0)))
+		(when (= (span_len other) (span_len name))
+			(loop compare-names ((i 0))
+				(when (= i (span_len name)) (jump-indirect next (o rt k)))
+				(when (= (span_load 8 other i) (span_load 8 name i)) (compare-names (+ i 1)))))
+		(search (any-read-slot o 1))))
+(block symbols-first ((t any) h (s any) (next (code any any any)) (rt any) (k any))
+	(any-write-octets 64 t 8 first-buckets)
+	(symbols-table! rt t)
+	(jump symbols-find (h s next rt k)))
+(block symbols-new ((o any) h (s any) (next (code any any any)) (rt any) (k any))
+	(any-write-octets 64 o 0 symbol-word) (any-write-octets 64 o 8 h) (any-write-slot o 0 s)
+	(let t (symbols-table rt)) (let c (+ (any-read-octets 64 t 0) 1)) (let n (buckets-of t))
+	(link t h o)
+	(any-write-octets 64 t 0 c)
+	(when (= c n) (ref_new (<< n 1) 16 (symbols-grow (o next rt k)) (no-memory ())))
+	(jump-indirect next (o rt k)))
+(block symbols-grow ((u any) (o any) (next (code any any any)) (rt any) (k any))
+	(let t (symbols-table rt)) (let n (buckets-of t))
+	(any-write-octets 64 u 0 n) (any-write-octets 64 u 8 (<< n 1))
+	(loop buckets ((i 0))
+		(when (= i n) (symbols-table! rt u) (jump-indirect next (o rt k)))
+		(loop chain ((s (any-read-slot t i)))
+			(unless (any-eq s (ref_empty))
+				(let later (any-read-slot s 1))
+				(link u (any-read-octets 64 s 8) s)
+				(chain later)))
+		(buckets (+ i 1))))

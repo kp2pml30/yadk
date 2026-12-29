@@ -268,7 +268,7 @@
 	(let zero (const 64 0)) (let c (any-read-slot k zero)) (let to (cast (code any any any) c))
 	(jump-indirect to (k rt v)))
 # goes to NEXT with the symbol whose name are the octets S. The start jumps here for each symbol of the program
-(block intern ((s any) (next (code any any any)) (rt any) (k any)) (jump hash (s next rt k)))
+(block intern ((s any) (next (code any any any)) (rt any) (k any)) (jump symbols-intern (s next rt k)))
 
 # -- Octets
 

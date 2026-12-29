@@ -1,6 +1,6 @@
 # Pages
 
-Raw memory in units of 64 KiB, as [YART](../../docs/spec/yart/index.yamd) has it, in [M-YAIR](../../frontend/myair/README.md). 1 file per platform with the same
+Raw memory in units of 64 KiB, as [YART](../../../../docs/spec/yart/index.yamd) has it, in [M-YAIR](../../../../frontend/myair/README.md). 1 file per platform with the same
 blocks: a program is assembled with 1 of them. Tested, not proved
 
 - `linux_amd64.myair` asks Linux each time: `mmap`, `mprotect`, `munmap`. No list, no state

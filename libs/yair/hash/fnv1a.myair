@@ -1,0 +1,5 @@
+# FNV-1a with 64 bits of the octets of the span S: H is the hash, for the item THEN. For tables, not against anyone who looks for collisions
+(macro (fnv1a s h then)
+	(loop hashing ((i 0) (h #xCBF29CE484222325))
+		(when (= i (span_len s)) then)
+		(hashing (+ i 1) (int_mul (int_xor h (int_zext 64 (span_load 8 s i))) #x100000001B3))))

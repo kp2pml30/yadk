@@ -8,7 +8,7 @@
 
 (define version 1)
 # RANK is the highest one of the records; TO is what comes out: 0 is the ELF, 1 records of rank 0, 2 those of rank 1, 3 the WASM module. HEAP is the first of the
-# 19 blocks of ../../yart/heap that the program jumps to, or 0 without a collector
+# 19 blocks of ../../libs/yair/yart/heap that the program jumps to, or 0 without a collector
 (struct header version blocks rank to heap (pad 24))
 # a is what the op sets, the others are names, or numbers of blocks; n is a width or the octets of an access, v a number or a shift. The
 # list of a block, whose number is b, has a width for each parameter, 0 for an address in the code, or `any-type`. A block may also stand

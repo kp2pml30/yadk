@@ -38,5 +38,6 @@ bootstrap/sx-compiler/** -text
 bootstrap/yair-compiler/** -text
 cmd/** -text
 example/** -text
+libs/** -text
 # compared by text with the statements of the task yair
 elab/corpus/yair-base/** -text

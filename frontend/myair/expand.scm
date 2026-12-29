@@ -55,6 +55,7 @@
 					(list 'wasip1_fd_sync '(value) word) (list 'wasip1_fd_seek '(value value value value) word)
 					(list 'wasip1_fd_prestat_get '(value value) word) (list 'wasip1_fd_prestat_dir_name '(value value value) word)
 					(list 'to-any '(value) object) (list 'cast '(type value) car) (list 'any-eq '(value value) bit)
+					(list 'any-num-slots '(value) word) (list 'any-num-octets '(value) word)
 					(list 'any-read-slot '(value value) object) (list 'any-write-slot '(value value value) none)
 					(list 'any-read-octets '(number value value) width) (list 'any-write-octets '(number value value wide) none)
 					(list 'ref_empty '() object))))

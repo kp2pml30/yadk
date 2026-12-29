@@ -1,5 +1,5 @@
 # Rank 1, ops with objects, to rank 0, as ../object/lower.scm: block B becomes B + 1, the name X becomes X + 2, 1 and 2 are the start and the
-# end of the free part of the heap, 0 and 4095 are for 1 value at a time. With a collector (../../yart/heap) the word at the end of the free part is
+# end of the free part of the heap, 0 and 4095 are for 1 value at a time. With a collector (../../libs/yair/yart/heap) the word at the end of the free part is
 # the address of its area, and the 3 names below 4095 are for `op-new`
 
 (define heap-octets (<< 1 40))

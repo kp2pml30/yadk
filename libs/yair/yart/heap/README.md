@@ -1,13 +1,13 @@
 # The heap of objects
 
-A copying collector in [M-YAIR](../../frontend/myair/README.md), over the [pages](../pages/README.md) of YART. The
-[baseline compiler](../../backend/baseline/README.md) puts it into a program whose records have it. Tested, not proved
+A copying collector in [M-YAIR](../../../../frontend/myair/README.md), over the [pages](../pages/README.md) of YART. The
+[baseline compiler](../../../../backend/baseline/README.md) puts it into a program whose records have it. Tested, not proved
 
 - `heap.myair`: the collector
 - `linux_amd64.myair`, `wasip1.myair`: what differs between the platforms
 - `linux_amd64.yair`, `wasip1.yair`: all of it with the pages, generated for `P` by
 
-		ya-elab -I elab -I . frontend/myair/main.scm yart/heap/{P,heap}.myair yart/pages/P.myair >yart/heap/P.yair
+		ya-elab -I elab -I . frontend/myair/main.scm libs/yair/yart/heap/{P,heap}.myair libs/yair/yart/pages/P.myair >libs/yair/yart/heap/P.yair
 
 ## How it works
 

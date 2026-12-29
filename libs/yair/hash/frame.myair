@@ -1,0 +1,67 @@
+# What `update` and `final` of all hashes do around the compression. A state has the octets hashed so far, TOTAL, at 0, the words of the hash
+# up to FIXED, then the 1 to SIZE octets that wait, or none if TOTAL is 0. So a full block waits too, until more comes: BLAKE3 has
+# to know which one is the last
+
+# how many of TOTAL octets wait
+(macro (waiting total size) (if (= total 0) 0 (+ (int_remu (- total 1) size) 1)))
+(macro (checked total have)
+	(begin
+		(span state s sn)
+		(wanted (>= sn fixed))
+		(let total (read state s))
+		(let have (waiting total size))
+		(wanted (= (- sn fixed) have))))
+
+# RUN gets the result R of FIXED2 + TAIL octets, the scratch object B of SIZE + EXTRA ones, whose first SIZE are the first block, then the state.
+# M blocks are to be compressed, those behind the first one from Q on in CHUNK; without any, B has the TAIL octets that wait
+(block hash-update ((state any) s sn (chunk any) c cn fixed fixed2 size extra
+		(run (code any any any (bv 64) any (bv 64) (bv 64) (bv 64) (bv 64) (bv 64) any (code any any)))
+		(env any) (ok (code any any)) (refused (code any)) (none (code any)))
+	(checked total have)
+	(span chunk c cn)
+	(let sum (+ total cn))
+	(wanted (>= sum total))
+	(let all (+ have cn))
+	(let m (if (= all 0) 0 (int_divu (- all 1) size)))
+	(let tail (- all (int_mul m size)))
+	(let take (if (= m 0) cn (- size have)))
+	(ref_new 0 (+ fixed2 tail)
+		(hash-update-scratch (state s chunk c take have fixed size extra m tail sum run env ok none))
+		(hash-no-memory (env none))))
+(block hash-update-scratch ((r any) (state any) s (chunk any) c take have fixed size extra m tail sum
+		(run (code any any any (bv 64) any (bv 64) (bv 64) (bv 64) (bv 64) (bv 64) any (code any any)))
+		(env any) (ok (code any any)) (none (code any)))
+	(ref_new 0 (+ size extra)
+		(hash-update-first (r state s chunk c take have fixed m tail sum run env ok))
+		(hash-no-memory (env none))))
+(block hash-update-first ((b any) (r any) (state any) s (chunk any) c take have fixed m tail sum
+		(run (code any any any (bv 64) any (bv 64) (bv 64) (bv 64) (bv 64) (bv 64) any (code any any)))
+		(env any) (ok (code any any)))
+	(let from (+ s fixed))
+	(copy state from b 0 have)
+	(copy chunk c b have take)
+	(jump-indirect run (r b state s chunk (+ c take) m tail sum fixed env ok)))
+
+# END gets the result R of OUT octets, the scratch object B of PAD + EXTRA ones, then the state. The first PAD, SIZE or twice as many, are the HAVE octets that wait, the
+# octet MARK if there is room for it, and zeros. NEED is how many octets the padding needs at least
+(block hash-final ((state any) s sn fixed size extra need mark out
+		(end (code any any any (bv 64) (bv 64) (bv 64) (bv 64) (bv 64) (bv 64) any (code any any)))
+		(env any) (ok (code any any)) (refused (code any)) (none (code any)))
+	(checked total have)
+	(let pad (if (<= (+ have need) size) size (<< size 1)))
+	(ref_new 0 out
+		(hash-final-scratch (state s fixed have pad extra mark total out end env ok none))
+		(hash-no-memory (env none))))
+(block hash-final-scratch ((r any) (state any) s fixed have pad extra mark total out
+		(end (code any any any (bv 64) (bv 64) (bv 64) (bv 64) (bv 64) (bv 64) any (code any any)))
+		(env any) (ok (code any any)) (none (code any)))
+	(ref_new 0 (+ pad extra)
+		(hash-final-last (r state s fixed have pad mark total out end env ok))
+		(hash-no-memory (env none))))
+(block hash-final-last ((b any) (r any) (state any) s fixed have pad mark total out
+		(end (code any any any (bv 64) (bv 64) (bv 64) (bv 64) (bv 64) (bv 64) any (code any any)))
+		(env any) (ok (code any any)))
+	(let from (+ s fixed))
+	(copy state from b 0 have)
+	(when (< have pad) (any-write-octets 8 b have (int_trunc 8 mark)))
+	(jump-indirect end (r b state s have pad total fixed out env ok)))

@@ -3,10 +3,10 @@
 # there is no memory left, and programs of the Lisp
 # Usage: check.sh [YA-ELAB [BASELINE]], where BASELINE is the compiler, else it is built. With a wasmtime as WASMTIME or in the PATH
 set -euo pipefail
-source "$(dirname "$0")/../../../elab/limited.sh"
+source "$(dirname "$0")/../../../../../elab/limited.sh"
 limit_script 8G "$@"
 lisp=${1:-ya-elab} wasmtime=${WASMTIME:-wasmtime}
-cd "$(dirname "$0")/../../.."
+cd "$(dirname "$0")/../../../../.."
 ulimit -c 0
 dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
@@ -16,12 +16,12 @@ all_of() { local p; for p; do wait "$p" || fail "a build ends with $?"; done; }
 expand() { "$lisp" -I elab -I . frontend/myair/main.scm "${@:2}" >"$1"; }
 
 pids=()
-for p in linux_amd64 wasip1; do expand "$dir/$p.yair" yart/heap/{$p,heap}.myair yart/pages/$p.myair & pids+=($!); done
-for h in stress often; do expand "$dir/$h.yair" yart/heap/tests/$h.myair yart/heap/heap.myair yart/pages/linux_amd64.myair & pids+=($!); done
-for p in run tight; do expand "$dir/$p.yair" yart/heap/tests/$p.myair & pids+=($!); done
-expand "$dir/wasm-often.yair" yart/heap/tests/wasip1.myair yart/heap/heap.myair yart/pages/wasip1.myair & pids+=($!)
-expand "$dir/wasm-stress.yair" yart/heap/tests/wasip1-stress.myair yart/heap/heap.myair yart/pages/wasip1.myair & pids+=($!)
-"$lisp" -I elab -I . yart/heap/tests/kept.scm >"$dir/kept.myair" || fail "kept.scm"
+for p in linux_amd64 wasip1; do expand "$dir/$p.yair" libs/yair/yart/heap/{$p,heap}.myair libs/yair/yart/pages/$p.myair & pids+=($!); done
+for h in stress often; do expand "$dir/$h.yair" libs/yair/yart/heap/tests/$h.myair libs/yair/yart/heap/heap.myair libs/yair/yart/pages/linux_amd64.myair & pids+=($!); done
+for p in run tight; do expand "$dir/$p.yair" libs/yair/yart/heap/tests/$p.myair & pids+=($!); done
+expand "$dir/wasm-often.yair" libs/yair/yart/heap/tests/wasip1.myair libs/yair/yart/heap/heap.myair libs/yair/yart/pages/wasip1.myair & pids+=($!)
+expand "$dir/wasm-stress.yair" libs/yair/yart/heap/tests/wasip1-stress.myair libs/yair/yart/heap/heap.myair libs/yair/yart/pages/wasip1.myair & pids+=($!)
+"$lisp" -I elab -I . libs/yair/yart/heap/tests/kept.scm >"$dir/kept.myair" || fail "kept.scm"
 expand "$dir/kept.yair" "$dir/kept.myair" & pids+=($!)
 baseline=${2:-$dir/baseline}
 if [[ -z ${2:-} ]]; then
@@ -29,12 +29,12 @@ if [[ -z ${2:-} ]]; then
 		&& "$lisp" -I elab -I . cmd/yc.scm "$dir/baseline.yair" "$baseline" && chmod +x "$baseline"; } & pids+=($!)
 fi
 all_of "${pids[@]}"
-for p in linux_amd64 wasip1; do cmp "$dir/$p.yair" yart/heap/$p.yair || fail "write yart/heap/$p.yair again, see README.md"; done
+for p in linux_amd64 wasip1; do cmp "$dir/$p.yair" libs/yair/yart/heap/$p.yair || fail "write libs/yair/yart/heap/$p.yair again, see README.md"; done
 
 # the same ELF from records of the lower ranks
 to() { { head -c 24 "$2"; printf '%b' "\\x0$1"; tail -c +26 "$2"; } | "$baseline" >"$3"; }
 for h in linux_amd64 often stress; do
-	"$lisp" -I elab -I . yart/heap/tests/records.scm "$dir/run.yair" "$dir/$h.yair" "$dir/$h.1"
+	"$lisp" -I elab -I . libs/yair/yart/heap/tests/records.scm "$dir/run.yair" "$dir/$h.yair" "$dir/$h.1"
 	to 0 "$dir/$h.1" "$dir/$h"
 	to 1 "$dir/$h.1" "$dir/$h.0"
 	to 0 "$dir/$h.0" "$dir/again" && cmp "$dir/$h" "$dir/again" || fail "$h: another ELF from rank 0"
@@ -45,12 +45,12 @@ for h in linux_amd64 often stress; do
 	((got == 3)) || fail "$h without memory: exit $got, not 3"
 done
 
-"$lisp" -I elab -I . yart/heap/tests/records.scm "$dir/tight.yair" "$dir/linux_amd64.yair" "$dir/tight.1"
+"$lisp" -I elab -I . libs/yair/yart/heap/tests/records.scm "$dir/tight.yair" "$dir/linux_amd64.yair" "$dir/tight.1"
 to 0 "$dir/tight.1" "$dir/tight"
 chmod +x "$dir/tight"
 for ((k = 12; k <= 60; k += 2)); do (ulimit -v $((k * 1000)) && timeout 60 "$dir/tight") || fail "tight with $k MB: exit $?"; done
 
-for h in stress wasm-stress; do "$lisp" -I elab -I . yart/heap/tests/records.scm "$dir/kept.yair" "$dir/$h.yair" "$dir/kept-$h.1"; done
+for h in stress wasm-stress; do "$lisp" -I elab -I . libs/yair/yart/heap/tests/records.scm "$dir/kept.yair" "$dir/$h.yair" "$dir/kept-$h.1"; done
 to 0 "$dir/kept-stress.1" "$dir/kept"
 to 3 "$dir/kept-wasm-stress.1" "$dir/kept.wasm"
 chmod +x "$dir/kept"

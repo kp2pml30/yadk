@@ -1,4 +1,4 @@
-# The collector of ../../../yart/heap in records of rank 1 or 2
+# The collector of ../../../libs/yair/yart/heap in records of rank 1 or 2
 (define-library (backend baseline tests heap)
 	(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (only (frontend sx source eval) from-list) (only (frontend sx text read) rd-text)
 		(only (frontend yair text program) yr-program) (only (frontend yair text check) yk-program) (only (bootstrap yair-compiler bottom) yc-lower)

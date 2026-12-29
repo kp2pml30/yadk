@@ -98,7 +98,7 @@
 			(write-file fs (file "nested" ".want0") (records-of (cadr (ol-program in-a-row))))
 			(for-each (λ (c) (if (not (write (car c) (caddr c) (cadr c))) (error "lisp: refused by the pass:" (car c)))) by-hand)
 			(for-each (λ (c) (write-file fs (file (car c) ".bind") (dialect-records-of run (cdr c)))) with-bind)
-			(let ((heap (heap-records fs "yart/heap/linux_amd64.yair")))
+			(let ((heap (heap-records fs "libs/yair/yart/heap/linux_amd64.yair")))
 				(for-each (λ (c) (write-file fs (file (string-append "heap-" (car c)) ".bind") (with-heap heap (dialect-records-of run (cdr c))))) with-bind)
 				(lets ((l (with-heap heap (dialect-records-of run binds))) (rs (split-records (list-tail (numbers l) 8))) (front _ (take-while (λ (r) (< (car r) 83)) rs)) (low (length front)))
 					(let loop ((i 0) (s (next (+ seed 77))))

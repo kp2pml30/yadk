@@ -28,7 +28,7 @@ prints
 	Hello, world!
 
 The time is that of the baseline alone, with its start and all input and output; the middle one of 7 runs, 3.0 to 3.5 ms. The program, its library, the runtime and the
-[collector](../../yart/heap/README.md) are all in there. The first run also builds the compiler as the file `BASELINE`, which takes about 20 s; delete that file when the sources change.
+[collector](../../libs/yair/yart/heap/README.md) are all in there. The first run also builds the compiler as the file `BASELINE`, which takes about 20 s; delete that file when the sources change.
 `example/lisp/queens.scm` works as well. With `HEAP=none` there is no collector: `hello` has 98943 octets then, and memory only grows.
 
 With `--wasm` in front of the other arguments it is a module, with the runtime for WASIp1, to run as `wasmtime /tmp/hello.wasm`:
@@ -77,7 +77,7 @@ Words of 8 octets, the lowest octet first: 8 for the header, then the records.
 | 1 | The number of blocks |
 | 2 | The rank: 0 for the bottom subset, 1 for objects, 2 for the Lisp's dialect |
 | 3 | What comes out: 0 is the ELF, 1 records of rank 0, 2 records of rank 1, which must be a lower rank than that of the program, 3 the WASM module |
-| 4 | The block `heap-start` of the [collector](../../yart/heap/README.md), whose `heap-collect` and `heap-keep-0` to `heap-keep-16` are the next blocks; 0 is none. Only in the ranks 1 and 2 |
+| 4 | The block `heap-start` of the [collector](../../libs/yair/yart/heap/README.md), whose `heap-collect` and `heap-keep-0` to `heap-keep-16` are the next blocks; 0 is none. Only in the ranks 1 and 2 |
 | 5 to 7 | 0 |
 
 A record has the 8 words `op n e a b c d v`, then `e` words, its list. `a` is the name that the op sets, `n` a width or the octets of an access.

@@ -1,0 +1,56 @@
+# What all hashes use: words, spans, copies. README.md has the convention of the blocks
+(dialect int)
+(dialect ref)
+
+(macro (read o p) (any-read-octets 64 o p))
+(macro (write o p x) (any-write-octets 64 o p x))
+
+# X, a name of a word of N bits, turned by K bits
+(macro (right n x k) (int_or (>> x k) (<< x (- n k))))
+(macro (left n x k) (int_or (<< x k) (>> x (- n k))))
+
+# A, a name, with the 2 octets of each 16 bits the other way round; with the 2 times 16 bits of each 32
+(macro (octets-turned a) (int_or (int_and (>> a 8) #x00FF00FF00FF00FF) (<< (int_and a #x00FF00FF00FF00FF) 8)))
+(macro (pairs-turned a) (int_or (int_and (>> a 16) #x0000FFFF0000FFFF) (<< (int_and a #x0000FFFF0000FFFF) 16)))
+# Y is the 8 octets of X in the other order
+(macro (turned y x)
+	(begin (let a x) (let b (octets-turned a)) (let c (pairs-turned b)) (let y (left 64 c 32))))
+
+# the words X and Y of 32 bits in 1 of 64, X in the low half; and back
+(macro (pair x y) (int_or (int_zext 64 x) (<< (int_zext 64 y) 32)))
+(macro (halves x y w) (begin (let z w) (let x (int_trunc 32 z)) (let y (int_trunc 32 (>> z 32)))))
+
+# SHA-256 and BLAKE3 have 8 words of 32 bits at 8 in the state S of STATE, and start with the same ones
+(macro (words-of-state h0 h1 h2 h3 h4 h5 h6 h7)
+	(begin
+		(halves h0 h1 (read state (+ s 8)))
+		(halves h2 h3 (read state (+ s 16)))
+		(halves h4 h5 (read state (+ s 24)))
+		(halves h6 h7 (read state (+ s 32)))))
+(macro (write-first-words r)
+	(begin
+		(write r 8 #xBB67AE856A09E667)
+		(write r 16 #xA54FF53A3C6EF372)
+		(write r 24 #x9B05688C510E527F)
+		(write r 32 #x5BE0CD191F83D9AB)))
+
+(macro (wanted c) (unless c (jump-indirect refused (env))))
+# the N octets of the object O from AT on are there
+(macro (span o at n)
+	(begin
+		(let count (any-num-octets o))
+		(wanted (<= n count))
+		(wanted (<= at (- count n)))))
+
+# the N octets of O from AT on to those of P from TO on; all but O and P are names or numbers
+(macro (copy o at p to n)
+	(loop words ((i 0))
+		(if (>= (- n i) 8)
+			(begin (write p (+ to i) (read o (+ at i))) (words (+ i 8)))
+			(loop octets ((j i))
+				(when (!= j n)
+					(any-write-octets 8 p (+ to j) (any-read-octets 8 o (+ at j)))
+					(octets (+ j 1)))))))
+
+(block hash-no-memory ((env any) (none (code any)))
+	(jump-indirect none (env)))

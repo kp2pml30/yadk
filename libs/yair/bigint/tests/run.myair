@@ -82,8 +82,8 @@
 		(add-digits t t c 1 1 back
 			(begin
 				(check 11 (= back (- 1 carry)))
-				(compare-digits t a (linux_amd64_exit 12) (jump zeros (base k r a)) (linux_amd64_exit 12))))))
-(block zeros (base k r (a (span)))
+				(compare-digits t a (linux_amd64_exit 12) (jump zeros (base k r a b)) (linux_amd64_exit 12))))))
+(block zeros (base k r (a (span)) (b (span)))
 	(let t (area base 9 (digits a)))
 	(copy-digits t a)
 	(add-digits t t a 1 1 one
@@ -93,7 +93,33 @@
 			(check 15 (= (digit t 0) 0))
 			(turn-digits t)
 			(check 16 (= (digit t (- (digits t) 1)) low-mask))
-			(jump again (base k r)))))
+			(jump bits (base k r a b)))))
+# with C as above: (A xor -1 - C) xor -1 - C is A, and (A and C) + (A or C) is A + C
+(block bits (base k r (a (span)) (b (span)))
+	(let n (digits a))
+	(let m (if (< (digits b) n) (digits b) n))
+	(let c (span_sub b 0 (<< m 3)))
+	(let no (const 1 0))
+	(let t (area base 9 n))
+	(combine-digits t a n 0 c m 1 no no sign
+		(begin
+			(check 19 (= sign 1))
+			(let u (area base 10 n))
+			(combine-digits u t n sign c m 1 no no back
+				(begin
+					(check 20 (= back 0))
+					(compare-digits u a (linux_amd64_exit 21) (jump and-or (base k r a c)) (linux_amd64_exit 21)))))))
+(block and-or (base k r (a (span)) (c (span)))
+	(let n (digits a))
+	(let no (const 1 0)) (let yes (const 1 1))
+	(let t (area base 9 n)) (let u (area base 10 n)) (let v (area base 11 n))
+	(combine-digits t a n 0 c (digits c) 0 yes no s
+		(combine-digits u a n 0 c (digits c) 0 no yes s2
+			(add-digits t t u 0 0 carry
+				(add-digits v a c 0 0 carry2
+					(begin
+						(check 22 (= carry carry2))
+						(compare-digits t v (linux_amd64_exit 23) (jump again (base k r)) (linux_amd64_exit 23))))))))
 (block again (base k r)
 	(let r1 (next r))
 	(let r2 (next r1))

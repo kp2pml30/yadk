@@ -75,8 +75,6 @@
 	(shift-digits-right to x q s)
 	(jump trim (o (- n q) p k rt)))
 
-# the op I of 2 words
-(macro (op-of i x y) (if (= i 28) (int_and x y) (if (= i 29) (int_or x y) (int_xor x y))))
 # strings of digits as in `strings`
 (block bits-of (i (a any) n p (b any) m q (k any) (rt any))
 	(when (< n m) (jump bits-of (i b m q a n p k rt)))
@@ -85,16 +83,4 @@
 	(let to (digits-of o n))
 	(let da (digits-of a n))
 	(let db (digits-of b m))
-	(let sign (op-of i p q))
-	(let turn-a (ones p))
-	(let turn-b (ones q))
-	(let turn (ones sign))
-	(loop each-digit ((j 0))
-		(when (!= j n)
-			(let b-digit (if (< j m) (digit db j) 0))
-			(let x (int_xor (digit da j) turn-a))
-			(let y (int_xor b-digit turn-b))
-			(let z (op-of i x y))
-			(put-digit to j (int_xor z turn))
-			(each-digit (+ j 1)))
-		(jump trim (o n sign k rt))))
+	(combine-digits to da n p db m q (= i 28) (= i 29) sign (jump trim (o n sign k rt))))

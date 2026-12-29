@@ -134,3 +134,21 @@
 			(put-digit to (- i 1) (low (+ (int_shlBy x (- 32 s)) t)))
 			(carry-down (+ i 1) (int_lshrBy x s)))
 		(put-digit to (- i 1) t)))
+# TO = A and B with an op on each bit, `and` if IS-AND, `or` if IS-OR, else `xor`. A has N digits, as TO, and B has M, as many or fewer. P and Q are 1 if
+# the digits of that number are all turned, as those of -1 - N are, also the ones that it doesn't have. SIGN says so of TO, for the item THEN
+(macro (bit-op is-and is-or x y) (if is-and (int_and x y) (if is-or (int_or x y) (int_xor x y))))
+(macro (combine-digits to a n p b m q is-and is-or sign then)
+	(begin
+		(let sign (bit-op is-and is-or p q))
+		(let turn-a (ones p))
+		(let turn-b (ones q))
+		(let turn (ones sign))
+		(loop each-digit ((j 0))
+			(when (!= j n)
+				(let b-digit (if (< j m) (digit b j) 0))
+				(let x (int_xor (digit a j) turn-a))
+				(let y (int_xor b-digit turn-b))
+				(let z (bit-op is-and is-or x y))
+				(put-digit to j (int_xor z turn))
+				(each-digit (+ j 1)))
+			then)))

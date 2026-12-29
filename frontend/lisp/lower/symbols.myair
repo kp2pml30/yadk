@@ -1,62 +1,7 @@
-# Symbols, for runtime.myair. One is an object with the word 1, at octet 8 the hash of its name, in slot 0 the name, octets, and in slot 1
-# the next symbol of its bucket, or (ref_empty) behind the last one. There is 1 object for each name, so `eq?` compares objects
-#
-# Slot 0 of `rt` has the table with all symbols, or (ref_empty) before the first one: at octet 0 how many there are, at octet 8 the number
-# of its slots, the buckets, a power of 2 and more than there are symbols. No symbol is ever removed
-
-(define symbol-word 1)
-(define first-buckets 256)
-(macro (buckets-of t) (any-read-octets 64 t 8))
-(macro (bucket t h) (int_and h (- (buckets-of t) 1)))
-# the octets of the value S, octets
-(macro (octets-span s) (any-span s 8 (length-of (word s))))
-# S becomes the first one of the bucket for the hash H in the table T
-(macro (link t h s)
-	(begin
-		(let b (bucket t h))
-		(any-write-slot s 1 (any-read-slot t b))
-		(any-write-slot t b s)))
-
-# goes to NEXT with the symbol of the name S, octets: `hash` is FNV-1a
-(block hash ((s any) (next (code any any any)) (rt any) (k any))
-	(let name (octets-span s))
-	(loop hashing ((i 0) (h #xCBF29CE484222325))
-		(when (= i (span_len name)) (jump find (h s next rt k)))
-		(hashing (+ i 1) (int_mul (int_xor h (int_zext 64 (span_load 8 name i))) #x100000001B3))))
-(block find (h (s any) (next (code any any any)) (rt any) (k any))
-	(let t (any-read-slot rt 0))
-	(when (any-eq t (ref_empty)) (ref_new first-buckets 16 (first-table (h s next rt k)) (no-memory ())))
-	(let name (octets-span s))
-	(loop search ((o (any-read-slot t (bucket t h))))
-		(when (any-eq o (ref_empty)) (ref_new 2 16 (new-symbol (h s next rt k)) (no-memory ())))
-		(let other (octets-span (any-read-slot o 0)))
-		(when (= (span_len other) (span_len name))
-			(loop compare-names ((i 0))
-				(when (= i (span_len name)) (jump-indirect next (o rt k)))
-				(when (= (span_load 8 other i) (span_load 8 name i)) (compare-names (+ i 1)))))
-		(search (any-read-slot o 1))))
-(block first-table ((t any) h (s any) (next (code any any any)) (rt any) (k any))
-	(any-write-octets 64 t 8 first-buckets)
-	(any-write-slot rt 0 t)
-	(jump find (h s next rt k)))
-(block new-symbol ((o any) h (s any) (next (code any any any)) (rt any) (k any))
-	(any-write-octets 64 o 0 symbol-word) (any-write-octets 64 o 8 h) (any-write-slot o 0 s)
-	(let t (any-read-slot rt 0)) (let c (+ (any-read-octets 64 t 0) 1)) (let n (buckets-of t))
-	(link t h o)
-	(any-write-octets 64 t 0 c)
-	(when (= c n) (ref_new (<< n 1) 16 (more-buckets (o next rt k)) (no-memory ())))
-	(jump-indirect next (o rt k)))
-(block more-buckets ((u any) (o any) (next (code any any any)) (rt any) (k any))
-	(let t (any-read-slot rt 0)) (let n (buckets-of t))
-	(any-write-octets 64 u 0 n) (any-write-octets 64 u 8 (<< n 1))
-	(loop buckets ((i 0))
-		(when (= i n) (any-write-slot rt 0 u) (jump-indirect next (o rt k)))
-		(loop chain ((s (any-read-slot t i)))
-			(unless (any-eq s (ref_empty))
-				(let later (any-read-slot s 1))
-				(link u (any-read-octets 64 s 8) s)
-				(chain later)))
-		(buckets (+ i 1))))
+# The symbols of ../../../libs/yair/symbols in the Lisp, for runtime.myair. Slot 0 of `rt` has their table, and a name is octets
+(macro (symbols-table r) (any-read-slot r 0))
+(macro (symbols-table! r t) (any-write-slot r 0 t))
+(macro (symbols-name s) (any-span s 8 (length-of (word s))))
 
 # -- The primitives 31, the name of a symbol as octets, and 32, the symbol of a name
 
