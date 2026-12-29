@@ -1,4 +1,4 @@
-import "../../logic/relation/finite.mm0";
+import "../../../logic/relation/finite.mm0";
 
 --| What `F`, a class of pairs, gives at `A`: that `c` where there is exactly 1, `value_defined`. Else it is the union of all
 def value (F A: class) (.c .z: set): class = $ {z | ∃ c (pair A c ∈ F ∧ z ∈_set c)} $;

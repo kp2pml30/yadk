@@ -1,6 +1,8 @@
 import "operator.mm0";
 
---| An execution graph is 1 class `G` of pairs of a number and a member: `field G N` is the part with the number `N`.
+--| Execution graphs, after Definitions 1-5 of Moiseenko, Meluzzi, Meleshchenko, Kabashnyi, Podkopaev, Chakraborty,
+--| "Relaxed Memory Concurrency Re-executed", POPL 2025.
+--| A graph is 1 class `G` of pairs of a number and a member: `field G N` is the part with the number `N`.
 --| The numbers up to 9 are the fields here, a model may take more from 10 on. The empty class is the graph with no events
 def field (G N: class) (.x: set): class = $ {x | pair N x ∈ G} $;
 --| The events

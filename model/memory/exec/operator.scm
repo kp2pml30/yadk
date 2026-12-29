@@ -1,11 +1,11 @@
-(define-library (model memory operator)
+(define-library (model memory exec operator)
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
 		(prefix (only (logic relation finite) F) logic/relation/finite:))
 	(export F)
 	(begin
-		(define F (unit "model/memory/operator"))
+		(define F (unit "model/memory/exec/operator"))
 		(import-unit F logic/relation/finite:F)
 		(def F value ((F A class) (dummy c z set)) class #"{z | ∃ c (pair A c ∈ F ∧ z ∈_set c)}")
 		(def F value_defined ((F A class) (dummy c set)) wff #"∃! c pair A c ∈ F")
