@@ -1,0 +1,17 @@
+import "rational.mm0";
+
+--| The non-negative rationals are a commutative semiring
+def add_rat (.x .y: set): class =
+  $ operation x y rat (frac (pAdd (pMul (num x) (den y)) (pMul (num y) (den x))) (pMul (den x) (den y))) $;
+def mul_rat (.x .y: set): class = $ operation x y rat (frac (pMul (num x) (num y)) (pMul (den x) (den y))) $;
+def of_nat_rat (N: class): class = $ frac N (ms mz) $;
+theorem frac_add (A B C D: class): $ (pNat A ∧ pNat B ∧ ¬ B = mz) ∧ (pNat C ∧ pNat D ∧ ¬ D = mz) →
+  op add_rat (frac A B) (frac C D) = frac (pAdd (pMul A D) (pMul C B)) (pMul B D) $;
+theorem frac_mul (A B C D: class): $ (pNat A ∧ pNat B ∧ ¬ B = mz) ∧ (pNat C ∧ pNat D ∧ ¬ D = mz) →
+  op mul_rat (frac A B) (frac C D) = frac (pMul A C) (pMul B D) $;
+theorem of_nat_rat_in (N: class): $ pNat N → of_nat_rat N ∈ rat $;
+theorem commutative_add_rat: $ commutative rat add_rat $;
+theorem commutative_mul_rat: $ commutative rat mul_rat $;
+theorem monoid_add_rat: $ monoid rat add_rat (of_nat_rat mz) $;
+theorem monoid_mul_rat: $ monoid rat mul_rat (of_nat_rat (ms mz)) $;
+theorem semiring_rat: $ semiring rat add_rat (of_nat_rat mz) mul_rat (of_nat_rat (ms mz)) $;

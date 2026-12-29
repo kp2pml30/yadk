@@ -1,0 +1,12 @@
+import "order.mm0";
+
+--| `X < Y` is that something not 0 can be added to `X` to get `Y`; it is unique by `commutative_add_rat` and `add_cancel_rat`
+theorem lt_rat_difference (X Y: class) {d: set}: $ X ∈ rat ∧ Y ∈ rat →
+  (X <rat Y ↔ ∃ d (d ∈ rat ∧ ¬ d = of_nat_rat mz ∧ op add_rat X d = Y)) $;
+theorem add_lt_rat (X Y Z: class): $ X ∈ rat ∧ Y ∈ rat ∧ Z ∈ rat → X <rat Y → op add_rat X Z <rat op add_rat Y Z $;
+theorem add_cancel_rat (X Y Z: class): $ X ∈ rat ∧ Y ∈ rat ∧ Z ∈ rat → op add_rat X Z = op add_rat Y Z → X = Y $;
+--| The naturals among the rationals
+theorem of_nat_rat_add (M N: class): $ pNat M ∧ pNat N → op add_rat (of_nat_rat M) (of_nat_rat N) = of_nat_rat (pAdd M N) $;
+theorem of_nat_rat_mul (M N: class): $ pNat M ∧ pNat N → op mul_rat (of_nat_rat M) (of_nat_rat N) = of_nat_rat (pMul M N) $;
+theorem of_nat_rat_eq (M N: class): $ pNat M ∧ pNat N → (of_nat_rat M = of_nat_rat N ↔ M = N) $;
+theorem of_nat_rat_lt (M N: class): $ pNat M ∧ pNat N → (of_nat_rat M <rat of_nat_rat N ↔ paLT M N) $;

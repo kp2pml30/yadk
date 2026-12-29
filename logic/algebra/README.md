@@ -10,7 +10,7 @@ Algebraic structures over classes, for any operation, and a tactic that uses the
 | `partial` | Partial commutative monoids: `op_defined F a b` says whether there is a result. Each commutative monoid is one |
 | `tactic` | `(by algebra)` |
 
-Instances are next to their data: `logic/nat/algebra` has `add_nat` and `mul_nat` with `semiring_nat`, `logic/word/ring` has `add_word M` and `mul_word M`, modulo `M`, with `ring_word`. An operation that exists as a definition, like `pAdd`, needs a class (`add_nat`) and a theorem that joins them, `op add_nat A B = pAdd A B`
+Instances are next to their data: `logic/nat/algebra` has `add_nat` and `mul_nat` with `semiring_nat`, `logic/word/ring` has `add_word M` and `mul_word M`, modulo `M`, with `ring_word`, `logic/rat/algebra` has `add_rat` and `mul_rat` with `semiring_rat`. An operation that exists as a definition, like `pAdd`, needs a class (`add_nat`) and a theorem that joins them, `op add_nat A B = pAdd A B`
 
 ## The Tactic
 

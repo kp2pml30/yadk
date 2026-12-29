@@ -1,0 +1,65 @@
+{
+	"spec": [
+		[
+			"denominator-0",
+			"theorem frac_eq (A B C D: class): $ pNat A ∧ pNat B ∧ ¬ B = mz → pNat C ∧ pNat D ∧ ¬ D = mz →",
+			"theorem frac_eq (A B C D: class): $ pNat A ∧ pNat B ∧ ¬ B = mz → pNat C ∧ pNat D →"
+		],
+		[
+			"any-denominator",
+			"def least_frac (A B C D: class) (.e .f: set): wff = $ same_frac A B C D ∧ ∀ e ∀ f (same_frac A B e f → ¬ paLT f D) $;",
+			"def least_frac (A B C D: class) (.e .f: set): wff = $ same_frac A B C D ∧ ∀ e ∀ f (same_frac A B e f → ¬ paLT f mz) $;"
+		],
+		[
+			"inverse-of-0",
+			"theorem mul_inverse_rat (X: class): $ X ∈ rat ∧ ¬ X = of_nat_rat mz →",
+			"theorem mul_inverse_rat (X: class): $ X ∈ rat →"
+		],
+		[
+			"always-less-or-more",
+			"X <rat Y ∨ X = Y ∨ Y <rat X",
+			"X <rat Y ∨ Y <rat X"
+		]
+	],
+	"source": [
+		[
+			"other-polynomial",
+			[
+				[
+					"logic/word/tests/polynomial.scm",
+					"(pAdd (pMul B A) (pMul A B)) (pMul B B))\" (proof",
+					"(pAdd (pMul B A) (pMul A A)) (pMul B B))\" (proof"
+				]
+			],
+			"logic/word/tests/polynomial",
+			"square",
+			"different polynomials"
+		],
+		[
+			"unknown-natural",
+			[
+				[
+					"logic/word/tests/polynomial.scm",
+					"#\"A ∈ nat ∧ finiteNat b →",
+					"#\"A ∈ nat →"
+				]
+			],
+			"logic/word/tests/polynomial",
+			"units",
+			"not known to be a natural"
+		],
+		[
+			"no-equality",
+			[
+				[
+					"logic/word/tests/polynomial.scm",
+					"#\"A ∈ nat ∧ finiteNat b → pMul (ms (pAdd A mz)) (ms b) = pAdd (pAdd (pMul b (pMul (ms mz) A)) (ms (pMul mz A))) (pAdd b A)\"",
+					"#\"A ∈ nat ∧ finiteNat b → pNat A\""
+				]
+			],
+			"logic/word/tests/polynomial",
+			"units",
+			"the goal is not"
+		]
+	]
+}

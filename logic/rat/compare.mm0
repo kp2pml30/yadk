@@ -1,0 +1,15 @@
+import "difference.mm0";
+
+def le_rat (X Y: class): wff = $ X <rat Y ∨ X = Y $;
+infixl le_rat: $≤rat$ prec 50;
+theorem not_lt_rat (X Y: class): $ X ∈ rat ∧ Y ∈ rat → (¬ X <rat Y ↔ Y ≤rat X) $;
+theorem le_rat_refl (X: class): $ X ≤rat X $;
+theorem le_rat_trans (X Y Z: class): $ X ∈ rat ∧ Y ∈ rat ∧ Z ∈ rat → X ≤rat Y ∧ Y ≤rat Z → X ≤rat Z $;
+theorem le_rat_antisym (X Y: class): $ X ∈ rat ∧ Y ∈ rat → X ≤rat Y ∧ Y ≤rat X → X = Y $;
+theorem zero_lt_rat (X: class): $ X ∈ rat → (of_nat_rat mz <rat X ↔ ¬ X = of_nat_rat mz) $;
+theorem zero_le_rat (X: class): $ X ∈ rat → of_nat_rat mz ≤rat X $;
+--| Sums and products keep the order
+theorem add_le_rat (X Y Z: class): $ X ∈ rat ∧ Y ∈ rat ∧ Z ∈ rat → X ≤rat Y → op add_rat X Z ≤rat op add_rat Y Z $;
+theorem mul_ne_rat (X Y: class): $ (X ∈ rat ∧ ¬ X = of_nat_rat mz) ∧ (Y ∈ rat ∧ ¬ Y = of_nat_rat mz) → ¬ op mul_rat X Y = of_nat_rat mz $;
+theorem mul_lt_rat (X Y Z: class): $ X ∈ rat ∧ Y ∈ rat ∧ Z ∈ rat → ¬ Z = of_nat_rat mz → X <rat Y → op mul_rat X Z <rat op mul_rat Y Z $;
+theorem mul_le_rat (X Y Z: class): $ X ∈ rat ∧ Y ∈ rat ∧ Z ∈ rat → X ≤rat Y → op mul_rat X Z ≤rat op mul_rat Y Z $;

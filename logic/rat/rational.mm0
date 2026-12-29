@@ -1,0 +1,11 @@
+import "fraction.mm0";
+
+--| The non-negative rationals
+def rat (.a .b .x: set): class = $ {x | ∃ a ∃ b (pNat a ∧ pNat b ∧ ¬ b = mz ∧ x = frac a b)} $;
+--| The numerator and the denominator of a rational, the least ones by `rat_least`. Both are empty, so 0, where `R` is no pair,
+--| such as a natural: that is `of_nat_rat N` as a rational
+def num (R: class) (.a .b .z: set): class = $ {z | ∃ a ∃ b (R = pair a b ∧ z ∈_class a)} $;
+def den (R: class) (.a .b .z: set): class = $ {z | ∃ a ∃ b (R = pair a b ∧ z ∈_class b)} $;
+theorem frac_in_rat (A B: class): $ pNat A ∧ pNat B ∧ ¬ B = mz → frac A B ∈ rat $;
+theorem rat_parts (X: class): $ X ∈ rat → pNat (num X) ∧ pNat (den X) ∧ ¬ den X = mz ∧ X = frac (num X) (den X) $;
+theorem rat_least (X: class): $ X ∈ rat → X = pair (num X) (den X) ∧ least_frac (num X) (den X) (num X) (den X) $;

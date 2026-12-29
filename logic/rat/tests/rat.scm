@@ -1,0 +1,30 @@
+(define-library (logic rat tests rat)
+	(import (owl toplevel)
+		(core file)
+		(prefix (only (logic word tests polynomial) F) logic/word/tests/polynomial:)
+		(prefix (only (logic rat compare) F) logic/rat/compare:))
+	(export F)
+	(begin
+		(define F (unit "logic/rat/tests/rat"))
+		(import-unit F logic/rat/compare:F)
+		(import-unit F logic/word/tests/polynomial:F)
+		(define (nat n) (if (= n 0) 'pZeroNat `(ax_mp ,(nat (- n 1)) pSuccNat)))
+		(define (positive n) `(ax_mp ,(nat (- n 1)) pPeano1))
+		(define (good a b) `(iani (iani ,(nat a) ,(nat b)) ,(positive b)))
+		(theorem F quarters_cross () #"T. → pMul (ms (ms mz)) (ms (ms mz)) = pMul (ms mz) (ms (ms (ms (ms mz))))" (proof (by poly)))
+		(theorem F pub two_quarters () #"frac (ms (ms mz)) (ms (ms (ms (ms mz)))) = frac (ms mz) (ms (ms mz))"
+			`(mpbir (ax_mp ,(good 1 2) (ax_mp ,(good 2 4) frac_eq)) (ax_mp tru quarters_cross)))
+		(theorem F half_cross () #"T. → pAdd (ms (pMul (ms mz) (ms mz))) mz = pMul (ms mz) (ms (ms mz))" (proof (by poly)))
+		(theorem F pub half_below_one () #"frac (ms mz) (ms (ms mz)) <rat of_nat_rat (ms mz)"
+			`(mpbir (ax_mp (iani ,(good 1 2) ,(good 1 1)) lt_frac) (ax_mp tru (word_ltI (La1i pZeroNat) half_cross))))
+		(theorem F sum_cross ()
+			#"T. → pMul (pAdd (pMul (ms mz) (ms (ms (ms (ms mz))))) (pMul (ms mz) (ms (ms mz)))) (ms (ms (ms (ms mz)))) = pMul (ms (ms (ms mz))) (pMul (ms (ms mz)) (ms (ms (ms (ms mz)))))"
+			(proof (by poly)))
+		(theorem F pub half_and_quarter ()
+			#"op add_rat (frac (ms mz) (ms (ms mz))) (frac (ms mz) (ms (ms (ms (ms mz))))) = frac (ms (ms (ms mz))) (ms (ms (ms (ms mz))))"
+			(let ((n (λ (k) `(La1i ,(nat k)))) (p (λ (k) `(La1i ,(positive k)))))
+				`(ax_mp tru (mEqTrd (frac_addd ,(n 1) ,(n 2) ,(p 2) ,(n 1) ,(n 4) ,(p 4))
+					(cross_frac (sylc pAddNat (sylc pMulNat ,(n 1) ,(n 4)) (sylc pMulNat ,(n 1) ,(n 2))) (sylc pMulNat ,(n 2) ,(n 4)) (mul_ne ,(n 2) ,(p 2) ,(n 4) ,(p 4))
+						,(n 3) ,(n 4) ,(p 4) sum_cross)))))
+		(theorem F pub reorder ((A B D class))
+			#"A ∈ rat ∧ B ∈ rat ∧ D ∈ rat → op add_rat (op add_rat D B) (op add_rat A (of_nat_rat mz)) = op add_rat A (op add_rat B D)" (proof (by algebra)))))

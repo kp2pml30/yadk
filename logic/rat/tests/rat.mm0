@@ -1,0 +1,7 @@
+import "../compare.mm0";
+import "../../word/tests/polynomial.mm0";
+
+theorem two_quarters: $ frac (ms (ms mz)) (ms (ms (ms (ms mz)))) = frac (ms mz) (ms (ms mz)) $;
+theorem half_below_one: $ frac (ms mz) (ms (ms mz)) <rat of_nat_rat (ms mz) $;
+theorem half_and_quarter: $ op add_rat (frac (ms mz) (ms (ms mz))) (frac (ms mz) (ms (ms (ms (ms mz))))) = frac (ms (ms (ms mz))) (ms (ms (ms (ms mz)))) $;
+theorem reorder (A B D: class): $ A ∈ rat ∧ B ∈ rat ∧ D ∈ rat → op add_rat (op add_rat D B) (op add_rat A (of_nat_rat mz)) = op add_rat A (op add_rat B D) $;

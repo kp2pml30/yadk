@@ -1,0 +1,17 @@
+(define-library (logic word tests polynomial)
+	(import (owl toplevel)
+		(core file)
+		(prefix (only (logic word polynomial) F) logic/word/polynomial:))
+	(export F)
+	(begin
+		(define F (unit "logic/word/tests/polynomial"))
+		(import-unit F logic/word/polynomial:F)
+		(theorem F pub square ((A B class))
+			#"pNat A ∧ pNat B → pMul (pAdd A B) (pAdd A B) = pAdd (pMul A A) (pAdd (pAdd (pMul B A) (pMul A B)) (pMul B B))" (proof (by poly)))
+		(theorem F pub units ((A class) (b set))
+			#"A ∈ nat ∧ finiteNat b → pMul (ms (pAdd A mz)) (ms b) = pAdd (pAdd (pMul b (pMul (ms mz) A)) (ms (pMul mz A))) (pAdd b A)" (proof (by poly)))
+		(theorem F pub fractions ((A B C D E F class) (a #"pNat A") (b #"pNat B") (c #"pNat C") (d #"pNat D") (e #"pNat E") (f #"pNat F"))
+			#"T. → pMul (pMul A (pAdd (pMul C F) (pMul E D))) (pMul (pMul B D) (pMul B F)) = pMul (pAdd (pMul (pMul A C) (pMul B F)) (pMul (pMul A E) (pMul B D))) (pMul B (pMul D F))"
+			(proof (by poly)))
+		(theorem F pub fifth ((A B class)) #"pNat A ∧ pNat B → pMul (pMul (pMul (pAdd A B) (pAdd A B)) (pMul (pAdd A B) (pAdd A B))) (pAdd A B) = pMul (pMul (pMul (pMul (pAdd B A) (pAdd A B)) (pAdd A B)) (pAdd A B)) (pAdd A B)" (proof (by poly)))
+		(theorem F pub tens () #"T. → pMul (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz)))))))))) (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz)))))))))) = pMul (pMul (ms (ms (ms (ms (ms mz))))) (ms (ms (ms (ms (ms mz)))))) (ms (ms (ms (ms mz))))" (proof (by poly)))))

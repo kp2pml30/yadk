@@ -20,7 +20,7 @@ nix develop
 
 | Path | Holds |
 | --- | --- |
-| `logic/` | ZF set theory, natural numbers, words, bytes, sequences and [algebra](logic/algebra/README.md) |
+| `logic/` | ZF set theory, natural numbers, words, bytes, sequences, [algebra](logic/algebra/README.md) and [rationals](logic/rat/README.md) |
 | `model/` | What programs mean: `wasm`, `yair`, `amd64`, `elf`, `linux`. `wasm/extended` and `yair/any` are variants with more instructions, which the compiler does not take |
 | `frontend/wasm/` | WASM → YAIR and its simulation proof |
 | `frontend/sx/` | SX → YAIR with the dialect `sx` (`model/yair/sx.scm`), not proved yet |

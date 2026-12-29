@@ -1,0 +1,15 @@
+import "algebra.mm0";
+
+--| It is for members of `rat` only, and says nothing of others
+def lt_rat (X Y: class): wff = $ paLT (pMul (num X) (den Y)) (pMul (num Y) (den X)) $;
+infixl lt_rat: $<rat$ prec 50;
+theorem lt_frac (A B C D: class): $ (pNat A ∧ pNat B ∧ ¬ B = mz) ∧ (pNat C ∧ pNat D ∧ ¬ D = mz) →
+  (frac A B <rat frac C D ↔ paLT (pMul A D) (pMul C B)) $;
+theorem lt_rat_irrefl (X: class): $ X ∈ rat → ¬ X <rat X $;
+theorem lt_rat_trans (X Y Z: class): $ X ∈ rat ∧ Y ∈ rat ∧ Z ∈ rat → X <rat Y ∧ Y <rat Z → X <rat Z $;
+theorem lt_rat_total (X Y: class): $ X ∈ rat ∧ Y ∈ rat → X <rat Y ∨ X = Y ∨ Y <rat X $;
+--| The inverse, and the half
+theorem inverse_in_rat (X: class): $ X ∈ rat ∧ ¬ X = of_nat_rat mz → frac (den X) (num X) ∈ rat $;
+theorem mul_inverse_rat (X: class): $ X ∈ rat ∧ ¬ X = of_nat_rat mz → op mul_rat X (frac (den X) (num X)) = of_nat_rat (ms mz) $;
+theorem add_halves_rat (X: class): $ X ∈ rat →
+  op add_rat (op mul_rat X (frac (ms mz) (ms (ms mz)))) (op mul_rat X (frac (ms mz) (ms (ms mz)))) = X $;

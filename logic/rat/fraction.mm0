@@ -1,0 +1,13 @@
+import "../word/lia.mm0";
+import "../nat/algebra.mm0";
+
+--| The fraction `C / D` is `A / B`
+def same_frac (A B C D: class): wff = $ pNat C ∧ pNat D ∧ ¬ D = mz ∧ pMul A D = pMul C B $;
+--| and no other has a lower denominator
+def least_frac (A B C D: class) (.e .f: set): wff = $ same_frac A B C D ∧ ∀ e ∀ f (same_frac A B e f → ¬ paLT f D) $;
+--| `A / B` for naturals `A` and `B` where `B` isn't 0: the pair of the numerator and the least denominator. Else it says nothing
+def frac (A B: class) (.c .d .z: set): class = $ {z | ∃ c ∃ d (least_frac A B c d ∧ z ∈_class pair c d)} $;
+theorem least_frac_exists (A B: class) {c d: set}: $ pNat A ∧ pNat B ∧ ¬ B = mz → ∃ c ∃ d least_frac A B c d $;
+theorem frac_least (A B C D: class): $ pNat A ∧ pNat B ∧ ¬ B = mz → least_frac A B C D → frac A B = pair C D $;
+theorem frac_eq (A B C D: class): $ pNat A ∧ pNat B ∧ ¬ B = mz → pNat C ∧ pNat D ∧ ¬ D = mz →
+  (frac A B = frac C D ↔ pMul A D = pMul C B) $;

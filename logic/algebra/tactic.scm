@@ -7,7 +7,7 @@
 		(core file)
 		(mm0 env)
 		(prefix (only (logic algebra group) F) logic/algebra/group:))
-	(export F)
+	(export F form? facts-of)
 	(begin
 		(define F (unit "logic/algebra/tactic"))
 		(import-unit F logic/algebra/group:F)
