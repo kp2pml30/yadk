@@ -121,13 +121,15 @@
 		(define connectives
 			'((wa aneqd . #f) (or oreqd . #f) (wi imeqd . #f) (wb bieqd . #f) (wn noteqd . #f) (wceq Teqeqd . #t) (wcel tc_wcel . #t)))
 		(define quantifiers '((wex . exeqd) (wal . aleqd) (cab . mAbsCond)))
-		# a proof of `x = a → (e ↔ e')`, e' being e with a for x; or #false
-		(define (same env x a e)
-			(define (var v) (if (eq? v x) 'Lid `(La1i (! mEqId (cv ,v)))))
+		# e with a for the free x, for each (x a . PROOF) of subs
+		(define (replace-all env subs e) (fold (λ (e s) (replace env (car s) (cadr s) e)) e subs))
+		# a proof of `G → (e ↔ e')`, e' being e with a for x, for each (x a . PROOF) of subs, PROOF of `G → x = a`; or #false
+		(define (same-all env subs e)
+			(define (var v) (let ((s (assq v subs))) (if s (cddr s) `(La1i (! mEqId (cv ,v))))))
 			(define (walk e n class?)
 				(cond
-					((equal? (replace env x a e) e) `(La1i (! ,(if class? 'mEqId 'Lbiid) ,e)))
-					((equal? e (list 'cv x)) 'Lid)
+					((equal? (replace-all env subs e) e) `(La1i (! ,(if class? 'mEqId 'Lbiid) ,e)))
+					((and (form? e 'cv) (assq (cadr e) subs)) => cddr)
 					((assq (car e) connectives)
 						=> (λ (c) (let ((ps (map (λ (y) (walk y n (cddr c))) (cdr e)))) (and (all self ps) (cons (cadr c) ps)))))
 					((assq (car e) quantifiers)
@@ -138,6 +140,19 @@
 					((def-of env e) => (λ (d) (walk (unfold d e "_s" n) (+ n (length (list-ref d 4))) class?)))
 					(else #f)))
 			(walk e 0 #f))
+		(define (same env x a e) (same-all env (list (cons x (cons a 'Lid))) e))
+		# ((x a . PROOF) ..) of the conjuncts `x = a` of g, both set variables, each PROOF of `g → x = a` where `at` is one of g
+		(define (equalities g at)
+			(cond
+				((form? g 'wa)
+					(append (equalities (cadr g) (if (eq? at 'Lid) 'anl `(Lsyl anl ,at))) (equalities (caddr g) (if (eq? at 'Lid) 'anr `(Lsyl anr ,at)))))
+				((and (form? g 'wceq) (form? (cadr g) 'cv) (form? (caddr g) 'cv)) (list (cons (cadr (cadr g)) (cons (cadr (caddr g)) at))))
+				(else '())))
+		(tactic F subst
+			(λ (goal ctx args cert)
+				(let ((p (and (form? goal 'wi) (form? (caddr goal) 'wb)
+						(same-all (get ctx 'env #f) (equalities (cadr goal) 'Lid) (cadr (caddr goal))))))
+					(if p (values p #f) (values #f "it takes a goal `x = a ∧ .. → (P ↔ P')` and congruences for all of `P`")))))
 		# e, or its value where that has the head and e does not
 		(define (opened env e head n)
 			(let ((d (and (not (form? e head)) (def-of env e))))
