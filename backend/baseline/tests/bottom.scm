@@ -290,7 +290,7 @@
 		(cons '(2 3) (raw-records 1 1 (list '(37 0 0 0 0 0 0 0) '(38 64 0 1 0 0 0 1))))
 		(cons '(4 3) (raw-records 1 1 (list '(37 0 0 0 0 0 0 0) '(38 64 0 1 0 0 0 1) '(56 0 0 0 1 0 0 0) '(59 0 0 0 1 0 0 0))))
 		# records of a higher rank than the program, and an output that there isn't
-		(cons '(0 1) (raw-records-to 2 1 0 (list '(0 0 0 0 0 0 0 0)))) (cons '(0 1) (raw-records-to 3 1 2 ends-with-1))
+		(cons '(0 1) (raw-records-to 2 1 0 (list '(0 0 0 0 0 0 0 0)))) (cons '(0 1) (raw-records-to 4 1 2 ends-with-1))
 		# a new end of the heap
 		(cons '(4 2) (raw-records 3 1
 			(list '(37 0 0 0 0 0 0 0) '(38 64 0 1 0 0 0 1) '(38 64 0 2 0 0 0 0) '(1 64 0 2 0 0 0 0) '(79 0 0 1 2 1 2 0)

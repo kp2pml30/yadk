@@ -7,7 +7,7 @@
 # -- The input: a header, then records, each with the words of its list behind it
 
 (define version 1)
-# RANK is the highest one of the records; TO is what comes out: 0 is the ELF, 1 records of rank 0, 2 those of rank 1
+# RANK is the highest one of the records; TO is what comes out: 0 is the ELF, 1 records of rank 0, 2 those of rank 1, 3 the WASM module
 (struct header version blocks rank to (pad 32))
 # a is what the op sets, the others are names, or numbers of blocks; n is a width or the octets of an access, v a number or a shift. The
 # list of a block, whose number is b, has a width for each parameter, 0 for an address in the code, or `any-type`. A block may also stand
@@ -126,8 +126,13 @@
 (struct change place what value)
 (struct word it)
 # what the block has: MARK is the last change before the branch. For amd64 QUAD is the address of the 4 octets with the length of the 1st arm,
-# FUSED the name of the condition + 1 if that is a comparison
+# FUSED the name of the condition + 1 if that is a comparison; for WASM QUAD is the function, FUSED how many locals it has
 (struct branch mark gen scope wide quad fused (ring (* 12 8)))
+
+# For WASM, in the output: octets up to STOP, behind which those of the piece NEXT follow, if it isn't 0; and in front of the 1st piece of a
+# function its type, how many parameters it has, how many locals with these at most, and its last piece
+(struct piece next stop)
+(struct function kind parameters locals last)
 
 (struct arena
 	# the end of the input, its next record, and the item at work, which is that of the stack or a copy
@@ -165,7 +170,13 @@
 	# lists for items of rank 1: a few words; 0, 1, 2 ..; and the types `any any` with those of the names of rank 2 behind them
 	(args (* 4 8)) (numbers (* names 8)) (types (* names 8))
 	# what is known of the names of rank 0, and of those of rank 1
-	(places (* names (size place))) (known (* names (size place))))
+	(places (* names (size place))) (known (* names (size place)))
+	# the octets of the heap that rank 1 asks for
+	heap-size
+	# for WASM the function at work and how many locals it has here; how many types there are, their pieces, and the type for each arity, or 0
+	function locals kinds last-kind (first-kind (size piece)) (arities (* 1001 8))
+	(emit-unsigned-frame 64) (emit-signed-frame 64) (a-kind-frame 64) (get-name-frame 64) (put-name-frame 64) (narrow-word-frame 64)
+	(give-arguments-frame 64) (wasm-start-frame 64) (chain-length-frame 64) (emit-chain-frame 64) (close-section-frame 64))
 (macro (known-name x) (element (field A arena known) place x))
 
 # -- What is refused: an input that breaks one of these, which are the condition for an output. The arena is large enough by `need`
@@ -184,11 +195,11 @@
 (define bad-name 5)
 # an operand's width that isn't that of the op; a width that is not 1 to 64, though a parameter may have more; an access of octets other than 1 or 8
 (define bad-width 6)
-# too many words in a list, or in rank 2 another number than the op needs
+# too many words in a list, for WASM more than 1000 parameters or arguments, or in rank 2 another number than the op needs
 (define bad-list 7)
-# a slot whose place is not below 2^64; the number of a call from 2^31 on; in rank 2 a count or a slot from 2^27 on, fewer constants than the runtime reads, a constant or lambda not in the next slot, a constant that isn't there, or a word that no small value has
+# a slot whose place is not below 2^64; the number of a call from 2^31 on, for WASM all but 0; in rank 2 a count or a slot from 2^27 on, fewer constants than the runtime reads, a constant or lambda not in the next slot, a constant that isn't there, or a word that no small value has
 (define bad-number 8)
-# code that would reach the cells
+# code that would reach the cells, or for WASM 2^20 - 3 blocks or more
 (define too-long 9)
 # a part of the arena
 (define full 10)
@@ -203,7 +214,9 @@
 (macro (is-large rank to) (if (= rank 2) 1 (!= to 0)))
 (macro (change-part n large) (if large (part-of n change-share-large change-slack) (part-of n change-share change-slack)))
 (macro (out-part n large) (if large (part-of n out-share-large out-slack) (part-of n out-share out-slack)))
-(macro (need n large) (+ (size arena) (blocks-part n) (branch-part n) (change-part n large) (out-part n large)))
+# for WASM the code and the module that is made of it
+(macro (need n large to)
+	(+ (size arena) (blocks-part n) (branch-part n) (change-part n large) (if (= to 3) (part-of n out-share-wasm out-slack-wasm) (out-part n large))))
 
 (macro (state f) (get A arena f))
 (macro (state! f x) (set A arena f x))

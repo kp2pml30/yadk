@@ -76,7 +76,7 @@
 # maps the heap, or has an empty one
 (lowering row-start 1 (A) (begin)
 	((push-list op-block 0 0 0 0 0 0 0 0)
-		(push-const 0 heap) (push op-mmap 0 1 0 0 0) (push-add 2 1 0) (push op-ltu 0 0 2 1 0)
+		(push-const 0 (state heap-size)) (push op-mmap 0 1 0 0 0) (push-add 2 1 0) (push op-ltu 0 0 2 1 0)
 		(push-branch 0)
 			(push-const 1 0) (push-list op-jump 1 2 1 1 0 0 0 0)
 			(push-list op-jump 1 2 1 2 0 0 0 0))

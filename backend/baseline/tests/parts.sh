@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # parts.myair is what parts.scm writes, and no large input takes more of the arena than its part, as an ELF and, up to 30,000 records, as
-# records of each rank
+# records of each rank and as WASM, where the module counts, for which the code has as much room
 # Usage: parts.sh [YA-ELAB [RECORDS [all]]], where `all` prints each run: the shape, the output's kind, octets of the input, then used octets and
 # the part of the output, the changes and the open branches, for 64 of the input
 set -euo pipefail
@@ -12,10 +12,10 @@ dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 fail() { echo "parts: $*" >&2; exit 1; }
 src=backend/baseline
-sources=($src/{loop,amd64,objects,lisp}.myair)
+sources=($src/{loop,amd64,wasm,objects,lisp}.myair)
 
 "$lisp" -I elab -I . $src/parts.scm $src/{arena,main}.myair "${sources[@]}" >"$dir/parts.myair"
-cmp "$dir/parts.myair" $src/parts.myair || fail "write parts.myair again: parts.scm $src/{arena,main,loop,amd64,objects,lisp}.myair"
+cmp "$dir/parts.myair" $src/parts.myair || fail "write parts.myair again: parts.scm $src/{arena,main,loop,amd64,wasm,objects,lisp}.myair"
 
 # WHAT DEFINITION: with it instead of the one in the sources, parts.scm says WHAT
 noticed() {
@@ -64,10 +64,15 @@ run() {
 		"$dir/shape" <"$dir/shapes/$name" >"$dir/in"
 		octets=$(stat -c %s "$dir/in")
 		for to; do
-			((to <= rank + 1)) || continue
+			((to == 3 || to <= rank + 1)) || continue
 			printf '%b' "\\x0$to" | dd of="$dir/in" bs=1 seek=24 conv=notrunc status=none
 			got=0
 			"$dir/usage" <"$dir/in" >"$dir/used" || got=$?
+			# calls of Linux and more than 1000 parameters, which no module can have
+			if ((to == 3)) && [[ $name =~ (^|-)ask$|000$ ]]; then
+				((got == 23 || got == 24)) || fail "$name with the output $to: exit $got, not refused"
+				continue
+			fi
 			((got == 0)) || fail "$name with the output $to: exit $got"
 			read -r out out_part log log_part open open_part < <(od -An -v -tu8 -w48 "$dir/used")
 			[[ -z $all ]] || echo "$name $to $octets $((out * 64 / octets)) $((out_part * 64 / octets)) $((log * 64 / octets)) $((log_part * 64 / octets)) $((open * 64 / octets)) $((open_part * 64 / octets))"
@@ -82,5 +87,5 @@ run 0
 # 320 MB of records, more than an ELF may have
 ((records < 1000000)) || only=get run 1
 ((records <= 30000)) || "$lisp" -I . $src/tests/shapes.scm "$dir/shapes" 30000
-run 1 2
+run 1 2 3
 echo "parts: $count runs with shapes of $records records in their parts: OK"

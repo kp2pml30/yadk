@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The baseline compiler as an ELF against `bl-image` of backend/amd64-baseline, after `ol-program` for programs with objects, octet for octet
-# Usage: check.sh [YA-ELAB [COUNT [SEED [all]]]]
+# Usage: check.sh [YA-ELAB [COUNT [SEED [all]]]], with a wasmtime as WASMTIME or in the PATH
 set -euo pipefail
 source "$(dirname "$0")/../../../elab/limited.sh"
 limit_script 8G "$@"
@@ -13,12 +13,12 @@ fail() { echo "baseline: $*" >&2; exit 1; }
 # NAME PARTS: the compiler with this parts.myair
 build() {
 	local src=backend/baseline
-	"$lisp" -I elab -I . frontend/myair/main.scm "$2" "$src"/{arena,start,alone,main,loop,amd64,objects,lisp}.myair >"$dir/$1.yair"
+	"$lisp" -I elab -I . frontend/myair/main.scm "$2" "$src"/{arena,start,alone,main,loop,amd64,wasm,objects,lisp}.myair >"$dir/$1.yair"
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/$1.yair" "$dir/$1"
 	chmod +x "$dir/$1"
 }
 build baseline backend/baseline/parts.myair
-sed -E 's/^(\(define [a-z]+-share(-large)?) .*/\1 1)/' backend/baseline/parts.myair >"$dir/tight.myair"
+sed -E 's/^(\(define [a-z]+-share(-large|-wasm)?).*/\1 1)/' backend/baseline/parts.myair >"$dir/tight.myair"
 cmp -s "$dir/tight.myair" backend/baseline/parts.myair && fail "no other share"
 build tight "$dir/tight.myair"
 
@@ -86,4 +86,5 @@ mkdir "$dir/in"
 : >"$dir/in/closed"
 chmod 0 "$dir/in/closed"
 (cd "$dir/in" && printf 'from stdin' | "$dir/files" 2>/dev/null) | cmp - $programs/files.out || fail "files.scm: other output"
+"$BASH" backend/baseline/tests/wasm.sh "$lisp" "$dir/baseline" "$dir/tight" "$dir" "${2:-150}" "${3:-1}"
 echo "baseline: $count programs, $full of them refused by a small arena, and $broken broken ones: OK"

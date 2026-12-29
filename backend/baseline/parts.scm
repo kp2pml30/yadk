@@ -26,10 +26,11 @@
 (define (part c i) (list-ref (car c) i))
 
 # How often a loop runs that writes: a number, or the way of a word that it does once. `each` evicts what is in the 7 registers of `lost`.
-# A word from the 13th on goes to its cell by `out` and `bring`, 1 before is moved in its turn, or in a ring, or loaded
+# A word from the 13th on goes to its cell by `out` and `bring`, 1 before is moved in its turn, or in a ring, or loaded. For WASM an argument
+# is given and may also have a part in a new type; a number has 32 or 64 bits, 7 in each octet
 (define loops
 	'((each . 7) (out . cells) (bring . cells) (sort . turn) (sort-late . late-turn) (keep . ring) (unkeep . ring) (loads . load)
-		(parameters . block) (objects . block)))
+		(parameters . block) (objects . block) (groups . 5) (signed-groups . 10) (give . give) (kind-words . give) (wasm-parameters . block)))
 
 # -- The source
 
@@ -77,7 +78,9 @@
 			((equal? x '(- (item e) (item v))) '(0 0 1))
 			((and (pair? x) (memq (car x) '(+ -))) (zip (if (eq? (car x) '+) + -) (length-of (cadr x) op) (length-of (caddr x) op)))
 			(else (list (value x op) 0 0))))
-	(define rows (map (λ (r) (cons (value (car r) 0) (cadr r))) (cddar (named 'code-table ds))))
+	(define (table-of name) (map (λ (r) (cons (value (car r) 0) (cadr r))) (cddr (find-in (by-name cadr (named 'code-table ds)) name))))
+	(define rows (table-of 'rows))
+	(define wasm-rows (table-of 'wasm-rows))
 	(define (row-name op) (let ((p (assv op rows))) (if p (cdr p) (error "parts: no row " op))))
 	(define up (value 'up 0))
 	# the lengths that a lowering has names for, to be put into what it pushes
@@ -111,7 +114,7 @@
 						((expanded x) => (λ (y) (loop (cons y (cdr xs)) names)))
 						(else (keep x names)))))))
 
-	# FINAL is the first op that isn't for the sink: 0 for an ELF, else the output is records, each item of which is as long as 1 of the input.
+	# FINAL is the first op that isn't for the sink: 0 for an ELF, -1 for WASM, else the output is records, each item of which is as long as 1 of the input.
 	# Unless it KNOWS, an item takes the longest way wherever it is pushed: then what a row takes is at least the sum of what its items take
 	(define (costs-for final knows)
 		# IN is the block or procedure, OP the op at work, and LS are the loops around
@@ -190,8 +193,11 @@
 					'() (times (cadr len)) (times (caddr len)))))
 		(define (pushes l op)
 			(if (and (pair? l) (eq? (car l) 'if)) (most (pushes (caddr l) op) (pushes (cadddr l) op)) (all (if knows (marked l op) l) 'lowering op '())))
+		# in the table for WASM a 2nd arm is behind the ops of rank 0
+		(define (name-of op)
+			(let ((i (if (= op (value 'op-arm 0)) up op))) (if (and (< final 0) (or (< op up) (not (= i op)))) (cdr (assv i wasm-rows)) (row-name op))))
 		(define (own op)
-			(lets ((name (row-name op)) (l (find-in lowerings name)))
+			(lets ((name (name-of op)) (l (find-in lowerings name)))
 				(cond
 					((< op final)
 						(let ((k (if (< op up) op (- op up))) (size (value '(size record) 0)))
@@ -201,7 +207,7 @@
 									((or (= op (value 'op-new 0)) (memv k (map (λ (o) (value o 0)) '(op-jump op-jump-indirect op-exit)))) (fixed size 0 0 0 -1))
 									(else (fixed size 0 0 0 0))))))
 					# the end of an arm is on the account of its branch
-					((= op (value 'op-branch 0)) (add (code name op) (code (row-name (value 'op-arm 0)) op)))
+					((= op (value 'op-branch 0)) (add (code name op) (code (name-of (value 'op-arm 0)) op)))
 					(l (all (list (list-ref l 4)) name op '()))
 					(else (code name op)))))
 		(define (row op) (row-of op #false))
@@ -221,7 +227,7 @@
 							(add (own op) (pushes (if (and sized (eq? (car ps) 'if)) (caddr ps) ps) op)))))))
 		# what a comparison that waits takes, then (OP NAME ALL OWN) for each row, where OWN is without what it pushes
 		(cons (code 'flush 0)
-			(map (λ (r) (list (car r) (cdr r) (row (car r)) (own (car r)))) (filter (λ (r) (or (< (car r) (value 'op-arm 0)) (< (value 'op-finish 0) (car r)))) rows))))
+			(map (λ (r) (list (car r) (name-of (car r)) (row (car r)) (own (car r)))) (filter (λ (r) (or (< (car r) (value 'op-arm 0)) (< (value 'op-finish 0) (car r)))) rows))))
 
 	# -- Which items a row pushes
 
@@ -296,12 +302,13 @@
 			(filter (λ (d) (and (pair? d) (pair? (cdr d)))) ds)))
 	(define (sets f) (λ (t) (and (eq? (car t) 'state!) (pair? (cdr t)) (eq? (cadr t) f))))
 	(define (check-writes)
-		(only-in 'pos '(emit head record-item compile) (sets 'pos))
+		# `emit-chain` and `close-section` are only for the module, for which there is as much room as for the code
+		(only-in 'pos '(emit head record-item compile emit-chain) (sets 'pos))
 		(only-in 'change '(assign second-arm compile) (sets 'change))
 		(only-in 'open '(opened second-arm compile) (sets 'open))
 		(only-in 'block-count '(a-split compile) (sets 'block-count))
 		(only-in 'top '(push push-long push-list next compile) (sets 'top))
-		(only-in 'mem_raw_store '(emit sink-arm sink-block refused) (λ (t) (eq? (car t) 'mem_raw_store)))
+		(only-in 'mem_raw_store '(emit sink-arm sink-block refused emit-chain close-section) (λ (t) (eq? (car t) 'mem_raw_store)))
 		(for-each
 			(λ (l)
 				(unless (= 1 (occurs ds (λ (t) (and (eq? (car t) 'loop) (pair? (cdr t)) (eq? (cadr t) (car l))))))
@@ -327,27 +334,30 @@
 
 	(define start (value 'op-start 0))
 	(define cursors (map (λ (o) (value o 0)) '(op-fill op-outwards op-load-names op-put-words)))
-	(define finals (list 0 up start))
+	(define finals (list 0 up start -1))
 	(define tables (map (λ (final) (costs-for final #true)) finals))
 	(define table (foldr append '() (map cdr tables)))
 	(define sums (map (λ (final) (cdr (costs-for final #false))) finals))
 	(define (record? op) (not (or (= op start) (memv op cursors))))
-	(define records (filter (λ (r) (record? (car r))) (foldr append '() sums)))
+	(define (records-of sums) (filter (λ (r) (record? (car r))) (foldr append '() sums)))
+	(define wasm (list-ref sums 3))
 	(define ops (map car (cdar tables)))
 	# the most of (F OP FINAL) for the ops
 	(define (top-of f ops) (fold (λ (m final) (fold (λ (m op) (max m (f op final))) m ops)) 0 finals))
 	(define (of-arms i) (λ (op final) (fold (λ (m s) (max m (list-ref s i))) 0 (arms op final))))
 	(check-writes)
 	(for-each (λ (final) (for-each (λ (op) (check-row op final)) ops)) finals)
-	(list (car sums) table (filter (λ (r) (< (car r) start)) (car sums)) records (caddr (assv start table)) (caar tables)
-		(value '(size change) 0) (value '(size branch) 0) (max (value 'head-size 0) (value '(size header) 0)) (value '(size record) 0)
+	(list (car sums) table (filter (λ (r) (< (car r) start)) (car sums)) (records-of (take sums 3)) (records-of (list wasm))
+		(caddr (assv start table)) (caddr (assv start wasm)) (caar tables)
+		(value '(size change) 0) (value '(size branch) 0) (max (value 'head-size 0) (value '(size header) 0)) (value 'wasm-head 0) (value '(size record) 0)
 		(top-of (of-arms 1) ops) (- (quotient (value 'stack-size 0) (value '(size work) 0)) (top-of height ops))))
 
 # -- The defines
 
-# SMALL has the sums for an ELF from the ranks 0 and 1, RECORDS those for all records and outputs, TABLE what each row takes, also for what is
-# no record. OPENED is how many branches are open at most while a record is at work besides those before it; the stack has ROOM left
-(define (defines-of table small records start flush change branch head size opened room)
+# SMALL has the sums for an ELF from the ranks 0 and 1, WASM those for all records and WASM, RECORDS those for all records and the other
+# outputs, TABLE what each row takes, also for what is no record. OPENED is how many branches are open at most while a record is at work besides
+# those before it; the stack has ROOM left
+(define (defines-of table small records wasm start wasm-start flush change branch head wasm-head size opened room)
 	(define (top rs f) (fold (λ (m r) (max m (f (caddr r)))) 0 rs))
 	(define (own f) (fold (λ (m r) (max m (f (cadddr r)))) 0 table))
 	(define words (/ size 8))
@@ -360,7 +370,9 @@
 	(define a-word (own (λ (c) (car (per-word c)))))
 	(define changes (+ (own (λ (c) (part c 1))) (part flush 1)))
 	(define changes-a-word (own (λ (c) (cadr (per-word c)))))
-	(define more (max (part start 5) (top records (λ (c) (part c 5)))))
+	(define all (append records wasm))
+	(define more (max (part start 5) (top all (λ (c) (part c 5)))))
+	(define (out-slack start) (+ (part start 0) octets (* more a-word) 8))
 	# what comes before an item and what `enter` keeps for its list are both within the share of its record. A share is for the sum of all that an
 	# item is lowered to, as if no branch were closed again
 	(define (share rs i a-word) (top rs (λ (c) (max (part c i) (* words (+ a-word (list-ref (per-word c) i)))))))
@@ -374,11 +386,13 @@
 		(is 'most-changes changes) (list 'macro '(changes-of-words n) (times 'n (* change changes-a-word)))
 		(is 'most-pushes pushes)
 		(is 'out-share (out-share small)) (is 'out-share-large (out-share records))
-		(is 'change-share (change-share small)) (is 'change-share-large (change-share records))
-		(is 'branch-share (power (* branch (top records (λ (c) (part c 2))))))
+		# the code, then the module, which has less for each function and type than the code
+		(is 'out-share-wasm (* 2 (out-share wasm)))
+		(is 'change-share (change-share small)) (is 'change-share-large (change-share all))
+		(is 'branch-share (power (* branch (top all (λ (c) (part c 2))))))
 		# what is there before the first record, and what the last item may take. A store is of 8 octets
-		(is 'out-slack (+ head (part start 0) octets (* more a-word) 8))
-		(is 'change-slack (* change (+ (part start 1) changes (* more changes-a-word))))
+		(is 'out-slack (+ head (out-slack start))) (is 'out-slack-wasm (+ wasm-head (* 2 (out-slack wasm-start))))
+		(is 'change-slack (* change (+ (max (part start 1) (part wasm-start 1)) changes (* more changes-a-word))))
 		(is 'branch-slack (* branch opened))))
 
 (define (main sys)

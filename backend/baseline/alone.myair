@@ -1,8 +1,9 @@
 # From stdin to the compiler: the input is its records
 (block loaded (input n)
 	# behind the input are zeros
-	(let large (is-large (get input header rank) (get input header to)))
-	(let room (need n large))
+	(let to (get input header to))
+	(let large (is-large (get input header rank) to))
+	(let room (need n large to))
 	(let A (linux_amd64_mmap room))
 	(worked A)
 	(jump compile (A input n room)))
