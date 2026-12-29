@@ -340,7 +340,7 @@
 						(error "parts: more than 2 blocks: " (cadr l)))))))
 
 	(define start (value 'op-start 0))
-	(define cursors (map (λ (o) (value o 0)) '(op-fill op-outwards op-load-names op-put-words op-collect op-again op-save op-bring)))
+	(define cursors (map (λ (o) (value o 0)) '(op-fill op-outwards op-load-names op-put-words op-collect op-again op-save op-bring op-collect-here)))
 	(define finals (list 0 up start -1))
 	(define tables (map (λ (final) (costs-for final #true)) finals))
 	(define table (foldr append '() (map cdr tables)))

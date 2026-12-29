@@ -28,8 +28,11 @@ The program makes the objects itself and calls the collector only if there is no
 
 - `heap-start (ret)`: goes on at `ret (free limit)`. Exits with 2 without memory
 - `heap-collect (free limit wanted roots-end ret)`: goes on at `ret (free limit)` as well. `wanted` is where `free` would have been with the new object
+- `heap-keep-N (free limit n sizes made failed x0 ..)` for N from 0 to 16, the blocks behind `heap-collect`: for a program that keeps only the N objects `x0 ..`, with
+  `n` = N. `sizes` is the number of slots times 2^32 and the number of octets of a new object, which is made here: goes on at `made (free limit object x0 ..)`, or
+  without memory at `failed (free limit)`. So the code for all that is there once and not at each new object
 - From `free` to `limit` are zeros. The word at `limit` is the address of the area, 128 KiB
-- The program's objects are in the area from octet 128 up to `roots-end`, and are the new ones afterwards. All that has to stay and is no object is
+- For `heap-collect` the program's objects are in the area from octet 128 up to `roots-end`, and are the new ones afterwards. All that has to stay and is no object is
 	kept from the end of the area downwards
 - If there is still no room afterwards, there is no memory for the object
 
@@ -39,5 +42,5 @@ The program makes the objects itself and calls the collector only if there is no
 - Less than 2^31 slots and 2^32 octets in an object; for more the program goes on as without memory. At most 8192 names beside a new one, which the compiler checks
 - A slot has an object or the address of a block, no other word
 
-`tests/check.sh [YA-ELAB [BASELINE]]`: a program with objects and names of all kinds, also until there is no memory left, 6 of the Lisp, and 4 as modules. Some of
+`tests/check.sh [YA-ELAB [BASELINE]]`: programs with objects and names of all kinds, also until there is no memory left, 6 of the Lisp, and 5 as modules. Some of
 it with a collection at each new object

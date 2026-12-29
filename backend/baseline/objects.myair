@@ -312,7 +312,30 @@
 (macro (collected l)
 	(items (push op-addr 0 scratch (+ l 1) 0 0) (push-long op-jump 5 0 (+ (state heap) 2) 0 0 0 (field A arena asked) 0)
 		(push-list op-block (+ l 1) 2 64 64 0 0 0 0)))
+# If all names are objects and few, a block of the collector does all that; HANDED gets what the jump there gives it
+(define most-kept 16)
+(macro (new-by-number)
+	(items
+		(push-const low-end (item e)) (push op-addr 0 scratch (+ (item c) 1) 0 0) (push op-addr 0 high-end (+ (item d) 1) 0 0)
+		(push-long op-jump (+ (item e) 6) 0 (+ (state heap) (item e) 3) 0 0 0 (field A arena handed) 0)))
 (lowering row-collect 1 (A)
+	(begin
+		(a-new r b slots octets sized)
+		(word! handed 0 1) (word! handed 1 2) (word! handed 2 low-end) (word! handed 3 eight) (word! handed 4 scratch) (word! handed 5 high-end)
+		(state! shared (if (= (item v) (item e)) (if (<= (item e) most-kept) (const 64 1) (const 64 0)) (const 64 0)))
+		(when (= (state shared) 1)
+			(loop hand ((i 0))
+				(when (< i (item e))
+					(unless (= (known-kind (item-word i)) object) (state! shared 0))
+					(word! handed (+ i 6) (+ (item-word i) 2))
+					(hand (+ i 1))))))
+	(if (= (state shared) 1)
+		(if sized
+			((push-const eight (+ (<< slots 32) octets)) (new-by-number))
+			((push op-shl 64 eight (+ r 2) 0 32) (push-add eight eight (+ b 2)) (new-by-number)))
+		((push-same op-collect-here)))
+	(jump next (A)))
+(lowering row-collect-here 1 (A)
 	(begin (wanted (<= (item v) (item e)) bad-list) (a-new r b slots octets sized) (a-split l))
 	(if sized
 		((at-the-area) (push-same op-save) (collected l) (at-the-area) (push-same op-bring) (push-same op-again))

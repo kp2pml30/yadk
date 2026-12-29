@@ -16,7 +16,7 @@
 					(lets ((all (split-records (list-tail (numbers (records-of (made "the lowering" (yc-lower (cadr p))))) 8)))
 							(blocks (filter (λ (r) (= (car r) 0)) all)))
 						# the program finds these by their numbers
-						(if (not (equal? (map caddr (take blocks 3)) '(0 1 5))) (error "heap: heap-start and heap-collect have to be the blocks 1 and 2 of" path))
+						(if (not (equal? (map caddr (take blocks 20)) (append '(0 1 5) (iota 6 1 23)))) (error "heap: heap-start, heap-collect and heap-keep-0 to 16 have to be the blocks from 1 on of" path))
 						(let loop ((rs (cdr all)))
 							(if (= (car (car rs)) 0) rs (loop (cdr rs))))))))
 		# the program L, octets, with the records HEAP behind its own
