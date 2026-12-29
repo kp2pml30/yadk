@@ -33,9 +33,14 @@ The time is that of the baseline alone, with its start and all input and output;
 
 With `--wasm` in front of the other arguments it is a module, with the runtime for WASIp1, to run as `wasmtime /tmp/hello.wasm`:
 
-	302752 octets of records to 184526 octets of WASM in 3.748 ms
+	336920 octets of records to 188547 octets of WASM in 3.578 ms
 
-That is the middle one of 7 runs too, 2.8 to 4.2 ms. Without a collector it has 71859 octets.
+That is the middle one of 7 runs too, 3.4 to 4.5 ms. Without a collector it has 75617 octets.
+
+`wasmtime --dir=. FILE.wasm` lets a module use the files of the current directory. Paths are as in wasi-libc: the current directory is `/`, so `a`, `./a` and `/a` are
+the same, and of the directories that the host gives, as `--dir=HOST::NAME`, the one with the longest name that the path starts with counts. A path below none of
+them gives `(Err denied)`, and so does one that leaves its directory, by `..` or a link. All else is as on Linux as far as the host has it: wasmtime gives `(Err kind)`
+for `sync` and `seek` of a directory, and of a stream that is a file.
 
 `/tmp/hello.d` has the records in between as text: `rank-2` is the input, `rank-1` and `rank-0` are what the same compiler writes for the outputs 2 and 1. A field
 that is 0 is left out, also where 0 is a name. This lambda, which returns a variable of its environment, is block 159:
@@ -176,7 +181,7 @@ so their lists have 1 word for each of these, behind the `v` names of 96 and 99.
 
 ## WASM
 
-The module does what that of `backend/wasm` does for the same program, but its octets are others. It uses only what `model/wasm/wasm32` has.
+The module does what that of `backend/wasm` does for the same records, but its octets are others. It uses only what `model/wasm/wasm32` has, and the calls on files, which `backend/wasm` lacks: there `open` in the Lisp gives `(Err io)`.
 
 - **Blocks** are functions, in the order of their numbers whatever that of the records is, so no call waits for its address. Jumps are tail calls. The word
   of block `b` is `b + 3`, its place in the table
@@ -189,10 +194,13 @@ The module does what that of `backend/wasm` does for the same program, but its o
 - **Memory:** 1 MiB that the program never gets, then `memory.grow` for 18. Without a collector the heap of rank 1 has 4 GiB less 2 MiB, or nothing if the host has a limit below that. Records of rank 0 that come from a program
   of rank 1 or 2 ask for the 2^40 octets of the ELF's heap, which no module gets
 - **Addresses** are taken modulo 2^32, so an access or a jump outside of what the program may use can hit something else instead of a trap
-- **Calls:** 16 with `v` = 0 is `fd_read` and 17 is `fd_write`. The result is the count, or 2^64 - errno with the errno of WASIp1. 22 is `proc_exit`; for a status
+- **Calls:** 16 with a list calls the import `v` with the names of the list as its operands, each cut to the width that the function takes, and gives the errno: 0 `fd_read`,
+  1 `fd_write`, 3 `path_open`, 4 `fd_close`, 5 `fd_sync`, 6 `fd_seek`, 7 `fd_prestat_get`, 8 `fd_prestat_dir_name`. `b`, `c` and `d` are names that say nothing. Linux's calls by
+  number are not there. 16 without a list and with `v` = 0, and 17, are a whole read and write, as `bFdRead` and `bFdWrite` of the model: they give the count, or 2^64 - errno.
+  All modules have all imports. 22 is `proc_exit`; for a status
   from 126 on, which a host may trap on, the program hangs instead
-- **Refused** although the ELF is possible: 16 with another `v`, a list in it, more than 1000 parameters or arguments, more than 999,995 blocks, and more than 7,654,315 octets in 1 block. An op of rank 2 that
-  makes an object while more than 996 names are set has such a block. Files don't work yet, as `frontend/lisp/lower/wasip1.myair` has none
+- **Refused** although the ELF is possible: 16 with a `v` that is no such import or another number of operands, more than 1000 parameters or arguments, more than 999,989 blocks, and more than 7,654,315 octets in 1 block. An op of rank 2 that
+  makes an object while more than 996 names are set has such a block.
 
 A jump with other arguments than its block has gives a module that is not valid, and a host refuses it.
 

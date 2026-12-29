@@ -56,7 +56,10 @@ program with them has `(dialect span)`
   Nothing outside of it can jump to it, and it can't have the name of a macro or of a word of M-YAIR
 - `(invariant ...)` as the first item of a loop has no meaning yet, the notes have it with the parameters
 - `(local ITEM ...)`: the same as `begin`, but the names it sets aren't known behind it
-- `(jump B (X ...))`, `(jump-indirect X (X ...))`, `(ref_new X Y (B (X ...)) (B (X ...)))`, `(linux_amd64_exit X)` end a body
+- `(jump B (X ...))`, `(jump-indirect X (X ...))`, `(ref_new X Y (B (X ...)) (B (X ...)))`, `(linux_amd64_exit X)`, `(wasip1_proc_exit X)` end a body
+- The dialect `wasip1`: `(wasip1_F X ...)` for the functions `F` of the host in `expand.scm`, with their operands as words and the errno as the result, and
+  `(wasm_grow X)`, the address of X new octets or one from 2^47 on. YAIR has no such dialect yet: only the baseline compiler takes it, through
+  `backend/baseline/tests/host.scm`
 
 `main.scm --notes FILE ...` writes what a script or a proof needs to know instead, 1 form in a line: the offsets and widths of each
 structure, the parameters of each loop, the frames, and the name, rank and numbers of pushes of each lowering.

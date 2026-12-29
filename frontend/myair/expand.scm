@@ -49,6 +49,11 @@
 					(list 'linux_amd64_read '(value value value) word) (list 'linux_amd64_write '(value value value) word)
 					(list 'linux_amd64_mmap '(value) word)
 					(list 'linux_amd64_ask '(number value value value value) word) (list 'linux_amd64_list '(value value value) word)
+					(list 'wasm_grow '(value) word)
+					(list 'wasip1_fd_read '(value value value value) word) (list 'wasip1_fd_write '(value value value value) word)
+					(list 'wasip1_path_open '(value value value value value value value value value) word) (list 'wasip1_fd_close '(value) word)
+					(list 'wasip1_fd_sync '(value) word) (list 'wasip1_fd_seek '(value value value value) word)
+					(list 'wasip1_fd_prestat_get '(value value) word) (list 'wasip1_fd_prestat_dir_name '(value value value) word)
 					(list 'to-any '(value) object) (list 'cast '(type value) car) (list 'any-eq '(value value) bit)
 					(list 'any-read-slot '(value value) object) (list 'any-write-slot '(value value value) none)
 					(list 'any-read-octets '(number value value) width) (list 'any-write-octets '(number value value wide) none)
@@ -67,7 +72,7 @@
 		(define procedures-of (all-of 'procedure))
 		(define (stable? g) (pair? (get g 'stable '())))
 
-		(define words '(let begin local items call return dispatch fill-table if when unless branch loop set jump jump-indirect linux_amd64_exit ref_new get field element size offset mask not int_not addr
+		(define words '(let begin local items call return dispatch fill-table if when unless branch loop set jump jump-indirect linux_amd64_exit wasip1_proc_exit ref_new get field element size offset mask not int_not addr
 			invariant + - * << >> = != < > <= >= span_len span_load span_store span_sub span_unpin any-span mem_raw_span))
 		# whether NAME has a meaning at the head of a form
 		(define (word-of name g) (cond ((assq name (macros-of g)) "a macro") ((or (memq name words) (assq name ops)) "a word of M-YAIR") (else #f)))
@@ -579,7 +584,7 @@
 						(cond
 							((not h) #f)
 							((memq h loops) #t)
-							((memq h '(jump jump-indirect linux_amd64_exit ref_new return dispatch)) #t)
+							((memq h '(jump jump-indirect linux_amd64_exit wasip1_proc_exit ref_new return dispatch)) #t)
 							((memq h '(begin local)) (ends? as loops))
 							((eq? h 'if) (and (= (count as) 3) (arm (cadr as)) (arm (caddr as))))
 							((eq? h 'branch) (and (= (count as) 3) (ends? (peel (cadr as)) loops) (ends? (peel (caddr as)) loops)))
@@ -666,7 +671,7 @@
 													(let ((t (type-of c sc)))
 														(if (not (and (pair? t) (eq? (car t) 'code))) (complain (place-of (car xs) at) (str (strip (car xs)) " is " t ", not code")))
 														(arguments (str "the code " (strip (car xs))) (items-of (cadr xs) at) (cdr t) at sc st (λ (vs sc st) (ended sc (list 'jump-indirect c vs) at st))))))))
-									((linux_amd64_exit)
+									((linux_amd64_exit wasip1_proc_exit)
 										(last-here)
 										(value (car (n-operands 1)) 64 #f at sc st (λ (v sc st) (ended sc (list h v) at st))))
 									((span_store)
@@ -885,7 +890,7 @@
 			(foldr
 				(λ (x r)
 					(lets ((at (place-of x at)) (o (car (opened-from x (count r) (count r) (λ (_) #f) block at g))) (h (head o)))
-						(if (or (not h) (memq h '(loop let if when unless branch jump jump-indirect dispatch return linux_amd64_exit ref_new)))
+						(if (or (not h) (memq h '(loop let if when unless branch jump jump-indirect dispatch return linux_amd64_exit wasip1_proc_exit ref_new)))
 							(complain at (str "not 1 push: " (strip x))))
 						(if (eq? h 'items) (pushes (cdr (peel o)) r block at g) (cons (put-at at (list 'local x)) r))))
 				r l))

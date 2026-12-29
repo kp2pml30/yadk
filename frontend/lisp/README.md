@@ -61,7 +61,7 @@ file where it takes a directory, or a file that can't do this; `full`; `closed`;
 of a closed file to another one; the old one is refused then. The runtime keeps nothing back, so `flush` of the library is always
 `(Ok ())`; a program that has to know calls it before `close` all the same. More than 65536 files open at once make the program give up.
 
-Compiled to WASM, `put` and `get` work on the 3 streams, and `open` gives `(Err io)`. A `get` that fails there may lose octets that had
+Compiled to WASM by `cmd/lispc.sh`, `put` and `get` work on the 3 streams, and `open` gives `(Err io)`; `backend/baseline` has files there too. A `get` that fails may lose octets that had
 arrived. All this is tested and not proved.
 
 Of the library, `print` and `display` write to stdout, `print-error` to stderr, and `put-all` writes all octets to a file. By the name of a

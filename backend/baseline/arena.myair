@@ -212,11 +212,11 @@
 (define bad-name 5)
 # an operand's width that isn't that of the op; a width that is not 1 to 64, though a parameter may have more; an access of octets other than 1 or 8
 (define bad-width 6)
-# too many words in a list, more than 8192 for `op-new` with a collector, for WASM more than 1000 parameters or arguments, or in rank 2 another number than the op needs
+# too many words in a list, more than 8192 for `op-new` with a collector, for WASM more than 1000 parameters or arguments, another number than the op needs in rank 2, or for a call: at most 1 for Linux, for WASM as many as the function has operands
 (define bad-list 7)
-# a slot whose place is not below 2^64; the number of a call from 2^31 on, for WASM all but 0; in rank 2 a count or a slot from 2^27 on, fewer constants than the runtime reads, a constant or lambda not in the next slot, a constant that isn't there, or a word that no small value has
+# a slot whose place is not below 2^64; the number of a call from 2^31 on, for WASM one that no function of the host has; in rank 2 a count or a slot from 2^27 on, fewer constants than the runtime reads, a constant or lambda not in the next slot, a constant that isn't there, or a word that no small value has
 (define bad-number 8)
-# code that would reach the cells, or for WASM more than 999,995 blocks or 7,654,315 octets in 1 of them
+# code that would reach the cells, or for WASM more than 999,989 blocks or 7,654,315 octets in 1 of them
 (define too-long 9)
 # a part of the arena
 (define full 10)

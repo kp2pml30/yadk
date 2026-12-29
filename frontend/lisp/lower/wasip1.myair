@@ -1,5 +1,13 @@
 # As ./linux.myair for WASIp1: the streams, and no file yet. The calls that read and write get their names from ./wasip1.scm
 
+(dialect linux_amd64)
+
+# As in ./linux.myair, whose names the backend in SX has for its calls: ./wasip1.scm gives them their own
+(macro (host-read r fd p n rt) (let r (linux_amd64_read fd p n)))
+(macro (host-write r fd p n rt) (let r (linux_amd64_write fd p n)))
+(macro (host-memory p n) (let p (linux_amd64_mmap n)))
+(macro (host-exit status) (linux_amd64_exit status))
+
 (macro (when-errno e n reason k r) (when (= e n) (jump fail-as (reason k r))))
 (block failed (r (k any) (rt any))
 	(let e (- 0 r))

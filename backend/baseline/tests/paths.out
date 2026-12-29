@@ -1,0 +1,23 @@
+f: root
+/f: root
+./f: root
+.//./f: root
+one/f: one
+/one/f: one
+one//f: one
+one/./f: one
+one/two/f: two
+one/twofold/f: one/twofold
+one/two: kind
+onefold/f: root/onefold
+one: kind
+../f: denied
+one/../f: denied
+one/two/../f: denied
+/: kind
+.: kind
+: none
+.f: dot
+f from one: one
+/one/two/f from one: two
+one/new: made
