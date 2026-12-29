@@ -222,7 +222,7 @@ The core language: frontends compile into it, backends compile it into machine c
 				#item
 					another right to read is a fact that the maker of the object gives (#ref{YR9.5}) and a #code{pre} hands on
 				#item
-					what is allowed only from some time on is a ghost and never such a formula, as #code{ref_open} (#ref{YR14}): else
+					what is allowed only from some time on is a ghost (#ref{YR14}) and never such a formula: else
 					#code{choose} (#ref{Y6.7}) could take the answer before it is made true
 				#item
 					in the raw program, which has no ghosts, an op on an object is UB beyond the counts of the object or if its kind is frozen. A right or a
@@ -239,12 +239,13 @@ The core language: frontends compile into it, backends compile it into machine c
 			#code{any_readable v /\ i < any_numSlots v}
 		#item
 			#code{(any-write-slot v i x thm)}: puts the #code{any} value #code{x} into slot #code{i};
-			obligation #code{any_writable v /\ i < any_numSlots v}. In place of the right it takes a #code{ref_open v} or a #code{ref_slot v i} (#ref{YR14}):
+			obligation #code{any_writable v /\ i < any_numSlots v}. In place of the right it takes a #code{ref_slot v i} (#ref{YR14}):
 			#code{(let (S2) (any-write-slot v i x S thm))}, and a read #code{(let (y S2) (any-read-slot v i S thm))}
 		#item
-			#code{(any-read-octets n v a thm)}: #code{n} bits at octet #code{a}, little endian; obligation
-			#code{any_readable v /\ a + n/8 <= any_numOctets v}. #code{(any-write-octets n v a x thm)} likewise, with
-			#code{any_writable v}, and both with a #code{ref_open} or a #code{ref_octets} in place of the right
+			#code{(let (x S2) (any-read-octets n v a S thm))}: #code{n} bits at octet #code{a}, little endian; obligation
+			#code{any_readable v /\ a + n/8 <= any_numOctets v}. #code{(let (S2) (any-write-octets n v a x S thm))} likewise, with
+			#code{any_writable v}. #code{S} is a #code{ref_octets} of these octets (#ref{YR14}), of any share for a read and of the share 1 for a
+			write: the access is #code{na}, so the right alone is not enough
 
 #section{Terminators}
 	#list(indexed: #t)
