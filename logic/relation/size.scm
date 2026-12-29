@@ -1,0 +1,71 @@
+(define-library (logic relation size)
+	(import (owl toplevel)
+		(core file)
+		(prefix (only (logic relation finite) F) logic/relation/finite:))
+	(export F)
+	(begin
+		(define F (unit "logic/relation/size"))
+		(import-unit F logic/relation/finite:F)
+		(def F has_size ((C class) (n set) (dummy e c v w set)) wff
+			#"∃ e ∃ c ((e = empty_class ∧ c = C) ∧ foldVal e (relationClass v w (related adjoins v w)) n c)")
+		(theorem F has_size_fold ((C class) (n set) (bound e c set))
+			#"has_size C n ↔ ∃ e ∃ c ((e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) n c)"
+			(proof (x #"has_size C n ↔ ∃ e ∃ c ((e = empty_class ∧ c = C) ∧ foldVal e (relationClass s t (related adjoins s t)) n c)" Lbiid) x))
+		(theorem F pub finite_size ((C class) (bound k set)) #"finite C ↔ ∃ k has_size C k"
+			(proof
+				(rf #"reaches adjoins e c ↔ ∃ n foldVal e (steps adjoins) n c" (!! reaches_fold n))
+				(hs #"has_size C n ↔ ∃ e ∃ c ((e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) n c)" (!! has_size_fold e c))
+				(a1 #"(e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) n c → ∃ c ((e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) n c)" (!! iex c))
+				(a2 #"(e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) n c → ∃ e ∃ c ((e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) n c)" (Lsyl (!! iex e) a1))
+				(a3 #"(e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) n c → has_size C n" (by taut a2 hs))
+				(a4 #"(e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) n c → ∃ k has_size C k" (by exi a3 n))
+				(a6 #"e = empty_class ∧ c = C → (∃ n foldVal e (steps adjoins) n c → ∃ k has_size C k)" (!! opsElim n (exp a4)))
+				(a7 #"(e = empty_class ∧ c = C) ∧ reaches adjoins e c → ∃ k has_size C k" (by taut a6 rf))
+				(a8 #"∃ e ∃ c ((e = empty_class ∧ c = C) ∧ reaches adjoins e c) → ∃ k has_size C k" (!! eex e (!! eex c a7)))
+				(hk #"has_size C k ↔ ∃ e ∃ c ((e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) k c)" (!! has_size_fold e c))
+				(b0 #"(e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) k c → foldVal e (steps adjoins) k c" anr)
+				(b1 #"(e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) k c → ∃ n foldVal e (steps adjoins) n c" (by exi b0 k))
+				(b2 #"(e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) k c → (e = empty_class ∧ c = C) ∧ reaches adjoins e c" (by taut b1 rf))
+				(b3 #"(e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) k c → ∃ c ((e = empty_class ∧ c = C) ∧ reaches adjoins e c)" (Lsyl (!! iex c) b2))
+				(b4 #"(e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) k c → ∃ e ∃ c ((e = empty_class ∧ c = C) ∧ reaches adjoins e c)" (Lsyl (!! iex e) b3))
+				(fu #"finite C ↔ ∃ e ∃ c ((e = empty_class ∧ c = C) ∧ reaches adjoins e c)" (!! finite_unfold e c))
+				(b5 #"(e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) k c → finite C" (by taut b4 fu))
+				(b6 #"∃ e ∃ c ((e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) k c) → finite C" (!! eex e (!! eex c b5)))
+				(b7 #"has_size C k → finite C" (by taut b6 hk))
+				(b8 #"∃ k has_size C k → finite C" (!! eex k b7))
+				(by taut a8 b8 fu)))
+		(theorem F pub has_size_empty ((bound n set)) #"zEmpty n → has_size empty_class n"
+			(proof
+				(fz #"zEmpty n → foldVal e (steps adjoins) n e" foldZero)
+				(k #"e = empty_class ∧ zEmpty n → (e = empty_class ∧ e = empty_class) ∧ foldVal e (steps adjoins) n e" (by taut fz))
+				(x1 #"e = empty_class ∧ zEmpty n → ∃ c ((e = empty_class ∧ c = empty_class) ∧ foldVal e (steps adjoins) n c)" (by exi k e))
+				(x2 #"e = empty_class ∧ zEmpty n → ∃ e ∃ c ((e = empty_class ∧ c = empty_class) ∧ foldVal e (steps adjoins) n c)" (Lsyl (!! iex e) x1))
+				(hs #"has_size empty_class n ↔ ∃ e ∃ c ((e = empty_class ∧ c = empty_class) ∧ foldVal e (steps adjoins) n c)" (!! has_size_fold e c))
+				(x3 #"e = empty_class ∧ zEmpty n → has_size empty_class n" (by taut x2 hs))
+				(ax_mp empty_is_set (!! eex e (exp x3)))))
+		(theorem F pub has_size_adjoin ((C class) (a set) (bound n m set))
+			#"(has_size C n ∧ zSucc n m) ∧ ¬ a ∈ C → has_size (adjoin_class C a) m"
+			(proof
+				(c1 #"((zSucc n m ∧ ¬ a ∈ C) ∧ ((e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) n c)) ∧ d = adjoin_class c a → d = adjoin_class c a" anr)
+				(c2 #"((zSucc n m ∧ ¬ a ∈ C) ∧ ((e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) n c)) ∧ d = adjoin_class c a → adjoin_class c a = adjoin_class C a" (by congr))
+				(c3 #"((zSucc n m ∧ ¬ a ∈ C) ∧ ((e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) n c)) ∧ d = adjoin_class c a → (a ∈ c ↔ a ∈ C)" (by congr))
+				(tr #"d = adjoin_class c a → adjoin_class c a = adjoin_class C a → d = adjoin_class C a" Teqtr)
+				(aa #"related adjoins c d ↔ ∃ b (¬ b ∈ c ∧ d = adjoin_class c b)" (!! adjoins_at b))
+				(w0 #"((zSucc n m ∧ ¬ a ∈ C) ∧ ((e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) n c)) ∧ d = adjoin_class c a → ¬ a ∈ c ∧ d = adjoin_class c a" (by taut c3))
+				(w1 #"((zSucc n m ∧ ¬ a ∈ C) ∧ ((e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) n c)) ∧ d = adjoin_class c a → ∃ b (¬ b ∈ c ∧ d = adjoin_class c b)" (by exi w0 a))
+				(ed #"iterEdge c d (steps adjoins) ↔ related adjoins c d" steps_at)
+				(fsu #"foldVal e (steps adjoins) n c → zSucc n m → iterEdge c d (steps adjoins) → foldVal e (steps adjoins) m d" foldSucc)
+				(w2 #"((zSucc n m ∧ ¬ a ∈ C) ∧ ((e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) n c)) ∧ d = adjoin_class c a → (e = empty_class ∧ d = adjoin_class C a) ∧ foldVal e (steps adjoins) m d"
+					(by taut c1 c2 tr w1 aa ed fsu))
+				(w3 #"((zSucc n m ∧ ¬ a ∈ C) ∧ ((e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) n c)) ∧ d = adjoin_class c a → ∃ d ((e = empty_class ∧ d = adjoin_class C a) ∧ foldVal e (steps adjoins) m d)"
+					(Lsyl (!! iex d) w2))
+				(w4 #"((zSucc n m ∧ ¬ a ∈ C) ∧ ((e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) n c)) ∧ d = adjoin_class c a → ∃ e ∃ d ((e = empty_class ∧ d = adjoin_class C a) ∧ foldVal e (steps adjoins) m d)"
+					(Lsyl (!! iex e) w3))
+				(h2 #"has_size (adjoin_class C a) m ↔ ∃ e ∃ d ((e = empty_class ∧ d = adjoin_class C a) ∧ foldVal e (steps adjoins) m d)" (!! has_size_fold e d))
+				(w5 #"((zSucc n m ∧ ¬ a ∈ C) ∧ ((e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) n c)) ∧ d = adjoin_class c a → has_size (adjoin_class C a) m" (by taut w4 h2))
+				(sd #"is_set (adjoin_class c a)" (ax_mp set_is_set adjoin_is_set))
+				(n1 #"(zSucc n m ∧ ¬ a ∈ C) ∧ ((e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) n c) → has_size (adjoin_class C a) m" (!! opsUse d (La1i sd) w5))
+				(g #"zSucc n m ∧ ¬ a ∈ C → (∃ e ∃ c ((e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) n c) → has_size (adjoin_class C a) m)"
+					(!! opsElim e (!! opsElim c (exp n1))))
+				(h1 #"has_size C n ↔ ∃ e ∃ c ((e = empty_class ∧ c = C) ∧ foldVal e (steps adjoins) n c)" (!! has_size_fold e c))
+				(by taut g h1)))))

@@ -1,0 +1,9 @@
+import "finite.mm0";
+
+--| `C` is reached from the empty set by `n` steps, each of 1 new member: `n` is a size of `C`
+def has_size (C: class) (n: set) (.e .c .v .w: set): wff =
+  $ ∃ e ∃ c ((e = empty_class ∧ c = C) ∧ foldVal e (relationClass v w (related adjoins v w)) n c) $;
+theorem finite_size (C: class) {k: set}: $ finite C ↔ ∃ k has_size C k $;
+theorem has_size_empty {n: set}: $ zEmpty n → has_size empty_class n $;
+theorem has_size_adjoin (C: class) (a: set) {n m: set}:
+  $ (has_size C n ∧ zSucc n m) ∧ ¬ a ∈ C → has_size (adjoin_class C a) m $;
