@@ -36,7 +36,7 @@
 				((pair? t) (cons (with-seals (car t)) (with-seals (cdr t))))
 				(else t)))
 		# the TEXT of a program, named NAME, for that reader
-		(define (seal-text name text) (foldr (λ (d r) (str d "\n" r)) "" (known (map strip (read-datums name (string->bytes text))))))
+		(define (seal-text name text) (bytes->string (foldr (λ (d r) (render d (cons #\newline r))) '() (known (map strip (read-datums name (string->bytes text)))))))
 		# the program that TEXT is, named NAME
 		(define (read-with-seals name text)
 			(let ((d (rd-text (nats (string->bytes (seal-text name text))))))
