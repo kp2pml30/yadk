@@ -325,14 +325,19 @@ The core language: frontends compile into it, backends compile it into machine c
 			#code{thread_spawn} is a dialect op
 			taking a #code{code} value
 		#item
-			Permissions are ghosts (#ref{Y15}). How they and the shares of #ref{Y15.13} look with several threads is open (#ref{YD5})
+			Permissions are ghosts (#ref{Y15}), with shares as in #ref{Y15.13}. What they are for atomics is open (#ref{YD5})
 			#list(style: "-")
 				#item: ghost ops move permissions; a thread gives away only what it holds
+				#item: a thread starts with the ghosts that the contract of its #code{code} value asks for, and who starts it has them no more
+				#item: so what 2 threads hold never overlaps, as it is with the ghosts of 1 thread (#ref{Y15.5}). To give a right to a thread that runs already takes an atomic
 		#item
-			#code{ord}, an operand of every access of a memory dialect: #code{na}, #code{rlx}, #code{acq},
+			#code{ord}, an operand of every access of a memory dialect: #code{na}, #code{unordered}, #code{rlx}, #code{acq},
 			#code{rel}, #code{sc}; #code{na} in sequential code
 			#list(style: "-")
-				#item: #code{na} needs a held permission, so it is race free and behaves sequentially
+				#item
+					#code{na} needs a right, any share to load and the share 1 to store, so what it loads is what the ghost says, with any number of threads
+					(#ref{YM3.12}). Only a load that holds no more than #code{mem_allocated} may meet a store of another thread, and it promises nothing. All this is a
+					matter of the proof that the rules are sound, not of a program
 				#item: the others need #code{atomic} and follow the weak memory model
 		#item
 			Weak memory model: operational and view-based: a location holds timestamped messages, a thread holds
@@ -345,6 +350,10 @@ The core language: frontends compile into it, backends compile it into machine c
 			#code{assume} stays the only source of UB (#ref{Y6.5})
 			#list(style: "-")
 				#item: a read of a slot gives a value that was written to that slot, whole: a slot never tears
+				#item
+					an access of a slot is always at least #code{unordered}, never #code{na}: also with the share 1, and also if nobody else has the object yet,
+					since a collector may read the slots of an object at any time. With a ghost a read still gives exactly what the ghost says
+				#item: #code{unordered} is for slots only. All it promises is that a slot never tears, and it is a plain load or store in every backend
 				#item: a read of octets gives, for each octet, one that was written to it; an access of several octets may tear
 				#item: which writes a read may see is said by the memory model (#ref{Y9.4})
 				#item
@@ -490,7 +499,7 @@ The core language: frontends compile into it, backends compile it into machine c
 #section{Ghosts}
 	What a program may rely on beside values is a ghost: a thing that exists only in the logic, is passed along by name, and is
 	used once if somebody could still make it false (#ref{Y15.14}). So no formula speaks of the state, and nothing has to be proven again only because something else was
-	written. For 1 thread. #ref{ADR28} has the reasons
+	written. #ref{ADR28} has the reasons
 
 	#list(indexed: #t)
 		#item
@@ -574,7 +583,7 @@ The core language: frontends compile into it, backends compile it into machine c
 					#code{pre} of each; first-order, enough for #ref{WF7.3}
 		#item: Reasoning about shared state (#ref{Y9.5}): global invariant, rely / guarantee, or protocols
 		#item: Which weak memory model exactly, and whether load buffering is allowed
-		#item: What becomes of the ghosts of #ref{Y15} with several threads
+		#item: Ghosts for atomics: what a location that several threads write promises about its value, and how a right goes through it. #code{na} is settled (#ref{Y9.3})
 		#item(n: 13)
 			#code{choose} over an arbitrary formula has no generic lowering, a backend needs a way to compute a
 			witness: allow it only inside dialect op transitions, or attach an erased realizer. As written it is also a
@@ -588,5 +597,6 @@ The core language: frontends compile into it, backends compile it into machine c
 			that is written once needs
 		#item
 			Objects and threads: how the permissions of #ref{Y9.2} let a program prove that it has no race on an
-			object (#ref{Y9.6}), and whether the ops #ref{Y6.17} to #ref{Y6.19} take #code{ord} (#ref{Y9.3}) from the start
+			object (#ref{Y9.6}); how an object is given to other threads so that they see what is in it; and whether the ops #ref{Y6.17} to #ref{Y6.19}
+			take #code{ord} (#ref{Y9.3}) from the start. Slots have at least #code{unordered} until then
 		#item: Who gives kinds their numbers: a list in this specification, or each dialect, checked at linking

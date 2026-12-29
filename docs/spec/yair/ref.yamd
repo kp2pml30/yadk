@@ -245,6 +245,9 @@ belonged to the draft that #ref{ADR22} replaced and are not used again
 		#item
 			A weak reference (#ref{YR12.1}) is an object whose content is the runtime's, as what a lock guards. #code{h} says that it is one
 			and not what it holds, so a collection may empty it. A read gives an object or nothing, and no fact says which
+		#item
+			There is no #code{mem_allocated} (#doc-ref("yair/mem_raw")) of an object: who has the #code{any} keeps the object, and no program frees one. A read of a
+			slot is always at least #code{unordered}, so without a ghost it doesn't give any word, but a value that was written to this slot (#ref{Y9.6})
 
 #index-sections(#f)
 
