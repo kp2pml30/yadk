@@ -127,7 +127,7 @@ platform is proven to provide them. A direction; the contracts are not written a
 		#item
 			#code{flush}: whether all that was accepted has reached what is behind the handle, for a stream of the system
 			the system. Only it promises that
-		#item: #code{sync}: whether it has reached the storage. On a directory it is about the names in it
+		#item: #code{sync}: whether it has reached the storage. On a directory it is about the names in it, and a host that can't do that gives #code{kind}
 		#item
 			#code{seek} takes an offset, which may be negative, from the start, the current position or the end, and gives
 			the new position, so the size of a file is a seek to its end. What has no position, as a pipe, gives an error. A
@@ -143,13 +143,16 @@ platform is proven to provide them. A direction; the contracts are not written a
 			There is no global open
 		#item
 			A directory that was handed over has a name, which may be empty; the octets of #code{preopened_dirs} are the
-			names, with a 0 behind each. #code{wasip1} hands over those that its host opened. #code{linux-amd64} hands over 1, with
+			names, with a 0 behind each, and behind the last directory comes a slot with #code{(ref_empty)}. #code{wasip1} hands over those that its host opened. #code{linux-amd64} hands over 1, with
 			the empty name: a path in it means what it means to the system, also an absolute one, so that platform confines no program
 		#item
 			#code{open} takes a path and a mode: to read; to write, from empty; to append; a new file only; to read and
 			write a file that exists; a directory. The last one succeeds for a directory only, and those that write only for
 			what is none, so after them the kind is known without #code{get_info}
-		#item: #code{list} gives names with their kinds in 1 format on every platform. A kind may be unknown there
+		#item
+			#code{list} gives names with their kinds in 1 format on every platform: for each the octet 0 of #code{get_info}, the name, and a 0, without #code{.} and #code{..}.
+			The kind may be 0 as it is unknown there. The next call goes on behind the last name, the count 0 is the end, and after it the names start over. Where not even 1 name fits it
+			gives #code{full}
 		#item
 			A platform may refuse a path that another takes: #code{wasip1} refuses absolute ones and those that lead out
 			of the directory
@@ -261,4 +264,6 @@ platform is proven to provide them. A direction; the contracts are not written a
 		#item(n: 16)
 			Ways around #ref{YT2.5}: #code{choose} takes any formula (#ref{Y6.7}), so it gives identity and contents with
 			no right (#ref{YD13}); the word of a #code{code} value (#ref{YC2.1}) tells whether 2 handles share a block
-		#item: Which words are the errors of #ref{YT6.13}, apart from every count and position
+		#item
+			Which words are the errors of #ref{YT6.13}, apart from every count and position. Proposed: #code{2^64 - 1} for #code{none}, and so on in their order down to
+			#code{2^64 - 8} for #code{io}

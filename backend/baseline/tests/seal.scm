@@ -4,7 +4,7 @@
 	(import (owl toplevel) (bootstrap sx lang sx) (only (frontend sx text read) rd-text) (only (frontend lisp tests runtime) nats)
 		(only (frontend lisp expand read) read-datums) (only (frontend myair expand) strip)
 		(only (frontend yair text program) yr-program) (only (frontend yair text check) yk-program))
-	(export with-seals read-with-seals)
+	(export seal-text with-seals read-with-seals)
 	(begin
 		(define no-slot (- (expt 2 60) 1))
 		# the words of the list U, and X with it
@@ -35,9 +35,11 @@
 						(if (eq? (car next) 'oNew) (append (list 'oUnseal x u) (cdddr next)) (list 'oDo (list 'oSealed u x (cadddr (cadr next))) (with-seals (caddr next))))))
 				((pair? t) (cons (with-seals (car t)) (with-seals (cdr t))))
 				(else t)))
+		# the TEXT of a program, named NAME, for that reader
+		(define (seal-text name text) (foldr (λ (d r) (str d "\n" r)) "" (known (map strip (read-datums name (string->bytes text))))))
 		# the program that TEXT is, named NAME
 		(define (read-with-seals name text)
-			(lets ((text (foldr (λ (d r) (str d "\n" r)) "" (known (map strip (read-datums name (string->bytes text)))))) (d (rd-text (nats (string->bytes text)))))
+			(let ((d (rd-text (nats (string->bytes (seal-text name text))))))
 				(if (eq? d 'None) (error "seal: no text of datums:" name))
 				(let ((p (yr-program (cadr d))))
 					(if (not (eq? (car p) 'yIs)) (error "seal: no program:" p))

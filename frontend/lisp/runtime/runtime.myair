@@ -1,6 +1,6 @@
-# What every compiled program of the Lisp has: calls, returns, the primitives, the start and the ends. With bigint.myair, bits.myair,
-# files.myair, symbols.myair, linux.myair and program.myair behind it, it becomes runtime.yair, written by ../tests/blocks.scm. The pass (lower.scm) puts that before its blocks,
-# in place of the last one, `program`, and jumps to the first ones by their numbers
+# What every compiled program of the Lisp has: calls, returns, the primitives, the start and the ends. With the other files here and the libraries it becomes
+# linux_amd64.yair and wasip1.yair, written by ../tests/blocks.scm. The baseline compiler puts one before its blocks, in place of the last one, `program`, and jumps to
+# the first ones by their numbers
 #
 # A value is an object with a word at octet 0. Below 2^31 the object is a small value, and the word says which:
 #   2 (z mod 2^30) the integer z; 1 a symbol: symbols.myair; 8n + 3 the primitive n; 5 (), 13 #f, 21 #t
@@ -14,7 +14,7 @@
 #   2 and 10 an integer that isn't small, with n digits: bigint.myair
 #   15 a file: files.myair
 # All code in slots has the parameters (any any any): for the body of a lambda the continuation, `rt` and the environment, for a
-# continuation itself, `rt` and the value. `rt` has the table of the symbols in slot 0, the constants of the program in the others, and
+# continuation itself, `rt` and the value. `rt` has in slot 0 what files.myair says, the constants of the program in the others, and
 # the buffer's address at octet 0
 (stable-names)
 
@@ -23,6 +23,7 @@
 (define slot-nil 3)
 (define slot-ok-nil 5)
 (define slot-err 7)
+(define slot-io 9)
 (define slot-err-io 11)
 (define slot-true 12)
 (define slot-false 13)
@@ -49,9 +50,7 @@
 (dialect span)
 
 (block start ()
-	# the buffer, and the table of files.myair
-	(let size (const 64 #x90000))
-	(host-memory buf size)
+	(host-memory buf files-room)
 	(let end (const 64 #x800000000000))
 	(let good (int_ltu buf end))
 	(branch good ((jump program (buf))) ((jump no-memory ()))))
@@ -63,8 +62,7 @@
 
 # the start of the program: `body` with the runner for the action that comes back. Nothing reads its environment, here `rt`
 (block enter ((rt any) (body (code any any any)))
-	(let one (const 64 1)) (let eight (const 64 8))
-	(ref_new one eight (enter-runner (rt body)) (no-memory ())))
+	(ref_new 2 0 (enter-files (rt body)) (no-memory ())))
 (block enter-runner ((end any) (rt any) (body (code any any any)))
 	(let zero (const 64 0)) (let two (const 64 2)) (let eight (const 64 8))
 	(let w (const 64 #x8000000d)) (any-write-octets 64 end zero w)
@@ -268,7 +266,9 @@
 	(let zero (const 64 0)) (let c (any-read-slot k zero)) (let to (cast (code any any any) c))
 	(jump-indirect to (k rt v)))
 # goes to NEXT with the symbol whose name are the octets S. The start jumps here for each symbol of the program
-(block intern ((s any) (next (code any any any)) (rt any) (k any)) (jump symbols-intern (s next rt k)))
+(block intern ((s any) (next (code any any any)) (rt any) (k any))
+	(when (any-eq (env rt) (ref_empty)) (ref_new 4 0 (intern-first (s next rt k)) (no-memory ())))
+	(jump symbols-intern (s next rt k)))
 
 # -- Octets
 
@@ -436,7 +436,7 @@
 		(jump wrong-argument (rt))))
 (block get ((n (bv 64)) (k any) (rt any))
 	(let zero (const 64 0)) (let buf (any-read-octets 64 rt zero))
-	(host-read r zero buf n rt) (let failed (int_ltu n r))
+	(host-read r zero buf n buf) (let failed (int_ltu n r))
 	(branch failed ((jump io-failed (k rt)))
 		((let three (int_lshr 3 r)) (let whole (int_shl 3 three)) (let more (const 64 16)) (let size (int_add whole more))
 			(ref_new zero size (got (r buf k rt)) (no-memory ())))))
@@ -461,7 +461,7 @@
 (block put ((fd (bv 64)) (p (bv 64)) (n (bv 64)) (next (code (bv 1) any any any)) (x any) (y any) (rt any))
 	(let zero (const 64 0)) (let done (int_eq n zero))
 	(branch done ((jump-indirect next (done x y rt)))
-		((host-write r fd p n rt)
+		((host-write r fd p n (buffer rt))
 			(let failed (int_ltu n r)) (let none (int_eq r zero)) (let no (const 1 0))
 			(branch failed ((jump-indirect next (no x y rt)))
 				((branch none ((jump-indirect next (no x y rt)))

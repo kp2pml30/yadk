@@ -1,7 +1,7 @@
 # Rank 2, the blocks of the Lisp's dialect, to rank 1, as ../../frontend/lisp/lower/lower.scm: the name X becomes X + 3. 1 is the new object,
 # 2 is `rt`, and in a body with N names those from N + 3 to N + 5 are free. What makes an object ends the block and goes on in one of its own
 
-# the blocks of ../../frontend/lisp/lower/runtime.yair that are jumped to
+# the blocks of ../../frontend/lisp/runtime/linux_amd64.yair that are jumped to
 (define run-no-memory 1)
 (define run-enter 2)
 (define run-apply 6)
@@ -125,7 +125,7 @@
 		(push-long op-put-words (item e) 0 0 0 0 8 (item list) 0)
 		(kept-constant))
 	(jump next (A)))
-# an integer that isn't small, as ../../frontend/lisp/lower/bigint.myair has it: the list has the digits, v is 2, or 10 for a negative one
+# an integer that isn't small, as ../../frontend/lisp/runtime/bigint.myair has it: the list has the digits, v is 2, or 10 for a negative one
 (lowering row-integer 2 (A)
 	(begin
 		(a-next-slot)

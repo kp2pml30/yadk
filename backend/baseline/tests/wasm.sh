@@ -106,6 +106,16 @@ chmod 0 "$dir/run/files/closed"
 (cd "$dir/run/files" && printf 'from stdin' | limited_to 1G 60 "$wasmtime" --dir=. --dir=/dev ../files.wasm) >"$dir/out" 2>"$dir/err" || fail "files: exit $?: $(head -c 300 "$dir/err")"
 cmp "$dir/out" $programs/files.out || fail "files: other output"
 [[ $(<"$dir/run/files/f") == kept && $(head -c 29 "$dir/run/files/d" | tail -c 3) == abc ]] || fail "files: other files"
+# with a closed stdin `get` fails on Linux, while wasmtime gives an empty one; with a directory it fails on both. Without any stream a file gets the number of none
+for name in no-stdin closed-streams; do YA_ELAB=$lisp BASELINE=$compiler backend/baseline/lisp.sh "$programs/$name.scm" "$dir/run/$name" 2>"$dir/err" || fail "$name: $(<"$dir/err")"; done
+YA_ELAB=$lisp BASELINE=$compiler backend/baseline/lisp.sh --wasm "$programs/no-stdin.scm" "$dir/run/no-stdin.wasm" 2>"$dir/err" || fail "no-stdin: $(<"$dir/err")"
+says() { [[ $1 == 7 && $(<"$dir/out") == "$2" ]] || fail "no stdin: exit $1, $(<"$dir/out")"; }
+got=0; (cd "$dir/run/files" && limited ../no-stdin <&-) >"$dir/out" || got=$?; says "$got" $'get: kind\nopen: none'
+got=0; (cd "$dir/run/files" && limited ../no-stdin <.) >"$dir/out" || got=$?; says "$got" $'get: kind\nopen: none'
+got=0; limited_to 1G 60 "$wasmtime" "$dir/run/no-stdin.wasm" <&- >"$dir/out" || got=$?; says "$got" $'get: Ok\nopen: other'
+got=0; limited_to 1G 60 "$wasmtime" "$dir/run/no-stdin.wasm" <"$dir" >"$dir/out" || got=$?; says "$got" $'get: kind\nopen: other'
+got=0; (cd "$dir/run/files" && limited bash -c 'exec ../closed-streams <&- >&- 2>&-') || got=$?
+[[ $got == 0 && $(<"$dir/run/files/kept") == mine ]] || fail "closed streams: exit $got, $(<"$dir/run/files/kept")"
 for d in root root/onefold one one/twofold two; do printf %s "$d" >"$dir/run/$d/f"; done
 printf hidden >"$dir/run/root/one/f"
 printf dot >"$dir/run/root/.f"

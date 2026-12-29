@@ -1,6 +1,6 @@
-# The symbols of ../../../libs/yair/symbols in the Lisp, for runtime.myair. Slot 0 of `rt` has their table, and a name is octets
-(macro (symbols-table r) (any-read-slot r 0))
-(macro (symbols-table! r t) (any-write-slot r 0 t))
+# The symbols of ../../../libs/yair/symbols in the Lisp, for runtime.myair. A name is octets
+(macro (symbols-table r) (any-read-slot (env r) env-symbols))
+(macro (symbols-table! r t) (any-write-slot (env r) env-symbols t))
 (macro (symbols-name s) (any-span s 8 (length-of (word s))))
 
 # -- The primitives 31, the name of a symbol as octets, and 32, the symbol of a name

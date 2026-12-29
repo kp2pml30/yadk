@@ -1,4 +1,4 @@
-# Written by frontend/lisp/tests/blocks.scm from the .myair files here and in libs/yair
+# The runtime for the backend in SX, frozen: the one that lives on is in ../runtime. ./run*.scm has its blocks as data of SX
 (dialect int)
 (dialect mem_raw)
 (dialect ref)

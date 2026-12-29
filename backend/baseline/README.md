@@ -148,7 +148,7 @@ With a collector, 79 calls it when there is no room. If its list has at most 16 
 ### Rank 2
 
 First 83, which is there once, then exactly `v` constants for the slots 1, 2 and so on, then 89, then the blocks 84 and 85. The runtime's blocks may
-stand before 83 and between the blocks. Blocks 0 to 27 are those of `frontend/lisp/lower/runtime.yair` in their order, as the output jumps to 1, 2, 6, 26
+stand before 83 and between the blocks. Blocks 0 to 27 are those of `frontend/lisp/runtime/linux_amd64.yair` in their order, as the output jumps to 1, 2, 6, 26
 and 27 by number, so 83 to 85 only take higher ones. Slot 0 is the runtime's own, for its table of symbols, and no op may name it. The slots 1 to 55 have
 the constants of `lz-known` in `frontend/lisp/lower/lower.scm`, which the runtime reads, so `v` is at least 55, `run-constants`. In a body the names are
 counted from 0 without a gap; the lambda's or
@@ -198,11 +198,12 @@ The module does what that of `backend/wasm` does for the same records, but its o
   every object there
 - **Addresses** are taken modulo 2^32, so an access or a jump outside of what the program may use can hit something else instead of a trap
 - **Calls:** 16 with a list calls the import `v` with the names of the list as its operands, each cut to the width that the function takes, and gives the errno: 0 `fd_read`,
-  1 `fd_write`, 3 `path_open`, 4 `fd_close`, 5 `fd_sync`, 6 `fd_seek`, 7 `fd_prestat_get`, 8 `fd_prestat_dir_name`. `b`, `c` and `d` are names that say nothing. Linux's calls by
+  1 `fd_write`, 3 `path_open`, 4 `fd_close`, 5 `fd_sync`, 6 `fd_seek`, 7 `fd_prestat_get`, 8 `fd_prestat_dir_name`, 9 `fd_fdstat_get`, 10 `fd_filestat_get`, 11 `fd_readdir`, 12 `path_create_directory`, 13 `path_remove_directory`,
+  14 `path_unlink_file`, 15 `path_rename`. `b`, `c` and `d` are names that say nothing. Linux's calls by
   number are not there. 16 without a list and with `v` = 0, and 17, are a whole read and write, as `bFdRead` and `bFdWrite` of the model: they give the count, or 2^64 - errno.
   All modules have all imports. 22 is `proc_exit`; for a status
   from 126 on, which a host may trap on, the program hangs instead
-- **Refused** although the ELF is possible: 16 with a `v` that is no such import or another number of operands, more than 1000 parameters or arguments, more than 999,989 blocks, and more than 7,654,315 octets in 1 block. An op of rank 2 that
+- **Refused** although the ELF is possible: 16 with a `v` that is no such import or another number of operands, more than 1000 parameters or arguments, more than 999,982 blocks, and more than 7,654,315 octets in 1 block. An op of rank 2 that
   makes an object while more than 996 names are set has such a block.
 
 A jump with other arguments than its block has gives a module that is not valid, and a host refuses it.

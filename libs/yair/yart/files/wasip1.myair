@@ -1,0 +1,176 @@
+# What the handles of files.myair ask a host of WASIp1 for. `wasip1_F` is the function F of the host, with the errno as its result. Those that give more write it to
+# an address
+(dialect int)
+(dialect mem_raw)
+(dialect ref)
+(dialect wasip1)
+
+# -- As in linux_amd64.myair. Behind the buffer: its address and a length, 32 bits each, then what the host writes
+(macro (vector buf) (+ buf files-buffer))
+(macro (transfer call r fd p n buf)
+	(begin
+		(let v (vector buf))
+		(mem_raw_store v 8 (+ p (<< n 32)) na) (mem_raw_store (+ v 8) 8 0 na)
+		(let e (call fd v 1 (+ v 8)))
+		(let count (mem_raw_load (+ v 8) 8 na))
+		(let r (if (= e 0) count (- 0 e)))))
+(macro (host-read r fd p n buf) (transfer wasip1_fd_read r fd p n buf))
+(macro (host-write r fd p n buf) (transfer wasip1_fd_write r fd p n buf))
+(macro (host-memory p n) (let p (wasm_grow n)))
+(macro (host-exit status) (wasip1_proc_exit status))
+
+# -- Errors, 2^64 - errno
+
+(macro (host-failed r) (< #xFFFFFFFFFFFF0000 r))
+(macro (errno r n) (= (+ r n) 0))
+(macro (either x y) (if x (const 1 1) y))
+(macro (host-reason r)
+	(if (errno r 44) err-none
+		(if (either (errno r 20) (errno r 55)) err-exists
+			(if (either (errno r 63) (either (errno r 2) (errno r 69))) err-denied
+				(if (either (errno r 8) (either (errno r 54) (either (errno r 31) (either (errno r 70) (errno r 76))))) err-kind
+					(if (either (errno r 22) (either (errno r 51) (errno r 19))) err-full
+						(if (either (errno r 48) (either (errno r 41) (errno r 33))) err-memory err-io)))))))
+# notcapable, which is elsewhere for a file that was opened for something else
+(macro (host-path-reason r) (if (errno r 76) err-denied (host-reason r)))
+# inval and notsup are for what has no storage
+(macro (host-sync-reason r) (if (either (errno r 28) (errno r 58)) err-kind (host-reason r)))
+
+# -- Handles
+
+(macro (octet p) (mem_raw_load p 1 na))
+# badf is a bug here, as on Linux. A stream stays open for the host, as a file would get its number: no call gives it another one
+(macro (host-close fd) (unless (< fd 3) (when (= (wasip1_fd_close fd) 8) (jump no-memory ()))))
+(macro (host-sync r f) (let r (- 0 (wasip1_fd_sync (state f state-fd)))))
+# the position in V, or 2^64 - errno
+(macro (seek-to r fd offset from v)
+	(begin
+		(let e (wasip1_fd_seek fd offset from v))
+		(let r (if (= e 0) (mem_raw_load v 8 na) (- 0 e)))))
+(macro (host-seek r fd offset from buf) (seek-to r fd offset from (vector buf)))
+
+# The rights to read are 2, to write 64, to seek and tell 36, to sync 16, 1 to sync the octets, which some hosts take for a wish to write, and 2^21 to ask for the size.
+# Those of a directory are also to make directories and files, to cut files, to open, to list, to rename from and to, and to remove directories and files
+(define file-rights #x200077)
+(define folder-rights #x62B6610)
+(block host-open (fd p n mode (h any) (g any) (k (code any (bv 64) any)) (kctx any))
+	(let to (+ p 8192))
+	(mem_raw_store to 8 0 na)
+	# creat 1, directory 2, excl 4, trunc 8
+	(let how (if (= mode open-write) 9 (if (= mode open-append) 1 (if (= mode open-new) 5 (if (= mode open-folder) 2 0)))))
+	(let rights (if (= mode open-read) #x200036 (if (= mode open-folder) folder-rights (if (= mode open-update) file-rights #x200075))))
+	(let append (if (= mode open-append) 1 0))
+	# links are followed
+	(let e (wasip1_path_open fd 1 p n how rights (+ folder-rights #x67) append to))
+	(unless (= e 0) (jump open-refused ((- 0 e) k kctx)))
+	(let r (mem_raw_load to 8 na))
+	# the host has not all streams
+	(when (< r 3) (let _ (wasip1_fd_close r)) (jump open-failed (err-io k kctx)))
+	(jump opened (r h g k kctx)))
+
+(macro (host-at r fd p n what)
+	(let r
+		(- 0
+			(if (= what at-mkdir) (wasip1_path_create_directory fd p n)
+				(if (= what at-rmdir) (wasip1_path_remove_directory fd p n) (wasip1_path_unlink_file fd p n))))))
+(macro (host-rename r fd p n to q m) (let r (- 0 (wasip1_path_rename fd p n to q m))))
+
+# of `fd_fdstat_get` the flags are at octet 2, the rights at 8; of `fd_filestat_get` the kind is at 16, the size at 32
+(macro (entry-kind-of t) (if (= t 4) 1 (if (= t 3) 2 (if (= t 7) 3 0))))
+(block host-info (fd buf (o any) from n (k (code (bv 64) any)) (kctx any))
+	(let r (- 0 (wasip1_fd_filestat_get fd (+ buf 64))))
+	(check-call r)
+	(let kind (entry-kind-of (mask 8 (mem_raw_load (+ buf 80) 8 na))))
+	(let size (if (= kind 1) (mem_raw_load (+ buf 96) 8 na) 0))
+	(when (= kind 2) (jump info-out (2 0 buf o from n k kctx)))
+	(let s (- 0 (wasip1_fd_fdstat_get fd buf)))
+	(check-call s)
+	(let rights (mem_raw_load (+ buf 8) 8 na))
+	(let append (mask 1 (>> (mem_raw_load buf 8 na) 16)))
+	(seek-to at fd 0 1 (+ buf 128))
+	(let does (+ (mask 1 (>> rights 1)) (<< (mask 1 (>> rights 6)) 1) (if (host-failed at) 0 4) (<< append 3)))
+	(jump info-out ((+ kind (<< does 8)) size buf o from n k kctx)))
+
+# X is 1 if FD is a directory
+(macro (host-is-folder x fd buf)
+	(begin
+		(let e (wasip1_fd_filestat_get fd buf))
+		(let x (if (= e 0) (int_zext 64 (= (mask 8 (mem_raw_load (+ buf 16) 8 na)) 3)) 0))))
+
+# -- The entries of a directory: the cookie at octet 0, the length of the name at 16, the kind at 20, and the name from 24 on, with nothing behind it. The last one
+# may be cut
+
+(block host-list ((f any) (o any) from n (k (code (bv 64) any)) (kctx any))
+	(let buf (state f state-buffer)) (let v (vector buf))
+	(mem_raw_store v 8 0 na)
+	(let r (- 0 (wasip1_fd_readdir (state f state-fd) buf files-buffer (state f state-cookie) v)))
+	(check-call r)
+	(let used (mem_raw_load v 8 na))
+	(when (= used 0) (state! f state-cookie 0) (give 0))
+	(jump list-out ((+ buf used) f o from n k kctx)))
+(macro (entry-length e) (mask 32 (mem_raw_load (+ e 16) 8 na)))
+(macro (entry-size e) (+ (entry-length e) 24))
+(macro (entry-missing e end) (if (< (- end e) 24) (const 1 1) (< (- end e) (entry-size e))))
+(macro (entry-cookie e) (mem_raw_load e 8 na))
+(macro (entry-name e) (+ e 24))
+(macro (entry-name-ends e name i) (= (entry-length e) i))
+(macro (entry-kind e) (entry-kind-of (int_zext 64 (mem_raw_load (+ e 20) 1 na))))
+
+# -- The directories that are handed over have the descriptors from 3 on. What is no directory, or has a name that is too long, is left out
+
+(block host-folder (i buf (next (code (bv 64) (bv 64) (bv 64) any)) (c any))
+	(let fd (+ i 3))
+	(let to (vector buf))
+	(unless (= (wasip1_fd_prestat_get fd to) 0) (jump-indirect next (0 0 0 c)))
+	(let w (mem_raw_load to 8 na)) (let size (>> w 32))
+	(when (!= (mask 8 w) 0) (jump-indirect next (2 0 0 c)))
+	(when (< files-buffer size) (jump-indirect next (2 0 0 c)))
+	(unless (= (wasip1_fd_prestat_dir_name fd buf size) 0) (jump-indirect next (2 0 0 c)))
+	# the name goes with a 0 behind it, so it ends where it has one
+	(loop name-end ((z 0))
+		(when (if (= z size) (const 1 1) (= (octet (+ buf z)) 0)) (jump-indirect next (1 fd z c)))
+		(name-end (+ z 1))))
+
+# As in wasi-libc the current directory is /, so a / or ./ at the start says nothing, and of the names that the path starts with the longest one counts
+
+(macro (octet-of o i end) (if (< i end) (any-read-octets 8 o i) (const 8 0)))
+# GO with I, which is FROM without these, in the octets of O up to END
+(macro (without-root i o from end go)
+	(loop skip ((i from))
+		(let c (octet-of o i end))
+		(when (= c 47) (skip (+ i 1)))
+		(when (= c 46)
+			(let q (octet-of o (+ i 1) end))
+			(when (= q 47) (skip (+ i 2)))
+			(when (= q 0) (skip (+ i 1))))
+		go))
+
+# goes to NEXT with the directory in D, of those that were handed over, that the path P starts at, and where the rest of it is; or with (ref_empty). For a path that every
+# operation refuses it is the first one, so that this one says why
+(block files-find ((d any) (p any) from n (next (code any (bv 64) (bv 64) any)) (c any))
+	(let end (+ from n))
+	(when (<= most-path n) (jump-indirect next ((any-read-slot d 0) from n c)))
+	(loop path-zeros ((i from))
+		(when (< i end)
+			(when (= (any-read-octets 8 p i) 0) (jump-indirect next ((any-read-slot d 0) from n c)))
+			(path-zeros (+ i 1))))
+	(without-root start p from end (jump find-in (d p start end 0 0 0 0 next c))))
+# the name of directory I starts at A, and BEST - 1 is the last one that fits, with LONG octets, or BEST is 0
+(block find-in ((d any) (p any) start end i a best long (next (code any (bv 64) (bv 64) any)) (c any))
+	(when (any-eq (any-read-slot d i) (ref_empty))
+		(when (= best 0) (jump-indirect next ((ref_empty) 0 0 c)))
+		(without-root rest p (+ start long) end
+			(jump-indirect next ((any-read-slot d (- best 1)) rest (- end rest) c))))
+	(loop name-length ((z a))
+		(unless (= (any-read-octets 8 d z) 0) (name-length (+ z 1)))
+		(loop name-slashes ((e z))
+			(when (< a e) (when (= (any-read-octets 8 d (- e 1)) 47) (name-slashes (- e 1))))
+			(without-root b d a e
+				(loop common ((j 0))
+					(let x (octet-of d (+ b j) e)) (let y (octet-of p (+ start j) end))
+					(when (= x 0)
+						(let fits (if (= j 0) (const 1 1) (if (= y 0) (const 1 1) (= y 47))))
+						(when (if fits (<= long j) (const 1 0)) (jump find-in (d p start end (+ i 1) (+ z 1) (+ i 1) j next c)))
+						(jump find-in (d p start end (+ i 1) (+ z 1) best long next c)))
+					(when (= x y) (common (+ j 1)))
+					(jump find-in (d p start end (+ i 1) (+ z 1) best long next c)))))))

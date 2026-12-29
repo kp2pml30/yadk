@@ -1,0 +1,131 @@
+# What the handles of files.myair ask Linux for. wasip1.myair has the same macros and blocks
+(dialect int)
+(dialect mem_raw)
+(dialect ref)
+(dialect linux_amd64)
+
+# -- What a program needs before it has a handle: R is the count of a read or write of the N octets at P, or 2^64 - errno, where BUF is the buffer; P the address of N
+# new octets, or one from 2^47 on
+
+(macro (host-read r fd p n buf) (let r (linux_amd64_read fd p n)))
+(macro (host-write r fd p n buf) (let r (linux_amd64_write fd p n)))
+(macro (host-memory p n) (let p (linux_amd64_mmap n)))
+(macro (host-exit status) (linux_amd64_exit status))
+
+# -- Errors
+
+(macro (host-failed r) (< #xFFFFFFFFFFFFF000 r))
+(macro (errno r n) (= (+ r n) 0))
+(macro (either x y) (if x (const 1 1) y))
+(macro (host-reason r)
+	(if (errno r 2) err-none
+		(if (either (errno r 17) (errno r 39)) err-exists
+			(if (either (errno r 1) (either (errno r 13) (errno r 30))) err-denied
+				(if (either (errno r 9) (either (errno r 20) (either (errno r 21) (errno r 29)))) err-kind
+					(if (either (errno r 27) (either (errno r 28) (errno r 122))) err-full
+						(if (either (errno r 12) (either (errno r 23) (errno r 24))) err-memory err-io)))))))
+(macro (host-path-reason r) (host-reason r))
+# EINVAL is for what has no storage
+(macro (host-sync-reason r) (if (errno r 22) err-kind (host-reason r)))
+
+# -- Handles
+
+# the descriptor of the directory that Linux hands over: it has none until the first `sync` or `list`, as opening it may be denied while paths in it are not
+(define here #xFFFFFFFFFFFFFF9C)
+(define sys-close 3) (define sys-fstat 262) (define sys-lseek 8) (define sys-fcntl 72) (define sys-fsync 74)
+(define sys-getdents 217) (define sys-openat 257) (define sys-mkdirat 258) (define sys-unlinkat 263) (define sys-renameat 264)
+
+# EBADF is a bug here, but for a stream that was closed before the program began, and then the descriptor of somebody else may be closed: the program ends. All else says nothing, as Linux has closed the file also when it
+# was interrupted or could not write
+(macro (host-close fd)
+	(unless (= fd here)
+		(let r (linux_amd64_ask sys-close fd 0 0 0))
+		(when (errno r 9) (unless (< fd 3) (jump no-memory ())))))
+# a stream that was closed before the program began leaves its number free, which would make the file that stream: F_DUPFD_CLOEXEC gives S, from 3 on
+(macro (from-3 r s)
+	(begin
+		(let is-stream (< r 3))
+		(let s (if is-stream (linux_amd64_ask sys-fcntl r 1030 3 0) r))
+		(when is-stream (let _ (linux_amd64_ask sys-close r 0 0 0)))))
+# O_DIRECTORY and O_CLOEXEC
+(macro (host-real f)
+	(when (= (state f state-fd) here)
+		(let dot (state f state-buffer))
+		(mem_raw_store dot 8 46 na)
+		(let d (linux_amd64_ask sys-openat here dot #x90000 0))
+		(when (host-failed d) (jump files-refused (d k kctx)))
+		(from-3 d real)
+		(when (host-failed real) (jump files-refused (real k kctx)))
+		(state! f state-fd real)))
+(macro (host-sync r f) (begin (host-real f) (let r (linux_amd64_ask sys-fsync (state f state-fd) 0 0 0))))
+(macro (host-seek r fd offset from buf) (let r (linux_amd64_ask sys-lseek fd offset from 0)))
+
+# the flags, O_CLOEXEC and O_NOCTTY in all: O_WRONLY and O_CREAT with O_TRUNC, O_APPEND or O_EXCL; O_DIRECTORY; O_RDWR
+(block host-open (fd p n mode (h any) (g any) (k (code any (bv 64) any)) (kctx any))
+	(let flags (if (= mode open-read) #x80100 (if (= mode open-write) #x80341 (if (= mode open-append) #x80541 (if (= mode open-new) #x801C1 (if (= mode open-folder) #x90100 #x80102))))))
+	(let r (linux_amd64_ask sys-openat fd p flags #x1B6))
+	(when (host-failed r) (jump open-refused (r k kctx)))
+	(from-3 r s)
+	(when (host-failed s) (jump open-refused (s k kctx)))
+	(jump opened (s h g k kctx)))
+
+# AT_REMOVEDIR
+(macro (host-at r fd p n what)
+	(let r
+		(if (= what at-mkdir) (linux_amd64_ask sys-mkdirat fd p #x1FF 0)
+			(linux_amd64_ask sys-unlinkat fd p (if (= what at-rmdir) #x200 0) 0))))
+(macro (host-rename r fd p n to q m) (let r (linux_amd64_ask sys-renameat fd p to q)))
+
+# `newfstatat` with AT_EMPTY_PATH, which takes `here` too: st_mode is at octet 24, st_size at 48
+(block host-info (fd buf (o any) from n (k (code (bv 64) any)) (kctx any))
+	(let empty (+ buf 1024))
+	(mem_raw_store empty 1 (const 8 0) na)
+	(let r (linux_amd64_ask sys-fstat fd empty buf #x1000))
+	(check-call r)
+	(let format (mask 4 (>> (mem_raw_load (+ buf 24) 8 na) 12)))
+	(let is-file (= format 8))
+	(let size (if is-file (mem_raw_load (+ buf 48) 8 na) 0))
+	(let is-folder (= format 4))
+	(when is-folder (jump info-out (2 0 buf o from n k kctx)))
+	# F_GETFL: O_WRONLY, O_RDWR, O_APPEND
+	(let flags (linux_amd64_ask sys-fcntl fd 3 0 0))
+	(check-call flags)
+	(let way (mask 2 flags))
+	(let does (+ (if (= way 1) 0 1) (if (= way 0) 0 2) (if (host-failed (linux_amd64_ask sys-lseek fd 0 1 0)) 0 4) (<< (mask 1 (>> flags 10)) 3)))
+	(jump info-out ((+ (if is-file 1 0) (<< does 8)) size buf o from n k kctx)))
+
+# X is 1 if FD is a directory
+(macro (host-is-folder x fd buf)
+	(begin
+		(mem_raw_store (+ buf 1024) 1 (const 8 0) na)
+		(let r (linux_amd64_ask sys-fstat fd (+ buf 1024) buf #x1000))
+		(let x (if (host-failed r) 0 (int_zext 64 (= (mask 4 (>> (mem_raw_load (+ buf 24) 8 na) 12)) 4))))))
+
+# -- The entries of a directory: `getdents64` gives the cookie at octet 8, the length of the entry at 16, the kind at 18, and the name from 19 on with a 0 behind it
+
+(block host-list ((f any) (o any) from n (k (code (bv 64) any)) (kctx any))
+	(host-real f)
+	(let fd (state f state-fd)) (let buf (state f state-buffer))
+	(let at (linux_amd64_ask sys-lseek fd (state f state-cookie) 0 0))
+	(check-call at)
+	(let r (linux_amd64_ask sys-getdents fd buf files-buffer 0))
+	(check-call r)
+	(when (= r 0) (state! f state-cookie 0) (give 0))
+	(jump list-out ((+ buf r) f o from n k kctx)))
+(macro (entry-missing e end) (>= e end))
+(macro (entry-cookie e) (mem_raw_load (+ e 8) 8 na))
+(macro (entry-size e) (mask 16 (mem_raw_load (+ e 16) 8 na)))
+(macro (entry-name e) (+ e 19))
+(macro (entry-name-ends e name i) (= (mem_raw_load (+ name i) 1 na) 0))
+(macro (entry-kind-of t) (if (= t 8) 1 (if (= t 4) 2 (if (= t 10) 3 0))))
+(macro (entry-kind e) (entry-kind-of (int_zext 64 (mem_raw_load (+ e 18) 1 na))))
+
+# -- The directories that are handed over: 1, with the empty name
+
+(block host-folder (i buf (next (code (bv 64) (bv 64) (bv 64) any)) (c any))
+	(if (= i 0) (jump-indirect next (1 here 0 c)) (jump-indirect next (0 0 0 c))))
+
+# goes to NEXT with the directory in D, of those that were handed over, that the path P starts at, and where the rest of it is. As Linux takes every path there, this is
+# the only one, and the path stays as it is
+(block files-find ((d any) (p any) from n (next (code any (bv 64) (bv 64) any)) (c any))
+	(jump-indirect next ((any-read-slot d 0) from n c)))

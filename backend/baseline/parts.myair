@@ -12,6 +12,6 @@
 (define change-share-large 8192)
 (define branch-share 1024)
 (define out-slack 990)
-(define out-slack-wasm 2164)
+(define out-slack-wasm 2484)
 (define change-slack 840)
 (define branch-slack 640)

@@ -156,7 +156,7 @@
 	(when (>= blocks 2) (a-given-block (get p record c)) (a-given-block (get p record d)))
 	(when (= (state rank) 2)
 		(when (opens-a-body op) (wanted (= (state open) (state opens)) bad-order))
-		(when (>= op op-program)
+		(when (< (- op op-program) (- op-seal op-program))
 			(wanted (= (state stage) (if (= op op-program) 0 (if (is-constant op) 1 2))) bad-order)
 			(wanted (= (= op op-lambda) (!= (state lambda) (state lambda-end))) bad-order)
 			# the blocks up to the last one that is jumped to by number are the runtime's

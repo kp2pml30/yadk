@@ -5,7 +5,8 @@ The language of `docs/spec/lisp`, compiled to machine code. A program goes throu
 1. `expand/`: source to core text, the `#` forms and calls. Not verified; its output is a text that a person can read. `push/` doesn't
    know `#let` yet, so for it the expander writes called lambdas instead (`--called-lambdas`)
 2. `push/`: core text to the blocks of `dialect/`. Its proofs against the meaning in `source/` are here, without a gate
-3. `lower/`: these blocks to YAIR, tested. The runtime is written in M-YAIR, `lower/*.myair`. The collector and the backends are verified
+3. `lower/`: these blocks to YAIR, tested, with a runtime that is frozen (`lower/runtime.yair`). `runtime/` is the one that lives on, in M-YAIR, for the baseline compiler: files there are
+   handles of [YART](../../libs/yair/yart/files/README.md). The collector and the backends are verified
 
 The whole was verified up to commit 58738083e, for a runtime without files and with integers of 30 bits: `lm_amd64CollectedCorrect` and
 `lm_wasmCollectedCorrect` in `compiler/` there. Its proofs go over 1 map for the memory and are not carried on
@@ -55,11 +56,12 @@ The operations, each at most 1 system call but for `write` and `fail`:
 | `(exit STATUS)` | the end with 0 to 125, but not with 2, which is that of a program that gave up | |
 
 Any other argument ends the program with an error, as do no octets to `put`, 0 octets to `get` and a stream to `close`. The modes of `open` are 0 to read, 1 to write from empty, 2 to append, 3 to write a
-file that isn't there yet, 4 a directory, for `open` only, and 5 to read and write a file that is there. `put`, `get`, `open`, `seek` and
+file that isn't there yet, 4 a directory, and 5 to read and write a file that is there. `put`, `get`, `open`, `seek` and
 `sync` give `(Err REASON)` when they fail: `none`, there is no such file; `exists`; `denied`; `kind`, a directory where it takes a file, a
 file where it takes a directory, or a file that can't do this; `full`; `closed`; `memory`; or `io`, all else. The system may give the number
 of a closed file to another one; the old one is refused then. The runtime keeps nothing back, so `flush` of the library is always
-`(Ok ())`; a program that has to know calls it before `close` all the same. More than 65536 files open at once make the program give up.
+`(Ok ())`; a program that has to know calls it before `close` all the same. An ELF or module of `cmd/lispc.sh` gives up with more than
+65536 files open at once.
 
 Compiled to WASM by `cmd/lispc.sh`, `put` and `get` work on the 3 streams, and `open` gives `(Err io)`; `backend/baseline` has files there too. A `get` that fails may lose octets that had
 arrived. All this is tested and not proved.
@@ -106,7 +108,7 @@ What the expander does today:
 - `case` takes constants that `eqv?` can be true of, so a text or a list among them is an error
 - `eqv?` is a procedure of the library, made of `eq?`, `integer?` and `=`. The core text also has a primitive `eqv?`, another name of its `eq?`,
   which no program gets: the expander writes the library's as `eqv?~1`
-- A symbol is an object with its name as octets, 1 per name, in a table that `rt` reaches (`lower/symbols.myair`). No symbol is ever
+- A symbol is an object with its name as octets, 1 per name, in a table that `rt` reaches (`runtime/symbols.myair`). No symbol is ever
   removed from it. The primitives `symbol->octets` and `octets->symbol` have no row in the meaning (`source/primitives.mm0`): they are
   tested only, by `tests/strings.sh`
 - A name in front of a form of a body or a file can't be defined behind it there: it would mean 2 things in 1 scope

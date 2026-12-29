@@ -1,9 +1,9 @@
-# The sink for WASM: a module for a WASIp1 host, whose code does what that of ../wasm/select.scm does. Block L is the function L + 11, behind the
+# The sink for WASM: a module for a WASIp1 host, whose code does what that of ../wasm/select.scm does. Block L is the function L + 18, behind the
 # imports, `_start` and `hang`, and its word is L + 3, its entry in the table. A name is a local of type i64, whatever its width
 # The first page has the cells for the calls of WASIp1: at 0 the address and the length of the buffer, at 8 the count. Of the ops only what
 # ../../model/wasm/wasm32 has is used, but the calls on files are not there
 
-(define first-function 11)
+(define first-function 18)
 (define first-word 3)
 # so many parameters are all that engines take
 (define most-parameters 1000)
@@ -13,7 +13,7 @@
 # 2 MiB of the 4 GiB are left for the module and the buffer of the runtime
 (define wasm-heap #xFFE00000)
 # the octets of the module besides those that are made of the code
-(define wasm-head 640)
+(define wasm-head 960)
 (code-table wasm-rows
 	(op-block wasm-block) (op-const wasm-const) (op-addr wasm-addr) (op-add wasm-add) (op-sub wasm-sub) (op-eq wasm-compare)
 	(op-ltu wasm-compare) (op-zext wasm-zext) (8 wasm-trunc) (op-shl wasm-shl) (op-lshr wasm-lshr) (op-to-word wasm-to-word)
@@ -248,16 +248,17 @@
 	(when (= (item e) 0) (jump wasm-read (A)))
 	(three-names) (a-name (item d))
 	(let f (item v))
-	(wanted (if (< f 9) (!= f 2) 0) bad-number)
-	(let operands (if (= f 3) 9 (if (= f 7) 2 (if (= f 8) 3 (if (< (- f 4) 2) 1 4)))))
+	(wanted (if (< f 16) (!= f 2) 0) bad-number)
+	# 4 bits for each import, from the last one down
+	(let operands (mask 4 (int_lshrBy #x6333522324119044 (<< f 2))))
 	(wanted (= (item e) operands) bad-list)
 	(loop host-operands ((i 0))
 		(when (< i (item e))
 			(let x (item-word i))
 			(a-name x)
 			(call get-name (A x))
-			# the rights of path_open and the offset of fd_seek have 64 bits
-			(unless (if (= f 3) (< (- i 5) 2) (if (= f 6) (= i 1) (const 1 0))) (emit #xA7 1))
+			# the rights of path_open, the offset of fd_seek and the cookie of fd_readdir have 64 bits
+			(unless (if (= f 3) (< (- i 5) 2) (if (= f 6) (= i 1) (if (= f 11) (= i 3) (const 1 0)))) (emit #xA7 1))
 			(host-operands (+ i 1))))
 	(emit-with #x10 f)
 	(emit #xAD 1)
@@ -373,7 +374,7 @@
 	(get-name! (item b))
 	(emit #x40045400FE42 6)
 	(get-low (item b))
-	(emit #x0A120B050210 6)
+	(emit #x11120B050210 6)
 	(left)
 	(jump ended (A)))
 
@@ -403,12 +404,12 @@
 
 # -- The module, behind the code that it is made of
 
-# the state before the 1st block; type 0 is that of fd_read and fd_write, 1 that of proc_exit, 2 has no parameters, 3 to 7 are those of the calls
+# the state before the 1st block; type 0 is that of fd_read and fd_write, 1 that of proc_exit, 2 has no parameters, 3 to 9 are those of the calls
 # on files
 (procedure wasm-start (arena wasm-start-frame) none (A)
 	(loop clear-arities ((i 0)) (when (<= i most-parameters) (word! arities i 0) (clear-arities (+ i 1))))
 	(word! arities 0 2)
-	(state! kinds 8)
+	(state! kinds 10)
 	(let p (field A arena first-kind))
 	(set p piece next 0)
 	(set p piece stop (behind p))
@@ -460,11 +461,13 @@
 	(call emit-unsigned (A (state kinds)))
 	(emit #x7F017F7F7F7F0460 8) (emit #x007F0160 4) (emit #x000060 3)
 	(emit #x7E7F7F7F7F7F0960 8) (emit #x7F01607F017F7F7E 8) (emit #x7F7F7E7F04607F01 8) (emit #x7F017F7F02607F01 8) (emit #x7F017F7F7F0360 7)
+	(emit #x017F7E7F7F7F0560 8) (emit #x7F7F7F7F7F06607F 8) (emit #x7F017F 3)
 	(call emit-chain (A (field A arena first-kind)))
 	(call close-section (A types))
-	# fd_read, fd_write, proc_exit, path_open, fd_close, fd_sync, fd_seek, fd_prestat_get and fd_prestat_dir_name
+	# fd_read, fd_write, proc_exit, path_open, fd_close, fd_sync, fd_seek, fd_prestat_get, fd_prestat_dir_name, fd_fdstat_get, fd_filestat_get, fd_readdir,
+	# path_create_directory, path_remove_directory, path_unlink_file and path_rename
 	(section 2 imports)
-	(emit 9 1)
+	(emit 16 1)
 	(emit-host) (emit #x646165725F646607 8) (emit 0 2)
 	(emit-host) (emit #x746972775F646608 8) (emit #x000065 3)
 	(emit-host) (emit #x78655F636F727009 8) (emit #x01007469 4)
@@ -474,6 +477,13 @@
 	(emit-host) (emit #x6B6565735F646607 8) (emit #x0500 2)
 	(emit-host) (emit #x736572705F64660E 8) (emit #x007465675F746174 8) (emit #x06 1)
 	(emit-host) (emit #x736572705F646613 8) (emit #x5F7269645F746174 8) (emit #x0700656D616E 6)
+	(emit-host) (emit #x747364665F64660D 8) (emit #x06007465675F7461 8)
+	(emit-host) (emit #x656C69665F64660F 8) (emit #x7465675F74617473 8) (emit #x0600 2)
+	(emit-host) (emit #x646165725F64660A 8) (emit #x0800726964 5)
+	(emit-host) (emit #x72635F6874617015 8) (emit #x7269645F65746165 8) (emit #x070079726F746365 8)
+	(emit-host) (emit #x65725F6874617015 8) (emit #x7269645F65766F6D 8) (emit #x070079726F746365 8)
+	(emit-host) (emit #x6E755F6874617010 8) (emit #x6C69665F6B6E696C 8) (emit #x070065 3)
+	(emit-host) (emit #x65725F687461700B 8) (emit #x0900656D616E 6)
 	(call close-section (A imports))
 	(section 3 functions)
 	(call emit-unsigned (A (+ (state block-count) 2)))
@@ -487,7 +497,7 @@
 	(call close-section (A table))
 	# 16 pages of memory; the exports `memory` and `_start`
 	(emit #x1000010305 5)
-	(emit #x6F6D656D06021307 8) (emit #x74735F0600027972 8) (emit #x0900747261 5)
+	(emit #x6F6D656D06021307 8) (emit #x74735F0600027972 8) (emit #x1000747261 5)
 	(section 9 elements)
 	(emit #x0B03410001 5)
 	(call emit-unsigned (A (state block-count)))
@@ -497,7 +507,7 @@
 	(section 10 code)
 	(call emit-unsigned (A (+ (state block-count) 2)))
 	# `_start` enters block 0, `hang` calls itself
-	(emit #x0B0B120004 5) (emit #x0B0A120004 5)
+	(emit #x0B12120004 5) (emit #x0B11120004 5)
 	(loop bodies ((l 0))
 		(when (< l (state block-count))
 			(let f (function-of l))

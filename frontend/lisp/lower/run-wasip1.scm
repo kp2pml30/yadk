@@ -1,4 +1,4 @@
-# Written by frontend/lisp/tests/blocks.scm: the blocks of runtime.yair with the calls of WASIp1 as data of SX
+# Written by frontend/lisp/tests/blocks.scm: the blocks of runtime-wasip1.yair as data of SX
 (define-library (frontend lisp lower run-wasip1)
 	(import (owl toplevel) (bootstrap sx lang sx) (model yair object syntax))
 	(export lisp-run-wasip1 lz-run-wasip1)
