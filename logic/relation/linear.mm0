@@ -1,0 +1,12 @@
+import "strong.mm0";
+
+--| A strict order of a finite class is a part of a total one, a set
+theorem linear_extension (C R: class) {t: set}:
+  $ finite C ∧ strict_order C R → ∃ t ((strict_order C t ∧ total_on C t) ∧ R ⊆ t) $;
+--| In a total strict order of a finite class, a part that is not empty has a greatest and a least member
+theorem total_greatest (C T D: class) {x w y: set}:
+  $ finite C ∧ (strict_order C T ∧ total_on C T) → D ⊆ C ∧ ∃ x x ∈ D → ∃ w (w ∈ D ∧ ∀ y (y ∈ D ∧ ¬ y = w → related T y w)) $;
+theorem total_least (C T D: class) {x w y: set}:
+  $ finite C ∧ (strict_order C T ∧ total_on C T) → D ⊆ C ∧ ∃ x x ∈ D → ∃ w (w ∈ D ∧ ∀ y (y ∈ D ∧ ¬ y = w → related T w y)) $;
+--| All that an order `T` with `R` in it puts before `a` is a prefix of `R`
+theorem down_closed_extension (C R T: class) (a: set): $ strict_order C T ∧ R ⊆ T → down_closed C R (before T a) $;
