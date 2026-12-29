@@ -45,3 +45,6 @@ theorem proper_sub_witness (A B: class) {x: set}: $ A ⊂ B → ∃ x (x ∈ B �
 theorem sub_is_set (A B: class): $ is_set B → A ⊆ B → is_set A $;
 theorem empty_is_set: $ is_set empty_class $;
 theorem adjoin_is_set (C: class) (a: set): $ is_set C → is_set (adjoin_class C a) $;
+theorem sub_adjoin_absent (A C: class) (a: set): $ A ⊆ adjoin_class C a ∧ ¬ a ∈ A → A ⊆ C $;
+theorem remove_sub_of (A C E: class): $ A ⊆ adjoin_class C E → remove_class A E ⊆ C $;
+theorem adjoin_mono (A B E: class): $ A ⊆ B → adjoin_class A E ⊆ adjoin_class B E $;

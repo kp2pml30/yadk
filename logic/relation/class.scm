@@ -162,4 +162,44 @@
 				(m3 #"i = a ↔ i =s a" mSetEq)
 				(k #"(is_set C ∧ c = C) ∧ zInsert c a b → (i ∈ b ↔ i ∈ adjoin_class C a)" (by taut s u e m1 m2 m3))
 				(q #"(is_set C ∧ c = C) ∧ zInsert c a b → b = adjoin_class C a" (!! eq_of_mem i k))
-				(!! opsUse c Lid (!! opsUse b (La1i insertExists) (Lsyl (!! iex b) q)))))))
+				(!! opsUse c Lid (!! opsUse b (La1i insertExists) (Lsyl (!! iex b) q)))))
+		(theorem F pub sub_adjoin_absent ((A C class) (a set)) #"A ⊆ adjoin_class C a ∧ ¬ a ∈ A → A ⊆ C"
+			(proof
+				(h #"A ⊆ adjoin_class C a ∧ ¬ a ∈ A → A ⊆ adjoin_class C a" anl)
+				(j #"A ⊆ adjoin_class C a ∧ ¬ a ∈ A → (x ∈ A → x ∈ adjoin_class C a)" (by inst h x))
+				(i #"x ∈ adjoin_class C a ↔ x ∈ C ∨ x = a" in_adjoin)
+				(s #"x = a → (x ∈ A ↔ a ∈ A)" (by subst))
+				(k #"A ⊆ adjoin_class C a ∧ ¬ a ∈ A → (x ∈ A → x ∈ C)" (by taut j i s))
+				(!! iald x k)))
+		(theorem F pub remove_sub_of ((A C E class)) #"A ⊆ adjoin_class C E → remove_class A E ⊆ C"
+			(proof
+				(h #"A ⊆ adjoin_class C E → A ⊆ adjoin_class C E" Lid)
+				(j #"A ⊆ adjoin_class C E → (x ∈ A → x ∈ adjoin_class C E)" (by inst h x))
+				(i #"x ∈ adjoin_class C E ↔ x ∈ C ∨ x = E" in_adjoin)
+				(r #"x ∈ remove_class A E ↔ x ∈ A ∧ ¬ x = E" in_remove)
+				(k #"A ⊆ adjoin_class C E → (x ∈ remove_class A E → x ∈ C)" (by taut j i r))
+				(!! iald x k)))
+		(theorem F pub adjoin_mono ((A B E class)) #"A ⊆ B → adjoin_class A E ⊆ adjoin_class B E"
+			(proof
+				(h #"A ⊆ B → A ⊆ B" Lid)
+				(j #"A ⊆ B → (x ∈ A → x ∈ B)" (by inst h x))
+				(i1 #"x ∈ adjoin_class A E ↔ x ∈ A ∨ x = E" in_adjoin)
+				(i2 #"x ∈ adjoin_class B E ↔ x ∈ B ∨ x = E" in_adjoin)
+				(k #"A ⊆ B → (x ∈ adjoin_class A E → x ∈ adjoin_class B E)" (by taut j i1 i2))
+				(!! iald x k)))
+		# `A ∈ {x | p}` for a class `A`, from what `p` is at `A` and at a set `z`
+		(theorem F in_abs_class ((bound x z set) (A class) (p (wff x)) (pz (wff z)) (q wff) (hz #"x = z → (p ↔ pz)") (h #"x = A → (p ↔ q)"))
+			#"A ∈ {x | p} ↔ is_set A ∧ q"
+			(proof
+				(iz #"z ∈ {x | p} ↔ pz" (!! in_abs x hz))
+				(t #"x = z → z = A → x = A" Teqtr)
+				(k #"z = A ∧ x = z → (pz ↔ q)" (by taut t hz h))
+				(k2 #"z = A → (pz ↔ q)" (!! opsUse x (La1i set_is_set) k))
+				(m #"z = A → (z ∈ {x | p} ↔ A ∈ {x | p})" mem_congr)
+				(f1 #"z = A → (A ∈ {x | p} → q)" (by taut iz k2 m))
+				(f2 #"z = A → (q → A ∈ {x | p})" (by taut iz k2 m))
+				(g1 #"∃ z z = A → (A ∈ {x | p} → q)" (!! eex z f1))
+				(g2 #"∃ z z = A → (q → A ∈ {x | p})" (!! eex z f2))
+				(s #"A ∈ {x | p} → is_set A" mem_is_set)
+				(u #"is_set A ↔ ∃ z z = A" Lbiid)
+				(by taut g1 g2 s u)))))
