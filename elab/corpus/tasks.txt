@@ -14,6 +14,7 @@ yair-any fast none model/yair/any/verified model/yair/any/verified.mm0
 algebra fast none logic/algebra/tests/tactic logic/algebra/tests/tactic.mm0
 rat fast none logic/rat/tests/rat logic/rat/tests/rat.mm0
 relation fast none logic/relation/tests/relation logic/relation/tests/relation.mm0
+memory fast none model/memory/tests/memory model/memory/tests/memory.mm0
 yair fast none model/yair/all model/yair/all.mm0
 hello fast none example/hello/m1 example/hello/m1.mm0
 SX-enc fast none bootstrap/sx/enc/check bootstrap/sx/enc/check.mm0

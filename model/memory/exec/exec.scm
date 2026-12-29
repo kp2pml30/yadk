@@ -290,4 +290,141 @@
 				(h #"ex_wf G → ∀ x ∀ y (related (ex_rmw G) x y → (x ∈ ex_R G ∧ y ∈ ex_W G) ∧ (related (immediate (ex_po G)) x y ∧ ex_loc G x = ex_loc G y))" (by taut p v))
 				(by inst h a b)))
 		(theorem F pub ex_complete_at ((G class) (b set) (bound a set)) #"ex_complete G → b ∈ ex_R G → ∃ a related (ex_rf G) a b"
-			(proof (h #"ex_complete G → ∀ x (x ∈ ex_R G → ∃ a related (ex_rf G) a x)" Lid) (by inst h b)))))
+			(proof (h #"ex_complete G → ∀ x (x ∈ ex_R G → ∃ a related (ex_rf G) a x)" Lid) (by inst h b)))
+		# The graph with no events has nothing
+		(theorem F event_none ((a set)) #"¬ a ∈ ex_E empty_class"
+			(proof
+				(fe #"ex_E empty_class = empty_class" field_empty)
+				(c #"ex_E empty_class = empty_class → (a ∈ ex_E empty_class ↔ a ∈ empty_class)" (by congr))
+				(ne #"¬ a ∈ empty_class" in_empty)
+				(by taut fe c ne)))
+		(theorem F thread_none ((T class) (a set)) #"¬ a ∈ ex_thread empty_class T"
+			(proof
+				(m #"a ∈ ex_thread empty_class T ↔ a ∈ ex_E empty_class ∧ ex_tid empty_class a = T" in_ex_thread)
+				(n #"¬ a ∈ ex_E empty_class" event_none)
+				(by taut m n)))
+		(theorem F read_none ((a set)) #"¬ a ∈ ex_R empty_class"
+			(proof
+				(m #"a ∈ ex_R empty_class ↔ a ∈ ex_E empty_class ∧ ex_kind empty_class a = kind_read" in_ex_R)
+				(n #"¬ a ∈ ex_E empty_class" event_none)
+				(by taut m n)))
+		(theorem F write_none ((a set)) #"¬ a ∈ ex_W empty_class"
+			(proof
+				(m #"a ∈ ex_W empty_class ↔ a ∈ ex_E empty_class ∧ ex_kind empty_class a = kind_write" in_ex_W)
+				(n #"¬ a ∈ ex_E empty_class" event_none)
+				(by taut m n)))
+		(theorem F related_none ((N class) (a b set)) #"¬ related (field empty_class N) a b"
+			(proof
+				(fe #"field empty_class N = empty_class" field_empty)
+				(c #"field empty_class N = empty_class → (pair a b ∈ field empty_class N ↔ pair a b ∈ empty_class)" (by congr))
+				(r #"related (field empty_class N) a b ↔ pair a b ∈ field empty_class N" Lbiid)
+				(n #"¬ pair a b ∈ empty_class" not_in_empty)
+				(by taut fe c r n)))
+		(theorem F order_none ((C N class)) #"strict_order C (field empty_class N)"
+			(proof
+				(fe #"field empty_class N = empty_class" field_empty)
+				(c #"field empty_class N = empty_class → (p ∈ field empty_class N ↔ p ∈ empty_class)" (by congr))
+				(ne #"¬ p ∈ empty_class" in_empty)
+				(k #"p ∈ field empty_class N → ∃ u ∃ v (p = pair u v ∧ u ∈ C ∧ v ∈ C)" (by taut fe c ne))
+				(ro #"relation_on C (field empty_class N)" (!! ax_gen p k))
+				(n1 #"¬ related (field empty_class N) x y" related_none)
+				(n2 #"¬ related (field empty_class N) x x" related_none)
+				(ir #"irreflexive (field empty_class N)" (!! ax_gen x n2))
+				(t1 #"related (field empty_class N) x y ∧ related (field empty_class N) y z → related (field empty_class N) x z" (by taut n1))
+				(tv #"transitive (field empty_class N)" (!! ax_gen x (!! ax_gen y (!! ax_gen z t1))))
+				(so #"strict_order C (field empty_class N) ↔ relation_on C (field empty_class N) ∧ irreflexive (field empty_class N) ∧ transitive (field empty_class N)" Lbiid)
+				(by taut so ro ir tv)))
+		(theorem F on_none ((C N class)) #"relation_on C (field empty_class N)"
+			(proof
+				(o #"strict_order C (field empty_class N)" order_none)
+				(so #"strict_order C (field empty_class N) ↔ relation_on C (field empty_class N) ∧ irreflexive (field empty_class N) ∧ transitive (field empty_class N)" Lbiid)
+				(by taut o so)))
+		(theorem F function_none ((F class)) #"function_on (ex_E empty_class) F"
+			(proof
+				(n #"¬ x ∈ ex_E empty_class" event_none)
+				(k #"x ∈ ex_E empty_class → value_defined F x" (by taut n))
+				(!! ax_gen x k)))
+		(theorem F labels_none () #"wf_labels empty_class"
+			(proof
+				(l1 #"function_on (ex_E empty_class) (ex_tids empty_class)" function_none)
+				(l2 #"function_on (ex_E empty_class) (ex_kinds empty_class)" function_none)
+				(l3 #"function_on (ex_E empty_class) (ex_locs empty_class)" function_none)
+				(l4 #"function_on (ex_E empty_class) (ex_ords empty_class)" function_none)
+				(l5 #"function_on (ex_E empty_class) (ex_vals empty_class)" function_none)
+				(v #"wf_labels empty_class ↔ function_on (ex_E empty_class) (ex_tids empty_class) ∧ function_on (ex_E empty_class) (ex_kinds empty_class) ∧ function_on (ex_E empty_class) (ex_locs empty_class) ∧ function_on (ex_E empty_class) (ex_ords empty_class) ∧ function_on (ex_E empty_class) (ex_vals empty_class)" Lbiid)
+				(by taut v l1 l2 l3 l4 l5)))
+		(theorem F po_none () #"wf_po empty_class"
+			(proof
+				(o1 #"strict_order (ex_E empty_class) (ex_po empty_class)" order_none)
+				(nx #"¬ x ∈ ex_thread empty_class s" thread_none)
+				(tt #"x ∈ ex_thread empty_class s ∧ y ∈ ex_thread empty_class s ∧ ¬ x = y → related (ex_po empty_class) x y ∨ related (ex_po empty_class) y x" (by taut nx))
+				(to #"total_on (ex_thread empty_class s) (ex_po empty_class)" (!! ax_gen x (!! ax_gen y tt)))
+				(t2 #"¬ s = tid_init → total_on (ex_thread empty_class s) (ex_po empty_class)" (by taut to))
+				(o2 #"∀ s (¬ s = tid_init → total_on (ex_thread empty_class s) (ex_po empty_class))" (!! ax_gen s t2))
+				(ni #"¬ x ∈ ex_init empty_class" thread_none)
+				(p3 #"x ∈ ex_init empty_class ∧ y ∈ ex_E empty_class ∧ ¬ y ∈ ex_init empty_class → related (ex_po empty_class) x y" (by taut ni))
+				(o3 #"∀ x ∀ y (x ∈ ex_init empty_class ∧ y ∈ ex_E empty_class ∧ ¬ y ∈ ex_init empty_class → related (ex_po empty_class) x y)" (!! ax_gen x (!! ax_gen y p3)))
+				(np #"¬ related (ex_po empty_class) x y" related_none)
+				(p4 #"related (ex_po empty_class) x y → (x ∈ ex_init empty_class ∧ ¬ y ∈ ex_init empty_class) ∨ ex_tid empty_class x = ex_tid empty_class y" (by taut np))
+				(o4 #"∀ x ∀ y (related (ex_po empty_class) x y → (x ∈ ex_init empty_class ∧ ¬ y ∈ ex_init empty_class) ∨ ex_tid empty_class x = ex_tid empty_class y)" (!! ax_gen x (!! ax_gen y p4)))
+				(v #"wf_po empty_class ↔ strict_order (ex_E empty_class) (ex_po empty_class) ∧ ∀ s (¬ s = tid_init → total_on (ex_thread empty_class s) (ex_po empty_class)) ∧ ∀ x ∀ y (x ∈ ex_init empty_class ∧ y ∈ ex_E empty_class ∧ ¬ y ∈ ex_init empty_class → related (ex_po empty_class) x y) ∧ ∀ x ∀ y (related (ex_po empty_class) x y → (x ∈ ex_init empty_class ∧ ¬ y ∈ ex_init empty_class) ∨ ex_tid empty_class x = ex_tid empty_class y)" Lbiid)
+				(by taut v o1 o2 o3 o4)))
+		(theorem F init_none () #"wf_init empty_class"
+			(proof
+				(ni #"¬ x ∈ ex_init empty_class" thread_none)
+				(p1 #"x ∈ ex_init empty_class → x ∈ ex_W empty_class" (by taut ni))
+				(i1 #"ex_init empty_class ⊆ ex_W empty_class" (!! ax_gen x p1))
+				(p2 #"x ∈ ex_init empty_class ∧ y ∈ ex_init empty_class ∧ ex_loc empty_class x = ex_loc empty_class y → x = y" (by taut ni))
+				(i2 #"∀ x ∀ y (x ∈ ex_init empty_class ∧ y ∈ ex_init empty_class ∧ ex_loc empty_class x = ex_loc empty_class y → x = y)" (!! ax_gen x (!! ax_gen y p2)))
+				(v #"wf_init empty_class ↔ ex_init empty_class ⊆ ex_W empty_class ∧ ∀ x ∀ y (x ∈ ex_init empty_class ∧ y ∈ ex_init empty_class ∧ ex_loc empty_class x = ex_loc empty_class y → x = y)" Lbiid)
+				(by taut v i1 i2)))
+		(theorem F rf_none () #"wf_rf empty_class"
+			(proof
+				(r1 #"relation_on (ex_E empty_class) (ex_rf empty_class)" on_none)
+				(nr #"¬ related (ex_rf empty_class) x y" related_none)
+				(nz #"¬ related (ex_rf empty_class) x z" related_none)
+				(p2 #"related (ex_rf empty_class) x y → (x ∈ ex_W empty_class ∧ y ∈ ex_R empty_class) ∧ (ex_loc empty_class x = ex_loc empty_class y ∧ ex_val empty_class x = ex_val empty_class y)" (by taut nr))
+				(r2 #"∀ x ∀ y (related (ex_rf empty_class) x y → (x ∈ ex_W empty_class ∧ y ∈ ex_R empty_class) ∧ (ex_loc empty_class x = ex_loc empty_class y ∧ ex_val empty_class x = ex_val empty_class y))" (!! ax_gen x (!! ax_gen y p2)))
+				(p3 #"related (ex_rf empty_class) x z ∧ related (ex_rf empty_class) y z → x = y" (by taut nz))
+				(r3 #"∀ x ∀ y ∀ z (related (ex_rf empty_class) x z ∧ related (ex_rf empty_class) y z → x = y)" (!! ax_gen x (!! ax_gen y (!! ax_gen z p3))))
+				(p4 #"related (ex_rf empty_class) x y ∧ ex_tid empty_class x = ex_tid empty_class y → related (ex_po empty_class) x y" (by taut nr))
+				(r4 #"∀ x ∀ y (related (ex_rf empty_class) x y ∧ ex_tid empty_class x = ex_tid empty_class y → related (ex_po empty_class) x y)" (!! ax_gen x (!! ax_gen y p4)))
+				(v #"wf_rf empty_class ↔ relation_on (ex_E empty_class) (ex_rf empty_class) ∧ ∀ x ∀ y (related (ex_rf empty_class) x y → (x ∈ ex_W empty_class ∧ y ∈ ex_R empty_class) ∧ (ex_loc empty_class x = ex_loc empty_class y ∧ ex_val empty_class x = ex_val empty_class y)) ∧ ∀ x ∀ y ∀ z (related (ex_rf empty_class) x z ∧ related (ex_rf empty_class) y z → x = y) ∧ ∀ x ∀ y (related (ex_rf empty_class) x y ∧ ex_tid empty_class x = ex_tid empty_class y → related (ex_po empty_class) x y)" Lbiid)
+				(by taut v r1 r2 r3 r4)))
+		(theorem F mo_none () #"wf_mo empty_class"
+			(proof
+				(m1 #"strict_order (ex_W empty_class) (ex_mo empty_class)" order_none)
+				(nm #"¬ related (ex_mo empty_class) x y" related_none)
+				(p2 #"related (ex_mo empty_class) x y → ex_loc empty_class x = ex_loc empty_class y" (by taut nm))
+				(m2 #"∀ x ∀ y (related (ex_mo empty_class) x y → ex_loc empty_class x = ex_loc empty_class y)" (!! ax_gen x (!! ax_gen y p2)))
+				(nw #"¬ x ∈ ex_W empty_class" write_none)
+				(p3 #"x ∈ ex_W empty_class ∧ y ∈ ex_W empty_class ∧ ex_loc empty_class x = ex_loc empty_class y ∧ ¬ x = y → related (ex_mo empty_class) x y ∨ related (ex_mo empty_class) y x" (by taut nw))
+				(m3 #"∀ x ∀ y (x ∈ ex_W empty_class ∧ y ∈ ex_W empty_class ∧ ex_loc empty_class x = ex_loc empty_class y ∧ ¬ x = y → related (ex_mo empty_class) x y ∨ related (ex_mo empty_class) y x)" (!! ax_gen x (!! ax_gen y p3)))
+				(v #"wf_mo empty_class ↔ strict_order (ex_W empty_class) (ex_mo empty_class) ∧ ∀ x ∀ y (related (ex_mo empty_class) x y → ex_loc empty_class x = ex_loc empty_class y) ∧ ∀ x ∀ y (x ∈ ex_W empty_class ∧ y ∈ ex_W empty_class ∧ ex_loc empty_class x = ex_loc empty_class y ∧ ¬ x = y → related (ex_mo empty_class) x y ∨ related (ex_mo empty_class) y x)" Lbiid)
+				(by taut v m1 m2 m3)))
+		(theorem F rmw_none () #"wf_rmw empty_class"
+			(proof
+				(w1 #"relation_on (ex_E empty_class) (ex_rmw empty_class)" on_none)
+				(nq #"¬ related (ex_rmw empty_class) x y" related_none)
+				(p2 #"related (ex_rmw empty_class) x y → (x ∈ ex_R empty_class ∧ y ∈ ex_W empty_class) ∧ (related (immediate (ex_po empty_class)) x y ∧ ex_loc empty_class x = ex_loc empty_class y)" (by taut nq))
+				(w2 #"∀ x ∀ y (related (ex_rmw empty_class) x y → (x ∈ ex_R empty_class ∧ y ∈ ex_W empty_class) ∧ (related (immediate (ex_po empty_class)) x y ∧ ex_loc empty_class x = ex_loc empty_class y))" (!! ax_gen x (!! ax_gen y p2)))
+				(v #"wf_rmw empty_class ↔ relation_on (ex_E empty_class) (ex_rmw empty_class) ∧ ∀ x ∀ y (related (ex_rmw empty_class) x y → (x ∈ ex_R empty_class ∧ y ∈ ex_W empty_class) ∧ (related (immediate (ex_po empty_class)) x y ∧ ex_loc empty_class x = ex_loc empty_class y))" Lbiid)
+				(by taut v w1 w2)))
+		(theorem F pub ex_wf_empty () #"ex_wf empty_class"
+			(proof
+				(fe #"ex_E empty_class = empty_class" field_empty)
+				(fc #"ex_E empty_class = empty_class → (finite (ex_E empty_class) ↔ finite empty_class)" (by congr))
+				(ff #"finite empty_class" finite_empty)
+				(pl #"wf_labels empty_class" labels_none)
+				(pp #"wf_po empty_class" po_none)
+				(pi #"wf_init empty_class" init_none)
+				(pr #"wf_rf empty_class" rf_none)
+				(pm #"wf_mo empty_class" mo_none)
+				(pw #"wf_rmw empty_class" rmw_none)
+				(u #"ex_wf empty_class ↔ finite (ex_E empty_class) ∧ wf_labels empty_class ∧ wf_po empty_class ∧ wf_init empty_class ∧ wf_rf empty_class ∧ wf_mo empty_class ∧ wf_rmw empty_class" Lbiid)
+				(by taut u fe fc ff pl pp pi pr pm pw)))
+		(theorem F pub ex_complete_empty () #"ex_complete empty_class"
+			(proof
+				(n #"¬ x ∈ ex_R empty_class" read_none)
+				(k #"x ∈ ex_R empty_class → ∃ y related (ex_rf empty_class) y x" (by taut n))
+				(!! ax_gen x k)))))

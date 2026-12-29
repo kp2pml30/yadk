@@ -1,0 +1,75 @@
+{
+	"spec": [
+		[
+			"all-of-rf-external",
+			"$ ex_rfe G ⊆ ex_rf G $",
+			"$ ex_rf G ⊆ ex_rfe G $"
+		],
+		[
+			"po-of-any-graph",
+			"$ ex_wf G → irreflexive (ex_po G) $",
+			"$ irreflexive (ex_po G) $"
+		],
+		[
+			"read-is-write",
+			"$ a ∈ ex_R G → ¬ a ∈ ex_W G $",
+			"$ a ∈ ex_R G → a ∈ ex_W G $"
+		],
+		[
+			"fr-of-any-graph",
+			"$ ex_wf G → relation_on (ex_E G) (ex_fr G) $",
+			"$ relation_on (ex_E G) (ex_fr G) $"
+		],
+		[
+			"kinds-the-same",
+			"$ ¬ kind_read = kind_write ∧ ¬ kind_read = kind_fence ∧ ¬ kind_write = kind_fence $",
+			"$ kind_read = kind_write ∧ ¬ kind_read = kind_fence ∧ ¬ kind_write = kind_fence $"
+		],
+		[
+			"race-with-itself",
+			"$ ¬ ex_race G H a a $",
+			"$ ex_race G H a a $"
+		]
+	],
+	"source": [
+		[
+			"read-and-write",
+			[
+				[
+					"model/memory/tests/memory.scm",
+					"(by taut f n)",
+					"(by taut f)"
+				]
+			],
+			"model/memory/tests/memory",
+			"fr_irreflexive",
+			"it does not follow"
+		],
+		[
+			"race-one-way",
+			[
+				[
+					"model/memory/exec/derived.scm",
+					"(by taut u1 u2 s l)",
+					"(by taut u1 u2 l)"
+				]
+			],
+			"model/memory/exec/derived",
+			"ex_race_sym",
+			"it does not follow"
+		],
+		[
+			"pair-in-empty",
+			[
+				[
+					"model/memory/exec/exec.scm",
+					"(by taut fe c r n)",
+					"(by taut fe c r)"
+				]
+			],
+			"model/memory/exec/exec",
+			"related_none",
+			"it does not follow"
+		]
+	]
+}

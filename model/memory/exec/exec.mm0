@@ -122,3 +122,6 @@ theorem ex_rmw_on (G: class): $ ex_wf G → relation_on (ex_E G) (ex_rmw G) $;
 theorem ex_rmw_at (G: class) (a b: set):
   $ ex_wf G → related (ex_rmw G) a b → (a ∈ ex_R G ∧ b ∈ ex_W G) ∧ (related (immediate (ex_po G)) a b ∧ ex_loc G a = ex_loc G b) $;
 theorem ex_complete_at (G: class) (b: set) {a: set}: $ ex_complete G → b ∈ ex_R G → ∃ a related (ex_rf G) a b $;
+--| The graph with no events is well formed and complete
+theorem ex_wf_empty: $ ex_wf empty_class $;
+theorem ex_complete_empty: $ ex_complete empty_class $;
