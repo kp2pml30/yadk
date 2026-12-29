@@ -336,7 +336,7 @@ The core language: frontends compile into it, backends compile it into machine c
 			#list(style: "-")
 				#item
 					#code{na} needs a right, any share to load and the share 1 to store, so what it loads is what the ghost says, with any number of threads
-					(#ref{YM3.12}). Only a load that holds no more than #code{mem_allocated} may meet a store of another thread, and it promises nothing. All this is a
+					(#ref{YM3.12}). So no #code{na} access meets a store of another thread. All this is a
 					matter of the proof that the rules are sound, not of a program
 				#item: the others need #code{atomic} and follow the weak memory model
 		#item

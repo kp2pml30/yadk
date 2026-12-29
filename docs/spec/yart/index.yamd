@@ -170,14 +170,14 @@ platform is proven to provide them. A direction; the contracts are not written a
 		#item: #code{s} is the state, 8 octets that #code{pages_start (s k kctx)} sets. Who calls holds its ghost, so 2 calls are never at once
 		#item
 			#code{pages_allocate (s n claim k kctx)}: #code{n} octets that nobody else has, or 0 if there are none. With #code{claim} 1 they
-			can be used at once, may hold anything, and come with a #code{mem_range} and a #code{mem_allocated} (#ref{YM3.5} and #ref{YM3.10} of #doc-ref("yair/mem_raw")). With #code{claim} 0 only the
+			can be used at once, may hold anything, and come with a #code{mem_range} (#ref{YM3.5} of #doc-ref("yair/mem_raw")). With #code{claim} 0 only the
 			addresses are taken: no octet is there yet, an access is UB, and the ghost is #code{pages_taken r n}. It is used once, and a #code{view}
 			splits and joins it as it does ranges
 		#item
-			#code{pages_claim (s a n k kctx)}: takes #code{pages_taken a n} and gives both ghosts of the same octets, as if they had been claimed
+			#code{pages_claim (s a n k kctx)}: takes #code{pages_taken a n} and gives the #code{mem_range} of the same octets, as if they had been claimed
 			from the start, and 0; or an error, and #code{pages_taken a n} is given back
 		#item
-			#code{pages_free (s a n k kctx)}: gives a range back, or a part of one, and takes its #code{mem_range} and #code{mem_allocated}, or its #code{pages_taken}. It
+			#code{pages_free (s a n k kctx)}: gives a range back, or a part of one, and takes its #code{mem_range}, or its #code{pages_taken}. It
 			can't fail
 		#item
 			What is freed goes back to the system where the system takes it. Where it doesn't, it stays in a list of #code{yart}, which the
