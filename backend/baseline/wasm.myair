@@ -7,8 +7,9 @@
 (define first-word 3)
 # so many parameters are all that engines take
 (define most-parameters 1000)
-# the words of blocks are below 2^20, where the memory of the program begins
-(define wasm-blocks #xFFFFD)
+# engines take 1,000,000 functions, and so many octets in each. The words of blocks are below 2^20, where the memory of the program begins
+(define wasm-blocks (- 1000001 first-function))
+(define most-body 7654321)
 # 2 MiB of the 4 GiB are left for the module and the buffer of the runtime
 (define wasm-heap #xFFE00000)
 # the octets of the module besides those that are made of the code
@@ -474,6 +475,7 @@
 			(let f (function-of l))
 			(let own (- (get f function locals) (get f function parameters)))
 			(let n (call chain-length (A (+ f (size function)))))
+			(wanted (<= (+ n 6) most-body) too-long)
 			(call emit-unsigned (A (+ n (if (= own 0) 2 (if (< own 128) 4 5)))))
 			(if (= own 0) (emit 0 1) (begin (emit-with 1 own) (emit #x7E 1)))
 			(call emit-chain (A (+ f (size function))))

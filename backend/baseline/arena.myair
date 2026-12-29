@@ -216,7 +216,7 @@
 (define bad-list 7)
 # a slot whose place is not below 2^64; the number of a call from 2^31 on, for WASM all but 0; in rank 2 a count or a slot from 2^27 on, fewer constants than the runtime reads, a constant or lambda not in the next slot, a constant that isn't there, or a word that no small value has
 (define bad-number 8)
-# code that would reach the cells, or for WASM 2^20 - 3 blocks or more
+# code that would reach the cells, or for WASM more than 999,995 blocks or 7,654,315 octets in 1 of them
 (define too-long 9)
 # a part of the arena
 (define full 10)

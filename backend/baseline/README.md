@@ -119,7 +119,7 @@ With a collector there are blocks of rank 0 too, which are the collector.
 | 32 | `n a b v` | `b >> v` with the sign, only the sign from `n` on |
 | 33 | `n a b c` | `b < c` with signs |
 | 34 | `n a b` | `b`, of 32 bits, with its sign and the width `n` |
-| 35, 36 | `n a b c` | The quotient of `b` by `c`, rounded to 0, and the rest, with signs. A `c` of 0 and a quotient that is too large end the program with a signal |
+| 35, 36 | `n a b c` | The quotient of `b` by `c`, rounded to 0, and the rest, with signs. A `c` of 0 ends the program with a signal. With the least number by -1 it may do anything |
 
 ### Rank 1
 
@@ -186,11 +186,12 @@ The module does what that of `backend/wasm` does for the same program, but its o
   piece copied once. So the arena has room for the code twice
 - **Types:** 1 for each number of parameters that is used, paid by the block or jump that needs it first. One for each number up to the largest would not be linear in
   the input
-- **Memory:** 1 MiB that the program never gets, then `memory.grow` for 18. The heap of rank 1 has 4 GiB less 2 MiB. Records of rank 0 that come from a program
+- **Memory:** 1 MiB that the program never gets, then `memory.grow` for 18. Without a collector the heap of rank 1 has 4 GiB less 2 MiB, or nothing if the host has a limit below that. Records of rank 0 that come from a program
   of rank 1 or 2 ask for the 2^40 octets of the ELF's heap, which no module gets
+- **Addresses** are taken modulo 2^32, so an access or a jump outside of what the program may use can hit something else instead of a trap
 - **Calls:** 16 with `v` = 0 is `fd_read` and 17 is `fd_write`. The result is the count, or 2^64 - errno with the errno of WASIp1. 22 is `proc_exit`; for a status
   from 126 on, which a host may trap on, the program hangs instead
-- **Refused** although the ELF is possible: 16 with another `v`, a list in it, more than 1000 parameters or arguments, and 2^20 - 3 blocks or more. An op of rank 2 that
+- **Refused** although the ELF is possible: 16 with another `v`, a list in it, more than 1000 parameters or arguments, more than 999,995 blocks, and more than 7,654,315 octets in 1 block. An op of rank 2 that
   makes an object while more than 996 names are set has such a block. Files don't work yet, as `frontend/lisp/lower/wasip1.myair` has none
 
 A jump with other arguments than its block has gives a module that is not valid, and a host refuses it.

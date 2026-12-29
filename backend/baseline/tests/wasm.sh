@@ -68,6 +68,17 @@ for f in "$dir"/run/*.refused; do
 	compile 3 "$f" "$dir/out" && fail "$(basename "$f") isn't refused"
 	[[ $(<"$dir/err") == *0[78] ]] || fail "$(basename "$f") is refused: $(<"$dir/err")"
 done
+# 1 block with 2^19 and with 2^21 sums, of 7 octets each: engines take 7,654,321 in a function
+words() { local w; for w; do printf '%b' "\\x$(printf %x "$w")\\x0\\x0\\x0\\x0\\x0\\x0\\x0"; done; }
+words 3 64 0 2 1 1 0 0 >"$dir/sums"
+for k in 19 21; do
+	for ((i = $([[ $k == 19 ]] && echo 0 || echo 19); i < k; i++)); do cat "$dir/sums" "$dir/sums" >"$dir/twice"; mv "$dir/twice" "$dir/sums"; done
+	{ words 1 1 0 3 0 0 0 0  0 0 0 0 0 0 0 0  1 64 0 1 0 0 0 1; cat "$dir/sums"; words 22 0 0 0 1 0 0 0; } >"$dir/long$k"
+done
+compile 3 "$dir/long19" "$dir/out" || fail "2^19 sums are refused: $(<"$dir/err")"
+compile 3 "$dir/long21" "$dir/out" && fail "2^21 sums aren't refused"
+[[ $(<"$dir/err") == *09 ]] || fail "2^21 sums are refused: $(<"$dir/err")"
+rm "$dir/sums" "$dir"/long*
 compile 3 "$dir/run/hang.wait" "$dir/run/hang.wasm" || fail "hang: no module: $(<"$dir/err")"
 got=0
 limited_to 1G 2 "$wasmtime" "$dir/run/hang.wasm" || got=$?
