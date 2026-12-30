@@ -7,7 +7,7 @@
 		(prefix (only (model yair raw fits) F) model/yair/raw/fits:)
 		(prefix (only (logic word lia) F) logic/word/lia:)
 		(prefix (only (logic word pow) F) logic/word/pow:))
-	(export F)
+	(export F pow2-num word-bits)
 	(begin
 		(define F (unit "model/yair/raw/tests/raw"))
 		(import-unit F model/yair/raw/fits:F)

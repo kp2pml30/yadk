@@ -3,15 +3,20 @@
 		(core file)
 		(core mm1)
 		(only (logic nat peano logic cong) congr-lemmas)
-		(only (model amd64 mem sem) bkM-nat bkM-suc bkM-lt bkM-mul)
+		(only (model amd64 mem sem) bkM-nat bkM-suc bkM-lt bkM-mul bkM-add)
+		(only (model yair raw tests raw) pow2-num word-bits)
+		(prefix (only (backend amd64-bootstrap proof sim signs) F) backend/amd64-bootstrap/proof/sim/signs:)
 		(prefix (only (model yair raw tests events) F) model/yair/raw/tests/events:))
 	(export F)
 	(begin
 		(define F (unit "model/yair/raw/tests/atomics"))
 		(import-unit F model/yair/raw/tests/events:F)
+		(import-unit F backend/amd64-bootstrap/proof/sim/signs:F)
 		(def F pub raw_update_block ((A K class)) class #"yb_let mz (yb_const u40 A) (yb_let u1 (yb_const u40 u1) K)")
 		(def F pub raw_update_names ((Y class)) class #"adjoin_class (raw_word_names u8) (pair u2 (pr (yb_bv u40) Y))")
 		(def F pub raw_update_deps () class #"adjoin_class empty_class (pair u2 mz)")
+		(def F pub raw_half_block ((B K class)) class #"yb_let mz (yb_const u40 u8) (yb_let u1 (yb_const u20 B) K)")
+		(def F pub raw_half_names ((B class)) class #"adjoin_class (adjoin_class empty_class (pair mz (pr (yb_bv u40) u8))) (pair u1 (pr (yb_bv u20) B))")
 		(def F pub raw_cas () class #"ym_cas mz u8 u1 mz ord_acqrel ord_rlx")
 		(def F pub raw_cas_actions () class
 			#"adjoin_class (adjoin_class empty_class (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u8) ord_acq u1) empty_class empty_class empty_class))) (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u8) ord_rel u8) empty_class empty_class empty_class))")
@@ -43,31 +48,31 @@
 				(d #"((F = ym_cas A K B c o t ∧ (t = ord_rlx ∨ t = ord_acq)) ∧ (yb_at G c (yb_bv (pMul u8 K)) z ∧ yb_bits (pMul u8 K) z)) ∧ (ym_update_orders o r w ∧ ym_cas_does D c C A K B P y h z r w t m q) → (F = ym_cas A K B c o t ∧ (t = ord_rlx ∨ t = ord_acq)) ∧ (yb_at G c (yb_bv (pMul u8 K)) z ∧ yb_bits (pMul u8 K) z ∧ ∃ r1 ∃ w1 (ym_update_orders o r1 w1 ∧ ym_cas_does D c C A K B P y h z r1 w1 t m q))" (by taut b))
 				(e #"((F = ym_cas A K B c o t ∧ (t = ord_rlx ∨ t = ord_acq)) ∧ (yb_at G c (yb_bv (pMul u8 K)) z ∧ yb_bits (pMul u8 K) z)) ∧ (ym_update_orders o r w ∧ ym_cas_does D c C A K B P y h z r w t m q) → ∃ c1 ∃ o1 ∃ t1 ∃ z1 ((F = ym_cas A K B c1 o1 t1 ∧ (t1 = ord_rlx ∨ t1 = ord_acq)) ∧ (yb_at G c1 (yb_bv (pMul u8 K)) z1 ∧ yb_bits (pMul u8 K) z1 ∧ ∃ r1 ∃ w1 (ym_update_orders o1 r1 w1 ∧ ym_cas_does D c1 C A K B P y h z1 r1 w1 t1 m q)))" (by exi d c o t z))
 				e))
-		(theorem F at_rmw0 ((M G D C E S N X J B H Y I Q T O R V Z class) (u a k b p y h m q t o r w z set))
-			#"a = mz → k = u8 → b = B → p = u8 → y = Y → h = H → m = I → q = Q → t = T → o = O → r = R → w = V → z = Z → u = ym_state (yb_set G X (pr (yb_bv (pMul u8 u8)) Y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N Q) (pAdd N I) J → (((yb_at G mz (yb_bv u40) u8 ∧ yb_at G B (yb_bv (pMul u8 u8)) H) ∧ (ym_access u8 u8 u8 ord_rlx ∧ ym_mapped M u8 u8) ∧ yb_bits (pMul u8 u8) Y) ∧ (ym_update_orders O R V ∧ ym_combine T (pMul u8 u8) Y H Z)) ∧ (I = u2 ∧ Q = ym_two (ym_ex kind_read u8 u8 R Y empty_class (ym_deps D mz) C) (ym_ex kind_write u8 u8 V Z (ym_deps D B) (ym_deps D mz) C)) → ym_update_step M G D C E S N X (ym_rmw T mz u8 B O) J u"
+		(theorem F at_rmw0 ((M K G D C E S N X J B H Y I Q T O R V Z class) (u a k b p y h m q t o r w z set))
+			#"a = mz → k = K → b = B → p = u8 → y = Y → h = H → m = I → q = Q → t = T → o = O → r = R → w = V → z = Z → u = ym_state (yb_set G X (pr (yb_bv (pMul u8 K)) Y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N Q) (pAdd N I) J → (((yb_at G mz (yb_bv u40) u8 ∧ yb_at G B (yb_bv (pMul u8 K)) H) ∧ (ym_access u8 K K ord_rlx ∧ ym_mapped M u8 K) ∧ yb_bits (pMul u8 K) Y) ∧ (ym_update_orders O R V ∧ ym_combine T (pMul u8 K) Y H Z)) ∧ (I = u2 ∧ Q = ym_two (ym_ex kind_read u8 K R Y empty_class (ym_deps D mz) C) (ym_ex kind_write u8 K V Z (ym_deps D B) (ym_deps D mz) C)) → ym_update_step M G D C E S N X (ym_rmw T mz K B O) J u"
 			(proof
-				(l1 #"((a = mz ∧ k = u8) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q)) → (yb_at G a (yb_bv u40) p ↔ yb_at G mz (yb_bv u40) u8)" (by congr))
-				(l2 #"((a = mz ∧ k = u8) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q)) → (yb_at G b (yb_bv (pMul u8 k)) h ↔ yb_at G B (yb_bv (pMul u8 u8)) H)" (by congr))
-				(l3 #"((a = mz ∧ k = u8) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q)) → (ym_access p k k ord_rlx ↔ ym_access u8 u8 u8 ord_rlx)" (by congr))
-				(l4 #"((a = mz ∧ k = u8) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q)) → (ym_mapped M p k ↔ ym_mapped M u8 u8)" (by congr))
-				(l5 #"((a = mz ∧ k = u8) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q)) → (yb_bits (pMul u8 k) y ↔ yb_bits (pMul u8 u8) Y)" (by congr))
-				(l6 #"((a = mz ∧ k = u8) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q)) → ym_state (yb_set G X (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N q) (pAdd N m) J = ym_state (yb_set G X (pr (yb_bv (pMul u8 u8)) Y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N Q) (pAdd N I) J" (by congr))
-				(l7 #"u = ym_state (yb_set G X (pr (yb_bv (pMul u8 u8)) Y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N Q) (pAdd N I) J → ym_state (yb_set G X (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N q) (pAdd N m) J = ym_state (yb_set G X (pr (yb_bv (pMul u8 u8)) Y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N Q) (pAdd N I) J → u = ym_state (yb_set G X (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N q) (pAdd N m) J" (exp (mEqTrd anl (opsSym anr))))
-				(l8 #"((a = mz ∧ k = u8) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q)) ∧ (((yb_at G mz (yb_bv u40) u8 ∧ yb_at G B (yb_bv (pMul u8 u8)) H) ∧ (ym_access u8 u8 u8 ord_rlx ∧ ym_mapped M u8 u8) ∧ yb_bits (pMul u8 u8) Y) ∧ u = ym_state (yb_set G X (pr (yb_bv (pMul u8 u8)) Y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N Q) (pAdd N I) J) → ((yb_at G a (yb_bv u40) p ∧ yb_at G b (yb_bv (pMul u8 k)) h) ∧ (ym_access p k k ord_rlx ∧ ym_mapped M p k) ∧ yb_bits (pMul u8 k) y) ∧ u = ym_state (yb_set G X (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N q) (pAdd N m) J" (by taut l1 l2 l3 l4 l5 l6 l7))
-				(r1 #"(((a = mz ∧ k = u8) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q))) ∧ (((t = T ∧ o = O) ∧ (r = R ∧ w = V)) ∧ z = Z) → ym_rmw t a k b o = ym_rmw T mz u8 B O" (by congr))
-				(r2 #"ym_rmw t a k b o = ym_rmw T mz u8 B O → ym_rmw T mz u8 B O = ym_rmw t a k b o" Teqcom)
-				(r3 #"(((a = mz ∧ k = u8) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q))) ∧ (((t = T ∧ o = O) ∧ (r = R ∧ w = V)) ∧ z = Z) → (ym_update_orders o r w ↔ ym_update_orders O R V)" (by congr))
-				(r4 #"(((a = mz ∧ k = u8) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q))) ∧ (((t = T ∧ o = O) ∧ (r = R ∧ w = V)) ∧ z = Z) → (ym_combine t (pMul u8 k) y h z ↔ ym_combine T (pMul u8 u8) Y H Z)" (by congr))
-				(r5 #"(((a = mz ∧ k = u8) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q))) ∧ (((t = T ∧ o = O) ∧ (r = R ∧ w = V)) ∧ z = Z) → (m = u2 ↔ I = u2)" (by congr))
-				(r6 #"(((a = mz ∧ k = u8) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q))) ∧ (((t = T ∧ o = O) ∧ (r = R ∧ w = V)) ∧ z = Z) → (q = ym_two (ym_ex kind_read p k r y empty_class (ym_deps D a) C) (ym_ex kind_write p k w z (ym_deps D b) (ym_deps D a) C) ↔ Q = ym_two (ym_ex kind_read u8 u8 R Y empty_class (ym_deps D mz) C) (ym_ex kind_write u8 u8 V Z (ym_deps D B) (ym_deps D mz) C))" (by congr))
-				(f #"(ym_rmw T mz u8 B O = ym_rmw t a k b o ∧ ym_update_orders o r w ∧ ym_combine t (pMul u8 k) y h z) ∧ (m = u2 ∧ q = ym_two (ym_ex kind_read p k r y empty_class (ym_deps D a) C) (ym_ex kind_write p k w z (ym_deps D b) (ym_deps D a) C)) → ym_rmw_way (ym_rmw T mz u8 B O) D C a k b p y h m q" at_rmw_of)
-				(f2 #"((((a = mz ∧ k = u8) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q))) ∧ (((t = T ∧ o = O) ∧ (r = R ∧ w = V)) ∧ z = Z)) ∧ ((ym_update_orders O R V ∧ ym_combine T (pMul u8 u8) Y H Z) ∧ (I = u2 ∧ Q = ym_two (ym_ex kind_read u8 u8 R Y empty_class (ym_deps D mz) C) (ym_ex kind_write u8 u8 V Z (ym_deps D B) (ym_deps D mz) C))) → ym_rmw_way (ym_rmw T mz u8 B O) D C a k b p y h m q" (by taut r1 r2 r3 r4 r5 r6 f))
-				(g #"((yb_at G a (yb_bv u40) p ∧ yb_at G b (yb_bv (pMul u8 k)) h) ∧ (ym_access p k k ord_rlx ∧ ym_mapped M p k) ∧ yb_bits (pMul u8 k) y) ∧ ((ym_rmw_way (ym_rmw T mz u8 B O) D C a k b p y h m q ∨ ym_cas_way G (ym_rmw T mz u8 B O) D C a k b p y h m q) ∧ u = ym_state (yb_set G X (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N q) (pAdd N m) J) → ym_update_step M G D C E S N X (ym_rmw T mz u8 B O) J u" at_update_of)
+				(l1 #"((a = mz ∧ k = K) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q)) → (yb_at G a (yb_bv u40) p ↔ yb_at G mz (yb_bv u40) u8)" (by congr))
+				(l2 #"((a = mz ∧ k = K) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q)) → (yb_at G b (yb_bv (pMul u8 k)) h ↔ yb_at G B (yb_bv (pMul u8 K)) H)" (by congr))
+				(l3 #"((a = mz ∧ k = K) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q)) → (ym_access p k k ord_rlx ↔ ym_access u8 K K ord_rlx)" (by congr))
+				(l4 #"((a = mz ∧ k = K) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q)) → (ym_mapped M p k ↔ ym_mapped M u8 K)" (by congr))
+				(l5 #"((a = mz ∧ k = K) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q)) → (yb_bits (pMul u8 k) y ↔ yb_bits (pMul u8 K) Y)" (by congr))
+				(l6 #"((a = mz ∧ k = K) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q)) → ym_state (yb_set G X (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N q) (pAdd N m) J = ym_state (yb_set G X (pr (yb_bv (pMul u8 K)) Y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N Q) (pAdd N I) J" (by congr))
+				(l7 #"u = ym_state (yb_set G X (pr (yb_bv (pMul u8 K)) Y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N Q) (pAdd N I) J → ym_state (yb_set G X (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N q) (pAdd N m) J = ym_state (yb_set G X (pr (yb_bv (pMul u8 K)) Y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N Q) (pAdd N I) J → u = ym_state (yb_set G X (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N q) (pAdd N m) J" (exp (mEqTrd anl (opsSym anr))))
+				(l8 #"((a = mz ∧ k = K) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q)) ∧ (((yb_at G mz (yb_bv u40) u8 ∧ yb_at G B (yb_bv (pMul u8 K)) H) ∧ (ym_access u8 K K ord_rlx ∧ ym_mapped M u8 K) ∧ yb_bits (pMul u8 K) Y) ∧ u = ym_state (yb_set G X (pr (yb_bv (pMul u8 K)) Y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N Q) (pAdd N I) J) → ((yb_at G a (yb_bv u40) p ∧ yb_at G b (yb_bv (pMul u8 k)) h) ∧ (ym_access p k k ord_rlx ∧ ym_mapped M p k) ∧ yb_bits (pMul u8 k) y) ∧ u = ym_state (yb_set G X (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N q) (pAdd N m) J" (by taut l1 l2 l3 l4 l5 l6 l7))
+				(r1 #"(((a = mz ∧ k = K) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q))) ∧ (((t = T ∧ o = O) ∧ (r = R ∧ w = V)) ∧ z = Z) → ym_rmw t a k b o = ym_rmw T mz K B O" (by congr))
+				(r2 #"ym_rmw t a k b o = ym_rmw T mz K B O → ym_rmw T mz K B O = ym_rmw t a k b o" Teqcom)
+				(r3 #"(((a = mz ∧ k = K) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q))) ∧ (((t = T ∧ o = O) ∧ (r = R ∧ w = V)) ∧ z = Z) → (ym_update_orders o r w ↔ ym_update_orders O R V)" (by congr))
+				(r4 #"(((a = mz ∧ k = K) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q))) ∧ (((t = T ∧ o = O) ∧ (r = R ∧ w = V)) ∧ z = Z) → (ym_combine t (pMul u8 k) y h z ↔ ym_combine T (pMul u8 K) Y H Z)" (by congr))
+				(r5 #"(((a = mz ∧ k = K) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q))) ∧ (((t = T ∧ o = O) ∧ (r = R ∧ w = V)) ∧ z = Z) → (m = u2 ↔ I = u2)" (by congr))
+				(r6 #"(((a = mz ∧ k = K) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q))) ∧ (((t = T ∧ o = O) ∧ (r = R ∧ w = V)) ∧ z = Z) → (q = ym_two (ym_ex kind_read p k r y empty_class (ym_deps D a) C) (ym_ex kind_write p k w z (ym_deps D b) (ym_deps D a) C) ↔ Q = ym_two (ym_ex kind_read u8 K R Y empty_class (ym_deps D mz) C) (ym_ex kind_write u8 K V Z (ym_deps D B) (ym_deps D mz) C))" (by congr))
+				(f #"(ym_rmw T mz K B O = ym_rmw t a k b o ∧ ym_update_orders o r w ∧ ym_combine t (pMul u8 k) y h z) ∧ (m = u2 ∧ q = ym_two (ym_ex kind_read p k r y empty_class (ym_deps D a) C) (ym_ex kind_write p k w z (ym_deps D b) (ym_deps D a) C)) → ym_rmw_way (ym_rmw T mz K B O) D C a k b p y h m q" at_rmw_of)
+				(f2 #"((((a = mz ∧ k = K) ∧ (b = B ∧ p = u8)) ∧ ((y = Y ∧ h = H) ∧ (m = I ∧ q = Q))) ∧ (((t = T ∧ o = O) ∧ (r = R ∧ w = V)) ∧ z = Z)) ∧ ((ym_update_orders O R V ∧ ym_combine T (pMul u8 K) Y H Z) ∧ (I = u2 ∧ Q = ym_two (ym_ex kind_read u8 K R Y empty_class (ym_deps D mz) C) (ym_ex kind_write u8 K V Z (ym_deps D B) (ym_deps D mz) C))) → ym_rmw_way (ym_rmw T mz K B O) D C a k b p y h m q" (by taut r1 r2 r3 r4 r5 r6 f))
+				(g #"((yb_at G a (yb_bv u40) p ∧ yb_at G b (yb_bv (pMul u8 k)) h) ∧ (ym_access p k k ord_rlx ∧ ym_mapped M p k) ∧ yb_bits (pMul u8 k) y) ∧ ((ym_rmw_way (ym_rmw T mz K B O) D C a k b p y h m q ∨ ym_cas_way G (ym_rmw T mz K B O) D C a k b p y h m q) ∧ u = ym_state (yb_set G X (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N q) (pAdd N m) J) → ym_update_step M G D C E S N X (ym_rmw T mz K B O) J u" at_update_of)
 				(by taut l8 f2 g)))
-		(theorem F at_rmw ((M G D C E S N X J B H Y I Q T O R V Z class) (u set) (hb #"is_set B") (hy #"is_set Y") (hh #"is_set H") (hi #"is_set I") (hq #"is_set Q")
+		(theorem F at_rmw ((M K G D C E S N X J B H Y I Q T O R V Z class) (u set) (hk #"is_set K") (hb #"is_set B") (hy #"is_set Y") (hh #"is_set H") (hi #"is_set I") (hq #"is_set Q")
 				(ht #"is_set T") (ho #"is_set O") (hr #"is_set R") (hv #"is_set V") (hz #"is_set Z"))
-			#"u = ym_state (yb_set G X (pr (yb_bv (pMul u8 u8)) Y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N Q) (pAdd N I) J → (((yb_at G mz (yb_bv u40) u8 ∧ yb_at G B (yb_bv (pMul u8 u8)) H) ∧ (ym_access u8 u8 u8 ord_rlx ∧ ym_mapped M u8 u8) ∧ yb_bits (pMul u8 u8) Y) ∧ (ym_update_orders O R V ∧ ym_combine T (pMul u8 u8) Y H Z)) ∧ (I = u2 ∧ Q = ym_two (ym_ex kind_read u8 u8 R Y empty_class (ym_deps D mz) C) (ym_ex kind_write u8 u8 V Z (ym_deps D B) (ym_deps D mz) C)) → ym_update_step M G D C E S N X (ym_rmw T mz u8 B O) J u"
-			(put-sets '((a . raw_set0) (k . raw_set8) (b . hb) (p . raw_set8) (y . hy) (h . hh) (m . hi) (q . hq) (t . ht) (o . ho) (r . hr) (w . hv) (z . hz)) 'at_rmw0))
+			#"u = ym_state (yb_set G X (pr (yb_bv (pMul u8 K)) Y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N Q) (pAdd N I) J → (((yb_at G mz (yb_bv u40) u8 ∧ yb_at G B (yb_bv (pMul u8 K)) H) ∧ (ym_access u8 K K ord_rlx ∧ ym_mapped M u8 K) ∧ yb_bits (pMul u8 K) Y) ∧ (ym_update_orders O R V ∧ ym_combine T (pMul u8 K) Y H Z)) ∧ (I = u2 ∧ Q = ym_two (ym_ex kind_read u8 K R Y empty_class (ym_deps D mz) C) (ym_ex kind_write u8 K V Z (ym_deps D B) (ym_deps D mz) C)) → ym_update_step M G D C E S N X (ym_rmw T mz K B O) J u"
+			(put-sets '((a . raw_set0) (k . hk) (b . hb) (p . raw_set8) (y . hy) (h . hh) (m . hi) (q . hq) (t . ht) (o . ho) (r . hr) (w . hv) (z . hz)) 'at_rmw0))
 		(theorem F at_cas0 ((M G D C E S N X J B H Y I Q A T O R V Z class) (u a k b p y h m q c o t z r w set))
 			#"a = mz → k = u8 → b = B → p = u8 → y = Y → h = H → m = I → q = Q → c = A → o = O → t = T → z = Z → r = R → w = V → u = ym_state (yb_set G X (pr (yb_bv (pMul u8 u8)) Y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N Q) (pAdd N I) J → (((yb_at G mz (yb_bv u40) u8 ∧ yb_at G B (yb_bv (pMul u8 u8)) H) ∧ (ym_access u8 u8 u8 ord_rlx ∧ ym_mapped M u8 u8) ∧ yb_bits (pMul u8 u8) Y) ∧ ((T = ord_rlx ∨ T = ord_acq) ∧ (yb_at G A (yb_bv (pMul u8 u8)) Z ∧ yb_bits (pMul u8 u8) Z))) ∧ (ym_update_orders O R V ∧ ym_cas_does D A C mz u8 B u8 Y H Z R V T I Q) → ym_update_step M G D C E S N X (ym_cas mz u8 B A O T) J u"
 			(proof
@@ -96,19 +101,19 @@
 			#"u = ym_state (yb_set G X (pr (yb_bv (pMul u8 u8)) Y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N Q) (pAdd N I) J → (((yb_at G mz (yb_bv u40) u8 ∧ yb_at G B (yb_bv (pMul u8 u8)) H) ∧ (ym_access u8 u8 u8 ord_rlx ∧ ym_mapped M u8 u8) ∧ yb_bits (pMul u8 u8) Y) ∧ ((T = ord_rlx ∨ T = ord_acq) ∧ (yb_at G A (yb_bv (pMul u8 u8)) Z ∧ yb_bits (pMul u8 u8) Z))) ∧ (ym_update_orders O R V ∧ ym_cas_does D A C mz u8 B u8 Y H Z R V T I Q) → ym_update_step M G D C E S N X (ym_cas mz u8 B A O T) J u"
 			(put-sets '((a . raw_set0) (k . raw_set8) (b . hb) (p . raw_set8) (y . hy) (h . hh) (m . hi) (q . hq) (c . ha) (o . ho) (t . ht) (z . hz) (r . hr) (w . hv)) 'at_cas0))
 		# The state after an update, in the parts that it is written with
-		(theorem F at_update_here ((P L M B G D C E S N X F J Y I Q G2 D2 S2 N2 class) (K wff) (bound u set)
+		(theorem F at_update_here ((P L M B G D C E S N X F J Y I Q G2 D2 S2 N2 V W class) (K wff) (bound u set) (vw #"V = W")
 				(hg #"is_set G") (hd #"is_set D") (hc #"is_set C") (he #"is_set E") (ht #"is_set S") (hn #"is_set N")
 				(hx #"is_set X") (hf #"is_set F") (hj #"is_set J")
-				(e1 #"yb_set G X (pr (yb_bv u40) Y) = G2") (e2 #"ym_deps_set D X (ym_new N u1) = D2") (e3 #"bytes_cat S N Q = S2") (e4 #"pAdd N I = N2")
-				(p #"u = ym_state (yb_set G X (pr (yb_bv (pMul u8 u8)) Y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N Q) (pAdd N I) J → K → ym_update_step M G D C E S N X F J u"))
+				(e1 #"yb_set G X (pr (yb_bv W) Y) = G2") (e2 #"ym_deps_set D X (ym_new N u1) = D2") (e3 #"bytes_cat S N Q = S2") (e4 #"pAdd N I = N2")
+				(p #"u = ym_state (yb_set G X (pr (yb_bv V) Y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N Q) (pAdd N I) J → K → ym_update_step M G D C E S N X F J u"))
 			#"K → raw_here P L M B G D C E S N (yb_let X F J) → raw_here P L M B G2 D2 C E S2 N2 J"
 			(proof
-				(w #"pMul u8 u8 = u40" rg_word_width)
+				(w #"V = W" vw)
 				(b #"ym_update_step M G D C E S N X F J u → raw_case P L M G D C E S N (yb_let X F J) u" (raw_case_update hx hf hj))
-				(g1 #"T. → yb_set G X (pr (yb_bv (pMul u8 u8)) Y) = yb_set G X (pr (yb_bv u40) Y)" (by congr))
-				(g3 #"yb_set G X (pr (yb_bv (pMul u8 u8)) Y) = G2" (ax_mp tru (mEqTrd g1 (La1i e1))))
-				(r #"T. → ym_state (yb_set G X (pr (yb_bv (pMul u8 u8)) Y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N Q) (pAdd N I) J = ym_state G2 D2 C E S2 N2 J" (by congr))
-				(t #"u = ym_state G2 D2 C E S2 N2 J → ym_state (yb_set G X (pr (yb_bv (pMul u8 u8)) Y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N Q) (pAdd N I) J = ym_state G2 D2 C E S2 N2 J → u = ym_state (yb_set G X (pr (yb_bv (pMul u8 u8)) Y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N Q) (pAdd N I) J" (exp (mEqTrd anl (opsSym anr))))
+				(g1 #"T. → yb_set G X (pr (yb_bv V) Y) = yb_set G X (pr (yb_bv W) Y)" (by congr))
+				(g3 #"yb_set G X (pr (yb_bv V) Y) = G2" (ax_mp tru (mEqTrd g1 (La1i e1))))
+				(r #"T. → ym_state (yb_set G X (pr (yb_bv V) Y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N Q) (pAdd N I) J = ym_state G2 D2 C E S2 N2 J" (by congr))
+				(t #"u = ym_state G2 D2 C E S2 N2 J → ym_state (yb_set G X (pr (yb_bv V) Y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N Q) (pAdd N I) J = ym_state G2 D2 C E S2 N2 J → u = ym_state (yb_set G X (pr (yb_bv V) Y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N Q) (pAdd N I) J" (exp (mEqTrd anl (opsSym anr))))
 				(h #"u = ym_state G2 D2 C E S2 N2 J → K → raw_case P L M G D C E S N (yb_let X F J) u" (by taut p b r t))
 				(z #"raw_here P L M B G D C E S N (yb_let X F J) → K → raw_here P L M B G2 D2 C E S2 N2 J" (!! raw_here_next u hg hd hc he ht hn ym_pair_set h))
 				(by taut z)))
@@ -194,19 +199,19 @@
 				(r #"T. → (i ∈ ym_new N u1 ↔ i ∈ single_class N)" (by taut m s f2 g4))
 				(ax_mp tru (!! eq_of_mem i r))))
 		# --An update behind the actions S, where no branch was, and the address depends on no load
-		(theorem F at_word ((G A Z class) (v #"yb_at G A (yb_bv u40) Z") (b #"yb_bits u40 Z")) #"yb_at G A (yb_bv (pMul u8 u8)) Z ∧ yb_bits (pMul u8 u8) Z"
+		(theorem F at_word ((G A Z V W class) (vw #"V = W") (v #"yb_at G A (yb_bv W) Z") (b #"yb_bits W Z")) #"yb_at G A (yb_bv V) Z ∧ yb_bits V Z"
 			(proof
-				(w #"pMul u8 u8 = u40" rg_word_width)
-				(v1 #"T. → (yb_at G A (yb_bv (pMul u8 u8)) Z ↔ yb_at G A (yb_bv u40) Z)" (by congr))
-				(b1 #"T. → (yb_bits (pMul u8 u8) Z ↔ yb_bits u40 Z)" (by congr))
+				(w #"V = W" vw)
+				(v1 #"T. → (yb_at G A (yb_bv V) Z ↔ yb_at G A (yb_bv W) Z)" (by congr))
+				(b1 #"T. → (yb_bits V Z ↔ yb_bits W Z)" (by congr))
 				(by taut v b v1 b1)))
-		(theorem F at_loc ((M G B Y H class) (va #"yb_at G mz (yb_bv u40) u8") (vb #"yb_at G B (yb_bv u40) H") (bh #"yb_bits u40 H") (bw #"yb_bits u40 Y"))
-			#"ym_mapped M u8 u8 → ((yb_at G mz (yb_bv u40) u8 ∧ yb_at G B (yb_bv (pMul u8 u8)) H) ∧ (ym_access u8 u8 u8 ord_rlx ∧ ym_mapped M u8 u8) ∧ yb_bits (pMul u8 u8) Y)"
+		(theorem F at_loc ((M G B Y H K W class) (kw #"pMul u8 K = W") (ka #"ym_access u8 K K ord_rlx") (va #"yb_at G mz (yb_bv u40) u8") (vb #"yb_at G B (yb_bv W) H") (bh #"yb_bits W H") (bw #"yb_bits W Y"))
+			#"ym_mapped M u8 K → ((yb_at G mz (yb_bv u40) u8 ∧ yb_at G B (yb_bv (pMul u8 K)) H) ∧ (ym_access u8 K K ord_rlx ∧ ym_mapped M u8 K) ∧ yb_bits (pMul u8 K) Y)"
 			(proof
-				(h #"yb_at G B (yb_bv (pMul u8 u8)) H ∧ yb_bits (pMul u8 u8) H" (at_word vb bh))
-				(w #"pMul u8 u8 = u40" rg_word_width)
-				(y #"T. → (yb_bits (pMul u8 u8) Y ↔ yb_bits u40 Y)" (by congr))
-				(x #"ym_access u8 u8 u8 ord_rlx" rg_word_access)
+				(h #"yb_at G B (yb_bv (pMul u8 K)) H ∧ yb_bits (pMul u8 K) H" (at_word kw vb bh))
+				(w #"pMul u8 K = W" kw)
+				(y #"T. → (yb_bits (pMul u8 K) Y ↔ yb_bits W Y)" (by congr))
+				(x #"ym_access u8 K K ord_rlx" ka)
 				(by taut va h bw y x)))
 		(theorem F at_cas_yes ((P L M B0 G D S N X J B A O R V T H Z DB DA G2 D2 I N2 class) (bound u set)
 				(hg #"is_set G") (hd #"is_set D") (hs #"is_set S") (hn #"pNat N") (hx #"is_set X") (hj #"is_set J") (hb #"is_set B")
@@ -216,8 +221,8 @@
 				(e1 #"yb_set G X (pr (yb_bv u40) H) = G2") (e2 #"ym_deps_set D X (ym_new N u1) = D2") (e3 #"pAdd N u1 = I") (e4 #"pAdd N u2 = N2"))
 			#"ym_mapped M u8 u8 → raw_here P L M B0 G D empty_class mz S N (yb_let X (ym_cas mz u8 B A O T) J) → raw_here P L M B0 G2 D2 empty_class mz (adjoin_class (adjoin_class S (pair N (ym_action (ym_label_ex kind_read (ym_word u8 u8) R H) DB empty_class empty_class))) (pair I (ym_action (ym_label_ex kind_write (ym_word u8 u8) V Z) DA empty_class empty_class))) N2 J"
 			(proof
-				(l #"ym_mapped M u8 u8 → ((yb_at G mz (yb_bv u40) u8 ∧ yb_at G B (yb_bv (pMul u8 u8)) H) ∧ (ym_access u8 u8 u8 ord_rlx ∧ ym_mapped M u8 u8) ∧ yb_bits (pMul u8 u8) H)" (at_loc va vb bh bh))
-				(c #"yb_at G A (yb_bv (pMul u8 u8)) Z ∧ yb_bits (pMul u8 u8) Z" (at_word vc bz))
+				(l #"ym_mapped M u8 u8 → ((yb_at G mz (yb_bv u40) u8 ∧ yb_at G B (yb_bv (pMul u8 u8)) H) ∧ (ym_access u8 u8 u8 ord_rlx ∧ ym_mapped M u8 u8) ∧ yb_bits (pMul u8 u8) H)" (at_loc rg_word_width rg_word_access va vb bh bh))
+				(c #"yb_at G A (yb_bv (pMul u8 u8)) Z ∧ yb_bits (pMul u8 u8) Z" (at_word rg_word_width vc bz))
 				(i1 #"H = H" mEqId)
 				(i2 #"u2 = u2" mEqId)
 				(q0 #"T. → ym_two (ym_action (ym_label_ex kind_read (ym_word u8 u8) R H) (ym_deps D B) (ym_deps D mz) empty_class) (ym_action (ym_label_ex kind_write (ym_word u8 u8) V Z) (ym_deps D A) (ym_deps D mz) empty_class) = ym_two (ym_action (ym_label_ex kind_read (ym_word u8 u8) R H) DB empty_class empty_class) (ym_action (ym_label_ex kind_write (ym_word u8 u8) V Z) DA empty_class empty_class)" (by congr))
@@ -229,7 +234,7 @@
 					(at_cas hb hh hh raw_set2 (at_two_set ym_action_set ym_action_set) ha ho ht hz hr hv))
 				(s2 #"u = ym_state (yb_set G X (pr (yb_bv (pMul u8 u8)) H)) (ym_deps_set D X (ym_new N u1)) empty_class mz (bytes_cat S N (ym_two (ym_action (ym_label_ex kind_read (ym_word u8 u8) R H) DB empty_class empty_class) (ym_action (ym_label_ex kind_write (ym_word u8 u8) V Z) DA empty_class empty_class))) (pAdd N u2) J → ym_mapped M u8 u8 → ym_update_step M G D empty_class mz S N X (ym_cas mz u8 B A O T) J u" (by taut k s))
 				(e #"bytes_cat S N (ym_two (ym_action (ym_label_ex kind_read (ym_word u8 u8) R H) DB empty_class empty_class) (ym_action (ym_label_ex kind_write (ym_word u8 u8) V Z) DA empty_class empty_class)) = adjoin_class (adjoin_class S (pair N (ym_action (ym_label_ex kind_read (ym_word u8 u8) R H) DB empty_class empty_class))) (pair I (ym_action (ym_label_ex kind_write (ym_word u8 u8) V Z) DA empty_class empty_class))" (at_cat_two hn e3 hi ym_action_set ym_action_set ps))
-				(!! at_update_here u hg hd empty_is_set raw_set0 hs (raw_nat_set hn) hx raw_pr_set hj e1 e2 e e4 s2)))
+				(!! at_update_here u rg_word_width hg hd empty_is_set raw_set0 hs (raw_nat_set hn) hx raw_pr_set hj e1 e2 e e4 s2)))
 		(theorem F at_cas_no ((P L M B0 G D S N X J B A O R V T Y H Z DB G2 D2 N2 class) (bound u set)
 				(hg #"is_set G") (hd #"is_set D") (hs #"is_set S") (hn #"pNat N") (hx #"is_set X") (hj #"is_set J") (hb #"is_set B")
 				(ha #"is_set A") (ho #"is_set O") (hr #"is_set R") (hv #"is_set V") (ht #"is_set T") (hh #"is_set H") (hz #"is_set Z") (hy #"is_set Y")
@@ -238,10 +243,10 @@
 				(e1 #"yb_set G X (pr (yb_bv u40) Y) = G2") (e2 #"ym_deps_set D X (ym_new N u1) = D2") (e4 #"pAdd N u1 = N2"))
 			#"yb_bits u40 Y ∧ ¬ Y = H → ym_mapped M u8 u8 → raw_here P L M B0 G D empty_class mz S N (yb_let X (ym_cas mz u8 B A O T) J) → raw_here P L M B0 G2 D2 empty_class mz (adjoin_class S (pair N (ym_action (ym_label_ex kind_read (ym_word u8 u8) T Y) DB empty_class empty_class))) N2 J"
 			(proof
-				(l #"ym_mapped M u8 u8 → ((yb_at G mz (yb_bv u40) u8 ∧ yb_at G B (yb_bv (pMul u8 u8)) H) ∧ (ym_access u8 u8 u8 ord_rlx ∧ ym_mapped M u8 u8) ∧ yb_bits (pMul u8 u8) H)" (at_loc va vb bh bh))
+				(l #"ym_mapped M u8 u8 → ((yb_at G mz (yb_bv u40) u8 ∧ yb_at G B (yb_bv (pMul u8 u8)) H) ∧ (ym_access u8 u8 u8 ord_rlx ∧ ym_mapped M u8 u8) ∧ yb_bits (pMul u8 u8) H)" (at_loc rg_word_width rg_word_access va vb bh bh))
 				(b0 #"pMul u8 u8 = u40" rg_word_width)
 				(b1 #"T. → (yb_bits (pMul u8 u8) Y ↔ yb_bits u40 Y)" (by congr))
-				(c #"yb_at G A (yb_bv (pMul u8 u8)) Z ∧ yb_bits (pMul u8 u8) Z" (at_word vc bz))
+				(c #"yb_at G A (yb_bv (pMul u8 u8)) Z ∧ yb_bits (pMul u8 u8) Z" (at_word rg_word_width vc bz))
 				(i2 #"u1 = u1" mEqId)
 				(q0 #"T. → bytes_one (ym_action (ym_label_ex kind_read (ym_word u8 u8) T Y) (ym_deps D B) (ym_deps D mz) empty_class) = bytes_one (ym_action (ym_label_ex kind_read (ym_word u8 u8) T Y) DB empty_class empty_class)" (by congr))
 				(q #"T. → bytes_one (ym_action (ym_label_ex kind_read (ym_word u8 u8) T Y) DB empty_class empty_class) = bytes_one (ym_ex kind_read u8 u8 T Y (ym_deps D B) (ym_deps D mz) empty_class)" (Lsyl Teqcom q0))
@@ -254,28 +259,28 @@
 				(s2 #"u = ym_state (yb_set G X (pr (yb_bv (pMul u8 u8)) Y)) (ym_deps_set D X (ym_new N u1)) empty_class mz (bytes_cat S N (bytes_one (ym_action (ym_label_ex kind_read (ym_word u8 u8) T Y) DB empty_class empty_class))) (pAdd N u1) J → (yb_bits u40 Y ∧ ¬ Y = H) ∧ ym_mapped M u8 u8 → ym_update_step M G D empty_class mz S N X (ym_cas mz u8 B A O T) J u" (by taut k s))
 				(e #"bytes_cat S N (bytes_one (ym_action (ym_label_ex kind_read (ym_word u8 u8) T Y) DB empty_class empty_class)) = adjoin_class S (pair N (ym_action (ym_label_ex kind_read (ym_word u8 u8) T Y) DB empty_class empty_class))" (raw_cat_one hn ym_action_set ps))
 				(z #"(yb_bits u40 Y ∧ ¬ Y = H) ∧ ym_mapped M u8 u8 → raw_here P L M B0 G D empty_class mz S N (yb_let X (ym_cas mz u8 B A O T) J) → raw_here P L M B0 G2 D2 empty_class mz (adjoin_class S (pair N (ym_action (ym_label_ex kind_read (ym_word u8 u8) T Y) DB empty_class empty_class))) N2 J"
-					(!! at_update_here u hg hd empty_is_set raw_set0 hs (raw_nat_set hn) hx raw_pr_set hj e1 e2 e e4 s2))
+					(!! at_update_here u rg_word_width hg hd empty_is_set raw_set0 hs (raw_nat_set hn) hx raw_pr_set hj e1 e2 e e4 s2))
 				(by taut z)))
-		(theorem F at_rmw_yes ((P L M B0 G D S N X J T B O R V Y H Z DB G2 D2 I N2 class) (bound u set)
+		(theorem F at_rmw_yes ((P L M B0 G D S N X J T B O R V Y H Z DB G2 D2 I N2 K W class) (bound u set) (hk #"is_set K") (kw #"pMul u8 K = W") (ka #"ym_access u8 K K ord_rlx")
 				(hg #"is_set G") (hd #"is_set D") (hs #"is_set S") (hn #"pNat N") (hx #"is_set X") (hj #"is_set J") (hb #"is_set B")
 				(ho #"is_set O") (hr #"is_set R") (hv #"is_set V") (ht #"is_set T") (hh #"is_set H") (hz #"is_set Z") (hy #"is_set Y") (hi #"is_set I")
-				(ps #"raw_pairs S") (va #"yb_at G mz (yb_bv u40) u8") (vb #"yb_at G B (yb_bv u40) H") (dz #"ym_deps D mz = empty_class") (db #"ym_deps D B = DB") (bh #"yb_bits u40 H") (bw #"yb_bits u40 Y")
-				(o #"ym_update_orders O R V") (m #"ym_combine T u40 Y H Z")
-				(e1 #"yb_set G X (pr (yb_bv u40) Y) = G2") (e2 #"ym_deps_set D X (ym_new N u1) = D2") (e3 #"pAdd N u1 = I") (e4 #"pAdd N u2 = N2"))
-			#"ym_mapped M u8 u8 → raw_here P L M B0 G D empty_class mz S N (yb_let X (ym_rmw T mz u8 B O) J) → raw_here P L M B0 G2 D2 empty_class mz (adjoin_class (adjoin_class S (pair N (ym_action (ym_label_ex kind_read (ym_word u8 u8) R Y) empty_class empty_class empty_class))) (pair I (ym_action (ym_label_ex kind_write (ym_word u8 u8) V Z) DB empty_class empty_class))) N2 J"
+				(ps #"raw_pairs S") (va #"yb_at G mz (yb_bv u40) u8") (vb #"yb_at G B (yb_bv W) H") (dz #"ym_deps D mz = empty_class") (db #"ym_deps D B = DB") (bh #"yb_bits W H") (bw #"yb_bits W Y")
+				(o #"ym_update_orders O R V") (m #"ym_combine T W Y H Z")
+				(e1 #"yb_set G X (pr (yb_bv W) Y) = G2") (e2 #"ym_deps_set D X (ym_new N u1) = D2") (e3 #"pAdd N u1 = I") (e4 #"pAdd N u2 = N2"))
+			#"ym_mapped M u8 K → raw_here P L M B0 G D empty_class mz S N (yb_let X (ym_rmw T mz K B O) J) → raw_here P L M B0 G2 D2 empty_class mz (adjoin_class (adjoin_class S (pair N (ym_action (ym_label_ex kind_read (ym_word u8 K) R Y) empty_class empty_class empty_class))) (pair I (ym_action (ym_label_ex kind_write (ym_word u8 K) V Z) DB empty_class empty_class))) N2 J"
 			(proof
-				(l #"ym_mapped M u8 u8 → ((yb_at G mz (yb_bv u40) u8 ∧ yb_at G B (yb_bv (pMul u8 u8)) H) ∧ (ym_access u8 u8 u8 ord_rlx ∧ ym_mapped M u8 u8) ∧ yb_bits (pMul u8 u8) Y)" (at_loc va vb bh bw))
-				(b0 #"pMul u8 u8 = u40" rg_word_width)
-				(m1 #"T. → (ym_combine T (pMul u8 u8) Y H Z ↔ ym_combine T u40 Y H Z)" (by congr))
+				(l #"ym_mapped M u8 K → ((yb_at G mz (yb_bv u40) u8 ∧ yb_at G B (yb_bv (pMul u8 K)) H) ∧ (ym_access u8 K K ord_rlx ∧ ym_mapped M u8 K) ∧ yb_bits (pMul u8 K) Y)" (at_loc kw ka va vb bh bw))
+				(b0 #"pMul u8 K = W" kw)
+				(m1 #"T. → (ym_combine T (pMul u8 K) Y H Z ↔ ym_combine T W Y H Z)" (by congr))
 				(i2 #"u2 = u2" mEqId)
-				(q0 #"T. → ym_two (ym_action (ym_label_ex kind_read (ym_word u8 u8) R Y) empty_class (ym_deps D mz) empty_class) (ym_action (ym_label_ex kind_write (ym_word u8 u8) V Z) (ym_deps D B) (ym_deps D mz) empty_class) = ym_two (ym_action (ym_label_ex kind_read (ym_word u8 u8) R Y) empty_class empty_class empty_class) (ym_action (ym_label_ex kind_write (ym_word u8 u8) V Z) DB empty_class empty_class)" (by congr))
-				(q #"T. → ym_two (ym_action (ym_label_ex kind_read (ym_word u8 u8) R Y) empty_class empty_class empty_class) (ym_action (ym_label_ex kind_write (ym_word u8 u8) V Z) DB empty_class empty_class) = ym_two (ym_ex kind_read u8 u8 R Y empty_class (ym_deps D mz) empty_class) (ym_ex kind_write u8 u8 V Z (ym_deps D B) (ym_deps D mz) empty_class)" (Lsyl Teqcom q0))
-				(k #"ym_mapped M u8 u8 → (((yb_at G mz (yb_bv u40) u8 ∧ yb_at G B (yb_bv (pMul u8 u8)) H) ∧ (ym_access u8 u8 u8 ord_rlx ∧ ym_mapped M u8 u8) ∧ yb_bits (pMul u8 u8) Y) ∧ (ym_update_orders O R V ∧ ym_combine T (pMul u8 u8) Y H Z)) ∧ (u2 = u2 ∧ ym_two (ym_action (ym_label_ex kind_read (ym_word u8 u8) R Y) empty_class empty_class empty_class) (ym_action (ym_label_ex kind_write (ym_word u8 u8) V Z) DB empty_class empty_class) = ym_two (ym_ex kind_read u8 u8 R Y empty_class (ym_deps D mz) empty_class) (ym_ex kind_write u8 u8 V Z (ym_deps D B) (ym_deps D mz) empty_class))" (by taut l o m m1 i2 q))
-				(s #"u = ym_state (yb_set G X (pr (yb_bv (pMul u8 u8)) Y)) (ym_deps_set D X (ym_new N u1)) empty_class mz (bytes_cat S N (ym_two (ym_action (ym_label_ex kind_read (ym_word u8 u8) R Y) empty_class empty_class empty_class) (ym_action (ym_label_ex kind_write (ym_word u8 u8) V Z) DB empty_class empty_class))) (pAdd N u2) J → (((yb_at G mz (yb_bv u40) u8 ∧ yb_at G B (yb_bv (pMul u8 u8)) H) ∧ (ym_access u8 u8 u8 ord_rlx ∧ ym_mapped M u8 u8) ∧ yb_bits (pMul u8 u8) Y) ∧ (ym_update_orders O R V ∧ ym_combine T (pMul u8 u8) Y H Z)) ∧ (u2 = u2 ∧ ym_two (ym_action (ym_label_ex kind_read (ym_word u8 u8) R Y) empty_class empty_class empty_class) (ym_action (ym_label_ex kind_write (ym_word u8 u8) V Z) DB empty_class empty_class) = ym_two (ym_ex kind_read u8 u8 R Y empty_class (ym_deps D mz) empty_class) (ym_ex kind_write u8 u8 V Z (ym_deps D B) (ym_deps D mz) empty_class)) → ym_update_step M G D empty_class mz S N X (ym_rmw T mz u8 B O) J u"
-					(at_rmw hb hy hh raw_set2 (at_two_set ym_action_set ym_action_set) ht ho hr hv hz))
-				(s2 #"u = ym_state (yb_set G X (pr (yb_bv (pMul u8 u8)) Y)) (ym_deps_set D X (ym_new N u1)) empty_class mz (bytes_cat S N (ym_two (ym_action (ym_label_ex kind_read (ym_word u8 u8) R Y) empty_class empty_class empty_class) (ym_action (ym_label_ex kind_write (ym_word u8 u8) V Z) DB empty_class empty_class))) (pAdd N u2) J → ym_mapped M u8 u8 → ym_update_step M G D empty_class mz S N X (ym_rmw T mz u8 B O) J u" (by taut k s))
-				(e #"bytes_cat S N (ym_two (ym_action (ym_label_ex kind_read (ym_word u8 u8) R Y) empty_class empty_class empty_class) (ym_action (ym_label_ex kind_write (ym_word u8 u8) V Z) DB empty_class empty_class)) = adjoin_class (adjoin_class S (pair N (ym_action (ym_label_ex kind_read (ym_word u8 u8) R Y) empty_class empty_class empty_class))) (pair I (ym_action (ym_label_ex kind_write (ym_word u8 u8) V Z) DB empty_class empty_class))" (at_cat_two hn e3 hi ym_action_set ym_action_set ps))
-				(!! at_update_here u hg hd empty_is_set raw_set0 hs (raw_nat_set hn) hx raw_pr_set hj e1 e2 e e4 s2)))
+				(q0 #"T. → ym_two (ym_action (ym_label_ex kind_read (ym_word u8 K) R Y) empty_class (ym_deps D mz) empty_class) (ym_action (ym_label_ex kind_write (ym_word u8 K) V Z) (ym_deps D B) (ym_deps D mz) empty_class) = ym_two (ym_action (ym_label_ex kind_read (ym_word u8 K) R Y) empty_class empty_class empty_class) (ym_action (ym_label_ex kind_write (ym_word u8 K) V Z) DB empty_class empty_class)" (by congr))
+				(q #"T. → ym_two (ym_action (ym_label_ex kind_read (ym_word u8 K) R Y) empty_class empty_class empty_class) (ym_action (ym_label_ex kind_write (ym_word u8 K) V Z) DB empty_class empty_class) = ym_two (ym_ex kind_read u8 K R Y empty_class (ym_deps D mz) empty_class) (ym_ex kind_write u8 K V Z (ym_deps D B) (ym_deps D mz) empty_class)" (Lsyl Teqcom q0))
+				(k #"ym_mapped M u8 K → (((yb_at G mz (yb_bv u40) u8 ∧ yb_at G B (yb_bv (pMul u8 K)) H) ∧ (ym_access u8 K K ord_rlx ∧ ym_mapped M u8 K) ∧ yb_bits (pMul u8 K) Y) ∧ (ym_update_orders O R V ∧ ym_combine T (pMul u8 K) Y H Z)) ∧ (u2 = u2 ∧ ym_two (ym_action (ym_label_ex kind_read (ym_word u8 K) R Y) empty_class empty_class empty_class) (ym_action (ym_label_ex kind_write (ym_word u8 K) V Z) DB empty_class empty_class) = ym_two (ym_ex kind_read u8 K R Y empty_class (ym_deps D mz) empty_class) (ym_ex kind_write u8 K V Z (ym_deps D B) (ym_deps D mz) empty_class))" (by taut l o m m1 i2 q))
+				(s #"u = ym_state (yb_set G X (pr (yb_bv (pMul u8 K)) Y)) (ym_deps_set D X (ym_new N u1)) empty_class mz (bytes_cat S N (ym_two (ym_action (ym_label_ex kind_read (ym_word u8 K) R Y) empty_class empty_class empty_class) (ym_action (ym_label_ex kind_write (ym_word u8 K) V Z) DB empty_class empty_class))) (pAdd N u2) J → (((yb_at G mz (yb_bv u40) u8 ∧ yb_at G B (yb_bv (pMul u8 K)) H) ∧ (ym_access u8 K K ord_rlx ∧ ym_mapped M u8 K) ∧ yb_bits (pMul u8 K) Y) ∧ (ym_update_orders O R V ∧ ym_combine T (pMul u8 K) Y H Z)) ∧ (u2 = u2 ∧ ym_two (ym_action (ym_label_ex kind_read (ym_word u8 K) R Y) empty_class empty_class empty_class) (ym_action (ym_label_ex kind_write (ym_word u8 K) V Z) DB empty_class empty_class) = ym_two (ym_ex kind_read u8 K R Y empty_class (ym_deps D mz) empty_class) (ym_ex kind_write u8 K V Z (ym_deps D B) (ym_deps D mz) empty_class)) → ym_update_step M G D empty_class mz S N X (ym_rmw T mz K B O) J u"
+					(at_rmw hk hb hy hh raw_set2 (at_two_set ym_action_set ym_action_set) ht ho hr hv hz))
+				(s2 #"u = ym_state (yb_set G X (pr (yb_bv (pMul u8 K)) Y)) (ym_deps_set D X (ym_new N u1)) empty_class mz (bytes_cat S N (ym_two (ym_action (ym_label_ex kind_read (ym_word u8 K) R Y) empty_class empty_class empty_class) (ym_action (ym_label_ex kind_write (ym_word u8 K) V Z) DB empty_class empty_class))) (pAdd N u2) J → ym_mapped M u8 K → ym_update_step M G D empty_class mz S N X (ym_rmw T mz K B O) J u" (by taut k s))
+				(e #"bytes_cat S N (ym_two (ym_action (ym_label_ex kind_read (ym_word u8 K) R Y) empty_class empty_class empty_class) (ym_action (ym_label_ex kind_write (ym_word u8 K) V Z) DB empty_class empty_class)) = adjoin_class (adjoin_class S (pair N (ym_action (ym_label_ex kind_read (ym_word u8 K) R Y) empty_class empty_class empty_class))) (pair I (ym_action (ym_label_ex kind_write (ym_word u8 K) V Z) DB empty_class empty_class))" (at_cat_two hn e3 hi ym_action_set ym_action_set ps))
+				(!! at_update_here u kw hg hd empty_is_set raw_set0 hs (raw_nat_set hn) hx raw_pr_set hj e1 e2 e e4 s2)))
 		# --Blocks
 		(theorem F at_deps_one ((A X I class) (hx #"is_set X") (hi #"is_set I")) #"A = X → ym_deps (adjoin_class empty_class (pair X I)) A = single_class I"
 			(proof
@@ -402,7 +407,7 @@
 				(a #"pr B (pr mz (yb_let mz (yb_const u40 u8) (yb_let u1 (yb_const u40 u1) (yb_let u2 (ym_rmw u1 mz u8 u1 ord_rlx) mz)))) ∈ P → raw_here P L M B (raw_word_names u8) empty_class empty_class mz empty_class mz (yb_let u2 (ym_rmw u1 mz u8 u1 ord_rlx) mz)" (rg_at_names raw_pr_set raw_set8 raw_bits_address))
 				(a1 #"pr B (pr mz (raw_update_block u8 (yb_let u2 (ym_rmw u1 mz u8 u1 ord_rlx) mz))) ∈ P → raw_here P L M B (raw_word_names u8) empty_class empty_class mz empty_class mz (yb_let u2 (ym_rmw u1 mz u8 u1 ord_rlx) mz)" a)
 				(b #"ym_mapped M u8 u8 → raw_here P L M B (raw_word_names u8) empty_class empty_class mz empty_class mz (yb_let u2 (ym_rmw u1 mz u8 u1 ord_rlx) mz) → raw_here P L M B (raw_update_names u8) raw_update_deps empty_class mz (adjoin_class (adjoin_class empty_class (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u8) ord_rlx u8) empty_class empty_class empty_class))) (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u8) ord_rlx (Tb1 u4)) empty_class empty_class empty_class))) u2 mz"
-					(!! at_rmw_yes u rg_word_names_set empty_is_set empty_is_set pZeroNat raw_set2 raw_set0 raw_set1 at_rlx_set at_rlx_set at_rlx_set raw_set1 raw_set1 (raw_nat_set (gd1 tu4)) raw_set8 raw_set1 raw_pairs_none
+					(!! at_rmw_yes u raw_set8 rg_word_width rg_word_access rg_word_names_set empty_is_set empty_is_set pZeroNat raw_set2 raw_set0 raw_set1 at_rlx_set at_rlx_set at_rlx_set raw_set1 raw_set1 (raw_nat_set (gd1 tu4)) raw_set8 raw_set1 raw_pairs_none
 						rg_word_address rg_word_value raw_no_deps raw_no_deps raw_bits_word raw_bits_address at_rlx at_adds
 						at_names_new at_deps_new (by lia) (by lia)))
 				(z #"raw_here P L M B (raw_update_names u8) raw_update_deps empty_class mz (adjoin_class (adjoin_class empty_class (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u8) ord_rlx u8) empty_class empty_class empty_class))) (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u8) ord_rlx (Tb1 u4)) empty_class empty_class empty_class))) u2 mz → ∃ s (s = ym_state (raw_update_names u8) raw_update_deps empty_class mz (adjoin_class (adjoin_class empty_class (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u8) ord_rlx u8) empty_class empty_class empty_class))) (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u8) ord_rlx (Tb1 u4)) empty_class empty_class empty_class))) u2 mz ∧ ym_at P L M B s)" Lid)
@@ -413,11 +418,244 @@
 				(a #"pr B (pr mz (yb_let mz (yb_const u40 u8) (yb_let u1 (yb_const u40 u1) (yb_let u2 (ym_rmw mz mz u8 u1 ord_acq) mz)))) ∈ P → raw_here P L M B (raw_word_names u8) empty_class empty_class mz empty_class mz (yb_let u2 (ym_rmw mz mz u8 u1 ord_acq) mz)" (rg_at_names raw_pr_set raw_set8 raw_bits_address))
 				(a1 #"pr B (pr mz (raw_update_block u8 (yb_let u2 (ym_rmw mz mz u8 u1 ord_acq) mz))) ∈ P → raw_here P L M B (raw_word_names u8) empty_class empty_class mz empty_class mz (yb_let u2 (ym_rmw mz mz u8 u1 ord_acq) mz)" a)
 				(b #"ym_mapped M u8 u8 → raw_here P L M B (raw_word_names u8) empty_class empty_class mz empty_class mz (yb_let u2 (ym_rmw mz mz u8 u1 ord_acq) mz) → raw_here P L M B (raw_update_names u8) raw_update_deps empty_class mz (adjoin_class (adjoin_class empty_class (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u8) ord_acq u8) empty_class empty_class empty_class))) (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u8) ord_rlx u1) empty_class empty_class empty_class))) u2 mz"
-					(!! at_rmw_yes u rg_word_names_set empty_is_set empty_is_set pZeroNat raw_set2 raw_set0 raw_set1 rg_acq_set rg_acq_set at_rlx_set raw_set0 raw_set1 raw_set1 raw_set8 raw_set1 raw_pairs_none
+					(!! at_rmw_yes u raw_set8 rg_word_width rg_word_access rg_word_names_set empty_is_set empty_is_set pZeroNat raw_set2 raw_set0 raw_set1 rg_acq_set rg_acq_set at_rlx_set raw_set0 raw_set1 raw_set1 raw_set8 raw_set1 raw_pairs_none
 						rg_word_address rg_word_value raw_no_deps raw_no_deps raw_bits_word raw_bits_address at_acq at_exchanges
 						at_names_new at_deps_new (by lia) (by lia)))
 				(z #"raw_here P L M B (raw_update_names u8) raw_update_deps empty_class mz (adjoin_class (adjoin_class empty_class (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u8) ord_acq u8) empty_class empty_class empty_class))) (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u8) ord_rlx u1) empty_class empty_class empty_class))) u2 mz → ∃ s (s = ym_state (raw_update_names u8) raw_update_deps empty_class mz (adjoin_class (adjoin_class empty_class (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u8) ord_acq u8) empty_class empty_class empty_class))) (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u8) ord_rlx u1) empty_class empty_class empty_class))) u2 mz ∧ ym_at P L M B s)" Lid)
 				(by taut a1 b z)))
+		# --Words of 4 octets
+		(theorem F raw_set32 () #"is_set u20" `(raw_nat_set ,(bkM-nat 32)))
+		(theorem F raw_set4 () #"is_set u4" `(raw_nat_set ,(bkM-nat 4)))
+		(theorem F raw_set6 () #"is_set (Tb0 (Tb1 u1))" `(raw_nat_set ,(bkM-nat 6)))
+		(theorem F at_set_half () #"is_set u80000000" `(raw_nat_set ,(bkM-nat (expt 2 31))))
+		(theorem F at_set_more () #"is_set (Tb1 u40000000)" `(raw_nat_set ,(bkM-nat (+ (expt 2 31) 1))))
+		(theorem F at_half_width () #"pMul u8 u4 = u20" (proof (by lia)))
+		(theorem F at_half_access ((O class)) #"ym_access u8 u4 u4 O"
+			(proof
+				(f #"pNat n → finiteNat n" lit_fin)
+				(n1 #"n = u2 → (pNat n ↔ pNat u2)" (by congr))
+				(n2 #"pNat u2" (by lia))
+				(m1 #"n = u2 → pMul u4 n = pMul u4 u2" (by congr))
+				(m2 #"pMul u4 u2 = u8" (by lia))
+				(m3 #"pMul u4 n = pMul u4 u2 → pMul u4 u2 = u8 → pMul u4 n = u8" Teqtr)
+				(m4 #"pMul u4 n = u8 → u8 = pMul u4 n" Teqcom)
+				(g #"n = u2 → finiteNat n ∧ u8 = pMul u4 n" (by taut f n1 n2 m1 m2 m3 m4))
+				(g2 #"n = u2 → ∃ m (finiteNat m ∧ u8 = pMul u4 m)" (by exi g n))
+				(g3 #"∃ m (finiteNat m ∧ u8 = pMul u4 m)" (ax_mp raw_set2 (!! eex n g2)))
+				(l #"¬ paLT word_mod64 (pAdd u8 u4)" (by lia))
+				(e #"u4 = u4" mEqId)
+				(s #"ym_size u4" (by taut e (ym_size u4)))
+				(r #"(ym_size u4 ∧ ym_size u4) ∧ (¬ O = ord_na → u4 = u4) ∧ ∃ m (finiteNat m ∧ u8 = pMul u4 m) ∧ ¬ paLT word_mod64 (pAdd u8 u4) → ym_access u8 u4 u4 O" Lid)
+				(by taut g3 l e s r)))
+		(theorem F at_half_pairs1 () #"raw_pairs (adjoin_class empty_class (pair mz (pr (yb_bv u40) u8)))" '(raw_pairs_adjoin raw_set0 raw_pr_set raw_pairs_none))
+		(theorem F at_half_pairs ((B class)) #"raw_pairs (raw_half_names B)" '(raw_pairs_adjoin raw_set1 raw_pr_set at_half_pairs1))
+		(theorem F at_half_names_set ((B class)) #"is_set (raw_half_names B)" '(ax_mp (ax_mp empty_is_set ym_adjoin_set) ym_adjoin_set))
+		(theorem F at_half_address ((B class)) #"yb_at (raw_half_names B) mz (yb_bv u40) u8" (proof (a #"pr mz (pr (yb_bv u40) u8) ∈ raw_half_names B" (raw_still (raw_last ym_pair_set))) a))
+		(theorem F at_half_value ((B class)) #"yb_at (raw_half_names B) u1 (yb_bv u20) B" (proof (a #"pr u1 (pr (yb_bv u20) B) ∈ raw_half_names B" (raw_last ym_pair_set)) a))
+		(theorem F at_half_names_new ((B Y class)) #"yb_set (raw_half_names B) u2 (pr (yb_bv u20) Y) = adjoin_class (raw_half_names B) (pair u2 (pr (yb_bv u20) Y))"
+			'(raw_set_new raw_set2 raw_pr_set at_half_pairs (raw_absent_adjoin (raw_absent_adjoin raw_absent_none raw_ne02) raw_ne12)))
+		(theorem F at_half_names ((P L M B0 B K class) (hk #"is_set K") (hb #"is_set B") (bb #"yb_bits u20 B"))
+			#"pr B0 (pr mz (raw_half_block B K)) ∈ P → raw_here P L M B0 (raw_half_names B) empty_class empty_class mz empty_class mz K"
+			(proof
+				(a #"pr B0 (pr mz (yb_let mz (yb_const u40 u8) (yb_let u1 (yb_const u20 B) K))) ∈ P → raw_here P L M B0 empty_class empty_class empty_class mz empty_class mz (yb_let mz (yb_const u40 u8) (yb_let u1 (yb_const u20 B) K))" (raw_here_start raw_pr_set))
+				(a1 #"pr B0 (pr mz (raw_half_block B K)) ∈ P → raw_here P L M B0 empty_class empty_class empty_class mz empty_class mz (yb_let mz (yb_const u40 u8) (yb_let u1 (yb_const u20 B) K))" a)
+				(p1 #"ym_pure P L (yb_const u40 u8) empty_class empty_class (pr (yb_bv u40) u8) empty_class" (ax_mp raw_bits_address (raw_const raw_set40 raw_set8)))
+				(e1 #"yb_set empty_class mz (pr (yb_bv u40) u8) = adjoin_class empty_class (pair mz (pr (yb_bv u40) u8))" (raw_set_new raw_set0 raw_pr_set raw_pairs_none raw_absent_none))
+				(d1 #"ym_deps_set empty_class mz empty_class = empty_class" (raw_deps_none raw_pairs_none raw_absent_none))
+				(b #"raw_here P L M B0 empty_class empty_class empty_class mz empty_class mz (yb_let mz (yb_const u40 u8) (yb_let u1 (yb_const u20 B) K)) → raw_here P L M B0 (adjoin_class empty_class (pair mz (pr (yb_bv u40) u8))) empty_class empty_class mz empty_class mz (yb_let u1 (yb_const u20 B) K)"
+					(raw_here_pure empty_is_set empty_is_set empty_is_set raw_set0 empty_is_set raw_set0 raw_set0 raw_pr_set raw_pr_set raw_pr_set empty_is_set e1 d1 p1))
+				(p2 #"ym_pure P L (yb_const u20 B) (adjoin_class empty_class (pair mz (pr (yb_bv u40) u8))) empty_class (pr (yb_bv u20) B) empty_class" (ax_mp bb (raw_const raw_set32 hb)))
+				(e2 #"yb_set (adjoin_class empty_class (pair mz (pr (yb_bv u40) u8))) u1 (pr (yb_bv u20) B) = raw_half_names B" (raw_set_new raw_set1 raw_pr_set at_half_pairs1 (raw_absent_adjoin raw_absent_none raw_ne01)))
+				(d2 #"ym_deps_set empty_class u1 empty_class = empty_class" (raw_deps_none raw_pairs_none raw_absent_none))
+				(c #"raw_here P L M B0 (adjoin_class empty_class (pair mz (pr (yb_bv u40) u8))) empty_class empty_class mz empty_class mz (yb_let u1 (yb_const u20 B) K) → raw_here P L M B0 (raw_half_names B) empty_class empty_class mz empty_class mz K"
+					(raw_here_pure (ax_mp empty_is_set ym_adjoin_set) empty_is_set empty_is_set raw_set0 empty_is_set raw_set0 raw_set1 raw_pr_set hk raw_pr_set empty_is_set e2 d2 p2))
+				(by taut a1 b c)))
+		(theorem F at_pow32 () #"pow2 u20 = u100000000" (pow2-num 32))
+		(theorem F at_bits_1 () #"yb_bits u20 u1" (word-bits 32 1))
+		(theorem F at_bits_2 () #"yb_bits u20 u2" (word-bits 32 2))
+		(theorem F at_bits_3 () #"yb_bits u20 (Tb1 u1)" (word-bits 32 3))
+		(theorem F at_bits_6 () #"yb_bits u20 (Tb0 (Tb1 u1))" (word-bits 32 6))
+		(theorem F at_bits_half () #"yb_bits u20 u80000000" (word-bits 32 (expt 2 31)))
+		(theorem F at_bits_more () #"yb_bits u20 (Tb1 u40000000)" (word-bits 32 (+ (expt 2 31) 1)))
+		(theorem F at_num_sum () #"pAdd (Tb1 u40000000) u80000000 = Tb1 u80000000" (bkM-add (+ (expt 2 31) 1) (expt 2 31)))
+		(theorem F at_num_once () #"pMul u1 (pow2 u20) = u100000000" `(Teqtr (Tmuleq2 at_pow32) ,(bkM-mul 1 (expt 2 32))))
+		(theorem F at_num_more () #"pAdd u100000000 u1 = Tb1 u80000000" (bkM-add (expt 2 32) 1))
+		(theorem F at_num_one () #"pNat u1" (bkM-nat 1))
+		(theorem F at_num_below () #"paLT u1 (pow2 u20)" `(mpbir (ordLtCongR at_pow32) ,(bkM-lt 1 (expt 2 32))))
+		# 2^31 + 1 and 2^31 are 2^32 + 1
+		(theorem F at_wraps_rem () #"paRem (pAdd (Tb1 u40000000) u80000000) (pow2 u20) u1"
+			(proof
+				(s #"pAdd (Tb1 u40000000) u80000000 = Tb1 u80000000" at_num_sum)
+				(q #"pMul u1 (pow2 u20) = u100000000" at_num_once)
+				(p #"pAdd (pMul u1 (pow2 u20)) u1 = Tb1 u80000000" (Teqtr (Taddeq1 q) at_num_more))
+				(l #"paLT u1 (pow2 u20)" at_num_below)
+				(gWrap s p l at_num_one)))
+		(theorem F at_wraps () #"ym_combine u1 u20 (Tb1 u40000000) u80000000 u1"
+			(proof
+				(b #"yb_bits u20 u1" at_bits_1)
+				(r #"paRem (pAdd (Tb1 u40000000) u80000000) (pow2 u20) u1" at_wraps_rem)
+				(e #"u1 = u1" mEqId)
+				(c #"yb_bits u20 u1 ∧ ((u1 = mz ∧ u1 = u80000000) ∨ (u1 = u1 ∧ paRem (pAdd (Tb1 u40000000) u80000000) (pow2 u20) u1) ∨ (u1 = u2 ∧ ∀ i (word_below u20 i → (yb_bit u1 i ↔ yb_bit (Tb1 u40000000) i ∧ yb_bit u80000000 i))) ∨ (u1 = Tb1 u1 ∧ ∀ i (word_below u20 i → (yb_bit u1 i ↔ yb_bit (Tb1 u40000000) i ∨ yb_bit u80000000 i)))) → ym_combine u1 u20 (Tb1 u40000000) u80000000 u1" Lid)
+				(by taut b r e c)))
+		(theorem F pub raw_add_once ((z set)) #"ym_combine u1 u20 (Tb1 u40000000) u80000000 z → z = u1"
+			(proof
+				(c #"ym_combine u1 u20 (Tb1 u40000000) u80000000 z → yb_bits u20 z ∧ ((u1 = mz ∧ z = u80000000) ∨ (u1 = u1 ∧ paRem (pAdd (Tb1 u40000000) u80000000) (pow2 u20) z) ∨ (u1 = u2 ∧ ∀ i (word_below u20 i → (yb_bit z i ↔ yb_bit (Tb1 u40000000) i ∧ yb_bit u80000000 i))) ∨ (u1 = Tb1 u1 ∧ ∀ i (word_below u20 i → (yb_bit z i ↔ yb_bit (Tb1 u40000000) i ∨ yb_bit u80000000 i))))" Lid)
+				(n0 #"¬ u1 = mz" (by lia))
+				(n2 #"¬ u1 = u2" (by lia))
+				(n3 #"¬ u1 = Tb1 u1" (by lia))
+				(b #"yb_bits u20 z → pNat z" (Lsyl anl anr))
+				(r #"paRem (pAdd (Tb1 u40000000) u80000000) (pow2 u20) u1" at_wraps_rem)
+				(u #"pNat (pow2 u20) → pNat z → pNat u1 → paRem (pAdd (Tb1 u40000000) u80000000) (pow2 u20) z → paRem (pAdd (Tb1 u40000000) u80000000) (pow2 u20) u1 → z = u1" word_remUnique)
+				(m #"pNat (pow2 u20)" word_powNat)
+				(o #"pNat u1" (by lia))
+				(by taut c n0 n2 n3 b r u m o)))
+		# X is Q 2^N + R, so the bit N of X is the lowest one of Q
+		(define (bit-at x n)
+			(let* ((p (expt 2 n)) (q (quotient x p)) (r (remainder x p)))
+				`(ax_mp (iani (iani ,(bkM-nat q) ,(bkM-nat r)) (iani (mpbir (ordLtCongR ,(pow2-num n)) ,(bkM-lt r p))
+					(Teqtr (Taddeq1 (Teqtr (Tmuleq2 ,(pow2-num n)) ,(bkM-mul q p))) ,(bkM-add (* q p) r)))) abw_bitAt)))
+		(define (odd q)
+			(let ((a (quotient q 2))) `(ax_mp (iani ,(bkM-nat a) (iani ,(bkM-lt 1 2) (Teqtr (Taddeq1 ,(bkM-mul a 2)) ,(bkM-add (* a 2) 1)))) abw_remI)))
+		(define (even q) `(ax_mp (iani ,(bkM-nat (quotient q 2)) (Teqcom ,(bkM-mul 2 (quotient q 2)))) abw_evenNot))
+		(define (has x n) `(mpbir ,(bit-at x n) ,(odd (quotient x (expt 2 n)))))
+		(define (has-not x n) `(mtbir ,(bit-at x n) ,(even (quotient x (expt 2 n)))))
+		(theorem F at_bit_30 () #"yb_bit (Tb1 u1) mz" (has 3 0))
+		(theorem F at_bit_31 () #"yb_bit (Tb1 u1) u1" (has 3 1))
+		(theorem F at_bit_32 () #"¬ yb_bit (Tb1 u1) u2" (has-not 3 2))
+		(theorem F at_bit_60 () #"¬ yb_bit (Tb0 (Tb1 u1)) mz" (has-not 6 0))
+		(theorem F at_bit_61 () #"yb_bit (Tb0 (Tb1 u1)) u1" (has 6 1))
+		(theorem F at_bit_62 () #"yb_bit (Tb0 (Tb1 u1)) u2" (has 6 2))
+		(theorem F at_bit_20 () #"¬ yb_bit u2 mz" (has-not 2 0))
+		(theorem F at_bit_21 () #"yb_bit u2 u1" (has 2 1))
+		(theorem F at_bit_22 () #"¬ yb_bit u2 u2" (has-not 2 2))
+		(theorem F at_even0 () #"¬ paRem mz u2 u1" (even 0))
+		(theorem F at_pow3 () #"pow2 (Tb1 u1) = u8" (pow2-num 3))
+		# 6 is below the power of each number from 3 on
+		(theorem F at_six_below ((p class)) #"pNat p ∧ paLT mz p → paLT (Tb0 (Tb1 u1)) (pMul u8 p)" (proof (by lia :cert ((0 7)))))
+		(theorem F at_two_below ((p class)) #"pNat p ∧ paLT mz p → paLT u2 (pMul u8 p)" (proof (by lia :cert ((0 3)))))
+		(theorem F at_none ((X I class)) #"pNat X ∧ paLT X (pow2 I) → ¬ yb_bit X I"
+			(proof
+				(b #"(pNat mz ∧ pNat X) ∧ (paLT X (pow2 I) ∧ pAdd (pMul mz (pow2 I)) X = X) → (yb_bit X I ↔ paRem mz u2 u1)" abw_bitAt)
+				(z #"pNat mz" pZeroNat)
+				(n #"pNat (pow2 I)" word_powNat)
+				(q #"T. → pMul mz (pow2 I) = mz" (Dmul01 (La1i n)))
+				(q1 #"T. → pAdd (pMul mz (pow2 I)) X = pAdd mz X" (Lsyl Taddeq1 q))
+				(q2 #"pNat X → pAdd mz X = X" (by lia))
+				(q3 #"pAdd (pMul mz (pow2 I)) X = pAdd mz X → pAdd mz X = X → pAdd (pMul mz (pow2 I)) X = X" Teqtr)
+				(o #"¬ paRem mz u2 u1" at_even0)
+				(by taut b z q1 q2 q3 o)))
+		(theorem F at_pow_up ((d i set)) #"finiteNat d ∧ pAdd (ms u2) d = i → pow2 i = pMul u8 (pow2 d) ∧ (pNat (pow2 d) ∧ paLT mz (pow2 d))"
+			(proof
+				(n #"finiteNat d → pNat d" indNatCv)
+				(e #"ms u2 = Tb1 u1" (by lia))
+				(e1 #"pAdd (ms u2) d = pAdd (Tb1 u1) d" (Taddeq1 e))
+				(e2 #"pAdd (ms u2) d = i → pAdd (ms u2) d = pAdd (Tb1 u1) d → i = pAdd (Tb1 u1) d" Teqtr3)
+				(p #"i = pAdd (Tb1 u1) d → pow2 i = pow2 (pAdd (Tb1 u1) d)" word_powIdx)
+				(a #"pNat u2 → pNat (Tb1 u1) → pNat d → pow2 (pAdd (Tb1 u1) d) = pMul (pow2 (Tb1 u1)) (pow2 d)" word_powAdd)
+				(n2 #"pNat u2" (by lia))
+				(n3 #"pNat (Tb1 u1)" (by lia))
+				(w #"pow2 (Tb1 u1) = u8" at_pow3)
+				(m #"pMul (pow2 (Tb1 u1)) (pow2 d) = pMul u8 (pow2 d)" (Tmuleq1 w))
+				(t #"pow2 (pAdd (Tb1 u1) d) = pMul (pow2 (Tb1 u1)) (pow2 d) → pMul (pow2 (Tb1 u1)) (pow2 d) = pMul u8 (pow2 d) → pow2 (pAdd (Tb1 u1) d) = pMul u8 (pow2 d)" Teqtr)
+				(t2 #"pow2 i = pow2 (pAdd (Tb1 u1) d) → pow2 (pAdd (Tb1 u1) d) = pMul u8 (pow2 d) → pow2 i = pMul u8 (pow2 d)" Teqtr)
+				(k #"pNat (pow2 d)" word_powNat)
+				(l #"pNat d → paLT mz (pow2 d)" abw_powPos)
+				(by taut n e1 e2 p a n2 n3 m t t2 k l)))
+		(theorem F at_high ((bound d set) (i set)) #"paLT u2 i → paLT (Tb0 (Tb1 u1)) (pow2 i) ∧ paLT u2 (pow2 i)"
+			(proof
+				(p #"finiteNat d ∧ pAdd (ms u2) d = i → pow2 i = pMul u8 (pow2 d) ∧ (pNat (pow2 d) ∧ paLT mz (pow2 d))" at_pow_up)
+				(a #"pNat (pow2 d) ∧ paLT mz (pow2 d) → paLT (Tb0 (Tb1 u1)) (pMul u8 (pow2 d))" at_six_below)
+				(b #"pNat (pow2 d) ∧ paLT mz (pow2 d) → paLT u2 (pMul u8 (pow2 d))" at_two_below)
+				(a1 #"pow2 i = pMul u8 (pow2 d) → (paLT (Tb0 (Tb1 u1)) (pow2 i) ↔ paLT (Tb0 (Tb1 u1)) (pMul u8 (pow2 d)))" ordLtCongR)
+				(b1 #"pow2 i = pMul u8 (pow2 d) → (paLT u2 (pow2 i) ↔ paLT u2 (pMul u8 (pow2 d)))" ordLtCongR)
+				(c #"finiteNat d ∧ pAdd (ms u2) d = i → paLT (Tb0 (Tb1 u1)) (pow2 i) ∧ paLT u2 (pow2 i)" (by taut p a b a1 b1))
+				(e #"∃ d (finiteNat d ∧ pAdd (ms u2) d = i) → paLT (Tb0 (Tb1 u1)) (pow2 i) ∧ paLT u2 (pow2 i)" (!! eex d c))
+				(l #"paLT u2 i → ∃ d (finiteNat d ∧ pAdd (ms u2) d = i)" Lid)
+				(by taut e l)))
+		(theorem F at_four ((i class)) #"pNat i → (i = mz ∨ i = u1) ∨ (i = u2 ∨ paLT u2 i)"
+			(proof
+				(a #"pNat i → ¬ i = mz → paLT mz i" ordNonzero)
+				(b #"pNat mz → paLT mz i → ms mz = i ∨ paLT (ms mz) i" ordSuccBound)
+				(c #"pNat (ms mz) → paLT (ms mz) i → ms (ms mz) = i ∨ paLT (ms (ms mz)) i" ordSuccBound)
+				(z #"pNat mz" pZeroNat)
+				(o #"pNat (ms mz)" (by lia))
+				(e1 #"ms mz = u1" (by lia))
+				(e2 #"ms (ms mz) = u2" (by lia))
+				(q1 #"ms mz = i → ms mz = u1 → i = u1" Teqtr3)
+				(q2 #"ms (ms mz) = i → ms (ms mz) = u2 → i = u2" Teqtr3)
+				(q3 #"ms (ms mz) = u2 → (paLT (ms (ms mz)) i ↔ paLT u2 i)" (by congr))
+				(by taut a b c z o e1 e2 q1 q2 q3)))
+		# 3 and 6 are 2
+		(theorem F at_ands_bit ((bound d set) (i set)) #"word_below u20 i → (yb_bit u2 i ↔ yb_bit (Tb1 u1) i ∧ yb_bit (Tb0 (Tb1 u1)) i)"
+			(proof
+				(n #"finiteNat i → pNat i" indNatCv)
+				(f #"pNat i → (i = mz ∨ i = u1) ∨ (i = u2 ∨ paLT u2 i)" at_four)
+				(w #"word_below u20 i → finiteNat i" anl)
+				(c0 #"i = mz → ((yb_bit u2 i ↔ yb_bit (Tb1 u1) i ∧ yb_bit (Tb0 (Tb1 u1)) i) ↔ (yb_bit u2 mz ↔ yb_bit (Tb1 u1) mz ∧ yb_bit (Tb0 (Tb1 u1)) mz))" (by congr))
+				(c1 #"i = u1 → ((yb_bit u2 i ↔ yb_bit (Tb1 u1) i ∧ yb_bit (Tb0 (Tb1 u1)) i) ↔ (yb_bit u2 u1 ↔ yb_bit (Tb1 u1) u1 ∧ yb_bit (Tb0 (Tb1 u1)) u1))" (by congr))
+				(c2 #"i = u2 → ((yb_bit u2 i ↔ yb_bit (Tb1 u1) i ∧ yb_bit (Tb0 (Tb1 u1)) i) ↔ (yb_bit u2 u2 ↔ yb_bit (Tb1 u1) u2 ∧ yb_bit (Tb0 (Tb1 u1)) u2))" (by congr))
+				(h #"paLT u2 i → paLT (Tb0 (Tb1 u1)) (pow2 i) ∧ paLT u2 (pow2 i)" (!! at_high d))
+				(z2 #"pNat u2 ∧ paLT u2 (pow2 i) → ¬ yb_bit u2 i" at_none)
+				(z6 #"pNat (Tb0 (Tb1 u1)) ∧ paLT (Tb0 (Tb1 u1)) (pow2 i) → ¬ yb_bit (Tb0 (Tb1 u1)) i" at_none)
+				(n2 #"pNat u2" (by lia))
+				(n6 #"pNat (Tb0 (Tb1 u1))" (by lia))
+				(b20 #"¬ yb_bit u2 mz" at_bit_20)
+				(b60 #"¬ yb_bit (Tb0 (Tb1 u1)) mz" at_bit_60)
+				(b21 #"yb_bit u2 u1" at_bit_21)
+				(b31 #"yb_bit (Tb1 u1) u1" at_bit_31)
+				(b61 #"yb_bit (Tb0 (Tb1 u1)) u1" at_bit_61)
+				(b22 #"¬ yb_bit u2 u2" at_bit_22)
+				(b32 #"¬ yb_bit (Tb1 u1) u2" at_bit_32)
+				(k0 #"i = mz → (yb_bit u2 i ↔ yb_bit (Tb1 u1) i ∧ yb_bit (Tb0 (Tb1 u1)) i)" (by taut c0 b20 b60))
+				(k1 #"i = u1 → (yb_bit u2 i ↔ yb_bit (Tb1 u1) i ∧ yb_bit (Tb0 (Tb1 u1)) i)" (by taut c1 b21 b31 b61))
+				(k2 #"i = u2 → (yb_bit u2 i ↔ yb_bit (Tb1 u1) i ∧ yb_bit (Tb0 (Tb1 u1)) i)" (by taut c2 b22 b32))
+				(k3 #"paLT u2 i → (yb_bit u2 i ↔ yb_bit (Tb1 u1) i ∧ yb_bit (Tb0 (Tb1 u1)) i)" (by taut h z2 z6 n2 n6))
+				(r #"(i = mz ∨ i = u1) ∨ (i = u2 ∨ paLT u2 i) → (yb_bit u2 i ↔ yb_bit (Tb1 u1) i ∧ yb_bit (Tb0 (Tb1 u1)) i)" (eori (eori k0 k1) (eori k2 k3)))
+				(by taut w n f r)))
+		(theorem F at_ands ((bound i d set)) #"ym_combine u2 u20 (Tb1 u1) (Tb0 (Tb1 u1)) u2"
+			(proof
+				(b #"yb_bits u20 u2" at_bits_2)
+				(e #"u2 = u2" mEqId)
+				(r0 #"word_below u20 i → (yb_bit u2 i ↔ yb_bit (Tb1 u1) i ∧ yb_bit (Tb0 (Tb1 u1)) i)" (!! at_ands_bit d))
+				(r #"∀ i (word_below u20 i → (yb_bit u2 i ↔ yb_bit (Tb1 u1) i ∧ yb_bit (Tb0 (Tb1 u1)) i))" (ax_gen r0))
+				(c #"yb_bits u20 u2 ∧ ((u2 = mz ∧ u2 = Tb0 (Tb1 u1)) ∨ (u2 = u1 ∧ paRem (pAdd (Tb1 u1) (Tb0 (Tb1 u1))) (pow2 u20) u2) ∨ (u2 = u2 ∧ ∀ i (word_below u20 i → (yb_bit u2 i ↔ yb_bit (Tb1 u1) i ∧ yb_bit (Tb0 (Tb1 u1)) i))) ∨ (u2 = Tb1 u1 ∧ ∀ i (word_below u20 i → (yb_bit u2 i ↔ yb_bit (Tb1 u1) i ∨ yb_bit (Tb0 (Tb1 u1)) i)))) → ym_combine u2 u20 (Tb1 u1) (Tb0 (Tb1 u1)) u2" Lid)
+				(by taut b r e c)))
+		(theorem F pub raw_and_once ((z set)) #"ym_combine u2 u20 (Tb1 u1) (Tb0 (Tb1 u1)) z → z = u2"
+			(proof
+				(c #"ym_combine u2 u20 (Tb1 u1) (Tb0 (Tb1 u1)) z → yb_bits u20 z ∧ ((u2 = mz ∧ z = Tb0 (Tb1 u1)) ∨ (u2 = u1 ∧ paRem (pAdd (Tb1 u1) (Tb0 (Tb1 u1))) (pow2 u20) z) ∨ (u2 = u2 ∧ ∀ i (word_below u20 i → (yb_bit z i ↔ yb_bit (Tb1 u1) i ∧ yb_bit (Tb0 (Tb1 u1)) i))) ∨ (u2 = Tb1 u1 ∧ ∀ i (word_below u20 i → (yb_bit z i ↔ yb_bit (Tb1 u1) i ∨ yb_bit (Tb0 (Tb1 u1)) i))))" Lid)
+				(n0 #"¬ u2 = mz" (by lia))
+				(n1 #"¬ u2 = u1" (by lia))
+				(n3 #"¬ u2 = Tb1 u1" (by lia))
+				(r #"word_below u20 i → (yb_bit u2 i ↔ yb_bit (Tb1 u1) i ∧ yb_bit (Tb0 (Tb1 u1)) i)" (!! at_ands_bit d))
+				(s0 #"(word_below u20 i → (yb_bit z i ↔ yb_bit (Tb1 u1) i ∧ yb_bit (Tb0 (Tb1 u1)) i)) → (word_below u20 i → (yb_bit z i ↔ yb_bit u2 i))" (by taut r))
+				(s1 #"∀ i (word_below u20 i → (yb_bit z i ↔ yb_bit (Tb1 u1) i ∧ yb_bit (Tb0 (Tb1 u1)) i)) → ∀ i (word_below u20 i → (yb_bit z i ↔ yb_bit u2 i))" (!! alimi i s0))
+				(s #"∀ i (word_below u20 i → (yb_bit z i ↔ yb_bit (Tb1 u1) i ∧ yb_bit (Tb0 (Tb1 u1)) i)) → abp_sameBits u20 z u2" s1)
+				(q #"(pNat u20 ∧ (pNat z ∧ pNat u2)) ∧ (paLT z (pow2 u20) ∧ paLT u2 (pow2 u20)) → abp_sameBits u20 z u2 → z = u2" abp_bitsEq)
+				(b #"yb_bits u20 z → pNat z ∧ paLT z (pow2 u20)" anr)
+				(b2 #"yb_bits u20 u2 → pNat u2 ∧ paLT u2 (pow2 u20)" anr)
+				(b3 #"yb_bits u20 u2" at_bits_2)
+				(o #"pNat u20" (by lia))
+				(by taut c n0 n1 n3 s q b b2 b3 o)))
+		(theorem F pub raw_and_stores ((P L M B class) (bound s set))
+			#"pr B (pr mz (raw_half_block (Tb0 (Tb1 u1)) (yb_let u2 (ym_rmw u2 mz u4 u1 ord_rel) mz))) ∈ P ∧ ym_mapped M u8 u4 → ∃ s (s = ym_state (adjoin_class (raw_half_names (Tb0 (Tb1 u1))) (pair u2 (pr (yb_bv u20) (Tb1 u1)))) raw_update_deps empty_class mz (adjoin_class (adjoin_class empty_class (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u4) ord_rlx (Tb1 u1)) empty_class empty_class empty_class))) (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u4) ord_rel u2) empty_class empty_class empty_class))) u2 mz ∧ ym_at P L M B s)"
+			(proof
+				(a #"pr B (pr mz (raw_half_block (Tb0 (Tb1 u1)) (yb_let u2 (ym_rmw u2 mz u4 u1 ord_rel) mz))) ∈ P → raw_here P L M B (raw_half_names (Tb0 (Tb1 u1))) empty_class empty_class mz empty_class mz (yb_let u2 (ym_rmw u2 mz u4 u1 ord_rel) mz)" (at_half_names raw_pr_set raw_set6 at_bits_6))
+				(b #"ym_mapped M u8 u4 → raw_here P L M B (raw_half_names (Tb0 (Tb1 u1))) empty_class empty_class mz empty_class mz (yb_let u2 (ym_rmw u2 mz u4 u1 ord_rel) mz) → raw_here P L M B (adjoin_class (raw_half_names (Tb0 (Tb1 u1))) (pair u2 (pr (yb_bv u20) (Tb1 u1)))) raw_update_deps empty_class mz (adjoin_class (adjoin_class empty_class (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u4) ord_rlx (Tb1 u1)) empty_class empty_class empty_class))) (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u4) ord_rel u2) empty_class empty_class empty_class))) u2 mz"
+					(!! at_rmw_yes u raw_set4 at_half_width at_half_access at_half_names_set empty_is_set empty_is_set pZeroNat raw_set2 raw_set0 raw_set1 rg_rel_set at_rlx_set rg_rel_set raw_set2 raw_set6 raw_set2 raw_set3 raw_set1 raw_pairs_none
+						at_half_address at_half_value raw_no_deps raw_no_deps at_bits_6 at_bits_3 at_rel (!! at_ands i d)
+						at_half_names_new at_deps_new (by lia) (by lia)))
+				(z #"raw_here P L M B (adjoin_class (raw_half_names (Tb0 (Tb1 u1))) (pair u2 (pr (yb_bv u20) (Tb1 u1)))) raw_update_deps empty_class mz (adjoin_class (adjoin_class empty_class (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u4) ord_rlx (Tb1 u1)) empty_class empty_class empty_class))) (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u4) ord_rel u2) empty_class empty_class empty_class))) u2 mz → ∃ s (s = ym_state (adjoin_class (raw_half_names (Tb0 (Tb1 u1))) (pair u2 (pr (yb_bv u20) (Tb1 u1)))) raw_update_deps empty_class mz (adjoin_class (adjoin_class empty_class (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u4) ord_rlx (Tb1 u1)) empty_class empty_class empty_class))) (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u4) ord_rel u2) empty_class empty_class empty_class))) u2 mz ∧ ym_at P L M B s)" Lid)
+				(by taut a b z)))
+		(theorem F pub raw_add_wraps ((P L M B class) (bound s set))
+			#"pr B (pr mz (raw_half_block u80000000 (yb_let u2 (ym_rmw u1 mz u4 u1 ord_rlx) mz))) ∈ P ∧ ym_mapped M u8 u4 → ∃ s (s = ym_state (adjoin_class (raw_half_names u80000000) (pair u2 (pr (yb_bv u20) (Tb1 u40000000)))) raw_update_deps empty_class mz (adjoin_class (adjoin_class empty_class (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u4) ord_rlx (Tb1 u40000000)) empty_class empty_class empty_class))) (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u4) ord_rlx u1) empty_class empty_class empty_class))) u2 mz ∧ ym_at P L M B s)"
+			(proof
+				(a #"pr B (pr mz (raw_half_block u80000000 (yb_let u2 (ym_rmw u1 mz u4 u1 ord_rlx) mz))) ∈ P → raw_here P L M B (raw_half_names u80000000) empty_class empty_class mz empty_class mz (yb_let u2 (ym_rmw u1 mz u4 u1 ord_rlx) mz)" (at_half_names raw_pr_set at_set_half at_bits_half))
+				(b #"ym_mapped M u8 u4 → raw_here P L M B (raw_half_names u80000000) empty_class empty_class mz empty_class mz (yb_let u2 (ym_rmw u1 mz u4 u1 ord_rlx) mz) → raw_here P L M B (adjoin_class (raw_half_names u80000000) (pair u2 (pr (yb_bv u20) (Tb1 u40000000)))) raw_update_deps empty_class mz (adjoin_class (adjoin_class empty_class (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u4) ord_rlx (Tb1 u40000000)) empty_class empty_class empty_class))) (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u4) ord_rlx u1) empty_class empty_class empty_class))) u2 mz"
+					(!! at_rmw_yes u raw_set4 at_half_width at_half_access at_half_names_set empty_is_set empty_is_set pZeroNat raw_set2 raw_set0 raw_set1 at_rlx_set at_rlx_set at_rlx_set raw_set1 at_set_half raw_set1 at_set_more raw_set1 raw_pairs_none
+						at_half_address at_half_value raw_no_deps raw_no_deps at_bits_half at_bits_more at_rlx at_wraps
+						at_half_names_new at_deps_new (by lia) (by lia)))
+				(z #"raw_here P L M B (adjoin_class (raw_half_names u80000000) (pair u2 (pr (yb_bv u20) (Tb1 u40000000)))) raw_update_deps empty_class mz (adjoin_class (adjoin_class empty_class (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u4) ord_rlx (Tb1 u40000000)) empty_class empty_class empty_class))) (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u4) ord_rlx u1) empty_class empty_class empty_class))) u2 mz → ∃ s (s = ym_state (adjoin_class (raw_half_names u80000000) (pair u2 (pr (yb_bv u20) (Tb1 u40000000)))) raw_update_deps empty_class mz (adjoin_class (adjoin_class empty_class (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u4) ord_rlx (Tb1 u40000000)) empty_class empty_class empty_class))) (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u4) ord_rlx u1) empty_class empty_class empty_class))) u2 mz ∧ ym_at P L M B s)" Lid)
+				(by taut a b z)))
 		# --An op of memory is no op on words
 		(theorem F at_no_op ((X Y class)) #"¬ pr u2 X = pr u1 Y" (proof (n #"¬ u2 = u1" (by lia)) (raw_kinds raw_set1 n)))
 		(theorem F at_no_int2 ((G R class) (n z set)) #"¬ yb_int2 (pr u2 R) G n z"

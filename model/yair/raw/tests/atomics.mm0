@@ -1,10 +1,14 @@
 import "events.mm0";
+import "../../../../backend/amd64-bootstrap/proof/sim/signs.mm0";
 
 --| The block that names the address `A` 0 and the word 1 as 1, which gives `raw_word_names A`, and goes on with `K`
 def raw_update_block (A K: class): class = $ yb_let mz (yb_const u40 A) (yb_let u1 (yb_const u40 u1) K) $;
 --| The names where the update before gave the word `Y` the name 2, which depends on the action 0
 def raw_update_names (Y: class): class = $ adjoin_class (raw_word_names u8) (pair u2 (pr (yb_bv u40) Y)) $;
 def raw_update_deps: class = $ adjoin_class empty_class (pair u2 mz) $;
+--| The same with the address 8 and the word `B` of 4 octets
+def raw_half_block (B K: class): class = $ yb_let mz (yb_const u40 u8) (yb_let u1 (yb_const u20 B) K) $;
+def raw_half_names (B: class): class = $ adjoin_class (adjoin_class empty_class (pair mz (pr (yb_bv u40) u8))) (pair u1 (pr (yb_bv u20) B)) $;
 --| Where there is the word 1 at the address 8, store 8
 def raw_cas: class = $ ym_cas mz u8 u1 mz ord_acqrel ord_rlx $;
 def raw_cas_actions: class = $ adjoin_class (adjoin_class empty_class
@@ -39,6 +43,24 @@ theorem raw_exchange_stores (P L M B: class) {s: set}:
   ∃ s (s = ym_state (raw_update_names u8) raw_update_deps empty_class mz (adjoin_class (adjoin_class empty_class
     (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u8) ord_acq u8) empty_class empty_class empty_class)))
     (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u8) ord_rlx u1) empty_class empty_class empty_class))) u2 mz ∧
+    ym_at P L M B s) $;
+--| In 4 octets 2^31 + 1 and 2^31 give 1, and nothing else; 3 `and` 6 is 2, and nothing else
+theorem raw_add_once (z: set): $ ym_combine u1 u20 (Tb1 u40000000) u80000000 z → z = u1 $;
+theorem raw_and_once (z: set): $ ym_combine u2 u20 (Tb1 u1) (Tb0 (Tb1 u1)) z → z = u2 $;
+--| These updates of the 4 octets at the address 8, where the load gives the 1st of the 2 words
+theorem raw_and_stores (P L M B: class) {s: set}:
+  $ pr B (pr mz (raw_half_block (Tb0 (Tb1 u1)) (yb_let u2 (ym_rmw u2 mz u4 u1 ord_rel) mz))) ∈ P ∧ ym_mapped M u8 u4 →
+  ∃ s (s = ym_state (adjoin_class (raw_half_names (Tb0 (Tb1 u1))) (pair u2 (pr (yb_bv u20) (Tb1 u1)))) raw_update_deps empty_class mz
+    (adjoin_class (adjoin_class empty_class
+      (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u4) ord_rlx (Tb1 u1)) empty_class empty_class empty_class)))
+      (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u4) ord_rel u2) empty_class empty_class empty_class))) u2 mz ∧
+    ym_at P L M B s) $;
+theorem raw_add_wraps (P L M B: class) {s: set}:
+  $ pr B (pr mz (raw_half_block u80000000 (yb_let u2 (ym_rmw u1 mz u4 u1 ord_rlx) mz))) ∈ P ∧ ym_mapped M u8 u4 →
+  ∃ s (s = ym_state (adjoin_class (raw_half_names u80000000) (pair u2 (pr (yb_bv u20) (Tb1 u40000000)))) raw_update_deps empty_class mz
+    (adjoin_class (adjoin_class empty_class
+      (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u4) ord_rlx (Tb1 u40000000)) empty_class empty_class empty_class)))
+      (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u4) ord_rlx u1) empty_class empty_class empty_class))) u2 mz ∧
     ym_at P L M B s) $;
 --| At the address 9 an update is stuck, whatever is mapped
 theorem raw_cas_odd (P L M B: class) {s: set}: $ pr B (pr mz (raw_update_block (Tb1 u4) (yb_let u2 raw_cas mz))) ∈ P →
