@@ -31,7 +31,7 @@
 (struct thread (free #x138) (own #x138) heap phase state next prev roots-end ret then klass second plain cell class units asked helped short freed wanted n made failed
 	(pad 224) (saved #x1FC00)
 	(bin-frame 128) (run-out-frame 128) (run-in-frame 128) (take-frame 128) (put-frame 128) (shade-frame 128) (scan-frame 256) (mark-frame 128)
-	(sweep-frame 128) (settle-frame 128) (help-frame 128) (own-frame 128) (stand-frame 128) (pad-2 384) (grey #xF000))
+	(sweep-frame 128) (settle-frame 128) (help-frame 128) (stand-frame 128) (grey #xF000))
 (define thread-octets #x30000)
 (define grey-room 7680)
 # the states of a thread; who does the step of a parked one has it taken
@@ -99,7 +99,6 @@
 (block heap-start ((ret (code (bv 64) (bv 64))) klass-klass)
 	(let h (linux_amd64_mmap #x10000))
 	(when (<= (<< 1 63) h) (linux_amd64_exit 2))
-	(when (= zeroed 0) (words-to h (+ h (size heap)) 0))
 	(set h heap ret (code_ptr_word ret))
 	(set h heap klass-klass klass-klass)
 	(set h heap goal least-goal)
@@ -110,8 +109,9 @@
 	(set th thread ret (code_ptr_word ret))
 	(jump heap-ask (th)))
 (block heap-make-plain (th r b roots-end (ret (code (bv 64) (bv 64) (bv 64))))
-	(when (<= (<< 1 29) r) (jump-indirect ret (th (born-of th) 0)))
-	(when (<= (<< 1 32) b) (jump-indirect ret (th (born-of th) 0)))
+	(set th thread ret (code_ptr_word ret))
+	(when (<= (<< 1 29) r) (jump heap-failed (th)))
+	(when (<= (<< 1 32) b) (jump heap-failed (th)))
 	(set th thread plain 1)
 	(set th thread second (shape 0 r b))
 	(jump heap-make (th (get (get th thread heap) heap klass-klass) roots-end ret)))
