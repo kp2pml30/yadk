@@ -150,6 +150,7 @@ A script of `ya-elab` runs on both; `bootstrap/lisp` differs in these:
 
 ## What integers cost
 
+An integer of 30 bits takes no memory with the runtime in `runtime/`, and is an object of 8 octets with the frozen one in `lower/`.
 An integer outside of 30 bits is an object of 8 octets and 8 more for each digit of 32 bits. Steps are those of the YAIR of the runtime,
 from the block named to `return` or to giving up, for operands of `n` and `m` digits, 1 or more. Octets are those asked for on the way;
 each object also has its header.

@@ -306,7 +306,7 @@
 		(only-in 'pos '(emit head record-item compile emit-chain) (sets 'pos))
 		(only-in 'change '(assign second-arm compile) (sets 'change))
 		(only-in 'open '(opened second-arm compile) (sets 'open))
-		(only-in 'block-count '(a-split compile) (sets 'block-count))
+		(only-in 'block-count '(a-split-if compile) (sets 'block-count))
 		(only-in 'top '(push push-long push-list next compile) (sets 'top))
 		(only-in 'mem_raw_store '(emit sink-arm sink-block refused emit-chain close-section) (λ (t) (eq? (car t) 'mem_raw_store)))
 		(for-each
@@ -317,7 +317,7 @@
 	(define (splits t)
 		(cond
 			((not (pair? t)) 0)
-			((eq? (car t) 'a-split) 1)
+			((memq (car t) '(a-split a-split-if)) 1)
 			((expanded t) => splits)
 			(else (fold + 0 (map splits t)))))
 	# with those of the items that it pushes

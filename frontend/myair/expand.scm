@@ -61,7 +61,7 @@
 					(list 'any-num-slots '(value) word) (list 'any-num-octets '(value) word)
 					(list 'any-read-slot '(value value) object) (list 'any-write-slot '(value value value) none)
 					(list 'any-read-octets '(number value value) width) (list 'any-write-octets '(number value value wide) none)
-					(list 'ref_empty '() object))))
+					(list 'ref_empty '() object) (list 'smallint_wrap '(small) object))))
 
 		# -- What the whole program knows, a list for each kind: a constant is (NAME . N), a structure (NAME SIZE (FIELD OFFSET OCTETS) ...) with
 		# its start in the offsets, a macro (NAME ARGS TEMPLATE PLACE), a block (NAME . TYPES), a table (NAME BLOCK ...), a procedure (NAME
@@ -79,7 +79,7 @@
 		(define (stable? g) (pair? (get g 'stable '())))
 
 		(define words '(let begin local items call return dispatch fill-table if when unless branch loop set jump jump-indirect linux_amd64_exit wasip1_proc_exit ref_new ref_seal ref_unseal get field element size offset mask not int_not addr
-			invariant + - * << >> = != < > <= >= span_len span_behind span_load span_store span_sub span_unpin any-span mem_raw_span))
+			invariant + - * << >> = != < > <= >= span_len span_behind span_load span_store span_sub span_unpin any-span mem_raw_span smallint_unwrap))
 		# whether NAME has a meaning at the head of a form
 		(define (word-of name g) (cond ((assq name (macros-of g)) "a macro") ((or (memq name words) (assq name ops)) "a word of M-YAIR") (else #f)))
 		# the operands of a form that name structures, fields, tables or blocks, where no value can be
@@ -92,7 +92,8 @@
 					(if (not (pair? d)) r
 						(let ((r (fold (λ (r x) (walk x r)) r d)) (as (cdr d)))
 							(cond
-								((and (eq? (head t) 'let) (pair? as)) (one (car as) #f r))
+								((and (eq? (head t) 'let) (pair? as))
+									(if (pair? (peel (car as))) (fold (λ (r x) (one x #f r)) r (peel (car as))) (one (car as) #f r)))
 								((and (eq? (head t) 'loop) (pair? as) (pair? (cdr as)) (or (pair? (peel (cadr as))) (null? (peel (cadr as)))))
 									(fold (λ (r p) (if (pair? (peel p)) (one (car (peel p)) #f r) r)) (one (car as) #t r) (peel (cadr as))))
 								(else r)))))))
@@ -483,6 +484,7 @@
 					(else
 						(let ((o (assq h ops)))
 							(if (eq? h 'call) (complain at "a call is an item or the whole value of a let"))
+							(if (eq? h 'smallint_unwrap) (complain at "smallint_unwrap gives 2 values: (let (OK X) (smallint_unwrap V))"))
 							(if (not o) (complain at (str "no such op: " h)))
 							(op-of o x at sc st
 								(λ (op type sc st)
@@ -523,6 +525,7 @@
 								((same) (one (cadr (typed-word (car (reverse done)) at)) #t))
 								((stored) (one (* 8 (cadr (reverse done))) #t))
 								((wide) (one (car (reverse done)) #t))
+								((small) (one 30 #t))
 								((number) (next (known-here a at sc) sc st))
 								((type) (next (type-here a at) sc st))
 								(else (if (eq? (peel a) 'na) (next 'na sc st) (complain here "the order has to be na"))))))))
@@ -653,15 +656,17 @@
 										(if (ends? as (map car (sc-loops sc))) (last-here))
 										(body as at sc st (let ((more (behind-it))) (and more (cons #f more)))))
 									((let)
-										(lets ((xs (n-operands 2)) (name (new-name (car xs) at)))
-											(if (assq name (sc-vars sc)) (complain at (str "set before: " name)))
-											(cond
-												((eq? (head (opened (cadr xs) at g)) 'call)
-													(called (cdr (peel (opened (cadr xs) at g))) name at sc st (λ (r) (behind-with (with-var sc name r)))))
-												((span? (cadr xs) at sc) (span-value (cadr xs) at sc st (λ (v sc st) (go (with-var sc name v) st))))
-												(else
-													(free-name name sc st
-														(λ (v st) (value (cadr xs) #f v at sc st (λ (v sc st) (go (with-var sc name v) st)))))))))
+										(if (pair? (peel (car (n-operands 2))))
+											(unwrapped (peel (car as)) (cadr as) at sc st go)
+											(lets ((xs (n-operands 2)) (name (new-name (car xs) at)))
+												(if (assq name (sc-vars sc)) (complain at (str "set before: " name)))
+												(cond
+													((eq? (head (opened (cadr xs) at g)) 'call)
+														(called (cdr (peel (opened (cadr xs) at g))) name at sc st (λ (r) (behind-with (with-var sc name r)))))
+													((span? (cadr xs) at sc) (span-value (cadr xs) at sc st (λ (v sc st) (go (with-var sc name v) st))))
+													(else
+														(free-name name sc st
+															(λ (v st) (value (cadr xs) #f v at sc st (λ (v sc st) (go (with-var sc name v) st))))))))))
 									((if)
 										(if (null? as) (complain at "an if without a condition"))
 										(let ((no (if (= (count as) 2) '() (list (caddr (n-operands 3))))))
@@ -813,6 +818,21 @@
 				(let ((b (block-of (car xs) at)))
 					(arguments (car b) (items-of (cadr xs) at) (cdr b) at sc st (λ (vs sc st) (k (car b) vs sc st)))))
 			(define (unsealers-here x at) (or (and (name? x) (assq (peel x) (unsealers-of g))) (complain (place-of x at) (str "no unsealers: " (strip x)))))
+			# NAMES, whether X is a small integer and which one: 2 ops in the output. GO is what comes behind
+			(define (unwrapped names x at sc st go)
+				(let ((x (opened x at g)))
+					(if (not (and (= (count names) 2) (eq? (head x) 'smallint_unwrap))) (complain at "2 names are for (smallint_unwrap V)"))
+					(lets ((ok (new-name (car names) at)) (n (new-name (cadr names) at)) (set? (λ (s) (if (assq s (sc-vars sc)) (complain at (str "set before: " s))))))
+						(set? ok)
+						(set? n)
+						(if (eq? ok n) (complain at (str "set before: " n)))
+						(define (one op type name v sc st k) (free-name name sc st (λ (r st) (made (list op v) (bits type) #f r at sc st k))))
+						(an-object (car (operands x 1 at)) at sc st
+							(λ (v sc st)
+								(one 'smallint_is 1 ok v sc st
+									(λ (o sc st)
+										(if (eq? n '_) (go (with-var sc ok o) st)
+											(one 'smallint_value 30 n v sc st (λ (i sc st) (go (with-var (with-var sc ok o) n i) st)))))))))))
 			(define (an-object x at sc st k)
 				(value x #f #f at sc st
 					(λ (v sc st)

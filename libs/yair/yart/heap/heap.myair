@@ -153,8 +153,8 @@
 (macro (carry p q f n free round)
 	(begin
 		(let v (at p))
-		# the address of a block, or the empty object
-		(when (<= n (- v f)) (at! q v) (round (+ p 8) (+ q 8) free))
+		# the address of a block, a small integer or the empty object
+		(when (no-object v f n) (at! q v) (round (+ p 8) (+ q 8) free))
 		(let w (at (- v 8)))
 		(when (< w mark) (at! q w) (round (+ p 8) (+ q 8) free))
 		(let o (+ free (slots-of w) 8))

@@ -10,10 +10,10 @@
 					(branch near ((jump shift (i x c k rt))) ((jump shift-far (i x c k rt)))))))
 		# the last 30 bits of both integers
 		((let p (int_xor x half)) (let q (int_xor y half)) (let is-and (int_eq i and))
-			(branch is-and ((let r (int_and p q)) (let w (int_shl 1 r)) (jump small (w k rt)))
+			(branch is-and ((jump return ((small-integer (int_and p q)) k rt)))
 				((let or (const 64 29)) (let is-or (int_eq i or))
-					(branch is-or ((let r (int_or p q)) (let w (int_shl 1 r)) (jump small (w k rt)))
-						((let r (int_xor p q)) (let w (int_shl 1 r)) (jump small (w k rt)))))))))
+					(branch is-or ((jump return ((small-integer (int_or p q)) k rt)))
+						((jump return ((small-integer (int_xor p q)) k rt)))))))))
 (block shift ((i (bv 64)) (x (bv 64)) (c (bv 64)) (k any) (rt any))
 	(let half (const 64 #x20000000)) (let all (const 64 #x40000000)) (let left (const 64 26)) (let is-left (int_eq i left))
 	(branch is-left

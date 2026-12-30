@@ -1,0 +1,51 @@
+#use(std/code)
+#use(std/xref)
+#index-prefix("YN")
+
+#section{Dialect smallint}::
+
+A number of 30 bits as an #code{any}, without an object: making one takes no memory and cannot fail. It is for languages whose
+values are numbers and objects alike. Terms are those of #doc-ref("yair/core")
+
+#index-sections
+
+#section{Values}
+	#list(indexed: #t)
+		#item
+			The dialect owns 1 kind, #code{smallint_kind} (#ref{Y10.7}). Of the 4 lowest bits (#ref{Y2.8}) it has bit 0 alone: a small
+			integer may be compared, and not read or written. So no obligation on slots or octets can be proven for one, and
+			nobody counts them
+		#item: There is exactly 1 small integer for each #code{(bv 30)}. The bits have no sign: what they mean is up to the frontend
+		#item
+			#code{(any-eq a b)} of 2 small integers is the equality of their numbers. A small integer is never equal to an object, to
+			#code{(ref_empty)} or to a #code{code} value
+
+#section{Ops}
+	#list(indexed: #t)
+		#item: #code{(smallint_wrap x)}: the small integer of #code{x}, a #code{(bv 30)}; no obligation
+		#item
+			#code{(let (ok x) (smallint_unwrap v))}: for any #code{any} #code{v}. If #code{v} is a small integer, #code{ok} is 1 and
+			#code{x} its number, else both are 0; no obligation. #code{ok} is a #code{(bv 1)}, #code{x} a #code{(bv 30)}
+		#item
+			#code{x} is 0 and not left open in the 2nd case: the bits at hand would be those of an address, which no program may
+			observe
+
+#section{Facts}
+	#list(indexed: #t)
+		#item: Unwrapping #code{(smallint_wrap x)} gives 1 and #code{x}
+		#item: If unwrapping #code{v} gives 1 and #code{x}, then #code{v} is #code{(smallint_wrap x)}
+
+#section{Lowering}
+	By the bottom layer of the set of dialects in use (#ref{Y10.8}), so a program without this dialect pays nothing for it
+
+	#list(indexed: #t)
+		#item
+			The small integer #code{x} is the word #code{2 * x + 1}. The address of an object is a multiple of 8 (#ref{YR11.8}),
+			and #code{(ref_empty)} is 0
+		#item
+			On amd64 every block is at an even address, with a #code{nop} in front of it where needed, so a #code{code} value in an
+			#code{any} is its address, without any work. Small integers are below 2^31 and objects above it
+		#item
+			On WASM a #code{code} value is an index into a table, and addresses of objects are as low as small integers. There a
+			#code{code} value in an #code{any} is the word #code{4 * index + 2}, so the lowest 2 bits tell what a word is
+		#item: A collector copies the word of a small integer as it is

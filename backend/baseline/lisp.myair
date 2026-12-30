@@ -9,6 +9,9 @@
 (define run-intern 27)
 # how many constants it reads, those in the slots of `rt` from 1 on: `lz-known` in lower.scm. Slot 0 is its own
 (define run-constants 55)
+# the slot of #f, and its word
+(define run-false 13)
+(define false-word 13)
 
 (macro (heap-word kind n) (+ #x80000000 kind (<< n 4)))
 (macro (a-count n) (wanted (< n (<< 1 27)) bad-number))
@@ -98,10 +101,24 @@
 (macro (a-made-slot i) (begin (wanted (!= i 0) bad-number) (wanted (< i (item c)) bad-number)))
 # 1 goes to the slot c of `rt`
 (macro (kept-constant) (put-slot 2 (item c) 3 1))
-# a small value, whose word is v. A symbol is none: it has a name, see 102
+(macro (small-constant) (items (push any-const 30 3 0 0 (>> (item v) 1)) (push op-wrap 0 4 3 0 0) (put-slot 2 (item c) 3 4)))
+# a small value, whose word is v. A symbol is none: it has a name, see 102. If the program has small integers, an even word is one of them, and #f is in its
+# own slot only, which `row-is-false` compares with. Integers don't end the block, but it ends now and then, as a module has no function of any length
 (lowering row-word 2 (A)
-	(begin (a-next-slot) (wanted (< (item v) (<< 1 31)) bad-number) (wanted (!= (mask 3 (item v)) 1) bad-number) (a-split l))
-	((new-constant 0 8 l) (tag (item v) 3 4) (kept-constant))
+	(begin
+		(a-next-slot)
+		(wanted (< (item v) (<< 1 31)) bad-number)
+		(wanted (!= (mask 3 (item v)) 1) bad-number)
+		(when (= (state small) 1) (wanted (= (= (item v) false-word) (= (item c) run-false)) bad-number))
+		(let object (if (= (state small) 0) (const 1 1) (= (mask 1 (item v)) 1)))
+		(let ends (= (mask 12 (item c)) 0))
+		(word! args 0 2) (word! args 1 2)
+		(a-split-if (if object (const 1 1) ends) l))
+	(if object
+		((new-constant 0 8 l) (tag (item v) 3 4) (kept-constant))
+		(if ends
+			((small-constant) (jump-to l 2) (open-block l (field A arena types) 2))
+			((small-constant))))
 	(jump next (A)))
 # an object of the kind v with the constants in the slots b and d
 (lowering row-two 2 (A)
@@ -187,7 +204,9 @@
 	(jump next (A)))
 (lowering row-is-false 2 (A)
 	(begin (let n (state wide)) (a-lisp-name (item b)) (a-next-name (item a) n 1))
-	((num (+ n 4) 0) (push op-get-octets 8 (+ n 5) (+ (item b) 3) (+ n 4) 0) (num (+ n 4) 13) (push any-eq 0 (+ n 3) (+ n 5) (+ n 4) 0))
+	(if (= (state small) 0)
+		((num (+ n 4) 0) (push op-get-octets 8 (+ n 5) (+ (item b) 3) (+ n 4) 0) (num (+ n 4) false-word) (push any-eq 0 (+ n 3) (+ n 5) (+ n 4) 0))
+		((get-slot (+ n 4) 2 run-false (+ n 5)) (push any-eq 0 (+ n 3) (+ (item b) 3) (+ n 4) 0)))
 	(jump next (A)))
 # the block b with the environment c; v is twice the number of its arguments, and 1 more if it takes others too
 (lowering row-closure 2 (A)
