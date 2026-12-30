@@ -24,6 +24,11 @@
 			(proof (by taut (strict_order empty_class R))))
 		(theorem F pub taut_definition_of_sets ((G class) (a b c set)) #"sub_class a b ∧ strict_order a c → irreflexive c"
 			(proof (by taut (strict_order a c))))
+		# With names that the statement binds itself
+		(theorem F pub inst_bound ((A B wff) (R class) (w set) (bound x y z set) (h #"A → ∀ x ∀ y ∀ z (x ∈ R ∧ y ∈ R → z ∈ R)")) #"A → (x ∈ R ∧ w ∈ R → y ∈ R)"
+			(proof (by inst h x w y)))
+		(theorem F pub exi_bound ((A wff) (R class) (bound x y set) (h #"A → x ∈ R ∧ x ∈ R")) #"A → ∃ x ∃ y (x ∈ R ∧ y ∈ R)"
+			(proof (by exi h x x)))
 		# Through definitions by their congruences
 		(theorem F pub exi_definition ((C R S class) (a b set) (bound x y set))
 			#"strict_order C (compose R (inter_class S (inverse R))) ∧ a ∈ C → ∃ x (strict_order C (compose R (inter_class S (inverse R))) ∧ x ∈ C)"

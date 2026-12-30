@@ -229,14 +229,19 @@
 		(theorem F tc_niff_2 ((G a b wff) (h #"G → ¬ (a ↔ b)") (k #"G → ¬ a")) #"G → b" (proof (by taut h k)))
 		(theorem F tc_niff_3 ((G a b wff) (h #"G → ¬ (a ↔ b)") (k #"G → b")) #"G → ¬ a" (proof (by taut h k)))
 		(theorem F tc_niff_4 ((G a b wff) (h #"G → ¬ (a ↔ b)") (k #"G → ¬ b")) #"G → a" (proof (by taut h k)))
+		# whether the head of the application e binds x
+		(define (binds? env x e)
+			(let ((d (env-term env (car e)))) (and d (any self (zip (λ (b v) (and (eq? (binder-kind b) 'bound) (eq? v x))) (term-args d) (cdr e))))))
 		# e with a for the free x
 		(define (replace env x a e)
 			(cond
 				((not (pair? e)) (if (eq? e x) a e))
-				((let ((d (env-term env (car e))))
-						(and d (any self (zip (λ (b v) (and (eq? (binder-kind b) 'bound) (eq? v x))) (term-args d) (cdr e)))))
-					e)
+				((binds? env x e) e)
 				(else (cons (car e) (map (λ (y) (replace env x a y)) (cdr e))))))
+		# whether an x that is free in e is where a is bound, so that a can't stand for it
+		(define (captured? env x a e)
+			(and (pair? e) (not (binds? env x e))
+				(or (and (binds? env a e) (not (equal? (replace env x "" e) e))) (any (λ (y) (captured? env x a y)) (cdr e)))))
 		(define connectives
 			'((wa aneqd . #f) (or oreqd . #f) (wi imeqd . #f) (wb bieqd . #f) (wn noteqd . #f) (wceq Teqeqd . #t) (wcel tc_wcel . #t)))
 		(define quantifiers '((wex . exeqd) (wal . aleqd) (cab . mAbsCond)))
@@ -311,10 +316,13 @@
 							(if (null? vs) (values (named term body (caddr goal)) #f)
 								(let ((body (opened env body 'wal n)))
 									(if (form? body 'wal)
-										(lets ((x (cadr body)) (p (caddr body)) (c (same env x (car vs) p)) (q (replace env x (car vs) p)))
-											(if c
-												(loop q `(! tc_inst ,x ,(car vs) ,g ,q ,p ,c ,term) (cdr vs) (+ n 8))
-												(values #f "no congruence for a part of the statement")))
+										(lets ((x (cadr body)) (p (caddr body)) (a (car vs)))
+											(cond
+												((eq? x a) (loop p `(Lsyl (! eal ,x ,p) ,term) (cdr vs) (+ n 8)))
+												((captured? env x a p) (values #f (str a " is bound where it would stand for " x)))
+												((same env x a p) =>
+													(λ (c) (let ((q (replace env x a p))) (loop q `(! tc_inst ,x ,a ,g ,q ,p ,c ,term) (cdr vs) (+ n 8)))))
+												(else (values #f "no congruence for a part of the statement"))))
 										(values #f "more variables than quantifiers")))))
 						(values #f "it takes a hypothesis, a step or a statement that the `G` of a goal `G → ..` gives")))))
 		(tactic F exi
@@ -325,9 +333,10 @@
 						(if (null? vs) (cons (car args) body)
 							(let ((body (opened env body 'wex n)))
 								(and (form? body 'wex)
-									(lets ((x (cadr body)) (p (caddr body)) (c (same env x (car vs) p))
-											(inner (and c (build (replace env x (car vs) p) (cdr vs) (+ n 8)))))
-										(and inner (cons `(! tc_exi ,x ,(car vs) ,g ,(replace env x (car vs) p) ,p ,c ,(car inner)) (cdr inner))))))))
+									(lets ((x (cadr body)) (p (caddr body)) (a (car vs)) (q (replace env x a p))
+											(c (or (eq? x a) (and (not (captured? env x a p)) (same env x a p)))) (inner (and c (build q (cdr vs) (+ n 8)))))
+										(and inner
+											(cons (if (eq? x a) `(Lsyl (! iex ,x ,p) ,(car inner)) `(! tc_exi ,x ,a ,g ,q ,p ,c ,(car inner))) (cdr inner))))))))
 					(let ((p (and g (form? h 'wi) (build (caddr goal) (cdr args) 0))))
 						(if p (values (named (car p) (cdr p) (caddr h)) #f)
 							(values #f "it takes a step `G → ..` and a variable for each `∃` of a goal `G → ∃ ..`"))))))))
