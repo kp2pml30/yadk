@@ -483,7 +483,7 @@
 (macro (stays-held op)
 	(if (= (state fast) 0) 0
 		(if (= op op-const) (if (= (item a) (state held-x)) 0 (if (= (item a) (state held-y)) 0 (!= (item a) (state held-z))))
-			(if (= op op-eq) (if (= (item b) (state held-x)) (if (= (item b) (state dying)) (if (= (kind-of (item c)) constant) (= (value-of (item c)) 0) 0) 0) 0) 0))))
+			(if (= op op-eq) (if (= (item b) (state held-x)) (if (= (item b) (state dying)) (if (< (item c) names) (if (= (kind-of (item c)) constant) (= (value-of (item c)) 0) 0) 0) 0) 0) 0))))
 # what SETcc and Jcc have for the comparison that waits, without their first digit
 (macro (condition) (int_xor (if (= (state held) op-eq) (const 64 4) (if (= (state held) op-lts) (const 64 12) (const 64 2))) (state inverted)))
 (procedure compare (arena compare-frame) none (A)
@@ -706,14 +706,19 @@
 			(bring (+ i 1))))
 	(return))
 
+# whether what comes next is no block: blocks can stand between 2 arms
+(macro (goes-on)
+	(if (!= (state top) (field A arena stack)) 0
+		(if (= (state next) (state stop)) 0
+			(if (= (mask 8 (get (state next) record op)) op-block) 0 (!= (mask 8 (get (state next) record op)) any-block)))))
 (block sink-jump (A)
 	(a-block (item b))
 	(wanted (< (item e) names) bad-list)
 	(let from (state pos))
 	(call arguments (A))
-	(when (if (= (state fast) 1) (if (= from (state pos)) (!= (state open) (state opens)) 0) 0)
+	(when (if (= (state fast) 1) (if (= from (state pos)) (if (!= (state open) (state opens)) (goes-on) 0) 0) 0)
 		(let f (- (state open) (size branch)))
-		# all of the 1st arm is this jump, so the branch does it
+		# all of the 1st arm is this jump and the 2nd one is right behind it, so the branch does it
 		(when (= (+ (get f branch quad) 4) from)
 			(let j (int_xor (mask 8 (mem_raw_load (- from 5) 8 na)) 1))
 			(state! pos (- from 6))
@@ -745,13 +750,14 @@
 	(starts l)
 	(a-new-number gen)
 	(let entry (element (state blocks) word l))
-	# a jump to here from right in front of it goes away
-	(when (if (= (state fast) 1) (= (state jumped) (state pos)) 0)
+	# a jump to here from right in front of it goes away, unless it is all of its block: 2 blocks have 2 addresses
+	(when (if (= (state fast) 1) (if (= (state jumped) (state pos)) (!= (- (state pos) 5) (state begun)) 0) 0)
 		(let q (- (state pos) 4))
 		(when (= (get entry word it) (<< (- q (state out)) 1))
 			(set entry word it (- (mask 32 (mem_raw_load q 8 na)) 1))
 			(state! pos (- q 1))))
 	(when (!= (state small) 0) (when (= (mask 1 (+ (state pos) (state bias))) 1) (emit #x90 1)))
+	(state! begun (state pos))
 	(let here (+ (state pos) (state bias)))
 	(loop resolve ((e (get entry word it)))
 		(when (>= e 2)

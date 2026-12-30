@@ -204,8 +204,8 @@
 	# the names whose last use is in the record at work, or `names`: its b, also if that is free already; b as long as its register is to be free before the op
 	# itself takes one; and those that are free behind the record
 	dying early (late-names (* 3 8))
-	# the end of the output if a jump is the last thing in it
-	jumped
+	# the end of the output if a jump is the last thing in it, and where the last block begins
+	jumped begun
 	# the registers in the order of the parameters; and in the order in which they are taken, from HEAD on, each << 12 with its last name
 	(order (* 12 8)) head (ring (* 12 8)) (spare (* 12 8))
 	# the moves of a jump, << 4 the target, and how many read each register
