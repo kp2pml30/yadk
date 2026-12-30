@@ -33,7 +33,7 @@ def ex_label (G A: class): class =
 def kind_read: class = $ mz $;
 def kind_write: class = $ ms mz $;
 def kind_fence: class = $ ms (ms mz) $;
---| The orders: `ord_na` is of an access that is not atomic, `ord_rlx` is the `unordered` of YAIR
+--| The orders: `ord_na` is of an access that is not atomic, `ord_rlx` is the `unordered` of YAIR, `ord_sc` is of fences only
 def ord_na: class = $ mz $;
 def ord_rlx: class = $ ms mz $;
 def ord_acq: class = $ ms (ms mz) $;
@@ -85,8 +85,11 @@ def wf_rmw (G: class) (.x .y: set): wff = $ relation_on (ex_E G) (ex_rmw G) ∧
   ∀ x ∀ y (related (ex_rmw G) x y → (x ∈ ex_Rex G ∧ y ∈ ex_Wex G) ∧ (related (immediate (ex_po G)) x y ∧ ex_loc G x = ex_loc G y)) ∧
   ∀ y (y ∈ ex_Wex G → ∃ x related (ex_rmw G) x y) ∧
   ∀ x (x ∈ ex_E G → ex_excl G x = excl_no ∨ (ex_excl G x = excl_yes ∧ x ∈ ex_access G)) $;
+--| No access has the order `sc`
+def wf_orders (G: class) (.x: set): wff = $ ∀ x (x ∈ ex_access G → ¬ ex_ord G x = ord_sc) $;
 --| A well formed graph: finite, and all of the above
-def ex_wf (G: class): wff = $ finite (ex_E G) ∧ wf_labels G ∧ wf_po G ∧ wf_init G ∧ wf_rf G ∧ wf_mo G ∧ wf_rmw G $;
+def ex_wf (G: class): wff =
+  $ finite (ex_E G) ∧ wf_labels G ∧ wf_po G ∧ wf_init G ∧ wf_rf G ∧ wf_mo G ∧ wf_rmw G ∧ wf_orders G $;
 --| Each read reads from a write
 def ex_complete (G: class) (.x .y: set): wff = $ ∀ x (x ∈ ex_R G → ∃ y related (ex_rf G) y x) $;
 theorem in_field (G N: class) (a: set): $ a ∈ field G N ↔ pair N a ∈ G $;
@@ -143,6 +146,8 @@ theorem ex_rmw_at (G: class) (a b: set):
 theorem ex_Wex_rmw (G: class) (b: set) {a: set}: $ ex_wf G → b ∈ ex_Wex G → ∃ a related (ex_rmw G) a b $;
 theorem ex_excl_at (G: class) (a: set):
   $ ex_wf G → a ∈ ex_E G → ex_excl G a = excl_no ∨ (ex_excl G a = excl_yes ∧ a ∈ ex_access G) $;
+theorem ex_orders (G: class): $ ex_wf G → wf_orders G $;
+theorem access_not_sc (G: class) (a: set): $ ex_wf G → a ∈ ex_access G → ¬ ex_ord G a = ord_sc $;
 --| The events and the relations of a well formed graph are sets
 theorem ex_E_is_set (G: class): $ ex_wf G → is_set (ex_E G) $;
 theorem ex_po_is_set (G: class): $ ex_wf G → is_set (ex_po G) $;

@@ -11,7 +11,7 @@ def imm_casdep (G: class): class = $ field G (ms (ms (ms (ms (ms (ms (ms (ms (ms
 --| The writes of the strong atomic updates
 def imm_Wstrong (G: class): class = $ field G (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz))))))))))))))) $;
 --| `Wrel` and `Racq`: the writes at least `rel` and the reads at least `acq`. An `na` access is in neither, as a `rlx` one.
---| IMM has no `sc` accesses: an `acqrel` or `sc` write is a `rel` one here, such a read an `acq` one, and that is all of their order
+--| An `acqrel` write is a `rel` one here, such a read an `acq` one, and that is all of their order; no access is `sc` (`wf_orders`)
 def imm_Wrel (G: class) (.x: set): class = $ {x | x ∈ ex_W G ∧ at_least_rel (ex_ord G x)} $;
 def imm_Racq (G: class) (.x: set): class = $ {x | x ∈ ex_R G ∧ at_least_acq (ex_ord G x)} $;
 --| The fences at least `rel`, at least `acq`, and the `sc` ones

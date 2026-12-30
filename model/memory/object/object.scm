@@ -23,7 +23,7 @@
 					(ex_label 2 #false) (at_least_acq 1 #true) (at_least_rel 1 #true)
 					(ex_R 1 #false) (ex_W 1 #false) (ex_F 1 #false) (ex_access 1 #false) (ex_Rex 1 #false) (ex_Wex 1 #false)
 					(ex_thread 2 #false) (ex_init 1 #false) (label_on 2 #true) (wf_labels 1 #true) (wf_po 1 #true) (wf_init 1 #true)
-					(wf_rf 1 #true) (wf_mo 1 #true) (wf_rmw 1 #true) (ex_wf 1 #true) (ex_complete 1 #true)
+					(wf_rf 1 #true) (wf_mo 1 #true) (wf_rmw 1 #true) (wf_orders 1 #true) (ex_wf 1 #true) (ex_complete 1 #true)
 					(ex_same_loc 1 #false) (ex_same_tid 1 #false) (ex_other_tid 1 #false) (internal 2 #false) (external 2 #false)
 					(ex_po_loc 1 #false) (ex_fr 1 #false) (ex_eco 1 #false) (racy 2 #true))))
 		(def F loc_slot ((O I class)) class #"pair mz (pair O I)")

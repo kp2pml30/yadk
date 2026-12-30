@@ -17,6 +17,7 @@ up to 10, a model adds fields with the numbers from 11 on, and the empty class i
 The events and the 4 relations of a well formed graph are sets (`ex_po_is_set`); that the functions are sets is not proved.
 A function on events is a class of pairs, read by `value`; `wf_labels` says that each event has exactly 1 thread, kind, location, order and value,
 is exclusive or not, and that these functions have nothing but pairs from events.
+`sc` is an order of fences only: no access of a well formed graph has it (`wf_orders`, `access_not_sc`).
 `value` of what has no pair is the empty class, which is 0: so `ex_kind G e = kind_read` says nothing of an `e` that is not an event of a well formed graph.
 What the location and the value of a fence are is not said, so `ex_same_loc` and `ex_race` are of accesses alone
 
@@ -49,7 +50,7 @@ Kinds and orders are numbers of `logic/nat`: a model may take kinds from 3 on. A
 | `single/tso` | `single_tso`: a graph of 1 thread is a graph of TSO |
 
 In `raw` and `tso` internal and external go by `po`, not by threads, as their sources have it: `rf` from an init write is internal there.
-An `na` access counts as `rlx` in the relations of `raw`; an `sc` access has no meaning of its own, only `sc` fences have.
+An `na` access counts as `rlx` in the relations of `raw`.
 In `tso` every fence is an `mfence`. The kind 3 is `new` of `object`, whose start graph is the empty class
 
 That hardware has only graphs of `raw`, and that code lowered from objects has only graphs of `object`, is not proved here
