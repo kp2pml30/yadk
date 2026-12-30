@@ -1,0 +1,12 @@
+import "../graph.mm0";
+import "../progress.mm0";
+
+--| Bounded wait free gives the 2 weaker guarantees
+theorem bounded_obstruction_free (X: class): $ wait_free_bounded X → obstruction_free X $;
+theorem bounded_lock_free (X: class): $ wait_free_bounded X → lock_free X $;
+--| Under lock freedom an operation alone can finish
+theorem lock_free_finishes (X: class) (g t o: set) {h: set}:
+  $ co_runs X → lock_free X → g ∈ X ∧ co_pending g t o → ∃ h (((h ∈ X ∧ co_extends g h) ∧ co_solo g h t) ∧ co_done h o) $;
+--| With no runs and with no events there is nothing to ask
+theorem no_runs_lock_free: $ lock_free empty_class $;
+theorem no_events_linearizable (H D I: class): $ co_linearizable empty_class H D I $;

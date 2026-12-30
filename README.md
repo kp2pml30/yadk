@@ -21,7 +21,7 @@ nix develop
 | Path | Holds |
 | --- | --- |
 | `logic/` | ZF set theory, natural numbers, words, bytes, sequences, [algebra](logic/algebra/README.md), [rationals](logic/rat/README.md) and [relations](logic/relation/README.md) |
-| `model/` | What programs mean: `wasm`, `yair`, `amd64`, `elf`, `linux`. `wasm/extended` and `yair/any` are variants with more instructions, which the compiler does not take. [`memory`](model/memory/README.md) has the memory models of concurrent runs |
+| `model/` | What programs mean: `wasm`, `yair`, `amd64`, `elf`, `linux`. `wasm/extended` and `yair/any` are variants with more instructions, which the compiler does not take. [`memory`](model/memory/README.md) has the memory models of concurrent runs, [`concurrent`](model/concurrent/README.md) linearizability and the progress guarantees of concurrent objects |
 | `frontend/wasm/` | WASM → YAIR and its simulation proof |
 | `frontend/sx/` | SX → YAIR with the dialect `sx` (`model/yair/sx.scm`), not proved yet |
 | `backend/amd64/` | YAIR → an x86-64 Linux ELF and its proof |
