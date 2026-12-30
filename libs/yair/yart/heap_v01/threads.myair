@@ -65,7 +65,7 @@
 		(set h heap threads t))
 	(give-lock h)
 	(go-to (get th thread ret) th t))
-# the thread ends, holding nothing. RET gets its former state and 0, and may only leave
+# the thread ends, holding nothing. RET gets the state of the heap and what the address of its own was
 (block heap-thread-end (th (ret (code (bv 64) (bv 64)))) (from-program th (+ th saved) ret heap-leaving))
 (block heap-leaving (th)
 	(let h (get th thread heap))
@@ -87,8 +87,10 @@
 	(when (!= next 0) (set next thread prev prev))
 	(if (= prev 0) (set h heap threads next) (set prev thread next next))
 	(set h heap ret (get th thread ret))
+	(set h heap first th)
 	(jump pages-free ((field h heap pages) th thread-octets (addr heap-left) h)))
 (block heap-left (_ h)
 	(let ret (get h heap ret))
+	(let th (get h heap first))
 	(give-lock h)
-	(go-to ret 0 0))
+	(go-to ret h th))
