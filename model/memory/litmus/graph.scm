@@ -506,6 +506,7 @@
 		(define (event-label e f)
 			(cond ((= f 1) (event-tid e)) ((= f 2) (event-kind e)) ((= f 3) (event-loc e)) ((= f 4) rlx) ((= f 5) (event-val e)) (else not-exclusive)))
 		(define label-fields '(1 2 3 4 5 10))
+		(define relation-fields '(0 6 7 8))
 		# the members of the field f, the first one put first
 		(define (members g f)
 			(cond
@@ -522,50 +523,76 @@
 			(append
 				(fold append '() (map (λ (f) (reverse (map (λ (m) (cons f (cdr m))) (members g f)))) '(8 7 6)))
 				(fold append '() (map (λ (i) (map (λ (f) (cons f (cdr (list-ref (members g f) i)))) '(10 5 4 3 2 1 0))) (reverse (iota 0 1 (length (g-events g))))))))
+		(define (unique xs) (fold (λ (out x) (if (member x out) out (append out (list x)))) '() xs))
+		(define (unary n) (if (= n 0) "mz" (app "ms" (unary (- n 1)))))
+		# proofs that the number of a field is a set, and that 2 such numbers differ: the theorems PREFIX_fsN and PREFIX_fnN_M
+		(define (field-set g n) (named g "_fs" n))
+		(define (field-ne g n m) (named g "_fn" n "_" m))
 		# a proof of `field G M = ..`
-		(define (field-proof m puts)
+		(define (field-proof g m puts)
 			(if (null? puts) 'field_empty
-				(lets ((n (caar puts)) (set (cdar puts)) (rest (field-proof m (cdr puts))))
-					(if (= m n) `(Teqtr (put_field_same ,(unary-set m) ,set) (lg_adjoin_eq ,rest))
-						`(Teqtr (put_field_other ,(unary-set n) ,(unary-set m) ,set ,(unary-ne n m)) ,rest)))))
+				(lets ((n (caar puts)) (set (cdar puts)) (rest (field-proof g m (cdr puts))))
+					(if (= m n) `(Teqtr (put_field_same ,(field-set g m) ,set) (lg_adjoin_eq ,rest))
+						`(Teqtr (put_field_other ,(field-set g n) ,(field-set g m) ,set ,(field-ne g n m)) ,rest)))))
 		# PREFIX_fN for each field N: what the field is
 		(define (add-fields u g)
-			(let ((ps (puts g)))
-				(fold (λ (u f) (add-theorem u (named g "_f" f) '() (string-append (field-text g f) " = " (chain (members g f))) (field-proof f ps)))
-					u (iota 0 1 16))))
+			(lets ((ps (puts g)) (all (iota 0 1 16)) (used (unique (map car ps)))
+					(u (fold (λ (u n) (add-theorem u (field-set g n) '() (string-append "is_set " (unary n)) (unary-set n))) u all))
+					(u (fold
+						(λ (u n)
+							(fold (λ (u m) (if (= n m) u (add-theorem u (field-ne g n m) '() (string-append "¬ " (unary n) " = " (unary m)) (unary-ne n m))))
+								u all))
+						u used)))
+				(fold (λ (u f) (add-theorem u (named g "_f" f) '() (string-append (field-text g f) " = " (chain (members g f))) (field-proof g f ps)))
+					u all)))
 		(define (position x xs) (let loop ((xs xs) (i 0)) (cond ((null? xs) #f) ((equal? (car xs) x) i) (else (loop (cdr xs) (+ i 1))))))
-		(define (unique xs) (fold (λ (out x) (if (member x out) out (append out (list x)))) '() xs))
 		# the numbers of the description, and the pairs of 2 of them
 		(define (numbers g) (unique (fold append '() (map (λ (e) (list (car e) (cadr e) (list-ref e 3) (list-ref e 4))) (g-events g)))))
 		(define (differences g) (let ((ns (numbers g))) (fold append '() (map (λ (a) (map (λ (b) (list a b)) (filter (λ (b) (not (= a b))) ns))) ns))))
-		# PREFIX_ne: the numbers are different
+		# a proof of `¬ a = b` for 2 numbers: the theorem PREFIX_neA_B
+		(define (ne g a b) (named g "_ne" a "_" b))
 		(define (add-differences u g)
-			(add-theorem u (named g "_ne") '()
-				(let ((ds (map (λ (d) (string-append "¬ " (numeral (car d)) " = " (numeral (cadr d)))) (differences g))))
-					(fold (λ (s d) (string-append "(" s " ∧ " d ")")) (car ds) (cdr ds)))
-				'(:steps (by lia))))
-		# a proof of `¬ a = b` for 2 numbers
-		(define (ne g a b)
-			(lets ((ds (differences g)) (n (length ds)) (k (position (list a b) ds))
-					(t (fold (λ (t i) `(ax_mp ,t anl)) (named g "_ne") (iota 0 1 (- n (+ k 1))))))
-				(if (= k 0) t `(ax_mp ,t anr))))
-		# a proof that the member i of the field f is in it
-		(define (member-proof g f i)
-			(lets ((ms (members g f)) (n (length ms)))
-				`(lg_member ,(named g "_f" f) ,(fold (λ (t j) `(lg_still ,t)) `(lg_last ,(cdr (list-ref ms i))) (iota 0 1 (- n (+ i 1)))))))
+			(fold (λ (u d) (add-theorem u (ne g (car d) (cadr d)) '() (string-append "¬ " (numeral (car d)) " = " (numeral (cadr d))) '(:steps (by lia))))
+				u (differences g)))
+		# a proof that the member i of the field f is in it: the theorem PREFIX_mF_I
+		(define (member-proof g f i) (named g "_m" f "_" i))
+		(define (add-members u g)
+			(fold
+				(λ (u f)
+					(lets ((ms (members g f)) (n (length ms)))
+						(fold
+							(λ (u i)
+								(add-theorem u (member-proof g f i) '()
+									(if (= f 0) (string-append (car (list-ref ms i)) " ∈ " (field-text g f))
+										(let ((p (list-ref (g-relation g f) i))) (app "related" (field-text g f) (numeral (car p)) (numeral (cadr p)))))
+									`(lg_member ,(named g "_f" f) ,(fold (λ (t j) `(lg_still ,t)) `(lg_last ,(cdr (list-ref ms i))) (iota 0 1 (- n (+ i 1)))))))
+							u (iota 0 1 n))))
+				u relation-fields))
 		(define (related-proof g f a b) (member-proof g f (position (list a b) (g-relation g f))))
 		# a proof of `related (ex_po G) a b` for a pair of the description, `ex_rf` and `ex_mo` likewise
 		(define (litmus-related g r a b) (related-proof g (cond ((eq? r 'po) 6) ((eq? r 'rf) 7) (else 8)) a b))
-		# a proof that the label of the event i in the field f is what the description says
 		(define (id-at g k) (event-id (list-ref (g-events g) k)))
 		(define (label-at g f k) (event-label (list-ref (g-events g) k) f))
 		(define (differ g k j) (ne g (car (list-ref (g-events g) k)) (car (list-ref (g-events g) j))))
-		# a proof that the event k is none of those before it
-		(define (new-proof g k) (fold (λ (t j) `(lg_absent ,(cdr (id-at g k)) ,t ,(differ g k j))) 'lg_none (iota 0 1 k)))
-		# a proof that the field f is a function on the events up to k
-		(define (table-ok g f k)
-			(if (< k 0) 'label_empty `(label_put ,(cdr (id-at g k)) ,(cdr (label-at g f k)) ,(new-proof g k) ,(table-ok g f (- k 1)))))
+		# a proof that the event k is none of those before it: the theorem PREFIX_newK
+		(define (new-proof g k) (named g "_new" k))
+		# a proof that the field f is a function on the events up to k: the theorem PREFIX_tF_K
+		(define (table-ok g f k) (if (< k 0) 'label_empty (named g "_t" f "_" k)))
+		(define (add-tables u g)
+			(fold
+				(λ (u k)
+					(lets ((before (chain (take (members g 0) k))) (upto (chain (take (members g 0) (+ k 1))))
+							(u (add-theorem u (new-proof g k) '() (string-append "¬ " (car (id-at g k)) " ∈ " before)
+								(fold (λ (t j) `(lg_absent ,(cdr (id-at g k)) ,t ,(differ g k j))) 'lg_none (iota 0 1 k)))))
+						(fold
+							(λ (u f)
+								(let ((table (chain (take (members g f) (+ k 1)))))
+									(add-theorem u (table-ok g f k) '() (string-append "function_on " upto " " table " ∧ domain_in " upto " " table)
+										`(label_put ,(cdr (id-at g k)) ,(cdr (label-at g f k)) ,(new-proof g k) ,(table-ok g f (- k 1))))))
+							u label-fields)))
+				u (iota 0 1 (length (g-events g)))))
 		(define (table-proof g f) `(lg_label ,(named g "_f" 0) ,(named g "_f" f) ,(table-ok g f (- (length (g-events g)) 1))))
+		# a proof that the label of the event i in the field f is what the description says
 		(define (label-proof g f i)
 			`(lg_value ,(named g "_f" f)
 				,(fold (λ (t j) `(label_put_other ,(cdr (id-at g j)) ,(cdr (id-at g i)) ,(cdr (label-at g f j)) ,(differ g j i) ,t))
@@ -710,7 +737,7 @@
 		(define (coherent-case g a b) `(lg_pair (!! lg_no_eco z w ,(not-related g 7 b a) ,(mo-from g b a) ,(fr-from g b a))))
 		# a proof that the graph is a set
 		(define (set-proof g)
-			(fold (λ (t p) `(ax_mp ,t (put_field_is_set ,(unary-set (car p)) ,(cdr p)))) 'empty_is_set (reverse (puts g))))
+			(fold (λ (t p) `(ax_mp ,t (put_field_is_set ,(field-set g (car p)) ,(cdr p)))) 'empty_is_set (reverse (puts g))))
 		(define (add-checks u g)
 			(lets ((n (g-name g)) (e (app "ex_E" n)) (thm (λ parts (apply named (cons g parts))))
 					(related (λ (f a b) (string-append "related " (relation-text g f) " " a " " b)))
@@ -776,4 +803,4 @@
 						`(!! lg_allowed x y ,(thm "_plain") ,(thm "_complete") ,(thm "_coherent"))))))
 		# The theorems of the litmus test g, a graph that raw memory allows, in the unit u: PREFIX_set, that the graph is a set,
 		# PREFIX_plain, that it is a `plain_graph`, PREFIX_allowed, that it is consistent with no undefined behaviour, and what these need
-		(define (litmus-plain u g) (add-checks (add-events (add-differences (add-fields u g) g) g) g))))
+		(define (litmus-plain u g) (pipe (add-fields u g) (add-differences g) (add-members g) (add-tables g) (add-events g) (add-checks g)))))
