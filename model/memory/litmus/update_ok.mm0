@@ -1,0 +1,21 @@
+import "../raw/raw.mm0";
+import "../exec/finite_graph.mm0";
+import "eval.mm0";
+
+--| An update alone, a graph that raw memory allows. 1 location, 0, with the init write 0 of the value 0, and 1 thread: an
+--| exclusive read that gets 0 (event 2) and an exclusive write of 1 right after it (event 4), the 2 an update in `rmw`.
+--| Both are `rlx`. It is `cas_ok` with no read after the update
+def update_ok_events: class = $ put_node (put_node (put_node empty_class
+  mz tid_init kind_write mz ord_rlx mz excl_no) u2 u1 kind_read mz ord_rlx mz excl_yes) u4 u1 kind_write mz ord_rlx u1 excl_yes $;
+--| `po`: the init write before the 2 others, and the read before the write
+def update_ok_po: class = $ put_po (put_po (put_po update_ok_events mz u2) mz u4) u2 u4 $;
+--| `rf` from the init write to the update, `mo` from the init write to the update, and `rmw`, the update
+def update_ok_graph: class = $ put_rmw (put_mo (put_rf update_ok_po mz u2) mz u4) u2 u4 $;
+--| The shape: the update reads from the init write and is after it in `mo`
+theorem update_ok_shape: $ related (ex_rmw update_ok_graph) u2 u4 ∧
+  (related (ex_rf update_ok_graph) mz u2 ∧ related (ex_mo update_ok_graph) mz u4) $;
+theorem update_ok_exclusive: $ ex_excl update_ok_graph u2 = excl_yes ∧ ex_excl update_ok_graph u4 = excl_yes $;
+theorem update_ok_values: $ ex_val update_ok_graph u2 = mz ∧ ex_val update_ok_graph u4 = u1 $;
+--| Raw memory allows it: the graph is consistent, with no undefined behaviour
+theorem update_ok_allowed: $ raw_consistent update_ok_graph ∧ ¬ raw_ub update_ok_graph $;
+theorem update_ok_graph_is_set: $ is_set update_ok_graph $;

@@ -1,0 +1,30 @@
+import "../raw/raw.mm0";
+import "../exec/finite_graph.mm0";
+import "eval.mm0";
+
+--| Message passing with a data race, a litmus test with undefined behaviour. 2 locations, 0 and 1, with the init writes 0 and 1
+--| of the value 0. The thread 1 writes 1 to the location 0 by a non-atomic write (event 2) and then 1 to the location 1 by a
+--| `rlx` write (event 4); the thread 2 reads the location 1 by a `rlx` read (event 8) and then the location 0 by a non-atomic
+--| read (event 10, in hexadecimal). Both reads get 1. It is `mp_sync` with no release and no acquire
+def race_events: class = $ put_node (put_node (put_node (put_node (put_node (put_node empty_class
+  mz tid_init kind_write mz ord_rlx mz excl_no) u1 tid_init kind_write u1 ord_rlx mz excl_no)
+  u2 u1 kind_write mz ord_na u1 excl_no) u4 u1 kind_write u1 ord_rlx u1 excl_no)
+  u8 u2 kind_read u1 ord_rlx u1 excl_no) u10 u2 kind_read mz ord_na u1 excl_no $;
+--| `po`: each init write before the 4 others, and the 2 events of each thread in their order
+def race_po: class = $ put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po race_events
+  mz u2) mz u4) mz u8) mz u10) u1 u2) u1 u4) u1 u8) u1 u10) u2 u4) u8 u10 $;
+--| `rf` from the writes of the thread 1, and `mo` from each init write to the write of its location
+def race_graph: class = $ put_mo (put_mo (put_rf (put_rf race_po u4 u8) u2 u10) mz u2) u1 u4 $;
+--| The shape: the thread 2 reads the flag that the thread 1 wrote last, and then what it wrote first
+theorem race_shape: $ (related (ex_po race_graph) u2 u4 ∧ related (ex_rf race_graph) u4 u8) ∧
+  (related (ex_po race_graph) u8 u10 ∧ related (ex_rf race_graph) u2 u10) $;
+--| The accesses of the data are non-atomic, those of the flag are `rlx`
+theorem race_orders: $ (ex_ord race_graph u2 = ord_na ∧ ex_ord race_graph u4 = ord_rlx) ∧
+  (ex_ord race_graph u8 = ord_rlx ∧ ex_ord race_graph u10 = ord_na) $;
+--| The 2 accesses of the data are of 2 threads, and happens-before orders them neither way
+theorem race_threads: $ ex_tid race_graph u2 = u1 ∧ ex_tid race_graph u10 = u2 $;
+theorem race_unordered: $ ¬ related (imm_hb race_graph) u2 u10 ∧ ¬ related (imm_hb race_graph) u10 u2 $;
+theorem race_reads_one: $ ex_val race_graph u8 = u1 ∧ ex_val race_graph u10 = u1 $;
+--| Undefined behaviour: the graph is consistent, and the 2 non-atomic accesses race, as nothing orders them in happens-before
+theorem race_ub: $ raw_ub race_graph $;
+theorem race_graph_is_set: $ is_set race_graph $;

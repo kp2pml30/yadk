@@ -1,0 +1,190 @@
+import "graph.mm0";
+import "raw.mm0";
+import "../exec/eco.mm0";
+import "../exec/within.mm0";
+
+--| The checks of a graph that is written out, with all that IMM has: orders, fences, dependencies and updates.
+--| `litmus-graph` of `eval.scm` writes the proofs of a litmus test from these. It bounds each relation of IMM from above by
+--| a relation that is written out, pair by pair: `hb` by `H`, the dependencies by `P`, `ar` by `T` and `ar ∪ addr` by `Q`.
+--| `T` is a strict order, so `ar` has no cycle; no `eco` goes back along `H`.
+--| `G` with the event `A`, as `put_event` of `exec/finite_graph`, exclusive or not as `X` says
+def put_node (G A T K L O V X: class): class = $ put_field (put_field (put_field (put_field (put_field (put_field (put_field G
+  mz A) (ms mz) (pair A T)) (ms (ms mz)) (pair A K)) (ms (ms (ms mz))) (pair A L)) (ms (ms (ms (ms mz)))) (pair A O))
+  (ms (ms (ms (ms (ms mz))))) (pair A V)) (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz)))))))))) (pair A X) $;
+--| `G` where `A` and `B` are the read and the write of an update, and where `B` depends on the read `A` by its value,
+--| its address or by control
+def put_rmw (G A B: class): class = $ put_field G (ms (ms (ms (ms (ms (ms (ms (ms (ms mz))))))))) (pair A B) $;
+def put_data (G A B: class): class = $ put_field G (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz))))))))))) (pair A B) $;
+def put_addr (G A B: class): class = $ put_field G (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz)))))))))))) (pair A B) $;
+def put_ctrl (G A B: class): class = $ put_field G (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz))))))))))))) (pair A B) $;
+--| The event `A` of the graph `G`, with all its labels
+def le_event (G A T K L O V X: class): wff = $ A ∈ ex_E G ∧ ((ex_tid G A = T ∧ ex_kind G A = K) ∧ (ex_loc G A = L ∧ ex_ord G A = O)) ∧
+  (ex_val G A = V ∧ ex_excl G A = X) $;
+theorem le_event_of (G A T K L O V X: class): $ A ∈ ex_E G $ > $ ex_tid G A = T $ > $ ex_kind G A = K $ > $ ex_loc G A = L $ >
+  $ ex_ord G A = O $ > $ ex_val G A = V $ > $ ex_excl G A = X $ > $ le_event G A T K L O V X $;
+theorem le_event_val (G A T K L O V X: class): $ le_event G A T K L O V X → ex_val G A = V $;
+theorem le_event_ord (G A T K L O V X: class): $ le_event G A T K L O V X → ex_ord G A = O $;
+theorem le_event_tid (G A T K L O V X: class): $ le_event G A T K L O V X → ex_tid G A = T $;
+theorem le_event_kind (G A T K L O V X: class): $ le_event G A T K L O V X → ex_kind G A = K $;
+theorem le_event_excl (G A T K L O V X: class): $ le_event G A T K L O V X → ex_excl G A = X $;
+--| What holds of the event `A` holds of `x` where `x = A`: each label is what it is, and is nothing else
+theorem le_E (G A T K L O V X: class) (x: set): $ le_event G A T K L O V X $ > $ x = A → x ∈ ex_E G $;
+theorem le_tid (G A T K L O V X: class) (x: set): $ le_event G A T K L O V X $ > $ x = A → ex_tid G x = T $;
+theorem le_tid_not (G A T K L O V X T2: class) (x: set): $ le_event G A T K L O V X $ > $ ¬ T = T2 $ > $ x = A → ¬ ex_tid G x = T2 $;
+theorem le_kind (G A T K L O V X: class) (x: set): $ le_event G A T K L O V X $ > $ x = A → ex_kind G x = K $;
+theorem le_kind_not (G A T K L O V X K2: class) (x: set): $ le_event G A T K L O V X $ > $ ¬ K = K2 $ > $ x = A → ¬ ex_kind G x = K2 $;
+theorem le_ord (G A T K L O V X: class) (x: set): $ le_event G A T K L O V X $ > $ x = A → ex_ord G x = O $;
+theorem le_ord_not (G A T K L O V X O2: class) (x: set): $ le_event G A T K L O V X $ > $ ¬ O = O2 $ > $ x = A → ¬ ex_ord G x = O2 $;
+theorem le_excl (G A T K L O V X: class) (x: set): $ le_event G A T K L O V X $ > $ x = A → ex_excl G x = X $;
+theorem le_excl_not (G A T K L O V X X2: class) (x: set): $ le_event G A T K L O V X $ > $ ¬ X = X2 $ > $ x = A → ¬ ex_excl G x = X2 $;
+theorem le_write (G A T L O V X: class): $ le_event G A T kind_write L O V X $ > $ A ∈ ex_W G $;
+theorem le_tid_ne (G A T K L O V X B T2 K2 L2 O2 V2 X2: class) (x y: set): $ le_event G A T K L O V X $ >
+  $ le_event G B T2 K2 L2 O2 V2 X2 $ > $ ¬ T = T2 $ > $ y = B → x = A → ¬ ex_tid G x = ex_tid G y $;
+theorem le_tid_eq (G A T K L O V X B K2 L2 O2 V2 X2: class) (x y: set): $ le_event G A T K L O V X $ >
+  $ le_event G B T K2 L2 O2 V2 X2 $ > $ y = B → x = A → ex_tid G x = ex_tid G y $;
+theorem le_loc_ne (G A T K L O V X B T2 K2 L2 O2 V2 X2: class) (x y: set): $ le_event G A T K L O V X $ >
+  $ le_event G B T2 K2 L2 O2 V2 X2 $ > $ ¬ L = L2 $ > $ y = B → x = A → ¬ ex_loc G x = ex_loc G y $;
+theorem le_loc_eq (G A T K L O V X B T2 K2 O2 V2 X2: class) (x y: set): $ le_event G A T K L O V X $ >
+  $ le_event G B T2 K2 L O2 V2 X2 $ > $ y = B → x = A → ex_loc G x = ex_loc G y $;
+theorem le_rf_pair (G A T L O V X B T2 O2 X2: class) (x y: set): $ le_event G A T kind_write L O V X $ >
+  $ le_event G B T2 kind_read L O2 V X2 $ >
+  $ y = B → x = A → ((x ∈ ex_W G ∧ y ∈ ex_R G) ∧ (ex_loc G x = ex_loc G y ∧ ex_val G x = ex_val G y)) $;
+--| How a class that is 2 conditions, or 1 of 2, is entered and left
+theorem le_both (a p q r: wff): $ r ↔ p ∧ q $ > $ a → p $ > $ a → q $ > $ a → r $;
+theorem le_not_left (a p q r: wff): $ r ↔ p ∧ q $ > $ a → ¬ p $ > $ a → ¬ r $;
+theorem le_not_right (a p q r: wff): $ r ↔ p ∧ q $ > $ a → ¬ q $ > $ a → ¬ r $;
+theorem le_left (a p q r: wff): $ r ↔ p ∨ q $ > $ a → p $ > $ a → r $;
+theorem le_right (a p q r: wff): $ r ↔ p ∨ q $ > $ a → q $ > $ a → r $;
+theorem le_neither (a p q r: wff): $ r ↔ p ∨ q $ > $ a → ¬ p $ > $ a → ¬ q $ > $ a → ¬ r $;
+theorem le_none3 (a p q r: wff): $ a → ¬ p $ > $ a → ¬ q $ > $ a → ¬ r $ > $ a → ¬ (p ∨ q ∨ r) $;
+--| More of how the cases are put together
+theorem le_and1 (a f g: wff): $ a → f $ > $ a → g $ > $ a → f ∧ g $;
+theorem le_imp_yes1 (a s f: wff): $ a → f $ > $ a → s → f $;
+theorem le_imp_no1 (a s f: wff): $ a → ¬ s $ > $ a → s → f $;
+theorem le_imp_yes2 (a b s f: wff): $ b → a → f $ > $ b → a → s → f $;
+theorem le_imp_no2 (a b s f: wff): $ b → a → ¬ s $ > $ b → a → s → f $;
+theorem le_imp_have2 (a b s f: wff): $ b → a → s $ > $ b → a → ¬ s → f $;
+theorem le_contra_x (c d s p q: wff): $ s → p ∧ q $ > $ c → ¬ p $ > $ d → c → ¬ s $;
+theorem le_contra_y (c d s p q: wff): $ s → p ∧ q $ > $ d → ¬ q $ > $ d → c → ¬ s $;
+theorem le_cases2 (p q r s: wff): $ s → p ∧ q $ > $ p → q → s → r $ > $ s → r $;
+theorem le_then (p q r: wff): $ p → q $ > $ q → r $ > $ p → r $;
+theorem le_differ (A B: class) (x y: set): $ ¬ B = A $ > $ y = B → x = A → ¬ y = x $;
+theorem le_not_rel (R A B: class) (x y: set): $ ¬ related R B A $ > $ y = B → x = A → ¬ related R y x $;
+theorem le_stop_left (R D B: class) (z: set): $ ¬ related R D B $ > $ z = D → ¬ related R z B $;
+theorem le_stop_right (R U V: class) (v: set): $ ¬ related R U V $ > $ v = V → ¬ related R U v $;
+--| `z` is not before `B` in `R`, or is after `A` or before `B` in `S`
+theorem le_leaf_no (R S A D B: class) (z: set): $ ¬ related R D B $ > $ z = D → (¬ related R z B ∨ related S A z ∨ related S z B) $;
+theorem le_leaf_mid (R S A D B: class) (z: set): $ related S A D $ > $ z = D → (¬ related R z B ∨ related S A z ∨ related S z B) $;
+theorem le_leaf_last (R S A D B: class) (z: set): $ related S D B $ > $ z = D → (¬ related R z B ∨ related S A z ∨ related S z B) $;
+--| The parts of a well formed graph that `lg_wf_po` and the like of `graph.mm0` leave. `rmw`: from an exclusive read to an
+--| exclusive write of its location, the next event in `po`; each exclusive write has one; only accesses are exclusive
+theorem le_imm_case (G A B: class) (x y z: set): $ related (ex_po G) A z → ¬ related (ex_po G) z B $ >
+  $ x = A ∧ y = B → related (ex_po G) x z → ¬ related (ex_po G) z y $;
+theorem le_wf_rmw (G: class) {x y z: set}: $ relation_on (ex_E G) (ex_rmw G) $ >
+  $ related (ex_rmw G) x y → ((x ∈ ex_Rex G ∧ y ∈ ex_Wex G) ∧ (related (ex_po G) x y ∧ ex_loc G x = ex_loc G y)) $ >
+  $ related (ex_rmw G) x y → related (ex_po G) x z → ¬ related (ex_po G) z y $ >
+  $ y ∈ ex_E G → (¬ y ∈ ex_Wex G ∨ ∃ x related (ex_rmw G) x y) $ >
+  $ x ∈ ex_E G → (ex_excl G x = excl_no ∨ (ex_excl G x = excl_yes ∧ x ∈ ex_access G)) $ > $ wf_rmw G $;
+theorem le_wf_orders (G: class) {x: set}:
+  $ x ∈ ex_E G → (is_order (ex_ord G x) ∧ (x ∈ ex_access G → ¬ ex_ord G x = ord_sc)) $ > $ wf_orders G $;
+--| An execution of IMM: the dependencies are from a read along `po`, `ctrl` goes on along `po`, there are no `casdep` and no strong writes,
+--| an init write is `na` or `rlx`, and a fence is at least `acq` or at least `rel`
+theorem le_wf_deps (G: class) {x y z: set}: $ relation_on (ex_E G) (imm_data G) $ > $ relation_on (ex_E G) (imm_addr G) $ >
+  $ relation_on (ex_E G) (imm_ctrl G) $ > $ imm_casdep G = empty_class $ >
+  $ related (imm_data G) x y → (x ∈ ex_R G ∧ (related (ex_po G) x y ∧ y ∈ ex_W G)) $ >
+  $ related (imm_addr G) x y → (x ∈ ex_R G ∧ (related (ex_po G) x y ∧ y ∈ ex_access G)) $ >
+  $ related (imm_ctrl G) x y → (x ∈ ex_R G ∧ related (ex_po G) x y) $ >
+  $ related (imm_ctrl G) x z → related (ex_po G) z y → related (imm_ctrl G) x y $ > $ imm_wf_deps G $;
+theorem le_imm_wf (G: class) {x: set}: $ ex_wf G $ > $ imm_wf_deps G $ > $ imm_Wstrong G = empty_class $ >
+  $ x ∈ ex_E G → ((x ∈ ex_init G → ex_ord G x = ord_na ∨ ex_ord G x = ord_rlx) ∧
+    (x ∈ ex_F G → at_least_acq (ex_ord G x) ∨ at_least_rel (ex_ord G x))) $ > $ imm_wf G $;
+--| `sw` is from a barrier to an acquire read, or to an acquire fence after a read
+theorem le_sw_at (G: class) (a b: set) {r: set}: $ ex_wf G $ > $ related (imm_sw G) a b →
+  a ∈ raw_barrier G ∧ (b ∈ imm_Racq G ∨ (b ∈ imm_Facq G ∧ ∃ r (r ∈ ex_R G ∧ related (ex_po G) r b))) $;
+theorem le_sw_events (G: class) (a b: set): $ ex_wf G $ > $ related (imm_sw G) a b → a ∈ ex_E G ∧ b ∈ ex_E G $;
+theorem le_sw_no_to (G: class) (x y: set) (c d: wff): $ ex_wf G $ > $ d → ¬ y ∈ imm_Racq G $ > $ d → ¬ y ∈ imm_Facq G $ >
+  $ d → c → ¬ related (imm_sw G) x y $;
+theorem le_sw_no_read (G B: class) (x y: set) {r: set} (c: wff): $ ex_wf G $ > $ y = B → ¬ y ∈ imm_Racq G $ >
+  $ related (ex_po G) r B → ¬ r ∈ ex_R G $ > $ y = B → c → ¬ related (imm_sw G) x y $;
+--| `hb` is in a transitive `H` that has `po` and `sw`
+theorem le_hb (G H: class) (a b: set) {x y z: set}: $ related (ex_po G) x y → related H x y $ >
+  $ related (imm_sw G) x y → related H x y $ > $ related H x y → related H y z → related H x z $ >
+  $ related (imm_hb G) a b → related H a b $;
+--| `eco` from `B` doesn't reach `A`, as `lg_no_eco` of `graph.mm0` has it, of the events and not of variables
+theorem le_no_eco (G B A: class) {z w: set}: $ is_set B $ > $ is_set A $ > $ ¬ related (ex_rf G) B A $ >
+  $ related (ex_mo G) B z → ¬ (z = A ∨ related (ex_rf G) z A) $ >
+  $ related (ex_rf G) w B → related (ex_mo G) w z → ¬ (z = A ∨ related (ex_rf G) z A) $ > $ ¬ related (imm_eco G) B A $;
+--| Coherence: `H` has `hb`, is irreflexive, and no `eco` goes back along it
+theorem le_coherent (G H: class) {x y: set}: $ related (imm_hb G) x y → related H x y $ >
+  $ related H x y → ¬ y = x ∧ ¬ related (imm_eco G) y x $ > $ imm_coherent G $;
+--| Atomicity: a write `z` after the one that the read `x` of an update reads from is not before the write `y` of the update,
+--| or is in `po` with 1 of them
+theorem le_atomic_case (G A B: class) (x y z w: set):
+  $ related (ex_rf G) w A → related (ex_mo G) w z → (¬ related (ex_mo G) z B ∨ related (ex_po G) A z ∨ related (ex_po G) z B) $ >
+  $ x = A ∧ y = B → related (ex_rf G) w x → related (ex_mo G) w z →
+    (¬ related (ex_mo G) z y ∨ related (ex_po G) x z ∨ related (ex_po G) z y) $;
+theorem le_atomic (G: class) {x y z w: set}: $ ex_wf G $ >
+  $ related (ex_rmw G) x y → related (ex_rf G) w x → related (ex_mo G) w z →
+    (¬ related (ex_mo G) z y ∨ related (ex_po G) x z ∨ related (ex_po G) z y) $ > $ imm_atomic G $;
+--| The parts of `ar`. A pair of `po` that is not in `bob`
+theorem le_no_bob (G: class) (x y: set) (c d: wff): $ d → ¬ y ∈ imm_Wrel G $ > $ c → ¬ x ∈ imm_Racq G $ > $ d → ¬ y ∈ ex_F G $ >
+  $ c → ¬ x ∈ ex_F G $ > $ d → c → (¬ x ∈ imm_Wrel G ∨ ¬ y ∈ ex_W G ∨ ¬ ex_loc G x = ex_loc G y) $ >
+  $ d → c → ¬ related (imm_bob G) x y $;
+--| `ppo` is from a read to a write in a transitive `P` that has the dependencies and `rfi`
+theorem le_ppo (G P: class) (a b: set) {x y z: set}: $ related (imm_data G) x y → related P x y $ >
+  $ related (imm_ctrl G) x y → related P x y $ >
+  $ related (imm_addr G) x y → related P x y ∧ (related (ex_po G) y z → related P x z) $ > $ imm_casdep G = empty_class $ >
+  $ related (ex_po G) x y → x ∈ ex_Rex G → related P x y $ > $ related (ex_rf G) x y → related (ex_po G) x y → related P x y $ >
+  $ related P x y → related P y z → related P x z $ >
+  $ related (imm_ppo G) a b → a ∈ ex_R G ∧ (related P a b ∧ b ∈ ex_W G) $;
+theorem le_ppo_in (P T: class) (x y: set) (s p q: wff): $ s → p ∧ (related P x y ∧ q) $ >
+  $ related P x y → p → q → related T x y $ > $ s → related T x y $;
+theorem le_no_detour (G A B: class) (x y: set) {z: set}:
+  $ related (ex_mo G) A z → (¬ related (ex_rf G) z B ∨ related (ex_po G) A z ∨ related (ex_po G) z B) $ >
+  $ y = B → x = A → ¬ related (compose (imm_moe G) (imm_rfe G)) x y $;
+--| `psc` is between `sc` fences
+theorem le_psc_at (G: class) (a b: set): $ related (imm_psc G) a b → a ∈ imm_Fsc G ∧ b ∈ imm_Fsc G $;
+theorem le_psc_events (G: class) (a b: set): $ related (imm_psc G) a b → a ∈ ex_E G ∧ b ∈ ex_E G $;
+theorem le_psc_u (G U: class) (u v: set) (p: wff): $ p → ¬ related (imm_eco G) U v $ > $ u = U → p → ¬ related (imm_eco G) u v $;
+theorem le_no_psc (G H A B: class) (x y: set) {u v: set}: $ related (imm_hb G) u v → related H u v $ >
+  $ related H A u → related H v B → ¬ related (imm_eco G) u v $ > $ y = B → x = A → ¬ related (imm_psc G) x y $;
+--| `ar` is in `T`, by its parts; and it has no cycle where `T` is a strict order
+theorem le_ar (G T: class) (x y: set): $ related (ex_rf G) x y → ¬ related (ex_po G) x y → related T x y $ >
+  $ related (ex_po G) x y → related (imm_bob G) x y → related T x y $ > $ related (imm_ppo G) x y → related T x y $ >
+  $ related (ex_po G) x y → related (compose (imm_moe G) (imm_rfe G)) x y → related T x y $ >
+  $ related (imm_psc G) x y → related T x y $ > $ imm_Wstrong G = empty_class $ > $ related (imm_ar G) x y → related T x y $;
+theorem le_acyclic (G T: class) {x y z: set}: $ related (imm_ar G) x y → related T x y $ >
+  $ related T x x → ¬ related T x x $ > $ related T x y → related T y z → related T x z $ > $ acyclic (imm_ar G) $;
+--| Publication: `Q` is transitive and has `ar` and `addr`; a write `x` before a barrier `y` is not after `y` in `mo` or `fr`,
+--| nor after what `y` is before in `Q`
+theorem le_pub_at (G C A: class) (x z: set) {w: set}: $ ¬ related (ex_mo G) C A $ >
+  $ related (ex_rf G) w C → ¬ related (ex_mo G) w A $ >
+  $ z = C → x = A → ¬ related (ex_mo G) z x ∧ ¬ related (ex_fr G) z x $;
+theorem le_pub_case (Q A B: class) (x y z: set) (s t r: wff): $ z = B → x = A → r $ > $ related Q B z → x = A → r $ >
+  $ x = A ∧ y = B → s → t → (z = y ∨ related Q y z) → r $;
+theorem le_publication (G Q: class) {x y z: set}: $ ex_wf G $ > $ related (imm_ar G) x y → related Q x y $ >
+  $ related (imm_addr G) x y → related Q x y $ > $ related Q x y → related Q y z → related Q x z $ >
+  $ related (ex_po G) x y → x ∈ ex_W G → y ∈ raw_barrier G → (z = y ∨ related Q y z) →
+    ¬ related (ex_mo G) z x ∧ ¬ related (ex_fr G) z x $ > $ raw_publication G $;
+--| No race: of each 2 events, they are 1, or 1 is no access, or of 2 locations, or both read, or both are atomic,
+--| or `hb` orders them
+theorem le_no_race (G: class) (x y: set) (c d: wff): $ d → c → (x = y ∨ ¬ x ∈ ex_access G ∨ ¬ y ∈ ex_access G ∨
+  ¬ ex_loc G x = ex_loc G y ∨ (¬ x ∈ ex_W G ∧ ¬ y ∈ ex_W G) ∨ (¬ ex_ord G x = ord_na ∧ ¬ ex_ord G y = ord_na) ∨
+  related (imm_hb G) x y ∨ related (imm_hb G) y x) $ > $ d → c → ¬ ex_race G (imm_hb G) x y $;
+theorem le_no_ub (G: class) {x y: set}: $ x ∈ ex_E G → y ∈ ex_E G → ¬ ex_race G (imm_hb G) x y $ > $ ¬ raw_ub G $;
+--| `hb` from below: `po`, `sw` from a release write to an acquire read that reads from it, and a path of these
+theorem le_hb_po (G A B: class) (x y: set): $ related (ex_po G) A B $ > $ y = B → x = A → related (imm_hb G) x y $;
+theorem le_hb_sw (G: class) (x y: set) (c d: wff): $ c → x ∈ imm_Wrel G $ > $ d → y ∈ imm_Racq G $ >
+  $ d → c → related (ex_rf G) x y $ > $ d → c → related (imm_hb G) x y $;
+theorem le_hb_then (G M: class) (x y: set) {z: set} (c d: wff): $ is_set M $ > $ z = M → c → related (imm_hb G) x z $ >
+  $ d → z = M → related (imm_hb G) z y $ > $ d → c → related (imm_hb G) x y $;
+--| What `H`, which has `hb`, doesn't order, `hb` doesn't
+theorem le_not_hb (G H A B: class) {x y: set}: $ related (imm_hb G) x y → related H x y $ > $ is_set A $ > $ is_set B $ >
+  $ ¬ related H A B $ > $ ¬ related (imm_hb G) A B $;
+--| A race, which is undefined behaviour: 2 accesses of 1 location, a write and one that is not atomic among them,
+--| that `H`, which has `hb`, doesn't order
+theorem le_race (G H A B: class) {x y: set}: $ raw_consistent G $ > $ related (imm_hb G) x y → related H x y $ >
+  $ is_set A $ > $ is_set B $ >
+  $ y = B → x = A → ((x ∈ ex_access G ∧ y ∈ ex_access G) ∧ ex_loc G x = ex_loc G y) ∧
+    ((x ∈ ex_W G ∨ y ∈ ex_W G) ∧ (ex_ord G x = ord_na ∨ ex_ord G y = ord_na)) $ >
+  $ ¬ A = B $ > $ ¬ related H A B $ > $ ¬ related H B A $ > $ raw_ub G $;

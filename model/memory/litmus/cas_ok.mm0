@@ -1,0 +1,23 @@
+import "../raw/raw.mm0";
+import "../exec/finite_graph.mm0";
+import "eval.mm0";
+
+--| A compare and swap that succeeds, a litmus test that raw memory allows. 1 location, 0, with the init write 0 of the value 0,
+--| and 1 thread: an exclusive read that gets 0 (event 2), an exclusive write of 1 right after it (event 4), the 2 an update
+--| in `rmw`, and then a read that gets 1 (event 8). All are `rlx`
+def cas_ok_events: class = $ put_node (put_node (put_node (put_node empty_class
+  mz tid_init kind_write mz ord_rlx mz excl_no) u2 u1 kind_read mz ord_rlx mz excl_yes)
+  u4 u1 kind_write mz ord_rlx u1 excl_yes) u8 u1 kind_read mz ord_rlx u1 excl_no $;
+--| `po`: the init write before the 3 others, and those in their order
+def cas_ok_po: class = $ put_po (put_po (put_po (put_po (put_po (put_po cas_ok_events mz u2) mz u4) mz u8) u2 u4) u2 u8) u4 u8 $;
+--| `rf` from the init write to the update and from the update to the last read, `mo` from the init write to the update,
+--| and `rmw`, the update
+def cas_ok_graph: class = $ put_rmw (put_mo (put_rf (put_rf cas_ok_po mz u2) u4 u8) mz u4) u2 u4 $;
+--| The shape: the update reads from the init write, and the read after it reads from the update
+theorem cas_ok_shape: $ (related (ex_rmw cas_ok_graph) u2 u4 ∧ related (ex_rf cas_ok_graph) mz u2) ∧
+  (related (ex_po cas_ok_graph) u4 u8 ∧ related (ex_rf cas_ok_graph) u4 u8) $;
+theorem cas_ok_exclusive: $ ex_excl cas_ok_graph u2 = excl_yes ∧ ex_excl cas_ok_graph u4 = excl_yes $;
+theorem cas_ok_values: $ (ex_val cas_ok_graph u2 = mz ∧ ex_val cas_ok_graph u4 = u1) ∧ ex_val cas_ok_graph u8 = u1 $;
+--| Raw memory allows it: the graph is consistent, with no undefined behaviour
+theorem cas_ok_allowed: $ raw_consistent cas_ok_graph ∧ ¬ raw_ub cas_ok_graph $;
+theorem cas_ok_graph_is_set: $ is_set cas_ok_graph $;
