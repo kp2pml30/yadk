@@ -1,5 +1,5 @@
 import "thread.mm0";
-import "../../memory/raw/raw.mm0";
+import "../../memory/raw/reuse.mm0";
 
 --| The runs of threads over the model of raw memory.
 --| `T` is a thread of `G` with the actions `S`, `N` of them: `F` numbers its events in the order of `po`, and they have the labels and the
@@ -31,9 +31,9 @@ def ym_runs (P L T M G: class) (.t .x .b .s: set): wff = $ (raw_consistent G ∧
 def ym_overlap (L M: class) (.a .k .b .n: set): wff = $
   ∃ a ∃ k ∃ b (((L = ym_octet b ∧ M = ym_word a k) ∨ (L = ym_word a k ∧ M = ym_octet b)) ∧ (¬ paLT b a ∧ paLT b (pAdd a k))) ∨
   ∃ a ∃ k ∃ b ∃ n ((L = ym_word a k ∧ M = ym_word b n) ∧ (¬ L = M ∧ (paLT a (pAdd b n) ∧ paLT b (pAdd a k)))) $;
---| Mixing: accesses of threads, of 2 locations that overlap. As in `memory/object` it doesn't go by happens-before
-def ym_mixed (G: class) (.x .y: set): wff = $ ∃ x ∃ y (((x ∈ ex_access G ∧ ¬ x ∈ ex_init G) ∧ (y ∈ ex_access G ∧ ¬ y ∈ ex_init G)) ∧
-  ym_overlap (ex_loc G x) (ex_loc G y)) $;
---| Undefined behaviour of threads: a run with a race, with mixing, or with a thread that is stuck or wrong
-def ym_ub (P T M: class) (.l .g .t .b .s: set): wff = $ ∃ l ∃ g ((yb_layout P l ∧ ym_runs P l T M g) ∧ (raw_ub g ∨ ym_mixed g ∨
+--| The locations that share octets, for `raw_reuse`
+def ym_shared {.x .y: set}: class = $ relation x y (ym_overlap x y) $;
+--| Undefined behaviour of threads: a run with a race, with octets under 2 locations that `raw_reuse` forbids, or with a thread that is
+--| stuck or wrong
+def ym_ub (P T M: class) (.l .g .t .b .s: set): wff = $ ∃ l ∃ g ((yb_layout P l ∧ ym_runs P l T M g) ∧ (raw_ub g ∨ raw_reuse g ym_shared ∨
   ∃ t ∃ b ∃ s (pair t b ∈ T ∧ ym_thread_at P l M g t b s ∧ (ym_stuck P l M s ∨ ym_wrong s)))) $;

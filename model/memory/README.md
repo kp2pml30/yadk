@@ -12,6 +12,7 @@ Each model is a directory with a main file `NAME/NAME.mm0`. In `NAME.mm0` is wha
 | `exec/derived` | `ex_same_loc`, `ex_same_tid`, `ex_other_tid`; `internal G R` and `external G R`; `ex_po_loc`, `ex_fr`, `ex_eco`, `ex_rfi`, `ex_rfe`, `ex_moe`, `ex_fre`. `ex_race G H a b` and `racy G H`, for the happens-before `H` of a model |
 | `exec/trace` | `thread_trace G t s`: `s` is the sequence of the labels of a thread; `runs P G`: `G` is a run of the program `P`; `runs_from P M G`: also from the initial memory `M`, which no model asks for yet; `prefix_closed P`: a thread of `P` may stop anywhere. `object` adds 1 event at a time, and for a `P` that is not so a thread of 2 events or more may be out of its reach |
 | `exec/eco`, `exec/within` | `ex_eco_into_write`: `eco` into a write is 1 step of `mo` or `fr`; rules for a chain of relations inside a transitive one |
+| `exec/finite_graph` | Graphs that are written out, 1 event and 1 pair at a time: `put_event`, `put_po`, `put_rf`, `put_mo`, and what their fields and labels are |
 
 A graph is 1 class of pairs of a number and a member, and `field G N` is its part with the number `N`. The fields here have the numbers
 up to 10, a model adds fields with the numbers from 11 on, and the empty class is the graph with no events (`ex_wf_empty`).

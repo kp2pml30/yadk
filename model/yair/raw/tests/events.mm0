@@ -1,0 +1,58 @@
+import "raw.mm0";
+import "../../../memory/exec/finite_graph.mm0";
+import "../../../memory/single/raw.mm0";
+
+--| A graph of 3 events, `raw_block` of `raw.mm0` in the thread 1: the init write of 0 to the octet 8, the store of 1 and the load that reads it
+def raw_graph: class = $ put_mo (put_rf (put_po (put_po (put_po
+  (put_event (put_event (put_event empty_class mz tid_init kind_write (ym_octet u8) ord_na mz)
+    u1 u1 kind_write (ym_octet u8) ord_na u1) u2 u1 kind_read (ym_octet u8) ord_na u1)
+  mz u1) mz u2) u1 u2) u1 u2) mz u1 $;
+theorem raw_graph_is_set: $ is_set raw_graph $;
+theorem raw_graph_consistent: $ single_consistent raw_graph ∧ raw_consistent raw_graph $;
+theorem raw_graph_no_race: $ ¬ raw_ub raw_graph $;
+--| The program whose 1 block, with the name 0, has the body `K`; its layout, a thread 1 that starts with the block, and a memory with the
+--| octet 0 at the address 8
+def raw_prog (K: class): class = $ adjoin_class empty_class (pr mz (pr mz K)) $;
+def raw_layout: class = $ adjoin_class empty_class (pr mz mz) $;
+def raw_threads: class = $ adjoin_class empty_class (pair u1 mz) $;
+def raw_mem: class = $ adjoin_class empty_class (pair u8 mz) $;
+theorem raw_prog_layout (K: class): $ yb_layout (raw_prog K) raw_layout $;
+theorem raw_prog_wf (K: class): $ is_set K $ > $ ym_wf (raw_prog K) raw_threads raw_mem $;
+--| In `raw_graph` the thread is at the end of `raw_block`, and the graph is a run
+theorem raw_events_end {s: set}: $ ∃ s (s = ym_state raw_names raw_deps (single_class u1) mz raw_actions u2 mz ∧
+  ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph u1 mz s) $;
+theorem raw_events_run: $ ym_runs (raw_prog raw_block) raw_layout raw_threads raw_mem raw_graph $;
+--| A block that divides 1 by 0. The thread goes on after the division, and is wrong from there
+def raw_div: class = $ yb_let mz (yb_const u8 u1) (yb_let u1 (yb_const u8 mz) (yb_let u2 (yb_divu mz u1) mz)) $;
+theorem raw_div_wrong (P L M B: class) {s: set}: $ pr B (pr mz raw_div) ∈ P → ∃ s (ym_at P L M B s ∧ ym_wrong s) $;
+theorem raw_div_ub: $ ym_ub (raw_prog raw_div) raw_threads raw_mem $;
+--| With nothing mapped the program of `raw_block` is well formed and has undefined behaviour, by the thread that is stuck
+theorem raw_unmapped_wf: $ ym_wf (raw_prog raw_block) raw_threads empty_class $;
+theorem raw_unmapped_ub: $ ym_ub (raw_prog raw_block) raw_threads empty_class $;
+--| A block that stores the word 1 of 8 octets at the address `A` with `rel`, and loads it with `acq`
+def raw_word_rest: class = $ yb_do (ym_store mz u8 u8 u1 ord_rel) (yb_let u2 (ym_load mz u8 u8 ord_acq) mz) $;
+def raw_word_block (A: class): class = $ yb_let mz (yb_const u40 A) (yb_let u1 (yb_const u40 u1) raw_word_rest) $;
+def raw_word_names (A: class): class =
+  $ adjoin_class (adjoin_class empty_class (pair mz (pr (yb_bv u40) A))) (pair u1 (pr (yb_bv u40) u1)) $;
+--| Each access is 1 action on the whole word
+def raw_word_actions: class = $ adjoin_class
+  (adjoin_class empty_class (pair mz (ym_action (ym_label kind_write (ym_word u8 u8) ord_rel u1) empty_class empty_class empty_class)))
+  (pair u1 (ym_action (ym_label kind_read (ym_word u8 u8) ord_acq u1) empty_class empty_class empty_class)) $;
+theorem raw_word_ends (P L M B: class) {s: set}: $ pr B (pr mz (raw_word_block u8)) ∈ P ∧ ym_mapped M u8 u8 →
+  ∃ s (s = ym_state (adjoin_class (raw_word_names u8) (pair u2 (pr (yb_bv u40) u1))) (adjoin_class empty_class (pair u2 u1)) empty_class mz
+    raw_word_actions u2 mz ∧ ym_at P L M B s) $;
+--| At the address 9 the thread is stuck, whatever is mapped
+theorem raw_word_odd (P L M B: class) {s: set}: $ pr B (pr mz (raw_word_block (Tb1 u4))) ∈ P → ∃ s (ym_at P L M B s ∧ ym_stuck P L M s) $;
+--| A memory with a 0 everywhere, so the premise of `raw_word_ends` can hold
+def raw_zeros {.a .v: set}: class = $ relationClass a v (v = mz) $;
+theorem raw_zeros_mapped: $ ym_mapped raw_zeros u8 u8 $;
+--| `a` is an access of a thread, of the kind `T` and the location `L`
+def raw_is (G: class) (a: set) (T L: class): wff = $ raw_own G a ∧ ex_kind G a = T ∧ ex_loc G a = L $;
+--| 1 thread stores the octet 8 and then loads the word of 8 octets there. It has no other store, so the load is stale
+theorem raw_octet_stale (G: class) (a b: set) {v: set}: $ single_consistent G ∧ imm_wf G →
+  raw_is G a kind_write (ym_octet u8) ∧ raw_is G b kind_read (ym_word u8 u8) ∧ related (ex_po G) a b →
+  ∀ v (v ∈ ex_W G ∧ ¬ v ∈ ex_init G → v = a) → raw_stale G ym_shared ∧ raw_reuse G ym_shared $;
+--| With a store `c` of the word between the 2, and no more accesses, no undefined behaviour of reuse is left
+theorem raw_octet_fresh (G: class) (a b c: set) {x: set}:
+  $ raw_is G a kind_write (ym_octet u8) ∧ raw_is G c kind_write (ym_word u8 u8) ∧ raw_is G b kind_read (ym_word u8 u8) →
+  related (ex_po G) a c ∧ related (ex_po G) c b → ∀ x (raw_own G x → x = a ∨ x = c ∨ x = b) → ¬ raw_reuse G ym_shared $;
