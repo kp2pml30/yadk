@@ -1051,22 +1051,28 @@
 		(theorem F rg_word_names_set ((A class)) #"is_set (raw_word_names A)" '(ax_mp (ax_mp empty_is_set ym_adjoin_set) ym_adjoin_set))
 		(theorem F rg_word_pairs1 ((V class)) #"raw_pairs (adjoin_class empty_class (pair mz (pr (yb_bv u40) V)))" '(raw_pairs_adjoin raw_set0 raw_pr_set raw_pairs_none))
 		(theorem F rg_word_pairs ((A class)) #"raw_pairs (raw_word_names A)" '(raw_pairs_adjoin raw_set1 raw_pr_set rg_word_pairs1))
-		(theorem F rg_at_word ((P L M B A class) (ha #"is_set A") (hb #"yb_bits u40 A"))
-			#"pr B (pr mz (raw_word_block A)) ∈ P → raw_here P L M B (raw_word_names A) empty_class empty_class mz empty_class mz raw_word_rest"
+		# Behind the 2 constants
+		(theorem F rg_at_names ((P L M B A K class) (hk #"is_set K") (ha #"is_set A") (hb #"yb_bits u40 A"))
+			#"pr B (pr mz (yb_let mz (yb_const u40 A) (yb_let u1 (yb_const u40 u1) K))) ∈ P → raw_here P L M B (raw_word_names A) empty_class empty_class mz empty_class mz K"
 			(proof
-				(a #"pr B (pr mz (raw_word_block A)) ∈ P → raw_here P L M B empty_class empty_class empty_class mz empty_class mz (raw_word_block A)" (raw_here_start raw_pr_set))
-				(a2 #"raw_here P L M B empty_class empty_class empty_class mz empty_class mz (raw_word_block A) → raw_here P L M B empty_class empty_class empty_class mz empty_class mz (yb_let mz (yb_const u40 A) (yb_let u1 (yb_const u40 u1) raw_word_rest))" Lid)
+				(a #"pr B (pr mz (yb_let mz (yb_const u40 A) (yb_let u1 (yb_const u40 u1) K))) ∈ P → raw_here P L M B empty_class empty_class empty_class mz empty_class mz (yb_let mz (yb_const u40 A) (yb_let u1 (yb_const u40 u1) K))" (raw_here_start raw_pr_set))
+				(a2 #"raw_here P L M B empty_class empty_class empty_class mz empty_class mz (yb_let mz (yb_const u40 A) (yb_let u1 (yb_const u40 u1) K)) → raw_here P L M B empty_class empty_class empty_class mz empty_class mz (yb_let mz (yb_const u40 A) (yb_let u1 (yb_const u40 u1) K))" Lid)
 				(p1 #"ym_pure P L (yb_const u40 A) empty_class empty_class (pr (yb_bv u40) A) empty_class" (ax_mp hb (raw_const raw_set40 ha)))
 				(e1 #"yb_set empty_class mz (pr (yb_bv u40) A) = adjoin_class empty_class (pair mz (pr (yb_bv u40) A))" (raw_set_new raw_set0 raw_pr_set raw_pairs_none raw_absent_none))
 				(d1 #"ym_deps_set empty_class mz empty_class = empty_class" (raw_deps_none raw_pairs_none raw_absent_none))
-				(b #"raw_here P L M B empty_class empty_class empty_class mz empty_class mz (yb_let mz (yb_const u40 A) (yb_let u1 (yb_const u40 u1) raw_word_rest)) → raw_here P L M B (adjoin_class empty_class (pair mz (pr (yb_bv u40) A))) empty_class empty_class mz empty_class mz (yb_let u1 (yb_const u40 u1) raw_word_rest)"
+				(b #"raw_here P L M B empty_class empty_class empty_class mz empty_class mz (yb_let mz (yb_const u40 A) (yb_let u1 (yb_const u40 u1) K)) → raw_here P L M B (adjoin_class empty_class (pair mz (pr (yb_bv u40) A))) empty_class empty_class mz empty_class mz (yb_let u1 (yb_const u40 u1) K)"
 					(raw_here_pure empty_is_set empty_is_set empty_is_set raw_set0 empty_is_set raw_set0 raw_set0 raw_pr_set raw_pr_set raw_pr_set empty_is_set e1 d1 p1))
 				(p2 #"ym_pure P L (yb_const u40 u1) (adjoin_class empty_class (pair mz (pr (yb_bv u40) A))) empty_class (pr (yb_bv u40) u1) empty_class" (ax_mp raw_bits_word (raw_const raw_set40 raw_set1)))
 				(e2 #"yb_set (adjoin_class empty_class (pair mz (pr (yb_bv u40) A))) u1 (pr (yb_bv u40) u1) = raw_word_names A" (raw_set_new raw_set1 raw_pr_set rg_word_pairs1 (raw_absent_adjoin raw_absent_none raw_ne01)))
 				(d2 #"ym_deps_set empty_class u1 empty_class = empty_class" (raw_deps_none raw_pairs_none raw_absent_none))
-				(c #"raw_here P L M B (adjoin_class empty_class (pair mz (pr (yb_bv u40) A))) empty_class empty_class mz empty_class mz (yb_let u1 (yb_const u40 u1) raw_word_rest) → raw_here P L M B (raw_word_names A) empty_class empty_class mz empty_class mz raw_word_rest"
-					(raw_here_pure (ax_mp empty_is_set ym_adjoin_set) empty_is_set empty_is_set raw_set0 empty_is_set raw_set0 raw_set1 raw_pr_set raw_pr_set raw_pr_set empty_is_set e2 d2 p2))
+				(c #"raw_here P L M B (adjoin_class empty_class (pair mz (pr (yb_bv u40) A))) empty_class empty_class mz empty_class mz (yb_let u1 (yb_const u40 u1) K) → raw_here P L M B (raw_word_names A) empty_class empty_class mz empty_class mz K"
+					(raw_here_pure (ax_mp empty_is_set ym_adjoin_set) empty_is_set empty_is_set raw_set0 empty_is_set raw_set0 raw_set1 raw_pr_set hk raw_pr_set empty_is_set e2 d2 p2))
 				(by taut a a2 b c)))
+		(theorem F rg_at_word ((P L M B A class) (ha #"is_set A") (hb #"yb_bits u40 A"))
+			#"pr B (pr mz (raw_word_block A)) ∈ P → raw_here P L M B (raw_word_names A) empty_class empty_class mz empty_class mz raw_word_rest"
+			(proof
+				(a #"pr B (pr mz (yb_let mz (yb_const u40 A) (yb_let u1 (yb_const u40 u1) raw_word_rest))) ∈ P → raw_here P L M B (raw_word_names A) empty_class empty_class mz empty_class mz raw_word_rest" (rg_at_names raw_pr_set ha hb))
+				a))
 		(theorem F rg_word_action ((T P K O X D A C class) (n #"¬ O = ord_na")) #"ym_actions T P K O X D A C (bytes_one (ym_action (ym_label T (ym_word P K) O X) D A C)) u1"
 			(proof
 				(i #"u1 = u1" mEqId)
