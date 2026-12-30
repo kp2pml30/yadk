@@ -11,6 +11,15 @@ import "../litmus/sb_fence_one.mm0";
 import "../litmus/lb_dep_one.mm0";
 import "../litmus/update_ok.mm0";
 import "../litmus/update_fail.mm0";
+import "../litmus/sb_fences.mm0";
+import "../litmus/lb_addr_one.mm0";
+import "../litmus/lb_ctrl_one.mm0";
+import "../litmus/mp_fence.mm0";
+import "../litmus/mp_update.mm0";
+import "../litmus/mp_chain.mm0";
+import "../litmus/wrc.mm0";
+import "../litmus/publish_ok.mm0";
+import "../litmus/acqrel_fence.mm0";
 
 --| Raw memory allows load buffering without dependencies: there is a consistent graph with no undefined behaviour
 --| where the read 2 reads from the write 10 (in hexadecimal) of another thread, and is before the write 4 of its thread,
@@ -80,3 +89,79 @@ theorem update_ok_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) �
   (related (ex_rmw g) u2 u4 ∧ (related (ex_rf g) mz u2 ∧ related (ex_mo g) mz u4))) $;
 theorem update_fail_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
   ((related (ex_rf g) mz u2 ∧ ex_rmw g = empty_class) ∧ ex_excl g u2 = excl_yes)) $;
+--| Raw memory allows store buffering with 2 fences where 1 read sees the write of the other thread: there is a consistent
+--| graph with no undefined behaviour where each thread has an `sc` fence, 4 and 20 (in hexadecimal, as 10 and 40), between
+--| its write and its read, the read 8 reads from a write before the write 10 of the other thread in `mo`, and the read 40
+--| reads from the write 2 of the other thread. `sb_sc_forbidden` of `litmus/raw.mm0` is the shape where the read 40 too
+--| reads from a write before the write of the other thread
+theorem sb_fences_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
+  ((((related (ex_po g) u2 u4 ∧ related (ex_po g) u4 u8) ∧ (related (ex_po g) u10 u20 ∧ related (ex_po g) u20 u40)) ∧
+  ((related (ex_rf g) u1 u8 ∧ related (ex_mo g) u1 u10) ∧ related (ex_rf g) u2 u40)) ∧
+  ((ex_kind g u4 = kind_fence ∧ ex_ord g u4 = ord_sc) ∧ (ex_kind g u20 = kind_fence ∧ ex_ord g u20 = ord_sc)))) $;
+--| Raw memory allows load buffering with 1 address dependency, and with 1 control dependency: there is a consistent graph
+--| with no undefined behaviour of the shape of `lb_exists` where the address of the write 4 depends on the read 2, or where
+--| its control does, and that is the only dependency. `lb_addr_forbidden` and `lb_ctrl_forbidden` of `litmus/raw.mm0` have 2
+theorem lb_addr_one_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
+  (((related (imm_addr g) u2 u4 ∧ related (ex_rf g) u10 u2) ∧ (related (ex_po g) u8 u10 ∧ related (ex_rf g) u4 u8)) ∧
+  (imm_addr g = adjoin_class empty_class (pair u2 u4) ∧
+  ((imm_data g = empty_class ∧ imm_ctrl g = empty_class) ∧ imm_casdep g = empty_class)))) $;
+theorem lb_ctrl_one_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
+  (((related (imm_ctrl g) u2 u4 ∧ related (ex_rf g) u10 u2) ∧ (related (ex_po g) u8 u10 ∧ related (ex_rf g) u4 u8)) ∧
+  (imm_ctrl g = adjoin_class empty_class (pair u2 u4) ∧
+  ((imm_data g = empty_class ∧ imm_addr g = empty_class) ∧ imm_casdep g = empty_class)))) $;
+--| Raw memory allows message passing through fences, and it has no undefined behaviour: there is a consistent graph with no
+--| race where the non-atomic write 2 of the thread 1 is before the `rel` fence 4 and the `rlx` write 8, which the `rlx`
+--| read 10 (in hexadecimal, as the next 2) reads from, and the non-atomic read 40 of the thread 2, after the `acq` fence 20,
+--| reads from the write 2
+theorem mp_fence_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
+  (((((related (ex_po g) u2 u4 ∧ related (ex_po g) u4 u8) ∧ related (ex_rf g) u8 u10) ∧
+  ((related (ex_po g) u10 u20 ∧ related (ex_po g) u20 u40) ∧ related (ex_rf g) u2 u40)) ∧
+  (((ex_ord g u2 = ord_na ∧ ex_ord g u8 = ord_rlx) ∧ (ex_ord g u10 = ord_rlx ∧ ex_ord g u40 = ord_na)) ∧
+  ((ex_kind g u4 = kind_fence ∧ ex_ord g u4 = ord_rel) ∧ (ex_kind g u20 = kind_fence ∧ ex_ord g u20 = ord_acq)))) ∧
+  (ex_tid g u2 = u1 ∧ ex_tid g u40 = u2))) $;
+--| Raw memory allows message passing through an update, with no undefined behaviour: there is a consistent graph with no
+--| race where the non-atomic write 2 of the thread 1 is before the update of the read 4 and the release write 8, which reads
+--| from the write 1; the acquire read 10 (in hexadecimal, as the next) reads from the write 8, and the non-atomic read 20 of
+--| the thread 2 after it reads from the write 2
+theorem mp_update_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
+  (((((related (ex_po g) u2 u4 ∧ related (ex_rmw g) u4 u8) ∧ (related (ex_rf g) u1 u4 ∧ related (ex_rf g) u8 u10)) ∧
+  (related (ex_po g) u10 u20 ∧ related (ex_rf g) u2 u20)) ∧
+  ((ex_ord g u2 = ord_na ∧ ex_ord g u8 = ord_rel) ∧ (ex_ord g u10 = ord_acq ∧ ex_ord g u20 = ord_na))) ∧
+  (ex_tid g u2 = u1 ∧ ex_tid g u20 = u2))) $;
+--| Raw memory allows message passing through a release sequence, with no undefined behaviour: there is a consistent graph
+--| with no race where the non-atomic write 2 of the thread 1 is before the release write 4; the `rlx` update of the read 8
+--| and the write 10 (in hexadecimal, as the next 2) of the thread 2 reads from the write 4; the acquire read 20 reads from
+--| the write 10, and the non-atomic read 40 of the thread 4 after it reads from the write 2
+theorem mp_chain_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
+  (((((related (ex_po g) u2 u4 ∧ related (ex_rf g) u4 u8) ∧ (related (ex_rmw g) u8 u10 ∧ related (ex_rf g) u10 u20)) ∧
+  (related (ex_po g) u20 u40 ∧ related (ex_rf g) u2 u40)) ∧
+  ((ex_ord g u2 = ord_na ∧ ex_ord g u4 = ord_rel) ∧
+  ((ex_ord g u8 = ord_rlx ∧ ex_ord g u10 = ord_rlx) ∧ (ex_ord g u20 = ord_acq ∧ ex_ord g u40 = ord_na)))) ∧
+  ((ex_tid g u2 = u1 ∧ ex_tid g u8 = u2) ∧ ex_tid g u40 = u4))) $;
+--| Raw memory allows write-to-read causality: there is a consistent graph with no undefined behaviour of 3 threads where
+--| the read 4 reads from the write 2, the write 8 depends on the read 4 and that is the only dependency, the read 10 (in
+--| hexadecimal, as the next) reads from the write 8, and the later read 20 of its thread reads from the init write 0, which
+--| is before the write 2 in `mo`
+theorem wrc_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
+  ((((related (ex_rf g) u2 u4 ∧ (related (imm_data g) u4 u8 ∧ related (ex_rf g) u8 u10)) ∧
+  (related (ex_po g) u10 u20 ∧ (related (ex_rf g) mz u20 ∧ related (ex_mo g) mz u2))) ∧
+  (imm_data g = adjoin_class empty_class (pair u4 u8) ∧
+  ((imm_addr g = empty_class ∧ imm_ctrl g = empty_class) ∧ imm_casdep g = empty_class))) ∧
+  ((ex_tid g u2 = u1 ∧ ex_tid g u4 = u2) ∧ ex_tid g u10 = u4))) $;
+--| Raw memory allows publication: there is a consistent graph with no undefined behaviour where the `rlx` write 2 is before
+--| the release write 4 of its thread, the `rlx` read 8 reads from the write 4, and the `rlx` read 10 (in hexadecimal), whose
+--| address depends on the read 8, reads from the write 2. `publish_forbidden` of `litmus/raw.mm0` is the shape where the
+--| read 10 reads from a write before the write 2 in `mo`
+theorem publish_ok_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
+  (((related (ex_po g) u2 u4 ∧ related (ex_rf g) u4 u8) ∧ (related (imm_addr g) u8 u10 ∧ related (ex_rf g) u2 u10)) ∧
+  ((ex_ord g u2 = ord_rlx ∧ ex_ord g u4 = ord_rel) ∧ (ex_ord g u8 = ord_rlx ∧ ex_ord g u10 = ord_rlx)))) $;
+--| Raw memory allows message passing from an `acqrel` fence, with no undefined behaviour: there is a consistent graph with
+--| no race where the non-atomic write 2 of the thread 1 is before the `acqrel` fence 4 and the `rlx` write 8, which the
+--| acquire read 10 (in hexadecimal, as the next) reads from, and the non-atomic read 20 of the thread 2 after it reads from
+--| the write 2
+theorem acqrel_fence_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
+  (((((related (ex_po g) u2 u4 ∧ related (ex_po g) u4 u8) ∧ related (ex_rf g) u8 u10) ∧
+  (related (ex_po g) u10 u20 ∧ related (ex_rf g) u2 u20)) ∧
+  ((ex_kind g u4 = kind_fence ∧ ex_ord g u4 = ord_acqrel) ∧
+  ((ex_ord g u2 = ord_na ∧ ex_ord g u8 = ord_rlx) ∧ (ex_ord g u10 = ord_acq ∧ ex_ord g u20 = ord_na)))) ∧
+  (ex_tid g u2 = u1 ∧ ex_tid g u20 = u2))) $;

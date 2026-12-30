@@ -1,0 +1,32 @@
+import "../raw/raw.mm0";
+import "../exec/finite_graph.mm0";
+import "eval.mm0";
+
+--| Write-to-read causality, a litmus test that raw memory allows. 2 locations, 0 and 1, with the init writes 0 and 1 of the
+--| value 0, and the threads 1, 2 and 4. The thread 1 writes 1 to the location 0 (event 2); the thread 2 reads the location 0
+--| (event 4) and then writes 1 to the location 1 (event 8), a write whose value depends on the read; the thread 4 reads the
+--| location 1 (event 10, in hexadecimal, as the next) and then the location 0 (event 20), with no dependency between the 2.
+--| All 5 are `rlx`. The reads 4 and 10 get 1, and the read 20 gets 0, the init value
+def wrc_events: class = $ put_node (put_node (put_node (put_node (put_node (put_node (put_node empty_class
+  mz tid_init kind_write mz ord_rlx mz excl_no) u1 tid_init kind_write u1 ord_rlx mz excl_no)
+  u2 u1 kind_write mz ord_rlx u1 excl_no) u4 u2 kind_read mz ord_rlx u1 excl_no) u8 u2 kind_write u1 ord_rlx u1 excl_no)
+  u10 u4 kind_read u1 ord_rlx u1 excl_no) u20 u4 kind_read mz ord_rlx mz excl_no $;
+--| `po`: each init write before the 5 others, and the 2 events of the threads 2 and 4 in their order
+def wrc_po: class = $ put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po wrc_events
+  mz u2) mz u4) mz u8) mz u10) mz u20) u1 u2) u1 u4) u1 u8) u1 u10) u1 u20) u4 u8) u10 u20 $;
+--| `rf` from the write of the thread 1, from that of the thread 2 and from the init write 0, `mo` from each init write to the
+--| write of its location, and the data dependency of the thread 2
+def wrc_graph: class = $ put_data (put_mo (put_mo (put_rf (put_rf (put_rf wrc_po u2 u4) u8 u10) mz u20) mz u2) u1 u8) u4 u8 $;
+--| The shape: the thread 2 sees the write of the thread 1 and writes what depends on it; the thread 4 sees that write of the
+--| thread 2, and then not the write of the thread 1, which is after the init write it reads from in `mo`
+theorem wrc_shape: $ (related (ex_rf wrc_graph) u2 u4 ∧ (related (imm_data wrc_graph) u4 u8 ∧ related (ex_rf wrc_graph) u8 u10)) ∧
+  (related (ex_po wrc_graph) u10 u20 ∧ (related (ex_rf wrc_graph) mz u20 ∧ related (ex_mo wrc_graph) mz u2)) $;
+--| There is no other dependency
+theorem wrc_deps: $ imm_data wrc_graph = adjoin_class empty_class (pair u4 u8) ∧
+  ((imm_addr wrc_graph = empty_class ∧ imm_ctrl wrc_graph = empty_class) ∧ imm_casdep wrc_graph = empty_class) $;
+--| The write and the 2 pairs of events are of 3 threads
+theorem wrc_threads: $ (ex_tid wrc_graph u2 = u1 ∧ ex_tid wrc_graph u4 = u2) ∧ ex_tid wrc_graph u10 = u4 $;
+theorem wrc_reads: $ (ex_val wrc_graph u4 = u1 ∧ ex_val wrc_graph u10 = u1) ∧ ex_val wrc_graph u20 = mz $;
+--| Raw memory allows it: the graph is consistent, with no undefined behaviour
+theorem wrc_allowed: $ raw_consistent wrc_graph ∧ ¬ raw_ub wrc_graph $;
+theorem wrc_graph_is_set: $ is_set wrc_graph $;

@@ -13,7 +13,16 @@
 		(prefix (only (model memory litmus sb_fence_one) F) model/memory/litmus/sb_fence_one:)
 		(prefix (only (model memory litmus lb_dep_one) F) model/memory/litmus/lb_dep_one:)
 		(prefix (only (model memory litmus update_ok) F) model/memory/litmus/update_ok:)
-		(prefix (only (model memory litmus update_fail) F) model/memory/litmus/update_fail:))
+		(prefix (only (model memory litmus update_fail) F) model/memory/litmus/update_fail:)
+		(prefix (only (model memory litmus sb_fences) F) model/memory/litmus/sb_fences:)
+		(prefix (only (model memory litmus lb_addr_one) F) model/memory/litmus/lb_addr_one:)
+		(prefix (only (model memory litmus lb_ctrl_one) F) model/memory/litmus/lb_ctrl_one:)
+		(prefix (only (model memory litmus mp_fence) F) model/memory/litmus/mp_fence:)
+		(prefix (only (model memory litmus mp_update) F) model/memory/litmus/mp_update:)
+		(prefix (only (model memory litmus mp_chain) F) model/memory/litmus/mp_chain:)
+		(prefix (only (model memory litmus wrc) F) model/memory/litmus/wrc:)
+		(prefix (only (model memory litmus publish_ok) F) model/memory/litmus/publish_ok:)
+		(prefix (only (model memory litmus acqrel_fence) F) model/memory/litmus/acqrel_fence:))
 	(export F)
 	(begin
 		(define F (unit "model/memory/tests/litmus_allowed"))
@@ -30,6 +39,15 @@
 		(import-unit F model/memory/litmus/lb_dep_one:F)
 		(import-unit F model/memory/litmus/update_ok:F)
 		(import-unit F model/memory/litmus/update_fail:F)
+		(import-unit F model/memory/litmus/sb_fences:F)
+		(import-unit F model/memory/litmus/lb_addr_one:F)
+		(import-unit F model/memory/litmus/lb_ctrl_one:F)
+		(import-unit F model/memory/litmus/mp_fence:F)
+		(import-unit F model/memory/litmus/mp_update:F)
+		(import-unit F model/memory/litmus/mp_chain:F)
+		(import-unit F model/memory/litmus/wrc:F)
+		(import-unit F model/memory/litmus/publish_ok:F)
+		(import-unit F model/memory/litmus/acqrel_fence:F)
 		(theorem F pub lb_exists ((bound g set))
 			#"∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧ ((related (ex_po g) u2 u4 ∧ related (ex_rf g) u10 u2) ∧ (related (ex_po g) u8 u10 ∧ related (ex_rf g) u4 u8)))"
 			(proof
@@ -129,4 +147,111 @@
 			(string-append (allowed g) " ∧ ((related (ex_rf " g ") mz u2 ∧ ex_rmw " g " = empty_class) ∧ ex_excl " g " u2 = excl_yes)"))
 		(theorem F pub update_fail_exists ((bound g set)) (string-append "∃ g (" (update-fail "g") ")")
 			(exists-proof "update_fail_graph" 'update_fail_graph_is_set update-fail
-				'(iani update_fail_allowed (iani update_fail_shape update_fail_exclusive))))))
+				'(iani update_fail_allowed (iani update_fail_shape update_fail_exclusive))))
+		# the parts of what is said of a graph g: a pair of the relation `r`, the label `f` of an event, and 2 parts together
+		(define (related r g a b) (string-append "related (" r " " g ") " a " " b))
+		(define (label f g a v) (string-append f " " g " " a " = " v))
+		(define (both a b) (string-append "(" a " ∧ " b ")"))
+		(define (fence g a o) (both (label "ex_kind" g a "kind_fence") (label "ex_ord" g a o)))
+		(define (two-threads g a b) (both (label "ex_tid" g a "u1") (label "ex_tid" g b "u2")))
+		(define (one-dependency g of others)
+			(both (string-append of " " g " = adjoin_class empty_class (pair u2 u4)")
+				(both (both (string-append (car others) " " g " = empty_class") (string-append (cadr others) " " g " = empty_class"))
+					(string-append "imm_casdep " g " = empty_class"))))
+		(define (sb-fences g)
+			(string-append (allowed g) " ∧ "
+				(both
+					(both
+						(both (both (related "ex_po" g "u2" "u4") (related "ex_po" g "u4" "u8"))
+							(both (related "ex_po" g "u10" "u20") (related "ex_po" g "u20" "u40")))
+						(both (both (related "ex_rf" g "u1" "u8") (related "ex_mo" g "u1" "u10")) (related "ex_rf" g "u2" "u40")))
+					(both (fence g "u4" "ord_sc") (fence g "u20" "ord_sc")))))
+		(theorem F pub sb_fences_exists ((bound g set)) (string-append "∃ g (" (sb-fences "g") ")")
+			(exists-proof "sb_fences_graph" 'sb_fences_graph_is_set sb-fences '(iani sb_fences_allowed (iani sb_fences_shape sb_fences_fences))))
+		# load buffering where the write 4 depends on the read 2 by `of`, and by neither of `others`
+		(define (lb-one of others)
+			(λ (g)
+				(string-append (allowed g) " ∧ "
+					(both
+						(both (both (related of g "u2" "u4") (related "ex_rf" g "u10" "u2")) (both (related "ex_po" g "u8" "u10") (related "ex_rf" g "u4" "u8")))
+						(one-dependency g of others)))))
+		(theorem F pub lb_addr_one_exists ((bound g set)) (string-append "∃ g (" ((lb-one "imm_addr" '("imm_data" "imm_ctrl")) "g") ")")
+			(exists-proof "lb_addr_one_graph" 'lb_addr_one_graph_is_set (lb-one "imm_addr" '("imm_data" "imm_ctrl"))
+				'(iani lb_addr_one_allowed (iani lb_addr_one_shape lb_addr_one_deps))))
+		(theorem F pub lb_ctrl_one_exists ((bound g set)) (string-append "∃ g (" ((lb-one "imm_ctrl" '("imm_data" "imm_addr")) "g") ")")
+			(exists-proof "lb_ctrl_one_graph" 'lb_ctrl_one_graph_is_set (lb-one "imm_ctrl" '("imm_data" "imm_addr"))
+				'(iani lb_ctrl_one_allowed (iani lb_ctrl_one_shape lb_ctrl_one_deps))))
+		# the orders of 4 events, 2 and 2
+		(define (orders g a b c d)
+			(both (both (label "ex_ord" g (car a) (cadr a)) (label "ex_ord" g (car b) (cadr b)))
+				(both (label "ex_ord" g (car c) (cadr c)) (label "ex_ord" g (car d) (cadr d)))))
+		(define (mp-fence g)
+			(string-append (allowed g) " ∧ "
+				(both
+					(both
+						(both (both (both (related "ex_po" g "u2" "u4") (related "ex_po" g "u4" "u8")) (related "ex_rf" g "u8" "u10"))
+							(both (both (related "ex_po" g "u10" "u20") (related "ex_po" g "u20" "u40")) (related "ex_rf" g "u2" "u40")))
+						(both (orders g '("u2" "ord_na") '("u8" "ord_rlx") '("u10" "ord_rlx") '("u40" "ord_na"))
+							(both (fence g "u4" "ord_rel") (fence g "u20" "ord_acq"))))
+					(two-threads g "u2" "u40"))))
+		(theorem F pub mp_fence_exists ((bound g set)) (string-append "∃ g (" (mp-fence "g") ")")
+			(exists-proof "mp_fence_graph" 'mp_fence_graph_is_set mp-fence
+				'(iani mp_fence_allowed (iani (iani mp_fence_shape (iani mp_fence_orders mp_fence_fences)) mp_fence_threads))))
+		(define (mp-update g)
+			(string-append (allowed g) " ∧ "
+				(both
+					(both
+						(both
+							(both (both (related "ex_po" g "u2" "u4") (related "ex_rmw" g "u4" "u8"))
+								(both (related "ex_rf" g "u1" "u4") (related "ex_rf" g "u8" "u10")))
+							(both (related "ex_po" g "u10" "u20") (related "ex_rf" g "u2" "u20")))
+						(orders g '("u2" "ord_na") '("u8" "ord_rel") '("u10" "ord_acq") '("u20" "ord_na")))
+					(two-threads g "u2" "u20"))))
+		(theorem F pub mp_update_exists ((bound g set)) (string-append "∃ g (" (mp-update "g") ")")
+			(exists-proof "mp_update_graph" 'mp_update_graph_is_set mp-update
+				'(iani mp_update_allowed (iani (iani mp_update_shape mp_update_orders) mp_update_threads))))
+		(define (mp-chain g)
+			(string-append (allowed g) " ∧ "
+				(both
+					(both
+						(both
+							(both (both (related "ex_po" g "u2" "u4") (related "ex_rf" g "u4" "u8"))
+								(both (related "ex_rmw" g "u8" "u10") (related "ex_rf" g "u10" "u20")))
+							(both (related "ex_po" g "u20" "u40") (related "ex_rf" g "u2" "u40")))
+						(both (both (label "ex_ord" g "u2" "ord_na") (label "ex_ord" g "u4" "ord_rel"))
+							(orders g '("u8" "ord_rlx") '("u10" "ord_rlx") '("u20" "ord_acq") '("u40" "ord_na"))))
+					(both (two-threads g "u2" "u8") (label "ex_tid" g "u40" "u4")))))
+		(theorem F pub mp_chain_exists ((bound g set)) (string-append "∃ g (" (mp-chain "g") ")")
+			(exists-proof "mp_chain_graph" 'mp_chain_graph_is_set mp-chain
+				'(iani mp_chain_allowed (iani (iani mp_chain_shape mp_chain_orders) mp_chain_threads))))
+		(define (wrc g)
+			(string-append (allowed g) " ∧ "
+				(both
+					(both
+						(both (both (related "ex_rf" g "u2" "u4") (both (related "imm_data" g "u4" "u8") (related "ex_rf" g "u8" "u10")))
+							(both (related "ex_po" g "u10" "u20") (both (related "ex_rf" g "mz" "u20") (related "ex_mo" g "mz" "u2"))))
+						(both (string-append "imm_data " g " = adjoin_class empty_class (pair u4 u8)")
+							(both (both (string-append "imm_addr " g " = empty_class") (string-append "imm_ctrl " g " = empty_class"))
+								(string-append "imm_casdep " g " = empty_class"))))
+					(both (two-threads g "u2" "u4") (label "ex_tid" g "u10" "u4")))))
+		(theorem F pub wrc_exists ((bound g set)) (string-append "∃ g (" (wrc "g") ")")
+			(exists-proof "wrc_graph" 'wrc_graph_is_set wrc '(iani wrc_allowed (iani (iani wrc_shape wrc_deps) wrc_threads))))
+		(define (publish-ok g)
+			(string-append (allowed g) " ∧ "
+				(both
+					(both (both (related "ex_po" g "u2" "u4") (related "ex_rf" g "u4" "u8"))
+						(both (related "imm_addr" g "u8" "u10") (related "ex_rf" g "u2" "u10")))
+					(orders g '("u2" "ord_rlx") '("u4" "ord_rel") '("u8" "ord_rlx") '("u10" "ord_rlx")))))
+		(theorem F pub publish_ok_exists ((bound g set)) (string-append "∃ g (" (publish-ok "g") ")")
+			(exists-proof "publish_ok_graph" 'publish_ok_graph_is_set publish-ok '(iani publish_ok_allowed (iani publish_ok_shape publish_ok_orders))))
+		(define (acqrel-fence g)
+			(string-append (allowed g) " ∧ "
+				(both
+					(both
+						(both (both (both (related "ex_po" g "u2" "u4") (related "ex_po" g "u4" "u8")) (related "ex_rf" g "u8" "u10"))
+							(both (related "ex_po" g "u10" "u20") (related "ex_rf" g "u2" "u20")))
+						(both (fence g "u4" "ord_acqrel") (orders g '("u2" "ord_na") '("u8" "ord_rlx") '("u10" "ord_acq") '("u20" "ord_na"))))
+					(two-threads g "u2" "u20"))))
+		(theorem F pub acqrel_fence_exists ((bound g set)) (string-append "∃ g (" (acqrel-fence "g") ")")
+			(exists-proof "acqrel_fence_graph" 'acqrel_fence_graph_is_set acqrel-fence
+				'(iani acqrel_fence_allowed (iani (iani acqrel_fence_shape (iani acqrel_fence_fence acqrel_fence_orders)) acqrel_fence_threads))))))
