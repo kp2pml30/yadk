@@ -59,7 +59,7 @@ direction; the model has memories with handles today. Terms are those of #doc-re
 				#item: their ghosts are open, as those of every access that is not #code{na} (#ref{YD5})
 				#item
 					beyond what its #code{ord} says, the load of an update, also of a #code{cas} that fails, comes before all later stores of its thread. Later loads may still
-					go first. So a backend can't use an instruction that leaves later stores free, as #code{ldadd} without acquire on arm64
+					go first. On arm64 the proof of IMM has this for a loop of exclusive loads and stores; it doesn't cover #code{ldadd} without acquire
 				#item
 					on #code{amd64} an update is as strong as an #code{sc} fence. A program that needs that writes the fence, and that backend may drop it beside an update
 					that stores
