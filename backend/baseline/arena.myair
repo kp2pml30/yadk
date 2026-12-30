@@ -9,7 +9,8 @@
 (define version 1)
 # RANK is the highest one of the records; TO is what comes out: 0 is the ELF, 1 records of rank 0, 2 those of rank 1, 3 the WASM module. HEAP is the first of the
 # 19 blocks of ../../libs/yair/yart/heap that the program jumps to, or 0 without a collector. SMALL is 1 if an `any` may be a small integer
-(struct header version blocks rank to heap small (pad 16))
+# FAST is 1 if an ELF is to be fast, else it has the octets of ../amd64-baseline
+(struct header version blocks rank to heap small fast (pad 8))
 # a is what the op sets, the others are names, or numbers of blocks; n is a width or the octets of an access, v a number or a shift. The
 # list of a block, whose number is b, has a width for each parameter, 0 for an address in the code, or `any-type`. A block may also stand
 # at the end of an arm; then the other arm comes behind it
@@ -196,12 +197,22 @@
 	longest
 	# a comparison that waits for the next item: its op, or 0
 	held held-x held-y held-z
+	# for a comparison whether it is to be the other way round, and the width of its operands if they have signs
+	inverted held-width
+	# FAST of the header, for an ELF only; and 8 while the op at work is one of 32 bits, whose result needs no `narrow` then
+	fast short
+	# the names whose last use is in the record at work, or `names`: its b, also if that is free already; b as long as its register is to be free before the op
+	# itself takes one; and those that are free behind the record
+	dying early (late-names (* 3 8))
+	# the end of the output if a jump is the last thing in it, and where the last block begins
+	jumped begun
 	# the registers in the order of the parameters; and in the order in which they are taken, from HEAD on, each << 12 with its last name
 	(order (* 12 8)) head (ring (* 12 8)) (spare (* 12 8))
 	# the moves of a jump, << 4 the target, and how many read each register
 	count late-count (moves (* 12 8)) (late (* 12 8)) (reads (* 16 8))
 	(rows (* (size rows) 8)) (used (* (+ op-last 1) 8))
 	(head-frame 64) (emit-label-frame 64) (emit-constant-frame 64) (assign-frame 64) (fetch-frame 64) (move-frame 64) (alu-frame 64) (narrow-frame 64) (signed-frame 64)
+	(vacate-frame 64) (drop-frame 64) (last-uses-frame 64) (place-at-frame 64)
 	(evict-frame 64) (take-frame 64) (given-frame 64) (free-frame 64) (compare-frame 64) (arguments-frame 128)
 	# lists for items of rank 1: a few words; 0, 1, 2 ..; and the types `any any` with those of the names of rank 2 behind them
 	(args (* 4 8)) (numbers (* names 8)) (types (* names 8))
@@ -211,6 +222,8 @@
 	(handed (* 22 8)) shared
 	# what is known of the names of rank 0, and of those of rank 1
 	(places (* names (size place))) (known (* names (size place)))
+	# for each name where the next use of it is, see `last-uses`
+	(uses-of (* names 8))
 	# the octets of the heap that rank 1 asks for
 	heap-size
 	# below it are the words of blocks, above it the objects
