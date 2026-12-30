@@ -1,0 +1,35 @@
+import "../raw/raw.mm0";
+import "../exec/finite_graph.mm0";
+import "eval.mm0";
+
+--| Message passing through fences, a litmus test that raw memory allows with no undefined behaviour. 2 locations, 0 and 1,
+--| with the init writes 0 and 1 of the value 0. The thread 1 writes 1 to the location 0 by a non-atomic write (event 2), has
+--| a `rel` fence (event 4) and writes 1 to the location 1 by a `rlx` write (event 8); the thread 2 reads the location 1 by a
+--| `rlx` read (event 10, in hexadecimal, as the next 2), has an `acq` fence (event 20) and reads the location 0 by a
+--| non-atomic read (event 40). Both reads get 1
+def mp_fence_events: class = $ put_node (put_node (put_node (put_node (put_node (put_node (put_node (put_node empty_class
+  mz tid_init kind_write mz ord_rlx mz excl_no) u1 tid_init kind_write u1 ord_rlx mz excl_no)
+  u2 u1 kind_write mz ord_na u1 excl_no) u4 u1 kind_fence mz ord_rel mz excl_no) u8 u1 kind_write u1 ord_rlx u1 excl_no)
+  u10 u2 kind_read u1 ord_rlx u1 excl_no) u20 u2 kind_fence mz ord_acq mz excl_no) u40 u2 kind_read mz ord_na u1 excl_no $;
+--| `po`: each init write before the 6 others, and the events of each thread in their order
+def mp_fence_po: class = $ put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po
+  (put_po (put_po (put_po (put_po (put_po (put_po mp_fence_events mz u2) mz u4) mz u8) mz u10) mz u20) mz u40)
+  u1 u2) u1 u4) u1 u8) u1 u10) u1 u20) u1 u40) u2 u4) u2 u8) u4 u8) u10 u20) u10 u40) u20 u40 $;
+--| `rf` from the writes of the thread 1, and `mo` from each init write to the write of its location
+def mp_fence_graph: class = $ put_mo (put_mo (put_rf (put_rf mp_fence_po u8 u10) u2 u40) mz u2) u1 u8 $;
+--| The shape: the thread 1 writes the data, has a fence and writes the flag; the thread 2 reads that flag, has a fence and
+--| reads the data that the thread 1 wrote
+theorem mp_fence_shape: $ ((related (ex_po mp_fence_graph) u2 u4 ∧ related (ex_po mp_fence_graph) u4 u8) ∧
+  related (ex_rf mp_fence_graph) u8 u10) ∧
+  ((related (ex_po mp_fence_graph) u10 u20 ∧ related (ex_po mp_fence_graph) u20 u40) ∧ related (ex_rf mp_fence_graph) u2 u40) $;
+--| The accesses of the data are non-atomic, those of the flag are `rlx`
+theorem mp_fence_orders: $ (ex_ord mp_fence_graph u2 = ord_na ∧ ex_ord mp_fence_graph u8 = ord_rlx) ∧
+  (ex_ord mp_fence_graph u10 = ord_rlx ∧ ex_ord mp_fence_graph u40 = ord_na) $;
+theorem mp_fence_fences: $ (ex_kind mp_fence_graph u4 = kind_fence ∧ ex_ord mp_fence_graph u4 = ord_rel) ∧
+  (ex_kind mp_fence_graph u20 = kind_fence ∧ ex_ord mp_fence_graph u20 = ord_acq) $;
+--| The 2 accesses of the data are of 2 threads
+theorem mp_fence_threads: $ ex_tid mp_fence_graph u2 = u1 ∧ ex_tid mp_fence_graph u40 = u2 $;
+theorem mp_fence_reads_one: $ ex_val mp_fence_graph u10 = u1 ∧ ex_val mp_fence_graph u40 = u1 $;
+--| Raw memory allows it, and the 2 non-atomic accesses do not race: the 2 fences order them in happens-before
+theorem mp_fence_allowed: $ raw_consistent mp_fence_graph ∧ ¬ raw_ub mp_fence_graph $;
+theorem mp_fence_graph_is_set: $ is_set mp_fence_graph $;
