@@ -130,8 +130,8 @@ theorem mp_update_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) �
   (ex_tid g u2 = u1 ∧ ex_tid g u20 = u2))) $;
 --| Raw memory allows message passing through a release sequence, with no undefined behaviour: there is a consistent graph
 --| with no race where the non-atomic write 2 of the thread 1 is before the release write 4; the `rlx` update of the read 8
---| and the write 10 (in hexadecimal, as the next 2) of the thread 2 reads from the write 4; the acquire read 20 of the
---| thread 4 reads from the write 10, and the non-atomic read 40 after it reads from the write 2
+--| and the write 10 (in hexadecimal, as the next 2) of the thread 2 reads from the write 4; the acquire read 20 reads from
+--| the write 10, and the non-atomic read 40 of the thread 4 after it reads from the write 2
 theorem mp_chain_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
   (((((related (ex_po g) u2 u4 ∧ related (ex_rf g) u4 u8) ∧ (related (ex_rmw g) u8 u10 ∧ related (ex_rf g) u10 u20)) ∧
   (related (ex_po g) u20 u40 ∧ related (ex_rf g) u2 u40)) ∧

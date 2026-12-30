@@ -696,7 +696,7 @@
 				(c #"v = V → (related (imm_rs G) v v ↔ related (imm_rs G) V V)" (by congr))
 				(k #"v = V → related (imm_rs G) V V" (by taut s c h2))
 				(ax_mp h1 (!! eex v k))))
-		(theorem F pub le_rs_more ((G V W R U class) (bound v w r u set) (h1 #"is_set V") (h2 #"is_set W") (h3 #"is_set R") (h4 #"is_set U")
+		(theorem F pub le_rs_more ((G V W R U class) (h1 #"is_set V") (h2 #"is_set W") (h3 #"is_set R") (h4 #"is_set U")
 				(h5 #"related (imm_rs G) V W") (h6 #"related (ex_rf G) W R") (h7 #"related (ex_rmw G) R U"))
 			#"related (imm_rs G) V U"
 			(proof
@@ -710,7 +710,7 @@
 				(k3 #"r = R → (u = U → related (imm_rs G) V U)" (ax_mp h2 (!! eex w k2)))
 				(k4 #"u = U → related (imm_rs G) V U" (ax_mp h3 (!! eex r k3)))
 				(ax_mp h4 (!! eex u k4))))
-		(theorem F pub le_release_write ((G A W class) (bound a w set) (h1 #"is_set A") (h2 #"is_set W") (h3 #"a = A → a ∈ imm_Wrel G")
+		(theorem F pub le_release_write ((G A W class) (bound a set) (h1 #"is_set A") (h2 #"is_set W") (h3 #"a = A → a ∈ imm_Wrel G")
 				(h4 #"related (imm_rs G) A W"))
 			#"related (imm_release G) A W"
 			(proof
@@ -721,7 +721,7 @@
 				(k1 #"a = A → (w = W → related (imm_release G) A W)" (by taut s q c1 c2 h3 h4))
 				(k2 #"w = W → related (imm_release G) A W" (ax_mp h1 (!! eex a k1)))
 				(ax_mp h2 (!! eex w k2))))
-		(theorem F pub le_release_fence ((G A V W class) (bound a v w set) (h1 #"is_set A") (h2 #"is_set V") (h3 #"is_set W")
+		(theorem F pub le_release_fence ((G A V W class) (bound a set) (h1 #"is_set A") (h2 #"is_set V") (h3 #"is_set W")
 				(h4 #"a = A → a ∈ imm_Frel G") (h5 #"related (ex_po G) A V") (h6 #"related (imm_rs G) V W"))
 			#"related (imm_release G) A W"
 			(proof
@@ -733,7 +733,7 @@
 				(k2 #"v = V → (w = W → related (imm_release G) A W)" (ax_mp h1 (!! eex a k1)))
 				(k3 #"w = W → related (imm_release G) A W" (ax_mp h2 (!! eex v k2)))
 				(ax_mp h3 (!! eex w k3))))
-		(theorem F pub le_sw_read ((G A W R class) (bound a w r set) (h1 #"is_set A") (h2 #"is_set W") (h3 #"is_set R")
+		(theorem F pub le_sw_read ((G A W R class) (bound r set) (h1 #"is_set A") (h2 #"is_set W") (h3 #"is_set R")
 				(h4 #"related (imm_release G) A W") (h5 #"related (ex_rf G) W R") (h6 #"r = R → r ∈ imm_Racq G"))
 			#"related (imm_sw G) A R"
 			(proof
@@ -746,7 +746,7 @@
 				(k2 #"w = W → (r = R → related (imm_sw G) A R)" (ax_mp h1 (!! eex a k1)))
 				(k3 #"r = R → related (imm_sw G) A R" (ax_mp h2 (!! eex w k2)))
 				(ax_mp h3 (!! eex r k3))))
-		(theorem F pub le_sw_fence ((G A W R B class) (bound a w r b set) (h1 #"is_set A") (h2 #"is_set W") (h3 #"is_set R") (h4 #"is_set B")
+		(theorem F pub le_sw_fence ((G A W R B class) (bound b set) (h1 #"is_set A") (h2 #"is_set W") (h3 #"is_set R") (h4 #"is_set B")
 				(h5 #"related (imm_release G) A W") (h6 #"related (ex_rf G) W R") (h7 #"related (ex_po G) R B") (h8 #"b = B → b ∈ imm_Facq G"))
 			#"related (imm_sw G) A B"
 			(proof
@@ -1253,14 +1253,14 @@
 									(rs
 										(fold
 											(λ (p s)
-												`(!! le_rs_more s0 s1 s2 s3 ,(set-of v) ,(set-of (car s)) ,(set-of (cadr s)) ,(set-of (caddr s)) ,p
-													,(r-proof rf (car s) (cadr s)) ,(r-proof rmw (cadr s) (caddr s))))
-											`(!! le_rs_none s0 ,(set-of v) ,(lit g "W" v)) steps))
+												`(le_rs_more ,(set-of v) ,(set-of (car s)) ,(set-of (cadr s)) ,(set-of (caddr s)) ,p ,(r-proof rf (car s) (cadr s))
+													,(r-proof rmw (cadr s) (caddr s))))
+											`(!! le_rs_none s ,(set-of v) ,(lit g "W" v)) steps))
 									(release
-										(if (= a v) `(!! le_release_write s0 s1 ,(set-of a) ,(set-of w) ,(lit g "Wrel" a) ,rs)
-											`(!! le_release_fence s0 s1 s2 ,(set-of a) ,(set-of v) ,(set-of w) ,(lit g "Frel" a) ,(r-proof po a v) ,rs))))
-								(if (= r b) `(!! le_sw_read s0 s1 s2 ,(set-of a) ,(set-of w) ,(set-of r) ,release ,(r-proof rf w r) ,(lit g "Racq" r))
-									`(!! le_sw_fence s0 s1 s2 s3 ,(set-of a) ,(set-of w) ,(set-of r) ,(set-of b) ,release ,(r-proof rf w r) ,(r-proof po r b)
+										(if (= a v) `(!! le_release_write s ,(set-of a) ,(set-of w) ,(lit g "Wrel" a) ,rs)
+											`(!! le_release_fence s ,(set-of a) ,(set-of v) ,(set-of w) ,(lit g "Frel" a) ,(r-proof po a v) ,rs))))
+								(if (= r b) `(!! le_sw_read s ,(set-of a) ,(set-of w) ,(set-of r) ,release ,(r-proof rf w r) ,(lit g "Racq" r))
+									`(!! le_sw_fence s ,(set-of a) ,(set-of w) ,(set-of r) ,(set-of b) ,release ,(r-proof rf w r) ,(r-proof po r b)
 										,(lit g "Facq" b))))))
 					(low? (λ (a b) (or (r-has? po a b) (if (sw-low a b) #t #f))))
 					(step

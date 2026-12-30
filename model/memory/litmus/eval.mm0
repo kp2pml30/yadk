@@ -181,17 +181,17 @@ theorem le_hb_then (G M: class) (x y: set) {z: set} (c d: wff): $ is_set M $ > $
 --| `sw` from below, by its parts, of the events and not of variables. A release sequence `rs`: from a write to itself, and on
 --| along `rf ; rmw`, to the write of an update that reads from its end
 theorem le_rs_none (G V: class) {v: set}: $ is_set V $ > $ v = V → v ∈ ex_W G $ > $ related (imm_rs G) V V $;
-theorem le_rs_more (G V W R U: class) {v w r u: set}: $ is_set V $ > $ is_set W $ > $ is_set R $ > $ is_set U $ >
+theorem le_rs_more (G V W R U: class): $ is_set V $ > $ is_set W $ > $ is_set R $ > $ is_set U $ >
   $ related (imm_rs G) V W $ > $ related (ex_rf G) W R $ > $ related (ex_rmw G) R U $ > $ related (imm_rs G) V U $;
 --| `release`: a release sequence from a write at least `rel`, or from a write after a fence at least `rel`
-theorem le_release_write (G A W: class) {a w: set}: $ is_set A $ > $ is_set W $ > $ a = A → a ∈ imm_Wrel G $ >
+theorem le_release_write (G A W: class) {a: set}: $ is_set A $ > $ is_set W $ > $ a = A → a ∈ imm_Wrel G $ >
   $ related (imm_rs G) A W $ > $ related (imm_release G) A W $;
-theorem le_release_fence (G A V W: class) {a v w: set}: $ is_set A $ > $ is_set V $ > $ is_set W $ > $ a = A → a ∈ imm_Frel G $ >
+theorem le_release_fence (G A V W: class) {a: set}: $ is_set A $ > $ is_set V $ > $ is_set W $ > $ a = A → a ∈ imm_Frel G $ >
   $ related (ex_po G) A V $ > $ related (imm_rs G) V W $ > $ related (imm_release G) A W $;
 --| `sw`: `release` to a write, and to a read at least `acq` that reads from it, or to a fence at least `acq` after a read that does
-theorem le_sw_read (G A W R: class) {a w r: set}: $ is_set A $ > $ is_set W $ > $ is_set R $ > $ related (imm_release G) A W $ >
+theorem le_sw_read (G A W R: class) {r: set}: $ is_set A $ > $ is_set W $ > $ is_set R $ > $ related (imm_release G) A W $ >
   $ related (ex_rf G) W R $ > $ r = R → r ∈ imm_Racq G $ > $ related (imm_sw G) A R $;
-theorem le_sw_fence (G A W R B: class) {a w r b: set}: $ is_set A $ > $ is_set W $ > $ is_set R $ > $ is_set B $ >
+theorem le_sw_fence (G A W R B: class) {b: set}: $ is_set A $ > $ is_set W $ > $ is_set R $ > $ is_set B $ >
   $ related (imm_release G) A W $ > $ related (ex_rf G) W R $ > $ related (ex_po G) R B $ > $ b = B → b ∈ imm_Facq G $ >
   $ related (imm_sw G) A B $;
 theorem le_hb_sw_at (G A B: class) (x y: set): $ related (imm_sw G) A B $ > $ y = B → x = A → related (imm_hb G) x y $;
