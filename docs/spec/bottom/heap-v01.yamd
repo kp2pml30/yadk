@@ -19,7 +19,7 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 			the highest unit that the heap ever got
 		#item
 			The word of a slot names an object if its low 3 bits are 0, it is not 0, and it is in the range. Every other word is skipped by the collector:
-			#code{(ref_empty)}, a small integer, a fixed Klass, which is in 1 range of the image (#ref{YH2.9}), and what is left, a #code{code} value (#ref{YN4}). A word in the range that is in no span is never in a slot
+			#code{(ref_empty)}, a small integer, a Klass of the image, all of which are in 1 range of it (#ref{YH2.9}), and what is left, a #code{code} value (#ref{YN4}). A word in the range that is in no span is never in a slot
 		#item
 			A span is a run of units (#ref{YT8.1}) with a header in its first octets. It has a kind
 			#list(style: "-")
@@ -78,7 +78,7 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 			collector never marks one
 		#item
 			What is no object has no header. The Klass of a word is found by the test of #ref{YH1.2}: 0 for #code{(ref_empty)}, which is its own Klass, and the address of a fixed
-			Klass for a small integer and for a #code{code} value. The flags of 0 are a constant
+			Klass for a small integer and for a #code{code} value. The flags of 0 are a constant. A word in the range of #ref{YH2.9} names a Klass of the image, which has a header as an object of the heap has
 		#item
 			A free cell is all 0 behind its 2nd word, which the sweep makes so (#ref{YH9.3}). So a maker clears that word and writes the header, and every
 			slot is #code{(ref_empty)} (#ref{YR9.2})
@@ -89,9 +89,13 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 			The fixed Klasses (#ref{Y2.8}) are in the image, outside of the range of #ref{YH1.1}, each with its header and its shape: the root, whose header names itself, the Klass of plain Klasses
 			(#ref{YR8.8}), and those of #code{code} values, of small integers and of sealed objects, the last 3 with the counts 0. They are in 1 range, so the test of #ref{YH1.2} tells them from #code{code} values. The collector skips them, and their addresses are
 			constants of the program
+			#list(style: "-")
+				#item
+					a plain Klass of counts that the compiler knows may be there too, 1 for each pair of counts, with the header that names the Klass of plain Klasses: nobody can tell that 2 makers got the same one (#ref{YR8.7}, #ref{YR9.1}). A table of the compiler finds it; counts that it has not are made at run time, as unknown ones
+				#item: the range is read only. The collector tests the range before it loads or writes (#ref{YH4.3}), so no mark is ever set there
+				#item: no Klass there has a slot, and no other object is in the image. If one with slots ever is, it is read only and names nothing of the heap, or it is a root
 		#item
-			A maker of an object of a Klass that the compiler knows: the class of the cell is a constant, so it is the safepoint, the first free cell of the
-			thread's span, and 2 stores
+			A maker of an object of a Klass that the compiler knows: the class of the cell is a constant. The state of the thread has the first free cell of its span of that class (#ref{YH3.2}). If it is 0, the slow path, which is the safepoint (#ref{YH7.1}). Else the 2nd word of the cell becomes the first free cell and is cleared, and the header is written: 2 loads and 3 stores, and no load of the phase (#ref{YH6.7})
 
 #section{Allocation}
 	#list(indexed: #t)
@@ -100,7 +104,7 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 			is not a thread: all of this is about threads of the system, and what runs on them is a level above
 		#item
 			The state of a thread has, for each class, 1 span that is its own. A new object takes the first free cell of it: no lock and no
-			atomic access. Nobody else takes cells from that span
+			atomic access. Nobody else takes cells from that span. The state has a copy of the first free cell of each such span, and the #code{free} and #code{free_count} of the span are not kept up meanwhile: the sweep makes both again. A thread that gives its spans away (#ref{YH9.1}) clears these copies, and for a parked thread who gives them does (#ref{YH7.6})
 		#item
 			The state of the heap has, for each class, 3 lists of spans: #code{unswept}, #code{partial}, with a free
 			cell, and #code{full}; for the large spans #code{unswept} and #code{full}. And the count of spans not swept yet (#ref{YH9.1}), the runs of free units, the phase
@@ -231,7 +235,7 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 	#list(indexed: #t)
 		#item
 			A safepoint is a place in the code of a thread where the heap knows all that the thread holds: the parameters of 1 block (#ref{Y8.9}).
-			A maker, as #code{ref-plain-new}, is one, with the arguments it passes on (#ref{YR9.1}) and the Klass that it takes, which no other root may hold. The lowering puts more of them so that a thread reaches one after a
+			The slow path of a maker, as of #code{ref-plain-new}, is one, with the arguments it passes on (#ref{YR9.1}) and the Klass that it takes, which no other root may hold; its fast path loads no phase (#ref{YH2.10}), so a cycle of blocks that only makes objects needs one of its own. The lowering puts more of them so that a thread reaches one after a
 			bounded count of ops: at least 1 in every cycle of blocks
 		#item
 			At a safepoint a thread loads the word of the phase and compares it with its copy. They are the same nearly always, and that is
@@ -265,7 +269,7 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 			All that was held when the threads stood in #code{prepare} is to be marked, and the old value may be held by this slot alone. The value
 			that is written needs nothing: it was held then, or is black by birth
 		#item
-			In the other phases a write is the store alone, after a test of the copy of the phase, which is in the state of the thread
+			In the other phases a write is the store alone, after a test of the copy of the phase. The lowering may pass what the test needs as a parameter of every block, 0 or the marks of #ref{YH6.7}: it changes with the copy, so at a safepoint only, and is kept nowhere that outlives one
 		#item: A read has no barrier. A write of octets has none
 		#item
 			A new object needs none for its first values: its slots start empty, and each write to it is a write as any other
