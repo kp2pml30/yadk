@@ -32,7 +32,8 @@ are seen from outside a program. The model is #code{model/yair/bottom/linux_amd6
 		#item(n: 10)
 			With threads: calls that change what is mapped come one after another, and what a thread did before such a call happens before what is after a later one.
 			So octets that 1 thread unmapped and another mapped again are no race. The octets that #code{linux_amd64_mmap} gives are as if this thread had stored
-			0 to each of them, #code{na}
+			0 to each of them, #code{na}, right after the call. So another thread may use them, or unmap them, only after it got the address by #code{rel} and
+			#code{acq}, or in another way that gives happens-before; an address dependency alone is not enough
 		#item
 			#code{(linux_amd64_exit c)}: a terminator, the end of the process with the status #code{c}, of which
 			Linux keeps the lowest 8 bits
@@ -64,8 +65,8 @@ are seen from outside a program. The model is #code{model/yair/bottom/linux_amd6
 			without the address, the result, and the octets that were read or that were passed to write, in full also when
 			Linux took fewer. An address is not seen from outside
 		#item
-			#code{linux_amd64_mmap} is no event, so a compiler may add and remove it. The state says what is
-			mapped (#ref{YM1.4})
+			#code{linux_amd64_mmap} is no event, so in a program with 1 thread a compiler may add and remove it. With threads it may not remove it: the
+			order of these calls may be what keeps 2 accesses from being a race. The state says what is mapped (#ref{YM1.4})
 
 #section{Start}
 	#list(indexed: #t)

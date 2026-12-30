@@ -7,8 +7,8 @@ In `NAME.mm0` is what each unit defines and proves
 
 | Unit | Content |
 |---|---|
-| `thread` | 1 thread. The locations `ym_octet A` and `ym_word A K`, the ops `ym_load`, `ym_store`, `ym_fence`, `ym_cas` and `ym_rmw`, the state `ym_state`, the steps `ym_step P L M`, the states `ym_at` that a block reaches, `ym_stuck` and `ym_wrong` |
-| `run` | Threads over a graph. `ym_fits G T S N F`: the events of a thread are its actions; `ym_wf P T M`; `ym_runs P L T M G`; `ym_ub P T M` |
+| `thread` | 1 thread. The locations `ym_octet A`, `ym_word A K`, `ym_space` and `ym_io`, the ops `ym_load`, `ym_store`, `ym_fence`, `ym_cas`, `ym_rmw`, `ym_forget` and `ym_munmap`, the system calls of `bottom`, the state `ym_state`, the steps `ym_step P L M`, the states `ym_at` that a block reaches, `ym_stuck` and `ym_wrong` |
+| `run` | Threads over a graph. `ym_fits G T S N F`: the events of a thread are its actions; `ym_wf P T M`; `ym_runs P L T M G`; `ym_loose G M`; `ym_ub P T M`; the traces `ym_traces P T M` |
 | `reach` | Induction over the states that a thread reaches |
 | `deps` | `ym_at_deps`: the dependencies of a thread are its own earlier loads |
 | `fits` | `ym_thread_wf_deps`: the dependencies between events of 1 thread go from a read, along `po`, as `imm_wf_deps` asks. `ym_runs_wf`: the graph of a run is one of IMM. `ym_runs_rmw`: the 2 parts of an update are an access and the exclusive store right behind it |
@@ -16,6 +16,8 @@ In `NAME.mm0` is what each unit defines and proves
 | `tests/events` | The same block in a run with 3 events: an init write, a store and the load that reads it. Undefined behaviour of a division by 0 and of memory that is not mapped, for whole programs. A thread with atomic accesses, and with 1 at an address its size doesn't divide. An octet and a word at 1 address: when a load is stale, and when it isn't |
 | `tests/atomics` | A thread with updates and fences, of the word at the address 8: `ym_cas` that stores, that doesn't, and that depends on the update before it; it always stores where the word is the expected one; `ym_rmw` that adds and that exchanges, and of 4 octets one that ands and one that wraps; a fence. `ym_cas` at the address 9 or with an order that it may not have, and a fence with the order `rlx`, are stuck |
 | `tests/update` | A run with an update: the init write of 1, the exclusive load that reads it and the exclusive store of 8 |
+| `tests/mapping` | A thread alone with `mmap` of 1 octet, which maps it or fails, with `munmap` of a page that is not mapped or of an odd address, and with `ym_forget`. When an access is `ym_loose` |
+| `tests/io` | A thread alone that writes 1 octet and exits, and one that reads 1 octet. The trace of a graph without system calls |
 
 `elab/corpus/check.sh --test yair-raw` proves all of them
 
@@ -29,12 +31,19 @@ In `NAME.mm0` is what each unit defines and proves
 | `ym_cas` that fails | The exclusive load alone, with an order of its own. It fails only where the word is another one |
 | Fence | 1 of `kind_fence`, `acq`, `rel`, `acq_rel` or `sc`. No access is `sc` |
 | `mmap` | The 2 of an update of `ym_space`, `acq` and `rel`, then an `na` store of 0 to each octet. An error is no event |
-| `munmap` | The 2 of an update of `ym_space`. An error is no event |
-| `ym_forget` | An `na` store of any octet, for each |
+| `munmap` | The 2 of an update of `ym_space`. An error is no event, and the load alone where the octets are not mapped |
+| `ym_forget` | An `na` store of any octet, for each, which depends on no address |
+| `read`, `getdents64` | The 2 of an update of `ym_io`, `rlx`, then an `na` store of any octet to the whole buffer, the first ones those that were read |
+| `write` | An `na` load of each octet, then the 2 of an update of `ym_io`, which has the event with these octets |
+| `exit` | The 2 of an update of `ym_io`, and the thread ends |
 
 `ym_space` is a location of its own, and its value is the set of the mapped addresses.
 An update takes the last value, so the calls have an order, and `hb` goes from each to the next: Linux takes a lock around each change.
 A program that reuses a range which another thread unmapped has no race by that
+
+`ym_io` is one too, and its value is the list of the events so far, the last one first: `ym_traces P T M` are its last values.
+Its updates are `rlx`, so the events have an order but give no `hb`.
+After the event of `exit` no thread adds one; what the others still do to memory may be undefined behaviour
 
 An action has the numbers of the loads that its value (`data`), its address (`addr`) and its being there (`ctrl`) depend on.
 Of an exclusive load the 1st of the 3 is `casdep`: the loads that the word which `ym_cas` compares with depends on.
@@ -59,9 +68,11 @@ A graph has the same dependencies between the events of 1 thread, and `raw` forb
 A load is stale if it is after a store to an overlapping location, and no store to its own location is between them: `raw` takes the value of a load from 1 store of the same location.
 So a thread may use memory by `na` and then by atomic accesses, or the other way, if after the change it stores before it loads.
 That holds of fresh memory of `mmap` too: its zeros are octets, so an atomic load of a word there needs a store of the word first.
+The zeros are stored after the update of `ym_space`. So a thread that got the address by `rlx`, or by an address dependency on a `rlx` load, has undefined behaviour
+when it uses or unmaps the memory: `ym_loose` and `raw_reuse` ask for `hb`, not for the publication of `raw`. The heap of objects will need more here if it grows while threads run
 After a false obligation of `ym_wrong` the thread goes on with any value, so that a later store doesn't seem to depend on the operands.
 `ym_wf` asks that the program has a layout and each thread a block. A program that is not so may have no run, and then no undefined behaviour: a theorem on programs takes `ym_wf` as a premise.
-No test shows a whole run with a fence, with more than 1 thread, with a race or with `raw_reuse`: `tests/atomics` has the thread of a fence alone, and `tests/events` says of any graph with such accesses when `raw_reuse` holds
+No test shows a whole run with a fence, with a system call, with more than 1 thread, with a race or with `raw_reuse`: `tests/{atomics,mapping,io}` have threads alone, and `tests/events` says of any graph with such accesses when `raw_reuse` holds
 
 ## Not Modelled
 
@@ -69,5 +80,5 @@ No test shows a whole run with a fence, with more than 1 thread, with a race or 
 |---|---|
 | Strong updates of IMM | `ym_no_strong`: the store of an update may come before a later store of its thread, as on ARM |
 | Start of a thread | `T` gives all threads and their first blocks |
-| Other system calls, and output | No op |
+| `linux_amd64_ask`: `openat`, `lseek`, `close` and the others | No step, so `ym_stuck` |
 | A page that is mapped but may not be written | All that is mapped may be read and written |
