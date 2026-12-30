@@ -1,0 +1,9 @@
+import "../object/imm.mm0";
+
+--| An IMM-consistent graph of objects is well formed, and its relaxed happens-before has no cycle with `eco`
+theorem object_imm_wf (G: class): $ object_imm G → ex_wf G $;
+theorem object_imm_not_back (G: class) (a b: set): $ object_imm G → related (object_rhb G) a b → ¬ related (ex_eco G) b a $;
+--| What `sw` of XC20 orders, `hb` of IMM orders
+theorem sw_is_imm_hb (G: class) (a b: set): $ ex_wf G → related (object_sw G) a b → related (imm_hb G) a b $;
+--| The graph with no events is one
+theorem object_imm_empty: $ object_imm empty_class $;

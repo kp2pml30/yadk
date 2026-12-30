@@ -1,0 +1,60 @@
+{
+	"spec": [
+		[
+			"atomic-of-any-graph",
+			"$ imm_consistent G → object_atomic G $",
+			"$ ex_wf G → object_atomic G $"
+		],
+		[
+			"sw-of-imm-in-xc20",
+			"$ ex_wf G → object_sw G ⊆ imm_sw G $",
+			"$ ex_wf G → imm_sw G ⊆ object_sw G $"
+		],
+		[
+			"race-of-xc20-in-imm",
+			"$ ex_wf G → ex_race G (imm_hb G) a b → ex_race G (object_hb G) a b $",
+			"$ ex_wf G → ex_race G (object_hb G) a b → ex_race G (imm_hb G) a b $"
+		]
+	],
+	"source": [
+		[
+			"update-inside-a-thread",
+			[
+				[
+					"model/memory/object/imm.scm",
+					"(by taut f5 f8 f9)",
+					"(by taut f5 f8)"
+				]
+			],
+			"model/memory/object/imm",
+			"oi_atomic_at",
+			"it does not follow"
+		],
+		[
+			"eco-step-from-a-read",
+			[
+				[
+					"model/memory/object/imm.scm",
+					"(by taut u1 u2 cm cf c1 lb lc)",
+					"(by taut u1 u2 cm cf lb lc)"
+				]
+			],
+			"model/memory/object/imm",
+			"oi_eco_step",
+			"it does not follow"
+		],
+		[
+			"release-by-a-fence",
+			[
+				[
+					"model/memory/object/imm.scm",
+					"(by taut o1 o2 ma mw c t ta tb jw jf)",
+					"(by taut o1 o2 ma mw c t ta tb jw)"
+				]
+			],
+			"model/memory/object/imm",
+			"oi_head",
+			"it does not follow"
+		]
+	]
+}

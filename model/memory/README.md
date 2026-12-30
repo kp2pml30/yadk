@@ -44,6 +44,7 @@ Kinds and orders are numbers of `logic/nat`: a model may take kinds from 3 on. A
 | `object/object` | Slots and octets of objects (`loc_slot`, `loc_octet`) and ranges of octets (`loc_range`, `range_ok`), with `loc_of` and `overlap`; words and refs (`val_word`, `val_ref`), the kind `kind_new` with `ex_N` and `makes`; `wf_new`, `typed`, `mixed`, `fresh` |
 | `object/c20` | `object_sw`, `object_hb`, `object_rpo`, `object_rhb`; `object_coherent`, `object_atomic`, `object_consistent` |
 | `object/step` | `add_event`, `execute`, `config_wf`, `guided_step`, `commit_embedded`, `thread_ordered`, `re_execute`; `object_reach P G`, `object_ub P`: a race or mixing |
+| `object/imm` | Objects over IMM, gate `memory-object-imm`: `object_imm G`; `object_sw`, `object_hb` and `object_rhb` are in `imm_sw` and `imm_hb`, and an IMM-consistent graph is C20-consistent (`imm_coherent_object`, `imm_atomic_object`, `object_imm_consistent`) |
 | `raw/imm` | IMM as the paper has it. The dependencies `imm_data`, `imm_addr`, `imm_ctrl`, `imm_casdep` and the strong writes `imm_Wstrong`, fields 11 to 15. The relations `imm_rs`, `imm_release`, `imm_sw`, `imm_hb`, `imm_eco`, `imm_bob`, `imm_deps`, `imm_ppo`, `imm_detour`, `imm_psc`, `imm_ar`. `imm_wf G` and `imm_consistent G` |
 | `raw/ppo` | The dependencies and `imm_ppo` are in `po` |
 | `raw/raw` | `raw_barrier`, `raw_publication G`, `raw_consistent G`, `raw_ub G` |
