@@ -30,7 +30,6 @@
 (define no-vectors 35) # vectors (SIMD)
 (define no-threads 36) # threads, shared memory or memory of 64 bits
 (define no-exceptions 37) # exceptions
-(define no-tail-calls 38) # tail calls
 (define no-sign-extension 39) # the ops for sign extension
 
 # -- Valid, but the compiler can't do it

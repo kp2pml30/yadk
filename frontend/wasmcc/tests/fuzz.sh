@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Random modules of WASM 1.0, each with a function `run` that ends: the result or the trap has to be that of wasmtime. They make 1 NaN of all, as WASM doesn't say which one an op gives
+# Random modules of WASM 1.0 with tail calls, each with a function `run` that ends: the result or the trap has to be that of wasmtime. They make 1 NaN of all, as WASM doesn't say which one an op gives
 # Usage: fuzz.sh PARTS FROM COUNT [DIR], where PARTS has front, driver and baseline, FROM is the first seed, and DIR gets the modules that differ
 # With wasm-tools and wasmtime as WASM_TOOLS and WASMTIME or in the PATH
 set -euo pipefail
@@ -18,7 +18,7 @@ echo '(module (func (export "run") (result i64) (i64.const 0)))' >"$dir/exports.
 "$tools" parse "$dir/exports.wat" -o "$dir/exports.wasm"
 off=()
 for f in bulk-memory-enabled reference-types-enabled multi-value-enabled sign-extension-ops-enabled saturating-float-to-int-enabled simd-enabled relaxed-simd-enabled \
-	tail-call-enabled threads-enabled exceptions-enabled gc-enabled memory64-enabled extended-const-enabled wide-arithmetic-enabled custom-page-sizes-enabled; do off+=("--$f" false); done
+	threads-enabled exceptions-enabled gc-enabled memory64-enabled extended-const-enabled wide-arithmetic-enabled custom-page-sizes-enabled; do off+=("--$f" false); done
 wrong=0 trapped=0 ended=0 skipped=0
 for ((seed = from; seed < from + count; seed++)); do
 	# the octets that smith makes its choices from

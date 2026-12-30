@@ -2,7 +2,7 @@
 
 (code-table op-rows
 	(0 row-unreachable) (1 row-nop) (2 row-block) (3 row-loop) (4 row-if) (5 row-else) (6 row-exceptions) (7 row-exceptions) (8 row-exceptions) (9 row-exceptions)
-	(10 row-exceptions) (11 row-end) (12 row-br) (13 row-br-if) (14 row-br-table) (15 row-return) (16 row-call) (17 row-call-indirect) (18 row-tail) (19 row-tail)
+	(10 row-exceptions) (11 row-end) (12 row-br) (13 row-br-if) (14 row-br-table) (15 row-return) (16 row-call) (17 row-call-indirect) (18 row-tail-call) (19 row-tail-call-indirect)
 	(20 row-references) (21 row-references) (22 row-bad) (23 row-bad) (24 row-exceptions) (25 row-exceptions) (26 row-drop) (27 row-select) (28 row-references) (29 row-bad)
 	(30 row-bad) (31 row-exceptions) (32 row-local-get) (33 row-local-set) (34 row-local-tee) (35 row-global-get) (36 row-global-set) (37 row-references) (38 row-references)
 	(39 row-bad) (40 row-load) (41 row-load) (42 row-load) (43 row-load) (44 row-load) (45 row-load) (46 row-load) (47 row-load) (48 row-load) (49 row-load) (50 row-load)
@@ -94,7 +94,6 @@
 (block row-bad (A) (jump refused (A bad-op)))
 (block row-exceptions (A) (jump refused (A no-exceptions)))
 (block row-references (A) (jump refused (A no-references)))
-(block row-tail (A) (jump refused (A no-tail-calls)))
 
 # -- Constants, locals, globals
 

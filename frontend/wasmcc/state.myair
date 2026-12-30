@@ -162,7 +162,8 @@
 	(slot-place-frame 64) (load-slot-frame 128) (store-slot-frame 64) (load-field-frame 64) (store-field-frame 64) (store-raw-frame 128) (address-frame 64) (store-text-frame 128)
 	(fetch-frame 64) (local-type-frame 64) (flush-frame 64) (start-block-frame 64) (trap-if-frame 64)
 	(pop-frame 64) (push-frame 64) (dead-frame 64) (label-frame 64) (leave-frame 64) (pop-arguments-frame 64) (enter-frame 128) (ask-runtime-frame 64) (access-frame 64)
-	(open-control-frame 64) (branch-type-frame 64) (give-back-frame 64) (bit-frame 64) (block-type-frame 64) (map-frame 64) (floats-frame 64) (fill-ops-frame 64))
+	(open-control-frame 64) (branch-type-frame 64) (give-back-frame 64) (bit-frame 64) (block-type-frame 64) (map-frame 64) (floats-frame 64) (fill-ops-frame 64)
+	(look-up-frame 64) (leave-to-frame 128))
 
 (macro (state f) (get A arena f))
 (macro (state! f x) (set A arena f x))
