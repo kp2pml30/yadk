@@ -23,6 +23,9 @@ In `NAME.mm0` is what each unit defines and proves
 |---|---|
 | `na` | 1 for each octet, little endian |
 | Atomic | 1 for all octets, and the alignment is the size |
+| Update: `ym_rmw`, or `ym_cas` that succeeds | An exclusive load and right behind it an exclusive store, related by `ex_rmw`. `acq` is the order of the load, `rel` that of the store, `acq_rel` both |
+| `ym_cas` that fails | The exclusive load alone, with an order of its own. It fails only where the word is another one |
+| Fence | 1 of `kind_fence`, `acq`, `rel`, `acq_rel` or `sc`. No access is `sc` |
 
 An action has the numbers of the loads that its value (`data`), its address (`addr`) and its being there (`ctrl`) depend on.
 A graph has the same dependencies between the events of 1 thread, and `raw` forbids values out of thin air by them.
@@ -49,8 +52,7 @@ No test shows a whole run with an atomic access, with a race or with `raw_reuse`
 
 | Missing | What holds instead |
 |---|---|
-| CAS and other updates | `ym_no_updates`: a run has none |
-| Fences | No op makes one |
+| Strong updates of IMM | `ym_no_strong`: the store of an update may come before a later store of its thread, as on ARM |
 | `mem_raw_forget` | No op |
 | Start of a thread | `T` gives all threads and their first blocks |
 | System calls and output | No op |
