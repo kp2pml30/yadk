@@ -12,6 +12,13 @@
 			(proof
 				(k #"z ∈ A ∨ ¬ z ∈ A" (by taut))
 				(by taut k)))
+		# A long chain, behind a hypothesis with 10 cases that the goal does not need
+		(theorem F pub taut_long ((a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 u0 u1 u2 u3 u4 u5 u6 u7 u8 u9 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 wff)
+				(h0 #"(u0 ∨ v0) ∧ (u1 ∨ v1) ∧ (u2 ∨ v2) ∧ (u3 ∨ v3) ∧ (u4 ∨ v4) ∧ (u5 ∨ v5) ∧ (u6 ∨ v6) ∧ (u7 ∨ v7) ∧ (u8 ∨ v8) ∧ (u9 ∨ v9)")
+				(h1 #"a0 ∧ b0 → a1 ∧ b1") (h2 #"a1 ∧ b1 → a2 ∧ b2") (h3 #"a2 ∧ b2 → a3 ∧ b3") (h4 #"(a3 ∧ b3 → a4) ∧ (a4 → b4)")
+				(h5 #"a4 ∧ b4 → (a5 ↔ b0)") (h6 #"a5 → (¬ b5 ↔ ¬ a4)") (h7 #"¬ (a5 ∧ b5) ∨ a6 ∧ b6") (h8 #"¬ (a6 → ¬ (a7 ∨ b7))")
+				(h9 #"a7 → a8 ∧ (b8 ∨ ¬ a8)") (h10 #"b7 → ¬ ¬ (a8 ∧ (a8 → b8))") (h11 #"a8 ∧ b8 → (¬ (a9 ↔ ¬ b9) ∧ (¬ b9 → ¬ a0))"))
+			#"a0 ∧ b0 → a9 ∧ b9" (proof (by taut h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11)))
 		# A definition as data, also of a constant
 		(theorem F pub taut_definition ((R class)) #"strict_order empty_class R → irreflexive R"
 			(proof (by taut (strict_order empty_class R))))
