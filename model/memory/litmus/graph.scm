@@ -589,7 +589,10 @@
 				u relation-fields))
 		(define (related-proof g f a b) (member-proof g f (position (list a b) (g-relation g f))))
 		# a proof of `related (ex_po G) a b` for a pair of the description, and likewise for its other relations
-		(define (litmus-related g r a b) (related-proof g (cdr (assq r '((po . 6) (rf . 7) (mo . 8) (rmw . 9) (data . 11) (addr . 12) (ctrl . 13)))) a b))
+		(define (litmus-related g r a b)
+			(let ((f (assq r '((po . 6) (rf . 7) (mo . 8) (rmw . 9) (data . 11) (addr . 12) (ctrl . 13)))))
+				(if (and f (position (list a b) (g-relation g (cdr f)))) (related-proof g (cdr f) a b)
+					(error "litmus-related: the description has no such pair of this relation: " (list (g-name g) r a b)))))
 		(define (id-at g k) (event-id (list-ref (g-events g) k)))
 		(define (label-at g f k) (event-label (list-ref (g-events g) k) f))
 		(define (differ g k j) (ne g (car (list-ref (g-events g) k)) (car (list-ref (g-events g) j))))
