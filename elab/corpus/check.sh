@@ -407,11 +407,22 @@ for t in "${tasks[@]}"; do
 			fi
 		}
 		m=0
+		python3 -I -B $d/controls.py source "$d/$t.controls" >"$o/source.list" || fail "$t: $d/$t.controls unreadable"
+		# all of them run first, YA_LISP_JOBS at a time, each with its exit status in elab.code
+		while read -r cn cu _; do
+			while (($(jobs -rp | wc -l) >= ${YA_LISP_JOBS:-4})); do wait -n || :; done
+			(
+				edited "$cn" "$cu"
+				code=0
+				YA_LISP_JOBS=1 "$lisp" "$ct/top.scm" check "${opts[@]}" >"$ct/elab.out" 2>&1 || code=$?
+				echo "$code" >"$ct/elab.code"
+			) </dev/null &
+		done <"$o/source.list"
+		wait
 		while read -r cn cu cc why; do
-			[[ $cn != '!' ]] || fail "$t: $d/$t.controls unreadable"
-			edited "$cn" "$cu"
-			code=0
-			"$lisp" "$ct/top.scm" check "${opts[@]}" >"$ct/elab.out" 2>&1 || code=$?
+			ct=$o.ctl.$cn
+			[[ -s $ct/elab.code ]] || fail "$t: source control $cn did not run"
+			code=$(<"$ct/elab.code")
 			if [[ $cc == - ]]; then
 				# a generator refusing: the library fails with no proof error
 				((code != 0)) && ! grep -q 'error\[' "$ct/elab.out" && grep -qF -- "$why" "$ct/elab.out" ||
@@ -422,7 +433,7 @@ for t in "${tasks[@]}"; do
 			fi
 			m=$((m + 1))
 			lap source "$ct/elab.out"
-		done < <(python3 -I -B $d/controls.py source "$d/$t.controls" || echo "! controls.py")
+		done <"$o/source.list"
 		controls=", $n spec controls rejected by mm0-c, $m source controls by ya-elab"
 		[[ ! -s $o/runs ]] || controls+="; $(paste -sd ';' "$o/runs" | sed 's/;/; /g')"
 		# the audit: its script accepts our MMB, and rejects each leak's, elaborated as ya-elab accepts it
