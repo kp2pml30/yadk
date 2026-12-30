@@ -47,6 +47,7 @@ Kinds and orders are numbers of `logic/nat`: a model may take kinds from 3 on. A
 | `raw/imm` | IMM as the paper has it. The dependencies `imm_data`, `imm_addr`, `imm_ctrl`, `imm_casdep` and the strong writes `imm_Wstrong`, fields 11 to 15. The relations `imm_rs`, `imm_release`, `imm_sw`, `imm_hb`, `imm_eco`, `imm_bob`, `imm_deps`, `imm_ppo`, `imm_detour`, `imm_psc`, `imm_ar`. `imm_wf G` and `imm_consistent G` |
 | `raw/ppo` | The dependencies and `imm_ppo` are in `po` |
 | `raw/raw` | `raw_barrier`, `raw_publication G`, `raw_consistent G`, `raw_ub G` |
+| `raw/reuse` | Octets under 2 locations: `raw_overlap O L M`, `raw_mixed G O`, `raw_stale G O`, `raw_reuse G O` |
 | `tso/tso` | `tso_ppo`, `tso_fence`, `tso_implied`, `tso_hb`; `tso_consistent G`. No UB |
 | `single/single` | `single_consistent G`, with `rf`, `mo`, `fr` and `eco` inside `po`. No UB |
 | `single/tso` | `single_tso`: a graph of 1 thread is a graph of TSO |
@@ -55,7 +56,14 @@ Kinds and orders are numbers of `logic/nat`: a model may take kinds from 3 on. A
 
 So what is proved of all graphs of `raw` holds of each graph of `tso` with `imm_wf` and `tso_events`, and of `single` with `imm_wf`; the gate is `memory-targets`.
 For machine code more is needed, which is not proved here: the program has no `raw_ub`; each access is 1 event of the machine, whole, with the same location and value;
-no 2 locations overlap; an update is 1 locked instruction; each fence, also `acq`, `rel` and `acqrel`, is an `mfence`. On amd64 a fence that is not `sc` could cost nothing, but no theorem covers that
+the program has no `raw_reuse` for the locations that overlap; an update is 1 locked instruction; each fence, also `acq`, `rel` and `acqrel`, is an `mfence`. On amd64 a fence that is not `sc` could cost nothing, but no theorem covers that
+
+`raw` compares locations by equality, and a read takes its value from 1 write of its own location. Octets may still be under 2 locations, such as an octet and a word:
+`O` of `raw/reuse` says which locations have a common octet, and `raw_reuse G O` is undefined behaviour of 2 kinds. `raw_mixed`: 2 accesses of threads, of overlapping
+locations, 1 of them a write, that happens-before doesn't order. `raw_stale`: a read after a write of an overlapping location, with no write of the read's own location
+between them. So memory that was freed can get another shape, where the accesses are ordered and a write comes before the first read; in the same shape it needs neither.
+A value doesn't pass from 1 location to another. That the models of hardware, which also compare locations by equality, say what a machine does for a program
+without `raw_reuse` is not proved
 
 An object of `object` consists of slots and octets. A location of an object is a slot, an octet or a range of octets, and no 2 of these at once (`sorts_disjoint`).
 A range is no 3rd part of an object: `loc_range O A N` is the location of an atomic access of the `N` octets from the offset `A`, which is 1 event.

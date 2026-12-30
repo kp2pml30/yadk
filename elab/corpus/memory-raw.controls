@@ -26,6 +26,16 @@
 			"$ imm_consistent G → raw_consistent G $"
 		],
 		[
+			"consistent-is-reuse",
+			"$ raw_reuse G O → raw_consistent G $",
+			"$ raw_consistent G → raw_reuse G O $"
+		],
+		[
+			"stale-at-each-pair",
+			"$ raw_stale_at G O a b → raw_stale G O $",
+			"$ raw_stale G O → raw_stale_at G O a b $"
+		],
+		[
 			"empty-has-ub",
 			"$ ¬ raw_ub empty_class $",
 			"$ raw_ub empty_class $"
