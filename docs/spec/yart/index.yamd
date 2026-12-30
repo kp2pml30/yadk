@@ -45,7 +45,7 @@ platform is proven to provide them. A direction; the contracts are not written a
 					are not among the streams
 		#item
 			So a program can neither write nor compare them, and cannot observe whether the platform shares 1
-			object between 2 places. Their kind is the same on every platform
+			object between 2 places. They are opaque on every platform
 
 #section(n: 6){Handles}
 	What stood here as YT3 is replaced (#ref{ADR26})

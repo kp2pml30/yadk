@@ -1,0 +1,82 @@
+#use(std/code)
+#use(std/xref)
+
+#section(prefix: "ADR" n: 29){A Klass Replaces The Kind}::
+
+Accepted, 2026-12-31; what an item calls proposed is not agreed. Concerns #doc-ref("yair/core"), #doc-ref("yair/ref"), #doc-ref("yair/smallint")
+and #doc-ref("bottom/heap-v01"); supersedes #ref{ADR24} on where the rights are kept and #ref{ADR22} on the kind as a word
+
+#section{Context}
+	#list(indexed: #t)
+		#item
+			A kind was a word with 4 bits of rights and a number of a class, and the 2 counts were of each object. The first collector that does not
+			move objects (#doc-ref("bottom/heap-v01")) wants 1 word of header per object, and the counts did not fit beside the marks
+		#item
+			Kinds needed numbers that are fixed for an image, and somebody to hand them out (YD28)
+		#item
+			A frontend with classes kept its class object in slot 0, beside the kind
+
+#section{Decision}
+	#list(indexed: #t)
+		#item
+			Every #code{any} has a Klass, which is an #code{any}, an object. It says of its instances the 2 counts and, by 3 flags, what everyone
+			may do with them: compare, read, write (#ref{Y2.8})
+		#item: There are no kinds. What a program asks of a value is its Klass, #code{(any-klass v)}, and whether it is a #code{code} value, #code{(any-is-code v)}
+		#item: #code{(klass-flags k)} gives the flags as 1 #code{bv}
+		#item: The Klass of an object can't be changed, and neither can the flags or the counts of a Klass
+		#item
+			Fixed Klasses are always there: the root, which is its own Klass and that of the other fixed ones; 1 for all #code{code} values; that of small integers; that of sealed
+			objects; that of plain Klasses. The Klass of #code{(ref_empty)} is #code{(ref_empty)}. The fixed ones may be compared
+		#item
+			The makers of #code{ref}: #code{ref-plain-klass-new} gives a plain Klass for 2 counts, #code{ref-plain-new-with-klass} an object of a
+			Klass, and #code{ref-plain-new} is the 2 in a row (#ref{YR9}). #code{(ref-plain-klass-klass)} is the Klass of the plain Klasses
+		#item
+			A plain Klass is not written and, for now, not compared, and nothing is looked up when one is made: 2 calls give 2 Klasses that nobody can
+			tell apart. A frontend makes those that it uses often once and keeps them in a table
+		#item
+			An op that takes a Klass has an obligation that it is one. A frontend without a proof emits a test and has the fact from the
+			branch
+		#item
+			A #code{code} value is a type of block parameters as before, and becomes an #code{any} by #code{(code-to-any v)} alone. #code{to-any} is gone
+		#item
+			These ops are written with hyphens, as those of the core are
+		#item
+			The core has the Klass and what it means. Where a Klass is kept, the header of an object and its marks are of a bottom, in a
+			document of its own (#doc-ref("bottom/index"))
+
+#section{Reasons}
+	#list(indexed: #t)
+		#item: An object of a fixed shape, as a pair or a frame, has 1 word beside its slots and octets, not 2
+		#item: A Klass has no number, so nobody hands numbers out
+		#item: A maker in the core gets near: a generic bottom needs to know no more of a Klass than its counts and flags (#ref{YD25})
+		#item: A right is still a fact of a value that never changes (#ref{Y6.15}), as neither the Klass nor its flags do
+
+#section{Turned Down}
+	#list(indexed: #t)
+		#item
+			1 Klass for each pair of counts, found again by a table at run time: a lookup at each maker, and a table that holds its Klasses weakly
+		#item: To compare plain Klasses, for now: without the table it would tell 2 makers apart
+		#item: Freezing as a change of the Klass. It is put off; if it comes, it is a mark of the object
+
+#section{Consequences}
+	#list(indexed: #t)
+		#item
+			#ref{Y2.7}, #ref{Y2.8}, #ref{Y6.10}, #ref{Y6.13}, #ref{Y6.15}, #ref{Y10.7}, #ref{YR8}, #ref{YR9}, #ref{YR13.4} and #ref{YN1.1} change. YD28 is closed
+		#item: The 2 counts of an object whose Klass is not known cost 2 loads in #doc-ref("bottom/heap-v01")
+		#item
+			An object of counts that are known only at run time costs 2 makers where the frontend has no Klass for them (#ref{YHD11})
+		#item
+			A Klass is no mark of a type yet: a frontend can't ask whether an object is of a Klass that it made, and keeps its own mark
+		#item
+			The model, the YAIR compiler, the baseline compiler and the libraries have kinds, #code{ref_new} and #code{to-any} until they follow
+
+#section{Open}
+	#list(prefix: "D")
+		#item: Data of a program in a Klass: slots and octets of its own
+		#item: A Klass that a frontend makes with other flags, and its Klass
+		#item: Whether 2 #code{code} values that were made an #code{any} may be compared (#ref{Y6.2})
+		#item: Freezing
+		#item
+			The names: an op of a dialect is its name, #code{_} and a name without a hyphen (#ref{Y3.3}, #ref{ADR10}), and
+			#code{ref-plain-new} is none. Either that rule changes, or these become #code{ref_plainNew} and so on
+		#item: Names for the root and for the Klasses of #code{code} values and of sealed objects, which may be compared and can't be written down

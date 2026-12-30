@@ -12,7 +12,7 @@ values are numbers and objects alike. Terms are those of #doc-ref("yair/core")
 #section{Values}
 	#list(indexed: #t)
 		#item
-			The dialect owns 1 kind, #code{smallint_kind} (#ref{Y10.7}). Of the 4 lowest bits (#ref{Y2.8}) it has bit 0 alone: a small
+			The dialect owns 1 Klass, #code{(smallint-klass)}, which is fixed (#ref{Y10.7}) and is the Klass of every small integer. Of the flags (#ref{Y2.8}) it has bit 0 alone: a small
 			integer may be compared, and not read or written. So no obligation on slots or octets can be proven for one, and
 			nobody counts them
 		#item: There is exactly 1 small integer for each #code{(bv 30)}. The bits have no sign: what they mean is up to the frontend

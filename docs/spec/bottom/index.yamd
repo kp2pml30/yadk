@@ -1,0 +1,12 @@
+#use(std/code)
+#use(std/toctree)
+#use(std/xref)
+
+#section{Bottoms}::
+
+What 1 bottom layer does where #doc-ref("yair/core") leaves a choice (#ref{Y10.8}): the layout of objects, the header of one, the
+allocator and the collector. Nothing here is a rule of YAIR: a program can't tell 2 of these apart, another bottom may do it another way, and
+a document here has a version
+
+#toctree(depth: 1)
+	heap-v01.yamd
