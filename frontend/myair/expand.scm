@@ -61,6 +61,13 @@
 					(list 'any-num-slots '(value) word) (list 'any-num-octets '(value) word)
 					(list 'any-read-slot '(value value) object) (list 'any-write-slot '(value value value) none)
 					(list 'any-read-octets '(number value value) width) (list 'any-write-octets '(number value value wide) none)
+					(list 'float_add '(value same) same) (list 'float_sub '(value same) same) (list 'float_mul '(value same) same) (list 'float_div '(value same) same)
+					(list 'float_min '(value same) same) (list 'float_max '(value same) same) (list 'float_sqrt '(value) same)
+					(list 'float_ceil '(value) same) (list 'float_floor '(value) same) (list 'float_trunc '(value) same) (list 'float_nearest '(value) same)
+					(list 'float_eq '(value same) bit) (list 'float_ne '(value same) bit) (list 'float_lt '(value same) bit)
+					(list 'float_gt '(value same) bit) (list 'float_le '(value same) bit) (list 'float_ge '(value same) bit)
+					(list 'float_from_signed '(number value) width) (list 'float_from_unsigned '(number value) width)
+					(list 'float_to_signed '(number value) width) (list 'float_to_unsigned '(number value) width) (list 'float_resize '(number value) width)
 					(list 'ref_empty '() object) (list 'smallint_wrap '(small) object))))
 
 		# -- What the whole program knows, a list for each kind: a constant is (NAME . N), a structure (NAME SIZE (FIELD OFFSET OCTETS) ...) with
@@ -507,6 +514,14 @@
 					((int_sext)
 						(let ((w (width-of (vector-ref (cadr vs) 0) at sc)))
 							(if (not (and (= (car vs) 64) (= w 32))) (complain at (str "int_sext makes 64 bits of 32, not " (car vs) " of " w)))))
+					((float_add float_sub float_mul float_div float_min float_max float_sqrt float_ceil float_floor float_trunc float_nearest
+							float_eq float_ne float_lt float_gt float_le float_ge)
+						(check-wide op (width-of (vector-ref (car vs) 0) at sc) at))
+					((float_from_signed float_from_unsigned float_to_signed float_to_unsigned float_resize)
+						(let ((w (width-of (vector-ref (cadr vs) 0) at sc)))
+							(check-wide op w at)
+							(if (not (memv (car vs) '(32 64))) (complain at (str op " gives 32 or 64 bits, not " (car vs))))
+							(if (and (eq? op 'float_resize) (= (car vs) w)) (complain at (str "float_resize has to change the width, which is " w)))))
 					((mem_raw_load mem_raw_store) (if (not (memv (cadr vs) '(1 8))) (complain at (str "an access has 1 or 8 octets, not " (cadr vs)))))
 					((any-read-octets any-write-octets) (if (not (memv (car vs) '(8 64))) (complain at (str "an access has 8 or 64 bits, not " (car vs)))))
 					(else #t)))

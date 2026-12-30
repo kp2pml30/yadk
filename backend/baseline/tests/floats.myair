@@ -1,0 +1,48 @@
+# All ops on floats for each pair of words A B on stdin: 52 words to stdout, those of ORDER in floats.py for 64 bits and then for the lowest 32. An integer that a float has
+# no place in is 0. Exits with 2 after an error of Linux
+(dialect int)
+(dialect mem_raw)
+(dialect float)
+(dialect linux_amd64)
+
+(define most-input (<< 1 24))
+(macro (put k x) (mem_raw_store (+ out (* k 8)) 8 (int_zext 64 x) na))
+# X between LO and HI, both not included, to an integer
+(macro (within x lo hi op n) (if (float_gt x lo) (if (float_lt x hi) (int_zext 64 (op n x)) (const 64 0)) (const 64 0)))
+# the results from the number K on for A and B of N bits, I and J the same as integers of 32 and 64 bits, M the other width, and what is just below -2^31 and -2^63,
+# -1, 2^31, 2^32, 2^63 and 2^64
+(macro (results k a b n i j m below-31 below-63 minus-1 p31 p32 p63 p64)
+	(begin
+		(put k (float_add a b)) (put (+ k 1) (float_sub a b)) (put (+ k 2) (float_mul a b)) (put (+ k 3) (float_div a b)) (put (+ k 4) (float_min a b)) (put (+ k 5) (float_max a b))
+		(put (+ k 6) (float_eq a b)) (put (+ k 7) (float_ne a b)) (put (+ k 8) (float_lt a b)) (put (+ k 9) (float_gt a b)) (put (+ k 10) (float_le a b)) (put (+ k 11) (float_ge a b))
+		(put (+ k 12) (float_ceil a)) (put (+ k 13) (float_floor a)) (put (+ k 14) (float_trunc a)) (put (+ k 15) (float_nearest a)) (put (+ k 16) (float_sqrt a))
+		(put (+ k 17) (float_resize m a))
+		(put (+ k 18) (float_from_signed n i)) (put (+ k 19) (float_from_signed n j)) (put (+ k 20) (float_from_unsigned n i)) (put (+ k 21) (float_from_unsigned n j))
+		(put (+ k 22) (within a below-31 p31 float_to_signed 32)) (put (+ k 23) (within a below-63 p63 float_to_signed 64))
+		(put (+ k 24) (within a minus-1 p32 float_to_unsigned 32)) (put (+ k 25) (within a minus-1 p64 float_to_unsigned 64))))
+
+(macro (worked x) (unless (< x (<< 1 63)) (linux_amd64_exit 2)))
+(block main ()
+	(let in (linux_amd64_mmap most-input))
+	(worked in)
+	(let out (linux_amd64_mmap 4096))
+	(worked out)
+	(loop fill ((n 0))
+		(let got (linux_amd64_read 0 (+ in n) (- most-input n)))
+		(worked got)
+		(when (= got 0) (jump pairs (in (+ in n) out)))
+		(fill (+ n got))))
+(block pairs (at end out)
+	(when (= at end) (linux_amd64_exit 0))
+	(let a (mem_raw_load at 8 na))
+	(let b (mem_raw_load (+ at 8) 8 na))
+	(let a32 (int_trunc 32 a))
+	(let b32 (int_trunc 32 b))
+	(results 0 a b 64 a32 a 32 #xC1E0000000200000 #xC3E0000000000001 #xBFF0000000000000 #x41E0000000000000 #x41F0000000000000 #x43E0000000000000 #x43F0000000000000)
+	(results 26 a32 b32 32 a32 a 64 #xCF000001 #xDF000001 #xBF800000 #x4F000000 #x4F800000 #x5F000000 #x5F800000)
+	(loop drain ((i 0))
+		(when (< i 416)
+			(let done (linux_amd64_write 1 (+ out i) (- 416 i)))
+			(worked done)
+			(drain (+ i done))))
+	(jump pairs ((+ at 16) end out)))

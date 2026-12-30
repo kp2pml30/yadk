@@ -102,6 +102,16 @@
 (define op-wrap 114)
 (define op-is-small 115)
 (define op-unwrap 116)
+# rank 0, on words with the bits of floats: 1 operand, 2 operands, a comparison, and to or from another type, where v says which one
+(define op-float-1 117)
+(define op-float-2 118)
+(define op-float-compare 119)
+(define op-float-to 120)
+# such an op in a program with objects has as many more
+(define floats 4)
+(define any-float-1 (+ op-float-1 floats))
+(define any-float-compare (+ op-float-compare floats))
+(define op-last (+ op-float-to floats))
 (code-table rows
 	(op-block sink-block) (op-const sink-const) (op-addr sink-addr) (op-add sink-add) (op-sub sink-sub) (op-eq sink-compare)
 	(op-ltu sink-compare) (op-zext sink-zext) (op-trunc sink-trunc) (op-shl sink-shl) (op-lshr sink-lshr) (op-to-word sink-to-word)
@@ -123,7 +133,9 @@
 	(97 row-lisp-branch) (98 row-return) (99 row-apply) (op-bind row-bind) (op-integer row-integer) (op-symbol row-symbol)
 	(op-fill row-fill) (op-outwards row-outwards) (op-load-names row-load-names) (op-put-words row-put-words)
 	(op-collect row-collect) (op-again row-again) (op-save row-save) (op-bring row-bring) (op-collect-here row-collect-here)
-	(op-seal row-seal) (op-unseal row-unseal) (op-wrap row-wrap) (op-is-small row-is-small) (op-unwrap row-unwrap))
+	(op-seal row-seal) (op-unseal row-unseal) (op-wrap row-wrap) (op-is-small row-is-small) (op-unwrap row-unwrap)
+	(op-float-1 sink-float-1) (op-float-2 sink-float-2) (op-float-compare sink-float-compare) (op-float-to sink-float-to)
+	(any-float-1 row-float-1) (122 row-float-2) (any-float-compare row-float-2) (op-last row-float-1))
 # the sink that writes records: all ops, `op-arm`, `op-finish`
 (code-table record-rows (0 record-item) (1 go) (2 record-finish))
 
@@ -188,7 +200,7 @@
 	(order (* 12 8)) head (ring (* 12 8)) (spare (* 12 8))
 	# the moves of a jump, << 4 the target, and how many read each register
 	count late-count (moves (* 12 8)) (late (* 12 8)) (reads (* 16 8))
-	(rows (* (size rows) 8)) (used (* (+ op-unwrap 1) 8))
+	(rows (* (size rows) 8)) (used (* (+ op-last 1) 8))
 	(head-frame 64) (emit-label-frame 64) (emit-constant-frame 64) (assign-frame 64) (fetch-frame 64) (move-frame 64) (alu-frame 64) (narrow-frame 64) (signed-frame 64)
 	(evict-frame 64) (take-frame 64) (given-frame 64) (free-frame 64) (compare-frame 64) (arguments-frame 128)
 	# lists for items of rank 1: a few words; 0, 1, 2 ..; and the types `any any` with those of the names of rank 2 behind them
@@ -227,10 +239,12 @@
 # is not set, or that isn't the next one or below 4086
 (define bad-name 5)
 # an operand's width that isn't that of the op; a width that is not 1 to 64, though a parameter may have more; an access of octets other than 1 or 8
+# a float that has not 32 or 64 bits, or one that becomes a float of its own width
 (define bad-width 6)
 # too many words in a list, more than 8192 for `op-new` with a collector, for WASM more than 1000 parameters or arguments, another number than the op needs in rank 2, or for a call: at most 1 for Linux, for WASM as many as the function has operands
 (define bad-list 7)
 # a slot whose place is not below 2^64; the number of a call from 2^31 on, for WASM one that no function of the host has; in rank 2 a count or a slot from 2^27 on, fewer constants than the runtime reads, a constant or lambda not in the next slot, a constant that isn't there, or a word that no small value has
+# a number that says no op on floats
 (define bad-number 8)
 # code that would reach the cells, or for WASM more than 999,982 blocks or 7,654,315 octets in 1 of them
 (define too-long 9)
@@ -303,4 +317,10 @@
 		(uses 93 (+ in-e in-a block-b in-c in-v)) (uses 94 (+ in-e in-a in-b in-v)) (uses op-lambda (+ in-e block-b in-c in-d in-v))
 		(uses 96 (+ in-e in-a block-b in-v))
 		(uses 97 in-b) (uses 98 (+ in-b in-c)) (uses 99 (+ in-e in-b in-c in-v)) (uses op-bind (+ in-e in-a in-b in-c))
-		(uses op-integer (+ in-e in-c in-v)) (uses op-symbol (+ in-b in-c))))
+		(uses op-integer (+ in-e in-c in-v)) (uses op-symbol (+ in-b in-c))
+		(loop float-used ((i 0))
+			(when (< i 2)
+				(let more (* i floats))
+				(uses (+ op-float-1 more) (+ in-n in-a in-b in-v)) (uses (+ op-float-2 more) (+ in-n in-a in-b in-c in-v))
+				(uses (+ op-float-compare more) (+ in-n in-a in-b in-c in-v)) (uses (+ op-float-to more) (+ in-n in-a in-b in-v))
+				(float-used (+ i 1))))))
