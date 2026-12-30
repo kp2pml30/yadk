@@ -628,6 +628,144 @@
 				(t1 #"related (imm_hb G) x z ∧ related (imm_hb G) z y → related (imm_hb G) x y" imm_hb_trans)
 				(k1 #"z = M → (d → c → related (imm_hb G) x y)" (by taut t1 h2 h3))
 				(ax_mp h1 (!! eex z k1))))
+		# `sw` from below, by its parts
+		(theorem F le_rs_refl ((G class) (v set)) #"v ∈ ex_W G → related (imm_rs G) v v"
+			(proof
+				(r #"related (imm_rs G) v v ↔ related (compose (identity_on (ex_W G)) (compose (ex_po_loc G) (identity_on (ex_W G)))) v v ∨ related (compose (identity_on (ex_W G)) (star (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G))))) v v" related_union)
+				(r1 #"related (compose (identity_on (ex_W G)) (star (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G))))) v v ↔ v ∈ ex_W G ∧ related (star (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G)))) v v" related_identity_compose)
+				(r2 #"related (star (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G)))) v v ↔ reaches (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G))) v v" related_star)
+				(r3 #"reaches (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G))) v v" reaches_refl)
+				(by taut r r1 r2 r3)))
+		(theorem F le_rs_step ((G class) (v w r u set))
+			#"related (imm_rs G) v w → related (ex_rf G) w r → related (ex_rmw G) r u → related (imm_rs G) v u"
+			(proof
+				(a1 #"related (imm_rs G) v w ↔ related (compose (identity_on (ex_W G)) (compose (ex_po_loc G) (identity_on (ex_W G)))) v w ∨ related (compose (identity_on (ex_W G)) (star (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G))))) v w" related_union)
+				(a2 #"related (compose (identity_on (ex_W G)) (compose (ex_po_loc G) (identity_on (ex_W G)))) v w ↔ v ∈ ex_W G ∧ related (compose (ex_po_loc G) (identity_on (ex_W G))) v w" related_identity_compose)
+				(a3 #"related (compose (ex_po_loc G) (identity_on (ex_W G))) v w ↔ related (ex_po_loc G) v w ∧ w ∈ ex_W G" related_compose_identity)
+				(a4 #"related (compose (identity_on (ex_W G)) (star (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G))))) v w ↔ v ∈ ex_W G ∧ related (star (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G)))) v w" related_identity_compose)
+				(a5 #"related (star (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G)))) v w ↔ reaches (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G))) v w" related_star)
+				(b1 #"related (imm_rs G) v u ↔ related (compose (identity_on (ex_W G)) (compose (ex_po_loc G) (identity_on (ex_W G)))) v u ∨ related (compose (identity_on (ex_W G)) (star (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G))))) v u" related_union)
+				(b4 #"related (compose (identity_on (ex_W G)) (star (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G))))) v u ↔ v ∈ ex_W G ∧ related (star (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G)))) v u" related_identity_compose)
+				(b5 #"related (star (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G)))) v u ↔ reaches (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G))) v u" related_star)
+				(c1 #"related (compose (ex_rf G) (ex_rmw G)) w u ↔ ∃ z (related (ex_rf G) w z ∧ related (ex_rmw G) z u)" (!! related_compose z))
+				(h1 #"related (ex_rf G) w r ∧ related (ex_rmw G) r u → related (ex_rf G) w r ∧ related (ex_rmw G) r u" Lid)
+				(e1 #"related (ex_rf G) w r ∧ related (ex_rmw G) r u → ∃ z (related (ex_rf G) w z ∧ related (ex_rmw G) z u)" (by exi h1 r))
+				(k1 #"related (ex_rf G) w r → related (ex_rmw G) r u → related (compose (ex_rf G) (ex_rmw G)) w u" (by taut c1 e1))
+				(c2 #"related (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G))) v u ↔ ∃ z (related (optional (ex_po_loc G)) v z ∧ related (compose (ex_rf G) (ex_rmw G)) z u)" (!! related_compose z))
+				(h2 #"related (optional (ex_po_loc G)) v w ∧ related (compose (ex_rf G) (ex_rmw G)) w u → related (optional (ex_po_loc G)) v w ∧ related (compose (ex_rf G) (ex_rmw G)) w u" Lid)
+				(e2 #"related (optional (ex_po_loc G)) v w ∧ related (compose (ex_rf G) (ex_rmw G)) w u → ∃ z (related (optional (ex_po_loc G)) v z ∧ related (compose (ex_rf G) (ex_rmw G)) z u)" (by exi h2 w))
+				(o2 #"related (optional (ex_po_loc G)) v w ↔ v = w ∨ related (ex_po_loc G) v w" related_optional)
+				(c3 #"related (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G))) w u ↔ ∃ z (related (optional (ex_po_loc G)) w z ∧ related (compose (ex_rf G) (ex_rmw G)) z u)" (!! related_compose z))
+				(h3 #"related (optional (ex_po_loc G)) w w ∧ related (compose (ex_rf G) (ex_rmw G)) w u → related (optional (ex_po_loc G)) w w ∧ related (compose (ex_rf G) (ex_rmw G)) w u" Lid)
+				(e3 #"related (optional (ex_po_loc G)) w w ∧ related (compose (ex_rf G) (ex_rmw G)) w u → ∃ z (related (optional (ex_po_loc G)) w z ∧ related (compose (ex_rf G) (ex_rmw G)) z u)" (by exi h3 w))
+				(o3 #"related (optional (ex_po_loc G)) w w ↔ w = w ∨ related (ex_po_loc G) w w" related_optional)
+				(q #"w = w" mEqId)
+				(r1 #"reaches (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G))) v v" reaches_refl)
+				(s1 #"reaches (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G))) v v ∧ related (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G))) v u → reaches (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G))) v u" reaches_step)
+				(s2 #"reaches (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G))) v w ∧ related (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G))) w u → reaches (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G))) v u" reaches_step)
+				(k4 #"related (compose (identity_on (ex_W G)) (compose (ex_po_loc G) (identity_on (ex_W G)))) v w → related (compose (ex_rf G) (ex_rmw G)) w u → v ∈ ex_W G ∧ reaches (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G))) v u" (by taut a2 a3 o2 c2 e2 r1 s1))
+				(k5 #"related (compose (identity_on (ex_W G)) (star (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G))))) v w → related (compose (ex_rf G) (ex_rmw G)) w u → v ∈ ex_W G ∧ reaches (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G))) v u" (by taut a4 a5 c3 e3 o3 q s2))
+				(by taut a1 b1 b4 b5 k1 k4 k5)))
+		(theorem F le_release_low ((G class) (a v w set))
+			#"(a ∈ imm_Wrel G ∧ a = v) ∨ (a ∈ imm_Frel G ∧ related (ex_po G) a v) → related (imm_rs G) v w → related (imm_release G) a w"
+			(proof
+				(t #"related (imm_release G) a w ↔ ∃ z (related (union_class (identity_on (imm_Wrel G)) (compose (identity_on (imm_Frel G)) (ex_po G))) a z ∧ related (imm_rs G) z w)" (!! related_compose z))
+				(h #"related (union_class (identity_on (imm_Wrel G)) (compose (identity_on (imm_Frel G)) (ex_po G))) a v ∧ related (imm_rs G) v w → related (union_class (identity_on (imm_Wrel G)) (compose (identity_on (imm_Frel G)) (ex_po G))) a v ∧ related (imm_rs G) v w" Lid)
+				(e #"related (union_class (identity_on (imm_Wrel G)) (compose (identity_on (imm_Frel G)) (ex_po G))) a v ∧ related (imm_rs G) v w → ∃ z (related (union_class (identity_on (imm_Wrel G)) (compose (identity_on (imm_Frel G)) (ex_po G))) a z ∧ related (imm_rs G) z w)" (by exi h v))
+				(u #"related (union_class (identity_on (imm_Wrel G)) (compose (identity_on (imm_Frel G)) (ex_po G))) a v ↔ related (identity_on (imm_Wrel G)) a v ∨ related (compose (identity_on (imm_Frel G)) (ex_po G)) a v" related_union)
+				(i1 #"related (identity_on (imm_Wrel G)) a v ↔ a ∈ imm_Wrel G ∧ a = v" related_identity_on)
+				(i2 #"related (compose (identity_on (imm_Frel G)) (ex_po G)) a v ↔ a ∈ imm_Frel G ∧ related (ex_po G) a v" related_identity_compose)
+				(by taut t e u i1 i2)))
+		(theorem F le_sw_low ((G class) (a w r b set))
+			#"related (imm_release G) a w → related (ex_rf G) w r → (r ∈ imm_Racq G ∧ r = b) ∨ (related (ex_po G) r b ∧ b ∈ imm_Facq G) → related (imm_sw G) a b"
+			(proof
+				(m #"related (ex_rf G) w r → related (union_class (imm_rfi G) (compose (optional (ex_po_loc G)) (imm_rfe G))) w r" lr_mid)
+				(l1 #"related (union_class (identity_on (imm_Racq G)) (compose (ex_po G) (identity_on (imm_Facq G)))) r b ↔ related (identity_on (imm_Racq G)) r b ∨ related (compose (ex_po G) (identity_on (imm_Facq G))) r b" related_union)
+				(l2 #"related (identity_on (imm_Racq G)) r b ↔ r ∈ imm_Racq G ∧ r = b" related_identity_on)
+				(l3 #"related (compose (ex_po G) (identity_on (imm_Facq G))) r b ↔ related (ex_po G) r b ∧ b ∈ imm_Facq G" related_compose_identity)
+				(t2 #"related (compose (union_class (imm_rfi G) (compose (optional (ex_po_loc G)) (imm_rfe G))) (union_class (identity_on (imm_Racq G)) (compose (ex_po G) (identity_on (imm_Facq G))))) w b ↔ ∃ z (related (union_class (imm_rfi G) (compose (optional (ex_po_loc G)) (imm_rfe G))) w z ∧ related (union_class (identity_on (imm_Racq G)) (compose (ex_po G) (identity_on (imm_Facq G)))) z b)" (!! related_compose z))
+				(h2 #"related (union_class (imm_rfi G) (compose (optional (ex_po_loc G)) (imm_rfe G))) w r ∧ related (union_class (identity_on (imm_Racq G)) (compose (ex_po G) (identity_on (imm_Facq G)))) r b → related (union_class (imm_rfi G) (compose (optional (ex_po_loc G)) (imm_rfe G))) w r ∧ related (union_class (identity_on (imm_Racq G)) (compose (ex_po G) (identity_on (imm_Facq G)))) r b" Lid)
+				(e2 #"related (union_class (imm_rfi G) (compose (optional (ex_po_loc G)) (imm_rfe G))) w r ∧ related (union_class (identity_on (imm_Racq G)) (compose (ex_po G) (identity_on (imm_Facq G)))) r b → ∃ z (related (union_class (imm_rfi G) (compose (optional (ex_po_loc G)) (imm_rfe G))) w z ∧ related (union_class (identity_on (imm_Racq G)) (compose (ex_po G) (identity_on (imm_Facq G)))) z b)" (by exi h2 r))
+				(t1 #"related (imm_sw G) a b ↔ ∃ z (related (imm_release G) a z ∧ related (compose (union_class (imm_rfi G) (compose (optional (ex_po_loc G)) (imm_rfe G))) (union_class (identity_on (imm_Racq G)) (compose (ex_po G) (identity_on (imm_Facq G))))) z b)" (!! related_compose z))
+				(h1 #"related (imm_release G) a w ∧ related (compose (union_class (imm_rfi G) (compose (optional (ex_po_loc G)) (imm_rfe G))) (union_class (identity_on (imm_Racq G)) (compose (ex_po G) (identity_on (imm_Facq G))))) w b → related (imm_release G) a w ∧ related (compose (union_class (imm_rfi G) (compose (optional (ex_po_loc G)) (imm_rfe G))) (union_class (identity_on (imm_Racq G)) (compose (ex_po G) (identity_on (imm_Facq G))))) w b" Lid)
+				(e1 #"related (imm_release G) a w ∧ related (compose (union_class (imm_rfi G) (compose (optional (ex_po_loc G)) (imm_rfe G))) (union_class (identity_on (imm_Racq G)) (compose (ex_po G) (identity_on (imm_Facq G))))) w b → ∃ z (related (imm_release G) a z ∧ related (compose (union_class (imm_rfi G) (compose (optional (ex_po_loc G)) (imm_rfe G))) (union_class (identity_on (imm_Racq G)) (compose (ex_po G) (identity_on (imm_Facq G))))) z b)" (by exi h1 w))
+				(by taut m l1 l2 l3 t2 e2 t1 e1)))
+		(theorem F pub le_rs_none ((G V class) (bound v set) (h1 #"is_set V") (h2 #"v = V → v ∈ ex_W G")) #"related (imm_rs G) V V"
+			(proof
+				(s #"v ∈ ex_W G → related (imm_rs G) v v" le_rs_refl)
+				(c #"v = V → (related (imm_rs G) v v ↔ related (imm_rs G) V V)" (by congr))
+				(k #"v = V → related (imm_rs G) V V" (by taut s c h2))
+				(ax_mp h1 (!! eex v k))))
+		(theorem F pub le_rs_more ((G V W R U class) (bound v w r u set) (h1 #"is_set V") (h2 #"is_set W") (h3 #"is_set R") (h4 #"is_set U")
+				(h5 #"related (imm_rs G) V W") (h6 #"related (ex_rf G) W R") (h7 #"related (ex_rmw G) R U"))
+			#"related (imm_rs G) V U"
+			(proof
+				(s #"related (imm_rs G) v w → related (ex_rf G) w r → related (ex_rmw G) r u → related (imm_rs G) v u" le_rs_step)
+				(c1 #"v = V ∧ w = W → (related (imm_rs G) v w ↔ related (imm_rs G) V W)" (by congr))
+				(c2 #"w = W ∧ r = R → (related (ex_rf G) w r ↔ related (ex_rf G) W R)" (by congr))
+				(c3 #"r = R ∧ u = U → (related (ex_rmw G) r u ↔ related (ex_rmw G) R U)" (by congr))
+				(c4 #"v = V ∧ u = U → (related (imm_rs G) v u ↔ related (imm_rs G) V U)" (by congr))
+				(k1 #"v = V → (w = W → (r = R → (u = U → related (imm_rs G) V U)))" (by taut s c1 c2 c3 c4 h5 h6 h7))
+				(k2 #"w = W → (r = R → (u = U → related (imm_rs G) V U))" (ax_mp h1 (!! eex v k1)))
+				(k3 #"r = R → (u = U → related (imm_rs G) V U)" (ax_mp h2 (!! eex w k2)))
+				(k4 #"u = U → related (imm_rs G) V U" (ax_mp h3 (!! eex r k3)))
+				(ax_mp h4 (!! eex u k4))))
+		(theorem F pub le_release_write ((G A W class) (bound a w set) (h1 #"is_set A") (h2 #"is_set W") (h3 #"a = A → a ∈ imm_Wrel G")
+				(h4 #"related (imm_rs G) A W"))
+			#"related (imm_release G) A W"
+			(proof
+				(s #"(a ∈ imm_Wrel G ∧ a = a) ∨ (a ∈ imm_Frel G ∧ related (ex_po G) a a) → related (imm_rs G) a w → related (imm_release G) a w" le_release_low)
+				(q #"a = a" mEqId)
+				(c1 #"a = A ∧ w = W → (related (imm_rs G) a w ↔ related (imm_rs G) A W)" (by congr))
+				(c2 #"a = A ∧ w = W → (related (imm_release G) a w ↔ related (imm_release G) A W)" (by congr))
+				(k1 #"a = A → (w = W → related (imm_release G) A W)" (by taut s q c1 c2 h3 h4))
+				(k2 #"w = W → related (imm_release G) A W" (ax_mp h1 (!! eex a k1)))
+				(ax_mp h2 (!! eex w k2))))
+		(theorem F pub le_release_fence ((G A V W class) (bound a v w set) (h1 #"is_set A") (h2 #"is_set V") (h3 #"is_set W")
+				(h4 #"a = A → a ∈ imm_Frel G") (h5 #"related (ex_po G) A V") (h6 #"related (imm_rs G) V W"))
+			#"related (imm_release G) A W"
+			(proof
+				(s #"(a ∈ imm_Wrel G ∧ a = v) ∨ (a ∈ imm_Frel G ∧ related (ex_po G) a v) → related (imm_rs G) v w → related (imm_release G) a w" le_release_low)
+				(c1 #"a = A ∧ v = V → (related (ex_po G) a v ↔ related (ex_po G) A V)" (by congr))
+				(c2 #"v = V ∧ w = W → (related (imm_rs G) v w ↔ related (imm_rs G) V W)" (by congr))
+				(c3 #"a = A ∧ w = W → (related (imm_release G) a w ↔ related (imm_release G) A W)" (by congr))
+				(k1 #"a = A → (v = V → (w = W → related (imm_release G) A W))" (by taut s c1 c2 c3 h4 h5 h6))
+				(k2 #"v = V → (w = W → related (imm_release G) A W)" (ax_mp h1 (!! eex a k1)))
+				(k3 #"w = W → related (imm_release G) A W" (ax_mp h2 (!! eex v k2)))
+				(ax_mp h3 (!! eex w k3))))
+		(theorem F pub le_sw_read ((G A W R class) (bound a w r set) (h1 #"is_set A") (h2 #"is_set W") (h3 #"is_set R")
+				(h4 #"related (imm_release G) A W") (h5 #"related (ex_rf G) W R") (h6 #"r = R → r ∈ imm_Racq G"))
+			#"related (imm_sw G) A R"
+			(proof
+				(s #"related (imm_release G) a w → related (ex_rf G) w r → (r ∈ imm_Racq G ∧ r = r) ∨ (related (ex_po G) r r ∧ r ∈ imm_Facq G) → related (imm_sw G) a r" le_sw_low)
+				(q #"r = r" mEqId)
+				(c1 #"a = A ∧ w = W → (related (imm_release G) a w ↔ related (imm_release G) A W)" (by congr))
+				(c2 #"w = W ∧ r = R → (related (ex_rf G) w r ↔ related (ex_rf G) W R)" (by congr))
+				(c3 #"a = A ∧ r = R → (related (imm_sw G) a r ↔ related (imm_sw G) A R)" (by congr))
+				(k1 #"a = A → (w = W → (r = R → related (imm_sw G) A R))" (by taut s q c1 c2 c3 h4 h5 h6))
+				(k2 #"w = W → (r = R → related (imm_sw G) A R)" (ax_mp h1 (!! eex a k1)))
+				(k3 #"r = R → related (imm_sw G) A R" (ax_mp h2 (!! eex w k2)))
+				(ax_mp h3 (!! eex r k3))))
+		(theorem F pub le_sw_fence ((G A W R B class) (bound a w r b set) (h1 #"is_set A") (h2 #"is_set W") (h3 #"is_set R") (h4 #"is_set B")
+				(h5 #"related (imm_release G) A W") (h6 #"related (ex_rf G) W R") (h7 #"related (ex_po G) R B") (h8 #"b = B → b ∈ imm_Facq G"))
+			#"related (imm_sw G) A B"
+			(proof
+				(s #"related (imm_release G) a w → related (ex_rf G) w r → (r ∈ imm_Racq G ∧ r = b) ∨ (related (ex_po G) r b ∧ b ∈ imm_Facq G) → related (imm_sw G) a b" le_sw_low)
+				(c1 #"a = A ∧ w = W → (related (imm_release G) a w ↔ related (imm_release G) A W)" (by congr))
+				(c2 #"w = W ∧ r = R → (related (ex_rf G) w r ↔ related (ex_rf G) W R)" (by congr))
+				(c3 #"r = R ∧ b = B → (related (ex_po G) r b ↔ related (ex_po G) R B)" (by congr))
+				(c4 #"a = A ∧ b = B → (related (imm_sw G) a b ↔ related (imm_sw G) A B)" (by congr))
+				(k1 #"a = A → (w = W → (r = R → (b = B → related (imm_sw G) A B)))" (by taut s c1 c2 c3 c4 h5 h6 h7 h8))
+				(k2 #"w = W → (r = R → (b = B → related (imm_sw G) A B))" (ax_mp h1 (!! eex a k1)))
+				(k3 #"r = R → (b = B → related (imm_sw G) A B)" (ax_mp h2 (!! eex w k2)))
+				(k4 #"b = B → related (imm_sw G) A B" (ax_mp h3 (!! eex r k3)))
+				(ax_mp h4 (!! eex b k4))))
+		(theorem F pub le_hb_sw_at ((G A B class) (x y set) (h1 #"related (imm_sw G) A B")) #"y = B → x = A → related (imm_hb G) x y"
+			(proof
+				(c1 #"y = B ∧ x = A → (related (imm_sw G) x y ↔ related (imm_sw G) A B)" (by congr))
+				(sh #"imm_sw G ⊆ imm_hb G" imm_sw_sub_hb)
+				(sr #"imm_sw G ⊆ imm_hb G → related (imm_sw G) x y → related (imm_hb G) x y" related_sub)
+				(by taut c1 sh sr h1)))
 		(theorem F pub le_not_hb ((G H A B class) (bound x y set) (h1 #"related (imm_hb G) x y → related H x y") (h2 #"is_set A") (h3 #"is_set B")
 				(h4 #"¬ related H A B"))
 			#"¬ related (imm_hb G) A B"
@@ -1082,10 +1220,55 @@
 						(λ (a b)
 							(and (not (= a b)) (is? "access" a) (is? "access" b) (same-loc? a b) (or (is? "W" a) (is? "W" b)) (or (is? "na" a) (is? "na" b)))))
 					(races (two-of (λ (a b) (and (conflict? a b) (not (r-has? hb a b)) (not (r-has? hb b a))))))
-					(low? (λ (a b) (or (r-has? po a b) (and (is? "Wrel" a) (is? "Racq" b) (r-has? rf a b)))))
+					# `sw` from below. The read that ends it at `b` from the write `w`: `b`, at least `acq`, or one before the fence `b` at least `acq`
+					(sw-end
+						(λ (w b) (find (λ (r) (and (r-has? rf w r) (or (and (= r b) (is? "Racq" r)) (and (r-has? po r b) (is? "Facq" b))))) all)))
+					# (STEPS W R): from the write `v` along STEPS of `rf ; rmw`, each (W R U), to the write `W` that `R` of `sw-end` reads from, or #f
+					(rs-to
+						(λ (v b)
+							(let loop ((w v) (steps '()) (seen (list v)))
+								(let ((r (sw-end w b)))
+									(if r (list (reverse steps) w r)
+										(let next ((ps (filter (λ (p) (and (r-has? rf w (car p)) (not (memv (cadr p) seen)))) (r-pairs rmw))))
+											(cond
+												((null? ps) #f)
+												((loop (cadr (car ps)) (cons (cons w (car ps)) steps) (cons (cadr (car ps)) seen)) => (λ (found) found))
+												(else (next (cdr ps))))))))))
+					# (V STEPS W R), V the write that starts it: `a`, at least `rel`, or one after the fence `a` at least `rel`; or #f
+					(sw-low
+						(λ (a b)
+							(cond
+								((is? "Wrel" a) (let ((t (rs-to a b))) (and t (cons a t))))
+								((is? "Frel" a)
+									(let next ((vs (filter (λ (v) (and (r-has? po a v) (is? "W" v))) all)))
+										(cond
+											((null? vs) #f)
+											((rs-to (car vs) b) => (λ (t) (cons (car vs) t)))
+											(else (next (cdr vs))))))
+								(else #f))))
+					# `related (imm_sw G) A B`
+					(sw-proof
+						(λ (a b)
+							(lets ((t (sw-low a b)) (v (car t)) (steps (cadr t)) (w (caddr t)) (r (list-ref t 3))
+									(rs
+										(fold
+											(λ (p s)
+												`(!! le_rs_more s0 s1 s2 s3 ,(set-of v) ,(set-of (car s)) ,(set-of (cadr s)) ,(set-of (caddr s)) ,p
+													,(r-proof rf (car s) (cadr s)) ,(r-proof rmw (cadr s) (caddr s))))
+											`(!! le_rs_none s0 ,(set-of v) ,(lit g "W" v)) steps))
+									(release
+										(if (= a v) `(!! le_release_write s0 s1 ,(set-of a) ,(set-of w) ,(lit g "Wrel" a) ,rs)
+											`(!! le_release_fence s0 s1 s2 ,(set-of a) ,(set-of v) ,(set-of w) ,(lit g "Frel" a) ,(r-proof po a v) ,rs))))
+								(if (= r b) `(!! le_sw_read s0 s1 s2 ,(set-of a) ,(set-of w) ,(set-of r) ,release ,(r-proof rf w r) ,(lit g "Racq" r))
+									`(!! le_sw_fence s0 s1 s2 s3 ,(set-of a) ,(set-of w) ,(set-of r) ,(set-of b) ,release ,(r-proof rf w r) ,(r-proof po r b)
+										,(lit g "Facq" b))))))
+					(low? (λ (a b) (or (r-has? po a b) (if (sw-low a b) #t #f))))
 					(step
 						(λ (a b)
-							(if (r-has? po a b) `(le_hb_po ,(r-proof po a b)) `(le_hb_sw ,(lit g "Wrel" a) ,(lit g "Racq" b) ,(yes rf a b)))))
+							(cond
+								((r-has? po a b) `(le_hb_po ,(r-proof po a b)))
+								((and (is? "Wrel" a) (is? "Racq" b) (r-has? rf a b)) `(le_hb_sw ,(lit g "Wrel" a) ,(lit g "Racq" b) ,(yes rf a b)))
+								(else `(le_hb_sw_at ,(sw-proof a b))))))
 					# `y = B → x = A → related (imm_hb G) x y` along the events `ms`, the bound variable of each step its own
 					(along
 						(λ (a ms)
