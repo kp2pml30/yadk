@@ -78,7 +78,7 @@ Words of 8 octets, the lowest octet first: 8 for the header, then the records.
 | 2 | The rank: 0 for the bottom subset, 1 for objects, 2 for the Lisp's dialect |
 | 3 | What comes out: 0 is the ELF, 1 records of rank 0, 2 records of rank 1, which must be a lower rank than that of the program, 3 the WASM module |
 | 4 | The block `heap-start` of the [collector](../../libs/yair/yart/heap/README.md), whose `heap-collect` and `heap-keep-0` to `heap-keep-16` are the next blocks; 0 is none. Only in the ranks 1 and 2 |
-| 5 | 1 if an `any` may be a small integer, else 0; only then there are the ops 114 to 116 |
+| 5 | 1 if an `any` may be a small integer, else 0; only then there are the ops 114 to 116. A program of rank 0 with a 1 here is refused for a module, whose marks come with rank 0 |
 | 6, 7 | 0 |
 
 A record has the 8 words `op n e a b c d v`, then `e` words, its list. `a` is the name that the op sets, `n` a width or the octets of an access.

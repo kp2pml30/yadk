@@ -29,6 +29,8 @@
 	(state! heap heap)
 	(let small (get input header small))
 	(wanted (<= small 1) bad-input)
+	# the marks of a module are made with rank 0
+	(when (= rank 0) (when (= to 3) (wanted (= small 0) bad-input)))
 	(state! small small)
 	(state! marked (if (= to 3) small 0))
 	(loop clear-header ((i 6)) (when (< i 8) (wanted (= (get (element input word i) word it) 0) bad-input) (clear-header (+ i 1))))

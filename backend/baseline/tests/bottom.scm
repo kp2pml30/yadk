@@ -331,7 +331,7 @@
 		(in-body-of-objects 4 '(113 0 0 1 99 0 0 0)) (in-body-of-objects 4 '(113 0 0 1 0 99 0 0)) (in-body-of-objects 4 '(113 0 0 1 0 0 99 0))
 		# small integers: numbers next to them, in rank 0, a width that is not 30, an object that is none, names that are too high, and another word in the header
 		(beside-integers 2 (quote (111 0 0 0 0 0 0 0))) (beside-integers 2 (quote (117 0 0 0 0 0 0 0)))
-		(cons (quote (3 2)) (with-small (raw-records 1 0 (list (quote (0 0 0 0 0 0 0 0)) (quote (1 30 0 1 0 0 0 1)) (quote (114 0 0 2 1 0 0 0)) (quote (22 0 0 0 1 0 0 0))))))
+		(in-bottom 2 (quote (114 0 0 2 1 0 0 0)))
 		(beside-integers 6 (quote (114 0 0 3 2 0 0 0))) (beside-integers 6 (quote (115 0 0 3 1 0 0 0))) (beside-integers 6 (quote (116 0 0 3 1 0 0 0)))
 		(beside-integers 5 (quote (114 0 0 4096 1 0 0 0))) (beside-integers 5 (quote (114 0 0 3 4096 0 0 0))) (beside-integers 5 (quote (115 0 0 3 4096 0 0 0))) (beside-integers 5 (quote (116 0 0 4096 2 0 0 0)))
 		(cons (quote (0 1)) (let ((l (raw-records 1 1 ends-with-1))) (append (take l 40) (cons 2 (list-tail l 41)))))

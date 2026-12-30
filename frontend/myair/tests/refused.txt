@@ -139,3 +139,4 @@
 1: 2 names are for (smallint_unwrap V)	(block b (a) (let (x y) (+ a 1)) (jump b (a)))
 1: set before: x	(block b ((o any)) (let (x x) (smallint_unwrap o)) (jump b (o)))
 1: set before: o	(block b ((o any)) (let (ok o) (smallint_unwrap o)) (jump b (o)))
+1: smallint_unwrap gives 2 values: (let (OK X) (smallint_unwrap V))	(block b ((o any)) (let x (+ (smallint_unwrap o) 1)) (jump b (o)))

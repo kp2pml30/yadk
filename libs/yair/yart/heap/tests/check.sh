@@ -87,6 +87,23 @@ for p in seal smallint; do
 	done
 done
 
+# in rank 0 it is too late for the marks of a module
+to 1 "$dir/smallint-none.1" "$dir/smallint.low"
+if (to 3 "$dir/smallint.low" "$dir/out") 2>/dev/null; then fail "small integers of rank 0 are taken for a module"; fi
+mkdir "$dir/high"
+"$lisp" -I . backend/baseline/tests/high-names.scm "$dir/high"
+for f in "$dir"/high/*.1; do
+	to 0 "$f" "$dir/high/elf"
+	to 3 "$f" "$dir/high/wasm"
+	chmod +x "$dir/high/elf"
+	got=0
+	timeout 60 "$dir/high/elf" || got=$?
+	((got == 7)) || fail "$(basename "$f"): exit $got, not 7"
+	got=0
+	limited_to 1G 60 "$wasmtime" "$dir/high/wasm" || got=$?
+	((got == 7)) || fail "$(basename "$f") as a module: exit $got, not 7"
+done
+
 # NAME FILE HEAP [--wasm]
 made() { YA_ELAB=$lisp BASELINE=$baseline HEAP=$3 backend/baseline/lisp.sh ${4:-} "$2" "$dir/$1" 2>/dev/null; }
 programs=frontend/lisp/tests/programs names=(eqv strings files symbols)
@@ -119,4 +136,4 @@ for name in eqv strings symbols; do
 	cmp "$dir/out" "$programs/$name.out" || fail "$name.wasm: other output"
 done
 [[ $(limited_to 256M 120 "$wasmtime" "$dir/garbage.wasm") == "all is what it was" ]] || fail "garbage.wasm: exit $? or other output"
-echo "heap: 4 programs with objects, 6 of the Lisp and 5 modules: OK"
+echo "heap: 5 programs with objects, 6 of the Lisp and 5 modules: OK"

@@ -40,6 +40,14 @@
 		(define (const-of? t n)
 			(and (pair? t) (eq? (car t) 'oLet) (pair? (caddr t)) (eq? (car (caddr t)) 'oB)
 				(let ((c (cadr (caddr t)))) (and (pair? c) (eq? (car c) 'bConst) (= (nat->number (caddr c)) n)))))
+		(define (sets? t op) (and (pair? t) (eq? (car t) 'oLet) (or (eq? (caddr t) op) (and (pair? (caddr t)) (eq? (car (caddr t)) op)))))
+		# whether T is what `integer` makes: the constant is where the octets or the slot are read
+		(define (integer? t)
+			(and (const-of? t no-integer)
+				(lets ((slot (cadr t)) (word (cadddr t)))
+					(or (and (sets? word 'oLoad) (equal? (cadddr (caddr word)) slot))
+						(and (sets? word 'oB) (sets? (cadddr word) 'oEmpty) (sets? (cadddr (cadddr word)) 'oGet)
+							(equal? (caddr (caddr (cadddr (cadddr word)))) slot))))))
 		# its data with `(oSealed LIST X O)`, `(oUnseal X LIST B ARGS B ARGS)`, `(oWrap X)`, `(oSmall X)` and `(oUnwrap X)`
 		(define (with-seals t)
 			(define (slot? t)
@@ -53,7 +61,7 @@
 				((slot? t)
 					(lets ((addr (cadddr t)) (u (cadr (caddr addr))) (write (cadddr (cadddr addr))) (x (cadr (cadr write))) (next (caddr write)))
 						(if (eq? (car next) 'oNew) (append (list 'oUnseal x u) (cdddr next)) (list 'oDo (list 'oSealed u x (cadddr (cadr next))) (with-seals (caddr next))))))
-				((const-of? t no-integer)
+				((integer? t)
 					(lets ((word (cadddr t)) (op (caddr word)) (next (cadddr word)))
 						(if (eq? (car op) 'oLoad)
 							(list 'oLet (cadr next) (list (if (= (nat->number (cadr op)) 1) 'oSmall 'oUnwrap) (caddr op)) (with-seals (cadddr next)))

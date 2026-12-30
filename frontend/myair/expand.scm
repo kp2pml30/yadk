@@ -484,6 +484,7 @@
 					(else
 						(let ((o (assq h ops)))
 							(if (eq? h 'call) (complain at "a call is an item or the whole value of a let"))
+							(if (eq? h 'smallint_unwrap) (complain at "smallint_unwrap gives 2 values: (let (OK X) (smallint_unwrap V))"))
 							(if (not o) (complain at (str "no such op: " h)))
 							(op-of o x at sc st
 								(λ (op type sc st)
@@ -663,7 +664,6 @@
 													((eq? (head (opened (cadr xs) at g)) 'call)
 														(called (cdr (peel (opened (cadr xs) at g))) name at sc st (λ (r) (behind-with (with-var sc name r)))))
 													((span? (cadr xs) at sc) (span-value (cadr xs) at sc st (λ (v sc st) (go (with-var sc name v) st))))
-													((eq? (head (opened (cadr xs) at g)) 'smallint_unwrap) (complain at "smallint_unwrap gives 2 values: (let (OK X) (smallint_unwrap V))"))
 													(else
 														(free-name name sc st
 															(λ (v st) (value (cadr xs) #f v at sc st (λ (v sc st) (go (with-var sc name v) st))))))))))
