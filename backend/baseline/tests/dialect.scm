@@ -1,4 +1,5 @@
 # A program of the Lisp's dialect (../../../frontend/lisp/push/datum.scm) as records of rank 2, behind the runtime's blocks as those of rank 1.
+# Its integers are small ones as in the dialect `smallint` if the runtime has these.
 # It may also have the op `(loBind G X)`, which the dialect in SX has not: the environment G with the value X around it
 (define-library (backend baseline tests dialect)
 	(import (owl toplevel) (bootstrap sx lang sx) (only (frontend sx source eval) from-list) (backend baseline tests records))
@@ -107,11 +108,11 @@
 					(let ((i (place (num (cadr b)))))
 						(if (eq? (car b) 'lbBody) (record 84 0 0 i 0 0 0 '() (term (caddr b) 2 place cs r))
 							(let ((e (length (from-list (caddr b))))) (record 85 0 0 i 0 0 0 (zeros e) (term (cadddr b) (+ 3 e) place cs r))))))
-				(header (+ l 1 (length bs)) 2
+				((if (has-small? run) with-small self) (header (+ l 1 (length bs)) 2
 					(foldr (λ (c r) (object-block (car c) (cdr c) r))
 						(record 83 0 0 l 0 0 (car cs) '()
 							(fold (λ (r make) (make r)) (record 89 0 0 (place 0) 0 0 0 '() (foldr block '() bs)) (caddr cs)))
-						(zip cons ids kept)))))
+						(zip cons ids kept))))))
 
 		# -- Records whose blocks may stand in an open arm, to those with 1 block behind the other, numbered in their order
 

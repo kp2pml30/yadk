@@ -81,6 +81,15 @@ for name in eqv symbols strings; do
 	YA_ELAB=$lisp BASELINE=$dir/baseline backend/baseline/lisp.sh "$programs/$name.scm" "$dir/$name" 2>/dev/null || fail "$name: lisp.sh ends with $?"
 	"$dir/$name" | cmp - "$programs/$name.out" || fail "$name.scm: other output"
 done
+# integers of all sizes against Python, as an ELF and as a module
+python3 frontend/lisp/tests/integers.py "${3:-1}" 300 400 "$dir/integers.in" "$dir/integers.want" "$dir/constants.scm"
+python3 frontend/lisp/tests/bits.py "${3:-1}" 1000 400 "$dir/bits.in" "$dir/bits.want"
+for name in integers bits; do
+	YA_ELAB=$lisp BASELINE=$dir/baseline backend/baseline/lisp.sh "$programs/$name.scm" "$dir/$name" 2>/dev/null || fail "$name: lisp.sh ends with $?"
+	YA_ELAB=$lisp BASELINE=$dir/baseline backend/baseline/lisp.sh --wasm "$programs/$name.scm" "$dir/$name.wasm" 2>/dev/null || fail "$name: lisp.sh --wasm ends with $?"
+	"$dir/$name" <"$dir/$name.in" | cmp - "$dir/$name.want" || fail "$name.scm: other output"
+	"${WASMTIME:-wasmtime}" "$dir/$name.wasm" <"$dir/$name.in" | cmp - "$dir/$name.want" || fail "$name.scm as a module: other output"
+done
 YA_ELAB=$lisp BASELINE=$dir/baseline backend/baseline/lisp.sh $programs/files.scm "$dir/files" 2>/dev/null || fail "lisp.sh ends with $?"
 mkdir "$dir/in"
 : >"$dir/in/closed"

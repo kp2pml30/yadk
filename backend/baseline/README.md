@@ -165,7 +165,7 @@ frame's own ones come first.
 | Op | Uses | |
 |---|---|---|
 | 83 | `b v` | The start as block `b`, with `v` constants |
-| 86 | `c v` | The constant in the slot `c` is the small value with the word `v` |
+| 86 | `c v` | The constant in the slot `c` is the small value with the word `v`. If word 5 of the header is 1, an even `v` is the small integer `v / 2`, not an object, and 13, which is `#f`, is in the slot 13 and nowhere else |
 | 87 | `b c d v` | It is an object of the kind `v` with the constants in the slots `b` and `d`, which come before it |
 | 88 | `c v` list | It is `v` octets, 8 in each word of the list, whose last one is not full |
 | 89 | `b` | The program begins with the block `b` |
@@ -173,7 +173,7 @@ frame's own ones come first.
 | 85 | `b` list | Block `b` for a frame: the value, the environment, the continuation, and as many names as the list has words |
 | 90 | `a b` | The constant in the slot `b` |
 | 91 | `a b c` list | The variable `c` of the environment that is as many frames around `b` as the list has words |
-| 92 | `a b` | Whether `b` is false |
+| 92 | `a b` | Whether `b` is false: by the word 13 in it, or, if word 5 of the header is 1, by being what the slot 13 has |
 | 93 | `a b c v` list | A closure of block `b` with the environment `c`. `v` is twice the number of its arguments, 1 more if it takes others too |
 | 94 | `a b v` list | The environment of a group of `v` lambdas, inside of `b`. Exactly `v` times 95 follow |
 | 95 | `b c d v` list | A closure as in 93 with the environment `c`, the name of the group, to the slot `d` of that: 1, 2 and so on |

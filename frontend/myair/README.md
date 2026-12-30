@@ -64,7 +64,7 @@ program with them has `(dialect span)`
   and `ref_unseal`, and a block U that is only there for its address. YAIR does not have them yet: only the baseline compiler takes them, through
   `backend/baseline/tests/seal.scm`
 - The dialect `smallint`: `(smallint_wrap X)` is the number X of 30 bits as an `any`, without memory. `(let (OK X) (smallint_unwrap V))` sets 2 names: whether the `any` V is such a
-  number, 1 bit, and the number, or 0 if it is none. The output has an op for each, `smallint_is` and `smallint_value`. Only the baseline compiler takes them, through
+  number, 1 bit, and the number, or 0 if it is none; with `_` for X it isn't computed. The output has an op for each, `smallint_is` and `smallint_value`. Only the baseline compiler takes them, through
   `backend/baseline/tests/seal.scm`
 - The dialect `wasip1`: `(wasip1_F X ...)` for the functions `F` of the host in `expand.scm`, with their operands as words and the errno as the result, and
   `(wasm_grow X)`, the address of X new octets or one from 2^47 on. YAIR has no such dialect yet: only the baseline compiler takes it, through

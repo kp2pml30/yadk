@@ -831,7 +831,8 @@
 							(λ (v sc st)
 								(one 'smallint_is 1 ok v sc st
 									(λ (o sc st)
-										(one 'smallint_value 30 n v sc st (λ (i sc st) (go (with-var (with-var sc ok o) n i) st))))))))))
+										(if (eq? n '_) (go (with-var sc ok o) st)
+											(one 'smallint_value 30 n v sc st (λ (i sc st) (go (with-var (with-var sc ok o) n i) st)))))))))))
 			(define (an-object x at sc st k)
 				(value x #f #f at sc st
 					(λ (v sc st)

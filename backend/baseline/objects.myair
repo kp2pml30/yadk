@@ -234,12 +234,14 @@
 
 # -- New objects: a slots and b octets; the list has the v arguments of block c, then those of block d
 
-# L is the next free number of a block
-(macro (a-split l)
+# L is the next free number of a block, taken if C is 1
+(macro (a-split-if c l)
 	(begin
 		(let l (- (state block-count) (state shift)))
-		(wanted (< (state block-count) (state blocks-end)) full)
-		(state! block-count (+ (state block-count) 1))))
+		(when c
+			(wanted (< (state block-count) (state blocks-end)) full)
+			(state! block-count (+ (state block-count) 1)))))
+(macro (a-split l) (a-split-if (const 1 1) l))
 # what has as many parts as its list: 1 of them, then the rest
 (macro (rest-of o y z u i) (push-long o (- (item e) 1) (item a) y z u i (+ (item list) 8) (item shift)))
 
