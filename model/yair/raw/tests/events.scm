@@ -7,7 +7,7 @@
 		(prefix (only (model yair raw tests raw) F) model/yair/raw/tests/raw:)
 		(prefix (only (model memory exec finite_graph) F) model/memory/exec/finite_graph:)
 		(prefix (only (model memory single raw) F) model/memory/single/raw:))
-	(export F)
+	(export F event-puts field-of put-sets succ-set)
 	(begin
 		(define F (unit "model/yair/raw/tests/events"))
 		(import-unit F model/yair/raw/tests/raw:F)
