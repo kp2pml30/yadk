@@ -10,11 +10,12 @@
 		"branch" "jump" "jump-indirect" "exit" "mul" "divu" "remu" "and" "or" "xor" "shl-by" "lshr-by" "ashr-by" "ashr"
 		"lts" "sext" "divs" "rems"))
 (define floats '("float-1" "float-2" "float-compare" "float-to"))
+(define atomics '("cas" "update" "fence"))
 (define object (append (take bottom 11) (append '("to-any" "from-any") (list-tail bottom 13))))
 (define names
 	(append bottom (append object (append '("empty" "get" "set" "get-octets" "put-octets" "new" "" "" "")
 		(append '("start" "lambda-block" "frame-block" "word" "two" "octets" "enter" "constant" "variable" "is-false" "closure" "group" "lambda" "frame" "branch"
-			"return" "apply" "bind" "integer" "symbol" "" "" "" "" "" "" "" "" "" "seal" "unseal" "wrap" "is-small" "unwrap") (append floats floats))))))
+			"return" "apply" "bind" "integer" "symbol" "" "" "" "" "" "" "" "" "" "seal" "unseal" "wrap" "is-small" "unwrap") (append floats (append floats (append atomics atomics))))))))
 (define blocks '(0 37 83 84 85))
 (define (number n) (if (= n (expt 2 63)) "any" (number->string n 10)))
 (define (shown r)

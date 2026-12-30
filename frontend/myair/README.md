@@ -42,6 +42,10 @@ program with them has `(dialect span)`
 - `(span_behind S T)`: 1 if S and T have the same owner and S starts behind the start of T, else 0. It says in which order to copy from T to S
 - `(span_len S)`, `(span_load BITS AL S I)`, and as an item `(span_store BITS AL S I X)`, with 8 or 64 BITS. AL is 1, 2, 4 or 8: the address is a multiple of it. Nothing checks I and AL
 - An access of raw memory may say its alignment too, `(mem_raw_load A K AL na)` and `(mem_raw_store A K AL X na)`; without AL it is 1. The text that comes out has none
+- An access of raw memory with another order than `na` is atomic: `(mem_raw_load A K O)` with `rlx` or `acq` for O, `(mem_raw_store A K X O)` with `rlx` or `rel`. K is 1, 2, 4 or 8, and A a multiple of K, so AL can only be K
+- Updates give the K octets that were at A, for O one of `rlx`, `acq`, `rel`, `acq_rel`: `(mem_raw_exchange A K X O)`, `(mem_raw_fetchAdd A K X O)`, `(mem_raw_fetchAnd A K X O)`, `(mem_raw_fetchOr A K X O)`, and
+  `(mem_raw_cas A K OLD NEW O F)`, which stores NEW if they were OLD, with the order F, `rlx` or `acq`, if not. `(mem_raw_fence O)` is an item, with `acq`, `rel`, `acq_rel` or `sc`. `get` and `set` have no order: `(mem_raw_load (field P S F) 8 acq)`.
+  Only the baseline compiler takes updates, fences and orders other than `na`, through `backend/baseline/tests/seal.scm`
 - A span is 3 values in the output, with names that a program can't use. The owner of raw memory is `(ref_empty)`, whose address is 0, so a `(span)` is accessed at
   owner + start + I for both. That relies on the layout of objects: the value of one is the address of its octet 0
 - An `if` can't give a span, and a call of a procedure can't keep one

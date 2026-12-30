@@ -25,7 +25,9 @@
 	# `op-arm` and `op-finish`
 	(up wasm-arm) (38 wasm-finish)
 	# from `op-float-1` on
-	(39 wasm-float-1) (40 wasm-float-2) (41 wasm-float-compare) (42 wasm-float-to))
+	(39 wasm-float-1) (40 wasm-float-2) (41 wasm-float-compare) (42 wasm-float-to)
+	# from `op-cas` on
+	(43 wasm-cas) (44 wasm-update) (45 wasm-fence))
 
 # -- Octets
 
@@ -229,21 +231,60 @@
 	(emit (+ #x880042 (<< (item v) 8)) 3)
 	(put (item a) n))
 
-# -- Memory. An access says that it isn't aligned
+# -- Memory. An access says that it isn't aligned. A module has 1 thread, so orders and fences ask for nothing
 
+# the N octets at the address on the stack; the word on the stack to those at the address below it
+(macro (emit-read n) (emit (if (= n 1) #x31 (if (= n 2) #x33 (if (= n 4) #x35 #x29))) 3))
+(macro (emit-write n) (emit (if (= n 1) #x3C (if (= n 2) #x3D (if (= n 4) #x3E #x37))) 3))
 (block wasm-load (A)
-	(a-name (item a)) (a-name (item b)) (an-access (item n))
+	(a-name (item a)) (a-name (item b)) (an-access (item n)) (an-order (item v) load-orders)
 	(get-low (item b))
 	(let n (item n))
-	(emit (if (= n 1) #x31 (if (= n 2) #x33 (if (= n 4) #x35 #x29))) 3)
+	(emit-read n)
 	(put (item a) (* (item n) 8)))
 (block wasm-store (A)
-	(a-name (item b)) (a-name (item c)) (an-access (item n))
+	(a-name (item b)) (a-name (item c)) (an-access (item n)) (an-order (item v) store-orders)
 	(get-low (item b))
 	(get-name! (item c))
 	(let n (item n))
-	(emit (if (= n 1) #x3C (if (= n 2) #x3D (if (= n 4) #x3E #x37))) 3)
+	(emit-write n)
 	(jump next (A)))
+# what an update has its result from
+(macro (get-octets) (begin (get-low (item b)) (let n (item n)) (emit-read n)))
+# the result waits on the stack, as its name may be that of an operand
+(block wasm-cas (A)
+	(three-names) (a-name (item d)) (an-access (item n))
+	(let v (item v))
+	(an-order (mask 3 v) update-orders) (an-order (>> v 3) failure-orders)
+	(of-the-octets (item c)) (of-the-octets (item d))
+	(get-octets)
+	(get-octets)
+	(get-name! (item c))
+	# if they are equal
+	(emit #x400451 3)
+	(get-low (item b))
+	(get-name! (item d))
+	(let n (item n))
+	(emit-write n)
+	(emit #x0B 1)
+	(put (item a) (* (item n) 8)))
+(block wasm-update (A)
+	(three-names) (an-access (item n))
+	(let v (item v))
+	(an-order (mask 3 v) update-orders) (wanted (< (update-of v) 4) bad-number)
+	(of-the-octets (item c))
+	(get-octets)
+	(get-low (item b))
+	(if (= (update-of (item v)) 0) (get-name! (item c))
+		(begin
+			(get-octets)
+			(get-name! (item c))
+			# i64.add, i64.and or i64.or
+			(emit (octet-of #x84837C00 (update-of (item v))) 1)))
+	(let n (item n))
+	(emit-write n)
+	(put (item a) (* (item n) 8)))
+(block wasm-fence (A) (an-order (item v) fence-orders) (jump next (A)))
 
 # -- The host
 

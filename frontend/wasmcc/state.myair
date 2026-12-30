@@ -51,7 +51,7 @@
 
 # -- The records, as ../../backend/baseline/README.md has them
 
-(struct header version blocks rank to heap small fast (pad 8))
+(struct header version blocks rank to heap small (pad 16))
 (struct record op n e a b c d v)
 (define op-block 0)
 (define op-const 1)

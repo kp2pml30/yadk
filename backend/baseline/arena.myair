@@ -9,8 +9,7 @@
 (define version 1)
 # RANK is the highest one of the records; TO is what comes out: 0 is the ELF, 1 records of rank 0, 2 those of rank 1, 3 the WASM module. HEAP is the first of the
 # 19 blocks of ../../libs/yair/yart/heap that the program jumps to, or 0 without a collector. SMALL is 1 if an `any` may be a small integer
-# FAST is 1 if an ELF is to be fast, else it has the octets of ../amd64-baseline
-(struct header version blocks rank to heap small fast (pad 8))
+(struct header version blocks rank to heap small (pad 16))
 # a is what the op sets, the others are names, or numbers of blocks; n is a width or the octets of an access, v a number or a shift. The
 # list of a block, whose number is b, has a width for each parameter, 0 for an address in the code, or `any-type`. A block may also stand
 # at the end of an arm; then the other arm comes behind it
@@ -112,7 +111,17 @@
 (define floats 4)
 (define any-float-1 (+ op-float-1 floats))
 (define any-float-compare (+ op-float-compare floats))
-(define op-last (+ op-float-to floats))
+(define any-float-to (+ op-float-to floats))
+# rank 0, on raw memory: d to the n octets at b if they are c; another update of them with c; both give what was there. And a fence. v has the orders
+(define op-cas 125)
+(define op-update 126)
+(define op-fence 127)
+# such an op in a program with objects has as many more
+(define atomics 3)
+(define any-cas (+ op-cas atomics))
+(define any-update (+ op-update atomics))
+(define any-fence (+ op-fence atomics))
+(define op-last any-fence)
 (code-table rows
 	(op-block sink-block) (op-const sink-const) (op-addr sink-addr) (op-add sink-add) (op-sub sink-sub) (op-eq sink-compare)
 	(op-ltu sink-compare) (op-zext sink-zext) (op-trunc sink-trunc) (op-shl sink-shl) (op-lshr sink-lshr) (op-to-word sink-to-word)
@@ -136,7 +145,8 @@
 	(op-collect row-collect) (op-again row-again) (op-save row-save) (op-bring row-bring) (op-collect-here row-collect-here)
 	(op-seal row-seal) (op-unseal row-unseal) (op-wrap row-wrap) (op-is-small row-is-small) (op-unwrap row-unwrap)
 	(op-float-1 sink-float-1) (op-float-2 sink-float-2) (op-float-compare sink-float-compare) (op-float-to sink-float-to)
-	(any-float-1 row-float-1) (122 row-float-2) (any-float-compare row-float-2) (op-last row-float-1))
+	(any-float-1 row-float-1) (122 row-float-2) (any-float-compare row-float-2) (any-float-to row-float-1)
+	(op-cas sink-cas) (op-update sink-update) (op-fence sink-fence) (any-cas row-cas) (any-update row-update) (any-fence row-fence))
 # the sink that writes records: all ops, `op-arm`, `op-finish`
 (code-table record-rows (0 record-item) (1 go) (2 record-finish))
 
@@ -197,22 +207,13 @@
 	longest
 	# a comparison that waits for the next item: its op, or 0
 	held held-x held-y held-z
-	# for a comparison whether it is to be the other way round, and the width of its operands if they have signs
-	inverted held-width
-	# FAST of the header, for an ELF only; and 8 while the op at work is one of 32 bits, whose result needs no `narrow` then
-	fast short
-	# the names whose last use is in the record at work, or `names`: its b, also if that is free already; b as long as its register is to be free before the op
-	# itself takes one; and those that are free behind the record
-	dying early (late-names (* 3 8))
-	# the end of the output if a jump is the last thing in it, and where the last block begins
-	jumped begun
 	# the registers in the order of the parameters; and in the order in which they are taken, from HEAD on, each << 12 with its last name
 	(order (* 12 8)) head (ring (* 12 8)) (spare (* 12 8))
 	# the moves of a jump, << 4 the target, and how many read each register
 	count late-count (moves (* 12 8)) (late (* 12 8)) (reads (* 16 8))
 	(rows (* (size rows) 8)) (used (* (+ op-last 1) 8))
 	(head-frame 64) (emit-label-frame 64) (emit-constant-frame 64) (assign-frame 64) (fetch-frame 64) (move-frame 64) (alu-frame 64) (narrow-frame 64) (signed-frame 64)
-	(vacate-frame 64) (drop-frame 64) (last-uses-frame 64) (place-at-frame 64)
+	(locked-frame 64)
 	(evict-frame 64) (take-frame 64) (given-frame 64) (free-frame 64) (compare-frame 64) (arguments-frame 128)
 	# lists for items of rank 1: a few words; 0, 1, 2 ..; and the types `any any` with those of the names of rank 2 behind them
 	(args (* 4 8)) (numbers (* names 8)) (types (* names 8))
@@ -222,8 +223,6 @@
 	(handed (* 22 8)) shared
 	# what is known of the names of rank 0, and of those of rank 1
 	(places (* names (size place))) (known (* names (size place)))
-	# for each name where the next use of it is, see `last-uses`
-	(uses-of (* names 8))
 	# the octets of the heap that rank 1 asks for
 	heap-size
 	# below it are the words of blocks, above it the objects
@@ -257,7 +256,7 @@
 # too many words in a list, more than 8192 for `op-new` with a collector, for WASM more than 1000 parameters or arguments, another number than the op needs in rank 2, or for a call: at most 1 for Linux, for WASM as many as the function has operands
 (define bad-list 7)
 # a slot whose place is not below 2^64; the number of a call from 2^31 on, for WASM one that no function of the host has; in rank 2 a count or a slot from 2^27 on, fewer constants than the runtime reads, a constant or lambda not in the next slot, a constant that isn't there, or a word that no small value has
-# a number that says no op on floats
+# a number that says no op on floats, no update, or no order that the op can have
 (define bad-number 8)
 # code that would reach the cells, or for WASM more than 999,982 blocks or 7,654,315 octets in 1 of them
 (define too-long 9)
@@ -294,6 +293,16 @@
 (macro (a-name x) (wanted (< x names) bad-name))
 (macro (a-width n) (wanted (< (- n 1) 64) bad-width))
 (macro (an-access n) (wanted (if (<= (- n 1) 1) 1 (if (= n 4) 1 (= n 8))) bad-width))
+# The orders of memory as numbers, those of `model/memory/exec`: 0 `na`, 1 `rlx`, 2 `acq`, 3 `rel`, 4 `acq_rel`, 5 `sc`. 1 bit for each that the op can have
+(define order-sc 5)
+(define load-orders #x07)
+(define store-orders #x0B)
+(define update-orders #x1E)
+(define failure-orders #x06)
+(define fence-orders #x3C)
+(macro (an-order o orders) (wanted (if (< o 6) (= (mask 1 (int_lshrBy (const 64 orders) o)) 1) 0) bad-number))
+# v has the order of a compare and swap and 8 times the one for when it fails; for another update 8 times its number: 0 is exchange, 1 add, 2 and, 3 or
+(macro (update-of v) (>> v 3))
 (macro (a-block l) (wanted (< l (state block-count)) bad-block))
 
 # What a record of each op uses: all else in it is 0, and without `in-e` it has no list
@@ -313,7 +322,7 @@
 		(uses op-block (+ in-e block-b)) (uses op-const (+ in-n in-a in-v)) (uses op-addr (+ in-a block-b)) (uses op-add (+ in-n in-a in-b in-c))
 		(uses op-sub (+ in-n in-a in-b in-c)) (uses op-eq (+ in-a in-b in-c)) (uses op-ltu (+ in-a in-b in-c)) (uses op-zext (+ in-n in-a in-b))
 		(uses op-trunc (+ in-n in-a in-b)) (uses op-shl (+ in-n in-a in-b in-v)) (uses op-lshr (+ in-a in-b in-v)) (uses op-to-word (+ in-a in-b))
-		(uses op-to-code (+ in-a in-b)) (uses op-load (+ in-n in-a in-b)) (uses op-store (+ in-n in-b in-c)) (uses 15 (+ in-b in-c))
+		(uses op-to-code (+ in-a in-b)) (uses op-load (+ in-n in-a in-b in-v)) (uses op-store (+ in-n in-b in-c in-v)) (uses 15 (+ in-b in-c))
 		(uses op-ask (+ in-e in-a in-b in-c in-d in-v)) (uses 17 (+ in-a in-b in-c in-d)) (uses op-mmap (+ in-a in-b)) (uses op-branch in-b)
 		(uses op-jump (+ in-e block-b)) (uses op-jump-indirect (+ in-e in-b)) (uses op-exit in-b)
 		(uses op-mul (+ in-n in-a in-b in-c)) (uses op-divu (+ in-a in-b in-c)) (uses op-remu (+ in-a in-b in-c))
@@ -336,4 +345,6 @@
 				(let more (* i floats))
 				(uses (+ op-float-1 more) (+ in-n in-a in-b in-v)) (uses (+ op-float-2 more) (+ in-n in-a in-b in-c in-v))
 				(uses (+ op-float-compare more) (+ in-n in-a in-b in-c in-v)) (uses (+ op-float-to more) (+ in-n in-a in-b in-v))
-				(float-used (+ i 1))))))
+				(float-used (+ i 1))))
+		(uses op-cas (+ in-n in-a in-b in-c in-d in-v)) (uses op-update (+ in-n in-a in-b in-c in-v)) (uses op-fence in-v)
+		(uses any-cas (+ in-n in-a in-b in-c in-d in-v)) (uses any-update (+ in-n in-a in-b in-c in-v)) (uses any-fence in-v)))

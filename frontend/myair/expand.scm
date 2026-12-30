@@ -18,15 +18,17 @@
 		(define (plain? s)
 			(let ((l (string->list (symbol->string s))))
 				(and (letter? (car l)) (every (λ (c) (or (letter? c) (<= 48 c 57) (memv c '(42 43 45 62 63)))) l))))
+		# of the accesses of raw memory and of the fences; no value has such a name
+		(define orders '(na rlx acq rel acq_rel sc))
 		(define (new-name x at)
 			(let ((s (peel x)) (at (place-of x at)))
 				(cond
 					((not (symbol? s)) (complain at "a name has to be here"))
-					((or (eq? s 'na) (not (plain? s))) (complain at (str "not a name of YAIR: " s)))
+					((or (memq s orders) (not (plain? s))) (complain at (str "not a name of YAIR: " s)))
 					(else s))))
 
 		# -- The ops of YAIR: the kinds of their operands and the type of the value, #f for none. An operand is a value, a number, a type, a
-		# block or `na`; the numbers in front are those of the operands
+		# block, or one of a list of orders; the numbers in front are those of the operands
 		(define (word? t) (and (pair? t) (eq? (car t) 'bv)))
 		(define (bits n) (list 'bv n))
 		(define ops
@@ -43,7 +45,11 @@
 					(list 'int_shlBy '(value same) same) (list 'int_lshrBy '(value same) same) (list 'int_ashrBy '(value same) same)
 					(list 'int_ashr '(number value) (λ (as) (cadr (cadr as)))) (list 'int_lts '(value same) bit) (list 'int_sext '(number value) width)
 					(list 'int_divs '(value same) same) (list 'int_rems '(value same) same)
-					(list 'mem_raw_load '(value number na) octets) (list 'mem_raw_store '(value number stored na) none)
+					(list 'mem_raw_load '(value number (na rlx acq)) octets) (list 'mem_raw_store '(value number stored (na rlx rel)) none)
+					(list 'mem_raw_cas '(value number stored stored (rlx acq rel acq_rel) (rlx acq)) octets)
+					(list 'mem_raw_exchange '(value number stored (rlx acq rel acq_rel)) octets) (list 'mem_raw_fetchAdd '(value number stored (rlx acq rel acq_rel)) octets)
+					(list 'mem_raw_fetchAnd '(value number stored (rlx acq rel acq_rel)) octets) (list 'mem_raw_fetchOr '(value number stored (rlx acq rel acq_rel)) octets)
+					(list 'mem_raw_fence '((acq rel acq_rel sc)) none)
 					(list 'mem_raw_forget '(value value) none)
 					(list 'code_ptr_word '(value) word) (list 'code_ptr_code '(type value) car)
 					(list 'linux_amd64_read '(value value value) word) (list 'linux_amd64_write '(value value value) word)
@@ -263,7 +269,7 @@
 		(define (cddddr l) (cdr (cdddr l)))
 		# the values that the items use
 		(define (used items)
-			(define (names l r) (foldr (λ (a r) (if (and (symbol? a) (not (eq? a 'na))) (cons a r) r)) r l))
+			(define (names l r) (foldr (λ (a r) (if (and (symbol? a) (not (memq a orders))) (cons a r) r)) r l))
 			(define (of-op d r)
 				(case (car d) ((addr) r) ((code_ptr_code cast) (cons (caddr d) r)) ((ref_sealed) (names (cddr d) r)) (else (names (cdr d) r))))
 			(foldr
@@ -511,6 +517,7 @@
 					(check-width n at)
 					(if (if (eq? op 'int_zext) (< n w) (> n w)) (complain at (str (strip x) " has " w " bits, which " op " does not make " n)))))
 			(define (check-wide op w at) (if (not (memv w '(32 64))) (complain at (str op " takes words of 32 or 64 bits, not " w))))
+			(define (check-atomic k at) (if (not (memv k '(1 2 4 8))) (complain at (str "an atomic access has 1, 2, 4 or 8 octets, not " k))))
 			# what only the numbers in an op can have wrong; AS are its operands, VS what they are here
 			(define (check-op op as vs at sc)
 				(case op
@@ -528,7 +535,11 @@
 							(check-wide op w at)
 							(if (not (memv (car vs) '(32 64))) (complain at (str op " gives 32 or 64 bits, not " (car vs))))
 							(if (and (eq? op 'float_resize) (= (car vs) w)) (complain at (str "float_resize has to change the width, which is " w)))))
-					((mem_raw_load mem_raw_store) (if (not (memv (cadr vs) '(1 8))) (complain at (str "an access has 1 or 8 octets, not " (cadr vs)))))
+					((mem_raw_load mem_raw_store)
+						(if (eq? (last vs #f) 'na)
+							(if (not (memv (cadr vs) '(1 8))) (complain at (str "an access has 1 or 8 octets, not " (cadr vs))))
+							(check-atomic (cadr vs) at)))
+					((mem_raw_cas mem_raw_exchange mem_raw_fetchAdd mem_raw_fetchAnd mem_raw_fetchOr) (check-atomic (cadr vs) at))
 					((any-read-octets any-write-octets) (if (not (memv (car vs) '(8 64))) (complain at (str "an access has 8 or 64 bits, not " (car vs)))))
 					(else #t)))
 			# X without the alignment of an access of raw memory, which is in front of its last operands; the text of YAIR has none
@@ -537,6 +548,8 @@
 					(if (and behind (= (count d) (+ 4 behind)))
 						(begin
 							(aligned (list-ref d 3) at sc)
+							(if (not (or (eq? (peel (last d #f)) 'na) (= (known-here (list-ref d 3) at sc) (known-here (caddr d) at sc))))
+								(complain at (str "an atomic access is aligned to its " (strip (caddr d)) " octets, not to " (strip (list-ref d 3)))))
 							(put-at (place-of x at) (append (take d 3) (drop d 4))))
 						x)))
 			# (K OP TYPE SCOPE STATE)
@@ -562,7 +575,7 @@
 								((small) (one 30 #t))
 								((number) (next (known-here a at sc) sc st))
 								((type) (next (type-here a at) sc st))
-								(else (if (eq? (peel a) 'na) (next 'na sc st) (complain here "the order has to be na"))))))))
+								(else (if (memq (peel a) (car kinds)) (next (peel a) sc st) (complain here (str "the order has to be one of " (car kinds) ", not " (strip a))))))))))
 			(define (plain-operand a) (if (vector? a) (vector-ref a 0) a))
 			(define (typed-operand a) (if (vector? a) (list (vector-ref a 0) (vector-ref a 1)) a))
 			(define (typed-word a at)
@@ -619,7 +632,7 @@
 								((caddr o)
 									(zip
 										(λ (a kind)
-											(case kind ((number) (known-here a at sc)) ((type) (type-here a at)) ((na) a) (else (list #f (or (type-in a at sc) (bits 64))))))
+											(case kind ((number) (known-here a at sc)) ((type) (type-here a at)) (else (list #f (or (type-in a at sc) (bits 64))))))
 										(operands x (count (cadr o)) at) (cadr o)))))
 						(else #f))))
 			(define (split-value c a b width at sc st k)

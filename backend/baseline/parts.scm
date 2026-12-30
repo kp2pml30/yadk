@@ -193,16 +193,18 @@
 					'() (times (cadr len)) (times (caddr len)))))
 		(define (pushes l op)
 			(if (and (pair? l) (eq? (car l) 'if)) (most (pushes (caddr l) op) (pushes (cadddr l) op)) (all (if knows (marked l op) l) 'lowering op '())))
-		# which op on floats of rank 0 it is, or #false
-		(define (float-of op) (let ((k (- op (value 'op-float-1 0)))) (and (<= 0 k) (< k (value 'floats 0)) k)))
-		# in the table for WASM a 2nd arm is behind the ops of rank 0, and behind the end those on floats
+		# which op of rank 0 behind the other ranks it is, those on floats and then those on memory, or #false
+		(define (behind-of op)
+			(define (among first n) (let ((k (- op (value first 0)))) (and (<= 0 k) (< k (value n 0)) k)))
+			(or (among 'op-float-1 'floats) (let ((k (among 'op-cas 'atomics))) (and k (+ (value 'floats 0) k)))))
+		# in the table for WASM a 2nd arm is behind the ops of rank 0, and behind the end those
 		(define (name-of op)
-			(let ((i (cond ((= op (value 'op-arm 0)) up) ((float-of op) => (λ (k) (+ up 2 k))) (else op))))
+			(let ((i (cond ((= op (value 'op-arm 0)) up) ((behind-of op) => (λ (k) (+ up 2 k))) (else op))))
 				(if (and (< final 0) (or (< op up) (not (= i op)))) (cdr (assv i wasm-rows)) (row-name op))))
 		(define (own op)
 			(lets ((name (name-of op)) (l (find-in lowerings name)))
 				(cond
-					((or (< op final) (and (< 0 final) (float-of op)))
+					((or (< op final) (and (< 0 final) (behind-of op)))
 						(let ((k (if (< op up) op (- op up))) (size (value '(size record) 0)))
 							(add (list (car none) '() '(8 0) '(8 0))
 								(cond
@@ -306,8 +308,7 @@
 	(define (sets f) (λ (t) (and (eq? (car t) 'state!) (pair? (cdr t)) (eq? (cadr t) f))))
 	(define (check-writes)
 		# `emit-chain` and `close-section` are only for the module, for which there is as much room as for the code
-		# `sink-jump` and `sink-block` only go back over a jump
-		(only-in 'pos '(emit head record-item compile emit-chain sink-jump sink-block) (sets 'pos))
+		(only-in 'pos '(emit head record-item compile emit-chain) (sets 'pos))
 		(only-in 'change '(assign second-arm compile) (sets 'change))
 		(only-in 'open '(opened second-arm compile) (sets 'open))
 		(only-in 'block-count '(a-split-if compile) (sets 'block-count))

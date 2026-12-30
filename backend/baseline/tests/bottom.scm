@@ -356,22 +356,36 @@
 		(in-bottom 5 '(35 64 0 2 4096 1 0 0)) (in-bottom 6 '(35 32 0 2 1 1 0 0)) (in-bottom 6 '(36 32 0 2 1 1 0 0))
 		# floats: ops of the other rank and what is behind them, names that are too high, widths that no float has or another one than that of the operand, a float of its
 		# own width, and numbers that say no op
-		(in-bottom 2 '(121 64 0 2 1 0 0 0)) (in-bottom 2 '(125 64 0 2 1 0 0 0)) (in-body-of-objects 2 '(117 64 0 2 1 0 0 0)) (in-body-of-objects 2 '(120 64 0 2 1 0 0 0))
+		(in-bottom 2 '(121 64 0 2 1 0 0 0)) (in-bottom 2 '(124 64 0 2 1 0 0 0)) (in-body-of-objects 2 '(117 64 0 2 1 0 0 0)) (in-body-of-objects 2 '(120 64 0 2 1 0 0 0))
 		(in-body-of-objects 2 '(125 64 0 2 1 0 0 0)) (beside-integers 2 '(120 64 0 3 1 0 0 0)) (in-body 2 '(117 64 0 2 1 0 0 0)) (in-body 2 '(121 64 0 2 1 0 0 0))
 		(in-bottom 5 '(117 64 0 4096 1 0 0 0)) (in-bottom 5 '(117 64 0 2 4096 0 0 0)) (in-bottom 5 '(118 64 0 2 1 4096 0 0)) (in-bottom 5 '(119 64 0 2 1 4096 0 0))
 		(in-bottom 5 '(120 64 0 2 4096 0 0 0)) (in-body-of-objects 5 '(121 64 0 0 1 0 0 0)) (in-body-of-objects 5 '(122 64 0 2 1 4096 0 0))
 		(in-bottom 6 '(117 32 0 2 1 0 0 0)) (in-bottom 6 '(118 32 0 2 1 1 0 0)) (in-bottom 6 '(119 32 0 2 1 1 0 0)) (in-bottom 6 '(117 63 0 2 1 0 0 0)) (in-bottom 6 '(120 16 0 2 1 0 0 0))
 		(in-bottom 6 '(120 64 0 2 3 0 0 0)) (in-bottom 6 '(120 64 0 2 1 0 0 4)) (in-body-of-objects 6 '(124 64 0 2 1 0 0 4)) (in-body-of-objects 6 '(123 32 0 2 1 1 0 0))
 		(in-bottom 8 '(117 64 0 2 1 0 0 5)) (in-bottom 8 '(118 64 0 2 1 1 0 6)) (in-bottom 8 '(119 64 0 2 1 1 0 6)) (in-bottom 8 '(120 64 0 2 1 0 0 5))
+		# atomic accesses, updates and fences: ops of the other rank and what is behind them, orders that the op can't have, also 64 more than one that it can have, an
+		# update that there isn't, names that are too high, 3 octets, and other widths than that of the access
+		(in-bottom 2 '(128 8 0 2 1 1 1 9)) (in-bottom 2 '(130 0 0 0 0 0 0 5)) (in-bottom 2 '(131 0 0 0 0 0 0 0)) (in-body-of-objects 2 '(126 8 0 2 1 1 0 1))
+		(in-body-of-objects 2 '(131 0 0 0 0 0 0 0)) (in-body 2 '(127 0 0 0 0 0 0 5)) (in-body 2 '(130 0 0 0 0 0 0 5))
+		(in-bottom 8 '(13 8 0 2 1 0 0 3)) (in-bottom 8 '(13 8 0 2 1 0 0 65)) (in-bottom 8 '(14 8 0 0 1 1 0 2)) (in-bottom 8 '(14 8 0 0 1 1 0 4)) (in-body-of-objects 8 '(51 8 0 0 1 1 0 2))
+		(in-bottom 8 '(125 8 0 2 1 1 1 8)) (in-bottom 8 '(125 8 0 2 1 1 1 13)) (in-bottom 8 '(125 8 0 2 1 1 1 1)) (in-bottom 8 '(125 8 0 2 1 1 1 25)) (in-bottom 8 '(125 8 0 2 1 1 1 521))
+		(in-bottom 8 '(126 8 0 2 1 1 0 0)) (in-bottom 8 '(126 8 0 2 1 1 0 5)) (in-bottom 8 '(126 8 0 2 1 1 0 33)) (in-body-of-objects 8 '(129 8 0 2 1 1 0 33))
+		(in-bottom 8 '(127 0 0 0 0 0 0 0)) (in-bottom 8 '(127 0 0 0 0 0 0 1)) (in-bottom 8 '(127 0 0 0 0 0 0 6)) (in-bottom 8 '(127 0 0 0 0 0 0 69)) (in-body-of-objects 8 '(130 0 0 0 0 0 0 1))
+		(in-bottom 5 '(125 8 0 4096 1 1 1 9)) (in-bottom 5 '(125 8 0 2 4096 1 1 9)) (in-bottom 5 '(125 8 0 2 1 4096 1 9)) (in-bottom 5 '(125 8 0 2 1 1 4096 9))
+		(in-body-of-objects 5 '(128 8 0 0 1 1 1 9)) (in-body-of-objects 5 '(128 8 0 2 1 1 4096 9)) (in-body-of-objects 5 '(129 8 0 2 1 4096 0 1))
+		(in-bottom 5 '(126 8 0 4096 1 1 0 1)) (in-bottom 5 '(126 8 0 2 4096 1 0 1)) (in-bottom 5 '(126 8 0 2 1 4096 0 1))
+		(in-bottom 6 '(125 3 0 2 1 1 1 9)) (in-bottom 6 '(125 4 0 2 1 1 1 9)) (in-bottom 6 '(125 8 0 2 1 1 3 9)) (in-bottom 6 '(126 3 0 2 1 1 0 1)) (in-bottom 6 '(126 1 0 2 1 1 0 1))
+		(in-body-of-objects 6 '(128 3 0 2 1 1 1 9)) (in-body-of-objects 6 '(129 4 0 2 1 1 0 1))
 		# the compiler's own op for the start
 		(cons '(1 2) (raw-records 2 1 (list '(80 0 0 0 0 0 0 0) '(37 0 0 0 0 0 0 0) '(38 64 0 1 0 0 0 1) '(59 0 0 0 1 0 0 0))))
 		(cons '(4 6) (raw-records 2 0 (list '(0 0 0 0 0 0 0 0) '(1 64 0 1 0 0 0 1) '(20 0 1 0 1 0 0 0 1) (list 0 0 1 0 1 0 0 0 any) '(3 64 0 2 1 1 0 0) '(22 0 0 0 2 0 0 0))))))
 # What an op uses, by the places of the words in its record: 1 is n, 2 the list, then a, b, c, d and v
 (define bottom-uses
-	'((0 2 4) (1 1 3 7) (2 3 4) (3 1 3 4 5) (4 1 3 4 5) (5 3 4 5) (6 3 4 5) (7 1 3 4) (8 1 3 4) (9 1 3 4 7) (10 3 4 7) (11 3 4) (12 3 4) (13 1 3 4)
-		(14 1 4 5) (15 4 5) (16 2 3 4 5 6 7) (17 3 4 5 6) (18 3 4) (19 4) (20 2 4) (21 2 4) (22 4) (23 1 3 4 5) (24 3 4 5) (25 3 4 5)
+	'((0 2 4) (1 1 3 7) (2 3 4) (3 1 3 4 5) (4 1 3 4 5) (5 3 4 5) (6 3 4 5) (7 1 3 4) (8 1 3 4) (9 1 3 4 7) (10 3 4 7) (11 3 4) (12 3 4) (13 1 3 4 7)
+		(14 1 4 5 7) (15 4 5) (16 2 3 4 5 6 7) (17 3 4 5 6) (18 3 4) (19 4) (20 2 4) (21 2 4) (22 4) (23 1 3 4 5) (24 3 4 5) (25 3 4 5)
 		(26 3 4 5) (27 3 4 5) (28 3 4 5) (29 1 3 4 5) (30 1 3 4 5) (31 1 3 4 5) (32 1 3 4 7) (33 1 3 4 5) (34 1 3 4) (35 1 3 4 5) (36 1 3 4 5)))
 (define float-uses '((117 1 3 4 7) (118 1 3 4 5 7) (119 1 3 4 5 7) (120 1 3 4 7)))
+(define atomic-uses '((125 1 3 4 5 6 7) (126 1 3 4 5 7) (127 7)))
 (define object-uses (append (map (λ (u) (cons (+ 37 (car u)) (cdr u))) bottom-uses) '((74 3) (75 3 4 5) (76 4 5 6) (77 1 3 4 5) (78 1 4 5 6) (79 2 3 4 5 6 7) (112 4 5 6) (113 2 3 4 5 6 7))))
 (define lisp-uses
 	'((83 4 7) (84 4) (85 2 4) (86 5 7) (87 4 5 6 7) (88 2 5 7) (89 4) (90 3 4) (91 2 3 4 5) (92 3 4) (93 2 3 4 5 7) (94 2 3 4 7) (95 2 4 5 6 7)
@@ -392,6 +406,7 @@
 		(append (unused 1 0 '((0 0 0 0 0 0 0 0)) bottom-uses) (append (unused 1 1 '((37 0 0 0 0 0 0 0)) object-uses)
 			(append (unused 2 2 ends-with-1 (take lisp-uses 3)) (unused 31 2 begun (list-tail lisp-uses 3)))))
 		(append (unused 1 0 '((0 0 0 0 0 0 0 0)) float-uses) (unused 1 1 '((37 0 0 0 0 0 0 0)) (map (λ (u) (cons (+ 4 (car u)) (cdr u))) float-uses)))
+		(append (unused 1 0 '((0 0 0 0 0 0 0 0)) atomic-uses) (unused 1 1 '((37 0 0 0 0 0 0 0)) (map (λ (u) (cons (+ 3 (car u)) (cdr u))) atomic-uses)))
 		(list
 			# words that are only paid for, and 1 word too many
 			(in-body 11 '(93 0 2 2 1 0 0 2 0 1)) (in-body 7 '(93 0 3 2 1 0 0 2 0 0 0)) (in-body 11 '(94 0 2 2 0 0 0 1 1 0)) (in-body 7 '(94 0 3 2 0 0 0 1 0 0 0))

@@ -68,12 +68,12 @@ instead of a call of `_start`: `tests/calls.myair` makes calls that way.
 
 | Program | octets | wasmcc: compile | run | wasmtime: compile | run |
 |---|---|---|---|---|---|
-| `integers.wat`: primes, xorshift | 444 | 6 | 865 | 4 | 717 |
-| `floats.wat`: Mandelbrot on `f64` | 385 | 7 | 444 | 3 | 120 |
-| `calls.wat`: 331 million calls, 100 million tail calls, 50 million by the table | 363 | 7 | 751 | 4 | 996 |
+| `integers.wat`: primes, xorshift | 444 | 7 | 1874 | 4 | 685 |
+| `floats.wat`: Mandelbrot on `f64` | 385 | 7 | 461 | 4 | 115 |
+| `calls.wat`: 331 million calls, 100 million tail calls, 50 million by the table | 363 | 6 | 1144 | 4 | 981 |
 
-A module of 833 KB from `tests/large.sh 3000` takes 186 ms to compile, 837 in wasmtime. The time to compile is linear in the module. The code is the slowest where locals change
-all the time, as each is written to the frame, and with floats: an n-body program in C takes 5 to 6 times as long as in wasmtime.
+A module of 833 KB from `tests/large.sh 3000` takes 140 ms to compile, 813 in wasmtime. The time to compile is linear in the module. The code is the slowest where locals change
+all the time, as each is written to the frame, and with floats.
 
 ## Tests
 

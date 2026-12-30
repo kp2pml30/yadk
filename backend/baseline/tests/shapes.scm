@@ -53,6 +53,7 @@
 (define (low-shapes n rank)
 	(define o (if (= rank 0) 0 up))
 	(define float (if (= rank 0) 117 121))
+	(define atomic (if (= rank 0) 125 128))
 	(define (name s) (string-append (if (= rank 0) "" "o-") s))
 	(define (exits times) (list (list (record (+ o 22) 0 0 1 0 0 0) (+ times 2))))
 	# a block of k parameters that goes to another one with all of them, each at the place before
@@ -81,6 +82,8 @@
 		(ops (name "rems") rank n (+ o 36) 64 15 16 0 0)
 		(ops (name "float-floor") rank n (+ float 0) 64 13 0 0 1) (ops (name "float-max") rank n (+ float 1) 64 13 15 0 5) (ops (name "float-ge") rank n (+ float 2) 64 13 15 0 5)
 		(ops (name "float-from") rank n (+ float 3) 64 13 0 0 1) (ops (name "float-to") rank n (+ float 3) 64 13 0 0 3)
+		(ops (name "cas") rank n (+ atomic 0) 8 13 15 16 9) (ops (name "fetch-add") rank n (+ atomic 1) 8 13 15 0 9) (ops (name "fetch-and") rank n (+ atomic 1) 8 13 15 0 17)
+		(shape (name "fence") rank n (record (+ atomic 2) 0 0 0 0 0 5))
 		# arms in arms, by a value and by a comparison
 		(shape (name "nested") rank (quotient n 2) (record (+ o 19) 0 0 13 0 0 0) exits)
 		(shape (name "compared") rank (quotient (* n 2) 3) (all (record (+ o 6) 0 20 15 16 0 0) (record (+ o 19) 0 0 20 0 0 0)) exits)

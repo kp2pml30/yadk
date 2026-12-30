@@ -79,8 +79,7 @@ Words of 8 octets, the lowest octet first: 8 for the header, then the records.
 | 3 | What comes out: 0 is the ELF, 1 records of rank 0, 2 records of rank 1, which must be a lower rank than that of the program, 3 the WASM module |
 | 4 | The block `heap-start` of the [collector](../../libs/yair/yart/heap/README.md), whose `heap-collect` and `heap-keep-0` to `heap-keep-16` are the next blocks; 0 is none. Only in the ranks 1 and 2 |
 | 5 | 1 if an `any` may be a small integer, else 0; only then there are the ops 114 to 116. A program of rank 0 with a 1 here is refused for a module, whose marks come with rank 0 |
-| 6 | 1 for a fast ELF, else 0. Without it the ELF has the octets of [amd64-baseline](../amd64-baseline). It says nothing about other outputs |
-| 7 | 0 |
+| 6, 7 | 0 |
 
 A record has the 8 words `op n e a b c d v`, then `e` words, its list. `a` is the name that the op sets, `n` a width or the octets of an access.
 **What an op doesn't use is 0**, so each program has only 1 form for its order of blocks.
@@ -110,8 +109,8 @@ With a collector there are blocks of rank 0 too, which are the collector.
 | 9 | `n a b v` | `b << v` |
 | 10 | `a b v` | `b >> v` |
 | 11, 12 | `a b` | An address in the code to a word, and back |
-| 13 | `n a b` | `n` octets at `b`, a value of `8 * n` bits. Here, in 14, and in 77 and 78 below `n` is 1, 2, 4 or 8 |
-| 14 | `n b c` | The lowest `n` octets of `c` to those at `b` |
+| 13 | `n a b v` | `n` octets at `b`, a value of `8 * n` bits, with the order `v`: `na`, `rlx` or `acq`. Here, in 14, 125 and 126, and in 77 and 78 below `n` is 1, 2, 4 or 8 |
+| 14 | `n b c v` | The lowest `n` octets of `c` to those at `b`, with the order `v`: `na`, `rlx` or `rel` |
 | 15 | `b c` | The memory at `b` is forgotten, `c` octets |
 | 16 | `a b c d v` list | Linux's call `v`, below 2^31, with the arguments `b c d` and the one in the list, if there is one. `read` is the call 0 |
 | 17 | `a b c d` | Linux's `write`: the file, the address, the octets |
@@ -131,15 +130,23 @@ With a collector there are blocks of rank 0 too, which are the collector.
 | 118 | `n a b c v` | The floats `b` and `c`, by `v`: 0 `add`, 1 `sub`, 2 `mul`, 3 `div`, 4 `min`, 5 `max` |
 | 119 | `n a b c v` | The floats `b` and `c` compared, 1 bit, by `v`: 0 `eq`, 1 `ne`, 2 `lt`, 3 `gt`, 4 `le`, 5 `ge` |
 | 120 | `n a b v` | `b`, of 32 or 64 bits, with the width `n`, by `v`: 0 an integer with a sign to a float, 1 one without a sign, 2 a float to an integer with a sign, 3 to one without, 4 a float to one of the other width |
+| 125 | `n a b c d v` | The `n` octets at `b`, and if they are `c` then `d` comes there, as 1 step. `v` is the order, and 8 times the one for when they aren't `c`, `rlx` or `acq` |
+| 126 | `n a b c v` | The `n` octets at `b`, and something else comes there, as 1 step. `v` is the order, and 8 times 0 for `c`, 1 for the sum with `c`, 2 for `and`, 3 for `or` |
+| 127 | `v` | A fence of the order `v`: `acq`, `rel`, `acq_rel` or `sc` |
 
 **Floats** are words of 32 or 64 bits with the bits of the float; `n` is 32 or 64, the width of `a`, but for 119 that of the operands. The ops mean what those of WASM 1.0 with these names mean,
 also for -0, and round to the nearest float, ties to even. A NaN as the result may be any that WASM allows there, so another one in an ELF than in a module, but never a signalling one. The numbers 2 and 3 of 120 round to
 0, and are only for a float whose integer fits: for others a module ends with a trap, and an ELF goes on with any number. `neg`, `abs`, `copysign` and `reinterpret` are ops on words. An ELF with 117 needs
 a processor with SSE4.1, unless `v` is 4.
 
+**Orders** are those of `docs/spec/yair/core.yamd`, with the numbers of `model/memory/exec`: 0 `na`, 1 `rlx`, 2 `acq`, 3 `rel`, 4 `acq_rel`, 5 `sc`. 125 and 126 have 1 to 4. With an order other than `na` the
+address is a multiple of `n`, and `c` and `d` have `8 * n` bits. The code has each access at its place, also a load whose result isn't used. In an ELF `rlx`, `acq` and `rel` accesses are the instructions of `na`,
+the updates have `lock`, and only the fence `sc` is an instruction. A module has 1 thread and no shared memory: an update is a load and a store, and a fence is nothing. The cells of an ELF
+for names without a register are at 1 place for the program, so the code is not yet for more than 1 thread.
+
 ### Rank 1
 
-The ops of rank 0 with 37 more, those on floats with 4 more, so 121 to 124. A block's list has 2^63 for a parameter that is an object. 48 (`b` to `a`) takes a word or an address in the code to
+The ops of rank 0 with 37 more, those on floats with 4 more, so 121 to 124, and 125 to 127 with 3 more. A block's list has 2^63 for a parameter that is an object. 48 (`b` to `a`) takes a word or an address in the code to
 the type of objects, 49 takes such an address back.
 
 | Op | Uses | |
@@ -226,28 +233,6 @@ The module does what that of `backend/wasm` does for the same records, but its o
 
 A jump with other arguments than its block has gives a module that is not valid, and a host refuses it.
 
-## Fast ELFs
-
-With a 1 in word 6 of the header:
-
-- 1 pass over all records and 1 back find the last use of each name on each way through a block. Its register is the next one to be taken then, and isn't saved
-- Ops of 32 bits have no shifts behind them, but for shifts by a name and `ashr`, which have a `mov`
-- An `add` or `sub` of a constant goes into the address of the load or store behind it
-- A comparison and its opposite, `b = 0`, go into the branch behind them, also `<` with signs
-- A branch over a lone jump is 1 conditional jump, and a jump to the block right behind it is none
-
-`tests/fast.py` compares what they do with what the ELFs without the flag do, for random programs.
-
-The programs of the Lisp by `lisp.sh` and those of [wasmcc](../../frontend/wasmcc) are such ELFs. They have about 2/3 of the octets.
-
-| | without | fast |
-|---|---|---|
-| `integers.wat` of wasmcc | 1911 ms | 865 ms |
-| `calls.wat` | 1147 ms | 751 ms |
-| `floats.wat` | 473 ms | 444 ms |
-| `garbage.scm` | 4781 ms | 3679 ms |
-| `integers.scm` | 84 ms | 58 ms |
-
 ## Refusals
 
 A refused program gives 17 octets on stderr: 16 hexadecimal digits and a newline. The last 2 digits are the reason, those before it the number of
@@ -258,6 +243,7 @@ What has to be checked by the compiler that writes the records, as the output ma
 - Types: an op on an object that needs a word, a jump with other arguments than the block has, a closure of a block for a frame
 - That blocks 0 to 27 and the first 55 constants of rank 2 are the runtime's: only that they are there is checked
 - That the slot `b` of 102 has octets
+- That the constant of 1 fits into its width
 - How many variables an environment has, and how many frames are around it (91)
 - That the ops 26 to 36 are used at 32 or 64 bits, and 34 with 32 to 64
 - That a name is set, in the ranks 0 and 1: some ops notice it, but `exit` doesn't
@@ -294,5 +280,6 @@ octets of its own. Only times were measured, no steps: the 4.162 ms above are 14
 - `parts.myair`: the sizes of the arena's parts, written by `parts.scm` from the rows. An ELF from rank 0 or 1 gets 144 octets of address space for each octet of
   the input, all else 400
 - `lisp.sh`, `records.scm`, `hello.scm`: a program of the Lisp through all of it. `records.scm` takes the encoder of the tests
+- `tests/atomics.myair`, `tests/contended.myair`, `tests/atomics.sh`: each atomic op with 1 thread, in an ELF and in a module, and with 2 processes that share memory, in an ELF
 - `tests/check.sh [YA-ELAB [COUNT [SEED [all]]]]`: all tests but that of the sizes, which is `tests/parts.sh`. They need a wasmtime, `WASMTIME` or
   that of the PATH
