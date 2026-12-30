@@ -196,18 +196,22 @@
 					(entries (ff-fold (λ (ff i key)
 						(let ((v (and (get replayable i #f) (string? (car key)) (read-entry cache (car key)))))
 							(if (unit-entry? run v) (put ff i v) ff))) empty keys))
-					# of the units that missed, the entries of their theorems: index → entry or #false
+					# of the units that missed, their chained items and the entry of their theorems or #false
 					(theorems
 						(ff-fold (λ (ff i key)
-							(if (and (opt run 'objects) (get replayable i #f) (string? (cdr key)) (not (get entries i #f))) (put ff i (read-entry cache (cdr key))) ff)) empty keys))
-					(units (ff-fold (λ (ff i v) (put ff i (with-kept (get table i #f) v))) table theorems))
+							(if (and (opt run 'objects) (get replayable i #f) (string? (cdr key)) (not (get entries i #f)))
+								(put ff i (cons (chained (get table i #f)) (read-entry cache (cdr key))))
+								ff))
+							empty keys))
+					(units (ff-fold (λ (ff i xv) (put ff i (with-kept (get table i #f) (car xv) (cdr xv)))) table theorems))
 					(hits done failed (run-units run S units entries cache (ff-fold (λ (ff i key) (if (get replayable i #f) (put ff i (car key)) ff)) empty keys)))
 					(_ (for-each
 							(λ (ip)
-								(lets ((i (car ip)) (old (get theorems i 'none)) (v (and (not (eq? old 'none)) (kept-entry (get table i #f) (cdr ip) old))))
+								(lets ((i (car ip)) (xv (get theorems i #f)) (v (and xv (kept-entry (car xv) (cdr ip) (cdr xv)))))
 									(if v (write-entry cache (cdr (get keys i #f)) v))))
 							(append failed (map (λ (d) (cons (car d) (theorem-objects (cadr d) (caddr d)))) done))))
-					# units with a failed theorem go in the run itself, which proves only what failed: an ff of index → items
+					# units with a failed theorem go in the run itself, which proves what failed and what is generated: an ff
+					# of index → items
 					(again (fold (λ (ff ip) (put ff (car ip) (with-proven (get units (car ip) #f) (cdr ip)))) empty failed))
 					(name (λ (i) (car (get units i #f))))
 					(results

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The theorems kept of a unit that is elaborated again (core job): after a change only the theorems that depend
-# on it are proven again, also when the run before had a failed one; every MMB and report is that of a run with
+# on it are proven again, also when the run before had a failed one; every MMB and error is that of a run with
 # no cache
 # Usage: kept.sh YA-LISP SCRATCH
 set -euo pipefail
@@ -67,6 +67,12 @@ for jobs in 1 3; do
 	source_of "$tactic" "$two" '(quote h)' x
 	printf "# again\n" >>"$s/tree/t/u.scm"
 	run back 0 1
+	# most fail: they are still there when all is right but another one changed
+	sed -i 's/(theorem F three/(theorem F three_/; s/#"a" (quote h))$/#"a" (quote zz))/' "$s/tree/t/u.scm"
+	run all-failed 1 2
+	source_of "$tactic" "$two" '(quote h)' x
+	sed -i 's/F four/F another/' "$s/tree/t/u.scm"
+	run all-back 0 2
 	# what a theorem after it can see
 	source_of "$tactic" '((a b wff) (h #"a")) #"a"' '(quote h)' x
 	run statement 0 4
@@ -85,4 +91,7 @@ for jobs in 1 3; do
 	sed -i 's/F four/F other/' "$s/tree/t/u.scm"
 	run repaired 0 2
 done
-echo 'kept: only what depends on a change is proven again, with the MMBs and reports of no cache'
+# a run in which 1 failed says the steps of the others
+sed -i 's/#"b" (quote h)/#"b" (quote zz)/' "$s/tree/t/u.scm"
+! (cd "$s/tree" && "$lisp" unit.scm check --steps) >"$s/steps.log" 2>&1 && grep -qx 'steps one 1' "$s/steps.log" || fail 'steps:' "$(<"$s/steps.log")"
+echo 'kept: only what depends on a change is proven again, with the MMBs and errors of no cache'

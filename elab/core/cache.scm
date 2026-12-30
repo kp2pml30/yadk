@@ -7,6 +7,7 @@
 #   imports, else its key, which covers its source and those of its whole import closure. A unit whose
 #   source has no skeleton is its library's key, for itself and for its importers
 # - the interfaces of the units it imports, and the contents of the frozen files
+# The key of a unit's kept theorems is without the unit's library: for that each theorem has its chain (core job)
 # No version is here: code that comes to make another result or entry is in a key, and a change of what
 # a key covers makes other keys
 

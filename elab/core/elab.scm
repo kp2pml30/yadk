@@ -626,8 +626,9 @@
 							((null? ps) ctx)
 							(else (loop (cdr ps) (cdr ns))))))))
 
-		# item x, a theorem, with its MMB object, which stands for its proof: of an earlier run if earlier?, else of a job
-		(define (with-object x object earlier?) (append (take x 5) (list object earlier?)))
+		# item x, a theorem, with its MMB object, which stands for its proof: of an earlier run if earlier?, else of a
+		# job, which took steps
+		(define (with-object x object steps earlier?) (append (take x 5) (list object steps earlier?)))
 		(define (kept-object x) (and (pair? (list-tail x 5)) (list-ref x 5)))
 
 		# whether outcome o is of an object of an earlier run
@@ -780,7 +781,7 @@
 																=> (λ (object)
 																	(lets ((info st (thm-info S st ctx d)))
 																		(next (proven run (ctx-add-thm ctx name info) name) st
-																			(cons (list name (append (list ':object (list object) 0) (if (list-ref item 6) '(kept) '())) 0 (public d vis) d) outs) pubs))))
+																			(cons (list name (append (list ':object (list object) 0) (if (list-ref item 7) '(kept) '())) (list-ref item 6) (public d vis) d) outs) pubs))))
 															((let ((theirs (get (opt run 'mm0-decls) name #f)) (ours (public d vis)))
 																	(and only ours theirs (not (shape-match? ours theirs))))
 																(stop (decl-error run 'statement name "differs from the .mm0's statement")))
