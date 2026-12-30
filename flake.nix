@@ -41,6 +41,12 @@
             ./support/patches/mm0-rs-dedupe-globals.patch
             ./support/patches/mm0-rs-mmu-unfold-mismatch.patch
           ];
+          # With the tests that the patches bring
+          mm0CSource = pkgs.applyPatches {
+            name = "mm0-c-source";
+            src = inputs.mm0;
+            patches = [ ./support/patches/mm0-c-dummy-matched-twice.patch ];
+          };
         in
         {
           ya-lisp = pkgs.stdenv.mkDerivation {
@@ -170,7 +176,9 @@
           mm0-c = pkgs.stdenv.mkDerivation {
             pname = "mm0-c";
             version = inputs.mm0.shortRev;
-            src = inputs.mm0 + "/mm0-c";
+            # 2 dummies of a definition in the MMB can't match 1 of the .mm0: upstream's pull request 212
+            src = mm0CSource;
+            sourceRoot = "${mm0CSource.name}/mm0-c";
             dontConfigure = true;
             buildPhase = ''
               $CC main.c -O2 -Wall -o mm0-c
@@ -252,6 +260,26 @@
             ${mm0-rs}/bin/mm0-rs compile -W ${examples}/peano.mm1 peano.mmb
             ${mm0-c}/bin/mm0-c peano.mmb < ${examples}/peano.mm0
             touch $out
+          '';
+
+        # The tests of upstream and of our patches: mm0-c refuses the false proofs and accepts the others
+        mm0-c-tests =
+          let
+            pkgs = import nixpkgs { inherit system; };
+            inherit (self.packages.${system}) mm0-c mm0-rs;
+          in
+          pkgs.runCommand "mm0-c-tests" { } ''
+            for f in ${mm0-c.src}/tests/mm0_mmu/{pass,fail}/*.mmu; do
+              name=''${f%.mmu} want=$(basename "$(dirname "$f")")
+              # one that mm0-rs refuses itself says nothing about mm0-c
+              ${mm0-rs}/bin/mm0-rs compile "$f" t.mmb >log 2>&1 || { [[ $want == fail ]] && continue; cat log; exit 1; }
+              got=pass
+              ${mm0-c}/bin/mm0-c t.mmb <"$name.mm0" >log 2>&1 || got=fail
+              echo "$got $(basename "$name")" | tee -a results
+              [[ $got == "$want" ]] || { echo "$name: mm0-c says $got"; exit 1; }
+            done
+            grep -q '^fail dummy_collapse$' results
+            cp results $out
           '';
 
         pre-commit-check = inputs.git-hooks.lib.${system}.run {

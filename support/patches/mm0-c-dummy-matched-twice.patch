@@ -1,0 +1,160 @@
+diff --git a/mm0-c/parser.c b/mm0-c/parser.c
+index dbdd7837..66d5ac57 100644
+--- a/mm0-c/parser.c
++++ b/mm0-c/parser.c
+@@ -573,6 +573,12 @@ void check_expr(u16 num_vars, u8* cmd, u32 tgt, u32 hyps) {
+         ENSURE("expected a dummy", e->var >= num_vars);
+         ENSURE("unify failure at dummy",
+           data == g_var_sorts[e->var]);
++        // each dummy can be matched only once (skip saved terms in the heap)
++        for (u32 i = num_vars; i < g_uheap_size; i++) {
++          parse_var* prev = (parse_var*)&g_store[g_uheap[i]];
++          ENSURE("dummy matched more than once",
++            prev->tag != EXPR_VAR || prev->var != e->var);
++        }
+         push_uheap(p);
+       } break;
+ 
+diff --git a/tests/mm0_mmu/fail/dummy_collapse.mm0 b/tests/mm0_mmu/fail/dummy_collapse.mm0
+new file mode 100644
+index 00000000..a308f27d
+--- /dev/null
++++ b/tests/mm0_mmu/fail/dummy_collapse.mm0
+@@ -0,0 +1,15 @@
++-- The .mmu defines `f` with two distinct dummies, which must not both
++-- match `d`: when `set` has two elements, both axioms and this `f` hold,
++-- and `~ f` does not.
++strict provable sort wff;
++sort set;
++term wn (a: wff): wff;
++prefix wn: $~$ prec 40;
++term wal {x: set} (a: wff x): wff;
++prefix wal: $A.$ prec 41;
++term weq (a b: set): wff;
++infixl weq: $=$ prec 50;
++axiom two {x y: set}: $ ~ A. x A. y x = y $;
++axiom refl {x: set}: $ A. x A. x x = x $;
++def f {.d: set}: wff = $ A. d A. d d = d $;
++theorem foo: $ ~ f $;
+diff --git a/tests/mm0_mmu/fail/dummy_collapse.mmu b/tests/mm0_mmu/fail/dummy_collapse.mmu
+new file mode 100644
+index 00000000..e839935d
+--- /dev/null
++++ b/tests/mm0_mmu/fail/dummy_collapse.mmu
+@@ -0,0 +1,11 @@
++(sort wff strict provable)
++(sort set)
++(term wn ((a wff ())) (wff ()))
++(term wal ((x set) (a wff (x))) (wff ()))
++(term weq ((a set ()) (b set ())) (wff ()))
++(axiom two ((x set) (y set)) () (wn (wal x (wal y (weq x y)))))
++(axiom refl ((x set)) () (wal x (wal x (weq x x))))
++(def f () (wff ()) ((d1 set) (d2 set)) (wal d1 (wal d2 (weq d1 d2))))
++(theorem foo () () (wn (f)) ((a set) (b set))
++  (:conv (wn (f)) (wn (:unfold f () (a b) (wal a (wal b (weq a b)))))
++    (two (a b))))
+diff --git a/tests/mm0_mmu/fail/dummy_collapse_saved.mm0 b/tests/mm0_mmu/fail/dummy_collapse_saved.mm0
+new file mode 100644
+index 00000000..7b9bc7f0
+--- /dev/null
++++ b/tests/mm0_mmu/fail/dummy_collapse_saved.mm0
+@@ -0,0 +1,14 @@
++-- As fail/dummy_collapse, but `a` is matched a second time after saved
++-- subterms and another dummy are on the unify heap.
++delimiter $ ( $ $ ) $;
++strict provable sort wff;
++sort set;
++term wn (a: wff): wff;
++prefix wn: $~$ prec 40;
++term wal {x: set} (a: wff x): wff;
++prefix wal: $A.$ prec 41;
++term weq (a b: set): wff;
++infixl weq: $=$ prec 50;
++term both (a b: wff): wff;
++def g {.c .a .b: set}: wff =
++  $ both (~ A. a a = a) (A. c (both (A. a a = c) (~ A. a a = a))) $;
+diff --git a/tests/mm0_mmu/fail/dummy_collapse_saved.mmu b/tests/mm0_mmu/fail/dummy_collapse_saved.mmu
+new file mode 100644
+index 00000000..65941827
+--- /dev/null
++++ b/tests/mm0_mmu/fail/dummy_collapse_saved.mmu
+@@ -0,0 +1,8 @@
++(sort wff strict provable)
++(sort set)
++(term wn ((a wff ())) (wff ()))
++(term wal ((x set) (a wff (x))) (wff ()))
++(term weq ((a set ()) (b set ())) (wff ()))
++(term both ((a wff ()) (b wff ())) (wff ()))
++(def g () (wff ()) ((x set) (y set) (z set))
++  (both (wn (wal x (weq x x))) (wal z (both (wal y (weq y z)) (wn (wal x (weq x x)))))))
+diff --git a/tests/mm0_mmu/pass/dummy_rename.mm0 b/tests/mm0_mmu/pass/dummy_rename.mm0
+new file mode 100644
+index 00000000..dc7d4579
+--- /dev/null
++++ b/tests/mm0_mmu/pass/dummy_rename.mm0
+@@ -0,0 +1,14 @@
++-- Control for fail/dummy_collapse: the same proof, with `f` renamed, its
++-- dummies reordered and an unused dummy added.
++strict provable sort wff;
++sort set;
++term wn (a: wff): wff;
++prefix wn: $~$ prec 40;
++term wal {x: set} (a: wff x): wff;
++prefix wal: $A.$ prec 41;
++term weq (a b: set): wff;
++infixl weq: $=$ prec 50;
++axiom two {x y: set}: $ ~ A. x A. y x = y $;
++axiom refl {x: set}: $ A. x A. x x = x $;
++def f {.v .u .w: set}: wff = $ A. u A. v u = v $;
++theorem foo: $ ~ f $;
+diff --git a/tests/mm0_mmu/pass/dummy_rename.mmu b/tests/mm0_mmu/pass/dummy_rename.mmu
+new file mode 100644
+index 00000000..e839935d
+--- /dev/null
++++ b/tests/mm0_mmu/pass/dummy_rename.mmu
+@@ -0,0 +1,11 @@
++(sort wff strict provable)
++(sort set)
++(term wn ((a wff ())) (wff ()))
++(term wal ((x set) (a wff (x))) (wff ()))
++(term weq ((a set ()) (b set ())) (wff ()))
++(axiom two ((x set) (y set)) () (wn (wal x (wal y (weq x y)))))
++(axiom refl ((x set)) () (wal x (wal x (weq x x))))
++(def f () (wff ()) ((d1 set) (d2 set)) (wal d1 (wal d2 (weq d1 d2))))
++(theorem foo () () (wn (f)) ((a set) (b set))
++  (:conv (wn (f)) (wn (:unfold f () (a b) (wal a (wal b (weq a b)))))
++    (two (a b))))
+diff --git a/tests/mm0_mmu/pass/dummy_saved.mm0 b/tests/mm0_mmu/pass/dummy_saved.mm0
+new file mode 100644
+index 00000000..12a8ef60
+--- /dev/null
++++ b/tests/mm0_mmu/pass/dummy_saved.mm0
+@@ -0,0 +1,14 @@
++-- Control for fail/dummy_collapse_saved: the same proof, renamed and
++-- reordered. Saved subterms precede the dummies on the unify heap.
++delimiter $ ( $ $ ) $;
++strict provable sort wff;
++sort set;
++term wn (a: wff): wff;
++prefix wn: $~$ prec 40;
++term wal {x: set} (a: wff x): wff;
++prefix wal: $A.$ prec 41;
++term weq (a b: set): wff;
++infixl weq: $=$ prec 50;
++term both (a b: wff): wff;
++def g {.c .a .b: set}: wff =
++  $ both (~ A. a a = a) (A. c (both (A. b b = c) (~ A. a a = a))) $;
+diff --git a/tests/mm0_mmu/pass/dummy_saved.mmu b/tests/mm0_mmu/pass/dummy_saved.mmu
+new file mode 100644
+index 00000000..65941827
+--- /dev/null
++++ b/tests/mm0_mmu/pass/dummy_saved.mmu
+@@ -0,0 +1,8 @@
++(sort wff strict provable)
++(sort set)
++(term wn ((a wff ())) (wff ()))
++(term wal ((x set) (a wff (x))) (wff ()))
++(term weq ((a set ()) (b set ())) (wff ()))
++(term both ((a wff ()) (b wff ())) (wff ()))
++(def g () (wff ()) ((x set) (y set) (z set))
++  (both (wn (wal x (weq x x))) (wal z (both (wal y (weq y z)) (wn (wal x (weq x x)))))))
