@@ -15,7 +15,7 @@ if [[ -z ${2:-} ]]; then
 	chmod +x "$baseline"
 fi
 expand "$dir/run.yair" libs/yair/yart/copy/copy.myair libs/yair/yart/copy/tests/run.myair
-expand "$dir/heap.yair" libs/yair/yart/heap/tests/often.myair libs/yair/yart/heap/heap.myair libs/yair/yart/pages/linux_amd64.myair
+expand "$dir/heap.yair" libs/yair/yart/heap_v01/tests/often.myair libs/yair/yart/heap_v01/{classes,heap}.myair libs/yair/yart/pages/linux_amd64.myair
 "$lisp" -I elab -I . libs/yair/yart/heap/tests/records.scm "$dir/run.yair" "$dir/heap.yair" "$dir/records"
 "$baseline" <"$dir/records" >"$dir/run"
 chmod +x "$dir/run"

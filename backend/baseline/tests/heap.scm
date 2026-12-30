@@ -1,4 +1,4 @@
-# The collector of ../../../libs/yair/yart/heap in records of rank 1 or 2
+# The collector of ../../../libs/yair/yart/heap_v01 in records of rank 1 or 2
 (define-library (backend baseline tests heap)
 	(import (owl toplevel) (ya sys) (only (bootstrap yair-compiler bottom) yc-lower) (only (backend baseline tests seal) read-with-seals) (backend baseline tests records))
 	(export heap-records with-heap)
@@ -12,7 +12,7 @@
 					(lets ((all (split-records (list-tail (numbers (records-of (cadr p))) 8)))
 							(blocks (filter (λ (r) (= (car r) 0)) all)))
 						# the program finds these by their numbers
-						(if (not (equal? (map caddr (take blocks 20)) (append '(0 1 5) (iota 6 1 23)))) (error "heap: heap-start, heap-collect and heap-keep-0 to 16 have to be the blocks from 1 on of" path))
+						(if (not (equal? (map caddr (take blocks 21)) (append '(0 2 4 5) (iota 5 1 22)))) (error "heap: heap-start, heap-make, heap-make-plain and heap-keep-0 to 16 have to be the blocks from 1 on of" path))
 						(let loop ((rs (cdr all)))
 							(if (= (car (car rs)) 0) rs (loop (cdr rs))))))))
 		# the program L, octets, with the records HEAP behind its own

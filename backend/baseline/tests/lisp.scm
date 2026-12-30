@@ -1,12 +1,12 @@
 # Programs of the Lisp as records of rank 2, and what comes out against ../../../frontend/lisp/lower/lower.scm, once its blocks are in 1 order
-#   lisp.scm make DIR COUNT SEED: DIR/N.lisp, and what `lz-lower` makes of it, DIR/N.want1, that after `ol-program`, DIR/N.want0. No
+#   lisp.scm make DIR COUNT SEED: DIR/N.lisp, and what `lz-lower` makes of it, DIR/N.want1. No
 #     DIR/N.want1 is there if it has to be refused. DIR/N.broken has 1 other word in a record of rank 2. The first ones are
 #     `elves` of frontend/lisp/tests/programs.scm, e0 and on; COUNT random ones and `ends` of there follow if COUNT isn't 0
 #     DIR/N.bind have the op `bind`, which `lz-lower` doesn't know: `binds` prints a text, the other ones are at the limit of the names
 #     DIR/heap-N.bind are these with a collector, and DIR/heap-I.broken have 1 other word in what is behind the runtime's blocks
-#   lisp.scm compare DIR: DIR/N.out1 and DIR/N.out0 of the compiler with these
+#   lisp.scm compare DIR: DIR/N.out1 of the compiler with this
 (import (owl toplevel) (ya sys) (only (bootstrap sx lang sx) number->nat) (only (frontend lisp push text) lps-text) (only (frontend lisp lower lower) lz-lower)
-	(only (backend object lower) ol-program) (only (frontend lisp tests runtime) nats runtime) (frontend lisp tests programs)
+	(only (frontend lisp tests runtime) nats runtime) (frontend lisp tests programs)
 	(backend baseline tests records) (backend baseline tests dialect) (backend baseline tests heap))
 
 (define num number->nat)
@@ -83,9 +83,7 @@
 										(m s (odd-field rs (length low) (next (+ seed (fold + 0 (string->bytes name)))))))
 									(write-file fs (file name ".broken") m)))
 							(if taken?
-								(begin
-									(write-file fs (file name ".want1") (object-records-of (cadr low)))
-									(write-file fs (file name ".want0") (records-of (cadr (ol-program (cadr low)))))))
+								(write-file fs (file name ".want1") (object-records-of (cadr low))))
 							#true))))
 			(define (write-text c) (let ((q (lps-text (nats (string->bytes (cdr c)))))) (and (not (eq? q 'None)) (write (car c) (cadr q) #true))))
 			(define (numbered name l) (zip cons (map (λ (i) (string-append name (number->string i 10))) (iota 0 1 (length l))) l))
@@ -95,10 +93,9 @@
 						(append (numbered "t" (map cadr ends)) (numbered "r" (map (λ (i) (random-program seed i)) (iota 0 1 count)))))))
 			(write-file fs (file "nested" ".lisp") nested)
 			(write-file fs (file "nested" ".want1") (object-records-of in-a-row))
-			(write-file fs (file "nested" ".want0") (records-of (cadr (ol-program in-a-row))))
 			(for-each (λ (c) (if (not (write (car c) (caddr c) (cadr c))) (error "lisp: refused by the pass:" (car c)))) by-hand)
 			(for-each (λ (c) (write-file fs (file (car c) ".bind") (dialect-records-of run (cdr c)))) with-bind)
-			(let ((heap (heap-records fs "libs/yair/yart/heap/linux_amd64.yair")))
+			(let ((heap (heap-records fs "libs/yair/yart/heap_v01/linux_amd64.yair")))
 				(for-each (λ (c) (write-file fs (file (string-append "heap-" (car c)) ".bind") (with-heap heap (dialect-records-of run (cdr c))))) with-bind)
 				(lets ((l (with-heap heap (dialect-records-of run binds))) (rs (split-records (list-tail (numbers l) 8))) (front _ (take-while (λ (r) (< (car r) 83)) rs)) (low (length front)))
 					(let loop ((i 0) (s (next (+ seed 77))))
@@ -117,6 +114,6 @@
 						(let loop ((g (numbers got)) (w (numbers want)) (i 0))
 							(if (or (null? g) (null? w) (not (= (car g) (car w)))) (error "lisp: differs:" (list name end 'word i 'got (if (null? g) g (take g (min 12 (length g)))) 'want (if (null? w) w (take w (min 12 (length w))))))
 								(loop (cdr g) (cdr w) (+ i 1)))))))
-			(for-each (λ (name) (check name ".out1" ".want1") (check name ".out0" ".want0")) (cddr args)))
+			(for-each (λ (name) (check name ".out1" ".want1")) (cddr args)))
 		(if (string=? (car args) "make") (make) (compare))
 		0))

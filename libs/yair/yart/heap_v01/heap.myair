@@ -113,7 +113,7 @@
 	(when (<= (<< 1 29) r) (jump heap-failed (th)))
 	(when (<= (<< 1 32) b) (jump heap-failed (th)))
 	(set th thread plain 1)
-	(set th thread second (shape 0 r b))
+	(set th thread second (shape 7 r b))
 	(jump heap-make (th (get (get th thread heap) heap klass-klass) roots-end ret)))
 
 # -- A new object for a program which keeps only the N objects X0, X1 .. besides. It goes on at MADE (TH BORN OBJECT X0 ..), or without memory at FAILED (TH BORN)

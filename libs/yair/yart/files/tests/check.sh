@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Handles of YART as an ELF and as WASM in wasmtime, without a collector and with one that collects at each new object: run.myair in an empty directory
+# Handles of YART as an ELF and as WASM in wasmtime, without a collector and with one that collects for each 256 KiB: run.myair in an empty directory
 # Usage: check.sh [YA-ELAB [BASELINE]], where BASELINE is the compiler, else it is built. With a wasmtime as WASMTIME or in the PATH
 set -euo pipefail
 source "$(dirname "$0")/../../../../../elab/limited.sh"
@@ -12,13 +12,13 @@ trap 'rm -rf -- "$dir"' EXIT
 fail() { echo "files: $*" >&2; exit 1; }
 all_of() { local p; for p; do wait "$p" || fail "a build ends with $?"; done; }
 expand() { "$lisp" -I elab -I . frontend/myair/main.scm "${@:2}" >"$1"; }
-yart=libs/yair/yart heap=libs/yair/yart/heap
+yart=libs/yair/yart heap=libs/yair/yart/heap_v01
 pids=()
 for p in linux_amd64 wasip1; do
 	expand "$dir/$p.yair" $yart/files/tests/main.myair $yart/copy/copy.myair $yart/files/{layout,$p,files,tests/run}.myair & pids+=($!)
 done
-expand "$dir/linux_amd64-stress.yair" $heap/tests/stress.myair $heap/heap.myair $yart/pages/linux_amd64.myair & pids+=($!)
-expand "$dir/wasip1-stress.yair" $heap/tests/wasip1-stress.myair $heap/heap.myair libs/yair/{freelist/freelist,yart/pages/wasip1}.myair & pids+=($!)
+expand "$dir/linux_amd64-often.yair" $heap/tests/often.myair $heap/{classes,heap}.myair $yart/pages/linux_amd64.myair & pids+=($!)
+expand "$dir/wasip1-often.yair" $heap/tests/wasip1-often.myair $heap/{classes,heap}.myair libs/yair/{freelist/freelist,yart/pages/wasip1}.myair & pids+=($!)
 baseline=${2:-$dir/baseline}
 if [[ -z ${2:-} ]]; then
 	{ expand "$dir/baseline.yair" libs/yair/yart/heap_v01/classes.myair backend/baseline/{parts,arena,start,alone,main,loop,amd64,wasm,objects,lisp}.myair \
@@ -30,15 +30,15 @@ made() {
 	local h=$2 to=0 name=$dir/$1-$2 host=()
 	[[ $h == none ]] || h=$dir/$1-$2.yair
 	[[ $1 != wasip1 ]] || { to=3; host=(wasip1); }
-	"$lisp" -I elab -I . $heap/tests/records.scm "$dir/$1.yair" "$h" "$name.1" "${host[@]}"
+	"$lisp" -I elab -I . $yart/heap/tests/records.scm "$dir/$1.yair" "$h" "$name.1" "${host[@]}"
 	{ head -c 24 "$name.1"; printf '%b' "\\x0$to"; tail -c +26 "$name.1"; } | "$baseline" >"$name"
 	chmod +x "$name"
 }
 pids=()
-for p in linux_amd64 wasip1; do for h in none stress; do made $p $h & pids+=($!); done; done
+for p in linux_amd64 wasip1; do for h in none often; do made $p $h & pids+=($!); done; done
 all_of "${pids[@]}"
 for p in linux_amd64 wasip1; do
-	for h in none stress; do
+	for h in none often; do
 		mkdir "$dir/in"
 		run=("$dir/$p-$h")
 		[[ $p != wasip1 ]] || run=("$wasmtime" --dir=. "${run[@]}")

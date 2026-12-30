@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The expander of M-YAIR: blocks of runtime.yair written with macros, texts that it refuses with line and reason (refused.txt, where @ is
 # the end of a line), and programs as ELFs
-# Usage: check.sh [YA-ELAB]
+# Usage: check.sh [YA-ELAB]. tests/spans.myair needs the baseline compiler and is a program of its tests/klass.sh
 set -euo pipefail
 source "$(dirname "$0")/../../../elab/limited.sh"
 limit_script 8G "$@"
@@ -55,7 +55,7 @@ build() {
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/$1.yair" "$dir/$1"
 	chmod +x "$dir/$1"
 }
-for p in forms names spans; do
+for p in forms names; do
 	build "$p"
 	"$dir/$p" || fail "the check $? of $p.myair fails"
 done

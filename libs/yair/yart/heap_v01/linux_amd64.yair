@@ -64,7 +64,7 @@
 					(let t+11 (const 64 696))
 					(let t+12 (int_add th t+11))
 					(let t+13 (int_shl 32 r))
-					(let t+14 (const 64 0))
+					(let t+14 (const 64 16140901064495857664))
 					(let t+15 (int_add t+14 t+13))
 					(let t+16 (int_add t+15 b))
 					(mem_raw_store t+12 8 t+16 na)

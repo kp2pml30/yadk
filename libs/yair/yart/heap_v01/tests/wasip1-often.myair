@@ -1,0 +1,9 @@
+# In place of ../wasip1.myair: a collection for each 256 KiB, whose marking has room for few objects
+(define reserves 0)
+(define zeroed 0)
+(define steps 0)
+(define greys 3)
+(define step-objects 1024)
+(define least-goal #x40000)
+(define grown 16)
+(macro (heap-wait th) (jump heap-go (th)))

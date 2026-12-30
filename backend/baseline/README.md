@@ -28,7 +28,7 @@ prints
 	Hello, world!
 
 The time is that of the baseline alone, with its start and all input and output; the middle one of 7 runs, 3.0 to 3.5 ms. The program, its library, the runtime and the
-[collector](../../libs/yair/yart/heap/README.md) are all in there. The first run also builds the compiler as the file `BASELINE`, which takes about 20 s; delete that file when the sources change.
+[collector](../../libs/yair/yart/heap_v01/README.md) are all in there. The first run also builds the compiler as the file `BASELINE`, which takes about 20 s; delete that file when the sources change.
 `example/lisp/queens.scm` works as well. With `HEAP=none` there is no collector: `hello` has 98943 octets then, and memory only grows.
 
 With `--wasm` in front of the other arguments it is a module, with the runtime for WASIp1, to run as `wasmtime /tmp/hello.wasm`:
@@ -77,7 +77,7 @@ Words of 8 octets, the lowest octet first: 8 for the header, then the records.
 | 1 | The number of blocks |
 | 2 | The rank: 0 for the bottom subset, 1 for objects, 2 for the Lisp's dialect |
 | 3 | What comes out: 0 is the ELF, 1 records of rank 0, 2 records of rank 1, which must be a lower rank than that of the program, 3 the WASM module |
-| 4 | The block `heap-start` of the [collector](../../libs/yair/yart/heap/README.md), whose `heap-collect` and `heap-keep-0` to `heap-keep-16` are the next blocks; 0 is none. Only in the ranks 1 and 2 |
+| 4 | The block `heap-start` of the [collector](../../libs/yair/yart/heap_v01/README.md), whose `heap-make`, `heap-make-plain` and `heap-keep-0` to `heap-keep-16` are the 19 next blocks; 0 is none. Only in the ranks 1 and 2 |
 | 5 | 1 if an `any` may be a small integer, else 0; only then there are the ops 114 to 116. A program of rank 0 with a 1 here is refused for a module, whose marks come with rank 0 |
 | 6, 7 | 0 |
 
@@ -133,6 +133,7 @@ With a collector there are blocks of rank 0 too, which are the collector.
 | 125 | `n a b c d v` | The `n` octets at `b`, and if they are `c` then `d` comes there, as 1 step. `v` is the order, and 8 times the one for when they aren't `c`, `rlx` or `acq` |
 | 126 | `n a b c v` | The `n` octets at `b`, and something else comes there, as 1 step. `v` is the order, and 8 times 0 for `c`, 1 for the sum with `c`, 2 for `and`, 3 for `or` |
 | 127 | `v` | A fence of the order `v`: `acq`, `rel`, `acq_rel` or `sc` |
+| 140 | `a b v` | The address of entry `b` of the image, below 512, with the shape `v`, see below. The first 8 are fixed and have a `v` of 0 |
 
 **Floats** are words of 32 or 64 bits with the bits of the float; `n` is 32 or 64, the width of `a`, but for 119 that of the operands. The ops mean what those of WASM 1.0 with these names mean,
 also for -0, and round to the nearest float, ties to even. A NaN as the result may be any that WASM allows there, so another one in an ELF than in a module, but never a signalling one. The numbers 2 and 3 of 120 round to
@@ -146,7 +147,7 @@ for names without a register are at 1 place for the program, so the code is not 
 
 ### Rank 1
 
-The ops of rank 0 with 37 more, those on floats with 4 more, so 121 to 124, and 125 to 127 with 3 more. A block's list has 2^63 for a parameter that is an object. 48 (`b` to `a`) takes a word or an address in the code to
+The ops of rank 0 but 140 with 37 more, those on floats with 4 more, so 121 to 124, and 125 to 127 with 3 more. A block's list has 2^63 for a parameter that is an object. 48 (`b` to `a`) takes a word or an address in the code to
 the type of objects, 49 takes such an address back.
 
 | Op | Uses | |
@@ -154,14 +155,22 @@ the type of objects, 49 takes such an address back.
 | 74 | `a` | The empty object |
 | 75 | `a b c` | The slot `c` of `b` |
 | 76 | `b c d` | `d` to the slot `c` of `b` |
-| 77 | `n a b c` | `n` octets of `b` from `c` on |
-| 78 | `n b c d` | `d` to the `n` octets of `b` from `c` on |
-| 79 | `a b c d v` list | A new object of as many slots and octets as the names `a` and `b` say. It goes on in block `c` with the object and the first `v` names of the list, or without memory in block `d` with the other names |
+| 77 | `n a b c v` | `n` octets of `b` from `c` on. With `v` 1 the first one is `c` octets behind the address of `b`, as in a span, and `b` may be the empty object for raw memory |
+| 78 | `n b c d v` | `d` to the `n` octets of `b` from `c` on, with `v` as in 77 |
+| 79 | `a b c d v` list | A new plain object of as many slots and octets as the names `a` and `b` say. It goes on in block `c` with the object and the first `v` names of the list, or without memory in block `d` with the other names |
 | 112 | `b c d` | Seals the new object `c`, which has 2 slots and no octets: it holds the object `d` then, for the block `b` that stands for a list of unsealers |
 | 113 | `a b c d v` list | If `a` is sealed for the block `b`, it goes on in block `c` with the object inside and the first `v` names of the list, else in block `d` with the other names |
 | 114 | `a b` | The small integer `b`, of 30 bits, as an object |
 | 115 | `a b` | Whether the object `b` is a small integer, 1 bit |
 | 116 | `a b` | The small integer that the object `b` is, 30 bits, or 0 if it is none |
+| 131 | `a b` | The Klass of `b`, whatever `b` is |
+| 132 | `a b` | Whether `b` is an address in the code, 1 bit |
+| 133 | `a b` | The flags of the Klass `b`, 3 bits |
+| 134, 135 | `a b` | How many slots and how many octets `b` has |
+| 136 | `a b` | How many octets the first octet of `b` is behind its address |
+| 137 | `a` | The Klass of all plain Klasses |
+| 138 | `a b c d v` list | As 79, but what is made is a plain Klass for such objects |
+| 139 | `a c d v` list | As 79, for an object of the plain Klass `a` |
 
 The small integer `x` is the word `2 * x + 1`. The address of an object is a multiple of 8, and an ELF with small integers has a `nop` in front of a block that would be at an odd
 address, so no other word has the lowest bit. In a module with them an address in the code becomes `4 * word + 2` where it becomes an object, since the memory

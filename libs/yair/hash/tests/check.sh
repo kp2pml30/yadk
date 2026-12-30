@@ -17,8 +17,6 @@ build() { "$lisp" -I elab -I . $tests/build.scm "$@"; }
 check() { python3 -B $tests/check.py "$@"; }
 
 expand $tests/run.myair libs/yair/hash/{octets,frame,sha2,sponge,blake3}.myair >"$dir/run.yair"
-build wasm "$dir/run.yair" "$dir/run.wasm" &
-wasm=$!
 baseline=${BASELINE:-$dir/baseline}
 if [[ ! -x $baseline ]]; then
 	expand libs/yair/yart/heap_v01/classes.myair backend/baseline/{parts,arena,start,alone,main,loop,amd64,wasm,objects,lisp}.myair >"$dir/baseline.yair"
@@ -28,7 +26,7 @@ fi
 build records "$dir/run.yair" "$dir/records"
 "$baseline" <"$dir/records" >"$dir/run"
 chmod +x "$dir/run"
-wait "$wasm"
+{ head -c 24 "$dir/records"; printf '\x03'; tail -c +26 "$dir/records"; } | "$baseline" >"$dir/run.wasm"
 if [[ $what == speed ]]; then
 	echo "ELF:" && check speed "$dir/run"
 	echo "WASM:" && check speed "$wasmtime" "$dir/run.wasm"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Klasses, counts and the layout of objects without a collector: klass.myair, seal.myair and smallint.myair as ELFs and as modules, by the records of each rank, and more
+# Klasses, counts and the layout of objects without a collector: klass.myair, seal.myair, smallint.myair and the spans of M-YAIR as ELFs and as modules, by the records of each rank, and more
 # Klasses than the image has room for
 # Usage: klass.sh YA-ELAB COMPILER DIR. WASMTIME is the wasmtime
 set -euo pipefail
@@ -37,6 +37,7 @@ program() {
 	cmp "$dir/$name.wasm" "$dir/again.wasm" || fail "another module of $name from its records"
 }
 for name in klass seal smallint; do program $name backend/baseline/tests/$name.myair; done
+program spans frontend/myair/tests/spans.myair
 # 700 pairs of counts, each twice, with more octets than slots
 {
 	printf '(dialect int)\n(dialect ref)\n(dialect linux_amd64)\n(block main () (jump new-0 ()))\n(block full () (linux_amd64_exit 3))\n'
