@@ -32,8 +32,9 @@ are seen from outside a program. The model is #code{model/yair/bottom/linux_amd6
 		#item(n: 10)
 			With threads: calls that change what is mapped come one after another, and what a thread did before such a call happens before what is after a later one.
 			So octets that 1 thread unmapped and another mapped again are no race. The octets that #code{linux_amd64_mmap} gives are as if this thread had stored
-			0 to each of them, #code{na}, right after the call. So another thread may use them, or unmap them, only after it got the address by #code{rel} and
-			#code{acq}, or in another way that gives happens-before; an address dependency alone is not enough
+			0 to each of them, #code{na}, right after the call. So another thread may use them only after it got the address by #code{rel} and
+			#code{acq}, or in another way that gives happens-before, or by an address dependency on a #code{rlx} load, where the address was stored by #code{rel} after
+			the memory was written. To unmap them it needs happens-before; an address dependency is not enough for #code{linux_amd64_munmap}
 		#item
 			#code{(linux_amd64_exit c)}: a terminator, the end of the process with the status #code{c}, of which
 			Linux keeps the lowest 8 bits

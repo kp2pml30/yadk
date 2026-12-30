@@ -1,0 +1,17 @@
+import "message.mm0";
+
+--| `mmap` of 1 octet, and a load of it by `na`
+def raw_fresh_block: class = $ raw_update_block u8 (yb_let u2 (linux_amd64_mmap u1) (yb_let (Tb1 u1) (ym_load u2 u1 u1 ord_na) mz)) $;
+--| The init write of what is mapped, which is nothing, the update of it by the call, the store of 0 at 4096, and the load that reads it
+def raw_fresh_events: class = $ put_node (put_node (put_node (put_node (put_node empty_class
+  mz tid_init kind_write ym_space ord_rlx empty_class excl_no) u1 u1 kind_read ym_space ord_acq empty_class excl_yes)
+  u2 u1 kind_write ym_space ord_rel (ym_window u1000 u1) excl_yes) u4 u1 kind_write (ym_octet u1000) ord_na mz excl_no)
+  u8 u1 kind_read (ym_octet u1000) ord_na mz excl_no $;
+def raw_fresh_po: class = $ put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po raw_fresh_events
+  mz u1) mz u2) mz u4) mz u8) u1 u2) u1 u4) u1 u8) u2 u4) u2 u8) u4 u8 $;
+--| The addresses of the last 2 depend on the load of the call
+def raw_fresh_graph: class = $ put_addr (put_addr (put_rmw (put_mo (put_rf (put_rf raw_fresh_po mz u1) u4 u8) mz u2) u1 u2) u1 u4) u1 u8 $;
+theorem raw_fresh_wf: $ ym_wf (raw_prog raw_fresh_block) raw_threads empty_class $;
+theorem raw_fresh_run: $ ym_runs (raw_prog raw_fresh_block) raw_layout raw_threads empty_class raw_fresh_graph $;
+--| The store and the load of the octet come after the call that maps it, and nothing unmaps it
+theorem raw_fresh_not_loose: $ ¬ ym_loose raw_fresh_graph empty_class $;

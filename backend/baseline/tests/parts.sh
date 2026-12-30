@@ -12,7 +12,7 @@ dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 fail() { echo "parts: $*" >&2; exit 1; }
 src=backend/baseline
-sources=($src/{loop,amd64,wasm,objects,lisp}.myair libs/yair/yart/heap_v01/classes.myair)
+sources=(libs/yair/yart/heap_v01/classes.myair $src/{loop,amd64,wasm,objects,lisp}.myair)
 
 "$lisp" -I elab -I . $src/parts.scm $src/{arena,main}.myair "${sources[@]}" >"$dir/parts.myair"
 cmp "$dir/parts.myair" $src/parts.myair || fail "write parts.myair again: parts.scm $src/{arena,main,loop,amd64,wasm,objects,lisp}.myair libs/yair/yart/heap_v01/classes.myair"
@@ -48,11 +48,11 @@ noticed '(define change-share-large 16384)' "(define stack-size (* 400 (size wor
 	(macro (new-constant r b l) (items (new-object r b 3 4 l 2 1) (open-block l (field A arena types) 2) $(printf "$sets %.0s" {1..16})))"
 for pid in "${pids[@]}"; do wait "$pid" || exit 1; done
 
-# 700,000 records and words always have to fit into the 2^31 octets of an ELF, behind at most 2^20 of the header and the like; in each a
-# comparison that waits takes up to 38 octets more
+# 700,000 records and words always have to fit into the 2^31 octets of an ELF: at most 3000 each, of which a
+# comparison that waits takes up to 38
 "$lisp" -I elab -I . $src/parts.scm --rows $src/{arena,main}.myair "${sources[@]}" >"$dir/rows"
 most=$(tr -d '()' <"$dir/rows" | awk '$1 == 0 && NR > 1 { exit } { print $3; print $9 }' | sort -n | tail -1)
-((700000 * (most + 38) + (1 << 20) <= 1 << 31)) || fail "an item takes up to $most octets of ELF"
+((most + 38 <= 3000)) || fail "an item takes up to $most octets of ELF"
 
 # NAME FILE ...: the program of the files
 build() {

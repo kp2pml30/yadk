@@ -18,6 +18,9 @@ In `NAME.mm0` is what each unit defines and proves
 | `tests/update` | A run with an update: the init write of 1, the exclusive load that reads it and the exclusive store of 8 |
 | `tests/mapping` | A thread alone with `mmap` of 1 octet, which maps it or fails, with `munmap` of a page that is not mapped or of an odd address, and with `ym_forget`. When an access is `ym_loose` |
 | `tests/io` | A thread alone that writes 1 octet and exits, and one that reads 1 octet. The trace of a graph without system calls |
+| `tests/runs` | Whole runs: of `exit` with 0, whose trace is one of the program, and of 2 threads that store to 1 octet by `na`, which is undefined behaviour |
+| `tests/message` | A whole run of 2 threads, message passing by `rel` and `acq`, that is without a race, `raw_reuse` and `ym_loose` |
+| `tests/fresh` | A whole run from the empty memory that maps 1 octet by `mmap` and loads its 0, and is not `ym_loose` |
 
 `elab/corpus/check.sh --test yair-raw` proves all of them
 
@@ -62,18 +65,20 @@ A graph has the same dependencies between the events of 1 thread, and `raw` forb
 | A thread that has not ended and has no step, such as at an access of memory that is not mapped or not aligned | `ym_stuck` |
 | A division without a result, or a word that is not the address of a block with the asked parameter types | `ym_wrong` |
 | An access of octets that no call maps in the run, and the start doesn't | `ym_stuck`, with the memory `ym_ever G M` |
-| An access of octets that are mapped, but not then: no call that maps them happens before it, or it doesn't happen before a later call that unmaps them | `ym_loose` |
+| An access of octets that are mapped, but not then: no call that maps them comes before it by `raw_seen`, or it doesn't happen before a later call that unmaps them | `ym_loose` |
 | `munmap` of octets that are not mapped | `ym_wrong` |
 | `munmap` of an address or a length that is not a multiple of 4096 | `ym_stuck` |
 
 A load is stale if it is after a store to an overlapping location, and no store to its own location is between them: `raw` takes the value of a load from 1 store of the same location.
 So a thread may use memory by `na` and then by atomic accesses, or the other way, if after the change it stores before it loads.
 That holds of fresh memory of `mmap` too: its zeros are octets, so an atomic load of a word there needs a store of the word first.
-The zeros are stored after the update of `ym_space`. So a thread that got the address by `rlx`, or by an address dependency on a `rlx` load, has undefined behaviour
-when it uses or unmaps the memory: `ym_loose` and `raw_reuse` ask for `hb`, not for the publication of `raw`. The heap of objects will need more here if it grows while threads run
+The zeros are stored after the update of `ym_space`. A thread that got the address by an address dependency on a `rlx` load of a `rel` store, which came after the zeros,
+may use the memory: `ym_loose` and `raw_reuse` ask for `raw_seen`, which has this publication. One that got it by `rlx` alone, without `rel` at the store, may not.
+To unmap the memory takes `hb` from each access of it
 After a false obligation of `ym_wrong` the thread goes on with any value, so that a later store doesn't seem to depend on the operands.
 `ym_wf` asks that the program has a layout and each thread a block. A program that is not so may have no run, and then no undefined behaviour: a theorem on programs takes `ym_wf` as a premise.
-No test shows a whole run with a fence, with a system call, with more than 1 thread, with a race or with `raw_reuse`: `tests/{atomics,mapping,io}` have threads alone, and `tests/events` says of any graph with such accesses when `raw_reuse` holds
+No test shows a whole run with a fence, with `munmap`, `read` or `write`, with `ym_loose` or with `raw_reuse`: `tests/{atomics,mapping,io}` have threads alone,
+`tests/mapping` says when an access is `ym_loose`, and `tests/events` says of any graph with such accesses when `raw_reuse` holds
 
 ## Not Modelled
 

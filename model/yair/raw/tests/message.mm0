@@ -1,0 +1,28 @@
+import "runs.mm0";
+
+--| Message passing. The thread 1 stores 1 to the octet at 8 by `na`, then 1 to the word at 16 by `rel`. The thread 2 loads the word by `acq` and then
+--| the octet by `na`, without looking at the word: the program as a whole has undefined behaviour, and below is 1 run without it
+def raw_send_block: class = $ yb_let mz (yb_const u40 u8) (yb_let u1 (yb_const u8 u1) (yb_let u2 (yb_const u40 u10) (yb_let (Tb1 u1) (yb_const u40 u1)
+  (yb_do (ym_store mz u1 u1 u1 ord_na) (yb_do (ym_store u2 u8 u8 (Tb1 u1) ord_rel) mz))))) $;
+def raw_receive_block: class = $ yb_let mz (yb_const u40 u10) (yb_let u1 (yb_const u40 u8)
+  (yb_let u2 (ym_load mz u8 u8 ord_acq) (yb_let (Tb1 u1) (ym_load u1 u1 u1 ord_na) mz))) $;
+def raw_message_prog: class = $ adjoin_class (adjoin_class empty_class (pr mz (pr mz raw_send_block))) (pr u1 (pr mz raw_receive_block)) $;
+def raw_message_layout: class = $ adjoin_class (adjoin_class empty_class (pr mz mz)) (pr u1 u1) $;
+def raw_message_threads: class = $ adjoin_class (adjoin_class empty_class (pair u1 mz)) (pair u2 u1) $;
+--| The octets from 8 to 31, all 0
+def raw_message_mem (.a .v: set): class = $ relationClass a v (v = mz ∧ (word_below u20 a ∧ ¬ paLT a u8)) $;
+--| The init writes of the octet and of the word, the 2 stores of the thread 1, and the 2 loads of the thread 2, which see them
+def raw_message_events: class = $ put_node (put_node (put_node (put_node (put_node (put_node empty_class
+  mz tid_init kind_write (ym_octet u8) ord_rlx mz excl_no) u1 tid_init kind_write (ym_word u10 u8) ord_rlx mz excl_no)
+  u2 u1 kind_write (ym_octet u8) ord_na u1 excl_no) u4 u1 kind_write (ym_word u10 u8) ord_rel u1 excl_no)
+  u8 u2 kind_read (ym_word u10 u8) ord_acq u1 excl_no) u10 u2 kind_read (ym_octet u8) ord_na u1 excl_no $;
+def raw_message_po: class = $ put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po raw_message_events
+  mz u2) mz u4) mz u8) mz u10) u1 u2) u1 u4) u1 u8) u1 u10) u2 u4) u8 u10 $;
+def raw_message_graph: class = $ put_mo (put_mo (put_rf (put_rf raw_message_po u4 u8) u2 u10) mz u2) u1 u4 $;
+theorem raw_message_layout_of: $ yb_layout raw_message_prog raw_message_layout $;
+theorem raw_message_wf: $ ym_wf raw_message_prog raw_message_threads raw_message_mem $;
+theorem raw_message_run: $ ym_runs raw_message_prog raw_message_layout raw_message_threads raw_message_mem raw_message_graph $;
+--| This run has none of the causes of undefined behaviour that are of the graph
+theorem raw_message_no_ub: $ ¬ raw_ub raw_message_graph $;
+theorem raw_message_no_reuse: $ ¬ raw_reuse raw_message_graph ym_shared $;
+theorem raw_message_not_loose: $ ¬ ym_loose raw_message_graph raw_message_mem $;
