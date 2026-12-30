@@ -151,9 +151,7 @@
 		# hash of the items before the theorem, without the proofs of theorems, and of the theorem with its
 		# proof: names, statements, options and the code of tactics
 
-		(define (digest x)
-			(define (data? x) (if (pair? x) (and (data? (car x)) (data? (cdr x))) (or (symbol? x) (string? x) (number? x) (null? x) (boolean? x))))
-			(hash32 (if (data? x) (blake3 (fasl-encode x)) (blake3 (fasl-encode (list 'code (par-digest (λ (_) x))))))))
+		(define (digest x) (hash32 (blake3 (fasl-encode (par-digest (λ (_) x))))))
 
 		# the items of unit u, each theorem as (ITEM . CHAIN), any other as (ITEM . #false)
 		(define (chained u)
@@ -187,14 +185,17 @@
 			(foldr (λ (dp out) (if (eq? (car (car dp)) 'theorem) (cons (cons (cadr (car dp)) (cdr dp)) out) out)) '()
 				(zip cons (filter logical? (map cadr steps)) pieces)))
 
-		# the theorems of unit u, which has its kept objects, that need no proof when a job proved proven: an ff of
-		# name → item
+		# the theorems of unit u, which has its kept objects, that need no proof when a job proved proven, but
+		# generated ones: an ff of name → item
 		(define (with-proven u proven)
 			(let ((items (fold (λ (ff x) (if (eq? (car x) 'theorem) (put ff (cadr x) x) ff)) empty (caddr u))))
 				(fold
 					(λ (ff no)
 						(let ((x (get items (car no) #f)))
-							(put ff (car no) (if (pair? (list-tail x 5)) x (with-object x (cdr no) #f)))))
+							(cond
+								((not x) ff)
+								((pair? (list-tail x 5)) (put ff (car no) x))
+								(else (put ff (car no) (with-object x (cdr no) #f))))))
 					empty proven)))
 
 		# the entry of unit u after a run that proved proven, ((NAME . OBJECT) ...), v the one before; #false when it
