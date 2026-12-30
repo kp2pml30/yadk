@@ -16,9 +16,19 @@
 			"$ a ∈ ex_N G → a ∈ ex_access G $"
 		],
 		[
-			"slot-not-atomic",
-			"$ typed G → a ∈ ex_access G ∧ is_slot (ex_loc G a) → ¬ ex_ord G a = ord_na $",
-			"$ typed G → a ∈ ex_access G ∧ is_slot (ex_loc G a) → ex_ord G a = ord_na $"
+			"range-not-atomic",
+			"$ typed G → a ∈ ex_access G ∧ ex_loc G a = loc_range o b n → ¬ ex_ord G a = ord_na ∧ range_ok b n $",
+			"$ typed G → a ∈ ex_access G ∧ ex_loc G a = loc_range o b n → ex_ord G a = ord_na ∧ range_ok b n $"
+		],
+		[
+			"overlap-with-itself",
+			"$ ¬ overlap L L $",
+			"$ overlap L L $"
+		],
+		[
+			"empty-is-mixed",
+			"$ ¬ mixed empty_class $",
+			"$ mixed empty_class $"
 		],
 		[
 			"any-graph-made",

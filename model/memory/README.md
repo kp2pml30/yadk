@@ -33,21 +33,28 @@ Kinds and orders are numbers of `logic/nat`: a model may take kinds from 3 on. A
 
 | Model | Follows | Gate |
 |---|---|---|
-| `object/` | XC20 of Moiseenko, Meluzzi, Meleshchenko, Kabashnyi, Podkopaev, Chakraborty, "Relaxed Memory Concurrency Re-executed", POPL 2025. Ours: locations of objects, `new`, freshness | `memory-object` |
+| `object/` | XC20 of Moiseenko, Meluzzi, Meleshchenko, Kabashnyi, Podkopaev, Chakraborty, "Relaxed Memory Concurrency Re-executed", POPL 2025. Ours: locations of objects, ranges of octets, `new`, freshness, UB on mixing | `memory-object` |
 | `raw/` | IMM of Podkopaev, Lahav, Vafeiadis, "Bridging the Gap between Programming Languages and Hardware Weak Memory Models", POPL 2019. Ours: `na` accesses with UB on a race, publication | `memory-raw` |
 | `tso/` | x86-TSO of Owens, Sarkar, Sewell, "A Better x86 Memory Model: x86-TSO", TPHOLs 2009, in the form of `TSOConsistent` of the Coq of IMM | `memory-tso` |
 | `single/` | Ours: 1 thread, for targets such as WASM without threads | `memory-tso` |
 
 | Unit | Content |
 |---|---|
-| `object/object` | Slots and octets of objects (`loc_slot`, `loc_octet`, `loc_of`), words and refs (`val_word`, `val_ref`), the kind `kind_new` with `ex_N` and `makes`; `wf_new`, `typed`, `fresh` |
+| `object/object` | Slots and octets of objects (`loc_slot`, `loc_octet`) and ranges of octets (`loc_range`, `range_ok`), with `loc_of` and `overlap`; words and refs (`val_word`, `val_ref`), the kind `kind_new` with `ex_N` and `makes`; `wf_new`, `typed`, `mixed`, `fresh` |
 | `object/c20` | `object_sw`, `object_hb`, `object_rpo`, `object_rhb`; `object_coherent`, `object_atomic`, `object_consistent` |
-| `object/step` | `add_event`, `execute`, `config_wf`, `guided_step`, `commit_embedded`, `thread_ordered`, `re_execute`; `object_reach P G`, `object_ub P` |
+| `object/step` | `add_event`, `execute`, `config_wf`, `guided_step`, `commit_embedded`, `thread_ordered`, `re_execute`; `object_reach P G`, `object_ub P`: a race or mixing |
 | `raw/imm` | IMM as the paper has it. The dependencies `imm_data`, `imm_addr`, `imm_ctrl`, `imm_casdep` and the strong writes `imm_Wstrong`, fields 11 to 15. The relations `imm_rs`, `imm_release`, `imm_sw`, `imm_hb`, `imm_eco`, `imm_bob`, `imm_deps`, `imm_ppo`, `imm_detour`, `imm_psc`, `imm_ar`. `imm_wf G` and `imm_consistent G` |
 | `raw/raw` | `raw_barrier`, `raw_publication G`, `raw_consistent G`, `raw_ub G` |
 | `tso/tso` | `tso_ppo`, `tso_fence`, `tso_implied`, `tso_hb`; `tso_consistent G`. No UB |
 | `single/single` | `single_consistent G`, with `rf`, `mo`, `fr` and `eco` inside `po`. No UB |
 | `single/tso` | `single_tso`: a graph of 1 thread is a graph of TSO |
+
+An object of `object` consists of slots and octets. A location of an object is a slot, an octet or a range of octets, and no 2 of these at once (`sorts_disjoint`).
+A range is no 3rd part of an object: `loc_range O A N` is the location of an atomic access of the `N` octets from the offset `A`, which is 1 event.
+An access of a slot may be atomic or not: `typed` asks only that an access of an octet is `na`, and that an access of a range is not `na`
+and is of 1, 2, 4 or 8 octets from an offset that is a multiple of that size (`range_ok`).
+Mixing is undefined behaviour (`mixed`, in `object_ub`): 1 location with an `na` access and an atomic one, or 2 accesses of locations that `overlap`,
+an octet and a range that has it or 2 ranges with a common octet. It does not go by happens-before
 
 In `raw` and `tso` internal and external go by `po`, not by threads, as their sources have it: `rf` from an init write is internal there.
 An `na` access counts as `rlx` in the relations of `raw`.

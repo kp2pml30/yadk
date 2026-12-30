@@ -101,8 +101,8 @@ def object_steps (P: class) (.g .h .e .t .l .c: set): class =
   $ relation g h (((∃ e ∃ t ∃ l execute g h e t l) ∨ (∃ c re_execute g h c)) ∧ runs P h) $;
 --| `G` is made by the steps of `P` from the graph with no events
 def object_reach (P G: class) (.e .g: set): wff = $ ∃ e ∃ g ((e = empty_class ∧ g = G) ∧ reaches (object_steps P) e g) $;
---| `P` has undefined behaviour: a graph that it makes has a race by `hb`
-def object_ub (P: class) (.g: set): wff = $ ∃ g (object_reach P g ∧ racy g (object_hb g)) $;
+--| `P` has undefined behaviour: a graph that it makes has a race by `hb`, or is `mixed`
+def object_ub (P: class) (.g: set): wff = $ ∃ g (object_reach P g ∧ (racy g (object_hb g) ∨ mixed g)) $;
 theorem in_class_if (p: wff) (A: class) (a: set): $ a ∈ class_if p A ↔ p ∧ a ∈ A $;
 theorem related_class_if (p: wff) (A: class) (a b: set): $ related (class_if p A) a b ↔ p ∧ related A a b $;
 theorem related_single_pair (a b c d: set): $ related (single_class (pair c d)) a b ↔ a = c ∧ b = d $;
@@ -141,4 +141,4 @@ theorem object_reach_empty (P: class): $ object_reach P empty_class $;
 theorem object_reach_step (P: class) (g h: set): $ object_reach P g ∧ related (object_steps P) g h → object_reach P h $;
 --| Each graph that a program makes is consistent and a run of it
 theorem object_reach_consistent (P G: class): $ object_reach P G → object_consistent G ∧ runs P G $;
-theorem object_ub_at (P: class) (g: set): $ object_reach P g ∧ racy g (object_hb g) → object_ub P $;
+theorem object_ub_at (P: class) (g: set): $ object_reach P g ∧ (racy g (object_hb g) ∨ mixed g) → object_ub P $;

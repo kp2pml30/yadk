@@ -54,7 +54,7 @@
 		(def F object_steps ((P class) (dummy g h e t l c set)) class
 			#"relation g h (((∃ e ∃ t ∃ l execute g h e t l) ∨ (∃ c re_execute g h c)) ∧ runs P h)")
 		(def F object_reach ((P G class) (dummy e g set)) wff #"∃ e ∃ g ((e = empty_class ∧ g = G) ∧ reaches (object_steps P) e g)")
-		(def F object_ub ((P class) (dummy g set)) wff #"∃ g (object_reach P g ∧ racy g (object_hb g))")
+		(def F object_ub ((P class) (dummy g set)) wff #"∃ g (object_reach P g ∧ (racy g (object_hb g) ∨ mixed g))")
 		(theorem F pub in_class_if ((p wff) (A class) (a set)) #"a ∈ class_if p A ↔ p ∧ a ∈ A"
 			(proof (c #"z = a → (p ∧ z ∈ A ↔ p ∧ a ∈ A)" (by subst)) (!! in_abs z c)))
 		(theorem F pub related_class_if ((p wff) (A class) (a b set)) #"related (class_if p A) a b ↔ p ∧ related A a b"
@@ -246,9 +246,9 @@
 				(kk #"∃ e ∃ c ((e = empty_class ∧ c = G) ∧ reaches (object_steps P) e c) → object_consistent G ∧ runs P G" (!! eex e (!! eex c k)))
 				(u #"object_reach P G ↔ ∃ e ∃ c ((e = empty_class ∧ c = G) ∧ reaches (object_steps P) e c)" Lbiid)
 				(by taut u kk)))
-		(theorem F pub object_ub_at ((P class) (g set)) #"object_reach P g ∧ racy g (object_hb g) → object_ub P"
+		(theorem F pub object_ub_at ((P class) (g set)) #"object_reach P g ∧ (racy g (object_hb g) ∨ mixed g) → object_ub P"
 			(proof
-				(i #"object_reach P w ∧ racy w (object_hb w) → object_ub P" (!! iex w))
-				(c #"w = g → (object_reach P w ∧ racy w (object_hb w) ↔ object_reach P g ∧ racy g (object_hb g))" (by congr))
-				(k #"w = g → (object_reach P g ∧ racy g (object_hb g) → object_ub P)" (by taut i c))
+				(i #"object_reach P w ∧ (racy w (object_hb w) ∨ mixed w) → object_ub P" (!! iex w))
+				(c #"w = g → (object_reach P w ∧ (racy w (object_hb w) ∨ mixed w) ↔ object_reach P g ∧ (racy g (object_hb g) ∨ mixed g))" (by congr))
+				(k #"w = g → (object_reach P g ∧ (racy g (object_hb g) ∨ mixed g) → object_ub P)" (by taut i c))
 				(ax_mp set_is_set (!! eex w k))))))

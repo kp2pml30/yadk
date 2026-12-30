@@ -32,8 +32,31 @@
 				(c #"object_reach P G → object_consistent G ∧ runs P G" object_reach_consistent)
 				(w #"object_consistent G → ex_wf G" consistent_wf)
 				(by taut c w)))
+		(theorem F pub range_has_octet ((o a n b set)) #"(a = b ∨ paLT a b) ∧ paLT b (pAdd a n) → overlap (loc_range o a n) (loc_octet o b)"
+			(proof
+				(v #"(a = b ∨ paLT a b) ∧ paLT b (pAdd a n) → overlap (loc_octet o b) (loc_range o a n)" overlap_octet_range)
+				(s #"overlap (loc_octet o b) (loc_range o a n) → overlap (loc_range o a n) (loc_octet o b)" overlap_symmetric)
+				(by taut v s)))
+		(theorem F pub range_of_one ((o a n set)) #"pNat a ∧ n = ms mz → overlap (loc_octet o a) (loc_range o a n)"
+			(proof
+				(z #"pNat mz" pZeroNat)
+				(s #"pNat a → pNat mz → pAdd a (ms mz) = ms (pAdd a mz)" pAddS)
+				(p #"pNat a → pAdd a mz = a" pAdd0)
+				(l #"pNat a → paLT a (ms a)" ordLtSuccSelf)
+				(c1 #"n = ms mz → (paLT a (pAdd a n) ↔ paLT a (pAdd a (ms mz)))" (by congr))
+				(c2 #"pAdd a (ms mz) = ms (pAdd a mz) → (paLT a (pAdd a (ms mz)) ↔ paLT a (ms (pAdd a mz)))" (by congr))
+				(c3 #"pAdd a mz = a → (paLT a (ms (pAdd a mz)) ↔ paLT a (ms a))" (by congr))
+				(e #"a = a" mEqId)
+				(v #"(a = a ∨ paLT a a) ∧ paLT a (pAdd a n) → overlap (loc_octet o a) (loc_range o a n)" overlap_octet_range)
+				(by taut z s p l c1 c2 c3 e v)))
+		(theorem F pub mixed_is_ub ((P class) (g a b set))
+			#"object_reach P g ∧ (a ∈ ex_access g ∧ b ∈ ex_access g) ∧ (ex_loc g a = ex_loc g b ∧ (ex_ord g a = ord_na ∧ ¬ ex_ord g b = ord_na)) → object_ub P"
+			(proof
+				(m #"(a ∈ ex_access g ∧ b ∈ ex_access g) ∧ ((ex_loc g a = ex_loc g b ∧ (ex_ord g a = ord_na ∧ ¬ ex_ord g b = ord_na)) ∨ overlap (ex_loc g a) (ex_loc g b)) → mixed g" mixed_at)
+				(u #"object_reach P g ∧ (racy g (object_hb g) ∨ mixed g) → object_ub P" object_ub_at)
+				(by taut m u)))
 		(theorem F pub empty_object ((P class))
-			#"object_consistent empty_class ∧ (object_reach P empty_class ∧ ¬ racy empty_class (object_hb empty_class))"
+			#"object_consistent empty_class ∧ (object_reach P empty_class ∧ (¬ racy empty_class (object_hb empty_class) ∧ ¬ mixed empty_class))"
 			(proof
 				(c #"object_consistent empty_class" object_consistent_empty)
 				(r #"object_reach P empty_class" object_reach_empty)
@@ -42,4 +65,5 @@
 				(k1 #"ex_race empty_class (object_hb empty_class) x y → ¬ racy empty_class (object_hb empty_class)" (by taut u n))
 				(k2 #"∃ x ∃ y ex_race empty_class (object_hb empty_class) x y → ¬ racy empty_class (object_hb empty_class)" (!! eex x (!! eex y k1)))
 				(d #"racy empty_class (object_hb empty_class) ↔ ∃ x ∃ y ex_race empty_class (object_hb empty_class) x y" Lbiid)
-				(by taut c r k2 d)))))
+				(m #"¬ mixed empty_class" mixed_empty)
+				(by taut c r k2 d m)))))

@@ -5,6 +5,12 @@ theorem rpo_is_po (G: class) (a b: set): $ ex_wf G → related (object_rpo G) a 
 theorem rhb_irreflexive (G: class) (a: set): $ object_consistent G → ¬ related (object_rhb G) a a $;
 theorem new_is_no_write (G: class) (a: set): $ a ∈ ex_N G → ¬ a ∈ ex_W G $;
 theorem reach_wf (P G: class): $ object_reach P G → ex_wf G $;
---| The graph with no events is consistent, is made by each program and has no race
+--| A range and an octet of it overlap, and a range of 1 octet overlaps that octet
+theorem range_has_octet (o a n b: set): $ (a = b ∨ paLT a b) ∧ paLT b (pAdd a n) → overlap (loc_range o a n) (loc_octet o b) $;
+theorem range_of_one (o a n: set): $ pNat a ∧ n = ms mz → overlap (loc_octet o a) (loc_range o a n) $;
+--| A program that makes a graph where 1 location has an access that is not atomic and an atomic one has undefined behaviour
+theorem mixed_is_ub (P: class) (g a b: set): $ object_reach P g ∧ (a ∈ ex_access g ∧ b ∈ ex_access g) ∧
+  (ex_loc g a = ex_loc g b ∧ (ex_ord g a = ord_na ∧ ¬ ex_ord g b = ord_na)) → object_ub P $;
+--| The graph with no events is consistent, is made by each program, has no race and is not mixed
 theorem empty_object (P: class):
-  $ object_consistent empty_class ∧ (object_reach P empty_class ∧ ¬ racy empty_class (object_hb empty_class)) $;
+  $ object_consistent empty_class ∧ (object_reach P empty_class ∧ (¬ racy empty_class (object_hb empty_class) ∧ ¬ mixed empty_class)) $;
