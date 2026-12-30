@@ -1,0 +1,10 @@
+import "erase.mm0";
+
+--| 1 `rlx` load for 2, `load_twice` of `raw.mm0`, is sound in raw memory.
+--| A consistent target graph is the source graph without the 2nd load, and that source graph is consistent
+theorem load_twice_sound (S T: class) (a b: set): $ load_twice S T a b ∧ imm_wf S → raw_consistent T → raw_consistent S $;
+--| Happens-before between kept events is the same in both graphs
+theorem load_twice_hb (S T: class) (a b x y: set):
+  $ load_twice S T a b ∧ imm_wf S → x ∈ ex_E T ∧ y ∈ ex_E T → (related (imm_hb S) x y ↔ related (imm_hb T) x y) $;
+--| So undefined behaviour of the target graph is undefined behaviour of the source graph
+theorem load_twice_ub (S T: class) (a b: set): $ load_twice S T a b ∧ imm_wf S → raw_ub T → raw_ub S $;
