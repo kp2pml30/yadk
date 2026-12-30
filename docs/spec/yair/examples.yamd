@@ -79,8 +79,8 @@ name of a theorem, such as #code{add_1}, stands for its proof
 		(ref_invariant lisp #"value")
 
 		value v :=
-			small v \/ (any_klass v = vector_klass /\ A. i < any_numSlots v: ref_slotAlways v i lisp) \/
-			(any_klass v = closure_klass /\ E. c (ref_slotRo v 0 (code_to_any c) /\ code c (args => value args * lisp_state)) /\ ...)
+			small v \/ (lisp_isVectorKlass (any_klass v) /\ A. i < any_numSlots v: ref_slotAlways v i lisp) \/
+			(lisp_isClosureKlass (any_klass v) /\ E. c (ref_slotRo v 0 (code_to_any c) /\ code c (args => value args * lisp_state)) /\ ...)
 
 		(block set
 			((v any) (i (bv 64)) (x any) (ret (code)))
@@ -91,11 +91,11 @@ name of a theorem, such as #code{add_1}, stands for its proof
 
 	#list(indexed: #t)
 		#item
-			#code{vector_klass} and #code{closure_klass} are Klasses of the dialect of the language (#ref{Y10.7}). Their makers give the ghosts of all slots,
+			#code{lisp_isVectorKlass} and #code{lisp_isClosureKlass} say that a Klass is one of the dialect of the language (#ref{Y10.7}), of any counts, as #code{ref_isPlainKlass} does (#ref{YR8.8}). Their makers give the ghosts of all slots,
 			as #code{ref-opaque-new} does, and bit 2 of their flags is not set
 		#item
 			#code{value v} and #code{ref_slotAlways} are #code{persistent}, so values are copied as a Lisp copies them, and no share is counted
-		#item: What a slot holds now is not known, only that it is a value: that is what a test of the kind and a call need
+		#item: What a slot holds now is not known, only that it is a value: that is what a test of the Klass and a call need
 		#item
 			#code{value} is about itself, through slots. It is no circle: a ghost #code{ref_slotAlways} holds the name #code{lisp} and not the
 			formula, and #code{code} is about fewer jumps (#ref{ADR28.12})

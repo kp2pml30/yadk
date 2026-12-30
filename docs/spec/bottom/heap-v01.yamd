@@ -19,7 +19,7 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 			the highest unit that the heap ever got
 		#item
 			The word of a slot names an object if its low 3 bits are 0, it is not 0, and it is in the range. Every other word is skipped by the collector:
-			#code{(ref_empty)}, a small integer, a #code{code} value (#ref{YN4}). A word in the range that is in no span is never in a slot
+			#code{(ref_empty)}, a small integer, a fixed Klass, which is in 1 range of the image (#ref{YH2.9}), and what is left, a #code{code} value (#ref{YN4}). A word in the range that is in no span is never in a slot
 		#item
 			A span is a run of units (#ref{YT8.1}) with a header in its first octets. It has a kind
 			#list(style: "-")
@@ -71,7 +71,7 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 				#item: bit 1, #code{scanned}: the collector has read its slots
 				#item: bit 2: not used; kept for freezing, which is put off
 				#item
-					the collector treats it as a slot: the Klass is reached from its instances. It is written once, by the maker, so a write of
+					the collector treats it as a slot: the Klass is reached from its instances, so it is there as long as one of them. It is written once, by the maker, so a write of
 					it has no barrier
 		#item
 			A free cell has the header 0, and in its 2nd word the next free cell of the span, or 0. Nothing names a free cell, so the
@@ -83,11 +83,11 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 			A free cell is all 0 behind its 2nd word, which the sweep makes so (#ref{YH9.3}). So a maker clears that word and writes the header, and every
 			slot is #code{(ref_empty)} (#ref{YR9.2})
 		#item
-			The maker writes the header by 1 store, with the marks of #ref{YH6.7}, before the address is anywhere else. So the collector, which may go through the
+			The maker writes the header by 1 store, with the marks of #ref{YH6.7}, before the address is anywhere else; the maker of a Klass writes the shape before that. So the collector, which may go through the
 			cells of the span at that time, sees a free cell or a whole object. On amd64 a plain store is enough; another machine needs more, which is its lowering's
 		#item
 			The fixed Klasses (#ref{Y2.8}) are in the image, outside of the range of #ref{YH1.1}, each with its header and its shape: the root, whose header names itself, the Klass of plain Klasses
-			(#ref{YR8.8}), and those of #code{code} values, of small integers and of sealed objects. The collector skips them by #ref{YH1.2}, and their addresses are
+			(#ref{YR8.8}), and those of #code{code} values, of small integers and of sealed objects, the last 3 with the counts 0. They are in 1 range, so the test of #ref{YH1.2} tells them from #code{code} values. The collector skips them, and their addresses are
 			constants of the program
 		#item
 			A maker of an object of a Klass that the compiler knows: the class of the cell is a constant, so it is the safepoint, the first free cell of the
@@ -143,7 +143,7 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 			Who has set it puts the span into the queue (#ref{YH5.2})
 		#item
 			To scan a grey object: #code{scanned} is set, and who has set it shades the word of its header without the low 3 bits and each of
-			its slots. The slots are read 1 word at a time, atomically, so the value is 1 that was written (#ref{Y9.6})
+			its slots, of which the shape of its Klass says how many (#ref{YH2.3}). The slots are read 1 word at a time, atomically, so the value is 1 that was written (#ref{Y9.6})
 		#item: Octets are never read by the collector
 		#item
 			Proposed: 2 bitmaps in the header of the span take the place of the 2 bits, 1 bit per cell. Then no header of an object is written by the collector, and
@@ -221,7 +221,7 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 	#list(indexed: #t)
 		#item
 			A safepoint is a place in the code of a thread where the heap knows all that the thread holds: the parameters of 1 block (#ref{Y8.9}).
-			A maker, as #code{ref-plain-new}, is one, with the arguments it passes on (#ref{YR9.1}). The lowering puts more of them so that a thread reaches one after a
+			A maker, as #code{ref-plain-new}, is one, with the arguments it passes on (#ref{YR9.1}) and the Klass that it takes, which no other root may hold. The lowering puts more of them so that a thread reaches one after a
 			bounded count of ops: at least 1 in every cycle of blocks
 		#item
 			At a safepoint a thread loads the word of the phase and compares it with its copy. They are the same nearly always, and that is

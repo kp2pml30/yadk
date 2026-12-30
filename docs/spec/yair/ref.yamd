@@ -28,8 +28,8 @@ belonged to the draft that #ref{ADR22} replaced and are not used again
 #section{Klass}
 	#list(indexed: #t)
 		#item
-			A plain Klass is one whose instances everyone may compare, read and
-			write, with all 3 flags (#ref{Y2.8}). In a formula: #code{ref_isPlainKlass k}
+			A plain Klass is one made by #ref{YR9.6}. Its instances everyone may compare, read and
+			write, by all 3 flags (#ref{Y2.8}). In a formula: #code{ref_isPlainKlass k} (#ref{YR8.8})
 		#item: Theorem #code{ref_plainReadable}: #code{ref_isPlainKlass (any_klass v) -> any_readable v}, by bit 1
 		#item: Theorem #code{ref_plainWritable}: #code{ref_isPlainKlass (any_klass v) -> any_writable v}, by bit 2
 		#item(n: 6)
@@ -45,7 +45,7 @@ belonged to the draft that #ref{ADR22} replaced and are not used again
 			made by #ref{YR9.6}, and 2 that were made apart are never known to be the same, also not for the same counts: nothing is looked up
 		#item
 			#code{(ref-plain-klass-klass)}: the Klass of every plain Klass, and of nothing else. It is fixed (#ref{Y2.8}), so it may be
-			compared, and #code{ref_isPlainKlass k} is #code{any_klass k = (ref-plain-klass-klass)}. Its own Klass is the root
+			compared, and #code{ref_isPlainKlass k} is #code{any_klass k = (ref-plain-klass-klass)}. It has no flag, as a plain Klass is not compared, and its own Klass is the root
 		#item
 			A test for code without a proof, of any value #code{k}: with #code{a} for #code{(any-klass k)}, if bit 0 of
 			#code{(klass-flags (any-klass a))} is set, #code{a} may be compared with #code{(ref-plain-klass-klass)}, and that tells
@@ -88,8 +88,8 @@ belonged to the draft that #ref{ADR22} replaced and are not used again
 			Dropped: that a maker with #code{r} and #code{b} both 0 gives #code{(ref_empty)}. An object has the Klass it was made
 			with, so one without slots and octets is an object of its own
 		#item(n: 5)
-			#code{ref-opaque-klass-new}, #code{ref-opaque-new-with-klass} and #code{ref-opaque-new}: as the 3 plain makers (#ref{YR9.6}, #ref{YR9.7},
-			#ref{YR9.1}), with a Klass that has no flag, so the object is opaque (#ref{Y2.8}). The last was #code{ref_newOpaque}. The names are proposed
+			#code{(ref-opaque-new r b (ok (args) (ghost-args) thm) (fail (args) (ghost-args) thm))}: as #ref{YR9.1}, with a Klass that has no flag, so the object is
+			opaque (#ref{Y2.8}). It was #code{ref_newOpaque}. How such a Klass is made apart from its objects, and what its Klass is, is open (#ref{YRD9})
 			#list(style: "-")
 				#item
 					the facts of the new object #code{o} are its counts, and also #code{any_readable o}. The 1st 2 ghosts
@@ -105,6 +105,7 @@ belonged to the draft that #ref{ADR22} replaced and are not used again
 			jumps to #code{ok} with a new plain Klass (#ref{YR8.7}) for objects of #code{r} slots and #code{b} octets. It may take memory, so it has a #code{fail}
 			#list(style: "-")
 				#item: fact of the new Klass #code{k}: #code{ref_isPlainKlass k}, with these 2 counts for its instances
+				#item: #code{fail} is also taken for counts that the bottom can't hold, which are never below #code{2^29}
 				#item
 					a frontend makes the Klasses that it uses often once, and keeps them, in a table of its own. An object of counts that are
 					known only at run time, and for which it has none, costs it 2 makers
@@ -280,3 +281,6 @@ belonged to the draft that #ref{ADR22} replaced and are not used again
 		#item(n: 6): A frame object per call, unless a layer proves that frames obey a stack
 		#item: Entry from a host: where the context comes from when YAIR is entered again, a root outside YAIR
 		#item: Atomic access to slots and octets, and a compare and swap of a slot (#ref{YD27})
+		#item
+			The Klasses of opaque objects (#ref{YR9.5}): a maker of them apart from the objects, as #ref{YR9.6} and #ref{YR9.7} are for plain ones, and the fixed Klass
+			that is theirs

@@ -76,3 +76,7 @@ and #doc-ref("bottom/heap-v01"); supersedes #ref{ADR24} on where the rights are 
 		#item: A Klass that a frontend makes with other flags, and its Klass
 		#item: Whether 2 #code{code} values that were made an #code{any} may be compared (#ref{Y6.2})
 		#item: Freezing
+		#item
+			The names: an op of a dialect is its name, #code{_} and a name without a hyphen (#ref{Y3.3}, #ref{ADR10}), and
+			#code{ref-plain-new} is none. Either that rule changes, or these become #code{ref_plainNew} and so on
+		#item: Names for the root and for the Klasses of #code{code} values and of sealed objects, which may be compared and can't be written down

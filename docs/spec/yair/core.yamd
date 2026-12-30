@@ -94,11 +94,13 @@ The core language: frontends compile into it, backends compile it into machine c
 				#item
 					a Klass is made by a maker of its dialect, or is fixed: the same value at every use, never made and always there. The fixed ones may be compared; whether one that was made may be is its dialect's
 				#item
-					the Klass of a fixed Klass is the root, a fixed Klass that is its own Klass. A Klass that was made has a fixed one of its dialect, so every chain of Klasses ends in the root
-				#item: the Klass of #code{(ref_empty)} is #code{(ref_empty)} (#ref{YR9.2})
+					the Klass of a fixed Klass is the root, a fixed Klass that is its own Klass. A Klass that was made has a fixed one of its dialect, so every chain of Klasses ends in the root. The
+					flags of the root are bit 0 alone: that is why the fixed ones may be compared, and they are neither read nor written
+				#item
+					the Klass of #code{(ref_empty)} is #code{(ref_empty)} (#ref{YR9.2}), the 1 chain that does not end in the root. Its flags are bit 0 alone
 				#item
 					an opaque object is one whose Klass has no flag: nobody may do more with it than pass it, store it in a slot and ask its
-					Klass, except by a right that was handed over (#ref{Y6.15}). Its Klass can't be compared, so it does not tell
+					Klass, except by a right that was handed over (#ref{Y6.15}). Its Klass does not tell
 					who made the object
 				#item
 					nothing lets a program conclude that it knows all Klasses
@@ -239,7 +241,7 @@ The core language: frontends compile into it, backends compile it into machine c
 					what is allowed only from some time on is a ghost (#ref{YR14}) and never such a formula: else
 					#code{choose} (#ref{Y6.7}) could take the answer before it is made true
 				#item
-					in the raw program, which has no ghosts, an op on an object is UB beyond the counts of the object or if its Klass is frozen. A right or a
+					in the raw program, which has no ghosts, an op on an object is UB beyond the counts of the object or if it is frozen. A right or a
 					ghost implies more than that
 				#item
 					no proof gets a right from a
