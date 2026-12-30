@@ -1,0 +1,8 @@
+import "../opt/object.mm0";
+
+--| The erased event is no event of the target graph
+theorem opt_erased (S T: class) (e: set): $ erases S T e → ¬ e ∈ ex_E T $;
+--| An event of the target graph is one of the source graph
+theorem opt_kept (S T: class) (e a: set): $ erases S T e → a ∈ ex_E T → a ∈ ex_E S $;
+--| Each other event of the source graph is kept
+theorem opt_other (S T: class) (e a: set): $ erases S T e → a ∈ ex_E S ∧ ¬ a = e → a ∈ ex_E T $;

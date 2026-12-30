@@ -40,6 +40,7 @@ Kinds and orders are numbers of `logic/nat`: a model may take kinds from 3 on. A
 | `tso/` | x86-TSO of Owens, Sarkar, Sewell, "A Better x86 Memory Model: x86-TSO", TPHOLs 2009, in the form of `TSOConsistent` of the Coq of IMM | `memory-tso` |
 | `single/` | Ours: 1 thread, for targets such as WASM without threads | `memory-tso` |
 | `lower/` | Ours: no model, the lowering of objects to raw memory for objects that stay in place | `memory-lower` |
+| `opt/` | Ours: no model, optimizations as a source graph and a target graph without 1 of its events | `memory-opt` |
 
 | Unit | Content |
 |---|---|
@@ -75,6 +76,11 @@ Kinds and orders are numbers of `logic/nat`: a model may take kinds from 3 on. A
 | `litmus/update_ok`, `litmus/update_fail` | Allowed, the same gate: 1 thread on 1 location after its init write, an update alone (`update_ok_graph`) and an exclusive read alone (`update_fail_graph`). `update_ok_shape`, `update_ok_exclusive`, `update_ok_values`, `update_ok_allowed`, `update_fail_shape`, `update_fail_exclusive`, `update_fail_reads_zero`, `update_fail_allowed` |
 | `single/raw` | `single_raw`: raw memory allows each graph of 1 thread; `single_no_ub`: which has no race |
 | `lower/lower` | `keep K R`, `lowers H G`: `G` is the graph of objects in the graph `H` of raw memory. Each relation of IMM of `G` is in that of `H` (`lowers_hb`, `lowers_eco`, `lowers_ar`), so `G` is an execution of IMM and consistent where `H` is (`lowers_wf`, `lowers_consistent`), and `object_imm G` where `H` is `raw_consistent` and `G` has `wf_new`, `typed` and `fresh` (`lowers_object`); `lowers_race`. The operators of relations keep `⊆` (`compose_mono` and the like) |
+| `opt/raw` | `erases S T e`: `T` is the graph `S` without the event `e` (`erases_events`); `load_twice S T a b` and `store_twice S T a b`: 1 `rlx` load for 2 (the control of the 2nd may depend on the 1st, its address may not), 1 `rlx` store for 2. Proved, not `pub`: where each edge of `S` at `e` has a matching edge of `T` at a twin of `e` or is the pair of twins in `po` (`tw`), `T` consistent in raw memory makes `S` consistent (`td_sound`; where the pair of twins is in `mo`, it asks of `T` that happens-before of 2 `sc` fences is a path of `ar`, `fence_ar`, and `no_loop`) and `hb` between kept events is kept (`td_hb`) |
+| `opt/erase` | What `erases S T e` gives: each relation of `T` is the kept one of `S` (`erases_po`, `erases_rf`, `erases_mo`, `erases_rmw`), labels are equal (`erases_label`), the classes are those of `S` without `e` (`erases_R`, `erases_W`, `erases_F`, `erases_access`), `erases_hb`: `imm_hb T ⊆ imm_hb S`. No `imm_wf T` from `imm_wf S`: false where `e` is the exclusive read of an update |
+| `opt/load` | `load_twice_sound`: `S` is consistent in raw memory where `T` is; `load_twice_hb`: `hb` between kept events is the same; `load_twice_ub`: undefined behaviour of `T` is that of `S` |
+| `opt/store` | The same 3 of `store_twice`: `store_twice_sound`, `store_twice_hb`, `store_twice_ub`, with `raw_no_loop` and `imm_fence_hb_ar` of `raw/paths` |
+| `opt/object` | The same 2 optimizations in the model of objects, where `S` needs `ex_wf` and not `imm_wf`: `obj_load_twice_sound`, `obj_store_twice_sound`: `S` with `wf_new`, `typed` and `fresh` is `object_consistent` where `T` is; `obj_load_twice_race`, `obj_store_twice_race`: a race of `T` is a race of `S`. Not `pub`: the interface `ow` (the part of `tw` without dependencies, with the order of the twin) keeps `sw`, `hb`, `rpo`, `rhb` and `eco` up to the pair of twins (`tx_maps`) |
 
 So what is proved of all graphs of `raw` holds of each graph of `tso` with `imm_wf` and `tso_events`, and of `single` with `imm_wf`; the gate is `memory-targets`.
 For machine code more is needed, which is not proved here: the program has no `raw_ub`; each access is 1 event of the machine, whole, with the same location and value;

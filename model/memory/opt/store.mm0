@@ -1,0 +1,11 @@
+import "erase.mm0";
+import "../raw/paths.mm0";
+
+--| A `rlx` store that the next store overwrites goes, `store_twice` of `raw.mm0`: sound in raw memory.
+--| A consistent target graph is the source graph without the 1st store, and that source graph is consistent
+theorem store_twice_sound (S T: class) (a b: set): $ store_twice S T a b ∧ imm_wf S → raw_consistent T → raw_consistent S $;
+--| Happens-before between kept events is the same in both graphs
+theorem store_twice_hb (S T: class) (a b x y: set):
+  $ store_twice S T a b ∧ imm_wf S → x ∈ ex_E T ∧ y ∈ ex_E T → (related (imm_hb S) x y ↔ related (imm_hb T) x y) $;
+--| So undefined behaviour of the target graph is undefined behaviour of the source graph
+theorem store_twice_ub (S T: class) (a b: set): $ store_twice S T a b ∧ imm_wf S → raw_ub T → raw_ub S $;

@@ -1,0 +1,73 @@
+{
+	"spec": [
+		[
+			"erased-event-kept",
+			"$ erases S T e → ¬ e ∈ ex_E T $",
+			"$ erases S T e → e ∈ ex_E T $"
+		],
+		[
+			"source-event-of-target",
+			"$ erases S T e → a ∈ ex_E T → a ∈ ex_E S $",
+			"$ erases S T e → a ∈ ex_E S → a ∈ ex_E T $"
+		],
+		[
+			"erased-event-of-target",
+			"$ erases S T e → a ∈ ex_E S ∧ ¬ a = e → a ∈ ex_E T $",
+			"$ erases S T e → a ∈ ex_E S ∧ ¬ a = a → e ∈ ex_E T $"
+		]
+	],
+	"source": [
+		[
+			"events-without-the-erased-one",
+			[
+				[
+					"model/memory/opt/raw.scm",
+					"(by taut du c1 m1 s1)",
+					"(by taut du c1 m1)"
+				]
+			],
+			"model/memory/opt/raw",
+			"erases_events",
+			"it does not follow"
+		],
+		[
+			"coherent-with-eco-against-the-twins",
+			[
+				[
+					"model/memory/opt/raw.scm",
+					"(by taut o1 x1 s1 r1)",
+					"(by taut o1 s1 r1)"
+				]
+			],
+			"model/memory/opt/raw",
+			"td_coherent",
+			"it does not follow"
+		],
+		[
+			"publication-with-a-loop-in-the-target",
+			[
+				[
+					"model/memory/opt/raw.scm",
+					"(by taut a6 pa rc x2 a7 i1 s1)",
+					"(by taut a6 pa rc x2 a7 s1)"
+				]
+			],
+			"model/memory/opt/raw",
+			"td_pub",
+			"it does not follow"
+		],
+		[
+			"store-twice-with-data-into-the-erased-store",
+			[
+				[
+					"model/memory/opt/store.scm",
+					"'(dep ec)",
+					"'(ec)"
+				]
+			],
+			"model/memory/opt/store",
+			"st_data",
+			"it does not follow"
+		]
+	]
+}

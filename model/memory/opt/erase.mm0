@@ -1,0 +1,18 @@
+import "raw.mm0";
+
+--| What `erases S T e` of `raw.mm0` gives, the layer under its 2 optimizations.
+--| A relation of `T` is the one of `S` between the events of `T`
+theorem erases_po (S T: class) (e a b: set): $ erases S T e → (related (ex_po T) a b ↔ (a ∈ ex_E T ∧ b ∈ ex_E T) ∧ related (ex_po S) a b) $;
+theorem erases_rf (S T: class) (e a b: set): $ erases S T e → (related (ex_rf T) a b ↔ (a ∈ ex_E T ∧ b ∈ ex_E T) ∧ related (ex_rf S) a b) $;
+theorem erases_mo (S T: class) (e a b: set): $ erases S T e → (related (ex_mo T) a b ↔ (a ∈ ex_E T ∧ b ∈ ex_E T) ∧ related (ex_mo S) a b) $;
+theorem erases_rmw (S T: class) (e a b: set): $ erases S T e → (related (ex_rmw T) a b ↔ (a ∈ ex_E T ∧ b ∈ ex_E T) ∧ related (ex_rmw S) a b) $;
+--| An event of `T` has its location, order and value of `S`
+theorem erases_label (S T: class) (e a: set):
+  $ erases S T e → a ∈ ex_E T → ex_loc T a = ex_loc S a ∧ ex_ord T a = ex_ord S a ∧ ex_val T a = ex_val S a $;
+--| The reads, the writes, the fences and the accesses of `T` are those of `S` but `e`
+theorem erases_R (S T: class) (e a: set): $ erases S T e → (a ∈ ex_R T ↔ a ∈ ex_R S ∧ ¬ a = e) $;
+theorem erases_W (S T: class) (e a: set): $ erases S T e → (a ∈ ex_W T ↔ a ∈ ex_W S ∧ ¬ a = e) $;
+theorem erases_F (S T: class) (e a: set): $ erases S T e → (a ∈ ex_F T ↔ a ∈ ex_F S ∧ ¬ a = e) $;
+theorem erases_access (S T: class) (e a: set): $ erases S T e → (a ∈ ex_access T ↔ a ∈ ex_access S ∧ ¬ a = e) $;
+--| Happens-before of `T` is in that of `S`
+theorem erases_hb (S T: class) (e: set): $ erases S T e → imm_hb T ⊆ imm_hb S $;

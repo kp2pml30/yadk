@@ -1,0 +1,19 @@
+import "load.mm0";
+import "store.mm0";
+import "../object/imm.mm0";
+
+--| The 2 optimizations of `raw.mm0` beside this file, for the model of objects: a load of a slot twice, as in
+--| `load x.a + load x.a` for `2 * load x.a`, and a store to a slot that the next store overwrites, as in `x.a = foo; x.a = bar`.
+--| The model of objects has no dependencies: `S` needs `ex_wf`, not `imm_wf`, and a graph with none meets the conditions on them.
+--| This is the part without steps: the source graph, well formed, typed and fresh, is C20-consistent where the target graph is.
+--| That the source program reaches it (`object_reach`) is not proved here
+theorem obj_load_twice_sound (S T: class) (a b: set):
+  $ load_twice S T a b ∧ (ex_wf S ∧ wf_new S ∧ typed S ∧ fresh S) → object_consistent T → object_consistent S $;
+--| A race of the target graph is a race of the source graph: happens-before between kept events is kept
+theorem obj_load_twice_race (S T: class) (a b x y: set):
+  $ load_twice S T a b ∧ ex_wf S → ex_race T (object_hb T) x y → ex_race S (object_hb S) x y $;
+--| The same 2 of the store that the next one overwrites
+theorem obj_store_twice_sound (S T: class) (a b: set):
+  $ store_twice S T a b ∧ (ex_wf S ∧ wf_new S ∧ typed S ∧ fresh S) → object_consistent T → object_consistent S $;
+theorem obj_store_twice_race (S T: class) (a b x y: set):
+  $ store_twice S T a b ∧ ex_wf S → ex_race T (object_hb T) x y → ex_race S (object_hb S) x y $;
