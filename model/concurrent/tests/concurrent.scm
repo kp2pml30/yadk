@@ -2,12 +2,18 @@
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (model concurrent graph) F) model/concurrent/graph:)
-		(prefix (only (model concurrent progress) F) model/concurrent/progress:))
+		(prefix (only (model concurrent progress) F) model/concurrent/progress:)
+		(prefix (only (model concurrent queue) F) model/concurrent/queue:))
 	(export F)
 	(begin
 		(define F (unit "model/concurrent/tests/concurrent"))
 		(import-unit F model/concurrent/graph:F)
 		(import-unit F model/concurrent/progress:F)
+		(import-unit F model/concurrent/queue:F)
+		(theorem F pub first_deq_is_empty ((X R class)) #"is_set X ∧ is_set R → pair bytes_empty (pair (pair q_deq X) R) ∈ queue_spec → X = q_empty"
+			(proof
+				(d #"is_set X ∧ is_set R → (pair bytes_empty (pair (pair q_deq X) R) ∈ queue_spec ↔ X = q_empty ∧ R = bytes_empty)" queue_deq_empty)
+				(by taut d)))
 		(theorem F pub bounded_obstruction_free ((X class)) #"wait_free_bounded X → obstruction_free X"
 			(proof
 				(b #"wait_free_bounded X → wait_free X" wait_free_bounded_wait_free)

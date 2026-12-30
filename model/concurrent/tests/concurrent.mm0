@@ -1,5 +1,9 @@
 import "../graph.mm0";
 import "../progress.mm0";
+import "../queue.mm0";
+
+--| The first `deq` of a queue gives no value
+theorem first_deq_is_empty (X R: class): $ is_set X ∧ is_set R → pair bytes_empty (pair (pair q_deq X) R) ∈ queue_spec → X = q_empty $;
 
 --| Bounded wait free gives the 2 weaker guarantees
 theorem bounded_obstruction_free (X: class): $ wait_free_bounded X → obstruction_free X $;

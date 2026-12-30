@@ -9,6 +9,7 @@ In `NAME.mm0` is what each unit defines and proves
 | `marking` | The operations in a graph, the fields 20 to 22: `co_ops`, `co_calls`, `co_rets`; `co_O`, `co_done`, `co_pending G T O`, `co_wf G`. `co_extends G H`: `H` is `G` gone on, with `co_new`, `co_steps G H T n`, `co_solo G H T` |
 | `graph` | `co_rt G H`, the real-time order by a happens-before `H`; `co_linearizable G H D I` |
 | `progress` | `co_runs X`, `never_stuck X`, `wait_free_bounded X`, `wait_free X`, `lock_free X`, `obstruction_free X` |
+| `queue` | A FIFO queue as a specification: `queue_spec`, from the state `bytes_empty`; the calls `q_enq v` and `q_deq`, the results `q_unit`, `q_empty` and `q_some v` |
 
 `elab/corpus/check.sh --test concurrent` proves all of them, by `tests/concurrent`
 
@@ -72,6 +73,11 @@ Each guarantee has `never_stuck`: a pending operation can make a step with no st
 | `wait_free_bounded_wait_free`, `wait_free_lock_free`, `lock_free_obstruction_free`, `wait_free_obstruction_free` | The order of the guarantees; from lock free with `co_runs X` |
 | `obstruction_free_finishes`, `lock_free_finishes` | With `co_runs X`, a pending operation has an extension, by its thread alone, where it is complete |
 
+A state of `queue_spec` is a sequence of `logic/seq`, the oldest value first.
+`queue_enq`, `queue_deq_empty` and `queue_deq_some` say what the steps of a call are, and that there are no others: `enq v` puts `v` at the end,
+`deq` gives the first value, and `q_empty` from the empty queue alone. `queue_fifo_1`: after `enq v` from the empty queue, `deq` gives `v`.
+`queue_one_op`: a history of 1 complete `enq v` is linearizable; `queue_one_op_not`: one of 1 complete `deq` that gives a value is not
+
 That a prefix of a graph is linearizable when the graph is, is not proved: `lin_prefix` asks more than `co_extends` gives, as an operation that the prefix lacks need not be after the complete ones in happens-before
 
 ## Not Here
@@ -80,5 +86,5 @@ That a prefix of a graph is linearizable when the graph is, is not proved: `lin_
 |---|---|
 | Deadlock free, starvation free | They need a fair scheduler |
 | Locality of linearizability | Its proof needs real time to be an interval order, which happens-before is not |
-| Specifications, such as a FIFO queue | Next |
+| The Michael-Scott queue as linearizable for `queue_spec` and lock free | It needs atomic updates in the machine of `model/yair/raw` |
 | The fields that a memory model adds, in `co_extends` | A model says what an extension keeps of them |
