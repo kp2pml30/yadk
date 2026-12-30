@@ -1,0 +1,25 @@
+;; The 40th number of Fibonacci by 2 calls each, 331 million of them, then 100 million tail calls and 50 million calls by the table
+(module
+	(import "wasi_snapshot_preview1" "proc_exit" (func $exit (param i32)))
+	(memory (export "memory") 0)
+	(type $step (func (param i32) (result i32)))
+	(table 2 funcref)
+	(elem (i32.const 0) $even $odd)
+	(func $fibonacci (param $n i32) (result i32)
+		(if (result i32) (i32.lt_u (local.get $n) (i32.const 2))
+			(then (local.get $n))
+			(else (i32.add (call $fibonacci (i32.sub (local.get $n) (i32.const 1))) (call $fibonacci (i32.sub (local.get $n) (i32.const 2)))))))
+	(func $sum (param $n i32) (param $sum i64) (result i64)
+		(if (i32.eqz (local.get $n)) (then (return (local.get $sum))))
+		(return_call $sum (i32.sub (local.get $n) (i32.const 1)) (i64.add (i64.mul (local.get $sum) (i64.const 3)) (i64.extend_i32_u (local.get $n)))))
+	(func $odd (type $step) (i32.add (i32.mul (local.get 0) (i32.const 3)) (i32.const 1)))
+	(func $even (type $step) (i32.shr_u (local.get 0) (i32.const 1)))
+	(func $by-table (param $n i32) (result i32) (local $x i32)
+		(loop $next
+			(local.set $x (i32.add (call_indirect (type $step) (local.get $x) (i32.and (local.get $x) (i32.const 1))) (local.get $n)))
+			(br_if $next (local.tee $n (i32.sub (local.get $n) (i32.const 1)))))
+		(local.get $x))
+	(func (export "_start")
+		(call $exit (i32.and
+			(i32.add (i32.add (call $fibonacci (i32.const 40)) (i32.wrap_i64 (call $sum (i32.const 100000000) (i64.const 0)))) (call $by-table (i32.const 50000000)))
+			(i32.const 127)))))

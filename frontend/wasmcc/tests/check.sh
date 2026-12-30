@@ -78,6 +78,23 @@ for s in 0:0 3:3 125:125 255:255 256:1 257:1 65536:1 -1:1; do
 	((got == ${s#*:})) || fail "proc_exit ${s%:*}: status $got"
 done
 
+# wasmrun.sh: a program that writes its arguments, whose 1st one is its name, and ends with 3; compiled only once; and a refusal
+cp -- $tests/args.wat "$dir/in.wat"
+"$WASM_TOOLS" parse "$dir/in.wat" -o "$dir/in.wasm"
+echo '(module (func (export "_start") (drop)))' >"$dir/other.wat"
+"$WASM_TOOLS" parse "$dir/other.wat" -o "$dir/other.wasm"
+run_cached() { got=0; WASMCC_DIR=$parts WASMRUN_CACHE=$dir/cache timeout 60 frontend/wasmcc/wasmrun.sh "$@" >"$dir/got" 2>&1 || got=$?; }
+for i in 1 2; do
+	run_cached "$dir/in.wasm" one 'two words' ''
+	((got == 3)) && [[ $(tr '\0' '|' <"$dir/got") == 'in.wasm|one|two words||' ]] || fail "wasmrun.sh: status $got, $(<"$dir/got")"
+	[[ $i != 1 ]] || find "$dir/cache" -type f -printf '%p %T@\n' >"$dir/cached"
+done
+find "$dir/cache" -type f -printf '%p %T@\n' | cmp - "$dir/cached" || fail "wasmrun.sh: a 2nd compilation"
+(($(wc -l <"$dir/cached") == 1)) || fail "wasmrun.sh: not 1 file in the cache"
+run_cached "$dir/other.wasm"
+((got == 1)) && [[ $(<"$dir/got") == *"other.wasm: octet "* ]] || fail "wasmrun.sh: status $got for a refusal, $(<"$dir/got")"
+echo "wasmcc: wasmrun.sh: OK"
+
 bash $tests/hostile.sh "$parts"
 
 count=0

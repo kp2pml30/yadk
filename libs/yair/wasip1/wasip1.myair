@@ -12,14 +12,18 @@
 		(if (= e err-full) 51 (if (= e err-closed) errno-badf (if (= e err-memory) 48 29))))))))
 
 # The state. BACK, GUEST and FP are what the call that waits goes on with; OWNER, START and SIZE are the memory of the guest. PART is the place of the next iovec, LEFT how many there are, FROM and
-# REST the octets of the one at work, TOTAL how many are done, and COUNT where their number goes
+# REST the octets of the one at work, TOTAL how many are done, and COUNT where their number goes. ARGUMENTS is the address of the texts in raw memory
 (define w-streams 0) (define w-rt 1) (define w-exit 2) (define w-back 3) (define w-guest 4) (define w-owner 5)
 (define w-fp 0) (define w-start 8) (define w-size 16) (define w-part 24) (define w-left 32) (define w-from 40) (define w-rest 48) (define w-total 56) (define w-count 64) (define w-fd 72)
+(define w-arguments 80) (define w-arguments-size 88) (define w-argument-count 96)
 (macro (now f) (any-read-octets 64 s f))
 (macro (now! f x) (any-write-octets 64 s f x))
-(block wasip1-make ((streams any) (rt any) (exit (code (bv 64))) (k (code any any)) (kctx any))
-	(ref_new 6 80 (wasip1-made (streams rt exit k kctx)) (no-memory ())))
-(block wasip1-made ((s any) (streams any) (rt any) (exit (code (bv 64))) (k (code any any)) (kctx any))
+(block wasip1-make ((streams any) (rt any) (exit (code (bv 64))) arguments arguments-size (k (code any any)) (kctx any))
+	(loop count-ends ((i 0) (count 0))
+		(when (< i arguments-size) (count-ends (+ i 1) (if (= (mem_raw_load (+ arguments i) 1 na) 0) (+ count 1) count)))
+		(ref_new 6 104 (wasip1-made (streams rt exit arguments arguments-size count k kctx)) (no-memory ()))))
+(block wasip1-made ((s any) (streams any) (rt any) (exit (code (bv 64))) arguments arguments-size count (k (code any any)) (kctx any))
+	(now! w-arguments arguments) (now! w-arguments-size arguments-size) (now! w-argument-count count)
 	(any-write-slot s w-streams streams) (any-write-slot s w-rt rt) (any-write-slot s w-exit (to-any exit))
 	(jump-indirect k (s kctx)))
 
@@ -116,7 +120,34 @@
 	(answer (if (< fd 3) (const 32 0) (const 32 errno-badf))))
 (block wasip1-fd_seek ((m any) (owner any) start size (fd (bv 32)) offset (whence (bv 32)) (p (bv 32)) (back (code any (bv 64) (bv 32))) (guest any) fp)
 	(answer (if (< fd 3) (const 32 errno-spipe) (const 32 errno-badf))))
-# args_sizes_get and environ_sizes_get: there are none, of 0 octets
+(block wasip1-args_sizes_get ((m any) (owner any) start size (p (bv 32)) (q (bv 32)) (back (code any (bv 64) (bv 32))) (guest any) fp)
+	(let s (any-read-slot m 0))
+	(let at (int_zext 64 p))
+	(let to (int_zext 64 q))
+	(unless (inside at 4) (answer errno-fault))
+	(unless (inside to 4) (answer errno-fault))
+	(let count (now w-argument-count))
+	(let n (now w-arguments-size))
+	(store-32 at count)
+	(store-32 to n)
+	(answer 0))
+# the addresses to P, the octets to Q
+(block wasip1-args_get ((m any) (owner any) start size (p (bv 32)) (q (bv 32)) (back (code any (bv 64) (bv 32))) (guest any) fp)
+	(let s (any-read-slot m 0))
+	(let from (now w-arguments))
+	(let n (now w-arguments-size))
+	(let to (int_zext 64 q))
+	(unless (inside (int_zext 64 p) (* 4 (now w-argument-count))) (answer errno-fault))
+	(unless (inside to n) (answer errno-fault))
+	# AT is where the address of the next one goes, FIRST is 1 if an argument begins at I
+	(loop octets ((i 0) (at (int_zext 64 p)) (first 1))
+		(when (= i n) (answer 0))
+		(let address (+ to i))
+		(when (= first 1) (store-32 at address))
+		(let x (mem_raw_load (+ from i) 1 na))
+		(span_store 8 1 (guest-memory) address x)
+		(octets (+ i 1) (+ at (* 4 first)) (if (= x 0) 1 0))))
+# environ_sizes_get: there are none, of 0 octets
 (block wasip1-no-sizes ((m any) (owner any) start size (p (bv 32)) (q (bv 32)) (back (code any (bv 64) (bv 32))) (guest any) fp)
 	(let at (int_zext 64 p))
 	(let to (int_zext 64 q))
@@ -126,7 +157,7 @@
 	(store-32 at zero)
 	(store-32 to zero)
 	(answer 0))
-# args_get and environ_get
+# environ_get
 (block wasip1-no-texts ((m any) (owner any) start size (p (bv 32)) (q (bv 32)) (back (code any (bv 64) (bv 32))) (guest any) fp) (answer 0))
 # fd_prestat_get and fd_prestat_dir_name: there are no directories
 (block wasip1-no-folder ((m any) (owner any) start size (fd (bv 32)) (p (bv 32)) (back (code any (bv 64) (bv 32))) (guest any) fp) (answer errno-badf))
@@ -175,9 +206,9 @@
 	(row 13 (chars "fd_fdsta") (chars "t_get") 0 #x1111 wasip1-fd_fdstat_get)
 	(row 8 (chars "fd_close") 0 0 #x111 wasip1-fd_close)
 	(row 7 (chars "fd_seek") 0 0 #x112111 wasip1-fd_seek)
-	(row 14 (chars "args_siz") (chars "es_get") 0 #x1111 wasip1-no-sizes)
+	(row 14 (chars "args_siz") (chars "es_get") 0 #x1111 wasip1-args_sizes_get)
 	(row 17 (chars "environ_") (chars "sizes_ge") (chars "t") #x1111 wasip1-no-sizes)
-	(row 8 (chars "args_get") 0 0 #x1111 wasip1-no-texts)
+	(row 8 (chars "args_get") 0 0 #x1111 wasip1-args_get)
 	(row 11 (chars "environ_") (chars "get") 0 #x1111 wasip1-no-texts)
 	(row 14 (chars "fd_prest") (chars "at_get") 0 #x1111 wasip1-no-folder)
 	(row 19 (chars "fd_prest") (chars "at_dir_n") (chars "ame") #x11111 wasip1-no-folder-name)

@@ -3,8 +3,8 @@
 The functions of `wasi_snapshot_preview1` in M-YAIR for a guest whose files are 3 streams. The streams are handles of `../yart/files`; there is no call of Linux in here, and
 nothing is known of the guest but its memory. Files, after those of `../yart/files`: `wasip1.myair`
 
-- `wasip1-make (streams rt exit k kctx)` goes on at `k (state kctx)`. `streams` has stdin, stdout and stderr in its first 3 slots, `rt` is what `files-start` got, and
-  `exit (status)` is where `proc_exit` goes
+- `wasip1-make (streams rt exit arguments arguments-size k kctx)` goes on at `k (state kctx)`. `streams` has stdin, stdout and stderr in its first 3 slots, `rt` is what
+  `files-start` got, and `exit (status)` is where `proc_exit` goes. `arguments` is an address in raw memory with the arguments, each with an octet 0 behind it
 - `wasip1-find (state name n signature reply kctx)` looks for the function whose name is the `n` octets at the address `name`, with zeros behind them up to a multiple of 8. It goes on at
   `reply (status state code kctx)`: 0 is found, 1 no such function, 2 one of another type. The signature is 1, a digit in base 16 for each parameter and 1 for the result:
   1 to 4 are i32, i64, f32, f64, and 0 is no result
@@ -19,7 +19,8 @@ nothing is known of the guest but its memory. Files, after those of `../yart/fil
 | `fd_fdstat_get` | A character device, for the 3 streams |
 | `fd_seek` | `spipe` |
 | `fd_close` | 0; the streams stay open |
-| `args_*`, `environ_*` | None |
+| `args_sizes_get`, `args_get` | The arguments |
+| `environ_*` | None |
 | `fd_prestat_*` | `badf`: there are no directories |
 | all others of `wasi_snapshot_preview1` | `nosys` |
 

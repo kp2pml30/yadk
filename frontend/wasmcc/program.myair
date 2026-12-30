@@ -9,7 +9,20 @@
 	# the list waits in the 2nd word
 	(any-write-octets 64 rt 8 list)
 	(jump files-start (rt (addr start-streams-known) rt)))
-(block start-streams-known ((streams any) (directories any) (rt any)) (jump wasip1-make (streams rt (addr leave) (addr start-wasip1) rt)))
+# Linux takes at most 6 MiB of arguments and environment. Without /proc there are no arguments
+(define most-arguments (<< 1 23))
+(block start-streams-known ((streams any) (directories any) (rt any))
+	(let texts (linux_amd64_mmap most-arguments))
+	(when (<= (<< 1 63) texts) (jump no-memory ()))
+	(mem_raw_store texts 8 (chars "/proc/se") na)
+	(mem_raw_store (+ texts 8) 8 (chars "lf/cmdli") na)
+	(mem_raw_store (+ texts 16) 8 (chars "ne") na)
+	(let file (linux_amd64_ask sys-openat here texts 0 0))
+	(loop fill ((n 0))
+		(let got (linux_amd64_read file (+ texts n) (- most-arguments n)))
+		(when (< (- got 1) (- (<< 1 63) 1)) (fill (+ n got)))
+		(let _ (linux_amd64_ask sys-close file 0 0 0))
+		(jump wasip1-make (streams rt (addr leave) texts n (addr start-wasip1) rt))))
 (block start-wasip1 ((wasip1 any) (rt any)) (jump link-imports ((any-read-octets 64 rt 8) (addr find) wasip1 (addr start-instance) (ref_empty))))
 (block start-instance ((imports any) (_none any)) (jump instantiate (imports)))
 # Linux keeps the lowest 8 bits of a status, so a larger one is 1
