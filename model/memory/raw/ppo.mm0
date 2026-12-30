@@ -1,0 +1,6 @@
+import "../exec/within.mm0";
+import "imm.mm0";
+
+--| The dependencies and the preserved program order are in the program order
+theorem imm_deps_po (G: class) (a b: set): $ imm_wf G → related (imm_deps G) a b → related (ex_po G) a b $;
+theorem imm_ppo_po (G: class) (a b: set): $ imm_wf G → related (imm_ppo G) a b → related (ex_po G) a b $;

@@ -1,0 +1,9 @@
+import "../exec/within.mm0";
+import "single.mm0";
+import "../raw/ppo.mm0";
+import "../raw/raw.mm0";
+
+--| The model of raw memory allows each graph of 1 thread: `imm_wf` is what a graph of raw memory is well formed by
+theorem single_raw (G: class): $ single_consistent G ∧ imm_wf G → raw_consistent G $;
+--| 1 thread has no race, as `po` orders all its accesses of a location
+theorem single_no_ub (G: class): $ single_consistent G → ¬ raw_ub G $;

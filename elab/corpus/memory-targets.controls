@@ -1,0 +1,70 @@
+{
+	"spec": [
+		[
+			"raw-of-any-graph",
+			"$ tso_consistent G ∧ imm_wf G ∧ tso_events G → raw_consistent G $",
+			"$ imm_wf G ∧ tso_events G → raw_consistent G $"
+		],
+		[
+			"events-of-any-kind",
+			"$ tso_consistent G ∧ imm_wf G ∧ tso_events G → raw_consistent G $",
+			"$ tso_consistent G ∧ imm_wf G → raw_consistent G $"
+		],
+		[
+			"dependencies-of-any-graph",
+			"$ single_consistent G ∧ imm_wf G → raw_consistent G $",
+			"$ single_consistent G → raw_consistent G $"
+		],
+		[
+			"eco-into-a-read",
+			"$ ex_wf G → b ∈ ex_W G → related (ex_eco G) a b → related (ex_mo G) a b ∨ related (ex_fr G) a b $",
+			"$ ex_wf G → related (ex_eco G) a b → related (ex_mo G) a b ∨ related (ex_fr G) a b $"
+		],
+		[
+			"order-of-write-and-read",
+			"$ related (tso_order G) a b ↔ related (tso_hb G) a b ∨ (related (ex_po G) a b ∧ (a ∈ ex_F G ∨ b ∈ ex_F G)) $",
+			"$ related (tso_order G) a b ↔ related (tso_hb G) a b ∨ related (ex_po G) a b $"
+		]
+	],
+	"source": [
+		[
+			"update-is-no-fence",
+			[
+				[
+					"model/memory/tso/raw.scm",
+					"(by taut f m i p n t)",
+					"(by taut f m p n t)"
+				]
+			],
+			"model/memory/tso/raw",
+			"tr_update",
+			"it does not follow"
+		],
+		[
+			"publication-to-a-read",
+			[
+				[
+					"model/memory/tso/raw.scm",
+					"(by taut s q t1 w e g t2)",
+					"(by taut s q t1 w g t2)"
+				]
+			],
+			"model/memory/tso/raw",
+			"tr_publication",
+			"it does not follow"
+		],
+		[
+			"rf-between-threads-of-1",
+			[
+				[
+					"model/memory/single/raw.scm",
+					"(by taut e r)",
+					"(by taut e)"
+				]
+			],
+			"model/memory/single/raw",
+			"sr_rfe",
+			"it does not follow"
+		]
+	]
+}

@@ -1,7 +1,8 @@
 import "closure.mm0";
 
 --| Rules for a chain of relations inside a transitive `T`. Where a part may also stay in place, `x = y` is allowed
-theorem within_strict (T: class) (a b: set): $ related T a b → a = b ∨ related T a b $;
+theorem within_weak (G: wff) (R T: class) (a b: set) (r: $ G → related R a b → related T a b $):
+  $ G → related R a b → a = b ∨ related T a b $;
 theorem within_union (G Q: wff) (R S: class) (a b: set)
   (r: $ G → related R a b → Q $) (s: $ G → related S a b → Q $): $ G → related (union_class R S) a b → Q $;
 theorem within_inter (G Q: wff) (R S: class) (a b: set) (r: $ G → related R a b → Q $): $ G → related (inter_class R S) a b → Q $;

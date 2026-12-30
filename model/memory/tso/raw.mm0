@@ -1,0 +1,30 @@
+import "../exec/within.mm0";
+import "tso.mm0";
+import "../exec/eco.mm0";
+import "../raw/ppo.mm0";
+import "../raw/raw.mm0";
+
+--| Each event is an access or a fence. A fence of any order is `mfence` in `tso_consistent`
+def tso_events (G: class) (.x: set): wff = $ ∀ x (x ∈ ex_E G → x ∈ ex_access G ∨ x ∈ ex_F G) $;
+--| `hb` of TSO, with the program order into and out of a fence
+def tso_order (G: class) (.x .y: set): class =
+  $ relation x y (related (tso_hb G) x y ∨ (related (ex_po G) x y ∧ (x ∈ ex_F G ∨ y ∈ ex_F G))) $;
+theorem related_tso_order (G: class) (a b: set):
+  $ related (tso_order G) a b ↔ related (tso_hb G) a b ∨ (related (ex_po G) a b ∧ (a ∈ ex_F G ∨ b ∈ ex_F G)) $;
+--| What a path of `tso_order` from the access `a` is at: an access after `a` in `hb` of TSO, or what the program order goes to from one
+def tso_at (G: class) (a y: set) (.c: set): wff = $ (y ∈ ex_access G ∧ related (closure (tso_hb G)) a y) ∨
+  (¬ y ∈ ex_access G ∧ ∃ c (c ∈ ex_access G ∧ (a = c ∨ related (closure (tso_hb G)) a c) ∧ related (ex_po G) c y)) $;
+--| What a path of it from what is no access is at: it is in the program order, or goes through an access
+def tso_past (G: class) (a y: set) (.c: set): wff = $ related (closure (tso_order G)) a y ∧ (related (ex_po G) a y ∨
+  ∃ c (c ∈ ex_access G ∧ related (closure (tso_order G)) a c ∧ related (closure (tso_order G)) c y)) $;
+--| It has no cycle: between accesses it is `hb` of TSO
+theorem tso_order_acyclic (G: class) (a: set): $ tso_consistent G → ¬ related (closure (tso_order G)) a a $;
+--| What happens before in IMM is in the program order, or ordered by `tso_order`, also for all that comes later in the thread
+def tso_before (G: class) (a b: set) (.z: set): wff = $ related (ex_po G) a b ∨
+  (related (closure (tso_order G)) a b ∧ ∀ z (related (ex_po G) b z → related (closure (tso_order G)) a z)) $;
+theorem imm_hb_tso (G: class) (a b: set): $ tso_consistent G ∧ imm_wf G ∧ tso_events G → related (imm_hb G) a b → tso_before G a b $;
+theorem imm_ar_tso (G: class) (a b: set):
+  $ tso_consistent G ∧ imm_wf G ∧ tso_events G → related (imm_ar G) a b → related (closure (tso_order G)) a b $;
+--| The model of raw memory allows each graph that x86-TSO allows. `imm_wf` is what a graph of raw memory is well formed by.
+--| A fence that a compiler leaves out, as it may for `acq` and `rel`, is not an event here: such graphs are not covered
+theorem tso_raw (G: class): $ tso_consistent G ∧ imm_wf G ∧ tso_events G → raw_consistent G $;

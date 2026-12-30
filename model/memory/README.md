@@ -11,6 +11,7 @@ Each model is a directory with a main file `NAME/NAME.mm0`. In `NAME.mm0` is wha
 | `exec/exec` | A graph `G` and its fields: `ex_E`, the functions `ex_tid`, `ex_kind`, `ex_loc`, `ex_ord`, `ex_val`, `ex_excl` of an event, `ex_label`, the relations `ex_po`, `ex_rf`, `ex_mo`, `ex_rmw`. The kinds `kind_read`, `kind_write`, `kind_fence` and the orders `ord_na` .. `ord_sc`, with `at_least_acq` and `at_least_rel`. `ex_R`, `ex_W`, `ex_F`, `ex_access`, the exclusive `ex_Rex` and `ex_Wex`, `ex_thread G t`, `ex_init`. `ex_wf G`, a well formed graph, and `ex_complete G` |
 | `exec/derived` | `ex_same_loc`, `ex_same_tid`, `ex_other_tid`; `internal G R` and `external G R`; `ex_po_loc`, `ex_fr`, `ex_eco`, `ex_rfi`, `ex_rfe`, `ex_moe`, `ex_fre`. `ex_race G H a b` and `racy G H`, for the happens-before `H` of a model |
 | `exec/trace` | `thread_trace G t s`: `s` is the sequence of the labels of a thread; `runs P G`: `G` is a run of the program `P`; `runs_from P M G`: also from the initial memory `M`, which no model asks for yet; `prefix_closed P`: a thread of `P` may stop anywhere. `object` adds 1 event at a time, and for a `P` that is not so a thread of 2 events or more may be out of its reach |
+| `exec/eco`, `exec/within` | `ex_eco_into_write`: `eco` into a write is 1 step of `mo` or `fr`; rules for a chain of relations inside a transitive one |
 
 A graph is 1 class of pairs of a number and a member, and `field G N` is its part with the number `N`. The fields here have the numbers
 up to 10, a model adds fields with the numbers from 11 on, and the empty class is the graph with no events (`ex_wf_empty`).
@@ -27,7 +28,7 @@ An exclusive read with no write is an update that failed. `ex_label` has the kin
 `internal` and `external` go by threads, and the init events are a thread: `rf` from an init write is external.
 Kinds and orders are numbers of `logic/nat`: a model may take kinds from 3 on. A sequence of `trace` is one of `logic/seq`
 
-`elab/corpus/check.sh --test memory` proves all of it, by `tests/memory`
+`elab/corpus/check.sh --test memory` proves it, by `tests/memory`; `eco` and `within` are proved with `memory-targets`
 
 ## The Models
 
@@ -44,10 +45,17 @@ Kinds and orders are numbers of `logic/nat`: a model may take kinds from 3 on. A
 | `object/c20` | `object_sw`, `object_hb`, `object_rpo`, `object_rhb`; `object_coherent`, `object_atomic`, `object_consistent` |
 | `object/step` | `add_event`, `execute`, `config_wf`, `guided_step`, `commit_embedded`, `thread_ordered`, `re_execute`; `object_reach P G`, `object_ub P`: a race or mixing |
 | `raw/imm` | IMM as the paper has it. The dependencies `imm_data`, `imm_addr`, `imm_ctrl`, `imm_casdep` and the strong writes `imm_Wstrong`, fields 11 to 15. The relations `imm_rs`, `imm_release`, `imm_sw`, `imm_hb`, `imm_eco`, `imm_bob`, `imm_deps`, `imm_ppo`, `imm_detour`, `imm_psc`, `imm_ar`. `imm_wf G` and `imm_consistent G` |
+| `raw/ppo` | The dependencies and `imm_ppo` are in `po` |
 | `raw/raw` | `raw_barrier`, `raw_publication G`, `raw_consistent G`, `raw_ub G` |
 | `tso/tso` | `tso_ppo`, `tso_fence`, `tso_implied`, `tso_hb`; `tso_consistent G`. No UB |
 | `single/single` | `single_consistent G`, with `rf`, `mo`, `fr` and `eco` inside `po`. No UB |
 | `single/tso` | `single_tso`: a graph of 1 thread is a graph of TSO |
+| `tso/raw` | `tso_raw`: raw memory allows each graph of TSO, where each event is an access or a fence (`tso_events`), and all fences are `mfence` |
+| `single/raw` | `single_raw`: raw memory allows each graph of 1 thread; `single_no_ub`: which has no race |
+
+So what is proved of all graphs of `raw` holds of each graph of `tso` with `imm_wf` and `tso_events`, and of `single` with `imm_wf`; the gate is `memory-targets`.
+For machine code more is needed, which is not proved here: the program has no `raw_ub`; each access is 1 event of the machine, whole, with the same location and value;
+no 2 locations overlap; an update is 1 locked instruction; each fence, also `acq`, `rel` and `acqrel`, is an `mfence`. On amd64 a fence that is not `sc` could cost nothing, but no theorem covers that
 
 An object of `object` consists of slots and octets. A location of an object is a slot, an octet or a range of octets, and no 2 of these at once (`sorts_disjoint`).
 A range is no 3rd part of an object: `loc_range O A N` is the location of an atomic access of the `N` octets from the offset `A`, which is 1 event.
@@ -69,4 +77,4 @@ In `raw` and `tso` internal and external go by `po`, not by threads, as their so
 An `na` access counts as `rlx` in the relations of `raw`.
 In `tso` every fence is an `mfence`. The kind 3 is `new` of `object`, whose start graph is the empty class
 
-That hardware has only graphs of `raw`, and that code lowered from objects has only graphs of `object`, is not proved here
+That machine code has only graphs of `tso`, and code lowered from objects only graphs of `object`, is not proved here

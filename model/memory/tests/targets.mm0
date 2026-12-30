@@ -1,0 +1,14 @@
+import "../tso/raw.mm0";
+import "../single/tso.mm0";
+import "../single/raw.mm0";
+
+--| What raw memory promises, TSO keeps: what a thread wrote before a barrier is not after, in `mo`, a write that the barrier reaches
+theorem tso_publishes (G: class) (a b c: set): $ tso_consistent G ∧ imm_wf G ∧ tso_events G →
+  a ∈ ex_W G ∧ (related (ex_po G) a b ∧ b ∈ raw_barrier G) → reaches (union_class (imm_ar G) (imm_addr G)) b c → ¬ related (ex_mo G) c a $;
+theorem tso_before_not_back (G: class) (a b: set): $ tso_consistent G ∧ imm_wf G ∧ tso_events G →
+  related (imm_hb G) a b → ¬ related (imm_eco G) b a $;
+--| 1 thread by way of TSO, and without it, for events of any kinds; there no graph has undefined behaviour
+theorem single_tso_raw (G: class): $ single_consistent G ∧ imm_wf G ∧ tso_events G → raw_consistent G $;
+theorem single_raw_defined (G: class): $ single_consistent G ∧ imm_wf G → raw_consistent G ∧ ¬ raw_ub G $;
+--| The graph with no events is one of each
+theorem targets_empty: $ (tso_consistent empty_class ∧ tso_events empty_class) ∧ (single_consistent empty_class ∧ imm_wf empty_class) $;

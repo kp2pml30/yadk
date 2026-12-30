@@ -1,0 +1,10 @@
+import "../../../logic/relation/within.mm0";
+import "derived.mm0";
+
+--| The rules of `logic/relation/within` for the operators of graphs
+theorem within_identity (G: wff) (C T: class) (a b: set): $ G → related (identity_on C) a b → a = b ∨ related T a b $;
+theorem within_optional (G: wff) (R T: class) (a b: set) (r: $ G → related R a b → related T a b $):
+  $ G → related (optional R) a b → a = b ∨ related T a b $;
+theorem within_star (G: wff) (R T: class) (a b: set) {x y: set} (t: $ G → transitive T $)
+  (r: $ G → related R x y → x = y ∨ related T x y $): $ G → related (star R) a b → a = b ∨ related T a b $;
+theorem within_po_loc (G: wff) (H: class) (a b: set): $ G → related (ex_po_loc H) a b → related (ex_po H) a b $;

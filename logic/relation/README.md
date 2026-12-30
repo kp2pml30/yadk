@@ -7,6 +7,7 @@ Binary relations, their transitive closure, strict orders and finite sets. In `N
 | `class` | `empty_class`, `union_class`, `inter_class`, `single_class a`, `adjoin_class C a` (`C` with `a`), `remove_class C a`, `A ⊆ B` and `A ⊂ B` |
 | `basic` | `related R a b`: the pair of `logic/algebra/pair` is in `R`. `relation x y P`, the relation of a formula; `relation_on C R`; `inverse`, `compose`, `restrict`; `irreflexive`, `transitive`, `total_on C R`; `domain_class`, `range_class` |
 | `closure` | `reaches R a b` (by steps of `R`, also by none), `closure R` (by 1 step or more), `acyclic R` |
+| `within` | A chain of relations that are each inside a transitive relation is inside it |
 | `order` | `strict_order C R`; `down_closed C R D`, a prefix; `maximal C R a` and `minimal C R a`; `before R a` |
 | `finite` | `finite C`, with `finite_induction` and `finite_ind`; parts and unions are finite, and there are last and first members. `parts_class C`, the class of the parts |
 | `size` | `has_size C n` |

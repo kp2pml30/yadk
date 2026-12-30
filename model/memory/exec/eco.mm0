@@ -1,0 +1,8 @@
+import "derived.mm0";
+
+--| What `eco` from `a` is at: a read of `a`, a write by `mo` or `fr`, or a read of such a write
+def eco_at (G: class) (a y: set) (.w: set): wff = $ related (ex_rf G) a y ∨ (related (ex_mo G) a y ∨ related (ex_fr G) a y) ∨
+  ∃ w ((related (ex_mo G) a w ∨ related (ex_fr G) a w) ∧ related (ex_rf G) w y) $;
+--| `eco` into a write is 1 step of `mo` or `fr`
+theorem ex_eco_into_write (G: class) (a b: set):
+  $ ex_wf G → b ∈ ex_W G → related (ex_eco G) a b → related (ex_mo G) a b ∨ related (ex_fr G) a b $;

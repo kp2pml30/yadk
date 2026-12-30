@@ -6,7 +6,8 @@
 	(begin
 		(define F (unit "logic/relation/within"))
 		(import-unit F logic/relation/closure:F)
-		(theorem F pub within_strict ((T class) (a b set)) #"related T a b → a = b ∨ related T a b" (proof (by taut)))
+		(theorem F pub within_weak ((G wff) (R T class) (a b set) (r #"G → related R a b → related T a b"))
+			#"G → related R a b → a = b ∨ related T a b" (proof (by taut r)))
 		(theorem F pub within_union ((G Q wff) (R S class) (a b set) (r #"G → related R a b → Q") (s #"G → related S a b → Q"))
 			#"G → related (union_class R S) a b → Q"
 			(proof
