@@ -94,4 +94,4 @@ memory-object-imm fast none model/memory/tests/object_imm model/memory/tests/obj
 memory-raw fast none model/memory/tests/raw model/memory/tests/raw.mm0
 memory-tso fast none model/memory/tests/tso model/memory/tests/tso.mm0
 memory-targets fast none model/memory/tests/targets model/memory/tests/targets.mm0
-yair-raw fast none model/yair/raw/tests/raw model/yair/raw/tests/raw.mm0
+yair-raw fast none model/yair/raw/tests/events model/yair/raw/tests/events.mm0
