@@ -1,0 +1,316 @@
+#use(std/code)
+#use(std/xref)
+#index-prefix("YH")
+
+#section{Heap}::
+
+The first collector that marks and sweeps, with the allocator of objects below it: a layout of the objects of #doc-ref("yair/ref") for the
+generic bottom, in raw memory over the pages of #doc-ref("yart/index") (#ref{YT8}). It takes the place of the copying collector in
+#code{libs/yair/yart/heap}. Objects never move in it, which #ref{YR11.3} still allows another one to do. A direction: nothing of it is
+written or proven, and the names are proposed. A word is 8 octets. Terms are those of #doc-ref("yair/core")
+
+#index-sections
+
+#section{Memory}
+	#list(indexed: #t)
+		#item
+			All objects are in 1 range of addresses. On #code{linux-amd64} the heap takes it at its start, without access, by #code{pages_allocate}
+			with #code{claim} 0 (#ref{YT8.3}), and claims units as it needs them. On #code{wasip1} nothing can be taken so: the range goes from the lowest to
+			the highest unit that the heap ever got
+		#item
+			The word of a slot names an object if its low 3 bits are 0, it is not 0, and it is in the range. Every other word is skipped by the collector:
+			#code{(ref_empty)}, a small integer, a #code{code} value (#ref{YN4}). A word in the range that is in no span is never in a slot
+		#item
+			A span is a run of units (#ref{YT8.1}) with a header in its first octets. It has a kind
+			#list(style: "-")
+				#item: #code{small}: 1 unit, cut into cells of 1 size, all behind the header
+				#item: #code{large}: as many units as 1 object needs, which is its only cell
+				#item: the kinds to come are for what is no object, as code made at run time (#ref{YHD9})
+		#item
+			A cell starts in the first unit of its span. So the span of a cell at #code{c} is at #code{c} with the low 16 bits cleared. This
+			holds of no other address: one inside a large object may have no header below it
+		#item
+			The header of a span
+			#list(style: "-")
+				#item: #code{kind}, #code{units}, #code{cell}: the size of a cell, and #code{cells}: their count
+				#item: #code{free}: the first free cell, or 0, and #code{free_count}
+				#item: #code{next}: the link of the list that it is in (#ref{YH3.3})
+				#item: #code{queued} and #code{scan_next}: for the queue of the collector (#ref{YH5})
+		#item
+			The sizes of cells are a table of the implementation: multiples of 8, the least one 24, in classes. An object above the largest
+			class gets a large span
+		#item
+			Units that no span has are kept as runs, and 2 runs that touch are joined. A new span is cut from a run, else from the
+			range behind the last one. Whether a run goes back to the system, and when, is open (#ref{YHD3})
+		#item
+			A new span has every cell free, with the header 0 (#ref{YH2.5}): what the units held before is not to be read as marks
+
+#section{Object}
+	#list(indexed: #t)
+		#item
+			An object of #code{r} slots and #code{b} octets, from the start of its cell: the header, 1 word; the counts, 1 word; the
+			#code{r} slots; the octets. The cell is at least #code{16 + 8 * r + b} octets
+		#item
+			The address of the object, #code{a}, is that of its cell, so of its header, and a multiple of 8 (#ref{YR11.8}). Slot #code{i} is at
+			#code{a + 16 + 8 * i}, octet #code{j} at #code{a + 16 + 8 * r + j}
+			#list(style: "-")
+				#item: the collector finds the header from the address, and the slots from the cell, without a search
+				#item
+					an access of an octet needs #code{r}: a load of the counts where the compiler does not know it. Today's layout, with the slots
+					below the address, needs none (#ref{YHD10})
+		#item
+			The counts are #code{r * 2^32 + b}, with #code{r} below #code{2^31} and #code{b} below #code{2^32}; for more, #code{ref_new} takes
+			#code{fail}. Bit 63 is kept for the marks of kinds, as that of a sealed object (#ref{YR13.7})
+		#item
+			The header has the form of an #code{any} that is never a small integer or a #code{code}
+			value: the address of an object, or 0, so its low 3 bits are free
+			#list(style: "-")
+				#item: bit 0, #code{seen}: the collector has reached the object
+				#item: bit 1, #code{scanned}: the collector has read its slots
+				#item: bit 2: not used
+				#item
+					the rest is 0 for now. The collector treats it as a slot: what it names is reached. No op of a program reads or writes
+					the header
+		#item
+			A free cell has the header 0, and in its 2nd word the next free cell of the span, or 0. Nothing names a free cell, so the
+			collector never marks one
+		#item: #code{(ref_empty)} is the word 0 and has no cell
+		#item
+			A cell that is handed out is all 0 but its counts and the marks of #ref{YH6.6}, so every slot is #code{(ref_empty)} (#ref{YR9.2}). Who
+			makes that so, the sweep or the maker, is up to the implementation
+		#item
+			The maker writes the counts, and then the header by 1 store, before the address is anywhere else. So the collector, which may go through the
+			cells of the span at that time, sees a free cell or a whole object. On amd64 this order of plain stores is enough; another machine needs more, which is its lowering's
+
+#section{Allocation}
+	#list(indexed: #t)
+		#item
+			2 states: 1 of the heap, shared, behind a lock; 1 per system thread, which only that thread writes but for what #ref{YH7.6} says. A coroutine
+			is not a thread: all of this is about threads of the system, and what runs on them is a level above
+		#item
+			The state of a thread has, for each class, 1 span that is its own. A new object takes the first free cell of it: no lock and no
+			atomic access. Nobody else takes cells from that span
+		#item
+			The state of the heap has, for each class, 3 lists of spans: #code{unswept}, #code{partial}, with a free
+			cell, and #code{full}; for the large spans #code{unswept} and #code{full}. And the count of spans not swept yet (#ref{YH9.1}), the runs of free units, the phase
+			(#ref{YH6}), the queue (#ref{YH5}), and the threads
+		#item
+			A thread whose span has no free cell gives it to #code{full} and takes another, in this order
+			#list(style: "-")
+				#item: one from #code{unswept}, which it sweeps first (#ref{YH9}); without a free cell after that it goes to #code{full}, and the next one is tried
+				#item: one from #code{partial}
+				#item: a new span, if the goal allows it (#ref{YH3.7})
+				#item: else it collects (#ref{YH6.7}) and tries again
+		#item
+			A large object is made under the lock: the thread sweeps the unswept large spans, then takes a new span as in #ref{YH3.4}, which goes
+			to #code{full}. No thread owns a large span
+		#item
+			#code{ref_new} takes #code{fail} if there is still no cell after a whole collection that started after it had asked, and the
+			system gave no unit
+		#item
+			The goal is a count of octets in spans. A new span above it starts a collection. After one it is twice the octets of the cells that were
+			marked, at least 4 MiB. It grows where a collection frees too little. Proposed, and the numbers are the implementation's
+		#item
+			A span whose cells are all free after its sweep goes back to the runs (#ref{YH1.7}), so a span of any other class can be cut from it
+		#item
+			#code{ref_new} is a safepoint first (#ref{YH7.1}), and takes the cell after it. So the new object is made by the copy of the phase that
+			the thread goes on with, and is no root of that safepoint
+
+#section{Marks}
+	#list(indexed: #t)
+		#item
+			An object is white with neither bit, grey with #code{seen} alone, black with both. During a collection the black ones
+			are done, the grey ones wait in the queue, and a white one at its end is free
+		#item
+			Both bits are set by an atomic #code{or} that gives the old word: who finds the bit not set has set it, and nobody else
+			has. A plain load before it saves the #code{or} where the bit is there already
+			#list(style: "-")
+				#item: #code{linux-amd64}: #code{lock bts}
+				#item: WASM with threads: #code{i64.atomic.rmw.or}
+		#item
+			To shade the word #code{v}: nothing if it names no object (#ref{YH1.2}). Else #code{seen} is set in the header, which is at #code{v}.
+			Who has set it puts the span into the queue (#ref{YH5.2})
+		#item
+			To scan a grey object: #code{scanned} is set, and who has set it shades the word of its header without the low 3 bits and each of
+			its slots. The slots are read 1 word at a time, atomically, so the value is 1 that was written (#ref{Y9.6})
+		#item: Octets are never read by the collector
+		#item
+			Proposed: 2 bitmaps in the header of the span take the place of the 2 bits, 1 bit per cell. Then no header of an object is written by the collector, and
+			#ref{YH5.4} and #ref{YH9.3} read words of bits and no cells
+
+#section{Queue}
+	#list(indexed: #t)
+		#item
+			What waits to be scanned is spans and not objects. The queue is a list through #code{scan_next} of the headers, so it
+			takes no memory and cannot run out of it. It is of the heap, behind the lock
+		#item
+			To put a span in: #code{queued} is set by an atomic compare and swap from 0 to 1, and who did that adds the span to the list. So a span is in the queue at most
+			once at a time, and many times in 1 collection
+		#item
+			To take one out: it leaves the list, and the count #code{scanners} of the heap grows by 1, both under the lock. The count falls when
+			the thread is done with the span
+		#item
+			To scan a span: #code{queued} is set to 0 first. Then the thread goes through the cells once and scans each grey one (#ref{YH4.4}). A
+			cell of this span that it shades itself puts the span into the queue again, as any other
+		#item
+			The order of #ref{YH5.4} matters: with the cells read before #code{queued} is 0, another thread could shade one in between, find the span
+			queued, and leave it. That object would never be scanned. In this order the worst is a span that is taken out with nothing to do
+		#item
+			2 threads may scan 1 span at once, if it was put in again meanwhile. #code{scanned} decides who scans an object (#ref{YH4.2})
+		#item
+			Each time a span comes out of the queue, a cell of it has become grey since the last time. So it comes out at most as often as
+			it has cells
+		#item
+			Known cost: a span of many cells whose objects are reached 1 by 1 is gone through once for each. #ref{YH4.6} makes each
+			of these a few words
+
+#section{Phases}
+	#list(indexed: #t)
+		#item
+			The heap is in 1 of 5 phases, in this order and around: #code{idle}, #code{prepare}, #code{mark}, #code{ending}, #code{sweep}. The phase and the number of the
+			collection are 1 word, changed by compare and swap, so 1 thread makes each step
+		#item
+			A thread has its own copy of the phase and brings it up to date at a safepoint only (#ref{YH7}). What a thread does between 2 safepoints goes by its copy
+		#item
+			#code{idle} to #code{prepare}: by the thread that starts a collection. In #code{prepare} nobody marks. It ends, as #code{mark}, when every thread
+			has the copy #code{prepare}, so every barrier is on (#ref{YH8}). Without this phase a thread that has not heard of the collection could hide a white object in a black
+			one
+		#item
+			In #code{mark} each thread shades its roots once (#ref{YH7.3}), and threads take spans from the queue and scan them (#ref{YH5}), all
+			at once, while the others run
+		#item
+			#code{mark} to #code{ending}: by a thread that finds the queue empty, #code{scanners} 0, and the roots of every thread shaded. Then every
+			thread stops at its next safepoint. When all stand, no shading is half done; if the queue is still empty and #code{scanners} is 0,
+			the phase is #code{sweep}, with the next number, else #code{mark} again. This is the only time that all threads stand, and nothing is done
+			in it but that test and #ref{YH9.1}
+		#item
+			An object made by a thread whose copy is #code{mark} or #code{ending} is born black. In all other phases it is born white: in
+			#code{prepare} too, as a thread that has not heard yet writes without a barrier, and would hide a white object in it
+		#item
+			A thread that has to collect (#ref{YH3.4}) helps with what the phase is
+			#list(style: "-")
+				#item: #code{idle}: it starts a collection
+				#item: #code{prepare}, #code{ending}: it does what a safepoint does there
+				#item
+					#code{mark}: it scans spans from the queue until that is empty, and then tries #ref{YH6.5}. If that is not to be yet, as another
+					thread scans or has not shaded its roots, it waits for the others, as at a safepoint
+				#item: #code{sweep}: it sweeps spans of any class, until 1 is free as a whole or none is left
+		#item
+			#code{sweep} to #code{idle}: when the count of spans not swept is 0. A span counts until its sweep is done. No collection starts
+			before that: a mark left on an object would hide what it names in the next one
+		#item
+			A thread that only makes objects helps too: each time it takes a span in #code{mark}, it scans 1 from the queue first. Else it could make
+			them faster than others mark. Proposed
+		#item
+			A new thread joins the threads under the lock, with the copy of the phase of the thread that starts it, which shades what it hands over
+			as a write would (#ref{YH8.1}). Its roots count as shaded where those of the starting one do. Proposed
+
+#section{Safepoints}
+	#list(indexed: #t)
+		#item
+			A safepoint is a place in the code of a thread where the heap knows all that the thread holds: the parameters of 1 block (#ref{Y8.9}).
+			#code{ref_new} is one, with the arguments it passes on (#ref{YR9.1}). The lowering puts more of them so that a thread reaches one after a
+			bounded count of ops: at least 1 in every cycle of blocks
+		#item
+			At a safepoint a thread loads the word of the phase and compares it with its copy. They are the same nearly always, and that is
+			the whole cost
+		#item
+			If they differ, it takes the new one
+			#list(style: "-")
+				#item
+					from #code{prepare} to #code{mark}: it first shades its roots, every parameter that is an #code{any}. That is as many words as
+					the block has parameters, and no stack is walked: a frame is an object (#ref{YR10.2}). It is not done again when #code{mark} comes after #code{ending}
+				#item: to #code{ending}: it says so and waits until the phase is another
+				#item: to #code{sweep}: it gives its spans to #code{unswept} (#ref{YH9.1})
+		#item
+			After its roots are shaded a thread is never looked at again in that collection. What it gets later is black, or was
+			shaded by a barrier (#ref{YH8})
+		#item
+			The time that all stand in #code{ending} is the time until the last thread reaches a safepoint
+		#item
+			A thread that may wait in the system is parked: before the call it puts what it holds into its state and marks the state as
+			parked, by a compare and swap. From then on any thread that needs a step from it does that step in its place, as #ref{YH7.3}, and takes the state by a
+			compare and swap for that time. Coming back is a safepoint: the thread takes its state again, waits while the phase is #code{ending}, and brings its copy up
+			to date before it writes a slot or makes an object. Proposed; there is 1 thread today
+
+#section{Barrier}
+	#list(indexed: #t)
+		#item
+			Marking goes on while programs write. So a write of a slot by a thread whose copy of the phase is #code{prepare},
+			#code{mark} or #code{ending} first shades the value that the slot holds and the value that it gets
+		#item
+			The old one, as another thread or the collector may not have reached what was only there. The new one, as the writer's
+			roots may not be shaded yet, and it could drop the value after the write
+		#item
+			In the other phases a write is the store alone, after a test of the copy of the phase, which is in the state of the thread
+		#item: A read has no barrier. A write of octets has none
+		#item
+			A new object needs none for its first values: its slots start empty, and each write to it is a write as any other
+		#item
+			2 writes to 1 slot at once: each shades what it read and what it wrote. A value that the other one wrote and that was never
+			read as old was shaded as new
+
+#section{Sweep}
+	#list(indexed: #t)
+		#item
+			At the step to #code{sweep} every list #code{partial} and #code{full} is joined to its #code{unswept}, which is as many steps as
+			there are classes, and the count of spans not swept is that of all spans. A thread gives its own spans to #code{unswept} at the safepoint
+			where it takes that phase (#ref{YH7.3}). So no thread makes an object in a span that is not swept, and no span is left out
+		#item
+			A span is swept by 1 thread, the one that took it from the list: lazily, when a cell of that class is asked for
+			(#ref{YH3.4}), or by a thread that needs memory (#ref{YH6.7})
+		#item
+			To sweep a span: each cell that is black becomes white, by an atomic #code{and}, and stays. Every other cell gets the header
+			0 and goes into the new list of free cells
+		#item: No object is grey at that time (#ref{YH6.5})
+		#item
+			So what a collection frees is found span by span, and a span whose class nobody asks for is swept only when memory
+			is short or the next collection wants to start (#ref{YH6.8})
+
+#section{Needs}
+	What the levels below lack today
+
+	#list(indexed: #t)
+		#item
+			#doc-ref("yair/mem_raw"): an atomic load and store of a word, #code{or} and #code{and} that give the old word, and a compare and swap
+			(#ref{YMD6})
+		#item
+			#ref{YT8}: a way to give the memory of claimed units back and keep their addresses, the reverse of #code{pages_claim}
+		#item
+			A state per thread that a block reaches without a load from an object, and a lock
+		#item
+			The baseline compiler: safepoints at blocks, the barrier at each write of a slot, and the layout of #ref{YH2}
+
+#index-sections(#f)
+
+#section{Open}
+	#list(prefix: "D")
+		#item
+			What the rest of the header is for (#ref{YH2.4}), and where the kind of an object is kept when there are more kinds than marks in the
+			counts: the kind 7, the opaque one and the sealed one are to be told apart
+		#item
+			Older items that this differs from, to be brought in line: #ref{YR11.1} has the kind and the counts in the header; #ref{YR14.8} has a
+			collection in makers only and 1 ghost for the whole heap, and here other threads mark at any time; #ref{Y9.6} has a write of a slot as a
+			plain store in every backend. Who has the right to a header, to the header of a span, and to a slot that the collector reads
+		#item: When free runs go back to the system (#ref{YH1.7})
+		#item
+			A large object is scanned in 1 piece. For 1 of many slots a place to go on from, in the header of its span, lets 2 threads share
+			it and lets a helper stop
+		#item
+			A list of spans per thread before the queue of the heap, so that the lock is taken less often. At #code{ending} each thread
+			gives its list to the heap
+		#item: Weak references (#ref{YR12.1}): they are emptied at #ref{YH6.5}, not designed
+		#item
+			What #code{ref_new} promises a deterministic program (#ref{YR9.1}): with classes, a count of octets asked for doesn't say
+			whether a cell is there
+		#item
+			#code{wasip1} has no threads, and a build for 1 thread needs no atomic access, no #code{prepare} and no #code{ending}. Whether that is
+			1 source with the other
+		#item
+			Code made at run time (#ref{YR11.5}): a #code{code} value in a slot is skipped (#ref{YH1.2}), so nothing here keeps a unit of code or
+			frees one. There is no such code yet
+		#item
+			The layout of #ref{YH2.2} against 1 where the address is that of octet 0 and the slots are below it, as today: then no access needs a count, and the
+			collector, which goes through cells, has to find the counts from the start of a cell, by the address of the object in the rest of
+			its header
+		#item: A compare and swap of a slot (#ref{YRD8}) needs a barrier of its own

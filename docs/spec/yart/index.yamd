@@ -1,4 +1,5 @@
 #use(std/code)
+#use(std/toctree)
 #use(std/xref)
 #index-prefix("YT")
 
@@ -8,6 +9,9 @@ The contracts between a program and the platform it runs on. #code{yart} holds n
 is handed all that it may do outside itself (#ref{ADR21}). It is proven against these contracts, and #code{yart-impl} of a
 platform is proven to provide them. A direction; the contracts are not written as formulas yet. Terms are those of
 #doc-ref("yair/core")
+
+#toctree(depth: 1)
+	heap.yamd
 
 #index-sections
 
