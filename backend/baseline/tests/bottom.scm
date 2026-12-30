@@ -41,7 +41,7 @@
 			((= k 21) (is (list 'bWord (N y)) 64))
 			((= k 22) (is (list 'bCode 'Nil (N y)) 0))
 			((= k 23) (is (list 'bLoad (N y) (N 1)) 8))
-			((< k 26) (is (list 'bLoad (N y) (N (if (and wild? (= odd 2)) 4 8))) (if (and wild? (= odd 2)) 32 64)))
+			((< k 26) (is (list 'bLoad (N y) (N (if (and wild? (= odd 2)) 3 8))) (if (and wild? (= odd 2)) 24 64)))
 			((= k 26) (is (list 'bRead (N y) (N z) (N w)) 64))
 			((= k 27) (is (list 'bWrite (N y) (N z) (N w)) 64))
 			((= k 28) (is (list 'bMmap (N y)) 64))
@@ -328,6 +328,8 @@
 				(list 37 0 1 0 1 0 0 0 any) '(38 64 0 2 0 0 0 7) '(59 0 0 0 2 0 0 0) '(37 0 0 0 2 0 0 0) '(38 64 0 1 0 0 0 9) '(59 0 0 0 1 0 0 0))))
 		# a jump that would go 1 block too far
 		(cons '(2 2) (raw-records 3 0 (list '(0 0 0 0 0 0 0 0) '(57 0 0 0 1 0 0 0) '(0 0 0 0 1 0 0 0) '(1 64 0 1 0 0 0 1) '(22 0 0 0 1 0 0 0) '(0 0 0 0 2 0 0 0) '(1 64 0 1 0 0 0 2) '(22 0 0 0 1 0 0 0))))
+		# accesses of 0, 3, 5 and 16 octets
+		(in-bottom 6 '(13 0 0 2 1 0 0 0)) (in-bottom 6 '(13 3 0 2 1 0 0 0)) (in-bottom 6 '(14 5 0 0 1 1 0 0)) (in-bottom 6 '(14 16 0 0 1 1 0 0))
 		# products and divisions: a name that is too high in each place, and a width of 0
 		(in-bottom 5 '(23 64 0 4096 1 1 0 0)) (in-bottom 5 '(23 64 0 2 4096 1 0 0)) (in-bottom 5 '(23 64 0 2 1 4096 0 0)) (in-bottom 6 '(23 0 0 2 3 1 0 0))
 		# a call of Linux: its number, 2 names in the list, 1 that is too high there

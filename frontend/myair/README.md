@@ -6,7 +6,7 @@ All of YAIR's text can be used too and comes out unchanged. What is wrong in a u
 
 ## Programs
 
-- `(define NAME N)`: a number. Numbers known here: numerals, such names, `(size S)`, `(offset S F)`, and `+ - * << >>` of them
+- `(define NAME N)`: a number. Numbers known here: numerals, such names, `(size S)`, `(offset S F)`, `(chars "TEXT")` for up to 8 octets, the first one the lowest, and `+ - * << >>` of them
 - `(struct NAME FIELD ...)`, or `(struct (NAME START) FIELD ...)` for fields from the offset START on. FIELD is NAME with 8
   octets or (NAME OCTETS); only fields of 1 or 8 octets can be read and written
 - `(macro (NAME ARG ...) TEMPLATE)`: for expressions and items. It uses only macros before it. What the template sets itself, a `let`, a

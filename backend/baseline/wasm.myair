@@ -234,13 +234,15 @@
 (block wasm-load (A)
 	(a-name (item a)) (a-name (item b)) (an-access (item n))
 	(get-low (item b))
-	(emit (if (= (item n) 1) #x31 #x29) 3)
+	(let n (item n))
+	(emit (if (= n 1) #x31 (if (= n 2) #x33 (if (= n 4) #x35 #x29))) 3)
 	(put (item a) (* (item n) 8)))
 (block wasm-store (A)
 	(a-name (item b)) (a-name (item c)) (an-access (item n))
 	(get-low (item b))
 	(get-name! (item c))
-	(emit (if (= (item n) 1) #x3C #x37) 3)
+	(let n (item n))
+	(emit (if (= n 1) #x3C (if (= n 2) #x3D (if (= n 4) #x3E #x37))) 3)
 	(jump next (A)))
 
 # -- The host

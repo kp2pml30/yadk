@@ -453,22 +453,27 @@
 
 # -- Memory
 
+# as `emit-memory`, for 4 octets
+(macro (emit-memory-4 o r b) (emit (+ (- (rex r b) 8) (<< o 8) (<< (modrm 64 r b) 16)) 4))
+# MOVZX for 1 and 2 octets; a MOV of 4 clears the rest of the register too
 (block sink-load (A)
-	(let n (item n))
-	(a-name (item a)) (a-name (item b))
-	(wanted (if (= n 1) 1 (= n 8)) bad-width)
+	(a-name (item a)) (a-name (item b)) (an-access (item n))
 	(let r (call take (A)))
 	(let b (call fetch (A (item b) 1)))
-	(if (= (item n) 1) (emit (+ (rex r b) #xB60F00 (<< (modrm 64 r b) 24)) 5) (emit-memory #x8B r b))
+	(let n (item n))
+	(if (<= n 2) (emit (+ (rex r b) (<< (+ #xB50F (<< n 8)) 8) (<< (modrm 64 r b) 24)) 5)
+		(if (= n 4) (emit-memory-4 #x8B r b) (emit-memory #x8B r b)))
 	(taken (item a) (* (item n) 8)))
 (block sink-store (A)
-	(let n (item n))
-	(a-name (item b)) (a-name (item c))
-	(wanted (if (= n 1) 1 (= n 8)) bad-width)
+	(a-name (item b)) (a-name (item c)) (an-access (item n))
 	(let b (call fetch (A (item b) 1)))
 	(let r (call fetch (A (item c) 0)))
-	(let o (if (= (item n) 1) #x88 #x89))
-	(emit-memory o r b)
+	(let n (item n))
+	(if (= n 1) (emit-memory #x88 r b)
+		(if (= n 8) (emit-memory #x89 r b)
+			(begin
+				(when (= n 2) (emit #x66 1))
+				(emit-memory-4 #x89 r b))))
 	(jump next (A)))
 
 # -- Linux

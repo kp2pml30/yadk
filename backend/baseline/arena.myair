@@ -238,7 +238,7 @@
 # a name that is not below `names`; in rank 1, 0 or one of the last 2, for `op-new` of the last 3, or 6 with a collector; in rank 2, one that
 # is not set, or that isn't the next one or below 4086
 (define bad-name 5)
-# an operand's width that isn't that of the op; a width that is not 1 to 64, though a parameter may have more; an access of octets other than 1 or 8
+# an operand's width that isn't that of the op; a width that is not 1 to 64, though a parameter may have more; an access of octets other than 1, 2, 4 or 8
 # a float that has not 32 or 64 bits, or one that becomes a float of its own width
 (define bad-width 6)
 # too many words in a list, more than 8192 for `op-new` with a collector, for WASM more than 1000 parameters or arguments, another number than the op needs in rank 2, or for a call: at most 1 for Linux, for WASM as many as the function has operands
@@ -280,7 +280,7 @@
 (macro (wanted c why) (unless c (jump refused (A why))))
 (macro (a-name x) (wanted (< x names) bad-name))
 (macro (a-width n) (wanted (< (- n 1) 64) bad-width))
-(macro (an-access n) (wanted (if (= n 1) 1 (= n 8)) bad-width))
+(macro (an-access n) (wanted (if (<= (- n 1) 1) 1 (if (= n 4) 1 (= n 8))) bad-width))
 (macro (a-block l) (wanted (< l (state block-count)) bad-block))
 
 # What a record of each op uses: all else in it is 0, and without `in-e` it has no list

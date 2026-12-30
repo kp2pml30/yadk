@@ -109,8 +109,8 @@ With a collector there are blocks of rank 0 too, which are the collector.
 | 9 | `n a b v` | `b << v` |
 | 10 | `a b v` | `b >> v` |
 | 11, 12 | `a b` | An address in the code to a word, and back |
-| 13 | `n a b` | `n` octets at `b` |
-| 14 | `n b c` | `c` to the `n` octets at `b` |
+| 13 | `n a b` | `n` octets at `b`, a value of `8 * n` bits. Here, in 14, and in 77 and 78 below `n` is 1, 2, 4 or 8 |
+| 14 | `n b c` | The lowest `n` octets of `c` to those at `b` |
 | 15 | `b c` | The memory at `b` is forgotten, `c` octets |
 | 16 | `a b c d v` list | Linux's call `v`, below 2^31, with the arguments `b c d` and the one in the list, if there is one. `read` is the call 0 |
 | 17 | `a b c d` | Linux's `write`: the file, the address, the octets |

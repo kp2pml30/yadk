@@ -13,6 +13,8 @@
 2: b is (bv 64), not (bv 8)	(block go (a b) @ (let x (+ (int_trunc 8 a) b)) (jump go (a b)))
 2: * takes a value and a power of 2	(block go (a b) @ (linux_amd64_exit (* a 6)))
 2: not a number that is known here: b	(block go (a b) @ (linux_amd64_exit (<< a b)))
+2: chars takes at most 8 octets, here are 9	(block go (a b) @ (linux_amd64_exit (chars "123456789")))
+2: chars takes a text, not a	(block go (a b) @ (linux_amd64_exit (chars a)))
 2: no such op: and	(block go (a b) @ (linux_amd64_exit (and a b)))
 2: int_add takes 2 operands, here are 1	(block go (a b) @ (linux_amd64_exit (int_add a)))
 2: b is (bv 64), not (bv 8)	(block go (a b) @ (let x (int_mul (int_trunc 8 a) b)) (jump go (a b)))

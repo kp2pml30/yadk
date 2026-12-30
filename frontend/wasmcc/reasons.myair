@@ -1,0 +1,39 @@
+# Why a module is refused. build.sh prints the text behind the number, so each has a line of its own
+
+# -- It isn't valid, or no module
+(define bad-magic 1) # no WASM module of version 1
+(define bad-end 2) # the module, a section or a function ends too early
+(define bad-number 3) # a number in LEB128 that is too long or too large
+(define bad-size 4) # a section or a function is longer than what is in it
+(define bad-section 5) # an unknown section, or one that is there twice or not in its place
+(define bad-count 6) # not as many functions as bodies
+(define bad-form 7) # an octet that no type, limit, kind or flag has
+(define bad-name 8) # a name that is no UTF-8
+(define bad-twice 9) # 2 exports with 1 name
+(define bad-index 10) # no type, function, table, memory, global, local or label with this number
+(define bad-limits 11) # limits that are too large, or a minimum above its maximum
+(define bad-second 12) # more than 1 table or memory
+(define bad-type 13) # an operand of another type
+(define bad-stack 14) # an operand that isn't there
+(define bad-rest 15) # operands that are left at the end of a block
+(define bad-else 16) # an `else` without its `if`, or an `if` with a result and no `else`
+(define bad-align 17) # an alignment above that of the access
+(define bad-constant 18) # no constant expression
+(define bad-mutable 19) # a write to a global that can't change
+(define bad-start 20) # the start function has parameters or a result
+(define bad-op 21) # no such op
+
+# -- What WASM got later
+(define no-multi-value 32) # more than 1 result, or a block with parameters (multi-value)
+(define no-references 33) # reference types
+(define no-bulk 34) # bulk memory or a conversion that saturates
+(define no-vectors 35) # vectors (SIMD)
+(define no-threads 36) # threads, shared memory or memory of 64 bits
+(define no-exceptions 37) # exceptions
+(define no-sign-extension 39) # the ops for sign extension
+
+# -- Valid, but the compiler can't do it
+(define not-imports 49) # an import of a table, a memory or a global
+(define not-entry 50) # the exported function to run has parameters
+(define not-so-many 51) # more than 50000 locals or 1000 parameters in a function, or 10000000 elements in the table
+(define not-so-large 52) # more records than there is room for
