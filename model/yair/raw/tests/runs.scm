@@ -389,5 +389,143 @@
 				(ax_mp hh (!! eex h z))))
 		(theorem F pub raw_halt_trace () #"pr (linux_amd64_exitEvent mz) mz ∈ ym_traces (raw_prog raw_halt_block) raw_threads empty_class"
 			`(rr_traces rg_layout_set rrh_set raw_pr_set raw_prog_layout raw_halt_run
-				(!! rr_trace x y ,(ev halt 2) (lg_all_eq rrh_f8 ,(chain-cases '((0 . 2)) (λ (p) `(rr_last ,(ne halt 0 2)))))))))
-	)
+				(!! rr_trace x y ,(ev halt 2) (lg_all_eq rrh_f8 ,(chain-cases '((0 . 2)) (λ (p) `(rr_last ,(ne halt 0 2))))))))
+		# --Steps with no dependencies by control
+		(theorem F rr_const ((P L M B G D S N X K V J class) (hg #"is_set G") (hd #"is_set D") (hs #"is_set S") (hn #"is_set N") (hx #"is_set X") (hk #"is_set K") (hv #"is_set V")
+				(hj #"is_set J") (gp #"raw_pairs G") (ga #"raw_absent G X") (dp #"raw_pairs D") (da #"raw_absent D X") (b #"yb_bits K V"))
+			#"raw_here P L M B G D empty_class mz S N (yb_let X (yb_const K V) J) → raw_here P L M B (adjoin_class G (pair X (pr (yb_bv K) V))) D empty_class mz S N J"
+			(proof
+				(p #"ym_pure P L (yb_const K V) G D (pr (yb_bv K) V) empty_class" (ax_mp b (raw_const hk hv)))
+				(e1 #"yb_set G X (pr (yb_bv K) V) = adjoin_class G (pair X (pr (yb_bv K) V))" (raw_set_new hx raw_pr_set gp ga))
+				(d1 #"ym_deps_set D X empty_class = D" (raw_deps_none dp da))
+				(raw_here_pure hg hd empty_is_set raw_set0 hs hn hx raw_pr_set hj raw_pr_set empty_is_set e1 d1 p)))
+		(theorem F rr_stores ((M G D A K W H X O Q Y DB DA Z class) (kw #"pMul u8 K = W") (a #"yb_at G A (yb_bv u40) Q") (b #"yb_at G X (yb_bv W) Y")
+				(x #"ym_access Q K H O") (m #"ym_mapped M Q K") (o #"ym_store_order O") (y #"yb_bits W Y") (db #"ym_deps D X = DB") (da #"ym_deps D A = DA")
+				(c #"ym_actions kind_write Q K O Y DB DA empty_class (bytes_one Z) u1"))
+			#"raw_stores M G D empty_class A K H X O Q Y (bytes_one Z) u1"
+			(proof
+				(b1 #"T. → (yb_at G X (yb_bv (pMul u8 K)) Y ↔ yb_at G X (yb_bv W) Y)" (by congr))
+				(y1 #"T. → (yb_bits (pMul u8 K) Y ↔ yb_bits W Y)" (by congr))
+				(c1 #"T. → (ym_actions kind_write Q K O Y (ym_deps D X) (ym_deps D A) empty_class (bytes_one Z) u1 ↔ ym_actions kind_write Q K O Y DB DA empty_class (bytes_one Z) u1)" (by congr))
+				(by taut a b b1 x m o y y1 c c1 (raw_stores M G D empty_class A K H X O Q Y (bytes_one Z) u1))))
+		(theorem F rr_store ((P L M B G D S N N2 J A K H X O Q Y Z class) (hg #"is_set G") (hd #"is_set D") (hs #"is_set S") (hj #"is_set J") (ha #"is_set A") (hk #"is_set K")
+				(hh #"is_set H") (hx #"is_set X") (ho #"is_set O") (hq #"is_set Q") (hy #"is_set Y") (hz #"is_set Z") (hn #"pNat N") (n2 #"pAdd N u1 = N2") (hp #"raw_pairs S")
+				(f #"raw_stores M G D empty_class A K H X O Q Y (bytes_one Z) u1"))
+			#"raw_here P L M B G D empty_class mz S N (yb_do (ym_store A K H X O) J) → raw_here P L M B G D empty_class mz (adjoin_class S (pair N Z)) N2 J"
+			(proof
+				(a #"u = ym_state G D empty_class mz (bytes_cat S N (bytes_one Z)) (pAdd N u1) J → raw_stores M G D empty_class A K H X O Q Y (bytes_one Z) u1 → ym_do_step M G D empty_class mz S N (ym_store A K H X O) J u" (raw_do_store ha hk hh hx ho hq hy (raw_one_set hz) raw_set1))
+				(b #"ym_do_step M G D empty_class mz S N (ym_store A K H X O) J u → raw_case P L M G D empty_class mz S N (yb_do (ym_store A K H X O) J) u" (raw_case_do raw_pr_set hj))
+				(e1 #"bytes_cat S N (bytes_one Z) = adjoin_class S (pair N Z)" (raw_cat_one hn hz hp))
+				(r #"T. → ym_state G D empty_class mz (bytes_cat S N (bytes_one Z)) (pAdd N u1) J = ym_state G D empty_class mz (adjoin_class S (pair N Z)) N2 J" (by congr))
+				(t #"u = ym_state G D empty_class mz (adjoin_class S (pair N Z)) N2 J → ym_state G D empty_class mz (bytes_cat S N (bytes_one Z)) (pAdd N u1) J = ym_state G D empty_class mz (adjoin_class S (pair N Z)) N2 J → u = ym_state G D empty_class mz (bytes_cat S N (bytes_one Z)) (pAdd N u1) J" (exp (mEqTrd anl (opsSym anr))))
+				(h #"u = ym_state G D empty_class mz (adjoin_class S (pair N Z)) N2 J → T. → raw_case P L M G D empty_class mz S N (yb_do (ym_store A K H X O) J) u" (by taut f a b r t))
+				(z #"raw_here P L M B G D empty_class mz S N (yb_do (ym_store A K H X O) J) → T. → raw_here P L M B G D empty_class mz (adjoin_class S (pair N Z)) N2 J" (!! raw_here_next u hg hd empty_is_set raw_set0 hs (raw_nat_set hn) raw_pr_set h))
+				(by taut z)))
+		# --2 threads that store the octet at 8, and nothing orders them
+		(def F pub raw_race_block () class #"yb_let mz (yb_const u40 u8) (yb_let u1 (yb_const u8 u1) (yb_do (ym_store mz u1 u1 u1 ord_na) mz))")
+		(def F pub raw_race_threads () class #"adjoin_class (adjoin_class empty_class (pair u1 mz)) (pair u2 mz)")
+		(def F pub raw_race_graph () class
+			#"put_mo (put_mo (put_mo (put_po (put_po (put_node (put_node (put_node empty_class mz tid_init kind_write (ym_octet u8) ord_rlx mz excl_no) u1 u1 kind_write (ym_octet u8) ord_na u1 excl_no) u2 u2 kind_write (ym_octet u8) ord_na u1 excl_no) mz u1) mz u2) mz u1) mz u2) u1 u2")
+		(define race '("raw_race_graph" "rrr" ((0 0 w 1048576 0) (1 1 w 1048576 1 na) (2 2 w 1048576 1 na)) ((0 1) (0 2)) () ((0 1) (0 2) (1 2)) () () () ()))
+		(define F (labelled F race '((1048576 "(ym_octet u8)" . ym_pair_set)) '()))
+		(define F (add-fits F race 'rrr_fits1 1 "raw_actions1" '(1) '()))
+		(define F (add-fits F race 'rrr_fits2 2 "raw_actions1" '(2) '()))
+		(theorem F rr_race_ends ((P L M B class) (v #"value_defined M u8")) #"pr B (pr mz raw_race_block) ∈ P → raw_here P L M B raw_names0 empty_class empty_class mz raw_actions1 u1 mz"
+			(proof
+				(a #"pr B (pr mz raw_race_block) ∈ P → raw_here P L M B empty_class empty_class empty_class mz empty_class mz raw_race_block" (raw_here_start raw_pr_set))
+				(a2 #"raw_here P L M B empty_class empty_class empty_class mz empty_class mz raw_race_block → raw_here P L M B empty_class empty_class empty_class mz empty_class mz (yb_let mz (yb_const u40 u8) (yb_let u1 (yb_const u8 u1) (yb_do (ym_store mz u1 u1 u1 ord_na) mz)))" Lid)
+				(b #"raw_here P L M B empty_class empty_class empty_class mz empty_class mz (yb_let mz (yb_const u40 u8) (yb_let u1 (yb_const u8 u1) (yb_do (ym_store mz u1 u1 u1 ord_na) mz))) → raw_here P L M B raw_names1 empty_class empty_class mz empty_class mz (yb_let u1 (yb_const u8 u1) (yb_do (ym_store mz u1 u1 u1 ord_na) mz))"
+					(rr_const empty_is_set empty_is_set empty_is_set raw_set0 raw_set0 raw_set40 raw_set8 raw_pr_set raw_pairs_none raw_absent_none raw_pairs_none raw_absent_none raw_bits_address))
+				(c #"raw_here P L M B raw_names1 empty_class empty_class mz empty_class mz (yb_let u1 (yb_const u8 u1) (yb_do (ym_store mz u1 u1 u1 ord_na) mz)) → raw_here P L M B raw_names0 empty_class empty_class mz empty_class mz (yb_do (ym_store mz u1 u1 u1 ord_na) mz)"
+					(rr_const raw_is1 empty_is_set empty_is_set raw_set0 raw_set1 raw_set8 raw_set1 raw_pr_set raw_ps1 raw_new1 raw_pairs_none raw_absent_none raw_bits_octet))
+				(f #"raw_stores M raw_names0 empty_class empty_class mz u1 u1 u1 ord_na u8 u1 (bytes_one raw_wrote) u1" (ax_mp v raw_stores_here))
+				(d #"raw_here P L M B raw_names0 empty_class empty_class mz empty_class mz (yb_do (ym_store mz u1 u1 u1 ord_na) mz) → raw_here P L M B raw_names0 empty_class empty_class mz raw_actions1 u1 mz"
+					(rr_store raw_is0 empty_is_set empty_is_set raw_set0 raw_set0 raw_set1 raw_set1 raw_set1 raw_set0 raw_set8 raw_set1 ym_action_set pZeroNat rr_add0 raw_pairs_none f))
+				(by taut a a2 b c d)))
+		(theorem F rr_wf_thread ((P T T1 B K class) (p set) (bound t b k set) (ht #"is_set T1") (hb #"is_set B") (hk #"is_set K") (n #"¬ T1 = tid_init")
+				(v #"value_defined T T1 ∧ value T T1 = B") (h #"pr B (pr mz K) ∈ P"))
+			#"p = pair T1 B → ∃ t ∃ b (p = pair t b ∧ ¬ t = tid_init ∧ value T t = b ∧ value_defined T t ∧ ∃ k pr b (pr mz k) ∈ P)"
+			(proof
+				(e #"t = T1 ∧ b = B → pair t b = pair T1 B" (by congr))
+				(s #"p = pair T1 B → pair t b = pair T1 B → p = pair t b" (exp (mEqTrd anl (opsSym anr))))
+				(d #"t = T1 → ¬ t = tid_init" (rg_differ n))
+				(c1 #"t = T1 → (value_defined T t ↔ value_defined T T1)" (by congr))
+				(c2 #"t = T1 ∧ b = B → (value T t = b ↔ value T T1 = B)" (by congr))
+				(c3 #"b = B ∧ k = K → (pr b (pr mz k) ∈ P ↔ pr B (pr mz K) ∈ P)" (by congr))
+				(k1 #"k = K → b = B → pr b (pr mz k) ∈ P" (by taut c3 h))
+				(k2 #"b = B → ∃ k pr b (pr mz k) ∈ P" (!! rg_has k hk k1))
+				(g #"b = B → t = T1 ∧ p = pair T1 B → p = pair t b ∧ ¬ t = tid_init ∧ value T t = b ∧ value_defined T t ∧ ∃ k pr b (pr mz k) ∈ P" (by taut e s d c1 c2 v k2))
+				(g1 #"t = T1 ∧ p = pair T1 B → ∃ b (p = pair t b ∧ ¬ t = tid_init ∧ value T t = b ∧ value_defined T t ∧ ∃ k pr b (pr mz k) ∈ P)" (!! rg_has b hb g))
+				(g2 #"t = T1 → p = pair T1 B → ∃ b (p = pair t b ∧ ¬ t = tid_init ∧ value T t = b ∧ value_defined T t ∧ ∃ k pr b (pr mz k) ∈ P)" (by taut g1))
+				(!! rg_has t ht g2)))
+		(theorem F rr_wf ((P T M L class) (bound p t b k a v set) (hl #"is_set L") (y #"yb_layout P L")
+				(h1 #"p ∈ T → ∃ t ∃ b (p = pair t b ∧ ¬ t = tid_init ∧ value T t = b ∧ value_defined T t ∧ ∃ k pr b (pr mz k) ∈ P)")
+				(h2 #"p ∈ M → ∃ a ∃ v (p = pair a v ∧ word_below word_mod64 a ∧ word_below word_mod8 v ∧ value_defined M a)"))
+			#"ym_wf P T M"
+			(proof
+				(c #"l = L → (yb_layout P l ↔ yb_layout P L)" (by congr))
+				(y1 #"l = L → T. → yb_layout P l" (by taut y c))
+				(y2 #"T. → ∃ l yb_layout P l" (!! rg_has l hl y1))
+				(g1 #"∀ p (p ∈ T → ∃ t ∃ b (p = pair t b ∧ ¬ t = tid_init ∧ value T t = b ∧ value_defined T t ∧ ∃ k pr b (pr mz k) ∈ P))" (!! ax_gen p h1))
+				(g2 #"∀ p (p ∈ M → ∃ a ∃ v (p = pair a v ∧ word_below word_mod64 a ∧ word_below word_mod8 v ∧ value_defined M a))" (!! ax_gen p h2))
+				(r #"∀ p (p ∈ T → ∃ t ∃ b (p = pair t b ∧ ¬ t = tid_init ∧ value T t = b ∧ value_defined T t ∧ ∃ k pr b (pr mz k) ∈ P)) ∧ ∀ p (p ∈ M → ∃ a ∃ v (p = pair a v ∧ word_below word_mod64 a ∧ word_below word_mod8 v ∧ value_defined M a)) ∧ ∃ l yb_layout P l → ym_wf P T M" Lid)
+				(by taut g1 g2 y2 r)))
+		# The class of the 2 threads whose blocks are `A` and `B`
+		(theorem F rr_two_first ((A B class) (ha #"is_set A") (hb #"is_set B")) #"value_defined (adjoin_class (adjoin_class empty_class (pair u1 A)) (pair u2 B)) u1 ∧ value (adjoin_class (adjoin_class empty_class (pair u1 A)) (pair u2 B)) u1 = A"
+			(proof
+				(n #"¬ u2 = u1" (by lia))
+				(label_put_other raw_set2 raw_set1 hb n (label_put_same raw_set1 ha not_in_empty label_empty))))
+		(theorem F rr_two_last ((A B class) (ha #"is_set A") (hb #"is_set B")) #"value_defined (adjoin_class (adjoin_class empty_class (pair u1 A)) (pair u2 B)) u2 ∧ value (adjoin_class (adjoin_class empty_class (pair u1 A)) (pair u2 B)) u2 = B"
+			(proof
+				(n #"¬ u2 = u1" (by lia))
+				(label_put_same raw_set2 hb (lg_absent raw_set2 not_in_empty n) (label_put raw_set1 ha not_in_empty label_empty))))
+		(theorem F rr_ne20 () #"¬ u2 = tid_init" (proof (n #"¬ u2 = mz" (by lia)) n))
+		(theorem F pub raw_race_wf () #"ym_wf (raw_prog raw_race_block) raw_race_threads raw_mem"
+			`(!! rr_wf p t b k a v rg_layout_set raw_prog_layout
+				(lg_each_put (lg_each_put lg_each_none (!! rr_wf_thread t b k raw_set1 raw_set0 raw_pr_set rg_ne10 (rr_two_first raw_set0 raw_set0) rg_prog_has))
+					(!! rr_wf_thread t b k raw_set2 raw_set0 raw_pr_set rr_ne20 (rr_two_last raw_set0 raw_set0) rg_prog_has))
+				,(put-sets '((a1 . raw_set8) (v1 . raw_set0)) '(!! rg_mem_pair a v))))
+		(theorem F rr_first_octet0 ((M A V class) (a v set) (h #"pair A V ∈ M")) #"a = A → v = V → rr_first M (ym_octet A) v"
+			(proof
+				(s #"bytes_at M a v ↔ pair a v ∈ M" raw_at_pair)
+				(e #"a = A → ym_octet a = ym_octet A" (by congr))
+				(e1 #"ym_octet a = ym_octet A → ym_octet A = ym_octet a" Teqcom)
+				(c #"a = A ∧ v = V → (pair a v ∈ M ↔ pair A V ∈ M)" (by congr))
+				(g #"a = A ∧ v = V → ym_octet A = ym_octet a ∧ (bytes_at M a v ∨ (¬ value_defined M a ∧ word_below word_mod8 v))" (by taut e e1 s c h))
+				(g1 #"a = A ∧ v = V → ∃ b (ym_octet A = ym_octet b ∧ (bytes_at M b v ∨ (¬ value_defined M b ∧ word_below word_mod8 v)))" (by exi g a))
+				(f #"∃ b (ym_octet A = ym_octet b ∧ (bytes_at M b v ∨ (¬ value_defined M b ∧ word_below word_mod8 v))) → ∃ b (ym_octet A = ym_octet b ∧ (bytes_at M b v ∨ (¬ value_defined M b ∧ word_below word_mod8 v))) ∨ ∃ b ∃ k (ym_octet A = ym_word b k ∧ yb_bits (pMul u8 k) v ∧ ∀ i ∀ w (word_below k i ∧ pair (pAdd b i) w ∈ M → word_octet v i w)) ∨ (ym_octet A = ym_space ∧ v = ym_domain M) ∨ (ym_octet A = ym_io ∧ v = mz)" (by taut))
+				(f1 #"∃ b (ym_octet A = ym_octet b ∧ (bytes_at M b v ∨ (¬ value_defined M b ∧ word_below word_mod8 v))) → rr_first M (ym_octet A) v" f)
+				(by taut g1 f1)))
+		# The init write of an octet that `M` has
+		(theorem F rr_first_octet ((M A V class) (v set) (ha #"is_set A") (h #"pair A V ∈ M")) #"v = V → rr_first M (ym_octet A) v"
+			'(ax_mp ha (!! eex a (rr_first_octet0 h))))
+		(theorem F rr_octet8_mem () #"pair u8 mz ∈ raw_mem" (proof (a #"pair u8 mz ∈ adjoin_class empty_class (pair u8 mz)" (raw_last ym_pair_set)) a))
+		(theorem F rr_race_ever () #"ym_ever raw_race_graph raw_mem = raw_mem" `(!! rr_ever x ,(each-event race (λ (id) `(rr_loc_not ,(ev race id) rg_octet_no_space)))))
+		(theorem F rr_race_init () #"ym_init raw_race_graph raw_mem"
+			`(!! rr_init x v
+				,(each-event race (λ (id) (if (= id 0) `(!! rr_init_yes v ,(ev race 0) raw_set0 (rr_first_octet raw_set8 rr_octet8_mem)) `(rr_init_no ,(lit race "init" id)))))))
+		(theorem F rr_race_thread ((T I class) (bound s set) (hi #"is_set I") (f #"ym_fits raw_race_graph T raw_actions1 u1 I")) #"∃ s ym_thread_at (raw_prog raw_race_block) raw_layout raw_mem raw_race_graph T mz s"
+			(proof
+				(m #"value_defined raw_mem u8 ∧ value raw_mem u8 = mz" rg_mem_value)
+				(v #"value_defined raw_mem u8" (by taut m))
+				(!! rr_end s (ax_mp rg_prog_has (rr_race_ends v)) f raw_is0 empty_is_set empty_is_set raw_set0 raw_isa1 raw_set1 raw_set0 hi)))
+		(theorem F pub raw_race_run () #"ym_runs (raw_prog raw_race_block) raw_layout raw_race_threads raw_mem raw_race_graph"
+			`(!! rr_runs t x b s rrr_consistent rr_race_init rrr_f15
+				,(each-event race
+					(λ (id) (if (= id 0) `(rr_thread_init ,(ev race 0)) `(!! rr_thread_has b ,(ev race id) raw_set0 ,(if (= id 1) '(lg_still (lg_last ym_pair_set)) '(lg_last ym_pair_set))))))
+				,(chain-cases '((1 . 0) (2 . 0))
+					(λ (p)
+						`(!! rr_thread s ,(if (= (car p) 1) 'rg_ne10 'rr_ne20)
+							(!! rr_same_ever s rr_race_ever (!! rr_race_thread s (ax_mp empty_is_set ym_adjoin_set) ,(if (= (car p) 1) 'rrr_fits1 'rrr_fits2))))))))
+		(theorem F rr_race_ub ((P T M L G class) (hl #"is_set L") (hg #"is_set G") (y #"yb_layout P L") (r #"ym_runs P L T M G") (u #"raw_ub G")) #"ym_ub P T M"
+			(proof
+				(c1 #"l = L → (yb_layout P l ↔ yb_layout P L)" (by congr))
+				(c2 #"l = L ∧ g = G → (ym_runs P l T M g ↔ ym_runs P L T M G)" (by congr))
+				(c3 #"g = G → (raw_ub g ↔ raw_ub G)" (by congr))
+				(k #"g = G → l = L → (yb_layout P l ∧ ym_runs P l T M g) ∧ ((raw_ub g ∨ raw_reuse g ym_shared ∨ ym_loose g M) ∨ ∃ t ∃ b ∃ s (pair t b ∈ T ∧ ym_thread_at P l (ym_ever g M) g t b s ∧ (ym_stuck P l (ym_ever g M) s ∨ ym_wrong s)))" (by taut y r u c1 c2 c3))
+				(k1 #"l = L → ∃ g ((yb_layout P l ∧ ym_runs P l T M g) ∧ ((raw_ub g ∨ raw_reuse g ym_shared ∨ ym_loose g M) ∨ ∃ t ∃ b ∃ s (pair t b ∈ T ∧ ym_thread_at P l (ym_ever g M) g t b s ∧ (ym_stuck P l (ym_ever g M) s ∨ ym_wrong s))))" (!! rg_has g hg k))
+				(k2 #"l = L → T. → ∃ g ((yb_layout P l ∧ ym_runs P l T M g) ∧ ((raw_ub g ∨ raw_reuse g ym_shared ∨ ym_loose g M) ∨ ∃ t ∃ b ∃ s (pair t b ∈ T ∧ ym_thread_at P l (ym_ever g M) g t b s ∧ (ym_stuck P l (ym_ever g M) s ∨ ym_wrong s))))" (by taut k1))
+				(k3 #"T. → ∃ l ∃ g ((yb_layout P l ∧ ym_runs P l T M g) ∧ ((raw_ub g ∨ raw_reuse g ym_shared ∨ ym_loose g M) ∨ ∃ t ∃ b ∃ s (pair t b ∈ T ∧ ym_thread_at P l (ym_ever g M) g t b s ∧ (ym_stuck P l (ym_ever g M) s ∨ ym_wrong s))))" (!! rg_has l hl k2))
+				(z #"∃ l ∃ g ((yb_layout P l ∧ ym_runs P l T M g) ∧ ((raw_ub g ∨ raw_reuse g ym_shared ∨ ym_loose g M) ∨ ∃ t ∃ b ∃ s (pair t b ∈ T ∧ ym_thread_at P l (ym_ever g M) g t b s ∧ (ym_stuck P l (ym_ever g M) s ∨ ym_wrong s)))) → ym_ub P T M" Lid)
+				(by taut k3 z)))
+		(theorem F pub raw_race_ub () #"ym_ub (raw_prog raw_race_block) raw_race_threads raw_mem" '(rr_race_ub rg_layout_set rrr_set raw_prog_layout raw_race_run rrr_ub))))

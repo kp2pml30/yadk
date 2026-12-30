@@ -12,3 +12,15 @@ theorem raw_halt_wf: $ ym_wf (raw_prog raw_halt_block) raw_threads empty_class $
 --| It is a run from the empty memory, so the trace of 1 `exit` is one of this program
 theorem raw_halt_run: $ ym_runs (raw_prog raw_halt_block) raw_layout raw_threads empty_class raw_halt_graph $;
 theorem raw_halt_trace: $ pr (linux_amd64_exitEvent mz) mz ∈ ym_traces (raw_prog raw_halt_block) raw_threads empty_class $;
+
+--| A store of the octet 1 at the address 8, by 2 threads that both start at this block
+def raw_race_block: class = $ yb_let mz (yb_const u40 u8) (yb_let u1 (yb_const u8 u1) (yb_do (ym_store mz u1 u1 u1 ord_na) mz)) $;
+def raw_race_threads: class = $ adjoin_class (adjoin_class empty_class (pair u1 mz)) (pair u2 mz) $;
+--| The init write and the 2 stores, which only `mo` orders
+def raw_race_graph: class = $ put_mo (put_mo (put_mo (put_po (put_po (put_node (put_node (put_node empty_class
+  mz tid_init kind_write (ym_octet u8) ord_rlx mz excl_no) u1 u1 kind_write (ym_octet u8) ord_na u1 excl_no)
+  u2 u2 kind_write (ym_octet u8) ord_na u1 excl_no) mz u1) mz u2) mz u1) mz u2) u1 u2 $;
+theorem raw_race_wf: $ ym_wf (raw_prog raw_race_block) raw_race_threads raw_mem $;
+theorem raw_race_run: $ ym_runs (raw_prog raw_race_block) raw_layout raw_race_threads raw_mem raw_race_graph $;
+--| The 2 stores race
+theorem raw_race_ub: $ ym_ub (raw_prog raw_race_block) raw_race_threads raw_mem $;
