@@ -143,3 +143,8 @@
 1: an alignment is 1, 2, 4 or 8, not 3	(block b ((s (span))) (let x (span_load 8 3 s 0)) (jump b (s)))
 1: an alignment is 1, 2, 4 or 8, not 16	(block go (x) (mem_raw_store x 8 16 x na) (linux_amd64_exit x))
 1: span_load takes 4 operands, here are 3	(block b ((s (span))) (let x (span_load 8 s 0)) (jump b (s)))
+2: float_add takes words of 32 or 64 bits, not 8	(block go (a)@ (let x (float_add (int_trunc 8 a) 1)) (jump go (a)))
+2: b is (bv 64), not (bv 32)	(block go (a b)@ (let x (float_lt (int_trunc 32 a) b)) (jump go (a b)))
+2: float_sqrt takes words of 32 or 64 bits, not 1	(block go (a)@ (let x (float_sqrt (= a 1))) (jump go (a)))
+2: float_to_signed gives 32 or 64 bits, not 16	(block go (a)@ (let x (float_to_signed 16 a)) (jump go (a)))
+2: float_resize has to change the width, which is 64	(block go (a)@ (let x (float_resize 64 a)) (jump go (a)))

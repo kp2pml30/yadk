@@ -47,6 +47,7 @@
 				((bSext) (plain 34 (at 1) (at 2) 0 0))
 				((bDivs) (plain 35 (at 1) (at 2) (at 3) 0))
 				((bRems) (plain 36 (at 1) (at 2) (at 3) 0))
+				((bFloat) (record (at 1) (at 2) x (at 3) (at 4) 0 (at 5) '() r))
 				(else (error "records: no op of amd64: " f))))
 		(define (term t r)
 			(case (car t)
@@ -90,7 +91,7 @@
 			(lets ((i s (pick s 100000)) (at s (pick s 8)) (w s (choose s odd-words)) (n (length (split-records (list-tail (numbers l) 8)))))
 				(values (changed-record l (+ first (modulo i (- n first))) (λ (r) (append (take r at) (cons w (list-tail r (+ at 1)))))) s)))
 
-		# -- Programs with objects: an op of the bottom has 37 more
+		# -- Programs with objects: an op of the bottom has 37 more, or 4 if it is on floats
 
 		(define up 37)
 		(define none 199)
@@ -98,7 +99,7 @@
 		(define (object-type t) (cond ((eq? t 'oAny) any) ((eq? (car t) 'oBv) (num (cadr t))) (else 0)))
 		(define (value? f) (not (memq (car f) '(bStore bForget))))
 		(define (lifted x f r)
-			(let ((l (op x f '()))) (append (words (list (+ up (car l))) '()) (append (list-tail l 8) r))))
+			(let ((l (op x f '()))) (append (words (list (+ (car l) (if (eq? (car f) 'bFloat) 4 up))) '()) (append (list-tail l 8) r))))
 		(define (object-op x f r)
 			(define (at i) (num (list-ref f i)))
 			(define (plain o n b c d) (record o n x b c d 0 '() r))
