@@ -27,3 +27,29 @@ An exclusive read with no write is an update that failed. `ex_label` has the kin
 Kinds and orders are numbers of `logic/nat`: a model may take kinds from 3 on. A sequence of `trace` is one of `logic/seq`
 
 `elab/corpus/check.sh --test memory` proves all of it, by `tests/memory`
+
+## The Models
+
+| Model | Follows | Gate |
+|---|---|---|
+| `object/` | XC20 of Moiseenko, Meluzzi, Meleshchenko, Kabashnyi, Podkopaev, Chakraborty, "Relaxed Memory Concurrency Re-executed", POPL 2025. Ours: locations of objects, `new`, freshness | `memory-object` |
+| `raw/` | IMM of Podkopaev, Lahav, Vafeiadis, "Bridging the Gap between Programming Languages and Hardware Weak Memory Models", POPL 2019. Ours: `na` accesses with UB on a race, publication | `memory-raw` |
+| `tso/` | x86-TSO of Owens, Sarkar, Sewell, "A Better x86 Memory Model: x86-TSO", TPHOLs 2009, in the form of `TSOConsistent` of the Coq of IMM | `memory-tso` |
+| `single/` | Ours: 1 thread, for targets such as WASM without threads | `memory-tso` |
+
+| Unit | Content |
+|---|---|
+| `object/object` | Slots and octets of objects (`loc_slot`, `loc_octet`, `loc_of`), words and refs (`val_word`, `val_ref`), the kind `kind_new` with `ex_N` and `makes`; `wf_new`, `typed`, `fresh` |
+| `object/c20` | `object_sw`, `object_hb`, `object_rpo`, `object_rhb`; `object_coherent`, `object_atomic`, `object_consistent` |
+| `object/step` | `add_event`, `execute`, `config_wf`, `guided_step`, `commit_embedded`, `thread_ordered`, `re_execute`; `object_reach P G`, `object_ub P` |
+| `raw/imm` | IMM as the paper has it. The dependencies `imm_data`, `imm_addr`, `imm_ctrl`, `imm_casdep` and the strong writes `imm_Wstrong`, fields 11 to 15. The relations `imm_rs`, `imm_release`, `imm_sw`, `imm_hb`, `imm_eco`, `imm_bob`, `imm_deps`, `imm_ppo`, `imm_detour`, `imm_psc`, `imm_ar`. `imm_wf G` and `imm_consistent G` |
+| `raw/raw` | `raw_barrier`, `raw_publication G`, `raw_consistent G`, `raw_ub G` |
+| `tso/tso` | `tso_ppo`, `tso_fence`, `tso_implied`, `tso_hb`; `tso_consistent G`. No UB |
+| `single/single` | `single_consistent G`, with `rf`, `mo`, `fr` and `eco` inside `po`. No UB |
+| `single/tso` | `single_tso`: a graph of 1 thread is a graph of TSO |
+
+In `raw` and `tso` internal and external go by `po`, not by threads, as their sources have it: `rf` from an init write is internal there.
+An `na` access counts as `rlx` in the relations of `raw`; an `sc` access has no meaning of its own, only `sc` fences have.
+In `tso` every fence is an `mfence`. The kind 3 is `new` of `object`, whose start graph is the empty class
+
+That hardware has only graphs of `raw`, and that code lowered from objects has only graphs of `object`, is not proved here
