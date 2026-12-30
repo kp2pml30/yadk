@@ -1,0 +1,24 @@
+import "raw.mm0";
+import "../../../memory/exec/finite_graph.mm0";
+import "../../../memory/single/raw.mm0";
+
+--| A graph of 3 events, `raw_block` of `raw.mm0` in the thread 1: the init write of 0 to the octet 8, the store of 1 and the load that reads it
+def raw_graph: class = $ put_mo (put_rf (put_po (put_po (put_po
+  (put_event (put_event (put_event empty_class mz tid_init kind_write (ym_octet u8) ord_na mz)
+    u1 u1 kind_write (ym_octet u8) ord_na u1) u2 u1 kind_read (ym_octet u8) ord_na u1)
+  mz u1) mz u2) u1 u2) u1 u2) mz u1 $;
+theorem raw_graph_is_set: $ is_set raw_graph $;
+theorem raw_graph_consistent: $ single_consistent raw_graph ∧ raw_consistent raw_graph $;
+theorem raw_graph_no_race: $ ¬ raw_ub raw_graph $;
+--| The program whose 1 block, with the name 0, has the body `K`; its layout, a thread 1 that starts with the block, and a memory with the
+--| octet 0 at the address 8
+def raw_prog (K: class): class = $ adjoin_class empty_class (pr mz (pr mz K)) $;
+def raw_layout: class = $ adjoin_class empty_class (pr mz mz) $;
+def raw_threads: class = $ adjoin_class empty_class (pair u1 mz) $;
+def raw_mem: class = $ adjoin_class empty_class (pair u8 mz) $;
+theorem raw_prog_layout (K: class): $ yb_layout (raw_prog K) raw_layout $;
+theorem raw_prog_wf (K: class): $ is_set K $ > $ ym_wf (raw_prog K) raw_threads raw_mem $;
+--| In `raw_graph` the thread is at the end of `raw_block`, and the graph is a run
+theorem raw_events_end {s: set}: $ ∃ s (s = ym_state raw_names raw_deps (single_class u1) mz raw_actions u2 mz ∧
+  ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph u1 mz s) $;
+theorem raw_events_run: $ ym_runs (raw_prog raw_block) raw_layout raw_threads raw_mem raw_graph $;

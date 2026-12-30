@@ -1,0 +1,786 @@
+(define-library (model yair raw tests events)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (logic nat peano logic cong) congr-lemmas)
+		(only (model amd64 mem sem) bkM-nat bkM-suc bkM-lt bkM-mul)
+		(prefix (only (model yair raw tests raw) F) model/yair/raw/tests/raw:)
+		(prefix (only (model memory exec finite_graph) F) model/memory/exec/finite_graph:)
+		(prefix (only (model memory single raw) F) model/memory/single/raw:))
+	(export F)
+	(begin
+		(define F (unit "model/yair/raw/tests/events"))
+		(import-unit F model/yair/raw/tests/raw:F)
+		(import-unit F model/memory/exec/finite_graph:F)
+		(import-unit F model/memory/single/raw:F)
+		(def F pub raw_graph () class
+			#"put_mo (put_rf (put_po (put_po (put_po (put_event (put_event (put_event empty_class mz tid_init kind_write (ym_octet u8) ord_na mz) u1 u1 kind_write (ym_octet u8) ord_na u1) u2 u1 kind_read (ym_octet u8) ord_na u1) mz u1) mz u2) u1 u2) u1 u2) mz u1")
+		# From `v = A → .. → Q` for each (v . PROOF), PROOF of `is_set A`, a proof of Q
+		(define (put-sets vs p) (fold (λ (p v) `(ax_mp ,(cdr v) (!! eex ,(car v) ,p))) p vs))
+		# --The fields of the graph
+		(theorem F rg_adjoin ((C D X class) (h #"C = D")) #"adjoin_class C X = adjoin_class D X"
+			(proof
+				(c #"C = D → adjoin_class C X = adjoin_class D X" (by congr))
+				(ax_mp h c)))
+		(theorem F rg_zero_ne ((A class) (h #"pNat A")) #"¬ mz = ms A"
+			(proof
+				(a #"pNat A → ¬ ms A = mz" pPeano1)
+				(b #"mz = ms A → ms A = mz" Teqcom)
+				(by taut h a b)))
+		(theorem F rg_succ_ne ((A B class) (ha #"pNat A") (hb #"pNat B") (n #"¬ A = B")) #"¬ ms A = ms B"
+			(proof
+				(a #"pNat A → pNat B → (ms A = ms B ↔ A = B)" pPeano2)
+				(by taut ha hb n a)))
+		(theorem F rg_ne10 () #"¬ u1 = mz" (proof (by lia)))
+		(theorem F rg_ne20 () #"¬ u2 = mz" (proof (by lia)))
+		(theorem F rg_ne21 () #"¬ u2 = u1" (proof (by lia)))
+		(define (succ-nat n) (if (= n 0) 'pZeroNat `(ax_mp ,(succ-nat (- n 1)) pSuccNat)))
+		(define (succ-set n) `(raw_nat_set ,(succ-nat n)))
+		(define (succ-ne n m)
+			(cond ((= n 0) `(rg_zero_ne ,(succ-nat (- m 1)))) ((= m 0) `(ax_mp ,(succ-nat (- n 1)) pPeano1))
+				(else `(rg_succ_ne,(succ-nat (- n 1)) ,(succ-nat (- m 1)) ,(succ-ne (- n 1) (- m 1))))))
+		# The members put into a graph, the last one first: the field, and a proof that the member is a set
+		(define (event-puts set) (append (map (λ (n) (cons n 'ym_pair_set)) '(10 5 4 3 2 1)) `((0 . ,set))))
+		(define graph-puts
+			(append (map (λ (n) (cons n 'ym_pair_set)) '(8 7 6 6 6)) (append (event-puts 'raw_set2) (append (event-puts 'raw_set1) (event-puts 'raw_set0)))))
+		# A proof of `field G M = ..`, the members put into the field M
+		(define (field-of m puts)
+			(if (null? puts) 'field_empty
+				(lets ((n (caar puts)) (set (cdar puts)) (rest (field-of m (cdr puts))))
+					(if (= m n) `(Teqtr (put_field_same ,(succ-set m) ,set) (rg_adjoin ,rest))
+						`(Teqtr (put_field_other ,(succ-set n) ,(succ-set m) ,set ,(succ-ne n m)) ,rest)))))
+		(def F local rg_three () class #"adjoin_class (adjoin_class (adjoin_class empty_class mz) u1) u2")
+		(def F local rg_table ((A B C class)) class #"adjoin_class (adjoin_class (adjoin_class empty_class (pair mz A)) (pair u1 B)) (pair u2 C)")
+		(theorem F rg_E () #"ex_E raw_graph = rg_three" (field-of 0 graph-puts))
+		(theorem F rg_tids () #"ex_tids raw_graph = rg_table tid_init u1 u1" (field-of 1 graph-puts))
+		(theorem F rg_kinds () #"ex_kinds raw_graph = rg_table kind_write kind_write kind_read" (field-of 2 graph-puts))
+		(theorem F rg_locs () #"ex_locs raw_graph = rg_table (ym_octet u8) (ym_octet u8) (ym_octet u8)" (field-of 3 graph-puts))
+		(theorem F rg_ords () #"ex_ords raw_graph = rg_table ord_na ord_na ord_na" (field-of 4 graph-puts))
+		(theorem F rg_vals () #"ex_vals raw_graph = rg_table mz u1 u1" (field-of 5 graph-puts))
+		(theorem F rg_po () #"ex_po raw_graph = adjoin_class (adjoin_class (adjoin_class empty_class (pair mz u1)) (pair mz u2)) (pair u1 u2)" (field-of 6 graph-puts))
+		(theorem F rg_rf () #"ex_rf raw_graph = adjoin_class empty_class (pair u1 u2)" (field-of 7 graph-puts))
+		(theorem F rg_mo () #"ex_mo raw_graph = adjoin_class empty_class (pair mz u1)" (field-of 8 graph-puts))
+		(theorem F rg_rmw () #"ex_rmw raw_graph = empty_class" (field-of 9 graph-puts))
+		(theorem F rg_excls () #"ex_excls raw_graph = rg_table excl_no excl_no excl_no" (field-of 10 graph-puts))
+		(theorem F rg_data () #"imm_data raw_graph = empty_class" (field-of 11 graph-puts))
+		(theorem F rg_addr () #"imm_addr raw_graph = empty_class" (field-of 12 graph-puts))
+		(theorem F rg_ctrl () #"imm_ctrl raw_graph = empty_class" (field-of 13 graph-puts))
+		(theorem F rg_casdep () #"imm_casdep raw_graph = empty_class" (field-of 14 graph-puts))
+		(theorem F rg_Wstrong () #"imm_Wstrong raw_graph = empty_class" (field-of 15 graph-puts))
+		# --The labels
+		(theorem F rg_new1 () #"¬ u1 ∈ adjoin_class empty_class mz"
+			(proof
+				(m #"u1 ∈ adjoin_class empty_class mz ↔ u1 ∈ empty_class ∨ u1 = mz" (raw_in_adjoin raw_set1))
+				(n #"¬ u1 ∈ empty_class" not_in_empty)
+				(e #"¬ u1 = mz" rg_ne10)
+				(by taut m n e)))
+		(theorem F rg_new2 () #"¬ u2 ∈ adjoin_class (adjoin_class empty_class mz) u1"
+			(proof
+				(m #"u2 ∈ adjoin_class (adjoin_class empty_class mz) u1 ↔ u2 ∈ adjoin_class empty_class mz ∨ u2 = u1" (raw_in_adjoin raw_set2))
+				(m2 #"u2 ∈ adjoin_class empty_class mz ↔ u2 ∈ empty_class ∨ u2 = mz" (raw_in_adjoin raw_set2))
+				(n #"¬ u2 ∈ empty_class" not_in_empty)
+				(e #"¬ u2 = mz" rg_ne20)
+				(e2 #"¬ u2 = u1" rg_ne21)
+				(by taut m m2 n e e2)))
+		(theorem F rg_table_ok ((A B C class) (ha #"is_set A") (hb #"is_set B") (hc #"is_set C"))
+			#"function_on rg_three (rg_table A B C) ∧ domain_in rg_three (rg_table A B C)"
+			'(label_put raw_set2 hc rg_new2 (label_put raw_set1 hb rg_new1 (label_put raw_set0 ha not_in_empty label_empty))))
+		(theorem F rg_table0 ((A B C class) (ha #"is_set A") (hb #"is_set B") (hc #"is_set C")) #"value_defined (rg_table A B C) mz ∧ value (rg_table A B C) mz = A"
+			'(label_put_other raw_set2 raw_set0 hc rg_ne20 (label_put_other raw_set1 raw_set0 hb rg_ne10 (label_put_same raw_set0 ha not_in_empty label_empty))))
+		(theorem F rg_table1 ((A B C class) (ha #"is_set A") (hb #"is_set B") (hc #"is_set C")) #"value_defined (rg_table A B C) u1 ∧ value (rg_table A B C) u1 = B"
+			'(label_put_other raw_set2 raw_set1 hc rg_ne21 (label_put_same raw_set1 hb rg_new1 (label_put raw_set0 ha not_in_empty label_empty))))
+		(theorem F rg_table2 ((A B C class) (ha #"is_set A") (hb #"is_set B") (hc #"is_set C")) #"value_defined (rg_table A B C) u2 ∧ value (rg_table A B C) u2 = C"
+			'(label_put_same raw_set2 hc rg_new2 (label_put raw_set1 hb rg_new1 (label_put raw_set0 ha not_in_empty label_empty))))
+		(theorem F rg_value ((D H A V class) (e #"D = H") (v #"value_defined H A ∧ value H A = V")) #"value D A = V"
+			(proof
+				(c #"D = H → value D A = value H A" (by congr))
+				(t #"value D A = value H A → value H A = V → value D A = V" Teqtr)
+				(by taut e v c t)))
+		(theorem F rg_label ((D H class) (e #"D = H") (h #"function_on rg_three H ∧ domain_in rg_three H")) #"label_on raw_graph D"
+			(proof
+				(q #"ex_E raw_graph = rg_three" rg_E)
+				(c1 #"ex_E raw_graph = rg_three ∧ D = H → (function_on (ex_E raw_graph) D ↔ function_on rg_three H)" (by congr))
+				(c2 #"ex_E raw_graph = rg_three ∧ D = H → (domain_in (ex_E raw_graph) D ↔ domain_in rg_three H)" (by congr))
+				(by taut e h q c1 c2 (label_on raw_graph D))))
+		(theorem F rg_oct_set () #"is_set (ym_octet u8)" (proof (s #"is_set (pair mz u8)" ym_pair_set) s))
+		(theorem F rg_labels () #"wf_labels raw_graph"
+			(proof
+				(a #"label_on raw_graph (ex_tids raw_graph)" (rg_label rg_tids (rg_table_ok raw_set0 raw_set1 raw_set1)))
+				(b #"label_on raw_graph (ex_kinds raw_graph)" (rg_label rg_kinds (rg_table_ok ym_write_set ym_write_set ym_read_set)))
+				(c #"label_on raw_graph (ex_locs raw_graph)" (rg_label rg_locs (rg_table_ok rg_oct_set rg_oct_set rg_oct_set)))
+				(d #"label_on raw_graph (ex_ords raw_graph)" (rg_label rg_ords (rg_table_ok raw_set0 raw_set0 raw_set0)))
+				(e #"label_on raw_graph (ex_vals raw_graph)" (rg_label rg_vals (rg_table_ok raw_set0 raw_set1 raw_set1)))
+				(f #"label_on raw_graph (ex_excls raw_graph)" (rg_label rg_excls (rg_table_ok raw_set0 raw_set0 raw_set0)))
+				(by taut a b c d e f (wf_labels raw_graph))))
+		(def F local rg_event ((X T K V class)) wff
+			#"(ex_tid raw_graph X = T ∧ ex_kind raw_graph X = K) ∧ (ex_loc raw_graph X = ym_octet u8 ∧ ex_ord raw_graph X = ord_na) ∧ (ex_val raw_graph X = V ∧ ex_excl raw_graph X = excl_no)")
+		(define (event-at t)
+			(define (at field . sets) `(rg_value ,field (,t . ,sets)))
+			`(iani (iani (iani ,(at 'rg_tids 'raw_set0 'raw_set1 'raw_set1) ,(at 'rg_kinds 'ym_write_set 'ym_write_set 'ym_read_set))
+				(iani ,(at 'rg_locs 'rg_oct_set 'rg_oct_set 'rg_oct_set) ,(at 'rg_ords 'raw_set0 'raw_set0 'raw_set0)))
+				(iani ,(at 'rg_vals 'raw_set0 'raw_set1 'raw_set1) ,(at 'rg_excls 'raw_set0 'raw_set0 'raw_set0))))
+		(theorem F rg_event0 () #"rg_event mz tid_init kind_write mz" (event-at 'rg_table0))
+		(theorem F rg_event1 () #"rg_event u1 u1 kind_write u1" (event-at 'rg_table1))
+		(theorem F rg_event2 () #"rg_event u2 u1 kind_read u1" (event-at 'rg_table2))
+		(theorem F rg_event_at ((A T K V class) (x set) (h #"rg_event A T K V")) #"x = A → rg_event x T K V"
+			(proof
+				(c #"x = A → (rg_event x T K V ↔ rg_event A T K V)" (by congr))
+				(by taut c h)))
+		(theorem F rg_is ((x set)) #"(x = mz → rg_event x tid_init kind_write mz) ∧ (x = u1 → rg_event x u1 kind_write u1) ∧ (x = u2 → rg_event x u1 kind_read u1)"
+			'(iani (iani (rg_event_at rg_event0) (rg_event_at rg_event1)) (rg_event_at rg_event2)))
+		# --The events, by their numbers
+		(theorem F rg_in_E ((x set)) #"x ∈ ex_E raw_graph ↔ x = mz ∨ x = u1 ∨ x = u2"
+			(proof
+				(q #"ex_E raw_graph = rg_three" rg_E)
+				(c #"ex_E raw_graph = rg_three → (x ∈ ex_E raw_graph ↔ x ∈ rg_three)" (by congr))
+				(a #"x ∈ rg_three ↔ x ∈ adjoin_class (adjoin_class empty_class mz) u1 ∨ x = u2" in_adjoin)
+				(b #"x ∈ adjoin_class (adjoin_class empty_class mz) u1 ↔ x ∈ adjoin_class empty_class mz ∨ x = u1" in_adjoin)
+				(d #"x ∈ adjoin_class empty_class mz ↔ x ∈ empty_class ∨ x = mz" in_adjoin)
+				(n #"¬ x ∈ empty_class" in_empty)
+				(by taut q c a b d n)))
+		(theorem F rg_differ ((A B class) (x set) (h #"¬ A = B")) #"x = A → ¬ x = B"
+			(proof
+				(t #"x = A → x = B → A = B" Teqtr3)
+				(by taut t h)))
+		(theorem F rg_numbers ((x set)) #"(x = mz → ¬ x = u1) ∧ (x = mz → ¬ x = u2) ∧ (x = u1 → ¬ x = u2)"
+			'(iani (iani (rg_differ raw_ne01) (rg_differ raw_ne02)) (rg_differ raw_ne12)))
+		(theorem F rg_in_init ((x set)) #"x ∈ ex_init raw_graph ↔ x = mz"
+			(proof
+				(m #"x ∈ ex_init raw_graph ↔ x ∈ ex_E raw_graph ∧ ex_tid raw_graph x = tid_init" in_ex_init)
+				(e #"x ∈ ex_E raw_graph ↔ x = mz ∨ x = u1 ∨ x = u2" rg_in_E)
+				(i #"(x = mz → rg_event x tid_init kind_write mz) ∧ (x = u1 → rg_event x u1 kind_write u1) ∧ (x = u2 → rg_event x u1 kind_read u1)" rg_is)
+				(t #"ex_tid raw_graph x = u1 → ex_tid raw_graph x = tid_init → u1 = tid_init" Teqtr3)
+				(n #"¬ u1 = tid_init" rg_ne10)
+				(by taut m e i t n (rg_event x tid_init kind_write mz) (rg_event x u1 kind_write u1) (rg_event x u1 kind_read u1))))
+		(theorem F rg_in_kinds ((x set)) #"(x ∈ ex_W raw_graph ↔ x = mz ∨ x = u1) ∧ (x ∈ ex_R raw_graph ↔ x = u2) ∧ ¬ x ∈ ex_F raw_graph"
+			(proof
+				(w #"x ∈ ex_W raw_graph ↔ x ∈ ex_E raw_graph ∧ ex_kind raw_graph x = kind_write" in_ex_W)
+				(r #"x ∈ ex_R raw_graph ↔ x ∈ ex_E raw_graph ∧ ex_kind raw_graph x = kind_read" in_ex_R)
+				(f #"x ∈ ex_F raw_graph ↔ x ∈ ex_E raw_graph ∧ ex_kind raw_graph x = kind_fence" in_ex_F)
+				(e #"x ∈ ex_E raw_graph ↔ x = mz ∨ x = u1 ∨ x = u2" rg_in_E)
+				(i #"(x = mz → rg_event x tid_init kind_write mz) ∧ (x = u1 → rg_event x u1 kind_write u1) ∧ (x = u2 → rg_event x u1 kind_read u1)" rg_is)
+				(t1 #"ex_kind raw_graph x = kind_read → ex_kind raw_graph x = kind_write → kind_read = kind_write" Teqtr3)
+				(t2 #"ex_kind raw_graph x = kind_read → ex_kind raw_graph x = kind_fence → kind_read = kind_fence" Teqtr3)
+				(t3 #"ex_kind raw_graph x = kind_write → ex_kind raw_graph x = kind_fence → kind_write = kind_fence" Teqtr3)
+				(k #"¬ kind_read = kind_write ∧ ¬ kind_read = kind_fence ∧ ¬ kind_write = kind_fence" kinds_differ)
+				(n #"(x = mz → ¬ x = u1) ∧ (x = mz → ¬ x = u2) ∧ (x = u1 → ¬ x = u2)" rg_numbers)
+				(by taut w r f e i t1 t2 t3 k n (rg_event x tid_init kind_write mz) (rg_event x u1 kind_write u1) (rg_event x u1 kind_read u1))))
+		(theorem F rg_same_loc ((x y set)) #"x ∈ ex_E raw_graph ∧ y ∈ ex_E raw_graph → ex_loc raw_graph x = ex_loc raw_graph y"
+			(proof
+				(ex #"x ∈ ex_E raw_graph ↔ x = mz ∨ x = u1 ∨ x = u2" rg_in_E)
+				(ey #"y ∈ ex_E raw_graph ↔ y = mz ∨ y = u1 ∨ y = u2" rg_in_E)
+				(ix #"(x = mz → rg_event x tid_init kind_write mz) ∧ (x = u1 → rg_event x u1 kind_write u1) ∧ (x = u2 → rg_event x u1 kind_read u1)" rg_is)
+				(iy #"(y = mz → rg_event y tid_init kind_write mz) ∧ (y = u1 → rg_event y u1 kind_write u1) ∧ (y = u2 → rg_event y u1 kind_read u1)" rg_is)
+				(lx #"x ∈ ex_E raw_graph → ex_loc raw_graph x = ym_octet u8" (by taut ex ix (rg_event x tid_init kind_write mz) (rg_event x u1 kind_write u1) (rg_event x u1 kind_read u1)))
+				(ly #"y ∈ ex_E raw_graph → ex_loc raw_graph y = ym_octet u8" (by taut ey iy (rg_event y tid_init kind_write mz) (rg_event y u1 kind_write u1) (rg_event y u1 kind_read u1)))
+				(t #"ex_loc raw_graph x = ym_octet u8 → ex_loc raw_graph y = ym_octet u8 → ex_loc raw_graph x = ex_loc raw_graph y" (exp (mEqTrd anl (opsSym anr))))
+				(by taut lx ly t)))
+		(theorem F rg_related ((R S class) (a b set) (e #"R = S")) #"related R a b ↔ related S a b"
+			(proof
+				(c #"R = S → (related R a b ↔ related S a b)" (by congr))
+				(ax_mp e c)))
+		(theorem F rg_none ((R class) (a b set) (e #"R = empty_class")) #"¬ related R a b"
+			(proof
+				(c #"related R a b ↔ related empty_class a b" (rg_related e))
+				(d #"related empty_class a b ↔ pair a b ∈ empty_class" Lbiid)
+				(n #"¬ pair a b ∈ empty_class" not_in_empty)
+				(by taut c d n)))
+		(theorem F rg_po_at ((a b set)) #"related (ex_po raw_graph) a b ↔ (a = mz ∧ b = u1) ∨ (a = mz ∧ b = u2) ∨ (a = u1 ∧ b = u2)"
+			(proof
+				(e #"related (ex_po raw_graph) a b ↔ related (adjoin_class (adjoin_class (adjoin_class empty_class (pair mz u1)) (pair mz u2)) (pair u1 u2)) a b" (rg_related rg_po))
+				(c #"related (adjoin_class (adjoin_class (adjoin_class empty_class (pair mz u1)) (pair mz u2)) (pair u1 u2)) a b ↔ related (adjoin_class (adjoin_class empty_class (pair mz u1)) (pair mz u2)) a b ∨ (a = u1 ∧ b = u2)" (related_adjoin raw_set1 raw_set2))
+				(d #"related (adjoin_class (adjoin_class empty_class (pair mz u1)) (pair mz u2)) a b ↔ related (adjoin_class empty_class (pair mz u1)) a b ∨ (a = mz ∧ b = u2)" (related_adjoin raw_set0 raw_set2))
+				(f #"related (adjoin_class empty_class (pair mz u1)) a b ↔ related empty_class a b ∨ (a = mz ∧ b = u1)" (related_adjoin raw_set0 raw_set1))
+				(n #"¬ related empty_class a b" (rg_none mEqId))
+				(by taut e c d f n)))
+		(theorem F rg_rf_at ((a b set)) #"related (ex_rf raw_graph) a b ↔ a = u1 ∧ b = u2"
+			(proof
+				(e #"related (ex_rf raw_graph) a b ↔ related (adjoin_class empty_class (pair u1 u2)) a b" (rg_related rg_rf))
+				(f #"related (adjoin_class empty_class (pair u1 u2)) a b ↔ related empty_class a b ∨ (a = u1 ∧ b = u2)" (related_adjoin raw_set1 raw_set2))
+				(n #"¬ related empty_class a b" (rg_none mEqId))
+				(by taut e f n)))
+		(theorem F rg_mo_at ((a b set)) #"related (ex_mo raw_graph) a b ↔ a = mz ∧ b = u1"
+			(proof
+				(e #"related (ex_mo raw_graph) a b ↔ related (adjoin_class empty_class (pair mz u1)) a b" (rg_related rg_mo))
+				(f #"related (adjoin_class empty_class (pair mz u1)) a b ↔ related empty_class a b ∨ (a = mz ∧ b = u1)" (related_adjoin raw_set0 raw_set1))
+				(n #"¬ related empty_class a b" (rg_none mEqId))
+				(by taut e f n)))
+		# --The graph is well formed
+		(theorem F rg_of_event ((A class) (ha #"is_set A") (h #"A = mz ∨ A = u1 ∨ A = u2")) #"A ∈ ex_E raw_graph"
+			(proof
+				(m #"x ∈ ex_E raw_graph ↔ x = mz ∨ x = u1 ∨ x = u2" rg_in_E)
+				(c #"x = A → (x ∈ ex_E raw_graph ↔ A ∈ ex_E raw_graph)" (by congr))
+				(c0 #"x = A → (x = mz ↔ A = mz)" (by congr))
+				(c1 #"x = A → (x = u1 ↔ A = u1)" (by congr))
+				(c2 #"x = A → (x = u2 ↔ A = u2)" (by congr))
+				(k #"x = A → A ∈ ex_E raw_graph" (by taut m c c0 c1 c2 h))
+				(ax_mp ha (!! eex x k))))
+		(theorem F rg_of_write ((A class) (ha #"is_set A") (h #"A = mz ∨ A = u1")) #"A ∈ ex_W raw_graph"
+			(proof
+				(m #"(x ∈ ex_W raw_graph ↔ x = mz ∨ x = u1) ∧ (x ∈ ex_R raw_graph ↔ x = u2) ∧ ¬ x ∈ ex_F raw_graph" rg_in_kinds)
+				(c #"x = A → (x ∈ ex_W raw_graph ↔ A ∈ ex_W raw_graph)" (by congr))
+				(c0 #"x = A → (x = mz ↔ A = mz)" (by congr))
+				(c1 #"x = A → (x = u1 ↔ A = u1)" (by congr))
+				(k #"x = A → A ∈ ex_W raw_graph" (by taut m c c0 c1 h))
+				(ax_mp ha (!! eex x k))))
+		(theorem F rg_in0 () #"mz ∈ ex_E raw_graph" (proof (e #"mz = mz" mEqId) (h #"mz = mz ∨ mz = u1 ∨ mz = u2" (by taut e)) (rg_of_event raw_set0 h)))
+		(theorem F rg_in1 () #"u1 ∈ ex_E raw_graph" (proof (e #"u1 = u1" mEqId) (h #"u1 = mz ∨ u1 = u1 ∨ u1 = u2" (by taut e)) (rg_of_event raw_set1 h)))
+		(theorem F rg_in2 () #"u2 ∈ ex_E raw_graph" (proof (e #"u2 = u2" mEqId) (h #"u2 = mz ∨ u2 = u1 ∨ u2 = u2" (by taut e)) (rg_of_event raw_set2 h)))
+		(theorem F rg_write0 () #"mz ∈ ex_W raw_graph" (proof (e #"mz = mz" mEqId) (h #"mz = mz ∨ mz = u1" (by taut e)) (rg_of_write raw_set0 h)))
+		(theorem F rg_write1 () #"u1 ∈ ex_W raw_graph" (proof (e #"u1 = u1" mEqId) (h #"u1 = mz ∨ u1 = u1" (by taut e)) (rg_of_write raw_set1 h)))
+		(theorem F rg_on ((C R S class) (e #"R = S") (h #"relation_on C S")) #"relation_on C R"
+			(proof
+				(c #"R = S → (relation_on C R ↔ relation_on C S)" (by congr))
+				(by taut e h c)))
+		(theorem F rg_wf_finite () #"finite (ex_E raw_graph)"
+			(proof
+				(f #"finite rg_three" (finite_put raw_set2 (finite_put raw_set1 (finite_put raw_set0 finite_empty))))
+				(q #"ex_E raw_graph = rg_three" rg_E)
+				(c #"ex_E raw_graph = rg_three → (finite (ex_E raw_graph) ↔ finite rg_three)" (by congr))
+				(by taut f q c)))
+		(theorem F rg_po_order () #"strict_order (ex_E raw_graph) (ex_po raw_graph)"
+			(proof
+				(o #"relation_on (ex_E raw_graph) (ex_po raw_graph)"
+					(rg_on rg_po (relation_on_adjoin raw_set1 raw_set2 rg_in1 rg_in2 (relation_on_adjoin raw_set0 raw_set2 rg_in0 rg_in2 (relation_on_adjoin raw_set0 raw_set1 rg_in0 rg_in1 relation_on_empty)))))
+				(p0 #"related (ex_po raw_graph) x x ↔ (x = mz ∧ x = u1) ∨ (x = mz ∧ x = u2) ∨ (x = u1 ∧ x = u2)" rg_po_at)
+				(p1 #"related (ex_po raw_graph) x y ↔ (x = mz ∧ y = u1) ∨ (x = mz ∧ y = u2) ∨ (x = u1 ∧ y = u2)" rg_po_at)
+				(p2 #"related (ex_po raw_graph) y z ↔ (y = mz ∧ z = u1) ∨ (y = mz ∧ z = u2) ∨ (y = u1 ∧ z = u2)" rg_po_at)
+				(p3 #"related (ex_po raw_graph) x z ↔ (x = mz ∧ z = u1) ∨ (x = mz ∧ z = u2) ∨ (x = u1 ∧ z = u2)" rg_po_at)
+				(nx #"(x = mz → ¬ x = u1) ∧ (x = mz → ¬ x = u2) ∧ (x = u1 → ¬ x = u2)" rg_numbers)
+				(ny #"(y = mz → ¬ y = u1) ∧ (y = mz → ¬ y = u2) ∧ (y = u1 → ¬ y = u2)" rg_numbers)
+				(i #"¬ related (ex_po raw_graph) x x" (by taut p0 nx))
+				(i2 #"irreflexive (ex_po raw_graph)" (!! ax_gen x i))
+				(t #"related (ex_po raw_graph) x y ∧ related (ex_po raw_graph) y z → related (ex_po raw_graph) x z" (by taut p1 p2 p3 ny))
+				(t2 #"transitive (ex_po raw_graph)" (!! ax_gen x (!! ax_gen y (!! ax_gen z t))))
+				(by taut o i2 t2 (strict_order (ex_E raw_graph) (ex_po raw_graph)))))
+		(theorem F rg_in_thread ((x t set)) #"x ∈ ex_thread raw_graph t ∧ ¬ t = tid_init → (x = u1 ∨ x = u2) ∧ t = u1"
+			(proof
+				(m #"x ∈ ex_thread raw_graph t ↔ x ∈ ex_E raw_graph ∧ ex_tid raw_graph x = t" in_ex_thread)
+				(e #"x ∈ ex_E raw_graph ↔ x = mz ∨ x = u1 ∨ x = u2" rg_in_E)
+				(i #"(x = mz → rg_event x tid_init kind_write mz) ∧ (x = u1 → rg_event x u1 kind_write u1) ∧ (x = u2 → rg_event x u1 kind_read u1)" rg_is)
+				(t0 #"ex_tid raw_graph x = t → ex_tid raw_graph x = tid_init → t = tid_init" Teqtr3)
+				(t1 #"ex_tid raw_graph x = t → ex_tid raw_graph x = u1 → t = u1" Teqtr3)
+				(by taut m e i t0 t1 (rg_event x tid_init kind_write mz) (rg_event x u1 kind_write u1) (rg_event x u1 kind_read u1))))
+		(theorem F rg_wf_po () #"wf_po raw_graph"
+			(proof
+				(o #"strict_order (ex_E raw_graph) (ex_po raw_graph)" rg_po_order)
+				(p #"related (ex_po raw_graph) x y ↔ (x = mz ∧ y = u1) ∨ (x = mz ∧ y = u2) ∨ (x = u1 ∧ y = u2)" rg_po_at)
+				(p2 #"related (ex_po raw_graph) y x ↔ (y = mz ∧ x = u1) ∨ (y = mz ∧ x = u2) ∨ (y = u1 ∧ x = u2)" rg_po_at)
+				(hx #"x ∈ ex_thread raw_graph t ∧ ¬ t = tid_init → (x = u1 ∨ x = u2) ∧ t = u1" rg_in_thread)
+				(hy #"y ∈ ex_thread raw_graph t ∧ ¬ t = tid_init → (y = u1 ∨ y = u2) ∧ t = u1" rg_in_thread)
+				(s1 #"x = u1 → y = u1 → x = y" (exp (mEqTrd anl (opsSym anr))))
+				(s2 #"x = u2 → y = u2 → x = y" (exp (mEqTrd anl (opsSym anr))))
+				(a #"¬ t = tid_init → (x ∈ ex_thread raw_graph t ∧ y ∈ ex_thread raw_graph t ∧ ¬ x = y → related (ex_po raw_graph) x y ∨ related (ex_po raw_graph) y x)" (by taut p p2 hx hy s1 s2))
+				(a2 #"¬ t = tid_init → total_on (ex_thread raw_graph t) (ex_po raw_graph)" (!! iald x (!! iald y a)))
+				(a3 #"∀ t (¬ t = tid_init → total_on (ex_thread raw_graph t) (ex_po raw_graph))" (!! ax_gen t a2))
+				(ix #"x ∈ ex_init raw_graph ↔ x = mz" rg_in_init)
+				(iy #"y ∈ ex_init raw_graph ↔ y = mz" rg_in_init)
+				(ey #"y ∈ ex_E raw_graph ↔ y = mz ∨ y = u1 ∨ y = u2" rg_in_E)
+				(b #"x ∈ ex_init raw_graph ∧ y ∈ ex_E raw_graph ∧ ¬ y ∈ ex_init raw_graph → related (ex_po raw_graph) x y" (by taut p ix iy ey))
+				(b2 #"∀ x ∀ y (x ∈ ex_init raw_graph ∧ y ∈ ex_E raw_graph ∧ ¬ y ∈ ex_init raw_graph → related (ex_po raw_graph) x y)" (!! ax_gen x (!! ax_gen y b)))
+				(vx #"(x = mz → rg_event x tid_init kind_write mz) ∧ (x = u1 → rg_event x u1 kind_write u1) ∧ (x = u2 → rg_event x u1 kind_read u1)" rg_is)
+				(vy #"(y = mz → rg_event y tid_init kind_write mz) ∧ (y = u1 → rg_event y u1 kind_write u1) ∧ (y = u2 → rg_event y u1 kind_read u1)" rg_is)
+				(ny #"(y = mz → ¬ y = u1) ∧ (y = mz → ¬ y = u2) ∧ (y = u1 → ¬ y = u2)" rg_numbers)
+				(st #"ex_tid raw_graph x = u1 → ex_tid raw_graph y = u1 → ex_tid raw_graph x = ex_tid raw_graph y" (exp (mEqTrd anl (opsSym anr))))
+				(d #"related (ex_po raw_graph) x y → (x ∈ ex_init raw_graph ∧ ¬ y ∈ ex_init raw_graph) ∨ ex_tid raw_graph x = ex_tid raw_graph y"
+					(by taut p ix iy vx vy ny st (rg_event x u1 kind_write u1) (rg_event y u1 kind_read u1)))
+				(d2 #"∀ x ∀ y (related (ex_po raw_graph) x y → (x ∈ ex_init raw_graph ∧ ¬ y ∈ ex_init raw_graph) ∨ ex_tid raw_graph x = ex_tid raw_graph y)" (!! ax_gen x (!! ax_gen y d)))
+				(iani (iani (iani o a3) b2) d2)))
+		(theorem F rg_wf_init () #"wf_init raw_graph"
+			(proof
+				(ix #"x ∈ ex_init raw_graph ↔ x = mz" rg_in_init)
+				(iy #"y ∈ ex_init raw_graph ↔ y = mz" rg_in_init)
+				(k #"(x ∈ ex_W raw_graph ↔ x = mz ∨ x = u1) ∧ (x ∈ ex_R raw_graph ↔ x = u2) ∧ ¬ x ∈ ex_F raw_graph" rg_in_kinds)
+				(a #"x ∈ ex_init raw_graph → x ∈ ex_W raw_graph" (by taut ix k))
+				(a2 #"ex_init raw_graph ⊆ ex_W raw_graph" (!! ax_gen x a))
+				(s #"x = mz → y = mz → x = y" (exp (mEqTrd anl (opsSym anr))))
+				(b #"x ∈ ex_init raw_graph ∧ y ∈ ex_init raw_graph ∧ ex_loc raw_graph x = ex_loc raw_graph y → x = y" (by taut ix iy s))
+				(b2 #"∀ x ∀ y (x ∈ ex_init raw_graph ∧ y ∈ ex_init raw_graph ∧ ex_loc raw_graph x = ex_loc raw_graph y → x = y)" (!! ax_gen x (!! ax_gen y b)))
+				(iani a2 b2)))
+		(theorem F rg_wf_rf () #"wf_rf raw_graph"
+			(proof
+				(o #"relation_on (ex_E raw_graph) (ex_rf raw_graph)" (rg_on rg_rf (relation_on_adjoin raw_set1 raw_set2 rg_in1 rg_in2 relation_on_empty)))
+				(r #"related (ex_rf raw_graph) x y ↔ x = u1 ∧ y = u2" rg_rf_at)
+				(rx #"related (ex_rf raw_graph) x z ↔ x = u1 ∧ z = u2" rg_rf_at)
+				(ry #"related (ex_rf raw_graph) y z ↔ y = u1 ∧ z = u2" rg_rf_at)
+				(p #"related (ex_po raw_graph) x y ↔ (x = mz ∧ y = u1) ∨ (x = mz ∧ y = u2) ∨ (x = u1 ∧ y = u2)" rg_po_at)
+				(kx #"(x ∈ ex_W raw_graph ↔ x = mz ∨ x = u1) ∧ (x ∈ ex_R raw_graph ↔ x = u2) ∧ ¬ x ∈ ex_F raw_graph" rg_in_kinds)
+				(ky #"(y ∈ ex_W raw_graph ↔ y = mz ∨ y = u1) ∧ (y ∈ ex_R raw_graph ↔ y = u2) ∧ ¬ y ∈ ex_F raw_graph" rg_in_kinds)
+				(ex #"x ∈ ex_E raw_graph ↔ x = mz ∨ x = u1 ∨ x = u2" rg_in_E)
+				(ey #"y ∈ ex_E raw_graph ↔ y = mz ∨ y = u1 ∨ y = u2" rg_in_E)
+				(l #"x ∈ ex_E raw_graph ∧ y ∈ ex_E raw_graph → ex_loc raw_graph x = ex_loc raw_graph y" rg_same_loc)
+				(vx #"(x = mz → rg_event x tid_init kind_write mz) ∧ (x = u1 → rg_event x u1 kind_write u1) ∧ (x = u2 → rg_event x u1 kind_read u1)" rg_is)
+				(vy #"(y = mz → rg_event y tid_init kind_write mz) ∧ (y = u1 → rg_event y u1 kind_write u1) ∧ (y = u2 → rg_event y u1 kind_read u1)" rg_is)
+				(sv #"ex_val raw_graph x = u1 → ex_val raw_graph y = u1 → ex_val raw_graph x = ex_val raw_graph y" (exp (mEqTrd anl (opsSym anr))))
+				(a #"related (ex_rf raw_graph) x y → (x ∈ ex_W raw_graph ∧ y ∈ ex_R raw_graph) ∧ (ex_loc raw_graph x = ex_loc raw_graph y ∧ ex_val raw_graph x = ex_val raw_graph y)"
+					(by taut r kx ky ex ey l vx vy sv (rg_event x u1 kind_write u1) (rg_event y u1 kind_read u1)))
+				(a2 #"∀ x ∀ y (related (ex_rf raw_graph) x y → (x ∈ ex_W raw_graph ∧ y ∈ ex_R raw_graph) ∧ (ex_loc raw_graph x = ex_loc raw_graph y ∧ ex_val raw_graph x = ex_val raw_graph y))" (!! ax_gen x (!! ax_gen y a)))
+				(s #"x = u1 → y = u1 → x = y" (exp (mEqTrd anl (opsSym anr))))
+				(b #"related (ex_rf raw_graph) x z ∧ related (ex_rf raw_graph) y z → x = y" (by taut rx ry s))
+				(b2 #"∀ x ∀ y ∀ z (related (ex_rf raw_graph) x z ∧ related (ex_rf raw_graph) y z → x = y)" (!! ax_gen x (!! ax_gen y (!! ax_gen z b))))
+				(c #"related (ex_rf raw_graph) x y ∧ ex_tid raw_graph x = ex_tid raw_graph y → related (ex_po raw_graph) x y" (by taut r p))
+				(c2 #"∀ x ∀ y (related (ex_rf raw_graph) x y ∧ ex_tid raw_graph x = ex_tid raw_graph y → related (ex_po raw_graph) x y)" (!! ax_gen x (!! ax_gen y c)))
+				(iani (iani (iani o a2) b2) c2)))
+		(theorem F rg_wf_mo () #"wf_mo raw_graph"
+			(proof
+				(o #"relation_on (ex_W raw_graph) (ex_mo raw_graph)" (rg_on rg_mo (relation_on_adjoin raw_set0 raw_set1 rg_write0 rg_write1 relation_on_empty)))
+				(m0 #"related (ex_mo raw_graph) x x ↔ x = mz ∧ x = u1" rg_mo_at)
+				(m #"related (ex_mo raw_graph) x y ↔ x = mz ∧ y = u1" rg_mo_at)
+				(m2 #"related (ex_mo raw_graph) y z ↔ y = mz ∧ z = u1" rg_mo_at)
+				(m3 #"related (ex_mo raw_graph) y x ↔ y = mz ∧ x = u1" rg_mo_at)
+				(nx #"(x = mz → ¬ x = u1) ∧ (x = mz → ¬ x = u2) ∧ (x = u1 → ¬ x = u2)" rg_numbers)
+				(ny #"(y = mz → ¬ y = u1) ∧ (y = mz → ¬ y = u2) ∧ (y = u1 → ¬ y = u2)" rg_numbers)
+				(i #"¬ related (ex_mo raw_graph) x x" (by taut m0 nx))
+				(i2 #"irreflexive (ex_mo raw_graph)" (!! ax_gen x i))
+				(t #"related (ex_mo raw_graph) x y ∧ related (ex_mo raw_graph) y z → related (ex_mo raw_graph) x z" (by taut m m2 ny))
+				(t2 #"transitive (ex_mo raw_graph)" (!! ax_gen x (!! ax_gen y (!! ax_gen z t))))
+				(s #"strict_order (ex_W raw_graph) (ex_mo raw_graph)" (iani (iani o i2) t2))
+				(ex #"x ∈ ex_E raw_graph ↔ x = mz ∨ x = u1 ∨ x = u2" rg_in_E)
+				(ey #"y ∈ ex_E raw_graph ↔ y = mz ∨ y = u1 ∨ y = u2" rg_in_E)
+				(l #"x ∈ ex_E raw_graph ∧ y ∈ ex_E raw_graph → ex_loc raw_graph x = ex_loc raw_graph y" rg_same_loc)
+				(a #"related (ex_mo raw_graph) x y → ex_loc raw_graph x = ex_loc raw_graph y" (by taut m ex ey l))
+				(a2 #"∀ x ∀ y (related (ex_mo raw_graph) x y → ex_loc raw_graph x = ex_loc raw_graph y)" (!! ax_gen x (!! ax_gen y a)))
+				(kx #"(x ∈ ex_W raw_graph ↔ x = mz ∨ x = u1) ∧ (x ∈ ex_R raw_graph ↔ x = u2) ∧ ¬ x ∈ ex_F raw_graph" rg_in_kinds)
+				(ky #"(y ∈ ex_W raw_graph ↔ y = mz ∨ y = u1) ∧ (y ∈ ex_R raw_graph ↔ y = u2) ∧ ¬ y ∈ ex_F raw_graph" rg_in_kinds)
+				(s0 #"x = mz → y = mz → x = y" (exp (mEqTrd anl (opsSym anr))))
+				(s1 #"x = u1 → y = u1 → x = y" (exp (mEqTrd anl (opsSym anr))))
+				(b #"x ∈ ex_W raw_graph ∧ y ∈ ex_W raw_graph ∧ ex_loc raw_graph x = ex_loc raw_graph y ∧ ¬ x = y → related (ex_mo raw_graph) x y ∨ related (ex_mo raw_graph) y x" (by taut m m3 kx ky s0 s1))
+				(b2 #"∀ x ∀ y (x ∈ ex_W raw_graph ∧ y ∈ ex_W raw_graph ∧ ex_loc raw_graph x = ex_loc raw_graph y ∧ ¬ x = y → related (ex_mo raw_graph) x y ∨ related (ex_mo raw_graph) y x)" (!! ax_gen x (!! ax_gen y b)))
+				(iani (iani s a2) b2)))
+		(theorem F rg_excl ((x set)) #"x ∈ ex_E raw_graph → ex_excl raw_graph x = excl_no ∧ ex_ord raw_graph x = ord_na"
+			(proof
+				(ex #"x ∈ ex_E raw_graph ↔ x = mz ∨ x = u1 ∨ x = u2" rg_in_E)
+				(vx #"(x = mz → rg_event x tid_init kind_write mz) ∧ (x = u1 → rg_event x u1 kind_write u1) ∧ (x = u2 → rg_event x u1 kind_read u1)" rg_is)
+				(by taut ex vx (rg_event x tid_init kind_write mz) (rg_event x u1 kind_write u1) (rg_event x u1 kind_read u1))))
+		(theorem F rg_wf_rmw () #"wf_rmw raw_graph"
+			(proof
+				(o #"relation_on (ex_E raw_graph) (ex_rmw raw_graph)" (rg_on rg_rmw relation_on_empty))
+				(n #"¬ related (ex_rmw raw_graph) x y" (rg_none rg_rmw))
+				(a #"related (ex_rmw raw_graph) x y → (x ∈ ex_Rex raw_graph ∧ y ∈ ex_Wex raw_graph) ∧ (related (immediate (ex_po raw_graph)) x y ∧ ex_loc raw_graph x = ex_loc raw_graph y)" (by taut n))
+				(a2 #"∀ x ∀ y (related (ex_rmw raw_graph) x y → (x ∈ ex_Rex raw_graph ∧ y ∈ ex_Wex raw_graph) ∧ (related (immediate (ex_po raw_graph)) x y ∧ ex_loc raw_graph x = ex_loc raw_graph y))" (!! ax_gen x (!! ax_gen y a)))
+				(w #"y ∈ ex_Wex raw_graph ↔ y ∈ ex_W raw_graph ∧ ex_excl raw_graph y = excl_yes" in_ex_Wex)
+				(w2 #"y ∈ ex_W raw_graph ↔ y ∈ ex_E raw_graph ∧ ex_kind raw_graph y = kind_write" in_ex_W)
+				(e #"y ∈ ex_E raw_graph → ex_excl raw_graph y = excl_no ∧ ex_ord raw_graph y = ord_na" rg_excl)
+				(t #"ex_excl raw_graph y = excl_no → ex_excl raw_graph y = excl_yes → excl_no = excl_yes" Teqtr3)
+				(ne #"¬ excl_no = excl_yes" excl_differ)
+				(b #"y ∈ ex_Wex raw_graph → ∃ x related (ex_rmw raw_graph) x y" (by taut w w2 e t ne))
+				(b2 #"∀ y (y ∈ ex_Wex raw_graph → ∃ x related (ex_rmw raw_graph) x y)" (!! ax_gen y b))
+				(ex #"x ∈ ex_E raw_graph → ex_excl raw_graph x = excl_no ∧ ex_ord raw_graph x = ord_na" rg_excl)
+				(c #"x ∈ ex_E raw_graph → ex_excl raw_graph x = excl_no ∨ (ex_excl raw_graph x = excl_yes ∧ x ∈ ex_access raw_graph)" (by taut ex))
+				(c2 #"∀ x (x ∈ ex_E raw_graph → ex_excl raw_graph x = excl_no ∨ (ex_excl raw_graph x = excl_yes ∧ x ∈ ex_access raw_graph))" (!! ax_gen x c))
+				(iani (iani (iani o a2) b2) c2)))
+		(theorem F rg_wf_orders () #"wf_orders raw_graph"
+			(proof
+				(e #"x ∈ ex_E raw_graph → ex_excl raw_graph x = excl_no ∧ ex_ord raw_graph x = ord_na" rg_excl)
+				(t #"ex_ord raw_graph x = ord_na → ex_ord raw_graph x = ord_sc → ord_na = ord_sc" Teqtr3)
+				(n #"¬ ord_na = ord_sc" (by lia))
+				(a #"x ∈ ex_E raw_graph → is_order (ex_ord raw_graph x) ∧ (x ∈ ex_access raw_graph → ¬ ex_ord raw_graph x = ord_sc)" (by taut e t n (is_order (ex_ord raw_graph x))))
+				(!! ax_gen x a)))
+		(theorem F rg_wf () #"ex_wf raw_graph"
+			'(iani (iani (iani (iani (iani (iani (iani rg_wf_finite rg_labels) rg_wf_po) rg_wf_init) rg_wf_rf) rg_wf_mo) rg_wf_rmw) rg_wf_orders))
+		(theorem F rg_complete () #"ex_complete raw_graph"
+			(proof
+				(k #"(x ∈ ex_W raw_graph ↔ x = mz ∨ x = u1) ∧ (x ∈ ex_R raw_graph ↔ x = u2) ∧ ¬ x ∈ ex_F raw_graph" rg_in_kinds)
+				(r #"related (ex_rf raw_graph) z x ↔ z = u1 ∧ x = u2" rg_rf_at)
+				(a #"z = u1 ∧ x ∈ ex_R raw_graph → related (ex_rf raw_graph) z x" (by taut k r))
+				(b #"z = u1 ∧ x ∈ ex_R raw_graph → ∃ y related (ex_rf raw_graph) y x" (by exi a z))
+				(c #"z = u1 → x ∈ ex_R raw_graph → ∃ y related (ex_rf raw_graph) y x" (by taut b))
+				(d #"x ∈ ex_R raw_graph → ∃ y related (ex_rf raw_graph) y x" (ax_mp raw_set1 (!! eex z c)))
+				(!! ax_gen x d)))
+		# --It is a graph of 1 thread
+		(theorem F rg_no_fr ((a b set)) #"¬ related (ex_fr raw_graph) a b"
+			(proof
+				(f #"related (ex_fr raw_graph) a b ↔ ∃ z (related (ex_rf raw_graph) z a ∧ related (ex_mo raw_graph) z b)" (!! related_ex_fr z))
+				(r #"related (ex_rf raw_graph) z a ↔ z = u1 ∧ a = u2" rg_rf_at)
+				(m #"related (ex_mo raw_graph) z b ↔ z = mz ∧ b = u1" rg_mo_at)
+				(n #"(z = mz → ¬ z = u1) ∧ (z = mz → ¬ z = u2) ∧ (z = u1 → ¬ z = u2)" rg_numbers)
+				(k #"related (ex_rf raw_graph) z a ∧ related (ex_mo raw_graph) z b → ¬ T." (by taut r m n))
+				(k2 #"∃ z (related (ex_rf raw_graph) z a ∧ related (ex_mo raw_graph) z b) → ¬ T." (!! eex z k))
+				(by taut f k2)))
+		(theorem F rg_single () #"single_consistent raw_graph"
+			(proof
+				(w #"ex_wf raw_graph" rg_wf)
+				(o1 #"ex_wf raw_graph → relation_on (ex_E raw_graph) (ex_rf raw_graph)" ex_rf_on)
+				(o2 #"ex_wf raw_graph → relation_on (ex_E raw_graph) (ex_mo raw_graph)" ex_mo_on)
+				(o3 #"ex_wf raw_graph → relation_on (ex_E raw_graph) (ex_fr raw_graph)" ex_fr_on)
+				(o0 #"strict_order (ex_E raw_graph) (ex_po raw_graph)" rg_po_order)
+				(u1 #"relation_on (ex_E raw_graph) (ex_po raw_graph) ∧ relation_on (ex_E raw_graph) (ex_rf raw_graph) → relation_on (ex_E raw_graph) (union_class (ex_po raw_graph) (ex_rf raw_graph))" relation_on_union)
+				(u2 #"relation_on (ex_E raw_graph) (union_class (ex_po raw_graph) (ex_rf raw_graph)) ∧ relation_on (ex_E raw_graph) (ex_mo raw_graph) → relation_on (ex_E raw_graph) (union_class (union_class (ex_po raw_graph) (ex_rf raw_graph)) (ex_mo raw_graph))" relation_on_union)
+				(u3 #"relation_on (ex_E raw_graph) (union_class (union_class (ex_po raw_graph) (ex_rf raw_graph)) (ex_mo raw_graph)) ∧ relation_on (ex_E raw_graph) (ex_fr raw_graph) → relation_on (ex_E raw_graph) (single_order raw_graph)" relation_on_union)
+				(on #"relation_on (ex_E raw_graph) (single_order raw_graph)" (by taut w o1 o2 o3 o0 u1 u2 u3 (strict_order (ex_E raw_graph) (ex_po raw_graph))))
+				(s #"related (single_order raw_graph) x y ↔ related (ex_po raw_graph) x y ∨ related (ex_rf raw_graph) x y ∨ related (ex_mo raw_graph) x y ∨ related (ex_fr raw_graph) x y" related_single_order)
+				(p #"related (ex_po raw_graph) x y ↔ (x = mz ∧ y = u1) ∨ (x = mz ∧ y = u2) ∨ (x = u1 ∧ y = u2)" rg_po_at)
+				(r #"related (ex_rf raw_graph) x y ↔ x = u1 ∧ y = u2" rg_rf_at)
+				(m #"related (ex_mo raw_graph) x y ↔ x = mz ∧ y = u1" rg_mo_at)
+				(f #"¬ related (ex_fr raw_graph) x y" rg_no_fr)
+				(k #"related (single_order raw_graph) x y → related (ex_po raw_graph) x y" (by taut s p r m f))
+				(k2 #"∀ x ∀ y (related (single_order raw_graph) x y → related (ex_po raw_graph) x y)" (!! ax_gen x (!! ax_gen y k)))
+				(sb #"relation_on (ex_E raw_graph) (single_order raw_graph) → ∀ x ∀ y (related (single_order raw_graph) x y → related (ex_po raw_graph) x y) → single_order raw_graph ⊆ ex_po raw_graph" (!! sub_of_related x y))
+				(ap #"strict_order (ex_E raw_graph) (ex_po raw_graph) → acyclic (ex_po raw_graph) ∧ closure (ex_po raw_graph) = ex_po raw_graph" strict_order_acyclic)
+				(as #"single_order raw_graph ⊆ ex_po raw_graph → acyclic (ex_po raw_graph) → acyclic (single_order raw_graph)" acyclic_sub)
+				(ac #"acyclic (single_order raw_graph)" (by taut on k2 sb ap as o0))
+				(e #"x ∈ ex_E raw_graph ↔ x = mz ∨ x = u1 ∨ x = u2" rg_in_E)
+				(v #"(x = mz → rg_event x tid_init kind_write mz) ∧ (x = u1 → rg_event x u1 kind_write u1) ∧ (x = u2 → rg_event x u1 kind_read u1)" rg_is)
+				(tt #"ex_tid raw_graph x = u1 → t = u1 → ex_tid raw_graph x = t" (exp (mEqTrd anl (opsSym anr))))
+				(t1 #"t = u1 → (x ∈ ex_E raw_graph → ex_tid raw_graph x = tid_init ∨ ex_tid raw_graph x = t)" (by taut e v tt (rg_event x tid_init kind_write mz) (rg_event x u1 kind_write u1) (rg_event x u1 kind_read u1)))
+				(t2 #"t = u1 → ∀ x (x ∈ ex_E raw_graph → ex_tid raw_graph x = tid_init ∨ ex_tid raw_graph x = t)" (!! iald x t1))
+				(t3 #"t = u1 → ∃ q ∀ x (x ∈ ex_E raw_graph → ex_tid raw_graph x = tid_init ∨ ex_tid raw_graph x = q)" (by exi t2 t))
+				(t4 #"single_thread raw_graph" (ax_mp raw_set1 (!! eex t t3)))
+				(iani (iani (iani w rg_complete) t4) ac)))
+		(theorem F rg_none_sub ((R C class) (e #"R = empty_class")) #"R ⊆ C"
+			(proof
+				(a #"R = empty_class → R ⊆ empty_class" sub_of_eq)
+				(b #"empty_class ⊆ C" empty_sub)
+				(c #"R ⊆ empty_class ∧ empty_class ⊆ C → R ⊆ C" sub_trans)
+				(by taut e a b c)))
+		(theorem F rg_imm_wf () #"imm_wf raw_graph"
+			(proof
+				(a #"imm_data raw_graph ⊆ compose (identity_on (ex_R raw_graph)) (compose (ex_po raw_graph) (identity_on (ex_W raw_graph)))" (rg_none_sub rg_data))
+				(b #"imm_addr raw_graph ⊆ compose (identity_on (ex_R raw_graph)) (compose (ex_po raw_graph) (identity_on (ex_access raw_graph)))" (rg_none_sub rg_addr))
+				(c #"imm_ctrl raw_graph ⊆ compose (identity_on (ex_R raw_graph)) (ex_po raw_graph)" (rg_none_sub rg_ctrl))
+				(d #"imm_casdep raw_graph ⊆ compose (identity_on (ex_R raw_graph)) (compose (ex_po raw_graph) (identity_on (ex_Rex raw_graph)))" (rg_none_sub rg_casdep))
+				(f #"related (compose (imm_ctrl raw_graph) (ex_po raw_graph)) x y ↔ ∃ z (related (imm_ctrl raw_graph) x z ∧ related (ex_po raw_graph) z y)" (!! related_compose z))
+				(n #"¬ related (imm_ctrl raw_graph) x z" (rg_none rg_ctrl))
+				(g #"related (imm_ctrl raw_graph) x z ∧ related (ex_po raw_graph) z y → related (imm_ctrl raw_graph) x y" (by taut n))
+				(g2 #"∃ z (related (imm_ctrl raw_graph) x z ∧ related (ex_po raw_graph) z y) → related (imm_ctrl raw_graph) x y" (!! eex z g))
+				(g3 #"related (compose (imm_ctrl raw_graph) (ex_po raw_graph)) x y → related (imm_ctrl raw_graph) x y" (by taut f g2))
+				(g4 #"compose (imm_ctrl raw_graph) (ex_po raw_graph) ⊆ imm_ctrl raw_graph" (ax_mp (!! ax_gen x (!! ax_gen y g3)) (!! compose_sub x y)))
+				(e1 #"imm_wf_deps raw_graph" (iani (iani (iani a b) (iani c g4)) d))
+				(q #"imm_Wstrong raw_graph = empty_class" rg_Wstrong)
+				(q1 #"imm_Wstrong raw_graph = empty_class → (x ∈ imm_Wstrong raw_graph ↔ x ∈ empty_class)" (by congr))
+				(q2 #"¬ x ∈ empty_class" in_empty)
+				(h #"x ∈ imm_Wstrong raw_graph → ∃ y related (ex_rmw raw_graph) y x" (by taut q q1 q2))
+				(e2 #"imm_wf_strong raw_graph" (!! ax_gen x h))
+				(ix #"x ∈ ex_init raw_graph ↔ x = mz" rg_in_init)
+				(ex #"x ∈ ex_E raw_graph ↔ x = mz ∨ x = u1 ∨ x = u2" rg_in_E)
+				(ox #"x ∈ ex_E raw_graph → ex_excl raw_graph x = excl_no ∧ ex_ord raw_graph x = ord_na" rg_excl)
+				(i #"x ∈ ex_init raw_graph → ex_ord raw_graph x = ord_na ∨ ex_ord raw_graph x = ord_rlx" (by taut ix ex ox))
+				(k #"(x ∈ ex_W raw_graph ↔ x = mz ∨ x = u1) ∧ (x ∈ ex_R raw_graph ↔ x = u2) ∧ ¬ x ∈ ex_F raw_graph" rg_in_kinds)
+				(j #"x ∈ ex_F raw_graph → at_least_acq (ex_ord raw_graph x) ∨ at_least_rel (ex_ord raw_graph x)" (by taut k))
+				(i2 #"∀ x (x ∈ ex_init raw_graph → ex_ord raw_graph x = ord_na ∨ ex_ord raw_graph x = ord_rlx)" (!! ax_gen x i))
+				(j2 #"∀ x (x ∈ ex_F raw_graph → at_least_acq (ex_ord raw_graph x) ∨ at_least_rel (ex_ord raw_graph x))" (!! ax_gen x j))
+				(e3 #"imm_wf_modes raw_graph" (iani i2 j2))
+				(iani (iani (iani rg_wf e1) e2) e3)))
+		(theorem F pub raw_graph_is_set () #"is_set raw_graph"
+			(foldr (λ (put rest) `(ax_mp ,rest (put_field_is_set ,(succ-set (car put)) ,(cdr put)))) 'empty_is_set graph-puts))
+		(theorem F pub raw_graph_consistent () #"single_consistent raw_graph ∧ raw_consistent raw_graph"
+			(proof
+				(s #"single_consistent raw_graph" rg_single)
+				(w #"imm_wf raw_graph" rg_imm_wf)
+				(r #"single_consistent raw_graph ∧ imm_wf raw_graph → raw_consistent raw_graph" single_raw)
+				(by taut s w r)))
+		(theorem F pub raw_graph_no_race () #"¬ raw_ub raw_graph" '(ax_mp rg_single single_no_ub))
+		# --A program of 1 block
+		(def F pub raw_prog ((K class)) class #"adjoin_class empty_class (pr mz (pr mz K))")
+		(def F pub raw_layout () class #"adjoin_class empty_class (pr mz mz)")
+		(def F pub raw_threads () class #"adjoin_class empty_class (pair u1 mz)")
+		(def F pub raw_mem () class #"adjoin_class empty_class (pair u8 mz)")
+		(theorem F rg_one ((A B class) (a b set) (h #"is_set B")) #"pair a b ∈ adjoin_class empty_class (pair A B) ↔ a = A ∧ b = B"
+			(proof
+				(m #"pair a b ∈ adjoin_class empty_class (pair A B) ↔ pair a b ∈ empty_class ∨ pair a b = pair A B" (raw_in_adjoin ym_pair_set))
+				(n #"¬ pair a b ∈ empty_class" not_in_empty)
+				(e #"pair a b = pair A B ↔ a = A ∧ b = B" (raw_pair_iff h))
+				(by taut m n e)))
+		(theorem F rg_in_prog ((K class) (b d set)) #"pr b d ∈ raw_prog K ↔ b = mz ∧ d = pr mz K"
+			(proof
+				(a #"pair b d ∈ adjoin_class empty_class (pair mz (pr mz K)) ↔ b = mz ∧ d = pr mz K" (rg_one raw_pr_set))
+				a))
+		(theorem F rg_in_layout ((b d set)) #"pr b d ∈ raw_layout ↔ b = mz ∧ d = mz"
+			(proof
+				(a #"pair b d ∈ adjoin_class empty_class (pair mz mz) ↔ b = mz ∧ d = mz" (rg_one raw_set0))
+				a))
+		(theorem F rg_below ((A N class) (x set) (h #"pNat A") (l #"paLT A N")) #"x = A → word_below N x"
+			(proof
+				(c #"x = A → (pNat x ↔ pNat A)" (by congr))
+				(c2 #"x = A → (paLT x N ↔ paLT A N)" (by congr))
+				(f #"pNat x → finiteNat x" lit_fin)
+				(b #"finiteNat x ∧ paLT x N → word_below N x" Lid)
+				(by taut h l c c2 f b)))
+		(theorem F pub raw_prog_layout ((K class)) #"yb_layout (raw_prog K) raw_layout"
+			(proof
+				(p1 #"pr b d ∈ raw_prog K ↔ b = mz ∧ d = pr mz K" rg_in_prog)
+				(p2 #"pr c e ∈ raw_prog K ↔ c = mz ∧ e = pr mz K" rg_in_prog)
+				(l1 #"pr b w ∈ raw_layout ↔ b = mz ∧ w = mz" rg_in_layout)
+				(l2 #"pr b c ∈ raw_layout ↔ b = mz ∧ c = mz" rg_in_layout)
+				(l3 #"pr b d ∈ raw_layout ↔ b = mz ∧ d = mz" rg_in_layout)
+				(lt #"paLT mz word_mod64" (by lia))
+				(l4 #"pr b v ∈ raw_layout ↔ b = mz ∧ v = mz" rg_in_layout)
+				(w0 #"v = mz → word_below word_mod64 v" (rg_below pZeroNat lt))
+				(a #"v = mz ∧ pr b d ∈ raw_prog K → pr b v ∈ raw_layout ∧ word_below word_mod64 v" (by taut p1 l4 w0))
+				(a2 #"v = mz ∧ pr b d ∈ raw_prog K → ∃ w (pr b w ∈ raw_layout ∧ word_below word_mod64 w)" (by exi a v))
+				(a3 #"v = mz → pr b d ∈ raw_prog K → ∃ w (pr b w ∈ raw_layout ∧ word_below word_mod64 w)" (by taut a2))
+				(a4 #"pr b d ∈ raw_prog K → ∃ w (pr b w ∈ raw_layout ∧ word_below word_mod64 w)" (ax_mp raw_set0 (!! eex v a3)))
+				(a5 #"∀ b ∀ d (pr b d ∈ raw_prog K → ∃ w (pr b w ∈ raw_layout ∧ word_below word_mod64 w))" (!! ax_gen b (!! ax_gen d a4)))
+				(s1 #"c = mz → d = mz → c = d" (exp (mEqTrd anl (opsSym anr))))
+				(f #"pr b c ∈ raw_layout → pr b d ∈ raw_layout → c = d" (by taut l2 l3 s1))
+				(f2 #"∀ b ∀ c ∀ d (pr b c ∈ raw_layout → pr b d ∈ raw_layout → c = d)" (!! ax_gen b (!! ax_gen c (!! ax_gen d f))))
+				(s2 #"d = pr mz K → e = pr mz K → d = e" (exp (mEqTrd anl (opsSym anr))))
+				(g #"pr b w ∈ raw_layout → pr c w ∈ raw_layout → pr b d ∈ raw_prog K → pr c e ∈ raw_prog K → d = e" (by taut p1 p2 s2))
+				(g2 #"∀ b ∀ c ∀ w ∀ d ∀ e (pr b w ∈ raw_layout → pr c w ∈ raw_layout → pr b d ∈ raw_prog K → pr c e ∈ raw_prog K → d = e)" (!! ax_gen b (!! ax_gen c (!! ax_gen w (!! ax_gen d (!! ax_gen e g))))))
+				(r #"∀ b ∀ d (pr b d ∈ raw_prog K → ∃ w (pr b w ∈ raw_layout ∧ word_below word_mod64 w)) ∧ ∀ b ∀ c ∀ d (pr b c ∈ raw_layout → pr b d ∈ raw_layout → c = d) ∧ ∀ b ∀ c ∀ w ∀ d ∀ e (pr b w ∈ raw_layout → pr c w ∈ raw_layout → pr b d ∈ raw_prog K → pr c e ∈ raw_prog K → d = e) → yb_layout (raw_prog K) raw_layout" Lid)
+				(by taut a5 f2 g2 r)))
+		(theorem F rg_layout_set () #"is_set raw_layout" '(ax_mp empty_is_set ym_adjoin_set))
+		(theorem F rg_thread_value () #"value_defined raw_threads u1 ∧ value raw_threads u1 = mz" '(label_put_same raw_set1 raw_set0 not_in_empty label_empty))
+		(theorem F rg_mem_value () #"value_defined raw_mem u8 ∧ value raw_mem u8 = mz" '(label_put_same raw_set8 raw_set0 not_in_empty label_empty))
+		(theorem F rg_wf_thread ((K class) (p t b k set) (bound t1 b1 k1 set)) #"t = u1 → b = mz → k = K → p ∈ raw_threads → ∃ t1 ∃ b1 (p = pair t1 b1 ∧ ¬ t1 = tid_init ∧ value raw_threads t1 = b1 ∧ value_defined raw_threads t1 ∧ ∃ k1 pr b1 (pr mz k1) ∈ raw_prog K)"
+			(proof
+				(m #"p ∈ raw_threads ↔ p ∈ empty_class ∨ p = pair u1 mz" in_adjoin)
+				(n #"¬ p ∈ empty_class" in_empty)
+				(e #"t = u1 ∧ b = mz → pair t b = pair u1 mz" (by congr))
+				(s #"p = pair u1 mz → pair t b = pair u1 mz → p = pair t b" (exp (mEqTrd anl (opsSym anr))))
+				(ne #"t = u1 → ¬ t = tid_init" (rg_differ rg_ne10))
+				(v #"value_defined raw_threads u1 ∧ value raw_threads u1 = mz" rg_thread_value)
+				(c1 #"t = u1 → (value_defined raw_threads t ↔ value_defined raw_threads u1)" (by congr))
+				(c2 #"t = u1 ∧ b = mz → (value raw_threads t = b ↔ value raw_threads u1 = mz)" (by congr))
+				(q #"pr b d ∈ raw_prog K ↔ b = mz ∧ d = pr mz K" rg_in_prog)
+				(q1 #"d = pr mz k → (pr b d ∈ raw_prog K ↔ pr b (pr mz k) ∈ raw_prog K)" (by congr))
+				(q2 #"k = K → pr mz k = pr mz K" (by congr))
+				(q3 #"d = pr mz k → pr mz k = pr mz K → d = pr mz K" Teqtr)
+				(q4 #"d = pr mz k → b = mz ∧ k = K → pr b (pr mz k) ∈ raw_prog K" (by taut q q1 q2 q3))
+				(q5 #"b = mz ∧ k = K → pr b (pr mz k) ∈ raw_prog K" (ax_mp raw_pr_set (!! eex d q4)))
+				(q6 #"b = mz ∧ k = K → ∃ k1 pr b (pr mz k1) ∈ raw_prog K" (by exi q5 k))
+				(a #"((t = u1 ∧ b = mz) ∧ k = K) ∧ p ∈ raw_threads → p = pair t b ∧ ¬ t = tid_init ∧ value raw_threads t = b ∧ value_defined raw_threads t ∧ ∃ k1 pr b (pr mz k1) ∈ raw_prog K" (by taut m n e s ne v c1 c2 q6))
+				(a2 #"((t = u1 ∧ b = mz) ∧ k = K) ∧ p ∈ raw_threads → ∃ t1 ∃ b1 (p = pair t1 b1 ∧ ¬ t1 = tid_init ∧ value raw_threads t1 = b1 ∧ value_defined raw_threads t1 ∧ ∃ k1 pr b1 (pr mz k1) ∈ raw_prog K)" (by exi a t b))
+				(by taut a2)))
+		(theorem F rg_wf_mem ((K M class) (bound p a v set) (hk #"is_set K")
+				(h #"p ∈ M → ∃ a ∃ v (p = pair a v ∧ word_below word_mod64 a ∧ word_below word_mod8 v ∧ value_defined M a)"))
+			#"ym_wf (raw_prog K) raw_threads M"
+			(proof
+				(s1 #"t = u1 → b = mz → k = K → p ∈ raw_threads → ∃ t1 ∃ b1 (p = pair t1 b1 ∧ ¬ t1 = tid_init ∧ value raw_threads t1 = b1 ∧ value_defined raw_threads t1 ∧ ∃ k1 pr b1 (pr mz k1) ∈ raw_prog K)" (!! rg_wf_thread t1 b1 k1))
+				(t2 #"b = mz → k = K → p ∈ raw_threads → ∃ t1 ∃ b1 (p = pair t1 b1 ∧ ¬ t1 = tid_init ∧ value raw_threads t1 = b1 ∧ value_defined raw_threads t1 ∧ ∃ k1 pr b1 (pr mz k1) ∈ raw_prog K)" (ax_mp raw_set1 (!! eex t s1)))
+				(t3 #"k = K → p ∈ raw_threads → ∃ t1 ∃ b1 (p = pair t1 b1 ∧ ¬ t1 = tid_init ∧ value raw_threads t1 = b1 ∧ value_defined raw_threads t1 ∧ ∃ k1 pr b1 (pr mz k1) ∈ raw_prog K)" (ax_mp raw_set0 (!! eex b t2)))
+				(t4 #"∀ p (p ∈ raw_threads → ∃ t1 ∃ b1 (p = pair t1 b1 ∧ ¬ t1 = tid_init ∧ value raw_threads t1 = b1 ∧ value_defined raw_threads t1 ∧ ∃ k1 pr b1 (pr mz k1) ∈ raw_prog K))" (!! ax_gen p (ax_mp hk (!! eex k t3))))
+				(m #"∀ p (p ∈ M → ∃ a ∃ v (p = pair a v ∧ word_below word_mod64 a ∧ word_below word_mod8 v ∧ value_defined M a))" (!! ax_gen p h))
+				(y #"yb_layout (raw_prog K) raw_layout" raw_prog_layout)
+				(c #"l = raw_layout → (yb_layout (raw_prog K) l ↔ yb_layout (raw_prog K) raw_layout)" (by congr))
+				(y1 #"l = raw_layout → yb_layout (raw_prog K) l" (by taut y c))
+				(y2 #"l = raw_layout → ∃ l1 yb_layout (raw_prog K) l1" (by exi y1 l))
+				(y3 #"∃ l1 yb_layout (raw_prog K) l1" (ax_mp rg_layout_set (!! eex l y2)))
+				(r #"∀ p (p ∈ raw_threads → ∃ t1 ∃ b1 (p = pair t1 b1 ∧ ¬ t1 = tid_init ∧ value raw_threads t1 = b1 ∧ value_defined raw_threads t1 ∧ ∃ k1 pr b1 (pr mz k1) ∈ raw_prog K)) ∧ ∀ p (p ∈ M → ∃ a ∃ v (p = pair a v ∧ word_below word_mod64 a ∧ word_below word_mod8 v ∧ value_defined M a)) ∧ ∃ l1 yb_layout (raw_prog K) l1 → ym_wf (raw_prog K) raw_threads M" Lid)
+				(ax_mp (iani (iani t4 m) y3) r)))
+		(theorem F rg_mem_pair ((p a v set) (bound a1 v1 set)) #"a = u8 → v = mz → p ∈ raw_mem → ∃ a1 ∃ v1 (p = pair a1 v1 ∧ word_below word_mod64 a1 ∧ word_below word_mod8 v1 ∧ value_defined raw_mem a1)"
+			(proof
+				(m #"p ∈ raw_mem ↔ p ∈ empty_class ∨ p = pair u8 mz" in_adjoin)
+				(n #"¬ p ∈ empty_class" in_empty)
+				(e #"a = u8 ∧ v = mz → pair a v = pair u8 mz" (by congr))
+				(s #"p = pair u8 mz → pair a v = pair u8 mz → p = pair a v" (exp (mEqTrd anl (opsSym anr))))
+				(d #"value_defined raw_mem u8 ∧ value raw_mem u8 = mz" rg_mem_value)
+				(c #"a = u8 → (value_defined raw_mem a ↔ value_defined raw_mem u8)" (by congr))
+				(l1 #"paLT u8 word_mod64" (by lia))
+				(l2 #"paLT mz word_mod8" (by lia))
+				(b1 #"a = u8 → word_below word_mod64 a" (rg_below tu8 l1))
+				(b2 #"v = mz → word_below word_mod8 v" (rg_below pZeroNat l2))
+				(k #"(a = u8 ∧ v = mz) ∧ p ∈ raw_mem → p = pair a v ∧ word_below word_mod64 a ∧ word_below word_mod8 v ∧ value_defined raw_mem a" (by taut m n e s d c b1 b2))
+				(k2 #"(a = u8 ∧ v = mz) ∧ p ∈ raw_mem → ∃ a1 ∃ v1 (p = pair a1 v1 ∧ word_below word_mod64 a1 ∧ word_below word_mod8 v1 ∧ value_defined raw_mem a1)" (by exi k a v))
+				(by taut k2)))
+		(theorem F pub raw_prog_wf ((K class) (h #"is_set K")) #"ym_wf (raw_prog K) raw_threads raw_mem"
+			`(!! rg_wf_mem p a1 v1 h ,(put-sets '((a . raw_set8) (v . raw_set0)) '(!! rg_mem_pair a1 v1))))
+		# --The thread in the graph
+		(def F local rg_numbered () class #"adjoin_class (adjoin_class empty_class (pair mz u1)) (pair u1 u2)")
+		(theorem F rg_numbered_at ((i a set)) #"bytes_at rg_numbered i a ↔ (i = mz ∧ a = u1) ∨ (i = u1 ∧ a = u2)"
+			(proof
+				(s #"bytes_at rg_numbered i a ↔ pair i a ∈ rg_numbered" raw_at_pair)
+				(d #"related rg_numbered i a ↔ pair i a ∈ rg_numbered" Lbiid)
+				(c #"related (adjoin_class (adjoin_class empty_class (pair mz u1)) (pair u1 u2)) i a ↔ related (adjoin_class empty_class (pair mz u1)) i a ∨ (i = u1 ∧ a = u2)" (related_adjoin raw_set1 raw_set2))
+				(c2 #"related rg_numbered i a ↔ related (adjoin_class empty_class (pair mz u1)) i a ∨ (i = u1 ∧ a = u2)" c)
+				(f #"related (adjoin_class empty_class (pair mz u1)) i a ↔ related empty_class i a ∨ (i = mz ∧ a = u1)" (related_adjoin raw_set0 raw_set1))
+				(n #"¬ related empty_class i a" (rg_none mEqId))
+				(by taut s d c2 f n)))
+		(theorem F rg_one_seq ((X class) (h #"is_set X")) #"bytes_one X = adjoin_class empty_class (pair mz X)"
+			(proof
+				(o #"bytes_at (bytes_one X) i b ↔ i = mz ∧ b = X" bytes_oneAt)
+				(s #"bytes_at (bytes_one X) i b ↔ pair i b ∈ bytes_one X" raw_at_pair)
+				(m #"pair i b ∈ adjoin_class empty_class (pair mz X) ↔ i = mz ∧ b = X" (rg_one h))
+				(k #"pair i b ∈ bytes_one X ↔ pair i b ∈ adjoin_class empty_class (pair mz X)" (by taut o s m))
+				(!! raw_same_pairs i b (!! raw_rel_all b1 w1) (raw_pairs_adjoin raw_set0 h raw_pairs_none) k)))
+		(theorem F rg_numbered_seq ((V class) (x y set)) #"x = u1 → y = u2 → x ∈ V → y ∈ V → seq_of rg_numbered u2 V"
+			(proof
+				(q1 #"x ∈ V ↔ x ∈_class V" set_mem)
+				(q2 #"y ∈ V ↔ y ∈_class V" set_mem)
+				(o1 #"x ∈_class V → seq_of (bytes_one x) (ms mz) V" seq_oneSeq)
+				(o2 #"y ∈_class V → seq_of (bytes_one y) (ms mz) V" seq_oneSeq)
+				(c #"seq_of (bytes_one x) (ms mz) V → seq_of (bytes_one y) (ms mz) V → seq_of (bytes_cat (bytes_one x) (ms mz) (bytes_one y)) (pAdd (ms mz) (ms mz)) V" seq_catSeq)
+				(e1 #"bytes_one u1 = adjoin_class empty_class (pair mz u1)" (rg_one_seq raw_set1))
+				(e2 #"bytes_cat (adjoin_class empty_class (pair mz u1)) u1 (bytes_one u2) = rg_numbered" (raw_cat_one tu1 raw_set2 (raw_pairs_adjoin raw_set0 raw_set1 raw_pairs_none)))
+				(n1 #"ms mz = u1" (by lia))
+				(n2 #"pAdd (ms mz) (ms mz) = u2" (by lia))
+				(f1 #"x = u1 → bytes_one x = bytes_one u1" (by congr))
+				(f2 #"bytes_one x = bytes_one u1 → bytes_one u1 = adjoin_class empty_class (pair mz u1) → bytes_one x = adjoin_class empty_class (pair mz u1)" Teqtr)
+				(f3 #"(bytes_one x = adjoin_class empty_class (pair mz u1) ∧ ms mz = u1) ∧ y = u2 → bytes_cat (bytes_one x) (ms mz) (bytes_one y) = bytes_cat (adjoin_class empty_class (pair mz u1)) u1 (bytes_one u2)" (by congr))
+				(f4 #"bytes_cat (bytes_one x) (ms mz) (bytes_one y) = bytes_cat (adjoin_class empty_class (pair mz u1)) u1 (bytes_one u2) → bytes_cat (adjoin_class empty_class (pair mz u1)) u1 (bytes_one u2) = rg_numbered → bytes_cat (bytes_one x) (ms mz) (bytes_one y) = rg_numbered" Teqtr)
+				(f5 #"bytes_cat (bytes_one x) (ms mz) (bytes_one y) = rg_numbered ∧ pAdd (ms mz) (ms mz) = u2 → (seq_of (bytes_cat (bytes_one x) (ms mz) (bytes_one y)) (pAdd (ms mz) (ms mz)) V ↔ seq_of rg_numbered u2 V)" (by congr))
+				(by taut q1 q2 o1 o2 c e1 e2 n1 n2 f1 f2 f3 f4 f5)))
+		(theorem F rg_thread_in ((x set)) #"x = u1 ∨ x = u2 → x ∈ ex_thread raw_graph u1"
+			(proof
+				(m #"x ∈ ex_thread raw_graph u1 ↔ x ∈ ex_E raw_graph ∧ ex_tid raw_graph x = u1" in_ex_thread)
+				(e #"x ∈ ex_E raw_graph ↔ x = mz ∨ x = u1 ∨ x = u2" rg_in_E)
+				(i #"(x = mz → rg_event x tid_init kind_write mz) ∧ (x = u1 → rg_event x u1 kind_write u1) ∧ (x = u2 → rg_event x u1 kind_read u1)" rg_is)
+				(by taut m e i (rg_event x u1 kind_write u1) (rg_event x u1 kind_read u1))))
+		(theorem F rg_thread_of ((x set)) #"x ∈ ex_thread raw_graph u1 → x = u1 ∨ x = u2"
+			(proof
+				(a #"x ∈ ex_thread raw_graph t ∧ ¬ t = tid_init → (x = u1 ∨ x = u2) ∧ t = u1" rg_in_thread)
+				(c #"t = u1 → (x ∈ ex_thread raw_graph t ↔ x ∈ ex_thread raw_graph u1)" (by congr))
+				(n #"t = u1 → ¬ t = tid_init" (rg_differ rg_ne10))
+				(k #"t = u1 → x ∈ ex_thread raw_graph u1 → x = u1 ∨ x = u2" (by taut a c n))
+				(ax_mp raw_set1 (!! eex t k))))
+		(theorem F rg_fits_seq () #"seq_of rg_numbered u2 (ex_thread raw_graph u1)"
+			(proof
+				(a #"x = u1 → y = u2 → x ∈ ex_thread raw_graph u1 → y ∈ ex_thread raw_graph u1 → seq_of rg_numbered u2 (ex_thread raw_graph u1)" rg_numbered_seq)
+				(ix #"x = u1 ∨ x = u2 → x ∈ ex_thread raw_graph u1" rg_thread_in)
+				(iy #"y = u1 ∨ y = u2 → y ∈ ex_thread raw_graph u1" rg_thread_in)
+				(k #"x = u1 → y = u2 → seq_of rg_numbered u2 (ex_thread raw_graph u1)" (by taut a ix iy))
+				(ax_mp raw_set2 (!! eex y (ax_mp raw_set1 (!! eex x k))))))
+		(theorem F rg_fits_all ((a set) (bound i set)) #"a ∈ ex_thread raw_graph u1 → ∃ i bytes_at rg_numbered i a"
+			(proof
+				(m #"bytes_at rg_numbered j a ↔ (j = mz ∧ a = u1) ∨ (j = u1 ∧ a = u2)" rg_numbered_at)
+				(f #"a ∈ ex_thread raw_graph u1 → a = u1 ∨ a = u2" rg_thread_of)
+				(k #"j = mz ∧ a = u1 → bytes_at rg_numbered j a" (by taut m))
+				(k2 #"j = mz ∧ a = u1 → ∃ i bytes_at rg_numbered i a" (by exi k j))
+				(k3 #"j = mz → a = u1 → ∃ i bytes_at rg_numbered i a" (by taut k2))
+				(k4 #"a = u1 → ∃ i bytes_at rg_numbered i a" (ax_mp raw_set0 (!! eex j k3)))
+				(l #"j = u1 ∧ a = u2 → bytes_at rg_numbered j a" (by taut m))
+				(l2 #"j = u1 ∧ a = u2 → ∃ i bytes_at rg_numbered i a" (by exi l j))
+				(l3 #"j = u1 → a = u2 → ∃ i bytes_at rg_numbered i a" (by taut l2))
+				(l4 #"a = u2 → ∃ i bytes_at rg_numbered i a" (ax_mp raw_set1 (!! eex j l3)))
+				(by taut f k4 l4)))
+		(theorem F rg_fits_po ((i j a b set)) #"bytes_at rg_numbered i a ∧ bytes_at rg_numbered j b → (paLT i j ↔ related (ex_po raw_graph) a b)"
+			(proof
+				(ma #"bytes_at rg_numbered i a ↔ (i = mz ∧ a = u1) ∨ (i = u1 ∧ a = u2)" rg_numbered_at)
+				(mb #"bytes_at rg_numbered j b ↔ (j = mz ∧ b = u1) ∨ (j = u1 ∧ b = u2)" rg_numbered_at)
+				(p #"related (ex_po raw_graph) a b ↔ (a = mz ∧ b = u1) ∨ (a = mz ∧ b = u2) ∨ (a = u1 ∧ b = u2)" rg_po_at)
+				(na #"(a = mz → ¬ a = u1) ∧ (a = mz → ¬ a = u2) ∧ (a = u1 → ¬ a = u2)" rg_numbers)
+				(nb #"(b = mz → ¬ b = u1) ∧ (b = mz → ¬ b = u2) ∧ (b = u1 → ¬ b = u2)" rg_numbers)
+				(c00 #"i = mz ∧ j = mz → (paLT i j ↔ paLT mz mz)" (by congr))
+				(c01 #"i = mz ∧ j = u1 → (paLT i j ↔ paLT mz u1)" (by congr))
+				(c10 #"i = u1 ∧ j = mz → (paLT i j ↔ paLT u1 mz)" (by congr))
+				(c11 #"i = u1 ∧ j = u1 → (paLT i j ↔ paLT u1 u1)" (by congr))
+				(l00 #"¬ paLT mz mz" (by lia))
+				(l01 #"paLT mz u1" (by lia))
+				(l10 #"¬ paLT u1 mz" (by lia))
+				(l11 #"¬ paLT u1 u1" (by lia))
+				(by taut ma mb p na nb c00 c01 c10 c11 l00 l01 l10 l11)))
+		(def F local rg_action ((K V class)) class #"ym_action (ym_label K (ym_octet u8) ord_na V) empty_class empty_class empty_class")
+		# The event `A` of the graph and the action `I` of the thread
+		(theorem F rg_fits_event0 ((K V class) (i a z l o set) (bound z1 l1 d1 q1 c1 j b set))
+			#"z = rg_action K V → l = ym_label K (ym_octet u8) ord_na V → o = empty_class → bytes_at raw_actions i z ∧ rg_event a u1 K V → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ d1) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))"
+			(proof
+				(e0 #"l = ym_label K (ym_octet u8) ord_na V ∧ o = empty_class → ym_action l o o o = ym_action (ym_label K (ym_octet u8) ord_na V) empty_class empty_class empty_class" (by congr))
+				(e1 #"l = ym_label K (ym_octet u8) ord_na V ∧ o = empty_class → ym_action l o o o = rg_action K V" e0)
+				(e2 #"z = rg_action K V → ym_action l o o o = rg_action K V → z = ym_action l o o o" (exp (mEqTrd anl (opsSym anr))))
+				(g0 #"((ex_kind raw_graph a = K ∧ ex_loc raw_graph a = ym_octet u8) ∧ (ex_ord raw_graph a = ord_na ∧ ex_val raw_graph a = V)) ∧ ex_excl raw_graph a = excl_no → pair (ex_kind raw_graph a) (pair (ex_loc raw_graph a) (pair (ex_ord raw_graph a) (pair (ex_val raw_graph a) (ex_excl raw_graph a)))) = pair K (pair (ym_octet u8) (pair ord_na (pair V excl_no)))" (by congr))
+				(g1 #"((ex_kind raw_graph a = K ∧ ex_loc raw_graph a = ym_octet u8) ∧ (ex_ord raw_graph a = ord_na ∧ ex_val raw_graph a = V)) ∧ ex_excl raw_graph a = excl_no → ex_label raw_graph a = ym_label K (ym_octet u8) ord_na V" g0)
+				(g2 #"l = ym_label K (ym_octet u8) ord_na V → ex_label raw_graph a = ym_label K (ym_octet u8) ord_na V → l = ex_label raw_graph a" (exp (mEqTrd anl (opsSym anr))))
+				(n1 #"¬ related (imm_data raw_graph) b a" (rg_none rg_data))
+				(n2 #"¬ related (imm_addr raw_graph) b a" (rg_none rg_addr))
+				(n3 #"¬ related (imm_ctrl raw_graph) b a" (rg_none rg_ctrl))
+				(m1 #"o = empty_class → (j ∈ o ↔ j ∈ empty_class)" (by congr))
+				(m2 #"¬ j ∈ empty_class" in_empty)
+				(d #"o = empty_class → (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ o) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ o) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ o))" (by taut n1 n2 n3 m1 m2))
+				(d2 #"o = empty_class → ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ o) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ o) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ o))" (!! iald j (!! iald b d)))
+				(k #"((z = rg_action K V ∧ l = ym_label K (ym_octet u8) ord_na V) ∧ o = empty_class) ∧ (bytes_at raw_actions i z ∧ rg_event a u1 K V) → (bytes_at raw_actions i z ∧ z = ym_action l o o o) ∧ l = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ o) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ o) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ o))"
+					(by taut e1 e2 g1 g2 d2 (rg_event a u1 K V)))
+				(k2 #"((z = rg_action K V ∧ l = ym_label K (ym_octet u8) ord_na V) ∧ o = empty_class) ∧ (bytes_at raw_actions i z ∧ rg_event a u1 K V) → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ d1) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))" (by exi k z l o o o))
+				(by taut k2)))
+		(theorem F rg_actions_at ((i z set)) #"bytes_at raw_actions i z ↔ (i = mz ∧ z = rg_action kind_write u1) ∨ (i = u1 ∧ z = rg_action kind_read u1)"
+			(proof
+				(s #"bytes_at raw_actions i z ↔ pair i z ∈ raw_actions" raw_at_pair)
+				(c0 #"related (adjoin_class (adjoin_class empty_class (pair mz (rg_action kind_write u1))) (pair u1 (rg_action kind_read u1))) i z ↔ related (adjoin_class empty_class (pair mz (rg_action kind_write u1))) i z ∨ (i = u1 ∧ z = rg_action kind_read u1)" (related_adjoin raw_set1 ym_pair_set))
+				(c #"pair i z ∈ raw_actions ↔ related (adjoin_class empty_class (pair mz (rg_action kind_write u1))) i z ∨ (i = u1 ∧ z = rg_action kind_read u1)" c0)
+				(f #"related (adjoin_class empty_class (pair mz (rg_action kind_write u1))) i z ↔ related empty_class i z ∨ (i = mz ∧ z = rg_action kind_write u1)" (related_adjoin raw_set0 ym_pair_set))
+				(n #"¬ related empty_class i z" (rg_none mEqId))
+				(by taut s c f n)))
+		(theorem F rg_fits_labels ((i a set) (bound z1 l1 d1 q1 c1 j b set))
+			#"bytes_at rg_numbered i a → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ d1) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))"
+			(proof
+				(m #"bytes_at rg_numbered i a ↔ (i = mz ∧ a = u1) ∨ (i = u1 ∧ a = u2)" rg_numbered_at)
+				(v #"(a = mz → rg_event a tid_init kind_write mz) ∧ (a = u1 → rg_event a u1 kind_write u1) ∧ (a = u2 → rg_event a u1 kind_read u1)" rg_is)
+				(s #"bytes_at raw_actions i z ↔ (i = mz ∧ z = rg_action kind_write u1) ∨ (i = u1 ∧ z = rg_action kind_read u1)" rg_actions_at)
+				(w #"z = rg_action kind_write u1 → l = ym_label kind_write (ym_octet u8) ord_na u1 → o = empty_class → bytes_at raw_actions i z ∧ rg_event a u1 kind_write u1 → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ d1) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))" (!! rg_fits_event0 z1 l1 d1 q1 c1 j b))
+				(r #"z = rg_action kind_read u1 → l = ym_label kind_read (ym_octet u8) ord_na u1 → o = empty_class → bytes_at raw_actions i z ∧ rg_event a u1 kind_read u1 → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ d1) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))" (!! rg_fits_event0 z1 l1 d1 q1 c1 j b))
+				(w1 #"z = rg_action kind_write u1 → l = ym_label kind_write (ym_octet u8) ord_na u1 → o = empty_class → i = mz ∧ a = u1 → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ d1) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))" (by taut v s w))
+				(r1 #"z = rg_action kind_read u1 → l = ym_label kind_read (ym_octet u8) ord_na u1 → o = empty_class → i = u1 ∧ a = u2 → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ d1) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))" (by taut v s r))
+				(w2 #"i = mz ∧ a = u1 → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ d1) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))"
+					(ax_mp empty_is_set (!! eex o (ax_mp ym_pair_set (!! eex l (ax_mp ym_pair_set (!! eex z w1)))))))
+				(r2 #"i = u1 ∧ a = u2 → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ d1) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))"
+					(ax_mp empty_is_set (!! eex o (ax_mp ym_pair_set (!! eex l (ax_mp ym_pair_set (!! eex z r1)))))))
+				(by taut m w2 r2)))
+		(theorem F rg_fits () #"ym_fits raw_graph u1 raw_actions u2 rg_numbered"
+			(proof
+				(q2 #"a ∈ ex_thread raw_graph u1 → ∃ i bytes_at rg_numbered i a" (!! rg_fits_all i))
+				(q3 #"bytes_at rg_numbered i a ∧ bytes_at rg_numbered j b → (paLT i j ↔ related (ex_po raw_graph) a b)" rg_fits_po)
+				(q4 #"bytes_at rg_numbered i a → ∃ z ∃ l ∃ d ∃ q ∃ c ((bytes_at raw_actions i z ∧ z = ym_action l d q c) ∧ l = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ d) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c)))" (!! rg_fits_labels z l d q c j b))
+				(r1 #"seq_of rg_numbered u2 (ex_thread raw_graph u1)" rg_fits_seq)
+				(r2 #"∀ a (a ∈ ex_thread raw_graph u1 → ∃ i bytes_at rg_numbered i a)" (!! ax_gen a q2))
+				(r3 #"∀ i ∀ j ∀ a ∀ b (bytes_at rg_numbered i a ∧ bytes_at rg_numbered j b → (paLT i j ↔ related (ex_po raw_graph) a b))" (!! ax_gen i (!! ax_gen j (!! ax_gen a (!! ax_gen b q3)))))
+				(r4 #"∀ i ∀ a (bytes_at rg_numbered i a → ∃ z ∃ l ∃ d ∃ q ∃ c ((bytes_at raw_actions i z ∧ z = ym_action l d q c) ∧ l = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ d) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c))))" (!! ax_gen i (!! ax_gen a q4)))
+				(r #"seq_of rg_numbered u2 (ex_thread raw_graph u1) ∧ ∀ a (a ∈ ex_thread raw_graph u1 → ∃ i bytes_at rg_numbered i a) ∧ ∀ i ∀ j ∀ a ∀ b (bytes_at rg_numbered i a ∧ bytes_at rg_numbered j b → (paLT i j ↔ related (ex_po raw_graph) a b)) ∧ ∀ i ∀ a (bytes_at rg_numbered i a → ∃ z ∃ l ∃ d ∃ q ∃ c ((bytes_at raw_actions i z ∧ z = ym_action l d q c) ∧ l = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ d) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c)))) → ym_fits raw_graph u1 raw_actions u2 rg_numbered" Lid)
+				(ax_mp (iani (iani (iani r1 r2) r3) r4) r)))
+		# A thread that is in the state of the classes `G2 ..`, at the end of the graph `G`
+		(theorem F rg_thread0 ((P L M G T B G2 D C E S N K I class) (s g d c e w n k f set))
+			#"g = G2 → d = D → c = C → e = E → w = S → n = N → k = K → f = I → ym_fits G T S N I → s = ym_state G2 D C E S N K ∧ ym_at P L M B s → ym_thread_at P L M G T B s"
+			(proof
+				(c1 #"((g = G2 ∧ d = D) ∧ (c = C ∧ e = E)) ∧ ((w = S ∧ n = N) ∧ k = K) → ym_state g d c e w n k = ym_state G2 D C E S N K" (by congr))
+				(c2 #"(w = S ∧ n = N) ∧ f = I → (ym_fits G T w n f ↔ ym_fits G T S N I)" (by congr))
+				(t #"s = ym_state G2 D C E S N K → ym_state g d c e w n k = ym_state G2 D C E S N K → s = ym_state g d c e w n k" (exp (mEqTrd anl (opsSym anr))))
+				(r #"ym_at P L M B s → s = ym_state g d c e w n k ∧ ym_fits G T w n f → ym_thread_at P L M G T B s" raw_thread_of)
+				(by taut c1 c2 t r)))
+		(theorem F rg_thread ((P L M G T B G2 D C E S N K I class) (s set) (hg #"is_set G2") (hd #"is_set D") (hc #"is_set C") (he #"is_set E")
+				(hw #"is_set S") (hn #"is_set N") (hk #"is_set K") (hf #"is_set I") (h #"ym_fits G T S N I"))
+			#"s = ym_state G2 D C E S N K ∧ ym_at P L M B s → ym_thread_at P L M G T B s"
+			`(ax_mp h ,(put-sets '((g . hg) (d . hd) (c . hc) (e . he) (w . hw) (n . hn) (k . hk) (f . hf)) 'rg_thread0)))
+		(theorem F rg_prog_has ((K class)) #"pr mz (pr mz K) ∈ raw_prog K" (proof (a #"pr mz (pr mz K) ∈ adjoin_class empty_class (pr mz (pr mz K))" (raw_last raw_pr_set)) a))
+		(theorem F pub raw_events_end ((bound s set))
+			#"∃ s (s = ym_state raw_names raw_deps (single_class u1) mz raw_actions u2 mz ∧ ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph u1 mz s)"
+			(proof
+				(p #"pr mz (pr mz raw_block) ∈ raw_prog raw_block" rg_prog_has)
+				(v #"value_defined raw_mem u8 ∧ value raw_mem u8 = mz" rg_mem_value)
+				(e #"pr mz (pr mz raw_block) ∈ raw_prog raw_block ∧ value_defined raw_mem u8 → ∃ s (s = ym_state raw_names raw_deps (single_class u1) mz raw_actions u2 mz ∧ ym_at (raw_prog raw_block) raw_layout raw_mem mz s)" (!! raw_block_ends s))
+				(t #"s = ym_state raw_names raw_deps (single_class u1) mz raw_actions u2 mz ∧ ym_at (raw_prog raw_block) raw_layout raw_mem mz s → ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph u1 mz s"
+					(rg_thread raw_is4 raw_isd raw_single_set raw_set0 raw_isa raw_set2 raw_set0 (ax_mp (ax_mp empty_is_set ym_adjoin_set) ym_adjoin_set) rg_fits))
+				(k #"s = ym_state raw_names raw_deps (single_class u1) mz raw_actions u2 mz ∧ ym_at (raw_prog raw_block) raw_layout raw_mem mz s → s = ym_state raw_names raw_deps (single_class u1) mz raw_actions u2 mz ∧ ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph u1 mz s" (by taut t))
+				(k2 #"∃ s (s = ym_state raw_names raw_deps (single_class u1) mz raw_actions u2 mz ∧ ym_at (raw_prog raw_block) raw_layout raw_mem mz s) → ∃ s (s = ym_state raw_names raw_deps (single_class u1) mz raw_actions u2 mz ∧ ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph u1 mz s)" (!! eximi s k))
+				(by taut p v e k2)))
+		# --The graph is a run
+		(theorem F rg_init0 ((x a v set) (bound a1 v1 k1 set))
+			#"a = u8 → v = mz → x ∈ ex_init raw_graph → ∃ a1 ∃ v1 (ex_val raw_graph x = v1 ∧ ((ex_loc raw_graph x = ym_octet a1 ∧ bytes_at raw_mem a1 v1) ∨ ∃ k1 (ex_loc raw_graph x = ym_word a1 k1 ∧ yb_bits (pMul u8 k1) v1 ∧ bytes_seq (bytes_slice raw_mem a1 k1) k1 ∧ bytes_slice raw_mem a1 k1 = mem_raw_le k1 v1)))"
+			(proof
+				(i #"x ∈ ex_init raw_graph ↔ x = mz" rg_in_init)
+				(e #"(x = mz → rg_event x tid_init kind_write mz) ∧ (x = u1 → rg_event x u1 kind_write u1) ∧ (x = u2 → rg_event x u1 kind_read u1)" rg_is)
+				(c #"a = u8 → ym_octet a = ym_octet u8" (by congr))
+				(t1 #"ex_loc raw_graph x = ym_octet u8 → ym_octet a = ym_octet u8 → ex_loc raw_graph x = ym_octet a" (exp (mEqTrd anl (opsSym anr))))
+				(t2 #"ex_val raw_graph x = mz → v = mz → ex_val raw_graph x = v" (exp (mEqTrd anl (opsSym anr))))
+				(b #"bytes_at raw_mem a v ↔ pair a v ∈ raw_mem" raw_at_pair)
+				(b2 #"pair a v ∈ raw_mem ↔ a = u8 ∧ v = mz" (rg_one raw_set0))
+				(k #"(a = u8 ∧ v = mz) ∧ x ∈ ex_init raw_graph → ex_val raw_graph x = v ∧ ((ex_loc raw_graph x = ym_octet a ∧ bytes_at raw_mem a v) ∨ ∃ k1 (ex_loc raw_graph x = ym_word a k1 ∧ yb_bits (pMul u8 k1) v ∧ bytes_seq (bytes_slice raw_mem a k1) k1 ∧ bytes_slice raw_mem a k1 = mem_raw_le k1 v))" (by taut i e c t1 t2 b b2 (rg_event x tid_init kind_write mz)))
+				(k2 #"(a = u8 ∧ v = mz) ∧ x ∈ ex_init raw_graph → ∃ a1 ∃ v1 (ex_val raw_graph x = v1 ∧ ((ex_loc raw_graph x = ym_octet a1 ∧ bytes_at raw_mem a1 v1) ∨ ∃ k1 (ex_loc raw_graph x = ym_word a1 k1 ∧ yb_bits (pMul u8 k1) v1 ∧ bytes_seq (bytes_slice raw_mem a1 k1) k1 ∧ bytes_slice raw_mem a1 k1 = mem_raw_le k1 v1)))" (by exi k a v))
+				(by taut k2)))
+		(theorem F rg_init () #"ym_init raw_graph raw_mem"
+			`(!! ax_gen x ,(put-sets '((a . raw_set8) (v . raw_set0)) '(!! rg_init0 a1 v1 k1))))
+		(theorem F pub raw_events_run () #"ym_runs (raw_prog raw_block) raw_layout raw_threads raw_mem raw_graph"
+			(proof
+				(c #"single_consistent raw_graph ∧ raw_consistent raw_graph" raw_graph_consistent)
+				(i #"ym_init raw_graph raw_mem" rg_init)
+				(u #"ym_no_updates raw_graph" (iani (iani rg_rmw rg_casdep) rg_Wstrong))
+				(m #"pair t b ∈ raw_threads ↔ t = u1 ∧ b = mz" (rg_one raw_set0))
+				(h #"x ∈ ex_thread raw_graph t ∧ ¬ t = tid_init → (x = u1 ∨ x = u2) ∧ t = u1" rg_in_thread)
+				(md #"pair t d ∈ raw_threads ↔ t = u1 ∧ d = mz" (rg_one raw_set0))
+				(a1 #"d = mz ∧ (¬ t = tid_init ∧ x ∈ ex_thread raw_graph t) → pair t d ∈ raw_threads" (by taut md h))
+				(a2 #"d = mz ∧ (¬ t = tid_init ∧ x ∈ ex_thread raw_graph t) → ∃ b pair t b ∈ raw_threads" (by exi a1 d))
+				(a3 #"d = mz → ¬ t = tid_init ∧ x ∈ ex_thread raw_graph t → ∃ b pair t b ∈ raw_threads" (by taut a2))
+				(a4 #"¬ t = tid_init ∧ x ∈ ex_thread raw_graph t → ∃ b pair t b ∈ raw_threads" (ax_mp raw_set0 (!! eex d a3)))
+				(a5 #"x ∈ ex_thread raw_graph t → ¬ t = tid_init → ∃ b pair t b ∈ raw_threads" (by taut a4))
+				(a6 #"∃ x x ∈ ex_thread raw_graph t → ¬ t = tid_init → ∃ b pair t b ∈ raw_threads" (!! eex x a5))
+				(a7 #"¬ t = tid_init ∧ (∃ x x ∈ ex_thread raw_graph t) → ∃ b pair t b ∈ raw_threads" (by taut a6))
+				(a8 #"∀ t (¬ t = tid_init ∧ (∃ x x ∈ ex_thread raw_graph t) → ∃ b pair t b ∈ raw_threads)" (!! ax_gen t a7))
+				(e #"∃ s (s = ym_state raw_names raw_deps (single_class u1) mz raw_actions u2 mz ∧ ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph u1 mz s)" (!! raw_events_end s))
+				(q #"t = u1 ∧ b = mz → (ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph t b s ↔ ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph u1 mz s)" (by congr))
+				(n #"t = u1 → ¬ t = tid_init" (rg_differ rg_ne10))
+				(g #"s = ym_state raw_names raw_deps (single_class u1) mz raw_actions u2 mz ∧ ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph u1 mz s → ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph u1 mz s" anr)
+				(g2 #"(t = u1 ∧ b = mz) ∧ ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph u1 mz s → ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph t b s" (by taut q))
+				(g3 #"(t = u1 ∧ b = mz) ∧ ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph u1 mz s → ∃ s1 ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph t b s1" (by exi g2 s))
+				(g4 #"s = ym_state raw_names raw_deps (single_class u1) mz raw_actions u2 mz ∧ ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph u1 mz s → t = u1 ∧ b = mz → ∃ s1 ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph t b s1" (by taut g3))
+				(g5 #"∃ s (s = ym_state raw_names raw_deps (single_class u1) mz raw_actions u2 mz ∧ ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph u1 mz s) → t = u1 ∧ b = mz → ∃ s1 ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph t b s1" (!! eex s g4))
+				(g6 #"pair t b ∈ raw_threads → ¬ t = tid_init ∧ ∃ s1 ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph t b s1" (by taut m n e g5))
+				(g7 #"∀ t ∀ b (pair t b ∈ raw_threads → ¬ t = tid_init ∧ ∃ s1 ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph t b s1)" (!! ax_gen t (!! ax_gen b g6)))
+				(r #"(raw_consistent raw_graph ∧ ym_init raw_graph raw_mem) ∧ ym_no_updates raw_graph ∧ ∀ t (¬ t = tid_init ∧ (∃ x x ∈ ex_thread raw_graph t) → ∃ b pair t b ∈ raw_threads) ∧ ∀ t ∀ b (pair t b ∈ raw_threads → ¬ t = tid_init ∧ ∃ s1 ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph t b s1) → ym_runs (raw_prog raw_block) raw_layout raw_threads raw_mem raw_graph" Lid)
+				(by taut c i u a8 g7 r)))))
