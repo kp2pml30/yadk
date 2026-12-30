@@ -44,10 +44,11 @@ direction; the model has memories with handles today. Terms are those of #doc-re
 		#item(n: 3)
 			Nothing else changes the map: no other op of this dialect, no op of the core, no jump. Ops of
 			other dialects change it only as they say, system calls among them
-		#item(n: 4): #code{ord} is that of #ref{Y9.3}, but for #code{unordered}, which is #code{rlx} here
+		#item(n: 4): #code{ord} is that of #ref{Y9.3}. There is no #code{unordered} here, #code{rlx} is what raw memory has for it
 		#item(n: 9): #code{(let () (mem_raw_fence ord))}: a fence, with #code{ord} one of #code{acq}, #code{rel}, #code{acq_rel} and #code{sc}. It touches no memory
 		#item(n: 10)
-			Atomic updates of the #code{k} octets at #code{a}, which #code{k} divides. Each gives the word that was there, and no other store comes between that and
+			Atomic updates of the #code{k} octets at #code{a}, #code{k} being 1, 2, 4 or 8. One is UB where #code{k} doesn't divide #code{a}, and where an access of these octets
+			is (#ref{YM2.7}). Each gives the word that was there, and no other store comes between that and
 			its own store. #code{ord} is #code{rlx}, #code{acq}, #code{rel} or #code{acq_rel}: #code{acq} is of the load in it, #code{rel} of the store
 			#list(style: "-")
 				#item
@@ -57,8 +58,11 @@ direction; the model has memories with handles today. Terms are those of #doc-re
 				#item: #code{(let (x) (mem_raw_fetchAdd a k y ord))}, #code{mem_raw_fetchAnd}, #code{mem_raw_fetchOr}: puts #code{x + y} below #code{2^(8 * k)} there, or #code{x} and #code{y} by bits, or #code{x} or #code{y}
 				#item: their ghosts are open, as those of every access that is not #code{na} (#ref{YD5})
 				#item
-					an update orders nothing but what its #code{ord} says, though on #code{amd64} it is as strong as an #code{sc} fence. A program that needs that writes the
-					fence, and a backend may drop it beside an update
+					beyond what its #code{ord} says, the load of an update, also of a #code{cas} that fails, comes before all later stores of its thread. Later loads may still
+					go first. So a backend can't use an instruction that leaves later stores free, as #code{ldadd} without acquire on arm64
+				#item
+					on #code{amd64} an update is as strong as an #code{sc} fence. A program that needs that writes the fence, and that backend may drop it beside an update
+					that stores
 		#item(n: 11): A direction: no backend has #ref{YM2.9} and #ref{YM2.10} yet; the model #code{model/yair/raw} has them
 		#item(n: 8)
 			Alignment. #code{al} is 1, 2, 4 or 8, a number in the program as #code{k} is. Above 1 it is one more obligation: #code{al} divides #code{a}
@@ -116,4 +120,4 @@ direction; the model has memories with handles today. Terms are those of #doc-re
 		#item: A backend whose target has no address space of this kind, as WASM
 		#item(n: 5)
 			How an #code{assume} gives a ghost, which a C whose memory safety is assumed needs at each access
-		#item: What the atomic orders mean (#ref{YD3}, #ref{YD4})
+		#item: Threads and the ghosts of atomic accesses (#ref{YD3}, #ref{YD5})
