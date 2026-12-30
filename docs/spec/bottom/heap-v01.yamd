@@ -161,11 +161,21 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 			To take one out: it leaves the list, and the count #code{scanners} of the heap grows by 1, both under the lock. The count falls when
 			the thread is done with the span
 		#item
-			To scan a span: #code{queued} is set to 0 first. Then the thread goes through the cells once and scans each grey one (#ref{YH4.4}). A
+			To scan a span: #code{queued} is set to 0 first, by an atomic exchange. Then the thread goes through the cells once and scans each grey one (#ref{YH4.4}). A
 			cell of this span that it shades itself puts the span into the queue again, as any other
 		#item
 			The order of #ref{YH5.4} matters: with the cells read before #code{queued} is 0, another thread could shade one in between, find the span
 			queued, and leave it. That object would never be scanned. In this order the worst is a span that is taken out with nothing to do
+		#item
+			That order is one of the memory model, not of the program alone. The scanner writes #code{queued} and then reads a header; who shades writes the header and
+			then reads #code{queued}. With a plain store each could miss the write of the other, and nobody would scan the object. So these 4 accesses are #code{sc}: the
+			exchange of #ref{YH5.4}, the load of a header behind it, the #code{or} of #ref{YH4.2} and the compare and swap of #ref{YH5.2}
+			#list(style: "-")
+				#item: #code{linux-amd64}: #code{xchg}, #code{lock bts} and #code{lock cmpxchg} are enough, and the load is a plain one
+				#item: a machine with weaker ones needs an #code{sc} fence between the 2 accesses of each side
+				#item
+					the plain load that saves an #code{or} (#ref{YH4.2}) is right, as who finds #code{seen} set does nothing. A plain load of #code{queued}
+					in place of the compare and swap is not, but behind such a fence
 		#item
 			2 threads may scan 1 span at once, if it was put in again meanwhile. #code{scanned} decides who scans an object (#ref{YH4.2})
 		#item
@@ -242,7 +252,7 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 		#item
 			A thread is parked before a call of the system that may wait, on Linux before such a system call. Parking is a safepoint. After it the thread
 			puts what it holds into its state and marks the state as parked, by a compare and swap. A parked thread counts as standing, and a thread that
-			needs its roots shaded does that in its place, taking the state by a compare and swap for that time. Coming back is a safepoint too: the
+			needs a step of it does that in its place, taking the state by a compare and swap for that time: its roots are shaded in #code{prepare}, and its spans are given to #code{unswept} at the step to #code{sweep} (#ref{YH9.1}), so it holds none when it comes back. Coming back is a safepoint too: the
 			thread takes its state again and waits while the phase is #code{prepare} or #code{ending}, before it writes a slot or makes an object.
 			Proposed; there is 1 thread today
 
@@ -268,7 +278,7 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 		#item
 			At the step to #code{sweep} every list #code{partial} and #code{full} is joined to its #code{unswept}, which is as many steps as
 			there are classes, and the count of spans not swept is that of all spans. A thread gives its own spans to #code{unswept} at the safepoint
-			where it takes that phase (#ref{YH7.3}). So no thread makes an object in a span that is not swept, and no span is left out
+			where it takes that phase (#ref{YH7.3}), and who makes the step does it for each parked thread (#ref{YH7.6}): one that waits in the system would else keep the count above 0 and every later collection from its start. So no thread makes an object in a span that is not swept, and no span is left out
 		#item
 			A span is swept by 1 thread, the one that took it from the list: lazily, when a cell of that class is asked for
 			(#ref{YH3.4}), or by a thread that needs memory (#ref{YH6.8})
@@ -285,7 +295,7 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 
 	#list(indexed: #t)
 		#item
-			#doc-ref("yair/mem_raw"): an atomic load and store of a word, #code{or} and #code{and} that give the old word, and a compare and swap
+			#doc-ref("yair/mem_raw"): an atomic load and store of a word, #code{or} and #code{and} that give the old word, an exchange, a compare and swap, all of them #code{sc}, and an #code{sc} fence
 			(#ref{YMD6})
 		#item
 			#ref{YT8}: a way to give the memory of claimed units back and keep their addresses, the reverse of #code{pages_claim}
