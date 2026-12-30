@@ -15,10 +15,27 @@ def ym_fits (G T S N F: class) (.a .b .i .j .z .l .d .q .c: set): wff = $
 --| The thread `T`, which starts with the block `B`, is in the state `S` at the end of `G`
 def ym_thread_at (P L M G T B: class) (s .g .d .c .e .w .n .k .f: set): wff = $ ym_at P L M B s ∧
   ∃ g ∃ d ∃ c ∃ e ∃ w ∃ n ∃ k ∃ f (s = ym_state g d c e w n k ∧ ym_fits G T w n f) $;
---| The init writes give the octets of the memory `M`, a class of pairs of an address and an octet, as octets or as words of them
-def ym_init (G M: class) (.x .a .k .v: set): wff = $ ∀ x (x ∈ ex_init G → ∃ a ∃ v (ex_val G x = v ∧ (
-  (ex_loc G x = ym_octet a ∧ bytes_at M a v) ∨
-  ∃ k (ex_loc G x = ym_word a k ∧ yb_bits (pMul u8 k) v ∧ bytes_seq (bytes_slice M a k) k ∧ bytes_slice M a k = mem_raw_le k v)))) $;
+--| The addresses that the memory `M`, a class of pairs of an address and an octet, has
+def ym_domain (M: class) (.a: set): class = $ {a | value_defined M a} $;
+--| The init writes give the octets of `M`, as octets or as words of them, what is mapped, and the empty trace. Where `M` has nothing they give any
+--| octets: a load of octets that are mapped later may read them, and `raw_reuse` or `ym_loose` says that this is undefined behaviour
+def ym_init (G M: class) (.x .a .k .v .i .b: set): wff = $ ∀ x (x ∈ ex_init G → ∃ v (ex_val G x = v ∧ (
+  ∃ a (ex_loc G x = ym_octet a ∧ (bytes_at M a v ∨ (¬ value_defined M a ∧ word_below word_mod8 v))) ∨
+  ∃ a ∃ k (ex_loc G x = ym_word a k ∧ yb_bits (pMul u8 k) v ∧ ∀ i ∀ b (word_below k i ∧ pair (pAdd a i) b ∈ M → word_octet v i b)) ∨
+  (ex_loc G x = ym_space ∧ v = ym_domain M) ∨ (ex_loc G x = ym_io ∧ v = mz)))) $;
+--| `x` is a store of a system call that leaves the address `A` mapped, or not mapped
+def ym_maps (G A: class) (x: set): wff = $ (x ∈ ex_W G ∧ ex_loc G x = ym_space) ∧ A ∈ ex_val G x $;
+def ym_unmaps (G A: class) (x: set): wff = $ (x ∈ ex_W G ∧ ex_loc G x = ym_space) ∧ ¬ A ∈ ex_val G x $;
+--| The memory `M` and all that is mapped at any time of `G`, with the octet 0. A thread is stuck at an access of other addresses
+def ym_ever (G M: class) (.a .v .x: set): class = $ union_class M (relationClass a v (v = mz ∧ ¬ value_defined M a ∧ ∃ x ym_maps G a x)) $;
+--| The access `a` is of the octet at the address `A`, alone or in a word
+def ym_touches (G A: class) (a: set) (.p .k: set): wff = $ ex_loc G a = ym_octet A ∨ ∃ p ∃ k (ex_loc G a = ym_word p k ∧ A ∈ ym_window p k) $;
+--| The octet at `A` is mapped at the access `a`: from the start, or by a call that happens before `a`, and `a` happens before each later call that unmaps it
+def ym_live (G M A: class) (a: set) (.m .u: set): wff = $
+  (value_defined M A ∧ ∀ u (ym_unmaps G A u → related (imm_hb G) a u)) ∨
+  ∃ m ((ym_maps G A m ∧ related (imm_hb G) m a) ∧ ∀ u (ym_unmaps G A u ∧ related (ex_mo G) m u → related (imm_hb G) a u)) $;
+--| Undefined behaviour of `G`: an access of an octet that is not mapped then
+def ym_loose (G M: class) (.x .a: set): wff = $ ∃ x ∃ a ((raw_own G x ∧ ym_touches G a x) ∧ ¬ ym_live G M a x) $;
 --| No update is strong: the store of one may come before a later store of its thread, as on ARM. That is the weaker promise, so it asks
 --| nothing of a backend
 def ym_no_strong (G: class): wff = $ imm_Wstrong G = empty_class $;
@@ -30,14 +47,20 @@ def ym_wf (P T M: class) (.t .b .k .p .a .v .l: set): wff = $
 --| `G` is a run of the threads `T`, a class of pairs of a thread and its first block, from the memory `M`. A run may stop anywhere
 def ym_runs (P L T M G: class) (.t .x .b .s: set): wff = $ (raw_consistent G ∧ ym_init G M) ∧ ym_no_strong G ∧
   ∀ t (¬ t = tid_init ∧ (∃ x x ∈ ex_thread G t) → ∃ b pair t b ∈ T) ∧
-  ∀ t ∀ b (pair t b ∈ T → ¬ t = tid_init ∧ ∃ s ym_thread_at P L M G t b s) $;
+  ∀ t ∀ b (pair t b ∈ T → ¬ t = tid_init ∧ ∃ s ym_thread_at P L (ym_ever G M) G t b s) $;
+--| `H` is the trace of the run `G`: the last value of `ym_io`, or no event
+def ym_trace (G H: class) (.x .y: set): wff = $ (H = mz ∧ ¬ ∃ x (x ∈ ex_W G ∧ ex_loc G x = ym_io)) ∨
+  ∃ x ((x ∈ ex_W G ∧ ex_loc G x = ym_io) ∧ ex_val G x = H ∧ ¬ ∃ y related (ex_mo G) x y) $;
+--| The traces of the program `P`, the last event first. A run may stop anywhere, so with a trace all that it started with are here. What undefined
+--| behaviour may do is not here, unlike in `yb_traces`: a refinement has to ask for no `ym_ub` too
+def ym_traces (P T M: class) (.h .l .g: set): class = $ {h | ∃ l ∃ g ((yb_layout P l ∧ ym_runs P l T M g) ∧ ym_trace g h)} $;
 --| 2 locations with a common octet
 def ym_overlap (L M: class) (.a .k .b .n: set): wff = $
   ∃ a ∃ k ∃ b (((L = ym_octet b ∧ M = ym_word a k) ∨ (L = ym_word a k ∧ M = ym_octet b)) ∧ (¬ paLT b a ∧ paLT b (pAdd a k))) ∨
   ∃ a ∃ k ∃ b ∃ n ((L = ym_word a k ∧ M = ym_word b n) ∧ (¬ L = M ∧ (paLT a (pAdd b n) ∧ paLT b (pAdd a k)))) $;
 --| The locations that share octets, for `raw_reuse`
 def ym_shared {.x .y: set}: class = $ relation x y (ym_overlap x y) $;
---| Undefined behaviour of threads: a run with a race, with octets under 2 locations that `raw_reuse` forbids, or with a thread that is
---| stuck or wrong
-def ym_ub (P T M: class) (.l .g .t .b .s: set): wff = $ ∃ l ∃ g ((yb_layout P l ∧ ym_runs P l T M g) ∧ (raw_ub g ∨ raw_reuse g ym_shared ∨
-  ∃ t ∃ b ∃ s (pair t b ∈ T ∧ ym_thread_at P l M g t b s ∧ (ym_stuck P l M s ∨ ym_wrong s)))) $;
+--| Undefined behaviour of threads: a run with a race, with octets under 2 locations that `raw_reuse` forbids, with an access of what is not mapped
+--| then, or with a thread that is stuck or wrong
+def ym_ub (P T M: class) (.l .g .t .b .s: set): wff = $ ∃ l ∃ g ((yb_layout P l ∧ ym_runs P l T M g) ∧ ((raw_ub g ∨ raw_reuse g ym_shared ∨ ym_loose g M) ∨
+  ∃ t ∃ b ∃ s (pair t b ∈ T ∧ ym_thread_at P l (ym_ever g M) g t b s ∧ (ym_stuck P l (ym_ever g M) s ∨ ym_wrong s)))) $;
