@@ -46,14 +46,14 @@
 		(def F makes ((G O N class)) wff #"N ∈ ex_N G ∧ ex_loc G N = O")
 		(def F wf_new ((G class) (dummy x y o set)) wff
 			#"∀ x ∀ y (x ∈ ex_N G ∧ y ∈ ex_N G ∧ ex_loc G x = ex_loc G y → x = y) ∧ ∀ x ∀ o (x ∈ ex_init G → ¬ loc_of o (ex_loc G x))")
-		(def F typed ((G class) (dummy x o a n set)) wff
-			#"∀ x (x ∈ ex_access G → (is_octet (ex_loc G x) → ex_ord G x = ord_na) ∧ ∀ o ∀ a ∀ n (ex_loc G x = loc_range o a n → ¬ ex_ord G x = ord_na ∧ range_ok a n))")
+		(def F typed ((G class) (dummy x p o a n set)) wff
+			#"∀ x (x ∈ ex_access G → (∃ p loc_of p (ex_loc G x)) ∧ (is_octet (ex_loc G x) → ex_ord G x = ord_na) ∧ ∀ o ∀ a ∀ n (ex_loc G x = loc_range o a n → ¬ ex_ord G x = ord_na ∧ range_ok a n))")
 		(def F mixed ((G class) (dummy x y set)) wff
 			#"∃ x ∃ y ((x ∈ ex_access G ∧ y ∈ ex_access G) ∧ ((ex_loc G x = ex_loc G y ∧ (ex_ord G x = ord_na ∧ ¬ ex_ord G y = ord_na)) ∨ overlap (ex_loc G x) (ex_loc G y)))")
 		(def F ex_porf ((G class)) class #"closure (union_class (ex_po G) (ex_rf G))")
 		(def F mentions ((G O A class)) wff #"A ∈ ex_access G ∧ (loc_of O (ex_loc G A) ∨ ex_val G A = val_ref O)")
 		(def F fresh ((G class) (dummy x o n set)) wff
-			#"∀ x ∀ o (mentions G o x → ∃ n (makes G o n ∧ related (ex_porf G) n x ∧ ¬ related (ex_porf G) x n))")
+			#"∀ x ∀ o (mentions G o x → ∃ n (makes G o n ∧ related (ex_porf G) n x ∧ ¬ related (ex_po G) x n))")
 		(theorem F pub in_ex_N ((G class) (a set)) #"a ∈ ex_N G ↔ a ∈ ex_E G ∧ ex_kind G a = kind_new"
 			(proof (c #"x = a → (x ∈ ex_E G ∧ ex_kind G x = kind_new ↔ a ∈ ex_E G ∧ ex_kind G a = kind_new)" (by congr)) (!! in_abs x c)))
 		(theorem F pub ex_N_sub ((G class)) #"ex_N G ⊆ ex_E G"
@@ -196,16 +196,24 @@
 		(theorem F pub range_ok_is ((A N class) (bound k set))
 			#"range_ok A N ↔ pNat A ∧ (N = ms mz ∨ N = ms (ms mz) ∨ N = ms (ms (ms (ms mz))) ∨ N = ms (ms (ms (ms (ms (ms (ms (ms mz)))))))) ∧ ∃ k (finiteNat k ∧ A = pMul N k)"
 			'Lbiid)
+		# What `typed` says of 1 access
+		(theorem F typed_at ((G class) (a set) (bound q p c m set))
+			#"typed G → (a ∈ ex_access G → (∃ q loc_of q (ex_loc G a)) ∧ (is_octet (ex_loc G a) → ex_ord G a = ord_na) ∧ ∀ p ∀ c ∀ m (ex_loc G a = loc_range p c m → ¬ ex_ord G a = ord_na ∧ range_ok c m))"
+			(proof
+				(h #"typed G → ∀ x (x ∈ ex_access G → (∃ q loc_of q (ex_loc G x)) ∧ (is_octet (ex_loc G x) → ex_ord G x = ord_na) ∧ ∀ p ∀ c ∀ m (ex_loc G x = loc_range p c m → ¬ ex_ord G x = ord_na ∧ range_ok c m))" Lid)
+				(by inst h a)))
+		(theorem F pub typed_located ((G class) (a set) (bound o set)) #"typed G → a ∈ ex_access G → ∃ o loc_of o (ex_loc G a)"
+			(proof
+				(i #"typed G → (a ∈ ex_access G → (∃ o loc_of o (ex_loc G a)) ∧ (is_octet (ex_loc G a) → ex_ord G a = ord_na) ∧ ∀ p ∀ c ∀ m (ex_loc G a = loc_range p c m → ¬ ex_ord G a = ord_na ∧ range_ok c m))" typed_at)
+				(by taut i)))
 		(theorem F pub typed_octet ((G class) (a set)) #"typed G → a ∈ ex_access G ∧ is_octet (ex_loc G a) → ex_ord G a = ord_na"
 			(proof
-				(h #"typed G → ∀ x (x ∈ ex_access G → (is_octet (ex_loc G x) → ex_ord G x = ord_na) ∧ ∀ p ∀ c ∀ m (ex_loc G x = loc_range p c m → ¬ ex_ord G x = ord_na ∧ range_ok c m))" Lid)
-				(i #"typed G → (a ∈ ex_access G → (is_octet (ex_loc G a) → ex_ord G a = ord_na) ∧ ∀ p ∀ c ∀ m (ex_loc G a = loc_range p c m → ¬ ex_ord G a = ord_na ∧ range_ok c m))" (by inst h a))
+				(i #"typed G → (a ∈ ex_access G → (∃ q loc_of q (ex_loc G a)) ∧ (is_octet (ex_loc G a) → ex_ord G a = ord_na) ∧ ∀ p ∀ c ∀ m (ex_loc G a = loc_range p c m → ¬ ex_ord G a = ord_na ∧ range_ok c m))" typed_at)
 				(by taut i)))
 		(theorem F pub typed_range ((G class) (a o b n set))
 			#"typed G → a ∈ ex_access G ∧ ex_loc G a = loc_range o b n → ¬ ex_ord G a = ord_na ∧ range_ok b n"
 			(proof
-				(h #"typed G → ∀ x (x ∈ ex_access G → (is_octet (ex_loc G x) → ex_ord G x = ord_na) ∧ ∀ p ∀ c ∀ m (ex_loc G x = loc_range p c m → ¬ ex_ord G x = ord_na ∧ range_ok c m))" Lid)
-				(i #"typed G → (a ∈ ex_access G → (is_octet (ex_loc G a) → ex_ord G a = ord_na) ∧ ∀ p ∀ c ∀ m (ex_loc G a = loc_range p c m → ¬ ex_ord G a = ord_na ∧ range_ok c m))" (by inst h a))
+				(i #"typed G → (a ∈ ex_access G → (∃ q loc_of q (ex_loc G a)) ∧ (is_octet (ex_loc G a) → ex_ord G a = ord_na) ∧ ∀ p ∀ c ∀ m (ex_loc G a = loc_range p c m → ¬ ex_ord G a = ord_na ∧ range_ok c m))" typed_at)
 				(j #"typed G ∧ a ∈ ex_access G → ∀ p ∀ c ∀ m (ex_loc G a = loc_range p c m → ¬ ex_ord G a = ord_na ∧ range_ok c m)" (by taut i))
 				(k #"typed G ∧ a ∈ ex_access G → (ex_loc G a = loc_range o b n → ¬ ex_ord G a = ord_na ∧ range_ok b n)" (by inst j o b n))
 				(by taut k)))
@@ -255,9 +263,9 @@
 				(k #"(a ∈ ex_access G ∧ b ∈ ex_access G) ∧ ((ex_loc G a = ex_loc G b ∧ (ex_ord G a = ord_na ∧ ¬ ex_ord G b = ord_na)) ∨ overlap (ex_loc G a) (ex_loc G b)) → (a ∈ ex_access G ∧ b ∈ ex_access G) ∧ ((ex_loc G a = ex_loc G b ∧ (ex_ord G a = ord_na ∧ ¬ ex_ord G b = ord_na)) ∨ overlap (ex_loc G a) (ex_loc G b))" Lid)
 				(by exi k a b)))
 		(theorem F pub fresh_at ((G class) (o a set) (bound n set))
-			#"fresh G → mentions G o a → ∃ n (makes G o n ∧ related (ex_porf G) n a ∧ ¬ related (ex_porf G) a n)"
+			#"fresh G → mentions G o a → ∃ n (makes G o n ∧ related (ex_porf G) n a ∧ ¬ related (ex_po G) a n)"
 			(proof
-				(h #"fresh G → ∀ x ∀ p (mentions G p x → ∃ n (makes G p n ∧ related (ex_porf G) n x ∧ ¬ related (ex_porf G) x n))" Lid)
+				(h #"fresh G → ∀ x ∀ p (mentions G p x → ∃ n (makes G p n ∧ related (ex_porf G) n x ∧ ¬ related (ex_po G) x n))" Lid)
 				(by inst h a o)))
 		# The graph with no events has no accesses and makes no object
 		(theorem F new_none ((a set)) #"¬ a ∈ ex_N empty_class"
@@ -284,7 +292,7 @@
 		(theorem F pub typed_empty () #"typed empty_class"
 			(proof
 				(h #"¬ x ∈ ex_access empty_class" access_none)
-				(k #"x ∈ ex_access empty_class → (is_octet (ex_loc empty_class x) → ex_ord empty_class x = ord_na) ∧ ∀ o ∀ a ∀ n (ex_loc empty_class x = loc_range o a n → ¬ ex_ord empty_class x = ord_na ∧ range_ok a n)" (by taut h))
+				(k #"x ∈ ex_access empty_class → (∃ p loc_of p (ex_loc empty_class x)) ∧ (is_octet (ex_loc empty_class x) → ex_ord empty_class x = ord_na) ∧ ∀ o ∀ a ∀ n (ex_loc empty_class x = loc_range o a n → ¬ ex_ord empty_class x = ord_na ∧ range_ok a n)" (by taut h))
 				(!! ax_gen x k)))
 		(theorem F pub mixed_empty () #"¬ mixed empty_class"
 			(proof
@@ -297,5 +305,5 @@
 			(proof
 				(m #"mentions empty_class p x ↔ x ∈ ex_access empty_class ∧ (loc_of p (ex_loc empty_class x) ∨ ex_val empty_class x = val_ref p)" Lbiid)
 				(na #"¬ x ∈ ex_access empty_class" access_none)
-				(k #"mentions empty_class p x → ∃ n (makes empty_class p n ∧ related (ex_porf empty_class) n x ∧ ¬ related (ex_porf empty_class) x n)" (by taut m na))
+				(k #"mentions empty_class p x → ∃ n (makes empty_class p n ∧ related (ex_porf empty_class) n x ∧ ¬ related (ex_po empty_class) x n)" (by taut m na))
 				(!! ax_gen x (!! ax_gen p k))))))

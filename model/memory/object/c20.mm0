@@ -30,7 +30,7 @@ def object_rhb (G: class): class = $ closure (union_class (union_class (ex_po_lo
 def object_coherent (G: class): wff = $ irreflexive (compose (object_rhb G) (optional (ex_eco G))) $;
 --| Atomicity: `rmw ∩ (fr ; mo)` is empty
 def object_atomic (G: class): wff = $ inter_class (ex_rmw G) (compose (ex_fr G) (ex_mo G)) = empty_class $;
---| A consistent graph of objects: well formed, typed, fresh, and C20 with `rhb`
+--| A consistent graph of objects: well formed, typed, fresh, and C20 with `rhb`. It has no init events
 def object_consistent (G: class): wff =
   $ (ex_wf G ∧ wf_new G ∧ typed G ∧ fresh G) ∧ (object_coherent G ∧ object_atomic G) $;
 theorem in_rlx_up (G C: class) (a: set): $ a ∈ rlx_up G C ↔ a ∈ C ∧ at_least_rlx (ex_ord G a) $;
@@ -60,5 +60,7 @@ theorem atomic_at (G: class) (a b c: set):
 theorem consistent_wf (G: class): $ object_consistent G → ex_wf G $;
 theorem consistent_object (G: class): $ object_consistent G → wf_new G ∧ typed G ∧ fresh G $;
 theorem consistent_c20 (G: class): $ object_consistent G → object_coherent G ∧ object_atomic G $;
+--| A consistent graph has no init events: they are writes, and each access is of a location of an object
+theorem object_no_init (G: class) (a: set): $ object_consistent G → ¬ a ∈ ex_init G $;
 --| The graph with no events is consistent
 theorem object_consistent_empty: $ object_consistent empty_class $;

@@ -36,6 +36,16 @@
 			"$ object_consistent G ∧ runs P G $"
 		],
 		[
+			"fresh-not-before-in-porf",
+			"$ fresh G → mentions G o a → ∃ n (makes G o n ∧ related (ex_porf G) n a ∧ ¬ related (ex_po G) a n) $",
+			"$ fresh G → mentions G o a → ∃ n (makes G o n ∧ related (ex_porf G) n a ∧ ¬ related (ex_porf G) a n) $"
+		],
+		[
+			"init-in-objects",
+			"$ object_consistent G → ¬ a ∈ ex_init G $",
+			"$ object_consistent G → a ∈ ex_init G $"
+		],
+		[
 			"new-is-read",
 			"$ ¬ kind_read = kind_new ∧ ¬ kind_write = kind_new ∧ ¬ kind_fence = kind_new $",
 			"$ kind_read = kind_new ∧ ¬ kind_write = kind_new ∧ ¬ kind_fence = kind_new $"
@@ -79,6 +89,19 @@
 			],
 			"model/memory/object/c20",
 			"object_consistent_empty",
+			"it does not follow"
+		],
+		[
+			"init-of-untyped",
+			[
+				[
+					"model/memory/object/c20.scm",
+					"(by taut d i s m l e)",
+					"(by taut d i s m e)"
+				]
+			],
+			"model/memory/object/c20",
+			"object_no_init",
 			"it does not follow"
 		],
 		[

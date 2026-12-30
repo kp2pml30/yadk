@@ -51,10 +51,19 @@ Kinds and orders are numbers of `logic/nat`: a model may take kinds from 3 on. A
 
 An object of `object` consists of slots and octets. A location of an object is a slot, an octet or a range of octets, and no 2 of these at once (`sorts_disjoint`).
 A range is no 3rd part of an object: `loc_range O A N` is the location of an atomic access of the `N` octets from the offset `A`, which is 1 event.
-An access of a slot may be atomic or not: `typed` asks only that an access of an octet is `na`, and that an access of a range is not `na`
+Each access is of a location of an object (`typed`, `typed_located`), and no init event is (`wf_new`). Init events are writes,
+so a consistent graph of objects has no init events (`object_no_init`), and a read reads from a write of the program.
+`execute` asks `ex_complete`, each read has a write to read from: a program stores to a location before it loads from it,
+and a load of a location with no write has no step, which is not undefined behaviour.
+An access of a slot may be atomic or not: `typed` asks of the orders only that an access of an octet is `na`, and that an access of a range is not `na`
 and is of 1, 2, 4 or 8 octets from an offset that is a multiple of that size (`range_ok`).
 Mixing is undefined behaviour (`mixed`, in `object_ub`): 1 location with an `na` access and an atomic one, or 2 accesses of locations that `overlap`,
 an octet and a range that has it or 2 ranges with a common octet. It does not go by happens-before
+
+`fresh`: each access that mentions an object, by its location or by a ref as its value, is after the `new` of the object in `(po ∪ rf)+`,
+and is not before it in `po`. `(po ∪ rf)+` may have cycles (load buffering), so only `po` is forbidden backwards.
+Thread creation is not modelled, so a ref reaches a thread only through memory: a graph where the first event of a thread is a write
+to an object has no `(po ∪ rf)+` path from the `new` to that write, and `fresh` leaves such graphs out
 
 In `raw` and `tso` internal and external go by `po`, not by threads, as their sources have it: `rf` from an init write is internal there.
 An `na` access counts as `rlx` in the relations of `raw`.

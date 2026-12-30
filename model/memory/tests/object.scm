@@ -32,6 +32,30 @@
 				(c #"object_reach P G → object_consistent G ∧ runs P G" object_reach_consistent)
 				(w #"object_consistent G → ex_wf G" consistent_wf)
 				(by taut c w)))
+		(theorem F pub reach_no_init ((P G class) (a set)) #"object_reach P G → ¬ a ∈ ex_init G"
+			(proof
+				(c #"object_reach P G → object_consistent G ∧ runs P G" object_reach_consistent)
+				(n #"object_consistent G → ¬ a ∈ ex_init G" object_no_init)
+				(by taut c n)))
+		(theorem F pub reach_write_located ((P G class) (a set) (bound o set)) #"object_reach P G → a ∈ ex_W G → ∃ o loc_of o (ex_loc G a)"
+			(proof
+				(c #"object_reach P G → object_consistent G ∧ runs P G" object_reach_consistent)
+				(t #"object_consistent G → wf_new G ∧ typed G ∧ fresh G" consistent_object)
+				(m #"a ∈ ex_access G ↔ a ∈ ex_R G ∨ a ∈ ex_W G" in_ex_access)
+				(l #"typed G → a ∈ ex_access G → ∃ o loc_of o (ex_loc G a)" typed_located)
+				(by taut c t m l)))
+		(theorem F pub fresh_of_porf ((G class) (bound x o n set))
+			#"∀ x ∀ o (mentions G o x → ∃ n (makes G o n ∧ related (ex_porf G) n x ∧ ¬ related (ex_porf G) x n)) → fresh G"
+			(proof
+				(u #"related (union_class (ex_po G) (ex_rf G)) x n ↔ related (ex_po G) x n ∨ related (ex_rf G) x n" related_union)
+				(b #"related (union_class (ex_po G) (ex_rf G)) x n → related (ex_porf G) x n" related_closure_base)
+				(k1 #"makes G o n ∧ related (ex_porf G) n x ∧ ¬ related (ex_porf G) x n → makes G o n ∧ related (ex_porf G) n x ∧ ¬ related (ex_po G) x n" (by taut u b))
+				(k2 #"makes G o n ∧ related (ex_porf G) n x ∧ ¬ related (ex_porf G) x n → ∃ m (makes G o m ∧ related (ex_porf G) m x ∧ ¬ related (ex_po G) x m)" (by exi k1 n))
+				(k3 #"∃ n (makes G o n ∧ related (ex_porf G) n x ∧ ¬ related (ex_porf G) x n) → ∃ m (makes G o m ∧ related (ex_porf G) m x ∧ ¬ related (ex_po G) x m)" (!! eex n k2))
+				(k4 #"(mentions G o x → ∃ n (makes G o n ∧ related (ex_porf G) n x ∧ ¬ related (ex_porf G) x n)) → (mentions G o x → ∃ m (makes G o m ∧ related (ex_porf G) m x ∧ ¬ related (ex_po G) x m))" (by taut k3))
+				(g #"∀ x ∀ o (mentions G o x → ∃ n (makes G o n ∧ related (ex_porf G) n x ∧ ¬ related (ex_porf G) x n)) → ∀ x ∀ o (mentions G o x → ∃ m (makes G o m ∧ related (ex_porf G) m x ∧ ¬ related (ex_po G) x m))" (!! alimi x (!! alimi o k4)))
+				(d #"fresh G ↔ ∀ x ∀ o (mentions G o x → ∃ m (makes G o m ∧ related (ex_porf G) m x ∧ ¬ related (ex_po G) x m))" Lbiid)
+				(by taut g d)))
 		(theorem F pub range_has_octet ((o a n b set)) #"(a = b ∨ paLT a b) ∧ paLT b (pAdd a n) → overlap (loc_range o a n) (loc_octet o b)"
 			(proof
 				(v #"(a = b ∨ paLT a b) ∧ paLT b (pAdd a n) → overlap (loc_octet o b) (loc_range o a n)" overlap_octet_range)

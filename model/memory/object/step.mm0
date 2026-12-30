@@ -8,7 +8,7 @@ def class_if (p: wff) (A: class) (.z: set): class = $ {z | p ∧ z ∈ A} $;
 --| The writes of the location `L`
 def writes_of (G L: class) (.x: set): class = $ {x | x ∈ ex_W G ∧ ex_loc G x = L} $;
 --| What a new event `E` of the thread `T`, with the kind `K`, the location `L` and the exclusive flag `X`, adds to `G`.
---| `Δpo`: the init events and the events of its thread are before it
+--| `Δpo`: the init events and the events of its thread are before it. A consistent graph has no init events (`object_no_init`)
 def delta_po (G E T: class): class = $ cross_class (union_class (ex_init G) (ex_thread G T)) (single_class E) $;
 --| `ΔR rf`: a read reads from `W`, a write of `G`. A `W` that is no write of `G` is the `⊥` of the paper: the read reads from nothing
 def delta_rf_read (G K W E: class): class = $ class_if (K = kind_read ∧ W ∈ ex_W G) (single_class (pair W E)) $;

@@ -37,9 +37,12 @@ def makes (G O N: class): wff = $ N ∈ ex_N G ∧ ex_loc G N = O $;
 --| An object is made by at most 1 event, and no init event is of a location of an object
 def wf_new (G: class) (.x .y .o: set): wff = $ ∀ x ∀ y (x ∈ ex_N G ∧ y ∈ ex_N G ∧ ex_loc G x = ex_loc G y → x = y) ∧
   ∀ x ∀ o (x ∈ ex_init G → ¬ loc_of o (ex_loc G x)) $;
---| An access of an octet is not atomic, and an access of a range is atomic, of a range that `range_ok` takes.
---| An access of a slot may be atomic or not
-def typed (G: class) (.x .o .a .n: set): wff = $ ∀ x (x ∈ ex_access G →
+--| Each access is of a location of an object. An access of an octet is not atomic, and an access of a range is atomic,
+--| of a range that `range_ok` takes. An access of a slot may be atomic or not.
+--| With `wf_new` a well formed graph has no init events, as they are writes (for a consistent graph, `object_no_init` of `c20.mm0`):
+--| a read reads from nothing but a write of the program
+def typed (G: class) (.x .p .o .a .n: set): wff = $ ∀ x (x ∈ ex_access G →
+  (∃ p loc_of p (ex_loc G x)) ∧
   (is_octet (ex_loc G x) → ex_ord G x = ord_na) ∧
   ∀ o ∀ a ∀ n (ex_loc G x = loc_range o a n → ¬ ex_ord G x = ord_na ∧ range_ok a n)) $;
 --| Mixing: 1 location has an access that is not atomic and an atomic one, or 2 accesses are of locations that overlap.
@@ -50,9 +53,10 @@ def mixed (G: class) (.x .y: set): wff = $ ∃ x ∃ y ((x ∈ ex_access G ∧ y
 def ex_porf (G: class): class = $ closure (union_class (ex_po G) (ex_rf G)) $;
 --| The access `A` mentions the object `O`: it is of a location of `O`, or its value is the ref to `O`
 def mentions (G O A: class): wff = $ A ∈ ex_access G ∧ (loc_of O (ex_loc G A) ∨ ex_val G A = val_ref O) $;
---| Each access that mentions an object is after the event that makes the object in `(po ∪ rf)+`, and not before it
+--| Each access that mentions an object is after the event that makes the object in `(po ∪ rf)+`, and not before it in `po`.
+--| `(po ∪ rf)+` may have cycles, so an access may be both after and before that event in it
 def fresh (G: class) (.x .o .n: set): wff =
-  $ ∀ x ∀ o (mentions G o x → ∃ n (makes G o n ∧ related (ex_porf G) n x ∧ ¬ related (ex_porf G) x n)) $;
+  $ ∀ x ∀ o (mentions G o x → ∃ n (makes G o n ∧ related (ex_porf G) n x ∧ ¬ related (ex_po G) x n)) $;
 theorem in_ex_N (G: class) (a: set): $ a ∈ ex_N G ↔ a ∈ ex_E G ∧ ex_kind G a = kind_new $;
 theorem ex_N_sub (G: class): $ ex_N G ⊆ ex_E G $;
 theorem kind_new_differs: $ ¬ kind_read = kind_new ∧ ¬ kind_write = kind_new ∧ ¬ kind_fence = kind_new $;
@@ -73,6 +77,7 @@ theorem loc_of_range (o a n: set): $ loc_of o (loc_range o a n) $;
 theorem range_ok_is (A N: class) {k: set}: $ range_ok A N ↔ pNat A ∧
   (N = ms mz ∨ N = ms (ms mz) ∨ N = ms (ms (ms (ms mz))) ∨ N = ms (ms (ms (ms (ms (ms (ms (ms mz)))))))) ∧
   ∃ k (finiteNat k ∧ A = pMul N k) $;
+theorem typed_located (G: class) (a: set) {o: set}: $ typed G → a ∈ ex_access G → ∃ o loc_of o (ex_loc G a) $;
 theorem typed_octet (G: class) (a: set): $ typed G → a ∈ ex_access G ∧ is_octet (ex_loc G a) → ex_ord G a = ord_na $;
 theorem typed_range (G: class) (a o b n: set):
   $ typed G → a ∈ ex_access G ∧ ex_loc G a = loc_range o b n → ¬ ex_ord G a = ord_na ∧ range_ok b n $;
@@ -86,7 +91,7 @@ theorem overlap_irreflexive (L: class): $ ¬ overlap L L $;
 theorem mixed_at (G: class) (a b: set): $ (a ∈ ex_access G ∧ b ∈ ex_access G) ∧
   ((ex_loc G a = ex_loc G b ∧ (ex_ord G a = ord_na ∧ ¬ ex_ord G b = ord_na)) ∨ overlap (ex_loc G a) (ex_loc G b)) → mixed G $;
 theorem fresh_at (G: class) (o a: set) {n: set}:
-  $ fresh G → mentions G o a → ∃ n (makes G o n ∧ related (ex_porf G) n a ∧ ¬ related (ex_porf G) a n) $;
+  $ fresh G → mentions G o a → ∃ n (makes G o n ∧ related (ex_porf G) n a ∧ ¬ related (ex_po G) a n) $;
 --| The graph with no events
 theorem wf_new_empty: $ wf_new empty_class $;
 theorem typed_empty: $ typed empty_class $;

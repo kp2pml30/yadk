@@ -5,6 +5,12 @@ theorem rpo_is_po (G: class) (a b: set): $ ex_wf G → related (object_rpo G) a 
 theorem rhb_irreflexive (G: class) (a: set): $ object_consistent G → ¬ related (object_rhb G) a a $;
 theorem new_is_no_write (G: class) (a: set): $ a ∈ ex_N G → ¬ a ∈ ex_W G $;
 theorem reach_wf (P G: class): $ object_reach P G → ex_wf G $;
+--| A graph that a program makes has no init events, and each write of it is of a location of an object
+theorem reach_no_init (P G: class) (a: set): $ object_reach P G → ¬ a ∈ ex_init G $;
+theorem reach_write_located (P G: class) (a: set) {o: set}: $ object_reach P G → a ∈ ex_W G → ∃ o loc_of o (ex_loc G a) $;
+--| An access that is not before the event that makes its object in `(po ∪ rf)+` is not before it in `po`
+theorem fresh_of_porf (G: class) {x o n: set}:
+  $ ∀ x ∀ o (mentions G o x → ∃ n (makes G o n ∧ related (ex_porf G) n x ∧ ¬ related (ex_porf G) x n)) → fresh G $;
 --| A range and an octet of it overlap, and a range of 1 octet overlaps that octet
 theorem range_has_octet (o a n b: set): $ (a = b ∨ paLT a b) ∧ paLT b (pAdd a n) → overlap (loc_range o a n) (loc_octet o b) $;
 theorem range_of_one (o a n: set): $ pNat a ∧ n = ms mz → overlap (loc_octet o a) (loc_range o a n) $;

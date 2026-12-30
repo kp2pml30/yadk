@@ -196,6 +196,17 @@
 			(proof
 				(d #"object_consistent G ↔ (ex_wf G ∧ wf_new G ∧ typed G ∧ fresh G) ∧ (object_coherent G ∧ object_atomic G)" Lbiid)
 				(by taut d)))
+		(theorem F pub object_no_init ((G class) (a set)) #"object_consistent G → ¬ a ∈ ex_init G"
+			(proof
+				(d #"object_consistent G ↔ (ex_wf G ∧ wf_new G ∧ typed G ∧ fresh G) ∧ (object_coherent G ∧ object_atomic G)" Lbiid)
+				(i #"ex_wf G → ex_init G ⊆ ex_W G" ex_init_write)
+				(s #"ex_init G ⊆ ex_W G → a ∈ ex_init G → a ∈ ex_W G" sub_mem)
+				(m #"a ∈ ex_access G ↔ a ∈ ex_R G ∨ a ∈ ex_W G" in_ex_access)
+				(l #"typed G → a ∈ ex_access G → ∃ o loc_of o (ex_loc G a)" typed_located)
+				(n #"wf_new G → a ∈ ex_init G → ¬ loc_of o (ex_loc G a)" init_not_object)
+				(k #"loc_of o (ex_loc G a) → ¬ (wf_new G ∧ a ∈ ex_init G)" (by taut n))
+				(e #"∃ o loc_of o (ex_loc G a) → ¬ (wf_new G ∧ a ∈ ex_init G)" (!! eex o k))
+				(by taut d i s m l e)))
 		(theorem F pub object_consistent_empty () #"object_consistent empty_class"
 			(proof
 				(w #"ex_wf empty_class" ex_wf_empty)
