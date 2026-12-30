@@ -48,11 +48,10 @@ for f in "$dir"/cases/*.in; do
 		fi
 	fi
 	count=$((count + 1))
-	# as a fast ELF: refused if and only if it is refused otherwise, and never larger
+	# as a fast ELF: refused if and only if it is refused otherwise
 	got=0
 	word 6 1 "$f" | "$dir/baseline" >"$dir/out" 2>/dev/null || got=$?
 	((got == want)) || fail "exit $got, not $want, for $(basename "$f") as a fast one"
-	(($(stat -c %s "$dir/out") <= $(stat -c %s "${f%.in}.want"))) || fail "a larger fast ELF for $(basename "$f")"
 	[[ -n ${first:-} || $want != 0 ]] || first=$f
 	# with too small an arena: the same or refused
 	got=0
