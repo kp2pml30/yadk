@@ -7,7 +7,7 @@
 		(prefix (only (model memory exec eco) F) model/memory/exec/eco:)
 		(prefix (only (model memory exec within) F) model/memory/exec/within:)
 		(only (model memory litmus graph) litmus-related add-theorem named app numeral set-of g-name g-events g-relation members chain
-			field-text ne member-proof related-proof ev tid-of kind-of loc-of ids in? each-event each-two inject not-related
+			field-text ne member-proof related-proof ev tid-of kind-of ids in? each-event each-two inject not-related
 			add-fields add-differences add-members add-tables add-events add-checks position unique unary-ne event-of lit
 			kinds orders kind-of-event ord-of-event exclusive-event? number pair-of mo-from fr-from same-loc? loc-ne))
 	(export F litmus-graph litmus-related)
