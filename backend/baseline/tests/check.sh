@@ -25,8 +25,6 @@ build tight "$dir/tight.myair"
 mkdir "$dir/cases"
 "$lisp" -I . backend/baseline/tests/bottom.scm "$dir/cases" "${2:-150}" "${3:-1}" "${@:4:1}"
 count=0 full=0 records=0 early=0
-# N X FILE: the records with the octet X at the start of the word N of the header
-word() { head -c $(($1 * 8)) "$3"; printf '%b' "\\x0$2"; tail -c +$(($1 * 8 + 2)) "$3"; }
 for f in "$dir"/cases/*.in; do
 	want=0 got=0
 	[[ -s ${f%.in}.want ]] || want=1
@@ -48,11 +46,6 @@ for f in "$dir"/cases/*.in; do
 		fi
 	fi
 	count=$((count + 1))
-	# as a fast ELF: refused if and only if it is refused otherwise
-	got=0
-	word 6 1 "$f" | "$dir/baseline" >"$dir/out" 2>/dev/null || got=$?
-	((got == want)) || fail "exit $got, not $want, for $(basename "$f") as a fast one"
-	[[ -n ${first:-} || $want != 0 ]] || first=$f
 	# with too small an arena: the same or refused
 	got=0
 	"$dir/tight" <"$f" >"$dir/out" 2>/dev/null || got=$?
@@ -62,18 +55,7 @@ for f in "$dir"/cases/*.in; do
 done
 ((full > 0)) || fail "no arena is full"
 ((records > early)) || fail "only $records programs as records, $early refused"
-# fast ELFs do what the others do
-mkdir "$dir/fast"
-python3 backend/baseline/tests/fast.py "$dir/baseline" "$dir/fast" $((${2:-150} * 12)) "${3:-1}000000"
 broken=0
-# another flag, something in the last word of the header, and marks in an op, which only the compiler itself may set
-marked() { head -c 65 "$1"; printf '\x01'; tail -c +67 "$1"; }
-refuses() { local got=0; "$dir/baseline" >/dev/null 2>&1 || got=$?; ((got == 1)) || fail "exit $got for $1"; }
-word 6 2 "$first" | refuses "another flag"
-word 7 1 "$first" | refuses "a word behind the flag"
-marked "$first" | refuses "an op with a mark"
-marked "$first" >"$dir/marked"
-word 6 1 "$dir/marked" | refuses "an op with a mark in a fast one"
 for f in "$dir"/cases/*.broken; do
 	got=0
 	"$dir/baseline" <"$f" >"$dir/out" 2>/dev/null || got=$?

@@ -308,8 +308,7 @@
 	(define (sets f) (λ (t) (and (eq? (car t) 'state!) (pair? (cdr t)) (eq? (cadr t) f))))
 	(define (check-writes)
 		# `emit-chain` and `close-section` are only for the module, for which there is as much room as for the code
-		# `sink-jump` and `sink-block` only go back over a jump
-		(only-in 'pos '(emit head record-item compile emit-chain sink-jump sink-block) (sets 'pos))
+		(only-in 'pos '(emit head record-item compile emit-chain) (sets 'pos))
 		(only-in 'change '(assign second-arm compile) (sets 'change))
 		(only-in 'open '(opened second-arm compile) (sets 'open))
 		(only-in 'block-count '(a-split-if compile) (sets 'block-count))
