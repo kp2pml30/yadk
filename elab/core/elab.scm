@@ -540,8 +540,9 @@
 				((eq? (car p) ':raw)
 					(values (cons (text-bytes (theorem-mmu d vis)) (append (item-proof-chunks (cadr p)) (list decl-end))) 0 st))
 				(else
-					(lets ((dummies (cadr p)) (chars shared (proof-mmu (caddr p) (proof-names d dummies))))
-						(values (append (chars-chunks (string-append (theorem-mmu d vis) (sexp-text dummies) "\n") chars) (list decl-end)) shared st)))))
+					(lets ((dummies (cadr p)) (head (string-append (theorem-mmu d vis) (sexp-text dummies) "\n"))
+							(pieces shared (proof-pieces head (caddr p) (proof-names d dummies))))
+						(values (piece-chunks (cons decl-end pieces)) shared st)))))
 
 		# the lookup of (out mmb) in sorts, ff of name → declaration, terms and thms, of name → info
 		(define (mmb-lookup sorts terms thms)

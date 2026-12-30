@@ -15,10 +15,10 @@
 # Neither holds a proof in 1 bytevector, which ya-lisp caps at 16 MiB
 
 (define-library (out mmu)
-	(import (owl toplevel) (owl unicode) (only (owl bytevector) bytevector-max-length) (mm0 lex) (mm0 env))
+	(import (owl toplevel) (only (owl bytevector) bytevector-max-length bytevector-concatenate) (mm0 lex) (mm0 env))
 	(export
 		mmu-read mmu-read-chunks item-kind item-name item-vis item-decl item-proof item-proof-chunks item-proof-sexps
-		mmu-decl decl-mmu theorem-mmu share-proof proof-mmu chars-chunks item-chunks decl-end decl-mm0 text-bytes
+		mmu-decl decl-mmu theorem-mmu share-proof proof-pieces piece-chunks item-chunks decl-end decl-mm0 text-bytes
 		decl-shape logical? shape-match? items-against-mm0)
 	(begin
 		(define (item-kind x) (list-ref x 0))
@@ -402,42 +402,81 @@
 							(else (ilist (car p) (cadr p) (map use (cadddr a)))))))
 				(values (map (λ (a) (list (get hnames (car a) #f) (tree a))) shared) (tree ann))))
 
-		# the text of proof p, names as share-proof has them, as a lazy list of characters made as it is
-		# read, and the number of its shared subproofs: (values CHARS LETS)
-		(define (proof-mmu p names)
+		# Text is made as pieces: a bytevector, or a list of pieces in order
+
+		(define space (text-bytes " "))
+		(define line (text-bytes "\n"))
+		(define lparen (text-bytes "("))
+		(define rparen (text-bytes ")"))
+		(define conv-open (text-bytes "(:conv "))
+		(define let-open (text-bytes "(:let "))
+
+		# above so many bytes a term's text stays a list, so that no byte of a deep term is copied at each level
+		(define joined 1024)
+
+		# S-expression x as text has it: (values (SIZE . PIECE) SEEN), SEEN an ff of the symbols and lists
+		# met so far → their (SIZE . PIECE): a term used again (eq?) is written once
+		(define (sexp-piece x seen)
+			(define (made bv) (cons (bytevector-length bv) bv))
+			(let ((old (and (or (pair? x) (symbol? x)) (get seen x #f))))
+				(cond
+					(old (values old seen))
+					((pair? x)
+						(let loop ((xs x) (seen seen) (n 1) (ps (list lparen)))
+							(cond
+								((pair? xs)
+									(lets ((p seen (sexp-piece (car xs) seen)))
+										(loop (cdr xs) seen (+ n (car p) 1) (ilist (if (null? (cdr xs)) rparen space) (cdr p) ps))))
+								((null? xs)
+									(let ((p (cons n (if (< joined n) (reverse ps) (bytevector-concatenate (reverse ps))))))
+										(values p (put seen x p))))
+								(else (error "sexp-piece: not a list, its tail is" xs)))))
+					((symbol? x) (let ((p (made (text-bytes (text x))))) (values p (put seen x p))))
+					(else (values (made (text-bytes (text x))) seen)))))
+
+		# proof p, names as share-proof has them, after the text head, as pieces, newest first, for
+		# piece-chunks, and the number of its shared subproofs: (values PIECES LETS)
+		(define (proof-pieces head p names)
 			(lets ((shared body (share-proof p names)))
-				(define (out p tail)
+				(define (sexp x out seen) (lets ((p seen (sexp-piece x seen))) (values (cons (cdr p) out) seen)))
+				(define (proof p out seen)
 					(cond
-						((symbol? p) (render p tail))
+						((symbol? p) (sexp p out seen))
 						((eq? (car p) ':conv)
-							(append (string->list "(:conv ") (render (cadr p) (cons #\space (render (caddr p) (cons #\newline (λ () (out (cadddr p) (cons #\) tail)))))))))
+							(lets ((out seen (sexp (cadr p) (cons conv-open out) seen))
+									(out seen (sexp (caddr p) (cons space out) seen))
+									(out seen (proof (cadddr p) (cons line out) seen)))
+								(values (cons rparen out) seen)))
 						(else
-							(cons #\( (render (car p) (cons #\space (render (cadr p)
-								(let kids ((ks (cddr p)))
-									(if (null? ks) (cons #\) tail) (cons #\newline (λ () (out (car ks) (kids (cdr ks))))))))))))))
-				(values
-					(let binds ((bs shared))
-						(if (null? bs)
-							(out body (map (λ (b) #\)) shared))
-							(append (string->list "(:let ") (render (car (car bs)) (cons #\space (out (cadr (car bs)) (cons #\newline (λ () (binds (cdr bs))))))))))
-					(length shared))))
+							(lets ((out seen (sexp (car p) (cons lparen out) seen))
+									(out seen (sexp (cadr p) (cons space out) seen)))
+								(let loop ((ks (cddr p)) (out out) (seen seen))
+									(if (null? ks) (values (cons rparen out) seen)
+										(lets ((out seen (proof (car ks) (cons line out) seen))) (loop (cdr ks) out seen))))))))
+				(let loop ((bs shared) (out (list (text-bytes head))) (seen empty))
+					(if (null? bs)
+						(lets ((out seen (proof body out seen)))
+							(values (fold (λ (out _) (cons rparen out)) out shared) (length shared)))
+						(lets ((out seen (sexp (car (car bs)) (cons let-open out) seen))
+								(out seen (proof (cadr (car bs)) (cons space out) seen)))
+							(loop (cdr bs) (cons line out) seen))))))
 
 		(define out-chunk 1048576)
 
-		# text and then the characters of the lazy list chars as UTF-8, in bytevectors of out-chunk to
-		# out-chunk + 3 bytes but the last
-		(define (chars-chunks text chars)
-			# buf: the bytes of the chunk so far, newest first
-			(let loop ((cs (append (string->list text) chars)) (n 0) (buf '()) (out '()))
+		# pieces, newest first, joined in order to bytevectors of at most out-chunk bytes, a larger one alone
+		(define (piece-chunks pieces)
+			# group: bytevectors of n bytes that go before those of out; ps: pieces before them, newest first
+			(define (add ps n group out k)
 				(cond
-					((pair? cs)
-						(let ((c (car cs)))
-							(cond
-								((not (lesser? n out-chunk)) (loop cs 0 '() (cons (list->bytevector (reverse buf)) out)))
-								((lesser? c 128) (lets ((n _ (fx+ n 1))) (loop (cdr cs) n (cons c buf) out)))
-								(else (let ((bs (encode-point c '()))) (loop (cdr cs) (+ n (length bs)) (append (reverse bs) buf) out))))))
-					((null? cs) (reverse (if (null? buf) out (cons (list->bytevector (reverse buf)) out))))
-					(else (loop (cs) n buf out)))))
+					((null? ps) (k n group out))
+					((pair? (car ps)) (add (reverse (car ps)) n group out (λ (n group out) (add (cdr ps) n group out k))))
+					((null? (car ps)) (add (cdr ps) n group out k))
+					(else
+						(let ((m (+ n (bytevector-length (car ps)))))
+							(if (and (pair? group) (< out-chunk m))
+								(add ps 0 '() (cons (bytevector-concatenate group) out) k)
+								(add (cdr ps) m (cons (car ps) group) out k))))))
+			(add pieces 0 '() '() (λ (n group out) (if (null? group) out (cons (bytevector-concatenate group) out)))))
 
 		# --The interface
 
