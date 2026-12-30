@@ -1,4 +1,5 @@
-import "raw.mm0";
+import "load.mm0";
+import "store.mm0";
 
 --| The 2 optimizations of `raw.mm0` beside this file, for the model of objects: a load of a slot twice, as in
 --| `load x.a + load x.a` for `2 * load x.a`, and a store to a slot that the next store overwrites, as in `x.a = foo; x.a = bar`.

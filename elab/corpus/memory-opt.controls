@@ -55,6 +55,19 @@
 			"model/memory/opt/raw",
 			"td_pub",
 			"it does not follow"
+		],
+		[
+			"store-twice-with-data-into-the-erased-store",
+			[
+				[
+					"model/memory/opt/store.scm",
+					"'(dep ec)",
+					"'(ec)"
+				]
+			],
+			"model/memory/opt/store",
+			"st_data",
+			"it does not follow"
 		]
 	]
 }

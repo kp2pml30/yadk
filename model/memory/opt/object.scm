@@ -2,8 +2,10 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(prefix (only (model memory opt raw) F) model/memory/opt/raw:))
+		(prefix (only (model memory opt load) F) model/memory/opt/load:)
+		(prefix (only (model memory opt store) F) model/memory/opt/store:))
 	(export F)
 	(begin
 		(define F (unit "model/memory/opt/object"))
-		(import-unit F model/memory/opt/raw:F)))
+		(import-unit F model/memory/opt/load:F)
+		(import-unit F model/memory/opt/store:F)))
