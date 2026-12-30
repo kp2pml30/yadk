@@ -1,0 +1,5 @@
+import "single.mm0";
+import "../tso/tso.mm0";
+
+--| A graph of 1 thread is a graph of TSO: code for 1 thread runs on amd64 as it is
+theorem single_tso (G: class): $ single_consistent G → tso_consistent G $;
