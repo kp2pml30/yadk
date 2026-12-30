@@ -1,0 +1,154 @@
+import "../exec/derived.mm0";
+
+--| IMM, the intermediate memory model of Podkopaev, Lahav, Vafeiadis, "Bridging the Gap between Programming Languages
+--| and Hardware Weak Memory Models", POPL 2019: its executions (Definition 2.3), relations (§3) and consistency (Definition 3.11).
+--| The dependencies are fields of a graph from 11 on: of the value, of the address and of the control of an event on a read,
+--| and of whether a compare and swap succeeds
+def imm_data (G: class): class = $ field G (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz))))))))))) $;
+def imm_addr (G: class): class = $ field G (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz)))))))))))) $;
+def imm_ctrl (G: class): class = $ field G (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz))))))))))))) $;
+def imm_casdep (G: class): class = $ field G (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz)))))))))))))) $;
+--| The writes of the strong atomic updates
+def imm_Wstrong (G: class): class = $ field G (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz))))))))))))))) $;
+--| `Wrel` and `Racq`: the writes at least `rel` and the reads at least `acq`. An `na` access is in neither, as a `rlx` one.
+--| IMM has no `sc` accesses: an `acqrel` or `sc` write is a `rel` one here, such a read an `acq` one, and that is all of their order
+def imm_Wrel (G: class) (.x: set): class = $ {x | x ∈ ex_W G ∧ at_least_rel (ex_ord G x)} $;
+def imm_Racq (G: class) (.x: set): class = $ {x | x ∈ ex_R G ∧ at_least_acq (ex_ord G x)} $;
+--| The fences at least `rel`, at least `acq`, and the `sc` ones
+def imm_Frel (G: class) (.x: set): class = $ {x | x ∈ ex_F G ∧ at_least_rel (ex_ord G x)} $;
+def imm_Facq (G: class) (.x: set): class = $ {x | x ∈ ex_F G ∧ at_least_acq (ex_ord G x)} $;
+def imm_Fsc (G: class) (.x: set): class = $ {x | x ∈ ex_F G ∧ ex_ord G x = ord_sc} $;
+--| `Ri` and `Re` of IMM go by the program order: `R` along `po`, and the rest of `R`. So `rf` from an init write is internal
+def imm_internal (G R: class): class = $ inter_class R (ex_po G) $;
+def imm_external (G R: class): class = $ minus_class R (ex_po G) $;
+def imm_rfi (G: class): class = $ imm_internal G (ex_rf G) $;
+def imm_rfe (G: class): class = $ imm_external G (ex_rf G) $;
+def imm_moe (G: class): class = $ imm_external G (ex_mo G) $;
+def imm_fre (G: class): class = $ imm_external G (ex_fr G) $;
+--| `rs`, the release sequence: `[W] ; po|loc ; [W] ∪ [W] ; (po|loc? ; rf ; rmw)*`
+def imm_rs (G: class): class = $ union_class
+  (compose (identity_on (ex_W G)) (compose (ex_po_loc G) (identity_on (ex_W G))))
+  (compose (identity_on (ex_W G)) (star (compose (optional (ex_po_loc G)) (compose (ex_rf G) (ex_rmw G))))) $;
+--| `release`: `([Wrel] ∪ [Frel] ; po) ; rs`
+def imm_release (G: class): class =
+  $ compose (union_class (identity_on (imm_Wrel G)) (compose (identity_on (imm_Frel G)) (ex_po G))) (imm_rs G) $;
+--| `sw`, synchronizes with: `release ; (rfi ∪ po|loc? ; rfe) ; ([Racq] ∪ po ; [Facq])`
+def imm_sw (G: class): class = $ compose (imm_release G) (compose
+  (union_class (imm_rfi G) (compose (optional (ex_po_loc G)) (imm_rfe G)))
+  (union_class (identity_on (imm_Racq G)) (compose (ex_po G) (identity_on (imm_Facq G))))) $;
+--| `hb`, happens before: `(po ∪ sw)+`
+def imm_hb (G: class): class = $ closure (union_class (ex_po G) (imm_sw G)) $;
+--| `eco` as IMM states it: `rf ∪ mo ; rf? ∪ fr ; rf?`
+def imm_eco (G: class): class = $ union_class
+  (union_class (ex_rf G) (compose (ex_mo G) (optional (ex_rf G))))
+  (compose (ex_fr G) (optional (ex_rf G))) $;
+--| `bob`, the barrier order: `po ; [Wrel] ∪ [Racq] ; po ∪ po ; [F] ∪ [F] ; po ∪ [Wrel] ; po|loc ; [W]`
+def imm_bob (G: class): class = $ union_class (union_class (union_class (union_class
+  (compose (ex_po G) (identity_on (imm_Wrel G)))
+  (compose (identity_on (imm_Racq G)) (ex_po G)))
+  (compose (ex_po G) (identity_on (ex_F G))))
+  (compose (identity_on (ex_F G)) (ex_po G)))
+  (compose (identity_on (imm_Wrel G)) (compose (ex_po_loc G) (identity_on (ex_W G)))) $;
+--| `deps`, the syntactic dependencies: `data ∪ ctrl ∪ addr ; po? ∪ casdep ∪ [Rex] ; po`
+def imm_deps (G: class): class = $ union_class (union_class (union_class (union_class
+  (imm_data G)
+  (imm_ctrl G))
+  (compose (imm_addr G) (optional (ex_po G))))
+  (imm_casdep G))
+  (compose (identity_on (ex_Rex G)) (ex_po G)) $;
+--| `ppo`, the preserved program order: `[R] ; (deps ∪ rfi)+ ; [W]`
+def imm_ppo (G: class): class =
+  $ compose (identity_on (ex_R G)) (compose (closure (union_class (imm_deps G) (imm_rfi G))) (identity_on (ex_W G))) $;
+--| `detour`: `(moe ; rfe) ∩ po`
+def imm_detour (G: class): class = $ inter_class (compose (imm_moe G) (imm_rfe G)) (ex_po G) $;
+--| `psc`, the order of the `sc` fences: `[Fsc] ; hb ; eco ; hb ; [Fsc]`
+def imm_psc (G: class): class = $ compose (identity_on (imm_Fsc G))
+  (compose (imm_hb G) (compose (imm_eco G) (compose (imm_hb G) (identity_on (imm_Fsc G))))) $;
+--| `ar`, the relation that is to have no cycle: `rfe ∪ bob ∪ ppo ∪ detour ∪ psc ∪ [Wstrong] ; po ; [W]`
+def imm_ar (G: class): class = $ union_class (union_class (union_class (union_class (union_class
+  (imm_rfe G)
+  (imm_bob G))
+  (imm_ppo G))
+  (imm_detour G))
+  (imm_psc G))
+  (compose (identity_on (imm_Wstrong G)) (compose (ex_po G) (identity_on (ex_W G)))) $;
+--| Definition 2.3 (4)-(7): `data ⊆ [R] ; po ; [W]`, `addr ⊆ [R] ; po ; [R ∪ W]`, `ctrl ⊆ [R] ; po` with `ctrl ; po ⊆ ctrl`,
+--| `casdep ⊆ [R] ; po ; [Rex]`
+def imm_wf_deps (G: class): wff = $
+  imm_data G ⊆ compose (identity_on (ex_R G)) (compose (ex_po G) (identity_on (ex_W G))) ∧
+  imm_addr G ⊆ compose (identity_on (ex_R G)) (compose (ex_po G) (identity_on (ex_access G))) ∧
+  (imm_ctrl G ⊆ compose (identity_on (ex_R G)) (ex_po G) ∧ compose (imm_ctrl G) (ex_po G) ⊆ imm_ctrl G) ∧
+  imm_casdep G ⊆ compose (identity_on (ex_R G)) (compose (ex_po G) (identity_on (ex_Rex G))) $;
+--| Definition 2.3 (3): each strong write is the write of an atomic update
+def imm_wf_strong (G: class) (.x .y: set): wff = $ ∀ x (x ∈ imm_Wstrong G → ∃ y related (ex_rmw G) y x) $;
+--| An init write is `na` or `rlx` (Definition 2.3 (2) has `rlx`), and a fence is at least `acq` or at least `rel` (Definition 2.2)
+def imm_wf_modes (G: class) (.x: set): wff = $ ∀ x (x ∈ ex_init G → ex_ord G x = ord_na ∨ ex_ord G x = ord_rlx) ∧
+  ∀ x (x ∈ ex_F G → at_least_acq (ex_ord G x) ∨ at_least_rel (ex_ord G x)) $;
+--| An execution of IMM: a well formed graph with these
+def imm_wf (G: class): wff = $ ex_wf G ∧ imm_wf_deps G ∧ imm_wf_strong G ∧ imm_wf_modes G $;
+--| Coherence: `hb ; eco?` is irreflexive
+def imm_coherent (G: class): wff = $ irreflexive (compose (imm_hb G) (optional (imm_eco G))) $;
+--| Atomicity: `rmw ∩ (fre ; moe)` is empty
+def imm_atomic (G: class): wff = $ inter_class (ex_rmw G) (compose (imm_fre G) (imm_moe G)) = empty_class $;
+--| Definition 3.11, IMM-consistent: an execution where each read reads from a write, coherent, atomic, with no cycle of `ar`.
+--| That `mo` is total on the writes of a location is in `ex_wf`
+def imm_consistent (G: class): wff =
+  $ (imm_wf G ∧ ex_complete G) ∧ (imm_coherent G ∧ imm_atomic G ∧ acyclic (imm_ar G)) $;
+--| `na` and `rlx` are neither at least `acq` nor at least `rel`
+theorem imm_na_plain: $ ¬ at_least_acq ord_na ∧ ¬ at_least_rel ord_na $;
+theorem imm_rlx_plain: $ ¬ at_least_acq ord_rlx ∧ ¬ at_least_rel ord_rlx $;
+--| `[C] ; R` and `R ; [C]`
+theorem related_identity_compose (C R: class) (a b: set): $ related (compose (identity_on C) R) a b ↔ a ∈ C ∧ related R a b $;
+theorem related_compose_identity (C R: class) (a b: set): $ related (compose R (identity_on C)) a b ↔ related R a b ∧ b ∈ C $;
+theorem in_imm_Wrel (G: class) (a: set): $ a ∈ imm_Wrel G ↔ a ∈ ex_W G ∧ at_least_rel (ex_ord G a) $;
+theorem in_imm_Racq (G: class) (a: set): $ a ∈ imm_Racq G ↔ a ∈ ex_R G ∧ at_least_acq (ex_ord G a) $;
+theorem in_imm_Frel (G: class) (a: set): $ a ∈ imm_Frel G ↔ a ∈ ex_F G ∧ at_least_rel (ex_ord G a) $;
+theorem in_imm_Facq (G: class) (a: set): $ a ∈ imm_Facq G ↔ a ∈ ex_F G ∧ at_least_acq (ex_ord G a) $;
+theorem in_imm_Fsc (G: class) (a: set): $ a ∈ imm_Fsc G ↔ a ∈ ex_F G ∧ ex_ord G a = ord_sc $;
+theorem related_imm_internal (G R: class) (a b: set): $ related (imm_internal G R) a b ↔ related R a b ∧ related (ex_po G) a b $;
+theorem related_imm_external (G R: class) (a b: set): $ related (imm_external G R) a b ↔ related R a b ∧ ¬ related (ex_po G) a b $;
+theorem imm_internal_sub (G R: class): $ imm_internal G R ⊆ R $;
+theorem imm_external_sub (G R: class): $ imm_external G R ⊆ R $;
+--| `po` and `sw` are in `hb`, which is transitive
+theorem imm_hb_po (G: class) (a b: set): $ related (ex_po G) a b → related (imm_hb G) a b $;
+theorem imm_sw_sub_hb (G: class): $ imm_sw G ⊆ imm_hb G $;
+theorem imm_hb_trans (G: class) (a b c: set): $ related (imm_hb G) a b ∧ related (imm_hb G) b c → related (imm_hb G) a c $;
+--| The `eco` of IMM is in that of `exec/derived`
+theorem imm_eco_sub (G: class) (a b: set): $ related (imm_eco G) a b → related (ex_eco G) a b $;
+theorem related_imm_bob (G: class) (a b: set): $ related (imm_bob G) a b ↔
+  (related (ex_po G) a b ∧ b ∈ imm_Wrel G) ∨ (a ∈ imm_Racq G ∧ related (ex_po G) a b) ∨ (related (ex_po G) a b ∧ b ∈ ex_F G) ∨
+  (a ∈ ex_F G ∧ related (ex_po G) a b) ∨ (a ∈ imm_Wrel G ∧ (related (ex_po_loc G) a b ∧ b ∈ ex_W G)) $;
+theorem related_imm_ppo (G: class) (a b: set):
+  $ related (imm_ppo G) a b ↔ a ∈ ex_R G ∧ (related (closure (union_class (imm_deps G) (imm_rfi G))) a b ∧ b ∈ ex_W G) $;
+--| What is in `ar`
+theorem imm_rfe_sub_ar (G: class): $ imm_rfe G ⊆ imm_ar G $;
+theorem imm_bob_sub_ar (G: class): $ imm_bob G ⊆ imm_ar G $;
+theorem imm_ppo_sub_ar (G: class): $ imm_ppo G ⊆ imm_ar G $;
+theorem imm_detour_sub_ar (G: class): $ imm_detour G ⊆ imm_ar G $;
+theorem imm_psc_sub_ar (G: class): $ imm_psc G ⊆ imm_ar G $;
+theorem imm_strong_ar (G: class) (a b: set):
+  $ a ∈ imm_Wstrong G ∧ (related (ex_po G) a b ∧ b ∈ ex_W G) → related (imm_ar G) a b $;
+--| What an execution of IMM has
+theorem imm_wf_ex (G: class): $ imm_wf G → ex_wf G $;
+theorem imm_data_at (G: class) (a b: set): $ imm_wf G → related (imm_data G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ b ∈ ex_W G) $;
+theorem imm_addr_at (G: class) (a b: set):
+  $ imm_wf G → related (imm_addr G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ b ∈ ex_access G) $;
+theorem imm_ctrl_at (G: class) (a b: set): $ imm_wf G → related (imm_ctrl G) a b → a ∈ ex_R G ∧ related (ex_po G) a b $;
+theorem imm_ctrl_po (G: class) (a b c: set):
+  $ imm_wf G → related (imm_ctrl G) a b ∧ related (ex_po G) b c → related (imm_ctrl G) a c $;
+theorem imm_casdep_at (G: class) (a b: set):
+  $ imm_wf G → related (imm_casdep G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ b ∈ ex_Rex G) $;
+theorem imm_Wstrong_rmw (G: class) (b: set) {a: set}: $ imm_wf G → b ∈ imm_Wstrong G → ∃ a related (ex_rmw G) a b $;
+theorem imm_init_ord (G: class) (a: set): $ imm_wf G → a ∈ ex_init G → ex_ord G a = ord_na ∨ ex_ord G a = ord_rlx $;
+theorem imm_fence_ord (G: class) (a: set):
+  $ imm_wf G → a ∈ ex_F G → at_least_acq (ex_ord G a) ∨ at_least_rel (ex_ord G a) $;
+--| What a consistent graph has
+theorem imm_consistent_wf (G: class): $ imm_consistent G → imm_wf G $;
+theorem imm_consistent_complete (G: class): $ imm_consistent G → ex_complete G $;
+theorem imm_coherent_at (G: class) (a b: set):
+  $ imm_consistent G → related (imm_hb G) a b → ¬ b = a ∧ ¬ related (imm_eco G) b a $;
+theorem imm_atomic_at (G: class) (a b c: set):
+  $ imm_consistent G → related (ex_rmw G) a b → ¬ (related (imm_fre G) a c ∧ related (imm_moe G) c b) $;
+theorem imm_ar_acyclic (G: class) (a: set): $ imm_consistent G → ¬ related (closure (imm_ar G)) a a $;
+--| The graph with no events is consistent
+theorem imm_consistent_empty: $ imm_consistent empty_class $;
