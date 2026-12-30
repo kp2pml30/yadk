@@ -769,7 +769,7 @@
 				(k #"x ∈ ex_W empty_class → ¬ ex_loc empty_class x = ym_space" (by taut w f q q2 c n))
 				(ax_mp (!! ax_gen x k) (!! ym_ever_same x))))
 		(theorem F rg_init0 ((x a v set) (bound a1 v1 k1 i1 b1 set))
-			#"a = u8 → v = mz → x ∈ ex_init raw_graph → ∃ v1 (ex_val raw_graph x = v1 ∧ (∃ a1 (ex_loc raw_graph x = ym_octet a1 ∧ (bytes_at raw_mem a1 v1 ∨ (¬ value_defined raw_mem a1 ∧ word_below word_mod8 v1))) ∨ ∃ a1 ∃ k1 (ex_loc raw_graph x = ym_word a1 k1 ∧ yb_bits (pMul u8 k1) v1 ∧ ∀ i1 ∀ b1 (word_below k1 i1 ∧ pair (pAdd a1 i1) b1 ∈ raw_mem → word_octet v1 i1 b1)) ∨ (ex_loc raw_graph x = ym_space ∧ v1 = ym_domain raw_mem)))"
+			#"a = u8 → v = mz → x ∈ ex_init raw_graph → ∃ v1 (ex_val raw_graph x = v1 ∧ (∃ a1 (ex_loc raw_graph x = ym_octet a1 ∧ (bytes_at raw_mem a1 v1 ∨ (¬ value_defined raw_mem a1 ∧ word_below word_mod8 v1))) ∨ ∃ a1 ∃ k1 (ex_loc raw_graph x = ym_word a1 k1 ∧ yb_bits (pMul u8 k1) v1 ∧ ∀ i1 ∀ b1 (word_below k1 i1 ∧ pair (pAdd a1 i1) b1 ∈ raw_mem → word_octet v1 i1 b1)) ∨ (ex_loc raw_graph x = ym_space ∧ v1 = ym_domain raw_mem) ∨ (ex_loc raw_graph x = ym_io ∧ v1 = mz)))"
 			(proof
 				(i #"x ∈ ex_init raw_graph ↔ x = mz" rg_in_init)
 				(e #"(x = mz → rg_event x tid_init kind_write mz) ∧ (x = u1 → rg_event x u1 kind_write u1) ∧ (x = u2 → rg_event x u1 kind_read u1)" rg_is)
@@ -780,8 +780,8 @@
 				(b2 #"pair a v ∈ raw_mem ↔ a = u8 ∧ v = mz" (rg_one raw_set0))
 				(k #"(a = u8 ∧ v = mz) ∧ x ∈ ex_init raw_graph → ex_loc raw_graph x = ym_octet a ∧ (bytes_at raw_mem a v ∨ (¬ value_defined raw_mem a ∧ word_below word_mod8 v))" (by taut i e c t1 b b2 (rg_event x tid_init kind_write mz)))
 				(k1a #"(a = u8 ∧ v = mz) ∧ x ∈ ex_init raw_graph → ∃ a1 (ex_loc raw_graph x = ym_octet a1 ∧ (bytes_at raw_mem a1 v ∨ (¬ value_defined raw_mem a1 ∧ word_below word_mod8 v)))" (by exi k a))
-				(k1b #"(a = u8 ∧ v = mz) ∧ x ∈ ex_init raw_graph → ex_val raw_graph x = v ∧ (∃ a1 (ex_loc raw_graph x = ym_octet a1 ∧ (bytes_at raw_mem a1 v ∨ (¬ value_defined raw_mem a1 ∧ word_below word_mod8 v))) ∨ ∃ a1 ∃ k1 (ex_loc raw_graph x = ym_word a1 k1 ∧ yb_bits (pMul u8 k1) v ∧ ∀ i1 ∀ b1 (word_below k1 i1 ∧ pair (pAdd a1 i1) b1 ∈ raw_mem → word_octet v i1 b1)) ∨ (ex_loc raw_graph x = ym_space ∧ v = ym_domain raw_mem))" (by taut i e t2 k1a (rg_event x tid_init kind_write mz)))
-				(k2 #"(a = u8 ∧ v = mz) ∧ x ∈ ex_init raw_graph → ∃ v1 (ex_val raw_graph x = v1 ∧ (∃ a1 (ex_loc raw_graph x = ym_octet a1 ∧ (bytes_at raw_mem a1 v1 ∨ (¬ value_defined raw_mem a1 ∧ word_below word_mod8 v1))) ∨ ∃ a1 ∃ k1 (ex_loc raw_graph x = ym_word a1 k1 ∧ yb_bits (pMul u8 k1) v1 ∧ ∀ i1 ∀ b1 (word_below k1 i1 ∧ pair (pAdd a1 i1) b1 ∈ raw_mem → word_octet v1 i1 b1)) ∨ (ex_loc raw_graph x = ym_space ∧ v1 = ym_domain raw_mem)))" (by exi k1b v))
+				(k1b #"(a = u8 ∧ v = mz) ∧ x ∈ ex_init raw_graph → ex_val raw_graph x = v ∧ (∃ a1 (ex_loc raw_graph x = ym_octet a1 ∧ (bytes_at raw_mem a1 v ∨ (¬ value_defined raw_mem a1 ∧ word_below word_mod8 v))) ∨ ∃ a1 ∃ k1 (ex_loc raw_graph x = ym_word a1 k1 ∧ yb_bits (pMul u8 k1) v ∧ ∀ i1 ∀ b1 (word_below k1 i1 ∧ pair (pAdd a1 i1) b1 ∈ raw_mem → word_octet v i1 b1)) ∨ (ex_loc raw_graph x = ym_space ∧ v = ym_domain raw_mem) ∨ (ex_loc raw_graph x = ym_io ∧ v = mz))" (by taut i e t2 k1a (rg_event x tid_init kind_write mz)))
+				(k2 #"(a = u8 ∧ v = mz) ∧ x ∈ ex_init raw_graph → ∃ v1 (ex_val raw_graph x = v1 ∧ (∃ a1 (ex_loc raw_graph x = ym_octet a1 ∧ (bytes_at raw_mem a1 v1 ∨ (¬ value_defined raw_mem a1 ∧ word_below word_mod8 v1))) ∨ ∃ a1 ∃ k1 (ex_loc raw_graph x = ym_word a1 k1 ∧ yb_bits (pMul u8 k1) v1 ∧ ∀ i1 ∀ b1 (word_below k1 i1 ∧ pair (pAdd a1 i1) b1 ∈ raw_mem → word_octet v1 i1 b1)) ∨ (ex_loc raw_graph x = ym_space ∧ v1 = ym_domain raw_mem) ∨ (ex_loc raw_graph x = ym_io ∧ v1 = mz)))" (by exi k1b v))
 				(by taut k2)))
 		(theorem F rg_init () #"ym_init raw_graph raw_mem"
 			`(!! ax_gen x ,(put-sets '((a . raw_set8) (v . raw_set0)) '(!! rg_init0 a1 v1 k1 i1 b1))))

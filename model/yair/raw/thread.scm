@@ -15,6 +15,8 @@
 			#"pair (ms mz) (pair A K)")
 		(def F ym_space () class
 			#"pair (ms (ms mz)) mz")
+		(def F ym_io () class
+			#"pair (ms (ms (ms mz))) mz")
 		(def F ym_label ((T L O X class)) class
 			#"pair T (pair L (pair O (pair X excl_no)))")
 		(def F ym_label_ex ((T L O X class)) class
@@ -39,6 +41,8 @@
 			#"pr u2 (pr (Tb1 u2) (pr A N))")
 		(def F ym_munmap ((A N class)) class
 			#"pr u4 (pr (Tb0 (Tb1 u1)) (pr A N))")
+		(def F ym_running ((Y class) (dummy c t set)) wff
+			#"¬ ∃ c ∃ t Y = pr (linux_amd64_exitEvent c) t")
 		(def F ym_access ((P K L O class) (dummy n set)) wff
 			#"(ym_size K ∧ ym_size L) ∧ (¬ O = ord_na → L = K) ∧ ∃ n (finiteNat n ∧ P = pMul L n) ∧ ¬ paLT word_mod64 (pAdd P K)")
 		(def F ym_mapped ((M P K class) (dummy i set)) wff
@@ -65,6 +69,10 @@
 			#"ym_action (ym_label_ex kind_read ym_space ord_acq Y) empty_class A C")
 		(def F ym_space_store ((Z A C class)) class
 			#"ym_action (ym_label_ex kind_write ym_space ord_rel Z) empty_class A C")
+		(def F ym_take ((P K Z A C W class) (dummy i b v set)) wff
+			#"bytes_seq Z K ∧ W = relationClass i v (word_below K i ∧ ∃ b (bytes_at Z i b ∧ v = ym_action (ym_label kind_read (ym_octet (pAdd P i)) ord_na b) empty_class A C))")
+		(def F ym_emit ((Y E D C class)) class
+			#"ym_two (ym_action (ym_label_ex kind_read ym_io ord_rlx Y) empty_class empty_class C) (ym_action (ym_label_ex kind_write ym_io ord_rlx (pr E Y)) D empty_class C)")
 		(def F ym_actions ((T P K O X D A C W N class) (dummy i b v x set)) wff
 			#"(O = ord_na ∧ N = K ∧ W = relationClass i v (word_below K i ∧ ∃ b ∃ x (x = X ∧ word_octet x i b ∧ v = ym_action (ym_label T (ym_octet (pAdd P i)) O b) D A C))) ∨ (¬ O = ord_na ∧ N = u1 ∧ W = bytes_one (ym_action (ym_label T (ym_word P K) O X) D A C))")
 		(def F ym_deps ((D X class) (dummy i set)) class
@@ -96,13 +104,19 @@
 		(def F ym_munmap_step ((G D C E S N X F J U class) (dummy a n p k r y z set)) wff
 			#"∃ a ∃ n ∃ p ∃ k ∃ r (((F = ym_munmap a n ∧ yb_at G a (yb_bv u40) p ∧ yb_at G n (yb_bv u40) k) ∧ (ym_page p ∧ ym_page k)) ∧ ((linux_amd64_error r ∧ U = ym_state (yb_set G X (pr (yb_bv u40) r)) (ym_deps_set D X empty_class) C E S N J) ∨ ∃ y (r = mz ∧ ((ym_window p k ⊆ y ∧ ∃ z (z = minus_class y (ym_window p k) ∧ U = ym_state (yb_set G X (pr (yb_bv u40) r)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N (ym_two (ym_space_load y (union_class (ym_deps D a) (ym_deps D n)) C) (ym_space_store z (union_class (ym_deps D a) (ym_deps D n)) C))) (pAdd N u2) J)) ∨ (¬ ym_window p k ⊆ y ∧ U = ym_state (yb_set G X (pr (yb_bv u40) r)) (ym_deps_set D X (ym_new N u1)) C u1 (bytes_cat S N (bytes_one (ym_space_load y (union_class (ym_deps D a) (ym_deps D n)) C))) (pAdd N u1) J)))))")
 		(def F ym_forget_step ((M G D C E S N F J U class) (dummy a n p k z w set)) wff
-			#"∃ a ∃ n ∃ p ∃ k ((F = ym_forget a n ∧ yb_at G a (yb_bv u40) p ∧ yb_at G n (yb_bv u40) k) ∧ (¬ paLT word_mod64 (pAdd p k) ∧ ym_mapped M p k) ∧ ∃ z ∃ w (ym_fill p k z (union_class (ym_deps D a) (ym_deps D n)) C w ∧ U = ym_state G D C E (bytes_cat S N w) (pAdd N k) J))")
+			#"∃ a ∃ n ∃ p ∃ k ((F = ym_forget a n ∧ yb_at G a (yb_bv u40) p ∧ yb_at G n (yb_bv u40) k) ∧ (¬ paLT word_mod64 (pAdd p k) ∧ ym_mapped M p k) ∧ ∃ z ∃ w (ym_fill p k z empty_class C w ∧ U = ym_state G D C E (bytes_cat S N w) (pAdd N k) J))")
+		(def F ym_read_step ((M G D C E S N X F J U class) (dummy f a n x p k r y z d e w q set)) wff
+			#"∃ f ∃ a ∃ n ∃ x ∃ p ∃ k ((yb_at G f (yb_bv u40) x ∧ yb_at G a (yb_bv u40) p ∧ yb_at G n (yb_bv u40) k) ∧ (¬ paLT word_mod64 (pAdd p k) ∧ ym_mapped M p k) ∧ ∃ r ∃ y ∃ z ∃ d ∃ e ∃ w ∃ q ((ym_running y ∧ bytes_seq z k) ∧ ((linux_amd64_count k r ∧ d = bytes_slice z mz r) ∨ (linux_amd64_error r ∧ d = bytes_empty)) ∧ ((F = linux_amd64_read f a n ∧ e = linux_amd64_readEvent x k r d) ∨ (F = linux_amd64_list f a n ∧ e = linux_amd64_listEvent x k r d)) ∧ q = union_class (ym_deps D f) (union_class (ym_deps D a) (ym_deps D n)) ∧ ym_fill p k z (union_class q (ym_new N u1)) C w ∧ U = ym_state (yb_set G X (pr (yb_bv u40) r)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N (bytes_cat (ym_emit y e q C) u2 w)) (pAdd N (pAdd u2 k)) J))")
+		(def F ym_write_step ((M G D C E S N X F J U class) (dummy f a n x p k r y z w q set)) wff
+			#"∃ f ∃ a ∃ n ∃ x ∃ p ∃ k ((F = linux_amd64_write f a n ∧ yb_at G f (yb_bv u40) x ∧ yb_at G a (yb_bv u40) p ∧ yb_at G n (yb_bv u40) k) ∧ (¬ paLT word_mod64 (pAdd p k) ∧ ym_mapped M p k) ∧ ∃ r ∃ y ∃ z ∃ w ∃ q ((ym_running y ∧ (linux_amd64_count k r ∨ linux_amd64_error r)) ∧ q = union_class (ym_deps D f) (union_class (ym_deps D a) (ym_deps D n)) ∧ ym_take p k z q C w ∧ U = ym_state (yb_set G X (pr (yb_bv u40) r)) (ym_deps_set D X (ym_new (pAdd N k) u1)) C E (bytes_cat S N (bytes_cat w k (ym_emit y (linux_amd64_writeEvent x z r) (union_class q (ym_new N k)) C))) (pAdd N (pAdd k u2)) J))")
+		(def F ym_exit_step ((G D C E S N K U class) (dummy c x y set)) wff
+			#"∃ c ∃ x ∃ y ((K = linux_amd64_exit c ∧ yb_at G c (yb_bv u40) x) ∧ ym_running y ∧ U = ym_state G D C E (bytes_cat S N (ym_emit y (linux_amd64_exitEvent x) (ym_deps D c) C)) (pAdd N u2) mz)")
 		(def F ym_let_step ((P L M G D C E S N X F J U class) (dummy i v r a k l o p y w m set)) wff
 			#"∃ v ∃ r (ym_pure P L F G D v r ∧ U = ym_state (yb_set G X v) (ym_deps_set D X r) C E S N J) ∨ ∃ v ∃ r (ym_false P L F G v ∧ r = {i | ∃ a ((ym_int_name F a ∨ ym_ptr_name F a) ∧ pair a i ∈ D)} ∧ U = ym_state (yb_set G X v) (ym_deps_set D X r) C u1 S N J) ∨ ∃ a ∃ k ∃ l ∃ o ∃ p ((F = ym_load a k l o ∧ yb_at G a (yb_bv u40) p) ∧ (ym_access p k l o ∧ ym_mapped M p k ∧ ym_load_order o) ∧ ∃ y ∃ w ∃ m (yb_bits (pMul u8 k) y ∧ ym_actions kind_read p k o y empty_class (ym_deps D a) C w m ∧ U = ym_state (yb_set G X (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set D X (ym_new N m)) C E (bytes_cat S N w) (pAdd N m) J))")
 		(def F ym_do_step ((M G D C E S N F J U class) (dummy a k l b o p y w m set)) wff
 			#"∃ a ∃ k ∃ l ∃ b ∃ o ∃ p ∃ y ((F = ym_store a k l b o ∧ yb_at G a (yb_bv u40) p ∧ yb_at G b (yb_bv (pMul u8 k)) y ∧ yb_bits (pMul u8 k) y) ∧ (ym_access p k l o ∧ ym_mapped M p k ∧ ym_store_order o) ∧ ∃ w ∃ m (ym_actions kind_write p k o y (ym_deps D b) (ym_deps D a) C w m ∧ U = ym_state G D C E (bytes_cat S N w) (pAdd N m) J))")
 		(def F ym_step ((P L M class) (dummy s u g d c e t n k x f j i a b w z set)) class
-			#"relation s u ( ∃ g ∃ d ∃ c ∃ e ∃ t ∃ n ∃ k (s = ym_state g d c e t n k ∧ ( ∃ x ∃ f ∃ j (k = yb_let x f j ∧ ((ym_let_step P L M g d c e t n x f j u ∨ ym_update_step M g d c e t n x f j u) ∨ (ym_mmap_step g d c e t n x f j u ∨ ym_munmap_step g d c e t n x f j u))) ∨ ∃ f ∃ j (k = yb_do f j ∧ ((ym_do_step M g d c e t n f j u ∨ ym_fence_step g d c e t n f j u) ∨ ym_forget_step M g d c e t n f j u)) ∨ ∃ x ∃ i ∃ j (k = yb_branch x i j ∧ ∃ z ((yb_at g x (yb_bv u1) u1 ∧ z = i ∨ yb_at g x (yb_bv u1) mz ∧ z = j) ∧ u = ym_state g d (union_class c (ym_deps d x)) e t n z)) ∨ ∃ a ∃ j (yb_argsOk g a ∧ ( ∃ b (k = yb_jump b a ∧ pr b (pr (yb_types (yb_args g a)) j) ∈ P ∧ u = ym_state (yb_args g a) (ym_deps_args d a) c e t n j) ∨ ∃ x ∃ w (k = yb_jumpInd x a ∧ (yb_at g x (yb_code (yb_types (yb_args g a))) w ∧ yb_blockAt P L (yb_types (yb_args g a)) w j) ∧ u = ym_state (yb_args g a) (ym_deps_args d a) (union_class c (ym_deps d x)) e t n j))))))")
+			#"relation s u ( ∃ g ∃ d ∃ c ∃ e ∃ t ∃ n ∃ k (s = ym_state g d c e t n k ∧ ( ∃ x ∃ f ∃ j (k = yb_let x f j ∧ ((ym_let_step P L M g d c e t n x f j u ∨ ym_update_step M g d c e t n x f j u) ∨ (ym_mmap_step g d c e t n x f j u ∨ ym_munmap_step g d c e t n x f j u) ∨ (ym_read_step M g d c e t n x f j u ∨ ym_write_step M g d c e t n x f j u))) ∨ ym_exit_step g d c e t n k u ∨ ∃ f ∃ j (k = yb_do f j ∧ ((ym_do_step M g d c e t n f j u ∨ ym_fence_step g d c e t n f j u) ∨ ym_forget_step M g d c e t n f j u)) ∨ ∃ x ∃ i ∃ j (k = yb_branch x i j ∧ ∃ z ((yb_at g x (yb_bv u1) u1 ∧ z = i ∨ yb_at g x (yb_bv u1) mz ∧ z = j) ∧ u = ym_state g d (union_class c (ym_deps d x)) e t n z)) ∨ ∃ a ∃ j (yb_argsOk g a ∧ ( ∃ b (k = yb_jump b a ∧ pr b (pr (yb_types (yb_args g a)) j) ∈ P ∧ u = ym_state (yb_args g a) (ym_deps_args d a) c e t n j) ∨ ∃ x ∃ w (k = yb_jumpInd x a ∧ (yb_at g x (yb_code (yb_types (yb_args g a))) w ∧ yb_blockAt P L (yb_types (yb_args g a)) w j) ∧ u = ym_state (yb_args g a) (ym_deps_args d a) (union_class c (ym_deps d x)) e t n j))))))")
 		(def F ym_start ((K class)) class
 			#"ym_state empty_class empty_class empty_class mz empty_class mz K")
 		(def F ym_at ((P L M B class) (s set) (dummy k u set)) wff

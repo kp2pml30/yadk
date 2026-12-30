@@ -16,7 +16,7 @@
 		(def F ym_domain ((M class) (dummy a set)) class
 			#"{a | value_defined M a}")
 		(def F ym_init ((G M class) (dummy x a k v i b set)) wff
-			#"∀ x (x ∈ ex_init G → ∃ v (ex_val G x = v ∧ (∃ a (ex_loc G x = ym_octet a ∧ (bytes_at M a v ∨ (¬ value_defined M a ∧ word_below word_mod8 v))) ∨ ∃ a ∃ k (ex_loc G x = ym_word a k ∧ yb_bits (pMul u8 k) v ∧ ∀ i ∀ b (word_below k i ∧ pair (pAdd a i) b ∈ M → word_octet v i b)) ∨ (ex_loc G x = ym_space ∧ v = ym_domain M))))")
+			#"∀ x (x ∈ ex_init G → ∃ v (ex_val G x = v ∧ (∃ a (ex_loc G x = ym_octet a ∧ (bytes_at M a v ∨ (¬ value_defined M a ∧ word_below word_mod8 v))) ∨ ∃ a ∃ k (ex_loc G x = ym_word a k ∧ yb_bits (pMul u8 k) v ∧ ∀ i ∀ b (word_below k i ∧ pair (pAdd a i) b ∈ M → word_octet v i b)) ∨ (ex_loc G x = ym_space ∧ v = ym_domain M) ∨ (ex_loc G x = ym_io ∧ v = mz))))")
 		(def F ym_maps ((G A class) (x set)) wff
 			#"(x ∈ ex_W G ∧ ex_loc G x = ym_space) ∧ A ∈ ex_val G x")
 		(def F ym_unmaps ((G A class) (x set)) wff
@@ -35,6 +35,10 @@
 			#"∀ p (p ∈ T → ∃ t ∃ b (p = pair t b ∧ ¬ t = tid_init ∧ value T t = b ∧ value_defined T t ∧ ∃ k pr b (pr mz k) ∈ P)) ∧ ∀ p (p ∈ M → ∃ a ∃ v (p = pair a v ∧ word_below word_mod64 a ∧ word_below word_mod8 v ∧ value_defined M a)) ∧ ∃ l yb_layout P l")
 		(def F ym_runs ((P L T M G class) (dummy t x b s set)) wff
 			#"(raw_consistent G ∧ ym_init G M) ∧ ym_no_strong G ∧ ∀ t (¬ t = tid_init ∧ (∃ x x ∈ ex_thread G t) → ∃ b pair t b ∈ T) ∧ ∀ t ∀ b (pair t b ∈ T → ¬ t = tid_init ∧ ∃ s ym_thread_at P L (ym_ever G M) G t b s)")
+		(def F ym_trace ((G H class) (dummy x y set)) wff
+			#"(H = mz ∧ ¬ ∃ x (x ∈ ex_W G ∧ ex_loc G x = ym_io)) ∨ ∃ x ((x ∈ ex_W G ∧ ex_loc G x = ym_io) ∧ ex_val G x = H ∧ ¬ ∃ y related (ex_mo G) x y)")
+		(def F ym_traces ((P T M class) (dummy h l g set)) class
+			#"{h | ∃ l ∃ g ((yb_layout P l ∧ ym_runs P l T M g) ∧ ym_trace g h)}")
 		(def F ym_overlap ((L M class) (dummy a k b n set)) wff
 			#"∃ a ∃ k ∃ b (((L = ym_octet b ∧ M = ym_word a k) ∨ (L = ym_word a k ∧ M = ym_octet b)) ∧ (¬ paLT b a ∧ paLT b (pAdd a k))) ∨ ∃ a ∃ k ∃ b ∃ n ((L = ym_word a k ∧ M = ym_word b n) ∧ (¬ L = M ∧ (paLT a (pAdd b n) ∧ paLT b (pAdd a k))))")
 		(def F ym_shared ((dummy x y set)) class #"relation x y (ym_overlap x y)")

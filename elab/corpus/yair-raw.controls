@@ -74,6 +74,16 @@
 			"munmap-that-the-access-happens-before",
 			"(ym_unmaps G c u ∧ ¬ related (imm_hb G) a u) ∧ ∀ m",
 			"ym_unmaps G c u ∧ ∀ m"
+		],
+		[
+			"read-of-another-octet",
+			"raw_read_end u1 (seq_rep x u1) x",
+			"raw_read_end u1 (seq_rep mz u1) x"
+		],
+		[
+			"exit-without-the-write-in-the-trace",
+			"(pr (linux_amd64_exitEvent mz) (pr (raw_sent X) mz))",
+			"(pr (linux_amd64_exitEvent mz) mz)"
 		]
 	],
 	"source": [

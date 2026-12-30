@@ -351,15 +351,15 @@
 		(def F pub raw_cas_again () class #"ym_cas mz u8 u2 u1 ord_rel ord_acq")
 		(theorem F at_names_old ((A V Y class) (ha #"pr A V ∈ raw_word_names u8")) #"pr A V ∈ raw_update_names Y"
 			(proof (a #"pr A V ∈ adjoin_class (raw_word_names u8) (pair u2 (pr (yb_bv u40) Y))" (raw_still ha)) a))
-		(theorem F at_2nd_gs () #"is_set (raw_update_names u1)" (proof (a #"is_set (adjoin_class (raw_word_names u8) (pair u2 (pr (yb_bv u40) u1)))" (ax_mp rg_word_names_set ym_adjoin_set)) a))
+		(theorem F at_2nd_gs ((Y class)) #"is_set (raw_update_names Y)" (proof (a #"is_set (adjoin_class (raw_word_names u8) (pair u2 (pr (yb_bv u40) Y)))" (ax_mp rg_word_names_set ym_adjoin_set)) a))
 		(theorem F at_2nd_ds () #"is_set raw_update_deps" (proof (a #"is_set (adjoin_class empty_class (pair u2 mz))" (ax_mp empty_is_set ym_adjoin_set)) a))
 		(theorem F at_2nd_ss () #"is_set raw_cas_actions" (proof (a #"is_set (adjoin_class (adjoin_class empty_class (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u8) ord_acq u1) empty_class empty_class empty_class))) (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u8) ord_rel u8) empty_class empty_class empty_class)))" (ax_mp (ax_mp empty_is_set ym_adjoin_set) ym_adjoin_set)) a))
 		(theorem F at_2nd_sp () #"raw_pairs raw_cas_actions" (proof (a #"raw_pairs (adjoin_class (adjoin_class empty_class (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u8) ord_acq u1) empty_class empty_class empty_class))) (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u8) ord_rel u8) empty_class empty_class empty_class)))" (raw_pairs_adjoin raw_set1 ym_action_set (raw_pairs_adjoin raw_set0 ym_action_set raw_pairs_none))) a))
-		(theorem F at_2nd_gp () #"raw_pairs (raw_update_names u1)" (proof (a #"raw_pairs (adjoin_class (raw_word_names u8) (pair u2 (pr (yb_bv u40) u1)))" (raw_pairs_adjoin raw_set2 raw_pr_set rg_word_pairs)) a))
+		(theorem F at_2nd_gp ((Y class)) #"raw_pairs (raw_update_names Y)" (proof (a #"raw_pairs (adjoin_class (raw_word_names u8) (pair u2 (pr (yb_bv u40) Y)))" (raw_pairs_adjoin raw_set2 raw_pr_set rg_word_pairs)) a))
 		(theorem F at_2nd_dp () #"raw_pairs raw_update_deps" (proof (a #"raw_pairs (adjoin_class empty_class (pair u2 mz))" (raw_pairs_adjoin raw_set2 raw_set0 raw_pairs_none)) a))
-		(theorem F at_2nd_ga () #"raw_absent (raw_update_names u1) (Tb1 u1)" (proof (a #"raw_absent (adjoin_class (raw_word_names u8) (pair u2 (pr (yb_bv u40) u1))) (Tb1 u1)" (raw_absent_adjoin (raw_absent_adjoin (raw_absent_adjoin raw_absent_none raw_ne03) raw_ne13) raw_ne23)) a))
+		(theorem F at_2nd_ga ((Y class)) #"raw_absent (raw_update_names Y) (Tb1 u1)" (proof (a #"raw_absent (adjoin_class (raw_word_names u8) (pair u2 (pr (yb_bv u40) Y))) (Tb1 u1)" (raw_absent_adjoin (raw_absent_adjoin (raw_absent_adjoin raw_absent_none raw_ne03) raw_ne13) raw_ne23)) a))
 		(theorem F at_2nd_da () #"raw_absent raw_update_deps (Tb1 u1)" (proof (a #"raw_absent (adjoin_class empty_class (pair u2 mz)) (Tb1 u1)" (raw_absent_adjoin raw_absent_none raw_ne23)) a))
-		(theorem F at_2nd_v2 () #"yb_at (raw_update_names u1) u2 (yb_bv u40) u1" (proof (a #"pr u2 (pr (yb_bv u40) u1) ∈ adjoin_class (raw_word_names u8) (pair u2 (pr (yb_bv u40) u1))" (raw_last ym_pair_set)) a))
+		(theorem F at_2nd_v2 ((Y class)) #"yb_at (raw_update_names Y) u2 (yb_bv u40) Y" (proof (a #"pr u2 (pr (yb_bv u40) Y) ∈ adjoin_class (raw_word_names u8) (pair u2 (pr (yb_bv u40) Y))" (raw_last ym_pair_set)) a))
 		(theorem F at_2nd_d0 () #"ym_deps raw_update_deps mz = empty_class" (proof (n #"¬ mz = u2" (by lia)) (a #"ym_deps (adjoin_class empty_class (pair u2 mz)) mz = empty_class" (at_deps_other raw_set2 raw_set0 raw_set0 n)) a))
 		(theorem F at_2nd_d1 () #"ym_deps raw_update_deps u1 = empty_class" (proof (n #"¬ u1 = u2" (by lia)) (a #"ym_deps (adjoin_class empty_class (pair u2 mz)) u1 = empty_class" (at_deps_other raw_set2 raw_set0 raw_set1 n)) a))
 		(theorem F at_2nd_d2 () #"ym_deps raw_update_deps u2 = single_class mz" (proof (a #"u2 = u2 → ym_deps (adjoin_class empty_class (pair u2 mz)) u2 = single_class mz" (at_deps_one raw_set2 raw_set0)) (b #"u2 = u2" mEqId) (c #"ym_deps (adjoin_class empty_class (pair u2 mz)) u2 = single_class mz" (ax_mp b a)) c))
@@ -657,12 +657,14 @@
 				(z #"raw_here P L M B (adjoin_class (raw_half_names u80000000) (pair u2 (pr (yb_bv u20) (Tb1 u40000000)))) raw_update_deps empty_class mz (adjoin_class (adjoin_class empty_class (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u4) ord_rlx (Tb1 u40000000)) empty_class empty_class empty_class))) (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u4) ord_rlx u1) empty_class empty_class empty_class))) u2 mz → ∃ s (s = ym_state (adjoin_class (raw_half_names u80000000) (pair u2 (pr (yb_bv u20) (Tb1 u40000000)))) raw_update_deps empty_class mz (adjoin_class (adjoin_class empty_class (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u4) ord_rlx (Tb1 u40000000)) empty_class empty_class empty_class))) (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u4) ord_rlx u1) empty_class empty_class empty_class))) u2 mz ∧ ym_at P L M B s)" Lid)
 				(by taut a b z)))
 		# --An op of memory is no op on words and no system call
-		(theorem F at_no_call ((G D C E S N X R J class) (f u set)) #"pr u2 R = f → ¬ (ym_mmap_step G D C E S N X f J u ∨ ym_munmap_step G D C E S N X f J u)"
+		(theorem F at_no_call ((M G D C E S N X R J class) (f u set)) #"pr u2 R = f → ¬ ((ym_mmap_step G D C E S N X f J u ∨ ym_munmap_step G D C E S N X f J u) ∨ (ym_read_step M G D C E S N X f J u ∨ ym_write_step M G D C E S N X f J u))"
 			(proof
 				(s #"pr u2 R = f → f = pr u2 R" Teqcom)
 				(a #"f = pr u2 R → ¬ ym_mmap_step G D C E S N X f J u" raw_no_mmap)
 				(b #"f = pr u2 R → ¬ ym_munmap_step G D C E S N X f J u" raw_no_munmap)
-				(by taut s a b)))
+				(c #"f = pr u2 R → ¬ ym_read_step M G D C E S N X f J u" raw_no_read)
+				(d #"f = pr u2 R → ¬ ym_write_step M G D C E S N X f J u" raw_no_write)
+				(by taut s a b c d)))
 		# The kind `H` is none of an op on words, pointers or constants
 		(def F local at_far ((H class)) wff #"¬ H = mz ∧ ¬ H = u1 ∧ ¬ H = Tb1 u1")
 		(theorem F at_far_memory () #"at_far u2" (proof (a #"¬ u2 = mz" (by lia)) (b #"¬ u2 = u1" (by lia)) (c #"¬ u2 = Tb1 u1" (by lia)) (by taut a b c (at_far u2))))
@@ -814,8 +816,12 @@
 				(a6 #"yb_let X F J = k → (yb_argsOk G a ∧ (∃ b (k = yb_jump b a ∧ pr b (pr (yb_types (yb_args G a)) j) ∈ P ∧ u = ym_state (yb_args G a) (ym_deps_args D a) C E S N j) ∨ ∃ x ∃ w (k = yb_jumpInd x a ∧ (yb_at G x (yb_code (yb_types (yb_args G a))) w ∧ yb_blockAt P L (yb_types (yb_args G a)) w j) ∧ u = ym_state (yb_args G a) (ym_deps_args D a) (union_class C (ym_deps D x)) E S N j)) → ¬ T.)" (by taut b4 b5))
 				(b6 #"yb_let X F J = k → (∃ a ∃ j (yb_argsOk G a ∧ (∃ b (k = yb_jump b a ∧ pr b (pr (yb_types (yb_args G a)) j) ∈ P ∧ u = ym_state (yb_args G a) (ym_deps_args D a) C E S N j) ∨ ∃ x ∃ w (k = yb_jumpInd x a ∧ (yb_at G x (yb_code (yb_types (yb_args G a))) w ∧ yb_blockAt P L (yb_types (yb_args G a)) w j) ∧ u = ym_state (yb_args G a) (ym_deps_args D a) (union_class C (ym_deps D x)) E S N j))) → ¬ T.)" (!! opsElim a (!! opsElim j a6)))
 				(d6 #"raw_by_jump P L G D C E S N k u → ∃ a ∃ j (yb_argsOk G a ∧ (∃ b (k = yb_jump b a ∧ pr b (pr (yb_types (yb_args G a)) j) ∈ P ∧ u = ym_state (yb_args G a) (ym_deps_args D a) C E S N j) ∨ ∃ x ∃ w (k = yb_jumpInd x a ∧ (yb_at G x (yb_code (yb_types (yb_args G a))) w ∧ yb_blockAt P L (yb_types (yb_args G a)) w j) ∧ u = ym_state (yb_args G a) (ym_deps_args D a) (union_class C (ym_deps D x)) E S N j)))" Lid)
-				(by taut b1 d1 b2 d2 b3 d3 b6 d6 (raw_case P L M G D C E S N k u))))
-		(theorem F at_let_of ((G D C E S N X F J class) (s g d c e t n k set)) #"s = ym_state G D C E S N (yb_let X F J) → s = ym_state g d c e t n k → G = g ∧ yb_let X F J = k"
+				(t7 #"yb_let X F J = k → k = linux_amd64_exit a → yb_let X F J = linux_amd64_exit a" Teqtr)
+				(n7 #"¬ yb_let X F J = linux_amd64_exit a" raw_let_no_exit)
+				(a7 #"yb_let X F J = k → ¬ k = linux_amd64_exit a" (by taut t7 n7))
+				(b7 #"yb_let X F J = k → ¬ ym_exit_step G D C E S N k u" (!! raw_exit_else a a7))
+				(by taut b1 d1 b2 d2 b3 d3 b6 d6 b7 (raw_case P L M G D C E S N k u))))
+		(theorem F at_let_of((G D C E S N X F J class) (s g d c e t n k set)) #"s = ym_state G D C E S N (yb_let X F J) → s = ym_state g d c e t n k → G = g ∧ yb_let X F J = k"
 			(proof
 				(l #"ym_state G D C E S N (yb_let X F J) = ym_state g d c e t n k → G = g" ym_pair_left)
 				(a #"ym_state G D C E S N (yb_let X F J) = ym_state g d c e t n k → ((D = d ∧ C = c) ∧ (S = t ∧ N = n)) ∧ yb_let X F J = k" (ym_state_sets raw_pr_set))
@@ -908,7 +914,7 @@
 				(b #"raw_here P L M B (raw_word_names (Tb1 u4)) empty_class empty_class mz empty_class mz (yb_let u2 raw_cas mz) → ∃ s (s = ym_state (raw_word_names (Tb1 u4)) empty_class empty_class mz empty_class mz (yb_let u2 raw_cas mz) ∧ ym_at P L M B s)" Lid)
 				(h1 #"raw_cas = f → ¬ ym_let_step P L M g d c e t n x f j u" at_odd_let)
 				(h2 #"raw_word_names (Tb1 u4) = g ∧ raw_cas = f → ¬ ym_update_step M g d c e t n x f j u" at_odd_update)
-				(h3 #"raw_cas = f → ¬ (ym_mmap_step g d c e t n x f j u ∨ ym_munmap_step g d c e t n x f j u)" at_no_call)
+				(h3 #"raw_cas = f → ¬ ((ym_mmap_step g d c e t n x f j u ∨ ym_munmap_step g d c e t n x f j u) ∨ (ym_read_step M g d c e t n x f j u ∨ ym_write_step M g d c e t n x f j u))" at_no_call)
 				(h #"raw_word_names (Tb1 u4) = g ∧ raw_cas = f → ¬ ym_lets P L M g d c e t n x f j u" (by taut h1 h2 h3 (ym_lets P L M g d c e t n x f j u)))
 				(w #"s = ym_state (raw_word_names (Tb1 u4)) empty_class empty_class mz empty_class mz (yb_let u2 raw_cas mz) → ym_stuck P L M s" (!! at_let_stuck g d c e t n x f j u raw_set2 raw_pr_set raw_set0 h))
 				(k #"s = ym_state (raw_word_names (Tb1 u4)) empty_class empty_class mz empty_class mz (yb_let u2 raw_cas mz) ∧ ym_at P L M B s → ym_at P L M B s ∧ ym_stuck P L M s" (by taut w))
@@ -1026,7 +1032,7 @@
 				(r1 #"ym_state (raw_word_names u8) empty_class empty_class mz empty_class mz (yb_let u2 raw_cas mz) = ym_state g1 d1 c1 e1 t1 n1 k1 → ((empty_class = d1 ∧ empty_class = c1) ∧ (empty_class = t1 ∧ mz = n1)) ∧ yb_let u2 raw_cas mz = k1" (ym_state_sets raw_pr_set))
 				(r2 #"s = ym_state (raw_word_names u8) empty_class empty_class mz empty_class mz (yb_let u2 raw_cas mz) → s = ym_state g1 d1 c1 e1 t1 n1 k1 → ym_state (raw_word_names u8) empty_class empty_class mz empty_class mz (yb_let u2 raw_cas mz) = ym_state g1 d1 c1 e1 t1 n1 k1" Teqtr3)
 				(h1 #"raw_cas = f → ¬ ym_let_step P L M g1 d1 c1 e1 t1 n1 x f j u" at_odd_let)
-				(h3 #"raw_cas = f → ¬ (ym_mmap_step g1 d1 c1 e1 t1 n1 x f j u ∨ ym_munmap_step g1 d1 c1 e1 t1 n1 x f j u)" at_no_call)
+				(h3 #"raw_cas = f → ¬ ((ym_mmap_step g1 d1 c1 e1 t1 n1 x f j u ∨ ym_munmap_step g1 d1 c1 e1 t1 n1 x f j u) ∨ (ym_read_step M g1 d1 c1 e1 t1 n1 x f j u ∨ ym_write_step M g1 d1 c1 e1 t1 n1 x f j u))" at_no_call)
 				(h2 #"ym_update_step M (raw_word_names u8) empty_class empty_class e1 empty_class mz u2 raw_cas j u → u = ym_state g d c e t n k ∧ yb_at g u2 (yb_bv u40) u1 → t = raw_cas_actions ∧ n = u2" at_one_update)
 				(q #"(raw_word_names u8 = g1 ∧ ((empty_class = d1 ∧ empty_class = c1) ∧ (empty_class = t1 ∧ mz = n1))) ∧ (u2 = x ∧ raw_cas = f) → (ym_update_step M (raw_word_names u8) empty_class empty_class e1 empty_class mz u2 raw_cas j u ↔ ym_update_step M g1 d1 c1 e1 t1 n1 x f j u)" (by congr))
 				(h #"((raw_word_names u8 = g1 ∧ ((empty_class = d1 ∧ empty_class = c1) ∧ (empty_class = t1 ∧ mz = n1))) ∧ ((u = ym_state g d c e t n k ∧ yb_at g u2 (yb_bv u40) u1) ∧ ¬ (t = raw_cas_actions ∧ n = u2))) ∧ (u2 = x ∧ raw_cas = f) → ¬ ym_lets P L M g1 d1 c1 e1 t1 n1 x f j u" (by taut h1 h2 h3 q (ym_lets P L M g1 d1 c1 e1 t1 n1 x f j u)))
@@ -1094,7 +1100,7 @@
 				(n #"¬ ym_let_step P L M G D C E S N X (pr u2 (pr (Tb1 u1) (pr mz (pr u8 (pr u1 (pr mz (pr O T))))))) J u" (at_no_let n0))
 				(n1 #"¬ ym_let_step P L M G D C E S N X (ym_cas mz u8 u1 mz O T) J u" n)
 				(c #"ym_cas mz u8 u1 mz O T = f → (ym_let_step P L M G D C E S N X (ym_cas mz u8 u1 mz O T) J u ↔ ym_let_step P L M G D C E S N X f J u)" (by congr))
-				(s1 #"ym_cas mz u8 u1 mz O T = f → ¬ (ym_mmap_step G D C E S N X f J u ∨ ym_munmap_step G D C E S N X f J u)" at_no_call)
+				(s1 #"ym_cas mz u8 u1 mz O T = f → ¬ ((ym_mmap_step G D C E S N X f J u ∨ ym_munmap_step G D C E S N X f J u) ∨ (ym_read_step M G D C E S N X f J u ∨ ym_write_step M G D C E S N X f J u))" at_no_call)
 				(by taut k1 d n1 c s1 (ym_lets P L M G D C E S N X f J u))))
 		(theorem F pub raw_cas_order ((P L M B O T class) (bound s set) (ho #"is_set O") (ht #"is_set T") (bad #"O = ord_sc ∨ O = ord_na ∨ T = ord_rel"))
 			#"pr B (pr mz (raw_update_block u8 (yb_let u2 (ym_cas mz u8 u1 mz O T) mz))) ∈ P → ∃ s (ym_at P L M B s ∧ ym_stuck P L M s)"

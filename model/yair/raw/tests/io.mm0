@@ -1,0 +1,39 @@
+import "mapping.mm0";
+
+--| `write` of the octet at the address 8 to the descriptor 1, and then `exit` with 0
+def raw_exit_block: class = $ raw_update_block u8 (yb_let u2 (linux_amd64_write u1 mz u1) (yb_let (Tb1 u1) (yb_const u40 mz) (linux_amd64_exit (Tb1 u1)))) $;
+def raw_exit_names: class = $ adjoin_class (raw_update_names u1) (pair (Tb1 u1) (pr (yb_bv u40) mz)) $;
+--| The event of this `write`, all of the octet `X`
+def raw_sent (X: class): class = $ linux_amd64_writeEvent u1 (seq_rep X u1) u1 $;
+--| The event depends on the load of the octet, that of `exit` on nothing
+def raw_exit_actions (X: class): class = $ adjoin_class (adjoin_class (adjoin_class (adjoin_class (adjoin_class empty_class
+  (pair mz (ym_action (ym_label kind_read (ym_octet u8) ord_na X) empty_class empty_class empty_class)))
+  (pair u1 (ym_action (ym_label_ex kind_read ym_io ord_rlx mz) empty_class empty_class empty_class)))
+  (pair u2 (ym_action (ym_label_ex kind_write ym_io ord_rlx (pr (raw_sent X) mz)) (single_class mz) empty_class empty_class)))
+  (pair (Tb1 u1) (ym_action (ym_label_ex kind_read ym_io ord_rlx (pr (raw_sent X) mz)) empty_class empty_class empty_class)))
+  (pair u4 (ym_action (ym_label_ex kind_write ym_io ord_rlx (pr (linux_amd64_exitEvent mz) (pr (raw_sent X) mz))) empty_class empty_class empty_class)) $;
+--| It can reach its end with each octet, and the trace has the 2 events then
+theorem raw_exit_ends (P L M B: class) (x: set) {s: set}: $ word_below word_mod8 x → pr B (pr mz raw_exit_block) ∈ P ∧ value_defined M u8 →
+  ∃ s (s = ym_state raw_exit_names (adjoin_class empty_class (pair u2 u1)) empty_class mz (raw_exit_actions x) (Tb1 u2) mz ∧ ym_at P L M B s) $;
+
+--| `read` of 1 octet of the descriptor 0 to the address 8
+def raw_read_block: class = $ raw_update_block u8 (yb_let u2 (yb_const u40 mz) (yb_let (Tb1 u1) (linux_amd64_read u2 mz u1) mz)) $;
+--| Its end with the result `R`, the octets `D` in the event and the octet `X` in memory
+def raw_read_end (R D X: class): class = $ ym_state (adjoin_class (raw_update_names mz) (pair (Tb1 u1) (pr (yb_bv u40) R)))
+  (adjoin_class empty_class (pair (Tb1 u1) mz)) empty_class mz (adjoin_class (adjoin_class (adjoin_class empty_class
+  (pair mz (ym_action (ym_label_ex kind_read ym_io ord_rlx mz) empty_class empty_class empty_class)))
+  (pair u1 (ym_action (ym_label_ex kind_write ym_io ord_rlx (pr (linux_amd64_readEvent mz u1 R D) mz)) empty_class empty_class empty_class)))
+  (pair u2 (ym_action (ym_label kind_write (ym_octet u8) ord_na X) empty_class (single_class mz) empty_class))) (Tb1 u1) mz $;
+--| The event of a full `read` has just the octets `Z` that the step stores
+theorem raw_read_all (Z K: class): $ pNat K → bytes_seq Z K → bytes_slice Z mz K = Z $;
+--| With the result 1 the octet is that of the event
+theorem raw_read_one (P L M B: class) (x: set) {s: set}: $ word_below word_mod8 x → pr B (pr mz raw_read_block) ∈ P ∧ value_defined M u8 →
+  ∃ s (s = raw_read_end u1 (seq_rep x u1) x ∧ ym_at P L M B s) $;
+--| With the result 0 the event has no octet, and the one in memory is any
+theorem raw_read_none (P L M B: class) (x: set) {s: set}: $ word_below word_mod8 x → pr B (pr mz raw_read_block) ∈ P ∧ value_defined M u8 →
+  ∃ s (s = raw_read_end mz bytes_empty x ∧ ym_at P L M B s) $;
+
+--| Without a store to `ym_io` the trace is empty, and no other
+theorem raw_trace_none (G H: class) {x: set}: $ ¬ ∃ x (x ∈ ex_W G ∧ ex_loc G x = ym_io) → (ym_trace G H ↔ H = mz) $;
+--| A run may stop before its first event
+theorem raw_traces_empty (P T M: class): $ ym_wf P T M → mz ∈ ym_traces P T M $;

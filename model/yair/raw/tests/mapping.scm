@@ -95,9 +95,9 @@
 				(t1 #"bytes_cat (bytes_cat empty_class mz (ym_two R V)) (pAdd mz u2) (bytes_one W) = bytes_cat empty_class mz (bytes_cat (ym_two R V) u2 (bytes_one W)) → bytes_cat (bytes_cat empty_class mz (ym_two R V)) (pAdd mz u2) (bytes_one W) = bytes_cat (adjoin_class (adjoin_class empty_class (pair mz R)) (pair u1 V)) u2 (bytes_one W) → bytes_cat empty_class mz (bytes_cat (ym_two R V) u2 (bytes_one W)) = bytes_cat (adjoin_class (adjoin_class empty_class (pair mz R)) (pair u1 V)) u2 (bytes_one W)" Teqtr3)
 				(t2 #"bytes_cat empty_class mz (bytes_cat (ym_two R V) u2 (bytes_one W)) = bytes_cat (adjoin_class (adjoin_class empty_class (pair mz R)) (pair u1 V)) u2 (bytes_one W) → bytes_cat (adjoin_class (adjoin_class empty_class (pair mz R)) (pair u1 V)) u2 (bytes_one W) = adjoin_class (adjoin_class (adjoin_class empty_class (pair mz R)) (pair u1 V)) (pair u2 W) → bytes_cat empty_class mz (bytes_cat (ym_two R V) u2 (bytes_one W)) = adjoin_class (adjoin_class (adjoin_class empty_class (pair mz R)) (pair u1 V)) (pair u2 W)" Teqtr)
 				(by taut a c d t1 t2)))
-		# The store of 1 octet x
-		(theorem F ma_fill_at ((P A C class) (x i v set) (bound b set) (hp #"pNat P"))
-			#"(word_below u1 i ∧ ∃ b (bytes_at (seq_rep x u1) i b ∧ v = ym_action (ym_label kind_write (ym_octet (pAdd P i)) ord_na b) empty_class A C)) ↔ i = mz ∧ v = ym_action (ym_label kind_write (ym_octet P) ord_na x) empty_class A C"
+		# The access of the kind T of 1 octet x
+		(theorem F ma_fill_at ((T P A C class) (x i v set) (bound b set) (hp #"pNat P"))
+			#"(word_below u1 i ∧ ∃ b (bytes_at (seq_rep x u1) i b ∧ v = ym_action (ym_label T (ym_octet (pAdd P i)) ord_na b) empty_class A C)) ↔ i = mz ∧ v = ym_action (ym_label T (ym_octet P) ord_na x) empty_class A C"
 			(proof
 				(o #"word_below u1 i → i = mz" raw_only_zero)
 				(z #"i = mz → word_below u1 i" raw_zero_below)
@@ -105,27 +105,27 @@
 				(p1 #"i = mz → pAdd P i = pAdd P mz" (by congr))
 				(p2 #"pAdd P mz = P" (Tadd02 hp))
 				(p3 #"pAdd P i = pAdd P mz → pAdd P mz = P → pAdd P i = P" Teqtr)
-				(c #"pAdd P i = P ∧ b = x → ym_action (ym_label kind_write (ym_octet (pAdd P i)) ord_na b) empty_class A C = ym_action (ym_label kind_write (ym_octet P) ord_na x) empty_class A C" (by congr))
-				(t #"v = ym_action (ym_label kind_write (ym_octet (pAdd P i)) ord_na b) empty_class A C → ym_action (ym_label kind_write (ym_octet (pAdd P i)) ord_na b) empty_class A C = ym_action (ym_label kind_write (ym_octet P) ord_na x) empty_class A C → v = ym_action (ym_label kind_write (ym_octet P) ord_na x) empty_class A C" Teqtr)
-				(f #"i = mz → (bytes_at (seq_rep x u1) i b ∧ v = ym_action (ym_label kind_write (ym_octet (pAdd P i)) ord_na b) empty_class A C → v = ym_action (ym_label kind_write (ym_octet P) ord_na x) empty_class A C)" (by taut r p1 p2 p3 c t))
-				(f2 #"i = mz → (∃ b (bytes_at (seq_rep x u1) i b ∧ v = ym_action (ym_label kind_write (ym_octet (pAdd P i)) ord_na b) empty_class A C) → v = ym_action (ym_label kind_write (ym_octet P) ord_na x) empty_class A C)" (!! opsElim b f))
+				(c #"pAdd P i = P ∧ b = x → ym_action (ym_label T (ym_octet (pAdd P i)) ord_na b) empty_class A C = ym_action (ym_label T (ym_octet P) ord_na x) empty_class A C" (by congr))
+				(t #"v = ym_action (ym_label T (ym_octet (pAdd P i)) ord_na b) empty_class A C → ym_action (ym_label T (ym_octet (pAdd P i)) ord_na b) empty_class A C = ym_action (ym_label T (ym_octet P) ord_na x) empty_class A C → v = ym_action (ym_label T (ym_octet P) ord_na x) empty_class A C" Teqtr)
+				(f #"i = mz → (bytes_at (seq_rep x u1) i b ∧ v = ym_action (ym_label T (ym_octet (pAdd P i)) ord_na b) empty_class A C → v = ym_action (ym_label T (ym_octet P) ord_na x) empty_class A C)" (by taut r p1 p2 p3 c t))
+				(f2 #"i = mz → (∃ b (bytes_at (seq_rep x u1) i b ∧ v = ym_action (ym_label T (ym_octet (pAdd P i)) ord_na b) empty_class A C) → v = ym_action (ym_label T (ym_octet P) ord_na x) empty_class A C)" (!! opsElim b f))
 				(rx #"bytes_at (seq_rep x u1) i x ↔ word_below u1 i ∧ x = x" seq_repAt)
 				(e #"x = x" mEqId)
-				(cx #"pAdd P i = P → ym_action (ym_label kind_write (ym_octet (pAdd P i)) ord_na x) empty_class A C = ym_action (ym_label kind_write (ym_octet P) ord_na x) empty_class A C" (by congr))
-				(tx #"v = ym_action (ym_label kind_write (ym_octet P) ord_na x) empty_class A C → ym_action (ym_label kind_write (ym_octet (pAdd P i)) ord_na x) empty_class A C = ym_action (ym_label kind_write (ym_octet P) ord_na x) empty_class A C → v = ym_action (ym_label kind_write (ym_octet (pAdd P i)) ord_na x) empty_class A C" (exp (mEqTrd anl (opsSym anr))))
-				(g #"i = mz ∧ v = ym_action (ym_label kind_write (ym_octet P) ord_na x) empty_class A C → bytes_at (seq_rep x u1) i x ∧ v = ym_action (ym_label kind_write (ym_octet (pAdd P i)) ord_na x) empty_class A C" (by taut z rx e p1 p2 p3 cx tx))
-				(g2 #"i = mz ∧ v = ym_action (ym_label kind_write (ym_octet P) ord_na x) empty_class A C → ∃ b (bytes_at (seq_rep x u1) i b ∧ v = ym_action (ym_label kind_write (ym_octet (pAdd P i)) ord_na b) empty_class A C)" (by exi g x))
+				(cx #"pAdd P i = P → ym_action (ym_label T (ym_octet (pAdd P i)) ord_na x) empty_class A C = ym_action (ym_label T (ym_octet P) ord_na x) empty_class A C" (by congr))
+				(tx #"v = ym_action (ym_label T (ym_octet P) ord_na x) empty_class A C → ym_action (ym_label T (ym_octet (pAdd P i)) ord_na x) empty_class A C = ym_action (ym_label T (ym_octet P) ord_na x) empty_class A C → v = ym_action (ym_label T (ym_octet (pAdd P i)) ord_na x) empty_class A C" (exp (mEqTrd anl (opsSym anr))))
+				(g #"i = mz ∧ v = ym_action (ym_label T (ym_octet P) ord_na x) empty_class A C → bytes_at (seq_rep x u1) i x ∧ v = ym_action (ym_label T (ym_octet (pAdd P i)) ord_na x) empty_class A C" (by taut z rx e p1 p2 p3 cx tx))
+				(g2 #"i = mz ∧ v = ym_action (ym_label T (ym_octet P) ord_na x) empty_class A C → ∃ b (bytes_at (seq_rep x u1) i b ∧ v = ym_action (ym_label T (ym_octet (pAdd P i)) ord_na b) empty_class A C)" (by exi g x))
 				(by taut o z f2 g2)))
-		(theorem F ma_fill_is ((P A C class) (x set) (bound i1 v1 b set) (hp #"pNat P"))
-			#"bytes_one (ym_action (ym_label kind_write (ym_octet P) ord_na x) empty_class A C) = relationClass i1 v1 (word_below u1 i1 ∧ ∃ b (bytes_at (seq_rep x u1) i1 b ∧ v1 = ym_action (ym_label kind_write (ym_octet (pAdd P i1)) ord_na b) empty_class A C))"
+		(theorem F ma_fill_is ((T P A C class) (x set) (bound i1 v1 b set) (hp #"pNat P"))
+			#"bytes_one (ym_action (ym_label T (ym_octet P) ord_na x) empty_class A C) = relationClass i1 v1 (word_below u1 i1 ∧ ∃ b (bytes_at (seq_rep x u1) i1 b ∧ v1 = ym_action (ym_label T (ym_octet (pAdd P i1)) ord_na b) empty_class A C))"
 			(proof
-				(o #"bytes_at (bytes_one (ym_action (ym_label kind_write (ym_octet P) ord_na x) empty_class A C)) i v ↔ i = mz ∧ v = ym_action (ym_label kind_write (ym_octet P) ord_na x) empty_class A C" bytes_oneAt)
-				(s #"bytes_at (bytes_one (ym_action (ym_label kind_write (ym_octet P) ord_na x) empty_class A C)) i v ↔ pair i v ∈ bytes_one (ym_action (ym_label kind_write (ym_octet P) ord_na x) empty_class A C)" raw_at_pair)
-				(c #"i1 = i ∧ v1 = v → ((word_below u1 i1 ∧ ∃ b (bytes_at (seq_rep x u1) i1 b ∧ v1 = ym_action (ym_label kind_write (ym_octet (pAdd P i1)) ord_na b) empty_class A C)) ↔ (word_below u1 i ∧ ∃ b (bytes_at (seq_rep x u1) i b ∧ v = ym_action (ym_label kind_write (ym_octet (pAdd P i)) ord_na b) empty_class A C)))" (by subst))
-				(l #"pair i v ∈ relationClass i1 v1 (word_below u1 i1 ∧ ∃ b (bytes_at (seq_rep x u1) i1 b ∧ v1 = ym_action (ym_label kind_write (ym_octet (pAdd P i1)) ord_na b) empty_class A C)) ↔ (word_below u1 i ∧ ∃ b (bytes_at (seq_rep x u1) i b ∧ v = ym_action (ym_label kind_write (ym_octet (pAdd P i)) ord_na b) empty_class A C))" (!! ym_rel_class i1 v1 c))
-				(f #"(word_below u1 i ∧ ∃ b (bytes_at (seq_rep x u1) i b ∧ v = ym_action (ym_label kind_write (ym_octet (pAdd P i)) ord_na b) empty_class A C)) ↔ i = mz ∧ v = ym_action (ym_label kind_write (ym_octet P) ord_na x) empty_class A C" (!! ma_fill_at b hp))
-				(k #"pair i v ∈ bytes_one (ym_action (ym_label kind_write (ym_octet P) ord_na x) empty_class A C) ↔ pair i v ∈ relationClass i1 v1 (word_below u1 i1 ∧ ∃ b (bytes_at (seq_rep x u1) i1 b ∧ v1 = ym_action (ym_label kind_write (ym_octet (pAdd P i1)) ord_na b) empty_class A C))" (by taut o s l f))
-				(q #"raw_pairs (bytes_one (ym_action (ym_label kind_write (ym_octet P) ord_na x) empty_class A C))" (!! raw_rel_all i1 v1))
+				(o #"bytes_at (bytes_one (ym_action (ym_label T (ym_octet P) ord_na x) empty_class A C)) i v ↔ i = mz ∧ v = ym_action (ym_label T (ym_octet P) ord_na x) empty_class A C" bytes_oneAt)
+				(s #"bytes_at (bytes_one (ym_action (ym_label T (ym_octet P) ord_na x) empty_class A C)) i v ↔ pair i v ∈ bytes_one (ym_action (ym_label T (ym_octet P) ord_na x) empty_class A C)" raw_at_pair)
+				(c #"i1 = i ∧ v1 = v → ((word_below u1 i1 ∧ ∃ b (bytes_at (seq_rep x u1) i1 b ∧ v1 = ym_action (ym_label T (ym_octet (pAdd P i1)) ord_na b) empty_class A C)) ↔ (word_below u1 i ∧ ∃ b (bytes_at (seq_rep x u1) i b ∧ v = ym_action (ym_label T (ym_octet (pAdd P i)) ord_na b) empty_class A C)))" (by subst))
+				(l #"pair i v ∈ relationClass i1 v1 (word_below u1 i1 ∧ ∃ b (bytes_at (seq_rep x u1) i1 b ∧ v1 = ym_action (ym_label T (ym_octet (pAdd P i1)) ord_na b) empty_class A C)) ↔ (word_below u1 i ∧ ∃ b (bytes_at (seq_rep x u1) i b ∧ v = ym_action (ym_label T (ym_octet (pAdd P i)) ord_na b) empty_class A C))" (!! ym_rel_class i1 v1 c))
+				(f #"(word_below u1 i ∧ ∃ b (bytes_at (seq_rep x u1) i b ∧ v = ym_action (ym_label T (ym_octet (pAdd P i)) ord_na b) empty_class A C)) ↔ i = mz ∧ v = ym_action (ym_label T (ym_octet P) ord_na x) empty_class A C" (!! ma_fill_at b hp))
+				(k #"pair i v ∈ bytes_one (ym_action (ym_label T (ym_octet P) ord_na x) empty_class A C) ↔ pair i v ∈ relationClass i1 v1 (word_below u1 i1 ∧ ∃ b (bytes_at (seq_rep x u1) i1 b ∧ v1 = ym_action (ym_label T (ym_octet (pAdd P i1)) ord_na b) empty_class A C))" (by taut o s l f))
+				(q #"raw_pairs (bytes_one (ym_action (ym_label T (ym_octet P) ord_na x) empty_class A C))" (!! raw_rel_all i1 v1))
 				(!! raw_same_pairs i v q (!! raw_rel_all i1 v1) k)))
 		(theorem F ma_rep_octets ((x set)) #"word_below word_mod8 x → seq_of (seq_rep x u1) u1 seq_octets"
 			(proof
@@ -490,6 +490,26 @@
 				(k0 #"raw_munmap_names (Tb1 u800) = g → (((ym_munmap mz u1 = ym_munmap a n ∧ yb_at g a (yb_bv u40) p ∧ yb_at g n (yb_bv u40) k) ∧ (ym_page p ∧ ym_page k)) ∧ ((linux_amd64_error r ∧ u = ym_state (yb_set g X (pr (yb_bv u40) r)) (ym_deps_set D X empty_class) C E S N J) ∨ ∃ y (r = mz ∧ ((ym_window p k ⊆ y ∧ ∃ z (z = minus_class y (ym_window p k) ∧ u = ym_state (yb_set g X (pr (yb_bv u40) r)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N (ym_two (ym_space_load y (union_class (ym_deps D a) (ym_deps D n)) C) (ym_space_store z (union_class (ym_deps D a) (ym_deps D n)) C))) (pAdd N u2) J)) ∨ (¬ ym_window p k ⊆ y ∧ u = ym_state (yb_set g X (pr (yb_bv u40) r)) (ym_deps_set D X (ym_new N u1)) C u1 (bytes_cat S N (bytes_one (ym_space_load y (union_class (ym_deps D a) (ym_deps D n)) C))) (pAdd N u1) J)))) → ¬ T.)" (by taut s c v x))
 				(k1 #"raw_munmap_names (Tb1 u800) = g → (ym_munmap_step g D C E S N X (ym_munmap mz u1) J u → ¬ T.)" (!! opsElim a (!! opsElim n (!! opsElim p (!! opsElim k (!! opsElim r k0))))))
 				(by taut k1)))
+		(theorem F ma_munmap_no_call ((A K T R class) (ht #"is_set T") (n0 #"¬ Tb0 (Tb1 u1) = T")) #"¬ ym_munmap A K = pr u4 (pr T R)"
+			(proof
+				(n #"¬ pr (Tb0 (Tb1 u1)) (pr A K) = pr T R" (raw_kinds ht n0))
+				(p #"pr u4 (pr (Tb0 (Tb1 u1)) (pr A K)) = pr u4 (pr T R) → pr (Tb0 (Tb1 u1)) (pr A K) = pr T R" ma_call_same)
+				(d #"ym_munmap A K = pr u4 (pr T R) → pr u4 (pr (Tb0 (Tb1 u1)) (pr A K)) = pr u4 (pr T R)" Lid)
+				(by taut n p d)))
+		(theorem F ma_no_read ((M G D C E S N X J A K class) (u set)) #"¬ ym_read_step M G D C E S N X (ym_munmap A K) J u"
+			(proof
+				(n1 #"¬ Tb0 (Tb1 u1) = mz" (by lia))
+				(n2 #"¬ Tb0 (Tb1 u1) = Tb1 u2" (by lia))
+				(r #"¬ ym_munmap A K = linux_amd64_read i a b" (ma_munmap_no_call raw_set0 n1))
+				(l #"¬ ym_munmap A K = linux_amd64_list i a b" (ma_munmap_no_call (raw_nat_set (gd1 tu2)) n2))
+				(h #"T. → ¬ ym_read_step M G D C E S N X (ym_munmap A K) J u" (!! raw_read_else i a b (La1i r) (La1i l)))
+				(ax_mp tru h)))
+		(theorem F ma_no_write ((M G D C E S N X J A K class) (u set)) #"¬ ym_write_step M G D C E S N X (ym_munmap A K) J u"
+			(proof
+				(n1 #"¬ Tb0 (Tb1 u1) = u1" (by lia))
+				(r #"¬ ym_munmap A K = linux_amd64_write i a b" (ma_munmap_no_call raw_set1 n1))
+				(h #"T. → ¬ ym_write_step M G D C E S N X (ym_munmap A K) J u" (!! raw_write_else i a b (La1i r)))
+				(ax_mp tru h)))
 		(theorem F ma_odd_lets ((P L M D C E S N X J class) (g f u set)) #"raw_munmap_names (Tb1 u800) = g ∧ ym_munmap mz u1 = f → ¬ ym_lets P L M g D C E S N X f J u"
 			(proof
 				(a #"¬ ym_let_step P L M g D C E S N X (ym_munmap mz u1) J u" ma_no_let)
@@ -497,7 +517,9 @@
 				(d #"¬ ym_mmap_step g D C E S N X (ym_munmap mz u1) J u" ma_no_mmap)
 				(e #"raw_munmap_names (Tb1 u800) = g → ¬ ym_munmap_step g D C E S N X (ym_munmap mz u1) J u" ma_odd_munmap)
 				(c #"ym_munmap mz u1 = f → (ym_lets P L M g D C E S N X (ym_munmap mz u1) J u ↔ ym_lets P L M g D C E S N X f J u)" (by congr))
-				(by taut a b d e c (ym_lets P L M g D C E S N X (ym_munmap mz u1) J u))))
+				(r #"¬ ym_read_step M g D C E S N X (ym_munmap mz u1) J u" ma_no_read)
+				(w #"¬ ym_write_step M g D C E S N X (ym_munmap mz u1) J u" ma_no_write)
+				(by taut a b d e r w c (ym_lets P L M g D C E S N X (ym_munmap mz u1) J u))))
 		(theorem F pub raw_munmap_odd ((P L M B class) (bound s set)) #"pr B (pr mz (raw_munmap_block (Tb1 u800))) ∈ P → ∃ s (ym_at P L M B s ∧ ym_stuck P L M s)"
 			(proof
 				(a #"pr B (pr mz (raw_munmap_block (Tb1 u800))) ∈ P → raw_here P L M B (raw_munmap_names (Tb1 u800)) empty_class empty_class mz empty_class mz (yb_let u2 (ym_munmap mz u1) mz)" (ma_at_munmap ma_set_odd ma_bits_odd))
@@ -531,12 +553,7 @@
 				(l1 #"¬ paLT word_mod64 (pAdd u8 u1)" (by lia))
 				(m #"p = u8 ∧ k = u1 → (ym_mapped M p k ↔ ym_mapped M u8 u1)" (by congr))
 				(m1 #"value_defined M u8 → ym_mapped M u8 u1" raw_mapped)
-				(da #"ym_deps empty_class a = empty_class" raw_no_deps)
-				(dn #"ym_deps empty_class n = empty_class" raw_no_deps)
-				(uu #"union_class empty_class empty_class = empty_class" ma_union_none)
-				(du0 #"T. → union_class (ym_deps empty_class a) (ym_deps empty_class n) = union_class empty_class empty_class" (by congr))
-				(du #"union_class (ym_deps empty_class a) (ym_deps empty_class n) = empty_class" (ax_mp tru (mEqTrd du0 (La1i uu))))
-				(f #"((p = u8 ∧ k = u1) ∧ z = seq_rep x u1) ∧ w = bytes_one (ma_forgot x) → (ym_fill p k z (union_class (ym_deps empty_class a) (ym_deps empty_class n)) empty_class w ↔ ym_fill u8 u1 (seq_rep x u1) empty_class empty_class (bytes_one (ma_forgot x)))" (by congr))
+				(f #"((p = u8 ∧ k = u1) ∧ z = seq_rep x u1) ∧ w = bytes_one (ma_forgot x) → (ym_fill p k z empty_class empty_class w ↔ ym_fill u8 u1 (seq_rep x u1) empty_class empty_class (bytes_one (ma_forgot x)))" (by congr))
 				(f0 #"word_below word_mod8 x → ym_fill u8 u1 (seq_rep x u1) empty_class empty_class (bytes_one (ym_action (ym_label kind_write (ym_octet u8) ord_na x) empty_class empty_class empty_class))" (ma_fill tu8))
 				(f1 #"word_below word_mod8 x → ym_fill u8 u1 (seq_rep x u1) empty_class empty_class (bytes_one (ma_forgot x))" f0)
 				(e3 #"bytes_cat empty_class mz (bytes_one (ma_forgot x)) = adjoin_class empty_class (pair mz (ma_forgot x))" (raw_cat_one pZeroNat ym_action_set raw_pairs_none))
@@ -546,9 +563,9 @@
 				(s3 #"ym_state (raw_word_names u8) empty_class empty_class mz (bytes_cat empty_class mz (bytes_one (ma_forgot x))) (pAdd mz u1) mz = ma_after x" (ax_mp tru s2))
 				(s #"k = u1 ∧ w = bytes_one (ma_forgot x) → ym_state (raw_word_names u8) empty_class empty_class mz (bytes_cat empty_class mz w) (pAdd mz k) mz = ma_after x" (mEqTrd s1 (La1i s3)))
 				(t #"u = ma_after x → ym_state (raw_word_names u8) empty_class empty_class mz (bytes_cat empty_class mz w) (pAdd mz k) mz = ma_after x → u = ym_state (raw_word_names u8) empty_class empty_class mz (bytes_cat empty_class mz w) (pAdd mz k) mz" (exp (mEqTrd anl (opsSym anr))))
-				(k0 #"((((a = mz ∧ n = u1) ∧ (p = u8 ∧ k = u1)) ∧ (z = seq_rep x u1 ∧ w = bytes_one (ma_forgot x))) ∧ u = ma_after x) ∧ (word_below word_mod8 x ∧ value_defined M u8) → ym_fill p k z (union_class (ym_deps empty_class a) (ym_deps empty_class n)) empty_class w ∧ u = ym_state (raw_word_names u8) empty_class empty_class mz (bytes_cat empty_class mz w) (pAdd mz k) mz" (by taut f f1 s t))
-				(k1 #"((((a = mz ∧ n = u1) ∧ (p = u8 ∧ k = u1)) ∧ (z = seq_rep x u1 ∧ w = bytes_one (ma_forgot x))) ∧ u = ma_after x) ∧ (word_below word_mod8 x ∧ value_defined M u8) → ∃ z1 ∃ w1 (ym_fill p k z1 (union_class (ym_deps empty_class a) (ym_deps empty_class n)) empty_class w1 ∧ u = ym_state (raw_word_names u8) empty_class empty_class mz (bytes_cat empty_class mz w1) (pAdd mz k) mz)" (by exi k0 z w))
-				(k2 #"((((a = mz ∧ n = u1) ∧ (p = u8 ∧ k = u1)) ∧ (z = seq_rep x u1 ∧ w = bytes_one (ma_forgot x))) ∧ u = ma_after x) ∧ (word_below word_mod8 x ∧ value_defined M u8) → (ym_forget mz u1 = ym_forget a n ∧ yb_at (raw_word_names u8) a (yb_bv u40) p ∧ yb_at (raw_word_names u8) n (yb_bv u40) k) ∧ (¬ paLT word_mod64 (pAdd p k) ∧ ym_mapped M p k) ∧ ∃ z1 ∃ w1 (ym_fill p k z1 (union_class (ym_deps empty_class a) (ym_deps empty_class n)) empty_class w1 ∧ u = ym_state (raw_word_names u8) empty_class empty_class mz (bytes_cat empty_class mz w1) (pAdd mz k) mz)" (by taut q fl v v1 c c1 l l1 m m1 k1))
+				(k0 #"((((a = mz ∧ n = u1) ∧ (p = u8 ∧ k = u1)) ∧ (z = seq_rep x u1 ∧ w = bytes_one (ma_forgot x))) ∧ u = ma_after x) ∧ (word_below word_mod8 x ∧ value_defined M u8) → ym_fill p k z empty_class empty_class w ∧ u = ym_state (raw_word_names u8) empty_class empty_class mz (bytes_cat empty_class mz w) (pAdd mz k) mz" (by taut f f1 s t))
+				(k1 #"((((a = mz ∧ n = u1) ∧ (p = u8 ∧ k = u1)) ∧ (z = seq_rep x u1 ∧ w = bytes_one (ma_forgot x))) ∧ u = ma_after x) ∧ (word_below word_mod8 x ∧ value_defined M u8) → ∃ z1 ∃ w1 (ym_fill p k z1 empty_class empty_class w1 ∧ u = ym_state (raw_word_names u8) empty_class empty_class mz (bytes_cat empty_class mz w1) (pAdd mz k) mz)" (by exi k0 z w))
+				(k2 #"((((a = mz ∧ n = u1) ∧ (p = u8 ∧ k = u1)) ∧ (z = seq_rep x u1 ∧ w = bytes_one (ma_forgot x))) ∧ u = ma_after x) ∧ (word_below word_mod8 x ∧ value_defined M u8) → (ym_forget mz u1 = ym_forget a n ∧ yb_at (raw_word_names u8) a (yb_bv u40) p ∧ yb_at (raw_word_names u8) n (yb_bv u40) k) ∧ (¬ paLT word_mod64 (pAdd p k) ∧ ym_mapped M p k) ∧ ∃ z1 ∃ w1 (ym_fill p k z1 empty_class empty_class w1 ∧ u = ym_state (raw_word_names u8) empty_class empty_class mz (bytes_cat empty_class mz w1) (pAdd mz k) mz)" (by taut q fl v v1 c c1 l l1 m m1 k1))
 				(e #"((((a = mz ∧ n = u1) ∧ (p = u8 ∧ k = u1)) ∧ (z = seq_rep x u1 ∧ w = bytes_one (ma_forgot x))) ∧ u = ma_after x) ∧ (word_below word_mod8 x ∧ value_defined M u8) → ym_forget_step M (raw_word_names u8) empty_class empty_class mz empty_class mz (ym_forget mz u1) mz u" (by exi k2 a n p k))
 				(by taut e)))
 		(theorem F ma_forgets ((M class) (x u set)) #"u = ma_after x → word_below word_mod8 x ∧ value_defined M u8 → ym_forget_step M (raw_word_names u8) empty_class empty_class mz empty_class mz (ym_forget mz u1) mz u"
@@ -566,21 +583,23 @@
 				(z #"raw_here P L M B (raw_word_names u8) empty_class empty_class mz (adjoin_class empty_class (pair mz (ym_action (ym_label kind_write (ym_octet u8) ord_na x) empty_class empty_class empty_class))) u1 mz → ∃ s (s = ym_state (raw_word_names u8) empty_class empty_class mz (adjoin_class empty_class (pair mz (ym_action (ym_label kind_write (ym_octet u8) ord_na x) empty_class empty_class empty_class))) u1 mz ∧ ym_at P L M B s)" Lid)
 				(by taut a b z)))
 		# --Accesses of octets that are not mapped then
-		(theorem F ma_not_live ((G M class) (a c u set) (bound m set)) #"(ym_unmaps G c u ∧ ¬ related (imm_hb G) a u) ∧ ∀ m ¬ ym_maps G c m → ¬ ym_live G M c a"
+		(theorem F ma_not_live ((G M class) (a c u set) (bound m set)) #"(ym_unmaps G c u ∧ ¬ related (imm_hb G) a u) ∧ ∀ m (ym_maps G c m → m ∈ ex_init G ∧ related (ex_mo G) m u) → ¬ ym_live G M c a"
 			(proof
 				(i0 #"∀ v (ym_unmaps G c v → related (imm_hb G) a v) → ∀ v (ym_unmaps G c v → related (imm_hb G) a v)" Lid)
 				(i #"∀ v (ym_unmaps G c v → related (imm_hb G) a v) → (ym_unmaps G c u → related (imm_hb G) a u)" (by inst i0 u))
-				(n0 #"∀ m ¬ ym_maps G c m → ∀ m ¬ ym_maps G c m" Lid)
-				(n1 #"∀ m ¬ ym_maps G c m → ¬ ym_maps G c n" (by inst n0 n))
-				(k #"∀ m ¬ ym_maps G c m → ((ym_maps G c n ∧ related (imm_hb G) n a) ∧ ∀ v (ym_unmaps G c v ∧ related (ex_mo G) n v → related (imm_hb G) a v) → ¬ T.)" (by taut n1))
-				(k1 #"∀ m ¬ ym_maps G c m → (∃ n ((ym_maps G c n ∧ related (imm_hb G) n a) ∧ ∀ v (ym_unmaps G c v ∧ related (ex_mo G) n v → related (imm_hb G) a v)) → ¬ T.)" (!! opsElim n k))
+				(n0 #"∀ m (ym_maps G c m → m ∈ ex_init G ∧ related (ex_mo G) m u) → ∀ m (ym_maps G c m → m ∈ ex_init G ∧ related (ex_mo G) m u)" Lid)
+				(n1 #"∀ m (ym_maps G c m → m ∈ ex_init G ∧ related (ex_mo G) m u) → (ym_maps G c n → n ∈ ex_init G ∧ related (ex_mo G) n u)" (by inst n0 n))
+				(v0 #"∀ v (ym_unmaps G c v ∧ related (ex_mo G) n v → related (imm_hb G) a v) → ∀ v (ym_unmaps G c v ∧ related (ex_mo G) n v → related (imm_hb G) a v)" Lid)
+				(v1 #"∀ v (ym_unmaps G c v ∧ related (ex_mo G) n v → related (imm_hb G) a v) → (ym_unmaps G c u ∧ related (ex_mo G) n u → related (imm_hb G) a u)" (by inst v0 u))
+				(k #"(ym_unmaps G c u ∧ ¬ related (imm_hb G) a u) ∧ ∀ m (ym_maps G c m → m ∈ ex_init G ∧ related (ex_mo G) m u) → ((ym_maps G c n ∧ related (imm_hb G) n a) ∧ ∀ v (ym_unmaps G c v ∧ related (ex_mo G) n v → related (imm_hb G) a v) → ¬ T.)" (by taut n1 v1))
+				(k1 #"(ym_unmaps G c u ∧ ¬ related (imm_hb G) a u) ∧ ∀ m (ym_maps G c m → m ∈ ex_init G ∧ related (ex_mo G) m u) → (∃ n ((ym_maps G c n ∧ related (imm_hb G) n a) ∧ ∀ v (ym_unmaps G c v ∧ related (ex_mo G) n v → related (imm_hb G) a v)) → ¬ T.)" (!! opsElim n k))
 				(d #"ym_live G M c a → (value_defined M c ∧ ∀ v (ym_unmaps G c v → related (imm_hb G) a v)) ∨ ∃ n ((ym_maps G c n ∧ related (imm_hb G) n a) ∧ ∀ v (ym_unmaps G c v ∧ related (ex_mo G) n v → related (imm_hb G) a v))" Lid)
 				(by taut i k1 d)))
 		(theorem F pub raw_loose_access ((G M class) (a c u set) (bound m set))
-			#"value_defined M c ∧ (raw_own G a ∧ ym_touches G c a) ∧ (ym_unmaps G c u ∧ ¬ related (imm_hb G) a u) ∧ ∀ m ¬ ym_maps G c m → ym_loose G M"
+			#"value_defined M c ∧ (raw_own G a ∧ ym_touches G c a) ∧ (ym_unmaps G c u ∧ ¬ related (imm_hb G) a u) ∧ ∀ m (ym_maps G c m → m ∈ ex_init G ∧ related (ex_mo G) m u) → ym_loose G M"
 			(proof
-				(l #"(ym_unmaps G c u ∧ ¬ related (imm_hb G) a u) ∧ ∀ m ¬ ym_maps G c m → ¬ ym_live G M c a" (!! ma_not_live m))
-				(k #"value_defined M c ∧ (raw_own G a ∧ ym_touches G c a) ∧ (ym_unmaps G c u ∧ ¬ related (imm_hb G) a u) ∧ ∀ m ¬ ym_maps G c m → (raw_own G a ∧ ym_touches G c a) ∧ ¬ ym_live G M c a" (by taut l))
+				(l #"(ym_unmaps G c u ∧ ¬ related (imm_hb G) a u) ∧ ∀ m (ym_maps G c m → m ∈ ex_init G ∧ related (ex_mo G) m u) → ¬ ym_live G M c a" (!! ma_not_live m))
+				(k #"value_defined M c ∧ (raw_own G a ∧ ym_touches G c a) ∧ (ym_unmaps G c u ∧ ¬ related (imm_hb G) a u) ∧ ∀ m (ym_maps G c m → m ∈ ex_init G ∧ related (ex_mo G) m u) → (raw_own G a ∧ ym_touches G c a) ∧ ¬ ym_live G M c a" (by taut l))
 				(by exi k a c)))
 		(theorem F pub raw_live_not_loose ((G M class) (bound a c set)) #"∀ a ∀ c (raw_own G a ∧ ym_touches G c a → ym_live G M c a) → ¬ ym_loose G M"
 			(proof

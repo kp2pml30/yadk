@@ -31,8 +31,9 @@ theorem raw_forget_stores (P L M B: class) (x: set) {s: set}: $ word_below word_
   ∃ s (s = ym_state (raw_word_names u8) empty_class empty_class mz
     (adjoin_class empty_class (pair mz (ym_action (ym_label kind_write (ym_octet u8) ord_na x) empty_class empty_class empty_class))) u1 mz ∧
     ym_at P L M B s) $;
---| An access `a` of an octet that is there from the start, and a call `u` that unmaps it, which `a` does not happen before. No call maps it
+--| An access `a` of an octet that is there from the start, and a call `u` that unmaps it, which `a` does not happen before. No call maps it,
+--| only the start may, before `u`
 theorem raw_loose_access (G M: class) (a c u: set) {m: set}: $ value_defined M c ∧ (raw_own G a ∧ ym_touches G c a) ∧
-  (ym_unmaps G c u ∧ ¬ related (imm_hb G) a u) ∧ ∀ m ¬ ym_maps G c m → ym_loose G M $;
+  (ym_unmaps G c u ∧ ¬ related (imm_hb G) a u) ∧ ∀ m (ym_maps G c m → m ∈ ex_init G ∧ related (ex_mo G) m u) → ym_loose G M $;
 --| An access that `ym_live` holds of is no cause
 theorem raw_live_not_loose (G M: class) {a c: set}: $ ∀ a ∀ c (raw_own G a ∧ ym_touches G c a → ym_live G M c a) → ¬ ym_loose G M $;
