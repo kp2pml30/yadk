@@ -40,6 +40,7 @@ Kinds and orders are numbers of `logic/nat`: a model may take kinds from 3 on. A
 | `tso/` | x86-TSO of Owens, Sarkar, Sewell, "A Better x86 Memory Model: x86-TSO", TPHOLs 2009, in the form of `TSOConsistent` of the Coq of IMM | `memory-tso` |
 | `single/` | Ours: 1 thread, for targets such as WASM without threads | `memory-tso` |
 | `lower/` | Ours: no model, the lowering of objects to raw memory for objects that stay in place | `memory-lower` |
+| `opt/` | Ours: no model, optimizations as a source graph and a target graph without 1 of its events | `memory-opt` |
 
 | Unit | Content |
 |---|---|
@@ -66,6 +67,8 @@ Kinds and orders are numbers of `logic/nat`: a model may take kinds from 3 on. A
 | `litmus/iriw` | Allowed too, the same gate: independent reads of independent writes, the graph `iriw_graph` of 8 events in the threads 1, 2, 4 and 8, the 2 readers see the 2 writes in opposite orders. `iriw_shape`, `iriw_reads`, `iriw_allowed` |
 | `single/raw` | `single_raw`: raw memory allows each graph of 1 thread; `single_no_ub`: which has no race |
 | `lower/lower` | `keep K R`, `lowers H G`: `G` is the graph of objects in the graph `H` of raw memory. Each relation of IMM of `G` is in that of `H` (`lowers_hb`, `lowers_eco`, `lowers_ar`), so `G` is an execution of IMM and consistent where `H` is (`lowers_wf`, `lowers_consistent`), and `object_imm G` where `H` is `raw_consistent` and `G` has `wf_new`, `typed` and `fresh` (`lowers_object`); `lowers_race`. The operators of relations keep `⊆` (`compose_mono` and the like) |
+| `opt/raw` | `erases S T e`: `T` is the graph `S` without the event `e` (`erases_events`); `load_twice S T a b` and `store_twice S T a b`: 1 `rlx` load for 2, 1 `rlx` store for 2. Their soundness is not proved yet. Proved, not `pub`: where each edge of `S` at `e` has a matching edge of `T` at a twin of `e` (`tw`), `T` consistent in raw memory makes `S` consistent (`td_sound`) and `hb` between kept events is kept (`td_hb`) |
+| `opt/object` | The same 2 optimizations in the model of objects: no theorem yet |
 
 So what is proved of all graphs of `raw` holds of each graph of `tso` with `imm_wf` and `tso_events`, and of `single` with `imm_wf`; the gate is `memory-targets`.
 For machine code more is needed, which is not proved here: the program has no `raw_ub`; each access is 1 event of the machine, whole, with the same location and value;
