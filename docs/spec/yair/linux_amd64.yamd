@@ -25,6 +25,14 @@ are seen from outside a program. The model is #code{model/yair/bottom/linux_amd6
 		#item
 			#code{(let (r P) (linux_amd64_mmap n))}: the address of #code{n} octets that were not mapped, all 0, readable and
 			writable, ending by #code{2^47}, and #code{P} is their #code{mem_range}; or an error, and #code{P} is a #code{mem_range} of 0 octets. No obligation
+		#item(n: 9)
+			#code{(let (r P2) (linux_amd64_munmap a n P thm))}: 0 and the #code{n} octets at #code{a} are not mapped any more, or an error and nothing changed. Obligation:
+			#code{a} and #code{n} are multiples of 4096, and #code{P} is the #code{mem_range} of these octets with the share 1. #code{P2} is a #code{mem_range} of 0 octets, or #code{P}
+			after an error. A direction: no backend has it yet, the model #code{model/yair/raw} does
+		#item(n: 10)
+			With threads: calls that change what is mapped come one after another, and what a thread did before such a call happens before what is after a later one.
+			So octets that 1 thread unmapped and another mapped again are no race. The octets that #code{linux_amd64_mmap} gives are as if this thread had stored
+			0 to each of them, #code{na}
 		#item
 			#code{(linux_amd64_exit c)}: a terminator, the end of the process with the status #code{c}, of which
 			Linux keeps the lowest 8 bits

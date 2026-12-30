@@ -28,6 +28,13 @@ In `NAME.mm0` is what each unit defines and proves
 | Update: `ym_rmw`, or `ym_cas` that succeeds | An exclusive load and right behind it an exclusive store, related by `ex_rmw`. `acq` is the order of the load, `rel` that of the store, `acq_rel` both |
 | `ym_cas` that fails | The exclusive load alone, with an order of its own. It fails only where the word is another one |
 | Fence | 1 of `kind_fence`, `acq`, `rel`, `acq_rel` or `sc`. No access is `sc` |
+| `mmap` | The 2 of an update of `ym_space`, `acq` and `rel`, then an `na` store of 0 to each octet. An error is no event |
+| `munmap` | The 2 of an update of `ym_space`. An error is no event |
+| `ym_forget` | An `na` store of any octet, for each |
+
+`ym_space` is a location of its own, and its value is the set of the mapped addresses.
+An update takes the last value, so the calls have an order, and `hb` goes from each to the next: Linux takes a lock around each change.
+A program that reuses a range which another thread unmapped has no race by that
 
 An action has the numbers of the loads that its value (`data`), its address (`addr`) and its being there (`ctrl`) depend on.
 Of an exclusive load the 1st of the 3 is `casdep`: the loads that the word which `ym_cas` compares with depends on.
@@ -44,9 +51,14 @@ A graph has the same dependencies between the events of 1 thread, and `raw` forb
 | 2 accesses of threads, of different locations with a common octet (`ym_shared`), where 1 writes and `imm_hb` doesn't order them, or where a load reads stale octets | `raw_reuse g ym_shared` |
 | A thread that has not ended and has no step, such as at an access of memory that is not mapped or not aligned | `ym_stuck` |
 | A division without a result, or a word that is not the address of a block with the asked parameter types | `ym_wrong` |
+| An access of octets that no call maps in the run, and the start doesn't | `ym_stuck`, with the memory `ym_ever G M` |
+| An access of octets that are mapped, but not then: no call that maps them happens before it, or it doesn't happen before a later call that unmaps them | `ym_loose` |
+| `munmap` of octets that are not mapped | `ym_wrong` |
+| `munmap` of an address or a length that is not a multiple of 4096 | `ym_stuck` |
 
 A load is stale if it is after a store to an overlapping location, and no store to its own location is between them: `raw` takes the value of a load from 1 store of the same location.
 So a thread may use memory by `na` and then by atomic accesses, or the other way, if after the change it stores before it loads.
+That holds of fresh memory of `mmap` too: its zeros are octets, so an atomic load of a word there needs a store of the word first.
 After a false obligation of `ym_wrong` the thread goes on with any value, so that a later store doesn't seem to depend on the operands.
 `ym_wf` asks that the program has a layout and each thread a block. A program that is not so may have no run, and then no undefined behaviour: a theorem on programs takes `ym_wf` as a premise.
 No test shows a whole run with a fence, with more than 1 thread, with a race or with `raw_reuse`: `tests/atomics` has the thread of a fence alone, and `tests/events` says of any graph with such accesses when `raw_reuse` holds
@@ -56,7 +68,6 @@ No test shows a whole run with a fence, with more than 1 thread, with a race or 
 | Missing | What holds instead |
 |---|---|
 | Strong updates of IMM | `ym_no_strong`: the store of an update may come before a later store of its thread, as on ARM |
-| `mem_raw_forget` | No op |
 | Start of a thread | `T` gives all threads and their first blocks |
-| System calls and output | No op |
-| `mmap` | `M` is mapped from the start to the end |
+| Other system calls, and output | No op |
+| A page that is mapped but may not be written | All that is mapped may be read and written |
