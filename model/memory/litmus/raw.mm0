@@ -12,6 +12,9 @@ theorem lb_addr_forbidden (G: class) (a b c d: set): $ raw_consistent G →
 --| The same where the writes are there because of what the reads gave
 theorem lb_ctrl_forbidden (G: class) (a b c d: set): $ raw_consistent G →
   ¬ (related (imm_ctrl G) a b ∧ related (ex_rf G) b c ∧ related (imm_ctrl G) c d ∧ related (ex_rf G) d a) $;
+--| Load buffering where both writes are release writes, with no dependency: a release write is after all before it in its thread
+theorem lb_rel_forbidden (G: class) (a b c d: set): $ raw_consistent G →
+  ¬ ((related (ex_po G) a b ∧ b ∈ imm_Wrel G) ∧ related (ex_rf G) b c ∧ (related (ex_po G) c d ∧ d ∈ imm_Wrel G) ∧ related (ex_rf G) d a) $;
 --| Coherence, write then write: a thread's later write is not before its earlier one in `mo`
 theorem co_ww_forbidden (G: class) (a b: set): $ raw_consistent G → ¬ (related (ex_po G) a b ∧ related (ex_mo G) b a) $;
 --| Coherence, write then read: a read after a write `a` of its thread doesn't read from a write `v` that is before `a` in `mo`

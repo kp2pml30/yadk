@@ -64,7 +64,7 @@ head -c 300001 /dev/zero | tr '\0' 'x' >"$dir/stdin"
 printf 'a text\nwith lines\n' >>"$dir/stdin"
 for f in $tests/programs/*.wat; do cp -- "$f" "$dir/in.wat"; same "$f" program "$dir/stdin"; count=$((count + 1)); done
 bash $tests/ops.sh >"$dir/in.wat"; same ops.sh program /dev/null; count=$((count + 1))
-bash $tests/large.sh 300 >"$dir/in.wat"; same large.sh driver /dev/null --invoke run; count=$((count + 1))
+bash $tests/large.sh 2100 >"$dir/in.wat"; same large.sh driver /dev/null --invoke run; count=$((count + 1))
 echo '(module (func (export "other") (unreachable)))' >"$dir/in.wat"; same "without _start" program /dev/null; count=$((count + 1))
 echo '(module (import "wasi_snapshot_preview1" "proc_exit" (func $exit (param i32))) (memory (export "memory") 0) (func (export "_start") (call $exit (i32.const 3))) (func (export "_start\00") (call $exit (i32.const 5))))' >"$dir/in.wat"; same "a name with a 0 behind _start" program /dev/null; count=$((count + 1))
 ((wrong == 0)) || fail "$wrong of $count modules differ from wasmtime"

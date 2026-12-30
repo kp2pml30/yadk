@@ -29,6 +29,15 @@ echo "myair: $count texts are refused with their lines"
 # without macros nothing changes
 "$lisp" -I elab -I . frontend/myair/tests/unchanged.scm example/yair/*.yair elab/tests/yair-text/ops.yair backend/collector/tests/*.yair frontend/lisp/lower/runtime.yair
 
+# conditions behind each other are a deep nest, whose text grows linearly
+{
+	echo '(block go ((x (bv 64)))'
+	for i in {1..400}; do echo "(when (= x $i) (linux_amd64_exit 1))"; done
+	echo '(linux_amd64_exit 0))'
+} >"$dir/deep.myair"
+expand "$dir/deep.myair" >"$dir/deep.yair"
+(($(stat -c %s "$dir/deep.yair") < 100000)) || fail "400 conditions give $(stat -c %s "$dir/deep.yair") octets of text"
+
 # names FORM ITEMS: those of the blocks that come out, with the declaration FORM and ITEMS more
 names() {
 	printf '%s\n' "$1" "(macro (set-up x) (any-write-octets 64 x 0 1))" "(macro (twice x) (loop up ((i 0)) (when (< i 2) (set-up x) (up (+ i 1)))))" \

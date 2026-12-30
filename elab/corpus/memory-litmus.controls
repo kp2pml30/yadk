@@ -6,6 +6,11 @@
 			"(related (ex_rf G) b c ∧ related (imm_data G) c d ∧ related (ex_rf G) d a)"
 		],
 		[
+			"lb-with-1-release-write",
+			"(related (ex_po G) c d ∧ d ∈ imm_Wrel G) ∧ related (ex_rf G) d a) $",
+			"related (ex_po G) c d ∧ related (ex_rf G) d a) $"
+		],
+		[
 			"mp-without-acquire",
 			"(related (ex_rf G) b c ∧ c ∈ imm_Racq G)",
 			"related (ex_rf G) b c"
@@ -95,6 +100,19 @@
 			],
 			"model/memory/litmus/object",
 			"lo_back",
+			"it does not follow"
+		],
+		[
+			"lb-rel-inside-a-thread",
+			[
+				[
+					"model/memory/litmus/raw.scm",
+					"(by taut w k1 b1 b2 b3 b4 e1 e2 c4 c2 c3 o4)",
+					"(by taut w k1 b1 b2 b3 b4 e1 e2 c4 c2 c3)"
+				]
+			],
+			"model/memory/litmus/raw",
+			"lb_rel_forbidden",
 			"it does not follow"
 		]
 	]

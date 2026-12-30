@@ -182,6 +182,33 @@
 				(pc #"related (imm_data G) c d ∨ related (imm_ctrl G) c d ∨ related (imm_addr G) c d → related (imm_deps G) c d" lr_deps)
 				(l #"raw_consistent G → ¬ (((a ∈ ex_R G ∧ related (ex_po G) a b) ∧ related (imm_deps G) a b) ∧ related (ex_rf G) b c ∧ ((c ∈ ex_R G ∧ related (ex_po G) c d) ∧ related (imm_deps G) c d) ∧ related (ex_rf G) d a)" lr_lb)
 				(by taut w ta tc pa pc l)))
+		(theorem F lr_bob ((G class) (a b set)) #"related (ex_po G) a b ∧ b ∈ imm_Wrel G → related (imm_ar G) a b"
+			(proof
+				(bb #"related (imm_bob G) a b ↔ (related (ex_po G) a b ∧ b ∈ imm_Wrel G) ∨ (a ∈ imm_Racq G ∧ related (ex_po G) a b) ∨ (related (ex_po G) a b ∧ b ∈ ex_F G) ∨ (a ∈ ex_F G ∧ related (ex_po G) a b) ∨ (a ∈ imm_Wrel G ∧ (related (ex_po_loc G) a b ∧ b ∈ ex_W G))" related_imm_bob)
+				(s #"imm_bob G ⊆ imm_ar G" imm_bob_sub_ar)
+				(r #"imm_bob G ⊆ imm_ar G → related (imm_bob G) a b → related (imm_ar G) a b" related_sub)
+				(by taut bb s r)))
+		(theorem F pub lb_rel_forbidden ((G class) (a b c d set))
+			#"raw_consistent G → ¬ ((related (ex_po G) a b ∧ b ∈ imm_Wrel G) ∧ related (ex_rf G) b c ∧ (related (ex_po G) c d ∧ d ∈ imm_Wrel G) ∧ related (ex_rf G) d a)"
+			(proof
+				(w #"raw_consistent G → imm_consistent G ∧ (imm_wf G ∧ ex_wf G)" lr_wf)
+				(o #"ex_wf G → strict_order (ex_E G) (ex_po G)" ex_po_order)
+				(t1 #"strict_order (ex_E G) (ex_po G) → related (ex_po G) a b ∧ related (ex_po G) b c → related (ex_po G) a c" strict_order_trans)
+				(t2 #"strict_order (ex_E G) (ex_po G) → related (ex_po G) a c ∧ related (ex_po G) c d → related (ex_po G) a d" strict_order_trans)
+				(t3 #"strict_order (ex_E G) (ex_po G) → related (ex_po G) c d ∧ related (ex_po G) d a → related (ex_po G) c a" strict_order_trans)
+				(t4 #"strict_order (ex_E G) (ex_po G) → related (ex_po G) c a ∧ related (ex_po G) a b → related (ex_po G) c b" strict_order_trans)
+				(b1 #"related (ex_po G) a b ∧ b ∈ imm_Wrel G → related (imm_ar G) a b" lr_bob)
+				(b2 #"related (ex_po G) c d ∧ d ∈ imm_Wrel G → related (imm_ar G) c d" lr_bob)
+				(b3 #"related (ex_po G) a d ∧ d ∈ imm_Wrel G → related (imm_ar G) a d" lr_bob)
+				(b4 #"related (ex_po G) c b ∧ b ∈ imm_Wrel G → related (imm_ar G) c b" lr_bob)
+				(e1 #"related (ex_rf G) b c ∧ ¬ related (ex_po G) b c → related (imm_ar G) b c" lr_rfe)
+				(e2 #"related (ex_rf G) d a ∧ ¬ related (ex_po G) d a → related (imm_ar G) d a" lr_rfe)
+				(c4 #"raw_consistent G → ¬ ((related (imm_ar G) a b ∧ related (imm_ar G) b c) ∧ (related (imm_ar G) c d ∧ related (imm_ar G) d a))" lr_cycle4)
+				(c2 #"raw_consistent G → ¬ (related (imm_ar G) a d ∧ related (imm_ar G) d a)" lr_cycle2)
+				(c3 #"raw_consistent G → ¬ (related (imm_ar G) c b ∧ related (imm_ar G) b c)" lr_cycle2)
+				(o4 #"ex_wf G → ¬ ((related (ex_po G) a b ∧ related (ex_po G) b c) ∧ (related (ex_po G) c d ∧ related (ex_po G) d a))" lr_po4)
+				(k1 #"raw_consistent G → related (ex_po G) a b ∧ related (ex_po G) c d → (related (ex_po G) b c → related (ex_po G) a d) ∧ (related (ex_po G) d a → related (ex_po G) c b)" (by taut w o t1 t2 t3 t4))
+				(by taut w k1 b1 b2 b3 b4 e1 e2 c4 c2 c3 o4)))
 		(theorem F pub co_ww_forbidden ((G class) (a b set)) #"raw_consistent G → ¬ (related (ex_po G) a b ∧ related (ex_mo G) b a)"
 			(proof
 				(c #"raw_consistent G → related (ex_po G) a b → ¬ related (imm_eco G) b a" lr_po_back)

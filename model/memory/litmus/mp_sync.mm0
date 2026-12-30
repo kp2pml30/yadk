@@ -1,0 +1,29 @@
+import "../raw/raw.mm0";
+import "../exec/finite_graph.mm0";
+import "eval.mm0";
+
+--| Message passing done right, a litmus test that raw memory allows with no undefined behaviour. 2 locations, 0 and 1, with
+--| the init writes 0 and 1 of the value 0. The thread 1 writes 1 to the location 0 by a non-atomic write (event 2) and then 1
+--| to the location 1 by a release write (event 4); the thread 2 reads the location 1 by an acquire read (event 8) and then the
+--| location 0 by a non-atomic read (event 10, in hexadecimal). Both reads get 1
+def mp_sync_events: class = $ put_node (put_node (put_node (put_node (put_node (put_node empty_class
+  mz tid_init kind_write mz ord_rlx mz excl_no) u1 tid_init kind_write u1 ord_rlx mz excl_no)
+  u2 u1 kind_write mz ord_na u1 excl_no) u4 u1 kind_write u1 ord_rel u1 excl_no)
+  u8 u2 kind_read u1 ord_acq u1 excl_no) u10 u2 kind_read mz ord_na u1 excl_no $;
+--| `po`: each init write before the 4 others, and the 2 events of each thread in their order
+def mp_sync_po: class = $ put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po mp_sync_events
+  mz u2) mz u4) mz u8) mz u10) u1 u2) u1 u4) u1 u8) u1 u10) u2 u4) u8 u10 $;
+--| `rf` from the writes of the thread 1, and `mo` from each init write to the write of its location
+def mp_sync_graph: class = $ put_mo (put_mo (put_rf (put_rf mp_sync_po u4 u8) u2 u10) mz u2) u1 u4 $;
+--| The shape: the thread 2 reads the flag that the thread 1 wrote last, and then what it wrote first
+theorem mp_sync_shape: $ (related (ex_po mp_sync_graph) u2 u4 ∧ related (ex_rf mp_sync_graph) u4 u8) ∧
+  (related (ex_po mp_sync_graph) u8 u10 ∧ related (ex_rf mp_sync_graph) u2 u10) $;
+--| The accesses of the data are non-atomic, the write of the flag is a release and its read an acquire
+theorem mp_sync_orders: $ (ex_ord mp_sync_graph u2 = ord_na ∧ ex_ord mp_sync_graph u4 = ord_rel) ∧
+  (ex_ord mp_sync_graph u8 = ord_acq ∧ ex_ord mp_sync_graph u10 = ord_na) $;
+--| The 2 accesses of the data are of 2 threads
+theorem mp_sync_threads: $ ex_tid mp_sync_graph u2 = u1 ∧ ex_tid mp_sync_graph u10 = u2 $;
+theorem mp_sync_reads_one: $ ex_val mp_sync_graph u8 = u1 ∧ ex_val mp_sync_graph u10 = u1 $;
+--| Raw memory allows it, and the 2 non-atomic accesses do not race: release and acquire order them in happens-before
+theorem mp_sync_allowed: $ raw_consistent mp_sync_graph ∧ ¬ raw_ub mp_sync_graph $;
+theorem mp_sync_graph_is_set: $ is_set mp_sync_graph $;
