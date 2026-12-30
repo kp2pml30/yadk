@@ -551,6 +551,7 @@
 	(starts l)
 	(a-new-number gen)
 	(let entry (element (state blocks) word l))
+	(when (!= (state small) 0) (when (= (mask 1 (+ (state pos) (state bias))) 1) (emit #x90 1)))
 	(let here (+ (state pos) (state bias)))
 	(loop resolve ((e (get entry word it)))
 		(when (>= e 2)

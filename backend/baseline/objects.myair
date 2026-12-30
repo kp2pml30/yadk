@@ -154,8 +154,11 @@
 	((push op-addr 0 (+ (item a) 2) (+ (item b) 1) 0 0))
 	(jump next (A)))
 
-# -- Objects
+# -- Objects. If they are marked, the lowest bits of an `any` say what it is: 1 is an integer x, as 2 x + 1, 2 an address in the code, as
+# 4 times it + 2, and 0 an object, whose address is a multiple of 8, or the empty one
 
+# the address in the word y to x; z is free
+(macro (marked-code x y z) (items (push op-shl 64 y y 0 2) (push-const z 2) (push-add x y z)))
 (lowering row-to-any 1 (A)
 	(begin
 		(a-new-name (item a))
@@ -164,7 +167,15 @@
 		(known! (item a) object 0 0))
 	(if (= kind object)
 		((push op-zext 64 (+ (item a) 2) (+ (item b) 2) 0 0))
-		((push op-to-word 0 (+ (item a) 2) (+ (item b) 2) 0 0)))
+		(if (= (state marked) 0)
+			((push op-to-word 0 (+ (item a) 2) (+ (item b) 2) 0 0))
+			((push op-to-word 0 0 (+ (item b) 2) 0 0) (marked-code (+ (item a) 2) 0 scratch))))
+	(jump next (A)))
+(lowering row-from-any 1 (A)
+	(begin (a-name (item b)) (lifted-name (item a) 0))
+	(if (= (state marked) 0)
+		((push op-to-code 0 (+ (item a) 2) (+ (item b) 2) 0 0))
+		((push op-lshr 0 0 (+ (item b) 2) 0 2) (push op-to-code 0 (+ (item a) 2) 0 0 0)))
 	(jump next (A)))
 (lowering row-empty 1 (A)
 	(begin (a-new-name (item a)) (known! (item a) object 0 0))
@@ -380,26 +391,59 @@
 # to 0 the address K octets below those of the object x
 (macro (below x k) (items (push-const 0 k) (push op-sub 64 0 (+ x 2) 0 0)))
 (macro (list-word) (items (push op-addr 0 scratch (+ (item b) 1) 0 0) (push op-to-word 0 scratch scratch 0 0)))
+# as the slot has it; Z is free
+(macro (marked-list-word z) (items (list-word) (marked-code scratch scratch z)))
+(macro (put-inside) (items (below (item c) 16) (push op-store 8 0 0 (+ (item d) 2) 0)))
+(macro (put-list)
+	(items (below (item c) 24) (push op-store 8 0 0 scratch 0) (push-const scratch sealed-word) (below (item c) 8) (push op-store 8 0 0 scratch 0)))
+# 0 is whether it is no object; WORD puts the word of the list to `scratch`
+(macro (unseal word)
+	(items (push-branch 0) (push-failed)
+		(below (item a) 8) (push op-load 8 0 0 0 0) (push-const scratch sealed-word) (push op-eq 0 0 0 scratch 0)
+		(push-branch 0)
+			(below (item a) 24) (push op-load 8 0 0 0 0) word (push op-eq 0 0 0 scratch 0)
+			(push-branch 0) (below (item a) 16) (push op-load 8 scratch 0 0 0) (push-made 1 scratch)
+			(push-failed)
+		(push-failed)))
 (lowering row-seal 1 (A)
 	(begin (a-block (item b)) (a-list-name (item c)) (a-name (item d)))
-	((below (item c) 16) (push op-store 8 0 0 (+ (item d) 2) 0)
-		(list-word) (below (item c) 24) (push op-store 8 0 0 scratch 0)
-		(push-const scratch sealed-word) (below (item c) 8) (push op-store 8 0 0 scratch 0))
+	(if (= (state marked) 0)
+		((put-inside) (list-word) (put-list))
+		((put-inside) (marked-list-word 0) (put-list)))
 	(jump next (A)))
+# with marks: those of a word go to its highest bits, and 0 less 1 has these too
 (lowering row-unseal 1 (A)
 	(begin
 		(wanted (<= (item v) (item e)) bad-list)
 		(a-list-name (item a)) (a-block (item b)) (a-block (item c)) (a-block (item d))
 		(loop check-unsealed ((i 0))
 			(when (< i (item e)) (a-list-name (item-word i)) (check-unsealed (+ i 1)))))
-	((push-const 0 (state code-end)) (push op-ltu 0 0 (+ (item a) 2) 0 0)
-		(push-branch 0) (push-failed)
-		(below (item a) 8) (push op-load 8 0 0 0 0) (push-const scratch sealed-word) (push op-eq 0 0 0 scratch 0)
-		(push-branch 0)
-			(below (item a) 24) (push op-load 8 0 0 0 0) (list-word) (push op-eq 0 0 0 scratch 0)
-			(push-branch 0) (below (item a) 16) (push op-load 8 scratch 0 0 0) (push-made 1 scratch)
-			(push-failed)
-		(push-failed))
+	(if (= (state marked) 0)
+		((push-const 0 (state code-end)) (push op-ltu 0 0 (+ (item a) 2) 0 0) (unseal (list-word)))
+		((push op-shl 64 0 (+ (item a) 2) 0 62) (push-add 0 0 (+ (item a) 2)) (push-const scratch 1) (push op-sub 64 0 0 scratch 0)
+			(push-const scratch (<< 1 61)) (push op-ltu 0 0 scratch 0 0) (unseal (marked-list-word low-end))))
+	(jump next (A)))
+
+# -- Small integers
+
+(lowering row-wrap 1 (A)
+	(begin
+		(a-new-name (item a))
+		(a-name (item b))
+		(wanted (= (known-width (item b)) 30) bad-width)
+		(known! (item a) object 0 0))
+	((push op-zext 64 0 (+ (item b) 2) 0 0) (push op-shl 64 0 0 0 1) (push-const scratch 1) (push-add (+ (item a) 2) 0 scratch))
+	(jump next (A)))
+(macro (an-object-to n) (begin (a-name (item b)) (wanted (= (known-kind (item b)) object) bad-width) (lifted-name (item a) n)))
+(lowering row-is-small 1 (A)
+	(an-object-to 1)
+	((push op-trunc 1 (+ (item a) 2) (+ (item b) 2) 0 0))
+	(jump next (A)))
+# the bits above the lowest one, times that
+(lowering row-unwrap 1 (A)
+	(an-object-to 30)
+	((push op-trunc 1 0 (+ (item b) 2) 0 0) (push op-zext 64 0 0 0 0) (push op-lshr 0 scratch (+ (item b) 2) 0 1) (push op-mul 64 0 0 scratch 0)
+		(push op-trunc 30 (+ (item a) 2) 0 0 0))
 	(jump next (A)))
 
 (lowering row-ask 1 (A)

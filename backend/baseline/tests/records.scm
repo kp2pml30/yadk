@@ -1,7 +1,7 @@
 # A bottom program (BBlock, as SX data) or one with objects (OBlock) to the records of ../arena.myair, as a list of octets
 (define-library (backend baseline tests records)
 	(import (owl toplevel) (bootstrap sx lang sx) (only (frontend sx source eval) from-list))
-	(export words records-of object-records-of raw-records raw-records-to changed-record odd-field next pick choose words record header numbers split-records object-block)
+	(export words records-of object-records-of raw-records raw-records-to with-small changed-record odd-field next pick choose words record header numbers split-records object-block)
 	(begin
 		(define (word n r) (let loop ((i 0) (n n)) (if (= i 8) r (cons (modulo n 256) (loop (+ i 1) (quotient n 256))))))
 		(define (words l r) (foldr word r l))
@@ -121,6 +121,9 @@
 						((oCast) (plain (+ up 12) 0 (at 2) 0 0))
 						((oSame) (plain (+ up 5) 0 (at 1) (at 2) 0))
 						((oGet) (plain 75 0 (at 1) (at 2) 0))
+						((oWrap) (plain 114 0 (at 1) 0 0))
+						((oSmall) (plain 115 0 (at 1) 0 0))
+						((oUnwrap) (plain 116 0 (at 1) 0 0))
 						(else (plain 77 (at 1) (at 2) (at 3) 0))))))
 		(define (object-term t r)
 			(define (at i) (num (list-ref t i)))
@@ -136,4 +139,8 @@
 					(let ((xs (nums (list-ref t 4)))) (record 113 0 (at 1) (at 2) (at 3) (at 5) (length xs) (append xs (nums (list-ref t 6))) r)))
 				(else (record (+ up 22) 0 0 (at 1) 0 0 0 '() r))))
 		(define (object-block i b r) (record up 0 0 i 0 0 0 (map object-type (from-list (cadr b))) (object-term (caddr b) r)))
-		(define (object-records-of bs) (program 1 object-block (from-list bs)))))
+		(define (has-small? t) (if (pair? t) (or (has-small? (car t)) (has-small? (cdr t))) (memq t '(oWrap oSmall oUnwrap))))
+		# the octets L of a program, whose `any`s may be small integers
+		(define (with-small l) (append (take l 40) (cons 1 (list-tail l 41))))
+		(define (object-records-of bs)
+			(let ((l (program 1 object-block (from-list bs)))) (if (has-small? bs) (with-small l) l)))))

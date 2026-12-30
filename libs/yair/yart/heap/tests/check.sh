@@ -20,7 +20,7 @@ expand "$dir/linux_amd64.yair" libs/yair/yart/{heap/{linux_amd64,heap},pages/lin
 expand "$dir/wasip1.yair" libs/yair/{yart/heap/{wasip1,heap},freelist/freelist,yart/pages/wasip1}.myair & pids+=($!)
 for h in stress often; do expand "$dir/$h.yair" libs/yair/yart/heap/tests/$h.myair libs/yair/yart/heap/heap.myair libs/yair/yart/pages/linux_amd64.myair & pids+=($!); done
 for p in run tight; do expand "$dir/$p.yair" libs/yair/yart/heap/tests/$p.myair & pids+=($!); done
-expand "$dir/seal.yair" backend/baseline/tests/seal.myair & pids+=($!)
+for p in seal smallint; do expand "$dir/$p.yair" backend/baseline/tests/$p.myair & pids+=($!); done
 expand "$dir/wasm-often.yair" libs/yair/yart/heap/tests/wasip1.myair libs/yair/yart/heap/heap.myair libs/yair/{freelist/freelist,yart/pages/wasip1}.myair & pids+=($!)
 expand "$dir/wasm-stress.yair" libs/yair/yart/heap/tests/wasip1-stress.myair libs/yair/yart/heap/heap.myair libs/yair/{freelist/freelist,yart/pages/wasip1}.myair & pids+=($!)
 "$lisp" -I elab -I . libs/yair/yart/heap/tests/kept.scm >"$dir/kept.myair" || fail "kept.scm"
@@ -63,26 +63,28 @@ got=0
 limited_to 1G 60 "$wasmtime" -W max-memory-size=100000000 "$dir/kept.wasm" || got=$?
 ((got == 3)) || fail "kept.wasm: exit $got, not 3"
 
-# sealed objects, also without a collector
-for h in none linux_amd64 stress wasm-none wasm-stress; do
-	heap=$dir/$h.yair
-	[[ $h != *none ]] || heap=none
-	"$lisp" -I elab -I . libs/yair/yart/heap/tests/records.scm "$dir/seal.yair" "$heap" "$dir/seal-$h.1"
-	if [[ $h == wasm-* ]]; then
-		to 3 "$dir/seal-$h.1" "$dir/seal.wasm"
-		limited_to 1G 60 "$wasmtime" "$dir/seal.wasm" </dev/null || fail "seal.wasm: exit $?"
-		continue
-	fi
-	to 0 "$dir/seal-$h.1" "$dir/seal"
-	for rank in 1 2; do
-		to $rank "$dir/seal-$h.1" "$dir/seal.low"
-		to 0 "$dir/seal.low" "$dir/again" && cmp "$dir/seal" "$dir/again" || fail "seal, $h: another ELF from records of rank $((rank - 1))"
+# sealed objects and small integers, also without a collector
+for p in seal smallint; do
+	for h in none linux_amd64 stress wasm-none wasm-stress; do
+		heap=$dir/$h.yair
+		[[ $h != *none ]] || heap=none
+		"$lisp" -I elab -I . libs/yair/yart/heap/tests/records.scm "$dir/$p.yair" "$heap" "$dir/$p-$h.1"
+		if [[ $h == wasm-* ]]; then
+			to 3 "$dir/$p-$h.1" "$dir/$p.wasm"
+			limited_to 1G 60 "$wasmtime" "$dir/$p.wasm" </dev/null || fail "$p.wasm: exit $?"
+			continue
+		fi
+		to 0 "$dir/$p-$h.1" "$dir/$p"
+		for rank in 1 2; do
+			to $rank "$dir/$p-$h.1" "$dir/$p.low"
+			to 0 "$dir/$p.low" "$dir/again" && cmp "$dir/$p" "$dir/again" || fail "$p, $h: another ELF from records of rank $((rank - 1))"
+		done
+		chmod +x "$dir/$p"
+		limited_to 1G 60 "$dir/$p" </dev/null || fail "$p, $h: exit $?"
+		got=0
+		(ulimit -v 300000 && echo x | timeout 60 "$dir/$p") || got=$?
+		((got == 3)) || fail "$p, $h, without memory: exit $got, not 3"
 	done
-	chmod +x "$dir/seal"
-	limited_to 1G 60 "$dir/seal" </dev/null || fail "seal, $h: exit $?"
-	got=0
-	(ulimit -v 300000 && echo x | timeout 60 "$dir/seal") || got=$?
-	((got == 3)) || fail "seal, $h, without memory: exit $got, not 3"
 done
 
 # NAME FILE HEAP [--wasm]

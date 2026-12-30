@@ -1,5 +1,5 @@
-# The ops of M-YAIR on sealed objects, `ref_sealed` and `ref_unseal`, which the reader of YAIR in SX doesn't know. While that checks the types they are
-# writes to a slot that no object has, and are what they were again in the data
+# The ops of M-YAIR on sealed objects, `ref_sealed` and `ref_unseal`, and those on small integers, which the reader of YAIR in SX doesn't know. While that
+# checks the types they are writes to a slot that no object has, or reads for the integers, and are what they were again in the data
 (define-library (backend baseline tests seal)
 	(import (owl toplevel) (bootstrap sx lang sx) (only (frontend sx text read) rd-text) (only (frontend lisp tests runtime) nats)
 		(only (frontend lisp expand read) read-datums) (only (frontend myair expand) strip)
@@ -7,20 +7,40 @@
 	(export seal-text with-seals read-with-seals)
 	(begin
 		(define no-slot (- (expt 2 60) 1))
+		# the same for small integers
+		(define no-integer (- (expt 2 60) 2))
 		# the words of the list U, and X with it
 		(define (marked u x)
 			(list (list 'let 'seal+slot (list 'const 64 no-slot)) (list 'let 'seal+code (list 'addr u)) '(let seal+list (to-any seal+code))
 				(list 'any-write-slot x 'seal+slot 'seal+list)))
+		# the item that sets NAME by an op on small integers
+		(define (integer name op x)
+			(define (part s) (string->symbol (str name "+" s)))
+			(define slot (part "slot"))
+			(define word (part "word"))
+			(define (read n width) (list (list 'let word (list 'any-read-octets n x slot)) (list 'let name (list 'int_trunc width word))))
+			(cons (list 'let slot (list 'const 64 no-integer))
+				(case op
+					((smallint_wrap) (list (list 'let word (list 'int_zext 64 x)) (list 'let (part "none") '(ref_empty)) (list 'let name (list 'any-read-slot (part "none") slot))))
+					((smallint_is) (read 8 1))
+					(else (read 64 30)))))
 		# the items XS for that reader
 		(define (known xs)
 			(define (of x)
 				(cond
 					((not (pair? x)) (list x))
+					((equal? x '(dialect smallint)) '())
+					((and (eq? (car x) 'let) (pair? (caddr x)) (memq (car (caddr x)) '(smallint_wrap smallint_is smallint_value)))
+						(integer (cadr x) (car (caddr x)) (cadr (caddr x))))
 					((eq? (car x) 'ref_sealed) (append (marked (cadr x) (caddr x)) (list (list 'any-write-slot (caddr x) 'seal+slot (cadddr x)))))
 					((eq? (car x) 'ref_unseal) (append (marked (cadr x) (caddr x)) (list (append '(ref_new seal+slot seal+slot) (cdddr x)))))
 					(else (list (known x)))))
 			(foldr (λ (x r) (append (of x) r)) '() xs))
-		# its data with `(oSealed LIST X O)` and `(oUnseal X LIST B ARGS B ARGS)`
+		# whether T sets a name to the constant N
+		(define (const-of? t n)
+			(and (pair? t) (eq? (car t) 'oLet) (pair? (caddr t)) (eq? (car (caddr t)) 'oB)
+				(let ((c (cadr (caddr t)))) (and (pair? c) (eq? (car c) 'bConst) (= (nat->number (caddr c)) n)))))
+		# its data with `(oSealed LIST X O)`, `(oUnseal X LIST B ARGS B ARGS)`, `(oWrap X)`, `(oSmall X)` and `(oUnwrap X)`
 		(define (with-seals t)
 			(define (slot? t)
 				(define (let-of? t op) (and (pair? t) (eq? (car t) 'oLet) (pair? (caddr t)) (eq? (car (caddr t)) op)))
@@ -33,6 +53,12 @@
 				((slot? t)
 					(lets ((addr (cadddr t)) (u (cadr (caddr addr))) (write (cadddr (cadddr addr))) (x (cadr (cadr write))) (next (caddr write)))
 						(if (eq? (car next) 'oNew) (append (list 'oUnseal x u) (cdddr next)) (list 'oDo (list 'oSealed u x (cadddr (cadr next))) (with-seals (caddr next))))))
+				((const-of? t no-integer)
+					(lets ((word (cadddr t)) (op (caddr word)) (next (cadddr word)))
+						(if (eq? (car op) 'oLoad)
+							(list 'oLet (cadr next) (list (if (= (nat->number (cadr op)) 1) 'oSmall 'oUnwrap) (caddr op)) (with-seals (cadddr next)))
+							# behind the empty object
+							(let ((get (cadddr next))) (list 'oLet (cadr get) (list 'oWrap (caddr (cadr op))) (with-seals (cadddr get)))))))
 				((pair? t) (cons (with-seals (car t)) (with-seals (cdr t))))
 				(else t)))
 		# the TEXT of a program, named NAME, for that reader

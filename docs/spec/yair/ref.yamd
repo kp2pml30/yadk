@@ -162,7 +162,7 @@ belonged to the draft that #ref{ADR22} replaced and are not used again
 		#item
 			Dropped: a kind of objects that can only be read. An object that others may read and not write is
 			an opaque one, handed over with the right to read alone (#ref{YR9.5})
-		#item: Proposed: a small number kept in a slot without an object; a value of a host
+		#item: A small number kept in a slot without an object: #doc-ref("yair/smallint"). Proposed: a value of a host
 
 #section{Sealed Objects}
 	For what a module hands out and takes back, and nobody else may look into (#ref{ADR26}). The names and forms of the ops

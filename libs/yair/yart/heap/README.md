@@ -40,7 +40,8 @@ The program makes the objects itself and calls the collector only if there is no
 
 - 1 thread
 - Less than 2^31 slots and 2^32 octets in an object; for more the program goes on as without memory. At most 8192 names beside a new one, which the compiler checks
-- A slot has an object or the address of a block, no other word
+- A slot has an object, the address of a block or a small integer, no other word. For a module with small integers these and the addresses have a mark in the lowest 2 bits, as the baseline
+  compiler makes them
 
 `tests/check.sh [YA-ELAB [BASELINE]]`: programs with objects and names of all kinds, also until there is no memory left, 6 of the Lisp, and 5 as modules. Some of
 it with a collection at each new object

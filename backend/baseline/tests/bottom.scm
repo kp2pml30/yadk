@@ -230,6 +230,8 @@
 (define (in-bottom why r) (cons (list 3 why) (raw-records 1 0 (list '(0 0 0 0 0 0 0 0) '(1 64 0 1 0 0 0 1) r '(22 0 0 0 1 0 0 0)))))
 (define (a-lambda c d) (list 95 0 3 0 2 c d 2 0 0 0))
 (define (in-body-of-objects why r) (cons (list 3 why) (raw-records 1 1 (list (quote (37 0 0 0 0 0 0 0)) (quote (38 64 0 1 0 0 0 1)) r (quote (59 0 0 0 1 0 0 0))))))
+# in a program with small integers, behind 1 of 30 bits and the empty object
+(define (beside-integers why r) (cons (list 4 why) (with-small (raw-records 1 1 (list (quote (37 0 0 0 0 0 0 0)) (quote (38 30 0 1 0 0 0 1)) (quote (74 0 0 2 0 0 0 0)) r (quote (59 0 0 0 1 0 0 0)))))))
 # the records L with a collector from block H on; blocks from B on with as many parameters as KS says; the 19 that stand for a collector; and a new object at
 # record 5 in front of them with N words
 # of the name X in its list
@@ -327,6 +329,12 @@
 		(in-bottom 2 '(112 0 0 0 0 1 1 0)) (in-body-of-objects 2 '(111 0 0 0 0 0 0 0)) (in-body-of-objects 2 '(114 0 0 0 0 0 0 0))
 		(in-body-of-objects 4 '(112 0 0 0 99 1 1 0)) (in-body-of-objects 5 '(112 0 0 0 0 4096 1 0)) (in-body-of-objects 5 '(112 0 0 0 0 1 4096 0))
 		(in-body-of-objects 4 '(113 0 0 1 99 0 0 0)) (in-body-of-objects 4 '(113 0 0 1 0 99 0 0)) (in-body-of-objects 4 '(113 0 0 1 0 0 99 0))
+		# small integers: numbers next to them, in rank 0, a width that is not 30, an object that is none, names that are too high, and another word in the header
+		(beside-integers 2 (quote (111 0 0 0 0 0 0 0))) (beside-integers 2 (quote (117 0 0 0 0 0 0 0)))
+		(cons (quote (3 2)) (with-small (raw-records 1 0 (list (quote (0 0 0 0 0 0 0 0)) (quote (1 30 0 1 0 0 0 1)) (quote (114 0 0 2 1 0 0 0)) (quote (22 0 0 0 1 0 0 0))))))
+		(beside-integers 6 (quote (114 0 0 3 2 0 0 0))) (beside-integers 6 (quote (115 0 0 3 1 0 0 0))) (beside-integers 6 (quote (116 0 0 3 1 0 0 0)))
+		(beside-integers 5 (quote (114 0 0 4096 1 0 0 0))) (beside-integers 5 (quote (114 0 0 3 4096 0 0 0))) (beside-integers 5 (quote (115 0 0 3 4096 0 0 0))) (beside-integers 5 (quote (116 0 0 4096 2 0 0 0)))
+		(cons (quote (0 1)) (let ((l (raw-records 1 1 ends-with-1))) (append (take l 40) (cons 2 (list-tail l 41)))))
 		# 4093 is the 1st one that the lowering uses
 		(in-body-of-objects 5 '(112 0 0 0 0 4093 1 0)) (in-body-of-objects 5 '(113 0 0 4093 0 0 0 0))
 		(in-body-of-objects 5 '(113 0 0 4096 0 0 0 0)) (in-body-of-objects 5 '(113 0 1 1 0 0 0 0 4093)) (in-body-of-objects 7 '(113 0 1 1 0 0 0 2 1))

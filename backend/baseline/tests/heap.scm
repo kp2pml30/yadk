@@ -24,5 +24,5 @@
 			(lets ((h (numbers (take l 64))) (blocks (cadr h)))
 				(define (moved r)
 					(if (memv (car r) '(0 2 20)) (append (take r 4) (cons (+ (list-ref r 4) (- blocks 1)) (list-tail r 5))) r))
-				(words (list 1 (+ blocks (length (filter (λ (r) (= (car r) 0)) heap))) (list-ref h 2) (list-ref h 3) blocks 0 0 0)
+				(words (list 1 (+ blocks (length (filter (λ (r) (= (car r) 0)) heap))) (list-ref h 2) (list-ref h 3) blocks (list-ref h 5) 0 0)
 					(append (list-tail l 64) (foldr words '() (map moved heap))))))))
