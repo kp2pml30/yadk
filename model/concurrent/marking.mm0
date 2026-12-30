@@ -1,0 +1,91 @@
+import "../memory/exec/exec.mm0";
+import "../../logic/relation/size.mm0";
+
+--| The operations of a concurrent object in a graph, 3 more fields: the operation of an event (an event of the client has none),
+--| the call of an operation, and its result when it is complete
+def co_ops (G: class): class = $ field G (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz)))))))))))))))))))) $;
+def co_calls (G: class): class = $ field G (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz))))))))))))))))))))) $;
+def co_rets (G: class): class = $ field G (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz)))))))))))))))))))))) $;
+def co_O (G: class) (.o .e: set): class = $ {o | ∃ e (e ∈ ex_E G ∧ related (co_ops G) e o)} $;
+def co_done (G O: class): wff = $ value_defined (co_rets G) O $;
+--| `O` is an operation of the thread `T` that is not complete
+def co_pending (G T O: class) (.e: set): wff = $ ∃ e (e ∈ ex_thread G T ∧ related (co_ops G) e O) ∧ ¬ co_done G O $;
+--| An event is of 1 operation at most and of no init thread; the events of an operation are of 1 thread; each operation has a call,
+--| only operations have results; of 2 operations of a thread one is complete and all of it is before all of the other in `po`
+def co_wf (G: class) (.e .a .b .x .y .u .v: set): wff =
+  $ (∀ e ∀ a ∀ b (related (co_ops G) e a ∧ related (co_ops G) e b → a = b) ∧
+     ∀ e ∀ a (related (co_ops G) e a → e ∈ ex_E G ∧ ¬ e ∈ ex_init G) ∧
+     ∀ x ∀ y ∀ a (related (co_ops G) x a ∧ related (co_ops G) y a → ex_tid G x = ex_tid G y)) ∧
+    (function_on (co_O G) (co_calls G) ∧ ∀ a (co_done G a → a ∈ co_O G)) ∧
+    ∀ x ∀ y ∀ a ∀ b ((related (co_ops G) x a ∧ related (co_ops G) y b) ∧ (ex_tid G x = ex_tid G y ∧ ¬ a = b) →
+      (co_done G a ∧ ∀ u ∀ v (related (co_ops G) u a ∧ related (co_ops G) v b → related (ex_po G) u v)) ∨
+      (co_done G b ∧ ∀ u ∀ v (related (co_ops G) u a ∧ related (co_ops G) v b → related (ex_po G) v u))) $;
+--| `H` is `G` gone on: `G` is a prefix of `H` in `po` with the same events, labels and relations between them;
+--| an operation keeps its call and its result, a complete one gets no more events, and one that becomes complete has a new event.
+--| The fields that a memory model adds are not compared
+def co_extends (G H: class) (.e .o: set): wff =
+  $ (down_closed (ex_E H) (ex_po H) (ex_E G) ∧
+     ∀ e (e ∈ ex_E G → ex_tid G e = ex_tid H e ∧ ex_label G e = ex_label H e)) ∧
+    ((ex_po G = restrict (ex_po H) (ex_E G) ∧ ex_rf G = restrict (ex_rf H) (ex_E G)) ∧
+     (ex_mo G = restrict (ex_mo H) (ex_E G) ∧ ex_rmw G = restrict (ex_rmw H) (ex_E G))) ∧
+    (∀ e ∀ o (related (co_ops G) e o ↔ related (co_ops H) e o ∧ e ∈ ex_E G) ∧
+     ∀ o (o ∈ co_O G → value (co_calls G) o = value (co_calls H) o)) ∧
+    (∀ o (co_done G o → co_done H o ∧ value (co_rets G) o = value (co_rets H) o) ∧
+     ∀ e ∀ o (related (co_ops H) e o ∧ co_done G o → e ∈ ex_E G) ∧
+     ∀ o (co_done H o ∧ ¬ co_done G o → ∃ e (related (co_ops H) e o ∧ ¬ e ∈ ex_E G))) $;
+--| The events of the thread `T` that `H` has and `G` has not
+def co_new (G H T: class) (.e: set): class = $ {e | e ∈ ex_thread H T ∧ ¬ e ∈ ex_E G} $;
+--| `T` has made `n` steps or more from `G` to `H`
+def co_steps (G H T: class) (n: set) (.d: set): wff = $ ∃ d (d ⊆ co_new G H T ∧ has_size d n) $;
+--| Only `T` has made steps from `G` to `H`
+def co_solo (G H T: class) (.e: set): wff = $ ∀ e (e ∈ ex_E H ∧ ¬ e ∈ ex_E G → ex_tid H e = T) $;
+theorem in_co_O (G: class) (a: set) {e: set}: $ a ∈ co_O G ↔ ∃ e (e ∈ ex_E G ∧ related (co_ops G) e a) $;
+theorem in_co_new (G H T: class) (a: set): $ a ∈ co_new G H T ↔ a ∈ ex_thread H T ∧ ¬ a ∈ ex_E G $;
+theorem co_pending_at (G T O: class) {e: set}: $ co_pending G T O ↔ ∃ e (e ∈ ex_thread G T ∧ related (co_ops G) e O) ∧ ¬ co_done G O $;
+theorem co_steps_at (G H T: class) (n: set) {d: set}: $ co_steps G H T n ↔ ∃ d (d ⊆ co_new G H T ∧ has_size d n) $;
+theorem co_solo_at (G H T: class) (e: set): $ co_solo G H T → e ∈ ex_E H ∧ ¬ e ∈ ex_E G → ex_tid H e = T $;
+--| What well formed operations have
+theorem co_wf_unique (G: class) (e a b: set): $ co_wf G → related (co_ops G) e a ∧ related (co_ops G) e b → a = b $;
+theorem co_wf_event (G: class) (e a: set): $ co_wf G → related (co_ops G) e a → e ∈ ex_E G ∧ ¬ e ∈ ex_init G $;
+theorem co_wf_tid (G: class) (x y a: set): $ co_wf G → related (co_ops G) x a ∧ related (co_ops G) y a → ex_tid G x = ex_tid G y $;
+theorem co_wf_calls (G: class): $ co_wf G → function_on (co_O G) (co_calls G) $;
+theorem co_wf_done (G: class) (a: set): $ co_wf G → co_done G a → a ∈ co_O G $;
+theorem co_wf_two (G: class) (x y a b: set) {u v: set}:
+  $ co_wf G → (related (co_ops G) x a ∧ related (co_ops G) y b) ∧ (ex_tid G x = ex_tid G y ∧ ¬ a = b) →
+    (co_done G a ∧ ∀ u ∀ v (related (co_ops G) u a ∧ related (co_ops G) v b → related (ex_po G) u v)) ∨
+    (co_done G b ∧ ∀ u ∀ v (related (co_ops G) u a ∧ related (co_ops G) v b → related (ex_po G) v u)) $;
+--| What a graph that has gone on has
+theorem co_extends_closed (G H: class): $ co_extends G H → down_closed (ex_E H) (ex_po H) (ex_E G) $;
+theorem co_extends_sub (G H: class): $ co_extends G H → ex_E G ⊆ ex_E H $;
+theorem co_extends_event (G H: class) (e: set): $ co_extends G H → e ∈ ex_E G → e ∈ ex_E H $;
+theorem co_extends_label (G H: class) (e: set): $ co_extends G H → e ∈ ex_E G → ex_tid G e = ex_tid H e ∧ ex_label G e = ex_label H e $;
+theorem co_extends_relations (G H: class):
+  $ co_extends G H → (ex_po G = restrict (ex_po H) (ex_E G) ∧ ex_rf G = restrict (ex_rf H) (ex_E G)) ∧
+    (ex_mo G = restrict (ex_mo H) (ex_E G) ∧ ex_rmw G = restrict (ex_rmw H) (ex_E G)) $;
+theorem co_extends_po (G H: class) (a b: set): $ co_extends G H → (related (ex_po G) a b ↔ related (ex_po H) a b ∧ a ∈ ex_E G ∧ b ∈ ex_E G) $;
+theorem co_extends_ops (G H: class) (e o: set): $ co_extends G H → (related (co_ops G) e o ↔ related (co_ops H) e o ∧ e ∈ ex_E G) $;
+theorem co_extends_calls (G H: class) (o: set): $ co_extends G H → o ∈ co_O G → value (co_calls G) o = value (co_calls H) o $;
+theorem co_extends_done (G H: class) (o: set): $ co_extends G H → co_done G o → co_done H o ∧ value (co_rets G) o = value (co_rets H) o $;
+theorem co_extends_complete (G H: class) (e o: set): $ co_extends G H → related (co_ops H) e o ∧ co_done G o → e ∈ ex_E G $;
+theorem co_extends_new (G H: class) (o: set) {e: set}:
+  $ co_extends G H → co_done H o ∧ ¬ co_done G o → ∃ e (related (co_ops H) e o ∧ ¬ e ∈ ex_E G) $;
+--| The graph with no events has well formed operations: none
+theorem co_wf_empty: $ co_wf empty_class $;
+--| A graph has gone on to itself. `co_wf` is needed: `ex_wf` does not say that an event of an operation is in `ex_E`
+theorem co_extends_refl (G: class): $ ex_wf G ∧ co_wf G → co_extends G G $;
+--| A pending operation stays an operation of its thread
+theorem co_extends_thread (G H T O: class) (e: set):
+  $ co_extends G H → e ∈ ex_thread G T ∧ related (co_ops G) e O → e ∈ ex_thread H T ∧ related (co_ops H) e O $;
+theorem co_extends_O (G H: class) (a: set): $ co_extends G H → a ∈ co_O G → a ∈ co_O H $;
+theorem co_extends_trans (G H K: class): $ co_extends G H ∧ co_extends H K → co_extends G K $;
+theorem co_solo_trans (G H K T: class): $ co_extends G H ∧ co_extends H K → co_solo G H T ∧ co_solo H K T → co_solo G K T $;
+theorem co_solo_refl (G T: class): $ co_solo G G T $;
+--| An operation that is pending and not complete later is pending later
+theorem co_pending_extends (G H T O: class): $ co_extends G H → co_pending G T O ∧ ¬ co_done H O → co_pending H T O $;
+--| The steps of a thread: what was new stays new, and a step after `H` is none of the steps up to `H`
+theorem co_new_mono (G H K T: class) (x: set): $ co_extends H K → x ∈ co_new G H T → x ∈ co_new G K T $;
+theorem co_new_fresh (G H K T: class) (e: set): $ co_extends G H → e ∈ co_new H K T → e ∈ co_new G K T ∧ ¬ e ∈ co_new G H T $;
+theorem co_steps_zero (G H T: class) {z: set}: $ zEmpty z → co_steps G H T z $;
+--| 1 more step
+theorem co_steps_more (G H K T: class) (e: set) {a b: set}:
+  $ (co_extends G H ∧ co_extends H K) ∧ (e ∈ co_new H K T ∧ (co_steps G H T a ∧ zSucc a b)) → co_steps G K T b $;

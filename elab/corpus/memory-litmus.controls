@@ -1,0 +1,101 @@
+{
+	"spec": [
+		[
+			"lb-with-1-dependency",
+			"(related (imm_data G) a b ∧ related (ex_rf G) b c ∧ related (imm_data G) c d ∧ related (ex_rf G) d a)",
+			"(related (ex_rf G) b c ∧ related (imm_data G) c d ∧ related (ex_rf G) d a)"
+		],
+		[
+			"mp-without-acquire",
+			"(related (ex_rf G) b c ∧ c ∈ imm_Racq G)",
+			"related (ex_rf G) b c"
+		],
+		[
+			"sb-with-1-fence",
+			"((related (ex_po G) b g ∧ related (ex_po G) g d) ∧ g ∈ imm_Fsc G)",
+			"(related (ex_po G) b g ∧ related (ex_po G) g d)"
+		],
+		[
+			"publish-without-address",
+			"∧ related (imm_addr G) c d ∧ (related (ex_rf G) v d ∧ related (ex_mo G) v a)) $",
+			"∧ (related (ex_rf G) v d ∧ related (ex_mo G) v a)) $"
+		],
+		[
+			"obj-mp-without-release",
+			"(related (ex_po G) a b ∧ at_least_rel (ex_ord G b))",
+			"related (ex_po G) a b"
+		],
+		[
+			"own-value-of-any-graph",
+			"$ raw_consistent G → related (imm_data G) a b → ¬ related (ex_rf G) b a $",
+			"$ related (imm_data G) a b → ¬ related (ex_rf G) b a $"
+		]
+	],
+	"source": [
+		[
+			"lb-inside-a-thread",
+			[
+				[
+					"model/memory/litmus/raw.scm",
+					"(by taut w h1 h2 d1 d2 p1 p2 e1 e2 c4 o4)",
+					"(by taut w h1 h2 d1 d2 p1 p2 e1 e2 c4)"
+				]
+			],
+			"model/memory/litmus/raw",
+			"lr_lb",
+			"it does not follow"
+		],
+		[
+			"updates-in-1-order",
+			[
+				[
+					"model/memory/litmus/raw.scm",
+					"(by taut w m1 m2 l t f1 f2 o a1 a2)",
+					"(by taut w m1 m2 l t f1 f2 o a1)"
+				]
+			],
+			"model/memory/litmus/raw",
+			"rmw_twice_forbidden",
+			"it does not follow"
+		],
+		[
+			"publish-by-any-write",
+			[
+				[
+					"model/memory/litmus/raw.scm",
+					"(by taut w p k o on bb e u1 u2 r0 r1 r2 f ef)",
+					"(by taut w p k o on e u1 u2 r0 r1 r2 f ef)"
+				]
+			],
+			"model/memory/litmus/raw",
+			"publish_forbidden",
+			"it does not follow"
+		],
+		[
+			"obj-mp-without-sw",
+			[
+				[
+					"model/memory/litmus/object.scm",
+					"(by taut w s so h1 h2 h3 t1 t2 k f e)",
+					"(by taut w s so h1 h3 t1 t2 k f e)"
+				]
+			],
+			"model/memory/litmus/object",
+			"obj_mp_forbidden",
+			"it does not follow"
+		],
+		[
+			"obj-po-of-any-locations",
+			[
+				[
+					"model/memory/litmus/object.scm",
+					"(by taut p s u1 u2 c k)",
+					"(by taut p u1 u2 c k)"
+				]
+			],
+			"model/memory/litmus/object",
+			"lo_back",
+			"it does not follow"
+		]
+	]
+}

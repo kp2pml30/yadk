@@ -1,0 +1,60 @@
+{
+	"spec": [
+		[
+			"consistent-of-any-execution",
+			"$ lowers H G ∧ imm_consistent H → imm_consistent G $",
+			"$ lowers H G ∧ imm_wf H → imm_consistent G $"
+		],
+		[
+			"hb-of-raw-in-objects",
+			"$ lowers H G → imm_hb G ⊆ imm_hb H $",
+			"$ lowers H G → imm_hb H ⊆ imm_hb G $"
+		],
+		[
+			"access-of-raw-in-objects",
+			"$ lowers H G → (a ∈ ex_R G → a ∈ ex_R H) ∧ (a ∈ ex_W G → a ∈ ex_W H) $",
+			"$ lowers H G → (a ∈ ex_R H → a ∈ ex_R G) ∧ (a ∈ ex_W H → a ∈ ex_W G) $"
+		]
+	],
+	"source": [
+		[
+			"write-of-raw-a-fence",
+			[
+				[
+					"model/memory/lower/lower.scm",
+					"(by taut i ko wg wh c2 n2 d s2 x2)",
+					"(by taut i ko wg wh c2 n2 d s2)"
+				]
+			],
+			"model/memory/lower/lower",
+			"lw_W_at",
+			"it does not follow"
+		],
+		[
+			"mo-total-without-placed",
+			[
+				[
+					"model/memory/lower/lower.scm",
+					"(by taut wtx wty ax ay pl tot)",
+					"(by taut wtx wty ax ay tot)"
+				]
+			],
+			"model/memory/lower/lower",
+			"lw_wf_mo",
+			"it does not follow"
+		],
+		[
+			"read-from-the-run-time",
+			[
+				[
+					"model/memory/lower/lower.scm",
+					"(by taut rx rg ca ex)",
+					"(by taut rx rg ca)"
+				]
+			],
+			"model/memory/lower/lower",
+			"lw_complete",
+			"it does not follow"
+		]
+	]
+}

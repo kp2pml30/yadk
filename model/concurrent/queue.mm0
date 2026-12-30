@@ -1,0 +1,54 @@
+import "history.mm0";
+import "../memory/exec/finite_graph.mm0";
+import "../../logic/seq/ops.mm0";
+
+--| The calls and results of a queue: `enq v` gives nothing, `deq` gives a value or that the queue is empty
+def q_enq (V: class): class = $ pair mz V $;
+def q_deq: class = $ pair (ms mz) mz $;
+def q_unit: class = $ mz $;
+def q_empty: class = $ pair mz mz $;
+def q_some (V: class): class = $ pair (ms mz) V $;
+--| `R` is the sequence `Q` of length `N` with `V` after its last member
+def seq_append (Q N V R: class): wff = $ R = bytes_cat Q N (bytes_one V) $;
+--| A state is a sequence, the oldest value first. `enq v` puts `v` at the end, `deq` takes the first value, and gives `q_empty` from the empty queue
+def queue_spec (.x .q .r .n .v: set): class =
+  $ {x | ∃ q ∃ r ∃ n ∃ v (seq_of q n seq_univ ∧
+      ((seq_append q n v r ∧ x = pair q (pair (pair (q_enq v) q_unit) r)) ∨
+       (r = seq_cons v q ∧ x = pair r (pair (pair q_deq (q_some v)) q)) ∨
+       (q = bytes_empty ∧ x = pair q (pair (pair q_deq q_empty) q))))} $;
+--| What a transition is
+theorem in_queue_spec (A: class) {q r n v: set}:
+  $ A ∈ queue_spec ↔ ∃ q ∃ r ∃ n ∃ v (seq_of q n seq_univ ∧
+      ((seq_append q n v r ∧ A = pair q (pair (pair (q_enq v) q_unit) r)) ∨
+       (r = seq_cons v q ∧ A = pair r (pair (pair q_deq (q_some v)) q)) ∨
+       (q = bytes_empty ∧ A = pair q (pair (pair q_deq q_empty) q)))) $;
+--| From each state `enq v` has a step, to the state with `v` at the end
+theorem queue_enq_step (P N: class) (v: set):
+  $ seq_of P N seq_univ → pair P (pair (pair (q_enq v) q_unit) (bytes_cat P N (bytes_one v))) ∈ queue_spec $;
+--| The steps of `enq v`: the result is `q_unit`, and the next state is the state with `v` at the end
+theorem queue_enq (P X R: class) (v: set) {n: set}:
+  $ is_set P ∧ is_set X ∧ is_set R →
+    (pair P (pair (pair (q_enq v) X) R) ∈ queue_spec ↔ X = q_unit ∧ ∃ n (seq_of P n seq_univ ∧ seq_append P n v R)) $;
+--| The steps of `deq` from the empty queue: the result is `q_empty`, never a value, and the queue stays empty
+theorem queue_deq_empty (X R: class):
+  $ is_set X ∧ is_set R → (pair bytes_empty (pair (pair q_deq X) R) ∈ queue_spec ↔ X = q_empty ∧ R = bytes_empty) $;
+--| From a queue with the first value `v`, `deq` has a step that gives `v`, to the rest
+theorem queue_deq_step (Q N: class) (v: set):
+  $ seq_of Q N seq_univ → pair (seq_cons v Q) (pair (pair q_deq (q_some v)) Q) ∈ queue_spec $;
+--| The steps of `deq` from a queue with the first value `v`: the result is `v`, and the next state is the rest
+theorem queue_deq_some (Q N X R: class) (v: set):
+  $ seq_of Q N seq_univ ∧ (is_set X ∧ is_set R) →
+    (pair (seq_cons v Q) (pair (pair q_deq X) R) ∈ queue_spec ↔ X = q_some v ∧ R = Q) $;
+--| FIFO at the smallest size: from the empty queue `enq v`, then `deq`, gives `v` and leaves the queue empty
+theorem queue_fifo_1 (Y S X T: class) (v: set):
+  $ (is_set Y ∧ is_set S) ∧ (is_set X ∧ is_set T) →
+    pair bytes_empty (pair (pair (q_enq v) Y) S) ∈ queue_spec ∧ pair S (pair (pair q_deq X) T) ∈ queue_spec →
+    X = q_some v ∧ T = bytes_empty $;
+--| A history of 1 complete operation `enq v` is linearizable from the empty queue
+theorem queue_one_op (RT CA RE: class) (a v: set):
+  $ irreflexive RT ∧ (value_defined CA a ∧ value CA a = q_enq v) ∧ (value_defined RE a ∧ value RE a = q_unit) →
+    linearizable (single_class a) RT CA RE queue_spec bytes_empty $;
+--| A history of 1 complete operation `deq` that gives a value is not
+theorem queue_one_op_not (RT CA RE: class) (a v: set):
+  $ (value_defined RE a ∧ value RE a = q_some v) ∧ value CA a = q_deq →
+    ¬ linearizable (single_class a) RT CA RE queue_spec bytes_empty $;

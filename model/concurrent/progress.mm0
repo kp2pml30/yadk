@@ -1,0 +1,45 @@
+import "marking.mm0";
+
+--| `X` is a class of runs: graphs that are sets, well formed, with well formed operations
+def co_runs (X: class) (.g: set): wff = $ ∀ g (g ∈ X → ex_wf g ∧ co_wf g) $;
+--| A pending operation can make a step with no step of another thread
+def never_stuck (X: class) (.g .t .o .h .e: set): wff =
+  $ ∀ g ∀ t ∀ o (g ∈ X ∧ co_pending g t o → ∃ h ∃ e (((h ∈ X ∧ co_extends g h) ∧ co_solo g h t) ∧ (e ∈ co_new g h t ∧ related (co_ops h) e o))) $;
+--| Each pending operation is complete once its thread has made `n` steps, whatever the others do
+def wait_free (X: class) (.g .t .o .n .h: set): wff =
+  $ never_stuck X ∧ ∀ g ∀ t ∀ o (g ∈ X ∧ co_pending g t o →
+      ∃ n (finiteNat n ∧ ∀ h ((h ∈ X ∧ co_extends g h) ∧ co_steps g h t n → co_done h o))) $;
+--| The same with 1 `n` for all runs and operations
+def wait_free_bounded (X: class) (.g .t .o .n .h: set): wff =
+  $ never_stuck X ∧ ∃ n (finiteNat n ∧ ∀ g ∀ t ∀ o ∀ h ((g ∈ X ∧ co_pending g t o) ∧ ((h ∈ X ∧ co_extends g h) ∧ co_steps g h t n) → co_done h o)) $;
+--| Once the thread of a pending operation has made `n` steps, some operation has become complete
+def lock_free (X: class) (.g .t .o .n .h .p: set): wff =
+  $ never_stuck X ∧ ∀ g ∀ t ∀ o (g ∈ X ∧ co_pending g t o →
+      ∃ n (finiteNat n ∧ ∀ h ((h ∈ X ∧ co_extends g h) ∧ co_steps g h t n → ∃ p (co_done h p ∧ ¬ co_done g p)))) $;
+--| Each pending operation is complete once its thread has made `n` steps alone
+def obstruction_free (X: class) (.g .t .o .n .h: set): wff =
+  $ never_stuck X ∧ ∀ g ∀ t ∀ o (g ∈ X ∧ co_pending g t o →
+      ∃ n (finiteNat n ∧ ∀ h (((h ∈ X ∧ co_extends g h) ∧ co_solo g h t) ∧ co_steps g h t n → co_done h o))) $;
+theorem co_runs_at (X: class) (g: set): $ co_runs X → g ∈ X → ex_wf g ∧ co_wf g $;
+theorem never_stuck_at (X: class) (g t o: set) {h e: set}:
+  $ never_stuck X → g ∈ X ∧ co_pending g t o → ∃ h ∃ e (((h ∈ X ∧ co_extends g h) ∧ co_solo g h t) ∧ (e ∈ co_new g h t ∧ related (co_ops h) e o)) $;
+theorem wait_free_at (X: class) {g t o n h: set}:
+  $ wait_free X ↔ never_stuck X ∧ ∀ g ∀ t ∀ o (g ∈ X ∧ co_pending g t o →
+      ∃ n (finiteNat n ∧ ∀ h ((h ∈ X ∧ co_extends g h) ∧ co_steps g h t n → co_done h o))) $;
+theorem wait_free_bounded_at (X: class) {g t o n h: set}:
+  $ wait_free_bounded X ↔
+    never_stuck X ∧ ∃ n (finiteNat n ∧ ∀ g ∀ t ∀ o ∀ h ((g ∈ X ∧ co_pending g t o) ∧ ((h ∈ X ∧ co_extends g h) ∧ co_steps g h t n) → co_done h o)) $;
+theorem lock_free_at (X: class) {g t o n h p: set}:
+  $ lock_free X ↔ never_stuck X ∧ ∀ g ∀ t ∀ o (g ∈ X ∧ co_pending g t o →
+      ∃ n (finiteNat n ∧ ∀ h ((h ∈ X ∧ co_extends g h) ∧ co_steps g h t n → ∃ p (co_done h p ∧ ¬ co_done g p)))) $;
+theorem obstruction_free_at (X: class) {g t o n h: set}:
+  $ obstruction_free X ↔ never_stuck X ∧ ∀ g ∀ t ∀ o (g ∈ X ∧ co_pending g t o →
+      ∃ n (finiteNat n ∧ ∀ h (((h ∈ X ∧ co_extends g h) ∧ co_solo g h t) ∧ co_steps g h t n → co_done h o))) $;
+theorem wait_free_bounded_wait_free (X: class): $ wait_free_bounded X → wait_free X $;
+theorem wait_free_lock_free (X: class): $ wait_free X → lock_free X $;
+theorem lock_free_obstruction_free (X: class): $ co_runs X → lock_free X → obstruction_free X $;
+theorem wait_free_obstruction_free (X: class): $ wait_free X → obstruction_free X $;
+theorem wait_free_bounded_empty: $ wait_free_bounded empty_class $;
+--| An operation alone can finish
+theorem obstruction_free_finishes (X: class) (g t o: set) {h: set}:
+  $ co_runs X → obstruction_free X → g ∈ X ∧ co_pending g t o → ∃ h (((h ∈ X ∧ co_extends g h) ∧ co_solo g h t) ∧ co_done h o) $;

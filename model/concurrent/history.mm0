@@ -1,0 +1,39 @@
+import "../memory/exec/operator.mm0";
+import "../../logic/relation/linear.mm0";
+
+--| `L` gives each operation of `C` its label, a pair of its call and a result: the result that `RE` has, where it has one
+def lin_labels (CA RE C L: class) (.a .r: set): wff =
+  $ (function_on C CA ∧ function_on C L) ∧
+    ∀ a (a ∈ C → ∃ r (value L a = pair (value CA a) r ∧ (value_defined RE a → r = value RE a))) $;
+--| The operations of `C`, in the total order `T`, are a run of the specification: `D` has triples of a state, a label and a state,
+--| `I` is the first state, and `f` gives the state after each operation
+def spec_run (D I C T L: class) (.f .a .b: set): wff =
+  $ ∃ f (function_on C f ∧ ∀ a (a ∈ C →
+      (minimal C T a → pair I (pair (value L a) (value f a)) ∈ D) ∧
+      ∀ b (related (immediate T) b a → pair (value f b) (pair (value L a) (value f a)) ∈ D))) $;
+--| A history: the operations `O`, the real-time order `RT`, the calls `CA` and the results `RE`; an operation with a result is complete.
+--| It is linearizable for the specification `D` from `I`: all complete operations and some of the pending ones, in a total order around `RT`, are a run of it
+def linearizable (O RT CA RE D I: class) (.c .t .l .a .b: set): wff =
+  $ ∃ c ∃ t ∃ l (((finite c ∧ c ⊆ O) ∧ ∀ a (a ∈ O ∧ value_defined RE a → a ∈ c)) ∧
+      ((strict_order c t ∧ total_on c t) ∧ ∀ a ∀ b ((a ∈ c ∧ b ∈ c) ∧ related RT a b → related t a b)) ∧
+      (lin_labels CA RE c l ∧ spec_run D I c t l)) $;
+--| A history that is in a total order and a run of the specification is linearizable
+theorem lin_sequential (RT CA RE D I: class) (o t l: set) {a b: set}:
+  $ finite o ∧ (strict_order o t ∧ total_on o t) ∧ ∀ a ∀ b ((a ∈ o ∧ b ∈ o) ∧ related RT a b → related t a b) ∧
+    (lin_labels CA RE o l ∧ spec_run D I o t l) → linearizable o RT CA RE D I $;
+theorem lin_empty (RT CA RE D I: class): $ linearizable empty_class RT CA RE D I $;
+--| More transitions keep it
+theorem lin_spec_mono (O RT CA RE D E I: class): $ D ⊆ E → linearizable O RT CA RE D I → linearizable O RT CA RE E I $;
+--| A weaker real-time order keeps it
+theorem lin_order_weaker (O RT RS CA RE D I: class) {a b: set}:
+  $ ∀ a ∀ b (related RS a b → related RT a b) → linearizable O RT CA RE D I → linearizable O RS CA RE D I $;
+--| The result of a complete operation is one that the specification can give its call, when the first state `I` is a set
+theorem lin_needs_step (O RT CA RE D I: class) (a: set) {p q: set}:
+  $ is_set I → linearizable O RT CA RE D I → a ∈ O ∧ value_defined RE a →
+    ∃ p ∃ q pair p (pair (pair (value CA a) (value RE a)) q) ∈ D $;
+--| A prefix: the operations `P` with the results `RS`, where each operation that is complete in the prefix
+--| is before every operation left out
+theorem lin_prefix (O P RT CA RE RS D I: class) {a b: set}:
+  $ P ⊆ O ∧ ∀ a (a ∈ P ∧ value_defined RS a → value_defined RE a ∧ value RS a = value RE a) ∧
+    ∀ a ∀ b ((a ∈ P ∧ value_defined RS a) ∧ (b ∈ O ∧ ¬ b ∈ P) → related RT a b) →
+    linearizable O RT CA RE D I → linearizable P RT CA RS D I $;

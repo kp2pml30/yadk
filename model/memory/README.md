@@ -39,6 +39,7 @@ Kinds and orders are numbers of `logic/nat`: a model may take kinds from 3 on. A
 | `raw/` | IMM of Podkopaev, Lahav, Vafeiadis, "Bridging the Gap between Programming Languages and Hardware Weak Memory Models", POPL 2019. Ours: `na` accesses with UB on a race, publication | `memory-raw` |
 | `tso/` | x86-TSO of Owens, Sarkar, Sewell, "A Better x86 Memory Model: x86-TSO", TPHOLs 2009, in the form of `TSOConsistent` of the Coq of IMM | `memory-tso` |
 | `single/` | Ours: 1 thread, for targets such as WASM without threads | `memory-tso` |
+| `lower/` | Ours: no model, the lowering of objects to raw memory for objects that stay in place | `memory-lower` |
 
 | Unit | Content |
 |---|---|
@@ -54,7 +55,10 @@ Kinds and orders are numbers of `logic/nat`: a model may take kinds from 3 on. A
 | `single/single` | `single_consistent G`, with `rf`, `mo`, `fr` and `eco` inside `po`. No UB |
 | `single/tso` | `single_tso`: a graph of 1 thread is a graph of TSO |
 | `tso/raw` | `tso_raw`: raw memory allows each graph of TSO, where each event is an access or a fence (`tso_events`), and all fences are `mfence` |
+| `litmus/raw` | Litmus tests of raw memory, gate `memory-litmus`: 12 shapes that no consistent graph has. Load buffering with dependencies (`lb_data_forbidden`, `lb_addr_forbidden`, `lb_ctrl_forbidden`), coherence (`co_ww_forbidden`, `co_wr_forbidden`, `co_rw_forbidden`, `co_rr_forbidden`), `mp_forbidden`, `sb_sc_forbidden`, `rmw_twice_forbidden`, `publish_forbidden` |
+| `litmus/object` | The same of the model of objects, 6 shapes: `obj_co_ww_forbidden`, `obj_co_wr_forbidden`, `obj_co_rw_forbidden`, `obj_co_rr_forbidden`, `obj_mp_forbidden`, `obj_rmw_twice_forbidden` |
 | `single/raw` | `single_raw`: raw memory allows each graph of 1 thread; `single_no_ub`: which has no race |
+| `lower/lower` | `keep K R`, `lowers H G`: `G` is the graph of objects in the graph `H` of raw memory. Each relation of IMM of `G` is in that of `H` (`lowers_hb`, `lowers_eco`, `lowers_ar`), so `G` is an execution of IMM and consistent where `H` is (`lowers_wf`, `lowers_consistent`), and `object_imm G` where `H` is `raw_consistent` and `G` has `wf_new`, `typed` and `fresh` (`lowers_object`); `lowers_race`. The operators of relations keep `⊆` (`compose_mono` and the like) |
 
 So what is proved of all graphs of `raw` holds of each graph of `tso` with `imm_wf` and `tso_events`, and of `single` with `imm_wf`; the gate is `memory-targets`.
 For machine code more is needed, which is not proved here: the program has no `raw_ub`; each access is 1 event of the machine, whole, with the same location and value;

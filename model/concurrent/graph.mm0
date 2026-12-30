@@ -1,0 +1,18 @@
+import "history.mm0";
+import "marking.mm0";
+
+--| Real time by the happens-before `H` of a model: `a` is complete and each of its events is before each event of `b`
+def co_rt (G H: class) (.a .b .x .y: set): class =
+  $ relation a b ((a ∈ co_O G ∧ b ∈ co_O G) ∧ (co_done G a ∧ ∀ x ∀ y (related (co_ops G) x a ∧ related (co_ops G) y b → related H x y))) $;
+def co_linearizable (G H D I: class): wff = $ linearizable (co_O G) (co_rt G H) (co_calls G) (co_rets G) D I $;
+theorem related_co_rt (G H: class) (a b: set) {x y: set}: $ related (co_rt G H) a b ↔
+  (a ∈ co_O G ∧ b ∈ co_O G) ∧ (co_done G a ∧ ∀ x ∀ y (related (co_ops G) x a ∧ related (co_ops G) y b → related H x y)) $;
+theorem co_rt_irreflexive (G H: class): $ irreflexive H → irreflexive (co_rt G H) $;
+theorem co_rt_mono (G H K: class): $ H ⊆ K → co_rt G H ⊆ co_rt G K $;
+--| A model with less happens-before keeps it
+theorem co_linearizable_weaker (G H K D I: class): $ H ⊆ K → co_linearizable G K D I → co_linearizable G H D I $;
+theorem co_linearizable_empty (H D I: class): $ co_linearizable empty_class H D I $;
+--| The result of a complete operation is one that the specification can give its call, when the first state `I` is a set
+theorem co_linearizable_needs_step (G H D I: class) (a: set) {p q: set}:
+  $ is_set I → co_linearizable G H D I → a ∈ co_O G ∧ co_done G a →
+    ∃ p ∃ q pair p (pair (pair (value (co_calls G) a) (value (co_rets G) a)) q) ∈ D $;

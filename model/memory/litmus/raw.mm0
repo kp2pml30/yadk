@@ -1,0 +1,42 @@
+import "../raw/raw.mm0";
+import "../object/imm.mm0";
+
+--| Litmus tests of raw memory: shapes that no consistent graph has. Each names its events by the letters of the theorem.
+--| Load buffering with dependencies, the value out of thin air: `a` and `c` are reads, `b` and `d` the writes that depend
+--| on them, and each read reads from the write of the other pair
+theorem lb_data_forbidden (G: class) (a b c d: set): $ raw_consistent G →
+  ¬ (related (imm_data G) a b ∧ related (ex_rf G) b c ∧ related (imm_data G) c d ∧ related (ex_rf G) d a) $;
+--| The same where the address of the access `b` depends on the read `a`, and that of `d` on `c`
+theorem lb_addr_forbidden (G: class) (a b c d: set): $ raw_consistent G →
+  ¬ (related (imm_addr G) a b ∧ related (ex_rf G) b c ∧ related (imm_addr G) c d ∧ related (ex_rf G) d a) $;
+--| The same where the writes are there because of what the reads gave
+theorem lb_ctrl_forbidden (G: class) (a b c d: set): $ raw_consistent G →
+  ¬ (related (imm_ctrl G) a b ∧ related (ex_rf G) b c ∧ related (imm_ctrl G) c d ∧ related (ex_rf G) d a) $;
+--| Coherence, write then write: a thread's later write is not before its earlier one in `mo`
+theorem co_ww_forbidden (G: class) (a b: set): $ raw_consistent G → ¬ (related (ex_po G) a b ∧ related (ex_mo G) b a) $;
+--| Coherence, write then read: a read after a write `a` of its thread doesn't read from a write `v` that is before `a` in `mo`
+theorem co_wr_forbidden (G: class) (a b v: set):
+  $ raw_consistent G → ¬ (related (ex_po G) a b ∧ related (ex_rf G) v b ∧ related (ex_mo G) v a) $;
+--| Coherence, read then write: a read doesn't read from a later write `b` of its thread, nor from a write after `b` in `mo`
+theorem co_rw_forbidden (G: class) (a b v: set):
+  $ raw_consistent G → ¬ (related (ex_po G) a b ∧ related (ex_rf G) v a ∧ (v = b ∨ related (ex_mo G) b v)) $;
+--| Coherence, read then read: of 2 reads of a thread the later one doesn't read from a write before that of the earlier one in `mo`
+theorem co_rr_forbidden (G: class) (a b v w: set):
+  $ raw_consistent G → ¬ (related (ex_po G) a b ∧ related (ex_rf G) w a ∧ related (ex_rf G) v b ∧ related (ex_mo G) v w) $;
+--| Message passing: the write `a`, then the release write `b`; the acquire read `c` reads from `b`, and the later read `d`
+--| of its thread doesn't read from a write `v` before `a` in `mo`
+theorem mp_forbidden (G: class) (a b c d v: set): $ raw_consistent G → ¬ ((related (ex_po G) a b ∧ b ∈ imm_Wrel G) ∧
+  (related (ex_rf G) b c ∧ c ∈ imm_Racq G) ∧ related (ex_po G) c d ∧ (related (ex_rf G) v d ∧ related (ex_mo G) v a)) $;
+--| Store buffering with `sc` fences: each thread writes, has a fence, and reads the location of the other;
+--| not both reads read from a write before the write of the other thread in `mo`
+theorem sb_sc_forbidden (G: class) (a f c b g d v u: set): $ raw_consistent G →
+  ¬ (((related (ex_po G) a f ∧ related (ex_po G) f c) ∧ f ∈ imm_Fsc G) ∧ ((related (ex_po G) b g ∧ related (ex_po G) g d) ∧ g ∈ imm_Fsc G) ∧
+  (related (ex_rf G) v c ∧ related (ex_mo G) v b) ∧ (related (ex_rf G) u d ∧ related (ex_mo G) u a)) $;
+--| 2 updates don't both read from 1 write: `a`, `b` and `c`, `d` are the read and the write of 2 updates
+theorem rmw_twice_forbidden (G: class) (a b c d v: set): $ raw_consistent G →
+  ¬ ((related (ex_rmw G) a b ∧ related (ex_rmw G) c d ∧ ¬ b = d) ∧ (related (ex_rf G) v a ∧ related (ex_rf G) v c)) $;
+--| Publication, what a plain load of a slot relies on: the write `a` into an object, then the release write `b` of its address;
+--| the read `c` of another thread reads the address from `b`, and the read `d` at that address doesn't read from a write `v`
+--| before `a` in `mo`. `c` needs no order: it may be `rlx`
+theorem publish_forbidden (G: class) (a b c d v: set): $ raw_consistent G → ¬ ((related (ex_po G) a b ∧ b ∈ imm_Wrel G) ∧
+  (related (ex_rf G) b c ∧ ¬ related (ex_po G) b c) ∧ related (imm_addr G) c d ∧ (related (ex_rf G) v d ∧ related (ex_mo G) v a)) $;
