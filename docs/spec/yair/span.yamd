@@ -62,8 +62,8 @@ are proposed. Terms are those of #doc-ref("yair/core")
 			Fact: #code{span_aligned s k} for each #code{k} of 1, 2, 4, 8 that divides #code{a}
 		#item
 			#code{(let (s S) (any-span v a n P thm))}: a #code{(span)} over the octets of the object #code{v} from octet #code{a} on; obligation
-			#code{a + n <= any_numOctets v}, and the right to read #code{v} (#ref{Y6.15}). #code{P} is a #code{ref_octets} of the same octets
-			(#doc-ref("yair/ref")), and #code{S} is the same as a ghost of #code{s}. Fact: #code{span_aligned s k} for each #code{k} of 1, 2, 4, 8
+			#code{a + n <= any_numOctets v}, and the right to read #code{v} (#ref{Y6.15}). #code{P} is a #code{ref_octets} or a #code{ref_octetsRo} of the same octets
+			(#doc-ref("yair/ref")), and #code{S} is the same as a ghost of #code{s}, a #code{span_range} or a #code{span_roRange}. Fact: #code{span_aligned s k} for each #code{k} of 1, 2, 4, 8
 			that divides #code{a}, as octet 0 of an object is at a multiple of 8 in every layout
 		#item
 			#code{(let (s S) (wasm_mem_span m a n thm))}: a #code{(span-pinned)} over a range of a WASM memory
