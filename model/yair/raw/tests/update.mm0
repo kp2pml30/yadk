@@ -1,0 +1,22 @@
+import "atomics.mm0";
+import "../../bottom/example.mm0";
+
+--| `put_event` for an exclusive event, and `G` where `A` and `B` are the read and the write of 1 update
+def raw_put_ex (G A T K L O V: class): class = $ put_field (put_field (put_field (put_field (put_field (put_field (put_field G
+  mz A) (ms mz) (pair A T)) (ms (ms mz)) (pair A K)) (ms (ms (ms mz))) (pair A L)) (ms (ms (ms (ms mz)))) (pair A O))
+  (ms (ms (ms (ms (ms mz))))) (pair A V)) (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz)))))))))) (pair A excl_yes) $;
+def raw_put_rmw (G A B: class): class = $ put_field G (ms (ms (ms (ms (ms (ms (ms (ms (ms mz))))))))) (pair A B) $;
+--| A graph of `raw_cas` in the thread 1: the init write of the word 1 at the address 8, the load that reads it and the store of 8
+def raw_update_graph: class = $ raw_put_rmw (put_mo (put_rf (put_po (put_po (put_po
+  (raw_put_ex (raw_put_ex (put_event empty_class mz tid_init kind_write (ym_word u8 u8) ord_rlx u1)
+    u1 u1 kind_read (ym_word u8 u8) ord_acq u1) u2 u1 kind_write (ym_word u8 u8) ord_rel u8)
+  mz u1) mz u2) u1 u2) mz u1) mz u2) u1 u2 $;
+theorem raw_update_consistent: $ single_consistent raw_update_graph ∧ raw_consistent raw_update_graph $;
+--| The program with 1 `raw_cas`, and a memory with nothing but the 8 octets of the word 1, at the address 8
+def raw_update_prog: class = $ raw_prog (raw_update_block u8 (yb_let u2 raw_cas mz)) $;
+def raw_update_mem: class = $ bytes_cat empty_class u8 (mem_raw_le u8 u1) $;
+theorem raw_update_wf: $ ym_wf raw_update_prog raw_threads raw_update_mem $;
+--| In the graph the thread is at the end of its block with the 2 actions of the update, and the graph is a run
+theorem raw_update_end {s: set}: $ ∃ s (s = ym_state (raw_update_names u1) raw_update_deps empty_class mz raw_cas_actions u2 mz ∧
+  ym_thread_at raw_update_prog raw_layout raw_update_mem raw_update_graph u1 mz s) $;
+theorem raw_update_run: $ ym_runs raw_update_prog raw_layout raw_threads raw_update_mem raw_update_graph $;
