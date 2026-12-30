@@ -22,7 +22,8 @@
 		(prefix (only (model memory litmus mp_chain) F) model/memory/litmus/mp_chain:)
 		(prefix (only (model memory litmus wrc) F) model/memory/litmus/wrc:)
 		(prefix (only (model memory litmus publish_ok) F) model/memory/litmus/publish_ok:)
-		(prefix (only (model memory litmus acqrel_fence) F) model/memory/litmus/acqrel_fence:))
+		(prefix (only (model memory litmus acqrel_fence) F) model/memory/litmus/acqrel_fence:)
+		(prefix (only (model memory litmus fresh) F) model/memory/litmus/fresh:))
 	(export F)
 	(begin
 		(define F (unit "model/memory/tests/litmus_allowed"))
@@ -48,6 +49,7 @@
 		(import-unit F model/memory/litmus/wrc:F)
 		(import-unit F model/memory/litmus/publish_ok:F)
 		(import-unit F model/memory/litmus/acqrel_fence:F)
+		(import-unit F model/memory/litmus/fresh:F)
 		(theorem F pub lb_exists ((bound g set))
 			#"∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧ ((related (ex_po g) u2 u4 ∧ related (ex_rf g) u10 u2) ∧ (related (ex_po g) u8 u10 ∧ related (ex_rf g) u4 u8)))"
 			(proof
@@ -254,4 +256,19 @@
 					(two-threads g "u2" "u20"))))
 		(theorem F pub acqrel_fence_exists ((bound g set)) (string-append "∃ g (" (acqrel-fence "g") ")")
 			(exists-proof "acqrel_fence_graph" 'acqrel_fence_graph_is_set acqrel-fence
-				'(iani acqrel_fence_allowed (iani (iani acqrel_fence_shape (iani acqrel_fence_fence acqrel_fence_orders)) acqrel_fence_threads))))))
+				'(iani acqrel_fence_allowed (iani (iani acqrel_fence_shape (iani acqrel_fence_fence acqrel_fence_orders)) acqrel_fence_threads))))
+		(define (fresh g)
+			(string-append (allowed g) " ∧ "
+				(both
+					(both (string-append "¬ raw_reuse " g " fresh_overlap") (string-append "raw_overlap fresh_overlap (ex_loc " g " u4) (ex_loc " g " u40)"))
+					(both
+						(both (both (related "ex_po" g "u4" "u8") (related "ex_po" g "u8" "u10"))
+							(both (related "ex_rf" g "u10" "u20") (both (related "imm_addr" g "u20" "u40") (related "ex_rf" g "u8" "u40"))))
+						(both
+							(both (both (both (label "ex_ord" g "u4" "ord_rlx") (label "ex_ord" g "u8" "ord_rlx")) (label "ex_ord" g "u10" "ord_rel"))
+								(both (label "ex_ord" g "u20" "ord_rlx") (label "ex_ord" g "u40" "ord_rlx")))
+							(both (both (label "ex_tid" g "u4" "u1") (label "ex_tid" g "u40" "u2"))
+								(both (string-append "¬ " (related "imm_hb" g "u4" "u40")) (string-append "¬ " (related "imm_hb" g "u40" "u4")))))))))
+		(theorem F pub fresh_exists ((bound g set)) (string-append "∃ g (" (fresh "g") ")")
+			(exists-proof "fresh_graph" 'fresh_graph_is_set fresh
+				'(iani fresh_allowed (iani (iani fresh_no_reuse fresh_overlaps) (iani fresh_shape (iani fresh_orders (iani fresh_threads fresh_unordered)))))))))

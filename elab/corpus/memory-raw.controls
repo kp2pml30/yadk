@@ -36,6 +36,16 @@
 			"$ raw_stale G O → raw_stale_at G O a b $"
 		],
 		[
+			"seen-is-hb",
+			"$ related (imm_hb G) a b → related (raw_seen G) a b $",
+			"$ related (raw_seen G) a b → related (imm_hb G) a b $"
+		],
+		[
+			"seen-along-rf",
+			"related (raw_seen G) a c → ¬ related (ex_rf G) c a $",
+			"related (raw_seen G) a c → ¬ related (ex_rf G) a c $"
+		],
+		[
 			"empty-has-ub",
 			"$ ¬ raw_ub empty_class $",
 			"$ raw_ub empty_class $"

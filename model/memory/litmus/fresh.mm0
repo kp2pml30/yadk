@@ -1,0 +1,44 @@
+import "../raw/reuse.mm0";
+import "../exec/finite_graph.mm0";
+import "eval.mm0";
+
+--| Fresh memory that is shaped and then published, a litmus test that raw memory allows with no undefined behaviour of reuse.
+--| 3 locations, each with an init write of the value 0 (events 0, 1, 2): 0, the octets as they were, 1, the same octets as a
+--| word, and 2, which gets the address. The thread 1 writes 0 to the location 0 (event 4), 1 to the location 1 (event 8) and
+--| then 1 to the location 2 by a release write (event 10, in hexadecimal, as the next); the thread 2 reads the location 2
+--| (event 20) and then the location 1 (event 40), a read whose address depends on the read before it. All but the release
+--| write are `rlx`. Both reads get 1
+def fresh_events: class = $ put_node (put_node (put_node (put_node (put_node (put_node (put_node (put_node empty_class
+  mz tid_init kind_write mz ord_rlx mz excl_no) u1 tid_init kind_write u1 ord_rlx mz excl_no)
+  u2 tid_init kind_write u2 ord_rlx mz excl_no) u4 u1 kind_write mz ord_rlx mz excl_no)
+  u8 u1 kind_write u1 ord_rlx u1 excl_no) u10 u1 kind_write u2 ord_rel u1 excl_no)
+  u20 u2 kind_read u2 ord_rlx u1 excl_no) u40 u2 kind_read u1 ord_rlx u1 excl_no $;
+--| `po`: each init write before the 5 others, and the events of each thread in their order
+def fresh_po: class = $ put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po
+  (put_po (put_po (put_po (put_po (put_po (put_po fresh_events
+  mz u4) mz u8) mz u10) mz u20) mz u40) u1 u4) u1 u8) u1 u10) u1 u20) u1 u40) u2 u4) u2 u8) u2 u10) u2 u20) u2 u40)
+  u4 u8) u4 u10) u8 u10) u20 u40 $;
+--| `rf` from the 2 last writes of the thread 1, `mo` from each init write to the write of its location, and the address
+--| dependency of the thread 2
+def fresh_graph: class = $ put_addr (put_mo (put_mo (put_mo (put_rf (put_rf fresh_po u10 u20) u8 u40) mz u4) u1 u8) u2 u10) u20 u40 $;
+--| What overlaps: the locations 0 and 1 have common octets, the location 2 is apart
+def fresh_overlap: class = $ adjoin_class empty_class (pair mz u1) $;
+--| The shape: the thread 1 writes the octets, the word, and then the address; the thread 2 reads the address, and at that
+--| address the word
+theorem fresh_shape: $ (related (ex_po fresh_graph) u4 u8 ∧ related (ex_po fresh_graph) u8 u10) ∧
+  (related (ex_rf fresh_graph) u10 u20 ∧ (related (imm_addr fresh_graph) u20 u40 ∧ related (ex_rf fresh_graph) u8 u40)) $;
+--| The write of the address is a release, the 4 other accesses are `rlx`
+theorem fresh_orders: $ ((ex_ord fresh_graph u4 = ord_rlx ∧ ex_ord fresh_graph u8 = ord_rlx) ∧ ex_ord fresh_graph u10 = ord_rel) ∧
+  (ex_ord fresh_graph u20 = ord_rlx ∧ ex_ord fresh_graph u40 = ord_rlx) $;
+theorem fresh_reads_one: $ ex_val fresh_graph u20 = u1 ∧ ex_val fresh_graph u40 = u1 $;
+--| The write of the octets and the read of the word are of locations that overlap, in 2 threads, and happens-before
+--| doesn't order them
+theorem fresh_overlaps: $ raw_overlap fresh_overlap (ex_loc fresh_graph u4) (ex_loc fresh_graph u40) $;
+theorem fresh_threads: $ ex_tid fresh_graph u4 = u1 ∧ ex_tid fresh_graph u40 = u2 $;
+theorem fresh_unordered: $ ¬ related (imm_hb fresh_graph) u4 u40 ∧ ¬ related (imm_hb fresh_graph) u40 u4 $;
+--| Raw memory allows it: the graph is consistent, with no undefined behaviour
+theorem fresh_allowed: $ raw_consistent fresh_graph ∧ ¬ raw_ub fresh_graph $;
+--| And with no undefined behaviour of reuse: publication orders the write of the octets and the read of the word, and the
+--| write of the word is between them
+theorem fresh_no_reuse: $ ¬ raw_reuse fresh_graph fresh_overlap $;
+theorem fresh_graph_is_set: $ is_set fresh_graph $;

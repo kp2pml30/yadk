@@ -58,7 +58,7 @@ A graph has the same dependencies between the events of 1 thread, and `raw` forb
 | Cause | Definition |
 |---|---|
 | A race | `raw_ub` |
-| 2 accesses of threads, of different locations with a common octet (`ym_shared`), where 1 writes and `imm_hb` doesn't order them, or where a load reads stale octets | `raw_reuse g ym_shared` |
+| 2 accesses of threads, of different locations with a common octet (`ym_shared`), where 1 writes and `raw_seen`, happens-before and publication, doesn't order them, or where a load reads stale octets | `raw_reuse g ym_shared` |
 | A thread that has not ended and has no step, such as at an access of memory that is not mapped or not aligned | `ym_stuck` |
 | A division without a result, or a word that is not the address of a block with the asked parameter types | `ym_wrong` |
 | An access of octets that no call maps in the run, and the start doesn't | `ym_stuck`, with the memory `ym_ever G M` |
