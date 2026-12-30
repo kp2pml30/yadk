@@ -1,0 +1,7 @@
+import "raw.mm0";
+
+--| The 2 optimizations of `raw.mm0` beside this file, for the model of objects: a load of a slot twice, as in
+--| `load x.a + load x.a` for `2 * load x.a`, and a store to a slot that the next store overwrites, as in `x.a = foo; x.a = bar`.
+--| The model of objects has no dependencies, so the conditions on them say nothing here.
+--| This is the part without steps: the source graph, well formed, typed and fresh, is C20-consistent where the target graph is.
+--| That the source program reaches it (`object_reach`) is not proved here

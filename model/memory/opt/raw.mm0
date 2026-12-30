@@ -1,0 +1,34 @@
+import "../lower/lower.mm0";
+
+--| 2 optimizations of accesses that are `rlx`, in raw memory: 2 loads of a location, one right after the other, become 1,
+--| and of 2 stores to a location, one right after the other, the 1st goes. `S` is a graph of the source program and `T`
+--| one of the target program: `S` without 1 event. The optimization is sound where each consistent `T` comes from a
+--| consistent `S`, and where undefined behaviour of `T` is one of `S`.
+--| `T` is `S` without the event `e`: the other events with their labels, and the relations between them
+def erases (S T: class) (e .x: set): wff = $ (ex_E T = minus_class (ex_E S) (single_class e) ∧ wf_labels T ∧
+  ∀ x (x ∈ ex_E T → (ex_tid T x = ex_tid S x ∧ ex_kind T x = ex_kind S x ∧ ex_loc T x = ex_loc S x) ∧
+    (ex_ord T x = ex_ord S x ∧ ex_val T x = ex_val S x ∧ ex_excl T x = ex_excl S x))) ∧
+  ((ex_po T = keep (ex_E T) (ex_po S) ∧ ex_rmw T = keep (ex_E T) (ex_rmw S) ∧
+    ex_rf T = keep (ex_E T) (ex_rf S) ∧ ex_mo T = keep (ex_E T) (ex_mo S)) ∧
+  (imm_data T = keep (ex_E T) (imm_data S) ∧ imm_addr T = keep (ex_E T) (imm_addr S) ∧
+    imm_ctrl T = keep (ex_E T) (imm_ctrl S) ∧ imm_casdep T = keep (ex_E T) (imm_casdep S)) ∧
+  imm_Wstrong T = inter_class (imm_Wstrong S) (ex_E T)) $;
+--| The load `b` is right after the load `a` of the same location, both `rlx` and not exclusive, and reads the same value from
+--| the same write. What depends on `b` depends on `a`, and `b` depends on nothing that `a` doesn't. `T` is `S` without `b`
+def load_twice (S T: class) (a b .x: set): wff = $ erases S T b ∧
+  ((a ∈ ex_R S ∧ b ∈ ex_R S) ∧ related (immediate (ex_po S)) a b ∧ (ex_loc S a = ex_loc S b ∧ ex_val S a = ex_val S b)) ∧
+  ((ex_ord S a = ord_rlx ∧ ex_ord S b = ord_rlx) ∧ (ex_excl S a = excl_no ∧ ex_excl S b = excl_no)) ∧
+  ∀ x ((related (ex_rf S) x a ↔ related (ex_rf S) x b) ∧
+    ((related (imm_data S) b x → related (imm_data S) a x) ∧ (related (imm_addr S) b x → related (imm_addr S) a x) ∧
+      (related (imm_ctrl S) b x → related (imm_ctrl S) a x) ∧ (related (imm_casdep S) b x → related (imm_casdep S) a x)) ∧
+    ((related (imm_addr S) x b → related (imm_addr S) x a) ∧ (related (imm_ctrl S) x b → related (imm_ctrl S) x a))) $;
+--| The store `a` is right before the store `b` to the same location, both `rlx` and not exclusive, and `a` is no init write;
+--| nothing reads from `a`, and `b` is right after `a` in `mo`. `a` depends on nothing that `b` doesn't. `T` is `S` without `a`
+def store_twice (S T: class) (a b .x: set): wff = $ erases S T a ∧
+  ((a ∈ ex_W S ∧ b ∈ ex_W S) ∧ related (immediate (ex_po S)) a b ∧ (ex_loc S a = ex_loc S b ∧ ¬ a ∈ ex_init S)) ∧
+  ((ex_ord S a = ord_rlx ∧ ex_ord S b = ord_rlx) ∧ (ex_excl S a = excl_no ∧ ex_excl S b = excl_no)) ∧
+  (related (ex_mo S) a b ∧ ∀ x (¬ related (ex_rf S) a x ∧ (related (ex_mo S) a x → x = b ∨ related (ex_mo S) b x) ∧
+    ((related (imm_data S) x a → related (imm_data S) x b) ∧ (related (imm_addr S) x a → related (imm_addr S) x b) ∧
+      (related (imm_ctrl S) x a → related (imm_ctrl S) x b)))) $;
+--| What `erases` keeps
+theorem erases_events (S T: class) (e a: set): $ erases S T e → (a ∈ ex_E T ↔ a ∈ ex_E S ∧ ¬ a = e) $;
