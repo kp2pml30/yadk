@@ -9,7 +9,7 @@
 		(only (model memory litmus graph) litmus-related add-theorem named app numeral set-of g-name g-events g-relation members chain
 			field-text ne member-proof related-proof ev tid-of kind-of loc-of ids in? each-event each-two inject not-related
 			add-fields add-differences add-members add-tables add-events add-checks position unique unary-ne event-of lit
-			kinds orders kind-of-event ord-of-event exclusive-event? number pair-of mo-from fr-from))
+			kinds orders kind-of-event ord-of-event exclusive-event? number pair-of mo-from fr-from same-loc? loc-ne))
 	(export F litmus-graph litmus-related)
 	(begin
 		(define F (unit "model/memory/litmus/eval"))
@@ -914,7 +914,9 @@
 				(k3 #"y = B → raw_ub G" (ax_mp h3 (!! eex x k2)))
 				(ax_mp h4 (!! eex y k3))))
 		# --The generator. Its description is that of `litmus-plain` and goes on: (NAME PREFIX EVENTS PO RF MO RMW DATA ADDR CTRL),
-		# an event (ID THREAD KIND LOCATION VALUE [ORDER [x]]) of the KIND `r`, `w` or `f`, `x` if it is exclusive
+		# an event (ID THREAD KIND LOCATION VALUE [ORDER [x]]) of the KIND `r`, `w` or `f`, `x` if it is exclusive. A LOCATION or VALUE is
+		# a number or a class (TEXT . PROOF), PROOF that it is a set; then the description may end with APART, each (LOCATION LOCATION . PROOF)
+		# that 2 locations, not both numbers, differ, in one of the 2 orders
 		(define (some? p xs) (cond ((null? xs) #f) ((p (car xs)) #t) (else (some? p (cdr xs)))))
 		(define (order-number o) (caddr (assq o orders)))
 		(define (kind-number k) (caddr (assq k kinds)))
@@ -1078,7 +1080,6 @@
 					(named-rel (λ (name a b) (string-append "related (" name " " n ") " a " " b)))
 					(yes (λ (r a b) `(lg_rel ,(r-proof r a b))))
 					(two-of (λ (keep?) (fold append '() (map (λ (a) (map (λ (b) (list a b)) (filter (λ (b) (keep? a b)) all))) all))))
-					(same-loc? (λ (a b) (= (loc-of g a) (loc-of g b))))
 					(in-events (λ (id) (member-proof g 0 (position id all))))
 					(on
 						(λ (r)
@@ -1107,7 +1108,7 @@
 							(λ (a b)
 								`(lg_pair
 									(lg_and (lg_and (lg_fx ,(lit g "Rex" a)) (lg_fy ,(lit g "Wex" b)))
-										(lg_and ,(yes po a b) ,(if (same-loc? a b) `(le_loc_eq ,(ev g a) ,(ev g b)) 'lg_fails))))))))
+										(lg_and ,(yes po a b) ,(if (same-loc? g a b) `(le_loc_eq ,(ev g a) ,(ev g b)) 'lg_fails))))))))
 					(u (add-theorem u (thm "_rmw_imm") xyz (string-append (rel rmw "x" "y") " → " (rel po "x" "z") " → ¬ " (rel po "z" "y"))
 						(r-all rmw
 							(λ (a b) `(le_imm_case ,(r-from g po a (λ (d) (if (r-has? po d b) 'lg_fails `(le_stop_left ,(r-not g po d b))))))))))
@@ -1169,7 +1170,7 @@
 					# --`hb`
 					# `pl`: `po` to a write of the same location; `uu`: `rf ; rmw`; `rl`: from a barrier to the writes that its release sequence, and then
 					# `po|loc`, may end at; `rr`: on along `rf`; `fa`: `po` to a fence at least `acq`
-					(pl (made-rel g "pl" (filter (λ (p) (and (same-loc? (car p) (cadr p)) (is? "W" (cadr p)))) (r-pairs po))))
+					(pl (made-rel g "pl" (filter (λ (p) (and (same-loc? g (car p) (cadr p)) (is? "W" (cadr p)))) (r-pairs po))))
 					(uu (made-rel g "u" (unique (compose-pairs (r-pairs rf) (r-pairs rmw)))))
 					(rl (made-rel g "rl"
 						(let loop ((ps (append (map (λ (a) (list a a)) (filter (λ (a) (is? "Wrel" a)) all))
@@ -1187,7 +1188,7 @@
 						(r-all po
 							(λ (a b)
 								(cond
-									((not (same-loc? a b)) `(lg_pair (le_imp_no2 (le_loc_ne ,(ev g a) ,(ev g b) ,(ne g (loc-of g a) (loc-of g b))))))
+									((not (same-loc? g a b)) `(lg_pair (le_imp_no2 (le_loc_ne ,(ev g a) ,(ev g b) ,(loc-ne g a b)))))
 									((not (is? "W" b)) `(lg_pair (le_imp_yes2 (le_imp_no2 (lg_fy ,(lit g "W" b))))))
 									(else `(lg_pair (le_imp_yes2 (le_imp_yes2 ,(yes pl a b))))))))))
 					(u (add-theorem u (thm "_rl_w") vx (string-append "x ∈ " e " → (¬ x ∈ imm_Wrel " n " ∨ " (rel rl "x" "x") ")")
@@ -1277,7 +1278,7 @@
 					# --`ar`
 					(bob?
 						(λ (a b)
-							(or (is? "Wrel" b) (is? "Racq" a) (is? "F" b) (is? "F" a) (and (is? "Wrel" a) (is? "W" b) (same-loc? a b)))))
+							(or (is? "Wrel" b) (is? "Racq" a) (is? "F" b) (is? "F" a) (and (is? "Wrel" a) (is? "W" b) (same-loc? g a b)))))
 					(detour? (λ (a b) (some? (λ (d) (not (leaf? rf a d b))) (map cadr (filter (λ (p) (= (car p) a)) (r-pairs mo))))))
 					(ar (made-rel g "ar"
 						(closure
@@ -1300,7 +1301,7 @@
 												,(cond
 													((not (is? "Wrel" a)) (inject-left 'lg_inl 'lg_inr 0 3 `(lg_fx ,(lit g "Wrel" a))))
 													((not (is? "W" b)) (inject-left 'lg_inl 'lg_inr 1 3 `(lg_fy ,(lit g "W" b))))
-													(else (inject-left 'lg_inl 'lg_inr 2 3 `(le_loc_ne ,(ev g a) ,(ev g b) ,(ne g (loc-of g a) (loc-of g b))))))))))))))
+													(else (inject-left 'lg_inl 'lg_inr 2 3 `(le_loc_ne ,(ev g a) ,(ev g b) ,(loc-ne g a b)))))))))))))
 					(u (add-theorem u (thm "_ppo_in") vxy (string-append (rel pp "x" "y") " → x ∈ ex_R " n " → y ∈ ex_W " n " → " (rel ar "x" "y"))
 						(r-all pp
 							(λ (a b)
@@ -1366,7 +1367,7 @@
 					# --races
 					(conflict?
 						(λ (a b)
-							(and (not (= a b)) (is? "access" a) (is? "access" b) (same-loc? a b) (or (is? "W" a) (is? "W" b)) (or (is? "na" a) (is? "na" b)))))
+							(and (not (= a b)) (is? "access" a) (is? "access" b) (same-loc? g a b) (or (is? "W" a) (is? "W" b)) (or (is? "na" a) (is? "na" b)))))
 					(races (two-of (λ (a b) (and (conflict? a b) (not (r-has? hb a b)) (not (r-has? hb b a))))))
 					# `sw` from below. The read that ends it at `b` from the write `w`: `b`, at least `acq`, or one before the fence `b` at least `acq`
 					(sw-end
@@ -1432,7 +1433,7 @@
 									((= a b) (d 0 'lg_same))
 									((not (is? "access" a)) (d 1 `(lg_fx ,(lit g "access" a))))
 									((not (is? "access" b)) (d 2 `(lg_fy ,(lit g "access" b))))
-									((not (same-loc? a b)) (d 3 `(le_loc_ne ,(ev g a) ,(ev g b) ,(ne g (loc-of g a) (loc-of g b)))))
+									((not (same-loc? g a b)) (d 3 `(le_loc_ne ,(ev g a) ,(ev g b) ,(loc-ne g a b))))
 									((not (or (is? "W" a) (is? "W" b))) (d 4 `(lg_and (lg_fx ,(lit g "W" a)) (lg_fy ,(lit g "W" b)))))
 									((not (or (is? "na" a) (is? "na" b))) (d 5 `(lg_and (lg_fx ,(lit g "na" a)) (lg_fy ,(lit g "na" b)))))
 									((before a b) (d 6 (before a b)))

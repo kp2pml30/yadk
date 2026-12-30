@@ -240,30 +240,14 @@
 				(h #"p ∈ empty_class → ∃ a ∃ v (p = pair a v ∧ word_below word_mod64 a ∧ word_below word_mod8 v ∧ value_defined empty_class a)" (by taut n))
 				(!! rg_wf_mem p a v hk h)))
 		# --The proofs of a run, written from the description of its graph for `litmus-graph`
-		# `litmus-graph` with other locations and values than numbers: LABELS are (NUMBER TEXT . PROOF), 2 to the 20th up to the 23th
-		# with the class each stands for and that it is a set, APART the proofs (NUMBER NUMBER . PROOF) that 2 of them differ
+		# `litmus-graph` of a description where numbers stand for the classes of locations and values: LABELS are (NUMBER TEXT . PROOF),
+		# the class each stands for and that it is a set, APART the proofs (NUMBER NUMBER . PROOF) that 2 of the locations differ
 		(define (labelled u g labels apart)
-			(lets ((before (get u 'decls '())) (v (litmus-graph u g)) (all (get v 'decls '())) (new (take all (- (length all) (length before))))
-					(stand (map car labels)) (numbers (append stand (fold append '() (map (λ (e) (list (car e) (cadr e) (list-ref e 3) (list-ref e 4))) (caddr g)))))
-					(others (fold append '() (map (λ (a) (fold append '() (map (λ (b) (list (ne g a b) (ne g b a))) numbers))) stand)))
-					(proofs (map (λ (p) (cons (ne g (car p) (cadr p)) (cddr p))) apart))
-					(sets (map (λ (l) (cons (set-of (car l)) (cddr l))) labels))
-					(in-text (λ (s) (fold (λ (s l) (str-replace s (numeral (car l)) (cadr l))) s labels)))
-					(in-proof
-						(λ (p)
-							(let loop ((p p))
-								(cond
-									((not (pair? p)) p)
-									((and (eq? (car p) 'lg_nat_set) (assoc p sets)) => cdr)
-									(else (cons (loop (car p)) (loop (cdr p)))))))))
-				(put u 'decls
-					(foldr
-						(λ (d out)
-							(lets ((name (cadr d)) (p (list-ref d 4)) (known (assq name proofs)))
-								(cond
-									((and (memq name others) (not known)) out)
-									(else (cons (list (car d) name (caddr d) (in-text (list-ref d 3)) (cons (if known (cdr known) (in-proof (car p))) (cdr p))) out)))))
-						before new))))
+			(lets ((class (λ (n) (let ((l (assoc n labels))) (if l (cdr l) n))))
+					(event (λ (e) (append (list (car e) (cadr e) (caddr e) (class (list-ref e 3)) (class (list-ref e 4))) (cdddr (cddr e))))))
+				(litmus-graph u
+					(append (list (car g) (cadr g) (map event (caddr g))) (cdddr g)
+						(list (map (λ (p) (cons (class (car p)) (cons (class (cadr p)) (cddr p)))) apart))))))
 		# from (CASE . PAIR) of `x = A ∧ y = B → p` for each (A . B) of PAIRS, a written out class, a proof of `related PAIRS x y → p`
 		(define (chain-cases pairs case)
 			(fold (λ (t p) `(lg_all_put ,(set-of (car p)) ,(set-of (cdr p)) ,t ,(case p))) 'lg_all_none pairs))
@@ -329,8 +313,12 @@
 		(def F pub raw_halt_block () class #"yb_let mz (yb_const u40 mz) (linux_amd64_exit mz)")
 		(def F pub raw_halt_graph () class
 			#"put_rmw (put_mo (put_rf (put_po (put_po (put_po (put_node (put_node (put_node empty_class mz tid_init kind_write ym_io ord_rlx mz excl_no) u1 u1 kind_read ym_io ord_rlx mz excl_yes) u2 u1 kind_write ym_io ord_rlx (pr (linux_amd64_exitEvent mz) mz) excl_yes) mz u1) mz u2) u1 u2) mz u1) mz u2) u1 u2")
-		(define halt '("raw_halt_graph" "rrh" ((0 0 w 1048576 0) (1 1 r 1048576 0 rlx x) (2 1 w 1048576 2097152 rlx x)) ((0 1) (0 2) (1 2)) ((0 1)) ((0 2)) ((1 2)) () () ()))
-		(define F (labelled F halt '((1048576 "ym_io" . ym_pair_set) (2097152 "(pr (linux_amd64_exitEvent mz) mz)" . raw_pr_set)) '()))
+		(define halt
+			'("raw_halt_graph" "rrh"
+				((0 0 w ("ym_io" . ym_pair_set) 0) (1 1 r ("ym_io" . ym_pair_set) 0 rlx x)
+					(2 1 w ("ym_io" . ym_pair_set) ("(pr (linux_amd64_exitEvent mz) mz)" . raw_pr_set) rlx x))
+				((0 1) (0 2) (1 2)) ((0 1)) ((0 2)) ((1 2)) () () ()))
+		(define F (litmus-graph F halt))
 		(def F local rr_halt_names () class #"adjoin_class empty_class (pair mz (pr (yb_bv u40) mz))")
 		(def F local rr_halt_actions () class
 			#"adjoin_class (adjoin_class empty_class (pair mz (ym_action (ym_label_ex kind_read ym_io ord_rlx mz) empty_class empty_class empty_class))) (pair u1 (ym_action (ym_label_ex kind_write ym_io ord_rlx (pr (linux_amd64_exitEvent mz) mz)) empty_class empty_class empty_class))")
