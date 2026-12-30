@@ -16,11 +16,8 @@
 	(let p (get t type parameter-count))
 	(wanted (<= p most-parameters) not-so-many)
 	(state! parameters p)
-	(loop each-own ((i 0))
-		(when (< i p)
-			(set (local-value i) value type (int_zext 64 (mem_raw_load (+ (get t type parameters) i) 1 na)))
-			(set (local-value i) value at 0)
-			(each-own (+ i 1))))
+	(state! parameter-types (get t type parameters))
+	(state! group-count 0)
 	(let groups (call read-unsigned (A)))
 	(jump next-locals (A groups p)))
 # as many groups are LEFT, COUNT locals are known
@@ -29,11 +26,11 @@
 	(let n (call read-unsigned (A)))
 	(let t (call read-type (A)))
 	(wanted (<= (+ count n) most-locals) not-so-many)
-	(loop each-local ((i count))
-		(when (= i (+ count n)) (jump next-locals (A (- left 1) i)))
-		(set (local-value i) value type t)
-		(set (local-value i) value at 0)
-		(each-local (+ i 1))))
+	(let g (group (state group-count)))
+	(set g group end (+ count n))
+	(set g group type t)
+	(state! group-count (+ (state group-count) 1))
+	(jump next-locals (A (- left 1) (+ count n))))
 
 (define few-locals 8)
 (block body-start (A count)
@@ -305,8 +302,11 @@
 # -- Calls
 
 (procedure pop-arguments (arena pop-arguments-frame) none (A t)
+	(let c (state control))
 	(loop each-argument ((i (get t type parameter-count)))
 		(when (= i 0) (return))
+		# behind a jump all others are there, whatever their types are
+		(when (= (state height) (get c control height)) (when (= (get c control endless) 1) (return)))
 		(let want (int_zext 64 (mem_raw_load (+ (get t type parameters) (- i 1)) 1 na)))
 		(pop! want)
 		(each-argument (- i 1))))

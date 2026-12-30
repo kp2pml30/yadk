@@ -43,7 +43,7 @@
 	(let p (kept l-need))
 	(let module-name (+ p (size need)))
 	(let name (+ module-name (padded (get p need module-size))))
-	(let types (+ name (padded (get p need name-size))))
+	(let types (+ (kept l-list) (get p need parameters)))
 	(let n (get p need parameter-count))
 	(let find (cast (code (bv 64) (bv 64) (bv 64) (bv 64) (bv 64) (code (bv 64) any any any) any any) (any-read-slot l l-find)))
 	(when (> n 14)

@@ -9,9 +9,10 @@
 
 # The imports that a module needs, at an address: how many these are, of how many modules, and where, as offsets, the 1st `need` is and for each module the number of its imports
 (struct needs count modules first counts)
-# 1 import: its size, so the next one is behind it; the number of its module, its place in that; how many octets the names of the module and the import and the types
-# of the parameters have, each padded with zeros to a multiple of 8 and behind this in this order; and the type of the result, 0 for none
-(struct need octets module place module-size name-size parameter-count result)
+# 1 import: its size, so the next one is behind it; the number of its module, its place in that; how many octets the names of the module and the import have, each padded
+# with zeros to a multiple of 8 and behind this in this order; how many parameters it has, and where the octets of their types are, as an offset in `needs`, padded too and the
+# same for equal types; and the type of the result, 0 for none
+(struct need octets module place module-size name-size parameter-count parameters result)
 (macro (padded n) (<< (>> (+ n 7) 3) 3))
 
 # What comes in front of the records of the runtime: how many octets these are, their blocks, the numbers of the blocks with the names of the fields, and the name of

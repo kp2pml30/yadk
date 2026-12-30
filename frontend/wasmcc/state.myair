@@ -23,8 +23,9 @@
 # -- What is known of the module
 
 (struct word it)
-# a function type: 1 + the number of the first one that is equal, the address of the octets of its parameters, how many these are, and its result or 0
-(struct type kind parameters parameter-count result)
+# a function type: 1 + the number of the first one that is equal, the address of the octets of its parameters, how many these are, and its result or 0. The first of equal
+# ones has the block that calls imports of this type, and where the list of the imports has the parameters; or 0
+(struct type kind parameters parameter-count result caller text (pad 16))
 # a node of the tree of the types: the next one for f64, f32, i64, i32 and the end of the parameters; and `kind` of the type that ends here
 (struct node (next 40) kind)
 (define node-end 4)
@@ -33,8 +34,10 @@
 # the address of its type, and its block; for an import too, whose block calls the host. That has the number of its module, its place in that, and both names
 (struct func type block module place module-name module-size name name-size)
 (struct global type mutable imported value)
-# a local, or an operand: its type, and its name + the run that knows it << 12. In another run it is only in the frame
+# an operand: its type, and its name + the run that knows it << 12. In another run it is only in the frame. A local has only the 2nd word
 (struct value type at)
+# locals of 1 type, up to the number END, which is not included; the 1st group begins behind the parameters
+(struct group end type)
 # RESULT is 0 or the type; HEIGHT that of the operands at its start; ENDLESS is 1 behind a jump; LABEL the block to jump to, 0 for none yet; OTHER the block of the
 # 2nd arm of an `if`; LIVE whether the code around it is live. WAY is the block that the `br_table` number WAYS goes to for this label, and QUEUED the one that got its
 # way before it, or 0
@@ -133,6 +136,8 @@
 	table-count queue
 	# the function at work: how many parameters and locals it has, the slot of its 1st operand, and the constant with the size of its frame
 	parameters local-count first-slot frame-constant locals
+	# the octets of the types of its parameters, and the groups of its other locals
+	parameter-types groups group-count
 	# the operands: how many there are and the most so far; those below CLEAN are in the frame
 	operands height most-height clean
 	# the blocks of WASM around the place, the innermost one
@@ -143,8 +148,8 @@
 	(octet-frame 64) (read-unsigned-frame 64) (read-signed-frame 64) (read-type-frame 64) (read-name-frame 64) (read-limits-frame 64) (name-end-frame 64) (constant-frame 64)
 	(next-node-frame 64) (read-table-frame 64) (read-memory-frame 64) (read-global-frame 64) (add-func-frame 64)
 	(lack-frame 64) (record-frame 128) (made-frame 128) (with-list-frame 128) (put-frame 128) (go-frame 64)
-	(slot-place-frame 64) (load-slot-frame 128) (store-slot-frame 64) (load-field-frame 64) (store-field-frame 64) (store-raw-frame 64) (address-frame 64) (store-text-frame 64)
-	(fetch-frame 64) (flush-frame 64) (start-block-frame 64) (trap-if-frame 64)
+	(slot-place-frame 64) (load-slot-frame 128) (store-slot-frame 64) (load-field-frame 64) (store-field-frame 64) (store-raw-frame 128) (address-frame 64) (store-text-frame 128)
+	(fetch-frame 64) (local-type-frame 64) (flush-frame 64) (start-block-frame 64) (trap-if-frame 64)
 	(pop-frame 64) (push-frame 64) (dead-frame 64) (label-frame 64) (leave-frame 64) (pop-arguments-frame 64) (enter-frame 128) (ask-runtime-frame 64) (access-frame 64)
 	(open-control-frame 64) (branch-type-frame 64) (give-back-frame 64) (bit-frame 64) (block-type-frame 64) (map-frame 64) (floats-frame 64) (fill-ops-frame 64))
 
@@ -274,8 +279,19 @@
 # -- Operands and locals
 
 (macro (operand i) (element (state operands) value i))
-(macro (local-value x) (element (state locals) value x))
+(macro (local-at i) (word-at (state locals) i))
+(macro (local-at! i x) (word-at! (state locals) i x))
 (macro (as-known x) (+ (<< (state run) 12) x))
+(macro (group i) (element (state groups) group i))
+# the type of the local I, which there is
+(procedure local-type (arena local-type-frame) (bv 64) (A i)
+	(when (< i (state parameters)) (return (int_zext 64 (mem_raw_load (+ (state parameter-types) i) 1 na))))
+	# the first group whose end is above I is from LOW on and below HIGH
+	(loop halves ((low 0) (high (state group-count)))
+		(when (= (+ low 1) high) (return (get (group low) group type)))
+		(let middle (>> (- (+ low high) 1) 1))
+		(when (> (get (group middle) group end) i) (halves low (+ middle 1)))
+		(halves (+ middle 1) high)))
 
 # the name of the operand I, which it gets now if this run has none for it
 (procedure fetch (arena fetch-frame) (bv 64) (A i)

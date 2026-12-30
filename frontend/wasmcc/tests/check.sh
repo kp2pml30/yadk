@@ -54,6 +54,17 @@ echo '(module (func (export "other") (unreachable)))' >"$dir/in.wat"; same "with
 ((wrong == 0)) || fail "$wrong of $count modules differ from wasmtime"
 echo "wasmcc: $count modules do the same as in wasmtime"
 
+# a status that Linux can't show is 1, as in wasmtime, which gives that from 126 on
+for s in 0:0 3:3 125:125 255:255 256:1 257:1 65536:1 -1:1; do
+	echo "(module (import \"wasi_snapshot_preview1\" \"proc_exit\" (func \$exit (param i32))) (memory (export \"memory\") 0) (func (export \"_start\") (call \$exit (i32.const ${s%:*}))))" >"$dir/in.wat"
+	got=0
+	compiled "proc_exit ${s%:*}" program || fail "proc_exit: $(<"$dir/refused")"
+	timeout 60 "$dir/out" >"$dir/got" 2>&1 || got=$?
+	((got == ${s#*:})) || fail "proc_exit ${s%:*}: status $got"
+done
+
+bash $tests/hostile.sh "$parts"
+
 count=0
 while IFS=$'\t' read -r why text; do
 	echo "$text" >"$dir/in.wat"

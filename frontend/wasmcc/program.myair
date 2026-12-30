@@ -12,7 +12,8 @@
 (block start-streams-known ((streams any) (directories any) (rt any)) (jump wasip1-make (streams rt (addr leave) (addr start-wasip1) rt)))
 (block start-wasip1 ((wasip1 any) (rt any)) (jump link-imports ((any-read-octets 64 rt 8) (addr find) wasip1 (addr start-instance) (ref_empty))))
 (block start-instance ((imports any) (_none any)) (jump instantiate (imports)))
-(block leave (status) (linux_amd64_exit status))
+# Linux keeps the lowest 8 bits of a status, so a larger one is 1
+(block leave (status) (linux_amd64_exit (if (< status 256) status 1)))
 
 (block find (module module-size name n signature (reply (code (bv 64) any any any)) (l any) (wasip1 any))
 	(when (named module module-size 22 (chars "wasi_sna") (chars "pshot_pr") (chars "eview1")) (jump wasip1-find (wasip1 name n signature reply l)))
