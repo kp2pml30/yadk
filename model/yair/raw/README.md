@@ -42,7 +42,8 @@ An update takes the last value, so the calls have an order, and `hb` goes from e
 A program that reuses a range which another thread unmapped has no race by that
 
 `ym_io` is one too, and its value is the list of the events so far, the last one first: `ym_traces P T M` are its last values.
-Its updates are `rlx`, so the events have an order but give no `hb`.
+Its updates are `rlx`, so the events have an order, but without fences they give no `hb`.
+`ym_traces` doesn't have what undefined behaviour may do, unlike `yb_traces` of `bottom`: a refinement has to ask for no `ym_ub` too.
 After the event of `exit` no thread adds one; what the others still do to memory may be undefined behaviour
 
 An action has the numbers of the loads that its value (`data`), its address (`addr`) and its being there (`ctrl`) depend on.
@@ -81,4 +82,6 @@ No test shows a whole run with a fence, with a system call, with more than 1 thr
 | Strong updates of IMM | `ym_no_strong`: the store of an update may come before a later store of its thread, as on ARM |
 | Start of a thread | `T` gives all threads and their first blocks |
 | `linux_amd64_ask`: `openat`, `lseek`, `close` and the others | No step, so `ym_stuck` |
+| The calls of `wasip1` | No step, so `ym_stuck` |
+| 2 threads that write to 1 pipe: Linux may mix the octets of long writes | Each `write` is 1 event |
 | A page that is mapped but may not be written | All that is mapped may be read and written |

@@ -17,8 +17,8 @@ def ym_thread_at (P L M G T B: class) (s .g .d .c .e .w .n .k .f: set): wff = $ 
   ∃ g ∃ d ∃ c ∃ e ∃ w ∃ n ∃ k ∃ f (s = ym_state g d c e w n k ∧ ym_fits G T w n f) $;
 --| The addresses that the memory `M`, a class of pairs of an address and an octet, has
 def ym_domain (M: class) (.a: set): class = $ {a | value_defined M a} $;
---| The init writes give the octets of `M`, as octets or as words of them, and what is mapped. Where `M` has nothing they give any octets: a load
---| of octets that are mapped later may read them, and `raw_reuse` or `ym_loose` says that this is undefined behaviour
+--| The init writes give the octets of `M`, as octets or as words of them, what is mapped, and the empty trace. Where `M` has nothing they give any
+--| octets: a load of octets that are mapped later may read them, and `raw_reuse` or `ym_loose` says that this is undefined behaviour
 def ym_init (G M: class) (.x .a .k .v .i .b: set): wff = $ ∀ x (x ∈ ex_init G → ∃ v (ex_val G x = v ∧ (
   ∃ a (ex_loc G x = ym_octet a ∧ (bytes_at M a v ∨ (¬ value_defined M a ∧ word_below word_mod8 v))) ∨
   ∃ a ∃ k (ex_loc G x = ym_word a k ∧ yb_bits (pMul u8 k) v ∧ ∀ i ∀ b (word_below k i ∧ pair (pAdd a i) b ∈ M → word_octet v i b)) ∨
@@ -51,7 +51,8 @@ def ym_runs (P L T M G: class) (.t .x .b .s: set): wff = $ (raw_consistent G ∧
 --| `H` is the trace of the run `G`: the last value of `ym_io`, or no event
 def ym_trace (G H: class) (.x .y: set): wff = $ (H = mz ∧ ¬ ∃ x (x ∈ ex_W G ∧ ex_loc G x = ym_io)) ∨
   ∃ x ((x ∈ ex_W G ∧ ex_loc G x = ym_io) ∧ ex_val G x = H ∧ ¬ ∃ y related (ex_mo G) x y) $;
---| The traces of the program `P`, the last event first. A run may stop anywhere, so with a trace all that it started with are here
+--| The traces of the program `P`, the last event first. A run may stop anywhere, so with a trace all that it started with are here. What undefined
+--| behaviour may do is not here, unlike in `yb_traces`: a refinement has to ask for no `ym_ub` too
 def ym_traces (P T M: class) (.h .l .g: set): class = $ {h | ∃ l ∃ g ((yb_layout P l ∧ ym_runs P l T M g) ∧ ym_trace g h)} $;
 --| 2 locations with a common octet
 def ym_overlap (L M: class) (.a .k .b .n: set): wff = $

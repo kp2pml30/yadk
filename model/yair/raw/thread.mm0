@@ -11,7 +11,7 @@ def ym_word (A K: class): class = $ pair (ms mz) (pair A K) $;
 --| of it, so the calls are ordered, and what a thread did before it unmapped octets happens before they are mapped again
 def ym_space: class = $ pair (ms (ms mz)) mz $;
 --| The location of the trace, which only system calls access. Its value is the list of the events so far, the last one first, `mz` at the start. The
---| updates of it are `rlx`: the events have 1 order, but a call gives another thread no happens-before
+--| updates of it are `rlx`: the events have 1 order, but without fences a call gives another thread no happens-before
 def ym_io: class = $ pair (ms (ms (ms mz))) mz $;
 --| The label of an access that is not a part of an update: the kind `T`, the location `L`, the order `O`, the value `X`
 def ym_label (T L O X: class): class = $ pair T (pair L (pair O (pair X excl_no))) $;
@@ -143,19 +143,21 @@ def ym_munmap_step (G D C E S N X F J U: class) (.a .n .p .k .r .y .z: set): wff
 def ym_forget_step (M G D C E S N F J U: class) (.a .n .p .k .z .w: set): wff = $
   ∃ a ∃ n ∃ p ∃ k ((F = ym_forget a n ∧ yb_at G a (yb_bv u40) p ∧ yb_at G n (yb_bv u40) k) ∧ (¬ paLT word_mod64 (pAdd p k) ∧ ym_mapped M p k) ∧
     ∃ z ∃ w (ym_fill p k z empty_class C w ∧ U = ym_state G D C E (bytes_cat S N w) (pAdd N k) J)) $;
---| The step of `read`, and of `getdents64`: an event, and then any octets in the whole buffer, the first ones those of the event
-def ym_read_step (M G D C E S N X F J U: class) (.f .a .n .x .p .k .r .y .z .d .e .w .q: set): wff = $
+--| The step of `read`, and of `getdents64`: an event, and then any octets in the whole buffer, the first ones those of the event. After an error the
+--| accesses of the buffer depend on the descriptor alone: Linux may not have looked at the address, so it orders no later store
+def ym_read_step (M G D C E S N X F J U: class) (.f .a .n .x .p .k .r .y .z .d .e .w .q .h: set): wff = $
   ∃ f ∃ a ∃ n ∃ x ∃ p ∃ k ((yb_at G f (yb_bv u40) x ∧ yb_at G a (yb_bv u40) p ∧ yb_at G n (yb_bv u40) k) ∧ (¬ paLT word_mod64 (pAdd p k) ∧ ym_mapped M p k) ∧
-    ∃ r ∃ y ∃ z ∃ d ∃ e ∃ w ∃ q ((ym_running y ∧ bytes_seq z k) ∧
-      ((linux_amd64_count k r ∧ d = bytes_slice z mz r) ∨ (linux_amd64_error r ∧ d = bytes_empty)) ∧
+    ∃ r ∃ y ∃ z ∃ d ∃ e ∃ w ∃ q ∃ h ((ym_running y ∧ bytes_seq z k) ∧
+      ((linux_amd64_count k r ∧ d = bytes_slice z mz r ∧ h = q) ∨ (linux_amd64_error r ∧ d = bytes_empty ∧ h = ym_deps D f)) ∧
       ((F = linux_amd64_read f a n ∧ e = linux_amd64_readEvent x k r d) ∨ (F = linux_amd64_list f a n ∧ e = linux_amd64_listEvent x k r d)) ∧
-      q = union_class (ym_deps D f) (union_class (ym_deps D a) (ym_deps D n)) ∧ ym_fill p k z (union_class q (ym_new N u1)) C w ∧
+      q = union_class (ym_deps D f) (union_class (ym_deps D a) (ym_deps D n)) ∧ ym_fill p k z (union_class h (ym_new N u1)) C w ∧
       U = ym_state (yb_set G X (pr (yb_bv u40) r)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N (bytes_cat (ym_emit y e q C) u2 w)) (pAdd N (pAdd u2 k)) J)) $;
 --| The step of `write`: loads of all the octets, and then the event, which has them all
-def ym_write_step (M G D C E S N X F J U: class) (.f .a .n .x .p .k .r .y .z .w .q: set): wff = $
+def ym_write_step (M G D C E S N X F J U: class) (.f .a .n .x .p .k .r .y .z .w .q .h: set): wff = $
   ∃ f ∃ a ∃ n ∃ x ∃ p ∃ k ((F = linux_amd64_write f a n ∧ yb_at G f (yb_bv u40) x ∧ yb_at G a (yb_bv u40) p ∧ yb_at G n (yb_bv u40) k) ∧
-    (¬ paLT word_mod64 (pAdd p k) ∧ ym_mapped M p k) ∧ ∃ r ∃ y ∃ z ∃ w ∃ q ((ym_running y ∧ (linux_amd64_count k r ∨ linux_amd64_error r)) ∧
-      q = union_class (ym_deps D f) (union_class (ym_deps D a) (ym_deps D n)) ∧ ym_take p k z q C w ∧
+    (¬ paLT word_mod64 (pAdd p k) ∧ ym_mapped M p k) ∧ ∃ r ∃ y ∃ z ∃ w ∃ q ∃ h ((ym_running y ∧
+        ((linux_amd64_count k r ∧ h = q) ∨ (linux_amd64_error r ∧ h = ym_deps D f))) ∧
+      q = union_class (ym_deps D f) (union_class (ym_deps D a) (ym_deps D n)) ∧ ym_take p k z h C w ∧
       U = ym_state (yb_set G X (pr (yb_bv u40) r)) (ym_deps_set D X (ym_new (pAdd N k) u1)) C E
         (bytes_cat S N (bytes_cat w k (ym_emit y (linux_amd64_writeEvent x z r) (union_class q (ym_new N k)) C))) (pAdd N (pAdd k u2)) J)) $;
 --| The step of `exit`, a terminator. No event is after its own, but other threads may go on without events

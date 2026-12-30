@@ -67,6 +67,12 @@ are seen from outside a program. The model is #code{model/yair/bottom/linux_amd6
 		#item
 			#code{linux_amd64_mmap} is no event, so in a program with 1 thread a compiler may add and remove it. With threads it may not remove it: the
 			order of these calls may be what keeps 2 accesses from being a race. The state says what is mapped (#ref{YM1.4})
+		#item(n: 3)
+			The events of all threads have 1 order. By itself it gives no happens-before: a thread that needs one takes fences or atomic accesses. After the event of
+			#code{exit} there is no other, but until the process has ended the other threads may still access memory, and that may be UB
+		#item(n: 4)
+			#emph{A known hole}: a #code{write} is 1 event, but when 2 threads write to 1 pipe, Linux may mix the octets of long writes (above #code{PIPE_BUF}, 4096).
+			The order of the events says nothing of the order of the octets then
 
 #section{Start}
 	#list(indexed: #t)

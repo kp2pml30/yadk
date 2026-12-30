@@ -82,7 +82,7 @@
 		],
 		[
 			"exit-without-the-write-in-the-trace",
-			"(pr (linux_amd64_exitEvent mz) (pr (raw_sent X) mz))",
+			"(pr (linux_amd64_exitEvent mz) (pr (raw_sent u1 X) mz))",
 			"(pr (linux_amd64_exitEvent mz) mz)"
 		]
 	],
