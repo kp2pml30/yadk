@@ -22,15 +22,15 @@ name of a theorem, such as #code{add_1}, stands for its proof
 				code ret (k => span_range a A q * span_range b B r * (E. D2 span_range o D2 1) * R)")
 			(let one (const 64 1))
 			(let at (int_shl 3 i))
-			(let (x SA1) (span_load 64 a at na SA add_1))
-			(let (y SB1) (span_load 64 b at na SB add_2))
+			(let (x SA1) (span_load 64 1 a at na SA add_1))
+			(let (y SB1) (span_load 64 1 b at na SB add_2))
 			(let xy (int_add x y))
 			(let c1 (int_ltu xy x))
 			(let cw (int_zext 64 c))
 			(let z (int_add xy cw))
 			(let c2 (int_ltu z xy))
 			(let c3 (int_or c1 c2))
-			(let ((D1 seq) (SO1 (span_range o D1 1))) (span_store 64 o at z na SO add_3))
+			(let ((D1 seq) (SO1 (span_range o D1 1))) (span_store 64 1 o at z na SO add_3))
 			(let j (int_add i one))
 			(let more (int_ltu j n))
 			(branch more
@@ -99,4 +99,3 @@ name of a theorem, such as #code{add_1}, stands for its proof
 		#item
 			#code{value} is about itself, through slots. It is no circle: a ghost #code{ref_slotAlways} holds the name #code{lisp} and not the
 			formula, and #code{code} is about fewer jumps (#ref{ADR28.12})
-
