@@ -8,6 +8,7 @@
 (define sys-shmget 29)
 (define sys-shmat 30)
 (define sys-shmctl 31)
+(define sys-alarm 37)
 (define sys-fork 57)
 (define sys-wait 61)
 (define rounds 200000)
@@ -70,6 +71,8 @@
 	(let removed (linux_amd64_ask sys-shmctl id 0 0 0))
 	(let pid (linux_amd64_ask sys-fork 0 0 0 0))
 	(check 3 (< pid (<< 1 31)))
+	# after a check that fails the other process would wait for ever
+	(let alarmed (linux_amd64_ask sys-alarm 20 0 0 0))
 	(jump contend (a pid (if (= pid 0) 2 1))))
 (block contend (a pid bit)
 	(updates 10 a 1 bit)

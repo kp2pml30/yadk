@@ -128,7 +128,7 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 		#item
 			A span whose cells are all free after its sweep goes back to the runs (#ref{YH1.7}), so a span of any other class can be cut from it
 		#item
-			A maker is a safepoint first (#ref{YH7.1}), and takes the cell after it. So the new object is made by the copy of the phase that
+			The slow path of a maker is a safepoint first (#ref{YH7.1}), and takes the cell after it. So the new object is made by the copy of the phase that
 			the thread goes on with, and is no root of that safepoint
 
 #section{Marks}
