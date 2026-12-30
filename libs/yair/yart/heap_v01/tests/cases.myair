@@ -41,6 +41,7 @@
 	(when (= case 5) (jump twice (th 0)))
 	(when (= case 6) (jump keep-start (th 0)))
 	(when (= case 7) (jump mixed (th 0)))
+	(when (= case 9) (jump sparse (th 0)))
 	(linux_amd64_exit 9))
 
 # -- 0: each size from 0 to 9000 octets, twice as octets and as slots, all 0 but what a Klass says; the numbers of the classes
@@ -312,4 +313,36 @@
 # a collection takes 4 numbers of the phase at least
 (block few (th born)
 	(check 101 (< (- (get (get th thread heap) heap done) (keeps th n)) 60))
+	(linux_amd64_exit 0))
+
+# -- 9: 1000 live objects of 9000 octets, each in a unit of its own, beside 2000 dropped ones, in few collections. Then all are dropped, a request that is refused, and
+# many small dropped ones in few units
+
+(block sparse (th born)
+	(let k (+ (keeps th image) (offset klasses big)))
+	(at! (+ k 8) (shape 0 1 9000))
+	(jump heap-make (th k (root th 1) (addr sparse-made))))
+(block sparse-made (th born o)
+	(check 3 (!= o 0))
+	(let i (keeps th i))
+	(when (< i 1000) (at! (slot o 0) (at (root th 0))) (at! (root th 0) o))
+	(keeps! th i (+ i 1))
+	(when (< i 3000) (jump sparse (th born)))
+	(check 110 (< (get (get th thread heap) heap done) 100))
+	(at! (root th 0) 0)
+	(jump heap-collect (th (+ th saved) (addr refuse))))
+(block refuse (th born)
+	(jump heap-make-plain (th (- (<< 1 29) 1) (- (<< 1 32) 1) (+ th saved) (addr refused))))
+(block refused (th born o)
+	(check 111 (= o 0))
+	(keeps! th i 0)
+	(jump small (th born)))
+(block small (th born)
+	(jump heap-make (th (+ (keeps th image) (offset klasses leaf)) (+ th saved) (addr small-made))))
+(block small-made (th born o)
+	(check 3 (!= o 0))
+	(let i (+ (keeps th i) 1))
+	(keeps! th i i)
+	(when (< i 2000000) (jump small (th born)))
+	(check 112 (<= (get (get th thread heap) heap octets) least-goal))
 	(linux_amd64_exit 0))

@@ -6,7 +6,7 @@
 (define steps 0)
 # how many objects a thread keeps to scan at most, before their spans go to the queue; not above `grey-room`
 (define greys 7168)
-# how many objects a maker scans at most in the place of another thread
+# after how many objects a maker that helps to mark stops, but for the grey ones in the rest of the span that it goes through
 (define step-objects 1024)
 # the least goal in octets, and how many units are asked of the system at once
 (define least-goal #x400000)

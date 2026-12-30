@@ -33,8 +33,7 @@
 	(if (= phase phase-mark)
 		(begin (let did (call help-mark (th (<< 1 62)))) (when (= did 1) (jump heap-go (th))))
 		(begin (let did (call help-sweep (th))) (when (= did 1) (jump heap-go (th)))))
-	(when (!= (now h) w) (jump heap-go (th)))
-	(heap-wait th))
+	(jump heap-others (th)))
 
 # before a call that may wait: the thread doesn't touch its state or an object until it comes back by `heap-unpark`, which knows what was saved
 (block heap-park (th roots-end (ret (code (bv 64) (bv 64)))) (from-program th roots-end ret heap-parking))
