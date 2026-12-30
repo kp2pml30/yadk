@@ -15,9 +15,10 @@
 (define black 3)
 (define no-marks #xFFFFFFFFFFFFFFF8)
 
-# LEFT is the count of spans not swept, STARTED and DONE the numbers of the last collection that started and of the last one that marked all. Objects are in
-# the REACH octets from LOW on. What is taken of the system ends at END, what may be taken at LAST, and from FRESH on nobody has written but the heads of runs.
-# Each list of spans is circular and named by its last one. TABLE has 4 octets for each unit from BASE on, and 1 entry before them
+# LEFT is the count of spans not swept, STARTED and DONE the numbers of the last collection that started and of the last one that marked all. MARKED is the octets of
+# the objects scanned, and from `sweep` on those of the cells that stay in the spans swept so far. Objects are in the REACH octets from LOW on. What is taken of the
+# system ends at END, what may be taken at LAST, and from FRESH on nobody has written but the heads of runs. Each list of spans is
+# circular and named by its last one. TABLE has 4 octets for each unit from BASE on, and 1 entry before them
 (struct heap pages lock phase threads queue scanners spans octets left goal marked started done klass-klass base low reach end last table fresh first ret
 	(unswept #x140) (partial #x140) (full #x140) (bins #x340))
 # FREE is the list of free cells, stale while a thread owns the span
@@ -27,9 +28,9 @@
 
 # PHASE is the thread's copy; THEN is the block that goes on when no phase stands in the way. In a maker KLASS is that of the new object, SECOND its 2nd word, and
 # PLAIN 1 while the object is a Klass that another one is made of. ASKED is the number of the phase at the start, FREED the units its sweeps have freed, SHORT 1 if the
-# system gave none
-(struct thread (free #x138) (own #x138) heap phase state next prev roots-end ret then klass second plain cell class units asked helped short freed wanted n made failed
-	(pad 224) (saved #x1FC00)
+# system gave none, ALLOWED 1 if the next span may be above the goal
+(struct thread (free #x138) (own #x138) heap phase state next prev roots-end ret then klass second plain cell class units asked helped short freed allowed wanted n made
+	failed (pad 216) (saved #x1FC00)
 	(bin-frame 128) (run-out-frame 128) (run-in-frame 128) (take-frame 128) (put-frame 128) (shade-frame 128) (scan-frame 256) (mark-frame 128)
 	(sweep-frame 128) (settle-frame 128) (help-frame 128) (stand-frame 128) (grey #xF000))
 (define thread-octets #x30000)
@@ -49,6 +50,8 @@
 (macro (now h) (mem_raw_load (field h heap phase) 8 acq))
 (macro (born-of th) (if (= (>> (- (phase-of (get th thread phase)) phase-mark) 1) 0) black 0))
 (macro (words-to a end x) (loop words ((p a)) (when (!= p end) (at! p x) (words (+ p 8)))))
+# the system has to find the memory of these new pages now, and not in a collection
+(macro (touch a end) (loop touches ((p a)) (when (!= p end) (at! p 0) (touches (+ p 4096)))))
 (macro (go-to ret x y) (jump-indirect (code_ptr_code (code (bv 64) (bv 64)) ret) (x y)))
 (macro (made-at ret x y z) (jump-indirect (code_ptr_code (code (bv 64) (bv 64) (bv 64)) ret) (x y z)))
 # THEN if the word V names an object
@@ -62,6 +65,7 @@
 # the state of a new thread, in memory that may hold anything
 (macro (begin-thread th h)
 	(begin
+		(touch th (+ th thread-octets))
 		(when (= zeroed 0) (words-to th (+ th saved) 0))
 		(set th thread heap h)
 		(set th thread phase (now h))
@@ -685,6 +689,13 @@
 	(let c (get th thread class))
 	(let first (+ s (size span)))
 	(let cell (if (= c classes) (get th thread cell) (class-size c)))
+	# a collection writes to all of a small span, but only reads the slots of a large one: that takes no page, but a table of the system for each 2 MiB
+	(if (= c classes)
+		(loop tables ((p first))
+			(let last (- (+ first cell) 8))
+			(let _ (at (if (< p last) p last)))
+			(when (< p last) (tables (+ p #x200000))))
+		(touch dirty (+ s unit)))
 	(let cells (if (= c classes) 1 (int_divu (- unit (size span)) cell)))
 	(set s span class c) (set s span units (get th thread units))
 	(set s span cell cell) (set s span cells cells)

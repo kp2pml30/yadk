@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The heap in ELFs and WASM modules of the baseline compiler: cases.myair as a program of 1 thread, driver.myair with several threads by random numbers
+# The heap in ELFs and WASM modules of the baseline compiler: cases.myair as a program of 1 thread, driver.myair with several threads by random numbers,
+# pages.myair for the memory that a collection needs
 # Usage: check.sh [YA-ELAB [BASELINE [SEEDS [TURNS]]]], where BASELINE is the compiler, else it is built. With a wasmtime as WASMTIME or in the PATH
 set -euo pipefail
 source "$(dirname "$0")/../../../../../elab/limited.sh"
@@ -52,6 +53,7 @@ for p in linux_amd64 wasip1; do
 	expand "$dir/$p.yair" $heap/{$p,classes,heap}.myair $(pages $p) & pids+=($!)
 	build cases-$p $p $heap/{$p,classes,tests/cases,heap,threads}.myair & pids+=($!)
 done
+build pages linux_amd64 $heap/{linux_amd64,classes,tests/pages,heap,threads}.myair & pids+=($!)
 all_of "${pids[@]}"
 pids=()
 driver steps linux_amd64 1 3 1 '#x80000' 1023 & pids+=($!)
@@ -78,6 +80,7 @@ for case in 0 1 2 3 5 6 7 8; do expect 0 $case "$dir/cases-linux_amd64"; done
 # little memory, so that there is an end
 (ulimit -v 300000 && expect 0 4 "$dir/cases-linux_amd64")
 for case in {0..8}; do expect 0 $case "${run_module[@]}" "$dir/cases-wasip1"; done
+expect 0 "" "$dir/pages"
 for ((seed = 1; seed <= seeds; seed++)); do
 	for name in steps every whole; do expect 0 "$seed $turns" "$dir/$name"; done
 	for name in module module-whole; do expect 0 "$seed $turns" "${run_module[@]}" "$dir/$name"; done
