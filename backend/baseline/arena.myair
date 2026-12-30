@@ -197,6 +197,8 @@
 	longest
 	# a comparison that waits for the next item: its op, or 0
 	held held-x held-y held-z
+	# for a comparison whether it is to be the other way round, and the width of its operands if they have signs
+	inverted held-width
 	# FAST of the header, for an ELF only; and 8 while the op at work is one of 32 bits, whose result needs no `narrow` then
 	fast short
 	# the names whose last use is in the record at work, or `names`: its b, also if that is free already; b as long as its register is to be free before the op

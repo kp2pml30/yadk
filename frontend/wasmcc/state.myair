@@ -35,7 +35,8 @@
 (struct func type block module place module-name module-size name name-size)
 (struct global type mutable imported value)
 # an operand: its type, and its name + the run that knows it << 12. In another run it is only in the frame. A local has only the 2nd word
-(struct value type at)
+# If BIT is 1 the name has 1 bit, which is the i32
+(struct value type at bit (pad 8))
 # locals of 1 type, up to the number END, which is not included; the 1st group begins behind the parameters
 (struct group end type)
 # RESULT is 0 or the type; HEIGHT that of the operands at its start; ENDLESS is 1 behind a jump; LABEL the block to jump to, 0 for none yet; OTHER the block of the
@@ -50,7 +51,7 @@
 
 # -- The records, as ../../backend/baseline/README.md has them
 
-(struct header version blocks rank to heap small (pad 16))
+(struct header version blocks rank to heap small fast (pad 8))
 (struct record op n e a b c d v)
 (define op-block 0)
 (define op-const 1)
@@ -157,12 +158,14 @@
 	controls control
 	# whether the place can be reached; the number of the run, which is a block of the output, and the next name in it; and the op at work
 	live run names op
+	# the names of the size and of the start of the memory, each with its run as in `value`
+	known-size known-memory
 	(section-rows (* 12 8)) (rows (* 69 8)) (ways (* 18 8)) (ops (* 192 8))
 	(octet-frame 64) (read-unsigned-frame 64) (read-signed-frame 64) (read-type-frame 64) (read-name-frame 64) (read-limits-frame 64) (name-end-frame 64) (constant-frame 64)
 	(next-node-frame 64) (read-table-frame 64) (read-memory-frame 64) (read-global-frame 64) (add-func-frame 64)
 	(lack-frame 64) (record-frame 128) (made-frame 128) (with-list-frame 128) (put-frame 128) (go-frame 64)
 	(slot-place-frame 64) (load-slot-frame 128) (store-slot-frame 64) (load-field-frame 64) (store-field-frame 64) (store-raw-frame 128) (address-frame 128) (store-text-frame 128)
-	(fetch-frame 64) (local-type-frame 64) (flush-frame 64) (start-block-frame 64) (trap-if-frame 64)
+	(fetch-frame 64) (fetch-bit-frame 64) (inverse-frame 64) (field-of-memory-frame 64) (local-type-frame 64) (flush-frame 64) (start-block-frame 64) (trap-if-frame 64)
 	(pop-frame 64) (push-frame 64) (dead-frame 64) (label-frame 64) (leave-frame 64) (pop-arguments-frame 64) (enter-frame 128) (ask-runtime-frame 64) (access-frame 64)
 	(open-control-frame 64) (branch-type-frame 64) (give-back-frame 64) (bit-frame 64) (block-type-frame 64) (map-frame 64) (floats-frame 64) (fill-ops-frame 64)
 	(look-up-frame 64) (leave-to-frame 128))
@@ -307,20 +310,49 @@
 		(when (> (get (group middle) group end) i) (halves low (+ middle 1)))
 		(halves (+ middle 1) high)))
 
+# the 8 octets of `ctx` at OFFSET, a field of the memory, which this run loads once; the word at KNOWN has the name. Only `memory-grow` changes them, and a new run comes behind that
+(procedure field-of-memory (arena field-of-memory-frame) (bv 64) (A offset known)
+	(let at (get known word it))
+	(when (= (>> at 12) (state run)) (when (!= (mask 12 at) 0) (return (mask 12 at))))
+	(let x (call load-field (A offset)))
+	(set known word it (as-known x))
+	(return x))
+# the bit that is 1 if T is 0
+(procedure inverse (arena inverse-frame) (bv 64) (A t)
+	(constant! then 1 0)
+	(let x (call made (A op-eq 0 t then 0)))
+	(return x))
 # the name of the operand I, which it gets now if this run has none for it
 (procedure fetch (arena fetch-frame) (bv 64) (A i)
 	(let p (operand i))
 	(let at (get p value at))
-	(when (= (>> at 12) (state run)) (when (!= (mask 12 at) 0) (return (mask 12 at))))
+	(when (= (>> at 12) (state run))
+		(when (!= (mask 12 at) 0)
+			(when (= (get p value bit) 0) (return (mask 12 at)))
+			(let z (call made (A op-zext 32 (mask 12 at) 0 0)))
+			(set (operand i) value at (as-known z))
+			(set (operand i) value bit 0)
+			(return z)))
 	(let x (call load-slot (A (slot i) (get p value type))))
 	(set (operand i) value at (as-known x))
 	(return x))
+# the name of a bit, whether the operand I isn't 0
+(procedure fetch-bit (arena fetch-bit-frame) (bv 64) (A i)
+	(let p (operand i))
+	(let at (get p value at))
+	(when (= (get p value bit) 1) (when (= (>> at 12) (state run)) (return (mask 12 at))))
+	(let x (call fetch (A i)))
+	(constant! there 32 0)
+	(let is-0 (call made (A op-eq 0 x there 0)))
+	(let is (call inverse (A is-0)))
+	(return is))
 # all operands to the frame
 (procedure flush (arena flush-frame) none (A)
 	(loop flush-each ((i (state clean)))
 		(when (< i (state height))
 			(let p (operand i))
-			(call store-slot (A (slot i) (get p value type) (mask 12 (get p value at))))
+			(let x (call fetch (A i)))
+			(call store-slot (A (slot i) (get (operand i) value type) x))
 			(flush-each (+ i 1))))
 	(when (< (state clean) (state height)) (state! clean (state height)))
 	(return))
@@ -330,6 +362,7 @@
 	(let p (operand i))
 	(set p value type type)
 	(set p value at (as-known x))
+	(set p value bit 0)
 	(when (< i (state clean)) (state! clean i))
 	(state! height (+ i 1))
 	(when (< (state most-height) (state height)) (state! most-height (state height)))

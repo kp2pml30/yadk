@@ -293,7 +293,7 @@
 	(when (!= (state held) 0)
 		(when (if (< op up) 1 (is-float op))
 			(unless
-				(if (<= (- (state held) op-add) 1) (is-behind-sum op) (if (= op op-branch) (= (item b) (state held-x)) 0))
+				(if (<= (- (state held) op-add) 1) (is-behind-sum op) (if (= op op-branch) (= (item b) (state held-x)) (stays-held op)))
 				(jump flush (A)))))
 	(jump go (A)))
 
