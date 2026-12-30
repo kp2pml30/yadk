@@ -1,0 +1,19 @@
+import "c20.mm0";
+import "../raw/imm.mm0";
+
+--| Objects over IMM: the model between `object` and `raw`. A graph of an object program that is consistent as IMM asks,
+--| over locations of objects. The lowering to raw memory has to give such a graph for each run of the lowered program;
+--| Theorem 2 of the paper that `object.mm0` names says that the object program then reaches it.
+--| Here is the part of that theorem without steps: IMM-consistent is C20-consistent
+def object_imm (G: class): wff = $ imm_consistent G ∧ (wf_new G ∧ typed G ∧ fresh G) $;
+--| `sw` of XC20 is in `sw` of IMM, and so is `hb`
+theorem object_sw_imm (G: class): $ ex_wf G → object_sw G ⊆ imm_sw G $;
+theorem object_hb_imm (G: class): $ ex_wf G → object_hb G ⊆ imm_hb G $;
+theorem object_rhb_imm (G: class): $ ex_wf G → object_rhb G ⊆ imm_hb G $;
+--| Coherence of IMM, with all of `hb`, gives that of XC20, with `rhb`
+theorem imm_coherent_object (G: class): $ imm_consistent G → object_coherent G $;
+--| Atomicity of IMM leaves the updates out that coherence forbids inside 1 thread
+theorem imm_atomic_object (G: class): $ imm_consistent G → object_atomic G $;
+theorem object_imm_consistent (G: class): $ object_imm G → object_consistent G $;
+--| A race by `hb` of IMM is a race by `hb` of XC20: IMM orders more
+theorem imm_race_object (G: class) (a b: set): $ ex_wf G → ex_race G (imm_hb G) a b → ex_race G (object_hb G) a b $;

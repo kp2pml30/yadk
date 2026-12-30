@@ -1,12 +1,12 @@
 (define-library (model memory tests raw)
 	(import (owl toplevel)
 		(core file)
-		(prefix (only (model memory raw raw) F) model/memory/raw/raw:)
+		(prefix (only (model memory raw reuse) F) model/memory/raw/reuse:)
 		(prefix (only (model memory exec trace) F) model/memory/exec/trace:))
 	(export F)
 	(begin
 		(define F (unit "model/memory/tests/raw"))
-		(import-unit F model/memory/raw/raw:F)
+		(import-unit F model/memory/raw/reuse:F)
 		(import-unit F model/memory/exec/trace:F)
 		(theorem F pub sw_is_hb ((G class) (a b set)) #"related (imm_sw G) a b → related (imm_hb G) a b"
 			(proof
@@ -45,4 +45,14 @@
 				(c #"raw_consistent empty_class" raw_consistent_empty)
 				(r #"runs P empty_class" runs_empty)
 				(n #"¬ raw_ub empty_class" raw_no_ub_empty)
-				(by taut c r n)))))
+				(by taut c r n)))
+		(theorem F pub empty_no_reuse ((O class)) #"¬ raw_reuse empty_class O"
+			(proof
+				(o #"raw_own empty_class x ↔ x ∈ ex_access empty_class ∧ ¬ x ∈ ex_init empty_class" Lbiid)
+				(m #"x ∈ ex_access empty_class ↔ x ∈ ex_R empty_class ∨ x ∈ ex_W empty_class" in_ex_access)
+				(nr #"¬ x ∈ ex_R empty_class" read_none)
+				(nw #"¬ x ∈ ex_W empty_class" write_none)
+				(k #"raw_own empty_class x ∧ raw_own empty_class y → ¬ raw_overlap O (ex_loc empty_class x) (ex_loc empty_class y)" (by taut o m nr nw))
+				(g #"∀ x ∀ y (raw_own empty_class x ∧ raw_own empty_class y → ¬ raw_overlap O (ex_loc empty_class x) (ex_loc empty_class y))" (!! ax_gen x (!! ax_gen y k)))
+				(a #"∀ x ∀ y (raw_own empty_class x ∧ raw_own empty_class y → ¬ raw_overlap O (ex_loc empty_class x) (ex_loc empty_class y)) → ¬ raw_reuse empty_class O" raw_apart_no_reuse)
+				(by taut g a)))))

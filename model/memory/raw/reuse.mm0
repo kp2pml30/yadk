@@ -1,0 +1,35 @@
+import "raw.mm0";
+
+--| Reuse of octets, an addition of this project to IMM. `raw` compares locations by equality: a read takes its value
+--| from 1 write of its own location. `O` says which locations have a common octet; the 2 conditions below are undefined
+--| behaviour, and without them no read depends on a write of another location, so memory may be given another shape
+--| where the accesses are ordered and a write comes before the first read.
+--| The locations `L` and `M` are not the same and have a common octet
+def raw_overlap (O L M: class): wff = $ ¬ L = M ∧ (related O L M ∨ related O M L) $;
+--| An access of a thread, not an init write
+def raw_own (G: class) (a: set): wff = $ a ∈ ex_access G ∧ ¬ a ∈ ex_init G $;
+--| `a` and `b` access locations that overlap, 1 of them writes, and happens-before doesn't order them
+def raw_mixed_at (G O: class) (a b: set): wff = $ (raw_own G a ∧ raw_own G b) ∧ (a ∈ ex_W G ∨ b ∈ ex_W G) ∧
+  raw_overlap O (ex_loc G a) (ex_loc G b) ∧ (¬ related (imm_hb G) a b ∧ ¬ related (imm_hb G) b a) $;
+def raw_mixed (G O: class) (.x .y: set): wff = $ ∃ x ∃ y raw_mixed_at G O x y $;
+--| The read `b` is after the write `a` of an overlapping location, with no write of the location of `b` between them
+def raw_stale_at (G O: class) (a b: set) (.v: set): wff = $ ((raw_own G a ∧ a ∈ ex_W G) ∧ (raw_own G b ∧ b ∈ ex_R G)) ∧
+  raw_overlap O (ex_loc G a) (ex_loc G b) ∧ related (imm_hb G) a b ∧
+  ¬ ∃ v ((v ∈ ex_W G ∧ ex_loc G v = ex_loc G b) ∧ (related (imm_hb G) a v ∧ related (imm_hb G) v b)) $;
+def raw_stale (G O: class) (.x .y: set): wff = $ ∃ x ∃ y raw_stale_at G O x y $;
+--| Undefined behaviour of reuse: a consistent graph in which octets are mixed, or read stale
+def raw_reuse (G O: class): wff = $ raw_consistent G ∧ (raw_mixed G O ∨ raw_stale G O) $;
+theorem raw_mixed_of (G O: class) (a b: set): $ raw_mixed_at G O a b → raw_mixed G O $;
+theorem raw_stale_of (G O: class) (a b: set): $ raw_stale_at G O a b → raw_stale G O $;
+theorem raw_reuse_consistent (G O: class): $ raw_reuse G O → raw_consistent G $;
+--| Without stale reads, a read after a write of an overlapping location has a write of its own location between them
+theorem raw_fresh_between (G O: class) (a b: set) {v: set}: $ ¬ raw_stale G O →
+  ((raw_own G a ∧ a ∈ ex_W G) ∧ (raw_own G b ∧ b ∈ ex_R G)) ∧ raw_overlap O (ex_loc G a) (ex_loc G b) ∧ related (imm_hb G) a b →
+  ∃ v ((v ∈ ex_W G ∧ ex_loc G v = ex_loc G b) ∧ (related (imm_hb G) a v ∧ related (imm_hb G) v b)) $;
+--| Without mixing, 2 accesses of overlapping locations, 1 of them a write, are ordered
+theorem raw_mixed_ordered (G O: class) (a b: set): $ ¬ raw_mixed G O →
+  (raw_own G a ∧ raw_own G b) ∧ (a ∈ ex_W G ∨ b ∈ ex_W G) ∧ raw_overlap O (ex_loc G a) (ex_loc G b) →
+  related (imm_hb G) a b ∨ related (imm_hb G) b a $;
+--| The stricter rule, that no 2 accesses of threads overlap at all, leaves no undefined behaviour of reuse
+theorem raw_apart_no_reuse (G O: class) {x y: set}:
+  $ ∀ x ∀ y (raw_own G x ∧ raw_own G y → ¬ raw_overlap O (ex_loc G x) (ex_loc G y)) → ¬ raw_reuse G O $;

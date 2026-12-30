@@ -1,4 +1,4 @@
-import "../raw/raw.mm0";
+import "../raw/reuse.mm0";
 import "../exec/trace.mm0";
 
 theorem sw_is_hb (G: class) (a b: set): $ related (imm_sw G) a b → related (imm_hb G) a b $;
@@ -10,3 +10,5 @@ theorem na_write_no_release (G: class) (a: set): $ a ∈ imm_Wrel G → ¬ ex_or
 theorem hb_not_back (G: class) (a b: set): $ raw_consistent G → related (imm_hb G) a b → ¬ related (imm_eco G) b a $;
 --| The graph with no events is a consistent run of each program, with no undefined behaviour
 theorem empty_raw_run (P: class): $ (raw_consistent empty_class ∧ runs P empty_class) ∧ ¬ raw_ub empty_class $;
+--| It has no undefined behaviour of reuse either, whatever overlaps
+theorem empty_no_reuse (O: class): $ ¬ raw_reuse empty_class O $;
