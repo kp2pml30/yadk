@@ -45,7 +45,10 @@
           mm0CSource = pkgs.applyPatches {
             name = "mm0-c-source";
             src = inputs.mm0;
-            patches = [ ./support/patches/mm0-c-dummy-matched-twice.patch ];
+            patches = [
+              ./support/patches/mm0-c-dummy-matched-twice.patch
+              ./support/patches/mm0-c-bound-arguments.patch
+            ];
           };
         in
         {
@@ -176,7 +179,8 @@
           mm0-c = pkgs.stdenv.mkDerivation {
             pname = "mm0-c";
             version = inputs.mm0.shortRev;
-            # 2 dummies of a definition in the MMB can't match 1 of the .mm0: upstream's pull request 212
+            # 2 dummies of a definition in the MMB can't match 1 of the .mm0, and a term has the variables of its bound
+            # arguments: upstream's pull requests 212 and 221
             src = mm0CSource;
             sourceRoot = "${mm0CSource.name}/mm0-c";
             dontConfigure = true;
@@ -279,6 +283,10 @@
               [[ $got == "$want" ]] || { echo "$name: mm0-c says $got"; exit 1; }
             done
             grep -q '^fail dummy_collapse$' results
+            # a proof that mm0-rs doesn't write: from `is x` follows `al x (is x)`, by an axiom for a `p` without `x`
+            code=0
+            ${mm0-c}/bin/mm0-c ${./tools/tests/mm0-c/bound-argument.mmb} <${./tools/tests/mm0-c/bound-argument.mm0} || code=$?
+            ((code == 255)) || { echo "bound-argument: mm0-c exit $code, not 255"; exit 1; }
             cp results $out
           '';
 

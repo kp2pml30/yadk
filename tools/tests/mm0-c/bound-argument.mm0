@@ -1,0 +1,7 @@
+delimiter $ ( ) $;
+strict provable sort wff;
+sort set;
+term al {x: set} (p: wff x): wff;
+term is {x: set}: wff x;
+axiom ax5 {x: set} (p: wff): $ p $ > $ al x p $;
+theorem bad {x: set}: $ is x $ > $ al x (is x) $;
