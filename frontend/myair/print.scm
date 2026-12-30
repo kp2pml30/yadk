@@ -5,7 +5,8 @@
 	(begin
 		# each has the characters R behind it
 		(define (text s r) (foldr cons r (string->list s)))
-		(define (line depth r) (cons #\newline (foldr cons r (map (λ (_) #\tab) (iota 0 1 depth)))))
+		# deeper than 16 no line is moved further: the text of a deep nest would be quadratic
+		(define (line depth r) (cons #\newline (foldr cons r (map (λ (_) #\tab) (iota 0 1 (min depth 16))))))
 		(define (item i depth r)
 			(define (arm items r)
 				(line (+ depth 1)
