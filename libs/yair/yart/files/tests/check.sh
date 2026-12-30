@@ -21,7 +21,7 @@ expand "$dir/linux_amd64-stress.yair" $heap/tests/stress.myair $heap/heap.myair 
 expand "$dir/wasip1-stress.yair" $heap/tests/wasip1-stress.myair $heap/heap.myair libs/yair/{freelist/freelist,yart/pages/wasip1}.myair & pids+=($!)
 baseline=${2:-$dir/baseline}
 if [[ -z ${2:-} ]]; then
-	{ expand "$dir/baseline.yair" backend/baseline/{parts,arena,start,alone,main,loop,amd64,wasm,objects,lisp}.myair \
+	{ expand "$dir/baseline.yair" backend/baseline/{parts,arena,start,alone,main,loop,amd64,wasm,objects,lisp}.myair libs/yair/yart/heap_v01/classes.myair \
 		&& "$lisp" -I elab -I . cmd/yc.scm "$dir/baseline.yair" "$baseline" && chmod +x "$baseline"; } & pids+=($!)
 fi
 all_of "${pids[@]}"

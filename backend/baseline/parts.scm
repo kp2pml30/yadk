@@ -83,6 +83,7 @@
 	(define wasm-rows (table-of 'wasm-rows))
 	(define (row-name op) (let ((p (assv op rows))) (if p (cdr p) (error "parts: no row " op))))
 	(define up (value 'up 0))
+	(define (maker? op) (pair? (filter (λ (o) (= op (value o 0))) '(op-new op-new-klass op-new-with-klass))))
 	# the lengths that a lowering has names for, to be put into what it pushes
 	(define (lengths-of begins)
 		(define paid? (within? 'a-charge begins))
@@ -95,8 +96,8 @@
 					(else r)))
 			'() (cdr begins)))
 
-	# the items XS of a lowering, where `of-known-sizes` is around those that take the 1st way of their row: a slot or the sizes of a new object
-	# are constants that were pushed since the last item that sets another name. The sizes of rank 2 are below 2^32 by `a-count`
+	# the items XS of a lowering, where `of-known-sizes` is around those that take the 1st way of their row: a slot is a constant that was pushed since the last
+	# item that sets another name. The counts of a new object may be known too, but the image may have no room for their Klass
 	(define (marked xs op)
 		(define ops-of-slots (list (value 'op-get 0) (value 'op-set 0)))
 		(define const (value 'any-const 0))
@@ -108,8 +109,6 @@
 						((memq h '(begin local items)) (loop (append (cdr x) (cdr xs)) names))
 						((and (eq? h 'push) (= o const)) (keep x (cons (list-ref x 3) names)))
 						((and (eq? h 'push) (memv o ops-of-slots) (known? (list-ref x 5) names)) (keep (list 'of-known-sizes x) '()))
-						((and (eq? h 'push-long) (= o (value 'op-new 0)) (known? (list-ref x 3) names) (known? (list-ref x 4) names))
-							(keep (list 'of-known-sizes x) '()))
 						((memq h '(push push-long push-list)) (keep x '()))
 						((expanded x) => (λ (y) (loop (cons y (cdr xs)) names)))
 						(else (keep x names)))))))
@@ -193,10 +192,11 @@
 					'() (times (cadr len)) (times (caddr len)))))
 		(define (pushes l op)
 			(if (and (pair? l) (eq? (car l) 'if)) (most (pushes (caddr l) op) (pushes (cadddr l) op)) (all (if knows (marked l op) l) 'lowering op '())))
-		# which op of rank 0 behind the other ranks it is, those on floats and then those on memory, or #false
+		# which op of rank 0 behind the other ranks it is, those on floats, those on memory and then `op-image`, or #false
 		(define (behind-of op)
 			(define (among first n) (let ((k (- op (value first 0)))) (and (<= 0 k) (< k (value n 0)) k)))
-			(or (among 'op-float-1 'floats) (let ((k (among 'op-cas 'atomics))) (and k (+ (value 'floats 0) k)))))
+			(if (= op (value 'op-image 0)) (+ (value 'floats 0) (value 'atomics 0))
+				(or (among 'op-float-1 'floats) (let ((k (among 'op-cas 'atomics))) (and k (+ (value 'floats 0) k))))))
 		# in the table for WASM a 2nd arm is behind the ops of rank 0, and behind the end those
 		(define (name-of op)
 			(let ((i (cond ((= op (value 'op-arm 0)) up) ((behind-of op) => (λ (k) (+ up 2 k))) (else op))))
@@ -209,7 +209,7 @@
 							(add (list (car none) '() '(8 0) '(8 0))
 								(cond
 									((= k (value 'op-branch 0)) (fixed size 0 1 0 1))
-									((or (= op (value 'op-new 0)) (memv k (map (λ (o) (value o 0)) '(op-jump op-jump-indirect op-exit)))) (fixed size 0 0 0 -1))
+									((or (maker? op) (memv k (map (λ (o) (value o 0)) '(op-jump op-jump-indirect op-exit)))) (fixed size 0 0 0 -1))
 									(else (fixed size 0 0 0 0))))))
 					# the end of an arm is on the account of its branch
 					((= op (value 'op-branch 0)) (add (code name op) (code (name-of (value 'op-arm 0)) op)))
@@ -283,7 +283,7 @@
 						all))
 				((= k (value 'op-block 0)) '((block 0 0 #false)))
 				((= k (value 'op-branch 0)) '((other 1 1 #false)))
-				((or (= op (value 'op-new 0)) (memv k (map (λ (o) (value o 0)) '(op-jump op-jump-indirect op-exit)))) '((other 0 0 #true)))
+				((or (maker? op) (memv k (map (λ (o) (value o 0)) '(op-jump op-jump-indirect op-exit)))) '((other 0 0 #true)))
 				(else (list plain)))))
 	# how many items are at most below one with a lowering, from the start of OP on
 	(define (height op final)
@@ -346,7 +346,7 @@
 						(error "parts: more than 2 blocks: " (cadr l)))))))
 
 	(define start (value 'op-start 0))
-	(define cursors (map (λ (o) (value o 0)) '(op-fill op-outwards op-load-names op-put-words op-collect op-again op-save op-bring op-collect-here)))
+	(define cursors (map (λ (o) (value o 0)) '(op-fill op-outwards op-load-names op-put-words op-collect op-save op-bring op-collect-here)))
 	(define finals (list 0 up start -1))
 	(define tables (map (λ (final) (costs-for final #true)) finals))
 	(define table (foldr append '() (map cdr tables)))
@@ -362,7 +362,7 @@
 	(for-each (λ (final) (for-each (λ (op) (check-row op final)) ops)) finals)
 	(list (car sums) table (filter (λ (r) (or (< (car r) start) (<= (value 'op-seal 0) (car r)))) (car sums)) (records-of (take sums 3)) (records-of (list wasm))
 		(caddr (assv start table)) (caddr (assv start wasm)) (caar tables)
-		(value '(size change) 0) (value '(size branch) 0) (max (value 'head-size 0) (value '(size header) 0)) (value 'wasm-head 0) (value '(size record) 0)
+		(value '(size change) 0) (value '(size branch) 0) (max (value 'head-size 0) (value '(size header) 0)) (value 'wasm-head 0) (value 'image-tail 0) (value '(size record) 0)
 		(top-of (of-arms 1) ops) (- (quotient (value 'stack-size 0) (value '(size work) 0)) (top-of height ops))))
 
 # -- The defines
@@ -370,7 +370,7 @@
 # SMALL has the sums for an ELF from the ranks 0 and 1, WASM those for all records and WASM, RECORDS those for all records and the other
 # outputs, TABLE what each row takes, also for what is no record. OPENED is how many branches are open at most while a record is at work besides
 # those before it; the stack has ROOM left
-(define (defines-of table small records wasm start wasm-start flush change branch head wasm-head size opened room)
+(define (defines-of table small records wasm start wasm-start flush change branch head wasm-head image-tail size opened room)
 	(define (top rs f) (fold (λ (m r) (max m (f (caddr r)))) 0 rs))
 	(define (own f) (fold (λ (m r) (max m (f (cadddr r)))) 0 table))
 	(define words (/ size 8))
@@ -403,8 +403,8 @@
 		(is 'out-share-wasm (* 2 (out-share wasm)))
 		(is 'change-share (change-share small)) (is 'change-share-large (change-share all))
 		(is 'branch-share (power (* branch (top all (λ (c) (part c 2))))))
-		# what is there before the first record, and what the last item may take. A store is of 8 octets
-		(is 'out-slack (+ head (out-slack start))) (is 'out-slack-wasm (+ wasm-head (* 2 (out-slack wasm-start))))
+		# what is there before the first record, what an ELF has behind the code, and what the last item may take. A store is of 8 octets
+		(is 'out-slack (+ head image-tail (out-slack start))) (is 'out-slack-wasm (+ wasm-head (* 2 (out-slack wasm-start))))
 		(is 'change-slack (* change (+ (max (part start 1) (part wasm-start 1)) changes (* more changes-a-word))))
 		(is 'branch-slack (* branch opened))))
 

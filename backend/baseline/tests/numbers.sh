@@ -18,7 +18,7 @@ build() {
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/$1.yair" "$dir/$1"
 	chmod +x "$dir/$1"
 }
-build baseline $src/{parts,arena,start,alone,main,loop,amd64,wasm,objects,lisp}.myair
+build baseline $src/{parts,arena,start,alone,main,loop,amd64,wasm,objects,lisp}.myair libs/yair/yart/heap_v01/classes.myair
 build shape $src/tests/shape.myair
 mkdir "$dir/shapes"
 for n; do

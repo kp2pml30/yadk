@@ -13,7 +13,7 @@ fail() { echo "baseline: $*" >&2; exit 1; }
 # NAME PARTS: the compiler with this parts.myair
 build() {
 	local src=backend/baseline
-	"$lisp" -I elab -I . frontend/myair/main.scm "$2" "$src"/{arena,start,alone,main,loop,amd64,wasm,objects,lisp}.myair >"$dir/$1.yair"
+	"$lisp" -I elab -I . frontend/myair/main.scm "$2" "$src"/{arena,start,alone,main,loop,amd64,wasm,objects,lisp}.myair libs/yair/yart/heap_v01/classes.myair >"$dir/$1.yair"
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/$1.yair" "$dir/$1"
 	chmod +x "$dir/$1"
 }

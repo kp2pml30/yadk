@@ -21,7 +21,7 @@ build wasm "$dir/run.yair" "$dir/run.wasm" &
 wasm=$!
 baseline=${BASELINE:-$dir/baseline}
 if [[ ! -x $baseline ]]; then
-	expand backend/baseline/{parts,arena,start,alone,main,loop,amd64,wasm,objects,lisp}.myair >"$dir/baseline.yair"
+	expand backend/baseline/{parts,arena,start,alone,main,loop,amd64,wasm,objects,lisp}.myair libs/yair/yart/heap_v01/classes.myair >"$dir/baseline.yair"
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/baseline.yair" "$baseline"
 	chmod +x "$baseline"
 fi
