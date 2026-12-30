@@ -1,0 +1,11 @@
+import "../single/tso.mm0";
+
+theorem tso_rfe_is_rf (G: class) (a b: set): $ related (tso_rfe G) a b → related (ex_rf G) a b $;
+--| In TSO a read is not before the write it reads from, and the writes of a thread are written in its order
+theorem tso_rf_not_back (G: class) (a b: set): $ tso_consistent G → related (ex_rf G) a b → ¬ related (ex_po G) b a $;
+theorem tso_writes_in_order (G: class) (a b: set):
+  $ tso_consistent G → related (ex_po G) a b ∧ a ∈ ex_W G ∧ b ∈ ex_W G → ¬ related (ex_mo G) b a $;
+--| With 1 thread nothing is external
+theorem single_no_moe (G: class) (a b: set): $ single_consistent G → ¬ related (tso_moe G) a b $;
+--| Both models allow the graph with no events
+theorem empty_allowed: $ single_consistent empty_class ∧ tso_consistent empty_class $;
