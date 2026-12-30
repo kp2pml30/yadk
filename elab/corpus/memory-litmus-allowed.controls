@@ -89,6 +89,56 @@
 			"coherent-by-a-bound-of-any-eco",
 			"$ related H x y → ¬ y = x ∧ ¬ related (imm_eco G) y x $ > $ imm_coherent G $",
 			"$ related H x y → ¬ y = x $ > $ imm_coherent G $"
+		],
+		[
+			"sw-to-a-read-of-any-order",
+			"$ related (ex_rf G) W R $ > $ r = R → r ∈ imm_Racq G $ > $ related (imm_sw G) A R $",
+			"$ related (ex_rf G) W R $ > $ related (imm_sw G) A R $"
+		],
+		[
+			"sb-fences-both-read-zero",
+			"ex_val sb_fences_graph u8 = mz ∧ ex_val sb_fences_graph u40 = u1 $",
+			"ex_val sb_fences_graph u8 = mz ∧ ex_val sb_fences_graph u40 = mz $"
+		],
+		[
+			"lb-addr-one-with-2-dependencies",
+			"imm_addr lb_addr_one_graph = adjoin_class empty_class (pair u2 u4) ∧",
+			"imm_addr lb_addr_one_graph = adjoin_class (adjoin_class empty_class (pair u2 u4)) (pair u8 u10) ∧"
+		],
+		[
+			"lb-ctrl-one-with-2-dependencies",
+			"imm_ctrl lb_ctrl_one_graph = adjoin_class empty_class (pair u2 u4) ∧",
+			"imm_ctrl lb_ctrl_one_graph = adjoin_class (adjoin_class empty_class (pair u2 u4)) (pair u8 u10) ∧"
+		],
+		[
+			"mp-fence-with-a-race",
+			"raw_consistent mp_fence_graph ∧ ¬ raw_ub mp_fence_graph $",
+			"raw_consistent mp_fence_graph ∧ raw_ub mp_fence_graph $"
+		],
+		[
+			"mp-update-with-a-race",
+			"raw_consistent mp_update_graph ∧ ¬ raw_ub mp_update_graph $",
+			"raw_consistent mp_update_graph ∧ raw_ub mp_update_graph $"
+		],
+		[
+			"mp-chain-with-a-race",
+			"raw_consistent mp_chain_graph ∧ ¬ raw_ub mp_chain_graph $",
+			"raw_consistent mp_chain_graph ∧ raw_ub mp_chain_graph $"
+		],
+		[
+			"wrc-a-last-read-of-the-write",
+			"ex_val wrc_graph u20 = mz $",
+			"ex_val wrc_graph u20 = u1 $"
+		],
+		[
+			"publish-ok-reads-the-init-value",
+			"ex_val publish_ok_graph u8 = u1 ∧ ex_val publish_ok_graph u10 = u1 $",
+			"ex_val publish_ok_graph u8 = u1 ∧ ex_val publish_ok_graph u10 = mz $"
+		],
+		[
+			"acqrel-fence-with-a-race",
+			"raw_consistent acqrel_fence_graph ∧ ¬ raw_ub acqrel_fence_graph $",
+			"raw_consistent acqrel_fence_graph ∧ raw_ub acqrel_fence_graph $"
 		]
 	],
 	"source": [
@@ -428,6 +478,264 @@
 			],
 			"model/memory/litmus/update_fail",
 			"upfg_reads"
+		],
+		[
+			"sb-fences-both-read-zero",
+			[
+				[
+					"model/memory/litmus/sb_fences.mm0",
+					"u40 u2 kind_read mz ord_rlx u1 excl_no $",
+					"u40 u2 kind_read mz ord_rlx mz excl_no $"
+				],
+				[
+					"model/memory/litmus/sb_fences.mm0",
+					"sb_fences_po u1 u8) u2 u40) mz u2)",
+					"sb_fences_po u1 u8) mz u40) mz u2)"
+				],
+				[
+					"model/memory/litmus/sb_fences.mm0",
+					"related (ex_rf sb_fences_graph) u2 u40) $",
+					"related (ex_rf sb_fences_graph) mz u40) $"
+				],
+				[
+					"model/memory/litmus/sb_fences.scm",
+					"u40 u2 kind_read mz ord_rlx u1 excl_no\")",
+					"u40 u2 kind_read mz ord_rlx mz excl_no\")"
+				],
+				[
+					"model/memory/litmus/sb_fences.scm",
+					"sb_fences_po u1 u8) u2 u40) mz u2)",
+					"sb_fences_po u1 u8) mz u40) mz u2)"
+				],
+				[
+					"model/memory/litmus/sb_fences.scm",
+					"related (ex_rf sb_fences_graph) u2 u40)\"",
+					"related (ex_rf sb_fences_graph) mz u40)\""
+				],
+				[
+					"model/memory/litmus/sb_fences.scm",
+					"(litmus-related sb-fences 'rf 2 64)",
+					"(litmus-related sb-fences 'rf 0 64)"
+				],
+				[
+					"model/memory/litmus/sb_fences.scm",
+					"(64 2 r 0 1))",
+					"(64 2 r 0 0))"
+				],
+				[
+					"model/memory/litmus/sb_fences.scm",
+					"((1 8) (2 64))",
+					"((1 8) (0 64))"
+				]
+			],
+			"model/memory/litmus/sb_fences",
+			"sbffg_ar_irr"
+		],
+		[
+			"lb-addr-one-with-2-dependencies",
+			[
+				[
+					"model/memory/litmus/lb_addr_one.mm0",
+					"put_addr (put_mo (put_mo (put_rf (put_rf lb_addr_one_po u10 u2) u4 u8) mz u10) u1 u4) u2 u4 $",
+					"put_addr (put_addr (put_mo (put_mo (put_rf (put_rf lb_addr_one_po u10 u2) u4 u8) mz u10) u1 u4) u2 u4) u8 u10 $"
+				],
+				[
+					"model/memory/litmus/lb_addr_one.scm",
+					"put_addr (put_mo (put_mo (put_rf (put_rf lb_addr_one_po u10 u2) u4 u8) mz u10) u1 u4) u2 u4\")",
+					"put_addr (put_addr (put_mo (put_mo (put_rf (put_rf lb_addr_one_po u10 u2) u4 u8) mz u10) u1 u4) u2 u4) u8 u10\")"
+				],
+				[
+					"model/memory/litmus/lb_addr_one.scm",
+					"((2 4))",
+					"((2 4) (8 16))"
+				]
+			],
+			"model/memory/litmus/lb_addr_one",
+			"lbag_ar_irr"
+		],
+		[
+			"lb-ctrl-one-with-2-dependencies",
+			[
+				[
+					"model/memory/litmus/lb_ctrl_one.mm0",
+					"put_ctrl (put_mo (put_mo (put_rf (put_rf lb_ctrl_one_po u10 u2) u4 u8) mz u10) u1 u4) u2 u4 $",
+					"put_ctrl (put_ctrl (put_mo (put_mo (put_rf (put_rf lb_ctrl_one_po u10 u2) u4 u8) mz u10) u1 u4) u2 u4) u8 u10 $"
+				],
+				[
+					"model/memory/litmus/lb_ctrl_one.scm",
+					"put_ctrl (put_mo (put_mo (put_rf (put_rf lb_ctrl_one_po u10 u2) u4 u8) mz u10) u1 u4) u2 u4\")",
+					"put_ctrl (put_ctrl (put_mo (put_mo (put_rf (put_rf lb_ctrl_one_po u10 u2) u4 u8) mz u10) u1 u4) u2 u4) u8 u10\")"
+				],
+				[
+					"model/memory/litmus/lb_ctrl_one.scm",
+					"((2 4))))",
+					"((2 4) (8 16))))"
+				]
+			],
+			"model/memory/litmus/lb_ctrl_one",
+			"lbcg_ar_irr"
+		],
+		[
+			"mp-fence-a-fence-that-only-releases",
+			[
+				[
+					"model/memory/litmus/mp_fence.mm0",
+					"u20 u2 kind_fence mz ord_acq mz excl_no)",
+					"u20 u2 kind_fence mz ord_rel mz excl_no)"
+				],
+				[
+					"model/memory/litmus/mp_fence.scm",
+					"u20 u2 kind_fence mz ord_acq mz excl_no)",
+					"u20 u2 kind_fence mz ord_rel mz excl_no)"
+				],
+				[
+					"model/memory/litmus/mp_fence.scm",
+					"(32 2 f 0 0 acq)",
+					"(32 2 f 0 0 rel)"
+				]
+			],
+			"model/memory/litmus/mp_fence",
+			"mp_fence_allowed"
+		],
+		[
+			"mp-update-a-write-that-is-rlx",
+			[
+				[
+					"model/memory/litmus/mp_update.mm0",
+					"u8 u1 kind_write u1 ord_rel u1 excl_yes)",
+					"u8 u1 kind_write u1 ord_rlx u1 excl_yes)"
+				],
+				[
+					"model/memory/litmus/mp_update.scm",
+					"u8 u1 kind_write u1 ord_rel u1 excl_yes)",
+					"u8 u1 kind_write u1 ord_rlx u1 excl_yes)"
+				],
+				[
+					"model/memory/litmus/mp_update.scm",
+					"(8 1 w 1 1 rel x)",
+					"(8 1 w 1 1 rlx x)"
+				]
+			],
+			"model/memory/litmus/mp_update",
+			"mp_update_allowed"
+		],
+		[
+			"mp-chain-an-update-before-what-it-reads",
+			[
+				[
+					"model/memory/litmus/mp_chain.mm0",
+					"u4 u10) u1 u10) u8 u10 $",
+					"u10 u4) u1 u10) u8 u10 $"
+				],
+				[
+					"model/memory/litmus/mp_chain.scm",
+					"u4 u10) u1 u10) u8 u10\")",
+					"u10 u4) u1 u10) u8 u10\")"
+				],
+				[
+					"model/memory/litmus/mp_chain.scm",
+					"(4 16) (1 16))",
+					"(16 4) (1 16))"
+				]
+			],
+			"model/memory/litmus/mp_chain",
+			"mpcg_coh"
+		],
+		[
+			"wrc-a-read-of-another-value",
+			[
+				[
+					"model/memory/litmus/wrc.mm0",
+					"u20 u4 kind_read mz ord_rlx mz excl_no $",
+					"u20 u4 kind_read mz ord_rlx u1 excl_no $"
+				],
+				[
+					"model/memory/litmus/wrc.scm",
+					"u20 u4 kind_read mz ord_rlx mz excl_no\")",
+					"u20 u4 kind_read mz ord_rlx u1 excl_no\")"
+				],
+				[
+					"model/memory/litmus/wrc.scm",
+					"(32 4 r 0 0)",
+					"(32 4 r 0 1)"
+				]
+			],
+			"model/memory/litmus/wrc",
+			"wrcg_reads"
+		],
+		[
+			"publish-ok-reads-the-init-value",
+			[
+				[
+					"model/memory/litmus/publish_ok.mm0",
+					"u10 u2 kind_read mz ord_rlx u1 excl_no $",
+					"u10 u2 kind_read mz ord_rlx mz excl_no $"
+				],
+				[
+					"model/memory/litmus/publish_ok.mm0",
+					"publish_ok_po u4 u8) u2 u10) mz u2)",
+					"publish_ok_po u4 u8) mz u10) mz u2)"
+				],
+				[
+					"model/memory/litmus/publish_ok.mm0",
+					"related (ex_rf publish_ok_graph) u2 u10) $",
+					"related (ex_rf publish_ok_graph) mz u10) $"
+				],
+				[
+					"model/memory/litmus/publish_ok.scm",
+					"u10 u2 kind_read mz ord_rlx u1 excl_no\")",
+					"u10 u2 kind_read mz ord_rlx mz excl_no\")"
+				],
+				[
+					"model/memory/litmus/publish_ok.scm",
+					"publish_ok_po u4 u8) u2 u10) mz u2)",
+					"publish_ok_po u4 u8) mz u10) mz u2)"
+				],
+				[
+					"model/memory/litmus/publish_ok.scm",
+					"related (ex_rf publish_ok_graph) u2 u10)\"",
+					"related (ex_rf publish_ok_graph) mz u10)\""
+				],
+				[
+					"model/memory/litmus/publish_ok.scm",
+					"(litmus-related publish-ok 'rf 2 16)",
+					"(litmus-related publish-ok 'rf 0 16)"
+				],
+				[
+					"model/memory/litmus/publish_ok.scm",
+					"(16 2 r 0 1))",
+					"(16 2 r 0 0))"
+				],
+				[
+					"model/memory/litmus/publish_ok.scm",
+					"((4 8) (2 16))",
+					"((4 8) (0 16))"
+				]
+			],
+			"model/memory/litmus/publish_ok",
+			"pubg_pub"
+		],
+		[
+			"acqrel-fence-a-fence-that-only-acquires",
+			[
+				[
+					"model/memory/litmus/acqrel_fence.mm0",
+					"u4 u1 kind_fence mz ord_acqrel mz excl_no)",
+					"u4 u1 kind_fence mz ord_acq mz excl_no)"
+				],
+				[
+					"model/memory/litmus/acqrel_fence.scm",
+					"u4 u1 kind_fence mz ord_acqrel mz excl_no)",
+					"u4 u1 kind_fence mz ord_acq mz excl_no)"
+				],
+				[
+					"model/memory/litmus/acqrel_fence.scm",
+					"(4 1 f 0 0 acqrel)",
+					"(4 1 f 0 0 acq)"
+				]
+			],
+			"model/memory/litmus/acqrel_fence",
+			"acqrel_fence_allowed"
 		]
 	]
 }
