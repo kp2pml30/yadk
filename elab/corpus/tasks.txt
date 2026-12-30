@@ -100,4 +100,4 @@ memory-litmus-allowed fast none model/memory/tests/litmus_allowed model/memory/t
 memory-opt fast none model/memory/tests/opt model/memory/tests/opt.mm0
 memory-paths fast none model/memory/tests/paths model/memory/tests/paths.mm0
 concurrent fast none model/concurrent/tests/concurrent model/concurrent/tests/concurrent.mm0
-yair-raw fast none model/yair/raw/tests/update model/yair/raw/tests/update.mm0
+yair-raw fast none model/yair/raw/tests/io model/yair/raw/tests/io.mm0

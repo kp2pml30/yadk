@@ -25,6 +25,15 @@ are seen from outside a program. The model is #code{model/yair/bottom/linux_amd6
 		#item
 			#code{(let (r P) (linux_amd64_mmap n))}: the address of #code{n} octets that were not mapped, all 0, readable and
 			writable, ending by #code{2^47}, and #code{P} is their #code{mem_range}; or an error, and #code{P} is a #code{mem_range} of 0 octets. No obligation
+		#item(n: 9)
+			#code{(let (r P2) (linux_amd64_munmap a n P thm))}: 0 and the #code{n} octets at #code{a} are not mapped any more, or an error and nothing changed. Obligation:
+			#code{a} and #code{n} are multiples of 4096, and #code{P} is the #code{mem_range} of these octets with the share 1. #code{P2} is a #code{mem_range} of 0 octets, or #code{P}
+			after an error. A direction: no backend has it yet, the model #code{model/yair/raw} does
+		#item(n: 10)
+			With threads: calls that change what is mapped come one after another, and what a thread did before such a call happens before what is after a later one.
+			So octets that 1 thread unmapped and another mapped again are no race. The octets that #code{linux_amd64_mmap} gives are as if this thread had stored
+			0 to each of them, #code{na}, right after the call. So another thread may use them, or unmap them, only after it got the address by #code{rel} and
+			#code{acq}, or in another way that gives happens-before; an address dependency alone is not enough
 		#item
 			#code{(linux_amd64_exit c)}: a terminator, the end of the process with the status #code{c}, of which
 			Linux keeps the lowest 8 bits
@@ -56,8 +65,14 @@ are seen from outside a program. The model is #code{model/yair/bottom/linux_amd6
 			without the address, the result, and the octets that were read or that were passed to write, in full also when
 			Linux took fewer. An address is not seen from outside
 		#item
-			#code{linux_amd64_mmap} is no event, so a compiler may add and remove it. The state says what is
-			mapped (#ref{YM1.4})
+			#code{linux_amd64_mmap} is no event, so in a program with 1 thread a compiler may add and remove it. With threads it may not remove it: the
+			order of these calls may be what keeps 2 accesses from being a race. The state says what is mapped (#ref{YM1.4})
+		#item(n: 3)
+			The events of all threads have 1 order. By itself it gives no happens-before: a thread that needs one takes fences or atomic accesses. After the event of
+			#code{exit} there is no other, but until the process has ended the other threads may still access memory, and that may be UB
+		#item(n: 4)
+			#emph{A known hole}: a #code{write} is 1 event, but when 2 threads write to 1 pipe, Linux may mix the octets of long writes (above #code{PIPE_BUF}, 4096).
+			The order of the events says nothing of the order of the octets then
 
 #section{Start}
 	#list(indexed: #t)

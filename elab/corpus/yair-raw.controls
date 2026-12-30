@@ -64,6 +64,26 @@
 			"stale-with-any-store",
 			"∀ v (v ∈ ex_W G ∧ ¬ v ∈ ex_init G → v = a) → raw_stale G ym_shared ∧ raw_reuse G ym_shared $",
 			"raw_stale G ym_shared ∧ raw_reuse G ym_shared $"
+		],
+		[
+			"munmap-of-mapped-octets",
+			"$ ¬ ym_window u1000 u1000 ⊆ y → pr B",
+			"$ pr B"
+		],
+		[
+			"munmap-that-the-access-happens-before",
+			"(ym_unmaps G c u ∧ ¬ related (imm_hb G) a u) ∧ ∀ m",
+			"ym_unmaps G c u ∧ ∀ m"
+		],
+		[
+			"read-of-another-octet",
+			"raw_read_end u1 (seq_rep x u1) x",
+			"raw_read_end u1 (seq_rep mz u1) x"
+		],
+		[
+			"exit-without-the-write-in-the-trace",
+			"(pr (linux_amd64_exitEvent mz) (pr (raw_sent u1 X) mz))",
+			"(pr (linux_amd64_exitEvent mz) mz)"
 		]
 	],
 	"source": [
