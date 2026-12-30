@@ -2,4 +2,4 @@
 (macro (fnv1a s h then)
 	(loop hashing ((i 0) (h #xCBF29CE484222325))
 		(when (= i (span_len s)) then)
-		(hashing (+ i 1) (int_mul (int_xor h (int_zext 64 (span_load 8 s i))) #x100000001B3))))
+		(hashing (+ i 1) (int_mul (int_xor h (int_zext 64 (span_load 8 1 s i))) #x100000001B3))))

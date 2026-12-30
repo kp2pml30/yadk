@@ -348,9 +348,13 @@
 			(define (any-value x width at sc st k) (if (span? x at sc) (span-value x at sc st k) (value x width #f at sc st k)))
 			(define (type-of-any v sc) (if (pair? v) (list (car v)) (type-of v sc)))
 			# (K KIND BITS OWNER START SCOPE STATE) of an access to the span S at octet I
-			(define (reached n s i at sc st k)
+			# the alignment of an access that X says
+			(define (aligned x at sc)
+				(let ((n (known-here x at sc))) (if (not (memv n '(1 2 4 8))) (complain (place-of x at) (str "an alignment is 1, 2, 4 or 8, not " n)))))
+			(define (reached n al s i at sc st k)
 				(let ((n (known-here n at sc)))
 					(if (not (memv n '(8 64))) (complain at (str "an access has 8 or 64 bits, not " n)))
+					(aligned al at sc)
 					(span-value s at sc st (λ (s sc st) (added (caddr s) i at sc st (λ (a sc st) (k (car s) n (cadr s) a sc st)))))))
 			(define (width-of v at sc)
 				(let ((t (type-of v sc))) (if (word? t) (cadr t) (complain at (str "not a number of bits but " t)))))
@@ -448,8 +452,8 @@
 																	(literal 1 64 #f at sc st
 																		(λ (one sc st) (made (list 'int_eq both one) (bits 1) #f bind at sc st k)))))))))))))))
 					((span_load)
-						(let ((as (n-operands 3)))
-							(reached (car as) (cadr as) (caddr as) at sc st
+						(let ((as (n-operands 4)))
+							(reached (car as) (cadr as) (caddr as) (cadddr as) at sc st
 								(λ (kind n o a sc st)
 									(made (if (eq? kind 'span) (list 'any-read-octets n o a) (list 'mem_raw_load a (quotient n 8) 'na)) (bits n) #f bind at sc st k)))))
 					((any-span mem_raw_span span_sub span_unpin) (complain at (str h " gives a span, which stands for no single value")))
@@ -506,13 +510,22 @@
 					((mem_raw_load mem_raw_store) (if (not (memv (cadr vs) '(1 8))) (complain at (str "an access has 1 or 8 octets, not " (cadr vs)))))
 					((any-read-octets any-write-octets) (if (not (memv (car vs) '(8 64))) (complain at (str "an access has 8 or 64 bits, not " (car vs)))))
 					(else #t)))
+			# X without the alignment of an access of raw memory, which is in front of its last operands; the text of YAIR has none
+			(define (without-alignment x at sc)
+				(lets ((d (peel x)) (behind (case (head x) ((mem_raw_load) 1) ((mem_raw_store) 2) (else #f))))
+					(if (and behind (= (count d) (+ 4 behind)))
+						(begin
+							(aligned (list-ref d 3) at sc)
+							(put-at (place-of x at) (append (take d 3) (drop d 4))))
+						x)))
 			# (K OP TYPE SCOPE STATE)
 			(define (op-of o x at sc st k)
+				(define plain (without-alignment x at sc))
 				# DONE has the operands, those that are values with their types
-				(let loop ((as (operands x (count (cadr o)) at)) (kinds (cadr o)) (done '()) (sc sc) (st st))
+				(let loop ((as (operands plain (count (cadr o)) at)) (kinds (cadr o)) (done '()) (sc sc) (st st))
 					(if (null? kinds)
 						(let ((all (reverse done)))
-							(check-op (car o) (operands x (count (cadr o)) at) all at sc)
+							(check-op (car o) (operands plain (count (cadr o)) at) all at sc)
 							(k (cons (car o) (map plain-operand all)) ((caddr o) (map typed-operand all)) sc st))
 						(lets ((a (car as)) (here (place-of a at)) (next (λ (d sc st) (loop (cdr as) (cdr kinds) (cons d done) sc st))))
 							(define (one width check?)
@@ -570,7 +583,7 @@
 						((name? x) (let ((v (assq (peel x) (sc-vars sc)))) (and v (not (pair? (cdr v))) (type-of (cdr v) sc))))
 						((eq? h 'span_len) (bits 64))
 						((eq? h 'span_behind) (bits 1))
-						((eq? h 'span_load) (bits (known-here (car (operands x 3 at)) at sc)))
+						((eq? h 'span_load) (bits (known-here (car (operands x 4 at)) at sc)))
 						((not h) #f)
 						((memq h '(+ - * << >>)) (first-of as))
 						((memq h '(= != < > <= >= not)) (bits 1))
@@ -705,12 +718,12 @@
 										(last-here)
 										(value (car (n-operands 1)) 64 #f at sc st (λ (v sc st) (ended sc (list h v) at st))))
 									((span_store)
-										(let ((xs (n-operands 4)))
-											(reached (car xs) (cadr xs) (caddr xs) at sc st
+										(let ((xs (n-operands 5)))
+											(reached (car xs) (cadr xs) (caddr xs) (cadddr xs) at sc st
 												(λ (kind n o a sc st)
-													(value (cadddr xs) n #f at sc st
+													(value (list-ref xs 4) n #f at sc st
 														(λ (w sc st)
-															(wants-bits (cadddr xs) w at sc n)
+															(wants-bits (list-ref xs 4) w at sc n)
 															(go (emit sc (if (eq? kind 'span) (list 'any-write-octets n o a w) (list 'mem_raw_store a (quotient n 8) w 'na)) at) st)))))))
 									((ref_new)
 										(last-here)

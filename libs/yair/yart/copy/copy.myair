@@ -8,15 +8,15 @@
 	(begin
 		(let n (span_len from))
 		(loop words ((i 0))
-			(when (>= (- n i) 8) (span_store 64 to i (span_load 64 from i)) (words (+ i 8)))
+			(when (>= (- n i) 8) (span_store 64 1 to i (span_load 64 1 from i)) (words (+ i 8)))
 			(loop octets ((j i))
-				(when (!= j n) (span_store 8 to j (span_load 8 from j)) (octets (+ j 1)))))))
+				(when (!= j n) (span_store 8 1 to j (span_load 8 1 from j)) (octets (+ j 1)))))))
 # also right in the same owner if TO doesn't start before FROM
 (macro (span-copy-backward to from)
 	(begin
 		(loop words ((n (span_len from)))
-			(when (>= n 8) (let i (- n 8)) (span_store 64 to i (span_load 64 from i)) (words i))
+			(when (>= n 8) (let i (- n 8)) (span_store 64 1 to i (span_load 64 1 from i)) (words i))
 			(loop octets ((j n))
-				(when (!= j 0) (let i (- j 1)) (span_store 8 to i (span_load 8 from i)) (octets i))))))
+				(when (!= j 0) (let i (- j 1)) (span_store 8 1 to i (span_load 8 1 from i)) (octets i))))))
 (macro (span-copy to from)
 	(if (span_behind to from) (span-copy-backward to from) (span-copy-forward to from)))

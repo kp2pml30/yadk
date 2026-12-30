@@ -6,8 +6,8 @@
 (dialect linux_amd64)
 
 (macro (check n x) (unless x (linux_amd64_exit n)))
-(macro (digit s i) (span_load 64 s (* i 8)))
-(macro (put-digit s i x) (span_store 64 s (* i 8) x))
+(macro (digit s i) (span_load 64 8 s (* i 8)))
+(macro (put-digit s i x) (span_store 64 8 s (* i 8) x))
 # a span set in a macro is its own
 (macro (second-of s) (begin (let h (span_sub s 8 8)) (check 9 (= (span_len h) 8)) (put-digit h 0 77)))
 
@@ -16,7 +16,7 @@
 	(let m (mem_raw_span a 24))
 	(put-digit m 0 #xFFFFFFFFFFFFFFFF) (put-digit m 1 #xFFFFFFFFFFFFFFFF) (put-digit m 2 5)
 	(check 1 (= (mem_raw_load (+ a 16) 8 na) 5))
-	(check 2 (= (span_load 8 m 16) 5))
+	(check 2 (= (span_load 8 1 m 16) 5))
 	(ref_new 1 48 (made (m)) (none ())))
 (block none () (linux_amd64_exit 100))
 
@@ -54,15 +54,15 @@
 # a span in a loop hides one of another kind, or an object, of the same name
 (block hides ((s any) (m (span-pinned)))
 	(loop once ((s (span_sub m 8 8)) (go (= 1 1)))
-		(when go (span_store 64 s 0 31) (once s (= 1 0))))
+		(when go (span_store 64 8 s 0 31) (once s (= 1 0))))
 	(check 30 (= (digit m 1) 31))
 	(loop again ((m (any-span s 0 8)) (go (= 1 1)))
-		(when go (span_store 64 m 0 32) (again m (= 1 0))))
+		(when go (span_store 64 8 m 0 32) (again m (= 1 0))))
 	(check 31 (= (any-read-octets 64 s 0) 32)) (check 32 (= (digit m 0) #xFFFFFFFFFFFFFFFF))
 	(let s-offset 5) (let s-len 6)
 	(check 33 (= (span_len (any-span s s-offset s-len)) 6))
 	(jump parts ((any-span s 0 48) 1 2)))
 (block parts ((s (span)) s-owner s-len)
 	(check 34 (= (+ s-owner s-len) 3)) (check 35 (= (span_len s) 48))
-	(span_store 8 s 47 200) (check 36 (= (span_load 8 s 47) 200))
+	(span_store 8 1 s 47 200) (check 36 (= (span_load 8 1 s 47) 200))
 	(linux_amd64_exit 0))

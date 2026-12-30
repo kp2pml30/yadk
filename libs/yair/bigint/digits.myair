@@ -5,8 +5,8 @@
 (define top-bit #x80000000)
 
 (macro (digits s) (>> (span_len s) 3))
-(macro (digit s i) (span_load 64 s (<< i 3)))
-(macro (put-digit s i x) (span_store 64 s (<< i 3) x))
+(macro (digit s i) (span_load 64 8 s (<< i 3)))
+(macro (put-digit s i x) (span_store 64 8 s (<< i 3) x))
 (macro (low x) (int_and x low-mask))
 # a digit of ones if P is 1, of zeros if it is 0
 (macro (ones p) (int_mul p low-mask))

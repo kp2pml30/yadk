@@ -32,7 +32,7 @@
 		(when (= (span_len other) (span_len name))
 			(loop compare-names ((i 0))
 				(when (= i (span_len name)) (jump-indirect next (o rt k)))
-				(when (= (span_load 8 other i) (span_load 8 name i)) (compare-names (+ i 1)))))
+				(when (= (span_load 8 1 other i) (span_load 8 1 name i)) (compare-names (+ i 1)))))
 		(search (any-read-slot o 1))))
 (block symbols-first ((t any) h (s any) (next (code any any any)) (rt any) (k any))
 	(any-write-octets 64 t 8 first-buckets)

@@ -40,7 +40,8 @@ program with them has `(dialect span)`
 - `(any-span V A N)`: N octets of the object V from A on, a `(span)`. `(mem_raw_span A N)`: N octets from the address A on, a `(span-pinned)`
 - `(span_sub S I N)`, `(span_unpin S)`: spans again
 - `(span_behind S T)`: 1 if S and T have the same owner and S starts behind the start of T, else 0. It says in which order to copy from T to S
-- `(span_len S)`, `(span_load BITS S I)`, and as an item `(span_store BITS S I X)`, with 8 or 64 BITS. Nothing checks I
+- `(span_len S)`, `(span_load BITS AL S I)`, and as an item `(span_store BITS AL S I X)`, with 8 or 64 BITS. AL is 1, 2, 4 or 8: the address is a multiple of it. Nothing checks I and AL
+- An access of raw memory may say its alignment too, `(mem_raw_load A K AL na)` and `(mem_raw_store A K AL X na)`; without AL it is 1. The text that comes out has none
 - A span is 3 values in the output, with names that a program can't use. The owner of raw memory is `(ref_empty)`, whose address is 0, so a `(span)` is accessed at
   owner + start + I for both. That relies on the layout of objects: the value of one is the address of its octet 0
 - An `if` can't give a span, and a call of a procedure can't keep one

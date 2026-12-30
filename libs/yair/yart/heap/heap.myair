@@ -13,8 +13,8 @@
 # octets at TO. NEED is what has to fit behind END; ROUND is 1 while the copy goes to new halves, at TO
 (struct heap pages base size start end spare to to-size need roots-end ret round (pad 32))
 
-(macro (at p) (mem_raw_load p 8 na))
-(macro (at! p x) (mem_raw_store p 8 x na))
+(macro (at p) (mem_raw_load p 8 8 na))
+(macro (at! p x) (mem_raw_store p 8 8 x na))
 (macro (units n) (<< (>> (+ n (- unit 1)) 16) 16))
 # how many octets the slots of an object with the word W take, and its octets with those up to the next word
 (macro (slots-of w) (<< (>> (<< w 1) 33) 3))
