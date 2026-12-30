@@ -110,8 +110,8 @@ With a collector there are blocks of rank 0 too, which are the collector.
 | 9 | `n a b v` | `b << v` |
 | 10 | `a b v` | `b >> v` |
 | 11, 12 | `a b` | An address in the code to a word, and back |
-| 13 | `n a b` | `n` octets at `b`, a value of `8 * n` bits. Here, in 14, and in 77 and 78 below `n` is 1, 2, 4 or 8 |
-| 14 | `n b c` | The lowest `n` octets of `c` to those at `b` |
+| 13 | `n a b v` | `n` octets at `b`, a value of `8 * n` bits, with the order `v`: `na`, `rlx` or `acq`. Here, in 14, 125 and 126, and in 77 and 78 below `n` is 1, 2, 4 or 8 |
+| 14 | `n b c v` | The lowest `n` octets of `c` to those at `b`, with the order `v`: `na`, `rlx` or `rel` |
 | 15 | `b c` | The memory at `b` is forgotten, `c` octets |
 | 16 | `a b c d v` list | Linux's call `v`, below 2^31, with the arguments `b c d` and the one in the list, if there is one. `read` is the call 0 |
 | 17 | `a b c d` | Linux's `write`: the file, the address, the octets |
@@ -131,15 +131,23 @@ With a collector there are blocks of rank 0 too, which are the collector.
 | 118 | `n a b c v` | The floats `b` and `c`, by `v`: 0 `add`, 1 `sub`, 2 `mul`, 3 `div`, 4 `min`, 5 `max` |
 | 119 | `n a b c v` | The floats `b` and `c` compared, 1 bit, by `v`: 0 `eq`, 1 `ne`, 2 `lt`, 3 `gt`, 4 `le`, 5 `ge` |
 | 120 | `n a b v` | `b`, of 32 or 64 bits, with the width `n`, by `v`: 0 an integer with a sign to a float, 1 one without a sign, 2 a float to an integer with a sign, 3 to one without, 4 a float to one of the other width |
+| 125 | `n a b c d v` | The `n` octets at `b`, and if they are `c` then `d` comes there, as 1 step. `v` is the order, and 8 times the one for when they aren't `c`, `rlx` or `acq` |
+| 126 | `n a b c v` | The `n` octets at `b`, and something else comes there, as 1 step. `v` is the order, and 8 times 0 for `c`, 1 for the sum with `c`, 2 for `and`, 3 for `or` |
+| 127 | `v` | A fence of the order `v`: `acq`, `rel`, `acq_rel` or `sc` |
 
 **Floats** are words of 32 or 64 bits with the bits of the float; `n` is 32 or 64, the width of `a`, but for 119 that of the operands. The ops mean what those of WASM 1.0 with these names mean,
 also for -0, and round to the nearest float, ties to even. A NaN as the result may be any that WASM allows there, so another one in an ELF than in a module, but never a signalling one. The numbers 2 and 3 of 120 round to
 0, and are only for a float whose integer fits: for others a module ends with a trap, and an ELF goes on with any number. `neg`, `abs`, `copysign` and `reinterpret` are ops on words. An ELF with 117 needs
 a processor with SSE4.1, unless `v` is 4.
 
+**Orders** are those of `docs/spec/yair/core.yamd`, with the numbers of `model/memory/exec`: 0 `na`, 1 `rlx`, 2 `acq`, 3 `rel`, 4 `acq_rel`, 5 `sc`. 125 and 126 have 1 to 4. With an order other than `na` the
+address is a multiple of `n`, and `c` and `d` have `8 * n` bits. The code has each access at its place, also a load whose result isn't used. In an ELF `rlx`, `acq` and `rel` accesses are the instructions of `na`,
+the updates have `lock`, and only the fence `sc` is an instruction. A module has 1 thread and no shared memory: an update is a load and a store, and a fence is nothing. The cells of an ELF
+for names without a register are at 1 place for the program, so the code is not yet for more than 1 thread.
+
 ### Rank 1
 
-The ops of rank 0 with 37 more, those on floats with 4 more, so 121 to 124. A block's list has 2^63 for a parameter that is an object. 48 (`b` to `a`) takes a word or an address in the code to
+The ops of rank 0 with 37 more, those on floats with 4 more, so 121 to 124, and 125 to 127 with 3 more. A block's list has 2^63 for a parameter that is an object. 48 (`b` to `a`) takes a word or an address in the code to
 the type of objects, 49 takes such an address back.
 
 | Op | Uses | |
@@ -294,5 +302,6 @@ octets of its own. Only times were measured, no steps: the 4.162 ms above are 14
 - `parts.myair`: the sizes of the arena's parts, written by `parts.scm` from the rows. An ELF from rank 0 or 1 gets 144 octets of address space for each octet of
   the input, all else 400
 - `lisp.sh`, `records.scm`, `hello.scm`: a program of the Lisp through all of it. `records.scm` takes the encoder of the tests
+- `tests/atomics.myair`, `tests/atomics.sh`: each atomic op with 1 thread, in both kinds of ELF and in a module
 - `tests/check.sh [YA-ELAB [COUNT [SEED [all]]]]`: all tests but that of the sizes, which is `tests/parts.sh`. They need a wasmtime, `WASMTIME` or
   that of the PATH

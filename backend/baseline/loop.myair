@@ -1,6 +1,8 @@
 # The loop: an item of the stack, or else a record of the input, and the code for its op
 
 (macro (rank-ops first n) (begin (state! lowest first) (state! ops n)))
+# an op of rank 0 whose number is behind those of the other ranks
+(macro (is-behind op) (if (< (- op op-float-1) floats) 1 (< (- op op-cas) atomics)))
 # The N octets at `input`, with ROOM octets at A, `need` of N or more, whatever is in them. Goes to `compiled` or `refused`
 (block compile (A input n room)
 	(state! records 0)
@@ -103,6 +105,7 @@
 		(word! rows op-arm (word-of used up))
 		(word! rows op-finish (word-of used (+ up 1)))
 		(loop write-wasm-floats ((i 0)) (when (< i floats) (word! rows (+ i op-float-1) (word-of used (+ i up 2))) (write-wasm-floats (+ i 1))))
+		(loop write-wasm-atomics ((i 0)) (when (< i atomics) (word! rows (+ i op-cas) (word-of used (+ i up floats 2))) (write-wasm-atomics (+ i 1))))
 		(call wasm-start (A)))
 	(fill-used)
 	(when (= to 0) (call head (A)))
@@ -110,8 +113,8 @@
 		(fill-table record-rows (field A arena args))
 		(loop write-rows ((i 0)) (when (< i (state final)) (word! rows i (word-of args 0)) (write-rows (+ i 1))))
 		(when (= to 2) (loop write-others ((i op-seal)) (when (<= i op-unwrap) (word! rows i (word-of args 0)) (write-others (+ i 1)))))
-		(let float-end (if (= to 2) (+ op-last 1) any-float-1))
-		(loop write-floats ((i op-float-1)) (when (< i float-end) (word! rows i (word-of args 0)) (write-floats (+ i 1))))
+		(loop write-behind ((i op-float-1))
+			(when (<= i op-last) (when (if (= to 2) 1 (is-behind i)) (word! rows i (word-of args 0))) (write-behind (+ i 1))))
 		(word! rows op-arm (word-of args 1))
 		(word! rows op-finish (word-of args 2))
 		(state! pos (+ out (size header))))
@@ -207,9 +210,9 @@
 	(if (= op op-block) 1 (if (= op any-block) 1 (if (= op op-start) 1 (<= (- op op-program) (- op-rest op-program))))))
 # a constant, or the end of them
 (macro (is-constant op) (if (<= (- op op-integer) (- op-symbol op-integer)) 1 (<= (- op op-word) (- op-enter op-word))))
-# an op on floats of the rank 0, and one of the block's rank
-(macro (is-float op) (< (- op op-float-1) floats))
-(macro (is-float-here op) (if (= (state lowest) 0) (is-float op) (if (= (state lowest) up) (< (- op any-float-1) floats) 0)))
+# such an op of the block's rank
+(macro (is-behind-here op)
+	(if (= (state lowest) 0) (is-behind op) (if (= (state lowest) up) (if (< (- op any-float-1) floats) 1 (< (- op any-cas) atomics)) 0)))
 (block next-record (A)
 	(when (= (state fast) 1)
 		(loop drop-late ((i 0))
@@ -238,7 +241,7 @@
 		(when (= op op-block) (when (!= (state heap) 0) (wanted (!= (get p record b) 0) bad-order) (rank-ops 0 up))))
 	(when (= (state rank) 2)
 		(when (<= (- op op-program) (- op-rest op-program)) (rank-ops op-program (- op-fill op-program))))
-	(wanted (if (< (- op (state lowest)) (state ops)) 1 (if (= (state lowest) up) (if (<= (- op op-seal) (if (= (state small) 0) 1 (- op-unwrap op-seal))) 1 (is-float-here op)) (is-float-here op))) bad-rank)
+	(wanted (if (< (- op (state lowest)) (state ops)) 1 (if (= (state lowest) up) (if (<= (- op op-seal) (if (= (state small) 0) 1 (- op-unwrap op-seal))) 1 (is-behind-here op)) (is-behind-here op))) bad-rank)
 	(loop unused ((i 1) (u (word-of used op)))
 		(when (< i 8)
 			(when (= (mask 1 u) 0) (wanted (= (get (element p word i) word it) 0) not-zero))
@@ -296,7 +299,7 @@
 		(jump second-arm (A)))
 	(wanted (not opens) bad-order)
 	(when (!= (state held) 0)
-		(when (if (< op up) 1 (is-float op))
+		(when (if (< op up) 1 (is-behind op))
 			(unless
 				(if (<= (- (state held) op-add) 1) (is-behind-sum op) (if (= op op-branch) (= (item b) (state held-x)) (stays-held op)))
 				(jump flush (A)))))

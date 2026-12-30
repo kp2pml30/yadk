@@ -1,6 +1,6 @@
-# The ops of M-YAIR on sealed objects, `ref_sealed` and `ref_unseal`, and those on small integers and floats, which the reader of YAIR in SX doesn't know. While that
-# checks the types they are writes to a slot that no object has, or reads for the integers, or for floats ops on integers with the same types behind a constant that
-# says which one it is, and are what they were again in the data
+# The ops of M-YAIR on sealed objects, `ref_sealed` and `ref_unseal`, those on small integers and floats, and those of raw memory with an order, which the reader of
+# YAIR in SX doesn't know. While that checks the types they are writes to a slot that no object has, or reads for the integers, or for floats and raw memory ops on
+# integers with the same types behind a constant that says which one it is, and are what they were again in the data
 (define-library (backend baseline tests seal)
 	(import (owl toplevel) (bootstrap sx lang sx) (only (frontend sx text read) rd-text) (only (frontend lisp tests runtime) nats)
 		(only (frontend lisp expand read) read-datums) (only (frontend myair expand) strip)
@@ -41,19 +41,47 @@
 					((118) (list (list 'let name (cons 'int_divs xs))))
 					((119) (list (list 'let name (cons 'int_lts xs))))
 					(else (list (list 'let word (list 'int_zext 64 (cadr xs))) (list 'let name (list 'int_trunc (car xs) word)))))))
-		# the items XS for that reader
-		(define (known xs)
-			(define (of x)
+		(define orders '((na . 0) (rlx . 1) (acq . 2) (rel . 3) (acq_rel . 4) (sc . 5)))
+		(define updates '((mem_raw_exchange . 0) (mem_raw_fetchAdd . 1) (mem_raw_fetchAnd . 2) (mem_raw_fetchOr . 3)))
+		(define first-atomic (- (expt 2 60) (expt 2 16)))
+		# the op X as (OP N V NAME ...) with the numbers of a record, if it is one of raw memory with an order, else #false
+		(define (atomic x)
+			(define (order i) (cdr (assq (list-ref x i) orders)))
+			(define (unless-na i op . names) (if (= (order i) 0) #false (cons op (cons (caddr x) (cons (order i) names)))))
+			(and (pair? x)
+				(case (car x)
+					((mem_raw_load) (unless-na 3 13 (cadr x)))
+					((mem_raw_store) (unless-na 4 14 (cadr x) (cadddr x)))
+					((mem_raw_cas) (list 125 (caddr x) (+ (order 5) (* 8 (order 6))) (cadr x) (cadddr x) (list-ref x 4)))
+					((mem_raw_fence) (list 127 0 (order 1)))
+					(else (let ((u (assq (car x) updates))) (and u (list 126 (caddr x) (+ (order 4) (* 8 (cdr u))) (cadr x) (cadddr x))))))))
+		# the items that set NAME, or none for a store and a fence, by such an op
+		(define (sums name a)
+			(define (part s) (string->symbol (str name "+" s)))
+			(define (sum s x y) (list 'let (part s) (list 'int_add x y)))
+			(define op (car a))
+			(cons (list 'let (part "atomic") (list 'const 64 (+ first-atomic (+ (* 128 op) (caddr a)))))
+				(if (= op 127) '()
+					(cons (list 'let (part "like") (list 'const (* 8 (cadr a)) 0))
+						(cons (sum "address" (part "atomic") (cadddr a))
+							(append (zip (λ (s x) (sum s (part "like") x)) (take '("1st" "2nd") (- (length a) 4)) (list-tail a 4))
+								(if (= op 14) '() (list (list 'let name (list 'int_add (part "like") (part "like")))))))))))
+		# the items XS for that reader, inside of DEPTH lists. An item without a name gets one from its place, as no way through a body may set a name twice
+		(define (known xs depth)
+			(define (of x behind)
 				(cond
 					((not (pair? x)) (list x))
 					((or (equal? x '(dialect smallint)) (equal? x '(dialect float))) '())
 					((and (eq? (car x) 'let) (pair? (caddr x)) (assq (car (caddr x)) floats)) => (λ (f) (float (cadr x) f (cdr (caddr x)))))
 					((and (eq? (car x) 'let) (pair? (caddr x)) (memq (car (caddr x)) '(smallint_wrap smallint_is smallint_value)))
 						(integer (cadr x) (car (caddr x)) (cadr (caddr x))))
+					((and (eq? (car x) 'let) (atomic (caddr x))) => (λ (a) (sums (cadr x) a)))
+					((atomic x) => (λ (a) (sums (str "seal+" depth "+" behind) a)))
 					((eq? (car x) 'ref_sealed) (append (marked (cadr x) (caddr x)) (list (list 'any-write-slot (caddr x) 'seal+slot (cadddr x)))))
 					((eq? (car x) 'ref_unseal) (append (marked (cadr x) (caddr x)) (list (append '(ref_new seal+slot seal+slot) (cdddr x)))))
-					(else (list (known x)))))
-			(foldr (λ (x r) (append (of x) r)) '() xs))
+					(else (list (known x (+ depth 1))))))
+			# in front of the items how many there are
+			(cdr (foldr (λ (x r) (cons (+ (car r) 1) (append (of x (car r)) (cdr r)))) '(0) xs)))
 		# whether T sets a name to the constant N
 		(define (const-of? t n)
 			(and (pair? t) (eq? (car t) 'oLet) (pair? (caddr t)) (eq? (car (caddr t)) 'oB)
@@ -66,12 +94,13 @@
 					(or (and (sets? word 'oLoad) (equal? (cadddr (caddr word)) slot))
 						(and (sets? word 'oB) (sets? (cadddr word) 'oEmpty) (sets? (cadddr (cadddr word)) 'oGet)
 							(equal? (caddr (caddr (cadddr (cadddr word)))) slot))))))
-		# which op on floats is behind T, what `float` makes, as its number from the constant for the 1st one on, or #false
-		(define (float-of t)
+		# if T sets a name to one of the M constants from FIRST on, which one that is, else #false. It says which op `float` or `sums` made what follows of
+		(define (told t first m)
 			(and (pair? t) (eq? (car t) 'oLet) (pair? (caddr t)) (eq? (car (caddr t)) 'oB)
 				(let ((c (cadr (caddr t))))
-					(and (pair? c) (eq? (car c) 'bConst) (let ((k (- (nat->number (caddr c)) first-float))) (and (<= 0 k) (< k 32) k))))))
-		# its data with `(oSealed LIST X O)`, `(oUnseal X LIST B ARGS B ARGS)`, `(oWrap X)`, `(oSmall X)`, `(oUnwrap X)` and `(oB (bFloat OP N Y Z V))`
+					(and (pair? c) (eq? (car c) 'bConst) (let ((k (- (nat->number (caddr c)) first))) (and (<= 0 k) (< k m) k))))))
+		# its data with `(oSealed LIST X O)`, `(oUnseal X LIST B ARGS B ARGS)`, `(oWrap X)`, `(oSmall X)`, `(oUnwrap X)`, `(oB (bFloat OP N Y Z V))` and
+		# `(oB (bAtomic OP N X Y Z V))`
 		(define (with-seals t)
 			(define (slot? t)
 				(define (let-of? t op) (and (pair? t) (eq? (car t) 'oLet) (pair? (caddr t)) (eq? (car (caddr t)) op)))
@@ -84,7 +113,21 @@
 				((slot? t)
 					(lets ((addr (cadddr t)) (u (cadr (caddr addr))) (write (cadddr (cadddr addr))) (x (cadr (cadr write))) (next (caddr write)))
 						(if (eq? (car next) 'oNew) (append (list 'oUnseal x u) (cdddr next)) (list 'oDo (list 'oSealed u x (cadddr (cadr next))) (with-seals (caddr next))))))
-				((float-of t) =>
+				((told t first-atomic (expt 2 14)) =>
+					(λ (k)
+						(lets ((op (quotient k 128)) (next (cadddr t)) (none (number->nat 0)))
+							(define (made n x y z) (list 'oB (list 'bAtomic (number->nat op) n x y z (number->nat (modulo k 128)))))
+							(define (added t) (cadddr (cadr (caddr t))))
+							(if (= op 127) (list 'oDo (made none none none none) (with-seals next))
+								(lets ((n (number->nat (quotient (nat->number (cadr (cadr (caddr next)))) 8))) (address (cadddr next)) (y (cadddr address)))
+									(case op
+										((13) (list 'oLet (cadr y) (made n (added address) none none) (with-seals (cadddr y))))
+										((14) (list 'oDo (made n (added address) (added y) none) (with-seals (cadddr y))))
+										((126) (let ((x (cadddr y))) (list 'oLet (cadr x) (made n (added address) (added y) none) (with-seals (cadddr x)))))
+										(else
+											(lets ((z (cadddr y)) (x (cadddr z)))
+												(list 'oLet (cadr x) (made n (added address) (added y) (added z)) (with-seals (cadddr x)))))))))))
+				((told t first-float 32) =>
 					(λ (k)
 						(lets ((op (quotient k 8)) (next (cadddr t)) (f (cadr (caddr next))) (last (if (= op 3) (cadddr next) next)))
 							(define (made n y z) (list 'oB (list 'bFloat (number->nat (+ 117 op)) n y z (number->nat (modulo k 8)))))
@@ -103,7 +146,7 @@
 				((pair? t) (cons (with-seals (car t)) (with-seals (cdr t))))
 				(else t)))
 		# the TEXT of a program, named NAME, for that reader
-		(define (seal-text name text) (bytes->string (foldr (λ (d r) (render d (cons #\newline r))) '() (known (map strip (read-datums name (string->bytes text)))))))
+		(define (seal-text name text) (bytes->string (foldr (λ (d r) (render d (cons #\newline r))) '() (known (map strip (read-datums name (string->bytes text))) 0))))
 		# the program that TEXT is, named NAME
 		(define (read-with-seals name text)
 			(let ((d (rd-text (nats (string->bytes (seal-text name text))))))

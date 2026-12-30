@@ -24,6 +24,7 @@ class Op(IntEnum):
 	EMPTY, GET, SET, GET_OCTETS, PUT_OCTETS, NEW = range(74, 80)
 	SEAL, UNSEAL, WRAP, IS_SMALL, UNWRAP = range(112, 117)
 	FLOAT_2, FLOAT_COMPARE = range(118, 120)
+	CAS, UPDATE, FENCE = range(125, 128)
 
 
 class Type(NamedTuple):
@@ -74,6 +75,8 @@ class Program(NamedTuple):
 def number_in(op, rank):
 	if op < 37:
 		return op + 37 * rank
+	if op >= 125:
+		return op + 3 * rank
 	return op + 4 * rank if op >= 117 else int(op)
 
 
@@ -542,6 +545,28 @@ class Body:
 		x = self.pick(word(8 * n))
 		self.emit(Op.STORE, None, self.random_address(), x, n=n)
 
+	# with an order the address has to be a multiple of the size. 1 to 4 are `rlx`, `acq`, `rel` and `acq_rel`, and 5 is `sc`
+	def atomic(self):
+		r = self.r
+		n = r.choice([1, 2, 4, 8])
+		t = word(8 * n)
+		at = r.choice([*OFFSETS, r.randrange(-256, 256)])
+		address = self.address(at - at % n)
+		order = r.randint(1, 4)
+		kind = r.choice(['load', 'store', 'cas', 'cas', 'update', 'update', 'update', 'fence'])
+		if kind == 'load':
+			self.emit(Op.LOAD, t, address, n=n, v=r.choice([1, 2]))
+		elif kind == 'store':
+			self.emit(Op.STORE, None, address, self.pick(t), n=n, v=r.choice([1, 3]))
+		elif kind == 'cas':
+			# one that stores, mostly
+			old = self.emit(Op.LOAD, t, address, n=n) if r.random() < 0.7 else self.pick(t)
+			self.emit(Op.CAS, t, address, old, self.pick(t), n=n, v=order + 8 * r.choice([1, 2]))
+		elif kind == 'update':
+			self.emit(Op.UPDATE, t, address, self.pick(t), n=n, v=order + 8 * r.randrange(4))
+		else:
+			self.emit(Op.FENCE, v=r.randint(2, 5))
+
 	def load_at_index(self):
 		x = self.pick(word(64))
 		mask = self.const(64, 0x78)
@@ -623,6 +648,7 @@ STEPS = {
 	Body.convert: 6,
 	Body.load: 10,
 	Body.store: 10,
+	Body.atomic: 8,
 	Body.load_at_index: 2,
 	Body.new_page: 1,
 	Body.write: 2,
