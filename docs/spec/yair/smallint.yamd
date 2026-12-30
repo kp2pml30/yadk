@@ -40,7 +40,7 @@ values are numbers and objects alike. Terms are those of #doc-ref("yair/core")
 
 	#list(indexed: #t)
 		#item
-			The small integer #code{x} is the word #code{2 * x + 1}. The address of an object is a multiple of 8 (#ref{YR5.8}),
+			The small integer #code{x} is the word #code{2 * x + 1}. The address of an object is a multiple of 8 (#ref{YR11.8}),
 			and #code{(ref_empty)} is 0
 		#item
 			On amd64 every block is at an even address, with a #code{nop} in front of it where needed, so a #code{code} value in an
