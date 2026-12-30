@@ -1,0 +1,20 @@
+import "../raw/raw.mm0";
+import "../exec/finite_graph.mm0";
+import "eval.mm0";
+
+--| A compare and swap that fails, a litmus test that raw memory allows. 1 location, 0, with the init write 0 of the value 0.
+--| The thread 1 writes 1 to it (event 2); the thread 2 has an exclusive read of it that gets 1 (event 4) and no exclusive
+--| write: it expected 0. All are `rlx`
+def cas_fail_events: class = $ put_node (put_node (put_node empty_class
+  mz tid_init kind_write mz ord_rlx mz excl_no) u2 u1 kind_write mz ord_rlx u1 excl_no) u4 u2 kind_read mz ord_rlx u1 excl_yes $;
+--| `po`: the init write before the 2 others
+def cas_fail_po: class = $ put_po (put_po cas_fail_events mz u2) mz u4 $;
+--| `rf` from the write of the thread 1, and `mo` from the init write to it
+def cas_fail_graph: class = $ put_mo (put_rf cas_fail_po u2 u4) mz u2 $;
+--| The shape: the exclusive read reads from the write of the other thread, and is the read of no update
+theorem cas_fail_shape: $ related (ex_rf cas_fail_graph) u2 u4 ∧ ex_rmw cas_fail_graph = empty_class $;
+theorem cas_fail_exclusive: $ ex_excl cas_fail_graph u4 = excl_yes $;
+theorem cas_fail_reads_one: $ ex_val cas_fail_graph u4 = u1 $;
+--| Raw memory allows it: the graph is consistent, with no undefined behaviour
+theorem cas_fail_allowed: $ raw_consistent cas_fail_graph ∧ ¬ raw_ub cas_fail_graph $;
+theorem cas_fail_graph_is_set: $ is_set cas_fail_graph $;

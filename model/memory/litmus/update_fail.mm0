@@ -1,0 +1,19 @@
+import "../raw/raw.mm0";
+import "../exec/finite_graph.mm0";
+import "eval.mm0";
+
+--| An update that fails, alone, a graph that raw memory allows. 1 location, 0, with the init write 0 of the value 0, and
+--| 1 thread: an exclusive read that gets 0 (event 2), `rlx`, and no exclusive write. It is `update_ok` with no write
+def update_fail_events: class = $ put_node (put_node empty_class
+  mz tid_init kind_write mz ord_rlx mz excl_no) u2 u1 kind_read mz ord_rlx mz excl_yes $;
+--| `po`: the init write before the read
+def update_fail_po: class = $ put_po update_fail_events mz u2 $;
+--| `rf` from the init write
+def update_fail_graph: class = $ put_rf update_fail_po mz u2 $;
+--| The shape: the exclusive read reads from the init write, and is the read of no update
+theorem update_fail_shape: $ related (ex_rf update_fail_graph) mz u2 ∧ ex_rmw update_fail_graph = empty_class $;
+theorem update_fail_exclusive: $ ex_excl update_fail_graph u2 = excl_yes $;
+theorem update_fail_reads_zero: $ ex_val update_fail_graph u2 = mz $;
+--| Raw memory allows it: the graph is consistent, with no undefined behaviour
+theorem update_fail_allowed: $ raw_consistent update_fail_graph ∧ ¬ raw_ub update_fail_graph $;
+theorem update_fail_graph_is_set: $ is_set update_fail_graph $;
