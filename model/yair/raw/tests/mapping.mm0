@@ -1,0 +1,38 @@
+import "update.mm0";
+
+--| `mmap` of 1 octet, with the word 1 as the length. The load finds the empty set
+def raw_mmap_block: class = $ raw_update_block u8 (yb_let u2 (linux_amd64_mmap u1) mz) $;
+def raw_mmap_actions: class = $ adjoin_class (adjoin_class (adjoin_class empty_class
+  (pair mz (ym_space_load empty_class empty_class empty_class)))
+  (pair u1 (ym_space_store (ym_window u1000 u1) empty_class empty_class)))
+  (pair u2 (ym_action (ym_label kind_write (ym_octet u1000) ord_na mz) empty_class (single_class mz) empty_class)) $;
+--| The window of 1 octet at the address 4096
+theorem raw_window_one: $ ym_window u1000 u1 = single_class u1000 $;
+--| It can give the address 4096, whose octet is 0 then, and that name depends on the load
+theorem raw_mmap_maps (P L M B: class) {s: set}: $ pr B (pr mz raw_mmap_block) ∈ P →
+  ∃ s (s = ym_state (raw_update_names u1000) raw_update_deps empty_class mz raw_mmap_actions (Tb1 u1) mz ∧ ym_at P L M B s) $;
+--| The same block can get each error, without an action
+theorem raw_mmap_fails (P L M B: class) (r: set) {s: set}: $ linux_amd64_error r → pr B (pr mz raw_mmap_block) ∈ P →
+  ∃ s (s = ym_state (raw_update_names r) empty_class empty_class mz empty_class mz mz ∧ ym_at P L M B s) $;
+--| `munmap` of the 4096 octets at the address `A`
+def raw_munmap_block (A: class): class = $ yb_let mz (yb_const u40 A) (yb_let u1 (yb_const u40 u1000) (yb_let u2 (ym_munmap mz u1) mz)) $;
+def raw_munmap_names (A: class): class = $ adjoin_class (adjoin_class empty_class (pair mz (pr (yb_bv u40) A))) (pair u1 (pr (yb_bv u40) u1000)) $;
+--| Where the load finds a set `y` that does not have all of the page, the thread is wrong, with that load alone
+theorem raw_munmap_wrong (P L M B: class) (y: set) {s: set}: $ ¬ ym_window u1000 u1000 ⊆ y → pr B (pr mz (raw_munmap_block u1000)) ∈ P →
+  ∃ s ((s = ym_state (adjoin_class (raw_munmap_names u1000) (pair u2 (pr (yb_bv u40) mz))) raw_update_deps empty_class u1
+    (adjoin_class empty_class (pair mz (ym_space_load y empty_class empty_class))) u1 mz ∧ ym_at P L M B s) ∧ ym_wrong s) $;
+--| Such as the empty set
+theorem raw_page_not_mapped: $ ¬ ym_window u1000 u1000 ⊆ empty_class $;
+--| 4097 is no address of a page
+theorem raw_munmap_odd (P L M B: class) {s: set}: $ pr B (pr mz (raw_munmap_block (Tb1 u800))) ∈ P → ∃ s (ym_at P L M B s ∧ ym_stuck P L M s) $;
+--| 1 octet at the address 8 gets any octet `x`
+theorem raw_forget_stores (P L M B: class) (x: set) {s: set}: $ word_below word_mod8 x →
+  pr B (pr mz (raw_update_block u8 (yb_do (ym_forget mz u1) mz))) ∈ P ∧ value_defined M u8 →
+  ∃ s (s = ym_state (raw_word_names u8) empty_class empty_class mz
+    (adjoin_class empty_class (pair mz (ym_action (ym_label kind_write (ym_octet u8) ord_na x) empty_class empty_class empty_class))) u1 mz ∧
+    ym_at P L M B s) $;
+--| An access `a` of an octet that is there from the start, and a call `u` that unmaps it, which `a` does not happen before. No call maps it
+theorem raw_loose_access (G M: class) (a c u: set) {m: set}: $ value_defined M c ∧ (raw_own G a ∧ ym_touches G c a) ∧
+  (ym_unmaps G c u ∧ ¬ related (imm_hb G) a u) ∧ ∀ m ¬ ym_maps G c m → ym_loose G M $;
+--| An access that `ym_live` holds of is no cause
+theorem raw_live_not_loose (G M: class) {a c: set}: $ ∀ a ∀ c (raw_own G a ∧ ym_touches G c a → ym_live G M c a) → ¬ ym_loose G M $;

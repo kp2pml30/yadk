@@ -476,30 +476,27 @@
 				(k #"finiteNat a ∧ a = pAdd u8 i → pAdd u8 i = a" (opsSym anr))
 				(k1 #"∃ a (finiteNat a ∧ a = pAdd u8 i) → ∃ a pAdd u8 i = a" (!! eximi a k))
 				(by taut w n n1 k1)))
-		(theorem F ru_mem_slice () #"bytes_slice raw_update_mem u8 u8 = mem_raw_le u8 u1"
+		(theorem F ru_le_octet ((x i b set)) #"x = u1 → bytes_at (mem_raw_le u8 u1) i b → word_octet x i b"
 			(proof
-				(s #"pAdd u8 i = a → (bytes_at (bytes_slice raw_update_mem u8 u8) i b ↔ word_below u8 i ∧ bytes_at raw_update_mem a b)" (!! bytes_sliceIndex a))
+				(c #"i1 = i ∧ b1 = b → ((word_below u8 i1 ∧ ∃ o (o = u1 ∧ word_octet o i1 b1)) ↔ word_below u8 i ∧ ∃ o (o = u1 ∧ word_octet o i b))" (by subst))
+				(l #"pair i b ∈ mem_raw_le u8 u1 ↔ word_below u8 i ∧ ∃ o (o = u1 ∧ word_octet o i b)" (!! ym_rel_class i1 b1 c))
+				(p #"bytes_at (mem_raw_le u8 u1) i b ↔ pair i b ∈ mem_raw_le u8 u1" raw_at_pair)
+				(t #"o = u1 → x = u1 → o = x" (exp (mEqTrd anl (opsSym anr))))
+				(q #"o = x → (word_octet o i b ↔ word_octet x i b)" (by subst))
+				(k #"x = u1 → (o = u1 ∧ word_octet o i b → word_octet x i b)" (by taut t q))
+				(k1 #"x = u1 → (∃ o (o = u1 ∧ word_octet o i b) → word_octet x i b)" (!! opsElim o k))
+				(by taut l p k1)))
+		# The octets of the memory are those of the word 1
+		(theorem F ru_mem_word ((x set) (bound i b set)) #"x = u1 → word_below u8 i ∧ pair (pAdd u8 i) b ∈ raw_update_mem → word_octet x i b"
+			(proof
 				(m #"word_below u8 i ∧ pAdd u8 i = a → (bytes_at raw_update_mem a b ↔ bytes_at (mem_raw_le u8 u1) i b)" (!! ru_mem_octet i a b))
-				(k #"pAdd u8 i = a → word_below u8 i → (bytes_at (bytes_slice raw_update_mem u8 u8) i b ↔ bytes_at (mem_raw_le u8 u1) i b)" (by taut s m))
-				(k1 #"∃ a pAdd u8 i = a → word_below u8 i → (bytes_at (bytes_slice raw_update_mem u8 u8) i b ↔ bytes_at (mem_raw_le u8 u1) i b)" (!! eex a k))
-				(x #"word_below u8 i → ∃ a pAdd u8 i = a" (!! ru_address a))
-				(r #"bytes_at (mem_raw_le u8 u1) i b → word_below u8 i ∧ word_below word_mod8 b" (!! ru_le_in i b))
-				(l0 #"bytes_at (bytes_slice raw_update_mem u8 u8) i b ↔ word_below u8 i ∧ ∃ j (pAdd u8 i = j ∧ bytes_at raw_update_mem j b)" (!! bytes_sliceAt j))
-				(h #"bytes_at (bytes_slice raw_update_mem u8 u8) i b ↔ bytes_at (mem_raw_le u8 u1) i b" (by taut k1 x r l0))
-				(p1 #"bytes_at (bytes_slice raw_update_mem u8 u8) i b ↔ pair i b ∈ bytes_slice raw_update_mem u8 u8" raw_at_pair)
-				(p2 #"bytes_at (mem_raw_le u8 u1) i b ↔ pair i b ∈ mem_raw_le u8 u1" raw_at_pair)
-				(q #"pair i b ∈ bytes_slice raw_update_mem u8 u8 ↔ pair i b ∈ mem_raw_le u8 u1" (by taut h p1 p2))
-				(r0 #"raw_pairs (relationClass i1 b1 (word_below u8 i1 ∧ ∃ j (pAdd u8 i1 = j ∧ bytes_at raw_update_mem j b1)))" (!! raw_rel_all i1 b1))
-				(r1 #"raw_pairs (bytes_slice raw_update_mem u8 u8)" r0)
-				(w0 #"raw_pairs (relationClass i1 b1 (word_below u8 i1 ∧ ∃ o (o = u1 ∧ word_octet o i1 b1)))" (!! raw_rel_all i1 b1))
-				(w1 #"raw_pairs (mem_raw_le u8 u1)" w0)
-				(!! raw_same_pairs i b r1 w1 q)))
-		(theorem F ru_slice_seq () #"bytes_seq (bytes_slice raw_update_mem u8 u8) u8"
-			(proof
-				(q #"bytes_slice raw_update_mem u8 u8 = mem_raw_le u8 u1" ru_mem_slice)
-				(c #"bytes_slice raw_update_mem u8 u8 = mem_raw_le u8 u1 → (bytes_seq (bytes_slice raw_update_mem u8 u8) u8 ↔ bytes_seq (mem_raw_le u8 u1) u8)" (by congr))
-				(s #"bytes_seq (mem_raw_le u8 u1) u8" ru_le_seq)
-				(by taut q c s)))
+				(p #"bytes_at raw_update_mem a b ↔ pair a b ∈ raw_update_mem" raw_at_pair)
+				(c #"pAdd u8 i = a → (pair (pAdd u8 i) b ∈ raw_update_mem ↔ pair a b ∈ raw_update_mem)" (by congr))
+				(o #"x = u1 → bytes_at (mem_raw_le u8 u1) i b → word_octet x i b" ru_le_octet)
+				(k #"pAdd u8 i = a → x = u1 → word_below u8 i ∧ pair (pAdd u8 i) b ∈ raw_update_mem → word_octet x i b" (by taut m p c o))
+				(k1 #"∃ a pAdd u8 i = a → x = u1 → word_below u8 i ∧ pair (pAdd u8 i) b ∈ raw_update_mem → word_octet x i b" (!! eex a k))
+				(y #"word_below u8 i → ∃ a pAdd u8 i = a" (!! ru_address a))
+				(by taut k1 y)))
 		(theorem F ru_mem_defined ((bound i a set)) #"word_below u8 i ∧ pAdd u8 i = a → value_defined raw_update_mem a"
 			(proof
 				(s #"bytes_seq (mem_raw_le u8 u1) u8" ru_le_seq)
@@ -665,8 +662,8 @@
 				(k2 #"∃ s (s = ym_state (raw_update_names u1) raw_update_deps empty_class mz raw_cas_actions u2 mz ∧ ym_at raw_update_prog raw_layout raw_update_mem mz s) → ∃ s (s = ym_state (raw_update_names u1) raw_update_deps empty_class mz raw_cas_actions u2 mz ∧ ym_thread_at raw_update_prog raw_layout raw_update_mem raw_update_graph u1 mz s)" (!! eximi s k))
 				(by taut p m e k2)))
 		# --The graph is a run
-		(theorem F ru_init0 ((x a v k set) (bound a1 v1 k1 set))
-			#"a = u8 → v = u1 → k = u8 → x ∈ ex_init raw_update_graph → ∃ a1 ∃ v1 (ex_val raw_update_graph x = v1 ∧ ((ex_loc raw_update_graph x = ym_octet a1 ∧ bytes_at raw_update_mem a1 v1) ∨ ∃ k1 (ex_loc raw_update_graph x = ym_word a1 k1 ∧ yb_bits (pMul u8 k1) v1 ∧ bytes_seq (bytes_slice raw_update_mem a1 k1) k1 ∧ bytes_slice raw_update_mem a1 k1 = mem_raw_le k1 v1)))"
+		(theorem F ru_init0 ((x a v k set) (bound a1 v1 k1 i1 b1 set))
+			#"a = u8 → v = u1 → k = u8 → x ∈ ex_init raw_update_graph → ∃ v1 (ex_val raw_update_graph x = v1 ∧ (∃ a1 (ex_loc raw_update_graph x = ym_octet a1 ∧ (bytes_at raw_update_mem a1 v1 ∨ (¬ value_defined raw_update_mem a1 ∧ word_below word_mod8 v1))) ∨ ∃ a1 ∃ k1 (ex_loc raw_update_graph x = ym_word a1 k1 ∧ yb_bits (pMul u8 k1) v1 ∧ ∀ i1 ∀ b1 (word_below k1 i1 ∧ pair (pAdd a1 i1) b1 ∈ raw_update_mem → word_octet v1 i1 b1)) ∨ (ex_loc raw_update_graph x = ym_space ∧ v1 = ym_domain raw_update_mem)))"
 			(proof
 				(i #"x ∈ ex_init raw_update_graph ↔ x = mz" ru_in_init)
 				(e #"(x = mz → ru_event x tid_init kind_write ord_rlx u1 excl_no) ∧ (x = u1 → ru_event x u1 kind_read ord_acq u1 excl_yes) ∧ (x = u2 → ru_event x u1 kind_write ord_rel u8 excl_yes)" ru_is)
@@ -675,18 +672,28 @@
 				(t2 #"ex_val raw_update_graph x = u1 → v = u1 → ex_val raw_update_graph x = v" (exp (mEqTrd anl (opsSym anr))))
 				(w1 #"yb_bits (pMul u8 u8) u1" ru_word_bits)
 				(w2 #"k = u8 ∧ v = u1 → (yb_bits (pMul u8 k) v ↔ yb_bits (pMul u8 u8) u1)" (by congr))
-				(q #"bytes_slice raw_update_mem u8 u8 = mem_raw_le u8 u1" ru_mem_slice)
-				(s1 #"bytes_seq (bytes_slice raw_update_mem u8 u8) u8" ru_slice_seq)
-				(s2 #"a = u8 ∧ k = u8 → (bytes_seq (bytes_slice raw_update_mem a k) k ↔ bytes_seq (bytes_slice raw_update_mem u8 u8) u8)" (by congr))
-				(q2 #"(a = u8 ∧ k = u8) ∧ v = u1 → (bytes_slice raw_update_mem a k = mem_raw_le k v ↔ bytes_slice raw_update_mem u8 u8 = mem_raw_le u8 u1)" (by congr))
-				(j #"(a = u8 ∧ k = u8) ∧ v = u1 → yb_bits (pMul u8 k) v ∧ bytes_seq (bytes_slice raw_update_mem a k) k ∧ bytes_slice raw_update_mem a k = mem_raw_le k v" (by taut w1 w2 q s1 s2 q2))
-				(j1 #"((a = u8 ∧ k = u8) ∧ v = u1) ∧ x ∈ ex_init raw_update_graph → ex_loc raw_update_graph x = ym_word a k ∧ yb_bits (pMul u8 k) v ∧ bytes_seq (bytes_slice raw_update_mem a k) k ∧ bytes_slice raw_update_mem a k = mem_raw_le k v" (by taut i e c t1 j (ru_event x tid_init kind_write ord_rlx u1 excl_no)))
-				(j2 #"((a = u8 ∧ k = u8) ∧ v = u1) ∧ x ∈ ex_init raw_update_graph → ∃ k1 (ex_loc raw_update_graph x = ym_word a k1 ∧ yb_bits (pMul u8 k1) v ∧ bytes_seq (bytes_slice raw_update_mem a k1) k1 ∧ bytes_slice raw_update_mem a k1 = mem_raw_le k1 v)" (by exi j1 k))
-				(l #"((a = u8 ∧ k = u8) ∧ v = u1) ∧ x ∈ ex_init raw_update_graph → ex_val raw_update_graph x = v ∧ ((ex_loc raw_update_graph x = ym_octet a ∧ bytes_at raw_update_mem a v) ∨ ∃ k1 (ex_loc raw_update_graph x = ym_word a k1 ∧ yb_bits (pMul u8 k1) v ∧ bytes_seq (bytes_slice raw_update_mem a k1) k1 ∧ bytes_slice raw_update_mem a k1 = mem_raw_le k1 v))" (by taut i e t2 j2 (ru_event x tid_init kind_write ord_rlx u1 excl_no)))
-				(l2 #"((a = u8 ∧ k = u8) ∧ v = u1) ∧ x ∈ ex_init raw_update_graph → ∃ a1 ∃ v1 (ex_val raw_update_graph x = v1 ∧ ((ex_loc raw_update_graph x = ym_octet a1 ∧ bytes_at raw_update_mem a1 v1) ∨ ∃ k1 (ex_loc raw_update_graph x = ym_word a1 k1 ∧ yb_bits (pMul u8 k1) v1 ∧ bytes_seq (bytes_slice raw_update_mem a1 k1) k1 ∧ bytes_slice raw_update_mem a1 k1 = mem_raw_le k1 v1)))" (by exi l a v))
+				(q #"v = u1 → word_below u8 i1 ∧ pair (pAdd u8 i1) b1 ∈ raw_update_mem → word_octet v i1 b1" (!! ru_mem_word i1 b1))
+				(q1 #"a = u8 ∧ k = u8 → (word_below k i1 ∧ pair (pAdd a i1) b1 ∈ raw_update_mem ↔ word_below u8 i1 ∧ pair (pAdd u8 i1) b1 ∈ raw_update_mem)" (by congr))
+				(q2 #"(a = u8 ∧ k = u8) ∧ v = u1 → (word_below k i1 ∧ pair (pAdd a i1) b1 ∈ raw_update_mem → word_octet v i1 b1)" (by taut q q1))
+				(q3 #"(a = u8 ∧ k = u8) ∧ v = u1 → ∀ i1 ∀ b1 (word_below k i1 ∧ pair (pAdd a i1) b1 ∈ raw_update_mem → word_octet v i1 b1)" (!! iald i1 (!! iald b1 q2)))
+				(j1 #"((a = u8 ∧ k = u8) ∧ v = u1) ∧ x ∈ ex_init raw_update_graph → ex_loc raw_update_graph x = ym_word a k ∧ yb_bits (pMul u8 k) v ∧ ∀ i1 ∀ b1 (word_below k i1 ∧ pair (pAdd a i1) b1 ∈ raw_update_mem → word_octet v i1 b1)" (by taut i e c t1 w1 w2 q3 (ru_event x tid_init kind_write ord_rlx u1 excl_no)))
+				(j2 #"((a = u8 ∧ k = u8) ∧ v = u1) ∧ x ∈ ex_init raw_update_graph → ∃ a1 ∃ k1 (ex_loc raw_update_graph x = ym_word a1 k1 ∧ yb_bits (pMul u8 k1) v ∧ ∀ i1 ∀ b1 (word_below k1 i1 ∧ pair (pAdd a1 i1) b1 ∈ raw_update_mem → word_octet v i1 b1))" (by exi j1 a k))
+				(l #"((a = u8 ∧ k = u8) ∧ v = u1) ∧ x ∈ ex_init raw_update_graph → ex_val raw_update_graph x = v ∧ (∃ a1 (ex_loc raw_update_graph x = ym_octet a1 ∧ (bytes_at raw_update_mem a1 v ∨ (¬ value_defined raw_update_mem a1 ∧ word_below word_mod8 v))) ∨ ∃ a1 ∃ k1 (ex_loc raw_update_graph x = ym_word a1 k1 ∧ yb_bits (pMul u8 k1) v ∧ ∀ i1 ∀ b1 (word_below k1 i1 ∧ pair (pAdd a1 i1) b1 ∈ raw_update_mem → word_octet v i1 b1)) ∨ (ex_loc raw_update_graph x = ym_space ∧ v = ym_domain raw_update_mem))" (by taut i e t2 j2 (ru_event x tid_init kind_write ord_rlx u1 excl_no)))
+				(l2 #"((a = u8 ∧ k = u8) ∧ v = u1) ∧ x ∈ ex_init raw_update_graph → ∃ v1 (ex_val raw_update_graph x = v1 ∧ (∃ a1 (ex_loc raw_update_graph x = ym_octet a1 ∧ (bytes_at raw_update_mem a1 v1 ∨ (¬ value_defined raw_update_mem a1 ∧ word_below word_mod8 v1))) ∨ ∃ a1 ∃ k1 (ex_loc raw_update_graph x = ym_word a1 k1 ∧ yb_bits (pMul u8 k1) v1 ∧ ∀ i1 ∀ b1 (word_below k1 i1 ∧ pair (pAdd a1 i1) b1 ∈ raw_update_mem → word_octet v1 i1 b1)) ∨ (ex_loc raw_update_graph x = ym_space ∧ v1 = ym_domain raw_update_mem)))" (by exi l v))
 				(by taut l2)))
 		(theorem F ru_init () #"ym_init raw_update_graph raw_update_mem"
-			`(!! ax_gen x ,(put-sets '((a . raw_set8) (v . raw_set1) (k . raw_set8)) '(!! ru_init0 a1 v1 k1))))
+			`(!! ax_gen x ,(put-sets '((a . raw_set8) (v . raw_set1) (k . raw_set8)) '(!! ru_init0 a1 v1 k1 i1 b1))))
+		(theorem F ru_ever () #"ym_ever raw_update_graph raw_update_mem = raw_update_mem"
+			(proof
+				(w #"x ∈ ex_W raw_update_graph ↔ x ∈ ex_E raw_update_graph ∧ ex_kind raw_update_graph x = kind_write" in_ex_W)
+				(e #"x ∈ ex_E raw_update_graph ↔ x = mz ∨ x = u1 ∨ x = u2" ru_in_E)
+				(i #"(x = mz → ru_event x tid_init kind_write ord_rlx u1 excl_no) ∧ (x = u1 → ru_event x u1 kind_read ord_acq u1 excl_yes) ∧ (x = u2 → ru_event x u1 kind_write ord_rel u8 excl_yes)" ru_is)
+				(t #"ex_loc raw_update_graph x = ym_word u8 u8 → ex_loc raw_update_graph x = ym_space → ym_word u8 u8 = ym_space" Teqtr3)
+				(n0 #"¬ ms mz = ms (ms mz)" (by lia))
+				(n1 #"¬ pair (ms mz) (pair u8 u8) = ym_space" (rg_no_space n0))
+				(n #"¬ ym_word u8 u8 = ym_space" n1)
+				(k #"x ∈ ex_W raw_update_graph → ¬ ex_loc raw_update_graph x = ym_space" (by taut w e i t n (ru_event x tid_init kind_write ord_rlx u1 excl_no) (ru_event x u1 kind_read ord_acq u1 excl_yes) (ru_event x u1 kind_write ord_rel u8 excl_yes)))
+				(ax_mp (!! ax_gen x k) (!! ym_ever_same x))))
 		(theorem F pub raw_update_run () #"ym_runs raw_update_prog raw_layout raw_threads raw_update_mem raw_update_graph"
 			(proof
 				(c #"single_consistent raw_update_graph ∧ raw_consistent raw_update_graph" raw_update_consistent)
@@ -713,6 +720,7 @@
 				(g5 #"∃ s (s = ym_state (raw_update_names u1) raw_update_deps empty_class mz raw_cas_actions u2 mz ∧ ym_thread_at raw_update_prog raw_layout raw_update_mem raw_update_graph u1 mz s) → t = u1 ∧ b = mz → ∃ s1 ym_thread_at raw_update_prog raw_layout raw_update_mem raw_update_graph t b s1" (!! eex s g4))
 				(g6 #"pair t b ∈ raw_threads → ¬ t = tid_init ∧ ∃ s1 ym_thread_at raw_update_prog raw_layout raw_update_mem raw_update_graph t b s1" (by taut m n e g5))
 				(g7 #"∀ t ∀ b (pair t b ∈ raw_threads → ¬ t = tid_init ∧ ∃ s1 ym_thread_at raw_update_prog raw_layout raw_update_mem raw_update_graph t b s1)" (!! ax_gen t (!! ax_gen b g6)))
-				(r #"(raw_consistent raw_update_graph ∧ ym_init raw_update_graph raw_update_mem) ∧ ym_no_strong raw_update_graph ∧ ∀ t (¬ t = tid_init ∧ (∃ x x ∈ ex_thread raw_update_graph t) → ∃ b pair t b ∈ raw_threads) ∧ ∀ t ∀ b (pair t b ∈ raw_threads → ¬ t = tid_init ∧ ∃ s1 ym_thread_at raw_update_prog raw_layout raw_update_mem raw_update_graph t b s1) → ym_runs raw_update_prog raw_layout raw_threads raw_update_mem raw_update_graph" Lid)
-				(by taut c i u a8 g7 r)))
+				(v #"ym_ever raw_update_graph raw_update_mem = raw_update_mem" ru_ever)
+				(r #"ym_ever raw_update_graph raw_update_mem = raw_update_mem → (raw_consistent raw_update_graph ∧ ym_init raw_update_graph raw_update_mem) ∧ ym_no_strong raw_update_graph ∧ ∀ t (¬ t = tid_init ∧ (∃ x x ∈ ex_thread raw_update_graph t) → ∃ b pair t b ∈ raw_threads) ∧ ∀ t ∀ b (pair t b ∈ raw_threads → ¬ t = tid_init ∧ ∃ s1 ym_thread_at raw_update_prog raw_layout raw_update_mem raw_update_graph t b s1) → ym_runs raw_update_prog raw_layout raw_threads raw_update_mem raw_update_graph" (!! rg_runs_of t x b s1))
+				(by taut c i u a8 g7 v r)))
 	))
