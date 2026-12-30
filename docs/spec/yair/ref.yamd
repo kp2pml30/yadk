@@ -162,7 +162,7 @@ belonged to the draft that #ref{ADR22} replaced and are not used again
 		#item
 			Dropped: a kind of objects that can only be read. An object that others may read and not write is
 			an opaque one, handed over with the right to read alone (#ref{YR9.5})
-		#item: Proposed: a small number kept in a slot without an object; a value of a host
+		#item: A small number kept in a slot without an object: #doc-ref("yair/smallint"). Proposed: a value of a host
 
 #section{Sealed Objects}
 	For what a module hands out and takes back, and nobody else may look into (#ref{ADR26}). The names and forms of the ops
@@ -204,7 +204,7 @@ belonged to the draft that #ref{ADR22} replaced and are not used again
 			#code{n} octets from octet #code{a} on. With one, a read gives a fact on the result, and a write gives the ghost with the new contents
 		#item
 			Without one a read of a slot still needs only the right to read (#ref{Y6.15}), and gives a value that was written to this slot, as
-			slots are atomic. An access of octets is #code{na} and always takes a #code{ref_octets}; code that came without a proof has it by an #code{assume}
+			slots are atomic. An access of octets is #code{na} and always takes a #code{ref_octets}, or to read a #code{ref_octetsRo}; code that came without a proof has it by an #code{assume}
 		#item
 			Whoever has the right to write an object could break such a ghost. So only a maker of objects that not everyone may write
 			gives them: an opaque object comes with all of its slots and octets, an ordinary one with none

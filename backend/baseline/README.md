@@ -78,7 +78,8 @@ Words of 8 octets, the lowest octet first: 8 for the header, then the records.
 | 2 | The rank: 0 for the bottom subset, 1 for objects, 2 for the Lisp's dialect |
 | 3 | What comes out: 0 is the ELF, 1 records of rank 0, 2 records of rank 1, which must be a lower rank than that of the program, 3 the WASM module |
 | 4 | The block `heap-start` of the [collector](../../libs/yair/yart/heap/README.md), whose `heap-collect` and `heap-keep-0` to `heap-keep-16` are the next blocks; 0 is none. Only in the ranks 1 and 2 |
-| 5 to 7 | 0 |
+| 5 | 1 if an `any` may be a small integer, else 0; only then there are the ops 114 to 116. A program of rank 0 with a 1 here is refused for a module, whose marks come with rank 0 |
+| 6, 7 | 0 |
 
 A record has the 8 words `op n e a b c d v`, then `e` words, its list. `a` is the name that the op sets, `n` a width or the octets of an access.
 **What an op doesn't use is 0**, so each program has only 1 form for its order of blocks.
@@ -141,6 +142,13 @@ the type of objects, 49 takes such an address back.
 | 79 | `a b c d v` list | A new object of as many slots and octets as the names `a` and `b` say. It goes on in block `c` with the object and the first `v` names of the list, or without memory in block `d` with the other names |
 | 112 | `b c d` | Seals the new object `c`, which has 2 slots and no octets: it holds the object `d` then, for the block `b` that stands for a list of unsealers |
 | 113 | `a b c d v` list | If `a` is sealed for the block `b`, it goes on in block `c` with the object inside and the first `v` names of the list, else in block `d` with the other names |
+| 114 | `a b` | The small integer `b`, of 30 bits, as an object |
+| 115 | `a b` | Whether the object `b` is a small integer, 1 bit |
+| 116 | `a b` | The small integer that the object `b` is, 30 bits, or 0 if it is none |
+
+The small integer `x` is the word `2 * x + 1`. The address of an object is a multiple of 8, and an ELF with small integers has a `nop` in front of a block that would be at an odd
+address, so no other word has the lowest bit. In a module with them an address in the code becomes `4 * word + 2` where it becomes an object, since the memory
+of a module has addresses as low as its blocks have words.
 
 With a collector, 79 calls it when there is no room. If its list has at most 16 names, all of objects, and none for the failure, a `heap-keep-N` of the collector does the rest. Else the names of its list are kept in the collector's area meanwhile, and then it tries once more. Then names from
 4090 on are refused in its list, as are more than 8192 of them and those wider than 64 bits.
@@ -157,7 +165,7 @@ frame's own ones come first.
 | Op | Uses | |
 |---|---|---|
 | 83 | `b v` | The start as block `b`, with `v` constants |
-| 86 | `c v` | The constant in the slot `c` is the small value with the word `v` |
+| 86 | `c v` | The constant in the slot `c` is the small value with the word `v`. If word 5 of the header is 1, an even `v` is the small integer `v / 2`, not an object, and 13, which is `#f`, is in the slot 13 and nowhere else |
 | 87 | `b c d v` | It is an object of the kind `v` with the constants in the slots `b` and `d`, which come before it |
 | 88 | `c v` list | It is `v` octets, 8 in each word of the list, whose last one is not full |
 | 89 | `b` | The program begins with the block `b` |
@@ -165,7 +173,7 @@ frame's own ones come first.
 | 85 | `b` list | Block `b` for a frame: the value, the environment, the continuation, and as many names as the list has words |
 | 90 | `a b` | The constant in the slot `b` |
 | 91 | `a b c` list | The variable `c` of the environment that is as many frames around `b` as the list has words |
-| 92 | `a b` | Whether `b` is false |
+| 92 | `a b` | Whether `b` is false: by the word 13 in it, or, if word 5 of the header is 1, by being what the slot 13 has |
 | 93 | `a b c v` list | A closure of block `b` with the environment `c`. `v` is twice the number of its arguments, 1 more if it takes others too |
 | 94 | `a b v` list | The environment of a group of `v` lambdas, inside of `b`. Exactly `v` times 95 follow |
 | 95 | `b c d v` list | A closure as in 93 with the environment `c`, the name of the group, to the slot `d` of that: 1, 2 and so on |

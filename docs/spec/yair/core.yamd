@@ -245,7 +245,9 @@ The core language: frontends compile into it, backends compile it into machine c
 			#code{(let (x S2) (any-read-octets n v a S thm))}: #code{n} bits at octet #code{a}, little endian; obligation
 			#code{any_readable v /\ a + n/8 <= any_numOctets v}. #code{(let (S2) (any-write-octets n v a x S thm))} likewise, with
 			#code{any_writable v}. #code{S} is a #code{ref_octets} of these octets (#ref{YR14}), of any share for a read and of the share 1 for a
-			write: the access is #code{na}, so the right alone is not enough
+			write, or for a read a #code{ref_octetsRo}: the access is #code{na}, so the right alone is not enough. Each is 1 op for 3 of #doc-ref("yair/span"):
+			#code{any-span} over the #code{n/8} octets from #code{a}, #code{span_load} or #code{span_store} of #code{n} bits at octet 0 with
+			#code{al} 1 and #code{ord} #code{na}, and the #code{view} of the ghost back to what #code{S} was. It has their meaning and makes no span
 
 #section{Terminators}
 	#list(indexed: #t)
@@ -309,7 +311,9 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item
 			Refined types: a word plus a named MM0 predicate in #code{pre}, such as #code{aligned4 a}
 			#list(style: "-")
-				#item: alignment is asked by no op; a language that requires it states the predicate or an #code{assume}
+				#item
+					alignment is asked by the accesses of a span only (#doc-ref("yair/span")); elsewhere a language that requires it states
+					the predicate or an #code{assume}
 				#item: a fact about a value always holds; which facts about memory survive a store is said by its dialect
 		#item
 			Backtrace: a walk over the frames the frontend keeps (#ref{Y8.2}), given their layout; a frame records

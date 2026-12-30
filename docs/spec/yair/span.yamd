@@ -31,11 +31,12 @@ are proposed. Terms are those of #doc-ref("yair/core")
 	#list(indexed: #t)
 		#item: #code{(span_len s)}: the length in octets, a word
 		#item
-			#code{(let (x S2) (span_load n s i ord S thm))}: #code{n} bits at octet #code{i}, little endian. #code{S2} is as #code{S}, any share of
+			#code{(let (x S2) (span_load n al s i ord S thm))}: #code{n} bits at octet #code{i}, little endian, at an address that is a multiple of
+			#code{al} (#ref{YS2.8}). #code{S2} is as #code{S}, any share of
 			the range will do; obligation #code{i + n/8 <= span_len s}. Fact: #code{x} is what #code{S} says is there
 		#item
-			#code{(let (S2) (span_store n s i v ord S thm))}: #code{S} has to be the whole right, the share 1, and #code{S2} has the
-			new octets; the same obligation
+			#code{(let (S2) (span_store n al s i v ord S thm))}: #code{S} has to be the whole right, the share 1, and #code{S2} has the
+			new octets; the same obligations
 		#item(n: 5)
 			#code{(span_sub s i n thm)}: a span of the same type over #code{n} octets from octet #code{i};
 			obligation #code{i + n <= span_len s}. The ghost of #code{s} may be split by a #code{view} to fit it
@@ -44,6 +45,12 @@ are proposed. Terms are those of #doc-ref("yair/core")
 			#code{(span_behind t s)}: 1 if the 2 have the same owner and #code{t} starts behind the start of #code{s}, else 0. Raw memory is 1 owner. It needs no ghost, as an
 			address is not seen: which of 2 ranges is first is the same after the owner moved. Obligation: #code{span_comparable} of both, a fact that #code{any-span}
 			gives where #code{any_comparable v} is true (#ref{Y6.14} of #doc-ref("yair/core")), and the makers over raw and WASM memory always
+		#item
+			Alignment. #code{span_aligned s k} is a fact: octet 0 of #code{s} is at an address that is a multiple of #code{k}, wherever its owner
+			moves. #code{al} of an access is 1, 2, 4 or 8, a number in the program as #code{n} is; above 1 it has the obligation #code{span_aligned s k}
+			for a #code{k} that #code{al} divides, and that #code{al} divides #code{i}. It changes no result: a backend may take an instruction
+			that needs the alignment. An access whose #code{ord} is not #code{na} has #code{al} = #code{n/8}. #code{span_sub s i n} of an #code{s} with
+			#code{span_aligned s k} gives the fact for each of 1, 2, 4, 8 that divides #code{k} and #code{i}
 
 #section{Makers}
 	1 per owner of octets, an op of the owner's dialect
@@ -51,11 +58,13 @@ are proposed. Terms are those of #doc-ref("yair/core")
 	#list(indexed: #t)
 		#item
 			#code{(let (s S) (mem_raw_span a n P thm))}: a #code{(span-pinned)} over a range of the address space
-			(#doc-ref("yair/mem_raw")); #code{P} is a #code{mem_range} or a #code{mem_roRange} of it, and #code{S} is the same as a ghost of #code{s}
+			(#doc-ref("yair/mem_raw")); #code{P} is a #code{mem_range} or a #code{mem_roRange} of it, and #code{S} is the same as a ghost of #code{s}.
+			Fact: #code{span_aligned s k} for each #code{k} of 1, 2, 4, 8 that divides #code{a}
 		#item
 			#code{(let (s S) (any-span v a n P thm))}: a #code{(span)} over the octets of the object #code{v} from octet #code{a} on; obligation
-			#code{a + n <= any_numOctets v}, and the right to read #code{v} (#ref{Y6.15}). #code{P} is a #code{ref_octets} of the same octets
-			(#doc-ref("yair/ref")), and #code{S} is the same as a ghost of #code{s}
+			#code{a + n <= any_numOctets v}, and the right to read #code{v} (#ref{Y6.15}). #code{P} is a #code{ref_octets} or a #code{ref_octetsRo} of the same octets
+			(#doc-ref("yair/ref")), and #code{S} is the same as a ghost of #code{s}, a #code{span_range} or a #code{span_roRange}. Fact: #code{span_aligned s k} for each #code{k} of 1, 2, 4, 8
+			that divides #code{a}, as octet 0 of an object is at a multiple of 8 in every layout
 		#item
 			#code{(let (s S) (wasm_mem_span m a n thm))}: a #code{(span-pinned)} over a range of a WASM memory
 			(#doc-ref("yair/wasm-mem")); obligation #code{a + n <= s} for a ghost #code{wasm_mem_atLeast m s}. #code{S} is a #code{span_range}:
@@ -89,7 +98,7 @@ are proposed. Terms are those of #doc-ref("yair/core")
 			from there; the length. The maker adds the size of the header to the offset once
 		#item
 			An access is at owner + offset + #code{i}, with no compare and no tag to remove, the same for memory and for objects. A compiler
-			may keep the sum in a register until the next op that may collect
+			may keep the sum in a register until the next op that may collect. #code{al} is dropped: #code{mem_raw} asks no alignment
 		#item
 			The collector knows from the types of the parameters which word is the owner of a span, moves the object and corrects the
 			word. Offset and length stay

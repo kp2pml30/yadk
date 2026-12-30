@@ -210,7 +210,7 @@ platform is proven to provide them. A direction; the contracts are not written a
 			#list(style: "-")
 				#item: today every platform has the loop
 				#item: possible: #code{rep movsb} for #code{linux-amd64}, #code{memory.copy} for #code{wasip1}, each a new op of its bottom
-		#item: Slots are never copied so: they are atomic, and an access through a span is #code{na}
+		#item: Slots are never copied so: they are atomic, and a copy is #code{na}
 
 #section(n: 4){Layers}
 	#code(lang: "plain")

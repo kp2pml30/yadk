@@ -18,6 +18,7 @@ dialects, gives it (#ref{Y10.8}). A program is linked against the contracts of #
 	wasm-mem.yamd
 	ref.yamd
 	span.yamd
+	smallint.yamd
 	untrusted.yamd
 	lib.yamd
 	examples.yamd

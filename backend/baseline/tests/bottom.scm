@@ -224,12 +224,20 @@
 (define (start-at block) (list 83 0 0 0 block 0 0 last))
 (define (starts n k) (append (first-blocks n) (cons (start-at 28) (map (λ (i) (list 86 0 0 0 0 i 0 5)) (iota 1 1 (+ k 1))))))
 (define (in-start why . rs) (wrong 31 why (append (starts 28 (- last 1)) rs)))
+# as `wrong`, in a program with small integers, behind K constants, of which that in slot 13 is #f
+(define (in-small-start k why . rs)
+	(let ((w (wrong 31 why
+				(append (first-blocks 28)
+					(cons (start-at 28) (append (map (λ (i) (list 86 0 0 0 0 i 0 (if (= i 13) 13 (* 2 i)))) (iota 1 1 (+ k 1))) rs))))))
+		(cons (car w) (with-small (cdr w)))))
 (define begun (append (starts 28 last) (list '(89 0 0 0 29 0 0 0) '(84 0 0 0 29 0 0 0))))
 (define (in-body why . rs) (wrong 31 why (append begun rs)))
 (define (in-group v why . rs) (wrong 31 why (append begun (cons (list 94 0 2 2 0 0 0 v 0 0) rs))))
 (define (in-bottom why r) (cons (list 3 why) (raw-records 1 0 (list '(0 0 0 0 0 0 0 0) '(1 64 0 1 0 0 0 1) r '(22 0 0 0 1 0 0 0)))))
 (define (a-lambda c d) (list 95 0 3 0 2 c d 2 0 0 0))
 (define (in-body-of-objects why r) (cons (list 3 why) (raw-records 1 1 (list (quote (37 0 0 0 0 0 0 0)) (quote (38 64 0 1 0 0 0 1)) r (quote (59 0 0 0 1 0 0 0))))))
+# in a program with small integers, behind 1 of 30 bits and the empty object
+(define (beside-integers why r) (cons (list 4 why) (with-small (raw-records 1 1 (list (quote (37 0 0 0 0 0 0 0)) (quote (38 30 0 1 0 0 0 1)) (quote (74 0 0 2 0 0 0 0)) r (quote (59 0 0 0 1 0 0 0)))))))
 # the records L with a collector from block H on; blocks from B on with as many parameters as KS says; the 19 that stand for a collector; and a new object at
 # record 5 in front of them with N words
 # of the name X in its list
@@ -249,6 +257,8 @@
 		(in-body 8 (list 94 0 2 2 0 0 0 (expt 2 27) 0 0)) (in-body 8 (list 91 0 0 2 0 (expt 2 27) 0 0)) (in-body 5 '(90 0 0 3 1 0 0 0))
 		# 8 octets need 2 words; words that no small value has, 1 is a symbol
 		(in-start 7 (list 88 0 1 0 0 last 0 8 0)) (in-start 8 (list 86 0 0 0 0 last 0 (expt 2 31))) (in-start 8 (list 86 0 0 0 0 last 0 1)) (in-start 8 (list 87 0 0 0 1 last 1 16))
+		# with small integers: #f in another slot, something else in its slot, words that are too large, and 1 constant less than the start says
+		(in-small-start 54 8 '(86 0 0 0 0 55 0 13)) (in-small-start 12 8 '(86 0 0 0 0 13 0 26)) (in-small-start 54 8 (list 86 0 0 0 0 55 0 (expt 2 31))) (in-small-start 54 3 '(89 0 0 0 29 0 0 0))
 		# integers: no digit, one that is too large, a last one of 0, a small number, another kind, not in the next slot
 		(in-start 7 (list 101 0 0 0 0 last 0 2)) (in-start 8 (list 101 0 2 0 0 last 0 2 (expt 2 32) 1)) (in-start 8 (list 101 0 2 0 0 last 0 10 5 0))
 		(in-start 8 (list 101 0 1 0 0 last 0 2 (- (expt 2 29) 1))) (in-start 8 (list 101 0 1 0 0 last 0 10 0))
@@ -327,6 +337,12 @@
 		(in-bottom 2 '(112 0 0 0 0 1 1 0)) (in-body-of-objects 2 '(111 0 0 0 0 0 0 0)) (in-body-of-objects 2 '(114 0 0 0 0 0 0 0))
 		(in-body-of-objects 4 '(112 0 0 0 99 1 1 0)) (in-body-of-objects 5 '(112 0 0 0 0 4096 1 0)) (in-body-of-objects 5 '(112 0 0 0 0 1 4096 0))
 		(in-body-of-objects 4 '(113 0 0 1 99 0 0 0)) (in-body-of-objects 4 '(113 0 0 1 0 99 0 0)) (in-body-of-objects 4 '(113 0 0 1 0 0 99 0))
+		# small integers: numbers next to them, in rank 0, a width that is not 30, an object that is none, names that are too high, and another word in the header
+		(beside-integers 2 (quote (111 0 0 0 0 0 0 0))) (beside-integers 2 (quote (117 0 0 0 0 0 0 0)))
+		(in-bottom 2 (quote (114 0 0 2 1 0 0 0)))
+		(beside-integers 6 (quote (114 0 0 3 2 0 0 0))) (beside-integers 6 (quote (115 0 0 3 1 0 0 0))) (beside-integers 6 (quote (116 0 0 3 1 0 0 0)))
+		(beside-integers 5 (quote (114 0 0 4096 1 0 0 0))) (beside-integers 5 (quote (114 0 0 3 4096 0 0 0))) (beside-integers 5 (quote (115 0 0 3 4096 0 0 0))) (beside-integers 5 (quote (116 0 0 4096 2 0 0 0)))
+		(cons (quote (0 1)) (let ((l (raw-records 1 1 ends-with-1))) (append (take l 40) (cons 2 (list-tail l 41)))))
 		# 4093 is the 1st one that the lowering uses
 		(in-body-of-objects 5 '(112 0 0 0 0 4093 1 0)) (in-body-of-objects 5 '(113 0 0 4093 0 0 0 0))
 		(in-body-of-objects 5 '(113 0 0 4096 0 0 0 0)) (in-body-of-objects 5 '(113 0 1 1 0 0 0 0 4093)) (in-body-of-objects 7 '(113 0 1 1 0 0 0 2 1))

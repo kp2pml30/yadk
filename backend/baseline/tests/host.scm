@@ -31,7 +31,7 @@
 									(list (ask (cadr x) (cadr call) (append l parts)))))))))
 			(foldr (λ (x r) (append (of x) r)) '() xs))
 		# the TEXT of a program, named NAME, for that reader
-		(define (wasip1-text name text) (foldr (λ (d r) (str d "\n" r)) "" (known (map strip (read-datums name (string->bytes text))))))
+		(define (wasip1-text name text) (bytes->string (foldr (λ (d r) (render d (cons #\newline r))) '() (known (map strip (read-datums name (string->bytes text)))))))
 
 		(define (ask? t) (and (pair? t) (eq? (car t) 'oLet) (pair? (caddr t)) (eq? (car (caddr t)) 'oB) (pair? (cadr (caddr t))) (eq? (car (cadr (caddr t))) 'bAsk)))
 		(define (nats l) (foldr (λ (x r) (list 'Cons x r)) 'Nil l))
