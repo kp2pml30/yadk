@@ -12,7 +12,21 @@ def thread_trace (G T S: class) (.n .f .i .j .a .b .l: set): wff = $ ∃ n ∃ f
 --| `G` is a run of it: each thread of `G` but init has its trace in `P`
 def runs (P G: class) (.t .x .s: set): wff =
   $ ∀ t (¬ t = tid_init ∧ ∃ x x ∈ ex_thread G t → ∃ s (pair t s ∈ P ∧ thread_trace G t s)) $;
+--| The init writes of `G` have the values that the initial memory `M`, a class of pairs of a location and a value, gives their locations
+def starts_with (G M: class) (.x: set): wff =
+  $ ∀ x (x ∈ ex_init G → value_defined M (ex_loc G x) ∧ ex_val G x = value M (ex_loc G x)) $;
+--| `G` is a run of `P` from the initial memory `M`. `runs` alone lets a run start with any values
+def runs_from (P M G: class): wff = $ runs P G ∧ starts_with G M $;
+--| `R` is what the sequence `S` starts with
+def seq_prefix (R S: class) (.n .m .i .a: set): wff =
+  $ (∃ n seq_of R n seq_univ ∧ ∃ m seq_of S m seq_univ) ∧ ∀ i ∀ a (bytes_at R i a → bytes_at S i a) $;
+--| A thread of `P` may stop anywhere. A model whose steps add 1 event at a time asks each graph on the way to be a run
+def prefix_closed (P: class) (.t .r .s: set): wff = $ ∀ t ∀ r ∀ s (pair t s ∈ P ∧ seq_prefix r s → pair t r ∈ P) $;
 theorem runs_at (P G: class) (t a: set) {s: set}:
   $ runs P G → ¬ t = tid_init ∧ a ∈ ex_thread G t → ∃ s (pair t s ∈ P ∧ thread_trace G t s) $;
 --| The graph with no events is a run of each program
 theorem runs_empty (P: class): $ runs P empty_class $;
+theorem starts_with_at (G M: class) (a: set):
+  $ starts_with G M → a ∈ ex_init G → value_defined M (ex_loc G a) ∧ ex_val G a = value M (ex_loc G a) $;
+theorem runs_from_empty (P M: class): $ runs_from P M empty_class $;
+theorem prefix_closed_at (P: class) (t r s: set): $ prefix_closed P → pair t s ∈ P ∧ seq_prefix r s → pair t r ∈ P $;

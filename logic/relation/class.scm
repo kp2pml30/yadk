@@ -1,6 +1,7 @@
 (define-library (logic relation class)
 	(import (owl toplevel)
 		(core file)
+		(only (logic nat peano logic cong) congr-lemmas)
 		(prefix (only (logic relation tactic) F) logic/relation/tactic:))
 	(export F)
 	(begin
@@ -16,6 +17,10 @@
 		(infixl F sub_class #"⊆" 50)
 		(def F proper_sub_class ((A B class)) wff #"A ⊆ B ∧ ¬ B ⊆ A")
 		(infixl F proper_sub_class #"⊂" 50)
+		(define F
+			(congr-lemmas F
+				'((union_class 2 #false) (inter_class 2 #false) (single_class 1 #false) (adjoin_class 2 #false) (remove_class 2 #false)
+					(sub_class 2 #true) (proper_sub_class 2 #true))))
 		# What is in a class that is given by a property, and classes with the same members
 		(theorem F in_abs ((bound x set) (a set) (q wff) (p (wff x)) (c #"x = a → (p ↔ q)")) #"a ∈ {x | p} ↔ q"
 			'(bitr set_mem (!! sub_at x (Lsyl c (bi2i mSetEq)))))

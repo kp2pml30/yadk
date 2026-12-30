@@ -1,5 +1,6 @@
 # `(by taut H ..)` proves a goal that follows from the statements of the hypotheses or steps H .. by propositional logic alone:
-# what is no `→ ∧ ∨ ↔ ¬` is an atom. `(by inst H a ..)` proves `G → P'` from H of `G0 → ∀ x .. P`, or of `∀ x .. P`, where
+# what is no `→ ∧ ∨ ↔ ¬` is an atom. An H may be data too, `(F A ..)`, for a definition F without dummies: it is `F A .. ↔ VALUE`.
+# `(by inst H a ..)` proves `G → P'` from H of `G0 → ∀ x .. P`, or of `∀ x .. P`, where
 # P' is P with the set variables a .. for x .., and G0 follows from G as for `taut`; `(by exi H a ..)` proves `G → ∃ x .. P`
 # from H of `G → P'`. A definition whose value is the `∀` or `∃` stands for it. For H of `inst` a statement too, as data: `(F A)`
 # is short for a step of `F A → F A`. `(by subst)` proves `x = a ∧ .. → (P ↔ P')` for set variables, P' being P with a .. for x ..
@@ -7,6 +8,7 @@
 	(import (owl toplevel)
 		(core file)
 		(mm0 env)
+		(only (logic nat peano logic cong) congr-name)
 		(prefix (only (logic algebra operation) F) logic/algebra/operation:)
 		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:))
 	(export F)
@@ -86,19 +88,10 @@
 								(yes (decide e (cons (cons (cdr r) '(#t . anr)) deeper))))
 							(if (car yes)
 								(let ((no (decide e (cons (cons (cdr r) '(#f . anr)) deeper))))
-									(if (car no) (cons #t `(casesda ,(cdr yes) ,(cdr no))) no))
+									(if (car no) (cons #t `(! casesda _ ,(cdr r) ,e ,(cdr yes) ,(cdr no))) no))
 								yes))))))
 		# a proof of e, or #false
 		(define (tautology e) (let ((r (decide e '()))) (and (car r) `(ax_mp tru ,(cdr r)))))
-		(tactic F taut
-			(λ (goal ctx args cert)
-				(let ((ss (map (λ (a) (statement ctx a)) args)))
-					(if (all self ss)
-						(let ((r (decide (foldr (λ (s e) (list 'wi s e)) goal ss) '())))
-							(if (car r)
-								(values (fold (λ (t a) (list 'ax_mp a t)) `(ax_mp tru ,(cdr r)) args) #f)
-								(values #f (str "it does not follow where only these hold: " (cdr r)))))
-						(values #f "an argument is no hypothesis or step")))))
 		# --Inst
 
 		(define (subst e sub)
@@ -110,6 +103,38 @@
 				(append (zip (λ (b v) (cons (binder-name b) v)) (term-args d) (cdr e))
 					(zip (λ (v i) (cons (car v) (string->symbol (string-append prefix (number->string (+ n i))))))
 						(list-ref d 4) (iota 0 1 (length (list-ref d 4)))))))
+		# a term given as data, where a constant may be a name alone, and so may a set variable as a class
+		(define (data ctx e)
+			(define env (get ctx 'env #f))
+			(define (set? x) (let ((b (and (symbol? x) (find (λ (b) (eq? (binder-name b) x)) (get ctx 'vars '()))))) (and b (eq? (binder-sort b) 'set))))
+			(define (walk e)
+				(cond
+					((and (pair? e) (env-term env (car e)))
+						=> (λ (d)
+							(if (= (length (term-args d)) (length (cdr e)))
+								(cons (car e) (zip (λ (b x) (if (and (eq? (binder-sort b) 'class) (set? x)) (list 'cv x) (walk x))) (term-args d) (cdr e)))
+								e)))
+					((and (symbol? e) (not (set? e)) (env-term env e)) => (λ (d) (if (null? (term-args d)) (list e) e)))
+					(else e)))
+			(walk e))
+		# (STATEMENT . PROOF) of an argument of `taut`, or #false
+		(define (given ctx a)
+			(if (pair? a)
+				(lets ((a (data ctx a)) (d (def-of (get ctx 'env #f) a)))
+					(and d (null? (list-ref d 4)) (cons (list 'wb a (unfold d a "" 0)) `(! Lbiid ,a))))
+				(let ((s (statement ctx a))) (and s (cons s a)))))
+		(tactic F taut
+			(λ (goal ctx args cert)
+				(let ((hs (map (λ (a) (given ctx a)) args)))
+					(if (all self hs)
+						(let ((r (decide (foldr (λ (h e) (list 'wi (car h) e)) goal hs) '())))
+							(if (car r)
+								(values
+									(cdr (fold (λ (t h) (let ((rest (caddr (car t)))) (cons rest `(! ax_mp ,(car h) ,rest ,(cdr h) ,(cdr t)))))
+										(cons (foldr (λ (h e) (list 'wi (car h) e)) goal hs) `(ax_mp tru ,(cdr r))) hs))
+									#f)
+								(values #f (str "it does not follow where only these hold: " (cdr r)))))
+						(values #f "an argument is no hypothesis, step or definition without dummies")))))
 		# e with a for the free x
 		(define (replace env x a e)
 			(cond
@@ -137,6 +162,10 @@
 					((eq? (car e) 'weq) (list 'tc_weq (var (cadr e)) (var (caddr e))))
 					((eq? (car e) 'wel) (list 'tc_wel (var (cadr e)) (var (caddr e))))
 					((eq? (car e) 'welc) (let ((p (walk (caddr e) n #t))) (and p (list 'tc_welc (var (cadr e)) p))))
+					# by the lemma of `congr-lemmas`, if there is one
+					((and (env-thm env (congr-name (car e))) (all (λ (b) (eq? (binder-sort b) 'class)) (term-args (env-term env (car e)))))
+						(let ((ps (map (λ (y) (walk y n #t)) (cdr e))))
+							(and (all self ps) (list 'Lsyl (congr-name (car e)) (foldr (λ (p q) (if q (list 'iand p q) p)) #f ps)))))
 					((def-of env e) => (λ (d) (walk (unfold d e "_s" n) (+ n (length (list-ref d 4))) class?)))
 					(else #f)))
 			(walk e 0 #f))
@@ -172,6 +201,7 @@
 		(tactic F inst
 			(λ (goal ctx args cert)
 				(lets ((env (get ctx 'env #f)) (g (and (form? goal 'wi) (cadr goal)))
+						(args (if (and (pair? args) (pair? (car args))) (cons (data ctx (car args)) (cdr args)) args))
 						(h (and (pair? args) (if (pair? (car args)) (list 'wi (car args) (car args)) (statement ctx (car args)))))
 						(name (and (pair? args) (if (pair? (car args)) `(! Lid ,(car args)) (car args))))
 						(bare? (not (form? h 'wi)))

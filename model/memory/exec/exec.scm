@@ -1,6 +1,7 @@
 (define-library (model memory exec exec)
 	(import (owl toplevel)
 		(core file)
+		(only (logic nat peano logic cong) congr-lemmas)
 		(core mm1)
 		(prefix (only (model memory exec operator) F) model/memory/exec/operator:))
 	(export F)
@@ -61,9 +62,19 @@
 			#"strict_order (ex_W G) (ex_mo G) ∧ ∀ x ∀ y (related (ex_mo G) x y → ex_loc G x = ex_loc G y) ∧ ∀ x ∀ y (x ∈ ex_W G ∧ y ∈ ex_W G ∧ ex_loc G x = ex_loc G y ∧ ¬ x = y → related (ex_mo G) x y ∨ related (ex_mo G) y x)")
 		(def F wf_rmw ((G class) (dummy x y set)) wff
 			#"relation_on (ex_E G) (ex_rmw G) ∧ ∀ x ∀ y (related (ex_rmw G) x y → (x ∈ ex_Rex G ∧ y ∈ ex_Wex G) ∧ (related (immediate (ex_po G)) x y ∧ ex_loc G x = ex_loc G y)) ∧ ∀ y (y ∈ ex_Wex G → ∃ x related (ex_rmw G) x y) ∧ ∀ x (x ∈ ex_E G → ex_excl G x = excl_no ∨ (ex_excl G x = excl_yes ∧ x ∈ ex_access G))")
-		(def F wf_orders ((G class) (dummy x set)) wff #"∀ x (x ∈ ex_access G → ¬ ex_ord G x = ord_sc)")
+		(def F is_order ((O class)) wff #"O = ord_na ∨ O = ord_rlx ∨ O = ord_acq ∨ O = ord_rel ∨ O = ord_acqrel ∨ O = ord_sc")
+		(def F wf_orders ((G class) (dummy x set)) wff
+			#"∀ x (x ∈ ex_E G → is_order (ex_ord G x) ∧ (x ∈ ex_access G → ¬ ex_ord G x = ord_sc))")
 		(def F ex_wf ((G class)) wff #"finite (ex_E G) ∧ wf_labels G ∧ wf_po G ∧ wf_init G ∧ wf_rf G ∧ wf_mo G ∧ wf_rmw G ∧ wf_orders G")
 		(def F ex_complete ((G class) (dummy x y set)) wff #"∀ x (x ∈ ex_R G → ∃ y related (ex_rf G) y x)")
+		(define F
+			(congr-lemmas F
+				'((field 2 #false) (ex_E 1 #false) (ex_tids 1 #false) (ex_kinds 1 #false) (ex_locs 1 #false) (ex_ords 1 #false) (ex_vals 1 #false)
+					(ex_excls 1 #false) (ex_po 1 #false) (ex_rf 1 #false) (ex_mo 1 #false) (ex_rmw 1 #false)
+					(ex_tid 2 #false) (ex_kind 2 #false) (ex_loc 2 #false) (ex_ord 2 #false) (ex_val 2 #false) (ex_excl 2 #false) (ex_label 2 #false)
+					(at_least_acq 1 #true) (at_least_rel 1 #true) (is_order 1 #true) (ex_R 1 #false) (ex_W 1 #false) (ex_F 1 #false) (ex_access 1 #false)
+					(ex_Rex 1 #false) (ex_Wex 1 #false) (ex_thread 2 #false) (ex_init 1 #false) (label_on 2 #true) (wf_labels 1 #true) (wf_po 1 #true)
+					(wf_init 1 #true) (wf_rf 1 #true) (wf_mo 1 #true) (wf_rmw 1 #true) (wf_orders 1 #true) (ex_wf 1 #true) (ex_complete 1 #true))))
 		(theorem F pub in_field ((G N class) (a set)) #"a ∈ field G N ↔ pair N a ∈ G"
 			(proof (c #"x = a → (pair N x ∈ G ↔ pair N a ∈ G)" (by congr)) (!! in_abs x c)))
 		(theorem F not_in_empty ((A class)) #"¬ A ∈ empty_class"
@@ -201,19 +212,19 @@
 				(by taut r w t kd)))
 		# The parts of `ex_wf`
 		(theorem F wf_part_po ((G class)) #"ex_wf G → wf_po G"
-			(proof (u #"ex_wf G ↔ finite (ex_E G) ∧ wf_labels G ∧ wf_po G ∧ wf_init G ∧ wf_rf G ∧ wf_mo G ∧ wf_rmw G ∧ wf_orders G" Lbiid) (by taut u)))
+			(proof (by taut (ex_wf G))))
 		(theorem F wf_part_init ((G class)) #"ex_wf G → wf_init G"
-			(proof (u #"ex_wf G ↔ finite (ex_E G) ∧ wf_labels G ∧ wf_po G ∧ wf_init G ∧ wf_rf G ∧ wf_mo G ∧ wf_rmw G ∧ wf_orders G" Lbiid) (by taut u)))
+			(proof (by taut (ex_wf G))))
 		(theorem F wf_part_rf ((G class)) #"ex_wf G → wf_rf G"
-			(proof (u #"ex_wf G ↔ finite (ex_E G) ∧ wf_labels G ∧ wf_po G ∧ wf_init G ∧ wf_rf G ∧ wf_mo G ∧ wf_rmw G ∧ wf_orders G" Lbiid) (by taut u)))
+			(proof (by taut (ex_wf G))))
 		(theorem F wf_part_mo ((G class)) #"ex_wf G → wf_mo G"
-			(proof (u #"ex_wf G ↔ finite (ex_E G) ∧ wf_labels G ∧ wf_po G ∧ wf_init G ∧ wf_rf G ∧ wf_mo G ∧ wf_rmw G ∧ wf_orders G" Lbiid) (by taut u)))
+			(proof (by taut (ex_wf G))))
 		(theorem F wf_part_rmw ((G class)) #"ex_wf G → wf_rmw G"
-			(proof (u #"ex_wf G ↔ finite (ex_E G) ∧ wf_labels G ∧ wf_po G ∧ wf_init G ∧ wf_rf G ∧ wf_mo G ∧ wf_rmw G ∧ wf_orders G" Lbiid) (by taut u)))
+			(proof (by taut (ex_wf G))))
 		(theorem F pub ex_finite ((G class)) #"ex_wf G → finite (ex_E G)"
-			(proof (u #"ex_wf G ↔ finite (ex_E G) ∧ wf_labels G ∧ wf_po G ∧ wf_init G ∧ wf_rf G ∧ wf_mo G ∧ wf_rmw G ∧ wf_orders G" Lbiid) (by taut u)))
+			(proof (by taut (ex_wf G))))
 		(theorem F pub ex_labels ((G class)) #"ex_wf G → wf_labels G"
-			(proof (u #"ex_wf G ↔ finite (ex_E G) ∧ wf_labels G ∧ wf_po G ∧ wf_init G ∧ wf_rf G ∧ wf_mo G ∧ wf_rmw G ∧ wf_orders G" Lbiid) (by taut u)))
+			(proof (by taut (ex_wf G))))
 		(theorem F pub ex_po_order ((G class)) #"ex_wf G → strict_order (ex_E G) (ex_po G)"
 			(proof
 				(p #"ex_wf G → wf_po G" wf_part_po)
@@ -329,13 +340,21 @@
 				(h #"ex_wf G → ∀ x (x ∈ ex_E G → ex_excl G x = excl_no ∨ (ex_excl G x = excl_yes ∧ x ∈ ex_access G))" (by taut p v))
 				(by inst h a)))
 		(theorem F pub ex_orders ((G class)) #"ex_wf G → wf_orders G"
-			(proof (u #"ex_wf G ↔ finite (ex_E G) ∧ wf_labels G ∧ wf_po G ∧ wf_init G ∧ wf_rf G ∧ wf_mo G ∧ wf_rmw G ∧ wf_orders G" Lbiid) (by taut u)))
-		(theorem F pub access_not_sc ((G class) (a set)) #"ex_wf G → a ∈ ex_access G → ¬ ex_ord G a = ord_sc"
+			(proof (by taut (ex_wf G))))
+		(theorem F orders_at ((G class) (a set)) #"ex_wf G → a ∈ ex_E G → is_order (ex_ord G a) ∧ (a ∈ ex_access G → ¬ ex_ord G a = ord_sc)"
 			(proof
 				(p #"ex_wf G → wf_orders G" ex_orders)
-				(v #"wf_orders G ↔ ∀ x (x ∈ ex_access G → ¬ ex_ord G x = ord_sc)" Lbiid)
-				(h #"ex_wf G → ∀ x (x ∈ ex_access G → ¬ ex_ord G x = ord_sc)" (by taut p v))
+				(v #"wf_orders G ↔ ∀ x (x ∈ ex_E G → is_order (ex_ord G x) ∧ (x ∈ ex_access G → ¬ ex_ord G x = ord_sc))" Lbiid)
+				(h #"ex_wf G → ∀ x (x ∈ ex_E G → is_order (ex_ord G x) ∧ (x ∈ ex_access G → ¬ ex_ord G x = ord_sc))" (by taut p v))
 				(by inst h a)))
+		(theorem F pub ex_ord_listed ((G class) (a set)) #"ex_wf G → a ∈ ex_E G → is_order (ex_ord G a)"
+			(proof (o #"ex_wf G → a ∈ ex_E G → is_order (ex_ord G a) ∧ (a ∈ ex_access G → ¬ ex_ord G a = ord_sc)" orders_at) (by taut o)))
+		(theorem F pub access_not_sc ((G class) (a set)) #"ex_wf G → a ∈ ex_access G → ¬ ex_ord G a = ord_sc"
+			(proof
+				(o #"ex_wf G → a ∈ ex_E G → is_order (ex_ord G a) ∧ (a ∈ ex_access G → ¬ ex_ord G a = ord_sc)" orders_at)
+				(s #"ex_access G ⊆ ex_E G" ex_access_sub)
+				(sm #"ex_access G ⊆ ex_E G → a ∈ ex_access G → a ∈ ex_E G" sub_mem)
+				(by taut o s sm)))
 		(theorem F pub ex_E_is_set ((G class)) #"ex_wf G → is_set (ex_E G)"
 			(proof
 				(f #"ex_wf G → finite (ex_E G)" ex_finite)
@@ -507,10 +526,8 @@
 				(by taut v w1 w2 w3 w4)))
 		(theorem F orders_none () #"wf_orders empty_class"
 			(proof
-				(s #"ex_access empty_class ⊆ ex_E empty_class" ex_access_sub)
-				(sm #"ex_access empty_class ⊆ ex_E empty_class → x ∈ ex_access empty_class → x ∈ ex_E empty_class" sub_mem)
 				(n #"¬ x ∈ ex_E empty_class" event_none)
-				(k #"x ∈ ex_access empty_class → ¬ ex_ord empty_class x = ord_sc" (by taut s sm n))
+				(k #"x ∈ ex_E empty_class → is_order (ex_ord empty_class x) ∧ (x ∈ ex_access empty_class → ¬ ex_ord empty_class x = ord_sc)" (by taut n))
 				(!! ax_gen x k)))
 		(theorem F pub ex_wf_empty () #"ex_wf empty_class"
 			(proof
@@ -524,8 +541,7 @@
 				(pm #"wf_mo empty_class" mo_none)
 				(pw #"wf_rmw empty_class" rmw_none)
 				(po #"wf_orders empty_class" orders_none)
-				(u #"ex_wf empty_class ↔ finite (ex_E empty_class) ∧ wf_labels empty_class ∧ wf_po empty_class ∧ wf_init empty_class ∧ wf_rf empty_class ∧ wf_mo empty_class ∧ wf_rmw empty_class ∧ wf_orders empty_class" Lbiid)
-				(by taut u fe fc ff pl pp pi pr pm pw po)))
+				(by taut (ex_wf empty_class) fe fc ff pl pp pi pr pm pw po)))
 		(theorem F pub ex_complete_empty () #"ex_complete empty_class"
 			(proof
 				(n #"¬ x ∈ ex_R empty_class" read_none)

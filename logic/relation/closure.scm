@@ -1,6 +1,7 @@
 (define-library (logic relation closure)
 	(import (owl toplevel)
 		(core file)
+		(only (logic nat peano logic cong) congr-lemmas)
 		(prefix (only (logic relation basic) F) logic/relation/basic:))
 	(export F)
 	(begin
@@ -11,6 +12,7 @@
 		(def F acyclic ((R class)) wff #"irreflexive (closure R)")
 		(def F local steps ((R class) (dummy v w set)) class #"relationClass v w (related R v w)")
 		(def F local carried ((P class) (dummy i u set)) class #"relationClass i u (u ∈ P)")
+		(define F (congr-lemmas F '((closure 1 #false) (acyclic 1 #true))))
 		(theorem F reaches_fold ((R class) (a b set) (bound n set)) #"reaches R a b ↔ ∃ n foldVal a (steps R) n b"
 			(proof (e #"reaches R a b ↔ ∃ n foldVal a (relationClass s t (related R s t)) n b" Lbiid) e))
 		(theorem F steps_at ((R class) (a b set)) #"iterEdge a b (steps R) ↔ related R a b"
@@ -223,6 +225,15 @@
 			(proof
 				(s #"v = c → (related R a v ∨ ∃ b (related R a b ∧ related (closure R) b v) ↔ related R a c ∨ ∃ b (related R a b ∧ related (closure R) b c))" (by subst))
 				(!! in_abs v s)))
+		# Nothing is related by the closure of a relation that relates nothing
+		(theorem F closure_none ((R class) (a b set) (bound z set) (h #"¬ related R z b")) #"¬ related (closure R) a b"
+			(proof
+				(al #"∀ z ¬ related R z b" (!! ax_gen z h))
+				(i #"T. → ¬ related R a b" (by inst al a))
+				(cr #"related (closure R) a b ↔ related R a b ∨ ∃ z (related (closure R) a z ∧ related R z b)" (!! closure_right z))
+				(k #"related (closure R) a z ∧ related R z b → ¬ related (closure R) a b" (by taut h))
+				(g #"∃ z (related (closure R) a z ∧ related R z b) → ¬ related (closure R) a b" (!! eex z k))
+				(by taut i cr g)))
 		(theorem F pub closure_left ((R class) (a c set) (bound b set))
 			#"related (closure R) a c ↔ related R a c ∨ ∃ b (related R a b ∧ related (closure R) b c)"
 			(proof

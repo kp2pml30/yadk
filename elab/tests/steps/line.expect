@@ -56,9 +56,9 @@ elab/steps-bad.scm:70: error[syntax] in clash_kept at h: h is a hypothesis alrea
 elab/steps-bad.scm:71: error[unify] in clash_kept at h2: the statements do not unify; expected b, got a
 elab/steps-bad.scm:72: error[syntax] in clash_kept at a: a is a variable already
 elab/steps-bad.scm:73: error[unify] in clash_kept at h3.4: the statements do not unify; expected a -> b, got a
-elab/steps-bad.scm:79: error[unknown-name] in captured at h3: h2 is a hypothesis or step, which no formula can mention
-elab/steps-bad.scm:80: error[unknown-name] in captured at h4: h4 is a hypothesis or step, which no formula can mention
-elab/steps-bad.scm:81: error[unknown-name] in captured at h5: h2 is a hypothesis or step, which no formula can mention
+elab/steps-bad.scm:79: error[unknown-name] in captured at h3: h2 is a hypothesis or step, which no formula can mention: rename it or the variable
+elab/steps-bad.scm:80: error[unknown-name] in captured at h4: h4 is a hypothesis or step, which no formula can mention: rename it or the variable
+elab/steps-bad.scm:81: error[unknown-name] in captured at h5: h2 is a hypothesis or step, which no formula can mention: rename it or the variable
 elab/steps-bad.scm:83: error[syntax] in captured at y: y is a variable already
 elab/steps-bad.scm:87: error[syntax] in empty at root: a proof ends with the term for the conclusion
 elab/steps-bad.scm:88: error[syntax] in no_last at h2: the last item is a step: a proof ends with the term for the conclusion

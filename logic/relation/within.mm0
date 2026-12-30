@@ -1,0 +1,21 @@
+import "closure.mm0";
+
+--| Rules for a chain of relations inside a transitive `T`. Where a part may also stay in place, `x = y` is allowed
+theorem within_strict (T: class) (a b: set): $ related T a b → a = b ∨ related T a b $;
+theorem within_union (G Q: wff) (R S: class) (a b: set)
+  (r: $ G → related R a b → Q $) (s: $ G → related S a b → Q $): $ G → related (union_class R S) a b → Q $;
+theorem within_inter (G Q: wff) (R S: class) (a b: set) (r: $ G → related R a b → Q $): $ G → related (inter_class R S) a b → Q $;
+theorem within_chain (G Q: wff) (R S: class) (a b: set) {z: set}
+  (r: $ G → related R a z → related S z b → Q $): $ G → related (compose R S) a b → Q $;
+theorem within_both (G: wff) (R S T: class) (a b: set) {z: set} (t: $ G → transitive T $)
+  (r: $ G → related R a z → a = z ∨ related T a z $) (s: $ G → related S z b → z = b ∨ related T z b $):
+  $ G → related (compose R S) a b → a = b ∨ related T a b $;
+theorem within_left (G: wff) (R S T: class) (a b: set) {z: set} (t: $ G → transitive T $)
+  (r: $ G → related R a z → related T a z $) (s: $ G → related S z b → z = b ∨ related T z b $):
+  $ G → related (compose R S) a b → related T a b $;
+theorem within_right (G: wff) (R S T: class) (a b: set) {z: set} (t: $ G → transitive T $)
+  (r: $ G → related R a z → a = z ∨ related T a z $) (s: $ G → related S z b → related T z b $):
+  $ G → related (compose R S) a b → related T a b $;
+theorem within_closure (G: wff) (R T: class) (a b: set) {x y: set} (t: $ G → transitive T $)
+  (r: $ G → related R x y → related T x y $): $ G → related (closure R) a b → related T a b $;
+theorem reaches_closure (R: class) (a b: set): $ reaches R a b → a = b ∨ related (closure R) a b $;

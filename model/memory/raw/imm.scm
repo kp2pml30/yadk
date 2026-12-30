@@ -65,107 +65,6 @@
 				(u2 #"at_least_rel ord_rlx ↔ ord_rlx = ord_rel ∨ ord_rlx = ord_acqrel ∨ ord_rlx = ord_sc" Lbiid)
 				(d #"¬ ord_na = ord_rlx ∧ ¬ ord_na = ord_acq ∧ ¬ ord_na = ord_rel ∧ ¬ ord_na = ord_acqrel ∧ ¬ ord_na = ord_sc ∧ ¬ ord_rlx = ord_acq ∧ ¬ ord_rlx = ord_rel ∧ ¬ ord_rlx = ord_acqrel ∧ ¬ ord_rlx = ord_sc ∧ ¬ ord_acq = ord_rel ∧ ¬ ord_acq = ord_acqrel ∧ ¬ ord_acq = ord_sc ∧ ¬ ord_rel = ord_acqrel ∧ ¬ ord_rel = ord_sc ∧ ¬ ord_acqrel = ord_sc" orders_differ)
 				(by taut u1 u2 d)))
-		(theorem F pub related_identity_compose ((C R class) (a b set)) #"related (compose (identity_on C) R) a b ↔ a ∈ C ∧ related R a b"
-			(proof
-				(c #"related (compose (identity_on C) R) a b ↔ ∃ z (related (identity_on C) a z ∧ related R z b)" (!! related_compose z))
-				(i #"related (identity_on C) a z ↔ a ∈ C ∧ a = z" related_identity_on)
-				(e #"a = z → (related R a b ↔ related R z b)" (by congr))
-				(f #"related (identity_on C) a z ∧ related R z b → a ∈ C ∧ related R a b" (by taut i e))
-				(g #"∃ z (related (identity_on C) a z ∧ related R z b) → a ∈ C ∧ related R a b" (!! eex z f))
-				(ia #"related (identity_on C) a a ↔ a ∈ C ∧ a = a" related_identity_on)
-				(r #"a = a" mEqId)
-				(h #"a ∈ C ∧ related R a b → related (identity_on C) a a ∧ related R a b" (by taut ia r))
-				(k #"a ∈ C ∧ related R a b → ∃ z (related (identity_on C) a z ∧ related R z b)" (by exi h a))
-				(by taut c g k)))
-		(theorem F pub related_compose_identity ((C R class) (a b set)) #"related (compose R (identity_on C)) a b ↔ related R a b ∧ b ∈ C"
-			(proof
-				(c #"related (compose R (identity_on C)) a b ↔ ∃ z (related R a z ∧ related (identity_on C) z b)" (!! related_compose z))
-				(i #"related (identity_on C) z b ↔ z ∈ C ∧ z = b" related_identity_on)
-				(e1 #"z = b → (related R a z ↔ related R a b)" (by congr))
-				(e2 #"z = b → (z ∈ C ↔ b ∈ C)" (by congr))
-				(f #"related R a z ∧ related (identity_on C) z b → related R a b ∧ b ∈ C" (by taut i e1 e2))
-				(g #"∃ z (related R a z ∧ related (identity_on C) z b) → related R a b ∧ b ∈ C" (!! eex z f))
-				(ib #"related (identity_on C) b b ↔ b ∈ C ∧ b = b" related_identity_on)
-				(r #"b = b" mEqId)
-				(h #"related R a b ∧ b ∈ C → related R a b ∧ related (identity_on C) b b" (by taut ib r))
-				(k #"related R a b ∧ b ∈ C → ∃ z (related R a z ∧ related (identity_on C) z b)" (by exi h b))
-				(by taut c g k)))
-		# A relation made by `compose` is a part of `Q` when all that it relates are related there
-		(theorem F compose_sub ((R S Q class) (bound x y set) (h #"related (compose R S) x y → related Q x y")) #"compose R S ⊆ Q"
-			(proof
-				(c #"related (compose R S) x y ↔ ∃ z (related R x z ∧ related S z y)" (!! related_compose z))
-				(k #"T. ∧ ∃ z (related R x z ∧ related S z y) → related Q x y" (by taut h c))
-				(ax_mp tru (!! relation_sub x y k))))
-		# Nothing is related where the first relation, the second one, or the relation under a closure relates nothing
-		(theorem F compose_none_left ((R S class) (a b set) (bound z set) (h #"¬ related R a z")) #"¬ related (compose R S) a b"
-			(proof
-				(c #"related (compose R S) a b ↔ ∃ z (related R a z ∧ related S z b)" (!! related_compose z))
-				(k #"related R a z ∧ related S z b → ¬ related (compose R S) a b" (by taut h))
-				(g #"∃ z (related R a z ∧ related S z b) → ¬ related (compose R S) a b" (!! eex z k))
-				(by taut c g)))
-		(theorem F compose_none_right ((R S class) (a b set) (bound z set) (h #"¬ related S z b")) #"¬ related (compose R S) a b"
-			(proof
-				(c #"related (compose R S) a b ↔ ∃ z (related R a z ∧ related S z b)" (!! related_compose z))
-				(k #"related R a z ∧ related S z b → ¬ related (compose R S) a b" (by taut h))
-				(g #"∃ z (related R a z ∧ related S z b) → ¬ related (compose R S) a b" (!! eex z k))
-				(by taut c g)))
-		(theorem F closure_none ((R class) (a b set) (bound z set) (h #"¬ related R z b")) #"¬ related (closure R) a b"
-			(proof
-				(al #"∀ z ¬ related R z b" (!! ax_gen z h))
-				(i #"T. → ¬ related R a b" (by inst al a))
-				(cr #"related (closure R) a b ↔ related R a b ∨ ∃ z (related (closure R) a z ∧ related R z b)" (!! closure_right z))
-				(k #"related (closure R) a z ∧ related R z b → ¬ related (closure R) a b" (by taut h))
-				(g #"∃ z (related (closure R) a z ∧ related R z b) → ¬ related (closure R) a b" (!! eex z k))
-				(by taut i cr g)))
-		# A union of 5 and of 6 relations, as `imm_bob` and `imm_ar` are
-		(theorem F related_union5 ((A B C D E class) (a b set))
-			#"related (union_class (union_class (union_class (union_class A B) C) D) E) a b ↔ related A a b ∨ related B a b ∨ related C a b ∨ related D a b ∨ related E a b"
-			(proof
-				(u4 #"related (union_class (union_class (union_class (union_class A B) C) D) E) a b ↔ related (union_class (union_class (union_class A B) C) D) a b ∨ related E a b" related_union)
-				(u3 #"related (union_class (union_class (union_class A B) C) D) a b ↔ related (union_class (union_class A B) C) a b ∨ related D a b" related_union)
-				(u2 #"related (union_class (union_class A B) C) a b ↔ related (union_class A B) a b ∨ related C a b" related_union)
-				(u1 #"related (union_class A B) a b ↔ related A a b ∨ related B a b" related_union)
-				(by taut u4 u3 u2 u1)))
-		(theorem F related_union6 ((A B C D E H class) (a b set))
-			#"related (union_class (union_class (union_class (union_class (union_class A B) C) D) E) H) a b ↔ related A a b ∨ related B a b ∨ related C a b ∨ related D a b ∨ related E a b ∨ related H a b"
-			(proof
-				(u5 #"related (union_class (union_class (union_class (union_class (union_class A B) C) D) E) H) a b ↔ related (union_class (union_class (union_class (union_class A B) C) D) E) a b ∨ related H a b" related_union)
-				(u4 #"related (union_class (union_class (union_class (union_class A B) C) D) E) a b ↔ related A a b ∨ related B a b ∨ related C a b ∨ related D a b ∨ related E a b" related_union5)
-				(by taut u5 u4)))
-		(theorem F in_union6 ((A B C D E H class) (a set))
-			#"a ∈ union_class (union_class (union_class (union_class (union_class A B) C) D) E) H ↔ a ∈ A ∨ a ∈ B ∨ a ∈ C ∨ a ∈ D ∨ a ∈ E ∨ a ∈ H"
-			(proof
-				(m5 #"a ∈ union_class (union_class (union_class (union_class (union_class A B) C) D) E) H ↔ a ∈ union_class (union_class (union_class (union_class A B) C) D) E ∨ a ∈ H" in_union)
-				(m4 #"a ∈ union_class (union_class (union_class (union_class A B) C) D) E ↔ a ∈ union_class (union_class (union_class A B) C) D ∨ a ∈ E" in_union)
-				(m3 #"a ∈ union_class (union_class (union_class A B) C) D ↔ a ∈ union_class (union_class A B) C ∨ a ∈ D" in_union)
-				(m2 #"a ∈ union_class (union_class A B) C ↔ a ∈ union_class A B ∨ a ∈ C" in_union)
-				(m1 #"a ∈ union_class A B ↔ a ∈ A ∨ a ∈ B" in_union)
-				(by taut m5 m4 m3 m2 m1)))
-		(theorem F sub_union6_5((A B C D E H class)) #"E ⊆ union_class (union_class (union_class (union_class (union_class A B) C) D) E) H"
-			(proof
-				(m #"x ∈ union_class (union_class (union_class (union_class (union_class A B) C) D) E) H ↔ x ∈ A ∨ x ∈ B ∨ x ∈ C ∨ x ∈ D ∨ x ∈ E ∨ x ∈ H" in_union6)
-				(k #"x ∈ E → x ∈ union_class (union_class (union_class (union_class (union_class A B) C) D) E) H" (by taut m))
-				(!! ax_gen x k)))
-		(theorem F sub_union6_4 ((A B C D E H class)) #"D ⊆ union_class (union_class (union_class (union_class (union_class A B) C) D) E) H"
-			(proof
-				(m #"x ∈ union_class (union_class (union_class (union_class (union_class A B) C) D) E) H ↔ x ∈ A ∨ x ∈ B ∨ x ∈ C ∨ x ∈ D ∨ x ∈ E ∨ x ∈ H" in_union6)
-				(k #"x ∈ D → x ∈ union_class (union_class (union_class (union_class (union_class A B) C) D) E) H" (by taut m))
-				(!! ax_gen x k)))
-		(theorem F sub_union6_3 ((A B C D E H class)) #"C ⊆ union_class (union_class (union_class (union_class (union_class A B) C) D) E) H"
-			(proof
-				(m #"x ∈ union_class (union_class (union_class (union_class (union_class A B) C) D) E) H ↔ x ∈ A ∨ x ∈ B ∨ x ∈ C ∨ x ∈ D ∨ x ∈ E ∨ x ∈ H" in_union6)
-				(k #"x ∈ C → x ∈ union_class (union_class (union_class (union_class (union_class A B) C) D) E) H" (by taut m))
-				(!! ax_gen x k)))
-		(theorem F sub_union6_2 ((A B C D E H class)) #"B ⊆ union_class (union_class (union_class (union_class (union_class A B) C) D) E) H"
-			(proof
-				(m #"x ∈ union_class (union_class (union_class (union_class (union_class A B) C) D) E) H ↔ x ∈ A ∨ x ∈ B ∨ x ∈ C ∨ x ∈ D ∨ x ∈ E ∨ x ∈ H" in_union6)
-				(k #"x ∈ B → x ∈ union_class (union_class (union_class (union_class (union_class A B) C) D) E) H" (by taut m))
-				(!! ax_gen x k)))
-		(theorem F sub_union6_1 ((A B C D E H class)) #"A ⊆ union_class (union_class (union_class (union_class (union_class A B) C) D) E) H"
-			(proof
-				(m #"x ∈ union_class (union_class (union_class (union_class (union_class A B) C) D) E) H ↔ x ∈ A ∨ x ∈ B ∨ x ∈ C ∨ x ∈ D ∨ x ∈ E ∨ x ∈ H" in_union6)
-				(k #"x ∈ A → x ∈ union_class (union_class (union_class (union_class (union_class A B) C) D) E) H" (by taut m))
-				(!! ax_gen x k)))
 		(theorem F pub in_imm_Wrel ((G class) (a set)) #"a ∈ imm_Wrel G ↔ a ∈ ex_W G ∧ at_least_rel (ex_ord G a)"
 			(proof (c #"x = a → (x ∈ ex_W G ∧ at_least_rel (ex_ord G x) ↔ a ∈ ex_W G ∧ at_least_rel (ex_ord G a))" (by congr)) (!! in_abs x c)))
 		(theorem F pub in_imm_Racq ((G class) (a set)) #"a ∈ imm_Racq G ↔ a ∈ ex_R G ∧ at_least_acq (ex_ord G a)"
@@ -195,7 +94,7 @@
 		(theorem F pub imm_sw_sub_hb ((G class)) #"imm_sw G ⊆ imm_hb G"
 			(proof
 				(h #"related (imm_sw G) x y → related (imm_hb G) x y" imm_hb_sw)
-				(!! compose_sub x y h)))
+				(ax_mp (!! ax_gen x (!! ax_gen y h)) (!! compose_sub x y))))
 		(theorem F pub imm_hb_trans ((G class) (a b c set)) #"related (imm_hb G) a b ∧ related (imm_hb G) b c → related (imm_hb G) a c"
 			'related_closure_trans)
 		(theorem F pub imm_eco_sub ((G class) (a b set)) #"related (imm_eco G) a b → related (ex_eco G) a b"
@@ -411,7 +310,7 @@
 				(h #"¬ related (ex_po empty_class) z y" related_none)
 				(n #"¬ related (compose (imm_ctrl empty_class) (ex_po empty_class)) x y" (!! compose_none_right z h))
 				(k #"related (compose (imm_ctrl empty_class) (ex_po empty_class)) x y → related (imm_ctrl empty_class) x y" (by taut n))
-				(d4 #"compose (imm_ctrl empty_class) (ex_po empty_class) ⊆ imm_ctrl empty_class" (!! compose_sub x y k))
+				(d4 #"compose (imm_ctrl empty_class) (ex_po empty_class) ⊆ imm_ctrl empty_class" (ax_mp (!! ax_gen x (!! ax_gen y k)) (!! compose_sub x y)))
 				(d5 #"imm_casdep empty_class ⊆ compose (identity_on (ex_R empty_class)) (compose (ex_po empty_class) (identity_on (ex_Rex empty_class)))" field_none_sub)
 				(by taut d d1 d2 d3 d4 d5)))
 		(theorem F imm_wf_strong_empty () #"imm_wf_strong empty_class"

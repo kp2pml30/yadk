@@ -144,7 +144,7 @@
 			(find (λ (x) (or (eq? x name) (assq x (state-get s 'hyps)))) (map car (state-get s 'dummies))))
 
 		(define (fail-captured s x)
-			(fail-at s 'unknown-name (msg x " is a hypothesis or step, which no formula can mention") '()))
+			(fail-at s 'unknown-name (msg x " is a hypothesis or step, which no formula can mention: rename it or the variable") '()))
 
 		# the statement text of step name: ok with (STATEMENT . TERM)
 		(define (state-type text name s)

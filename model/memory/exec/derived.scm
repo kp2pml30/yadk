@@ -1,6 +1,7 @@
 (define-library (model memory exec derived)
 	(import (owl toplevel)
 		(core file)
+		(only (logic nat peano logic cong) congr-lemmas)
 		(core mm1)
 		(prefix (only (model memory exec exec) F) model/memory/exec/exec:))
 	(export F)
@@ -22,6 +23,10 @@
 		(def F ex_race ((G H class) (a b set)) wff
 			#"(a ∈ ex_access G ∧ b ∈ ex_access G) ∧ ¬ a = b ∧ ex_loc G a = ex_loc G b ∧ (a ∈ ex_W G ∨ b ∈ ex_W G) ∧ (ex_ord G a = ord_na ∨ ex_ord G b = ord_na) ∧ ¬ related H a b ∧ ¬ related H b a")
 		(def F racy ((G H class) (dummy x y set)) wff #"∃ x ∃ y ex_race G H x y")
+		(define F
+			(congr-lemmas F
+				'((ex_same_loc 1 #false) (ex_same_tid 1 #false) (ex_other_tid 1 #false) (internal 2 #false) (external 2 #false) (ex_po_loc 1 #false)
+					(ex_fr 1 #false) (ex_eco 1 #false) (ex_rfi 1 #false) (ex_rfe 1 #false) (ex_moe 1 #false) (ex_fre 1 #false) (racy 2 #true))))
 		(theorem F pub related_ex_same_loc ((G class) (a b set))
 			#"related (ex_same_loc G) a b ↔ (a ∈ ex_access G ∧ b ∈ ex_access G) ∧ ex_loc G a = ex_loc G b"
 			(proof

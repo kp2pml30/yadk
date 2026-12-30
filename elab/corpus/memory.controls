@@ -29,6 +29,21 @@
 			"race-with-itself",
 			"$ ¬ ex_race G H a a $",
 			"$ ex_race G H a a $"
+		],
+		[
+			"value-of-any-run",
+			"$ runs_from P M G → a ∈ ex_init G → ex_val G a = value M (ex_loc G a) $",
+			"$ runs P G → a ∈ ex_init G → ex_val G a = value M (ex_loc G a) $"
+		],
+		[
+			"prefix-of-any-program",
+			"stops_anywhere (P: class) (t r s: set): $ prefix_closed P → pair t s",
+			"stops_anywhere (P: class) (t r s: set): $ pair t s"
+		],
+		[
+			"write-without-acq",
+			"ex_ord G a = ord_na ∨ ex_ord G a = ord_rlx ∨ ex_ord G a = ord_acq ∨",
+			"ex_ord G a = ord_na ∨ ex_ord G a = ord_rlx ∨"
 		]
 	],
 	"source": [

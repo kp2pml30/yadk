@@ -15,6 +15,9 @@ def irreflexive (R: class) (.x: set): wff = $ ∀ x ¬ related R x x $;
 def transitive (R: class) (.x .y .z: set): wff = $ ∀ x ∀ y ∀ z (related R x y ∧ related R y z → related R x z) $;
 --| Any 2 different members of `C` are related, one way or the other
 def total_on (C R: class) (.x .y: set): wff = $ ∀ x ∀ y (x ∈ C ∧ y ∈ C ∧ ¬ x = y → related R x y ∨ related R y x) $;
+--| All that `R` relates to something, and all that it relates something to
+def domain_class (R: class) (.x .y: set): class = $ {x | ∃ y related R x y} $;
+def range_class (R: class) (.x .y: set): class = $ {y | ∃ x related R x y} $;
 theorem related_relation {x y: set} (a b: set) (q: wff) (P: wff x y):
   $ x = a ∧ y = b → (P ↔ q) $ > $ related (relation x y P) a b ↔ q $;
 theorem relation_on_relation {x y: set} (G: wff) (C: class) (P: wff x y):
@@ -27,6 +30,11 @@ theorem related_inverse (R: class) (a b: set): $ related (inverse R) a b ↔ rel
 theorem related_compose (R S: class) (a b: set) {z: set}: $ related (compose R S) a b ↔ ∃ z (related R a z ∧ related S z b) $;
 theorem related_restrict (R C: class) (a b: set): $ related (restrict R C) a b ↔ related R a b ∧ a ∈ C ∧ b ∈ C $;
 theorem related_union (R S: class) (a b: set): $ related (union_class R S) a b ↔ related R a b ∨ related S a b $;
+--| A sequence of 2 relations is on `C`, and a part of `T`, when all that it relates is
+theorem compose_on (C R S: class) {x y: set}: $ ∀ x ∀ y (related (compose R S) x y → x ∈ C ∧ y ∈ C) → relation_on C (compose R S) $;
+theorem compose_sub (R S T: class) {x y: set}: $ ∀ x ∀ y (related (compose R S) x y → related T x y) → compose R S ⊆ T $;
+theorem in_domain_class (R: class) (a: set) {y: set}: $ a ∈ domain_class R ↔ ∃ y related R a y $;
+theorem in_range_class (R: class) (a: set) {x: set}: $ a ∈ range_class R ↔ ∃ x related R x a $;
 theorem related_inter (R S: class) (a b: set): $ related (inter_class R S) a b ↔ related R a b ∧ related S a b $;
 theorem relation_on_at (C R: class) (a b: set): $ relation_on C R → related R a b → a ∈ C ∧ b ∈ C $;
 theorem relation_on_wider (C D R: class): $ relation_on C R → C ⊆ D → relation_on D R $;

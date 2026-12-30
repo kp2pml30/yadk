@@ -1,6 +1,7 @@
 (define-library (logic relation finite)
 	(import (owl toplevel)
 		(core file)
+		(only (logic nat peano logic cong) congr-lemmas)
 		(prefix (only (logic relation order) F) logic/relation/order:))
 	(export F)
 	(begin
@@ -11,6 +12,7 @@
 		(def F finite ((C class) (dummy e c set)) wff #"∃ e ∃ c ((e = empty_class ∧ c = C) ∧ reaches adjoins e c)")
 		(def F local sub_of ((a b set) (dummy z set)) wff #"∀ z (z ∈_set a → z ∈_set b)")
 		(def F local has_subs ((c d set) (dummy y set)) wff #"∀ y (sub_of y c → y ∈_set d)")
+		(define F (congr-lemmas F '((parts_class 1 #false) (finite 1 #true))))
 		(theorem F pub in_parts ((C class) (a set)) #"a ∈ parts_class C ↔ a ⊆ C"
 			(proof (c #"x = a → (x ⊆ C ↔ a ⊆ C)" (by congr)) (!! in_abs x c)))
 		(theorem F pub parts_is_set ((C class)) #"is_set C → is_set (parts_class C)"

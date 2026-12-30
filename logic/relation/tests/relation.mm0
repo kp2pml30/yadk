@@ -1,5 +1,7 @@
 import "../linear.mm0";
 import "../size.mm0";
+import "tactic.mm0";
+import "../../word/order/at_most.mm0";
 
 theorem two_steps (R: class) (a b c: set): $ related R a b ∧ related R b c → related (closure R) a c $;
 theorem no_cycle (C R: class) (a: set): $ strict_order C R → ¬ related (closure R) a a $;

@@ -7,8 +7,6 @@
 	(begin
 		(define F (unit "model/memory/tso/tso"))
 		(import-unit F model/memory/exec/derived:F)
-		(def F domain_class ((R class) (dummy x y set)) class #"{x | ∃ y related R x y}")
-		(def F range_class ((R class) (dummy x y set)) class #"{y | ∃ x related R x y}")
 		(def F tso_external ((G R class)) class #"minus_class R (ex_po G)")
 		(def F tso_rfe ((G class)) class #"tso_external G (ex_rf G)")
 		(def F tso_moe ((G class)) class #"tso_external G (ex_mo G)")
@@ -23,10 +21,6 @@
 		(def F tso_sc_per_loc ((G class)) wff #"irreflexive (compose (ex_po G) (ex_eco G))")
 		(def F tso_atomic ((G class)) wff #"inter_class (ex_rmw G) (compose (tso_fre G) (tso_moe G)) ⊆ empty_class")
 		(def F tso_consistent ((G class)) wff #"(ex_wf G ∧ ex_complete G) ∧ tso_sc_per_loc G ∧ tso_atomic G ∧ acyclic (tso_hb G)")
-		(theorem F pub in_domain_class ((R class) (a set) (bound y set)) #"a ∈ domain_class R ↔ ∃ y related R a y"
-			(proof (c #"x = a → (∃ y related R x y ↔ ∃ y related R a y)" (by congr)) (!! in_abs x c)))
-		(theorem F pub in_range_class ((R class) (a set) (bound x set)) #"a ∈ range_class R ↔ ∃ x related R x a"
-			(proof (c #"y = a → (∃ x related R x y ↔ ∃ x related R x a)" (by congr)) (!! in_abs y c)))
 		(theorem F pub related_tso_external ((G R class) (a b set)) #"related (tso_external G R) a b ↔ related R a b ∧ ¬ related (ex_po G) a b"
 			'related_minus)
 		(theorem F pub tso_external_sub ((G R class)) #"tso_external G R ⊆ R" 'minus_sub)

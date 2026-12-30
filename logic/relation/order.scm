@@ -1,6 +1,7 @@
 (define-library (logic relation order)
 	(import (owl toplevel)
 		(core file)
+		(only (logic nat peano logic cong) congr-lemmas)
 		(core mm1)
 		(prefix (only (logic relation closure) F) logic/relation/closure:))
 	(export F)
@@ -12,6 +13,7 @@
 		(def F maximal ((C R A class) (dummy x set)) wff #"A ∈ C ∧ ∀ x (x ∈ C → ¬ related R A x)")
 		(def F minimal ((C R A class) (dummy x set)) wff #"A ∈ C ∧ ∀ x (x ∈ C → ¬ related R x A)")
 		(def F before ((R A class) (dummy x set)) class #"{x | related R x A}")
+		(define F (congr-lemmas F '((strict_order 2 #true) (down_closed 3 #true) (maximal 3 #true) (minimal 3 #true) (before 2 #false))))
 		(theorem F pub strict_order_on ((C R class) (a b set)) #"strict_order C R → related R a b → a ∈ C ∧ b ∈ C"
 			(proof
 				(u #"strict_order C R ↔ relation_on C R ∧ irreflexive R ∧ transitive R" Lbiid)

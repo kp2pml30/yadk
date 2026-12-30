@@ -97,9 +97,6 @@ def imm_consistent (G: class): wff =
 --| `na` and `rlx` are neither at least `acq` nor at least `rel`
 theorem imm_na_plain: $ ¬ at_least_acq ord_na ∧ ¬ at_least_rel ord_na $;
 theorem imm_rlx_plain: $ ¬ at_least_acq ord_rlx ∧ ¬ at_least_rel ord_rlx $;
---| `[C] ; R` and `R ; [C]`
-theorem related_identity_compose (C R: class) (a b: set): $ related (compose (identity_on C) R) a b ↔ a ∈ C ∧ related R a b $;
-theorem related_compose_identity (C R: class) (a b: set): $ related (compose R (identity_on C)) a b ↔ related R a b ∧ b ∈ C $;
 theorem in_imm_Wrel (G: class) (a: set): $ a ∈ imm_Wrel G ↔ a ∈ ex_W G ∧ at_least_rel (ex_ord G a) $;
 theorem in_imm_Racq (G: class) (a: set): $ a ∈ imm_Racq G ↔ a ∈ ex_R G ∧ at_least_acq (ex_ord G a) $;
 theorem in_imm_Frel (G: class) (a: set): $ a ∈ imm_Frel G ↔ a ∈ ex_F G ∧ at_least_rel (ex_ord G a) $;

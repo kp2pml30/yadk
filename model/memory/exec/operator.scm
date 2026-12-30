@@ -1,6 +1,7 @@
 (define-library (model memory exec operator)
 	(import (owl toplevel)
 		(core file)
+		(only (logic nat peano logic cong) congr-lemmas)
 		(core mm1)
 		(prefix (only (logic relation finite) F) logic/relation/finite:))
 	(export F)
@@ -17,6 +18,10 @@
 		(def F optional ((R class) (dummy x y set)) class #"relation x y (x = y ∨ related R x y)")
 		(def F star ((R class) (dummy x y set)) class #"relation x y (reaches R x y)")
 		(def F immediate ((R class) (dummy x y z set)) class #"relation x y (related R x y ∧ ¬ ∃ z (related R x z ∧ related R z y))")
+		(define F
+			(congr-lemmas F
+				'((value 2 #false) (value_defined 2 #true) (function_on 2 #true) (domain_in 2 #true) (identity_on 1 #false) (cross_class 2 #false)
+					(minus_class 2 #false) (optional 1 #false) (star 1 #false) (immediate 1 #false))))
 		# The value where `w` is the 1 set that `F` gives
 		(theorem F value_the ((F A class) (w set) (bound c set)) #"∀ c (pair A c ∈ F ↔ c =s w) → value F A = w"
 			'(mEqTrd (!! mAbsCond z (!! exeqd e (aneq1d (!! get c (bi1d (bieqd (Lsyl mem_congr (sylc pair_eq (La1i mEqId) (bi2i mSetEq))) (bitrd eqeq1 (La1i (bicom mSetEq)))))))))
@@ -68,6 +73,31 @@
 				(exp (!! opsUse q (La1i (pair_is_set set_is_set set_is_set)) k))))
 		(theorem F pub related_identity_on ((C class) (a b set)) #"related (identity_on C) a b ↔ a ∈ C ∧ a = b"
 			(proof (c #"x = a ∧ y = b → (x ∈ C ∧ x = y ↔ a ∈ C ∧ a = b)" (by subst)) (!! related_relation x y c)))
+		(theorem F pub related_identity_compose ((C R class) (a b set)) #"related (compose (identity_on C) R) a b ↔ a ∈ C ∧ related R a b"
+			(proof
+				(c #"related (compose (identity_on C) R) a b ↔ ∃ z (related (identity_on C) a z ∧ related R z b)" (!! related_compose z))
+				(i #"related (identity_on C) a z ↔ a ∈ C ∧ a = z" related_identity_on)
+				(e #"a = z → (related R a b ↔ related R z b)" (by congr))
+				(f #"related (identity_on C) a z ∧ related R z b → a ∈ C ∧ related R a b" (by taut i e))
+				(g #"∃ z (related (identity_on C) a z ∧ related R z b) → a ∈ C ∧ related R a b" (!! eex z f))
+				(ia #"related (identity_on C) a a ↔ a ∈ C ∧ a = a" related_identity_on)
+				(r #"a = a" mEqId)
+				(h #"a ∈ C ∧ related R a b → related (identity_on C) a a ∧ related R a b" (by taut ia r))
+				(k #"a ∈ C ∧ related R a b → ∃ z (related (identity_on C) a z ∧ related R z b)" (by exi h a))
+				(by taut c g k)))
+		(theorem F pub related_compose_identity ((C R class) (a b set)) #"related (compose R (identity_on C)) a b ↔ related R a b ∧ b ∈ C"
+			(proof
+				(c #"related (compose R (identity_on C)) a b ↔ ∃ z (related R a z ∧ related (identity_on C) z b)" (!! related_compose z))
+				(i #"related (identity_on C) z b ↔ z ∈ C ∧ z = b" related_identity_on)
+				(e1 #"z = b → (related R a z ↔ related R a b)" (by congr))
+				(e2 #"z = b → (z ∈ C ↔ b ∈ C)" (by congr))
+				(f #"related R a z ∧ related (identity_on C) z b → related R a b ∧ b ∈ C" (by taut i e1 e2))
+				(g #"∃ z (related R a z ∧ related (identity_on C) z b) → related R a b ∧ b ∈ C" (!! eex z f))
+				(ib #"related (identity_on C) b b ↔ b ∈ C ∧ b = b" related_identity_on)
+				(r #"b = b" mEqId)
+				(h #"related R a b ∧ b ∈ C → related R a b ∧ related (identity_on C) b b" (by taut ib r))
+				(k #"related R a b ∧ b ∈ C → ∃ z (related R a z ∧ related (identity_on C) z b)" (by exi h b))
+				(by taut c g k)))
 		(theorem F pub related_cross ((A B class) (a b set)) #"related (cross_class A B) a b ↔ a ∈ A ∧ b ∈ B"
 			(proof (c #"x = a ∧ y = b → (x ∈ A ∧ y ∈ B ↔ a ∈ A ∧ b ∈ B)" (by subst)) (!! related_relation x y c)))
 		(theorem F pub in_minus ((A B class) (a set)) #"a ∈ minus_class A B ↔ a ∈ A ∧ ¬ a ∈ B"

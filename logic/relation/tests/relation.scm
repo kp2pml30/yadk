@@ -2,12 +2,16 @@
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (logic relation linear) F) logic/relation/linear:)
-		(prefix (only (logic relation size) F) logic/relation/size:))
+		(prefix (only (logic relation size) F) logic/relation/size:)
+		(prefix (only (logic relation tests tactic) F) logic/relation/tests/tactic:)
+		(prefix (only (logic word order at_most) F) logic/word/order/at_most:))
 	(export F)
 	(begin
 		(define F (unit "logic/relation/tests/relation"))
 		(import-unit F logic/relation/linear:F)
 		(import-unit F logic/relation/size:F)
+		(import-unit F logic/relation/tests/tactic:F)
+		(import-unit F logic/word/order/at_most:F)
 		(theorem F pub two_steps ((R class) (a b c set)) #"related R a b ∧ related R b c → related (closure R) a c"
 			(proof
 				(f #"related R a b → related (closure R) a b" related_closure_base)

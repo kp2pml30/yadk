@@ -25,6 +25,9 @@ theorem value_result (F A: class): $ value_defined F A → pair A (value F A) �
 theorem function_on_at (C F: class) (a: set): $ function_on C F → a ∈ C → value_defined F a $;
 theorem domain_in_at (C F: class) (a b: set): $ domain_in C F → related F a b → a ∈ C $;
 theorem related_identity_on (C: class) (a b: set): $ related (identity_on C) a b ↔ a ∈ C ∧ a = b $;
+--| `[C] ; R` and `R ; [C]`
+theorem related_identity_compose (C R: class) (a b: set): $ related (compose (identity_on C) R) a b ↔ a ∈ C ∧ related R a b $;
+theorem related_compose_identity (C R: class) (a b: set): $ related (compose R (identity_on C)) a b ↔ related R a b ∧ b ∈ C $;
 theorem related_cross (A B: class) (a b: set): $ related (cross_class A B) a b ↔ a ∈ A ∧ b ∈ B $;
 theorem in_minus (A B: class) (a: set): $ a ∈ minus_class A B ↔ a ∈ A ∧ ¬ a ∈ B $;
 theorem related_minus (R S: class) (a b: set): $ related (minus_class R S) a b ↔ related R a b ∧ ¬ related S a b $;

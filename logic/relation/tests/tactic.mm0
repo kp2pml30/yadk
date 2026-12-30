@@ -1,0 +1,10 @@
+import "../order.mm0";
+
+--| What `(by taut ..)` is given and does not need
+theorem taut_unused (p q r: wff): $ p ∨ q $ > $ r → r $;
+theorem taut_unused_variable (A: class) (p: wff) {z: set}: $ p → p $;
+theorem taut_definition (R: class): $ strict_order empty_class R → irreflexive R $;
+theorem taut_definition_of_sets (G: class) (a b c: set): $ sub_class a b ∧ strict_order a c → irreflexive c $;
+theorem exi_definition (C R S: class) (a b: set) {x y: set}: $ strict_order C (compose R (inter_class S (inverse R))) ∧ a ∈ C →
+  ∃ x (strict_order C (compose R (inter_class S (inverse R))) ∧ x ∈ C) $;
+theorem subst_definition (C a b: set): $ a = b → (maximal C (restrict (before C a) a) a ↔ maximal C (restrict (before C b) b) b) $;

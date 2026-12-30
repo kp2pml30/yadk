@@ -28,51 +28,11 @@
 			(proof (c #"x = a → (x ∈ C ∧ at_least_acq (ex_ord G x) ↔ a ∈ C ∧ at_least_acq (ex_ord G a))" (by subst)) (!! in_abs x c)))
 		(theorem F pub in_rel_up ((G C class) (a set)) #"a ∈ rel_up G C ↔ a ∈ C ∧ at_least_rel (ex_ord G a)"
 			(proof (c #"x = a → (x ∈ C ∧ at_least_rel (ex_ord G x) ↔ a ∈ C ∧ at_least_rel (ex_ord G a))" (by subst)) (!! in_abs x c)))
-		(theorem F pub related_guard_left ((C R class) (a b set)) #"related (compose (identity_on C) R) a b ↔ a ∈ C ∧ related R a b"
-			(proof
-				(c #"related (compose (identity_on C) R) a b ↔ ∃ z (related (identity_on C) a z ∧ related R z b)" (!! related_compose z))
-				(i #"related (identity_on C) a z ↔ a ∈ C ∧ a = z" related_identity_on)
-				(e #"a = z → (related R a b ↔ related R z b)" (by subst))
-				(f #"related (identity_on C) a z ∧ related R z b → a ∈ C ∧ related R a b" (by taut i e))
-				(g #"∃ z (related (identity_on C) a z ∧ related R z b) → a ∈ C ∧ related R a b" (!! eex z f))
-				(i2 #"related (identity_on C) a a ↔ a ∈ C ∧ a = a" related_identity_on)
-				(r #"a = a" mEqId)
-				(h #"a ∈ C ∧ related R a b → related (identity_on C) a a ∧ related R a b" (by taut i2 r))
-				(k #"a ∈ C ∧ related R a b → ∃ z (related (identity_on C) a z ∧ related R z b)" (by exi h a))
-				(by taut c g k)))
-		(theorem F pub related_guard_right ((C R class) (a b set)) #"related (compose R (identity_on C)) a b ↔ related R a b ∧ b ∈ C"
-			(proof
-				(c #"related (compose R (identity_on C)) a b ↔ ∃ z (related R a z ∧ related (identity_on C) z b)" (!! related_compose z))
-				(i #"related (identity_on C) z b ↔ z ∈ C ∧ z = b" related_identity_on)
-				(e #"z = b → (related R a z ∧ z ∈ C ↔ related R a b ∧ b ∈ C)" (by subst))
-				(f #"related R a z ∧ related (identity_on C) z b → related R a b ∧ b ∈ C" (by taut i e))
-				(g #"∃ z (related R a z ∧ related (identity_on C) z b) → related R a b ∧ b ∈ C" (!! eex z f))
-				(i2 #"related (identity_on C) b b ↔ b ∈ C ∧ b = b" related_identity_on)
-				(r #"b = b" mEqId)
-				(h #"related R a b ∧ b ∈ C → related R a b ∧ related (identity_on C) b b" (by taut i2 r))
-				(k #"related R a b ∧ b ∈ C → ∃ z (related R a z ∧ related (identity_on C) z b)" (by exi h b))
-				(by taut c g k)))
-		(theorem F pub compose_on ((C R S class) (bound x y set))
-			#"∀ x ∀ y (related (compose R S) x y → x ∈ C ∧ y ∈ C) → relation_on C (compose R S)"
-			(proof
-				(hh #"∀ x ∀ y (related (compose R S) x y → x ∈ C ∧ y ∈ C) → ∀ x ∀ y (related (compose R S) x y → x ∈ C ∧ y ∈ C)" Lid)
-				(i #"∀ x ∀ y (related (compose R S) x y → x ∈ C ∧ y ∈ C) → (related (compose R S) u v → u ∈ C ∧ v ∈ C)" (by inst hh u v))
-				(c #"related (compose R S) u v ↔ ∃ z (related R u z ∧ related S z v)" (!! related_compose z))
-				(h #"∀ x ∀ y (related (compose R S) x y → x ∈ C ∧ y ∈ C) ∧ ∃ z (related R u z ∧ related S z v) → u ∈ C ∧ v ∈ C" (by taut i c))
-				(!! relation_on_relation u v h)))
-		(theorem F pub compose_sub ((R S T class) (bound x y set))
-			#"∀ x ∀ y (related (compose R S) x y → related T x y) → compose R S ⊆ T"
-			(proof
-				(hh #"∀ x ∀ y (related (compose R S) x y → related T x y) → ∀ x ∀ y (related (compose R S) x y → related T x y)" Lid)
-				(i #"∀ x ∀ y (related (compose R S) x y → related T x y) → (related (compose R S) u v → related T u v)" (by inst hh u v))
-				(c #"related (compose R S) u v ↔ ∃ z (related R u z ∧ related S z v)" (!! related_compose z))
-				(h #"∀ x ∀ y (related (compose R S) x y → related T x y) ∧ ∃ z (related R u z ∧ related S z v) → related T u v" (by taut i c))
-				(!! relation_sub u v h)))
 		(theorem F pub related_object_sw ((G class) (a b set))
 			#"related (object_sw G) a b ↔ a ∈ rel_up G (ex_E G) ∧ (related (sw_path G) a b ∧ b ∈ acq_up G (ex_E G))"
 			(proof
-				(l #"related (object_sw G) a b ↔ a ∈ rel_up G (ex_E G) ∧ related (compose (sw_path G) (identity_on (acq_up G (ex_E G)))) a b" related_guard_left)
-				(r #"related (compose (sw_path G) (identity_on (acq_up G (ex_E G)))) a b ↔ related (sw_path G) a b ∧ b ∈ acq_up G (ex_E G)" related_guard_right)
+				(l #"related (object_sw G) a b ↔ a ∈ rel_up G (ex_E G) ∧ related (compose (sw_path G) (identity_on (acq_up G (ex_E G)))) a b" related_identity_compose)
+				(r #"related (compose (sw_path G) (identity_on (acq_up G (ex_E G)))) a b ↔ related (sw_path G) a b ∧ b ∈ acq_up G (ex_E G)" related_compose_identity)
 				(by taut l r)))
 		(theorem F pub object_sw_on ((G class)) #"relation_on (ex_E G) (object_sw G)"
 			(proof
@@ -117,21 +77,21 @@
 				(by taut p s u cl)))
 		(theorem F pub rpo_step_sub_po ((G class)) #"rpo_step G ⊆ ex_po G"
 			(proof
-				(l1 #"related (compose (identity_on (rlx_up G (ex_R G))) (compose (ex_po G) (identity_on (acq_up G (ex_F G))))) x y ↔ x ∈ rlx_up G (ex_R G) ∧ related (compose (ex_po G) (identity_on (acq_up G (ex_F G)))) x y" related_guard_left)
-				(r1 #"related (compose (ex_po G) (identity_on (acq_up G (ex_F G)))) x y ↔ related (ex_po G) x y ∧ y ∈ acq_up G (ex_F G)" related_guard_right)
+				(l1 #"related (compose (identity_on (rlx_up G (ex_R G))) (compose (ex_po G) (identity_on (acq_up G (ex_F G))))) x y ↔ x ∈ rlx_up G (ex_R G) ∧ related (compose (ex_po G) (identity_on (acq_up G (ex_F G)))) x y" related_identity_compose)
+				(r1 #"related (compose (ex_po G) (identity_on (acq_up G (ex_F G)))) x y ↔ related (ex_po G) x y ∧ y ∈ acq_up G (ex_F G)" related_compose_identity)
 				(k1 #"related (compose (identity_on (rlx_up G (ex_R G))) (compose (ex_po G) (identity_on (acq_up G (ex_F G))))) x y → related (ex_po G) x y" (by taut l1 r1))
 				(a1 #"∀ x ∀ y (related (compose (identity_on (rlx_up G (ex_R G))) (compose (ex_po G) (identity_on (acq_up G (ex_F G))))) x y → related (ex_po G) x y)" (!! ax_gen x (!! ax_gen y k1)))
 				(o1 #"∀ x ∀ y (related (compose (identity_on (rlx_up G (ex_R G))) (compose (ex_po G) (identity_on (acq_up G (ex_F G))))) x y → related (ex_po G) x y) → compose (identity_on (rlx_up G (ex_R G))) (compose (ex_po G) (identity_on (acq_up G (ex_F G)))) ⊆ ex_po G" compose_sub)
-				(l2 #"related (compose (identity_on (acq_up G (ex_E G))) (ex_po G)) x y ↔ x ∈ acq_up G (ex_E G) ∧ related (ex_po G) x y" related_guard_left)
+				(l2 #"related (compose (identity_on (acq_up G (ex_E G))) (ex_po G)) x y ↔ x ∈ acq_up G (ex_E G) ∧ related (ex_po G) x y" related_identity_compose)
 				(k2 #"related (compose (identity_on (acq_up G (ex_E G))) (ex_po G)) x y → related (ex_po G) x y" (by taut l2))
 				(a2 #"∀ x ∀ y (related (compose (identity_on (acq_up G (ex_E G))) (ex_po G)) x y → related (ex_po G) x y)" (!! ax_gen x (!! ax_gen y k2)))
 				(o2 #"∀ x ∀ y (related (compose (identity_on (acq_up G (ex_E G))) (ex_po G)) x y → related (ex_po G) x y) → compose (identity_on (acq_up G (ex_E G))) (ex_po G) ⊆ ex_po G" compose_sub)
-				(r3 #"related (compose (ex_po G) (identity_on (rel_up G (ex_E G)))) x y ↔ related (ex_po G) x y ∧ y ∈ rel_up G (ex_E G)" related_guard_right)
+				(r3 #"related (compose (ex_po G) (identity_on (rel_up G (ex_E G)))) x y ↔ related (ex_po G) x y ∧ y ∈ rel_up G (ex_E G)" related_compose_identity)
 				(k3 #"related (compose (ex_po G) (identity_on (rel_up G (ex_E G)))) x y → related (ex_po G) x y" (by taut r3))
 				(a3 #"∀ x ∀ y (related (compose (ex_po G) (identity_on (rel_up G (ex_E G)))) x y → related (ex_po G) x y)" (!! ax_gen x (!! ax_gen y k3)))
 				(o3 #"∀ x ∀ y (related (compose (ex_po G) (identity_on (rel_up G (ex_E G)))) x y → related (ex_po G) x y) → compose (ex_po G) (identity_on (rel_up G (ex_E G))) ⊆ ex_po G" compose_sub)
-				(l4 #"related (compose (identity_on (rel_up G (ex_F G))) (compose (ex_po G) (identity_on (rlx_up G (ex_W G))))) x y ↔ x ∈ rel_up G (ex_F G) ∧ related (compose (ex_po G) (identity_on (rlx_up G (ex_W G)))) x y" related_guard_left)
-				(r4 #"related (compose (ex_po G) (identity_on (rlx_up G (ex_W G)))) x y ↔ related (ex_po G) x y ∧ y ∈ rlx_up G (ex_W G)" related_guard_right)
+				(l4 #"related (compose (identity_on (rel_up G (ex_F G))) (compose (ex_po G) (identity_on (rlx_up G (ex_W G))))) x y ↔ x ∈ rel_up G (ex_F G) ∧ related (compose (ex_po G) (identity_on (rlx_up G (ex_W G)))) x y" related_identity_compose)
+				(r4 #"related (compose (ex_po G) (identity_on (rlx_up G (ex_W G)))) x y ↔ related (ex_po G) x y ∧ y ∈ rlx_up G (ex_W G)" related_compose_identity)
 				(k4 #"related (compose (identity_on (rel_up G (ex_F G))) (compose (ex_po G) (identity_on (rlx_up G (ex_W G))))) x y → related (ex_po G) x y" (by taut l4 r4))
 				(a4 #"∀ x ∀ y (related (compose (identity_on (rel_up G (ex_F G))) (compose (ex_po G) (identity_on (rlx_up G (ex_W G))))) x y → related (ex_po G) x y)" (!! ax_gen x (!! ax_gen y k4)))
 				(o4 #"∀ x ∀ y (related (compose (identity_on (rel_up G (ex_F G))) (compose (ex_po G) (identity_on (rlx_up G (ex_W G))))) x y → related (ex_po G) x y) → compose (identity_on (rel_up G (ex_F G))) (compose (ex_po G) (identity_on (rlx_up G (ex_W G)))) ⊆ ex_po G" compose_sub)

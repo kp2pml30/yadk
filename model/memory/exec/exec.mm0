@@ -85,8 +85,10 @@ def wf_rmw (G: class) (.x .y: set): wff = $ relation_on (ex_E G) (ex_rmw G) ∧
   ∀ x ∀ y (related (ex_rmw G) x y → (x ∈ ex_Rex G ∧ y ∈ ex_Wex G) ∧ (related (immediate (ex_po G)) x y ∧ ex_loc G x = ex_loc G y)) ∧
   ∀ y (y ∈ ex_Wex G → ∃ x related (ex_rmw G) x y) ∧
   ∀ x (x ∈ ex_E G → ex_excl G x = excl_no ∨ (ex_excl G x = excl_yes ∧ x ∈ ex_access G)) $;
---| No access has the order `sc`
-def wf_orders (G: class) (.x: set): wff = $ ∀ x (x ∈ ex_access G → ¬ ex_ord G x = ord_sc) $;
+--| Each event has 1 of the listed orders, and no access has `sc`
+def is_order (O: class): wff = $ O = ord_na ∨ O = ord_rlx ∨ O = ord_acq ∨ O = ord_rel ∨ O = ord_acqrel ∨ O = ord_sc $;
+def wf_orders (G: class) (.x: set): wff =
+  $ ∀ x (x ∈ ex_E G → is_order (ex_ord G x) ∧ (x ∈ ex_access G → ¬ ex_ord G x = ord_sc)) $;
 --| A well formed graph: finite, and all of the above
 def ex_wf (G: class): wff =
   $ finite (ex_E G) ∧ wf_labels G ∧ wf_po G ∧ wf_init G ∧ wf_rf G ∧ wf_mo G ∧ wf_rmw G ∧ wf_orders G $;
@@ -147,6 +149,7 @@ theorem ex_Wex_rmw (G: class) (b: set) {a: set}: $ ex_wf G → b ∈ ex_Wex G �
 theorem ex_excl_at (G: class) (a: set):
   $ ex_wf G → a ∈ ex_E G → ex_excl G a = excl_no ∨ (ex_excl G a = excl_yes ∧ a ∈ ex_access G) $;
 theorem ex_orders (G: class): $ ex_wf G → wf_orders G $;
+theorem ex_ord_listed (G: class) (a: set): $ ex_wf G → a ∈ ex_E G → is_order (ex_ord G a) $;
 theorem access_not_sc (G: class) (a: set): $ ex_wf G → a ∈ ex_access G → ¬ ex_ord G a = ord_sc $;
 --| The events and the relations of a well formed graph are sets
 theorem ex_E_is_set (G: class): $ ex_wf G → is_set (ex_E G) $;

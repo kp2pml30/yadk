@@ -41,4 +41,18 @@
 				(k1 #"ex_race empty_class H x y → ¬ racy empty_class H" (by taut u s sm n))
 				(k2 #"∃ x ∃ y ex_race empty_class H x y → ¬ racy empty_class H" (!! eex x (!! eex y k1)))
 				(d #"racy empty_class H ↔ ∃ x ∃ y ex_race empty_class H x y" Lbiid)
-				(by taut w c r k2 d)))))
+				(by taut w c r k2 d)))
+		(theorem F pub init_value ((P M G class) (a set)) #"runs_from P M G → a ∈ ex_init G → ex_val G a = value M (ex_loc G a)"
+			(proof
+				(s #"starts_with G M → a ∈ ex_init G → value_defined M (ex_loc G a) ∧ ex_val G a = value M (ex_loc G a)" starts_with_at)
+				(by taut (runs_from P M G) s)))
+		(theorem F pub stops_anywhere ((P class) (t r s set)) #"prefix_closed P → pair t s ∈ P ∧ seq_prefix r s → pair t r ∈ P"
+			(proof (by inst (prefix_closed P) t r s)))
+		(theorem F pub listed_order ((G class) (a set)) #"ex_wf G → a ∈ ex_W G → ex_ord G a = ord_na ∨ ex_ord G a = ord_rlx ∨ ex_ord G a = ord_acq ∨ ex_ord G a = ord_rel ∨ ex_ord G a = ord_acqrel"
+			(proof
+				(l #"ex_wf G → a ∈ ex_E G → is_order (ex_ord G a)" ex_ord_listed)
+				(u #"is_order (ex_ord G a) ↔ ex_ord G a = ord_na ∨ ex_ord G a = ord_rlx ∨ ex_ord G a = ord_acq ∨ ex_ord G a = ord_rel ∨ ex_ord G a = ord_acqrel ∨ ex_ord G a = ord_sc" Lbiid)
+				(w #"a ∈ ex_W G ↔ a ∈ ex_E G ∧ ex_kind G a = kind_write" in_ex_W)
+				(c #"a ∈ ex_access G ↔ a ∈ ex_R G ∨ a ∈ ex_W G" in_ex_access)
+				(n #"ex_wf G → a ∈ ex_access G → ¬ ex_ord G a = ord_sc" access_not_sc)
+				(by taut l u w c n)))))

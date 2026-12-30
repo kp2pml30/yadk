@@ -36,12 +36,6 @@ def object_consistent (G: class): wff =
 theorem in_rlx_up (G C: class) (a: set): $ a ∈ rlx_up G C ↔ a ∈ C ∧ at_least_rlx (ex_ord G a) $;
 theorem in_acq_up (G C: class) (a: set): $ a ∈ acq_up G C ↔ a ∈ C ∧ at_least_acq (ex_ord G a) $;
 theorem in_rel_up (G C: class) (a: set): $ a ∈ rel_up G C ↔ a ∈ C ∧ at_least_rel (ex_ord G a) $;
---| `[C] ; R` and `R ; [C]`
-theorem related_guard_left (C R: class) (a b: set): $ related (compose (identity_on C) R) a b ↔ a ∈ C ∧ related R a b $;
-theorem related_guard_right (C R: class) (a b: set): $ related (compose R (identity_on C)) a b ↔ related R a b ∧ b ∈ C $;
---| A sequence of 2 relations is on `C`, and a part of `T`, when all that it relates is
-theorem compose_on (C R S: class) {x y: set}: $ ∀ x ∀ y (related (compose R S) x y → x ∈ C ∧ y ∈ C) → relation_on C (compose R S) $;
-theorem compose_sub (R S T: class) {x y: set}: $ ∀ x ∀ y (related (compose R S) x y → related T x y) → compose R S ⊆ T $;
 theorem related_object_sw (G: class) (a b: set):
   $ related (object_sw G) a b ↔ a ∈ rel_up G (ex_E G) ∧ (related (sw_path G) a b ∧ b ∈ acq_up G (ex_E G)) $;
 theorem object_sw_on (G: class): $ relation_on (ex_E G) (object_sw G) $;

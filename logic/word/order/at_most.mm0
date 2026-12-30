@@ -1,0 +1,14 @@
+import "order.mm0";
+import "../../algebra/operation.mm0";
+
+--| `A ≤ B` for numbers
+def paLE (A B: class): wff = $ A = B ∨ paLT A B $;
+infixl paLE: $≤$ prec 50;
+theorem pNat_is_set (A: class): $ pNat A → is_set A $;
+theorem le_refl (A: class): $ A ≤ A $;
+theorem le_of_lt (A B: class): $ paLT A B → A ≤ B $;
+theorem le_lt_trans (A B C: class): $ pNat A → A ≤ B → paLT B C → paLT A C $;
+theorem lt_le_trans (A B C: class): $ pNat A → paLT A B → B ≤ C → paLT A C $;
+theorem le_trans (A B C: class): $ pNat A → A ≤ B → B ≤ C → A ≤ C $;
+theorem le_not_lt (A B: class): $ pNat A → A ≤ B → ¬ paLT B A $;
+theorem le_antisym (A B: class): $ pNat A → A ≤ B → B ≤ A → A = B $;

@@ -7,3 +7,7 @@ theorem fr_irreflexive (G: class) (a: set): $ ex_wf G → ¬ related (ex_fr G) a
 theorem race_not_self (G H: class) (a: set): $ ¬ ex_race G H a a $;
 --| The graph with no events is a well formed and complete run of each program, with no race
 theorem empty_run (P H: class): $ (ex_wf empty_class ∧ ex_complete empty_class) ∧ (runs P empty_class ∧ ¬ racy empty_class H) $;
+theorem init_value (P M G: class) (a: set): $ runs_from P M G → a ∈ ex_init G → ex_val G a = value M (ex_loc G a) $;
+theorem stops_anywhere (P: class) (t r s: set): $ prefix_closed P → pair t s ∈ P ∧ seq_prefix r s → pair t r ∈ P $;
+theorem listed_order (G: class) (a: set): $ ex_wf G → a ∈ ex_W G → ex_ord G a = ord_na ∨ ex_ord G a = ord_rlx ∨ ex_ord G a = ord_acq ∨
+  ex_ord G a = ord_rel ∨ ex_ord G a = ord_acqrel $;
