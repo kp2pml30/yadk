@@ -222,7 +222,7 @@ The core language: frontends compile into it, backends compile it into machine c
 				#item
 					another right to read is a fact that the maker of the object gives (#ref{YR9.5}) and a #code{pre} hands on
 				#item
-					what is allowed only from some time on is a ghost and never such a formula, as #code{ref_open} (#ref{YR14}): else
+					what is allowed only from some time on is a ghost (#ref{YR14}) and never such a formula: else
 					#code{choose} (#ref{Y6.7}) could take the answer before it is made true
 				#item
 					in the raw program, which has no ghosts, an op on an object is UB beyond the counts of the object or if its kind is frozen. A right or a
@@ -239,12 +239,15 @@ The core language: frontends compile into it, backends compile it into machine c
 			#code{any_readable v /\ i < any_numSlots v}
 		#item
 			#code{(any-write-slot v i x thm)}: puts the #code{any} value #code{x} into slot #code{i};
-			obligation #code{any_writable v /\ i < any_numSlots v}. In place of the right it takes a #code{ref_open v} or a #code{ref_slot v i} (#ref{YR14}):
+			obligation #code{any_writable v /\ i < any_numSlots v}. In place of the right it takes a #code{ref_slot v i} (#ref{YR14}):
 			#code{(let (S2) (any-write-slot v i x S thm))}, and a read #code{(let (y S2) (any-read-slot v i S thm))}
 		#item
-			#code{(any-read-octets n v a thm)}: #code{n} bits at octet #code{a}, little endian; obligation
-			#code{any_readable v /\ a + n/8 <= any_numOctets v}. #code{(any-write-octets n v a x thm)} likewise, with
-			#code{any_writable v}, and both with a #code{ref_open} or a #code{ref_octets} in place of the right
+			#code{(let (x S2) (any-read-octets n v a S thm))}: #code{n} bits at octet #code{a}, little endian; obligation
+			#code{any_readable v /\ a + n/8 <= any_numOctets v}. #code{(let (S2) (any-write-octets n v a x S thm))} likewise, with
+			#code{any_writable v}. #code{S} is a #code{ref_octets} of these octets (#ref{YR14}), of any share for a read and of the share 1 for a
+			write, or for a read a #code{ref_octetsRo}: the access is #code{na}, so the right alone is not enough. Each is 1 op for 3 of #doc-ref("yair/span"):
+			#code{any-span} over the #code{n/8} octets from #code{a}, #code{span_load} or #code{span_store} of #code{n} bits at octet 0 with
+			#code{al} 1 and #code{ord} #code{na}, and the #code{view} of the ghost back to what #code{S} was. It has their meaning and makes no span
 
 #section{Terminators}
 	#list(indexed: #t)
@@ -308,7 +311,9 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item
 			Refined types: a word plus a named MM0 predicate in #code{pre}, such as #code{aligned4 a}
 			#list(style: "-")
-				#item: alignment is asked by no op; a language that requires it states the predicate or an #code{assume}
+				#item
+					alignment is asked by the accesses of a span only (#doc-ref("yair/span")); elsewhere a language that requires it states
+					the predicate or an #code{assume}
 				#item: a fact about a value always holds; which facts about memory survive a store is said by its dialect
 		#item
 			Backtrace: a walk over the frames the frontend keeps (#ref{Y8.2}), given their layout; a frame records
@@ -336,7 +341,7 @@ The core language: frontends compile into it, backends compile it into machine c
 			#list(style: "-")
 				#item
 					#code{na} needs a right, any share to load and the share 1 to store, so what it loads is what the ghost says, with any number of threads
-					(#ref{YM3.12}). Only a load that holds no more than #code{mem_allocated} may meet a store of another thread, and it promises nothing. All this is a
+					(#ref{YM3.12}). So no #code{na} access meets a store of another thread. All this is a
 					matter of the proof that the rules are sound, not of a program
 				#item: the others need #code{atomic} and follow the weak memory model
 		#item
@@ -557,7 +562,7 @@ The core language: frontends compile into it, backends compile it into machine c
 				#item
 					used once: every right to write or to hold still what is there, whole or a share (#code{mem_range}, #code{ref_slot},
 					#code{span_range}, #code{ref_heap}), and a ghost of a type that is not known, such as the frame
-				#item: any number of times: what nobody will ever change (#code{mem_ro}, #code{ref_slotRo}, #code{span_roRange}) or what says nothing of contents (#code{span_open})
+				#item: any number of times: what nobody will ever change (#code{mem_ro}, #code{ref_slotRo}, #code{span_roRange})
 				#item: no ghosts, so any number of times: values, logic variables, facts, #code{code v Q}
 		#item
 			This needs no rule of its own in the logic and no axiom. Ghosts held together are joined by #code{*}, which is a definition: the piece that

@@ -203,19 +203,15 @@ belonged to the draft that #ref{ADR22} replaced and are not used again
 			#code{ref_slot v i x q}: slot #code{i} of #code{v} holds #code{x}, and the share #code{q} of the right to it is here (#ref{Y15.13}). #code{ref_octets v a n w q}: the same of
 			#code{n} octets from octet #code{a} on. With one, a read gives a fact on the result, and a write gives the ghost with the new contents
 		#item
-			Without one a read still needs only the right to read (#ref{Y6.15}), and its result is any value: so code that came without a
-			proof runs as before
+			Without one a read of a slot still needs only the right to read (#ref{Y6.15}), and gives a value that was written to this slot, as
+			slots are atomic. An access of octets is #code{na} and always takes a #code{ref_octets}, or to read a #code{ref_octetsRo}; code that came without a proof has it by an #code{assume}
 		#item
 			Whoever has the right to write an object could break such a ghost. So only a maker of objects that not everyone may write
 			gives them: an opaque object comes with all of its slots and octets, an ordinary one with none
 		#item
 			To read only, for good: #code{ref_slotRo v i x} and #code{ref_octetsRo v a n w}, which are #code{persistent}. The first forms become
 			these by an op without effect
-		#item
-			#code{(let (W) (ref_share v (S ...) thm))}: takes the ghosts of all slots and octets of #code{v} with the share 1 and gives
-			#code{ref_open v}, which is #code{persistent}: anybody who has it may write all of #code{v}, and nobody knows what is in it. So nobody
-			has a ghost of contents that such a write could make false
-		#item
+		#item(n: 6)
 			#code{ref_slotAlways v i u}: whoever writes slot #code{i} of #code{v}, it holds a value of which #code{P} is true, where the program declares
 			#code{(ref_invariant u P)}, #code{P} a type of ghosts of a value that is #code{persistent}. It is #code{persistent} too
 			#list(style: "-")
@@ -223,7 +219,7 @@ belonged to the draft that #ref{ADR22} replaced and are not used again
 				#item: a write, #code{(let () (any-write-slot v i x V X thm))}, takes an #code{X} of the type #code{P x}
 				#item
 					it is made from a #code{ref_slot v i x} of the share 1 and a #code{P x}, by an op without effect. The slot can't be written by
-					right alone, so the kind of such an object has bit 2 not set, and there is no #code{ref_open v}
+					right alone, so the kind of such an object has bit 2 not set
 				#item: with it a slot may hold what others change, of which the kind and the contract still are known: vectors, variables, tables
 		#item
 			These are pieces of the store of objects (#ref{Y2.7}), and #code{ref_heap} is one of raw memory, a level below. The lowering turns the
@@ -246,8 +242,8 @@ belonged to the draft that #ref{ADR22} replaced and are not used again
 			A weak reference (#ref{YR12.1}) is an object whose content is the runtime's, as what a lock guards. #code{h} says that it is one
 			and not what it holds, so a collection may empty it. A read gives an object or nothing, and no fact says which
 		#item
-			There is no #code{mem_allocated} (#doc-ref("yair/mem_raw")) of an object: who has the #code{any} keeps the object, and no program frees one. A read of a
-			slot is always at least #code{unordered}, so without a ghost it doesn't give any word, but a value that was written to this slot (#ref{Y9.6})
+			Who has the #code{any} keeps the object, and no program frees one. A read of a slot is always at least #code{unordered}, so without a ghost it
+			gives a value that was written to this slot (#ref{Y9.6})
 
 #index-sections(#f)
 
