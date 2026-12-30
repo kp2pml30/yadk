@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# The compiler for WASM: modules as text, whose output, status and trap have to be those of wasmtime; modules that are refused, with the reason; a host that isn't WASIp1;
+# and random modules, valid ones and others
+# Usage: check.sh [YA-ELAB [RANDOM]], where RANDOM is how many random modules there are, 200 if it is left out. WASMCC_DIR has the parts of the compiler if these are built.
+# With wasm-tools and wasmtime as WASM_TOOLS and WASMTIME or in the PATH
+set -euo pipefail
+source "$(dirname "$0")/../../../elab/limited.sh"
+limit_script 8G "$@"
+lisp=${1:-ya-elab} random=${2:-200}
+export WASM_TOOLS=${WASM_TOOLS:-wasm-tools} WASMTIME=${WASMTIME:-wasmtime}
+cd "$(dirname "$0")/../../.."
+source frontend/wasmcc/build.sh
+ulimit -c 0
+tests=frontend/wasmcc/tests
+dir=$(mktemp -d)
+trap 'rm -rf -- "$dir"' EXIT
+fail() { echo "wasmcc: $*" >&2; exit 1; }
+parts=${WASMCC_DIR:-$dir}
+pids=()
+[[ -x $parts/front ]] || { build_front "$parts/front" & pids+=($!); }
+[[ -x $parts/baseline ]] || { build_baseline "$parts/baseline" & pids+=($!); }
+[[ -s $parts/program ]] || { build_program "$parts/program" & pids+=($!); }
+[[ -s $parts/driver ]] || { build_runtime "$parts/driver" run $tests/driver.myair & pids+=($!); }
+for p in "${pids[@]}"; do wait "$p" || fail "a build ends with $?"; done
+
+wrong=0
+differs() { echo "wasmcc: $*" >&2; wrong=$((wrong + 1)); }
+# NAME RUNTIME: dir/in.wat to an ELF, or its refusal in dir/refused
+compiled() { "$WASM_TOOLS" parse "$dir/in.wat" -o "$dir/in.wasm" && compile_module "$parts/front" "$parts/$2" "$parts/baseline" "$dir/in.wasm" "$dir/out" 2>"$dir/refused"; }
+# NAME RUNTIME STDIN [ARGUMENT ...]: with wasmtime's arguments
+same() {
+	local name=$1 stdin=$3 want=0 got=0 trap=
+	compiled "$name" "$2" || { differs "$name: $(<"$dir/refused")"; return; }
+	timeout 60 "$WASMTIME" run "${@:4}" "$dir/in.wasm" <"$stdin" >"$dir/want" 2>"$dir/want-err" || want=$?
+	timeout 60 "$dir/out" <"$stdin" >"$dir/got" 2>"$dir/got-err" || got=$?
+	((want == got)) || { differs "$name: status $got, not $want: $(head -c 300 "$dir/got-err")"; return; }
+	cmp "$dir/want" "$dir/got" || { differs "$name: other output"; return; }
+	if ((got == 134)); then
+		trap=$(grep -o 'wasm trap: .*' "$dir/want-err")
+		[[ $(<"$dir/got-err") == "$trap" ]] || differs "$name: $(<"$dir/got-err"), not $trap"
+	elif [[ $2 == program ]]; then cmp "$dir/want-err" "$dir/got-err" || differs "$name: other output on stderr"; fi
+}
+
+count=0
+for f in $tests/modules/*.wat; do cp -- "$f" "$dir/in.wat"; same "$f" driver /dev/null --invoke run; count=$((count + 1)); done
+while IFS= read -r text; do echo "$text" >"$dir/in.wat"; same "$text" driver /dev/null --invoke run; count=$((count + 1)); done <$tests/traps.txt
+# more than a pipe has at once
+head -c 300001 /dev/zero | tr '\0' 'x' >"$dir/stdin"
+printf 'a text\nwith lines\n' >>"$dir/stdin"
+for f in $tests/programs/*.wat; do cp -- "$f" "$dir/in.wat"; same "$f" program "$dir/stdin"; count=$((count + 1)); done
+bash $tests/ops.sh >"$dir/in.wat"; same ops.sh program /dev/null; count=$((count + 1))
+bash $tests/large.sh 300 >"$dir/in.wat"; same large.sh driver /dev/null --invoke run; count=$((count + 1))
+echo '(module (func (export "other") (unreachable)))' >"$dir/in.wat"; same "without _start" program /dev/null; count=$((count + 1))
+((wrong == 0)) || fail "$wrong of $count modules differ from wasmtime"
+echo "wasmcc: $count modules do the same as in wasmtime"
+
+count=0
+while IFS=$'\t' read -r why text; do
+	echo "$text" >"$dir/in.wat"
+	want=$(sed -n "s/^(define $why [0-9]*) # //p" frontend/wasmcc/reasons.myair)
+	got=0
+	compiled "$text" driver || got=$?
+	((got == 1)) && [[ $(<"$dir/refused") == *": $want" ]] || differs "$text: status $got, $(<"$dir/refused"), not $want"
+	count=$((count + 1))
+done <$tests/refused.txt
+((wrong == 0)) || fail "$wrong of $count modules are not refused as they should"
+echo "wasmcc: $count modules are refused with their reasons"
+
+count=0
+while IFS=$'\t' read -r status want text; do
+	echo "$text" >"$dir/in.wat"
+	got=0
+	compiled "$text" driver || { differs "$text: $(<"$dir/refused")"; continue; }
+	timeout 60 "$dir/out" >"$dir/got" 2>&1 || got=$?
+	((got == status)) && [[ $(<"$dir/got") == "${want//@/$'\n'}" ]] || differs "$text: status $got, $(<"$dir/got")"
+	count=$((count + 1))
+done <$tests/hosts.txt
+((wrong == 0)) || fail "$wrong of $count modules with the host of the tests are wrong"
+echo "wasmcc: $count modules with another host"
+
+((random == 0)) || {
+	bash $tests/fuzz.sh "$parts" 1 "$random"
+	bash $tests/broken.sh "$parts" 1 $((random / 20 + 1))
+}
+echo "wasmcc: OK"
