@@ -73,6 +73,22 @@
 				(n #"¬ related R j a" (rg_none e))
 				(m #"¬ i ∈ empty_class" in_empty)
 				(by taut n m)))
+		(theorem F rr_no_dep ((G A B class) (i a b set) (p wff) (n #"¬ related (imm_addr G) B A")) #"p ∧ b = B → a = A → (related (imm_addr G) b a ↔ i ∈ empty_class)"
+			(proof
+				(c #"a = A ∧ b = B → (related (imm_addr G) b a ↔ related (imm_addr G) B A)" (by congr))
+				(m #"¬ i ∈ empty_class" in_empty)
+				(by taut n c m)))
+		(theorem F rr_dep ((G A B I class) (j a b set) (h #"related (imm_addr G) B A")) #"j = I ∧ b = B → a = A → (related (imm_addr G) b a ↔ j ∈ single_class I)"
+			(proof
+				(c #"a = A ∧ b = B → (related (imm_addr G) b a ↔ related (imm_addr G) B A)" (by congr))
+				(m #"j ∈ single_class I ↔ j = I" in_single)
+				(by taut h c m)))
+		(theorem F rr_other_dep ((G A B I J class) (j a b set) (h #"¬ related (imm_addr G) B A") (n #"¬ J = I")) #"j = J ∧ b = B → a = A → (related (imm_addr G) b a ↔ j ∈ single_class I)"
+			(proof
+				(c #"a = A ∧ b = B → (related (imm_addr G) b a ↔ related (imm_addr G) B A)" (by congr))
+				(m #"j ∈ single_class I ↔ j = I" in_single)
+				(d #"j = J → ¬ j = I" (rg_differ n))
+				(by taut h c m d)))
 		(def F local rr_fit ((G F S class) (i a set) (dummy z l d q c j b set)) wff
 			#"∃ z ∃ l ∃ d ∃ q ∃ c ((bytes_at S i z ∧ z = ym_action l d q c) ∧ l = ex_label G a ∧ ∀ j ∀ b (bytes_at F j b → ((related (imm_data G) b a ↔ j ∈ d ∧ ¬ a ∈ ex_R G) ∧ (related (imm_casdep G) b a ↔ j ∈ d ∧ a ∈ ex_R G)) ∧ (related (imm_addr G) b a ↔ j ∈ q) ∧ (related (imm_ctrl G) b a ↔ j ∈ c)))")
 		(theorem F rr_event0 ((G F S I A T K L O V X Q class) (i a z l o q set) (bound j b set) (he #"le_event G A T K L O V X")
@@ -262,8 +278,15 @@
 						(add-theorem u (at-most "add" i) '() (string-append "pAdd " (numeral i) " u1 = " (numeral (+ i 1))) '(:steps (by lia)))
 						(iota 0 1 5)))
 				F (iota 0 1 5)))
-		# NAME: `ym_fits G T ACTIONS N ..` for the events IDS of the thread T of the graph g; ADDR gives for some the numbers of the loads that
-		# their address depends on: (ID TEXT . PROOF of the case)
+		(define F
+			(fold
+				(λ (u i)
+					(fold
+						(λ (u j) (if (= i j) u (add-theorem u (at-most (string-append "ne" (number->string i) "_") j) '() (string-append "¬ " (numeral i) " = " (numeral j)) '(:steps (by lia)))))
+						u (iota 0 1 5)))
+				F (iota 0 1 5)))
+		# NAME: `ym_fits G T ACTIONS N ..` for the events IDS of the thread T of the graph g; ADDR has (ID . NUMBER) for those with an address
+		# that depends on a load, the action NUMBER
 		(define (add-fits u g name t actions ids addr)
 			(lets ((n (length ids)) (graph (car g)) (nums (iota 0 1 n)) (pairs (zip cons nums ids))
 					(f (fold (λ (s p) (app "adjoin_class" s (app "pair" (numeral (car p)) (numeral (cdr p))))) "empty_class" pairs))
@@ -293,7 +316,14 @@
 							(λ (p)
 								(let ((d (assv (cdr p) addr)))
 									`(!! rr_event j b ,(ev g (cdr p)) ,(if d 'raw_single_set 'empty_is_set) ,(in-chain (car p) n) ,(field 11) ,(field 14) ,(field 13)
-										,(if d (chain-cases pairs (cdr d)) `(rr_no_addr ,(field 12)))))))))
+										,(cond
+											(d
+												(chain-cases pairs
+													(λ (q)
+														(if (= (car q) (cdr d)) `(rr_dep ,(related-proof g 12 (cdr q) (cdr p)))
+															`(rr_other_dep ,(not-related g 12 (cdr q) (cdr p)) ,(at-most (string-append "ne" (number->string (car q)) "_") (cdr d)))))))
+											((null? (g-relation g 12)) `(rr_no_addr ,(field 12)))
+											(else (chain-cases pairs (λ (q) `(rr_no_dep ,(not-related g 12 (cdr q) (cdr p)))))))))))))
 				(add-theorem u name '() (app "ym_fits" graph (numeral t) actions (numeral n) f) `(!! rr_fits a b i j z l d q c ,seq ,nums-of ,order ,fit))))
 		# --The program that only exits
 		(def F pub raw_halt_block () class #"yb_let mz (yb_const u40 mz) (linux_amd64_exit mz)")
