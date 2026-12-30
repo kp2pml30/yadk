@@ -1,0 +1,27 @@
+# The sizes of cells, in octets, and the state of a thread, as the compiler has to know them. Only definitions
+
+(define classes 39)
+(define largest-cell 8192)
+# in the state of a thread, whose first words are the first free cell of each class: where the saved objects start, and where the saved words end
+(define saved 1024)
+(define saved-end #x20000)
+
+# a Klass has this in its 2nd word: the flags F, R slots below 2^29 and B octets below 2^32
+(macro (shape f r b) (+ (<< f 61) (<< r 32) b))
+(macro (shape-slots s) (>> (<< s 3) 35))
+(macro (shape-octets s) (mask 32 s))
+
+# of an object with R slots and B octets, a multiple of 8
+(macro (cell-size r b) (if (= (int_or r b) 0) 16 (+ (<< r 3) (<< (>> (+ b 15) 3) 3))))
+
+# classes for every multiple of 8 up to 128, then 4 for each doubling. T is the size less 1
+(macro (class-above t)
+	(if (< t 256) (+ (>> t 5) 11)
+		(if (< t 512) (+ (>> t 6) 15)
+			(if (< t 1024) (+ (>> t 7) 19)
+				(if (< t 2048) (+ (>> t 8) 23)
+					(if (< t 4096) (+ (>> t 9) 27) (+ (>> t 10) 31)))))))
+# of a size from 16 to `largest-cell`
+(macro (class-of s) (if (<= s 128) (- (>> s 3) 2) (class-above (- s 1))))
+(macro (class-size c)
+	(if (< c 15) (+ (<< c 3) 16) (int_shlBy (+ (mask 2 (- c 15)) 5) (+ (>> (- c 15) 2) 5))))
