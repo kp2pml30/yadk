@@ -421,6 +421,33 @@
 				(h #"u = ym_state G D empty_class mz (adjoin_class S (pair N Z)) N2 J → T. → raw_case P L M G D empty_class mz S N (yb_do (ym_store A K H X O) J) u" (by taut f a b r t))
 				(z #"raw_here P L M B G D empty_class mz S N (yb_do (ym_store A K H X O) J) → T. → raw_here P L M B G D empty_class mz (adjoin_class S (pair N Z)) N2 J" (!! raw_here_next u hg hd empty_is_set raw_set0 hs (raw_nat_set hn) raw_pr_set h))
 				(by taut z)))
+		(theorem F rr_loads ((M G D A K W H O Q Y DA Z class) (kw #"pMul u8 K = W") (a #"yb_at G A (yb_bv u40) Q")
+				(x #"ym_access Q K H O") (m #"ym_mapped M Q K") (o #"ym_load_order O") (y #"yb_bits W Y") (da #"ym_deps D A = DA")
+				(c #"ym_actions kind_read Q K O Y empty_class DA empty_class (bytes_one Z) u1"))
+			#"raw_loads M G D empty_class A K H O Q Y (bytes_one Z) u1"
+			(proof
+				(y1 #"T. → (yb_bits (pMul u8 K) Y ↔ yb_bits W Y)" (by congr))
+				(c1 #"T. → (ym_actions kind_read Q K O Y empty_class (ym_deps D A) empty_class (bytes_one Z) u1 ↔ ym_actions kind_read Q K O Y empty_class DA empty_class (bytes_one Z) u1)" (by congr))
+				(by taut a x m o y y1 c c1 (raw_loads M G D empty_class A K H O Q Y (bytes_one Z) u1))))
+		(theorem F rr_load ((P L M B G D S N N2 J X A K W H O Q Y Z class) (hg #"is_set G") (hd #"is_set D") (hs #"is_set S") (hj #"is_set J") (hx #"is_set X") (ha #"is_set A") (hk #"is_set K")
+				(hh #"is_set H") (ho #"is_set O") (hq #"is_set Q") (hy #"is_set Y") (hz #"is_set Z") (hn #"pNat N") (n2 #"pAdd N u1 = N2") (kw #"pMul u8 K = W")
+				(gp #"raw_pairs G") (ga #"raw_absent G X") (dp #"raw_pairs D") (da #"raw_absent D X") (hp #"raw_pairs S")
+				(f #"raw_loads M G D empty_class A K H O Q Y (bytes_one Z) u1"))
+			#"raw_here P L M B G D empty_class mz S N (yb_let X (ym_load A K H O) J) → raw_here P L M B (adjoin_class G (pair X (pr (yb_bv W) Y))) (adjoin_class D (pair X N)) empty_class mz (adjoin_class S (pair N Z)) N2 J"
+			(proof
+				(a #"u = ym_state (yb_set G X (pr (yb_bv (pMul u8 K)) Y)) (ym_deps_set D X (ym_new N u1)) empty_class mz (bytes_cat S N (bytes_one Z)) (pAdd N u1) J → raw_loads M G D empty_class A K H O Q Y (bytes_one Z) u1 → ym_let_step P L M G D empty_class mz S N X (ym_load A K H O) J u"
+					(raw_let_load ha hk hh ho hq hy (raw_one_set hz) raw_set1))
+				(b #"ym_let_step P L M G D empty_class mz S N X (ym_load A K H O) J u → raw_case P L M G D empty_class mz S N (yb_let X (ym_load A K H O) J) u" (raw_case_let hx raw_pr_set hj))
+				(g1 #"T. → yb_set G X (pr (yb_bv (pMul u8 K)) Y) = yb_set G X (pr (yb_bv W) Y)" (by congr))
+				(g2 #"yb_set G X (pr (yb_bv W) Y) = adjoin_class G (pair X (pr (yb_bv W) Y))" (raw_set_new hx raw_pr_set gp ga))
+				(g3 #"yb_set G X (pr (yb_bv (pMul u8 K)) Y) = adjoin_class G (pair X (pr (yb_bv W) Y))" (ax_mp tru (mEqTrd g1 (La1i g2))))
+				(e0 #"ym_deps_set D X (ym_new N u1) = adjoin_class D (pair X N)" (raw_deps_one hx (raw_nat_set hn) (at_new_one hn) dp da))
+				(e1 #"bytes_cat S N (bytes_one Z) = adjoin_class S (pair N Z)" (raw_cat_one hn hz hp))
+				(r #"T. → ym_state (yb_set G X (pr (yb_bv (pMul u8 K)) Y)) (ym_deps_set D X (ym_new N u1)) empty_class mz (bytes_cat S N (bytes_one Z)) (pAdd N u1) J = ym_state (adjoin_class G (pair X (pr (yb_bv W) Y))) (adjoin_class D (pair X N)) empty_class mz (adjoin_class S (pair N Z)) N2 J" (by congr))
+				(t #"u = ym_state (adjoin_class G (pair X (pr (yb_bv W) Y))) (adjoin_class D (pair X N)) empty_class mz (adjoin_class S (pair N Z)) N2 J → ym_state (yb_set G X (pr (yb_bv (pMul u8 K)) Y)) (ym_deps_set D X (ym_new N u1)) empty_class mz (bytes_cat S N (bytes_one Z)) (pAdd N u1) J = ym_state (adjoin_class G (pair X (pr (yb_bv W) Y))) (adjoin_class D (pair X N)) empty_class mz (adjoin_class S (pair N Z)) N2 J → u = ym_state (yb_set G X (pr (yb_bv (pMul u8 K)) Y)) (ym_deps_set D X (ym_new N u1)) empty_class mz (bytes_cat S N (bytes_one Z)) (pAdd N u1) J" (exp (mEqTrd anl (opsSym anr))))
+				(h #"u = ym_state (adjoin_class G (pair X (pr (yb_bv W) Y))) (adjoin_class D (pair X N)) empty_class mz (adjoin_class S (pair N Z)) N2 J → T. → raw_case P L M G D empty_class mz S N (yb_let X (ym_load A K H O) J) u" (by taut f a b r t))
+				(z #"raw_here P L M B G D empty_class mz S N (yb_let X (ym_load A K H O) J) → T. → raw_here P L M B (adjoin_class G (pair X (pr (yb_bv W) Y))) (adjoin_class D (pair X N)) empty_class mz (adjoin_class S (pair N Z)) N2 J" (!! raw_here_next u hg hd empty_is_set raw_set0 hs (raw_nat_set hn) raw_pr_set h))
+				(by taut z)))
 		# --2 threads that store the octet at 8, and nothing orders them
 		(def F pub raw_race_block () class #"yb_let mz (yb_const u40 u8) (yb_let u1 (yb_const u8 u1) (yb_do (ym_store mz u1 u1 u1 ord_na) mz))")
 		(def F pub raw_race_threads () class #"adjoin_class (adjoin_class empty_class (pair u1 mz)) (pair u2 mz)")
