@@ -18,6 +18,9 @@ In `NAME.mm0` is what each unit defines and proves
 | `tests/update` | A run with an update: the init write of 1, the exclusive load that reads it and the exclusive store of 8 |
 | `tests/mapping` | A thread alone with `mmap` of 1 octet, which maps it or fails, with `munmap` of a page that is not mapped or of an odd address, and with `ym_forget`. When an access is `ym_loose` |
 | `tests/io` | A thread alone that writes 1 octet and exits, and one that reads 1 octet. The trace of a graph without system calls |
+| `tests/runs` | Whole runs: of `exit` with 0, whose trace is one of the program, and of 2 threads that store to 1 octet by `na`, which is undefined behaviour |
+| `tests/message` | A whole run of 2 threads, message passing by `rel` and `acq`, that is without a race, `raw_reuse` and `ym_loose` |
+| `tests/fresh` | A whole run from the empty memory that maps 1 octet by `mmap` and loads its 0, and is not `ym_loose` |
 
 `elab/corpus/check.sh --test yair-raw` proves all of them
 
@@ -74,7 +77,8 @@ may use the memory: `ym_loose` and `raw_reuse` ask for `raw_seen`, which has thi
 To unmap the memory takes `hb` from each access of it
 After a false obligation of `ym_wrong` the thread goes on with any value, so that a later store doesn't seem to depend on the operands.
 `ym_wf` asks that the program has a layout and each thread a block. A program that is not so may have no run, and then no undefined behaviour: a theorem on programs takes `ym_wf` as a premise.
-No test shows a whole run with a fence, with a system call, with more than 1 thread, with a race or with `raw_reuse`: `tests/{atomics,mapping,io}` have threads alone, and `tests/events` says of any graph with such accesses when `raw_reuse` holds
+No test shows a whole run with a fence, with `munmap`, `read` or `write`, with `ym_loose` or with `raw_reuse`: `tests/{atomics,mapping,io}` have threads alone,
+`tests/mapping` says when an access is `ym_loose`, and `tests/events` says of any graph with such accesses when `raw_reuse` holds
 
 ## Not Modelled
 
