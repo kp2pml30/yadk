@@ -14,8 +14,8 @@ def erases (S T: class) (e .x: set): wff = $ (ex_E T = minus_class (ex_E S) (sin
     imm_ctrl T = keep (ex_E T) (imm_ctrl S) ∧ imm_casdep T = keep (ex_E T) (imm_casdep S)) ∧
   imm_Wstrong T = inter_class (imm_Wstrong S) (ex_E T)) $;
 --| The load `b` is right after the load `a` of the same location, both `rlx` and not exclusive, and reads the same value from
---| the same write. What depends on `b` depends on `a`, and `b` depends on nothing that `a` doesn't, but that the control
---| of `b` may depend on `a` (load, branch on it, load again). `T` is `S` without `b`
+--| the same write. What depends on `b` depends on `a`; the address of `b` depends on nothing that the address of `a` doesn't,
+--| and the control of `b` on `a` (load, branch on it, load again) or on what the control of `a` does. `T` is `S` without `b`
 def load_twice (S T: class) (a b .x: set): wff = $ erases S T b ∧
   ((a ∈ ex_R S ∧ b ∈ ex_R S) ∧ related (immediate (ex_po S)) a b ∧ (ex_loc S a = ex_loc S b ∧ ex_val S a = ex_val S b)) ∧
   ((ex_ord S a = ord_rlx ∧ ex_ord S b = ord_rlx) ∧ (ex_excl S a = excl_no ∧ ex_excl S b = excl_no)) ∧

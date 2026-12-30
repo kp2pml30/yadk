@@ -4,7 +4,7 @@ import "../object/imm.mm0";
 
 --| The 2 optimizations of `raw.mm0` beside this file, for the model of objects: a load of a slot twice, as in
 --| `load x.a + load x.a` for `2 * load x.a`, and a store to a slot that the next store overwrites, as in `x.a = foo; x.a = bar`.
---| The model of objects has no dependencies, so the conditions on them say nothing here.
+--| The model of objects has no dependencies: `S` needs `ex_wf`, not `imm_wf`, and a graph with none meets the conditions on them.
 --| This is the part without steps: the source graph, well formed, typed and fresh, is C20-consistent where the target graph is.
 --| That the source program reaches it (`object_reach`) is not proved here
 theorem obj_load_twice_sound (S T: class) (a b: set):
