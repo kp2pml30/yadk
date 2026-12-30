@@ -8,7 +8,7 @@ build_elf() {
 }
 # OUT
 build_front() { build_elf "$1" backend/baseline/start.myair $wasmcc/{reasons,instance,state,read,sections,control,ops,finish,main}.myair; }
-build_baseline() { build_elf "$1" backend/baseline/{parts,arena,start,alone,main,loop,amd64,wasm,objects,lisp}.myair libs/yair/yart/heap_v01/classes.myair; }
+build_baseline() { build_elf "$1" libs/yair/yart/heap_v01/classes.myair backend/baseline/{parts,arena,start,alone,main,loop,amd64,wasm,objects,lisp}.myair; }
 # OUT EXPORT FILE ...: the runtime, with the FILEs as the start of the program, which runs the function EXPORT
 build_runtime() {
 	"$lisp" -I elab -I . frontend/myair/main.scm $wasmcc/{instance,runtime,link}.myair "${@:3}" >"$1.yair" \

@@ -10,7 +10,7 @@ trap 'rm -rf -- "$dir"' EXIT
 expand() { "$lisp" -I elab -I . frontend/myair/main.scm "${@:2}" >"$1"; }
 baseline=${2:-$dir/baseline}
 if [[ -z ${2:-} ]]; then
-	expand "$dir/baseline.yair" backend/baseline/{parts,arena,start,alone,main,loop,amd64,wasm,objects,lisp}.myair libs/yair/yart/heap_v01/classes.myair
+	expand "$dir/baseline.yair" libs/yair/yart/heap_v01/classes.myair backend/baseline/{parts,arena,start,alone,main,loop,amd64,wasm,objects,lisp}.myair
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/baseline.yair" "$baseline"
 	chmod +x "$baseline"
 fi
