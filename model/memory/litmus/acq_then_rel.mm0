@@ -1,0 +1,31 @@
+import "../raw/raw.mm0";
+import "../exec/finite_graph.mm0";
+import "eval.mm0";
+
+--| An acquire read before a release write in each of 2 threads, a litmus test that raw memory allows with no undefined
+--| behaviour. 2 locations, 0 and 1, with the init writes 0 and 1 of the value 0. The thread 1 reads the location 0 by an
+--| acquire read (event 2) and then writes 1 to the location 1 by a release write (event 4); the thread 2 writes 1 to the
+--| location 0 by a release write (event 8) and then reads the location 1 by an acquire read (event 10, in hexadecimal).
+--| Both reads get 1
+def acq_then_rel_events: class = $ put_node (put_node (put_node (put_node (put_node (put_node empty_class
+  mz tid_init kind_write mz ord_rlx mz excl_no) u1 tid_init kind_write u1 ord_rlx mz excl_no)
+  u2 u1 kind_read mz ord_acq u1 excl_no) u4 u1 kind_write u1 ord_rel u1 excl_no)
+  u8 u2 kind_write mz ord_rel u1 excl_no) u10 u2 kind_read u1 ord_acq u1 excl_no $;
+--| `po`: each init write before the 4 others, and the 2 events of each thread in their order
+def acq_then_rel_po: class = $ put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po acq_then_rel_events
+  mz u2) mz u4) mz u8) mz u10) u1 u2) u1 u4) u1 u8) u1 u10) u2 u4) u8 u10 $;
+--| `rf` from the write of each thread to the read of the other one, and `mo` from each init write to the write of its location
+def acq_then_rel_graph: class = $ put_mo (put_mo (put_rf (put_rf acq_then_rel_po u8 u2) u4 u10) mz u8) u1 u4 $;
+--| The shape: the read of the thread 1 reads from the write of the thread 2 and is before the write of its own thread,
+--| which the read of the thread 2, after the write of that thread, reads from
+theorem acq_then_rel_shape: $ (related (ex_rf acq_then_rel_graph) u8 u2 ∧ related (ex_po acq_then_rel_graph) u2 u4) ∧
+  (related (ex_rf acq_then_rel_graph) u4 u10 ∧ related (ex_po acq_then_rel_graph) u8 u10) $;
+--| Both reads are acquires and both writes are releases
+theorem acq_then_rel_orders: $ (ex_ord acq_then_rel_graph u2 = ord_acq ∧ ex_ord acq_then_rel_graph u4 = ord_rel) ∧
+  (ex_ord acq_then_rel_graph u8 = ord_rel ∧ ex_ord acq_then_rel_graph u10 = ord_acq) $;
+theorem acq_then_rel_threads: $ ex_tid acq_then_rel_graph u2 = u1 ∧ ex_tid acq_then_rel_graph u8 = u2 $;
+theorem acq_then_rel_reads_one: $ ex_val acq_then_rel_graph u2 = u1 ∧ ex_val acq_then_rel_graph u10 = u1 $;
+--| Raw memory allows it: `sw` is from each write to the read of it, and not from the write of the thread 1 back to the read
+--| before it, so happens-before has no cycle
+theorem acq_then_rel_allowed: $ raw_consistent acq_then_rel_graph ∧ ¬ raw_ub acq_then_rel_graph $;
+theorem acq_then_rel_graph_is_set: $ is_set acq_then_rel_graph $;

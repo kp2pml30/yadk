@@ -23,6 +23,8 @@
 		(prefix (only (model memory litmus wrc) F) model/memory/litmus/wrc:)
 		(prefix (only (model memory litmus publish_ok) F) model/memory/litmus/publish_ok:)
 		(prefix (only (model memory litmus acqrel_fence) F) model/memory/litmus/acqrel_fence:)
+		(prefix (only (model memory litmus acq_then_rel) F) model/memory/litmus/acq_then_rel:)
+		(prefix (only (model memory litmus mp_fence_acqrel) F) model/memory/litmus/mp_fence_acqrel:)
 		(prefix (only (model memory litmus fresh) F) model/memory/litmus/fresh:))
 	(export F)
 	(begin
@@ -49,6 +51,8 @@
 		(import-unit F model/memory/litmus/wrc:F)
 		(import-unit F model/memory/litmus/publish_ok:F)
 		(import-unit F model/memory/litmus/acqrel_fence:F)
+		(import-unit F model/memory/litmus/acq_then_rel:F)
+		(import-unit F model/memory/litmus/mp_fence_acqrel:F)
 		(import-unit F model/memory/litmus/fresh:F)
 		(theorem F pub lb_exists ((bound g set))
 			#"∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧ ((related (ex_po g) u2 u4 ∧ related (ex_rf g) u10 u2) ∧ (related (ex_po g) u8 u10 ∧ related (ex_rf g) u4 u8)))"
@@ -257,6 +261,28 @@
 		(theorem F pub acqrel_fence_exists ((bound g set)) (string-append "∃ g (" (acqrel-fence "g") ")")
 			(exists-proof "acqrel_fence_graph" 'acqrel_fence_graph_is_set acqrel-fence
 				'(iani acqrel_fence_allowed (iani (iani acqrel_fence_shape (iani acqrel_fence_fence acqrel_fence_orders)) acqrel_fence_threads))))
+		(define (acq-then-rel g)
+			(string-append (allowed g) " ∧ "
+				(both
+					(both
+						(both (both (related "ex_rf" g "u8" "u2") (related "ex_po" g "u2" "u4")) (both (related "ex_rf" g "u4" "u10") (related "ex_po" g "u8" "u10")))
+						(orders g '("u2" "ord_acq") '("u4" "ord_rel") '("u8" "ord_rel") '("u10" "ord_acq")))
+					(two-threads g "u2" "u8"))))
+		(theorem F pub acq_then_rel_exists ((bound g set)) (string-append "∃ g (" (acq-then-rel "g") ")")
+			(exists-proof "acq_then_rel_graph" 'acq_then_rel_graph_is_set acq-then-rel
+				'(iani acq_then_rel_allowed (iani (iani acq_then_rel_shape acq_then_rel_orders) acq_then_rel_threads))))
+		(define (mp-fence-acqrel g)
+			(string-append (allowed g) " ∧ "
+				(both
+					(both
+						(both (both (both (related "ex_po" g "u2" "u4") (related "ex_po" g "u4" "u8")) (related "ex_rf" g "u8" "u10"))
+							(both (both (related "ex_po" g "u10" "u20") (related "ex_po" g "u20" "u40")) (related "ex_rf" g "u2" "u40")))
+						(both (orders g '("u2" "ord_na") '("u8" "ord_rlx") '("u10" "ord_rlx") '("u40" "ord_na"))
+							(both (fence g "u4" "ord_rel") (fence g "u20" "ord_acqrel"))))
+					(two-threads g "u2" "u40"))))
+		(theorem F pub mp_fence_acqrel_exists ((bound g set)) (string-append "∃ g (" (mp-fence-acqrel "g") ")")
+			(exists-proof "mp_fence_acqrel_graph" 'mp_fence_acqrel_graph_is_set mp-fence-acqrel
+				'(iani mp_fence_acqrel_allowed (iani (iani mp_fence_acqrel_shape (iani mp_fence_acqrel_orders mp_fence_acqrel_fences)) mp_fence_acqrel_threads))))
 		(define (fresh g)
 			(string-append (allowed g) " ∧ "
 				(both

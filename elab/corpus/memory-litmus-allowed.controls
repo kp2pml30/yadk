@@ -141,6 +141,16 @@
 			"raw_consistent acqrel_fence_graph ∧ raw_ub acqrel_fence_graph $"
 		],
 		[
+			"acq-then-rel-reads-the-init-value",
+			"ex_val acq_then_rel_graph u2 = u1 ∧",
+			"ex_val acq_then_rel_graph u2 = mz ∧"
+		],
+		[
+			"mp-fence-acqrel-with-a-race",
+			"raw_consistent mp_fence_acqrel_graph ∧ ¬ raw_ub mp_fence_acqrel_graph $",
+			"raw_consistent mp_fence_acqrel_graph ∧ raw_ub mp_fence_acqrel_graph $"
+		],
+		[
 			"fresh-with-reuse",
 			"$ ¬ raw_reuse fresh_graph fresh_overlap $",
 			"$ raw_reuse fresh_graph fresh_overlap $"
@@ -741,6 +751,65 @@
 			],
 			"model/memory/litmus/acqrel_fence",
 			"acqrel_fence_allowed"
+		],
+		[
+			"acq-then-rel-a-thread-turned-around",
+			[
+				[
+					"model/memory/litmus/acq_then_rel.mm0",
+					"u1 u10) u2 u4) u8 u10 $",
+					"u1 u10) u2 u4) u10 u8 $"
+				],
+				[
+					"model/memory/litmus/acq_then_rel.mm0",
+					"related (ex_po acq_then_rel_graph) u8 u10) $",
+					"related (ex_po acq_then_rel_graph) u10 u8) $"
+				],
+				[
+					"model/memory/litmus/acq_then_rel.scm",
+					"u1 u10) u2 u4) u8 u10\")",
+					"u1 u10) u2 u4) u10 u8\")"
+				],
+				[
+					"model/memory/litmus/acq_then_rel.scm",
+					"related (ex_po acq_then_rel_graph) u8 u10)\"",
+					"related (ex_po acq_then_rel_graph) u10 u8)\""
+				],
+				[
+					"model/memory/litmus/acq_then_rel.scm",
+					"(litmus-related acq-then-rel 'po 8 16)",
+					"(litmus-related acq-then-rel 'po 16 8)"
+				],
+				[
+					"model/memory/litmus/acq_then_rel.scm",
+					"(2 4) (8 16))",
+					"(2 4) (16 8))"
+				]
+			],
+			"model/memory/litmus/acq_then_rel",
+			"atrg_coh"
+		],
+		[
+			"mp-fence-acqrel-a-fence-that-only-releases",
+			[
+				[
+					"model/memory/litmus/mp_fence_acqrel.mm0",
+					"u20 u2 kind_fence mz ord_acqrel mz excl_no)",
+					"u20 u2 kind_fence mz ord_rel mz excl_no)"
+				],
+				[
+					"model/memory/litmus/mp_fence_acqrel.scm",
+					"u20 u2 kind_fence mz ord_acqrel mz excl_no)",
+					"u20 u2 kind_fence mz ord_rel mz excl_no)"
+				],
+				[
+					"model/memory/litmus/mp_fence_acqrel.scm",
+					"(32 2 f 0 0 acqrel)",
+					"(32 2 f 0 0 rel)"
+				]
+			],
+			"model/memory/litmus/mp_fence_acqrel",
+			"mp_fence_acqrel_allowed"
 		],
 		[
 			"fresh-ordered-by-hb-alone",
