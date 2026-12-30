@@ -91,3 +91,4 @@ SX-pilot fast none bootstrap/sx/pilot/sqrt bootstrap/sx/pilot/sqrt.mm0
 SX-full fast none bootstrap/sx-compiler/export/all bootstrap/sx-compiler/export/all.mm0
 memory-object fast none model/memory/tests/object model/memory/tests/object.mm0
 memory-raw fast none model/memory/tests/raw model/memory/tests/raw.mm0
+memory-tso fast none model/memory/tests/tso model/memory/tests/tso.mm0
