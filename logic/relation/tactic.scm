@@ -204,7 +204,7 @@
 										(cons (foldr (λ (h e) (list 'wi (car h) e)) goal hs) `(ax_mp tru ,(cdr r))) hs))
 									#f)
 								(values #f (str "it does not follow where only these hold: " (cdr r)))))
-						(values #f "an argument is no hypothesis, step or definition without dummies")))))
+						(values #f (str (find (λ (a) (not (given ctx a))) args) " is no hypothesis, no step that was proved and no definition without dummies"))))))
 		(theorem F tc_refute ((G a wff) (h #"G ∧ ¬ a → a")) #"G → a" (proof (by taut h)))
 		(theorem F tc_cut ((G a b wff) (h #"G ∧ a → b") (k #"G → a")) #"G → b" (proof (by taut h k)))
 		(theorem F tc_conflict ((G a b wff) (h #"G → a") (k #"G → ¬ a")) #"G → b" (proof (by taut h k)))

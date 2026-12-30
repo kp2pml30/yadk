@@ -7,7 +7,7 @@
 	(import (owl toplevel) (ya store)
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 parse) (mm0 load)
 		(core error) (core context) (core conv) (core tactic) (core steps) (core replay) (core mm1) (core text) (out mmu) (out mmb))
-	(export opt decl-error public flat-decls notation-kinds unshare value-item? run-decls entries-pieces proof-names)
+	(export opt decl-error public flat-decls notation-kinds unshare value-item? with-object kept-outcome? run-decls entries-pieces proof-names)
 	(begin
 		# a run: the options of the command line and what the file sets
 		(define (opt run k) (get run k #f))
@@ -540,8 +540,9 @@
 				((eq? (car p) ':raw)
 					(values (cons (text-bytes (theorem-mmu d vis)) (append (item-proof-chunks (cadr p)) (list decl-end))) 0 st))
 				(else
-					(lets ((dummies (cadr p)) (chars shared (proof-mmu (caddr p) (proof-names d dummies))))
-						(values (append (chars-chunks (string-append (theorem-mmu d vis) (sexp-text dummies) "\n") chars) (list decl-end)) shared st)))))
+					(lets ((dummies (cadr p)) (head (string-append (theorem-mmu d vis) (sexp-text dummies) "\n"))
+							(pieces shared (proof-pieces head (caddr p) (proof-names d dummies))))
+						(values (piece-chunks (cons decl-end pieces)) shared st)))))
 
 		# the lookup of (out mmb) in sorts, ff of name → declaration, terms and thms, of name → info
 		(define (mmb-lookup sorts terms thms)
@@ -596,13 +597,10 @@
 		# under the run's 'objects, theorem d's outcome (:proof DUMMIES PROOF) as (:object PIECES SHARED),
 		# its MMB object compiled on what pubs declare, so that its proof is not held to the end; the
 		# index of pubs and the theorems cited so far are ctx's 'objects, (PUBS SORTS DECLS THMS TERMS). As it
-		# was when compiling fails, which entries-pieces then reports: (values outcome ctx). After a theorem
-		# failed, 'objects is failed and none is made, as nothing of the run is written
+		# was when compiling fails, which entries-pieces then reports: (values outcome ctx)
 		(define (early-object ctx pubs vis d out)
-			(cond
-				((error? out) (values out (ctx-put ctx 'objects 'failed)))
-				((or (not (and (pair? out) (eq? (car out) ':proof))) (eq? (ctx-get ctx 'objects) 'failed)) (values out ctx))
-				(else
+			(if (or (error? out) (not (and (pair? out) (eq? (car out) ':proof))))
+				(values out ctx)
 				(lets ((index (or (ctx-get ctx 'objects) (list '() empty empty empty empty)))
 						# pubs grows, and a leave that rewrites it moves the index (objects-moved), so the
 						# index's are a tail of them; else it starts again
@@ -615,7 +613,7 @@
 									(lets ((pieces shared st
 												(mmb-piece (list (car sdt) (cadr sdt) (caddr base) empty-atoms (caddr sdt)) (λ (m) (k #f)) (if (eq? vis 'local) 'local 'pub) d #f out)))
 										(cons (list ':object pieces shared) (caddr st)))))))
-					(values (if r (car r) out) (ctx-put ctx 'objects (list pubs (car sdt) (cadr sdt) (if r (cdr r) (caddr base)) (caddr sdt))))))))
+					(values (if r (car r) out) (ctx-put ctx 'objects (list pubs (car sdt) (cadr sdt) (if r (cdr r) (caddr base)) (caddr sdt)))))))
 
 		# ctx's 'objects on new, pubs with the same declarations in the same places
 		(define (objects-moved ctx pubs new)
@@ -627,6 +625,14 @@
 							((eq? ps (car index)) (ctx-put ctx 'objects (cons ns (cdr index))))
 							((null? ps) ctx)
 							(else (loop (cdr ps) (cdr ns))))))))
+
+		# item x, a theorem, with its MMB object, which stands for its proof: of an earlier run if earlier?, else of a
+		# job, which took steps
+		(define (with-object x object steps earlier?) (append (take x 5) (list object steps earlier?)))
+		(define (kept-object x) (and (pair? (list-tail x 5)) (list-ref x 5)))
+
+		# whether outcome o is of an object of an earlier run
+		(define (kept-outcome? o) (or (eq? (cadr o) 'kept) (and (pair? (cadr o)) (eq? (car (cadr o)) ':object) (= (length (cadr o)) 4))))
 
 		(define (run-decls-in run S decls initial)
 			(let loop ((ds decls) (ctx (scope-start ctx-empty #f #f)) (st initial) (outs '()) (pubs '()))
@@ -771,6 +777,11 @@
 																(lets ((info st (thm-info S st ctx d))) (loop (cdr ds) (ctx-add-thm ctx name info) st outs pubs)))
 															((batch-outcome ctx name)
 																=> (λ (x) (next (proven run (add-pending ctx d #f) name) st (cons (list name (cdr x) (car x) (public d vis) d) outs) pubs)))
+															((let ((object (kept-object item))) (and object (mmb-object? object d) object))
+																=> (λ (object)
+																	(lets ((info st (thm-info S st ctx d)))
+																		(next (proven run (ctx-add-thm ctx name info) name) st
+																			(cons (list name (append (list ':object (list object) 0) (if (list-ref item 7) '(kept) '())) (list-ref item 6) (public d vis) d) outs) pubs))))
 															((let ((theirs (get (opt run 'mm0-decls) name #f)) (ours (public d vis)))
 																	(and only ours theirs (not (shape-match? ours theirs))))
 																(stop (decl-error run 'statement name "differs from the .mm0's statement")))

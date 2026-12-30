@@ -7,6 +7,7 @@
 #   imports, else its key, which covers its source and those of its whole import closure. A unit whose
 #   source has no skeleton is its library's key, for itself and for its importers
 # - the interfaces of the units it imports, and the contents of the frozen files
+# The key of a unit's kept theorems is without the unit's library: for that each theorem has its chain (core job)
 # No version is here: code that comes to make another result or entry is in a key, and a change of what
 # a key covers makes other keys
 
@@ -90,7 +91,8 @@
 										(cons key key))))))))
 			(ff-fold (λ (memo k _) (visit memo (symbol->string k))) empty files))
 
-		# an ff of the index of each unit of table (core job) → its key, or unknown
+		# an ff of the index of each unit of table (core job) → (KEY . THEOREMS), or 2 times unknown. THEOREMS is
+		# the key of the theorems kept of it: as KEY, but without the unit's own source
 		(define (unit-keys sys cache base table imports options)
 			(define fs (sys-fs sys))
 			(define libraries (library-identities sys cache))
@@ -100,12 +102,14 @@
 			(define (visit memo i)
 				(if (get memo i #f) memo
 					(lets ((u (get table i #f)) (ds (imports u)) (memo (fold visit memo ds))
-							(deps (map (λ (j) (cdr (get memo j '(unknown . unknown)))) ds))
+							(deps (map (λ (j) (cdr (get memo j '(#f . unknown)))) ds))
 							(frozen (map (λ (x) (frozen-key fs base x)) (filter (λ (x) (eq? (car x) 'frozen)) (caddr u))))
 							(id (identity (cadr u))))
 						(put memo i
 							(if (and id (all string? deps) (not (any not frozen)))
-								(cons (cache-key "elab/unit" 1 (list options (car u) (car id) deps frozen))
+								(cons
+									(cons (cache-key "elab/unit" 1 (list options (car u) (car id) deps frozen))
+										(cache-key "elab/kept" 1 (list options (car u) deps frozen)))
 									(cache-key "elab/interface" 1 (list (car u) (cdr id) deps frozen)))
-								'(unknown . unknown))))))
+								'((unknown . unknown) . unknown))))))
 			(ff-map (λ (i keys) (car keys)) (ff-fold (λ (memo i _) (visit memo i)) empty table)))))

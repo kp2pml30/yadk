@@ -15,10 +15,10 @@
 # Neither holds a proof in 1 bytevector, which ya-lisp caps at 16 MiB
 
 (define-library (out mmu)
-	(import (owl toplevel) (owl unicode) (only (owl bytevector) bytevector-max-length) (mm0 lex) (mm0 env))
+	(import (owl toplevel) (only (owl bytevector) bytevector-max-length bytevector-concatenate) (mm0 lex) (mm0 env))
 	(export
 		mmu-read mmu-read-chunks item-kind item-name item-vis item-decl item-proof item-proof-chunks item-proof-sexps
-		mmu-decl decl-mmu theorem-mmu share-proof proof-mmu chars-chunks item-chunks decl-end decl-mm0 text-bytes
+		mmu-decl decl-mmu theorem-mmu share-proof proof-pieces piece-chunks item-chunks decl-end decl-mm0 text-bytes
 		decl-shape logical? shape-match? items-against-mm0)
 	(begin
 		(define (item-kind x) (list-ref x 0))
@@ -297,46 +297,43 @@
 				(cons (text-bytes (theorem-mmu (item-decl x) (item-vis x))) (append (item-proof-chunks x) (list decl-end)))
 				(list (text-bytes (decl-mmu (item-decl x) (item-vis x))))))
 
-		# The proof, with sharing. A subproof gets an id from its head, the ids of its terms and the ids
-		# of its subproofs: equal ids are equal subproofs. ids of S-expressions come from a table of
-		# names and of (car-id . cdr-id) pairs
+		# What was met, (COUNT . FF) by address: only to save time, so it starts again when it is large, and
+		# terms that share nothing don't fill the memory
+		(define met-empty (cons 0 empty))
+		(define (met-get met x) (get (cdr met) x #f))
+		(define (met-put met x v)
+			(if (< (car met) 65536) (cons (+ (car met) 1) (put (cdr met) x v)) (cons 1 (put empty x v))))
 
-		# st: (NAMES PAIRS NEXT)
+		# The proof, with sharing. A subproof gets an id from its head, its terms' ids and the ids of its
+		# subproofs: equal ids are equal subproofs. ids of S-expressions come from a table of names and
+		# of (car-id . cdr-id) pairs, and of the pairs met so far (eq?): a term used again is not walked again
+
+		# the id of a pair of what has the ids a and d, on st: (NAMES PAIRS NEXT MET)
+		(define (hc-pair a d st)
+			(lets ((row (get (cadr st) a empty)) (id (get row d #f)) (next (caddr st)))
+				(if id
+					(values id st)
+					(values next (list (car st) (put (cadr st) a (put row d next)) (+ next 1) (cadddr st))))))
+
 		(define (hc x st)
-			(if (pair? x)
-				(lets ((a st (hc (car x) st)) (d st (hc (cdr x) st))
-						(row (get (cadr st) a empty)) (old (get row d #f)))
-					(if old
-						(values old st)
-						(let ((next (caddr st)))
-							(values next (list (car st) (put (cadr st) a (put row d next)) (+ next 1))))))
-				(let ((old (get (car st) x #f)) (next (caddr st)))
-					(if old (values old st) (values next (list (put (car st) x next) (cadr st) (+ next 1)))))))
-
-		(define hc-empty (list empty empty 1))
-
-		# the first n atoms of x in order, list ends included, a cheap part of a key that keeps the
-		# buckets below small
-		(define (atoms x n)
-			(let walk ((x x) (n n) (out '()) (k (λ (n out) (reverse out))))
+			(let ((old (if (pair? x) (met-get (cadddr st) x) (get (car st) x #f))))
 				(cond
-					((<= n 0) (k n out))
-					((pair? x) (walk (car x) n out (λ (n out) (walk (cdr x) n out k))))
-					(else (k (- n 1) (cons x out))))))
+					(old (values old st))
+					((pair? x)
+						(lets ((a st (hc (car x) st)) (d st (hc (cdr x) st)) (id st (hc-pair a d st)))
+							(values id (list (car st) (cadr st) (caddr st) (met-put (cadddr st) x id)))))
+					(else (let ((next (caddr st))) (values next (list (put (car st) x next) (cadr st) (+ next 1) (cadddr st))))))))
 
-		# the id of a subproof whose head and kids hash to key and whose terms are data: equal terms
-		# under an equal key are found by equal?, so terms are never hashed node by node.
-		# st: (HC BUCKETS NEXT SEEN), BUCKETS key → ((DATA . ID) ...), SEEN as annotate's
-		(define (subproof-id key data st)
-			(lets ((k hst (hc (cons (atoms data 24) key) (car st)))
-					(bucket (get (cadr st) k '()))
-					(old (assoc data bucket)))
-				(if old
-					(values (cdr old) (cons hst (cdr st)))
-					(let ((id (caddr st)))
-						(values id (list hst (put (cadr st) k (cons (cons data id) bucket)) (+ id 1) (cadddr st)))))))
+		(define hc-empty (list empty empty 1 met-empty))
 
-		(define annotate-empty (list hc-empty empty 1 empty))
+		# the id of a subproof with the name head, the terms data and subproofs of ids kids. st: (HC SEEN), SEEN as
+		# annotate's
+		(define (subproof-id head data kids st)
+			(lets ((h hst (hc head (car st))) (d hst (hc data hst)) (id hst (hc-pair h d hst))
+					(id hst (fold2 (λ (id hst k) (hc-pair id k hst)) id hst kids)))
+				(values id (cons hst (cdr st)))))
+
+		(define annotate-empty (list hc-empty empty))
 
 		# an annotated subproof: (ID KIND NODE KIDS), KIND hyp app conv. bound is an ff of the names that
 		# :let around p binds → their annotated subproofs, which take their place, so no name is left to
@@ -347,24 +344,24 @@
 				(cond
 					((symbol? p)
 						(let ((q (get bound p #f)))
-							(if q (values q st) (lets ((id st (subproof-id (list ':hyp p) '() st))) (values (list id 'hyp p '()) st)))))
+							(if q (values q st) (lets ((id st (subproof-id ':hyp p '() st))) (values (list id 'hyp p '()) st)))))
 					((eq? (car p) ':let)
 						(lets ((q st (annotate (caddr p) bound st))) (annotate (cadddr p) (put bound (cadr p) q) st)))
 					((eq? (car p) ':conv)
 						(lets ((k st (annotate (cadddr p) bound st))
-								(id st (subproof-id (list ':conv (car k)) (cons (cadr p) (caddr p)) st)))
+								(id st (subproof-id ':conv (cons (cadr p) (caddr p)) (list (car k)) st)))
 							(values (list id 'conv p (list k)) st)))
 					(else
 						(lets ((ks st (let loop ((ps (cddr p)) (st st))
 										(if (null? ps) (values '() st) (lets ((k st (annotate (car ps) bound st)) (ks st (loop (cdr ps) st))) (values (cons k ks) st)))))
-								(id st (subproof-id (cons (car p) (map car ks)) (cadr p) st)))
+								(id st (subproof-id (car p) (cadr p) (map car ks) st)))
 							(values (list id 'app p ks) st)))))
 			(if (pair? p)
-				(let ((seen (assq bound (get (cadddr st) p '()))))
+				(let ((seen (assq bound (get (cadr st) p '()))))
 					(if seen
 						(values (cdr seen) st)
-						(lets ((a st (of p bound st)) (memo (cadddr st)))
-							(values a (list (car st) (cadr st) (caddr st) (put memo p (cons (cons bound a) (get memo p '()))))))))
+						(lets ((a st (of p bound st)) (memo (cadr st)))
+							(values a (list (car st) (put memo p (cons (cons bound a) (get memo p '()))))))))
 				(of p bound st)))
 
 		# uses of each subproof in the DAG, and the subproofs in an order where uses come first
@@ -402,42 +399,80 @@
 							(else (ilist (car p) (cadr p) (map use (cadddr a)))))))
 				(values (map (λ (a) (list (get hnames (car a) #f) (tree a))) shared) (tree ann))))
 
-		# the text of proof p, names as share-proof has them, as a lazy list of characters made as it is
-		# read, and the number of its shared subproofs: (values CHARS LETS)
-		(define (proof-mmu p names)
+		# Text is made as pieces: a bytevector, or a list of pieces in order
+
+		(define space (text-bytes " "))
+		(define line (text-bytes "\n"))
+		(define lparen (text-bytes "("))
+		(define rparen (text-bytes ")"))
+		(define conv-open (text-bytes "(:conv "))
+		(define let-open (text-bytes "(:let "))
+
+		# above so many bytes a term's text stays a list, so that a deep term isn't copied whole at each level
+		(define joined 256)
+
+		# S-expression x as text has it: (values (SIZE . PIECE) SEEN), SEEN the (SIZE . PIECE) of the symbols and
+		# lists met: a term used again (eq?) is written once
+		(define (sexp-piece x seen)
+			(define (made bv) (cons (bytevector-length bv) bv))
+			(let ((old (and (or (pair? x) (symbol? x)) (met-get seen x))))
+				(cond
+					(old (values old seen))
+					((pair? x)
+						(let loop ((xs x) (seen seen) (n 1) (ps (list lparen)))
+							(cond
+								((pair? xs)
+									(lets ((p seen (sexp-piece (car xs) seen)))
+										(loop (cdr xs) seen (+ n (car p) 1) (ilist (if (null? (cdr xs)) rparen space) (cdr p) ps))))
+								((null? xs)
+									(let ((p (cons n (if (< joined n) (reverse ps) (bytevector-concatenate (reverse ps))))))
+										(values p (met-put seen x p))))
+								(else (error "sexp-piece: not a list, its tail is" xs)))))
+					((symbol? x) (let ((p (made (text-bytes (text x))))) (values p (met-put seen x p))))
+					(else (values (made (text-bytes (text x))) seen)))))
+
+		# proof p, names as share-proof has them, after the text head, as pieces, newest first, for
+		# piece-chunks, and the number of its shared subproofs: (values PIECES LETS)
+		(define (proof-pieces head p names)
 			(lets ((shared body (share-proof p names)))
-				(define (out p tail)
+				(define (sexp x out seen) (lets ((p seen (sexp-piece x seen))) (values (cons (cdr p) out) seen)))
+				(define (proof p out seen)
 					(cond
-						((symbol? p) (render p tail))
+						((symbol? p) (sexp p out seen))
 						((eq? (car p) ':conv)
-							(append (string->list "(:conv ") (render (cadr p) (cons #\space (render (caddr p) (cons #\newline (λ () (out (cadddr p) (cons #\) tail)))))))))
+							(lets ((out seen (sexp (cadr p) (cons conv-open out) seen))
+									(out seen (sexp (caddr p) (cons space out) seen))
+									(out seen (proof (cadddr p) (cons line out) seen)))
+								(values (cons rparen out) seen)))
 						(else
-							(cons #\( (render (car p) (cons #\space (render (cadr p)
-								(let kids ((ks (cddr p)))
-									(if (null? ks) (cons #\) tail) (cons #\newline (λ () (out (car ks) (kids (cdr ks))))))))))))))
-				(values
-					(let binds ((bs shared))
-						(if (null? bs)
-							(out body (map (λ (b) #\)) shared))
-							(append (string->list "(:let ") (render (car (car bs)) (cons #\space (out (cadr (car bs)) (cons #\newline (λ () (binds (cdr bs))))))))))
-					(length shared))))
+							(lets ((out seen (sexp (car p) (cons lparen out) seen))
+									(out seen (sexp (cadr p) (cons space out) seen)))
+								(let loop ((ks (cddr p)) (out out) (seen seen))
+									(if (null? ks) (values (cons rparen out) seen)
+										(lets ((out seen (proof (car ks) (cons line out) seen))) (loop (cdr ks) out seen))))))))
+				(let loop ((bs shared) (out (list (text-bytes head))) (seen met-empty))
+					(if (null? bs)
+						(lets ((out seen (proof body out seen)))
+							(values (fold (λ (out _) (cons rparen out)) out shared) (length shared)))
+						(lets ((out seen (sexp (car (car bs)) (cons let-open out) seen))
+								(out seen (proof (cadr (car bs)) (cons space out) seen)))
+							(loop (cdr bs) (cons line out) seen))))))
 
 		(define out-chunk 1048576)
 
-		# text and then the characters of the lazy list chars as UTF-8, in bytevectors of out-chunk to
-		# out-chunk + 3 bytes but the last
-		(define (chars-chunks text chars)
-			# buf: the bytes of the chunk so far, newest first
-			(let loop ((cs (append (string->list text) chars)) (n 0) (buf '()) (out '()))
+		# pieces, newest first, joined in order to bytevectors of at most out-chunk bytes, a larger one alone
+		(define (piece-chunks pieces)
+			# group: bytevectors of n bytes that go before those of out; ps: pieces before them, newest first
+			(define (add ps n group out k)
 				(cond
-					((pair? cs)
-						(let ((c (car cs)))
-							(cond
-								((not (lesser? n out-chunk)) (loop cs 0 '() (cons (list->bytevector (reverse buf)) out)))
-								((lesser? c 128) (lets ((n _ (fx+ n 1))) (loop (cdr cs) n (cons c buf) out)))
-								(else (let ((bs (encode-point c '()))) (loop (cdr cs) (+ n (length bs)) (append (reverse bs) buf) out))))))
-					((null? cs) (reverse (if (null? buf) out (cons (list->bytevector (reverse buf)) out))))
-					(else (loop (cs) n buf out)))))
+					((null? ps) (k n group out))
+					((pair? (car ps)) (add (reverse (car ps)) n group out (λ (n group out) (add (cdr ps) n group out k))))
+					(else
+						(let ((m (+ n (bytevector-length (car ps)))))
+							(if (and (pair? group) (< out-chunk m))
+								(add ps 0 '() (cons (bytevector-concatenate group) out) k)
+								(add (cdr ps) m (cons (car ps) group) out k))))))
+			(add pieces 0 '() '() (λ (n group out) (if (null? group) out (cons (bytevector-concatenate group) out)))))
 
 		# --The interface
 

@@ -4,8 +4,8 @@
 # reports them is (core main)
 
 (define-library (core job)
-	(import (owl toplevel) (mm0 error) (only (core error) error?) (core elab) (core entry) (only (out mmu) logical?) (only (out mmb) mmb-object?) (only (ya par) par-dag))
-	(export file-decls unit-table unit-imports unit-entry? replayable-units result-options run-units)
+	(import (owl toplevel) (mm0 error) (only (core error) error?) (core elab) (core entry) (only (out mmu) logical?) (only (out mmb) mmb-object?) (only (ya hash) blake3 hash32) (only (ya fasl) fasl-encode) (only (ya par) par-dag par-digest))
+	(export file-decls unit-table unit-imports unit-entry? replayable-units result-options run-units theorem-objects chained with-kept with-proven kept-entry)
 	(begin
 		# the declarations of f in order, imported units inlined, and an ff of declaration name → the
 		# unit it is in. Where a unit is first imported, its items are (enter NAME #f "" KEY) ...
@@ -98,13 +98,13 @@
 		(define (proofs? run) (and (or (opt run 'emit) (opt run 'mmu)) #t))
 
 		# an outcome (NAME PROOF STEPS PUBLIC DECL) without its proof
-		(define (proofless o) (if (or (error? o) (error? (cadr o))) o (cons (car o) (cons #t (cddr o)))))
+		(define (proofless o) (if (or (error? o) (error? (cadr o))) o (cons (car o) (cons (if (kept-outcome? o) 'kept #t) (cddr o)))))
 
 		# a job: unit i elaborated on the results of the jobs it depends on, rs. → 'world when an importer
 		# cannot go by the unit's steps: it, or one of those, changed its Lisp world, or stopped at a
-		# declaration other than a theorem; or (((i . STEPS)) RESULT), STEPS its own, RESULT (PIECES OUTS
-		# SHARED), or #false when a theorem failed. rs are those of the job units of its closure, as
-		# job-share gives them
+		# declaration other than a theorem; or (((i . STEPS)) RESULT PROVEN), STEPS its own, RESULT (PIECES OUTS
+		# SHARED), or #false when a theorem failed, and then PROVEN the ((NAME OBJECT . STEPS) ...) of the others. rs are
+		# those of the job units of its closure, as job-share gives them
 		(define (unit-job run S table i rs)
 			(if (memq 'world rs)
 				'world
@@ -121,7 +121,10 @@
 								(entry (and (pair? r) (get (cadddr r) key #f))))
 							(cond
 								((or (null? own) (any error? outs)) 'world)
-								(failed (list (list (cons i (map (λ (e) (take e 2)) own))) #f))
+								(failed
+									(list (list (cons i (map (λ (e) (take e 2)) own))) #f
+										(map (λ (o) (ilist (car o) (car (cadr (cadr o))) (caddr o)))
+											(filter (λ (o) (and (pair? (cadr o)) (eq? (car (cadr o)) ':object))) outs))))
 								(entry (list (list (cons i (reverse (cadr entry)))) (list (reverse (car entry)) (if (opt run 'proofs) outs (map proofless outs)) (caddr r))))
 								(else 'world)))))))
 
@@ -145,8 +148,76 @@
 			(ff-fold (λ (ff i x) (if (eq? x 'yes) (put ff i #t) ff)) empty
 				(ff-fold (λ (seen i _) (visit seen i)) empty table)))
 
+		# --Theorems kept. An entry of a unit's theorems has the MMB objects of those proven in the last runs, also
+		# of a run in which another failed, so that after a change only what depends on it is proven again. Its
+		# key covers what the unit's does but the unit's own source. For that each object has its chain, a
+		# hash of the items before the theorem, without the proofs of theorems, and of the theorem with its
+		# proof: names, statements, options and the code of tactics
+
+		(define (digest x) (hash32 (blake3 (fasl-encode (par-digest (λ (_) x))))))
+
+		# the items of unit u, each theorem as (ITEM . CHAIN), any other as (ITEM . #false)
+		(define (chained u)
+			(let loop ((xs (caddr u)) (h "") (out '()))
+				(if (null? xs) (reverse out)
+					(let ((x (car xs)))
+						(case (car x)
+							((theorem) (loop (cdr xs) (digest (list h (take x 4))) (cons (cons x (digest (list h x))) out)))
+							# an index of the table is of this program only
+							((imp) (loop (cdr xs) (digest (list h (caddr x))) (cons (cons x #f) out)))
+							(else (loop (cdr xs) (digest (list h x)) (cons (cons x #f) out))))))))
+
+		# entry v, ((CHAIN OBJECT) ...), latest first, as it was read or #false, as an ff of chain → object
+		(define (kept v)
+			(if (and (list? v) (all (λ (x) (and (list? x) (= (length x) 2) (string? (car x)))) v))
+				(fold (λ (ff x) (put ff (string->symbol (car x)) (cadr x))) empty v)
+				empty))
+
+		# unit u, chained as xcs, with the objects entry v has for its theorems
+		(define (with-kept u xcs v)
+			(let ((objects (kept v)))
+				(if (eq? objects empty)
+					u
+					(list (car u) (cadr u)
+						(map
+							(λ (xc) (let ((object (and (cdr xc) (get objects (string->symbol (cdr xc)) #f)))) (if object (with-object (car xc) object 0 #t) (car xc))))
+							xcs)))))
+
+		# the theorems of a unit's pieces and steps: ((NAME OBJECT . 0) ...)
+		(define (theorem-objects pieces steps)
+			(foldr (λ (dp out) (if (eq? (car (car dp)) 'theorem) (cons (ilist (cadr (car dp)) (cdr dp) 0) out) out)) '()
+				(zip cons (filter logical? (map cadr steps)) pieces)))
+
+		# the theorems of unit u, which has its kept objects, that need no proof when a job proved proven, but
+		# generated ones: an ff of name → item
+		(define (with-proven u proven)
+			(let ((items (fold (λ (ff x) (if (eq? (car x) 'theorem) (put ff (cadr x) x) ff)) empty (caddr u))))
+				(fold
+					(λ (ff no)
+						(let ((x (get items (car no) #f)))
+							(cond
+								((not x) ff)
+								((pair? (list-tail x 5)) (put ff (car no) x))
+								(else (put ff (car no) (with-object x (cadr no) (cddr no) #f))))))
+					empty proven)))
+
+		# the entry of a unit chained as xcs after a run that proved proven, ((NAME OBJECT . STEPS) ...), v the one
+		# before; #false when it has them all. Older ones stay, 3 for each theorem of the unit: other checkouts and edits
+		# taken back use them
+		(define (kept-entry xcs proven v)
+			(lets ((by-name (fold (λ (ff x) (put ff (car x) (cadr x))) empty proven))
+					(old (kept v))
+					(new (foldr (λ (xc out) (let ((object (and (cdr xc) (get by-name (cadr (car xc)) #f)))) (if object (cons (list (cdr xc) object) out) out))) '() xcs)))
+				(if (all (λ (x) (get old (string->symbol (car x)) #f)) new)
+					#f
+					(lets ((mine (fold (λ (ff x) (put ff (string->symbol (car x)) #t)) empty new))
+							(rest (if (eq? old empty) '() (filter (λ (x) (not (get mine (string->symbol (car x)) #f))) v)))
+							(most (* 3 (length (filter cdr xcs)))))
+						(append new (if (> (length rest) most) (take rest most) rest))))))
+
 		# the units of original not in entries, an ff of index → (PIECES . STEPS), in jobs. → (values HITS
-		# DONE): HITS the entries that hold, DONE ((INDEX PIECES STEPS OUTS SHARED) ...) of the jobs. A job
+		# DONE FAILED): HITS the entries that hold, DONE ((INDEX PIECES STEPS OUTS SHARED) ...) of the jobs, FAILED
+		# ((INDEX . PROVEN) ...) of those with a failed theorem. A job
 		# writes its unit's entry to cache as it ends, under the key keys has for it, so that a run killed
 		# later has it; keys are of units whose result may be an entry
 		(define (run-units run S original entries cache keys)
@@ -186,5 +257,6 @@
 						(λ (ir)
 							(lets ((i (car ir)) (ifaces (cadr ir)) (x (caddr ir)))
 								(list i (car x) (cdr (assq i ifaces)) (cadr x) (caddr x))))
-						(filter (λ (ir) (and (pair? (cdr ir)) (caddr ir))) rs))))
-				(values hits done)))))
+						(filter (λ (ir) (and (pair? (cdr ir)) (caddr ir))) rs)))
+					(failed (map (λ (ir) (cons (car ir) (cadddr ir))) (filter (λ (ir) (and (pair? (cdr ir)) (not (caddr ir)))) rs))))
+				(values hits done failed)))))

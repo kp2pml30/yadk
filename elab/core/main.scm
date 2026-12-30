@@ -188,21 +188,37 @@
 		# the units of decls the cache does not have elaborated in jobs (core job), each clean unit
 		# replaced with its result
 		(define (par-decls sys run S decls)
-			(lets ((units (unit-table decls))
+			(lets ((table (unit-table decls))
 					(cache (and (opt run 'cache) (make-cache (sys-fs sys) (opt run 'cache))))
 					(options (cons (opt run 'job-build) (map (λ (k) (opt run k)) result-options)))
-					(keys (if cache (unit-keys sys cache (opt run 'base) units unit-imports options) empty))
-					(replayable (if cache (replayable-units units) empty))
+					(keys (if cache (unit-keys sys cache (opt run 'base) table unit-imports options) empty))
+					(replayable (if cache (replayable-units table) empty))
 					(entries (ff-fold (λ (ff i key)
-						(let ((v (and (get replayable i #f) (string? key) (read-entry cache key))))
+						(let ((v (and (get replayable i #f) (string? (car key)) (read-entry cache (car key)))))
 							(if (unit-entry? run v) (put ff i v) ff))) empty keys))
-					(hits done (run-units run S units entries cache (ff-fold (λ (ff i key) (if (get replayable i #f) (put ff i key) ff)) empty keys)))
+					# of the units that missed, their chained items and the entry of their theorems or #false
+					(theorems
+						(ff-fold (λ (ff i key)
+							(if (and (opt run 'objects) (get replayable i #f) (string? (cdr key)) (not (get entries i #f)))
+								(put ff i (cons (chained (get table i #f)) (read-entry cache (cdr key))))
+								ff))
+							empty keys))
+					(units (ff-fold (λ (ff i xv) (put ff i (with-kept (get table i #f) (car xv) (cdr xv)))) table theorems))
+					(hits done failed (run-units run S units entries cache (ff-fold (λ (ff i key) (if (get replayable i #f) (put ff i (car key)) ff)) empty keys)))
+					(_ (for-each
+							(λ (ip)
+								(lets ((i (car ip)) (xv (get theorems i #f)) (v (and xv (kept-entry (car xv) (cdr ip) (cdr xv)))))
+									(if v (write-entry cache (cdr (get keys i #f)) v))))
+							(append failed (map (λ (d) (cons (car d) (theorem-objects (cadr d) (caddr d)))) done))))
+					# units with a failed theorem go in the run itself, which proves what failed and what is generated: an ff
+					# of index → items
+					(again (fold (λ (ff ip) (put ff (car ip) (with-proven (get units (car ip) #f) (cdr ip)))) empty failed))
 					(name (λ (i) (car (get units i #f))))
 					(results
 						(fold (λ (ff d) (put ff (car d) (list 'par (name (car d)) #f "" (cdr d))))
 							(ff-map (λ (i v) (list 'cached (name i) #f "" v)) hits) done)))
 				(if (opt run 'cache-trace)
-					(ff-fold (λ (_ i key) (write-stdout sys (msg "cache-unit " (name i) " " key " " (if (get hits i #f) "hit" "miss") "\n"))) #t keys))
+					(ff-fold (λ (_ i key) (write-stdout sys (msg "cache-unit " (name i) " " (car key) " " (if (get hits i #f) "hit" "miss") "\n"))) #t keys))
 				(if (and cache (not (opt run 'quiet)))
 					(lets ((nh (length (ff->list hits))) (n (length (ff->list units)))) (write-stdout sys (msg "cache: " nh " hits, " (- n nh) " misses\n"))))
 				(let loop ((ds decls) (stack '()) (k 0) (placed empty) (out '()))
@@ -213,6 +229,7 @@
 								((leave) (loop (cdr ds) (cdr stack) k placed (cons x out)))
 								((merge option tactic) (loop (cdr ds) stack k placed (cons x out)))
 								(else (cond
+									((get again i #f) => (λ (theorems) (loop (cdr ds) stack k placed (cons (if (eq? (car x) 'theorem) (get theorems (cadr x) x) x) out))))
 									((not r) (loop (cdr ds) stack k placed (cons x out)))
 									((get placed i #f) (loop (cdr ds) stack k placed out))
 									(else (loop (cdr ds) stack k (put placed i #t) (cons r out)))))))))))
@@ -477,8 +494,8 @@
 													#t))
 											(else (unwritten "out" path) #f)))))))
 					(if (and (opt run 'out) (eq? (opt run 'format) 'mmb)) (delete-file fs (spool-path run)))
-					(say sys (opt run 'file) ": " (length done) " theorems elaborated and replay-checked, " (length errors) " errors"
-						(let ((n (length (filter (λ (e) (and (eq? (cadddr e) 'cached) (eq? (decl-kind (cadr e)) 'theorem))) pubs))))
+					(say sys (opt run 'file) ": " (length (filter (λ (o) (not (kept-outcome? o))) done)) " theorems elaborated and replay-checked, " (length errors) " errors"
+						(let ((n (+ (length (filter kept-outcome? done)) (length (filter (λ (e) (and (eq? (cadddr e) 'cached) (eq? (decl-kind (cadr e)) 'theorem))) pubs)))))
 							(if (> n 0) (msg ", " n " theorems from the cache") ""))
 						(if proved (msg "; proves the first " proved " of " (length (filter logical? (opt run 'mm0-flat))) " declarations of " (get f 'mm0 #f)) "")
 						"; " (fold (λ (n o) (+ n (if (error? o) 0 (caddr o)))) 0 outs) " unification steps")
@@ -594,7 +611,7 @@
 						(let ((status (if (opt run 'variants) (check-variants sys f run) (check-file sys f run))))
 							(if memo
 								(let ((cache (make-cache (sys-fs sys) memo)))
-									(cache-sweep cache '(("elab" "unit") ("elab" "source") ("mm0") ("elab" "imports")) "YA_ELAB_CACHE_MIB" #f)
+									(cache-sweep cache '(("elab" "unit") ("elab" "kept") ("elab" "source") ("mm0") ("elab" "imports")) "YA_ELAB_CACHE_MIB" #f)
 									# of their own limit, so that a large program evicts no unit
 									(cache-sweep cache (list theorem-entries) "YA_ELAB_CACHE_MIB" #f)))
 							status)))))
