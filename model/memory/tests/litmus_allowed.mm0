@@ -1,7 +1,33 @@
 import "../litmus/lb.mm0";
+import "../litmus/sb.mm0";
+import "../litmus/mp.mm0";
+import "../litmus/w22.mm0";
+import "../litmus/iriw.mm0";
 
 --| Raw memory allows load buffering without dependencies: there is a consistent graph with no undefined behaviour
 --| where the read 2 reads from the write 10 (in hexadecimal) of another thread, and is before the write 4 of its thread,
 --| which the read 8 before the write 10 reads from. `lb_data_forbidden` of `litmus/raw.mm0` is the same shape with dependencies
 theorem lb_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
   ((related (ex_po g) u2 u4 ∧ related (ex_rf g) u10 u2) ∧ (related (ex_po g) u8 u10 ∧ related (ex_rf g) u4 u8))) $;
+--| Raw memory allows store buffering: there is a consistent graph with no undefined behaviour where the read 4, after the
+--| write 2 of its thread, and the read 10 (in hexadecimal), after the write 8 of its thread, read from the init writes 1 and 0,
+--| each of the location that the other thread writes. `sb_sc_forbidden` of `litmus/raw.mm0` is the same shape with `sc` fences
+theorem sb_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
+  ((related (ex_po g) u2 u4 ∧ related (ex_rf g) u1 u4) ∧ (related (ex_po g) u8 u10 ∧ related (ex_rf g) mz u10))) $;
+--| Raw memory allows message passing without ordering: there is a consistent graph with no undefined behaviour where the
+--| write 2 is before the write 4 of its thread, the read 8 reads from the write 4, and the later read 10 (in hexadecimal)
+--| of its thread reads from the init write 0, not from the write 2. `mp_forbidden` of `litmus/raw.mm0` is the same shape
+--| with a release write and an acquire read
+theorem mp_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
+  ((related (ex_po g) u2 u4 ∧ related (ex_po g) u8 u10) ∧ (related (ex_rf g) u4 u8 ∧ related (ex_rf g) mz u10))) $;
+--| Raw memory allows 2+2W: there is a consistent graph with no undefined behaviour of 2 threads of 2 writes each, 2 and
+--| then 4, 8 and then 10 (in hexadecimal), where the 2nd write of each thread is before the 1st write of the other one in `mo`
+theorem w22_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
+  ((related (ex_po g) u2 u4 ∧ related (ex_mo g) u4 u8) ∧ (related (ex_po g) u8 u10 ∧ related (ex_mo g) u10 u2))) $;
+--| Raw memory allows independent reads of independent writes: there is a consistent graph with no undefined behaviour
+--| where the read 8 reads from the write 2 and the later read 10 (in hexadecimal, as the next 2) of its thread reads from the
+--| init write 1, not from the write 4, while the read 20 reads from the write 4 and the later read 40 of its thread reads
+--| from the init write 0, not from the write 2
+theorem iriw_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
+  (((related (ex_po g) u8 u10 ∧ related (ex_rf g) u2 u8) ∧ related (ex_rf g) u1 u10) ∧
+  ((related (ex_po g) u20 u40 ∧ related (ex_rf g) u4 u20) ∧ related (ex_rf g) mz u40))) $;

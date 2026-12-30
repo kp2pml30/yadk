@@ -7,8 +7,8 @@
 		],
 		[
 			"po-turned-around",
-			"u1 u10) u2 u4) u8 u10 $",
-			"u1 u10) u4 u2) u8 u10 $"
+			"lb_events\n  mz u2) mz u4) mz u8) mz u10) u1 u2) u1 u4) u1 u8) u1 u10) u2 u4) u8 u10 $",
+			"lb_events\n  mz u2) mz u4) mz u8) mz u10) u1 u2) u1 u4) u1 u8) u1 u10) u4 u2) u8 u10 $"
 		],
 		[
 			"reads-the-init-value",
@@ -24,6 +24,26 @@
 			"plain-with-any-order",
 			"(ex_ord G x = ord_rlx ∧ ex_excl G x = excl_no) ∧ ¬ x ∈ ex_F G) $;\ntheorem plain_wf",
 			"ex_excl G x = excl_no ∧ ¬ x ∈ ex_F G) $;\ntheorem plain_wf"
+		],
+		[
+			"sb-reads-the-other-write",
+			"related (ex_rf g) u1 u4)",
+			"related (ex_rf g) u8 u4)"
+		],
+		[
+			"mp-reads-the-first-write",
+			"related (ex_rf g) u4 u8 ∧ related (ex_rf g) mz u10",
+			"related (ex_rf g) u4 u8 ∧ related (ex_rf g) u2 u10"
+		],
+		[
+			"w22-mo-turned-around",
+			"related (ex_mo g) u4 u8",
+			"related (ex_mo g) u8 u4"
+		],
+		[
+			"iriw-readers-that-agree",
+			"related (ex_rf g) mz u40",
+			"related (ex_rf g) u2 u40"
 		]
 	],
 	"source": [
@@ -99,6 +119,94 @@
 			],
 			"model/memory/litmus/lb",
 			"lbg_total"
+		],
+		[
+			"sb-a-read-of-the-other-write",
+			[
+				[
+					"model/memory/litmus/sb.mm0",
+					"u4 u1 kind_read u1 ord_rlx mz)",
+					"u4 u1 kind_read u1 ord_rlx u1)"
+				],
+				[
+					"model/memory/litmus/sb.scm",
+					"u4 u1 kind_read u1 ord_rlx mz)",
+					"u4 u1 kind_read u1 ord_rlx u1)"
+				],
+				[
+					"model/memory/litmus/sb.scm",
+					"(4 1 r 1 0)",
+					"(4 1 r 1 1)"
+				]
+			],
+			"model/memory/litmus/sb",
+			"sbg_reads"
+		],
+		[
+			"mp-mo-into-an-init-write",
+			[
+				[
+					"model/memory/litmus/mp.mm0",
+					"mz u2) u1 u4 $",
+					"mz u2) u4 u1 $"
+				],
+				[
+					"model/memory/litmus/mp.scm",
+					"mz u2) u1 u4\")",
+					"mz u2) u4 u1\")"
+				],
+				[
+					"model/memory/litmus/mp.scm",
+					"((0 2) (1 4))",
+					"((0 2) (4 1))"
+				]
+			],
+			"model/memory/litmus/mp",
+			"mpg_coherent"
+		],
+		[
+			"w22-mo-that-is-not-transitive",
+			[
+				[
+					"model/memory/litmus/w22.mm0",
+					"(put_mo (put_mo (put_mo w22_po mz u10) u10 u2) mz u2)",
+					"(put_mo (put_mo w22_po mz u10) u10 u2)"
+				],
+				[
+					"model/memory/litmus/w22.scm",
+					"(put_mo (put_mo (put_mo w22_po mz u10) u10 u2) mz u2)",
+					"(put_mo (put_mo w22_po mz u10) u10 u2)"
+				],
+				[
+					"model/memory/litmus/w22.scm",
+					"((0 16) (16 2) (0 2) (1 4)",
+					"((0 16) (16 2) (1 4)"
+				]
+			],
+			"model/memory/litmus/w22",
+			"w22g_tr8"
+		],
+		[
+			"iriw-a-read-in-the-thread-of-the-other-reader",
+			[
+				[
+					"model/memory/litmus/iriw.mm0",
+					"u40 u8 kind_read mz ord_rlx mz $",
+					"u40 u4 kind_read mz ord_rlx mz $"
+				],
+				[
+					"model/memory/litmus/iriw.scm",
+					"u40 u8 kind_read mz ord_rlx mz\")",
+					"u40 u4 kind_read mz ord_rlx mz\")"
+				],
+				[
+					"model/memory/litmus/iriw.scm",
+					"(64 8 r 0 0)",
+					"(64 4 r 0 0)"
+				]
+			],
+			"model/memory/litmus/iriw",
+			"iriwg_total"
 		]
 	]
 }

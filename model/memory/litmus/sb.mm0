@@ -1,0 +1,24 @@
+import "../raw/raw.mm0";
+import "../exec/finite_graph.mm0";
+import "graph.mm0";
+
+--| Store buffering, a litmus test that raw memory allows. 2 locations, 0 and 1, with the init writes 0 and 1 of the value 0.
+--| The thread 1 writes 1 to the location 0 (event 2) and then reads the location 1 (event 4); the thread 2 writes 1 to the
+--| location 1 (event 8) and then reads the location 0 (event 10, in hexadecimal). All 4 are `rlx`.
+--| Each read reads 0, the init value, though the other thread writes 1 to its location
+def sb_events: class = $ put_event (put_event (put_event (put_event (put_event (put_event empty_class
+  mz tid_init kind_write mz ord_rlx mz) u1 tid_init kind_write u1 ord_rlx mz)
+  u2 u1 kind_write mz ord_rlx u1) u4 u1 kind_read u1 ord_rlx mz)
+  u8 u2 kind_write u1 ord_rlx u1) u10 u2 kind_read mz ord_rlx mz $;
+--| `po`: each init write before the 4 others, and each write before the read of its thread
+def sb_po: class = $ put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po sb_events
+  mz u2) mz u4) mz u8) mz u10) u1 u2) u1 u4) u1 u8) u1 u10) u2 u4) u8 u10 $;
+--| `rf` from the init write of the location, and `mo` from each init write to the write of its location
+def sb_graph: class = $ put_mo (put_mo (put_rf (put_rf sb_po u1 u4) mz u10) mz u2) u1 u8 $;
+--| The shape: in each thread the write is before the read, and the read reads from the init write
+theorem sb_shape: $ (related (ex_po sb_graph) u2 u4 ∧ related (ex_rf sb_graph) u1 u4) ∧
+  (related (ex_po sb_graph) u8 u10 ∧ related (ex_rf sb_graph) mz u10) $;
+theorem sb_reads_zero: $ ex_val sb_graph u4 = mz ∧ ex_val sb_graph u10 = mz $;
+--| Raw memory allows it: the graph is consistent, with no undefined behaviour
+theorem sb_allowed: $ raw_consistent sb_graph ∧ ¬ raw_ub sb_graph $;
+theorem sb_graph_is_set: $ is_set sb_graph $;

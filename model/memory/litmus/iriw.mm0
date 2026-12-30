@@ -1,0 +1,28 @@
+import "../raw/raw.mm0";
+import "../exec/finite_graph.mm0";
+import "graph.mm0";
+
+--| Independent reads of independent writes, a litmus test that raw memory allows. 2 locations, 0 and 1, with the init
+--| writes 0 and 1 of the value 0, and the threads 1, 2, 4 and 8. The thread 1 writes 1 to the location 0 (event 2), the
+--| thread 2 writes 1 to the location 1 (event 4). The thread 4 reads the location 0 (event 8) and then the location 1
+--| (event 10, in hexadecimal, as the next 2); the thread 8 reads the location 1 (event 20) and then the location 0 (event 40).
+--| All 6 are `rlx`. Each reader reads 1 and then 0: the 2 readers see the 2 writes in opposite orders
+def iriw_events: class = $ put_event (put_event (put_event (put_event (put_event (put_event (put_event (put_event empty_class
+  mz tid_init kind_write mz ord_rlx mz) u1 tid_init kind_write u1 ord_rlx mz)
+  u2 u1 kind_write mz ord_rlx u1) u4 u2 kind_write u1 ord_rlx u1)
+  u8 u4 kind_read mz ord_rlx u1) u10 u4 kind_read u1 ord_rlx mz)
+  u20 u8 kind_read u1 ord_rlx u1) u40 u8 kind_read mz ord_rlx mz $;
+--| `po`: each init write before the 6 others, and the 2 reads of each reader in their order
+def iriw_po: class = $ put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po iriw_events
+  mz u2) mz u4) mz u8) mz u10) mz u20) mz u40) u1 u2) u1 u4) u1 u8) u1 u10) u1 u20) u1 u40) u8 u10) u20 u40 $;
+--| `rf`: the 1st read of each reader from the write of a thread, the 2nd one from an init write; `mo` from each init write
+--| to the write of its location
+def iriw_graph: class = $ put_mo (put_mo (put_rf (put_rf (put_rf (put_rf iriw_po u2 u8) u1 u10) u4 u20) mz u40) mz u2) u1 u4 $;
+--| The shape: one reader sees the write 2 and then not the write 4, the other one sees the write 4 and then not the write 2
+theorem iriw_shape: $ ((related (ex_po iriw_graph) u8 u10 ∧ related (ex_rf iriw_graph) u2 u8) ∧ related (ex_rf iriw_graph) u1 u10) ∧
+  ((related (ex_po iriw_graph) u20 u40 ∧ related (ex_rf iriw_graph) u4 u20) ∧ related (ex_rf iriw_graph) mz u40) $;
+theorem iriw_reads: $ (ex_val iriw_graph u8 = u1 ∧ ex_val iriw_graph u10 = mz) ∧
+  (ex_val iriw_graph u20 = u1 ∧ ex_val iriw_graph u40 = mz) $;
+--| Raw memory allows it: the graph is consistent, with no undefined behaviour
+theorem iriw_allowed: $ raw_consistent iriw_graph ∧ ¬ raw_ub iriw_graph $;
+theorem iriw_graph_is_set: $ is_set iriw_graph $;

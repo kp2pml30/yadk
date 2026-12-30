@@ -1,11 +1,19 @@
 (define-library (model memory tests litmus_allowed)
 	(import (owl toplevel)
 		(core file)
-		(prefix (only (model memory litmus lb) F) model/memory/litmus/lb:))
+		(prefix (only (model memory litmus lb) F) model/memory/litmus/lb:)
+		(prefix (only (model memory litmus sb) F) model/memory/litmus/sb:)
+		(prefix (only (model memory litmus mp) F) model/memory/litmus/mp:)
+		(prefix (only (model memory litmus w22) F) model/memory/litmus/w22:)
+		(prefix (only (model memory litmus iriw) F) model/memory/litmus/iriw:))
 	(export F)
 	(begin
 		(define F (unit "model/memory/tests/litmus_allowed"))
 		(import-unit F model/memory/litmus/lb:F)
+		(import-unit F model/memory/litmus/sb:F)
+		(import-unit F model/memory/litmus/mp:F)
+		(import-unit F model/memory/litmus/w22:F)
+		(import-unit F model/memory/litmus/iriw:F)
 		(theorem F pub lb_exists ((bound g set))
 			#"∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧ ((related (ex_po g) u2 u4 ∧ related (ex_rf g) u10 u2) ∧ (related (ex_po g) u8 u10 ∧ related (ex_rf g) u4 u8)))"
 			(proof
@@ -14,4 +22,40 @@
 				(c #"v = lb_graph → ((raw_consistent v ∧ ¬ raw_ub v) ∧ ((related (ex_po v) u2 u4 ∧ related (ex_rf v) u10 u2) ∧ (related (ex_po v) u8 u10 ∧ related (ex_rf v) u4 u8)) ↔ (raw_consistent lb_graph ∧ ¬ raw_ub lb_graph) ∧ ((related (ex_po lb_graph) u2 u4 ∧ related (ex_rf lb_graph) u10 u2) ∧ (related (ex_po lb_graph) u8 u10 ∧ related (ex_rf lb_graph) u4 u8)))" (by congr))
 				(k #"v = lb_graph → (raw_consistent v ∧ ¬ raw_ub v) ∧ ((related (ex_po v) u2 u4 ∧ related (ex_rf v) u10 u2) ∧ (related (ex_po v) u8 u10 ∧ related (ex_rf v) u4 u8))" (by taut a s c))
 				(e #"v = lb_graph → ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧ ((related (ex_po g) u2 u4 ∧ related (ex_rf g) u10 u2) ∧ (related (ex_po g) u8 u10 ∧ related (ex_rf g) u4 u8)))" (by exi k v))
-				(ax_mp lb_graph_is_set (!! eex v e))))))
+				(ax_mp lb_graph_is_set (!! eex v e))))
+		(theorem F pub sb_exists ((bound g set))
+			#"∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧ ((related (ex_po g) u2 u4 ∧ related (ex_rf g) u1 u4) ∧ (related (ex_po g) u8 u10 ∧ related (ex_rf g) mz u10)))"
+			(proof
+				(a #"raw_consistent sb_graph ∧ ¬ raw_ub sb_graph" sb_allowed)
+				(s #"(related (ex_po sb_graph) u2 u4 ∧ related (ex_rf sb_graph) u1 u4) ∧ (related (ex_po sb_graph) u8 u10 ∧ related (ex_rf sb_graph) mz u10)" sb_shape)
+				(c #"v = sb_graph → ((raw_consistent v ∧ ¬ raw_ub v) ∧ ((related (ex_po v) u2 u4 ∧ related (ex_rf v) u1 u4) ∧ (related (ex_po v) u8 u10 ∧ related (ex_rf v) mz u10)) ↔ (raw_consistent sb_graph ∧ ¬ raw_ub sb_graph) ∧ ((related (ex_po sb_graph) u2 u4 ∧ related (ex_rf sb_graph) u1 u4) ∧ (related (ex_po sb_graph) u8 u10 ∧ related (ex_rf sb_graph) mz u10)))" (by congr))
+				(k #"v = sb_graph → (raw_consistent v ∧ ¬ raw_ub v) ∧ ((related (ex_po v) u2 u4 ∧ related (ex_rf v) u1 u4) ∧ (related (ex_po v) u8 u10 ∧ related (ex_rf v) mz u10))" (by taut a s c))
+				(e #"v = sb_graph → ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧ ((related (ex_po g) u2 u4 ∧ related (ex_rf g) u1 u4) ∧ (related (ex_po g) u8 u10 ∧ related (ex_rf g) mz u10)))" (by exi k v))
+				(ax_mp sb_graph_is_set (!! eex v e))))
+		(theorem F pub mp_exists ((bound g set))
+			#"∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧ ((related (ex_po g) u2 u4 ∧ related (ex_po g) u8 u10) ∧ (related (ex_rf g) u4 u8 ∧ related (ex_rf g) mz u10)))"
+			(proof
+				(a #"raw_consistent mp_graph ∧ ¬ raw_ub mp_graph" mp_allowed)
+				(s #"(related (ex_po mp_graph) u2 u4 ∧ related (ex_po mp_graph) u8 u10) ∧ (related (ex_rf mp_graph) u4 u8 ∧ related (ex_rf mp_graph) mz u10)" mp_shape)
+				(c #"v = mp_graph → ((raw_consistent v ∧ ¬ raw_ub v) ∧ ((related (ex_po v) u2 u4 ∧ related (ex_po v) u8 u10) ∧ (related (ex_rf v) u4 u8 ∧ related (ex_rf v) mz u10)) ↔ (raw_consistent mp_graph ∧ ¬ raw_ub mp_graph) ∧ ((related (ex_po mp_graph) u2 u4 ∧ related (ex_po mp_graph) u8 u10) ∧ (related (ex_rf mp_graph) u4 u8 ∧ related (ex_rf mp_graph) mz u10)))" (by congr))
+				(k #"v = mp_graph → (raw_consistent v ∧ ¬ raw_ub v) ∧ ((related (ex_po v) u2 u4 ∧ related (ex_po v) u8 u10) ∧ (related (ex_rf v) u4 u8 ∧ related (ex_rf v) mz u10))" (by taut a s c))
+				(e #"v = mp_graph → ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧ ((related (ex_po g) u2 u4 ∧ related (ex_po g) u8 u10) ∧ (related (ex_rf g) u4 u8 ∧ related (ex_rf g) mz u10)))" (by exi k v))
+				(ax_mp mp_graph_is_set (!! eex v e))))
+		(theorem F pub w22_exists ((bound g set))
+			#"∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧ ((related (ex_po g) u2 u4 ∧ related (ex_mo g) u4 u8) ∧ (related (ex_po g) u8 u10 ∧ related (ex_mo g) u10 u2)))"
+			(proof
+				(a #"raw_consistent w22_graph ∧ ¬ raw_ub w22_graph" w22_allowed)
+				(s #"(related (ex_po w22_graph) u2 u4 ∧ related (ex_mo w22_graph) u4 u8) ∧ (related (ex_po w22_graph) u8 u10 ∧ related (ex_mo w22_graph) u10 u2)" w22_shape)
+				(c #"v = w22_graph → ((raw_consistent v ∧ ¬ raw_ub v) ∧ ((related (ex_po v) u2 u4 ∧ related (ex_mo v) u4 u8) ∧ (related (ex_po v) u8 u10 ∧ related (ex_mo v) u10 u2)) ↔ (raw_consistent w22_graph ∧ ¬ raw_ub w22_graph) ∧ ((related (ex_po w22_graph) u2 u4 ∧ related (ex_mo w22_graph) u4 u8) ∧ (related (ex_po w22_graph) u8 u10 ∧ related (ex_mo w22_graph) u10 u2)))" (by congr))
+				(k #"v = w22_graph → (raw_consistent v ∧ ¬ raw_ub v) ∧ ((related (ex_po v) u2 u4 ∧ related (ex_mo v) u4 u8) ∧ (related (ex_po v) u8 u10 ∧ related (ex_mo v) u10 u2))" (by taut a s c))
+				(e #"v = w22_graph → ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧ ((related (ex_po g) u2 u4 ∧ related (ex_mo g) u4 u8) ∧ (related (ex_po g) u8 u10 ∧ related (ex_mo g) u10 u2)))" (by exi k v))
+				(ax_mp w22_graph_is_set (!! eex v e))))
+		(theorem F pub iriw_exists ((bound g set))
+			#"∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧ (((related (ex_po g) u8 u10 ∧ related (ex_rf g) u2 u8) ∧ related (ex_rf g) u1 u10) ∧ ((related (ex_po g) u20 u40 ∧ related (ex_rf g) u4 u20) ∧ related (ex_rf g) mz u40)))"
+			(proof
+				(a #"raw_consistent iriw_graph ∧ ¬ raw_ub iriw_graph" iriw_allowed)
+				(s #"((related (ex_po iriw_graph) u8 u10 ∧ related (ex_rf iriw_graph) u2 u8) ∧ related (ex_rf iriw_graph) u1 u10) ∧ ((related (ex_po iriw_graph) u20 u40 ∧ related (ex_rf iriw_graph) u4 u20) ∧ related (ex_rf iriw_graph) mz u40)" iriw_shape)
+				(c #"v = iriw_graph → ((raw_consistent v ∧ ¬ raw_ub v) ∧ (((related (ex_po v) u8 u10 ∧ related (ex_rf v) u2 u8) ∧ related (ex_rf v) u1 u10) ∧ ((related (ex_po v) u20 u40 ∧ related (ex_rf v) u4 u20) ∧ related (ex_rf v) mz u40)) ↔ (raw_consistent iriw_graph ∧ ¬ raw_ub iriw_graph) ∧ (((related (ex_po iriw_graph) u8 u10 ∧ related (ex_rf iriw_graph) u2 u8) ∧ related (ex_rf iriw_graph) u1 u10) ∧ ((related (ex_po iriw_graph) u20 u40 ∧ related (ex_rf iriw_graph) u4 u20) ∧ related (ex_rf iriw_graph) mz u40)))" (by congr))
+				(k #"v = iriw_graph → (raw_consistent v ∧ ¬ raw_ub v) ∧ (((related (ex_po v) u8 u10 ∧ related (ex_rf v) u2 u8) ∧ related (ex_rf v) u1 u10) ∧ ((related (ex_po v) u20 u40 ∧ related (ex_rf v) u4 u20) ∧ related (ex_rf v) mz u40))" (by taut a s c))
+				(e #"v = iriw_graph → ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧ (((related (ex_po g) u8 u10 ∧ related (ex_rf g) u2 u8) ∧ related (ex_rf g) u1 u10) ∧ ((related (ex_po g) u20 u40 ∧ related (ex_rf g) u4 u20) ∧ related (ex_rf g) mz u40)))" (by exi k v))
+				(ax_mp iriw_graph_is_set (!! eex v e))))))
