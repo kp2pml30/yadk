@@ -1,0 +1,24 @@
+# The start of a program, the only place that knows both the streams of YART and WASIp1, and its end
+
+(block link (list)
+	(let room (linux_amd64_mmap files-room))
+	(when (<= (<< 1 63) room) (jump no-memory ()))
+	(ref_new 0 16 (start-rt (list room)) (no-memory ())))
+(block start-rt ((rt any) list room)
+	(any-write-octets 64 rt 0 room)
+	# the list waits in the 2nd word
+	(any-write-octets 64 rt 8 list)
+	(jump files-start (rt (addr start-streams-known) rt)))
+(block start-streams-known ((streams any) (directories any) (rt any)) (jump wasip1-make (streams rt (addr leave) (addr start-wasip1) rt)))
+(block start-wasip1 ((wasip1 any) (rt any)) (jump link-imports ((any-read-octets 64 rt 8) (addr find) wasip1 (addr start-instance) (ref_empty))))
+(block start-instance ((imports any) (_none any)) (jump instantiate (imports)))
+(block leave (status) (linux_amd64_exit status))
+
+(block find (module module-size name n signature (reply (code (bv 64) any any any)) (l any) (wasip1 any))
+	(when (named module module-size 22 (chars "wasi_sna") (chars "pshot_pr") (chars "eview1")) (jump wasip1-find (wasip1 name n signature reply l)))
+	(jump-indirect reply (no-import (ref_empty) (ref_empty) l)))
+
+(block finished ((ctx any) fp) (linux_amd64_exit 0))
+# These 2 stand for the first blocks of the module and are left out: the 1st one makes the list of its imports, the 2nd one starts it with the object of these
+(block module () (linux_amd64_exit 0))
+(block instantiate ((imports any)) (linux_amd64_exit 0))

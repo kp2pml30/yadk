@@ -1,0 +1,369 @@
+# What the front keeps, in the arena, which every block has as its parameter A, and the records that it writes
+(dialect int)
+(dialect mem_raw)
+(dialect code_ptr)
+(dialect linux_amd64)
+
+# -- WASM
+
+(define i32 #x7F)
+(define i64 #x7E)
+(define f32 #x7D)
+(define f64 #x7C)
+# the type of an operand that nobody knows, behind a jump
+(define unknown 0)
+(macro (octets-of t) (if (= (mask 1 t) 1) 4 8))
+(macro (bits-of t) (if (= (mask 1 t) 1) 32 64))
+(define most-locals 50000)
+(define most-parameters 1000)
+(define most-elements 10000000)
+(define most-memory 65536)
+(define page 65536)
+
+# -- What is known of the module
+
+(struct word it)
+# a function type: 1 + the number of the first one that is equal, the address of the octets of its parameters, how many these are, and its result or 0
+(struct type kind parameters parameter-count result)
+# a node of the tree of the types: the next one for f64, f32, i64, i32 and the end of the parameters; and `kind` of the type that ends here
+(struct node (next 40) kind)
+(define node-end 4)
+# a node of a tree of names: the next one for each bit, and what belongs to the name that ends here, or 0
+(struct bit-node (next-bit 16) ends)
+# the address of its type, and its block; for an import too, whose block calls the host. That has the number of its module, its place in that, and both names
+(struct func type block module place module-name module-size name name-size)
+(struct global type mutable imported value)
+# a local, or an operand: its type, and its name + the run that knows it << 12. In another run it is only in the frame
+(struct value type at)
+# RESULT is 0 or the type; HEIGHT that of the operands at its start; ENDLESS is 1 behind a jump; LABEL the block to jump to, 0 for none yet; OTHER the block of the
+# 2nd arm of an `if`; LIVE whether the code around it is live. WAY is the block that the `br_table` number WAYS goes to for this label, and QUEUED the one that got its
+# way before it, or 0
+(struct control what result height endless label other live way ways queued)
+(define a-block 0)
+(define a-loop 1)
+(define an-if 2)
+(define an-else 3)
+(define a-function 4)
+
+# -- The records, as ../../backend/baseline/README.md has them
+
+(struct header version blocks rank to heap small (pad 16))
+(struct record op n e a b c d v)
+(define op-block 0)
+(define op-const 1)
+(define op-addr 2)
+(define op-add 3)
+(define op-sub 4)
+(define op-eq 5)
+(define op-ltu 6)
+(define op-zext 7)
+(define op-trunc 8)
+(define op-shl 9)
+(define op-lshr 10)
+(define op-to-word 11)
+(define op-to-code 12)
+(define op-load 13)
+(define op-store 14)
+(define op-mmap 18)
+(define op-branch 19)
+(define op-jump 20)
+(define op-jump-indirect 21)
+(define op-mul 23)
+(define op-divu 24)
+(define op-remu 25)
+(define op-and 26)
+(define op-or 27)
+(define op-xor 28)
+(define op-shl-by 29)
+(define op-lshr-by 30)
+(define op-ashr-by 31)
+(define op-ashr 32)
+(define op-lts 33)
+(define op-sext 34)
+(define op-divs 35)
+(define op-rems 36)
+# in rank 1 these have as many more, and the ones on objects have their own numbers
+(define up 37)
+(define op-empty 74)
+(define op-get 75)
+(define op-set 76)
+(define op-get-octets 77)
+(define op-put-octets 78)
+(define op-new 79)
+(define any-type (<< 1 63))
+
+# The names of a block: its parameters, the 3rd one only behind a call that gives a name; 2 that are set again and again, and those that are taken in turn. An op of WASM
+# takes fewer than the last 90
+(define ctx 1)
+(define fp 2)
+(define given 3)
+(define there 4)
+(define then 5)
+(define first-name 6)
+(define most-names 4000)
+
+# -- The arena
+
+(struct arena
+	# the module and its end, the next octet, and the end of the section or function at work
+	module stop pos end
+	# what comes in front of the runtime
+	runtime
+	# the first reason why it can't be compiled though it may be valid, and where; or 0
+	lacking lacking-at
+	# the last section, and the length of the last name or the maximum of the last limits
+	section size-too
+	types type-count nodes next-node
+	# the names of the exports, and of the modules of imports, and how many of these there are, with the number of the imports of each
+	export-names module-names next-bit-node module-count module-counts
+	funcs func-count imported-funcs bodies
+	globals global-count
+	tables elements memories pages most-pages
+	# the start function and the one that the program runs, each + 1, or 0
+	start-func run-func
+	# the words of the blocks that `br_table` jumps to
+	targets target-count
+	# the first block of the chain that starts the instance, and its next one
+	first-chain chain
+	# the records: their start, the next one, their end, and the number of blocks
+	out put out-end blocks
+	# the number of the function at work, and the end of the code section
+	body bodies-end
+	# how many `br_table` there were, and the last label with a way of its own
+	table-count queue
+	# the function at work: how many parameters and locals it has, the slot of its 1st operand, and the constant with the size of its frame
+	parameters local-count first-slot frame-constant locals
+	# the operands: how many there are and the most so far; those below CLEAN are in the frame
+	operands height most-height clean
+	# the blocks of WASM around the place, the innermost one
+	controls control
+	# whether the place can be reached; the number of the run, which is a block of the output, and the next name in it; and the op at work
+	live run names op
+	(section-rows (* 12 8)) (rows (* 69 8)) (ways (* 16 8)) (ops (* 192 8))
+	(octet-frame 64) (read-unsigned-frame 64) (read-signed-frame 64) (read-type-frame 64) (read-name-frame 64) (read-limits-frame 64) (name-end-frame 64) (constant-frame 64)
+	(next-node-frame 64) (read-table-frame 64) (read-memory-frame 64) (read-global-frame 64) (add-func-frame 64)
+	(lack-frame 64) (record-frame 128) (made-frame 128) (with-list-frame 128) (put-frame 128) (go-frame 64)
+	(slot-place-frame 64) (load-slot-frame 128) (store-slot-frame 64) (load-field-frame 64) (store-field-frame 64) (store-raw-frame 64) (address-frame 64) (store-text-frame 64)
+	(fetch-frame 64) (flush-frame 64) (start-block-frame 64) (trap-if-frame 64)
+	(pop-frame 64) (push-frame 64) (dead-frame 64) (label-frame 64) (leave-frame 64) (pop-arguments-frame 64) (enter-frame 128) (ask-runtime-frame 64) (access-frame 64)
+	(open-control-frame 64) (branch-type-frame 64) (give-back-frame 64) (bit-frame 64) (block-type-frame 64) (map-frame 64) (floats-frame 64) (fill-ops-frame 64))
+
+(macro (state f) (get A arena f))
+(macro (state! f x) (set A arena f x))
+(macro (word-at p i) (get (element p word i) word it))
+(macro (word-at! p i x) (set (element p word i) word it x))
+(macro (entry f) (get (state runtime) entries f))
+(macro (wanted c why) (unless c (jump refused (A why))))
+
+# it can't be compiled for the reason WHY, but may still turn out not to be valid
+(procedure lack (arena lack-frame) none (A why)
+	(when (= (state lacking) 0)
+		(state! lacking why)
+		(state! lacking-at (state pos)))
+	(return))
+
+# -- Records. Where the place can't be reached none of these forms does anything, so what calls them has not to know
+
+(procedure record (arena record-frame) none (A op n a b c d v)
+	(when (= (state live) 0) (return))
+	(let p (state put))
+	(wanted (<= (+ p (* 8 (size record))) (state out-end)) not-so-large)
+	(set p record op (if (< op up) (+ op up) op))
+	(set p record n n)
+	(set p record e 0)
+	(set p record a a)
+	(set p record b b)
+	(set p record c c)
+	(set p record d d)
+	(set p record v v)
+	(state! put (+ p (size record)))
+	(return))
+# the same with a new name for the result
+(procedure made (arena made-frame) (bv 64) (A op n b c v)
+	(let x (state names))
+	(state! names (+ x 1))
+	(call record (A op n x b c 0 v))
+	(return x))
+# with a list of E words, which follow by `put`
+(procedure with-list (arena with-list-frame) none (A op b e)
+	(when (= (state live) 0) (return))
+	(let p (state put))
+	(call record (A op 0 0 b 0 0 0))
+	(set p record e e)
+	(return))
+(procedure put (arena put-frame) none (A x)
+	(when (= (state live) 0) (return))
+	(let p (state put))
+	(wanted (< p (state out-end)) not-so-large)
+	(set p word it x)
+	(state! put (+ p 8))
+	(return))
+(macro (constant! a n x) (call record (A op-const n a 0 0 0 x)))
+# the number of a new block, which has to be written then
+(macro (new-block b) (begin (let b (state blocks)) (state! blocks (+ b (state live)))))
+
+# What every block of the output has as its parameters, and what a jump gives it: only these forms know how many there are
+(define parameters-of-all 2)
+(macro (put-types) (begin (call put (A any-type)) (call put (A 64))))
+(macro (put-arguments frame) (begin (call put (A ctx)) (call put (A frame))))
+
+# to the block B, or if INDIRECT is 1 to the address of that name, with the frame FRAME
+(procedure go (arena go-frame) none (A b indirect frame)
+	(call with-list (A (if (= indirect 0) op-jump op-jump-indirect) b parameters-of-all))
+	(put-arguments frame)
+	(return))
+# the block B, which begins a new run and can be reached. If BITS isn't 0, `given` has as many
+(procedure start-block (arena start-block-frame) none (A b bits)
+	(state! live 1)
+	(call with-list (A op-block b (if (= bits 0) parameters-of-all (+ parameters-of-all 1))))
+	(put-types)
+	(when (!= bits 0) (call put (A bits)))
+	(state! run (+ (state run) 1))
+	(state! names first-name)
+	(return))
+# to the block B of the runtime, which takes nothing, if the bit T is 1
+(procedure trap-if (arena trap-if-frame) none (A t b)
+	(call record (A op-branch 0 0 t 0 0 0))
+	(call record (A op-jump 0 0 b 0 0 0))
+	(return))
+
+# -- The frame. The slots of a function: the parameters, the word of the block to return to, the other locals, the operands
+
+(macro (slot i) (+ (state first-slot) i))
+(macro (slot-of-local x) (if (< x (state parameters)) x (+ x 1)))
+# the name that has the address of the slot S
+(procedure slot-place (arena slot-place-frame) (bv 64) (A s)
+	(when (= s 0) (return fp))
+	(constant! there 64 (* 8 s))
+	(call record (A op-add 64 there fp there 0 0))
+	(return there))
+(procedure load-slot (arena load-slot-frame) (bv 64) (A s type)
+	(let p (call slot-place (A s)))
+	(let x (call made (A op-load (octets-of type) p 0 0)))
+	(return x))
+(procedure store-slot (arena store-slot-frame) none (A s type x)
+	(let p (call slot-place (A s)))
+	(call record (A op-store (octets-of type) 0 p x 0 0))
+	(return))
+
+# -- The instance and raw memory
+
+# the 8 octets of `ctx` at OFFSET
+(procedure load-field (arena load-field-frame) (bv 64) (A offset)
+	(constant! there 64 offset)
+	(let x (call made (A op-get-octets 8 ctx there 0)))
+	(return x))
+(procedure store-field (arena store-field-frame) none (A offset x)
+	(constant! there 64 offset)
+	(call record (A op-put-octets 8 0 ctx there x 0))
+	(return))
+(macro (field-place f) (offset instance f))
+(macro (global-place i) (+ (size instance) (* 8 i)))
+# the word x at the address BASE + OFFSET
+(procedure store-raw (arena store-raw-frame) none (A base offset x)
+	(constant! there 64 offset)
+	(call record (A op-add 64 there base there 0 0))
+	(call record (A op-store 8 0 there x 0 0))
+	(return))
+# the word of the block B to the name `then`. A program of rank 1 has these words only by way of an `any`
+(procedure address (arena address-frame) none (A b)
+	(call record (A op-addr 0 then b 0 0 0))
+	(call record (A op-to-word 0 then then 0 0 0))
+	(return))
+
+# -- Operands and locals
+
+(macro (operand i) (element (state operands) value i))
+(macro (local-value x) (element (state locals) value x))
+(macro (as-known x) (+ (<< (state run) 12) x))
+
+# the name of the operand I, which it gets now if this run has none for it
+(procedure fetch (arena fetch-frame) (bv 64) (A i)
+	(let p (operand i))
+	(let at (get p value at))
+	(when (= (>> at 12) (state run)) (when (!= (mask 12 at) 0) (return (mask 12 at))))
+	(let x (call load-slot (A (slot i) (get p value type))))
+	(set (operand i) value at (as-known x))
+	(return x))
+# all operands to the frame
+(procedure flush (arena flush-frame) none (A)
+	(loop flush-each ((i (state clean)))
+		(when (< i (state height))
+			(let p (operand i))
+			(call store-slot (A (slot i) (get p value type) (mask 12 (get p value at))))
+			(flush-each (+ i 1))))
+	(when (< (state clean) (state height)) (state! clean (state height)))
+	(return))
+# an operand with the name x, or 0 if nobody needs it
+(procedure push (arena push-frame) none (A type x)
+	(let i (state height))
+	(let p (operand i))
+	(set p value type type)
+	(set p value at (as-known x))
+	(when (< i (state clean)) (state! clean i))
+	(state! height (+ i 1))
+	(when (< (state most-height) (state height)) (state! most-height (state height)))
+	(return))
+# one that is in the frame, as are all below it
+(macro (push-stored type) (begin (call push (A type 0)) (state! clean (state height))))
+# takes the last operand away and gives its type: WANT, unless that is unknown; what is unknown fits everywhere
+(procedure pop (arena pop-frame) (bv 64) (A want)
+	(let c (state control))
+	(let i (state height))
+	(when (= i (get c control height))
+		(wanted (= (get c control endless) 1) bad-stack)
+		(return want))
+	(state! height (- i 1))
+	(let t (get (operand (- i 1)) value type))
+	(when (= t want) (return t))
+	(when (= t unknown) (return want))
+	(wanted (= want unknown) bad-type)
+	(return t))
+(macro (pop! want) (local (let _ (call pop (A want)))))
+# what follows can't be reached
+(procedure dead (arena dead-frame) none (A)
+	(let c (state control))
+	(state! height (get c control height))
+	(set c control endless 1)
+	(state! live 0)
+	(return))
+
+# -- Calls. The frame of a function begins at its arguments, which are the last operands of the caller. Behind them is the word of the block to return to, which gets the
+# frame of the function back
+
+# to the function with P parameters at the block B, or the word that has the name B if INDIRECT is 1. The operands are in the frame, the arguments are taken from the count
+(procedure enter (arena enter-frame) none (A b indirect p)
+	(when (= (state live) 0) (return))
+	(let h (state height))
+	(new-block back)
+	(call address (A back))
+	(call store-slot (A (slot (+ h p)) i64 then))
+	(when (< (state most-height) (+ h p 1)) (state! most-height (+ h p 1)))
+	(constant! there 64 (* 8 (slot h)))
+	(call record (A op-add 64 there fp there 0 0))
+	(let to b)
+	(when (= indirect 1) (call record (A op-to-code 0 then to 0 0 0)))
+	(call go (A (if (= indirect 1) then to) indirect there))
+	(call start-block (A back 0))
+	(constant! there 64 (* 8 (slot h)))
+	(call record (A op-sub 64 fp fp there 0 0))
+	(return))
+# the word that the function with P parameters at `fp` returns to is the name of the result
+(macro (word-back p) (call load-slot (A p i64)))
+# back to the word TO, with x, of the type T, as the result if T isn't 0
+(procedure give-back (arena give-back-frame) none (A to t x)
+	(when (!= t 0) (call record (A op-store (octets-of t) 0 fp x 0 0)))
+	(call record (A op-to-code 0 then to 0 0 0))
+	(call go (A then 1 fp))
+	(return))
+# a function of the runtime with the operand x: `given` is its result of BITS bits
+(procedure ask-runtime (arena ask-runtime-frame) none (A b x bits)
+	(when (= (state live) 0) (return))
+	(new-block back)
+	(call record (A op-addr 0 then back 0 0 0))
+	(call with-list (A op-jump b (+ parameters-of-all 2)))
+	(call put (A x))
+	(call put (A then))
+	(put-arguments fp)
+	(call start-block (A back bits))
+	(return))
