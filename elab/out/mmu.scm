@@ -297,46 +297,32 @@
 				(cons (text-bytes (theorem-mmu (item-decl x) (item-vis x))) (append (item-proof-chunks x) (list decl-end)))
 				(list (text-bytes (decl-mmu (item-decl x) (item-vis x))))))
 
-		# The proof, with sharing. A subproof gets an id from its head, the ids of its terms and the ids
-		# of its subproofs: equal ids are equal subproofs. ids of S-expressions come from a table of
-		# names and of (car-id . cdr-id) pairs
+		# The proof, with sharing. A subproof gets an id from its head, its terms' ids and the ids of its
+		# subproofs: equal ids are equal subproofs. ids of S-expressions come from a table of names and
+		# of (car-id . cdr-id) pairs, and of the pairs met so far (eq?): a term used again is not walked again
 
-		# st: (NAMES PAIRS NEXT)
+		# st: (NAMES PAIRS NEXT MET)
 		(define (hc x st)
-			(if (pair? x)
-				(lets ((a st (hc (car x) st)) (d st (hc (cdr x) st))
-						(row (get (cadr st) a empty)) (old (get row d #f)))
-					(if old
-						(values old st)
-						(let ((next (caddr st)))
-							(values next (list (car st) (put (cadr st) a (put row d next)) (+ next 1))))))
-				(let ((old (get (car st) x #f)) (next (caddr st)))
-					(if old (values old st) (values next (list (put (car st) x next) (cadr st) (+ next 1)))))))
-
-		(define hc-empty (list empty empty 1))
-
-		# the first n atoms of x in order, list ends included, a cheap part of a key that keeps the
-		# buckets below small
-		(define (atoms x n)
-			(let walk ((x x) (n n) (out '()) (k (λ (n out) (reverse out))))
+			(let ((old (get (if (pair? x) (cadddr st) (car st)) x #f)))
 				(cond
-					((<= n 0) (k n out))
-					((pair? x) (walk (car x) n out (λ (n out) (walk (cdr x) n out k))))
-					(else (k (- n 1) (cons x out))))))
+					(old (values old st))
+					((pair? x)
+						(lets ((a st (hc (car x) st)) (d st (hc (cdr x) st))
+								(row (get (cadr st) a empty)) (id (get row d #f)))
+							(if id
+								(values id (list (car st) (cadr st) (caddr st) (put (cadddr st) x id)))
+								(let ((next (caddr st)))
+									(values next (list (car st) (put (cadr st) a (put row d next)) (+ next 1) (put (cadddr st) x next)))))))
+					(else (let ((next (caddr st))) (values next (list (put (car st) x next) (cadr st) (+ next 1) (cadddr st))))))))
 
-		# the id of a subproof whose head and kids hash to key and whose terms are data: equal terms
-		# under an equal key are found by equal?, so terms are never hashed node by node.
-		# st: (HC BUCKETS NEXT SEEN), BUCKETS key → ((DATA . ID) ...), SEEN as annotate's
+		(define hc-empty (list empty empty 1 empty))
+
+		# the id of a subproof with the head and kids of key and the terms data. st: (HC SEEN), SEEN as annotate's
 		(define (subproof-id key data st)
-			(lets ((k hst (hc (cons (atoms data 24) key) (car st)))
-					(bucket (get (cadr st) k '()))
-					(old (assoc data bucket)))
-				(if old
-					(values (cdr old) (cons hst (cdr st)))
-					(let ((id (caddr st)))
-						(values id (list hst (put (cadr st) k (cons (cons data id) bucket)) (+ id 1) (cadddr st)))))))
+			(lets ((d hst (hc data (car st))) (id hst (hc (cons d key) hst)))
+				(values id (cons hst (cdr st)))))
 
-		(define annotate-empty (list hc-empty empty 1 empty))
+		(define annotate-empty (list hc-empty empty))
 
 		# an annotated subproof: (ID KIND NODE KIDS), KIND hyp app conv. bound is an ff of the names that
 		# :let around p binds → their annotated subproofs, which take their place, so no name is left to
@@ -360,11 +346,11 @@
 								(id st (subproof-id (cons (car p) (map car ks)) (cadr p) st)))
 							(values (list id 'app p ks) st)))))
 			(if (pair? p)
-				(let ((seen (assq bound (get (cadddr st) p '()))))
+				(let ((seen (assq bound (get (cadr st) p '()))))
 					(if seen
 						(values (cdr seen) st)
-						(lets ((a st (of p bound st)) (memo (cadddr st)))
-							(values a (list (car st) (cadr st) (caddr st) (put memo p (cons (cons bound a) (get memo p '()))))))))
+						(lets ((a st (of p bound st)) (memo (cadr st)))
+							(values a (list (car st) (put memo p (cons (cons bound a) (get memo p '()))))))))
 				(of p bound st)))
 
 		# uses of each subproof in the DAG, and the subproofs in an order where uses come first
