@@ -1,0 +1,7 @@
+import "../litmus/raw.mm0";
+import "../litmus/object.mm0";
+
+--| No value out of thin air in 1 thread: a write whose value depends on a read is not what the read reads from
+theorem no_own_value (G: class) (a b: set): $ raw_consistent G → related (imm_data G) a b → ¬ related (ex_rf G) b a $;
+--| An update of objects doesn't read from its own write
+theorem obj_update_not_own (G: class) (a b: set): $ object_consistent G → related (ex_rmw G) a b → ¬ related (ex_rf G) b a $;

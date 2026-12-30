@@ -54,6 +54,8 @@ Kinds and orders are numbers of `logic/nat`: a model may take kinds from 3 on. A
 | `single/single` | `single_consistent G`, with `rf`, `mo`, `fr` and `eco` inside `po`. No UB |
 | `single/tso` | `single_tso`: a graph of 1 thread is a graph of TSO |
 | `tso/raw` | `tso_raw`: raw memory allows each graph of TSO, where each event is an access or a fence (`tso_events`), and all fences are `mfence` |
+| `litmus/raw` | Litmus tests of raw memory, gate `memory-litmus`: 12 shapes that no consistent graph has. Load buffering with dependencies (`lb_data_forbidden`, `lb_addr_forbidden`, `lb_ctrl_forbidden`), coherence (`co_ww_forbidden`, `co_wr_forbidden`, `co_rw_forbidden`, `co_rr_forbidden`), `mp_forbidden`, `sb_sc_forbidden`, `rmw_twice_forbidden`, `publish_forbidden` |
+| `litmus/object` | The same of the model of objects, 6 shapes: `obj_co_ww_forbidden`, `obj_co_wr_forbidden`, `obj_co_rw_forbidden`, `obj_co_rr_forbidden`, `obj_mp_forbidden`, `obj_rmw_twice_forbidden` |
 | `single/raw` | `single_raw`: raw memory allows each graph of 1 thread; `single_no_ub`: which has no race |
 
 So what is proved of all graphs of `raw` holds of each graph of `tso` with `imm_wf` and `tso_events`, and of `single` with `imm_wf`; the gate is `memory-targets`.

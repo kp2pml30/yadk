@@ -1,0 +1,23 @@
+import "../object/c20.mm0";
+
+--| Litmus tests of the model of objects: shapes that no consistent graph has, the same as those of `raw.mm0` beside this file
+--| where the model has them. It has no dependencies, so the tests of load buffering are of graphs that a program reaches, not here.
+--| Coherence, write then write
+theorem obj_co_ww_forbidden (G: class) (a b: set): $ object_consistent G → ¬ (related (ex_po G) a b ∧ related (ex_mo G) b a) $;
+--| Coherence, write then read
+theorem obj_co_wr_forbidden (G: class) (a b v: set):
+  $ object_consistent G → ¬ (related (ex_po G) a b ∧ related (ex_rf G) v b ∧ related (ex_mo G) v a) $;
+--| Coherence, read then write
+theorem obj_co_rw_forbidden (G: class) (a b v: set):
+  $ object_consistent G → ¬ (related (ex_po G) a b ∧ related (ex_rf G) v a ∧ (v = b ∨ related (ex_mo G) b v)) $;
+--| Coherence, read then read
+theorem obj_co_rr_forbidden (G: class) (a b v w: set):
+  $ object_consistent G → ¬ (related (ex_po G) a b ∧ related (ex_rf G) w a ∧ related (ex_rf G) v b ∧ related (ex_mo G) v w) $;
+--| Message passing: the write `a`, then the release write `b`; the acquire read `c` reads from `b`, and the later read `d`
+--| of its thread doesn't read from a write `v` before `a` in `mo`
+theorem obj_mp_forbidden (G: class) (a b c d v: set): $ object_consistent G →
+  ¬ ((related (ex_po G) a b ∧ at_least_rel (ex_ord G b)) ∧ (related (ex_rf G) b c ∧ at_least_acq (ex_ord G c)) ∧
+  related (ex_po G) c d ∧ (related (ex_rf G) v d ∧ related (ex_mo G) v a)) $;
+--| 2 updates don't both read from 1 write
+theorem obj_rmw_twice_forbidden (G: class) (a b c d v: set): $ object_consistent G →
+  ¬ ((related (ex_rmw G) a b ∧ related (ex_rmw G) c d ∧ ¬ b = d) ∧ (related (ex_rf G) v a ∧ related (ex_rf G) v c)) $;
