@@ -4,7 +4,7 @@
 		(core mm1)
 		(prefix (only (model memory opt raw) F) model/memory/opt/raw:)
 		(only (model memory opt raw) cat M MM MXY mapsall gen4 ERASES-DEF))
-	(export F lab-eqs ADJ XC XS rS rT ekx clsx labx evx Mx MMx mapsall-of rfat rmwat dat adt ctt cdt mot wext wst)
+	(export F lab-eqs ADJ XC XS rS rT ekx ejx clsx labx evx Mx MMx mapsall-of rfat rmwat dat adt ctt cdt mot wext wst)
 	(begin
 		(define F (unit "model/memory/opt/erase"))
 		(import-unit F model/memory/opt/raw:F)
@@ -135,6 +135,25 @@
 		(thm F ((S T class) (e a b set)) ek_addr (ek "imm_addr" "a" "b") (ek-steps "imm_addr" 'er_addr 'eo_addr))
 		(thm F ((S T class) (e a b set)) ek_ctrl (ek "imm_ctrl" "a" "b") (ek-steps "imm_ctrl" 'er_ctrl 'eo_ctrl))
 		(thm F ((S T class) (e a b set)) ek_casdep (ek "imm_casdep" "a" "b") (ek-steps "imm_casdep" 'er_casdep 'eo_casdep))
+		# The same of the 4 relations of an execution, which `ex_wf S` puts between events
+		(define (ej R x y) (cat "erases S T e ∧ ex_wf S → (related (" R " T) " x " " y " ↔ related (" R " S) " x " " y " ∧ (¬ " x " = e ∧ ¬ " y " = e))"))
+		(define (ej-steps R at-thm on)
+			`(:steps
+				(k1 ,(rel-at R "a" "b") ,at-thm)
+				(ea ,(cat ER " → (a ∈ ex_E T ↔ a ∈ ex_E S ∧ ¬ a = e)") erases_events)
+				(eb ,(cat ER " → (b ∈ ex_E T ↔ b ∈ ex_E S ∧ ¬ b = e)") erases_events)
+				,@on
+				(by taut k1 ea eb o1 o2)))
+		(define (ej-on R on-thm)
+			`((o1 ,(cat "ex_wf S → relation_on (ex_E S) (" R " S)") ,on-thm)
+				(o2 ,(cat "relation_on (ex_E S) (" R " S) → related (" R " S) a b → a ∈ ex_E S ∧ b ∈ ex_E S") relation_on_at)))
+		(thm F ((S T class) (e a b set)) ej_po (ej "ex_po" "a" "b")
+			(ej-steps "ex_po" 'erases_po
+				'((o1 #"ex_wf S → strict_order (ex_E S) (ex_po S)" ex_po_order)
+					(o2 #"strict_order (ex_E S) (ex_po S) → related (ex_po S) a b → a ∈ ex_E S ∧ b ∈ ex_E S" strict_order_on))))
+		(thm F ((S T class) (e a b set)) ej_rf (ej "ex_rf" "a" "b") (ej-steps "ex_rf" 'erases_rf (ej-on "ex_rf" 'ex_rf_on)))
+		(thm F ((S T class) (e a b set)) ej_mo (ej "ex_mo" "a" "b") (ej-steps "ex_mo" 'erases_mo (ej-on "ex_mo" 'ex_mo_on)))
+		(thm F ((S T class) (e a b set)) ej_rmw (ej "ex_rmw" "a" "b") (ej-steps "ex_rmw" 'erases_rmw (ej-on "ex_rmw" 'ex_rmw_on)))
 		# The relations of `T` are in those of `S`, up to happens-before
 		(define (kept-sub-steps R)
 			`(:steps
@@ -238,6 +257,7 @@
 		(define (rS R x y) (cat "related (" R " S) " x " " y))
 		(define (rT R x y) (cat "related (" R " T) " x " " y))
 		(define (ekx E R x y) (cat "erases S T " E " ∧ imm_wf S → (related (" R " T) " x " " y " ↔ related (" R " S) " x " " y " ∧ (¬ " x " = " E " ∧ ¬ " y " = " E "))"))
+		(define (ejx E R x y) (cat "erases S T " E " ∧ ex_wf S → (related (" R " T) " x " " y " ↔ related (" R " S) " x " " y " ∧ (¬ " x " = " E " ∧ ¬ " y " = " E "))"))
 		(define (clsx E C x) (cat "erases S T " E " → (" x " ∈ " C " T ↔ " x " ∈ " C " S ∧ ¬ " x " = " E ")"))
 		(define (labx E x) (cat "erases S T " E " → " x " ∈ ex_E T → " (lab-eqs x)))
 		(define (evx E x) (cat "erases S T " E " → (" x " ∈ ex_E T ↔ " x " ∈ ex_E S ∧ ¬ " x " = " E ")"))
