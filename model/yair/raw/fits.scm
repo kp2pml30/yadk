@@ -180,7 +180,7 @@
 				(s #"value_defined (ex_excls G) b → is_set (ex_excl G b)" value_is_set)
 				(t #"b ∈ ex_thread G T ↔ b ∈ ex_E G ∧ ex_tid G b = T" in_ex_thread)
 				(by taut w l f s t)))
-		(theorem F ym_fits_casdep_labels ((G T D C S N F class) (a b set)) #"wf_labels G → ym_deps_ok D C S N ∧ ym_fits G T S N F → a ∈ ex_thread G T ∧ b ∈ ex_thread G T → related (imm_casdep G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ b ∈ ex_Rex G)"
+		(theorem F pub ym_fits_casdep ((G T D C S N F class) (a b set)) #"wf_labels G → ym_deps_ok D C S N ∧ ym_fits G T S N F → a ∈ ex_thread G T ∧ b ∈ ex_thread G T → related (imm_casdep G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ b ∈ ex_Rex G)"
 			(proof
 				(e #"ym_deps_ok D C S N ∧ ym_fits G T S N F → a ∈ ex_thread G T ∧ b ∈ ex_thread G T → ym_dep_ok G a b" ym_fits_events)
 				(s #"wf_labels G → b ∈ ex_thread G T → is_set (ex_excl G b)" ym_excl_set)
@@ -222,12 +222,12 @@
 		(theorem F ym_fits_wf ((G T D C S N F class)) #"wf_labels G ∧ (ym_deps_ok D C S N ∧ ym_fits G T S N F) → ym_wf_deps G T"
 			(proof
 				(e #"ym_deps_ok D C S N ∧ ym_fits G T S N F → a ∈ ex_thread G T ∧ b ∈ ex_thread G T → ym_dep_ok G a b" ym_fits_events)
-				(s #"wf_labels G → ym_deps_ok D C S N ∧ ym_fits G T S N F → a ∈ ex_thread G T ∧ b ∈ ex_thread G T → related (imm_casdep G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ b ∈ ex_Rex G)" ym_fits_casdep_labels)
+				(s #"wf_labels G → ym_deps_ok D C S N ∧ ym_fits G T S N F → a ∈ ex_thread G T ∧ b ∈ ex_thread G T → related (imm_casdep G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ b ∈ ex_Rex G)" ym_fits_casdep)
 				(w #"wf_labels G ∧ (ym_deps_ok D C S N ∧ ym_fits G T S N F) → (a ∈ ex_thread G T ∧ b ∈ ex_thread G T → (related (imm_data G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ b ∈ ex_W G)) ∧ (related (imm_addr G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ b ∈ ex_access G)) ∧ (related (imm_ctrl G) a b → a ∈ ex_R G ∧ related (ex_po G) a b) ∧ (related (imm_casdep G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ b ∈ ex_Rex G)))" (by taut e s (ym_dep_ok G a b)))
 				(p #"ym_deps_ok D C S N ∧ ym_fits G T S N F → a ∈ ex_thread G T ∧ b ∈ ex_thread G T ∧ i ∈ ex_thread G T → related (imm_ctrl G) a b ∧ related (ex_po G) b i → related (imm_ctrl G) a i" ym_fits_ctrl_po)
 				(q #"wf_labels G ∧ (ym_deps_ok D C S N ∧ ym_fits G T S N F) → ((a ∈ ex_thread G T ∧ b ∈ ex_thread G T ∧ i ∈ ex_thread G T) ∧ (related (imm_ctrl G) a b ∧ related (ex_po G) b i) → related (imm_ctrl G) a i)" (by taut p))
 				(iand (!! iald a (!! iald b w)) (!! iald a (!! iald b (!! iald i q))))))
-		(theorem F ym_thread_wf_deps_labels ((P L M G T B class) (s set)) #"wf_labels G → ym_thread_at P L M G T B s → ym_wf_deps G T"
+		(theorem F pub ym_thread_wf_deps ((P L M G T B class) (s set)) #"wf_labels G → ym_thread_at P L M G T B s → ym_wf_deps G T"
 			(proof
 				(h #"ym_thread_at P L M G T B s → ym_at P L M B s ∧ ∃ g ∃ d ∃ c ∃ e ∃ w ∃ n ∃ k ∃ f (s = ym_state g d c e w n k ∧ ym_fits G T w n f)" Lid)
 				(i #"ym_at P L M B s → ym_inv s" ym_at_deps)
