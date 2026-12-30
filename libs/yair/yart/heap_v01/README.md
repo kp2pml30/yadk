@@ -1,7 +1,7 @@
 # The heap that marks and sweeps
 
 [heap-v01](../../../../docs/spec/bottom/heap-v01.yamd) in [M-YAIR](../../../../frontend/myair/README.md), over the [pages](../pages/README.md) of YART: an allocator of objects and a
-collector, in which objects never move. The [baseline compiler](../../../../backend/baseline/README.md) doesn't use it yet. Tested, not proved
+collector, in which objects never move. The [baseline compiler](../../../../backend/baseline/README.md) puts it into programs with objects. Tested, not proved
 
 - `classes.myair`: the sizes of cells, the shape of a Klass, the places in the state of a thread. Only definitions, also for the compiler
 - `heap.myair`: the heap

@@ -45,6 +45,7 @@ for f in "$dir"/cases/*.in "$dir"/lisp/*.lisp "$dir"/lisp/*.bind; do
 	((got == 0)) || : >"$dir/wasm/$name.wasm"
 done
 ((full > 0)) || fail "no arena is full"
+find "$dir/wasm" -name '*.wasm' -size +0 -print0 | xargs -0 -r -n 50 "$lisp" -I . backend/baseline/tests/without-data.scm
 find "$dir/wasm" -name '*.wasm' -size +0 -print0 | xargs -0 -r -n 50 "$lisp" -I elab/tests -I elab -I . backend/wasm/tests/decode.scm
 for f in "$dir"/{cases,lisp}/*.broken; do compile 3 "$f" "$dir/out" || true; done
 

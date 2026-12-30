@@ -1,7 +1,7 @@
 # The heap of objects
 
 A copying collector in [M-YAIR](../../../../frontend/myair/README.md), over the [pages](../pages/README.md) of YART. The
-[baseline compiler](../../../../backend/baseline/README.md) puts it into a program whose records have it. Tested, not proved
+[baseline compiler](../../../../backend/baseline/README.md) has the one of [heap-v01](../heap_v01/README.md) instead, so nothing runs this one, and `tests/check.sh` fails
 
 - `heap.myair`: the collector
 - `linux_amd64.myair`, `wasip1.myair`: what differs between the platforms

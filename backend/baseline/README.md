@@ -43,27 +43,27 @@ them gives `(Err denied)`, and so does one that leaves its directory, by `..` or
 for `sync` and `seek` of a directory, and of a stream that is a file.
 
 `/tmp/hello.d` has the records in between as text: `rank-2` is the input, `rank-1` and `rank-0` are what the same compiler writes for the outputs 2 and 1. A field
-that is 0 is left out, also where 0 is a name. This lambda, which returns a variable of its environment, is block 159:
+that is 0 is left out, also where 0 is a name. This lambda, which returns a variable of its environment, is block 494:
 
-	lambda-block b=159
+	lambda-block b=494
 		variable a=2
 		return b=1 c=2
 
 In rank 1 the environment is an object, and the names are 3 higher:
 
-	block b=159 [any any any]
+	block b=494 [any any any]
 		to-any a=4 b=1
 		const n=64 a=6 v=1
 		get a=5 b=3 c=6
 		jump b=26 [5 4 2]
 
-In rank 0 it is an address, and the first 2 names are the free part of the heap:
+In rank 0 it is an address, and the first 2 names are the state of the collector's thread and the marks of a new object:
 
-	block b=160 [64 64 64 64 64]
+	block b=495 [64 64 64 64 64]
 		zext n=64 a=6 b=3
 		const n=64 a=8 v=1
-		const n=64 v=24
-		sub n=64 b=5
+		const n=64 v=16
+		add n=64 b=5
 		load n=8 a=7
 		jump b=27 [1 2 7 6 4]
 
@@ -176,8 +176,18 @@ The small integer `x` is the word `2 * x + 1`. The address of an object is a mul
 address, so no other word has the lowest bit. In a module with them an address in the code becomes `4 * word + 2` where it becomes an object, since the memory
 of a module has addresses as low as its blocks have words.
 
-With a collector, 79 calls it when there is no room. If its list has at most 16 names, all of objects, and none for the failure, a `heap-keep-N` of the collector does the rest. Else the names of its list are kept in the collector's area meanwhile, and then it tries once more. Then names from
-4090 on are refused in its list, as are more than 8192 of them and those wider than 64 bits.
+**Klasses:** objects are as in [heap-v01](../../docs/spec/bottom/heap-v01.yamd). The address is that of the header, which is the address of the Klass and has the marks in its low 3 bits; the slots are behind it, then the
+octets. The 2nd word of a Klass is the shape of its instances: the flags times 2^61, the slots times 2^32, the octets. An object without slots and octets is one of its own, not the empty one.
+
+An access of octets has to know the number of slots. The compiler has it for an object that is made in the same body with counts that are constants there, and else loads the header and the shape.
+
+**The image** is up to 512 entries of 2 words, only to read, at an address that is known from the start: behind the cells in an ELF, below 1 MiB in a module. It has the Klass of all Klasses, that of plain Klasses, those of
+addresses in the code, of small integers and of sealed objects, and stand-ins for the empty object, an address in the code and a small integer, so that 131 reads a header of each. From entry 8 on it has 1 plain Klass
+for each pair of counts that some 79 has as constants. A pair that finds the image full gets a Klass at run time, as counts do that the compiler doesn't know. A program without objects has no image.
+
+**With a collector** 79, 138 and 139 take a free cell of the thread, if the compiler knows the counts and the cell has at most 8192 octets; for 138 it always does. Without a free one, or with other counts: if the list
+has at most 16 names, all of objects, and none for the failure, a `heap-keep-N` of the collector does the rest. Else the names of the list are kept in the state of the thread meanwhile, objects apart from words, and
+`heap-make` or `heap-make-plain` makes the object. Then names from 4090 on are refused in the list, as are more than 8192 of them and those wider than 64 bits.
 
 ### Rank 2
 
@@ -228,8 +238,7 @@ The module does what that of `backend/wasm` does for the same records, but its o
 - **Types:** 1 for each number of parameters that is used, paid by the block or jump that needs it first. One for each number up to the largest would not be linear in
   the input
 - **Memory:** 1 MiB that the program never gets, then `memory.grow` for 18. Without a collector the heap of rank 1 has 4 GiB less 2 MiB, or nothing if the host has a limit below that. Records of rank 0 that come from a program
-  of rank 1 or 2 ask for the 2^40 octets of the ELF's heap, which no module gets. With a collector `ref_unseal` in them takes every address below 2^31 for that of a block, so in a module it fails for
-  every object there
+  of rank 1 or 2 are for an ELF: they ask for the 2^40 octets of its heap, which no module gets, and tell objects from addresses in the code by the places of an ELF
 - **Addresses** are taken modulo 2^32, so an access or a jump outside of what the program may use can hit something else instead of a trap
 - **Calls:** 16 with a list calls the import `v` with the names of the list as its operands, each cut to the width that the function takes, and gives the errno: 0 `fd_read`,
   1 `fd_write`, 3 `path_open`, 4 `fd_close`, 5 `fd_sync`, 6 `fd_seek`, 7 `fd_prestat_get`, 8 `fd_prestat_dir_name`, 9 `fd_fdstat_get`, 10 `fd_filestat_get`, 11 `fd_readdir`, 12 `path_create_directory`, 13 `path_remove_directory`,
@@ -255,6 +264,9 @@ What has to be checked by the compiler that writes the records, as the output ma
 - That the constant of 1 fits into its width
 - How many variables an environment has, and how many frames are around it (91)
 - That the ops 26 to 36 are used at 32 or 64 bits, and 34 with 32 to 64
+- That slots and octets are in the object, also with `v` 1 in 77 and 78
+- That `b` of 133 is a Klass, and `a` of 139 a plain one
+- That a slot isn't written in an object of the image, and that a list of 79, 138 or 139 with a collector has no address inside of an object
 - That a name is set, in the ranks 0 and 1: some ops notice it, but `exit` doesn't
 
 With records as output, the names and widths of the ranks 0 and 1 aren't all checked. Such records may be refused when they are read again.

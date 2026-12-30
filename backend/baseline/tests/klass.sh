@@ -38,6 +38,20 @@ program() {
 }
 for name in klass seal smallint; do program $name backend/baseline/tests/$name.myair; done
 program spans frontend/myair/tests/spans.myair
+# in rank 0 it is too late for the marks of a module
+if (to 3 "$dir/smallint.0" "$dir/again.wasm") 2>/dev/null; then fail "small integers of rank 0 are taken for a module"; fi
+# a value with the highest name that is taken
+mkdir "$dir/high"
+"$lisp" -I . backend/baseline/tests/high-names.scm "$dir/high"
+for f in "$dir"/high/*.1; do
+	to 0 "$f" "$dir/high/elf"
+	to 3 "$f" "$dir/high/wasm"
+	for run in "$dir/high/elf" "$wasmtime $dir/high/wasm"; do
+		got=0
+		limited $run || got=$?
+		((got == 7)) || fail "$(basename "$f"): exit $got of $run, not 7"
+	done
+done
 # 700 pairs of counts, each twice, with more octets than slots
 {
 	printf '(dialect int)\n(dialect ref)\n(dialect linux_amd64)\n(block main () (jump new-0 ()))\n(block full () (linux_amd64_exit 3))\n'

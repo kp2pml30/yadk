@@ -46,8 +46,9 @@ program with them has `(dialect span)`
 - Updates give the K octets that were at A, for O one of `rlx`, `acq`, `rel`, `acq_rel`: `(mem_raw_exchange A K X O)`, `(mem_raw_fetchAdd A K X O)`, `(mem_raw_fetchAnd A K X O)`, `(mem_raw_fetchOr A K X O)`, and
   `(mem_raw_cas A K OLD NEW O F)`, which stores NEW if they were OLD, with the order F, `rlx` or `acq`, if not. `(mem_raw_fence O)` is an item, with `acq`, `rel`, `acq_rel` or `sc`. `get` and `set` have no order: `(mem_raw_load (field P S F) 8 acq)`.
   Only the baseline compiler takes updates, fences and orders other than `na`, through `backend/baseline/tests/seal.scm`
-- A span is 3 values in the output, with names that a program can't use. The owner of raw memory is `(ref_empty)`, whose address is 0, so a `(span)` is accessed at
-  owner + start + I for both. That relies on the layout of objects: the value of one is the address of its octet 0
+- A span is 3 values in the output, with names that a program can't use. The start of a `(span)` counts from the address of its owner, so for an object it has `any-octets-start` in it. The owner of raw
+  memory is `(ref_empty)`, whose address is 0. The accesses are `span-read-octets` and `span-write-octets` in the output, at owner + start + I for both. Only the baseline compiler takes them, through
+  `backend/baseline/tests/seal.scm`
 - An `if` can't give a span, and a call of a procedure can't keep one
 
 ## Items
@@ -62,7 +63,10 @@ program with them has `(dialect span)`
   Nothing outside of it can jump to it, and it can't have the name of a macro or of a word of M-YAIR
 - `(invariant ...)` as the first item of a loop has no meaning yet, the notes have it with the parameters
 - `(local ITEM ...)`: the same as `begin`, but the names it sets aren't known behind it
-- `(jump B (X ...))`, `(jump-indirect X (X ...))`, `(ref_new X Y (B (X ...)) (B (X ...)))`, `(linux_amd64_exit X)`, `(wasip1_proc_exit X)` end a body
+- `(jump B (X ...))`, `(jump-indirect X (X ...))`, `(ref-plain-new X Y (B (X ...)) (B (X ...)))`, `(linux_amd64_exit X)`, `(wasip1_proc_exit X)` end a body
+- Klasses: `(ref-plain-klass-new X Y (B (X ...)) (B (X ...)))` makes a plain Klass for X slots and Y octets, `(ref-plain-new-with-klass K (B (X ...)) (B (X ...)))` an object of the plain Klass K, with targets
+  as those of `ref-plain-new`. `(any-klass V)`, `(ref-plain-klass-klass)`, `(any-is-code V)` with 1 bit and `(klass-flags K)` with 3 are expressions. `ref_new` and `to-any` are other names of `ref-plain-new` and `code-to-any`, and
+  what the output has for them, as YAIR's reader knows only these. Only the baseline compiler takes the other ones, through `backend/baseline/tests/seal.scm`
 - `(ref_unsealers U (B ...))` is a form of the program: the blocks B may unseal for the list U. `(ref_seal U O (B (X ...)) (B (X ...)))` makes a sealed object with the
   object O in it, and `(ref_unseal U V (B (X ...)) (B (X ...)))` takes it out again, in a block of U or one made of it. The 1st target gets the object in front of its
   names; the 2nd one is for no memory, or for whatever V is that `(ref_seal U ...)` did not make. The output has `(ref_sealed U V O)`, which marks the new object V,
