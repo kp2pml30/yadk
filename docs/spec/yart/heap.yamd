@@ -76,7 +76,7 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 			collector never marks one
 		#item: #code{(ref_empty)} is the word 0 and has no cell
 		#item
-			A cell that is handed out is all 0 but its counts and the marks of #ref{YH6.6}, so every slot is #code{(ref_empty)} (#ref{YR9.2}). Who
+			A cell that is handed out is all 0 but its counts and the marks of #ref{YH6.7}, so every slot is #code{(ref_empty)} (#ref{YR9.2}). Who
 			makes that so, the sweep or the maker, is up to the implementation
 		#item
 			The maker writes the counts, and then the header by 1 store, before the address is anywhere else. So the collector, which may go through the
@@ -85,7 +85,7 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 #section{Allocation}
 	#list(indexed: #t)
 		#item
-			2 states: 1 of the heap, shared, behind a lock; 1 per system thread, which only that thread writes but for what #ref{YH7.6} says. A coroutine
+			2 states: 1 of the heap, shared, behind a lock, for now 1 word that a thread takes by a compare and swap in a loop; 1 per system thread, which only that thread writes but for what #ref{YH7.6} says. A coroutine
 			is not a thread: all of this is about threads of the system, and what runs on them is a level above
 		#item
 			The state of a thread has, for each class, 1 span that is its own. A new object takes the first free cell of it: no lock and no
@@ -100,7 +100,7 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 				#item: one from #code{unswept}, which it sweeps first (#ref{YH9}); without a free cell after that it goes to #code{full}, and the next one is tried
 				#item: one from #code{partial}
 				#item: a new span, if the goal allows it (#ref{YH3.7})
-				#item: else it collects (#ref{YH6.7}) and tries again
+				#item: else it collects (#ref{YH6.8}) and tries again
 		#item
 			A large object is made under the lock: the thread sweeps the unswept large spans, then takes a new span as in #ref{YH3.4}, which goes
 			to #code{full}. No thread owns a large span
@@ -172,28 +172,29 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 		#item
 			A thread has its own copy of the phase and brings it up to date at a safepoint only (#ref{YH7}). What a thread does between 2 safepoints goes by its copy
 		#item
-			#code{idle} to #code{prepare}: by the thread that starts a collection. In #code{prepare} nobody marks. It ends, as #code{mark}, when every thread
-			has the copy #code{prepare}, so every barrier is on (#ref{YH8}). Without this phase a thread that has not heard of the collection could hide a white object in a black
-			one
+			#code{idle} to #code{prepare}: by the thread that starts a collection. Then every thread stops at its next safepoint, shades its roots
+			(#ref{YH7.3}) and waits. When all stand with their roots shaded, the phase is #code{mark}. So the roots are those of 1 moment, every barrier
+			is on from it (#ref{YH8}), and no thread is looked at again at the end, where it would cost a longer stop
 		#item
-			In #code{mark} each thread shades its roots once (#ref{YH7.3}), and threads take spans from the queue and scan them (#ref{YH5}), all
-			at once, while the others run
+			In #code{mark} threads take spans from the queue and scan them (#ref{YH5}), all at once, while the others run
 		#item
-			#code{mark} to #code{ending}: by a thread that finds the queue empty, #code{scanners} 0, and the roots of every thread shaded. Then every
+			#code{mark} to #code{ending}: by a thread that finds the queue empty and #code{scanners} 0. Then every
 			thread stops at its next safepoint. When all stand, no shading is half done; if the queue is still empty and #code{scanners} is 0,
-			the phase is #code{sweep}, with the next number, else #code{mark} again. This is the only time that all threads stand, and nothing is done
-			in it but that test and #ref{YH9.1}
+			the phase is #code{sweep}, with the next number, else #code{mark} again
 		#item
-			An object made by a thread whose copy is #code{mark} or #code{ending} is born black. In all other phases it is born white: in
-			#code{prepare} too, as a thread that has not heard yet writes without a barrier, and would hide a white object in it
+			#code{prepare} and #code{ending} are the only times that all threads stand. Nothing is done in them but the shading of roots, the test of
+			#ref{YH6.5} and #ref{YH9.1}
+		#item
+			An object made by a thread whose copy is #code{mark} or #code{ending} is born black, else white. One made before its thread stood in
+			#code{prepare} is white and is held by a root or by an object at that moment, as any other
 		#item
 			A thread that has to collect (#ref{YH3.4}) helps with what the phase is
 			#list(style: "-")
 				#item: #code{idle}: it starts a collection
 				#item: #code{prepare}, #code{ending}: it does what a safepoint does there
 				#item
-					#code{mark}: it scans spans from the queue until that is empty, and then tries #ref{YH6.5}. If that is not to be yet, as another
-					thread scans or has not shaded its roots, it waits for the others, as at a safepoint
+					#code{mark}: it scans spans from the queue until that is empty, and then tries #ref{YH6.5}. If another thread still scans, it waits
+					for it, as at a safepoint
 				#item: #code{sweep}: it sweeps spans of any class, until 1 is free as a whole or none is left
 		#item
 			#code{sweep} to #code{idle}: when the count of spans not swept is 0. A span counts until its sweep is done. No collection starts
@@ -202,8 +203,8 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 			A thread that only makes objects helps too: each time it takes a span in #code{mark}, it scans 1 from the queue first. Else it could make
 			them faster than others mark. Proposed
 		#item
-			A new thread joins the threads under the lock, with the copy of the phase of the thread that starts it, which shades what it hands over
-			as a write would (#ref{YH8.1}). Its roots count as shaded where those of the starting one do. Proposed
+			A new thread joins the threads under the lock, with the copy of the phase of the thread that starts it. What it is handed was held by that
+			one, so nothing is shaded for it. Proposed
 
 #section{Safepoints}
 	#list(indexed: #t)
@@ -218,37 +219,38 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 			If they differ, it takes the new one
 			#list(style: "-")
 				#item
-					from #code{prepare} to #code{mark}: it first shades its roots, every parameter that is an #code{any}. That is as many words as
-					the block has parameters, and no stack is walked: a frame is an object (#ref{YR10.2}). It is not done again when #code{mark} comes after #code{ending}
+					to #code{prepare}: it shades its roots, every parameter that is an #code{any}, says so, and waits until the phase is #code{mark}. That
+					is as many words as the block has parameters, and no stack is walked: a frame is an object (#ref{YR10.2})
 				#item: to #code{ending}: it says so and waits until the phase is another
 				#item: to #code{sweep}: it gives its spans to #code{unswept} (#ref{YH9.1})
 		#item
-			After its roots are shaded a thread is never looked at again in that collection. What it gets later is black, or was
-			shaded by a barrier (#ref{YH8})
+			After #code{prepare} a thread is never looked at again in that collection. What it gets later was held by something when all stood, or is black by
+			birth, and what a write cuts off is shaded by the barrier (#ref{YH8})
 		#item
-			The time that all stand in #code{ending} is the time until the last thread reaches a safepoint
+			The time that all stand is the time until the last thread reaches a safepoint, and then as many roots as the blocks have parameters
 		#item
-			A thread that may wait in the system is parked: before the call it puts what it holds into its state and marks the state as
-			parked, by a compare and swap. From then on any thread that needs a step from it does that step in its place, as #ref{YH7.3}, and takes the state by a
-			compare and swap for that time. Coming back is a safepoint: the thread takes its state again, waits while the phase is #code{ending}, and brings its copy up
-			to date before it writes a slot or makes an object. Proposed; there is 1 thread today
+			A thread is parked before a call of the system that may wait, on Linux before such a system call. Parking is a safepoint. After it the thread
+			puts what it holds into its state and marks the state as parked, by a compare and swap. A parked thread counts as standing, and a thread that
+			needs its roots shaded does that in its place, taking the state by a compare and swap for that time. Coming back is a safepoint too: the
+			thread takes its state again and waits while the phase is #code{prepare} or #code{ending}, before it writes a slot or makes an object.
+			Proposed; there is 1 thread today
 
 #section{Barrier}
 	#list(indexed: #t)
 		#item
-			Marking goes on while programs write. So a write of a slot by a thread whose copy of the phase is #code{prepare},
-			#code{mark} or #code{ending} first shades the value that the slot holds and the value that it gets
+			Marking goes on while programs write. So a write of a slot by a thread whose copy of the phase is
+			#code{mark} or #code{ending} first shades the value that the slot holds
 		#item
-			The old one, as another thread or the collector may not have reached what was only there. The new one, as the writer's
-			roots may not be shaded yet, and it could drop the value after the write
+			All that was held when the threads stood in #code{prepare} is to be marked, and the old value may be held by this slot alone. The value
+			that is written needs nothing: it was held then, or is black by birth
 		#item
 			In the other phases a write is the store alone, after a test of the copy of the phase, which is in the state of the thread
 		#item: A read has no barrier. A write of octets has none
 		#item
 			A new object needs none for its first values: its slots start empty, and each write to it is a write as any other
 		#item
-			2 writes to 1 slot at once: each shades what it read and what it wrote. A value that the other one wrote and that was never
-			read as old was shaded as new
+			2 writes to 1 slot at once: each shades what it read. A value that one wrote and the other never read was not in the slot when the
+			threads stood, so #ref{YH8.2} holds of it
 
 #section{Sweep}
 	#list(indexed: #t)
@@ -258,14 +260,14 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 			where it takes that phase (#ref{YH7.3}). So no thread makes an object in a span that is not swept, and no span is left out
 		#item
 			A span is swept by 1 thread, the one that took it from the list: lazily, when a cell of that class is asked for
-			(#ref{YH3.4}), or by a thread that needs memory (#ref{YH6.7})
+			(#ref{YH3.4}), or by a thread that needs memory (#ref{YH6.8})
 		#item
 			To sweep a span: each cell that is black becomes white, by an atomic #code{and}, and stays. Every other cell gets the header
 			0 and goes into the new list of free cells
 		#item: No object is grey at that time (#ref{YH6.5})
 		#item
 			So what a collection frees is found span by span, and a span whose class nobody asks for is swept only when memory
-			is short or the next collection wants to start (#ref{YH6.8})
+			is short or the next collection wants to start (#ref{YH6.9})
 
 #section{Needs}
 	What the levels below lack today
@@ -286,7 +288,8 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 #section{Open}
 	#list(prefix: "D")
 		#item
-			What the rest of the header is for (#ref{YH2.4}), and where the kind of an object is kept when there are more kinds than marks in the
+			What the rest of the header is for (#ref{YH2.4}). Planned, without a proposal yet: it names what holds the counts, and the 2nd word of
+			#ref{YH2.1} goes. And where the kind of an object is kept when there are more kinds than marks in the
 			counts: the kind 7, the opaque one and the sealed one are to be told apart
 		#item
 			Older items that this differs from, to be brought in line: #ref{YR11.1} has the kind and the counts in the header; #ref{YR14.8} has a
@@ -304,7 +307,7 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 			What #code{ref_new} promises a deterministic program (#ref{YR9.1}): with classes, a count of octets asked for doesn't say
 			whether a cell is there
 		#item
-			#code{wasip1} has no threads, and a build for 1 thread needs no atomic access, no #code{prepare} and no #code{ending}. Whether that is
+			#code{wasip1} has no threads, and a build for 1 thread needs no atomic access and no waiting in #code{prepare} and #code{ending}. Whether that is
 			1 source with the other
 		#item
 			Code made at run time (#ref{YR11.5}): a #code{code} value in a slot is skipped (#ref{YH1.2}), so nothing here keeps a unit of code or
