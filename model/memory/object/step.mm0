@@ -87,7 +87,8 @@ def ex_threads (G T: class) (.x: set): class = $ {x | x ∈ ex_E G ∧ ex_tid G 
 --| `D` is the greatest part of `A` that has, with each event, all that is before it in `po`
 def determined (G A D: class) (.d: set): wff = $ down_closed A (ex_po G) D ∧ ∀ d (down_closed A (ex_po G) d → d ⊆ D) $;
 --| The premises of (Re-Execute) on the determined events `D`: they are the greatest prefix of `G` in `F ↑ C`, all else
---| of `G` is of the threads that run again, `rpo` of `H` into an event out of `D` is from `D`, and guided steps make `H` from `G|D`
+--| of `G` is of the threads that run again, `rpo` of `H` into an event out of `D` is from `D`, and guided steps make `H`
+--| from `G|D`, a well formed configuration
 def re_start (G H C F D: class) (.x .y .s: set): wff = $ (D ⊆ image_class F C ∧ ex_E G = union_class D (ex_threads G (re_threads H D))) ∧
   (determined G (image_class F C) D ∧ ∀ x ∀ y (related (object_rpo H) x y ∧ y ∈ minus_class (ex_E H) D → x ∈ D)) ∧
   ∃ s (sub_graph s G D ∧ (config_wf s H C ∧ guided_reach H C s)) $;
@@ -125,7 +126,7 @@ theorem execute_result (G H: class) (e t: set) (L: class): $ execute G H e t L �
 theorem config_wf_wf (G H C: class): $ config_wf G H C → ex_wf G $;
 theorem related_guided_steps (H C: class) (g k: set) {e t l: set}:
   $ related (guided_steps H C) g k ↔ ∃ e ∃ t ∃ l guided_step H C g k e t l $;
---| No guided step makes a graph from itself
+--| A graph is made from itself, by 0 guided steps
 theorem guided_reach_refl (C: class) (h: set): $ guided_reach h C h $;
 theorem in_image_class (F C: class) (b: set) {x: set}: $ b ∈ image_class F C ↔ ∃ x (x ∈ C ∧ related F x b) $;
 theorem related_map_relation (F R: class) (a b: set) {x y: set}:

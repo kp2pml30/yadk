@@ -89,3 +89,4 @@ SX-r34-fin fast none bootstrap/sx-compiler/bridge/fin bootstrap/sx-compiler/brid
 SX-bridge-nat fast none bootstrap/sx-compiler/decode/nat/demo bootstrap/sx-compiler/decode/nat/demo.mm0
 SX-pilot fast none bootstrap/sx/pilot/sqrt bootstrap/sx/pilot/sqrt.mm0
 SX-full fast none bootstrap/sx-compiler/export/all bootstrap/sx-compiler/export/all.mm0
+memory-object fast none model/memory/tests/object model/memory/tests/object.mm0

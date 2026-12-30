@@ -1,0 +1,10 @@
+import "../object/step.mm0";
+
+theorem sw_is_hb (G: class) (a b: set): $ related (object_sw G) a b → related (object_hb G) a b $;
+theorem rpo_is_po (G: class) (a b: set): $ ex_wf G → related (object_rpo G) a b → related (ex_po G) a b $;
+theorem rhb_irreflexive (G: class) (a: set): $ object_consistent G → ¬ related (object_rhb G) a a $;
+theorem new_is_no_write (G: class) (a: set): $ a ∈ ex_N G → ¬ a ∈ ex_W G $;
+theorem reach_wf (P G: class): $ object_reach P G → ex_wf G $;
+--| The graph with no events is consistent, is made by each program and has no race
+theorem empty_object (P: class):
+  $ object_consistent empty_class ∧ (object_reach P empty_class ∧ ¬ racy empty_class (object_hb empty_class)) $;

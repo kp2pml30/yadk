@@ -1,0 +1,88 @@
+{
+	"spec": [
+		[
+			"all-of-hb-is-sw",
+			"$ object_sw G ⊆ object_hb G $",
+			"$ object_hb G ⊆ object_sw G $"
+		],
+		[
+			"rpo-of-any-graph",
+			"$ ex_wf G → object_rpo G ⊆ ex_po G $",
+			"$ object_rpo G ⊆ ex_po G $"
+		],
+		[
+			"new-is-access",
+			"$ a ∈ ex_N G → ¬ a ∈ ex_access G $",
+			"$ a ∈ ex_N G → a ∈ ex_access G $"
+		],
+		[
+			"slot-not-atomic",
+			"$ typed G → a ∈ ex_access G ∧ is_slot (ex_loc G a) → ¬ ex_ord G a = ord_na $",
+			"$ typed G → a ∈ ex_access G ∧ is_slot (ex_loc G a) → ex_ord G a = ord_na $"
+		],
+		[
+			"any-graph-made",
+			"$ object_reach P G → object_consistent G ∧ runs P G $",
+			"$ object_consistent G ∧ runs P G $"
+		],
+		[
+			"new-is-read",
+			"$ ¬ kind_read = kind_new ∧ ¬ kind_write = kind_new ∧ ¬ kind_fence = kind_new $",
+			"$ kind_read = kind_new ∧ ¬ kind_write = kind_new ∧ ¬ kind_fence = kind_new $"
+		]
+	],
+	"source": [
+		[
+			"rhb-with-itself",
+			[
+				[
+					"model/memory/tests/object.scm",
+					"(by taut c k e)",
+					"(by taut c k)"
+				]
+			],
+			"model/memory/tests/object",
+			"rhb_irreflexive",
+			"it does not follow"
+		],
+		[
+			"sw-out-of-hb",
+			[
+				[
+					"model/memory/object/c20.scm",
+					"related (object_sw G) x y → related (object_hb G) x y\" (by taut u b)",
+					"related (object_sw G) x y → related (object_hb G) x y\" (by taut u)"
+				]
+			],
+			"model/memory/object/c20",
+			"object_sw_sub_hb",
+			"it does not follow"
+		],
+		[
+			"empty-not-fresh",
+			[
+				[
+					"model/memory/object/c20.scm",
+					"(by taut w nw ty fr co fe s1 s2 s3 s4 da d)",
+					"(by taut w nw ty co fe s1 s2 s3 s4 da d)"
+				]
+			],
+			"model/memory/object/c20",
+			"object_consistent_empty",
+			"it does not follow"
+		],
+		[
+			"re-execute-to-any-graph",
+			[
+				[
+					"model/memory/object/step.scm",
+					"(by taut s x3 r3 m)",
+					"(by taut s x3 m)"
+				]
+			],
+			"model/memory/object/step",
+			"kept_step",
+			"it does not follow"
+		]
+	]
+}
