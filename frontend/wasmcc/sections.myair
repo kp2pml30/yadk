@@ -201,7 +201,8 @@
 			# it is the one to run if the octets are the same and no more
 			(when (<= n 8)
 				(let octets (if (= n 0) 0 (int_lshrBy (int_shlBy (mem_raw_load name 8 na) (- 64 (* n 8))) (- 64 (* n 8)))))
-				(when (= octets (entry export)) (state! run-func (+ i 1)))))
+				# a 0 at the end of the name is lost in the word
+				(when (if (= octets (entry export)) (if (= n 0) 1 (!= (int_lshrBy octets (- (* n 8) 8)) 0)) 0) (state! run-func (+ i 1)))))
 		(each-export (- left 1))))
 (block start-section (A)
 	(let i (call read-unsigned (A)))

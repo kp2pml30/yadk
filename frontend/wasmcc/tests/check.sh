@@ -66,6 +66,7 @@ for f in $tests/programs/*.wat; do cp -- "$f" "$dir/in.wat"; same "$f" program "
 bash $tests/ops.sh >"$dir/in.wat"; same ops.sh program /dev/null; count=$((count + 1))
 bash $tests/large.sh 300 >"$dir/in.wat"; same large.sh driver /dev/null --invoke run; count=$((count + 1))
 echo '(module (func (export "other") (unreachable)))' >"$dir/in.wat"; same "without _start" program /dev/null; count=$((count + 1))
+echo '(module (import "wasi_snapshot_preview1" "proc_exit" (func $exit (param i32))) (memory (export "memory") 0) (func (export "_start") (call $exit (i32.const 3))) (func (export "_start\00") (call $exit (i32.const 5))))' >"$dir/in.wat"; same "a name with a 0 behind _start" program /dev/null; count=$((count + 1))
 ((wrong == 0)) || fail "$wrong of $count modules differ from wasmtime"
 echo "wasmcc: $count modules do the same as in wasmtime"
 
@@ -93,6 +94,30 @@ find "$dir/cache" -type f -printf '%p %T@\n' | cmp - "$dir/cached" || fail "wasm
 (($(wc -l <"$dir/cached") == 1)) || fail "wasmrun.sh: not 1 file in the cache"
 run_cached "$dir/other.wasm"
 ((got == 1)) && [[ $(<"$dir/got") == *"other.wasm: octet "* ]] || fail "wasmrun.sh: status $got for a refusal, $(<"$dir/got")"
+# without a compiler nothing runs, not even what the cache has
+mkdir "$dir/no-parts"
+got=0
+YA_ELAB=/nonexistent WASMCC_DIR=$dir/no-parts WASMRUN_CACHE=$dir/cache frontend/wasmcc/wasmrun.sh "$dir/in.wasm" >"$dir/got" 2>&1 || got=$?
+((got != 0 && got != 3)) || fail "wasmrun.sh: status $got without a compiler"
+# a link to it from elsewhere, and a module that is another one after its hash was taken: the cache must not have the 2nd one as the 1st one
+ends_with() {
+	echo "(module (import \"wasi_snapshot_preview1\" \"proc_exit\" (func \$exit (param i32))) (memory (export \"memory\") 0) (func (export \"_start\") (call \$exit (i32.const $1))))" >"$dir/ends.wat"
+	"$WASM_TOOLS" parse "$dir/ends.wat" -o "$2"
+}
+mkdir "$dir/bin"
+ln -s -- "$PWD/frontend/wasmcc/wasmrun.sh" "$dir/bin/wasmrun"
+printf '#!/usr/bin/env bash\n%q "$@"\necho >>%q\n(($(wc -l <%q) != 2)) || cp -- %q %q\n' "$(command -v sha256sum)" "$dir/hashes" "$dir/hashes" "$dir/ends8.wasm" "$dir/ends.wasm" >"$dir/bin/sha256sum"
+chmod +x "$dir/bin/sha256sum"
+ends_with 7 "$dir/ends7.wasm"
+ends_with 8 "$dir/ends8.wasm"
+cp -- "$dir/ends7.wasm" "$dir/ends.wasm"
+got=0
+PATH=$dir/bin:$PATH WASMCC_DIR=$parts WASMRUN_CACHE=$dir/cache "$dir/bin/wasmrun" "$dir/ends.wasm" >"$dir/got" 2>&1 || got=$?
+((got == 8)) || fail "wasmrun.sh: status $got of a module that changed, $(<"$dir/got")"
+for i in 7 8; do
+	run_cached "$dir/ends$i.wasm"
+	((got == i)) || fail "wasmrun.sh: status $got, not $i, behind a module that changed"
+done
 echo "wasmcc: wasmrun.sh: OK"
 
 bash $tests/hostile.sh "$parts"

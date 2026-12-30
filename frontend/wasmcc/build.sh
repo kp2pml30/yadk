@@ -18,13 +18,24 @@ build_runtime() {
 build_program() {
 	build_runtime "$1" _start libs/yair/yart/copy/copy.myair libs/yair/yart/files/{layout,linux_amd64,files}.myair libs/yair/wasip1/wasip1.myair $wasmcc/program.myair
 }
-# FRONT RUNTIME BASELINE IN OUT: the status of the first one that fails; a refusal is a line on stderr
+# DIR: what is missing of the parts `front`, `program` and `baseline`. Each comes to its place by `mv`, so 2 runs at the same time do no harm
+build_parts() {
+	local dir part
+	if [[ -x $1/front && -s $1/program && -x $1/baseline ]]; then return; fi
+	lisp=${YA_ELAB:-$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab}
+	dir=$(mktemp -d -p "$1")
+	for part in front program baseline; do
+		[[ -s $1/$part ]] || { "build_$part" "$dir/$part" && mv -T -- "$dir/$part" "$1/$part"; } || { rm -rf -- "$dir"; return 1; }
+	done
+	rm -rf -- "$dir"
+}
+# FRONT RUNTIME BASELINE IN OUT [NAME]: the status of the first one that fails; a refusal is a line on stderr, about the NAME
 compile_module() {
 	local line at why got=0
 	cat -- "$2" "$4" | "$1" >"$5.records" 2>"$5.refused" || got=$?
 	if ((got == 1)); then
 		line=$(<"$5.refused") at=$((16#${line:0:14})) why=$((16#${line:14:2}))
-		echo "$4: octet $at: $(sed -n "s/^(define [^ ]* $why) # //p" $wasmcc/reasons.myair)" >&2
+		echo "${6:-$4}: octet $at: $(sed -n "s/^(define [^ ]* $why) # //p" $wasmcc/reasons.myair)" >&2
 	elif ((got != 0)); then cat -- "$5.refused" >&2; fi
 	((got != 0)) || "$3" <"$5.records" >"$5" || got=$?
 	rm -f -- "$5.records" "$5.refused"
