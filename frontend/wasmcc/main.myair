@@ -78,6 +78,7 @@
 	(set h header version 1)
 	(set h header blocks (state blocks))
 	(set h header rank 1)
+	(set h header fast 1)
 	(let n (- (state put) h))
 	(loop drain ((i 0))
 		(when (< i n)

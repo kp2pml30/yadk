@@ -44,6 +44,51 @@
 			"iriw-readers-that-agree",
 			"related (ex_rf g) mz u40",
 			"related (ex_rf g) u2 u40"
+		],
+		[
+			"mp-sync-with-a-race",
+			"raw_consistent mp_sync_graph ∧ ¬ raw_ub mp_sync_graph $",
+			"raw_consistent mp_sync_graph ∧ raw_ub mp_sync_graph $"
+		],
+		[
+			"race-with-no-race",
+			"theorem race_ub: $ raw_ub race_graph $",
+			"theorem race_ub: $ ¬ raw_ub race_graph $"
+		],
+		[
+			"cas-ok-reads-the-init-write",
+			"related (ex_po g) u4 u8 ∧ related (ex_rf g) u4 u8))) $",
+			"related (ex_po g) u4 u8 ∧ related (ex_rf g) mz u8))) $"
+		],
+		[
+			"cas-fail-of-a-plain-read",
+			"theorem cas_fail_exclusive: $ ex_excl cas_fail_graph u4 = excl_yes $",
+			"theorem cas_fail_exclusive: $ ex_excl cas_fail_graph u4 = excl_no $"
+		],
+		[
+			"sb-fence-one-reads-the-other-write",
+			"ex_val sb_fence_one_graph u8 = mz ∧",
+			"ex_val sb_fence_one_graph u8 = u1 ∧"
+		],
+		[
+			"lb-dep-one-with-2-dependencies",
+			"imm_data lb_dep_one_graph = adjoin_class empty_class (pair u2 u4) ∧",
+			"imm_data lb_dep_one_graph = adjoin_class (adjoin_class empty_class (pair u2 u4)) (pair u8 u10) ∧"
+		],
+		[
+			"update-ok-writes-zero",
+			"ex_val update_ok_graph u4 = u1 $",
+			"ex_val update_ok_graph u4 = mz $"
+		],
+		[
+			"update-fail-with-a-race",
+			"raw_consistent update_fail_graph ∧ ¬ raw_ub update_fail_graph $",
+			"raw_consistent update_fail_graph ∧ raw_ub update_fail_graph $"
+		],
+		[
+			"coherent-by-a-bound-of-any-eco",
+			"$ related H x y → ¬ y = x ∧ ¬ related (imm_eco G) y x $ > $ imm_coherent G $",
+			"$ related H x y → ¬ y = x $ > $ imm_coherent G $"
 		]
 	],
 	"source": [
@@ -207,6 +252,182 @@
 			],
 			"model/memory/litmus/iriw",
 			"iriwg_total"
+		],
+		[
+			"mp-sync-without-acquire",
+			[
+				[
+					"model/memory/litmus/mp_sync.mm0",
+					"u8 u2 kind_read u1 ord_acq u1 excl_no)",
+					"u8 u2 kind_read u1 ord_rlx u1 excl_no)"
+				],
+				[
+					"model/memory/litmus/mp_sync.scm",
+					"u8 u2 kind_read u1 ord_acq u1 excl_no)",
+					"u8 u2 kind_read u1 ord_rlx u1 excl_no)"
+				],
+				[
+					"model/memory/litmus/mp_sync.scm",
+					"(8 2 r 1 1 acq)",
+					"(8 2 r 1 1 rlx)"
+				]
+			],
+			"model/memory/litmus/mp_sync",
+			"mp_sync_allowed"
+		],
+		[
+			"race-with-a-release-and-an-acquire",
+			[
+				[
+					"model/memory/litmus/race.mm0",
+					"u4 u1 kind_write u1 ord_rlx u1 excl_no)\n  u8 u2 kind_read u1 ord_rlx u1 excl_no)",
+					"u4 u1 kind_write u1 ord_rel u1 excl_no)\n  u8 u2 kind_read u1 ord_acq u1 excl_no)"
+				],
+				[
+					"model/memory/litmus/race.scm",
+					"u4 u1 kind_write u1 ord_rlx u1 excl_no) u8 u2 kind_read u1 ord_rlx u1 excl_no)",
+					"u4 u1 kind_write u1 ord_rel u1 excl_no) u8 u2 kind_read u1 ord_acq u1 excl_no)"
+				],
+				[
+					"model/memory/litmus/race.scm",
+					"(4 1 w 1 1) (8 2 r 1 1)",
+					"(4 1 w 1 1 rel) (8 2 r 1 1 acq)"
+				]
+			],
+			"model/memory/litmus/race",
+			"race_ub"
+		],
+		[
+			"cas-ok-an-update-of-a-plain-write",
+			[
+				[
+					"model/memory/litmus/cas_ok.mm0",
+					"u4 u1 kind_write mz ord_rlx u1 excl_yes)",
+					"u4 u1 kind_write mz ord_rlx u1 excl_no)"
+				],
+				[
+					"model/memory/litmus/cas_ok.scm",
+					"u4 u1 kind_write mz ord_rlx u1 excl_yes)",
+					"u4 u1 kind_write mz ord_rlx u1 excl_no)"
+				],
+				[
+					"model/memory/litmus/cas_ok.scm",
+					"(4 1 w 0 1 rlx x)",
+					"(4 1 w 0 1 rlx)"
+				]
+			],
+			"model/memory/litmus/cas_ok",
+			"casg_rmw_at"
+		],
+		[
+			"cas-fail-an-exclusive-write-alone",
+			[
+				[
+					"model/memory/litmus/cas_fail.mm0",
+					"u2 u1 kind_write mz ord_rlx u1 excl_no)",
+					"u2 u1 kind_write mz ord_rlx u1 excl_yes)"
+				],
+				[
+					"model/memory/litmus/cas_fail.scm",
+					"u2 u1 kind_write mz ord_rlx u1 excl_no)",
+					"u2 u1 kind_write mz ord_rlx u1 excl_yes)"
+				],
+				[
+					"model/memory/litmus/cas_fail.scm",
+					"(2 1 w 0 1)",
+					"(2 1 w 0 1 rlx x)"
+				]
+			],
+			"model/memory/litmus/cas_fail",
+			"casfg_wf_rmw"
+		],
+		[
+			"sb-fence-one-a-fence-that-is-rlx",
+			[
+				[
+					"model/memory/litmus/sb_fence_one.mm0",
+					"u4 u1 kind_fence mz ord_sc mz excl_no)",
+					"u4 u1 kind_fence mz ord_rlx mz excl_no)"
+				],
+				[
+					"model/memory/litmus/sb_fence_one.scm",
+					"u4 u1 kind_fence mz ord_sc mz excl_no)",
+					"u4 u1 kind_fence mz ord_rlx mz excl_no)"
+				],
+				[
+					"model/memory/litmus/sb_fence_one.scm",
+					"(4 1 f 0 0 sc)",
+					"(4 1 f 0 0 rlx)"
+				]
+			],
+			"model/memory/litmus/sb_fence_one",
+			"sbfg_imm_wf"
+		],
+		[
+			"lb-dep-one-with-2-dependencies",
+			[
+				[
+					"model/memory/litmus/lb_dep_one.mm0",
+					"put_data (put_mo (put_mo (put_rf (put_rf lb_dep_one_po u10 u2) u4 u8) mz u10) u1 u4) u2 u4 $",
+					"put_data (put_data (put_mo (put_mo (put_rf (put_rf lb_dep_one_po u10 u2) u4 u8) mz u10) u1 u4) u2 u4) u8 u10 $"
+				],
+				[
+					"model/memory/litmus/lb_dep_one.scm",
+					"put_data (put_mo (put_mo (put_rf (put_rf lb_dep_one_po u10 u2) u4 u8) mz u10) u1 u4) u2 u4\")",
+					"put_data (put_data (put_mo (put_mo (put_rf (put_rf lb_dep_one_po u10 u2) u4 u8) mz u10) u1 u4) u2 u4) u8 u10\")"
+				],
+				[
+					"model/memory/litmus/lb_dep_one.scm",
+					"((2 4))",
+					"((2 4) (8 16))"
+				]
+			],
+			"model/memory/litmus/lb_dep_one",
+			"lbdg_ar_irr"
+		],
+		[
+			"update-ok-an-update-of-2-locations",
+			[
+				[
+					"model/memory/litmus/update_ok.mm0",
+					"u4 u1 kind_write mz ord_rlx u1 excl_yes $",
+					"u4 u1 kind_write u1 ord_rlx u1 excl_yes $"
+				],
+				[
+					"model/memory/litmus/update_ok.scm",
+					"u4 u1 kind_write mz ord_rlx u1 excl_yes\")",
+					"u4 u1 kind_write u1 ord_rlx u1 excl_yes\")"
+				],
+				[
+					"model/memory/litmus/update_ok.scm",
+					"(4 1 w 0 1 rlx x)",
+					"(4 1 w 1 1 rlx x)"
+				]
+			],
+			"model/memory/litmus/update_ok",
+			"upg_rmw_at"
+		],
+		[
+			"update-fail-a-read-of-another-value",
+			[
+				[
+					"model/memory/litmus/update_fail.mm0",
+					"u2 u1 kind_read mz ord_rlx mz excl_yes $",
+					"u2 u1 kind_read mz ord_rlx u1 excl_yes $"
+				],
+				[
+					"model/memory/litmus/update_fail.scm",
+					"u2 u1 kind_read mz ord_rlx mz excl_yes\")",
+					"u2 u1 kind_read mz ord_rlx u1 excl_yes\")"
+				],
+				[
+					"model/memory/litmus/update_fail.scm",
+					"(2 1 r 0 0 rlx x)",
+					"(2 1 r 0 1 rlx x)"
+				]
+			],
+			"model/memory/litmus/update_fail",
+			"upfg_reads"
 		]
 	]
 }

@@ -3,6 +3,14 @@ import "../litmus/sb.mm0";
 import "../litmus/mp.mm0";
 import "../litmus/w22.mm0";
 import "../litmus/iriw.mm0";
+import "../litmus/mp_sync.mm0";
+import "../litmus/race.mm0";
+import "../litmus/cas_ok.mm0";
+import "../litmus/cas_fail.mm0";
+import "../litmus/sb_fence_one.mm0";
+import "../litmus/lb_dep_one.mm0";
+import "../litmus/update_ok.mm0";
+import "../litmus/update_fail.mm0";
 
 --| Raw memory allows load buffering without dependencies: there is a consistent graph with no undefined behaviour
 --| where the read 2 reads from the write 10 (in hexadecimal) of another thread, and is before the write 4 of its thread,
@@ -31,3 +39,44 @@ theorem w22_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
 theorem iriw_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
   (((related (ex_po g) u8 u10 ∧ related (ex_rf g) u2 u8) ∧ related (ex_rf g) u1 u10) ∧
   ((related (ex_po g) u20 u40 ∧ related (ex_rf g) u4 u20) ∧ related (ex_rf g) mz u40))) $;
+--| Raw memory allows message passing done right, and it has no undefined behaviour: there is a consistent graph with no
+--| race where the non-atomic write 2 of the thread 1 is before the release write 4, which the acquire read 8 reads from,
+--| and the non-atomic read 10 (in hexadecimal) of the thread 2 after it reads from the write 2
+theorem mp_sync_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
+  ((((related (ex_po g) u2 u4 ∧ related (ex_rf g) u4 u8) ∧ (related (ex_po g) u8 u10 ∧ related (ex_rf g) u2 u10)) ∧
+  ((ex_ord g u2 = ord_na ∧ ex_ord g u4 = ord_rel) ∧ (ex_ord g u8 = ord_acq ∧ ex_ord g u10 = ord_na))) ∧
+  (ex_tid g u2 = u1 ∧ ex_tid g u10 = u2))) $;
+--| A data race is undefined behaviour: there is a graph with `raw_ub` of the same shape, where the write 4 and the read 8
+--| are `rlx`, and happens-before orders the write 2 and the read 10 neither way
+theorem race_exists {g: set}: $ ∃ g (raw_ub g ∧
+  ((((related (ex_po g) u2 u4 ∧ related (ex_rf g) u4 u8) ∧ (related (ex_po g) u8 u10 ∧ related (ex_rf g) u2 u10)) ∧
+  ((ex_ord g u2 = ord_na ∧ ex_ord g u4 = ord_rlx) ∧ (ex_ord g u8 = ord_rlx ∧ ex_ord g u10 = ord_na))) ∧
+  ((ex_tid g u2 = u1 ∧ ex_tid g u10 = u2) ∧ (¬ related (imm_hb g) u2 u10 ∧ ¬ related (imm_hb g) u10 u2)))) $;
+--| Raw memory allows a compare and swap that succeeds: there is a consistent graph with no undefined behaviour where the
+--| update of the read 2 and the write 4 reads from the write 0, and the read 8 after it reads from the update
+theorem cas_ok_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
+  ((related (ex_rmw g) u2 u4 ∧ related (ex_rf g) mz u2) ∧ (related (ex_po g) u4 u8 ∧ related (ex_rf g) u4 u8))) $;
+--| Raw memory allows a compare and swap that fails: there is a consistent graph with no undefined behaviour and no update
+--| where the exclusive read 4 reads from the write 2
+theorem cas_fail_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
+  ((related (ex_rf g) u2 u4 ∧ ex_rmw g = empty_class) ∧ ex_excl g u4 = excl_yes)) $;
+--| Raw memory allows store buffering with 1 fence: there is a consistent graph with no undefined behaviour where the thread
+--| of the write 2 has the `sc` fence 4 before its read 8, the other thread has the write 10 (in hexadecimal, as the next) and
+--| then the read 20, and each read reads from a write before the write of the other thread in `mo`. `sb_sc_forbidden` of
+--| `litmus/raw.mm0` has 2 fences, so here no `sc` fence is between 10 and 20
+theorem sb_fence_one_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
+  ((((related (ex_po g) u2 u4 ∧ related (ex_po g) u4 u8) ∧ related (ex_po g) u10 u20) ∧
+  ((related (ex_rf g) u1 u8 ∧ related (ex_mo g) u1 u10) ∧ (related (ex_rf g) mz u20 ∧ related (ex_mo g) mz u2))) ∧
+  (ex_kind g u4 = kind_fence ∧ ex_ord g u4 = ord_sc))) $;
+--| Raw memory allows load buffering with 1 dependency: there is a consistent graph with no undefined behaviour of the shape
+--| of `lb_exists` where the write 4 depends on the read 2 and that is the only dependency. `lb_data_forbidden` of
+--| `litmus/raw.mm0` has 2
+theorem lb_dep_one_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
+  (((related (imm_data g) u2 u4 ∧ related (ex_rf g) u10 u2) ∧ (related (ex_po g) u8 u10 ∧ related (ex_rf g) u4 u8)) ∧
+  (imm_data g = adjoin_class empty_class (pair u2 u4) ∧
+  ((imm_addr g = empty_class ∧ imm_ctrl g = empty_class) ∧ imm_casdep g = empty_class)))) $;
+--| Raw memory allows an update alone, and an exclusive read alone, each reading from the write 0
+theorem update_ok_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
+  (related (ex_rmw g) u2 u4 ∧ (related (ex_rf g) mz u2 ∧ related (ex_mo g) mz u4))) $;
+theorem update_fail_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
+  ((related (ex_rf g) mz u2 ∧ ex_rmw g = empty_class) ∧ ex_excl g u2 = excl_yes)) $;
