@@ -43,7 +43,22 @@ same() {
 
 count=0
 for f in $tests/modules/*.wat; do cp -- "$f" "$dir/in.wat"; same "$f" driver /dev/null --invoke run; count=$((count + 1)); done
-while IFS= read -r text; do echo "$text" >"$dir/in.wat"; same "$text" driver /dev/null --invoke run; count=$((count + 1)); done <$tests/traps.txt
+# each op from a float to an integer with a NaN, an infinity and the first floats that have no integer of the type
+conversions() {
+	local f i s x
+	for f in f32 f64; do for i in i32 i64; do for s in s u; do
+		case $f:$i:$s in
+			f32:i32:s) x='-2147483904 2147483648' ;;
+			f64:i32:s) x='-2147483649 2147483648' ;;
+			*:i32:u) x='-1 4294967296' ;;
+			f32:i64:s) x='-9223373136366403584 9223372036854775808' ;;
+			f64:i64:s) x='-9223372036854777856 9223372036854775808' ;;
+			*:i64:u) x='-1 18446744073709551616' ;;
+		esac
+		for x in nan -inf $x; do echo "(module (func (export \"run\") (result $i) ($i.trunc_${f}_$s ($f.const $x))))"; done
+	done; done; done
+}
+while IFS= read -r text; do echo "$text" >"$dir/in.wat"; same "$text" driver /dev/null --invoke run; count=$((count + 1)); done < <(cat $tests/traps.txt; conversions)
 # more than a pipe has at once
 head -c 300001 /dev/zero | tr '\0' 'x' >"$dir/stdin"
 printf 'a text\nwith lines\n' >>"$dir/stdin"

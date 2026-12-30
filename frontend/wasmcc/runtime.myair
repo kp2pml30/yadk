@@ -30,6 +30,7 @@
 (block trap-signature () (jump trapped ((chars "indirect") (chars " call ty") (chars "pe misma") (chars "tch") 0 0 27)))
 (block trap-overflow () (jump trapped ((chars "integer ") (chars "overflow") 0 0 0 0 16)))
 (block trap-divide () (jump trapped ((chars "integer ") (chars "divide b") (chars "y zero") 0 0 0 22)))
+(block trap-conversion () (jump trapped ((chars "invalid ") (chars "conversi") (chars "on to in") (chars "teger") 0 0 29)))
 (block trap-stack () (jump trapped ((chars "call sta") (chars "ck exhau") (chars "sted") 0 0 0 20)))
 # there is no memory for the instance or an object of the start
 (block no-memory () (linux_amd64_exit 2))

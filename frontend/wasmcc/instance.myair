@@ -18,7 +18,7 @@
 # What comes in front of the records of the runtime: how many octets these are, their blocks, the numbers of the blocks with the names of the fields, and the name of
 # the export that the program runs. runtime.scm reads this form
 (struct entries octets blocks
-	trap-unreachable trap-memory trap-table trap-null trap-signature trap-overflow trap-divide trap-stack no-memory
+	trap-unreachable trap-memory trap-table trap-null trap-signature trap-overflow trap-divide trap-conversion trap-stack no-memory
 	zero-locals memory-grow count-leading-32 count-trailing-32 count-ones-32 count-leading-64 count-trailing-64 count-ones-64
 	# goes on with the address of `needs`
 	link

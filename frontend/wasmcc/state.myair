@@ -93,6 +93,17 @@
 (define op-get-octets 77)
 (define op-put-octets 78)
 (define op-new 79)
+# those on floats, and some of the numbers that say which one it is
+(define op-float-1 121)
+(define op-float-2 122)
+(define op-float-compare 123)
+(define op-float-to 124)
+(define float-ne 1)
+(define float-le 4)
+(define float-ge 5)
+(define float-to-signed 2)
+(define float-to-unsigned 3)
+(define float-resize 4)
 (define any-type (<< 1 63))
 
 # The names of a block: its parameters, the 3rd one only behind a call that gives a name; 2 that are set again and again, and those that are taken in turn. An op of WASM
@@ -144,7 +155,7 @@
 	controls control
 	# whether the place can be reached; the number of the run, which is a block of the output, and the next name in it; and the op at work
 	live run names op
-	(section-rows (* 12 8)) (rows (* 69 8)) (ways (* 16 8)) (ops (* 192 8))
+	(section-rows (* 12 8)) (rows (* 69 8)) (ways (* 18 8)) (ops (* 192 8))
 	(octet-frame 64) (read-unsigned-frame 64) (read-signed-frame 64) (read-type-frame 64) (read-name-frame 64) (read-limits-frame 64) (name-end-frame 64) (constant-frame 64)
 	(next-node-frame 64) (read-table-frame 64) (read-memory-frame 64) (read-global-frame 64) (add-func-frame 64)
 	(lack-frame 64) (record-frame 128) (made-frame 128) (with-list-frame 128) (put-frame 128) (go-frame 64)
