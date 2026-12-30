@@ -591,9 +591,9 @@
 				(n1 #"∀ m (ym_maps G c m → m ∈ ex_init G ∧ related (ex_mo G) m u) → (ym_maps G c n → n ∈ ex_init G ∧ related (ex_mo G) n u)" (by inst n0 n))
 				(v0 #"∀ v (ym_unmaps G c v ∧ related (ex_mo G) n v → related (imm_hb G) a v) → ∀ v (ym_unmaps G c v ∧ related (ex_mo G) n v → related (imm_hb G) a v)" Lid)
 				(v1 #"∀ v (ym_unmaps G c v ∧ related (ex_mo G) n v → related (imm_hb G) a v) → (ym_unmaps G c u ∧ related (ex_mo G) n u → related (imm_hb G) a u)" (by inst v0 u))
-				(k #"(ym_unmaps G c u ∧ ¬ related (imm_hb G) a u) ∧ ∀ m (ym_maps G c m → m ∈ ex_init G ∧ related (ex_mo G) m u) → ((ym_maps G c n ∧ related (imm_hb G) n a) ∧ ∀ v (ym_unmaps G c v ∧ related (ex_mo G) n v → related (imm_hb G) a v) → ¬ T.)" (by taut n1 v1))
-				(k1 #"(ym_unmaps G c u ∧ ¬ related (imm_hb G) a u) ∧ ∀ m (ym_maps G c m → m ∈ ex_init G ∧ related (ex_mo G) m u) → (∃ n ((ym_maps G c n ∧ related (imm_hb G) n a) ∧ ∀ v (ym_unmaps G c v ∧ related (ex_mo G) n v → related (imm_hb G) a v)) → ¬ T.)" (!! opsElim n k))
-				(d #"ym_live G M c a → (value_defined M c ∧ ∀ v (ym_unmaps G c v → related (imm_hb G) a v)) ∨ ∃ n ((ym_maps G c n ∧ related (imm_hb G) n a) ∧ ∀ v (ym_unmaps G c v ∧ related (ex_mo G) n v → related (imm_hb G) a v))" Lid)
+				(k #"(ym_unmaps G c u ∧ ¬ related (imm_hb G) a u) ∧ ∀ m (ym_maps G c m → m ∈ ex_init G ∧ related (ex_mo G) m u) → ((ym_maps G c n ∧ related (raw_seen G) n a) ∧ ∀ v (ym_unmaps G c v ∧ related (ex_mo G) n v → related (imm_hb G) a v) → ¬ T.)" (by taut n1 v1))
+				(k1 #"(ym_unmaps G c u ∧ ¬ related (imm_hb G) a u) ∧ ∀ m (ym_maps G c m → m ∈ ex_init G ∧ related (ex_mo G) m u) → (∃ n ((ym_maps G c n ∧ related (raw_seen G) n a) ∧ ∀ v (ym_unmaps G c v ∧ related (ex_mo G) n v → related (imm_hb G) a v)) → ¬ T.)" (!! opsElim n k))
+				(d #"ym_live G M c a → (value_defined M c ∧ ∀ v (ym_unmaps G c v → related (imm_hb G) a v)) ∨ ∃ n ((ym_maps G c n ∧ related (raw_seen G) n a) ∧ ∀ v (ym_unmaps G c v ∧ related (ex_mo G) n v → related (imm_hb G) a v))" Lid)
 				(by taut i k1 d)))
 		(theorem F pub raw_loose_access ((G M class) (a c u set) (bound m set))
 			#"value_defined M c ∧ (raw_own G a ∧ ym_touches G c a) ∧ (ym_unmaps G c u ∧ ¬ related (imm_hb G) a u) ∧ ∀ m (ym_maps G c m → m ∈ ex_init G ∧ related (ex_mo G) m u) → ym_loose G M"

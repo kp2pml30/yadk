@@ -62,15 +62,16 @@ A graph has the same dependencies between the events of 1 thread, and `raw` forb
 | A thread that has not ended and has no step, such as at an access of memory that is not mapped or not aligned | `ym_stuck` |
 | A division without a result, or a word that is not the address of a block with the asked parameter types | `ym_wrong` |
 | An access of octets that no call maps in the run, and the start doesn't | `ym_stuck`, with the memory `ym_ever G M` |
-| An access of octets that are mapped, but not then: no call that maps them happens before it, or it doesn't happen before a later call that unmaps them | `ym_loose` |
+| An access of octets that are mapped, but not then: no call that maps them comes before it by `raw_seen`, or it doesn't happen before a later call that unmaps them | `ym_loose` |
 | `munmap` of octets that are not mapped | `ym_wrong` |
 | `munmap` of an address or a length that is not a multiple of 4096 | `ym_stuck` |
 
 A load is stale if it is after a store to an overlapping location, and no store to its own location is between them: `raw` takes the value of a load from 1 store of the same location.
 So a thread may use memory by `na` and then by atomic accesses, or the other way, if after the change it stores before it loads.
 That holds of fresh memory of `mmap` too: its zeros are octets, so an atomic load of a word there needs a store of the word first.
-The zeros are stored after the update of `ym_space`. So a thread that got the address by `rlx`, or by an address dependency on a `rlx` load, has undefined behaviour
-when it uses or unmaps the memory: `ym_loose` and `raw_reuse` ask for `hb`, not for the publication of `raw`. The heap of objects will need more here if it grows while threads run
+The zeros are stored after the update of `ym_space`. A thread that got the address by an address dependency on a `rlx` load of a `rel` store, which came after the zeros,
+may use the memory: `ym_loose` and `raw_reuse` ask for `raw_seen`, which has this publication. One that got it by `rlx` alone, without `rel` at the store, may not.
+To unmap the memory takes `hb` from each access of it
 After a false obligation of `ym_wrong` the thread goes on with any value, so that a later store doesn't seem to depend on the operands.
 `ym_wf` asks that the program has a layout and each thread a block. A program that is not so may have no run, and then no undefined behaviour: a theorem on programs takes `ym_wf` as a premise.
 No test shows a whole run with a fence, with a system call, with more than 1 thread, with a race or with `raw_reuse`: `tests/{atomics,mapping,io}` have threads alone, and `tests/events` says of any graph with such accesses when `raw_reuse` holds

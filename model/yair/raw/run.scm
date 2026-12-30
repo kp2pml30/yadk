@@ -26,7 +26,7 @@
 		(def F ym_touches ((G A class) (a set) (dummy p k set)) wff
 			#"ex_loc G a = ym_octet A ∨ ∃ p ∃ k (ex_loc G a = ym_word p k ∧ A ∈ ym_window p k)")
 		(def F ym_live ((G M A class) (a set) (dummy m u set)) wff
-			#"(value_defined M A ∧ ∀ u (ym_unmaps G A u → related (imm_hb G) a u)) ∨ ∃ m ((ym_maps G A m ∧ related (imm_hb G) m a) ∧ ∀ u (ym_unmaps G A u ∧ related (ex_mo G) m u → related (imm_hb G) a u))")
+			#"(value_defined M A ∧ ∀ u (ym_unmaps G A u → related (imm_hb G) a u)) ∨ ∃ m ((ym_maps G A m ∧ related (raw_seen G) m a) ∧ ∀ u (ym_unmaps G A u ∧ related (ex_mo G) m u → related (imm_hb G) a u))")
 		(def F ym_loose ((G M class) (dummy x a set)) wff
 			#"∃ x ∃ a ((raw_own G x ∧ ym_touches G a x) ∧ ¬ ym_live G M a x)")
 		(def F ym_no_strong ((G class)) wff
