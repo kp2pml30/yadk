@@ -1,0 +1,42 @@
+{
+	"spec": [
+		[
+			"path-into-a-read",
+			"v u ∧ (u ∈ ex_W G ∨ u ∈ ex_F G) → v = u ∨ related (closure (imm_ar G)) v u $",
+			"v u ∧ (u ∈ ex_W G ∨ u ∈ ex_R G) → v = u ∨ related (closure (imm_ar G)) v u $"
+		],
+		[
+			"ar-against-hb",
+			"(x ∈ ex_F G ∧ y ∈ ex_F G) ∧ related (imm_hb G) x y → related (closure (imm_ar G)) x y $",
+			"(x ∈ ex_F G ∧ y ∈ ex_F G) ∧ related (imm_hb G) x y → related (closure (imm_ar G)) y x $"
+		]
+	],
+	"source": [
+		[
+			"into-a-fence-without-bob",
+			[
+				[
+					"model/memory/raw/paths.scm",
+					"(by taut dp da fa)",
+					"(by taut dp da)"
+				]
+			],
+			"model/memory/raw/paths",
+			"pa_land",
+			"it does not follow"
+		],
+		[
+			"fence-to-itself-without-coherence",
+			[
+				[
+					"model/memory/raw/paths.scm",
+					"(by taut pt ld rc cg ch eq)",
+					"(by taut pt ld rc cg eq)"
+				]
+			],
+			"model/memory/raw/paths",
+			"imm_fence_hb_ar",
+			"it does not follow"
+		]
+	]
+}

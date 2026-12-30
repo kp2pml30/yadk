@@ -1,0 +1,8 @@
+import "../raw/paths.mm0";
+
+--| No step of `ar` goes back from a fence to a fence that is before it in happens-before
+theorem fence_hb_not_back (G: class) (x y: set):
+  $ imm_consistent G → (x ∈ ex_F G ∧ y ∈ ex_F G) ∧ related (imm_hb G) x y → ¬ related (imm_ar G) y x $;
+--| No step of `ar` and then an address dependency go from a barrier to a write that is before it in its thread
+theorem barrier_no_addr_back (G: class) (u v w: set): $ raw_consistent G →
+  u ∈ ex_W G ∧ (related (ex_po G) u v ∧ v ∈ raw_barrier G) → ¬ (related (imm_ar G) v w ∧ related (imm_addr G) w u) $;

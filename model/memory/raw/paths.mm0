@@ -1,0 +1,22 @@
+import "ppo.mm0";
+import "raw.mm0";
+
+--| Facts on paths in a consistent graph of IMM, for proofs that compare the cycles of 2 graphs.
+--| Where a path of `ar` and of address dependencies from `v` is: `path_at G v z`. At a `z` that `ar` reaches from `v`,
+--| or at a `z` that is no write and no fence, after `addr ; po?` from what `ar` reaches
+def path_wait (G: class) (v z: set) (.r: set): wff =
+  $ ∃ r (reaches (imm_ar G) v r ∧ related (compose (imm_addr G) (optional (ex_po G))) r z) $;
+def path_at (G: class) (v z: set): wff = $ reaches (imm_ar G) v z ∨ ((¬ z ∈ ex_W G ∧ ¬ z ∈ ex_F G) ∧ path_wait G v z) $;
+--| A path of `ar` and of address dependencies that ends in a write or in a fence is a path of `ar`
+theorem imm_ar_addr_ar (G: class) (v u: set): $ imm_wf G →
+  reaches (union_class (imm_ar G) (imm_addr G)) v u ∧ (u ∈ ex_W G ∨ u ∈ ex_F G) → v = u ∨ related (closure (imm_ar G)) v u $;
+--| So no barrier reaches, by `ar` and by address dependencies, a write that is before it in its thread
+theorem raw_no_loop (G: class) (u v: set): $ imm_wf G ∧ imm_consistent G →
+  u ∈ ex_W G ∧ (related (ex_po G) u v ∧ v ∈ raw_barrier G) → ¬ reaches (union_class (imm_ar G) (imm_addr G)) v u $;
+--| Where a path of happens-before from a fence `x` is: `path_from G x e`. At a head or after `po` from one; a head is what `ar` reaches
+--| from `x` and is a fence, a read at least `acq` or an exclusive read
+def path_head (G: class) (x h: set): wff = $ reaches (imm_ar G) x h ∧ (h ∈ ex_F G ∨ (h ∈ imm_Racq G ∨ h ∈ ex_Rex G)) $;
+def path_from (G: class) (x e: set) (.h: set): wff = $ path_head G x e ∨ ∃ h (path_head G x h ∧ related (ex_po G) h e) $;
+--| Happens-before from a fence to a fence is a path of `ar`
+theorem imm_fence_hb_ar (G: class) (x y: set): $ imm_wf G ∧ imm_consistent G →
+  (x ∈ ex_F G ∧ y ∈ ex_F G) ∧ related (imm_hb G) x y → related (closure (imm_ar G)) x y $;
