@@ -1,0 +1,35 @@
+import "../raw/raw.mm0";
+import "../exec/finite_graph.mm0";
+import "eval.mm0";
+
+--| Message passing from an `acqrel` fence to an acquire read, a litmus test that raw memory allows with no undefined
+--| behaviour. 2 locations, 0 and 1, with the init writes 0 and 1 of the value 0. The thread 1 writes 1 to the location 0 by
+--| a non-atomic write (event 2), has an `acqrel` fence (event 4) and writes 1 to the location 1 by a `rlx` write (event 8);
+--| the thread 2 reads the location 1 by an acquire read (event 10, in hexadecimal, as the next) and then the location 0 by
+--| a non-atomic read (event 20). Both reads get 1
+def acqrel_fence_events: class = $ put_node (put_node (put_node (put_node (put_node (put_node (put_node empty_class
+  mz tid_init kind_write mz ord_rlx mz excl_no) u1 tid_init kind_write u1 ord_rlx mz excl_no)
+  u2 u1 kind_write mz ord_na u1 excl_no) u4 u1 kind_fence mz ord_acqrel mz excl_no) u8 u1 kind_write u1 ord_rlx u1 excl_no)
+  u10 u2 kind_read u1 ord_acq u1 excl_no) u20 u2 kind_read mz ord_na u1 excl_no $;
+--| `po`: each init write before the 5 others, and the events of each thread in their order
+def acqrel_fence_po: class = $ put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po
+  (put_po (put_po acqrel_fence_events mz u2) mz u4) mz u8) mz u10) mz u20) u1 u2) u1 u4) u1 u8) u1 u10) u1 u20)
+  u2 u4) u2 u8) u4 u8) u10 u20 $;
+--| `rf` from the writes of the thread 1, and `mo` from each init write to the write of its location
+def acqrel_fence_graph: class = $ put_mo (put_mo (put_rf (put_rf acqrel_fence_po u8 u10) u2 u20) mz u2) u1 u8 $;
+--| The shape: the thread 1 writes the data, has a fence and writes the flag; the thread 2 reads that flag, and then the
+--| data that the thread 1 wrote
+theorem acqrel_fence_shape: $ ((related (ex_po acqrel_fence_graph) u2 u4 ∧ related (ex_po acqrel_fence_graph) u4 u8) ∧
+  related (ex_rf acqrel_fence_graph) u8 u10) ∧
+  (related (ex_po acqrel_fence_graph) u10 u20 ∧ related (ex_rf acqrel_fence_graph) u2 u20) $;
+theorem acqrel_fence_fence: $ ex_kind acqrel_fence_graph u4 = kind_fence ∧ ex_ord acqrel_fence_graph u4 = ord_acqrel $;
+--| The accesses of the data are non-atomic, the write of the flag is `rlx` and its read an acquire
+theorem acqrel_fence_orders: $ (ex_ord acqrel_fence_graph u2 = ord_na ∧ ex_ord acqrel_fence_graph u8 = ord_rlx) ∧
+  (ex_ord acqrel_fence_graph u10 = ord_acq ∧ ex_ord acqrel_fence_graph u20 = ord_na) $;
+--| The 2 accesses of the data are of 2 threads
+theorem acqrel_fence_threads: $ ex_tid acqrel_fence_graph u2 = u1 ∧ ex_tid acqrel_fence_graph u20 = u2 $;
+theorem acqrel_fence_reads_one: $ ex_val acqrel_fence_graph u10 = u1 ∧ ex_val acqrel_fence_graph u20 = u1 $;
+--| Raw memory allows it, and the 2 non-atomic accesses do not race: the fence, as a release, and the acquire read order
+--| them in happens-before
+theorem acqrel_fence_allowed: $ raw_consistent acqrel_fence_graph ∧ ¬ raw_ub acqrel_fence_graph $;
+theorem acqrel_fence_graph_is_set: $ is_set acqrel_fence_graph $;
