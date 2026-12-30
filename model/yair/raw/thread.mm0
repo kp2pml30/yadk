@@ -9,12 +9,21 @@ def ym_octet (A: class): class = $ pair mz A $;
 def ym_word (A K: class): class = $ pair (ms mz) (pair A K) $;
 --| The label of an access that is not a part of an update: the kind `T`, the location `L`, the order `O`, the value `X`
 def ym_label (T L O X: class): class = $ pair T (pair L (pair O (pair X excl_no))) $;
---| An action is a label and the numbers of the actions of the thread that its value, its address and its being there depend on
+--| The label of an access of an update, and that of a fence, which has no location and no value
+def ym_label_ex (T L O X: class): class = $ pair T (pair L (pair O (pair X excl_yes))) $;
+def ym_label_fence (O: class): class = $ ym_label kind_fence mz O mz $;
+--| An action is a label and the numbers of the actions of the thread that its value, its address and its being there depend on. A load has no
+--| value of its own, so there `D` is what a compare and swap compares with, the `casdep` of IMM
 def ym_action (L D A C: class): class = $ pair L (pair D (pair A C)) $;
 --| The ops of memory. `A` and `B` are names, `K` a number of octets, `L` the alignment, `O` the order
 def ym_load (A K L O: class): class = $ pr u2 (pr mz (pr A (pr K (pr L O)))) $;
 def ym_store (A K L B O: class): class = $ pr u2 (pr u1 (pr A (pr K (pr L (pr B O))))) $;
 def ym_size (K: class): wff = $ K = u1 ∨ K = u2 ∨ K = u4 ∨ K = u8 $;
+--| A fence; the compare and swap of the `K` octets at `A`, which stores `C` if they are `B`, with the order `O`, else `Q`; and the update of the
+--| kind `T` with `B`: 0 exchange, 1 add, 2 and, 3 or. `A`, `B` and `C` are names. Both updates give the value that was there
+def ym_fence (O: class): class = $ pr u2 (pr u2 O) $;
+def ym_cas (A K B C O Q: class): class = $ pr u2 (pr (Tb1 u1) (pr A (pr K (pr B (pr C (pr O Q)))))) $;
+def ym_rmw (T A K B O: class): class = $ pr u2 (pr u4 (pr T (pr A (pr K (pr B O))))) $;
 --| What an access of `K` octets at `P` owes: a size, an alignment that divides `P`, all of `K` if it is atomic, and
 --| no wrap around the end of the address space
 def ym_access (P K L O: class) (.n: set): wff = $ (ym_size K ∧ ym_size L) ∧ (¬ O = ord_na → L = K) ∧
@@ -23,6 +32,17 @@ def ym_access (P K L O: class) (.n: set): wff = $ (ym_size K ∧ ym_size L) ∧ 
 def ym_mapped (M P K: class) (.i: set): wff = $ ∀ i (word_below K i → value_defined M (pAdd P i)) $;
 def ym_load_order (O: class): wff = $ O = ord_na ∨ O = ord_rlx ∨ O = ord_acq $;
 def ym_store_order (O: class): wff = $ O = ord_na ∨ O = ord_rlx ∨ O = ord_rel $;
+def ym_fence_order (O: class): wff = $ O = ord_acq ∨ O = ord_rel ∨ O = ord_acqrel ∨ O = ord_sc $;
+--| An update with the order `O` is a load with the order `R` and a store with the order `W`. `sc` is of fences only
+def ym_update_orders (O R W: class): wff = $ ((O = ord_rlx ∧ (R = ord_rlx ∧ W = ord_rlx)) ∨ (O = ord_acq ∧ (R = ord_acq ∧ W = ord_rlx))) ∨
+  ((O = ord_rel ∧ (R = ord_rlx ∧ W = ord_rel)) ∨ (O = ord_acqrel ∧ (R = ord_acq ∧ W = ord_rel))) $;
+--| The update of the kind `T` puts `Z` in the place of `Y`, words of `N` bits
+def ym_combine (T N Y B Z: class) (.i: set): wff = $ yb_bits N Z ∧ (
+  (T = mz ∧ Z = B) ∨ (T = u1 ∧ paRem (pAdd Y B) (pow2 N) Z) ∨
+  (T = u2 ∧ ∀ i (word_below N i → (yb_bit Z i ↔ yb_bit Y i ∧ yb_bit B i))) ∨
+  (T = Tb1 u1 ∧ ∀ i (word_below N i → (yb_bit Z i ↔ yb_bit Y i ∨ yb_bit B i)))) $;
+--| The 2 actions `R` and `W`
+def ym_two (R W: class) (.i .v: set): class = $ relationClass i v ((i = mz ∧ v = R) ∨ (i = u1 ∧ v = W)) $;
 --| The `N` actions `W` of an access of the kind `T` of the word `X`, with the dependencies `D`, `A` and `C`: 1 of each octet, little
 --| endian, if it is not atomic, and else 1
 def ym_actions (T P K O X D A C W N: class) (.i .b .v .x: set): wff =
@@ -56,6 +76,24 @@ def ym_deps_set (D X R: class) (.a .i: set): class = $ relationClass a i ((a = X
 def ym_deps_args (D A: class) (.j .i .x: set): class = $ relationClass j i (∃ x (pr j x ∈ A ∧ pair x i ∈ D)) $;
 --| The numbers of the actions that a load adds after `N` others
 def ym_new (N M: class) (.i .j: set): class = $ {i | ∃ j (word_below M j ∧ i = pAdd N j)} $;
+--| The step of an update `F`: `X` gets the word `y` that was there, any word. It is an exclusive load and, unless a compare fails, an exclusive
+--| store right behind it: `wf_rmw` leaves 1 choice for `ex_rmw` then. IMM keeps each store behind an exclusive load before it, but a later load
+--| may go first. So the `data` of the store has no edge from the update's own load, which the paper has: it is in `[Rex] ; po`
+def ym_update_step (M G D C E S N X F J U: class) (.a .k .b .p .y .h .t .c .o .q .r .w .z .m: set): wff = $
+  ∃ a ∃ k ∃ b ∃ p ∃ y ∃ h ((yb_at G a (yb_bv u40) p ∧ yb_at G b (yb_bv (pMul u8 k)) h) ∧ (ym_access p k k ord_rlx ∧ ym_mapped M p k) ∧
+    yb_bits (pMul u8 k) y ∧ ∃ m ∃ q (
+      (∃ t ∃ o ∃ r ∃ w ∃ z ((F = ym_rmw t a k b o ∧ ym_update_orders o r w ∧ ym_combine t (pMul u8 k) y h z) ∧ (m = u2 ∧
+          q = ym_two (ym_action (ym_label_ex kind_read (ym_word p k) r y) empty_class (ym_deps D a) C)
+            (ym_action (ym_label_ex kind_write (ym_word p k) w z) (ym_deps D b) (ym_deps D a) C))) ∨
+        ∃ c ∃ o ∃ t ∃ z ((F = ym_cas a k b c o t ∧ (t = ord_rlx ∨ t = ord_acq)) ∧
+          (yb_at G c (yb_bv (pMul u8 k)) z ∧ yb_bits (pMul u8 k) z ∧ ∃ r ∃ w (ym_update_orders o r w ∧ (
+            (y = h ∧ m = u2 ∧ q = ym_two (ym_action (ym_label_ex kind_read (ym_word p k) r y) (ym_deps D b) (ym_deps D a) C)
+              (ym_action (ym_label_ex kind_write (ym_word p k) w z) (ym_deps D c) (ym_deps D a) C)) ∨
+            (¬ y = h ∧ m = u1 ∧ q = bytes_one (ym_action (ym_label_ex kind_read (ym_word p k) t y) (ym_deps D b) (ym_deps D a) C))))))) ∧
+      U = ym_state (yb_set G X (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N q) (pAdd N m) J)) $;
+--| The step of a fence, which is 1 action
+def ym_fence_step (G D C E S N F J U: class) (.o: set): wff = $ ∃ o ((F = ym_fence o ∧ ym_fence_order o) ∧
+  U = ym_state G D C E (bytes_cat S N (bytes_one (ym_action (ym_label_fence o) empty_class empty_class C))) (pAdd N u1) J) $;
 --| The step of an op `F` that has a value: `X` gets the value `V`, and the state after it. A load gives any word
 def ym_let_step (P L M G D C E S N X F J U: class) (.i .v .r .a .k .l .o .p .y .w .m: set): wff = $
   ∃ v ∃ r (ym_pure P L F G D v r ∧ U = ym_state (yb_set G X v) (ym_deps_set D X r) C E S N J) ∨
@@ -73,8 +111,8 @@ def ym_do_step (M G D C E S N F J U: class) (.a .k .l .b .o .p .y .w .m: set): w
 --| The steps of a thread of the program `P` with the layout `L`. A thread ends by the body `mz`, which has no step
 def ym_step (P L M: class) (.s .u .g .d .c .e .t .n .k .x .f .j .i .a .b .w .z: set): class = $ relation s u (
   ∃ g ∃ d ∃ c ∃ e ∃ t ∃ n ∃ k (s = ym_state g d c e t n k ∧ (
-    ∃ x ∃ f ∃ j (k = yb_let x f j ∧ ym_let_step P L M g d c e t n x f j u) ∨
-    ∃ f ∃ j (k = yb_do f j ∧ ym_do_step M g d c e t n f j u) ∨
+    ∃ x ∃ f ∃ j (k = yb_let x f j ∧ (ym_let_step P L M g d c e t n x f j u ∨ ym_update_step M g d c e t n x f j u)) ∨
+    ∃ f ∃ j (k = yb_do f j ∧ (ym_do_step M g d c e t n f j u ∨ ym_fence_step g d c e t n f j u)) ∨
     ∃ x ∃ i ∃ j (k = yb_branch x i j ∧ ∃ z ((yb_at g x (yb_bv u1) u1 ∧ z = i ∨ yb_at g x (yb_bv u1) mz ∧ z = j) ∧
       u = ym_state g d (union_class c (ym_deps d x)) e t n z)) ∨
     ∃ a ∃ j (yb_argsOk g a ∧ (

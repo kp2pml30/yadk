@@ -7,7 +7,7 @@
 		(prefix (only (model yair raw tests raw) F) model/yair/raw/tests/raw:)
 		(prefix (only (model memory exec finite_graph) F) model/memory/exec/finite_graph:)
 		(prefix (only (model memory single raw) F) model/memory/single/raw:))
-	(export F)
+	(export F event-puts field-of put-sets succ-set)
 	(begin
 		(define F (unit "model/yair/raw/tests/events"))
 		(import-unit F model/yair/raw/tests/raw:F)
@@ -662,7 +662,7 @@
 		(def F local rg_action ((K V class)) class #"ym_action (ym_label K (ym_octet u8) ord_na V) empty_class empty_class empty_class")
 		# The event `A` of the graph and the action `I` of the thread
 		(theorem F rg_fits_event0 ((K V class) (i a z l o set) (bound z1 l1 d1 q1 c1 j b set))
-			#"z = rg_action K V → l = ym_label K (ym_octet u8) ord_na V → o = empty_class → bytes_at raw_actions i z ∧ rg_event a u1 K V → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ d1) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))"
+			#"z = rg_action K V → l = ym_label K (ym_octet u8) ord_na V → o = empty_class → bytes_at raw_actions i z ∧ rg_event a u1 K V → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → ((related (imm_data raw_graph) b a ↔ j ∈ d1 ∧ ¬ a ∈ ex_R raw_graph) ∧ (related (imm_casdep raw_graph) b a ↔ j ∈ d1 ∧ a ∈ ex_R raw_graph)) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))"
 			(proof
 				(e0 #"l = ym_label K (ym_octet u8) ord_na V ∧ o = empty_class → ym_action l o o o = ym_action (ym_label K (ym_octet u8) ord_na V) empty_class empty_class empty_class" (by congr))
 				(e1 #"l = ym_label K (ym_octet u8) ord_na V ∧ o = empty_class → ym_action l o o o = rg_action K V" e0)
@@ -671,15 +671,16 @@
 				(g1 #"((ex_kind raw_graph a = K ∧ ex_loc raw_graph a = ym_octet u8) ∧ (ex_ord raw_graph a = ord_na ∧ ex_val raw_graph a = V)) ∧ ex_excl raw_graph a = excl_no → ex_label raw_graph a = ym_label K (ym_octet u8) ord_na V" g0)
 				(g2 #"l = ym_label K (ym_octet u8) ord_na V → ex_label raw_graph a = ym_label K (ym_octet u8) ord_na V → l = ex_label raw_graph a" (exp (mEqTrd anl (opsSym anr))))
 				(n1 #"¬ related (imm_data raw_graph) b a" (rg_none rg_data))
+				(n4 #"¬ related (imm_casdep raw_graph) b a" (rg_none rg_casdep))
 				(n2 #"¬ related (imm_addr raw_graph) b a" (rg_none rg_addr))
 				(n3 #"¬ related (imm_ctrl raw_graph) b a" (rg_none rg_ctrl))
 				(m1 #"o = empty_class → (j ∈ o ↔ j ∈ empty_class)" (by congr))
 				(m2 #"¬ j ∈ empty_class" in_empty)
-				(d #"o = empty_class → (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ o) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ o) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ o))" (by taut n1 n2 n3 m1 m2))
-				(d2 #"o = empty_class → ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ o) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ o) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ o))" (!! iald j (!! iald b d)))
-				(k #"((z = rg_action K V ∧ l = ym_label K (ym_octet u8) ord_na V) ∧ o = empty_class) ∧ (bytes_at raw_actions i z ∧ rg_event a u1 K V) → (bytes_at raw_actions i z ∧ z = ym_action l o o o) ∧ l = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ o) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ o) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ o))"
+				(d #"o = empty_class → (bytes_at rg_numbered j b → ((related (imm_data raw_graph) b a ↔ j ∈ o ∧ ¬ a ∈ ex_R raw_graph) ∧ (related (imm_casdep raw_graph) b a ↔ j ∈ o ∧ a ∈ ex_R raw_graph)) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ o) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ o))" (by taut n1 n4 n2 n3 m1 m2))
+				(d2 #"o = empty_class → ∀ j ∀ b (bytes_at rg_numbered j b → ((related (imm_data raw_graph) b a ↔ j ∈ o ∧ ¬ a ∈ ex_R raw_graph) ∧ (related (imm_casdep raw_graph) b a ↔ j ∈ o ∧ a ∈ ex_R raw_graph)) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ o) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ o))" (!! iald j (!! iald b d)))
+				(k #"((z = rg_action K V ∧ l = ym_label K (ym_octet u8) ord_na V) ∧ o = empty_class) ∧ (bytes_at raw_actions i z ∧ rg_event a u1 K V) → (bytes_at raw_actions i z ∧ z = ym_action l o o o) ∧ l = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → ((related (imm_data raw_graph) b a ↔ j ∈ o ∧ ¬ a ∈ ex_R raw_graph) ∧ (related (imm_casdep raw_graph) b a ↔ j ∈ o ∧ a ∈ ex_R raw_graph)) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ o) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ o))"
 					(by taut e1 e2 g1 g2 d2 (rg_event a u1 K V)))
-				(k2 #"((z = rg_action K V ∧ l = ym_label K (ym_octet u8) ord_na V) ∧ o = empty_class) ∧ (bytes_at raw_actions i z ∧ rg_event a u1 K V) → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ d1) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))" (by exi k z l o o o))
+				(k2 #"((z = rg_action K V ∧ l = ym_label K (ym_octet u8) ord_na V) ∧ o = empty_class) ∧ (bytes_at raw_actions i z ∧ rg_event a u1 K V) → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → ((related (imm_data raw_graph) b a ↔ j ∈ d1 ∧ ¬ a ∈ ex_R raw_graph) ∧ (related (imm_casdep raw_graph) b a ↔ j ∈ d1 ∧ a ∈ ex_R raw_graph)) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))" (by exi k z l o o o))
 				(by taut k2)))
 		(theorem F rg_actions_at ((i z set)) #"bytes_at raw_actions i z ↔ (i = mz ∧ z = rg_action kind_write u1) ∨ (i = u1 ∧ z = rg_action kind_read u1)"
 			(proof
@@ -690,30 +691,30 @@
 				(n #"¬ related empty_class i z" (rg_none mEqId))
 				(by taut s c f n)))
 		(theorem F rg_fits_labels ((i a set) (bound z1 l1 d1 q1 c1 j b set))
-			#"bytes_at rg_numbered i a → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ d1) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))"
+			#"bytes_at rg_numbered i a → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → ((related (imm_data raw_graph) b a ↔ j ∈ d1 ∧ ¬ a ∈ ex_R raw_graph) ∧ (related (imm_casdep raw_graph) b a ↔ j ∈ d1 ∧ a ∈ ex_R raw_graph)) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))"
 			(proof
 				(m #"bytes_at rg_numbered i a ↔ (i = mz ∧ a = u1) ∨ (i = u1 ∧ a = u2)" rg_numbered_at)
 				(v #"(a = mz → rg_event a tid_init kind_write mz) ∧ (a = u1 → rg_event a u1 kind_write u1) ∧ (a = u2 → rg_event a u1 kind_read u1)" rg_is)
 				(s #"bytes_at raw_actions i z ↔ (i = mz ∧ z = rg_action kind_write u1) ∨ (i = u1 ∧ z = rg_action kind_read u1)" rg_actions_at)
-				(w #"z = rg_action kind_write u1 → l = ym_label kind_write (ym_octet u8) ord_na u1 → o = empty_class → bytes_at raw_actions i z ∧ rg_event a u1 kind_write u1 → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ d1) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))" (!! rg_fits_event0 z1 l1 d1 q1 c1 j b))
-				(r #"z = rg_action kind_read u1 → l = ym_label kind_read (ym_octet u8) ord_na u1 → o = empty_class → bytes_at raw_actions i z ∧ rg_event a u1 kind_read u1 → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ d1) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))" (!! rg_fits_event0 z1 l1 d1 q1 c1 j b))
-				(w1 #"z = rg_action kind_write u1 → l = ym_label kind_write (ym_octet u8) ord_na u1 → o = empty_class → i = mz ∧ a = u1 → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ d1) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))" (by taut v s w))
-				(r1 #"z = rg_action kind_read u1 → l = ym_label kind_read (ym_octet u8) ord_na u1 → o = empty_class → i = u1 ∧ a = u2 → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ d1) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))" (by taut v s r))
-				(w2 #"i = mz ∧ a = u1 → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ d1) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))"
+				(w #"z = rg_action kind_write u1 → l = ym_label kind_write (ym_octet u8) ord_na u1 → o = empty_class → bytes_at raw_actions i z ∧ rg_event a u1 kind_write u1 → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → ((related (imm_data raw_graph) b a ↔ j ∈ d1 ∧ ¬ a ∈ ex_R raw_graph) ∧ (related (imm_casdep raw_graph) b a ↔ j ∈ d1 ∧ a ∈ ex_R raw_graph)) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))" (!! rg_fits_event0 z1 l1 d1 q1 c1 j b))
+				(r #"z = rg_action kind_read u1 → l = ym_label kind_read (ym_octet u8) ord_na u1 → o = empty_class → bytes_at raw_actions i z ∧ rg_event a u1 kind_read u1 → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → ((related (imm_data raw_graph) b a ↔ j ∈ d1 ∧ ¬ a ∈ ex_R raw_graph) ∧ (related (imm_casdep raw_graph) b a ↔ j ∈ d1 ∧ a ∈ ex_R raw_graph)) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))" (!! rg_fits_event0 z1 l1 d1 q1 c1 j b))
+				(w1 #"z = rg_action kind_write u1 → l = ym_label kind_write (ym_octet u8) ord_na u1 → o = empty_class → i = mz ∧ a = u1 → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → ((related (imm_data raw_graph) b a ↔ j ∈ d1 ∧ ¬ a ∈ ex_R raw_graph) ∧ (related (imm_casdep raw_graph) b a ↔ j ∈ d1 ∧ a ∈ ex_R raw_graph)) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))" (by taut v s w))
+				(r1 #"z = rg_action kind_read u1 → l = ym_label kind_read (ym_octet u8) ord_na u1 → o = empty_class → i = u1 ∧ a = u2 → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → ((related (imm_data raw_graph) b a ↔ j ∈ d1 ∧ ¬ a ∈ ex_R raw_graph) ∧ (related (imm_casdep raw_graph) b a ↔ j ∈ d1 ∧ a ∈ ex_R raw_graph)) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))" (by taut v s r))
+				(w2 #"i = mz ∧ a = u1 → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → ((related (imm_data raw_graph) b a ↔ j ∈ d1 ∧ ¬ a ∈ ex_R raw_graph) ∧ (related (imm_casdep raw_graph) b a ↔ j ∈ d1 ∧ a ∈ ex_R raw_graph)) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))"
 					(ax_mp empty_is_set (!! eex o (ax_mp ym_pair_set (!! eex l (ax_mp ym_pair_set (!! eex z w1)))))))
-				(r2 #"i = u1 ∧ a = u2 → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ d1) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))"
+				(r2 #"i = u1 ∧ a = u2 → ∃ z1 ∃ l1 ∃ d1 ∃ q1 ∃ c1 ((bytes_at raw_actions i z1 ∧ z1 = ym_action l1 d1 q1 c1) ∧ l1 = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → ((related (imm_data raw_graph) b a ↔ j ∈ d1 ∧ ¬ a ∈ ex_R raw_graph) ∧ (related (imm_casdep raw_graph) b a ↔ j ∈ d1 ∧ a ∈ ex_R raw_graph)) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q1) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c1)))"
 					(ax_mp empty_is_set (!! eex o (ax_mp ym_pair_set (!! eex l (ax_mp ym_pair_set (!! eex z r1)))))))
 				(by taut m w2 r2)))
 		(theorem F rg_fits () #"ym_fits raw_graph u1 raw_actions u2 rg_numbered"
 			(proof
 				(q2 #"a ∈ ex_thread raw_graph u1 → ∃ i bytes_at rg_numbered i a" (!! rg_fits_all i))
 				(q3 #"bytes_at rg_numbered i a ∧ bytes_at rg_numbered j b → (paLT i j ↔ related (ex_po raw_graph) a b)" rg_fits_po)
-				(q4 #"bytes_at rg_numbered i a → ∃ z ∃ l ∃ d ∃ q ∃ c ((bytes_at raw_actions i z ∧ z = ym_action l d q c) ∧ l = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ d) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c)))" (!! rg_fits_labels z l d q c j b))
+				(q4 #"bytes_at rg_numbered i a → ∃ z ∃ l ∃ d ∃ q ∃ c ((bytes_at raw_actions i z ∧ z = ym_action l d q c) ∧ l = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → ((related (imm_data raw_graph) b a ↔ j ∈ d ∧ ¬ a ∈ ex_R raw_graph) ∧ (related (imm_casdep raw_graph) b a ↔ j ∈ d ∧ a ∈ ex_R raw_graph)) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c)))" (!! rg_fits_labels z l d q c j b))
 				(r1 #"seq_of rg_numbered u2 (ex_thread raw_graph u1)" rg_fits_seq)
 				(r2 #"∀ a (a ∈ ex_thread raw_graph u1 → ∃ i bytes_at rg_numbered i a)" (!! ax_gen a q2))
 				(r3 #"∀ i ∀ j ∀ a ∀ b (bytes_at rg_numbered i a ∧ bytes_at rg_numbered j b → (paLT i j ↔ related (ex_po raw_graph) a b))" (!! ax_gen i (!! ax_gen j (!! ax_gen a (!! ax_gen b q3)))))
-				(r4 #"∀ i ∀ a (bytes_at rg_numbered i a → ∃ z ∃ l ∃ d ∃ q ∃ c ((bytes_at raw_actions i z ∧ z = ym_action l d q c) ∧ l = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ d) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c))))" (!! ax_gen i (!! ax_gen a q4)))
-				(r #"seq_of rg_numbered u2 (ex_thread raw_graph u1) ∧ ∀ a (a ∈ ex_thread raw_graph u1 → ∃ i bytes_at rg_numbered i a) ∧ ∀ i ∀ j ∀ a ∀ b (bytes_at rg_numbered i a ∧ bytes_at rg_numbered j b → (paLT i j ↔ related (ex_po raw_graph) a b)) ∧ ∀ i ∀ a (bytes_at rg_numbered i a → ∃ z ∃ l ∃ d ∃ q ∃ c ((bytes_at raw_actions i z ∧ z = ym_action l d q c) ∧ l = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → (related (imm_data raw_graph) b a ↔ j ∈ d) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c)))) → ym_fits raw_graph u1 raw_actions u2 rg_numbered" Lid)
+				(r4 #"∀ i ∀ a (bytes_at rg_numbered i a → ∃ z ∃ l ∃ d ∃ q ∃ c ((bytes_at raw_actions i z ∧ z = ym_action l d q c) ∧ l = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → ((related (imm_data raw_graph) b a ↔ j ∈ d ∧ ¬ a ∈ ex_R raw_graph) ∧ (related (imm_casdep raw_graph) b a ↔ j ∈ d ∧ a ∈ ex_R raw_graph)) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c))))" (!! ax_gen i (!! ax_gen a q4)))
+				(r #"seq_of rg_numbered u2 (ex_thread raw_graph u1) ∧ ∀ a (a ∈ ex_thread raw_graph u1 → ∃ i bytes_at rg_numbered i a) ∧ ∀ i ∀ j ∀ a ∀ b (bytes_at rg_numbered i a ∧ bytes_at rg_numbered j b → (paLT i j ↔ related (ex_po raw_graph) a b)) ∧ ∀ i ∀ a (bytes_at rg_numbered i a → ∃ z ∃ l ∃ d ∃ q ∃ c ((bytes_at raw_actions i z ∧ z = ym_action l d q c) ∧ l = ex_label raw_graph a ∧ ∀ j ∀ b (bytes_at rg_numbered j b → ((related (imm_data raw_graph) b a ↔ j ∈ d ∧ ¬ a ∈ ex_R raw_graph) ∧ (related (imm_casdep raw_graph) b a ↔ j ∈ d ∧ a ∈ ex_R raw_graph)) ∧ (related (imm_addr raw_graph) b a ↔ j ∈ q) ∧ (related (imm_ctrl raw_graph) b a ↔ j ∈ c)))) → ym_fits raw_graph u1 raw_actions u2 rg_numbered" Lid)
 				(ax_mp (iani (iani (iani r1 r2) r3) r4) r)))
 		# A thread that is in the state of the classes `G2 ..`, at the end of the graph `G`
 		(theorem F rg_thread0 ((P L M G T B G2 D C E S N K I class) (s g d c e w n k f set))
@@ -760,7 +761,7 @@
 			(proof
 				(c #"single_consistent raw_graph ∧ raw_consistent raw_graph" raw_graph_consistent)
 				(i #"ym_init raw_graph raw_mem" rg_init)
-				(u #"ym_no_updates raw_graph" (iani (iani rg_rmw rg_casdep) rg_Wstrong))
+				(u #"ym_no_strong raw_graph" rg_Wstrong)
 				(m #"pair t b ∈ raw_threads ↔ t = u1 ∧ b = mz" (rg_one raw_set0))
 				(h #"x ∈ ex_thread raw_graph t ∧ ¬ t = tid_init → (x = u1 ∨ x = u2) ∧ t = u1" rg_in_thread)
 				(md #"pair t d ∈ raw_threads ↔ t = u1 ∧ d = mz" (rg_one raw_set0))
@@ -782,7 +783,7 @@
 				(g5 #"∃ s (s = ym_state raw_names raw_deps (single_class u1) mz raw_actions u2 mz ∧ ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph u1 mz s) → t = u1 ∧ b = mz → ∃ s1 ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph t b s1" (!! eex s g4))
 				(g6 #"pair t b ∈ raw_threads → ¬ t = tid_init ∧ ∃ s1 ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph t b s1" (by taut m n e g5))
 				(g7 #"∀ t ∀ b (pair t b ∈ raw_threads → ¬ t = tid_init ∧ ∃ s1 ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph t b s1)" (!! ax_gen t (!! ax_gen b g6)))
-				(r #"(raw_consistent raw_graph ∧ ym_init raw_graph raw_mem) ∧ ym_no_updates raw_graph ∧ ∀ t (¬ t = tid_init ∧ (∃ x x ∈ ex_thread raw_graph t) → ∃ b pair t b ∈ raw_threads) ∧ ∀ t ∀ b (pair t b ∈ raw_threads → ¬ t = tid_init ∧ ∃ s1 ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph t b s1) → ym_runs (raw_prog raw_block) raw_layout raw_threads raw_mem raw_graph" Lid)
+				(r #"(raw_consistent raw_graph ∧ ym_init raw_graph raw_mem) ∧ ym_no_strong raw_graph ∧ ∀ t (¬ t = tid_init ∧ (∃ x x ∈ ex_thread raw_graph t) → ∃ b pair t b ∈ raw_threads) ∧ ∀ t ∀ b (pair t b ∈ raw_threads → ¬ t = tid_init ∧ ∃ s1 ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph t b s1) → ym_runs (raw_prog raw_block) raw_layout raw_threads raw_mem raw_graph" Lid)
 				(by taut c i u a8 g7 r)))
 		# --A division by 0
 		(def F pub raw_div () class #"yb_let mz (yb_const u8 u1) (yb_let u1 (yb_const u8 mz) (yb_let u2 (yb_divu mz u1) mz))")
@@ -1050,22 +1051,28 @@
 		(theorem F rg_word_names_set ((A class)) #"is_set (raw_word_names A)" '(ax_mp (ax_mp empty_is_set ym_adjoin_set) ym_adjoin_set))
 		(theorem F rg_word_pairs1 ((V class)) #"raw_pairs (adjoin_class empty_class (pair mz (pr (yb_bv u40) V)))" '(raw_pairs_adjoin raw_set0 raw_pr_set raw_pairs_none))
 		(theorem F rg_word_pairs ((A class)) #"raw_pairs (raw_word_names A)" '(raw_pairs_adjoin raw_set1 raw_pr_set rg_word_pairs1))
-		(theorem F rg_at_word ((P L M B A class) (ha #"is_set A") (hb #"yb_bits u40 A"))
-			#"pr B (pr mz (raw_word_block A)) ∈ P → raw_here P L M B (raw_word_names A) empty_class empty_class mz empty_class mz raw_word_rest"
+		# Behind the 2 constants
+		(theorem F rg_at_names ((P L M B A K class) (hk #"is_set K") (ha #"is_set A") (hb #"yb_bits u40 A"))
+			#"pr B (pr mz (yb_let mz (yb_const u40 A) (yb_let u1 (yb_const u40 u1) K))) ∈ P → raw_here P L M B (raw_word_names A) empty_class empty_class mz empty_class mz K"
 			(proof
-				(a #"pr B (pr mz (raw_word_block A)) ∈ P → raw_here P L M B empty_class empty_class empty_class mz empty_class mz (raw_word_block A)" (raw_here_start raw_pr_set))
-				(a2 #"raw_here P L M B empty_class empty_class empty_class mz empty_class mz (raw_word_block A) → raw_here P L M B empty_class empty_class empty_class mz empty_class mz (yb_let mz (yb_const u40 A) (yb_let u1 (yb_const u40 u1) raw_word_rest))" Lid)
+				(a #"pr B (pr mz (yb_let mz (yb_const u40 A) (yb_let u1 (yb_const u40 u1) K))) ∈ P → raw_here P L M B empty_class empty_class empty_class mz empty_class mz (yb_let mz (yb_const u40 A) (yb_let u1 (yb_const u40 u1) K))" (raw_here_start raw_pr_set))
+				(a2 #"raw_here P L M B empty_class empty_class empty_class mz empty_class mz (yb_let mz (yb_const u40 A) (yb_let u1 (yb_const u40 u1) K)) → raw_here P L M B empty_class empty_class empty_class mz empty_class mz (yb_let mz (yb_const u40 A) (yb_let u1 (yb_const u40 u1) K))" Lid)
 				(p1 #"ym_pure P L (yb_const u40 A) empty_class empty_class (pr (yb_bv u40) A) empty_class" (ax_mp hb (raw_const raw_set40 ha)))
 				(e1 #"yb_set empty_class mz (pr (yb_bv u40) A) = adjoin_class empty_class (pair mz (pr (yb_bv u40) A))" (raw_set_new raw_set0 raw_pr_set raw_pairs_none raw_absent_none))
 				(d1 #"ym_deps_set empty_class mz empty_class = empty_class" (raw_deps_none raw_pairs_none raw_absent_none))
-				(b #"raw_here P L M B empty_class empty_class empty_class mz empty_class mz (yb_let mz (yb_const u40 A) (yb_let u1 (yb_const u40 u1) raw_word_rest)) → raw_here P L M B (adjoin_class empty_class (pair mz (pr (yb_bv u40) A))) empty_class empty_class mz empty_class mz (yb_let u1 (yb_const u40 u1) raw_word_rest)"
+				(b #"raw_here P L M B empty_class empty_class empty_class mz empty_class mz (yb_let mz (yb_const u40 A) (yb_let u1 (yb_const u40 u1) K)) → raw_here P L M B (adjoin_class empty_class (pair mz (pr (yb_bv u40) A))) empty_class empty_class mz empty_class mz (yb_let u1 (yb_const u40 u1) K)"
 					(raw_here_pure empty_is_set empty_is_set empty_is_set raw_set0 empty_is_set raw_set0 raw_set0 raw_pr_set raw_pr_set raw_pr_set empty_is_set e1 d1 p1))
 				(p2 #"ym_pure P L (yb_const u40 u1) (adjoin_class empty_class (pair mz (pr (yb_bv u40) A))) empty_class (pr (yb_bv u40) u1) empty_class" (ax_mp raw_bits_word (raw_const raw_set40 raw_set1)))
 				(e2 #"yb_set (adjoin_class empty_class (pair mz (pr (yb_bv u40) A))) u1 (pr (yb_bv u40) u1) = raw_word_names A" (raw_set_new raw_set1 raw_pr_set rg_word_pairs1 (raw_absent_adjoin raw_absent_none raw_ne01)))
 				(d2 #"ym_deps_set empty_class u1 empty_class = empty_class" (raw_deps_none raw_pairs_none raw_absent_none))
-				(c #"raw_here P L M B (adjoin_class empty_class (pair mz (pr (yb_bv u40) A))) empty_class empty_class mz empty_class mz (yb_let u1 (yb_const u40 u1) raw_word_rest) → raw_here P L M B (raw_word_names A) empty_class empty_class mz empty_class mz raw_word_rest"
-					(raw_here_pure (ax_mp empty_is_set ym_adjoin_set) empty_is_set empty_is_set raw_set0 empty_is_set raw_set0 raw_set1 raw_pr_set raw_pr_set raw_pr_set empty_is_set e2 d2 p2))
+				(c #"raw_here P L M B (adjoin_class empty_class (pair mz (pr (yb_bv u40) A))) empty_class empty_class mz empty_class mz (yb_let u1 (yb_const u40 u1) K) → raw_here P L M B (raw_word_names A) empty_class empty_class mz empty_class mz K"
+					(raw_here_pure (ax_mp empty_is_set ym_adjoin_set) empty_is_set empty_is_set raw_set0 empty_is_set raw_set0 raw_set1 raw_pr_set hk raw_pr_set empty_is_set e2 d2 p2))
 				(by taut a a2 b c)))
+		(theorem F rg_at_word ((P L M B A class) (ha #"is_set A") (hb #"yb_bits u40 A"))
+			#"pr B (pr mz (raw_word_block A)) ∈ P → raw_here P L M B (raw_word_names A) empty_class empty_class mz empty_class mz raw_word_rest"
+			(proof
+				(a #"pr B (pr mz (yb_let mz (yb_const u40 A) (yb_let u1 (yb_const u40 u1) raw_word_rest))) ∈ P → raw_here P L M B (raw_word_names A) empty_class empty_class mz empty_class mz raw_word_rest" (rg_at_names raw_pr_set ha hb))
+				a))
 		(theorem F rg_word_action ((T P K O X D A C class) (n #"¬ O = ord_na")) #"ym_actions T P K O X D A C (bytes_one (ym_action (ym_label T (ym_word P K) O X) D A C)) u1"
 			(proof
 				(i #"u1 = u1" mEqId)
@@ -1227,8 +1234,11 @@
 		(theorem F pub raw_word_odd ((P L M B class) (bound s set)) #"pr B (pr mz (raw_word_block (Tb1 u4))) ∈ P → ∃ s (ym_at P L M B s ∧ ym_stuck P L M s)"
 			(proof
 				(a #"pr B (pr mz (raw_word_block (Tb1 u4))) ∈ P → raw_here P L M B (raw_word_names (Tb1 u4)) empty_class empty_class mz empty_class mz raw_word_rest" (rg_at_word (raw_nat_set (gd1 tu4)) raw_bits_odd))
+				(h0 #"raw_word_names (Tb1 u4) = g ∧ ym_store mz u8 u8 u1 ord_rel = f → ¬ ym_do_step M g d c e t n f j u" rg_odd_store)
+				(q #"f = ym_store mz u8 u8 u1 ord_rel → ¬ ym_fence_step g d c e t n f j u" (!! raw_store_no_fence o))
+				(q2 #"ym_store mz u8 u8 u1 ord_rel = f → f = ym_store mz u8 u8 u1 ord_rel" Teqcom)
+				(h #"raw_word_names (Tb1 u4) = g ∧ ym_store mz u8 u8 u1 ord_rel = f → ¬ (ym_do_step M g d c e t n f j u ∨ ym_fence_step g d c e t n f j u)" (by taut h0 q q2))
 				(b #"raw_here P L M B (raw_word_names (Tb1 u4)) empty_class empty_class mz empty_class mz raw_word_rest → ∃ s (s = ym_state (raw_word_names (Tb1 u4)) empty_class empty_class mz empty_class mz raw_word_rest ∧ ym_at P L M B s)" Lid)
-				(h #"raw_word_names (Tb1 u4) = g ∧ ym_store mz u8 u8 u1 ord_rel = f → ¬ ym_do_step M g d c e t n f j u" rg_odd_store)
 				(w #"s = ym_state (raw_word_names (Tb1 u4)) empty_class empty_class mz empty_class mz (yb_do (ym_store mz u8 u8 u1 ord_rel) (yb_let u2 (ym_load mz u8 u8 ord_acq) mz)) → ym_stuck P L M s" (!! raw_do_stuck g d c e t n f j u raw_pr_set raw_pr_set h))
 				(w1 #"s = ym_state (raw_word_names (Tb1 u4)) empty_class empty_class mz empty_class mz raw_word_rest → ym_stuck P L M s" w)
 				(k #"s = ym_state (raw_word_names (Tb1 u4)) empty_class empty_class mz empty_class mz raw_word_rest ∧ ym_at P L M B s → ym_at P L M B s ∧ ym_stuck P L M s" (by taut w1))

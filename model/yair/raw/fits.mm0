@@ -6,15 +6,23 @@ def ym_wf_deps (G T: class) (.a .b .e: set): wff = $
   ∀ a ∀ b (a ∈ ex_thread G T ∧ b ∈ ex_thread G T →
     (related (imm_data G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ b ∈ ex_W G)) ∧
     (related (imm_addr G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ b ∈ ex_access G)) ∧
-    (related (imm_ctrl G) a b → a ∈ ex_R G ∧ related (ex_po G) a b)) ∧
+    (related (imm_ctrl G) a b → a ∈ ex_R G ∧ related (ex_po G) a b) ∧
+    (related (imm_casdep G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ b ∈ ex_Rex G))) ∧
   ∀ a ∀ b ∀ e ((a ∈ ex_thread G T ∧ b ∈ ex_thread G T ∧ e ∈ ex_thread G T) ∧ (related (imm_ctrl G) a b ∧ related (ex_po G) b e) →
     related (imm_ctrl G) a e) $;
 theorem ym_fits_data (G T D C S N F: class) (a b: set): $ ym_deps_ok D C S N ∧ ym_fits G T S N F → a ∈ ex_thread G T ∧ b ∈ ex_thread G T →
   related (imm_data G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ b ∈ ex_W G) $;
 theorem ym_fits_addr (G T D C S N F: class) (a b: set): $ ym_deps_ok D C S N ∧ ym_fits G T S N F → a ∈ ex_thread G T ∧ b ∈ ex_thread G T →
   related (imm_addr G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ b ∈ ex_access G) $;
+theorem ym_fits_casdep (G T D C S N F: class) (a b: set): $ wf_labels G → ym_deps_ok D C S N ∧ ym_fits G T S N F → a ∈ ex_thread G T ∧ b ∈ ex_thread G T →
+  related (imm_casdep G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ b ∈ ex_Rex G) $;
 theorem ym_fits_ctrl (G T D C S N F: class) (a b: set): $ ym_deps_ok D C S N ∧ ym_fits G T S N F → a ∈ ex_thread G T ∧ b ∈ ex_thread G T →
   related (imm_ctrl G) a b → a ∈ ex_R G ∧ related (ex_po G) a b $;
 theorem ym_fits_ctrl_po (G T D C S N F: class) (a b e: set): $ ym_deps_ok D C S N ∧ ym_fits G T S N F →
   a ∈ ex_thread G T ∧ b ∈ ex_thread G T ∧ e ∈ ex_thread G T → related (imm_ctrl G) a b ∧ related (ex_po G) b e → related (imm_ctrl G) a e $;
-theorem ym_thread_wf_deps (P L M G T B: class) (s: set): $ ym_thread_at P L M G T B s → ym_wf_deps G T $;
+theorem ym_thread_wf_deps (P L M G T B: class) (s: set): $ wf_labels G → ym_thread_at P L M G T B s → ym_wf_deps G T $;
+--| The graph of a run is one of IMM, updates and fences included, so what is proved of `raw_consistent` graphs holds of the runs of a program.
+--| `ym_runs` asks for it: that no program is cut off by the part `imm_wf_deps` is `ym_thread_wf_deps`
+theorem ym_runs_wf (P L T M G: class): $ ym_runs P L T M G → imm_wf G ∧ raw_consistent G $;
+--| 2 accesses of a run are the 2 parts of an update if and only if the 2nd one is an exclusive store and the 1st one is right before it
+theorem ym_runs_rmw (P L T M G: class) (a b: set): $ ym_runs P L T M G → (related (ex_rmw G) a b ↔ b ∈ ex_Wex G ∧ related (immediate (ex_po G)) a b) $;
