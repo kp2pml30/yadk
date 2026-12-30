@@ -46,3 +46,13 @@ theorem raw_word_odd (P L M B: class) {s: set}: $ pr B (pr mz (raw_word_block (T
 --| A memory with a 0 everywhere, so the premise of `raw_word_ends` can hold
 def raw_zeros {.a .v: set}: class = $ relationClass a v (v = mz) $;
 theorem raw_zeros_mapped: $ ym_mapped raw_zeros u8 u8 $;
+--| `a` is an access of a thread, of the kind `T` and the location `L`
+def raw_is (G: class) (a: set) (T L: class): wff = $ raw_own G a ∧ ex_kind G a = T ∧ ex_loc G a = L $;
+--| 1 thread stores the octet 8 and then loads the word of 8 octets there. It has no other store, so the load is stale
+theorem raw_octet_stale (G: class) (a b: set) {v: set}: $ single_consistent G ∧ imm_wf G →
+  raw_is G a kind_write (ym_octet u8) ∧ raw_is G b kind_read (ym_word u8 u8) ∧ related (ex_po G) a b →
+  ∀ v (v ∈ ex_W G ∧ ¬ v ∈ ex_init G → v = a) → raw_stale G ym_shared ∧ raw_reuse G ym_shared $;
+--| With a store `c` of the word between the 2, and no more accesses, no undefined behaviour of reuse is left
+theorem raw_octet_fresh (G: class) (a b c: set) {x: set}:
+  $ raw_is G a kind_write (ym_octet u8) ∧ raw_is G c kind_write (ym_word u8 u8) ∧ raw_is G b kind_read (ym_word u8 u8) →
+  related (ex_po G) a c ∧ related (ex_po G) c b → ∀ x (raw_own G x → x = a ∨ x = c ∨ x = b) → ¬ raw_reuse G ym_shared $;
