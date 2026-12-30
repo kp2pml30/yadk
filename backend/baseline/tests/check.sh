@@ -81,6 +81,7 @@ for name in eqv symbols strings; do
 	YA_ELAB=$lisp BASELINE=$dir/baseline backend/baseline/lisp.sh "$programs/$name.scm" "$dir/$name" 2>/dev/null || fail "$name: lisp.sh ends with $?"
 	"$dir/$name" | cmp - "$programs/$name.out" || fail "$name.scm: other output"
 done
+"$lisp" -I . frontend/lisp/expand/main.scm --called-lambdas frontend/lisp/library/{list,io}.scm backend/baseline/hello.scm >"$dir/hello.core"
 # integers of all sizes against Python, as an ELF and as a module
 python3 frontend/lisp/tests/integers.py "${3:-1}" 300 400 "$dir/integers.in" "$dir/integers.want" "$dir/constants.scm"
 python3 frontend/lisp/tests/bits.py "${3:-1}" 1000 400 "$dir/bits.in" "$dir/bits.want"
@@ -90,6 +91,16 @@ for name in integers bits; do
 	"$dir/$name" <"$dir/$name.in" | cmp - "$dir/$name.want" || fail "$name.scm: other output"
 	"${WASMTIME:-wasmtime}" "$dir/$name.wasm" <"$dir/$name.in" | cmp - "$dir/$name.want" || fail "$name.scm as a module: other output"
 done
+# more integer constants than 1 function of a module has room for
+for to in 0 3; do
+	platform=linux_amd64
+	((to == 0)) || platform=wasip1
+	"$lisp" -I elab -I . backend/baseline/records.scm make "$dir/hello.core" "libs/yair/yart/heap/$platform.yair" "$dir/hello.2" $( ((to == 0)) || echo wasm)
+	python3 backend/baseline/tests/many-constants.py "$dir/hello.2" 250000 "$to" "$dir/many.2"
+	"$dir/baseline" <"$dir/many.2" >"$dir/many.$to" || fail "many constants, output $to: refused"
+done
+chmod +x "$dir/many.0"
+[[ $("$dir/many.0") == "Hello, world!" && $("${WASMTIME:-wasmtime}" "$dir/many.3") == "Hello, world!" ]] || fail "many constants: other output"
 YA_ELAB=$lisp BASELINE=$dir/baseline backend/baseline/lisp.sh $programs/files.scm "$dir/files" 2>/dev/null || fail "lisp.sh ends with $?"
 mkdir "$dir/in"
 : >"$dir/in/closed"
