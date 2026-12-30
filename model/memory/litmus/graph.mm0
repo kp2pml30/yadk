@@ -30,6 +30,7 @@ theorem lg_labels (G: class): $ label_on G (ex_tids G) $ > $ label_on G (ex_kind
   $ label_on G (ex_ords G) $ > $ label_on G (ex_vals G) $ > $ label_on G (ex_excls G) $ > $ wf_labels G $;
 theorem lg_pair_left (A B C D: class): $ is_set A $ > $ is_set B $ > $ is_set C $ > $ is_set D $ > $ ¬ A = C $ > $ ¬ pair A B = pair C D $;
 theorem lg_pair_right (A B C D: class): $ is_set A $ > $ is_set B $ > $ is_set C $ > $ is_set D $ > $ ¬ B = D $ > $ ¬ pair A B = pair C D $;
+theorem lg_ne_com (A B: class): $ ¬ B = A $ > $ ¬ A = B $;
 --| What holds of the event `A` holds of `x` where `x = A`
 theorem lg_is_write (G A T L O V: class) (x: set): $ lg_event G A T kind_write L O V $ > $ x = A → x ∈ ex_W G $;
 theorem lg_not_write (G A T L O V: class) (x: set): $ lg_event G A T kind_read L O V $ > $ x = A → ¬ x ∈ ex_W G $;

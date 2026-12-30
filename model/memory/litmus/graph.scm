@@ -9,7 +9,7 @@
 	(export F litmus-plain litmus-related add-theorem named app numeral set-of g-name g-events g-relation members chain
 		field-text ne member-proof related-proof ev tid-of kind-of loc-of ids in? each-event each-two inject not-related
 		add-fields add-differences add-members add-tables add-events add-checks position unique unary-ne event-of lit
-		kinds orders kind-of-event ord-of-event exclusive-event? number pair-of mo-from fr-from)
+		kinds orders kind-of-event ord-of-event exclusive-event? number pair-of mo-from fr-from same-loc? loc-ne)
 	(begin
 		(define F (unit "model/memory/litmus/graph"))
 		(import-unit F model/memory/litmus/plain:F)
@@ -97,6 +97,10 @@
 			(proof
 				(i1 #"is_set A → is_set B → is_set C → is_set D → pair A B = pair C D → A = C ∧ B = D" pair_inj)
 				(by taut i1 sa sb sc sd hn)))
+		(theorem F pub lg_ne_com ((A B class) (hn #"¬ B = A")) #"¬ A = B"
+			(proof
+				(c1 #"A = B → B = A" Teqcom)
+				(by taut c1 hn)))
 		# --What holds of the event `A` holds of `x` where `x = A`
 		(theorem F pub lg_is_write ((G A T L O V class) (x set) (he #"lg_event G A T kind_write L O V")) #"x = A → x ∈ ex_W G"
 			(proof
@@ -479,6 +483,7 @@
 		(define (g-prefix g) (cadr g))
 		(define (g-events g) (caddr g))
 		(define (g-relation g f) (let ((i (if (< f 10) (- f 3) (- f 4)))) (if (< i (length g)) (list-ref g i) '())))
+		(define (g-apart g) (if (> (length g) 10) (list-ref g 10) '()))
 		# a description with more than `po`, `rf` and `mo` is one for `litmus-graph` of `eval.scm`
 		(define (general? g) (> (length g) 6))
 		(define (named g . parts) (string->symbol (fold string-append (g-prefix g) (map (λ (p) (if (number? p) (number->string p) p)) parts))))
@@ -509,8 +514,10 @@
 		(define (ord-of-event e) (if (> (length e) 5) (list-ref e 5) 'rlx))
 		(define (exclusive-event? e) (and (> (length e) 6) (eq? (list-ref e 6) 'x)))
 		(define (event-kind e) (apply constant (cdr (assq (kind-of-event e) kinds))))
-		(define (event-loc e) (number (list-ref e 3)))
-		(define (event-val e) (number (list-ref e 4)))
+		# a location or a value of `litmus-graph`: a number, or a class (TEXT . PROOF) that it is a set, TEXT in brackets if it is an application
+		(define (term x) (if (number? x) (number x) x))
+		(define (event-loc e) (term (list-ref e 3)))
+		(define (event-val e) (term (list-ref e 4)))
 		(define (event-ord e) (apply constant (cdr (assq (ord-of-event e) orders))))
 		(define (event-excl e) (if (exclusive-event? e) (constant "excl_yes" 1) (constant "excl_no" 0)))
 		# the label of an event in the field f
@@ -559,7 +566,7 @@
 					u all)))
 		(define (position x xs) (let loop ((xs xs) (i 0)) (cond ((null? xs) #f) ((equal? (car xs) x) i) (else (loop (cdr xs) (+ i 1))))))
 		# the numbers of the description, and the pairs of 2 of them
-		(define (numbers g) (unique (fold append '() (map (λ (e) (list (car e) (cadr e) (list-ref e 3) (list-ref e 4))) (g-events g)))))
+		(define (numbers g) (unique (filter number? (fold append '() (map (λ (e) (list (car e) (cadr e) (list-ref e 3) (list-ref e 4))) (g-events g))))))
 		(define (differences g) (let ((ns (numbers g))) (fold append '() (map (λ (a) (map (λ (b) (list a b)) (filter (λ (b) (not (= a b))) ns))) ns))))
 		# a proof of `¬ a = b` for 2 numbers: the theorem PREFIX_neA_B
 		(define (ne g a b) (named g "_ne" a "_" b))
@@ -582,7 +589,10 @@
 				u relation-fields))
 		(define (related-proof g f a b) (member-proof g f (position (list a b) (g-relation g f))))
 		# a proof of `related (ex_po G) a b` for a pair of the description, and likewise for its other relations
-		(define (litmus-related g r a b) (related-proof g (cdr (assq r '((po . 6) (rf . 7) (mo . 8) (rmw . 9) (data . 11) (addr . 12) (ctrl . 13)))) a b))
+		(define (litmus-related g r a b)
+			(let ((f (assq r '((po . 6) (rf . 7) (mo . 8) (rmw . 9) (data . 11) (addr . 12) (ctrl . 13)))))
+				(if (and f (position (list a b) (g-relation g (cdr f)))) (related-proof g (cdr f) a b)
+					(error "litmus-related: the description has no such pair of this relation: " (list (g-name g) r a b)))))
 		(define (id-at g k) (event-id (list-ref (g-events g) k)))
 		(define (label-at g f k) (event-label (list-ref (g-events g) k) f))
 		(define (differ g k j) (ne g (car (list-ref (g-events g) k)) (car (list-ref (g-events g) j))))
@@ -633,6 +643,18 @@
 		(define (tid-of g id) (cadr (event-of g id)))
 		(define (kind-of g id) (caddr (event-of g id)))
 		(define (loc-of g id) (list-ref (event-of g id) 3))
+		(define (loc-text l) (car (term l)))
+		(define (same-loc? g a b) (equal? (loc-text (loc-of g a)) (loc-text (loc-of g b))))
+		# a proof of `¬ L = M` for the locations of the events a and b: of 2 numbers the theorem of `ne`, else a proof of the description
+		(define (loc-ne g a b)
+			(lets ((l (loc-of g a)) (m (loc-of g b))
+					(given (λ (l m) (find (λ (p) (and (equal? (loc-text (car p)) (loc-text l)) (equal? (loc-text (cadr p)) (loc-text m)))) (g-apart g))))
+					(there (given l m)) (back (given m l)))
+				(cond
+					((and (number? l) (number? m)) (ne g l m))
+					(there (cddr there))
+					(back `(lg_ne_com ,(cddr back)))
+					(else (error "litmus-graph: the description has no proof that these 2 locations differ: " (list (g-name g) (loc-text l) (loc-text m)))))))
 		(define (set-of id) (cdr (number id)))
 		(define (ids g) (map car (g-events g)))
 		(define (in? g f a b) (position (list a b) (g-relation g f)))
@@ -694,7 +716,7 @@
 				((= a b) (inject 0 4 'lg_same))
 				((not (= (tid-of g a) 0)) (inject 1 4 `(lg_fx ,(not-init g a))))
 				((not (= (tid-of g b) 0)) (inject 2 4 `(lg_fy ,(not-init g b))))
-				((not (= (loc-of g a) (loc-of g b))) (inject 3 4 `(,(lemma g "loc_ne") ,(ev g a) ,(ev g b) ,(ne g (loc-of g a) (loc-of g b)))))
+				((not (same-loc? g a b)) (inject 3 4 `(,(lemma g "loc_ne") ,(ev g a) ,(ev g b) ,(loc-ne g a b))))
 				(else 'lg_fails)))
 		(define (reads-case g a b)
 			`(lg_pair
@@ -718,7 +740,7 @@
 				((= a b) (inject 0 6 'lg_same))
 				((not (eq? (kind-of g a) 'w)) (inject 1 6 `(lg_fx ,(not-write g a))))
 				((not (eq? (kind-of g b) 'w)) (inject 2 6 `(lg_fy ,(not-write g b))))
-				((not (= (loc-of g a) (loc-of g b))) (inject 3 6 `(,(lemma g "loc_ne") ,(ev g a) ,(ev g b) ,(ne g (loc-of g a) (loc-of g b)))))
+				((not (same-loc? g a b)) (inject 3 6 `(,(lemma g "loc_ne") ,(ev g a) ,(ev g b) ,(loc-ne g a b))))
 				((in? g 8 a b) (inject 4 6 `(lg_rel ,(related-proof g 8 a b))))
 				((in? g 8 b a) (inject 5 6 `(lg_rel_back ,(related-proof g 8 b a))))
 				(else 'lg_fails)))

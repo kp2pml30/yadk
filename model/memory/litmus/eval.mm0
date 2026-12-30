@@ -106,6 +106,23 @@ theorem le_sw_no_to (G: class) (x y: set) (c d: wff): $ ex_wf G $ > $ d → ¬ y
   $ d → c → ¬ related (imm_sw G) x y $;
 theorem le_sw_no_read (G B: class) (x y: set) {r: set} (c: wff): $ ex_wf G $ > $ y = B → ¬ y ∈ imm_Racq G $ >
   $ related (ex_po G) r B → ¬ r ∈ ex_R G $ > $ y = B → c → ¬ related (imm_sw G) x y $;
+--| `sw` from above, by its parts. `release` is in `N`, which has each write at least `rel` with itself and each fence at least
+--| `rel` with the writes after it, and goes on along `P`, `po` to a write of the same location, and along `U`, `rf ; rmw`
+theorem le_rel_self (R A: class) (x: set): $ related R A A $ > $ x = A → related R x x $;
+theorem le_release_in (G N P U: class) (a b: set) {x y z: set}: $ ex_wf G $ >
+  $ x ∈ ex_E G → (¬ x ∈ imm_Wrel G ∨ related N x x) $ >
+  $ related (ex_po G) x y → x ∈ imm_Frel G → y ∈ ex_W G → related N x y $ >
+  $ related (ex_po G) x y → ex_loc G x = ex_loc G y → y ∈ ex_W G → related P x y $ >
+  $ related N x y → related P y z → related N x z $ >
+  $ related (ex_rf G) x y → related (ex_rmw G) y z → related U x z $ >
+  $ related N x y → related U y z → related N x z $ > $ related (imm_release G) a b → related N a b $;
+--| `sw` is in `H`, which has `R`, `N` and then `rf`, to a read at least `acq`, and `R` and then `A`, `po` to a fence at least `acq`
+theorem le_sw_in (G N P R A H: class) (a b: set) {x y z: set}: $ ex_wf G $ >
+  $ related (imm_release G) x y → related N x y $ >
+  $ related (ex_po G) x y → ex_loc G x = ex_loc G y → y ∈ ex_W G → related P x y $ >
+  $ related N x y → related P y z → related N x z $ > $ related N x y → related (ex_rf G) y z → related R x z $ >
+  $ related R x y → y ∈ imm_Racq G → related H x y $ > $ related (ex_po G) x y → y ∈ imm_Facq G → related A x y $ >
+  $ related R x y → related A y z → related H x z $ > $ related (imm_sw G) a b → related H a b $;
 --| `hb` is in a transitive `H` that has `po` and `sw`
 theorem le_hb (G H: class) (a b: set) {x y z: set}: $ related (ex_po G) x y → related H x y $ >
   $ related (imm_sw G) x y → related H x y $ > $ related H x y → related H y z → related H x z $ >

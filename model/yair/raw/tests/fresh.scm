@@ -2,7 +2,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (model memory litmus graph) each-event ev lit ne related-proof)
+		(only (model memory litmus graph) each-event ev lit related-proof)
 		(prefix (only (model yair raw tests message) F) model/yair/raw/tests/message:)
 		(only (model yair raw tests runs) labelled add-fits chain-cases))
 	(export F)
@@ -21,16 +21,9 @@
 				(n #"¬ ym_octet A = ym_space" rg_octet_no_space)
 				(c #"ym_space = ym_octet A → ym_octet A = ym_space" Teqcom)
 				(by taut n c)))
-		(theorem F rf_later ((p q r wff) (h #"p → r")) #"p → q → r" (proof (by taut h)))
-		(theorem F rf_never ((p q wff) (h #"¬ p")) #"p → q" (proof (by taut h)))
-		(theorem F rf_only ((a p q wff) (h #"a → ¬ p")) #"a → q → a ∧ ¬ p" (proof (by taut h)))
-		(theorem F rf_other_place ((G A T K L O V X B T2 K2 L2 O2 V2 X2 class) (x y set) (q wff) (h1 #"le_event G A T K L O V X") (h2 #"le_event G B T2 K2 L2 O2 V2 X2") (n #"¬ L = L2"))
-			#"x = A ∧ y = B → ex_loc G x = ex_loc G y → q"
-			(proof (l #"y = B → x = A → ¬ ex_loc G x = ex_loc G y" (le_loc_ne h1 h2 n)) (by taut l)))
-		# The graph, whose load of the call has the order LOADED
-		(define (fresh-with loaded)
-			`("raw_fresh_graph" "rfg"
-				((0 0 w 1048576 4194304) (1 1 r 1048576 4194304 ,loaded x) (2 1 w 1048576 8388608 rel x) (4 1 w 2097152 0 na) (8 1 r 2097152 0 na))
+		(define fresh
+			'("raw_fresh_graph" "rfg"
+				((0 0 w 1048576 4194304) (1 1 r 1048576 4194304 acq x) (2 1 w 1048576 8388608 rel x) (4 1 w 2097152 0 na) (8 1 r 2097152 0 na))
 				((0 1) (0 2) (0 4) (0 8) (1 2) (1 4) (1 8) (2 4) (2 8) (4 8))
 				((0 1) (4 8))
 				((0 2))
@@ -38,122 +31,11 @@
 				()
 				((1 4) (1 8))
 				()))
-		(define fresh (fresh-with 'acq))
-		# `litmus-graph` takes that each barrier synchronizes with each `acq` load, here with the one before it, which is a cycle. So `hb` comes
-		# from the graph with a `rlx` load, and that no event synchronizes with another, `rfg_hb_sw`, is proved by hand
-		(define (generated g)
-			(let ((u (labelled F g
-						'((1048576 "ym_space" . ym_pair_set) (2097152 "(ym_octet u1000)" . ym_pair_set)
-							(4194304 "empty_class" . empty_is_set) (8388608 "(ym_window u1000 u1)" . ma_window_set))
-						'((1048576 2097152 . rf_space_no_octet) (2097152 1048576 . rg_octet_no_space)))))
-				(reverse (take (get u 'decls '()) (- (length (get u 'decls '())) (length (get F 'decls '())))))))
-		(define (through name ds)
-			(cond ((null? ds) (error "no declaration " name)) ((eq? (cadr (car ds)) name) (list (car ds))) (else (cons (car ds) (through name (cdr ds))))))
-		(define (behind name ds) (drop ds (length (through name ds))))
-		(define (add-decls u ds) (put u 'decls (append (reverse ds) (get u 'decls '()))))
-		(define all-of (generated fresh))
-		(define hb-of (through 'rfg_coherent (behind 'rfg_imm_wf (generated (fresh-with 'rlx)))))
-		(define F (add-decls F (through 'rfg_imm_wf all-of)))
-		(theorem F rf_from_write ((x y set)) #"related (ex_rf raw_fresh_graph) x y → ¬ x = u2"
-			`(lg_all_eq rfg_f7 ,(chain-cases '((0 . 1) (4 . 8)) (λ (p) `(rr_last ,(ne fresh (car p) 2))))))
-		(theorem F rf_from_place ((x y set)) #"related (ex_po raw_fresh_graph) x y → ex_loc raw_fresh_graph x = ex_loc raw_fresh_graph y → ¬ x = u2"
-			`(lg_all_eq rfg_f6
-				,(chain-cases '((0 . 1) (0 . 2) (0 . 4) (0 . 8) (1 . 2) (1 . 4) (1 . 8) (2 . 4) (2 . 8) (4 . 8))
-					(λ (p)
-						(if (= (car p) 2) `(rf_other_place ,(ev fresh 2) ,(ev fresh (cdr p)) rf_space_no_octet)
-							`(rf_later (rr_last ,(ne fresh (car p) 2))))))))
-		(theorem F rf_not_barrier ((x set)) #"x ∈ ex_E raw_fresh_graph → x ∈ raw_barrier raw_fresh_graph → x = u2 ∧ ¬ x ∈ imm_Frel raw_fresh_graph"
-			(each-event fresh (λ (id) (if (= id 2) `(rf_only ,(lit fresh "Frel" 2)) `(rr_init_no ,(lit fresh "barrier" id))))))
-		(theorem F rf_barrier ((x set)) #"x ∈ raw_barrier raw_fresh_graph → x = u2 ∧ ¬ x ∈ imm_Frel raw_fresh_graph"
-			(proof
-				(b #"x ∈ raw_barrier raw_fresh_graph ↔ x ∈ imm_Wrel raw_fresh_graph ∨ x ∈ imm_Frel raw_fresh_graph" in_raw_barrier)
-				(m1 #"x ∈ imm_Wrel raw_fresh_graph ↔ x ∈ ex_W raw_fresh_graph ∧ at_least_rel (ex_ord raw_fresh_graph x)" in_imm_Wrel)
-				(m2 #"x ∈ imm_Frel raw_fresh_graph ↔ x ∈ ex_F raw_fresh_graph ∧ at_least_rel (ex_ord raw_fresh_graph x)" in_imm_Frel)
-				(m3 #"x ∈ ex_W raw_fresh_graph ↔ x ∈ ex_E raw_fresh_graph ∧ ex_kind raw_fresh_graph x = kind_write" in_ex_W)
-				(m4 #"x ∈ ex_F raw_fresh_graph ↔ x ∈ ex_E raw_fresh_graph ∧ ex_kind raw_fresh_graph x = kind_fence" in_ex_F)
-				(n #"x ∈ ex_E raw_fresh_graph → x ∈ raw_barrier raw_fresh_graph → x = u2 ∧ ¬ x ∈ imm_Frel raw_fresh_graph" rf_not_barrier)
-				(by taut b m1 m2 m3 m4 n)))
-		(theorem F rf_place ((x y set)) #"related (ex_po_loc raw_fresh_graph) x y → ¬ x = u2"
-			(proof
-				(m #"related (ex_po_loc raw_fresh_graph) x y ↔ related (ex_po raw_fresh_graph) x y ∧ related (ex_same_loc raw_fresh_graph) x y" related_ex_po_loc)
-				(s #"related (ex_same_loc raw_fresh_graph) x y ↔ (x ∈ ex_access raw_fresh_graph ∧ y ∈ ex_access raw_fresh_graph) ∧ ex_loc raw_fresh_graph x = ex_loc raw_fresh_graph y" related_ex_same_loc)
-				(p #"related (ex_po raw_fresh_graph) x y → ex_loc raw_fresh_graph x = ex_loc raw_fresh_graph y → ¬ x = u2" rf_from_place)
-				(by taut m s p)))
-		# From the store of the call no `rf` leaves, not even behind a later access of its location
-		(theorem F rf_stays ((x y set)) #"related (optional (ex_po_loc raw_fresh_graph)) x y → x = u2 → y = u2"
-			(proof
-				(m #"related (optional (ex_po_loc raw_fresh_graph)) x y ↔ x = y ∨ related (ex_po_loc raw_fresh_graph) x y" related_optional)
-				(p #"related (ex_po_loc raw_fresh_graph) x y → ¬ x = u2" rf_place)
-				(t #"x = y → x = u2 → y = u2" Teqtr3)
-				(by taut m p t)))
-		(theorem F rf_no_step ((x y set)) #"related (compose (optional (ex_po_loc raw_fresh_graph)) (compose (ex_rf raw_fresh_graph) (ex_rmw raw_fresh_graph))) x y → ¬ x = u2"
-			(proof
-				(m #"related (compose (optional (ex_po_loc raw_fresh_graph)) (compose (ex_rf raw_fresh_graph) (ex_rmw raw_fresh_graph))) x y ↔ ∃ z (related (optional (ex_po_loc raw_fresh_graph)) x z ∧ related (compose (ex_rf raw_fresh_graph) (ex_rmw raw_fresh_graph)) z y)" (!! related_compose z))
-				(m2 #"related (compose (ex_rf raw_fresh_graph) (ex_rmw raw_fresh_graph)) z y ↔ ∃ w (related (ex_rf raw_fresh_graph) z w ∧ related (ex_rmw raw_fresh_graph) w y)" (!! related_compose w))
-				(r #"related (ex_rf raw_fresh_graph) z w → ¬ z = u2" rf_from_write)
-				(r1 #"related (ex_rf raw_fresh_graph) z w ∧ related (ex_rmw raw_fresh_graph) w y → ¬ z = u2" (by taut r))
-				(r2 #"∃ w (related (ex_rf raw_fresh_graph) z w ∧ related (ex_rmw raw_fresh_graph) w y) → ¬ z = u2" (!! eex w r1))
-				(o #"related (optional (ex_po_loc raw_fresh_graph)) x z → x = u2 → z = u2" rf_stays)
-				(k #"related (optional (ex_po_loc raw_fresh_graph)) x z ∧ related (compose (ex_rf raw_fresh_graph) (ex_rmw raw_fresh_graph)) z y → ¬ x = u2" (by taut m2 r2 o))
-				(k1 #"∃ z (related (optional (ex_po_loc raw_fresh_graph)) x z ∧ related (compose (ex_rf raw_fresh_graph) (ex_rmw raw_fresh_graph)) z y) → ¬ x = u2" (!! eex z k))
-				(by taut m k1)))
-		(theorem F rf_sequence ((a z set)) #"related (imm_rs raw_fresh_graph) a z → a = u2 → z = u2"
-			(proof
-				(u #"related (imm_rs raw_fresh_graph) a z ↔ related (compose (identity_on (ex_W raw_fresh_graph)) (compose (ex_po_loc raw_fresh_graph) (identity_on (ex_W raw_fresh_graph)))) a z ∨ related (compose (identity_on (ex_W raw_fresh_graph)) (star (compose (optional (ex_po_loc raw_fresh_graph)) (compose (ex_rf raw_fresh_graph) (ex_rmw raw_fresh_graph))))) a z" related_union)
-				(i1 #"related (compose (identity_on (ex_W raw_fresh_graph)) (compose (ex_po_loc raw_fresh_graph) (identity_on (ex_W raw_fresh_graph)))) a z ↔ a ∈ ex_W raw_fresh_graph ∧ related (compose (ex_po_loc raw_fresh_graph) (identity_on (ex_W raw_fresh_graph))) a z" related_identity_compose)
-				(i2 #"related (compose (ex_po_loc raw_fresh_graph) (identity_on (ex_W raw_fresh_graph))) a z ↔ related (ex_po_loc raw_fresh_graph) a z ∧ z ∈ ex_W raw_fresh_graph" related_compose_identity)
-				(p #"related (ex_po_loc raw_fresh_graph) a z → ¬ a = u2" rf_place)
-				(i3 #"related (compose (identity_on (ex_W raw_fresh_graph)) (star (compose (optional (ex_po_loc raw_fresh_graph)) (compose (ex_rf raw_fresh_graph) (ex_rmw raw_fresh_graph))))) a z ↔ a ∈ ex_W raw_fresh_graph ∧ related (star (compose (optional (ex_po_loc raw_fresh_graph)) (compose (ex_rf raw_fresh_graph) (ex_rmw raw_fresh_graph)))) a z" related_identity_compose)
-				(s #"related (star (compose (optional (ex_po_loc raw_fresh_graph)) (compose (ex_rf raw_fresh_graph) (ex_rmw raw_fresh_graph)))) a z ↔ reaches (compose (optional (ex_po_loc raw_fresh_graph)) (compose (ex_rf raw_fresh_graph) (ex_rmw raw_fresh_graph))) a z" related_star)
-				(n #"related (compose (optional (ex_po_loc raw_fresh_graph)) (compose (ex_rf raw_fresh_graph) (ex_rmw raw_fresh_graph))) x y → ¬ x = u2" rf_no_step)
-				(m1 #"x ∈ single_class u2 ↔ x = u2" in_single)
-				(m2 #"a ∈ single_class u2 ↔ a = u2" in_single)
-				(m3 #"z ∈ single_class u2 ↔ z = u2" in_single)
-				(k #"x ∈ single_class u2 ∧ related (compose (optional (ex_po_loc raw_fresh_graph)) (compose (ex_rf raw_fresh_graph) (ex_rmw raw_fresh_graph))) x y → y ∈ single_class u2" (by taut n m1))
-				(k1 #"∀ x ∀ y (x ∈ single_class u2 ∧ related (compose (optional (ex_po_loc raw_fresh_graph)) (compose (ex_rf raw_fresh_graph) (ex_rmw raw_fresh_graph))) x y → y ∈ single_class u2)" (!! ax_gen x (!! ax_gen y k)))
-				(r #"a ∈ single_class u2 → ∀ x ∀ y (x ∈ single_class u2 ∧ related (compose (optional (ex_po_loc raw_fresh_graph)) (compose (ex_rf raw_fresh_graph) (ex_rmw raw_fresh_graph))) x y → y ∈ single_class u2) → reaches (compose (optional (ex_po_loc raw_fresh_graph)) (compose (ex_rf raw_fresh_graph) (ex_rmw raw_fresh_graph))) a z → z ∈ single_class u2" (!! reaches_induction x y))
-				(by taut u i1 i2 p i3 s m2 m3 k1 r)))
-		(theorem F rf_release ((a z set)) #"related (imm_release raw_fresh_graph) a z → z = u2"
-			(proof
-				(r #"related (imm_release raw_fresh_graph) a z ↔ ∃ v (related (union_class (identity_on (imm_Wrel raw_fresh_graph)) (compose (identity_on (imm_Frel raw_fresh_graph)) (ex_po raw_fresh_graph))) a v ∧ related (imm_rs raw_fresh_graph) v z)" (!! related_compose v))
-				(u #"related (union_class (identity_on (imm_Wrel raw_fresh_graph)) (compose (identity_on (imm_Frel raw_fresh_graph)) (ex_po raw_fresh_graph))) a v ↔ related (identity_on (imm_Wrel raw_fresh_graph)) a v ∨ related (compose (identity_on (imm_Frel raw_fresh_graph)) (ex_po raw_fresh_graph)) a v" related_union)
-				(i1 #"related (identity_on (imm_Wrel raw_fresh_graph)) a v ↔ a ∈ imm_Wrel raw_fresh_graph ∧ a = v" related_identity_on)
-				(i2 #"related (compose (identity_on (imm_Frel raw_fresh_graph)) (ex_po raw_fresh_graph)) a v ↔ a ∈ imm_Frel raw_fresh_graph ∧ related (ex_po raw_fresh_graph) a v" related_identity_compose)
-				(b #"a ∈ raw_barrier raw_fresh_graph ↔ a ∈ imm_Wrel raw_fresh_graph ∨ a ∈ imm_Frel raw_fresh_graph" in_raw_barrier)
-				(o #"a ∈ raw_barrier raw_fresh_graph → a = u2 ∧ ¬ a ∈ imm_Frel raw_fresh_graph" rf_barrier)
-				(t #"a = v → a = u2 → v = u2" Teqtr3)
-				(s #"related (imm_rs raw_fresh_graph) v z → v = u2 → z = u2" rf_sequence)
-				(k #"related (union_class (identity_on (imm_Wrel raw_fresh_graph)) (compose (identity_on (imm_Frel raw_fresh_graph)) (ex_po raw_fresh_graph))) a v ∧ related (imm_rs raw_fresh_graph) v z → z = u2" (by taut u i1 i2 b o t s))
-				(k1 #"∃ v (related (union_class (identity_on (imm_Wrel raw_fresh_graph)) (compose (identity_on (imm_Frel raw_fresh_graph)) (ex_po raw_fresh_graph))) a v ∧ related (imm_rs raw_fresh_graph) v z) → z = u2" (!! eex v k))
-				(by taut r k1)))
-		(theorem F rf_not_read ((z w set)) #"related (union_class (imm_rfi raw_fresh_graph) (compose (optional (ex_po_loc raw_fresh_graph)) (imm_rfe raw_fresh_graph))) z w → ¬ z = u2"
-			(proof
-				(u #"related (union_class (imm_rfi raw_fresh_graph) (compose (optional (ex_po_loc raw_fresh_graph)) (imm_rfe raw_fresh_graph))) z w ↔ related (imm_rfi raw_fresh_graph) z w ∨ related (compose (optional (ex_po_loc raw_fresh_graph)) (imm_rfe raw_fresh_graph)) z w" related_union)
-				(i #"related (imm_rfi raw_fresh_graph) z w ↔ related (ex_rf raw_fresh_graph) z w ∧ related (ex_po raw_fresh_graph) z w" related_imm_internal)
-				(m #"related (compose (optional (ex_po_loc raw_fresh_graph)) (imm_rfe raw_fresh_graph)) z w ↔ ∃ q (related (optional (ex_po_loc raw_fresh_graph)) z q ∧ related (imm_rfe raw_fresh_graph) q w)" (!! related_compose q))
-				(e #"related (imm_rfe raw_fresh_graph) q w ↔ related (ex_rf raw_fresh_graph) q w ∧ ¬ related (ex_po raw_fresh_graph) q w" related_imm_external)
-				(r1 #"related (ex_rf raw_fresh_graph) z w → ¬ z = u2" rf_from_write)
-				(r2 #"related (ex_rf raw_fresh_graph) q w → ¬ q = u2" rf_from_write)
-				(o #"related (optional (ex_po_loc raw_fresh_graph)) z q → z = u2 → q = u2" rf_stays)
-				(k #"related (optional (ex_po_loc raw_fresh_graph)) z q ∧ related (imm_rfe raw_fresh_graph) q w → ¬ z = u2" (by taut e r2 o))
-				(k1 #"∃ q (related (optional (ex_po_loc raw_fresh_graph)) z q ∧ related (imm_rfe raw_fresh_graph) q w) → ¬ z = u2" (!! eex q k))
-				(by taut u i m r1 k1)))
-		(theorem F rf_no_sw ((a b set)) #"¬ related (imm_sw raw_fresh_graph) a b"
-			(proof
-				(m #"related (imm_sw raw_fresh_graph) a b ↔ ∃ z (related (imm_release raw_fresh_graph) a z ∧ related (compose (union_class (imm_rfi raw_fresh_graph) (compose (optional (ex_po_loc raw_fresh_graph)) (imm_rfe raw_fresh_graph))) (union_class (identity_on (imm_Racq raw_fresh_graph)) (compose (ex_po raw_fresh_graph) (identity_on (imm_Facq raw_fresh_graph))))) z b)" (!! related_compose z))
-				(m2 #"related (compose (union_class (imm_rfi raw_fresh_graph) (compose (optional (ex_po_loc raw_fresh_graph)) (imm_rfe raw_fresh_graph))) (union_class (identity_on (imm_Racq raw_fresh_graph)) (compose (ex_po raw_fresh_graph) (identity_on (imm_Facq raw_fresh_graph))))) z b ↔ ∃ w (related (union_class (imm_rfi raw_fresh_graph) (compose (optional (ex_po_loc raw_fresh_graph)) (imm_rfe raw_fresh_graph))) z w ∧ related (union_class (identity_on (imm_Racq raw_fresh_graph)) (compose (ex_po raw_fresh_graph) (identity_on (imm_Facq raw_fresh_graph)))) w b)" (!! related_compose w))
-				(n #"related (union_class (imm_rfi raw_fresh_graph) (compose (optional (ex_po_loc raw_fresh_graph)) (imm_rfe raw_fresh_graph))) z w → ¬ z = u2" rf_not_read)
-				(n1 #"related (union_class (imm_rfi raw_fresh_graph) (compose (optional (ex_po_loc raw_fresh_graph)) (imm_rfe raw_fresh_graph))) z w ∧ related (union_class (identity_on (imm_Racq raw_fresh_graph)) (compose (ex_po raw_fresh_graph) (identity_on (imm_Facq raw_fresh_graph)))) w b → ¬ z = u2" (by taut n))
-				(n2 #"∃ w (related (union_class (imm_rfi raw_fresh_graph) (compose (optional (ex_po_loc raw_fresh_graph)) (imm_rfe raw_fresh_graph))) z w ∧ related (union_class (identity_on (imm_Racq raw_fresh_graph)) (compose (ex_po raw_fresh_graph) (identity_on (imm_Facq raw_fresh_graph)))) w b) → ¬ z = u2" (!! eex w n1))
-				(r #"related (imm_release raw_fresh_graph) a z → z = u2" rf_release)
-				(k #"related (imm_release raw_fresh_graph) a z ∧ related (compose (union_class (imm_rfi raw_fresh_graph) (compose (optional (ex_po_loc raw_fresh_graph)) (imm_rfe raw_fresh_graph))) (union_class (identity_on (imm_Racq raw_fresh_graph)) (compose (ex_po raw_fresh_graph) (identity_on (imm_Facq raw_fresh_graph))))) z b → ¬ T." (by taut m2 n2 r))
-				(k1 #"∃ z (related (imm_release raw_fresh_graph) a z ∧ related (compose (union_class (imm_rfi raw_fresh_graph) (compose (optional (ex_po_loc raw_fresh_graph)) (imm_rfe raw_fresh_graph))) (union_class (identity_on (imm_Racq raw_fresh_graph)) (compose (ex_po raw_fresh_graph) (identity_on (imm_Facq raw_fresh_graph))))) z b) → ¬ T." (!! eex z k))
-				(by taut m k1)))
 		(define F
-			(add-decls F
-				(append
-					(map (λ (d) (if (eq? (cadr d) 'rfg_hb_sw) (list (car d) (cadr d) (caddr d) (list-ref d 3) (cons '(rf_never rf_no_sw) (cdr (list-ref d 4)))) d)) hb-of)
-					(through 'rfg_consistent (behind 'rfg_coherent all-of)))))
+			(labelled F fresh
+				'((1048576 "ym_space" . ym_pair_set) (2097152 "(ym_octet u1000)" . ym_pair_set)
+					(4194304 "empty_class" . empty_is_set) (8388608 "(ym_window u1000 u1)" . ma_window_set))
+				'((1048576 2097152 . rf_space_no_octet) (2097152 1048576 . rg_octet_no_space))))
 		(theorem F pub raw_fresh_wf () #"ym_wf (raw_prog raw_fresh_block) raw_threads empty_class" '(rr_no_mem raw_pr_set))
 		# --The init write
 		(theorem F rf_domain () #"ym_domain empty_class = empty_class"
