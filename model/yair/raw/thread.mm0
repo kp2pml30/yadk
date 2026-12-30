@@ -77,8 +77,8 @@ def ym_deps_args (D A: class) (.j .i .x: set): class = $ relationClass j i (∃ 
 --| The numbers of the actions that a load adds after `N` others
 def ym_new (N M: class) (.i .j: set): class = $ {i | ∃ j (word_below M j ∧ i = pAdd N j)} $;
 --| The step of an update `F`: `X` gets the word `y` that was there, any word. It is an exclusive load and, unless a compare fails, an exclusive
---| store right behind it: `wf_rmw` leaves 1 choice for `ex_rmw` then. The order of the store behind the load needs no dependency, as IMM
---| keeps all that is behind an exclusive load
+--| store right behind it: `wf_rmw` leaves 1 choice for `ex_rmw` then. IMM keeps each store behind an exclusive load before it, but a later load
+--| may go first. So the `data` of the store has no edge from the update's own load, which the paper has: it is in `[Rex] ; po`
 def ym_update_step (M G D C E S N X F J U: class) (.a .k .b .p .y .h .t .c .o .q .r .w .z .m: set): wff = $
   ∃ a ∃ k ∃ b ∃ p ∃ y ∃ h ((yb_at G a (yb_bv u40) p ∧ yb_at G b (yb_bv (pMul u8 k)) h) ∧ (ym_access p k k ord_rlx ∧ ym_mapped M p k) ∧
     yb_bits (pMul u8 k) y ∧ ∃ m ∃ q (

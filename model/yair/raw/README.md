@@ -14,7 +14,8 @@ In `NAME.mm0` is what each unit defines and proves
 | `fits` | `ym_thread_wf_deps`: the dependencies between events of 1 thread go from a read, along `po`, as `imm_wf_deps` asks. `ym_runs_wf`: the graph of a run is one of IMM. `ym_runs_rmw`: the 2 parts of an update are an access and the exclusive store right behind it |
 | `tests/raw` | A well formed program has a run, the one in which no thread has done anything; a thread alone, whose loads give any word: a block that stores, loads, compares and branches can reach its end, and is stuck where nothing is mapped |
 | `tests/events` | The same block in a run with 3 events: an init write, a store and the load that reads it. Undefined behaviour of a division by 0 and of memory that is not mapped, for whole programs. A thread with atomic accesses, and with 1 at an address its size doesn't divide. An octet and a word at 1 address: when a load is stale, and when it isn't |
-| `tests/atomics` | A thread with updates and fences, of the word at the address 8: `ym_cas` that stores, that doesn't, and that depends on the update before it; `ym_rmw` that adds and that exchanges; a fence. `ym_cas` at the address 9 and a fence with the order `rlx` are stuck |
+| `tests/atomics` | A thread with updates and fences, of the word at the address 8: `ym_cas` that stores, that doesn't, and that depends on the update before it; it always stores where the word is the expected one; `ym_rmw` that adds and that exchanges, and of 4 octets one that ands and one that wraps; a fence. `ym_cas` at the address 9 or with an order that it may not have, and a fence with the order `rlx`, are stuck |
+| `tests/update` | A run with an update: the init write of 1, the exclusive load that reads it and the exclusive store of 8 |
 
 `elab/corpus/check.sh --test yair-raw` proves all of them
 
@@ -29,6 +30,7 @@ In `NAME.mm0` is what each unit defines and proves
 | Fence | 1 of `kind_fence`, `acq`, `rel`, `acq_rel` or `sc`. No access is `sc` |
 
 An action has the numbers of the loads that its value (`data`), its address (`addr`) and its being there (`ctrl`) depend on.
+Of an exclusive load the 1st of the 3 is `casdep`: the loads that the word which `ym_cas` compares with depends on.
 A graph has the same dependencies between the events of 1 thread, and `raw` forbids values out of thin air by them.
 `ym_fits` says nothing of a dependency from an event of another thread: in a run `imm_wf` forbids it
 
@@ -47,7 +49,7 @@ A load is stale if it is after a store to an overlapping location, and no store 
 So a thread may use memory by `na` and then by atomic accesses, or the other way, if after the change it stores before it loads.
 After a false obligation of `ym_wrong` the thread goes on with any value, so that a later store doesn't seem to depend on the operands.
 `ym_wf` asks that the program has a layout and each thread a block. A program that is not so may have no run, and then no undefined behaviour: a theorem on programs takes `ym_wf` as a premise.
-No test shows a whole run with an atomic access, an update or a fence, with a race or with `raw_reuse`: `tests/events` and `tests/atomics` have the threads of the first 3 alone, and `tests/events` says of any graph with such accesses when `raw_reuse` holds
+No test shows a whole run with a fence, with more than 1 thread, with a race or with `raw_reuse`: `tests/atomics` has the thread of a fence alone, and `tests/events` says of any graph with such accesses when `raw_reuse` holds
 
 ## Not Modelled
 
