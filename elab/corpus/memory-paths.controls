@@ -6,9 +6,9 @@
 			"v u ∧ (u ∈ ex_W G ∨ u ∈ ex_R G) → v = u ∨ related (closure (imm_ar G)) v u $"
 		],
 		[
-			"hb-from-a-write",
+			"ar-against-hb",
 			"(x ∈ ex_F G ∧ y ∈ ex_F G) ∧ related (imm_hb G) x y → related (closure (imm_ar G)) x y $",
-			"(x ∈ ex_W G ∧ y ∈ ex_F G) ∧ related (imm_hb G) x y → related (closure (imm_ar G)) x y $"
+			"(x ∈ ex_F G ∧ y ∈ ex_F G) ∧ related (imm_hb G) x y → related (closure (imm_ar G)) y x $"
 		]
 	],
 	"source": [

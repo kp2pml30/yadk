@@ -15,7 +15,8 @@
 				(so #"ex_wf G → strict_order (ex_E G) (ex_po G)" ex_po_order)
 				(tr #"strict_order (ex_E G) (ex_po G) → related (ex_po G) a b ∧ related (ex_po G) b c → related (ex_po G) a c" strict_order_trans)
 				(by taut we so tr)))
-		# The parts of `ar` that the proofs here make
+		# --Address dependencies
+		# `bob`, `po` into a fence and a dependency from a read into a write are in `ar`
 		(theorem F pa_bob_ar ((G class) (a b set)) #"related (imm_bob G) a b → related (imm_ar G) a b"
 			(proof
 				(sb #"imm_bob G ⊆ imm_ar G" imm_bob_sub_ar)
@@ -34,6 +35,7 @@
 				(sp #"imm_ppo G ⊆ imm_ar G" imm_ppo_sub_ar)
 				(rs #"imm_ppo G ⊆ imm_ar G → related (imm_ppo G) a b → related (imm_ar G) a b" related_sub)
 				(by taut un cb rp sp rs)))
+		# The 6 parts of `ar`
 		(theorem F pa_ar_parts ((G class) (a b set))
 			#"related (imm_ar G) a b → (related (imm_rfe G) a b ∨ related (imm_bob G) a b ∨ related (imm_ppo G) a b) ∨ (related (imm_detour G) a b ∨ related (imm_psc G) a b ∨ related (compose (identity_on (imm_Wstrong G)) (compose (ex_po G) (identity_on (ex_W G)))) a b)"
 			(proof
@@ -176,6 +178,7 @@
 				(cs #"related (closure (imm_ar G)) v u ∧ related (imm_ar G) u v → related (closure (imm_ar G)) v v" related_closure_step)
 				(ac #"imm_consistent G → ¬ related (closure (imm_ar G)) v v" imm_ar_acyclic)
 				(by taut k1 aa hp ch cs ac)))
+		# --Happens-before
 		(def F path_head ((G class) (x h set)) wff #"reaches (imm_ar G) x h ∧ (h ∈ ex_F G ∨ (h ∈ imm_Racq G ∨ h ∈ ex_Rex G))")
 		(def F path_from ((G class) (x e set) (dummy h set)) wff #"path_head G x e ∨ ∃ h (path_head G x h ∧ related (ex_po G) h e)")
 		# `po` from a fence, from a read at least `acq` or from an exclusive read, into a write or a fence, is in `ar`

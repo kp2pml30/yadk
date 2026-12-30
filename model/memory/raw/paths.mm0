@@ -13,7 +13,7 @@ theorem imm_ar_addr_ar (G: class) (v u: set): $ imm_wf G →
 --| So no barrier reaches, by `ar` and by address dependencies, a write that is before it in its thread
 theorem raw_no_loop (G: class) (u v: set): $ imm_wf G ∧ imm_consistent G →
   u ∈ ex_W G ∧ (related (ex_po G) u v ∧ v ∈ raw_barrier G) → ¬ reaches (union_class (imm_ar G) (imm_addr G)) v u $;
---| Where a path of happens-before from `x` is: `path_from G x e`. At a head or after `po` from one; a head is what `ar` reaches
+--| Where a path of happens-before from a fence `x` is: `path_from G x e`. At a head or after `po` from one; a head is what `ar` reaches
 --| from `x` and is a fence, a read at least `acq` or an exclusive read
 def path_head (G: class) (x h: set): wff = $ reaches (imm_ar G) x h ∧ (h ∈ ex_F G ∨ (h ∈ imm_Racq G ∨ h ∈ ex_Rex G)) $;
 def path_from (G: class) (x e: set) (.h: set): wff = $ path_head G x e ∨ ∃ h (path_head G x h ∧ related (ex_po G) h e) $;
