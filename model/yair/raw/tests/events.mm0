@@ -22,3 +22,10 @@ theorem raw_prog_wf (K: class): $ is_set K $ > $ ym_wf (raw_prog K) raw_threads 
 theorem raw_events_end {s: set}: $ ∃ s (s = ym_state raw_names raw_deps (single_class u1) mz raw_actions u2 mz ∧
   ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph u1 mz s) $;
 theorem raw_events_run: $ ym_runs (raw_prog raw_block) raw_layout raw_threads raw_mem raw_graph $;
+--| A block that divides 1 by 0. The thread goes on after the division, and is wrong from there
+def raw_div: class = $ yb_let mz (yb_const u8 u1) (yb_let u1 (yb_const u8 mz) (yb_let u2 (yb_divu mz u1) mz)) $;
+theorem raw_div_wrong (P L M B: class) {s: set}: $ pr B (pr mz raw_div) ∈ P → ∃ s (ym_at P L M B s ∧ ym_wrong s) $;
+theorem raw_div_ub: $ ym_ub (raw_prog raw_div) raw_threads raw_mem $;
+--| With nothing mapped the program of `raw_block` is well formed and has undefined behaviour, by the thread that is stuck
+theorem raw_unmapped_wf: $ ym_wf (raw_prog raw_block) raw_threads empty_class $;
+theorem raw_unmapped_ub: $ ym_ub (raw_prog raw_block) raw_threads empty_class $;

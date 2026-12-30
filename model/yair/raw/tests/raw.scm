@@ -455,6 +455,7 @@
 				(iani ,(bkM-nat k) (mpbir (ordLtCongR ,(pow2-num n)) ,(bkM-lt k (expt 2 n))))))
 		(theorem F raw_bits_bool () #"yb_bits u1 u1" (word-bits 1 1))
 		(theorem F raw_bits_octet () #"yb_bits u8 u1" (word-bits 8 1))
+		(theorem F raw_bits_octet0 () #"yb_bits u8 mz" (word-bits 8 0))
 		(theorem F raw_bits_address () #"yb_bits u40 u8"
 			`(iani (iani (iani ,(bkM-nat 64) ,(bkM-lt 0 64)) (ordIrrefl ,(bkM-nat 64))) (iani ,(bkM-nat 8) (mpbir (ordLtCongR ,(pow2-num 64)) ,(bkM-lt 8 (expt 2 64))))))
 		(theorem F raw_width () #"pMul u8 u1 = u8" (proof (by lia)))

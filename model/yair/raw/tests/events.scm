@@ -783,4 +783,258 @@
 				(g6 #"pair t b ∈ raw_threads → ¬ t = tid_init ∧ ∃ s1 ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph t b s1" (by taut m n e g5))
 				(g7 #"∀ t ∀ b (pair t b ∈ raw_threads → ¬ t = tid_init ∧ ∃ s1 ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph t b s1)" (!! ax_gen t (!! ax_gen b g6)))
 				(r #"(raw_consistent raw_graph ∧ ym_init raw_graph raw_mem) ∧ ym_no_updates raw_graph ∧ ∀ t (¬ t = tid_init ∧ (∃ x x ∈ ex_thread raw_graph t) → ∃ b pair t b ∈ raw_threads) ∧ ∀ t ∀ b (pair t b ∈ raw_threads → ¬ t = tid_init ∧ ∃ s1 ym_thread_at (raw_prog raw_block) raw_layout raw_mem raw_graph t b s1) → ym_runs (raw_prog raw_block) raw_layout raw_threads raw_mem raw_graph" Lid)
-				(by taut c i u a8 g7 r)))))
+				(by taut c i u a8 g7 r)))
+		# --A division by 0
+		(def F pub raw_div () class #"yb_let mz (yb_const u8 u1) (yb_let u1 (yb_const u8 mz) (yb_let u2 (yb_divu mz u1) mz))")
+		(def F local rg_div_names1 () class #"adjoin_class empty_class (pair mz (pr (yb_bv u8) u1))")
+		(def F local rg_div_names () class #"adjoin_class rg_div_names1 (pair u1 (pr (yb_bv u8) mz))")
+		(def F local rg_div_end () class #"adjoin_class rg_div_names (pair u2 (pr (yb_bv u8) mz))")
+		(theorem F rg_div_set1 () #"is_set rg_div_names1" '(ax_mp empty_is_set ym_adjoin_set))
+		(theorem F rg_div_set () #"is_set rg_div_names" '(ax_mp rg_div_set1 ym_adjoin_set))
+		(theorem F rg_div_end_set () #"is_set rg_div_end" '(ax_mp rg_div_set ym_adjoin_set))
+		(theorem F rg_div_pairs1 () #"raw_pairs rg_div_names1" '(raw_pairs_adjoin raw_set0 raw_pr_set raw_pairs_none))
+		(theorem F rg_div_pairs () #"raw_pairs rg_div_names" '(raw_pairs_adjoin raw_set1 raw_pr_set rg_div_pairs1))
+		(theorem F rg_div_zero ((w y set)) #"yb_at rg_div_names u1 (yb_bv w) y → y = mz"
+			(proof
+				(m #"pair u1 (pr (yb_bv w) y) ∈ rg_div_names ↔ pair u1 (pr (yb_bv w) y) ∈ rg_div_names1 ∨ pair u1 (pr (yb_bv w) y) = pair u1 (pr (yb_bv u8) mz)" (raw_in_adjoin ym_pair_set))
+				(m1 #"pair u1 (pr (yb_bv w) y) ∈ rg_div_names1 ↔ pair u1 (pr (yb_bv w) y) ∈ empty_class ∨ pair u1 (pr (yb_bv w) y) = pair mz (pr (yb_bv u8) u1)" (raw_in_adjoin ym_pair_set))
+				(n #"¬ pair u1 (pr (yb_bv w) y) ∈ empty_class" not_in_empty)
+				(i1 #"pair u1 (pr (yb_bv w) y) = pair mz (pr (yb_bv u8) u1) → u1 = mz ∧ pr (yb_bv w) y = pr (yb_bv u8) u1" (pair_inj raw_set1 raw_pr_set raw_set0 raw_pr_set))
+				(n1 #"¬ u1 = mz" (by lia))
+				(i2 #"pair u1 (pr (yb_bv w) y) = pair u1 (pr (yb_bv u8) mz) → u1 = u1 ∧ pr (yb_bv w) y = pr (yb_bv u8) mz" (pair_inj raw_set1 raw_pr_set raw_set1 raw_pr_set))
+				(i3 #"pair (yb_bv w) y = pair (yb_bv u8) mz → yb_bv w = yb_bv u8 ∧ y = mz" (pair_inj raw_pr_set set_is_set raw_pr_set raw_set0))
+				(i4 #"pr (yb_bv w) y = pr (yb_bv u8) mz → yb_bv w = yb_bv u8 ∧ y = mz" i3)
+				(d #"yb_at rg_div_names u1 (yb_bv w) y → pair u1 (pr (yb_bv w) y) ∈ rg_div_names" Lid)
+				(by taut m m1 n i1 n1 i2 i4 d)))
+		# Another op than a division
+		(theorem F rg_no_op ((T X class) (ht #"is_set T") (n #"¬ Tb1 u4 = T")) #"¬ yb_divu mz u1 = pr u1 (pr T X)"
+			(proof
+				(i #"pair u1 (pr (Tb1 u4) (pr mz u1)) = pair u1 (pr T X) → u1 = u1 ∧ pr (Tb1 u4) (pr mz u1) = pr T X" (pair_inj raw_set1 raw_pr_set raw_set1 raw_pr_set))
+				(i2 #"yb_divu mz u1 = pr u1 (pr T X) → u1 = u1 ∧ pr (Tb1 u4) (pr mz u1) = pr T X" i)
+				(k #"¬ pr (Tb1 u4) (pr mz u1) = pr T X" (raw_kinds ht n))
+				(by taut i2 k)))
+		(theorem F rg_div_op ((a b set)) #"yb_divu mz u1 = yb_divu a b → mz = a ∧ u1 = b"
+			(proof
+				(i #"pair u1 (pr (Tb1 u4) (pr mz u1)) = pair u1 (pr (Tb1 u4) (pr a b)) → u1 = u1 ∧ pr (Tb1 u4) (pr mz u1) = pr (Tb1 u4) (pr a b)" (pair_inj raw_set1 raw_pr_set raw_set1 raw_pr_set))
+				(i1 #"yb_divu mz u1 = yb_divu a b → u1 = u1 ∧ pr (Tb1 u4) (pr mz u1) = pr (Tb1 u4) (pr a b)" i)
+				(j #"pair (Tb1 u4) (pr mz u1) = pair (Tb1 u4) (pr a b) → Tb1 u4 = Tb1 u4 ∧ pr mz u1 = pr a b" (pair_inj (raw_nat_set (gd1 tu4)) raw_pr_set (raw_nat_set (gd1 tu4)) raw_pr_set))
+				(j1 #"pr (Tb1 u4) (pr mz u1) = pr (Tb1 u4) (pr a b) → Tb1 u4 = Tb1 u4 ∧ pr mz u1 = pr a b" j)
+				(k #"pair mz u1 = pair a b → mz = a ∧ u1 = b" (pair_inj raw_set0 raw_set1 set_is_set set_is_set))
+				(k1 #"pr mz u1 = pr a b → mz = a ∧ u1 = b" k)
+				(by taut i1 j1 k1)))
+		(theorem F rg_no_quotient ((X Q class) (y set)) #"word_div X y Q → ¬ y = mz"
+			(proof
+				(c #"y = mz → (paLT r y ↔ paLT r mz)" (by congr))
+				(z #"pNat r → ¬ paLT r mz" ordZeroLeast)
+				(f #"finiteNat r → pNat r" bNatCv)
+				(k #"finiteNat r ∧ paLT r y ∧ pAdd (pMul Q y) r = X → ¬ y = mz" (by taut c z f))
+				(k2 #"∃ r (finiteNat r ∧ paLT r y ∧ pAdd (pMul Q y) r = X) → ¬ y = mz" (!! eex r k))
+				k2))
+		(theorem F rg_div_int2 ((n z set)) #"¬ yb_int2 (yb_divu mz u1) rg_div_names n z"
+			(proof
+				(n1 #"¬ yb_divu mz u1 = yb_add a b" (rg_no_op raw_set0 (by lia)))
+				(n2 #"¬ yb_divu mz u1 = yb_sub a b" (rg_no_op raw_set1 (by lia)))
+				(n3 #"¬ yb_divu mz u1 = yb_eq a b" (rg_no_op raw_set2 (by lia)))
+				(n4 #"¬ yb_divu mz u1 = yb_ltu a b" (rg_no_op (raw_nat_set (gd1 tu1)) (by lia)))
+				(n5 #"¬ yb_divu mz u1 = yb_mul a b" (rg_no_op raw_set8 (by lia)))
+				(n6 #"¬ yb_divu mz u1 = yb_remu a b" (rg_no_op (raw_nat_set (gd0 (gd1 tu2))) (by lia)))
+				(i #"yb_divu mz u1 = yb_divu a b → mz = a ∧ u1 = b" rg_div_op)
+				(c #"u1 = b → (yb_at rg_div_names u1 (yb_bv w) y ↔ yb_at rg_div_names b (yb_bv w) y)" (by congr))
+				(v #"yb_at rg_div_names u1 (yb_bv w) y → y = mz" rg_div_zero)
+				(q #"word_div x y z → ¬ y = mz" rg_no_quotient)
+				(k #"(yb_at rg_div_names a (yb_bv w) x ∧ yb_at rg_div_names b (yb_bv w) y) ∧ (yb_divu mz u1 = yb_add a b ∧ (n = w ∧ paRem (pAdd x y) (pow2 w) z) ∨ yb_divu mz u1 = yb_sub a b ∧ (n = w ∧ paRem (pAdd z y) (pow2 w) x) ∨ yb_divu mz u1 = yb_eq a b ∧ (n = u1 ∧ (x = y ∧ z = u1 ∨ ¬ x = y ∧ z = mz)) ∨ yb_divu mz u1 = yb_ltu a b ∧ (n = u1 ∧ (paLT x y ∧ z = u1 ∨ ¬ paLT x y ∧ z = mz)) ∨ yb_divu mz u1 = yb_mul a b ∧ (n = w ∧ paRem (pMul x y) (pow2 w) z) ∨ yb_divu mz u1 = yb_divu a b ∧ (n = w ∧ word_div x y z) ∨ yb_divu mz u1 = yb_remu a b ∧ (n = w ∧ paRem x y z)) → ¬ T." (by taut n1 n2 n3 n4 n5 n6 i c v q))
+				(k2 #"∃ a ∃ b ∃ w ∃ x ∃ y ((yb_at rg_div_names a (yb_bv w) x ∧ yb_at rg_div_names b (yb_bv w) y) ∧ (yb_divu mz u1 = yb_add a b ∧ (n = w ∧ paRem (pAdd x y) (pow2 w) z) ∨ yb_divu mz u1 = yb_sub a b ∧ (n = w ∧ paRem (pAdd z y) (pow2 w) x) ∨ yb_divu mz u1 = yb_eq a b ∧ (n = u1 ∧ (x = y ∧ z = u1 ∨ ¬ x = y ∧ z = mz)) ∨ yb_divu mz u1 = yb_ltu a b ∧ (n = u1 ∧ (paLT x y ∧ z = u1 ∨ ¬ paLT x y ∧ z = mz)) ∨ yb_divu mz u1 = yb_mul a b ∧ (n = w ∧ paRem (pMul x y) (pow2 w) z) ∨ yb_divu mz u1 = yb_divu a b ∧ (n = w ∧ word_div x y z) ∨ yb_divu mz u1 = yb_remu a b ∧ (n = w ∧ paRem x y z))) → ¬ T." (!! eex a (!! eex b (!! eex w (!! eex x (!! eex y k))))))
+				(d #"yb_int2 (yb_divu mz u1) rg_div_names n z → ∃ a ∃ b ∃ w ∃ x ∃ y ((yb_at rg_div_names a (yb_bv w) x ∧ yb_at rg_div_names b (yb_bv w) y) ∧ (yb_divu mz u1 = yb_add a b ∧ (n = w ∧ paRem (pAdd x y) (pow2 w) z) ∨ yb_divu mz u1 = yb_sub a b ∧ (n = w ∧ paRem (pAdd z y) (pow2 w) x) ∨ yb_divu mz u1 = yb_eq a b ∧ (n = u1 ∧ (x = y ∧ z = u1 ∨ ¬ x = y ∧ z = mz)) ∨ yb_divu mz u1 = yb_ltu a b ∧ (n = u1 ∧ (paLT x y ∧ z = u1 ∨ ¬ paLT x y ∧ z = mz)) ∨ yb_divu mz u1 = yb_mul a b ∧ (n = w ∧ paRem (pMul x y) (pow2 w) z) ∨ yb_divu mz u1 = yb_divu a b ∧ (n = w ∧ word_div x y z) ∨ yb_divu mz u1 = yb_remu a b ∧ (n = w ∧ paRem x y z)))" Lid)
+				(by taut k2 d)))
+		(theorem F rg_div_int1 ((n z set)) #"¬ yb_int1 (yb_divu mz u1) rg_div_names n z"
+			(proof
+				(n1 #"¬ yb_divu mz u1 = yb_zext k a" (rg_no_op (raw_nat_set tu4) (by lia)))
+				(n2 #"¬ yb_divu mz u1 = yb_trunc k a" (rg_no_op (raw_nat_set (gd1 tu2)) (by lia)))
+				(n3 #"¬ yb_divu mz u1 = yb_shl k a" (rg_no_op (raw_nat_set (gd0 (gd1 tu1))) (by lia)))
+				(n4 #"¬ yb_divu mz u1 = yb_lshr k a" (rg_no_op (raw_nat_set (gd1 (gd1 tu1))) (by lia)))
+				(k0 #"yb_at rg_div_names a (yb_bv w) x ∧ (yb_divu mz u1 = yb_zext k a ∧ (n = k ∧ ¬ paLT k w ∧ z = x) ∨ yb_divu mz u1 = yb_trunc k a ∧ (n = k ∧ ¬ paLT w k ∧ paRem x (pow2 k) z) ∨ yb_divu mz u1 = yb_shl k a ∧ (n = w ∧ paRem (pMul x (pow2 k)) (pow2 w) z) ∨ yb_divu mz u1 = yb_lshr k a ∧ (n = w ∧ word_div x (pow2 k) z)) → ¬ T." (by taut n1 n2 n3 n4))
+				(k2 #"∃ a ∃ k ∃ w ∃ x (yb_at rg_div_names a (yb_bv w) x ∧ (yb_divu mz u1 = yb_zext k a ∧ (n = k ∧ ¬ paLT k w ∧ z = x) ∨ yb_divu mz u1 = yb_trunc k a ∧ (n = k ∧ ¬ paLT w k ∧ paRem x (pow2 k) z) ∨ yb_divu mz u1 = yb_shl k a ∧ (n = w ∧ paRem (pMul x (pow2 k)) (pow2 w) z) ∨ yb_divu mz u1 = yb_lshr k a ∧ (n = w ∧ word_div x (pow2 k) z))) → ¬ T." (!! eex a (!! eex k (!! eex w (!! eex x k0)))))
+				(d #"yb_int1 (yb_divu mz u1) rg_div_names n z → ∃ a ∃ k ∃ w ∃ x (yb_at rg_div_names a (yb_bv w) x ∧ (yb_divu mz u1 = yb_zext k a ∧ (n = k ∧ ¬ paLT k w ∧ z = x) ∨ yb_divu mz u1 = yb_trunc k a ∧ (n = k ∧ ¬ paLT w k ∧ paRem x (pow2 k) z) ∨ yb_divu mz u1 = yb_shl k a ∧ (n = w ∧ paRem (pMul x (pow2 k)) (pow2 w) z) ∨ yb_divu mz u1 = yb_lshr k a ∧ (n = w ∧ word_div x (pow2 k) z)))" Lid)
+				(by taut k2 d)))
+		(theorem F rg_div_wide1 ((n z set)) #"¬ yb_wide1 (yb_divu mz u1) rg_div_names n z"
+			(proof
+				(n1 #"¬ yb_divu mz u1 = yb_ashr k a" (rg_no_op (raw_nat_set (gd0 (gd0 (gd1 tu2)))) (by lia)))
+				(n2 #"¬ yb_divu mz u1 = yb_sext k a" (rg_no_op (raw_nat_set (gd1 (gd0 (gd1 tu2)))) (by lia)))
+				(k0 #"(yb_wide w ∧ yb_at rg_div_names a (yb_bv w) x) ∧ (yb_divu mz u1 = yb_ashr k a ∧ (n = w ∧ yb_sar w k x z) ∨ yb_divu mz u1 = yb_sext k a ∧ (n = k ∧ ((w = u20 ∧ k = u40) ∧ (¬ yb_neg w x ∧ z = x ∨ yb_neg w x ∧ pAdd z (pow2 w) = pAdd x (pow2 k))))) → ¬ T." (by taut n1 n2))
+				(k2 #"∃ a ∃ k ∃ w ∃ x ((yb_wide w ∧ yb_at rg_div_names a (yb_bv w) x) ∧ (yb_divu mz u1 = yb_ashr k a ∧ (n = w ∧ yb_sar w k x z) ∨ yb_divu mz u1 = yb_sext k a ∧ (n = k ∧ ((w = u20 ∧ k = u40) ∧ (¬ yb_neg w x ∧ z = x ∨ yb_neg w x ∧ pAdd z (pow2 w) = pAdd x (pow2 k)))))) → ¬ T." (!! eex a (!! eex k (!! eex w (!! eex x k0)))))
+				(d #"yb_wide1 (yb_divu mz u1) rg_div_names n z → ∃ a ∃ k ∃ w ∃ x ((yb_wide w ∧ yb_at rg_div_names a (yb_bv w) x) ∧ (yb_divu mz u1 = yb_ashr k a ∧ (n = w ∧ yb_sar w k x z) ∨ yb_divu mz u1 = yb_sext k a ∧ (n = k ∧ ((w = u20 ∧ k = u40) ∧ (¬ yb_neg w x ∧ z = x ∨ yb_neg w x ∧ pAdd z (pow2 w) = pAdd x (pow2 k))))))" Lid)
+				(by taut k2 d)))
+		(theorem F rg_div_wide2 ((n z set)) #"¬ yb_wide2 (yb_divu mz u1) rg_div_names n z"
+			(proof
+				(n1 #"¬ yb_divu mz u1 = yb_and a b" (rg_no_op (raw_nat_set (gd1 (gd1 tu2))) (by lia)))
+				(n2 #"¬ yb_divu mz u1 = yb_or a b" (rg_no_op (raw_nat_set (gd0 (gd0 (gd1 tu1)))) (by lia)))
+				(n3 #"¬ yb_divu mz u1 = yb_xor a b" (rg_no_op (raw_nat_set (gd1 (gd0 (gd1 tu1)))) (by lia)))
+				(n4 #"¬ yb_divu mz u1 = yb_shlBy a b" (rg_no_op (raw_nat_set (gd0 (gd1 (gd1 tu1)))) (by lia)))
+				(n5 #"¬ yb_divu mz u1 = yb_lshrBy a b" (rg_no_op (raw_nat_set (gd1 (gd1 (gd1 tu1)))) (by lia)))
+				(n6 #"¬ yb_divu mz u1 = yb_ashrBy a b" (rg_no_op (raw_nat_set (gd0 tu8)) (by lia)))
+				(n7 #"¬ yb_divu mz u1 = yb_lts a b" (rg_no_op (raw_nat_set (gd1 tu8)) (by lia)))
+				(n8 #"¬ yb_divu mz u1 = yb_divs a b" (rg_no_op (raw_nat_set (gd0 (gd1 tu4))) (by lia)))
+				(n9 #"¬ yb_divu mz u1 = yb_rems a b" (rg_no_op (raw_nat_set (gd1 (gd1 tu4))) (by lia)))
+				(k0 #"(yb_wide w ∧ (yb_at rg_div_names a (yb_bv w) x ∧ yb_at rg_div_names b (yb_bv w) y)) ∧ (yb_divu mz u1 = yb_and a b ∧ (n = w ∧ ∀ i (word_below w i → (yb_bit z i ↔ yb_bit x i ∧ yb_bit y i))) ∨ yb_divu mz u1 = yb_or a b ∧ (n = w ∧ ∀ i (word_below w i → (yb_bit z i ↔ yb_bit x i ∨ yb_bit y i))) ∨ yb_divu mz u1 = yb_xor a b ∧ (n = w ∧ ∀ i (word_below w i → (yb_bit z i ↔ ¬ (yb_bit x i ↔ yb_bit y i)))) ∨ yb_divu mz u1 = yb_shlBy a b ∧ (n = w ∧ ∃ k ((pNat k ∧ paRem y w k) ∧ paRem (pMul x (pow2 k)) (pow2 w) z)) ∨ yb_divu mz u1 = yb_lshrBy a b ∧ (n = w ∧ ∃ k ((pNat k ∧ paRem y w k) ∧ word_div x (pow2 k) z)) ∨ yb_divu mz u1 = yb_ashrBy a b ∧ (n = w ∧ ∃ k ((pNat k ∧ paRem y w k) ∧ yb_sar w k x z)) ∨ yb_divu mz u1 = yb_lts a b ∧ (n = u1 ∧ (yb_below w x y ∧ z = u1 ∨ ¬ yb_below w x y ∧ z = mz)) ∨ yb_divu mz u1 = yb_divs a b ∧ (n = w ∧ (¬ yb_overflows w x y ∧ yb_quos w x y z)) ∨ yb_divu mz u1 = yb_rems a b ∧ (n = w ∧ (¬ yb_overflows w x y ∧ yb_rests w x y z))) → ¬ T." (by taut n1 n2 n3 n4 n5 n6 n7 n8 n9))
+				(k2 #"∃ a ∃ b ∃ w ∃ x ∃ y ((yb_wide w ∧ (yb_at rg_div_names a (yb_bv w) x ∧ yb_at rg_div_names b (yb_bv w) y)) ∧ (yb_divu mz u1 = yb_and a b ∧ (n = w ∧ ∀ i (word_below w i → (yb_bit z i ↔ yb_bit x i ∧ yb_bit y i))) ∨ yb_divu mz u1 = yb_or a b ∧ (n = w ∧ ∀ i (word_below w i → (yb_bit z i ↔ yb_bit x i ∨ yb_bit y i))) ∨ yb_divu mz u1 = yb_xor a b ∧ (n = w ∧ ∀ i (word_below w i → (yb_bit z i ↔ ¬ (yb_bit x i ↔ yb_bit y i)))) ∨ yb_divu mz u1 = yb_shlBy a b ∧ (n = w ∧ ∃ k ((pNat k ∧ paRem y w k) ∧ paRem (pMul x (pow2 k)) (pow2 w) z)) ∨ yb_divu mz u1 = yb_lshrBy a b ∧ (n = w ∧ ∃ k ((pNat k ∧ paRem y w k) ∧ word_div x (pow2 k) z)) ∨ yb_divu mz u1 = yb_ashrBy a b ∧ (n = w ∧ ∃ k ((pNat k ∧ paRem y w k) ∧ yb_sar w k x z)) ∨ yb_divu mz u1 = yb_lts a b ∧ (n = u1 ∧ (yb_below w x y ∧ z = u1 ∨ ¬ yb_below w x y ∧ z = mz)) ∨ yb_divu mz u1 = yb_divs a b ∧ (n = w ∧ (¬ yb_overflows w x y ∧ yb_quos w x y z)) ∨ yb_divu mz u1 = yb_rems a b ∧ (n = w ∧ (¬ yb_overflows w x y ∧ yb_rests w x y z)))) → ¬ T." (!! eex a (!! eex b (!! eex w (!! eex x (!! eex y k0))))))
+				(d #"yb_wide2 (yb_divu mz u1) rg_div_names n z → ¬ T." k2)
+				(by taut d)))
+		(theorem F rg_div_no_int ((bound v set)) #"¬ (∃ v yb_int (yb_divu mz u1) rg_div_names v)"
+			(proof
+				(a2 #"¬ yb_int2 (yb_divu mz u1) rg_div_names n z" rg_div_int2)
+				(a1 #"¬ yb_int1 (yb_divu mz u1) rg_div_names n z" rg_div_int1)
+				(b2 #"¬ yb_wide2 (yb_divu mz u1) rg_div_names n z" rg_div_wide2)
+				(b1 #"¬ yb_wide1 (yb_divu mz u1) rg_div_names n z" rg_div_wide1)
+				(k0 #"v = pr (yb_bv n) z ∧ yb_bits n z ∧ (yb_int2 (yb_divu mz u1) rg_div_names n z ∨ yb_int1 (yb_divu mz u1) rg_div_names n z ∨ yb_wide2 (yb_divu mz u1) rg_div_names n z ∨ yb_wide1 (yb_divu mz u1) rg_div_names n z) → ¬ T." (by taut a2 a1 b2 b1))
+				(k2 #"∃ n ∃ z (v = pr (yb_bv n) z ∧ yb_bits n z ∧ (yb_int2 (yb_divu mz u1) rg_div_names n z ∨ yb_int1 (yb_divu mz u1) rg_div_names n z ∨ yb_wide2 (yb_divu mz u1) rg_div_names n z ∨ yb_wide1 (yb_divu mz u1) rg_div_names n z)) → ¬ T." (!! eex n (!! eex z k0)))
+				(d #"yb_int (yb_divu mz u1) rg_div_names v → ∃ n ∃ z (v = pr (yb_bv n) z ∧ yb_bits n z ∧ (yb_int2 (yb_divu mz u1) rg_div_names n z ∨ yb_int1 (yb_divu mz u1) rg_div_names n z ∨ yb_wide2 (yb_divu mz u1) rg_div_names n z ∨ yb_wide1 (yb_divu mz u1) rg_div_names n z))" Lid)
+				(k3 #"yb_int (yb_divu mz u1) rg_div_names v → ¬ T." (by taut k2 d))
+				(k4 #"∃ v yb_int (yb_divu mz u1) rg_div_names v → ¬ T." (!! eex v k3))
+				(by taut k4)))
+		(theorem F rg_div_false0 ((P L class) (a b w x y z set))
+			#"a = mz → b = u1 → w = u8 → x = u1 → y = mz → z = mz → ym_false P L (yb_divu mz u1) rg_div_names (pr (yb_bv u8) mz)"
+			(proof
+				(n #"¬ (∃ v yb_int (yb_divu mz u1) rg_div_names v)" (!! rg_div_no_int v))
+				(v0 #"pr mz (pr (yb_bv u8) u1) ∈ rg_div_names" (raw_still (raw_last ym_pair_set)))
+				(v1 #"pr u1 (pr (yb_bv u8) mz) ∈ rg_div_names" (raw_last ym_pair_set))
+				(g0 #"yb_at rg_div_names mz (yb_bv u8) u1" v0)
+				(g1 #"yb_at rg_div_names u1 (yb_bv u8) mz" v1)
+				(b0 #"yb_bits u8 mz" raw_bits_octet0)
+				(c0 #"((a = mz ∧ b = u1) ∧ (w = u8 ∧ x = u1)) ∧ (y = mz ∧ z = mz) → (yb_at rg_div_names a (yb_bv w) x ↔ yb_at rg_div_names mz (yb_bv u8) u1)" (by congr))
+				(c1 #"((a = mz ∧ b = u1) ∧ (w = u8 ∧ x = u1)) ∧ (y = mz ∧ z = mz) → (yb_at rg_div_names b (yb_bv w) y ↔ yb_at rg_div_names u1 (yb_bv u8) mz)" (by congr))
+				(c2 #"((a = mz ∧ b = u1) ∧ (w = u8 ∧ x = u1)) ∧ (y = mz ∧ z = mz) → (yb_bits w z ↔ yb_bits u8 mz)" (by congr))
+				(c3 #"((a = mz ∧ b = u1) ∧ (w = u8 ∧ x = u1)) ∧ (y = mz ∧ z = mz) → yb_divu a b = yb_divu mz u1" (by congr))
+				(c4 #"((a = mz ∧ b = u1) ∧ (w = u8 ∧ x = u1)) ∧ (y = mz ∧ z = mz) → pr (yb_bv w) z = pr (yb_bv u8) mz" (by congr))
+				(f3 #"yb_divu a b = yb_divu mz u1 → yb_divu mz u1 = yb_divu a b" Teqcom)
+				(f4 #"pr (yb_bv w) z = pr (yb_bv u8) mz → pr (yb_bv u8) mz = pr (yb_bv w) z" Teqcom)
+				(k #"((a = mz ∧ b = u1) ∧ (w = u8 ∧ x = u1)) ∧ (y = mz ∧ z = mz) → (yb_divu mz u1 = yb_divu a b ∨ yb_divu mz u1 = yb_remu a b ∨ (yb_wide w ∧ (yb_divu mz u1 = yb_divs a b ∨ yb_divu mz u1 = yb_rems a b))) ∧ (yb_at rg_div_names a (yb_bv w) x ∧ yb_at rg_div_names b (yb_bv w) y) ∧ ¬ (∃ v yb_int (yb_divu mz u1) rg_div_names v) ∧ (yb_bits w z ∧ pr (yb_bv u8) mz = pr (yb_bv w) z)" (by taut n g0 g1 b0 c0 c1 c2 c3 c4 f3 f4))
+				(k2 #"((a = mz ∧ b = u1) ∧ (w = u8 ∧ x = u1)) ∧ (y = mz ∧ z = mz) → ∃ a1 ∃ b1 ∃ w1 ∃ x1 ∃ y1 ∃ z1 ((yb_divu mz u1 = yb_divu a1 b1 ∨ yb_divu mz u1 = yb_remu a1 b1 ∨ (yb_wide w1 ∧ (yb_divu mz u1 = yb_divs a1 b1 ∨ yb_divu mz u1 = yb_rems a1 b1))) ∧ (yb_at rg_div_names a1 (yb_bv w1) x1 ∧ yb_at rg_div_names b1 (yb_bv w1) y1) ∧ ¬ (∃ v yb_int (yb_divu mz u1) rg_div_names v) ∧ (yb_bits w1 z1 ∧ pr (yb_bv u8) mz = pr (yb_bv w1) z1))" (by exi k a b w x y z))
+				(d #"∃ a1 ∃ b1 ∃ w1 ∃ x1 ∃ y1 ∃ z1 ((yb_divu mz u1 = yb_divu a1 b1 ∨ yb_divu mz u1 = yb_remu a1 b1 ∨ (yb_wide w1 ∧ (yb_divu mz u1 = yb_divs a1 b1 ∨ yb_divu mz u1 = yb_rems a1 b1))) ∧ (yb_at rg_div_names a1 (yb_bv w1) x1 ∧ yb_at rg_div_names b1 (yb_bv w1) y1) ∧ ¬ (∃ v yb_int (yb_divu mz u1) rg_div_names v) ∧ (yb_bits w1 z1 ∧ pr (yb_bv u8) mz = pr (yb_bv w1) z1)) ∨ ∃ a1 ∃ s1 ∃ w1 (yb_divu mz u1 = code_ptr_code s1 a1 ∧ yb_at rg_div_names a1 (yb_bv u40) w1 ∧ ¬ (∃ k1 yb_blockAt P L s1 w1 k1) ∧ pr (yb_bv u8) mz = pr (yb_code s1) w1) → ym_false P L (yb_divu mz u1) rg_div_names (pr (yb_bv u8) mz)" Lid)
+				(by taut k2 d)))
+		(theorem F rg_div_false ((P L class)) #"ym_false P L (yb_divu mz u1) rg_div_names (pr (yb_bv u8) mz)"
+			(put-sets '((a . raw_set0) (b . raw_set1) (w . raw_set8) (x . raw_set1) (y . raw_set0) (z . raw_set0)) 'rg_div_false0))
+		# The step of an op with a false obligation, where no name depends on a load
+		(theorem F rg_no_names ((bound a i set) (p (wff a))) #"empty_class = {i | ∃ a (p ∧ pair a i ∈ empty_class)}"
+			(proof
+				(c #"i = j → (∃ a (p ∧ pair a i ∈ empty_class) ↔ ∃ a (p ∧ pair a j ∈ empty_class))" (by congr))
+				(m #"j ∈ {i | ∃ a (p ∧ pair a i ∈ empty_class)} ↔ ∃ a (p ∧ pair a j ∈ empty_class)" (!! in_abs i c))
+				(n #"¬ pair a j ∈ empty_class" not_in_empty)
+				(n2 #"¬ j ∈ empty_class" in_empty)
+				(k #"p ∧ pair a j ∈ empty_class → ¬ T." (by taut n))
+				(k2 #"∃ a (p ∧ pair a j ∈ empty_class) → ¬ T." (!! eex a k))
+				(h #"T. → (j ∈ empty_class ↔ j ∈ {i | ∃ a (p ∧ pair a i ∈ empty_class)})" (by taut m n2 k2))
+				(ax_mp tru (!! eq_of_mem j h))))
+		(theorem F rg_let_false0 ((P L M G C E S N X F J V class) (u v r set))
+			#"v = V → r = empty_class → u = ym_state (yb_set G X V) (ym_deps_set empty_class X empty_class) C u1 S N J → ym_false P L F G V → ym_let_step P L M G empty_class C E S N X F J u"
+			(proof
+				(q1 #"v = V ∧ r = empty_class → (ym_false P L F G v ↔ ym_false P L F G V)" (by congr))
+				(q2 #"v = V ∧ r = empty_class → ym_state (yb_set G X v) (ym_deps_set empty_class X r) C u1 S N J = ym_state (yb_set G X V) (ym_deps_set empty_class X empty_class) C u1 S N J" (by congr))
+				(tr #"u = ym_state (yb_set G X V) (ym_deps_set empty_class X empty_class) C u1 S N J → ym_state (yb_set G X v) (ym_deps_set empty_class X r) C u1 S N J = ym_state (yb_set G X V) (ym_deps_set empty_class X empty_class) C u1 S N J → u = ym_state (yb_set G X v) (ym_deps_set empty_class X r) C u1 S N J" (exp (mEqTrd anl (opsSym anr))))
+				(e #"empty_class = {i | ∃ a ((ym_int_name F a ∨ ym_ptr_name F a) ∧ pair a i ∈ empty_class)}" (!! rg_no_names a i))
+				(t #"r = empty_class → empty_class = {i | ∃ a ((ym_int_name F a ∨ ym_ptr_name F a) ∧ pair a i ∈ empty_class)} → r = {i | ∃ a ((ym_int_name F a ∨ ym_ptr_name F a) ∧ pair a i ∈ empty_class)}" Teqtr)
+				(a0 #"(v = V ∧ r = empty_class) ∧ (u = ym_state (yb_set G X V) (ym_deps_set empty_class X empty_class) C u1 S N J ∧ ym_false P L F G V) → ym_false P L F G v ∧ r = {i | ∃ a ((ym_int_name F a ∨ ym_ptr_name F a) ∧ pair a i ∈ empty_class)} ∧ u = ym_state (yb_set G X v) (ym_deps_set empty_class X r) C u1 S N J" (by taut q1 q2 tr e t))
+				(b #"(v = V ∧ r = empty_class) ∧ (u = ym_state (yb_set G X V) (ym_deps_set empty_class X empty_class) C u1 S N J ∧ ym_false P L F G V) → ∃ v1 ∃ r1 (ym_false P L F G v1 ∧ r1 = {i | ∃ a ((ym_int_name F a ∨ ym_ptr_name F a) ∧ pair a i ∈ empty_class)} ∧ u = ym_state (yb_set G X v1) (ym_deps_set empty_class X r1) C u1 S N J)" (by exi a0 v r))
+				(l #"∃ v1 ∃ r1 (ym_false P L F G v1 ∧ r1 = {i | ∃ a ((ym_int_name F a ∨ ym_ptr_name F a) ∧ pair a i ∈ empty_class)} ∧ u = ym_state (yb_set G X v1) (ym_deps_set empty_class X r1) C u1 S N J) → raw_let_false P L G empty_class C S N X F J u" Lid)
+				(y #"raw_let_way P L M G empty_class C E S N X F J u → ym_let_step P L M G empty_class C E S N X F J u" raw_let_of)
+				(by taut b l y (raw_let_way P L M G empty_class C E S N X F J u))))
+		(theorem F rg_let_false ((P L M G C E S N X F J V class) (u set) (hv #"is_set V"))
+			#"u = ym_state (yb_set G X V) (ym_deps_set empty_class X empty_class) C u1 S N J → ym_false P L F G V → ym_let_step P L M G empty_class C E S N X F J u"
+			(put-sets '((v . hv) (r . empty_is_set)) 'rg_let_false0))
+		(theorem F rg_at_div ((P L M B class)) #"pr B (pr mz raw_div) ∈ P → raw_here P L M B rg_div_end empty_class empty_class u1 empty_class mz mz"
+			(proof
+				(a #"pr B (pr mz raw_div) ∈ P → raw_here P L M B empty_class empty_class empty_class mz empty_class mz raw_div" (raw_here_start raw_pr_set))
+				(a2 #"raw_here P L M B empty_class empty_class empty_class mz empty_class mz raw_div → raw_here P L M B empty_class empty_class empty_class mz empty_class mz (yb_let mz (yb_const u8 u1) (yb_let u1 (yb_const u8 mz) (yb_let u2 (yb_divu mz u1) mz)))" Lid)
+				(p1 #"ym_pure P L (yb_const u8 u1) empty_class empty_class (pr (yb_bv u8) u1) empty_class" (ax_mp raw_bits_octet (raw_const raw_set8 raw_set1)))
+				(e1 #"yb_set empty_class mz (pr (yb_bv u8) u1) = rg_div_names1" (raw_set_new raw_set0 raw_pr_set raw_pairs_none raw_absent_none))
+				(d1 #"ym_deps_set empty_class mz empty_class = empty_class" (raw_deps_none raw_pairs_none raw_absent_none))
+				(b #"raw_here P L M B empty_class empty_class empty_class mz empty_class mz (yb_let mz (yb_const u8 u1) (yb_let u1 (yb_const u8 mz) (yb_let u2 (yb_divu mz u1) mz))) → raw_here P L M B rg_div_names1 empty_class empty_class mz empty_class mz (yb_let u1 (yb_const u8 mz) (yb_let u2 (yb_divu mz u1) mz))"
+					(raw_here_pure empty_is_set empty_is_set empty_is_set raw_set0 empty_is_set raw_set0 raw_set0 raw_pr_set raw_pr_set raw_pr_set empty_is_set e1 d1 p1))
+				(p2 #"ym_pure P L (yb_const u8 mz) rg_div_names1 empty_class (pr (yb_bv u8) mz) empty_class" (ax_mp raw_bits_octet0 (raw_const raw_set8 raw_set0)))
+				(e2 #"yb_set rg_div_names1 u1 (pr (yb_bv u8) mz) = rg_div_names" (raw_set_new raw_set1 raw_pr_set rg_div_pairs1 (raw_absent_adjoin raw_absent_none raw_ne01)))
+				(d2 #"ym_deps_set empty_class u1 empty_class = empty_class" (raw_deps_none raw_pairs_none raw_absent_none))
+				(c #"raw_here P L M B rg_div_names1 empty_class empty_class mz empty_class mz (yb_let u1 (yb_const u8 mz) (yb_let u2 (yb_divu mz u1) mz)) → raw_here P L M B rg_div_names empty_class empty_class mz empty_class mz (yb_let u2 (yb_divu mz u1) mz)"
+					(raw_here_pure rg_div_set1 empty_is_set empty_is_set raw_set0 empty_is_set raw_set0 raw_set1 raw_pr_set raw_pr_set raw_pr_set empty_is_set e2 d2 p2))
+				(f #"ym_false P L (yb_divu mz u1) rg_div_names (pr (yb_bv u8) mz)" rg_div_false)
+				(g #"u = ym_state (yb_set rg_div_names u2 (pr (yb_bv u8) mz)) (ym_deps_set empty_class u2 empty_class) empty_class u1 empty_class mz mz → ym_false P L (yb_divu mz u1) rg_div_names (pr (yb_bv u8) mz) → ym_let_step P L M rg_div_names empty_class empty_class mz empty_class mz u2 (yb_divu mz u1) mz u" (rg_let_false raw_pr_set))
+				(g2 #"ym_let_step P L M rg_div_names empty_class empty_class mz empty_class mz u2 (yb_divu mz u1) mz u → raw_case P L M rg_div_names empty_class empty_class mz empty_class mz (yb_let u2 (yb_divu mz u1) mz) u" (raw_case_let raw_set2 raw_pr_set raw_set0))
+				(e3 #"yb_set rg_div_names u2 (pr (yb_bv u8) mz) = rg_div_end" (raw_set_new raw_set2 raw_pr_set rg_div_pairs (raw_absent_adjoin (raw_absent_adjoin raw_absent_none raw_ne02) raw_ne12)))
+				(d3 #"ym_deps_set empty_class u2 empty_class = empty_class" (raw_deps_none raw_pairs_none raw_absent_none))
+				(r #"T. → ym_state (yb_set rg_div_names u2 (pr (yb_bv u8) mz)) (ym_deps_set empty_class u2 empty_class) empty_class u1 empty_class mz mz = ym_state rg_div_end empty_class empty_class u1 empty_class mz mz" (by congr))
+				(t #"u = ym_state rg_div_end empty_class empty_class u1 empty_class mz mz → ym_state (yb_set rg_div_names u2 (pr (yb_bv u8) mz)) (ym_deps_set empty_class u2 empty_class) empty_class u1 empty_class mz mz = ym_state rg_div_end empty_class empty_class u1 empty_class mz mz → u = ym_state (yb_set rg_div_names u2 (pr (yb_bv u8) mz)) (ym_deps_set empty_class u2 empty_class) empty_class u1 empty_class mz mz" (exp (mEqTrd anl (opsSym anr))))
+				(h #"u = ym_state rg_div_end empty_class empty_class u1 empty_class mz mz → T. → raw_case P L M rg_div_names empty_class empty_class mz empty_class mz (yb_let u2 (yb_divu mz u1) mz) u" (by taut f g g2 r t))
+				(z #"raw_here P L M B rg_div_names empty_class empty_class mz empty_class mz (yb_let u2 (yb_divu mz u1) mz) → T. → raw_here P L M B rg_div_end empty_class empty_class u1 empty_class mz mz" (!! raw_here_next u rg_div_set empty_is_set empty_is_set raw_set0 empty_is_set raw_set0 raw_pr_set h))
+				(tt #"T." tru)
+				(by taut a a2 b c z tt)))
+		(theorem F rg_div_is_wrong0 ((s g o n set)) #"g = rg_div_end → o = empty_class → n = mz → s = ym_state rg_div_end empty_class empty_class u1 empty_class mz mz → ym_wrong s"
+			(proof
+				(c #"(g = rg_div_end ∧ o = empty_class) ∧ n = mz → ym_state g o o u1 o n n = ym_state rg_div_end empty_class empty_class u1 empty_class mz mz" (by congr))
+				(t #"s = ym_state rg_div_end empty_class empty_class u1 empty_class mz mz → ym_state g o o u1 o n n = ym_state rg_div_end empty_class empty_class u1 empty_class mz mz → s = ym_state g o o u1 o n n" (exp (mEqTrd anl (opsSym anr))))
+				(k #"((g = rg_div_end ∧ o = empty_class) ∧ n = mz) ∧ s = ym_state rg_div_end empty_class empty_class u1 empty_class mz mz → s = ym_state g o o u1 o n n" (by taut c t))
+				(k2 #"((g = rg_div_end ∧ o = empty_class) ∧ n = mz) ∧ s = ym_state rg_div_end empty_class empty_class u1 empty_class mz mz → ym_wrong s" (by exi k g o o o n n))
+				(by taut k2)))
+		(theorem F rg_div_is_wrong ((s set)) #"s = ym_state rg_div_end empty_class empty_class u1 empty_class mz mz → ym_wrong s"
+			(put-sets '((g . rg_div_end_set) (o . empty_is_set) (n . raw_set0)) 'rg_div_is_wrong0))
+		(theorem F pub raw_div_wrong ((P L M B class) (bound s set)) #"pr B (pr mz raw_div) ∈ P → ∃ s (ym_at P L M B s ∧ ym_wrong s)"
+			(proof
+				(a #"pr B (pr mz raw_div) ∈ P → raw_here P L M B rg_div_end empty_class empty_class u1 empty_class mz mz" rg_at_div)
+				(b #"raw_here P L M B rg_div_end empty_class empty_class u1 empty_class mz mz → ∃ s (s = ym_state rg_div_end empty_class empty_class u1 empty_class mz mz ∧ ym_at P L M B s)" Lid)
+				(w #"s = ym_state rg_div_end empty_class empty_class u1 empty_class mz mz → ym_wrong s" rg_div_is_wrong)
+				(k #"s = ym_state rg_div_end empty_class empty_class u1 empty_class mz mz ∧ ym_at P L M B s → ym_at P L M B s ∧ ym_wrong s" (by taut w))
+				(k2 #"∃ s (s = ym_state rg_div_end empty_class empty_class u1 empty_class mz mz ∧ ym_at P L M B s) → ∃ s (ym_at P L M B s ∧ ym_wrong s)" (!! eximi s k))
+				(by taut a b k2)))
+		# --Undefined behaviour of the program of 1 block, by a thread that is stuck or wrong before its first event
+		(theorem F rg_has ((bound x set) (A class) (G wff) (p (wff x)) (ha #"is_set A") (h #"x = A → G → p")) #"G → ∃ x p"
+			(proof
+				(a #"G → x = A → p" (by taut h))
+				(b #"G → ∃ x x = A → ∃ x p" (!! eximd x a))
+				(d #"is_set A → ∃ x x = A" Lid)
+				(by taut ha b d)))
+		(theorem F rg_ub1 ((K M class) (bound l g t b s set) (w #"ym_wf (raw_prog K) raw_threads M"))
+			#"∃ s (ym_thread_at (raw_prog K) raw_layout M empty_class u1 mz s ∧ (ym_stuck (raw_prog K) raw_layout M s ∨ ym_wrong s)) → ∃ l ∃ g ((yb_layout (raw_prog K) l ∧ ym_runs (raw_prog K) l raw_threads M g) ∧ (raw_ub g ∨ ym_mixed g ∨ ∃ t ∃ b ∃ s (pair t b ∈ raw_threads ∧ ym_thread_at (raw_prog K) l M g t b s ∧ (ym_stuck (raw_prog K) l M s ∨ ym_wrong s))))"
+			(proof
+				(r #"ym_wf (raw_prog K) raw_threads M → ym_runs (raw_prog K) raw_layout raw_threads M empty_class" raw_runs_empty)
+				(y #"yb_layout (raw_prog K) raw_layout" raw_prog_layout)
+				(m #"pair t b ∈ raw_threads ↔ t = u1 ∧ b = mz" (rg_one raw_set0))
+				(c1 #"l = raw_layout ∧ g = empty_class → (yb_layout (raw_prog K) l ↔ yb_layout (raw_prog K) raw_layout)" (by congr))
+				(c2 #"l = raw_layout ∧ g = empty_class → (ym_runs (raw_prog K) l raw_threads M g ↔ ym_runs (raw_prog K) raw_layout raw_threads M empty_class)" (by congr))
+				(c3 #"(l = raw_layout ∧ g = empty_class) ∧ (t = u1 ∧ b = mz) → (ym_thread_at (raw_prog K) l M g t b s ↔ ym_thread_at (raw_prog K) raw_layout M empty_class u1 mz s)" (by congr))
+				(c4 #"(l = raw_layout ∧ g = empty_class) ∧ (t = u1 ∧ b = mz) → (ym_stuck (raw_prog K) l M s ↔ ym_stuck (raw_prog K) raw_layout M s)" (by congr))
+				(k #"(l = raw_layout ∧ g = empty_class) ∧ (t = u1 ∧ b = mz) → ym_thread_at (raw_prog K) raw_layout M empty_class u1 mz s ∧ (ym_stuck (raw_prog K) raw_layout M s ∨ ym_wrong s) → pair t b ∈ raw_threads ∧ ym_thread_at (raw_prog K) l M g t b s ∧ (ym_stuck (raw_prog K) l M s ∨ ym_wrong s)" (by taut m c3 c4))
+				(k1 #"(l = raw_layout ∧ g = empty_class) ∧ (t = u1 ∧ b = mz) → ∃ s (ym_thread_at (raw_prog K) raw_layout M empty_class u1 mz s ∧ (ym_stuck (raw_prog K) raw_layout M s ∨ ym_wrong s)) → ∃ s (pair t b ∈ raw_threads ∧ ym_thread_at (raw_prog K) l M g t b s ∧ (ym_stuck (raw_prog K) l M s ∨ ym_wrong s))" (!! eximd s k))
+				(h1 #"b = mz → ((l = raw_layout ∧ g = empty_class) ∧ t = u1) ∧ ∃ s (ym_thread_at (raw_prog K) raw_layout M empty_class u1 mz s ∧ (ym_stuck (raw_prog K) raw_layout M s ∨ ym_wrong s)) → ∃ s (pair t b ∈ raw_threads ∧ ym_thread_at (raw_prog K) l M g t b s ∧ (ym_stuck (raw_prog K) l M s ∨ ym_wrong s))" (by taut k1))
+				(k2 #"((l = raw_layout ∧ g = empty_class) ∧ t = u1) ∧ ∃ s (ym_thread_at (raw_prog K) raw_layout M empty_class u1 mz s ∧ (ym_stuck (raw_prog K) raw_layout M s ∨ ym_wrong s)) → ∃ b ∃ s (pair t b ∈ raw_threads ∧ ym_thread_at (raw_prog K) l M g t b s ∧ (ym_stuck (raw_prog K) l M s ∨ ym_wrong s))" (!! rg_has b raw_set0 h1))
+				(h2 #"t = u1 → (l = raw_layout ∧ g = empty_class) ∧ ∃ s (ym_thread_at (raw_prog K) raw_layout M empty_class u1 mz s ∧ (ym_stuck (raw_prog K) raw_layout M s ∨ ym_wrong s)) → ∃ b ∃ s (pair t b ∈ raw_threads ∧ ym_thread_at (raw_prog K) l M g t b s ∧ (ym_stuck (raw_prog K) l M s ∨ ym_wrong s))" (by taut k2))
+				(k3 #"(l = raw_layout ∧ g = empty_class) ∧ ∃ s (ym_thread_at (raw_prog K) raw_layout M empty_class u1 mz s ∧ (ym_stuck (raw_prog K) raw_layout M s ∨ ym_wrong s)) → ∃ t ∃ b ∃ s (pair t b ∈ raw_threads ∧ ym_thread_at (raw_prog K) l M g t b s ∧ (ym_stuck (raw_prog K) l M s ∨ ym_wrong s))" (!! rg_has t raw_set1 h2))
+				(h4 #"g = empty_class → l = raw_layout ∧ ∃ s (ym_thread_at (raw_prog K) raw_layout M empty_class u1 mz s ∧ (ym_stuck (raw_prog K) raw_layout M s ∨ ym_wrong s)) → (yb_layout (raw_prog K) l ∧ ym_runs (raw_prog K) l raw_threads M g) ∧ (raw_ub g ∨ ym_mixed g ∨ ∃ t ∃ b ∃ s (pair t b ∈ raw_threads ∧ ym_thread_at (raw_prog K) l M g t b s ∧ (ym_stuck (raw_prog K) l M s ∨ ym_wrong s)))" (by taut w r y c1 c2 k3))
+				(k4 #"l = raw_layout ∧ ∃ s (ym_thread_at (raw_prog K) raw_layout M empty_class u1 mz s ∧ (ym_stuck (raw_prog K) raw_layout M s ∨ ym_wrong s)) → ∃ g ((yb_layout (raw_prog K) l ∧ ym_runs (raw_prog K) l raw_threads M g) ∧ (raw_ub g ∨ ym_mixed g ∨ ∃ t ∃ b ∃ s (pair t b ∈ raw_threads ∧ ym_thread_at (raw_prog K) l M g t b s ∧ (ym_stuck (raw_prog K) l M s ∨ ym_wrong s))))" (!! rg_has g empty_is_set h4))
+				(h5 #"l = raw_layout → ∃ s (ym_thread_at (raw_prog K) raw_layout M empty_class u1 mz s ∧ (ym_stuck (raw_prog K) raw_layout M s ∨ ym_wrong s)) → ∃ g ((yb_layout (raw_prog K) l ∧ ym_runs (raw_prog K) l raw_threads M g) ∧ (raw_ub g ∨ ym_mixed g ∨ ∃ t ∃ b ∃ s (pair t b ∈ raw_threads ∧ ym_thread_at (raw_prog K) l M g t b s ∧ (ym_stuck (raw_prog K) l M s ∨ ym_wrong s))))" (by taut k4))
+				(!! rg_has l rg_layout_set h5)))
+		(theorem F rg_ub ((K M G D C E K2 class) (bound s set) (w #"ym_wf (raw_prog K) raw_threads M")
+				(hg #"is_set G") (hd #"is_set D") (hc #"is_set C") (he #"is_set E") (hk #"is_set K2")
+				(h #"raw_here (raw_prog K) raw_layout M mz G D C E empty_class mz K2")
+				(q #"s = ym_state G D C E empty_class mz K2 → ym_stuck (raw_prog K) raw_layout M s ∨ ym_wrong s"))
+			#"ym_ub (raw_prog K) raw_threads M"
+			(proof
+				(t #"s = ym_state G D C E empty_class mz K2 ∧ ym_at (raw_prog K) raw_layout M mz s → ym_thread_at (raw_prog K) raw_layout M empty_class u1 mz s" (rg_thread hg hd hc he empty_is_set raw_set0 hk empty_is_set raw_fits_empty))
+				(u #"∃ s (ym_thread_at (raw_prog K) raw_layout M empty_class u1 mz s ∧ (ym_stuck (raw_prog K) raw_layout M s ∨ ym_wrong s)) → ym_ub (raw_prog K) raw_threads M" (!! rg_ub1 l g t1 b s w))
+				(k #"s = ym_state G D C E empty_class mz K2 ∧ ym_at (raw_prog K) raw_layout M mz s → ym_thread_at (raw_prog K) raw_layout M empty_class u1 mz s ∧ (ym_stuck (raw_prog K) raw_layout M s ∨ ym_wrong s)" (by taut q t))
+				(d #"raw_here (raw_prog K) raw_layout M mz G D C E empty_class mz K2 → ∃ s (s = ym_state G D C E empty_class mz K2 ∧ ym_at (raw_prog K) raw_layout M mz s)" Lid)
+				(k2 #"∃ s (s = ym_state G D C E empty_class mz K2 ∧ ym_at (raw_prog K) raw_layout M mz s) → ∃ s (ym_thread_at (raw_prog K) raw_layout M empty_class u1 mz s ∧ (ym_stuck (raw_prog K) raw_layout M s ∨ ym_wrong s))" (!! eximi s k))
+				(by taut h d k2 u)))
+		(theorem F pub raw_div_ub () #"ym_ub (raw_prog raw_div) raw_threads raw_mem"
+			(proof
+				(h #"raw_here (raw_prog raw_div) raw_layout raw_mem mz rg_div_end empty_class empty_class u1 empty_class mz mz" (ax_mp rg_prog_has rg_at_div))
+				(w #"s = ym_state rg_div_end empty_class empty_class u1 empty_class mz mz → ym_wrong s" rg_div_is_wrong)
+				(q #"s = ym_state rg_div_end empty_class empty_class u1 empty_class mz mz → ym_stuck (raw_prog raw_div) raw_layout raw_mem s ∨ ym_wrong s" (by taut w))
+				(!! rg_ub s (raw_prog_wf raw_pr_set) rg_div_end_set empty_is_set empty_is_set raw_set1 raw_set0 h q)))
+		(theorem F pub raw_unmapped_wf () #"ym_wf (raw_prog raw_block) raw_threads empty_class"
+			(proof
+				(n #"¬ p ∈ empty_class" in_empty)
+				(h #"p ∈ empty_class → ∃ a ∃ v (p = pair a v ∧ word_below word_mod64 a ∧ word_below word_mod8 v ∧ value_defined empty_class a)" (by taut n))
+				(!! rg_wf_mem p a v raw_pr_set h)))
+		(theorem F pub raw_unmapped_ub () #"ym_ub (raw_prog raw_block) raw_threads empty_class"
+			(proof
+				(h #"raw_here (raw_prog raw_block) raw_layout empty_class mz raw_names0 empty_class empty_class mz empty_class mz raw_rest" (ax_mp rg_prog_has raw_at_consts))
+				(w #"s = ym_state raw_names0 empty_class empty_class mz empty_class mz raw_rest → ym_stuck (raw_prog raw_block) raw_layout empty_class s" raw_rest_stuck)
+				(q #"s = ym_state raw_names0 empty_class empty_class mz empty_class mz raw_rest → ym_stuck (raw_prog raw_block) raw_layout empty_class s ∨ ym_wrong s" (by taut w))
+				(!! rg_ub s raw_unmapped_wf raw_is0 empty_is_set empty_is_set raw_set0 raw_pr_set h q)))))
