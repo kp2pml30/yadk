@@ -6,7 +6,10 @@
 		(prefix (only (model memory litmus plain) F) model/memory/litmus/plain:)
 		(prefix (only (model memory exec finite_graph) F) model/memory/exec/finite_graph:)
 		(prefix (only (logic word lia) F) logic/word/lia:))
-	(export F litmus-plain litmus-related)
+	(export F litmus-plain litmus-related add-theorem named app numeral set-of g-name g-events g-relation members chain
+		field-text ne member-proof related-proof ev tid-of kind-of loc-of ids in? each-event each-two inject not-related
+		add-fields add-differences add-members add-tables add-events add-checks position unique unary-ne event-of lit
+		kinds orders kind-of-event ord-of-event exclusive-event? number pair-of mo-from fr-from)
 	(begin
 		(define F (unit "model/memory/litmus/graph"))
 		(import-unit F model/memory/litmus/plain:F)
@@ -475,7 +478,9 @@
 		(define (g-name g) (car g))
 		(define (g-prefix g) (cadr g))
 		(define (g-events g) (caddr g))
-		(define (g-relation g f) (list-ref g (- f 3)))
+		(define (g-relation g f) (let ((i (if (< f 10) (- f 3) (- f 4)))) (if (< i (length g)) (list-ref g i) '())))
+		# a description with more than `po`, `rf` and `mo` is one for `litmus-graph` of `eval.scm`
+		(define (general? g) (> (length g) 6))
 		(define (named g . parts) (string->symbol (fold string-append (g-prefix g) (map (λ (p) (if (number? p) (number->string p) p)) parts))))
 		(define (app . xs) (string-append "(" (fold (λ (s x) (string-append s " " x)) (car xs) (cdr xs)) ")"))
 		# a number as the numerals of `logic/word/widths` write it, and that it is a natural number
@@ -497,22 +502,29 @@
 		(define (pair-of a b) (cons (app "pair" (car a) (car b)) `(pair_is_set ,(cdr a) ,(cdr b))))
 		(define (event-id e) (number (car e)))
 		(define (event-tid e) (if (= (cadr e) 0) (constant "tid_init" 0) (number (cadr e))))
-		(define (event-kind e) (if (eq? (caddr e) 'r) (constant "kind_read" 0) (constant "kind_write" 1)))
+		(define kinds '((r "kind_read" 0) (w "kind_write" 1) (f "kind_fence" 2)))
+		(define orders '((na "ord_na" 0) (rlx "ord_rlx" 1) (acq "ord_acq" 2) (rel "ord_rel" 3) (acqrel "ord_acqrel" 4) (sc "ord_sc" 5)))
+		(define (kind-of-event e) (caddr e))
+		# an event of `litmus-graph` may go on with its order, `rlx` if none, and with `x` if it is exclusive
+		(define (ord-of-event e) (if (> (length e) 5) (list-ref e 5) 'rlx))
+		(define (exclusive-event? e) (and (> (length e) 6) (eq? (list-ref e 6) 'x)))
+		(define (event-kind e) (apply constant (cdr (assq (kind-of-event e) kinds))))
 		(define (event-loc e) (number (list-ref e 3)))
 		(define (event-val e) (number (list-ref e 4)))
-		(define rlx (constant "ord_rlx" 1))
-		(define not-exclusive (constant "excl_no" 0))
+		(define (event-ord e) (apply constant (cdr (assq (ord-of-event e) orders))))
+		(define (event-excl e) (if (exclusive-event? e) (constant "excl_yes" 1) (constant "excl_no" 0)))
 		# the label of an event in the field f
 		(define (event-label e f)
-			(cond ((= f 1) (event-tid e)) ((= f 2) (event-kind e)) ((= f 3) (event-loc e)) ((= f 4) rlx) ((= f 5) (event-val e)) (else not-exclusive)))
+			(cond ((= f 1) (event-tid e)) ((= f 2) (event-kind e)) ((= f 3) (event-loc e)) ((= f 4) (event-ord e)) ((= f 5) (event-val e))
+				(else (event-excl e))))
 		(define label-fields '(1 2 3 4 5 10))
-		(define relation-fields '(0 6 7 8))
+		(define relation-fields '(0 6 7 8 9 11 12 13))
 		# the members of the field f, the first one put first
 		(define (members g f)
 			(cond
 				((= f 0) (map event-id (g-events g)))
 				((memv f label-fields) (map (λ (e) (pair-of (event-id e) (event-label e f))) (g-events g)))
-				((memv f '(6 7 8)) (map (λ (p) (pair-of (number (car p)) (number (cadr p)))) (g-relation g f)))
+				((memv f '(6 7 8 9 11 12 13)) (map (λ (p) (pair-of (number (car p)) (number (cadr p)))) (g-relation g f)))
 				(else '())))
 		(define (chain ms) (fold (λ (s m) (app "adjoin_class" s (car m))) "empty_class" ms))
 		(define field-names
@@ -521,7 +533,7 @@
 		# all that is put, the last one first: (FIELD . PROOF) that the member is a set
 		(define (puts g)
 			(append
-				(fold append '() (map (λ (f) (reverse (map (λ (m) (cons f (cdr m))) (members g f)))) '(8 7 6)))
+				(fold append '() (map (λ (f) (reverse (map (λ (m) (cons f (cdr m))) (members g f)))) '(13 12 11 9 8 7 6)))
 				(fold append '() (map (λ (i) (map (λ (f) (cons f (cdr (list-ref (members g f) i)))) '(10 5 4 3 2 1 0))) (reverse (iota 0 1 (length (g-events g))))))))
 		(define (unique xs) (fold (λ (out x) (if (member x out) out (append out (list x)))) '() xs))
 		(define (unary n) (if (= n 0) "mz" (app "ms" (unary (- n 1)))))
@@ -569,8 +581,8 @@
 							u (iota 0 1 n))))
 				u relation-fields))
 		(define (related-proof g f a b) (member-proof g f (position (list a b) (g-relation g f))))
-		# a proof of `related (ex_po G) a b` for a pair of the description, `ex_rf` and `ex_mo` likewise
-		(define (litmus-related g r a b) (related-proof g (cond ((eq? r 'po) 6) ((eq? r 'rf) 7) (else 8)) a b))
+		# a proof of `related (ex_po G) a b` for a pair of the description, and likewise for its other relations
+		(define (litmus-related g r a b) (related-proof g (cdr (assq r '((po . 6) (rf . 7) (mo . 8) (rmw . 9) (data . 11) (addr . 12) (ctrl . 13)))) a b))
 		(define (id-at g k) (event-id (list-ref (g-events g) k)))
 		(define (label-at g f k) (event-label (list-ref (g-events g) k) f))
 		(define (differ g k j) (ne g (car (list-ref (g-events g) k)) (car (list-ref (g-events g) j))))
@@ -599,15 +611,21 @@
 					`(label_put_same ,(cdr (id-at g i)) ,(cdr (label-at g f i)) ,(new-proof g i) ,(table-ok g f (- i 1)))
 					(iota (+ i 1) 1 (length (g-events g))))))
 		(define (event-text g e)
-			(app "lg_event" (g-name g) (car (event-id e)) (car (event-tid e)) (car (event-kind e)) (car (event-loc e)) (car rlx) (car (event-val e))))
+			(let ((labels (map (λ (f) (car (event-label e f))) '(1 2 3 4 5))))
+				(if (general? g) (apply app (append (list "le_event" (g-name g) (car (event-id e))) labels (list (car (event-excl e)))))
+					(apply app (append (list "lg_event" (g-name g) (car (event-id e))) labels)))))
 		(define (event-name g e) (named g "_e" (car e)))
+		# a lemma of `graph.mm0`, or the one of `eval.mm0` for the events of `litmus-graph`
+		(define (lemma g name) (string->symbol (string-append (if (general? g) "le_" "lg_") name)))
+		# what `litmus-graph` proves of the event ID and a class: the theorem PREFIX_cCLASS_ID, that `x = ID` is in it, or is not
+		(define (lit g class id) (named g "_c" class "_" id))
 		# PREFIX_eID for each event: all its labels
 		(define (add-events u g)
 			(fold
 				(λ (u i)
 					(let ((e (list-ref (g-events g) i)))
 						(add-theorem u (event-name g e) '() (event-text g e)
-							`(lg_event_of ,(member-proof g 0 i) . ,(map (λ (f) (label-proof g f i)) label-fields)))))
+							`(,(lemma g "event_of") ,(member-proof g 0 i) . ,(map (λ (f) (label-proof g f i)) label-fields)))))
 				u (iota 0 1 (length (g-events g)))))
 		# --The checks. A case that the graph fails is `lg_fails`, the name of no theorem, so its theorem is rejected
 		(define (event-of g id) (find (λ (e) (= (car e) id)) (g-events g)))
@@ -641,44 +659,48 @@
 									(else 'lg_fails))))))))
 		# a proof of `x ∈ ex_E G → y ∈ ex_E G → p` from (case A B) of `y = B → x = A → p`
 		(define (each-two g case) (each-event g (λ (a) `(lg_com ,(each-event g (λ (b) (case a b)))))))
-		(define (not-init g id) `(lg_not_init ,(ev g id) ,(ne g (tid-of g id) 0)))
+		(define (not-init g id) (if (general? g) (lit g "init" id) `(lg_not_init ,(ev g id) ,(ne g (tid-of g id) 0))))
+		(define (is-init g id) (if (general? g) (lit g "init" id) `(lg_is_init ,(ev g id))))
+		(define (is-write g id) (if (general? g) (lit g "W" id) `(lg_is_write ,(ev g id))))
+		(define (not-write g id) (if (general? g) (lit g "W" id) `(lg_not_write ,(ev g id))))
+		(define (not-read g id) (if (general? g) (lit g "R" id) `(lg_not_read ,(ev g id))))
 		(define (total-case g a b)
 			(cond
 				((= a b) (inject 0 5 'lg_same))
-				((not (= (tid-of g a) (tid-of g b))) (inject 1 5 `(lg_tid_ne ,(ev g a) ,(ev g b) ,(ne g (tid-of g a) (tid-of g b)))))
-				((= (tid-of g a) 0) (inject 2 5 `(lg_fx (lg_is_init ,(ev g a)))))
+				((not (= (tid-of g a) (tid-of g b))) (inject 1 5 `(,(lemma g "tid_ne") ,(ev g a) ,(ev g b) ,(ne g (tid-of g a) (tid-of g b)))))
+				((= (tid-of g a) 0) (inject 2 5 `(lg_fx ,(is-init g a))))
 				((in? g 6 a b) (inject 3 5 `(lg_rel ,(related-proof g 6 a b))))
 				((in? g 6 b a) (inject 4 5 `(lg_rel_back ,(related-proof g 6 b a))))
 				(else 'lg_fails)))
 		(define (before-case g a b)
 			(cond
 				((not (= (tid-of g a) 0)) (inject 0 3 `(lg_fx ,(not-init g a))))
-				((= (tid-of g b) 0) (inject 1 3 `(lg_fy (lg_is_init ,(ev g b)))))
+				((= (tid-of g b) 0) (inject 1 3 `(lg_fy ,(is-init g b))))
 				((in? g 6 a b) (inject 2 3 `(lg_rel ,(related-proof g 6 a b))))
 				(else 'lg_fails)))
 		(define (threads-case g a b)
 			`(lg_pair
 				,(cond
-					((= (tid-of g a) (tid-of g b)) `(lg_inr (lg_tid_eq ,(ev g a) ,(ev g b))))
-					((= (tid-of g a) 0) `(lg_inl (lg_and (lg_fx (lg_is_init ,(ev g a))) (lg_fy ,(not-init g b)))))
+					((= (tid-of g a) (tid-of g b)) `(lg_inr (,(lemma g "tid_eq") ,(ev g a) ,(ev g b))))
+					((= (tid-of g a) 0) `(lg_inl (lg_and (lg_fx ,(is-init g a)) (lg_fy ,(not-init g b)))))
 					(else 'lg_fails))))
 		(define (init-write-case g a)
 			(cond
 				((not (= (tid-of g a) 0)) `(lg_inl1 ,(not-init g a)))
-				((eq? (kind-of g a) 'w) `(lg_inr1 (lg_is_write ,(ev g a))))
+				((eq? (kind-of g a) 'w) `(lg_inr1 ,(is-write g a)))
 				(else 'lg_fails)))
 		(define (init-one-case g a b)
 			(cond
 				((= a b) (inject 0 4 'lg_same))
 				((not (= (tid-of g a) 0)) (inject 1 4 `(lg_fx ,(not-init g a))))
 				((not (= (tid-of g b) 0)) (inject 2 4 `(lg_fy ,(not-init g b))))
-				((not (= (loc-of g a) (loc-of g b))) (inject 3 4 `(lg_loc_ne ,(ev g a) ,(ev g b) ,(ne g (loc-of g a) (loc-of g b)))))
+				((not (= (loc-of g a) (loc-of g b))) (inject 3 4 `(,(lemma g "loc_ne") ,(ev g a) ,(ev g b) ,(ne g (loc-of g a) (loc-of g b)))))
 				(else 'lg_fails)))
 		(define (reads-case g a b)
 			`(lg_pair
-				(lg_and (lg_rf_pair ,(ev g a) ,(ev g b))
+				(lg_and (,(lemma g "rf_pair") ,(ev g a) ,(ev g b))
 					,(cond
-						((not (= (tid-of g a) (tid-of g b))) `(lg_inl (lg_tid_ne ,(ev g a) ,(ev g b) ,(ne g (tid-of g a) (tid-of g b)))))
+						((not (= (tid-of g a) (tid-of g b))) `(lg_inl (,(lemma g "tid_ne") ,(ev g a) ,(ev g b) ,(ne g (tid-of g a) (tid-of g b)))))
 						((in? g 6 a b) `(lg_inr (lg_rel ,(related-proof g 6 a b))))
 						(else 'lg_fails)))))
 		(define (one-write-proof g)
@@ -694,15 +716,15 @@
 		(define (mo-total-case g a b)
 			(cond
 				((= a b) (inject 0 6 'lg_same))
-				((eq? (kind-of g a) 'r) (inject 1 6 `(lg_fx (lg_not_write ,(ev g a)))))
-				((eq? (kind-of g b) 'r) (inject 2 6 `(lg_fy (lg_not_write ,(ev g b)))))
-				((not (= (loc-of g a) (loc-of g b))) (inject 3 6 `(lg_loc_ne ,(ev g a) ,(ev g b) ,(ne g (loc-of g a) (loc-of g b)))))
+				((not (eq? (kind-of g a) 'w)) (inject 1 6 `(lg_fx ,(not-write g a))))
+				((not (eq? (kind-of g b) 'w)) (inject 2 6 `(lg_fy ,(not-write g b))))
+				((not (= (loc-of g a) (loc-of g b))) (inject 3 6 `(,(lemma g "loc_ne") ,(ev g a) ,(ev g b) ,(ne g (loc-of g a) (loc-of g b)))))
 				((in? g 8 a b) (inject 4 6 `(lg_rel ,(related-proof g 8 a b))))
 				((in? g 8 b a) (inject 5 6 `(lg_rel_back ,(related-proof g 8 b a))))
 				(else 'lg_fails)))
 		(define (plain-case g a) (list (if (eq? (kind-of g a) 'r) 'lg_plain_read 'lg_plain_write) (ev g a)))
 		(define (complete-case g a)
-			(if (eq? (kind-of g a) 'w) `(lg_inl1 (lg_not_read ,(ev g a)))
+			(if (not (eq? (kind-of g a) 'r)) `(lg_inl1 ,(not-read g a))
 				(let ((p (find (λ (p) (= (cadr p) a)) (g-relation g 7))))
 					(if p `(lg_inr1 (!! lg_has y ,(set-of (car p)) ,(related-proof g 7 (car p) a))) 'lg_fails))))
 		# a proof of `¬ related R a b` for the relation of the field f
@@ -782,25 +804,26 @@
 					(add-theorem (thm "_one_write") xyz (string-append (related 7 "x" "z") " → " (related 7 "y" "z") " → x = y") (one-write-proof g))
 					(add-theorem (thm "_wf_rf") '() (string-append "wf_rf " n) `(!! lg_wf_rf x y z ,(thm "_on7") ,(thm "_reads") ,(thm "_one_write")))
 					(add-theorem (thm "_on8") '() (string-append "relation_on (ex_W " n ") " (relation-text g 8))
-						`(lg_on ,(thm "_f" 8) ,(on 8 (λ (id) `(lg_write ,(ev g id))))))
+						`(lg_on ,(thm "_f" 8) ,(on 8 (λ (id) `(,(lemma g "write") ,(ev g id))))))
 					(order 8)
 					(add-theorem (thm "_mo_loc") vxy (string-append (related 8 "x" "y") " → " (loc "x") " = " (loc "y"))
-						(all-pairs g 8 (λ (a b) `(lg_pair (lg_loc_eq ,(ev g a) ,(ev g b))))))
+						(all-pairs g 8 (λ (a b) `(lg_pair (,(lemma g "loc_eq") ,(ev g a) ,(ev g b))))))
 					(add-theorem (thm "_mo_total") vxy
 						(two (string-append "(x = y ∨ (¬ " (write "x") " ∨ (¬ " (write "y") " ∨ (¬ " (loc "x") " = " (loc "y") " ∨ (" (related 8 "x" "y") " ∨ " (related 8 "y" "x") ")))))"))
 						(each-two g (λ (a b) (mo-total-case g a b))))
 					(add-theorem (thm "_wf_mo") '() (string-append "wf_mo " n)
 						`(!! lg_wf_mo x y z ,(thm "_on8") ,(thm "_irr8") ,(thm "_tr8") ,(thm "_mo_loc") ,(thm "_mo_total")))
-					(add-theorem (thm "_each") vx (string-append "x ∈ " e " → ((ex_ord " n " x = ord_rlx ∧ ex_excl " n " x = excl_no) ∧ ¬ x ∈ ex_F " n ")")
-						(each-event g (λ (a) (plain-case g a))))
-					(add-theorem (thm "_plain") '() (string-append "plain_graph " n)
-						`(!! lg_plain_of x ,(thm "_finite") ,(thm "_labels") ,(thm "_wf_po") ,(thm "_wf_init") ,(thm "_wf_rf") ,(thm "_wf_mo")
-							,(thm "_f" 9) ,(thm "_f" 11) ,(thm "_f" 12) ,(thm "_f" 13) ,(thm "_f" 14) ,(thm "_f" 15) ,(thm "_each")))
 					(add-theorem (thm "_complete") '() (string-append "ex_complete " n) `(!! lg_complete x y ,(each-event g (λ (a) (complete-case g a)))))
-					(add-theorem (thm "_coherent") vxy (string-append (related 6 "x" "y") " → ¬ related (imm_eco " n ") y x")
-						(all-pairs g 6 (λ (a b) (coherent-case g a b))))
-					(add-theorem (thm "_allowed") '() (string-append "raw_consistent " n " ∧ ¬ raw_ub " n)
-						`(!! lg_allowed x y ,(thm "_plain") ,(thm "_complete") ,(thm "_coherent"))))))
+					((λ (u) (if (general? g) u (pipe u
+						(add-theorem (thm "_each") vx (string-append "x ∈ " e " → ((ex_ord " n " x = ord_rlx ∧ ex_excl " n " x = excl_no) ∧ ¬ x ∈ ex_F " n ")")
+							(each-event g (λ (a) (plain-case g a))))
+						(add-theorem (thm "_plain") '() (string-append "plain_graph " n)
+							`(!! lg_plain_of x ,(thm "_finite") ,(thm "_labels") ,(thm "_wf_po") ,(thm "_wf_init") ,(thm "_wf_rf") ,(thm "_wf_mo")
+								,(thm "_f" 9) ,(thm "_f" 11) ,(thm "_f" 12) ,(thm "_f" 13) ,(thm "_f" 14) ,(thm "_f" 15) ,(thm "_each")))
+						(add-theorem (thm "_coherent") vxy (string-append (related 6 "x" "y") " → ¬ related (imm_eco " n ") y x")
+							(all-pairs g 6 (λ (a b) (coherent-case g a b))))
+						(add-theorem (thm "_allowed") '() (string-append "raw_consistent " n " ∧ ¬ raw_ub " n)
+							`(!! lg_allowed x y ,(thm "_plain") ,(thm "_complete") ,(thm "_coherent"))))))))))
 		# The theorems of the litmus test g, a graph that raw memory allows, in the unit u: PREFIX_set, that the graph is a set,
 		# PREFIX_plain, that it is a `plain_graph`, PREFIX_allowed, that it is consistent with no undefined behaviour, and what these need
 		(define (litmus-plain u g) (pipe (add-fields u g) (add-differences g) (add-members g) (add-tables g) (add-events g) (add-checks g)))))

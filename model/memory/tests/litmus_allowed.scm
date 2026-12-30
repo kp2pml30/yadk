@@ -5,7 +5,15 @@
 		(prefix (only (model memory litmus sb) F) model/memory/litmus/sb:)
 		(prefix (only (model memory litmus mp) F) model/memory/litmus/mp:)
 		(prefix (only (model memory litmus w22) F) model/memory/litmus/w22:)
-		(prefix (only (model memory litmus iriw) F) model/memory/litmus/iriw:))
+		(prefix (only (model memory litmus iriw) F) model/memory/litmus/iriw:)
+		(prefix (only (model memory litmus mp_sync) F) model/memory/litmus/mp_sync:)
+		(prefix (only (model memory litmus race) F) model/memory/litmus/race:)
+		(prefix (only (model memory litmus cas_ok) F) model/memory/litmus/cas_ok:)
+		(prefix (only (model memory litmus cas_fail) F) model/memory/litmus/cas_fail:)
+		(prefix (only (model memory litmus sb_fence_one) F) model/memory/litmus/sb_fence_one:)
+		(prefix (only (model memory litmus lb_dep_one) F) model/memory/litmus/lb_dep_one:)
+		(prefix (only (model memory litmus update_ok) F) model/memory/litmus/update_ok:)
+		(prefix (only (model memory litmus update_fail) F) model/memory/litmus/update_fail:))
 	(export F)
 	(begin
 		(define F (unit "model/memory/tests/litmus_allowed"))
@@ -14,6 +22,14 @@
 		(import-unit F model/memory/litmus/mp:F)
 		(import-unit F model/memory/litmus/w22:F)
 		(import-unit F model/memory/litmus/iriw:F)
+		(import-unit F model/memory/litmus/mp_sync:F)
+		(import-unit F model/memory/litmus/race:F)
+		(import-unit F model/memory/litmus/cas_ok:F)
+		(import-unit F model/memory/litmus/cas_fail:F)
+		(import-unit F model/memory/litmus/sb_fence_one:F)
+		(import-unit F model/memory/litmus/lb_dep_one:F)
+		(import-unit F model/memory/litmus/update_ok:F)
+		(import-unit F model/memory/litmus/update_fail:F)
 		(theorem F pub lb_exists ((bound g set))
 			#"∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧ ((related (ex_po g) u2 u4 ∧ related (ex_rf g) u10 u2) ∧ (related (ex_po g) u8 u10 ∧ related (ex_rf g) u4 u8)))"
 			(proof
@@ -58,4 +74,59 @@
 				(c #"v = iriw_graph → ((raw_consistent v ∧ ¬ raw_ub v) ∧ (((related (ex_po v) u8 u10 ∧ related (ex_rf v) u2 u8) ∧ related (ex_rf v) u1 u10) ∧ ((related (ex_po v) u20 u40 ∧ related (ex_rf v) u4 u20) ∧ related (ex_rf v) mz u40)) ↔ (raw_consistent iriw_graph ∧ ¬ raw_ub iriw_graph) ∧ (((related (ex_po iriw_graph) u8 u10 ∧ related (ex_rf iriw_graph) u2 u8) ∧ related (ex_rf iriw_graph) u1 u10) ∧ ((related (ex_po iriw_graph) u20 u40 ∧ related (ex_rf iriw_graph) u4 u20) ∧ related (ex_rf iriw_graph) mz u40)))" (by congr))
 				(k #"v = iriw_graph → (raw_consistent v ∧ ¬ raw_ub v) ∧ (((related (ex_po v) u8 u10 ∧ related (ex_rf v) u2 u8) ∧ related (ex_rf v) u1 u10) ∧ ((related (ex_po v) u20 u40 ∧ related (ex_rf v) u4 u20) ∧ related (ex_rf v) mz u40))" (by taut a s c))
 				(e #"v = iriw_graph → ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧ (((related (ex_po g) u8 u10 ∧ related (ex_rf g) u2 u8) ∧ related (ex_rf g) u1 u10) ∧ ((related (ex_po g) u20 u40 ∧ related (ex_rf g) u4 u20) ∧ related (ex_rf g) mz u40)))" (by exi k v))
-				(ax_mp iriw_graph_is_set (!! eex v e))))))
+				(ax_mp iriw_graph_is_set (!! eex v e))))
+		# The tests of `litmus-graph`. (what g) is what is said of the graph g; `whole` proves it of `graph`, a set by `set`
+		(define (exists-proof graph set what whole)
+			`(:steps
+				(pp ,(what graph) ,whole)
+				(cc ,(string-append "v = " graph " → (" (what "v") " ↔ " (what graph) ")") (by congr))
+				(kk ,(string-append "v = " graph " → " (what "v")) (by taut pp cc))
+				(ee ,(string-append "v = " graph " → ∃ g (" (what "g") ")") (by exi kk v))
+				(ax_mp ,set (!! eex v ee))))
+		(define (allowed g) (string-append "(raw_consistent " g " ∧ ¬ raw_ub " g ")"))
+		(define (mp-sync-shape g)
+			(string-append "((related (ex_po " g ") u2 u4 ∧ related (ex_rf " g ") u4 u8) ∧ (related (ex_po " g ") u8 u10 ∧ related (ex_rf " g ") u2 u10))"))
+		(define (threads g) (string-append "(ex_tid " g " u2 = u1 ∧ ex_tid " g " u10 = u2)"))
+		(define (mp-sync g)
+			(string-append (allowed g) " ∧ ((" (mp-sync-shape g) " ∧ ((ex_ord " g " u2 = ord_na ∧ ex_ord " g " u4 = ord_rel) ∧ (ex_ord " g
+				" u8 = ord_acq ∧ ex_ord " g " u10 = ord_na))) ∧ " (threads g) ")"))
+		(theorem F pub mp_sync_exists ((bound g set)) (string-append "∃ g (" (mp-sync "g") ")")
+			(exists-proof "mp_sync_graph" 'mp_sync_graph_is_set mp-sync
+				'(iani mp_sync_allowed (iani (iani mp_sync_shape mp_sync_orders) mp_sync_threads))))
+		(define (race g)
+			(string-append "raw_ub " g " ∧ ((" (mp-sync-shape g) " ∧ ((ex_ord " g " u2 = ord_na ∧ ex_ord " g " u4 = ord_rlx) ∧ (ex_ord " g
+				" u8 = ord_rlx ∧ ex_ord " g " u10 = ord_na))) ∧ (" (threads g) " ∧ (¬ related (imm_hb " g ") u2 u10 ∧ ¬ related (imm_hb " g
+				") u10 u2)))"))
+		(theorem F pub race_exists ((bound g set)) (string-append "∃ g (" (race "g") ")")
+			(exists-proof "race_graph" 'race_graph_is_set race
+				'(iani race_ub (iani (iani race_shape race_orders) (iani race_threads race_unordered)))))
+		(define (cas-ok g)
+			(string-append (allowed g) " ∧ ((related (ex_rmw " g ") u2 u4 ∧ related (ex_rf " g ") mz u2) ∧ (related (ex_po " g ") u4 u8 ∧ related (ex_rf "
+				g ") u4 u8))"))
+		(theorem F pub cas_ok_exists ((bound g set)) (string-append "∃ g (" (cas-ok "g") ")")
+			(exists-proof "cas_ok_graph" 'cas_ok_graph_is_set cas-ok '(iani cas_ok_allowed cas_ok_shape)))
+		(define (cas-fail g)
+			(string-append (allowed g) " ∧ ((related (ex_rf " g ") u2 u4 ∧ ex_rmw " g " = empty_class) ∧ ex_excl " g " u4 = excl_yes)"))
+		(theorem F pub cas_fail_exists ((bound g set)) (string-append "∃ g (" (cas-fail "g") ")")
+			(exists-proof "cas_fail_graph" 'cas_fail_graph_is_set cas-fail '(iani cas_fail_allowed (iani cas_fail_shape cas_fail_exclusive))))
+		(define (sb-fence-one g)
+			(string-append (allowed g) " ∧ ((((related (ex_po " g ") u2 u4 ∧ related (ex_po " g ") u4 u8) ∧ related (ex_po " g ") u10 u20) ∧ ((related (ex_rf "
+				g ") u1 u8 ∧ related (ex_mo " g ") u1 u10) ∧ (related (ex_rf " g ") mz u20 ∧ related (ex_mo " g ") mz u2))) ∧ (ex_kind " g
+				" u4 = kind_fence ∧ ex_ord " g " u4 = ord_sc))"))
+		(theorem F pub sb_fence_one_exists ((bound g set)) (string-append "∃ g (" (sb-fence-one "g") ")")
+			(exists-proof "sb_fence_one_graph" 'sb_fence_one_graph_is_set sb-fence-one
+				'(iani sb_fence_one_allowed (iani sb_fence_one_shape sb_fence_one_fence))))
+		(define (lb-dep-one g)
+			(string-append (allowed g) " ∧ (((related (imm_data " g ") u2 u4 ∧ related (ex_rf " g ") u10 u2) ∧ (related (ex_po " g ") u8 u10 ∧ related (ex_rf "
+				g ") u4 u8)) ∧ (imm_data " g " = adjoin_class empty_class (pair u2 u4) ∧ ((imm_addr " g " = empty_class ∧ imm_ctrl " g " = empty_class) ∧ imm_casdep " g " = empty_class)))"))
+		(theorem F pub lb_dep_one_exists ((bound g set)) (string-append "∃ g (" (lb-dep-one "g") ")")
+			(exists-proof "lb_dep_one_graph" 'lb_dep_one_graph_is_set lb-dep-one '(iani lb_dep_one_allowed (iani lb_dep_one_shape lb_dep_one_deps))))
+		(define (update-ok g)
+			(string-append (allowed g) " ∧ (related (ex_rmw " g ") u2 u4 ∧ (related (ex_rf " g ") mz u2 ∧ related (ex_mo " g ") mz u4))"))
+		(theorem F pub update_ok_exists ((bound g set)) (string-append "∃ g (" (update-ok "g") ")")
+			(exists-proof "update_ok_graph" 'update_ok_graph_is_set update-ok '(iani update_ok_allowed update_ok_shape)))
+		(define (update-fail g)
+			(string-append (allowed g) " ∧ ((related (ex_rf " g ") mz u2 ∧ ex_rmw " g " = empty_class) ∧ ex_excl " g " u2 = excl_yes)"))
+		(theorem F pub update_fail_exists ((bound g set)) (string-append "∃ g (" (update-fail "g") ")")
+			(exists-proof "update_fail_graph" 'update_fail_graph_is_set update-fail
+				'(iani update_fail_allowed (iani update_fail_shape update_fail_exclusive))))))
