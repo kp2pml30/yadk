@@ -12,8 +12,8 @@
 		],
 		[
 			"casdep-into-a-plain-load",
-			"related (imm_casdep G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ b ∈ ex_Rex G) $;",
-			"related (imm_casdep G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ (b ∈ ex_R G ∧ ¬ b ∈ ex_Rex G)) $;"
+			"b ∈ ex_thread G T →\n  related (imm_casdep G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ b ∈ ex_Rex G) $;",
+			"b ∈ ex_thread G T →\n  related (imm_casdep G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ (b ∈ ex_R G ∧ ¬ b ∈ ex_Rex G)) $;"
 		],
 		[
 			"cas-that-stores-always",
