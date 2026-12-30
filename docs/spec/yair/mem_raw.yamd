@@ -64,7 +64,7 @@ direction; the model has memories with handles today. Terms are those of #doc-re
 				#item
 					on #code{amd64} an update is as strong as an #code{sc} fence. A program that needs that writes the fence, and that backend may drop it beside an update
 					that stores
-		#item(n: 11): A direction: no backend has #ref{YM2.9} and #ref{YM2.10} yet; the model #code{model/yair/raw} has them
+		#item(n: 11): The model #code{model/yair/raw} and the baseline compiler have #ref{YM2.9} and #ref{YM2.10}, the latter for 1 thread
 		#item(n: 8)
 			Alignment. #code{al} is 1, 2, 4 or 8, a number in the program as #code{k} is. Above 1 it is one more obligation: #code{al} divides #code{a}
 			#list(style: "-")
