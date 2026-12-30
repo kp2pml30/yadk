@@ -78,7 +78,7 @@
 		(define unsealers-of (all-of 'unsealers))
 		(define (stable? g) (pair? (get g 'stable '())))
 
-		(define words '(let begin local items call return dispatch fill-table if when unless branch loop set jump jump-indirect linux_amd64_exit wasip1_proc_exit ref_new ref_seal ref_unseal get field element size offset mask not int_not addr
+		(define words '(let begin local items call return dispatch fill-table if when unless branch loop set jump jump-indirect linux_amd64_exit wasip1_proc_exit ref_new ref_seal ref_unseal get field element size offset chars mask not int_not addr
 			invariant + - * << >> = != < > <= >= span_len span_behind span_load span_store span_sub span_unpin any-span mem_raw_span smallint_unwrap))
 		# whether NAME has a meaning at the head of a form
 		(define (word-of name g) (cond ((assq name (macros-of g)) "a macro") ((or (memq name words) (assq name ops)) "a word of M-YAIR") (else #f)))
@@ -158,6 +158,12 @@
 					((eq? h 'size)
 						(lets ((s (car (operands x 1 at))) (t (and (name? s) (assq (peel s) (tables-of g))))) (if t (count (cdr t)) (cadr (struct-of s at g)))))
 					((eq? h 'offset) (let ((as (operands x 2 at))) (cadr (field-of (struct-of (car as) at g) (cadr as) at))))
+					((eq? h 'chars)
+						(let ((t (peel (car (operands x 1 at)))))
+							(if (not (string? t)) (complain at (str "chars takes a text, not " (strip t))))
+							(let ((l (string->bytes t)))
+								(if (> (length l) 8) (complain at (str "chars takes at most 8 octets, here are " (length l))))
+								(foldr (λ (c n) (+ c (* 256 n))) 0 l))))
 					((assq h arithmetic) =>
 						(λ (f)
 							(let ((ns (map (λ (a) (number-of a at g hidden?)) (cdr d))))

@@ -68,6 +68,9 @@
 	(check 71 (= (int_divs s 3) (- 7 x)))
 	(check 72 (= (int_rems h 3) #xFFFFFFFE))
 	(check 73 (= (int_not (if (= x 10) h 5)) 10))
+	(check 74 (= (+ x (chars "ab")) #x626B))
+	(check 75 (= (+ x (chars "\n2345678")) #x3837363534333214))
+	(check 76 (= (+ x (chars "")) 10))
 	(jump loops (x y a)))
 
 (block loops (x y a)
