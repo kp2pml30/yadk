@@ -1,0 +1,104 @@
+{
+	"spec": [
+		[
+			"lb-inside-a-thread",
+			"((related (ex_po g) u2 u4 ∧ related (ex_rf g) u10 u2)",
+			"((related (ex_po g) u2 u4 ∧ related (ex_rf g) u4 u2)"
+		],
+		[
+			"po-turned-around",
+			"u1 u10) u2 u4) u8 u10 $",
+			"u1 u10) u4 u2) u8 u10 $"
+		],
+		[
+			"reads-the-init-value",
+			"ex_val lb_graph u2 = u1 ∧",
+			"ex_val lb_graph u2 = mz ∧"
+		],
+		[
+			"allowed-with-a-race",
+			"raw_consistent lb_graph ∧ ¬ raw_ub lb_graph $",
+			"raw_consistent lb_graph ∧ raw_ub lb_graph $"
+		],
+		[
+			"plain-with-any-order",
+			"(ex_ord G x = ord_rlx ∧ ex_excl G x = excl_no) ∧ ¬ x ∈ ex_F G) $;\ntheorem plain_wf",
+			"ex_excl G x = excl_no ∧ ¬ x ∈ ex_F G) $;\ntheorem plain_wf"
+		]
+	],
+	"source": [
+		[
+			"po-turned-around",
+			[
+				[
+					"model/memory/litmus/lb.mm0",
+					"u1 u10) u2 u4) u8 u10 $",
+					"u1 u10) u4 u2) u8 u10 $"
+				],
+				[
+					"model/memory/litmus/lb.scm",
+					"u1 u10) u2 u4) u8 u10\")",
+					"u1 u10) u4 u2) u8 u10\")"
+				]
+			],
+			"model/memory/litmus/lb",
+			"lbg_f6"
+		],
+		[
+			"mo-into-an-init-write",
+			[
+				[
+					"model/memory/litmus/lb.mm0",
+					"mz u10) u1 u4 $",
+					"u10 mz) u1 u4 $"
+				],
+				[
+					"model/memory/litmus/lb.scm",
+					"mz u10) u1 u4\")",
+					"u10 mz) u1 u4\")"
+				],
+				[
+					"model/memory/litmus/lb.scm",
+					"((0 16) (1 4))",
+					"((16 0) (1 4))"
+				]
+			],
+			"model/memory/litmus/lb",
+			"lbg_coherent"
+		],
+		[
+			"a-read-of-another-value",
+			[
+				[
+					"model/memory/litmus/lb.mm0",
+					"u2 u1 kind_read mz ord_rlx u1)",
+					"u2 u1 kind_read mz ord_rlx mz)"
+				],
+				[
+					"model/memory/litmus/lb.scm",
+					"u2 u1 kind_read mz ord_rlx u1)",
+					"u2 u1 kind_read mz ord_rlx mz)"
+				],
+				[
+					"model/memory/litmus/lb.scm",
+					"(2 1 r 0 1)",
+					"(2 1 r 0 0)"
+				]
+			],
+			"model/memory/litmus/lb",
+			"lbg_reads"
+		],
+		[
+			"a-thread-that-is-not-ordered",
+			[
+				[
+					"model/memory/litmus/graph.scm",
+					"((in? g 6 b a) (inject 4 5 `(lg_rel_back ,(related-proof g 6 b a))))\n\t\t\t\t(else 'lg_fails)))",
+					"(else (inject 2 5 `(lg_fx (lg_is_init ,(ev g a)))))))"
+				]
+			],
+			"model/memory/litmus/lb",
+			"lbg_total"
+		]
+	]
+}

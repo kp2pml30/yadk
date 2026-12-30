@@ -1,0 +1,140 @@
+import "plain.mm0";
+import "../exec/finite_graph.mm0";
+import "../../../logic/word/lia.mm0";
+
+--| The checks of a graph that is written out with `put_event`, `put_po`, `put_rf` and `put_mo` of `exec/finite_graph`,
+--| event by event and pair by pair. `litmus-plain` of `graph.scm` writes the proofs of a litmus test from these:
+--| that its graph is a `plain_graph`, complete, and that `eco` goes nowhere back along `po`.
+--| First, members of a class that is written out
+theorem lg_nat_set (A: class): $ pNat A $ > $ is_set A $;
+theorem lg_last (D E: class): $ is_set E $ > $ E ∈ adjoin_class D E $;
+theorem lg_still (D E Q: class): $ Q ∈ D $ > $ Q ∈ adjoin_class D E $;
+theorem lg_member (C D Q: class): $ C = D $ > $ Q ∈ D $ > $ Q ∈ C $;
+theorem lg_none (Q: class): $ ¬ Q ∈ empty_class $;
+theorem lg_absent (D E Q: class): $ is_set Q $ > $ ¬ Q ∈ D $ > $ ¬ Q = E $ > $ ¬ Q ∈ adjoin_class D E $;
+theorem lg_not_member (C D Q: class): $ C = D $ > $ ¬ Q ∈ D $ > $ ¬ Q ∈ C $;
+theorem lg_adjoin_eq (C D X: class): $ C = D $ > $ adjoin_class C X = adjoin_class D X $;
+theorem lg_zero_ne (A: class): $ pNat A $ > $ ¬ mz = ms A $;
+theorem lg_succ_ne (A B: class): $ pNat A $ > $ pNat B $ > $ ¬ A = B $ > $ ¬ ms A = ms B $;
+theorem lg_value (D H A V: class): $ D = H $ > $ value_defined H A ∧ value H A = V $ > $ value D A = V $;
+--| The event `A` of the graph `G`, with all its labels; it is not exclusive
+def lg_event (G A T K L O V: class): wff = $ A ∈ ex_E G ∧ ((ex_tid G A = T ∧ ex_kind G A = K) ∧ (ex_loc G A = L ∧ ex_ord G A = O)) ∧
+  (ex_val G A = V ∧ ex_excl G A = excl_no) $;
+theorem lg_event_of (G A T K L O V: class): $ A ∈ ex_E G $ > $ ex_tid G A = T $ > $ ex_kind G A = K $ > $ ex_loc G A = L $ >
+  $ ex_ord G A = O $ > $ ex_val G A = V $ > $ ex_excl G A = excl_no $ > $ lg_event G A T K L O V $;
+theorem lg_event_val (G A T K L O V: class): $ lg_event G A T K L O V → ex_val G A = V $;
+theorem lg_finite (C D: class): $ C = D $ > $ finite D $ > $ finite C $;
+theorem lg_on (C R S: class): $ R = S $ > $ relation_on C S $ > $ relation_on C R $;
+theorem lg_label (G D H E: class): $ ex_E G = E $ > $ D = H $ > $ function_on E H ∧ domain_in E H $ > $ label_on G D $;
+theorem lg_labels (G: class): $ label_on G (ex_tids G) $ > $ label_on G (ex_kinds G) $ > $ label_on G (ex_locs G) $ >
+  $ label_on G (ex_ords G) $ > $ label_on G (ex_vals G) $ > $ label_on G (ex_excls G) $ > $ wf_labels G $;
+theorem lg_pair_left (A B C D: class): $ is_set A $ > $ is_set B $ > $ is_set C $ > $ is_set D $ > $ ¬ A = C $ > $ ¬ pair A B = pair C D $;
+theorem lg_pair_right (A B C D: class): $ is_set A $ > $ is_set B $ > $ is_set C $ > $ is_set D $ > $ ¬ B = D $ > $ ¬ pair A B = pair C D $;
+--| What holds of the event `A` holds of `x` where `x = A`
+theorem lg_is_write (G A T L O V: class) (x: set): $ lg_event G A T kind_write L O V $ > $ x = A → x ∈ ex_W G $;
+theorem lg_not_write (G A T L O V: class) (x: set): $ lg_event G A T kind_read L O V $ > $ x = A → ¬ x ∈ ex_W G $;
+theorem lg_not_read (G A T L O V: class) (x: set): $ lg_event G A T kind_write L O V $ > $ x = A → ¬ x ∈ ex_R G $;
+theorem lg_is_init (G A K L O V: class) (x: set): $ lg_event G A tid_init K L O V $ > $ x = A → x ∈ ex_init G $;
+theorem lg_not_init (G A T K L O V: class) (x: set): $ lg_event G A T K L O V $ > $ ¬ T = tid_init $ > $ x = A → ¬ x ∈ ex_init G $;
+theorem lg_plain_read (G A T L V: class) (x: set): $ lg_event G A T kind_read L ord_rlx V $ >
+  $ x = A → ((ex_ord G x = ord_rlx ∧ ex_excl G x = excl_no) ∧ ¬ x ∈ ex_F G) $;
+theorem lg_plain_write (G A T L V: class) (x: set): $ lg_event G A T kind_write L ord_rlx V $ >
+  $ x = A → ((ex_ord G x = ord_rlx ∧ ex_excl G x = excl_no) ∧ ¬ x ∈ ex_F G) $;
+theorem lg_has (R C A: class) (x: set) {y: set}: $ is_set C $ > $ related R C A $ > $ x = A → ∃ y related R y x $;
+theorem lg_write (G A T L O V: class): $ lg_event G A T kind_write L O V $ > $ A ∈ ex_W G $;
+--| What holds of the events `A` and `B` holds of `x` and `y` where `x = A` and `y = B`
+theorem lg_same (A: class) (x y: set): $ y = A → x = A → x = y $;
+theorem lg_rel (R A B: class) (x y: set): $ related R A B $ > $ y = B → x = A → related R x y $;
+theorem lg_rel_back (R A B: class) (x y: set): $ related R B A $ > $ y = B → x = A → related R y x $;
+theorem lg_tid_ne (G A T K L O V B T2 K2 L2 O2 V2: class) (x y: set): $ lg_event G A T K L O V $ > $ lg_event G B T2 K2 L2 O2 V2 $ > $ ¬ T = T2 $ >
+  $ y = B → x = A → ¬ ex_tid G x = ex_tid G y $;
+theorem lg_tid_eq (G A T K L O V B K2 L2 O2 V2: class) (x y: set): $ lg_event G A T K L O V $ > $ lg_event G B T K2 L2 O2 V2 $ >
+  $ y = B → x = A → ex_tid G x = ex_tid G y $;
+theorem lg_loc_ne (G A T K L O V B T2 K2 L2 O2 V2: class) (x y: set): $ lg_event G A T K L O V $ > $ lg_event G B T2 K2 L2 O2 V2 $ > $ ¬ L = L2 $ >
+  $ y = B → x = A → ¬ ex_loc G x = ex_loc G y $;
+theorem lg_loc_eq (G A T K L O V B T2 K2 O2 V2: class) (x y: set): $ lg_event G A T K L O V $ > $ lg_event G B T2 K2 L O2 V2 $ >
+  $ y = B → x = A → ex_loc G x = ex_loc G y $;
+--| A write and a read of 1 location and value, what `rf` takes
+theorem lg_rf_pair (G A T L O V B T2 O2: class) (x y: set): $ lg_event G A T kind_write L O V $ > $ lg_event G B T2 kind_read L O2 V $ >
+  $ y = B → x = A → ((x ∈ ex_W G ∧ y ∈ ex_R G) ∧ (ex_loc G x = ex_loc G y ∧ ex_val G x = ex_val G y)) $;
+--| How the cases are put together
+theorem lg_fx (a b f: wff): $ a → f $ > $ b → a → f $;
+theorem lg_fy (a b f: wff): $ b → f $ > $ b → a → f $;
+theorem lg_inl (a b f g: wff): $ b → a → f $ > $ b → a → f ∨ g $;
+theorem lg_inr (a b f g: wff): $ b → a → g $ > $ b → a → f ∨ g $;
+theorem lg_inl1 (a f g: wff): $ a → f $ > $ a → f ∨ g $;
+theorem lg_inr1 (a f g: wff): $ a → g $ > $ a → f ∨ g $;
+theorem lg_and (a b f g: wff): $ b → a → f $ > $ b → a → g $ > $ b → a → f ∧ g $;
+theorem lg_com (a b f: wff): $ a → b → f $ > $ b → a → f $;
+theorem lg_pair (a b f: wff): $ b → a → f $ > $ a ∧ b → f $;
+--| 2 numbers for 1 variable
+theorem lg_irr (A B: class) (x: set) (p: wff): $ ¬ A = B $ > $ x = A ∧ x = B → p $;
+theorem lg_trans_no (A B C D: class) (x y z: set) (p: wff): $ ¬ B = C $ > $ y = C ∧ z = D → x = A ∧ y = B → p $;
+theorem lg_trans_yes (R A B C D: class) (x y z: set): $ related R A D $ > $ y = C ∧ z = D → x = A ∧ y = B → related R x z $;
+theorem lg_fun_no (A B C D: class) (x y z: set) (p: wff): $ ¬ C = D $ > $ y = B ∧ z = D → x = A ∧ z = C → p $;
+theorem lg_fun_same (A C D: class) (x y z: set): $ y = A ∧ z = D → x = A ∧ z = C → x = y $;
+--| Each member of a class, and each pair of a relation, that is written out
+theorem lg_each_none (x: set) (p: wff): $ x ∈ empty_class → p $;
+theorem lg_each_put (C A: class) (x: set) (p: wff): $ x ∈ C → p $ > $ x = A → p $ > $ x ∈ adjoin_class C A → p $;
+theorem lg_each_eq (C D: class) (x: set) (p: wff): $ C = D $ > $ x ∈ D → p $ > $ x ∈ C → p $;
+theorem lg_all_none (x y: set) (p: wff): $ related empty_class x y → p $;
+theorem lg_all_put (R A B: class) (x y: set) (p: wff): $ is_set A $ > $ is_set B $ > $ related R x y → p $ > $ x = A ∧ y = B → p $ >
+  $ related (adjoin_class R (pair A B)) x y → p $;
+theorem lg_all_eq (R S: class) (x y: set) (p: wff): $ R = S $ > $ related S x y → p $ > $ related R x y → p $;
+--| The pairs from the event `A`
+theorem lg_from_none (A: class) (z: set) (p: wff): $ related empty_class A z → p $;
+theorem lg_from_put (R A D: class) (z: set) (p: wff): $ is_set A $ > $ is_set D $ > $ related R A z → p $ > $ z = D → p $ >
+  $ related (adjoin_class R (pair A D)) A z → p $;
+theorem lg_from_skip (R A C D: class) (z: set) (p: wff): $ is_set A $ > $ is_set C $ > $ is_set D $ > $ ¬ A = C $ > $ related R A z → p $ >
+  $ related (adjoin_class R (pair C D)) A z → p $;
+theorem lg_from_eq (R S A: class) (z: set) (p: wff): $ R = S $ > $ related S A z → p $ > $ related R A z → p $;
+--| The pairs to the event `B`
+theorem lg_into_none (B: class) (w: set) (p: wff): $ related empty_class w B → p $;
+theorem lg_into_put (R C B: class) (w: set) (p: wff): $ is_set C $ > $ is_set B $ > $ related R w B → p $ > $ w = C → p $ >
+  $ related (adjoin_class R (pair C B)) w B → p $;
+theorem lg_into_skip (R B C D: class) (w: set) (p: wff): $ is_set B $ > $ is_set C $ > $ is_set D $ > $ ¬ B = D $ > $ related R w B → p $ >
+  $ related (adjoin_class R (pair C D)) w B → p $;
+theorem lg_into_eq (R S B: class) (w: set) (p: wff): $ R = S $ > $ related S w B → p $ > $ related R w B → p $;
+theorem lg_stop (R D A: class) (z: set): $ ¬ D = A $ > $ ¬ related R D A $ > $ z = D → ¬ (z = A ∨ related R z A) $;
+theorem lg_via (R C: class) (w z: set) (p: wff): $ related R C z → p $ > $ w = C → related R w z → p $;
+--| `eco` from the event `B` doesn't reach the event `A`: `B` doesn't read from `A`, and what is after `B` in `mo` or `fr`
+--| is not `A` and is not what `A` reads from
+theorem lg_no_eco (G B A: class) (x y: set) {z w: set}: $ ¬ related (ex_rf G) B A $ >
+  $ related (ex_mo G) B z → ¬ (z = A ∨ related (ex_rf G) z A) $ >
+  $ related (ex_rf G) w B → related (ex_mo G) w z → ¬ (z = A ∨ related (ex_rf G) z A) $ >
+  $ y = B → x = A → ¬ related (imm_eco G) y x $;
+--| The parts of a plain graph, from what holds of each event and of each pair.
+--| `po`: a strict order; 2 events of a thread are ordered; an init event is before the others; it relates an init event
+--| to another one, or 2 events of a thread
+theorem lg_wf_po (G: class) {x y z: set}: $ relation_on (ex_E G) (ex_po G) $ >
+  $ related (ex_po G) x x → ¬ related (ex_po G) x x $ >
+  $ related (ex_po G) x y → related (ex_po G) y z → related (ex_po G) x z $ >
+  $ x ∈ ex_E G → y ∈ ex_E G → (x = y ∨ (¬ ex_tid G x = ex_tid G y ∨ (x ∈ ex_init G ∨ (related (ex_po G) x y ∨ related (ex_po G) y x)))) $ >
+  $ x ∈ ex_E G → y ∈ ex_E G → (¬ x ∈ ex_init G ∨ (y ∈ ex_init G ∨ related (ex_po G) x y)) $ >
+  $ related (ex_po G) x y → ((x ∈ ex_init G ∧ ¬ y ∈ ex_init G) ∨ ex_tid G x = ex_tid G y) $ >
+  $ wf_po G $;
+theorem lg_wf_init (G: class) {x y: set}: $ x ∈ ex_E G → (¬ x ∈ ex_init G ∨ x ∈ ex_W G) $ >
+  $ x ∈ ex_E G → y ∈ ex_E G → (x = y ∨ (¬ x ∈ ex_init G ∨ (¬ y ∈ ex_init G ∨ ¬ ex_loc G x = ex_loc G y))) $ >
+  $ wf_init G $;
+theorem lg_wf_rf (G: class) {x y z: set}: $ relation_on (ex_E G) (ex_rf G) $ >
+  $ related (ex_rf G) x y → (((x ∈ ex_W G ∧ y ∈ ex_R G) ∧ (ex_loc G x = ex_loc G y ∧ ex_val G x = ex_val G y)) ∧
+    (¬ ex_tid G x = ex_tid G y ∨ related (ex_po G) x y)) $ >
+  $ related (ex_rf G) x z → related (ex_rf G) y z → x = y $ >
+  $ wf_rf G $;
+theorem lg_wf_mo (G: class) {x y z: set}: $ relation_on (ex_W G) (ex_mo G) $ >
+  $ related (ex_mo G) x x → ¬ related (ex_mo G) x x $ >
+  $ related (ex_mo G) x y → related (ex_mo G) y z → related (ex_mo G) x z $ >
+  $ related (ex_mo G) x y → ex_loc G x = ex_loc G y $ >
+  $ x ∈ ex_E G → y ∈ ex_E G → (x = y ∨ (¬ x ∈ ex_W G ∨ (¬ y ∈ ex_W G ∨ (¬ ex_loc G x = ex_loc G y ∨
+    (related (ex_mo G) x y ∨ related (ex_mo G) y x))))) $ >
+  $ wf_mo G $;
+--| A graph with these parts, no updates and no dependencies, where each event is `rlx`, not exclusive and no fence, is plain
+theorem lg_plain_of (G: class) {x: set}: $ finite (ex_E G) $ > $ wf_labels G $ > $ wf_po G $ > $ wf_init G $ > $ wf_rf G $ > $ wf_mo G $ >
+  $ ex_rmw G = empty_class $ > $ imm_data G = empty_class $ > $ imm_addr G = empty_class $ > $ imm_ctrl G = empty_class $ >
+  $ imm_casdep G = empty_class $ > $ imm_Wstrong G = empty_class $ >
+  $ x ∈ ex_E G → ((ex_ord G x = ord_rlx ∧ ex_excl G x = excl_no) ∧ ¬ x ∈ ex_F G) $ >
+  $ plain_graph G $;
+theorem lg_complete (G: class) {x y: set}: $ x ∈ ex_E G → (¬ x ∈ ex_R G ∨ ∃ y related (ex_rf G) y x) $ > $ ex_complete G $;
+--| Raw memory allows a plain graph that is complete, where `eco` goes nowhere back along `po`
+theorem lg_allowed (G: class) {x y: set}: $ plain_graph G $ > $ ex_complete G $ >
+  $ related (ex_po G) x y → ¬ related (imm_eco G) y x $ > $ raw_consistent G ∧ ¬ raw_ub G $;

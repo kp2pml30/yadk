@@ -1,0 +1,24 @@
+import "../raw/raw.mm0";
+import "../exec/finite_graph.mm0";
+import "graph.mm0";
+
+--| Load buffering, a litmus test that raw memory allows. 2 locations, 0 and 1, with the init writes 0 and 1 of the value 0.
+--| The thread 1 reads the location 0 (event 2) and then writes 1 to the location 1 (event 4); the thread 2 reads the
+--| location 1 (event 8) and then writes 1 to the location 0 (event 10, in hexadecimal). All 4 are `rlx`, and no write depends on a read.
+--| Each read reads the 1 that the other thread writes later
+def lb_events: class = $ put_event (put_event (put_event (put_event (put_event (put_event empty_class
+  mz tid_init kind_write mz ord_rlx mz) u1 tid_init kind_write u1 ord_rlx mz)
+  u2 u1 kind_read mz ord_rlx u1) u4 u1 kind_write u1 ord_rlx u1)
+  u8 u2 kind_read u1 ord_rlx u1) u10 u2 kind_write mz ord_rlx u1 $;
+--| `po`: each init write before the 4 others, and each read before the write of its thread
+def lb_po: class = $ put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po lb_events
+  mz u2) mz u4) mz u8) mz u10) u1 u2) u1 u4) u1 u8) u1 u10) u2 u4) u8 u10 $;
+--| `rf` from the write of the other thread, and `mo` from each init write to the write of its location
+def lb_graph: class = $ put_mo (put_mo (put_rf (put_rf lb_po u10 u2) u4 u8) mz u10) u1 u4 $;
+--| The shape: in each thread the read is before the write, and reads from the write of the other thread
+theorem lb_shape: $ (related (ex_po lb_graph) u2 u4 ∧ related (ex_rf lb_graph) u10 u2) ∧
+  (related (ex_po lb_graph) u8 u10 ∧ related (ex_rf lb_graph) u4 u8) $;
+theorem lb_reads_one: $ ex_val lb_graph u2 = u1 ∧ ex_val lb_graph u8 = u1 $;
+--| Raw memory allows it: the graph is consistent, with no undefined behaviour
+theorem lb_allowed: $ raw_consistent lb_graph ∧ ¬ raw_ub lb_graph $;
+theorem lb_graph_is_set: $ is_set lb_graph $;

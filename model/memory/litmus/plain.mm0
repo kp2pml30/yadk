@@ -1,0 +1,26 @@
+import "../raw/raw.mm0";
+
+--| Plain graphs, the graphs of the litmus tests with `rlx` accesses alone: a well formed graph with no dependencies,
+--| no updates, strong or not, and no fences, where each event is `rlx` and not exclusive. In such a graph IMM leaves little:
+--| `sw`, `bob`, `ppo` and `psc` are empty, `hb` is `po`, and `ar` is from writes to reads, so it has no cycle
+def plain_graph (G: class) (.x: set): wff = $ ex_wf G ∧
+  ((imm_data G = empty_class ∧ imm_addr G = empty_class) ∧ (imm_ctrl G = empty_class ∧ imm_casdep G = empty_class)) ∧
+  (imm_Wstrong G = empty_class ∧ ex_rmw G = empty_class) ∧
+  ∀ x (x ∈ ex_E G → (ex_ord G x = ord_rlx ∧ ex_excl G x = excl_no) ∧ ¬ x ∈ ex_F G) $;
+theorem plain_wf (G: class): $ plain_graph G → ex_wf G $;
+theorem plain_imm_wf (G: class): $ plain_graph G → imm_wf G $;
+theorem plain_no_sw (G: class) (a b: set): $ plain_graph G → ¬ related (imm_sw G) a b $;
+theorem plain_hb (G: class) (a b: set): $ plain_graph G → (related (imm_hb G) a b ↔ related (ex_po G) a b) $;
+--| `ar` is `rfe` and `detour`
+theorem plain_ar (G: class) (a b: set):
+  $ plain_graph G → (related (imm_ar G) a b ↔ related (imm_rfe G) a b ∨ related (imm_detour G) a b) $;
+theorem plain_ar_at (G: class) (a b: set): $ plain_graph G → related (imm_ar G) a b → a ∈ ex_W G ∧ b ∈ ex_R G $;
+theorem plain_ar_acyclic (G: class): $ plain_graph G → acyclic (imm_ar G) $;
+--| What `eco` of IMM is: `rf`, or `mo` or `fr` and then at most 1 `rf`
+theorem related_imm_eco (G: class) (a b: set) {z: set}: $ related (imm_eco G) a b ↔ related (ex_rf G) a b ∨
+  ∃ z (related (ex_mo G) a z ∧ (z = b ∨ related (ex_rf G) z b)) ∨ ∃ z (related (ex_fr G) a z ∧ (z = b ∨ related (ex_rf G) z b)) $;
+--| A plain graph is consistent when each read reads from a write and `eco` goes nowhere back along `po`
+theorem plain_consistent (G: class) {x y: set}: $ plain_graph G → ex_complete G →
+  ∀ x ∀ y (related (ex_po G) x y → ¬ related (imm_eco G) y x) → raw_consistent G $;
+--| It has no race, as no access is `na`
+theorem plain_no_ub (G: class): $ plain_graph G → ¬ raw_ub G $;

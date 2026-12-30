@@ -1,0 +1,7 @@
+import "../litmus/lb.mm0";
+
+--| Raw memory allows load buffering without dependencies: there is a consistent graph with no undefined behaviour
+--| where the read 2 reads from the write 10 (in hexadecimal) of another thread, and is before the write 4 of its thread,
+--| which the read 8 before the write 10 reads from. `lb_data_forbidden` of `litmus/raw.mm0` is the same shape with dependencies
+theorem lb_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
+  ((related (ex_po g) u2 u4 ∧ related (ex_rf g) u10 u2) ∧ (related (ex_po g) u8 u10 ∧ related (ex_rf g) u4 u8))) $;
