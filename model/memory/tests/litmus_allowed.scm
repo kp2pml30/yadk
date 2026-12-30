@@ -261,7 +261,14 @@
 			(string-append (allowed g) " ∧ "
 				(both
 					(both (string-append "¬ raw_reuse " g " fresh_overlap") (string-append "raw_overlap fresh_overlap (ex_loc " g " u4) (ex_loc " g " u40)"))
-					(both (both (related "ex_po" g "u4" "u8") (related "ex_po" g "u8" "u10"))
-						(both (related "ex_rf" g "u10" "u20") (both (related "imm_addr" g "u20" "u40") (related "ex_rf" g "u8" "u40")))))))
+					(both
+						(both (both (related "ex_po" g "u4" "u8") (related "ex_po" g "u8" "u10"))
+							(both (related "ex_rf" g "u10" "u20") (both (related "imm_addr" g "u20" "u40") (related "ex_rf" g "u8" "u40"))))
+						(both
+							(both (both (both (label "ex_ord" g "u4" "ord_rlx") (label "ex_ord" g "u8" "ord_rlx")) (label "ex_ord" g "u10" "ord_rel"))
+								(both (label "ex_ord" g "u20" "ord_rlx") (label "ex_ord" g "u40" "ord_rlx")))
+							(both (both (label "ex_tid" g "u4" "u1") (label "ex_tid" g "u40" "u2"))
+								(both (string-append "¬ " (related "imm_hb" g "u4" "u40")) (string-append "¬ " (related "imm_hb" g "u40" "u4")))))))))
 		(theorem F pub fresh_exists ((bound g set)) (string-append "∃ g (" (fresh "g") ")")
-			(exists-proof "fresh_graph" 'fresh_graph_is_set fresh '(iani fresh_allowed (iani (iani fresh_no_reuse fresh_overlaps) fresh_shape))))))
+			(exists-proof "fresh_graph" 'fresh_graph_is_set fresh
+				'(iani fresh_allowed (iani (iani fresh_no_reuse fresh_overlaps) (iani fresh_shape (iani fresh_orders (iani fresh_threads fresh_unordered)))))))))

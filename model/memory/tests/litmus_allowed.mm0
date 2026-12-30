@@ -168,9 +168,12 @@ theorem acqrel_fence_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g
   (ex_tid g u2 = u1 ∧ ex_tid g u20 = u2))) $;
 --| Raw memory allows a `rlx` read of fresh memory through its published address, with no undefined behaviour of reuse: there
 --| is a consistent graph with none where the write 4 and the read 40 (in hexadecimal, as the next) of another thread are of
---| locations that overlap; the write 8 of the location of the read is between the write 4 and the release write 10 of
---| the address, the read 20 reads the address, and the read 40, whose address depends on it, reads from the write 8
+--| locations that overlap and happens-before doesn't order them; the write 8 of the location of the read is between the
+--| write 4 and the release write 10 of the address, the read 20 reads the address, and the read 40, whose address depends
+--| on it, reads from the write 8. All but the release write are `rlx`
 theorem fresh_exists {g: set}: $ ∃ g ((raw_consistent g ∧ ¬ raw_ub g) ∧
   ((¬ raw_reuse g fresh_overlap ∧ raw_overlap fresh_overlap (ex_loc g u4) (ex_loc g u40)) ∧
-  ((related (ex_po g) u4 u8 ∧ related (ex_po g) u8 u10) ∧
-  (related (ex_rf g) u10 u20 ∧ (related (imm_addr g) u20 u40 ∧ related (ex_rf g) u8 u40))))) $;
+  (((related (ex_po g) u4 u8 ∧ related (ex_po g) u8 u10) ∧
+  (related (ex_rf g) u10 u20 ∧ (related (imm_addr g) u20 u40 ∧ related (ex_rf g) u8 u40))) ∧
+  ((((ex_ord g u4 = ord_rlx ∧ ex_ord g u8 = ord_rlx) ∧ ex_ord g u10 = ord_rel) ∧ (ex_ord g u20 = ord_rlx ∧ ex_ord g u40 = ord_rlx)) ∧
+  ((ex_tid g u4 = u1 ∧ ex_tid g u40 = u2) ∧ (¬ related (imm_hb g) u4 u40 ∧ ¬ related (imm_hb g) u40 u4)))))) $;

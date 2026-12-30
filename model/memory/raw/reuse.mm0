@@ -27,7 +27,7 @@ def raw_reuse (G O: class): wff = $ raw_consistent G ∧ (raw_mixed G O ∨ raw_
 theorem raw_seen_hb (G: class) (a b: set): $ related (imm_hb G) a b → related (raw_seen G) a b $;
 theorem raw_seen_published (G: class) (a b c: set): $ related (ex_po G) a b ∧ b ∈ raw_barrier G →
   reaches (union_class (imm_ar G) (imm_addr G)) b c → related (raw_seen G) a c $;
---| The order of reuse is never against `rf`: no event is before the write that it reads from
+--| In a consistent graph the order of reuse is never against `rf`: no read is before the write that it reads from
 theorem raw_seen_no_rf (G: class) (a c: set): $ raw_consistent G → related (raw_seen G) a c → ¬ related (ex_rf G) c a $;
 theorem raw_mixed_of (G O: class) (a b: set): $ raw_mixed_at G O a b → raw_mixed G O $;
 theorem raw_stale_of (G O: class) (a b: set): $ raw_stale_at G O a b → raw_stale G O $;

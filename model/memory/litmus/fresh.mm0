@@ -31,8 +31,11 @@ theorem fresh_shape: $ (related (ex_po fresh_graph) u4 u8 ∧ related (ex_po fre
 theorem fresh_orders: $ ((ex_ord fresh_graph u4 = ord_rlx ∧ ex_ord fresh_graph u8 = ord_rlx) ∧ ex_ord fresh_graph u10 = ord_rel) ∧
   (ex_ord fresh_graph u20 = ord_rlx ∧ ex_ord fresh_graph u40 = ord_rlx) $;
 theorem fresh_reads_one: $ ex_val fresh_graph u20 = u1 ∧ ex_val fresh_graph u40 = u1 $;
---| The write of the octets and the read of the word, which is in another thread, are of locations that overlap
+--| The write of the octets and the read of the word are of locations that overlap, in 2 threads, and happens-before
+--| doesn't order them
 theorem fresh_overlaps: $ raw_overlap fresh_overlap (ex_loc fresh_graph u4) (ex_loc fresh_graph u40) $;
+theorem fresh_threads: $ ex_tid fresh_graph u4 = u1 ∧ ex_tid fresh_graph u40 = u2 $;
+theorem fresh_unordered: $ ¬ related (imm_hb fresh_graph) u4 u40 ∧ ¬ related (imm_hb fresh_graph) u40 u4 $;
 --| Raw memory allows it: the graph is consistent, with no undefined behaviour
 theorem fresh_allowed: $ raw_consistent fresh_graph ∧ ¬ raw_ub fresh_graph $;
 --| And with no undefined behaviour of reuse: publication orders the write of the octets and the read of the word, and the

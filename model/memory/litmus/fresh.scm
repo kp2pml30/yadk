@@ -5,7 +5,7 @@
 		(prefix (only (model memory raw reuse) F) model/memory/raw/reuse:)
 		(prefix (only (model memory exec finite_graph) F) model/memory/exec/finite_graph:)
 		(prefix (only (model memory litmus eval) F) model/memory/litmus/eval:)
-		(only (model memory litmus graph) each-two lit ev set-of ne not-related tid-of kind-of loc-of in?)
+		(only (model memory litmus graph) each-two lit ev set-of ne not-related tid-of kind-of loc-of in? g-relation)
 		(only (model memory litmus eval) litmus-graph litmus-related))
 	(export F)
 	(begin
@@ -71,6 +71,19 @@
 				(c1 #"ex_loc fresh_graph u4 = mz ∧ ex_loc fresh_graph u40 = u1 → (raw_overlap fresh_overlap (ex_loc fresh_graph u4) (ex_loc fresh_graph u40) ↔ raw_overlap fresh_overlap mz u1)" (by congr))
 				(u1 #"raw_overlap fresh_overlap mz u1 ↔ ¬ mz = u1 ∧ (related fresh_overlap mz u1 ∨ related fresh_overlap u1 mz)" Lbiid)
 				(by taut l1 l2 n1 m1 c1 u1)))
+		(theorem F pub fresh_threads () #"ex_tid fresh_graph u4 = u1 ∧ ex_tid fresh_graph u40 = u2"
+			'(iani (ax_mp fshg_e4 le_event_tid) (ax_mp fshg_e64 le_event_tid)))
+		# `¬ related (imm_hb fresh_graph) a b`: the bound of `hb` that `litmus-graph` writes out is `po` here, as no read acquires
+		(define (not-before a b)
+			`(!! le_not_hb x y fshg_hb ,(set-of a) ,(set-of b)
+				,(fold
+					(λ (t p)
+						(lets ((c (car p)) (d (cadr p)) (sets (λ (lemma n) `(,lemma ,(set-of a) ,(set-of b) ,(set-of c) ,(set-of d) ,n))))
+							`(lg_absent (pair_is_set ,(set-of a) ,(set-of b)) ,t
+								,(cond ((not (= a c)) (sets 'lg_pair_left (ne fresh a c))) ((not (= b d)) (sets 'lg_pair_right (ne fresh b d))) (else 'lg_fails)))))
+					'lg_none (g-relation fresh 6))))
+		(theorem F pub fresh_unordered () #"¬ related (imm_hb fresh_graph) u4 u40 ∧ ¬ related (imm_hb fresh_graph) u40 u4"
+			`(iani ,(not-before 4 64) ,(not-before 64 4)))
 		(theorem F pub fresh_allowed () #"raw_consistent fresh_graph ∧ ¬ raw_ub fresh_graph" 'fshg_allowed)
 		# 2 accesses of locations that don't overlap
 		(theorem F fsh_apart ((G O LA LB class) (x y set) (c d wff) (h1 #"c → ex_loc G x = LA") (h2 #"d → ex_loc G y = LB")

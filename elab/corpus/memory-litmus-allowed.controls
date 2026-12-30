@@ -743,19 +743,19 @@
 			"acqrel_fence_allowed"
 		],
 		[
-			"fresh-mixed-without-publication",
+			"fresh-ordered-by-hb-alone",
 			[
 				[
 					"model/memory/litmus/fresh.scm",
 					"'(fsh_mix_seen fsh_seen_4_64)",
-					"'lg_fails"
+					"'(fsh_mix_seen (fsh_hb_seen fsh_seen_4_64))"
 				]
 			],
 			"model/memory/litmus/fresh",
 			"fsh_mix_at"
 		],
 		[
-			"fresh-stale-without-the-write-between",
+			"fresh-stale-of-one-location",
 			[
 				[
 					"model/memory/litmus/fresh.scm",
