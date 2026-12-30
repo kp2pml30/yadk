@@ -41,7 +41,7 @@ direction; the model has memories with handles today. Terms are those of #doc-re
 		#item(n: 7)
 			In the raw program, which has no ghosts, an access is UB when one of its octets is not mapped. A ghost of an octet implies that it is
 			mapped. A store to frozen octets is no UB there: no program with proofs has one. With threads, mapped means that the call which mapped the octet
-			happens before the access, and the access before each later call that unmaps it
+			happens before the access, or before a #code{rel} store of the address on which the access depends, and the access happens before each later call that unmaps it
 		#item(n: 3)
 			Nothing else changes the map: no other op of this dialect, no op of the core, no jump. Ops of
 			other dialects change it only as they say, system calls among them

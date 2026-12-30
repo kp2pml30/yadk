@@ -84,6 +84,16 @@
 			"exit-without-the-write-in-the-trace",
 			"(pr (linux_amd64_exitEvent mz) (pr (raw_sent u1 X) mz))",
 			"(pr (linux_amd64_exitEvent mz) mz)"
+		],
+		[
+			"message-by-a-rlx-store",
+			"(ym_word u10 u8) ord_rel u1 excl_no",
+			"(ym_word u10 u8) ord_rlx u1 excl_no"
+		],
+		[
+			"load-of-what-the-call-does-not-map",
+			"kind_write ym_space ord_rel (ym_window u1000 u1) excl_yes",
+			"kind_write ym_space ord_rel empty_class excl_yes"
 		]
 	],
 	"source": [
