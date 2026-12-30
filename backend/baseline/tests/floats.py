@@ -150,7 +150,7 @@ def reference():
 
 # -- Records
 
-# a word is what the 2nd ones say behind the op, its number and the width of the result: the operands' width, 0 for that of the result's
+# the op of the record, its number v, its n and the width of the operands
 def record_of(op, n):
 	k = ORDER.index(op)
 	if k < 6:
@@ -158,7 +158,7 @@ def record_of(op, n):
 	if k < 12:
 		return 119, k - 6, n, n
 	if k < 17:
-		return 117, [0, 1, 2, 3, 4][k - 12], n, n
+		return 117, k - 12, n, n
 	if op == 'resize':
 		return 120, 4, 96 - n, n
 	kind, width = op.rsplit('-', 1)
