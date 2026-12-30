@@ -1,4 +1,4 @@
-import "raw.mm0";
+import "paths.mm0";
 
 --| Reuse of octets, an addition of this project to IMM. `raw` compares locations by equality: a read takes its value
 --| from 1 write of its own location. `O` says which locations have a common octet; the 2 conditions below are undefined
@@ -8,28 +8,45 @@ import "raw.mm0";
 def raw_overlap (O L M: class): wff = $ ¬ L = M ∧ (related O L M ∨ related O M L) $;
 --| An access of a thread, not an init write
 def raw_own (G: class) (a: set): wff = $ a ∈ ex_access G ∧ ¬ a ∈ ex_init G $;
---| `a` and `b` access locations that overlap, 1 of them writes, and happens-before doesn't order them
+--| The order of reuse, `hb ∪ po ; [B] ; (ar ∪ addr)*`: happens-before, and from what a thread did before a barrier to
+--| each event that the barrier reaches, as in the publication condition. So memory that a thread shaped and then published
+--| may be read by `rlx` loads through the published address
+def raw_seen (G: class): class = $ union_class (imm_hb G)
+  (compose (ex_po G) (compose (identity_on (raw_barrier G)) (star (union_class (imm_ar G) (imm_addr G))))) $;
+--| `a` and `b` access locations that overlap, 1 of them writes, and the order of reuse doesn't order them
 def raw_mixed_at (G O: class) (a b: set): wff = $ (raw_own G a ∧ raw_own G b) ∧ (a ∈ ex_W G ∨ b ∈ ex_W G) ∧
-  raw_overlap O (ex_loc G a) (ex_loc G b) ∧ (¬ related (imm_hb G) a b ∧ ¬ related (imm_hb G) b a) $;
+  raw_overlap O (ex_loc G a) (ex_loc G b) ∧ (¬ related (raw_seen G) a b ∧ ¬ related (raw_seen G) b a) $;
 def raw_mixed (G O: class) (.x .y: set): wff = $ ∃ x ∃ y raw_mixed_at G O x y $;
 --| The read `b` is after the write `a` of an overlapping location, with no write of the location of `b` between them
 def raw_stale_at (G O: class) (a b: set) (.v: set): wff = $ ((raw_own G a ∧ a ∈ ex_W G) ∧ (raw_own G b ∧ b ∈ ex_R G)) ∧
-  raw_overlap O (ex_loc G a) (ex_loc G b) ∧ related (imm_hb G) a b ∧
-  ¬ ∃ v ((v ∈ ex_W G ∧ ex_loc G v = ex_loc G b) ∧ (related (imm_hb G) a v ∧ related (imm_hb G) v b)) $;
+  raw_overlap O (ex_loc G a) (ex_loc G b) ∧ related (raw_seen G) a b ∧
+  ¬ ∃ v ((v ∈ ex_W G ∧ ex_loc G v = ex_loc G b) ∧ (related (raw_seen G) a v ∧ related (raw_seen G) v b)) $;
 def raw_stale (G O: class) (.x .y: set): wff = $ ∃ x ∃ y raw_stale_at G O x y $;
 --| Undefined behaviour of reuse: a consistent graph in which octets are mixed, or read stale
 def raw_reuse (G O: class): wff = $ raw_consistent G ∧ (raw_mixed G O ∨ raw_stale G O) $;
+theorem raw_seen_hb (G: class) (a b: set): $ related (imm_hb G) a b → related (raw_seen G) a b $;
+theorem raw_seen_published (G: class) (a b c: set): $ related (ex_po G) a b ∧ b ∈ raw_barrier G →
+  reaches (union_class (imm_ar G) (imm_addr G)) b c → related (raw_seen G) a c $;
+--| In a consistent graph the order of reuse is never against `rf`: no read is before the write that it reads from
+theorem raw_seen_no_rf (G: class) (a c: set): $ raw_consistent G → related (raw_seen G) a c → ¬ related (ex_rf G) c a $;
 theorem raw_mixed_of (G O: class) (a b: set): $ raw_mixed_at G O a b → raw_mixed G O $;
 theorem raw_stale_of (G O: class) (a b: set): $ raw_stale_at G O a b → raw_stale G O $;
 theorem raw_reuse_consistent (G O: class): $ raw_reuse G O → raw_consistent G $;
 --| Without stale reads, a read after a write of an overlapping location has a write of its own location between them
 theorem raw_fresh_between (G O: class) (a b: set) {v: set}: $ ¬ raw_stale G O →
-  ((raw_own G a ∧ a ∈ ex_W G) ∧ (raw_own G b ∧ b ∈ ex_R G)) ∧ raw_overlap O (ex_loc G a) (ex_loc G b) ∧ related (imm_hb G) a b →
-  ∃ v ((v ∈ ex_W G ∧ ex_loc G v = ex_loc G b) ∧ (related (imm_hb G) a v ∧ related (imm_hb G) v b)) $;
+  ((raw_own G a ∧ a ∈ ex_W G) ∧ (raw_own G b ∧ b ∈ ex_R G)) ∧ raw_overlap O (ex_loc G a) (ex_loc G b) ∧ related (raw_seen G) a b →
+  ∃ v ((v ∈ ex_W G ∧ ex_loc G v = ex_loc G b) ∧ (related (raw_seen G) a v ∧ related (raw_seen G) v b)) $;
 --| Without mixing, 2 accesses of overlapping locations, 1 of them a write, are ordered
 theorem raw_mixed_ordered (G O: class) (a b: set): $ ¬ raw_mixed G O →
   (raw_own G a ∧ raw_own G b) ∧ (a ∈ ex_W G ∨ b ∈ ex_W G) ∧ raw_overlap O (ex_loc G a) (ex_loc G b) →
-  related (imm_hb G) a b ∨ related (imm_hb G) b a $;
+  related (raw_seen G) a b ∨ related (raw_seen G) b a $;
+--| What a thread did before a barrier is not mixed with what the barrier reaches
+theorem raw_published_no_mix (G O: class) (a b c: set): $ related (ex_po G) a b ∧ b ∈ raw_barrier G →
+  reaches (union_class (imm_ar G) (imm_addr G)) b c → ¬ raw_mixed_at G O a c $;
+--| Nor is a read that the barrier reaches stale, when the thread wrote the location of the read between `a` and the barrier
+theorem raw_published_fresh (G O: class) (a b c w: set):
+  $ (related (ex_po G) a w ∧ related (ex_po G) w b) ∧ b ∈ raw_barrier G ∧ (w ∈ ex_W G ∧ ex_loc G w = ex_loc G c) →
+  reaches (union_class (imm_ar G) (imm_addr G)) b c → ¬ raw_stale_at G O a c $;
 --| The stricter rule, that no 2 accesses of threads overlap at all, leaves no undefined behaviour of reuse
 theorem raw_apart_no_reuse (G O: class) {x y: set}:
   $ ∀ x ∀ y (raw_own G x ∧ raw_own G y → ¬ raw_overlap O (ex_loc G x) (ex_loc G y)) → ¬ raw_reuse G O $;

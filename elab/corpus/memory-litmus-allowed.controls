@@ -139,6 +139,11 @@
 			"acqrel-fence-with-a-race",
 			"raw_consistent acqrel_fence_graph ∧ ¬ raw_ub acqrel_fence_graph $",
 			"raw_consistent acqrel_fence_graph ∧ raw_ub acqrel_fence_graph $"
+		],
+		[
+			"fresh-with-reuse",
+			"$ ¬ raw_reuse fresh_graph fresh_overlap $",
+			"$ raw_reuse fresh_graph fresh_overlap $"
 		]
 	],
 	"source": [
@@ -736,6 +741,30 @@
 			],
 			"model/memory/litmus/acqrel_fence",
 			"acqrel_fence_allowed"
+		],
+		[
+			"fresh-ordered-by-hb-alone",
+			[
+				[
+					"model/memory/litmus/fresh.scm",
+					"'(fsh_mix_seen fsh_seen_4_64)",
+					"'(fsh_mix_seen (fsh_hb_seen fsh_seen_4_64))"
+				]
+			],
+			"model/memory/litmus/fresh",
+			"fsh_mix_at"
+		],
+		[
+			"fresh-stale-of-one-location",
+			[
+				[
+					"model/memory/litmus/fresh.scm",
+					"((and (= a 4) (= b 64)) 'fsh_fresh_4_64)",
+					"((and (= a 4) (= b 64)) `(fsh_stale_same (le_loc_eq ,(ev fresh a) ,(ev fresh b))))"
+				]
+			],
+			"model/memory/litmus/fresh",
+			"fsh_stale_at"
 		]
 	]
 }
