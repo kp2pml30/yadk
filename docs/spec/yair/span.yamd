@@ -98,7 +98,8 @@ are proposed. Terms are those of #doc-ref("yair/core")
 			from there; the length. The maker adds the size of the header to the offset once
 		#item
 			An access is at owner + offset + #code{i}, with no compare and no tag to remove, the same for memory and for objects. A compiler
-			may keep the sum in a register until the next op that may collect. #code{al} is dropped: #code{mem_raw} asks no alignment
+			may keep the sum in a register until the next op that may collect. The access of #code{mem_raw} has the same #code{al}
+			(#ref{YM2.8}), and the sum is a multiple of it by #ref{YS2.8}
 		#item
 			The collector knows from the types of the parameters which word is the owner of a span, moves the object and corrects the
 			word. Offset and length stay

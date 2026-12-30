@@ -312,8 +312,8 @@ The core language: frontends compile into it, backends compile it into machine c
 			Refined types: a word plus a named MM0 predicate in #code{pre}, such as #code{aligned4 a}
 			#list(style: "-")
 				#item
-					alignment is asked by the accesses of a span only (#doc-ref("yair/span")); elsewhere a language that requires it states
-					the predicate or an #code{assume}
+					alignment is asked only by the accesses of raw memory (#ref{YM2.8}) and of a span (#ref{YS2.8}), and only what they say; a
+					language that requires more states the predicate or an #code{assume}
 				#item: a fact about a value always holds; which facts about memory survive a store is said by its dialect
 		#item
 			Backtrace: a walk over the frames the frontend keeps (#ref{Y8.2}), given their layout; a frame records
@@ -460,10 +460,10 @@ The core language: frontends compile into it, backends compile it into machine c
 				(a nat) (b nat)
 				(P (mem_own p 8 a)) (Q (mem_own q 8 b)) (R type) (F R))
 			(pre #"code ret (mem_own p 8 b * mem_own q 8 a * R)")
-			(let (x P1) (mem_raw_load p 8 na P swap_p))
-			(let (y Q1) (mem_raw_load q 8 na Q swap_q))
-			(let (P2) (mem_raw_store p 8 y na P1 swap_p1))
-			(let (Q2) (mem_raw_store q 8 x na Q1 swap_q1))
+			(let (x P1) (mem_raw_load p 8 1 na P swap_p))
+			(let (y Q1) (mem_raw_load q 8 1 na Q swap_q))
+			(let (P2) (mem_raw_store p 8 1 y na P1 swap_p1))
+			(let (Q2) (mem_raw_store q 8 1 x na Q1 swap_q1))
 			(jump-indirect ret () (P2 Q2 F) swap_ret))
 
 	#list(style: "-")
