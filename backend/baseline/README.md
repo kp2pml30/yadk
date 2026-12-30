@@ -236,13 +236,15 @@ With a 1 in word 6 of the header:
 - A comparison and its opposite, `b = 0`, go into the branch behind them, also `<` with signs
 - A branch over a lone jump is 1 conditional jump, and a jump to the block right behind it is none
 
+`tests/fast.py` compares what they do with what the ELFs without the flag do, for random programs.
+
 The programs of the Lisp by `lisp.sh` and those of [wasmcc](../../frontend/wasmcc) are such ELFs. They have about 2/3 of the octets.
 
 | | without | fast |
 |---|---|---|
-| `integers.wat` of wasmcc | 1911 ms | 852 ms |
-| `calls.wat` | 1147 ms | 740 ms |
-| `floats.wat` | 473 ms | 416 ms |
+| `integers.wat` of wasmcc | 1911 ms | 865 ms |
+| `calls.wat` | 1147 ms | 751 ms |
+| `floats.wat` | 473 ms | 444 ms |
 | `garbage.scm` | 4781 ms | 3679 ms |
 | `integers.scm` | 84 ms | 58 ms |
 

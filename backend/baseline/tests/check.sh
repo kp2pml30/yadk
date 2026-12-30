@@ -62,6 +62,9 @@ for f in "$dir"/cases/*.in; do
 done
 ((full > 0)) || fail "no arena is full"
 ((records > early)) || fail "only $records programs as records, $early refused"
+# fast ELFs do what the others do
+mkdir "$dir/fast"
+python3 backend/baseline/tests/fast.py "$dir/baseline" "$dir/fast" $((${2:-150} * 12)) "${3:-1}000000"
 broken=0
 # another flag, something in the last word of the header, and marks in an op, which only the compiler itself may set
 marked() { head -c 65 "$1"; printf '\x01'; tail -c +67 "$1"; }
