@@ -25,6 +25,7 @@
 									(case f
 										((octets) (length records))
 										((blocks) kept)
+										((exports) (if (memq f names) (number-of f) 0))
 										((export) (foldr (λ (c n) (+ c (* 256 n))) 0 export))
 										(else (number-of f))))
 								fields)

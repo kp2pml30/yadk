@@ -184,6 +184,8 @@
 
 (block export-section (A)
 	(let count (call read-unsigned (A)))
+	(state! exports (state pos))
+	(state! export-count count)
 	(loop each-export ((left count))
 		(when (= left 0) (jump section-done (A)))
 		(let name (call read-name (A)))
@@ -195,7 +197,7 @@
 		(let i (call read-unsigned (A)))
 		(wanted (< kind 4) bad-form)
 		(wanted (< i (if (= kind 0) (state func-count) (if (= kind 1) (state tables) (if (= kind 2) (state memories) (state global-count))))) bad-index)
-		(when (= kind 0)
+		(when (if (= kind 0) (= (entry exports) 0) 0)
 			# it is the one to run if the octets are the same and no more
 			(when (<= n 8)
 				(let octets (if (= n 0) 0 (int_lshrBy (int_shlBy (mem_raw_load name 8 na) (- 64 (* n 8))) (- 64 (* n 8)))))

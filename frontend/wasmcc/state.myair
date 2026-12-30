@@ -130,6 +130,8 @@
 	types type-count nodes next-node
 	# the names of the exports, and of the modules of imports, and how many of these there are, with the number of the imports of each
 	export-names module-names next-bit-node module-count module-counts
+	# where the exports are in the module, and how many
+	exports export-count
 	funcs func-count imported-funcs bodies
 	globals global-count
 	tables elements memories pages most-pages
@@ -159,7 +161,7 @@
 	(octet-frame 64) (read-unsigned-frame 64) (read-signed-frame 64) (read-type-frame 64) (read-name-frame 64) (read-limits-frame 64) (name-end-frame 64) (constant-frame 64)
 	(next-node-frame 64) (read-table-frame 64) (read-memory-frame 64) (read-global-frame 64) (add-func-frame 64)
 	(lack-frame 64) (record-frame 128) (made-frame 128) (with-list-frame 128) (put-frame 128) (go-frame 64)
-	(slot-place-frame 64) (load-slot-frame 128) (store-slot-frame 64) (load-field-frame 64) (store-field-frame 64) (store-raw-frame 128) (address-frame 64) (store-text-frame 128)
+	(slot-place-frame 64) (load-slot-frame 128) (store-slot-frame 64) (load-field-frame 64) (store-field-frame 64) (store-raw-frame 128) (address-frame 128) (store-text-frame 128)
 	(fetch-frame 64) (local-type-frame 64) (flush-frame 64) (start-block-frame 64) (trap-if-frame 64)
 	(pop-frame 64) (push-frame 64) (dead-frame 64) (label-frame 64) (leave-frame 64) (pop-arguments-frame 64) (enter-frame 128) (ask-runtime-frame 64) (access-frame 64)
 	(open-control-frame 64) (branch-type-frame 64) (give-back-frame 64) (bit-frame 64) (block-type-frame 64) (map-frame 64) (floats-frame 64) (fill-ops-frame 64)
@@ -238,10 +240,10 @@
 	(state! run (+ (state run) 1))
 	(state! names first-name)
 	(return))
-# to the block B of the runtime, which takes nothing, if the bit T is 1
+# to the block B of the runtime if the bit T is 1
 (procedure trap-if (arena trap-if-frame) none (A t b)
 	(call record (A op-branch 0 0 t 0 0 0))
-	(call record (A op-jump 0 0 b 0 0 0))
+	(call go (A b 0 fp))
 	(return))
 
 # -- The frame. The slots of a function: the parameters, the word of the block to return to, the other locals, the operands

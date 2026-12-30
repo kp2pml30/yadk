@@ -133,7 +133,7 @@
 (macro (name-of-taken t) (when (!= t 0) (local (let _ (call fetch (A (state height)))))))
 
 (block row-unreachable (A)
-	(call record (A op-jump 0 0 (entry trap-unreachable) 0 0 0))
+	(call go (A (entry trap-unreachable) 0 fp))
 	(call dead (A))
 	(jump next-op (A)))
 (block row-nop (A) (jump next-op (A)))

@@ -6,9 +6,9 @@
 
 (block start () (jump module ()))
 
-# -- Traps, with the texts of wasmtime: a line on stderr and the status 134
+# -- Traps, with the texts of wasmtime: a line on stderr, then the block `behind-trap` of the start program
 
-(block trapped (t1 t2 t3 t4 t5 t6 n)
+(block trapped (t1 t2 t3 t4 t5 t6 n (ctx any) fp)
 	(let line (linux_amd64_mmap 4096))
 	(unless (< line (<< 1 63)) (linux_amd64_exit 134))
 	(mem_raw_store line 8 (chars "wasm tra") na)
@@ -22,16 +22,16 @@
 	(mem_raw_store (+ text 40) 8 t6 na)
 	(mem_raw_store (+ text n) 8 (chars "\n") na)
 	(let _ (linux_amd64_write 2 line (+ n 12)))
-	(linux_amd64_exit 134))
-(block trap-unreachable () (jump trapped ((chars "wasm `un") (chars "reachabl") (chars "e` instr") (chars "uction e") (chars "xecuted") 0 39)))
-(block trap-memory () (jump trapped ((chars "out of b") (chars "ounds me") (chars "mory acc") (chars "ess") 0 0 27)))
-(block trap-table () (jump trapped ((chars "undefine") (chars "d elemen") (chars "t: out o") (chars "f bounds") (chars " table a") (chars "ccess") 45)))
-(block trap-null () (jump trapped ((chars "uninitia") (chars "lized el") (chars "ement") 0 0 0 21)))
-(block trap-signature () (jump trapped ((chars "indirect") (chars " call ty") (chars "pe misma") (chars "tch") 0 0 27)))
-(block trap-overflow () (jump trapped ((chars "integer ") (chars "overflow") 0 0 0 0 16)))
-(block trap-divide () (jump trapped ((chars "integer ") (chars "divide b") (chars "y zero") 0 0 0 22)))
-(block trap-conversion () (jump trapped ((chars "invalid ") (chars "conversi") (chars "on to in") (chars "teger") 0 0 29)))
-(block trap-stack () (jump trapped ((chars "call sta") (chars "ck exhau") (chars "sted") 0 0 0 20)))
+	(jump behind-trap (ctx fp)))
+(block trap-unreachable ((ctx any) fp) (jump trapped ((chars "wasm `un") (chars "reachabl") (chars "e` instr") (chars "uction e") (chars "xecuted") 0 39 ctx fp)))
+(block trap-memory ((ctx any) fp) (jump trapped ((chars "out of b") (chars "ounds me") (chars "mory acc") (chars "ess") 0 0 27 ctx fp)))
+(block trap-table ((ctx any) fp) (jump trapped ((chars "undefine") (chars "d elemen") (chars "t: out o") (chars "f bounds") (chars " table a") (chars "ccess") 45 ctx fp)))
+(block trap-null ((ctx any) fp) (jump trapped ((chars "uninitia") (chars "lized el") (chars "ement") 0 0 0 21 ctx fp)))
+(block trap-signature ((ctx any) fp) (jump trapped ((chars "indirect") (chars " call ty") (chars "pe misma") (chars "tch") 0 0 27 ctx fp)))
+(block trap-overflow ((ctx any) fp) (jump trapped ((chars "integer ") (chars "overflow") 0 0 0 0 16 ctx fp)))
+(block trap-divide ((ctx any) fp) (jump trapped ((chars "integer ") (chars "divide b") (chars "y zero") 0 0 0 22 ctx fp)))
+(block trap-conversion ((ctx any) fp) (jump trapped ((chars "invalid ") (chars "conversi") (chars "on to in") (chars "teger") 0 0 29 ctx fp)))
+(block trap-stack ((ctx any) fp) (jump trapped ((chars "call sta") (chars "ck exhau") (chars "sted") 0 0 0 20 ctx fp)))
 # there is no memory for the instance or an object of the start
 (block no-memory () (linux_amd64_exit 2))
 

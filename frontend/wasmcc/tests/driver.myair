@@ -40,6 +40,7 @@
 	(when (>= i size) (jump-indirect back (guest fp #xFFFFFFFF)))
 	(jump-indirect back (guest fp (int_zext 32 (span_load 8 1 (any-span owner start size) i)))))
 
+(block behind-trap ((ctx any) fp) (linux_amd64_exit 134))
 (define type-i32 #x7F)
 (block finished ((ctx any) fp)
 	(let type (mem_raw_load (+ fp 8) 8 na))

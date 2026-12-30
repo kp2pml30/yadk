@@ -33,7 +33,7 @@
 (define no-sign-extension 39) # the ops for sign extension
 
 # -- Valid, but the compiler can't do it
-(define not-imports 49) # an import
+(define not-imports 49) # an import of a table, a memory or a global
 (define not-entry 50) # the exported function to run has parameters
 (define not-so-many 51) # more than 50000 locals or 1000 parameters in a function, or 10000000 elements in the table
 (define not-so-large 52) # more records than there is room for

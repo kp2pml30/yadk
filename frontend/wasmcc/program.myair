@@ -20,6 +20,7 @@
 	(jump-indirect reply (no-import (ref_empty) (ref_empty) l)))
 
 (block finished ((ctx any) fp) (linux_amd64_exit 0))
+(block behind-trap ((ctx any) fp) (linux_amd64_exit 134))
 # These 2 stand for the first blocks of the module and are left out: the 1st one makes the list of its imports, the 2nd one starts it with the object of these
 (block module () (linux_amd64_exit 0))
 (block instantiate ((imports any)) (linux_amd64_exit 0))
