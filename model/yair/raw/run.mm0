@@ -3,12 +3,15 @@ import "../../memory/raw/reuse.mm0";
 
 --| The runs of threads over the model of raw memory.
 --| `T` is a thread of `G` with the actions `S`, `N` of them: `F` numbers its events in the order of `po`, and they have the labels and the
---| dependencies of the actions. The dependencies are what `raw` forbids values out of thin air by
+--| dependencies of the actions. The dependencies are what `raw` forbids values out of thin air by; the `D` of an action is `casdep` for a load.
+--| `ex_rmw` is not here: by `wf_rmw` it is from each exclusive load to the exclusive store right behind it
 def ym_fits (G T S N F: class) (.a .b .i .j .z .l .d .q .c: set): wff = $
   seq_of F N (ex_thread G T) ∧ ∀ a (a ∈ ex_thread G T → ∃ i bytes_at F i a) ∧
   ∀ i ∀ j ∀ a ∀ b (bytes_at F i a ∧ bytes_at F j b → (paLT i j ↔ related (ex_po G) a b)) ∧
   ∀ i ∀ a (bytes_at F i a → ∃ z ∃ l ∃ d ∃ q ∃ c ((bytes_at S i z ∧ z = ym_action l d q c) ∧ l = ex_label G a ∧
-    ∀ j ∀ b (bytes_at F j b → (related (imm_data G) b a ↔ j ∈ d) ∧ (related (imm_addr G) b a ↔ j ∈ q) ∧ (related (imm_ctrl G) b a ↔ j ∈ c)))) $;
+    ∀ j ∀ b (bytes_at F j b →
+      ((related (imm_data G) b a ↔ j ∈ d ∧ ¬ a ∈ ex_R G) ∧ (related (imm_casdep G) b a ↔ j ∈ d ∧ a ∈ ex_R G)) ∧
+      (related (imm_addr G) b a ↔ j ∈ q) ∧ (related (imm_ctrl G) b a ↔ j ∈ c)))) $;
 --| The thread `T`, which starts with the block `B`, is in the state `S` at the end of `G`
 def ym_thread_at (P L M G T B: class) (s .g .d .c .e .w .n .k .f: set): wff = $ ym_at P L M B s ∧
   ∃ g ∃ d ∃ c ∃ e ∃ w ∃ n ∃ k ∃ f (s = ym_state g d c e w n k ∧ ym_fits G T w n f) $;
@@ -16,15 +19,16 @@ def ym_thread_at (P L M G T B: class) (s .g .d .c .e .w .n .k .f: set): wff = $ 
 def ym_init (G M: class) (.x .a .k .v: set): wff = $ ∀ x (x ∈ ex_init G → ∃ a ∃ v (ex_val G x = v ∧ (
   (ex_loc G x = ym_octet a ∧ bytes_at M a v) ∨
   ∃ k (ex_loc G x = ym_word a k ∧ yb_bits (pMul u8 k) v ∧ bytes_seq (bytes_slice M a k) k ∧ bytes_slice M a k = mem_raw_le k v)))) $;
---| No update is there yet
-def ym_no_updates (G: class): wff = $ ex_rmw G = empty_class ∧ imm_casdep G = empty_class ∧ imm_Wstrong G = empty_class $;
+--| No update is strong: the store of one may come before a later store of its thread, as on ARM. That is the weaker promise, so it asks
+--| nothing of a backend
+def ym_no_strong (G: class): wff = $ imm_Wstrong G = empty_class $;
 --| `P` has a layout, `T` gives each thread 1 block of `P` without parameters, no thread is that of the init writes, and `M` has octets at
 --| addresses of 64 bits. What is not so may have no run, and then no undefined behaviour: a theorem on programs takes this as a premise
 def ym_wf (P T M: class) (.t .b .k .p .a .v .l: set): wff = $
   ∀ p (p ∈ T → ∃ t ∃ b (p = pair t b ∧ ¬ t = tid_init ∧ value T t = b ∧ value_defined T t ∧ ∃ k pr b (pr mz k) ∈ P)) ∧
   ∀ p (p ∈ M → ∃ a ∃ v (p = pair a v ∧ word_below word_mod64 a ∧ word_below word_mod8 v ∧ value_defined M a)) ∧ ∃ l yb_layout P l $;
 --| `G` is a run of the threads `T`, a class of pairs of a thread and its first block, from the memory `M`. A run may stop anywhere
-def ym_runs (P L T M G: class) (.t .x .b .s: set): wff = $ (raw_consistent G ∧ ym_init G M) ∧ ym_no_updates G ∧
+def ym_runs (P L T M G: class) (.t .x .b .s: set): wff = $ (raw_consistent G ∧ ym_init G M) ∧ ym_no_strong G ∧
   ∀ t (¬ t = tid_init ∧ (∃ x x ∈ ex_thread G t) → ∃ b pair t b ∈ T) ∧
   ∀ t ∀ b (pair t b ∈ T → ¬ t = tid_init ∧ ∃ s ym_thread_at P L M G t b s) $;
 --| 2 locations with a common octet

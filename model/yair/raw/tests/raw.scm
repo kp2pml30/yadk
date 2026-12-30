@@ -7,13 +7,13 @@
 		(prefix (only (model yair raw fits) F) model/yair/raw/fits:)
 		(prefix (only (logic word lia) F) logic/word/lia:)
 		(prefix (only (logic word pow) F) logic/word/pow:))
-	(export F)
+	(export F pow2-num word-bits)
 	(begin
 		(define F (unit "model/yair/raw/tests/raw"))
 		(import-unit F model/yair/raw/fits:F)
 		(import-unit F logic/word/pow:F)
 		(import-unit F logic/word/lia:F)
-		(define F (congr-lemmas F '((ym_let_step 13 #true) (ym_do_step 10 #true) (ym_pure 7 #true) (ym_actions 10 #true) (ym_access 4 #true))))
+		(define F (congr-lemmas F '((ym_let_step 13 #true) (ym_do_step 10 #true) (ym_update_step 11 #true) (ym_fence_step 9 #true) (ym_pure 7 #true) (ym_actions 10 #true) (ym_access 4 #true))))
 		# --The run of nothing
 		(theorem F raw_no_event ((T class) (a set)) #"¬ a ∈ ex_thread empty_class T"
 			(proof
@@ -40,11 +40,11 @@
 				(b2 #"¬ pr i a ∈ empty_class" not_in_empty)
 				(p1 #"a ∈ ex_thread empty_class T → ∃ i bytes_at empty_class i a" (by taut n))
 				(p2 #"bytes_at empty_class i a ∧ bytes_at empty_class j b → (paLT i j ↔ related (ex_po empty_class) a b)" (by taut b0 b2))
-				(p3 #"bytes_at empty_class i a → ∃ z ∃ l ∃ d ∃ q ∃ c ((bytes_at empty_class i z ∧ z = ym_action l d q c) ∧ l = ex_label empty_class a ∧ ∀ j ∀ b (bytes_at empty_class j b → (related (imm_data empty_class) b a ↔ j ∈ d) ∧ (related (imm_addr empty_class) b a ↔ j ∈ q) ∧ (related (imm_ctrl empty_class) b a ↔ j ∈ c)))" (by taut b0 b2))
+				(p3 #"bytes_at empty_class i a → ∃ z ∃ l ∃ d ∃ q ∃ c ((bytes_at empty_class i z ∧ z = ym_action l d q c) ∧ l = ex_label empty_class a ∧ ∀ j ∀ b (bytes_at empty_class j b → ((related (imm_data empty_class) b a ↔ j ∈ d ∧ ¬ a ∈ ex_R empty_class) ∧ (related (imm_casdep empty_class) b a ↔ j ∈ d ∧ a ∈ ex_R empty_class)) ∧ (related (imm_addr empty_class) b a ↔ j ∈ q) ∧ (related (imm_ctrl empty_class) b a ↔ j ∈ c)))" (by taut b0 b2))
 				(q1 #"∀ a (a ∈ ex_thread empty_class T → ∃ i bytes_at empty_class i a)" (!! ax_gen a p1))
 				(q2 #"∀ i ∀ j ∀ a ∀ b (bytes_at empty_class i a ∧ bytes_at empty_class j b → (paLT i j ↔ related (ex_po empty_class) a b))" (!! ax_gen i (!! ax_gen j (!! ax_gen a (!! ax_gen b p2)))))
-				(q3 #"∀ i ∀ a (bytes_at empty_class i a → ∃ z ∃ l ∃ d ∃ q ∃ c ((bytes_at empty_class i z ∧ z = ym_action l d q c) ∧ l = ex_label empty_class a ∧ ∀ j ∀ b (bytes_at empty_class j b → (related (imm_data empty_class) b a ↔ j ∈ d) ∧ (related (imm_addr empty_class) b a ↔ j ∈ q) ∧ (related (imm_ctrl empty_class) b a ↔ j ∈ c))))" (!! ax_gen i (!! ax_gen a p3)))
-				(r #"seq_of empty_class mz (ex_thread empty_class T) ∧ ∀ a (a ∈ ex_thread empty_class T → ∃ i bytes_at empty_class i a) ∧ ∀ i ∀ j ∀ a ∀ b (bytes_at empty_class i a ∧ bytes_at empty_class j b → (paLT i j ↔ related (ex_po empty_class) a b)) ∧ ∀ i ∀ a (bytes_at empty_class i a → ∃ z ∃ l ∃ d ∃ q ∃ c ((bytes_at empty_class i z ∧ z = ym_action l d q c) ∧ l = ex_label empty_class a ∧ ∀ j ∀ b (bytes_at empty_class j b → (related (imm_data empty_class) b a ↔ j ∈ d) ∧ (related (imm_addr empty_class) b a ↔ j ∈ q) ∧ (related (imm_ctrl empty_class) b a ↔ j ∈ c)))) → ym_fits empty_class T empty_class mz empty_class" Lid)
+				(q3 #"∀ i ∀ a (bytes_at empty_class i a → ∃ z ∃ l ∃ d ∃ q ∃ c ((bytes_at empty_class i z ∧ z = ym_action l d q c) ∧ l = ex_label empty_class a ∧ ∀ j ∀ b (bytes_at empty_class j b → ((related (imm_data empty_class) b a ↔ j ∈ d ∧ ¬ a ∈ ex_R empty_class) ∧ (related (imm_casdep empty_class) b a ↔ j ∈ d ∧ a ∈ ex_R empty_class)) ∧ (related (imm_addr empty_class) b a ↔ j ∈ q) ∧ (related (imm_ctrl empty_class) b a ↔ j ∈ c))))" (!! ax_gen i (!! ax_gen a p3)))
+				(r #"seq_of empty_class mz (ex_thread empty_class T) ∧ ∀ a (a ∈ ex_thread empty_class T → ∃ i bytes_at empty_class i a) ∧ ∀ i ∀ j ∀ a ∀ b (bytes_at empty_class i a ∧ bytes_at empty_class j b → (paLT i j ↔ related (ex_po empty_class) a b)) ∧ ∀ i ∀ a (bytes_at empty_class i a → ∃ z ∃ l ∃ d ∃ q ∃ c ((bytes_at empty_class i z ∧ z = ym_action l d q c) ∧ l = ex_label empty_class a ∧ ∀ j ∀ b (bytes_at empty_class j b → ((related (imm_data empty_class) b a ↔ j ∈ d ∧ ¬ a ∈ ex_R empty_class) ∧ (related (imm_casdep empty_class) b a ↔ j ∈ d ∧ a ∈ ex_R empty_class)) ∧ (related (imm_addr empty_class) b a ↔ j ∈ q) ∧ (related (imm_ctrl empty_class) b a ↔ j ∈ c)))) → ym_fits empty_class T empty_class mz empty_class" Lid)
 				(by taut s q1 q2 q3 r)))
 		# The empty class, 0 and the parts of a thread that has not moved, for set variables
 		(theorem F raw_thread_of ((P L M G T B class) (s g d c e w n k f set)) #"ym_at P L M B s → s = ym_state g d c e w n k ∧ ym_fits G T w n f → ym_thread_at P L M G T B s"
@@ -98,10 +98,8 @@
 				(ni2 #"¬ x ∈ ex_init empty_class" ni)
 				(i0 #"x ∈ ex_init empty_class → ∃ a ∃ v (ex_val empty_class x = v ∧ ((ex_loc empty_class x = ym_octet a ∧ bytes_at M a v) ∨ ∃ k (ex_loc empty_class x = ym_word a k ∧ yb_bits (pMul u8 k) v ∧ bytes_seq (bytes_slice M a k) k ∧ bytes_slice M a k = mem_raw_le k v)))" (by taut ni2))
 				(i #"ym_init empty_class M" (!! ax_gen x i0))
-				(f1 #"ex_rmw empty_class = empty_class" field_empty)
-				(f2 #"imm_casdep empty_class = empty_class" field_empty)
 				(f3 #"imm_Wstrong empty_class = empty_class" field_empty)
-				(up #"ym_no_updates empty_class" (iani (iani f1 f2) f3))
+				(up #"ym_no_strong empty_class" f3)
 				(n #"¬ x ∈ ex_thread empty_class t" raw_no_event)
 				(n2 #"x ∈ ex_thread empty_class t → ∃ b pair t b ∈ T" (by taut n))
 				(n3 #"∃ x x ∈ ex_thread empty_class t → ∃ b pair t b ∈ T" (!! eex x n2))
@@ -112,7 +110,7 @@
 				(g2 #"∃ k pr b (pr mz k) ∈ P → ∃ s ym_thread_at P L M empty_class t b s" (!! eex k g))
 				(o #"ym_wf P T M → (pair t b ∈ T → ¬ t = tid_init ∧ ∃ s ym_thread_at P L M empty_class t b s)" (by taut w g2))
 				(o2 #"ym_wf P T M → ∀ t ∀ b (pair t b ∈ T → ¬ t = tid_init ∧ ∃ s ym_thread_at P L M empty_class t b s)" (!! iald t (!! iald b o)))
-				(r #"(raw_consistent empty_class ∧ ym_init empty_class M) ∧ ym_no_updates empty_class ∧ ∀ t (¬ t = tid_init ∧ (∃ x x ∈ ex_thread empty_class t) → ∃ b pair t b ∈ T) ∧ ∀ t ∀ b (pair t b ∈ T → ¬ t = tid_init ∧ ∃ s ym_thread_at P L M empty_class t b s) → ym_runs P L T M empty_class" Lid)
+				(r #"(raw_consistent empty_class ∧ ym_init empty_class M) ∧ ym_no_strong empty_class ∧ ∀ t (¬ t = tid_init ∧ (∃ x x ∈ ex_thread empty_class t) → ∃ b pair t b ∈ T) ∧ ∀ t ∀ b (pair t b ∈ T → ¬ t = tid_init ∧ ∃ s ym_thread_at P L M empty_class t b s) → ym_runs P L T M empty_class" Lid)
 				(by taut rc i up n5 o2 r)))
 		(def F pub raw_rest () class
 			#"yb_do (ym_store mz u1 u1 u1 ord_na) (yb_let u2 (ym_load mz u1 u1 ord_na) (yb_let (Tb1 u1) (yb_eq u2 u1) (yb_branch (Tb1 u1) mz mz)))")
@@ -270,8 +268,8 @@
 				(p1 #"raw_pairs (bytes_cat S N (bytes_one V))" p0)
 				(!! raw_same_pairs i b p1 (raw_pairs_adjoin (raw_nat_set hn) hv hp) k)))
 		# --Steps of states that are written out
-		(def F local raw_by_let ((P L M G D C E S N K U class) (dummy x f j set)) wff #"∃ x ∃ f ∃ j (K = yb_let x f j ∧ ym_let_step P L M G D C E S N x f j U)")
-		(def F local raw_by_do ((M G D C E S N K U class) (dummy f j set)) wff #"∃ f ∃ j (K = yb_do f j ∧ ym_do_step M G D C E S N f j U)")
+		(def F local raw_by_let ((P L M G D C E S N K U class) (dummy x f j set)) wff #"∃ x ∃ f ∃ j (K = yb_let x f j ∧ (ym_let_step P L M G D C E S N x f j U ∨ ym_update_step M G D C E S N x f j U))")
+		(def F local raw_by_do ((M G D C E S N K U class) (dummy f j set)) wff #"∃ f ∃ j (K = yb_do f j ∧ (ym_do_step M G D C E S N f j U ∨ ym_fence_step G D C E S N f j U))")
 		(def F local raw_by_branch ((G D C E S N K U class) (dummy x i j z set)) wff
 			#"∃ x ∃ i ∃ j (K = yb_branch x i j ∧ ∃ z ((yb_at G x (yb_bv u1) u1 ∧ z = i ∨ yb_at G x (yb_bv u1) mz ∧ z = j) ∧ U = ym_state G D (union_class C (ym_deps D x)) E S N z))")
 		(def F local raw_by_jump ((P L G D C E S N K U class) (dummy x j a b w set)) wff
@@ -325,28 +323,40 @@
 				(f #"u = ym_state G2 D2 C2 E2 S2 N2 K2 → raw_here P L M B G D C E S N K → Q → raw_here P L M B G2 D2 C2 E2 S2 N2 K2" (by taut a b h))
 				(s #"is_set (ym_state G2 D2 C2 E2 S2 N2 K2)" ym_pair_set)
 				(ax_mp s (!! eex u f))))
-		(theorem F raw_case_let0 ((P L M G D C E S N X F J class) (u x f j set)) #"x = X → f = F → j = J → ym_let_step P L M G D C E S N X F J u → raw_case P L M G D C E S N (yb_let X F J) u"
+		(theorem F raw_case_let0 ((P L M G D C E S N X F J class) (u x f j set)) #"x = X → f = F → j = J → (ym_let_step P L M G D C E S N X F J u ∨ ym_update_step M G D C E S N X F J u) → raw_case P L M G D C E S N (yb_let X F J) u"
 			(proof
 				(q1 #"(x = X ∧ f = F) ∧ j = J → yb_let x f j = yb_let X F J" (by congr))
-				(q2 #"(x = X ∧ f = F) ∧ j = J → (ym_let_step P L M G D C E S N x f j u ↔ ym_let_step P L M G D C E S N X F J u)" (by congr))
+				(q2 #"(x = X ∧ f = F) ∧ j = J → ((ym_let_step P L M G D C E S N x f j u ∨ ym_update_step M G D C E S N x f j u) ↔ (ym_let_step P L M G D C E S N X F J u ∨ ym_update_step M G D C E S N X F J u))" (by congr))
 				(fl #"yb_let x f j = yb_let X F J → yb_let X F J = yb_let x f j" Teqcom)
-				(a #"((x = X ∧ f = F) ∧ j = J) ∧ ym_let_step P L M G D C E S N X F J u → yb_let X F J = yb_let x f j ∧ ym_let_step P L M G D C E S N x f j u" (by taut q1 q2 fl))
-				(b #"((x = X ∧ f = F) ∧ j = J) ∧ ym_let_step P L M G D C E S N X F J u → ∃ x1 ∃ f1 ∃ j1 (yb_let X F J = yb_let x1 f1 j1 ∧ ym_let_step P L M G D C E S N x1 f1 j1 u)" (by exi a x f j))
-				(l #"∃ x1 ∃ f1 ∃ j1 (yb_let X F J = yb_let x1 f1 j1 ∧ ym_let_step P L M G D C E S N x1 f1 j1 u) → raw_by_let P L M G D C E S N (yb_let X F J) u" Lid)
+				(a #"((x = X ∧ f = F) ∧ j = J) ∧ (ym_let_step P L M G D C E S N X F J u ∨ ym_update_step M G D C E S N X F J u) → yb_let X F J = yb_let x f j ∧ (ym_let_step P L M G D C E S N x f j u ∨ ym_update_step M G D C E S N x f j u)" (by taut q1 q2 fl))
+				(b #"((x = X ∧ f = F) ∧ j = J) ∧ (ym_let_step P L M G D C E S N X F J u ∨ ym_update_step M G D C E S N X F J u) → ∃ x1 ∃ f1 ∃ j1 (yb_let X F J = yb_let x1 f1 j1 ∧ (ym_let_step P L M G D C E S N x1 f1 j1 u ∨ ym_update_step M G D C E S N x1 f1 j1 u))" (by exi a x f j))
+				(l #"∃ x1 ∃ f1 ∃ j1 (yb_let X F J = yb_let x1 f1 j1 ∧ (ym_let_step P L M G D C E S N x1 f1 j1 u ∨ ym_update_step M G D C E S N x1 f1 j1 u)) → raw_by_let P L M G D C E S N (yb_let X F J) u" Lid)
 				(by taut b l (raw_case P L M G D C E S N (yb_let X F J) u))))
+		(theorem F raw_case_lets ((P L M G D C E S N X F J class) (u set) (hx #"is_set X") (hf #"is_set F") (hj #"is_set J"))
+			#"(ym_let_step P L M G D C E S N X F J u ∨ ym_update_step M G D C E S N X F J u) → raw_case P L M G D C E S N (yb_let X F J) u" (put-sets '((x . hx) (f . hf) (j . hj)) 'raw_case_let0))
 		(theorem F raw_case_let ((P L M G D C E S N X F J class) (u set) (hx #"is_set X") (hf #"is_set F") (hj #"is_set J"))
-			#"ym_let_step P L M G D C E S N X F J u → raw_case P L M G D C E S N (yb_let X F J) u" (put-sets '((x . hx) (f . hf) (j . hj)) 'raw_case_let0))
-		(theorem F raw_case_do0 ((P L M G D C E S N F J class) (u f j set)) #"f = F → j = J → ym_do_step M G D C E S N F J u → raw_case P L M G D C E S N (yb_do F J) u"
+			#"ym_let_step P L M G D C E S N X F J u → raw_case P L M G D C E S N (yb_let X F J) u"
+			(proof (l #"(ym_let_step P L M G D C E S N X F J u ∨ ym_update_step M G D C E S N X F J u) → raw_case P L M G D C E S N (yb_let X F J) u" (raw_case_lets hx hf hj)) (by taut l)))
+		(theorem F raw_case_update ((P L M G D C E S N X F J class) (u set) (hx #"is_set X") (hf #"is_set F") (hj #"is_set J"))
+			#"ym_update_step M G D C E S N X F J u → raw_case P L M G D C E S N (yb_let X F J) u"
+			(proof (l #"(ym_let_step P L M G D C E S N X F J u ∨ ym_update_step M G D C E S N X F J u) → raw_case P L M G D C E S N (yb_let X F J) u" (raw_case_lets hx hf hj)) (by taut l)))
+		(theorem F raw_case_do0 ((P L M G D C E S N F J class) (u f j set)) #"f = F → j = J → (ym_do_step M G D C E S N F J u ∨ ym_fence_step G D C E S N F J u) → raw_case P L M G D C E S N (yb_do F J) u"
 			(proof
 				(q1 #"f = F ∧ j = J → yb_do f j = yb_do F J" (by congr))
-				(q2 #"f = F ∧ j = J → (ym_do_step M G D C E S N f j u ↔ ym_do_step M G D C E S N F J u)" (by congr))
+				(q2 #"f = F ∧ j = J → ((ym_do_step M G D C E S N f j u ∨ ym_fence_step G D C E S N f j u) ↔ (ym_do_step M G D C E S N F J u ∨ ym_fence_step G D C E S N F J u))" (by congr))
 				(fl #"yb_do f j = yb_do F J → yb_do F J = yb_do f j" Teqcom)
-				(a #"(f = F ∧ j = J) ∧ ym_do_step M G D C E S N F J u → yb_do F J = yb_do f j ∧ ym_do_step M G D C E S N f j u" (by taut q1 q2 fl))
-				(b #"(f = F ∧ j = J) ∧ ym_do_step M G D C E S N F J u → ∃ f1 ∃ j1 (yb_do F J = yb_do f1 j1 ∧ ym_do_step M G D C E S N f1 j1 u)" (by exi a f j))
-				(l #"∃ f1 ∃ j1 (yb_do F J = yb_do f1 j1 ∧ ym_do_step M G D C E S N f1 j1 u) → raw_by_do M G D C E S N (yb_do F J) u" Lid)
+				(a #"(f = F ∧ j = J) ∧ (ym_do_step M G D C E S N F J u ∨ ym_fence_step G D C E S N F J u) → yb_do F J = yb_do f j ∧ (ym_do_step M G D C E S N f j u ∨ ym_fence_step G D C E S N f j u)" (by taut q1 q2 fl))
+				(b #"(f = F ∧ j = J) ∧ (ym_do_step M G D C E S N F J u ∨ ym_fence_step G D C E S N F J u) → ∃ f1 ∃ j1 (yb_do F J = yb_do f1 j1 ∧ (ym_do_step M G D C E S N f1 j1 u ∨ ym_fence_step G D C E S N f1 j1 u))" (by exi a f j))
+				(l #"∃ f1 ∃ j1 (yb_do F J = yb_do f1 j1 ∧ (ym_do_step M G D C E S N f1 j1 u ∨ ym_fence_step G D C E S N f1 j1 u)) → raw_by_do M G D C E S N (yb_do F J) u" Lid)
 				(by taut b l (raw_case P L M G D C E S N (yb_do F J) u))))
+		(theorem F raw_case_dos ((P L M G D C E S N F J class) (u set) (hf #"is_set F") (hj #"is_set J"))
+			#"(ym_do_step M G D C E S N F J u ∨ ym_fence_step G D C E S N F J u) → raw_case P L M G D C E S N (yb_do F J) u" (put-sets '((f . hf) (j . hj)) 'raw_case_do0))
 		(theorem F raw_case_do ((P L M G D C E S N F J class) (u set) (hf #"is_set F") (hj #"is_set J"))
-			#"ym_do_step M G D C E S N F J u → raw_case P L M G D C E S N (yb_do F J) u" (put-sets '((f . hf) (j . hj)) 'raw_case_do0))
+			#"ym_do_step M G D C E S N F J u → raw_case P L M G D C E S N (yb_do F J) u"
+			(proof (l #"(ym_do_step M G D C E S N F J u ∨ ym_fence_step G D C E S N F J u) → raw_case P L M G D C E S N (yb_do F J) u" (raw_case_dos hf hj)) (by taut l)))
+		(theorem F raw_case_fence ((P L M G D C E S N F J class) (u set) (hf #"is_set F") (hj #"is_set J"))
+			#"ym_fence_step G D C E S N F J u → raw_case P L M G D C E S N (yb_do F J) u"
+			(proof (l #"(ym_do_step M G D C E S N F J u ∨ ym_fence_step G D C E S N F J u) → raw_case P L M G D C E S N (yb_do F J) u" (raw_case_dos hf hj)) (by taut l)))
 		# A branch on a 1
 		(theorem F raw_case_branch0 ((P L M G D C E S N X I J class) (u x i j set))
 			#"x = X → i = I → j = J → u = ym_state G D (union_class C (ym_deps D X)) E S N I → yb_at G X (yb_bv u1) u1 → raw_case P L M G D C E S N (yb_branch X I J) u"
@@ -950,6 +960,17 @@
 		(theorem F raw_do_no_branch ((F J class) (x i j set)) #"¬ yb_do F J = yb_branch x i j" (proof (n #"¬ Tb0 (Tb1 u1) = Tb1 (Tb1 u1)" (by lia)) (raw_kinds (raw_nat_set (gd1 (gd1 tu1))) n)))
 		(theorem F raw_do_no_jump ((F J class) (b a set)) #"¬ yb_do F J = yb_jump b a" (proof (n #"¬ Tb0 (Tb1 u1) = u8" (by lia)) (raw_kinds raw_set8 n)))
 		(theorem F raw_do_no_jump_ind ((F J class) (x a set)) #"¬ yb_do F J = yb_jumpInd x a" (proof (n #"¬ Tb0 (Tb1 u1) = Tb1 u4" (by lia)) (raw_kinds (raw_nat_set (gd1 tu4)) n)))
+		(theorem F raw_store_no_fence ((A K L B O class) (G D C E S N J class) (f u set) (bound o set)) #"f = ym_store A K L B O → ¬ ym_fence_step G D C E S N f J u"
+			(proof
+				(n0 #"¬ u1 = u2" (by lia))
+				(n1 #"¬ pr u1 (pr A (pr K (pr L (pr B O)))) = pr u2 o" (raw_kinds raw_set2 n0))
+				(p #"pair u2 (pr u1 (pr A (pr K (pr L (pr B O))))) = pair u2 (pr u2 o) → u2 = u2 ∧ pr u1 (pr A (pr K (pr L (pr B O)))) = pr u2 o" (pair_inj raw_set2 raw_pr_set raw_set2 raw_pr_set))
+				(p1 #"ym_store A K L B O = ym_fence o → pair u2 (pr u1 (pr A (pr K (pr L (pr B O))))) = pair u2 (pr u2 o)" Lid)
+				(q #"f = ym_store A K L B O → f = ym_fence o → ym_store A K L B O = ym_fence o" Teqtr3)
+				(a #"f = ym_store A K L B O → ((f = ym_fence o ∧ ym_fence_order o) ∧ u = ym_state G D C E (bytes_cat S N (bytes_one (ym_action (ym_label_fence o) empty_class empty_class C))) (pAdd N u1) J → ¬ T.)" (by taut n1 p p1 q))
+				(b #"f = ym_store A K L B O → (∃ o ((f = ym_fence o ∧ ym_fence_order o) ∧ u = ym_state G D C E (bytes_cat S N (bytes_one (ym_action (ym_label_fence o) empty_class empty_class C))) (pAdd N u1) J) → ¬ T.)" (!! opsElim o a))
+				(l #"ym_fence_step G D C E S N f J u → ∃ o ((f = ym_fence o ∧ ym_fence_order o) ∧ u = ym_state G D C E (bytes_cat S N (bytes_one (ym_action (ym_label_fence o) empty_class empty_class C))) (pAdd N u1) J)" Lid)
+				(by taut b l)))
 		# A body that starts with an op without a value, which has no step where Q holds
 		(theorem F raw_do_same ((F J class) (f j set) (hf #"is_set F") (hj #"is_set J")) #"yb_do F J = yb_do f j → F = f ∧ J = j"
 			(proof
@@ -959,19 +980,19 @@
 				(b1 #"pr F J = pr f j → F = f ∧ J = j" b)
 				(by taut a1 b1)))
 		(theorem F raw_do_case ((P L M G D C E S N F J class) (Q wff) (k u set) (bound f1 j1 set) (hf #"is_set F") (hj #"is_set J")
-				(h #"Q ∧ F = f1 → ¬ ym_do_step M G D C E S N f1 j1 u"))
+				(h #"Q ∧ F = f1 → ¬ (ym_do_step M G D C E S N f1 j1 u ∨ ym_fence_step G D C E S N f1 j1 u)"))
 			#"Q ∧ yb_do F J = k → ¬ raw_case P L M G D C E S N k u"
 			(proof
 				(t1 #"yb_do F J = k → k = yb_let x f j → yb_do F J = yb_let x f j" Teqtr)
 				(n1 #"¬ yb_do F J = yb_let x f j" raw_do_no_let)
-				(a1 #"yb_do F J = k → (k = yb_let x f j ∧ ym_let_step P L M G D C E S N x f j u → ¬ T.)" (by taut t1 n1))
-				(b1 #"yb_do F J = k → (∃ x ∃ f ∃ j (k = yb_let x f j ∧ ym_let_step P L M G D C E S N x f j u) → ¬ T.)" (!! opsElim x (!! opsElim f (!! opsElim j a1))))
-				(d1 #"raw_by_let P L M G D C E S N k u → ∃ x ∃ f ∃ j (k = yb_let x f j ∧ ym_let_step P L M G D C E S N x f j u)" Lid)
+				(a1 #"yb_do F J = k → (k = yb_let x f j ∧ (ym_let_step P L M G D C E S N x f j u ∨ ym_update_step M G D C E S N x f j u) → ¬ T.)" (by taut t1 n1))
+				(b1 #"yb_do F J = k → (∃ x ∃ f ∃ j (k = yb_let x f j ∧ (ym_let_step P L M G D C E S N x f j u ∨ ym_update_step M G D C E S N x f j u)) → ¬ T.)" (!! opsElim x (!! opsElim f (!! opsElim j a1))))
+				(d1 #"raw_by_let P L M G D C E S N k u → ∃ x ∃ f ∃ j (k = yb_let x f j ∧ (ym_let_step P L M G D C E S N x f j u ∨ ym_update_step M G D C E S N x f j u))" Lid)
 				(t2 #"yb_do F J = k → k = yb_do f1 j1 → yb_do F J = yb_do f1 j1" Teqtr)
 				(n2 #"yb_do F J = yb_do f1 j1 → F = f1 ∧ J = j1" (raw_do_same hf hj))
-				(a2 #"Q ∧ yb_do F J = k → (k = yb_do f1 j1 ∧ ym_do_step M G D C E S N f1 j1 u → ¬ T.)" (by taut t2 n2 h))
-				(b2 #"Q ∧ yb_do F J = k → (∃ f1 ∃ j1 (k = yb_do f1 j1 ∧ ym_do_step M G D C E S N f1 j1 u) → ¬ T.)" (!! opsElim f1 (!! opsElim j1 a2)))
-				(d2 #"raw_by_do M G D C E S N k u → ∃ f1 ∃ j1 (k = yb_do f1 j1 ∧ ym_do_step M G D C E S N f1 j1 u)" Lid)
+				(a2 #"Q ∧ yb_do F J = k → (k = yb_do f1 j1 ∧ (ym_do_step M G D C E S N f1 j1 u ∨ ym_fence_step G D C E S N f1 j1 u) → ¬ T.)" (by taut t2 n2 h))
+				(b2 #"Q ∧ yb_do F J = k → (∃ f1 ∃ j1 (k = yb_do f1 j1 ∧ (ym_do_step M G D C E S N f1 j1 u ∨ ym_fence_step G D C E S N f1 j1 u)) → ¬ T.)" (!! opsElim f1 (!! opsElim j1 a2)))
+				(d2 #"raw_by_do M G D C E S N k u → ∃ f1 ∃ j1 (k = yb_do f1 j1 ∧ (ym_do_step M G D C E S N f1 j1 u ∨ ym_fence_step G D C E S N f1 j1 u))" Lid)
 				(t3 #"yb_do F J = k → k = yb_branch x i j → yb_do F J = yb_branch x i j" Teqtr)
 				(n3 #"¬ yb_do F J = yb_branch x i j" raw_do_no_branch)
 				(a3 #"yb_do F J = k → (k = yb_branch x i j ∧ ∃ z ((yb_at G x (yb_bv u1) u1 ∧ z = i ∨ yb_at G x (yb_bv u1) mz ∧ z = j) ∧ u = ym_state G D (union_class C (ym_deps D x)) E S N z) → ¬ T.)" (by taut t3 n3))
@@ -996,7 +1017,7 @@
 				(b #"s = ym_state G D C E S N (yb_do F J) → s = ym_state g d c e t n k → ym_state G D C E S N (yb_do F J) = ym_state g d c e t n k" Teqtr3)
 				(by taut a b l)))
 		(theorem F raw_do_stuck ((P L M G D C E S N F J class) (s set) (bound g d c e t n f1 j1 u set) (hf #"is_set F") (hj #"is_set J")
-				(h #"G = g ∧ F = f1 → ¬ ym_do_step M g d c e t n f1 j1 u"))
+				(h #"G = g ∧ F = f1 → ¬ (ym_do_step M g d c e t n f1 j1 u ∨ ym_fence_step g d c e t n f1 j1 u)"))
 			#"s = ym_state G D C E S N (yb_do F J) → ym_stuck P L M s"
 			(proof
 				(i #"related (ym_step P L M) s u ↔ ∃ g ∃ d ∃ c ∃ e ∃ t ∃ n ∃ k (s = ym_state g d c e t n k ∧ raw_case P L M g d c e t n k u)" (!! raw_step_is g d c e t n k))
@@ -1018,7 +1039,9 @@
 		(theorem F raw_rest_stuck ((P L G D C E S N class) (s set)) #"s = ym_state G D C E S N raw_rest → ym_stuck P L empty_class s"
 			(proof
 				(n #"¬ ym_do_step empty_class g d c e t n1 f j u" raw_no_store)
-				(h #"G = g ∧ ym_store mz u1 u1 u1 ord_na = f → ¬ ym_do_step empty_class g d c e t n1 f j u" (by taut n))
+				(q #"f = ym_store mz u1 u1 u1 ord_na → ¬ ym_fence_step g d c e t n1 f j u" (!! raw_store_no_fence o))
+				(q2 #"ym_store mz u1 u1 u1 ord_na = f → f = ym_store mz u1 u1 u1 ord_na" Teqcom)
+				(h #"G = g ∧ ym_store mz u1 u1 u1 ord_na = f → ¬ (ym_do_step empty_class g d c e t n1 f j u ∨ ym_fence_step g d c e t n1 f j u)" (by taut n q q2))
 				(!! raw_do_stuck g d c e t n1 f j u raw_pr_set raw_pr_set h)))
 		(theorem F pub raw_block_stuck ((P L B class) (bound s set))
 			#"pr B (pr mz raw_block) ∈ P → ∃ s ((s = ym_state raw_names0 empty_class empty_class mz empty_class mz raw_rest ∧ ym_at P L empty_class B s) ∧ ym_stuck P L empty_class s)"

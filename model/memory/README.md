@@ -36,7 +36,7 @@ Kinds and orders are numbers of `logic/nat`: a model may take kinds from 3 on. A
 | Model | Follows | Gate |
 |---|---|---|
 | `object/` | XC20 of Moiseenko, Meluzzi, Meleshchenko, Kabashnyi, Podkopaev, Chakraborty, "Relaxed Memory Concurrency Re-executed", POPL 2025. Ours: locations of objects, ranges of octets, `new`, freshness, UB on mixing | `memory-object` |
-| `raw/` | IMM of Podkopaev, Lahav, Vafeiadis, "Bridging the Gap between Programming Languages and Hardware Weak Memory Models", POPL 2019. Ours: `na` accesses with UB on a race, publication | `memory-raw` |
+| `raw/` | IMM of Podkopaev, Lahav, Vafeiadis, "Bridging the Gap between Programming Languages and Hardware Weak Memory Models", POPL 2019. Ours: `na` accesses with UB on a race, publication | `memory-raw`, `memory-paths` |
 | `tso/` | x86-TSO of Owens, Sarkar, Sewell, "A Better x86 Memory Model: x86-TSO", TPHOLs 2009, in the form of `TSOConsistent` of the Coq of IMM | `memory-tso` |
 | `single/` | Ours: 1 thread, for targets such as WASM without threads | `memory-tso` |
 | `lower/` | Ours: no model, the lowering of objects to raw memory for objects that stay in place | `memory-lower` |
@@ -50,6 +50,7 @@ Kinds and orders are numbers of `logic/nat`: a model may take kinds from 3 on. A
 | `object/imm` | Objects over IMM, gate `memory-object-imm`: `object_imm G`; `object_sw`, `object_hb` and `object_rhb` are in `imm_sw` and `imm_hb`, and an IMM-consistent graph is C20-consistent (`imm_coherent_object`, `imm_atomic_object`, `object_imm_consistent`) |
 | `raw/imm` | IMM as the paper has it. The dependencies `imm_data`, `imm_addr`, `imm_ctrl`, `imm_casdep` and the strong writes `imm_Wstrong`, fields 11 to 15. The relations `imm_rs`, `imm_release`, `imm_sw`, `imm_hb`, `imm_eco`, `imm_bob`, `imm_deps`, `imm_ppo`, `imm_detour`, `imm_psc`, `imm_ar`. `imm_wf G` and `imm_consistent G` |
 | `raw/ppo` | The dependencies and `imm_ppo` are in `po` |
+| `raw/paths` | Paths of IMM, gate `memory-paths`. `imm_ar_addr_ar`: a path of `ar` and of address dependencies that ends in a write or in a fence is a path of `ar`, or stays in place; `raw_no_loop`: so no barrier reaches a write that is before it in its thread; `imm_fence_hb_ar`: happens-before from a fence to a fence is a path of `ar`. `path_at` and `path_from` are the invariants of these paths |
 | `raw/raw` | `raw_barrier`, `raw_publication G`, `raw_consistent G`, `raw_ub G` |
 | `raw/reuse` | Octets under 2 locations: `raw_overlap O L M`, `raw_mixed G O`, `raw_stale G O`, `raw_reuse G O` |
 | `tso/tso` | `tso_ppo`, `tso_fence`, `tso_implied`, `tso_hb`; `tso_consistent G`. No UB |

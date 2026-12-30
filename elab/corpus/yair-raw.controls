@@ -11,6 +11,26 @@
 			"b ∈ ex_thread G T →\n  related (imm_data G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ b ∈ ex_R G) $;"
 		],
 		[
+			"casdep-into-a-plain-load",
+			"b ∈ ex_thread G T →\n  related (imm_casdep G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ b ∈ ex_Rex G) $;",
+			"b ∈ ex_thread G T →\n  related (imm_casdep G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ (b ∈ ex_R G ∧ ¬ b ∈ ex_Rex G)) $;"
+		],
+		[
+			"cas-that-stores-always",
+			"(y = h ∧ m = u2 ∧ q = ym_two",
+			"(m = u2 ∧ q = ym_two"
+		],
+		[
+			"cas-that-fails-without-a-reason",
+			"(¬ y = h ∧ m = u1",
+			"(m = u1"
+		],
+		[
+			"update-with-the-order-sc",
+			"((O = ord_rlx ∧ (R = ord_rlx",
+			"(((O = ord_rlx ∨ O = ord_sc) ∧ (R = ord_rlx"
+		],
+		[
 			"control-does-not-grow",
 			"∀ i ∀ z (bytes_at S i z → ym_action_ok z (ym_before S i) C) ∧\n  ∀ i ∀ j ∀ y ∀ z (bytes_at S i y ∧ bytes_at S j z ∧ paLT i j → ym_ctrl y ⊆ ym_ctrl z) $",
 			"∀ i ∀ z (bytes_at S i z → ym_action_ok z (ym_before S i) C) $"
@@ -48,16 +68,70 @@
 	],
 	"source": [
 		[
-			"load-with-a-data-dependency",
+			"fence-with-a-data-dependency",
 			[
 				[
 					"model/yair/raw/fits.scm",
-					"(by taut b s1 s2 s3 n1 n2 c1 c2)",
-					"(by taut b s1 s2 s3 n2 c1 c2)"
+					"(by taut k1 m1 (ym_shape k w x p))",
+					"(by taut k1 (ym_shape k w x p))"
 				]
 			],
 			"model/yair/raw/fits",
-			"ym_fits_dep",
+			"ym_fits_dep0",
+			"it does not follow"
+		],
+		[
+			"plain-load-with-a-casdep",
+			[
+				[
+					"model/yair/raw/fits.scm",
+					"(by taut k1 m1 nw (ym_shape k w x p))",
+					"(by taut k1 nw (ym_shape k w x p))"
+				]
+			],
+			"model/yair/raw/fits",
+			"ym_fits_dep0",
+			"it does not follow"
+		],
+		[
+			"failure-without-a-reason",
+			[
+				[
+					"model/yair/raw/thread.mm0",
+					"(¬ y = h ∧ m = u1",
+					"(m = u1"
+				],
+				[
+					"model/yair/raw/thread.scm",
+					"(¬ y = h ∧ m = u1",
+					"(m = u1"
+				],
+				[
+					"model/yair/raw/deps.scm",
+					"(¬ Y = H ∧ M = u1",
+					"(M = u1"
+				]
+			],
+			"model/yair/raw/tests/atomics",
+			"at_one_stores",
+			"it does not follow"
+		],
+		[
+			"update-that-takes-sc",
+			[
+				[
+					"model/yair/raw/thread.mm0",
+					"((O = ord_rlx ∧ (R = ord_rlx",
+					"(((O = ord_rlx ∨ O = ord_sc) ∧ (R = ord_rlx"
+				],
+				[
+					"model/yair/raw/thread.scm",
+					"((O = ord_rlx ∧ (R = ord_rlx",
+					"(((O = ord_rlx ∨ O = ord_sc) ∧ (R = ord_rlx"
+				]
+			],
+			"model/yair/raw/tests/atomics",
+			"at_no_order",
 			"it does not follow"
 		],
 		[

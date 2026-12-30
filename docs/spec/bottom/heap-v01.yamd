@@ -168,11 +168,11 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 			queued, and leave it. That object would never be scanned. In this order the worst is a span that is taken out with nothing to do
 		#item
 			That order is one of the memory model, not of the program alone. The scanner writes #code{queued} and then reads a header; who shades writes the header and
-			then reads #code{queued}. With a plain store each could miss the write of the other, and nobody would scan the object. So these 4 accesses are #code{sc}: the
-			exchange of #ref{YH5.4}, the load of a header behind it, the #code{or} of #ref{YH4.2} and the compare and swap of #ref{YH5.2}
+			then reads #code{queued}. With a plain store each could miss the write of the other, and nobody would scan the object. So each side has an #code{sc} fence (#ref{YM2.9}) between its
+			2 accesses: the one who scans between #ref{YH5.4} and the load of the first header, who shades between the #code{or} of #ref{YH4.2} and the compare and swap of
+			#ref{YH5.2}
 			#list(style: "-")
-				#item: #code{linux-amd64}: #code{xchg}, #code{lock bts} and #code{lock cmpxchg} are enough, and the load is a plain one
-				#item: a machine with weaker ones needs an #code{sc} fence between the 2 accesses of each side
+				#item: #code{linux-amd64}: #code{xchg} and #code{lock bts} are such a fence already, and the loads are plain ones
 				#item
 					the plain load that saves an #code{or} (#ref{YH4.2}) is right, as who finds #code{seen} set does nothing. A plain load of #code{queued}
 					in place of the compare and swap is not, but behind such a fence
@@ -295,7 +295,7 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 
 	#list(indexed: #t)
 		#item
-			#doc-ref("yair/mem_raw"): an atomic load and store of a word, #code{or} and #code{and} that give the old word, an exchange, a compare and swap, all of them #code{sc}, and an #code{sc} fence
+			#doc-ref("yair/mem_raw"): an atomic load and store of a word, #code{or} and #code{and} that give the old word, an exchange, a compare and swap (#ref{YM2.10}), and an #code{sc} fence (#ref{YM2.9})
 			(#ref{YMD6})
 		#item
 			#ref{YT8}: a way to give the memory of claimed units back and keep their addresses, the reverse of #code{pages_claim}

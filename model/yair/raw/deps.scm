@@ -3,6 +3,7 @@
 		(core file)
 		(core mm1)
 		(only (logic nat peano logic cong) congr-lemmas)
+		(prefix (only (logic word lia) F) logic/word/lia:)
 		(prefix (only (model yair raw reach) F) model/yair/raw/reach:)
 		(prefix (only (model yair bottom example) F) model/yair/bottom/example:))
 	(export F)
@@ -10,12 +11,16 @@
 		(define F (unit "model/yair/raw/deps"))
 		(import-unit F model/yair/raw/reach:F)
 		(import-unit F model/yair/bottom/example:F)
+		(import-unit F logic/word/lia:F)
 		(def F ym_of_kind ((Z K class) (dummy m x q y set)) wff #"∃ m ∃ x ∃ q ∃ y Z = ym_action (pair K m) x q y")
 		(def F ym_loads ((T class) (dummy i z set)) class #"{i | ∃ z (bytes_at T i z ∧ ym_of_kind z kind_read)}")
 		(def F ym_before ((T I class) (dummy j set)) class #"{j | j ∈ ym_loads T ∧ paLT j I}")
 		(def F ym_ctrl ((Z class) (dummy j l x q y set)) class #"{j | ∃ l ∃ x ∃ q ∃ y (Z = ym_action l x q y ∧ j ∈ y)}")
-		(def F ym_action_ok ((Z B C class) (dummy k m x q y set)) wff
-			#"∃ k ∃ m ∃ x ∃ q ∃ y (Z = ym_action (pair k m) x q y ∧ ((k = kind_read ∧ x = empty_class) ∨ k = kind_write) ∧ ((x ⊆ B ∧ q ⊆ B) ∧ (y ⊆ B ∧ y ⊆ C)))")
+		# What an action of the kind `K` with the exclusiveness `E` may have as its dependencies `X` and `Q`
+		(def F local ym_shape ((K E X Q class)) wff
+			#"(K = kind_read ∧ (X = empty_class ∨ E = excl_yes)) ∨ K = kind_write ∨ (K = kind_fence ∧ (X = empty_class ∧ Q = empty_class))")
+		(def F ym_action_ok ((Z B C class) (dummy k l o v e x q y set)) wff
+			#"∃ k ∃ l ∃ o ∃ v ∃ e ∃ x ∃ q ∃ y (Z = ym_action (pair k (pair l (pair o (pair v e)))) x q y ∧ ((k = kind_read ∧ (x = empty_class ∨ e = excl_yes)) ∨ k = kind_write ∨ (k = kind_fence ∧ (x = empty_class ∧ q = empty_class))) ∧ ((x ⊆ B ∧ q ⊆ B) ∧ (y ⊆ B ∧ y ⊆ C)))")
 		(def F ym_deps_ok ((D C S N class) (dummy i j y z set)) wff
 			#"seq_of S N seq_univ ∧ (range_class D ⊆ ym_loads S ∧ C ⊆ ym_loads S) ∧ ∀ i ∀ z (bytes_at S i z → ym_action_ok z (ym_before S i) C) ∧ ∀ i ∀ j ∀ y ∀ z (bytes_at S i y ∧ bytes_at S j z ∧ paLT i j → ym_ctrl y ⊆ ym_ctrl z)")
 		(def F ym_inv ((U class) (dummy g d c e t n k set)) wff
@@ -23,7 +28,7 @@
 		(define F
 			(congr-lemmas F
 				'((ym_action 4 #false) (ym_state 7 #false) (ym_of_kind 2 #true) (ym_loads 1 #false) (ym_before 2 #false) (ym_ctrl 1 #false)
-					(ym_action_ok 3 #true) (seq_of 3 #true) (ym_deps_ok 4 #true) (ym_inv 1 #true))))
+					(ym_action_ok 3 #true) (ym_shape 4 #true) (seq_of 3 #true) (ym_deps_ok 4 #true) (ym_inv 1 #true))))
 		# A pair is a set, whatever its parts are, and gives its 1st part where that of an equal pair is a set
 		(theorem F ym_adjoin_set ((C B class)) #"is_set C → is_set (adjoin_class C B)"
 			(proof
@@ -228,15 +233,29 @@
 				(c2 #"G → ∀ i ∀ j ∀ y ∀ z (bytes_at S i y ∧ bytes_at S j z ∧ paLT i j → ym_ctrl y ⊆ ym_ctrl z)" (!! iald i (!! iald j (!! iald y (!! iald z c)))))
 				(e #"seq_of S N seq_univ ∧ (range_class D ⊆ ym_loads S ∧ C ⊆ ym_loads S) ∧ ∀ i ∀ z (bytes_at S i z → ym_action_ok z (ym_before S i) C) ∧ ∀ i ∀ j ∀ y ∀ z (bytes_at S i y ∧ bytes_at S j z ∧ paLT i j → ym_ctrl y ⊆ ym_ctrl z) → ym_deps_ok D C S N" Lid)
 				(by taut s a2 c2 e)))
+		(theorem F ym_action_ok_of ((B C class) (z k l o v e x q y set))
+			#"z = ym_action (pair k (pair l (pair o (pair v e)))) x q y ∧ ym_shape k e x q ∧ ((x ⊆ B ∧ q ⊆ B) ∧ (y ⊆ B ∧ y ⊆ C)) → ym_action_ok z B C"
+			(proof
+				(h #"z = ym_action (pair k (pair l (pair o (pair v e)))) x q y ∧ ym_shape k e x q ∧ ((x ⊆ B ∧ q ⊆ B) ∧ (y ⊆ B ∧ y ⊆ C)) → z = ym_action (pair k (pair l (pair o (pair v e)))) x q y ∧ ((k = kind_read ∧ (x = empty_class ∨ e = excl_yes)) ∨ k = kind_write ∨ (k = kind_fence ∧ (x = empty_class ∧ q = empty_class))) ∧ ((x ⊆ B ∧ q ⊆ B) ∧ (y ⊆ B ∧ y ⊆ C))" Lid)
+				(by exi h k l o v e x q y)))
+		(theorem F ym_action_ok_use ((bound k l o v e x q y set) (z set) (B C class) (p wff)
+				(h #"z = ym_action (pair k (pair l (pair o (pair v e)))) x q y ∧ ym_shape k e x q ∧ ((x ⊆ B ∧ q ⊆ B) ∧ (y ⊆ B ∧ y ⊆ C)) → p"))
+			#"ym_action_ok z B C → p"
+			(proof
+				(d #"ym_action_ok z B C → ∃ k ∃ l ∃ o ∃ v ∃ e ∃ x ∃ q ∃ y (z = ym_action (pair k (pair l (pair o (pair v e)))) x q y ∧ ym_shape k e x q ∧ ((x ⊆ B ∧ q ⊆ B) ∧ (y ⊆ B ∧ y ⊆ C)))" Lid)
+				(f #"∃ k ∃ l ∃ o ∃ v ∃ e ∃ x ∃ q ∃ y (z = ym_action (pair k (pair l (pair o (pair v e)))) x q y ∧ ym_shape k e x q ∧ ((x ⊆ B ∧ q ⊆ B) ∧ (y ⊆ B ∧ y ⊆ C))) → p"
+					(!! eex k (!! eex l (!! eex o (!! eex v (!! eex e (!! eex x (!! eex q (!! eex y h)))))))))
+				(by taut d f)))
 		(theorem F ym_action_ok_mono ((B C E H class) (z set)) #"B ⊆ E ∧ C ⊆ H → ym_action_ok z B C → ym_action_ok z E H"
 			(proof
-				(b #"x ⊆ B ∧ B ⊆ E → x ⊆ E" sub_trans)
-				(q #"p ⊆ B ∧ B ⊆ E → p ⊆ E" sub_trans)
-				(y #"r ⊆ B ∧ B ⊆ E → r ⊆ E" sub_trans)
-				(w #"r ⊆ C ∧ C ⊆ H → r ⊆ H" sub_trans)
-				(l #"(B ⊆ E ∧ C ⊆ H) ∧ (z = ym_action (pair k m) x p r ∧ ((k = kind_read ∧ x = empty_class) ∨ k = kind_write) ∧ ((x ⊆ B ∧ p ⊆ B) ∧ (r ⊆ B ∧ r ⊆ C))) → z = ym_action (pair k m) x p r ∧ ((k = kind_read ∧ x = empty_class) ∨ k = kind_write) ∧ ((x ⊆ E ∧ p ⊆ E) ∧ (r ⊆ E ∧ r ⊆ H))" (by taut b q y w))
-				(e #"(B ⊆ E ∧ C ⊆ H) ∧ (z = ym_action (pair k m) x p r ∧ ((k = kind_read ∧ x = empty_class) ∨ k = kind_write) ∧ ((x ⊆ B ∧ p ⊆ B) ∧ (r ⊆ B ∧ r ⊆ C))) → ym_action_ok z E H" (by exi l k m x p r))
-				(!! opsElim k (!! opsElim m (!! opsElim x (!! opsElim p (!! opsElim r (exp e))))))))
+				(s1 #"x ⊆ B ∧ B ⊆ E → x ⊆ E" sub_trans)
+				(s2 #"q ⊆ B ∧ B ⊆ E → q ⊆ E" sub_trans)
+				(s3 #"y ⊆ B ∧ B ⊆ E → y ⊆ E" sub_trans)
+				(s4 #"y ⊆ C ∧ C ⊆ H → y ⊆ H" sub_trans)
+				(w #"z = ym_action (pair k (pair l (pair o (pair v e)))) x q y ∧ ym_shape k e x q ∧ ((x ⊆ E ∧ q ⊆ E) ∧ (y ⊆ E ∧ y ⊆ H)) → ym_action_ok z E H" ym_action_ok_of)
+				(f #"z = ym_action (pair k (pair l (pair o (pair v e)))) x q y ∧ ym_shape k e x q ∧ ((x ⊆ B ∧ q ⊆ B) ∧ (y ⊆ B ∧ y ⊆ C)) → B ⊆ E ∧ C ⊆ H → ym_action_ok z E H" (by taut s1 s2 s3 s4 w))
+				(g #"ym_action_ok z B C → B ⊆ E ∧ C ⊆ H → ym_action_ok z E H" (!! ym_action_ok_use k l o v e x q y f))
+				(by taut g)))
 		# A step that adds no action
 		(theorem F ym_quiet ((D C S N E H class)) #"ym_deps_ok D C S N ∧ ((range_class E ⊆ ym_loads S ∧ H ⊆ ym_loads S) ∧ C ⊆ H) → ym_deps_ok E H S N"
 			(proof
@@ -249,16 +268,37 @@
 				(a2 #"ym_deps_ok D C S N ∧ ((range_class E ⊆ ym_loads S ∧ H ⊆ ym_loads S) ∧ C ⊆ H) → (bytes_at S i z → ym_action_ok z (ym_before S i) H)" (by taut a r m))
 				(c2 #"ym_deps_ok D C S N ∧ ((range_class E ⊆ ym_loads S ∧ H ⊆ ym_loads S) ∧ C ⊆ H) → (bytes_at S i y ∧ bytes_at S j z ∧ paLT i j → ym_ctrl y ⊆ ym_ctrl z)" (by taut c))
 				(!! ym_ok_of i j y z s2 a2 c2)))
-		# The actions of 1 access: a sequence, all with the same kind and dependencies
-		(theorem F ym_action_set ((L D A C class)) #"is_set (ym_action L D A C)" (proof (s #"is_set (pair L (pair D (pair A C)))" ym_pair_set) s))
-		(theorem F ym_label_some ((T L O X D A C class) (z set) (bound r set)) #"z = ym_action (ym_label T L O X) D A C → ∃ r z = ym_action (pair T r) D A C"
+		# What the being there of an action depends on
+		(theorem F ym_action_ctrl ((L D A C class) (l x q y set) (h #"is_set C")) #"ym_action L D A C = ym_action l x q y → C = y"
 			(proof
-				(s #"is_set (pair L (pair O (pair X excl_no)))" ym_pair_set)
-				(c #"q = pair L (pair O (pair X excl_no)) → ym_action (pair T q) D A C = ym_action (pair T (pair L (pair O (pair X excl_no)))) D A C" (by congr))
-				(c2 #"q = pair L (pair O (pair X excl_no)) → ym_action (pair T q) D A C = ym_action (ym_label T L O X) D A C" c)
-				(e #"z = ym_action (ym_label T L O X) D A C ∧ q = pair L (pair O (pair X excl_no)) → z = ym_action (pair T q) D A C" (mEqTrd anl (opsSym (Lsyl c2 anr))))
-				(i #"z = ym_action (ym_label T L O X) D A C ∧ q = pair L (pair O (pair X excl_no)) → ∃ r z = ym_action (pair T r) D A C" (by exi e q))
-				(!! opsUse q (La1i s) i)))
+				(d #"ym_action L D A C = ym_action l x q y → pair L (pair D (pair A C)) = pair l (pair x (pair q y))" Lid)
+				(p0 #"pair L (pair D (pair A C)) = pair l (pair x (pair q y)) → L = l ∧ pair D (pair A C) = pair x (pair q y)" (ym_pair_sets ym_pair_set ym_pair_set))
+				(p1 #"pair D (pair A C) = pair x (pair q y) → D = x ∧ pair A C = pair q y" (ym_pair_sets ym_pair_set ym_pair_set))
+				(p2 #"pair A C = pair q y → A = q ∧ C = y" (ym_pair_sets h set_is_set))
+				(by taut d p0 p1 p2)))
+		(theorem F ym_ctrl_is ((z l x q y set)) #"z = ym_action l x q y → ym_ctrl z = y"
+			(proof
+				(c #"i = j → (∃ m ∃ p ∃ r ∃ w (z = ym_action m p r w ∧ i ∈ w) ↔ ∃ m ∃ p ∃ r ∃ w (z = ym_action m p r w ∧ j ∈ w))" (by congr))
+				(a #"j ∈ ym_ctrl z ↔ ∃ m ∃ p ∃ r ∃ w (z = ym_action m p r w ∧ j ∈ w)" (!! in_abs i c))
+				(t #"z = ym_action l x q y → z = ym_action m p r w → ym_action l x q y = ym_action m p r w" Teqtr3)
+				(n #"ym_action l x q y = ym_action m p r w → y = w" (ym_action_ctrl set_is_set))
+				(e #"y = w → (j ∈ y ↔ j ∈ w)" (by congr))
+				(f #"z = ym_action l x q y → (z = ym_action m p r w ∧ j ∈ w → j ∈ y)" (by taut t n e))
+				(g #"z = ym_action l x q y → (∃ m ∃ p ∃ r ∃ w (z = ym_action m p r w ∧ j ∈ w) → j ∈ y)" (!! opsElim m (!! opsElim p (!! opsElim r (!! opsElim w f)))))
+				(b0 #"z = ym_action l x q y ∧ j ∈ y → z = ym_action l x q y ∧ j ∈ y" Lid)
+				(b #"z = ym_action l x q y ∧ j ∈ y → ∃ m ∃ p ∃ r ∃ w (z = ym_action m p r w ∧ j ∈ w)" (by exi b0 l x q y))
+				(k #"z = ym_action l x q y → (j ∈ ym_ctrl z ↔ j ∈ y)" (by taut a g b))
+				(!! eq_of_mem j k)))
+		(theorem F ym_ctrl_label ((L class) (z x q y set)) #"z = ym_action L x q y → is_set L → ym_ctrl z = y"
+			(proof
+				(c #"l = L → ym_action l x q y = ym_action L x q y" (by congr))
+				(t #"z = ym_action L x q y → ym_action l x q y = ym_action L x q y → z = ym_action l x q y" (exp (mEqTrd anl (opsSym anr))))
+				(i #"z = ym_action l x q y → ym_ctrl z = y" ym_ctrl_is)
+				(k #"l = L → (z = ym_action L x q y → ym_ctrl z = y)" (by taut c t i))
+				(s #"is_set L → (z = ym_action L x q y → ym_ctrl z = y)" (!! eex l k))
+				(by taut s)))
+		# The actions of 1 access that is no part of an update
+		(theorem F ym_action_set ((L D A C class)) #"is_set (ym_action L D A C)" (proof (s #"is_set (pair L (pair D (pair A C)))" ym_pair_set) s))
 		(def F local ym_octets ((T P K O Y D A C class) (dummy i v b x set)) class
 			#"relationClass i v (word_below K i ∧ ∃ b ∃ x (x = Y ∧ word_octet x i b ∧ v = ym_action (ym_label T (ym_octet (pAdd P i)) O b) D A C))")
 		(theorem F ym_octets_raw ((T P K O D A C class) (y i v set) (bound b x set))
@@ -328,51 +368,197 @@
 				(u2 #"pNat K ∧ pNat y → ∀ i ∀ b ∀ c (bytes_at (ym_octets T P K O y D A C) i b → bytes_at (ym_octets T P K O y D A C) i c → b =s c)" (!! iald i (!! iald b (!! iald c u))))
 				(e #"pNat K ∧ ∀ t (t ∈_class ym_octets T P K O y D A C → ∃ i ∃ b zOp i b t) ∧ ∀ i (word_below K i → ∃ b bytes_at (ym_octets T P K O y D A C) i b) ∧ ∀ i ∀ b (bytes_at (ym_octets T P K O y D A C) i b → word_below K i ∧ b ∈_class seq_univ) ∧ ∀ i ∀ b ∀ c (bytes_at (ym_octets T P K O y D A C) i b → bytes_at (ym_octets T P K O y D A C) i c → b =s c) → seq_of (ym_octets T P K O y D A C) K seq_univ" Lid)
 				(by taut s2 o2 b2 u2 e)))
-		# The sequence `W` of `M` actions of the kind `K`, which all have the dependencies `X`, `Q` and `C`
-		(def F local ym_adds ((W M K X Q C class) (dummy i z r set)) wff
-			#"seq_of W M seq_univ ∧ ∀ i ∀ z (bytes_at W i z → ∃ r z = ym_action (pair K r) X Q C)")
-		(theorem F ym_adds_at ((W M K X Q C class) (i z set) (bound r set)) #"ym_adds W M K X Q C → seq_of W M seq_univ ∧ (bytes_at W i z → ∃ r z = ym_action (pair K r) X Q C)"
+		# An action that a step may add: all that it depends on is in `B`, and `C` is all that its being there depends on
+		(def F local ym_good ((Z B C class)) wff #"ym_action_ok Z B C ∧ ym_ctrl Z = C")
+		(theorem F ym_good_set ((B class) (z k l o v e x q c set))
+			#"z = ym_action (pair k (pair l (pair o (pair v e)))) x q c ∧ (ym_shape k e x q ∧ ((x ⊆ B ∧ q ⊆ B) ∧ c ⊆ B)) → ym_good z B c"
 			(proof
-				(h #"ym_adds W M K X Q C → seq_of W M seq_univ ∧ ∀ j ∀ y (bytes_at W j y → ∃ r y = ym_action (pair K r) X Q C)" Lid)
-				(s #"ym_adds W M K X Q C → ∀ j ∀ y (bytes_at W j y → ∃ r y = ym_action (pair K r) X Q C)" (by taut h))
-				(e #"ym_adds W M K X Q C → (bytes_at W i z → ∃ r z = ym_action (pair K r) X Q C)" (by inst s i z))
+				(a #"z = ym_action (pair k (pair l (pair o (pair v e)))) x q c ∧ ym_shape k e x q ∧ ((x ⊆ B ∧ q ⊆ B) ∧ (c ⊆ B ∧ c ⊆ c)) → ym_action_ok z B c" ym_action_ok_of)
+				(r #"c ⊆ c" sub_refl)
+				(t #"z = ym_action (pair k (pair l (pair o (pair v e)))) x q c → is_set (pair k (pair l (pair o (pair v e)))) → ym_ctrl z = c" ym_ctrl_label)
+				(s #"is_set (pair k (pair l (pair o (pair v e))))" ym_pair_set)
+				(d #"ym_action_ok z B c ∧ ym_ctrl z = c → ym_good z B c" Lid)
+				(by taut a r t s d)))
+		(theorem F ym_good_of ((B K L O V E X Q class) (z c set)
+				(hk #"is_set K") (hl #"is_set L") (ho #"is_set O") (hv #"is_set V") (he #"is_set E") (hx #"is_set X") (hq #"is_set Q"))
+			#"ym_shape K E X Q ∧ ((X ⊆ B ∧ Q ⊆ B) ∧ c ⊆ B) → (z = ym_action (pair K (pair L (pair O (pair V E)))) X Q c → ym_good z B c)"
+			(proof
+				(a #"z = ym_action (pair k (pair l (pair o (pair v e)))) x q c ∧ (ym_shape k e x q ∧ ((x ⊆ B ∧ q ⊆ B) ∧ c ⊆ B)) → ym_good z B c" ym_good_set)
+				(j #"((k = K ∧ l = L) ∧ (o = O ∧ v = V)) ∧ ((e = E ∧ x = X) ∧ q = Q) → (z = ym_action (pair k (pair l (pair o (pair v e)))) x q c ∧ (ym_shape k e x q ∧ ((x ⊆ B ∧ q ⊆ B) ∧ c ⊆ B)) ↔ z = ym_action (pair K (pair L (pair O (pair V E)))) X Q c ∧ (ym_shape K E X Q ∧ ((X ⊆ B ∧ Q ⊆ B) ∧ c ⊆ B)))" (by congr))
+				(f #"q = Q → x = X → e = E → v = V → o = O → l = L → k = K → ym_shape K E X Q ∧ ((X ⊆ B ∧ Q ⊆ B) ∧ c ⊆ B) → (z = ym_action (pair K (pair L (pair O (pair V E)))) X Q c → ym_good z B c)" (by taut a j))
+				(ax_mp hk (!! eex k (ax_mp hl (!! eex l (ax_mp ho (!! eex o (ax_mp hv (!! eex v (ax_mp he (!! eex e (ax_mp hx (!! eex x (ax_mp hq (!! eex q f))))))))))))))))
+		(theorem F ym_no_set () #"is_set excl_no" (proof (s #"xSet mz" (xSetN pZeroNat)) s))
+		(theorem F ym_yes_set () #"is_set excl_yes" (proof (s #"xSet (ms mz)" (xSetN (pSuccNat pZeroNat))) s))
+		(theorem F ym_octet_set ((A class)) #"is_set (ym_octet A)" (proof (s #"is_set (pair mz A)" ym_pair_set) s))
+		(theorem F ym_word_set ((A K class)) #"is_set (ym_word A K)" (proof (s #"is_set (pair (ms mz) (pair A K))" ym_pair_set) s))
+		(theorem F ym_read_set () #"is_set kind_read" (proof (s #"xSet mz" (xSetN pZeroNat)) s))
+		(theorem F ym_write_set () #"is_set kind_write" (proof (s #"xSet (ms mz)" (xSetN (pSuccNat pZeroNat))) s))
+		(theorem F ym_fence_set () #"is_set kind_fence" (proof (s #"xSet (ms (ms mz))" (xSetN (pSuccNat (pSuccNat pZeroNat)))) s))
+		(theorem F ym_good_label ((B T L X Q class) (z o v c set) (ht #"is_set T") (hl #"is_set L") (hx #"is_set X") (hq #"is_set Q"))
+			#"ym_shape T excl_no X Q ∧ ((X ⊆ B ∧ Q ⊆ B) ∧ c ⊆ B) → (z = ym_action (ym_label T L o v) X Q c → ym_good z B c)"
+			(proof
+				(a #"ym_shape T excl_no X Q ∧ ((X ⊆ B ∧ Q ⊆ B) ∧ c ⊆ B) → (z = ym_action (pair T (pair L (pair o (pair v excl_no)))) X Q c → ym_good z B c)" (ym_good_of ht hl set_is_set set_is_set ym_no_set hx hq))
+				a))
+		(theorem F ym_good_label_ex ((B T L X Q class) (z o v c set) (ht #"is_set T") (hl #"is_set L") (hx #"is_set X") (hq #"is_set Q"))
+			#"ym_shape T excl_yes X Q ∧ ((X ⊆ B ∧ Q ⊆ B) ∧ c ⊆ B) → (z = ym_action (ym_label_ex T L o v) X Q c → ym_good z B c)"
+			(proof
+				(a #"ym_shape T excl_yes X Q ∧ ((X ⊆ B ∧ Q ⊆ B) ∧ c ⊆ B) → (z = ym_action (pair T (pair L (pair o (pair v excl_yes)))) X Q c → ym_good z B c)" (ym_good_of ht hl set_is_set set_is_set ym_yes_set hx hq))
+				a))
+		# The sequence `W` of `M` such actions
+		(def F local ym_adds ((W M B C class) (dummy i z set)) wff
+			#"seq_of W M seq_univ ∧ ∀ i ∀ z (bytes_at W i z → ym_good z B C)")
+		(theorem F ym_adds_at ((W M B C class) (i z set)) #"ym_adds W M B C → seq_of W M seq_univ ∧ (bytes_at W i z → ym_good z B C)"
+			(proof
+				(h #"ym_adds W M B C → seq_of W M seq_univ ∧ ∀ j ∀ y (bytes_at W j y → ym_good y B C)" Lid)
+				(s #"ym_adds W M B C → ∀ j ∀ y (bytes_at W j y → ym_good y B C)" (by taut h))
+				(e #"ym_adds W M B C → (bytes_at W i z → ym_good z B C)" (by inst s i z))
 				(by taut h e)))
-		(theorem F ym_adds_of ((bound i z r set) (G wff) (W M K X Q C class) (s #"G → seq_of W M seq_univ") (a #"G → (bytes_at W i z → ∃ r z = ym_action (pair K r) X Q C)"))
-			#"G → ym_adds W M K X Q C"
+		(theorem F ym_adds_of ((bound i z set) (G wff) (W M B C class) (s #"G → seq_of W M seq_univ") (a #"G → (bytes_at W i z → ym_good z B C)"))
+			#"G → ym_adds W M B C"
 			(proof
-				(b #"G → ∀ i ∀ z (bytes_at W i z → ∃ r z = ym_action (pair K r) X Q C)" (!! iald i (!! iald z a)))
-				(e #"seq_of W M seq_univ ∧ ∀ i ∀ z (bytes_at W i z → ∃ r z = ym_action (pair K r) X Q C) → ym_adds W M K X Q C" Lid)
+				(b #"G → ∀ i ∀ z (bytes_at W i z → ym_good z B C)" (!! iald i (!! iald z a)))
+				(e #"seq_of W M seq_univ ∧ ∀ i ∀ z (bytes_at W i z → ym_good z B C) → ym_adds W M B C" Lid)
 				(by taut s b e)))
-		(theorem F ym_adds_octets ((T P K O X Q C class) (y set)) #"pNat K ∧ pNat y → ym_adds (ym_octets T P K O y X Q C) K T X Q C"
+		(theorem F ym_adds_octets ((T P K X Q B class) (y o c set) (ht #"is_set T") (hx #"is_set X") (hq #"is_set Q"))
+			#"(pNat K ∧ pNat y) ∧ (ym_shape T excl_no X Q ∧ ((X ⊆ B ∧ Q ⊆ B) ∧ c ⊆ B)) → ym_adds (ym_octets T P K o y X Q c) K B c"
 			(proof
-				(s #"pNat K ∧ pNat y → seq_of (ym_octets T P K O y X Q C) K seq_univ" ym_octets_seq)
-				(a #"bytes_at (ym_octets T P K O y X Q C) i z ↔ word_below K i ∧ ∃ f (word_octet y i f ∧ z = ym_action (ym_label T (ym_octet (pAdd P i)) O f) X Q C)" (!! ym_octets_at f))
-				(l #"z = ym_action (ym_label T (ym_octet (pAdd P i)) O f) X Q C → ∃ r z = ym_action (pair T r) X Q C" (!! ym_label_some r))
-				(m #"word_octet y i f ∧ z = ym_action (ym_label T (ym_octet (pAdd P i)) O f) X Q C → ∃ r z = ym_action (pair T r) X Q C" (by taut l))
-				(n #"∃ f (word_octet y i f ∧ z = ym_action (ym_label T (ym_octet (pAdd P i)) O f) X Q C) → ∃ r z = ym_action (pair T r) X Q C" (!! eex f m))
-				(b #"pNat K ∧ pNat y → (bytes_at (ym_octets T P K O y X Q C) i z → ∃ r z = ym_action (pair T r) X Q C)" (by taut a n))
-				(!! ym_adds_of i z r s b)))
-		(theorem F ym_adds_one ((T L O Y X Q C class)) #"ym_adds (bytes_one (ym_action (ym_label T L O Y) X Q C)) u1 T X Q C"
+				(s0 #"pNat K ∧ pNat y → seq_of (ym_octets T P K o y X Q c) K seq_univ" ym_octets_seq)
+				(s #"(pNat K ∧ pNat y) ∧ (ym_shape T excl_no X Q ∧ ((X ⊆ B ∧ Q ⊆ B) ∧ c ⊆ B)) → seq_of (ym_octets T P K o y X Q c) K seq_univ" (by taut s0))
+				(a #"bytes_at (ym_octets T P K o y X Q c) i z ↔ word_below K i ∧ ∃ f (word_octet y i f ∧ z = ym_action (ym_label T (ym_octet (pAdd P i)) o f) X Q c)" (!! ym_octets_at f))
+				(l #"ym_shape T excl_no X Q ∧ ((X ⊆ B ∧ Q ⊆ B) ∧ c ⊆ B) → (z = ym_action (ym_label T (ym_octet (pAdd P i)) o f) X Q c → ym_good z B c)" (ym_good_label ht ym_octet_set hx hq))
+				(m #"ym_shape T excl_no X Q ∧ ((X ⊆ B ∧ Q ⊆ B) ∧ c ⊆ B) → (word_octet y i f ∧ z = ym_action (ym_label T (ym_octet (pAdd P i)) o f) X Q c → ym_good z B c)" (by taut l))
+				(n #"ym_shape T excl_no X Q ∧ ((X ⊆ B ∧ Q ⊆ B) ∧ c ⊆ B) → (∃ f (word_octet y i f ∧ z = ym_action (ym_label T (ym_octet (pAdd P i)) o f) X Q c) → ym_good z B c)" (!! opsElim f m))
+				(b #"(pNat K ∧ pNat y) ∧ (ym_shape T excl_no X Q ∧ ((X ⊆ B ∧ Q ⊆ B) ∧ c ⊆ B)) → (bytes_at (ym_octets T P K o y X Q c) i z → ym_good z B c)" (by taut a n))
+				(!! ym_adds_of i z s b)))
+		(theorem F ym_one_seq ((A class) (h #"is_set A")) #"seq_of (bytes_one A) u1 seq_univ"
 			(proof
 				(w #"v ∈_class seq_univ → seq_of (bytes_one v) (ms mz) seq_univ" seq_oneSeq)
 				(o #"ms mz = u1" (Tsuceq (Teqcom (Tadd01 pZeroNat))))
-				(o2 #"v = ym_action (ym_label T L O Y) X Q C → ms mz = u1" (La1i o))
-				(c #"v = ym_action (ym_label T L O Y) X Q C → (seq_of (bytes_one v) (ms mz) seq_univ ↔ seq_of (bytes_one (ym_action (ym_label T L O Y) X Q C)) u1 seq_univ)" (by congr))
+				(o2 #"v = A → ms mz = u1" (La1i o))
+				(c #"v = A → (seq_of (bytes_one v) (ms mz) seq_univ ↔ seq_of (bytes_one A) u1 seq_univ)" (by congr))
 				(u #"v ∈_class seq_univ" seq_univAt)
-				(s0 #"v = ym_action (ym_label T L O Y) X Q C → seq_of (bytes_one (ym_action (ym_label T L O Y) X Q C)) u1 seq_univ" (by taut w c u))
-				(s #"T. → seq_of (bytes_one (ym_action (ym_label T L O Y) X Q C)) u1 seq_univ" (La1i (ax_mp ym_action_set (!! eex v s0))))
-				(a #"bytes_at (bytes_one (ym_action (ym_label T L O Y) X Q C)) i z ↔ i = mz ∧ z = ym_action (ym_label T L O Y) X Q C" bytes_oneAt)
-				(l #"z = ym_action (ym_label T L O Y) X Q C → ∃ r z = ym_action (pair T r) X Q C" (!! ym_label_some r))
-				(b #"T. → (bytes_at (bytes_one (ym_action (ym_label T L O Y) X Q C)) i z → ∃ r z = ym_action (pair T r) X Q C)" (by taut a l))
-				(ax_mp tru (!! ym_adds_of i z r s b))))
-		(theorem F ym_adds_actions ((T P K O X Q C W N class) (y set)) #"ym_actions T P K O y X Q C W N → pNat K ∧ pNat y → ym_adds W N T X Q C"
+				(s0 #"v = A → seq_of (bytes_one A) u1 seq_univ" (by taut w c u))
+				(ax_mp h (!! eex v s0))))
+		(theorem F ym_adds_one ((bound z set) (G wff) (A B C class) (h #"is_set A") (g #"G → (z = A → ym_good z B C)")) #"G → ym_adds (bytes_one A) u1 B C"
+			(proof
+				(s #"G → seq_of (bytes_one A) u1 seq_univ" (La1i (ym_one_seq h)))
+				(a #"bytes_at (bytes_one A) i z ↔ i = mz ∧ z = A" bytes_oneAt)
+				(b #"G → (bytes_at (bytes_one A) i z → ym_good z B C)" (by taut a g))
+				(!! ym_adds_of i z s b)))
+		# 2 actions
+		(theorem F ym_two_at ((R W class) (i v set)) #"bytes_at (ym_two R W) i v ↔ (i = mz ∧ v = R) ∨ (i = u1 ∧ v = W)"
+			(proof
+				(c #"j = i ∧ w = v → ((j = mz ∧ w = R) ∨ (j = u1 ∧ w = W) ↔ (i = mz ∧ v = R) ∨ (i = u1 ∧ v = W))" (by congr))
+				(!! relationAt j w (exp (Lsyl c (anim (bi2i mSetEq) (bi2i mSetEq)))))))
+		(theorem F ym_two_below ((i set)) #"word_below u2 i ↔ i = mz ∨ i = u1"
+			(proof
+				(d #"word_below u2 i ↔ finiteNat i ∧ paLT i u2" Lbiid)
+				(f #"finiteNat i → pNat i" indNatCv)
+				(f2 #"pNat i → finiteNat i" lit_fin)
+				(l #"pNat i ∧ paLT i u2 → i = u1 ∨ paLT i u1" (by lia :cert ((0 1))))
+				(o #"pNat i → paLT i (ms mz) → i = mz" ordLtOne)
+				(e #"ms mz = u1" (by lia))
+				(e2 #"ms mz = u1 → (paLT i (ms mz) ↔ paLT i u1)" (by congr))
+				(n0 #"i = mz → (pNat i ↔ pNat mz)" (by congr))
+				(n1 #"i = u1 → (pNat i ↔ pNat u1)" (by congr))
+				(m0 #"pNat mz" pZeroNat)
+				(m1 #"pNat u1" tu1)
+				(l0 #"i = mz → (paLT i u2 ↔ paLT mz u2)" (by congr))
+				(l1 #"i = u1 → (paLT i u2 ↔ paLT u1 u2)" (by congr))
+				(k0 #"paLT mz u2" (by lia))
+				(k1 #"paLT u1 u2" (by lia))
+				(a #"word_below u2 i → i = mz ∨ i = u1" (by taut d f l o e e2))
+				(b #"i = mz ∨ i = u1 → word_below u2 i" (by taut d f2 n0 n1 m0 m1 l0 l1 k0 k1))
+				(by taut a b)))
+		(theorem F ym_two_some ((R W class) (i set) (bound b set) (hr #"is_set R") (hw #"is_set W")) #"word_below u2 i → ∃ b bytes_at (ym_two R W) i b"
+			(proof
+				(m #"bytes_at (ym_two R W) i v ↔ (i = mz ∧ v = R) ∨ (i = u1 ∧ v = W)" ym_two_at)
+				(a0 #"i = mz ∧ v = R → bytes_at (ym_two R W) i v" (by taut m))
+				(a1 #"i = mz ∧ v = R → ∃ b bytes_at (ym_two R W) i b" (by exi a0 v))
+				(a2 #"i = mz → ∃ b bytes_at (ym_two R W) i b" (!! opsUse v (La1i hr) a1))
+				(b0 #"i = u1 ∧ v = W → bytes_at (ym_two R W) i v" (by taut m))
+				(b1 #"i = u1 ∧ v = W → ∃ b bytes_at (ym_two R W) i b" (by exi b0 v))
+				(b2 #"i = u1 → ∃ b bytes_at (ym_two R W) i b" (!! opsUse v (La1i hw) b1))
+				(d #"word_below u2 i ↔ i = mz ∨ i = u1" ym_two_below)
+				(by taut a2 b2 d)))
+		(theorem F ym_two_one ((R W class) (i v w set)) #"bytes_at (ym_two R W) i v → bytes_at (ym_two R W) i w → v =s w"
+			(proof
+				(a #"bytes_at (ym_two R W) i v ↔ (i = mz ∧ v = R) ∨ (i = u1 ∧ v = W)" ym_two_at)
+				(b #"bytes_at (ym_two R W) i w ↔ (i = mz ∧ w = R) ∨ (i = u1 ∧ w = W)" ym_two_at)
+				(t #"i = mz → i = u1 → mz = u1" Teqtr3)
+				(n #"¬ mz = u1" (by lia))
+				(e0 #"v = R ∧ w = R → v = w" (mEqTrd anl (opsSym anr)))
+				(e1 #"v = W ∧ w = W → v = w" (mEqTrd anl (opsSym anr)))
+				(s #"v = w ↔ v =s w" mSetEq)
+				(by taut a b t n e0 e1 s)))
+		(theorem F ym_two_seq ((R W class) (hr #"is_set R") (hw #"is_set W")) #"seq_of (ym_two R W) u2 seq_univ"
+			(proof
+				(s0 #"t ∈_class relationClass i b ((i = mz ∧ b = R) ∨ (i = u1 ∧ b = W)) → ∃ i ∃ b zOp i b t" (!! lit_relPairs i b))
+				(s1 #"t ∈_class ym_two R W → ∃ i ∃ b zOp i b t" s0)
+				(s2 #"∀ t (t ∈_class ym_two R W → ∃ i ∃ b zOp i b t)" (!! ax_gen t s1))
+				(o1 #"word_below u2 i → ∃ b bytes_at (ym_two R W) i b" (!! ym_two_some b hr hw))
+				(o2 #"∀ i (word_below u2 i → ∃ b bytes_at (ym_two R W) i b)" (!! ax_gen i o1))
+				(a #"bytes_at (ym_two R W) i b ↔ (i = mz ∧ b = R) ∨ (i = u1 ∧ b = W)" ym_two_at)
+				(d #"word_below u2 i ↔ i = mz ∨ i = u1" ym_two_below)
+				(v #"b ∈_class seq_univ" seq_univAt)
+				(b1 #"bytes_at (ym_two R W) i b → word_below u2 i ∧ b ∈_class seq_univ" (by taut a d v))
+				(b2 #"∀ i ∀ b (bytes_at (ym_two R W) i b → word_below u2 i ∧ b ∈_class seq_univ)" (!! ax_gen i (!! ax_gen b b1)))
+				(u #"bytes_at (ym_two R W) i b → bytes_at (ym_two R W) i c → b =s c" ym_two_one)
+				(u2 #"∀ i ∀ b ∀ c (bytes_at (ym_two R W) i b → bytes_at (ym_two R W) i c → b =s c)" (!! ax_gen i (!! ax_gen b (!! ax_gen c u))))
+				(n #"pNat u2" tu2)
+				(e #"pNat u2 ∧ ∀ t (t ∈_class ym_two R W → ∃ i ∃ b zOp i b t) ∧ ∀ i (word_below u2 i → ∃ b bytes_at (ym_two R W) i b) ∧ ∀ i ∀ b (bytes_at (ym_two R W) i b → word_below u2 i ∧ b ∈_class seq_univ) ∧ ∀ i ∀ b ∀ c (bytes_at (ym_two R W) i b → bytes_at (ym_two R W) i c → b =s c) → seq_of (ym_two R W) u2 seq_univ" Lid)
+				(by taut n s2 o2 b2 u2 e)))
+		(theorem F ym_adds_two ((bound z set) (G wff) (R W B C class) (hr #"is_set R") (hw #"is_set W")
+				(g #"G → (z = R → ym_good z B C)") (h #"G → (z = W → ym_good z B C)"))
+			#"G → ym_adds (ym_two R W) u2 B C"
+			(proof
+				(s #"G → seq_of (ym_two R W) u2 seq_univ" (La1i (ym_two_seq hr hw)))
+				(a #"bytes_at (ym_two R W) i z ↔ (i = mz ∧ z = R) ∨ (i = u1 ∧ z = W)" ym_two_at)
+				(b #"G → (bytes_at (ym_two R W) i z → ym_good z B C)" (by taut a g h))
+				(!! ym_adds_of i z s b)))
+		(theorem F ym_actions_way ((T P K O X Q C W N class) (y set))
+			#"ym_actions T P K O y X Q C W N → (N = K ∧ W = ym_octets T P K O y X Q C) ∨ (N = u1 ∧ W = bytes_one (ym_action (ym_label T (ym_word P K) O y) X Q C))"
 			(proof
 				(h #"ym_actions T P K O y X Q C W N → (O = ord_na ∧ N = K ∧ W = ym_octets T P K O y X Q C) ∨ (¬ O = ord_na ∧ N = u1 ∧ W = bytes_one (ym_action (ym_label T (ym_word P K) O y) X Q C))" Lid)
-				(c1 #"N = K ∧ W = ym_octets T P K O y X Q C → (ym_adds W N T X Q C ↔ ym_adds (ym_octets T P K O y X Q C) K T X Q C)" (by congr))
-				(c2 #"N = u1 ∧ W = bytes_one (ym_action (ym_label T (ym_word P K) O y) X Q C) → (ym_adds W N T X Q C ↔ ym_adds (bytes_one (ym_action (ym_label T (ym_word P K) O y) X Q C)) u1 T X Q C)" (by congr))
-				(a1 #"pNat K ∧ pNat y → ym_adds (ym_octets T P K O y X Q C) K T X Q C" ym_adds_octets)
-				(a2 #"ym_adds (bytes_one (ym_action (ym_label T (ym_word P K) O y) X Q C)) u1 T X Q C" ym_adds_one)
+				(by taut h)))
+		(theorem F ym_adds_actions ((T P K X Q B W N class) (y o c set) (ht #"is_set T") (hx #"is_set X") (hq #"is_set Q"))
+			#"ym_actions T P K o y X Q c W N → (pNat K ∧ pNat y) ∧ (ym_shape T excl_no X Q ∧ ((X ⊆ B ∧ Q ⊆ B) ∧ c ⊆ B)) → ym_adds W N B c"
+			(proof
+				(h #"ym_actions T P K o y X Q c W N → (N = K ∧ W = ym_octets T P K o y X Q c) ∨ (N = u1 ∧ W = bytes_one (ym_action (ym_label T (ym_word P K) o y) X Q c))" ym_actions_way)
+				(c1 #"N = K ∧ W = ym_octets T P K o y X Q c → (ym_adds W N B c ↔ ym_adds (ym_octets T P K o y X Q c) K B c)" (by congr))
+				(c2 #"N = u1 ∧ W = bytes_one (ym_action (ym_label T (ym_word P K) o y) X Q c) → (ym_adds W N B c ↔ ym_adds (bytes_one (ym_action (ym_label T (ym_word P K) o y) X Q c)) u1 B c)" (by congr))
+				(a1 #"(pNat K ∧ pNat y) ∧ (ym_shape T excl_no X Q ∧ ((X ⊆ B ∧ Q ⊆ B) ∧ c ⊆ B)) → ym_adds (ym_octets T P K o y X Q c) K B c" (ym_adds_octets ht hx hq))
+				(g #"ym_shape T excl_no X Q ∧ ((X ⊆ B ∧ Q ⊆ B) ∧ c ⊆ B) → (z = ym_action (ym_label T (ym_word P K) o y) X Q c → ym_good z B c)" (ym_good_label ht ym_word_set hx hq))
+				(a2 #"ym_shape T excl_no X Q ∧ ((X ⊆ B ∧ Q ⊆ B) ∧ c ⊆ B) → ym_adds (bytes_one (ym_action (ym_label T (ym_word P K) o y) X Q c)) u1 B c" (!! ym_adds_one z ym_action_set g))
 				(by taut h c1 c2 a1 a2)))
+		# What kind the actions of an access are
+		(theorem F ym_kind_set ((K class) (z m x q y set)) #"z = ym_action (pair K m) x q y → ym_of_kind z K"
+			(proof
+				(a #"z = ym_action (pair K m) x q y → z = ym_action (pair K m) x q y" Lid)
+				(by exi a m x q y)))
+		(theorem F ym_kind_of ((K M X Q C class) (z set) (hm #"is_set M") (hx #"is_set X") (hq #"is_set Q") (hc #"is_set C")) #"z = ym_action (pair K M) X Q C → ym_of_kind z K"
+			(proof
+				(a #"z = ym_action (pair K m) x q y → ym_of_kind z K" ym_kind_set)
+				(j #"(m = M ∧ x = X) ∧ (q = Q ∧ y = C) → (z = ym_action (pair K m) x q y ↔ z = ym_action (pair K M) X Q C)" (by congr))
+				(f #"y = C → q = Q → x = X → m = M → (z = ym_action (pair K M) X Q C → ym_of_kind z K)" (by taut a j))
+				(ax_mp hm (!! eex m (ax_mp hx (!! eex x (ax_mp hq (!! eex q (ax_mp hc (!! eex y f))))))))))
+		(theorem F ym_kind_label ((T L O V X Q C class) (z set) (hx #"is_set X") (hq #"is_set Q") (hc #"is_set C")) #"z = ym_action (ym_label T L O V) X Q C → ym_of_kind z T"
+			(proof (a #"z = ym_action (pair T (pair L (pair O (pair V excl_no)))) X Q C → ym_of_kind z T" (ym_kind_of ym_pair_set hx hq hc)) a))
+		(theorem F ym_kind_label_ex ((T L O V X Q C class) (z set) (hx #"is_set X") (hq #"is_set Q") (hc #"is_set C")) #"z = ym_action (ym_label_ex T L O V) X Q C → ym_of_kind z T"
+			(proof (a #"z = ym_action (pair T (pair L (pair O (pair V excl_yes)))) X Q C → ym_of_kind z T" (ym_kind_of ym_pair_set hx hq hc)) a))
+		(theorem F ym_kind_actions ((T P K O X Q C W N class) (y i z set) (hx #"is_set X") (hq #"is_set Q") (hc #"is_set C"))
+			#"ym_actions T P K O y X Q C W N → bytes_at W i z → ym_of_kind z T"
+			(proof
+				(h #"ym_actions T P K O y X Q C W N → (N = K ∧ W = ym_octets T P K O y X Q C) ∨ (N = u1 ∧ W = bytes_one (ym_action (ym_label T (ym_word P K) O y) X Q C))" ym_actions_way)
+				(c1 #"W = ym_octets T P K O y X Q C → (bytes_at W i z ↔ bytes_at (ym_octets T P K O y X Q C) i z)" (by congr))
+				(c2 #"W = bytes_one (ym_action (ym_label T (ym_word P K) O y) X Q C) → (bytes_at W i z ↔ bytes_at (bytes_one (ym_action (ym_label T (ym_word P K) O y) X Q C)) i z)" (by congr))
+				(a #"bytes_at (ym_octets T P K O y X Q C) i z ↔ word_below K i ∧ ∃ f (word_octet y i f ∧ z = ym_action (ym_label T (ym_octet (pAdd P i)) O f) X Q C)" (!! ym_octets_at f))
+				(l #"z = ym_action (ym_label T (ym_octet (pAdd P i)) O f) X Q C → ym_of_kind z T" (ym_kind_label hx hq hc))
+				(m #"word_octet y i f ∧ z = ym_action (ym_label T (ym_octet (pAdd P i)) O f) X Q C → ym_of_kind z T" (by taut l))
+				(n #"∃ f (word_octet y i f ∧ z = ym_action (ym_label T (ym_octet (pAdd P i)) O f) X Q C) → ym_of_kind z T" (!! eex f m))
+				(b #"bytes_at (bytes_one (ym_action (ym_label T (ym_word P K) O y) X Q C)) i z ↔ i = mz ∧ z = ym_action (ym_label T (ym_word P K) O y) X Q C" bytes_oneAt)
+				(e #"z = ym_action (ym_label T (ym_word P K) O y) X Q C → ym_of_kind z T" (ym_kind_label hx hq hc))
+				(by taut h c1 c2 a n b e)))
 		# The loads of a thread, with the actions `W` after the `N` that it has
 		(theorem F ym_loads_at ((T class) (i set) (bound z set)) #"i ∈ ym_loads T ↔ ∃ z (bytes_at T i z ∧ ym_of_kind z kind_read)"
 			(proof (c #"j = i → (∃ z (bytes_at T j z ∧ ym_of_kind z kind_read) ↔ ∃ z (bytes_at T i z ∧ ym_of_kind z kind_read))" (by subst)) (!! in_abs j c)))
@@ -413,70 +599,34 @@
 				(f #"∃ y (bytes_at S p y ∧ ym_of_kind y kind_read) → ((seq_of S N seq_univ ∧ seq_of W M seq_univ) ∧ (bytes_at W j z ∧ pAdd N j = i) → paLT p i)" (!! eex y e))
 				(k #"(seq_of S N seq_univ ∧ seq_of W M seq_univ) ∧ (bytes_at W j z ∧ pAdd N j = i) → (p ∈ ym_loads S → p ∈ ym_before (bytes_cat S N W) i)" (by taut a b l m f))
 				(!! iald p k)))
-		(theorem F ym_new_loads ((S N W M class) (x q c set)) #"ym_adds W M kind_read x q c → ym_new N M ⊆ ym_loads (bytes_cat S N W)"
+		# The first `M` of the actions `W` after `N` others, if they are loads
+		(theorem F ym_new_loads ((bound j z set) (G wff) (S N W M class) (h #"G → (word_below M j → ∃ z (bytes_at W j z ∧ ym_of_kind z kind_read))"))
+			#"G → ym_new N M ⊆ ym_loads (bytes_cat S N W)"
 			(proof
 				(nc #"p = i → (∃ j (word_below M j ∧ p = pAdd N j) ↔ ∃ j (word_below M j ∧ i = pAdd N j))" (by subst))
 				(a #"i ∈ ym_new N M ↔ ∃ j (word_below M j ∧ i = pAdd N j)" (!! in_abs p nc))
-				(b #"i ∈ ym_loads (bytes_cat S N W) ↔ ∃ z (bytes_at (bytes_cat S N W) i z ∧ ym_of_kind z kind_read)" (!! ym_loads_at z))
-				(d #"ym_adds W M kind_read x q c → seq_of W M seq_univ ∧ (bytes_at W j z → ∃ r z = ym_action (pair kind_read r) x q c)" (!! ym_adds_at r))
-				(t #"seq_of W M seq_univ → word_below M j → ∃ z bytes_at W j z" (!! seq_total z))
-				(f0 #"z = ym_action (pair kind_read r) x q c → z = ym_action (pair kind_read r) x q c" Lid)
-				(f1 #"z = ym_action (pair kind_read r) x q c → ym_of_kind z kind_read" (by exi f0 r x q c))
-				(f #"∃ r z = ym_action (pair kind_read r) x q c → ym_of_kind z kind_read" (!! eex r f1))
+				(b #"i ∈ ym_loads (bytes_cat S N W) ↔ ∃ y (bytes_at (bytes_cat S N W) i y ∧ ym_of_kind y kind_read)" (!! ym_loads_at y))
 				(g #"bytes_at W j z → pAdd N j = i → bytes_at (bytes_cat S N W) i z" bytes_catAtR)
 				(s #"i = pAdd N j → pAdd N j = i" Teqcom)
-				(l #"(ym_adds W M kind_read x q c ∧ i = pAdd N j) ∧ bytes_at W j z → bytes_at (bytes_cat S N W) i z ∧ ym_of_kind z kind_read" (by taut d f g s))
-				(m #"(ym_adds W M kind_read x q c ∧ i = pAdd N j) ∧ bytes_at W j z → ∃ y (bytes_at (bytes_cat S N W) i y ∧ ym_of_kind y kind_read)" (by exi l z))
-				(n #"ym_adds W M kind_read x q c ∧ i = pAdd N j → (∃ z bytes_at W j z → i ∈ ym_loads (bytes_cat S N W))" (!! opsElim z (exp (Lsyl (bi2i (!! ym_loads_at y)) m))))
-				(d2 #"ym_adds W M kind_read x q c → seq_of W M seq_univ" (by taut d))
-				(u #"ym_adds W M kind_read x q c → (word_below M j ∧ i = pAdd N j → i ∈ ym_loads (bytes_cat S N W))" (by taut d2 t n))
-				(v #"ym_adds W M kind_read x q c → (∃ j (word_below M j ∧ i = pAdd N j) → i ∈ ym_loads (bytes_cat S N W))" (!! opsElim j u))
-				(k #"ym_adds W M kind_read x q c → (i ∈ ym_new N M → i ∈ ym_loads (bytes_cat S N W))" (by taut a v))
+				(l #"i = pAdd N j ∧ (bytes_at W j z ∧ ym_of_kind z kind_read) → bytes_at (bytes_cat S N W) i z ∧ ym_of_kind z kind_read" (by taut g s))
+				(m #"i = pAdd N j ∧ (bytes_at W j z ∧ ym_of_kind z kind_read) → ∃ y (bytes_at (bytes_cat S N W) i y ∧ ym_of_kind y kind_read)" (by exi l z))
+				(n #"i = pAdd N j → (∃ z (bytes_at W j z ∧ ym_of_kind z kind_read) → ∃ y (bytes_at (bytes_cat S N W) i y ∧ ym_of_kind y kind_read))" (!! opsElim z (exp m)))
+				(u #"G → (word_below M j ∧ i = pAdd N j → ∃ y (bytes_at (bytes_cat S N W) i y ∧ ym_of_kind y kind_read))" (by taut h n))
+				(v #"G → (∃ j (word_below M j ∧ i = pAdd N j) → ∃ y (bytes_at (bytes_cat S N W) i y ∧ ym_of_kind y kind_read))" (!! opsElim j u))
+				(k #"G → (i ∈ ym_new N M → i ∈ ym_loads (bytes_cat S N W))" (by taut a b v))
 				(!! iald i k)))
-		# What the being there of an action depends on
-		(theorem F ym_action_ctrl ((L D A C class) (l x q y set) (h #"is_set C")) #"ym_action L D A C = ym_action l x q y → C = y"
+		(theorem F ym_ctrl_adds ((W M B class) (c i z set)) #"ym_adds W M B c → bytes_at W i z → ym_ctrl z = c"
 			(proof
-				(d #"ym_action L D A C = ym_action l x q y → pair L (pair D (pair A C)) = pair l (pair x (pair q y))" Lid)
-				(p0 #"pair L (pair D (pair A C)) = pair l (pair x (pair q y)) → L = l ∧ pair D (pair A C) = pair x (pair q y)" (ym_pair_sets ym_pair_set ym_pair_set))
-				(p1 #"pair D (pair A C) = pair x (pair q y) → D = x ∧ pair A C = pair q y" (ym_pair_sets ym_pair_set ym_pair_set))
-				(p2 #"pair A C = pair q y → A = q ∧ C = y" (ym_pair_sets h set_is_set))
-				(by taut d p0 p1 p2)))
-		(theorem F ym_ctrl_is ((z l x q y set)) #"z = ym_action l x q y → ym_ctrl z = y"
-			(proof
-				(c #"i = j → (∃ m ∃ p ∃ r ∃ w (z = ym_action m p r w ∧ i ∈ w) ↔ ∃ m ∃ p ∃ r ∃ w (z = ym_action m p r w ∧ j ∈ w))" (by congr))
-				(a #"j ∈ ym_ctrl z ↔ ∃ m ∃ p ∃ r ∃ w (z = ym_action m p r w ∧ j ∈ w)" (!! in_abs i c))
-				(t #"z = ym_action l x q y → z = ym_action m p r w → ym_action l x q y = ym_action m p r w" Teqtr3)
-				(n #"ym_action l x q y = ym_action m p r w → y = w" (ym_action_ctrl set_is_set))
-				(e #"y = w → (j ∈ y ↔ j ∈ w)" (by congr))
-				(f #"z = ym_action l x q y → (z = ym_action m p r w ∧ j ∈ w → j ∈ y)" (by taut t n e))
-				(g #"z = ym_action l x q y → (∃ m ∃ p ∃ r ∃ w (z = ym_action m p r w ∧ j ∈ w) → j ∈ y)" (!! opsElim m (!! opsElim p (!! opsElim r (!! opsElim w f)))))
-				(b0 #"z = ym_action l x q y ∧ j ∈ y → z = ym_action l x q y ∧ j ∈ y" Lid)
-				(b #"z = ym_action l x q y ∧ j ∈ y → ∃ m ∃ p ∃ r ∃ w (z = ym_action m p r w ∧ j ∈ w)" (by exi b0 l x q y))
-				(k #"z = ym_action l x q y → (j ∈ ym_ctrl z ↔ j ∈ y)" (by taut a g b))
-				(!! eq_of_mem j k)))
-		(theorem F ym_ctrl_label ((L class) (z x q y set)) #"z = ym_action L x q y → is_set L → ym_ctrl z = y"
-			(proof
-				(c #"l = L → ym_action l x q y = ym_action L x q y" (by congr))
-				(t #"z = ym_action L x q y → ym_action l x q y = ym_action L x q y → z = ym_action l x q y" (exp (mEqTrd anl (opsSym anr))))
-				(i #"z = ym_action l x q y → ym_ctrl z = y" ym_ctrl_is)
-				(k #"l = L → (z = ym_action L x q y → ym_ctrl z = y)" (by taut c t i))
-				(s #"is_set L → (z = ym_action L x q y → ym_ctrl z = y)" (!! eex l k))
-				(by taut s)))
-		(theorem F ym_ctrl_adds ((W M K class) (x q c i z set)) #"ym_adds W M K x q c → bytes_at W i z → ym_ctrl z = c"
-			(proof
-				(d #"ym_adds W M K x q c → seq_of W M seq_univ ∧ (bytes_at W i z → ∃ r z = ym_action (pair K r) x q c)" (!! ym_adds_at r))
-				(l #"z = ym_action (pair K r) x q c → is_set (pair K r) → ym_ctrl z = c" ym_ctrl_label)
-				(s #"is_set (pair K r)" ym_pair_set)
-				(m #"z = ym_action (pair K r) x q c → ym_ctrl z = c" (by taut l s))
-				(n #"∃ r z = ym_action (pair K r) x q c → ym_ctrl z = c" (!! eex r m))
-				(by taut d n)))
+				(d #"ym_adds W M B c → seq_of W M seq_univ ∧ (bytes_at W i z → ym_good z B c)" ym_adds_at)
+				(g #"ym_good z B c → ym_action_ok z B c ∧ ym_ctrl z = c" Lid)
+				(by taut d g)))
 		(theorem F ym_ctrl_ok ((B C class) (z set)) #"ym_action_ok z B C → ym_ctrl z ⊆ C"
 			(proof
-				(l #"z = ym_action (pair k m) x q y → is_set (pair k m) → ym_ctrl z = y" ym_ctrl_label)
-				(s #"is_set (pair k m)" ym_pair_set)
-				(e #"y ⊆ C → ym_ctrl z = y → ym_ctrl z ⊆ C" ym_sub_eq)
-				(f #"z = ym_action (pair k m) x q y ∧ ((k = kind_read ∧ x = empty_class) ∨ k = kind_write) ∧ ((x ⊆ B ∧ q ⊆ B) ∧ (y ⊆ B ∧ y ⊆ C)) → ym_ctrl z ⊆ C" (by taut l s e))
-				(!! eex k (!! eex m (!! eex x (!! eex q (!! eex y f)))))))
+				(t #"z = ym_action (pair k (pair l (pair o (pair v e)))) x q y → is_set (pair k (pair l (pair o (pair v e)))) → ym_ctrl z = y" ym_ctrl_label)
+				(s #"is_set (pair k (pair l (pair o (pair v e))))" ym_pair_set)
+				(r #"y ⊆ C → ym_ctrl z = y → ym_ctrl z ⊆ C" ym_sub_eq)
+				(f #"z = ym_action (pair k (pair l (pair o (pair v e)))) x q y ∧ ym_shape k e x q ∧ ((x ⊆ B ∧ q ⊆ B) ∧ (y ⊆ B ∧ y ⊆ C)) → ym_ctrl z ⊆ C" (by taut t s r))
+				(!! ym_action_ok_use k l o v e x q y f)))
 		# A step that adds the actions of 1 access
 		(theorem F ym_new_late ((S N W M class) (i j p y z set))
 			#"(seq_of S N seq_univ ∧ seq_of W M seq_univ) ∧ (bytes_at W p y ∧ pAdd N p = i) → bytes_at S j z → ¬ paLT i j"
@@ -490,65 +640,46 @@
 				(t #"pNat i → paLT i j → paLT j N → paLT i N" ordTrans)
 				(u #"((pNat i ∧ pNat p) ∧ paLT i N) ∧ pAdd N p = i → ¬ paLT i j" (word_noUp an3l anllr anlr anr))
 				(by taut o1 o2 q1 q2 q3 f t u)))
-		(theorem F ym_append ((D S N W M E class) (k x q c set))
-			#"(ym_deps_ok D c S N ∧ ym_adds W M k x q c) ∧ (((k = kind_read ∧ x = empty_class) ∨ k = kind_write) ∧ ((x ⊆ range_class D ∧ q ⊆ range_class D) ∧ range_class E ⊆ ym_loads (bytes_cat S N W))) → ym_deps_ok E c (bytes_cat S N W) (pAdd N M)"
+		(theorem F ym_append ((D S N W M E class) (c set))
+			#"(ym_deps_ok D c S N ∧ ym_adds W M (ym_loads S) c) ∧ range_class E ⊆ ym_loads (bytes_cat S N W) → ym_deps_ok E c (bytes_cat S N W) (pAdd N M)"
 			(proof
 				(s1 #"ym_deps_ok D c S N → seq_of S N seq_univ ∧ (range_class D ⊆ ym_loads S ∧ c ⊆ ym_loads S)" ym_ok_seq)
-				(s2 #"ym_adds W M k x q c → seq_of W M seq_univ ∧ (bytes_at W j z → ∃ r z = ym_action (pair k r) x q c)" (!! ym_adds_at r))
+				(s2 #"ym_adds W M (ym_loads S) c → seq_of W M seq_univ ∧ (bytes_at W j z → ym_good z (ym_loads S) c)" ym_adds_at)
 				(s3 #"seq_of S N seq_univ → seq_of W M seq_univ → seq_of (bytes_cat S N W) (pAdd N M) seq_univ" seq_catSeq)
 				(lc #"ym_loads S ⊆ ym_loads (bytes_cat S N W)" ym_loads_cat)
 				(lt #"c ⊆ ym_loads S ∧ ym_loads S ⊆ ym_loads (bytes_cat S N W) → c ⊆ ym_loads (bytes_cat S N W)" sub_trans)
-				(s #"(ym_deps_ok D c S N ∧ ym_adds W M k x q c) ∧ (((k = kind_read ∧ x = empty_class) ∨ k = kind_write) ∧ ((x ⊆ range_class D ∧ q ⊆ range_class D) ∧ range_class E ⊆ ym_loads (bytes_cat S N W))) → seq_of (bytes_cat S N W) (pAdd N M) seq_univ ∧ (range_class E ⊆ ym_loads (bytes_cat S N W) ∧ c ⊆ ym_loads (bytes_cat S N W))" (by taut s1 s2 s3 lc lt))
+				(s #"(ym_deps_ok D c S N ∧ ym_adds W M (ym_loads S) c) ∧ range_class E ⊆ ym_loads (bytes_cat S N W) → seq_of (bytes_cat S N W) (pAdd N M) seq_univ ∧ (range_class E ⊆ ym_loads (bytes_cat S N W) ∧ c ⊆ ym_loads (bytes_cat S N W))" (by taut s1 s2 s3 lc lt))
 				(sp #"bytes_at (bytes_cat S N W) i z ↔ bytes_at S i z ∨ ∃ j (bytes_at W j z ∧ pAdd N j = i)" (!! bytes_catAt j))
 				(a1 #"ym_deps_ok D c S N → bytes_at S i z → ym_action_ok z (ym_before S i) c" ym_ok_action)
 				(a2 #"ym_before S i ⊆ ym_before (bytes_cat S N W) i" ym_before_cat)
 				(a3 #"c ⊆ c" sub_refl)
 				(a4 #"ym_before S i ⊆ ym_before (bytes_cat S N W) i ∧ c ⊆ c → ym_action_ok z (ym_before S i) c → ym_action_ok z (ym_before (bytes_cat S N W) i) c" ym_action_ok_mono)
 				(b1 #"(seq_of S N seq_univ ∧ seq_of W M seq_univ) ∧ (bytes_at W j z ∧ pAdd N j = i) → ym_loads S ⊆ ym_before (bytes_cat S N W) i" ym_before_new)
-				(b2 #"x ⊆ range_class D ∧ range_class D ⊆ ym_loads S → x ⊆ ym_loads S" sub_trans)
-				(b3 #"q ⊆ range_class D ∧ range_class D ⊆ ym_loads S → q ⊆ ym_loads S" sub_trans)
-				(b4 #"x ⊆ ym_loads S ∧ ym_loads S ⊆ ym_before (bytes_cat S N W) i → x ⊆ ym_before (bytes_cat S N W) i" sub_trans)
-				(b5 #"q ⊆ ym_loads S ∧ ym_loads S ⊆ ym_before (bytes_cat S N W) i → q ⊆ ym_before (bytes_cat S N W) i" sub_trans)
-				(b6 #"c ⊆ ym_loads S ∧ ym_loads S ⊆ ym_before (bytes_cat S N W) i → c ⊆ ym_before (bytes_cat S N W) i" sub_trans)
-				(b7 #"(((k = kind_read ∧ x = empty_class) ∨ k = kind_write) ∧ ((x ⊆ ym_before (bytes_cat S N W) i ∧ q ⊆ ym_before (bytes_cat S N W) i) ∧ c ⊆ ym_before (bytes_cat S N W) i)) ∧ z = ym_action (pair k r) x q c → z = ym_action (pair k r) x q c ∧ ((k = kind_read ∧ x = empty_class) ∨ k = kind_write) ∧ ((x ⊆ ym_before (bytes_cat S N W) i ∧ q ⊆ ym_before (bytes_cat S N W) i) ∧ (c ⊆ ym_before (bytes_cat S N W) i ∧ c ⊆ c))" (by taut a3))
-				(b8 #"(((k = kind_read ∧ x = empty_class) ∨ k = kind_write) ∧ ((x ⊆ ym_before (bytes_cat S N W) i ∧ q ⊆ ym_before (bytes_cat S N W) i) ∧ c ⊆ ym_before (bytes_cat S N W) i)) ∧ z = ym_action (pair k r) x q c → ym_action_ok z (ym_before (bytes_cat S N W) i) c" (by exi b7 k r x q c))
-				(b9 #"((k = kind_read ∧ x = empty_class) ∨ k = kind_write) ∧ ((x ⊆ ym_before (bytes_cat S N W) i ∧ q ⊆ ym_before (bytes_cat S N W) i) ∧ c ⊆ ym_before (bytes_cat S N W) i) → (∃ r z = ym_action (pair k r) x q c → ym_action_ok z (ym_before (bytes_cat S N W) i) c)" (!! opsElim r (exp b8)))
-				(b #"(ym_deps_ok D c S N ∧ ym_adds W M k x q c) ∧ (((k = kind_read ∧ x = empty_class) ∨ k = kind_write) ∧ ((x ⊆ range_class D ∧ q ⊆ range_class D) ∧ range_class E ⊆ ym_loads (bytes_cat S N W))) → (bytes_at W j z ∧ pAdd N j = i → ym_action_ok z (ym_before (bytes_cat S N W) i) c)" (by taut s1 s2 b1 b2 b3 b4 b5 b6 b9))
-				(bb #"(ym_deps_ok D c S N ∧ ym_adds W M k x q c) ∧ (((k = kind_read ∧ x = empty_class) ∨ k = kind_write) ∧ ((x ⊆ range_class D ∧ q ⊆ range_class D) ∧ range_class E ⊆ ym_loads (bytes_cat S N W))) → (∃ j (bytes_at W j z ∧ pAdd N j = i) → ym_action_ok z (ym_before (bytes_cat S N W) i) c)" (!! opsElim j b))
-				(a #"(ym_deps_ok D c S N ∧ ym_adds W M k x q c) ∧ (((k = kind_read ∧ x = empty_class) ∨ k = kind_write) ∧ ((x ⊆ range_class D ∧ q ⊆ range_class D) ∧ range_class E ⊆ ym_loads (bytes_cat S N W))) → (bytes_at (bytes_cat S N W) i z → ym_action_ok z (ym_before (bytes_cat S N W) i) c)" (by taut sp a1 a2 a3 a4 bb))
+				(b2 #"ym_loads S ⊆ ym_before (bytes_cat S N W) i ∧ c ⊆ c → ym_action_ok z (ym_loads S) c → ym_action_ok z (ym_before (bytes_cat S N W) i) c" ym_action_ok_mono)
+				(b3 #"ym_good z (ym_loads S) c → ym_action_ok z (ym_loads S) c ∧ ym_ctrl z = c" Lid)
+				(b #"ym_deps_ok D c S N ∧ ym_adds W M (ym_loads S) c → (bytes_at W j z ∧ pAdd N j = i → ym_action_ok z (ym_before (bytes_cat S N W) i) c)" (by taut s1 s2 b1 b2 b3 a3))
+				(bb #"ym_deps_ok D c S N ∧ ym_adds W M (ym_loads S) c → (∃ j (bytes_at W j z ∧ pAdd N j = i) → ym_action_ok z (ym_before (bytes_cat S N W) i) c)" (!! opsElim j b))
+				(a #"(ym_deps_ok D c S N ∧ ym_adds W M (ym_loads S) c) ∧ range_class E ⊆ ym_loads (bytes_cat S N W) → (bytes_at (bytes_cat S N W) i z → ym_action_ok z (ym_before (bytes_cat S N W) i) c)" (by taut sp a1 a2 a3 a4 bb))
 				(sy #"bytes_at (bytes_cat S N W) i y ↔ bytes_at S i y ∨ ∃ p (bytes_at W p y ∧ pAdd N p = i)" (!! bytes_catAt p))
 				(sz #"bytes_at (bytes_cat S N W) j z ↔ bytes_at S j z ∨ ∃ p (bytes_at W p z ∧ pAdd N p = j)" (!! bytes_catAt p))
 				(y1 #"ym_deps_ok D c S N → bytes_at S i y → ym_action_ok y (ym_before S i) c" ym_ok_action)
 				(y2 #"ym_action_ok y (ym_before S i) c → ym_ctrl y ⊆ c" ym_ctrl_ok)
-				(y3 #"ym_adds W M k x q c → bytes_at W p y → ym_ctrl y = c" ym_ctrl_adds)
+				(y3 #"ym_adds W M (ym_loads S) c → bytes_at W p y → ym_ctrl y = c" ym_ctrl_adds)
 				(y4 #"ym_ctrl y = c → ym_ctrl y ⊆ c" sub_of_eq)
-				(y5 #"ym_adds W M k x q c → (bytes_at W p y ∧ pAdd N p = i → ym_ctrl y ⊆ c)" (by taut y3 y4))
-				(y6 #"ym_adds W M k x q c → (∃ p (bytes_at W p y ∧ pAdd N p = i) → ym_ctrl y ⊆ c)" (!! opsElim p y5))
-				(ay #"ym_deps_ok D c S N ∧ ym_adds W M k x q c → (bytes_at (bytes_cat S N W) i y → ym_ctrl y ⊆ c)" (by taut sy y1 y2 y6))
+				(y5 #"ym_adds W M (ym_loads S) c → (bytes_at W p y ∧ pAdd N p = i → ym_ctrl y ⊆ c)" (by taut y3 y4))
+				(y6 #"ym_adds W M (ym_loads S) c → (∃ p (bytes_at W p y ∧ pAdd N p = i) → ym_ctrl y ⊆ c)" (!! opsElim p y5))
+				(ay #"ym_deps_ok D c S N ∧ ym_adds W M (ym_loads S) c → (bytes_at (bytes_cat S N W) i y → ym_ctrl y ⊆ c)" (by taut sy y1 y2 y6))
 				(o #"ym_deps_ok D c S N → bytes_at S i y ∧ bytes_at S j z ∧ paLT i j → ym_ctrl y ⊆ ym_ctrl z" ym_ok_ctrl)
-				(n0 #"ym_adds W M k x q c → bytes_at W p z → ym_ctrl z = c" ym_ctrl_adds)
-				(n1 #"ym_adds W M k x q c → (bytes_at W p z ∧ pAdd N p = j → ym_ctrl z = c)" (by taut n0))
-				(n2 #"ym_adds W M k x q c → (∃ p (bytes_at W p z ∧ pAdd N p = j) → ym_ctrl z = c)" (!! opsElim p n1))
+				(n0 #"ym_adds W M (ym_loads S) c → bytes_at W p z → ym_ctrl z = c" ym_ctrl_adds)
+				(n1 #"ym_adds W M (ym_loads S) c → (bytes_at W p z ∧ pAdd N p = j → ym_ctrl z = c)" (by taut n0))
+				(n2 #"ym_adds W M (ym_loads S) c → (∃ p (bytes_at W p z ∧ pAdd N p = j) → ym_ctrl z = c)" (!! opsElim p n1))
 				(n3 #"ym_ctrl z = c → (ym_ctrl y ⊆ ym_ctrl z ↔ ym_ctrl y ⊆ c)" (by congr))
 				(r0 #"(seq_of S N seq_univ ∧ seq_of W M seq_univ) ∧ (bytes_at W p y ∧ pAdd N p = i) → bytes_at S j z → ¬ paLT i j" ym_new_late)
 				(r1 #"seq_of S N seq_univ ∧ seq_of W M seq_univ → (bytes_at W p y ∧ pAdd N p = i → bytes_at S j z → ¬ paLT i j)" (by taut r0))
 				(r2 #"seq_of S N seq_univ ∧ seq_of W M seq_univ → (∃ p (bytes_at W p y ∧ pAdd N p = i) → bytes_at S j z → ¬ paLT i j)" (!! opsElim p r1))
-				(s4 #"ym_adds W M k x q c → seq_of W M seq_univ" (by taut s2))
-				(d #"(ym_deps_ok D c S N ∧ ym_adds W M k x q c) ∧ (((k = kind_read ∧ x = empty_class) ∨ k = kind_write) ∧ ((x ⊆ range_class D ∧ q ⊆ range_class D) ∧ range_class E ⊆ ym_loads (bytes_cat S N W))) → (bytes_at (bytes_cat S N W) i y ∧ bytes_at (bytes_cat S N W) j z ∧ paLT i j → ym_ctrl y ⊆ ym_ctrl z)" (by taut s1 s4 sy sz ay o n2 n3 r2))
+				(s4 #"ym_adds W M (ym_loads S) c → seq_of W M seq_univ" (by taut s2))
+				(d #"(ym_deps_ok D c S N ∧ ym_adds W M (ym_loads S) c) ∧ range_class E ⊆ ym_loads (bytes_cat S N W) → (bytes_at (bytes_cat S N W) i y ∧ bytes_at (bytes_cat S N W) j z ∧ paLT i j → ym_ctrl y ⊆ ym_ctrl z)" (by taut s1 s4 sy sz ay o n2 n3 r2))
 				(!! ym_ok_of i j y z s a d)))
-		(theorem F ym_append_sets ((D S N W M E K X Q class) (c set) (hk #"is_set K") (hx #"is_set X") (hq #"is_set Q"))
-			#"(ym_deps_ok D c S N ∧ ym_adds W M K X Q c) ∧ (((K = kind_read ∧ X = empty_class) ∨ K = kind_write) ∧ ((X ⊆ range_class D ∧ Q ⊆ range_class D) ∧ range_class E ⊆ ym_loads (bytes_cat S N W))) → ym_deps_ok E c (bytes_cat S N W) (pAdd N M)"
-			(proof
-				(a #"(ym_deps_ok D c S N ∧ ym_adds W M k x q c) ∧ (((k = kind_read ∧ x = empty_class) ∨ k = kind_write) ∧ ((x ⊆ range_class D ∧ q ⊆ range_class D) ∧ range_class E ⊆ ym_loads (bytes_cat S N W))) → ym_deps_ok E c (bytes_cat S N W) (pAdd N M)" ym_append)
-				(e #"(k = K ∧ x = X) ∧ q = Q → ((ym_deps_ok D c S N ∧ ym_adds W M k x q c) ∧ (((k = kind_read ∧ x = empty_class) ∨ k = kind_write) ∧ ((x ⊆ range_class D ∧ q ⊆ range_class D) ∧ range_class E ⊆ ym_loads (bytes_cat S N W))) ↔ (ym_deps_ok D c S N ∧ ym_adds W M K X Q c) ∧ (((K = kind_read ∧ X = empty_class) ∨ K = kind_write) ∧ ((X ⊆ range_class D ∧ Q ⊆ range_class D) ∧ range_class E ⊆ ym_loads (bytes_cat S N W))))" (by congr))
-				(f #"(k = K ∧ x = X) ∧ q = Q → ((ym_deps_ok D c S N ∧ ym_adds W M K X Q c) ∧ (((K = kind_read ∧ X = empty_class) ∨ K = kind_write) ∧ ((X ⊆ range_class D ∧ Q ⊆ range_class D) ∧ range_class E ⊆ ym_loads (bytes_cat S N W))) → ym_deps_ok E c (bytes_cat S N W) (pAdd N M))" (by taut a e))
-				(ax_mp hk (!! eex k (!! opsUse x (La1i hx) (!! opsUse q (La1i hq) f))))))
-		(theorem F ym_new_sets ((S N W M X Q class) (c set) (hx #"is_set X") (hq #"is_set Q")) #"ym_adds W M kind_read X Q c → ym_new N M ⊆ ym_loads (bytes_cat S N W)"
-			(proof
-				(a #"ym_adds W M kind_read x q c → ym_new N M ⊆ ym_loads (bytes_cat S N W)" ym_new_loads)
-				(e #"x = X ∧ q = Q → (ym_adds W M kind_read x q c ↔ ym_adds W M kind_read X Q c)" (by congr))
-				(f #"x = X ∧ q = Q → (ym_adds W M kind_read X Q c → ym_new N M ⊆ ym_loads (bytes_cat S N W))" (by taut a e))
-				(ax_mp hx (!! eex x (!! opsUse q (La1i hq) f)))))
 		# The kinds of steps
 		(theorem F ym_size_nat ((K class)) #"ym_size K → pNat K"
 			(proof
@@ -566,8 +697,6 @@
 				(h #"ym_access P K L O → (ym_size K ∧ ym_size L) ∧ (¬ O = ord_na → L = K) ∧ ∃ n (finiteNat n ∧ P = pMul L n) ∧ ¬ paLT word_mod64 (pAdd P K)" Lid)
 				(s #"ym_size K → pNat K" ym_size_nat)
 				(by taut h s)))
-		(theorem F ym_read_set () #"is_set kind_read" (proof (s #"xSet mz" (xSetN pZeroNat)) s))
-		(theorem F ym_write_set () #"is_set kind_write" (proof (s #"xSet (ms mz)" (xSetN (pSuccNat pZeroNat))) s))
 		(theorem F ym_let_quiet ((R G E class) (u d c t n x j set)) #"ym_deps_ok d c t n → R ⊆ range_class d ∧ u = ym_state G (ym_deps_set d x R) c E t n j → ym_inv u"
 			(proof
 				(s #"ym_deps_ok d c t n → seq_of t n seq_univ ∧ (range_class d ⊆ ym_loads t ∧ c ⊆ ym_loads t)" ym_ok_seq)
@@ -577,37 +706,193 @@
 				(q #"ym_deps_ok d c t n ∧ ((range_class (ym_deps_set d x R) ⊆ ym_loads t ∧ c ⊆ ym_loads t) ∧ c ⊆ c) → ym_deps_ok (ym_deps_set d x R) c t n" ym_quiet)
 				(i #"ym_deps_ok (ym_deps_set d x R) c t n ∧ u = ym_state G (ym_deps_set d x R) c E t n j → ym_inv u" (ym_inv_of set_is_set))
 				(by taut s r m c0 q i)))
+		(theorem F ym_deps_in ((d c t n a set)) #"ym_deps_ok d c t n → ym_deps d a ⊆ ym_loads t ∧ c ⊆ ym_loads t"
+			(proof
+				(s #"ym_deps_ok d c t n → seq_of t n seq_univ ∧ (range_class d ⊆ ym_loads t ∧ c ⊆ ym_loads t)" ym_ok_seq)
+				(e #"ym_deps d a ⊆ range_class d" ym_deps_range)
+				(r #"ym_deps d a ⊆ range_class d ∧ range_class d ⊆ ym_loads t → ym_deps d a ⊆ ym_loads t" sub_trans)
+				(by taut s e r)))
+		(theorem F ym_range_cat ((W class) (d c t n set)) #"ym_deps_ok d c t n → range_class d ⊆ ym_loads (bytes_cat t n W)"
+			(proof
+				(s #"ym_deps_ok d c t n → seq_of t n seq_univ ∧ (range_class d ⊆ ym_loads t ∧ c ⊆ ym_loads t)" ym_ok_seq)
+				(lc #"ym_loads t ⊆ ym_loads (bytes_cat t n W)" ym_loads_cat)
+				(lt #"range_class d ⊆ ym_loads t ∧ ym_loads t ⊆ ym_loads (bytes_cat t n W) → range_class d ⊆ ym_loads (bytes_cat t n W)" sub_trans)
+				(by taut s lc lt)))
+		# The actions `W`, the first `I` of which are loads that make the new name
+		(theorem F ym_let_adds ((G W M I class) (u d c e t n x j set))
+			#"ym_deps_ok d c t n → (ym_adds W M (ym_loads t) c ∧ ym_new n I ⊆ ym_loads (bytes_cat t n W)) ∧ u = ym_state G (ym_deps_set d x (ym_new n I)) c e (bytes_cat t n W) (pAdd n M) j → ym_inv u"
+			(proof
+				(s #"ym_deps_ok d c t n → range_class d ⊆ ym_loads (bytes_cat t n W)" ym_range_cat)
+				(r #"range_class d ⊆ ym_loads (bytes_cat t n W) ∧ ym_new n I ⊆ ym_loads (bytes_cat t n W) → range_class (ym_deps_set d x (ym_new n I)) ⊆ ym_loads (bytes_cat t n W)" ym_set_range)
+				(f #"(ym_deps_ok d c t n ∧ ym_adds W M (ym_loads t) c) ∧ range_class (ym_deps_set d x (ym_new n I)) ⊆ ym_loads (bytes_cat t n W) → ym_deps_ok (ym_deps_set d x (ym_new n I)) c (bytes_cat t n W) (pAdd n M)" ym_append)
+				(i #"ym_deps_ok (ym_deps_set d x (ym_new n I)) c (bytes_cat t n W) (pAdd n M) ∧ u = ym_state G (ym_deps_set d x (ym_new n I)) c e (bytes_cat t n W) (pAdd n M) j → ym_inv u" (ym_inv_of set_is_set))
+				(by taut s r f i)))
+		(theorem F ym_do_adds ((W M class) (u g d c e t n j set))
+			#"ym_deps_ok d c t n → ym_adds W M (ym_loads t) c ∧ u = ym_state g d c e (bytes_cat t n W) (pAdd n M) j → ym_inv u"
+			(proof
+				(s #"ym_deps_ok d c t n → range_class d ⊆ ym_loads (bytes_cat t n W)" ym_range_cat)
+				(f #"(ym_deps_ok d c t n ∧ ym_adds W M (ym_loads t) c) ∧ range_class d ⊆ ym_loads (bytes_cat t n W) → ym_deps_ok d c (bytes_cat t n W) (pAdd n M)" ym_append)
+				(i #"ym_deps_ok d c (bytes_cat t n W) (pAdd n M) ∧ u = ym_state g d c e (bytes_cat t n W) (pAdd n M) j → ym_inv u" (ym_inv_of set_is_set))
+				(by taut s f i)))
 		(theorem F ym_let_load ((G class) (u d c e t n x j a p k o y w m l set))
 			#"ym_deps_ok d c t n → ym_access p k l o → yb_bits (pMul u8 k) y ∧ ym_actions kind_read p k o y empty_class (ym_deps d a) c w m ∧ u = ym_state G (ym_deps_set d x (ym_new n m)) c e (bytes_cat t n w) (pAdd n m) j → ym_inv u"
 			(proof
 				(nk #"ym_access p k l o → pNat k" ym_access_nat)
-				(b #"ym_actions kind_read p k o y empty_class (ym_deps d a) c w m → pNat k ∧ pNat y → ym_adds w m kind_read empty_class (ym_deps d a) c" ym_adds_actions)
-				(s #"ym_deps_ok d c t n → seq_of t n seq_univ ∧ (range_class d ⊆ ym_loads t ∧ c ⊆ ym_loads t)" ym_ok_seq)
-				(lc #"ym_loads t ⊆ ym_loads (bytes_cat t n w)" ym_loads_cat)
-				(lt #"range_class d ⊆ ym_loads t ∧ ym_loads t ⊆ ym_loads (bytes_cat t n w) → range_class d ⊆ ym_loads (bytes_cat t n w)" sub_trans)
-				(nw #"ym_adds w m kind_read empty_class (ym_deps d a) c → ym_new n m ⊆ ym_loads (bytes_cat t n w)" (ym_new_sets empty_is_set ym_deps_set_is_set))
-				(r #"range_class d ⊆ ym_loads (bytes_cat t n w) ∧ ym_new n m ⊆ ym_loads (bytes_cat t n w) → range_class (ym_deps_set d x (ym_new n m)) ⊆ ym_loads (bytes_cat t n w)" ym_set_range)
-				(e1 #"empty_class ⊆ range_class d" empty_sub)
-				(e2 #"ym_deps d a ⊆ range_class d" ym_deps_range)
+				(v #"ym_deps_ok d c t n → ym_deps d a ⊆ ym_loads t ∧ c ⊆ ym_loads t" ym_deps_in)
+				(e0 #"empty_class ⊆ ym_loads t" empty_sub)
 				(k0 #"kind_read = kind_read" mEqId)
 				(k1 #"empty_class = empty_class" mEqId)
-				(f #"(ym_deps_ok d c t n ∧ ym_adds w m kind_read empty_class (ym_deps d a) c) ∧ (((kind_read = kind_read ∧ empty_class = empty_class) ∨ kind_read = kind_write) ∧ ((empty_class ⊆ range_class d ∧ ym_deps d a ⊆ range_class d) ∧ range_class (ym_deps_set d x (ym_new n m)) ⊆ ym_loads (bytes_cat t n w))) → ym_deps_ok (ym_deps_set d x (ym_new n m)) c (bytes_cat t n w) (pAdd n m)" (ym_append_sets ym_read_set empty_is_set ym_deps_set_is_set))
-				(i #"ym_deps_ok (ym_deps_set d x (ym_new n m)) c (bytes_cat t n w) (pAdd n m) ∧ u = ym_state G (ym_deps_set d x (ym_new n m)) c e (bytes_cat t n w) (pAdd n m) j → ym_inv u" (ym_inv_of set_is_set))
-				(by taut nk (yb_bits (pMul u8 k) y) b s lc lt nw r e1 e2 k0 k1 f i)))
+				(h #"ym_shape kind_read excl_no empty_class (ym_deps d a)" (by taut k0 k1 (ym_shape kind_read excl_no empty_class (ym_deps d a))))
+				(b0 #"ym_actions kind_read p k o y empty_class (ym_deps d a) c w m → (pNat k ∧ pNat y) ∧ (ym_shape kind_read excl_no empty_class (ym_deps d a) ∧ ((empty_class ⊆ ym_loads t ∧ ym_deps d a ⊆ ym_loads t) ∧ c ⊆ ym_loads t)) → ym_adds w m (ym_loads t) c"
+					(ym_adds_actions ym_read_set empty_is_set ym_deps_set_is_set))
+				(b #"ym_deps_ok d c t n → ym_access p k l o → yb_bits (pMul u8 k) y ∧ ym_actions kind_read p k o y empty_class (ym_deps d a) c w m → ym_adds w m (ym_loads t) c" (by taut nk v e0 h b0 (yb_bits (pMul u8 k) y)))
+				(q #"ym_adds w m (ym_loads t) c → seq_of w m seq_univ ∧ (bytes_at w i z → ym_good z (ym_loads t) c)" ym_adds_at)
+				(r #"seq_of w m seq_univ → word_below m i → ∃ z bytes_at w i z" (!! seq_total z))
+				(o1 #"ym_actions kind_read p k o y empty_class (ym_deps d a) c w m → bytes_at w i z → ym_of_kind z kind_read" (ym_kind_actions empty_is_set ym_deps_set_is_set set_is_set))
+				(o2 #"ym_actions kind_read p k o y empty_class (ym_deps d a) c w m → (bytes_at w i z → bytes_at w i z ∧ ym_of_kind z kind_read)" (by taut o1))
+				(o3 #"ym_actions kind_read p k o y empty_class (ym_deps d a) c w m → (∃ z bytes_at w i z → ∃ z (bytes_at w i z ∧ ym_of_kind z kind_read))" (!! eximd z o2))
+				(o4 #"ym_adds w m (ym_loads t) c ∧ ym_actions kind_read p k o y empty_class (ym_deps d a) c w m → (word_below m i → ∃ z (bytes_at w i z ∧ ym_of_kind z kind_read))" (by taut q r o3))
+				(nw #"ym_adds w m (ym_loads t) c ∧ ym_actions kind_read p k o y empty_class (ym_deps d a) c w m → ym_new n m ⊆ ym_loads (bytes_cat t n w)" (!! ym_new_loads i z o4))
+				(f #"ym_deps_ok d c t n → (ym_adds w m (ym_loads t) c ∧ ym_new n m ⊆ ym_loads (bytes_cat t n w)) ∧ u = ym_state G (ym_deps_set d x (ym_new n m)) c e (bytes_cat t n w) (pAdd n m) j → ym_inv u" ym_let_adds)
+				(by taut b nw f)))
 		(theorem F ym_do_store ((u g d c e t n j a b p k o y w m l set))
 			#"ym_deps_ok d c t n → ym_access p k l o → yb_bits (pMul u8 k) y → ym_actions kind_write p k o y (ym_deps d b) (ym_deps d a) c w m ∧ u = ym_state g d c e (bytes_cat t n w) (pAdd n m) j → ym_inv u"
 			(proof
 				(nk #"ym_access p k l o → pNat k" ym_access_nat)
-				(b0 #"ym_actions kind_write p k o y (ym_deps d b) (ym_deps d a) c w m → pNat k ∧ pNat y → ym_adds w m kind_write (ym_deps d b) (ym_deps d a) c" ym_adds_actions)
-				(s #"ym_deps_ok d c t n → seq_of t n seq_univ ∧ (range_class d ⊆ ym_loads t ∧ c ⊆ ym_loads t)" ym_ok_seq)
-				(lc #"ym_loads t ⊆ ym_loads (bytes_cat t n w)" ym_loads_cat)
-				(lt #"range_class d ⊆ ym_loads t ∧ ym_loads t ⊆ ym_loads (bytes_cat t n w) → range_class d ⊆ ym_loads (bytes_cat t n w)" sub_trans)
-				(e1 #"ym_deps d b ⊆ range_class d" ym_deps_range)
-				(e2 #"ym_deps d a ⊆ range_class d" ym_deps_range)
+				(v1 #"ym_deps_ok d c t n → ym_deps d a ⊆ ym_loads t ∧ c ⊆ ym_loads t" ym_deps_in)
+				(v2 #"ym_deps_ok d c t n → ym_deps d b ⊆ ym_loads t ∧ c ⊆ ym_loads t" ym_deps_in)
 				(k0 #"kind_write = kind_write" mEqId)
-				(f #"(ym_deps_ok d c t n ∧ ym_adds w m kind_write (ym_deps d b) (ym_deps d a) c) ∧ (((kind_write = kind_read ∧ ym_deps d b = empty_class) ∨ kind_write = kind_write) ∧ ((ym_deps d b ⊆ range_class d ∧ ym_deps d a ⊆ range_class d) ∧ range_class d ⊆ ym_loads (bytes_cat t n w))) → ym_deps_ok d c (bytes_cat t n w) (pAdd n m)" (ym_append_sets ym_write_set ym_deps_set_is_set ym_deps_set_is_set))
-				(i #"ym_deps_ok d c (bytes_cat t n w) (pAdd n m) ∧ u = ym_state g d c e (bytes_cat t n w) (pAdd n m) j → ym_inv u" (ym_inv_of set_is_set))
-				(by taut nk (yb_bits (pMul u8 k) y) b0 s lc lt e1 e2 k0 f i)))
+				(h #"ym_shape kind_write excl_no (ym_deps d b) (ym_deps d a)" (by taut k0 (ym_shape kind_write excl_no (ym_deps d b) (ym_deps d a))))
+				(b0 #"ym_actions kind_write p k o y (ym_deps d b) (ym_deps d a) c w m → (pNat k ∧ pNat y) ∧ (ym_shape kind_write excl_no (ym_deps d b) (ym_deps d a) ∧ ((ym_deps d b ⊆ ym_loads t ∧ ym_deps d a ⊆ ym_loads t) ∧ c ⊆ ym_loads t)) → ym_adds w m (ym_loads t) c"
+					(ym_adds_actions ym_write_set ym_deps_set_is_set ym_deps_set_is_set))
+				(f #"ym_deps_ok d c t n → ym_adds w m (ym_loads t) c ∧ u = ym_state g d c e (bytes_cat t n w) (pAdd n m) j → ym_inv u" ym_do_adds)
+				(by taut nk (yb_bits (pMul u8 k) y) v1 v2 h b0 f)))
+		# The 1 or 2 actions `Q` of an update, the 1st of which is a load
+		(def F local ym_ex ((T P K O Y D A C class)) class #"ym_action (ym_label_ex T (ym_word P K) O Y) D A C")
+		(def F local ym_rmw_way ((F D C A K B P Y H M Q class) (dummy t o r w z set)) wff
+			#"∃ t ∃ o ∃ r ∃ w ∃ z ((F = ym_rmw t A K B o ∧ ym_update_orders o r w ∧ ym_combine t (pMul u8 K) Y H z) ∧ (M = u2 ∧ Q = ym_two (ym_ex kind_read P K r Y empty_class (ym_deps D A) C) (ym_ex kind_write P K w z (ym_deps D B) (ym_deps D A) C)))")
+		(def F local ym_cas_does ((D C2 C A K B P Y H Z R W T M Q class)) wff
+			#"(Y = H ∧ M = u2 ∧ Q = ym_two (ym_ex kind_read P K R Y (ym_deps D B) (ym_deps D A) C) (ym_ex kind_write P K W Z (ym_deps D C2) (ym_deps D A) C)) ∨ (¬ Y = H ∧ M = u1 ∧ Q = bytes_one (ym_ex kind_read P K T Y (ym_deps D B) (ym_deps D A) C))")
+		(def F local ym_cas_way ((G F D C A K B P Y H M Q class) (dummy c o t z r w set)) wff
+			#"∃ c ∃ o ∃ t ∃ z ((F = ym_cas A K B c o t ∧ (t = ord_rlx ∨ t = ord_acq)) ∧ (yb_at G c (yb_bv (pMul u8 K)) z ∧ yb_bits (pMul u8 K) z ∧ ∃ r ∃ w (ym_update_orders o r w ∧ ym_cas_does D c C A K B P Y H z r w t M Q)))")
+		(theorem F ym_update_ways ((M G D C E S N X F J U class) (bound a k b p y h m q set))
+			#"ym_update_step M G D C E S N X F J U ↔ ∃ a ∃ k ∃ b ∃ p ∃ y ∃ h ((yb_at G a (yb_bv u40) p ∧ yb_at G b (yb_bv (pMul u8 k)) h) ∧ (ym_access p k k ord_rlx ∧ ym_mapped M p k) ∧ yb_bits (pMul u8 k) y ∧ ∃ m ∃ q ((ym_rmw_way F D C a k b p y h m q ∨ ym_cas_way G F D C a k b p y h m q) ∧ U = ym_state (yb_set G X (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set D X (ym_new N u1)) C E (bytes_cat S N q) (pAdd N m) J))"
+			(proof Lbiid))
+		(def F local ym_updated ((M Q S N C class)) wff #"ym_adds Q M (ym_loads S) C ∧ ym_new N u1 ⊆ ym_loads (bytes_cat S N Q)")
+		(theorem F ym_below_one ((i set)) #"word_below u1 i → i = mz"
+			(proof
+				(o #"pNat i → paLT i (ms mz) → i = mz" ordLtOne)
+				(e #"ms mz = u1" (by lia))
+				(c #"ms mz = u1 → (paLT i (ms mz) ↔ paLT i u1)" (by congr))
+				(f #"finiteNat i → pNat i" indNatCv)
+				(d #"word_below u1 i → finiteNat i ∧ paLT i u1" Lid)
+				(by taut o e c f d)))
+		(theorem F ym_first_load ((bound i z set) (Q A class) (t n set) (hs #"is_set A") (h #"i = mz ∧ z = A → bytes_at Q i z ∧ ym_of_kind z kind_read"))
+			#"ym_new n u1 ⊆ ym_loads (bytes_cat t n Q)"
+			(proof
+				(o #"word_below u1 i → i = mz" ym_below_one)
+				(a #"z = A ∧ word_below u1 i → bytes_at Q i z ∧ ym_of_kind z kind_read" (by taut o h))
+				(b #"z = A ∧ word_below u1 i → ∃ y (bytes_at Q i y ∧ ym_of_kind y kind_read)" (by exi a z))
+				(d #"T. → (word_below u1 i → ∃ y (bytes_at Q i y ∧ ym_of_kind y kind_read))" (La1i (ax_mp hs (!! eex z (exp b)))))
+				(ax_mp tru (!! ym_new_loads i y d))))
+		(theorem F ym_good_ex ((T X class) (z o v p k d a c t n set) (ht #"is_set T") (hx #"is_set X"))
+			#"ym_deps_ok d c t n → X ⊆ ym_loads t ∧ ym_shape T excl_yes X (ym_deps d a) → (z = ym_ex T p k o v X (ym_deps d a) c → ym_good z (ym_loads t) c)"
+			(proof
+				(g #"ym_shape T excl_yes X (ym_deps d a) ∧ ((X ⊆ ym_loads t ∧ ym_deps d a ⊆ ym_loads t) ∧ c ⊆ ym_loads t) → (z = ym_action (ym_label_ex T (ym_word p k) o v) X (ym_deps d a) c → ym_good z (ym_loads t) c)" (ym_good_label_ex ht ym_word_set hx ym_deps_set_is_set))
+				(i #"z = ym_ex T p k o v X (ym_deps d a) c → z = ym_action (ym_label_ex T (ym_word p k) o v) X (ym_deps d a) c" Lid)
+				(s #"ym_deps_ok d c t n → ym_deps d a ⊆ ym_loads t ∧ c ⊆ ym_loads t" ym_deps_in)
+				(by taut g i s)))
+		(theorem F ym_good_read ((X class) (z o v p k d a c t n set) (hx #"is_set X"))
+			#"ym_deps_ok d c t n → X ⊆ ym_loads t → (z = ym_ex kind_read p k o v X (ym_deps d a) c → ym_good z (ym_loads t) c)"
+			(proof
+				(g #"ym_deps_ok d c t n → X ⊆ ym_loads t ∧ ym_shape kind_read excl_yes X (ym_deps d a) → (z = ym_ex kind_read p k o v X (ym_deps d a) c → ym_good z (ym_loads t) c)" (ym_good_ex ym_read_set hx))
+				(k0 #"kind_read = kind_read" mEqId)
+				(k1 #"excl_yes = excl_yes" mEqId)
+				(h #"ym_shape kind_read excl_yes X (ym_deps d a)" (by taut k0 k1 (ym_shape kind_read excl_yes X (ym_deps d a))))
+				(by taut g h)))
+		(theorem F ym_kind_read ((X class) (z o v p k d a c set) (hx #"is_set X")) #"z = ym_ex kind_read p k o v X (ym_deps d a) c → ym_of_kind z kind_read"
+			(proof (h #"z = ym_action (ym_label_ex kind_read (ym_word p k) o v) X (ym_deps d a) c → ym_of_kind z kind_read" (ym_kind_label_ex hx ym_deps_set_is_set set_is_set)) h))
+		(theorem F ym_two_updated ((X V class) (d c t n a p k r w y z set) (hx #"is_set X") (hv #"is_set V"))
+			#"ym_deps_ok d c t n → X ⊆ ym_loads t ∧ V ⊆ ym_loads t → ym_updated u2 (ym_two (ym_ex kind_read p k r y X (ym_deps d a) c) (ym_ex kind_write p k w z V (ym_deps d a) c)) t n c"
+			(proof
+				(a1 #"ym_deps_ok d c t n → X ⊆ ym_loads t → (i = ym_ex kind_read p k r y X (ym_deps d a) c → ym_good i (ym_loads t) c)" (ym_good_read hx))
+				(k0 #"kind_write = kind_write" mEqId)
+				(h #"ym_shape kind_write excl_yes V (ym_deps d a)" (by taut k0 (ym_shape kind_write excl_yes V (ym_deps d a))))
+				(a2 #"ym_deps_ok d c t n → V ⊆ ym_loads t ∧ ym_shape kind_write excl_yes V (ym_deps d a) → (i = ym_ex kind_write p k w z V (ym_deps d a) c → ym_good i (ym_loads t) c)" (ym_good_ex ym_write_set hv))
+				(b1 #"ym_deps_ok d c t n ∧ (X ⊆ ym_loads t ∧ V ⊆ ym_loads t) → (i = ym_ex kind_read p k r y X (ym_deps d a) c → ym_good i (ym_loads t) c)" (by taut a1))
+				(b2 #"ym_deps_ok d c t n ∧ (X ⊆ ym_loads t ∧ V ⊆ ym_loads t) → (i = ym_ex kind_write p k w z V (ym_deps d a) c → ym_good i (ym_loads t) c)" (by taut a2 h))
+				(e #"ym_deps_ok d c t n ∧ (X ⊆ ym_loads t ∧ V ⊆ ym_loads t) → ym_adds (ym_two (ym_ex kind_read p k r y X (ym_deps d a) c) (ym_ex kind_write p k w z V (ym_deps d a) c)) u2 (ym_loads t) c" (!! ym_adds_two i ym_action_set ym_action_set b1 b2))
+				(m #"bytes_at (ym_two (ym_ex kind_read p k r y X (ym_deps d a) c) (ym_ex kind_write p k w z V (ym_deps d a) c)) j i ↔ (j = mz ∧ i = ym_ex kind_read p k r y X (ym_deps d a) c) ∨ (j = u1 ∧ i = ym_ex kind_write p k w z V (ym_deps d a) c)" ym_two_at)
+				(q #"i = ym_ex kind_read p k r y X (ym_deps d a) c → ym_of_kind i kind_read" (ym_kind_read hx))
+				(f #"j = mz ∧ i = ym_ex kind_read p k r y X (ym_deps d a) c → bytes_at (ym_two (ym_ex kind_read p k r y X (ym_deps d a) c) (ym_ex kind_write p k w z V (ym_deps d a) c)) j i ∧ ym_of_kind i kind_read" (by taut m q))
+				(g #"ym_new n u1 ⊆ ym_loads (bytes_cat t n (ym_two (ym_ex kind_read p k r y X (ym_deps d a) c) (ym_ex kind_write p k w z V (ym_deps d a) c)))" (!! ym_first_load j i ym_action_set f))
+				(by taut e g (ym_updated u2 (ym_two (ym_ex kind_read p k r y X (ym_deps d a) c) (ym_ex kind_write p k w z V (ym_deps d a) c)) t n c))))
+		(theorem F ym_one_updated ((X class) (d c t n a p k r y set) (hx #"is_set X"))
+			#"ym_deps_ok d c t n → X ⊆ ym_loads t → ym_updated u1 (bytes_one (ym_ex kind_read p k r y X (ym_deps d a) c)) t n c"
+			(proof
+				(a1 #"ym_deps_ok d c t n → X ⊆ ym_loads t → (i = ym_ex kind_read p k r y X (ym_deps d a) c → ym_good i (ym_loads t) c)" (ym_good_read hx))
+				(b1 #"ym_deps_ok d c t n ∧ X ⊆ ym_loads t → (i = ym_ex kind_read p k r y X (ym_deps d a) c → ym_good i (ym_loads t) c)" (by taut a1))
+				(e #"ym_deps_ok d c t n ∧ X ⊆ ym_loads t → ym_adds (bytes_one (ym_ex kind_read p k r y X (ym_deps d a) c)) u1 (ym_loads t) c" (!! ym_adds_one i ym_action_set b1))
+				(m #"bytes_at (bytes_one (ym_ex kind_read p k r y X (ym_deps d a) c)) j i ↔ j = mz ∧ i = ym_ex kind_read p k r y X (ym_deps d a) c" bytes_oneAt)
+				(q #"i = ym_ex kind_read p k r y X (ym_deps d a) c → ym_of_kind i kind_read" (ym_kind_read hx))
+				(f #"j = mz ∧ i = ym_ex kind_read p k r y X (ym_deps d a) c → bytes_at (bytes_one (ym_ex kind_read p k r y X (ym_deps d a) c)) j i ∧ ym_of_kind i kind_read" (by taut m q))
+				(g #"ym_new n u1 ⊆ ym_loads (bytes_cat t n (bytes_one (ym_ex kind_read p k r y X (ym_deps d a) c)))" (!! ym_first_load j i ym_action_set f))
+				(by taut e g (ym_updated u1 (bytes_one (ym_ex kind_read p k r y X (ym_deps d a) c)) t n c))))
+		(theorem F ym_rmw_updated ((d c t n f a k b p y h m q set)) #"ym_deps_ok d c t n → ym_rmw_way f d c a k b p y h m q → ym_updated m q t n c"
+			(proof
+				(e #"empty_class ⊆ ym_loads t" empty_sub)
+				(s #"ym_deps_ok d c t n → ym_deps d b ⊆ ym_loads t ∧ c ⊆ ym_loads t" ym_deps_in)
+				(u #"ym_deps_ok d c t n → empty_class ⊆ ym_loads t ∧ ym_deps d b ⊆ ym_loads t → ym_updated u2 (ym_two (ym_ex kind_read p k r y empty_class (ym_deps d a) c) (ym_ex kind_write p k w z (ym_deps d b) (ym_deps d a) c)) t n c"
+					(ym_two_updated empty_is_set ym_deps_set_is_set))
+				(j #"m = u2 ∧ q = ym_two (ym_ex kind_read p k r y empty_class (ym_deps d a) c) (ym_ex kind_write p k w z (ym_deps d b) (ym_deps d a) c) → (ym_updated m q t n c ↔ ym_updated u2 (ym_two (ym_ex kind_read p k r y empty_class (ym_deps d a) c) (ym_ex kind_write p k w z (ym_deps d b) (ym_deps d a) c)) t n c)" (by congr))
+				(g #"ym_deps_ok d c t n → ((f = ym_rmw t1 a k b o ∧ ym_update_orders o r w ∧ ym_combine t1 (pMul u8 k) y h z) ∧ (m = u2 ∧ q = ym_two (ym_ex kind_read p k r y empty_class (ym_deps d a) c) (ym_ex kind_write p k w z (ym_deps d b) (ym_deps d a) c)) → ym_updated m q t n c)" (by taut e s u j))
+				(!! opsElim t1 (!! opsElim o (!! opsElim r (!! opsElim w (!! opsElim z g)))))))
+		(theorem F ym_cas_updated0 ((d c2 c t n a k b p y h z r w o m q set)) #"ym_deps_ok d c t n → ym_cas_does d c2 c a k b p y h z r w o m q → ym_updated m q t n c"
+			(proof
+				(s #"ym_deps_ok d c t n → ym_deps d b ⊆ ym_loads t ∧ c ⊆ ym_loads t" ym_deps_in)
+				(s2 #"ym_deps_ok d c t n → ym_deps d c2 ⊆ ym_loads t ∧ c ⊆ ym_loads t" ym_deps_in)
+				(u #"ym_deps_ok d c t n → ym_deps d b ⊆ ym_loads t ∧ ym_deps d c2 ⊆ ym_loads t → ym_updated u2 (ym_two (ym_ex kind_read p k r y (ym_deps d b) (ym_deps d a) c) (ym_ex kind_write p k w z (ym_deps d c2) (ym_deps d a) c)) t n c"
+					(ym_two_updated ym_deps_set_is_set ym_deps_set_is_set))
+				(u1 #"ym_deps_ok d c t n → ym_deps d b ⊆ ym_loads t → ym_updated u1 (bytes_one (ym_ex kind_read p k o y (ym_deps d b) (ym_deps d a) c)) t n c" (ym_one_updated ym_deps_set_is_set))
+				(j #"m = u2 ∧ q = ym_two (ym_ex kind_read p k r y (ym_deps d b) (ym_deps d a) c) (ym_ex kind_write p k w z (ym_deps d c2) (ym_deps d a) c) → (ym_updated m q t n c ↔ ym_updated u2 (ym_two (ym_ex kind_read p k r y (ym_deps d b) (ym_deps d a) c) (ym_ex kind_write p k w z (ym_deps d c2) (ym_deps d a) c)) t n c)" (by congr))
+				(j1 #"m = u1 ∧ q = bytes_one (ym_ex kind_read p k o y (ym_deps d b) (ym_deps d a) c) → (ym_updated m q t n c ↔ ym_updated u1 (bytes_one (ym_ex kind_read p k o y (ym_deps d b) (ym_deps d a) c)) t n c)" (by congr))
+				(by taut s s2 u u1 j j1 (ym_cas_does d c2 c a k b p y h z r w o m q))))
+		(theorem F ym_cas_updated ((g d c t n f a k b p y h m q set)) #"ym_deps_ok d c t n → ym_cas_way g f d c a k b p y h m q → ym_updated m q t n c"
+			(proof
+				(i #"ym_deps_ok d c t n → ym_cas_does d c2 c a k b p y h z r w t1 m q → ym_updated m q t n c" ym_cas_updated0)
+				(l #"ym_deps_ok d c t n → (ym_update_orders o r w ∧ ym_cas_does d c2 c a k b p y h z r w t1 m q → ym_updated m q t n c)" (by taut i))
+				(l2 #"ym_deps_ok d c t n → (∃ r ∃ w (ym_update_orders o r w ∧ ym_cas_does d c2 c a k b p y h z r w t1 m q) → ym_updated m q t n c)" (!! opsElim r (!! opsElim w l)))
+				(l3 #"ym_deps_ok d c t n → ((f = ym_cas a k b c2 o t1 ∧ (t1 = ord_rlx ∨ t1 = ord_acq)) ∧ (yb_at g c2 (yb_bv (pMul u8 k)) z ∧ yb_bits (pMul u8 k) z ∧ ∃ r ∃ w (ym_update_orders o r w ∧ ym_cas_does d c2 c a k b p y h z r w t1 m q)) → ym_updated m q t n c)" (by taut l2))
+				(!! opsElim c2 (!! opsElim o (!! opsElim t1 (!! opsElim z l3))))))
+		(theorem F ym_inv_update ((M class) (g d c e t n x f j u set)) #"ym_deps_ok d c t n → ym_update_step M g d c e t n x f j u → ym_inv u"
+			(proof
+				(v #"ym_update_step M g d c e t n x f j u ↔ ∃ a ∃ k ∃ b ∃ p ∃ y ∃ h ((yb_at g a (yb_bv u40) p ∧ yb_at g b (yb_bv (pMul u8 k)) h) ∧ (ym_access p k k ord_rlx ∧ ym_mapped M p k) ∧ yb_bits (pMul u8 k) y ∧ ∃ m ∃ q ((ym_rmw_way f d c a k b p y h m q ∨ ym_cas_way g f d c a k b p y h m q) ∧ u = ym_state (yb_set g x (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set d x (ym_new n u1)) c e (bytes_cat t n q) (pAdd n m) j))" (!! ym_update_ways a k b p y h m q))
+				(r #"ym_deps_ok d c t n → ym_rmw_way f d c a k b p y h m q → ym_updated m q t n c" ym_rmw_updated)
+				(s #"ym_deps_ok d c t n → ym_cas_way g f d c a k b p y h m q → ym_updated m q t n c" ym_cas_updated)
+				(i #"ym_deps_ok d c t n → (ym_adds q m (ym_loads t) c ∧ ym_new n u1 ⊆ ym_loads (bytes_cat t n q)) ∧ u = ym_state (yb_set g x (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set d x (ym_new n u1)) c e (bytes_cat t n q) (pAdd n m) j → ym_inv u" ym_let_adds)
+				(l #"ym_deps_ok d c t n → ((ym_rmw_way f d c a k b p y h m q ∨ ym_cas_way g f d c a k b p y h m q) ∧ u = ym_state (yb_set g x (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set d x (ym_new n u1)) c e (bytes_cat t n q) (pAdd n m) j → ym_inv u)" (by taut r s i (ym_updated m q t n c)))
+				(l2 #"ym_deps_ok d c t n → (∃ m ∃ q ((ym_rmw_way f d c a k b p y h m q ∨ ym_cas_way g f d c a k b p y h m q) ∧ u = ym_state (yb_set g x (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set d x (ym_new n u1)) c e (bytes_cat t n q) (pAdd n m) j) → ym_inv u)" (!! opsElim m (!! opsElim q l)))
+				(l3 #"ym_deps_ok d c t n → ((yb_at g a (yb_bv u40) p ∧ yb_at g b (yb_bv (pMul u8 k)) h) ∧ (ym_access p k k ord_rlx ∧ ym_mapped M p k) ∧ yb_bits (pMul u8 k) y ∧ ∃ m ∃ q ((ym_rmw_way f d c a k b p y h m q ∨ ym_cas_way g f d c a k b p y h m q) ∧ u = ym_state (yb_set g x (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set d x (ym_new n u1)) c e (bytes_cat t n q) (pAdd n m) j) → ym_inv u)" (by taut l2))
+				(l4 #"ym_deps_ok d c t n → (∃ a ∃ k ∃ b ∃ p ∃ y ∃ h ((yb_at g a (yb_bv u40) p ∧ yb_at g b (yb_bv (pMul u8 k)) h) ∧ (ym_access p k k ord_rlx ∧ ym_mapped M p k) ∧ yb_bits (pMul u8 k) y ∧ ∃ m ∃ q ((ym_rmw_way f d c a k b p y h m q ∨ ym_cas_way g f d c a k b p y h m q) ∧ u = ym_state (yb_set g x (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set d x (ym_new n u1)) c e (bytes_cat t n q) (pAdd n m) j)) → ym_inv u)"
+					(!! opsElim a (!! opsElim k (!! opsElim b (!! opsElim p (!! opsElim y (!! opsElim h l3)))))))
+				(by taut v l4)))
+		(theorem F ym_inv_fence ((g d c e t n f j u set)) #"ym_deps_ok d c t n → ym_fence_step g d c e t n f j u → ym_inv u"
+			(proof
+				(v #"ym_fence_step g d c e t n f j u → ∃ o ((f = ym_fence o ∧ ym_fence_order o) ∧ u = ym_state g d c e (bytes_cat t n (bytes_one (ym_action (ym_label_fence o) empty_class empty_class c))) (pAdd n u1) j)" Lid)
+				(k0 #"kind_fence = kind_fence" mEqId)
+				(k1 #"empty_class = empty_class" mEqId)
+				(h #"ym_shape kind_fence excl_no empty_class empty_class" (by taut k0 k1 (ym_shape kind_fence excl_no empty_class empty_class)))
+				(e0 #"empty_class ⊆ ym_loads t" empty_sub)
+				(s #"ym_deps_ok d c t n → ym_deps d d ⊆ ym_loads t ∧ c ⊆ ym_loads t" ym_deps_in)
+				(z0 #"ym_shape kind_fence excl_no empty_class empty_class ∧ ((empty_class ⊆ ym_loads t ∧ empty_class ⊆ ym_loads t) ∧ c ⊆ ym_loads t) → (z = ym_action (pair kind_fence (pair mz (pair o (pair mz excl_no)))) empty_class empty_class c → ym_good z (ym_loads t) c)"
+					(ym_good_of ym_fence_set ym_no_set set_is_set ym_no_set ym_no_set empty_is_set empty_is_set))
+				(z1 #"z = ym_action (ym_label_fence o) empty_class empty_class c → z = ym_action (pair kind_fence (pair mz (pair o (pair mz excl_no)))) empty_class empty_class c" Lid)
+				(z2 #"ym_deps_ok d c t n → (z = ym_action (ym_label_fence o) empty_class empty_class c → ym_good z (ym_loads t) c)" (by taut h e0 s z0 z1))
+				(a #"ym_deps_ok d c t n → ym_adds (bytes_one (ym_action (ym_label_fence o) empty_class empty_class c)) u1 (ym_loads t) c" (!! ym_adds_one z ym_action_set z2))
+				(i #"ym_deps_ok d c t n → ym_adds (bytes_one (ym_action (ym_label_fence o) empty_class empty_class c)) u1 (ym_loads t) c ∧ u = ym_state g d c e (bytes_cat t n (bytes_one (ym_action (ym_label_fence o) empty_class empty_class c))) (pAdd n u1) j → ym_inv u" ym_do_adds)
+				(l #"ym_deps_ok d c t n → ((f = ym_fence o ∧ ym_fence_order o) ∧ u = ym_state g d c e (bytes_cat t n (bytes_one (ym_action (ym_label_fence o) empty_class empty_class c))) (pAdd n u1) j → ym_inv u)" (by taut a i))
+				(l2 #"ym_deps_ok d c t n → (∃ o ((f = ym_fence o ∧ ym_fence_order o) ∧ u = ym_state g d c e (bytes_cat t n (bytes_one (ym_action (ym_label_fence o) empty_class empty_class c))) (pAdd n u1) j) → ym_inv u)" (!! opsElim o l))
+				(by taut v l2)))
 		(theorem F ym_end_quiet ((G D C class) (u d c e t n x j set))
 			#"ym_deps_ok d c t n → range_class D ⊆ range_class d ∧ (C = c ∨ C = union_class c (ym_deps d x)) ∧ u = ym_state G D C e t n j → ym_inv u"
 			(proof
@@ -678,25 +963,27 @@
 				(!! opsElim a (!! opsElim j f))))
 		(theorem F ym_inv_step ((P L M class) (s u set)) #"ym_inv s ∧ related (ym_step P L M) s u → ym_inv u"
 			(proof
-				(m0 #"related (relation p q (∃ g ∃ d ∃ c ∃ e ∃ t ∃ n ∃ k (p = ym_state g d c e t n k ∧ (∃ x ∃ f ∃ j (k = yb_let x f j ∧ ym_let_step P L M g d c e t n x f j q) ∨ ∃ f ∃ j (k = yb_do f j ∧ ym_do_step M g d c e t n f j q) ∨ ∃ x ∃ i ∃ j (k = yb_branch x i j ∧ ∃ z ((yb_at g x (yb_bv u1) u1 ∧ z = i ∨ yb_at g x (yb_bv u1) mz ∧ z = j) ∧ q = ym_state g d (union_class c (ym_deps d x)) e t n z)) ∨ ∃ a ∃ j (yb_argsOk g a ∧ (∃ b (k = yb_jump b a ∧ pr b (pr (yb_types (yb_args g a)) j) ∈ P ∧ q = ym_state (yb_args g a) (ym_deps_args d a) c e t n j) ∨ ∃ x ∃ w (k = yb_jumpInd x a ∧ (yb_at g x (yb_code (yb_types (yb_args g a))) w ∧ yb_blockAt P L (yb_types (yb_args g a)) w j) ∧ q = ym_state (yb_args g a) (ym_deps_args d a) (union_class c (ym_deps d x)) e t n j))))))) s u ↔ ∃ p ∃ q (pair s u = pair p q ∧ ∃ g ∃ d ∃ c ∃ e ∃ t ∃ n ∃ k (p = ym_state g d c e t n k ∧ (∃ x ∃ f ∃ j (k = yb_let x f j ∧ ym_let_step P L M g d c e t n x f j q) ∨ ∃ f ∃ j (k = yb_do f j ∧ ym_do_step M g d c e t n f j q) ∨ ∃ x ∃ i ∃ j (k = yb_branch x i j ∧ ∃ z ((yb_at g x (yb_bv u1) u1 ∧ z = i ∨ yb_at g x (yb_bv u1) mz ∧ z = j) ∧ q = ym_state g d (union_class c (ym_deps d x)) e t n z)) ∨ ∃ a ∃ j (yb_argsOk g a ∧ (∃ b (k = yb_jump b a ∧ pr b (pr (yb_types (yb_args g a)) j) ∈ P ∧ q = ym_state (yb_args g a) (ym_deps_args d a) c e t n j) ∨ ∃ x ∃ w (k = yb_jumpInd x a ∧ (yb_at g x (yb_code (yb_types (yb_args g a))) w ∧ yb_blockAt P L (yb_types (yb_args g a)) w j) ∧ q = ym_state (yb_args g a) (ym_deps_args d a) (union_class c (ym_deps d x)) e t n j))))))"
+				(m0 #"related (relation p q (∃ g ∃ d ∃ c ∃ e ∃ t ∃ n ∃ k (p = ym_state g d c e t n k ∧ (∃ x ∃ f ∃ j (k = yb_let x f j ∧ (ym_let_step P L M g d c e t n x f j q ∨ ym_update_step M g d c e t n x f j q)) ∨ ∃ f ∃ j (k = yb_do f j ∧ (ym_do_step M g d c e t n f j q ∨ ym_fence_step g d c e t n f j q)) ∨ ∃ x ∃ i ∃ j (k = yb_branch x i j ∧ ∃ z ((yb_at g x (yb_bv u1) u1 ∧ z = i ∨ yb_at g x (yb_bv u1) mz ∧ z = j) ∧ q = ym_state g d (union_class c (ym_deps d x)) e t n z)) ∨ ∃ a ∃ j (yb_argsOk g a ∧ (∃ b (k = yb_jump b a ∧ pr b (pr (yb_types (yb_args g a)) j) ∈ P ∧ q = ym_state (yb_args g a) (ym_deps_args d a) c e t n j) ∨ ∃ x ∃ w (k = yb_jumpInd x a ∧ (yb_at g x (yb_code (yb_types (yb_args g a))) w ∧ yb_blockAt P L (yb_types (yb_args g a)) w j) ∧ q = ym_state (yb_args g a) (ym_deps_args d a) (union_class c (ym_deps d x)) e t n j))))))) s u ↔ ∃ p ∃ q (pair s u = pair p q ∧ ∃ g ∃ d ∃ c ∃ e ∃ t ∃ n ∃ k (p = ym_state g d c e t n k ∧ (∃ x ∃ f ∃ j (k = yb_let x f j ∧ (ym_let_step P L M g d c e t n x f j q ∨ ym_update_step M g d c e t n x f j q)) ∨ ∃ f ∃ j (k = yb_do f j ∧ (ym_do_step M g d c e t n f j q ∨ ym_fence_step g d c e t n f j q)) ∨ ∃ x ∃ i ∃ j (k = yb_branch x i j ∧ ∃ z ((yb_at g x (yb_bv u1) u1 ∧ z = i ∨ yb_at g x (yb_bv u1) mz ∧ z = j) ∧ q = ym_state g d (union_class c (ym_deps d x)) e t n z)) ∨ ∃ a ∃ j (yb_argsOk g a ∧ (∃ b (k = yb_jump b a ∧ pr b (pr (yb_types (yb_args g a)) j) ∈ P ∧ q = ym_state (yb_args g a) (ym_deps_args d a) c e t n j) ∨ ∃ x ∃ w (k = yb_jumpInd x a ∧ (yb_at g x (yb_code (yb_types (yb_args g a))) w ∧ yb_blockAt P L (yb_types (yb_args g a)) w j) ∧ q = ym_state (yb_args g a) (ym_deps_args d a) (union_class c (ym_deps d x)) e t n j))))))"
 					(ax_mp ym_pair_set (!! in_relation p q)))
-				(m #"related (ym_step P L M) s u → ∃ p ∃ q (pair s u = pair p q ∧ ∃ g ∃ d ∃ c ∃ e ∃ t ∃ n ∃ k (p = ym_state g d c e t n k ∧ (∃ x ∃ f ∃ j (k = yb_let x f j ∧ ym_let_step P L M g d c e t n x f j q) ∨ ∃ f ∃ j (k = yb_do f j ∧ ym_do_step M g d c e t n f j q) ∨ ∃ x ∃ i ∃ j (k = yb_branch x i j ∧ ∃ z ((yb_at g x (yb_bv u1) u1 ∧ z = i ∨ yb_at g x (yb_bv u1) mz ∧ z = j) ∧ q = ym_state g d (union_class c (ym_deps d x)) e t n z)) ∨ ∃ a ∃ j (yb_argsOk g a ∧ (∃ b (k = yb_jump b a ∧ pr b (pr (yb_types (yb_args g a)) j) ∈ P ∧ q = ym_state (yb_args g a) (ym_deps_args d a) c e t n j) ∨ ∃ x ∃ w (k = yb_jumpInd x a ∧ (yb_at g x (yb_code (yb_types (yb_args g a))) w ∧ yb_blockAt P L (yb_types (yb_args g a)) w j) ∧ q = ym_state (yb_args g a) (ym_deps_args d a) (union_class c (ym_deps d x)) e t n j))))))" (bi1i m0))
+				(m #"related (ym_step P L M) s u → ∃ p ∃ q (pair s u = pair p q ∧ ∃ g ∃ d ∃ c ∃ e ∃ t ∃ n ∃ k (p = ym_state g d c e t n k ∧ (∃ x ∃ f ∃ j (k = yb_let x f j ∧ (ym_let_step P L M g d c e t n x f j q ∨ ym_update_step M g d c e t n x f j q)) ∨ ∃ f ∃ j (k = yb_do f j ∧ (ym_do_step M g d c e t n f j q ∨ ym_fence_step g d c e t n f j q)) ∨ ∃ x ∃ i ∃ j (k = yb_branch x i j ∧ ∃ z ((yb_at g x (yb_bv u1) u1 ∧ z = i ∨ yb_at g x (yb_bv u1) mz ∧ z = j) ∧ q = ym_state g d (union_class c (ym_deps d x)) e t n z)) ∨ ∃ a ∃ j (yb_argsOk g a ∧ (∃ b (k = yb_jump b a ∧ pr b (pr (yb_types (yb_args g a)) j) ∈ P ∧ q = ym_state (yb_args g a) (ym_deps_args d a) c e t n j) ∨ ∃ x ∃ w (k = yb_jumpInd x a ∧ (yb_at g x (yb_code (yb_types (yb_args g a))) w ∧ yb_blockAt P L (yb_types (yb_args g a)) w j) ∧ q = ym_state (yb_args g a) (ym_deps_args d a) (union_class c (ym_deps d x)) e t n j))))))" (bi1i m0))
 				(l1 #"ym_deps_ok d c t n → ym_let_step P L M g d c e t n x f j q → ym_inv q" ym_inv_let)
-				(l2 #"ym_deps_ok d c t n → (k = yb_let x f j ∧ ym_let_step P L M g d c e t n x f j q → ym_inv q)" (by taut l1))
-				(l3 #"ym_deps_ok d c t n → (∃ x ∃ f ∃ j (k = yb_let x f j ∧ ym_let_step P L M g d c e t n x f j q) → ym_inv q)" (!! opsElim x (!! opsElim f (!! opsElim j l2))))
+				(la #"ym_deps_ok d c t n → ym_update_step M g d c e t n x f j q → ym_inv q" ym_inv_update)
+				(oa #"ym_deps_ok d c t n → ym_fence_step g d c e t n f j q → ym_inv q" ym_inv_fence)
+				(l2 #"ym_deps_ok d c t n → (k = yb_let x f j ∧ (ym_let_step P L M g d c e t n x f j q ∨ ym_update_step M g d c e t n x f j q) → ym_inv q)" (by taut l1 la))
+				(l3 #"ym_deps_ok d c t n → (∃ x ∃ f ∃ j (k = yb_let x f j ∧ (ym_let_step P L M g d c e t n x f j q ∨ ym_update_step M g d c e t n x f j q)) → ym_inv q)" (!! opsElim x (!! opsElim f (!! opsElim j l2))))
 				(o1 #"ym_deps_ok d c t n → ym_do_step M g d c e t n f j q → ym_inv q" ym_inv_do)
-				(o2 #"ym_deps_ok d c t n → (k = yb_do f j ∧ ym_do_step M g d c e t n f j q → ym_inv q)" (by taut o1))
-				(o3 #"ym_deps_ok d c t n → (∃ f ∃ j (k = yb_do f j ∧ ym_do_step M g d c e t n f j q) → ym_inv q)" (!! opsElim f (!! opsElim j o2)))
+				(o2 #"ym_deps_ok d c t n → (k = yb_do f j ∧ (ym_do_step M g d c e t n f j q ∨ ym_fence_step g d c e t n f j q) → ym_inv q)" (by taut o1 oa))
+				(o3 #"ym_deps_ok d c t n → (∃ f ∃ j (k = yb_do f j ∧ (ym_do_step M g d c e t n f j q ∨ ym_fence_step g d c e t n f j q)) → ym_inv q)" (!! opsElim f (!! opsElim j o2)))
 				(b3 #"ym_deps_ok d c t n → (∃ x ∃ i ∃ j (k = yb_branch x i j ∧ ∃ z ((yb_at g x (yb_bv u1) u1 ∧ z = i ∨ yb_at g x (yb_bv u1) mz ∧ z = j) ∧ q = ym_state g d (union_class c (ym_deps d x)) e t n z)) → ym_inv q)" (!! ym_inv_branch x i j z))
 				(j3 #"ym_deps_ok d c t n → (∃ a ∃ j (yb_argsOk g a ∧ (∃ b (k = yb_jump b a ∧ pr b (pr (yb_types (yb_args g a)) j) ∈ P ∧ q = ym_state (yb_args g a) (ym_deps_args d a) c e t n j) ∨ ∃ x ∃ w (k = yb_jumpInd x a ∧ (yb_at g x (yb_code (yb_types (yb_args g a))) w ∧ yb_blockAt P L (yb_types (yb_args g a)) w j) ∧ q = ym_state (yb_args g a) (ym_deps_args d a) (union_class c (ym_deps d x)) e t n j))) → ym_inv q)" (!! ym_inv_jump x a b w j))
 				(at #"ym_inv p → p = ym_state g d c e t n k → ym_deps_ok d c t n" ym_inv_at)
-				(k1 #"ym_inv p → (p = ym_state g d c e t n k ∧ (∃ x ∃ f ∃ j (k = yb_let x f j ∧ ym_let_step P L M g d c e t n x f j q) ∨ ∃ f ∃ j (k = yb_do f j ∧ ym_do_step M g d c e t n f j q) ∨ ∃ x ∃ i ∃ j (k = yb_branch x i j ∧ ∃ z ((yb_at g x (yb_bv u1) u1 ∧ z = i ∨ yb_at g x (yb_bv u1) mz ∧ z = j) ∧ q = ym_state g d (union_class c (ym_deps d x)) e t n z)) ∨ ∃ a ∃ j (yb_argsOk g a ∧ (∃ b (k = yb_jump b a ∧ pr b (pr (yb_types (yb_args g a)) j) ∈ P ∧ q = ym_state (yb_args g a) (ym_deps_args d a) c e t n j) ∨ ∃ x ∃ w (k = yb_jumpInd x a ∧ (yb_at g x (yb_code (yb_types (yb_args g a))) w ∧ yb_blockAt P L (yb_types (yb_args g a)) w j) ∧ q = ym_state (yb_args g a) (ym_deps_args d a) (union_class c (ym_deps d x)) e t n j)))) → ym_inv q)" (by taut at l3 o3 b3 j3))
-				(k2 #"ym_inv p → (∃ g ∃ d ∃ c ∃ e ∃ t ∃ n ∃ k (p = ym_state g d c e t n k ∧ (∃ x ∃ f ∃ j (k = yb_let x f j ∧ ym_let_step P L M g d c e t n x f j q) ∨ ∃ f ∃ j (k = yb_do f j ∧ ym_do_step M g d c e t n f j q) ∨ ∃ x ∃ i ∃ j (k = yb_branch x i j ∧ ∃ z ((yb_at g x (yb_bv u1) u1 ∧ z = i ∨ yb_at g x (yb_bv u1) mz ∧ z = j) ∧ q = ym_state g d (union_class c (ym_deps d x)) e t n z)) ∨ ∃ a ∃ j (yb_argsOk g a ∧ (∃ b (k = yb_jump b a ∧ pr b (pr (yb_types (yb_args g a)) j) ∈ P ∧ q = ym_state (yb_args g a) (ym_deps_args d a) c e t n j) ∨ ∃ x ∃ w (k = yb_jumpInd x a ∧ (yb_at g x (yb_code (yb_types (yb_args g a))) w ∧ yb_blockAt P L (yb_types (yb_args g a)) w j) ∧ q = ym_state (yb_args g a) (ym_deps_args d a) (union_class c (ym_deps d x)) e t n j))))) → ym_inv q)"
+				(k1 #"ym_inv p → (p = ym_state g d c e t n k ∧ (∃ x ∃ f ∃ j (k = yb_let x f j ∧ (ym_let_step P L M g d c e t n x f j q ∨ ym_update_step M g d c e t n x f j q)) ∨ ∃ f ∃ j (k = yb_do f j ∧ (ym_do_step M g d c e t n f j q ∨ ym_fence_step g d c e t n f j q)) ∨ ∃ x ∃ i ∃ j (k = yb_branch x i j ∧ ∃ z ((yb_at g x (yb_bv u1) u1 ∧ z = i ∨ yb_at g x (yb_bv u1) mz ∧ z = j) ∧ q = ym_state g d (union_class c (ym_deps d x)) e t n z)) ∨ ∃ a ∃ j (yb_argsOk g a ∧ (∃ b (k = yb_jump b a ∧ pr b (pr (yb_types (yb_args g a)) j) ∈ P ∧ q = ym_state (yb_args g a) (ym_deps_args d a) c e t n j) ∨ ∃ x ∃ w (k = yb_jumpInd x a ∧ (yb_at g x (yb_code (yb_types (yb_args g a))) w ∧ yb_blockAt P L (yb_types (yb_args g a)) w j) ∧ q = ym_state (yb_args g a) (ym_deps_args d a) (union_class c (ym_deps d x)) e t n j)))) → ym_inv q)" (by taut at l3 o3 b3 j3))
+				(k2 #"ym_inv p → (∃ g ∃ d ∃ c ∃ e ∃ t ∃ n ∃ k (p = ym_state g d c e t n k ∧ (∃ x ∃ f ∃ j (k = yb_let x f j ∧ (ym_let_step P L M g d c e t n x f j q ∨ ym_update_step M g d c e t n x f j q)) ∨ ∃ f ∃ j (k = yb_do f j ∧ (ym_do_step M g d c e t n f j q ∨ ym_fence_step g d c e t n f j q)) ∨ ∃ x ∃ i ∃ j (k = yb_branch x i j ∧ ∃ z ((yb_at g x (yb_bv u1) u1 ∧ z = i ∨ yb_at g x (yb_bv u1) mz ∧ z = j) ∧ q = ym_state g d (union_class c (ym_deps d x)) e t n z)) ∨ ∃ a ∃ j (yb_argsOk g a ∧ (∃ b (k = yb_jump b a ∧ pr b (pr (yb_types (yb_args g a)) j) ∈ P ∧ q = ym_state (yb_args g a) (ym_deps_args d a) c e t n j) ∨ ∃ x ∃ w (k = yb_jumpInd x a ∧ (yb_at g x (yb_code (yb_types (yb_args g a))) w ∧ yb_blockAt P L (yb_types (yb_args g a)) w j) ∧ q = ym_state (yb_args g a) (ym_deps_args d a) (union_class c (ym_deps d x)) e t n j))))) → ym_inv q)"
 					(!! opsElim g (!! opsElim d (!! opsElim c (!! opsElim e (!! opsElim t (!! opsElim n (!! opsElim k k1))))))))
 				(pi #"pair s u = pair p q → s = p ∧ u = q" pair_inj_set)
 				(c1 #"s = p → (ym_inv s ↔ ym_inv p)" (by congr))
 				(c2 #"u = q → (ym_inv u ↔ ym_inv q)" (by congr))
-				(k3 #"ym_inv s → (pair s u = pair p q ∧ ∃ g ∃ d ∃ c ∃ e ∃ t ∃ n ∃ k (p = ym_state g d c e t n k ∧ (∃ x ∃ f ∃ j (k = yb_let x f j ∧ ym_let_step P L M g d c e t n x f j q) ∨ ∃ f ∃ j (k = yb_do f j ∧ ym_do_step M g d c e t n f j q) ∨ ∃ x ∃ i ∃ j (k = yb_branch x i j ∧ ∃ z ((yb_at g x (yb_bv u1) u1 ∧ z = i ∨ yb_at g x (yb_bv u1) mz ∧ z = j) ∧ q = ym_state g d (union_class c (ym_deps d x)) e t n z)) ∨ ∃ a ∃ j (yb_argsOk g a ∧ (∃ b (k = yb_jump b a ∧ pr b (pr (yb_types (yb_args g a)) j) ∈ P ∧ q = ym_state (yb_args g a) (ym_deps_args d a) c e t n j) ∨ ∃ x ∃ w (k = yb_jumpInd x a ∧ (yb_at g x (yb_code (yb_types (yb_args g a))) w ∧ yb_blockAt P L (yb_types (yb_args g a)) w j) ∧ q = ym_state (yb_args g a) (ym_deps_args d a) (union_class c (ym_deps d x)) e t n j))))) → ym_inv u)" (by taut k2 pi c1 c2))
+				(k3 #"ym_inv s → (pair s u = pair p q ∧ ∃ g ∃ d ∃ c ∃ e ∃ t ∃ n ∃ k (p = ym_state g d c e t n k ∧ (∃ x ∃ f ∃ j (k = yb_let x f j ∧ (ym_let_step P L M g d c e t n x f j q ∨ ym_update_step M g d c e t n x f j q)) ∨ ∃ f ∃ j (k = yb_do f j ∧ (ym_do_step M g d c e t n f j q ∨ ym_fence_step g d c e t n f j q)) ∨ ∃ x ∃ i ∃ j (k = yb_branch x i j ∧ ∃ z ((yb_at g x (yb_bv u1) u1 ∧ z = i ∨ yb_at g x (yb_bv u1) mz ∧ z = j) ∧ q = ym_state g d (union_class c (ym_deps d x)) e t n z)) ∨ ∃ a ∃ j (yb_argsOk g a ∧ (∃ b (k = yb_jump b a ∧ pr b (pr (yb_types (yb_args g a)) j) ∈ P ∧ q = ym_state (yb_args g a) (ym_deps_args d a) c e t n j) ∨ ∃ x ∃ w (k = yb_jumpInd x a ∧ (yb_at g x (yb_code (yb_types (yb_args g a))) w ∧ yb_blockAt P L (yb_types (yb_args g a)) w j) ∧ q = ym_state (yb_args g a) (ym_deps_args d a) (union_class c (ym_deps d x)) e t n j))))) → ym_inv u)" (by taut k2 pi c1 c2))
 				(imp (Lcom12 (Lsyl (Lcom12 (!! opsElim p (!! opsElim q k3))) m)))))
 		# The start of a thread
 		(theorem F ym_inv_start ((k u set)) #"u = ym_start k → ym_inv u"

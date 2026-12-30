@@ -1,0 +1,80 @@
+import "events.mm0";
+import "../../../../backend/amd64-bootstrap/proof/sim/signs.mm0";
+
+--| The block that names the address `A` 0 and the word 1 as 1, which gives `raw_word_names A`, and goes on with `K`
+def raw_update_block (A K: class): class = $ yb_let mz (yb_const u40 A) (yb_let u1 (yb_const u40 u1) K) $;
+--| The names where the update before gave the word `Y` the name 2, which depends on the action 0
+def raw_update_names (Y: class): class = $ adjoin_class (raw_word_names u8) (pair u2 (pr (yb_bv u40) Y)) $;
+def raw_update_deps: class = $ adjoin_class empty_class (pair u2 mz) $;
+--| The same with the address 8 and the word `B` of 4 octets
+def raw_half_block (B K: class): class = $ yb_let mz (yb_const u40 u8) (yb_let u1 (yb_const u20 B) K) $;
+def raw_half_names (B: class): class = $ adjoin_class (adjoin_class empty_class (pair mz (pr (yb_bv u40) u8))) (pair u1 (pr (yb_bv u20) B)) $;
+--| Where there is the word 1 at the address 8, store 8
+def raw_cas: class = $ ym_cas mz u8 u1 mz ord_acqrel ord_rlx $;
+def raw_cas_actions: class = $ adjoin_class (adjoin_class empty_class
+  (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u8) ord_acq u1) empty_class empty_class empty_class)))
+  (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u8) ord_rel u8) empty_class empty_class empty_class)) $;
+theorem raw_cas_stores (P L M B: class) {s: set}: $ pr B (pr mz (raw_update_block u8 (yb_let u2 raw_cas mz))) ∈ P ∧ ym_mapped M u8 u8 →
+  ∃ s (s = ym_state (raw_update_names u1) raw_update_deps empty_class mz raw_cas_actions u2 mz ∧ ym_at P L M B s) $;
+--| The load may give each other word `Y`, and there is no store then
+theorem raw_cas_fails (P L M B Y: class) {s: set}: $ is_set Y $ > $ yb_bits u40 Y ∧ ¬ Y = u1 →
+  pr B (pr mz (raw_update_block u8 (yb_let u2 raw_cas mz))) ∈ P ∧ ym_mapped M u8 u8 →
+  ∃ s (s = ym_state (raw_update_names Y) raw_update_deps empty_class mz
+    (adjoin_class empty_class (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u8) ord_rlx Y) empty_class empty_class empty_class))) u1 mz ∧
+    ym_at P L M B s) $;
+--| The 2nd of 2 updates compares with the word that the 1st one gave: its load depends on that load, and its store of 1 doesn't
+def raw_cas_again: class = $ ym_cas mz u8 u2 u1 ord_rel ord_acq $;
+theorem raw_cas_depends (P L M B: class) {s: set}:
+  $ pr B (pr mz (raw_update_block u8 (yb_let u2 raw_cas (yb_let (Tb1 u1) raw_cas_again mz)))) ∈ P ∧ ym_mapped M u8 u8 →
+  ∃ s (s = ym_state (adjoin_class (raw_update_names u1) (pair (Tb1 u1) (pr (yb_bv u40) u1))) (adjoin_class raw_update_deps (pair (Tb1 u1) u2))
+    empty_class mz (adjoin_class (adjoin_class raw_cas_actions
+      (pair u2 (ym_action (ym_label_ex kind_read (ym_word u8 u8) ord_rlx u1) (single_class mz) empty_class empty_class)))
+      (pair (Tb1 u1) (ym_action (ym_label_ex kind_write (ym_word u8 u8) ord_rel u1) empty_class empty_class empty_class))) u4 mz ∧
+    ym_at P L M B s) $;
+--| The updates of the kinds 1, which adds, and 0, which exchanges: with 1, where the load gives 8. They store 9 and 1
+theorem raw_add_stores (P L M B: class) {s: set}:
+  $ pr B (pr mz (raw_update_block u8 (yb_let u2 (ym_rmw u1 mz u8 u1 ord_rlx) mz))) ∈ P ∧ ym_mapped M u8 u8 →
+  ∃ s (s = ym_state (raw_update_names u8) raw_update_deps empty_class mz (adjoin_class (adjoin_class empty_class
+    (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u8) ord_rlx u8) empty_class empty_class empty_class)))
+    (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u8) ord_rlx (Tb1 u4)) empty_class empty_class empty_class))) u2 mz ∧
+    ym_at P L M B s) $;
+theorem raw_exchange_stores (P L M B: class) {s: set}:
+  $ pr B (pr mz (raw_update_block u8 (yb_let u2 (ym_rmw mz mz u8 u1 ord_acq) mz))) ∈ P ∧ ym_mapped M u8 u8 →
+  ∃ s (s = ym_state (raw_update_names u8) raw_update_deps empty_class mz (adjoin_class (adjoin_class empty_class
+    (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u8) ord_acq u8) empty_class empty_class empty_class)))
+    (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u8) ord_rlx u1) empty_class empty_class empty_class))) u2 mz ∧
+    ym_at P L M B s) $;
+--| In 4 octets 2^31 + 1 and 2^31 give 1, and nothing else; 3 `and` 6 is 2, and nothing else
+theorem raw_add_once (z: set): $ ym_combine u1 u20 (Tb1 u40000000) u80000000 z → z = u1 $;
+theorem raw_and_once (z: set): $ ym_combine u2 u20 (Tb1 u1) (Tb0 (Tb1 u1)) z → z = u2 $;
+--| These updates of the 4 octets at the address 8, where the load gives the 1st of the 2 words
+theorem raw_and_stores (P L M B: class) {s: set}:
+  $ pr B (pr mz (raw_half_block (Tb0 (Tb1 u1)) (yb_let u2 (ym_rmw u2 mz u4 u1 ord_rel) mz))) ∈ P ∧ ym_mapped M u8 u4 →
+  ∃ s (s = ym_state (adjoin_class (raw_half_names (Tb0 (Tb1 u1))) (pair u2 (pr (yb_bv u20) (Tb1 u1)))) raw_update_deps empty_class mz
+    (adjoin_class (adjoin_class empty_class
+      (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u4) ord_rlx (Tb1 u1)) empty_class empty_class empty_class)))
+      (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u4) ord_rel u2) empty_class empty_class empty_class))) u2 mz ∧
+    ym_at P L M B s) $;
+theorem raw_add_wraps (P L M B: class) {s: set}:
+  $ pr B (pr mz (raw_half_block u80000000 (yb_let u2 (ym_rmw u1 mz u4 u1 ord_rlx) mz))) ∈ P ∧ ym_mapped M u8 u4 →
+  ∃ s (s = ym_state (adjoin_class (raw_half_names u80000000) (pair u2 (pr (yb_bv u20) (Tb1 u40000000)))) raw_update_deps empty_class mz
+    (adjoin_class (adjoin_class empty_class
+      (pair mz (ym_action (ym_label_ex kind_read (ym_word u8 u4) ord_rlx (Tb1 u40000000)) empty_class empty_class empty_class)))
+      (pair u1 (ym_action (ym_label_ex kind_write (ym_word u8 u4) ord_rlx u1) empty_class empty_class empty_class))) u2 mz ∧
+    ym_at P L M B s) $;
+--| At the address 9 an update is stuck, whatever is mapped
+theorem raw_cas_odd (P L M B: class) {s: set}: $ pr B (pr mz (raw_update_block (Tb1 u4) (yb_let u2 raw_cas mz))) ∈ P →
+  ∃ s (ym_at P L M B s ∧ ym_stuck P L M s) $;
+--| From the state before `raw_cas` each step that gives the word that it compares with has both actions, so no update fails without a reason
+theorem raw_cas_no_spurious (P L M: class) (s u g d c e t n k: set):
+  $ s = ym_state (raw_word_names u8) empty_class empty_class mz empty_class mz (yb_let u2 raw_cas mz) ∧ related (ym_step P L M) s u →
+  u = ym_state g d c e t n k ∧ yb_at g u2 (yb_bv u40) u1 → t = raw_cas_actions ∧ n = u2 $;
+--| With the order `sc` or `na`, or with `rel` for a load that finds another word, it is stuck, though the address is right and may be mapped
+theorem raw_cas_order (P L M B O T: class) {s: set}: $ is_set O $ > $ is_set T $ > $ O = ord_sc ∨ O = ord_na ∨ T = ord_rel $ >
+  $ pr B (pr mz (raw_update_block u8 (yb_let u2 (ym_cas mz u8 u1 mz O T) mz))) ∈ P → ∃ s (ym_at P L M B s ∧ ym_stuck P L M s) $;
+--| A fence is 1 action. There is none with the order `rlx`
+theorem raw_fence_ends (P L M B: class) {s: set}: $ pr B (pr mz (yb_do (ym_fence ord_sc) mz)) ∈ P →
+  ∃ s (s = ym_state empty_class empty_class empty_class mz
+    (adjoin_class empty_class (pair mz (ym_action (ym_label_fence ord_sc) empty_class empty_class empty_class))) u1 mz ∧ ym_at P L M B s) $;
+theorem raw_fence_relaxed (P L M B: class) {s: set}: $ pr B (pr mz (yb_do (ym_fence ord_rlx) mz)) ∈ P →
+  ∃ s (ym_at P L M B s ∧ ym_stuck P L M s) $;
