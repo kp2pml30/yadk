@@ -30,7 +30,7 @@
 (define (mixed x w) (list (rec 7 64 4090 x 0 0 0) (const 64 4091 factor) (rec 23 64 1 1 4091 0 0) (rec 28 0 1 1 4090 0 0)))
 # records, the width of x that they set
 (define (an-op x e s)
-	(lets ((k s (pick s 26)) (b s (choose s e)) (y (car b)) (w (cdr b)) (c s (choose s (of-width w e))) (z (car c)) (n s (choose s widths))
+	(lets ((k s (pick s 27)) (b s (choose s e)) (y (car b)) (w (cdr b)) (c s (choose s (of-width w e))) (z (car c)) (n s (choose s widths))
 			(v s (choose s (edges n))) (r s (pick s (expt 2 30))) (shift s (pick s 70)) (o s (pick s 3)) (wide? (or (= w 32) (= w 64))))
 		(define (is w . rs) (values rs w s))
 		# 4092 is a divisor from 1 to 65535
@@ -52,7 +52,9 @@
 			((= k 15)
 				(is 8 (const 64 4092 (* 8 (modulo r 500))) (rec 3 64 4092 2 4092 0 0) (rec 14 8 0 4092 y 0 0) (rec 13 1 x 4092 0 0 0)))
 			((= k 16)
-				(is 64 (const 64 4092 (modulo r 4000)) (rec 3 64 4092 4092 2 0 0) (rec 14 8 0 4092 y 0 0) (rec 14 1 0 4092 z 0 0) (rec 13 8 x 4092 0 0 0)))
+				(is 64 (const 64 4092 (modulo r 4000)) (rec 3 64 4092 4092 2 0 0) (rec 14 8 0 4092 y 0 0) (rec 14 (expt 2 o) 0 4092 z 0 0) (rec 13 8 x 4092 0 0 0)))
+			((= k 26)
+				(is (* 8 (expt 2 o)) (const 64 4092 (modulo r 4000)) (rec 3 64 4092 4092 2 0 0) (rec 14 8 0 4092 y 0 0) (rec 13 (expt 2 o) x 4092 0 0 0)))
 			((not wide?) (is n (const n x v)))
 			((< k 20) (is w (rec (+ 29 o) w x y z 0 0)))
 			((= k 20) (is w (rec 32 w x y 0 0 shift)))
@@ -148,6 +150,25 @@
 	(raw-records 1 0
 		(append (list (block 0) (const 64 1 1))
 			(append (all (upto 60000 (λ (i) (list (const 64 0 (modulo i 7)) (rec 3 64 0 0 1 0 0))))) (list (exit 0))))))
+# accesses of 1, 2, 4 and 8 octets in a program of rank 0 or 1: 100 if each load has the octets that the stores left. `filler` lets the names take other registers
+(define (narrow rank)
+	(define up (* 37 rank))
+	(define (op o . fields) (apply rec (cons (+ up o) fields)))
+	(define (filler from) (upto 7 (λ (i) (op 7 64 (+ from i) 1 0 0 0))))
+	(define (store n at v) (append (filler 100) (list (op 1 64 3 0 0 0 at) (op 3 64 3 2 3 0 0) (op 1 64 4 0 0 0 v) (op 3 64 4 4 1 0 0) (op 14 n 0 3 4 0 0))))
+	# 1 stays 0 as long as all is right
+	(define (load n at want)
+		(append (filler 110)
+			(list (op 1 64 3 0 0 0 at) (op 3 64 3 2 3 0 0) (op 13 n 5 3 0 0 0) (op 7 64 6 5 0 0 0) (op 1 64 7 0 0 0 want) (op 28 0 8 6 7 0 0) (op 27 0 1 1 8 0 0))))
+	(raw-records 2 rank
+		(append (list (op 0 0 0 0 0 0 0) (op 1 64 2 0 0 0 4096) (op 18 0 1 2 0 0 0) (op 1 64 2 0 0 0 0) (rec-of '(2 1) (+ up 20) 0 0 1 0 0 0) (rec-of '(64 64) (+ up 0) 0 0 1 0 0 0))
+			(append
+				(all
+					(list (store 8 8 #xF1F2F3F4F5F6F7F8) (store 8 16 #x0123456789ABCDEF) (store 8 24 #x1111111111111111)
+						(load 1 8 #xF8) (load 2 8 #xF7F8) (load 4 8 #xF5F6F7F8) (load 8 8 #xF1F2F3F4F5F6F7F8) (load 2 15 #xEFF1) (load 4 13 #xEFF1F2F3)
+						(store 1 9 #xAAAAAAAAAAAAAABB) (load 8 8 #xF1F2F3F4F5F6BBF8) (store 2 11 #xAAAAAAAAAAAACCDD) (load 8 8 #xF1F2F3CCDDF6BBF8)
+						(store 4 14 #xAAAAAAAA99887766) (load 8 8 #x7766F3CCDDF6BBF8) (load 8 16 #x0123456789AB9988) (load 8 24 #x1111111111111111)))
+				(list (op 1 64 3 0 0 0 0) (op 5 0 4 1 3 0 0) (op 19 0 0 4 0 0 0) (op 1 64 5 0 0 0 100) (op 22 0 0 5 0 0 0) (op 1 64 5 0 0 0 1) (op 22 0 0 5 0 0 0))))))
 # what isn't set is 0
 (define unset (raw-records 1 0 (list (block 0) (exit 0))))
 (define (ask v) (raw-records 1 0 (list (block 0) (const 64 1 0) (rec 16 0 2 1 1 1 v) (exit 1))))
@@ -155,7 +176,7 @@
 (define runs
 	(list (cons "deep" (deep 3000)) (cons "copy" copy) (cons "no-file" no-file) (cons "end-0" (ends 0)) (cons "end-1" (ends 1)) (cons "end-125" (ends 125))
 		(cons "many-1" (many 1)) (cons "many-127" (many 127)) (cons "many-128" (many 128)) (cons "many-1000" (many 1000)) (cons "turns" turns) (cons "unset" unset)
-		(cons "read" (ask 0)) (cons "too-much" too-much)))
+		(cons "read" (ask 0)) (cons "too-much" too-much) (cons "narrow-0" (narrow 0)) (cons "narrow-1" (narrow 1))))
 (define refused
 	(list (cons "no-list" (ask 3)) (cons "exit" (listed 2)) (cons "import-9" (listed 9)) (cons "path_open-1" (listed 3)) (cons "fd_seek-1" (listed 6)) (cons "many-1001" (many 1001))
 		(cons "fd_read-1" (listed 0))
