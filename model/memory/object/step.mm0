@@ -1,0 +1,143 @@
+import "c20.mm0";
+import "../exec/trace.mm0";
+
+--| The steps of XMM that make a graph, and what a program of objects may do:
+--| Figure 4 and Definitions 5-8 of the paper that `object.mm0` names.
+--| `A` where `p` holds, and nothing where it does not
+def class_if (p: wff) (A: class) (.z: set): class = $ {z | p ∧ z ∈ A} $;
+--| The writes of the location `L`
+def writes_of (G L: class) (.x: set): class = $ {x | x ∈ ex_W G ∧ ex_loc G x = L} $;
+--| What a new event `E` of the thread `T`, with the kind `K`, the location `L` and the exclusive flag `X`, adds to `G`.
+--| `Δpo`: the init events and the events of its thread are before it
+def delta_po (G E T: class): class = $ cross_class (union_class (ex_init G) (ex_thread G T)) (single_class E) $;
+--| `ΔR rf`: a read reads from `W`, a write of `G`. A `W` that is no write of `G` is the `⊥` of the paper: the read reads from nothing
+def delta_rf_read (G K W E: class): class = $ class_if (K = kind_read ∧ W ∈ ex_W G) (single_class (pair W E)) $;
+--| `ΔW rf`: a write is read by all of `R`, reads of `G`
+def delta_rf_write (G K R E: class): class = $ class_if (K = kind_write ∧ R ⊆ ex_R G) (cross_class (single_class E) R) $;
+--| `Δmo`: a write is after all of `W1` and before all of `W2`, writes of its location in `G`
+def delta_mo (G K L W1 W2 E: class): class = $ class_if (K = kind_write ∧ (W1 ⊆ writes_of G L ∧ W2 ⊆ writes_of G L))
+  (union_class (cross_class W1 (single_class E)) (cross_class (single_class E) W2)) $;
+--| `Δrmw`: an exclusive write is the update of `R`, a read of `G`. An `R` that is no read of `G` is `⊥`
+def delta_rmw (G K X R E: class): class = $ class_if ((K = kind_write ∧ R ∈ ex_R G) ∧ X = excl_yes) (single_class (pair R E)) $;
+--| `H` has the events of `G` and 1 more, `e`, of the thread `t` and with the kind `k`, location `l`, order `o`, value `v` and exclusive flag `x`
+def add_labels (G H: class) (e t k l o v x: set): wff = $ (¬ e ∈ ex_E G ∧ ex_E H = adjoin_class (ex_E G) e) ∧
+  (ex_tids H = adjoin_class (ex_tids G) (pair e t) ∧ ex_kinds H = adjoin_class (ex_kinds G) (pair e k) ∧
+  ex_locs H = adjoin_class (ex_locs G) (pair e l) ∧ ex_ords H = adjoin_class (ex_ords G) (pair e o) ∧
+  ex_vals H = adjoin_class (ex_vals G) (pair e v) ∧ ex_excls H = adjoin_class (ex_excls G) (pair e x)) $;
+--| The relations of `H` are those of `G` and what `e` adds, for some `w`, `rs`, `w1`, `w2` and `r`
+def add_edges (G H: class) (e t k l x: set) (.w .rs .w1 .w2 .r: set): wff = $ ex_po H = union_class (ex_po G) (delta_po G e t) ∧
+  ∃ w ∃ rs ∃ w1 ∃ w2 ∃ r (
+  ex_rf H = union_class (union_class (ex_rf G) (delta_rf_read G k w e)) (delta_rf_write G k rs e) ∧
+  ex_mo H = union_class (ex_mo G) (delta_mo G k l w1 w2 e) ∧
+  ex_rmw H = union_class (ex_rmw G) (delta_rmw G k x r e)) $;
+--| (Add Event): `H` is `G` with the new event `e` of the thread `t`, whose label (as `ex_label`) is `L`
+def add_event (G H: class) (e t: set) (L: class) (.k .l .o .v .x: set): wff =
+  $ ∃ k ∃ l ∃ o ∃ v ∃ x (L = pair k (pair l (pair o (pair v x))) ∧ add_labels G H e t k l o v x ∧ add_edges G H e t k l x) $;
+--| (Execute): an event is added, and the graph is complete and consistent
+def execute (G H: class) (e t: set) (L: class): wff = $ add_event G H e t L ∧ (ex_complete H ∧ object_consistent H) $;
+--| The pairs of `F` from the members of `D`
+def from_class (F D: class) (.x .y: set): class = $ relation x y (related F x y ∧ x ∈ D) $;
+--| `S` is `G|D`: the events of `G` in `D`, with what `G` has of them and between them
+def sub_graph (S G D: class): wff = $ ex_E S = inter_class (ex_E G) D ∧
+  (ex_tids S = from_class (ex_tids G) D ∧ ex_kinds S = from_class (ex_kinds G) D ∧ ex_locs S = from_class (ex_locs G) D ∧
+  ex_ords S = from_class (ex_ords G) D ∧ ex_vals S = from_class (ex_vals G) D ∧ ex_excls S = from_class (ex_excls G) D) ∧
+  (ex_po S = restrict (ex_po G) D ∧ ex_rf S = restrict (ex_rf G) D ∧ ex_mo S = restrict (ex_mo G) D ∧
+  ex_rmw S = restrict (ex_rmw G) D) $;
+--| `G|D = H|D`
+def same_on (G H D: class): wff = $ inter_class (ex_E G) D = inter_class (ex_E H) D ∧
+  (from_class (ex_tids G) D = from_class (ex_tids H) D ∧ from_class (ex_kinds G) D = from_class (ex_kinds H) D ∧
+  from_class (ex_locs G) D = from_class (ex_locs H) D ∧ from_class (ex_ords G) D = from_class (ex_ords H) D ∧
+  from_class (ex_vals G) D = from_class (ex_vals H) D ∧ from_class (ex_excls G) D = from_class (ex_excls H) D) ∧
+  (restrict (ex_po G) D = restrict (ex_po H) D ∧ restrict (ex_rf G) D = restrict (ex_rf H) D ∧
+  restrict (ex_mo G) D = restrict (ex_mo H) D ∧ restrict (ex_rmw G) D = restrict (ex_rmw H) D) $;
+--| Definition 6, a well formed configuration `⟨G, H, C⟩`: `G` is well formed and is as `H` on its events in `C`;
+--| each read of `H` in `C` reads from a write in `C`, and each read of `G` reads from a write or is in `C`
+def config_wf (G H C: class) (.x .y: set): wff = $ (ex_wf G ∧ same_on H G (inter_class (ex_E G) C)) ∧
+  (∀ x (x ∈ ex_R H ∧ x ∈ C → ∃ y (y ∈ C ∧ related (ex_rf H) y x)) ∧
+  ∀ x (x ∈ ex_R G → (∃ y related (ex_rf G) y x) ∨ x ∈ C)) $;
+--| (Guided Step), `⟨H, C⟩ ⊢ G ⇒ K`: an event is added, and the configuration is well formed
+def guided_step (H C G K: class) (e t: set) (L: class): wff = $ add_event G K e t L ∧ config_wf K H C $;
+def guided_steps (H C: class) (.a .b .e .t .l: set): class = $ relation a b (∃ e ∃ t ∃ l guided_step H C a b e t l) $;
+--| `⟨H, C⟩ ⊢ S ⇒* H`
+def guided_reach (H C S: class) (.s .h: set): wff = $ ∃ s ∃ h ((s = S ∧ h = H) ∧ reaches (guided_steps H C) s h) $;
+--| `F ↑ C`: what `F` gives of the members of `C`
+def image_class (F C: class) (.x .y: set): class = $ {y | ∃ x (x ∈ C ∧ related F x y)} $;
+--| `F ↑ R`: what `F` gives of the 2 ends of each pair of `R`
+def map_relation (F R: class): class = $ compose (inverse F) (compose R F) $;
+--| `F` is a function from some of `A` to `B` that gives no member twice
+def partial_injection (A B F: class) (.x .y .z: set): wff = $ ∀ x ∀ y (related F x y → x ∈ A ∧ y ∈ B) ∧
+  ∀ x ∀ y ∀ z (related F x y ∧ related F x z → y = z) ∧ ∀ x ∀ y ∀ z (related F x z ∧ related F y z → x = y) $;
+--| `F ↑ (RH|C) = RG|(F ↑ C)`
+def embeds (F C RH RG: class): wff = $ map_relation F (restrict RH C) = restrict RG (image_class F C) $;
+--| Definition 7: the part of `H` of the committed events `C` is in `G` by `F`, with its labels, `rpo`, `rf`, `mo` and `rmw`
+def commit_embedded (G H C F: class) (.x .y: set): wff = $ (partial_injection (ex_E H) (ex_E G) F ∧
+  ∀ x (x ∈ C → ∃ y (related F x y ∧ ex_label H x = ex_label G y))) ∧
+  (embeds F C (object_rpo H) (object_rpo G) ∧ embeds F C (ex_rf H) (ex_rf G) ∧ embeds F C (ex_mo H) (ex_mo G) ∧
+  embeds F C (ex_rmw H) (ex_rmw G)) $;
+--| `vf = [W] ; rf? ; hb?`: from a write to all that saw it
+def object_vf (G: class): class = $ compose (identity_on (ex_W G)) (compose (optional (ex_rf G)) (optional (object_hb G))) $;
+--| Definition 8: `vf` into a thread with an event out of `C` is from the same thread or from one before it in the order `O` of threads
+def thread_ordered (H C O: class) (.x .y: set): wff = $ ∀ x ∀ y (
+  related (compose (object_vf H) (compose (ex_same_tid H) (identity_on (minus_class (ex_E H) C)))) x y →
+  ex_tid H x = ex_tid H y ∨ related O (ex_tid H x) (ex_tid H y)) $;
+--| The threads that run again: those of the events of `H` out of `D`
+def re_threads (H D: class) (.t .x: set): class = $ {t | ∃ x (x ∈ minus_class (ex_E H) D ∧ ex_tid H x = t)} $;
+--| The events of the threads in `T`
+def ex_threads (G T: class) (.x: set): class = $ {x | x ∈ ex_E G ∧ ex_tid G x ∈ T} $;
+--| `D` is the greatest part of `A` that has, with each event, all that is before it in `po`
+def determined (G A D: class) (.d: set): wff = $ down_closed A (ex_po G) D ∧ ∀ d (down_closed A (ex_po G) d → d ⊆ D) $;
+--| The premises of (Re-Execute) on the determined events `D`: they are the greatest prefix of `G` in `F ↑ C`, all else
+--| of `G` is of the threads that run again, `rpo` of `H` into an event out of `D` is from `D`, and guided steps make `H` from `G|D`
+def re_start (G H C F D: class) (.x .y .s: set): wff = $ (D ⊆ image_class F C ∧ ex_E G = union_class D (ex_threads G (re_threads H D))) ∧
+  (determined G (image_class F C) D ∧ ∀ x ∀ y (related (object_rpo H) x y ∧ y ∈ minus_class (ex_E H) D → x ∈ D)) ∧
+  ∃ s (sub_graph s G D ∧ (config_wf s H C ∧ guided_reach H C s)) $;
+--| (Re-Execute): `H` is made again from a part of `G`, keeping the committed events `C` of `H`,
+--| for some `f`, determined events `d` and strict order `o` of threads
+def re_execute (G H C: class) (.f .d .o: set): wff = $ (C ⊆ ex_E H ∧ object_consistent H) ∧
+  ∃ f ∃ d ∃ o (commit_embedded G H C f ∧ re_start G H C f d ∧ ((irreflexive o ∧ transitive o) ∧ thread_ordered H C o)) $;
+--| 1 step of the program `P`: (Execute) or (Re-Execute) to a graph that is a run of `P`
+def object_steps (P: class) (.g .h .e .t .l .c: set): class =
+  $ relation g h (((∃ e ∃ t ∃ l execute g h e t l) ∨ (∃ c re_execute g h c)) ∧ runs P h) $;
+--| `G` is made by the steps of `P` from the graph with no events
+def object_reach (P G: class) (.e .g: set): wff = $ ∃ e ∃ g ((e = empty_class ∧ g = G) ∧ reaches (object_steps P) e g) $;
+--| `P` has undefined behaviour: a graph that it makes has a race by `hb`
+def object_ub (P: class) (.g: set): wff = $ ∃ g (object_reach P g ∧ racy g (object_hb g)) $;
+theorem in_class_if (p: wff) (A: class) (a: set): $ a ∈ class_if p A ↔ p ∧ a ∈ A $;
+theorem related_class_if (p: wff) (A: class) (a b: set): $ related (class_if p A) a b ↔ p ∧ related A a b $;
+theorem related_single_pair (a b c d: set): $ related (single_class (pair c d)) a b ↔ a = c ∧ b = d $;
+theorem in_writes_of (G L: class) (a: set): $ a ∈ writes_of G L ↔ a ∈ ex_W G ∧ ex_loc G a = L $;
+--| What each `Δ` relates
+theorem related_delta_po (G: class) (e t a b: set): $ related (delta_po G e t) a b ↔ (a ∈ ex_init G ∨ a ∈ ex_thread G t) ∧ b = e $;
+theorem related_delta_rf_read (G: class) (k w e a b: set):
+  $ related (delta_rf_read G k w e) a b ↔ (k = kind_read ∧ w ∈ ex_W G) ∧ (a = w ∧ b = e) $;
+theorem related_delta_rf_write (G: class) (k r e a b: set):
+  $ related (delta_rf_write G k r e) a b ↔ (k = kind_write ∧ r ⊆ ex_R G) ∧ (a = e ∧ b ∈ r) $;
+theorem related_delta_mo (G: class) (k l w1 w2 e a b: set):
+  $ related (delta_mo G k l w1 w2 e) a b ↔
+    (k = kind_write ∧ (w1 ⊆ writes_of G l ∧ w2 ⊆ writes_of G l)) ∧ ((a ∈ w1 ∧ b = e) ∨ (a = e ∧ b ∈ w2)) $;
+theorem related_delta_rmw (G: class) (k x r e a b: set):
+  $ related (delta_rmw G k x r e) a b ↔ ((k = kind_write ∧ r ∈ ex_R G) ∧ x = excl_yes) ∧ (a = r ∧ b = e) $;
+--| The events and the program order after an event is added
+theorem add_event_events (G H: class) (e t: set) (L: class): $ add_event G H e t L → ¬ e ∈ ex_E G ∧ ex_E H = adjoin_class (ex_E G) e $;
+theorem add_event_po (G H: class) (e t: set) (L: class) (a b: set):
+  $ add_event G H e t L → (related (ex_po H) a b ↔ related (ex_po G) a b ∨ ((a ∈ ex_init G ∨ a ∈ ex_thread G t) ∧ b = e)) $;
+theorem execute_result (G H: class) (e t: set) (L: class): $ execute G H e t L → ex_complete H ∧ object_consistent H $;
+theorem config_wf_wf (G H C: class): $ config_wf G H C → ex_wf G $;
+theorem related_guided_steps (H C: class) (g k: set) {e t l: set}:
+  $ related (guided_steps H C) g k ↔ ∃ e ∃ t ∃ l guided_step H C g k e t l $;
+--| No guided step makes a graph from itself
+theorem guided_reach_refl (C: class) (h: set): $ guided_reach h C h $;
+theorem in_image_class (F C: class) (b: set) {x: set}: $ b ∈ image_class F C ↔ ∃ x (x ∈ C ∧ related F x b) $;
+theorem related_map_relation (F R: class) (a b: set) {x y: set}:
+  $ related (map_relation F R) a b ↔ ∃ x ∃ y (related F x a ∧ related R x y ∧ related F y b) $;
+theorem commit_embedded_at (G H C F: class) (c: set) {y: set}:
+  $ commit_embedded G H C F → c ∈ C → ∃ y (related F c y ∧ ex_label H c = ex_label G y) $;
+theorem re_execute_result (G H C: class): $ re_execute G H C → C ⊆ ex_E H ∧ object_consistent H $;
+theorem related_object_steps (P: class) (g h: set) {e t l c: set}:
+  $ related (object_steps P) g h ↔ ((∃ e ∃ t ∃ l execute g h e t l) ∨ (∃ c re_execute g h c)) ∧ runs P h $;
+--| The graph with no events is made by each program, and a step from a made graph makes a graph
+theorem object_reach_empty (P: class): $ object_reach P empty_class $;
+theorem object_reach_step (P: class) (g h: set): $ object_reach P g ∧ related (object_steps P) g h → object_reach P h $;
+--| Each graph that a program makes is consistent and a run of it
+theorem object_reach_consistent (P G: class): $ object_reach P G → object_consistent G ∧ runs P G $;
+theorem object_ub_at (P: class) (g: set): $ object_reach P g ∧ racy g (object_hb g) → object_ub P $;
