@@ -1,0 +1,75 @@
+{
+	"spec": [
+		[
+			"dependencies-of-any-state",
+			"$ ym_at P L M B s → ym_inv s $",
+			"$ ym_inv s $"
+		],
+		[
+			"data-into-a-read",
+			"b ∈ ex_thread G T →\n  related (imm_data G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ b ∈ ex_W G) $;",
+			"b ∈ ex_thread G T →\n  related (imm_data G) a b → a ∈ ex_R G ∧ (related (ex_po G) a b ∧ b ∈ ex_R G) $;"
+		],
+		[
+			"control-does-not-grow",
+			"∀ i ∀ z (bytes_at S i z → ym_action_ok z (ym_before S i) C) ∧\n  ∀ i ∀ j ∀ y ∀ z (bytes_at S i y ∧ bytes_at S j z ∧ paLT i j → ym_ctrl y ⊆ ym_ctrl z) $",
+			"∀ i ∀ z (bytes_at S i z → ym_action_ok z (ym_before S i) C) $"
+		],
+		[
+			"control-of-an-earlier-event",
+			"related (imm_ctrl G) a b ∧ related (ex_po G) b e → related (imm_ctrl G) a e $;",
+			"related (imm_ctrl G) a b ∧ related (ex_po G) e b → related (imm_ctrl G) a e $;"
+		],
+		[
+			"run-of-any-program",
+			"$ ym_wf P T M → ym_runs P L T M empty_class $",
+			"$ ym_runs P L T M empty_class $"
+		],
+		[
+			"end-with-nothing-mapped",
+			"$ pr B (pr mz raw_block) ∈ P ∧ value_defined M u8 →",
+			"$ pr B (pr mz raw_block) ∈ P →"
+		]
+	],
+	"source": [
+		[
+			"load-with-a-data-dependency",
+			[
+				[
+					"model/yair/raw/fits.scm",
+					"(by taut b s1 s2 s3 n1 n2 c1 c2)",
+					"(by taut b s1 s2 s3 n2 c1 c2)"
+				]
+			],
+			"model/yair/raw/fits",
+			"ym_fits_dep",
+			"it does not follow"
+		],
+		[
+			"control-without-growing",
+			[
+				[
+					"model/yair/raw/fits.scm",
+					"(by taut q c1 c2 o m)",
+					"(by taut q c1 c2 m)"
+				]
+			],
+			"model/yair/raw/fits",
+			"ym_fits_later",
+			"it does not follow"
+		],
+		[
+			"store-that-is-not-mapped",
+			[
+				[
+					"model/yair/raw/tests/raw.scm",
+					"(by taut a v v1 b b1 x m o c c1 (ym_store_order",
+					"(by taut a v v1 b b1 x o c c1 (ym_store_order"
+				]
+			],
+			"model/yair/raw/tests/raw",
+			"raw_stores_here",
+			"it does not follow"
+		]
+	]
+}

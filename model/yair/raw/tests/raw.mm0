@@ -1,0 +1,24 @@
+import "../fits.mm0";
+import "../../../../logic/word/pow.mm0";
+
+--| Each well formed program has a run, in which no thread has done anything yet
+theorem raw_runs_empty (P L T M: class): $ ym_wf P T M → ym_runs P L T M empty_class $;
+--| 1 block: it stores the octet 1 at the address 8, loads it, and branches on whether the load gave a 1. Its names are 0 to 3
+def raw_rest: class = $ yb_do (ym_store mz u1 u1 u1 ord_na) (yb_let u2 (ym_load mz u1 u1 ord_na)
+  (yb_let (Tb1 u1) (yb_eq u2 u1) (yb_branch (Tb1 u1) mz mz))) $;
+def raw_block: class = $ yb_let mz (yb_const u40 u8) (yb_let u1 (yb_const u8 u1) raw_rest) $;
+--| The names before the store, and at the end
+def raw_names0: class = $ adjoin_class (adjoin_class empty_class (pair mz (pr (yb_bv u40) u8))) (pair u1 (pr (yb_bv u8) u1)) $;
+def raw_names: class = $ adjoin_class (adjoin_class raw_names0 (pair u2 (pr (yb_bv u8) u1))) (pair (Tb1 u1) (pr (yb_bv u1) u1)) $;
+--| The word and the result of the comparison are made from the action 1
+def raw_deps: class = $ adjoin_class (adjoin_class empty_class (pair u2 u1)) (pair (Tb1 u1) u1) $;
+--| The action 0 writes and the action 1 reads, and neither depends on a load
+def raw_actions: class = $ adjoin_class
+  (adjoin_class empty_class (pair mz (ym_action (ym_label kind_write (ym_octet u8) ord_na u1) empty_class empty_class empty_class)))
+  (pair u1 (ym_action (ym_label kind_read (ym_octet u8) ord_na u1) empty_class empty_class empty_class)) $;
+--| The thread runs to its end, where the control dependencies are the action 1
+theorem raw_block_ends (P L M B: class) {s: set}: $ pr B (pr mz raw_block) ∈ P ∧ value_defined M u8 →
+  ∃ s (s = ym_state raw_names raw_deps (single_class u1) mz raw_actions u2 mz ∧ ym_at P L M B s) $;
+--| Where nothing is mapped the thread is stuck at its store
+theorem raw_block_stuck (P L B: class) {s: set}: $ pr B (pr mz raw_block) ∈ P →
+  ∃ s ((s = ym_state raw_names0 empty_class empty_class mz empty_class mz raw_rest ∧ ym_at P L empty_class B s) ∧ ym_stuck P L empty_class s) $;

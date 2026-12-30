@@ -1,0 +1,39 @@
+import "thread.mm0";
+import "../../memory/raw/raw.mm0";
+
+--| The runs of threads over the model of raw memory.
+--| `T` is a thread of `G` with the actions `S`, `N` of them: `F` numbers its events in the order of `po`, and they have the labels and the
+--| dependencies of the actions. The dependencies are what `raw` forbids values out of thin air by
+def ym_fits (G T S N F: class) (.a .b .i .j .z .l .d .q .c: set): wff = $
+  seq_of F N (ex_thread G T) ∧ ∀ a (a ∈ ex_thread G T → ∃ i bytes_at F i a) ∧
+  ∀ i ∀ j ∀ a ∀ b (bytes_at F i a ∧ bytes_at F j b → (paLT i j ↔ related (ex_po G) a b)) ∧
+  ∀ i ∀ a (bytes_at F i a → ∃ z ∃ l ∃ d ∃ q ∃ c ((bytes_at S i z ∧ z = ym_action l d q c) ∧ l = ex_label G a ∧
+    ∀ j ∀ b (bytes_at F j b → (related (imm_data G) b a ↔ j ∈ d) ∧ (related (imm_addr G) b a ↔ j ∈ q) ∧ (related (imm_ctrl G) b a ↔ j ∈ c)))) $;
+--| The thread `T`, which starts with the block `B`, is in the state `S` at the end of `G`
+def ym_thread_at (P L M G T B: class) (s .g .d .c .e .w .n .k .f: set): wff = $ ym_at P L M B s ∧
+  ∃ g ∃ d ∃ c ∃ e ∃ w ∃ n ∃ k ∃ f (s = ym_state g d c e w n k ∧ ym_fits G T w n f) $;
+--| The init writes give the octets of the memory `M`, a class of pairs of an address and an octet, as octets or as words of them
+def ym_init (G M: class) (.x .a .k .v: set): wff = $ ∀ x (x ∈ ex_init G → ∃ a ∃ v (ex_val G x = v ∧ (
+  (ex_loc G x = ym_octet a ∧ bytes_at M a v) ∨
+  ∃ k (ex_loc G x = ym_word a k ∧ yb_bits (pMul u8 k) v ∧ bytes_seq (bytes_slice M a k) k ∧ bytes_slice M a k = mem_raw_le k v)))) $;
+--| No update is there yet
+def ym_no_updates (G: class): wff = $ ex_rmw G = empty_class ∧ imm_casdep G = empty_class ∧ imm_Wstrong G = empty_class $;
+--| `P` has a layout, `T` gives each thread 1 block of `P` without parameters, no thread is that of the init writes, and `M` has octets at
+--| addresses of 64 bits. What is not so may have no run, and then no undefined behaviour: a theorem on programs takes this as a premise
+def ym_wf (P T M: class) (.t .b .k .p .a .v .l: set): wff = $
+  ∀ p (p ∈ T → ∃ t ∃ b (p = pair t b ∧ ¬ t = tid_init ∧ value T t = b ∧ value_defined T t ∧ ∃ k pr b (pr mz k) ∈ P)) ∧
+  ∀ p (p ∈ M → ∃ a ∃ v (p = pair a v ∧ word_below word_mod64 a ∧ word_below word_mod8 v ∧ value_defined M a)) ∧ ∃ l yb_layout P l $;
+--| `G` is a run of the threads `T`, a class of pairs of a thread and its first block, from the memory `M`. A run may stop anywhere
+def ym_runs (P L T M G: class) (.t .x .b .s: set): wff = $ (raw_consistent G ∧ ym_init G M) ∧ ym_no_updates G ∧
+  ∀ t (¬ t = tid_init ∧ (∃ x x ∈ ex_thread G t) → ∃ b pair t b ∈ T) ∧
+  ∀ t ∀ b (pair t b ∈ T → ¬ t = tid_init ∧ ∃ s ym_thread_at P L M G t b s) $;
+--| 2 locations with a common octet
+def ym_overlap (L M: class) (.a .k .b .n: set): wff = $
+  ∃ a ∃ k ∃ b (((L = ym_octet b ∧ M = ym_word a k) ∨ (L = ym_word a k ∧ M = ym_octet b)) ∧ (¬ paLT b a ∧ paLT b (pAdd a k))) ∨
+  ∃ a ∃ k ∃ b ∃ n ((L = ym_word a k ∧ M = ym_word b n) ∧ (¬ L = M ∧ (paLT a (pAdd b n) ∧ paLT b (pAdd a k)))) $;
+--| Mixing: accesses of threads, of 2 locations that overlap. As in `memory/object` it doesn't go by happens-before
+def ym_mixed (G: class) (.x .y: set): wff = $ ∃ x ∃ y (((x ∈ ex_access G ∧ ¬ x ∈ ex_init G) ∧ (y ∈ ex_access G ∧ ¬ y ∈ ex_init G)) ∧
+  ym_overlap (ex_loc G x) (ex_loc G y)) $;
+--| Undefined behaviour of threads: a run with a race, with mixing, or with a thread that is stuck or wrong
+def ym_ub (P T M: class) (.l .g .t .b .s: set): wff = $ ∃ l ∃ g ((yb_layout P l ∧ ym_runs P l T M g) ∧ (raw_ub g ∨ ym_mixed g ∨
+  ∃ t ∃ b ∃ s (pair t b ∈ T ∧ ym_thread_at P l M g t b s ∧ (ym_stuck P l M s ∨ ym_wrong s)))) $;

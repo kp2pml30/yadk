@@ -1,0 +1,24 @@
+import "reach.mm0";
+import "../bottom/example.mm0";
+
+--| `Z` is an action of the kind `K`
+def ym_of_kind (Z K: class) (.m .x .q .y: set): wff = $ ∃ m ∃ x ∃ q ∃ y Z = ym_action (pair K m) x q y $;
+--| The numbers of the loads among the actions `T`, and of those before the action number `I`
+def ym_loads (T: class) (.i .z: set): class = $ {i | ∃ z (bytes_at T i z ∧ ym_of_kind z kind_read)} $;
+def ym_before (T I: class) (.j: set): class = $ {j | j ∈ ym_loads T ∧ paLT j I} $;
+--| What the being there of the action `Z` depends on
+def ym_ctrl (Z: class) (.j .l .x .q .y: set): class = $ {j | ∃ l ∃ x ∃ q ∃ y (Z = ym_action l x q y ∧ j ∈ y)} $;
+--| `Z` is a load, which has no dependencies of its value, or a store. All that it depends on is in `B`, and its being there on a part of `C`
+def ym_action_ok (Z B C: class) (.k .m .x .q .y: set): wff = $ ∃ k ∃ m ∃ x ∃ q ∃ y (Z = ym_action (pair k m) x q y ∧
+  ((k = kind_read ∧ x = empty_class) ∨ k = kind_write) ∧ ((x ⊆ B ∧ q ⊆ B) ∧ (y ⊆ B ∧ y ⊆ C))) $;
+--| The dependencies `D` and `C` of a state are loads among its `N` actions `S`, those of an action are loads before it, and the
+--| being there of a later action depends on all that the one of an earlier action does
+def ym_deps_ok (D C S N: class) (.i .j .y .z: set): wff = $ seq_of S N seq_univ ∧
+  (range_class D ⊆ ym_loads S ∧ C ⊆ ym_loads S) ∧
+  ∀ i ∀ z (bytes_at S i z → ym_action_ok z (ym_before S i) C) ∧
+  ∀ i ∀ j ∀ y ∀ z (bytes_at S i y ∧ bytes_at S j z ∧ paLT i j → ym_ctrl y ⊆ ym_ctrl z) $;
+def ym_inv (U: class) (.g .d .c .e .t .n .k: set): wff =
+  $ ∀ g ∀ d ∀ c ∀ e ∀ t ∀ n ∀ k (U = ym_state g d c e t n k → ym_deps_ok d c t n) $;
+theorem ym_inv_at (s g d c e t n k: set): $ ym_inv s → s = ym_state g d c e t n k → ym_deps_ok d c t n $;
+--| All states that a thread reaches are so
+theorem ym_at_deps (P L M B: class) (s: set): $ ym_at P L M B s → ym_inv s $;

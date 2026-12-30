@@ -1,0 +1,93 @@
+import "../bottom/machine.mm0";
+import "../../memory/exec/trace.mm0";
+
+--| 1 thread of the raw program of YAIR, without objects, over a weak memory. A thread doesn't know what memory holds:
+--| its loads give any word, and `run.mm0` keeps the runs that the graphs of `memory/raw` allow. Values, words and blocks are
+--| those of `bottom`, which has 1 thread and a map as its memory.
+--| Locations: the octet at `A`, and the `K` octets from `A`, which 1 atomic access has as a whole
+def ym_octet (A: class): class = $ pair mz A $;
+def ym_word (A K: class): class = $ pair (ms mz) (pair A K) $;
+--| The label of an access that is not a part of an update: the kind `T`, the location `L`, the order `O`, the value `X`
+def ym_label (T L O X: class): class = $ pair T (pair L (pair O (pair X excl_no))) $;
+--| An action is a label and the numbers of the actions of the thread that its value, its address and its being there depend on
+def ym_action (L D A C: class): class = $ pair L (pair D (pair A C)) $;
+--| The ops of memory. `A` and `B` are names, `K` a number of octets, `L` the alignment, `O` the order
+def ym_load (A K L O: class): class = $ pr u2 (pr mz (pr A (pr K (pr L O)))) $;
+def ym_store (A K L B O: class): class = $ pr u2 (pr u1 (pr A (pr K (pr L (pr B O))))) $;
+def ym_size (K: class): wff = $ K = u1 ∨ K = u2 ∨ K = u4 ∨ K = u8 $;
+--| What an access of `K` octets at `P` owes: a size, an alignment that divides `P`, all of `K` if it is atomic, and
+--| no wrap around the end of the address space
+def ym_access (P K L O: class) (.n: set): wff = $ (ym_size K ∧ ym_size L) ∧ (¬ O = ord_na → L = K) ∧
+  ∃ n (finiteNat n ∧ P = pMul L n) ∧ ¬ paLT word_mod64 (pAdd P K) $;
+--| The `K` octets from `P` are mapped in the memory `M`, a class of pairs of an address and an octet
+def ym_mapped (M P K: class) (.i: set): wff = $ ∀ i (word_below K i → value_defined M (pAdd P i)) $;
+def ym_load_order (O: class): wff = $ O = ord_na ∨ O = ord_rlx ∨ O = ord_acq $;
+def ym_store_order (O: class): wff = $ O = ord_na ∨ O = ord_rlx ∨ O = ord_rel $;
+--| The `N` actions `W` of an access of the kind `T` of the word `X`, with the dependencies `D`, `A` and `C`: 1 of each octet, little
+--| endian, if it is not atomic, and else 1
+def ym_actions (T P K O X D A C W N: class) (.i .b .v .x: set): wff =
+  $ (O = ord_na ∧ N = K ∧ W = relationClass i v (word_below K i ∧
+      ∃ b ∃ x (x = X ∧ word_octet x i b ∧ v = ym_action (ym_label T (ym_octet (pAdd P i)) O b) D A C))) ∨
+    (¬ O = ord_na ∧ N = u1 ∧ W = bytes_one (ym_action (ym_label T (ym_word P K) O X) D A C)) $;
+--| Dependencies `D` are a class of pairs of a name and the number of a load that its value was made from; those of the name `X`
+def ym_deps (D X: class) (.i: set): class = $ {i | pair X i ∈ D} $;
+--| The names that an op of `bottom/int` has: the 1st operand of a cast or of a shift by a constant is a number
+def ym_unary (T: class): wff = $ T = u4 ∨ T = Tb1 u2 ∨ T = Tb0 (Tb1 u1) ∨ T = Tb1 (Tb1 u1) ∨ T = Tb0 (Tb0 (Tb1 u2)) ∨ T = Tb1 (Tb0 (Tb1 u2)) $;
+def ym_int_name (F A: class) (.t .x .y: set): wff = $ ∃ t ∃ x ∃ y (F = pr u1 (pr t (pr x y)) ∧ (A = y ∨ (A = x ∧ ¬ ym_unary t))) $;
+def ym_ptr_name (F A: class) (.s: set): wff = $ F = code_ptr_word A ∨ ∃ s F = code_ptr_code s A $;
+--| Op `F` that is no access gives the value `V`, made from the loads `R`
+def ym_pure (P L F G D V R: class) (.n .x .b .s .k .w .i .a: set): wff = $
+  (∃ n ∃ x (F = yb_const n x ∧ (yb_bits n x ∧ V = pr (yb_bv n) x)) ∧ R = empty_class) ∨
+  (∃ b ∃ s ∃ k ∃ w (F = yb_addr b ∧ ((pr b (pr s k) ∈ P ∧ pr b w ∈ L) ∧ V = pr (yb_code s) w)) ∧ R = empty_class) ∨
+  (yb_int F G V ∧ R = {i | ∃ a (ym_int_name F a ∧ pair a i ∈ D)}) ∨
+  (code_ptr_op P L F G V ∧ R = {i | ∃ a (ym_ptr_name F a ∧ pair a i ∈ D)}) $;
+--| Op `F` has operands of the right types, but its obligation is false: a division without a result, which gives any word here, or a word
+--| that is of no block with the parameter types `s`, which stays that word. The thread goes on with `V` and is wrong: if it stopped there, a store after
+--| the op would seem to depend on the operands, and a graph where another thread needs that store to spoil them would be missed
+def ym_false (P L F G V: class) (.a .b .w .x .y .z .s .k .v: set): wff = $
+  ∃ a ∃ b ∃ w ∃ x ∃ y ∃ z ((F = yb_divu a b ∨ F = yb_remu a b ∨ (yb_wide w ∧ (F = yb_divs a b ∨ F = yb_rems a b))) ∧
+    (yb_at G a (yb_bv w) x ∧ yb_at G b (yb_bv w) y) ∧ ¬ (∃ v yb_int F G v) ∧ (yb_bits w z ∧ V = pr (yb_bv w) z)) ∨
+  ∃ a ∃ s ∃ w (F = code_ptr_code s a ∧ yb_at G a (yb_bv u40) w ∧ ¬ (∃ k yb_blockAt P L s w k) ∧ V = pr (yb_code s) w) $;
+--| A state of a thread: values `G` and dependencies `D` of its names, the loads `C` that its branches so far depend on, its actions
+--| `S` so far, their number `N`, the rest of the body, and `E`, which is 1 if an op had a false obligation, else 0
+def ym_state (G D C E S N K: class): class = $ pair G (pair D (pair C (pair E (pair S (pair N K))))) $;
+--| `D` where the name `X` was made from the loads `R`, and where a block has the arguments `A`
+def ym_deps_set (D X R: class) (.a .i: set): class = $ relationClass a i ((a = X ∧ i ∈ R) ∨ (¬ a = X ∧ pair a i ∈ D)) $;
+def ym_deps_args (D A: class) (.j .i .x: set): class = $ relationClass j i (∃ x (pr j x ∈ A ∧ pair x i ∈ D)) $;
+--| The numbers of the actions that a load adds after `N` others
+def ym_new (N M: class) (.i .j: set): class = $ {i | ∃ j (word_below M j ∧ i = pAdd N j)} $;
+--| The step of an op `F` that has a value: `X` gets the value `V`, and the state after it. A load gives any word
+def ym_let_step (P L M G D C E S N X F J U: class) (.i .v .r .a .k .l .o .p .y .w .m: set): wff = $
+  ∃ v ∃ r (ym_pure P L F G D v r ∧ U = ym_state (yb_set G X v) (ym_deps_set D X r) C E S N J) ∨
+  ∃ v ∃ r (ym_false P L F G v ∧ r = {i | ∃ a ((ym_int_name F a ∨ ym_ptr_name F a) ∧ pair a i ∈ D)} ∧
+    U = ym_state (yb_set G X v) (ym_deps_set D X r) C u1 S N J) ∨
+  ∃ a ∃ k ∃ l ∃ o ∃ p ((F = ym_load a k l o ∧ yb_at G a (yb_bv u40) p) ∧ (ym_access p k l o ∧ ym_mapped M p k ∧ ym_load_order o) ∧
+    ∃ y ∃ w ∃ m (yb_bits (pMul u8 k) y ∧ ym_actions kind_read p k o y empty_class (ym_deps D a) C w m ∧
+      U = ym_state (yb_set G X (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set D X (ym_new N m)) C E (bytes_cat S N w) (pAdd N m) J)) $;
+--| The step of a store
+def ym_do_step (M G D C E S N F J U: class) (.a .k .l .b .o .p .y .w .m: set): wff = $
+  ∃ a ∃ k ∃ l ∃ b ∃ o ∃ p ∃ y ((F = ym_store a k l b o ∧ yb_at G a (yb_bv u40) p ∧ yb_at G b (yb_bv (pMul u8 k)) y ∧ yb_bits (pMul u8 k) y) ∧
+    (ym_access p k l o ∧ ym_mapped M p k ∧ ym_store_order o) ∧
+    ∃ w ∃ m (ym_actions kind_write p k o y (ym_deps D b) (ym_deps D a) C w m ∧
+      U = ym_state G D C E (bytes_cat S N w) (pAdd N m) J)) $;
+--| The steps of a thread of the program `P` with the layout `L`. A thread ends by the body `mz`, which has no step
+def ym_step (P L M: class) (.s .u .g .d .c .e .t .n .k .x .f .j .i .a .b .w .z: set): class = $ relation s u (
+  ∃ g ∃ d ∃ c ∃ e ∃ t ∃ n ∃ k (s = ym_state g d c e t n k ∧ (
+    ∃ x ∃ f ∃ j (k = yb_let x f j ∧ ym_let_step P L M g d c e t n x f j u) ∨
+    ∃ f ∃ j (k = yb_do f j ∧ ym_do_step M g d c e t n f j u) ∨
+    ∃ x ∃ i ∃ j (k = yb_branch x i j ∧ ∃ z ((yb_at g x (yb_bv u1) u1 ∧ z = i ∨ yb_at g x (yb_bv u1) mz ∧ z = j) ∧
+      u = ym_state g d (union_class c (ym_deps d x)) e t n z)) ∨
+    ∃ a ∃ j (yb_argsOk g a ∧ (
+      ∃ b (k = yb_jump b a ∧ pr b (pr (yb_types (yb_args g a)) j) ∈ P ∧
+        u = ym_state (yb_args g a) (ym_deps_args d a) c e t n j) ∨
+      ∃ x ∃ w (k = yb_jumpInd x a ∧ (yb_at g x (yb_code (yb_types (yb_args g a))) w ∧ yb_blockAt P L (yb_types (yb_args g a)) w j) ∧
+        u = ym_state (yb_args g a) (ym_deps_args d a) (union_class c (ym_deps d x)) e t n j)))))) $;
+--| A thread starts at a block without parameters
+def ym_start (K: class): class = $ ym_state empty_class empty_class empty_class mz empty_class mz K $;
+--| `S` is a state that a thread that starts with the block `B` reaches
+def ym_at (P L M B: class) (s .k .u: set): wff = $ ∃ k ∃ u (pr B (pr mz k) ∈ P ∧ u = ym_start k ∧ reaches (ym_step P L M) u s) $;
+--| A state with no step, though the thread has not ended: a wrong type, or an access or a jump whose obligation is false
+def ym_stuck (P L M: class) (s .u .g .d .c .e .t .n: set): wff =
+  $ ¬ (∃ u related (ym_step P L M) s u) ∧ ¬ (∃ g ∃ d ∃ c ∃ e ∃ t ∃ n s = ym_state g d c e t n mz) $;
+--| An op of the thread had a false obligation
+def ym_wrong (S: class) (.g .d .c .t .n .k: set): wff = $ ∃ g ∃ d ∃ c ∃ t ∃ n ∃ k S = ym_state g d c u1 t n k $;

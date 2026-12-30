@@ -1,0 +1,9 @@
+import "thread.mm0";
+
+--| The states that a thread reaches: the start of its block, and each step from one of them
+theorem ym_at_start (P L M B: class) (s k: set): $ pr B (pr mz k) ∈ P ∧ s = ym_start k → ym_at P L M B s $;
+theorem ym_at_step (P L M B: class) (s u: set): $ ym_at P L M B s ∧ related (ym_step P L M) s u → ym_at P L M B u $;
+--| What holds at the start and is kept by each step holds of all of them
+theorem ym_at_induction (P L M B Q: class) (s: set) {k u x y: set}:
+  $ ∀ k ∀ u (pr B (pr mz k) ∈ P ∧ u = ym_start k → u ∈ Q) → ∀ x ∀ y (x ∈ Q ∧ related (ym_step P L M) x y → y ∈ Q) →
+    ym_at P L M B s → s ∈ Q $;
