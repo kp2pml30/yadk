@@ -1,0 +1,57 @@
+import "exec.mm0";
+
+--| The pairs of accesses of 1 location
+def ex_same_loc (G: class) (.x .y: set): class = $ relation x y ((x ∈ ex_access G ∧ y ∈ ex_access G) ∧ ex_loc G x = ex_loc G y) $;
+--| The pairs of events of 1 thread, and of 2 threads. The init events are a thread too
+def ex_same_tid (G: class) (.x .y: set): class = $ relation x y ((x ∈ ex_E G ∧ y ∈ ex_E G) ∧ ex_tid G x = ex_tid G y) $;
+def ex_other_tid (G: class) (.x .y: set): class = $ relation x y ((x ∈ ex_E G ∧ y ∈ ex_E G) ∧ ¬ ex_tid G x = ex_tid G y) $;
+--| `Ri` and `Re`: `R` inside a thread, and between threads
+def internal (G R: class): class = $ inter_class R (ex_same_tid G) $;
+def external (G R: class): class = $ inter_class R (ex_other_tid G) $;
+--| `po|loc`
+def ex_po_loc (G: class): class = $ inter_class (ex_po G) (ex_same_loc G) $;
+--| `fr`: from a read to the writes after the one it reads from
+def ex_fr (G: class): class = $ compose (inverse (ex_rf G)) (ex_mo G) $;
+--| `eco`, the extended coherence order
+def ex_eco (G: class): class = $ closure (union_class (union_class (ex_rf G) (ex_mo G)) (ex_fr G)) $;
+def ex_rfi (G: class): class = $ internal G (ex_rf G) $;
+def ex_rfe (G: class): class = $ external G (ex_rf G) $;
+def ex_moe (G: class): class = $ external G (ex_mo G) $;
+def ex_fre (G: class): class = $ external G (ex_fr G) $;
+--| `a` and `b` race where `H` is the happens-before of a model: 2 accesses of 1 location, a write and one that is not
+--| atomic among them, that `H` does not order
+def ex_race (G H: class) (a b: set): wff = $ (a ∈ ex_access G ∧ b ∈ ex_access G) ∧ ¬ a = b ∧ ex_loc G a = ex_loc G b ∧
+  (a ∈ ex_W G ∨ b ∈ ex_W G) ∧ (ex_ord G a = ord_na ∨ ex_ord G b = ord_na) ∧ ¬ related H a b ∧ ¬ related H b a $;
+def racy (G H: class) (.x .y: set): wff = $ ∃ x ∃ y ex_race G H x y $;
+theorem related_ex_same_loc (G: class) (a b: set):
+  $ related (ex_same_loc G) a b ↔ (a ∈ ex_access G ∧ b ∈ ex_access G) ∧ ex_loc G a = ex_loc G b $;
+theorem related_ex_same_tid (G: class) (a b: set):
+  $ related (ex_same_tid G) a b ↔ (a ∈ ex_E G ∧ b ∈ ex_E G) ∧ ex_tid G a = ex_tid G b $;
+theorem related_ex_other_tid (G: class) (a b: set):
+  $ related (ex_other_tid G) a b ↔ (a ∈ ex_E G ∧ b ∈ ex_E G) ∧ ¬ ex_tid G a = ex_tid G b $;
+theorem related_internal (G R: class) (a b: set):
+  $ related (internal G R) a b ↔ related R a b ∧ ((a ∈ ex_E G ∧ b ∈ ex_E G) ∧ ex_tid G a = ex_tid G b) $;
+theorem related_external (G R: class) (a b: set):
+  $ related (external G R) a b ↔ related R a b ∧ ((a ∈ ex_E G ∧ b ∈ ex_E G) ∧ ¬ ex_tid G a = ex_tid G b) $;
+theorem internal_sub (G R: class): $ internal G R ⊆ R $;
+theorem external_sub (G R: class): $ external G R ⊆ R $;
+--| A relation on the events is its internal and external parts
+theorem internal_or_external (G R: class) (a b: set):
+  $ relation_on (ex_E G) R → (related R a b ↔ related (internal G R) a b ∨ related (external G R) a b) $;
+theorem related_ex_po_loc (G: class) (a b: set): $ related (ex_po_loc G) a b ↔ related (ex_po G) a b ∧ related (ex_same_loc G) a b $;
+theorem related_ex_fr (G: class) (a b: set) {z: set}:
+  $ related (ex_fr G) a b ↔ ∃ z (related (ex_rf G) z a ∧ related (ex_mo G) z b) $;
+theorem ex_rfi_sub (G: class): $ ex_rfi G ⊆ ex_rf G $;
+theorem ex_rfe_sub (G: class): $ ex_rfe G ⊆ ex_rf G $;
+theorem ex_moe_sub (G: class): $ ex_moe G ⊆ ex_mo G $;
+theorem ex_fre_sub (G: class): $ ex_fre G ⊆ ex_fr G $;
+--| In a well formed graph `fr` is from a read to a write of its location, and `fr` and `eco` are on the events
+theorem ex_fr_at (G: class) (a b: set): $ ex_wf G → related (ex_fr G) a b → (a ∈ ex_R G ∧ b ∈ ex_W G) ∧ ex_loc G a = ex_loc G b $;
+theorem ex_fr_on (G: class): $ ex_wf G → relation_on (ex_E G) (ex_fr G) $;
+theorem ex_eco_on (G: class): $ ex_wf G → relation_on (ex_E G) (ex_eco G) $;
+theorem ex_eco_rf (G: class) (a b: set): $ related (ex_rf G) a b → related (ex_eco G) a b $;
+theorem ex_eco_mo (G: class) (a b: set): $ related (ex_mo G) a b → related (ex_eco G) a b $;
+theorem ex_eco_fr (G: class) (a b: set): $ related (ex_fr G) a b → related (ex_eco G) a b $;
+theorem ex_eco_trans (G: class) (a b c: set): $ related (ex_eco G) a b ∧ related (ex_eco G) b c → related (ex_eco G) a c $;
+theorem ex_race_sym (G H: class) (a b: set): $ ex_race G H a b → ex_race G H b a $;
+theorem racy_of_race (G H: class) (a b: set): $ ex_race G H a b → racy G H $;

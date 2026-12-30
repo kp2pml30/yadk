@@ -1,0 +1,23 @@
+import "../exec/derived.mm0";
+
+--| The sequential model of this project, for targets with 1 thread such as WASM without the threads proposal.
+--| No graph has undefined behaviour.
+--| All events but the init ones are of 1 thread
+def single_thread (G: class) (.t .x: set): wff = $ ∃ t ∀ x (x ∈ ex_E G → ex_tid G x = tid_init ∨ ex_tid G x = t) $;
+--| `po ∪ rf ∪ mo ∪ fr`
+def single_order (G: class): class = $ union_class (union_class (union_class (ex_po G) (ex_rf G)) (ex_mo G)) (ex_fr G) $;
+--| A graph of 1 thread: what is read and written goes along the program order
+def single_consistent (G: class): wff = $ (ex_wf G ∧ ex_complete G) ∧ single_thread G ∧ acyclic (single_order G) $;
+theorem related_single_order (G: class) (a b: set):
+  $ related (single_order G) a b ↔ related (ex_po G) a b ∨ related (ex_rf G) a b ∨ related (ex_mo G) a b ∨ related (ex_fr G) a b $;
+--| What a graph of 1 thread has
+theorem single_wf (G: class): $ single_consistent G → ex_wf G ∧ ex_complete G $;
+theorem single_acyclic (G: class) (a: set): $ single_consistent G → ¬ related (closure (single_order G)) a a $;
+--| In it `rf`, `mo` and `fr` are in the program order, and so is `eco`
+theorem single_order_po (G: class) (a b: set): $ single_consistent G → related (single_order G) a b → related (ex_po G) a b $;
+theorem single_rf_po (G: class) (a b: set): $ single_consistent G → related (ex_rf G) a b → related (ex_po G) a b $;
+theorem single_mo_po (G: class) (a b: set): $ single_consistent G → related (ex_mo G) a b → related (ex_po G) a b $;
+theorem single_fr_po (G: class) (a b: set): $ single_consistent G → related (ex_fr G) a b → related (ex_po G) a b $;
+theorem single_eco_po (G: class) (a b: set): $ single_consistent G → related (ex_eco G) a b → related (ex_po G) a b $;
+--| The graph with no events is one
+theorem single_consistent_empty: $ single_consistent empty_class $;

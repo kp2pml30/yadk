@@ -1,0 +1,61 @@
+import "../exec/derived.mm0";
+
+--| x86-TSO, the memory of amd64, as conditions on a graph. The model is of Owens, Sarkar, Sewell,
+--| "A Better x86 Memory Model: x86-TSO", 2009; its form with relations is after Alglave, Maranget, Tautschnig, "Herding Cats", 2014.
+--| The exact form is `TSOConsistent` of `src/hardware/TSO.v` of github.com/weakmemory/imm, the Coq proofs of Podkopaev, Lahav,
+--| Vafeiadis, "Bridging the Gap between Programming Languages and Hardware Weak Memory Models", 2019.
+--| Not as there: a well formed graph is `ex_wf`, `eco` is `ex_eco`, a closure, and each fence is `mfence`, as orders are not looked at.
+--| A locked instruction is a pair of `ex_rmw`, and no graph has undefined behaviour.
+--| All that `R` relates to something, and all that it relates something to
+def domain_class (R: class) (.x .y: set): class = $ {x | ∃ y related R x y} $;
+def range_class (R: class) (.x .y: set): class = $ {y | ∃ x related R x y} $;
+--| `R` outside the program order. External is by `po` here, as in the source, and not by threads as `external` is:
+--| so `rf` from an init write is not external
+def tso_external (G R: class): class = $ minus_class R (ex_po G) $;
+def tso_rfe (G: class): class = $ tso_external G (ex_rf G) $;
+def tso_moe (G: class): class = $ tso_external G (ex_mo G) $;
+def tso_fre (G: class): class = $ tso_external G (ex_fr G) $;
+--| `ppo`: the program order of accesses, but from a write to a read
+def tso_ppo (G: class): class = $ minus_class (restrict (ex_po G) (ex_access G)) (cross_class (ex_W G) (ex_R G)) $;
+--| 2 accesses with a fence between them in the program order
+def tso_fence (G: class) (.x .y .z: set): class =
+  $ relation x y ((x ∈ ex_access G ∧ y ∈ ex_access G) ∧ ∃ z (z ∈ ex_F G ∧ related (ex_po G) x z ∧ related (ex_po G) z y)) $;
+--| An atomic update is a fence too: the order from a write to its read, and from its write to a read
+def tso_implied (G: class) (.x .y: set): class = $ relation x y (related (ex_po G) x y ∧
+  ((x ∈ ex_W G ∧ y ∈ domain_class (ex_rmw G)) ∨ (x ∈ range_class (ex_rmw G) ∧ y ∈ ex_R G))) $;
+--| `hb` of TSO: `ppo ∪ fence ∪ implied_fence ∪ rfe ∪ mo ∪ fr`
+def tso_hb (G: class): class =
+  $ union_class (union_class (union_class (union_class (union_class (tso_ppo G) (tso_fence G)) (tso_implied G)) (tso_rfe G)) (ex_mo G)) (ex_fr G) $;
+--| `po ; eco` is irreflexive: each location alone is sequentially consistent
+def tso_sc_per_loc (G: class): wff = $ irreflexive (compose (ex_po G) (ex_eco G)) $;
+--| No write of another place in `po` is between the read and the write of an atomic update: `rmw ∩ (fre ; moe)` is empty
+def tso_atomic (G: class): wff = $ inter_class (ex_rmw G) (compose (tso_fre G) (tso_moe G)) ⊆ empty_class $;
+--| A graph that x86-TSO allows
+def tso_consistent (G: class): wff = $ (ex_wf G ∧ ex_complete G) ∧ tso_sc_per_loc G ∧ tso_atomic G ∧ acyclic (tso_hb G) $;
+theorem in_domain_class (R: class) (a: set) {y: set}: $ a ∈ domain_class R ↔ ∃ y related R a y $;
+theorem in_range_class (R: class) (a: set) {x: set}: $ a ∈ range_class R ↔ ∃ x related R x a $;
+theorem related_tso_external (G R: class) (a b: set): $ related (tso_external G R) a b ↔ related R a b ∧ ¬ related (ex_po G) a b $;
+theorem tso_external_sub (G R: class): $ tso_external G R ⊆ R $;
+theorem related_tso_ppo (G: class) (a b: set):
+  $ related (tso_ppo G) a b ↔ (related (ex_po G) a b ∧ a ∈ ex_access G ∧ b ∈ ex_access G) ∧ ¬ (a ∈ ex_W G ∧ b ∈ ex_R G) $;
+theorem related_tso_fence (G: class) (a b: set) {z: set}: $ related (tso_fence G) a b ↔
+  (a ∈ ex_access G ∧ b ∈ ex_access G) ∧ ∃ z (z ∈ ex_F G ∧ related (ex_po G) a z ∧ related (ex_po G) z b) $;
+theorem related_tso_implied (G: class) (a b: set): $ related (tso_implied G) a b ↔ related (ex_po G) a b ∧
+  ((a ∈ ex_W G ∧ b ∈ domain_class (ex_rmw G)) ∨ (a ∈ range_class (ex_rmw G) ∧ b ∈ ex_R G)) $;
+theorem related_tso_hb (G: class) (a b: set): $ related (tso_hb G) a b ↔ related (tso_ppo G) a b ∨ related (tso_fence G) a b ∨
+  related (tso_implied G) a b ∨ related (tso_rfe G) a b ∨ related (ex_mo G) a b ∨ related (ex_fr G) a b $;
+--| The 3 parts of `hb` that are of the program are in the program order
+theorem tso_ppo_po (G: class) (a b: set): $ related (tso_ppo G) a b → related (ex_po G) a b $;
+theorem tso_fence_po (G: class) (a b: set): $ ex_wf G → related (tso_fence G) a b → related (ex_po G) a b $;
+theorem tso_implied_po (G: class) (a b: set): $ related (tso_implied G) a b → related (ex_po G) a b $;
+--| So `hb` is in `po ∪ rf ∪ mo ∪ fr`
+theorem tso_hb_in (G: class) (a b: set):
+  $ ex_wf G → related (tso_hb G) a b → related (ex_po G) a b ∨ related (ex_rf G) a b ∨ related (ex_mo G) a b ∨ related (ex_fr G) a b $;
+--| What a graph of TSO has
+theorem tso_wf (G: class): $ tso_consistent G → ex_wf G ∧ ex_complete G $;
+theorem tso_po_eco (G: class) (a b: set): $ tso_consistent G → ¬ (related (ex_po G) a b ∧ related (ex_eco G) b a) $;
+theorem tso_atomic_at (G: class) (a b c: set):
+  $ tso_consistent G → related (ex_rmw G) a b → ¬ (related (tso_fre G) a c ∧ related (tso_moe G) c b) $;
+theorem tso_hb_acyclic (G: class) (a: set): $ tso_consistent G → ¬ related (closure (tso_hb G)) a a $;
+--| TSO allows the graph with no events
+theorem tso_consistent_empty: $ tso_consistent empty_class $;

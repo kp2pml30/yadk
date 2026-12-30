@@ -1,0 +1,5 @@
+import "single.mm0";
+import "../tso/tso.mm0";
+
+--| TSO allows each graph of 1 thread
+theorem single_tso (G: class): $ single_consistent G → tso_consistent G $;

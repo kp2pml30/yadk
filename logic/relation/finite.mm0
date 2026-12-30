@@ -1,0 +1,27 @@
+import "order.mm0";
+
+--| The class of the parts of `C`
+def parts_class (C: class) (.x: set): class = $ {x | x ⊆ C} $;
+--| 1 step of making a set bigger: `y` is `x` with 1 new member
+def adjoins (.x .y .a: set): class = $ relation x y (∃ a (¬ a ∈ x ∧ y = adjoin_class x a)) $;
+--| `C` is a set that the empty set reaches by such steps
+def finite (C: class) (.e .c: set): wff = $ ∃ e ∃ c ((e = empty_class ∧ c = C) ∧ reaches adjoins e c) $;
+theorem in_parts (C: class) (a: set): $ a ∈ parts_class C ↔ a ⊆ C $;
+theorem parts_is_set (C: class): $ is_set C → is_set (parts_class C) $;
+theorem finite_empty: $ finite empty_class $;
+theorem finite_is_set (C: class): $ finite C → is_set C $;
+theorem finite_adjoin (C: class) (a: set): $ finite C → finite (adjoin_class C a) $;
+--| What has the empty set, and with a set each set with 1 more member, has all finite sets
+theorem finite_induction (P C: class) {c a: set}:
+  $ empty_class ∈ P → ∀ c ∀ a (c ∈ P ∧ ¬ a ∈ c → adjoin_class c a ∈ P) → finite C → C ∈ P $;
+theorem finite_ind {x y a z: set} (C: class) (G: wff) (p: wff x) (pz: wff z) (p0 pc: wff) (py: wff y) (ps: wff y a):
+  $ x = z → (p ↔ pz) $ > $ x = empty_class → (p ↔ p0) $ > $ x = C → (p ↔ pc) $ > $ x = y → (p ↔ py) $ >
+  $ x = adjoin_class y a → (p ↔ ps) $ > $ G → p0 $ > $ G ∧ (¬ a ∈ y ∧ py) → ps $ > $ G → finite C → pc $;
+theorem finite_sub (C D: class): $ finite C → D ⊆ C → finite D $;
+theorem finite_remove (C A: class): $ finite C → finite (remove_class C A) $;
+theorem finite_union (C D: class): $ finite C ∧ finite D → finite (union_class C D) $;
+--| A finite class that is not empty has a last and a first member of an order
+theorem finite_maximal (C R: class) {x m: set}:
+  $ finite C → irreflexive R ∧ transitive R → ∃ x x ∈ C → ∃ m maximal C R m $;
+theorem finite_minimal (C R: class) {x m: set}:
+  $ finite C → irreflexive R ∧ transitive R → ∃ x x ∈ C → ∃ m minimal C R m $;

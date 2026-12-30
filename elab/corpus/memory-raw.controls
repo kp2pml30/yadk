@@ -1,0 +1,88 @@
+{
+	"spec": [
+		[
+			"hb-all-of-sw",
+			"$ imm_sw G ⊆ imm_hb G $",
+			"$ imm_hb G ⊆ imm_sw G $"
+		],
+		[
+			"ar-all-of-ppo",
+			"$ imm_ppo G ⊆ imm_ar G $",
+			"$ imm_ar G ⊆ imm_ppo G $"
+		],
+		[
+			"na-is-release",
+			"$ ¬ at_least_acq ord_na ∧ ¬ at_least_rel ord_na $",
+			"$ ¬ at_least_acq ord_na ∧ at_least_rel ord_na $"
+		],
+		[
+			"external-along-po",
+			"$ related (imm_external G R) a b ↔ related R a b ∧ ¬ related (ex_po G) a b $",
+			"$ related (imm_external G R) a b ↔ related R a b ∧ related (ex_po G) a b $"
+		],
+		[
+			"imm-gives-publication",
+			"$ raw_consistent G → imm_consistent G $",
+			"$ imm_consistent G → raw_consistent G $"
+		],
+		[
+			"empty-has-ub",
+			"$ ¬ raw_ub empty_class $",
+			"$ raw_ub empty_class $"
+		]
+	],
+	"source": [
+		[
+			"init-rf-not-along-po",
+			[
+				[
+					"model/memory/tests/raw.scm",
+					"(by taut ra iw sm nw rs se pi ri)",
+					"(by taut ra iw sm nw rs se ri)"
+				]
+			],
+			"model/memory/tests/raw",
+			"rf_of_init_internal",
+			"it does not follow"
+		],
+		[
+			"na-at-least-rel",
+			[
+				[
+					"model/memory/tests/raw.scm",
+					"(by taut w c n)",
+					"(by taut w c)"
+				]
+			],
+			"model/memory/tests/raw",
+			"na_write_no_release",
+			"it does not follow"
+		],
+		[
+			"write-in-empty",
+			[
+				[
+					"model/memory/raw/raw.scm",
+					"(by taut p nw)",
+					"(by taut p)"
+				]
+			],
+			"model/memory/raw/raw",
+			"raw_publication_empty",
+			"it does not follow"
+		],
+		[
+			"coherence-without-step",
+			[
+				[
+					"model/memory/raw/imm.scm",
+					"(by taut u ir c o e)",
+					"(by taut u ir c o)"
+				]
+			],
+			"model/memory/raw/imm",
+			"imm_coherent_at",
+			"it does not follow"
+		]
+	]
+}

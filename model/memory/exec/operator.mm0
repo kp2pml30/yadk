@@ -1,0 +1,38 @@
+import "../../../logic/relation/finite.mm0";
+
+--| What `F`, a class of pairs, gives at `A`: that `c` where there is exactly 1, `value_defined`. Else it is the union of all
+def value (F A: class) (.c .z: set): class = $ {z | ∃ c (pair A c ∈ F ∧ z ∈_set c)} $;
+def value_defined (F A: class) (.c: set): wff = $ ∃! c pair A c ∈ F $;
+--| `F` gives exactly 1 value at each member of `C`
+def function_on (C F: class) (.x: set): wff = $ ∀ x (x ∈ C → value_defined F x) $;
+--| All in `F` is a pair with its first part in `C`
+def domain_in (C F: class) (.p .x .y: set): wff = $ ∀ p (p ∈ F → ∃ x ∃ y (p = pair x y ∧ x ∈ C)) $;
+--| `[C]`: each member of `C` to itself
+def identity_on (C: class) (.x .y: set): class = $ relation x y (x ∈ C ∧ x = y) $;
+--| `A × B`: each member of `A` to each member of `B`
+def cross_class (A B: class) (.x .y: set): class = $ relation x y (x ∈ A ∧ y ∈ B) $;
+--| `A \ B`
+def minus_class (A B: class) (.x: set): class = $ {x | x ∈ A ∧ ¬ x ∈ B} $;
+--| `R?`: `R`, and each set to itself
+def optional (R: class) (.x .y: set): class = $ relation x y (x = y ∨ related R x y) $;
+--| `R*`: by steps of `R`, also by none
+def star (R: class) (.x .y: set): class = $ relation x y (reaches R x y) $;
+--| The pairs of `R` with nothing of `R` in between
+def immediate (R: class) (.x .y .z: set): class = $ relation x y (related R x y ∧ ¬ ∃ z (related R x z ∧ related R z y)) $;
+theorem value_at (F A: class) (c: set): $ value_defined F A → (pair A c ∈ F ↔ value F A = c) $;
+theorem value_is_set (F A: class): $ value_defined F A → is_set (value F A) $;
+theorem value_result (F A: class): $ value_defined F A → pair A (value F A) ∈ F $;
+theorem function_on_at (C F: class) (a: set): $ function_on C F → a ∈ C → value_defined F a $;
+theorem domain_in_at (C F: class) (a b: set): $ domain_in C F → related F a b → a ∈ C $;
+theorem related_identity_on (C: class) (a b: set): $ related (identity_on C) a b ↔ a ∈ C ∧ a = b $;
+theorem related_cross (A B: class) (a b: set): $ related (cross_class A B) a b ↔ a ∈ A ∧ b ∈ B $;
+theorem in_minus (A B: class) (a: set): $ a ∈ minus_class A B ↔ a ∈ A ∧ ¬ a ∈ B $;
+theorem related_minus (R S: class) (a b: set): $ related (minus_class R S) a b ↔ related R a b ∧ ¬ related S a b $;
+theorem related_optional (R: class) (a b: set): $ related (optional R) a b ↔ a = b ∨ related R a b $;
+theorem related_star (R: class) (a b: set): $ related (star R) a b ↔ reaches R a b $;
+theorem related_immediate (R: class) (a b: set) {z: set}:
+  $ related (immediate R) a b ↔ related R a b ∧ ¬ ∃ z (related R a z ∧ related R z b) $;
+theorem immediate_sub (R: class): $ immediate R ⊆ R $;
+theorem minus_sub (A B: class): $ minus_class A B ⊆ A $;
+theorem relation_on_identity (C: class): $ relation_on C (identity_on C) $;
+theorem relation_on_compose (C R S: class): $ relation_on C R ∧ relation_on C S → relation_on C (compose R S) $;

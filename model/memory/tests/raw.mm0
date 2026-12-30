@@ -1,0 +1,12 @@
+import "../raw/raw.mm0";
+import "../exec/trace.mm0";
+
+theorem sw_is_hb (G: class) (a b: set): $ related (imm_sw G) a b → related (imm_hb G) a b $;
+theorem ppo_is_ar (G: class) (a b: set): $ related (imm_ppo G) a b → related (imm_ar G) a b $;
+--| `rf` from an init write is internal in IMM
+theorem rf_of_init_internal (G: class) (a b: set): $ ex_wf G → a ∈ ex_init G ∧ related (ex_rf G) a b → related (imm_rfi G) a b $;
+--| A write that is not atomic is no release write
+theorem na_write_no_release (G: class) (a: set): $ a ∈ imm_Wrel G → ¬ ex_ord G a = ord_na $;
+theorem hb_not_back (G: class) (a b: set): $ raw_consistent G → related (imm_hb G) a b → ¬ related (imm_eco G) b a $;
+--| The graph with no events is a consistent run of each program, with no undefined behaviour
+theorem empty_raw_run (P: class): $ (raw_consistent empty_class ∧ runs P empty_class) ∧ ¬ raw_ub empty_class $;

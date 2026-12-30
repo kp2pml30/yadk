@@ -1,0 +1,26 @@
+import "imm.mm0";
+
+--| The model of raw memory. It follows IMM of Podkopaev, Lahav, Vafeiadis, "Bridging the Gap between Programming Languages
+--| and Hardware Weak Memory Models", POPL 2019, which `imm.mm0` states. 2 parts are additions of this project, not of IMM:
+--| the accesses that are not atomic (`ord_na`), a race of which is undefined behaviour, and the publication condition.
+--| The barriers of the publication condition: the writes and the fences that are at least `rel`
+def raw_barrier (G: class): class = $ union_class (imm_Wrel G) (imm_Frel G) $;
+--| Publication: `[W] ; po ; [B] ; (ar ∪ addr)* ; eco` is irreflexive. What a thread wrote before a barrier is seen by
+--| each access that the barrier reaches by `ar` and by address dependencies
+def raw_publication (G: class): wff = $ irreflexive (compose (identity_on (ex_W G)) (compose (ex_po G)
+  (compose (identity_on (raw_barrier G)) (compose (star (union_class (imm_ar G) (imm_addr G))) (ex_eco G))))) $;
+--| A consistent graph of raw memory: IMM-consistent, with publication
+def raw_consistent (G: class): wff = $ imm_consistent G ∧ raw_publication G $;
+--| Undefined behaviour: a consistent graph with a race, where `hb` of IMM is the happens-before
+def raw_ub (G: class): wff = $ raw_consistent G ∧ racy G (imm_hb G) $;
+theorem in_raw_barrier (G: class) (a: set): $ a ∈ raw_barrier G ↔ a ∈ imm_Wrel G ∨ a ∈ imm_Frel G $;
+--| A write `a` before a barrier `b` is not after, in `eco`, what `b` reaches by `ar` and address dependencies
+theorem raw_publication_at (G: class) (a b c: set): $ raw_publication G → a ∈ ex_W G ∧ (related (ex_po G) a b ∧ b ∈ raw_barrier G) →
+  reaches (union_class (imm_ar G) (imm_addr G)) b c → ¬ related (ex_eco G) c a $;
+theorem raw_consistent_imm (G: class): $ raw_consistent G → imm_consistent G $;
+theorem raw_consistent_publication (G: class): $ raw_consistent G → raw_publication G $;
+theorem raw_ub_consistent (G: class): $ raw_ub G → raw_consistent G $;
+theorem raw_ub_of_race (G: class) (a b: set): $ raw_consistent G ∧ ex_race G (imm_hb G) a b → raw_ub G $;
+--| The graph with no events is consistent, with no undefined behaviour
+theorem raw_consistent_empty: $ raw_consistent empty_class $;
+theorem raw_no_ub_empty: $ ¬ raw_ub empty_class $;

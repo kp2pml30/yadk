@@ -1,0 +1,38 @@
+import "basic.mm0";
+
+--| `a` reaches `b` by a number `n` of steps of `R`, also by none: the fold of `logic/nat` over the steps
+def reaches (R: class) (a b: set) (.n .v .w: set): wff = $ ∃ n foldVal a (relationClass v w (related R v w)) n b $;
+--| The transitive closure of `R`: `x` reaches some `z`, and 1 more step is from `z` to `y`
+def closure (R: class) (.x .y .z: set): class = $ relation x y (∃ z (reaches R x z ∧ related R z y)) $;
+--| No member is back at itself after 1 step or more
+def acyclic (R: class): wff = $ irreflexive (closure R) $;
+theorem reaches_refl (R: class) (a: set): $ reaches R a a $;
+theorem reaches_step (R: class) (a b c: set): $ reaches R a b ∧ related R b c → reaches R a c $;
+theorem reaches_induction (R P: class) (a b: set) {x y: set}:
+  $ a ∈ P → ∀ x ∀ y (x ∈ P ∧ related R x y → y ∈ P) → reaches R a b → b ∈ P $;
+theorem related_closure_base (R: class) (a b: set): $ related R a b → related (closure R) a b $;
+theorem related_closure_step (R: class) (a b c: set): $ related (closure R) a b ∧ related R b c → related (closure R) a c $;
+--| What holds after 1 step from `a` and is kept by each step, holds of all that the closure relates `a` to
+theorem closure_induction (R P: class) (a b: set) {x y: set}:
+  $ ∀ y (related R a y → y ∈ P) → ∀ x ∀ y (x ∈ P ∧ related R x y → y ∈ P) → related (closure R) a b → b ∈ P $;
+theorem related_closure_trans (R: class) (a b c: set): $ related (closure R) a b ∧ related (closure R) b c → related (closure R) a c $;
+theorem transitive_closure (R: class): $ transitive (closure R) $;
+theorem sub_closure (C R: class): $ relation_on C R → R ⊆ closure R $;
+--| It is the least transitive relation that has `R`
+theorem closure_least (R T: class): $ R ⊆ T → transitive T → closure R ⊆ T $;
+theorem closure_least_at (R T: class) (a b: set) {x y: set}:
+  $ ∀ x ∀ y (related R x y → related T x y) → transitive T → related (closure R) a b → related T a b $;
+--| The last step, and the first one
+theorem closure_right (R: class) (a c: set) {b: set}:
+  $ related (closure R) a c ↔ related R a c ∨ ∃ b (related (closure R) a b ∧ related R b c) $;
+theorem closure_left (R: class) (a c: set) {b: set}:
+  $ related (closure R) a c ↔ related R a c ∨ ∃ b (related R a b ∧ related (closure R) b c) $;
+theorem closure_mono (R S: class): $ R ⊆ S → closure R ⊆ closure S $;
+theorem closure_idem (R: class): $ closure (closure R) = closure R $;
+theorem relation_on_closure (C R: class): $ relation_on C R → relation_on C (closure R) $;
+theorem closure_of_transitive_at (R: class) (a b: set): $ transitive R → (related (closure R) a b ↔ related R a b) $;
+theorem closure_of_transitive (C R: class): $ relation_on C R ∧ transitive R → closure R = R $;
+theorem acyclic_at (R: class) (a: set): $ acyclic R → ¬ related (closure R) a a $;
+theorem acyclic_irreflexive (R: class): $ acyclic R → irreflexive R $;
+theorem acyclic_sub (R S: class): $ S ⊆ R → acyclic R → acyclic S $;
+theorem acyclic_of_order (R: class): $ irreflexive R ∧ transitive R → acyclic R $;

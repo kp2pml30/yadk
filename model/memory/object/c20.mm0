@@ -1,0 +1,64 @@
+import "object.mm0";
+
+--| The relations and the consistency of XC20: Figure 5 of the paper that `object.mm0` names.
+--| An order that is at least `rlx`: each but `ord_na`
+def at_least_rlx (O: class): wff = $ O = ord_rlx ∨ O = ord_acq ∨ O = ord_rel ∨ O = ord_acqrel ∨ O = ord_sc $;
+--| The members of `C` whose order is at least `rlx`, `acq` and `rel`
+def rlx_up (G C: class) (.x: set): class = $ {x | x ∈ C ∧ at_least_rlx (ex_ord G x)} $;
+def acq_up (G C: class) (.x: set): class = $ {x | x ∈ C ∧ at_least_acq (ex_ord G x)} $;
+def rel_up (G C: class) (.x: set): class = $ {x | x ∈ C ∧ at_least_rel (ex_ord G x)} $;
+--| `([F] ; po)? ; [W rlx] ; (rf ; rmw)* ; rf ; [R rlx] ; (po ; [F])?`: the middle of `sw`
+def sw_path (G: class): class = $ compose (optional (compose (identity_on (ex_F G)) (ex_po G)))
+  (compose (identity_on (rlx_up G (ex_W G))) (compose (star (compose (ex_rf G) (ex_rmw G)))
+  (compose (ex_rf G) (compose (identity_on (rlx_up G (ex_R G))) (optional (compose (ex_po G) (identity_on (ex_F G)))))))) $;
+--| `sw = [E rel] ; sw_path ; [E acq]`: an event synchronizes with an event
+def object_sw (G: class): class =
+  $ compose (identity_on (rel_up G (ex_E G))) (compose (sw_path G) (identity_on (acq_up G (ex_E G)))) $;
+--| `hb = (po ∪ sw)+`, happens-before
+def object_hb (G: class): class = $ closure (union_class (ex_po G) (object_sw G)) $;
+--| `[R rlx] ; po ; [F acq] ∪ [E acq] ; po ∪ po ; [E rel] ∪ [F rel] ; po ; [W rlx]`
+def rpo_step (G: class): class = $ union_class (union_class (union_class
+  (compose (identity_on (rlx_up G (ex_R G))) (compose (ex_po G) (identity_on (acq_up G (ex_F G)))))
+  (compose (identity_on (acq_up G (ex_E G))) (ex_po G)))
+  (compose (ex_po G) (identity_on (rel_up G (ex_E G)))))
+  (compose (identity_on (rel_up G (ex_F G))) (compose (ex_po G) (identity_on (rlx_up G (ex_W G))))) $;
+--| `rpo = rpo_step+`, the relaxed program order: the part of `po` that no reordering may change
+def object_rpo (G: class): class = $ closure (rpo_step G) $;
+--| `rhb = (po|loc ∪ rpo ∪ sw)+`, the relaxed happens-before
+def object_rhb (G: class): class = $ closure (union_class (union_class (ex_po_loc G) (object_rpo G)) (object_sw G)) $;
+--| Coherence: `rhb ; eco?` is irreflexive
+def object_coherent (G: class): wff = $ irreflexive (compose (object_rhb G) (optional (ex_eco G))) $;
+--| Atomicity: `rmw ∩ (fr ; mo)` is empty
+def object_atomic (G: class): wff = $ inter_class (ex_rmw G) (compose (ex_fr G) (ex_mo G)) = empty_class $;
+--| A consistent graph of objects: well formed, typed, fresh, and C20 with `rhb`
+def object_consistent (G: class): wff =
+  $ (ex_wf G ∧ wf_new G ∧ typed G ∧ fresh G) ∧ (object_coherent G ∧ object_atomic G) $;
+theorem in_rlx_up (G C: class) (a: set): $ a ∈ rlx_up G C ↔ a ∈ C ∧ at_least_rlx (ex_ord G a) $;
+theorem in_acq_up (G C: class) (a: set): $ a ∈ acq_up G C ↔ a ∈ C ∧ at_least_acq (ex_ord G a) $;
+theorem in_rel_up (G C: class) (a: set): $ a ∈ rel_up G C ↔ a ∈ C ∧ at_least_rel (ex_ord G a) $;
+--| `[C] ; R` and `R ; [C]`
+theorem related_guard_left (C R: class) (a b: set): $ related (compose (identity_on C) R) a b ↔ a ∈ C ∧ related R a b $;
+theorem related_guard_right (C R: class) (a b: set): $ related (compose R (identity_on C)) a b ↔ related R a b ∧ b ∈ C $;
+--| A sequence of 2 relations is on `C`, and a part of `T`, when all that it relates is
+theorem compose_on (C R S: class) {x y: set}: $ ∀ x ∀ y (related (compose R S) x y → x ∈ C ∧ y ∈ C) → relation_on C (compose R S) $;
+theorem compose_sub (R S T: class) {x y: set}: $ ∀ x ∀ y (related (compose R S) x y → related T x y) → compose R S ⊆ T $;
+theorem related_object_sw (G: class) (a b: set):
+  $ related (object_sw G) a b ↔ a ∈ rel_up G (ex_E G) ∧ (related (sw_path G) a b ∧ b ∈ acq_up G (ex_E G)) $;
+theorem object_sw_on (G: class): $ relation_on (ex_E G) (object_sw G) $;
+theorem object_sw_sub_hb (G: class): $ object_sw G ⊆ object_hb G $;
+theorem ex_po_sub_hb (G: class): $ ex_wf G → ex_po G ⊆ object_hb G $;
+theorem object_hb_trans (G: class) (a b c: set): $ related (object_hb G) a b ∧ related (object_hb G) b c → related (object_hb G) a c $;
+theorem object_hb_on (G: class): $ ex_wf G → relation_on (ex_E G) (object_hb G) $;
+theorem rpo_step_sub_po (G: class): $ rpo_step G ⊆ ex_po G $;
+theorem object_rpo_sub_po (G: class): $ ex_wf G → object_rpo G ⊆ ex_po G $;
+theorem object_rhb_sub_hb (G: class): $ ex_wf G → object_rhb G ⊆ object_hb G $;
+theorem object_rhb_on (G: class): $ ex_wf G → relation_on (ex_E G) (object_rhb G) $;
+--| What a coherent and an atomic graph have
+theorem coherent_at (G: class) (a b: set): $ object_coherent G → related (object_rhb G) a b → ¬ a = b ∧ ¬ related (ex_eco G) b a $;
+theorem atomic_at (G: class) (a b c: set):
+  $ object_atomic G → related (ex_rmw G) a b → ¬ (related (ex_fr G) a c ∧ related (ex_mo G) c b) $;
+theorem consistent_wf (G: class): $ object_consistent G → ex_wf G $;
+theorem consistent_object (G: class): $ object_consistent G → wf_new G ∧ typed G ∧ fresh G $;
+theorem consistent_c20 (G: class): $ object_consistent G → object_coherent G ∧ object_atomic G $;
+--| The graph with no events is consistent
+theorem object_consistent_empty: $ object_consistent empty_class $;

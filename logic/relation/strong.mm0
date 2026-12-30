@@ -1,0 +1,12 @@
+import "finite.mm0";
+
+--| Some set of a class `S` of parts of a finite `C`, when `S` is not empty, has no proper part in `S`
+theorem finite_sub_minimal (C S: class) {u d m: set}:
+  $ finite C → ∃ u u ∈ S ∧ ∀ d (d ∈ S → d ⊆ C) → ∃ m (m ∈ S ∧ ∀ d (d ∈ S → ¬ d ⊂ m)) $;
+--| What a finite set has when all its proper parts have it, all finite sets have
+theorem finite_strong_induction (P C: class) {d e: set}:
+  $ ∀ d (finite d ∧ ∀ e (e ⊂ d → e ∈ P) → d ∈ P) → finite C → C ∈ P $;
+--| The same for the finite prefixes of `R` in `C`, over the proper parts that are prefixes
+theorem down_closed_induction (C R P D: class) {d e: set}:
+  $ ∀ d ((finite d ∧ down_closed C R d) ∧ ∀ e (down_closed C R e ∧ e ⊂ d → e ∈ P) → d ∈ P) →
+    finite D ∧ down_closed C R D → D ∈ P $;

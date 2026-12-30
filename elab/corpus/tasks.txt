@@ -13,6 +13,8 @@ wasm-extended-sound fast none model/wasm/extended/sound/safety model/wasm/extend
 yair-any fast none model/yair/any/verified model/yair/any/verified.mm0
 algebra fast none logic/algebra/tests/tactic logic/algebra/tests/tactic.mm0
 rat fast none logic/rat/tests/rat logic/rat/tests/rat.mm0
+relation fast none logic/relation/tests/relation logic/relation/tests/relation.mm0
+memory fast none model/memory/tests/memory model/memory/tests/memory.mm0
 yair fast none model/yair/all model/yair/all.mm0
 hello fast none example/hello/m1 example/hello/m1.mm0
 SX-enc fast none bootstrap/sx/enc/check bootstrap/sx/enc/check.mm0
@@ -87,3 +89,6 @@ SX-r34-fin fast none bootstrap/sx-compiler/bridge/fin bootstrap/sx-compiler/brid
 SX-bridge-nat fast none bootstrap/sx-compiler/decode/nat/demo bootstrap/sx-compiler/decode/nat/demo.mm0
 SX-pilot fast none bootstrap/sx/pilot/sqrt bootstrap/sx/pilot/sqrt.mm0
 SX-full fast none bootstrap/sx-compiler/export/all bootstrap/sx-compiler/export/all.mm0
+memory-object fast none model/memory/tests/object model/memory/tests/object.mm0
+memory-raw fast none model/memory/tests/raw model/memory/tests/raw.mm0
+memory-tso fast none model/memory/tests/tso model/memory/tests/tso.mm0

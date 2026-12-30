@@ -1,0 +1,160 @@
+import "operator.mm0";
+
+--| Execution graphs, after Definitions 1-5 of Moiseenko, Meluzzi, Meleshchenko, Kabashnyi, Podkopaev, Chakraborty,
+--| "Relaxed Memory Concurrency Re-executed", POPL 2025.
+--| A graph is 1 class `G` of pairs of a number and a member: `field G N` is the part with the number `N`.
+--| The numbers up to 10 are the fields here, a model may take more from 11 on. The empty class is the graph with no events
+def field (G N: class) (.x: set): class = $ {x | pair N x ∈ G} $;
+--| The events
+def ex_E (G: class): class = $ field G mz $;
+--| The functions on events, as classes of pairs: the thread, kind, location, order and value of each
+def ex_tids (G: class): class = $ field G (ms mz) $;
+def ex_kinds (G: class): class = $ field G (ms (ms mz)) $;
+def ex_locs (G: class): class = $ field G (ms (ms (ms mz))) $;
+def ex_ords (G: class): class = $ field G (ms (ms (ms (ms mz)))) $;
+def ex_vals (G: class): class = $ field G (ms (ms (ms (ms (ms mz))))) $;
+--| The program order, reads-from, the modification order and the pairs of a read and a write that are 1 atomic update
+def ex_po (G: class): class = $ field G (ms (ms (ms (ms (ms (ms mz)))))) $;
+def ex_rf (G: class): class = $ field G (ms (ms (ms (ms (ms (ms (ms mz))))))) $;
+def ex_mo (G: class): class = $ field G (ms (ms (ms (ms (ms (ms (ms (ms mz)))))))) $;
+def ex_rmw (G: class): class = $ field G (ms (ms (ms (ms (ms (ms (ms (ms (ms mz))))))))) $;
+--| 1 more function on events: whether an access is exclusive, a part of an atomic update
+def ex_excls (G: class): class = $ field G (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz)))))))))) $;
+def ex_tid (G A: class): class = $ value (ex_tids G) A $;
+def ex_kind (G A: class): class = $ value (ex_kinds G) A $;
+def ex_loc (G A: class): class = $ value (ex_locs G) A $;
+def ex_ord (G A: class): class = $ value (ex_ords G) A $;
+def ex_val (G A: class): class = $ value (ex_vals G) A $;
+def ex_excl (G A: class): class = $ value (ex_excls G) A $;
+--| The label of an event: all of it but its thread
+def ex_label (G A: class): class =
+  $ pair (ex_kind G A) (pair (ex_loc G A) (pair (ex_ord G A) (pair (ex_val G A) (ex_excl G A)))) $;
+--| The kinds. A model may have more, from 3 on. What the location and value of a fence are is not said
+def kind_read: class = $ mz $;
+def kind_write: class = $ ms mz $;
+def kind_fence: class = $ ms (ms mz) $;
+--| The orders: `ord_na` is of an access that is not atomic, `ord_rlx` is the `unordered` of YAIR, `ord_sc` is of fences only
+def ord_na: class = $ mz $;
+def ord_rlx: class = $ ms mz $;
+def ord_acq: class = $ ms (ms mz) $;
+def ord_rel: class = $ ms (ms (ms mz)) $;
+def ord_acqrel: class = $ ms (ms (ms (ms mz))) $;
+def ord_sc: class = $ ms (ms (ms (ms (ms mz)))) $;
+def at_least_acq (O: class): wff = $ O = ord_acq ∨ O = ord_acqrel ∨ O = ord_sc $;
+def at_least_rel (O: class): wff = $ O = ord_rel ∨ O = ord_acqrel ∨ O = ord_sc $;
+--| The thread of the events that give the locations their first values
+def tid_init: class = $ mz $;
+def excl_no: class = $ mz $;
+def excl_yes: class = $ ms mz $;
+--| The reads, writes and fences, and the accesses: reads and writes
+def ex_R (G: class) (.x: set): class = $ {x | x ∈ ex_E G ∧ ex_kind G x = kind_read} $;
+def ex_W (G: class) (.x: set): class = $ {x | x ∈ ex_E G ∧ ex_kind G x = kind_write} $;
+def ex_F (G: class) (.x: set): class = $ {x | x ∈ ex_E G ∧ ex_kind G x = kind_fence} $;
+def ex_access (G: class): class = $ union_class (ex_R G) (ex_W G) $;
+--| The exclusive reads and writes. An exclusive read with no write in `rmw` is of an update that failed
+def ex_Rex (G: class) (.x: set): class = $ {x | x ∈ ex_R G ∧ ex_excl G x = excl_yes} $;
+def ex_Wex (G: class) (.x: set): class = $ {x | x ∈ ex_W G ∧ ex_excl G x = excl_yes} $;
+--| The events of the thread `T`
+def ex_thread (G T: class) (.x: set): class = $ {x | x ∈ ex_E G ∧ ex_tid G x = T} $;
+def ex_init (G: class): class = $ ex_thread G tid_init $;
+--| `F` gives each event 1 value, and has nothing but pairs from events
+def label_on (G F: class): wff = $ function_on (ex_E G) F ∧ domain_in (ex_E G) F $;
+--| Each event has 1 thread, kind, location, order and value, and is exclusive or not
+def wf_labels (G: class): wff = $ label_on G (ex_tids G) ∧ label_on G (ex_kinds G) ∧ label_on G (ex_locs G) ∧
+  label_on G (ex_ords G) ∧ label_on G (ex_vals G) ∧ label_on G (ex_excls G) $;
+--| `po` is a strict order, total on each thread but init; the init events are before all others, and no other 2 threads are related
+def wf_po (G: class) (.x .y .t: set): wff = $ strict_order (ex_E G) (ex_po G) ∧
+  ∀ t (¬ t = tid_init → total_on (ex_thread G t) (ex_po G)) ∧
+  ∀ x ∀ y (x ∈ ex_init G ∧ y ∈ ex_E G ∧ ¬ y ∈ ex_init G → related (ex_po G) x y) ∧
+  ∀ x ∀ y (related (ex_po G) x y → (x ∈ ex_init G ∧ ¬ y ∈ ex_init G) ∨ ex_tid G x = ex_tid G y) $;
+--| The init events are writes, at most 1 of a location
+def wf_init (G: class) (.x .y: set): wff = $ ex_init G ⊆ ex_W G ∧
+  ∀ x ∀ y (x ∈ ex_init G ∧ y ∈ ex_init G ∧ ex_loc G x = ex_loc G y → x = y) $;
+--| `rf` is from a write to a read of its location and value, from 1 write for a read, and along `po` inside a thread
+def wf_rf (G: class) (.x .y .z: set): wff = $ relation_on (ex_E G) (ex_rf G) ∧
+  ∀ x ∀ y (related (ex_rf G) x y → (x ∈ ex_W G ∧ y ∈ ex_R G) ∧ (ex_loc G x = ex_loc G y ∧ ex_val G x = ex_val G y)) ∧
+  ∀ x ∀ y ∀ z (related (ex_rf G) x z ∧ related (ex_rf G) y z → x = y) ∧
+  ∀ x ∀ y (related (ex_rf G) x y ∧ ex_tid G x = ex_tid G y → related (ex_po G) x y) $;
+--| `mo` is a strict order of the writes: of a location alone, and total on them
+def wf_mo (G: class) (.x .y: set): wff = $ strict_order (ex_W G) (ex_mo G) ∧
+  ∀ x ∀ y (related (ex_mo G) x y → ex_loc G x = ex_loc G y) ∧
+  ∀ x ∀ y (x ∈ ex_W G ∧ y ∈ ex_W G ∧ ex_loc G x = ex_loc G y ∧ ¬ x = y → related (ex_mo G) x y ∨ related (ex_mo G) y x) $;
+--| `rmw` is from an exclusive read to the exclusive write of its location that is right after it in `po`;
+--| each exclusive write has such a read, and only accesses are exclusive
+def wf_rmw (G: class) (.x .y: set): wff = $ relation_on (ex_E G) (ex_rmw G) ∧
+  ∀ x ∀ y (related (ex_rmw G) x y → (x ∈ ex_Rex G ∧ y ∈ ex_Wex G) ∧ (related (immediate (ex_po G)) x y ∧ ex_loc G x = ex_loc G y)) ∧
+  ∀ y (y ∈ ex_Wex G → ∃ x related (ex_rmw G) x y) ∧
+  ∀ x (x ∈ ex_E G → ex_excl G x = excl_no ∨ (ex_excl G x = excl_yes ∧ x ∈ ex_access G)) $;
+--| No access has the order `sc`
+def wf_orders (G: class) (.x: set): wff = $ ∀ x (x ∈ ex_access G → ¬ ex_ord G x = ord_sc) $;
+--| A well formed graph: finite, and all of the above
+def ex_wf (G: class): wff =
+  $ finite (ex_E G) ∧ wf_labels G ∧ wf_po G ∧ wf_init G ∧ wf_rf G ∧ wf_mo G ∧ wf_rmw G ∧ wf_orders G $;
+--| Each read reads from a write
+def ex_complete (G: class) (.x .y: set): wff = $ ∀ x (x ∈ ex_R G → ∃ y related (ex_rf G) y x) $;
+theorem in_field (G N: class) (a: set): $ a ∈ field G N ↔ pair N a ∈ G $;
+theorem field_empty (N: class): $ field empty_class N = empty_class $;
+theorem kinds_differ: $ ¬ kind_read = kind_write ∧ ¬ kind_read = kind_fence ∧ ¬ kind_write = kind_fence $;
+theorem orders_differ: $ ¬ ord_na = ord_rlx ∧ ¬ ord_na = ord_acq ∧ ¬ ord_na = ord_rel ∧ ¬ ord_na = ord_acqrel ∧ ¬ ord_na = ord_sc ∧
+  ¬ ord_rlx = ord_acq ∧ ¬ ord_rlx = ord_rel ∧ ¬ ord_rlx = ord_acqrel ∧ ¬ ord_rlx = ord_sc ∧
+  ¬ ord_acq = ord_rel ∧ ¬ ord_acq = ord_acqrel ∧ ¬ ord_acq = ord_sc ∧
+  ¬ ord_rel = ord_acqrel ∧ ¬ ord_rel = ord_sc ∧ ¬ ord_acqrel = ord_sc $;
+theorem excl_differ: $ ¬ excl_no = excl_yes $;
+theorem in_ex_R (G: class) (a: set): $ a ∈ ex_R G ↔ a ∈ ex_E G ∧ ex_kind G a = kind_read $;
+theorem in_ex_W (G: class) (a: set): $ a ∈ ex_W G ↔ a ∈ ex_E G ∧ ex_kind G a = kind_write $;
+theorem in_ex_F (G: class) (a: set): $ a ∈ ex_F G ↔ a ∈ ex_E G ∧ ex_kind G a = kind_fence $;
+theorem in_ex_access (G: class) (a: set): $ a ∈ ex_access G ↔ a ∈ ex_R G ∨ a ∈ ex_W G $;
+theorem in_ex_Rex (G: class) (a: set): $ a ∈ ex_Rex G ↔ a ∈ ex_R G ∧ ex_excl G a = excl_yes $;
+theorem in_ex_Wex (G: class) (a: set): $ a ∈ ex_Wex G ↔ a ∈ ex_W G ∧ ex_excl G a = excl_yes $;
+theorem in_ex_thread (G T: class) (a: set): $ a ∈ ex_thread G T ↔ a ∈ ex_E G ∧ ex_tid G a = T $;
+theorem in_ex_init (G: class) (a: set): $ a ∈ ex_init G ↔ a ∈ ex_E G ∧ ex_tid G a = tid_init $;
+theorem ex_R_sub (G: class): $ ex_R G ⊆ ex_E G $;
+theorem ex_W_sub (G: class): $ ex_W G ⊆ ex_E G $;
+theorem ex_F_sub (G: class): $ ex_F G ⊆ ex_E G $;
+theorem ex_access_sub (G: class): $ ex_access G ⊆ ex_E G $;
+theorem ex_thread_sub (G T: class): $ ex_thread G T ⊆ ex_E G $;
+theorem ex_Rex_sub (G: class): $ ex_Rex G ⊆ ex_R G $;
+theorem ex_Wex_sub (G: class): $ ex_Wex G ⊆ ex_W G $;
+--| An event has 1 kind
+theorem ex_R_not_W (G: class) (a: set): $ a ∈ ex_R G → ¬ a ∈ ex_W G $;
+theorem ex_R_not_F (G: class) (a: set): $ a ∈ ex_R G → ¬ a ∈ ex_F G $;
+theorem ex_W_not_F (G: class) (a: set): $ a ∈ ex_W G → ¬ a ∈ ex_F G $;
+--| What a well formed graph has
+theorem ex_finite (G: class): $ ex_wf G → finite (ex_E G) $;
+theorem ex_labels (G: class): $ ex_wf G → wf_labels G $;
+theorem ex_po_order (G: class): $ ex_wf G → strict_order (ex_E G) (ex_po G) $;
+theorem ex_po_irreflexive (G: class): $ ex_wf G → irreflexive (ex_po G) $;
+theorem ex_po_total (G: class) (t: set): $ ex_wf G → ¬ t = tid_init → total_on (ex_thread G t) (ex_po G) $;
+theorem ex_po_init (G: class) (a b: set): $ ex_wf G → a ∈ ex_init G ∧ b ∈ ex_E G ∧ ¬ b ∈ ex_init G → related (ex_po G) a b $;
+theorem ex_po_tid (G: class) (a b: set):
+  $ ex_wf G → related (ex_po G) a b → (a ∈ ex_init G ∧ ¬ b ∈ ex_init G) ∨ ex_tid G a = ex_tid G b $;
+theorem ex_init_write (G: class): $ ex_wf G → ex_init G ⊆ ex_W G $;
+theorem ex_init_unique (G: class) (a b: set): $ ex_wf G → a ∈ ex_init G ∧ b ∈ ex_init G ∧ ex_loc G a = ex_loc G b → a = b $;
+theorem ex_rf_on (G: class): $ ex_wf G → relation_on (ex_E G) (ex_rf G) $;
+theorem ex_rf_at (G: class) (a b: set):
+  $ ex_wf G → related (ex_rf G) a b → (a ∈ ex_W G ∧ b ∈ ex_R G) ∧ (ex_loc G a = ex_loc G b ∧ ex_val G a = ex_val G b) $;
+theorem ex_rf_unique (G: class) (a b c: set): $ ex_wf G → related (ex_rf G) a c ∧ related (ex_rf G) b c → a = b $;
+theorem ex_rf_po (G: class) (a b: set): $ ex_wf G → related (ex_rf G) a b ∧ ex_tid G a = ex_tid G b → related (ex_po G) a b $;
+theorem ex_mo_order (G: class): $ ex_wf G → strict_order (ex_W G) (ex_mo G) $;
+theorem ex_mo_on (G: class): $ ex_wf G → relation_on (ex_E G) (ex_mo G) $;
+theorem ex_mo_loc (G: class) (a b: set): $ ex_wf G → related (ex_mo G) a b → ex_loc G a = ex_loc G b $;
+theorem ex_mo_total (G: class) (a b: set):
+  $ ex_wf G → a ∈ ex_W G ∧ b ∈ ex_W G ∧ ex_loc G a = ex_loc G b ∧ ¬ a = b → related (ex_mo G) a b ∨ related (ex_mo G) b a $;
+theorem ex_rmw_on (G: class): $ ex_wf G → relation_on (ex_E G) (ex_rmw G) $;
+theorem ex_rmw_at (G: class) (a b: set):
+  $ ex_wf G → related (ex_rmw G) a b → (a ∈ ex_Rex G ∧ b ∈ ex_Wex G) ∧ (related (immediate (ex_po G)) a b ∧ ex_loc G a = ex_loc G b) $;
+theorem ex_Wex_rmw (G: class) (b: set) {a: set}: $ ex_wf G → b ∈ ex_Wex G → ∃ a related (ex_rmw G) a b $;
+theorem ex_excl_at (G: class) (a: set):
+  $ ex_wf G → a ∈ ex_E G → ex_excl G a = excl_no ∨ (ex_excl G a = excl_yes ∧ a ∈ ex_access G) $;
+theorem ex_orders (G: class): $ ex_wf G → wf_orders G $;
+theorem access_not_sc (G: class) (a: set): $ ex_wf G → a ∈ ex_access G → ¬ ex_ord G a = ord_sc $;
+--| The events and the relations of a well formed graph are sets
+theorem ex_E_is_set (G: class): $ ex_wf G → is_set (ex_E G) $;
+theorem ex_po_is_set (G: class): $ ex_wf G → is_set (ex_po G) $;
+theorem ex_rf_is_set (G: class): $ ex_wf G → is_set (ex_rf G) $;
+theorem ex_mo_is_set (G: class): $ ex_wf G → is_set (ex_mo G) $;
+theorem ex_rmw_is_set (G: class): $ ex_wf G → is_set (ex_rmw G) $;
+theorem ex_complete_at (G: class) (b: set) {a: set}: $ ex_complete G → b ∈ ex_R G → ∃ a related (ex_rf G) a b $;
+--| The graph with no events is well formed and complete
+theorem ex_wf_empty: $ ex_wf empty_class $;
+theorem ex_complete_empty: $ ex_complete empty_class $;

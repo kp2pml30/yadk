@@ -1,0 +1,63 @@
+# Memory Models
+
+Axiomatic memory models: a run is an execution graph, and a model says which graphs are consistent and which have undefined behaviour.
+Each model is a directory with a main file `NAME/NAME.mm0`. In `NAME.mm0` is what each unit defines and proves
+
+`exec/` is what all models share, built on [relations](../../logic/relation/README.md)
+
+| Unit | Content |
+|---|---|
+| `exec/operator` | `value F a`, what a class of pairs gives at `a`, with `value_defined`, `function_on C F` and `domain_in C F`. More operators of relations: `identity_on C` (`[C]`), `cross_class A B`, `minus_class A B`, `optional R` (`R?`), `star R` (`R*`), `immediate R` |
+| `exec/exec` | A graph `G` and its fields: `ex_E`, the functions `ex_tid`, `ex_kind`, `ex_loc`, `ex_ord`, `ex_val`, `ex_excl` of an event, `ex_label`, the relations `ex_po`, `ex_rf`, `ex_mo`, `ex_rmw`. The kinds `kind_read`, `kind_write`, `kind_fence` and the orders `ord_na` .. `ord_sc`, with `at_least_acq` and `at_least_rel`. `ex_R`, `ex_W`, `ex_F`, `ex_access`, the exclusive `ex_Rex` and `ex_Wex`, `ex_thread G t`, `ex_init`. `ex_wf G`, a well formed graph, and `ex_complete G` |
+| `exec/derived` | `ex_same_loc`, `ex_same_tid`, `ex_other_tid`; `internal G R` and `external G R`; `ex_po_loc`, `ex_fr`, `ex_eco`, `ex_rfi`, `ex_rfe`, `ex_moe`, `ex_fre`. `ex_race G H a b` and `racy G H`, for the happens-before `H` of a model |
+| `exec/trace` | `thread_trace G t s`: `s` is the sequence of the labels of a thread; `runs P G`: `G` is a run of the program `P` |
+
+A graph is 1 class of pairs of a number and a member, and `field G N` is its part with the number `N`. The fields here have the numbers
+up to 10, a model adds fields with the numbers from 11 on, and the empty class is the graph with no events (`ex_wf_empty`).
+The events and the 4 relations of a well formed graph are sets (`ex_po_is_set`); that the functions are sets is not proved.
+A function on events is a class of pairs, read by `value`; `wf_labels` says that each event has exactly 1 thread, kind, location, order and value,
+is exclusive or not, and that these functions have nothing but pairs from events.
+`sc` is an order of fences only: no access of a well formed graph has it (`wf_orders`, `access_not_sc`).
+`value` of what has no pair is the empty class, which is 0: so `ex_kind G e = kind_read` says nothing of an `e` that is not an event of a well formed graph.
+What the location and the value of a fence are is not said, so `ex_same_loc` and `ex_race` are of accesses alone
+
+An atomic update that succeeds is an exclusive read and the exclusive write right after it, a pair of `ex_rmw`; each exclusive write is in such a pair.
+An exclusive read with no write is an update that failed. `ex_label` has the kind, location, order, value and whether the event is exclusive
+
+`internal` and `external` go by threads, and the init events are a thread: `rf` from an init write is external.
+Kinds and orders are numbers of `logic/nat`: a model may take kinds from 3 on. A sequence of `trace` is one of `logic/seq`
+
+`elab/corpus/check.sh --test memory` proves all of it, by `tests/memory`
+
+## The Models
+
+| Model | Follows | Gate |
+|---|---|---|
+| `object/` | XC20 of Moiseenko, Meluzzi, Meleshchenko, Kabashnyi, Podkopaev, Chakraborty, "Relaxed Memory Concurrency Re-executed", POPL 2025. Ours: locations of objects, ranges of octets, `new`, freshness, UB on mixing | `memory-object` |
+| `raw/` | IMM of Podkopaev, Lahav, Vafeiadis, "Bridging the Gap between Programming Languages and Hardware Weak Memory Models", POPL 2019. Ours: `na` accesses with UB on a race, publication | `memory-raw` |
+| `tso/` | x86-TSO of Owens, Sarkar, Sewell, "A Better x86 Memory Model: x86-TSO", TPHOLs 2009, in the form of `TSOConsistent` of the Coq of IMM | `memory-tso` |
+| `single/` | Ours: 1 thread, for targets such as WASM without threads | `memory-tso` |
+
+| Unit | Content |
+|---|---|
+| `object/object` | Slots and octets of objects (`loc_slot`, `loc_octet`) and ranges of octets (`loc_range`, `range_ok`), with `loc_of` and `overlap`; words and refs (`val_word`, `val_ref`), the kind `kind_new` with `ex_N` and `makes`; `wf_new`, `typed`, `mixed`, `fresh` |
+| `object/c20` | `object_sw`, `object_hb`, `object_rpo`, `object_rhb`; `object_coherent`, `object_atomic`, `object_consistent` |
+| `object/step` | `add_event`, `execute`, `config_wf`, `guided_step`, `commit_embedded`, `thread_ordered`, `re_execute`; `object_reach P G`, `object_ub P`: a race or mixing |
+| `raw/imm` | IMM as the paper has it. The dependencies `imm_data`, `imm_addr`, `imm_ctrl`, `imm_casdep` and the strong writes `imm_Wstrong`, fields 11 to 15. The relations `imm_rs`, `imm_release`, `imm_sw`, `imm_hb`, `imm_eco`, `imm_bob`, `imm_deps`, `imm_ppo`, `imm_detour`, `imm_psc`, `imm_ar`. `imm_wf G` and `imm_consistent G` |
+| `raw/raw` | `raw_barrier`, `raw_publication G`, `raw_consistent G`, `raw_ub G` |
+| `tso/tso` | `tso_ppo`, `tso_fence`, `tso_implied`, `tso_hb`; `tso_consistent G`. No UB |
+| `single/single` | `single_consistent G`, with `rf`, `mo`, `fr` and `eco` inside `po`. No UB |
+| `single/tso` | `single_tso`: a graph of 1 thread is a graph of TSO |
+
+An object of `object` consists of slots and octets. A location of an object is a slot, an octet or a range of octets, and no 2 of these at once (`sorts_disjoint`).
+A range is no 3rd part of an object: `loc_range O A N` is the location of an atomic access of the `N` octets from the offset `A`, which is 1 event.
+An access of a slot may be atomic or not: `typed` asks only that an access of an octet is `na`, and that an access of a range is not `na`
+and is of 1, 2, 4 or 8 octets from an offset that is a multiple of that size (`range_ok`).
+Mixing is undefined behaviour (`mixed`, in `object_ub`): 1 location with an `na` access and an atomic one, or 2 accesses of locations that `overlap`,
+an octet and a range that has it or 2 ranges with a common octet. It does not go by happens-before
+
+In `raw` and `tso` internal and external go by `po`, not by threads, as their sources have it: `rf` from an init write is internal there.
+An `na` access counts as `rlx` in the relations of `raw`.
+In `tso` every fence is an `mfence`. The kind 3 is `new` of `object`, whose start graph is the empty class
+
+That hardware has only graphs of `raw`, and that code lowered from objects has only graphs of `object`, is not proved here

@@ -1,0 +1,88 @@
+{
+	"spec": [
+		[
+			"tso-of-any-graph",
+			"$ single_consistent G → tso_consistent G $",
+			"$ tso_consistent G $"
+		],
+		[
+			"ppo-from-write-to-read",
+			"$ related (tso_ppo G) a b ↔ (related (ex_po G) a b ∧ a ∈ ex_access G ∧ b ∈ ex_access G) ∧ ¬ (a ∈ ex_W G ∧ b ∈ ex_R G) $",
+			"$ related (tso_ppo G) a b ↔ related (ex_po G) a b ∧ a ∈ ex_access G ∧ b ∈ ex_access G $"
+		],
+		[
+			"all-is-external",
+			"$ related (tso_external G R) a b ↔ related R a b ∧ ¬ related (ex_po G) a b $",
+			"$ related (tso_external G R) a b ↔ related R a b $"
+		],
+		[
+			"hb-in-po",
+			"$ ex_wf G → related (tso_hb G) a b → related (ex_po G) a b ∨ related (ex_rf G) a b ∨ related (ex_mo G) a b ∨ related (ex_fr G) a b $",
+			"$ ex_wf G → related (tso_hb G) a b → related (ex_po G) a b $"
+		],
+		[
+			"mo-in-po-of-any-graph",
+			"$ single_consistent G → related (ex_mo G) a b → related (ex_po G) a b $",
+			"$ ex_wf G → related (ex_mo G) a b → related (ex_po G) a b $"
+		],
+		[
+			"writes-of-any-locations",
+			"a ∈ ex_W G ∧ b ∈ ex_W G → ¬ related (ex_mo G) b a $",
+			"a ∈ ex_W G ∧ b ∈ ex_W G → related (ex_mo G) a b $"
+		]
+	],
+	"source": [
+		[
+			"threads-not-counted",
+			[
+				[
+					"model/memory/single/single.scm",
+					"(by taut ta tb ia ib k1 k2 k3)",
+					"(by taut ia ib k1 k2 k3)"
+				]
+			],
+			"model/memory/single/single",
+			"single_along",
+			"it does not follow"
+		],
+		[
+			"fence-of-any-order",
+			[
+				[
+					"model/memory/tso/tso.scm",
+					"(by taut o t)",
+					"(by taut o)"
+				]
+			],
+			"model/memory/tso/tso",
+			"tso_fence_po",
+			"it does not follow"
+		],
+		[
+			"update-of-many-threads",
+			[
+				[
+					"model/memory/single/tso.scm",
+					"(by taut m e)",
+					"(by taut e)"
+				]
+			],
+			"model/memory/single/tso",
+			"single_tso_atomic",
+			"it does not follow"
+		],
+		[
+			"writes-with-a-cycle",
+			[
+				[
+					"model/memory/tests/tso.scm",
+					"(by taut f g c1 c2 t y)",
+					"(by taut f g c1 c2 t)"
+				]
+			],
+			"model/memory/tests/tso",
+			"tso_writes_in_order",
+			"it does not follow"
+		]
+	]
+}

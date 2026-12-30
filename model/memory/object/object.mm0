@@ -1,0 +1,94 @@
+import "../exec/derived.mm0";
+import "../../../logic/nat/peano/graph.mm0";
+
+--| The memory of objects. It follows Moiseenko, Meluzzi, Meleshchenko, Kabashnyi, Podkopaev, Chakraborty,
+--| "Relaxed Memory Concurrency Re-executed", POPL 2025: XC20, which is C20 with re-execution.
+--| The locations of objects, the ranges of octets, the events `new`, freshness and that mixing is undefined behaviour
+--| are additions of this project.
+--| An object consists of slots and octets: the slot `I` and the octet `A` of the object `O`
+def loc_slot (O I: class): class = $ pair mz (pair O I) $;
+def loc_octet (O A: class): class = $ pair (ms mz) (pair O A) $;
+--| The range of the `N` octets of the object `O` from the offset `A`. It is no part of an object:
+--| it is the location of an atomic access of these octets, which is 1 event
+def loc_range (O A N: class): class = $ pair (ms (ms mz)) (pair O (pair A N)) $;
+def is_slot (L: class) (.o .i: set): wff = $ ∃ o ∃ i L = loc_slot o i $;
+def is_octet (L: class) (.o .a: set): wff = $ ∃ o ∃ a L = loc_octet o a $;
+def is_range (L: class) (.o .a .n: set): wff = $ ∃ o ∃ a ∃ n L = loc_range o a n $;
+--| `L` is a location of the object `O`: a slot, an octet or a range of octets of it
+def loc_of (O L: class) (.i .n: set): wff = $ ∃ i (L = loc_slot O i ∨ L = loc_octet O i ∨ ∃ n L = loc_range O i n) $;
+--| A range that an atomic access may have: the offset `A` is a number, and the size `N` is 1, 2, 4 or 8 and divides it
+def range_ok (A N: class) (.k: set): wff = $ pNat A ∧
+  (N = ms mz ∨ N = ms (ms mz) ∨ N = ms (ms (ms (ms mz))) ∨ N = ms (ms (ms (ms (ms (ms (ms (ms mz)))))))) ∧
+  ∃ k (finiteNat k ∧ A = pMul N k) $;
+--| `L` and `M` are 2 locations with an octet of both: an octet and a range that has it, or 2 ranges
+def overlap (L M: class) (.o .a .n .b .m: set): wff =
+  $ ∃ o ∃ a ∃ n ∃ b (((L = loc_octet o b ∧ M = loc_range o a n) ∨ (L = loc_range o a n ∧ M = loc_octet o b)) ∧
+    ((a = b ∨ paLT a b) ∧ paLT b (pAdd a n))) ∨
+  ∃ o ∃ a ∃ n ∃ b ∃ m ((L = loc_range o a n ∧ M = loc_range o b m) ∧
+    (¬ L = M ∧ (paLT a (pAdd b m) ∧ paLT b (pAdd a n)))) $;
+--| The values: the word `W` and the ref to the object `O`
+def val_word (W: class): class = $ pair mz W $;
+def val_ref (O: class): class = $ pair (ms mz) O $;
+--| The kind of the events that make an object: the location of such an event is the object
+def kind_new: class = $ ms (ms (ms mz)) $;
+def ex_N (G: class) (.x: set): class = $ {x | x ∈ ex_E G ∧ ex_kind G x = kind_new} $;
+--| `N` is the event that makes the object `O`
+def makes (G O N: class): wff = $ N ∈ ex_N G ∧ ex_loc G N = O $;
+--| An object is made by at most 1 event, and no init event is of a location of an object
+def wf_new (G: class) (.x .y .o: set): wff = $ ∀ x ∀ y (x ∈ ex_N G ∧ y ∈ ex_N G ∧ ex_loc G x = ex_loc G y → x = y) ∧
+  ∀ x ∀ o (x ∈ ex_init G → ¬ loc_of o (ex_loc G x)) $;
+--| An access of an octet is not atomic, and an access of a range is atomic, of a range that `range_ok` takes.
+--| An access of a slot may be atomic or not
+def typed (G: class) (.x .o .a .n: set): wff = $ ∀ x (x ∈ ex_access G →
+  (is_octet (ex_loc G x) → ex_ord G x = ord_na) ∧
+  ∀ o ∀ a ∀ n (ex_loc G x = loc_range o a n → ¬ ex_ord G x = ord_na ∧ range_ok a n)) $;
+--| Mixing: 1 location has an access that is not atomic and an atomic one, or 2 accesses are of locations that overlap.
+--| It is of the whole graph: it does not go by happens-before
+def mixed (G: class) (.x .y: set): wff = $ ∃ x ∃ y ((x ∈ ex_access G ∧ y ∈ ex_access G) ∧
+  ((ex_loc G x = ex_loc G y ∧ (ex_ord G x = ord_na ∧ ¬ ex_ord G y = ord_na)) ∨ overlap (ex_loc G x) (ex_loc G y))) $;
+--| `(po ∪ rf)+`
+def ex_porf (G: class): class = $ closure (union_class (ex_po G) (ex_rf G)) $;
+--| The access `A` mentions the object `O`: it is of a location of `O`, or its value is the ref to `O`
+def mentions (G O A: class): wff = $ A ∈ ex_access G ∧ (loc_of O (ex_loc G A) ∨ ex_val G A = val_ref O) $;
+--| Each access that mentions an object is after the event that makes the object in `(po ∪ rf)+`, and not before it
+def fresh (G: class) (.x .o .n: set): wff =
+  $ ∀ x ∀ o (mentions G o x → ∃ n (makes G o n ∧ related (ex_porf G) n x ∧ ¬ related (ex_porf G) x n)) $;
+theorem in_ex_N (G: class) (a: set): $ a ∈ ex_N G ↔ a ∈ ex_E G ∧ ex_kind G a = kind_new $;
+theorem ex_N_sub (G: class): $ ex_N G ⊆ ex_E G $;
+theorem kind_new_differs: $ ¬ kind_read = kind_new ∧ ¬ kind_write = kind_new ∧ ¬ kind_fence = kind_new $;
+--| An event that makes an object is no access, and in a well formed graph no init event
+theorem ex_N_not_access (G: class) (a: set): $ a ∈ ex_N G → ¬ a ∈ ex_access G $;
+theorem ex_N_not_init (G: class) (a: set): $ ex_wf G → a ∈ ex_N G → ¬ a ∈ ex_init G $;
+theorem new_unique (G: class) (a b: set): $ wf_new G → a ∈ ex_N G ∧ b ∈ ex_N G ∧ ex_loc G a = ex_loc G b → a = b $;
+theorem makes_unique (G: class) (o a b: set): $ wf_new G → makes G o a ∧ makes G o b → a = b $;
+theorem init_not_object (G: class) (a o: set): $ wf_new G → a ∈ ex_init G → ¬ loc_of o (ex_loc G a) $;
+--| No location is 2 of a slot, an octet and a range, and a range is of 1 object, offset and size
+theorem slot_not_octet (o i p a: set): $ ¬ loc_slot o i = loc_octet p a $;
+theorem slot_not_range (o i p a n: set): $ ¬ loc_slot o i = loc_range p a n $;
+theorem octet_not_range (o b p a n: set): $ ¬ loc_octet o b = loc_range p a n $;
+theorem sorts_disjoint (L: class): $ ¬ (is_slot L ∧ is_octet L) ∧ ¬ (is_slot L ∧ is_range L) ∧ ¬ (is_octet L ∧ is_range L) $;
+theorem loc_range_injective (o a n p b m: set): $ loc_range o a n = loc_range p b m ↔ o = p ∧ a = b ∧ n = m $;
+theorem is_range_at (o a n: set): $ is_range (loc_range o a n) $;
+theorem loc_of_range (o a n: set): $ loc_of o (loc_range o a n) $;
+theorem range_ok_is (A N: class) {k: set}: $ range_ok A N ↔ pNat A ∧
+  (N = ms mz ∨ N = ms (ms mz) ∨ N = ms (ms (ms (ms mz))) ∨ N = ms (ms (ms (ms (ms (ms (ms (ms mz)))))))) ∧
+  ∃ k (finiteNat k ∧ A = pMul N k) $;
+theorem typed_octet (G: class) (a: set): $ typed G → a ∈ ex_access G ∧ is_octet (ex_loc G a) → ex_ord G a = ord_na $;
+theorem typed_range (G: class) (a o b n: set):
+  $ typed G → a ∈ ex_access G ∧ ex_loc G a = loc_range o b n → ¬ ex_ord G a = ord_na ∧ range_ok b n $;
+--| An octet and a range that has it overlap, and so do 2 ranges where each starts before the end of the other
+theorem overlap_octet_range (o a n b: set):
+  $ (a = b ∨ paLT a b) ∧ paLT b (pAdd a n) → overlap (loc_octet o b) (loc_range o a n) $;
+theorem overlap_ranges (o a n b m: set):
+  $ ¬ loc_range o a n = loc_range o b m ∧ (paLT a (pAdd b m) ∧ paLT b (pAdd a n)) → overlap (loc_range o a n) (loc_range o b m) $;
+theorem overlap_symmetric (L M: class): $ overlap L M → overlap M L $;
+theorem overlap_irreflexive (L: class): $ ¬ overlap L L $;
+theorem mixed_at (G: class) (a b: set): $ (a ∈ ex_access G ∧ b ∈ ex_access G) ∧
+  ((ex_loc G a = ex_loc G b ∧ (ex_ord G a = ord_na ∧ ¬ ex_ord G b = ord_na)) ∨ overlap (ex_loc G a) (ex_loc G b)) → mixed G $;
+theorem fresh_at (G: class) (o a: set) {n: set}:
+  $ fresh G → mentions G o a → ∃ n (makes G o n ∧ related (ex_porf G) n a ∧ ¬ related (ex_porf G) a n) $;
+--| The graph with no events
+theorem wf_new_empty: $ wf_new empty_class $;
+theorem typed_empty: $ typed empty_class $;
+theorem mixed_empty: $ ¬ mixed empty_class $;
+theorem fresh_empty: $ fresh empty_class $;
