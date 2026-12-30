@@ -1,0 +1,58 @@
+import "../object/imm.mm0";
+import "../raw/raw.mm0";
+
+--| The lowering of objects to raw memory, for objects that stay where they are made. `H` is a graph of the lowered
+--| program in raw memory. `G` is what is left of it for the object program: some events of `H`, the others being those of
+--| the run-time, with locations and values of objects in place of raw ones, and with the fence that ends the making of an
+--| object as the event that makes it. `lowers H G` lists what the run-time owes; then `G` is as consistent as `H`.
+--| The part of `R` between members of `K`
+def keep (K R: class): class = $ compose (identity_on K) (compose R (identity_on K)) $;
+--| The events of `G` are events of `H` and no init writes, with labels in `G`, and the same thread, order and exclusiveness
+--| as in `H`. An event has its kind of `H`, or it is a fence of `H` that makes an object in `G`
+def lowers_events (H G: class) (.x: set): wff = $ ex_E G ⊆ ex_E H ∧ wf_labels G ∧ ∀ x (x ∈ ex_E G → ¬ x ∈ ex_init H ∧
+  (ex_tid G x = ex_tid H x ∧ ex_ord G x = ex_ord H x ∧ ex_excl G x = ex_excl H x) ∧
+  (ex_kind G x = ex_kind H x ∨ (ex_kind G x = kind_new ∧ x ∈ ex_F H))) $;
+--| `po`, `rmw`, `rf` and the dependencies are those of `H` between events of `G`, and `mo` those between accesses of 1 location
+--| of `G`; the strong writes are those of `H`
+def lowers_relations (H G: class): wff = $ (ex_po G = keep (ex_E G) (ex_po H) ∧ ex_rmw G = keep (ex_E G) (ex_rmw H) ∧
+  ex_rf G = keep (ex_E G) (ex_rf H) ∧ ex_mo G = inter_class (keep (ex_E G) (ex_mo H)) (ex_same_loc G)) ∧
+  (imm_data G = keep (ex_E G) (imm_data H) ∧ imm_addr G = keep (ex_E G) (imm_addr H) ∧
+  imm_ctrl G = keep (ex_E G) (imm_ctrl H) ∧ imm_casdep G = keep (ex_E G) (imm_casdep H)) ∧
+  imm_Wstrong G = inter_class (imm_Wstrong H) (ex_E G) $;
+--| An object stays in place: 2 accesses of 1 location of `G` are of 1 location of `H`
+def lowers_placed (H G: class) (.x .y: set): wff =
+  $ ∀ x ∀ y (x ∈ ex_access G ∧ y ∈ ex_access G ∧ ex_loc G x = ex_loc G y → ex_loc H x = ex_loc H y) $;
+--| A read of `G` reads in `H` from an event of `G`, of the same location and value of `G`: never from the run-time,
+--| and never from what the memory held as another object
+def lowers_reads (H G: class) (.x .y: set): wff = $ ∀ x ∀ y (related (ex_rf H) x y ∧ y ∈ ex_E G →
+  x ∈ ex_E G ∧ (ex_loc G x = ex_loc G y ∧ ex_val G x = ex_val G y)) $;
+--| Both events of an update are of `G`, or none; those of `G` are of 1 location of `G`
+def lowers_updates (H G: class) (.x .y: set): wff = $ ∀ x ∀ y (related (ex_rmw H) x y →
+  (x ∈ ex_E G ↔ y ∈ ex_E G) ∧ (x ∈ ex_E G → ex_loc G x = ex_loc G y)) $;
+def lowers (H G: class): wff =
+  $ (lowers_events H G ∧ lowers_relations H G) ∧ (lowers_placed H G ∧ lowers_reads H G ∧ lowers_updates H G) $;
+--| The operators of relations keep `⊆`
+theorem compose_mono (R S T U: class): $ R ⊆ T ∧ S ⊆ U → compose R S ⊆ compose T U $;
+theorem union_mono (R S T U: class): $ R ⊆ T ∧ S ⊆ U → union_class R S ⊆ union_class T U $;
+theorem inter_mono (R S T U: class): $ R ⊆ T ∧ S ⊆ U → inter_class R S ⊆ inter_class T U $;
+theorem identity_mono (C D: class): $ C ⊆ D → identity_on C ⊆ identity_on D $;
+theorem optional_mono (R S: class): $ R ⊆ S → optional R ⊆ optional S $;
+theorem star_mono (R S: class): $ R ⊆ S → star R ⊆ star S $;
+theorem related_keep (K R: class) (a b: set): $ related (keep K R) a b ↔ (a ∈ K ∧ b ∈ K) ∧ related R a b $;
+--| The events of `G` keep their kind where `G` has an access, and no event of `G` is an init write
+theorem lowers_access (H G: class) (a: set): $ lowers H G → (a ∈ ex_R G → a ∈ ex_R H) ∧ (a ∈ ex_W G → a ∈ ex_W H) $;
+theorem lowers_no_init (H G: class) (a: set): $ lowers H G → ¬ a ∈ ex_init G $;
+--| The relations of IMM of `G` are in those of `H`
+theorem lowers_hb (H G: class): $ lowers H G → imm_hb G ⊆ imm_hb H $;
+theorem lowers_eco (H G: class): $ lowers H G → imm_eco G ⊆ imm_eco H $;
+theorem lowers_ar (H G: class): $ lowers H G → imm_ar G ⊆ imm_ar H $;
+--| `G` is an execution of IMM, and consistent, where `H` is
+theorem lowers_wf (H G: class): $ lowers H G ∧ imm_wf H → imm_wf G $;
+theorem lowers_consistent (H G: class): $ lowers H G ∧ imm_consistent H → imm_consistent G $;
+--| So a consistent graph of raw memory gives a graph of objects over IMM, where the objects of `G` are made once, typed and fresh
+theorem lowers_object (H G: class): $ lowers H G ∧ raw_consistent H → wf_new G ∧ typed G ∧ fresh G → object_imm G $;
+--| A race of `H` between 2 events of `G`, of 1 location of `G`, is a race of `G`
+theorem lowers_race (H G: class) (a b: set): $ lowers H G →
+  ex_race H (imm_hb H) a b ∧ (a ∈ ex_E G ∧ b ∈ ex_E G) ∧ ex_loc G a = ex_loc G b → ex_race G (imm_hb G) a b $;
+--| The graph with no events lowers to itself
+theorem lowers_empty: $ lowers empty_class empty_class $;

@@ -1,0 +1,9 @@
+import "../lower/lower.mm0";
+
+--| What a consistent graph of raw memory lowers to is well formed, and its happens-before has no cycle with `eco`
+theorem lower_wf (H G: class): $ lowers H G ∧ raw_consistent H → ex_wf G $;
+theorem lower_not_back (H G: class) (a b: set):
+  $ lowers H G ∧ raw_consistent H → related (imm_hb G) a b → ¬ related (imm_eco G) b a $;
+--| A read of it reads from a write of it
+theorem lower_read (H G: class) (b: set) {a: set}:
+  $ lowers H G ∧ raw_consistent H → b ∈ ex_R G → ∃ a (related (ex_rf G) a b ∧ a ∈ ex_W G) $;
