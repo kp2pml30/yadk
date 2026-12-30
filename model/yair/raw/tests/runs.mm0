@@ -1,0 +1,14 @@
+import "io.mm0";
+import "../../../memory/litmus/eval.mm0";
+
+--| `exit` with 0, and nothing before it but its operand
+def raw_halt_block: class = $ yb_let mz (yb_const u40 mz) (linux_amd64_exit mz) $;
+--| Its graph in the thread 1: the init write of the empty trace, the load that reads it and the store of the trace with the event
+def raw_halt_graph: class = $ put_rmw (put_mo (put_rf (put_po (put_po (put_po (put_node (put_node (put_node empty_class
+  mz tid_init kind_write ym_io ord_rlx mz excl_no) u1 u1 kind_read ym_io ord_rlx mz excl_yes)
+  u2 u1 kind_write ym_io ord_rlx (pr (linux_amd64_exitEvent mz) mz) excl_yes)
+  mz u1) mz u2) u1 u2) mz u1) mz u2) u1 u2 $;
+theorem raw_halt_wf: $ ym_wf (raw_prog raw_halt_block) raw_threads empty_class $;
+--| It is a run from the empty memory, so the trace of 1 `exit` is one of this program
+theorem raw_halt_run: $ ym_runs (raw_prog raw_halt_block) raw_layout raw_threads empty_class raw_halt_graph $;
+theorem raw_halt_trace: $ pr (linux_amd64_exitEvent mz) mz ∈ ym_traces (raw_prog raw_halt_block) raw_threads empty_class $;
