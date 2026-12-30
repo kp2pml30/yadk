@@ -16,10 +16,10 @@
 (define no-marks #xFFFFFFFFFFFFFFF8)
 
 # LEFT is the count of spans not swept, STARTED and DONE the numbers of the last collection that started and of the last one that marked all. MARKED is the octets of
-# the objects scanned, and from `sweep` on those of the cells that stay in the spans swept so far. Objects are in the REACH octets from LOW on. What is taken of the
-# system ends at END, what may be taken at LAST, and from FRESH on nobody has written but the heads of runs. Each list of spans is
-# circular and named by its last one. TABLE has 4 octets for each unit from BASE on, and 1 entry before them
-(struct heap pages lock phase threads queue scanners spans octets left goal marked started done klass-klass base low reach end last table fresh first ret
+# the objects scanned, and from `sweep` on those of the cells that stay in the spans swept so far, USED those of the spans with such cells. Objects are in the REACH
+# octets from LOW on. What is taken of the system ends at END, what may be taken at LAST, and from FRESH on nobody has written but the heads of runs. Each list of
+# spans is circular and named by its last one. TABLE has 4 octets for each unit from BASE on, and 1 entry before them
+(struct heap pages lock phase threads queue scanners spans octets left goal marked used started done klass-klass base low reach end last table fresh first ret
 	(unswept #x140) (partial #x140) (full #x140) (bins #x340))
 # FREE is the list of free cells, stale while a thread owns the span
 (struct span class units cell cells free free-count next queued scan-next)
@@ -392,12 +392,23 @@
 			(mem_raw_store o 8 0 rel))
 		(at! (+ o 8) free)
 		(heap-sweep-cells o o (+ count 1))))
-# behind the lock: 1 span more is swept
-(macro (span-done h)
+# the octets of the cells that stay in the swept span S
+(macro (live-of s) (int_mul (get s span cell) (- (get s span cells) (get s span free-count))))
+# behind the lock: 1 span more is swept, of UNITS, in which cells of LIVE octets stay. After the last one the goal is at least twice the octets of all such cells, and
+# 1.5 times those of their spans. Without the 2nd one few cells in many spans would be above the goal at once, and each new span would cost a collection
+(macro (span-done h live units)
 	(begin
 		(let left (- (get h heap left) 1))
+		(let stays (+ (get h heap marked) live))
+		(let used (+ (get h heap used) (if (= live 0) 0 (<< units 16))))
 		(set h heap left left)
+		(set h heap marked stays)
+		(set h heap used used)
 		(when (= left 0)
+			(let half-more (+ used (>> used 1)))
+			(let twice (<< stays 1))
+			(let least (if (< twice half-more) half-more twice))
+			(when (< (get h heap goal) least) (set h heap goal least))
 			(let w (now h))
 			(let _ (mem_raw_cas (field h heap phase) 8 w (step-from w phase-idle) acq_rel rlx)))))
 # sweeps the span S, which is in no list, and puts it into the list that it belongs to, or its units to the free ones
@@ -413,6 +424,7 @@
 			(begin (let _ (mem_raw_fetchAnd first 8 no-marks rel)) (set s span free-count 0)))
 		(call sweep-span (th s)))
 	(let free (get s span free-count))
+	(let live (live-of s))
 	(take-lock h)
 	(if (= free (get s span cells))
 		(begin
@@ -424,7 +436,7 @@
 		(if (= free 0)
 			(push (word-of (field h heap full) c) s)
 			(push (word-of (field h heap partial) c) s)))
-	(span-done h)
+	(span-done h live units)
 	(give-lock h)
 	(return))
 # 1 if a span of any class was swept
@@ -464,6 +476,7 @@
 	(begin
 		(let twice (<< (mem_raw_load (field h heap marked) 8 rlx) 1))
 		(set h heap goal (if (< twice least-goal) least-goal twice))
+		(set h heap marked 0) (set h heap used 0)
 		(set h heap done (get h heap started))
 		(set h heap left (get h heap spans))
 		(loop lists ((c 0))
@@ -554,7 +567,7 @@
 	(set th thread class (if small (class-of cell) classes))
 	(set th thread units (if small 1 (>> (+ cell (size span) (- unit 1)) 16)))
 	(set th thread asked (number-of (now (get th thread heap))))
-	(set th thread helped 0) (set th thread short 0) (set th thread freed 0)
+	(set th thread helped 0) (set th thread short 0) (set th thread freed 0) (set th thread allowed 0)
 	(set th thread then (code_ptr_word (addr heap-take)))
 	(jump heap-go (th)))
 (block heap-take (th)
@@ -586,7 +599,7 @@
 			(give-lock h)
 			(call sweep-span (th s))
 			(take-lock h)
-			(span-done h)
+			(span-done h (live-of s) 1)
 			(when (= (get s span free) 0) (push (word-of (field h heap full) c) s) (heap-small))
 			(give-lock h)
 			(jump heap-own (th s))))
@@ -621,22 +634,27 @@
 	(set th thread klass 0) (set th thread second 0) (set th thread plain 0)
 	(made-at (get th thread ret) th (born-of th) 0))
 
-# a new span, if the goal allows it, or in the place of one that this thread has freed
+# a new span, if it isn't above the goal, or is allowed to, or is in the place of one that this thread has freed
 (block heap-new (th)
 	(let h (get th thread heap))
 	(let n (get th thread units))
 	(let short (get th thread short))
 	(take-lock h)
-	(let octets (+ (get h heap octets) (<< n 16)))
+	(let allowed (get th thread allowed))
+	(let before (get h heap octets))
+	(let octets (+ before (<< n 16)))
 	(let goal (get h heap goal))
 	(let marks (= (phase-of (get th thread phase)) phase-mark))
 	(let most (+ goal (if (= steps 1) (if marks (>> goal 1) 0) 0)))
-	(when (< most octets) (when (< (get th thread freed) n) (give-lock h) (jump heap-lack (th))))
+	(when (< most octets) (when (< (get th thread freed) n) (when (= allowed 0) (give-lock h) (jump heap-lack (th)))))
 	(let s (call take-run (th n short)))
 	(when (= s 0)
 		(when (= short 1) (give-lock h) (jump heap-lack (th)))
 		(jump heap-grow (th n (if (< n grown) grown n))))
 	(set h heap octets octets)
+	(when (= allowed 1)
+		(set th thread allowed 0)
+		(when (< goal octets) (set h heap goal (+ octets (>> before 1)))))
 	(set h heap spans (+ (get h heap spans) 1))
 	(set th thread freed 0)
 	(let end (+ s (<< n 16)))
@@ -719,15 +737,11 @@
 	(when (= phase phase-sweep) (let did (call help-sweep (th))) (when (= did 1) (jump heap-go (th))))
 	(take-lock h)
 	(let whole (< (get th thread asked) (get h heap done)))
-	(when whole
-		# after a whole collection the goal grows by half of what the spans have
-		(let octets (get h heap octets))
-		(let more (+ octets (<< (get th thread units) 16) (>> octets 1)))
-		(when (< (get h heap goal) more) (set h heap goal more))
-		(give-lock h)
-		(when (= (get th thread short) 1) (jump heap-failed (th)))
-		(jump heap-go (th)))
 	(give-lock h)
+	(when whole
+		(when (= (get th thread short) 1) (jump heap-failed (th)))
+		(set th thread allowed 1)
+		(jump heap-go (th)))
 	(when (= phase phase-idle) (start-collection h w) (jump heap-go (th)))
 	(when (= phase phase-mark) (let did (call help-mark (th (<< 1 62)))) (when (= did 1) (jump heap-lack (th))))
 	(when (!= (now h) w) (jump heap-go (th)))

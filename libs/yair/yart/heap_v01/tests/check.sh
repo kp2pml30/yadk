@@ -78,8 +78,8 @@ expect() {
 run_module=("$wasmtime" -W max-memory-size=300000000)
 for case in 0 1 2 3 5 6 7 8; do expect 0 $case "$dir/cases-linux_amd64"; done
 # little memory, so that there is an end
-(ulimit -v 300000 && expect 0 4 "$dir/cases-linux_amd64")
-for case in {0..8}; do expect 0 $case "${run_module[@]}" "$dir/cases-wasip1"; done
+for case in 4 9; do (ulimit -v 300000 && expect 0 $case "$dir/cases-linux_amd64"); done
+for case in {0..9}; do expect 0 $case "${run_module[@]}" "$dir/cases-wasip1"; done
 expect 0 "" "$dir/pages"
 for ((seed = 1; seed <= seeds; seed++)); do
 	for name in steps every whole; do expect 0 "$seed $turns" "$dir/$name"; done
@@ -88,4 +88,4 @@ done
 got=0
 limited_to 1G 60 "$dir/no-barrier" <<<"1 200000" 2>/dev/null || got=$?
 ((got != 0)) || fail "nothing is lost without the barrier"
-echo "heap_v01: 9 cases and $seeds seeds of $turns turns, ELFs and modules: OK"
+echo "heap_v01: 10 cases and $seeds seeds of $turns turns, ELFs and modules: OK"
