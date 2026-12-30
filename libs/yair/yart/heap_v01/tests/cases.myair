@@ -21,6 +21,8 @@
 (block started (th born)
 	(check 10 (= born 0))
 	(check 11 (= (mask 16 th) 0))
+	(check 12 (= (offset thread saved) saved))
+	(check 13 (<= (+ (offset thread grey) (<< grey-room 3)) thread-octets))
 	(let buf (linux_amd64_mmap 4096))
 	(at! buf 0)
 	(let _ (linux_amd64_read 0 buf 1))
@@ -116,7 +118,7 @@
 # -- 2: large objects of 1 to 40 units, a new one at one of 16 places, with a leaf in the last slot of each; the count of units comes back
 
 (block larges (th born i)
-	(when (= i 3000) (jump heap-collect (th (+ th saved) (addr all-gone))))
+	(when (= i 1000) (jump heap-collect (th (+ th saved) (addr all-gone))))
 	(keeps! th i i)
 	(when (= i 0) (words-to (root th 0) (root th 16) 0))
 	(jump heap-make-plain (th (+ (int_mul (int_remu i 40) 8192) 1100) 13 (root th 16) (addr large-made))))

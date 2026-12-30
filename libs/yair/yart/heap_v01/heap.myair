@@ -31,7 +31,7 @@
 (struct thread (free #x138) (own #x138) heap phase state next prev roots-end ret then klass second plain cell class units asked helped short freed wanted n made failed
 	(pad 224) (saved #x1FC00)
 	(bin-frame 128) (run-out-frame 128) (run-in-frame 128) (take-frame 128) (put-frame 128) (shade-frame 128) (scan-frame 256) (mark-frame 128)
-	(sweep-frame 128) (settle-frame 128) (help-frame 128) (own-frame 128) (stand-frame 128) (pad-2 384) (grey #xF000))
+	(sweep-frame 128) (settle-frame 128) (help-frame 128) (stand-frame 128) (grey #xF000))
 (define thread-octets #x30000)
 (define grey-room 7680)
 # the states of a thread; who does the step of a parked one has it taken
