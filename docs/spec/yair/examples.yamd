@@ -79,8 +79,8 @@ name of a theorem, such as #code{add_1}, stands for its proof
 		(ref_invariant lisp #"value")
 
 		value v :=
-			small v \/ (any_kind v = vector_kind /\ A. i < any_numSlots v: ref_slotAlways v i lisp) \/
-			(any_kind v = closure_kind /\ E. c (ref_slotRo v 0 (to_any c) /\ code c (args => value args * lisp_state)) /\ ...)
+			small v \/ (any_klass v = vector_klass /\ A. i < any_numSlots v: ref_slotAlways v i lisp) \/
+			(any_klass v = closure_klass /\ E. c (ref_slotRo v 0 (code_to_any c) /\ code c (args => value args * lisp_state)) /\ ...)
 
 		(block set
 			((v any) (i (bv 64)) (x any) (ret (code)))
@@ -91,8 +91,8 @@ name of a theorem, such as #code{add_1}, stands for its proof
 
 	#list(indexed: #t)
 		#item
-			#code{vector_kind} and #code{closure_kind} are kinds of the dialect of the language (#ref{Y10.7}). Their makers give the ghosts of all slots,
-			as #code{ref_newOpaque} does, and bit 2 of the kinds is not set
+			#code{vector_klass} and #code{closure_klass} are Klasses of the dialect of the language (#ref{Y10.7}). Their makers give the ghosts of all slots,
+			as #code{ref-opaque-new} does, and bit 2 of their flags is not set
 		#item
 			#code{value v} and #code{ref_slotAlways} are #code{persistent}, so values are copied as a Lisp copies them, and no share is counted
 		#item: What a slot holds now is not known, only that it is a value: that is what a test of the kind and a call need

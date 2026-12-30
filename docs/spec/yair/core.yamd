@@ -11,7 +11,7 @@ The core language: frontends compile into it, backends compile it into machine c
 #section(n: 0){Principles}
 	#list(indexed: #t)
 		#item
-			Minimal core; integers, floats, memory, the kinds of objects and their makers, atomics, host
+			Minimal core; integers, floats, memory, the Klasses of objects and their makers, atomics, host
 			calls are dialects
 		#item: Every obligation is proven explicitly: an op that can go wrong has a proof slot, nothing is inferred
 		#item: No own logic (P1): a proposition is an MM0 formula, a proof is an MM0 theorem
@@ -70,34 +70,38 @@ The core language: frontends compile into it, backends compile it into machine c
 			An opaque value is kept in a block parameter, or in a slot of an object (#ref{Y2.7}); the core has
 			no other place for one
 		#item
-			Objects: the core has a store of them. An object has a kind (#ref{Y2.8}), slots, and octets
+			Objects: the core has a store of them. An object has a Klass (#ref{Y2.8}), slots, and octets
 			#list(style: "-")
 				#item: a slot holds an #code{any} and no word; the octets hold plain data
 				#item
-					the kind and the 2 counts are fixed when the object is made; in a formula they are
-					#code{any_kind v}, #code{any_numSlots v} and #code{any_numOctets v}
+					the Klass is fixed when the object is made, and the 2 counts are those that its Klass says; in a formula they are
+					#code{any_klass v}, #code{any_numSlots v} and #code{any_numOctets v}
 				#item
-					a dialect may keep state of its own beside them for objects of its kind, such as what a weak
+					a dialect may keep state of its own beside them for objects of its Klasses, such as what a weak
 					reference points to (#ref{Y10.7})
 				#item
-					slots and octets are counted, not measured: nothing here says how wide a slot is, where the kind is
+					slots and octets are counted, not measured: nothing here says how wide a slot is, where the Klass is
 					kept, or that an object has an address (#ref{Y10.8})
-				#item: the core makes no object: a maker is an op of the dialect that owns the kind (#ref{Y10.7})
+				#item: the core makes no object: a maker is an op of the dialect that owns the Klass (#ref{Y10.7})
 		#item
-			Kind: every #code{any} has one, a word of the 1 width that the platform fixes
+			Klass: every #code{any} has one, and it is an #code{any} itself, an object (#ref{ADR29}). There are no kinds any more
 			#list(style: "-")
 				#item
-					its lowest 4 bits say what everyone may do with such a value (#ref{Y6.15}): bit 0 compare, bit 1 read, bit 2
-					write, bit 3 that it is a #code{code} value; the rest names a class
-				#item: a kind with bit 1 or bit 2 is one of objects. A #code{code} value has the kind 8, bit 3 alone
+					a Klass says of its instances the 2 counts and, by 3 flags, what everyone may do with them (#ref{Y6.15}): bit 0 compare, bit 1 read, bit 2
+					write. None of it ever changes, and neither does the Klass of a value
 				#item
-					the opaque kind is 0: nobody may do more with such an object than pass it, store it in a slot and ask its
-					kind, except by a right that was handed over (#ref{Y6.15}). It is the same for every maker, so it does not tell
-					who made the object. Proposed: it is of the core, as a contract names it for modules of any dialect; the
-					core has no maker of one (#ref{YR9.5})
+					the instances of a Klass are objects, but for the fixed ones of values that are none: all #code{code} values have 1 Klass, with no flag, and a dialect may give its values one, as #doc-ref("yair/smallint") does
 				#item
-					every other kind belongs to 1 dialect; the numbers are fixed for an image (#ref{Y10.6}, #ref{YD28}), and nothing
-					lets a program conclude that it knows them all
+					a Klass is made by a maker of its dialect, or is fixed: the same value at every use, never made and always there. The fixed ones may be compared; whether one that was made may be is its dialect's
+				#item
+					the Klass of a fixed Klass is the root, a fixed Klass that is its own Klass. A Klass that was made has a fixed one of its dialect, so every chain of Klasses ends in the root
+				#item: the Klass of #code{(ref_empty)} is #code{(ref_empty)} (#ref{YR9.2})
+				#item
+					an opaque object is one whose Klass has no flag: nobody may do more with it than pass it, store it in a slot and ask its
+					Klass, except by a right that was handed over (#ref{Y6.15}). Its Klass can't be compared, so it does not tell
+					who made the object
+				#item
+					nothing lets a program conclude that it knows all Klasses
 
 #section{Syntax}
 	#list(indexed: #t)
@@ -181,25 +185,35 @@ The core language: frontends compile into it, backends compile it into machine c
 			#list(style: "-")
 				#item: obligation: #code{∃ x, P}
 		#item(n: 10)
-			#code{(to-any v)}: the opaque value #code{v} as an #code{any}, for a type that may be one
-			(#ref{Y2.1}); #code{v} itself if it is an #code{any}
+			#code{(code-to-any v)}: the #code{code} value #code{v} as an #code{any}. There is no other way from a #code{code} value to an #code{any}, and a
+			block parameter of a #code{code} type holds the value without it. A dialect type that may be an #code{any}
+			(#ref{Y2.1}) has an op of its dialect for that. #code{to-any} is gone
 		#item(n: 12)
 			#code{(cast t v thm)}: the #code{any} value #code{v} as a value of type #code{t}, nothing checked
 			#list(style: "-")
 				#item: obligation: #code{v} came from a value of type #code{t}
 				#item
-					no op tells the type of a #code{code} value at run time: #code{any-get-kind} tells only that it is
+					no op tells the type of a #code{code} value at run time: #code{any-is-code} tells only that it is
 					one. A frontend that must check a signature keeps a mark of its own beside the value
 		#item
-			#code{(any-get-kind v)}: the kind of the #code{any} value #code{v} (#ref{Y2.8}), a word; no
-			obligation. A branch on a bit of it gives a right (#ref{Y6.15}), also to code that came without a proof. A contract
-			that leaves the kind of a value open lets a program observe a choice, so it says the kind or that it is opaque
+			#code{(any-klass v)}: the Klass of the #code{any} value #code{v} (#ref{Y2.8}), an #code{any}; no
+			obligation. A contract
+			that leaves the Klass of a value open lets a program observe a choice, so it says the Klass or that the object is opaque
+			#list(style: "-")
+				#item
+					#code{(klass-flags k thm)}: the flags of the Klass #code{k}, 1 #code{(bv 3)}; obligation: #code{any_isKlass k}, which holds of every
+					#code{(any-klass v)}. A branch on a bit of it gives a right (#ref{Y6.15}), also to code that came without a proof
+				#item: #code{(any-is-code v)}: a #code{(bv 1)}, whether #code{v} is a #code{code} value; no obligation
+				#item
+					an op that takes a Klass has an obligation that it is one, of the sort it needs. A frontend that has no proof emits a test and gets
+					the fact from the branch
+				#item: #code{any-get-kind} is gone
 		#item
 			#code{(any-eq a b thm)}: a #code{(bv 1)}; obligation
 			#code{any_comparable a /\ any_comparable b}
 			#list(style: "-")
 				#item
-					without the right a module cannot observe which values are 1 object. So a maker whose kind lacks bit 0,
+					without the right a module cannot observe which values are 1 object. So a maker whose Klass lacks the flag to compare,
 					or a contract that hands over opaque objects, may share them, and a program stays deterministic
 				#item: that the op is of the core is decided; the laws below are proposed
 				#item: it is reflexive, symmetric and transitive
@@ -217,19 +231,19 @@ The core language: frontends compile into it, backends compile it into machine c
 			needs no right; a count is read at run time only with the right to read
 			#list(style: "-")
 				#item
-					the core proves a right from its bit in the kind (#ref{Y2.8}), in every module and without condition. As the
-					kind of a value never changes, neither does such a right
+					the core proves a right from its flag in the Klass (#ref{Y2.8}), in every module and without condition. As neither the
+					Klass of a value nor the flags of a Klass change, neither does such a right
 				#item
 					another right to read is a fact that the maker of the object gives (#ref{YR9.5}) and a #code{pre} hands on
 				#item
 					what is allowed only from some time on is a ghost (#ref{YR14}) and never such a formula: else
 					#code{choose} (#ref{Y6.7}) could take the answer before it is made true
 				#item
-					in the raw program, which has no ghosts, an op on an object is UB beyond the counts of the object or if its kind is frozen. A right or a
+					in the raw program, which has no ghosts, an op on an object is UB beyond the counts of the object or if its Klass is frozen. A right or a
 					ghost implies more than that
 				#item
-					no proof gets a right from the
-					opaque kind or from what the op would do
+					no proof gets a right from a
+					Klass without the flag or from what the op would do
 		#item
 			#code{(any-num-slots v thm)}, #code{(any-num-octets v thm)}: the 2 counts, words of the 1 width
 			that the platform fixes; obligation #code{any_readable v}. They are facts about the value: no op changes
@@ -376,7 +390,7 @@ The core language: frontends compile into it, backends compile it into machine c
 					a theorem that every other piece of the state is there after it as before, and all that may be shared (#ref{Y15.5}) in any case. What
 					may be shared is fixed for all dialects of a program
 				#item: its transition as an MM0 relation over state and trace; it must take finitely many steps
-				#item: beside ops it may bring terminators (#ref{Y7.5}), kinds of objects and theorems (#ref{Y10.7})
+				#item: beside ops it may bring terminators (#ref{Y7.5}), Klasses of objects and theorems (#ref{Y10.7})
 		#item
 			A backend supports a dialect by giving, per op, a lowering and a theorem that the lowering refines
 			the transition, and per opaque type a representation
@@ -407,24 +421,24 @@ The core language: frontends compile into it, backends compile it into machine c
 					proposed: another collector or another representation is another image; a value from one is foreign
 					to it
 		#item
-			A dialect may own kinds (#ref{Y2.8}). For each it gives a maker and the bits of #ref{Y2.8}, which are the
-			rights that hold without condition. For a right whose bit is 0 it may give a ghost, by an op or a maker of its own, that
+			A dialect may own Klasses (#ref{Y2.8}): fixed ones, and makers of more. For each it gives a maker of objects and the flags of #ref{Y2.8}, which are the
+			rights that hold without condition. For a right whose flag is 0 it may give a ghost, by an op or a maker of its own, that
 			allows the access in its place
 			#list(style: "-")
 				#item
 					a module that does not use the dialect has none of these theorems, in a slot or inside a proof of its
-					own (#ref{Y4.5}). Unless a bit of the kind or its #code{pre} gives
-					it a right, it can prove no obligation of #ref{Y6.14} and #ref{Y6.16} to #ref{Y6.19} for a value of such a kind: it can
-					only pass the value on, keep it in a slot and ask its kind. No rule of its own says so
-				#item: a dialect adds kinds and ops and changes no module that was checked without it
+					own (#ref{Y4.5}). Unless a flag of the Klass or its #code{pre} gives
+					it a right, it can prove no obligation of #ref{Y6.14} and #ref{Y6.16} to #ref{Y6.19} for a value of such a Klass: it can
+					only pass the value on, keep it in a slot and ask its Klass. No rule of its own says so
+				#item: a dialect adds Klasses and ops and changes no module that was checked without it
 				#item
-					a kind may prove no right and bring ops of its own, such as a weak reference, whose target is state
-					of its dialect (#ref{Y2.7}). What a collector must know of such a kind comes with the bottom layer
+					a Klass may give no right and come with ops of its own, such as a weak reference, whose target is state
+					of its dialect (#ref{Y2.7}). What a collector must know of such a Klass comes with the bottom layer
 		#item
 			Bottom layer: the layout of objects belongs to it, and it is written for a set of dialects
 			#list(style: "-")
 				#item
-					it lowers the store of objects, #code{to-any}, #code{cast} and the ops #ref{Y6.13} to #ref{Y6.19}, the makers
+					it lowers the store of objects, #code{code-to-any}, #code{cast} and the ops #ref{Y6.13} to #ref{Y6.19}, the makers
 					of the set, and brings the collector; it is a lowering from YAIR to YAIR with runtime code, proven to
 					refine the store, as #ref{Y10.5} has it for a dialect
 				#item: it chooses the representation of an #code{any}; that of every other opaque value stays with the backend (#ref{Y13.5})
@@ -432,11 +446,11 @@ The core language: frontends compile into it, backends compile it into machine c
 					whatever the layout, a slot is written whole (#ref{Y9.6}): one wider than the machine writes at once pays
 					for it where threads share objects
 				#item
-					no dialect fixes a layout, so a kind in an object header and a kind in a fat pointer are both
+					no dialect fixes a layout, so a Klass in an object header and a Klass in a fat pointer are both
 					allowed
 				#item
-					a generic layer gives every kind of slots and octets 1 layout, and a new such kind costs it nothing; a
-					layer written for 1 set may lay out each kind in its own way, for the speed of 1 language
+					a generic layer gives every Klass of slots and octets 1 layout, and a new such Klass costs it nothing; a
+					layer written for 1 set may lay out the objects of each Klass in their own way, for the speed of 1 language
 				#item: an image has 1 bottom layer (#ref{Y10.6})
 
 #section{Linking}
@@ -594,9 +608,9 @@ The core language: frontends compile into it, backends compile it into machine c
 			witness: allow it only inside dialect op transitions, or attach an erased realizer. As written it is also a
 			way around the rights of #ref{Y6.15}: a formula may say that 2 values are equal or what a slot holds, and asks none
 		#item(n: 25)
-			A maker in the core, #code{any-new} with the kind as an operand and an obligation that the
-			dialect of the kind proves. As written each maker is lowered by the bottom layer, so a new kind of slots
-			and octets is not free under a generic one (#ref{Y10.8})
+			A maker in the core, #code{any-new} with the Klass as an operand and an obligation that the
+			dialect of the Klass proves. As written each maker is lowered by the bottom layer; with the counts and the flags in the Klass a generic one
+			needs to know no more of it (#ref{Y10.8})
 		#item
 			The grain of the rights (#ref{Y6.15}): per value as written, or per slot and per octet, which a field
 			that is written once needs
@@ -604,4 +618,4 @@ The core language: frontends compile into it, backends compile it into machine c
 			Objects and threads: how the permissions of #ref{Y9.2} let a program prove that it has no race on an
 			object (#ref{Y9.6}); how an object is given to other threads so that they see what is in it; and whether the ops #ref{Y6.17} to #ref{Y6.19}
 			take #code{ord} (#ref{Y9.3}) from the start. Slots have at least #code{unordered} until then
-		#item: Who gives kinds their numbers: a list in this specification, or each dialect, checked at linking
+		#item: Settled by #ref{ADR29}: a Klass is an object and has no number. It was: who gives kinds their numbers

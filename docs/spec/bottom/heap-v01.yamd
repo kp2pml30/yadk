@@ -2,9 +2,9 @@
 #use(std/xref)
 #index-prefix("YH")
 
-#section{Heap}::
+#section{Heap v01}::
 
-The first collector that marks and sweeps, with the allocator of objects below it: a layout of the objects of #doc-ref("yair/ref") for the
+Version 01 of a heap for a bottom, 1 of those possible: the first collector that marks and sweeps, with the allocator of objects below it, and a layout of the objects of #doc-ref("yair/ref") for the
 generic bottom, in raw memory over the pages of #doc-ref("yart/index") (#ref{YT8}). It takes the place of the copying collector in
 #code{libs/yair/yart/heap}. Objects never move in it, which #ref{YR11.3} still allows another one to do. A direction: nothing of it is
 written or proven, and the names are proposed. A word is 8 octets. Terms are those of #doc-ref("yair/core")
@@ -37,50 +37,61 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 				#item: #code{next}: the link of the list that it is in (#ref{YH3.3})
 				#item: #code{queued} and #code{scan_next}: for the queue of the collector (#ref{YH5})
 		#item
-			The sizes of cells are a table of the implementation: multiples of 8, the least one 24, in classes. An object above the largest
+			The sizes of cells are a table of the implementation: multiples of 8, the least one 16, in classes. An object above the largest
 			class gets a large span
 		#item
 			Units that no span has are kept as runs, and 2 runs that touch are joined. A new span is cut from a run, else from the
 			range behind the last one. Whether a run goes back to the system, and when, is open (#ref{YHD3})
 		#item
-			A new span has every cell free, with the header 0 (#ref{YH2.5}): what the units held before is not to be read as marks
+			A new span has every cell free and 0 (#ref{YH2.5}, #ref{YH2.7}): what the units held before is not to be read as marks
 
 #section{Object}
+	The Klass of an object, its flags and what they allow are of the core (#ref{Y2.8}). Here is only where this bottom keeps them
+
 	#list(indexed: #t)
 		#item
-			An object of #code{r} slots and #code{b} octets, from the start of its cell: the header, 1 word; the counts, 1 word; the
-			#code{r} slots; the octets. The cell is at least #code{16 + 8 * r + b} octets
+			An object of #code{r} slots and #code{b} octets, from the start of its cell: the header, 1 word; the
+			#code{r} slots; the octets. The cell is at least #code{8 + 8 * r + b} octets, and at least 16
 		#item
 			The address of the object, #code{a}, is that of its cell, so of its header, and a multiple of 8 (#ref{YR11.8}). Slot #code{i} is at
-			#code{a + 16 + 8 * i}, octet #code{j} at #code{a + 16 + 8 * r + j}
+			#code{a + 8 + 8 * i}, octet #code{j} at #code{a + 8 + 8 * r + j}
 			#list(style: "-")
 				#item: the collector finds the header from the address, and the slots from the cell, without a search
 				#item
-					an access of an octet needs #code{r}: a load of the counts where the compiler does not know it. Today's layout, with the slots
-					below the address, needs none (#ref{YHD10})
+					an access of an octet needs #code{r}, which is a constant where the compiler knows the Klass, and 2 loads where it doesn't (#ref{YH2.3}). Today's
+					layout, with the slots below the address, needs none (#ref{YHD10})
 		#item
-			The counts are #code{r * 2^32 + b}, with #code{r} below #code{2^31} and #code{b} below #code{2^32}; for more, #code{ref_new} takes
-			#code{fail}. Bit 63 is kept for the marks of kinds, as that of a sealed object (#ref{YR13.7})
+			A Klass is an object of no slot and 8 octets, so 2 words: its header, and the shape of its instances, #code{f * 2^61 + r * 2^32 + b}, with the
+			flags #code{f}, #code{r} below #code{2^29} and #code{b} below #code{2^32}; for more, the maker of the Klass takes
+			#code{fail}. No op of a program reads or writes these octets: the counts and the flags of an object are 2 loads, its header and this word
 		#item
-			The header has the form of an #code{any} that is never a small integer or a #code{code}
-			value: the address of an object, or 0, so its low 3 bits are free
+			The header is the address of the Klass, with marks in its low 3 bits
 			#list(style: "-")
 				#item: bit 0, #code{seen}: the collector has reached the object
 				#item: bit 1, #code{scanned}: the collector has read its slots
-				#item: bit 2: not used
+				#item: bit 2: not used; kept for freezing, which is put off
 				#item
-					the rest is 0 for now. The collector treats it as a slot: what it names is reached. No op of a program reads or writes
-					the header
+					the collector treats it as a slot: the Klass is reached from its instances. It is written once, by the maker, so a write of
+					it has no barrier
 		#item
 			A free cell has the header 0, and in its 2nd word the next free cell of the span, or 0. Nothing names a free cell, so the
 			collector never marks one
-		#item: #code{(ref_empty)} is the word 0 and has no cell
 		#item
-			A cell that is handed out is all 0 but its counts and the marks of #ref{YH6.7}, so every slot is #code{(ref_empty)} (#ref{YR9.2}). Who
-			makes that so, the sweep or the maker, is up to the implementation
+			What is no object has no header. The Klass of a word is found by the test of #ref{YH1.2}: 0 for #code{(ref_empty)}, which is its own Klass, and the address of a fixed
+			Klass for a small integer and for a #code{code} value. The flags of 0 are a constant
 		#item
-			The maker writes the counts, and then the header by 1 store, before the address is anywhere else. So the collector, which may go through the
-			cells of the span at that time, sees a free cell or a whole object. On amd64 this order of plain stores is enough; another machine needs more, which is its lowering's
+			A free cell is all 0 behind its 2nd word, which the sweep makes so (#ref{YH9.3}). So a maker clears that word and writes the header, and every
+			slot is #code{(ref_empty)} (#ref{YR9.2})
+		#item
+			The maker writes the header by 1 store, with the marks of #ref{YH6.7}, before the address is anywhere else. So the collector, which may go through the
+			cells of the span at that time, sees a free cell or a whole object. On amd64 a plain store is enough; another machine needs more, which is its lowering's
+		#item
+			The fixed Klasses (#ref{Y2.8}) are in the image, outside of the range of #ref{YH1.1}, each with its header and its shape: the root, whose header names itself, the Klass of plain Klasses
+			(#ref{YR8.8}), and those of #code{code} values, of small integers and of sealed objects. The collector skips them by #ref{YH1.2}, and their addresses are
+			constants of the program
+		#item
+			A maker of an object of a Klass that the compiler knows: the class of the cell is a constant, so it is the safepoint, the first free cell of the
+			thread's span, and 2 stores
 
 #section{Allocation}
 	#list(indexed: #t)
@@ -105,7 +116,7 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 			A large object is made under the lock: the thread sweeps the unswept large spans, then takes a new span as in #ref{YH3.4}, which goes
 			to #code{full}. No thread owns a large span
 		#item
-			#code{ref_new} takes #code{fail} if there is still no cell after a whole collection that started after it had asked, and the
+			A maker takes #code{fail} if there is still no cell after a whole collection that started after it had asked, and the
 			system gave no unit
 		#item
 			The goal is a count of octets in spans. A new span above it starts a collection. After one it is twice the octets of the cells that were
@@ -113,7 +124,7 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 		#item
 			A span whose cells are all free after its sweep goes back to the runs (#ref{YH1.7}), so a span of any other class can be cut from it
 		#item
-			#code{ref_new} is a safepoint first (#ref{YH7.1}), and takes the cell after it. So the new object is made by the copy of the phase that
+			A maker is a safepoint first (#ref{YH7.1}), and takes the cell after it. So the new object is made by the copy of the phase that
 			the thread goes on with, and is no root of that safepoint
 
 #section{Marks}
@@ -210,7 +221,7 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 	#list(indexed: #t)
 		#item
 			A safepoint is a place in the code of a thread where the heap knows all that the thread holds: the parameters of 1 block (#ref{Y8.9}).
-			#code{ref_new} is one, with the arguments it passes on (#ref{YR9.1}). The lowering puts more of them so that a thread reaches one after a
+			A maker, as #code{ref-plain-new}, is one, with the arguments it passes on (#ref{YR9.1}). The lowering puts more of them so that a thread reaches one after a
 			bounded count of ops: at least 1 in every cycle of blocks
 		#item
 			At a safepoint a thread loads the word of the phase and compares it with its copy. They are the same nearly always, and that is
@@ -262,8 +273,8 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 			A span is swept by 1 thread, the one that took it from the list: lazily, when a cell of that class is asked for
 			(#ref{YH3.4}), or by a thread that needs memory (#ref{YH6.8})
 		#item
-			To sweep a span: each cell that is black becomes white, by an atomic #code{and}, and stays. Every other cell gets the header
-			0 and goes into the new list of free cells
+			To sweep a span: each cell that is black becomes white, by an atomic #code{and}, and stays. Every other cell is made 0
+			and goes into the new list of free cells (#ref{YH2.5}, #ref{YH2.7}). The Klass of a cell is not read for that: it may be freed already
 		#item: No object is grey at that time (#ref{YH6.5})
 		#item
 			So what a collection frees is found span by span, and a span whose class nobody asks for is swept only when memory
@@ -281,18 +292,18 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 		#item
 			A state per thread that a block reaches without a load from an object, and a lock
 		#item
-			The baseline compiler: safepoints at blocks, the barrier at each write of a slot, and the layout of #ref{YH2}
+			The baseline compiler: safepoints at blocks, the barrier at each write of a slot, the layout of #ref{YH2}, and the fixed
+			Klasses in the image (#ref{YH2.9})
 
 #index-sections(#f)
 
 #section{Open}
 	#list(prefix: "D")
 		#item
-			What the rest of the header is for (#ref{YH2.4}). Planned, without a proposal yet: it names what holds the counts, and the 2nd word of
-			#ref{YH2.1} goes. And where the kind of an object is kept when there are more kinds than marks in the
-			counts: the kind 7, the opaque one and the sealed one are to be told apart
+			Settled by #ref{ADR29}: the header names the Klass, which holds the counts and the flags (#ref{YH2.3}, #ref{YH2.4}). Left: freezing, for
+			which bit 2 of the header is kept, per object and not by another Klass
 		#item
-			Older items that this differs from, to be brought in line: #ref{YR11.1} has the kind and the counts in the header; #ref{YR14.8} has a
+			Older items that this differs from, to be brought in line: #ref{YR14.8} has a
 			collection in makers only and 1 ghost for the whole heap, and here other threads mark at any time; #ref{Y9.6} has a write of a slot as a
 			plain store in every backend. Who has the right to a header, to the header of a span, and to a slot that the collector reads
 		#item: When free runs go back to the system (#ref{YH1.7})
@@ -304,7 +315,7 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 			gives its list to the heap
 		#item: Weak references (#ref{YR12.1}): they are emptied at #ref{YH6.5}, not designed
 		#item
-			What #code{ref_new} promises a deterministic program (#ref{YR9.1}): with classes, a count of octets asked for doesn't say
+			What a maker promises a deterministic program (#ref{YR9.1}): with classes, a count of octets asked for doesn't say
 			whether a cell is there
 		#item
 			#code{wasip1} has no threads, and a build for 1 thread needs no atomic access and no waiting in #code{prepare} and #code{ending}. Whether that is
@@ -313,7 +324,9 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 			Code made at run time (#ref{YR11.5}): a #code{code} value in a slot is skipped (#ref{YH1.2}), so nothing here keeps a unit of code or
 			frees one. There is no such code yet
 		#item
-			The layout of #ref{YH2.2} against 1 where the address is that of octet 0 and the slots are below it, as today: then no access needs a count, and the
-			collector, which goes through cells, has to find the counts from the start of a cell, by the address of the object in the rest of
-			its header
+			The layout of #ref{YH2.2} against 1 with the slots below the header and the octets above it: then no access needs a count, and the
+			collector, which goes through cells, can't find the header from the start of a cell
+		#item
+			A Klass for each pair of counts makes an object whose counts are known only at run time cost 2 makers, where the frontend has no Klass for it
+			(#ref{YR9.6}). A Klass whose instances have their counts in themselves would make it 1
 		#item: A compare and swap of a slot (#ref{YRD8}) needs a barrier of its own

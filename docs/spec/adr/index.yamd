@@ -33,3 +33,4 @@ after acceptance except for its status; a later decision that changes it gets a 
 	0026-handles-and-seals.yamd
 	0027-libraries.yamd
 	0028-ghosts.yamd
+	0029-klass-replaces-kind.yamd

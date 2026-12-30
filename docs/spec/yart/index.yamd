@@ -1,5 +1,4 @@
 #use(std/code)
-#use(std/toctree)
 #use(std/xref)
 #index-prefix("YT")
 
@@ -9,9 +8,6 @@ The contracts between a program and the platform it runs on. #code{yart} holds n
 is handed all that it may do outside itself (#ref{ADR21}). It is proven against these contracts, and #code{yart-impl} of a
 platform is proven to provide them. A direction; the contracts are not written as formulas yet. Terms are those of
 #doc-ref("yair/core")
-
-#toctree(depth: 1)
-	heap.yamd
 
 #index-sections
 
@@ -49,7 +45,7 @@ platform is proven to provide them. A direction; the contracts are not written a
 					are not among the streams
 		#item
 			So a program can neither write nor compare them, and cannot observe whether the platform shares 1
-			object between 2 places. Their kind is the same on every platform
+			object between 2 places. They are opaque on every platform
 
 #section(n: 6){Handles}
 	What stood here as YT3 is replaced (#ref{ADR26})
