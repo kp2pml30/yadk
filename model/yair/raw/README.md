@@ -13,6 +13,7 @@ In `NAME.mm0` is what each unit defines and proves
 | `deps` | `ym_at_deps`: the dependencies of a thread are its own earlier loads |
 | `fits` | `ym_thread_wf_deps`: the dependencies between events of 1 thread go from a read, along `po`, as `imm_wf_deps` asks |
 | `tests/raw` | A well formed program has a run, the one in which no thread has done anything; a thread alone, whose loads give any word: a block that stores, loads, compares and branches can reach its end, and is stuck where nothing is mapped |
+| `tests/events` | The same block in a run with 3 events: an init write, a store and the load that reads it. Undefined behaviour of a division by 0 and of memory that is not mapped, for whole programs. A thread with atomic accesses, and with 1 at an address its size doesn't divide. An octet and a word at 1 address: when a load is stale, and when it isn't |
 
 `elab/corpus/check.sh --test yair-raw` proves all of them
 
@@ -34,14 +35,15 @@ A graph has the same dependencies between the events of 1 thread, and `raw` forb
 | Cause | Definition |
 |---|---|
 | A race | `raw_ub` |
-| Mixing: 2 accesses of threads, of different locations with a common octet | `ym_mixed` |
+| 2 accesses of threads, of different locations with a common octet (`ym_shared`), where 1 writes and `imm_hb` doesn't order them, or where a load reads stale octets | `raw_reuse g ym_shared` |
 | A thread that has not ended and has no step, such as at an access of memory that is not mapped or not aligned | `ym_stuck` |
 | A division without a result, or a word that is not the address of a block with the asked parameter types | `ym_wrong` |
 
-Mixing counts for the whole run: it doesn't go by happens-before, so an `na` and an atomic access of 1 octet are mixing also where 1 is before the other.
+A load is stale if it is after a store to an overlapping location, and no store to its own location is between them: `raw` takes the value of a load from 1 store of the same location.
+So a thread may use memory by `na` and then by atomic accesses, or the other way, if after the change it stores before it loads.
 After a false obligation of `ym_wrong` the thread goes on with any value, so that a later store doesn't seem to depend on the operands.
 `ym_wf` asks that the program has a layout and each thread a block. A program that is not so may have no run, and then no undefined behaviour: a theorem on programs takes `ym_wf` as a premise.
-No test shows a run with events yet, nor one of `ym_wrong`, `ym_mixed` or an atomic access
+No test shows a whole run with an atomic access, with a race or with `raw_reuse`: `tests/events` has the thread of the first alone, and says of any graph with such accesses when `raw_reuse` holds
 
 ## Not Modelled
 

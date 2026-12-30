@@ -90,7 +90,8 @@ SX-bridge-nat fast none bootstrap/sx-compiler/decode/nat/demo bootstrap/sx-compi
 SX-pilot fast none bootstrap/sx/pilot/sqrt bootstrap/sx/pilot/sqrt.mm0
 SX-full fast none bootstrap/sx-compiler/export/all bootstrap/sx-compiler/export/all.mm0
 memory-object fast none model/memory/tests/object model/memory/tests/object.mm0
+memory-object-imm fast none model/memory/tests/object_imm model/memory/tests/object_imm.mm0
 memory-raw fast none model/memory/tests/raw model/memory/tests/raw.mm0
 memory-tso fast none model/memory/tests/tso model/memory/tests/tso.mm0
 memory-targets fast none model/memory/tests/targets model/memory/tests/targets.mm0
-yair-raw fast none model/yair/raw/tests/raw model/yair/raw/tests/raw.mm0
+yair-raw fast none model/yair/raw/tests/events model/yair/raw/tests/events.mm0

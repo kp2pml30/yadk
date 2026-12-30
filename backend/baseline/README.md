@@ -126,10 +126,19 @@ With a collector there are blocks of rank 0 too, which are the collector.
 | 33 | `n a b c` | `b < c` with signs |
 | 34 | `n a b` | `b`, of 32 bits, with its sign and the width `n` |
 | 35, 36 | `n a b c` | The quotient of `b` by `c`, rounded to 0, and the rest, with signs. A `c` of 0 ends the program with a signal. With the least number by -1 it may do anything |
+| 117 | `n a b v` | The float `b`, by `v`: 0 `ceil`, 1 `floor`, 2 `trunc`, 3 `nearest`, 4 `sqrt` |
+| 118 | `n a b c v` | The floats `b` and `c`, by `v`: 0 `add`, 1 `sub`, 2 `mul`, 3 `div`, 4 `min`, 5 `max` |
+| 119 | `n a b c v` | The floats `b` and `c` compared, 1 bit, by `v`: 0 `eq`, 1 `ne`, 2 `lt`, 3 `gt`, 4 `le`, 5 `ge` |
+| 120 | `n a b v` | `b`, of 32 or 64 bits, with the width `n`, by `v`: 0 an integer with a sign to a float, 1 one without a sign, 2 a float to an integer with a sign, 3 to one without, 4 a float to one of the other width |
+
+**Floats** are words of 32 or 64 bits with the bits of the float; `n` is 32 or 64, the width of `a`, but for 119 that of the operands. The ops mean what those of WASM 1.0 with these names mean,
+also for -0, and round to the nearest float, ties to even. A NaN as the result may be any that WASM allows there, so another one in an ELF than in a module, but never a signalling one. The numbers 2 and 3 of 120 round to
+0, and are only for a float whose integer fits: for others a module ends with a trap, and an ELF goes on with any number. `neg`, `abs`, `copysign` and `reinterpret` are ops on words. An ELF with 117 needs
+a processor with SSE4.1, unless `v` is 4.
 
 ### Rank 1
 
-The ops of rank 0 with 37 more. A block's list has 2^63 for a parameter that is an object. 48 (`b` to `a`) takes a word or an address in the code to
+The ops of rank 0 with 37 more, those on floats with 4 more, so 121 to 124. A block's list has 2^63 for a parameter that is an object. 48 (`b` to `a`) takes a word or an address in the code to
 the type of objects, 49 takes such an address back.
 
 | Op | Uses | |
@@ -191,7 +200,7 @@ so their lists have 1 word for each of these, behind the `v` names of 96 and 99.
 
 ## WASM
 
-The module does what that of `backend/wasm` does for the same records, but its octets are others. It uses only what `model/wasm/wasm32` has, and the calls on files, which `backend/wasm` lacks: there `open` in the Lisp gives `(Err io)`.
+The module does what that of `backend/wasm` does for the same records, but its octets are others. It uses only what `model/wasm/wasm32` has, the ops on floats, and the calls on files, which `backend/wasm` lacks: there `open` in the Lisp gives `(Err io)`.
 
 - **Blocks** are functions, in the order of their numbers whatever that of the records is, so no call waits for its address. Jumps are tail calls. The word
   of block `b` is `b + 3`, its place in the table

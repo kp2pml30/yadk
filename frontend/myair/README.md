@@ -67,6 +67,10 @@ program with them has `(dialect span)`
 - The dialect `smallint`: `(smallint_wrap X)` is the number X of 30 bits as an `any`, without memory. `(let (OK X) (smallint_unwrap V))` sets 2 names: whether the `any` V is such a
   number, 1 bit, and the number, or 0 if it is none; with `_` for X it isn't computed. The output has an op for each, `smallint_is` and `smallint_value`. Only the baseline compiler takes them, through
   `backend/baseline/tests/seal.scm`
+- The dialect `float`: ops on words of 32 or 64 bits that hold the bits of a float, each with the meaning that WASM 1.0 gives it. `(float_F X Y)` for `add`, `sub`, `mul`, `div`, `min`, `max`, and with
+  1 bit as the result `eq`, `ne`, `lt`, `gt`, `le`, `ge`; `(float_F X)` for `sqrt`, `ceil`, `floor`, `trunc`, `nearest`. `(float_from_signed N X)` and `(float_from_unsigned N X)` make a float of N bits of an integer,
+  `(float_to_signed N X)` and `(float_to_unsigned N X)` an integer of N bits, rounded to 0, only of a float where that fits, and `(float_resize N X)` a float of the other width. Only the baseline compiler
+  takes them, through `backend/baseline/tests/seal.scm`
 - The dialect `wasip1`: `(wasip1_F X ...)` for the functions `F` of the host in `expand.scm`, with their operands as words and the errno as the result, and
   `(wasm_grow X)`, the address of X new octets or one from 2^47 on. YAIR has no such dialect yet: only the baseline compiler takes it, through
   `backend/baseline/tests/host.scm`

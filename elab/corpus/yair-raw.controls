@@ -29,6 +29,21 @@
 			"end-with-nothing-mapped",
 			"$ pr B (pr mz raw_block) ∈ P ∧ value_defined M u8 →",
 			"$ pr B (pr mz raw_block) ∈ P →"
+		],
+		[
+			"division-by-1",
+			"(yb_let u1 (yb_const u8 mz) (yb_let u2 (yb_divu mz u1) mz))",
+			"(yb_let u1 (yb_const u8 u1) (yb_let u2 (yb_divu mz u1) mz))"
+		],
+		[
+			"run-from-no-memory",
+			"$ ym_runs (raw_prog raw_block) raw_layout raw_threads raw_mem raw_graph $",
+			"$ ym_runs (raw_prog raw_block) raw_layout raw_threads empty_class raw_graph $"
+		],
+		[
+			"stale-with-any-store",
+			"∀ v (v ∈ ex_W G ∧ ¬ v ∈ ex_init G → v = a) → raw_stale G ym_shared ∧ raw_reuse G ym_shared $",
+			"raw_stale G ym_shared ∧ raw_reuse G ym_shared $"
 		]
 	],
 	"source": [

@@ -1,7 +1,7 @@
 # The sink for WASM: a module for a WASIp1 host, whose code does what that of ../wasm/select.scm does. Block L is the function L + 18, behind the
 # imports, `_start` and `hang`, and its word is L + 3, its entry in the table. A name is a local of type i64, whatever its width
 # The first page has the cells for the calls of WASIp1: at 0 the address and the length of the buffer, at 8 the count. Of the ops only what
-# ../../model/wasm/wasm32 has is used, but the calls on files are not there
+# ../../model/wasm/wasm32 has is used, but the calls on files and the ops on floats are not there
 
 (define first-function 18)
 (define first-word 3)
@@ -23,7 +23,9 @@
 	(op-and wasm-and) (op-or wasm-or) (op-xor wasm-xor) (op-shl-by wasm-shift-by) (op-lshr-by wasm-shift-by) (op-ashr-by wasm-shift-by)
 	(op-ashr wasm-ashr) (op-lts wasm-less) (op-sext wasm-sext) (op-divs wasm-divide-signed) (op-rems wasm-divide-signed)
 	# `op-arm` and `op-finish`
-	(up wasm-arm) (38 wasm-finish))
+	(up wasm-arm) (38 wasm-finish)
+	# from `op-float-1` on
+	(39 wasm-float-1) (40 wasm-float-2) (41 wasm-float-compare) (42 wasm-float-to))
 
 # -- Octets
 
@@ -310,6 +312,53 @@
 	(put-word (item a))
 	(emit #x0B 1)
 	(jump next (A)))
+
+# -- Floats, which are words with their bits, by WASM's ops in the order of the numbers
+
+(macro (get-float y n) (begin (get-name! y) (if (= n 32) (emit #xBEA7 2) (emit #xBF 1))))
+(macro (put-float x n) (begin (if (= n 32) (emit #xADBC 2) (emit #xBD 1)) (put x n)))
+# K more for the width 64
+(macro (by-64 n k) (if (= n 32) (const 64 0) (const 64 k)))
+(macro (float-operands k)
+	(begin
+		(let n (item n))
+		(a-name (item a)) (a-name (item b)) (a-name (item c)) (a-float n) (number-below k)
+		(wanted (= (width-of (item b)) n) bad-width)
+		(get-float (item b) (item n))))
+(block wasm-float-1 (A)
+	(float-operands 5)
+	(emit (+ #x8D (item v) (by-64 (item n) 14)) 1)
+	(put-float (item a) (item n)))
+(block wasm-float-2 (A)
+	(float-operands 6)
+	(get-float (item c) (item n))
+	(emit (+ #x92 (item v) (by-64 (item n) 14)) 1)
+	(put-float (item a) (item n)))
+(block wasm-float-compare (A)
+	(float-operands 6)
+	(get-float (item c) (item n))
+	(emit (+ #xAD5B (item v) (by-64 (item n) 6)) 2)
+	(put (item a) 1))
+(block wasm-float-to (A)
+	(let n (item n))
+	(a-name (item a)) (a-name (item b)) (a-float n) (number-below 5)
+	(let w (width-of (item b)))
+	(a-float w)
+	(let v (item v))
+	(when (= v 4)
+		(wanted (!= n w) bad-width)
+		(get-float (item b) w)
+		(emit (if (= (item n) 32) (const 64 #xB6) (const 64 #xBB)) 1)
+		(put-float (item a) (item n)))
+	(when (< v 2)
+		(get-name! (item b))
+		(when (= w 32) (emit #xA7 1))
+		(emit (+ #xB2 (item v) (by-64 w 2) (by-64 (item n) 5)) 1)
+		(put-float (item a) (item n)))
+	(get-float (item b) w)
+	(emit (+ #xA6 (item v) (by-64 w 2) (by-64 (item n) 6)) 1)
+	(when (= (item n) 32) (emit #xAD 1))
+	(put (item a) (item n)))
 
 # -- Branches: `if`, the 1st arm, `else`, `end`, the 2nd one, as no arm comes to its end
 

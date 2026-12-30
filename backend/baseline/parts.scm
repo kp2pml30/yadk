@@ -193,13 +193,16 @@
 					'() (times (cadr len)) (times (caddr len)))))
 		(define (pushes l op)
 			(if (and (pair? l) (eq? (car l) 'if)) (most (pushes (caddr l) op) (pushes (cadddr l) op)) (all (if knows (marked l op) l) 'lowering op '())))
-		# in the table for WASM a 2nd arm is behind the ops of rank 0
+		# which op on floats of rank 0 it is, or #false
+		(define (float-of op) (let ((k (- op (value 'op-float-1 0)))) (and (<= 0 k) (< k (value 'floats 0)) k)))
+		# in the table for WASM a 2nd arm is behind the ops of rank 0, and behind the end those on floats
 		(define (name-of op)
-			(let ((i (if (= op (value 'op-arm 0)) up op))) (if (and (< final 0) (or (< op up) (not (= i op)))) (cdr (assv i wasm-rows)) (row-name op))))
+			(let ((i (cond ((= op (value 'op-arm 0)) up) ((float-of op) => (λ (k) (+ up 2 k))) (else op))))
+				(if (and (< final 0) (or (< op up) (not (= i op)))) (cdr (assv i wasm-rows)) (row-name op))))
 		(define (own op)
 			(lets ((name (name-of op)) (l (find-in lowerings name)))
 				(cond
-					((< op final)
+					((or (< op final) (and (< 0 final) (float-of op)))
 						(let ((k (if (< op up) op (- op up))) (size (value '(size record) 0)))
 							(add (list (car none) '() '(8 0) '(8 0))
 								(cond
@@ -354,7 +357,7 @@
 	(define (of-arms i) (λ (op final) (fold (λ (m s) (max m (list-ref s i))) 0 (arms op final))))
 	(check-writes)
 	(for-each (λ (final) (for-each (λ (op) (check-row op final)) ops)) finals)
-	(list (car sums) table (filter (λ (r) (< (car r) start)) (car sums)) (records-of (take sums 3)) (records-of (list wasm))
+	(list (car sums) table (filter (λ (r) (or (< (car r) start) (<= (value 'op-seal 0) (car r)))) (car sums)) (records-of (take sums 3)) (records-of (list wasm))
 		(caddr (assv start table)) (caddr (assv start wasm)) (caar tables)
 		(value '(size change) 0) (value '(size branch) 0) (max (value 'head-size 0) (value '(size header) 0)) (value 'wasm-head 0) (value '(size record) 0)
 		(top-of (of-arms 1) ops) (- (quotient (value 'stack-size 0) (value '(size work) 0)) (top-of height ops))))

@@ -1,0 +1,32 @@
+import "derived.mm0";
+
+--| A graph that is written out, 1 member of 1 field at a time: `G` with `X` in its field `N`
+def put_field (G N X: class): class = $ adjoin_class G (pair N X) $;
+--| `G` with the event `A` of the thread `T`, of the kind `K`, the location `L`, the order `O` and the value `V`, not exclusive
+def put_event (G A T K L O V: class): class = $ put_field (put_field (put_field (put_field (put_field (put_field (put_field G
+  mz A) (ms mz) (pair A T)) (ms (ms mz)) (pair A K)) (ms (ms (ms mz))) (pair A L)) (ms (ms (ms (ms mz)))) (pair A O))
+  (ms (ms (ms (ms (ms mz))))) (pair A V)) (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz)))))))))) (pair A excl_no) $;
+--| `G` where `A` is before `B` in `po`, where `B` reads from `A`, and where `A` is before `B` in `mo`
+def put_po (G A B: class): class = $ put_field G (ms (ms (ms (ms (ms (ms mz)))))) (pair A B) $;
+def put_rf (G A B: class): class = $ put_field G (ms (ms (ms (ms (ms (ms (ms mz))))))) (pair A B) $;
+def put_mo (G A B: class): class = $ put_field G (ms (ms (ms (ms (ms (ms (ms (ms mz)))))))) (pair A B) $;
+theorem put_field_is_set (G N X: class): $ is_set N $ > $ is_set X $ > $ is_set G → is_set (put_field G N X) $;
+theorem put_field_same (G N X: class): $ is_set N $ > $ is_set X $ > $ field (put_field G N X) N = adjoin_class (field G N) X $;
+theorem put_field_other (G N M X: class): $ is_set N $ > $ is_set M $ > $ is_set X $ > $ ¬ N = M $ >
+  $ field (put_field G N X) M = field G M $;
+--| The pairs of a relation that is written out
+theorem related_adjoin (R A B: class) (a b: set): $ is_set A $ > $ is_set B $ >
+  $ related (adjoin_class R (pair A B)) a b ↔ related R a b ∨ (a = A ∧ b = B) $;
+theorem relation_on_empty (C: class): $ relation_on C empty_class $;
+theorem relation_on_adjoin (C R A B: class): $ is_set A $ > $ is_set B $ > $ A ∈ C $ > $ B ∈ C $ > $ relation_on C R $ >
+  $ relation_on C (adjoin_class R (pair A B)) $;
+theorem finite_put (C A: class): $ is_set A $ > $ finite C $ > $ finite (adjoin_class C A) $;
+--| `F` is a function on `C` that is written out: a new member `A` of `C` gets the value `V`
+theorem label_empty: $ function_on empty_class empty_class ∧ domain_in empty_class empty_class $;
+theorem label_put (C F A V: class): $ is_set A $ > $ is_set V $ > $ ¬ A ∈ C $ > $ function_on C F ∧ domain_in C F $ >
+  $ function_on (adjoin_class C A) (adjoin_class F (pair A V)) ∧ domain_in (adjoin_class C A) (adjoin_class F (pair A V)) $;
+--| Its value at the new member, and at the others
+theorem label_put_same (C F A V: class): $ is_set A $ > $ is_set V $ > $ ¬ A ∈ C $ > $ function_on C F ∧ domain_in C F $ >
+  $ value_defined (adjoin_class F (pair A V)) A ∧ value (adjoin_class F (pair A V)) A = V $;
+theorem label_put_other (F A B V W: class): $ is_set A $ > $ is_set B $ > $ is_set V $ > $ ¬ A = B $ >
+  $ value_defined F B ∧ value F B = W $ > $ value_defined (adjoin_class F (pair A V)) B ∧ value (adjoin_class F (pair A V)) B = W $;
