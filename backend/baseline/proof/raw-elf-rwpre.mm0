@@ -1,0 +1,23 @@
+import "../../../model/yair/raw/bodies.mm0";
+
+--| The three words of a call, the buffer it requires and the dependencies of its arguments
+def rbe_rwArgs (M G D F A B V P K Q: class): wff = $
+  (yb_at G F (yb_bv u40) V ∧ yb_at G A (yb_bv u40) P ∧ yb_at G B (yb_bv u40) K) ∧
+  (¬ paLT word_mod64 (pAdd P K) ∧ ym_mapped M P K) ∧
+  Q = union_class (ym_deps D F) (union_class (ym_deps D A) (ym_deps D B)) $;
+
+--| The step to `u` gives the arguments before the call
+theorem rbe_invertRead (W L M: class) (s u g d c e t n i x f a b j: set) {v p k q: set}:
+  $ (s = ym_state g d c e t n i ∧ related (ym_step W L M) s u) ∧ i = yb_let x (linux_amd64_read f a b) j →
+    ∃ v ∃ p ∃ k ∃ q rbe_rwArgs M g d f a b v p k q $;
+theorem rbe_invertWrite (W L M: class) (s u g d c e t n i x f a b j: set) {v p k q: set}:
+  $ (s = ym_state g d c e t n i ∧ related (ym_step W L M) s u) ∧ i = yb_let x (linux_amd64_write f a b) j →
+    ∃ v ∃ p ∃ k ∃ q rbe_rwArgs M g d f a b v p k q $;
+
+--| Each constructor gives a step to its own result `u`
+theorem rbe_liftRead (W L M: class) (s u g d c e t n i x f a b j: set):
+  $ (s = ym_state g d c e t n i ∧ i = yb_let x (linux_amd64_read f a b) j) ∧
+    ym_read_step M g d c e t n x (linux_amd64_read f a b) j u → related (ym_step W L M) s u $;
+theorem rbe_liftWrite (W L M: class) (s u g d c e t n i x f a b j: set):
+  $ (s = ym_state g d c e t n i ∧ i = yb_let x (linux_amd64_write f a b) j) ∧
+    ym_write_step M g d c e t n x (linux_amd64_write f a b) j u → related (ym_step W L M) s u $;
