@@ -1,0 +1,12 @@
+import "raw-elf-noncall.mm0";
+
+--| A code binding has width zero regardless of the raw signature A
+theorem rbe_castValue (D T Y: class) (A w: set):
+  $ abl_named (sx_bCode T Y) D (pr (yb_code A) w) mz ∧ abp_narrow (pr (yb_code A) w) $;
+
+--| The copy uses the word of the source name even when the placement is known
+theorem rbe_castCopy (N C V J Ls S X Z D g M T Y: class) (A w R K: set):
+  $ ((sx_isList sxt_BTy T ∧ sx_isNat Y) ∧ yb_at g (natv Y) (yb_bv u40) w) ∧
+    (abl_atOp N V Ls S X Z D g M (sx_bCode T Y) R K ∧
+      abl_cont N C V J Ls sx_Nil (sx_arg1 (bl_after S X (sx_bCode T Y))) (yb_set g (natv X) (pr (yb_code A) w)) M) →
+    abl_does N C V J Ls sx_Nil (bl_op S (sx_bCode T Y)) R K $;
