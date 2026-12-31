@@ -174,5 +174,5 @@
 			#"(linux_amd64_mmapRel M N R M2 /\ ~ linux_amd64_error R) /\ pNat N -> skm_buf M2 R N mz /\ ~ paLT u800000000000 (pAdd R N)"
 			(with-dummies (d1 d2)
 				(split (fst 'anl) `(sylc absurd ,(pth 'anl 'anl 'anr) ,(fst 'anr))
-					`(iand (mpbird (Lsyl skmBufC ,(pth 'anr 'anr 'anr)) (Lsyl (!! skmNewOf i b t j k q) (iand ,(pth 'anr 'anl 'anl) ,(snd 'anl)))) ,(pth 'anr 'anl 'anr)))))
+					`(iand (mpbird (Lsyl skmBufC ,(pth 'anr 'anr 'anr)) (Lsyl (!! skmNewOf i b t j k q) (iand ,(pth 'anr 'anl 'anl 'anl) ,(snd 'anl)))) ,(pth 'anr 'anl 'anr)))))
 ))
