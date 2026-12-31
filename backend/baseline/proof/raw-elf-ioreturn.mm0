@@ -1,0 +1,16 @@
+import "raw-elf-ioplace.mm0";
+import "raw-elf-terminal.mm0";
+
+--| The move after the call puts the result in the new name's register before the child at `H`
+theorem rbe_ioReturn (G: wff) (N T V Ls H P X J R K g E m2 U: class) (i pc c2 s2 k2: set) {t p: set}
+  (hsite: $ G → (abl_set N V Ls sx_Nil K ∧ sx_isList abs_ins
+    (bl_rr (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) J sx_Z sx_Nil)) ∧
+    (((pNat i ∧ pc = x_addr i) ∧ pNat u2) ∧ abl_text V H
+      (ab_puts (bl_rr (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) J sx_Z sx_Nil) Ls sx_Nil) i u2) $)
+  (hplace: $ G → rbe_ioPlace Ls P X J R K g E $)
+  (hback: $ G → abl_back N V pc R K c2 s2 k2 m2 ∧ (U = x_reg s2 x_rax ∧ x_word U) $)
+  (hchild: $ G ∧ ((x_movEffect s2 t (natv J) U ∧ (pNat p ∧ p = x_addr H)) ∧
+    (abl_set N V Ls sx_Nil k2 ∧
+      (abl_now N V Ls (sx_arg1 P) (yb_set g (natv X) (pr (yb_bv u40) U)) m2 t k2 ∧
+       abl_widths E (yb_set g (natv X) (pr (yb_bv u40) U))))) → abl_go N T p t k2 $):
+  $ G → abp_simSure (elf_regStep N) T c2 $;
