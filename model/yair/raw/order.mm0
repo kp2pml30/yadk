@@ -18,3 +18,7 @@ theorem yq_po_mo (G: class) (a b: set): $ single_consistent G →
 theorem yq_last_rf (G: class) (w r: set) {v: set}: $ single_consistent G →
   (w ∈ ex_W G ∧ r ∈ ex_R G) ∧ ex_loc G w = ex_loc G r ∧ related (ex_po G) w r →
   ¬ ∃ v ((v ∈ ex_W G ∧ ex_loc G v = ex_loc G r) ∧ (related (ex_po G) w v ∧ related (ex_po G) v r)) → related (ex_rf G) w r $;
+--| A read after a write of an overlapping location has a write of its own location in between
+theorem yq_fresh_between (G O: class) (w r: set) {v: set}: $ single_consistent G ∧ imm_wf G → ¬ raw_reuse G O →
+  ((raw_own G w ∧ w ∈ ex_W G) ∧ (raw_own G r ∧ r ∈ ex_R G)) ∧ raw_overlap O (ex_loc G w) (ex_loc G r) ∧ related (ex_po G) w r →
+  ∃ v ((v ∈ ex_W G ∧ ex_loc G v = ex_loc G r) ∧ (related (ex_po G) w v ∧ related (ex_po G) v r)) $;

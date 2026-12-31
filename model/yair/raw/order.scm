@@ -187,4 +187,16 @@
 				(x #"(u ∈ ex_W G ∧ ex_loc G u = ex_loc G r) ∧ (related (ex_po G) w u ∧ related (ex_po G) u r) → ∃ v ((v ∈ ex_W G ∧ ex_loc G v = ex_loc G r) ∧ (related (ex_po G) w v ∧ related (ex_po G) v r))" (by exi i u))
 				(k #"related (ex_rf G) u r → single_consistent G → w ∈ ex_W G ∧ ex_loc G w = ex_loc G r ∧ related (ex_po G) w r → ¬ ∃ v ((v ∈ ex_W G ∧ ex_loc G v = ex_loc G r) ∧ (related (ex_po G) w v ∧ related (ex_po G) v r)) → related (ex_rf G) w r" (by taut q e x))
 				(j #"∃ u related (ex_rf G) u r → single_consistent G → w ∈ ex_W G ∧ ex_loc G w = ex_loc G r ∧ related (ex_po G) w r → ¬ ∃ v ((v ∈ ex_W G ∧ ex_loc G v = ex_loc G r) ∧ (related (ex_po G) w v ∧ related (ex_po G) v r)) → related (ex_rf G) w r" (!! eex u k))
-				(by taut s c j)))))
+				(by taut s c j)))
+		(theorem F pub yq_fresh_between ((G O class) (w r set) (bound v set))
+			#"single_consistent G ∧ imm_wf G → ¬ raw_reuse G O → ((raw_own G w ∧ w ∈ ex_W G) ∧ (raw_own G r ∧ r ∈ ex_R G)) ∧ raw_overlap O (ex_loc G w) (ex_loc G r) ∧ related (ex_po G) w r → ∃ v ((v ∈ ex_W G ∧ ex_loc G v = ex_loc G r) ∧ (related (ex_po G) w v ∧ related (ex_po G) v r))"
+			(proof
+				(c #"single_consistent G ∧ imm_wf G → raw_consistent G" single_raw)
+				(n #"single_consistent G ∧ imm_wf G → ¬ raw_reuse G O → ¬ raw_stale G O" (by taut c (raw_reuse G O)))
+				(f #"¬ raw_stale G O → ((raw_own G w ∧ w ∈ ex_W G) ∧ (raw_own G r ∧ r ∈ ex_R G)) ∧ raw_overlap O (ex_loc G w) (ex_loc G r) ∧ related (raw_seen G) w r → ∃ v ((v ∈ ex_W G ∧ ex_loc G v = ex_loc G r) ∧ (related (raw_seen G) w v ∧ related (raw_seen G) v r))" (!! raw_fresh_between v))
+				(p #"related (ex_po G) w r → related (raw_seen G) w r" yq_po_seen)
+				(a #"single_consistent G ∧ imm_wf G → related (raw_seen G) w v → related (ex_po G) w v" yq_seen_po)
+				(b #"single_consistent G ∧ imm_wf G → related (raw_seen G) v r → related (ex_po G) v r" yq_seen_po)
+				(k #"single_consistent G ∧ imm_wf G → (v ∈ ex_W G ∧ ex_loc G v = ex_loc G r) ∧ (related (raw_seen G) w v ∧ related (raw_seen G) v r) → (v ∈ ex_W G ∧ ex_loc G v = ex_loc G r) ∧ (related (ex_po G) w v ∧ related (ex_po G) v r)" (by taut a b))
+				(x #"single_consistent G ∧ imm_wf G → ∃ v ((v ∈ ex_W G ∧ ex_loc G v = ex_loc G r) ∧ (related (raw_seen G) w v ∧ related (raw_seen G) v r)) → ∃ v ((v ∈ ex_W G ∧ ex_loc G v = ex_loc G r) ∧ (related (ex_po G) w v ∧ related (ex_po G) v r))" (!! eximd v k))
+				(by taut n f p x)))))
