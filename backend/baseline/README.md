@@ -303,5 +303,6 @@ octets of its own. Only times were measured, no steps: the 3.870 ms of `hello` a
   the input, all else 265
 - `lisp.sh`, `records.scm`, `hello.scm`: a program of the Lisp through all of it. `records.scm` takes the encoder of the tests
 - `tests/atomics.myair`, `tests/contended.myair`, `tests/atomics.sh`: each atomic op with 1 thread, in an ELF and in a module, and with 2 processes that share memory, in an ELF
+- `proof/`: what the records mean, and the code of the compiler as terms, see its [README](proof/README.md). `tests/code.sh` writes the code again after a change of the source
 - `tests/check.sh [YA-ELAB [COUNT [SEED [all]]]]`: all tests but that of the sizes, which is `tests/parts.sh`. They need a wasmtime, `WASMTIME` or
   that of the PATH

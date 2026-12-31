@@ -18,6 +18,7 @@ build() {
 	chmod +x "$dir/$1"
 }
 build baseline backend/baseline/parts.myair
+"$BASH" backend/baseline/tests/code.sh "$lisp" "$dir/baseline.yair" || fail "the code in the proofs is another"
 sed -E 's/^(\(define [a-z]+-share(-large|-wasm)?).*/\1 1)/' backend/baseline/parts.myair >"$dir/tight.myair"
 cmp -s "$dir/tight.myair" backend/baseline/parts.myair && fail "no other share"
 build tight "$dir/tight.myair"

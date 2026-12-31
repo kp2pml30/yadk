@@ -1226,8 +1226,8 @@
 								(else (loop (append (cdr (assq (car todo) edges)) (cdr todo)) (cons (car todo) seen))))))
 					(reverse (procedures-of g)))))
 		# the blocks of the program DS, each before those that are made of it, and what is known of its forms:
-		# (struct NAME SIZE (FIELD OFFSET OCTETS) ...), (loop NAME ((VALUE . TYPE) ...) INVARIANT), (procedure NAME OFFSET OCTETS RESULT STRUCT),
-		# (dispatch BLOCK TABLE), (lowering NAME RANK MOST COUNTS) with the number of pushes of each arm
+		# (define NAME N), (struct NAME SIZE (FIELD OFFSET OCTETS) ...), (code-table NAME BLOCK ...), (loop NAME ((VALUE . TYPE) ...) INVARIANT),
+		# (procedure NAME OFFSET OCTETS RESULT STRUCT), (dispatch BLOCK TABLE), (lowering NAME RANK MOST COUNTS) with the number of pushes of each arm
 		(define (expand-program ds)
 			(lets ((g (fold add empty ds)) (_ (check-macros (macros-of g))) (_ (check-sets g)) (_ (for-each (λ (t) (check-table g t)) (tables-of g))) (_ (for-each (λ (u) (check-unsealers g u)) (unsealers-of g)))
 					(rs (filter self (map (λ (x) (expand-form g x)) ds))) (blocks (entry-first g (append-all (map car rs)))))
@@ -1239,5 +1239,8 @@
 				(check-calls g rs)
 				(check-frames g (append-all (map cadr rs)))
 				(output-of blocks
-					(append (map (λ (s) (cons 'struct s)) (reverse (structs-of g)))
+					(append
+						(append-all
+							(list (map (λ (c) (list 'define (car c) (cdr c))) (reverse (constants-of g))) (map (λ (s) (cons 'struct s)) (reverse (structs-of g)))
+								(map (λ (t) (cons 'code-table t)) (reverse (tables-of g)))))
 						(append (map (λ (p) (list 'procedure (car p) (cadr p) (caddr p) (or (cadddr p) 'none) (list-ref p 4))) (reverse (procedures-of g))) (filter (λ (n) (not (eq? (car n) 'call))) (append-all (map cadr rs))))))))))

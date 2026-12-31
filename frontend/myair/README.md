@@ -83,8 +83,8 @@ program with them has `(dialect span)`
   `(wasm_grow X)`, the address of X new octets or one from 2^47 on. YAIR has no such dialect yet: only the baseline compiler takes it, through
   `backend/baseline/tests/host.scm`
 
-`main.scm --notes FILE ...` writes what a script or a proof needs to know instead, 1 form in a line: the offsets and widths of each
-structure, the parameters of each loop, the frames, and the name, rank and numbers of pushes of each lowering.
+`main.scm --notes FILE ...` writes what a script or a proof needs to know instead, 1 form in a line: each defined number, the offsets and widths of each
+structure, the blocks of each table, the parameters of each loop, the frames, and the name, rank and numbers of pushes of each lowering.
 
 ## Tables
 
