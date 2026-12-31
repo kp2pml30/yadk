@@ -1,0 +1,29 @@
+{
+	"spec": [
+		[
+			"value-read-from-the-init-write",
+			"related (ex_rf msq_pair) u10 u8000)",
+			"related (ex_rf msq_pair) u4 u8000)"
+		],
+		[
+			"allowed-with-a-race",
+			"raw_consistent msq_pair ∧ ¬ raw_ub msq_pair $",
+			"raw_consistent msq_pair ∧ raw_ub msq_pair $"
+		],
+		[
+			"enq-before-deq-in-real-time",
+			"$ ¬ related (co_rt msq_pair (imm_hb msq_pair)) u1 u2 ∧",
+			"$ related (co_rt msq_pair (imm_hb msq_pair)) u1 u2 ∧"
+		],
+		[
+			"deq-gets-four",
+			"value (co_rets msq_pair) u2 = q_some (Tb1 u2)",
+			"value (co_rets msq_pair) u2 = q_some u4"
+		],
+		[
+			"empty-with-an-acquire-read",
+			"ex_ord msq_empty u4000 = ord_rlx",
+			"ex_ord msq_empty u4000 = ord_acq"
+		]
+	]
+}
