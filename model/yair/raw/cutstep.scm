@@ -1,0 +1,35 @@
+(define-library (model yair raw cutstep)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(prefix (only (model yair raw canonicalstep) F) model/yair/raw/canonicalstep:))
+	(export F)
+	(begin
+		(define F (unit "model/yair/raw/cutstep"))
+		(import-unit F model/yair/raw/canonicalstep:F)
+		# The two states share the endpoints of the action path
+		(theorem F yc_step_targets ((s m h u a r v i q z set) (bound w k g d c e j p set) (Q wff)
+				(f #"yq_target s w i → yq_target u v k → yc_path v i m h k → Q"))
+			#"((∃ g ∃ d ∃ c ∃ e ∃ j ∃ p s = ym_state g d c e j i p) ∧ (∃ g ∃ d ∃ c ∃ e ∃ j ∃ p (u = ym_state g d c e v j p ∧ z = pair j (pair a r)))) ∧ (q = pair i (pair m h) ∧ reaches (yq_acts v) q z) → Q"
+			(proof
+				(src #"s = ym_state g d c e j i p → yq_target s j i" yq_target_of)
+				(dst #"u = ym_state g d c e v j p → yq_target u v j" yq_target_of)
+				(one #"s = ym_state g d c e j i p → ∃ w yq_target s w i" (by exi src j))
+				(end #"u = ym_state g d c e v j p ∧ z = pair j (pair a r) → yq_target u v j ∧ z = pair j (pair a r)" (iand (anwl dst) anr))
+				(two #"u = ym_state g d c e v j p ∧ z = pair j (pair a r) → ∃ k (yq_target u v k ∧ z = pair k (pair a r))" (by exi end j))
+				(left #"∃ g ∃ d ∃ c ∃ e ∃ j ∃ p s = ym_state g d c e j i p → ∃ w yq_target s w i" (!! eex g (!! eex d (!! eex c (!! eex e (!! eex j (!! eex p one)))))))
+				(right #"∃ g ∃ d ∃ c ∃ e ∃ j ∃ p (u = ym_state g d c e v j p ∧ z = pair j (pair a r)) → ∃ k (yq_target u v k ∧ z = pair k (pair a r))" (!! eex g (!! eex d (!! eex c (!! eex e (!! eex j (!! eex p two)))))))
+				(path #"q = pair i (pair m h) → z = pair k (pair a r) → reaches (yq_acts v) q z → yc_path v i m h k" yc_path_intro)
+				(go #"yq_target s w i → yq_target u v k ∧ z = pair k (pair a r) → q = pair i (pair m h) ∧ reaches (yq_acts v) q z → Q" (by taut f path))
+				(all #"∃ w yq_target s w i → ∃ k (yq_target u v k ∧ z = pair k (pair a r)) → q = pair i (pair m h) ∧ reaches (yq_acts v) q z → Q" (!! eex w (!! opsElim k go)))
+				(by taut left right all)))
+		(theorem F yc_step_elim ((P class) (l x y set) (bound s m h u a r w i v k set) (Q wff)
+				(f #"((x = pair s (pair m h) ∧ y = pair u (pair a r)) ∧ related (ym_step P l m) s u) → yq_target s w i → yq_target u v k → yc_path v i m h k → Q"))
+			#"related (yq_step P l) x y → Q"
+			(proof
+				(st #"related (yq_step P l) x y ↔ ∃ s ∃ m ∃ h ∃ u ∃ a ∃ r (((x = pair s (pair m h) ∧ y = pair u (pair a r)) ∧ related (ym_step P l m) s u) ∧ ∃ v ∃ i ∃ q ∃ z (((∃ g ∃ d ∃ c ∃ e ∃ j ∃ p s = ym_state g d c e j i p) ∧ (∃ g ∃ d ∃ c ∃ e ∃ j ∃ p (u = ym_state g d c e v j p ∧ z = pair j (pair a r)))) ∧ (q = pair i (pair m h) ∧ reaches (yq_acts v) q z)))" (!! q_step_is x1 y1 s m h u a r v i q z g d c e j p))
+				(go #"yq_target s w i → yq_target u v k → yc_path v i m h k → ((x = pair s (pair m h) ∧ y = pair u (pair a r)) ∧ related (ym_step P l m) s u) → Q" (by taut f))
+				(step #"((∃ g ∃ d ∃ c ∃ e ∃ j ∃ p s = ym_state g d c e j i p) ∧ (∃ g ∃ d ∃ c ∃ e ∃ j ∃ p (u = ym_state g d c e v j p ∧ z = pair j (pair a r)))) ∧ (q = pair i (pair m h) ∧ reaches (yq_acts v) q z) → ((x = pair s (pair m h) ∧ y = pair u (pair a r)) ∧ related (ym_step P l m) s u) → Q" (!! yc_step_targets w k g d c e j p go))
+				(one #"((x = pair s (pair m h) ∧ y = pair u (pair a r)) ∧ related (ym_step P l m) s u) ∧ ∃ v ∃ i ∃ q ∃ z (((∃ g ∃ d ∃ c ∃ e ∃ j ∃ p s = ym_state g d c e j i p) ∧ (∃ g ∃ d ∃ c ∃ e ∃ j ∃ p (u = ym_state g d c e v j p ∧ z = pair j (pair a r)))) ∧ (q = pair i (pair m h) ∧ reaches (yq_acts v) q z)) → Q" (imp (Lcom12 (!! eex v (!! eex i (!! eex q (!! eex z step)))))))
+				(Lsyl (!! eex s (!! eex m (!! eex h (!! eex u (!! eex a (!! eex r one)))))) (bi1i st))))
+	))

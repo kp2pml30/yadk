@@ -1,0 +1,45 @@
+(define-library (model yair raw probedos)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(prefix (only (model yair raw probestill) F) model/yair/raw/probestill:)
+		(prefix (only (model yair raw probetake) F) model/yair/raw/probetake:))
+	(export F)
+	(begin
+		(define F (unit "model/yair/raw/probedos"))
+		(import-unit F model/yair/raw/probestill:F)
+		(import-unit F model/yair/raw/probetake:F)
+		# A store, a fence and a forget add no reads
+		(theorem F yc_probe_do_step ((P T M R class) (g d c e t i f l u s j set) (bound r set))
+			#"yc_probe P T M t i u s j → ym_do_step R g d c e t i f l u → ∃ r (ym_do_step R g d c e t i f l r ∧ yc_alternate M t i s j r)"
+			(proof
+				(v #"ym_access p k m o → ym_store_order o → yb_bits (pMul u8 k) y → ym_actions kind_write p k o y (ym_deps d b) (ym_deps d a) c w n → yc_block M t i w n w n mz" yc_probe_store_actions)
+				(q #"yc_probe P T M t i u s j → u = ym_state g d c e (bytes_cat t i w) (pAdd i n) l → yc_block M t i w n w n mz → yc_alternate M t i s j u" (yc_probe_still_block set_is_set))
+				(act #"yc_probe P T M t i u s j ∧ ym_access p k m o ∧ ym_store_order o ∧ yb_bits (pMul u8 k) y → ym_actions kind_write p k o y (ym_deps d b) (ym_deps d a) c w n ∧ u = ym_state g d c e (bytes_cat t i w) (pAdd i n) l → yc_alternate M t i s j u" (by taut v q))
+				(tail #"yc_probe P T M t i u s j ∧ ym_access p k m o ∧ ym_store_order o ∧ yb_bits (pMul u8 k) y → yq_store_tail g d c e t i l u a k b o p y → yc_alternate M t i s j u" (!! opsElim w (!! opsElim n act)))
+				(body #"yc_probe P T M t i u s j → yq_store_args f g a k m b o p y ∧ (ym_access p k m o ∧ ym_mapped R p k ∧ ym_store_order o) ∧ yq_store_tail g d c e t i l u a k b o p y → yc_alternate M t i s j u" (by taut tail (yq_store_args f g a k m b o p y)))
+				(h #"yc_probe P T M t i u s j → ∃ a ∃ k ∃ m ∃ b ∃ o ∃ p ∃ y (yq_store_args f g a k m b o p y ∧ (ym_access p k m o ∧ ym_mapped R p k ∧ ym_store_order o) ∧ yq_store_tail g d c e t i l u a k b o p y) → yc_alternate M t i s j u" (!! opsElim a (!! opsElim k (!! opsElim m (!! opsElim b (!! opsElim o (!! opsElim p (!! opsElim y body))))))))
+				(ok #"yc_probe P T M t i u s j ∧ ym_do_step R g d c e t i f l u → ym_do_step R g d c e t i f l u ∧ yc_alternate M t i s j u" (iand anr (imp h)))
+				(z #"yc_probe P T M t i u s j ∧ ym_do_step R g d c e t i f l u → ∃ r (ym_do_step R g d c e t i f l r ∧ yc_alternate M t i s j r)" (by exi ok u))
+				(exp z)))
+		(theorem F yc_probe_fence_step ((P T M class) (g d c e t i f l u s j set) (bound r set))
+			#"yc_probe P T M t i u s j → ym_fence_step g d c e t i f l u → ∃ r (ym_fence_step g d c e t i f l r ∧ yc_alternate M t i s j r)"
+			(proof
+				(q #"yc_probe P T M t i u s j → u = ym_state g d c e (bytes_cat t i (bytes_one (ym_action (ym_label_fence o) empty_class empty_class c))) (pAdd i u1) l → yc_alternate M t i s j u" (exp (mpi yc_block_fence (imp (yc_probe_still_block set_is_set)))))
+				(b #"yc_probe P T M t i u s j → (f = ym_fence o ∧ ym_fence_order o) ∧ u = ym_state g d c e (bytes_cat t i (bytes_one (ym_action (ym_label_fence o) empty_class empty_class c))) (pAdd i u1) l → yc_alternate M t i s j u" (syl5 anr q))
+				(h #"yc_probe P T M t i u s j → ym_fence_step g d c e t i f l u → yc_alternate M t i s j u" (!! opsElim o b))
+				(p #"yc_probe P T M t i u s j ∧ ym_fence_step g d c e t i f l u → ym_fence_step g d c e t i f l u ∧ yc_alternate M t i s j u" (iand anr (imp h)))
+				(z #"yc_probe P T M t i u s j ∧ ym_fence_step g d c e t i f l u → ∃ r (ym_fence_step g d c e t i f l r ∧ yc_alternate M t i s j r)" (by exi p u))
+				(exp z)))
+		(theorem F yc_probe_forget_step ((P T M R class) (g d c e t i f l u s j set) (bound r set))
+			#"yc_probe P T M t i u s j → ym_forget_step R g d c e t i f l u → ∃ r (ym_forget_step R g d c e t i f l r ∧ yc_alternate M t i s j r)"
+			(proof
+				(v #"ym_fill p k z empty_class c w → yc_block M t i w k w k mz" yc_probe_fill)
+				(q #"yc_probe P T M t i u s j → u = ym_state g d c e (bytes_cat t i w) (pAdd i k) l → yc_block M t i w k w k mz → yc_alternate M t i s j u" (yc_probe_still_block set_is_set))
+				(act #"yc_probe P T M t i u s j → ym_fill p k z empty_class c w ∧ u = ym_state g d c e (bytes_cat t i w) (pAdd i k) l → yc_alternate M t i s j u" (by taut v q))
+				(tail #"yc_probe P T M t i u s j → yq_forget_tail g d c e t i l u p k → yc_alternate M t i s j u" (!! opsElim z (!! opsElim w act)))
+				(h #"yc_probe P T M t i u s j → ∃ a ∃ n ∃ p ∃ k ((f = ym_forget a n ∧ yb_at g a (yb_bv u40) p ∧ yb_at g n (yb_bv u40) k) ∧ (¬ paLT word_mod64 (pAdd p k) ∧ ym_mapped R p k) ∧ yq_forget_tail g d c e t i l u p k) → yc_alternate M t i s j u" (!! opsElim a (!! opsElim n (!! opsElim p (!! opsElim k (syl5 anr tail))))))
+				(ok #"yc_probe P T M t i u s j ∧ ym_forget_step R g d c e t i f l u → ym_forget_step R g d c e t i f l u ∧ yc_alternate M t i s j u" (iand anr (imp h)))
+				(go #"yc_probe P T M t i u s j ∧ ym_forget_step R g d c e t i f l u → ∃ r (ym_forget_step R g d c e t i f l r ∧ yc_alternate M t i s j r)" (by exi ok u))
+				(exp go)))
+	))
