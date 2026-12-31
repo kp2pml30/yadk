@@ -5,8 +5,76 @@
   whether they still are what the source gives, as `../tests/check.sh` does too
 - `terms.scm`: how a block becomes a term, for both `code.scm` and the tool
 - `walk.scm`: makes a theorem of what a block does from its entry in `compiler-blocks`; its head says how to call it and how to read the theorems. It puts together `words`, `steps`,
-  `shifts` and `lists` (1 theorem for each op, a deduction under what is known on the path), and `number-proofs.scm` with `digits` for the constants
+  `shifts` and `lists` (1 theorem for each op, a deduction under what is known on the path), `bounds` (of indices), `calls` (words that are blocks, and Linux), `octets` (the first
+  octets of a word whose others were overwritten), and `number-proofs.scm` with `digits` for the constants
+- `rank-0.scm`: what the walks take as given for an input of rank 0 whose output is an ELF: the fields of the arena that have 1 value then, and the parameters that are addresses in
+  the arena
 - `walk-*.{mm0,scm}`: these theorems, by groups of blocks. **Each `.mm0` is written by `../tests/walks.sh YA-ELAB --write`**
+
+## The blocks that are walked
+
+All that an input of rank 0 whose output is an ELF gets to, 401, and the 20 of `next-record` that only higher ranks do.
+
+| Unit | Blocks | |
+|---|---|---|
+| `walk-start` | 39 | `start` to `loaded`, `compile` with its loops up to the first item, `head` |
+| `walk-next` | 63 | `next`, `next-record`, `unused`, `types`, `enter`, `flush`, `go`, `second-arm`, `undo`, `ended`, `finish`, `compiled`, `drain`, `refused`, `digits` |
+| `walk-places` | 51 | The procedures `emit-label`, `emit-constant`, `assign`, `fetch`, `move`, `alu`, `narrow`, `evict`, `take`, `given`, `free`, `compare`, `signed`, `locked` |
+| `walk-numbers` | 118 | The rows for constants, addresses, arithmetic, bits, shifts, comparisons and widths |
+| `walk-control` | 150 | The rows for memory, Linux, branches, jumps, the exit and `sink-block`, `op-arm`, the procedure `arguments`, `sink-finish` |
+
+Not walked: the rows for floats (117 to 120), the image (140), WASM, those of ranks 1 and 2, and of the start `clear-arities`, `wasm-start`, `compile` at +1297, +1305, +1310, +1315,
++1318 and +1560, and `write-` with `behind`, `others`, `rows`, `wasm-atomics`, `wasm-floats` and `wasm-rows`.
+
+## What the walks ask for
+
+These are the hypotheses `r*`, `o*`, `b*`, `i*`, `t*` and the fixed `w*` of the theorems, each under the conditions of its path. `A` is the arena; a name in capitals is the word that
+the field of this name has; sizes are in octets. † is a block that only higher ranks get to. A hypothesis that can't hold makes a theorem say nothing, and `ya-prove` doesn't see that:
+a parameter that is an address in the arena needs an entry in `rank-0.scm`.
+
+| Field | Kind | Fact | Blocks |
+|---|---|---|---|
+| all | area | `A`, all of the arena | 302 |
+| `item` | area | `Item`, a `work` | 140 |
+| `item` | apart | `Item`, a `work`, and the arena from `blocks` to its end: it is on the stack, in `current` or elsewhere | 20 |
+| `pos` | area | `Pos`, 8; or 10 to 16 for several stores, 168 in `sink-finish-entries+47` | 54 |
+| `pos` | apart | the same octets and all of the arena | 54 |
+| `pos` | apart | the same octets and `Item`, a `work` | 16 |
+| `pos` | area, apart | an earlier `Pos`, 8, and the arena; `Item` (`update-loop+126`); the octets at `Pos` (`locked+44`, `sink-finish+80`) | 4: `emit-label+29` `locked+44` `update-loop+126` `sink-finish+80` |
+| `out` | area, apart | `Out`, 192, 168 or 64, and the arena; `Pos`, 168 (`sink-finish-entries+47`) | 3: `head` `sink-finish` `sink-finish-entries+47` |
+| `out` | area | 8 in the output where an address is missing | 2: `resolve` `sink-arm` |
+| `out` | area | the rest of the output, from the offset that is written up to its size | 1: `drain` |
+| `blocks` | area | `Blocks` + 8 · a block's number, 8 | 6: `emit-label` `sink-block+246` `sink-block+225` `sink-block+216` `resolve` `clear-blocks` |
+| `blocks` | apart | the same octets and the arena; `Pos`, 8 (`emit-label`); `Item` (`resolve`) | 2: `emit-label` `resolve` |
+| `open` | area | the `branch` at `Open` or 1 before it, or a part of it | 5: `first-arm` `sink-arm` `restore` `second-arm` `undo` |
+| `open` | apart | the same octets and the arena; `Pos`, 8 (`first-arm`) | 3: `first-arm` `restore` `undo` |
+| `change` | area, apart | `Change`, or 1 before it, 24, and the arena | 2: `assign` `undo` |
+| `next` | area | the record at `Next`, or a part of it, and its words | 6: `next-record` `next-record+136` `next-record+248` `unused` `types` `next-record+186`† |
+| `next` | apart | the same octets and the arena | 2: `next-record` `next-record+136` |
+| `list` of an item | area | `Work_list` + 8 · (i - `Work_front`), 8 | 7: `out` `gather` `loads` `bring` `parameters` `transfer` `transfer+201` |
+| `list` of an item | apart | the same octets and the arena | 1: `gather` |
+| `places` | bound | a name, below 4096 | 21: `alu` `alu+190` `arguments+96` `arguments+226` `arguments+233` `arguments+470` `arguments+591` `copy+85` `evict+75` `fetch` `fetch+107` `given+41` `move` `move+60` `save` `restore` `sink-cas+234` `sink-cas+246` `sink-update+263` `sink-lshr+133` `sink-shl+150` |
+| `places` | inside | the address of a name's place, 16 | 3: `assign` `assign+14` `undo` |
+| `ring` `spare` `order` `moves` `late` | bound | an index, `Head` too, below 12 | 10: `take` `given` `free+43` `queue` `sort` `sort-late` `keep` `unkeep` `arguments+226` `arguments+463` |
+| `ring` | area | an entry, by its address as a parameter, 8 | 3: `first-arm+82` `free+48` `free+67` |
+| `reads` | bound | a register, below 16 | 3: `sort` `sort-late` `arguments+226` |
+| `fronts` of an item | bound | an index, below 3 | 5: `out` `gather` `loads` `bring` `parameters` |
+| `rows` `used` | bound | an op, below 141 | 3: `go` `unused` `next-record+259` |
+| `shapes` | bound | an index, below 512 | 1: `sink-finish+80` |
+| `stack` | inside | `Top`; and for a `work` that is taken 128 before it | 2: `enter` `next` |
+| `current` | area, inside | the octets of `current`, by its address as a parameter; a sum without a carry (`digits`) | 3: `digits` `refused+18` `next-record+127` |
+| `head`, 7 fields of the header | inside | the address of the field as a parameter | 8: `given+41` `compile` at +1657 +1654 +1651 +1648 +1646 +1643 +1624 |
+| `rows` | target | the word of a row is a block that takes `A` | 3: `go` `undo` `finish+34` |
+| the frames of procedures | target | the word that a procedure returns through is a block that takes `A`, and for `fetch` and `take` a word too | 18: the last block of each procedure, `fetch+30` and `signed+36` |
+| all | links | `L` has a word for each block (`links`), where a block stores the address of one | 131 |
+| `rank` `lowest` `shift` | fixed | 0 | 4, 3, 3 |
+| `ops` `final` | fixed | 37 | 2, 2 |
+| `heap` `stage` `lambda` `lambda-end` | fixed | 0 | 1 each, in `next-record`† |
+| the input | area | its header or a part of it, up to 64 | 6: `loaded` `clear-header` `compile` `compile` at +1664 +1638 +1629 |
+| the input | apart | words of the header that are changed and the arena | 3: `compile` `compile` at +1638 +1629 |
+| the input | area | the rest of the 2^32 octets, behind those that were read | 1: `fill` |
+
+Each access has the word that it loads as a variable (`w*`), so that the ends say what is in memory by these names.
 
 ## Names in `code.mm0`
 

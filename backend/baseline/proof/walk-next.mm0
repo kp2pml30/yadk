@@ -499,9 +499,8 @@ theorem yw_next_record_127 (Q: wff) (P L I F E M H A X2 X3 X4: class) {n: set} (
   (p2: $ Q → yz_is E u2 u40 X2 $)
   (p3: $ Q → yz_is E (Tb1 u1) u40 X3 $)
   (p4: $ Q → yz_is E u4 u40 X4 $)
-  (r9: $ Q → ya_area M X4 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))) $)
-  (o10: $ Q → ya_apart (pAdd X4 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))))) u8 A blc_size_arena $)
-  (to_enter_11: $ Q ∧ (yi_memory n ∧ (ya_same_but M n (union_class (ym_window (pAdd A blf_next) u10) (union_class (ym_window (pAdd X4 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))))) u8) empty_class)) ∧ (ya_word n (pAdd X4 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))))) u8 mz ∧ (ya_word n (pAdd A blf_item) u8 X4 ∧ ya_word n (pAdd A blf_next) u8 (yw_add u40 (yw_add u40 X2 u40) (yw_shl u40 (Tb1 u1) X3)))))) → pair bln_enter (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair n H)) ∈ I $):
+  (i9: $ Q → ya_off X4 A blf_current (Tb0 (Tb0 (Tb0 (Tb1 u2)))) $)
+  (to_enter_10: $ Q ∧ (yi_memory n ∧ (ya_same_but M n (union_class (ym_window (pAdd A blf_next) u10) (union_class (ym_window (pAdd X4 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))))) u8) empty_class)) ∧ (ya_word n (pAdd X4 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))))) u8 mz ∧ (ya_word n (pAdd A blf_item) u8 X4 ∧ ya_word n (pAdd A blf_next) u8 (yw_add u40 (yw_add u40 X2 u40) (yw_shl u40 (Tb1 u1) X3)))))) → pair bln_enter (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair n H)) ∈ I $):
   $ Q → yi_body P L I F E blb_next_record_127 M H $;
 
 --| The room that an item needs, a comparison that waits for it, and the block of its row

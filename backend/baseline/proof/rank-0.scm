@@ -17,6 +17,8 @@
 					(cons "assign" (inside '(X2 "places" . 16)))
 					(cons "assign+14" (inside '(X2 "places" . 16)))
 					(cons "undo" (inside '(V4 "places" . 16)))
+					(cons "given+41" (inside '(X6 "head" . 8)))
+					(cons "next-record+127" (inside '(X4 "current" . 112)))
 					(cons "compile+1657" (with-field 'X9 "final" '(X6 X7 X8)))
 					(cons "compile+1654" (with-field 'X9 "longest" '(X6 X7 X8)))
 					(cons "compile+1651" (with-field 'X9 "heap-size" '(X6 X7 X8)))
