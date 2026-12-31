@@ -1,0 +1,14 @@
+import "raw-elf-rweffect.mm0";
+
+--| Success loads and stores the current space even when the zero fill has length 0
+def rbe_mmapEffect (g d c e t n x j a k r m m2 u: class) (.y .z .w: set): wff = $
+  (linux_amd64_error r ∧ m2 = m ∧ u = ym_state (yb_set g x (pr (yb_bv u40) r)) (ym_deps_set d x empty_class) c e t n j) ∨
+  ∃ y ∃ z ∃ w (((y = ym_domain m ∧ m2 = seq_write m r (seq_rep mz k) k) ∧
+    ((ym_page r ∧ ¬ paLT u800000000000 (pAdd r k)) ∧ inter_class y (ym_window r k) = empty_class ∧ z = union_class y (ym_window r k))) ∧
+    ym_fill r k (seq_rep mz k) (ym_new n u1) c w ∧
+    u = ym_state (yb_set g x (pr (yb_bv u40) r)) (ym_deps_set d x (ym_new n u1)) c e
+      (bytes_cat t n (bytes_cat (ym_two (ym_space_load y (ym_deps d a) c) (ym_space_store z (ym_deps d a) c)) u2 w)) (pAdd n (pAdd u2 k)) j) $;
+
+theorem rbe_makeMmap (g d c e t n x j a k r m m2: set) {u: set}:
+  $ yb_at g a (yb_bv u40) k ∧ (pNat k ∧ linux_amd64_mmapRel m k r m2) → ∃ u (
+    ym_mmap_step g d c e t n x (linux_amd64_mmap a) j u ∧ rbe_mmapEffect g d c e t n x j a k r m m2 u) $;
