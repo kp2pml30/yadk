@@ -1,0 +1,6 @@
+import "deps.mm0";
+import "../../../logic/seq/ops.mm0";
+import "../../../logic/word/pow.mm0";
+
+--| The octets of a word of `K` octets tell it
+theorem yo_leInj (K X Y: class): $ pNat K → yb_bits (pMul u8 K) X → yb_bits (pMul u8 K) Y → mem_raw_le K X = mem_raw_le K Y → X = Y $;

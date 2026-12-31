@@ -1,0 +1,27 @@
+import "../values.mm0";
+import "../names.mm0";
+import "../stored.mm0";
+
+--| A loop that stores 0 to the 4 octets from the address 0 on, and exits with 0. Block 0 starts it, block 1 has the parameter 1, the next address
+def raw_clear_start: class = $ yb_let u1 (yb_const u40 mz) (yb_jump u1 (yb_set mz u1 u1)) $;
+def raw_clear_more: class = $ yb_let u4 (yb_const u8 mz) (yb_do (ym_store u1 u1 u1 u4 ord_na)
+  (yb_let (Tb1 u2) (yb_const u40 u1) (yb_let (Tb0 (Tb1 u1)) (yb_add u1 (Tb1 u2)) (yb_jump u1 (yb_set mz u1 (Tb0 (Tb1 u1))))))) $;
+def raw_clear_done: class = $ yb_let u4 (yb_const u40 mz) (linux_amd64_exit u4) $;
+def raw_clear_loop: class = $ yb_let u2 (yb_const u40 u4) (yb_let (Tb1 u1) (yb_ltu u1 u2) (yb_branch (Tb1 u1) raw_clear_more raw_clear_done)) $;
+def raw_clear: class = $ yb_set (yb_set mz mz (pr mz raw_clear_start)) u1 (pr (yb_set mz u1 (yb_bv u40)) raw_clear_loop) $;
+--| The first `N` octets of `M` are 0
+def raw_cleared (M N: class) (.j: set): wff = $ ∀ j (word_below N j → bytes_slice M j u1 = mem_raw_le u1 mz) $;
+--| What holds at the start of the block `B` with the parameters `A`: the 4 octets are mapped, and those below the address are 0
+def raw_clear_holds (B A M: class) (.i: set): wff = $ ym_mapped M mz u4 ∧ (B = mz ∧ A = empty_class ∨
+  B = u1 ∧ ∃ i (A = yb_set mz u1 (pr (yb_bv u40) i) ∧ ((pNat i ∧ ¬ paLT u4 i) ∧ raw_cleared M i))) $;
+def raw_clear_starts (.p .b .a .m .h: set): class = $ {p | ∃ b ∃ a ∃ m ∃ h (p = pair b (pair a (pair m h)) ∧ raw_clear_holds b a m)} $;
+def raw_clear_exits (.p .m .h: set): class = $ {p | ∃ m ∃ h (p = pair mz (pair m h) ∧ raw_cleared m u4)} $;
+--| Each block keeps that, so the program is never stuck, does nothing wrong, and exits only with 0 and when all 4 octets are 0
+theorem raw_clear_keeps: $ yi_program raw_clear mz raw_clear_starts raw_clear_exits $;
+theorem raw_clear_safe (M: class) (s m h: set): $ (is_set M ∧ yi_memory M) ∧ ym_mapped M mz u4 →
+  yq_at raw_clear mz mz M s m h → ¬ ym_stuck raw_clear mz m s ∧ ¬ ym_wrong s $;
+theorem raw_clear_right (M: class) (g d c e t n s m h: set) {y: set}: $ (is_set M ∧ yi_memory M) ∧ ym_mapped M mz u4 →
+  yq_at raw_clear mz mz M s m h ∧ s = ym_state g d c e t n mz → ∃ y h = pr (linux_amd64_exitEvent mz) y ∧ raw_cleared m u4 $;
+--| No body divides by 0
+theorem raw_no_division (P L I F: class) (g a b j m h w x y: set): $ ((yi_env g ∧ yi_memory m) ∧ (yb_at g a (yb_bv w) x ∧ yb_at g b (yb_bv w) mz)) ∧ yb_bits w x →
+  ¬ yi_body P L I F g (yb_let y (yb_divu a b) j) m h $;

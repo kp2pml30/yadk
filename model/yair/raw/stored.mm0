@@ -1,0 +1,11 @@
+import "bodies.mm0";
+
+--| What loads see after a store of the `K` octets `Z` at `R`: at the same place the octets, at others what was there. All that was mapped still is
+theorem yf_same (M R Z K V: class): $ seq_of Z K V → pNat R → bytes_slice (seq_write M R Z K) R K = Z $;
+theorem yf_other (M R Z K S L: class): $ ((pNat R ∧ pNat K) ∧ (pNat S ∧ pNat L)) ∧ (¬ paLT S (pAdd R K) ∨ ¬ paLT R (pAdd S L)) →
+  bytes_slice (seq_write M R Z K) S L = bytes_slice M S L $;
+theorem yf_mapped (M R Z K V S L: class): $ yi_memory M → seq_of Z K V → pNat R → pNat S → ym_mapped M S L → ym_mapped (seq_write M R Z K) S L $;
+--| The octets of a word are a sequence
+theorem yf_word (K X: class): $ pNat K → pNat X → seq_of (mem_raw_le K X) K seq_univ $;
+--| A plain access without a promised alignment
+theorem yf_access (P K: class): $ ym_size K → pNat P → ¬ paLT word_mod64 (pAdd P K) → ym_access P K u1 ord_na $;

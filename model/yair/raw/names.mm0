@@ -1,0 +1,21 @@
+import "bodies.mm0";
+
+--| Names and their values: those of `yb_set`, and what a jump with the arguments `yb_set (yb_set .. I X) J Y` gives
+theorem yn_new (G X V: class) (hx: $ is_set X $) (hv: $ is_set V $): $ pr X V ∈ yb_set G X V $;
+theorem yn_old (G X V A W: class) (ha: $ is_set A $) (hw: $ is_set W $): $ ¬ A = X → pr A W ∈ G → pr A W ∈ yb_set G X V $;
+theorem yn_ok_none (G: class): $ yb_argsOk G mz $;
+theorem yn_ok_set (G A I X V: class) (hx: $ is_set X $) (hv: $ is_set V $): $ yb_argsOk G A → pr X V ∈ G → yb_argsOk G (yb_set A I X) $;
+theorem yn_args_none (G: class): $ yb_args G mz = mz $;
+theorem yn_args_set (G A I X V: class) (hx: $ is_set X $) (hv: $ is_set V $):
+  $ yi_env G → pr X V ∈ G → yb_args G (yb_set A I X) = yb_set (yb_args G A) I V $;
+theorem yn_types_none: $ yb_types mz = mz $;
+theorem yn_types_set (G I T V: class) (ht: $ is_set T $) (hv: $ is_set V $): $ yb_types (yb_set G I (pr T V)) = yb_set (yb_types G) I T $;
+--| A body in `yb_set G X V`, proved for each set `x` that is this. What `x` has then: the new name, and all others
+theorem yn_next (C: wff) (P L I F G X V K M H: class) {x: set} (h: $ C → x = yb_set G X V → yi_body P L I F x K M H $):
+  $ C → yi_body P L I F (yb_set G X V) K M H $;
+theorem yn_here (G X T W Y: class) (hx: $ is_set X $): $ Y = yb_set G X (pr T W) → yb_at Y X T W $;
+theorem yn_keep (G X V A T W Y: class) (ha: $ is_set A $): $ ¬ A = X → Y = yb_set G X V → yb_at G A T W → yb_at Y A T W $;
+theorem yn_number (N: class): $ pNat N → is_set N $;
+--| The same for a memory
+theorem yn_memory (C: wff) (P L I F G K M H: class) {x: set} (h: $ C → x = M → yi_body P L I F G K x H $): $ C → yi_body P L I F G K M H $;
+theorem yn_set_set (G X V: class): $ is_set G → is_set (yb_set G X V) $;
