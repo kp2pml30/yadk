@@ -1057,7 +1057,7 @@
 				(k #"is_set {i | ∃ a (p ∧ pair a i ∈ d)}" (by taut s t q))
 				k))
 		# --Rules from what the op does
-		(theorem F yi_set_env ((G V class) (x set)) #"yi_env G → yi_env (yb_set G x V)"
+		(theorem F yi_set_env ((G V x class)) #"yi_env G → yi_env (yb_set G x V)"
 			(proof
 				(a #"yi_env G → pr y v ∈ G ∧ pr y w ∈ G → v = w" yi_env_at)
 				(q1 #"i = y ∧ z = v → ((i = x ∧ z = V ∨ ¬ i = x ∧ pr i z ∈ G) ↔ (y = x ∧ v = V ∨ ¬ y = x ∧ pr y v ∈ G))" (by congr))

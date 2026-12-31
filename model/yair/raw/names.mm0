@@ -16,3 +16,6 @@ theorem yn_next (C: wff) (P L I F G X V K M H: class) {x: set} (h: $ C → x = y
 theorem yn_here (G X T W Y: class) (hx: $ is_set X $): $ Y = yb_set G X (pr T W) → yb_at Y X T W $;
 theorem yn_keep (G X V A T W Y: class) (ha: $ is_set A $): $ ¬ A = X → Y = yb_set G X V → yb_at G A T W → yb_at Y A T W $;
 theorem yn_number (N: class): $ pNat N → is_set N $;
+--| The same for a memory
+theorem yn_memory (C: wff) (P L I F G K M H: class) {x: set} (h: $ C → x = M → yi_body P L I F G K x H $): $ C → yi_body P L I F G K M H $;
+theorem yn_set_set (G X V: class): $ is_set G → is_set (yb_set G X V) $;

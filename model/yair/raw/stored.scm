@@ -110,4 +110,18 @@
 				(d #"y = X → (pNat y ↔ pNat X)" (by congr))
 				(k #"(pNat K ∧ pNat X) ∧ (finiteNat y ∧ y = X) → seq_of (mem_raw_le K X) K seq_univ" (by taut a c d))
 				(exp (!! opsUseNat y anr k))))
+		(theorem F pub yf_access ((P K class)) #"ym_size K → pNat P → ¬ paLT word_mod64 (pAdd P K) → ym_access P K u1 ord_na"
+			(proof
+				(q1 #"u1 = u1" mEqId)
+				(q2 #"u1 = u1 ∨ u1 = u2 ∨ u1 = u4 ∨ u1 = u8 → ym_size u1" Lid)
+				(s1 #"ym_size u1" (by taut q1 q2))
+				(o1 #"ord_na = ord_na" mEqId)
+				(m1 #"pNat P → pMul u1 P = P" (by lia))
+				(m2 #"n = P → pMul u1 n = pMul u1 P" (by congr))
+				(m3 #"(n = P ∧ pMul u1 n = pMul u1 P) ∧ pMul u1 P = P → P = pMul u1 n" (opsSym (mEqTrd anlr anr)))
+				(k1 #"pNat P ∧ (finiteNat n ∧ n = P) → finiteNat n ∧ P = pMul u1 n" (by taut m1 m2 m3))
+				(k2 #"pNat P ∧ (finiteNat n ∧ n = P) → ∃ m (finiteNat m ∧ P = pMul u1 m)" (by exi k1 n))
+				(k3 #"pNat P → ∃ m (finiteNat m ∧ P = pMul u1 m)" (!! opsUseNat n Lid k2))
+				(d #"(ym_size K ∧ ym_size u1) ∧ (¬ ord_na = ord_na → u1 = K) ∧ ∃ m (finiteNat m ∧ P = pMul u1 m) ∧ ¬ paLT word_mod64 (pAdd P K) → ym_access P K u1 ord_na" Lid)
+				(by taut s1 o1 k3 d)))
 		))
