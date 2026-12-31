@@ -1,0 +1,11 @@
+import "regs-params.mm0";
+
+--| The start of a block, from the loop `queue` to `next`: the registers are those of `bl_enter`. `F` is how many parameters are in registers.
+--| All names are in cells before, and no arm is open
+def rl_start_writes (A: class): class = $ union_class (ym_window (pAdd A blf_ring) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) (union_class (ym_window (pAdd A blf_head) u8) (rl_param_writes A)) $;
+def rl_start_in: class = $ union_class rl_enter_in rl_param_in $;
+theorem rl_does_start (D: wff) (P L E J M H A T F K: class) {n: set} (has: $ blb_has P $) (l: $ D → yw_links P L ∧ yw_alone L $) (hm: $ D → is_set M ∧ is_set H $) (mm: $ D → yi_memory M $)
+  (c: $ D → rl_can M A K (Tb0 (Tb0 (Tb0 (Tb1 u1)))) $) (no: $ D → ¬ yp_open M A $) (t: $ D → sx_isList sxt_BTy T ∧ rl_order_ok M A $) (it: $ D → rl_item_ok M A (natv (list_len T)) $)
+  (f: $ D → rl_counted F (natv (list_len T)) $) (r: $ D → rl_places M A sx_noPlace $)
+  (h: $ D ∧ ((yi_memory n ∧ ya_same_but M n (rl_start_writes A)) ∧ rl_regs n A (bl_enter T)) → yp_at bln_next (yp_1 A) n H ∈ J $):
+  $ D → yp_at bln_sink_block_200 (rl_2 F A) M H ∈ yk_until P L rl_start_in E J $;

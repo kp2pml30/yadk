@@ -1,0 +1,21 @@
+import "regs-enter.mm0";
+import "regs-seats.mm0";
+
+--| The loop `parameters`, which gives the parameters of a block their places
+--| The item at work is mapped, out of what is written at the start of a block, and has `L` parameters: at most 3 in front, the others in a list
+def rl_item (M A: class): class = $ yp_field M A blf_item $;
+def rl_item_ok (M A L: class) (.i: set): wff = $ (((ya_area M (rl_item M A) blc_size_work ∧
+    (ya_apart (pAdd A blf_ring) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) (rl_item M A) blc_size_work ∧ ya_apart (pAdd A blf_head) u8 (rl_item M A) blc_size_work)) ∧
+    (ya_apart (pAdd A blf_places) u10000 (rl_item M A) blc_size_work ∧ ya_apart (pAdd A blf_assign_frame) u10 (rl_item M A) blc_size_work)) ∧
+    (yw_get M (pAdd (rl_item M A) blf_work_e) = L ∧ ¬ paLT (Tb1 u1) (yw_get M (pAdd (rl_item M A) blf_work_front)))) ∧
+  ∀ i ((pNat i ∧ paLT i L) ∧ (paLT (yw_add u40 i u1) u1000 ∧ ¬ paLT i (yw_get M (pAdd (rl_item M A) blf_work_front))) →
+    ya_area M (yw_add u40 (yw_get M (pAdd (rl_item M A) blf_work_list)) (yw_shl u40 (Tb1 u1) (yw_sub u40 i (yw_get M (pAdd (rl_item M A) blf_work_front))))) u8) $;
+def rl_param_writes (A: class): class = $ union_class (ym_window (pAdd A blf_places) u10000) (union_class (ym_window (pAdd A blf_assign_frame) u10) empty_class) $;
+def rl_param_in: class = $ union_class yp_assign_in (union_class (yp_in bln_parameters) (union_class (yp_in bln_sink_block_173) (union_class (yp_in bln_sink_block_171) (union_class (yp_in bln_sink_block_167)
+  (union_class (yp_in bln_sink_block_139) (union_class (yp_in bln_sink_block_158) (union_class (yp_in bln_sink_block_122) (yp_in bln_sink_block_107)))))))) $;
+--| At the start all names are in cells, as they are for a new generation, and no arm is open
+theorem rl_does_params (D: wff) (P L E J M H A T K: class) {n: set} (has: $ blb_has P $) (l: $ D → yw_links P L ∧ yw_alone L $) (hm: $ D → is_set M ∧ is_set H $) (mm: $ D → yi_memory M $)
+  (c: $ D → rl_can M A K (Tb0 (Tb0 (Tb0 (Tb1 u1)))) $) (no: $ D → ¬ yp_open M A $) (t: $ D → sx_isList sxt_BTy T ∧ rl_order_ok M A $) (it: $ D → rl_item_ok M A (natv (list_len T)) $)
+  (r: $ D → rl_places M A sx_noPlace ∧ rl_ring M A (sx_arg2 (bl_enter T)) $)
+  (h: $ D ∧ ((yi_memory n ∧ ya_same_but M n (rl_param_writes A)) ∧ rl_regs n A (bl_enter T)) → yp_at bln_next (yp_1 A) n H ∈ J $):
+  $ D → yp_at bln_parameters (rl_2 mz A) M H ∈ yk_until P L rl_param_in E J $;
