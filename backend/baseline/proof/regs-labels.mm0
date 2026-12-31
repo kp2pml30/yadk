@@ -1,0 +1,20 @@
+import "regs-narrow.mm0";
+
+--| `emit-label` as it is called from other blocks. Its contract is a premise there, as labels have their own proof:
+--| return addresses in `F` octets from its frame on, and in `V` what it writes beside the output
+def rl_frames (A F: class): class = $ ym_window (pAdd A blf_emit_label_frame) F $;
+def rl_called (A F V: class): class = $ union_class (rl_frames A F) V $;
+--| Of a memory `N` the holes are the addresses that `K` has for it
+def rl_holes (K N: class) (.a: set): class = $ {a | pr a N ∈ K} $;
+def rl_label_octets (T X: class): class = $ ab_quad_put (ab_quad_at T X) sx_Nil $;
+def rl_label_in: class = $ union_class (yp_in bln_emit_label) (union_class (yp_in bln_emit_label_29) (yp_in bln_emit_label_15)) $;
+--| `M` got only output of up to `K` octets, and return addresses, until it is `N` where `emit-label` is called, to return to `B`
+def rl_ready (P L M N A K F B: class): wff = $ ((yi_memory N ∧ ya_same_but M N (rl_adds_writes A (yp_field M A blf_pos) K (rl_frames A F))) ∧
+  ¬ paLT (yp_field N A blf_pos) (yp_field M A blf_pos)) ∧ (rl_room N A u8 ∧ yp_returns P L N A blf_emit_label_frame B) $;
+--| Where it returns to with 4 octets for the label `X` of `T`. `G` is what the caller knows of the memory
+def rl_label_post (A N H V K G T X B: class) (.y .n: set): class = $ {y | ∃ n (y = yp_at B (yp_1 A) n H ∧
+  (rl_adds N n A V (rl_holes K n) u8 u4 (rl_label_octets T X) ∧ n ∈ G))} $;
+
+--| The old compiler's instructions `X` give the octets `O` with the labels `T`
+def rl_gives (T X O: class): wff = $ sx_isList abs_ins X ∧ (ws_isSet T ∧ ab_puts X T sx_Nil = O) $;
+def rl_5 (A B C D E: class): class = $ sxd_from1 (sxd_cons (yp_word A) (sxd_cons (yp_word B) (sxd_cons (yp_word C) (sxd_cons (yp_word D) (sxd_cons (yp_word E) mz))))) $;
