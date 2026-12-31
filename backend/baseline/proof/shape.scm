@@ -10,7 +10,7 @@
 		(backend baseline proof facts)
 		(only (backend baseline proof terms) mm0-name)
 		(only (backend baseline proof code) compiler-tables))
-	(export shape-of by-hand-in? believed completes not-walked)
+	(export shape-of by-hand-in? believed completes not-walked run-facts core-facts fixed-fields)
 	(begin
 		(define str string-append)
 		(define at vector-ref)
@@ -211,7 +211,8 @@
 		(define the-believed (by-name believed))
 		(define the-records (map (λ (r) (ilist (car r) (expression (cadr r)) (caddr r) (map (λ (w) (cons (car w) (all-facts (cdr w)))) (cdddr r)))) records))
 		(define core-facts (all-facts moving))
-		(define core (with-facts context (append (all-facts run) core-facts)))
+		(define run-facts (all-facts run))
+		(define core (with-facts context (append run-facts core-facts)))
 
 		# --1 block
 		# an atom for a word that a store has changed

@@ -1,0 +1,12 @@
+import "invariant.mm0";
+import "walk-next.mm0";
+
+--| Written by `../tests/safe.sh`: these blocks need nothing but the state
+theorem yv_ended (Q: wff) (P L I F E M H A In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+  (e: $ Q → yi_env E $)
+  (m: $ Q → yi_memory M $)
+  (p1: $ Q → yz_is E u1 u40 A $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
+  (f: $ Q → yv_at_ended M A In Stop Blocks Count Opens Opens_end Out End $)
+  (to_next_6: $ Q ∧ (yi_memory n ∧ yv_state n A In Stop Blocks Count Opens Opens_end Out End) → pair bln_next (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair n H)) ∈ I $):
+  $ Q → yi_body P L I F E blb_ended M H $;

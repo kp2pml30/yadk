@@ -10,9 +10,9 @@
 	(import (owl toplevel)
 		(only (backend baseline proof terms) mm0-name)
 		(only (backend baseline proof code) compiler-numbers))
-	(export walked field number-of
+	(export walked tokens formula-by field number-of
 		sum sum+ sum- sum* sum=? sum-number the-atom word-at word-atom? atoms-of substituted
-		context with-facts with-condition made term->sum provable? certificate true? false? holds? kind-of multiple? linear ops)
+		context with-fact with-facts with-condition made term->sum provable? certificate true? false? holds? kind-of multiple? linear ops)
 	(begin
 		(define str string-append)
 		(define at vector-ref)
@@ -40,11 +40,11 @@
 				((eq? head 'Tb0) (* 2 (car args)))
 				((eq? head 'Tb1) (+ 1 (* 2 (car args))))
 				(else (cons head args))))
-		# the formula in front of TS, and what is behind it
-		(define (formula ts)
+		# the formula in front of TS, and what is behind it. ATOM-OF makes a word a term, and APPLIED one with its arguments
+		(define (formula-by atom-of applied ts)
 			(define (is? ts s) (and (pair? ts) (equal? (car ts) s)))
 			(define (primary ts)
-				(if (is? ts "(") (lets ((x ts (formula (cdr ts)))) (values x (cdr ts))) (values (atom-of (car ts)) (cdr ts))))
+				(if (is? ts "(") (lets ((x ts (formula-by atom-of applied (cdr ts)))) (values x (cdr ts))) (values (atom-of (car ts)) (cdr ts))))
 			(define (term ts)
 				(lets ((head ts (primary ts)))
 					(let loop ((ts ts) (args '()))
@@ -58,7 +58,8 @@
 							((is? ts "∈") (lets ((b ts (term (cdr ts)))) (values (list 'wcel a b) ts)))
 							(else (values a ts))))))
 			(define (both ts) (lets ((a ts (relation ts))) (if (is? ts "∧") (lets ((b ts (both (cdr ts)))) (values (list 'wa a b) ts)) (values a ts))))
-			(lets ((a ts (both ts))) (if (is? ts "→") (lets ((b ts (formula (cdr ts)))) (values (list 'wi a b) ts)) (values a ts))))
+			(lets ((a ts (both ts))) (if (is? ts "→") (lets ((b ts (formula-by atom-of applied (cdr ts)))) (values (list 'wi a b) ts)) (values a ts))))
+		(define (formula ts) (formula-by atom-of applied ts))
 
 		(define (form? x h) (and (pair? x) (eq? (car x) h)))
 		(define (parts x) (if (form? x 'wa) (append (parts (cadr x)) (parts (caddr x))) (list x)))

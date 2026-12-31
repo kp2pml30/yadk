@@ -5,6 +5,9 @@
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat bkM-suc)
 		(only (model yair raw area) pow2-num)
+		(only (core form) assert-text)
+		(only (backend baseline proof number-proofs) num)
+		(only (backend baseline proof walk) term->text)
 		(prefix (only (backend baseline proof linear) F) backend/baseline/proof/linear:))
 	(export F)
 	(begin
@@ -77,6 +80,16 @@
 		# --Words of 64 bits as sums
 		(theorem F yv_top () #"pow2 u40 = ms (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))"
 			(list 'Teqtr (pow2-num 64) (list 'Teqcom (bkM-suc (- (expt 2 64) 1)))))
+		# yv_pow_K: 2 to the K
+		(define F
+			(fold
+				(λ (F k)
+					(let ((name (string->symbol (string-append "yv_pow_" (number->string k)))) (n (λ (n) (term->text (num n)))))
+						(put F 'decls (cons (list 'theorem name 'local (assert-text "theorem" name '() (string-append "pow2 (" (n k) ") = " (n (expt 2 k)))) (cons (pow2-num k) '())) (get F 'decls '())))))
+				F (iota 1 1 13)))
+		(theorem F pub yv_off ((Q wff) (R P L U class) (r #"Q → pNat R") (p #"Q → pNat P") (l #"pNat L") (u #"pNat U") (h #"Q → ¬ paLT R (pAdd P L)") (k #"Q → ¬ paLT (pAdd P U) R")) #"Q → ya_off R P L U"
+			(proof (by taut r p l u h k (ya_off R P L U))))
+		(theorem F pub yv_width () #"pNat u40 ∧ (paLT mz u40 ∧ ¬ paLT u40 u40)" (proof (w #"(pNat u40 ∧ paLT mz u40) ∧ ¬ paLT u40 u40" ya_width64) (by taut w)))
 		(theorem F pub yv_word_shl ((Q wff) (W K C A U X Y Z class) (u #"pNat U") (p #"pow2 W = ms U") (k #"pNat K") (c #"pow2 K = C") (z #"yl_sum X U Z")
 				(a #"Q → yb_bits W A") (s #"Q → yl_is (pMul A C) X Y") (h #"Q → yl_le Y Z")) #"Q → yl_is (yw_shl W K A) X Y"
 			(proof
@@ -90,8 +103,18 @@
 				(e #"Q → yw_shl W K A = pMul A C"
 					(by taut t b i d r n o u p k c z a s h (yl_sum X U Z) (yl_is (pMul A C) X Y) (yl_le Y Z) (yb_bits W A) (yb_bits W (yw_shl W K A)) (yv_shl W K A (yw_shl W K A))))
 				(yl_is_eq e s)))
-		(theorem F yv_is_here ((Q wff) (R S class) (r #"Q → yl_is R mz S")) #"Q → R = S"
+		(theorem F pub yv_above ((Q wff) (A B class) (a #"Q → pNat A") (b #"Q → pNat B") (n #"Q → ¬ A = B") (h #"Q → ¬ paLT A B")) #"Q → paLT B A"
+			(proof (p #"(pNat A ∧ pNat B) ∧ (¬ paLT A B ∧ ¬ paLT B A) → A = B" yz_point) (by taut p a b n h)))
+		(theorem F pub yv_is_here ((Q wff) (R S class) (r #"Q → yl_is R mz S")) #"Q → R = S"
 			(proof (z #"(pNat R ∧ pNat S) ∧ pAdd R mz = S → R = S" yl_minus_0) (by taut z r (yl_is R mz S))))
+		(theorem F pub yv_get_at ((Q wff) (M R S class) (r #"Q → yl_is R mz S")) #"Q → yw_get M R = yw_get M S"
+			(proof (e #"Q → R = S" (yv_is_here r)) (c #"R = S → yw_get M R = yw_get M S" (by congr)) (Lsyl c e)))
+		(def F yl_div ((K N P class) (dummy k set)) wff #"∃ k (finiteNat k ∧ pAdd N (pMul k K) = P)")
+		(theorem F pub yv_div_is ((Q wff) (K A B N P class) (a #"Q → yl_is A mz N") (b #"Q → yl_is B mz P") (h #"Q → yl_div K N P")) #"Q → yl_div K A B"
+			(proof
+				(e #"Q → A = N" (yv_is_here a)) (f #"Q → B = P" (yv_is_here b))
+				(c #"A = N → (yl_div K A B ↔ yl_div K N B)" (by congr)) (d #"B = P → (yl_div K N B ↔ yl_div K N P)" (by congr))
+				(by taut e f c d h)))
 		(theorem F pub yv_is_get ((Q wff) (M R S class) (r #"Q → yl_is R mz S") (b #"Q → yb_bits u40 (yw_get M R)")) #"Q → yl_is (yw_get M R) mz (yl_m u1 (yw_get M S) mz)"
 			(proof
 				(e #"Q → R = S" (yv_is_here r))

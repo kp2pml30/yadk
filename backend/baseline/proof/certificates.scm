@@ -101,7 +101,7 @@
 		# --Facts by certificates
 		(define (common ns) (fold (λ (d n) (let ((e (denominator n))) (quotient (* d e) (gcd d e)))) 1 ns))
 		# the sum L, R of FACTORS, ((SUM . NUMBER) ...), and the proof of `Q → yl_le L R`; GIVEN is (SUM SEEN) → (values PROOF SEEN) for a fact
-		(define (summed term given fs seen)
+		(define (summed Q term given fs seen)
 			(define (of s) (side-term term s))
 			(let loop ((fs fs) (l #false) (r #false) (proof #false) (seen seen))
 				(if (null? fs) (values l r proof seen)
@@ -110,29 +110,29 @@
 							(n p h seen
 								(if (= k 1) (values n p h seen)
 									(lets ((x seen (times-proof term k n seen)) (y seen (times-proof term k p seen)))
-										(values (scaled k n) (scaled k p) (list 'yl_le_times (list 'Q (num k) (of n) (of p) (of (scaled k n)) (of (scaled k p))) x y h) seen)))))
+										(values (scaled k n) (scaled k p) (list 'yl_le_times (list Q (num k) (of n) (of p) (of (scaled k n)) (of (scaled k p))) x y h) seen)))))
 						(if (not l) (loop (cdr fs) n p h seen)
 							(lets ((x seen (plus-proof term l n seen)) (y seen (plus-proof term r p seen)) (l1 (merged l n)) (r1 (merged r p)))
-								(loop (cdr fs) l1 r1 (list 'yl_le_add (list 'Q (of l) (of r) (of n) (of p) (of l1) (of r1)) x y proof h) seen)))))))
+								(loop (cdr fs) l1 r1 (list 'yl_le_add (list Q (of l) (of r) (of n) (of p) (of l1) (of r1)) x y proof h) seen)))))))
 		(define (less s t)
 			(cons (- (car s) (car t))
 				(foldr (λ (p r) (let ((k (- (cdr p) (let ((q (find (λ (q) (= 0 (compare (car p) (car q)))) (cdr t)))) (if q (cdr q) 0))))) (cond ((= k 0) r) ((< k 0) (error "certificates: too little of " (car p))) (else (cons (cons (car p) k) r))))) '() (cdr s))))
-		# `Q → yl_le N P`, where S = P - N, by FACTORS of `certificate`
-		(define (le-proof term given factors s seen)
+		# `Q → yl_le N P` by FACTORS of `certificate` for P - N, where both may have more of the same
+		(define (le-proof Q term given factors n p seen)
 			(define (of s) (side-term term s))
 			(lets
-				((n p (sides (sorted s))) (d (common (map cdr factors))) (l r h seen (summed term given (map (λ (f) (cons (car f) (* d (cdr f)))) factors) seen)))
+				((d (common (map cdr factors))) (l r h seen (summed Q term given (map (λ (f) (cons (car f) (* d (cdr f)))) factors) seen)))
 				(if (not h)
-					(lets ((t (less p n)) (x seen (plus-proof term n t seen))) (values (list 'yl_le_none (list 'Q (of n) (of p) (of t)) x) seen))
+					(lets ((t (less p n)) (x seen (plus-proof term n t seen))) (values (list 'yl_le_none (list Q (of n) (of p) (of t)) x) seen))
 					(lets
 						((n1 (scaled d n)) (p1 (scaled d p)) (f1 (merged p1 l)) (g (merged r n1)) (e (max 0 (- (car g) (car f1)))) (f (cons (+ e (car f1)) (cdr f1))) (t (less f g))
 							(x seen (plus-proof term p1 l seen)) (y seen (plus-proof term r n1 seen)) (z seen (plus-proof term g t seen)))
 						(if (and (= d 1) (= e 0))
-							(values (list 'yl_le_to (list 'Q (of n) (of p) (of l) (of r) (of t) (of g) (of f)) x y z h) seen)
+							(values (list 'yl_le_to (list Q (of n) (of p) (of l) (of r) (of t) (of g) (of f)) x y z h) seen)
 							(lets ((a seen (times-proof term d n seen)) (b seen (times-proof term d p seen)) (c seen (number-proof 'lt (list e d) seen)) (w seen (plus-proof term f1 (list e) seen)))
-								(values (list 'yl_le_div (list 'Q (num d) (num e) (of n) (of p) (of n1) (of p1) (of l) (of r) (of t) (of g) (of f) (of f1)) a b c x w y z h) seen)))))))
+								(values (list 'yl_le_div (list Q (num d) (num e) (of n) (of p) (of n1) (of p1) (of l) (of r) (of t) (of g) (of f) (of f1)) a b c x w y z h) seen)))))))
 		# `Q → A` by FACTORS that show that -1 isn't negative
-		(define (absurd-proof term given factors a seen)
-			(lets ((h seen (le-proof term given factors (list -1) seen)) (l seen (number-proof 'lt '(0 1) seen)))
-				(values (list 'yl_absurd (list 'Q a (num 1) (num 0)) l h) seen)))
+		(define (absurd-proof Q term given factors a seen)
+			(lets ((h seen (le-proof Q term given factors (list 1) (list 0) seen)) (l seen (number-proof 'lt '(0 1) seen)))
+				(values (list 'yl_absurd (list Q a (num 1) (num 0)) l h) seen)))
 ))

@@ -15,6 +15,14 @@ theorem yv_get_same (Q: wff) (M N S R: class) (m: $ Q → yi_memory M $) (n: $ Q
 theorem yv_word_is (Q: wff) (M R V W: class) (e: $ Q → V = W $) (h: $ Q → ya_word M R u8 V $): $ Q → ya_word M R u8 W $;
 
 --| Words as sums: a shift that loses nothing, and a word of memory, whose address becomes a sum too
+theorem yv_off (Q: wff) (R P L U: class) (r: $ Q → pNat R $) (p: $ Q → pNat P $) (l: $ pNat L $) (u: $ pNat U $) (h: $ Q → ¬ paLT R (pAdd P L) $) (k: $ Q → ¬ paLT (pAdd P U) R $): $ Q → ya_off R P L U $;
+theorem yv_width: $ pNat u40 ∧ (paLT mz u40 ∧ ¬ paLT u40 u40) $;
 theorem yv_word_shl (Q: wff) (W K C A U X Y Z: class) (u: $ pNat U $) (p: $ pow2 W = ms U $) (k: $ pNat K $) (c: $ pow2 K = C $) (z: $ yl_sum X U Z $)
   (a: $ Q → yb_bits W A $) (s: $ Q → yl_is (pMul A C) X Y $) (h: $ Q → yl_le Y Z $): $ Q → yl_is (yw_shl W K A) X Y $;
+theorem yv_above (Q: wff) (A B: class) (a: $ Q → pNat A $) (b: $ Q → pNat B $) (n: $ Q → ¬ A = B $) (h: $ Q → ¬ paLT A B $): $ Q → paLT B A $;
+theorem yv_is_here (Q: wff) (R S: class) (r: $ Q → yl_is R mz S $): $ Q → R = S $;
+theorem yv_get_at (Q: wff) (M R S: class) (r: $ Q → yl_is R mz S $): $ Q → yw_get M R = yw_get M S $;
+--| `P` is `N` and a multiple of `K`
+def yl_div (K N P: class) (.k: set): wff = $ ∃ k (finiteNat k ∧ pAdd N (pMul k K) = P) $;
+theorem yv_div_is (Q: wff) (K A B N P: class) (a: $ Q → yl_is A mz N $) (b: $ Q → yl_is B mz P $) (h: $ Q → yl_div K N P $): $ Q → yl_div K A B $;
 theorem yv_is_get (Q: wff) (M R S: class) (r: $ Q → yl_is R mz S $) (b: $ Q → yb_bits u40 (yw_get M R) $): $ Q → yl_is (yw_get M R) mz (yl_m u1 (yw_get M S) mz) $;
