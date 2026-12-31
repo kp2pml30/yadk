@@ -1,0 +1,49 @@
+import "raw-elf-ptredge.mm0";
+import "raw-elf-noncall.mm0";
+import "raw-elf-rows.mm0";
+import "../../amd64-bootstrap/proof/ops.mm0";
+
+--| A referenced block has a layout word that fits the machine address field
+theorem rbe_addrOk (W V L Ls Z: class) {i b w: set}:
+  $ yb_layout W L ∧ rbe_rows W V L Ls Z → abl_addrOk W L Ls $;
+
+theorem rbe_cutWord (G: wff) (W L M N C V Ls Z I J S D X Y: class) (s u g d c e t n i b R K: set) {x a z w h r k p q y: set}
+  (hs: $ G → s = ym_state g d c e t n i ∧ related (ym_step W L M) s u $)
+  (hi: $ G → i = yb_let (natv X) (sxd_op (sx_bWord Y)) b ∧ rbe_name X $)
+  (ht: $ G → sx_isNat Y $)
+  (hfit: $ G → ab_fits_op (sx_bWord Y) Z D = sx_True $)
+  (hc: $ G → rbe_Chunk V Ls I (bl_op S (sx_bWord Y)) J ∧
+    rbe_Code W V L Ls Z b (bl_after S X (sx_bWord Y)) (sx_Cons (sx_bind X (ab_ty (sx_bWord Y) D)) D) J $)
+  (hr: $ G → abl_regsOk S ∧ abl_now N V Ls (sx_arg1 S) g M R K $)
+  (hw: $ G → sx_isList sxt_Bind D ∧ abl_widths D g $)
+  (hf: $ G → abl_set N V Ls sx_Nil K $)
+  (hchild: $ (G ∧ (((related (ym_step W L M) s u ∧
+    ((s = ym_state g d c e t n i ∧ i = yb_let (natv X) (sxd_op (sx_bWord Y)) b) ∧ (a = natv Y ∧ rbe_wordFx g d a z w h))) ∧
+    (u = ym_state (yb_set g (natv X) (pr (yb_bv u40) w)) (ym_deps_set d (natv X) h) c e t n b ∧
+      rbe_Code W V L Ls Z b (bl_after S X (sx_bWord Y)) (sx_Cons (sx_bind X (ab_ty (sx_bWord Y) D)) D) J)) ∧
+    (abl_regsOk (bl_after S X (sx_bWord Y)) ∧ (sx_isList sxt_Bind (sx_Cons (sx_bind X (ab_ty (sx_bWord Y) D)) D) ∧
+      abl_widths (sx_Cons (sx_bind X (ab_ty (sx_bWord Y) D)) D) (yb_set g (natv X) (pr (yb_bv u40) w)))))) ∧
+    (abl_now N V Ls (sx_arg1 (bl_after S X (sx_bWord Y))) (yb_set g (natv X) (pr (yb_bv u40) w)) M r k ∧
+      (abl_set N V Ls sx_Nil k ∧ (pNat p ∧ p = x_addr J))) → abl_go N C p r k $):
+  $ G → abl_go N C (x_addr I) R K $;
+
+theorem rbe_cutAddr (G: wff) (W L M N C V Ls Z I J S D X Y: class) (s u g d c e t n i b R K: set) {x a z f w r k p q y i1 b1 w1: set}
+  (hs: $ G → s = ym_state g d c e t n i ∧ related (ym_step W L M) s u $)
+  (hi: $ G → i = yb_let (natv X) (sxd_op (sx_bAddr Y)) b ∧ rbe_name X $)
+  (ht: $ G → sx_isNat Y $)
+  (hfit: $ G → ab_fits_op (sx_bAddr Y) Z D = sx_True $)
+  (hl: $ G → yb_layout W L ∧ rbe_rows W V L Ls Z $)
+  (hc: $ G → rbe_Chunk V Ls I (bl_op S (sx_bAddr Y)) J ∧
+    rbe_Code W V L Ls Z b (bl_after S X (sx_bAddr Y)) (sx_Cons (sx_bind X (ab_ty (sx_bAddr Y) D)) D) J $)
+  (hr: $ G → abl_regsOk S ∧ abl_now N V Ls (sx_arg1 S) g M R K $)
+  (hw: $ G → sx_isList sxt_Bind D ∧ abl_widths D g $)
+  (hf: $ G → abl_set N V Ls sx_Nil K $)
+  (hchild: $ (G ∧ (((related (ym_step W L M) s u ∧
+    ((s = ym_state g d c e t n i ∧ i = yb_let (natv X) (sxd_op (sx_bAddr Y)) b) ∧ (a = natv Y ∧ rbe_addrFx W L a z f w))) ∧
+    (u = ym_state (yb_set g (natv X) (pr (yb_code z) w)) (ym_deps_set d (natv X) empty_class) c e t n b ∧
+      rbe_Code W V L Ls Z b (bl_after S X (sx_bAddr Y)) (sx_Cons (sx_bind X (ab_ty (sx_bAddr Y) D)) D) J)) ∧
+    (abl_regsOk (bl_after S X (sx_bAddr Y)) ∧ (sx_isList sxt_Bind (sx_Cons (sx_bind X (ab_ty (sx_bAddr Y) D)) D) ∧
+      abl_widths (sx_Cons (sx_bind X (ab_ty (sx_bAddr Y) D)) D) (yb_set g (natv X) (pr (yb_code z) w)))))) ∧
+    (abl_now N V Ls (sx_arg1 (bl_after S X (sx_bAddr Y))) (yb_set g (natv X) (pr (yb_code z) w)) M r k ∧
+      (abl_set N V Ls sx_Nil k ∧ (pNat p ∧ p = x_addr J))) → abl_go N C p r k $):
+  $ G → abl_go N C (x_addr I) R K $;
