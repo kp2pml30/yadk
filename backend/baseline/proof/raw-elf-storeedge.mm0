@@ -1,0 +1,20 @@
+import "raw-elf-forgetedge.mm0";
+
+--| Only an ordered access needs the full width as its alignment
+def rbe_accessActions (T P K L O Y D A C W N: class) (.i .v .b .x: set): wff = $
+  (O = ord_na ∧ N = K ∧ W = relationClass i v (word_below K i ∧
+    ∃ b ∃ x (x = Y ∧ word_octet x i b ∧ v = ym_action (ym_label T (ym_octet (pAdd P i)) O b) D A C))) ∨
+  ((¬ O = ord_na ∧ L = K) ∧ N = u1 ∧ W = bytes_one (ym_action (ym_label T (ym_word P K) O Y) D A C)) $;
+theorem rbe_accessCases (T P K L O Y D A C W N: class):
+  $ ym_access P K L O ∧ ym_actions T P K O Y D A C W N → rbe_accessActions T P K L O Y D A C W N $;
+
+def rbe_storeFx (M G D C A K L B O P Y W N: class): wff = $
+  ((yb_at G A (yb_bv u40) P ∧ yb_at G B (yb_bv (pMul u8 K)) Y) ∧ yb_bits (pMul u8 K) Y) ∧
+  (ym_access P K L O ∧ ym_mapped M P K ∧ ym_store_order O) ∧
+  (ym_actions kind_write P K O Y (ym_deps D B) (ym_deps D A) C W N ∧
+    rbe_accessActions kind_write P K L O Y (ym_deps D B) (ym_deps D A) C W N) $;
+
+--| The actual successor keeps the bindings and appends the writes with their dependencies
+theorem rbe_invertStore (W L M: class) (s u g d c e t n i a k l b o j: set) {p y w m: set}:
+  $ (s = ym_state g d c e t n i ∧ related (ym_step W L M) s u) ∧ i = yb_do (ym_store a k l b o) j →
+    ∃ p ∃ y ∃ w ∃ m (rbe_storeFx M g d c a k l b o p y w m ∧ u = ym_state g d c e (bytes_cat t n w) (pAdd n m) j) $;
