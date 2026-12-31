@@ -259,7 +259,7 @@
 				(run #"i = u8 → q_good X q → reaches (yq_acts (q_word X)) q z → q_good X z" q_run)
 				(one #"j = u2 → i = u8 → a = mz → b = raw_mem → c = mz → q = pair mz (pair raw_mem mz) → z = pair u2 (pair m h) → reaches (yq_acts (q_word X)) q z → X = u1" (by taut start last cg cg1 t t1 n n1 run))
 				(ax_mp raw_set2 (!! eex j one))))
-		(theorem F pub raw_load_value ((X s m h g d c e k q z set)) #"q = pair mz (pair raw_mem mz) → z = pair u2 (pair m h) → s = ym_state g d c e (q_word X) u2 k → yq_at (raw_prog raw_block) raw_layout mz raw_mem s m h → X = u1"
+		(theorem F q_load_value ((X s m h g d c e k q z set)) #"q = pair mz (pair raw_mem mz) → z = pair u2 (pair m h) → s = ym_state g d c e (q_word X) u2 k → yq_at (raw_prog raw_block) raw_layout mz raw_mem s m h → X = u1"
 			(proof
 				(hm #"is_set raw_mem" (ax_mp empty_is_set ym_adjoin_set))
 				(go #"q = pair mz (pair raw_mem mz) → z = pair r9 (pair m h) → s = ym_state g d c e W9 r9 k → yq_at (raw_prog raw_block) raw_layout B9 raw_mem s m h → reaches (yq_acts W9) q z" (yq_at_reaches hm))
@@ -275,4 +275,39 @@
 				(one #"W9 = q_word X → B9 = mz → c1 = mz → b = raw_mem → a = mz → i = u8 → r9 = u2 → q = pair mz (pair raw_mem mz) → z = pair u2 (pair m h) → s = ym_state g d c e (q_word X) u2 k → yq_at (raw_prog raw_block) raw_layout mz raw_mem s m h → X = u1" (by taut ew cw cr cb ez es done go cg9 cg10))
 				(hw #"is_set (q_word X)" (ax_mp (ax_mp empty_is_set ym_adjoin_set) ym_adjoin_set))
 				(ax_mp raw_set2 (!! eex r9 (ax_mp raw_set8 (!! eex i (ax_mp raw_set0 (!! eex a (ax_mp hm (!! eex b (ax_mp raw_set0 (!! eex c1 (ax_mp raw_set0 (!! eex B9 (ax_mp hw (!! eex W9 one))))))))))))))))
-))
+		(theorem F pub raw_load_value ((X s m h g d c e k set))
+			#"s = ym_state g d c e (q_word X) u2 k → yq_at (raw_prog raw_block) raw_layout mz raw_mem s m h → X = u1"
+			(proof
+				(a #"q = pair mz (pair raw_mem mz) → z = pair u2 (pair m h) → s = ym_state g d c e (q_word X) u2 k → yq_at (raw_prog raw_block) raw_layout mz raw_mem s m h → X = u1" q_load_value)
+				(ax_mp ym_pair_set (!! eex z (ax_mp ym_pair_set (!! eex q a))))))
+		(theorem F q_stuck ((P L class) (s0 m0 h0 v2 set))
+			#"ym_stuck P L m0 s0 → ¬ related (yq_step P L) (pair s0 (pair m0 h0)) v2"
+			(proof
+				(sx #"related (yq_step P L) v1 v2 ↔ ∃ s ∃ m ∃ h ∃ u ∃ n ∃ j (((v1 = pair s (pair m h) ∧ v2 = pair u (pair n j)) ∧ related (ym_step P L m) s u) ∧ ∃ w ∃ i ∃ q ∃ z (((∃ g ∃ d ∃ c ∃ e ∃ v ∃ k s = ym_state g d c e v i k) ∧ (∃ g ∃ d ∃ c ∃ e ∃ v ∃ k (u = ym_state g d c e w v k ∧ z = pair v (pair n j)))) ∧ (q = pair i (pair m h) ∧ reaches (yq_acts w) q z)))" (!! q_step_is x y s m h u n j w i q z g d c e v k))
+				(t #"v1 = pair s0 (pair m0 h0) → v1 = pair s (pair m h) → pair s0 (pair m0 h0) = pair s (pair m h)" (exp (mEqTrd (opsSym anl) anr)))
+				(p #"pair s0 (pair m0 h0) = pair s (pair m h) → s0 = s ∧ pair m0 h0 = pair m h" (ym_pair_sets ym_pair_set ym_pair_set))
+				(r #"pair m0 h0 = pair m h → m0 = m" ym_pair_left)
+				(cg #"s0 = s ∧ m0 = m → (related (ym_step P L m0) s0 u ↔ related (ym_step P L m) s u)" (by congr))
+				(df #"ym_stuck P L m0 s0 → ¬ (∃ u related (ym_step P L m0) s0 u) ∧ ¬ (∃ g ∃ d ∃ c ∃ e ∃ v ∃ k s0 = ym_state g d c e v k mz)" Lid)
+				(st #"ym_stuck P L m0 s0 → ¬ (∃ u related (ym_step P L m0) s0 u)" (by taut df))
+				(ex #"related (ym_step P L m0) s0 u → ∃ u related (ym_step P L m0) s0 u" (!! iex u))
+				(a #"(((v1 = pair s (pair m h) ∧ v2 = pair u (pair n j)) ∧ related (ym_step P L m) s u) ∧ ∃ w ∃ i ∃ q ∃ z (((∃ g ∃ d ∃ c ∃ e ∃ v ∃ k s = ym_state g d c e v i k) ∧ (∃ g ∃ d ∃ c ∃ e ∃ v ∃ k (u = ym_state g d c e w v k ∧ z = pair v (pair n j)))) ∧ (q = pair i (pair m h) ∧ reaches (yq_acts w) q z))) → v1 = pair s0 (pair m0 h0) → ¬ ym_stuck P L m0 s0" (by taut t p r cg st ex))
+				(b #"∃ s ∃ m ∃ h ∃ u ∃ n ∃ j (((v1 = pair s (pair m h) ∧ v2 = pair u (pair n j)) ∧ related (ym_step P L m) s u) ∧ ∃ w ∃ i ∃ q ∃ z (((∃ g ∃ d ∃ c ∃ e ∃ v ∃ k s = ym_state g d c e v i k) ∧ (∃ g ∃ d ∃ c ∃ e ∃ v ∃ k (u = ym_state g d c e w v k ∧ z = pair v (pair n j)))) ∧ (q = pair i (pair m h) ∧ reaches (yq_acts w) q z))) → v1 = pair s0 (pair m0 h0) → ¬ ym_stuck P L m0 s0" (!! eex s (!! eex m (!! eex h (!! eex u (!! eex n (!! eex j a)))))))
+				(cx #"v1 = pair s0 (pair m0 h0) → (related (yq_step P L) v1 v2 ↔ related (yq_step P L) (pair s0 (pair m0 h0)) v2)" (by congr))
+				(f #"v1 = pair s0 (pair m0 h0) → ym_stuck P L m0 s0 → ¬ related (yq_step P L) (pair s0 (pair m0 h0)) v2" (by taut sx b cx))
+				(ax_mp ym_pair_set (!! eex v1 f))))
+		(theorem F q_at_rest ((P L M B class) (hm #"is_set M")) #"pr B (pr mz raw_block) ∈ P → q_here P L M B raw_names0 empty_class empty_class mz empty_class mz raw_rest M mz"
+			'(!! q_consts u q z n0 j t m0 h4 g d0 c0 e0 v i k0 f0 l o a1 w r0 b0 x v2 v3 g1 d1 c1 e4 k1 x1 y1 s1 m1 h1 uu1 n1 j1 w1 i1 q1 z1 s2 m2 h2 q2 z2 q3 h0 hm))
+		(theorem F pub raw_unmapped_stuck ((P L B class) (bound s m h y set))
+			#"pr B (pr mz raw_block) ∈ P → ∃ s ∃ m ∃ h (((s = ym_state raw_names0 empty_class empty_class mz empty_class mz raw_rest ∧ m = empty_class ∧ h = mz) ∧ yq_at P L B empty_class s m h) ∧ ¬ ∃ y related (yq_step P L) (pair s (pair m h)) y)"
+			(proof
+				(a #"pr B (pr mz raw_block) ∈ P → q_here P L empty_class B raw_names0 empty_class empty_class mz empty_class mz raw_rest empty_class mz" (q_at_rest empty_is_set))
+				(d #"q_here P L empty_class B raw_names0 empty_class empty_class mz empty_class mz raw_rest empty_class mz → ∃ s ∃ m ∃ h ((s = ym_state raw_names0 empty_class empty_class mz empty_class mz raw_rest ∧ m = empty_class ∧ h = mz) ∧ yq_at P L B empty_class s m h)" Lid)
+				(r #"s = ym_state raw_names0 empty_class empty_class mz empty_class mz raw_rest → ym_stuck P L empty_class s" raw_rest_stuck)
+				(c #"m = empty_class → (ym_stuck P L m s ↔ ym_stuck P L empty_class s)" (by congr))
+				(n #"ym_stuck P L m s → ¬ related (yq_step P L) (pair s (pair m h)) y" q_stuck)
+				(b #"related (yq_step P L) (pair s (pair m h)) y → ¬ ym_stuck P L m s" (by taut n))
+				(e #"∃ y related (yq_step P L) (pair s (pair m h)) y → ¬ ym_stuck P L m s" (!! eex y b))
+				(f #"(s = ym_state raw_names0 empty_class empty_class mz empty_class mz raw_rest ∧ m = empty_class ∧ h = mz) ∧ yq_at P L B empty_class s m h → ((s = ym_state raw_names0 empty_class empty_class mz empty_class mz raw_rest ∧ m = empty_class ∧ h = mz) ∧ yq_at P L B empty_class s m h) ∧ ¬ ∃ y related (yq_step P L) (pair s (pair m h)) y" (by taut r c e))
+				(k #"∃ s ∃ m ∃ h ((s = ym_state raw_names0 empty_class empty_class mz empty_class mz raw_rest ∧ m = empty_class ∧ h = mz) ∧ yq_at P L B empty_class s m h) → ∃ s ∃ m ∃ h (((s = ym_state raw_names0 empty_class empty_class mz empty_class mz raw_rest ∧ m = empty_class ∧ h = mz) ∧ yq_at P L B empty_class s m h) ∧ ¬ ∃ y related (yq_step P L) (pair s (pair m h)) y)" (!! eximi s (!! eximi m (!! eximi h f))))
+				(by taut a d k)))))

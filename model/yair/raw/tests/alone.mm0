@@ -4,5 +4,8 @@ import "../prefix.mm0";
 --| The store and the load with the proposed result X
 def q_word (X: class): class = $ adjoin_class (adjoin_class empty_class (pair mz (ym_action (ym_label kind_write (ym_octet u8) ord_na u1) empty_class empty_class empty_class))) (pair u1 (ym_action (ym_label kind_read (ym_octet u8) ord_na X) empty_class empty_class empty_class)) $;
 --| Only the written octet can be read
-theorem raw_load_value (X s m h g d c e k q z: set):
-  $ q = pair mz (pair raw_mem mz) → z = pair u2 (pair m h) → s = ym_state g d c e (q_word X) u2 k → yq_at (raw_prog raw_block) raw_layout mz raw_mem s m h → X = u1 $;
+theorem raw_load_value (X s m h g d c e k: set):
+  $ s = ym_state g d c e (q_word X) u2 k → yq_at (raw_prog raw_block) raw_layout mz raw_mem s m h → X = u1 $;
+--| With no mapped memory the thread reaches the store and cannot step
+theorem raw_unmapped_stuck (P L B: class) {s m h y: set}:
+  $ pr B (pr mz raw_block) ∈ P → ∃ s ∃ m ∃ h (((s = ym_state raw_names0 empty_class empty_class mz empty_class mz raw_rest ∧ m = empty_class ∧ h = mz) ∧ yq_at P L B empty_class s m h) ∧ ¬ ∃ y related (yq_step P L) (pair s (pair m h)) y) $;
