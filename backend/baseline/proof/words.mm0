@@ -1,0 +1,32 @@
+import "../../../model/yair/raw/eight.mm0";
+import "../../../model/yair/raw/values.mm0";
+import "../../../model/yair/raw/names.mm0";
+
+--| Terms for the words that ops give when nothing more is known of them
+--| The member of `P`, if it has just 1
+def yw_the (P: class) (.x .y: set): class = $ {y | ∃ x (x ∈ P ∧ y ∈ x)} $;
+--| The word of the 8 octets of `M` at `R`
+def yw_get (M R: class) (.z: set): class = $ yw_the {z | ya_word M R u8 z} $;
+--| What the ops give, of `W` bits or 1 bit. `K` is a constant
+def yw_add (W X Y: class) (.z: set): class = $ yw_the {z | yb_bits W z ∧ yv_add W X Y z} $;
+def yw_sub (W X Y: class) (.z: set): class = $ yw_the {z | yb_bits W z ∧ yv_sub W X Y z} $;
+def yw_eq (W X Y: class) (.z: set): class = $ yw_the {z | yb_bits u1 z ∧ yv_eq W X Y z} $;
+def yw_ltu (W X Y: class) (.z: set): class = $ yw_the {z | yb_bits u1 z ∧ yv_ltu W X Y z} $;
+def yw_shl (W K X: class) (.z: set): class = $ yw_the {z | yb_bits W z ∧ yv_shl W K X z} $;
+def yw_lshr (W K X: class) (.z: set): class = $ yw_the {z | yb_bits W z ∧ yv_lshr W K X z} $;
+def yw_trunc (W K X: class) (.z: set): class = $ yw_the {z | yb_bits K z ∧ yv_trunc W K X z} $;
+--| `L` gives each block of `P` 1 word, and the word of the block `B`
+def yw_links (P L: class) (.b .k .w: set): wff = $ (yi_env P ∧ yi_env L) ∧ ∀ b ∀ k (pr b k ∈ P → ∃ w (yb_bits u40 w ∧ pr b w ∈ L)) $;
+def yw_word (L B: class) (.z: set): class = $ yw_the {z | yb_bits u40 z ∧ pr B z ∈ L} $;
+
+theorem yw_get_is (M R: class): $ yi_memory M ∧ ya_area M R u8 → ya_word M R u8 (yw_get M R) $;
+theorem yw_add_is (W X Y: class): $ yb_bits W X ∧ yb_bits W Y → yb_bits W (yw_add W X Y) ∧ yv_add W X Y (yw_add W X Y) $;
+theorem yw_shl_is (W K X: class): $ yb_bits W X ∧ pNat K → yb_bits W (yw_shl W K X) ∧ yv_shl W K X (yw_shl W K X) $;
+theorem yw_trunc_is (W K X: class): $ (yb_bits W X ∧ yb_bits K mz) ∧ ¬ paLT W K → yb_bits K (yw_trunc W K X) ∧ yv_trunc W K X (yw_trunc W K X) $;
+theorem yw_sub_is (W X Y: class): $ yb_bits W X ∧ yb_bits W Y → yb_bits W (yw_sub W X Y) ∧ yv_sub W X Y (yw_sub W X Y) $;
+--| A difference that is known
+theorem yw_sub_known (W X Y Z: class): $ (yb_bits W X ∧ yb_bits W Y) ∧ (yb_bits W Z ∧ pAdd Z Y = X) → yw_sub W X Y = Z $;
+theorem yw_lshr_is (W K X: class): $ yb_bits W X ∧ (pNat K ∧ paLT mz (pow2 K)) → yb_bits W (yw_lshr W K X) ∧ yv_lshr W K X (yw_lshr W K X) $;
+theorem yw_eq_is (W X Y: class): $ yb_bits u1 (yw_eq W X Y) ∧ yv_eq W X Y (yw_eq W X Y) $;
+theorem yw_ltu_is (W X Y: class): $ yb_bits u1 (yw_ltu W X Y) ∧ yv_ltu W X Y (yw_ltu W X Y) $;
+theorem yw_word_is (P L B S: class) (hb: $ is_set B $) (hs: $ is_set S $): $ yw_links P L ∧ pr B S ∈ P → yb_bits u40 (yw_word L B) ∧ pr B (yw_word L B) ∈ L $;
