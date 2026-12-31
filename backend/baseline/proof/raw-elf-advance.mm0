@@ -1,0 +1,17 @@
+import "raw-elf-exclude.mm0";
+import "../../../model/yair/raw/pack.mm0";
+
+--| The path consumes the suffix of the successor log between the two counts
+theorem rbe_advance (P L B M: class) (v m h u n r a d c e w i k f j o p y l b q z: set):
+  $ (yq_at P L B M v m h ∧ related (ym_step P L m) v u) ∧
+    (v = ym_state a d c e w i k ∧ u = ym_state f j o p y l b) →
+    q = pair i (pair m h) ∧ z = pair l (pair n r) ∧ reaches (yq_acts y) q z → yq_at P L B M u n r $;
+theorem rbe_quiet (P L B M: class) (v m h u a d c e w i k f j o p b: set):
+  $ (yq_at P L B M v m h ∧ related (ym_step P L m) v u) ∧
+    (v = ym_state a d c e w i k ∧ u = ym_state f j o p w i b) → yq_at P L B M u m h $;
+
+--| The successor flag is unrestricted, including on a failed obligation
+theorem rbe_quietSafe (P M: class) (l t r v m h u a d c e w i k f j o p b: set) (hm: $ is_set M $):
+  $ ym_wf P (adjoin_class empty_class (pair t r)) M ∧ yb_layout P l ∧ ¬ ym_ub P (adjoin_class empty_class (pair t r)) M →
+    (yq_at P l r M v m h ∧ related (ym_step P l m) v u) ∧
+    (v = ym_state a d c e w i k ∧ u = ym_state f j o p w i b) → ¬ ym_wrong u $;
