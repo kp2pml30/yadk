@@ -84,6 +84,12 @@ behind `enter`, which refuses output that is longer than `longest`, and `ll_shor
 Taken as given: 8 octets at each site are mapped, also at the last one (4 behind the output); the item isn't in the output and not in the entry; the address of a block is below 2^32; and
 for `sink-arm`, that the record of the branch has a site of `S`. **Nothing is said of paths that don't end**: `yk_until` is partial correctness
 
+## From the input to the code
+
+`loop-state` has the invariant of the loop, `lc_next`: definitions only, nothing is proved of them yet. It says what holds at the start of `next` beside layer 1: the input that is left as a
+part of `br_program`, the registers and labels as `rl_regs` and `ll_state`, the open branches by their records, and the open statement `lc_open`: in each finished file that fits the output
+so far, all blocks that were seen have their `rbe_row`, if what is still to be written gets its `rbe_Code`
+
 ## What holds at a block
 
 The facts of `shape-facts.scm` are on sums of the parameters, the words of memory at such a sum (`(W . SUM)`) and the ends of the parts of memory: the arena, `Blocks`, `Opens`,

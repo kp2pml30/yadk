@@ -1,0 +1,131 @@
+import "labels-end.mm0";
+import "raw-elf.mm0";
+import "raw-elf-intro.mm0";
+import "records.mm0";
+
+--| What holds between 2 records, at the start of `next`, beside what layer 1 has. The letters are the same in all of this file:
+--| `O` the `Y` octets of the input, `W` their program with `natv Z` blocks, `F` the set of all of them; `A` the arena, `H` the output, `B` what an address in the ELF is more than in
+--| memory, `C` the entries of the blocks, `U` the records of the open branches, `J` the changes; `M` the memory; `E` a finished file and `Ls` its labels
+--| Ghosts: `N` branches are open and `V` has their 2nd arms; `S` the sites, `D` the blocks that were seen; `P` octets of the input were read and `I` octets of the output are there
+
+--| 1. The input that is left
+def lc_derives (O W X: class): wff = $ sx_ind (br_rule O W) X $;
+--| A 2nd arm: the body `K` at `P` in the input, behind the blocks `D`, whose names have the types `G`; its code starts with the registers `R` and the widths `X`
+def lc_arm (K G R X P D: class): class = $ pair (pair K G) (pair (pair R X) (pair P D)) $;
+--| `V` has 1 for each number below `N` and nothing else; the outermost branch is 0
+def lc_waiting (V N: class) (.i .y .z .k .g .r .x .p .d: set): wff = $ (is_set V ∧ pNat N) ∧
+  (∀ i ∀ y (pair i y ∈ V → word_below N i ∧ ∀ z (pair i z ∈ V → z = y)) ∧ ∀ i (word_below N i → ∃ k ∃ g ∃ r ∃ x ∃ p ∃ d pair i (lc_arm k g r x p d) ∈ V)) $;
+--| Behind the end of a body at `P` in `N` open branches: blocks up to the 2nd arm of the last one, or to the end of the input
+def lc_after (O W Y F V N P D: class) (.i .k .g .r .x .p .d: set): wff = $ (N = mz ∧ lc_derives O W (br_is_blocks P D Y F)) ∨
+  ∃ i ∃ k ∃ g ∃ r ∃ x ∃ p ∃ d ((N = ms i ∧ pair i (lc_arm k g r x p d) ∈ V) ∧ lc_derives O W (br_is_blocks P D p d)) $;
+--| At `P` there is the body `K`, or the rest of one, and behind it what `lc_after` says
+def lc_body (O W Y F V N K G P D: class) (.q .e: set): wff = $ ∃ q ∃ e (lc_derives O W (br_is_body P D G K q e) ∧ lc_after O W Y F V N q e) $;
+--| Each 2nd arm is there in the input, in the branches that are open around its own
+def lc_arms_read (O W Y F V: class) (.i .k .g .r .x .p .d: set): wff =
+  $ ∀ i ∀ k ∀ g ∀ r ∀ x ∀ p ∀ d (pair i (lc_arm k g r x p d) ∈ V → lc_body O W Y F V i k g p d) $;
+
+--| 2. Finished files
+--| The addresses that `Ls` has for the blocks, as `ll_fits` takes them and as a layout
+def lc_labels (Ls Z: class) (.t .l: set): class = $ {t | ∃ l ((sx_isNat l ∧ paLT (natv l) (natv Z)) ∧ t = pair (natv l) (natv (bl_address (ab_quad_at Ls l))))} $;
+def lc_layout (Ls Z: class) (.t .l: set): class = $ {t | ∃ l ((sx_isNat l ∧ paLT (natv l) (natv Z)) ∧ t = pr (natv l) (natv (bl_address (ab_quad_at Ls l))))} $;
+--| The octets for the length of the code, which only `sink-finish` writes
+def lc_sizes (I: class): wff = $ ¬ paLT I blf_elf_code_size ∧ paLT I blf_elf_code_align $;
+--| `X` has the file at `H`, but for these octets
+def lc_loaded (E H X: class) (.i .b: set): wff = $ ∀ i ∀ b (pNat i ∧ ¬ lc_sizes i → (pr (pAdd H i) b ∈ X ↔ pr i b ∈ E)) $;
+--| The file and its labels fit the output so far: `ll_fits`, and it is as long as this or longer and ends before `elf_codeEnd`, as do its labels
+def lc_file (M A H B C Z S E Ls: class) (.l .v .x: set): wff = $
+  ((x_seq E ∧ (¬ paLT (pAdd H (x_len E)) (yp_field M A blf_pos) ∧ paLT (x_addr (x_len E)) elf_codeEnd)) ∧
+    ((sx_isLabels Ls ∧ abs_lb Ls) ∧ ∀ l ∀ v (pair l v ∈ lc_labels Ls Z → paLT v elf_codeEnd))) ∧
+  ∃ x (lc_loaded E H x ∧ ll_fits M H (yp_field M A blf_pos) B C (natv Z) S x (lc_labels Ls Z)) $;
+--| What `head` wrote: all of `elf_file` and `rbe_entry` that is in the octets, but for the lengths
+def lc_head (E: class): wff = $ (elf_header E ∧ abp_kPro E elf_entry) ∧ (elf_segment E u40 (Tb0 (Tb1 u1)) elf_cells mz u10000 ∧
+  (((x_elfWord E x_elf78 = u1 ∧ x_elfWord E (pAdd x_elf78 u4) = Tb1 u2) ∧ (x_elfQuad E (pAdd x_elf78 u8) = mz ∧ x_elfQuad E (pAdd x_elf78 u10) = u400000)) ∧
+    (x_elfQuad E (pAdd x_elf78 (pAdd u10 u8)) = u400000 ∧ x_elfQuad E (pAdd x_elf78 (pAdd u20 u10)) = u1000))) $;
+
+--| 3. What is said of each file that fits
+def lc_nodes (W E Ls Z: class): class = $ rbe_Derived W E (lc_layout Ls Z) Ls Z $;
+--| The jump of the branch at `T` reaches the code of its 2nd arm. It has its 4 octets at `quad`, 2 behind its start
+def lc_arm_code (W M H Z T K R X E Ls: class) (.j .k: set): wff = $ ∀ j (pNat j ∧ yw_get M (pAdd T blf_branch_quad) = pAdd H (pAdd j u2) →
+  ∃ k (pNat k ∧ (rbe_Rel E (x_addr j) u2 (x_addr k) ∧ rbe_node K R X k ∈ lc_nodes W E Ls Z))) $;
+def lc_record_at (U I: class): class = $ pAdd U (pMul I blc_size_branch) $;
+def lc_arms_code (W M H U Z V E Ls: class) (.i .k .g .r .x .p .d: set): wff =
+  $ ∀ i ∀ k ∀ g ∀ r ∀ x ∀ p ∀ d (pair i (lc_arm k g r x p d) ∈ V → lc_arm_code W M H Z (lc_record_at U i) k r x E Ls) $;
+--| The blocks that were seen are in the file
+def lc_rows (W E Ls Z D: class) (.b .x: set): wff = $ ∀ b ∀ x (pr b x ∈ W ∧ pr b mz ∈ D → rbe_row W E (lc_layout Ls Z) Ls Z (pr b x)) $;
+--| **The open statement:** in each file that fits, if the nodes `T` have their code, i.e. what is to be written at `pos`, and all 2nd arms too, then so have all blocks that were seen
+def lc_open (W M A H B C U Z S V D T: class) (.e .l: set): wff = $ ∀ e ∀ l (lc_file M A H B C Z S e l →
+  lc_head e ∧ (T ⊆ lc_nodes W e l Z ∧ lc_arms_code W M H U Z V e l → lc_rows W e l Z D)) $;
+
+--| 4. Registers and types
+--| `X` has the widths of the names that `G` has, 0 for an address in the code
+def lc_types (G X: class) (.n .t .s: set): wff = $ sx_isList sxt_Bind X ∧
+  ∀ n ∀ t (sx_isNat n ∧ pr (natv n) t ∈ G → t = yb_bv (natv (ab_width X n)) ∨ (∃ s t = yb_code s ∧ natv (ab_width X n) = mz)) $;
+--| `R` is an entry of `changes` from `T` up to `N`
+def lc_change (T N R: class): wff = $ yl_div blc_size_change T R ∧ paLT R N $;
+--| The place at `R` had the words `K` and `L` when the changes went up to `T`; now they go up to `N`: the first change behind `T` has them, or no one changed it
+def lc_was (M T N R K L: class) (.e .f: set): wff = $
+  ∃ e (((lc_change T N e ∧ yw_get M e = R) ∧ (yw_get M (pAdd e blf_change_what) = K ∧ yw_get M (pAdd e blf_change_value) = L)) ∧
+    ∀ f (lc_change T N f ∧ yw_get M f = R → ¬ paLT f e)) ∨
+  (∀ f (lc_change T N f → ¬ yw_get M f = R) ∧ (yw_get M R = K ∧ yw_get M (pAdd R u8) = L)) $;
+--| The places at that time were `X`, where the generation was `L`. With `T` for `N` and the `gen` of now this is `rl_places`
+def lc_places (M A T N L X: class) (.x .k .v: set): wff = $ (sx_isPlaces X ∧ paLT L u1000000000000) ∧
+  ∀ x ∀ k ∀ v ((sx_isNat x ∧ paLT (natv x) u1000) ∧ lc_was M T N (yp_place_of A (natv x)) k v →
+    rl_place (ws_if (yw_lshr u40 u10 k = L) (yw_trunc u40 u10 k) mz) v (bl_place X x)) $;
+--| The record at `T` has the queue `Q`, from its first slot on
+def lc_ring (M T Q: class) (.i .s: set): wff = $ natv (list_len Q) = Tb0 (Tb0 (Tb1 u1)) ∧
+  ∀ i ∀ s (pr i s ∈ sxd_elems Q → rl_slot (yw_get M (pAdd (pAdd T blf_branch_ring) (pMul i u8))) s) $;
+--| The 2nd arm of the branch at `T` starts with the registers `R`: those before the branch, where the name of a fused comparison is 0
+def lc_record (M A T R: class) (.r .x: set): wff = $ ∃ r (
+  (rbe_Regs r ∧ (lc_places M A (yw_get M T) (yp_field M A blf_change) (yw_get M (pAdd T blf_branch_gen)) (sx_arg1 r) ∧ lc_ring M T (sx_arg2 r))) ∧
+  ((yw_get M (pAdd T blf_branch_fused) = mz ∧ R = r) ∨
+    ∃ x (rbe_name x ∧ (yw_get M (pAdd T blf_branch_fused) = ms (natv x) ∧ R = bl_set r x (sx_pConst sx_Z))))) $;
+def lc_records (M A U V: class) (.i .k .g .r .x .p .d: set): wff =
+  $ ∀ i ∀ k ∀ g ∀ r ∀ x ∀ p ∀ d (pair i (lc_arm k g r x p d) ∈ V → lc_record M A (lc_record_at U i) r ∧ lc_types g x) $;
+--| No generation is above `last-block`, also none that `undo` brings back; and that has had 64 octets of the input for each
+def lc_gens (M A U J N P: class) (.x .e .i: set): wff = $
+  (¬ paLT P (pMul blc_size_record (yp_field M A blf_last_block)) ∧ ¬ paLT (yp_field M A blf_last_block) (yp_field M A blf_gen)) ∧
+  (∀ x (word_below u1000 x → ¬ paLT (yp_field M A blf_last_block) (yw_lshr u40 u10 (yw_get M (yp_place_of A x)))) ∧
+    (∀ e (lc_change J (yp_field M A blf_change) e → ¬ paLT (yp_field M A blf_last_block) (yw_lshr u40 u10 (yw_get M (pAdd e blf_change_what)))) ∧
+      ∀ i (word_below N i → ¬ paLT (yp_field M A blf_last_block) (yw_get M (pAdd (lc_record_at U i) blf_branch_gen))))) $;
+
+--| 5. Labels
+--| The sites that no block has are those of the open branches: `quad` of each, for its number behind the blocks
+def lc_sites (M U Z S N: class) (.p .l .k .i: set): wff = $
+  ∀ p ∀ l ∀ k (pair p (pair l k) ∈ S → paLT l (natv Z) ∨ ∃ i (word_below N i ∧ (l = pAdd (natv Z) i ∧ p = yw_get M (pAdd (lc_record_at U i) blf_branch_quad)))) ∧
+  ∀ i (word_below N i → pair (yw_get M (pAdd (lc_record_at U i) blf_branch_quad)) (pair (pAdd (natv Z) i) mz) ∈ S) $;
+--| The blocks `D` are in `W` and have their addresses, each its own: up to that of `pos`, and below it where no body is open, i.e. where `K` is 0
+def lc_known (W M C Z D I K: class) (.l .m .v .x: set): wff = $
+  ∀ l (pr l mz ∈ D → (∃ x pr l x ∈ W ∧ ∃ v ll_set (ll_entry M C l) v)) ∧
+  ∀ l ∀ v (word_below (natv Z) l ∧ ll_set (ll_entry M C l) v → (¬ paLT (x_addr I) v ∧ (K = mz → paLT v (x_addr I))) ∧
+    ∀ m (word_below (natv Z) m ∧ ll_set (ll_entry M C m) v → l = m)) $;
+--| The program starts at block 0, right behind the header
+def lc_first (M C D P I: class): wff = $ (D = empty_class ∧ (P = u40 ∧ I = blc_head_size)) ∨
+  (pr mz mz ∈ D ∧ ll_set (ll_entry M C mz) (pAdd elf_entry (Tb0 (Tb1 u2)))) $;
+
+--| 6. The state
+--| What stays for the whole run. `G` is the input in memory, which is that of `Source` at each block by `yj_reads`
+def lc_run (O W Y F Z G Stop H B Source: class) (.i .b .k .w .v .q: set): wff = $
+  ((bytes_seq O Y ∧ ∃ q br_record O u40 (br_put mz mz mz mz mz mz mz) mz q) ∧
+    ((sx_isNat Z ∧ ∀ w (w ∈ W → ∃ k ∃ v (w = pr k v ∧ word_below (natv Z) k))) ∧ ∀ k (pr k mz ∈ F ↔ word_below (natv Z) k))) ∧
+  ((∀ i ∀ b (pr i b ∈ O → pr (pAdd G i) b ∈ Source) ∧ Stop = pAdd G Y) ∧ yw_add u40 H B = u400000) $;
+--| All but the body that is open: `K` is 1 if there is one
+def lc_state (O W Y F Z G A H B C U J M V N S D P I K: class): wff = $
+  (((pNat P ∧ yp_field M A blf_next = pAdd G P) ∧ (pNat I ∧ yp_field M A blf_pos = pAdd H I)) ∧
+    ((yp_field M A blf_open = lc_record_at U N ∧ yp_field M A blf_body = K) ∧ yp_field M A blf_entry_count = mz)) ∧
+  (((lc_waiting V N ∧ lc_arms_read O W Y F V) ∧ (lc_records M A U V ∧ lc_gens M A U J N P)) ∧
+    ((ll_state M A H B C (natv Z) S ∧ lc_sites M U Z S N) ∧ (lc_known W M C Z D I K ∧ lc_first M C D P I))) $;
+--| No body is open
+def lc_between (O W Y F Z G A H B C U J M V N S D P I: class): wff = $ lc_state O W Y F Z G A H B C U J M V N S D P I mz ∧
+  (yp_field M A blf_held = mz ∧ (lc_after O W Y F V N P D ∧ lc_open W M A H B C U Z S V D empty_class)) $;
+--| The rest `K` of the body is at `next`, with the types `G`. What is to be written, `L` with the widths `X`, is this, or the comparison in `held` and then this
+def lc_held (M A K G L X: class) (.x .y .z .f: set): wff = $ (yp_field M A blf_held = mz ∧ (L = K ∧ lc_types G X)) ∨
+  ∃ x ∃ y ∃ z ∃ f ((((rbe_name x ∧ rbe_name y) ∧ rbe_name z) ∧ ((yp_field M A blf_held_x = natv x ∧ yp_field M A blf_held_y = natv y) ∧ yp_field M A blf_held_z = natv z)) ∧
+    (((yp_field M A blf_held = Tb1 u2 ∧ f = sx_bEq y z) ∨ (yp_field M A blf_held = Tb0 (Tb1 u1) ∧ f = sx_bLtu y z)) ∧
+      ((L = yb_let (natv x) (sxd_op f) K ∧ sx_isList sxt_Bind X) ∧ lc_types G (sx_Cons (sx_bind x (sx_B1 sx_Z)) X)))) $;
+--| The registers are `R`, those before the comparison
+def lc_inside (O W Y F Z G A H B C U J M V N S D P I: class) (.k .g .l .r .x: set): wff = $ lc_state O W Y F Z G A H B C U J M V N S D P I u1 ∧
+  ∃ k ∃ g ∃ l ∃ r ∃ x ((lc_body O W Y F V N k g P D ∧ lc_held M A k g l x) ∧
+    ((rl_regs M A r ∧ rbe_Regs r) ∧ lc_open W M A H B C U Z S V D (single_class (rbe_node l r x I)))) $;
+--| **The invariant of the loop**
+def lc_next (O W Y F Z G A H B C U J M: class) (.v .n .s .d .p .i: set): wff = $ ∃ v ∃ n ∃ s ∃ d ∃ p ∃ i (
+  lc_between O W Y F Z G A H B C U J M v n s d p i ∨ lc_inside O W Y F Z G A H B C U J M v n s d p i) $;
