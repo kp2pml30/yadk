@@ -33,10 +33,10 @@ def lc_sizes (I: class): wff = $ ¬ paLT I blf_elf_code_size ∧ paLT I blf_elf_
 --| `X` has the file at `H`, but for these octets
 def lc_loaded (E H X: class) (.i .b: set): wff = $ ∀ i ∀ b (pNat i ∧ ¬ lc_sizes i → (pr (pAdd H i) b ∈ X ↔ pr i b ∈ E)) $;
 --| The file and its labels fit the output so far: `ll_fits`, and it is as long as this or longer and ends before `elf_codeEnd`, as do its labels
-def lc_file (M A H B C Z S E Ls: class) (.l .v .x: set): wff = $
+def lc_file (M A H B C Z S E Ls: class) (.l .v .x .t: set): wff = $
   ((x_seq E ∧ (¬ paLT (pAdd H (x_len E)) (yp_field M A blf_pos) ∧ paLT (x_addr (x_len E)) elf_codeEnd)) ∧
     ((sx_isLabels Ls ∧ abs_lb Ls) ∧ ∀ l ∀ v (pair l v ∈ lc_labels Ls Z → paLT v elf_codeEnd))) ∧
-  ∃ x (lc_loaded E H x ∧ ll_fits M H (yp_field M A blf_pos) B C (natv Z) S x (lc_labels Ls Z)) $;
+  ∃ x ∃ t ((lc_loaded E H x ∧ t = lc_labels Ls Z) ∧ ll_fits M H (yp_field M A blf_pos) B C (natv Z) S x t) $;
 --| What `head` wrote: all of `elf_file` and `rbe_entry` that is in the octets, but for the lengths
 def lc_head (E: class): wff = $ (elf_header E ∧ abp_kPro E elf_entry) ∧ (elf_segment E u40 (Tb0 (Tb1 u1)) elf_cells mz u10000 ∧
   (((x_elfWord E x_elf78 = u1 ∧ x_elfWord E (pAdd x_elf78 u4) = Tb1 u2) ∧ (x_elfQuad E (pAdd x_elf78 u8) = mz ∧ x_elfQuad E (pAdd x_elf78 u10) = u400000)) ∧
@@ -99,7 +99,7 @@ def lc_known (W M C Z D I K: class) (.l .m .v .x: set): wff = $
   ∀ l ∀ v (word_below (natv Z) l ∧ ll_set (ll_entry M C l) v → (¬ paLT (x_addr I) v ∧ (K = mz → paLT v (x_addr I))) ∧
     ∀ m (word_below (natv Z) m ∧ ll_set (ll_entry M C m) v → l = m)) $;
 --| The program starts at block 0, right behind the header
-def lc_first (M C D P I: class): wff = $ (D = empty_class ∧ (P = u40 ∧ I = blc_head_size)) ∨
+def lc_first (M A C D P I: class): wff = $ (D = empty_class ∧ ((P = u40 ∧ I = blc_head_size) ∧ yp_field M A blf_blocks_seen = mz)) ∨
   (pr mz mz ∈ D ∧ ll_set (ll_entry M C mz) (pAdd elf_entry (Tb0 (Tb1 u2)))) $;
 
 --| 6. The state
@@ -113,7 +113,7 @@ def lc_state (O W Y F Z G A H B C U J M V N S D P I K: class): wff = $
   (((pNat P ∧ yp_field M A blf_next = pAdd G P) ∧ (pNat I ∧ yp_field M A blf_pos = pAdd H I)) ∧
     ((yp_field M A blf_open = lc_record_at U N ∧ yp_field M A blf_body = K) ∧ yp_field M A blf_entry_count = mz)) ∧
   (((lc_waiting V N ∧ lc_arms_read O W Y F V) ∧ (lc_records M A U V ∧ lc_gens M A U J N P)) ∧
-    ((ll_state M A H B C (natv Z) S ∧ lc_sites M U Z S N) ∧ (lc_known W M C Z D I K ∧ lc_first M C D P I))) $;
+    ((ll_state M A H B C (natv Z) S ∧ lc_sites M U Z S N) ∧ (lc_known W M C Z D I K ∧ lc_first M A C D P I))) $;
 --| No body is open
 def lc_between (O W Y F Z G A H B C U J M V N S D P I: class): wff = $ lc_state O W Y F Z G A H B C U J M V N S D P I mz ∧
   (yp_field M A blf_held = mz ∧ (lc_after O W Y F V N P D ∧ lc_open W M A H B C U Z S V D empty_class)) $;

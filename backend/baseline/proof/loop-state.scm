@@ -33,8 +33,8 @@
 			#"¬ paLT I blf_elf_code_size ∧ paLT I blf_elf_code_align")
 		(def F lc_loaded ((E H X class) (dummy i b set)) wff
 			#"∀ i ∀ b (pNat i ∧ ¬ lc_sizes i → (pr (pAdd H i) b ∈ X ↔ pr i b ∈ E))")
-		(def F lc_file ((M A H B C Z S E Ls class) (dummy l v x set)) wff
-			#"((x_seq E ∧ (¬ paLT (pAdd H (x_len E)) (yp_field M A blf_pos) ∧ paLT (x_addr (x_len E)) elf_codeEnd)) ∧ ((sx_isLabels Ls ∧ abs_lb Ls) ∧ ∀ l ∀ v (pair l v ∈ lc_labels Ls Z → paLT v elf_codeEnd))) ∧ ∃ x (lc_loaded E H x ∧ ll_fits M H (yp_field M A blf_pos) B C (natv Z) S x (lc_labels Ls Z))")
+		(def F lc_file ((M A H B C Z S E Ls class) (dummy l v x t set)) wff
+			#"((x_seq E ∧ (¬ paLT (pAdd H (x_len E)) (yp_field M A blf_pos) ∧ paLT (x_addr (x_len E)) elf_codeEnd)) ∧ ((sx_isLabels Ls ∧ abs_lb Ls) ∧ ∀ l ∀ v (pair l v ∈ lc_labels Ls Z → paLT v elf_codeEnd))) ∧ ∃ x ∃ t ((lc_loaded E H x ∧ t = lc_labels Ls Z) ∧ ll_fits M H (yp_field M A blf_pos) B C (natv Z) S x t)")
 		(def F lc_head ((E class)) wff
 			#"(elf_header E ∧ abp_kPro E elf_entry) ∧ (elf_segment E u40 (Tb0 (Tb1 u1)) elf_cells mz u10000 ∧ (((x_elfWord E x_elf78 = u1 ∧ x_elfWord E (pAdd x_elf78 u4) = Tb1 u2) ∧ (x_elfQuad E (pAdd x_elf78 u8) = mz ∧ x_elfQuad E (pAdd x_elf78 u10) = u400000)) ∧ (x_elfQuad E (pAdd x_elf78 (pAdd u10 u8)) = u400000 ∧ x_elfQuad E (pAdd x_elf78 (pAdd u20 u10)) = u1000)))")
 		(def F lc_nodes ((W E Ls Z class)) class
@@ -69,12 +69,12 @@
 			#"∀ p ∀ l ∀ k (pair p (pair l k) ∈ S → paLT l (natv Z) ∨ ∃ i (word_below N i ∧ (l = pAdd (natv Z) i ∧ p = yw_get M (pAdd (lc_record_at U i) blf_branch_quad)))) ∧ ∀ i (word_below N i → pair (yw_get M (pAdd (lc_record_at U i) blf_branch_quad)) (pair (pAdd (natv Z) i) mz) ∈ S)")
 		(def F lc_known ((W M C Z D I K class) (dummy l m v x set)) wff
 			#"∀ l (pr l mz ∈ D → (∃ x pr l x ∈ W ∧ ∃ v ll_set (ll_entry M C l) v)) ∧ ∀ l ∀ v (word_below (natv Z) l ∧ ll_set (ll_entry M C l) v → (¬ paLT (x_addr I) v ∧ (K = mz → paLT v (x_addr I))) ∧ ∀ m (word_below (natv Z) m ∧ ll_set (ll_entry M C m) v → l = m))")
-		(def F lc_first ((M C D P I class)) wff
-			#"(D = empty_class ∧ (P = u40 ∧ I = blc_head_size)) ∨ (pr mz mz ∈ D ∧ ll_set (ll_entry M C mz) (pAdd elf_entry (Tb0 (Tb1 u2))))")
+		(def F lc_first ((M A C D P I class)) wff
+			#"(D = empty_class ∧ ((P = u40 ∧ I = blc_head_size) ∧ yp_field M A blf_blocks_seen = mz)) ∨ (pr mz mz ∈ D ∧ ll_set (ll_entry M C mz) (pAdd elf_entry (Tb0 (Tb1 u2))))")
 		(def F lc_run ((O W Y F Z G Stop H B Source class) (dummy i b k w v q set)) wff
 			#"((bytes_seq O Y ∧ ∃ q br_record O u40 (br_put mz mz mz mz mz mz mz) mz q) ∧ ((sx_isNat Z ∧ ∀ w (w ∈ W → ∃ k ∃ v (w = pr k v ∧ word_below (natv Z) k))) ∧ ∀ k (pr k mz ∈ F ↔ word_below (natv Z) k))) ∧ ((∀ i ∀ b (pr i b ∈ O → pr (pAdd G i) b ∈ Source) ∧ Stop = pAdd G Y) ∧ yw_add u40 H B = u400000)")
 		(def F lc_state ((O W Y F Z G A H B C U J M V N S D P I K class)) wff
-			#"(((pNat P ∧ yp_field M A blf_next = pAdd G P) ∧ (pNat I ∧ yp_field M A blf_pos = pAdd H I)) ∧ ((yp_field M A blf_open = lc_record_at U N ∧ yp_field M A blf_body = K) ∧ yp_field M A blf_entry_count = mz)) ∧ (((lc_waiting V N ∧ lc_arms_read O W Y F V) ∧ (lc_records M A U V ∧ lc_gens M A U J N P)) ∧ ((ll_state M A H B C (natv Z) S ∧ lc_sites M U Z S N) ∧ (lc_known W M C Z D I K ∧ lc_first M C D P I)))")
+			#"(((pNat P ∧ yp_field M A blf_next = pAdd G P) ∧ (pNat I ∧ yp_field M A blf_pos = pAdd H I)) ∧ ((yp_field M A blf_open = lc_record_at U N ∧ yp_field M A blf_body = K) ∧ yp_field M A blf_entry_count = mz)) ∧ (((lc_waiting V N ∧ lc_arms_read O W Y F V) ∧ (lc_records M A U V ∧ lc_gens M A U J N P)) ∧ ((ll_state M A H B C (natv Z) S ∧ lc_sites M U Z S N) ∧ (lc_known W M C Z D I K ∧ lc_first M A C D P I)))")
 		(def F lc_between ((O W Y F Z G A H B C U J M V N S D P I class)) wff
 			#"lc_state O W Y F Z G A H B C U J M V N S D P I mz ∧ (yp_field M A blf_held = mz ∧ (lc_after O W Y F V N P D ∧ lc_open W M A H B C U Z S V D empty_class))")
 		(def F lc_held ((M A K G L X class) (dummy x y z f set)) wff
