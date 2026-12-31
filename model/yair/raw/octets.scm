@@ -90,4 +90,49 @@
 				(r #"yq_ready G M W N F S I m h ∧ (T = kind_read ∨ T = kind_write) → pNat k → yq_octet_range S I T p k D A C → ym_mapped m p k ∧ yq_same G F S I m h (pAdd I k)"
 					(!! interpIndD x y yq_range_congr yq_range_congr yq_range_congr yq_range_congr yq_range_zero yq_range_succ))
 				(by taut r)))
+		# Both kinds of list supply an action at each relative index
+		(theorem F yq_range_part ((bound j v b set) (H wff) (Q (wff j b)) (S I B U T P K D A C class)
+				(s #"H → word_below K j → ∃ v bytes_at U j v")
+				(a #"bytes_at U j v ↔ word_below K j ∧ ∃ b (Q ∧ v = ym_action (ym_label T (ym_octet (pAdd P j)) ord_na b) D A C)"))
+			#"pNat I → yq_part S I B → B = U → H → yq_octet_range S I T P K D A C"
+			(proof
+				(n #"word_below K j → pNat j" (word_belowNat Lid))
+				(e #"B = U → (bytes_at B j v ↔ bytes_at U j v)" (by congr))
+				(p #"pNat I ∧ pNat j → yq_part S I B → bytes_at B j v → pair (pAdd I j) v ∈ S" yq_part_pair)
+				(c #"v = ym_action (ym_label T (ym_octet (pAdd P j)) ord_na b) D A C → (pair (pAdd I j) v ∈ S ↔ pair (pAdd I j) (ym_action (ym_label T (ym_octet (pAdd P j)) ord_na b) D A C) ∈ S)" (by congr))
+				(f #"pair (pAdd I j) v ∈ S → Q ∧ v = ym_action (ym_label T (ym_octet (pAdd P j)) ord_na b) D A C → pair (pAdd I j) (ym_action (ym_label T (ym_octet (pAdd P j)) ord_na b) D A C) ∈ S" (by taut c))
+				(g #"pair (pAdd I j) v ∈ S → ∃ b (Q ∧ v = ym_action (ym_label T (ym_octet (pAdd P j)) ord_na b) D A C) → ∃ b pair (pAdd I j) (ym_action (ym_label T (ym_octet (pAdd P j)) ord_na b) D A C) ∈ S" (!! eximd b f))
+				(k #"pNat I ∧ yq_part S I B ∧ B = U → bytes_at U j v → ∃ b pair (pAdd I j) (ym_action (ym_label T (ym_octet (pAdd P j)) ord_na b) D A C) ∈ S" (by taut a n e p g))
+				(r #"pNat I ∧ yq_part S I B ∧ B = U → ∃ v bytes_at U j v → ∃ b pair (pAdd I j) (ym_action (ym_label T (ym_octet (pAdd P j)) ord_na b) D A C) ∈ S" (!! opsElim v k))
+				(h #"pNat I ∧ yq_part S I B ∧ B = U ∧ H → word_below K j → ∃ b pair (pAdd I j) (ym_action (ym_label T (ym_octet (pAdd P j)) ord_na b) D A C) ∈ S" (by taut r s))
+				(exp (exp (exp (!! iald j h))))))
+		(theorem F yq_perform_filled ((G M W N F S I B T Z A C class) (m h p k set))
+			#"yq_ready G M W N F S I m h → yq_part S I B → bytes_seq Z k ∧ B = ym_filled T p k Z A C → T = kind_read ∨ T = kind_write → ym_mapped m p k ∧ yq_same G F S I m h (pAdd I k)"
+			(proof
+				(i #"yq_ready G M W N F S I m h → pNat I" yq_ready_nat)
+				(n #"bytes_seq Z k → pNat k" bytes_nat)
+				(q #"pNat I → yq_part S I B → B = ym_filled T p k Z A C → bytes_seq Z k → yq_octet_range S I T p k empty_class A C" (!! yq_range_part j v b (!! ym_filled_some j v) (!! ym_filled_at b)))
+				(r #"yq_ready G M W N F S I m h → yq_octet_range S I T p k empty_class A C → T = kind_read ∨ T = kind_write → pNat k → ym_mapped m p k ∧ yq_same G F S I m h (pAdd I k)" yq_perform_range)
+				(by taut i n q r)))
+		(theorem F yq_perform_fill ((G M W N F S I B Z A C class) (m h p k set))
+			#"yq_ready G M W N F S I m h → yq_part S I B → ym_fill p k Z A C B → ym_mapped m p k ∧ yq_same G F S I m h (pAdd I k)"
+			(proof
+				(f #"ym_fill p k Z A C B → bytes_seq Z k ∧ B = ym_filled kind_write p k Z A C" Lid)
+				(t #"kind_write = kind_write" mEqId)
+				(r #"yq_ready G M W N F S I m h → yq_part S I B → bytes_seq Z k ∧ B = ym_filled kind_write p k Z A C → kind_write = kind_read ∨ kind_write = kind_write → ym_mapped m p k ∧ yq_same G F S I m h (pAdd I k)" yq_perform_filled)
+				(by taut f t r)))
+		(theorem F yq_perform_take ((G M W N F S I B Z A C class) (m h p k set))
+			#"yq_ready G M W N F S I m h → yq_part S I B → ym_take p k Z A C B → ym_mapped m p k ∧ yq_same G F S I m h (pAdd I k)"
+			(proof
+				(f #"ym_take p k Z A C B → bytes_seq Z k ∧ B = ym_filled kind_read p k Z A C" Lid)
+				(t #"kind_read = kind_read" mEqId)
+				(r #"yq_ready G M W N F S I m h → yq_part S I B → bytes_seq Z k ∧ B = ym_filled kind_read p k Z A C → kind_read = kind_read ∨ kind_read = kind_write → ym_mapped m p k ∧ yq_same G F S I m h (pAdd I k)" yq_perform_filled)
+				(by taut f t r)))
+		(theorem F yq_perform_octets ((G M W N F S I B T D A C class) (m h p k y set))
+			#"yq_ready G M W N F S I m h → yq_part S I B → B = ym_octets T p k ord_na y D A C → T = kind_read ∨ T = kind_write → pNat k ∧ pNat y → ym_mapped m p k ∧ yq_same G F S I m h (pAdd I k)"
+			(proof
+				(i #"yq_ready G M W N F S I m h → pNat I" yq_ready_nat)
+				(q #"pNat I → yq_part S I B → B = ym_octets T p k ord_na y D A C → pNat y → yq_octet_range S I T p k D A C" (!! yq_range_part j v b (!! ym_octets_some v) (!! ym_octets_at b)))
+				(r #"yq_ready G M W N F S I m h → yq_octet_range S I T p k D A C → T = kind_read ∨ T = kind_write → pNat k → ym_mapped m p k ∧ yq_same G F S I m h (pAdd I k)" yq_perform_range)
+				(by taut i q r)))
 	))
