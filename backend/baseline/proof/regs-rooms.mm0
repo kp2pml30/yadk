@@ -1,0 +1,15 @@
+import "regs-frees.mm0";
+
+--| The room for several `evict`s, 1 after the other: `L` octets are written from `P` on, and `R` slots may still take 8 octets and an entry of `changes` each
+def rl_room_of (L R: class): class = $ pAdd L (pMul u8 R) $;
+def rl_rooms (M A P L R: class): wff = $ (ya_area M A blc_size_arena ∧ (ya_area M P (rl_room_of L R) ∧ ya_apart P (rl_room_of L R) A blc_size_arena)) ∧
+  (yp_field M A blf_pos = pAdd P L ∧ (yp_open M A →
+    (ya_area M (yp_field M A blf_change) (pMul (Tb0 (Tb0 (Tb0 (Tb1 u1)))) R) ∧ ya_apart (yp_field M A blf_change) (pMul (Tb0 (Tb0 (Tb0 (Tb1 u1)))) R) A blc_size_arena) ∧
+    ya_apart P (rl_room_of L R) (yp_field M A blf_change) (pMul (Tb0 (Tb0 (Tb0 (Tb1 u1)))) R))) $;
+--| 7 slots at the start, and what `evict` needs for the next one
+theorem rl_rooms_start (M A: class): $ rl_can M A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))) (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))) → rl_rooms M A (yp_field M A blf_pos) mz (Tb1 (Tb1 u1)) $;
+theorem rl_rooms_can (M A P L R: class): $ rl_rooms M A P L (ms R) ∧ (pNat L ∧ pNat R) → rl_can M A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) $;
+--| Behind it the octets `O` from before are still there, and so is the room for the others. `Z` octets were added
+theorem rl_rooms_evict (Q: wff) (M N A P L R Z O W: class) (mm: $ Q → yi_memory M $) (r: $ Q → rl_rooms M A P L (ms R) $) (n: $ Q → (pNat L ∧ pNat R) ∧ pNat Z $)
+  (s: $ Q → rl_evicted M N A W $) (b: $ Q → yb_bits u40 W $) (z: $ Q → yp_field N A blf_pos = pAdd (yp_field M A blf_pos) Z ∧ ¬ paLT u8 Z $) (o: $ Q → rl_octets empty_class M P O ∧ natv (list_len O) = L $):
+  $ Q → rl_rooms N A P (pAdd L Z) R ∧ rl_octets empty_class N P O $;
