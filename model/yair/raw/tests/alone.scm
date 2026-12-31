@@ -137,4 +137,21 @@
 				(c9 #"q_here P L M B raw_names1 empty_class empty_class mz empty_class mz (yb_let u1 (yb_const u8 u1) raw_rest) M mz → q_here P L M B raw_names0 empty_class empty_class mz empty_class mz raw_rest M mz"
 					(!! q_pure u q z n j s m h4 g d c e t i k f l o a1 w r b x y v g1 d1 c1 e4 k1 x1 y1 s1 m1 h1 uu1 n1 j1 w1 i1 q1 z1 s2 m2 h2 q2 z2 q3 raw_is0 empty_is_set hm raw_is1 empty_is_set empty_is_set raw_set0 empty_is_set raw_set0 raw_set1 raw_pr_set raw_pr_set raw_pr_set empty_is_set e2 d2 p2))
 				(by taut a a2 b9 c9)))
+		(def F local raw_written () class #"seq_write raw_mem u8 (bytes_one u1) u1")
+		(theorem F q_written ((bound c9 i9 j9 v9 set)) #"value_defined raw_written u8 ∧ value raw_written u8 = u1"
+			(proof
+				(a #"pNat u8 → word_below u1 j9 → pAdd u8 j9 = i9 → (bytes_at raw_written i9 c9 ↔ bytes_at (bytes_one u1) j9 c9)" seq_writeIn)
+				(b #"bytes_at (bytes_one u1) j9 c9 ↔ j9 = mz ∧ c9 = u1" bytes_oneAt)
+				(d #"bytes_at raw_written i9 c9 ↔ pair i9 c9 ∈ raw_written" raw_at_pair)
+				(e #"i9 = u8 ∧ j9 = mz → pAdd u8 j9 = i9" (by lia :cert ((0 -1) (1 1))))
+				(f #"j9 = mz → word_below u1 j9" raw_zero_below)
+				(g #"pNat u8" tu8)
+				(eqv #"c9 = u1 → v9 = u1 → c9 = v9" (exp (mEqTrd anl (opsSym anr))))
+				(eq2 #"c9 = v9 → v9 = u1 → c9 = u1" (exp (mEqTrd anl anr)))
+				(h #"i9 = u8 ∧ j9 = mz ∧ v9 = u1 → (pair i9 c9 ∈ raw_written ↔ c9 = v9)" (by taut a b d e f g eqv eq2))
+				(cg #"i9 = u8 → (value_defined raw_written i9 ∧ value raw_written i9 = v9 ↔ value_defined raw_written u8 ∧ value raw_written u8 = v9)" (by congr))
+				(t0 #"i9 = u8 ∧ j9 = mz ∧ v9 = u1 → value_defined raw_written i9 ∧ value raw_written i9 = v9" (!! fg_value c9 h))
+				(cv #"v9 = u1 → (value_defined raw_written u8 ∧ value raw_written u8 = v9 ↔ value_defined raw_written u8 ∧ value raw_written u8 = u1)" (by congr))
+				(t1 #"v9 = u1 → i9 = u8 → j9 = mz → value_defined raw_written u8 ∧ value raw_written u8 = u1" (by taut t0 cg cv))
+				(ax_mp raw_set0 (!! eex j9 (ax_mp raw_set8 (!! eex i9 (ax_mp raw_set1 (!! eex v9 t1))))))))
 ))
