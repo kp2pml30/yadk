@@ -1,0 +1,11 @@
+import "octets.mm0";
+import "../../amd64-bootstrap/proof/sx/bcat.mm0";
+import "../../amd64-bootstrap/proof/sx/ocode.mm0";
+
+--| `M` has the octets `O`, a list as `ab_puts` gives it, from `P` on, apart from the addresses `R`: the holes for labels that are not known yet
+def rl_octets (R M P O: class) (.i .b: set): wff = $ (pNat P ∧ sx_isList abs_byte O) ∧ ∀ i ∀ b (pr i b ∈ sxd_bytes O → pAdd P i ∈ R ∨ pr (pAdd P i) b ∈ M) $;
+theorem rl_octets_none (R M P: class): $ pNat P → rl_octets R M P sx_Nil $;
+--| The octets of `A` and then those of `B`
+theorem rl_octets_then (R M P A B: class): $ rl_octets R M P A ∧ rl_octets R M (pAdd P (natv (list_len A))) B → rl_octets R M P (list_append A B) $;
+--| They stay where other addresses are written
+theorem rl_octets_same (R M N S P O: class): $ rl_octets R M P O ∧ (ya_same_but M N S ∧ ya_out S P (natv (list_len O))) → rl_octets R N P O $;
