@@ -1,0 +1,6 @@
+import "raw-elf-space.mm0";
+import "../../../model/yair/raw/batchrf.mm0";
+
+theorem rbe_pastInitial (W M: class): $ rbe_Past W M → ym_domain empty_class ⊆ ym_domain M $;
+theorem rbe_mapsAt (G A M: class) (x: set):
+  $ (x ∈ ex_W G ∧ ex_loc G x = ym_space → ex_val G x ⊆ ym_domain M) → ym_maps G A x → A ∈ ym_domain M $;
