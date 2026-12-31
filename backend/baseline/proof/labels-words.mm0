@@ -1,0 +1,17 @@
+import "labels-file.mm0";
+
+--| The words of entries and of links, as the ops of the compiler give them
+theorem rl_shl_1 (G: class): $ yb_bits u40 G ∧ paLT (pMul G u2) u10000000000000000 → yw_shl u40 u1 G = pMul G u2 $;
+theorem rl_cut_1 (W G T: class): $ (yb_bits u40 W ∧ (pNat G ∧ pNat T)) ∧ (paLT T u2 ∧ pAdd (pMul G u2) T = W) → yw_lshr u40 u1 W = G ∧ yw_trunc u40 u1 W = T $;
+--| The output from `O` to `P` has less than 2^31 octets, and 1 or more
+def ll_near (O P: class): wff = $ paLT O P ∧ paLT (pAdd P P) (pAdd (pAdd O O) u100000000) $;
+--| The lowest bit tells an entry with an address from one that links to a site
+theorem ll_cut_set (E V: class): $ yb_bits u40 E ∧ ll_set E V → yw_trunc u40 u1 E = u1 ∧ yw_lshr u40 u1 E = V $;
+theorem ll_cut_link (O E Q: class): $ ((yb_bits u40 E ∧ pNat O) ∧ (pNat E ∧ pAdd E (pAdd O O) = pAdd Q Q)) ∧ paLT O Q → ¬ yw_trunc u40 u1 E = u1 ∧ pAdd O (yw_lshr u40 u1 E) = Q $;
+theorem ll_link_even (O R E: class): $ (yb_bits u40 E ∧ pNat O) ∧ ll_link O R E → ¬ yw_trunc u40 u1 E = u1 $;
+theorem ll_link_small (Q: wff) (O P R E: class) {q: set} (n: $ Q → (pNat O ∧ pNat P) ∧ ll_near O P $) (h: $ Q → ll_link O R E $) (l: $ Q → q ∈ R → paLT q P $):
+  $ Q → pNat E ∧ paLT (pAdd E u1) u100000000 $;
+theorem ll_new_link (O P: class): $ (yb_bits u40 O ∧ yb_bits u40 P) ∧ ll_near O P →
+  pNat (yw_shl u40 u1 (yw_sub u40 P O)) ∧ pAdd (yw_shl u40 u1 (yw_sub u40 P O)) (pAdd O O) = pAdd P P $;
+--| Where the entry of the block `X` is
+theorem ll_entry_at (C Z X: class): $ ((pNat C ∧ pNat Z) ∧ pNat X) ∧ (paLT X Z ∧ paLT (pAdd C (pMul Z u8)) u10000000000000000) → yw_add u40 C (yw_shl u40 (Tb1 u1) X) = pAdd C (pMul X u8) $;
