@@ -1,0 +1,21 @@
+import "labels-halves.mm0";
+import "labels-still.mm0";
+
+--| The 4 octets of an open branch, a site with a number `L` that no block has.
+--| `first-arm` puts 4 octets of 0 at `pos`
+theorem ll_arm_put (Q: wff) (M N A O B C Z W S L: class) (mm: $ Q → yi_memory M ∧ yi_memory N $) (st: $ Q → ya_area M A blc_size_arena ∧ ll_state M A O B C Z S $)
+  (s: $ Q → ya_same_but M N W $) (w: $ Q → ll_spared A C Z O (yp_field M A blf_pos) W $) (p: $ Q → yp_field N A blf_pos = pAdd (yp_field M A blf_pos) u4 $)
+  (g: $ Q → ll_near O (pAdd (yp_field M A blf_pos) u4) $) (x: $ Q → pNat L ∧ ¬ paLT L Z $) (z: $ Q → yw_low N (yp_field M A blf_pos) u4 mz $):
+  $ Q → ll_state N A O B C Z (adjoin_class S (pair (yp_field M A blf_pos) (pair L mz))) ∧
+    ll_less N (yp_field N A blf_pos) (adjoin_class S (pair (yp_field M A blf_pos) (pair L mz))) M (yp_field M A blf_pos) S O B C Z $;
+--| The 4 octets at `I` are the distance `X` from behind them to `T`, in the memory `N` and in each file that fits
+def ll_reaches (N R V O B C Z I T X: class) (.u .t: set): wff = $ ((pNat X ∧ paLT X u100000000) ∧ pAdd X (pAdd I u4) = T) ∧
+  (yw_low N I u4 X ∧ ∀ u ∀ t (ll_fits N O R B C Z V u t → yw_low u I u4 X)) $;
+--| `sink-arm` adds the distance from the site at `I` to `pos`, and the site is one no more
+theorem ll_arm_take (Q: wff) (M N A O B C Z S I L V: class) (mm: $ Q → yi_memory M ∧ yi_memory N $) (st: $ Q → ya_area M A blc_size_arena ∧ ll_state M A O B C Z S $)
+  (x: $ Q → pNat L ∧ ¬ paLT L Z $) (n: $ Q → pNat I $) (i: $ Q → pair I (pair L mz) ∈ S $) (v: $ Q → ya_word M I u8 V $)
+  (w: $ Q → ya_word N I u8 (yw_add u40 V (yw_sub u40 (yp_field M A blf_pos) (pAdd I u4))) $) (d: $ Q → ya_same_but M N (ym_window I u8) $):
+  $ Q → (ll_state N A O B C Z (remove_class S (pair I (pair L mz))) ∧
+    ll_less N (yp_field N A blf_pos) (remove_class S (pair I (pair L mz))) M (yp_field M A blf_pos) S O B C Z) ∧
+    (yp_field N A blf_pos = yp_field M A blf_pos ∧
+    ll_reaches N (yp_field N A blf_pos) (remove_class S (pair I (pair L mz))) O B C Z I (yp_field M A blf_pos) (yw_sub u40 (yp_field M A blf_pos) (pAdd I u4))) $;
