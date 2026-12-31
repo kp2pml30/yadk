@@ -134,8 +134,8 @@
 					(exp (Lmpd (Lsyl (!! obl_errorWraps q hC hG hL) (Lsyl anl anr)) (!! opsElim q (exp
 						,(run 2 (mps `(obl_doesWrap ,N1 ,Z ,V ,n-size ,V) (ats 2) '(Lsyl anl anr))
 							(λ (k) `(orld (iand ,(snd (at k 2)) (mEqTrd ,(snd (at k 1)) ,(pth (up k) 'anl 'anr))))))))))
-					(exp (!! opsUseNat q (sylc pAddNat ,(pth 'anr 'anl 'anl) (La1i hC))
-						,(let* ((mm (λ (k) (at k 1))) (r-nat (λ (k) (pth (mm k) 'anl 'anl))) (sum (λ (k) `(opsSym ,(snd (at k 2)))))
+					(exp (!! opsUseNat q (sylc pAddNat ,(pth 'anr 'anl 'anl 'anl) (La1i hC))
+						,(let* ((mm (λ (k) (at k 1))) (r-nat (λ (k) (pth (mm k) 'anl 'anl 'anl))) (sum (λ (k) `(opsSym ,(snd (at k 2)))))
 								(top (λ (k) `(mpbid (noteqd (Lsyl ordLtCongR ,(sum k))) ,(pth (mm k) 'anl 'anr)))))
 							(run 2 (mps `(obl_doesAdd ,N1 ,Z ,V ,n-size ,V) (ats 2)
 									`(iand ,(sum 2) (Lsyl obl_bits48 (iand (Lsyl indNatCv ,(fst (at 2 2))) (sylc obl_endBelow (Lsyl indNatCv ,(fst (at 2 2))) ,(top 2))))))
