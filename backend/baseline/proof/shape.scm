@@ -524,7 +524,7 @@
 		# whether the facts that are given by hand and believed are all among those of the table FACTS, by the name of a block
 		(define (by-hand-in? facts) (ff-fold (λ (r n fs) (and r (all (λ (f) (any (λ (g) (equal? f g)) (get facts n '()))) fs))) #true the-hand))
 		# BLOCKS are of `walked`, and a run starts at ROOTS. (NAMES FACTS FAILURES): the blocks that it gets to, and by the name of a block its facts and the list of
-		# (FACT TEXT) that don't follow at it, where TEXT is the name of a hypothesis. The facts are those of GIVEN, or are inferred if it is #false
+		# (FACT TEXT) that don't follow at it, where TEXT is the name of a hypothesis; and the procedures, see `called`. The facts are those of GIVEN, or are inferred if it is #false
 		(define (shape-of blocks roots given)
 			(define block-by-name (fold (λ (ff b) (put ff (string->symbol (at b 0)) b)) empty blocks))
 			(define first-ends (ff-fold (λ (ff n b) (put ff n (cdr (walk-block b (get the-hand n '()) '())))) empty block-by-name))
@@ -574,6 +574,14 @@
 			# whether P keeps the words of G: fields that it doesn't store, and the input
 			(define (kept-by? p g)
 				(all (λ (a) (let ((n (offset-in-arena (cdr a)))) (if n (all (λ (r) (or (<= (+ n 8) (car r)) (<= (cdr r) n))) (get stored p '())) (eq? 'input (part-of '() (cdr a)))))) (words-of g)))
+			# (P OFFSET (BLOCK ...) ((RETURN FACT ...) ...)) for each procedure: the frame with the block to return to, and what holds there and P doesn't touch, as nothing at P has it
+			(define (called facts)
+				(ff-fold
+					(λ (r p body)
+						(define cs (filter (λ (c) (eq? p (cadddr c))) calls))
+						(define returns (foldr (λ (c r) (if (assq (caddr c) r) r (cons (cons (caddr c) (filter (λ (g) (and (not (budget-of (bare g))) (null? (parameters-of g)) (kept-by? p g))) (get facts (caddr c) '()))) r))) '() cs))
+						(cons (list p (cadar cs) body returns) r))
+					'() procedures))
 			(define preds
 				(let ((add (λ (ff to from) (if (memq from (get ff to '())) ff (put ff to (cons from (get ff to '())))))))
 					(fold
@@ -666,7 +674,7 @@
 			(let loop ((todo (reverse order)) (facts (or given the-hand)) (failures empty) (times empty) (done empty) (round (if given 3 1)))
 				(define last-round (= round 3))
 				(cond
-					((and (null? todo) last-round) (list names facts failures))
+					((and (null? todo) last-round) (list names facts failures (called facts)))
 					((null? todo) (loop (reverse order) facts failures empty (if (= round 1) done empty) (+ round 1)))
 					(else
 						(lets

@@ -1,0 +1,46 @@
+import "state.mm0";
+
+--| What a proof on a block says of ops whose value is no sum: which word they give for other names of the same words, and its bounds
+theorem yv_not_same (Q: wff) (A B: class) (h: $ Q → ¬ A = B $): $ Q → ¬ B = A $;
+--| The difference of `P` and `N`
+def yx_less (N P: class) (.t .x: set): class = $ {x | ∃ t ((finiteNat t ∧ pAdd t N = P) ∧ x ∈ t)} $;
+theorem yx_less_is (Q: wff) (N P: class) (h: $ Q → yl_le N P $): $ Q → yl_is (yx_less N P) N P $;
+theorem yx_sum_nat (K A R: class) (k: $ pNat K $) (r: $ pNat R $): $ pNat (yl_m K A R) $;
+
+theorem yx_bits_at (Q: wff) (W A B: class) (e: $ Q → A = B $) (h: $ Q → yb_bits W A $): $ Q → yb_bits W B $;
+theorem yx_bits_in (Q: wff) (W V U A: class) (v: $ pNat V $) (u: $ pNat U $) (p: $ pow2 W = ms V $) (t: $ pow2 u40 = ms U $) (l: $ ¬ paLT U V $) (h: $ Q → yb_bits W A $): $ Q → yb_bits u40 A $;
+theorem yx_is_at (Q: wff) (T S: class) (e: $ Q → T = S $) (n: $ Q → pNat T $): $ Q → yl_is T mz (yl_m u1 S mz) $;
+
+theorem yx_add_at (Q: wff) (W A B C D: class) (a: $ Q → A = C $) (b: $ Q → B = D $): $ Q → yw_add W A B = yw_add W C D $;
+theorem yx_sub_at (Q: wff) (W A B C D: class) (a: $ Q → A = C $) (b: $ Q → B = D $): $ Q → yw_sub W A B = yw_sub W C D $;
+theorem yx_ltu_yes (Q: wff) (W A B: class) (h: $ Q → paLT A B $): $ Q → yw_ltu W A B = u1 $;
+theorem yx_ltu_no (Q: wff) (W A B: class) (h: $ Q → ¬ paLT A B $): $ Q → yw_ltu W A B = mz $;
+theorem yx_eq_yes (Q: wff) (W A B: class) (h: $ Q → A = B $): $ Q → yw_eq W A B = u1 $;
+theorem yx_eq_no (Q: wff) (W A B: class) (h: $ Q → ¬ A = B $): $ Q → yw_eq W A B = mz $;
+theorem yx_eq_at (Q: wff) (W A B C D: class) (a: $ Q → A = C $) (b: $ Q → B = D $): $ Q → yw_eq W A B = yw_eq u40 C D $;
+theorem yx_ltu_at (Q: wff) (W A B C D: class) (a: $ Q → A = C $) (b: $ Q → B = D $): $ Q → yw_ltu W A B = yw_ltu u40 C D $;
+theorem yx_shl_at (Q: wff) (W K A C: class) (a: $ Q → A = C $): $ Q → yw_shl W K A = yw_shl W K C $;
+theorem yx_lshr_at (Q: wff) (W K A C: class) (a: $ Q → A = C $): $ Q → yw_lshr W K A = yw_lshr W K C $;
+theorem yx_trunc_at (Q: wff) (W K A C: class) (a: $ Q → A = C $): $ Q → yw_trunc W K A = yw_trunc W K C $;
+
+theorem yx_add_bits (Q: wff) (W A B: class) (a: $ Q → yb_bits W A $) (b: $ Q → yb_bits W B $): $ Q → yb_bits W (yw_add W A B) $;
+theorem yx_sub_bits (Q: wff) (W A B: class) (a: $ Q → yb_bits W A $) (b: $ Q → yb_bits W B $): $ Q → yb_bits W (yw_sub W A B) $;
+theorem yx_eq_bits (Q: wff) (W A B: class): $ Q → yb_bits u1 (yw_eq W A B) $;
+theorem yx_ltu_bits (Q: wff) (W A B: class): $ Q → yb_bits u1 (yw_ltu W A B) $;
+theorem yx_shl_bits (Q: wff) (W K A: class) (k: $ pNat K $) (a: $ Q → yb_bits W A $): $ Q → yb_bits W (yw_shl W K A) $;
+theorem yx_lshr_bits (Q: wff) (W K A C: class) (k: $ pNat K $) (c: $ pow2 K = C $) (z: $ paLT mz C $) (a: $ Q → yb_bits W A $): $ Q → yb_bits W (yw_lshr W K A) $;
+theorem yx_trunc_bits (Q: wff) (W K A: class) (k: $ yb_bits K mz $) (l: $ ¬ paLT W K $) (a: $ Q → yb_bits W A $): $ Q → yb_bits K (yw_trunc W K A) $;
+
+--| What a comparison as a word says
+theorem yx_ltu_on (Q: wff) (W A B: class) (h: $ Q → ¬ yw_ltu W A B = mz $): $ Q → paLT A B $;
+theorem yx_ltu_off (Q: wff) (W A B: class) (h: $ Q → yw_ltu W A B = mz $): $ Q → ¬ paLT A B $;
+theorem yx_eq_on (Q: wff) (W A B: class) (h: $ Q → ¬ yw_eq W A B = mz $): $ Q → A = B $;
+theorem yx_eq_off (Q: wff) (W A B: class) (h: $ Q → yw_eq W A B = mz $): $ Q → ¬ A = B $;
+theorem yx_ne_self (Q: wff) (A B: class) (h: $ Q → ¬ A = B $) (e: $ Q → A = B $): $ Q → yl_le u1 mz $;
+
+--| Bounds of shifted words, and of the low bits of one
+theorem yx_lshr_low (Q: wff) (W K A C: class) (k: $ pNat K $) (c: $ pow2 K = C $) (z: $ paLT mz C $) (a: $ Q → yb_bits W A $): $ Q → ¬ paLT A (pMul (yw_lshr W K A) C) $;
+theorem yx_lshr_high (Q: wff) (W K A C U: class) (k: $ pNat K $) (c: $ pow2 K = C $) (z: $ paLT mz C $) (n: $ pNat U $) (u: $ pow2 K = ms U $)
+  (a: $ Q → yb_bits W A $): $ Q → ¬ paLT (pAdd (pMul (yw_lshr W K A) C) U) A $;
+theorem yx_trunc_low (Q: wff) (W K A: class) (k: $ yb_bits K mz $) (l: $ ¬ paLT W K $) (a: $ Q → yb_bits W A $): $ Q → ¬ paLT A (yw_trunc W K A) $;
+theorem yx_trunc_none (Q: wff) (W K A C: class) (k: $ yb_bits K mz $) (l: $ ¬ paLT W K $) (c: $ pow2 K = C $) (a: $ Q → yb_bits W A $) (h: $ Q → paLT A C $): $ Q → yw_trunc W K A = A $;

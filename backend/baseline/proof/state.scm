@@ -86,7 +86,7 @@
 				(λ (F k)
 					(let ((name (string->symbol (string-append "yv_pow_" (number->string k)))) (n (λ (n) (term->text (num n)))))
 						(put F 'decls (cons (list 'theorem name 'local (assert-text "theorem" name '() (string-append "pow2 (" (n k) ") = " (n (expt 2 k)))) (cons (pow2-num k) '())) (get F 'decls '())))))
-				F (iota 1 1 13)))
+				F (append (iota 1 1 13) '(16 32))))
 		(theorem F pub yv_off ((Q wff) (R P L U class) (r #"Q → pNat R") (p #"Q → pNat P") (l #"pNat L") (u #"pNat U") (h #"Q → ¬ paLT R (pAdd P L)") (k #"Q → ¬ paLT (pAdd P U) R")) #"Q → ya_off R P L U"
 			(proof (by taut r p l u h k (ya_off R P L U))))
 		(theorem F pub yv_width () #"pNat u40 ∧ (paLT mz u40 ∧ ¬ paLT u40 u40)" (proof (w #"(pNat u40 ∧ paLT mz u40) ∧ ¬ paLT u40 u40" ya_width64) (by taut w)))

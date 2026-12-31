@@ -12,7 +12,7 @@
 		(only (backend baseline proof code) compiler-numbers))
 	(export walked tokens formula-by field number-of
 		sum sum+ sum- sum* sum=? sum-number the-atom word-at word-atom? atoms-of substituted
-		context with-fact with-facts with-condition made term->sum provable? certificate true? false? holds? kind-of multiple? linear ops)
+		context with-fact with-facts with-condition made term->sum provable? certificate true? false? holds? kind-of multiple? linear ops own-facts bit?)
 	(begin
 		(define str string-append)
 		(define at vector-ref)

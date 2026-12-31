@@ -1,7 +1,7 @@
 # Theorems that a block needs nothing but what `shape.scm` says of its start, and leaves the same of the next ones, from the theorems of walk-*.scm
 #
-#   (define F (invariant-defs F))              yv_state, and yv_at_BLOCK for each block with facts of its own
-#   (define F (safe-blocks F DECLS NAMES))     yv_BLOCK for each of NAMES, where DECLS are those of the units with their walks
+#   (define F (invariant-defs F))                yv_state, and yv_at_BLOCK for each block with facts of its own, but for those with facts that have no formula yet
+#   (define F (safe-blocks F DECLS WAITING))     yv_BLOCK for each block whose walk is in DECLS, but for those of WAITING, which aren't proved yet
 #
 # yv_BLOCK has the hypotheses of the walk on the program, the names and the parameters, then `s`, the state, `f`, the facts of the block, and `to_*`, that a state at a next
 # block with what holds there is in I. The words of memory that the walk has as variables are `yw_get M ADDRESS` here
@@ -18,7 +18,7 @@
 		(backend baseline proof facts)
 		(only (backend baseline proof shape) run-facts core-facts fixed-fields)
 		(only (backend baseline proof shape-facts) shape-facts))
-	(export invariant-defs safe-blocks decls-text)
+	(export invariant-defs safe-block safe-blocks decls-text)
 	(begin
 		(define str string-append)
 		(define at vector-ref)
@@ -33,6 +33,16 @@
 		(define (mm0-of a) (if (eq? a 'Opens-end) 'Opens_end a))
 		(define (parameter? a) (and (symbol? a) (eqv? #\X (car (string->list (symbol->string a))))))
 		(define (index-of a) (string->number (list->string (cdr (string->list (symbol->string a))))))
+		# the term of a sum, which may be a difference
+		(define (difference term s) (lets ((n p (sides (sorted s)))) (if (equal? n '(0)) (side-term term p) (list 'yx_less (side-term term n) (side-term term p)))))
+		(define op-names '((add . yw_add) (sub . yw_sub) (shl . yw_shl) (lshr . yw_lshr) (trunc . yw_trunc) (eq . yw_eq) (lt . yw_ltu)))
+		(define (op-term term a)
+			(define name (or (assq (car a) op-names) (error "safe: no term for " a)))
+			(cons (cdr name)
+				(cond
+					((memq (car a) '(add sub)) (cons (num (cadr a)) (map (λ (s) (difference term s)) (cddr a))))
+					((memq (car a) '(eq lt)) (cons (num 64) (map (λ (s) (difference term s)) (cddr a))))
+					(else (list (num 64) (num (cadr a)) (difference term (caddr a)))))))
 		# the term of an atom, where MEM is the memory and XS has the values of the parameters
 		(define (atom-term mem xs)
 			(define (term a)
@@ -40,7 +50,7 @@
 					((parameter? a) (list-ref xs (- (index-of a) 1)))
 					((symbol? a) (mm0-of a))
 					((word-atom? a) (list 'yw_get mem (side-term term (cdr a))))
-					(else (error "safe: no term for " a))))
+					(else (op-term term a))))
 			term)
 		# (le S) is a formula by the sides of S
 		(define (fact->wff term f)
@@ -80,16 +90,22 @@
 		(define (facts-term name mem xs) (ilist (facts-name name) mem (append run-names (take xs (block-count name)))))
 		(define (facts-wffs name mem xs) (map (λ (f) (fact->wff (atom-term mem xs) f)) (block-facts name)))
 		(define (own-parameters name) (map (λ (i) (sym "X" (dec i))) (iota 1 1 (+ 1 (block-count name)))))
-		(define (supported? f) (or (memq (car f) '(le div)) (and (memq (car f) '(when unless)) (supported? (caddr f)))))
+		# whether F has a formula: not yet kinds of names, tables of names and what the caller of a procedure needs
+		(define (supported? f)
+			(define (sum-of? x) (not (any (λ (a) (memq a '(octets changes))) (atoms-of x))))
+			(case (car f) ((le op) (sum-of? (cadr f))) ((div) (sum-of? (caddr f))) ((when unless) (and (sum-of? (cadr f)) (supported? (caddr f)))) (else #false)))
 		(define (add-decls F ds) (put F 'decls (append (reverse ds) (get F 'decls '()))))
-		(define (op-wff ranges) # whether X is in one of these
-			(define (one r) (list 'wa (list 'yl_le (num (car r)) 'X) (list 'yl_le 'X (num (cdr r)))))
-			(if (null? (cdr ranges)) (one (car ranges)) (list 'or (one (car ranges)) (op-wff (cdr ranges)))))
-		(define (invariant-defs F names)
+		(define (op-wff x ranges) # whether X is in one of these
+			(define (one r) (list 'wa (list 'yl_le (num (car r)) x) (list 'yl_le x (num (cdr r)))))
+			(if (null? (cdr ranges)) (one (car ranges)) (list 'or (one (car ranges)) (op-wff x (cdr ranges)))))
+		(define (invariant-defs F)
 			(add-decls F
-				(append (cons (list 'def 'yv_op 'pub (def-text 'yv_op '((X class)) 'wff (term->text (op-wff ops))) #false) (map (λ (p) (def-of (car p) (cadr p) 0 (all-of ((caddr p) 'M)))) state-parts))
+				(append (cons (list 'def 'yv_op 'pub (def-text 'yv_op '((X class)) 'wff (term->text (op-wff 'X ops))) #false) (map (λ (p) (def-of (car p) (cadr p) 0 (all-of ((caddr p) 'M)))) state-parts))
 					(cons (def-of 'yv_state #true 0 (all-of (state-wffs 'M)))
-						(foldr (λ (n r) (if (null? (block-facts n)) r (cons (def-of (facts-name n) #true (block-count n) (all-of (facts-wffs n 'M (own-parameters n)))) r))) '() names)))))
+						(foldr
+							(λ (b r)
+								(let ((n (car b))) (if (or (null? (cdr b)) (not (all supported? (cdr b)))) r (cons (def-of (facts-name n) #true (block-count n) (all-of (facts-wffs n 'M (own-parameters n)))) r))))
+							'() shape-facts)))))
 
 		# --The theorems of the walks: #(NAME CLASSES SETS HYPOTHESES), a hypothesis is (NAME STATEMENT), and CLASSES are all behind Q
 		(define (theorem-of text)
@@ -156,7 +172,11 @@
 		(define (nats st . ns) (lets ((h st (nat-proof (car ns) st))) (values st h)))
 		(define (number st kind . xs) (lets ((h st (number-proof kind xs st))) (values st h)))
 		(define constant (λ (n) (list n)))
-		(define-values (le follows? value compared bits nat ge lt equal apart area root-proof part-of-end root-memory with-fact-of context-under settled) (let () # these call each other
+		# theorems of `ops` on a width
+		(define (top-of width) (list (if (= width 64) 'yv_top (sym "yv_top_" (dec width))) '()))
+		(define (width-zero k) (list (sym "yv_zero_" (dec k)) '()))
+		(define (width-below k) (list (sym "yv_below_" (dec k)) '()))
+		(define-values (le follows? wide-bits value compared bits nat ge lt equal apart area root-proof part-of-end root-memory with-le with-fact-of context-under settled) (let () # these call each other
 		# the sides N and P of a sum without what is on both, by H: `yl_is T N P`
 		(define (cancelled st c t n p h)
 			(lets ((s (sorted (sum- p n))) (n1 p1 (sides s)))
@@ -168,22 +188,95 @@
 			(define key (list n p))
 			(define old (recalled st c "le" key))
 			(if old (lifted st c (car old) (list 'yl_le (S n) (S p)) (cdr old))
-				(let ((fs (certificate (host c) s '())))
+				(let ((fs (certificate (host c) s (own s))))
 					(if (not fs) (error "safe: doesn't follow: " (list 'le s 'at (id c)))
 						(lets ((h st (le-proof (wff c) term (λ (f st) (lets ((st h (given st c f))) (values h st))) fs n p st)) (st h (note st h))) (values (keep st c "le" key h) h))))))
-		(define (follows? c s) (and (certificate (host c) s '()) #true))
+		# what holds of the ops in S by themselves
+		(define (op? a) (and (pair? a) (not (word-atom? a))))
+		(define (own s) (foldr (λ (a r) (if (op? a) (append (own-facts a) r) r)) '() (atoms-of s)))
+		(define (follows? c s) (and (certificate (host c) s (own s)) #true))
 		# the fact S of a certificate
 		(define (given st c s)
 			(define k (find (λ (k) (sum=? (car k) s)) (known c)))
+			(define of (find (λ (a) (and (op? a) (any (λ (f) (sum=? f s)) (own-facts a)))) (atoms-of s)))
 			(cond
 				(k (lets ((n p (sides (sorted s)))) (lifted st c (cadr k) (list 'yl_le (S n) (S p)) (cddr k))))
+				(of (own-proof st c of s))
 				((and (= (car s) most) (pair? (cdr s)) (null? (cddr s)) (= -1 (cdadr s)))
 					(lets ((t (term (caadr (sorted s)))) (st b (bits st c t)) (st u (nats st most))) (note st (list 'yl_word_top (list (wff c) (num 64) t (num most)) u '(yv_top ()) b))))
 				(else (error "safe: no proof of the fact " (list s (id c))))))
 
+		# `yl_is T N P` for T, the term `difference` of S
+		(define (difference-is st c s)
+			(lets ((n p (sides (sorted s))))
+				(if (equal? n '(0)) (lets ((st h (side-nat st p))) (note st (list 'yl_is_num (list (wff c) (S p)) h)))
+					(lets ((st h (le st c n p))) (note st (list 'yx_less_is (list (wff c) (S n) (S p)) h))))))
+		(define (side-nat st s)
+			(if (null? (cdr s)) (nats st (car s))
+				(lets ((rest (cons (car s) (cddr s))) (st h (side-nat st rest)) (st k (nats st (cdadr s)))) (note st (list 'yx_sum_nat (list (num (cdadr s)) (term (caadr s)) (S rest)) k h)))))
+		# the fact S of the op A by itself
+		(define (own-proof st c a s)
+			(define Q (wff c))
+			(define t (term a))
+			(define k (cadr a))
+			(define x (the-atom a))
+			(define (below width) # at most the largest number of these bits
+				(lets ((U (- (expt 2 width) 1)) (st u (nats st U)) (st b (op-bits st c t))) (note st (list 'yl_word_top (list Q (num width) t (num U)) u (top-of width) b))))
+			(define (above st b u i v j h) # by H: `¬ paLT B V`, where I and J have the sums U of B, and V
+				(lets ((m r (sides (sorted u))) (n p (sides (sorted (cdr v)))) (x (merged r n)) (y (merged p m)) (st e (plus st r n)) (st f (plus st p m)))
+					(lets ((st l (note st (list 'yl_of_ge (list Q b (car v) (S m) (S r) (S n) (S p) (S (merged p m)) (S (merged r n))) f e i j h))) (st l _ (normal st c (merged p m) (merged r n) l))) (values st l))))
+			(cond
+				((memq (car a) '(eq lt)) (below 1))
+				((and (eq? (car a) 'trunc) (sum=? s (sum- (sum (- (expt 2 k) 1)) x))) (below k))
+				(else
+					(lets ((of (caddr a)) (b (difference term of)) (C (expt 2 k)) (st bb (bits st c b)) (st i (difference-is st c of)) (st kk (nats st k)) (st na (nat st c t)) (st j (note st (list 'yl_is_atom (list Q t) na))))
+						(if (eq? (car a) 'trunc)
+							(lets ((st h (note st (list 'yx_trunc_low (list Q (num 64) (num k) b) (width-zero k) (width-below k) bb)))) (above st b of i (cons t x) j h))
+							(lets
+								((pow (list (sym "yv_pow_" (dec k)) '())) (st z (number st 'lt 0 C)) (st c1 (nats st C)) (st e (times st C (list 0))) (st g (times st C x)) (v (list 'pMul t (num C)))
+									(st jc (note st (list 'yl_is_times (list Q t (num C) (num 0) (S x) (num 0) (S (scaled C x))) e g j))) (low (scaled C x)))
+								(if (sum=? s (sum- of low))
+									(lets ((st h (note st (list 'yx_lshr_low (list Q (num 64) (num k) b (num C)) kk pow z bb)))) (above st b of i (cons v low) jc h))
+									(lets
+										((U (- C 1)) (st u (nats st U)) (w (list 'pAdd v (num U))) (high (merged low (constant U)))
+											(st h (note st (list 'yx_lshr_high (list Q (num 64) (num k) b (num C) (num U)) kk pow z u (top-of k) bb)))
+											(st iu (note st (list 'yl_is_num (list Q (num U)) u))) (st e0 (plus st (constant 0) (constant 0))) (st e1 (plus st low (constant U)))
+											(st jw (note st (list 'yl_is_sum (list Q v (num U) (num 0) (S low) (num 0) (num U) (num 0) (S high)) e0 e1 jc iu))))
+										(above st w high jw (cons b of) i h)))))))))
+		# the bits of the op T, in its own width
+		(define (op-bits st c t)
+			(define Q (wff c))
+			(define (wide? i) (equal? (list-ref t i) (num 64)))
+			(if (and (not (memq (car t) '(yw_eq yw_ltu))) (not (wide? 1))) (error "safe: an op on less than 64 bits: " t)
+				(case (car t)
+					((yw_add yw_sub) (lets ((a (caddr t)) (b (cadddr t)) (st h (bits st c a)) (st g (bits st c b))) (note st (list (if (eq? (car t) 'yw_add) 'yx_add_bits 'yx_sub_bits) (list Q (num 64) a b) h g))))
+					((yw_eq yw_ltu) (note st (list (if (eq? (car t) 'yw_eq) 'yx_eq_bits 'yx_ltu_bits) (cons Q (cdr t)))))
+					(else
+						(lets ((kt (caddr t)) (k (raw-number kt)) (a (cadddr t)) (st h (bits st c a)) (st kk (nats st k)) (C (expt 2 k)))
+							(case (car t)
+								((yw_shl) (note st (list 'yx_shl_bits (list Q (num 64) kt a) kk h)))
+								((yw_lshr) (lets ((st z (number st 'lt 0 C))) (note st (list 'yx_lshr_bits (list Q (num 64) kt a (num C)) kk (list (sym "yv_pow_" (dec k)) '()) z h))))
+								(else (note st (list 'yx_trunc_bits (list Q (num 64) kt a) (width-zero k) (width-below k) h)))))))))
+		# 64 bits by those of T, which has WIDTH
+		(define (wide-bits st c t width h)
+			(lets ((V (- (expt 2 width) 1)) (st v (nats st V)) (st u (nats st most)) (st l (number st 'ge most V))) (note st (list 'yx_bits_in (list (wff c) (num width) (num V) (num most) t) v u (top-of width) '(yv_top ()) l h))))
+		# the op T by the sums SS of what it is applied to, as an atom
+		(define (op-value st c t name k xs)
+			(define Q (wff c))
+			(let loop ((as xs) (st st) (ss '()) (es '()))
+				(if (pair? as)
+					(lets ((x (car as)) (st s h (value st c x)) (y (difference term s)))
+						(if (equal? x y) (lets ((st e (always st c (list 'wceq x x) (list 'mEqId (list x))))) (loop (cdr as) st (cons s ss) (cons e es)))
+							(lets ((st g (difference-is st c s)) (n p (sides s)) (st e (note st (list 'yl_is_same (list Q x y (S n) (S p)) h g))) (st b (bits st c x)) (st b (note st (list 'yx_bits_at (list Q (num 64) x y) e b))))
+								(loop (cdr as) (keep st c "bits" y b) (cons s ss) (cons e es)))))
+					(lets
+						((ss (reverse ss)) (a (ilist name k ss)) (u (term a)) (two? (memq name '(add sub eq lt))) (args (append xs (cddr (if two? u (cdr u)))))
+							(st e (note st (append (list (cdr (assq name '((add . yx_add_at) (sub . yx_sub_at) (shl . yx_shl_at) (lshr . yx_lshr_at) (trunc . yx_trunc_at) (eq . yx_eq_at) (lt . yx_ltu_at)))) (cons Q (append (if two? (list (cadr t)) (list (cadr t) (caddr t))) args))) (reverse es))))
+							(st h (nat st c t)))
+						(values st (the-atom a) (list 'yx_is_at (list Q t u) e h))))))
 		# the sum of T, and `yl_is T N P` for its sides
 		(define (value st c t0)
-			(define old (recalled st c "is" t0))
+			(define old (let ((r (recalled st c "is" t0))) (and r (or (eq? (id (car r)) (id c)) (not (any op? (atoms-of (cadr r))))) r)))
 			(if old (lets ((st h (lifted st c (car old) (is-stmt t0 (cadr old)) (cddr old)))) (values st (cadr old) h))
 				(lets ((st s p (new-value st c t0)) (st h (note st p))) (values (keep st c "is" t0 (cons s h)) s h))))
 		(define (new-value st c t)
@@ -210,18 +303,50 @@
 							(lets ((a (cadr t)) (k (raw-number (caddr t))) (st s h (value st c a)) (n p (sides s)) (kn (scaled k n)) (kp (scaled k p)) (st x (times st k n)) (st y (times st k p)))
 								(values st (sorted (sum* s k)) (list 'yl_is_times (list Q a (caddr t) (S n) (S p) (S kn) (S kp)) x y h))))
 						((yw_add)
-							(lets ((a (caddr t)) (b (cadddr t)) (st s h (value st c (list 'pAdd a b))) (n p (sides s)) (z (merged n (constant most))) (st l (le st c p z)) (st u (nats st most)) (st e (plus st n (constant most))) (st ba (bits st c a)) (st bb (bits st c b)))
-								(values st s (list 'yl_word_add (list Q (num 64) a b (num most) (S n) (S p) (S z)) u '(yv_top ()) e ba bb h l))))
+							(lets ((a (caddr t)) (b (cadddr t)) (st s h (value st c (list 'pAdd a b))) (n p (sides s)) (z (merged n (constant most))))
+								(if (not (follows? c (sum- (sum most) s))) (op-value st c t 'add 64 (list a b))
+									(lets ((st l (le st c p z)) (st u (nats st most)) (st e (plus st n (constant most))) (st ba (bits st c a)) (st bb (bits st c b)))
+										(values st s (list 'yl_word_add (list Q (num 64) a b (num most) (S n) (S p) (S z)) u '(yv_top ()) e ba bb h l))))))
 						((yw_shl)
-							(lets
-								((k (raw-number (caddr t))) (a (cadddr t)) (C (expt 2 k)) (st s h (value st c (list 'pMul a (num C)))) (n p (sides s)) (z (merged n (constant most))) (st l (le st c p z)) (st u (nats st most)) (st e (plus st n (constant most)))
-									(st ba (bits st c a)) (st kk (nats st k)))
-								(values st s (list 'yv_word_shl (list Q (num 64) (caddr t) (num C) a (num most) (S n) (S p) (S z)) u '(yv_top ()) kk (list (sym "yv_pow_" (dec k)) '()) e ba h l))))
+							(lets ((k (raw-number (caddr t))) (a (cadddr t)) (C (expt 2 k)) (st s h (value st c (list 'pMul a (num C)))) (n p (sides s)) (z (merged n (constant most))))
+								(if (not (follows? c (sum- (sum most) s))) (op-value st c t 'shl k (list a))
+									(lets ((st l (le st c p z)) (st u (nats st most)) (st e (plus st n (constant most))) (st ba (bits st c a)) (st kk (nats st k)))
+										(values st s (list 'yv_word_shl (list Q (num 64) (caddr t) (num C) a (num most) (S n) (S p) (S z)) u '(yv_top ()) kk (list (sym "yv_pow_" (dec k)) '()) e ba h l))))))
 						((yw_sub)
-							(lets ((a (caddr t)) (b (cadddr t)) (st s h (value st c a)) (st u g (value st c b)) (n p (sides s)) (m r (sides u)) (x (merged n r)) (y (merged p m)) (st e (plus st n r)) (st f (plus st p m)) (st l (le st c x y)) (st ba (bits st c a)) (st bb (bits st c b)))
-								(cancelled st c t x y (list 'yl_word_sub (list Q (num 64) a b (S n) (S p) (S m) (S r) (S x) (S y)) e f ba bb h g l))))
+							(lets ((a (caddr t)) (b (cadddr t)) (st s h (value st c a)) (st u g (value st c b)) (n p (sides s)) (m r (sides u)) (x (merged n r)) (y (merged p m)))
+								(if (not (follows? c (sum- s u))) (op-value st c t 'sub 64 (list a b))
+									(lets ((st e (plus st n r)) (st f (plus st p m)) (st l (le st c x y)) (st ba (bits st c a)) (st bb (bits st c b)))
+										(cancelled st c t x y (list 'yl_word_sub (list Q (num 64) a b (S n) (S p) (S m) (S r) (S x) (S y)) e f ba bb h g l))))))
+						((yw_lshr) (op-value st c t 'lshr (raw-number (caddr t)) (list (cadddr t))))
+						((yw_trunc)
+							(lets ((k (raw-number (caddr t))) (a (cadddr t)) (C (expt 2 k)) (st s h (value st c a)))
+								(if (not (follows? c (sum- (sum (- C 1)) s))) (op-value st c t 'trunc k (list a))
+									(lets ((st b (bits st c a)) (st l (lt st c a (num C))) (st e (note st (list 'yx_trunc_none (list Q (cadr t) (caddr t) a (num C)) (width-zero k) (width-below k) (list (sym "yv_pow_" (dec k)) '()) b l))))
+										(is-equal st c t a e)))))
+						((yw_eq yw_ltu)
+							(lets ((a (caddr t)) (b (cadddr t)) (st s _ (value st c a)) (st u _ (value st c b)))
+								(if (or (pair? (cdr s)) (pair? (cdr u))) (op-value st c t (if (eq? (car t) 'yw_eq) 'eq 'lt) #false (list a b))
+									(lets ((yes? (if (eq? (car t) 'yw_eq) (= (car s) (car u)) (< (car s) (car u)))) (st e (comparison st c t yes?))) (is-equal st c t (num (if yes? 1 0)) e)))))
+						((yx_less) (lets ((st n _ (value st c (cadr t))) (st p _ (value st c (caddr t))) (s (sorted (sum- p n))) (st h (difference-is st c s))) (values st s h)))
 						((yw_get) (if (equal? (cadr t) 'M) (word-now st c t) (word-then st c t)))
 						(else (error "safe: no value for " t))))))
+		# T, a comparison as a word, is 1 or 0
+		(define (comparison st c t yes?)
+			(define a (caddr t))
+			(define b (cadddr t))
+			(define args (cons (wff c) (cdr t)))
+			(if (eq? (car t) 'yw_ltu)
+				(if yes? (lets ((st h (lt st c a b))) (note st (list 'yx_ltu_yes args h))) (lets ((st h (ge st c a b))) (note st (list 'yx_ltu_no args h))))
+				(if yes? (lets ((st h (equal st c a b))) (note st (list 'yx_eq_yes args h))) (lets ((st h (other st c a b))) (note st (list 'yx_eq_no args h))))))
+		(define (other st c a b) # `¬ A = B`
+			(lets ((st s _ (value st c a)) (st u _ (value st c b)))
+				(if (follows? c (sum- (sum- u s) (constant 1))) (lets ((st n (nat st c a)) (st l (lt st c a b))) (note st (list 'yl_ne_lt (list (wff c) a b) n l)))
+					(lets ((st n (nat st c b)) (st l (lt st c b a))) (note st (list 'yl_ne_gt (list (wff c) a b) n l))))))
+		# whether the comparison A of facts.scm holds, or 'open
+		(define (truth c a)
+			(lets ((x (caddr a)) (y (cadddr a)) (more (λ (s) (follows? c (sum- s (constant 1))))))
+				(if (eq? (car a) 'lt) (cond ((more (sum- y x)) #true) ((follows? c (sum- x y)) #false) (else 'open))
+					(cond ((and (follows? c (sum- x y)) (follows? c (sum- y x))) #true) ((or (more (sum- x y)) (more (sum- y x))) #false) (else 'open)))))
 		(define (same-address st c mem r) # yw_get MEM R = yw_get MEM of its sum
 			(lets ((st s h (value st c r))) (note st (list 'yv_get_at (list (wff c) mem r (S s)) h))))
 		(define (is-equal st c t u e) # the value of T by E: T = U
@@ -281,6 +406,9 @@
 				(n (lets ((st h (number st 'bits 64 n))) (always st c (bits-of t) h)))
 				((and (eq? (car t) 'yw_get) (eq? (cadr t) 'M))
 					(lets ((r (caddr t)) (st a (area st c 'M r 8)) (st m (root-memory st c)) (st w (note st (list 'yz_get (list Q 'M r) m a)))) (values st (list 'yz_word_bits (list Q 'M r t) w))))
+				((memq (car t) '(yw_eq yw_ltu)) (lets ((st h (op-bits st c t))) (wide-bits st c t 1 h)))
+				((eq? (car t) 'yw_trunc) (lets ((st h (op-bits st c t))) (wide-bits st c t (raw-number (caddr t)) h)))
+				((memq (car t) '(yw_add yw_sub yw_shl yw_lshr)) (op-bits st c t))
 				(else
 					(lets ((st s h (value st c t)) (n p (sides s)) (z (merged n (constant most))) (st l (le st c p z)) (st u (nats st most)) (st e (plus st n (constant most))))
 						(values st (list 'yl_word_bits (list Q (num 64) t (S n) (S p) (num most) (S z)) u '(yv_width ()) '(yv_top ()) e h l))))))
@@ -302,15 +430,22 @@
 				(if (and (equal? n m) (equal? p r)) (note st (list 'yl_is_same (list (wff c) a b (S n) (S p)) h g))
 					(lets ((x (merged r n)) (y (merged p m)) (st e (plus st r n)) (st f (plus st p m)) (st k (le st c x y)) (st l (le st c y x)))
 						(note st (list 'yl_to_eq (list (wff c) a b (S n) (S p) (S m) (S r) (S x) (S y)) e f h g k l))))))
-		# C with the fact that X is at most Y, by H
-		(define (with-le st c x y h)
+		# the fact that X is at most Y without what both have, by H, and its sum
+		(define (normal st c x y h)
 			(lets ((s (sorted (sum- y x))) (n p (sides s)))
-				(if (null? (cdr s)) (values st c)
-					(lets
-						((st h
-								(if (and (equal? n x) (equal? p y)) (values st h)
-									(lets ((f (merged p x)) (st a (plus st p x)) (st b (plus st y n)) (st d (plus st f (constant 0)))) (note st (list 'yl_le_to (list (wff c) (S n) (S p) (S x) (S y) (num 0) (S f) (S f)) a b d h))))))
-						(values st (vector (id c) (wff c) (parent c) (at c 3) (with-fact (host c) (list 'le s)) (cons (ilist s c h) (known c)) (at c 6)))))))
+				(if (and (equal? n x) (equal? p y)) (values st h s)
+					(lets ((f (merged p x)) (st a (plus st p x)) (st b (plus st y n)) (st d (plus st f (constant 0))) (st h (note st (list 'yl_le_to (list (wff c) (S n) (S p) (S x) (S y) (num 0) (S f) (S f)) a b d h)))) (values st h s)))))
+		# C with this fact
+		(define (with-le st c x y h)
+			(lets ((s (sum- y x)))
+				(if (and (null? (cdr s)) (>= (car s) 0)) (values st c)
+					(lets ((st h (note st h)) (st h s (normal st c x y h))) (values st (vector (id c) (wff c) (parent c) (at c 3) (with-fact (host c) (list 'le s)) (cons (ilist s c h) (known c)) (at c 6)))))))
+		# C with what the comparison A, a term, says as a word by H: `A = mz`, or `¬ A = mz` if YES?
+		(define (with-comparison st c a yes? h)
+			(lets ((x (list (if (eq? (car a) 'yw_ltu) 'paLT 'wceq) (caddr a) (cadddr a))) (name (if (eq? (car a) 'yw_ltu) (if yes? 'yx_ltu_on 'yx_ltu_off) (if yes? 'yx_eq_on 'yx_eq_off))) (st g (note st (list name (cons (wff c) (cdr a)) h))))
+				(with-condition-of st c (if yes? x (list 'wn x)) g)))
+		# the atom that S is, if it is a comparison
+		(define (comparison-in s) (and (bit? s) (caadr s)))
 		(define (with-condition-of st c x h)
 			(define Q (wff c))
 			(cond
@@ -324,12 +459,20 @@
 						(with-le st c x y l)))
 				((eq? (car x) 'wceq)
 					(lets ((a (cadr x)) (b (caddr x)) (st i j n p m r (compared st c a b)) (x (merged r n)) (y (merged p m)) (st e (plus st r n)) (st f (plus st p m)) (l (list 'yl_le (S x) (S y))) (k (list 'yl_le (S y) (S x)))
-							(st b (note st (list 'yl_of_eq (list Q a b (S n) (S p) (S m) (S r) (S x) (S y)) e f i j h))) (st c (with-le st c x y (list 'anld (list Q l k) b))))
-						(with-le st c y x (list 'anrd (list Q l k) b))))
+							(st b (note st (list 'yl_of_eq (list Q a b (S n) (S p) (S m) (S r) (S x) (S y)) e f i j h))) (st c (with-le st c x y (list 'anld (list Q l k) b))) (st c (with-le st c y x (list 'anrd (list Q l k) b))) (test (comparison-in (sum- p n))))
+						(if (not (and test (null? (cdr r)) (null? (cdr m)))) (values st c)
+							(lets ((t (term test)) (yes? (> (car r) 0)) (st e (if yes? (other st c t '(mz)) (equal st c t '(mz))))) (with-comparison st c t yes? e)))))
 				((and (eq? (car x) 'wn) (eq? (car (cadr x)) 'wceq))
 					(lets ((a (cadr (cadr x))) (b (caddr (cadr x))) (st s _ (value st c a)) (st u _ (value st c b)))
-						(if (not (follows? c (sum- s u))) (values st c)
-							(lets ((st na (nat st c a)) (st nb (nat st c b)) (st l (ge st c a b)) (st g (note st (list 'yv_above (list Q a b) na nb h l)))) (with-condition-of st c (list 'paLT b a) g)))))
+						(cond
+							((not (follows? c (sum- s u)))
+								(if (not (follows? c (sum- u s))) (values st c)
+									(lets ((st g (note st (list 'yv_not_same (list Q a b) h)))) (with-condition-of st c (list 'wn (list 'wceq b a)) g))))
+							((follows? c (sum- u s)) (lets ((st e (equal st c a b)) (st g (note st (list 'yx_ne_self (list Q a b) h e)))) (with-le st c (constant 1) (constant 0) g)))
+							(else
+								(lets ((st na (nat st c a)) (st nb (nat st c b)) (st l (ge st c a b)) (st g (note st (list 'yv_above (list Q a b) na nb h l))) (st c (with-condition-of st c (list 'paLT b a) g)) (test (comparison-in s)))
+									(if (not (and test (equal? u '(0)))) (values st c)
+										(lets ((t (term test)) (st e (other st c t '(mz)))) (with-comparison st c t #true e))))))))
 				(else (values st c))))
 		# what is under a condition that holds now
 		(define (settled st c)
@@ -337,7 +480,10 @@
 				(define (without c left) (vector (id c) (wff c) (parent c) (at c 3) (host c) (known c) left))
 				(cond
 					((null? ps) (values st (without c left)))
-					((eq? 'div (car (caar ps))) (loop (cdr ps) (cons (car ps) left) st c))
+					((memq (car (caar ps)) '(div op)) (loop (cdr ps) (cons (car ps) left) st c))
+					# a comparison that is decided now
+					((let ((test (comparison-in (cadr (caar ps))))) (and test (not (follows? c (sum- (the-atom test) (constant 1)))) (not (follows? c (sum* (the-atom test) -1))) (boolean? (truth c test)) test)) =>
+						(λ (test) (lets ((yes? (truth c test)) (t (term test)) (st e (comparison st c t yes?)) (st c (with-condition-of st c (list 'wceq t (num (if yes? 1 0))) e))) (loop ps left st c))))
 					(else (lets
 						((p (car ps)) (f (car p)) (s (cadr f)) (x (cadr (cadr p))) (y (caddr (cadr p))) (a (if (eq? (car f) 'when) (cadr (cadr x)) (cadr x))) (Q (wff c)))
 						(define (holds st e)
@@ -373,7 +519,7 @@
 							((p (list-ref ps i)) (_ from h (root-proof st (sym "piece " (dec i)))) (st h (lifted st c from p h)) (st kk (nats st k)) (st nr (nat st c r)) (st l (ge st c r (caddr p))) (st u (ge st c (cadddr p) (list 'pAdd r (num k))))
 								(st a (note st (list 'yv_piece_in (list (wff c) 'M (caddr p) (cadddr p) r (num k)) kk h nr l u))))
 							(values (keep st c what r a) a))))))
-		(values le follows? value compared bits nat ge lt equal apart area root-proof part-of-end root-memory with-fact-of context-under settled)))
+		(values le follows? wide-bits value compared bits nat ge lt equal apart area root-proof part-of-end root-memory with-le with-fact-of context-under settled)))
 
 		# --Formulas of the state and of blocks
 		# the proof of each part of the conjunction X, which H proves: ST and ((PART . PROOF) ...)
@@ -403,6 +549,17 @@
 							(old (find (λ (o) (let ((f (car o))) (and (eq? (car f) 'div) (= (cadr f) k) (sum=? (caddr f) d)))) (at c 6))))
 						(if (not old) (error "safe: no multiple: " (list k d (id c)))
 							(lets ((st o (lifted st c (caddr old) (cadr old) (cdddr old)))) (note st (list 'yv_div_is (list Q (cadr x) a b (S p) (S r)) h g o))))))
+				((yv_op)
+					(lets ((t (cadr x)) (st s _ (value st c t)) (old (find (λ (o) (let ((f (car o))) (and (eq? (car f) 'op) (follows? c (sum- (cadr f) s)) (follows? c (sum- s (cadr f)))))) (at c 6))) (r (find (λ (r) (and (follows? c (sum- s (sum (car r)))) (follows? c (sum- (sum (cdr r)) s)))) ops)))
+						(cond
+							(old (lets ((u (cadr (cadr old))) (st e (equal st c u t)) (st o (lifted st c (caddr old) (cadr old) (cdddr old)))) (note st (list 'yv_op_at (list Q u t) e o))))
+							((not r) (error "safe: no op: " (list s (id c))))
+							(else
+								(let loop ((rs ops) (st st) (wrap (λ (st h) (values st h))) (body (op-wff t ops)))
+									(if (eq? (car rs) r)
+										(lets ((one (if (null? (cdr rs)) body (cadr body))) (st h (proved st c (cadr one))) (st g (proved st c (caddr one))) (st h (note st (list 'iand (cons Q (cdr one)) h g))) (st h (if (null? (cdr rs)) (values st h) (note st (list 'orld (list Q (cadr body) (caddr body)) h)))) (st h (wrap st h)))
+											(closed st c x (op-wff t ops) h))
+										(loop (cdr rs) st (λ (st h) (lets ((st h (note st (list 'orrd (list Q (cadr body) (caddr body)) h)))) (wrap st h))) (caddr body))))))))
 				((wceq) (equal st c (cadr x) (caddr x)))
 				((yb_bits) (bits st c (caddr x)))
 				((wi) (lets ((st d (context-under st c (cadr x))) (st h (proved st d (caddr x)))) (note st (list 'exp (list Q (cadr x) (caddr x)) h))))
@@ -432,6 +589,8 @@
 		(define (list-terms x) (cond ((eq? (car x) 'sxd_from1) (list-terms (cadr x))) ((eq? (car x) 'sxd_cons) (cons (caddr (cadr x)) (list-terms (caddr x)))) (else '())))
 		(define (prefix? p s) (let loop ((p (string->list p)) (s (string->list s))) (or (null? p) (and (pair? s) (eqv? (car p) (car s)) (loop (cdr p) (cdr s))))))
 		(define (behind-prefix s) (string->symbol (list->string (drop (string->list (symbol->string s)) 4))))
+		# what the walk calls each parameter; PARAMETERS has (NUMBER NAME WIDTH) for each
+		(define (names-of parameters) (zip (λ (i x) (let ((p (assv i parameters))) (if p (cadr p) x))) (iota 1 1 10) term-parameters))
 		(define (start st name parameters)
 			(define root (vector 'c 'Q #false #false context '() '()))
 			(lets
@@ -443,25 +602,38 @@
 						(st (fold (λ (st i) (remember st (sym "piece " (dec i)) (cons root (cdr (list-ref ps i))))) st '(0 1 2)))
 						(st (fold (λ (st f) (remember st (sym "fixed " (dec (car (car f)))) (cons root (cddr f)))) st (zip cons the-fixed fs)))
 						(st (fold (λ (st r) (keep st root "bits" (caddr (car r)) (cdr r))) st (take rs (length run-names))))
-						(st (fold (λ (st p) (if (eq? (cdr p) 'A) st (lets ((st h (note st (list 'yz_bits (list 'Q 'E (num (car p)) (num 64) (cdr p)) (sym "p" (dec (car p))))))) (keep st root "bits" (cdr p) h)))) st parameters))
+						(st
+							(fold
+								(λ (st p)
+									(lets ((x (cadr p)) (w (caddr p)) (st b (note st (list 'yz_bits (list 'Q 'E (num (car p)) (num w) x) (sym "p" (dec (car p)))))) (st h (if (= w 64) (values st b) (wide-bits st root x w b))))
+										(if (eq? x 'A) st (keep (keep st root "own" x b) root "bits" x h))))
+								st parameters))
 						(st (remember st '%memory (cons root 'm))) (st (remember st '%state (cons root 's))) (st (remember st '%run (cons root (cdr (cadr parts)))))
+						(st root
+							(let loop ((ps parameters) (st st) (c root)) # that a narrow one is below its top
+								(if (null? ps) (values st c)
+									(lets ((x (cadr (car ps))) (w (caddr (car ps))) (U (- (expt 2 w) 1)))
+										(if (= w 64) (loop (cdr ps) st c)
+											(lets
+												((st u (nats st U)) (st h (note st (list 'yl_word_top (list 'Q (num w) x (num U)) u (top-of w) (cdr (proof-of st (key-of root "own" x)))))) (st c (with-le st c (the-atom x) (constant U) h)))
+												(loop (cdr ps) st c)))))))
 						(st c (with-all st root run-facts (drop rs (length run-names)))) (st c (with-all st c core-facts ms))
 						(own (block-facts name))
 						(st c
 							(if (null? own) (values st c)
-								(lets ((ws (facts-wffs name 'M term-parameters)) (st h (opened st root (facts-term name 'M term-parameters) (all-of ws) 'f)) (st xs (whole-conjuncts st root ws h))) (with-all st c own xs)))))
+								(lets ((xs (names-of parameters)) (ws (facts-wffs name 'M xs)) (st h (opened st root (facts-term name 'M xs) (all-of ws) 'f)) (st xs (whole-conjuncts st root ws h))) (with-all st c own xs)))))
 					(settled st c))))
 		(define (safe-block decls name)
 			(define walk (let ((n (sym "yw_" (symbol->string name)))) (theorem-of (list-ref (or (find (λ (d) (eq? (cadr d) n)) decls) (error "safe: no walk of " name)) 3))))
 			(define hyps (at walk 3))
 			(define (body-of x) (if (eq? (car x) 'wi) (caddr x) x))
-			(define parameters (foldr (λ (h r) (let ((x (body-of (cadr h)))) (if (eq? (car x) 'yz_is) (cons (cons (raw-number (caddr x)) (list-ref x 4)) r) r))) '() hyps))
+			(define parameters (foldr (λ (h r) (let ((x (body-of (cadr h)))) (if (eq? (car x) 'yz_is) (cons (list (raw-number (caddr x)) (list-ref x 4) (raw-number (cadddr x))) r) r))) '() hyps))
 			# the variables of words as terms, in their order
 			(define vars
 				(fold
 					(λ (vars h)
 						(let ((x (body-of (cadr h))))
-							(if (and (eq? (car x) 'ya_word) (symbol? (list-ref x 4)) (eq? (cadr x) 'M)) (append vars (list (cons (list-ref x 4) (list 'yw_get 'M (car (unnamed (replaced (caddr x) vars))))))) vars)))
+							(if (and (eq? (car x) 'ya_word) (symbol? (list-ref x 4)) (eq? (cadr x) 'M) (not (any (λ (p) (eq? (cadr p) (list-ref x 4))) parameters))) (append vars (list (cons (list-ref x 4) (list 'yw_get 'M (car (unnamed (replaced (caddr x) vars))))))) vars)))
 					'() hyps))
 			(define (context-of st root lhs) (if (symbol? lhs) (values st root) (lets ((st c (context-of st root (cadr lhs)))) (context-under st c (caddr lhs)))))
 			(define (named st c x h) (let ((u (unnamed x))) (if (equal? (car u) x) (values st h) (note st (list ':conv (list 'wi (wff c) x) (list 'wi (wff c) (cdr u)) h)))))
@@ -506,7 +678,7 @@
 							((classes (at walk 1)) (own (filter (λ (x) (not (assq x vars))) classes)) (more (filter (λ (x) (not (memq x own))) run-names))
 								(goal (λ (x) (list 'wi 'Q (list 'yi_body 'P 'L 'I 'F 'E x 'M 'H)))) (theorem (sym "yv_" (symbol->string name)))
 								(proof (append (list (at walk 0) (cons 'Q (append (map (λ (x) (let ((v (assq x vars))) (if v (cdr v) x))) classes) '(n)))) (reverse proofs)))
-								(facts (if (null? (block-facts name)) '() (list (list 'f (term->text (list 'wi 'Q (facts-term name 'M term-parameters)))))))
+								(facts (if (null? (block-facts name)) '() (list (list 'f (term->text (list 'wi 'Q (facts-term name 'M (names-of parameters))))))))
 								(before (filter (λ (h) (not (prefix? "to_" (symbol->string (car h))))) mine)) (tos (filter (λ (h) (prefix? "to_" (symbol->string (car h)))) mine))
 								(binders (append (list '(Q wff) (append own (append more '(class))) '(bound n set)) (append (reverse before) (append (cons (list 's (term->text (list 'wi 'Q (state-term 'M)))) facts) (reverse tos))))))
 							(list 'theorem theorem 'pub (assert-text "theorem" theorem binders (term->text (goal (list (sym "blb_" (symbol->string name)))))) (cons (list ':exact '() (all-lets st proof)) binders)))
@@ -515,7 +687,10 @@
 								((or (has? '("has" "links" "e" "m") k) (eq? 'yz_is (car (body-of (cadr h))))) (same))
 								((prefix? "to_" k) (lets ((st g t (ended st root h (cadr x) (caddr x)))) (loop (cdr hs) st (cons g proofs) (cons t mine))))
 								(else (lets ((st c (context-of st root (cadr x))) (st g (needed st c (caddr x))) (st g (named st c (caddr x) g))) (loop (cdr hs) st (cons g proofs) mine)))))))))
-		(define (safe-blocks F decls names) (add-decls F (map (λ (n) (safe-block decls n)) names)))
+		(define (safe-blocks F decls waiting)
+			(define walked (fold (λ (ff d) (put ff (cadr d) #true)) empty decls))
+			(add-decls F
+				(foldr (λ (b r) (if (and (get walked (sym "yw_" (symbol->string (car b))) #false) (not (memq (car b) waiting))) (cons (safe-block decls (car b)) r) r)) '() shape-facts)))
 		# the text of the declarations of F as an .mm0
 		(define (decls-text F imports comment)
 			(foldr str ""
