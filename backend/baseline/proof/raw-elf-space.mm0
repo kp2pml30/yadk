@@ -1,0 +1,6 @@
+import "raw-elf-raw.mm0";
+import "../../../model/yair/raw/latest.mm0";
+
+--| Both exclusive and ordinary space writes contribute their full payload
+theorem rbe_spaceAt (W M: class) (i z o v e x q y: set):
+  $ rbe_Past W M → bytes_at W i z ∧ z = ym_action (pair kind_write (pair ym_space (pair o (pair v e)))) x q y → v ⊆ ym_domain M $;
