@@ -20,4 +20,4 @@ def rl_used (R X: class): class =
   $ sx_regs (bl_put (sx_arg1 R) X (sx_pReg (sx_arg1 (rl_head_of R)))) (list_append (sx_arg2 (sx_arg2 R)) (sx_Cons (sx_slot (sx_arg1 (rl_head_of R)) X) sx_Nil)) $;
 theorem rl_regs_given (Q: wff) (M N A R X B K: class) (mm: $ Q → yi_memory M $) (c: $ Q → rl_can M A K (Tb0 (Tb0 (Tb0 (Tb1 u1)))) $) (r: $ Q → rl_regs M A R $)
   (x: $ Q → sx_isNat X ∧ paLT (natv X) u1000 $) (b: $ Q → pNat B ∧ paLT B u100 $) (s: $ Q → rl_given_to M N A (natv X) B $): $ Q → rl_regs N A (rl_used R X) $;
-theorem rl_take_is (M A R X: class): $ rl_regs M A R → bl_take R X = rl_used (rl_freed R) X $;
+theorem rl_take_is (M A R X: class): $ rl_regs M A (rl_freed R) → bl_take R X = rl_used (rl_freed R) X $;

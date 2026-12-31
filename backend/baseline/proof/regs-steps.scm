@@ -9,7 +9,7 @@
 		(only (backend baseline proof regs-calls) not-below field-at place-at ring-at apart outs in-arena field-area)
 		(only (backend baseline proof regs) named ring-says place-of area-of both-areas first-at second-at entry-at entry places-frame ring-frame free-in free-out)
 		(prefix (only (backend baseline proof regs) F) backend/baseline/proof/regs:))
-	(export F)
+	(export F assign-writes)
 	(begin
 		(define F (unit "backend/baseline/proof/regs-steps"))
 		(import-unit F backend/baseline/proof/regs:F)
@@ -154,9 +154,10 @@
 				(k3 ,(cat "(∃ m (" spilled-to ")) → Q ∧ rl_spilled M A W → rl_places N A (bl_put E X sx_pCell)") (!! eex m k2))
 				(by taut s o sp yes no j1 j2 k3 r)))
 		(theorem F rl_slot_low ((D X class)) #"(pNat D ∧ pNat X) ∧ (paLT D u10 ∧ paLT X u1000) → paLT (pAdd (pMul D u1000) X) u10000000000000000" (proof (by lia :cert ((1 1) (0 4096)))))
-		(theorem F rl_ring_len_at ((M A L class) (bound i j s set)) #"rl_ring M A L → natv (list_len L) = Tb0 (Tb0 (Tb1 u1))"
-			`(:steps (o ,(cat #"rl_ring M A L → (paLT (yp_field M A blf_head) (Tb0 (Tb0 (Tb1 u1))) ∧ natv (list_len L) = Tb0 (Tb0 (Tb1 u1))) ∧ ∀ i ∀ j ∀ s " (ring-says "M" "L")) Lid) (yz_right (yz_left o))))
-		(theorem F rl_ring_len ((M A L class)) #"rl_ring M A L → natv (list_len L) = Tb0 (Tb0 (Tb1 u1))" (with-dummies (i j s) 'rl_ring_len_at))
+		(theorem F rl_ring_ends_at ((M A L class) (bound i j s set)) #"rl_ring M A L → paLT (yp_field M A blf_head) (Tb0 (Tb0 (Tb1 u1))) ∧ natv (list_len L) = Tb0 (Tb0 (Tb1 u1))"
+			`(:steps (o ,(cat #"rl_ring M A L → (paLT (yp_field M A blf_head) (Tb0 (Tb0 (Tb1 u1))) ∧ natv (list_len L) = Tb0 (Tb0 (Tb1 u1))) ∧ ∀ i ∀ j ∀ s " (ring-says "M" "L")) Lid) (yz_left o)))
+		(theorem F rl_ring_ends ((M A L class)) #"rl_ring M A L → paLT (yp_field M A blf_head) (Tb0 (Tb0 (Tb1 u1))) ∧ natv (list_len L) = Tb0 (Tb0 (Tb1 u1))" (with-dummies (i j s) 'rl_ring_ends_at))
+		(theorem F rl_ring_len ((M A L class)) #"rl_ring M A L → natv (list_len L) = Tb0 (Tb0 (Tb1 u1))" (proof (yz_right rl_ring_ends)))
 		# the state from its 2 parts
 		(theorem F rl_regs_of ((M A E L class)) #"sx_isList sxt_Slot L ∧ (rl_places M A E ∧ rl_ring M A L) → rl_regs M A (sx_regs E L)"
 			(proof
@@ -516,16 +517,20 @@
 		(theorem F pub rl_regs_given ((Q wff) (M N A R X B K class) (mm #"Q → yi_memory M") (c #"Q → rl_can M A K (Tb0 (Tb0 (Tb0 (Tb1 u1))))") (r #"Q → rl_regs M A R")
 				(x #"Q → sx_isNat X ∧ paLT (natv X) u1000") (b #"Q → pNat B ∧ paLT B u100") (s #"Q → rl_given_to M N A (natv X) B"))
 			#"Q → rl_regs N A (rl_used R X)" (with-dummies (m y i j s0 k x1 x2) '(rl_regs_given_at mm c r x b s)))
-		(theorem F pub rl_take_is ((M A R X class)) #"rl_regs M A R → bl_take R X = rl_used (rl_freed R) X"
+		(theorem F rl_not_empty ((M A R class)) #"rl_regs M A R → ¬ sx_head (sx_arg2 R) = sym_Nil"
 			(proof
 				(q #"rl_regs M A R → (rl_places M A (sx_arg1 R) ∧ rl_ring M A (sx_arg2 R)) ∧ (sx_isList sxt_Slot (sx_arg2 R) ∧ natv (list_len (sx_arg2 R)) = Tb0 (Tb0 (Tb1 u1)))" rl_regs_parts)
-				(l #"rl_regs M A R → ((¬ sx_head (sx_arg2 R) = sym_Nil ∧ (rl_head_of R ∈ sxt_Slot ∧ sx_isList sxt_Slot (sx_arg2 (sx_arg2 R)))) ∧ (sx_isNat (sx_arg1 (rl_head_of R)) ∧ sx_isNat (sx_arg2 (rl_head_of R)))) ∧ natv (list_len (sx_arg2 (sx_arg2 R))) = Tb1 (Tb1 u2)" (Lsyl rl_queue_12 (yz_right q)))
+				(yz_left (yz_left (yz_left (Lsyl rl_queue_12 (yz_right q)))))))
+		(theorem F pub rl_take_is ((M A R X class)) #"rl_regs M A (rl_freed R) → bl_take R X = rl_used (rl_freed R) X"
+			(proof
+				(l #"rl_regs M A (rl_freed R) → ¬ sx_head (sx_arg2 (rl_freed R)) = sym_Nil" rl_not_empty)
+				(cl #"sx_arg2 (rl_freed R) = sx_arg2 R → (sx_head (sx_arg2 (rl_freed R)) = sym_Nil ↔ sx_head (sx_arg2 R) = sym_Nil)" (by congr))
 				(e #"¬ sx_head (sx_arg2 R) = sym_Nil → bl_take R X = sx_regs (bl_put (bl_evict (sx_arg1 R) (sx_arg1 (rl_head_of R)) (sx_arg2 (rl_head_of R))) X (sx_pReg (sx_arg1 (rl_head_of R)))) (list_append (sx_arg2 (sx_arg2 R)) (sx_Cons (sx_slot (sx_arg1 (rl_head_of R)) X) sx_Nil))" ws_ifF)
 				(a #"sx_arg1 (rl_freed R) = bl_evict (sx_arg1 R) (sx_arg1 (rl_head_of R)) (sx_arg2 (rl_head_of R))" sx_arg1Node)
 				(b #"sx_arg2 (rl_freed R) = sx_arg2 R" sx_arg2Node)
 				(c #"sx_arg1 (rl_freed R) = bl_evict (sx_arg1 R) (sx_arg1 (rl_head_of R)) (sx_arg2 (rl_head_of R)) ∧ sx_arg2 (rl_freed R) = sx_arg2 R → sx_regs (bl_put (sx_arg1 (rl_freed R)) X (sx_pReg (sx_arg1 (sx_arg1 (sx_arg2 (rl_freed R)))))) (list_append (sx_arg2 (sx_arg2 (rl_freed R))) (sx_Cons (sx_slot (sx_arg1 (sx_arg1 (sx_arg2 (rl_freed R)))) X) sx_Nil)) = sx_regs (bl_put (bl_evict (sx_arg1 R) (sx_arg1 (rl_head_of R)) (sx_arg2 (rl_head_of R))) X (sx_pReg (sx_arg1 (sx_arg1 (sx_arg2 R))))) (list_append (sx_arg2 (sx_arg2 R)) (sx_Cons (sx_slot (sx_arg1 (sx_arg1 (sx_arg2 R))) X) sx_Nil))" (by congr))
 				(d #"rl_used (rl_freed R) X = sx_regs (bl_put (bl_evict (sx_arg1 R) (sx_arg1 (rl_head_of R)) (sx_arg2 (rl_head_of R))) X (sx_pReg (sx_arg1 (rl_head_of R)))) (list_append (sx_arg2 (sx_arg2 R)) (sx_Cons (sx_slot (sx_arg1 (rl_head_of R)) X) sx_Nil))" (ax_mp (iani a b) c))
 				(f #"rl_used (rl_freed R) X = sx_regs (bl_put (bl_evict (sx_arg1 R) (sx_arg1 (rl_head_of R)) (sx_arg2 (rl_head_of R))) X (sx_pReg (sx_arg1 (rl_head_of R)))) (list_append (sx_arg2 (sx_arg2 R)) (sx_Cons (sx_slot (sx_arg1 (rl_head_of R)) X) sx_Nil)) → sx_regs (bl_put (bl_evict (sx_arg1 R) (sx_arg1 (rl_head_of R)) (sx_arg2 (rl_head_of R))) X (sx_pReg (sx_arg1 (rl_head_of R)))) (list_append (sx_arg2 (sx_arg2 R)) (sx_Cons (sx_slot (sx_arg1 (rl_head_of R)) X) sx_Nil)) = rl_used (rl_freed R) X" Teqcom)
-				(g #"rl_regs M A R → bl_take R X = sx_regs (bl_put (bl_evict (sx_arg1 R) (sx_arg1 (rl_head_of R)) (sx_arg2 (rl_head_of R))) X (sx_pReg (sx_arg1 (rl_head_of R)))) (list_append (sx_arg2 (sx_arg2 R)) (sx_Cons (sx_slot (sx_arg1 (rl_head_of R)) X) sx_Nil))" (by taut l e))
+				(g #"rl_regs M A (rl_freed R) → bl_take R X = sx_regs (bl_put (bl_evict (sx_arg1 R) (sx_arg1 (rl_head_of R)) (sx_arg2 (rl_head_of R))) X (sx_pReg (sx_arg1 (rl_head_of R)))) (list_append (sx_arg2 (sx_arg2 R)) (sx_Cons (sx_slot (sx_arg1 (rl_head_of R)) X) sx_Nil))" (by taut l b cl e))
 				(mEqTrd g (yz_always (ax_mp d f)))))
 ))
