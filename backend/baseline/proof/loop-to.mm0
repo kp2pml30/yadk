@@ -1,0 +1,21 @@
+import "regs-calls.mm0";
+
+--| What is so of each state of the run. `K` is all that layer 1 knows: from its members the program goes only to its members
+--| `x` is in `U` if it is in `K`: who shows it may use all that `K` says at `x`
+def lc_if (K U: class) (.x: set): class = $ {x | x ∈ K → x ∈ U} $;
+--| The states of the run from which the program comes to `J`, or doesn't end, or exits as `E` says
+def lc_to (P L K E J: class): class = $ lc_if K (yk_until P L yk_all E J) $;
+
+theorem lc_to_use (P L K E J: class) (x: set): $ x ∈ lc_to P L K E J → x ∈ K → x ∈ yk_until P L yk_all E J $;
+theorem lc_to_if (P L K E J X: class) (hx: $ is_set X $): $ (X ∈ K → X ∈ lc_to P L K E J) → X ∈ lc_to P L K E J $;
+theorem lc_to_end (P L K E J: class): $ J ⊆ lc_to P L K E J $;
+--| Its states that aren't at the end
+def lc_inner (P L K E J: class) (.x: set): class = $ {x | x ∈ lc_to P L K E J ∧ ¬ x ∈ J} $;
+--| A call, by the contract of the procedure: what holds where it returns may use `K` again
+theorem lc_to_call (P L K E J I: class): $ yk_part P L K K yk_all → yk_until P L I E (lc_to P L K E J) ⊆ lc_to P L K E J $;
+--| A block, by its walk
+theorem lc_to_block (Q: wff) (P L K E J B A M H S T: class) (hb: $ is_set B $) (ha: $ is_set A $) (hs: $ is_set S $) (ht: $ is_set T $)
+  (keeps: $ yk_part P L K K yk_all $) (at: $ pr B (pr S T) ∈ P $) (links: $ Q → yw_links P L $) (sets: $ Q → is_set M ∧ is_set H $)
+  (body: $ Q → yi_body P L (lc_to P L K E J) E A T M H $): $ Q → pair B (pair A (pair M H)) ∈ lc_to P L K E J $;
+--| The end of all: each block at which `J` holds goes on, and from what `K` and `J` say together the program comes to `J` again
+theorem lc_to_part (P L K E J: class): $ yk_part P L K K yk_all → yk_part P L (inter_class K J) (lc_to P L K E J) E → yk_part P L (inter_class K J) (yk_until P L yk_all E J) E $;
