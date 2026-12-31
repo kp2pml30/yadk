@@ -8,7 +8,7 @@
 		(only (logic nat peano logic cong) congr-lemmas)
 		(only (model yair raw bodies) stated)
 		(prefix (only (backend baseline proof contracts) F) backend/baseline/proof/contracts:))
-	(export F not-below field-at place-at ring-at apart outs in-arena field-area word-bits block-steps-to block-steps then-steps)
+	(export F not-below field-at place-at ring-at apart outs in-arena field-area word-bits argument set-list block-steps-to block-steps then-steps)
 	(begin
 		(define F (unit "backend/baseline/proof/regs-calls"))
 		(import-unit F backend/baseline/proof/contracts:F)
