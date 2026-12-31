@@ -1,0 +1,49 @@
+import "raw-elf-opcont.mm0";
+import "../../amd64-baseline/proof/silent.mm0";
+import "../../amd64-baseline/proof/opnames.mm0";
+import "../../amd64-baseline/proof/doops.mm0";
+
+--| A let gives the child the new value, places and widths
+theorem rbe_noncallLet (G Fx: wff) (W L M N C V Ls Z I J S D F A O t2 n2 X U d2: class) (s u g d c e t n i b R K: set) {r k p q y: set}
+  (hs: $ G → s = ym_state g d c e t n i ∧ related (ym_step W L M) s u $)
+  (hi: $ G → i = yb_let (natv X) A b ∧ rbe_name X $)
+  (ht: $ G → rbe_fit Z D F $)
+  (hc: $ G → rbe_Chunk V Ls I (bl_op S F) J ∧
+    rbe_Code W V L Ls Z b (bl_after S X F) (sx_Cons (sx_bind X (ab_ty F D)) D) J $)
+  (hr: $ G → abl_regsOk S ∧ abl_now N V Ls (sx_arg1 S) g M R K $)
+  (hw: $ G → sx_isList sxt_Bind D ∧ abl_widths D g $)
+  (hf: $ G → abl_set N V Ls sx_Nil K $)
+  (hpost: $ G → u = ym_state (yb_set g (natv X) U) d2 c e t2 n2 b ∧ Fx $)
+  (hu: $ G → abl_named F D U mz ∧ abp_narrow U $)
+  (hleaf: $ G ∧ (abl_atOp N V Ls S X Z D g M F R K ∧
+    abl_cont N C V J Ls sx_Nil (sx_arg1 (bl_after S X F)) (yb_set g (natv X) U) O) → abl_does N C V J Ls sx_Nil (bl_op S F) R K $)
+  (hchild: $ (G ∧ (((related (ym_step W L M) s u ∧ ((s = ym_state g d c e t n i ∧ i = yb_let (natv X) A b) ∧ Fx)) ∧
+    (u = ym_state (yb_set g (natv X) U) d2 c e t2 n2 b ∧
+      rbe_Code W V L Ls Z b (bl_after S X F) (sx_Cons (sx_bind X (ab_ty F D)) D) J)) ∧
+    (abl_regsOk (bl_after S X F) ∧ (sx_isList sxt_Bind (sx_Cons (sx_bind X (ab_ty F D)) D) ∧
+      abl_widths (sx_Cons (sx_bind X (ab_ty F D)) D) (yb_set g (natv X) U))))) ∧
+    (abl_now N V Ls (sx_arg1 (bl_after S X F)) (yb_set g (natv X) U) O r k ∧
+      (abl_set N V Ls sx_Nil k ∧ (pNat p ∧ p = x_addr J))) → abl_go N C p r k $):
+  $ G → abl_go N C (x_addr I) R K $;
+
+--| A do keeps the names and widths and passes the post-memory to the child
+theorem rbe_noncallDo (G Fx: wff) (W L M N C V Ls Z I J S D F A O t2 n2: class) (s u g d c e t n i b R K: set) {r k p: set}
+  (hs: $ G → s = ym_state g d c e t n i ∧ related (ym_step W L M) s u $)
+  (hi: $ G → i = yb_do A b $)
+  (ht: $ G → rbe_fit Z D F $)
+  (hc: $ G → rbe_Chunk V Ls I (bl_op S F) J ∧
+    rbe_Code W V L Ls Z b S D J $)
+  (hr: $ G → abl_regsOk S ∧ abl_now N V Ls (sx_arg1 S) g M R K $)
+  (hw: $ G → sx_isList sxt_Bind D ∧ abl_widths D g $)
+  (hf: $ G → abl_set N V Ls sx_Nil K $)
+  (hpost: $ G → u = ym_state g d c e t2 n2 b ∧ Fx $)
+  (hleaf: $ G ∧ (abl_atDo N V Ls S Z D g M F R K ∧
+    abl_cont N C V J Ls sx_Nil (sx_arg1 S) g O) → abl_does N C V J Ls sx_Nil (bl_op S F) R K $)
+  (hchild: $ (G ∧ (((related (ym_step W L M) s u ∧ ((s = ym_state g d c e t n i ∧ i = yb_do A b) ∧ Fx)) ∧
+    (u = ym_state g d c e t2 n2 b ∧
+      rbe_Code W V L Ls Z b S D J)) ∧
+    (abl_regsOk S ∧ (sx_isList sxt_Bind D ∧
+      abl_widths D g)))) ∧
+    (abl_now N V Ls (sx_arg1 S) g O r k ∧
+      (abl_set N V Ls sx_Nil k ∧ (pNat p ∧ p = x_addr J))) → abl_go N C p r k $):
+  $ G → abl_go N C (x_addr I) R K $;

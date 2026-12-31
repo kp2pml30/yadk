@@ -1,0 +1,24 @@
+import "rowed.mm0";
+import "logged.mm0";
+
+--| Written by `../tests/safe.sh`: the blocks that undo the changes and take up the second arm go only to states of `yr_R`, of `yj_J1` and of `yj_J2`
+def yr_records_0 (L A In Stop Blocks Count Opens Opens_end Out End Source B Z: class) : wff = $ yr_is_restore L A In Stop Blocks Count Opens Opens_end Out End Source B Z ∨ (yr_is_sink_arm L A In Stop Blocks Count Opens Opens_end Out End Source B Z ∨ (yr_is_undo L A In Stop Blocks Count Opens Opens_end Out End Source B Z ∨ yr_is_second_arm L A In Stop Blocks Count Opens Opens_end Out End Source B Z)) $;
+def yr_recorded (L A In Stop Blocks Count Opens Opens_end Out End Source B Z: class) : wff = $ yr_records_0 L A In Stop Blocks Count Opens Opens_end Out End Source B Z $;
+def yr_G (L A In Stop Blocks Count Opens Opens_end Out End Source: class) (.x .y: set) : class = $ relationClass x y (yr_recorded L A In Stop Blocks Count Opens Opens_end Out End Source x y) $;
+theorem yr_keeps_recorded (P L J A In Stop Blocks Count Opens Opens_end Out End Source: class) (has: $ blb_has P $)
+  (links: $ yw_links P L ∧ yw_alone L $)
+  (rows: $ yj_rows L Source A $)
+  (rest: $ yj_rest J $):
+  $ yk_safe P L (inter_class (yr_G L A In Stop Blocks Count Opens Opens_end Out End Source) (inter_class (yj_J1 A Source) (yj_J2 A Count Opens Opens_end Out End))) (yr_R L J A In Stop Blocks Count Opens Opens_end Out End Source) yg_all $;
+theorem yj_keeps_recorded (P L A In Stop Blocks Count Opens Opens_end Out End Source: class) (has: $ blb_has P $)
+  (links: $ yw_links P L ∧ yw_alone L $)
+  (rows: $ yj_rows L Source A $):
+  $ yk_safe P L (inter_class (yr_G L A In Stop Blocks Count Opens Opens_end Out End Source) (inter_class (yj_J1 A Source) (yj_J2 A Count Opens Opens_end Out End))) (yj_J1 A Source) yg_all $;
+theorem yh_keeps_recorded (P L A In Stop Blocks Count Opens Opens_end Out End Source: class) (has: $ blb_has P $)
+  (links: $ yw_links P L ∧ yw_alone L $)
+  (rows: $ yj_rows L Source A $):
+  $ yk_safe P L (inter_class (yr_G L A In Stop Blocks Count Opens Opens_end Out End Source) (inter_class (yj_J1 A Source) (yj_J2 A Count Opens Opens_end Out End))) (yj_J2 A Count Opens Opens_end Out End) yg_all $;
+theorem yh_keeps_rowed (P L A In Stop Blocks Count Opens Opens_end Out End Source: class) (has: $ blb_has P $)
+  (links: $ yw_links P L ∧ yw_alone L $)
+  (rows: $ yj_rows L Source A $):
+  $ yk_safe P L (inter_class (yr_E L A In Stop Blocks Count Opens Opens_end Out End Source) (inter_class (yj_J1 A Source) (yj_J2 A Count Opens Opens_end Out End))) (yj_J2 A Count Opens Opens_end Out End) yg_all $;

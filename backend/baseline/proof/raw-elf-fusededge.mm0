@@ -1,0 +1,17 @@
+import "raw-elf-intlet.mm0";
+import "raw-elf-branchedge.mm0";
+
+--| The comparison reads the old names. The branch reads the binding and dependencies in the same intermediate state
+theorem rbe_openFused (G Q: wff) (W L M X F T Y B: class) (s m u g d c e t n b i j: set) {v h: set}
+  (ht: $ is_set T $) (h9: $ ¬ T = Tb1 u4 $) (h10: $ ¬ T = Tb0 (Tb1 u2) $)
+  (h18: $ ¬ T = Tb0 (Tb1 u4) $) (h19: $ ¬ T = Tb1 (Tb1 u4) $)
+  (hdec: $ sxd_op F = pr u1 (pr T (pr Y B)) $)
+  (hs: $ G → s = ym_state g d c e t n b ∧ (related (ym_step W L M) s m ∧ related (ym_step W L M) m u) $)
+  (hi: $ G → b = yb_let (natv X) (sxd_op F) (yb_branch (natv X) i j) $)
+  (hpost: $ G ∧ ((m = ym_state (yb_set g (natv X) v) (ym_deps_set d (natv X) h) c e t n (yb_branch (natv X) i j) ∧
+    rbe_intFx (pr u1 (pr T (pr Y B))) g d v h) ∧
+    ((v = pr (yb_bv u1) u1 ∧ u = ym_state (yb_set g (natv X) v) (ym_deps_set d (natv X) h)
+      (union_class c (ym_deps (ym_deps_set d (natv X) h) (natv X))) e t n i) ∨
+    (v = pr (yb_bv u1) mz ∧ u = ym_state (yb_set g (natv X) v) (ym_deps_set d (natv X) h)
+      (union_class c (ym_deps (ym_deps_set d (natv X) h) (natv X))) e t n j))) → Q $):
+  $ G → Q $;

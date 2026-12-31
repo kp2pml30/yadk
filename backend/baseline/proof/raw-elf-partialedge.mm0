@@ -1,0 +1,8 @@
+import "raw-elf-intedge.mm0";
+import "raw-elf-wrong.mm0";
+
+--| The given integer edge either produces its value or sets the wrong flag without appending actions
+theorem rbe_invertPartial (W L M T Y B: class) (s u g d c e t n i x b: set) {v h: set}:
+  $ (s = ym_state g d c e t n i ∧ related (ym_step W L M) s u) ∧ i = yb_let x (pr u1 (pr T (pr Y B))) b →
+    ∃ v ∃ h ((u = ym_state (yb_set g x v) (ym_deps_set d x h) c e t n b ∧ rbe_intFx (pr u1 (pr T (pr Y B))) g d v h) ∨
+      ((rbe_falseFx W L (pr u1 (pr T (pr Y B))) g d v h ∧ u = ym_state (yb_set g x v) (ym_deps_set d x h) c u1 t n b) ∧ ym_wrong u)) $;

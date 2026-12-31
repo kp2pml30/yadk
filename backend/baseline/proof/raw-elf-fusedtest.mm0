@@ -1,0 +1,20 @@
+import "raw-elf-fusededge.mm0";
+import "raw-elf-fusedplace.mm0";
+
+--| The machine compares the old operands. A taken Jcc means that the result is zero
+theorem rbe_testEq (G: wff) (N C V J Ls S Y B g M d v h: class) (R K: set) {r: set}
+  (ht: $ G → sx_isNat Y ∧ sx_isNat B $)
+  (hr: $ G → abl_now N V Ls (sx_arg1 S) g M R K $)
+  (hv: $ G → rbe_intFx (yb_eq (natv Y) (natv B)) g d v h $)
+  (hx: $ G ∧ (abl_spare x_rax R r ∧ ((cpu_taken cpu_x85 (x_reg r x_flags) ∨ cpu_kept cpu_x85 (x_reg r x_flags)) ∧
+    ((cpu_taken cpu_x85 (x_reg r x_flags) → v = pr (yb_bv u1) mz) ∧ (cpu_kept cpu_x85 (x_reg r x_flags) → v = pr (yb_bv u1) u1)))) →
+    abl_does N C V J Ls sx_Nil sx_Nil r K $):
+  $ G → abl_does N C V J Ls sx_Nil (bl_test S (sx_bEq Y B)) R K $;
+theorem rbe_testLtu (G: wff) (N C V J Ls S Y B g M d v h: class) (R K: set) {r: set}
+  (ht: $ G → sx_isNat Y ∧ sx_isNat B $)
+  (hr: $ G → abl_now N V Ls (sx_arg1 S) g M R K $)
+  (hv: $ G → rbe_intFx (yb_ltu (natv Y) (natv B)) g d v h $)
+  (hx: $ G ∧ (abl_spare x_rax R r ∧ ((cpu_taken cpu_x83 (x_reg r x_flags) ∨ cpu_kept cpu_x83 (x_reg r x_flags)) ∧
+    ((cpu_taken cpu_x83 (x_reg r x_flags) → v = pr (yb_bv u1) mz) ∧ (cpu_kept cpu_x83 (x_reg r x_flags) → v = pr (yb_bv u1) u1)))) →
+    abl_does N C V J Ls sx_Nil sx_Nil r K $):
+  $ G → abl_does N C V J Ls sx_Nil (bl_test S (sx_bLtu Y B)) R K $;

@@ -1,0 +1,21 @@
+import "raw-elf-forgetmatch.mm0";
+import "raw-elf-noncall.mm0";
+
+--| The actual edge supplies the window. The child follows a write-back edge, with the same memory and the full write suffix
+theorem rbe_cutForget (G: wff) (W L M N C V Ls Z I J S D Y B: class) (s u0 g d c e t n i j R K: set) {a b p k z w u r h q: set}
+  (hs: $ G → s = ym_state g d c e t n i ∧ related (ym_step W L M) s u0 $)
+  (hi: $ G → i = yb_do (ym_forget (natv Y) (natv B)) j $)
+  (ht: $ G → sx_isNat Y ∧ sx_isNat B $)
+  (hfit: $ G → ab_fits_op (sx_bForget Y B) Z D = sx_True $)
+  (hc: $ G → rbe_Chunk V Ls I (bl_op S (sx_bForget Y B)) J ∧ rbe_Code W V L Ls Z j S D J $)
+  (hr: $ G → abl_regsOk S ∧ abl_now N V Ls (sx_arg1 S) g M R K $)
+  (hw: $ G → sx_isList sxt_Bind D ∧ abl_widths D g $)
+  (hf: $ G → abl_set N V Ls sx_Nil K $)
+  (hm: $ G → yi_pairs M $)
+  (hb: $ G ∧ ((a = natv Y ∧ b = natv B) ∧ rbe_forgetArgs M g a b p k) → mem_raw_readable M p k $)
+  (hchild: $ (((G ∧ related (ym_step W L M) s u0) ∧ ((a = natv Y ∧ b = natv B) ∧ rbe_forgetArgs M g a b p k)) ∧
+    (((related (ym_step W L M) s u ∧ ((s = ym_state g d c e t n i ∧ i = yb_do (ym_forget a b) j) ∧ rbe_forgetEffect M c p k z w)) ∧
+      (u = ym_state g d c e (bytes_cat t n w) (pAdd n k) j ∧ rbe_Code W V L Ls Z j S D J)) ∧
+      (abl_regsOk S ∧ (sx_isList sxt_Bind D ∧ abl_widths D g)))) ∧
+    (abl_now N V Ls (sx_arg1 S) g M r h ∧ (abl_set N V Ls sx_Nil h ∧ (pNat q ∧ q = x_addr J))) → abl_go N C q r h $):
+  $ G → abl_go N C (x_addr I) R K $;

@@ -33,7 +33,8 @@
 
 ## Layer 1: never stuck, never wrong
 
-The proof that these facts are kept. The `.mm0` of `targets`, `invariant`, `members`, `safe-*` and `whole` are **written by `../tests/safe.sh YA-ELAB --write`**
+The proof that these facts are kept. The `.mm0` of `targets`, `invariant`, `members`, `safe-*`, `whole` and of all units of the 2nd table are **written by
+`../tests/safe.sh YA-ELAB --write`**
 
 | Unit | |
 |---|---|
@@ -45,18 +46,35 @@ The proof that these facts are kept. The `.mm0` of `targets`, `invariant`, `memb
 | `formulas.scm`, `invariant` | The rows of `shape.scm` as definitions: `yv_state`, `yv_at_BLOCK` and, for what a procedure returns to, `yv_back_PROCEDURE`; what keeps each |
 | `safe.scm`, `safe-*` | `yv_BLOCK`: a walk whose hypotheses all come from these facts, and whose ends have them again. `shape-calls.scm` has the budgets of calls. `waiting` in a unit are its blocks without a proof. `share.scm` makes equal parts of a proof 1 object: `whole` has all of them in memory |
 | `states.scm`, `members` | `yr_I L J`: the states at the start of each of the 362 blocks, by a tree of 20 groups, and the class `J` for other blocks. `yr_at_BLOCK` puts a state in it without a look at the other blocks |
-| `closed.scm`, `whole` | `yr_W L`: the states of `yr_I` at the blocks with a proof. `yr_keeps`: `yk_safe P L (yr_W L) (yr_I L J) yg_all`, i.e. from `yr_W` the compiler isn't stuck, does nothing wrong and goes only to `yr_I` |
+| `closed.scm`, `whole` | `yr_R L J RUN` and `yr_D L RUN`: the states of all blocks, and of those with a proof, in 1 run: the arena, the input, the parts of the output and the memory `Source` at the start. `yr_keeps_run`: from `yr_D` only to `yr_R`. `yr_I L J` and `yr_W L` are the same of any run. `yr_keeps`: `yk_safe P L (yr_W L) (yr_I L J) yg_all`, i.e. from `yr_W` the compiler isn't stuck, does nothing wrong and goes only to `yr_I` |
 
 The premises of `yr_keeps`: the program `P` has the blocks of the compiler (`blb_has P`); each name has 1 body in `P` and 1 word in `L`, and no 2 names share a word (`yw_links P L ∧ yw_alone L`).
 `yr_next`: a state at the 1st `next` that has the shape (`yv_state`) is in `yr_W`. That the start of the compiler leads to such a state isn't proved here
 
-`yr_keeps` isn't yet that the compiler is never stuck: a state of `yr_I` may be at a block that isn't in `yr_W`, and nothing is said of what happens there. `yk_safe_union` of
+What holds beside `yr_R`, in the same run:
+
+| Unit | |
+|---|---|
+| `record-forms.scm`, `kept` | The formulas: `yj_tables`, the parts of the arena that nothing writes behind the 1st `next`; `yj_same`, these and the records of the open branches and of the changes; `yj_rows`, what the table `rows` has |
+| `keep-*` | `yj_BLOCK`: a walk again, whose ends say what is still as at its start, or what was written to a record |
+| `safe-records`, `keep-records` | `yv_BLOCK` and `yj_BLOCK` of the 6 blocks that need more than `yv_at_BLOCK`: a hypothesis `g` on the records, or `rw` on the table `rows` |
+| `rows` | The rows of a table that is as at the start |
+| `read` | `yj_J1 A Source`: the states whose tables are as in `Source`, and whose item has an op, unless the text of a refusal is there. **`yj_reads`, for proofs on what the compiler reads: in such a state of `yr_any` the tables and the input are as in `Source`** |
+| `rowed`, `read-blocks` | `go` and `finish_34` go only to `yr_R`, where `rows` is right at the start (`yj_rows`); they and the 352 blocks of `yr_D` stay in `yj_J1` |
+| `read-all` | `yj_part`: `yk_part P L (yr_D ∩ yj_J1) yj_J1 yg_all`. `yj_keeps_rows`: from the 354 blocks, `yr_D` and `yr_E`, in `yj_J1` only to `yr_R ∩ yj_J1` |
+| `log` | `yj_log`: the open branches and the changes. Each branch has its `quad` in the output, registers in its ring, and a `mark` that is a whole number of changes; the marks don't fall, and none is behind the last change. Each change has the place of a name and what may go back there |
+| `logged` | `yj_J2 A Count Opens Opens_end Out End`: the states where `yj_log` holds up to `open` and `change`, and at `save`, `first_arm_82`, `undo`, `restore` and `sink_arm` what they need of their parameters |
+| `recorded`, `logged-blocks` | `second_arm`, `undo`, `sink_arm` and `restore`, the class `yr_G`, go only to `yr_R`, and stay in `yj_J1` and `yj_J2`; the 354 other blocks stay in `yj_J2` too |
+| `logged-all` | **`yh_keeps_all`: from the 358 blocks, `yr_D`, `yr_E` and `yr_G`, in `yj_J1` and `yj_J2` only to `yr_R`, `yj_J1` and `yj_J2`** |
+
+That the 1st `next` is in `yj_J1` and `yj_J2` isn't proved here. The op of the item is 0 there, `blc_op_block`, as the memory is fresh; `open` is `Opens` and `change` is `Opens-end`,
+and then `yj_log` is on no record. `yj_rest J`: the 5 blocks of `rows` without a walk are in `J`
+
+This isn't yet that the compiler is never stuck: a state of `yr_R` may be at a block without a proof, and nothing is said of what happens there. `yk_safe_union` of
 `model/yair/raw/compose.mm0` adds these blocks, each by a proof of its own. They are
 
 | Blocks | Missing |
 |---|---|
-| `go`, `finish_34`, `undo` | They jump by the table `rows`: that what is only read, i.e. `rows`, the other constant tables and the input, is as at the start. A 2nd invariant beside `yr_I` |
-| `second_arm`, `restore`, `sink_arm` | What the records in `opens` and `changes` hold. A 2nd invariant too |
 | `resolve`, `sink_block_246` | They follow a chain: the sites that have no address yet. `ll_sink_block` has the contract of `resolve`, but `yr_I` doesn't have its `ll_state` |
 | `free_43` | That the registers in `ring` are distinct, and those in `order` |
 | `to_a_page` | It is for an image: no input of the 1st theorem gets there, which will be a premise |

@@ -1,0 +1,6 @@
+import "raw-elf-rwpre.mm0";
+
+--| A constant binds its word without load dependencies and adds no actions
+theorem rbe_invertConst (W L M: class) (s u g d c e t n i x k w j: set):
+  $ (s = ym_state g d c e t n i ∧ related (ym_step W L M) s u) ∧ i = yb_let x (yb_const k w) j →
+    yb_bits k w ∧ u = ym_state (yb_set g x (pr (yb_bv k) w)) (ym_deps_set d x empty_class) c e t n j $;

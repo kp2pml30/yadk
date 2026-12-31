@@ -1,0 +1,17 @@
+# What the blocks of walk-numbers.scm leave as it was
+(define-library (backend baseline proof keep-numbers)
+	(import (owl toplevel)
+		(core file)
+		(only (backend baseline proof safe) kept-blocks)
+		(only (backend baseline proof formulas) decls-text)
+		(prefix (only (backend baseline proof kept) F) backend/baseline/proof/kept:)
+		(prefix (only (backend baseline proof targets) F) backend/baseline/proof/targets:)
+		(prefix (only (backend baseline proof walk-numbers) F) backend/baseline/proof/walk-numbers:))
+	(export F mm0)
+	(begin
+		(define F (unit "backend/baseline/proof/keep-numbers"))
+		(import-unit F backend/baseline/proof/kept:F)
+		(import-unit F backend/baseline/proof/targets:F)
+		(import-unit F backend/baseline/proof/walk-numbers:F)
+		(define F (kept-blocks F (get backend/baseline/proof/walk-numbers:F 'decls '()) '()))
+		(define mm0 (decls-text F '("kept.mm0" "targets.mm0" "walk-numbers.mm0") "Written by `../tests/safe.sh`: what the rows for constants, arithmetic, shifts and comparisons leave as it was"))))

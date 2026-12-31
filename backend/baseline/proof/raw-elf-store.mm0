@@ -1,0 +1,25 @@
+import "raw-elf-storeedge.mm0";
+import "raw-elf-noncall.mm0";
+import "../../amd64-bootstrap/proof/ops.mm0";
+
+--| The child keeps the actual writes and sees the little-endian store in memory
+theorem rbe_cutStore (G: wff) (W L M N C V Ls Z I J S D Y X B: class) (s u g d c e t n i l o j R K: set) {a k b p y w m r h q: set}
+  (hs: $ G → s = ym_state g d c e t n i ∧ related (ym_step W L M) s u $)
+  (hi: $ G → i = yb_do (ym_store (natv Y) (natv X) l (natv B) o) j $)
+  (ht: $ G → sx_isNat Y ∧ (sx_isNat X ∧ sx_isNat B) $)
+  (hfit: $ G → ab_fits_op (sx_bStore Y X B) Z D = sx_True $)
+  (ha: $ G → rbe_access X l $)
+  (hc: $ G → rbe_Chunk V Ls I (bl_op S (sx_bStore Y X B)) J ∧ rbe_Code W V L Ls Z j S D J $)
+  (hr: $ G → abl_regsOk S ∧ abl_now N V Ls (sx_arg1 S) g M R K $)
+  (hw: $ G → sx_isList sxt_Bind D ∧ abl_widths D g $)
+  (hf: $ G → abl_set N V Ls sx_Nil K $)
+  (hb: $ G ∧ ((a = natv Y ∧ k = natv X ∧ b = natv B) ∧ rbe_storeFx M g d c a k l b o p y w m) → mem_raw_writable M p k $)
+  (hchild: $ (G ∧ (((related (ym_step W L M) s u ∧ ((s = ym_state g d c e t n i ∧ i = yb_do (ym_store a k l b o) j) ∧
+    (((a = natv Y ∧ k = natv X ∧ b = natv B) ∧ rbe_storeFx M g d c a k l b o p y w m) ∧
+      (mem_raw_storeRel M p k y (seq_write M p (mem_raw_le k y) k) ∧
+       yb_op W L (sxd_op (sx_bStore Y X B)) g M mz (seq_write M p (mem_raw_le k y) k) mz)))) ∧
+    (u = ym_state g d c e (bytes_cat t n w) (pAdd n m) j ∧ rbe_Code W V L Ls Z j S D J)) ∧
+    (abl_regsOk S ∧ (sx_isList sxt_Bind D ∧ abl_widths D g)))) ∧
+    (abl_now N V Ls (sx_arg1 S) g (seq_write M p (mem_raw_le k y) k) r h ∧
+      (abl_set N V Ls sx_Nil h ∧ (pNat q ∧ q = x_addr J))) → abl_go N C q r h $):
+  $ G → abl_go N C (x_addr I) R K $;

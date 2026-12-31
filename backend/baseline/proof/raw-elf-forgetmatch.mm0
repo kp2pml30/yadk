@@ -1,0 +1,14 @@
+import "raw-elf-forgetedge.mm0";
+import "../../../logic/bytes/slice.mm0";
+
+--| A sparse memory of pairs is unchanged by writing back its own slice
+theorem rbe_writeBack (M P K: class):
+  $ yi_pairs M ∧ pNat P → seq_write M P (bytes_slice M P K) K = M $;
+
+--| The memory stays the same but the fill still appends K writes
+def rbe_forgetEffect (M C P K Z W: class): wff = $
+  (Z = bytes_slice M P K ∧ seq_write M P Z K = M) ∧ ym_fill P K Z empty_class C W $;
+theorem rbe_matchForget (W L M: class) (s g d c e t n i a b j p k: set) {z w u: set}:
+  $ ((s = ym_state g d c e t n i ∧ i = yb_do (ym_forget a b) j) ∧ rbe_forgetArgs M g a b p k) ∧
+    (yi_pairs M ∧ (pNat p ∧ mem_raw_readable M p k)) → ∃ z ∃ w ∃ u (
+      related (ym_step W L M) s u ∧ (u = ym_state g d c e (bytes_cat t n w) (pAdd n k) j ∧ rbe_forgetEffect M c p k z w)) $;

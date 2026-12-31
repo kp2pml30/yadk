@@ -1,0 +1,14 @@
+import "../../../model/yair/raw/bodies.mm0";
+
+--| Forget requires a mapped window and does not depend on the chosen fill for its operands
+def rbe_forgetArgs (M G A B P K: class): wff = $
+  (yb_at G A (yb_bv u40) P ∧ yb_at G B (yb_bv u40) K) ∧ (¬ paLT word_mod64 (pAdd P K) ∧ ym_mapped M P K) $;
+
+theorem rbe_invertForget (W L M: class) (s u g d c e t n i a b j: set) {p k: set}:
+  $ (s = ym_state g d c e t n i ∧ related (ym_step W L M) s u) ∧ i = yb_do (ym_forget a b) j →
+    ∃ p ∃ k rbe_forgetArgs M g a b p k $;
+
+--| The chosen fill gives a step to its own result
+theorem rbe_liftForget (W L M: class) (s u g d c e t n i a b j: set):
+  $ (s = ym_state g d c e t n i ∧ i = yb_do (ym_forget a b) j) ∧
+    ym_forget_step M g d c e t n (ym_forget a b) j u → related (ym_step W L M) s u $;
