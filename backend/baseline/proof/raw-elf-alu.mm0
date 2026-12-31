@@ -1,0 +1,62 @@
+import "raw-elf-intlet.mm0";
+
+--| The integer result and its dependencies reach the child at the end of the op
+theorem rbe_cutAdd (G: wff) (W L M N C V Ls Z I J S D X H Y B: class) (s u g d c e t n i b R K: set) {x v h r k p q y: set}
+  (hs: $ G → s = ym_state g d c e t n i ∧ related (ym_step W L M) s u $)
+  (hi: $ G → i = yb_let (natv X) (sxd_op (sx_bAdd H Y B)) b ∧ rbe_name X $)
+  (hty: $ G → sx_isNat H ∧ (sx_isNat Y ∧ sx_isNat B) $)
+  (hfit: $ G → ab_fits_op (sx_bAdd H Y B) Z D = sx_True $)
+  (hc: $ G → rbe_Chunk V Ls I (bl_op S (sx_bAdd H Y B)) J ∧
+    rbe_Code W V L Ls Z b (bl_after S X (sx_bAdd H Y B)) (sx_Cons (sx_bind X (ab_ty (sx_bAdd H Y B) D)) D) J $)
+  (hr: $ G → abl_regsOk S ∧ abl_now N V Ls (sx_arg1 S) g M R K $)
+  (hw: $ G → sx_isList sxt_Bind D ∧ abl_widths D g $)
+  (hf: $ G → abl_set N V Ls sx_Nil K $)
+  (hchild: $ (G ∧ (((related (ym_step W L M) s u ∧
+    ((s = ym_state g d c e t n i ∧ i = yb_let (natv X) (sxd_op (sx_bAdd H Y B)) b) ∧ rbe_intFx (yb_add (natv Y) (natv B)) g d v h)) ∧
+    (u = ym_state (yb_set g (natv X) v) (ym_deps_set d (natv X) h) c e t n b ∧
+      rbe_Code W V L Ls Z b (bl_after S X (sx_bAdd H Y B)) (sx_Cons (sx_bind X (ab_ty (sx_bAdd H Y B) D)) D) J)) ∧
+    (abl_regsOk (bl_after S X (sx_bAdd H Y B)) ∧ (sx_isList sxt_Bind (sx_Cons (sx_bind X (ab_ty (sx_bAdd H Y B) D)) D) ∧
+      abl_widths (sx_Cons (sx_bind X (ab_ty (sx_bAdd H Y B) D)) D) (yb_set g (natv X) v))))) ∧
+    (abl_now N V Ls (sx_arg1 (bl_after S X (sx_bAdd H Y B))) (yb_set g (natv X) v) M r k ∧
+      (abl_set N V Ls sx_Nil k ∧ (pNat p ∧ p = x_addr J))) → abl_go N C p r k $):
+  $ G → abl_go N C (x_addr I) R K $;
+
+theorem rbe_cutSub (G: wff) (W L M N C V Ls Z I J S D X H Y B: class) (s u g d c e t n i b R K: set) {x v h r k p q y: set}
+  (hs: $ G → s = ym_state g d c e t n i ∧ related (ym_step W L M) s u $)
+  (hi: $ G → i = yb_let (natv X) (sxd_op (sx_bSub H Y B)) b ∧ rbe_name X $)
+  (hty: $ G → sx_isNat H ∧ (sx_isNat Y ∧ sx_isNat B) $)
+  (hfit: $ G → ab_fits_op (sx_bSub H Y B) Z D = sx_True $)
+  (hc: $ G → rbe_Chunk V Ls I (bl_op S (sx_bSub H Y B)) J ∧
+    rbe_Code W V L Ls Z b (bl_after S X (sx_bSub H Y B)) (sx_Cons (sx_bind X (ab_ty (sx_bSub H Y B) D)) D) J $)
+  (hr: $ G → abl_regsOk S ∧ abl_now N V Ls (sx_arg1 S) g M R K $)
+  (hw: $ G → sx_isList sxt_Bind D ∧ abl_widths D g $)
+  (hf: $ G → abl_set N V Ls sx_Nil K $)
+  (hchild: $ (G ∧ (((related (ym_step W L M) s u ∧
+    ((s = ym_state g d c e t n i ∧ i = yb_let (natv X) (sxd_op (sx_bSub H Y B)) b) ∧ rbe_intFx (yb_sub (natv Y) (natv B)) g d v h)) ∧
+    (u = ym_state (yb_set g (natv X) v) (ym_deps_set d (natv X) h) c e t n b ∧
+      rbe_Code W V L Ls Z b (bl_after S X (sx_bSub H Y B)) (sx_Cons (sx_bind X (ab_ty (sx_bSub H Y B) D)) D) J)) ∧
+    (abl_regsOk (bl_after S X (sx_bSub H Y B)) ∧ (sx_isList sxt_Bind (sx_Cons (sx_bind X (ab_ty (sx_bSub H Y B) D)) D) ∧
+      abl_widths (sx_Cons (sx_bind X (ab_ty (sx_bSub H Y B) D)) D) (yb_set g (natv X) v))))) ∧
+    (abl_now N V Ls (sx_arg1 (bl_after S X (sx_bSub H Y B))) (yb_set g (natv X) v) M r k ∧
+      (abl_set N V Ls sx_Nil k ∧ (pNat p ∧ p = x_addr J))) → abl_go N C p r k $):
+  $ G → abl_go N C (x_addr I) R K $;
+
+theorem rbe_cutMul (G: wff) (W L M N C V Ls Z I J S D X H Y B: class) (s u g d c e t n i b R K: set) {x v h r k p q y: set}
+  (hs: $ G → s = ym_state g d c e t n i ∧ related (ym_step W L M) s u $)
+  (hi: $ G → i = yb_let (natv X) (sxd_op (sx_bMul H Y B)) b ∧ rbe_name X $)
+  (hty: $ G → sx_isNat H ∧ (sx_isNat Y ∧ sx_isNat B) $)
+  (hfit: $ G → ab_fits_op (sx_bMul H Y B) Z D = sx_True $)
+  (hc: $ G → rbe_Chunk V Ls I (bl_op S (sx_bMul H Y B)) J ∧
+    rbe_Code W V L Ls Z b (bl_after S X (sx_bMul H Y B)) (sx_Cons (sx_bind X (ab_ty (sx_bMul H Y B) D)) D) J $)
+  (hr: $ G → abl_regsOk S ∧ abl_now N V Ls (sx_arg1 S) g M R K $)
+  (hw: $ G → sx_isList sxt_Bind D ∧ abl_widths D g $)
+  (hf: $ G → abl_set N V Ls sx_Nil K $)
+  (hchild: $ (G ∧ (((related (ym_step W L M) s u ∧
+    ((s = ym_state g d c e t n i ∧ i = yb_let (natv X) (sxd_op (sx_bMul H Y B)) b) ∧ rbe_intFx (yb_mul (natv Y) (natv B)) g d v h)) ∧
+    (u = ym_state (yb_set g (natv X) v) (ym_deps_set d (natv X) h) c e t n b ∧
+      rbe_Code W V L Ls Z b (bl_after S X (sx_bMul H Y B)) (sx_Cons (sx_bind X (ab_ty (sx_bMul H Y B) D)) D) J)) ∧
+    (abl_regsOk (bl_after S X (sx_bMul H Y B)) ∧ (sx_isList sxt_Bind (sx_Cons (sx_bind X (ab_ty (sx_bMul H Y B) D)) D) ∧
+      abl_widths (sx_Cons (sx_bind X (ab_ty (sx_bMul H Y B) D)) D) (yb_set g (natv X) v))))) ∧
+    (abl_now N V Ls (sx_arg1 (bl_after S X (sx_bMul H Y B))) (yb_set g (natv X) v) M r k ∧
+      (abl_set N V Ls sx_Nil k ∧ (pNat p ∧ p = x_addr J))) → abl_go N C p r k $):
+  $ G → abl_go N C (x_addr I) R K $;
