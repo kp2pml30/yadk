@@ -1,0 +1,22 @@
+import "regs-alu.mm0";
+import "../../amd64-baseline/proof/regs.mm0";
+
+--| What `bl_free` does with the slots of the queue, 1 after the other
+--| A queue has 12 registers, each one once: 7 are lost in a system call and 5 are kept
+theorem rl_kept_len (Q: class): $ sx_isList sxt_Slot Q ∧ (abl_queue Q ∧ natv (list_len Q) = Tb0 (Tb0 (Tb1 u1))) → natv (list_len (bl_kept Q)) = Tb1 u2 $;
+--| Whether a register is lost, as M-YAIR asks it
+theorem rl_lost_is (D: class): $ abl_home D → (bl_has bl_lost D = sx_True ↔ paLT (yw_sub u40 (natv D) (Tb0 (Tb1 u1))) (Tb0 (Tb1 u1)) ∨ natv D = u2) $;
+--| 1 slot `H` and the others
+theorem rl_free_lost (E P H R I: class): $ ((H ∈ sxt_Slot ∧ sx_isList sxt_Slot R) ∧ (sx_isPlaces E ∧ (ws_isSet P ∧ ws_isSet I))) ∧ bl_has bl_lost (sx_arg1 H) = sx_True →
+  bl_evicts E (sx_Cons H R) = bl_evicts (bl_evict E (sx_arg1 H) (sx_arg2 H)) R ∧ (bl_kept (sx_Cons H R) = bl_kept R ∧ bl_spills P (sx_Cons H R) I = bl_spill P (sx_arg1 H) (sx_arg2 H) (bl_spills P R I)) $;
+theorem rl_free_kept (E P H R I: class): $ ((H ∈ sxt_Slot ∧ sx_isList sxt_Slot R) ∧ (sx_isPlaces E ∧ (ws_isSet P ∧ ws_isSet I))) ∧ ¬ bl_has bl_lost (sx_arg1 H) = sx_True →
+  bl_evicts E (sx_Cons H R) = bl_evicts E R ∧ (bl_kept (sx_Cons H R) = sx_Cons H (bl_kept R) ∧ bl_spills P (sx_Cons H R) I = bl_spills P R I) $;
+--| `evict` of another register changes nothing in what is written for the others
+theorem rl_spills_moved (E D X Q: class): $ sx_isList sxt_Slot Q → ((sx_isPlaces E ∧ sx_isNat D) ∧ sx_isNat X) ∧ abl_out Q D →
+  bl_spills (bl_evict E D X) Q sx_Nil = bl_spills E Q sx_Nil $;
+--| The octets for 1 slot, and then those for the others
+theorem rl_spill_then (E D X J L: class): $ (abl_num D ∧ sx_isNat X) ∧ (sx_isList abs_ins J ∧ ws_isSet L) →
+  sx_isList abs_ins (bl_spill E D X J) ∧ ab_puts (bl_spill E D X J) L sx_Nil = list_append (ab_puts (bl_spill E D X sx_Nil) L sx_Nil) (ab_puts J L sx_Nil) $;
+theorem rl_spills_list (E Q: class): $ sx_isList sxt_Slot Q → abl_queue Q ∧ ws_isSet E → sx_isList abs_ins (bl_spills E Q sx_Nil) $;
+--| The new queue has 12 slots again
+theorem rl_free_len (K: class): $ sx_isList sxt_Slot K ∧ natv (list_len K) = Tb1 u2 → natv (list_len (bl_spare bl_lost K)) = Tb0 (Tb0 (Tb1 u1)) $;
