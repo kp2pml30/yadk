@@ -1,0 +1,31 @@
+import "area.mm0";
+
+--| Words of memory and what stores change
+--| The `K` octets of `M` from the number `P` are the word `W`
+def ya_word (M P K W: class): wff = $ (pNat P ∧ yb_bits (pMul u8 K) W) ∧ bytes_slice M P K = mem_raw_le K W $;
+--| `M` with the word `W` of `K` octets at `P`
+def ya_put (M P K W: class): class = $ seq_write M P (mem_raw_le K W) K $;
+--| None of the `K` addresses from `P` is in `S`
+def ya_out (S P K: class) (.a: set): wff = $ ∀ a (a ∈ S → ¬ seq_win P K a) $;
+
+theorem ya_out_none (G: wff) (P K: class): $ G → ya_out empty_class P K $;
+theorem ya_out_and (G: wff) (S P K Q L: class) (h: $ G → ya_apart Q L P K $) (r: $ G → ya_out S P K $): $ G → ya_out (union_class (ym_window Q L) S) P K $;
+--| A word stays where a change doesn't reach, and is there after its store. The octets of an area are a sequence
+theorem ya_word_same (G: wff) (M N S P K W: class) (h: $ G → ya_same_but M N S $) (o: $ G → ya_out S P K $) (w: $ G → ya_word M P K W $): $ G → ya_word N P K W $;
+theorem ya_word_put (G: wff) (M P K W: class) (n: $ pNat K $) (p: $ G → pNat P $) (b: $ G → yb_bits (pMul u8 K) W $): $ G → ya_word (ya_put M P K W) P K W $;
+theorem ya_area_octets (M P K: class): $ yi_memory M → ya_area M P K → bytes_seq (bytes_slice M P K) K $;
+--| Changes: 1 store, 1 change behind another, and more than what has changed
+theorem ya_same_put (G: wff) (M P K W: class) (n: $ pNat K $) (p: $ G → pNat P $) (b: $ G → yb_bits (pMul u8 K) W $):
+  $ G → ya_same_but M (ya_put M P K W) (ym_window P K) $;
+theorem ya_same_then (G: wff) (M N O S T: class) (h: $ G → ya_same_but M N S $) (k: $ G → ya_same_but N O T $): $ G → ya_same_but M O (union_class T S) $;
+theorem ya_same_wider (G: wff) (M N S T: class) (i: $ G → S ⊆ T $) (h: $ G → ya_same_but M N S $): $ G → ya_same_but M N T $;
+theorem ya_same_first (G: wff) (M N O S T: class) (h: $ G → ya_same_but M N S $) (k: $ G → ya_same_but N O T $): $ G → ya_same_but M O (union_class S T) $;
+--| A window that is at another one makes 1 window with it: above it or in it, and below it. Then the same behind another window `X`
+theorem ya_join_up (G: wff) (P K R L A B N E S: class) (n: $ pNat N ∧ (pNat K ∧ pNat L) $) (e: $ pAdd B L = E $) (l: $ ¬ paLT N E $) (m: $ ¬ paLT N K $)
+  (h: $ G → ya_off R P A B $): $ G → union_class (ym_window R L) (union_class (ym_window P K) S) ⊆ union_class (ym_window P N) S $;
+theorem ya_join_down (G: wff) (P K R L A B N E S: class) (n: $ pNat N ∧ (pNat K ∧ pNat L) $) (e: $ pAdd B K = E $) (l: $ ¬ paLT N E $) (m: $ ¬ paLT N L $)
+  (h: $ G → ya_off P R A B $): $ G → union_class (ym_window R L) (union_class (ym_window P K) S) ⊆ union_class (ym_window R N) S $;
+theorem ya_join_next (G: wff) (X R S T: class) (h: $ G → union_class R S ⊆ T $): $ G → union_class R (union_class X S) ⊆ union_class X T $;
+--| What holds of a memory holds of a set that is this memory
+theorem ya_same_is (G: wff) (M N S: class) (x: set) (e: $ G → x = N $) (h: $ G → ya_same_but M N S $): $ G → ya_same_but M x S $;
+theorem ya_word_is (G: wff) (M P K W: class) (x: set) (e: $ G → x = M $) (h: $ G → ya_word M P K W $): $ G → ya_word x P K W $;
