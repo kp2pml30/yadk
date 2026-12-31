@@ -103,4 +103,27 @@
 				(f #"p = P ∧ x = X → yq_ready G M W N F S I m h → pair I (ym_action (ym_label T (ym_octet P) ord_na X) D A C) ∈ S → T = kind_read ∨ T = kind_write → value_defined m P ∧ yq_same G F S I m h (ms I)" (by taut u c d))
 				(g #"is_set P ∧ is_set X → yq_ready G M W N F S I m h → pair I (ym_action (ym_label T (ym_octet P) ord_na X) D A C) ∈ S → T = kind_read ∨ T = kind_write → value_defined m P ∧ yq_same G F S I m h (ms I)" (!! yq_end_sets p x f))
 				(by taut g)))
+		# Ordinary and exclusive actions access the same word
+		(theorem F yq_perform_read_word ((G M W N F S E D A C class) (i z a m h p k o x set) (he #"is_set E"))
+			#"pNat p ∧ pNat k ∧ pNat x → yq_ready G M W N F S i m h → bytes_at S i z → z = ym_action (pair kind_read (pair (ym_word p k) (pair o (pair x E)))) D A C → bytes_at F i a → a ∈ ex_R G → raw_own G a → ex_loc G a = ym_word p k → ex_val G a = x → ym_mapped m p k ∧ yq_same G F S i m h (ms i)"
+			(proof
+				(l #"yq_graph G M W N F → bytes_at F i a → yq_live G F i m → raw_own G a → ex_loc G a = ym_word p k → ym_mapped m p k" yq_live_word)
+				(r #"yq_graph G M W N F → bytes_at F i a → yq_reads G F i m → a ∈ ex_R G → ex_loc G a = ym_word p k → ex_val G a = x → pNat p ∧ pNat k → ym_mapped m p k → bytes_slice m p k = mem_raw_le k x" yq_reads_word)
+				(u #"ym_mapped m p k ∧ bytes_slice m p k = mem_raw_le k x → yq_act (ym_action (pair kind_read (pair (ym_word p k) (pair o (pair x E)))) D A C) m h m h" (yq_word_read_set set_is_set he))
+				(n #"a ∈ ex_R G → ¬ a ∈ ex_W G" ex_R_not_W)
+				(s #"yq_ready G M W N F S i m h → bytes_at S i z → z = ym_action (pair kind_read (pair (ym_word p k) (pair o (pair x E)))) D A C → bytes_at F i a → ¬ a ∈ ex_W G → yq_act (ym_action (pair kind_read (pair (ym_word p k) (pair o (pair x E)))) D A C) m h m h → yq_same G F S i m h (ms i)" yq_perform_skip)
+				(by taut l r u n s (yq_ready G M W N F S i m h) (yq_inv G F i m h))))
+		(theorem F yq_perform_write_word ((G M W N F S E D A C class) (i z a m h p k o x set) (he #"is_set E"))
+			#"pNat p ∧ pNat k ∧ pNat x → yq_ready G M W N F S i m h → bytes_at S i z → z = ym_action (pair kind_write (pair (ym_word p k) (pair o (pair x E)))) D A C → bytes_at F i a → a ∈ ex_W G → raw_own G a → ex_loc G a = ym_word p k → ex_val G a = x → ym_mapped m p k ∧ yq_same G F S i m h (ms i)"
+			(proof
+				(l #"yq_graph G M W N F → bytes_at F i a → yq_live G F i m → raw_own G a → ex_loc G a = ym_word p k → ym_mapped m p k" yq_live_word)
+				(u #"ym_mapped m p k → yq_act (ym_action (pair kind_write (pair (ym_word p k) (pair o (pair x E)))) D A C) m h (seq_write m p (mem_raw_le k x) k) h" (yq_word_write_set set_is_set he))
+				(v #"yq_graph G M W N F → bytes_at F i a → yq_inv G F i m h → a ∈ ex_W G → ex_loc G a = ym_word p k → ex_val G a = x → ym_mapped m p k → pNat p ∧ pNat k ∧ pNat x → yq_inv G F (ms i) (seq_write m p (mem_raw_le k x) k) h" yq_inv_store_word)
+				(t #"pNat p ∧ pNat k ∧ pNat x → is_set (seq_write m p (mem_raw_le k x) k) ∧ is_set h" (iand (ax_mp set_is_set yq_word_set) (La1i set_is_set)))
+				(d #"pNat p ∧ pNat k ∧ pNat x → ym_mapped m p k → ym_domain (seq_write m p (mem_raw_le k x) k) = ym_domain m" yq_word_domain)
+				(s #"bytes_at S i z → z = ym_action (pair kind_write (pair (ym_word p k) (pair o (pair x E)))) D A C → yq_act (ym_action (pair kind_write (pair (ym_word p k) (pair o (pair x E)))) D A C) m h (seq_write m p (mem_raw_le k x) k) h → yq_inv G F (ms i) (seq_write m p (mem_raw_le k x) k) h → is_set (seq_write m p (mem_raw_le k x) k) ∧ is_set h → ym_domain (seq_write m p (mem_raw_le k x) k) = ym_domain m → yq_same G F S i m h (ms i)" yq_perform_same)
+				(by taut l u v t d s (yq_ready G M W N F S i m h) (yq_inv G F i m h))))
+		(theorem F yq_perform_word ((G M W N F S I T E D A C class) (m h p k o x set) (he #"is_set E"))
+			#"yq_ready G M W N F S I m h → pair I (ym_action (pair T (pair (ym_word p k) (pair o (pair x E)))) D A C) ∈ S → T = kind_read ∨ T = kind_write → pNat p ∧ pNat k ∧ pNat x → ym_mapped m p k ∧ yq_same G F S I m h (ms I)"
+			'(!! yq_perform_access i z a ym_word_set set_is_set set_is_set he (yq_perform_read_word he) (yq_perform_write_word he)))
 	))
