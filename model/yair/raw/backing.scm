@@ -321,4 +321,49 @@
 				(v #"is_set (union_class M (cross_class o o)) → seq_write M A (mem_raw_le K X) K ⊆ union_class M (cross_class o o) → is_set (seq_write M A (mem_raw_le K X) K)" sub_is_set)
 				(f #"zOmega o → is_set M → pNat A ∧ pNat K ∧ pNat X → is_set (seq_write M A (mem_raw_le K X) K)" (by taut s k c u v))
 				(ax_mp (!! omegaExists o) (!! eex o f))))
+		# A word agrees with every octet in its mapped window
+		(def F local yq_agrees ((M A K class) (x set) (dummy i b set)) wff
+			#"∀ i ∀ b (word_below K i ∧ pair (pAdd A i) b ∈ M → word_octet x i b)")
+		(theorem F yq_agrees_at ((M A K class) (x i b set)) #"yq_agrees M A K x → word_below K i ∧ pair (pAdd A i) b ∈ M → word_octet x i b"
+			(proof
+				(h #"yq_agrees M A K x → ∀ j ∀ v (word_below K j ∧ pair (pAdd A j) v ∈ M → word_octet x j v)" Lid)
+				(by inst h i b)))
+		(theorem F yq_word_one ((x i b c set)) #"word_octet x i b ∧ word_octet x i c → b = c"
+			(proof
+				(h #"word_octet x j b ∧ word_octet x j c → b = c" (Lsyl (bi2i mSetEq) (!! xOctetOne j)))
+				(k #"T. → ∀ j (word_octet x j b ∧ word_octet x j c → b = c)" (La1i (!! ax_gen j h)))
+				(r #"T. → word_octet x i b ∧ word_octet x i c → b = c" (by inst k i))
+				(ax_mp tru r)))
+		(theorem F yq_agrees_byte ((M A K class) (x i b j set))
+			#"ym_mapped M A K ∧ yq_agrees M A K x → word_below K i ∧ j = pAdd A i → (bytes_at M j b ↔ word_octet x i b)"
+			(proof
+				(m #"ym_mapped M A K → word_below K i → value_defined M (pAdd A i)" yq_mapped_at)
+				(d #"j = pAdd A i → (value_defined M j ↔ value_defined M (pAdd A i))" (by congr))
+				(v #"value_defined M j → ∃ c bytes_at M j c" (!! yq_defined_some c))
+				(a #"yq_agrees M A K x → word_below K i ∧ pair (pAdd A i) b ∈ M → word_octet x i b" yq_agrees_at)
+				(p #"bytes_at M j b ↔ pair j b ∈ M" yq_pair_at)
+				(e #"j = pAdd A i → (pair j b ∈ M ↔ pair (pAdd A i) b ∈ M)" (by congr))
+				(a1 #"yq_agrees M A K x → word_below K i ∧ pair (pAdd A i) c ∈ M → word_octet x i c" yq_agrees_at)
+				(p1 #"bytes_at M j c ↔ pair j c ∈ M" yq_pair_at)
+				(e1 #"j = pAdd A i → (pair j c ∈ M ↔ pair (pAdd A i) c ∈ M)" (by congr))
+				(u #"word_octet x i b ∧ word_octet x i c → b = c" yq_word_one)
+				(t #"b = c → (bytes_at M j b ↔ bytes_at M j c)" (by subst))
+				(k #"bytes_at M j c → yq_agrees M A K x → word_below K i ∧ j = pAdd A i → word_octet x i b → bytes_at M j b" (by taut a1 p1 e1 u t))
+				(g #"∃ c bytes_at M j c → yq_agrees M A K x → word_below K i ∧ j = pAdd A i → word_octet x i b → bytes_at M j b" (!! eex c k))
+				(by taut m d v a p e g)))
+		(theorem F yq_agrees_slice ((M A K class) (x i b set))
+			#"is_set A ∧ ym_mapped M A K ∧ yq_agrees M A K x → (bytes_at (bytes_slice M A K) i b ↔ bytes_at (mem_raw_le K x) i b)"
+			(proof
+				(n #"word_below K i → pNat i" (word_belowNat Lid))
+				(s #"is_set A → pNat i → is_set (pAdd A i)" yq_add_set)
+				(w #"bytes_at (mem_raw_le K x) i b ↔ word_below K i ∧ word_octet x i b" yq_word_at)
+				(o #"bytes_at (bytes_slice M A K) i b ↔ word_below K i ∧ ∃ j (pAdd A i = j ∧ bytes_at M j b)" (!! bytes_sliceAt j))
+				(r #"pAdd A i = j → (bytes_at (bytes_slice M A K) i b ↔ word_below K i ∧ bytes_at M j b)" (!! bytes_sliceIndex j))
+				(e #"j = pAdd A i → pAdd A i = j" Teqcom)
+				(a #"ym_mapped M A K ∧ yq_agrees M A K x → word_below K i ∧ j = pAdd A i → (bytes_at M j b ↔ word_octet x i b)" yq_agrees_byte)
+				(k #"j = pAdd A i → ym_mapped M A K ∧ yq_agrees M A K x → (bytes_at (bytes_slice M A K) i b ↔ bytes_at (mem_raw_le K x) i b)" (by taut r e a w))
+				(g #"is_set (pAdd A i) → ym_mapped M A K ∧ yq_agrees M A K x → (bytes_at (bytes_slice M A K) i b ↔ bytes_at (mem_raw_le K x) i b)" (!! eex j k))
+				(by taut n s w o g)))
+		(theorem F yq_word_slice ((M A K class) (x set)) #"is_set A ∧ ym_mapped M A K ∧ yq_agrees M A K x → bytes_slice M A K = mem_raw_le K x"
+			'(!! mAbsCond t (!! exeqd i (!! exeqd b (aneq2d (bitrd (La1i (bicom (!! bytes_sliceAt j))) (bitrd yq_agrees_slice (La1i (!! xLeRaw y)))))))))
 	))
