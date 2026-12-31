@@ -81,6 +81,9 @@
 		(define F (for-width F 8 "u8" 'u8 "u100"))
 		(define F (for-width F 12 "(Tb0 (Tb0 (Tb1 u1)))" '(Tb0 (Tb0 (Tb1 u1))) "u1000"))
 		(define F (for-width F 16 "u10" 'u10 "u10000"))
+		(define F (for-width F 2 "u2" 'u2 "u4"))
+		(define F (for-width F 3 "(Tb1 u1)" '(Tb1 u1) "u8"))
+		(define F (for-width F 24 "(Tb0 (Tb0 (Tb0 (Tb1 u1))))" '(Tb0 (Tb0 (Tb0 (Tb1 u1)))) "u1000000"))
 
 		# each word from its 2 parts
 		(theorem F rl_whole_at ((W Q R class) (bound r set)) #"((pNat W ∧ paLT W u10000000000000000) ∧ (pNat Q ∧ pNat R)) ∧ (word_div W u100 Q ∧ paRem W u100 R) → pAdd (pMul Q u100) R = W"

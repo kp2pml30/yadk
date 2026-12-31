@@ -1,0 +1,23 @@
+import "regs-code.mm0";
+import "regs-words.mm0";
+import "../../amd64-baseline/proof/number.mm0";
+
+--| What instructions are put together from, as M-YAIR computes it and as the old compiler does
+--| The high bit and the 3 low ones of a register
+theorem rl_halves (D: class): $ abl_num D → (yw_lshr u40 (Tb1 u1) (natv D) = abl_hi D ∧ yw_trunc u40 (Tb1 u1) (natv D) = abl_lo D) ∧
+  ((pNat (abl_hi D) ∧ paLT (abl_hi D) u2) ∧ (pNat (abl_lo D) ∧ paLT (abl_lo D) u8)) $;
+theorem rl_rex_is (D E: class): $ abl_num D ∧ abl_num E → bl_rex D E ∈ abs_byte ∧ natv (bl_rex D E) = pAdd (pAdd (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (pMul (abl_hi D) u4)) (abl_hi E) $;
+theorem rl_modrm_is (M D E: class): $ (sx_isNat M ∧ ¬ paLT (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) (natv M)) ∧ (abl_num D ∧ abl_num E) →
+  bl_modrm M D E ∈ abs_byte ∧ natv (bl_modrm M D E) = pAdd (pAdd (natv M) (pMul (abl_lo D) u8)) (abl_lo E) $;
+--| A sum of words that has room
+theorem rl_sum (A B X Y: class): $ (A = X ∧ B = Y) ∧ ((pNat X ∧ pNat Y) ∧ paLT (pAdd X Y) u10000000000000000) → yw_add u40 A B = pAdd X Y ∧ pNat (pAdd X Y) $;
+--| The 4 octets of the number `A` before the octets `O`
+def rl_quad (A O: class): class = $ sx_Cons (nat_low A (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))
+  (sx_Cons (nat_low (nat_shr A (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))
+  (sx_Cons (nat_low (nat_shr (nat_shr A (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))
+  (sx_Cons (nat_low (nat_shr (nat_shr (nat_shr A (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) O))) $;
+--| 1 octet, and the 4 octets of a number
+theorem rl_starts_1 (K J X Q H N I O: class) (k: $ ms K = J $) (n: $ ms N = I $):
+  $ ((pNat K ∧ pNat Q) ∧ (H ∈ abs_byte ∧ X = pAdd (pMul u100 Q) (natv H))) ∧ rl_starts K Q N O → rl_starts J X I (sx_Cons H O) $;
+theorem rl_starts_quad (K J X Q A N I O: class) (k: $ pAdd u4 K = J $) (n: $ pAdd u4 N = I $):
+  $ ((pNat K ∧ pNat Q) ∧ ((sx_isNat A ∧ paLT (natv A) u100000000) ∧ X = pAdd (pMul u100000000 Q) (natv A))) ∧ (pNat N ∧ rl_starts K Q N O) → rl_starts J X I (rl_quad A O) $;

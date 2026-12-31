@@ -9,6 +9,12 @@ theorem rl_shl_12 (G: class): $ yb_bits u40 G ∧ paLT (pMul G u1000) u100000000
 theorem rl_cut_12 (W G T: class): $ (yb_bits u40 W ∧ (pNat G ∧ pNat T)) ∧ (paLT T u1000 ∧ pAdd (pMul G u1000) T = W) → yw_lshr u40 (Tb0 (Tb0 (Tb1 u1))) W = G ∧ yw_trunc u40 (Tb0 (Tb0 (Tb1 u1))) W = T $;
 theorem rl_shl_16 (G: class): $ yb_bits u40 G ∧ paLT (pMul G u10000) u10000000000000000 → yw_shl u40 u10 G = pMul G u10000 $;
 theorem rl_cut_16 (W G T: class): $ (yb_bits u40 W ∧ (pNat G ∧ pNat T)) ∧ (paLT T u10000 ∧ pAdd (pMul G u10000) T = W) → yw_lshr u40 u10 W = G ∧ yw_trunc u40 u10 W = T $;
+theorem rl_shl_2 (G: class): $ yb_bits u40 G ∧ paLT (pMul G u4) u10000000000000000 → yw_shl u40 u2 G = pMul G u4 $;
+theorem rl_cut_2 (W G T: class): $ (yb_bits u40 W ∧ (pNat G ∧ pNat T)) ∧ (paLT T u4 ∧ pAdd (pMul G u4) T = W) → yw_lshr u40 u2 W = G ∧ yw_trunc u40 u2 W = T $;
+theorem rl_shl_3 (G: class): $ yb_bits u40 G ∧ paLT (pMul G u8) u10000000000000000 → yw_shl u40 (Tb1 u1) G = pMul G u8 $;
+theorem rl_cut_3 (W G T: class): $ (yb_bits u40 W ∧ (pNat G ∧ pNat T)) ∧ (paLT T u8 ∧ pAdd (pMul G u8) T = W) → yw_lshr u40 (Tb1 u1) W = G ∧ yw_trunc u40 (Tb1 u1) W = T $;
+theorem rl_shl_24 (G: class): $ yb_bits u40 G ∧ paLT (pMul G u1000000) u10000000000000000 → yw_shl u40 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) G = pMul G u1000000 $;
+theorem rl_cut_24 (W G T: class): $ (yb_bits u40 W ∧ (pNat G ∧ pNat T)) ∧ (paLT T u1000000 ∧ pAdd (pMul G u1000000) T = W) → yw_lshr u40 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) W = G ∧ yw_trunc u40 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) W = T $;
 --| What `trunc` gives is a rest: each word is a sum again
 theorem rl_whole_8 (W: class): $ yb_bits u40 W → (pNat (yw_lshr u40 u8 W) ∧ pNat (yw_trunc u40 u8 W)) ∧ (paLT (yw_trunc u40 u8 W) u100 ∧ pAdd (pMul (yw_lshr u40 u8 W) u100) (yw_trunc u40 u8 W) = W) $;
 

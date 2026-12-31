@@ -1,0 +1,13 @@
+import "regs-parts.mm0";
+
+--| The octets of the instructions, as the old compiler lists them, are the first ones of the words that `emit` stores
+--| `op r, [cells + 8 x]`
+def rl_cell_octets (O D X T: class): class = $ sx_Cons (bl_rex D sx_Z) (sx_Cons O (sx_Cons (bl_modrm sx_Z D (sx_B0 (sx_B0 (sx_B1 sx_Z))))
+  (sx_Cons (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (rl_quad (nat_add ab_cells (nat_8 X)) T)))) $;
+theorem rl_cell_puts (O D X J L T: class): $ (abl_num D ∧ (O ∈ abs_byte ∧ sx_isNat X)) ∧ (sx_isList abs_ins J ∧ (ws_isSet L ∧ ws_isSet T)) →
+  sx_isList abs_ins (bl_rc O D X J) ∧ ab_puts (bl_rc O D X J) L T = rl_cell_octets O D X (ab_puts J L T) $;
+def rl_cell_sum (C D X: class): class = $ yw_add u40 (yw_add u40 (yw_add u40 (yw_add u40 (yw_add u40 (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (yw_shl u40 u2 (yw_lshr u40 (Tb1 u1) D))) C)
+  (pMul (pAdd (pMul (yw_trunc u40 (Tb1 u1) D) u8) (yw_trunc u40 (Tb1 u1) u4)) u10000)) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u800000)))))))))))))))))))))))))))))))
+  (pMul X u800000000) $;
+theorem rl_cell_starts (O C D X: class): $ (abl_num D ∧ O ∈ abs_byte) ∧ ((sx_isNat X ∧ paLT (natv X) u2000) ∧ C = pMul (natv O) u100) →
+  rl_starts u8 (rl_cell_sum C (natv D) (natv X)) u8 (rl_cell_octets O D X sx_Nil) $;

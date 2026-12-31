@@ -1,0 +1,10 @@
+import "regs-octets.mm0";
+import "../../object/proof/leword.mm0";
+import "../../amd64-baseline/proof/text.mm0";
+
+--| The list `O` has `N` octets, the first ones of the `K` octets of the word `W`
+def rl_starts (K W N O: class) (.i .b: set): wff = $ (sx_isList abs_byte O ∧ natv (list_len O) = N) ∧ ∀ i ∀ b (pr i b ∈ sxd_bytes O → pr i b ∈ mem_raw_le K W) $;
+theorem rl_starts_none (K W: class): $ rl_starts K W mz sx_Nil $;
+theorem rl_starts_more (K X Q H N O: class): $ ((pNat K ∧ pNat Q) ∧ (H ∈ abs_byte ∧ X = pAdd (pMul u100 Q) (natv H))) ∧ rl_starts K Q N O → rl_starts (ms K) X (ms N) (sx_Cons H O) $;
+--| A store of the word `W`, of which `K` octets stay, puts the octets `O`
+theorem rl_starts_put (R M P K W N O: class): $ (yw_low M P K W ∧ pNat K) ∧ (rl_starts u8 W N O ∧ ¬ paLT K N) → rl_octets R M P O $;
