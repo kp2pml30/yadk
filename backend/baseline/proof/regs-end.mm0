@@ -1,0 +1,7 @@
+import "regs-during.mm0";
+
+--| What `free` does: the octets of all the spills are written, and the state is that of `bl_free`
+def rl_free_writes (A: class): class = $ union_class (ym_window (pAdd A blf_ring) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) (union_class (ym_window (pAdd A blf_head) u8) (rl_each_writes A)) $;
+def rl_freed_to (M N A S T: class): wff = $ (yi_memory N ∧ ya_same_but M N (rl_free_writes A)) ∧ (rl_wrote M N A (bl_spills (sx_arg1 S) (sx_arg2 S) sx_Nil) T ∧ rl_regs N A (bl_free S)) $;
+theorem rl_during_end (Q: wff) (M m N A S T I K E O R: class) (mm: $ Q → yi_memory M $) (a: $ Q → ya_area M A blc_size_arena $) (ok: $ Q → abl_regsOk S ∧ natv (list_len (sx_arg2 S)) = Tb0 (Tb0 (Tb1 u1)) $)
+  (d: $ Q → rl_order_ok M A $) (i: $ Q → rl_during M A S T m I K E O R sx_Nil $) (g: $ Q → rl_rung m N A $): $ Q → rl_freed_to M N A S T $;

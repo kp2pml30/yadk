@@ -1,0 +1,26 @@
+import "regs-left.mm0";
+
+--| The memory in the middle of the loop of `free`: `M` is that before it, `m` that at the slot `I`
+def rl_each_writes (A: class): class = $ union_class (ym_window (pAdd A blf_assign_frame) u8) (union_class (ym_window (pAdd A blf_evict_frame) (Tb0 (Tb0 (Tb0 (Tb1 u1))))) (union_class (ym_window (pAdd A blf_pos) u8)
+  (union_class (ym_window (pAdd A blf_change) u8) (union_class (ym_window (pAdd A blf_spare) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) (union_class (ym_window (pAdd A blf_places) u10000) (rl_outer A)))))) $;
+--| `spare` has the slots of the new queue from 7 on and below `K`
+def rl_spared (M A S K: class) (.t .s: set): wff = $ ∀ t ∀ s (((pNat t ∧ paLT t (Tb0 (Tb0 (Tb1 u1)))) ∧ (¬ paLT t (Tb1 (Tb1 u1)) ∧ paLT t K)) ∧ pr t s ∈ sxd_elems (rl_new_queue S) →
+  rl_slot (yw_get M (pAdd (pAdd A blf_spare) (pMul t u8))) s) $;
+def rl_during (M A S T m I K E O R Q: class): wff = $ (rl_left S T I K E O R Q ∧ rl_regs m A (sx_regs E (sx_arg2 S))) ∧ ((yi_memory m ∧ ya_same_but M m (rl_each_writes A)) ∧
+  ((rl_octets empty_class m (yp_field M A blf_pos) O ∧ rl_rooms m A (yp_field M A blf_pos) (natv (list_len O)) R) ∧ rl_spared m A S K)) $;
+theorem rl_during_start (Q: wff) (M A S T: class) (mm: $ Q → yi_memory M $) (c: $ Q → rl_can M A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))) (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))) $)
+  (r: $ Q → rl_regs M A S $) (ok: $ Q → abl_regsOk S ∧ ws_isSet T $): $ Q → rl_during M A S T M mz (Tb1 (Tb1 u1)) (sx_arg1 S) sx_Nil (Tb1 (Tb1 u1)) (sx_arg2 S) $;
+--| The frame of `evict` is written
+theorem rl_during_frame (Q: wff) (M m N A S T I K E O R X: class) (a: $ Q → ya_area M A blc_size_arena $) (i: $ Q → rl_during M A S T m I K E O R X $)
+  (n: $ Q → yi_memory N $) (s: $ Q → ya_same_but m N (union_class (ym_window (pAdd A blf_evict_frame) (Tb0 (Tb0 (Tb0 (Tb1 u1))))) empty_class) $): $ Q → rl_during M A S T N I K E O R X $;
+--| The register of `H` is lost, and `evict` was called with its word `W`
+theorem rl_during_lost (Q: wff) (M m N A S T I K E O R H X W: class) (a: $ Q → ya_area M A blc_size_arena $) (h: $ Q → (H ∈ sxt_Slot ∧ sx_isList sxt_Slot X) ∧ bl_has bl_lost (sx_arg1 H) = sx_True $)
+  (i: $ Q → rl_during M A S T m I K E O (ms R) (sx_Cons H X) ∧ pNat R $) (w: $ Q → rl_slot W H $)
+  (e: $ Q → (rl_evicted m N A W ∧ rl_wrote m N A (bl_spill (sx_arg1 (sx_regs E (sx_arg2 S))) (sx_arg1 H) (sx_arg2 H) sx_Nil) T) ∧
+    rl_regs N A (sx_regs (bl_evict (sx_arg1 (sx_regs E (sx_arg2 S))) (sx_arg1 H) (sx_arg2 H)) (sx_arg2 (sx_regs E (sx_arg2 S)))) $):
+  $ Q → rl_during M A S T N (ms I) K (bl_evict E (sx_arg1 H) (sx_arg2 H)) (list_append O (ab_puts (bl_spill E (sx_arg1 H) (sx_arg2 H) sx_Nil) T sx_Nil)) R X $;
+--| It is kept, and its word went to `spare`
+theorem rl_during_kept (Q: wff) (M m N A S T I K E O R H X W: class) (a: $ Q → ya_area M A blc_size_arena $) (h: $ Q → (H ∈ sxt_Slot ∧ sx_isList sxt_Slot X) ∧ ¬ bl_has bl_lost (sx_arg1 H) = sx_True $)
+  (i: $ Q → rl_during M A S T m I K E O R (sx_Cons H X) $) (w: $ Q → rl_slot W H $)
+  (n: $ Q → yi_memory N $) (s: $ Q → ya_same_but m N (union_class (ym_window (pAdd (pAdd A blf_spare) (pMul K u8)) u8) empty_class) $) (v: $ Q → ya_word N (pAdd (pAdd A blf_spare) (pMul K u8)) u8 W $):
+  $ Q → rl_during M A S T N (ms I) (ms K) E O R X $;
