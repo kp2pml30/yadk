@@ -65,7 +65,7 @@ def msq_pair_po: class = $ put_po (put_po (put_po (put_po (put_po (put_po (put_p
 --| read of the next from the update 200, the read of the value from the write 10, and the 2 reads of the head from the init
 --| write. `mo`: each init write before the other write of its location. `rmw`: the 3 updates. The address of the events 80,
 --| 100 and 200 depends on the read 40, that of 4000 on 1000 and that of 8000 on 4000; the control of all that is after the
---| read 80 in its thread depends on it
+--| read 80 in its thread depends on it. The thread 2 has no control dependency, though the algorithm branches on what it reads
 def msq_pair_mem: class = $ put_ctrl (put_ctrl (put_ctrl (put_ctrl (put_addr (put_addr (put_addr (put_addr (put_addr
   (put_rmw (put_rmw (put_rmw (put_mo (put_mo (put_mo (put_mo (put_mo
   (put_rf (put_rf (put_rf (put_rf (put_rf (put_rf (put_rf (put_rf (put_rf msq_pair_po
@@ -109,18 +109,27 @@ theorem msq_pair_orders: $ ((((((((ex_ord msq_pair u40 = ord_rlx ∧ ex_ord msq_
   ex_ord msq_pair u100 = ord_rlx) ∧ ex_ord msq_pair u400 = ord_rlx) ∧ ex_ord msq_pair u1000 = ord_rlx) ∧
   ex_ord msq_pair u2000 = ord_rlx) ∧ ex_ord msq_pair u4000 = ord_rlx) ∧ ex_ord msq_pair u8000 = ord_rlx) ∧
   ex_ord msq_pair u10000 = ord_rlx) $;
+--| The writes of the 3 updates are `rel`
+theorem msq_pair_releases: $ ((ex_ord msq_pair u200 = ord_rel ∧ ex_ord msq_pair u800 = ord_rel) ∧
+  ex_ord msq_pair u20000 = ord_rel) $;
 --| What the thread 2 reads: the node 2 as the head, the node 4 as the tail and as the next of the node 2, and the value 5
 theorem msq_pair_values: $ ((((ex_val msq_pair u1000 = u2 ∧ ex_val msq_pair u2000 = u4) ∧ ex_val msq_pair u4000 = u4) ∧
   ex_val msq_pair u8000 = Tb1 u2) ∧ ex_val msq_pair u10000 = u2) $;
---| The 2 operations, their calls and their results
+--| The 2 operations, their calls and their results: both are complete
 theorem msq_pair_operations: $ co_O msq_pair = adjoin_class (adjoin_class empty_class u1) u2 $;
-theorem msq_pair_calls: $ (value (co_calls msq_pair) u1 = q_enq (Tb1 u2) ∧ value (co_calls msq_pair) u2 = q_deq) ∧
-  (value (co_rets msq_pair) u1 = q_unit ∧ value (co_rets msq_pair) u2 = q_some (Tb1 u2)) $;
---| Raw memory allows it: the graph is consistent, with no undefined behaviour, and none of reuse, as no 2 locations overlap
+theorem msq_pair_calls: $ (value_defined (co_calls msq_pair) u1 ∧ value (co_calls msq_pair) u1 = q_enq (Tb1 u2)) ∧
+  (value_defined (co_calls msq_pair) u2 ∧ value (co_calls msq_pair) u2 = q_deq) $;
+theorem msq_pair_results: $ (co_done msq_pair u1 ∧ value (co_rets msq_pair) u1 = q_unit) ∧
+  (co_done msq_pair u2 ∧ value (co_rets msq_pair) u2 = q_some (Tb1 u2)) $;
+--| The 2 operations run at once: real time by happens-before, which is `po` here as no read acquires, puts none before the other
+theorem msq_pair_at_once: $ ¬ related (co_rt msq_pair (imm_hb msq_pair)) u1 u2 ∧ ¬ related (co_rt msq_pair (imm_hb msq_pair)) u2 u1 $;
+--| Raw memory allows it: the graph is consistent, with no undefined behaviour
 theorem msq_pair_allowed: $ raw_consistent msq_pair ∧ ¬ raw_ub msq_pair $;
+--| No reuse when no 2 locations are taken to overlap. That is so of any graph: the test has 1 word in each location and
+--| doesn't state it
 theorem msq_pair_no_reuse: $ ¬ raw_reuse msq_pair empty_class $;
---| Its operations are well formed, and it is linearizable from the empty queue, with happens-before as real time:
---| `enq 5` and then `deq`, through the queue of 5 alone
+--| Its operations are well formed, and it is linearizable from the empty queue, with happens-before as real time. The proof
+--| takes `enq 5` and then `deq`, through the queue of 5 alone
 theorem msq_pair_wf: $ co_wf msq_pair $;
 theorem msq_pair_linearizable: $ co_linearizable msq_pair (imm_hb msq_pair) queue_spec bytes_empty $;
 theorem msq_pair_is_set: $ is_set msq_pair $;
@@ -132,15 +141,20 @@ theorem msq_empty_reads: $ (((related (ex_rf msq_empty) mz u1000 ∧ related (ex
 theorem msq_empty_orders: $ ((((((ex_ord msq_empty u40 = ord_rlx ∧ ex_ord msq_empty u80 = ord_rlx) ∧
   ex_ord msq_empty u100 = ord_rlx) ∧ ex_ord msq_empty u400 = ord_rlx) ∧ ex_ord msq_empty u1000 = ord_rlx) ∧
   ex_ord msq_empty u2000 = ord_rlx) ∧ ex_ord msq_empty u4000 = ord_rlx) $;
+theorem msq_empty_releases: $ (ex_ord msq_empty u200 = ord_rel ∧ ex_ord msq_empty u800 = ord_rel) $;
 --| What the thread 2 reads: the node 2 as the head and as the tail, and 0 as its next
 theorem msq_empty_values: $ ((ex_val msq_empty u1000 = u2 ∧ ex_val msq_empty u2000 = u2) ∧ ex_val msq_empty u4000 = mz) $;
 theorem msq_empty_operations: $ co_O msq_empty = adjoin_class (adjoin_class empty_class u1) u2 $;
-theorem msq_empty_calls: $ (value (co_calls msq_empty) u1 = q_enq (Tb1 u2) ∧ value (co_calls msq_empty) u2 = q_deq) ∧
-  (value (co_rets msq_empty) u1 = q_unit ∧ value (co_rets msq_empty) u2 = q_empty) $;
---| Raw memory allows it, with no undefined behaviour and none of reuse
+theorem msq_empty_calls: $ (value_defined (co_calls msq_empty) u1 ∧ value (co_calls msq_empty) u1 = q_enq (Tb1 u2)) ∧
+  (value_defined (co_calls msq_empty) u2 ∧ value (co_calls msq_empty) u2 = q_deq) $;
+theorem msq_empty_results: $ (co_done msq_empty u1 ∧ value (co_rets msq_empty) u1 = q_unit) ∧
+  (co_done msq_empty u2 ∧ value (co_rets msq_empty) u2 = q_empty) $;
+theorem msq_empty_at_once: $ ¬ related (co_rt msq_empty (imm_hb msq_empty)) u1 u2 ∧ ¬ related (co_rt msq_empty (imm_hb msq_empty)) u2 u1 $;
+--| Raw memory allows it, with no undefined behaviour; and no reuse, as of any graph when no 2 locations are taken to overlap
 theorem msq_empty_allowed: $ raw_consistent msq_empty ∧ ¬ raw_ub msq_empty $;
 theorem msq_empty_no_reuse: $ ¬ raw_reuse msq_empty empty_class $;
---| Its operations are well formed, and it is linearizable from the empty queue: `deq`, which finds it empty, and then `enq 5`
+--| Its operations are well formed, and it is linearizable from the empty queue. The proof takes `deq`, which finds it
+--| empty, and then `enq 5`
 theorem msq_empty_wf: $ co_wf msq_empty $;
 theorem msq_empty_linearizable: $ co_linearizable msq_empty (imm_hb msq_empty) queue_spec bytes_empty $;
 theorem msq_empty_is_set: $ is_set msq_empty $;

@@ -916,8 +916,8 @@
 		# --The generator. Its description is that of `litmus-plain` and goes on: (NAME PREFIX EVENTS PO RF MO RMW DATA ADDR CTRL),
 		# an event (ID THREAD KIND LOCATION VALUE [ORDER [x]]) of the KIND `r`, `w` or `f`, `x` if it is exclusive. A LOCATION or VALUE is
 		# a number or a class (TEXT . PROOF), PROOF that it is a set; then the description may end with APART, each (LOCATION LOCATION . PROOF)
-		# that 2 locations, not both numbers, differ, in one of the 2 orders, and after APART with EXTRA, each (FIELD MEMBER ..), what the
-		# definition puts last, in fields from 16 on: PREFIX_fFIELD is what such a field is, and nothing else is proved of it
+		# that 2 locations, not both numbers, differ, in one of the 2 orders; and, after APART, with EXTRA, each (FIELD MEMBER ..): what the
+		# definition puts last, a FIELD once and from 16 on. PREFIX_fFIELD is what such a field is, and nothing else is proved of it
 		(define (some? p xs) (cond ((null? xs) #f) ((p (car xs)) #t) (else (some? p (cdr xs)))))
 		(define (order-number o) (caddr (assq o orders)))
 		(define (kind-number k) (caddr (assq k kinds)))

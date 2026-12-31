@@ -484,8 +484,7 @@
 		(define (g-events g) (caddr g))
 		(define (g-relation g f) (let ((i (if (< f 10) (- f 3) (- f 4)))) (if (< i (length g)) (list-ref g i) '())))
 		(define (g-apart g) (if (> (length g) 10) (list-ref g 10) '()))
-		# what a description of `litmus-graph` puts after all the rest, in the fields from 16 on, which no model reads: each
-		# (FIELD MEMBER ..) in the order of the definition, a MEMBER a class (TEXT . PROOF) that it is a set
+		# EXTRA of `litmus-graph`: each (FIELD MEMBER ..) in the order of the definition, a MEMBER a class (TEXT . PROOF) that it is a set
 		(define (g-extra g) (if (> (length g) 11) (list-ref g 11) '()))
 		# a description with more than `po`, `rf` and `mo` is one for `litmus-graph` of `eval.scm`
 		(define (general? g) (> (length g) 6))
