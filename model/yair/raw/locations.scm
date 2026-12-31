@@ -100,4 +100,63 @@
 				(a #"i ∈ ym_window q n → ym_word q n = ym_word q n ∧ i ∈ ym_window q n" (by taut e))
 				(b #"i ∈ ym_window q n → ∃ p ∃ k (ym_word q n = ym_word p k ∧ i ∈ ym_window p k)" (by exi a q n))
 				(by taut t h n1 s g b)))
+		# The four possibilities for the location and value of an init write
+		(def F local yq_first ((M L class) (v set) (dummy a k set)) wff
+			#"∃ a (L = ym_octet a ∧ (bytes_at M a v ∨ (¬ value_defined M a ∧ word_below word_mod8 v))) ∨ ∃ a ∃ k (L = ym_word a k ∧ yb_bits (pMul u8 k) v ∧ yq_agrees M a k v) ∨ (L = ym_space ∧ v = ym_domain M) ∨ (L = ym_io ∧ v = mz)")
+		(theorem F yq_init_case ((G M class) (w set) (bound v a k set) (H wff)
+				(o #"ex_val G w = v ∧ (ex_loc G w = ym_octet a ∧ (bytes_at M a v ∨ (¬ value_defined M a ∧ word_below word_mod8 v))) → H")
+				(r #"ex_val G w = v ∧ (ex_loc G w = ym_word a k ∧ yq_agrees M a k v) → H")
+				(s #"ex_val G w = v ∧ (ex_loc G w = ym_space ∧ v = ym_domain M) → H")
+				(t #"ex_val G w = v ∧ (ex_loc G w = ym_io ∧ v = mz) → H")) #"ym_init G M → w ∈ ex_init G → H"
+			(proof
+				(h #"ym_init G M → ∀ z (z ∈ ex_init G → ∃ v (ex_val G z = v ∧ yq_first M (ex_loc G z) v))" Lid)
+				(j #"ym_init G M → w ∈ ex_init G → ∃ v (ex_val G w = v ∧ yq_first M (ex_loc G w) v)" (by inst h w))
+				(o1 #"ex_val G w = v → ∃ a (ex_loc G w = ym_octet a ∧ (bytes_at M a v ∨ (¬ value_defined M a ∧ word_below word_mod8 v))) → H" (!! opsElim a (exp o)))
+				(r0 #"ex_val G w = v ∧ (ex_loc G w = ym_word a k ∧ yb_bits (pMul u8 k) v ∧ yq_agrees M a k v) → H" (by taut r))
+				(r1 #"ex_val G w = v → ∃ a ∃ k (ex_loc G w = ym_word a k ∧ yb_bits (pMul u8 k) v ∧ yq_agrees M a k v) → H" (!! opsElim a (!! opsElim k (exp r0))))
+				(f #"yq_first M (ex_loc G w) v → ∃ a (ex_loc G w = ym_octet a ∧ (bytes_at M a v ∨ (¬ value_defined M a ∧ word_below word_mod8 v))) ∨ ∃ a ∃ k (ex_loc G w = ym_word a k ∧ yb_bits (pMul u8 k) v ∧ yq_agrees M a k v) ∨ (ex_loc G w = ym_space ∧ v = ym_domain M) ∨ (ex_loc G w = ym_io ∧ v = mz)" Lid)
+				(g #"ex_val G w = v ∧ yq_first M (ex_loc G w) v → H" (by taut f o1 r1 s t))
+				(e #"∃ v (ex_val G w = v ∧ yq_first M (ex_loc G w) v) → H" (!! eex v g))
+				(by taut j e)))
+		(theorem F yq_init_apart ((A B L class) (Q R H wff) (n #"¬ A = B")) #"Q ∧ (L = A ∧ R) → L = B → H"
+			(proof (t #"L = A → L = B → A = B" Teqtr3) (by taut n t)))
+		(theorem F yq_init_other ((A B L class) (Q R H wff) (n #"¬ B = A")) #"Q ∧ (L = A ∧ R) → L = B → H"
+			(proof (t #"L = B → L = A → B = A" Teqtr3) (by taut n t)))
+		(theorem F yq_init_value ((L V A B class) (v set)) #"V = v ∧ (L = A ∧ v = B) → L = A → V = B"
+			(proof (t #"V = v → v = B → V = B" Teqtr) (by taut t)))
+		(theorem F yq_init_space ((G M class) (w set)) #"ym_init G M → w ∈ ex_init G → ex_loc G w = ym_space → ex_val G w = ym_domain M"
+			'(!! yq_init_case v a k (yq_init_apart yq_octet_no_space) (yq_init_apart yq_word_no_space) yq_init_value (yq_init_other yq_space_no_io)))
+		(theorem F yq_init_io ((G M class) (w set)) #"ym_init G M → w ∈ ex_init G → ex_loc G w = ym_io → ex_val G w = mz"
+			'(!! yq_init_case v a k (yq_init_apart yq_octet_no_io) (yq_init_apart yq_word_no_io) (yq_init_apart yq_space_no_io) yq_init_value))
+		(theorem F yq_first_octet ((V M L class) (a v i x set))
+			#"V = v ∧ (L = ym_octet a ∧ (bytes_at M a v ∨ (¬ value_defined M a ∧ word_below word_mod8 v))) → L = ym_octet i → value_defined M i → V = x → bytes_at M i x"
+			(proof
+				(t #"L = ym_octet a → L = ym_octet i → ym_octet a = ym_octet i" Teqtr3)
+				(j #"ym_octet a = ym_octet i → a = i" yq_octet_inj)
+				(e #"V = v → V = x → v = x" Teqtr3)
+				(d #"a = i → (value_defined M a ↔ value_defined M i)" (by congr))
+				(c #"a = i ∧ v = x → (bytes_at M a v ↔ bytes_at M i x)" (by subst))
+				(by taut t j e d c)))
+		(theorem F yq_init_octet ((G M class) (w i x set))
+			#"ym_init G M → w ∈ ex_init G → ex_loc G w = ym_octet i → value_defined M i → ex_val G w = x → bytes_at M i x"
+			'(!! yq_init_case v a k yq_first_octet (yq_init_other yq_octet_no_word) (yq_init_other yq_octet_no_space) (yq_init_other yq_octet_no_io)))
+		(theorem F yq_first_word ((V M L class) (a k v p n x set))
+			#"V = v ∧ (L = ym_word a k ∧ yq_agrees M a k v) → L = ym_word p n → V = x → yq_agrees M p n x"
+			(proof
+				(t #"L = ym_word a k → L = ym_word p n → ym_word a k = ym_word p n" Teqtr3)
+				(j #"ym_word a k = ym_word p n → a = p ∧ k = n" yq_word_inj)
+				(e #"V = v → V = x → v = x" Teqtr3)
+				(c #"a = p ∧ k = n ∧ v = x → (yq_agrees M a k v ↔ yq_agrees M p n x)" (by subst))
+				(by taut t j e c)))
+		(theorem F yq_init_agrees ((G M class) (w p n x set))
+			#"ym_init G M → w ∈ ex_init G → ex_loc G w = ym_word p n → ex_val G w = x → yq_agrees M p n x"
+			'(!! yq_init_case v a k (yq_init_apart yq_octet_no_word) yq_first_word (yq_init_other yq_word_no_space) (yq_init_other yq_word_no_io)))
+		(theorem F yq_init_word ((G M class) (w p k x i a b set))
+			#"ym_init G M → w ∈ ex_init G → ex_loc G w = ym_word p k → ex_val G w = x → word_below k i ∧ pAdd p i = a ∧ bytes_at M a b → word_octet x i b"
+			(proof
+				(h #"ym_init G M → w ∈ ex_init G → ex_loc G w = ym_word p k → ex_val G w = x → yq_agrees M p k x" yq_init_agrees)
+				(j #"yq_agrees M p k x → word_below k i ∧ pair (pAdd p i) b ∈ M → word_octet x i b" yq_agrees_at)
+				(c #"pAdd p i = a → (pair (pAdd p i) b ∈ M ↔ pair a b ∈ M)" (by congr))
+				(m #"bytes_at M a b ↔ pair a b ∈ M" yq_pair_at)
+				(by taut h j c m)))
 	))
