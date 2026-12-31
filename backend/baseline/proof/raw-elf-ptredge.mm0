@@ -1,0 +1,14 @@
+import "raw-elf-rwpre.mm0";
+
+--| Converting a code value to a word keeps the dependencies of the operand
+def rbe_wordFx (G D A Z W H: class) (.j .l: set): wff = $
+  yb_at G A (yb_code Z) W ∧ H = {j | ∃ l (ym_ptr_name (code_ptr_word A) l ∧ pair l j ∈ D)} $;
+theorem rbe_invertWord (W L M: class) (s u g d c e t n i x a b: set) {z w h: set}:
+  $ (s = ym_state g d c e t n i ∧ related (ym_step W L M) s u) ∧ i = yb_let x (code_ptr_word a) b →
+    ∃ z ∃ w ∃ h (u = ym_state (yb_set g x (pr (yb_bv u40) w)) (ym_deps_set d x h) c e t n b ∧ rbe_wordFx g d a z w h) $;
+
+--| A block address carries the signature in W and has no load dependencies
+def rbe_addrFx (W L A Z F U: class): wff = $ pr A (pr Z F) ∈ W ∧ pr A U ∈ L $;
+theorem rbe_invertAddr (W L M: class) (s u g d c e t n i x a b: set) {z f w: set}:
+  $ (s = ym_state g d c e t n i ∧ related (ym_step W L M) s u) ∧ i = yb_let x (yb_addr a) b →
+    ∃ z ∃ f ∃ w (u = ym_state (yb_set g x (pr (yb_code z) w)) (ym_deps_set d x empty_class) c e t n b ∧ rbe_addrFx W L a z f w) $;
