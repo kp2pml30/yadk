@@ -42,6 +42,65 @@ def yi_got (K Z R D: class): wff = $ (linux_amd64_count K R ∧ D = bytes_slice 
 def yi_program (P L I F: class) (.b .k .a .m .h: set): wff = $ ∀ b ∀ k ∀ a ∀ m ∀ h (
   pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ I → yi_body P L I F a k m h) $;
 
+--| The rules of the ops, from the rest of a body to the body. `X` is the name of the result, `J` the rest. A constant
+theorem yi_const (P L I F: class) (X J G M H K W: class) (hX: $ is_set X $) (hJ: $ is_set J $):
+  $ (is_set K ∧ is_set W) →
+  (yb_bits K W →
+  yi_body P L I F (yb_set G X (pr (yb_bv K) W)) J M H → yi_body P L I F G (yb_let X (yb_const K W) J) M H) $;
+--| The address of a block. `P` and `L` give each block 1 body and 1 word
+theorem yi_addr (P L I F: class) (X J B G M H S K W: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hB: $ is_set B $):
+  $ ((is_set S ∧ is_set K) ∧ is_set W) →
+  ((yi_env P ∧ yi_env L) ∧ (pr B (pr S K) ∈ P ∧ pr B W ∈ L) →
+  yi_body P L I F (yb_set G X (pr (yb_code S) W)) J M H → yi_body P L I F G (yb_let X (yb_addr B) J) M H) $;
+--| The word of a pointer to code
+theorem yi_ptr_word (P L I F: class) (X J A G M H S W: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $):
+  $ (is_set S ∧ is_set W) →
+  (yb_at G A (yb_code S) W →
+  yi_body P L I F (yb_set G X (pr (yb_bv u40) W)) J M H → yi_body P L I F G (yb_let X (code_ptr_word A) J) M H) $;
+--| A word of a block with these parameter types as a pointer to code
+theorem yi_ptr_code (P L I F: class) (X J A G M H S W: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $):
+  $ (is_set S ∧ is_set W) →
+  (yb_at G A (yb_bv u40) W ∧ yi_block P L S W →
+  yi_body P L I F (yb_set G X (pr (yb_code S) W)) J M H → yi_body P L I F G (yb_let X (code_ptr_code S A) J) M H) $;
+--| An op of the dialect `int`. That it gives a value is all that it needs
+theorem yi_int (P L I F: class) {v: set} (X J Y G M H: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hY: $ is_set Y $):
+  $ (∃ v yb_int (pr u1 Y) G v) → ∀ v (yb_int (pr u1 Y) G v →
+  yi_body P L I F (yb_set G X v) J M H) → yi_body P L I F G (yb_let X (pr u1 Y) J) M H $;
+--| A plain load of `K` octets that are the word `W`
+theorem yi_load (P L I F: class) (X J A G M H K N R W: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $):
+  $ (((is_set K ∧ is_set N) ∧ is_set R) ∧ is_set W) →
+  (((yb_at G A (yb_bv u40) R ∧ ym_access R K N ord_na) ∧ (ym_mapped M R K ∧ pNat R)) ∧ (yb_bits (pMul u8 K) W ∧ bytes_slice M R K = mem_raw_le K W) →
+  yi_body P L I F (yb_set G X (pr (yb_bv (pMul u8 K)) W)) J M H → yi_body P L I F G (yb_let X (ym_load A K N ord_na) J) M H) $;
+--| A plain store of `K` octets
+theorem yi_store (P L I F: class) (J A B G M H K N R W: class) (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $):
+  $ (((is_set K ∧ is_set N) ∧ is_set R) ∧ is_set W) →
+  (((yb_at G A (yb_bv u40) R ∧ yb_at G B (yb_bv (pMul u8 K)) W) ∧ (ym_access R K N ord_na ∧ ym_mapped M R K)) ∧ yb_bits (pMul u8 K) W →
+  yi_body P L I F G J (seq_write M R (mem_raw_le K W) K) H → yi_body P L I F G (yb_do (ym_store A K N B ord_na) J) M H) $;
+--| `ym_forget` leaves any octets
+theorem yi_forget (P L I F: class) {z: set} (J A B G M H R K: class) (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $):
+  $ (is_set R ∧ is_set K) →
+  (((yb_at G A (yb_bv u40) R ∧ yb_at G B (yb_bv u40) K) ∧ (¬ paLT word_mod64 (pAdd R K) ∧ ym_mapped M R K)) ∧ (pNat R ∧ pNat K) → ∀ z (bytes_seq z K →
+  yi_body P L I F G J (seq_write M R z K) H) → yi_body P L I F G (yb_do (ym_forget A B) J) M H) $;
+--| A branch, whatever its condition is or may be
+theorem yi_branch (P L I F: class) (J K X G M H W: class) (hJ: $ is_set J $) (hK: $ is_set K $) (hX: $ is_set X $):
+  $ is_set W →
+  (yb_at G X (yb_bv u1) W ∧ (W = u1 ∨ W = mz) → (W = u1 →
+  yi_body P L I F G J M H) → (W = mz → yi_body P L I F G K M H) → yi_body P L I F G (yb_branch X J K) M H) $;
+--| `exit`: the status, the memory and the trace are in `F`
+theorem yi_exit (P L I F: class) (X G M H W: class) (hX: $ is_set X $):
+  $ is_set W →
+  (yb_at G X (yb_bv u40) W → pair W (pair M H) ∈ F →
+  yi_body P L I F G (linux_amd64_exit X) M H) $;
+--| A jump: the block with the values of the arguments is in `I`
+theorem yi_jump (P L I F: class) (B A J G M H: class) (hB: $ is_set B $) (hA: $ is_set A $) (hJ: $ is_set J $):
+  $ yb_argsOk G A ∧ pr B (pr (yb_types (yb_args G A)) J) ∈ P → pair B (pair (yb_args G A) (pair M H)) ∈ I →
+  yi_body P L I F G (yb_jump B A) M H $;
+--| A jump to the word `W`: all blocks there that have the types of the arguments are in `I`
+theorem yi_jump_ind (P L I F: class) {b: set} {j: set} (X A G M H W: class) (hX: $ is_set X $) (hA: $ is_set A $):
+  $ is_set W →
+  ((yb_argsOk G A ∧ yb_at G X (yb_code (yb_types (yb_args G A))) W) ∧ yi_block P L (yb_types (yb_args G A)) W → ∀ b ∀ j (pr b W ∈ L ∧ pr b (pr (yb_types (yb_args G A)) j) ∈ P → pair b (pair (yb_args G A) (pair M H)) ∈ I) →
+  yi_body P L I F G (yb_jumpInd X A) M H) $;
+
 --| Soundness: from a start that is in `I`, no state that is reached is stuck or wrong
 theorem yi_safe (P L I F B M: class) (s m h: set): $
   (yi_program P L I F ∧ (is_set B ∧ (is_set M ∧ yi_memory M))) ∧ pair B (pair empty_class (pair M mz)) ∈ I →
@@ -54,3 +113,19 @@ theorem yi_exits (P L I F B M: class) (g d c e t n s m h: set) {z y: set}: $
 theorem yi_more (P L I J F E G K M H: class): $ I ⊆ J ∧ F ⊆ E → yi_body P L I F G K M H → yi_body P L J E G K M H $;
 --| The names and the memory count only by their members
 theorem yi_equal (P L I F G A K M N H: class): $ G = A ∧ M = N → (yi_body P L I F G K M H ↔ yi_body P L I F A K N H) $;
+
+--| `write`: the event has the octets that are in the memory
+theorem yi_write (P L I F: class) {i: set} (X J A B D G M H V R K: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $) (hD: $ is_set D $):
+  $ ((is_set V ∧ is_set R) ∧ is_set K) →
+  ((((yb_at G D (yb_bv u40) V ∧ yb_at G A (yb_bv u40) R) ∧ yb_at G B (yb_bv u40) K) ∧ (¬ paLT word_mod64 (pAdd R K) ∧ ym_mapped M R K)) ∧ (pNat R ∧ pNat K) → ∀ i (yi_result K i →
+  yi_body P L I F (yb_set G X (pr (yb_bv u40) i)) J M (pr (linux_amd64_writeEvent V (bytes_slice M R K) i) H)) → yi_body P L I F G (yb_let X (linux_amd64_write D A B) J) M H) $;
+--| `read` leaves any octets in the buffer, those of the event first
+theorem yi_read (P L I F: class) {i: set} {z: set} {e: set} (X J A B D G M H V R K: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $) (hD: $ is_set D $):
+  $ ((is_set V ∧ is_set R) ∧ is_set K) →
+  ((((yb_at G D (yb_bv u40) V ∧ yb_at G A (yb_bv u40) R) ∧ yb_at G B (yb_bv u40) K) ∧ (¬ paLT word_mod64 (pAdd R K) ∧ ym_mapped M R K)) ∧ (pNat R ∧ pNat K) → ∀ i ∀ z ∀ e (bytes_seq z K ∧ yi_got K z i e →
+  yi_body P L I F (yb_set G X (pr (yb_bv u40) i)) J (seq_write M R z K) (pr (linux_amd64_readEvent V K i e) H)) → yi_body P L I F G (yb_let X (linux_amd64_read D A B) J) M H) $;
+--| `mmap`: an error, or zeros at pages where nothing was mapped
+theorem yi_mmap (P L I F: class) {i: set} (X J A G M H K: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $):
+  $ is_set K →
+  (yb_at G A (yb_bv u40) K → ∀ i (linux_amd64_error i →
+  yi_body P L I F (yb_set G X (pr (yb_bv u40) i)) J M H) → ∀ i ((ym_page i ∧ ¬ paLT u800000000000 (pAdd i K)) ∧ inter_class (ym_domain M) (ym_window i K) = empty_class → yi_body P L I F (yb_set G X (pr (yb_bv u40) i)) J (seq_write M i (seq_rep mz K) K) H) → yi_body P L I F G (yb_let X (linux_amd64_mmap A) J) M H) $;

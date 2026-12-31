@@ -1342,7 +1342,7 @@
 					(list 'zt (string-append tail " → " (chain vals)) '(by taut))
 					(list 'z4 (chain vals) '(!! yi_free g m h z3 zt))
 					(if (null? vals) 'z4 (fold (λ (p v) `(!! yi_val ,(car v) ,p)) `(!! yi_val0 ,(car (car vals)) z4) (cdr vals)))))
-			(put F 'decls (cons (list 'theorem name 'local (assert-text "theorem" name binders stmt) (cons (cons ':steps items) binders)) (get F 'decls '()))))
+			(put F 'decls (cons (list 'theorem name 'pub (assert-text "theorem" name binders stmt) (cons (cons ':steps items) binders)) (get F 'decls '()))))
 		# --The rules of the ops without actions
 		(theorem F yi_ne04 () #"¬ mz = u4" (proof (a #"mz = u4 → ¬ T." (by cases)) (by taut a)))
 		(theorem F yi_const_at ((P L I F class) (g x j m h k w set)) #"yb_bits k w → yi_body P L I F (yb_set g x (pr (yb_bv k) w)) j m h → yi_body P L I F g (yb_let x (yb_const k w) j) m h"
