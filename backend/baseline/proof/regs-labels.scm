@@ -319,17 +319,17 @@
 				(n ,(cat "Q → rl_place " about " " value " " place) (rl_place_named_ok p y))
 				(k ,(cat "sx_isPlace " place #" ∧ rl_place " about " " value " " place " → " (kinds-of about value place)) rl_kinds)
 				(by taut o t n k y)))
-		# from the steps a: Q → ya_area M A blc_size_arena, b: Q → pNat A, and the hypotheses mm, r and y, what the walks ask for
+		# from the steps a: Q → ya_area M A blc_size_arena, b: Q → pNat A, and mm, r and yn, that Y is a name, what the walks ask for
 		(define word "(yw_get M (yp_place_of A (natv Y)))")
 		(define (operand-steps q)
-			`((ny ,(cat q #" → pNat (natv Y) ∧ (yb_bits u40 (natv Y) ∧ paLT (natv Y) u1000)") (Lsyl rl_name_nat y))
-				(px ,(cat q " → yp_place A (yp_place_of A (natv Y))") (Lsyl rl_at_place (iand b y)))
+			`((ny ,(cat q #" → pNat (natv Y) ∧ (yb_bits u40 (natv Y) ∧ paLT (natv Y) u1000)") (Lsyl rl_name_nat yn))
+				(px ,(cat q " → yp_place A (yp_place_of A (natv Y))") (Lsyl rl_at_place (iand b yn)))
 				(pz ,(cat q #" → (yb_bits u40 A ∧ yb_bits u40 (yp_place_of A (natv Y))) ∧ (ya_area M (yp_place_of A (natv Y)) u8 ∧ ya_area M (pAdd (yp_place_of A (natv Y)) u8) u8)") (Lsyl yp_place_area (iand a px)))
 				(vw ,(cat q " → ya_word M (yp_place_of A (natv Y)) u8 " word) (yz_get mm (yz_left (yz_right pz))))
 				(vv ,(cat q " → ya_word M (pAdd (yp_place_of A (natv Y)) u8) u8 " value) (yz_get mm (yz_right (yz_right pz))))
 				(vg ,(cat q " → ya_word M (pAdd A blf_gen) u8 (yp_field M A blf_gen)") (yz_get mm ,(field-area 'gen 'a 'b)))
 				(wb ,(cat q " → yb_bits u40 " about) (Lsyl rl_about_bits (yz_word_bits vw)))
-				(kd ,(cat q " → " (kinds-of about value place)) (rl_kinds_at r y))))
+				(kd ,(cat q " → " (kinds-of about value place)) (rl_kinds_at r yn))))
 		# from U, Q → (TO W) for the W that `about` says, the steps to1 and to2 for what the walk of the first block has instead
 		(define (about-steps q u to)
 			(define w1 (cat "(yw_trunc u40 u10 " word ")"))

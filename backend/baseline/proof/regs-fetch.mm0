@@ -1,0 +1,24 @@
+import "regs-labels.mm0";
+
+--| `fetch` of the name `Y` for the register `R` writes the octets of `bl_load`, with holes where a label is, and gives back the register of `bl_reg`.
+--| `lab` is the contract of `emit-label`, of which `V` is what it writes beside the output and `G` what the caller asks of the memory
+def rl_fetch_in: class = $ union_class rl_const_in (union_class rl_label_in (union_class (yp_in bln_fetch) (union_class (yp_in bln_fetch_107) (union_class (yp_in bln_fetch_64) (union_class (yp_in bln_fetch_96) (union_class (yp_in bln_fetch_87) (yp_in bln_fetch_30))))))) $;
+theorem rl_does_fetch (D: wff) (P L E J M H A S Y R T V K G B: class) {m n: set} (has: $ blb_has P $) (l: $ D → yw_links P L ∧ yw_alone L $) (hm: $ D → is_set M ∧ is_set H $) (mm: $ D → yi_memory M $)
+  (c: $ D → rl_room M A (Tb0 (Tb1 u2)) $) (r: $ D → rl_regs M A S $) (x: $ D → abl_num R $) (yn: $ D → sx_isNat Y ∧ paLT (natv Y) u1000 $) (g: $ D → ws_isSet T $)
+  (v: $ D → V ⊆ rl_outer A $) (u: $ D → ya_out V (yp_field M A blf_pos) (Tb0 (Tb1 u2)) $) (t: $ D → rl_returns_2 P L M A blf_fetch_frame B $)
+  (lab: $ (D ∧ sx_head (bl_place (sx_arg1 S) Y) = sym_pLab) ∧ rl_ready P L M m A (Tb0 (Tb1 u2)) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) bln_fetch_87 →
+    yp_at bln_emit_label (rl_3 A (natv (sx_arg1 (bl_place (sx_arg1 S) Y))) mz) m H ∈ yk_until P L rl_label_in E (rl_label_post A m H V K G T (sx_arg1 (bl_place (sx_arg1 S) Y)) bln_fetch_87) $)
+  (h: $ D ∧ ((rl_added M n A (rl_called A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) V) (rl_holes K n) (Tb0 (Tb1 u2)) (ab_puts (bl_load (sx_arg1 S) Y R sx_Nil) T sx_Nil) ∧ rl_regs n A S) ∧
+    (sx_head (bl_place (sx_arg1 S) Y) = sym_pLab → n ∈ G)) → yp_at B (rl_2 A (natv (bl_reg (sx_arg1 S) Y R))) n H ∈ J $):
+  $ D → yp_at bln_fetch (rl_3 A (natv Y) (natv R)) M H ∈ yk_until P L rl_fetch_in E J $;
+
+--| `move` of the name `Y` to the register `R` writes the octets of `bl_mov`
+def rl_move_in: class = $ union_class rl_fetch_in (union_class (yp_in bln_move) (union_class (yp_in bln_move_60) (union_class (yp_in bln_move_55) (yp_in bln_move_20)))) $;
+theorem rl_does_move (D: wff) (P L E J M H A S Y R T V K G B: class) {m n: set} (has: $ blb_has P $) (l: $ D → yw_links P L ∧ yw_alone L $) (hm: $ D → is_set M ∧ is_set H $) (mm: $ D → yi_memory M $)
+  (c: $ D → rl_room M A (Tb0 (Tb1 u2)) $) (r: $ D → rl_regs M A S $) (x: $ D → abl_num R $) (yn: $ D → sx_isNat Y ∧ paLT (natv Y) u1000 $) (g: $ D → ws_isSet T $)
+  (v: $ D → V ⊆ rl_outer A $) (u: $ D → ya_out V (yp_field M A blf_pos) (Tb0 (Tb1 u2)) $) (t: $ D → yp_returns P L M A blf_move_frame B $)
+  (lab: $ (D ∧ sx_head (bl_place (sx_arg1 S) Y) = sym_pLab) ∧ rl_ready P L M m A (Tb0 (Tb1 u2)) u100 bln_fetch_87 →
+    yp_at bln_emit_label (rl_3 A (natv (sx_arg1 (bl_place (sx_arg1 S) Y))) mz) m H ∈ yk_until P L rl_label_in E (rl_label_post A m H V K G T (sx_arg1 (bl_place (sx_arg1 S) Y)) bln_fetch_87) $)
+  (h: $ D ∧ ((rl_added M n A (rl_called A u100 V) (rl_holes K n) (Tb0 (Tb1 u2)) (ab_puts (bl_mov (sx_arg1 S) R Y sx_Nil) T sx_Nil) ∧ rl_regs n A S) ∧
+    (sx_head (bl_place (sx_arg1 S) Y) = sym_pLab → n ∈ G)) → yp_at B (yp_1 A) n H ∈ J $):
+  $ D → yp_at bln_move (rl_3 A (natv R) (natv Y)) M H ∈ yk_until P L rl_move_in E J $;
