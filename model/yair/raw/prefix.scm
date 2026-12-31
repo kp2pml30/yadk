@@ -330,4 +330,46 @@
 				(six #"(((x = pair s (pair m h) ∧ y = pair u (pair n1 j)) ∧ related (ym_step P L m) s u) ∧ ∃ w ∃ i ∃ p ∃ z (((∃ g ∃ d ∃ c ∃ e ∃ t ∃ k s = ym_state g d c e t i k) ∧ (∃ g ∃ d ∃ c ∃ e ∃ t ∃ k (u = ym_state g d c e w t k ∧ z = pair t (pair n1 j)))) ∧ (p = pair i (pair m h) ∧ reaches (yq_acts w) p z))) → q = pair mz (pair M mz) → q_prefix M x → q_prefix M y" (by taut five))
 				(seven #"∃ s ∃ m ∃ h ∃ u ∃ n1 ∃ j (((x = pair s (pair m h) ∧ y = pair u (pair n1 j)) ∧ related (ym_step P L m) s u) ∧ ∃ w ∃ i ∃ p ∃ z (((∃ g ∃ d ∃ c ∃ e ∃ t ∃ k s = ym_state g d c e t i k) ∧ (∃ g ∃ d ∃ c ∃ e ∃ t ∃ k (u = ym_state g d c e w t k ∧ z = pair t (pair n1 j)))) ∧ (p = pair i (pair m h) ∧ reaches (yq_acts w) p z))) → q = pair mz (pair M mz) → q_prefix M x → q_prefix M y" (!! eex s (!! eex m (!! eex h (!! eex u (!! eex n1 (!! eex j six)))))))
 				(by taut step seven)))
+		(theorem F q_base ((M class) (x k q z set) (bound u2 n3 j2 f2 l2 o2 b2 w2 r2 k2 q2 z2 set) (hm #"is_set M")) #"x = pair (ym_start k) (pair M mz) → q = pair mz (pair M mz) → z = q → q_prefix M x"
+			(proof
+				(a0 #"x = pair u (pair n1 j) ∧ u = ym_state g0 d0 c0 e0 w0 r k ∧ z = pair r (pair n1 j) → q = pair mz (pair M mz) → reaches (yq_acts w0) q z → q_prefix M x" (!! q_target u2 n3 j2 f2 l2 o2 b2 w2 r2 k2 q2 z2))
+				(re #"reaches (yq_acts w0) q q" reaches_refl)
+				(cg #"u = ym_start k ∧ n1 = M ∧ j = mz → pair u (pair n1 j) = pair (ym_start k) (pair M mz)" (by congr))
+				(cg1 #"r = mz ∧ n1 = M ∧ j = mz → pair r (pair n1 j) = pair mz (pair M mz)" (by congr))
+				(t0 #"x = pair (ym_start k) (pair M mz) → pair u (pair n1 j) = pair (ym_start k) (pair M mz) → x = pair u (pair n1 j)" (exp (mEqTrd anl (opsSym anr))))
+				(t1 #"z = pair mz (pair M mz) → pair r (pair n1 j) = pair mz (pair M mz) → z = pair r (pair n1 j)" (exp (mEqTrd anl (opsSym anr))))
+				(t2 #"z = q → q = pair mz (pair M mz) → z = pair mz (pair M mz)" (exp (mEqTrd anl anr)))
+				(du #"g0 = empty_class ∧ d0 = empty_class ∧ c0 = empty_class ∧ w0 = empty_class ∧ r = mz ∧ e0 = mz → ym_state g0 d0 c0 e0 w0 r k = ym_state empty_class empty_class empty_class mz empty_class mz k" (by congr))
+				(t3 #"u = ym_start k → ym_state g0 d0 c0 e0 w0 r k = ym_state empty_class empty_class empty_class mz empty_class mz k → u = ym_state g0 d0 c0 e0 w0 r k" (exp (mEqTrd anl (opsSym anr))))
+				(cg2 #"z = q → (reaches (yq_acts w0) q z ↔ reaches (yq_acts w0) q q)" (by subst))
+				(a1 #"j = mz → r = mz → e0 = mz → w0 = empty_class → c0 = empty_class → d0 = empty_class → g0 = empty_class → n1 = M → u = ym_start k → x = pair (ym_start k) (pair M mz) → q = pair mz (pair M mz) → z = q → q_prefix M x" (by taut du a0 re cg cg1 t0 t1 t2 cg2 t3))
+				(hu #"is_set (ym_start k)" ym_pair_set)
+				(hj #"is_set mz" ym_no_set)
+				(he #"is_set empty_class" empty_is_set)
+				(ax_mp hu (!! eex u (ax_mp hm (!! eex n1 (ax_mp he (!! eex g0 (ax_mp he (!! eex d0 (ax_mp he (!! eex c0 (ax_mp he (!! eex w0 (ax_mp hj (!! eex e0 (ax_mp hj (!! eex r (ax_mp hj (!! eex j a1))))))))))))))))))))
+		(theorem F q_preserves ((P L M class) (q a0 b0 set)) #"q = pair mz (pair M mz) → q_prefix M a0 → related (yq_step P L) a0 b0 → q_prefix M b0"
+			(proof
+				(go #"q = pair mz (pair M mz) → q_prefix M a0 → related (yq_step P L) a0 b0 → q_prefix M b0" (!! q_progress s m h u n1 j w i p z g d c e t kk f l o b r k1 x4 y4 i1 v v1 x1 y1 i2 a1 m1 h1 n2 j1 x2 y2 i3 a2 m2 h2 n3 j2 u2 n4 j3 f2 l2 o2 b2 w2 r2 k3 q2 z2))
+				go))
+		(theorem F q_ind ((P L M class) (x y k q set) (hm #"is_set M")) #"x = pair (ym_start k) (pair M mz) → q = pair mz (pair M mz) → reaches (yq_step P L) x y → q_prefix M y"
+			(proof
+				(base #"x = pair (ym_start k) (pair M mz) → q = pair mz (pair M mz) → q = q → q_prefix M x" (!! q_base u2 n4 j3 f2 l2 o2 b2 w2 r2 k3 q2 z2 hm))
+				(eq0 #"q = q" mEqId)
+				(mx #"x ∈ {v0 | q_prefix M v0} ↔ q_prefix M x" (!! in_abs v0 (by subst)))
+				(my #"y ∈ {v0 | q_prefix M v0} ↔ q_prefix M y" (!! in_abs v0 (by subst)))
+				(ma #"a0 ∈ {v0 | q_prefix M v0} ↔ q_prefix M a0" (!! in_abs v0 (by subst)))
+				(mb #"b0 ∈ {v0 | q_prefix M v0} ↔ q_prefix M b0" (!! in_abs v0 (by subst)))
+				(go #"q = pair mz (pair M mz) → q_prefix M a0 → related (yq_step P L) a0 b0 → q_prefix M b0" q_preserves)
+				(one #"q = pair mz (pair M mz) → (a0 ∈ {v0 | q_prefix M v0} ∧ related (yq_step P L) a0 b0 → b0 ∈ {v0 | q_prefix M v0})" (by taut go ma mb))
+				(each #"q = pair mz (pair M mz) → ∀ a0 ∀ b0 (a0 ∈ {v0 | q_prefix M v0} ∧ related (yq_step P L) a0 b0 → b0 ∈ {v0 | q_prefix M v0})" (!! iald a0 (!! iald b0 one)))
+				(ind #"x ∈ {v0 | q_prefix M v0} → ∀ a0 ∀ b0 (a0 ∈ {v0 | q_prefix M v0} ∧ related (yq_step P L) a0 b0 → b0 ∈ {v0 | q_prefix M v0}) → reaches (yq_step P L) x y → y ∈ {v0 | q_prefix M v0}" (!! reaches_induction a0 b0))
+				(by taut base eq0 mx my each ind)))
+		(theorem F pub yq_at_reaches ((P L B M class) (s m h g d c e w n k q z set) (hm #"is_set M")) #"q = pair mz (pair M mz) → z = pair n (pair m h) → s = ym_state g d c e w n k → yq_at P L B M s m h → reaches (yq_acts w) q z"
+			(proof
+				(go #"x = pair (ym_start j) (pair M mz) → q = pair mz (pair M mz) → reaches (yq_step P L) x y → q_prefix M y" (q_ind hm))
+				(at #"q_prefix M y → (y = pair s (pair m h) ∧ s = ym_state g d c e w n k ∧ q = pair mz (pair M mz) ∧ z = pair n (pair m h) → reaches (yq_acts w) q z)" (by inst (q_prefix M y) s m h g d c e w n k q z))
+				(one #"((pr B (pr mz j) ∈ P ∧ x = pair (ym_start j) (pair M mz)) ∧ (y = pair s (pair m h) ∧ reaches (yq_step P L) x y)) → q = pair mz (pair M mz) → z = pair n (pair m h) → s = ym_state g d c e w n k → reaches (yq_acts w) q z" (by taut go at))
+				(all #"∃ j ∃ x ∃ y ((pr B (pr mz j) ∈ P ∧ x = pair (ym_start j) (pair M mz)) ∧ (y = pair s (pair m h) ∧ reaches (yq_step P L) x y)) → q = pair mz (pair M mz) → z = pair n (pair m h) → s = ym_state g d c e w n k → reaches (yq_acts w) q z" (!! eex j (!! eex x (!! eex y one))))
+				(df #"yq_at P L B M s m h → ∃ j ∃ x ∃ y ((pr B (pr mz j) ∈ P ∧ x = pair (ym_start j) (pair M mz)) ∧ (y = pair s (pair m h) ∧ reaches (yq_step P L) x y))" Lid)
+				(by taut all df)))
 ))
