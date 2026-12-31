@@ -1,0 +1,60 @@
+import "walk-places.mm0";
+import "../../../model/yair/raw/compose.mm0";
+
+--| What procedures of the compiler do, for all their callers: contracts as in `compose.mm0`, from the walks of their blocks
+--| Arguments: words of 64 bits
+def yp_word (W: class): class = $ pr (yb_bv u40) W $;
+def yp_1 (A: class): class = $ sxd_from1 (sxd_cons (yp_word A) mz) $;
+def yp_4 (A B C D: class): class = $ sxd_from1 (sxd_cons (yp_word A) (sxd_cons (yp_word B) (sxd_cons (yp_word C) (sxd_cons (yp_word D) mz)))) $;
+--| The start of the block `B` with the arguments `A`, the memory `M` and the trace `H`, and all states at the start of `B`
+def yp_at (B A M H: class): class = $ pair B (pair A (pair M H)) $;
+def yp_in (B: class) (.x .v: set): class = $ {x | ∃ v x = pair B v} $;
+--| The word of the field `N` of the arena `A`
+def yp_field (M A N: class): class = $ yw_get M (pAdd A N) $;
+--| `X` is in `places` of `A`
+def yp_place (A X: class): wff = $ ya_off X A blf_places (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u4))))))))))))))) $;
+--| The frame at `N` says that a procedure returns to the block `B`, which gets `A`
+def yp_returns (P L M A N B: class): wff = $ yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) B (yp_field M A N) $;
+--| An arm is open: changes of places are noted
+def yp_open (M A: class): wff = $ ¬ yp_field M A blf_open = yp_field M A blf_opens $;
+
+--| `assign`: the place `X` gets the words `W` and `V`. In an open arm an entry of `changes` gets `X` and what was there before
+def yp_assign_can (M A X W V: class): wff = $ ((ya_area M A blc_size_arena ∧ yp_place A X) ∧ (yb_bits u40 W ∧ yb_bits u40 V)) ∧
+  (yp_open M A → ya_area M (yp_field M A blf_change) (Tb0 (Tb0 (Tb0 (Tb1 u1)))) ∧ ya_apart (yp_field M A blf_change) (Tb0 (Tb0 (Tb0 (Tb1 u1)))) A blc_size_arena) $;
+def yp_noted (M N A X C: class): wff = $ ((ya_word N C u8 X ∧ ya_word N (pAdd C u8) u8 (yw_get M X)) ∧ ya_word N (pAdd C u10) u8 (yw_get M (pAdd X u8))) ∧
+  ya_word N (pAdd A blf_change) u8 (pAdd C (Tb0 (Tb0 (Tb0 (Tb1 u1))))) $;
+def yp_assigned (M N A X W V: class): wff = $ (yi_memory N ∧ (ya_word N X u8 W ∧ ya_word N (pAdd X u8) u8 V)) ∧
+  ((¬ yp_open M A → ya_same_but M N (ym_window X u10)) ∧
+   (yp_open M A → ya_same_but M N (union_class (ym_window X u10) (union_class (ym_window (pAdd A blf_change) u8) (ym_window (yp_field M A blf_change) (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))
+     ∧ yp_noted M N A X (yp_field M A blf_change))) $;
+def yp_assign_in: class = $ union_class (yp_in bln_assign) (yp_in bln_assign_14) $;
+theorem yp_assign (D: wff) (P L E J M H A X W V B: class) {n: set} (has: $ blb_has P $) (l: $ D → yw_links P L $) (hm: $ D → is_set M ∧ is_set H $)
+  (c: $ D → yp_assign_can M A X W V $) (r: $ D → yp_returns P L M A blf_assign_frame B $)
+  (h: $ D ∧ yp_assigned M n A X W V → yp_at B (yp_1 A) n H ∈ J $):
+  $ D → yp_at bln_assign (yp_4 A X W V) M H ∈ yk_until P L yp_assign_in E J $;
+--| A word that a caller still needs stays, if it is none of those that `assign` writes
+theorem yp_assign_keeps (Q: wff) (M N A X W V P K R: class) (s: $ Q → yp_assigned M N A X W V $) (x: $ Q → ya_apart X u10 P K $)
+  (c: $ Q ∧ yp_open M A → ya_apart (pAdd A blf_change) u8 P K ∧ ya_apart (yp_field M A blf_change) (Tb0 (Tb0 (Tb0 (Tb1 u1)))) P K $) (w: $ Q → ya_word M P K R $): $ Q → ya_word N P K R $;
+
+--| `evict` behind its first jump, which calls `assign`. `W` is what `about` says of the name `X`, with its kind in the low 8 bits; `R` is the register to free
+def yp_evict_in: class = $ union_class yp_assign_in (union_class (yp_in bln_evict_75) (union_class (yp_in bln_evict_70) (yp_in bln_evict_21))) $;
+def yp_place_of (A X: class): class = $ pAdd (pAdd A blf_places) (pMul X u10) $;
+def yp_in_register (M A W R X: class): wff = $ yw_trunc u40 u8 W = u1 ∧ yw_get M (pAdd (yp_place_of A X) u8) = R $;
+--| `W` as that of a cell, in the generation of now
+def yp_no_register (M A W: class): class = $ yw_add u40 (yw_sub u40 W u1) (yw_shl u40 u10 (yp_field M A blf_gen)) $;
+--| The 8 octets of `mov [cells + 8 X], R` as a word, as `emit-cell` puts it together
+def yp_store_cell (R X: class): class = $ yw_add u40 (yw_add u40 (yw_add u40 (yw_add u40 (yw_add u40 (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (yw_shl u40 u2 (yw_lshr u40 (Tb1 u1) R))) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u8)))))))))))))
+  (pMul (pAdd (pMul (yw_trunc u40 (Tb1 u1) R) u8) (yw_trunc u40 (Tb1 u1) u4)) u10000)) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u800000)))))))))))))))))))))))))))))))
+  (pMul X u800000000) $;
+def yp_evict_can (M A W R X: class): wff = $ ((ya_area M A blc_size_arena ∧ paLT X u1000) ∧ ((yb_bits u40 W ∧ yb_bits u40 R) ∧ yb_bits u40 X)) ∧
+  ((ya_area M (yp_field M A blf_pos) u8 ∧ ya_apart (yp_field M A blf_pos) u8 A blc_size_arena) ∧
+   (yp_open M A → ya_area M (yp_field M A blf_change) (Tb0 (Tb0 (Tb0 (Tb1 u1)))) ∧ ya_apart (yp_field M A blf_change) (Tb0 (Tb0 (Tb0 (Tb1 u1)))) A blc_size_arena)) $;
+--| The octets `I` are the next ones of the output. The frame of `assign` is written too
+def yp_emitted (M N A I: class): wff = $
+  (yi_memory N ∧ ya_same_but M N (union_class (ym_window (pAdd A blf_assign_frame) u8) (union_class (ym_window (pAdd A blf_pos) u8) (ym_window (yp_field M A blf_pos) u8)))) ∧
+  (ya_word N (yp_field M A blf_pos) u8 I ∧ ya_word N (pAdd A blf_pos) u8 (pAdd (yp_field M A blf_pos) u8)) $;
+theorem yp_evict_75 (D: wff) (P L E J M H A W R X B: class) {m n: set} (has: $ blb_has P $) (l: $ D → yw_links P L ∧ yw_alone L $) (hm: $ D → is_set M ∧ is_set H $)
+  (c: $ D → yp_evict_can M A W R X $) (t: $ D → yp_returns P L M A blf_evict_frame B $)
+  (h: $ (D ∧ yp_in_register M A W R X) ∧ (yp_emitted M m A (yp_store_cell R X) ∧ yp_assigned m n A (yp_place_of A X) (yp_no_register M A W) mz) → yp_at B (yp_1 A) n H ∈ J $)
+  (k: $ D ∧ ¬ yp_in_register M A W R X → yp_at B (yp_1 A) M H ∈ J $):
+  $ D → yp_at bln_evict_75 (yp_4 W A R X) M H ∈ yk_until P L yp_evict_in E J $;

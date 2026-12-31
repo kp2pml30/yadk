@@ -14,12 +14,16 @@ In `NAME.mm0` is what each unit defines and proves
 | `fits` | `ym_thread_wf_deps`: the dependencies between events of 1 thread go from a read, along `po`, as `imm_wf_deps` asks. `ym_runs_wf`: the graph of a run is one of IMM. `ym_runs_rmw`: the 2 parts of an update are an access and the exclusive store right behind it |
 | `alone` | A program of 1 thread as a sequential one, without a graph: `yq_act`, what an action does to a memory and a trace; `yq_step P L`, a step of `ym_step` and all of its actions; `yq_at P L B M s m h`: the thread that starts with the block `B` and the memory `M` comes to the state `s`, the memory `m` and the trace `h` |
 | `bodies` | The rule of invariants for `yq_at`. `yi_body P L I F G K M H`: no path to the end of the body `K` is stuck or wrong, each jump goes to a member of `I` and each exit to one of `F`. `yi_safe`, `yi_exits`: a program whose blocks all keep `I` (`yi_program`). 1 rule per op, backwards, but not for atomics, fences, `munmap` and `getdents64` |
+| `compose` | What programs do, with safety proved once by `bodies`. `yk_body` is `yi_body` for the paths that are neither stuck nor wrong; `yk_join` puts both together. `yk_part` and `yk_safe`: parts of a program. `yk_until`, `yk_calls`: contracts of procedures, for all callers |
+| `composeops` | The rules of `yk_body`: what an op owes and what it finds is given for the rest of the body. As in `bodies`, there are none for atomics and fences |
+| `carry` | What `refines` carries over: no undefined behaviour, at most 1 result. `yk_ends`: what halting needs beside it. `yk_refines`: the same for programs of this machine |
 | `values` | The rule of each op on integers, `yi_add` and the others, by what its result is, `yv_add`; `yi_add_is` and so on for a known result |
 | `names` | The values and types of names after a `yb_set`: `yn_next` turns an environment of a rule into a set variable with facts `yb_at` |
 | `stored` | What a load sees after a store, and what stays mapped |
 | `leword` | `mem_raw_le K` is injective on words of `K` octets |
 | `tests/raw` | A well formed program has a run, the one in which no thread has done anything; a thread alone, whose loads give any word: a block that stores, loads, compares and branches can reach its end, and is stuck where nothing is mapped |
 | `tests/bodies` | A loop that clears 4 octets and exits with 0, proved by the rule of invariants. A division by 0 has no `yi_body` |
+| `tests/compose` | The same loop does no call of Linux before it exits, by the rules of `composeops` and with nothing said about its stores; joined with `tests/bodies` |
 | `tests/events` | The same block in a run with 3 events: an init write, a store and the load that reads it. Undefined behaviour of a division by 0 and of memory that is not mapped, for whole programs. A thread with atomic accesses, and with 1 at an address its size doesn't divide. An octet and a word at 1 address: when a load is stale, and when it isn't |
 | `tests/atomics` | A thread with updates and fences, of the word at the address 8: `ym_cas` that stores, that doesn't, and that depends on the update before it; it always stores where the word is the expected one; `ym_rmw` that adds and that exchanges, and of 4 octets one that ands and one that wraps; a fence. `ym_cas` at the address 9 or with an order that it may not have, and a fence with the order `rlx`, are stuck |
 | `tests/update` | A run with an update: the init write of 1, the exclusive load that reads it and the exclusive store of 8 |
@@ -29,8 +33,8 @@ In `NAME.mm0` is what each unit defines and proves
 | `tests/message` | A whole run of 2 threads, message passing by `rel` and `acq`, that is without a race, `raw_reuse` and `ym_loose` |
 | `tests/fresh` | A whole run from the empty memory that maps 1 octet by `mmap` and loads its 0, and is not `ym_loose` |
 
-`elab/corpus/check.sh --test yair-raw` proves all of them but `bodies`, `values`, `names`, `stored`, `leword` and `tests/bodies`: `ya-prove model/yair/raw/tests/bodies.scm model/yair/raw/tests/bodies.mm0`
-proves these. `bodies` and `tests/raw` both have `congr_ym_actions`, so no unit can import both
+`elab/corpus/check.sh --test yair-raw` proves all of them but `bodies`, `compose`, `composeops`, `carry`, `values`, `names`, `stored`, `leword`, `tests/bodies` and `tests/compose`. These are proved by
+`ya-prove FILE.scm FILE.mm0` for `tests/compose`, which imports all of them but `carry`, and for `carry`. `bodies` and `tests/raw` both have `congr_ym_actions`, so no unit can import both
 
 ## Accesses
 

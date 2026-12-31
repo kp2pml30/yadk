@@ -43,7 +43,7 @@
 		(def F yi_program ((P L I F class) (dummy b k a m h set)) wff
 			#"∀ b ∀ k ∀ a ∀ m ∀ h ( pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ I → yi_body P L I F a k m h)")
 		(define F (congr-lemmas F '((ym_step 3 #f) (yq_step 2 #f) (yq_acts 1 #f) (yq_act 5 #t) (yq_remap 2 #f) (ym_wrong 1 #t)
-			(yb_set 3 #f) (yb_at 4 #t) (yb_args 2 #f) (yb_types 1 #f) (seq_write 4 #f) (bytes_cat 3 #f) (bytes_slice 3 #f) (mem_raw_le 2 #f) (ym_deps_set 3 #f)
+			(bytes_cat 3 #f) (ym_deps_set 3 #f)
 			(yi_env 1 #t) (yi_memory 1 #t) (yi_block 4 #t) (yi_program 4 #t) (yi_result 2 #t) (yi_got 4 #t) (ym_actions 10 #t) (yi_goes 6 #t) (yi_jumps 1 #t) (yi_fine 5 #t) (yi_body 8 #t))))
 		# --Points inside of a body
 		(theorem F yi_reaches_first ((R class) (a b c set)) #"related R a b ∧ reaches R b c → reaches R a c"
@@ -96,9 +96,38 @@
 		(theorem F yi_act_read ((D A C O class) (a p x m h n q set))
 			#"a = ym_action (ym_label kind_read (ym_octet p) O x) D A C ∧ yq_act a m h n q → bytes_at m p x ∧ (n = m ∧ q = h)"
 			(proof (by cases (open yq_act))))
+		(theorem F yi_act_write_eq ((m n P Q X Y class)) #"P = Q ∧ X = Y → n = seq_write m P (bytes_one X) u1 → n = seq_write m Q (bytes_one Y) u1"
+			(proof
+				(e #"P = Q ∧ X = Y → seq_write m P (bytes_one X) u1 = seq_write m Q (bytes_one Y) u1" (by congr))
+				(exp (mEqTrd anr (Lsyl e anl)))))
+		(define act-is #"a = pair (pair t (pair l (pair o (pair x e)))) d")
+		(define act-write #"a = ym_action (ym_label kind_write (ym_octet p) O X) D A C")
+		(define act-fence #"(t = kind_fence ∧ (n = m ∧ q = h))")
+		(define act-octet #"((l = ym_octet c ∧ (value_defined m c ∧ q = h)) ∧ ((t = kind_read ∧ (bytes_at m c x ∧ n = m)) ∨ (t = kind_write ∧ n = seq_write m c (bytes_one x) u1)))")
+		(define act-word #"(∃ c ∃ k ((l = ym_word c k ∧ (ym_mapped m c k ∧ q = h)) ∧ ((t = kind_read ∧ (bytes_slice m c k = mem_raw_le k x ∧ n = m)) ∨ (t = kind_write ∧ n = seq_write m c (mem_raw_le k x) k))))")
+		(define act-space #"((l = ym_space ∧ q = h) ∧ ((t = kind_read ∧ (x = ym_domain m ∧ n = m)) ∨ (t = kind_write ∧ n = yq_remap m x)))")
+		(define act-io #"((l = ym_io ∧ n = m) ∧ ((t = kind_read ∧ (x = h ∧ q = h)) ∨ (t = kind_write ∧ q = x)))")
+		(define act-all (string-append "(((" act-fence #" ∨ (∃ c " act-octet #") ∨ " act-word #") ∨ " act-space #") ∨ " act-io ")"))
+		(define act-written #"n = seq_write m p (bytes_one X) u1 ∧ q = h")
+		(theorem F yi_act_write_in ((D A C O X class) (a p m h n q set) (bound t l o x e d c k set) (hx #"is_set X"))
+			`#"a = ym_action (ym_label kind_write (ym_octet p) O X) D A C ∧ yq_act a m h n q → n = seq_write m p (bytes_one X) u1 ∧ q = h"
+			`(:steps
+				(f ,(string-append act-write #" ∧ " act-is #" ∧ " act-fence #" → ¬ a = a") (by cases))
+				(b ,(string-append act-write #" ∧ " act-is #" ∧ " act-octet #" → (c = p ∧ x = X) ∧ (n = seq_write m c (bytes_one x) u1 ∧ q = h)") (by cases))
+				(w ,(string-append act-write #" ∧ " act-is #" ∧ " act-word #" → ¬ a = a") (by cases))
+				(s ,(string-append act-write #" ∧ " act-is #" ∧ " act-space #" → ¬ a = a") (by cases))
+				(i ,(string-append act-write #" ∧ " act-is #" ∧ " act-io #" → ¬ a = a") (by cases))
+				(z #"a = a" mEqId)
+				(g #"c = p ∧ x = X → n = seq_write m c (bytes_one x) u1 → n = seq_write m p (bytes_one X) u1" yi_act_write_eq)
+				(b2 ,(string-append act-write #" ∧ " act-is #" → " act-octet #" → " act-written) (by taut b g))
+				(b3 ,(string-append act-write #" ∧ " act-is #" → (∃ c " act-octet #") → " act-written) (!! opsElim c b2))
+				(r ,(string-append act-write #" → " act-is #" ∧ " act-all #" → " act-written) (by taut f b3 w s i z))
+				(r2 ,(string-append act-write #" → (∃ t ∃ l ∃ o ∃ x ∃ e ∃ d (" act-is #" ∧ " act-all #")) → " act-written)
+					(!! opsElim t (!! opsElim l (!! opsElim o (!! opsElim x (!! opsElim e (!! opsElim d r)))))))
+				(imp r2)))
 		(theorem F yi_act_write ((D A C O X class) (a p m h n q set) (hx #"is_set X"))
 			#"a = ym_action (ym_label kind_write (ym_octet p) O X) D A C ∧ yq_act a m h n q → n = seq_write m p (bytes_one X) u1 ∧ q = h"
-			(proof (by cases (open yq_act))))
+			(with-dummies (t l o x e d c k) '(yi_act_write_in hx)))
 		(theorem F yi_act_space_read ((D A C O X class) (a m h n q set) (hx #"is_set X"))
 			#"a = ym_action (ym_label_ex kind_read ym_space O X) D A C ∧ yq_act a m h n q → X = ym_domain m ∧ (n = m ∧ q = h)"
 			(proof (by cases (open yq_act))))

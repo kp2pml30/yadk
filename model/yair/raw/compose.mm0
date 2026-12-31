@@ -1,0 +1,73 @@
+import "bodies.mm0";
+
+--| What programs do, apart from that they are never stuck and never wrong, which `yi_program` proves once: judgements on bodies, on blocks, and on
+--| procedures, which are put together without the blocks of a procedure at each call. No theorem here says that anything ends
+def yk_all (.x: set): class = $ {x | x = x} $;
+--| `X` is a state before the body `K` with the values `G` of the names, the memory `M` and the trace `H`, where nothing was wrong so far
+def yk_here (X G K M H: class) (.g .k .m .h .d .c .e .t .n .s: set): wff = $ ∃ g ∃ k ∃ m ∃ h ∃ d ∃ c ∃ e ∃ t ∃ n ∃ s (
+  ((g = G ∧ k = K) ∧ (m = M ∧ h = H)) ∧ ((s = ym_state g d c e t n k ∧ X = pair s (pair m h)) ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ ¬ e = u1))) $;
+def yk_from (P L J E: class) (x: set): wff = $ yi_from P L yk_all yk_all x → yi_from P L J E x $;
+--| If no path from the body `K` to its end gets stuck or wrong, then each jump at an end is to a member of `J`, and each exit is one of `E`
+def yk_body (P L J E G K M H: class) (.x: set): wff = $ ∀ x (yk_here x G K M H → yk_from P L J E x) $;
+--| `X` is a block with the values of its parameters, a memory and a trace, as the members of `J` are: its body does that
+def yk_state (P L J E X: class) (.b .a .m .h .k: set): wff = $ ∀ b ∀ a ∀ m ∀ h ∀ k (
+  X = pair b (pair a (pair m h)) ∧ pr b (pr (yb_types a) k) ∈ P → yk_body P L J E a k m h) $;
+--| From each member of `W` the program goes to `J` or exits as `E` says. `W` says which blocks these are, and what holds there
+def yk_part (P L W J E: class) (.x: set): wff = $ ∀ x (x ∈ W → yk_state P L J E x) $;
+def yk_but (Y: class) (.z: set): class = $ {z | ¬ z = Y} $;
+--| The steps from block to block: `y` is where the body of `x` may go, i.e. it doesn't always go elsewhere
+def yk_next (P L: class) (.x .y: set): class = $ relation x y (¬ yk_state P L (yk_but y) yk_all x) $;
+def yk_before (P L Q: class) (.x .y: set): class = $ relation x y (related (yk_next P L) x y ∧ ¬ x ∈ Q) $;
+--| The states from which the program comes to `Q`, or doesn't end, or exits as `E` says, and up to `Q` stays in `I`
+def yk_until (P L I E Q: class) (.x .y: set): class = $ {x | ∀ y (reaches (yk_before P L Q) x y → y ∈ Q ∨ (y ∈ I ∧ yk_state P L yk_all E y))} $;
+--| A contract: each call from `B` returns to a state that `C` relates to that of the call, if it returns, and in between only `I` is seen
+def yk_calls (P L I E B C: class) (.x .y: set): wff = $ ∀ x (x ∈ B → x ∈ yk_until P L I E {y | pair x y ∈ C}) $;
+
+--| Bodies
+theorem yk_of_safe (P L J E G K M H: class): $ yi_body P L J E G K M H → yk_body P L J E G K M H $;
+theorem yk_more (P L I J F E G K M H: class): $ I ⊆ J ∧ F ⊆ E → yk_body P L I F G K M H → yk_body P L J E G K M H $;
+theorem yk_both (P L I J F E G K M H: class): $ yk_body P L I F G K M H ∧ yk_body P L J E G K M H → yk_body P L (inter_class I J) (inter_class F E) G K M H $;
+theorem yk_join_body (P L I J F E G K M H: class): $ yi_body P L I F G K M H ∧ yk_body P L J E G K M H → yi_body P L (inter_class I J) (inter_class F E) G K M H $;
+
+--| Parts of a program
+theorem yk_part_use (P L W J E: class) (b a m h k: set): $ yk_part P L W J E →
+  pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ W → yk_body P L J E a k m h $;
+theorem yk_part_by (P L W J E: class) (D: wff) {b a m h k: set}
+  (q: $ D → pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ W → yk_body P L J E a k m h $): $ D → yk_part P L W J E $;
+theorem yk_part_more (P L W V I J F E: class): $ W ⊆ V ∧ (I ⊆ J ∧ F ⊆ E) → yk_part P L V I F → yk_part P L W J E $;
+theorem yk_part_union (P L W V J E: class): $ yk_part P L W J E ∧ yk_part P L V J E → yk_part P L (union_class W V) J E $;
+theorem yk_part_both (P L W I J F E: class): $ yk_part P L W I F ∧ yk_part P L W J E → yk_part P L W (inter_class I J) (inter_class F E) $;
+theorem yk_part_safe (P L I F: class): $ yi_program P L I F → yk_part P L I I F $;
+--| The same with safety: from each member of `W` no path gets stuck or wrong. The parts of a program join to the program
+def yk_safe (P L W J E: class) (.b .k .a .m .h: set): wff = $ ∀ b ∀ k ∀ a ∀ m ∀ h (
+  pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ W → yi_body P L J E a k m h) $;
+theorem yk_safe_program (P L I F: class): $ yi_program P L I F ↔ yk_safe P L I I F $;
+theorem yk_safe_part (P L W J E: class): $ yk_safe P L W J E → yk_part P L W J E $;
+theorem yk_safe_more (P L W V I J F E: class): $ W ⊆ V ∧ (I ⊆ J ∧ F ⊆ E) → yk_safe P L V I F → yk_safe P L W J E $;
+theorem yk_safe_union (P L W V J E: class): $ yk_safe P L W J E ∧ yk_safe P L V J E → yk_safe P L (union_class W V) J E $;
+theorem yk_safe_both (P L W I J F E: class): $ yk_safe P L W I F ∧ yk_part P L W J E → yk_safe P L W (inter_class I J) (inter_class F E) $;
+--| Safety is proved once: `J` may use all that `I` says
+theorem yk_join (P L I J F E: class): $ yi_program P L I F → yk_part P L (inter_class I J) J E → yi_program P L (inter_class I J) (inter_class F E) $;
+
+--| Procedures. What is at the end is so, and what is before the end is at the end or inside
+theorem yk_until_end (P L I E Q: class): $ Q ⊆ yk_until P L I E Q $;
+theorem yk_until_in (P L I E Q: class): $ yk_until P L I E Q ⊆ union_class I Q $;
+--| `K` is known at all blocks, as `I` of `yi_program` is, and `W` holds at blocks of the procedure. If each of these goes to one of them, to the end `Q`,
+--| or to a call that returns to such a state, then from there the end is `Q`
+theorem yk_until_by (P L K W I E Q: class): $ (yk_part P L K K yk_all ∧ W ⊆ I) ∧ yk_part P L (inter_class K W) (yk_until P L I E (union_class W Q)) E →
+  inter_class K (yk_until P L I E (union_class W Q)) ⊆ yk_until P L I E Q $;
+theorem yk_until_more (P L I J F E Q R: class): $ (I ⊆ J ∧ F ⊆ E) ∧ Q ⊆ R → yk_until P L I F Q ⊆ yk_until P L J E R $;
+--| Calls one behind the other, and a tail of a procedure behind a call in it
+theorem yk_until_then (P L I J E Q: class): $ I ⊆ J → yk_until P L I E (yk_until P L J E Q) ⊆ yk_until P L J E Q $;
+--| A block of a procedure, for those without loops: its body goes to blocks that are done already, as walks say it
+theorem yk_until_block (P L I E Q B A M H S K: class) (hb: $ is_set B $) (ha: $ is_set A $) (hs: $ is_set S $) (hk: $ is_set K $):
+  $ is_set M ∧ is_set H → ((yi_env P ∧ pr B (pr S K) ∈ P) ∧ pair B (pair A (pair M H)) ∈ I) ∧ (yi_env A ∧ yi_memory M → yk_body P L (yk_until P L I E Q) E A K M H) →
+    pair B (pair A (pair M H)) ∈ yk_until P L I E Q $;
+theorem yk_calls_by (P L I E B C: class) (D: wff) {x y: set} (h: $ D → x ∈ B → x ∈ yk_until P L I E {y | pair x y ∈ C} $): $ D → yk_calls P L I E B C $;
+--| The rule for a call: by the contract it is enough that `J` holds where the call returns
+theorem yk_calls_use (P L I E B C J: class) (x: set) {y: set}: $ yk_calls P L I E B C → x ∈ B ∧ ∀ y (pair x y ∈ C → y ∈ J) → x ∈ yk_until P L I E J $;
+theorem yk_until_part (P L I J E K: class): $ yk_part P L (inter_class K J) (yk_until P L I E J) E →
+  yk_part P L (inter_class K (yk_until P L I E J)) (yk_until P L I E J) E $;
+--| The program: `J` says what holds at the blocks that are in no procedure, `N` which states are inside of one, and a block may go to a call that returns to `J`
+theorem yk_program (P L I N J F E: class): $ yi_program P L I F → yk_part P L (inter_class I J) (yk_until P L N E J) E →
+  yi_program P L (inter_class I (yk_until P L N E J)) (inter_class F E) $;

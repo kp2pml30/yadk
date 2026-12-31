@@ -1,0 +1,10 @@
+import "bodies.mm0";
+import "../composeops.mm0";
+
+--| The states before a block, and the exits, with no event so far
+def raw_quiet (.p .b .a .m .h: set): class = $ {p | ∀ b ∀ a ∀ m ∀ h (p = pair b (pair a (pair m h)) → h = mz)} $;
+def raw_quiet_exits (.p .z .m .h: set): class = $ {p | ∀ z ∀ m ∀ h (p = pair z (pair m h) → h = mz)} $;
+--| The loop that clears 4 octets does no call of Linux before it exits. Nothing is said about the octets that it stores to, not even that they are mapped
+theorem raw_clear_quiet: $ yk_part raw_clear mz raw_quiet raw_quiet raw_quiet_exits $;
+--| Together with `raw_clear_keeps`
+theorem raw_clear_both: $ yi_program raw_clear mz (inter_class raw_clear_starts raw_quiet) (inter_class raw_clear_exits raw_quiet_exits) $;

@@ -10,6 +10,11 @@
 - `rank-0.scm`: what the walks take as given for an input of rank 0 whose output is an ELF: the fields of the arena that have 1 value then, and the parameters that are addresses in
   the arena
 - `walk-*.{mm0,scm}`: these theorems, by groups of blocks. **Each `.mm0` is written by `../tests/walks.sh YA-ELAB --write`**
+- `contracts.{mm0,scm}`: what procedures do for all their callers, from their walks: `assign`, and `evict` behind its first block, which calls `assign`. The judgements are those of
+  `model/yair/raw/compose.mm0`
+- `regs*.{mm0,scm}`: the registers as those of `bl-select`. `regs` has the relation `rl_regs`; `regs-calls` has `evict`, `take` and `given` whole, of words and memories alone;
+  `regs-steps` says that they are `bl-evict` and `bl-take`; `regs-contracts` puts both together, also for `assign`, for callers. `regs-octets` has the relation of the output to a list
+  of octets; that the stores write the octets of `bl-spill` isn't proved yet. `regs-words` and `regs-queue`: sums as words, and the ring as a list
 - `shape.scm`: what holds at the start of each block between the first record and the end of a run: tables by hand, and the search for the rest. `facts.scm` reads the theorems of
   `walk-*.mm0` as data and decides sums. `shape-facts.scm` is the result, **written by `../tests/shape.sh YA-ELAB --write`** in 3 minutes; without `--write` that says in 1 whether
   these facts follow at all jumps, calls and returns, and give all that the walks ask for. A check on the host, not a proof

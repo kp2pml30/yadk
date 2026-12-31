@@ -1,5 +1,5 @@
 # The word of 8 octets, `b0 + 256 (b1 + 256 (.. b7))`: the octet at J is the remainder of the quotient by 256^J, which is `b_J + 256 (..)`.
-# `backend/object/proof/leword` has the same, but no unit can import both that and `bodies`, as both trees declare `congr_seq_write` and others
+# `backend/object/proof/leword` has the same for a compiler, which the model doesn't import
 (define-library (model yair raw eight)
 	(import (owl toplevel)
 		(core file)

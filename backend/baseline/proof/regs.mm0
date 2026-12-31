@@ -1,0 +1,35 @@
+import "regs-calls.mm0";
+import "regs-words.mm0";
+import "regs-queue.mm0";
+
+--| The state of the compiler's registers as that of `bl-select`: names are numbers here and `sx_isNat` there.
+--| `W` and `V` are what `about` and `value-of` give for a name whose place is `P`
+def rl_value (M A X: class): class = $ yw_get M (pAdd (yp_place_of A X) u8) $;
+def rl_place (W V P: class): wff = $
+  ((yw_trunc u40 u8 W = mz ∧ sx_head P = sym_pCell) ∨ (yw_trunc u40 u8 W = u1 ∧ ((sx_head P = sym_pReg ∧ natv (sx_arg1 P) = V) ∧ paLT V u10))) ∨
+  ((yw_trunc u40 u8 W = u2 ∧ (sx_head P = sym_pConst ∧ natv (sx_arg1 P) = V)) ∨ (yw_trunc u40 u8 W = Tb1 u1 ∧ (sx_head P = sym_pLab ∧ natv (sx_arg1 P) = V))) $;
+--| All names below 4096 have their places of `E`. A generation is of 48 bits, those of `about` above the kind and the width
+def rl_places (M A E: class) (.x: set): wff = $ (sx_isPlaces E ∧ paLT (yp_field M A blf_gen) u1000000000000) ∧
+  ∀ x (sx_isNat x ∧ paLT (natv x) u1000 → rl_place (rl_about M A (natv x)) (rl_value M A (natv x)) (bl_place E x)) $;
+--| `W` is the word of the slot `S` in the ring
+def rl_slot (W S: class): wff = $ (paLT (natv (sx_arg1 S)) u10 ∧ paLT (natv (sx_arg2 S)) u1000) ∧ W = pAdd (pMul (natv (sx_arg1 S)) u1000) (natv (sx_arg2 S)) $;
+--| The entry `J` is `I` behind the head `H`, around the ring's end
+def rl_turn (H I J: class): wff = $ paLT J (Tb0 (Tb0 (Tb1 u1))) ∧ (pAdd H I = J ∨ pAdd H I = pAdd J (Tb0 (Tb0 (Tb1 u1)))) $;
+def rl_ring (M A Q: class) (.i .j .s: set): wff = $ (paLT (yp_field M A blf_head) (Tb0 (Tb0 (Tb1 u1))) ∧ natv (list_len Q) = Tb0 (Tb0 (Tb1 u1))) ∧
+  ∀ i ∀ j ∀ s ((pNat j ∧ pr i s ∈ sxd_elems Q) ∧ rl_turn (yp_field M A blf_head) i j → rl_slot (yw_get M (pAdd (pAdd A blf_ring) (pMul j u8))) s) $;
+def rl_regs (M A S: class): wff = $ sx_isRegs S ∧ (rl_places M A (sx_arg1 S) ∧ rl_ring M A (sx_arg2 S)) $;
+
+--| The state of the registers stays where only addresses out of the generation, of the ring with its head and of `places` are written
+def rl_free (A: class) (.a: set): class = $ {a | pNat a → ((paLT a (pAdd A blf_gen) ∨ ¬ paLT a (pAdd (pAdd A blf_gen) u8)) ∧
+  (paLT a (pAdd A blf_head) ∨ ¬ paLT a (pAdd (pAdd A blf_head) (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))))))) ∧
+  (paLT a (pAdd A blf_places) ∨ ¬ paLT a (pAdd (pAdd A blf_places) u10000))} $;
+theorem rl_free_outer (Q: wff) (A: class) (n: $ Q → pNat A $): $ Q → rl_outer A ⊆ rl_free A $;
+theorem rl_regs_same (Q: wff) (M N A S: class) (m: $ Q → yi_memory M ∧ yi_memory N $) (a: $ Q → ya_area M A blc_size_arena $)
+  (r: $ Q → rl_regs M A S $) (s0: $ Q → ya_same_but M N (rl_free A) $): $ Q → rl_regs N A S $;
+
+--| `assign` puts the place `P` of the name `X`, of which `T` is the kind and the width
+theorem rl_places_put (Q: wff) (M N A E X T V P: class) {y x1 x2: set} (m: $ Q → yi_memory M ∧ ya_area M A blc_size_arena $) (r: $ Q → rl_places M A E $)
+  (o: $ Q → yp_open M A → ya_apart (yp_field M A blf_change) (Tb0 (Tb0 (Tb0 (Tb1 u1)))) A blc_size_arena $)
+  (x: $ Q → sx_isNat X ∧ paLT (natv X) u1000 $) (p: $ Q → sx_isPlace P $) (t: $ Q → (pNat T ∧ paLT T u10000) ∧ rl_place T V P $)
+  (s: $ Q → yp_assigned M N A (yp_place_of A (natv X)) (yw_add u40 T (yw_shl u40 u10 (yp_field M A blf_gen))) V $):
+  $ Q → rl_places N A (bl_put E X P) $;

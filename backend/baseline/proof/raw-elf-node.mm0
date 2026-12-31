@@ -1,0 +1,11 @@
+import "raw-elf-code.mm0";
+
+theorem rbe_nodeSet (K S D I: class) (k: $ is_set K $) (s: $ is_set S $) (d: $ is_set D $) (i: $ is_set I $):
+  $ is_set (rbe_node K S D I) $;
+theorem rbe_nodeInj (K S D I: class) (a b c j: set) (k: $ is_set K $) (s: $ is_set S $) (d: $ is_set D $) (i: $ is_set I $):
+  $ rbe_node a b c j = rbe_node K S D I → (a = K ∧ b = S) ∧ (c = D ∧ j = I) $;
+
+--| The support of all derived nodes
+def rbe_Derived (W E L Ls Z: class) (.x: set): class = $ {x | sx_ind (rbe_Rules W E L Ls Z) x} $;
+theorem rbe_derivedAt (W E L Ls Z K S D I: class):
+  $ rbe_node K S D I ∈ rbe_Derived W E L Ls Z ↔ rbe_Code W E L Ls Z K S D I $;

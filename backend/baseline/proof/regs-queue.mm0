@@ -1,0 +1,19 @@
+import "contracts.mm0";
+import "../../amd64-baseline/proof/places.mm0";
+import "../../amd64-bootstrap/proof/sx/ocode.mm0";
+import "../../../bootstrap/sx-compiler/decode/nat/lcase.mm0";
+
+--| The queue of `bl-select` by the indices of its slots: `pr i s ∈ sxd_elems Q` where `s` is the slot at `i`
+theorem rl_elems_cons (H L: class): $ H ∈ sxt_Slot → sx_isList sxt_Slot L → sxd_elems (sx_Cons H L) = sxd_cons H (sxd_elems L) $;
+--| `take` puts the slot `X` behind those of `L`
+def rl_queue_end (L X: class) (.i .s: set): wff = $
+  natv (list_len (list_append L (sx_Cons X sx_Nil))) = ms (natv (list_len L)) ∧
+  ∀ i ∀ s ((pr i s ∈ sxd_elems L → pNat i ∧ paLT i (natv (list_len L))) ∧
+    (pr i s ∈ sxd_elems (list_append L (sx_Cons X sx_Nil)) → pr i s ∈ sxd_elems L ∨ (i = natv (list_len L) ∧ s = X))) $;
+theorem rl_queue_put (L X: class): $ X ∈ sxt_Slot → sx_isList sxt_Slot L → rl_queue_end L X $;
+--| A queue of 12 slots has a first one, and the others are those of the rest, 1 further
+theorem rl_queue_12 (Q: class): $ sx_isList sxt_Slot Q ∧ natv (list_len Q) = Tb0 (Tb0 (Tb1 u1)) →
+  ((¬ sx_head Q = sym_Nil ∧ (sx_arg1 Q ∈ sxt_Slot ∧ sx_isList sxt_Slot (sx_arg2 Q))) ∧ (sx_isNat (sx_arg1 (sx_arg1 Q)) ∧ sx_isNat (sx_arg2 (sx_arg1 Q)))) ∧
+  natv (list_len (sx_arg2 Q)) = Tb1 (Tb1 u2) $;
+theorem rl_queue_at (Q: class) (i k s: set): $ sx_isList sxt_Slot Q ∧ natv (list_len Q) = Tb0 (Tb0 (Tb1 u1)) →
+  (i = mz ∧ s = sx_arg1 Q → pr i s ∈ sxd_elems Q) ∧ (i = ms k ∧ pr k s ∈ sxd_elems (sx_arg2 Q) → pr i s ∈ sxd_elems Q) $;

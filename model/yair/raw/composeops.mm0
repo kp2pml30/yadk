@@ -1,0 +1,75 @@
+import "compose.mm0";
+
+--| The rules of `yk_body`, 1 for each op. What the op owes and what it finds is given for the rest of the body, for all values that it may have
+
+theorem yk_const (P L I F G M H X J K W: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hK: $ is_set K $) (hW: $ is_set W $):
+  $ (yb_bits K W → yk_body P L I F (yb_set G X (pr (yb_bv K) W)) J M H) → yk_body P L I F G (yb_let X (yb_const K W) J) M H $;
+theorem yk_addr (P L I F G M H X J B: class) {s1 k1 w1: set} (hX: $ is_set X $) (hJ: $ is_set J $) (hB: $ is_set B $):
+  $ ∀ s1 ∀ k1 ∀ w1 (pr B (pr s1 k1) ∈ P ∧ pr B w1 ∈ L → yk_body P L I F (yb_set G X (pr (yb_code s1) w1)) J M H) →
+    yk_body P L I F G (yb_let X (yb_addr B) J) M H $;
+theorem yk_ptr_word (P L I F G M H X J A: class) {s1 w1: set} (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $):
+  $ ∀ s1 ∀ w1 (yb_at G A (yb_code s1) w1 → yk_body P L I F (yb_set G X (pr (yb_bv u40) w1)) J M H) → yk_body P L I F G (yb_let X (code_ptr_word A) J) M H $;
+theorem yk_ptr_code (P L I F G M H X J A S: class) {w1: set} (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $) (hS: $ is_set S $):
+  $ ∀ w1 (yb_at G A (yb_bv u40) w1 ∧ yi_block P L S w1 → yk_body P L I F (yb_set G X (pr (yb_code S) w1)) J M H) →
+    yk_body P L I F G (yb_let X (code_ptr_code S A) J) M H $;
+theorem yk_int (P L I F G M H X J Y: class) {w1: set} (hX: $ is_set X $) (hJ: $ is_set J $) (hY: $ is_set Y $):
+  $ ∀ w1 (yb_int (pr u1 Y) G w1 → yk_body P L I F (yb_set G X w1) J M H) → yk_body P L I F G (yb_let X (pr u1 Y) J) M H $;
+--| Accesses that are not atomic. The octets of a load are those of a word `w1`
+theorem yk_load (P L I F G M H X J A K N: class) {p1 w1: set} (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $) (hK: $ is_set K $) (hN: $ is_set N $):
+  $ ∀ p1 ∀ w1 (((yb_at G A (yb_bv u40) p1 ∧ ym_access p1 K N ord_na) ∧ ym_mapped M p1 K) ∧
+      (yb_bits (pMul u8 K) w1 ∧ bytes_slice M p1 K = mem_raw_le K w1) → yk_body P L I F (yb_set G X (pr (yb_bv (pMul u8 K)) w1)) J M H) →
+    yk_body P L I F G (yb_let X (ym_load A K N ord_na) J) M H $;
+theorem yk_store (P L I F G M H J A K N B: class) {p1 w1: set} (hJ: $ is_set J $) (hA: $ is_set A $) (hK: $ is_set K $) (hN: $ is_set N $) (hB: $ is_set B $):
+  $ ∀ p1 ∀ w1 (((yb_at G A (yb_bv u40) p1 ∧ yb_at G B (yb_bv (pMul u8 K)) w1) ∧ (ym_access p1 K N ord_na ∧ ym_mapped M p1 K)) ∧
+      yb_bits (pMul u8 K) w1 → yk_body P L I F G J (seq_write M p1 (mem_raw_le K w1) K) H) →
+    yk_body P L I F G (yb_do (ym_store A K N B ord_na) J) M H $;
+--| The types of names do not say that a word is a number, so an address of octets that are written is shown to be one
+theorem yk_forget (P L I F G M H J A B: class) {p1 k1 z1: set} (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $):
+  $ ∀ p1 ∀ k1 ∀ z1 (((yb_at G A (yb_bv u40) p1 ∧ yb_at G B (yb_bv u40) k1) ∧ (¬ paLT word_mod64 (pAdd p1 k1) ∧ ym_mapped M p1 k1)) ∧
+      bytes_seq z1 k1 → pNat p1 ∧ yk_body P L I F G J (seq_write M p1 z1 k1) H) →
+    yk_body P L I F G (yb_do (ym_forget A B) J) M H $;
+theorem yk_branch (P L I F G M H X J K: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hK: $ is_set K $):
+  $ (yb_at G X (yb_bv u1) u1 → yk_body P L I F G J M H) ∧ (yb_at G X (yb_bv u1) mz → yk_body P L I F G K M H) →
+    yk_body P L I F G (yb_branch X J K) M H $;
+theorem yk_exit (P L I F G M H X: class) {z1: set} (hX: $ is_set X $):
+  $ ∀ z1 (yb_at G X (yb_bv u40) z1 → pair z1 (pair M H) ∈ F) → yk_body P L I F G (linux_amd64_exit X) M H $;
+theorem yk_jump (P L I F G M H B A: class) {j1: set} (hB: $ is_set B $) (hA: $ is_set A $):
+  $ ∀ j1 (yb_argsOk G A ∧ pr B (pr (yb_types (yb_args G A)) j1) ∈ P → pair B (pair (yb_args G A) (pair M H)) ∈ I) →
+    yk_body P L I F G (yb_jump B A) M H $;
+theorem yk_jump_ind (P L I F G M H X A: class) {b1 j1 w1: set} (hX: $ is_set X $) (hA: $ is_set A $):
+  $ ∀ b1 ∀ j1 ∀ w1 (yb_argsOk G A ∧ (pr b1 (pr (yb_types (yb_args G A)) j1) ∈ P ∧ (yb_at G X (yb_code (yb_types (yb_args G A))) w1 ∧ pr b1 w1 ∈ L)) →
+      pair b1 (pair (yb_args G A) (pair M H)) ∈ I) → yk_body P L I F G (yb_jumpInd X A) M H $;
+
+--| The calls of Linux, with each result that they may have: `i1` octets or an error
+theorem yk_write (P L I F G M H X J A B D: class) {v1 p1 k1 i1: set}
+  (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $) (hD: $ is_set D $):
+  $ ∀ v1 ∀ p1 ∀ k1 ∀ i1 ((((yb_at G D (yb_bv u40) v1 ∧ yb_at G A (yb_bv u40) p1) ∧ yb_at G B (yb_bv u40) k1) ∧
+      (¬ paLT word_mod64 (pAdd p1 k1) ∧ ym_mapped M p1 k1)) ∧ yi_result k1 i1 →
+      pNat p1 ∧ yk_body P L I F (yb_set G X (pr (yb_bv u40) i1)) J M (pr (linux_amd64_writeEvent v1 (bytes_slice M p1 k1) i1) H)) →
+    yk_body P L I F G (yb_let X (linux_amd64_write D A B) J) M H $;
+--| The whole buffer gets octets `z1`, and the event has the first ones of them, `e1`
+theorem yk_read (P L I F G M H X J A B D: class) {v1 p1 k1 i1 z1 e1: set}
+  (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $) (hD: $ is_set D $):
+  $ ∀ v1 ∀ p1 ∀ k1 ∀ i1 ∀ z1 ∀ e1 ((((yb_at G D (yb_bv u40) v1 ∧ yb_at G A (yb_bv u40) p1) ∧ yb_at G B (yb_bv u40) k1) ∧
+      (¬ paLT word_mod64 (pAdd p1 k1) ∧ ym_mapped M p1 k1)) ∧ (bytes_seq z1 k1 ∧ yi_got k1 z1 i1 e1) →
+      pNat p1 ∧ yk_body P L I F (yb_set G X (pr (yb_bv u40) i1)) J (seq_write M p1 z1 k1) (pr (linux_amd64_readEvent v1 k1 i1 e1) H)) →
+    yk_body P L I F G (yb_let X (linux_amd64_read D A B) J) M H $;
+theorem yk_list (P L I F G M H X J A B D: class) {v1 p1 k1 i1 z1 e1: set}
+  (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $) (hD: $ is_set D $):
+  $ ∀ v1 ∀ p1 ∀ k1 ∀ i1 ∀ z1 ∀ e1 ((((yb_at G D (yb_bv u40) v1 ∧ yb_at G A (yb_bv u40) p1) ∧ yb_at G B (yb_bv u40) k1) ∧
+      (¬ paLT word_mod64 (pAdd p1 k1) ∧ ym_mapped M p1 k1)) ∧ (bytes_seq z1 k1 ∧ yi_got k1 z1 i1 e1) →
+      pNat p1 ∧ yk_body P L I F (yb_set G X (pr (yb_bv u40) i1)) J (seq_write M p1 z1 k1) (pr (linux_amd64_listEvent v1 k1 i1 e1) H)) →
+    yk_body P L I F G (yb_let X (linux_amd64_list D A B) J) M H $;
+--| An error, or pages of zeros where nothing was mapped
+theorem yk_mmap (P L I F G M H X J A: class) {i1 k1: set} (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $):
+  $ ∀ i1 (linux_amd64_error i1 → yk_body P L I F (yb_set G X (pr (yb_bv u40) i1)) J M H) ∧
+    ∀ i1 ∀ k1 (yb_at G A (yb_bv u40) k1 ∧ ((ym_page i1 ∧ ¬ paLT u800000000000 (pAdd i1 k1)) ∧ inter_class (ym_domain M) (ym_window i1 k1) = empty_class) →
+      yk_body P L I F (yb_set G X (pr (yb_bv u40) i1)) J (seq_write M i1 (seq_rep mz k1) k1) H) →
+    yk_body P L I F G (yb_let X (linux_amd64_mmap A) J) M H $;
+--| An error, or the memory without the pages, all of which were mapped
+theorem yk_munmap (P L I F G M H X J A B: class) {p1 k1 i1: set} (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $):
+  $ ∀ p1 ∀ k1 ((yb_at G A (yb_bv u40) p1 ∧ yb_at G B (yb_bv u40) k1) ∧ (ym_page p1 ∧ ym_page k1) →
+      ∀ i1 (linux_amd64_error i1 → yk_body P L I F (yb_set G X (pr (yb_bv u40) i1)) J M H) ∧
+      (ym_window p1 k1 ⊆ ym_domain M →
+        yk_body P L I F (yb_set G X (pr (yb_bv u40) mz)) J (yq_remap M (minus_class (ym_domain M) (ym_window p1 k1))) H)) →
+    yk_body P L I F G (yb_let X (ym_munmap A B) J) M H $;
