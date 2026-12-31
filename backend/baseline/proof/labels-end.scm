@@ -25,6 +25,26 @@
 		(define ends "(pAdd C (pMul Z u8))")
 		(define (wrap n with inner) (if (= n 0) inner (cat "(" with " " (wrap (- n 1) with inner) ")")))
 
+		# --The start
+		(theorem F ll_empty_no_1 ((K class) (c set)) "c = K → ¬ K ∈ empty_class" (proof (n "¬ c ∈ empty_class" in_empty) (e "c = K → (c ∈ empty_class ↔ K ∈ empty_class)" (by congr)) (by taut n e)))
+		(theorem F ll_empty_no ((K L class) (bound c set)) "¬ pair K L ∈ empty_class" (proof (h "is_set (pair K L) → ¬ pair K L ∈ empty_class" (!! yi_val0 c ll_empty_no_1)) (ax_mp ym_pair_set h)))
+		(define start-hyps`((g "Q → ll_ground M A O B C Z") (nr ,(cat "Q → ll_near O " pos)) (e "Q → pNat l ∧ paLT l Z → ll_entry M C l = mz")))
+		(rule F ll_start_at ((Q wff) (M A O B C Z class) (bound l p k q m j f v r set) ,@start-hyps) "Q → ll_state M A O B C Z empty_class"
+			`(:steps
+				(n1 "¬ pair p (pair l k) ∈ empty_class" (!! ll_empty_no v))
+				(t1 ,(cat "Q → pair p (pair l k) ∈ empty_class → ll_spot M O " pos " Z empty_class p l k") (by taut n1)) (s1 ,(cat "Q → ll_spots M O " pos " Z empty_class") (!! ll_spots_of p l k t1))
+				(t2 "Q → pair p (pair l k) ∈ empty_class ∧ pair q (pair m j) ∈ empty_class → (p = q ∧ (l = m ∧ k = j)) ∨ (¬ paLT q (pAdd p u4) ∨ ¬ paLT p (pAdd q u4))" (by taut n1)) (s2 "Q → ll_spaced empty_class" (!! ll_spaced_of p l k q m j t2))
+				(n2 "¬ pair r (pair l f) ∈ empty_class" (!! ll_empty_no v)) (n3 "pair r (pair l f) ∈ empty_class → ¬ r = r" (by taut n2)) (n4 "(∃ f pair r (pair l f) ∈ empty_class) → ¬ r = r" (!! eex f n3)) (rr "r = r" mEqId)
+				(sr "r ∈ ll_site empty_class l ↔ pNat r ∧ ∃ f pair r (pair l f) ∈ empty_class" (!! ll_site_at f))
+				(t3 "Q → ¬ r ∈ ll_site empty_class l" (by taut n4 rr sr)) (t4 "Q → ∀ r ¬ r ∈ ll_site empty_class l" (!! iald r t3))
+				(t5 "Q → pNat l ∧ paLT l Z → (ll_entry M C l = mz ∧ ∀ r ¬ r ∈ ll_site empty_class l) ∨ ∃ q (ll_top (ll_site empty_class l) q ∧ (pNat (ll_entry M C l) ∧ pAdd (ll_entry M C l) (pAdd O O) = pAdd q q))" (by taut e t4))
+				(t6 "Q → pNat l ∧ paLT l Z → ll_link O (ll_site empty_class l) (ll_entry M C l)" t5)
+				(t7 "Q → (pNat l ∧ paLT l Z) ∧ ¬ l = Z → (∃ v ll_set (ll_entry M C l) v ∧ ∀ q ¬ q ∈ ll_site empty_class l) ∨ ll_link O (ll_site empty_class l) (ll_entry M C l)" (by taut t6))
+				(t8 "Q → (pNat l ∧ paLT l Z) ∧ ¬ l = Z → ll_named O (ll_site empty_class l) (ll_entry M C l)" t7) (s3 "Q → ll_entries M O C Z empty_class Z" (!! ll_entries_of l t8))
+				(c ,(cat "Q → ll_inv M O " pos " C Z empty_class Z") (iand s1 (iand s2 s3))) (es "is_set empty_class" empty_is_set)
+				(r0 ,(cat "Q → (is_set empty_class ∧ ll_ground M A O B C Z) ∧ (ll_near O " pos " ∧ ll_inv M O " pos " C Z empty_class Z)") (by taut es g nr c)) r0))
+		(rule F pub ll_start ((Q wff) (M A O B C Z class) (bound l set) ,@start-hyps) "Q → ll_state M A O B C Z empty_class" '(!! ll_start_at l p k q m j f v r g nr e))
+
 		# --How long the output is
 		(define far (wrap 22 "Tb0" (wrap 8 "Tb1" "u1")))
 		(define slack (wrap 16 "Tb0" "u40"))

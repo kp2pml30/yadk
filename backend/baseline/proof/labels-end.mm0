@@ -1,6 +1,9 @@
 import "labels-arms.mm0";
 import "labels-blocks.mm0";
 
+--| The start, behind `head`: with 0 in all entries there is no site
+theorem ll_start (Q: wff) (M A O B C Z: class) {l: set} (g: $ Q → ll_ground M A O B C Z $) (nr: $ Q → ll_near O (yp_field M A blf_pos) $)
+  (e: $ Q → pNat l ∧ paLT l Z → ll_entry M C l = mz $): $ Q → ll_state M A O B C Z empty_class $;
 --| Where `enter` lets an item through, the output ends less than 2^31 - 2^22 octets behind `O`. Up to 2^22 octets further on a distance still fits 4 octets,
 --| so `resolve` and `sink-arm` never see a longer output
 theorem ll_short (O P R: class): $ ((yb_bits u40 P ∧ yb_bits u40 O) ∧ (paLT O P ∧ pNat R)) ∧
