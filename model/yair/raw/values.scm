@@ -4,12 +4,14 @@
 		(core mm1)
 		(only (model yair raw bodies) stated classed renamed)
 (prefix (only (model yair raw bodies) F) model/yair/raw/bodies:)
-		(prefix (only (model yair raw cases) F) model/yair/raw/cases:))
+		(prefix (only (model yair raw cases) F) model/yair/raw/cases:)
+		(prefix (only (logic word arith unique) F) logic/word/arith/unique:))
 	(export F)
 	(begin
 		(define F (unit "model/yair/raw/values"))
 		(import-unit F model/yair/raw/bodies:F)
 		(import-unit F model/yair/raw/cases:F)
+		(import-unit F logic/word/arith/unique:F)
 		(def F yv_add ((W X Y Z class)) wff
 			#"paRem (pAdd X Y) (pow2 W) Z")
 		(def F yv_sub ((W X Y Z class)) wff
@@ -233,4 +235,89 @@
 			(fold
 				(λ (F fam) (fold (λ (F o) (rule (with-op F o fam) o fam)) F (cadddr fam)))
 				F all-ops))
+		# --An op with a known result
+		(define (ends-of o)
+			(define (is names) (find (λ (n) (string=? n (op-name o))) names))
+			(define divisor
+				(cond ((is '("add" "mul" "shl")) "pow2 w") ((is '("trunc")) "pow2 a") (else "y")))
+			(define total
+				(cond ((is '("add")) "pAdd x y") ((is '("mul")) "pMul x y") ((is '("shl")) "pMul x (pow2 a)") (else "x")))
+			(cond
+				((is '("add" "mul" "shl" "trunc" "remu"))
+					(list
+						(list 'n1 (cat "pNat (" divisor ") → pNat z → pNat u → paRem (" total ") (" divisor ") z → paRem (" total ") (" divisor ") u → z = u") 'word_remUnique)))
+				((is '("sub"))
+					(list
+						'(n1 #"((pNat x ∧ pNat y) ∧ (pNat z ∧ pNat u)) ∧ ((paLT z (pow2 w) ∧ paLT u (pow2 w)) ∧ (paRem (pAdd z y) (pow2 w) x ∧ paRem (pAdd u y) (pow2 w) x)) → z = u"
+							(word_subUniqueD (La1i word_powNat) (Lsyl anl anll) (Lsyl anl anlr) (Lsyl anr anlr) (Lsyl anr anll) (Lsyl anl anrl) (Lsyl anr anrl) (Lsyl anl anrr) (Lsyl anr anrr)))))
+				((is '("divu" "lshr"))
+					(define by (if (is '("divu")) "y" "pow2 a"))
+					(list
+						(list 'n1 (cat "(pNat (" by ") ∧ (pNat z ∧ pNat u)) ∧ (word_div x (" by ") z ∧ word_div x (" by ") u) → z = u")
+							'(!! word_quoUniqueD r s anll (Lsyl anl anlr) (Lsyl anr anlr) anrl anrr))))
+				((is '("eq" "ltu"))
+					'((n1 #"z = u1 ∧ u = u1 → z = u" (mEqTrd anl (opsSym anr))) (n2 #"z = mz ∧ u = mz → z = u" (mEqTrd anl (opsSym anr)))))
+				(else '((n1 #"z = x ∧ u = x → z = u" (mEqTrd anl (opsSym anr)))))))
+		# the value of `yv_add` and the others
+		(define (body-of o z)
+			(cdr (find (λ (p) (string=? (car p) (op-name o)))
+				(list
+					(cons "add" (cat "paRem (pAdd x y) (pow2 w) " z))
+					(cons "sub" (cat "paRem (pAdd " z " y) (pow2 w) x"))
+					(cons "eq" (cat "x = y ∧ " z " = u1 ∨ ¬ x = y ∧ " z " = mz"))
+					(cons "ltu" (cat "paLT x y ∧ " z " = u1 ∨ ¬ paLT x y ∧ " z " = mz"))
+					(cons "mul" (cat "paRem (pMul x y) (pow2 w) " z))
+					(cons "divu" (cat "word_div x y " z))
+					(cons "remu" (cat "paRem x y " z))
+					(cons "zext" (cat "¬ paLT a w ∧ " z " = x"))
+					(cons "trunc" (cat "¬ paLT w a ∧ paRem x (pow2 a) " z))
+					(cons "shl" (cat "paRem (pMul x (pow2 a)) (pow2 w) " z))
+					(cons "lshr" (cat "word_div x (pow2 a) " z))))))
+		(define (known F o fam)
+			(define two? (caddr fam))
+			(define N (width-of o "a" "w"))
+			(define rel (rel-of o two? "a" "b" "w" "x" "y"))
+			(define fits (cat "yb_bits (" N ") z ∧ " rel))
+			(define (at-u s) (renamed s '((z . u))))
+			(define nats (if two? "pNat x ∧ pNat y" "pNat x"))
+			(define at-w (operands (cadr fam) two? "a" "b" "w" "x" "y"))
+			(define op (cat "(yb_" (op-name o) " a b)"))
+			(define rest (cat "yi_body P L I F (yb_set g q (pr (yb_bv (" N ")) z)) j m h"))
+			(define ends (ends-of o))
+			(define vars (if two? '(g a b w x y) '(g a b w x)))
+			(define F1
+				(stated F 'local (name "yv_" (op-name o) "_one") `((,@(if two? (quote (y)) (quote (a))) w x z u set) (bound r s set))
+					(cat "(" nats ") ∧ ((" fits ") ∧ (" (at-u fits) ")) → z = u")
+					(append
+						(list
+							(list 'b1 (cat "yb_bits (" N ") z → pNat z ∧ paLT z (pow2 (" N "))") 'anr)
+							(list 'b2 (cat "yb_bits (" N ") u → pNat u ∧ paLT u (pow2 (" N "))") 'anr)
+							(list 'p1 "pNat (pow2 w)" 'word_powNat)
+							(list (quote p2) (if two? "pNat (pow2 w)" "pNat (pow2 a)") 'word_powNat)
+							(list (quote d1) (cat rel " → " (body-of o "z")) (quote Lid))
+							(list (quote d2) (cat (at-u rel) " → " (body-of o "u")) (quote Lid)))
+						ends
+						(list `(by taut b1 b2 p1 p2 d1 d2 ,@(map car ends))))))
+			(define all-u (cat "∀ u (" (at-u fits) " → " (at-u rest) ")"))
+			(define term (cat "yi_body P L I F g (yb_let q " op " j) m h"))
+			(define F2
+				(stated F1 'local (name "yv_" (op-name o) "_is_at") `((P L I F class) (,@vars z q j m h set) (bound u set))
+					(cat "(" at-w ") ∧ (" nats ") → " fits " → " rest " → " term)
+					(list
+						(list 'k1 (cat "(" nats ") ∧ ((" fits ") ∧ (" (at-u fits) ")) → z = u") `(!! ,(name "yv_" (op-name o) "_one") r s))
+						(list 'k2 (cat "z = u → (" rest " ↔ " (at-u rest) ")") '(by congr))
+						(list 'k3 (cat "((" nats ") ∧ (" fits ")) ∧ " rest " → " (at-u fits) " → " (at-u rest)) '(by taut k1 k2))
+						(list 'k4 (cat "((" nats ") ∧ (" fits ")) ∧ " rest " → " all-u) '(!! iald u k3))
+						(list 'k5 (cat fits " → " fits) 'Lid)
+						(list 'k6 (cat fits " → ∃ u (" (at-u fits) ")") '(by exi k5 z))
+						(list 'k7 (cat at-w " → (∃ u (" (at-u fits) ")) → " all-u " → " term) `(!! ,(name "yv_" (op-name o) "_at") u))
+						'(by taut k4 k6 k7))))
+			(define names (append '((q . X) (j . J)) (if two? '((a . A) (b . B)) '((a . K) (b . A)))))
+			(define vals (append '((w . W) (x . R)) (if two? '((y . S)) '()) '((z . Z))))
+			(classed F2 (name "yi_" (op-name o) "_is") `(!! ,(name "yv_" (op-name o) "_is_at") u) names vals '(P L I F)
+				(renamed (cat "(" at-w ") ∧ (" nats ") → " fits " → " rest " → " term) (append names vals '((g . G) (m . M) (h . H))))))
+		(define F
+			(fold
+				(λ (F fam) (fold (λ (F o) (known F o fam)) F (cadddr fam)))
+				F (take all-ops 2)))
 		))
