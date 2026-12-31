@@ -1,0 +1,69 @@
+import "kept.mm0";
+
+--| Written by `../tests/safe.sh`: the open branches and the changes as tables of records
+theorem yj_apart_24 (P R X: class) {k j: set} : $ pNat P → yl_div (Tb0 (Tb0 (Tb0 (Tb1 u1)))) P X → yl_div (Tb0 (Tb0 (Tb0 (Tb1 u1)))) P R → ¬ paLT R (pAdd X (Tb0 (Tb0 (Tb0 (Tb1 u1))))) ∨ (¬ paLT X (pAdd R (Tb0 (Tb0 (Tb0 (Tb1 u1))))) ∨ R = X) $;
+theorem yj_apart_160 (P R X: class) {k j: set} : $ pNat P → yl_div (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) P X → yl_div (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) P R → ¬ paLT R (pAdd X (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) ∨ (¬ paLT X (pAdd R (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) ∨ R = X) $;
+def yj_change (M A Count R: class) : wff = $ (¬ paLT (yw_get M R) (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))))))))))) ∧ ¬ paLT (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u4)))))))))))))))) (pAdd (yw_get M R) (u10))) ∧ (yl_div (u10) (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))))))))))) (yw_get M R) ∧ yv_kind (yw_get M (pAdd R (u8))) (yw_get M (pAdd R (u10))) Count) $;
+def yj_ring (M R K: class) (.i: set) : wff = $ ∀ i (finiteNat i ∧ paLT i K → ¬ paLT (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))))) (yw_get M (pAdd (pAdd R (u40)) (pMul i (u8))))) $;
+def yj_branch (M R K Out End: class) : wff = $ (¬ paLT (yw_get M (pAdd R (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) Out ∧ ¬ paLT End (pAdd (yw_get M (pAdd R (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) (u8))) ∧ (¬ paLT (u1000) (yw_get M (pAdd R (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))))) ∧ yj_ring M R K) $;
+def yj_mark (T Oe C: class) : wff = $ (¬ paLT T Oe ∧ ¬ paLT C T) ∧ (pNat T ∧ yl_div (Tb0 (Tb0 (Tb0 (Tb1 u1)))) Oe T) $;
+def yj_branches (M O T Oe C Out End: class) (.r: set) : wff = $ ∀ r (yv_inside r (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) O T ∧ yl_div (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) O r → yj_mark (yw_get M r) Oe C ∧ yj_branch M r (Tb0 (Tb0 (Tb1 u1))) Out End) $;
+def yj_rising (M O T: class) (.r .s: set) : wff = $ ∀ r ∀ s ((yv_inside r (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) O T ∧ yl_div (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) O r) ∧ ((yv_inside s (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) O T ∧ yl_div (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) O s) ∧ ¬ paLT s r) → ¬ paLT (yw_get M s) (yw_get M r)) $;
+def yj_changes (M A Count Oe C: class) (.r: set) : wff = $ ∀ r (yv_inside r (Tb0 (Tb0 (Tb0 (Tb1 u1)))) Oe C ∧ yl_div (Tb0 (Tb0 (Tb0 (Tb1 u1)))) Oe r → yj_change M A Count r) $;
+def yj_log (M A Count O T Oe C Out End: class) : wff = $ yj_branches M O T Oe C Out End ∧ (yj_rising M O T ∧ yj_changes M A Count Oe C) $;
+theorem yj_ring_same (Q: wff) (M N R K J: class) (n: $ Q → (pNat R ∧ pNat K) ∧ pNat J $)
+  (l: $ Q → ¬ paLT J (pAdd (pAdd R (u40)) (pMul K (u8))) $)
+  (a: $ Q → yv_alike M N R J $)
+  (h: $ Q → yj_ring M R K $):
+  $ Q → yj_ring N R K $;
+theorem yj_ring_none (Q: wff) (M R: class) : $ Q → yj_ring M R mz $;
+theorem yj_ring_more (Q: wff) (M R K: class) (n: $ Q → pNat K $)
+  (v: $ Q → ¬ paLT (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))))) (yw_get M (pAdd (pAdd R (u40)) (pMul K (u8)))) $)
+  (h: $ Q → yj_ring M R K $):
+  $ Q → yj_ring M R (pAdd K (u1)) $;
+theorem yj_ring_at (Q: wff) (M R K I: class) (n: $ Q → pNat I $)
+  (l: $ Q → paLT I K $)
+  (h: $ Q → yj_ring M R K $):
+  $ Q → ¬ paLT (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))))) (yw_get M (pAdd (pAdd R (u40)) (pMul I (u8)))) $;
+theorem yj_ring_part (Q: wff) (M R K I: class) (n: $ Q → pNat I ∧ pNat K $)
+  (l: $ Q → ¬ paLT K I $)
+  (h: $ Q → yj_ring M R K $):
+  $ Q → yj_ring M R I $;
+theorem yj_branch_same (Q: wff) (M N R K J Out End: class) (n: $ Q → (pNat R ∧ pNat K) ∧ pNat J $)
+  (l: $ Q → ¬ paLT J (pAdd (pAdd R (u40)) (pMul K (u8))) $)
+  (a: $ Q → yv_alike M N R J $)
+  (h: $ Q → yj_branch M R K Out End $):
+  $ Q → yj_branch N R K Out End $;
+theorem yj_branches_at (Q: wff) (M O T Oe C Out End R: class) (i: $ Q → yv_inside R (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) O T $)
+  (d: $ Q → yl_div (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) O R $)
+  (h: $ Q → yj_branches M O T Oe C Out End $):
+  $ Q → yj_mark (yw_get M R) Oe C ∧ yj_branch M R (Tb0 (Tb0 (Tb1 u1))) Out End $;
+theorem yj_changes_at (Q: wff) (M A Count Oe C R: class) (i: $ Q → yv_inside R (Tb0 (Tb0 (Tb0 (Tb1 u1)))) Oe C $)
+  (d: $ Q → yl_div (Tb0 (Tb0 (Tb0 (Tb1 u1)))) Oe R $)
+  (h: $ Q → yj_changes M A Count Oe C $):
+  $ Q → yj_change M A Count R $;
+theorem yj_log_same (Q: wff) (M N A Count O T Oe C Out End: class) (n: $ Q → (pNat O ∧ pNat T) ∧ (pNat Oe ∧ pNat C) $)
+  (a: $ Q → yv_alike M N O T $)
+  (b: $ Q → yv_alike M N Oe C $)
+  (h: $ Q → yj_log M A Count O T Oe C Out End $):
+  $ Q → yj_log N A Count O T Oe C Out End $;
+theorem yj_log_cut (Q: wff) (M A Count O T S Oe C Out End: class) (n: $ Q → ((pNat O ∧ pNat T) ∧ pNat S) ∧ ((pNat Oe ∧ pNat C) ∧ pNat (yw_get M S)) $)
+  (i: $ Q → yv_inside S (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) O T $)
+  (d: $ Q → yl_div (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) O S $)
+  (h: $ Q → yj_log M A Count O T Oe C Out End $):
+  $ Q → yj_log M A Count O S Oe (yw_get M S) Out End $;
+theorem yj_log_branch (Q: wff) (M A Count O T Oe C Out End: class) (n: $ Q → (pNat O ∧ pNat T) ∧ (pNat Oe ∧ pNat C) $)
+  (d: $ Q → yl_div (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) O T $)
+  (g: $ Q → ¬ paLT C Oe $)
+  (f: $ Q → yl_div (Tb0 (Tb0 (Tb0 (Tb1 u1)))) Oe C $)
+  (m: $ Q → yw_get M T = C $)
+  (v: $ Q → yj_branch M T (Tb0 (Tb0 (Tb1 u1))) Out End $)
+  (h: $ Q → yj_log M A Count O T Oe C Out End $):
+  $ Q → yj_log M A Count O (pAdd T (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) Oe C Out End $;
+theorem yj_log_change (Q: wff) (M N A Count O T Oe C Out End: class) (n: $ Q → (pNat O ∧ pNat T) ∧ (pNat Oe ∧ pNat C) $)
+  (d: $ Q → yl_div (Tb0 (Tb0 (Tb0 (Tb1 u1)))) Oe C $)
+  (a: $ Q → yv_alike M N O T $)
+  (b: $ Q → yv_alike M N Oe C $)
+  (v: $ Q → yj_change N A Count C $)
+  (h: $ Q → yj_log M A Count O T Oe C Out End $):
+  $ Q → yj_log N A Count O T Oe (pAdd C (Tb0 (Tb0 (Tb0 (Tb1 u1))))) Out End $;

@@ -50,15 +50,19 @@ What holds beside `yr_R`, in the same run:
 | `read` | `yj_J1 A Source`: the states whose tables are as in `Source`, and whose item has an op, unless the text of a refusal is there. **`yj_reads`, for proofs on what the compiler reads: in such a state of `yr_any` the tables and the input are as in `Source`** |
 | `rowed`, `read-blocks` | `go` and `finish_34` go only to `yr_R`, where `rows` is right at the start (`yj_rows`); they and the 352 blocks of `yr_D` stay in `yj_J1` |
 | `read-all` | `yj_part`: `yk_part P L (yr_D ∩ yj_J1) yj_J1 yg_all`. `yj_keeps_rows`: from the 354 blocks, `yr_D` and `yr_E`, in `yj_J1` only to `yr_R ∩ yj_J1` |
+| `log` | `yj_log`: the open branches and the changes. Each branch has its `quad` in the output, registers in its ring, and a `mark` that is a whole number of changes; the marks don't fall, and none is behind the last change. Each change has the place of a name and what may go back there |
+| `logged` | `yj_J2 A Count Opens Opens_end Out End`: the states where `yj_log` holds up to `open` and `change`, and at `save`, `first_arm_82`, `undo`, `restore` and `sink_arm` what they need of their parameters |
+| `recorded`, `logged-blocks` | `second_arm`, `undo`, `sink_arm` and `restore`, the class `yr_G`, go only to `yr_R`, and stay in `yj_J1` and `yj_J2`; the 354 other blocks stay in `yj_J2` too |
+| `logged-all` | **`yh_keeps_all`: from the 358 blocks, `yr_D`, `yr_E` and `yr_G`, in `yj_J1` and `yj_J2` only to `yr_R`, `yj_J1` and `yj_J2`** |
 
-That the item has an op at the 1st `next` isn't proved here either: it is 0 there, `blc_op_block`, as the memory is fresh. `yj_rest J`: the 5 blocks of `rows` without a walk are in `J`
+That the 1st `next` is in `yj_J1` and `yj_J2` isn't proved here. The op of the item is 0 there, `blc_op_block`, as the memory is fresh; `open` is `Opens` and `change` is `Opens-end`,
+and then `yj_log` is on no record. `yj_rest J`: the 5 blocks of `rows` without a walk are in `J`
 
 This isn't yet that the compiler is never stuck: a state of `yr_R` may be at a block without a proof, and nothing is said of what happens there. `yk_safe_union` of
 `model/yair/raw/compose.mm0` adds these blocks, each by a proof of its own. They are
 
 | Blocks | Missing |
 |---|---|
-| `second_arm`, `undo`, `restore`, `sink_arm` | What the records in `opens` and `changes` hold: another invariant beside `yj_J1` |
 | `resolve`, `sink_block_246` | They follow a chain: the jump sites that have no address yet, as the proof of the code has them |
 | `free_43` | That the registers in `ring` are distinct, and those in `order` |
 | `to_a_page` | It is for an image: no input of the 1st theorem gets there, which will be a premise |

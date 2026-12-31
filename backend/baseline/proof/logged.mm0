@@ -1,0 +1,301 @@
+import "log.mm0";
+import "members.mm0";
+
+--| Written by `../tests/safe.sh`: `yj_J2`, the states where the records of the open branches and of the changes are right
+def yj_all (M A Count Opens Opens_end Out End: class) : wff = $ yj_log M A Count Opens (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) Opens_end (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) Out End $;
+def yj_saving (M A Count Opens Opens_end Out End T I: class) : wff = $ ((yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) = pAdd T (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) ∧ yw_get M T = (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))))) ∧ (yj_log M A Count Opens T Opens_end (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) Out End ∧ yj_branch M T I Out End) $;
+def yj_at_save (X M A Count Opens Opens_end Out End: class) (.i .t: set) : wff = $ ∀ i ∀ t (yb_at X (u1) (yb_bv (u40)) i ∧ (yb_at X (u4) (yb_bv (u40)) t) → yj_saving M A Count Opens Opens_end Out End t i) $;
+theorem yj_at_save_in (Q: wff) (X M A Count Opens Opens_end Out End I T: class) (e: $ Q → yi_env X $)
+  (a_i: $ Q → yb_at X (u1) (yb_bv (u40)) I $)
+  (a_t: $ Q → yb_at X (u4) (yb_bv (u40)) T $)
+  (n_i: $ Q → is_set I $)
+  (n_t: $ Q → is_set T $)
+  (h: $ Q → yj_saving M A Count Opens Opens_end Out End T I $):
+  $ Q → yj_at_save X M A Count Opens Opens_end Out End $;
+theorem yj_at_save_out (Q: wff) (X M A Count Opens Opens_end Out End: class) (i t: set) (h: $ Q → yj_at_save X M A Count Opens Opens_end Out End $)
+  (a_i: $ Q → yb_at X (u1) (yb_bv (u40)) i $)
+  (a_t: $ Q → yb_at X (u4) (yb_bv (u40)) t $):
+  $ Q → yj_saving M A Count Opens Opens_end Out End t i $;
+def yj_at_put (X M A Count Opens Opens_end Out End: class) (.k .i .t: set) : wff = $ ∀ k ∀ i ∀ t (yb_at X (u1) (yb_bv (u40)) k ∧ (yb_at X (Tb1 u2) (yb_bv (u40)) i ∧ (yb_at X (u4) (yb_bv (u40)) t)) → yj_saving M A Count Opens Opens_end Out End t i ∧ ¬ paLT (Tb1 (Tb1 u2)) k) $;
+theorem yj_at_put_in (Q: wff) (X M A Count Opens Opens_end Out End K I T: class) (e: $ Q → yi_env X $)
+  (a_k: $ Q → yb_at X (u1) (yb_bv (u40)) K $)
+  (a_i: $ Q → yb_at X (Tb1 u2) (yb_bv (u40)) I $)
+  (a_t: $ Q → yb_at X (u4) (yb_bv (u40)) T $)
+  (n_k: $ Q → is_set K $)
+  (n_i: $ Q → is_set I $)
+  (n_t: $ Q → is_set T $)
+  (h: $ Q → yj_saving M A Count Opens Opens_end Out End T I ∧ ¬ paLT (Tb1 (Tb1 u2)) K $):
+  $ Q → yj_at_put X M A Count Opens Opens_end Out End $;
+theorem yj_at_put_out (Q: wff) (X M A Count Opens Opens_end Out End: class) (k i t: set) (h: $ Q → yj_at_put X M A Count Opens Opens_end Out End $)
+  (a_k: $ Q → yb_at X (u1) (yb_bv (u40)) k $)
+  (a_i: $ Q → yb_at X (Tb1 u2) (yb_bv (u40)) i $)
+  (a_t: $ Q → yb_at X (u4) (yb_bv (u40)) t $):
+  $ Q → yj_saving M A Count Opens Opens_end Out End t i ∧ ¬ paLT (Tb1 (Tb1 u2)) k $;
+def yj_at_undo (X M A Count Opens Opens_end Out End: class) (.f .c: set) : wff = $ ∀ f ∀ c (yb_at X (Tb1 u1) (yb_bv (u40)) f ∧ (yb_at X (u4) (yb_bv (u40)) c) → c = yw_get M f) $;
+theorem yj_at_undo_in (Q: wff) (X M A Count Opens Opens_end Out End R C: class) (e: $ Q → yi_env X $)
+  (a_f: $ Q → yb_at X (Tb1 u1) (yb_bv (u40)) R $)
+  (a_c: $ Q → yb_at X (u4) (yb_bv (u40)) C $)
+  (n_f: $ Q → is_set R $)
+  (n_c: $ Q → is_set C $)
+  (h: $ Q → C = yw_get M R $):
+  $ Q → yj_at_undo X M A Count Opens Opens_end Out End $;
+theorem yj_at_undo_out (Q: wff) (X M A Count Opens Opens_end Out End: class) (f c: set) (h: $ Q → yj_at_undo X M A Count Opens Opens_end Out End $)
+  (a_f: $ Q → yb_at X (Tb1 u1) (yb_bv (u40)) f $)
+  (a_c: $ Q → yb_at X (u4) (yb_bv (u40)) c $):
+  $ Q → c = yw_get M f $;
+def yj_at_restore (X M A Count Opens Opens_end Out End: class) (.f: set) : wff = $ ∀ f (yb_at X (Tb1 u1) (yb_bv (u40)) f → yj_branch M f (Tb0 (Tb0 (Tb1 u1))) Out End) $;
+theorem yj_at_restore_in (Q: wff) (X M A Count Opens Opens_end Out End R: class) (e: $ Q → yi_env X $)
+  (a_f: $ Q → yb_at X (Tb1 u1) (yb_bv (u40)) R $)
+  (n_f: $ Q → is_set R $)
+  (h: $ Q → yj_branch M R (Tb0 (Tb0 (Tb1 u1))) Out End $):
+  $ Q → yj_at_restore X M A Count Opens Opens_end Out End $;
+theorem yj_at_restore_out (Q: wff) (X M A Count Opens Opens_end Out End: class) (f: set) (h: $ Q → yj_at_restore X M A Count Opens Opens_end Out End $)
+  (a_f: $ Q → yb_at X (Tb1 u1) (yb_bv (u40)) f $):
+  $ Q → yj_branch M f (Tb0 (Tb0 (Tb1 u1))) Out End $;
+def yj_fine (B X M A Count Opens Opens_end Out End: class) : wff = $ (B = bln_save ∨ (B = bln_first_arm_82 ∨ yj_all M A Count Opens Opens_end Out End)) ∧ ((B = bln_save → yj_at_save X M A Count Opens Opens_end Out End) ∧ ((B = bln_first_arm_82 → yj_at_put X M A Count Opens Opens_end Out End) ∧ ((B = bln_undo → yj_at_undo X M A Count Opens Opens_end Out End) ∧ ((B = bln_restore → yj_at_restore X M A Count Opens Opens_end Out End) ∧ ((B = bln_sink_arm → yj_branch M (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb1 u1))) Out End)))))) $;
+theorem yj_fine_all (Q: wff) (B X M A Count Opens Opens_end Out End: class) (n_save: $ ¬ B = bln_save $)
+  (n_first_arm_82: $ ¬ B = bln_first_arm_82 $)
+  (h: $ Q → yj_fine B X M A Count Opens Opens_end Out End $):
+  $ Q → yj_all M A Count Opens Opens_end Out End $;
+theorem yj_fine_else (Q: wff) (B X M A Count Opens Opens_end Out End: class) (n_save: $ ¬ B = bln_save $)
+  (n_first_arm_82: $ ¬ B = bln_first_arm_82 $)
+  (n_undo: $ ¬ B = bln_undo $)
+  (n_restore: $ ¬ B = bln_restore $)
+  (n_sink_arm: $ ¬ B = bln_sink_arm $)
+  (h: $ Q → yj_all M A Count Opens Opens_end Out End $):
+  $ Q → yj_fine B X M A Count Opens Opens_end Out End $;
+theorem yj_fine_in_save (Q: wff) (X M A Count Opens Opens_end Out End: class) (h: $ Q → yj_at_save X M A Count Opens Opens_end Out End $):
+  $ Q → yj_fine bln_save X M A Count Opens Opens_end Out End $;
+theorem yj_fine_of_save (Q: wff) (X M A Count Opens Opens_end Out End: class) (h: $ Q → yj_fine bln_save X M A Count Opens Opens_end Out End $):
+  $ Q → yj_at_save X M A Count Opens Opens_end Out End $;
+theorem yj_fine_in_first_arm_82 (Q: wff) (X M A Count Opens Opens_end Out End: class) (h: $ Q → yj_at_put X M A Count Opens Opens_end Out End $):
+  $ Q → yj_fine bln_first_arm_82 X M A Count Opens Opens_end Out End $;
+theorem yj_fine_of_first_arm_82 (Q: wff) (X M A Count Opens Opens_end Out End: class) (h: $ Q → yj_fine bln_first_arm_82 X M A Count Opens Opens_end Out End $):
+  $ Q → yj_at_put X M A Count Opens Opens_end Out End $;
+theorem yj_fine_in_undo (Q: wff) (X M A Count Opens Opens_end Out End: class) (a: $ Q → yj_all M A Count Opens Opens_end Out End $)
+  (h: $ Q → yj_at_undo X M A Count Opens Opens_end Out End $):
+  $ Q → yj_fine bln_undo X M A Count Opens Opens_end Out End $;
+theorem yj_fine_of_undo (Q: wff) (X M A Count Opens Opens_end Out End: class) (h: $ Q → yj_fine bln_undo X M A Count Opens Opens_end Out End $):
+  $ Q → yj_at_undo X M A Count Opens Opens_end Out End $;
+theorem yj_fine_in_restore (Q: wff) (X M A Count Opens Opens_end Out End: class) (a: $ Q → yj_all M A Count Opens Opens_end Out End $)
+  (h: $ Q → yj_at_restore X M A Count Opens Opens_end Out End $):
+  $ Q → yj_fine bln_restore X M A Count Opens Opens_end Out End $;
+theorem yj_fine_of_restore (Q: wff) (X M A Count Opens Opens_end Out End: class) (h: $ Q → yj_fine bln_restore X M A Count Opens Opens_end Out End $):
+  $ Q → yj_at_restore X M A Count Opens Opens_end Out End $;
+theorem yj_fine_in_sink_arm (Q: wff) (X M A Count Opens Opens_end Out End: class) (a: $ Q → yj_all M A Count Opens Opens_end Out End $)
+  (h: $ Q → yj_branch M (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb1 u1))) Out End $):
+  $ Q → yj_fine bln_sink_arm X M A Count Opens Opens_end Out End $;
+theorem yj_fine_of_sink_arm (Q: wff) (X M A Count Opens Opens_end Out End: class) (h: $ Q → yj_fine bln_sink_arm X M A Count Opens Opens_end Out End $):
+  $ Q → yj_branch M (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb1 u1))) Out End $;
+def yj_J2 (A Count Opens Opens_end Out End: class) (.p .b .a .m .h: set) : class = $ {p | ∀ b ∀ a ∀ m ∀ h (p = pair b (pair a (pair m h)) → yj_fine b a m A Count Opens Opens_end Out End)} $;
+theorem yj_J2_at (A Count Opens Opens_end Out End B X N H: class) (b: $ is_set B $)
+  (x: $ is_set X $)
+  (n: $ is_set N $)
+  (h: $ is_set H $):
+  $ pair B (pair X (pair N H)) ∈ yj_J2 A Count Opens Opens_end Out End ↔ yj_fine B X N A Count Opens Opens_end Out End $;
+theorem yj_bounds (Q: wff) (M A In Stop Blocks Count Opens Opens_end Out End Source: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 A $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $):
+  $ Q → pNat A ∧ (pNat Opens ∧ (pNat Opens_end ∧ (pNat Out ∧ (pNat (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) ∧ (pNat (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) ∧ (¬ paLT (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) Opens ∧ (¬ paLT Opens_end (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) ∧ (¬ paLT (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) Opens_end ∧ (¬ paLT Out (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) ∧ (¬ paLT Out Opens_end ∧ (¬ paLT Out (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) ∧ (¬ paLT (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) Opens ∧ (¬ paLT Opens_end Opens ∧ (yl_div (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) Opens (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) ∧ yl_div (Tb0 (Tb0 (Tb0 (Tb1 u1)))) Opens_end (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))))))))))))))))) $;
+theorem yj_save_facts (Q: wff) (M X1 X3 X4 A In Stop Blocks Count Opens Opens_end Out End Source: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 X1 $)
+  (p2: $ Q → yb_bits u40 A $)
+  (p3: $ Q → yb_bits u40 X3 $)
+  (p4: $ Q → yb_bits u40 X4 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_save M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 X4 $):
+  $ Q → pNat X1 ∧ (pNat (yw_add u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1))))))))))))))) X1) ∧ (pNat (yw_sub u40 (yw_add u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1))))))))))))))) X1) (Tb0 (Tb0 (Tb1 u1)))) ∧ (pNat X4 ∧ (¬ paLT X4 Opens ∧ (¬ paLT Opens_end (pAdd X4 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) ∧ yl_div (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) Opens X4))))) $;
+theorem yj_put_facts (Q: wff) (M X1 X3 X4 X5 X6 X7 A In Stop Blocks Count Opens Opens_end Out End Source: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 X1 $)
+  (p2: $ Q → yb_bits u40 A $)
+  (p3: $ Q → yb_bits u40 X3 $)
+  (p4: $ Q → yb_bits u40 X4 $)
+  (p5: $ Q → yb_bits u40 X5 $)
+  (p6: $ Q → yb_bits u40 X6 $)
+  (p7: $ Q → yb_bits u40 X7 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_first_arm_82 M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 X4 X5 X6 X7 $):
+  $ Q → pNat X4 ∧ (pNat X5 ∧ (pNat (yw_add u40 X5 u1) ∧ (pNat (pAdd (pAdd X4 u40) (pMul X5 u8)) ∧ (pNat (pAdd (pAdd (pAdd X4 u40) (pMul X5 u8)) u8) ∧ (¬ paLT X4 Opens ∧ (¬ paLT Opens_end (pAdd X4 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) ∧ (¬ paLT (pAdd (pAdd X4 u40) (pMul X5 u8)) Opens ∧ (¬ paLT (pAdd (pAdd X4 u40) (pMul X5 u8)) X4 ∧ (¬ paLT (pAdd (pAdd X4 u40) (pMul X5 u8)) (pAdd X4 u8) ∧ (¬ paLT (pAdd (pAdd X4 u40) (pMul X5 u8)) (pAdd (pAdd X4 u40) (pMul X5 u8)) ∧ (¬ paLT Opens_end (pAdd (pAdd (pAdd X4 u40) (pMul X5 u8)) u8) ∧ yw_add u40 X5 u1 = pAdd X5 u1))))))))))) $;
+theorem yj_undo_facts (Q: wff) (M X1 X3 X4 A In Stop Blocks Count Opens Opens_end Out End Source: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 X1 $)
+  (p2: $ Q → yb_bits u40 A $)
+  (p3: $ Q → yb_bits u40 X3 $)
+  (p4: $ Q → yb_bits u40 X4 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_undo M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 X4 $):
+  $ Q → pNat X1 ∧ (pNat X3 ∧ (pNat X4 ∧ (¬ paLT X3 Opens ∧ (¬ paLT (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (pAdd X3 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) ∧ (¬ paLT Opens_end (pAdd X3 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) ∧ (yl_div (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) Opens X3 ∧ (¬ paLT X4 Opens_end ∧ (¬ paLT X1 X4 ∧ (¬ paLT (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) X1 ∧ (¬ paLT (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) X4 ∧ (yl_div (Tb0 (Tb0 (Tb0 (Tb1 u1)))) Opens_end X1 ∧ yl_div (Tb0 (Tb0 (Tb0 (Tb1 u1)))) Opens_end X4))))))))))) $;
+theorem yj_undo_last (Q: wff) (M X1 X3 X4 A In Stop Blocks Count Opens Opens_end Out End Source: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 X1 $)
+  (p2: $ Q → yb_bits u40 A $)
+  (p3: $ Q → yb_bits u40 X3 $)
+  (p4: $ Q → yb_bits u40 X4 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_undo M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 X4 $)
+  (g: $ Q → ¬ paLT X1 (pAdd X4 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) $):
+  $ Q → pNat (yw_sub u40 X1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) ∧ (¬ paLT (yw_sub u40 X1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) X4 ∧ (¬ paLT (yw_sub u40 X1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) Opens_end ∧ (¬ paLT (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (pAdd (yw_sub u40 X1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) (Tb0 (Tb0 (Tb0 (Tb1 u1))))) ∧ yl_div (Tb0 (Tb0 (Tb0 (Tb1 u1)))) Opens_end (yw_sub u40 X1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))) $;
+theorem yj_second_facts (Q: wff) (M A In Stop Blocks Count Opens Opens_end Out End Source: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 A $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_second_arm M A In Stop Blocks Count Opens Opens_end Out End Source $):
+  $ Q → pNat (yw_sub u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) ∧ (pNat (yw_get M (yw_sub u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) ∧ (¬ paLT (yw_sub u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) Opens ∧ (¬ paLT (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (pAdd (yw_sub u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) ∧ yl_div (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) Opens (yw_sub u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))))) $;
+theorem yj_sink_facts (Q: wff) (M A In Stop Blocks Count Opens Opens_end Out End Source: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 A $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_sink_arm M A In Stop Blocks Count Opens Opens_end Out End Source $):
+  $ Q → ¬ paLT Opens_end (pAdd (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) $;
+theorem yj_restore_facts (Q: wff) (M X1 X3 A In Stop Blocks Count Opens Opens_end Out End Source: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 X1 $)
+  (p2: $ Q → yb_bits u40 A $)
+  (p3: $ Q → yb_bits u40 X3 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_restore M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 $):
+  $ Q → pNat X1 ∧ (pNat X3 ∧ (¬ paLT X3 Opens ∧ ¬ paLT Opens_end (pAdd X3 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))))) $;
+theorem yj_assign_facts (Q: wff) (M X2 X3 X4 A In Stop Blocks Count Opens Opens_end Out End Source Octets Changes L: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 A $)
+  (p2: $ Q → yb_bits u40 X2 $)
+  (p3: $ Q → yb_bits u40 X3 $)
+  (p4: $ Q → yb_bits u40 X4 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_assign M A In Stop Blocks Count Opens Opens_end Out End Source Octets Changes A X2 X3 X4 $)
+  (b: $ Q → yv_back_assign L (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1))))))))))))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1))))))))))))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 u400)))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u80))))))))) (yw_get M (yl_m u1 A u40)) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 u4)))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))))) A In Stop Blocks Count Opens Opens_end Out End Source Octets Changes $):
+  $ Q → pNat X2 ∧ (¬ paLT X2 (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))))))))))) ∧ (¬ paLT (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u4)))))))))))))))) (pAdd X2 u10) ∧ yl_div u10 (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))))))))))) X2)) $;
+theorem yj_all_next (Q: wff) (M A In Stop Blocks Count Opens Opens_end Out End Source: class) (N: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 A $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (h: $ Q → yj_all M A Count Opens Opens_end Out End $)
+  (y: $ Q → yj_same M N A Opens Out $):
+  $ Q → yj_all N A Count Opens Opens_end Out End $;
+theorem yj_first_next (Q: wff) (M A In Stop Blocks Count Opens Opens_end Out End Source: class) (N: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 A $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (r: $ Q → yj_tables M N A ∧ (yw_get N (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))) = pAdd (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) ∧ (yw_get N (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))) = yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))) ∧ (yv_alike M N Opens (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) ∧ (yv_alike M N Opens_end Out ∧ (yw_get N (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) = yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))) ∧ (¬ paLT (yw_get N (pAdd (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) Out ∧ (¬ paLT End (pAdd (yw_get N (pAdd (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) u8) ∧ ¬ paLT u1000 (yw_get N (pAdd (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))))))))) $)
+  (h: $ Q → yj_all M A Count Opens Opens_end Out End $):
+  $ Q → yj_saving N A Count Opens Opens_end Out End (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) mz $;
+theorem yj_save_next (Q: wff) (M X1 X3 X4 A In Stop Blocks Count Opens Opens_end Out End Source: class) (N: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 X1 $)
+  (p2: $ Q → yb_bits u40 A $)
+  (p3: $ Q → yb_bits u40 X3 $)
+  (p4: $ Q → yb_bits u40 X4 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_save M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 X4 $)
+  (v: $ Q → yj_saving M A Count Opens Opens_end Out End X4 X1 $)
+  (k: $ Q → ¬ paLT X1 (Tb0 (Tb0 (Tb1 u1))) $)
+  (y: $ Q → yj_same M N A Opens Out $):
+  $ Q → yj_all N A Count Opens Opens_end Out End $;
+theorem yj_put_next (Q: wff) (M X1 X3 X4 X5 X6 X7 A In Stop Blocks Count Opens Opens_end Out End Source: class) (N: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 X1 $)
+  (p2: $ Q → yb_bits u40 A $)
+  (p3: $ Q → yb_bits u40 X3 $)
+  (p4: $ Q → yb_bits u40 X4 $)
+  (p5: $ Q → yb_bits u40 X5 $)
+  (p6: $ Q → yb_bits u40 X6 $)
+  (p7: $ Q → yb_bits u40 X7 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_first_arm_82 M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 X4 X5 X6 X7 $)
+  (r: $ Q → yj_tables M N A ∧ (yw_get N (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))) = yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))) ∧ (yw_get N (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))) = yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))) ∧ (yv_alike M N Opens (pAdd (pAdd X4 u40) (pMul X5 u8)) ∧ (yv_alike M N (pAdd (pAdd (pAdd X4 u40) (pMul X5 u8)) u8) Out ∧ ¬ paLT (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))))) (yw_get N (pAdd (pAdd X4 u40) (pMul X5 u8))))))) $)
+  (v: $ Q → yj_saving M A Count Opens Opens_end Out End X4 X5 $):
+  $ Q → yj_saving N A Count Opens Opens_end Out End X4 (yw_add (u40) X5 (u1)) $;
+theorem yj_assign_next (Q: wff) (M X2 X3 X4 A In Stop Blocks Count Opens Opens_end Out End Source Octets Changes L: class) (N: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 A $)
+  (p2: $ Q → yb_bits u40 X2 $)
+  (p3: $ Q → yb_bits u40 X3 $)
+  (p4: $ Q → yb_bits u40 X4 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_assign M A In Stop Blocks Count Opens Opens_end Out End Source Octets Changes A X2 X3 X4 $)
+  (b: $ Q → yv_back_assign L (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1))))))))))))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1))))))))))))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 u400)))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u80))))))))) (yw_get M (yl_m u1 A u40)) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 u4)))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))))) A In Stop Blocks Count Opens Opens_end Out End Source Octets Changes $)
+  (r: $ Q → yj_tables M N A ∧ (yw_get N (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))) = yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))) ∧ (yw_get N (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))) = pAdd (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb0 (Tb1 u1)))) ∧ (yv_alike M N Opens (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) ∧ (yw_get N (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) = X2 ∧ (yw_get N (pAdd (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) u8) = yw_get M X2 ∧ yw_get N (pAdd (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) u10) = yw_get M (pAdd X2 u8)))))) $)
+  (h: $ Q → yj_all M A Count Opens Opens_end Out End $):
+  $ Q → yj_all N A Count Opens Opens_end Out End $;
+theorem yj_undo_next (Q: wff) (M X1 X3 X4 A In Stop Blocks Count Opens Opens_end Out End Source: class) (N: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 X1 $)
+  (p2: $ Q → yb_bits u40 A $)
+  (p3: $ Q → yb_bits u40 X3 $)
+  (p4: $ Q → yb_bits u40 X4 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_undo M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 X4 $)
+  (v: $ Q → X4 = yw_get M X3 $)
+  (y: $ Q → yj_same M N A Opens Out $):
+  $ Q → X4 = yw_get N X3 $;
+theorem yj_undo_cut (Q: wff) (M X1 X3 X4 A In Stop Blocks Count Opens Opens_end Out End Source: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 X1 $)
+  (p2: $ Q → yb_bits u40 A $)
+  (p3: $ Q → yb_bits u40 X3 $)
+  (p4: $ Q → yb_bits u40 X4 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_undo M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 X4 $)
+  (v: $ Q → X4 = yw_get M X3 $)
+  (h: $ Q → yj_all M A Count Opens Opens_end Out End $):
+  $ Q → yj_log M A Count Opens X3 Opens_end X4 Out End ∧ yj_branch M X3 (Tb0 (Tb0 (Tb1 u1))) Out End $;
+theorem yj_undo_sink (Q: wff) (M X1 X3 X4 A In Stop Blocks Count Opens Opens_end Out End Source: class) (N: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 X1 $)
+  (p2: $ Q → yb_bits u40 A $)
+  (p3: $ Q → yb_bits u40 X3 $)
+  (p4: $ Q → yb_bits u40 X4 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_undo M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 X4 $)
+  (r: $ Q → yj_tables M N A ∧ (yw_get N (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))) = X3 ∧ (yw_get N (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))) = X4 ∧ yv_alike M N Opens Out)) $)
+  (v: $ Q → yj_log M A Count Opens X3 Opens_end X4 Out End ∧ yj_branch M X3 (Tb0 (Tb0 (Tb1 u1))) Out End $):
+  $ Q → yj_all N A Count Opens Opens_end Out End ∧ yj_branch N (yw_get N (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb1 u1))) Out End $;
+theorem yj_keep_branch (Q: wff) (M A In Stop Blocks Count Opens Opens_end Out End Source: class) (N R: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 A $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (rn: $ Q → pNat R $)
+  (rl: $ Q → ¬ paLT R Opens $)
+  (ru: $ Q → ¬ paLT Opens_end (pAdd R (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) $)
+  (v: $ Q → yj_branch M R (Tb0 (Tb0 (Tb1 u1))) Out End $)
+  (y: $ Q → yj_same M N A Opens Out $):
+  $ Q → yj_branch N R (Tb0 (Tb0 (Tb1 u1))) Out End $;
+theorem yj_sink_next (Q: wff) (M A In Stop Blocks Count Opens Opens_end Out End Source: class) (N: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 A $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_sink_arm M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (v: $ Q → yj_branch M (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb1 u1))) Out End $)
+  (y: $ Q → yj_same M N A Opens Out $):
+  $ Q → yj_branch N (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb1 u1))) Out End $;
+theorem yj_restore_next (Q: wff) (M X1 X3 A In Stop Blocks Count Opens Opens_end Out End Source: class) (N: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 X1 $)
+  (p2: $ Q → yb_bits u40 A $)
+  (p3: $ Q → yb_bits u40 X3 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_restore M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 $)
+  (v: $ Q → yj_branch M X3 (Tb0 (Tb0 (Tb1 u1))) Out End $)
+  (y: $ Q → yj_same M N A Opens Out $):
+  $ Q → yj_branch N X3 (Tb0 (Tb0 (Tb1 u1))) Out End $;
+theorem yj_second_given (Q: wff) (M A In Stop Blocks Count Opens Opens_end Out End Source: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 A $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_second_arm M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (h: $ Q → yj_all M A Count Opens Opens_end Out End $):
+  $ Q → ¬ paLT (yw_get M (yw_sub u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) Opens_end ∧ (¬ paLT (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_get M (yw_sub u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) ∧ yl_div (Tb0 (Tb0 (Tb0 (Tb1 u1)))) Opens_end (yw_get M (yw_sub u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))))) $;
+theorem yj_undo_change (Q: wff) (M X1 X3 X4 A In Stop Blocks Count Opens Opens_end Out End Source: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 X1 $)
+  (p2: $ Q → yb_bits u40 A $)
+  (p3: $ Q → yb_bits u40 X3 $)
+  (p4: $ Q → yb_bits u40 X4 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_undo M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 X4 $)
+  (g: $ Q → ¬ paLT X1 (pAdd X4 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) $)
+  (h: $ Q → yj_all M A Count Opens Opens_end Out End $):
+  $ Q → ¬ paLT (yw_sub u40 X1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) X4 ∧ yj_change M A Count (yw_sub u40 X1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) $;
+theorem yj_undo_given (Q: wff) (M X1 X3 X4 A In Stop Blocks Count Opens Opens_end Out End Source: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 X1 $)
+  (p2: $ Q → yb_bits u40 A $)
+  (p3: $ Q → yb_bits u40 X3 $)
+  (p4: $ Q → yb_bits u40 X4 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_undo M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 X4 $)
+  (h: $ Q → yj_all M A Count Opens Opens_end Out End $):
+  $ Q → ¬ X1 = X4 → ¬ paLT (yw_sub u40 X1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) X4 ∧ (¬ paLT (yw_get M (yw_sub u40 X1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))))))))))) ∧ (¬ paLT (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u4)))))))))))))))) (pAdd (yw_get M (yw_sub u40 X1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) u10) ∧ (yl_div u10 (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))))))))))) (yw_get M (yw_sub u40 X1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) ∧ yv_kind (yw_get M (pAdd (yw_sub u40 X1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) u8)) (yw_get M (pAdd (yw_sub u40 X1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) u10)) Count))) $;
+theorem yj_sink_given (Q: wff) (M A In Stop Blocks Count Opens Opens_end Out End Source: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 A $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (h: $ Q → yj_branch M (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb1 u1))) Out End $):
+  $ Q → ¬ paLT (yw_get M (pAdd (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) Out ∧ ¬ paLT End (pAdd (yw_get M (pAdd (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) u8) $;
+theorem yj_restore_given (Q: wff) (M X1 X3 A In Stop Blocks Count Opens Opens_end Out End Source: class) (m: $ Q → yi_memory M $)
+  (p1: $ Q → yb_bits u40 X1 $)
+  (p2: $ Q → yb_bits u40 A $)
+  (p3: $ Q → yb_bits u40 X3 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_restore M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 $)
+  (h: $ Q → yj_branch M X3 (Tb0 (Tb0 (Tb1 u1))) Out End $):
+  $ Q → (paLT X1 (Tb0 (Tb0 (Tb1 u1))) → ¬ paLT (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))))) (yw_get M (pAdd (pAdd X3 u40) (pMul X1 u8)))) ∧ ¬ paLT u1000 (yw_get M (pAdd X3 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))))) $;

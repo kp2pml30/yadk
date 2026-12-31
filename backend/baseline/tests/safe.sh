@@ -7,7 +7,7 @@ lisp=${1:-ya-elab} write=${2:-}
 cd "$(dirname "$0")/../../.."
 dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
-for unit in backend/baseline/proof/{targets,invariant,members,kept,rows,read}.scm backend/baseline/proof/{safe,keep}-*.scm backend/baseline/proof/{whole,rowed,read-blocks,read-all}.scm; do
+for unit in backend/baseline/proof/{targets,invariant,members,kept,rows,read}.scm backend/baseline/proof/{safe,keep}-*.scm backend/baseline/proof/{whole,rowed,read-blocks,read-all,log,logged,recorded,logged-blocks,logged-all}.scm; do
 	unit=${unit%.scm} name=${unit##*/}
 	printf '(import (owl toplevel) (only (backend baseline proof %s) mm0))\n(define main (λ (sys) (write-stdout sys mm0) 0))\n' "$name" >"$dir/$name.scm"
 	"$lisp" -I elab -I . "$dir/$name.scm" >"$dir/$name.mm0"
