@@ -70,7 +70,7 @@
 				(x #"yc_val (yg_store l v) = v" (yc_val_of ym_write_set set_is_set ym_no_set set_is_set ym_no_set))
 				(c #"yc_val (yg_store l v) = v → (yc_initial M l (yc_val (yg_store l v)) ↔ yc_initial M l v)" (by congr))
 				(n #"yc_access_order ord_na" (ax_mp (ax_mp mEqId (orld (orld orl))) yc_access_order_of))
-				(h #"yc_typed l v → yc_valid (yg_store l v)" (anld (ax_mp n (yc_plain_access ym_write_set set_is_set ym_no_set set_is_set))))
+				(h #"yc_typed l v → yc_valid (yg_store l v)" (anld (ax_mp n (yc_plain_access ym_write_set set_is_set ym_no_set set_is_set (ax_mp mEqId orr)))))
 				(iand (iand (La1i (iani (iani k r) o)) (iand (La1i e) (bi2i (ax_mp x c)))) (Lsyl h yc_initial_typed))))
 		(theorem F yg_init_witness ((M W A class) (l v set))
 			#"yc_initial M l v → yc_left A = tid_init ∧ yc_right A = l → yg_is_init M l (yg_action M W A)"

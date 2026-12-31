@@ -15,7 +15,7 @@
 		# The label conditions complement the kind and dependencies from ym_action_ok
 		(def F local yc_access_kind ((T class)) wff #"T = kind_read ∨ T = kind_write")
 		(def F local yc_valid_label ((T L O X E class)) wff
-			#"is_order O ∧ (yc_access_kind T → ¬ O = ord_sc ∧ yc_typed L X) ∧ (E = excl_no ∨ (E = excl_yes ∧ yc_access_kind T))")
+			#"is_order O ∧ (yc_access_kind T → ¬ O = ord_sc ∧ yc_typed L X) ∧ ((E = excl_no ∨ (E = excl_yes ∧ yc_access_kind T)) ∧ (T = kind_fence → ym_fence_order O))")
 		(def F local yc_valid ((A class)) wff #"yc_valid_label (yc_kind A) (yc_loc A) (yc_ord A) (yc_val A) (yc_excl A)")
 		(def F local yc_rex ((A class)) wff #"yc_kind A = kind_read ∧ yc_excl A = excl_yes")
 		(def F local yc_wex ((A class)) wff #"yc_kind A = kind_write ∧ yc_excl A = excl_yes")
@@ -28,7 +28,8 @@
 		(theorem F yc_valid_access ((A class))
 			#"yc_valid A → yc_kind A = kind_read ∨ yc_kind A = kind_write → ¬ yc_ord A = ord_sc ∧ yc_typed (yc_loc A) (yc_val A)" 'anlr)
 		(theorem F yc_valid_excl ((A class))
-			#"yc_valid A → yc_excl A = excl_no ∨ (yc_excl A = excl_yes ∧ (yc_kind A = kind_read ∨ yc_kind A = kind_write))" 'anr)
+			#"yc_valid A → yc_excl A = excl_no ∨ (yc_excl A = excl_yes ∧ (yc_kind A = kind_read ∨ yc_kind A = kind_write))" 'anrl)
+		(theorem F yc_valid_fence ((A class)) #"yc_valid A → yc_kind A = kind_fence → ym_fence_order (yc_ord A)" 'anrr)
 		(theorem F yc_rex_not_wex ((A class)) #"yc_rex A → ¬ yc_wex A"
 			(proof
 				(d #"¬ kind_read = kind_write" (ax_mp kinds_differ anll))

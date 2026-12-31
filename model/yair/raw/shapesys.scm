@@ -10,11 +10,10 @@
 		(theorem F yc_shape_fence ((C class) (o set))
 			#"ym_fence_order o → yc_shape (bytes_one (ym_action (ym_label_fence o) empty_class empty_class C)) u1"
 			(proof
-				(k #"¬ kind_read = kind_write ∧ ¬ kind_read = kind_fence ∧ ¬ kind_write = kind_fence" kinds_differ)
-				(r #"kind_fence = kind_read → kind_read = kind_fence" (opsSym Lid))
-				(w #"kind_fence = kind_write → kind_write = kind_fence" (opsSym Lid))
+				(k #"yc_access_kind kind_fence → ¬ kind_fence = kind_fence" yc_access_not_fence)
+				(f #"kind_fence = kind_fence" mEqId)
 				(e #"excl_no = excl_no" mEqId)
-				(v #"ym_fence_order o → yc_valid_label kind_fence mz o mz excl_no" (by taut k r w e (ym_fence_order o) (is_order o) (yc_access_kind kind_fence) (yc_valid_label kind_fence mz o mz excl_no)))
+				(v #"ym_fence_order o → yc_valid_label kind_fence mz o mz excl_no" (by taut k f e (ym_fence_order o) (is_order o) (yc_valid_label kind_fence mz o mz excl_no)))
 				(j #"yc_valid_label kind_fence mz o mz excl_no → yc_valid (ym_action (ym_label kind_fence mz o mz) empty_class empty_class C) ∧ ¬ yc_wex (ym_action (ym_label kind_fence mz o mz) empty_class empty_class C)" (yc_plain_label ym_fence_set ym_no_set set_is_set ym_no_set))
 				(a #"ym_fence_order o → yc_shape (bytes_one (ym_action (ym_label kind_fence mz o mz) empty_class empty_class C)) u1" (Lsyl (ax_mp ym_action_set yc_shape_one) (Lsyl j v)))
 				a))
@@ -22,7 +21,8 @@
 			#"yc_access_kind T → yc_access_order O ∧ yc_typed L X → yc_valid (ym_action (ym_label_ex T L O X) D Q C)"
 			(proof
 				(e #"excl_yes = excl_yes" mEqId)
-				(v #"yc_access_kind T ∧ (yc_access_order O ∧ yc_typed L X) → yc_valid_label T L O X excl_yes" (by taut e (yc_access_order O) (yc_valid_label T L O X excl_yes)))
+				(n #"yc_access_kind T → ¬ T = kind_fence" yc_access_not_fence)
+				(v #"yc_access_kind T ∧ (yc_access_order O ∧ yc_typed L X) → yc_valid_label T L O X excl_yes" (by taut e n (yc_access_order O) (yc_valid_label T L O X excl_yes)))
 				(a #"yc_valid_label T L O X excl_yes → yc_valid (ym_action (pair T (pair L (pair O (pair X excl_yes)))) D Q C)" (yc_valid_of ht hl ho hx ym_yes_set))
 				(exp (Lsyl a v))))
 		(theorem F yc_ex_read ((L O X D Q C class) (hl #"is_set L") (ho #"is_set O") (hx #"is_set X"))
