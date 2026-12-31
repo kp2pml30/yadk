@@ -1,2 +1,2 @@
 import "fresh.mm0";
-import "../alone.mm0";
+import "../prefix.mm0";
