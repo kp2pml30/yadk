@@ -1,0 +1,16 @@
+import "raw-elf.mm0";
+
+--| One layout and label table serve the raw and machine steps
+def rbe_Static (W E L Ls Z: class): wff = $ (xSet E ∧ elf_file E) ∧ (
+  ((yb_layout W L ∧ sx_isNat Z) ∧ (sx_isLabels Ls ∧ abs_lb Ls)) ∧ (rbe_rows W E L Ls Z ∧ rbe_entry W E L)) $;
+theorem rbe_fixFile (W E: set) {l ls z: set}: $ rawFile W E → ∃ l ∃ ls ∃ z rbe_Static W E l ls z $;
+theorem rbe_staticFile (W E L Ls Z: class): $ rbe_Static W E L Ls Z → xSet E ∧ elf_file E $;
+theorem rbe_staticLabels (W E L Ls Z: class): $ rbe_Static W E L Ls Z → sx_isNat Z ∧ (sx_isLabels Ls ∧ abs_lb Ls) $;
+theorem rbe_staticTable (W E L Ls Z: class): $ rbe_Static W E L Ls Z → (yb_layout W L ∧ rbe_rows W E L Ls Z) ∧ rbe_entry W E L $;
+theorem rbe_staticPro (W E L Ls Z: class): $ rbe_Static W E L Ls Z → abp_kPro E elf_entry $;
+
+theorem rbe_startExists (W E L Ls Z: class) {a: set}: $ rbe_Static W E L Ls Z → ∃ a a ∈ elf_start E $;
+--| The machine memory contains both segments while the raw memory is empty
+theorem rbe_startFrame (W E L Ls Z K M: class):
+  $ rbe_Static W E L Ls Z ∧ (K = elf_memory E ∧ M = mz) →
+    ((xSet E ∧ elf_image K (x_len E) = E) ∧ abp_mem (x_len E) K M) ∧ abl_set (x_len E) E Ls sx_Nil K $;
