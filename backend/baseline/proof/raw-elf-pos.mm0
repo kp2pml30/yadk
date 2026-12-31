@@ -1,0 +1,8 @@
+import "raw-elf.mm0";
+import "../../amd64-baseline/proof/enterat.mm0";
+
+theorem rbe_elemsCons (H U: class): $ H ∈ sxt_BTy → sx_isList sxt_BTy U → sxd_elems (sx_Cons H U) = sxd_cons H (sxd_elems U) $;
+theorem rbe_sigAt (U T: class) (y t: set) {j h: set}:
+  $ rbe_sig U T ∧ pr y t ∈ T → ∃ j ∃ h (y = ms j ∧ pr j h ∈ sxd_elems U ∧ rbe_kind h t) $;
+--| The entry code uses position j for raw parameter j + 1
+theorem rbe_sigPos (U T: class) (j: set): $ rbe_sig U T ∧ pNat j → (abl_pos (sxd_ty U) j ↔ abl_pos T (ms j)) $;
