@@ -1,0 +1,6 @@
+import "fits.mm0";
+import "../../memory/single/raw.mm0";
+
+--| In a graph of 1 thread the order of reuse is the program order
+theorem yq_seen_po (G: class) (a b: set): $ single_consistent G ∧ imm_wf G → related (raw_seen G) a b → related (ex_po G) a b $;
+theorem yq_po_seen (G: class) (a b: set): $ related (ex_po G) a b → related (raw_seen G) a b $;
