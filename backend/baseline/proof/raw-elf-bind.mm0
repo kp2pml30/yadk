@@ -1,0 +1,13 @@
+import "raw-elf-node.mm0";
+
+--| A let extends the widths and chooses new places. A do keeps both unchanged
+theorem rbe_letE (G A: wff) (W E L Ls Z K S D I: class) {x f g b j: set}
+  (hs: $ G → rbe_let W E L Ls Z (rbe_Derived W E L Ls Z) K S D I $)
+  (h: $ G ∧ (((K = yb_let (natv x) g b ∧ rbe_name x) ∧ rbe_letOp W L Ls Z D f g) ∧
+    (rbe_Chunk E Ls I (bl_op S f) j ∧ rbe_Code W E L Ls Z b (bl_after S x f) (sx_Cons (sx_bind x (ab_ty f D)) D) j)) → A $):
+  $ G → A $;
+theorem rbe_doE (G A: wff) (W E L Ls Z K S D I: class) {f g b j: set}
+  (hs: $ G → rbe_do E Ls Z (rbe_Derived W E L Ls Z) K S D I $)
+  (h: $ G ∧ ((K = yb_do g b ∧ rbe_doOp Z D f g) ∧
+    (rbe_Chunk E Ls I (bl_op S f) j ∧ rbe_Code W E L Ls Z b S D j)) → A $):
+  $ G → A $;
