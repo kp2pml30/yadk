@@ -1,0 +1,17 @@
+import "raw-elf-code.mm0";
+
+--| The label of a block gives the address where its code starts with its parameters in place
+def rbe_row (W E L Ls Z R: class) (.l .u .k .i: set): wff = $ ∃ l ∃ u ∃ k ∃ i (
+  (((sx_isNat l ∧ paLT (natv l) (natv Z)) ∧ (sx_isList sxt_BTy u ∧ (natv l = mz → u = sx_Nil))) ∧
+    R = pr (natv l) (pr (sxd_from1 (sxd_ty u)) k)) ∧
+  ((((pNat i ∧ paLT (x_addr i) elf_codeEnd) ∧ pr (natv l) (x_addr i) ∈ L) ∧
+    (natv (bl_address (ab_quad_at Ls l)) = x_addr i ∧ abl_fourI Ls (sx_iLab l) (x_addr i))) ∧
+    rbe_Code W E L Ls Z k (bl_enter u) (ab_params u (sx_B1 sx_Z)) i)) $;
+--| Every number below `Z` has a block, in any order in the file
+def rbe_rows (W E L Ls Z: class) (.r .b .d: set): wff = $
+  (∀ r (r ∈ W → rbe_row W E L Ls Z r)) ∧ ∀ b (word_below (natv Z) b → ∃ d pr b d ∈ W) $;
+--| Block 0 takes no parameters and follows the two moves of the prologue
+def rbe_entry (W E L: class) (.k: set): wff = $ abp_kPro E elf_entry ∧
+  ((∃ k pr mz (pr mz k) ∈ W) ∧ pr mz (pAdd elf_entry (Tb0 (Tb1 u2))) ∈ L) $;
+def rawFile (W E: class) (.l .ls .z: set): wff = $ elf_file E ∧ ∃ l ∃ ls ∃ z (
+  ((yb_layout W l ∧ sx_isNat z) ∧ (sx_isLabels ls ∧ abs_lb ls)) ∧ (rbe_rows W E l ls z ∧ rbe_entry W E l)) $;
