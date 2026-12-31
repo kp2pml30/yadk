@@ -1,0 +1,13 @@
+import "regs-labels.mm0";
+
+--| The ghost set `S` of the sites whose address isn't known yet: `pair p (pair l f)` for the 4 octets at `p` that wait for the block `l`, with 1 for `f` where it is the
+--| distance. A site of an open branch has the number of blocks for `l`
+--| The addresses of the sites for `L`, and those of `R` that are below `P`
+def ll_site (S L: class) (.q .f: set): class = $ {q | pNat q ∧ ∃ f pair q (pair L f) ∈ S} $;
+def ll_below (R P: class) (.q: set): class = $ {q | q ∈ R ∧ paLT q P} $;
+--| `E` links to the greatest member of `R`, as twice its distance from the start `O` of the output, or is 0 if there is none
+def ll_top (R Q: class) (.r: set): wff = $ (pNat Q ∧ Q ∈ R) ∧ ∀ r (r ∈ R → ¬ paLT Q r) $;
+def ll_link (O R E: class) (.q .r: set): wff = $ (E = mz ∧ ∀ r ¬ r ∈ R) ∨ ∃ q (ll_top R q ∧ (pNat E ∧ pAdd E (pAdd O O) = pAdd q q)) $;
+theorem ll_link_fun (O R E A: class): $ pNat O ∧ (ll_link O R E ∧ ll_link O R A) → E = A $;
+theorem ll_link_nat (O R E: class): $ ll_link O R E → pNat E $;
+theorem ll_link_of (O R E P: class): $ ll_top R P ∧ (pNat E ∧ pAdd E (pAdd O O) = pAdd P P) → ll_link O R E $;
