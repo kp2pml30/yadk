@@ -1,0 +1,33 @@
+import "alone.mm0";
+import "deps.mm0";
+
+--| Partial correctness of programs of blocks with 1 thread, `yq_step`, by an invariant at the starts of blocks. No theorem here says that a program ends
+--| Each name of `G` has 1 value
+def yi_env (G: class) (.x .v .w: set): wff = $ ∀ x ∀ v ∀ w (pr x v ∈ G ∧ pr x w ∈ G → v = w) $;
+--| All members of `M` are pairs, as those of a memory are
+def yi_pairs (M: class) (.p .a .v: set): wff = $ ∀ p (p ∈ M → ∃ a ∃ v p = pair a v) $;
+--| `M` is a memory: it has at most 1 octet at each address, and nothing else
+def yi_memory (M: class): wff = $ yi_pairs M ∧ yi_env M $;
+--| The body `K` with the names `G` goes to the block `B` with the parameters `A`
+def yi_goes (P L G K B A: class) (.a .j .x .w: set): wff = $ ∃ a ((yb_argsOk G a ∧ A = yb_args G a) ∧ ∃ j pr B (pr (yb_types A) j) ∈ P ∧
+  (K = yb_jump B a ∨ ∃ x ∃ w (K = yb_jumpInd x a ∧ (yb_at G x (yb_code (yb_types A)) w ∧ pr B w ∈ L)))) $;
+--| `X` is a state with a jump at its start
+def yi_jumps (X: class) (.g .d .c .e .t .n .b .a .z: set): wff = $
+  ∃ g ∃ d ∃ c ∃ e ∃ t ∃ n ∃ b ∃ a ∃ z (X = pair (ym_state g d c e t n (yb_jump b a)) z ∨ X = pair (ym_state g d c e t n (yb_jumpInd b a)) z) $;
+--| The steps inside of a body: all but those of jumps
+def yi_inner (P L: class) (.x .y: set): class = $ relation x y (related (yq_step P L) x y ∧ ¬ yi_jumps x) $;
+--| `X`, a state with a memory and a trace, is neither stuck nor wrong; if it is before a jump, where it goes is in `I`, and if it is behind an
+--| exit, the status, the memory and the trace before the exit are in `F`
+def yi_fine (P L I F X: class) (.s .g .d .c .e .t .n .k .m .h .b .a .z .y: set): wff = $
+  ∃ s ∃ g ∃ d ∃ c ∃ e ∃ t ∃ n ∃ k ∃ m ∃ h (((X = pair s (pair m h) ∧ s = ym_state g d c e t n k) ∧ ((ym_inv s ∧ yi_env g) ∧ yi_memory m)) ∧
+    ((¬ ym_stuck P L m s ∧ ¬ ym_wrong s) ∧
+    ∀ b ∀ a (yi_goes P L g k b a → pair b (pair a (pair m h)) ∈ I) ∧
+    (k = mz → ∃ z ∃ y (h = pr (linux_amd64_exitEvent z) y ∧ pair z (pair m y) ∈ F)))) $;
+def yi_from (P L I F: class) (x .y: set): wff = $ ∀ y (reaches (yi_inner P L) x y → yi_fine P L I F y) $;
+--| From the body `K` with the values `G` of the names, the memory `M` and the trace `H` all that is reached up to the end of the body is `yi_fine`, whatever
+--| the dependencies and the actions so far are
+def yi_body (P L I F G K M H: class) (.g .k .m .h .d .c .e .t .n .s .x: set): wff = $ ∀ g ∀ k ∀ m ∀ h ∀ d ∀ c ∀ e ∀ t ∀ n ∀ s ∀ x (
+  ((g = G ∧ k = K) ∧ (m = M ∧ h = H)) ∧ ((s = ym_state g d c e t n k ∧ x = pair s (pair m h)) ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ ¬ e = u1)) →
+  yi_from P L I F x) $;
+--| The first `J` of the actions `S` lead from the memory `M` and the trace `H` to `N` and `Q`
+def yi_does (S M H J N Q: class) (.x .y: set): wff = $ ∃ x ∃ y ((x = pair mz (pair M H) ∧ y = pair J (pair N Q)) ∧ reaches (yq_acts S) x y) $;
