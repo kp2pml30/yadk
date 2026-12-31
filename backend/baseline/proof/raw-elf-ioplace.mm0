@@ -1,0 +1,25 @@
+import "../../../logic/zf/symbols.mm0";
+import "../../amd64-baseline/proof/callops.mm0";
+import "../../amd64-baseline/proof/asks.mm0";
+
+--| The result goes to J. Before the call the other names already have their places and widths
+def rbe_ioPlace (Ls P X J R K G E: class): wff = $
+  abl_home J ∧
+    (((abl_regsOk P ∧ (sx_isNat X ∧ paLT (natv X) u1000)) ∧
+      ((ws_isSet J ∧ bl_place (sx_arg1 P) X = sx_pReg J) ∧ abj_lost (sx_arg1 P) X R)) ∧
+      ((abl_names Ls P R K (abl_but G (natv X)) ∧ abl_widths E (abl_but G (natv X))) ∧ natv (ab_width E X) = u40)) $;
+theorem rbe_ioPlaceIs (Ls P X J R K G E: class): $ rbe_ioPlace Ls P X J R K G E ↔
+  abl_home J ∧
+    (((abl_regsOk P ∧ (sx_isNat X ∧ paLT (natv X) u1000)) ∧
+      ((ws_isSet J ∧ bl_place (sx_arg1 P) X = sx_pReg J) ∧ abj_lost (sx_arg1 P) X R)) ∧
+      ((abl_names Ls P R K (abl_but G (natv X)) ∧ abl_widths E (abl_but G (natv X))) ∧ natv (ab_width E X) = u40)) $;
+
+theorem rbe_placeRead (N V Ls S X D G M R K Y A B: class) {n t v y z: set}:
+  $ ((abl_regsOk S ∧ (sx_isNat X ∧ paLT (natv X) u1000)) ∧ (sx_isList sxt_Bind D ∧ abl_widths D G)) ∧
+    abl_now N V Ls (abl_left (bl_free S)) G M R K → rbe_ioPlace Ls (bl_after S X (sx_bRead Y A B)) X (abl_next (bl_free S)) R K G
+    (sx_Cons (sx_bind X (ab_ty (sx_bRead Y A B) D)) D) $;
+
+theorem rbe_placeWrite (N V Ls S X D G M R K Y A B: class) {n t v y z: set}:
+  $ ((abl_regsOk S ∧ (sx_isNat X ∧ paLT (natv X) u1000)) ∧ (sx_isList sxt_Bind D ∧ abl_widths D G)) ∧
+    abl_now N V Ls (abl_left (bl_free S)) G M R K → rbe_ioPlace Ls (bl_after S X (sx_bWrite Y A B)) X (abl_next (bl_free S)) R K G
+    (sx_Cons (sx_bind X (ab_ty (sx_bWrite Y A B) D)) D) $;
