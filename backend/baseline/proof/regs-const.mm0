@@ -1,0 +1,13 @@
+import "regs-ops.mm0";
+
+--| The words of `mov X, constant`: `X` is the register `D`, and REX is there only where it says something
+theorem rl_byte_starts (H X: class): $ H ∈ abs_byte ∧ X = natv H → rl_starts u8 X u1 (sx_Cons H sx_Nil) $;
+theorem rl_low_is (X D: class): $ abl_num D ∧ X = natv D →
+  bl_low_o D ∈ abs_byte ∧ natv (bl_low_o D) = pAdd (yw_trunc u40 (Tb1 u1) X) (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u2)))))) $;
+--| With the 4 octets of a number behind it
+theorem rl_low_starts (X D A V: class): $ (abl_num D ∧ X = natv D) ∧ ((sx_isNat A ∧ paLT (natv A) u100000000) ∧ V = natv A) →
+  rl_starts u8 (yw_add u40 (pAdd (yw_trunc u40 (Tb1 u1) X) (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u2))))))) (yw_shl u40 u8 V)) (Tb1 u2) (sx_Cons (bl_low_o D) (rl_quad A sx_Nil)) $;
+--| Before the 8 octets of a number
+theorem rl_long_starts (X D: class): $ abl_num D ∧ X = natv D →
+  rl_starts u8 (yw_add u40 (yw_add u40 (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (yw_lshr u40 (Tb1 u1) X)) (pMul (pAdd (yw_trunc u40 (Tb1 u1) X) (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u2))))))) u100))
+    u2 (sx_Cons (bl_rex sx_Z D) (sx_Cons (bl_low_o D) sx_Nil)) $;

@@ -21,3 +21,4 @@ theorem rl_starts_1 (K J X Q H N I O: class) (k: $ ms K = J $) (n: $ ms N = I $)
   $ ((pNat K ∧ pNat Q) ∧ (H ∈ abs_byte ∧ X = pAdd (pMul u100 Q) (natv H))) ∧ rl_starts K Q N O → rl_starts J X I (sx_Cons H O) $;
 theorem rl_starts_quad (K J X Q A N I O: class) (k: $ pAdd u4 K = J $) (n: $ pAdd u4 N = I $):
   $ ((pNat K ∧ pNat Q) ∧ ((sx_isNat A ∧ paLT (natv A) u100000000) ∧ X = pAdd (pMul u100000000 Q) (natv A))) ∧ (pNat N ∧ rl_starts K Q N O) → rl_starts J X I (rl_quad A O) $;
+theorem rl_starts_8 (A: class): $ sx_isNat A ∧ paLT (natv A) u10000000000000000 → rl_starts u8 (natv A) u8 (rl_quad A (rl_quad (nat_shr A (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) sx_Nil)) $;

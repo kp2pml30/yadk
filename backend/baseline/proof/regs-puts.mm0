@@ -1,0 +1,21 @@
+import "regs-const.mm0";
+
+--| The octets of what the old compiler puts before the instructions `J`, with the labels `L` and the octets `T` behind all
+def rl_rest (J L T: class): wff = $ sx_isList abs_ins J ∧ (ws_isSet L ∧ ws_isSet T) $;
+theorem rl_registers_puts (O D E J L T: class): $ ((abl_num D ∧ abl_num E) ∧ O ∈ abs_byte) ∧ rl_rest J L T →
+  sx_isList abs_ins (bl_rr O D E J) ∧ ab_puts (bl_rr O D E J) L T = rl_op D O D E (ab_puts J L T) $;
+theorem rl_number_puts (A J L T: class): $ sx_isNat A ∧ rl_rest J L T → sx_isList abs_ins (sx_Cons (sx_iQuad A) J) ∧ ab_puts (sx_Cons (sx_iQuad A) J) L T = rl_quad A (ab_puts J L T) $;
+--| `I` is the number or the label that is a part of the instruction
+theorem rl_group_puts (G D I J L T: class): $ (abl_num G ∧ abl_num D) ∧ rl_rest (sx_Cons I J) L T →
+  sx_isList abs_ins (bl_ri G D I J) ∧ ab_puts (bl_ri G D I J) L T = rl_op sx_Z (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) G D (ab_puts (sx_Cons I J) L T) $;
+theorem rl_shift_puts (G D K J L T: class): $ ((abl_num G ∧ abl_num D) ∧ K ∈ abs_byte) ∧ rl_rest J L T →
+  sx_isList abs_ins (bl_shift G D K J) ∧ ab_puts (bl_shift G D K J) L T = rl_op sx_Z (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z)))))))) G D (sx_Cons K (ab_puts J L T)) $;
+--| A `mov` of 4 octets, of which the first one is there for the registers from 8 on
+def rl_low_head (D T: class): class = $ ws_if (paLT (natv D) u8) (sx_Cons (bl_low_o D) T) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) (sx_Cons (bl_low_o D) T)) $;
+theorem rl_low_puts (D I J L T: class): $ abl_num D ∧ rl_rest (sx_Cons I J) L T →
+  sx_isList abs_ins (bl_low D I J) ∧ ab_puts (bl_low D I J) L T = rl_low_head D (ab_puts (sx_Cons I J) L T) $;
+--| The octets of `emit-constant`
+def rl_const_octets (D A T: class): class = $ ws_if (paLT (natv A) u100000000) (rl_low_head D (rl_quad A T))
+  (sx_Cons (bl_rex sx_Z D) (sx_Cons (bl_low_o D) (rl_quad A (rl_quad (nat_shr A (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) T)))) $;
+theorem rl_const_puts (D A J L T: class): $ (abl_num D ∧ sx_isNat A) ∧ rl_rest J L T →
+  sx_isList abs_ins (bl_const D A J) ∧ ab_puts (bl_const D A J) L T = rl_const_octets D A (ab_puts J L T) $;

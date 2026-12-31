@@ -8,7 +8,7 @@
 		(only (logic nat peano logic cong) congr-lemmas)
 		(only (model yair raw bodies) stated)
 		(prefix (only (backend baseline proof contracts) F) backend/baseline/proof/contracts:))
-	(export F not-below field-at place-at ring-at apart outs in-arena field-area)
+	(export F not-below field-at place-at ring-at apart outs in-arena field-area block-steps then-steps)
 	(begin
 		(define F (unit "backend/baseline/proof/regs-calls"))
 		(import-unit F backend/baseline/proof/contracts:F)
@@ -219,7 +219,7 @@
 		(define fields
 			'((open . 12632) (opens . 12624) (change . 12648) (assign_frame . 15816) (evict_frame . 16264) (evict_frame_8 . 16272) (pos . 12672) (gen . 12600)
 				(head . 12832) (take_frame . 16328) (given_frame . 16392)))
-		(define (offset f) (cdr (assq f fields)))
+		(define (offset f) (if (number? f) f (cdr (assq f fields))))
 		# a window of the arena: (LOW HIGH SIZE P), P that it is from LOW to HIGH behind A
 		(define (field-at f base)
 			(let ((n (offset f))) (list n n 8 `(ya_off_add ,(bkM-add 0 n) ,(bkM-add 0 n) (ya_off_here ,base) (ya_range_num ,(bkM-nat n))))))

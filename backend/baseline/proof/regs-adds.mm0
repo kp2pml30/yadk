@@ -1,0 +1,40 @@
+import "regs-spill.mm0";
+import "regs-puts.mm0";
+
+--| From `M` to `N` the output got the `Z` octets `O`, but for the holes `R`, by stores below `K` octets from the old `pos` on, and else only `W` is written
+def rl_adds_writes (A P K W: class): class = $ union_class (ym_window (pAdd A blf_pos) u8) (union_class (ym_window P K) W) $;
+def rl_adds (M N A W R K Z O: class): wff = $ ((yi_memory N ∧ ya_same_but M N (rl_adds_writes A (yp_field M A blf_pos) K W)) ∧
+  (rl_octets R N (yp_field M A blf_pos) O ∧ natv (list_len O) = Z)) ∧ yp_field N A blf_pos = pAdd (yp_field M A blf_pos) Z $;
+--| 1 store of a word, and 2 of which the first one has `J` octets that stay
+theorem rl_adds_store (Q: wff) (M N A W R X Z O: class) (n: $ pNat Z $) (k: $ ¬ paLT u8 Z $) (a: $ Q → ya_area M A blc_size_arena $)
+  (s: $ Q → yi_memory N ∧ ya_same_but M N (rl_adds_writes A (yp_field M A blf_pos) u8 W) $) (w: $ Q → ya_word N (yp_field M A blf_pos) u8 X $)
+  (p: $ Q → ya_word N (pAdd A blf_pos) u8 (pAdd (yp_field M A blf_pos) Z) $) (o: $ Q → rl_starts u8 X Z O $): $ Q → rl_adds M N A W R u8 Z O $;
+theorem rl_adds_stores (Q: wff) (M N A W R K J X V Y Z O S: class) (n: $ pNat J ∧ pNat Y $) (j: $ ¬ paLT u8 Y $) (z: $ pAdd J Y = Z $) (a: $ Q → ya_area M A blc_size_arena $)
+  (s: $ Q → yi_memory N ∧ ya_same_but M N (rl_adds_writes A (yp_field M A blf_pos) K W) $) (w: $ Q → yw_low N (yp_field M A blf_pos) J X $)
+  (v: $ Q → ya_word N (pAdd (yp_field M A blf_pos) J) u8 V $) (p: $ Q → ya_word N (pAdd A blf_pos) u8 (pAdd (yp_field M A blf_pos) Z) $)
+  (o: $ Q → rl_starts u8 X J O $) (r: $ Q → rl_starts u8 V Y S $): $ Q → rl_adds M N A W R K Z (list_append O S) $;
+--| 2 steps after each other
+theorem rl_adds_then (Q: wff) (M m N A W R K I J X Y Z E O S: class) (i: $ pNat K ∧ (pNat I ∧ pNat J) $) (n: $ pNat X ∧ pNat Y $) (k: $ ¬ paLT K I $) (x: $ ¬ paLT K X $)
+  (e: $ pAdd X J = E $) (l: $ ¬ paLT K E $) (z: $ pAdd X Y = Z $) (c: $ Q → ya_apart (yp_field M A blf_pos) K A blc_size_arena $) (u: $ Q → ya_out W (yp_field M A blf_pos) K $)
+  (h: $ Q → rl_adds M m A W R I X O $) (s: $ Q → rl_adds m N A W R J Y S $): $ Q → rl_adds M N A W R K Z (list_append O S) $;
+--| Behind a step that only writes `W`
+theorem rl_adds_before (Q: wff) (M m N A W R K Z O: class) (mm: $ Q → yi_memory M ∧ yi_memory m $) (a: $ Q → ya_area M A blc_size_arena $) (u: $ Q → ya_out W (pAdd A blf_pos) u8 $)
+  (h: $ Q → ya_same_but M m W $) (s: $ Q → rl_adds m N A W R K Z O $): $ Q → rl_adds M N A W R K Z O $;
+theorem rl_adds_wider (Q: wff) (M N A W V R S I K Z O: class) (n: $ pNat K ∧ pNat I $) (k: $ ¬ paLT K I $) (p: $ Q → pNat (yp_field M A blf_pos) $)
+  (w: $ Q → W ⊆ V $) (r: $ Q → R ⊆ S $) (s: $ Q → rl_adds M N A W R I Z O $): $ Q → rl_adds M N A V S K Z O $;
+--| What is needed to add `K` octets, and what is left of it behind `X` octets
+def rl_room (M A K: class): wff = $ ya_area M A blc_size_arena ∧ (ya_area M (yp_field M A blf_pos) K ∧ ya_apart (yp_field M A blf_pos) K A blc_size_arena) $;
+theorem rl_room_less (Q: wff) (M A K I: class) (n: $ pNat K ∧ pNat I $) (k: $ ¬ paLT K I $) (r: $ Q → rl_room M A K $): $ Q → rl_room M A I $;
+theorem rl_room_after (Q: wff) (M N A W R K I J X E O: class) (n: $ pNat J ∧ pNat X $) (e: $ pAdd X J = E $) (l: $ ¬ paLT K E $)
+  (r: $ Q → rl_room M A K $) (s: $ Q → rl_adds M N A W R I X O $): $ Q → rl_room N A J $;
+--| The fields `F` behind `pos` stay, and with them the places to return to
+theorem rl_adds_field (Q: wff) (M N A W R K Z O F G: class) (n: $ pNat K ∧ pNat F $) (e: $ pAdd F u8 = G $) (l: $ ¬ paLT blc_size_arena G $) (d: $ ¬ paLT F (pAdd blf_pos u8) $)
+  (m: $ Q → yi_memory M $) (r: $ Q → rl_room M A K $) (u: $ Q → ya_out W (pAdd A F) u8 $) (s: $ Q → rl_adds M N A W R K Z O $): $ Q → yp_field N A F = yp_field M A F $;
+--| The state of the registers stays
+theorem rl_adds_regs (Q: wff) (M N A W R K Z O S: class) (m: $ Q → yi_memory M ∧ ya_area M A blc_size_arena $) (c: $ Q → ya_apart (yp_field M A blf_pos) K A blc_size_arena $)
+  (w: $ Q → W ⊆ rl_free A $) (r: $ Q → rl_regs M A S $) (s: $ Q → rl_adds M N A W R K Z O $): $ Q → rl_regs N A S $;
+--| Where the octets are those of the old compiler's instructions
+theorem rl_adds_wrote (M N A W K Z O I L: class): $ rl_adds M N A W empty_class K Z O ∧ ab_puts I L sx_Nil = O → rl_wrote M N A I L $;
+--| The same with the length that the list has
+def rl_added (M N A W R K O: class): wff = $ rl_adds M N A W R K (natv (list_len O)) O $;
+theorem rl_adds_added (M N A W R K Z O S: class): $ rl_adds M N A W R K Z O ∧ S = O → rl_added M N A W R K S $;

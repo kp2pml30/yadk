@@ -1,0 +1,15 @@
+import "regs-adds.mm0";
+
+--| `emit-constant` of the number `C` in the register `R` writes the octets of `bl_const`
+def rl_const_in: class = $ union_class (yp_in bln_emit_constant) (union_class (yp_in bln_emit_constant_27) (yp_in bln_emit_constant_7)) $;
+theorem rl_emit_constant (D: wff) (P L E J M H A R C B: class) {m n: set} (has: $ blb_has P $) (l: $ D → yw_links P L $) (hm: $ D → is_set M ∧ is_set H $) (mm: $ D → yi_memory M $)
+  (c: $ D → rl_room M A (Tb0 (Tb1 u2)) $) (x: $ D → abl_num R ∧ (sx_isNat C ∧ paLT (natv C) u10000000000000000) $) (t: $ D → yp_returns P L M A blf_emit_constant_frame B $)
+  (h: $ D ∧ rl_added M n A empty_class empty_class (Tb0 (Tb1 u2)) (rl_const_octets R C sx_Nil) → yp_at B (yp_1 A) n H ∈ J $):
+  $ D → yp_at bln_emit_constant (rl_3 A (natv R) (natv C)) M H ∈ yk_until P L rl_const_in E J $;
+--| With the state `S` of the registers and the labels `T`
+theorem rl_const_wrote (M N A R C T: class): $ rl_added M N A empty_class empty_class (Tb0 (Tb1 u2)) (rl_const_octets R C sx_Nil) → (abl_num R ∧ sx_isNat C) ∧ ws_isSet T → rl_wrote M N A (bl_const R C sx_Nil) T $;
+theorem rl_does_emit_constant (D: wff) (P L E J M H A S R C T B: class) {m n: set} (has: $ blb_has P $) (l: $ D → yw_links P L $) (hm: $ D → is_set M ∧ is_set H $) (mm: $ D → yi_memory M $)
+  (c: $ D → rl_room M A (Tb0 (Tb1 u2)) $) (r: $ D → rl_regs M A S $) (x: $ D → abl_num R ∧ (sx_isNat C ∧ paLT (natv C) u10000000000000000) $) (g: $ D → ws_isSet T $)
+  (t: $ D → yp_returns P L M A blf_emit_constant_frame B $)
+  (h: $ D ∧ ((rl_added M n A empty_class empty_class (Tb0 (Tb1 u2)) (rl_const_octets R C sx_Nil) ∧ rl_wrote M n A (bl_const R C sx_Nil) T) ∧ rl_regs n A S) → yp_at B (yp_1 A) n H ∈ J $):
+  $ D → yp_at bln_emit_constant (rl_3 A (natv R) (natv C)) M H ∈ yk_until P L rl_const_in E J $;
