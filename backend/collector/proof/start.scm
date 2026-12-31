@@ -178,7 +178,8 @@
 								(iand ,(nat-at 5 5) ,(sym (is 5)))))))))))))
 		(theorem F cgv_mmapE ((M K R N class) (bound i b set))
 			(str #"linux_amd64_mmapRel M K R N -> linux_amd64_error R /\ N = M \/ (pNat R /\ ~ paLT u800000000000 (pAdd R K)) /\ "
-				#"(A. i A. b (bytes_at M i b -> ~ seq_win R K i) /\ N = seq_write M R (seq_rep mz K) K)") 'Lid)
+				#"(A. i A. b (bytes_at M i b -> ~ seq_win R K i) /\ N = seq_write M R (seq_rep mz K) K)")
+			'(eori orl (orrd (iand (iand (Lsyl anl anll) anlr) anr))))
 		(theorem F cgv_goesOn ((X Y Z R N D F K class) (r n b set) (bound g set) (hK "xSet K") (hF "xSet F"))
 			(str "((" held #" /\ " size-is #") /\ " part #") /\ linux_amd64_mmapRel mz K r n -> " goes-on)
 			(named `(Lmpd (Lsyl (!! cgv_mmapE i b1) anr) (eord

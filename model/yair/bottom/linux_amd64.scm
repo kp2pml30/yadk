@@ -16,8 +16,9 @@
 			#"mem_raw_writable M A N /\ E. w E. d ((bytes_seq w N /\ M2 = seq_write M A w N) /\ (E = linux_amd64_readEvent F N R d /\ (linux_amd64_count N R /\ d = bytes_slice w mz R \/ linux_amd64_error R /\ d = bytes_empty)))")
 		(def F linux_amd64_writeRel ((M F A N R E class)) wff
 			#"mem_raw_readable M A N /\ (E = linux_amd64_writeEvent F (bytes_slice M A N) R /\ (linux_amd64_count N R \/ linux_amd64_error R))")
+		(def F linux_amd64_page ((R class) (dummy j set)) wff #"E. j (pNat j /\ R = pMul u1000 j)")
 		(def F linux_amd64_mmapRel ((M N R M2 class) (dummy i b set)) wff
-			#"linux_amd64_error R /\ M2 = M \/ (pNat R /\ ~ paLT u800000000000 (pAdd R N)) /\ (A. i A. b (bytes_at M i b -> ~ seq_win R N i) /\ M2 = seq_write M R (seq_rep mz N) N)")
+			#"linux_amd64_error R /\ M2 = M \/ ((pNat R /\ linux_amd64_page R) /\ ~ paLT u800000000000 (pAdd R N)) /\ (A. i A. b (bytes_at M i b -> ~ seq_win R N i) /\ M2 = seq_write M R (seq_rep mz N) N)")
 		(def F linux_amd64_path ((M A S class) (dummy n i b set)) wff
 			#"E. n (((bytes_seq S n /\ paLT n u1000) /\ ~ E. i E. b (b = mz /\ bytes_at S i b)) /\ (mem_raw_readable M A (ms n) /\ bytes_slice M A (ms n) = bytes_cat S n (bytes_one mz)))")
 		(def F linux_amd64_seekNr () class "u8")

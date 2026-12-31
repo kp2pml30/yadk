@@ -10,8 +10,28 @@ In `NAME.mm0` is what each unit defines and proves
 | `graph` | `co_rt G H`, the real-time order by a happens-before `H`; `co_linearizable G H D I` |
 | `progress` | `co_runs X`, `never_stuck X`, `wait_free_bounded X`, `wait_free X`, `lock_free X`, `obstruction_free X` |
 | `queue` | A FIFO queue as a specification: `queue_spec`, from the state `bytes_empty`; the calls `q_enq v` and `q_deq`, the results `q_unit`, `q_empty` and `q_some v` |
+| `tests/msqueue` | The Michael-Scott queue as a litmus test, gate `msqueue`: 2 graphs of raw memory, written out, of 1 `enq 5` and 1 `deq` that run at once. `msq_pair`, 19 events, where `deq` gets 5, and `msq_empty`, 16 events, where it finds the queue empty. `msq_op`, `msq_call`, `msq_ret` put the marking. Of each graph: its shape (`msq_pair_reads`, `msq_pair_depends`, `msq_pair_orders`, `msq_pair_releases`, `msq_pair_values`, `msq_pair_operations`, `msq_pair_calls`, `msq_pair_results`, `msq_pair_at_once`), `msq_pair_allowed`, `msq_pair_no_reuse`, `msq_pair_wf`, `msq_pair_linearizable`, and the same with `msq_empty` |
 
-`elab/corpus/check.sh --test concurrent` proves all of them, by `tests/concurrent`
+`elab/corpus/check.sh --test concurrent` proves the first 5, by `tests/concurrent`
+
+## The Michael-Scott Queue as a Litmus Test
+
+`tests/msqueue` has no program and no proof of the algorithm: it has 2 runs of it, as graphs, and says that the definitions here and raw memory
+allow what the algorithm relies on. The thread 1 writes the new node, links it by an update of the next of the last node, and moves the tail by
+an update; the writes of the updates are `rel` (`msq_pair_releases`). Each load of both threads is `rlx` (`msq_pair_orders`). In `msq_pair` the
+thread 2 reads the tail and the next of the dummy node from these updates and then the value of the new node through the address that it has read.
+Real time by happens-before puts neither operation before the other (`msq_pair_at_once`), so linearizability has only the specification to meet:
+the proofs take `enq 5`, `deq` in `msq_pair`, and `deq`, `enq 5` in `msq_empty`, where the thread 2 reads only init writes.
+The graphs are checked by `litmus-graph` of `model/memory/litmus/eval`, which takes the marking as fields that it puts and doesn't read.
+
+What it doesn't state:
+
+1. That the read of the value can get nothing but 5. The publication condition of `raw` is there for it, and no graph where this read reads from
+	the init write is shown to be rejected
+2. Anything by `raw_reuse`: it is stated with the empty class, as each location has 1 word, and so holds of any graph
+3. That the dependencies are all that a compiler would give: they are written by hand after the algorithm (`msq_pair_depends`), and no
+	program is run. What a compare and swap compares with is `casdep` into its exclusive read, as `imm_wf` asks, and a `deq` that finds the
+	queue empty has no update, so nothing depends on its 3 reads
 
 ## Linearizability
 
