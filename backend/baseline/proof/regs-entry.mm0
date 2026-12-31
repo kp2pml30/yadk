@@ -1,0 +1,10 @@
+import "regs-each.mm0";
+
+--| `F` of the `L` parameters of a block are in registers
+def rl_counted (F L: class): wff = $ (paLT L (Tb0 (Tb0 (Tb1 u1))) ∧ F = L) ∨ (¬ paLT L (Tb0 (Tb0 (Tb1 u1))) ∧ F = Tb0 (Tb0 (Tb1 u1))) $;
+--| The words that a block starts with: below 12 a register of the table without a name, from 12 on one with its parameter
+def rl_opening (M A N S: class) (.i: set): wff = $ (paLT N (Tb0 (Tb0 (Tb1 u1))) → rl_slot (yw_shl u40 (Tb0 (Tb0 (Tb1 u1))) (rl_ordered M A N)) S) ∧
+  ∀ i (pNat i ∧ N = pAdd (Tb0 (Tb0 (Tb1 u1))) i → rl_slot (yw_add u40 (yw_add u40 (yw_shl u40 (Tb0 (Tb0 (Tb1 u1))) (rl_ordered M A i)) i) u1) S) $;
+def rl_started (M A N Q: class) (.j .s: set): wff = $ ∀ j ∀ s (pNat j ∧ pr j s ∈ sxd_elems Q → rl_opening M A (pAdd N j) s) $;
+theorem rl_enter_queue (M A T F: class): $ (sx_isList sxt_BTy T ∧ rl_order_ok M A) ∧ rl_counted F (natv (list_len T)) →
+  (sx_isList sxt_Slot (sx_arg2 (bl_enter T)) ∧ natv (list_len (sx_arg2 (bl_enter T))) = Tb0 (Tb0 (Tb1 u1))) ∧ rl_started M A F (sx_arg2 (bl_enter T)) $;

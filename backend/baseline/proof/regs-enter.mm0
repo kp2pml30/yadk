@@ -1,0 +1,15 @@
+import "regs-entry.mm0";
+import "walk-control.mm0";
+
+--| The loop `queue`, which writes the ring at the start of a block: the word of the register `I` goes to the entry `J`
+def rl_enter_word (M A F I: class): class = $ ws_if (paLT I F) (yw_add u40 (yw_add u40 (yw_shl u40 (Tb0 (Tb0 (Tb1 u1))) (rl_ordered M A I)) I) u1)
+  (yw_shl u40 (Tb0 (Tb0 (Tb1 u1))) (rl_ordered M A I)) $;
+def rl_enters (F J I: class): wff = $ pAdd F J = I ∨ pAdd F J = pAdd (Tb0 (Tb0 (Tb1 u1))) I $;
+def rl_entered (M N A T: class): wff =
+  $ (yi_memory N ∧ ya_same_but M N (union_class (ym_window (pAdd A blf_ring) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) (union_class (ym_window (pAdd A blf_head) u8) empty_class))) ∧
+    rl_ring N A (sx_arg2 (bl_enter T)) $;
+def rl_enter_in: class = $ union_class (yp_in bln_sink_block_200) (union_class (yp_in bln_queue) (yp_in bln_sink_block_82)) $;
+theorem rl_does_enter (D: wff) (P L E J M H A T F: class) {n: set} (has: $ blb_has P $) (l: $ D → yw_links P L $) (hm: $ D → is_set M ∧ is_set H $) (mm: $ D → yi_memory M $)
+  (a: $ D → ya_area M A blc_size_arena $) (t: $ D → (sx_isList sxt_BTy T ∧ rl_order_ok M A) ∧ rl_counted F (natv (list_len T)) $)
+  (h: $ D ∧ rl_entered M n A T → yp_at bln_parameters (rl_2 mz A) n H ∈ J $):
+  $ D → yp_at bln_sink_block_200 (rl_2 F A) M H ∈ yk_until P L rl_enter_in E J $;
