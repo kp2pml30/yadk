@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Symbols as an ELF of the baseline compiler, with a collection for each 64 KiB: 2000 names, each made twice
+# Symbols as an ELF of the baseline compiler, with a collection for each 256 KiB: 2000 names, each made twice
 # Usage: check.sh [YA-ELAB [BASELINE]], where BASELINE is the compiler, else it is built
 set -euo pipefail
 lisp=${1:-ya-elab}
@@ -10,13 +10,13 @@ trap 'rm -rf -- "$dir"' EXIT
 expand() { "$lisp" -I elab -I . frontend/myair/main.scm "${@:2}" >"$1"; }
 baseline=${2:-$dir/baseline}
 if [[ -z ${2:-} ]]; then
-	expand "$dir/baseline.yair" backend/baseline/{parts,arena,start,alone,main,loop,amd64,wasm,objects,lisp}.myair
+	expand "$dir/baseline.yair" libs/yair/yart/heap_v01/classes.myair backend/baseline/{parts,arena,start,alone,main,loop,amd64,wasm,objects,lisp}.myair
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/baseline.yair" "$baseline"
 	chmod +x "$baseline"
 fi
 expand "$dir/run.yair" libs/yair/symbols/tests/run.myair libs/yair/{hash/fnv1a,symbols/symbols}.myair
-expand "$dir/heap.yair" libs/yair/yart/heap/tests/often.myair libs/yair/yart/heap/heap.myair libs/yair/yart/pages/linux_amd64.myair
-"$lisp" -I elab -I . libs/yair/yart/heap/tests/records.scm "$dir/run.yair" "$dir/heap.yair" "$dir/records"
+expand "$dir/heap.yair" libs/yair/yart/heap_v01/tests/often.myair libs/yair/yart/heap_v01/{classes,heap}.myair libs/yair/yart/pages/linux_amd64.myair
+"$lisp" -I elab -I . backend/baseline/tests/encode.scm "$dir/run.yair" "$dir/heap.yair" "$dir/records"
 "$baseline" <"$dir/records" >"$dir/run"
 chmod +x "$dir/run"
 got=0

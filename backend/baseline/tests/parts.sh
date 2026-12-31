@@ -12,10 +12,10 @@ dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 fail() { echo "parts: $*" >&2; exit 1; }
 src=backend/baseline
-sources=($src/{loop,amd64,wasm,objects,lisp}.myair)
+sources=(libs/yair/yart/heap_v01/classes.myair $src/{loop,amd64,wasm,objects,lisp}.myair)
 
 "$lisp" -I elab -I . $src/parts.scm $src/{arena,main}.myair "${sources[@]}" >"$dir/parts.myair"
-cmp "$dir/parts.myair" $src/parts.myair || fail "write parts.myair again: parts.scm $src/{arena,main,loop,amd64,wasm,objects,lisp}.myair"
+cmp "$dir/parts.myair" $src/parts.myair || fail "write parts.myair again: parts.scm $src/{arena,main,loop,amd64,wasm,objects,lisp}.myair libs/yair/yart/heap_v01/classes.myair"
 
 # WHAT DEFINITION: with it instead of the one in the sources, parts.scm says WHAT
 pids=()

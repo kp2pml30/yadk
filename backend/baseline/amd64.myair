@@ -3,7 +3,10 @@
 
 (define cells #x200000)
 # the octets before the code would reach 2^31
-(define most (- #x80000000 #x400000))
+(define code-at #x400000)
+(define most (- #x80000000 code-at))
+# the entries of the image, behind the cells
+(define elf-image #x300000)
 
 # -- Octets. A store is of 8, of which the next one overwrites those that are too many
 
@@ -39,6 +42,31 @@
 			(emit (+ (rex 0 r) (<< (+ #xB8 (mask 3 r)) 8)) 2)
 			(emit c 8)))
 	(return))
+
+# -- The image, also that of a module
+
+# the entry in the header of the entry I
+(macro (header-entry i) (if (= i entry-a-code) entry-code (if (= i entry-a-small) entry-small (if (< i entry-first) entry-root entry-plain))))
+# the entries at BASE
+(macro (emit-entries base)
+	(loop entries ((i 0))
+		(when (< i (state entry-count))
+			(let header (header-entry i))
+			(emit (if (= i entry-empty) 0 (+ base (<< header 4))) 8)
+			(emit (word-of shapes i) 8)
+			(entries (+ i 1)))))
+# the row for `op-image` goes on at CONST with the address as a constant
+(macro (image-row base const)
+	(begin
+		(let i (item b)) (let v (item v))
+		(wanted (< i most-entries) bad-number)
+		(if (< i entry-first)
+			(wanted (= v 0) bad-number)
+			(begin (wanted (!= v 0) bad-number) (wanted (if (= (word-of shapes i) 0) 1 (= (word-of shapes i) v)) bad-number) (word! shapes i v)))
+		(when (>= i (state entry-count)) (state! entry-count (if (< i entry-first) entry-first (+ i 1))))
+		(set (state item) work n 64)
+		(set (state item) work v (+ base (<< i 4)))
+		(jump const (A))))
 
 # -- Places
 
@@ -164,6 +192,7 @@
 	(let x (item a)) (let l (item b))
 	(a-name x) (a-block l)
 	(known-value x label l))
+(block sink-image (A) (image-row elf-image sink-const))
 (block sink-forget (A) (jump next (A)))
 
 # -- Values in a register
@@ -625,8 +654,7 @@
 	(loop out ((i 0))
 		(when (< i (item e))
 			(let x (item-word i))
-			(a-name x)
-			(wanted (if (< i (item front)) 1 (>= x (item shift))) bad-name)
+			(a-name-in-the-list x i)
 			(when (>= i 12)
 				(unless (stays x i)
 					(let r (call fetch (A x 0)))
@@ -751,7 +779,7 @@
 				(parameters (+ i 1)))))
 	(jump next (A)))
 
-# -- The ELF: 2 segments, 65,536 octets for the cells and the code; it starts by MOV ebx, the cells; MOV esp, their end
+# -- The ELF: 2 segments, 65,536 octets for the cells and the code, and 1 to read if the program uses the image; it starts by MOV ebx, the cells; MOV esp, their end
 
 (define head-size #xBA)
 (struct elf magic zero kind entry segments sections flags counts
@@ -784,9 +812,27 @@
 	(head! start-too (>> end 16))
 	(state! pos (+ (state out) head-size))
 	(return))
+# what comes behind the code: the rest of a page, the entries of the image, and the table of the segments
+(define segment-size 56)
+(define image-tail (+ 4096 (* most-entries entry-size) (* 3 segment-size) 8))
+# FLAGS are 4 to read, 2 to write and 1 to run
+(macro (emit-segment flags from at size size-too)
+	(begin (emit (+ 1 (<< (const 64 flags) 32)) 8) (emit from 8) (emit at 8) (emit at 8) (emit size 8) (emit size-too 8) (emit 4096 8)))
 (block sink-finish (A)
 	(let n (- (state pos) (state out)))
 	(wanted (< n most) too-long)
 	(head! code-size n)
 	(head! code-size-too n)
+	(when (= (state entry-count) 0) (jump compiled (A)))
+	(wanted (<= (+ (state pos) image-tail) (state out-end)) full)
+	(loop to-a-page () (when (!= (mask 12 (- (state pos) (state out))) 0) (emit 0 1) (to-a-page)))
+	(let from (- (state pos) (state out)))
+	(emit-entries elf-image)
+	# 3 segments then, with their table at the end of the file
+	(head! segments (- (state pos) (state out)))
+	(head! counts 3)
+	(emit-segment 6 0 cells 0 #x10000)
+	(let octets (<< (state entry-count) 4))
+	(emit-segment 4 from elf-image octets octets)
+	(emit-segment 5 0 code-at n n)
 	(jump compiled (A)))

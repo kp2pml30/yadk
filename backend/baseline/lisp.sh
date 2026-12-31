@@ -2,7 +2,7 @@
 # A program of the Lisp to an ELF or a WASM module through the baseline compiler: the expander and the 1st pass of today, then the compiler in M-YAIR
 # Usage: lisp.sh [--wasm] IN.scm OUT [DIR], where DIR gets the records of each rank as text: rank-2, rank-1 and rank-0
 # BASELINE is the compiler, built first if there is none yet, else it is built for each run; YA_ELAB is the ya-elab, else the flake's
-# HEAP is the text of the collector for the target, or `none`, if not that of libs/yair/yart/heap
+# HEAP is the text of the collector for the target, or `none`, if not that of libs/yair/yart/heap_v01
 set -euo pipefail
 target=
 [[ ${1:-} != --wasm ]] || { target=wasm; shift; }
@@ -10,7 +10,7 @@ target=
 in=$(realpath -- "$1") out=$(realpath -m -- "$2") show=${3:+$(realpath -m -- "$3")}
 platform=linux_amd64
 [[ -z $target ]] || platform=wasip1
-heap=$(realpath -m -- "${HEAP:-$(dirname "$0")/../../libs/yair/yart/heap/$platform.yair}")
+heap=$(realpath -m -- "${HEAP:-$(dirname "$0")/../../libs/yair/yart/heap_v01/$platform.yair}")
 [[ ${HEAP:-} != none ]] || heap=none
 cd "$(dirname "$0")/../.."
 lisp=${YA_ELAB:-$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab}
@@ -19,7 +19,7 @@ dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 baseline=$(realpath -m -- "${BASELINE:-$dir/baseline}")
 if [[ ! -x $baseline ]]; then
-	"$lisp" -I elab -I . frontend/myair/main.scm $src/{parts,arena,start,alone,main,loop,amd64,wasm,objects,lisp}.myair >"$dir/baseline.yair"
+	"$lisp" -I elab -I . frontend/myair/main.scm libs/yair/yart/heap_v01/classes.myair $src/{parts,arena,start,alone,main,loop,amd64,wasm,objects,lisp}.myair >"$dir/baseline.yair"
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/baseline.yair" "$dir/built"
 	chmod +x "$dir/built"
 	mv -- "$dir/built" "$baseline"

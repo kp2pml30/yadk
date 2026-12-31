@@ -8,7 +8,7 @@
 
 (define version 1)
 # RANK is the highest one of the records; TO is what comes out: 0 is the ELF, 1 records of rank 0, 2 those of rank 1, 3 the WASM module. HEAP is the first of the
-# 19 blocks of ../../libs/yair/yart/heap that the program jumps to, or 0 without a collector. SMALL is 1 if an `any` may be a small integer
+# 20 blocks of ../../libs/yair/yart/heap_v01 that the program jumps to, or 0 without a collector. SMALL is 1 if an `any` may be a small integer
 (struct header version blocks rank to heap small (pad 16))
 # a is what the op sets, the others are names, or numbers of blocks; n is a width or the octets of an access, v a number or a shift. The
 # list of a block, whose number is b, has a width for each parameter, 0 for an address in the code, or `any-type`. A block may also stand
@@ -88,9 +88,9 @@
 (define op-outwards 104)
 (define op-load-names 105)
 (define op-put-words 106)
-# rank 1 with a collector: what `op-new` does without room, and then once more; and a name of its list to the area, or from there
+# rank 1 with a collector: what a maker does without a free cell, n is which one, by a block that keeps its names or by itself; and a name of its list to the state of
+# the thread, or from there
 (define op-collect 107)
-(define op-again 108)
 (define op-save 109)
 (define op-bring 110)
 (define op-collect-here 111)
@@ -121,7 +121,45 @@
 (define any-cas (+ op-cas atomics))
 (define any-update (+ op-update atomics))
 (define any-fence (+ op-fence atomics))
-(define op-last any-fence)
+# rank 1: the Klass of b; whether b is an address in the code; the flags of the Klass b; how many slots and octets b has, and how far its first octet is from its address
+(define op-klass-of 131)
+(define op-is-code 132)
+(define op-flags 133)
+(define op-slots 134)
+(define op-octets 135)
+(define op-octets-start 136)
+# the Klass of plain Klasses; `op-new` for such a Klass, and for an object of the Klass a, which has no b
+(define op-plain-klass 137)
+(define op-new-klass 138)
+(define op-new-with-klass 139)
+(macro (is-maker op) (if (= op op-new) 1 (<= (- op op-new-klass) (- op-new-with-klass op-new-klass))))
+# rank 0: the address of the entry b of the image, whose 2nd word is v if it isn't a fixed one
+(define op-image 140)
+(define op-last op-image)
+
+# -- The image has entries of 2 words, a header and a shape: the Klasses that the compiler knows, and 3 more for what is no object. The fixed ones come first
+(define entry-size 16)
+(define most-entries 512)
+# no object: `(ref_empty)`, which is its own Klass, with its flags in the shape
+(define entry-empty 0)
+(define entry-root 1)
+# the Klass of plain Klasses, those of addresses in the code, of small integers and of sealed objects
+(define entry-plain 2)
+(define entry-code 3)
+(define entry-small 4)
+(define entry-sealed 5)
+# no objects either: what has the header that an address in the code and a small integer would have
+(define entry-a-code 6)
+(define entry-a-small 7)
+# from here on plain Klasses
+(define entry-first 8)
+(define comparable (<< 1 61))
+# twice as many as entries
+(define hash-bits 10)
+(define hashes (<< 1 hash-bits))
+(define most-slots-bits 29)
+(define most-octets-bits 32)
+
 (code-table rows
 	(op-block sink-block) (op-const sink-const) (op-addr sink-addr) (op-add sink-add) (op-sub sink-sub) (op-eq sink-compare)
 	(op-ltu sink-compare) (op-zext sink-zext) (op-trunc sink-trunc) (op-shl sink-shl) (op-lshr sink-lshr) (op-to-word sink-to-word)
@@ -142,18 +180,20 @@
 	(90 row-constant) (91 row-variable) (92 row-is-false) (93 row-closure) (94 row-group) (op-lambda row-lambda) (96 row-frame)
 	(97 row-lisp-branch) (98 row-return) (99 row-apply) (op-bind row-bind) (op-integer row-integer) (op-symbol row-symbol)
 	(op-fill row-fill) (op-outwards row-outwards) (op-load-names row-load-names) (op-put-words row-put-words)
-	(op-collect row-collect) (op-again row-again) (op-save row-save) (op-bring row-bring) (op-collect-here row-collect-here)
+	(op-collect row-collect) (108 row-of-none) (op-save row-save) (op-bring row-bring) (op-collect-here row-collect-here)
 	(op-seal row-seal) (op-unseal row-unseal) (op-wrap row-wrap) (op-is-small row-is-small) (op-unwrap row-unwrap)
 	(op-float-1 sink-float-1) (op-float-2 sink-float-2) (op-float-compare sink-float-compare) (op-float-to sink-float-to)
 	(any-float-1 row-float-1) (122 row-float-2) (any-float-compare row-float-2) (any-float-to row-float-1)
-	(op-cas sink-cas) (op-update sink-update) (op-fence sink-fence) (any-cas row-cas) (any-update row-update) (any-fence row-fence))
+	(op-cas sink-cas) (op-update sink-update) (op-fence sink-fence) (any-cas row-cas) (any-update row-update) (any-fence row-fence)
+	(op-klass-of row-klass-of) (op-is-code row-is-code) (op-flags row-flags) (op-slots row-slots) (op-octets row-count-octets) (op-octets-start row-octets-start)
+	(op-plain-klass row-plain-klass) (op-new-klass row-new-klass) (op-new-with-klass row-new-with-klass) (op-image sink-image))
 # the sink that writes records: all ops, `op-arm`, `op-finish`
 (code-table record-rows (0 record-item) (1 go) (2 record-finish))
 
 # -- An item: a record whose list is the F first ones of FRONTS, then the words at LIST, each and SHIFT
 
 (struct work op n e a b c d v front (fronts 24) list shift (pad 16))
-(define stack-size (* 80 (size work)))
+(define stack-size (* 96 (size work)))
 
 # -- The names of the block: where the value of each is, for amd64
 
@@ -217,7 +257,7 @@
 	(evict-frame 64) (take-frame 64) (given-frame 64) (free-frame 64) (compare-frame 64) (arguments-frame 128)
 	# lists for items of rank 1: a few words; 0, 1, 2 ..; and the types `any any` with those of the names of rank 2 behind them
 	(args (* 4 8)) (numbers (* names 8)) (types (* names 8))
-	# what the block that collects is given
+	# what a block of the collector that makes an object is given
 	(asked (* 5 8))
 	# what a block of the collector that keeps names is given, and whether it can keep those of `op-new`
 	(handed (* 22 8)) shared
@@ -225,8 +265,11 @@
 	(places (* names (size place))) (known (* names (size place)))
 	# the octets of the heap that rank 1 asks for
 	heap-size
-	# below it are the words of blocks, above it the objects
-	code-end
+	# below it are the words of blocks and the image, above it the objects; and where the words of blocks begin and how many there may be
+	code-end code-from code-room
+	# the 2nd words of the entries of the image, 0 for one that isn't used, and how many entries it gets, 0 without any; in rank 1 the next one that is free, and
+	# for each hash of a shape its entry, or 0
+	(shapes (* most-entries 8)) entry-count next-entry (entry-of (* hashes 8)) (entry-for-frame 64)
 	# whether an `any` may be a small integer, for which the ELF has its blocks at even addresses; and whether it has a mark for an address in the code, as in a module
 	small marked
 	# for WASM the function at work and how many locals it has here; how many types there are, their pieces, and the type for each arity, or 0
@@ -247,7 +290,7 @@
 (define bad-order 3)
 # a block that is not there, or is there twice; in rank 2 a start, a lambda or a frame with the number of one of the runtime's blocks
 (define bad-block 4)
-# a name that is not below `names`; in rank 1, 0 or one of the last 2, for `op-new` of the last 3, or 6 with a collector; in rank 2, one that
+# a name that is not below `names`; in rank 1, one of the last 3, 0 for a new one, and for `op-new` one of the last 6 with a collector; in rank 2, one that
 # is not set, or that isn't the next one or below 4086
 (define bad-name 5)
 # an operand's width that isn't that of the op; a width that is not 1 to 64, though a parameter may have more; an access of octets other than 1, 2, 4 or 8
@@ -256,7 +299,7 @@
 # too many words in a list, more than 8192 for `op-new` with a collector, for WASM more than 1000 parameters or arguments, another number than the op needs in rank 2, or for a call: at most 1 for Linux, for WASM as many as the function has operands
 (define bad-list 7)
 # a slot whose place is not below 2^64; the number of a call from 2^31 on, for WASM one that no function of the host has; in rank 2 a count or a slot from 2^27 on, fewer constants than the runtime reads, a constant or lambda not in the next slot, a constant that isn't there, or a word that no small value has
-# a number that says no op on floats, no update, or no order that the op can have
+# a number that says no op on floats, no update, no order that the op can have, no place of octets, or no entry of the image or another shape for it than before
 (define bad-number 8)
 # code that would reach the cells, or for WASM more than 999,982 blocks or 7,654,315 octets in 1 of them
 (define too-long 9)
@@ -291,6 +334,11 @@
 # else it is refused for the reason WHY
 (macro (wanted c why) (unless c (jump refused (A why))))
 (macro (a-name x) (wanted (< x names) bad-name))
+# X is word I of the item's list. One of a higher rank is `shift` or more, and not the last name, which is `scratch` in rank 1
+(macro (a-name-in-the-list x i)
+	(if (if (< i (item front)) 1 (= (item shift) 0))
+		(a-name x)
+		(wanted (< (- x (item shift)) (- (- names 1) (item shift))) bad-name)))
 (macro (a-width n) (wanted (< (- n 1) 64) bad-width))
 (macro (an-access n) (wanted (if (<= (- n 1) 1) 1 (if (= n 4) 1 (= n 8))) bad-width))
 # The orders of memory as numbers, those of `model/memory/exec`: 0 `na`, 1 `rlx`, 2 `acq`, 3 `rel`, 4 `acq_rel`, 5 `sc`. 1 bit for each that the op can have
@@ -330,8 +378,8 @@
 		(uses op-lshr-by (+ in-n in-a in-b in-c)) (uses op-ashr-by (+ in-n in-a in-b in-c)) (uses op-ashr (+ in-n in-a in-b in-v))
 		(uses op-lts (+ in-n in-a in-b in-c)) (uses op-sext (+ in-n in-a in-b)) (uses op-divs (+ in-n in-a in-b in-c)) (uses op-rems (+ in-n in-a in-b in-c))
 		(loop lift-used ((i 0)) (when (< i up) (word! used (+ i up) (word-of used i)) (lift-used (+ i 1))))
-		(uses 74 in-a) (uses op-get (+ in-a in-b in-c)) (uses op-set (+ in-b in-c in-d)) (uses op-get-octets (+ in-n in-a in-b in-c))
-		(uses op-put-octets (+ in-n in-b in-c in-d)) (uses op-new (+ in-e in-a in-b blocks-cd in-v))
+		(uses 74 in-a) (uses op-get (+ in-a in-b in-c)) (uses op-set (+ in-b in-c in-d)) (uses op-get-octets (+ in-n in-a in-b in-c in-v))
+		(uses op-put-octets (+ in-n in-b in-c in-d in-v)) (uses op-new (+ in-e in-a in-b blocks-cd in-v))
 		(uses op-seal (+ block-b in-c in-d)) (uses op-unseal (+ in-e in-a block-b blocks-cd in-v))
 		(uses op-wrap (+ in-a in-b)) (uses op-is-small (+ in-a in-b)) (uses op-unwrap (+ in-a in-b))
 		(uses op-program (+ block-b in-v)) (uses op-body block-b) (uses op-rest (+ in-e block-b)) (uses op-word (+ in-c in-v)) (uses 87 (+ in-b in-c in-d in-v))
@@ -347,4 +395,7 @@
 				(uses (+ op-float-compare more) (+ in-n in-a in-b in-c in-v)) (uses (+ op-float-to more) (+ in-n in-a in-b in-v))
 				(float-used (+ i 1))))
 		(uses op-cas (+ in-n in-a in-b in-c in-d in-v)) (uses op-update (+ in-n in-a in-b in-c in-v)) (uses op-fence in-v)
-		(uses any-cas (+ in-n in-a in-b in-c in-d in-v)) (uses any-update (+ in-n in-a in-b in-c in-v)) (uses any-fence in-v)))
+		(uses any-cas (+ in-n in-a in-b in-c in-d in-v)) (uses any-update (+ in-n in-a in-b in-c in-v)) (uses any-fence in-v)
+		(loop object-used ((i op-klass-of)) (when (<= i op-octets-start) (word! used i (+ in-a in-b)) (object-used (+ i 1))))
+		(uses op-plain-klass in-a) (uses op-new-klass (+ in-e in-a in-b blocks-cd in-v)) (uses op-new-with-klass (+ in-e in-a blocks-cd in-v))
+		(uses op-image (+ in-a in-b in-v))))

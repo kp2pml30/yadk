@@ -1,6 +1,6 @@
-# The ops of M-YAIR on sealed objects, `ref_sealed` and `ref_unseal`, those on small integers and floats, and those of raw memory with an order, which the reader of
-# YAIR in SX doesn't know. While that checks the types they are writes to a slot that no object has, or reads for the integers, or for floats and raw memory ops on
-# integers with the same types behind a constant that says which one it is, and are what they were again in the data
+# The ops of M-YAIR on sealed objects, `ref_sealed` and `ref_unseal`, those on Klasses, counts and spans of objects, those on small integers and floats, and those of raw
+# memory with an order, which the reader of YAIR in SX doesn't know. While that checks the types they are writes to a slot that no object has, or reads for the integers,
+# or for all others ops with the same types behind a constant that says which one it is, and are what they were again in the data
 (define-library (backend baseline tests seal)
 	(import (owl toplevel) (bootstrap sx lang sx) (only (frontend sx text read) rd-text) (only (frontend lisp tests runtime) nats)
 		(only (frontend lisp expand read) read-datums) (only (frontend myair expand) strip)
@@ -66,6 +66,29 @@
 						(cons (sum "address" (part "atomic") (cadddr a))
 							(append (zip (λ (s x) (sum s (part "like") x)) (take '("1st" "2nd") (- (length a) 4)) (list-tail a 4))
 								(if (= op 14) '() (list (list 'let name (list 'int_add (part "like") (part "like")))))))))))
+		# the ops and makers of objects with their numbers in a record
+		(define objects
+			'((span-read-octets . 77) (span-write-octets . 78) (any-klass . 131) (any-is-code . 132) (klass-flags . 133) (any-num-slots . 134) (any-num-octets . 135)
+				(any-octets-start . 136) (ref-plain-klass-klass . 137) (ref-plain-klass-new . 138) (ref-plain-new-with-klass . 139)))
+		(define first-object (- (expt 2 60) 256))
+		# the items that set NAME, or none for a write and a maker, by such an op X
+		(define (object name x)
+			(define (part s) (string->symbol (str name "+" s)))
+			(define said (part "object"))
+			(define op (cdr (assq (car x) objects)))
+			(define (named x) (list (list 'let name x)))
+			(cons (list 'let said (list 'const 64 (+ first-object op)))
+				(case op
+					((77) (named (cons 'any-read-octets (cdr x))))
+					((78) (list (cons 'any-write-octets (cdr x))))
+					((131) (named (list 'any-read-slot (cadr x) said)))
+					((132) (named (list 'any-eq (cadr x) (cadr x))))
+					((133) (list (list 'let (part "word") (list 'any-read-octets 8 (cadr x) said)) (list 'let name (list 'int_trunc 3 (part "word")))))
+					((134 135 136) (named (list 'any-read-octets 64 (cadr x) said)))
+					((137) (named '(ref_empty)))
+					((138) (list (cons 'ref_new (cdr x))))
+					(else (list (list 'any-write-slot (cadr x) said (cadr x)) (cons 'ref_new (cons said (cons said (cddr x)))))))))
+		(define (object? x) (and (pair? x) (symbol? (car x)) (assq (car x) objects)))
 		# the items XS for that reader, inside of DEPTH lists. An item without a name gets one from its place, as no way through a body may set a name twice
 		(define (known xs depth)
 			(define (of x behind)
@@ -75,6 +98,8 @@
 					((and (eq? (car x) 'let) (pair? (caddr x)) (assq (car (caddr x)) floats)) => (λ (f) (float (cadr x) f (cdr (caddr x)))))
 					((and (eq? (car x) 'let) (pair? (caddr x)) (memq (car (caddr x)) '(smallint_wrap smallint_is smallint_value)))
 						(integer (cadr x) (car (caddr x)) (cadr (caddr x))))
+					((and (eq? (car x) 'let) (object? (caddr x))) (object (cadr x) (caddr x)))
+					((object? x) (object (str "seal+" depth "+" behind) x))
 					((and (eq? (car x) 'let) (atomic (caddr x))) => (λ (a) (sums (cadr x) a)))
 					((atomic x) => (λ (a) (sums (str "seal+" depth "+" behind) a)))
 					((eq? (car x) 'ref_sealed) (append (marked (cadr x) (caddr x)) (list (list 'any-write-slot (caddr x) 'seal+slot (cadddr x)))))
@@ -99,8 +124,8 @@
 			(and (pair? t) (eq? (car t) 'oLet) (pair? (caddr t)) (eq? (car (caddr t)) 'oB)
 				(let ((c (cadr (caddr t))))
 					(and (pair? c) (eq? (car c) 'bConst) (let ((k (- (nat->number (caddr c)) first))) (and (<= 0 k) (< k m) k))))))
-		# its data with `(oSealed LIST X O)`, `(oUnseal X LIST B ARGS B ARGS)`, `(oWrap X)`, `(oSmall X)`, `(oUnwrap X)`, `(oB (bFloat OP N Y Z V))` and
-		# `(oB (bAtomic OP N X Y Z V))`
+		# its data with `(oSealed LIST X O)`, `(oUnseal X LIST B ARGS B ARGS)`, `(oWrap X)`, `(oSmall X)`, `(oUnwrap X)`, `(oB (bFloat OP N Y Z V))`,
+		# `(oB (bAtomic OP N X Y Z V))`, `(oObject OP N X Y Z V)` and the maker `(oMake OP X Y B ARGS B ARGS)`
 		(define (with-seals t)
 			(define (slot? t)
 				(define (let-of? t op) (and (pair? t) (eq? (car t) 'oLet) (pair? (caddr t)) (eq? (car (caddr t)) op)))
@@ -113,6 +138,20 @@
 				((slot? t)
 					(lets ((addr (cadddr t)) (u (cadr (caddr addr))) (write (cadddr (cadddr addr))) (x (cadr (cadr write))) (next (caddr write)))
 						(if (eq? (car next) 'oNew) (append (list 'oUnseal x u) (cdddr next)) (list 'oDo (list 'oSealed u x (cadddr (cadr next))) (with-seals (caddr next))))))
+				((told t first-object 140) =>
+					(λ (op)
+						(lets ((next (cadddr t)) (none (number->nat 0)) (x (cadr next)) (f (caddr next)))
+							(define (made n y z u v) (list 'oObject (number->nat op) n y z u (number->nat v)))
+							(define (of y) (list 'oLet x (made none y none none 0) (with-seals (cadddr next))))
+							(case op
+								((77) (list 'oLet x (made (cadr f) (caddr f) (cadddr f) none 1) (with-seals (cadddr next))))
+								((78) (list 'oDo (made (cadr x) (caddr x) (cadddr x) (list-ref x 4) 1) (with-seals f)))
+								((131 132) (of (cadr f)))
+								((133) (let ((read (cadddr next))) (list 'oLet (cadr read) (made none (caddr f) none none 0) (with-seals (cadddr read)))))
+								((134 135 136) (of (caddr f)))
+								((137) (of none))
+								((138) (cons 'oMake (cons (number->nat op) (cdr next))))
+								(else (append (list 'oMake (number->nat op) (cadr x) none) (cdddr f)))))))
 				((told t first-atomic (expt 2 14)) =>
 					(λ (k)
 						(lets ((op (quotient k 128)) (next (cadddr t)) (none (number->nat 0)))

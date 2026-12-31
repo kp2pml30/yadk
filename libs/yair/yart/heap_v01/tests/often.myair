@@ -1,0 +1,9 @@
+# In place of ../linux_amd64.myair: a collection for each 256 KiB, whose marking has room for few objects
+(define reserves 1)
+(define zeroed 1)
+(define steps 0)
+(define greys 3)
+(define step-objects 1024)
+(define least-goal #x40000)
+(define grown 16)
+(macro (heap-wait th) (begin (let _ (linux_amd64_ask 24 0 0 0 0)) (jump heap-go (th))))

@@ -13,7 +13,7 @@ tests=backend/baseline/tests
 mkdir "$dir"
 python3 $tests/floats.py make "$dir" "$count" "$seed"
 "$lisp" -I elab -I . frontend/myair/main.scm $tests/floats.myair >"$dir/floats.yair"
-"$lisp" -I elab -I . libs/yair/yart/heap/tests/records.scm "$dir/floats.yair" none "$dir/floats.1"
+"$lisp" -I elab -I . backend/baseline/tests/encode.scm "$dir/floats.yair" none "$dir/floats.1"
 for name in pairs placed; do limited_to 1G 60 "$wasmtime" "$dir/floats.wat" <"$dir/$name.in" >"$dir/$name.want" || fail "$name: the reference ends with $?"; done
 
 # TO IN OUT: the records IN with the output TO

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The baseline compiler as an ELF against `bl-image` of backend/amd64-baseline, after `ol-program` for programs with objects, octet for octet
+# The baseline compiler as an ELF against `bl-image` of backend/amd64-baseline, octet for octet; of programs with objects it has to refuse what `ol-program` and that refuse
 # Usage: check.sh [YA-ELAB [COUNT [SEED [all]]]], with a wasmtime as WASMTIME or in the PATH
 set -euo pipefail
 source "$(dirname "$0")/../../../elab/limited.sh"
@@ -13,7 +13,7 @@ fail() { echo "baseline: $*" >&2; exit 1; }
 # NAME PARTS: the compiler with this parts.myair
 build() {
 	local src=backend/baseline
-	"$lisp" -I elab -I . frontend/myair/main.scm "$2" "$src"/{arena,start,alone,main,loop,amd64,wasm,objects,lisp}.myair >"$dir/$1.yair"
+	"$lisp" -I elab -I . frontend/myair/main.scm libs/yair/yart/heap_v01/classes.myair "$2" "$src"/{arena,start,alone,main,loop,amd64,wasm,objects,lisp}.myair >"$dir/$1.yair"
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/$1.yair" "$dir/$1"
 	chmod +x "$dir/$1"
 }
@@ -30,6 +30,8 @@ for f in "$dir"/cases/*.in; do
 	[[ -s ${f%.in}.want ]] || want=1
 	"$dir/baseline" <"$f" >"$dir/out" 2>"$dir/err" || got=$?
 	((got == want)) || fail "exit $got, not $want, for $(basename "$f")"
+	# for programs with objects `ol-program` only says which ones are refused, as it has another layout
+	if [[ -s ${f%.in}.low ]] && ((want == 0)); then cp "$dir/out" "${f%.in}.want"; fi
 	cmp "$dir/out" "${f%.in}.want" || fail "other octets for $(basename "$f")"
 	[[ -s $dir/err ]] && ((want == 0)) && fail "a reason for $(basename "$f")"
 	[[ $want == 0 || $(<"$dir/err") =~ ^[0-9a-f]{16}$ ]] || fail "no reason for $(basename "$f")"
@@ -41,7 +43,9 @@ for f in "$dir"/cases/*.in; do
 		# what only `bl-image` refuses may be refused here too: blocks that aren't there, slots whose place no record holds
 		if ((got == 1 && low == 0 && want == 1)); then early=$((early + 1)); else
 			((got == low)) || fail "exit $got, not $low, for the records of $(basename "$f")"
-			cmp "$dir/out" "${f%.in}.low" || fail "other records for $(basename "$f")"
+			if ((want == 0)); then
+				"$dir/baseline" <"$dir/out" 2>"$dir/err" | cmp - "${f%.in}.want" || fail "another ELF from the records of $(basename "$f")"
+			fi
 			records=$((records + 1))
 		fi
 	fi
@@ -95,7 +99,7 @@ done
 for to in 0 3; do
 	platform=linux_amd64
 	((to == 0)) || platform=wasip1
-	"$lisp" -I elab -I . backend/baseline/records.scm make "$dir/hello.core" "libs/yair/yart/heap/$platform.yair" "$dir/hello.2" $( ((to == 0)) || echo wasm)
+	"$lisp" -I elab -I . backend/baseline/records.scm make "$dir/hello.core" "libs/yair/yart/heap_v01/$platform.yair" "$dir/hello.2" $( ((to == 0)) || echo wasm)
 	python3 backend/baseline/tests/many-constants.py "$dir/hello.2" 250000 "$to" "$dir/many.2"
 	"$dir/baseline" <"$dir/many.2" >"$dir/many.$to" || fail "many constants, output $to: refused"
 done
@@ -109,4 +113,6 @@ chmod 0 "$dir/in/closed"
 "$BASH" backend/baseline/tests/wasm.sh "$lisp" "$dir/baseline" "$dir/tight" "$dir" "${2:-150}" "${3:-1}"
 "$BASH" backend/baseline/tests/floats.sh "$lisp" "$dir/baseline" "$dir" 4000 "${3:-1}"
 "$BASH" backend/baseline/tests/atomics.sh "$lisp" "$dir/baseline" "$dir"
+"$BASH" backend/baseline/tests/klass.sh "$lisp" "$dir/baseline" "$dir"
+"$BASH" backend/baseline/tests/collector.sh "$lisp" "$dir/baseline" "$dir"
 echo "baseline: $count programs, $full of them refused by a small arena, and $broken broken ones: OK"

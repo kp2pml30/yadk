@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Programs of the Lisp's dialect through the baseline compiler: as records of the ranks 1 and 0 against lower.scm of the Lisp and the lowering of
-# objects, and as ELFs, which are the same from the dialect and from both kinds of records. The first ones run
+# Programs of the Lisp's dialect through the baseline compiler: as records of rank 1 against lower.scm of the Lisp, and as ELFs, which are the same from the dialect
+# and from the records of the ranks 1 and 0. The first ones run
 # Usage: lisp.sh YA-ELAB COMPILER DIR COUNT SEED
 set -euo pipefail
 lisp=$1 compiler=$2 dir=$3 count=$4 seed=$5

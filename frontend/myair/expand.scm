@@ -63,7 +63,8 @@
 					(list 'wasip1_fd_fdstat_get '(value value) word) (list 'wasip1_fd_filestat_get '(value value) word) (list 'wasip1_fd_readdir '(value value value value value) word)
 					(list 'wasip1_path_create_directory '(value value value) word) (list 'wasip1_path_remove_directory '(value value value) word)
 					(list 'wasip1_path_unlink_file '(value value value) word) (list 'wasip1_path_rename '(value value value value value value) word)
-					(list 'to-any '(value) object) (list 'cast '(type value) car) (list 'any-eq '(value value) bit)
+					(list 'code-to-any '(value) object) (list 'to-any '(value) object) (list 'cast '(type value) car) (list 'any-eq '(value value) bit)
+					(list 'any-klass '(value) object) (list 'any-is-code '(value) bit) (list 'klass-flags '(value) (λ (as) (bits 3))) (list 'ref-plain-klass-klass '() object)
 					(list 'any-num-slots '(value) word) (list 'any-num-octets '(value) word)
 					(list 'any-read-slot '(value value) object) (list 'any-write-slot '(value value value) none)
 					(list 'any-read-octets '(number value value) width) (list 'any-write-octets '(number value value wide) none)
@@ -75,6 +76,9 @@
 					(list 'float_from_signed '(number value) width) (list 'float_from_unsigned '(number value) width)
 					(list 'float_to_signed '(number value) width) (list 'float_to_unsigned '(number value) width) (list 'float_resize '(number value) width)
 					(list 'ref_empty '() object) (list 'smallint_wrap '(small) object))))
+		# the names that the reader of YAIR text has for ops and terminators
+		(define names-in-text '((code-to-any . to-any) (ref-plain-new . ref_new)))
+		(define (name-in-text h) (let ((p (assq h names-in-text))) (if p (cdr p) h)))
 
 		# -- What the whole program knows, a list for each kind: a constant is (NAME . N), a structure (NAME SIZE (FIELD OFFSET OCTETS) ...) with
 		# its start in the offsets, a macro (NAME ARGS TEMPLATE PLACE), a block (NAME . TYPES), a table (NAME BLOCK ...), a procedure (NAME
@@ -91,8 +95,11 @@
 		(define unsealers-of (all-of 'unsealers))
 		(define (stable? g) (pair? (get g 'stable '())))
 
-		(define words '(let begin local items call return dispatch fill-table if when unless branch loop set jump jump-indirect linux_amd64_exit wasip1_proc_exit ref_new ref_seal ref_unseal get field element size offset chars mask not int_not addr
+		(define words '(let begin local items call return dispatch fill-table if when unless branch loop set jump jump-indirect linux_amd64_exit wasip1_proc_exit
+			ref_new ref-plain-new ref-plain-klass-new ref-plain-new-with-klass ref_seal ref_unseal get field element size offset chars mask not int_not addr
 			invariant + - * << >> = != < > <= >= span_len span_behind span_load span_store span_sub span_unpin any-span mem_raw_span smallint_unwrap))
+		# the terminators of YAIR
+		(define ends '(jump jump-indirect linux_amd64_exit wasip1_proc_exit ref_new ref-plain-new ref-plain-klass-new ref-plain-new-with-klass ref_seal ref_unseal))
 		# whether NAME has a meaning at the head of a form
 		(define (word-of name g) (cond ((assq name (macros-of g)) "a macro") ((or (memq name words) (assq name ops)) "a word of M-YAIR") (else #f)))
 		# the operands of a form that name structures, fields, tables or blocks, where no value can be
@@ -280,7 +287,8 @@
 							((branch) (cons (cadr d) (append (used (caddr d)) (append (used (cadddr d)) r))))
 							((jump) (names (caddr d) r))
 							((jump-indirect) (cons (cadr d) (names (caddr d) r)))
-							((ref_new) (names (list (cadr d) (caddr d)) (names (cadr (cadddr d)) (names (cadr (car (cddddr d))) r))))
+							((ref_new ref-plain-klass-new) (names (list (cadr d) (caddr d)) (names (cadr (cadddr d)) (names (cadr (car (cddddr d))) r))))
+							((ref-plain-new-with-klass) (cons (cadr d) (names (cadr (caddr d)) (names (cadr (cadddr d)) r))))
 							((ref_unseal) (cons (caddr d) (names (cadr (cadddr d)) (names (cadr (car (cddddr d))) r))))
 							(else (of-op d r)))))
 				'() items))
@@ -347,7 +355,10 @@
 								(value (car as) #f #f at sc st
 									(λ (o sc st)
 										(if (not (eq? (type-of o sc) 'any)) (complain at (str (strip (car as)) " is " (type-of o sc) ", not any")))
-										(words 'span o (cadr as) (caddr as) sc st)))))
+										(made (list 'any-octets-start o) (bits 64) #f #f at sc st
+											(λ (start sc st)
+												(added start (cadr as) at sc st
+													(λ (a sc st) (word-value (caddr as) at sc st (λ (n sc st) (k (list 'span o a n) sc st)))))))))))
 						((mem_raw_span)
 							(let ((as (operands x 2 at))) (made '(ref_empty) 'any #f #f at sc st (λ (o sc st) (words 'span-pinned o (car as) (cadr as) sc st)))))
 						((span_sub)
@@ -474,7 +485,7 @@
 						(let ((as (n-operands 4)))
 							(reached (car as) (cadr as) (caddr as) (cadddr as) at sc st
 								(λ (kind n o a sc st)
-									(made (if (eq? kind 'span) (list 'any-read-octets n o a) (list 'mem_raw_load a (quotient n 8) 'na)) (bits n) #f bind at sc st k)))))
+									(made (if (eq? kind 'span) (list 'span-read-octets n o a) (list 'mem_raw_load a (quotient n 8) 'na)) (bits n) #f bind at sc st k)))))
 					((any-span mem_raw_span span_sub span_unpin) (complain at (str h " gives a span, which stands for no single value")))
 					# the lowest N bits
 					((mask)
@@ -560,7 +571,7 @@
 					(if (null? kinds)
 						(let ((all (reverse done)))
 							(check-op (car o) (operands plain (count (cadr o)) at) all at sc)
-							(k (cons (car o) (map plain-operand all)) ((caddr o) (map typed-operand all)) sc st))
+							(k (cons (name-in-text (car o)) (map plain-operand all)) ((caddr o) (map typed-operand all)) sc st))
 						(lets ((a (car as)) (here (place-of a at)) (next (λ (d sc st) (loop (cdr as) (cdr kinds) (cons d done) sc st))))
 							(define (one width check?)
 								(value a width #f at sc st
@@ -659,7 +670,7 @@
 						(cond
 							((not h) #f)
 							((memq h loops) #t)
-							((memq h '(jump jump-indirect linux_amd64_exit wasip1_proc_exit ref_new ref_seal ref_unseal return dispatch)) #t)
+							((or (memq h ends) (memq h '(return dispatch))) #t)
 							((memq h '(begin local)) (ends? as loops))
 							((eq? h 'if) (and (= (count as) 3) (arm (cadr as)) (arm (caddr as))))
 							((eq? h 'branch) (and (= (count as) 3) (ends? (peel (cadr as)) loops) (ends? (peel (caddr as)) loops)))
@@ -758,8 +769,16 @@
 													(value (list-ref xs 4) n #f at sc st
 														(λ (w sc st)
 															(wants-bits (list-ref xs 4) w at sc n)
-															(go (emit sc (if (eq? kind 'span) (list 'any-write-octets n o a w) (list 'mem_raw_store a (quotient n 8) w 'na)) at) st)))))))
-									((ref_new)
+															(go (emit sc (if (eq? kind 'span) (list 'span-write-octets n o a w) (list 'mem_raw_store a (quotient n 8) w 'na)) at) st)))))))
+									((ref-plain-new-with-klass)
+										(last-here)
+										(let ((xs (n-operands 3)))
+											(an-object (car xs) at sc st
+												(λ (klass sc st)
+													(new-target (cadr xs) 1 at sc st
+														(λ (ok sc st)
+															(new-target (caddr xs) 0 at sc st (λ (no sc st) (ended sc (list h klass ok no) at st)))))))))
+									((ref_new ref-plain-new ref-plain-klass-new)
 										(last-here)
 										(let ((xs (n-operands 4)))
 											(value (car xs) 64 #f at sc st
@@ -769,7 +788,7 @@
 															(new-target (caddr xs) 1 at sc st
 																(λ (ok sc st)
 																	(new-target (cadddr xs) 0 at sc st
-																		(λ (no sc st) (ended sc (list 'ref_new r b ok no) at st)))))))))))
+																		(λ (no sc st) (ended sc (list (name-in-text h) r b ok no) at st)))))))))))
 									((ref_seal)
 										(last-here)
 										(let ((xs (n-operands 4)))
@@ -885,7 +904,7 @@
 					(λ (v sc st)
 						(if (not (equal? (type-of v sc) 'any)) (complain (place-of x at) (str (strip x) " is " (type-of v sc) ", not any")))
 						(k v sc st))))
-			# (B ARGS) of a `ref_new`, where B gets N values more in front
+			# (B ARGS) of a maker, where B gets N values more in front
 			(define (new-target x n at sc st k)
 				(lets ((at (place-of x at)) (xs (items-of x at)))
 					(if (not (= (count xs) 2)) (complain at "a target is (BLOCK (ARG ...))"))
@@ -1019,7 +1038,7 @@
 			(foldr
 				(λ (x r)
 					(lets ((at (place-of x at)) (o (car (opened-from x (count r) (count r) (λ (_) #f) block at g))) (h (head o)))
-						(if (or (not h) (memq h '(loop let if when unless branch jump jump-indirect dispatch return linux_amd64_exit wasip1_proc_exit ref_new ref_seal ref_unseal)))
+						(if (or (not h) (memq h ends) (memq h '(loop let if when unless branch dispatch return)))
 							(complain at (str "not 1 push: " (strip x))))
 						(if (eq? h 'items) (pushes (cdr (peel o)) r block at g) (cons (put-at at (list 'local x)) r))))
 				r l))
@@ -1174,7 +1193,8 @@
 							((let) (if (eq? (car (caddr d)) 'addr) (cons (cadr (caddr d)) r) r))
 							((branch) (named (caddr d) (named (cadddr d) r)))
 							((jump) (cons (cadr d) r))
-							((ref_new ref_unseal) (cons (car (cadddr d)) (cons (car (car (cddddr d))) r)))
+							((ref_new ref-plain-klass-new ref_unseal) (cons (car (cadddr d)) (cons (car (car (cddddr d))) r)))
+							((ref-plain-new-with-klass) (cons (car (caddr d)) (cons (car (cadddr d)) r)))
 							(else r))))
 				r items))
 		(define (check-frames g notes)

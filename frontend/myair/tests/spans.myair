@@ -56,6 +56,12 @@
 	(loop once ((s (span_sub m 8 8)) (go (= 1 1)))
 		(when go (span_store 64 8 s 0 31) (once s (= 1 0))))
 	(check 30 (= (digit m 1) 31))
+	# a span of the empty object is one of raw memory
+	(let line (linux_amd64_mmap 4096))
+	(mem_raw_store (+ line 16) 8 91 na)
+	(let raw (any-span (ref_empty) line 24))
+	(check 37 (= (digit raw 2) 91))
+	(put-digit raw 1 92) (check 38 (= (mem_raw_load (+ line 8) 8 na) 92))
 	(loop again ((m (any-span s 0 8)) (go (= 1 1)))
 		(when go (span_store 64 8 m 0 32) (again m (= 1 0))))
 	(check 31 (= (any-read-octets 64 s 0) 32)) (check 32 (= (digit m 0) #xFFFFFFFFFFFFFFFF))

@@ -1,4 +1,4 @@
-# Objects of all sizes beside names of all types, round after round, then large ones. Exits with 0, or with the number of the check that fails. With
+# Objects of all counts beside names of all types, round after round, then large ones. Exits with 0, or with the number of the check that fails. With
 # input it goes on until there is no memory left, and exits with 3 if all is still as it has to be
 (dialect int)
 (dialect ref)
@@ -42,7 +42,7 @@
 			(check 21 (= (any-read-octets 8 o k) (const 8 0)))
 			(any-write-octets 8 o k (int_trunc 8 (+ i k)))
 			(fill-octets (+ k 1))))
-	(when (= (+ slots octets) 0) (check 22 (any-eq o e)))
+	(check 22 (if (any-eq o e) 0 1))
 	(ref_new 2 8 (node (o r w b c f e s i phase)) (no-room (r w b c f e s))))
 (block node ((n any) (o any) (r any) (w (bv 32)) (b (bv 8)) (c (bv 1)) (f (code any (bv 32) (bv 8) (bv 1) any any)) (e any) (s any) i phase)
 	(any-write-octets 64 n 0 i)

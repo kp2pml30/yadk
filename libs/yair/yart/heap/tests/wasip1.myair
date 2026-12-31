@@ -1,5 +1,0 @@
-# In place of ../wasip1.myair: a collection for each 64 KiB
-(define zeroed 0)
-(define most-free #x10000)
-# whether the slot V is no address in the old half of N octets at F. A small integer and a block have a mark in the lowest 2 bits, which puts them above all addresses
-(macro (no-object v f n) (<= n (- (+ v (<< v 62)) f)))

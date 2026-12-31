@@ -11,7 +11,7 @@ source elab/limited.sh
 mkdir "$dir"
 records() {
 	"$lisp" -I elab -I . frontend/myair/main.scm "backend/baseline/tests/$1.myair" >"$dir/$1.yair"
-	"$lisp" -I elab -I . libs/yair/yart/heap/tests/records.scm "$dir/$1.yair" none "$2"
+	"$lisp" -I elab -I . backend/baseline/tests/encode.scm "$dir/$1.yair" none "$2"
 }
 records atomics "$dir/1"
 records contended "$dir/contended.1"

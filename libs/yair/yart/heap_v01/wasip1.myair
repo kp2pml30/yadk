@@ -1,0 +1,15 @@
+# 1 if the heap takes the addresses of all its spans at its start, else it gets units one after the other
+(define reserves 0)
+# whether new pages hold zeros
+(define zeroed 0)
+# 1 if a program goes on while a collection marks, which needs the barrier of threads.myair at each write of a slot
+(define steps 0)
+# how many objects a thread keeps to scan at most, before their spans go to the queue; not above `grey-room`
+(define greys 7168)
+# after how many objects a maker that helps to mark stops, but for the grey ones in the rest of the span that it goes through
+(define step-objects 1024)
+# the least goal in octets, and how many units are asked of the system at once
+(define least-goal #x400000)
+(define grown 16)
+# there is no other thread to wait for
+(macro (heap-wait th) (jump heap-go (th)))

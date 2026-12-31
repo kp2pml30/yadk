@@ -203,7 +203,7 @@
 (define (set-of i) (object-blocks (list '() (with-slot i (list 'oDo (list 'oSet (num 1) (num 2) (num 1)) (o-exit 2))))))
 (define last-slot (- (expt 2 61) 3))
 (define object-limits
-	(list (get-of last-slot) (get-of (+ last-slot 1)) (set-of last-slot) (set-of (+ last-slot 1))
+	(list (get-of last-slot) (get-of (+ last-slot 2)) (set-of last-slot) (set-of (+ last-slot 2))
 		(object-blocks (list '() (list 'oLet (num 1) 'oEmpty (list 'oJump (num 1) (sx-list (list (num 1) (num 1))))))
 			(list (list 'oAny (list 'oBv (num 64)))
 				(list 'oLet (num 3) (list 'oToAny (num 1)) (list 'oLet (num 4) (list 'oToAny (num 2)) (o-exit 2)))))))
@@ -238,13 +238,13 @@
 (define (in-body-of-objects why r) (cons (list 3 why) (raw-records 1 1 (list (quote (37 0 0 0 0 0 0 0)) (quote (38 64 0 1 0 0 0 1)) r (quote (59 0 0 0 1 0 0 0))))))
 # in a program with small integers, behind 1 of 30 bits and the empty object
 (define (beside-integers why r) (cons (list 4 why) (with-small (raw-records 1 1 (list (quote (37 0 0 0 0 0 0 0)) (quote (38 30 0 1 0 0 0 1)) (quote (74 0 0 2 0 0 0 0)) r (quote (59 0 0 0 1 0 0 0)))))))
-# the records L with a collector from block H on; blocks from B on with as many parameters as KS says; the 19 that stand for a collector; and a new object at
+# the records L with a collector from block H on; blocks from B on with as many parameters as KS says; the 20 that stand for a collector; and a new object at
 # record 5 in front of them with N words
 # of the name X in its list
 (define (heaped h l) (append (take l 32) (words (list h) (list-tail l 40))))
 (define (low-blocks b ks)
 	(foldr append '() (zip (λ (b k) (list (append (list 0 0 k 0 b 0 0 0) (map (λ (_) 64) (iota 0 1 k))) (quote (1 64 0 1 0 0 0 1)) (quote (22 0 0 0 1 0 0 0)))) (iota b 1 (+ b (length ks))) ks)))
-(define (a-heap b) (low-blocks b (append (list 1 5) (iota 6 1 23))))
+(define (a-heap b) (low-blocks b (append (list 2 4 5) (iota 5 1 22))))
 (define (new-with n x) (append (list '(37 0 0 0 0 0 0 0) '(38 64 0 1 0 0 0 1) (list 38 64 0 4090 0 0 0 1) (list 38 64 0 4089 0 0 0 1)
 	(append (list 79 0 n 0 1 1 1 0) (map (λ (_) x) (iota 0 1 n))) '(37 0 0 0 1 0 0 0) '(38 64 0 1 0 0 0 1) '(59 0 0 0 1 0 0 0)) (a-heap 2)))
 (define odd-records
@@ -312,16 +312,16 @@
 		(cons '(0 1) (raw-records-to 2 1 0 (list '(0 0 0 0 0 0 0 0)))) (cons '(0 1) (raw-records-to 4 1 2 ends-with-1))
 		# a collector in rank 0, or that is not there; blocks of rank 0 without one; a name that it uses, and more names than it has room for; its block with an op
 		# of rank 1, and with a jump to a block that is not there
-		(cons (quote (0 1)) (heaped 1 (raw-records 20 0 (cons (quote (0 0 0 0 0 0 0 0)) (cons (quote (1 64 0 1 0 0 0 1)) (cons (quote (22 0 0 0 1 0 0 0)) (a-heap 1)))))))
-		(cons (quote (0 1)) (heaped 2 (raw-records 20 1 (append ends-with-1 (a-heap 1))))) (cons (quote (4 2)) (raw-records 3 1 (append ends-with-1 (a-heap 1))))
-		(cons (quote (5 5)) (heaped 2 (raw-records 21 1 (new-with 1 4090)))) (cons (quote (5 7)) (heaped 2 (raw-records 21 1 (new-with 8193 1))))
-		(cons (quote (5 2)) (heaped 1 (raw-records 20 1 (append ends-with-1 (list (quote (0 0 0 0 1 0 0 0)) (quote (38 64 0 1 0 0 0 1)) (quote (22 0 0 0 1 0 0 0)) (quote (0 0 0 0 2 0 0 0))) (low-blocks 3 (iota 0 1 17))))))
-		(cons (quote (5 4)) (heaped 1 (raw-records 20 1 (append ends-with-1 (list (quote (0 0 0 0 1 0 0 0)) (quote (20 0 0 0 20 0 0 0)) (quote (0 0 0 0 2 0 0 0))) (low-blocks 3 (iota 0 1 17))))))
+		(cons (quote (0 1)) (heaped 1 (raw-records 21 0 (cons (quote (0 0 0 0 0 0 0 0)) (cons (quote (1 64 0 1 0 0 0 1)) (cons (quote (22 0 0 0 1 0 0 0)) (a-heap 1)))))))
+		(cons (quote (0 1)) (heaped 2 (raw-records 21 1 (append ends-with-1 (a-heap 1))))) (cons (quote (4 2)) (raw-records 3 1 (append ends-with-1 (a-heap 1))))
+		(cons (quote (5 5)) (heaped 2 (raw-records 22 1 (new-with 1 4090)))) (cons (quote (5 7)) (heaped 2 (raw-records 22 1 (new-with 8193 1))))
+		(cons (quote (5 2)) (heaped 1 (raw-records 21 1 (append ends-with-1 (list (quote (0 0 0 0 1 0 0 0)) (quote (38 64 0 1 0 0 0 1)) (quote (22 0 0 0 1 0 0 0)) (quote (0 0 0 0 2 0 0 0))) (low-blocks 3 (iota 0 1 18))))))
+		(cons (quote (5 4)) (heaped 1 (raw-records 21 1 (append ends-with-1 (list (quote (0 0 0 0 1 0 0 0)) (quote (20 0 0 0 21 0 0 0)) (quote (0 0 0 0 2 0 0 0))) (low-blocks 3 (iota 0 1 18))))))
 		# block 0 with a parameter, of rank 0; rank 0 in the 2nd arm of a block of rank 1, behind a block of rank 0; a name of 128 bits beside a new object
-		(cons (quote (1 3)) (heaped 1 (raw-records 20 1 (cons (quote (0 0 1 0 0 0 0 0 64)) (a-heap 1)))))
-		(cons (quote (8 2)) (heaped 1 (raw-records 20 1 (append (list (quote (37 0 0 0 0 0 0 0)) (quote (38 1 0 1 0 0 0 1)) (quote (56 0 0 0 1 0 0 0)) (quote (59 0 0 0 1 0 0 0))
+		(cons (quote (1 3)) (heaped 1 (raw-records 21 1 (cons (quote (0 0 1 0 0 0 0 0 64)) (a-heap 1)))))
+		(cons (quote (8 2)) (heaped 1 (raw-records 21 1 (append (list (quote (37 0 0 0 0 0 0 0)) (quote (38 1 0 1 0 0 0 1)) (quote (56 0 0 0 1 0 0 0)) (quote (59 0 0 0 1 0 0 0))
 			(quote (0 0 0 0 1 0 0 0)) (quote (1 64 0 1 0 0 0 1)) (quote (22 0 0 0 1 0 0 0)) (quote (1 64 0 1 0 0 0 1))) (low-blocks 2 (iota 0 1 18))))))
-		(cons (quote (6 6)) (heaped 3 (raw-records 22 1 (append ends-with-1 (list (quote (37 0 1 0 1 0 0 0 128)) (quote (38 64 0 4 0 0 0 1)) (quote (79 0 1 4 4 2 2 1 1)) (quote (37 0 0 0 2 0 0 0)) (quote (38 64 0 1 0 0 0 1)) (quote (59 0 0 0 1 0 0 0))) (a-heap 3)))))
+		(cons (quote (6 6)) (heaped 3 (raw-records 23 1 (append ends-with-1 (list (quote (37 0 1 0 1 0 0 0 128)) (quote (38 64 0 4 0 0 0 1)) (quote (79 0 1 4 4 2 2 1 1)) (quote (37 0 0 0 2 0 0 0)) (quote (38 64 0 1 0 0 0 1)) (quote (59 0 0 0 1 0 0 0))) (a-heap 3)))))
 		# a new end of the heap
 		(cons '(4 2) (raw-records 3 1
 			(list '(37 0 0 0 0 0 0 0) '(38 64 0 1 0 0 0 1) '(38 64 0 2 0 0 0 0) '(1 64 0 2 0 0 0 0) '(79 0 0 1 2 1 2 0)
@@ -366,7 +366,7 @@
 		# atomic accesses, updates and fences: ops of the other rank and what is behind them, orders that the op can't have, also 64 more than one that it can have, an
 		# update that there isn't, names that are too high, 3 octets, and other widths than that of the access
 		(in-bottom 2 '(128 8 0 2 1 1 1 9)) (in-bottom 2 '(130 0 0 0 0 0 0 5)) (in-bottom 2 '(131 0 0 0 0 0 0 0)) (in-body-of-objects 2 '(126 8 0 2 1 1 0 1))
-		(in-body-of-objects 2 '(131 0 0 0 0 0 0 0)) (in-body 2 '(127 0 0 0 0 0 0 5)) (in-body 2 '(130 0 0 0 0 0 0 5))
+		(in-body-of-objects 2 '(141 0 0 0 0 0 0 0)) (in-body 2 '(127 0 0 0 0 0 0 5)) (in-body 2 '(130 0 0 0 0 0 0 5))
 		(in-bottom 8 '(13 8 0 2 1 0 0 3)) (in-bottom 8 '(13 8 0 2 1 0 0 65)) (in-bottom 8 '(14 8 0 0 1 1 0 2)) (in-bottom 8 '(14 8 0 0 1 1 0 4)) (in-body-of-objects 8 '(51 8 0 0 1 1 0 2))
 		(in-bottom 8 '(125 8 0 2 1 1 1 8)) (in-bottom 8 '(125 8 0 2 1 1 1 13)) (in-bottom 8 '(125 8 0 2 1 1 1 1)) (in-bottom 8 '(125 8 0 2 1 1 1 25)) (in-bottom 8 '(125 8 0 2 1 1 1 521))
 		(in-bottom 8 '(126 8 0 2 1 1 0 0)) (in-bottom 8 '(126 8 0 2 1 1 0 5)) (in-bottom 8 '(126 8 0 2 1 1 0 33)) (in-body-of-objects 8 '(129 8 0 2 1 1 0 33))
@@ -375,7 +375,31 @@
 		(in-body-of-objects 5 '(128 8 0 0 1 1 1 9)) (in-body-of-objects 5 '(128 8 0 2 1 1 4096 9)) (in-body-of-objects 5 '(129 8 0 2 1 4096 0 1))
 		(in-bottom 5 '(126 8 0 4096 1 1 0 1)) (in-bottom 5 '(126 8 0 2 4096 1 0 1)) (in-bottom 5 '(126 8 0 2 1 4096 0 1))
 		(in-bottom 6 '(125 3 0 2 1 1 1 9)) (in-bottom 6 '(125 4 0 2 1 1 1 9)) (in-bottom 6 '(125 8 0 2 1 1 3 9)) (in-bottom 6 '(126 3 0 2 1 1 0 1)) (in-bottom 6 '(126 1 0 2 1 1 0 1))
-		(in-body-of-objects 6 '(128 3 0 2 1 1 1 9)) (in-body-of-objects 6 '(129 4 0 2 1 1 0 1))
+		(in-body-of-objects 6 '(128 3 0 2 1 1 1 9)) (in-body-of-objects 6 '(129 4 0 2 1 1 0 1))))
+# more of them, as `list` takes at most 256
+(define (in-the-widest r)
+	(cons '(5 5) (raw-records 3 1
+		(list '(37 0 0 0 0 0 0 0) '(38 64 0 1 0 0 0 1) (append '(57 0 4093 0 1 0 0 0) (map (λ (_) 1) (iota 0 1 4093)))
+			(append '(37 0 4093 0 1 0 0 0) (wide 4093)) r '(59 0 0 0 1 0 0 0) '(37 0 1 0 2 0 0 0 64) '(59 0 0 0 1 0 0 0)))))
+(define odd-objects
+	(list
+		# objects: ops of another rank, a 2nd name that is too high, no such way to count the octets of an access
+		(in-body-of-objects 2 '(140 0 0 2 1 0 0 0)) (in-bottom 2 '(137 0 0 2 0 0 0 0)) (in-body 2 '(131 0 0 2 1 0 0 0)) (in-body-of-objects 5 '(131 0 0 0 1 0 0 0))
+		(in-body-of-objects 5 '(131 0 0 2 4096 0 0 0)) (in-body-of-objects 5 '(137 0 0 4094 0 0 0 0)) (in-body-of-objects 5 '(138 0 0 1 4096 0 0 0)) (in-body-of-objects 4 '(139 0 0 1 0 1 2 0))
+		(in-body-of-objects 7 '(138 0 0 1 1 0 0 1)) (in-body-of-objects 8 '(77 8 0 2 1 1 0 2)) (in-body-of-objects 8 '(78 8 0 0 1 1 1 2))
+		# the image: no such entry, a shape for a fixed one, none for another one, and 2 for 1
+		(in-bottom 8 '(140 0 0 2 512 0 0 8)) (in-bottom 8 '(140 0 0 2 1 0 0 8)) (in-bottom 8 '(140 0 0 2 8 0 0 0))
+		(cons '(4 8) (raw-records 1 0 (list '(0 0 0 0 0 0 0 0) '(1 64 0 1 0 0 0 1) '(140 0 0 2 8 0 0 8) '(140 0 0 2 8 0 0 9) '(22 0 0 0 1 0 0 0))))
+		# the collector's block takes the entry that a new object with 1 slot and 8 octets gets, for another shape
+		(cons '(10 8) (heaped 4 (raw-records 24 1
+			(append
+				(list '(37 0 0 0 0 0 0 0) '(57 0 0 0 2 0 0 0) '(0 0 0 0 1 0 0 0) '(140 0 0 2 8 0 0 5) '(1 64 0 1 0 0 0 1) '(22 0 0 0 1 0 0 0)
+					'(37 0 0 0 2 0 0 0) '(38 64 0 1 0 0 0 1) '(38 64 0 2 0 0 0 8) '(79 0 0 1 2 3 0 0) (list 37 0 1 0 3 0 0 0 any) '(38 64 0 2 0 0 0 0) '(59 0 0 0 2 0 0 0))
+				(a-heap 4)))))
+		# names from 4093 on, which the lowering uses in the middle of a body: new ones, and the last one of 4093 parameters
+		(in-body-of-objects 5 '(38 64 0 4093 0 0 0 7)) (in-body-of-objects 5 '(77 8 0 4093 1 1 0 0)) (in-body-of-objects 5 '(131 0 0 4093 1 0 0 0))
+		(in-the-widest '(59 0 0 0 4093 0 0 0)) (in-the-widest '(40 64 0 1 1 4093 0 0)) (in-the-widest '(57 0 1 0 2 0 0 0 4093)) (in-the-widest '(58 0 1 0 1 0 0 0 4093))
+		(in-the-widest '(53 0 1 1 1 1 1 0 4093))
 		# the compiler's own op for the start
 		(cons '(1 2) (raw-records 2 1 (list '(80 0 0 0 0 0 0 0) '(37 0 0 0 0 0 0 0) '(38 64 0 1 0 0 0 1) '(59 0 0 0 1 0 0 0))))
 		(cons '(4 6) (raw-records 2 0 (list '(0 0 0 0 0 0 0 0) '(1 64 0 1 0 0 0 1) '(20 0 1 0 1 0 0 0 1) (list 0 0 1 0 1 0 0 0 any) '(3 64 0 2 1 1 0 0) '(22 0 0 0 2 0 0 0))))))
@@ -386,7 +410,8 @@
 		(26 3 4 5) (27 3 4 5) (28 3 4 5) (29 1 3 4 5) (30 1 3 4 5) (31 1 3 4 5) (32 1 3 4 7) (33 1 3 4 5) (34 1 3 4) (35 1 3 4 5) (36 1 3 4 5)))
 (define float-uses '((117 1 3 4 7) (118 1 3 4 5 7) (119 1 3 4 5 7) (120 1 3 4 7)))
 (define atomic-uses '((125 1 3 4 5 6 7) (126 1 3 4 5 7) (127 7)))
-(define object-uses (append (map (λ (u) (cons (+ 37 (car u)) (cdr u))) bottom-uses) '((74 3) (75 3 4 5) (76 4 5 6) (77 1 3 4 5) (78 1 4 5 6) (79 2 3 4 5 6 7) (112 4 5 6) (113 2 3 4 5 6 7))))
+(define image-uses '((140 3 4 7)))
+(define object-uses (append (map (λ (u) (cons (+ 37 (car u)) (cdr u))) bottom-uses) '((74 3) (75 3 4 5) (76 4 5 6) (77 1 3 4 5 7) (78 1 4 5 6 7) (79 2 3 4 5 6 7) (112 4 5 6) (113 2 3 4 5 6 7) (131 3 4) (132 3 4) (133 3 4) (134 3 4) (135 3 4) (136 3 4) (137 3) (138 2 3 4 5 6 7) (139 2 3 5 6 7))))
 (define lisp-uses
 	'((83 4 7) (84 4) (85 2 4) (86 5 7) (87 4 5 6 7) (88 2 5 7) (89 4) (90 3 4) (91 2 3 4 5) (92 3 4) (93 2 3 4 5 7) (94 2 3 4 7) (95 2 4 5 6 7)
 		(96 2 3 4 7) (97 4) (98 4 5) (99 2 4 5 7) (100 2 3 4 5) (101 2 5 7) (102 4 5)))
@@ -406,7 +431,7 @@
 		(append (unused 1 0 '((0 0 0 0 0 0 0 0)) bottom-uses) (append (unused 1 1 '((37 0 0 0 0 0 0 0)) object-uses)
 			(append (unused 2 2 ends-with-1 (take lisp-uses 3)) (unused 31 2 begun (list-tail lisp-uses 3)))))
 		(append (unused 1 0 '((0 0 0 0 0 0 0 0)) float-uses) (unused 1 1 '((37 0 0 0 0 0 0 0)) (map (λ (u) (cons (+ 4 (car u)) (cdr u))) float-uses)))
-		(append (unused 1 0 '((0 0 0 0 0 0 0 0)) atomic-uses) (unused 1 1 '((37 0 0 0 0 0 0 0)) (map (λ (u) (cons (+ 3 (car u)) (cdr u))) atomic-uses)))
+		(append (unused 1 0 '((0 0 0 0 0 0 0 0)) (append atomic-uses image-uses)) (unused 1 1 '((37 0 0 0 0 0 0 0)) (map (λ (u) (cons (+ 3 (car u)) (cdr u))) atomic-uses)))
 		(list
 			# words that are only paid for, and 1 word too many
 			(in-body 11 '(93 0 2 2 1 0 0 2 0 1)) (in-body 7 '(93 0 3 2 1 0 0 2 0 0 0)) (in-body 11 '(94 0 2 2 0 0 0 1 1 0)) (in-body 7 '(94 0 3 2 0 0 0 1 0 0 0))
@@ -479,6 +504,7 @@
 	(write-limits write "limit-" limits)
 	(write-limits write-objects "o-limit-" object-limits)
 	(write-limits write-odd "odd-" odd-records)
+	(write-limits write-odd "odd-object-" odd-objects)
 	(write-limits write-odd "odd-form-" one-form)
 	(if (pair? (cdddr args))
 		(for-each

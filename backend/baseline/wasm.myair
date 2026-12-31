@@ -12,8 +12,10 @@
 (define most-body 7654321)
 # 2 MiB of the 4 GiB are left for the module and the buffer of the runtime
 (define wasm-heap #xFFE00000)
+# the entries of the image: above all words of blocks, up to where the memory of the program begins
+(define wasm-image (- (<< 1 20) (* most-entries entry-size)))
 # the octets of the module besides those that are made of the code
-(define wasm-head 960)
+(define wasm-head (+ 984 (* most-entries entry-size)))
 (code-table wasm-rows
 	(op-block wasm-block) (op-const wasm-const) (op-addr wasm-addr) (op-add wasm-add) (op-sub wasm-sub) (op-eq wasm-compare)
 	(op-ltu wasm-compare) (op-zext wasm-zext) (8 wasm-trunc) (op-shl wasm-shl) (op-lshr wasm-lshr) (op-to-word wasm-to-word)
@@ -27,7 +29,9 @@
 	# from `op-float-1` on
 	(39 wasm-float-1) (40 wasm-float-2) (41 wasm-float-compare) (42 wasm-float-to)
 	# from `op-cas` on
-	(43 wasm-cas) (44 wasm-update) (45 wasm-fence))
+	(43 wasm-cas) (44 wasm-update) (45 wasm-fence)
+	# `op-image`
+	(46 wasm-image-entry))
 
 # -- Octets
 
@@ -119,6 +123,7 @@
 	(emit #x42 1)
 	(call emit-signed (A (item v)))
 	(put (item a) (item n)))
+(block wasm-image-entry (A) (image-row wasm-image wasm-const))
 (block wasm-addr (A)
 	(let x (item a)) (let l (item b))
 	(a-name x) (a-block l)
@@ -300,7 +305,7 @@
 	(loop host-operands ((i 0))
 		(when (< i (item e))
 			(let x (item-word i))
-			(a-name x)
+			(a-name-in-the-list x i)
 			(call get-name (A x))
 			# the rights of path_open, the offset of fd_seek and the cookie of fd_readdir have 64 bits
 			(unless (if (= f 3) (< (- i 5) 2) (if (= f 6) (= i 1) (if (= f 11) (= i 3) (const 1 0)))) (emit #xA7 1))
@@ -437,8 +442,7 @@
 	(loop give ((i 0))
 		(when (< i (item e))
 			(let x (item-word i))
-			(a-name x)
-			(wanted (if (< i (item front)) 1 (>= x (item shift))) bad-name)
+			(a-name-in-the-list x i)
 			(call get-name (A x))
 			(give (+ i 1))))
 	(return))
@@ -612,5 +616,13 @@
 			(emit #x0B 1)
 			(bodies (+ l 1))))
 	(call close-section (A code))
+	(when (!= (state entry-count) 0)
+		(section 11 image)
+		(emit #x410001 3)
+		(call emit-signed (A wasm-image))
+		(emit #x0B 1)
+		(call emit-unsigned (A (<< (state entry-count) 4)))
+		(emit-entries wasm-image)
+		(call close-section (A image)))
 	(state! out start)
 	(jump compiled (A)))
