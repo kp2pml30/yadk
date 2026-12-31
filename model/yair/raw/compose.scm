@@ -85,13 +85,13 @@
 				(a #"D → yk_here x G K M H → yk_from P L J E x" h)
 				(b #"D → ∀ x (yk_here x G K M H → yk_from P L J E x)" (!! iald x a))
 				b))
-		(theorem F yk_safe_at ((P L I F G K M H class) (x set)) #"yi_body P L I F G K M H → yk_here x G K M H → yi_from P L I F x"
+		(theorem F yk_sound_at ((P L I F G K M H class) (x set)) #"yi_body P L I F G K M H → yk_here x G K M H → yi_from P L I F x"
 			(proof
 				(a #"yi_body P L I F G K M H → ((g = G ∧ k = K) ∧ (m = M ∧ h = H)) ∧ ((s = ym_state g d c e t n k ∧ x = pair s (pair m h)) ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ ¬ e = u1)) → yi_from P L I F x" yi_body_at)
 				(b #"((g = G ∧ k = K) ∧ (m = M ∧ h = H)) ∧ ((s = ym_state g d c e t n k ∧ x = pair s (pair m h)) ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ ¬ e = u1)) → yi_body P L I F G K M H → yi_from P L I F x" (by taut a))
 				(z #"yk_here x G K M H → yi_body P L I F G K M H → yi_from P L I F x" (!! yk_here_use g k m h d c e t n s b))
 				(by taut z)))
-		(theorem F yk_safe_of ((P L I F G K M H class) (D wff) (bound x set) (a #"D → yk_here x G K M H → yi_from P L I F x")) #"D → yi_body P L I F G K M H"
+		(theorem F yk_sound_of ((P L I F G K M H class) (D wff) (bound x set) (a #"D → yk_here x G K M H → yi_from P L I F x")) #"D → yi_body P L I F G K M H"
 			(proof
 				(o #"((g = G ∧ k = K) ∧ (m = M ∧ h = H)) ∧ ((s = ym_state g d c e t n k ∧ x = pair s (pair m h)) ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ ¬ e = u1)) → yk_here x G K M H" yk_here_of)
 				(b #"D → ((g = G ∧ k = K) ∧ (m = M ∧ h = H)) ∧ ((s = ym_state g d c e t n k ∧ x = pair s (pair m h)) ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ ¬ e = u1)) → yi_from P L I F x" (by taut o a))
@@ -167,7 +167,7 @@
 				(ax_mp yk_all_more a)))
 		(theorem F pub yk_of_safe ((P L J E G K M H class)) #"yi_body P L J E G K M H → yk_body P L J E G K M H"
 			(proof
-				(a #"yi_body P L J E G K M H → yk_here x G K M H → yi_from P L J E x" yk_safe_at)
+				(a #"yi_body P L J E G K M H → yk_here x G K M H → yi_from P L J E x" yk_sound_at)
 				(b #"yi_body P L J E G K M H → yk_here x G K M H → yi_from P L yk_all yk_all x → yi_from P L J E x" (by taut a))
 				(!! yk_body_of x b)))
 		(theorem F pub yk_more ((P L I J F E G K M H class)) #"I ⊆ J ∧ F ⊆ E → yk_body P L I F G K M H → yk_body P L J E G K M H"
@@ -185,12 +185,12 @@
 				(!! yk_body_of x c)))
 		(theorem F pub yk_join_body ((P L I J F E G K M H class)) #"yi_body P L I F G K M H ∧ yk_body P L J E G K M H → yi_body P L (inter_class I J) (inter_class F E) G K M H"
 			(proof
-				(a #"yi_body P L I F G K M H → yk_here x G K M H → yi_from P L I F x" yk_safe_at)
+				(a #"yi_body P L I F G K M H → yk_here x G K M H → yi_from P L I F x" yk_sound_at)
 				(b #"yk_body P L J E G K M H → yk_here x G K M H → yi_from P L yk_all yk_all x → yi_from P L J E x" yk_body_at)
 				(d #"yi_from P L I F x → yi_from P L yk_all yk_all x" yk_from_all)
 				(i #"yi_from P L I F x → yi_from P L J E x → yi_from P L (inter_class I J) (inter_class F E) x" yk_from_both)
 				(c #"yi_body P L I F G K M H ∧ yk_body P L J E G K M H → yk_here x G K M H → yi_from P L (inter_class I J) (inter_class F E) x" (by taut a b d i))
-				(!! yk_safe_of x c)))
+				(!! yk_sound_of x c)))
 		# --Blocks
 		(theorem F yk_state_at ((P L J E class) (x b a m h k set)) #"yk_state P L J E x → x = pair b (pair a (pair m h)) ∧ pr b (pr (yb_types a) k) ∈ P → yk_body P L J E a k m h"
 			(proof (by inst (yk_state P L J E x) b a m h k)))
@@ -266,6 +266,52 @@
 				(c3 #"q = Q → (q ∈ B ↔ Q ∈ B)" (by congr))
 				(a #"q = Q → Q ∈ inter_class A B → Q ∈ A ∧ Q ∈ B" (by taut m c1 c2 c3))
 				(!! yi_val0 q a)))
+		# --Parts that are safe
+		(def F yk_safe ((P L W J E class) (dummy b k a m h set)) wff
+			#"∀ b ∀ k ∀ a ∀ m ∀ h (pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ W → yi_body P L J E a k m h)")
+		(theorem F yk_safe_at ((P L W J E class) (b k a m h set)) #"yk_safe P L W J E → pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ W → yi_body P L J E a k m h"
+			(proof (by inst (yk_safe P L W J E) b k a m h)))
+		(theorem F yk_safe_of ((P L W J E class) (D wff) (bound b k a m h set) (q #"D → pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ W → yi_body P L J E a k m h")) #"D → yk_safe P L W J E"
+			(proof
+				(l #"D → ∀ b ∀ k ∀ a ∀ m ∀ h (pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ W → yi_body P L J E a k m h)" (!! iald b (!! iald k (!! iald a (!! iald m (!! iald h q))))))
+				l))
+		(theorem F pub yk_safe_program ((P L I F class)) #"yi_program P L I F ↔ yk_safe P L I I F"
+			(proof
+				(a1 #"yi_program P L I F → pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ I → yi_body P L I F a k m h" yi_program_at)
+				(b1 #"yk_safe P L I I F → pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ I → yi_body P L I F a k m h" yk_safe_at)
+				(ibii (!! yk_safe_of b k a m h a1) (!! yk_program_of b k a m h b1))))
+		(theorem F pub yk_safe_part ((P L W J E class)) #"yk_safe P L W J E → yk_part P L W J E"
+			(proof
+				(v #"yk_safe P L W J E → pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ W → yi_body P L J E a k m h" yk_safe_at)
+				(w #"yi_body P L J E a k m h → yk_body P L J E a k m h" yk_of_safe)
+				(c #"yk_safe P L W J E → pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ W → yk_body P L J E a k m h" (by taut v w))
+				(!! yk_part_by b a m h k c)))
+		(theorem F pub yk_safe_more ((P L W V I J F E class)) #"W ⊆ V ∧ (I ⊆ J ∧ F ⊆ E) → yk_safe P L V I F → yk_safe P L W J E"
+			(proof
+				(v #"yk_safe P L V I F → pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ V → yi_body P L I F a k m h" yk_safe_at)
+				(s #"W ⊆ V → pair b (pair a (pair m h)) ∈ W → pair b (pair a (pair m h)) ∈ V" sub_mem)
+				(w #"I ⊆ J ∧ F ⊆ E → yi_body P L I F a k m h → yi_body P L J E a k m h" yi_more)
+				(c #"(W ⊆ V ∧ (I ⊆ J ∧ F ⊆ E)) ∧ yk_safe P L V I F → pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ W → yi_body P L J E a k m h" (by taut v s w))
+				(exp (!! yk_safe_of b k a m h c))))
+		(theorem F pub yk_safe_union ((P L W V J E class)) #"yk_safe P L W J E ∧ yk_safe P L V J E → yk_safe P L (union_class W V) J E"
+			(proof
+				(v #"yk_safe P L W J E → pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ W → yi_body P L J E a k m h" yk_safe_at)
+				(w #"yk_safe P L V J E → pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ V → yi_body P L J E a k m h" yk_safe_at)
+				(u #"q ∈ union_class W V ↔ q ∈ W ∨ q ∈ V" in_union)
+				(c1 #"q = pair b (pair a (pair m h)) → (q ∈ union_class W V ↔ pair b (pair a (pair m h)) ∈ union_class W V)" (by congr))
+				(c2 #"q = pair b (pair a (pair m h)) → (q ∈ W ↔ pair b (pair a (pair m h)) ∈ W)" (by congr))
+				(c3 #"q = pair b (pair a (pair m h)) → (q ∈ V ↔ pair b (pair a (pair m h)) ∈ V)" (by congr))
+				(d #"q = pair b (pair a (pair m h)) → pair b (pair a (pair m h)) ∈ union_class W V → pair b (pair a (pair m h)) ∈ W ∨ pair b (pair a (pair m h)) ∈ V" (by taut u c1 c2 c3))
+				(g #"pair b (pair a (pair m h)) ∈ union_class W V → pair b (pair a (pair m h)) ∈ W ∨ pair b (pair a (pair m h)) ∈ V" (ax_mp ym_pair_set (!! eex q d)))
+				(c #"yk_safe P L W J E ∧ yk_safe P L V J E → pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ union_class W V → yi_body P L J E a k m h" (by taut v w g))
+				(!! yk_safe_of b k a m h c)))
+		(theorem F pub yk_safe_both ((P L W I J F E class)) #"yk_safe P L W I F ∧ yk_part P L W J E → yk_safe P L W (inter_class I J) (inter_class F E)"
+			(proof
+				(v #"yk_safe P L W I F → pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ W → yi_body P L I F a k m h" yk_safe_at)
+				(w #"yk_part P L W J E → pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ W → yk_body P L J E a k m h" yk_part_use)
+				(j #"yi_body P L I F a k m h ∧ yk_body P L J E a k m h → yi_body P L (inter_class I J) (inter_class F E) a k m h" yk_join_body)
+				(c #"yk_safe P L W I F ∧ yk_part P L W J E → pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ W → yi_body P L (inter_class I J) (inter_class F E) a k m h" (by taut v w j))
+				(!! yk_safe_of b k a m h c)))
 		(theorem F pub yk_join ((P L I J F E class)) #"yi_program P L I F → yk_part P L (inter_class I J) J E → yi_program P L (inter_class I J) (inter_class F E)"
 			(proof
 				(a1 #"yi_program P L I F → pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ I → yi_body P L I F a k m h" yi_program_at)

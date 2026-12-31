@@ -38,6 +38,14 @@ theorem yk_part_more (P L W V I J F E: class): $ W ⊆ V ∧ (I ⊆ J ∧ F ⊆ 
 theorem yk_part_union (P L W V J E: class): $ yk_part P L W J E ∧ yk_part P L V J E → yk_part P L (union_class W V) J E $;
 theorem yk_part_both (P L W I J F E: class): $ yk_part P L W I F ∧ yk_part P L W J E → yk_part P L W (inter_class I J) (inter_class F E) $;
 theorem yk_part_safe (P L I F: class): $ yi_program P L I F → yk_part P L I I F $;
+--| The same with safety: from each member of `W` no path gets stuck or wrong. The parts of a program join to the program
+def yk_safe (P L W J E: class) (.b .k .a .m .h: set): wff = $ ∀ b ∀ k ∀ a ∀ m ∀ h (
+  pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ W → yi_body P L J E a k m h) $;
+theorem yk_safe_program (P L I F: class): $ yi_program P L I F ↔ yk_safe P L I I F $;
+theorem yk_safe_part (P L W J E: class): $ yk_safe P L W J E → yk_part P L W J E $;
+theorem yk_safe_more (P L W V I J F E: class): $ W ⊆ V ∧ (I ⊆ J ∧ F ⊆ E) → yk_safe P L V I F → yk_safe P L W J E $;
+theorem yk_safe_union (P L W V J E: class): $ yk_safe P L W J E ∧ yk_safe P L V J E → yk_safe P L (union_class W V) J E $;
+theorem yk_safe_both (P L W I J F E: class): $ yk_safe P L W I F ∧ yk_part P L W J E → yk_safe P L W (inter_class I J) (inter_class F E) $;
 --| Safety is proved once: `J` may use all that `I` says
 theorem yk_join (P L I J F E: class): $ yi_program P L I F → yk_part P L (inter_class I J) J E → yi_program P L (inter_class I J) (inter_class F E) $;
 
