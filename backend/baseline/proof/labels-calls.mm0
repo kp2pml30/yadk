@@ -1,4 +1,4 @@
-import "labels-emit.mm0";
+import "labels-still.mm0";
 
 --| Up to `K` octets of output and the return addresses change nothing that the sites need
 theorem ll_ready_state (Q: wff) (M N A O B C Z K F G S: class) (nk: $ pNat F ∧ pNat K $) (fe: $ pAdd blf_emit_label_frame F = G $) (fl: $ ¬ paLT blc_size_arena G $)

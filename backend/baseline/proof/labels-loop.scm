@@ -7,11 +7,13 @@
 		(only (backend baseline proof regs-calls) not-below field-area)
 		(only (backend baseline proof regs-adds) rule stated-as)
 		(only (backend baseline proof labels-writes) field-low field-nats field-end)
+		(prefix (only (backend baseline proof labels-still) F) backend/baseline/proof/labels-still:)
 		(prefix (only (backend baseline proof labels-resolve) F) backend/baseline/proof/labels-resolve:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/labels-loop"))
 		(import-unit F backend/baseline/proof/labels-resolve:F)
+		(import-unit F backend/baseline/proof/labels-still:F)
 		(define cat string-append)
 		(define c32 "u100000000")
 		(define w64 "u10000000000000000")
@@ -32,7 +34,6 @@
 
 		# --Where the stores are
 		(rule F ll_stores_at ((O G class) (a set)) "a ∈ ll_stores O G ↔ pNat a ∧ (¬ paLT a O ∧ paLT a (pAdd G u4))" '(:steps (by member)))
-		(theorem F ll_stores_low ((X K O a class)) "((pNat X ∧ pNat K) ∧ (pNat O ∧ pNat a)) ∧ (¬ paLT O (pAdd X K) ∧ paLT a (pAdd X K)) → paLT a O" (proof (by lia :cert ((0 1) (1 1)))))
 		(rule F ll_stores_out ((Q wff) (O G X K class) (bound a set) (n "Q → (pNat X ∧ pNat K) ∧ pNat O") (l "Q → ¬ paLT O (pAdd X K)")) "Q → ya_out (ll_stores O G) X K"
 			`(:steps
 				(m "a ∈ ll_stores O G ↔ pNat a ∧ (¬ paLT a O ∧ paLT a (pAdd G u4))" ll_stores_at) (w "a ∈ ym_window X K ↔ seq_win X K a" ya_in_window)
@@ -41,12 +42,6 @@
 				(h "Q → a ∈ ll_stores O G → ¬ seq_win X K a" (by taut n l m w b c)) (!! ya_out_of a h)))
 		(theorem F ll_stores_site ((O I G a class)) "((pNat O ∧ pNat I) ∧ (pNat G ∧ pNat a)) ∧ ((paLT O I ∧ ¬ paLT G (pAdd I u4)) ∧ (¬ paLT a I ∧ paLT a (pAdd I u8))) → ¬ paLT a O ∧ paLT a (pAdd G u4)"
 			(proof (by lia :cert (((0 1) (2 1)) ((1 1) (3 1))))))
-		(rule F ll_window_nat_at ((X K class) (a set) (bound j set)) "a ∈ ym_window X K → pNat X ∧ pNat K → pNat a"
-			`(:steps
-				(w "a ∈ ym_window X K ↔ seq_win X K a" ya_in_window) (b1 "word_below K j → pNat j" (word_belowNat Lid)) (m "(pNat X ∧ pNat j) ∧ pAdd X j = a → pNat a" ll_win_nat)
-				(k1 "word_below K j ∧ pAdd X j = a → pNat X ∧ pNat K → pNat a" (by taut b1 m)) (k2 "(∃ j (word_below K j ∧ pAdd X j = a)) → pNat X ∧ pNat K → pNat a" (!! eex j k1))
-				(k3 "seq_win X K a → pNat X ∧ pNat K → pNat a" k2) (by taut w k3)))
-		(rule F ll_window_nat ((X K class) (a set)) "a ∈ ym_window X K → pNat X ∧ pNat K → pNat a" '(!! ll_window_nat_at j))
 		(rule F ll_stores_in ((Q wff) (O G I class) (bound a set) (n "Q → (pNat O ∧ pNat I) ∧ pNat G") (l "Q → paLT O I ∧ ¬ paLT G (pAdd I u4)")) "Q → ym_window I u8 ⊆ ll_stores O G"
 			`(:steps
 				(m "a ∈ ll_stores O G ↔ pNat a ∧ (¬ paLT a O ∧ paLT a (pAdd G u4))" ll_stores_at) (w "a ∈ ym_window I u8 ↔ seq_win I u8 a" ya_in_window) (e8 "pNat u8" ,(bkM-nat 8))

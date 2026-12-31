@@ -1,4 +1,5 @@
 import "labels-resolve.mm0";
+import "labels-still.mm0";
 
 --| The loop `resolve` for the label `X`, whose block starts at the address `Y`, with the output from `O` to `G` of less than 2^31 octets
 --| Its stores: 8 octets at each site, so up to 4 behind the output
