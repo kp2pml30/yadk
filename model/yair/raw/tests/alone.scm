@@ -3,12 +3,12 @@
 		(core file)
 		(core mm1)
 		(prefix (only (model yair raw tests fresh) F) model/yair/raw/tests/fresh:)
-		(prefix (only (model yair raw prefix) F) model/yair/raw/prefix:))
+		(prefix (only (model yair raw actions) F) model/yair/raw/actions:))
 	(export F)
 	(begin
 		(define F (unit "model/yair/raw/tests/alone"))
 		(import-unit F model/yair/raw/tests/fresh:F)
-		(import-unit F model/yair/raw/prefix:F)
+		(import-unit F model/yair/raw/actions:F)
 		(def F local q_here ((P L M B G D C E S N K A H class) (dummy s m h set)) wff #"∃ s ∃ m ∃ h ((s = ym_state G D C E S N K ∧ m = A ∧ h = H) ∧ yq_at P L B M s m h)")
 				(theorem F q_here_sets ((P L M B G D C E S N K A H G2 D2 C2 E2 S2 N2 K2 V J class) (s m h u n j g d c e t i k f l o a1 w r b q z x y set) (bound v g1 d1 c1 e1 k1 x1 y1 s1 m1 h1 u1 n1 j1 w1 i1 q1 z1 s2 m2 h2 q2 z2 set)) #"g = G → d = D → c = C → e = E → t = S → i = N → k = K → f = G2 → l = D2 → o = C2 → a1 = E2 → w = S2 → r = N2 → b = K2 → q = pair N (pair A H) → z = pair N2 (pair V J) → x = pair s (pair m h) → y = pair u (pair n j) → u = ym_state G2 D2 C2 E2 S2 N2 K2 ∧ n = V ∧ j = J → reaches (yq_acts S2) q z → raw_case P L A G D C E S N K u → (s = ym_state G D C E S N K ∧ m = A ∧ h = H) ∧ yq_at P L B M s m h → q_here P L M B G2 D2 C2 E2 S2 N2 K2 V J"
 			(proof
@@ -310,4 +310,109 @@
 				(e #"∃ y related (yq_step P L) (pair s (pair m h)) y → ¬ ym_stuck P L m s" (!! eex y b))
 				(f #"(s = ym_state raw_names0 empty_class empty_class mz empty_class mz raw_rest ∧ m = empty_class ∧ h = mz) ∧ yq_at P L B empty_class s m h → ((s = ym_state raw_names0 empty_class empty_class mz empty_class mz raw_rest ∧ m = empty_class ∧ h = mz) ∧ yq_at P L B empty_class s m h) ∧ ¬ ∃ y related (yq_step P L) (pair s (pair m h)) y" (by taut r c e))
 				(k #"∃ s ∃ m ∃ h ((s = ym_state raw_names0 empty_class empty_class mz empty_class mz raw_rest ∧ m = empty_class ∧ h = mz) ∧ yq_at P L B empty_class s m h) → ∃ s ∃ m ∃ h (((s = ym_state raw_names0 empty_class empty_class mz empty_class mz raw_rest ∧ m = empty_class ∧ h = mz) ∧ yq_at P L B empty_class s m h) ∧ ¬ ∃ y related (yq_step P L) (pair s (pair m h)) y)" (!! eximi s (!! eximi m (!! eximi h f))))
-				(by taut a d k)))))
+				(by taut a d k)))
+		(theorem F q_overwrite_at ((A V X class) (i b set) (hp #"pNat A") (hv #"is_set V")) #"pair i b ∈ (seq_write (adjoin_class empty_class (pair A V)) A (bytes_one X) u1) ↔ i = A ∧ b = X"
+			(proof
+				(a #"bytes_at (seq_write (adjoin_class empty_class (pair A V)) A (bytes_one X) u1) i b ↔ ∃ j (word_below u1 j ∧ pAdd A j = i ∧ bytes_at (bytes_one X) j b) ∨ (¬ seq_win A u1 i ∧ bytes_at (adjoin_class empty_class (pair A V)) i b)" (!! seq_writeAt j))
+				(c #"bytes_at (seq_write (adjoin_class empty_class (pair A V)) A (bytes_one X) u1) i b ↔ pair i b ∈ (seq_write (adjoin_class empty_class (pair A V)) A (bytes_one X) u1)" raw_at_pair)
+				(d #"bytes_at (adjoin_class empty_class (pair A V)) i b ↔ pair i b ∈ (adjoin_class empty_class (pair A V))" raw_at_pair)
+				(e #"pair i b ∈ (adjoin_class empty_class (pair A V)) ↔ i = A ∧ b = V" (rg_one hv))
+				(z #"word_below u1 j → j = mz" raw_only_zero)
+				(p0 #"j = mz → pAdd A j = pAdd A mz" (by congr))
+				(p1 #"pAdd A mz = A" (Tadd02 hp))
+				(p2 #"j = mz → pAdd A j = A" (mEqTrd p0 (La1i p1)))
+				(p #"pAdd A j = A → pAdd A j = i → i = A" (exp (mEqTrd (opsSym anr) anl)))
+				(k #"word_below u1 j ∧ pAdd A j = i ∧ bytes_at (bytes_one X) j b → i = A" (by taut z p2 p))
+				(l #"∃ j (word_below u1 j ∧ pAdd A j = i ∧ bytes_at (bytes_one X) j b) → i = A" (!! eex j k))
+				(f #"pair i b ∈ (seq_write (adjoin_class empty_class (pair A V)) A (bytes_one X) u1) → i = A" (by taut a c d e l))
+				(v #"pNat A → word_below u1 j → pAdd A j = i → (bytes_at (seq_write (adjoin_class empty_class (pair A V)) A (bytes_one X) u1) i b ↔ bytes_at (bytes_one X) j b)" seq_writeIn)
+				(o #"bytes_at (bytes_one X) j b ↔ j = mz ∧ b = X" bytes_oneAt)
+				(g #"pAdd A j = A → i = A → pAdd A j = i" (exp (mEqTrd anl (opsSym anr))))
+				(h #"j = mz → word_below u1 j" raw_zero_below)
+				(n #"pNat A" hp)
+				(r #"j = mz → (pair i b ∈ (seq_write (adjoin_class empty_class (pair A V)) A (bytes_one X) u1) ↔ i = A ∧ b = X)" (by taut f v o p2 g h n c))
+				(ax_mp raw_set0 (!! eex j r))))
+		(theorem F q_overwrite ((A V X class) (hp #"pNat A") (hv #"is_set V") (hx #"is_set X"))
+			#"seq_write (adjoin_class empty_class (pair A V)) A (bytes_one X) u1 = adjoin_class empty_class (pair A X)"
+			(proof
+				(a #"pair i b ∈ (seq_write (adjoin_class empty_class (pair A V)) A (bytes_one X) u1) ↔ i = A ∧ b = X" (q_overwrite_at hp hv))
+				(b0 #"pair i b ∈ adjoin_class empty_class (pair A X) ↔ i = A ∧ b = X" (rg_one hx))
+				(d #"pair i b ∈ (seq_write (adjoin_class empty_class (pair A V)) A (bytes_one X) u1) ↔ pair i b ∈ adjoin_class empty_class (pair A X)" (by taut a b0))
+				(p #"raw_pairs (relationClass x y (∃ j (word_below u1 j ∧ pAdd A j = x ∧ bytes_at (bytes_one X) j y) ∨ (¬ seq_win A u1 x ∧ bytes_at (adjoin_class empty_class (pair A V)) x y)))" (!! raw_rel_all x y))
+				(p0 #"raw_pairs (seq_write (adjoin_class empty_class (pair A V)) A (bytes_one X) u1)" p)
+				(!! raw_same_pairs i b p0 (raw_pairs_adjoin (raw_nat_set hp) hx raw_pairs_none) d)))
+		(theorem F q_written_set () #"is_set raw_written"
+			(proof
+				(e #"raw_written = adjoin_class empty_class (pair u8 u1)" (q_overwrite tu8 raw_set0 raw_set1))
+				(c #"raw_written = adjoin_class empty_class (pair u8 u1) → (is_set raw_written ↔ is_set (adjoin_class empty_class (pair u8 u1)))" (by congr))
+				(s #"is_set (adjoin_class empty_class (pair u8 u1))" (ax_mp empty_is_set ym_adjoin_set))
+				(by taut e c s)))
+		(theorem F q_mem_set () #"is_set raw_mem" '(ax_mp empty_is_set ym_adjoin_set))
+		(theorem F q_store_action ((bound q z set)) #"∃ q ∃ z (q = pair mz (pair raw_mem mz) ∧ z = pair u1 (pair raw_written mz) ∧ reaches (yq_acts raw_actions1) q z)"
+			(proof
+				(v #"value_defined raw_mem u8 ∧ value raw_mem u8 = mz" rg_mem_value)
+				(p #"pair mz raw_wrote ∈ raw_actions1" (raw_last ym_pair_set))
+				(a #"value_defined raw_mem u8 → yq_act raw_wrote raw_mem mz raw_written mz" (yq_octet_write raw_set8 raw_set1))
+				(e #"ms mz = u1" (by lia))
+				(r #"pair mz raw_wrote ∈ raw_actions1 ∧ yq_act raw_wrote raw_mem mz raw_written mz → ∃ q ∃ z (q = pair mz (pair raw_mem mz) ∧ z = pair u1 (pair raw_written mz) ∧ reaches (yq_acts raw_actions1) q z)" (!! yq_one q z raw_set0 ym_action_set q_mem_set raw_set0 q_written_set raw_set0 e))
+				(by taut v p a r)))
+		(theorem F q_load_action ((bound q z set)) #"∃ q ∃ z (q = pair u1 (pair raw_written mz) ∧ z = pair u2 (pair raw_written mz) ∧ reaches (yq_acts raw_actions) q z)"
+			(proof
+				(v #"value_defined raw_written u8 ∧ value raw_written u8 = u1" (!! q_written c i j b))
+				(w #"value_defined raw_written u8 → pair u8 (value raw_written u8) ∈ raw_written" value_result)
+				(c0 #"value raw_written u8 = u1 → (pair u8 (value raw_written u8) ∈ raw_written ↔ pair u8 u1 ∈ raw_written)" (by congr))
+				(p #"pair u1 raw_read ∈ raw_actions" (raw_last ym_pair_set))
+				(a #"value_defined raw_written u8 ∧ pair u8 u1 ∈ raw_written → yq_act raw_read raw_written mz raw_written mz" (yq_octet_read raw_set8 raw_set1))
+				(e #"ms u1 = u2" (by lia))
+				(r #"pair u1 raw_read ∈ raw_actions ∧ yq_act raw_read raw_written mz raw_written mz → ∃ q ∃ z (q = pair u1 (pair raw_written mz) ∧ z = pair u2 (pair raw_written mz) ∧ reaches (yq_acts raw_actions) q z)" (!! yq_one q z raw_set1 ym_action_set q_written_set raw_set0 q_written_set raw_set0 e))
+				(by taut v w c0 p a r)))
+		(theorem F q_advance ((P L M B G D C E S N K A H G2 D2 C2 E2 S2 N2 K2 V J class) (Q wff) (bound u q z set) (hg #"is_set G") (hd #"is_set D") (hc #"is_set C") (he #"is_set E") (ht #"is_set S") (hn #"is_set N") (hk #"is_set K") (hf #"is_set G2") (hl #"is_set D2") (ho #"is_set C2") (ha #"is_set E2") (hw #"is_set S2") (hr #"is_set N2") (hb #"is_set K2")  (hv #"is_set V") (hj #"is_set J") (hh #"u = ym_state G2 D2 C2 E2 S2 N2 K2 → Q → raw_case P L A G D C E S N K u")) #"∃ q ∃ z (q = pair N (pair A H) ∧ z = pair N2 (pair V J) ∧ reaches (yq_acts S2) q z) → q_here P L M B G D C E S N K A H → Q → q_here P L M B G2 D2 C2 E2 S2 N2 K2 V J"
+			'(!! q_here_next u n j s m h g d c e t i k f l o a1 w r b q z x y v g1 d1 c1 e1 k1 x1 y1 s1 m1 h1 uu1 n1 j1 w1 i1 q1 z1 s2 m2 h2 q2 z2 hg hd hc he ht hn hk hf hl ho ha hw hr hb hv hj hh))
+		(theorem F q_at_store ((P L B class))
+			#"q_here P L raw_mem B raw_names0 empty_class empty_class mz empty_class mz raw_rest raw_mem mz → q_here P L raw_mem B raw_names0 empty_class empty_class mz raw_actions1 u1 (yb_let u2 (ym_load mz u1 u1 ord_na) raw_tail) raw_written mz"
+			(proof
+				(f #"value_defined raw_mem u8 → raw_stores raw_mem raw_names0 empty_class empty_class mz u1 u1 u1 ord_na u8 u1 (bytes_one raw_wrote) u1" raw_stores_here)
+				(a #"u = ym_state raw_names0 empty_class empty_class mz (bytes_cat empty_class mz (bytes_one raw_wrote)) (pAdd mz u1) (yb_let u2 (ym_load mz u1 u1 ord_na) raw_tail) → raw_stores raw_mem raw_names0 empty_class empty_class mz u1 u1 u1 ord_na u8 u1 (bytes_one raw_wrote) u1 → ym_do_step raw_mem raw_names0 empty_class empty_class mz empty_class mz (ym_store mz u1 u1 u1 ord_na) (yb_let u2 (ym_load mz u1 u1 ord_na) raw_tail) u"
+					(raw_do_store raw_set0 raw_set1 raw_set1 raw_set1 raw_set0 raw_set8 raw_set1 (raw_one_set ym_action_set) raw_set1))
+				(b #"ym_do_step raw_mem raw_names0 empty_class empty_class mz empty_class mz (ym_store mz u1 u1 u1 ord_na) (yb_let u2 (ym_load mz u1 u1 ord_na) raw_tail) u → raw_case P L raw_mem raw_names0 empty_class empty_class mz empty_class mz (yb_do (ym_store mz u1 u1 u1 ord_na) (yb_let u2 (ym_load mz u1 u1 ord_na) raw_tail)) u" (raw_case_do raw_pr_set raw_pr_set))
+				(e1 #"bytes_cat empty_class mz (bytes_one raw_wrote) = raw_actions1" (raw_cat_one pZeroNat ym_action_set raw_pairs_none))
+				(e2 #"pAdd mz u1 = u1" (by lia))
+				(r #"T. → ym_state raw_names0 empty_class empty_class mz (bytes_cat empty_class mz (bytes_one raw_wrote)) (pAdd mz u1) (yb_let u2 (ym_load mz u1 u1 ord_na) raw_tail) = ym_state raw_names0 empty_class empty_class mz raw_actions1 u1 (yb_let u2 (ym_load mz u1 u1 ord_na) raw_tail)" (by congr))
+				(t #"u = ym_state raw_names0 empty_class empty_class mz raw_actions1 u1 (yb_let u2 (ym_load mz u1 u1 ord_na) raw_tail) → ym_state raw_names0 empty_class empty_class mz (bytes_cat empty_class mz (bytes_one raw_wrote)) (pAdd mz u1) (yb_let u2 (ym_load mz u1 u1 ord_na) raw_tail) = ym_state raw_names0 empty_class empty_class mz raw_actions1 u1 (yb_let u2 (ym_load mz u1 u1 ord_na) raw_tail) → u = ym_state raw_names0 empty_class empty_class mz (bytes_cat empty_class mz (bytes_one raw_wrote)) (pAdd mz u1) (yb_let u2 (ym_load mz u1 u1 ord_na) raw_tail)" (exp (mEqTrd anl (opsSym anr))))
+				(h #"u = ym_state raw_names0 empty_class empty_class mz raw_actions1 u1 (yb_let u2 (ym_load mz u1 u1 ord_na) raw_tail) → value_defined raw_mem u8 → raw_case P L raw_mem raw_names0 empty_class empty_class mz empty_class mz (yb_do (ym_store mz u1 u1 u1 ord_na) (yb_let u2 (ym_load mz u1 u1 ord_na) raw_tail)) u" (by taut f a b r t))
+				(v #"value_defined raw_mem u8 ∧ value raw_mem u8 = mz" rg_mem_value)
+				(act #"∃ q ∃ z (q = pair mz (pair raw_mem mz) ∧ z = pair u1 (pair raw_written mz) ∧ reaches (yq_acts raw_actions1) q z)" (!! q_store_action q z))
+				(go #"∃ q ∃ z (q = pair mz (pair raw_mem mz) ∧ z = pair u1 (pair raw_written mz) ∧ reaches (yq_acts raw_actions1) q z) → q_here P L raw_mem B raw_names0 empty_class empty_class mz empty_class mz raw_rest raw_mem mz → value_defined raw_mem u8 → q_here P L raw_mem B raw_names0 empty_class empty_class mz raw_actions1 u1 (yb_let u2 (ym_load mz u1 u1 ord_na) raw_tail) raw_written mz"
+					(!! q_advance u q z raw_is0 empty_is_set empty_is_set raw_set0 empty_is_set raw_set0 raw_pr_set raw_is0 empty_is_set empty_is_set raw_set0 raw_isa1 raw_set1 raw_pr_set q_written_set raw_set0 h))
+				(by taut v act go)))
+		(theorem F q_at_load ((P L B class))
+			#"q_here P L raw_mem B raw_names0 empty_class empty_class mz raw_actions1 u1 (yb_let u2 (ym_load mz u1 u1 ord_na) raw_tail) raw_written mz → q_here P L raw_mem B raw_names3 raw_deps1 empty_class mz raw_actions u2 raw_tail raw_written mz"
+			(proof
+				(f #"value_defined raw_written u8 → raw_loads raw_written raw_names0 empty_class empty_class mz u1 u1 ord_na u8 u1 (bytes_one raw_read) u1" raw_loads_here)
+				(a #"u = ym_state (yb_set raw_names0 u2 (pr (yb_bv (pMul u8 u1)) u1)) (ym_deps_set empty_class u2 (ym_new u1 u1)) empty_class mz (bytes_cat raw_actions1 u1 (bytes_one raw_read)) (pAdd u1 u1) raw_tail → raw_loads raw_written raw_names0 empty_class empty_class mz u1 u1 ord_na u8 u1 (bytes_one raw_read) u1 → ym_let_step P L raw_written raw_names0 empty_class empty_class mz raw_actions1 u1 u2 (ym_load mz u1 u1 ord_na) raw_tail u"
+					(raw_let_load raw_set0 raw_set1 raw_set1 raw_set0 raw_set8 raw_set1 (raw_one_set ym_action_set) raw_set1))
+				(b #"ym_let_step P L raw_written raw_names0 empty_class empty_class mz raw_actions1 u1 u2 (ym_load mz u1 u1 ord_na) raw_tail u → raw_case P L raw_written raw_names0 empty_class empty_class mz raw_actions1 u1 (yb_let u2 (ym_load mz u1 u1 ord_na) raw_tail) u" (raw_case_let raw_set2 raw_pr_set raw_pr_set))
+				(w #"pMul u8 u1 = u8" raw_width)
+				(g1 #"T. → yb_set raw_names0 u2 (pr (yb_bv (pMul u8 u1)) u1) = yb_set raw_names0 u2 (pr (yb_bv u8) u1)" (by congr))
+				(g2 #"yb_set raw_names0 u2 (pr (yb_bv u8) u1) = raw_names3" (raw_set_new raw_set2 raw_pr_set raw_ps0 raw_new2))
+				(g3 #"yb_set raw_names0 u2 (pr (yb_bv (pMul u8 u1)) u1) = raw_names3" (ax_mp tru (mEqTrd g1 (La1i g2))))
+				(e0 #"ym_deps_set empty_class u2 (ym_new u1 u1) = raw_deps1" (raw_deps_one raw_set2 raw_set1 raw_new_one raw_pairs_none raw_absent_none))
+				(e1 #"bytes_cat raw_actions1 u1 (bytes_one raw_read) = raw_actions" (raw_cat_one tu1 ym_action_set raw_psa1))
+				(e2 #"pAdd u1 u1 = u2" (by lia))
+				(r #"T. → ym_state (yb_set raw_names0 u2 (pr (yb_bv (pMul u8 u1)) u1)) (ym_deps_set empty_class u2 (ym_new u1 u1)) empty_class mz (bytes_cat raw_actions1 u1 (bytes_one raw_read)) (pAdd u1 u1) raw_tail = ym_state raw_names3 raw_deps1 empty_class mz raw_actions u2 raw_tail" (by congr))
+				(t #"u = ym_state raw_names3 raw_deps1 empty_class mz raw_actions u2 raw_tail → ym_state (yb_set raw_names0 u2 (pr (yb_bv (pMul u8 u1)) u1)) (ym_deps_set empty_class u2 (ym_new u1 u1)) empty_class mz (bytes_cat raw_actions1 u1 (bytes_one raw_read)) (pAdd u1 u1) raw_tail = ym_state raw_names3 raw_deps1 empty_class mz raw_actions u2 raw_tail → u = ym_state (yb_set raw_names0 u2 (pr (yb_bv (pMul u8 u1)) u1)) (ym_deps_set empty_class u2 (ym_new u1 u1)) empty_class mz (bytes_cat raw_actions1 u1 (bytes_one raw_read)) (pAdd u1 u1) raw_tail" (exp (mEqTrd anl (opsSym anr))))
+				(h #"u = ym_state raw_names3 raw_deps1 empty_class mz raw_actions u2 raw_tail → value_defined raw_written u8 → raw_case P L raw_written raw_names0 empty_class empty_class mz raw_actions1 u1 (yb_let u2 (ym_load mz u1 u1 ord_na) raw_tail) u" (by taut f a b r t))
+				(v #"value_defined raw_written u8 ∧ value raw_written u8 = u1" (!! q_written c i j b0))
+				(act #"∃ q ∃ z (q = pair u1 (pair raw_written mz) ∧ z = pair u2 (pair raw_written mz) ∧ reaches (yq_acts raw_actions) q z)" (!! q_load_action q z))
+				(go #"∃ q ∃ z (q = pair u1 (pair raw_written mz) ∧ z = pair u2 (pair raw_written mz) ∧ reaches (yq_acts raw_actions) q z) → q_here P L raw_mem B raw_names0 empty_class empty_class mz raw_actions1 u1 (yb_let u2 (ym_load mz u1 u1 ord_na) raw_tail) raw_written mz → value_defined raw_written u8 → q_here P L raw_mem B raw_names3 raw_deps1 empty_class mz raw_actions u2 raw_tail raw_written mz"
+					(!! q_advance u q z raw_is0 empty_is_set empty_is_set raw_set0 raw_isa1 raw_set1 raw_pr_set raw_is3 raw_isd1 empty_is_set raw_set0 raw_isa raw_set2 raw_pr_set q_written_set raw_set0 h))
+				(by taut v act go)))
+		(theorem F pub raw_store_load ((bound s m h set))
+			#"∃ s ∃ m ∃ h ((s = ym_state (adjoin_class raw_names0 (pair u2 (pr (yb_bv u8) u1))) (adjoin_class empty_class (pair u2 u1)) empty_class mz raw_actions u2 (yb_let (Tb1 u1) (yb_eq u2 u1) (yb_branch (Tb1 u1) mz mz)) ∧ m = seq_write raw_mem u8 (bytes_one u1) u1 ∧ h = mz) ∧ yq_at (raw_prog raw_block) raw_layout mz raw_mem s m h)"
+			(proof
+				(p #"pr mz (pr mz raw_block) ∈ raw_prog raw_block" rg_prog_has)
+				(a #"pr mz (pr mz raw_block) ∈ raw_prog raw_block → q_here (raw_prog raw_block) raw_layout raw_mem mz raw_names0 empty_class empty_class mz empty_class mz raw_rest raw_mem mz" (q_at_rest q_mem_set))
+				(b #"q_here (raw_prog raw_block) raw_layout raw_mem mz raw_names0 empty_class empty_class mz empty_class mz raw_rest raw_mem mz → q_here (raw_prog raw_block) raw_layout raw_mem mz raw_names0 empty_class empty_class mz raw_actions1 u1 (yb_let u2 (ym_load mz u1 u1 ord_na) raw_tail) raw_written mz" q_at_store)
+				(c #"q_here (raw_prog raw_block) raw_layout raw_mem mz raw_names0 empty_class empty_class mz raw_actions1 u1 (yb_let u2 (ym_load mz u1 u1 ord_na) raw_tail) raw_written mz → q_here (raw_prog raw_block) raw_layout raw_mem mz raw_names3 raw_deps1 empty_class mz raw_actions u2 raw_tail raw_written mz" q_at_load)
+				(d #"q_here (raw_prog raw_block) raw_layout raw_mem mz raw_names3 raw_deps1 empty_class mz raw_actions u2 raw_tail raw_written mz → ∃ s ∃ m ∃ h ((s = ym_state (adjoin_class raw_names0 (pair u2 (pr (yb_bv u8) u1))) (adjoin_class empty_class (pair u2 u1)) empty_class mz raw_actions u2 (yb_let (Tb1 u1) (yb_eq u2 u1) (yb_branch (Tb1 u1) mz mz)) ∧ m = seq_write raw_mem u8 (bytes_one u1) u1 ∧ h = mz) ∧ yq_at (raw_prog raw_block) raw_layout mz raw_mem s m h)" Lid)
+				(by taut p a b c d)))))
