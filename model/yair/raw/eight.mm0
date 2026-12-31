@@ -1,0 +1,4 @@
+import "changes.mm0";
+
+--| 8 octets are those of a word
+theorem ya_word_of (S: class) {x: set}: $ bytes_seq S u8 → ∃ x (yb_bits u40 x ∧ S = mem_raw_le u8 x) $;
