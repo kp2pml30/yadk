@@ -5,11 +5,13 @@
 		(only (backend baseline proof walk) walks walk-specs walk-theorems walks-text)
 		(only (backend baseline proof rank-0) rank-0 rank-0-blocks)
 		(prefix (only (backend baseline proof calls) F) backend/baseline/proof/calls:)
+		(prefix (only (backend baseline proof octets) F) backend/baseline/proof/octets:)
 		(prefix (only (backend baseline proof code) F) backend/baseline/proof/code:))
 	(export F mm0)
 	(begin
 		(define F (unit "backend/baseline/proof/walk-control"))
 		(import-unit F backend/baseline/proof/calls:F)
+		(import-unit F backend/baseline/proof/octets:F)
 		(import-unit F backend/baseline/proof/code:F)
 		(define groups
 			'(("Written by `../tests/walks.sh` from walk-control.scm\n--| Loads and stores"
@@ -39,4 +41,4 @@
 				("The end of the output"
 					"sink-finish" "to-a-page" "sink-finish-entries+47" "sink-finish+94" "sink-finish+89" "sink-finish+84" "sink-finish+80")))
 		(define F (walks F "ywc" (walk-specs "yw" rank-0 rank-0-blocks groups)))
-		(define mm0 (walks-text F '("calls.mm0" "code.mm0") (walk-theorems "yw" groups)))))
+		(define mm0 (walks-text F '("calls.mm0" "octets.mm0" "code.mm0") (walk-theorems "yw" groups)))))

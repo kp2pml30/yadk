@@ -1,0 +1,9 @@
+import "steps.mm0";
+
+--| What is left of a word where a store has its last octets
+--| The first `K` octets of `M` at `R` are those of the word `W` of 8 octets
+def yw_low (M R K W: class) (.i .b: set): wff = $ pNat R ∧ ∀ i ∀ b (word_below K i → (pr (pAdd R i) b ∈ M ↔ pr i b ∈ mem_raw_le u8 W)) $;
+theorem yz_low (Q: wff) (M R K W: class) (n: $ pNat K $) (k: $ ¬ paLT u8 K $) (h: $ Q → ya_word M R u8 W $): $ Q → yw_low M R K W $;
+theorem yz_low_less (Q: wff) (M R K W L: class) (n: $ pNat K ∧ pNat L $) (k: $ ¬ paLT K L $) (h: $ Q → yw_low M R K W $): $ Q → yw_low M R L W $;
+theorem yz_low_same (Q: wff) (M N S R K W: class) (h: $ Q → ya_same_but M N S $) (o: $ Q → ya_out S R K $) (w: $ Q → yw_low M R K W $): $ Q → yw_low N R K W $;
+theorem yz_name_low (Q: wff) (M R K W: class) (x: set) (h: $ Q → yw_low M R K W $): $ Q ∧ x = M → yw_low x R K W $;

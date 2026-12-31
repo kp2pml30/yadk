@@ -1,4 +1,5 @@
 import "calls.mm0";
+import "octets.mm0";
 import "code.mm0";
 
 --| Written by `../tests/walks.sh` from walk-places.scm
@@ -60,7 +61,7 @@ theorem yw_emit_constant (Q: wff) (P L I F E M H A X2 X3 Pos: class) {n: set} (h
   (w13: $ Q ∧ ¬ paLT X3 u100000000 → ya_word M (pAdd A blf_pos) u8 Pos $)
   (r14: $ Q ∧ ¬ paLT X3 u100000000 → ya_area M Pos (Tb0 (Tb1 u2)) $)
   (o15: $ Q ∧ ¬ paLT X3 u100000000 → ya_apart Pos (Tb0 (Tb1 u2)) A blc_size_arena $)
-  (to_emit_constant_7_16: $ (Q ∧ ¬ paLT X3 u100000000) ∧ (yi_memory n ∧ (ya_same_but M n (union_class (ym_window (pAdd A blf_pos) u8) (union_class (ym_window Pos (Tb0 (Tb1 u2))) empty_class)) ∧ (ya_word n (pAdd Pos u2) u8 X3 ∧ ya_word n (pAdd A blf_pos) u8 (pAdd Pos (Tb0 (Tb1 u2)))))) → pair bln_emit_constant_7 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair n H)) ∈ I $):
+  (to_emit_constant_7_16: $ (Q ∧ ¬ paLT X3 u100000000) ∧ (yi_memory n ∧ (ya_same_but M n (union_class (ym_window (pAdd A blf_pos) u8) (union_class (ym_window Pos (Tb0 (Tb1 u2))) empty_class)) ∧ (ya_word n (pAdd Pos u2) u8 X3 ∧ (ya_word n (pAdd A blf_pos) u8 (pAdd Pos (Tb0 (Tb1 u2))) ∧ yw_low n Pos u2 (yw_add u40 (yw_add u40 (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (yw_lshr u40 (Tb1 u1) X2)) (pMul (pAdd (yw_trunc u40 (Tb1 u1) X2) (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u2))))))) u100)))))) → pair bln_emit_constant_7 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair n H)) ∈ I $):
   $ Q → yi_body P L I F E blb_emit_constant M H $;
 theorem yw_emit_constant_27 (Q: wff) (P L I F E M H A X2 X3 Pos: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
@@ -323,7 +324,7 @@ theorem yw_narrow (Q: wff) (P L I F E M H A X2 X3 Pos: class) {n: set} (has: $ b
   (w8: $ Q ∧ paLT X3 u40 → ya_word M (pAdd A blf_pos) u8 Pos $)
   (r9: $ Q ∧ paLT X3 u40 → ya_area M Pos (Tb0 (Tb0 (Tb1 u1))) $)
   (o10: $ Q ∧ paLT X3 u40 → ya_apart Pos (Tb0 (Tb0 (Tb1 u1))) A blc_size_arena $)
-  (to_narrow_7_11: $ (Q ∧ paLT X3 u40) ∧ (yi_memory n ∧ (ya_same_but M n (union_class (ym_window (pAdd A blf_pos) u8) (union_class (ym_window Pos (Tb0 (Tb0 (Tb1 u1)))) empty_class)) ∧ (ya_word n (pAdd Pos u4) u8 (yw_add u40 (yw_add u40 (yw_add u40 (yw_add u40 (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (yw_lshr u40 (Tb1 u1) X2)) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))))) (pMul (pAdd (pAdd (pMul (yw_trunc u40 (Tb1 u1) (Tb1 u2)) u8) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))) (yw_trunc u40 (Tb1 u1) X2)) u10000)) (yw_shl u40 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) (yw_sub u40 u40 X3))) ∧ ya_word n (pAdd A blf_pos) u8 (pAdd Pos u8)))) → pair bln_narrow_7 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair n H)) ∈ I $)
+  (to_narrow_7_11: $ (Q ∧ paLT X3 u40) ∧ (yi_memory n ∧ (ya_same_but M n (union_class (ym_window (pAdd A blf_pos) u8) (union_class (ym_window Pos (Tb0 (Tb0 (Tb1 u1)))) empty_class)) ∧ (ya_word n (pAdd Pos u4) u8 (yw_add u40 (yw_add u40 (yw_add u40 (yw_add u40 (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (yw_lshr u40 (Tb1 u1) X2)) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))))) (pMul (pAdd (pAdd (pMul (yw_trunc u40 (Tb1 u1) (Tb1 u2)) u8) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))) (yw_trunc u40 (Tb1 u1) X2)) u10000)) (yw_shl u40 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) (yw_sub u40 u40 X3))) ∧ (ya_word n (pAdd A blf_pos) u8 (pAdd Pos u8) ∧ yw_low n Pos u4 (yw_add u40 (yw_add u40 (yw_add u40 (yw_add u40 (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (yw_lshr u40 (Tb1 u1) X2)) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))))) (pMul (pAdd (pAdd (pMul (yw_trunc u40 (Tb1 u1) u4) u8) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))) (yw_trunc u40 (Tb1 u1) X2)) u10000)) (yw_shl u40 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) (yw_sub u40 u40 X3))))))) → pair bln_narrow_7 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair n H)) ∈ I $)
   (to_narrow_7_12: $ Q ∧ ¬ paLT X3 u40 → pair bln_narrow_7 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_narrow M H $;
 theorem yw_narrow_7 (Q: wff) (P L I F E M H A Narrow_frame B1: class) {n: set} (has: $ blb_has P $)

@@ -5,11 +5,13 @@
 		(only (backend baseline proof walk) walks walk-specs walk-theorems walks-text)
 		(only (backend baseline proof rank-0) rank-0 rank-0-blocks)
 		(prefix (only (backend baseline proof calls) F) backend/baseline/proof/calls:)
+		(prefix (only (backend baseline proof octets) F) backend/baseline/proof/octets:)
 		(prefix (only (backend baseline proof code) F) backend/baseline/proof/code:))
 	(export F mm0)
 	(begin
 		(define F (unit "backend/baseline/proof/walk-start"))
 		(import-unit F backend/baseline/proof/calls:F)
+		(import-unit F backend/baseline/proof/octets:F)
 		(import-unit F backend/baseline/proof/code:F)
 		(define groups
 			'(("Written by `../tests/walks.sh` from walk-start.scm\n--| The input, and the memory for the arena and the output"
@@ -22,4 +24,4 @@
 				("The head of the ELF"
 					"compile+1331" "compile+1330" "compile+1252" "head")))
 		(define F (walks F "ywb" (walk-specs "yw" rank-0 rank-0-blocks groups)))
-		(define mm0 (walks-text F '("calls.mm0" "code.mm0") (walk-theorems "yw" groups)))))
+		(define mm0 (walks-text F '("calls.mm0" "octets.mm0" "code.mm0") (walk-theorems "yw" groups)))))

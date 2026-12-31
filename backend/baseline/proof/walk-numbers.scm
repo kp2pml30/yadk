@@ -5,11 +5,13 @@
 		(only (backend baseline proof walk) walks walk-specs walk-theorems walks-text)
 		(only (backend baseline proof rank-0) rank-0 rank-0-blocks)
 		(prefix (only (backend baseline proof calls) F) backend/baseline/proof/calls:)
+		(prefix (only (backend baseline proof octets) F) backend/baseline/proof/octets:)
 		(prefix (only (backend baseline proof code) F) backend/baseline/proof/code:))
 	(export F mm0)
 	(begin
 		(define F (unit "backend/baseline/proof/walk-numbers"))
 		(import-unit F backend/baseline/proof/calls:F)
+		(import-unit F backend/baseline/proof/octets:F)
 		(import-unit F backend/baseline/proof/code:F)
 		(define groups
 			'(("Written by `../tests/walks.sh` from walk-numbers.scm\n--| Constants, addresses of blocks, and an item without code"
@@ -35,4 +37,4 @@
 					"sink-sext" "sink-sext+53" "sink-sext+48" "sink-sext+43" "sink-zext" "sink-to-word" "sink-to-code" "copy" "copy+85" "copy+54" "copy+45" "copy+40" "copy+80"
 					"sink-trunc" "sink-trunc+66" "sink-trunc+57" "sink-trunc+52" "sink-trunc+47")))
 		(define F (walks F "ywu" (walk-specs "yw" rank-0 rank-0-blocks groups)))
-		(define mm0 (walks-text F '("calls.mm0" "code.mm0") (walk-theorems "yw" groups)))))
+		(define mm0 (walks-text F '("calls.mm0" "octets.mm0" "code.mm0") (walk-theorems "yw" groups)))))

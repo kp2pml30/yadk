@@ -1,4 +1,5 @@
 import "calls.mm0";
+import "octets.mm0";
 import "code.mm0";
 
 --| Written by `../tests/walks.sh` from walk-next.scm

@@ -11,10 +11,18 @@
 #   r* an area that isn't known          o* 2 windows of different areas are apart          b* the sum of an address and a constant has no carry
 #   links                                L has a word for each block, if the block takes the address of one
 #   to_BLOCK*, to_exit*                  the state at an end is in I or in F, for each memory `n` with the words of the path which is as M elsewhere
-# The unit has to import `lists` and `code`. It gets theorems PREFIX_* on the numbers that occur
+#   w*                                   a word that the block loads from M at first is a variable, or the number that `fixed` has
+#   i*                                   such a word is an address inside a field of the arena
+#   t*                                   the word that L has for a block is that of a block with these types
+#   to_word_*                            as to_BLOCK*, at a jump to a word: for each block that the word is of
+# OPTIONS are (fixed (NAME . NUMBER) ...) for fields of the arena and variables with 1 value, (insides (VARIABLE . PLACE) ...) for words that are addresses in the arena, and
+# (alias . ask), `keep` or `forget`: where a store may change a known word, `ask` has a hypothesis that it doesn't if the areas are different and forgets the word if not
 #
-# A walk goes twice over a block. The 1st one collects the accesses, as the hypotheses on areas are to say all that a part without a branch needs. A state is an ff: what
-# is known are facts `Q → STATEMENT`, which are made valid for a later point, i.e. more conditions, names or stores, only when they are used there
+# The unit has to import `calls`, `octets` and `code`. It gets theorems PREFIX_* on the numbers that occur
+#
+# A walk goes over a block until the accesses and the bounds that it wants stay the same, and then once for the proof, as the hypotheses on areas are to say all that a part
+# without a branch needs. A state is an ff: what is known are facts `Q → STATEMENT`, which are made valid for a later point, i.e. more conditions, names or stores, only when
+# they are used there
 (define-library (backend baseline proof walk)
 	(import (owl toplevel)
 		(core file)
@@ -411,19 +419,19 @@
 			(if (or (and (arena? st x) (not (arena? st y))) (and (given? (at y 0) (at x 0) w v) (not (given? (at x 0) (at y 0) v w))))
 				(lets ((st o (by-1-hypothesis st y S J C D q x R I A B p))) (values st (app 'ya_apart_swap (list (Q st) S (num J) R (num I)) o)))
 				(by-1-hypothesis st x R I A B p y S J C D q)))
-		# the K octets at S, which stores changed, and the 8 octets at V are apart. It is #false if they aren't, and if that needs a hypothesis and not ASK?
-		(define (apart st s K v ask?)
+		# the K octets at S, which stores changed, and the L octets at V are apart. It is #false if they aren't, and if that needs a hypothesis and not ASK?
+		(define (apart st s K v L ask?)
 			(lets
 				((a (at s 1)) (b (at v 1)) (same (eq? (at a 0) (at b 0))) (far (not same)) (st p A B (off st s far)) (st q C D (off st v far))
 					(x (if far (root a) a)) (y (if far (root b) b)) (R (value-term s)) (S (value-term v)))
 				(define (below R K A B p S L C D q)
 					(app 'ya_apart_off (list (Q st) R (num K) S (num L) (at x 1) (num A) (num B) (num C) (num D) (num (+ B K))) (nums 'nat2 K L) (nums 'add B K) (nums 'ge C (+ B K)) p q))
 				(cond
-					((and (eq? (at x 0) (at y 0)) (<= (+ B K) C)) (values st (below R K A B p S 8 C D q)))
-					((and (eq? (at x 0) (at y 0)) (<= (+ D 8) A)) (values st (app 'ya_apart_swap (list (Q st) S (num 8) R (num K)) (below S 8 C D q R K A B p))))
+					((and (eq? (at x 0) (at y 0)) (<= (+ B K) C)) (values st (below R K A B p S L C D q)))
+					((and (eq? (at x 0) (at y 0)) (<= (+ D L) A)) (values st (app 'ya_apart_swap (list (Q st) S (num L) R (num K)) (below S L C D q R K A B p))))
 					((or same (not ask?) (eq? (get st 'alias 'ask) 'forget) (and (eq? (at x 0) (at y 0)) (not (eq? (get st 'alias 'ask) 'keep)))) (values st #false))
-					((eq? (at x 0) (at y 0)) (lets ((st p A B (off st s #false)) (st q C D (off st v #false))) (by-hypothesis st a R K A B p b S 8 C D q)))
-					(else (by-hypothesis st x R K A B p y S 8 C D q)))))
+					((eq? (at x 0) (at y 0)) (lets ((st p A B (off st s #false)) (st q C D (off st v #false))) (by-hypothesis st a R K A B p b S L C D q)))
+					(else (by-hypothesis st x R K A B p y S L C D q)))))
 
 		# --Groups of stores: the 2^K ones from A on, where A is a multiple of 2^K, change a few windows. So a word is carried over N stores in about log N steps
 		# A window is #(ATOM LOW SIZE DENSE?), where DENSE? is whether no 64 octets of it are without a store
@@ -464,22 +472,22 @@
 				(else
 					(lets ((st ws p (group st a (- k 1))) (st vs q (group st (+ a half) (- k 1))) (us (hulls (append ws vs))) (st i (into st ws us)) (st j (into st vs us)))
 						(done st us (app 'yz_same_into (list (Q st) (memory-at st a) (memory-at st (+ a half)) (memory-at st (+ a half half)) (union-of ws) (union-of vs) (union-of us)) p q i j))))))
-		# the 8 octets at V are apart from each of the windows WS: `ya_out`, or #false
-		(define (outside st ws v ask?)
+		# the L octets at V are apart from each of the windows WS: `ya_out`, or #false
+		(define (outside st ws v L ask?)
 			(define (hopeless? w)
 				(let ((a (at w 0)) (b (at v 1)))
 					(cond
-						((eq? (at a 0) (at b 0)) (and (< (at w 1) (+ (at v 2) 8)) (< (at v 2) (+ (at w 1) (at w 2)))))
+						((eq? (at a 0) (at b 0)) (and (< (at w 1) (+ (at v 2) L)) (< (at v 2) (+ (at w 1) (at w 2)))))
 						((eq? (at (root a) 0) (at (root b) 0)) #false)
 						(else (not (or ask? (at w 3)))))))
 			(cond
 				((any hopeless? ws) (values st #false))
-				((null? ws) (values st (app 'ya_out_none (list (Q st) (value-term v) (num 8)))))
+				((null? ws) (values st (app 'ya_out_none (list (Q st) (value-term v) (num L)))))
 				(else
-				(lets ((w (car ws)) (s (plus (at w 0) (at w 1))) (st p (apart st s (at w 2) v (or ask? (at w 3)))))
-					(if (not p) (values st #false)
-						(lets ((st q (outside st (cdr ws) v ask?)))
-							(values st (and q (app 'ya_out_and (list (Q st) (union-of (cdr ws)) (value-term v) (num 8) (value-term s) (num (at w 2))) p q)))))))))
+					(lets ((w (car ws)) (s (plus (at w 0) (at w 1))) (st p (apart st s (at w 2) v L (or ask? (at w 3)))))
+						(if (not p) (values st #false)
+							(lets ((st q (outside st (cdr ws) v L ask?)))
+								(values st (and q (app 'ya_out_and (list (Q st) (union-of (cdr ws)) (value-term v) (num L) (value-term s) (num (at w 2))) p q)))))))))
 
 		# --Names
 		(define (name-key x) (sym "x" (dec x)))
@@ -624,9 +632,9 @@
 												(values (push (push (know st (key id "o") off h) 'inside id) 'atoms c) w (plus c 0) p stmt)))
 										((not (and b (kind? u 'const) (>= (car b) (at u 1)))) (values st w z p stmt))
 										(else
-										(lets ((k (at u 1)) (st L U r (value-range st v)) (A (- L k)) (B (- U k)))
-											(values (know-range st (at z 1) A B (app 'yz_range_sub (append args (list (num L) (num U) (num A) (num B))) (nums 'nat2 A B) (nums 'add A k) (nums 'add B k) r ba bb))
-												w z p stmt))))))))
+											(lets ((k (at u 1)) (st L U r (value-range st v)) (A (- L k)) (B (- U k)))
+												(values (know-range st (at z 1) A B (app 'yz_range_sub (append args (list (num L) (num U) (num A) (num B))) (nums 'nat2 A B) (nums 'add A k) (nums 'add B k) r ba bb))
+													w z p stmt))))))))
 					((bLshrBy)
 						(lets
 							((_ (if (= w 64) #true (error "walk: a shift by a value, of other bits than 64: " w))) (t (list 'yw_lshr W (list 'yw_mod S W) R)) (stmt (list 'yv_lshrBy W R S t))
@@ -680,18 +688,20 @@
 					(else (error "walk: no step for " op)))))
 
 		# --Loads and stores. `words` are the words that are known, the last one first: (ATOM-ID N VALUE KEY), and `word-at` has for KEY the store before which it is one
-		# st and the proof of the word KEY at V now, or #false if a store may have changed it
+		# st and the proof of the word KEY at V now, or of its first octets, or #false if a store may have changed them
 		(define (word-now st v k)
 			(define now (get st 'stored 0))
-			(define T (list-ref (statement st k) 4))
+			(define s (statement st k))
+			(define L (term-number (list-ref s 3)))
+			(define T (list-ref s 4))
 			# over the group N from I on, or over its halves
 			(define (over st i n)
-				(lets ((st ws g (group st i n)) (st o (outside st ws v (= n 0))) (j (+ i (expt 2 n))))
+				(lets ((st ws g (group st i n)) (st o (outside st ws v L (= n 0))) (j (+ i (expt 2 n))))
 					(cond
 						(o
 							(lets ((st p (fact st k)) (m (memory-at st j)))
-								(know (put-in st 'word-at k j) k (list 'ya_word m (value-term v) (num 8) T)
-									(app 'ya_word_same (list (Q st) (memory-at st i) m (union-of ws) (value-term v) (num 8) T) g o p))))
+								(know (put-in st 'word-at k j) k (list (car s) m (value-term v) (num L) T)
+									(app (if (eq? (car s) 'ya_word) 'ya_word_same 'yz_low_same) (list (Q st) (memory-at st i) m (union-of ws) (value-term v) (num L) T) g o p))))
 						((= n 0) (put-in st 'lost k #true))
 						(else (let ((st (over st i (- n 1)))) (if (get-in st 'lost k) st (over st (+ i (expt 2 (- n 1))) (- n 1))))))))
 			(let loop ((st st) (i (get-in st 'word-at k)))
@@ -783,9 +793,29 @@
 							(lets ((st f (fact st 'frame)))
 								(know (put st 'windows (append before (cons new (cdr rest)))) 'frame (list 'ya_same_but (base st) (M st) T)
 									(app 'ya_same_wider (list (Q st) (base st) (M st) (list 'union_class first old) T) i f))))))))
+		# what a store at V leaves of the words that stores put in memory: `changed` has those that it doesn't touch, and `lows` those with only their first octets,
+		# each (ATOM-ID N VALUE KEY V K) for K octets
+		(define (cut st v)
+			(define id (at (at v 1) 0))
+			(define n (at v 2))
+			(define now (get st 'stored 0))
+			(define (size x) (if (null? (list-tail x 5)) 8 (list-ref x 5)))
+			(define (out? x) (or (not (eq? (car x) id)) (<= (+ (cadr x) (size x)) n) (<= (+ n 8) (cadr x))))
+			(define (first-octets st x)
+				(lets ((K (size x)) (L (- n (cadr x))) (k (cadddr x)) (u (list-ref x 4)) (st p (word-now st u k)) (l (key k (str "l" (dec L)))) (R (value-term u)) (W (value-term (caddr x))))
+					(if (not p) st
+						(push
+							(put-in
+								(know st l (list 'yw_low (M st) R (num L) W)
+									(if (null? (list-tail x 5)) (app 'yz_low (list (Q st) (M st) R (num L) W) (nums 'nat L) (nums 'ge 8 L) p)
+										(app 'yz_low_less (list (Q st) (M st) R (num K) W (num L)) (nums 'nat2 K L) (nums 'ge K L) p)))
+								'word-at l now)
+							'lows (list (car x) (cadr x) (caddr x) l u L)))))
+			(lets ((xs (append (get st 'lows '()) (get st 'changed '()))) (st (put (put st 'lows (filter out? (get st 'lows '()))) 'changed (filter out? (get st 'changed '())))))
+				(fold first-octets st (filter (λ (x) (and (not (out? x)) (< (cadr x) n))) xs))))
 		(define (stored st v u r w)
 			(lets
-				((i (get st 'stored 0)) (s (str "s" (dec i))) (m (M st)) (R (value-term v)) (W (value-term u)) (new (list 'ya_put m R (num 8) W)) (k (sym s "k"))
+				((st (cut st v)) (i (get st 'stored 0)) (s (str "s" (dec i))) (m (M st)) (R (value-term v)) (W (value-term u)) (new (list 'ya_put m R (num 8) W)) (k (sym s "k"))
 					(st (know (know st (sym s "r") (list 'yb_bits (num 64) R) r) (sym s "w") (list 'yb_bits (num 64) W) w))
 					(st r (fact st (sym s "r"))) (st w (fact st (sym s "w"))) (st p (fact st 'memory)) (st f (fact st 'frame)) (ws (get st 'windows '()))
 					(st (put (put (put-in st 'stores i (vector m v R W)) 'stored (+ i 1)) 'M new))
@@ -793,9 +823,8 @@
 					(st (know st 'frame (list 'ya_same_but (base st) new (list 'union_class (list 'ym_window R (num 8)) (windows-term ws))) (app 'yz_put_same (list (Q st) (base st) m (windows-term ws) R W) r w f)))
 					(st (join-window st (list (at v 1) (at v 2) 8) ws))
 					(st (put-in (know st k (list 'ya_word new R (num 8) W) (app 'yz_put_here (list (Q st) m R W) r w)) 'word-at k (+ i 1)))
-					(word (list (at (at v 1) 0) (at v 2) u k v))
-					(others (filter (λ (x) (or (not (eq? (car x) (car word))) (<= (+ (cadr x) 8) (cadr word)) (<= (+ (cadr word) 8) (cadr x)))) (get st 'changed '()))))
-				(push (put st 'changed (cons word others)) 'words word)))
+					(word (list (at (at v 1) 0) (at v 2) u k v)))
+				(push (push st 'changed word) 'words word)))
 
 		# --Bodies
 		(define (body-set t)
@@ -819,10 +848,14 @@
 				(lets
 					((q (Q st)) (m (M st)) (is (list 'wceq '(cv n) m)) (q1 (list 'wa q is)) (st pm (fact st 'memory)) (st pf (fact st 'frame)) (S (list-ref (statement st 'frame) 3))
 						(st words
-							(let loop ((st st) (ws (reverse (get st 'changed '()))) (r '()))
+							(let loop ((st st) (ws (append (reverse (get st 'changed '())) (reverse (get st 'lows '())))) (r '()))
 								(if (null? ws) (values st (reverse r))
-									(lets ((v (list-ref (car ws) 4)) (R (value-term v)) (W (value-term (caddr (car ws)))) (st p (word-now st v (cadddr (car ws)))))
-										(loop st (cdr ws) (if p (cons (cons (list 'ya_word '(cv n) R (num 8) W) (app 'yz_name_word (list q m R W 'n) p)) r) r))))))
+									(lets ((v (list-ref (car ws) 4)) (R (value-term v)) (W (value-term (caddr (car ws)))) (low (list-tail (car ws) 5)) (st p (word-now st v (cadddr (car ws)))))
+										(loop st (cdr ws)
+											(cond
+												((not p) r)
+												((null? low) (cons (cons (list 'ya_word '(cv n) R (num 8) W) (app 'yz_name_word (list q m R W 'n) p)) r))
+												(else (cons (cons (list 'yw_low '(cv n) R (num (car low)) W) (app 'yz_name_low (list q m R (num (car low)) W 'n) p)) r))))))))
 						(parts (ilist (cons '(yi_memory (cv n)) (app 'yz_name_memory (list q m 'n) pm)) (cons (list 'ya_same_but (base st) '(cv n) S) (app 'yz_name_same (list q (base st) m S 'n) pf)) words))
 						(known (all-of (map car parts)))
 						(st h (hyp (put st 'Q (list 'wa q known)) name (goal '(cv n))))
@@ -851,7 +884,7 @@
 		(define (jump-to-word st x names t)
 			(lets ((A (list-ref t 2)) (g (G st)) (st V T v (arguments st names A)) (S (width st x)) (W (value-term (value st x))) (target (or (get-in st 'target-of x) (error "walk: no target of " x)))
 					(_ (if (equal? S T) #true (error "walk: arguments of other types for " x))) (st p (name-is st x)) (st to (fact st (key (name-key x) "t"))))
-				(end st "to_word_"(λ (m) (list 'pair target (list 'pair V m))) 'I t
+				(end st "to_word_" (λ (m) (list 'pair target (list 'pair V m))) 'I t
 					(λ (m q1 lift h)
 						(app 'yz_jump_ind (list q1 'P 'L 'I 'F (num x) A g m (H st) S target V W) (nums 'set x) (list-set A)
 							(lift (list 'yz_code g (num x) S W) p) (lift (list 'yw_target 'P 'L S target W) to) (lift (list 'yz_vals g A V T) v) h)))))
@@ -914,7 +947,7 @@
 				(define (word-bits st b) (lets ((st p (name-is st b))) (values st (name-bits st b p))))
 				# another memory, with nothing known of its words and areas
 				(define (with-memory st m p)
-					(lets ((M (list 'cv m)) (st (fold (λ (st k) (put st k empty)) st '(extents area-at groups word-at))) (st (fold (λ (st k) (put st k '())) st '(words changed windows))))
+					(lets ((M (list 'cv m)) (st (fold (λ (st k) (put st k empty)) st '(extents area-at groups word-at))) (st (fold (λ (st k) (put st k '())) st '(words changed lows windows))))
 						(lets ((st (put (put (put st 'stored 0) 'M M) 'base M)) (st (know (know st 'memory (list 'yi_memory M) p) 'memory0 (list 'yi_memory M) p)))
 							(know st 'frame (list 'ya_same_but M M '(empty_class)) (app 'ya_same_here (list (Q st) M))))))
 				(case (car o)
@@ -1002,7 +1035,7 @@
 				((bJumpInd) (jump-to-word st (cadr k) (caddr k) t))
 				((bExit)
 					(lets ((x (cadr k)) (st p (name-is st x)) (W (value-term (value st x))) (g (G st)))
-						(end st "to_exit_"(λ (m) (list 'pair W m)) 'F t
+						(end st "to_exit_" (λ (m) (list 'pair W m)) 'F t
 							(λ (m q1 lift h) (app 'yz_exit (list q1 'P 'L 'I 'F (num x) g m (H st) W) (nums 'set x) (lift (list 'yz_is g (num x) (num 64) W) p) h)))))
 				(else (error "walk: no step for " (car k)))))
 
