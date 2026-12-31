@@ -16,6 +16,16 @@
   `regs-steps` says that they are `bl-evict` and `bl-take`; `regs-contracts` puts both together, also for `assign`, for callers. `regs-octets` has the relation of the output to a list
   of octets, `regs-code` that of a word that is stored to one, `regs-parts` has REX, ModRM and numbers of 4 octets, and `regs-emits` the instructions. `regs-spill`: `evict` and `take`
   write `bl-spill`. `regs-words` and `regs-queue`: sums as words, and the ring as a list
+- Those that write instructions: `regs-ops`, `regs-const` and `regs-puts` have the octets, as words and as what the old compiler puts for `bl-rr`, `bl-ri`, `bl-shift`, `bl-low` and
+  `bl-const`. `regs-adds` has the relation of 1 step, which adds octets and leaves the registers as they are, and how steps come together. With it `regs-moves` has `emit-constant`,
+  which writes `bl-const`, `regs-narrow` has `narrow` with `bl-mask`, `regs-fetch` has `fetch` with `bl-load` and `move` with `bl-mov`, and `regs-alu` has `alu` with `bl-alu`. **The
+  contract of `emit-label` is a premise of the last 3**, in the form that `regs-labels` gives it: where a label is, the octets have holes
+- Those for `free`: `regs-frees` and `regs-left` have its loop `each` as lists, `regs-rooms` the room for several `evict`s, `regs-during` the memory in the middle of the loop, and
+  `regs-end` that behind it. `regs-back` has the loop `back`, which writes the ring anew, and `regs-rest` the new queue by its indices. `regs-each` puts them together: `free` writes
+  `bl-spills` and leaves the registers of `bl-free`. It takes `abl_regsOk`, which all steps of the old compiler keep, and `rl_order_ok`: the table `order` is as `fill-order` writes it
+- Those for the start of a block, where the registers are those of `bl-enter`: `regs-entry` has its queue as a list, and `regs-enter` the loop `queue`, which writes that as the ring;
+  `regs-seats` has its places as a list, and `regs-params` the loop `parameters`, which writes those. `regs-start` puts both loops together. **It takes as given that all names are in
+  cells** (`rl_places M A sx_noPlace`), as they are for a new generation, that no arm is open, and `rl_item_ok`: where the item is and how many parameters it has
 - `shape.scm`: what holds at the start of each block between the first record and the end of a run: tables by hand, and the search for the rest. `facts.scm` reads the theorems of
   `walk-*.mm0` as data and decides sums. `shape-facts.scm` is the result, **written by `../tests/shape.sh YA-ELAB --write`** in 3 minutes; without `--write` that says in 1 whether
   these facts follow at all jumps, calls and returns, and give all that the walks ask for. A check on the host, not a proof
