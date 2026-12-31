@@ -162,4 +162,25 @@
 				(k1 #"u = V → s = T → yb_types (yb_set G I (pr T V)) = yb_set (yb_types G) I T" (by taut a d))
 				(k2 #"s = T → yb_types (yb_set G I (pr T V)) = yb_set (yb_types G) I T" (ax_mp hv (!! yi_val0 u k1)))
 				(ax_mp ht (!! yi_val0 s k2))))
+		# --A set for each environment
+		(theorem F pub yn_next ((C wff) (P L I F G X V K M H class) (bound x set) (h #"C → x = yb_set G X V → yi_body P L I F x K M H")) #"C → yi_body P L I F (yb_set G X V) K M H"
+			(proof
+				(c #"x = yb_set G X V → (yi_body P L I F x K M H ↔ yi_body P L I F (yb_set G X V) K M H)" (by congr))
+				(a #"x = yb_set G X V → C → yi_body P L I F (yb_set G X V) K M H" (by taut h c))
+				(b #"is_set (yb_set G X V) → C → yi_body P L I F (yb_set G X V) K M H" (!! yi_val0 x a))
+				(n #"¬ (is_set (yb_set G X V) ∧ (is_set M ∧ is_set H)) → yi_body P L I F (yb_set G X V) K M H" yi_none_of)
+				(by taut b n)))
+		(theorem F pub yn_here ((G X T W Y class) (hx #"is_set X")) #"Y = yb_set G X (pr T W) → yb_at Y X T W"
+			(proof
+				(a #"pr X (pr T W) ∈ yb_set G X (pr T W)" (yn_new hx ym_pair_set))
+				(c #"Y = yb_set G X (pr T W) → (yb_at Y X T W ↔ yb_at (yb_set G X (pr T W)) X T W)" (by congr))
+				(d #"yb_at (yb_set G X (pr T W)) X T W" a)
+				(by taut c d)))
+		(theorem F pub yn_keep ((G X V A T W Y class) (ha #"is_set A")) #"¬ A = X → Y = yb_set G X V → yb_at G A T W → yb_at Y A T W"
+			(proof
+				(a #"¬ A = X → pr A (pr T W) ∈ G → pr A (pr T W) ∈ yb_set G X V" (yn_old ha ym_pair_set))
+				(d #"¬ A = X → yb_at G A T W → yb_at (yb_set G X V) A T W" a)
+				(c #"Y = yb_set G X V → (yb_at Y A T W ↔ yb_at (yb_set G X V) A T W)" (by congr))
+				(by taut c d)))
+		(theorem F pub yn_number ((N class)) #"pNat N → is_set N" (proof (!! eximi x anr)))
 		))
