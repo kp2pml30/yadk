@@ -93,4 +93,45 @@
 				(t #"i = I → ms i = R" (mEqTrd t0 (La1i hr)))
 				(d #"i = I ∧ ms i = R ∧ m = M ∧ h = H ∧ n = N ∧ j = J → (∃ q ∃ z (q = pair i (pair m h) ∧ z = pair (ms i) (pair n j) ∧ reaches (yq_acts S) q z) ↔ ∃ q ∃ z (q = pair I (pair M H) ∧ z = pair R (pair N J) ∧ reaches (yq_acts S) q z))" (by congr))
 				(f #"i = I → a = A → m = M → h = H → n = N → j = J → pair I A ∈ S ∧ yq_act A M H N J → ∃ q ∃ z (q = pair I (pair M H) ∧ z = pair R (pair N J) ∧ reaches (yq_acts S) q z)" (by taut a0 c t d))
-				(ax_mp hj (!! eex j (ax_mp hn (!! eex n (ax_mp hh (!! eex h (ax_mp hm (!! eex m (ax_mp ha (!! eex a (ax_mp hi (!! eex i f))))))))))))))))
+				(ax_mp hj (!! eex j (ax_mp hn (!! eex n (ax_mp hh (!! eex h (ax_mp hm (!! eex m (ax_mp ha (!! eex a (ax_mp hi (!! eex i f))))))))))))))
+		(theorem F yq_space_read_set ((M H A C class) (x set))
+			#"x = ym_domain M → yq_act (ym_space_load x A C) M H M H"
+			(proof
+				(t #"kind_read = kind_read" mEqId)
+				(l #"ym_space = ym_space" mEqId)
+				(m #"M = M" mEqId)
+				(h #"H = H" mEqId)
+				(s #"yq_effect kind_read ym_space M H M H x → yq_act (ym_space_load x A C) M H M H" (yq_act_of ym_read_set ym_space_set ym_acq_set ym_yes_set ym_pair_set))
+				(by taut t l m h s (yq_effect kind_read ym_space M H M H x))))
+		(theorem F yq_space_read ((M H A C X class) (hx #"is_set X"))
+			#"X = ym_domain M → yq_act (ym_space_load X A C) M H M H"
+			(proof
+				(r #"x = ym_domain M → yq_act (ym_space_load x A C) M H M H" yq_space_read_set)
+				(c #"x = X → ((x = ym_domain M → yq_act (ym_space_load x A C) M H M H) ↔ (X = ym_domain M → yq_act (ym_space_load X A C) M H M H))" (by congr))
+				(f #"x = X → X = ym_domain M → yq_act (ym_space_load X A C) M H M H" (by taut r c))
+				(ax_mp hx (!! eex x f))))
+		(theorem F yq_space_write_set ((M H A C N class) (x set))
+			#"N = yq_remap M x → yq_act (ym_space_store x A C) M H N H"
+			(proof
+				(t #"kind_write = kind_write" mEqId)
+				(l #"ym_space = ym_space" mEqId)
+				(h #"H = H" mEqId)
+				(s #"yq_effect kind_write ym_space M H N H x → yq_act (ym_space_store x A C) M H N H" (yq_act_of ym_write_set ym_space_set ym_rel_set ym_yes_set ym_pair_set))
+				(by taut t l h s (yq_effect kind_write ym_space M H N H x))))
+		(theorem F yq_space_write ((M H A C N X class) (hx #"is_set X"))
+			#"N = yq_remap M X → yq_act (ym_space_store X A C) M H N H"
+			(proof
+				(r #"N = yq_remap M x → yq_act (ym_space_store x A C) M H N H" yq_space_write_set)
+				(c #"x = X → ((N = yq_remap M x → yq_act (ym_space_store x A C) M H N H) ↔ (N = yq_remap M X → yq_act (ym_space_store X A C) M H N H))" (by congr))
+				(f #"x = X → N = yq_remap M X → yq_act (ym_space_store X A C) M H N H" (by taut r c))
+				(ax_mp hx (!! eex x f))))
+		(theorem F yq_chain ((R A B C class) (bound a b d c q z set))
+			#"∃ a ∃ b (a = A ∧ b = B ∧ reaches R a b) → ∃ d ∃ c (d = B ∧ c = C ∧ reaches R d c) → ∃ q ∃ z (q = A ∧ z = C ∧ reaches R q z)"
+			(proof
+				(e #"b = B → d = B → b = d" (exp (mEqTrd anl (opsSym anr))))
+				(c0 #"b = d → (reaches R b c ↔ reaches R d c)" (by subst))
+				(t #"reaches R a b ∧ reaches R b c → reaches R a c" q_trans)
+				(f #"(a = A ∧ b = B ∧ reaches R a b) ∧ (d = B ∧ c = C ∧ reaches R d c) → a = A ∧ c = C ∧ reaches R a c" (by taut e c0 t))
+				(g #"(a = A ∧ b = B ∧ reaches R a b) ∧ (d = B ∧ c = C ∧ reaches R d c) → ∃ q ∃ z (q = A ∧ z = C ∧ reaches R q z)" (by exi f a c))
+				(k #"a = A ∧ b = B ∧ reaches R a b → ∃ d ∃ c (d = B ∧ c = C ∧ reaches R d c) → ∃ q ∃ z (q = A ∧ z = C ∧ reaches R q z)" (!! opsElim d (!! opsElim c (exp g))))
+				(!! eex a (!! eex b k))))))
