@@ -2881,4 +2881,135 @@
 				(exp (!! yi_let_op u g2 d2 c2 e2 t2 n2 k2 m2 h2 o r d c e9 t n s v3 b9 a9 v2 f9 ym_pair_set some next))))
 		(define F (classed F 'yi_read 'yi_get_at '((x . X) (j . J) (a . A) (b . B) (f . D)) '((v . V) (p . R) (k . K)) '(P L I F (bound i set) (bound z set) (bound e set))
 			"(((yb_at G D (yb_bv u40) V ∧ yb_at G A (yb_bv u40) R) ∧ yb_at G B (yb_bv u40) K) ∧ (¬ paLT word_mod64 (pAdd R K) ∧ ym_mapped M R K)) ∧ (pNat R ∧ pNat K) → ∀ i ∀ z ∀ e (bytes_seq z K ∧ yi_got K z i e → yi_body P L I F (yb_set G X (pr (yb_bv u40) i)) J (seq_write M R z K) (pr (linux_amd64_readEvent V K i e) H)) → yi_body P L I F G (yb_let X (linux_amd64_read D A B) J) M H"))
+		# --`mmap`
+		(theorem F yi_page_nat ((X class)) #"ym_page X → pNat X"
+			(proof
+				(m1 #"pNat u1000 → pNat n → pNat (pMul u1000 n)" pMulNat)
+				(m0 #"pNat u1000" (by lia))
+				(m2 #"finiteNat n → pNat n" indNatCv)
+				(m3 #"X = pMul u1000 n → (pNat X ↔ pNat (pMul u1000 n))" (by congr))
+				(m4 #"finiteNat n ∧ X = pMul u1000 n → pNat X" (by taut m1 m0 m2 m3))
+				(m5 #"(∃ n (finiteNat n ∧ X = pMul u1000 n)) → pNat X" (!! eex n m4))
+				m5))
+		(theorem F yi_remap_at ((M Z class) (c v set)) #"bytes_at (yq_remap M Z) c v ↔ c ∈ Z ∧ (bytes_at M c v ∨ (¬ value_defined M c ∧ v = mz))"
+			(proof
+				(r #"a = c ∧ b = v → (a ∈ Z ∧ (bytes_at M a b ∨ (¬ value_defined M a ∧ b = mz)) ↔ c ∈ Z ∧ (bytes_at M c v ∨ (¬ value_defined M c ∧ v = mz)))" (by subst))
+				(s1 #"a = c ↔ a =s c" mSetEq)
+				(s2 #"b = v ↔ b =s v" mSetEq)
+				(r2 #"a =s c ∧ b =s v → (a ∈ Z ∧ (bytes_at M a b ∨ (¬ value_defined M a ∧ b = mz)) ↔ c ∈ Z ∧ (bytes_at M c v ∨ (¬ value_defined M c ∧ v = mz)))" (by taut r s1 s2))
+				(!! relationAt a b (exp r2))))
+		(theorem F yi_remap_pairs ((M Z class)) #"yi_pairs (yq_remap M Z)"
+			(proof
+				(r0 #"yi_pairs (relationClass a b (a ∈ Z ∧ (bytes_at M a b ∨ (¬ value_defined M a ∧ b = mz))))" (!! yi_rel_pairs a b))
+				r0))
+		(theorem F yi_defined ((M class) (c v set)) #"yi_env M → bytes_at M c v → value_defined M c"
+			(proof
+				(e #"yi_env M → pr c v ∈ M ∧ pr c b ∈ M → v = b" yi_env_at)
+				(x1 #"bytes_at M c v ↔ pr c v ∈ M" xEdge)
+				(x2 #"pair c b ∈ M ↔ pr c b ∈ M" Lbiid)
+				(x3 #"pair c v ∈ M ↔ pr c v ∈ M" Lbiid)
+				(cs #"b = v → (pair c b ∈ M ↔ pair c v ∈ M)" (by congr))
+				(sy #"v = b → b = v" (opsSym Lid))
+				(ms #"b = v ↔ b =s v" mSetEq)
+				(k #"yi_env M ∧ bytes_at M c v → (pair c b ∈ M ↔ b =s v)" (by taut e x1 x2 x3 cs sy ms))
+				(l #"yi_env M ∧ bytes_at M c v → ∀ b (pair c b ∈ M ↔ b =s v)" (!! iald b k))
+				(x #"yi_env M ∧ bytes_at M c v → ∃ w ∀ b (pair c b ∈ M ↔ b =s w)" (by exi l v))
+				(d #"∃ w ∀ b (pair c b ∈ M ↔ b =s w) → value_defined M c" Lid)
+				(by taut x d)))
+		# Zeros over what was mapped now
+		(theorem F yi_remap_zeros ((M Z W class) (i k set)) #"yi_env M → Z = union_class (ym_domain M) (ym_window i k) → seq_write (yq_remap M Z) i W k = seq_write M i W k"
+			(proof
+				(w1 #"bytes_at (seq_write (yq_remap M Z) i W k) c v ↔ yi_put i W k c v ∨ (¬ seq_win i k c ∧ bytes_at (yq_remap M Z) c v)" yi_write_at)
+				(w2 #"bytes_at (seq_write M i W k) c v ↔ yi_put i W k c v ∨ (¬ seq_win i k c ∧ bytes_at M c v)" yi_write_at)
+				(rm #"bytes_at (yq_remap M Z) c v ↔ c ∈ Z ∧ (bytes_at M c v ∨ (¬ value_defined M c ∧ v = mz))" yi_remap_at)
+				(cz #"Z = union_class (ym_domain M) (ym_window i k) → (c ∈ Z ↔ c ∈ union_class (ym_domain M) (ym_window i k))" (by congr))
+				(mu #"c ∈ union_class (ym_domain M) (ym_window i k) ↔ c ∈ ym_domain M ∨ c ∈ ym_window i k" in_union)
+				(md #"c ∈ ym_domain M ↔ value_defined M c" (by member))
+				(mw #"c ∈ ym_window i k ↔ seq_win i k c" (by member))
+				(vd #"yi_env M → bytes_at M c v → value_defined M c" yi_defined)
+				(x1 #"bytes_at (seq_write (yq_remap M Z) i W k) c v ↔ pair c v ∈ seq_write (yq_remap M Z) i W k" xEdge)
+				(x2 #"bytes_at (seq_write M i W k) c v ↔ pair c v ∈ seq_write M i W k" xEdge)
+				(kk #"yi_env M ∧ Z = union_class (ym_domain M) (ym_window i k) → (pair c v ∈ seq_write (yq_remap M Z) i W k ↔ pair c v ∈ seq_write M i W k)" (by taut w1 w2 rm cz mu md mw vd x1 x2))
+				(r #"yi_pairs (seq_write (yq_remap M Z) i W k) ∧ yi_pairs (seq_write M i W k) → yi_env M ∧ Z = union_class (ym_domain M) (ym_window i k) → seq_write (yq_remap M Z) i W k = seq_write M i W k" (!! yi_pairs_eq c v kk))
+				(p1 #"yi_pairs (seq_write (yq_remap M Z) i W k)" yi_write_pairs)
+				(p2 #"yi_pairs (seq_write M i W k)" yi_write_pairs)
+				(by taut r p1 p2)))
+		(theorem F yi_map_way ((Q wff) (u g d c e t n x a j g2 d2 c2 e2 t2 n2 k2 set) (bound k i y z w set)
+				(h1 #"(yb_at g a (yb_bv u40) k ∧ linux_amd64_error i) ∧ (((g2 = yb_set g x (pr (yb_bv u40) i) ∧ k2 = j) ∧ (t2 = t ∧ n2 = n)) ∧ e2 = e) → Q")
+				(h2 #"((yb_at g a (yb_bv u40) k ∧ ((ym_page i ∧ ¬ paLT u800000000000 (pAdd i k)) ∧ inter_class y (ym_window i k) = empty_class)) ∧ (z = union_class y (ym_window i k) ∧ ym_fill i k (seq_rep mz k) (ym_new n u1) c w)) ∧ (((g2 = yb_set g x (pr (yb_bv u40) i) ∧ k2 = j) ∧ (t2 = bytes_cat t n (bytes_cat (ym_two (ym_space_load y (ym_deps d a) c) (ym_space_store z (ym_deps d a) c)) u2 w) ∧ n2 = pAdd n (pAdd u2 k))) ∧ e2 = e) → Q"))
+			#"ym_mmap_step g d c e t n x (linux_amd64_mmap a) j u ∧ u = ym_state g2 d2 c2 e2 t2 n2 k2 → Q"
+			(proof (by cases (open ym_mmap_step) h1 h2)))
+		(theorem F yi_map_does ((X D E C class) (Q wff) (s g d c e t n v t2 n2 m h m2 h2 o r i k w y z set)
+				(q0 #"y = ym_domain m ∧ (m2 = seq_write m i (seq_rep mz k) k ∧ h2 = h) → Q"))
+			#"((ym_inv s ∧ s = ym_state g d c e t n v) ∧ (((z = union_class y (ym_window i k) ∧ ym_fill i k (seq_rep mz k) X c w) ∧ (pNat i ∧ (yi_pairs m ∧ yi_env m))) ∧ (t2 = bytes_cat t n (bytes_cat (ym_two (ym_space_load y D C) (ym_space_store z E C)) u2 w) ∧ n2 = pAdd n (pAdd u2 k)))) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r) → Q"
+			(proof
+				(f1 #"ym_fill i k (seq_rep mz k) X c w ↔ bytes_seq (seq_rep mz k) k ∧ w = ym_filled kind_write i k (seq_rep mz k) X c" yi_fill_is)
+				(f2 #"bytes_seq (seq_rep mz k) k ∧ w = ym_filled kind_write i k (seq_rep mz k) X c → (seq_of w k seq_univ ∧ seq_of (seq_rep mz k) k seq_octets) ∧ yi_accesses kind_write i (seq_rep mz k) w empty_class X c" yi_filled_by)
+				(sq #"seq_of (ym_two (ym_space_load y D C) (ym_space_store z E C)) u2 seq_univ" (ym_two_seq ym_pair_set ym_pair_set))
+				(l1 #"((seq_of (seq_rep mz k) k seq_octets ∧ yi_accesses kind_write i (seq_rep mz k) w empty_class X c) ∧ pNat i) ∧ yi_pairs m1 → yi_does w m1 h1 k m2 h2 → m2 = seq_write m1 i (seq_rep mz k) k ∧ h2 = h1" yi_stores)
+				(l2 #"yi_does (ym_two (ym_space_load y D C) (ym_space_store z E C)) m h u2 m1 h1 → y = ym_domain m ∧ (m1 = yq_remap m z ∧ h1 = h)" yi_spaces)
+				(cc1 #"m1 = yq_remap m z → seq_write m1 i (seq_rep mz k) k = seq_write (yq_remap m z) i (seq_rep mz k) k" (by congr))
+				(rz #"yi_env m → z = union_class (ym_domain m) (ym_window i k) → seq_write (yq_remap m z) i (seq_rep mz k) k = seq_write m i (seq_rep mz k) k" yi_remap_zeros)
+				(cu #"y = ym_domain m → union_class y (ym_window i k) = union_class (ym_domain m) (ym_window i k)" (by congr))
+				(zz #"z = union_class y (ym_window i k) ∧ y = ym_domain m → z = union_class (ym_domain m) (ym_window i k)" (mEqTrd anl (Lsyl cu anr)))
+				(cc2 #"(m2 = seq_write m1 i (seq_rep mz k) k ∧ m1 = yq_remap m z) ∧ seq_write (yq_remap m z) i (seq_rep mz k) k = seq_write m i (seq_rep mz k) k → m2 = seq_write m i (seq_rep mz k) k" (mEqTrd anll (mEqTrd (Lsyl cc1 anlr) anr)))
+				(cc3 #"h2 = h1 ∧ h1 = h → h2 = h" (mEqTrd anl anr))
+				(rp #"yi_pairs (yq_remap m z)" yi_remap_pairs)
+				(cp #"m1 = yq_remap m z → (yi_pairs m1 ↔ yi_pairs (yq_remap m z))" (by congr))
+				(q1 #"yi_does (ym_two (ym_space_load y D C) (ym_space_store z E C)) m h u2 m1 h1 ∧ yi_does w m1 h1 k m2 h2 → (((seq_of (seq_rep mz k) k seq_octets ∧ yi_accesses kind_write i (seq_rep mz k) w empty_class X c) ∧ pNat i) ∧ (yi_pairs m ∧ yi_env m)) ∧ z = union_class y (ym_window i k) → Q" (by taut l1 l2 rz zz cc2 cc3 rp cp q0))
+				(nn #"(ym_inv s ∧ s = ym_state g d c e t n v) ∧ ((seq_of (ym_two (ym_space_load y D C) (ym_space_store z E C)) u2 seq_univ ∧ seq_of w k seq_univ) ∧ (t2 = bytes_cat t n (bytes_cat (ym_two (ym_space_load y D C) (ym_space_store z E C)) u2 w) ∧ n2 = pAdd n (pAdd u2 k))) → (o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r → (((seq_of (seq_rep mz k) k seq_octets ∧ yi_accesses kind_write i (seq_rep mz k) w empty_class X c) ∧ pNat i) ∧ (yi_pairs m ∧ yi_env m)) ∧ z = union_class y (ym_window i k) → Q" (!! yi_new2 m1 h1 q1))
+				(by taut f1 f2 sq nn)))
+		(theorem F yi_map_failed ((P L I F class) (g x a j m h k g2 e2 t2 n2 k2 m2 h2 o r d c e t n s v k1 i1 set) (bound i set))
+			#"(yb_at g a (yb_bv u40) k1 ∧ linux_amd64_error i1) ∧ (((g2 = yb_set g x (pr (yb_bv u40) i1) ∧ k2 = j) ∧ (t2 = t ∧ n2 = n)) ∧ e2 = e) → ((((yb_at g a (yb_bv u40) k ∧ ∀ i (linux_amd64_error i → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j m h)) ∧ ∀ i (((ym_page i ∧ ¬ paLT u800000000000 (pAdd i k)) ∧ inter_class (ym_domain m) (ym_window i k) = empty_class) → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j (seq_write m i (seq_rep mz k) k) h)) ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ s = ym_state g d c e t n v)) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r)) → ((yi_env g2 ∧ yi_memory m2) ∧ e2 = e) ∧ yi_body P L I F g2 k2 m2 h2"
+			(proof
+				(al0 #"∀ i (linux_amd64_error i → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j m h) → ∀ i (linux_amd64_error i → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j m h)" Lid)
+				(al #"∀ i (linux_amd64_error i → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j m h) → linux_amd64_error i1 → yi_body P L I F (yb_set g x (pr (yb_bv u40) i1)) j m h" (by inst al0 i1))
+				(sa #"(ym_inv s ∧ s = ym_state g d c e t n v) ∧ (t2 = t ∧ n2 = n) → (o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r → m2 = m ∧ h2 = h" yi_same)
+				(nx #"(((g2 = yb_set g x (pr (yb_bv u40) i1) ∧ k2 = j) ∧ (m2 = m ∧ h2 = h)) ∧ (yi_env g ∧ yi_memory m)) ∧ yi_body P L I F (yb_set g x (pr (yb_bv u40) i1)) j m h → (yi_env g2 ∧ yi_memory m2) ∧ yi_body P L I F g2 k2 m2 h2" yi_named_next)
+				(by taut al sa nx)))
+		(theorem F yi_map_mapped ((P L I F class) (g x j m h k g2 e2 k2 m2 h2 e i1 y set) (bound i set))
+			#"y = ym_domain m ∧ (m2 = seq_write m i1 (seq_rep mz k) k ∧ h2 = h) → ((((ym_page i1 ∧ ¬ paLT u800000000000 (pAdd i1 k)) ∧ inter_class y (ym_window i1 k) = empty_class) ∧ ∀ i (((ym_page i ∧ ¬ paLT u800000000000 (pAdd i k)) ∧ inter_class (ym_domain m) (ym_window i k) = empty_class) → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j (seq_write m i (seq_rep mz k) k) h)) ∧ (bytes_seq (seq_rep mz k) k ∧ (yi_env g ∧ yi_memory m))) ∧ ((g2 = yb_set g x (pr (yb_bv u40) i1) ∧ k2 = j) ∧ e2 = e) → ((yi_env g2 ∧ yi_memory m2) ∧ e2 = e) ∧ yi_body P L I F g2 k2 m2 h2"
+			(proof
+				(cy #"y = ym_domain m → (((ym_page i1 ∧ ¬ paLT u800000000000 (pAdd i1 k)) ∧ inter_class y (ym_window i1 k) = empty_class) ↔ ((ym_page i1 ∧ ¬ paLT u800000000000 (pAdd i1 k)) ∧ inter_class (ym_domain m) (ym_window i1 k) = empty_class))" (by congr))
+				(al0 #"∀ i (((ym_page i ∧ ¬ paLT u800000000000 (pAdd i k)) ∧ inter_class (ym_domain m) (ym_window i k) = empty_class) → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j (seq_write m i (seq_rep mz k) k) h) → ∀ i (((ym_page i ∧ ¬ paLT u800000000000 (pAdd i k)) ∧ inter_class (ym_domain m) (ym_window i k) = empty_class) → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j (seq_write m i (seq_rep mz k) k) h)" Lid)
+				(al #"∀ i (((ym_page i ∧ ¬ paLT u800000000000 (pAdd i k)) ∧ inter_class (ym_domain m) (ym_window i k) = empty_class) → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j (seq_write m i (seq_rep mz k) k) h) → ((ym_page i1 ∧ ¬ paLT u800000000000 (pAdd i1 k)) ∧ inter_class (ym_domain m) (ym_window i1 k) = empty_class) → yi_body P L I F (yb_set g x (pr (yb_bv u40) i1)) j (seq_write m i1 (seq_rep mz k) k) h" (by inst al0 i1))
+				(pn #"ym_page i1 → pNat i1" yi_page_nat)
+				(sq #"bytes_seq (seq_rep mz k) k ↔ seq_of (seq_rep mz k) k seq_octets" seq_bytes)
+				(wm #"yi_memory m ∧ (seq_of (seq_rep mz k) k seq_octets ∧ pNat i1) → yi_memory (seq_write m i1 (seq_rep mz k) k)" yi_write_memory)
+				(nx #"(((g2 = yb_set g x (pr (yb_bv u40) i1) ∧ k2 = j) ∧ (m2 = seq_write m i1 (seq_rep mz k) k ∧ h2 = h)) ∧ (yi_env g ∧ yi_memory (seq_write m i1 (seq_rep mz k) k))) ∧ yi_body P L I F (yb_set g x (pr (yb_bv u40) i1)) j (seq_write m i1 (seq_rep mz k) k) h → (yi_env g2 ∧ yi_memory m2) ∧ yi_body P L I F g2 k2 m2 h2" yi_named_next)
+				(by taut cy al pn sq wm nx)))
+		(theorem F yi_map_done ((P L I F class) (g x a j m h k g2 e2 t2 n2 k2 m2 h2 o r d c e t n s v k1 i1 y z w set) (bound i set))
+			#"((yb_at g a (yb_bv u40) k1 ∧ ((ym_page i1 ∧ ¬ paLT u800000000000 (pAdd i1 k1)) ∧ inter_class y (ym_window i1 k1) = empty_class)) ∧ (z = union_class y (ym_window i1 k1) ∧ ym_fill i1 k1 (seq_rep mz k1) (ym_new n u1) c w)) ∧ (((g2 = yb_set g x (pr (yb_bv u40) i1) ∧ k2 = j) ∧ (t2 = bytes_cat t n (bytes_cat (ym_two (ym_space_load y (ym_deps d a) c) (ym_space_store z (ym_deps d a) c)) u2 w) ∧ n2 = pAdd n (pAdd u2 k1))) ∧ e2 = e) → ((((yb_at g a (yb_bv u40) k ∧ ∀ i (linux_amd64_error i → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j m h)) ∧ ∀ i (((ym_page i ∧ ¬ paLT u800000000000 (pAdd i k)) ∧ inter_class (ym_domain m) (ym_window i k) = empty_class) → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j (seq_write m i (seq_rep mz k) k) h)) ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ s = ym_state g d c e t n v)) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r)) → ((yi_env g2 ∧ yi_memory m2) ∧ e2 = e) ∧ yi_body P L I F g2 k2 m2 h2"
+			(proof
+				(e1 #"yi_env g → yb_at g a (yb_bv u40) k ∧ yb_at g a (yb_bv u40) k1 → k1 = k" yi_at_word)
+				(ck #"k1 = k → (((ym_page i1 ∧ ¬ paLT u800000000000 (pAdd i1 k1)) ∧ inter_class y (ym_window i1 k1) = empty_class) ∧ (z = union_class y (ym_window i1 k1) ∧ ym_fill i1 k1 (seq_rep mz k1) (ym_new n u1) c w) ↔ ((ym_page i1 ∧ ¬ paLT u800000000000 (pAdd i1 k)) ∧ inter_class y (ym_window i1 k) = empty_class) ∧ (z = union_class y (ym_window i1 k) ∧ ym_fill i1 k (seq_rep mz k) (ym_new n u1) c w))" (by congr))
+				(cn #"k1 = k → (n2 = pAdd n (pAdd u2 k1) ↔ n2 = pAdd n (pAdd u2 k))" (by congr))
+				(fz #"ym_fill i1 k (seq_rep mz k) (ym_new n u1) c w ↔ bytes_seq (seq_rep mz k) k ∧ w = ym_filled kind_write i1 k (seq_rep mz k) (ym_new n u1) c" yi_fill_is)
+				(pn #"ym_page i1 → pNat i1" yi_page_nat)
+				(mp #"yi_memory m → yi_pairs m ∧ yi_env m" Lid)
+				(q1 #"y = ym_domain m ∧ (m2 = seq_write m i1 (seq_rep mz k) k ∧ h2 = h) → ((((ym_page i1 ∧ ¬ paLT u800000000000 (pAdd i1 k)) ∧ inter_class y (ym_window i1 k) = empty_class) ∧ ∀ i (((ym_page i ∧ ¬ paLT u800000000000 (pAdd i k)) ∧ inter_class (ym_domain m) (ym_window i k) = empty_class) → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j (seq_write m i (seq_rep mz k) k) h)) ∧ (bytes_seq (seq_rep mz k) k ∧ (yi_env g ∧ yi_memory m))) ∧ ((g2 = yb_set g x (pr (yb_bv u40) i1) ∧ k2 = j) ∧ e2 = e) → ((yi_env g2 ∧ yi_memory m2) ∧ e2 = e) ∧ yi_body P L I F g2 k2 m2 h2" yi_map_mapped)
+				(do #"((ym_inv s ∧ s = ym_state g d c e t n v) ∧ (((z = union_class y (ym_window i1 k) ∧ ym_fill i1 k (seq_rep mz k) (ym_new n u1) c w) ∧ (pNat i1 ∧ (yi_pairs m ∧ yi_env m))) ∧ (t2 = bytes_cat t n (bytes_cat (ym_two (ym_space_load y (ym_deps d a) c) (ym_space_store z (ym_deps d a) c)) u2 w) ∧ n2 = pAdd n (pAdd u2 k)))) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r) → ((((ym_page i1 ∧ ¬ paLT u800000000000 (pAdd i1 k)) ∧ inter_class y (ym_window i1 k) = empty_class) ∧ ∀ i (((ym_page i ∧ ¬ paLT u800000000000 (pAdd i k)) ∧ inter_class (ym_domain m) (ym_window i k) = empty_class) → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j (seq_write m i (seq_rep mz k) k) h)) ∧ (bytes_seq (seq_rep mz k) k ∧ (yi_env g ∧ yi_memory m))) ∧ ((g2 = yb_set g x (pr (yb_bv u40) i1) ∧ k2 = j) ∧ e2 = e) → ((yi_env g2 ∧ yi_memory m2) ∧ e2 = e) ∧ yi_body P L I F g2 k2 m2 h2" (yi_map_does q1))
+				(by taut e1 ck cn fz pn mp do)))
+		(theorem F yi_map_make ((u g d c e t n x a j k i set)) #"(yb_at g a (yb_bv u40) k ∧ linux_amd64_error i) ∧ u = ym_state (yb_set g x (pr (yb_bv u40) i)) (ym_deps_set d x empty_class) c e t n j → ym_mmap_step g d c e t n x (linux_amd64_mmap a) j u"
+			(proof (by builds (open ym_mmap_step))))
+		(theorem F yi_map_some ((P L M class) (g d c e t n x a j k set) (bound u set)) #"yb_at g a (yb_bv u40) k → ∃ u yi_lets P L M g d c e t n x (linux_amd64_mmap a) j u"
+			(proof
+				(m #"(yb_at g a (yb_bv u40) k ∧ linux_amd64_error i) ∧ u = ym_state (yb_set g x (pr (yb_bv u40) i)) (ym_deps_set d x empty_class) c e t n j → ym_mmap_step g d c e t n x (linux_amd64_mmap a) j u" yi_map_make)
+				(k0 #"u = ym_state (yb_set g x (pr (yb_bv u40) i)) (ym_deps_set d x empty_class) c e t n j → linux_amd64_error i ∧ yb_at g a (yb_bv u40) k → yi_lets P L M g d c e t n x (linux_amd64_mmap a) j u" (by taut m (yi_lets P L M g d c e t n x (linux_amd64_mmap a) j u)))
+				(k1 #"linux_amd64_error i ∧ yb_at g a (yb_bv u40) k → ∃ u yi_lets P L M g d c e t n x (linux_amd64_mmap a) j u" (!! yi_made u ym_pair_set k0))
+				(ax_mp (!! yi_error_some i) (!! eex i (exp k1)))))
+		(theorem F yi_map_at ((P L I F class) (g x a j m h k set) (bound i set))
+			#"yb_at g a (yb_bv u40) k → ∀ i (linux_amd64_error i → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j m h) → ∀ i (((ym_page i ∧ ¬ paLT u800000000000 (pAdd i k)) ∧ inter_class (ym_domain m) (ym_window i k) = empty_class) → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j (seq_write m i (seq_rep mz k) k) h) → yi_body P L I F g (yb_let x (linux_amd64_mmap a) j) m h"
+			(proof
+				(s1 #"yb_at g a (yb_bv u40) k → ∃ u yi_lets P L m g d c e t n x (linux_amd64_mmap a) j u" (!! yi_map_some u))
+				(some #"(yb_at g a (yb_bv u40) k ∧ ∀ i (linux_amd64_error i → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j m h)) ∧ ∀ i (((ym_page i ∧ ¬ paLT u800000000000 (pAdd i k)) ∧ inter_class (ym_domain m) (ym_window i k) = empty_class) → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j (seq_write m i (seq_rep mz k) k) h) → ∃ u yi_lets P L m g d c e t n x (linux_amd64_mmap a) j u" (by taut s1))
+				(ha #"(yb_at g a (yb_bv u40) k1 ∧ linux_amd64_error i1) ∧ (((g2 = yb_set g x (pr (yb_bv u40) i1) ∧ k2 = j) ∧ (t2 = t ∧ n2 = n)) ∧ e2 = e) → ((((yb_at g a (yb_bv u40) k ∧ ∀ i (linux_amd64_error i → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j m h)) ∧ ∀ i (((ym_page i ∧ ¬ paLT u800000000000 (pAdd i k)) ∧ inter_class (ym_domain m) (ym_window i k) = empty_class) → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j (seq_write m i (seq_rep mz k) k) h)) ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ s = ym_state g d c e t n v)) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r)) → ((yi_env g2 ∧ yi_memory m2) ∧ e2 = e) ∧ yi_body P L I F g2 k2 m2 h2" (!! yi_map_failed i))
+				(hb #"((yb_at g a (yb_bv u40) k1 ∧ ((ym_page i1 ∧ ¬ paLT u800000000000 (pAdd i1 k1)) ∧ inter_class y (ym_window i1 k1) = empty_class)) ∧ (z = union_class y (ym_window i1 k1) ∧ ym_fill i1 k1 (seq_rep mz k1) (ym_new n u1) c w)) ∧ (((g2 = yb_set g x (pr (yb_bv u40) i1) ∧ k2 = j) ∧ (t2 = bytes_cat t n (bytes_cat (ym_two (ym_space_load y (ym_deps d a) c) (ym_space_store z (ym_deps d a) c)) u2 w) ∧ n2 = pAdd n (pAdd u2 k1))) ∧ e2 = e) → ((((yb_at g a (yb_bv u40) k ∧ ∀ i (linux_amd64_error i → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j m h)) ∧ ∀ i (((ym_page i ∧ ¬ paLT u800000000000 (pAdd i k)) ∧ inter_class (ym_domain m) (ym_window i k) = empty_class) → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j (seq_write m i (seq_rep mz k) k) h)) ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ s = ym_state g d c e t n v)) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r)) → ((yi_env g2 ∧ yi_memory m2) ∧ e2 = e) ∧ yi_body P L I F g2 k2 m2 h2" (!! yi_map_done i))
+				(wy #"ym_mmap_step g d c e t n x (linux_amd64_mmap a) j u ∧ u = ym_state g2 d2 c2 e2 t2 n2 k2 → ((((yb_at g a (yb_bv u40) k ∧ ∀ i (linux_amd64_error i → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j m h)) ∧ ∀ i (((ym_page i ∧ ¬ paLT u800000000000 (pAdd i k)) ∧ inter_class (ym_domain m) (ym_window i k) = empty_class) → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j (seq_write m i (seq_rep mz k) k) h)) ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ s = ym_state g d c e t n v)) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r)) → ((yi_env g2 ∧ yi_memory m2) ∧ e2 = e) ∧ yi_body P L I F g2 k2 m2 h2" (!! yi_map_way k1 i1 y z w ha hb))
+				(on #"yi_lets P L m g d c e t n x (linux_amd64_mmap a) j u → ym_mmap_step g d c e t n x (linux_amd64_mmap a) j u" (yi_map_only Lid))
+				(next #"((((yb_at g a (yb_bv u40) k ∧ ∀ i (linux_amd64_error i → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j m h)) ∧ ∀ i (((ym_page i ∧ ¬ paLT u800000000000 (pAdd i k)) ∧ inter_class (ym_domain m) (ym_window i k) = empty_class) → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j (seq_write m i (seq_rep mz k) k) h)) ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ s = ym_state g d c e t n v)) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r)) → yi_lets P L m g d c e t n x (linux_amd64_mmap a) j u ∧ u = ym_state g2 d2 c2 e2 t2 n2 k2 → ((yi_env g2 ∧ yi_memory m2) ∧ e2 = e) ∧ yi_body P L I F g2 k2 m2 h2" (by taut wy on))
+				(z1 #"(yb_at g a (yb_bv u40) k ∧ ∀ i (linux_amd64_error i → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j m h)) ∧ ∀ i (((ym_page i ∧ ¬ paLT u800000000000 (pAdd i k)) ∧ inter_class (ym_domain m) (ym_window i k) = empty_class) → yi_body P L I F (yb_set g x (pr (yb_bv u40) i)) j (seq_write m i (seq_rep mz k) k) h) → yi_body P L I F g (yb_let x (linux_amd64_mmap a) j) m h" (!! yi_let_op u g2 d2 c2 e2 t2 n2 k2 m2 h2 o r d c e t n s v3 b9 a9 v f9 ym_pair_set some next))
+				(exp (exp z1))))
+		(define F (classed F 'yi_mmap 'yi_map_at '((x . X) (j . J) (a . A)) '((k . K)) '(P L I F (bound i set))
+			"yb_at G A (yb_bv u40) K → ∀ i (linux_amd64_error i → yi_body P L I F (yb_set G X (pr (yb_bv u40) i)) J M H) → ∀ i ((ym_page i ∧ ¬ paLT u800000000000 (pAdd i K)) ∧ inter_class (ym_domain M) (ym_window i K) = empty_class → yi_body P L I F (yb_set G X (pr (yb_bv u40) i)) J (seq_write M i (seq_rep mz K) K) H) → yi_body P L I F G (yb_let X (linux_amd64_mmap A) J) M H"))
 		))
