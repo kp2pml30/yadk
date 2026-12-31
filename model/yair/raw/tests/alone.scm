@@ -102,4 +102,39 @@
 				(d0 #"∃ k ∃ x ∃ y ((pr B (pr mz k) ∈ P ∧ x = pair (ym_start k) (pair M mz)) ∧ (y = pair s (pair m h) ∧ reaches (yq_step P L) x y)) → yq_at P L B M s m h" Lid)
 				(f #"x = pair (ym_start k) (pair M mz) → s = ym_start K → m = M → h = mz → k = K → pr B (pr mz K) ∈ P → q_here P L M B empty_class empty_class empty_class mz empty_class mz K M mz" (by taut id0 i0 i1 df d0))
 				(ax_mp hk (!! eex k (ax_mp raw_set0 (!! eex h (ax_mp hm (!! eex m (ax_mp ym_pair_set (!! eex s (ax_mp ym_pair_set (!! eex x f))))))))))))
+		(theorem F q_idle ((N A S class) (bound q z q3 set)) #"∃ q ∃ z (q = pair N (pair A mz) ∧ z = pair N (pair A mz) ∧ reaches (yq_acts S) q z)"
+			(proof
+				(r #"reaches (yq_acts S) q3 q3" reaches_refl)
+				(e #"q3 = pair N (pair A mz) → q3 = pair N (pair A mz) ∧ q3 = pair N (pair A mz) ∧ reaches (yq_acts S) q3 q3" (by taut r))
+				(f #"q3 = pair N (pair A mz) → ∃ q ∃ z (q = pair N (pair A mz) ∧ z = pair N (pair A mz) ∧ reaches (yq_acts S) q z)" (by exi e q3 q3))
+				(ax_mp ym_pair_set (!! eex q3 f))))
+		(theorem F q_pure ((P L M B G D C E S N X F J V R G2 D2 class)
+				(bound u q z n j s m h4 g d c e t i k f l o a1 w r b x y v g1 d1 c1 e4 k1 x1 y1 s1 m1 h1 u1 n1 j1 w1 i1 q1 z1 s2 m2 h2 q2 z2 q3 set) (hg2 #"is_set G2") (hd2 #"is_set D2") (hm #"is_set M") (hg #"is_set G") (hd #"is_set D") (hc #"is_set C") (he #"is_set E") (ht #"is_set S") (hn #"is_set N")
+				(hx #"is_set X") (hf #"is_set F") (hj #"is_set J") (hv #"is_set V") (hr #"is_set R")
+				(e1 #"yb_set G X V = G2") (e2 #"ym_deps_set D X R = D2") (p #"ym_pure P L F G D V R"))
+			#"q_here P L M B G D C E S N (yb_let X F J) M mz → q_here P L M B G2 D2 C E S N J M mz"
+			(proof
+				(a #"u = ym_state (yb_set G X V) (ym_deps_set D X R) C E S N J → ym_pure P L F G D V R → ym_let_step P L M G D C E S N X F J u" (raw_let_pure hv hr))
+				(b3 #"ym_let_step P L M G D C E S N X F J u → raw_case P L M G D C E S N (yb_let X F J) u" (raw_case_let hx hf hj))
+				(r3 #"T. → ym_state (yb_set G X V) (ym_deps_set D X R) C E S N J = ym_state G2 D2 C E S N J" (by congr))
+				(t3 #"u = ym_state G2 D2 C E S N J → ym_state (yb_set G X V) (ym_deps_set D X R) C E S N J = ym_state G2 D2 C E S N J → u = ym_state (yb_set G X V) (ym_deps_set D X R) C E S N J" (exp (mEqTrd anl (opsSym anr))))
+				(h #"u = ym_state G2 D2 C E S N J → T. → raw_case P L M G D C E S N (yb_let X F J) u" (by taut a b3 r3 t3 p))
+				(idle #"∃ q ∃ z (q = pair N (pair M mz) ∧ z = pair N (pair M mz) ∧ reaches (yq_acts S) q z)" (!! q_idle q z q3))
+				(z3 #"∃ q ∃ z (q = pair N (pair M mz) ∧ z = pair N (pair M mz) ∧ reaches (yq_acts S) q z) → q_here P L M B G D C E S N (yb_let X F J) M mz → T. → q_here P L M B G2 D2 C E S N J M mz" (!! q_here_next u n j s m h4 g d c e t i k f l o a1 w r b q z x y v g1 d1 c1 e4 k1 x1 y1 s1 m1 h1 u1 n1 j1 w1 i1 q1 z1 s2 m2 h2 q2 z2 hg hd hc he ht hn ym_pair_set hg2 hd2 hc he ht hn hj hm raw_set0 h))
+				(by taut z3 idle)))
+		(theorem F q_consts ((P L M B class) (bound u q z n j s m h4 g d c e t i k f l o a1 w r b x y v g1 d1 c1 e4 k1 x1 y1 s1 m1 h1 uu1 n1 j1 w1 i1 q1 z1 s2 m2 h2 q2 z2 q3 h set) (hm #"is_set M")) #"pr B (pr mz raw_block) ∈ P → q_here P L M B raw_names0 empty_class empty_class mz empty_class mz raw_rest M mz"
+			(proof
+				(a #"pr B (pr mz raw_block) ∈ P → q_here P L M B empty_class empty_class empty_class mz empty_class mz raw_block M mz" (!! q_start s m h k x y s1 m1 h1 raw_pr_set hm))
+				(a2 #"q_here P L M B empty_class empty_class empty_class mz empty_class mz raw_block M mz → q_here P L M B empty_class empty_class empty_class mz empty_class mz (yb_let mz (yb_const u40 u8) (yb_let u1 (yb_const u8 u1) raw_rest)) M mz" Lid)
+				(p1 #"ym_pure P L (yb_const u40 u8) empty_class empty_class (pr (yb_bv u40) u8) empty_class" (ax_mp raw_bits_address (raw_const raw_set40 raw_set8)))
+				(e1 #"yb_set empty_class mz (pr (yb_bv u40) u8) = raw_names1" (raw_set_new raw_set0 raw_pr_set raw_pairs_none raw_absent_none))
+				(d9 #"ym_deps_set empty_class mz empty_class = empty_class" (raw_deps_none raw_pairs_none raw_absent_none))
+				(b9 #"q_here P L M B empty_class empty_class empty_class mz empty_class mz (yb_let mz (yb_const u40 u8) (yb_let u1 (yb_const u8 u1) raw_rest)) M mz → q_here P L M B raw_names1 empty_class empty_class mz empty_class mz (yb_let u1 (yb_const u8 u1) raw_rest) M mz"
+					(!! q_pure u q z n j s m h4 g d c e t i k f l o a1 w r b x y v g1 d1 c1 e4 k1 x1 y1 s1 m1 h1 uu1 n1 j1 w1 i1 q1 z1 s2 m2 h2 q2 z2 q3 raw_is1 empty_is_set hm empty_is_set empty_is_set empty_is_set raw_set0 empty_is_set raw_set0 raw_set0 raw_pr_set raw_pr_set raw_pr_set empty_is_set e1 d9 p1))
+				(p2 #"ym_pure P L (yb_const u8 u1) raw_names1 empty_class (pr (yb_bv u8) u1) empty_class" (ax_mp raw_bits_octet (raw_const raw_set8 raw_set1)))
+				(e2 #"yb_set raw_names1 u1 (pr (yb_bv u8) u1) = raw_names0" (raw_set_new raw_set1 raw_pr_set raw_ps1 raw_new1))
+				(d2 #"ym_deps_set empty_class u1 empty_class = empty_class" (raw_deps_none raw_pairs_none raw_absent_none))
+				(c9 #"q_here P L M B raw_names1 empty_class empty_class mz empty_class mz (yb_let u1 (yb_const u8 u1) raw_rest) M mz → q_here P L M B raw_names0 empty_class empty_class mz empty_class mz raw_rest M mz"
+					(!! q_pure u q z n j s m h4 g d c e t i k f l o a1 w r b x y v g1 d1 c1 e4 k1 x1 y1 s1 m1 h1 uu1 n1 j1 w1 i1 q1 z1 s2 m2 h2 q2 z2 q3 raw_is0 empty_is_set hm raw_is1 empty_is_set empty_is_set raw_set0 empty_is_set raw_set0 raw_set1 raw_pr_set raw_pr_set raw_pr_set empty_is_set e2 d2 p2))
+				(by taut a a2 b9 c9)))
 ))
