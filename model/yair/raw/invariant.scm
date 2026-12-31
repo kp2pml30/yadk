@@ -2,6 +2,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
+		(only (core form) assert-text)
 		(only (logic nat peano logic cong) congr-lemmas)
 		(prefix (only (model yair raw alone) F) model/yair/raw/alone:)
 		(prefix (only (model yair raw cases) F) model/yair/raw/cases:))
@@ -28,11 +29,13 @@
 			#"∀ y (reaches (yi_inner P L) x y → yi_fine P L I F y)")
 		(def F yi_body ((P L I F G K M H class) (dummy g k m h d c e t n s x set)) wff
 			#"∀ g ∀ k ∀ m ∀ h ∀ d ∀ c ∀ e ∀ t ∀ n ∀ s ∀ x ( ((g = G ∧ k = K) ∧ (m = M ∧ h = H)) ∧ ((s = ym_state g d c e t n k ∧ x = pair s (pair m h)) ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ ¬ e = u1)) → yi_from P L I F x)")
+		(def F yi_block ((P L S W class) (dummy k set)) wff
+			#"∃ k yb_blockAt P L S W k")
 		(def F yi_does ((S M H J N Q class) (dummy x y set)) wff
 			#"∃ x ∃ y ((x = pair mz (pair M H) ∧ y = pair J (pair N Q)) ∧ reaches (yq_acts S) x y)")
 		(define F (congr-lemmas F '((ym_step 3 #f) (yq_step 2 #f) (yq_acts 1 #f) (yq_act 5 #t) (yq_remap 2 #f) (ym_wrong 1 #t)
 			(yb_set 3 #f) (yb_at 4 #t) (yb_args 2 #f) (yb_types 1 #f) (seq_write 4 #f) (bytes_cat 3 #f) (bytes_slice 3 #f) (mem_raw_le 2 #f) (ym_deps_set 3 #f)
-			(yi_env 1 #t) (yi_memory 1 #t) (yi_goes 6 #t) (yi_jumps 1 #t) (yi_fine 5 #t) (yi_body 8 #t))))
+			(yi_env 1 #t) (yi_memory 1 #t) (yi_block 4 #t) (yi_goes 6 #t) (yi_jumps 1 #t) (yi_fine 5 #t) (yi_body 8 #t))))
 		# --Points inside of a body
 		(theorem F yi_reaches_first ((R class) (a b c set)) #"related R a b ∧ reaches R b c → reaches R a c"
 			(proof
@@ -917,27 +920,27 @@
 				(k3 #"s = ym_state g d c e t n (yb_do f j) → (∃ u yi_dos M g d c e t n f j u) → ∃ u related (ym_step P L M) s u" (!! eximd u (exp k2)))
 				(imp k3)))
 		# --What the op of each kind does
-		(theorem F yi_no_update ((T M class) (Q wff) (g d c e t n x j u y set) (ht #"is_set T") (q #"T = u2 → Q")) #"ym_update_step M g d c e t n x (pr T y) j u → Q"
+		(theorem F yi_no_update ((T M Y class) (Q wff) (g d c e t n x j u set) (ht #"is_set T") (hy #"is_set Y") (q #"T = u2 → Q")) #"ym_update_step M g d c e t n x (pr T Y) j u → Q"
 			(proof (by cases (open ym_update_step) q)))
-		(theorem F yi_no_mmap ((T class) (Q wff) (g d c e t n x j u y set) (ht #"is_set T") (q #"T = u4 → Q")) #"ym_mmap_step g d c e t n x (pr T y) j u → Q"
+		(theorem F yi_no_mmap ((T Y class) (Q wff) (g d c e t n x j u set) (ht #"is_set T") (hy #"is_set Y") (q #"T = u4 → Q")) #"ym_mmap_step g d c e t n x (pr T Y) j u → Q"
 			(proof (by cases (open ym_mmap_step) q)))
-		(theorem F yi_no_munmap ((T class) (Q wff) (g d c e t n x j u y set) (ht #"is_set T") (q #"T = u4 → Q")) #"ym_munmap_step g d c e t n x (pr T y) j u → Q"
+		(theorem F yi_no_munmap ((T Y class) (Q wff) (g d c e t n x j u set) (ht #"is_set T") (hy #"is_set Y") (q #"T = u4 → Q")) #"ym_munmap_step g d c e t n x (pr T Y) j u → Q"
 			(proof (by cases (open ym_munmap_step) q)))
-		(theorem F yi_no_read ((T M class) (Q wff) (g d c e t n x j u y set) (ht #"is_set T") (q #"T = u4 → Q")) #"ym_read_step M g d c e t n x (pr T y) j u → Q"
+		(theorem F yi_no_read ((T M Y class) (Q wff) (g d c e t n x j u set) (ht #"is_set T") (hy #"is_set Y") (q #"T = u4 → Q")) #"ym_read_step M g d c e t n x (pr T Y) j u → Q"
 			(proof (by cases (open ym_read_step) q)))
-		(theorem F yi_no_write ((T M class) (Q wff) (g d c e t n x j u y set) (ht #"is_set T") (q #"T = u4 → Q")) #"ym_write_step M g d c e t n x (pr T y) j u → Q"
+		(theorem F yi_no_write ((T M Y class) (Q wff) (g d c e t n x j u set) (ht #"is_set T") (hy #"is_set Y") (q #"T = u4 → Q")) #"ym_write_step M g d c e t n x (pr T Y) j u → Q"
 			(proof (by cases (open ym_write_step) q)))
-		(theorem F yi_only_let ((T P L M class) (g d c e t n x j u y set) (ht #"is_set T") (n2 #"¬ T = u2") (n4 #"¬ T = u4"))
-			#"yi_lets P L M g d c e t n x (pr T y) j u → ym_let_step P L M g d c e t n x (pr T y) j u"
+		(theorem F yi_only_let ((T P L M Y class) (g d c e t n x j u set) (ht #"is_set T") (hy #"is_set Y") (n2 #"¬ T = u2") (n4 #"¬ T = u4"))
+			#"yi_lets P L M g d c e t n x (pr T Y) j u → ym_let_step P L M g d c e t n x (pr T Y) j u"
 			(proof
-				(q2 #"T = u2 → ym_let_step P L M g d c e t n x (pr T y) j u" (by taut n2))
-				(q4 #"T = u4 → ym_let_step P L M g d c e t n x (pr T y) j u" (by taut n4))
-				(b #"ym_update_step M g d c e t n x (pr T y) j u → ym_let_step P L M g d c e t n x (pr T y) j u" (yi_no_update ht q2))
-				(c2 #"ym_mmap_step g d c e t n x (pr T y) j u → ym_let_step P L M g d c e t n x (pr T y) j u" (yi_no_mmap ht q4))
-				(d2 #"ym_munmap_step g d c e t n x (pr T y) j u → ym_let_step P L M g d c e t n x (pr T y) j u" (yi_no_munmap ht q4))
-				(e2 #"ym_read_step M g d c e t n x (pr T y) j u → ym_let_step P L M g d c e t n x (pr T y) j u" (yi_no_read ht q4))
-				(f2 #"ym_write_step M g d c e t n x (pr T y) j u → ym_let_step P L M g d c e t n x (pr T y) j u" (yi_no_write ht q4))
-				(by taut b c2 d2 e2 f2 (yi_lets P L M g d c e t n x (pr T y) j u))))
+				(q2 #"T = u2 → ym_let_step P L M g d c e t n x (pr T Y) j u" (by taut n2))
+				(q4 #"T = u4 → ym_let_step P L M g d c e t n x (pr T Y) j u" (by taut n4))
+				(b #"ym_update_step M g d c e t n x (pr T Y) j u → ym_let_step P L M g d c e t n x (pr T Y) j u" (yi_no_update ht hy q2))
+				(c2 #"ym_mmap_step g d c e t n x (pr T Y) j u → ym_let_step P L M g d c e t n x (pr T Y) j u" (yi_no_mmap ht hy q4))
+				(d2 #"ym_munmap_step g d c e t n x (pr T Y) j u → ym_let_step P L M g d c e t n x (pr T Y) j u" (yi_no_munmap ht hy q4))
+				(e2 #"ym_read_step M g d c e t n x (pr T Y) j u → ym_let_step P L M g d c e t n x (pr T Y) j u" (yi_no_read ht hy q4))
+				(f2 #"ym_write_step M g d c e t n x (pr T Y) j u → ym_let_step P L M g d c e t n x (pr T Y) j u" (yi_no_write ht hy q4))
+				(by taut b c2 d2 e2 f2 (yi_lets P L M g d c e t n x (pr T Y) j u))))
 		(theorem F yi_set1 () #"is_set u1" (proof (yc_nat_set tu1)))
 		(theorem F yi_set2 () #"is_set u2" (proof (yc_nat_set tu2)))
 		(theorem F yi_set3 () #"is_set (Tb1 u1)" (proof (yc_nat_set (gd1 tu1))))
@@ -1116,4 +1119,414 @@
 				(k1 #"(H ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ s = ym_state g d c e t n k)) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r) → (R ∧ (((g2 = yb_set g x y ∧ k2 = j) ∧ (t2 = t ∧ n2 = n)) ∧ e2 = e)) → ((yi_env g2 ∧ yi_memory m2) ∧ e2 = e) ∧ yi_body P L I F g2 k2 m2 h2" (by taut sa en c1 c2b c3 body))
 				(k2b #"(H ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ s = ym_state g d c e t n k)) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r) → (∃ y (R ∧ (((g2 = yb_set g x y ∧ k2 = j) ∧ (t2 = t ∧ n2 = n)) ∧ e2 = e))) → ((yi_env g2 ∧ yi_memory m2) ∧ e2 = e) ∧ yi_body P L I F g2 k2 m2 h2" (!! opsElim y k1))
 				(!! yi_let_by u g2 d2 c2 e2 t2 n2 k2 m2 h2 o r d c e t n s v b a k some (by taut way k2b))))
+		# --Ops without actions
+		(theorem F yi_made ((bound u set) (T class) (G wff) (P (wff u)) (s #"is_set T") (h #"u = T → G → P")) #"G → ∃ u P"
+			(proof
+				(x #"∃ u u = T" s)
+				(a #"G → u = T → P" (by taut h))
+				(b #"G → (∃ u u = T) → ∃ u P" (!! eximd u a))
+				(by taut x b)))
+		(theorem F yi_pure_some ((P L M F class) (g d c e t n x j y r set) (bound u set)) #"ym_pure P L F g d y r → ∃ u yi_lets P L M g d c e t n x F j u"
+			(proof
+				(a #"u = ym_state (yb_set g x y) (ym_deps_set d x r) c e t n j ∧ ym_pure P L F g d y r → ym_let_step P L M g d c e t n x F j u" (by builds (open ym_let_step)))
+				(b #"u = ym_state (yb_set g x y) (ym_deps_set d x r) c e t n j → ym_pure P L F g d y r → yi_lets P L M g d c e t n x F j u" (by taut a (yi_lets P L M g d c e t n x F j u)))
+				(!! yi_made u ym_pair_set b)))
+		(theorem F yi_const_some ((P L M class) (g d c e t n x j k w set) (bound u set)) #"yb_bits k w → ∃ u yi_lets P L M g d c e t n x (yb_const k w) j u"
+			(proof
+				(a #"(y = pr (yb_bv k) w ∧ r = empty_class) ∧ yb_bits k w → ym_pure P L (yb_const k w) g d y r" (by builds (open ym_pure)))
+				(s #"ym_pure P L (yb_const k w) g d y r → ∃ u yi_lets P L M g d c e t n x (yb_const k w) j u" (!! yi_pure_some u))
+				(b #"r = empty_class → y = pr (yb_bv k) w → yb_bits k w → ∃ u yi_lets P L M g d c e t n x (yb_const k w) j u" (by taut a s))
+				(b2 #"y = pr (yb_bv k) w → yb_bits k w → ∃ u yi_lets P L M g d c e t n x (yb_const k w) j u" (ax_mp empty_is_set (!! eex r b)))
+				(ax_mp ym_pair_set (!! eex y b2))))
+		(theorem F yi_addr_some ((P L M class) (g d c e t n x j b s k w set) (bound u set)) #"pr b (pr s k) ∈ P ∧ pr b w ∈ L → ∃ u yi_lets P L M g d c e t n x (yb_addr b) j u"
+			(proof
+				(a #"(y = pr (yb_code s) w ∧ r = empty_class) ∧ (pr b (pr s k) ∈ P ∧ pr b w ∈ L) → ym_pure P L (yb_addr b) g d y r" (by builds (open ym_pure)))
+				(s1 #"ym_pure P L (yb_addr b) g d y r → ∃ u yi_lets P L M g d c e t n x (yb_addr b) j u" (!! yi_pure_some u))
+				(b1 #"r = empty_class → y = pr (yb_code s) w → pr b (pr s k) ∈ P ∧ pr b w ∈ L → ∃ u yi_lets P L M g d c e t n x (yb_addr b) j u" (by taut a s1))
+				(b2 #"y = pr (yb_code s) w → pr b (pr s k) ∈ P ∧ pr b w ∈ L → ∃ u yi_lets P L M g d c e t n x (yb_addr b) j u" (ax_mp empty_is_set (!! eex r b1)))
+				(ax_mp ym_pair_set (!! eex y b2))))
+		(theorem F yi_pure_is ((P L F G D V R class) (bound n x b s k w i a set)) #"ym_pure P L F G D V R ↔ (∃ n ∃ x (F = yb_const n x ∧ (yb_bits n x ∧ V = pr (yb_bv n) x)) ∧ R = empty_class) ∨
+    (∃ b ∃ s ∃ k ∃ w (F = yb_addr b ∧ ((pr b (pr s k) ∈ P ∧ pr b w ∈ L) ∧ V = pr (yb_code s) w)) ∧ R = empty_class) ∨
+    (yb_int F G V ∧ R = {i | ∃ a (ym_int_name F a ∧ pair a i ∈ D)}) ∨
+    (code_ptr_op P L F G V ∧ R = {i | ∃ a (ym_ptr_name F a ∧ pair a i ∈ D)})" (proof Lbiid))
+		(theorem F yi_pure_int_of ((P L F G D V R class) (bound i a set)) #"R = {i | ∃ a (ym_int_name F a ∧ pair a i ∈ D)} ∧ yb_int F G V → ym_pure P L F G D V R"
+			(proof (pd #"ym_pure P L F G D V R <-> E. n E. x (F = yb_const n x /\ (yb_bits n x /\ V = pr (yb_bv n) x)) /\ R = empty_class \/ E. b E. s E. k E. w (F = yb_addr b /\ (pr b (pr s k) e. P /\ pr b w e. L /\ V = pr (yb_code s) w)) /\ R = empty_class \/ yb_int F G V /\ R = {i | E. a (ym_int_name F a /\ pair a i e. D)} \/ code_ptr_op P L F G V /\ R = {i | E. a (ym_ptr_name F a /\ pair a i e. D)}" (! yi_pure_is P L F G D V R n x b s k w i a)) (by taut pd)))
+		(theorem F yi_pure_ptr_of ((P L F G D V R class) (bound i a set)) #"R = {i | ∃ a (ym_ptr_name F a ∧ pair a i ∈ D)} ∧ code_ptr_op P L F G V → ym_pure P L F G D V R"
+			(proof (pd #"ym_pure P L F G D V R <-> E. n E. x (F = yb_const n x /\ (yb_bits n x /\ V = pr (yb_bv n) x)) /\ R = empty_class \/ E. b E. s E. k E. w (F = yb_addr b /\ (pr b (pr s k) e. P /\ pr b w e. L /\ V = pr (yb_code s) w)) /\ R = empty_class \/ yb_int F G V /\ R = {i | E. a (ym_int_name F a /\ pair a i e. D)} \/ code_ptr_op P L F G V /\ R = {i | E. a (ym_ptr_name F a /\ pair a i e. D)}" (! yi_pure_is P L F G D V R n x b s k w i a)) (by taut pd)))
+		(theorem F yi_int_some ((P L M class) (g d c e t n x f j v set) (bound u set)) #"yb_int f g v → ∃ u yi_lets P L M g d c e t n x f j u"
+			(proof
+				(a0 #"r = {i | ∃ a (ym_int_name f a ∧ pair a i ∈ d)} ∧ yb_int f g v → ym_pure P L f g d v r" (!! yi_pure_int_of i a))
+				(s1 #"ym_pure P L f g d v r → ∃ u yi_lets P L M g d c e t n x f j u" (!! yi_pure_some u))
+				(b1 #"r = {i | ∃ a (ym_int_name f a ∧ pair a i ∈ d)} → yb_int f g v → ∃ u yi_lets P L M g d c e t n x f j u" (by taut a0 s1))
+				(ax_mp (!! yi_names_set a i r) (!! eex r b1))))
+		(theorem F yi_ptr_some ((P L M class) (g d c e t n x f j v set) (bound u set)) #"code_ptr_op P L f g v → ∃ u yi_lets P L M g d c e t n x f j u"
+			(proof
+				(a0 #"r = {i | ∃ a (ym_ptr_name f a ∧ pair a i ∈ d)} ∧ code_ptr_op P L f g v → ym_pure P L f g d v r" (!! yi_pure_ptr_of i a))
+				(s1 #"ym_pure P L f g d v r → ∃ u yi_lets P L M g d c e t n x f j u" (!! yi_pure_some u))
+				(b1 #"r = {i | ∃ a (ym_ptr_name f a ∧ pair a i ∈ d)} → code_ptr_op P L f g v → ∃ u yi_lets P L M g d c e t n x f j u" (by taut a0 s1))
+				(ax_mp (!! yi_names_set a i r) (!! eex r b1))))
+		(theorem F yi_head_int2 ((T Y class) (g n z set) (hs #"is_set T") (hy #"is_set Y")) #"yb_int2 (pr T Y) g n z → T = u1" (proof (by cases (open yb_int2))))
+		(theorem F yi_head_int1 ((T Y class) (g n z set) (hs #"is_set T") (hy #"is_set Y")) #"yb_int1 (pr T Y) g n z → T = u1" (proof (by cases (open yb_int1))))
+		(theorem F yi_head_wide2 ((T Y class) (g n z set) (hs #"is_set T") (hy #"is_set Y")) #"yb_wide2 (pr T Y) g n z → T = u1" (proof (by cases (open yb_wide2))))
+		(theorem F yi_head_wide1 ((T Y class) (g n z set) (hs #"is_set T") (hy #"is_set Y")) #"yb_wide1 (pr T Y) g n z → T = u1" (proof (by cases (open yb_wide1))))
+		(theorem F yi_head_int ((T Y class) (g v set) (hs #"is_set T") (hy #"is_set Y")) #"yb_int (pr T Y) g v → T = u1"
+			(proof
+				(a1 #"yb_int2 (pr T Y) g n z → T = u1" (yi_head_int2 hs hy))
+				(a2 #"yb_int1 (pr T Y) g n z → T = u1" (yi_head_int1 hs hy))
+				(a3 #"yb_wide2 (pr T Y) g n z → T = u1" (yi_head_wide2 hs hy))
+				(a4 #"yb_wide1 (pr T Y) g n z → T = u1" (yi_head_wide1 hs hy))
+				(by cases (open yb_int) a1 a2 a3 a4)))
+		(theorem F yi_head_ptr ((T P L Y class) (g v set) (hs #"is_set T") (hy #"is_set Y")) #"code_ptr_op P L (pr T Y) g v → T = Tb1 u1" (proof (by cases (open code_ptr_op))))
+		(theorem F yi_head_false ((T P L Y class) (g v set) (hs #"is_set T") (hy #"is_set Y")) #"ym_false P L (pr T Y) g v → T = u1 ∨ T = Tb1 u1"
+			(proof
+				(a1 #"T = u1 → T = u1 ∨ T = Tb1 u1" orl)
+				(a2 #"T = Tb1 u1 → T = u1 ∨ T = Tb1 u1" orr)
+				(by cases (open ym_false) a1 a2)))
+		# The steps of an op that is no load
+		(theorem F yi_way ((T Y P L M class) (u g d c e t n x j g2 d2 c2 e2 t2 n2 k2 set) (bound v r set) (Q wff) (hs #"is_set T") (hy #"is_set Y") (nl #"¬ T = u2")
+				(h #"ym_pure P L (pr T Y) g d v r ∧ (((g2 = yb_set g x v ∧ k2 = j) ∧ (t2 = t ∧ n2 = n)) ∧ e2 = e) → Q") (f #"ym_false P L (pr T Y) g v → Q"))
+			#"ym_let_step P L M g d c e t n x (pr T Y) j u ∧ u = ym_state g2 d2 c2 e2 t2 n2 k2 → Q"
+			(proof (l #"T = u2 → Q" (by taut nl)) (by cases (open ym_let_step) h f l)))
+		(theorem F yi_ne01 () #"¬ mz = u1" (proof (a #"mz = u1 → ¬ T." (by cases)) (by taut a)))
+		(theorem F yi_ne02 () #"¬ mz = u2" (proof (a #"mz = u2 → ¬ T." (by cases)) (by taut a)))
+		(theorem F yi_ne12 () #"¬ u1 = u2" (proof (a #"u1 = u2 → ¬ T." (by cases)) (by taut a)))
+		(theorem F yi_ne13 () #"¬ u1 = Tb1 u1" (proof (a #"u1 = Tb1 u1 → ¬ T." (by cases)) (by taut a)))
+		(theorem F yi_ne03 () #"¬ mz = Tb1 u1" (proof (a #"mz = Tb1 u1 → ¬ T." (by cases)) (by taut a)))
+		(theorem F yi_ne31 () #"¬ Tb1 u1 = u1" (proof (a #"Tb1 u1 = u1 → ¬ T." (by cases)) (by taut a)))
+		(theorem F yi_ne32 () #"¬ Tb1 u1 = u2" (proof (a #"Tb1 u1 = u2 → ¬ T." (by cases)) (by taut a)))
+		(theorem F yi_pure_const ((P L class) (g d v r k w set)) #"ym_pure P L (yb_const k w) g d v r → v = pr (yb_bv k) w"
+			(proof
+				(a0 #"yb_int (pr mz (pr mz (pr k w))) g v → mz = u1" (yi_head_int yi_set0 ym_pair_set))
+				(b0 #"code_ptr_op P L (pr mz (pr mz (pr k w))) g v → mz = Tb1 u1" (yi_head_ptr yi_set0 ym_pair_set))
+				(n1 #"¬ mz = u1" yi_ne01)
+				(n2 #"¬ mz = Tb1 u1" yi_ne03)
+				(a1 #"yb_int (pr mz (pr mz (pr k w))) g v → v = pr (yb_bv k) w" (by taut a0 n1))
+				(b1 #"code_ptr_op P L (pr mz (pr mz (pr k w))) g v → v = pr (yb_bv k) w" (by taut b0 n2))
+				(a2 #"yb_int (yb_const k w) g v → v = pr (yb_bv k) w" a1)
+				(b2 #"code_ptr_op P L (yb_const k w) g v → v = pr (yb_bv k) w" b1)
+				(by cases (open ym_pure) a2 b2)))
+		(theorem F yi_pure_addr ((P L class) (g d v r b set) (bound s k w set) (Q wff) (h #"(pr b (pr s k) ∈ P ∧ pr b w ∈ L) ∧ v = pr (yb_code s) w → Q")) #"ym_pure P L (yb_addr b) g d v r → Q"
+			(proof
+				(a0 #"yb_int (pr mz (pr u1 b)) g v → mz = u1" (yi_head_int yi_set0 ym_pair_set))
+				(b0 #"code_ptr_op P L (pr mz (pr u1 b)) g v → mz = Tb1 u1" (yi_head_ptr yi_set0 ym_pair_set))
+				(n1 #"¬ mz = u1" yi_ne01)
+				(n2 #"¬ mz = Tb1 u1" yi_ne03)
+				(a1 #"yb_int (pr mz (pr u1 b)) g v → Q" (by taut a0 n1))
+				(b1 #"code_ptr_op P L (pr mz (pr u1 b)) g v → Q" (by taut b0 n2))
+				(a2 #"yb_int (yb_addr b) g v → Q" a1)
+				(b2 #"code_ptr_op P L (yb_addr b) g v → Q" b1)
+				(by cases (open ym_pure) a2 b2 h)))
+		(theorem F yi_pure_int ((P L Y class) (g d v r set) (hy #"is_set Y")) #"ym_pure P L (pr u1 Y) g d v r → yb_int (pr u1 Y) g v"
+			(proof
+				(b0 #"code_ptr_op P L (pr u1 Y) g v → u1 = Tb1 u1" (yi_head_ptr yi_set1 hy))
+				(n2 #"¬ u1 = Tb1 u1" yi_ne13)
+				(b1 #"code_ptr_op P L (pr u1 Y) g v → yb_int (pr u1 Y) g v" (by taut b0 n2))
+				(i #"yb_int (pr u1 Y) g v → yb_int (pr u1 Y) g v" Lid)
+				(by cases (open ym_pure) b1 i)))
+		(theorem F yi_pure_ptr ((P L Y class) (g d v r set) (hy #"is_set Y")) #"ym_pure P L (pr (Tb1 u1) Y) g d v r → code_ptr_op P L (pr (Tb1 u1) Y) g v"
+			(proof
+				(b0 #"yb_int (pr (Tb1 u1) Y) g v → Tb1 u1 = u1" (yi_head_int yi_set3 hy))
+				(n2 #"¬ Tb1 u1 = u1" yi_ne31)
+				(b1 #"yb_int (pr (Tb1 u1) Y) g v → code_ptr_op P L (pr (Tb1 u1) Y) g v" (by taut b0 n2))
+				(i #"code_ptr_op P L (pr (Tb1 u1) Y) g v → code_ptr_op P L (pr (Tb1 u1) Y) g v" Lid)
+				(by cases (open ym_pure) b1 i)))
+		(theorem F yi_pure_word ((P L class) (g d v r a set) (bound s w set) (Q wff) (h #"yb_at g a (yb_code s) w ∧ v = pr (yb_bv u40) w → Q")) #"ym_pure P L (code_ptr_word a) g d v r → Q"
+			(proof
+				(o1 #"ym_pure P L (pr (Tb1 u1) (pr mz a)) g d v r → code_ptr_op P L (pr (Tb1 u1) (pr mz a)) g v" (yi_pure_ptr ym_pair_set))
+				(o2 #"ym_pure P L (code_ptr_word a) g d v r → code_ptr_op P L (code_ptr_word a) g v" o1)
+				(o3 #"code_ptr_op P L (code_ptr_word a) g v → Q" (by cases (open code_ptr_op) h))
+				(by taut o2 o3)))
+		(theorem F yi_pure_code ((P L class) (g d v r s a set) (bound w k set) (Q wff) (h #"yb_at g a (yb_bv u40) w ∧ v = pr (yb_code s) w → Q")) #"ym_pure P L (code_ptr_code s a) g d v r → Q"
+			(proof
+				(o1 #"ym_pure P L (pr (Tb1 u1) (pr u1 (pr s a))) g d v r → code_ptr_op P L (pr (Tb1 u1) (pr u1 (pr s a))) g v" (yi_pure_ptr ym_pair_set))
+				(o2 #"ym_pure P L (code_ptr_code s a) g d v r → code_ptr_op P L (code_ptr_code s a) g v" o1)
+				(o3 #"code_ptr_op P L (code_ptr_code s a) g v → Q" (by cases (open code_ptr_op) h))
+				(by taut o2 o3)))
+		(theorem F yi_false_is ((P L F G V class) (bound a b w x y z s k v set))
+			#"ym_false P L F G V → ∃ a ∃ b ∃ w ∃ x ∃ y ∃ z ((F = yb_divu a b ∨ F = yb_remu a b ∨ (yb_wide w ∧ (F = yb_divs a b ∨ F = yb_rems a b))) ∧ (yb_at G a (yb_bv w) x ∧ yb_at G b (yb_bv w) y) ∧ ¬ (∃ v yb_int F G v) ∧ (yb_bits w z ∧ V = pr (yb_bv w) z)) ∨ ∃ a ∃ s ∃ w (F = code_ptr_code s a ∧ yb_at G a (yb_bv u40) w ∧ ¬ (∃ k yb_blockAt P L s w k) ∧ V = pr (yb_code s) w)"
+			(proof Lid))
+		(theorem F yi_false_code ((P L class) (g v s a set) (bound w set) (Q wff) (hb #"yb_at g a (yb_bv u40) w ∧ ¬ yi_block P L s w → Q")) #"ym_false P L (code_ptr_code s a) g v → Q"
+			(proof (h #"yb_at g a (yb_bv u40) w ∧ ¬ (∃ k yb_blockAt P L s w k) → Q" hb) (e (! yi_false_is P L (code_ptr_code s a) g v a1 b w x y z s1 k v1)) (by cases (use e) h)))
+		(theorem F yi_false_int ((P L Y class) (g v set) (bound w set) (hy #"is_set Y")) #"ym_false P L (pr u1 Y) g v → ¬ (∃ w yb_int (pr u1 Y) g w)"
+			(proof
+				(e (! yi_false_is P L (pr u1 Y) g v a b w1 x y z s k w))
+				(h #"¬ (∃ w yb_int (pr u1 Y) g w) → ¬ (∃ w yb_int (pr u1 Y) g w)" Lid)
+				(by cases (use e) h)))
+		# An op that is no access of memory and no system call, from its values
+		(theorem F yi_op_by ((bound u g2 d2 c2 e2 t2 n2 k2 m2 h2 o r d c e t n s v b a k y i f set) (T Y P L I F class) (g x j m h set) (H wff)
+				(hs #"is_set T") (hy #"is_set Y") (n1 #"¬ T = u2") (n4 #"¬ T = u4")
+				(some #"H → ∃ u yi_lets P L m g d c e t n x (pr T Y) j u") (nf #"H → ym_false P L (pr T Y) g v → ¬ T.")
+				(body #"H → ym_pure P L (pr T Y) g d v r → yi_body P L I F (yb_set g x v) j m h"))
+			#"H → yi_body P L I F g (yb_let x (pr T Y) j) m h"
+			(proof
+				(lo #"yi_lets P L m g d c e t n x (pr T Y) j u → ym_let_step P L m g d c e t n x (pr T Y) j u" (yi_only_let hs hy n1 n4))
+				(cv0 #"y = v → ((yi_body P L I F (yb_set g x y) j m h ∧ (((g2 = yb_set g x y ∧ k2 = j) ∧ (t2 = t ∧ n2 = n)) ∧ e2 = e)) ↔ (yi_body P L I F (yb_set g x v) j m h ∧ (((g2 = yb_set g x v ∧ k2 = j) ∧ (t2 = t ∧ n2 = n)) ∧ e2 = e)))" (by congr))
+				(h1 #"(H ∧ (ym_pure P L (pr T Y) g d v r ∧ (((g2 = yb_set g x v ∧ k2 = j) ∧ (t2 = t ∧ n2 = n)) ∧ e2 = e))) → yi_body P L I F (yb_set g x v) j m h ∧ (((g2 = yb_set g x v ∧ k2 = j) ∧ (t2 = t ∧ n2 = n)) ∧ e2 = e)" (by taut body))
+				(h2b #"(H ∧ (ym_pure P L (pr T Y) g d v r ∧ (((g2 = yb_set g x v ∧ k2 = j) ∧ (t2 = t ∧ n2 = n)) ∧ e2 = e))) → ∃ y (yi_body P L I F (yb_set g x y) j m h ∧ (((g2 = yb_set g x y ∧ k2 = j) ∧ (t2 = t ∧ n2 = n)) ∧ e2 = e))" (!! tc_exi y cv0 h1))
+				(h3 #"ym_pure P L (pr T Y) g d v r ∧ (((g2 = yb_set g x v ∧ k2 = j) ∧ (t2 = t ∧ n2 = n)) ∧ e2 = e) → H → ∃ y (yi_body P L I F (yb_set g x y) j m h ∧ (((g2 = yb_set g x y ∧ k2 = j) ∧ (t2 = t ∧ n2 = n)) ∧ e2 = e))" (by taut h2b))
+				(f3 #"ym_false P L (pr T Y) g v → H → ∃ y (yi_body P L I F (yb_set g x y) j m h ∧ (((g2 = yb_set g x y ∧ k2 = j) ∧ (t2 = t ∧ n2 = n)) ∧ e2 = e))" (by taut nf))
+				(w #"ym_let_step P L m g d c e t n x (pr T Y) j u ∧ u = ym_state g2 d2 c2 e2 t2 n2 k2 → H → ∃ y (yi_body P L I F (yb_set g x y) j m h ∧ (((g2 = yb_set g x y ∧ k2 = j) ∧ (t2 = t ∧ n2 = n)) ∧ e2 = e))" (!! yi_way v r hs hy n1 h3 f3))
+				(cf #"f = pr T Y → (yi_lets P L m g d c e t n x f j u ↔ yi_lets P L m g d c e t n x (pr T Y) j u)" (by congr))
+				(cg #"f = pr T Y → ((∃ u yi_lets P L m g d c e t n x f j u) ↔ (∃ u yi_lets P L m g d c e t n x (pr T Y) j u))" (by congr))
+				(so #"f = pr T Y ∧ H → ∃ u yi_lets P L m g d c e t n x f j u" (by taut cg some))
+				(wa #"f = pr T Y ∧ H → yi_lets P L m g d c e t n x f j u ∧ u = ym_state g2 d2 c2 e2 t2 n2 k2 → ∃ y (yi_body P L I F (yb_set g x y) j m h ∧ (((g2 = yb_set g x y ∧ k2 = j) ∧ (t2 = t ∧ n2 = n)) ∧ e2 = e))" (by taut cf lo w))
+				(bo #"f = pr T Y ∧ H → yi_body P L I F (yb_set g x y) j m h → yi_body P L I F (yb_set g x y) j m h" (a1i Lid))
+				(z #"f = pr T Y ∧ H → yi_body P L I F g (yb_let x f j) m h" (!! yi_pure_by u g2 d2 c2 e2 t2 n2 k2 m2 h2 o r d c e t n s v b a k y so wa bo))
+				(z2 #"f = pr T Y → (yi_body P L I F g (yb_let x f j) m h ↔ yi_body P L I F g (yb_let x (pr T Y) j) m h)" (by congr))
+				(z3 #"f = pr T Y → H → yi_body P L I F g (yb_let x (pr T Y) j) m h" (by taut z z2))
+				(ax_mp ym_pair_set (!! eex f z3))))
+		# --From sets to classes
+		(theorem F yi_set_of ((a set) (A class)) #"a = A → is_set A"
+			(proof
+				(e #"b = a → (b = A ↔ a = A)" (by congr))
+				(c #"a = A → ∃ b b = A" (!! tc_exi b e Lid))
+				c))
+		(theorem F yi_none_of ((P L I F G K M H class)) #"¬ (is_set G ∧ (is_set M ∧ is_set H)) → yi_body P L I F G K M H"
+			(proof
+				(a1 #"g = G → is_set G" yi_set_of)
+				(a2 #"m = M → is_set M" yi_set_of)
+				(a3 #"h = H → is_set H" yi_set_of)
+				(b #"¬ (is_set G ∧ (is_set M ∧ is_set H)) → ((g = G ∧ k = K) ∧ (m = M ∧ h = H)) ∧ ((s = ym_state g d c e t n k ∧ x = pair s (pair m h)) ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ ¬ e = u1)) → yi_from P L I F x" (by taut a1 a2 a3))
+				(l #"¬ (is_set G ∧ (is_set M ∧ is_set H)) → ∀ g ∀ k ∀ m ∀ h ∀ d ∀ c ∀ e ∀ t ∀ n ∀ s ∀ x (((g = G ∧ k = K) ∧ (m = M ∧ h = H)) ∧ ((s = ym_state g d c e t n k ∧ x = pair s (pair m h)) ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ ¬ e = u1)) → yi_from P L I F x)" (!! iald g (!! iald k (!! iald m (!! iald h (!! iald d (!! iald c (!! iald e (!! iald t (!! iald n (!! iald s (!! iald x b))))))))))))
+				l))
+		(theorem F yi_val0 ((bound p set) (A class) (q wff) (k #"p = A → q")) #"is_set A → q" (proof (a #"(∃ p p = A) → q" (!! eex p k)) a))
+		(theorem F yi_val ((bound p set) (A class) (G q wff) (k #"G → p = A → q")) #"G ∧ is_set A → q"
+			(proof (a #"p = A → G → q" (by taut k)) (b #"is_set A → G → q" (!! yi_val0 p a)) (by taut b)))
+		(theorem F yi_free ((bound g m h set) (P L I F G K M H class) (q wff) (k #"g = G → m = M → h = H → q") (n #"yi_body P L I F G K M H → q")) #"q"
+			(proof
+				(a1 #"is_set G → m = M → h = H → q" (!! yi_val0 g k))
+				(a2 #"is_set G ∧ is_set M → h = H → q" (!! yi_val m a1))
+				(a3 #"(is_set G ∧ is_set M) ∧ is_set H → q" (!! yi_val h a2))
+				(o #"¬ (is_set G ∧ (is_set M ∧ is_set H)) → yi_body P L I F G K M H" yi_none_of)
+				(by taut a3 o n)))
+		# S with the names of SUB, ((NAME . NEW) ..)
+		(define (renamed s sub)
+			(define (word cs) (let ((w (list->string (reverse cs)))) (let ((v (find (λ (p) (string=? (symbol->string (car p)) w)) sub))) (if v (symbol->string (cdr v)) w))))
+			(define (letter? c) (or (<= #\a c #\z) (<= #\A c #\Z) (<= #\0 c #\9) (= c #\_)))
+			(let loop ((cs (string->list s)) (w '()) (out ""))
+				(cond
+					((null? cs) (string-append out (word w)))
+					((letter? (car cs)) (loop (cdr cs) (cons (car cs) w) out))
+					(else (loop (cdr cs) '() (string-append out (word w) (list->string (list (car cs)))))))))
+		# The theorem NAME, S for classes, from AT, which says it for sets: each (x . X) of `names` has the hypothesis `is_set X`, each of `vals` has it in front of S,
+		# and what S says ends in a `yi_body` of the names G, the memory M and the trace H, which need no such thing
+		(define (classed F name at names vals consts s)
+			(define free '((g . G) (m . M) (h . H)))
+			(define all (append names free vals))
+			(define (conj xs) (fold (λ (s x) (string-append "(" s " ∧ " x ")")) (car xs) (cdr xs)))
+			(define (eq p) (string-append (symbol->string (car p)) " = " (symbol->string (cdr p))))
+			(define (chain ps) (foldr (λ (p s) (string-append (eq p) " → " s)) (string-append "(" s ")") ps))
+			(define sets (map (λ (v) (string-append "is_set " (symbol->string (cdr v)))) vals))
+			(define binders
+				(append (map (λ (c) (if (pair? c) c (list c 'class))) (append consts (map cdr all)))
+					(map (λ (p) (list (string->symbol (string-append "h" (symbol->string (cdr p)))) (string-append "is_set " (symbol->string (cdr p))))) names)))
+			(define stmt (if (null? vals) s (string-append (conj sets) " → (" s ")")))
+			# what s says after its last →
+			(define tail (let loop ((cs (reverse (string->list s))) (out '())) (if (= (car cs) #\→) (list->string out) (loop (cdr cs) (cons (car cs) out)))))
+			(define small (renamed s (map (λ (p) (cons (cdr p) (car p))) all)))
+			(define items
+				(list
+					(list 'z0 small at)
+					(list 'z1 (string-append (conj (map eq all)) " → ((" small ") ↔ (" s "))") '(by congr))
+					(list 'z2 (chain all) '(by taut z0 z1))
+					(list 'z3 (chain (append free vals)) (fold (λ (p v) `(ax_mp ,(string->symbol (string-append "h" (symbol->string (cdr v)))) (!! yi_val0 ,(car v) ,p))) 'z2 names))
+					(list 'zt (string-append tail " → " (chain vals)) '(by taut))
+					(list 'z4 (chain vals) '(!! yi_free g m h z3 zt))
+					(if (null? vals) 'z4 (fold (λ (p v) `(!! yi_val ,(car v) ,p)) `(!! yi_val0 ,(car (car vals)) z4) (cdr vals)))))
+			(put F 'decls (cons (list 'theorem name 'local (assert-text "theorem" name binders stmt) (cons (cons ':steps items) binders)) (get F 'decls '()))))
+		# --The rules of the ops without actions
+		(theorem F yi_ne04 () #"¬ mz = u4" (proof (a #"mz = u4 → ¬ T." (by cases)) (by taut a)))
+		(theorem F yi_const_at ((P L I F class) (g x j m h k w set)) #"yb_bits k w → yi_body P L I F (yb_set g x (pr (yb_bv k) w)) j m h → yi_body P L I F g (yb_let x (yb_const k w) j) m h"
+			(proof
+				(s1 #"yb_bits k w → ∃ u yi_lets P L m g d c e t n x (yb_const k w) j u" (!! yi_const_some u))
+				(s2 #"yb_bits k w → ∃ u yi_lets P L m g d c e t n x (pr mz (pr mz (pr k w))) j u" s1)
+				(f1 #"ym_false P L (pr mz (pr mz (pr k w))) g v → mz = u1 ∨ mz = Tb1 u1" (yi_head_false yi_set0 ym_pair_set))
+				(ne1 #"¬ mz = u1" yi_ne01)
+				(ne2 #"¬ mz = Tb1 u1" yi_ne03)
+				(b1 #"ym_pure P L (yb_const k w) g d v r → v = pr (yb_bv k) w" yi_pure_const)
+				(b2 #"ym_pure P L (pr mz (pr mz (pr k w))) g d v r → v = pr (yb_bv k) w" b1)
+				(b3 #"v = pr (yb_bv k) w → (yi_body P L I F (yb_set g x v) j m h ↔ yi_body P L I F (yb_set g x (pr (yb_bv k) w)) j m h)" (by congr))
+				(some #"yb_bits k w ∧ yi_body P L I F (yb_set g x (pr (yb_bv k) w)) j m h → ∃ u yi_lets P L m g d c e t n x (pr mz (pr mz (pr k w))) j u" (by taut s2))
+				(nf #"yb_bits k w ∧ yi_body P L I F (yb_set g x (pr (yb_bv k) w)) j m h → ym_false P L (pr mz (pr mz (pr k w))) g v → ¬ T." (by taut f1 ne1 ne2))
+				(bo #"yb_bits k w ∧ yi_body P L I F (yb_set g x (pr (yb_bv k) w)) j m h → ym_pure P L (pr mz (pr mz (pr k w))) g d v r → yi_body P L I F (yb_set g x v) j m h" (by taut b2 b3))
+				(z #"yb_bits k w ∧ yi_body P L I F (yb_set g x (pr (yb_bv k) w)) j m h → yi_body P L I F g (yb_let x (pr mz (pr mz (pr k w))) j) m h" (!! yi_op_by u g2 d2 c2 e2 t2 n2 k2 m2 h2 o r d c e t n s v b a k3 y i f yi_set0 ym_pair_set yi_ne02 yi_ne04 some nf bo))
+				(exp z)))
+		(define F (classed F 'yi_const 'yi_const_at '((x . X) (j . J)) '((k . K) (w . W)) '(P L I F) "yb_bits K W → yi_body P L I F (yb_set G X (pr (yb_bv K) W)) J M H → yi_body P L I F G (yb_let X (yb_const K W) J) M H"))
+		(theorem F yi_with_env ((P L I F class) (g k m h set)) #"(yi_env g ∧ yi_memory m → yi_body P L I F g k m h) → yi_body P L I F g k m h"
+			(proof
+				(a #"yi_body P L I F g k m h → ((g = g ∧ k = k) ∧ (m = m ∧ h = h)) ∧ ((s = ym_state g d c e t n k ∧ x = pair s (pair m h)) ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ ¬ e = u1)) → yi_from P L I F x" yi_body_at)
+				(e1 #"g = g" mEqId)
+				(e2 #"k = k" mEqId)
+				(e3 #"m = m" mEqId)
+				(e4 #"h = h" mEqId)
+				(b #"(yi_env g ∧ yi_memory m → yi_body P L I F g k m h) ∧ ((s = ym_state g d c e t n k ∧ x = pair s (pair m h)) ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ ¬ e = u1)) → yi_from P L I F x" (by taut a e1 e2 e3 e4))
+				(!! yi_body_of d c e t n s x b)))
+		(theorem F yi_env_pair ((G class) (x a b c d set)) #"yi_env G → pr x (pr a b) ∈ G ∧ pr x (pr c d) ∈ G → a = c ∧ b = d"
+			(proof
+				(e #"yi_env G → pr x v ∈ G ∧ pr x w ∈ G → v = w" yi_env_at)
+				(c1 #"v = pr a b → (pr x v ∈ G ↔ pr x (pr a b) ∈ G)" (by congr))
+				(c2 #"w = pr c d → (pr x w ∈ G ↔ pr x (pr c d) ∈ G)" (by congr))
+				(i1 #"(v = pr a b ∧ w = pr c d) ∧ v = w → pr a b = pr c d" (mEqTrd (opsSym anll) (mEqTrd anr anlr)))
+				(i2 #"pr a b = pr c d → a = c ∧ b = d" (by cases))
+				(k #"w = pr c d → v = pr a b → yi_env G → pr x (pr a b) ∈ G ∧ pr x (pr c d) ∈ G → a = c ∧ b = d" (by taut e c1 c2 i1 i2))
+				(k2 #"v = pr a b → yi_env G → pr x (pr a b) ∈ G ∧ pr x (pr c d) ∈ G → a = c ∧ b = d" (ax_mp ym_pair_set (!! eex w k)))
+				(ax_mp ym_pair_set (!! eex v k2))))
+		(theorem F yi_addr_at ((P L I F class) (g x j m h b s k w set))
+			#"(yi_env P ∧ yi_env L) ∧ (pr b (pr s k) ∈ P ∧ pr b w ∈ L) → yi_body P L I F (yb_set g x (pr (yb_code s) w)) j m h → yi_body P L I F g (yb_let x (yb_addr b) j) m h"
+			(proof
+				(hdef #"((yi_env P ∧ yi_env L) ∧ (pr b (pr s k) ∈ P ∧ pr b w ∈ L)) ∧ yi_body P L I F (yb_set g x (pr (yb_code s) w)) j m h → pr b (pr s k) ∈ P ∧ pr b w ∈ L" (by taut))
+				(sm #"pr b (pr s k) ∈ P ∧ pr b w ∈ L → ∃ u yi_lets P L m g d c e t n x (yb_addr b) j u" (!! yi_addr_some u))
+				(some #"((yi_env P ∧ yi_env L) ∧ (pr b (pr s k) ∈ P ∧ pr b w ∈ L)) ∧ yi_body P L I F (yb_set g x (pr (yb_code s) w)) j m h → ∃ u yi_lets P L m g d c e t n x (pr mz (pr u1 b)) j u" (Lsyl sm hdef))
+				(f1 #"ym_false P L (pr mz (pr u1 b)) g v → mz = u1 ∨ mz = Tb1 u1" (yi_head_false yi_set0 ym_pair_set))
+				(ne1 #"¬ mz = u1" yi_ne01)
+				(ne2 #"¬ mz = Tb1 u1" yi_ne03)
+				(nf #"((yi_env P ∧ yi_env L) ∧ (pr b (pr s k) ∈ P ∧ pr b w ∈ L)) ∧ yi_body P L I F (yb_set g x (pr (yb_code s) w)) j m h → ym_false P L (pr mz (pr u1 b)) g v → ¬ T." (by taut f1 ne1 ne2))
+				(p1 #"yi_env P → pr b (pr s7 k7) ∈ P ∧ pr b (pr s k) ∈ P → s7 = s ∧ k7 = k" yi_env_pair)
+				(p2 #"yi_env L → pr b w7 ∈ L ∧ pr b w ∈ L → w7 = w" yi_env_at)
+				(p5 #"s7 = s ∧ w7 = w → pr (yb_code s7) w7 = pr (yb_code s) w" (by congr))
+				(p3 #"(s7 = s ∧ w7 = w) ∧ v = pr (yb_code s7) w7 → v = pr (yb_code s) w" (mEqTrd anr (Lsyl p5 anl)))
+				(p4 #"(pr b (pr s7 k7) ∈ P ∧ pr b w7 ∈ L) ∧ v = pr (yb_code s7) w7 → (yi_env P ∧ yi_env L) ∧ (pr b (pr s k) ∈ P ∧ pr b w ∈ L) → v = pr (yb_code s) w" (by taut p1 p2 p3))
+				(q1 #"ym_pure P L (yb_addr b) g d v r → (yi_env P ∧ yi_env L) ∧ (pr b (pr s k) ∈ P ∧ pr b w ∈ L) → v = pr (yb_code s) w" (!! yi_pure_addr s7 k7 w7 p4))
+				(q2 #"ym_pure P L (pr mz (pr u1 b)) g d v r → (yi_env P ∧ yi_env L) ∧ (pr b (pr s k) ∈ P ∧ pr b w ∈ L) → v = pr (yb_code s) w" q1)
+				(b3 #"v = pr (yb_code s) w → (yi_body P L I F (yb_set g x v) j m h ↔ yi_body P L I F (yb_set g x (pr (yb_code s) w)) j m h)" (by congr))
+				(bo #"((yi_env P ∧ yi_env L) ∧ (pr b (pr s k) ∈ P ∧ pr b w ∈ L)) ∧ yi_body P L I F (yb_set g x (pr (yb_code s) w)) j m h → ym_pure P L (pr mz (pr u1 b)) g d v r → yi_body P L I F (yb_set g x v) j m h" (by taut q2 b3))
+				(z #"((yi_env P ∧ yi_env L) ∧ (pr b (pr s k) ∈ P ∧ pr b w ∈ L)) ∧ yi_body P L I F (yb_set g x (pr (yb_code s) w)) j m h → yi_body P L I F g (yb_let x (pr mz (pr u1 b)) j) m h" (!! yi_op_by u g2 d2 c2 e2 t2 n2 k2 m2 h2 o r d c e t n s9 v b9 a k3 y i f yi_set0 ym_pair_set yi_ne02 yi_ne04 some nf bo))
+				(exp z)))
+		(define F (classed F 'yi_addr 'yi_addr_at '((x . X) (j . J) (b . B)) '((s . S) (k . K) (w . W)) '(P L I F)
+			"(yi_env P ∧ yi_env L) ∧ (pr B (pr S K) ∈ P ∧ pr B W ∈ L) → yi_body P L I F (yb_set G X (pr (yb_code S) W)) J M H → yi_body P L I F G (yb_let X (yb_addr B) J) M H"))
+		(theorem F yi_ne34 () #"¬ Tb1 u1 = u4" (proof (a #"Tb1 u1 = u4 → ¬ T." (by cases)) (by taut a)))
+		(theorem F yi_ne14 () #"¬ u1 = u4" (proof (a #"u1 = u4 → ¬ T." (by cases)) (by taut a)))
+		# `yi_op_by` where each name has 1 value
+		(theorem F yi_op_env ((bound u g2 d2 c2 e2 t2 n2 k2 m2 h2 o r d c e t n s v b a k y i f set) (T Y P L I F class) (g x j m h set) (H wff)
+				(hs #"is_set T") (hy #"is_set Y") (n1 #"¬ T = u2") (n4 #"¬ T = u4")
+				(some #"H → ∃ u yi_lets P L m g d c e t n x (pr T Y) j u") (nf #"H ∧ yi_env g → ym_false P L (pr T Y) g v → ¬ T.")
+				(body #"H ∧ yi_env g → ym_pure P L (pr T Y) g d v r → yi_body P L I F (yb_set g x v) j m h"))
+			#"H → yi_body P L I F g (yb_let x (pr T Y) j) m h"
+			(proof
+				(z #"H ∧ yi_env g → yi_body P L I F g (yb_let x (pr T Y) j) m h" (!! yi_op_by u g2 d2 c2 e2 t2 n2 k2 m2 h2 o r d c e t n s v b a k y i f hs hy n1 n4 (Lsyl some anl) nf body))
+				(q0 #"(yi_env g ∧ yi_memory m → yi_body P L I F g k m h) → yi_body P L I F g k m h" yi_with_env)
+				(q1 #"k = yb_let x (pr T Y) j → (yi_body P L I F g k m h ↔ yi_body P L I F g (yb_let x (pr T Y) j) m h)" (by congr))
+				(q2 #"k = yb_let x (pr T Y) j → H → yi_body P L I F g (yb_let x (pr T Y) j) m h" (by taut q0 q1 z))
+				(ax_mp ym_pair_set (!! eex k q2))))
+		(theorem F yi_ptr_sets ((P L Y V class) (T wff) (g d c e t n x j m set) (bound u set) (hv #"is_set V") (ok #"T → code_ptr_op P L (pr (Tb1 u1) Y) g V"))
+			#"T → ∃ u yi_lets P L m g d c e t n x (pr (Tb1 u1) Y) j u"
+			(proof
+				(cc1 #"v = V → (code_ptr_op P L (pr (Tb1 u1) Y) g v ↔ code_ptr_op P L (pr (Tb1 u1) Y) g V)" (by congr))
+				(so #"f = pr (Tb1 u1) Y → code_ptr_op P L f g v → ∃ u yi_lets P L m g d c e t n x f j u" (a1i (!! yi_ptr_some u)))
+				(cc2 #"f = pr (Tb1 u1) Y → ((code_ptr_op P L f g v → ∃ u yi_lets P L m g d c e t n x f j u) ↔ (code_ptr_op P L (pr (Tb1 u1) Y) g v → ∃ u yi_lets P L m g d c e t n x (pr (Tb1 u1) Y) j u))" (by congr))
+				(s1 #"f = pr (Tb1 u1) Y → code_ptr_op P L (pr (Tb1 u1) Y) g v → ∃ u yi_lets P L m g d c e t n x (pr (Tb1 u1) Y) j u" (by taut so cc2))
+				(s2 #"code_ptr_op P L (pr (Tb1 u1) Y) g v → ∃ u yi_lets P L m g d c e t n x (pr (Tb1 u1) Y) j u" (ax_mp ym_pair_set (!! eex f s1)))
+				(s3 #"v = V → T → ∃ u yi_lets P L m g d c e t n x (pr (Tb1 u1) Y) j u" (by taut s2 cc1 ok))
+				(ax_mp hv (!! yi_val0 v s3))))
+		# A code_ptr op y that has 1 value V for these names
+		(theorem F yi_ptr_by ((bound v r d set) (P L I F Y class) (g x j m h set) (T wff) (V class) (hy #"is_set Y") (hv #"is_set V")
+				(ok #"T → code_ptr_op P L (pr (Tb1 u1) Y) g V") (nf #"T ∧ yi_env g → ym_false P L (pr (Tb1 u1) Y) g v → ¬ T.") (one #"T ∧ yi_env g → ym_pure P L (pr (Tb1 u1) Y) g d v r → v = V"))
+			#"T → yi_body P L I F (yb_set g x V) j m h → yi_body P L I F g (yb_let x (pr (Tb1 u1) Y) j) m h"
+			(proof
+				(s4 #"T → ∃ u yi_lets P L m g d c e t n x (pr (Tb1 u1) Y) j u" (!! yi_ptr_sets u hv ok))
+				(some #"T ∧ yi_body P L I F (yb_set g x V) j m h → ∃ u yi_lets P L m g d c e t n x (pr (Tb1 u1) Y) j u" (Lsyl s4 anl))
+				(nf2 #"(T ∧ yi_body P L I F (yb_set g x V) j m h) ∧ yi_env g → ym_false P L (pr (Tb1 u1) Y) g v → ¬ T." (by taut nf))
+				(b3 #"v = V → (yi_body P L I F (yb_set g x v) j m h ↔ yi_body P L I F (yb_set g x V) j m h)" (by congr))
+				(bo #"(T ∧ yi_body P L I F (yb_set g x V) j m h) ∧ yi_env g → ym_pure P L (pr (Tb1 u1) Y) g d v r → yi_body P L I F (yb_set g x v) j m h" (by taut one b3))
+				(z #"T ∧ yi_body P L I F (yb_set g x V) j m h → yi_body P L I F g (yb_let x (pr (Tb1 u1) Y) j) m h" (!! yi_op_env u g2 d2 c2 e2 t2 n2 k2 m2 h2 o r d c e t n s v b a k y i f yi_set3 hy yi_ne32 yi_ne34 some nf2 bo))
+				(exp z)))
+		(theorem F yi_env_eq ((G A B class) (x set)) #"yi_env G ∧ (is_set A ∧ is_set B) → pr x A ∈ G ∧ pr x B ∈ G → A = B"
+			(proof
+				(e #"yi_env G → pr x v ∈ G ∧ pr x w ∈ G → v = w" yi_env_at)
+				(c1 #"v = A → (pr x v ∈ G ↔ pr x A ∈ G)" (by congr))
+				(c2 #"w = B → (pr x w ∈ G ↔ pr x B ∈ G)" (by congr))
+				(i1 #"(v = A ∧ w = B) ∧ v = w → A = B" (mEqTrd (opsSym anll) (mEqTrd anr anlr)))
+				(k #"yi_env G ∧ v = A → w = B → pr x A ∈ G ∧ pr x B ∈ G → A = B" (by taut e c1 c2 i1))
+				(k2 #"(yi_env G ∧ v = A) ∧ is_set B → pr x A ∈ G ∧ pr x B ∈ G → A = B" (!! yi_val w k))
+				(k3 #"yi_env G ∧ is_set B → v = A → pr x A ∈ G ∧ pr x B ∈ G → A = B" (by taut k2))
+				(k4 #"(yi_env G ∧ is_set B) ∧ is_set A → pr x A ∈ G ∧ pr x B ∈ G → A = B" (!! yi_val v k3))
+				(by taut k4)))
+		(theorem F yi_at_code ((G class) (a s w s1 w1 set)) #"yi_env G → yb_at G a (yb_code s) w ∧ yb_at G a (yb_code s1) w1 → w1 = w"
+			(proof
+				(e #"yi_env G ∧ (is_set (pr (yb_code s) w) ∧ is_set (pr (yb_code s1) w1)) → pr a (pr (yb_code s) w) ∈ G ∧ pr a (pr (yb_code s1) w1) ∈ G → pr (yb_code s) w = pr (yb_code s1) w1" yi_env_eq)
+				(p1 #"is_set (pr (yb_code s) w)" ym_pair_set)
+				(p2 #"is_set (pr (yb_code s1) w1)" ym_pair_set)
+				(i #"pr (yb_code s) w = pr (yb_code s1) w1 → w1 = w" (Lsyl (opsSym Lid) (by cases)))
+				(by taut e p1 p2 i (yb_at G a (yb_code s) w) (yb_at G a (yb_code s1) w1))))
+		(theorem F yi_at_bits ((G class) (a s w s1 w1 set)) #"yi_env G → yb_at G a (yb_bv s) w ∧ yb_at G a (yb_bv s1) w1 → s1 = s ∧ w1 = w"
+			(proof
+				(e #"yi_env G ∧ (is_set (pr (yb_bv s) w) ∧ is_set (pr (yb_bv s1) w1)) → pr a (pr (yb_bv s) w) ∈ G ∧ pr a (pr (yb_bv s1) w1) ∈ G → pr (yb_bv s) w = pr (yb_bv s1) w1" yi_env_eq)
+				(p1 #"is_set (pr (yb_bv s) w)" ym_pair_set)
+				(p2 #"is_set (pr (yb_bv s1) w1)" ym_pair_set)
+				(i #"pr (yb_bv s) w = pr (yb_bv s1) w1 → s = s1 ∧ w = w1" (by cases))
+				(i2 #"s = s1 ∧ w = w1 → s1 = s ∧ w1 = w" (iand (opsSym anl) (opsSym anr)))
+				(by taut e p1 p2 i i2 (yb_at G a (yb_bv s) w) (yb_at G a (yb_bv s1) w1))))
+		(theorem F yi_at_word ((G class) (a w w1 set)) #"yi_env G → yb_at G a (yb_bv u40) w ∧ yb_at G a (yb_bv u40) w1 → w1 = w"
+			(proof
+				(e #"yi_env G ∧ (is_set (pr (yb_bv u40) w) ∧ is_set (pr (yb_bv u40) w1)) → pr a (pr (yb_bv u40) w) ∈ G ∧ pr a (pr (yb_bv u40) w1) ∈ G → pr (yb_bv u40) w = pr (yb_bv u40) w1" yi_env_eq)
+				(p1 #"is_set (pr (yb_bv u40) w)" ym_pair_set)
+				(p2 #"is_set (pr (yb_bv u40) w1)" ym_pair_set)
+				(i #"pr (yb_bv u40) w = pr (yb_bv u40) w1 → w = w1" (by cases))
+				(i2 #"w = w1 → w1 = w" (opsSym Lid))
+				(by taut e p1 p2 i i2 (yb_at G a (yb_bv u40) w) (yb_at G a (yb_bv u40) w1))))
+		(theorem F yi_false_word ((P L class) (g v a set)) #"ym_false P L (code_ptr_word a) g v → ¬ T." (proof (by cases (open ym_false))))
+		(theorem F yi_word_at ((P L I F class) (g x j m h a s w set))
+			#"yb_at g a (yb_code s) w → yi_body P L I F (yb_set g x (pr (yb_bv u40) w)) j m h → yi_body P L I F g (yb_let x (code_ptr_word a) j) m h"
+			(proof
+				(ok #"yb_at g a (yb_code s) w → code_ptr_op P L (code_ptr_word a) g (pr (yb_bv u40) w)" (by builds (open code_ptr_op)))
+				(ok2 #"yb_at g a (yb_code s) w → code_ptr_op P L (pr (Tb1 u1) (pr mz a)) g (pr (yb_bv u40) w)" ok)
+				(f1 #"ym_false P L (code_ptr_word a) g v → ¬ T." yi_false_word)
+				(f2 #"yb_at g a (yb_code s) w ∧ yi_env g → ym_false P L (pr (Tb1 u1) (pr mz a)) g v → ¬ T." (a1i f1))
+				(e #"yi_env g → yb_at g a (yb_code s) w ∧ yb_at g a (yb_code s1) w1 → w1 = w" yi_at_code)
+				(c1 #"w1 = w → pr (yb_bv u40) w1 = pr (yb_bv u40) w" (by congr))
+				(c2 #"v = pr (yb_bv u40) w1 ∧ w1 = w → v = pr (yb_bv u40) w" (mEqTrd anl (Lsyl c1 anr)))
+				(h1 #"yb_at g a (yb_code s1) w1 ∧ v = pr (yb_bv u40) w1 → yb_at g a (yb_code s) w ∧ yi_env g → v = pr (yb_bv u40) w" (by taut e c2))
+				(o1 #"ym_pure P L (code_ptr_word a) g d v r → yb_at g a (yb_code s) w ∧ yi_env g → v = pr (yb_bv u40) w" (!! yi_pure_word s1 w1 h1))
+				(o2 #"ym_pure P L (pr (Tb1 u1) (pr mz a)) g d v r → yb_at g a (yb_code s) w ∧ yi_env g → v = pr (yb_bv u40) w" o1)
+				(o3 #"yb_at g a (yb_code s) w ∧ yi_env g → ym_pure P L (pr (Tb1 u1) (pr mz a)) g d v r → v = pr (yb_bv u40) w" (by taut o2))
+				(z #"yb_at g a (yb_code s) w → yi_body P L I F (yb_set g x (pr (yb_bv u40) w)) j m h → yi_body P L I F g (yb_let x (pr (Tb1 u1) (pr mz a)) j) m h" (!! yi_ptr_by v r d ym_pair_set ym_pair_set ok2 f2 o3))
+				z))
+		(define F (classed F 'yi_ptr_word 'yi_word_at '((x . X) (j . J) (a . A)) '((s . S) (w . W)) '(P L I F)
+			"yb_at G A (yb_code S) W → yi_body P L I F (yb_set G X (pr (yb_bv u40) W)) J M H → yi_body P L I F G (yb_let X (code_ptr_word A) J) M H"))
+		(theorem F yi_code_at ((P L I F class) (g x j m h a s w set))
+			#"yb_at g a (yb_bv u40) w ∧ yi_block P L s w → yi_body P L I F (yb_set g x (pr (yb_code s) w)) j m h → yi_body P L I F g (yb_let x (code_ptr_code s a) j) m h"
+			(proof
+				(ok0 #"yb_at g a (yb_bv u40) w ∧ yb_blockAt P L s w k → code_ptr_op P L (code_ptr_code s a) g (pr (yb_code s) w)" (by builds (open code_ptr_op)))
+				(ok1 #"yb_blockAt P L s w k → yb_at g a (yb_bv u40) w → code_ptr_op P L (code_ptr_code s a) g (pr (yb_code s) w)" (by taut ok0))
+				(ok2 #"(yi_block P L s w) → yb_at g a (yb_bv u40) w → code_ptr_op P L (code_ptr_code s a) g (pr (yb_code s) w)" (!! eex k ok1))
+				(ok3 #"yb_at g a (yb_bv u40) w ∧ yi_block P L s w → code_ptr_op P L (code_ptr_code s a) g (pr (yb_code s) w)" (by taut ok2))
+				(ok4 #"yb_at g a (yb_bv u40) w ∧ yi_block P L s w → code_ptr_op P L (pr (Tb1 u1) (pr u1 (pr s a))) g (pr (yb_code s) w)" ok3)
+				(e #"yi_env g → yb_at g a (yb_bv u40) w ∧ yb_at g a (yb_bv u40) w1 → w1 = w" yi_at_word)
+				(f1 #"w1 = w → (yi_block P L s w1 ↔ (yi_block P L s w))" (by congr))
+				(f2 #"yb_at g a (yb_bv u40) w1 ∧ ¬ yi_block P L s w1 → (yb_at g a (yb_bv u40) w ∧ yi_block P L s w) ∧ yi_env g → ¬ T." (by taut e f1))
+				(f3 #"ym_false P L (code_ptr_code s a) g v → (yb_at g a (yb_bv u40) w ∧ yi_block P L s w) ∧ yi_env g → ¬ T." (!! yi_false_code w1 f2))
+				(f4 #"ym_false P L (pr (Tb1 u1) (pr u1 (pr s a))) g v → (yb_at g a (yb_bv u40) w ∧ yi_block P L s w) ∧ yi_env g → ¬ T." f3)
+				(f5 #"(yb_at g a (yb_bv u40) w ∧ yi_block P L s w) ∧ yi_env g → ym_false P L (pr (Tb1 u1) (pr u1 (pr s a))) g v → ¬ T." (by taut f4))
+				(c1 #"w1 = w → pr (yb_code s) w1 = pr (yb_code s) w" (by congr))
+				(c2 #"v = pr (yb_code s) w1 ∧ w1 = w → v = pr (yb_code s) w" (mEqTrd anl (Lsyl c1 anr)))
+				(h1 #"yb_at g a (yb_bv u40) w1 ∧ v = pr (yb_code s) w1 → (yb_at g a (yb_bv u40) w ∧ yi_block P L s w) ∧ yi_env g → v = pr (yb_code s) w" (by taut e c2))
+				(o1 #"ym_pure P L (code_ptr_code s a) g d v r → (yb_at g a (yb_bv u40) w ∧ yi_block P L s w) ∧ yi_env g → v = pr (yb_code s) w" (!! yi_pure_code w1 k h1))
+				(o2 #"ym_pure P L (pr (Tb1 u1) (pr u1 (pr s a))) g d v r → (yb_at g a (yb_bv u40) w ∧ yi_block P L s w) ∧ yi_env g → v = pr (yb_code s) w" o1)
+				(o3 #"(yb_at g a (yb_bv u40) w ∧ yi_block P L s w) ∧ yi_env g → ym_pure P L (pr (Tb1 u1) (pr u1 (pr s a))) g d v r → v = pr (yb_code s) w" (by taut o2))
+				(z #"yb_at g a (yb_bv u40) w ∧ yi_block P L s w → yi_body P L I F (yb_set g x (pr (yb_code s) w)) j m h → yi_body P L I F g (yb_let x (pr (Tb1 u1) (pr u1 (pr s a))) j) m h" (!! yi_ptr_by v r d ym_pair_set ym_pair_set ok4 f5 o3))
+				z))
+		(define F (classed F 'yi_ptr_code 'yi_code_at '((x . X) (j . J) (a . A)) '((s . S) (w . W)) '(P L I F)
+			"yb_at G A (yb_bv u40) W ∧ yi_block P L S W → yi_body P L I F (yb_set G X (pr (yb_code S) W)) J M H → yi_body P L I F G (yb_let X (code_ptr_code S A) J) M H"))
+		(theorem F yi_int_ex ((P L class) (g d c e t n x y j m set) (bound u v set)) #"(∃ v yb_int (pr u1 y) g v) → ∃ u yi_lets P L m g d c e t n x (pr u1 y) j u"
+			(proof
+				(so #"f = pr u1 y → yb_int f g v → ∃ u yi_lets P L m g d c e t n x f j u" (a1i (!! yi_int_some u)))
+				(cc #"f = pr u1 y → ((yb_int f g v → ∃ u yi_lets P L m g d c e t n x f j u) ↔ (yb_int (pr u1 y) g v → ∃ u yi_lets P L m g d c e t n x (pr u1 y) j u))" (by congr))
+				(s1 #"f = pr u1 y → yb_int (pr u1 y) g v → ∃ u yi_lets P L m g d c e t n x (pr u1 y) j u" (by taut so cc))
+				(s2 #"yb_int (pr u1 y) g v → ∃ u yi_lets P L m g d c e t n x (pr u1 y) j u" (ax_mp ym_pair_set (!! eex f s1)))
+				(!! eex v s2)))
+		(theorem F yi_int_at ((P L I F class) (g x j m h y set) (bound v set))
+			#"(∃ v yb_int (pr u1 y) g v) → ∀ v (yb_int (pr u1 y) g v → yi_body P L I F (yb_set g x v) j m h) → yi_body P L I F g (yb_let x (pr u1 y) j) m h"
+			(proof
+				(s1 #"(∃ v yb_int (pr u1 y) g v) → ∃ u yi_lets P L m g d c e t n x (pr u1 y) j u" (!! yi_int_ex u v))
+				(some #"(∃ v yb_int (pr u1 y) g v) ∧ ∀ v (yb_int (pr u1 y) g v → yi_body P L I F (yb_set g x v) j m h) → ∃ u yi_lets P L m g d c e t n x (pr u1 y) j u" (Lsyl s1 anl))
+				(f2 #"ym_false P L (pr u1 y) g w → ¬ (∃ v yb_int (pr u1 y) g v)" (!! yi_false_int v set_is_set))
+				(nf #"((∃ v yb_int (pr u1 y) g v) ∧ ∀ v (yb_int (pr u1 y) g v → yi_body P L I F (yb_set g x v) j m h)) ∧ yi_env g → ym_false P L (pr u1 y) g w → ¬ T." (by taut f2))
+				(p1 #"ym_pure P L (pr u1 y) g d w r → yb_int (pr u1 y) g w" (yi_pure_int set_is_set))
+				(a0 #"∀ v (yb_int (pr u1 y) g v → yi_body P L I F (yb_set g x v) j m h) → ∀ v (yb_int (pr u1 y) g v → yi_body P L I F (yb_set g x v) j m h)" Lid)
+				(a1 #"∀ v (yb_int (pr u1 y) g v → yi_body P L I F (yb_set g x v) j m h) → yb_int (pr u1 y) g w → yi_body P L I F (yb_set g x w) j m h" (by inst a0 w))
+				(bo #"((∃ v yb_int (pr u1 y) g v) ∧ ∀ v (yb_int (pr u1 y) g v → yi_body P L I F (yb_set g x v) j m h)) ∧ yi_env g → ym_pure P L (pr u1 y) g d w r → yi_body P L I F (yb_set g x w) j m h" (by taut p1 a1))
+				(z #"(∃ v yb_int (pr u1 y) g v) ∧ ∀ v (yb_int (pr u1 y) g v → yi_body P L I F (yb_set g x v) j m h) → yi_body P L I F g (yb_let x (pr u1 y) j) m h" (!! yi_op_env u g2 d2 c2 e2 t2 n2 k2 m2 h2 o r d c e t n s w b a k y1 i f yi_set1 set_is_set yi_ne12 yi_ne14 some nf bo))
+				(exp z)))
+		(define F (classed F 'yi_int 'yi_int_at '((x . X) (j . J) (y . Y)) '() '(P L I F (bound v set))
+			"(∃ v yb_int (pr u1 Y) G v) → ∀ v (yb_int (pr u1 Y) G v → yi_body P L I F (yb_set G X v) J M H) → yi_body P L I F G (yb_let X (pr u1 Y) J) M H"))
 		))
