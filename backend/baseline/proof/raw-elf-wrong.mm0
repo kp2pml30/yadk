@@ -1,0 +1,8 @@
+import "../../../model/yair/raw/names.mm0";
+import "../../../logic/bytes/sets.mm0";
+
+--| A false obligation reads the old dependencies and sets the flag without appending actions
+def rbe_falseFx (W L F G D V H: class) (.i .a: set): wff = $ ym_false W L F G V ∧
+  H = {i | ∃ a ((ym_int_name F a ∨ ym_ptr_name F a) ∧ pair a i ∈ D)} $;
+theorem rbe_falseWrong (W L F: class) (g d c t n x j v h u: set):
+  $ rbe_falseFx W L F g d v h ∧ u = ym_state (yb_set g x v) (ym_deps_set d x h) c u1 t n j → ym_wrong u $;
