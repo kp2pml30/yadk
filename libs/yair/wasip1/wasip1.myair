@@ -29,7 +29,7 @@
 
 (macro (answer e) (jump-indirect back (guest fp e)))
 (macro (inside at n) (<= (+ at n) size))
-(macro (guest-memory) (any-span owner start size))
+(macro (guest-memory) (mem_raw_span start size))
 (macro (store-32 at x)
 	(local
 		(span_store 8 1 (guest-memory) at (int_trunc 8 x))
@@ -60,7 +60,7 @@
 (block transfer-next ((s any))
 	(let left (now w-left))
 	(when (= left 0) (jump transfer-done (s)))
-	(let owner (any-read-slot s w-owner)) (let start (now w-start)) (let size (now w-size))
+	(let start (now w-start)) (let size (now w-size))
 	(let part (now w-part))
 	(let iovec (span_load 64 1 (guest-memory) part))
 	(now! w-part (+ part 8))
@@ -90,7 +90,7 @@
 	(jump transfer-rest (s)))
 (block transfer-done ((s any))
 	(resumed back guest fp)
-	(let owner (any-read-slot s w-owner)) (let start (now w-start)) (let size (now w-size))
+	(let start (now w-start)) (let size (now w-size))
 	(let count (now w-count))
 	(let total (now w-total))
 	(store-32 count total)

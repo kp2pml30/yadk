@@ -179,7 +179,7 @@
 	(if (= reserves 1) (check 53 (!= o 0)) (check 54 (= o 0)))
 	(when (!= o 0)
 		(at! (slot o (- r 1)) o)
-		(check 55 (= (at (+ (at o) 8)) (shape 0 r 7))))
+		(check 55 (= (at (+ (at o) 8)) (shape 7 r 7))))
 	(jump heap-make-plain (th 0 0 (+ th saved) (addr limit-6))))
 (block limit-octets (th born) (jump heap-make-plain (th 0 (- (<< 1 32) 1) (+ th saved) (addr limit-5))))
 (block limit-5 (th born o)

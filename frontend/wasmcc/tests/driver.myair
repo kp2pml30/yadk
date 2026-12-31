@@ -38,7 +38,7 @@
 (block env-byte ((m any) (owner any) start size (at (bv 32)) (back (code any (bv 64) (bv 32))) (guest any) fp)
 	(let i (int_zext 64 at))
 	(when (>= i size) (jump-indirect back (guest fp #xFFFFFFFF)))
-	(jump-indirect back (guest fp (int_zext 32 (span_load 8 1 (any-span owner start size) i)))))
+	(jump-indirect back (guest fp (int_zext 32 (span_load 8 1 (mem_raw_span start size) i)))))
 
 (block behind-trap ((ctx any) fp) (linux_amd64_exit 134))
 (define type-i32 #x7F)

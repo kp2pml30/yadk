@@ -17,7 +17,7 @@ all_of() { local p; for p; do wait "$p" || fail "a build ends with $?"; done; }
 
 baseline=${2:-$dir/baseline}
 if [[ -z ${2:-} ]]; then
-	expand "$dir/baseline.yair" backend/baseline/{parts,arena,start,alone,main,loop,amd64,wasm,objects,lisp}.myair
+	expand "$dir/baseline.yair" $heap/classes.myair backend/baseline/{parts,arena,start,alone,main,loop,amd64,wasm,objects,lisp}.myair
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/baseline.yair" "$baseline"
 	chmod +x "$baseline"
 fi
