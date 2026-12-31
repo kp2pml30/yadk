@@ -1,0 +1,17 @@
+import "steps.mm0";
+import "../../amd64-bootstrap/proof/sx/dec.mm0";
+
+--| The arguments of jumps, as `code.mm0` writes them: `sxd_from1` of a list of `sxd_cons`
+--| The positions of `A` are numbers
+def yz_list (A: class) (.i .x: set): wff = $ ∀ i ∀ x (pr i x ∈ A → pNat i) $;
+--| The arguments `A` have the values `V`, whose types are `T`
+def yz_vals (G A V T: class): wff = $ ((yb_argsOk G A ∧ yz_list A) ∧ yb_args G A = V) ∧ yb_types V = T $;
+theorem yz_vals_none (Q: wff) (G: class): $ Q → yz_vals G mz mz mz $;
+theorem yz_vals_cons (Q: wff) (G X A W R V T: class) (hx: $ is_set X $) (e: $ Q → yi_env G $) (x: $ Q → yz_is G X W R $) (v: $ Q → yz_vals G A V T $):
+  $ Q → yz_vals G (sxd_cons X A) (sxd_cons (pr (yb_bv W) R) V) (sxd_cons (yb_bv W) T) $;
+theorem yz_vals_from1 (Q: wff) (G A V T: class) (v: $ Q → yz_vals G A V T $): $ Q → yz_vals G (sxd_from1 A) (sxd_from1 V) (sxd_from1 T) $;
+theorem yz_set_cons (V A: class) (v: $ is_set V $) (a: $ is_set A $): $ is_set (sxd_cons V A) $;
+theorem yz_set_from1 (A: class) (a: $ is_set A $): $ is_set (sxd_from1 A) $;
+--| A jump: the block `B` with these values is in `I`
+theorem yz_jump (Q: wff) (P L I F B A J G V T M H: class) (hb: $ is_set B $) (ha: $ is_set A $) (hj: $ is_set J $) (v: $ Q → yz_vals G A V T $) (p: $ pr B (pr T J) ∈ P $)
+  (h: $ Q → pair B (pair V (pair M H)) ∈ I $): $ Q → yi_body P L I F G (yb_jump B A) M H $;

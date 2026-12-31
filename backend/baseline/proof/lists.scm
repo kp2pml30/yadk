@@ -1,0 +1,315 @@
+# The arguments of jumps: `yb_args`, `yb_argsOk` and `yb_types` of the lists of `sxd_cons`
+(define-library (backend baseline proof lists)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(prefix (only (backend baseline proof steps) F) backend/baseline/proof/steps:)
+		(prefix (only (backend amd64-bootstrap proof sx dec) F) backend/amd64-bootstrap/proof/sx/dec:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/lists"))
+		(import-unit F backend/baseline/proof/steps:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/dec:F)
+		(def F yz_list ((A class) (dummy i x set)) wff #"∀ i ∀ x (pr i x ∈ A → pNat i)")
+		(def F yz_vals ((G A V T class)) wff #"((yb_argsOk G A ∧ yz_list A) ∧ yb_args G A = V) ∧ yb_types V = T")
+		(theorem F yz_list_at ((A class) (i x set)) #"yz_list A → pr i x ∈ A → pNat i" (proof (a #"yz_list A → ∀ i1 ∀ x1 (pr i1 x1 ∈ A → pNat i1)" Lid) (by inst a i x)))
+		(theorem F yz_list_none () #"yz_list mz"
+			(proof
+				(a #"pr i x ∈ mz → pNat i" yi_no_el)
+				(b #"T. → ∀ i ∀ x (pr i x ∈ mz → pNat i)" (!! iald i (!! iald x (La1i a))))
+				(c #"T. → yz_list mz" b)
+				(by taut c)))
+		(theorem F pub yz_vals_none ((Q wff) (G class)) #"Q → yz_vals G mz mz mz"
+			(proof
+				(a #"yb_argsOk G mz" yn_ok_none)
+				(b #"yb_args G mz = mz" yn_args_none)
+				(c #"yb_types mz = mz" yn_types_none)
+				(l #"yz_list mz" yz_list_none)
+				(by taut a b c l (yz_vals G mz mz mz))))
+
+		# --Members
+		(theorem F yz_cons_in ((V M class) (i w set) (bound j set)) #"pr i w ∈ sxd_cons V M ↔ (i = mz ∧ w = V ∨ ∃ j (i = ms j ∧ pr j w ∈ M))" (proof (!! sxd_consAt j)))
+		(theorem F yz_from1_in ((M class) (i w set) (bound j set)) #"pr i w ∈ sxd_from1 M ↔ ∃ j (i = ms j ∧ pr j w ∈ M)" (proof (!! sxd_from1At j)))
+		(theorem F yz_cons_pairs ((V M class)) #"yi_pairs (sxd_cons V M)"
+			(proof (a #"yi_pairs (relationClass i w (i = mz ∧ w = V ∨ ∃ j (i = ms j ∧ pr j w ∈ M)))" (!! yi_rel_pairs i w)) a))
+		(theorem F yz_from1_pairs ((M class)) #"yi_pairs (sxd_from1 M)"
+			(proof (a #"yi_pairs (relationClass i w (∃ j (i = ms j ∧ pr j w ∈ M)))" (!! yi_rel_pairs i w)) a))
+
+		(theorem F yz_other ((M W class) (i set) (bound j k set)) #"(∃ j (i = ms j ∧ pr j W ∈ M)) → ∃ k (i = ms k ∧ pr k W ∈ M)"
+			(proof
+				(a #"i = ms j ∧ pr j W ∈ M → i = ms j ∧ pr j W ∈ M" Lid)
+				(b #"i = ms j ∧ pr j W ∈ M → ∃ k (i = ms k ∧ pr k W ∈ M)" (by exi a j))
+				(!! eex j b)))
+
+		# --Values
+		(theorem F yz_args_tail ((G A class) (i v set) (bound x y j k set)) #"(∃ x (∃ j (i = ms j ∧ pr j x ∈ A) ∧ pr x v ∈ G)) ↔ ∃ j (i = ms j ∧ pr j v ∈ yb_args G A)"
+			(proof
+				(m #"pr k v ∈ yb_args G A ↔ ∃ y (pr k y ∈ A ∧ pr y v ∈ G)" (!! yi_args_at y))
+				(a0 #"pr k x ∈ A ∧ pr x v ∈ G → pr k x ∈ A ∧ pr x v ∈ G" Lid)
+				(a1 #"pr k x ∈ A ∧ pr x v ∈ G → ∃ y (pr k y ∈ A ∧ pr y v ∈ G)" (by exi a0 x))
+				(a2 #"pr x v ∈ G ∧ (i = ms k ∧ pr k x ∈ A) → i = ms k ∧ pr k v ∈ yb_args G A" (by taut m a1))
+				(a3 #"pr x v ∈ G ∧ (i = ms k ∧ pr k x ∈ A) → ∃ j (i = ms j ∧ pr j v ∈ yb_args G A)" (by exi a2 k))
+				(a4 #"pr x v ∈ G → (∃ k (i = ms k ∧ pr k x ∈ A)) → ∃ j (i = ms j ∧ pr j v ∈ yb_args G A)" (!! opsElim k (exp a3)))
+				(a5 #"(∃ j (i = ms j ∧ pr j x ∈ A)) → ∃ k (i = ms k ∧ pr k x ∈ A)" (!! yz_other j k))
+				(a6 #"∃ j (i = ms j ∧ pr j x ∈ A) ∧ pr x v ∈ G → ∃ j (i = ms j ∧ pr j v ∈ yb_args G A)" (by taut a4 a5))
+				(a7 #"(∃ x (∃ j (i = ms j ∧ pr j x ∈ A) ∧ pr x v ∈ G)) → ∃ j (i = ms j ∧ pr j v ∈ yb_args G A)" (!! eex x a6))
+				(b0 #"i = ms k ∧ (pr k y ∈ A ∧ pr y v ∈ G) → i = ms k ∧ pr k y ∈ A" (by taut))
+				(b1 #"i = ms k ∧ (pr k y ∈ A ∧ pr y v ∈ G) → ∃ j (i = ms j ∧ pr j y ∈ A)" (by exi b0 k))
+				(b2 #"i = ms k ∧ (pr k y ∈ A ∧ pr y v ∈ G) → ∃ j (i = ms j ∧ pr j y ∈ A) ∧ pr y v ∈ G" (by taut b1))
+				(b3 #"i = ms k ∧ (pr k y ∈ A ∧ pr y v ∈ G) → ∃ x (∃ j (i = ms j ∧ pr j x ∈ A) ∧ pr x v ∈ G)" (by exi b2 y))
+				(b4 #"i = ms k → (∃ y (pr k y ∈ A ∧ pr y v ∈ G)) → ∃ x (∃ j (i = ms j ∧ pr j x ∈ A) ∧ pr x v ∈ G)" (!! opsElim y (exp b3)))
+				(b5 #"i = ms k ∧ pr k v ∈ yb_args G A → ∃ x (∃ j (i = ms j ∧ pr j x ∈ A) ∧ pr x v ∈ G)" (by taut b4 m))
+				(b6 #"(∃ k (i = ms k ∧ pr k v ∈ yb_args G A)) → ∃ x (∃ j (i = ms j ∧ pr j x ∈ A) ∧ pr x v ∈ G)" (!! eex k b5))
+				(b7 #"(∃ j (i = ms j ∧ pr j v ∈ yb_args G A)) → ∃ k (i = ms k ∧ pr k v ∈ yb_args G A)" (!! yz_other j k))
+				(by taut a7 b6 b7)))
+		(theorem F yz_args_from1 ((G A class)) #"yb_args G (sxd_from1 A) = sxd_from1 (yb_args G A)"
+			(proof
+				(m1 #"pr i v ∈ yb_args G (sxd_from1 A) ↔ ∃ x (pr i x ∈ sxd_from1 A ∧ pr x v ∈ G)" (!! yi_args_at x))
+				(m2 #"pr i x ∈ sxd_from1 A ↔ ∃ j (i = ms j ∧ pr j x ∈ A)" (!! yz_from1_in j))
+				(m3 #"pr i v ∈ sxd_from1 (yb_args G A) ↔ ∃ j (i = ms j ∧ pr j v ∈ yb_args G A)" (!! yz_from1_in j))
+				(t #"(∃ x (∃ j (i = ms j ∧ pr j x ∈ A) ∧ pr x v ∈ G)) ↔ ∃ j (i = ms j ∧ pr j v ∈ yb_args G A)" (!! yz_args_tail x y j k))
+				(e #"(∃ x (pr i x ∈ sxd_from1 A ∧ pr x v ∈ G)) ↔ ∃ x (∃ j (i = ms j ∧ pr j x ∈ A) ∧ pr x v ∈ G)" (!! exeqi x (aneq1i m2)))
+				(b1 #"pair i v ∈ yb_args G (sxd_from1 A) ↔ pr i v ∈ yb_args G (sxd_from1 A)" Lbiid)
+				(b2 #"pair i v ∈ sxd_from1 (yb_args G A) ↔ pr i v ∈ sxd_from1 (yb_args G A)" Lbiid)
+				(same #"T. → (pair i v ∈ yb_args G (sxd_from1 A) ↔ pair i v ∈ sxd_from1 (yb_args G A))" (by taut m1 m3 t e b1 b2))
+				(z #"yi_pairs (yb_args G (sxd_from1 A)) ∧ yi_pairs (sxd_from1 (yb_args G A)) → T. → yb_args G (sxd_from1 A) = sxd_from1 (yb_args G A)" (!! yi_pairs_eq i v same))
+				(p1 #"yi_pairs (yb_args G (sxd_from1 A))" yn_args_pairs)
+				(p2 #"yi_pairs (sxd_from1 (yb_args G A))" yz_from1_pairs)
+				(by taut z p1 p2)))
+		(theorem F yz_args_cons_at ((G A class) (n u set)) #"yi_env G ∧ pr n u ∈ G → yb_args G (sxd_cons n A) = sxd_cons u (yb_args G A)"
+			(proof
+				(m1 #"pr i v ∈ yb_args G (sxd_cons n A) ↔ ∃ x (pr i x ∈ sxd_cons n A ∧ pr x v ∈ G)" (!! yi_args_at x))
+				(m2 #"pr i x ∈ sxd_cons n A ↔ (i = mz ∧ x = n ∨ ∃ j (i = ms j ∧ pr j x ∈ A))" (!! yz_cons_in j))
+				(m4 #"pr i n ∈ sxd_cons n A ↔ (i = mz ∧ n = n ∨ ∃ j (i = ms j ∧ pr j n ∈ A))" (!! yz_cons_in j))
+				(m3 #"pr i v ∈ sxd_cons u (yb_args G A) ↔ (i = mz ∧ v = u ∨ ∃ j (i = ms j ∧ pr j v ∈ yb_args G A))" (!! yz_cons_in j))
+				(t #"(∃ x (∃ j (i = ms j ∧ pr j x ∈ A) ∧ pr x v ∈ G)) ↔ ∃ j (i = ms j ∧ pr j v ∈ yb_args G A)" (!! yz_args_tail x y j k))
+				(c #"x = n → (pr x v ∈ G ↔ pr n v ∈ G)" (by congr))
+				(e #"yi_env G → pr n v ∈ G ∧ pr n u ∈ G → v = u" yi_env_at)
+				(w0 #"∃ j (i = ms j ∧ pr j x ∈ A) ∧ pr x v ∈ G → ∃ j (i = ms j ∧ pr j x ∈ A) ∧ pr x v ∈ G" Lid)
+				(w1 #"∃ j (i = ms j ∧ pr j x ∈ A) ∧ pr x v ∈ G → ∃ x (∃ j (i = ms j ∧ pr j x ∈ A) ∧ pr x v ∈ G)" (!! iex x))
+				(r1 #"pr i x ∈ sxd_cons n A ∧ pr x v ∈ G → yi_env G ∧ pr n u ∈ G → pr i v ∈ sxd_cons u (yb_args G A)" (by taut m2 m3 t c e w1))
+				(r2 #"(∃ x (pr i x ∈ sxd_cons n A ∧ pr x v ∈ G)) → yi_env G ∧ pr n u ∈ G → pr i v ∈ sxd_cons u (yb_args G A)" (!! eex x r1))
+				(o #"n = n" mEqId)
+				(c2 #"v = u → (pr n v ∈ G ↔ pr n u ∈ G)" (by congr))
+				(l1 #"(i = mz ∧ v = u) ∧ pr n u ∈ G → pr i n ∈ sxd_cons n A ∧ pr n v ∈ G" (by taut m4 o c2))
+				(l2 #"(i = mz ∧ v = u) ∧ pr n u ∈ G → ∃ x (pr i x ∈ sxd_cons n A ∧ pr x v ∈ G)" (by exi l1 n))
+				(l3 #"∃ j (i = ms j ∧ pr j x ∈ A) ∧ pr x v ∈ G → pr i x ∈ sxd_cons n A ∧ pr x v ∈ G" (by taut m2))
+				(l4 #"(∃ x (∃ j (i = ms j ∧ pr j x ∈ A) ∧ pr x v ∈ G)) → ∃ x (pr i x ∈ sxd_cons n A ∧ pr x v ∈ G)" (!! eximi x l3))
+				(b1 #"pair i v ∈ yb_args G (sxd_cons n A) ↔ pr i v ∈ yb_args G (sxd_cons n A)" Lbiid)
+				(b2 #"pair i v ∈ sxd_cons u (yb_args G A) ↔ pr i v ∈ sxd_cons u (yb_args G A)" Lbiid)
+				(same #"yi_env G ∧ pr n u ∈ G → (pair i v ∈ yb_args G (sxd_cons n A) ↔ pair i v ∈ sxd_cons u (yb_args G A))" (by taut m1 m3 r2 l2 l4 t b1 b2))
+				(z #"yi_pairs (yb_args G (sxd_cons n A)) ∧ yi_pairs (sxd_cons u (yb_args G A)) → yi_env G ∧ pr n u ∈ G → yb_args G (sxd_cons n A) = sxd_cons u (yb_args G A)" (!! yi_pairs_eq i v same))
+				(p1 #"yi_pairs (yb_args G (sxd_cons n A))" yn_args_pairs)
+				(p2 #"yi_pairs (sxd_cons u (yb_args G A))" yz_cons_pairs)
+				(by taut z p1 p2)))
+		(theorem F yz_args_cons ((G A X V class) (hx #"is_set X") (hv #"is_set V")) #"yi_env G ∧ pr X V ∈ G → yb_args G (sxd_cons X A) = sxd_cons V (yb_args G A)"
+			(proof
+				(a #"yi_env G ∧ pr n u ∈ G → yb_args G (sxd_cons n A) = sxd_cons u (yb_args G A)" yz_args_cons_at)
+				(c #"n = X ∧ u = V → (pr n u ∈ G ↔ pr X V ∈ G)" (by congr))
+				(d1 #"n = X → sxd_cons n A = sxd_cons X A" (Lsyl (Lmpd (La1i mEqId) sxd_consEq) Lid))
+				(d2 #"u = V → sxd_cons u (yb_args G A) = sxd_cons V (yb_args G A)" (Lsyl (Lmpd (La1i mEqId) sxd_consEq) Lid))
+				(d3 #"sxd_cons n A = sxd_cons X A → yb_args G (sxd_cons n A) = yb_args G (sxd_cons X A)" (by congr))
+				(d4 #"yb_args G (sxd_cons n A) = yb_args G (sxd_cons X A) ∧ (yb_args G (sxd_cons n A) = sxd_cons u (yb_args G A) ∧ sxd_cons u (yb_args G A) = sxd_cons V (yb_args G A)) → yb_args G (sxd_cons X A) = sxd_cons V (yb_args G A)"
+					(mEqTrd (opsSym anl) (mEqTrd anrl anrr)))
+				(k1 #"u = V → n = X → yi_env G ∧ pr X V ∈ G → yb_args G (sxd_cons X A) = sxd_cons V (yb_args G A)" (by taut a c d1 d2 d3 d4))
+				(k2 #"n = X → yi_env G ∧ pr X V ∈ G → yb_args G (sxd_cons X A) = sxd_cons V (yb_args G A)" (ax_mp hv (!! yi_val0 u k1)))
+				(ax_mp hx (!! yi_val0 n k2))))
+
+		# --That each argument has a value, and each position 1 argument
+		(theorem F yz_ms_one ((j k set)) #"(pNat j ∧ pNat k) ∧ ms j = ms k → j = k" (proof (a #"pNat j → pNat k → (ms j = ms k ↔ j = k)" pPeano2) (by taut a)))
+		(theorem F yz_ms_none ((i j set)) #"pNat j ∧ i = ms j → ¬ i = mz"
+			(proof (a #"pNat j → ¬ ms j = mz" pPeano1) (b #"i = ms j ∧ i = mz → ms j = mz" (mEqTrd (opsSym anl) anr)) (by taut a b)))
+		(theorem F yz_next_nat ((i j set)) #"pNat j ∧ i = ms j → pNat i" (proof (a #"pNat j → pNat (ms j)" pSuccNat) (c #"i = ms j → (pNat i ↔ pNat (ms j))" (by congr)) (by taut a c)))
+		(theorem F yz_zero_nat ((i set)) #"i = mz → pNat i" (proof (a #"pNat mz" pZeroNat) (c #"i = mz → (pNat i ↔ pNat mz)" (by congr)) (by taut a c)))
+		# what the tail has at i
+		(theorem F yz_tail_ok ((G A class) (i x set) (bound j v set)) #"(yb_argsOk G A ∧ yz_list A) ∧ ∃ j (i = ms j ∧ pr j x ∈ A) → (pNat i ∧ ¬ i = mz) ∧ ∃ v pr x v ∈ G"
+			(proof
+				(h #"yb_argsOk G A → pr k x ∈ A → ∃ v pr x v ∈ G" (!! yn_ok_has v))
+				(l #"yz_list A → pr k x ∈ A → pNat k" yz_list_at)
+				(n #"pNat k ∧ i = ms k → ¬ i = mz" yz_ms_none)
+				(m #"pNat k ∧ i = ms k → pNat i" yz_next_nat)
+				(a #"yb_argsOk G A ∧ yz_list A → i = ms k ∧ pr k x ∈ A → (pNat i ∧ ¬ i = mz) ∧ ∃ v pr x v ∈ G" (by taut h l n m))
+				(b #"yb_argsOk G A ∧ yz_list A → (∃ k (i = ms k ∧ pr k x ∈ A)) → (pNat i ∧ ¬ i = mz) ∧ ∃ v pr x v ∈ G" (!! opsElim k a))
+				(r #"(∃ j (i = ms j ∧ pr j x ∈ A)) → ∃ k (i = ms k ∧ pr k x ∈ A)" (!! yz_other j k))
+				(by taut b r)))
+		(theorem F yz_tail_one ((G A class) (i x y set) (bound j set)) #"(yb_argsOk G A ∧ yz_list A) ∧ (∃ j (i = ms j ∧ pr j x ∈ A) ∧ ∃ j (i = ms j ∧ pr j y ∈ A)) → x = y"
+			(proof
+				(o #"yb_argsOk G A → pr k x ∈ A → pr k y ∈ A → x = y" yn_ok_one)
+				(l1 #"yz_list A → pr k x ∈ A → pNat k" yz_list_at)
+				(l2 #"yz_list A → pr l y ∈ A → pNat l" yz_list_at)
+				(e #"i = ms k ∧ i = ms l → ms k = ms l" (mEqTrd (opsSym anl) anr))
+				(p #"(pNat k ∧ pNat l) ∧ ms k = ms l → k = l" yz_ms_one)
+				(c #"k = l → (pr k y ∈ A ↔ pr l y ∈ A)" (by congr))
+				(a #"(yb_argsOk G A ∧ yz_list A) ∧ (i = ms k ∧ pr k x ∈ A) → i = ms l ∧ pr l y ∈ A → x = y" (by taut o l1 l2 e p c))
+				(b #"(yb_argsOk G A ∧ yz_list A) ∧ (i = ms k ∧ pr k x ∈ A) → (∃ l (i = ms l ∧ pr l y ∈ A)) → x = y" (!! opsElim l a))
+				(b1 #"(yb_argsOk G A ∧ yz_list A) ∧ ∃ l (i = ms l ∧ pr l y ∈ A) → i = ms k ∧ pr k x ∈ A → x = y" (by taut b))
+				(d #"(yb_argsOk G A ∧ yz_list A) ∧ ∃ l (i = ms l ∧ pr l y ∈ A) → (∃ k (i = ms k ∧ pr k x ∈ A)) → x = y" (!! opsElim k b1))
+				(r1 #"(∃ j (i = ms j ∧ pr j x ∈ A)) → ∃ k (i = ms k ∧ pr k x ∈ A)" (!! yz_other j k))
+				(r2 #"(∃ j (i = ms j ∧ pr j y ∈ A)) → ∃ l (i = ms l ∧ pr l y ∈ A)" (!! yz_other j l))
+				(by taut d r1 r2)))
+		(theorem F yz_ok_from1 ((G A class)) #"yb_argsOk G A ∧ yz_list A → yb_argsOk G (sxd_from1 A) ∧ yz_list (sxd_from1 A)"
+			(proof
+				(m1 #"pr i x ∈ sxd_from1 A ↔ ∃ j (i = ms j ∧ pr j x ∈ A)" (!! yz_from1_in j))
+				(m2 #"pr i y ∈ sxd_from1 A ↔ ∃ j (i = ms j ∧ pr j y ∈ A)" (!! yz_from1_in j))
+				(t #"(yb_argsOk G A ∧ yz_list A) ∧ ∃ j (i = ms j ∧ pr j x ∈ A) → (pNat i ∧ ¬ i = mz) ∧ ∃ v pr x v ∈ G" (!! yz_tail_ok j v))
+				(o #"(yb_argsOk G A ∧ yz_list A) ∧ (∃ j (i = ms j ∧ pr j x ∈ A) ∧ ∃ j (i = ms j ∧ pr j y ∈ A)) → x = y" (!! yz_tail_one j))
+				(k1 #"yb_argsOk G A ∧ yz_list A → pr i x ∈ sxd_from1 A → ∃ v pr x v ∈ G" (by taut m1 t))
+				(k2 #"yb_argsOk G A ∧ yz_list A → pr i x ∈ sxd_from1 A → pr i y ∈ sxd_from1 A → x = y" (by taut m1 m2 o))
+				(k3 #"yb_argsOk G A ∧ yz_list A → pr i x ∈ sxd_from1 A → pNat i" (by taut m1 t))
+				(a #"yb_argsOk G A ∧ yz_list A → yb_argsOk G (sxd_from1 A)" (!! yn_ok_of i x y v k1 k2))
+				(b #"yb_argsOk G A ∧ yz_list A → ∀ i ∀ x (pr i x ∈ sxd_from1 A → pNat i)" (!! iald i (!! iald x k3)))
+				(c #"yb_argsOk G A ∧ yz_list A → yz_list (sxd_from1 A)" b)
+				(iand a c)))
+		(theorem F yz_ok_cons_at ((G A class) (n u set)) #"(yb_argsOk G A ∧ yz_list A) ∧ pr n u ∈ G → yb_argsOk G (sxd_cons n A) ∧ yz_list (sxd_cons n A)"
+			(proof
+				(m1 #"pr i x ∈ sxd_cons n A ↔ (i = mz ∧ x = n ∨ ∃ j (i = ms j ∧ pr j x ∈ A))" (!! yz_cons_in j))
+				(m2 #"pr i y ∈ sxd_cons n A ↔ (i = mz ∧ y = n ∨ ∃ j (i = ms j ∧ pr j y ∈ A))" (!! yz_cons_in j))
+				(t #"(yb_argsOk G A ∧ yz_list A) ∧ ∃ j (i = ms j ∧ pr j x ∈ A) → (pNat i ∧ ¬ i = mz) ∧ ∃ v pr x v ∈ G" (!! yz_tail_ok j v))
+				(t2 #"(yb_argsOk G A ∧ yz_list A) ∧ ∃ j (i = ms j ∧ pr j y ∈ A) → (pNat i ∧ ¬ i = mz) ∧ ∃ v pr y v ∈ G" (!! yz_tail_ok j v))
+				(o #"(yb_argsOk G A ∧ yz_list A) ∧ (∃ j (i = ms j ∧ pr j x ∈ A) ∧ ∃ j (i = ms j ∧ pr j y ∈ A)) → x = y" (!! yz_tail_one j))
+				(e #"x = n ∧ y = n → x = y" (mEqTrd anl (opsSym anr)))
+				(c #"x = n → (pr x u ∈ G ↔ pr n u ∈ G)" (by congr))
+				(g #"pr x u ∈ G → pr x u ∈ G" Lid)
+				(g1 #"pr x u ∈ G → ∃ v pr x v ∈ G" (by exi g u))
+				(z #"i = mz → pNat i" yz_zero_nat)
+				(k1 #"(yb_argsOk G A ∧ yz_list A) ∧ pr n u ∈ G → pr i x ∈ sxd_cons n A → ∃ v pr x v ∈ G" (by taut m1 t c g1))
+				(k2 #"(yb_argsOk G A ∧ yz_list A) ∧ pr n u ∈ G → pr i x ∈ sxd_cons n A → pr i y ∈ sxd_cons n A → x = y" (by taut m1 m2 t t2 o e))
+				(k3 #"(yb_argsOk G A ∧ yz_list A) ∧ pr n u ∈ G → pr i x ∈ sxd_cons n A → pNat i" (by taut m1 t z))
+				(a #"(yb_argsOk G A ∧ yz_list A) ∧ pr n u ∈ G → yb_argsOk G (sxd_cons n A)" (!! yn_ok_of i x y v k1 k2))
+				(b #"(yb_argsOk G A ∧ yz_list A) ∧ pr n u ∈ G → ∀ i ∀ x (pr i x ∈ sxd_cons n A → pNat i)" (!! iald i (!! iald x k3)))
+				(d #"(yb_argsOk G A ∧ yz_list A) ∧ pr n u ∈ G → yz_list (sxd_cons n A)" b)
+				(iand a d)))
+		(theorem F yz_ok_cons ((G A X V class) (hx #"is_set X") (hv #"is_set V")) #"(yb_argsOk G A ∧ yz_list A) ∧ pr X V ∈ G → yb_argsOk G (sxd_cons X A) ∧ yz_list (sxd_cons X A)"
+			(proof
+				(a #"(yb_argsOk G A ∧ yz_list A) ∧ pr n u ∈ G → yb_argsOk G (sxd_cons n A) ∧ yz_list (sxd_cons n A)" yz_ok_cons_at)
+				(c #"n = X ∧ u = V → (pr n u ∈ G ↔ pr X V ∈ G)" (by congr))
+				(d1 #"n = X → sxd_cons n A = sxd_cons X A" (Lsyl (Lmpd (La1i mEqId) sxd_consEq) Lid))
+				(d2 #"sxd_cons n A = sxd_cons X A → (yb_argsOk G (sxd_cons n A) ∧ yz_list (sxd_cons n A) ↔ yb_argsOk G (sxd_cons X A) ∧ yz_list (sxd_cons X A))" (by congr))
+				(k1 #"u = V → n = X → (yb_argsOk G A ∧ yz_list A) ∧ pr X V ∈ G → yb_argsOk G (sxd_cons X A) ∧ yz_list (sxd_cons X A)" (by taut a c d1 d2))
+				(k2 #"n = X → (yb_argsOk G A ∧ yz_list A) ∧ pr X V ∈ G → yb_argsOk G (sxd_cons X A) ∧ yz_list (sxd_cons X A)" (ax_mp hv (!! yi_val0 u k1)))
+				(ax_mp hx (!! yi_val0 n k2))))
+
+		# --Types
+		(theorem F yz_types_tail ((V class) (i t set) (bound x y j k set)) #"(∃ x ∃ j (i = ms j ∧ pr j (pr t x) ∈ V)) ↔ ∃ j (i = ms j ∧ pr j t ∈ yb_types V)"
+			(proof
+				(m #"pr k t ∈ yb_types V ↔ ∃ y yb_at V k t y" (!! yn_type_at y))
+				(d #"yb_at V k t x ↔ pr k (pr t x) ∈ V" Lbiid)
+				(d2 #"yb_at V k t y ↔ pr k (pr t y) ∈ V" Lbiid)
+				(a0 #"yb_at V k t x → yb_at V k t x" Lid)
+				(a1 #"yb_at V k t x → ∃ y yb_at V k t y" (by exi a0 x))
+				(a2 #"i = ms k ∧ pr k (pr t x) ∈ V → i = ms k ∧ pr k t ∈ yb_types V" (by taut m d a1))
+				(a3 #"i = ms k ∧ pr k (pr t x) ∈ V → ∃ j (i = ms j ∧ pr j t ∈ yb_types V)" (by exi a2 k))
+				(r1 #"(∃ j (i = ms j ∧ pr j (pr t x) ∈ V)) → ∃ k (i = ms k ∧ pr k (pr t x) ∈ V)" (!! yz_other j k))
+				(r2 #"(∃ j (i = ms j ∧ pr j t ∈ yb_types V)) → ∃ k (i = ms k ∧ pr k t ∈ yb_types V)" (!! yz_other j k))
+				(a4 #"(∃ x ∃ j (i = ms j ∧ pr j (pr t x) ∈ V)) → ∃ j (i = ms j ∧ pr j t ∈ yb_types V)" (!! eex x (Lsyl (!! eex k a3) r1)))
+				(b0 #"i = ms k ∧ yb_at V k t y → i = ms k ∧ pr k (pr t y) ∈ V" (by taut d2))
+				(b1 #"i = ms k ∧ yb_at V k t y → ∃ x ∃ j (i = ms j ∧ pr j (pr t x) ∈ V)" (by exi b0 y k))
+				(b2 #"i = ms k → (∃ y yb_at V k t y) → ∃ x ∃ j (i = ms j ∧ pr j (pr t x) ∈ V)" (!! opsElim y (exp b1)))
+				(b3 #"i = ms k ∧ pr k t ∈ yb_types V → ∃ x ∃ j (i = ms j ∧ pr j (pr t x) ∈ V)" (by taut b2 m))
+				(b4 #"(∃ k (i = ms k ∧ pr k t ∈ yb_types V)) → ∃ x ∃ j (i = ms j ∧ pr j (pr t x) ∈ V)" (!! eex k b3))
+				(by taut a4 b4 r2)))
+		# a pair in a list, where the second part is a type and a value
+		(theorem F yz_from1_pair ((M class) (i t x set) (bound j set)) #"pr i (pr t x) ∈ sxd_from1 M ↔ ∃ j (i = ms j ∧ pr j (pr t x) ∈ M)"
+			(proof
+				(m #"pr i w ∈ sxd_from1 M ↔ ∃ j (i = ms j ∧ pr j w ∈ M)" (!! yz_from1_in j))
+				(c1 #"w = pr t x → (pr i w ∈ sxd_from1 M ↔ pr i (pr t x) ∈ sxd_from1 M)" (by congr))
+				(c2 #"w = pr t x → ((∃ j (i = ms j ∧ pr j w ∈ M)) ↔ ∃ j (i = ms j ∧ pr j (pr t x) ∈ M))" (by congr))
+				(k #"w = pr t x → (pr i (pr t x) ∈ sxd_from1 M ↔ ∃ j (i = ms j ∧ pr j (pr t x) ∈ M))" (by taut m c1 c2))
+				(ax_mp ym_pair_set (!! yi_val0 w k))))
+		(theorem F yz_cons_pair ((V M class) (i t x set) (bound j set)) #"pr i (pr t x) ∈ sxd_cons V M ↔ (i = mz ∧ pr t x = V ∨ ∃ j (i = ms j ∧ pr j (pr t x) ∈ M))"
+			(proof
+				(m #"pr i w ∈ sxd_cons V M ↔ (i = mz ∧ w = V ∨ ∃ j (i = ms j ∧ pr j w ∈ M))" (!! yz_cons_in j))
+				(c1 #"w = pr t x → (pr i w ∈ sxd_cons V M ↔ pr i (pr t x) ∈ sxd_cons V M)" (by congr))
+				(c2 #"w = pr t x → ((i = mz ∧ w = V ∨ ∃ j (i = ms j ∧ pr j w ∈ M)) ↔ (i = mz ∧ pr t x = V ∨ ∃ j (i = ms j ∧ pr j (pr t x) ∈ M)))" (by congr))
+				(k #"w = pr t x → (pr i (pr t x) ∈ sxd_cons V M ↔ (i = mz ∧ pr t x = V ∨ ∃ j (i = ms j ∧ pr j (pr t x) ∈ M)))" (by taut m c1 c2))
+				(ax_mp ym_pair_set (!! yi_val0 w k))))
+		(theorem F yz_types_from1 ((V class)) #"yb_types (sxd_from1 V) = sxd_from1 (yb_types V)"
+			(proof
+				(m1 #"pr i t ∈ yb_types (sxd_from1 V) ↔ ∃ x yb_at (sxd_from1 V) i t x" (!! yn_type_at x))
+				(m2 #"pr i (pr t x) ∈ sxd_from1 V ↔ ∃ j (i = ms j ∧ pr j (pr t x) ∈ V)" (!! yz_from1_pair j))
+				(m2a #"yb_at (sxd_from1 V) i t x ↔ ∃ j (i = ms j ∧ pr j (pr t x) ∈ V)" m2)
+				(m3 #"pr i t ∈ sxd_from1 (yb_types V) ↔ ∃ j (i = ms j ∧ pr j t ∈ yb_types V)" (!! yz_from1_in j))
+				(t1 #"(∃ x ∃ j (i = ms j ∧ pr j (pr t x) ∈ V)) ↔ ∃ j (i = ms j ∧ pr j t ∈ yb_types V)" (!! yz_types_tail x y j k))
+				(e #"(∃ x yb_at (sxd_from1 V) i t x) ↔ ∃ x ∃ j (i = ms j ∧ pr j (pr t x) ∈ V)" (!! exeqi x m2a))
+				(b1 #"pair i t ∈ yb_types (sxd_from1 V) ↔ pr i t ∈ yb_types (sxd_from1 V)" Lbiid)
+				(b2 #"pair i t ∈ sxd_from1 (yb_types V) ↔ pr i t ∈ sxd_from1 (yb_types V)" Lbiid)
+				(same #"T. → (pair i t ∈ yb_types (sxd_from1 V) ↔ pair i t ∈ sxd_from1 (yb_types V))" (by taut m1 m3 t1 e b1 b2))
+				(z #"yi_pairs (yb_types (sxd_from1 V)) ∧ yi_pairs (sxd_from1 (yb_types V)) → T. → yb_types (sxd_from1 V) = sxd_from1 (yb_types V)" (!! yi_pairs_eq i t same))
+				(p1 #"yi_pairs (yb_types (sxd_from1 V))" yn_types_pairs)
+				(p2 #"yi_pairs (sxd_from1 (yb_types V))" yz_from1_pairs)
+				(by taut z p1 p2)))
+		(theorem F yz_types_cons_at ((V class) (s u set)) #"yb_types (sxd_cons (pr s u) V) = sxd_cons s (yb_types V)"
+			(proof
+				(m1 #"pr i t ∈ yb_types (sxd_cons (pr s u) V) ↔ ∃ x yb_at (sxd_cons (pr s u) V) i t x" (!! yn_type_at x))
+				(m2 #"pr i (pr t x) ∈ sxd_cons (pr s u) V ↔ (i = mz ∧ pr t x = pr s u ∨ ∃ j (i = ms j ∧ pr j (pr t x) ∈ V))" (!! yz_cons_pair j))
+				(m2a #"yb_at (sxd_cons (pr s u) V) i t x ↔ (i = mz ∧ pr t x = pr s u ∨ ∃ j (i = ms j ∧ pr j (pr t x) ∈ V))" m2)
+				(m3 #"pr i t ∈ sxd_cons s (yb_types V) ↔ (i = mz ∧ t = s ∨ ∃ j (i = ms j ∧ pr j t ∈ yb_types V))" (!! yz_cons_in j))
+				(t1 #"(∃ x ∃ j (i = ms j ∧ pr j (pr t x) ∈ V)) ↔ ∃ j (i = ms j ∧ pr j t ∈ yb_types V)" (!! yz_types_tail x y j k))
+				(i1 #"pr t x = pr s u → t = s" (by cases))
+				(w1 #"(∃ j (i = ms j ∧ pr j (pr t x) ∈ V)) → ∃ x ∃ j (i = ms j ∧ pr j (pr t x) ∈ V)" (!! iex x))
+				(r1 #"yb_at (sxd_cons (pr s u) V) i t x → pr i t ∈ sxd_cons s (yb_types V)" (by taut m2a m3 t1 i1 w1))
+				(r2 #"(∃ x yb_at (sxd_cons (pr s u) V) i t x) → pr i t ∈ sxd_cons s (yb_types V)" (!! eex x r1))
+				(c #"t = s → pr t u = pr s u" (by congr))
+				(l0 #"pr i (pr t u) ∈ sxd_cons (pr s u) V ↔ (i = mz ∧ pr t u = pr s u ∨ ∃ j (i = ms j ∧ pr j (pr t u) ∈ V))" (!! yz_cons_pair j))
+				(l1 #"yb_at (sxd_cons (pr s u) V) i t u ↔ (i = mz ∧ pr t u = pr s u ∨ ∃ j (i = ms j ∧ pr j (pr t u) ∈ V))" l0)
+				(l2 #"i = mz ∧ t = s → yb_at (sxd_cons (pr s u) V) i t u" (by taut l1 c))
+				(l3 #"i = mz ∧ t = s → ∃ x yb_at (sxd_cons (pr s u) V) i t x" (by exi l2 u))
+				(l4 #"(∃ j (i = ms j ∧ pr j (pr t x) ∈ V)) → yb_at (sxd_cons (pr s u) V) i t x" (by taut m2a))
+				(l5 #"(∃ x ∃ j (i = ms j ∧ pr j (pr t x) ∈ V)) → ∃ x yb_at (sxd_cons (pr s u) V) i t x" (!! eximi x l4))
+				(b1 #"pair i t ∈ yb_types (sxd_cons (pr s u) V) ↔ pr i t ∈ yb_types (sxd_cons (pr s u) V)" Lbiid)
+				(b2 #"pair i t ∈ sxd_cons s (yb_types V) ↔ pr i t ∈ sxd_cons s (yb_types V)" Lbiid)
+				(same #"T. → (pair i t ∈ yb_types (sxd_cons (pr s u) V) ↔ pair i t ∈ sxd_cons s (yb_types V))" (by taut m1 m3 r2 l3 l5 t1 b1 b2))
+				(z #"yi_pairs (yb_types (sxd_cons (pr s u) V)) ∧ yi_pairs (sxd_cons s (yb_types V)) → T. → yb_types (sxd_cons (pr s u) V) = sxd_cons s (yb_types V)" (!! yi_pairs_eq i t same))
+				(p1 #"yi_pairs (yb_types (sxd_cons (pr s u) V))" yn_types_pairs)
+				(p2 #"yi_pairs (sxd_cons s (yb_types V))" yz_cons_pairs)
+				(by taut z p1 p2)))
+		(theorem F yz_types_cons ((V S U class) (hs #"is_set S")) #"is_set U → yb_types (sxd_cons (pr S U) V) = sxd_cons S (yb_types V)"
+			(proof
+				(a #"yb_types (sxd_cons (pr s u) V) = sxd_cons s (yb_types V)" yz_types_cons_at)
+				(c0 #"s = S ∧ u = U → pr s u = pr S U" (by congr))
+				(c1 #"pr s u = pr S U → sxd_cons (pr s u) V = sxd_cons (pr S U) V" (Lsyl (Lmpd (La1i mEqId) sxd_consEq) Lid))
+				(c2 #"sxd_cons (pr s u) V = sxd_cons (pr S U) V → yb_types (sxd_cons (pr s u) V) = yb_types (sxd_cons (pr S U) V)" (by congr))
+				(c3 #"s = S → sxd_cons s (yb_types V) = sxd_cons S (yb_types V)" (Lsyl (Lmpd (La1i mEqId) sxd_consEq) Lid))
+				(e #"yb_types (sxd_cons (pr s u) V) = yb_types (sxd_cons (pr S U) V) ∧ (yb_types (sxd_cons (pr s u) V) = sxd_cons s (yb_types V) ∧ sxd_cons s (yb_types V) = sxd_cons S (yb_types V)) → yb_types (sxd_cons (pr S U) V) = sxd_cons S (yb_types V)"
+					(mEqTrd (opsSym anl) (mEqTrd anrl anrr)))
+				(k1 #"u = U → s = S → yb_types (sxd_cons (pr S U) V) = sxd_cons S (yb_types V)" (by taut a c0 c1 c2 c3 e))
+				(k2 #"is_set U → s = S → yb_types (sxd_cons (pr S U) V) = sxd_cons S (yb_types V)" (!! yi_val0 u k1))
+				(k3 #"s = S → is_set U → yb_types (sxd_cons (pr S U) V) = sxd_cons S (yb_types V)" (by taut k2))
+				(ax_mp hs (!! yi_val0 s k3))))
+
+		# --All of it
+		(theorem F pub yz_vals_cons ((Q wff) (G X A W R V T class) (hx #"is_set X") (e #"Q → yi_env G") (x #"Q → yz_is G X W R") (v #"Q → yz_vals G A V T"))
+			#"Q → yz_vals G (sxd_cons X A) (sxd_cons (pr (yb_bv W) R) V) (sxd_cons (yb_bv W) T)"
+			(proof
+				(a #"yi_env G ∧ pr X (pr (yb_bv W) R) ∈ G → yb_args G (sxd_cons X A) = sxd_cons (pr (yb_bv W) R) (yb_args G A)" (yz_args_cons hx ym_pair_set))
+				(o #"(yb_argsOk G A ∧ yz_list A) ∧ pr X (pr (yb_bv W) R) ∈ G → yb_argsOk G (sxd_cons X A) ∧ yz_list (sxd_cons X A)" (yz_ok_cons hx ym_pair_set))
+				(c1 #"yb_args G A = V → sxd_cons (pr (yb_bv W) R) (yb_args G A) = sxd_cons (pr (yb_bv W) R) V" (Lmpd Lid (La1i (ax_mp mEqId sxd_consEq))))
+				(c2 #"yb_types V = T → sxd_cons (yb_bv W) (yb_types V) = sxd_cons (yb_bv W) T" (Lmpd Lid (La1i (ax_mp mEqId sxd_consEq))))
+				(s #"yb_bits W R → (is_set W ∧ is_set R) ∧ (pNat W ∧ pNat R)" yz_sets)
+				(t1 #"is_set R → yb_types (sxd_cons (pr (yb_bv W) R) V) = sxd_cons (yb_bv W) (yb_types V)" (yz_types_cons ym_pair_set))
+				(d #"yb_at G X (yb_bv W) R ↔ pr X (pr (yb_bv W) R) ∈ G" Lbiid)
+				(j1 #"yb_args G (sxd_cons X A) = sxd_cons (pr (yb_bv W) R) (yb_args G A) ∧ sxd_cons (pr (yb_bv W) R) (yb_args G A) = sxd_cons (pr (yb_bv W) R) V → yb_args G (sxd_cons X A) = sxd_cons (pr (yb_bv W) R) V" (mEqTrd anl anr))
+				(j2 #"yb_types (sxd_cons (pr (yb_bv W) R) V) = sxd_cons (yb_bv W) (yb_types V) ∧ sxd_cons (yb_bv W) (yb_types V) = sxd_cons (yb_bv W) T → yb_types (sxd_cons (pr (yb_bv W) R) V) = sxd_cons (yb_bv W) T" (mEqTrd anl anr))
+				(by taut a o c1 c2 s t1 d j1 j2 e x v (yz_is G X W R) (yz_vals G A V T) (yz_vals G (sxd_cons X A) (sxd_cons (pr (yb_bv W) R) V) (sxd_cons (yb_bv W) T)))))
+		(theorem F pub yz_vals_from1 ((Q wff) (G A V T class) (v #"Q → yz_vals G A V T")) #"Q → yz_vals G (sxd_from1 A) (sxd_from1 V) (sxd_from1 T)"
+			(proof
+				(a #"yb_args G (sxd_from1 A) = sxd_from1 (yb_args G A)" yz_args_from1)
+				(o #"yb_argsOk G A ∧ yz_list A → yb_argsOk G (sxd_from1 A) ∧ yz_list (sxd_from1 A)" yz_ok_from1)
+				(c1 #"yb_args G A = V → sxd_from1 (yb_args G A) = sxd_from1 V" sxd_from1Eq)
+				(c2 #"yb_types V = T → sxd_from1 (yb_types V) = sxd_from1 T" sxd_from1Eq)
+				(t #"yb_types (sxd_from1 V) = sxd_from1 (yb_types V)" yz_types_from1)
+				(j1 #"yb_args G (sxd_from1 A) = sxd_from1 (yb_args G A) ∧ sxd_from1 (yb_args G A) = sxd_from1 V → yb_args G (sxd_from1 A) = sxd_from1 V" (mEqTrd anl anr))
+				(j2 #"yb_types (sxd_from1 V) = sxd_from1 (yb_types V) ∧ sxd_from1 (yb_types V) = sxd_from1 T → yb_types (sxd_from1 V) = sxd_from1 T" (mEqTrd anl anr))
+				(by taut a o c1 c2 t j1 j2 v (yz_vals G A V T) (yz_vals G (sxd_from1 A) (sxd_from1 V) (sxd_from1 T)))))
+		(theorem F pub yz_set_cons ((V A class) (v #"is_set V") (a #"is_set A")) #"is_set (sxd_cons V A)" (proof (s #"ws_isSet V → ws_isSet A → ws_isSet (sxd_cons V A)" sxd_consSet) (r #"is_set V → is_set A → is_set (sxd_cons V A)" s) (by taut r v a)))
+		(theorem F pub yz_set_from1 ((A class) (a #"is_set A")) #"is_set (sxd_from1 A)" (proof (s #"ws_isSet A → ws_isSet (sxd_from1 A)" sxd_from1Set) (r #"is_set A → is_set (sxd_from1 A)" s) (by taut r a)))
+		(theorem F pub yz_jump ((Q wff) (P L I F B A J G V T M H class) (hb #"is_set B") (ha #"is_set A") (hj #"is_set J") (v #"Q → yz_vals G A V T") (p #"pr B (pr T J) ∈ P")
+				(h #"Q → pair B (pair V (pair M H)) ∈ I"))
+			#"Q → yi_body P L I F G (yb_jump B A) M H"
+			(proof
+				(r #"yb_argsOk G A ∧ pr B (pr (yb_types (yb_args G A)) J) ∈ P → pair B (pair (yb_args G A) (pair M H)) ∈ I → yi_body P L I F G (yb_jump B A) M H" (yi_jump hb ha hj))
+				(c1 #"yb_args G A = V → yb_types (yb_args G A) = yb_types V" (by congr))
+				(c2 #"yb_types (yb_args G A) = yb_types V ∧ yb_types V = T → yb_types (yb_args G A) = T" (mEqTrd anl anr))
+				(c3 #"yb_types (yb_args G A) = T → (pr B (pr (yb_types (yb_args G A)) J) ∈ P ↔ pr B (pr T J) ∈ P)" (by congr))
+				(c4 #"yb_args G A = V → (pair B (pair (yb_args G A) (pair M H)) ∈ I ↔ pair B (pair V (pair M H)) ∈ I)" (by congr))
+				(by taut r c1 c2 c3 c4 v p h (yz_vals G A V T))))))
