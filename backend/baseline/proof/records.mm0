@@ -15,9 +15,9 @@ def br_record (O P R E Q: class) (.i .n .a .b .c .d .v: set): wff = $ Q = pAdd (
     ((br_word O P u4 b ∧ br_word O P (Tb1 u2) c) ∧ (br_word O P (Tb0 (Tb1 u1)) d ∧ br_word O P (Tb1 (Tb1 u1)) v)))) $;
 --| Word `J` of the list of the record at `P` is `X`
 def br_item (O P J X: class): wff = $ br_word O P (pAdd u8 J) X $;
---| `A` has 1 thing for each of the numbers from 1 to `E`, and nothing for any other
-def br_row (A E: class) (.i .k .t .w: set): wff = $
-  ∀ i ∀ w (pr i w ∈ A → ∃ k (word_below E k ∧ i = ms k)) ∧ ∀ k (word_below E k → ∃ t ∀ w (pr (ms k) w ∈ A ↔ w = t)) $;
+--| `A` has 1 thing for each of the numbers from 1 to `E`, and nothing else
+def br_row (A E: class) (.k .t .w: set): wff = $
+  ∀ w (w ∈ A → ∃ k ∃ t (word_below E k ∧ w = pr (ms k) t)) ∧ ∀ k (word_below E k → ∃ t ∀ w (pr (ms k) w ∈ A ↔ w = t)) $;
 --| The `E` words of the list are the names that `A` has for the parameters from 1 on
 def br_names (O P A E: class) (.k .x: set): wff = $
   br_row A E ∧ ∀ k (word_below E k → ∃ x (br_item O P k x ∧ pr (ms k) x ∈ A)) $;
@@ -40,13 +40,15 @@ def br_binary (I W F A B N M: class): wff = $
     (I = Tb1 u10 ∧ F = yb_lts A B) ∧ (W = N ∧ M = u1)) $;
 --| Op `I` with the width `W` and the constant `V` in its record is `F` of the name `A` of `N` bits, and gives `M` bits
 def br_unary (I W V F A N M: class): wff = $
-  ((I = Tb1 (Tb1 u1) ∧ F = yb_zext M A) ∨ (I = u8 ∧ F = yb_trunc M A)) ∧ ((W = M ∧ V = mz) ∧ br_width M) ∨
+  ((I = Tb1 (Tb1 u1) ∧ (F = yb_zext M A ∧ ¬ paLT M N)) ∨ (I = u8 ∧ (F = yb_trunc M A ∧ ¬ paLT N M))) ∧ ((W = M ∧ V = mz) ∧ br_width M) ∨
   (I = Tb1 u4 ∧ F = yb_shl V A) ∧ (W = N ∧ M = N) ∨ (I = Tb0 (Tb1 u2) ∧ F = yb_lshr V A) ∧ (W = mz ∧ M = N) ∨
   (I = u20 ∧ F = yb_ashr V A) ∧ ((W = N ∧ M = N) ∧ yb_wide N) ∨ (I = Tb0 (Tb1 u8) ∧ F = yb_sext M A) ∧ ((W = M ∧ V = mz) ∧ (N = u20 ∧ M = u40)) $;
 --| The alignment of an access of `K` octets with the order `O`: a plain one promises nothing
 def br_align (K O L: class): wff = $ (O = ord_na ∧ L = u1) ∨ (¬ O = ord_na ∧ L = K) $;
 def br_long (G A: class): wff = $ pr A (yb_bv u40) ∈ G $;
 def br_octets (G K A: class): wff = $ pr A (yb_bv (pMul u8 K)) ∈ G $;
+def br_update_order (O: class): wff = $ (O = ord_rlx ∨ O = ord_acq) ∨ (O = ord_rel ∨ O = ord_acqrel) $;
+def br_update_kind (T: class): wff = $ (T = mz ∨ T = u1) ∨ (T = u2 ∨ T = Tb1 u1) $;
 --| Op `F`, whose value is the name `X`, is the record `R`, and its value has the type `T`. `P` is the program
 def br_op (P G X F R T: class) (.a .b .c .i .w .n .m .k .l .s .o .q .t .v: set): wff = $
   (∃ n ∃ k ((F = yb_const n k ∧ yb_bits n k) ∧ (R = br_put u1 n X mz mz mz k ∧ T = yb_bv n)) ∨
@@ -58,8 +60,10 @@ def br_op (P G X F R T: class) (.a .b .c .i .w .n .m .k .l .s .o .q .t .v: set):
   ∃ a ∃ k ((br_long G a ∧ ym_size k) ∧ T = yb_bv (pMul u8 k) ∧ (
     ∃ l ∃ o ((F = ym_load a k l o ∧ (ym_load_order o ∧ br_align k o l)) ∧ R = br_put (Tb1 (Tb0 (Tb1 u1))) k X a mz mz o) ∨
     ∃ b (br_octets G k b ∧ (
-      ∃ c ∃ o ∃ q ((F = ym_cas a k b c o q ∧ br_octets G k c) ∧ R = br_put (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))) k X a b c (pAdd o (pMul u8 q))) ∨
-      ∃ t ∃ o (F = ym_rmw t a k b o ∧ R = br_put (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))) k X a b mz (pAdd o (pMul u8 t))))))) ∨
+      ∃ c ∃ o ∃ q (((F = ym_cas a k b c o q ∧ br_octets G k c) ∧ (br_update_order o ∧ (q = ord_rlx ∨ q = ord_acq))) ∧
+        R = br_put (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))) k X a b c (pAdd o (pMul u8 q))) ∨
+      ∃ t ∃ o ((F = ym_rmw t a k b o ∧ (br_update_order o ∧ br_update_kind t)) ∧
+        R = br_put (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))) k X a b mz (pAdd o (pMul u8 t))))))) ∨
   T = yb_bv u40 ∧ ∃ a (br_long G a ∧ (
     (F = linux_amd64_mmap a ∧ R = br_put (Tb0 (Tb1 u4)) mz X a mz mz mz) ∨
     ∃ b (br_long G b ∧ (
@@ -67,7 +71,7 @@ def br_op (P G X F R T: class) (.a .b .c .i .w .n .m .k .l .s .o .q .t .v: set):
       ∃ c (br_long G c ∧ (
         (F = linux_amd64_read a b c ∧ R = br_put u10 mz X a b c mz) ∨
         (F = linux_amd64_list a b c ∧ R = br_put u10 mz X a b c (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u1)))))))) ∨
-        (F = linux_amd64_write a b c ∧ R = br_put (Tb1 u8) mz X a b c mz))))))) $;
+        (F = linux_amd64_write a b c ∧ (R = br_put (Tb1 u8) mz X a b c mz ∨ R = br_put u10 mz X a b c u1)))))))) $;
 --| The same for one without a value
 def br_do (G F R: class) (.a .b .k .l .o: set): wff = $
   ∃ a (br_long G a ∧ (
@@ -107,7 +111,8 @@ def br_rule (O W: class) (.i .y .p .d .g .k .q .e .x .f .r .t .j .u .c .v .h .b 
 --| The header: the version, `N` blocks, rank 0, the output `T`, no collector, and `S`, 1 if there may be small integers
 def br_header (O N T S: class): wff = $ ((br_word O mz mz u1 ∧ br_word O mz u1 N) ∧ (br_word O mz u2 mz ∧ br_word O mz (Tb1 u1) T)) ∧
   ((br_word O mz u4 mz ∧ br_word O mz (Tb1 u2) S) ∧ (br_word O mz (Tb0 (Tb1 u1)) mz ∧ br_word O mz (Tb1 (Tb1 u1)) mz)) $;
---| The `Z` octets `O` are the program `W` with `N` blocks for the output `T`. Block 0 is the first one and has no parameters
-def br_program (O Z W N T: class) (.s .d .k .q: set): wff = $ (bytes_seq O Z ∧ ∃ s br_header O N T s) ∧
+--| The `Z` octets `O` are the program `W` with `N` blocks, and no other ones, for the output `T`. Block 0 is the first one and has no parameters
+def br_program (O Z W N T: class) (.s .d .k .q .v .w: set): wff = $
+  ((bytes_seq O Z ∧ ∃ s br_header O N T s) ∧ ∀ w (w ∈ W → ∃ k ∃ v (w = pr k v ∧ word_below N k))) ∧
   (∃ q br_record O u40 (br_put mz mz mz mz mz mz mz) mz q ∧
     ∃ d (∀ k (pr k mz ∈ d ↔ word_below N k) ∧ sx_ind (br_rule O W) (br_is_blocks u40 empty_class Z d))) $;
