@@ -1,0 +1,7 @@
+import "digits.mm0";
+
+--| A word of K octets has 8 K bits
+theorem yp_pow (K: class): $ pNat K → pow2 (pMul u8 K) = word_pow word_mod8 K $;
+--| Each sequence of octets is the little-endian representation of a word
+theorem yp_pack (K Z: class) {x: set}:
+  $ pNat K → bytes_seq Z K → ∃ x (word_below (word_pow word_mod8 K) x ∧ mem_raw_le K x = Z) $;
