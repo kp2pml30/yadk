@@ -19,8 +19,9 @@
 		(backend baseline proof facts)
 		(backend baseline proof formulas)
 		(only (backend baseline proof shape) run-facts core-facts the-pointers)
-		(only (backend baseline proof shape-facts) shape-facts))
-	(export safe-block safe-blocks back-theorems theorem-of replaced raw-number names-of)
+		(only (backend baseline proof shape-facts) shape-facts)
+		(backend baseline proof record-forms))
+	(export safe-block safe-blocks read-block kept-block kept-blocks fact-theorem back-theorems theorem-of replaced raw-number names-of)
 	(begin
 		(define str string-append)
 		(define at vector-ref)
@@ -779,6 +780,48 @@
 				(else (error "safe: no proof for " x))))
 		(define (all-proved st c xs) (let loop ((xs xs) (st st) (r '())) (if (null? xs) (joined st c (reverse r)) (lets ((st h (proved st c (car xs)))) (loop (cdr xs) st (cons (cons (car xs) h) r))))))
 
+		# the formula X of `record-forms.scm` on the memory MEM of the end C
+		(define (kept-proved st c mem x)
+			(define (whole body) (lets ((st h (kept-proved st c mem body))) (closed st c x body h)))
+			(case (car x)
+				((yj_same) (if (eq? mem 'M) (note st (list 'yj_same_self (list (wff c) 'M 'A 'Opens 'Out))) (whole (same-body mem))))
+				((yj_tables) (whole (tables-body mem)))
+				((yj_records) (whole (records-body mem)))
+				((wa) (lets ((st a (kept-proved st c mem (cadr x))) (st b (kept-proved st c mem (caddr x)))) (note st (list 'iand (list (wff c) (cadr x) (caddr x)) a b))))
+				((yv_alike)
+					(lets ((p (cadddr x)) (st h (alike st c mem p (list-ref x 4) (if (and (pair? p) (eq? 'pAdd (car p)) (eq? 'A (cadr p))) 0 1))))
+						(values st (or h (error "safe: something is written here: " (list x (get (proof-of st '%end) 'windows #false)))))))
+				((wn) (ge st c (cadr (cadr x)) (caddr (cadr x))))
+				(else (proved st c x))))
+		# C with the formula X of `more-of` by H
+		(define (with-more st c x h)
+			(define Q (wff c))
+			(case (car x)
+				((wa) (lets ((st h (note st h)) (st c (with-more st c (cadr x) (list 'anld (list Q (cadr x) (caddr x)) h)))) (with-more st c (caddr x) (list 'anrd (list Q (cadr x) (caddr x)) h))))
+				((yl_div)
+					(lets ((st h (note st h)) (st a _ (value st c (caddr x))) (st b _ (value st c (cadddr x))))
+						(values st (vector (id c) (wff c) (parent c) (at c 3) (host c) (known c) (cons (ilist (list 'div (raw-number (cadr x)) (sum- b a)) x c h) (at c 6))))))
+				((yv_kind) (with-fact-of st c '(kind) x h))
+				(else (lets ((st h (note st h))) (with-condition-of st c x h)))))
+		# the same for all of MORE, which the hypothesis `g` has: what is under a condition is known where the walk has that
+		(define (with-all-more st c more)
+			(if (null? more) (values st c)
+				(lets ((wffs (map (λ (m) (more-wff (list m))) more)) (st xs (whole-conjuncts st c wffs 'g)))
+					(let loop ((ms more) (xs xs) (st st) (c c) (later '()))
+						(cond
+							((and (null? ms) (null? later)) (values st c))
+							((null? ms) # C is complete now
+								(lets ((st c (settled st c)))
+									(values
+										(fold
+											(λ (st m)
+												(lets ((x (all-of (cdr (car m)))) (up (car (car m))) (st d (context-under st c up)) (st h (lifted st d c (list 'wi up x) (cdr m))) (st i (note st (list 'anr (list (wff c) up)))) (st d (with-more st d x (list 'Lmpd (list (wff d) up x) i h))) (st d (settled st d)))
+													(remember st (key-of c "under" up) d)))
+											st later)
+										c)))
+							((car (car ms)) (loop (cdr ms) (cdr xs) st c (cons (cons (car ms) (cdr (car xs))) later)))
+							(else (lets ((st c (with-more st c (all-of (cdr (car ms))) (cdr (car xs))))) (loop (cdr ms) (cdr xs) st c later))))))))
+
 		# the state in the memory MEM at the end C
 		(define (state-proved st c mem)
 			(define (part p) (part-term p mem))
@@ -886,7 +929,8 @@
 				((term (atom-term 'M '())) (x (back-of p 'M 'Octets 'Changes)) (body (back-body p term)) (bs (back-bits p term)) (st h (opened st root x body 'b)) (st a (note st (list 'anld (list 'Q (cadr body) (caddr body)) h)))
 					(st b (note st (list 'anrd (list 'Q (cadr body) (caddr body)) h))) (st xs (whole-conjuncts st root bs a)))
 				(remember (remember (fold (λ (st x) (keep st root "bits" (caddr (car x)) (cdr x))) st xs) '%back (vector root p 'Octets 'Changes 'b)) '%cases (cons root b))))
-		(define (start st name parameters)
+		# IN-BODY? if the hypothesis on a parameter is that of a body, or else that it has these bits
+		(define (start-of st name parameters in-body?)
 			(define root (vector 'c 'Q #false #false context '() '()))
 			(lets
 				((st h (opened st root (state-term 'M) (all-of (state-wffs 'M)) 's)) (st parts (conjuncts st root (all-of (state-wffs 'M)) h)))
@@ -901,7 +945,7 @@
 						(st
 							(fold
 								(λ (st p)
-									(lets ((x (cadr p)) (w (caddr p)) (st b (note st (list 'yz_bits (list 'Q 'E (num (car p)) (num w) x) (sym "p" (dec (car p)))))) (st h (if (= w 64) (values st b) (wide-bits st root x w b))))
+									(lets ((x (cadr p)) (w (caddr p)) (given (sym "p" (dec (car p)))) (st b (if in-body? (note st (list 'yz_bits (list 'Q 'E (num (car p)) (num w) x) given)) (values st given))) (st h (if (= w 64) (values st b) (wide-bits st root x w b))))
 										(if (eq? x 'A) st (keep (keep st root "own" x b) root "bits" x h))))
 								st parameters))
 						(st (remember st '%beside (cons root (cdr (last rs #false))))) (st (remember st '%memory (cons root 'm))) (st (remember st '%state (cons root 's))) (st (remember st '%run (cons root (cdr (cadr parts)))))
@@ -930,8 +974,33 @@
 										(keep st c "is" x (cons s h))))
 								st (get the-pointers name '()))))
 					(settled st c))))
-		(define (safe-block decls name)
-			(define walk (let ((n (sym "yw_" (symbol->string name)))) (theorem-of (list-ref (or (find (λ (d) (eq? (cadr d) n)) decls) (error "safe: no walk of " name)) 3))))
+		(define (start st name parameters more) (lets ((st c (start-of st name parameters #true)) (st c (with-all-more st c more))) (settled st c)))
+		# the theorem NAME: at the start of BLOCK, where MORE holds too, as for `more-of`, it is so that GOALS
+		(define (fact-theorem name block parameters more goals)
+			(define gs (ghost-words block))
+			(define goal (all-of goals))
+			(define (proof-in st c x)
+				(case (car x)
+					((wi) (lets ((st d (context-under st c (cadr x))) (st d (settled st d)) (st h (proof-in st d (caddr x)))) (note st (list 'exp (list (wff c) (cadr x) (caddr x)) h))))
+					((wa) (lets ((st a (proof-in st c (cadr x))) (st b (proof-in st c (caddr x)))) (note st (list 'iand (list (wff c) (cadr x) (caddr x)) a b))))
+					((pNat) (nat st c (cadr x)))
+					((wn) (ge st c (cadr (cadr x)) (caddr (cadr x))))
+					((paLT) (lt st c (cadr x) (caddr x)))
+					(else (proved st c x))))
+			(define (hyp name x) (list name (term->text (list 'wi 'Q x))))
+			(define binders
+				(append (list '(Q wff) (append '(M) (append (map cadr (filter (λ (p) (not (eq? (cadr p) 'A))) parameters)) (append run-names (append gs (if (null? gs) '(class) '(L class)))))) (hyp 'm '(yi_memory M)))
+					(append (map (λ (p) (hyp (sym "p" (dec (car p))) (list 'yb_bits (num (caddr p)) (cadr p)))) parameters)
+						(append (list (hyp 's (state-term 'M)))
+							(append (if (null? (block-facts block)) '() (list (hyp 'f (facts-term block 'M gs (names-of parameters)))))
+								(append (if (null? gs) '() (list (hyp 'b (back-of (procedure-of block) 'M 'Octets 'Changes))))
+									(if (null? more) '() (list (hyp 'g (more-wff more))))))))))
+			(lets ((st c (start-of start-proofs block parameters #false)) (st c (with-all-more st c more)) (st c (settled st c)) (st h (proof-in st c goal)))
+				(list 'theorem name 'pub (assert-text "theorem" name binders (term->text (list 'wi 'Q goal))) (cons (list ':exact '() (shared (all-lets st h))) binders))))
+		# yv_BLOCK, or yj_BLOCK, whose ends say what is still as at the start instead of what holds of the next block
+		(define (block-theorem decls name prefix says)
+			(define walk
+				(let ((n (sym "yw_" (symbol->string name)))) (theorem-of (list-ref (or (find (λ (d) (eq? (cadr d) n)) decls) (error "safe: no walk of " name)) 3))))
 			(define hyps (at walk 3))
 			(define (body-of x) (if (eq? (car x) 'wi) (caddr x) x))
 			(define parameters (foldr (λ (h r) (let ((x (body-of (cadr h)))) (if (eq? (car x) 'yz_is) (cons (list (raw-number (caddr x)) (list-ref x 4) (raw-number (cadddr x))) r) r))) '() hyps))
@@ -975,7 +1044,17 @@
 									(define (of k) (find (λ (x) (eq? (car (car x)) k)) xs))
 									(remember st '%end
 										(list->ff (list (cons 'context c) (cons 'memory (of 'yi_memory)) (cons 'same (of 'ya_same_but)) (cons 'windows (cadddr (car (of 'ya_same_but)))) (cons 'words (filter (λ (x) (eq? (car (car x)) 'ya_word)) xs))))))))
-						(st m (if change? (part-of-end st c 'memory) (root-memory st c))) (st s (state-proved st c mem)) (own? (pair? (block-facts target)))
+						(st m (if change? (part-of-end st c 'memory) (root-memory st c))) (st i (note st '(Lid (Q)))) (st q (lifted st c root 'Q i))
+						(st more (if says (lets ((xs (says mem target args)) (st hs (each-kept st c mem xs))) (values st (zip cons xs hs))) (next-block st c mem target given args)))
+						(parts (ilist (cons 'Q q) (cons (list 'yi_memory mem) m) more))
+						(st all (joined st c parts)) (goal (car (unnamed x))) (st g (note st (list 'Lsyl (list (wff c) (all-of (map car parts)) goal) to all))) (st g (named st c x g)))
+					(values st g (list to (term->text (list 'wi (all-of (map car parts)) goal))))))
+			(define (each-kept st c mem xs) (if (null? xs) (values st '()) (lets ((st h (kept-proved st c mem (car xs))) (st hs (each-kept st c mem (cdr xs)))) (values st (cons h hs)))))
+			# what holds of the block TARGET at the end C, with the proofs
+			(define (next-block st c mem target given args)
+				(define within (procedure-of target))
+				(lets
+					((st s (state-proved st c mem)) (own? (pair? (block-facts target)))
 						(caller (and within (proof-of st '%end) (return-of (proof-of st '%end) within)))
 						# what is left for the target, and its `yv_back_`
 						(st gs b
@@ -985,15 +1064,12 @@
 								((eq? within (at (or (proof-of st '%back) (vector #false #false)) 1)) (lets ((b (proof-of st '%back)) (st h (back-moved st c mem (at b 2) (at b 3)))) (values st (list (at b 2) (at b 3)) h)))
 								(else (error "safe: a jump into a procedure " target))))
 						(st f (if own? (lets ((ws (facts-wffs target mem gs args)) (st h (all-proved st c ws))) (closed st c (facts-term target mem gs args) (all-of ws) h)) (values st #false)))
-						(st i (note st '(Lid (Q)))) (st q (lifted st c root 'Q i))
 						(st bs
 							(let loop ((ts args) (ws (list-widths given)) (st st) (bs '()))
-								(if (null? ts) (values st (reverse bs)) (lets ((st b (argument-bits st c (car ts) (car ws)))) (loop (cdr ts) (cdr ws) st (cons (cons (list 'yb_bits (num (car ws)) (car ts)) b) bs))))))
-						(parts
-							(ilist (cons 'Q q) (cons (list 'yi_memory mem) m) (cons (state-term mem) s)
-								(append (if own? (list (cons (facts-term target mem gs args) f)) '()) (append (if within (list (cons (back-of within mem (car gs) (cadr gs)) b)) '()) bs))))
-						(st all (joined st c parts)) (goal (car (unnamed x))) (st g (note st (list 'Lsyl (list (wff c) (all-of (map car parts)) goal) to all))) (st g (named st c x g)))
-					(values st g (list to (term->text (list 'wi (all-of (map car parts)) goal))))))
+								(if (null? ts) (values st (reverse bs)) (lets ((st b (argument-bits st c (car ts) (car ws)))) (loop (cdr ts) (cdr ws) st (cons (cons (list 'yb_bits (num (car ws)) (car ts)) b) bs)))))))
+					(values st
+						(cons (cons (state-term mem) s)
+							(append (if own? (list (cons (facts-term target mem gs args) f)) '()) (append (if within (list (cons (back-of within mem (car gs) (cadr gs)) b)) '()) bs))))))
 			# from G: `LHS → X` under Q the same under what C says for it
 			(define (weakened st root c lhs x g)
 				(define (of lhs q) (if (symbol? lhs) q (list 'wa (of (cadr lhs) q) (caddr lhs))))
@@ -1059,16 +1135,33 @@
 											(st e (note st (list 'mEqTrd (list (wff c) V (car is) (cadr is)) v e))) (st h mine (walked st root c (car it) e)))
 										(values (remember st '%tos (append mine (proof-of st '%tos))) h))))))
 					(values st h (proof-of st '%tos))))
+			(define needs (if (equal? prefix "yj_") (kept-more-of name) (more-of name)))
+			(define rows (rows-of name))
+			(define row-wffs (map (λ (r) (all-of (cdr r))) rows))
+			(define (dispatched st root) # the same for each row of the table `rows`, by the hypothesis `rw`
+				(lets
+					((st h
+							(split (remember st '%tos '()) root row-wffs 'rw goal
+								(λ (st c w h)
+									(lets
+										((r (list-ref rows (index-in w row-wffs))) (st xs (whole-conjuncts st c (cdr r) h)) (is (last xs #false)) (V (caddr jump)) (U (cadr (car is)))
+											(st c
+											(let loop ((xs xs) (st st) (c c))
+												(if (null? (cdr xs)) (values st c)
+													(lets ((st e (note st (cdar xs))) (st c (with-condition-of st c (caar xs) e)) (st c (settled st c))) (loop (cdr xs) st c)))))
+											(st v (equal st c V U)) (st e (note st (list 'mEqTrd (list (wff c) V U (caddr (car is))) v (cdr is)))) (st h mine (walked st root c (car r) e)) (tos (proof-of st '%tos)))
+										(values (remember st '%tos (append (filter (λ (t) (not (assq (car t) tos))) mine) tos)) h))))))
+					(values st h (proof-of st '%tos))))
 			(lets
-				((st root (start start-proofs name parameters))
+				((st root (start start-proofs name parameters needs))
 					(st root
 						(let loop ((hs hyps) (st st) (c root))
 							(if (null? hs) (settled st c)
 								(let ((x (replaced (cadr (car hs)) vars)))
 									(if (not (and (eq? 'wi (car x)) (eq? 'Q (cadr x)) (eq? 'ya_word (car (caddr x))) (eq? 'M (cadr (caddr x))))) (loop (cdr hs) st c)
 										(lets ((st c (loaded st c (car (unnamed (caddr (caddr x))))))) (loop (cdr hs) st c)))))))
-					(st proof tos (if jump (returned st root) (walked st root root #false #false)))
-					(own (filter (λ (x) (not (or (assq x vars) (and jump (eq? x (car jump)))))) (at walk 1))) (more (filter (λ (x) (not (memq x own))) run-names)) (theorem (sym "yv_" (symbol->string name)))
+					(st proof tos (cond ((pair? rows) (dispatched st root)) (jump (returned st root)) (else (walked st root root #false #false))))
+					(own (filter (λ (x) (not (or (assq x vars) (and jump (eq? x (car jump)))))) (at walk 1))) (more (filter (λ (x) (not (memq x own))) run-names)) (theorem (sym prefix (symbol->string name)))
 					(gs (ghost-words name)) (hyp (λ (name x) (list name (term->text (list 'wi 'Q x)))))
 					(binders
 						(append (list '(Q wff) (append own (append more (append gs '(class)))) (cons 'bound (append (at walk 2) '(set))))
@@ -1077,8 +1170,14 @@
 									(append (if jump (list (hyp 'alone '(yw_alone L))) '())
 										(append (list (hyp 's (state-term 'M)))
 											(append (if (null? (block-facts name)) '() (list (hyp 'f (facts-term name 'M gs (names-of parameters)))))
-												(append (if (null? gs) '() (list (hyp 'b (back-of (procedure-of name) 'M 'Octets 'Changes)))) (reverse tos))))))))))
+												(append (if (null? gs) '() (list (hyp 'b (back-of (procedure-of name) 'M 'Octets 'Changes))))
+													(append (if (null? needs) '() (list (hyp 'g (more-wff needs))))
+														(append (if (null? rows) '() (list (hyp 'rw (any-of row-wffs)))) (reverse tos))))))))))))
 				(list 'theorem theorem 'pub (assert-text "theorem" theorem binders (term->text (list 'wi 'Q goal))) (cons (list ':exact '() (shared (all-lets st proof))) binders))))
+		(define (safe-block decls name) (block-theorem decls name "yv_" #false))
+		(define (kept-block decls name) (block-theorem decls name "yj_" (λ (mem to args) (ends-of name mem to args))))
+		# yt_BLOCK, on what is only read alone, needs nothing of `kept-more-of`
+		(define (read-block decls name) (block-theorem decls name "yt_" (λ (mem to args) (list (car (ends-of name mem to args)) (tables-term mem)))))
 
 		# --The theorems on `yv_back_P`
 		(define (pair x y) (list x y))
@@ -1132,8 +1231,10 @@
 				(list 'theorem name 'pub (assert-text "theorem" name binders (term->text (list 'wi 'Q goal))) (cons (list ':exact '() (shared (all-lets st h))) binders))))
 		(define (back-theorems F) (fold (λ (F p) (add-decls F (list (back-at p) (back-up p)))) F the-procedures))
 
-		(define (safe-blocks F decls waiting)
+		(define (all-blocks F decls waiting block)
 			(define walked (fold (λ (ff d) (put ff (cadr d) #true)) empty decls))
 			(add-decls F
-				(foldr (λ (b r) (if (and (get walked (sym "yw_" (symbol->string (car b))) #false) (not (memq (car b) waiting))) (cons (safe-block decls (car b)) r) r)) '() shape-facts)))
+				(foldr (λ (b r) (if (and (get walked (sym "yw_" (symbol->string (car b))) #false) (not (memq (car b) waiting))) (cons (block decls (car b)) r) r)) '() shape-facts)))
+		(define (safe-blocks F decls waiting) (all-blocks F decls waiting safe-block))
+		(define (kept-blocks F decls waiting) (all-blocks F decls waiting kept-block))
 ))

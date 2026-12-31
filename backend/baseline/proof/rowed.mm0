@@ -1,0 +1,20 @@
+import "../../../model/yair/raw/compose.mm0";
+import "read.mm0";
+import "rows.mm0";
+import "safe-records.mm0";
+import "keep-records.mm0";
+
+--| Written by `../tests/safe.sh`: the blocks that jump by the table `rows` go only to states of `yr_R` and of `yj_J1`
+def yj_rest (J: class) (.y: set): wff = $ ∀ y (pair bln_sink_float_1 y ∈ J ∧ pair bln_sink_float_2 y ∈ J ∧ pair bln_sink_float_compare y ∈ J ∧ pair bln_sink_float_to y ∈ J ∧ pair bln_sink_image y ∈ J) $;
+def yr_rows_0 (L A In Stop Blocks Count Opens Opens_end Out End Source B Z: class) : wff = $ yr_is_go L A In Stop Blocks Count Opens Opens_end Out End Source B Z ∨ yr_is_finish_34 L A In Stop Blocks Count Opens Opens_end Out End Source B Z $;
+def yr_rowed (L A In Stop Blocks Count Opens Opens_end Out End Source B Z: class) : wff = $ yr_rows_0 L A In Stop Blocks Count Opens Opens_end Out End Source B Z $;
+def yr_E (L A In Stop Blocks Count Opens Opens_end Out End Source: class) (.x .y: set) : class = $ relationClass x y (yr_rowed L A In Stop Blocks Count Opens Opens_end Out End Source x y) $;
+theorem yr_keeps_rowed (P L J A In Stop Blocks Count Opens Opens_end Out End Source: class) (has: $ blb_has P $)
+  (links: $ yw_links P L ∧ yw_alone L $)
+  (rows: $ yj_rows L Source A $)
+  (rest: $ yj_rest J $):
+  $ yk_safe P L (inter_class (yr_E L A In Stop Blocks Count Opens Opens_end Out End Source) (yj_J1 A Source)) (yr_R L J A In Stop Blocks Count Opens Opens_end Out End Source) yg_all $;
+theorem yj_keeps_rowed (P L A In Stop Blocks Count Opens Opens_end Out End Source: class) (has: $ blb_has P $)
+  (links: $ yw_links P L ∧ yw_alone L $)
+  (rows: $ yj_rows L Source A $):
+  $ yk_safe P L (inter_class (yr_E L A In Stop Blocks Count Opens Opens_end Out End Source) (yj_J1 A Source)) (yj_J1 A Source) yg_all $;

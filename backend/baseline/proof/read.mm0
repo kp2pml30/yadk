@@ -1,0 +1,14 @@
+import "kept.mm0";
+import "members.mm0";
+
+--| Written by `../tests/safe.sh`: the states where what is only read is as at the start, `yj_J1`, and `yj_reads`: the tables and the input in such a state
+def yj_over (B: class): wff = $ B = bln_digits ∨ B = bln_refused_18 $;
+def yj_good (B M A Source: class): wff = $ yj_tables Source M A ∧ (yj_over B ∨ yv_op (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) $;
+def yj_J1 (A Source: class) (.p .b .a .m .h: set) : class = $ {p | ∀ b ∀ a ∀ m ∀ h (p = pair b (pair a (pair m h)) → yj_good b m A Source)} $;
+theorem yj_J1_at (A Source B X N H: class) (b: $ is_set B $)
+  (x: $ is_set X $)
+  (n: $ is_set N $)
+  (h: $ is_set H $):
+  $ pair B (pair X (pair N H)) ∈ yj_J1 A Source ↔ yj_good B N A Source $;
+def yj_read (M N A In Stop: class) : wff = $ yj_tables M N A ∧ yv_alike M N In Stop $;
+theorem yj_reads (L A In Stop Blocks Count Opens Opens_end Out End Source: class) (q y v w: set) : $ yr_any L A In Stop Blocks Count Opens Opens_end Out End Source q (pair y (pair v w)) ∧ pair q (pair y (pair v w)) ∈ yj_J1 A Source → yj_read Source v A In Stop $;

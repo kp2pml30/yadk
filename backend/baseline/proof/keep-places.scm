@@ -1,0 +1,18 @@
+# What the blocks of walk-places.scm leave as it was
+(define-library (backend baseline proof keep-places)
+	(import (owl toplevel)
+		(core file)
+		(only (backend baseline proof safe) kept-blocks)
+		(only (backend baseline proof formulas) decls-text)
+		(prefix (only (backend baseline proof kept) F) backend/baseline/proof/kept:)
+		(prefix (only (backend baseline proof targets) F) backend/baseline/proof/targets:)
+		(prefix (only (backend baseline proof walk-places) F) backend/baseline/proof/walk-places:))
+	(export F mm0)
+	(begin
+		(define F (unit "backend/baseline/proof/keep-places"))
+		(import-unit F backend/baseline/proof/kept:F)
+		(import-unit F backend/baseline/proof/targets:F)
+		(import-unit F backend/baseline/proof/walk-places:F)
+		(define waiting '(free_43))
+		(define F (kept-blocks F (get backend/baseline/proof/walk-places:F 'decls '()) waiting))
+		(define mm0 (decls-text F '("kept.mm0" "targets.mm0" "walk-places.mm0") "Written by `../tests/safe.sh`: what the procedures for places, registers and constants leave as it was"))))

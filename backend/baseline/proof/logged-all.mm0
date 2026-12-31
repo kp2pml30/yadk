@@ -1,0 +1,10 @@
+import "read-all.mm0";
+import "logged-blocks.mm0";
+import "recorded.mm0";
+
+--| Written by `../tests/safe.sh`: from the states of 358 blocks that are in `yj_J1` and `yj_J2`, the compiler goes only to such states of `yr_R`
+theorem yh_keeps_all (P L J A In Stop Blocks Count Opens Opens_end Out End Source: class) (has: $ blb_has P $)
+  (links: $ yw_links P L ∧ yw_alone L $)
+  (rows: $ yj_rows L Source A $)
+  (rest: $ yj_rest J $):
+  $ yk_safe P L (inter_class (union_class (union_class (yr_D L A In Stop Blocks Count Opens Opens_end Out End Source) (yr_E L A In Stop Blocks Count Opens Opens_end Out End Source)) (yr_G L A In Stop Blocks Count Opens Opens_end Out End Source)) (inter_class (yj_J1 A Source) (yj_J2 A Count Opens Opens_end Out End))) (inter_class (inter_class (yr_R L J A In Stop Blocks Count Opens Opens_end Out End Source) (yj_J1 A Source)) (yj_J2 A Count Opens Opens_end Out End)) yg_all $;
