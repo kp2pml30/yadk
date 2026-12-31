@@ -1,2 +1,8 @@
 import "fresh.mm0";
 import "../prefix.mm0";
+
+--| The store and the load with the proposed result X
+def q_word (X: class): class = $ adjoin_class (adjoin_class empty_class (pair mz (ym_action (ym_label kind_write (ym_octet u8) ord_na u1) empty_class empty_class empty_class))) (pair u1 (ym_action (ym_label kind_read (ym_octet u8) ord_na X) empty_class empty_class empty_class)) $;
+--| Only the written octet can be read
+theorem raw_load_value (X s m h g d c e k q z: set):
+  $ q = pair mz (pair raw_mem mz) → z = pair u2 (pair m h) → s = ym_state g d c e (q_word X) u2 k → yq_at (raw_prog raw_block) raw_layout mz raw_mem s m h → X = u1 $;
