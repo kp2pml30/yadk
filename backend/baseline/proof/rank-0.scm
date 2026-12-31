@@ -19,6 +19,9 @@
 					(cons "undo" (inside '(V4 "places" . 16)))
 					(cons "given+41" (inside '(X6 "head" . 8)))
 					(cons "next-record+127" (inside '(X4 "current" . 112)))
+					# these write at the end of the output with its old value and with the one in `pos`
+					(cons "locked+44" '((options (parameters ("pos" . X5)))))
+					(cons "sink-finish+80" '((options (parameters ("pos" . X6)))))
 					(cons "compile+1657" (with-field 'X9 "final" '(X6 X7 X8)))
 					(cons "compile+1654" (with-field 'X9 "longest" '(X6 X7 X8)))
 					(cons "compile+1651" (with-field 'X9 "heap-size" '(X6 X7 X8)))

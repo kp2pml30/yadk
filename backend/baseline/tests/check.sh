@@ -20,6 +20,7 @@ build() {
 build baseline backend/baseline/parts.myair
 "$BASH" backend/baseline/tests/code.sh "$lisp" "$dir/baseline.yair" || fail "the code in the proofs is another"
 "$BASH" backend/baseline/tests/walks.sh "$lisp" || fail "the theorems on blocks are others"
+"$BASH" backend/baseline/tests/shape.sh "$lisp" || fail "what holds at a block doesn't follow"
 sed -E 's/^(\(define [a-z]+-share(-large|-wasm)?).*/\1 1)/' backend/baseline/parts.myair >"$dir/tight.myair"
 cmp -s "$dir/tight.myair" backend/baseline/parts.myair && fail "no other share"
 build tight "$dir/tight.myair"

@@ -1936,7 +1936,7 @@ theorem yw_sink_finish_84 (Q: wff) (P L I F E M H X1 A X3 X4 X5 Pos: class) {n: 
   (to_sink_finish_80_11: $ Q ∧ X5 = mz → pair bln_sink_finish_80 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) mz) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) (sxd_cons (pr (yb_bv u40) Pos) mz))))))) (pair M H)) ∈ I $)
   (to_sink_finish_80_12: $ Q ∧ ¬ X5 = mz → pair bln_sink_finish_80 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) (yw_add u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))))))))) (yw_shl u40 u4 X1))) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) (sxd_cons (pr (yb_bv u40) Pos) mz))))))) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_sink_finish_84 M H $;
-theorem yw_sink_finish_80 (Q: wff) (P L I F E M H X1 A X3 X4 X5 X6 Pos V1: class) {n: set} (has: $ blb_has P $)
+theorem yw_sink_finish_80 (Q: wff) (P L I F E M H X1 A X3 X4 X5 X6 V1: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u40 X1 $)
@@ -1946,13 +1946,10 @@ theorem yw_sink_finish_80 (Q: wff) (P L I F E M H X1 A X3 X4 X5 X6 Pos V1: class
   (p4: $ Q → yz_is E u4 u40 X4 $)
   (p5: $ Q → yz_is E (Tb1 u2) u40 X5 $)
   (p6: $ Q → yz_is E (Tb0 (Tb1 u1)) u40 X6 $)
-  (r11: $ Q → ya_area M X6 u8 $)
-  (w12: $ Q → ya_word M (pAdd A blf_pos) u8 Pos $)
-  (o13: $ Q → ya_apart X6 u8 A blc_size_arena $)
-  (r14: $ Q → ya_area M Pos u10 $)
-  (b15: $ Q → paLT X5 u200 $)
-  (w16: $ Q → ya_word M (pAdd (pAdd A blf_shapes) (pMul X5 u8)) u8 V1 $)
-  (o17: $ Q → ya_apart (pAdd Pos u8) u8 A blc_size_arena $)
-  (o18: $ Q → ya_apart (pAdd Pos u8) u8 X6 u8 $)
-  (to_sink_finish_entries_47_19: $ Q ∧ (yi_memory n ∧ (ya_same_but M n (union_class (ym_window (pAdd Pos u8) u8) (union_class (ym_window (pAdd A blf_pos) u8) (union_class (ym_window X6 u8) empty_class))) ∧ (ya_word n X6 u8 X1 ∧ (ya_word n (pAdd Pos u8) u8 V1 ∧ ya_word n (pAdd A blf_pos) u8 (pAdd Pos u10))))) → pair bln_sink_finish_entries_47 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) (pAdd X5 u1)) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) mz))))) (pair n H)) ∈ I $):
+  (r11: $ Q → ya_area M X6 u10 $)
+  (w12: $ Q → ya_word M (pAdd A blf_pos) u8 X6 $)
+  (o13: $ Q → ya_apart X6 u10 A blc_size_arena $)
+  (b14: $ Q → paLT X5 u200 $)
+  (w15: $ Q → ya_word M (pAdd (pAdd A blf_shapes) (pMul X5 u8)) u8 V1 $)
+  (to_sink_finish_entries_47_16: $ Q ∧ (yi_memory n ∧ (ya_same_but M n (union_class (ym_window (pAdd A blf_pos) u8) (union_class (ym_window X6 u10) empty_class)) ∧ (ya_word n X6 u8 X1 ∧ (ya_word n (pAdd X6 u8) u8 V1 ∧ ya_word n (pAdd A blf_pos) u8 (pAdd X6 u10))))) → pair bln_sink_finish_entries_47 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) (pAdd X5 u1)) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) mz))))) (pair n H)) ∈ I $):
   $ Q → yi_body P L I F E blb_sink_finish_80 M H $;

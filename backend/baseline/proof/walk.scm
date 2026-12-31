@@ -745,13 +745,17 @@
 						(st1 T (if old (values st (car old)) (new-name st name 'class R)))
 						# `fixed` has the only value of fields of the arena and of variables
 						(fixed (or (assq T (get st 'fixed '())) (and own (eq? (cdr s) arena-struct) (assoc (behind "blf_" (cdr field)) (get st 'fixed '())))))
-						(st T (if fixed (values st (num (cdr fixed))) (values st1 T)))
+						# `parameters` has the fields of the arena with the value of a parameter
+						(parameter (and own (eq? (cdr s) arena-struct) (assoc (behind "blf_" (cdr field)) (get st 'parameters '()))))
+						(st T (cond (fixed (values st (num (cdr fixed)))) (parameter (values st (cdr parameter))) (else (values st1 T))))
 						(stmt (list 'ya_word 'M R (num 8) T)) (st h (hyp st "w" stmt)) (st bits (values st (app 'yz_word_bits (list (Q st) 'M R T) h)))
 						(target (and own (not fixed) (eq? (cdr s) arena-struct) (assoc (behind "blf_" (cdr field)) pointers))))
-					(if fixed (first-known st (const (cdr fixed)) stmt h)
-						(lets ((in (or (assq T (get st 'insides '())) (and own (eq? (cdr s) arena-struct) (assoc (behind "blf_" (cdr field)) insides))))
+					(cond
+						(fixed (first-known st (const (cdr fixed)) stmt h))
+						(parameter (first-known st (plus (cdr (assq T (get st 'vars '()))) 0) stmt h))
+						(else (lets ((in (or (assq T (get st 'insides '())) (and own (eq? (cdr s) arena-struct) (assoc (behind "blf_" (cdr field)) insides))))
 								(st b (new-word st (sym "v" (symbol->string T)) T 64 bits (get st 'arena #false) (and in (cdr in)))))
-							(first-known (if target (push (push st 'pointers (cons (at b 0) (cdr target))) 'structs (cons T (cdr target))) st) (plus b 0) stmt h)))))
+							(first-known (if target (push (push st 'pointers (cons (at b 0) (cdr target))) 'structs (cons T (cdr target))) st) (plus b 0) stmt h))))))
 			(define (first-known st z stmt h)
 				(lets ((st (put-in (know st k stmt h) 'word-at k 0)) (st p (word-now st v k)))
 					(if p (values (push st 'words (list (at (at v 1) 0) (at v 2) z k)) z p) (now-loaded st))))
