@@ -17,8 +17,9 @@
 	(import (owl toplevel)
 		(core file)
 		(only (core form) assert-text)
-		(only (model amd64 mem sem) bkM-nat bkM-suc bkM-add bkM-lt bkM-ne bkM-mul)
+		(only (model amd64 mem sem) bkM-nat bkM-suc bkM-lt)
 		(only (model yair raw area) pow2-num)
+		(only (backend baseline proof number-proofs) num number-proof number-fact?)
 		(only (backend baseline proof terms) mm0-name types-text body-text labels)
 		(only (backend baseline proof code) compiler-numbers compiler-blocks))
 	(export walks walks-text)
@@ -29,11 +30,6 @@
 		(define at vector-ref)
 
 		# --Terms
-		(define (num n)
-			(cond
-				((= n 0) '(mz))
-				((= (band n (- n 1)) 0) (list (sym "u" (dec n 16))))
-				(else (list (if (even? n) 'Tb0 'Tb1) (num (quotient n 2))))))
 		# the number that T is, or less than 0
 		(define (term-number t)
 			(define (name-number s) (if (eqv? (car s) #\u) (or (string->number (list->string (cdr s)) 16) -1) -1))
@@ -57,24 +53,28 @@
 			(lets ((_ t (term (append (string->list s) '(#\space))))) t))
 		(define infix '((wi " → " 1) (wa " ∧ " 2) (wceq " = " 4) (wcel " ∈ " 4)))
 		(define (term->text t)
-			# T where only what binds more than LEVEL needs no parentheses
-			(define (text t level)
-				(define (closed l s) (if (< level l) s (str "(" s ")")))
+			# the strings of T in front of R, where only what binds more than LEVEL needs no parentheses
+			(define (text t level r)
+				(define (closed l f) (if (< level l) (f r) (cons "(" (f (cons ")" r)))))
 				(cond
-					((symbol? t) (symbol->string t))
-					((null? (cdr t)) (symbol->string (car t)))
-					((eq? (car t) 'cv) (symbol->string (cadr t)))
-					((eq? (car t) 'wn) (closed 3 (str "¬ " (text (cadr t) 3))))
-					((assq (car t) infix) => (λ (i) (closed (caddr i) (str (text (cadr t) (caddr i)) (cadr i) (text (caddr t) (if (eq? (car t) 'wi) 0 (caddr i)))))))
-					(else (closed 5 (foldr str "" (cons (symbol->string (car t)) (foldr (λ (a r) (ilist " " (text a 5) r)) '() (cdr t))))))))
-			(text t 0))
+					((symbol? t) (cons (symbol->string t) r))
+					((null? (cdr t)) (cons (symbol->string (car t)) r))
+					((eq? (car t) 'cv) (cons (symbol->string (cadr t)) r))
+					((eq? (car t) 'wn) (closed 3 (λ (r) (cons "¬ " (text (cadr t) 3 r)))))
+					((assq (car t) infix) =>
+						(λ (i) (closed (caddr i) (λ (r) (text (cadr t) (caddr i) (cons (cadr i) (text (caddr t) (if (eq? (car t) 'wi) 0 (caddr i)) r)))))))
+					(else (closed 5 (λ (r) (cons (symbol->string (car t)) (foldr (λ (a r) (cons " " (text a 5 r))) r (cdr t))))))))
+			(list->string (foldr (λ (s r) (append (string->list s) r)) '() (text t 0 '()))))
 		(define (all-of ts) (if (null? (cdr ts)) (car ts) (list 'wa (car ts) (all-of (cdr ts)))))
 
-		# --Proofs: a symbol, #(app THEOREM TERMS PROOFS), #(conv STATEMENT CONVERSION PROOF) or #(num KIND ARGUMENTS), a theorem on numbers
+		# --Proofs: a symbol, #(app THEOREM TERMS PROOFS), #(conv STATEMENT CONVERSION PROOF) or #(num KIND ARGUMENTS), a fact of number-proofs.scm or else a theorem of
+		# the unit
 		(define (app name terms . proofs) (vector 'app name terms proofs))
 		(define (nums kind . xs) (vector 'num kind xs))
 		(define (num-name prefix p)
-			(sym prefix "_" (symbol->string (at p 1)) (foldr (λ (x r) (str "_" (if (number? x) (dec x 16) x) r)) "" (at p 2))))
+			# of a block its name says it all
+			(define xs (if (number? (car (at p 2))) (at p 2) (list (car (at p 2)))))
+			(sym prefix "_" (symbol->string (at p 1)) (foldr (λ (x r) (str "_" (if (number? x) (dec x 16) x) r)) "" xs)))
 		(define (num-theorem kind xs)
 			(define a (car xs))
 			(define b (if (null? (cdr xs)) #false (cadr xs)))
@@ -82,36 +82,27 @@
 			(define (t x) (let ((s (n x))) (list->string (drop (string->list s) 2))))
 			(define (nat x) (bkM-nat x))
 			(case kind
-				((nat) (values (str "pNat " (t a)) (nat a)))
-				((nat2) (values (str "pNat " (t a) " ∧ pNat " (t b)) `(iani ,(nat a) ,(nat b))))
-				((nat3) (values (str "pNat " (t a) " ∧ (pNat " (t b) " ∧ pNat " (t (caddr xs)) ")") `(iani ,(nat a) (iani ,(nat b) ,(nat (caddr xs))))))
-				((set) (values (str "is_set " (t a)) `(ax_mp ,(nat a) yn_number)))
 				((block) (values (str "is_set bln_" a) `(ax_mp ,(nat b) yn_number)))
 				((body) (values (str "is_set blb_" a) 'ym_pair_set))
 				((target) (values (str "is_set (pr " b " blb_" a ")") 'ym_pair_set))
 				((types) (values (str "is_set " b)
-						(let loop ((ts (caddr xs))) (if (null? ts) `(ax_mp pZeroNat yn_number) `(yz_set_cons ym_pair_set ,(loop (cdr ts)))))))
-				((ne) (values (str "¬ " (t a) " = " (t b)) (bkM-ne a b)))
-				((add) (values (str "pAdd " (t a) " " (t b) " = " (t (+ a b))) (bkM-add a b)))
-				((mul) (values (str "pMul " (t a) " " (t b) " = " (t (* a b))) (bkM-mul a b)))
+						(let ((conses (foldr (λ (_ r) `(yz_set_cons ym_pair_set ,r)) `(ax_mp pZeroNat yn_number) (caddr xs)))) (if (null? (caddr xs)) conses `(yz_set_from1 ,conses)))))
 				((pow) (values (str "pow2 " (t a) " = " (t (expt 2 a))) (pow2-num a)))
 				((top) (values (str "pow2 " (t a) " = ms " (t (- (expt 2 a) 1))) `(Teqtr ,(pow2-num a) (Teqcom ,(bkM-suc (- (expt 2 a) 1))))))
 				((some) (values (str "paLT mz (pow2 " (t a) ")") `(mpbir (ordLtCongR ,(pow2-num a)) ,(bkM-lt 0 (expt 2 a)))))
-				((suc) (values (str "ms " (t a) " = " (t (+ a 1))) (bkM-suc a)))
-				((lt) (values (str "paLT " (t a) " " (t b)) (bkM-lt a b)))
-				# not a < b
-				((ge) (values (str "¬ paLT " (t a) " " (t b)) (if (= a b) `(ordIrrefl ,(nat a)) `(mt (ax_mp ,(bkM-lt b a) (ax_mp ,(nat b) ordTrans)) (ordIrrefl ,(nat b))))))
 				((bits) (values (str "yb_bits " (t a) " " (t b))
-						`(iani (iani (iani ,(nat a) ,(bkM-lt 0 a)) ,(if (= a 64) `(ordIrrefl ,(nat 64)) `(mt (ax_mp ,(bkM-lt a 64) (ax_mp ,(nat a) ordTrans)) (ordIrrefl ,(nat a)))))
+						`(iani (iani (iani ,(nat a) ,(bkM-lt 0 a)) (mt (ax_mp ,(bkM-lt a 64) (ax_mp ,(nat a) ordTrans)) (ordIrrefl ,(nat a))))
 							(iani ,(nat b) (mpbir (ordLtCongR ,(pow2-num a)) ,(bkM-lt b (expt 2 a)))))))
 				(else (error "walk: no theorem on numbers " kind))))
-		# the MMU of P, and USED with the numbers in it: (ff of names . list of proofs)
+		# the MMU of P, and USED with the numbers in it: #(NAMES THEOREMS SEEN), an ff of names, the list of the theorems that are needed, and SEEN of number-proofs.scm
 		(define (resolved prefix p used)
 			(cond
 				((symbol? p) (values p used))
+				((and (eq? (at p 0) 'num) (number-fact? (at p 1) (at p 2)))
+					(lets ((name seen (number-proof (at p 1) (at p 2) (at used 2)))) (values name (vector (at used 0) (at used 1) seen))))
 				((eq? (at p 0) 'num)
 					(let ((name (num-name prefix p)))
-						(values (list name '()) (if (get (car used) name #false) used (cons (put (car used) name #true) (cons p (cdr used)))))))
+						(values (list name '()) (if (get (at used 0) name #false) used (vector (put (at used 0) name #true) (cons p (at used 1)) (at used 2))))))
 				((eq? (at p 0) 'conv) (lets ((q used (resolved prefix (at p 3) used))) (values (list ':conv (at p 1) (at p 2) q) used)))
 				(else
 					(let loop ((ps (at p 3)) (r '()) (used used))
@@ -143,6 +134,10 @@
 						(if (= d depth) (let ((st (know st k stmt p))) (values st (at (get-in st 'facts k) 2)))
 							(let ((c (get-in st 'conditions (+ d 1)))) (loop (+ d 1) (app 'yz_lift (list (car c) (cdr c) stmt) p))))))))
 		(define (always st stmt p) (app 'yz_always (list (Q st) stmt) p))
+
+		# the largest N where the 2^N ones from I on are a group, i.e. I is a multiple of it, and are before NOW
+		(define (largest-group i now)
+			(let loop ((n 0)) (let ((next (expt 2 (+ n 1)))) (if (and (= 0 (remainder i next)) (<= (+ i next) now)) (loop (+ n 1)) n))))
 
 		# --Hypotheses. The offsets of the arena get their names there
 		(define arena-fields
@@ -177,9 +172,9 @@
 				(values (know (put-in st 'widths id w) (key id "n") (list 'yb_bits (num w) t) p) a)))
 		(define (atom-nat st a)
 			(lets ((st b (fact st (key (at a 0) "n")))) (values st (app 'yz_nat (list (Q st) (num (get-in st 'widths (at a 0))) (at a 1)) b))))
-		# (L . U) if the atom is known to be from L to U
+		# (L . U) if the atom is known to be from L to U. A sum that isn't an atom yet has no width
 		(define (atom-bounds st a)
-			(or (get-in st 'ranges (at a 0)) (let ((w (get-in st 'widths (at a 0)))) (and (< w 64) (cons 0 (- (expt 2 w) 1))))))
+			(or (get-in st 'ranges (at a 0)) (let ((w (get-in st 'widths (at a 0)))) (and w (< w 64) (cons 0 (- (expt 2 w) 1))))))
 		(define (know-range st a L U p) (know (put-in st 'ranges (at a 0) (cons L U)) (key (at a 0) "r") (list 'ya_range (at a 1) (num L) (num U)) p))
 		(define (atom-range st a)
 			(define b (get-in st 'ranges (at a 0)))
@@ -271,16 +266,16 @@
 			(let ((h (fold (λ (h x) (if (and (< (car x) (+ (cdr h) 64)) (< (car h) (+ (cdr x) 64))) (cons (min (car h) (car x)) (max (cdr h) (cdr x))) h)) w ws)))
 				(if (equal? h w) w (hull ws h))))
 		(define (inside? w h) (and (<= (car h) (car w)) (<= (cdr w) (cdr h))))
-		# R, from A to B behind the atom X, and S, from C to D behind Y, are apart by a hypothesis
-		(define (by-hypothesis st x R A B p y S C D q)
-			(lets ((i (at x 0)) (j (at y 0)) (v (cons A (+ B 8))) (w (cons C (+ D 8))) (path (get st 'path '())))
+		# the I octets at R, which is from A to B behind the atom X, and the J octets at S, from C to D behind Y, are apart by a hypothesis
+		(define (by-hypothesis st x R I A B p y S J C D q)
+			(lets ((i (at x 0)) (j (at y 0)) (v (cons A (+ B I))) (w (cons C (+ D J))) (path (get st 'path '())))
 				(define (use st o)
 					(lets ((st h (fact st (caddr o))) (V (car o)) (W (cadr o)) (K (- (cdr V) (car V))) (L (- (cdr W) (car W))) (B1 (- B (car V))) (D1 (- D (car W))))
 						(values st
 							(app 'ya_apart_in
-								(list (Q st) (plus-term (at x 1) (car V)) (num K) (plus-term (at y 1) (car W)) (num L) R (num 8) S (num 8)
-									(num (- A (car V))) (num B1) (num (- C (car W))) (num D1) (num (+ B1 8)) (num (+ D1 8)))
-								(nums 'nat2 8 8) (nums 'add B1 8) (nums 'add D1 8) (nums 'ge K (+ B1 8)) (nums 'ge L (+ D1 8)) h
+								(list (Q st) (plus-term (at x 1) (car V)) (num K) (plus-term (at y 1) (car W)) (num L) R (num I) S (num J)
+									(num (- A (car V))) (num B1) (num (- C (car W))) (num D1) (num (+ B1 I)) (num (+ D1 J)))
+								(nums 'nat2 I J) (nums 'add B1 I) (nums 'add D1 J) (nums 'ge K (+ B1 I)) (nums 'ge L (+ D1 J)) h
 								(off-from st R (at x 1) A B p (car V)) (off-from st S (at y 1) C D q (car W))))))
 				(define (known o) (and (eq? (cadddr o) i) (eq? (list-ref o 4) j) (inside? v (car o)) (inside? w (cadr o))))
 				(define old (find known (get st 'apart '())))
@@ -292,36 +287,107 @@
 							(stmt (list 'ya_apart (plus-term (at x 1) (car V)) (num (- (cdr V) (car V))) (plus-term (at y 1) (car W)) (num (- (cdr W) (car W)))))
 							(st h (hyp st "o" stmt)) (k (key h "f")) (o (list V W k i j)))
 						(use (push (know st k stmt h) 'apart o) o)))))
-		# the 8 octets at S of the store and those at V are apart, or #false if they aren't
-		(define (apart st s v)
+		# the K octets at S, which stores changed, and the 8 octets at V are apart. It is #false if they aren't, and if that needs a hypothesis and not ASK?
+		(define (apart st s K v ask?)
 			(lets
 				((a (at s 1)) (b (at v 1)) (same (eq? (at a 0) (at b 0))) (far (not same)) (st p A B (off st s far)) (st q C D (off st v far))
-					(x (if far (root a) a)) (y (if far (root b) b)) (R (value-term s)) (S (value-term v)) (eight (num 8)))
-				(define (below R A B p S C D q)
-					(app 'ya_apart_off (list (Q st) R eight S eight (at x 1) (num A) (num B) (num C) (num D) (num (+ B 8))) (nums 'nat2 8 8) (nums 'add B 8) (nums 'ge C (+ B 8)) p q))
+					(x (if far (root a) a)) (y (if far (root b) b)) (R (value-term s)) (S (value-term v)))
+				(define (below R K A B p S L C D q)
+					(app 'ya_apart_off (list (Q st) R (num K) S (num L) (at x 1) (num A) (num B) (num C) (num D) (num (+ B K))) (nums 'nat2 K L) (nums 'add B K) (nums 'ge C (+ B K)) p q))
 				(cond
-					((and (eq? (at x 0) (at y 0)) (<= (+ B 8) C)) (values st (below R A B p S C D q)))
-					((and (eq? (at x 0) (at y 0)) (<= (+ D 8) A)) (values st (app 'ya_apart_swap (list (Q st) S eight R eight) (below S C D q R A B p))))
-					(same (values st #false))
-					((eq? (at x 0) (at y 0)) (lets ((st p A B (off st s #false)) (st q C D (off st v #false))) (by-hypothesis st a R A B p b S C D q)))
-					(else (by-hypothesis st x R A B p y S C D q)))))
+					((and (eq? (at x 0) (at y 0)) (<= (+ B K) C)) (values st (below R K A B p S 8 C D q)))
+					((and (eq? (at x 0) (at y 0)) (<= (+ D 8) A)) (values st (app 'ya_apart_swap (list (Q st) S (num 8) R (num K)) (below S 8 C D q R K A B p))))
+					((or same (not ask?)) (values st #false))
+					((eq? (at x 0) (at y 0)) (lets ((st p A B (off st s #false)) (st q C D (off st v #false))) (by-hypothesis st a R K A B p b S 8 C D q)))
+					(else (by-hypothesis st x R K A B p y S 8 C D q)))))
+
+		# --Groups of stores: the 2^K ones from A on, where A is a multiple of 2^K, change a few windows. So a word is carried over N stores in about log N steps
+		# A window is #(ATOM LOW SIZE DENSE?), where DENSE? is whether no 64 octets of it are without a store
+		(define (memory-at st i) (if (= i (get st 'stored 0)) (M st) (at (store-at st i) 0)))
+		(define (window v) (list 'ym_window (plus-term (at (at v 0) 1) (at v 1)) (num (at v 2))))
+		(define (union-of ws) (foldr (λ (w r) (list 'union_class (window w) r)) '(empty_class) ws))
+		(define (hulls ws)
+			(define (id w) (at (at w 0) 0))
+			(define (joined a b)
+				(lets ((lo (min (at a 1) (at b 1))) (ea (+ (at a 1) (at a 2))) (eb (+ (at b 1) (at b 2))))
+					(vector (at a 0) lo (- (max ea eb) lo) (and (at a 3) (at b 3) (< (at a 1) (+ eb 64)) (< (at b 1) (+ ea 64))))))
+			(foldr (λ (w r) (let ((same (find (λ (x) (eq? (id x) (id w))) r))) (if same (map (λ (x) (if (eq? x same) (joined w x) x)) r) (cons w r)))) '() ws))
+		# WS is part of the hulls US
+		(define (into st ws us)
+			(define U (union-of us))
+			(define (place st w)
+				(let loop ((us us))
+					(lets ((u (car us)) (rest (union-of (cdr us))))
+						(if (eq? (at (at u 0) 0) (at (at w 0) 0))
+							(lets ((a (at u 0)) (n (at w 1)) (m (at u 1)) (d (- n m)) (R (plus-term (at a 1) n)) (st o _l _u (off st (plus a n) #false)))
+								(values st
+									(app 'yz_into_here (list (Q st) (plus-term (at a 1) m) (num (at u 2)) R (num (at w 2)) (num d) (num d) (num (+ d (at w 2))) rest)
+										(nums 'nat2 (at u 2) (at w 2)) (nums 'add d (at w 2)) (nums 'ge (at u 2) (+ d (at w 2))) (off-from st R (at a 1) n n o m))))
+							(lets ((st p (loop (cdr us)))) (values st (app 'yz_into_next (list (Q st) (window w) (window u) rest) p)))))))
+			(let loop ((st st) (ws ws))
+				(if (null? ws) (values st (app 'yz_into_none (list (Q st) U)))
+					(lets ((st p (place st (car ws))) (st q (loop st (cdr ws)))) (values st (app 'yz_into_and (list (Q st) (window (car ws)) (union-of (cdr ws)) U) p q))))))
+		# the windows of the group K from A on: st WINDOWS PROOF
+		(define (group st a k)
+			(define name (sym "g" (dec a) "_" (dec k)))
+			(define half (expt 2 (- k 1)))
+			(define (done st ws p) (lets ((st (know (put-in st 'groups name ws) name (list 'ya_same_but (memory-at st a) (memory-at st (+ a (expt 2 k))) (union-of ws)) p)) (st p (fact st name))) (values st ws p)))
+			(cond
+				((get-in st 'groups name) => (λ (ws) (lets ((st p (fact st name))) (values st ws p))))
+				((= k 0)
+					(lets ((st r w (store-facts st a)) (s (store-at st a)) (m (at s 0)) (v (at s 1)))
+						(done st (list (vector (at v 1) (at v 2) 8 #true)) (app 'yz_put_same (list (Q st) m m '(empty_class) (at s 2) (at s 3)) r w (app 'ya_same_here (list (Q st) m))))))
+				(else
+					(lets ((st ws p (group st a (- k 1))) (st vs q (group st (+ a half) (- k 1))) (us (hulls (append ws vs))) (st i (into st ws us)) (st j (into st vs us)))
+						(done st us (app 'yz_same_into (list (Q st) (memory-at st a) (memory-at st (+ a half)) (memory-at st (+ a half half)) (union-of ws) (union-of vs) (union-of us)) p q i j))))))
+		# the 8 octets at V are apart from each of the windows WS: `ya_out`, or #false
+		(define (outside st ws v ask?)
+			(define (hopeless? w)
+				(let ((a (at w 0)) (b (at v 1)))
+					(cond
+						((eq? (at a 0) (at b 0)) (and (< (at w 1) (+ (at v 2) 8)) (< (at v 2) (+ (at w 1) (at w 2)))))
+						((eq? (at (root a) 0) (at (root b) 0)) #false)
+						(else (not (or ask? (at w 3)))))))
+			(cond
+				((any hopeless? ws) (values st #false))
+				((null? ws) (values st (app 'ya_out_none (list (Q st) (value-term v) (num 8)))))
+				(else
+				(lets ((w (car ws)) (s (plus (at w 0) (at w 1))) (st p (apart st s (at w 2) v (or ask? (at w 3)))))
+					(if (not p) (values st #false)
+						(lets ((st q (outside st (cdr ws) v ask?)))
+							(values st (and q (app 'ya_out_and (list (Q st) (union-of (cdr ws)) (value-term v) (num 8) (value-term s) (num (at w 2))) p q)))))))))
 
 		# --Names
 		(define (name-key x) (sym "x" (dec x)))
 		(define (width st x) (at (get-in st 'names x) 1))
 		(define (value st x) (at (get-in st 'names x) 0))
 		(define (code? st x) (pair? (width st x)))
+		# after I `let`s, and the name of the let I
+		(define (names-at st i) (if (= i 0) 'E (at (get-in st 'envs i) 0)))
+		(define (let-name st i) (at (get-in st 'envs i) 3))
+		# what the 2^K lets behind the first A leave: `yz_old` of their lowest name, which is the first one, as names rise on each path
+		(define (old-names st a k)
+			(define key (sym "h" (dec a) "_" (dec k)))
+			(define half (expt 2 (- k 1)))
+			(define b (+ a (expt 2 k)))
+			(define (done st p) (lets ((st (know st key (list 'yz_old (num (let-name st (+ a 1))) (names-at st a) (names-at st b)) p))) (fact st key)))
+			(cond
+				((get-in st 'facts key) (fact st key))
+				((= k 0) (let ((e (get-in st 'envs b))) (done st (app 'yz_old_set (list (Q st) (at e 1) (num (at e 3)) (at e 2)) (nums 'nat (at e 3))))))
+				(else
+					(lets ((m (+ a half)) (st p (old-names st a (- k 1))) (st q (old-names st m (- k 1))) (x (let-name st (+ a 1))) (y (let-name st (+ m 1))))
+						(if (< y x) (error "walk: names that do not rise: " y))
+						(done st (app 'yz_old_then (list (Q st) (num x) (num y) (names-at st a) (names-at st m) (names-at st b)) (nums 'nat x) (nums 'nat y) (nums 'ge y x) p q))))))
 		# the name X is a word, which is what the fact of X says of the names that there were
 		(define (name-is st x)
 			(lets ((k (name-key x)) (now (get st 'depth 0)) (n (get-in st 'names x)) (T (value-term (at n 0))) (code (pair? (at n 1))) (W (if code (at n 1) (num (at n 1)))))
 				(if (= (at n 2) now) (fact st k)
 					(lets
 						((st p (fact st k))
-							(p (let loop ((i (at n 2)) (p p))
-									(if (= i now) p
-										(lets ((e (get-in st 'envs (+ i 1))))
-											(loop (+ i 1)
-												(app (if code 'yz_keep_code 'yz_keep) (list (Q st) (at e 1) (num (at e 3)) (at e 2) (num x) W T) (nums 'set x) (nums 'ne x (at e 3)) p))))))
+							(st p (let loop ((st st) (i (at n 2)) (p p))
+									(if (= i now) (values st p)
+										(lets ((s (largest-group i now)) (j (+ i (expt 2 s))) (st o (old-names st i s)) (y (let-name st (+ i 1))))
+											(loop st j (app (if code 'yz_old_code 'yz_old_is) (list (Q st) (num y) (names-at st i) (names-at st j) (num x) W T) (nums 'nat x) (nums 'lt x y) o p))))))
 							(st (put-in st 'names x (vector (at n 0) (at n 1) now)))
 							(st (know st k (list (if code 'yz_code 'yz_is) (G st) (num x) W T) p)))
 						(fact st k)))))
@@ -438,7 +504,12 @@
 			(lets ((w (width st a)) (v (value st a)) (R (value-term v)) (W (num w)) (K (num k)) (st p (name-is st a)) (b (name-bits st a p)) (args (list (Q st) W K R)))
 				(define (any st v w t p) (lets ((stmt (list v W K R t)) (st z p (opaque st x w t stmt p))) (values st w z p stmt)))
 				(case op
-					((bZext) (values st k v (app 'yz_zext_is args (nums 'ge k w) b) (list 'yv_zext W K R R)))
+					((bZext)
+						(let ((U (- (expt 2 w) 1)))
+							(values st k v
+								(app 'yz_zext_is args (nums 'ge k w)
+									(app 'ya_range_word (list (Q st) K R (num 0) (num U)) (nums 'bits k U) (app 'ya_range_bits (list (Q st) W R (num U)) (nums 'nat U) (nums 'top w) b)))
+								(list 'yv_zext W K R R))))
 					((bTrunc) (any st 'yv_trunc k (list 'yw_trunc W K R) (app 'yz_trunc_any args (nums 'bits k 0) (nums 'ge w k) b)))
 					((bLshr) (any st 'yv_lshr w (list 'yw_lshr W K R) (app 'yz_lshr_any args (nums 'nat k) (nums 'some k) b)))
 					((bShl)
@@ -460,12 +531,21 @@
 
 		# --Loads and stores. `words` are the words that are known, the last one first: (ATOM-ID N VALUE KEY), and `word-at` has for KEY the store before which it is one
 		(define (word-now st v k)
+			(define now (get st 'stored 0))
+			(define T (list-ref (statement st k) 4))
+			# over the group N from I on, or over its halves
+			(define (over st i n)
+				(lets ((st ws g (group st i n)) (st o (outside st ws v (= n 0))) (j (+ i (expt 2 n))))
+					(cond
+						(o
+							(lets ((st p (fact st k)) (m (memory-at st j)))
+								(know (put-in st 'word-at k j) k (list 'ya_word m (value-term v) (num 8) T)
+									(app 'ya_word_same (list (Q st) (memory-at st i) m (union-of ws) (value-term v) (num 8) T) g o p))))
+						((= n 0) (error "walk: a store has a part of the word at " (value-term v)))
+						(else (over (over st i (- n 1)) (+ i (expt 2 (- n 1))) (- n 1))))))
 			(let loop ((st st) (i (get-in st 'word-at k)))
-				(if (= i (get st 'stored 0)) (fact st k)
-					(lets ((st p (fact st k)) (st r w (store-facts st i)) (st o (apart st (at (store-at st i) 1) v)) (stmt (statement st k)) (T (list-ref stmt 4))
-							(m (if (= (+ i 1) (get st 'stored 0)) (M st) (at (store-at st (+ i 1)) 0))))
-						(loop (know (put-in st 'word-at k (+ i 1)) k (list 'ya_word m (value-term v) (num 8) T)
-								(app 'yz_put_word (cons (Q st) (append (store-args st i) (list (value-term v) T))) r w o p)) (+ i 1))))))
+				(if (= i now) (fact st k)
+					(let ((n (largest-group i now))) (loop (over st i n) (+ i (expt 2 n)))))))
 		# what is known of the 8 octets at V: their word, 'other if a store has some of them, or #false
 		(define (word-known st v)
 			(let loop ((ws (get st 'words '())))
@@ -627,13 +707,13 @@
 								(st h (walk (bind st x 64 z (app 'yz_word_bits (list q m R W) pw)) k J)))
 							(let! st (app 'yz_load (args (num a) g m 'H R W) hx hj (nums 'set a) pa pm pr pw h))))
 					((bAddr)
-						(lets ((b (block st (n 1))) (S (at b 3)) (hb (nums 'block (at b 0) (at b 4))) (T (list 'yw_word 'L (at b 1))) (st (put st 'links #true)) (is (block-is st b))
-								(st (push st 'hyps '(links "Q → yw_links P L")))
-								(st a (new-atom st x T 64 (app 'yz_word_is (list q 'P 'L (at b 1) S (at b 2)) hb (nums 'target (at b 0) (at b 5)) 'links is) #false 0 0))
+						(lets ((b (block st (n 1))) (S (at b 3)) (hb (nums 'block (at b 0) (at b 4))) (T (list 'yw_word 'L (at b 1))) (is (block-is st b))
+								(st links (fact (push st 'hyps '(links "Q → yw_links P L")) 'links))
+								(st a (new-atom st x T 64 (app 'yz_word_is (list q 'P 'L (at b 1) S (at b 2)) hb (nums 'target (at b 0) (at b 5)) links is) #false 0 0))
 								(st w (fact st (key (at a 0) "n")))
 								(st h (walk (bind st x S (plus a 0) w) k J)))
 							(let! st
-								(app 'yz_addr (args (at b 1) g m 'H S (at b 2)) hx hj hb (nums 'types (at b 0) (at b 5) (at b 6)) (nums 'body (at b 0)) 'links is h))))
+								(app 'yz_addr (args (at b 1) g m 'H S (at b 2)) hx hj hb (nums 'types (at b 0) (at b 5) (at b 6)) (nums 'body (at b 0)) links is h))))
 					((bWord)
 						(lets ((a (n 1)) (S (width st a)) (z (value st a)) (st pa (name-is st a)) (b (or (find (λ (b) (equal? (at b 3) S)) (get st 'block-list '())) (error "walk: no types " S)))
 								(st h (walk (bind st x 64 z (name-bits st a pa)) k J)))
@@ -671,7 +751,7 @@
 			(lets
 				((st (list->ff (list (cons 'Q 'Q) (cons 'G 'E) (cons 'M 'M) (cons 'blocks blocks) (cons 'block-list block-list) (cons 'plan plan) (cons 'plan-pairs pairs))))
 					(st (put st 'hyps '((m "Q → yi_memory M") (e "Q → yi_env E") (has "blb_has P"))))
-					(st (know (know (know st 'env '(yi_env E) 'e) 'memory '(yi_memory M) 'm) 'memory0 '(yi_memory M) 'm))
+					(st (know (know (know (know st 'env '(yi_env E) 'e) 'memory '(yi_memory M) 'm) 'memory0 '(yi_memory M) 'm) 'links '(yw_links P L) 'links))
 					(st (know st 'frame '(ya_same_but M M (empty_class)) (app 'ya_same_here '(Q M)))))
 				(let loop ((st st) (x 1) (ts (caddr block)) (ps params))
 					(cond
@@ -701,8 +781,9 @@
 					(goal (λ (K) (list 'wi 'Q (list 'yi_body 'P 'L 'I 'F 'E K 'M 'H))))
 					(whole (list ':conv (goal (at own 2)) (goal (list ':unfold (car (at own 2)) '() '() t)) h))
 					(proof used
-						(let loop ((ls (get st 'lets '())) (body whole) (used used))
-							(if (null? ls) (values body used) (lets ((p used (resolved prefix (cdar ls) used))) (loop (cdr ls) (list ':let (caar ls) p body) used)))))
+						(let loop ((ls (get st 'lets '())) (body whole) (used (vector (at used 0) (at used 1) (cons empty '()))))
+							(if (null? ls) (values (fold (λ (body l) (list ':let (car l) (cdr l) body)) body (cdr (at used 2))) used)
+								(lets ((p used (resolved prefix (cdar ls) used))) (loop (cdr ls) (list ':let (caar ls) p body) used)))))
 					(binders (append (list '(Q wff) (append '(P L I F E M H) (append (map car (append params words)) '(class))) '(bound n set)) (without-doubles (reverse (get st 'hyps '())))))
 					(conclusion (term->text (goal (at own 2)))))
 				(values used (list 'theorem name 'pub (assert-text "theorem" name binders conclusion) (cons (list ':exact '() proof) binders)))))
@@ -712,10 +793,10 @@
 						(map (λ (b) (let ((name (mm0-name (car b))) (types (types-text (caddr b))))
 									(vector name (list (sym "bln_" name)) (list (sym "blb_" name)) (text->term types) (cadr b) types (caddr b)))) compiler-blocks))
 					(blocks (fold (λ (ff b) (put ff (at b 4) b)) (put empty 'label (labels compiler-blocks)) block-list))
-					(used ds (let loop ((specs specs) (used (cons empty '())) (ds '())) (if (null? specs) (values used ds) (lets ((used d (with-walk F prefix blocks block-list used (car specs)))) (loop (cdr specs) used (cons d ds))))))
+					(used ds (let loop ((specs specs) (used (vector empty '() #false)) (ds '())) (if (null? specs) (values used ds) (lets ((used d (with-walk F prefix blocks block-list used (car specs)))) (loop (cdr specs) used (cons d ds))))))
 					(on-numbers
 						(map (λ (p) (lets ((stmt proof (num-theorem (at p 1) (at p 2))) (name (num-name prefix p))) (list 'theorem name 'local (assert-text "theorem" name '() stmt) (cons proof '()))))
-							(cdr used))))
+							(at used 1))))
 				(put F 'decls (append ds (append on-numbers (get F 'decls '()))))))
 		# a statement with 1 line for each hypothesis
 		(define (in-lines s)

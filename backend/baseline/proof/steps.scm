@@ -67,6 +67,49 @@
 				(e #"yb_set G X V = yb_set G X V" mEqId)
 				(a #"¬ A = X → yb_set G X V = yb_set G X V → yb_at G A (yb_code S) R → yb_at (yb_set G X V) A (yb_code S) R" (yn_keep ha))
 				(by taut n h e a (yz_code G A S R) (yz_code (yb_set G X V) A S R))))
+		# the values of the names below L in G are those in J
+		(def F yz_old ((L G J class) (dummy a t r set)) wff #"∀ a ∀ t ∀ r (pNat a ∧ paLT a L → yb_at G a t r → yb_at J a t r)")
+		(theorem F yz_old_at ((L G J class) (a t r set)) #"yz_old L G J → pNat a ∧ paLT a L → yb_at G a t r → yb_at J a t r"
+			(proof (h #"yz_old L G J → ∀ a1 ∀ t1 ∀ r1 (pNat a1 ∧ paLT a1 L → yb_at G a1 t1 r1 → yb_at J a1 t1 r1)" Lid) (by inst h a t r)))
+		(theorem F yz_old_of ((Q wff) (L G J class) (bound a t r set) (h #"Q → pNat a ∧ paLT a L → yb_at G a t r → yb_at J a t r")) #"Q → yz_old L G J"
+			(proof (k #"Q → ∀ a ∀ t ∀ r (pNat a ∧ paLT a L → yb_at G a t r → yb_at J a t r)" (!! iald a (!! iald t (!! iald r h)))) k))
+		(theorem F yz_old_classes ((L G J A T R class) (ha #"is_set A") (ht #"is_set T")) #"is_set R → yz_old L G J → pNat A ∧ paLT A L → yb_at G A T R → yb_at J A T R"
+			(proof
+				(o #"yz_old L G J → pNat a ∧ paLT a L → yb_at G a t r → yb_at J a t r" yz_old_at)
+				(c1 #"a = A → (pNat a ∧ paLT a L ↔ pNat A ∧ paLT A L)" (by congr))
+				(c2 #"(a = A ∧ t = T) ∧ r = R → (yb_at G a t r ↔ yb_at G A T R)" (by congr))
+				(c3 #"(a = A ∧ t = T) ∧ r = R → (yb_at J a t r ↔ yb_at J A T R)" (by congr))
+				(k1 #"r = R → a = A ∧ t = T → yz_old L G J → pNat A ∧ paLT A L → yb_at G A T R → yb_at J A T R" (by taut o c1 c2 c3))
+				(k2 #"is_set R → a = A ∧ t = T → yz_old L G J → pNat A ∧ paLT A L → yb_at G A T R → yb_at J A T R" (!! yi_val0 r k1))
+				(k3 #"t = T → a = A → is_set R → yz_old L G J → pNat A ∧ paLT A L → yb_at G A T R → yb_at J A T R" (by taut k2))
+				(k4 #"a = A → is_set R → yz_old L G J → pNat A ∧ paLT A L → yb_at G A T R → yb_at J A T R" (ax_mp ht (!! yi_val0 t k3)))
+				(ax_mp ha (!! yi_val0 a k4))))
+		(theorem F pub yz_old_set ((Q wff) (G X V class) (x #"pNat X")) #"Q → yz_old X G (yb_set G X V)"
+			(proof
+				(i #"pNat X → ¬ paLT X X" ordIrrefl)
+				(c #"a = X → (paLT a X ↔ paLT X X)" (by congr))
+				(e #"yb_set G X V = yb_set G X V" mEqId)
+				(s #"¬ a = X → yb_set G X V = yb_set G X V → yb_at G a t r → yb_at (yb_set G X V) a t r" (yn_keep set_is_set))
+				(q #"Q → pNat a ∧ paLT a X → yb_at G a t r → yb_at (yb_set G X V) a t r" (by taut x i c e s))
+				(!! yz_old_of a t r q)))
+		(theorem F yz_old_below ((A L K class)) #"(pNat A ∧ pNat L) ∧ pNat K → paLT A L → ¬ paLT K L → paLT A K" (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F pub yz_old_then ((Q wff) (L K G J N class) (l #"pNat L") (k #"pNat K") (o #"¬ paLT K L") (g #"Q → yz_old L G J") (j #"Q → yz_old K J N")) #"Q → yz_old L G N"
+			(proof
+				(b #"(pNat a ∧ pNat L) ∧ pNat K → paLT a L → ¬ paLT K L → paLT a K" yz_old_below)
+				(o1 #"yz_old L G J → pNat a ∧ paLT a L → yb_at G a t r → yb_at J a t r" yz_old_at)
+				(o2 #"yz_old K J N → pNat a ∧ paLT a K → yb_at J a t r → yb_at N a t r" yz_old_at)
+				(q #"Q → pNat a ∧ paLT a L → yb_at G a t r → yb_at N a t r" (by taut l k o g j b o1 o2))
+				(!! yz_old_of a t r q)))
+		(theorem F pub yz_old_is ((Q wff) (L G J A W R class) (a #"pNat A") (l #"paLT A L") (g #"Q → yz_old L G J") (h #"Q → yz_is G A W R")) #"Q → yz_is J A W R"
+			(proof
+				(o #"is_set R → yz_old L G J → pNat A ∧ paLT A L → yb_at G A (yb_bv W) R → yb_at J A (yb_bv W) R" (yz_old_classes (ax_mp a yn_number) ym_pair_set))
+				(s #"yb_bits W R → (is_set W ∧ is_set R) ∧ (pNat W ∧ pNat R)" yz_sets)
+				(by taut a l g h o s (yz_is G A W R) (yz_is J A W R))))
+		(theorem F pub yz_old_code ((Q wff) (L G J A S R class) (a #"pNat A") (l #"paLT A L") (g #"Q → yz_old L G J") (h #"Q → yz_code G A S R")) #"Q → yz_code J A S R"
+			(proof
+				(o #"is_set R → yz_old L G J → pNat A ∧ paLT A L → yb_at G A (yb_code S) R → yb_at J A (yb_code S) R" (yz_old_classes (ax_mp a yn_number) ym_pair_set))
+				(s #"yb_bits u40 R → (is_set u40 ∧ is_set R) ∧ (pNat u40 ∧ pNat R)" yz_sets)
+				(by taut a l g h o s (yz_code G A S R) (yz_code J A S R))))
 		(theorem F pub yz_bits ((Q wff) (G X W R class) (h #"Q → yz_is G X W R")) #"Q → yb_bits W R" (proof (by taut h (yz_is G X W R))))
 
 		# --Numbers and sums
@@ -243,6 +286,34 @@
 				(s #"Q → ya_same_but M (ya_put M R u8 W) (union_class (ym_window R u8) empty_class)" (yz_put_same r w ya_same_here))
 				(u #"Q → ya_out (union_class (ym_window R u8) empty_class) P u8" (ya_out_and o ya_out_none))
 				(ya_word_same s u h)))
+
+		# --What several stores change, as part of a few windows `U`
+		(theorem F pub yz_into_none ((Q wff) (U class)) #"Q → empty_class ⊆ U"
+			(proof (e #"¬ a ∈ empty_class" in_empty) (q #"Q → a ∈ empty_class → a ∈ U" (by taut e)) (!! ya_sub_of a q)))
+		(theorem F pub yz_into_and ((Q wff) (X S U class) (h #"Q → X ⊆ U") (k #"Q → S ⊆ U")) #"Q → union_class X S ⊆ U"
+			(proof
+				(s1 #"X ⊆ U → a ∈ X → a ∈ U" ya_sub_at)
+				(s2 #"S ⊆ U → a ∈ S → a ∈ U" ya_sub_at)
+				(u #"a ∈ union_class X S ↔ a ∈ X ∨ a ∈ S" in_union)
+				(q #"Q → a ∈ union_class X S → a ∈ U" (by taut h k s1 s2 u))
+				(!! ya_sub_of a q)))
+		(theorem F pub yz_into_next ((Q wff) (X Y S class) (h #"Q → X ⊆ S")) #"Q → X ⊆ union_class Y S"
+			(proof
+				(s #"X ⊆ S → a ∈ X → a ∈ S" ya_sub_at)
+				(u #"a ∈ union_class Y S ↔ a ∈ Y ∨ a ∈ S" in_union)
+				(q #"Q → a ∈ X → a ∈ union_class Y S" (by taut h s u))
+				(!! ya_sub_of a q)))
+		(theorem F pub yz_into_here ((Q wff) (P N R L A B E S class) (n #"pNat N ∧ pNat L") (e #"pAdd B L = E") (l #"¬ paLT N E") (h #"Q → ya_off R P A B"))
+			#"Q → ym_window R L ⊆ union_class (ym_window P N) S"
+			(proof
+				(u #"a ∈ union_class (ym_window P N) S ↔ a ∈ ym_window P N ∨ a ∈ S" in_union)
+				(w1 #"a ∈ ym_window R L ↔ seq_win R L a" ya_in_window)
+				(w2 #"a ∈ ym_window P N ↔ seq_win P N a" ya_in_window)
+				(p #"((ya_off R P A B ∧ pNat N) ∧ (pNat L ∧ (pAdd B L = E ∧ ¬ paLT N E))) ∧ seq_win R L a → seq_win P N a" (!! ya_win_part k i j))
+				(q #"Q → a ∈ ym_window R L → a ∈ union_class (ym_window P N) S" (by taut n e l h u w1 w2 p))
+				(!! ya_sub_of a q)))
+		(theorem F pub yz_same_into ((Q wff) (M N O S T U class) (h #"Q → ya_same_but M N S") (k #"Q → ya_same_but N O T") (i #"Q → S ⊆ U") (j #"Q → T ⊆ U")) #"Q → ya_same_but M O U"
+			(proof (ya_same_wider (yz_into_and j i) (ya_same_then h k))))
 
 		# --Blocks as values
 		(theorem F pub yz_word_is ((Q wff) (P L B S K class) (hb #"is_set B") (hk #"is_set (pr S K)") (l #"Q → yw_links P L") (p #"pr B (pr S K) ∈ P")) #"Q → yb_bits u40 (yw_word L B)"

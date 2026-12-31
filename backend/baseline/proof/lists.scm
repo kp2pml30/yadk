@@ -4,11 +4,13 @@
 		(core file)
 		(core mm1)
 		(prefix (only (backend baseline proof steps) F) backend/baseline/proof/steps:)
+		(prefix (only (backend baseline proof digits) F) backend/baseline/proof/digits:)
 		(prefix (only (backend amd64-bootstrap proof sx dec) F) backend/amd64-bootstrap/proof/sx/dec:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/lists"))
 		(import-unit F backend/baseline/proof/steps:F)
+		(import-unit F backend/baseline/proof/digits:F)
 		(import-unit F backend/amd64-bootstrap/proof/sx/dec:F)
 		(def F yz_list ((A class) (dummy i x set)) wff #"∀ i ∀ x (pr i x ∈ A → pNat i)")
 		(def F yz_vals ((G A V T class)) wff #"((yb_argsOk G A ∧ yz_list A) ∧ yb_args G A = V) ∧ yb_types V = T")

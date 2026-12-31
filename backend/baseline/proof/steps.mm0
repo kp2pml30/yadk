@@ -25,6 +25,12 @@ theorem yz_new (Q: wff) (G X W R: class) (hx: $ is_set X $) (b: $ Q → yb_bits 
 theorem yz_keep (Q: wff) (G X V A W R: class) (ha: $ is_set A $) (n: $ ¬ A = X $) (h: $ Q → yz_is G A W R $): $ Q → yz_is (yb_set G X V) A W R $;
 theorem yz_new_code (Q: wff) (G X S R: class) (hx: $ is_set X $) (b: $ Q → yb_bits u40 R $): $ Q → yz_code (yb_set G X (pr (yb_code S) R)) X S R $;
 theorem yz_keep_code (Q: wff) (G X V A S R: class) (ha: $ is_set A $) (n: $ ¬ A = X $) (h: $ Q → yz_code G A S R $): $ Q → yz_code (yb_set G X V) A S R $;
+--| The names below `L` have in `J` the values that they have in `G`, so that a name is carried over many others at once
+def yz_old (L G J: class) (.a .t .r: set): wff = $ ∀ a ∀ t ∀ r (pNat a ∧ paLT a L → yb_at G a t r → yb_at J a t r) $;
+theorem yz_old_set (Q: wff) (G X V: class) (x: $ pNat X $): $ Q → yz_old X G (yb_set G X V) $;
+theorem yz_old_then (Q: wff) (L K G J N: class) (l: $ pNat L $) (k: $ pNat K $) (o: $ ¬ paLT K L $) (g: $ Q → yz_old L G J $) (j: $ Q → yz_old K J N $): $ Q → yz_old L G N $;
+theorem yz_old_is (Q: wff) (L G J A W R: class) (a: $ pNat A $) (l: $ paLT A L $) (g: $ Q → yz_old L G J $) (h: $ Q → yz_is G A W R $): $ Q → yz_is J A W R $;
+theorem yz_old_code (Q: wff) (L G J A S R: class) (a: $ pNat A $) (l: $ paLT A L $) (g: $ Q → yz_old L G J $) (h: $ Q → yz_code G A S R $): $ Q → yz_code J A S R $;
 theorem yz_bits (Q: wff) (G X W R: class) (h: $ Q → yz_is G X W R $): $ Q → yb_bits W R $;
 
 --| Sums of constants
@@ -93,6 +99,14 @@ theorem yz_put_same (Q: wff) (N M S R W: class) (r: $ Q → yb_bits u40 R $) (w:
 theorem yz_put_area (Q: wff) (M R W P K: class) (r: $ Q → yb_bits u40 R $) (w: $ Q → yb_bits u40 W $) (a: $ Q → ya_area M P K $): $ Q → ya_area (ya_put M R u8 W) P K $;
 theorem yz_put_word (Q: wff) (M R W P V: class) (r: $ Q → yb_bits u40 R $) (w: $ Q → yb_bits u40 W $) (o: $ Q → ya_apart R u8 P u8 $) (h: $ Q → ya_word M P u8 V $):
   $ Q → ya_word (ya_put M R u8 W) P u8 V $;
+
+--| What several stores change, as part of a few windows `U`
+theorem yz_into_none (Q: wff) (U: class): $ Q → empty_class ⊆ U $;
+theorem yz_into_and (Q: wff) (X S U: class) (h: $ Q → X ⊆ U $) (k: $ Q → S ⊆ U $): $ Q → union_class X S ⊆ U $;
+theorem yz_into_next (Q: wff) (X Y S: class) (h: $ Q → X ⊆ S $): $ Q → X ⊆ union_class Y S $;
+theorem yz_into_here (Q: wff) (P N R L A B E S: class) (n: $ pNat N ∧ pNat L $) (e: $ pAdd B L = E $) (l: $ ¬ paLT N E $) (h: $ Q → ya_off R P A B $):
+  $ Q → ym_window R L ⊆ union_class (ym_window P N) S $;
+theorem yz_same_into (Q: wff) (M N O S T U: class) (h: $ Q → ya_same_but M N S $) (k: $ Q → ya_same_but N O T $) (i: $ Q → S ⊆ U $) (j: $ Q → T ⊆ U $): $ Q → ya_same_but M O U $;
 
 --| The word of a block, which `L` gives it
 theorem yz_word_is (Q: wff) (P L B S K: class) (hb: $ is_set B $) (hk: $ is_set (pr S K) $) (l: $ Q → yw_links P L $) (p: $ pr B (pr S K) ∈ P $): $ Q → yb_bits u40 (yw_word L B) $;
