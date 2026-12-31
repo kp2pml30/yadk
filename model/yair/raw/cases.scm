@@ -287,13 +287,13 @@
 							(cond
 								((form? e 'wa) (wrap (go (cons (cadr e) (cons (caddr e) rest))) (λ (p) (list 'yc_both p))))
 								((and (form? e 'wex) (or (null? only) (memq (cadr e) only)))
-									(let ((x (cadr e)) (p (caddr e)))
+									(let ((x (cadr e)) (p (caddr e)) (p0 (caddr e)))
 										(if (or (not (any (λ (h) (mentions? (cdr h) x)) hs)) (mentions? q x) (any (λ (f) (mentions? (car f) x)) facts) (any (λ (e) (mentions? e x)) rest)
 												(any (λ (s) (or (eq? (car s) x) (mentions? (cadr s) x))) sig))
 											# another ∃ of its name is open or waits, or no H knows the name
 											(lets ((z (numbered "_v" fresh)) (b (rename-all p (list (cons x z))))
 													(c2 (call subst-by `(wi (wceq (cv ,z) (cv ,x)) (wb ,b ,p)) ctx)))
-												(if c2 (local-names fresh (+ fresh 1) (solve n (+ fresh 1) '() (cons b rest) facts sig rho) (λ (p) `(yc_with (!! yc_named ,x ,z ,c2) (!! opsElim ,z ,p))))
+												(if c2 (local-names fresh (+ fresh 1) (solve n (+ fresh 1) '() (cons b rest) facts sig rho) (λ (p) `(yc_with (! yc_named ,x ,z ,p0 ,b ,c2) (!! opsElim ,z ,p))))
 													(str "no congruence for a part of " p)))
 											(wrap (go (cons p rest)) (λ (p) (list '!! 'opsElim x p))))))
 								((and (pair? e) (memq (car e) open))

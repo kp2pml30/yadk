@@ -847,4 +847,273 @@
 				(by1 #"yi_fine P L I F x → ∀ y (related (yi_inner P L) x y → yi_from P L I F y) → yi_from P L I F x" (!! yi_from_by y))
 				(all #"H ∧ ((s = ym_state g d c e t n k ∧ x = pair s (pair m h)) ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ ¬ e = u1)) → yi_from P L I F x" (by taut f n2b by1))
 				(!! yi_body_of d c e t n s x all)))
+		# --The steps of 1 op
+		(def F local yi_lets ((P L M G D C E S N X F J U class)) wff
+			#"((ym_let_step P L M G D C E S N X F J U ∨ ym_update_step M G D C E S N X F J U) ∨ (ym_mmap_step G D C E S N X F J U ∨ ym_munmap_step G D C E S N X F J U) ∨ (ym_read_step M G D C E S N X F J U ∨ ym_write_step M G D C E S N X F J U))")
+		(def F local yi_dos ((M G D C E S N F J U class)) wff
+			#"((ym_do_step M G D C E S N F J U ∨ ym_fence_step G D C E S N F J U) ∨ ym_forget_step M G D C E S N F J U)")
+		(def F local yi_step_let ((P L M G D C E S N K U class) (dummy x f j set)) wff #"∃ x ∃ f ∃ j (K = yb_let x f j ∧ yi_lets P L M G D C E S N x f j U)")
+		(def F local yi_step_do ((M G D C E S N K U class) (dummy f j set)) wff #"∃ f ∃ j (K = yb_do f j ∧ yi_dos M G D C E S N f j U)")
+		(def F local yi_step_branch ((G D C E S N K U class) (dummy x i j z set)) wff
+			#"∃ x ∃ i ∃ j (K = yb_branch x i j ∧ ∃ z ((yb_at G x (yb_bv u1) u1 ∧ z = i ∨ yb_at G x (yb_bv u1) mz ∧ z = j) ∧ U = ym_state G D (union_class C (ym_deps D x)) E S N z))")
+		(def F local yi_step_jump ((P L G D C E S N K U class) (dummy x j a b w set)) wff
+			#"∃ a ∃ j (yb_argsOk G a ∧ (∃ b (K = yb_jump b a ∧ pr b (pr (yb_types (yb_args G a)) j) ∈ P ∧ U = ym_state (yb_args G a) (ym_deps_args D a) C E S N j) ∨ ∃ x ∃ w (K = yb_jumpInd x a ∧ (yb_at G x (yb_code (yb_types (yb_args G a))) w ∧ yb_blockAt P L (yb_types (yb_args G a)) w j) ∧ U = ym_state (yb_args G a) (ym_deps_args D a) (union_class C (ym_deps D x)) E S N j)))")
+		(def F local yi_step_case ((P L M G D C E S N K U class)) wff
+			#"yi_step_let P L M G D C E S N K U ∨ ym_exit_step G D C E S N K U ∨ yi_step_do M G D C E S N K U ∨ yi_step_branch G D C E S N K U ∨ yi_step_jump P L G D C E S N K U")
+		(define F (congr-lemmas F '((yi_step_let 11 #true) (yi_step_do 9 #true) (yi_step_branch 8 #true) (yi_step_jump 10 #true) (yi_step_case 11 #true))))
+		(theorem F yi_step_is ((P L M class) (s u set) (bound g d c e t n k set))
+			#"related (ym_step P L M) s u ↔ ∃ g ∃ d ∃ c ∃ e ∃ t ∃ n ∃ k (s = ym_state g d c e t n k ∧ yi_step_case P L M g d c e t n k u)"
+			(proof
+				(r #"p = s ∧ q = u → (∃ g ∃ d ∃ c ∃ e ∃ t ∃ n ∃ k (p = ym_state g d c e t n k ∧ yi_step_case P L M g d c e t n k q) ↔ ∃ g ∃ d ∃ c ∃ e ∃ t ∃ n ∃ k (s = ym_state g d c e t n k ∧ yi_step_case P L M g d c e t n k u))" (by subst))
+				(mm #"related (relation p q (∃ g ∃ d ∃ c ∃ e ∃ t ∃ n ∃ k (p = ym_state g d c e t n k ∧ yi_step_case P L M g d c e t n k q))) s u ↔ ∃ g ∃ d ∃ c ∃ e ∃ t ∃ n ∃ k (s = ym_state g d c e t n k ∧ yi_step_case P L M g d c e t n k u)" (!! related_relation p q r))
+				mm))
+		(theorem F yi_step_of ((P L M class) (s u g d c e t n k set)) #"s = ym_state g d c e t n k ∧ yi_step_case P L M g d c e t n k u → related (ym_step P L M) s u"
+			(proof
+				(i #"related (ym_step P L M) s u ↔ ∃ g1 ∃ d1 ∃ c1 ∃ e1 ∃ t1 ∃ n1 ∃ k1 (s = ym_state g1 d1 c1 e1 t1 n1 k1 ∧ yi_step_case P L M g1 d1 c1 e1 t1 n1 k1 u)" (!! yi_step_is g1 d1 c1 e1 t1 n1 k1))
+				(a #"s = ym_state g d c e t n k ∧ yi_step_case P L M g d c e t n k u → s = ym_state g d c e t n k ∧ yi_step_case P L M g d c e t n k u" Lid)
+				(b #"s = ym_state g d c e t n k ∧ yi_step_case P L M g d c e t n k u → ∃ g1 ∃ d1 ∃ c1 ∃ e1 ∃ t1 ∃ n1 ∃ k1 (s = ym_state g1 d1 c1 e1 t1 n1 k1 ∧ yi_step_case P L M g1 d1 c1 e1 t1 n1 k1 u)" (by exi a g d c e t n k))
+				(by taut i b)))
+		(theorem F yi_case_of ((P L M class) (s u g d c e t n k set)) #"s = ym_state g d c e t n k ∧ related (ym_step P L M) s u → yi_step_case P L M g d c e t n k u"
+			(proof
+				(i #"related (ym_step P L M) s u ↔ ∃ g1 ∃ d1 ∃ c1 ∃ e1 ∃ t1 ∃ n1 ∃ k1 (s = ym_state g1 d1 c1 e1 t1 n1 k1 ∧ yi_step_case P L M g1 d1 c1 e1 t1 n1 k1 u)" (!! yi_step_is g1 d1 c1 e1 t1 n1 k1))
+				(a #"s = ym_state g d c e t n k ∧ related (ym_step P L M) s u → ∃ g1 ∃ d1 ∃ c1 ∃ e1 ∃ t1 ∃ n1 ∃ k1 (s = ym_state g1 d1 c1 e1 t1 n1 k1 ∧ yi_step_case P L M g1 d1 c1 e1 t1 n1 k1 u)" (by taut i))
+				(by cases (use a))))
+		(theorem F yi_lets_of ((P L M class) (u g d c e t n x f j set)) #"yi_step_case P L M g d c e t n (yb_let x f j) u → yi_lets P L M g d c e t n x f j u"
+			(proof (by cases (open yi_step_case yi_step_let yi_step_do yi_step_branch yi_step_jump ym_exit_step))))
+		(theorem F yi_dos_of ((P L M class) (u g d c e t n f j set)) #"yi_step_case P L M g d c e t n (yb_do f j) u → yi_dos M g d c e t n f j u"
+			(proof (by cases (open yi_step_case yi_step_let yi_step_do yi_step_branch yi_step_jump ym_exit_step))))
+		(theorem F yi_exit_jump ((P L class) (Q wff) (u g d c e t n x set)) #"yi_step_jump P L g d c e t n (linux_amd64_exit x) u → Q" (proof (by cases (open yi_step_jump))))
+		(theorem F yi_exit_branch ((Q wff) (u g d c e t n x set)) #"yi_step_branch g d c e t n (linux_amd64_exit x) u → Q" (proof (by cases (open yi_step_branch))))
+		(theorem F yi_exit_of ((P L M class) (u g d c e t n x set)) #"yi_step_case P L M g d c e t n (linux_amd64_exit x) u → ym_exit_step g d c e t n (linux_amd64_exit x) u"
+			(proof
+				(a #"ym_exit_step g d c e t n (linux_amd64_exit x) u → ym_exit_step g d c e t n (linux_amd64_exit x) u" Lid)
+				(b #"yi_step_let P L M g d c e t n (linux_amd64_exit x) u → ym_exit_step g d c e t n (linux_amd64_exit x) u" (by cases (open yi_step_let)))
+				(c2 #"yi_step_do M g d c e t n (linux_amd64_exit x) u → ym_exit_step g d c e t n (linux_amd64_exit x) u" (by cases (open yi_step_do)))
+				(d2 #"yi_step_branch g d c e t n (linux_amd64_exit x) u → ym_exit_step g d c e t n (linux_amd64_exit x) u" yi_exit_branch)
+				(e2 #"yi_step_jump P L g d c e t n (linux_amd64_exit x) u → ym_exit_step g d c e t n (linux_amd64_exit x) u" yi_exit_jump)
+				(by taut a b c2 d2 e2 (yi_step_case P L M g d c e t n (linux_amd64_exit x) u))))
+		(theorem F yi_let_some ((P L M class) (s g d c e t n x f j set) (bound u set)) #"s = ym_state g d c e t n (yb_let x f j) ∧ ∃ u yi_lets P L M g d c e t n x f j u → ∃ u related (ym_step P L M) s u"
+			(proof
+				(a #"k = yb_let x f j ∧ yi_lets P L M g d c e t n x f j u → k = yb_let x f j ∧ yi_lets P L M g d c e t n x f j u" Lid)
+				(b #"k = yb_let x f j ∧ yi_lets P L M g d c e t n x f j u → ∃ x1 ∃ f1 ∃ j1 (k = yb_let x1 f1 j1 ∧ yi_lets P L M g d c e t n x1 f1 j1 u)" (by exi a x f j))
+				(b2 #"k = yb_let x f j ∧ yi_lets P L M g d c e t n x f j u → yi_step_let P L M g d c e t n k u" b)
+				(c1 #"k = yb_let x f j → ym_state g d c e t n k = ym_state g d c e t n (yb_let x f j)" (by congr))
+				(c2 #"s = ym_state g d c e t n (yb_let x f j) → ym_state g d c e t n k = ym_state g d c e t n (yb_let x f j) → s = ym_state g d c e t n k" (exp (mEqTrd anl (opsSym anr))))
+				(o #"s = ym_state g d c e t n k ∧ yi_step_case P L M g d c e t n k u → related (ym_step P L M) s u" yi_step_of)
+				(k1 #"k = yb_let x f j → s = ym_state g d c e t n (yb_let x f j) ∧ yi_lets P L M g d c e t n x f j u → related (ym_step P L M) s u" (by taut b2 c1 c2 o (yi_step_case P L M g d c e t n k u)))
+				(k2 #"s = ym_state g d c e t n (yb_let x f j) ∧ yi_lets P L M g d c e t n x f j u → related (ym_step P L M) s u" (ax_mp ym_pair_set (!! eex k k1)))
+				(k3 #"s = ym_state g d c e t n (yb_let x f j) → (∃ u yi_lets P L M g d c e t n x f j u) → ∃ u related (ym_step P L M) s u" (!! eximd u (exp k2)))
+				(imp k3)))
+		(theorem F yi_do_some ((P L M class) (s g d c e t n f j set) (bound u set)) #"s = ym_state g d c e t n (yb_do f j) ∧ ∃ u yi_dos M g d c e t n f j u → ∃ u related (ym_step P L M) s u"
+			(proof
+				(a #"k = yb_do f j ∧ yi_dos M g d c e t n f j u → k = yb_do f j ∧ yi_dos M g d c e t n f j u" Lid)
+				(b #"k = yb_do f j ∧ yi_dos M g d c e t n f j u → ∃ f1 ∃ j1 (k = yb_do f1 j1 ∧ yi_dos M g d c e t n f1 j1 u)" (by exi a f j))
+				(b2 #"k = yb_do f j ∧ yi_dos M g d c e t n f j u → yi_step_do M g d c e t n k u" b)
+				(c1 #"k = yb_do f j → ym_state g d c e t n k = ym_state g d c e t n (yb_do f j)" (by congr))
+				(c2 #"s = ym_state g d c e t n (yb_do f j) → ym_state g d c e t n k = ym_state g d c e t n (yb_do f j) → s = ym_state g d c e t n k" (exp (mEqTrd anl (opsSym anr))))
+				(o #"s = ym_state g d c e t n k ∧ yi_step_case P L M g d c e t n k u → related (ym_step P L M) s u" yi_step_of)
+				(k1 #"k = yb_do f j → s = ym_state g d c e t n (yb_do f j) ∧ yi_dos M g d c e t n f j u → related (ym_step P L M) s u" (by taut b2 c1 c2 o (yi_step_case P L M g d c e t n k u)))
+				(k2 #"s = ym_state g d c e t n (yb_do f j) ∧ yi_dos M g d c e t n f j u → related (ym_step P L M) s u" (ax_mp ym_pair_set (!! eex k k1)))
+				(k3 #"s = ym_state g d c e t n (yb_do f j) → (∃ u yi_dos M g d c e t n f j u) → ∃ u related (ym_step P L M) s u" (!! eximd u (exp k2)))
+				(imp k3)))
+		# --What the op of each kind does
+		(theorem F yi_no_update ((T M class) (Q wff) (g d c e t n x j u y set) (ht #"is_set T") (q #"T = u2 → Q")) #"ym_update_step M g d c e t n x (pr T y) j u → Q"
+			(proof (by cases (open ym_update_step) q)))
+		(theorem F yi_no_mmap ((T class) (Q wff) (g d c e t n x j u y set) (ht #"is_set T") (q #"T = u4 → Q")) #"ym_mmap_step g d c e t n x (pr T y) j u → Q"
+			(proof (by cases (open ym_mmap_step) q)))
+		(theorem F yi_no_munmap ((T class) (Q wff) (g d c e t n x j u y set) (ht #"is_set T") (q #"T = u4 → Q")) #"ym_munmap_step g d c e t n x (pr T y) j u → Q"
+			(proof (by cases (open ym_munmap_step) q)))
+		(theorem F yi_no_read ((T M class) (Q wff) (g d c e t n x j u y set) (ht #"is_set T") (q #"T = u4 → Q")) #"ym_read_step M g d c e t n x (pr T y) j u → Q"
+			(proof (by cases (open ym_read_step) q)))
+		(theorem F yi_no_write ((T M class) (Q wff) (g d c e t n x j u y set) (ht #"is_set T") (q #"T = u4 → Q")) #"ym_write_step M g d c e t n x (pr T y) j u → Q"
+			(proof (by cases (open ym_write_step) q)))
+		(theorem F yi_only_let ((T P L M class) (g d c e t n x j u y set) (ht #"is_set T") (n2 #"¬ T = u2") (n4 #"¬ T = u4"))
+			#"yi_lets P L M g d c e t n x (pr T y) j u → ym_let_step P L M g d c e t n x (pr T y) j u"
+			(proof
+				(q2 #"T = u2 → ym_let_step P L M g d c e t n x (pr T y) j u" (by taut n2))
+				(q4 #"T = u4 → ym_let_step P L M g d c e t n x (pr T y) j u" (by taut n4))
+				(b #"ym_update_step M g d c e t n x (pr T y) j u → ym_let_step P L M g d c e t n x (pr T y) j u" (yi_no_update ht q2))
+				(c2 #"ym_mmap_step g d c e t n x (pr T y) j u → ym_let_step P L M g d c e t n x (pr T y) j u" (yi_no_mmap ht q4))
+				(d2 #"ym_munmap_step g d c e t n x (pr T y) j u → ym_let_step P L M g d c e t n x (pr T y) j u" (yi_no_munmap ht q4))
+				(e2 #"ym_read_step M g d c e t n x (pr T y) j u → ym_let_step P L M g d c e t n x (pr T y) j u" (yi_no_read ht q4))
+				(f2 #"ym_write_step M g d c e t n x (pr T y) j u → ym_let_step P L M g d c e t n x (pr T y) j u" (yi_no_write ht q4))
+				(by taut b c2 d2 e2 f2 (yi_lets P L M g d c e t n x (pr T y) j u))))
+		(theorem F yi_set1 () #"is_set u1" (proof (yc_nat_set tu1)))
+		(theorem F yi_set2 () #"is_set u2" (proof (yc_nat_set tu2)))
+		(theorem F yi_set3 () #"is_set (Tb1 u1)" (proof (yc_nat_set (gd1 tu1))))
+		(theorem F yi_set4 () #"is_set u4" (proof (yc_nat_set tu4)))
+		(theorem F yi_set0 () #"is_set mz" (proof (yc_nat_set pZeroNat)))
+		(theorem F yi_cat_none ((A N class)) #"seq_of A N seq_univ → bytes_cat A N bytes_empty = A"
+			(proof
+				(c1 #"bytes_at (bytes_cat A N bytes_empty) i b ↔ bytes_at A i b ∨ ∃ j (bytes_at bytes_empty j b ∧ pAdd N j = i)" (!! bytes_catAt j))
+				(c2 #"¬ bytes_at bytes_empty j b" bytes_emptyAt)
+				(c3 #"bytes_at bytes_empty j b ∧ pAdd N j = i → bytes_at A i b" (by taut c2))
+				(c4 #"(∃ j (bytes_at bytes_empty j b ∧ pAdd N j = i)) → bytes_at A i b" (!! eex j c3))
+				(c5 #"∀ i ∀ b (bytes_at (bytes_cat A N bytes_empty) i b ↔ bytes_at A i b)" (!! ax_gen i (!! ax_gen b (by taut c1 c4))))
+				(z #"seq_of bytes_empty mz seq_univ" seq_emptySeq)
+				(k #"seq_of A N seq_univ → seq_of bytes_empty mz seq_univ → seq_of (bytes_cat A N bytes_empty) (pAdd N mz) seq_univ" seq_catSeq)
+				(x #"seq_of (bytes_cat A N bytes_empty) (pAdd N mz) seq_univ → seq_of A N seq_univ → ∀ i ∀ b (bytes_at (bytes_cat A N bytes_empty) i b ↔ bytes_at A i b) → bytes_cat A N bytes_empty = A" (!! seq_ext i b))
+				(by taut c5 z k x)))
+		# The actions behind those that s has already
+		(theorem F yi_new ((W K class) (s g d c e t n k t2 n2 m h m2 h2 o r set))
+			#"(ym_inv s ∧ s = ym_state g d c e t n k) ∧ (seq_of W K seq_univ ∧ (t2 = bytes_cat t n W ∧ n2 = pAdd n K)) → (o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r → yi_does W m h K m2 h2"
+			(proof
+				(i1 #"ym_inv s → s = ym_state g d c e t n k → ym_deps_ok d c t n" ym_inv_at)
+				(i2 #"ym_deps_ok d c t n → seq_of t n seq_univ ∧ (range_class d ⊆ ym_loads t ∧ c ⊆ ym_loads t)" ym_ok_seq)
+				(c1 #"t2 = bytes_cat t n W → (reaches (yq_acts t2) o r ↔ reaches (yq_acts (bytes_cat t n W)) o r)" (by congr))
+				(n1 #"n = n" mEqId)
+				(q #"((seq_of t n seq_univ ∧ seq_of W K seq_univ) ∧ (n = n ∧ n2 = pAdd n K)) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts (bytes_cat t n W)) o r) → yi_does W m h K m2 h2" yi_run)
+				(by taut i1 i2 c1 n1 q)))
+		(theorem F yi_same ((s g d c e t n k t2 n2 m h m2 h2 o r set))
+			#"(ym_inv s ∧ s = ym_state g d c e t n k) ∧ (t2 = t ∧ n2 = n) → (o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r → m2 = m ∧ h2 = h"
+			(proof
+				(i1 #"ym_inv s → s = ym_state g d c e t n k → ym_deps_ok d c t n" ym_inv_at)
+				(i2 #"ym_deps_ok d c t n → seq_of t n seq_univ ∧ (range_class d ⊆ ym_loads t ∧ c ⊆ ym_loads t)" ym_ok_seq)
+				(i3 #"seq_of t n seq_univ → bytes_cat t n bytes_empty = t" yi_cat_none)
+				(i7 #"seq_of t n seq_univ → pNat n" seq_nat)
+				(i4 #"pNat n → pAdd n mz = n" pAdd0)
+				(i5 #"t2 = t ∧ bytes_cat t n bytes_empty = t → t2 = bytes_cat t n bytes_empty" (mEqTrd anl (opsSym anr)))
+				(i6 #"pAdd n mz = n ∧ n2 = n → n2 = pAdd n mz" (mEqTrd anr (opsSym anl)))
+				(z #"seq_of bytes_empty mz seq_univ" seq_emptySeq)
+				(w #"(ym_inv s ∧ s = ym_state g d c e t n k) ∧ (seq_of bytes_empty mz seq_univ ∧ (t2 = bytes_cat t n bytes_empty ∧ n2 = pAdd n mz)) → (o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r → yi_does bytes_empty m h mz m2 h2" yi_new)
+				(a0 #"¬ bytes_at bytes_empty i a" bytes_emptyAt)
+				(a1 #"bytes_at bytes_empty i a → ∃ b (bytes_at bytes_empty i b ∧ a = ym_action (ym_label kind_read (ym_octet (pAdd mz i)) ord_na b) mz mz mz)" (by taut a0))
+				(a2 #"∀ i ∀ a (bytes_at bytes_empty i a → ∃ b (bytes_at bytes_empty i b ∧ a = ym_action (ym_label kind_read (ym_octet (pAdd mz i)) ord_na b) mz mz mz))" (!! ax_gen i (!! ax_gen a a1)))
+				(a3 #"yi_accesses kind_read mz bytes_empty bytes_empty mz mz mz" a2)
+				(b0 #"¬ word_below mz i" bytes_noZeroIndex)
+				(b1 #"word_below mz i → value_defined m (pAdd mz i)" (by taut b0))
+				(b2 #"∀ i (word_below mz i → value_defined m (pAdd mz i))" (!! ax_gen i b1))
+				(b3 #"ym_mapped m mz mz" b2)
+				(l #"((seq_of bytes_empty mz seq_univ ∧ yi_accesses kind_read mz bytes_empty bytes_empty mz mz mz) ∧ pNat mz) ∧ ym_mapped m mz mz → yi_does bytes_empty m h mz m2 h2 → (m2 = m ∧ h2 = h) ∧ bytes_slice m mz mz = bytes_empty" yi_loads)
+				(p0 #"pNat mz" pZeroNat)
+				(by taut i1 i2 i3 i4 i7 i5 i6 z w a3 b3 l p0)))
+		# --Classes that are sets
+		(theorem F yi_one ((bound x y z w set) (p (wff y z)) (q (wff y w)) (c #"w = z → (q ↔ p)") (u #"q ∧ p → z =s w")) #"∃ x ∀ z (p → z =s x)"
+			(proof
+				(a1 #"q → ∀ z (p → z =s w)" (!! iald z (exp u)))
+				(a2 #"x = w → (∀ z (p → z =s x) ↔ ∀ z (p → z =s w))" (!! aleqd z (imeq2d (Lsyl eqeq2 (bi1i mSetEq)))))
+				(a3 #"q → ∃ x ∀ z (p → z =s x)" (!! tc_exi x a2 a1))
+				(a4 #"(∃ w q) → ∃ x ∀ z (p → z =s x)" (!! eex w a3))
+				(b1 #"p → ∃ w q" (!! tc_exi w c Lid))
+				(b2 #"¬ (∃ w q) → p → z =s x" (by taut b1))
+				(b3 #"¬ (∃ w q) → ∀ z (p → z =s x)" (!! iald z b2))
+				(b4 #"¬ (∃ w q) → ∃ x ∀ z (p → z =s x)" (Lsyl (!! iex x) b3))
+				(by taut a4 b4)))
+		(theorem F yi_range_one ((bound x y z w b c set)) #"∃ x ∀ z ((∃ b y = pair b z) → z =s x)"
+			(proof
+				(e #"w = z → ((∃ c y = pair c w) ↔ (∃ c y = pair c z))" (by congr))
+				(r1 #"c = b → (y = pair c z ↔ y = pair b z)" (by congr))
+				(r2 #"y = pair b z → ∃ c y = pair c z" (!! tc_exi c r1 Lid))
+				(p1 #"y = pair c w ∧ y = pair b z → w = z" (by cases))
+				(s1 #"w = z → z =s w" (Lsyl (bi1i mSetEq) (opsSym Lid)))
+				(p2 #"y = pair b z → y = pair c w → z =s w" (by taut p1 s1))
+				(p3 #"y = pair b z → (∃ c y = pair c w) → z =s w" (!! opsElim c p2))
+				(p4 #"(∃ b y = pair b z) → (∃ c y = pair c w) → z =s w" (!! eex b p3))
+				(q1 #"c = b → (y = pair c w ↔ y = pair b w)" (by congr))
+				(q2 #"(∃ b y = pair b w) → (∃ c y = pair c w)" (!! eex b (!! tc_exi c q1 Lid)))
+				(u #"(∃ b y = pair b w) ∧ (∃ b y = pair b z) → z =s w" (by taut p4 q2))
+				(e2 #"w = z → ((∃ b y = pair b w) ↔ (∃ b y = pair b z))" (by congr))
+				(!! yi_one x y z w e2 u)))
+		(theorem F yi_range_set ((d set)) #"is_set (range_class d)"
+			(proof
+				(r #"∀ y ∃ x ∀ z ((∃ b y = pair b z) → z =s x) → ∃ x ∀ z (z ∈_set x ↔ ∃ y (y ∈_set d ∧ ∃ b y = pair b z))" (!! ax_rep x y z))
+				(r1 #"∃ x ∀ z (z ∈_set x ↔ ∃ y (y ∈_set d ∧ ∃ b y = pair b z))" (ax_mp (!! ax_gen y (!! yi_range_one x y z w b c)) r))
+				(k0 #"∀ z (z ∈_set x ↔ ∃ y (y ∈_set d ∧ ∃ b y = pair b z)) → ∀ z (z ∈_set x ↔ ∃ y (y ∈_set d ∧ ∃ b y = pair b z))" Lid)
+				(k1 #"∀ z (z ∈_set x ↔ ∃ y (y ∈_set d ∧ ∃ b y = pair b z)) → (i ∈_set x ↔ ∃ y (y ∈_set d ∧ ∃ b y = pair b i))" (by inst k0 i))
+				(m1 #"v ∈ d ↔ v ∈_set d" (bitr set_mem mMember))
+				(m2 #"i ∈ x ↔ i ∈_set x" (bitr set_mem mMember))
+				(c1 #"v = pair a i → (v ∈ d ↔ pair a i ∈ d)" (by congr))
+				(c2 #"b = a → (v = pair b i ↔ v = pair a i)" (by congr))
+				(c3 #"v = pair a i → ∃ b v = pair b i" (!! tc_exi b c2 Lid))
+				(c4 #"v = pair a i ∧ pair a i ∈ d → v ∈_set d ∧ ∃ b v = pair b i" (by taut c1 c3 m1))
+				(m0 #"y ∈ d ↔ y ∈_set d" (bitr set_mem mMember))
+				(cc #"y = v → ((y ∈ d ∧ ∃ b y = pair b i) ↔ (v ∈ d ∧ ∃ b v = pair b i))" (by congr))
+				(c0 #"y = v → ((y ∈_set d ∧ ∃ b y = pair b i) ↔ (v ∈_set d ∧ ∃ b v = pair b i))" (by taut m0 m1 cc))
+				(c5 #"v = pair a i ∧ pair a i ∈ d → ∃ y (y ∈_set d ∧ ∃ b y = pair b i)" (!! tc_exi y c0 c4))
+				(c6 #"pair a i ∈ d → ∃ y (y ∈_set d ∧ ∃ b y = pair b i)" (ax_mp ym_pair_set (!! eex v (exp c5))))
+				(k2 #"∀ z (z ∈_set x ↔ ∃ y (y ∈_set d ∧ ∃ b y = pair b z)) → (pair a i ∈ d → i ∈ x)" (by taut k1 c6 m2))
+				(k3 #"∀ z (z ∈_set x ↔ ∃ y (y ∈_set d ∧ ∃ b y = pair b z)) → range_class d ⊆ x" (!! ym_range_sub a i k2))
+				(k4 #"is_set x → range_class d ⊆ x → is_set (range_class d)" sub_is_set)
+				(k6 #"is_set x" set_is_set)
+				(k5 #"∀ z (z ∈_set x ↔ ∃ y (y ∈_set d ∧ ∃ b y = pair b z)) → is_set (range_class d)" (by taut k3 k4 k6))
+				(ax_mp r1 (!! eex x k5))))
+		(theorem F yi_names_set ((d set) (bound a i r set) (p (wff a))) #"∃ r r = {i | ∃ a (p ∧ pair a i ∈ d)}"
+			(proof
+				(s #"{i | ∃ a (p ∧ pair a i ∈ d)} ⊆ range_class d" (!! ym_names_range a i))
+				(t #"is_set (range_class d) → {i | ∃ a (p ∧ pair a i ∈ d)} ⊆ range_class d → is_set {i | ∃ a (p ∧ pair a i ∈ d)}" sub_is_set)
+				(q #"is_set (range_class d)" yi_range_set)
+				(k #"is_set {i | ∃ a (p ∧ pair a i ∈ d)}" (by taut s t q))
+				k))
+		# --Rules from what the op does
+		(theorem F yi_set_env ((G V class) (x set)) #"yi_env G → yi_env (yb_set G x V)"
+			(proof
+				(a #"yi_env G → pr y v ∈ G ∧ pr y w ∈ G → v = w" yi_env_at)
+				(q1 #"i = y ∧ z = v → ((i = x ∧ z = V ∨ ¬ i = x ∧ pr i z ∈ G) ↔ (y = x ∧ v = V ∨ ¬ y = x ∧ pr y v ∈ G))" (by congr))
+				(q2 #"i = y ∧ z = w → ((i = x ∧ z = V ∨ ¬ i = x ∧ pr i z ∈ G) ↔ (y = x ∧ w = V ∨ ¬ y = x ∧ pr y w ∈ G))" (by congr))
+				(m1 #"pr y v ∈ yb_set G x V ↔ (y = x ∧ v = V ∨ ¬ y = x ∧ pr y v ∈ G)" (!! ym_rel_class i z q1))
+				(m2 #"pr y w ∈ yb_set G x V ↔ (y = x ∧ w = V ∨ ¬ y = x ∧ pr y w ∈ G)" (!! ym_rel_class i z q2))
+				(e #"v = V ∧ w = V → v = w" (mEqTrd anl (opsSym anr)))
+				(k #"yi_env G → pr y v ∈ yb_set G x V ∧ pr y w ∈ yb_set G x V → v = w" (by taut a m1 m2 e))
+				(!! yi_env_of y v w k)))
+		(theorem F yi_state_body ((K class) (s g d c e t n k set)) #"s = ym_state g d c e t n k ∧ k = K → s = ym_state g d c e t n K"
+			(proof (c1 #"k = K → ym_state g d c e t n k = ym_state g d c e t n K" (by congr)) (mEqTrd anl (Lsyl c1 anr))))
+		(theorem F yi_let_by ((bound u g2 d2 c2 e2 t2 n2 k2 m2 h2 o r d c e t n s v b a k set) (P L I F class) (g x f j m h set) (H wff)
+				(some #"H → ∃ u yi_lets P L m g d c e t n x f j u")
+				(next #"(H ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ s = ym_state g d c e t n k)) ∧ ((yi_lets P L m g d c e t n x f j u ∧ u = ym_state g2 d2 c2 e2 t2 n2 k2) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r)) → ((yi_env g2 ∧ yi_memory m2) ∧ e2 = e) ∧ yi_body P L I F g2 k2 m2 h2"))
+			#"H → yi_body P L I F g (yb_let x f j) m h"
+			(proof
+				(nb0 #"k = yb_let x f j ∧ k = yb_jump b a → ¬ T." (by cases))
+				(nb #"k = yb_let x f j ∧ H → ¬ k = yb_jump b a" (by taut nb0))
+				(ni0 #"k = yb_let x f j ∧ k = yb_jumpInd v a → ¬ T." (by cases))
+				(ni #"k = yb_let x f j ∧ H → ¬ k = yb_jumpInd v a" (by taut ni0))
+				(nz0 #"k = yb_let x f j ∧ k = mz → ¬ T." (by cases))
+				(nz #"k = yb_let x f j ∧ H → ¬ k = mz" (by taut nz0))
+				(sb #"s = ym_state g d c e t n k ∧ k = yb_let x f j → s = ym_state g d c e t n (yb_let x f j)" yi_state_body)
+				(so #"s = ym_state g d c e t n (yb_let x f j) ∧ ∃ u yi_lets P L m g d c e t n x f j u → ∃ u related (ym_step P L m) s u" (!! yi_let_some u))
+				(s2 #"(k = yb_let x f j ∧ H) ∧ (s = ym_state g d c e t n k ∧ ((ym_inv s ∧ yi_env g) ∧ yi_memory m)) → ∃ u related (ym_step P L m) s u" (by taut sb so some))
+				(co #"s = ym_state g d c e t n k ∧ related (ym_step P L m) s u → yi_step_case P L m g d c e t n k u" yi_case_of)
+				(cc #"k = yb_let x f j → (yi_step_case P L m g d c e t n k u ↔ yi_step_case P L m g d c e t n (yb_let x f j) u)" (by congr))
+				(lo #"yi_step_case P L m g d c e t n (yb_let x f j) u → yi_lets P L m g d c e t n x f j u" yi_lets_of)
+				(n2b #"((k = yb_let x f j ∧ H) ∧ (s = ym_state g d c e t n k ∧ ((ym_inv s ∧ yi_env g) ∧ yi_memory m))) ∧ ((related (ym_step P L m) s u ∧ u = ym_state g2 d2 c2 e2 t2 n2 k2) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r)) → ((yi_env g2 ∧ yi_memory m2) ∧ e2 = e) ∧ yi_body P L I F g2 k2 m2 h2" (by taut co cc lo next))
+				(z #"k = yb_let x f j ∧ H → yi_body P L I F g k m h" (!! yi_by u g2 d2 c2 e2 t2 n2 k2 m2 h2 o r d c e t n s v b a nb ni nz s2 n2b))
+				(z2 #"k = yb_let x f j → (yi_body P L I F g k m h ↔ yi_body P L I F g (yb_let x f j) m h)" (by congr))
+				(z3 #"k = yb_let x f j → H → yi_body P L I F g (yb_let x f j) m h" (by taut z z2))
+				(ax_mp ym_pair_set (!! eex k z3))))
+		(theorem F yi_do_by ((bound u g2 d2 c2 e2 t2 n2 k2 m2 h2 o r d c e t n s v b a k set) (P L I F class) (g f j m h set) (H wff)
+				(some #"H → ∃ u yi_dos m g d c e t n f j u")
+				(next #"(H ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ s = ym_state g d c e t n k)) ∧ ((yi_dos m g d c e t n f j u ∧ u = ym_state g2 d2 c2 e2 t2 n2 k2) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r)) → ((yi_env g2 ∧ yi_memory m2) ∧ e2 = e) ∧ yi_body P L I F g2 k2 m2 h2"))
+			#"H → yi_body P L I F g (yb_do f j) m h"
+			(proof
+				(nb0 #"k = yb_do f j ∧ k = yb_jump b a → ¬ T." (by cases))
+				(nb #"k = yb_do f j ∧ H → ¬ k = yb_jump b a" (by taut nb0))
+				(ni0 #"k = yb_do f j ∧ k = yb_jumpInd v a → ¬ T." (by cases))
+				(ni #"k = yb_do f j ∧ H → ¬ k = yb_jumpInd v a" (by taut ni0))
+				(nz0 #"k = yb_do f j ∧ k = mz → ¬ T." (by cases))
+				(nz #"k = yb_do f j ∧ H → ¬ k = mz" (by taut nz0))
+				(sb #"s = ym_state g d c e t n k ∧ k = yb_do f j → s = ym_state g d c e t n (yb_do f j)" yi_state_body)
+				(so #"s = ym_state g d c e t n (yb_do f j) ∧ ∃ u yi_dos m g d c e t n f j u → ∃ u related (ym_step P L m) s u" (!! yi_do_some u))
+				(s2 #"(k = yb_do f j ∧ H) ∧ (s = ym_state g d c e t n k ∧ ((ym_inv s ∧ yi_env g) ∧ yi_memory m)) → ∃ u related (ym_step P L m) s u" (by taut sb so some))
+				(co #"s = ym_state g d c e t n k ∧ related (ym_step P L m) s u → yi_step_case P L m g d c e t n k u" yi_case_of)
+				(cc #"k = yb_do f j → (yi_step_case P L m g d c e t n k u ↔ yi_step_case P L m g d c e t n (yb_do f j) u)" (by congr))
+				(lo #"yi_step_case P L m g d c e t n (yb_do f j) u → yi_dos m g d c e t n f j u" yi_dos_of)
+				(n2b #"((k = yb_do f j ∧ H) ∧ (s = ym_state g d c e t n k ∧ ((ym_inv s ∧ yi_env g) ∧ yi_memory m))) ∧ ((related (ym_step P L m) s u ∧ u = ym_state g2 d2 c2 e2 t2 n2 k2) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r)) → ((yi_env g2 ∧ yi_memory m2) ∧ e2 = e) ∧ yi_body P L I F g2 k2 m2 h2" (by taut co cc lo next))
+				(z #"k = yb_do f j ∧ H → yi_body P L I F g k m h" (!! yi_by u g2 d2 c2 e2 t2 n2 k2 m2 h2 o r d c e t n s v b a nb ni nz s2 n2b))
+				(z2 #"k = yb_do f j → (yi_body P L I F g k m h ↔ yi_body P L I F g (yb_do f j) m h)" (by congr))
+				(z3 #"k = yb_do f j → H → yi_body P L I F g (yb_do f j) m h" (by taut z z2))
+				(ax_mp ym_pair_set (!! eex k z3))))
+		# An op without actions gives a v with the property R
+		(theorem F yi_pure_by ((bound u g2 d2 c2 e2 t2 n2 k2 m2 h2 o r d c e t n s v b a k y set) (P L I F class) (g x f j m h set) (H wff) (R (wff y))
+				(some #"H → ∃ u yi_lets P L m g d c e t n x f j u")
+				(way #"H → yi_lets P L m g d c e t n x f j u ∧ u = ym_state g2 d2 c2 e2 t2 n2 k2 → ∃ y (R ∧ (((g2 = yb_set g x y ∧ k2 = j) ∧ (t2 = t ∧ n2 = n)) ∧ e2 = e))")
+				(body #"H → R → yi_body P L I F (yb_set g x y) j m h"))
+			#"H → yi_body P L I F g (yb_let x f j) m h"
+			(proof
+				(sa #"(ym_inv s ∧ s = ym_state g d c e t n k) ∧ (t2 = t ∧ n2 = n) → (o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r → m2 = m ∧ h2 = h" yi_same)
+				(en #"yi_env g → yi_env (yb_set g x y)" yi_set_env)
+				(c1 #"g2 = yb_set g x y → (yi_env g2 ↔ yi_env (yb_set g x y))" (by congr))
+				(c2b #"m2 = m → (yi_memory m2 ↔ yi_memory m)" (by congr))
+				(c3 #"((g2 = yb_set g x y ∧ k2 = j) ∧ (m2 = m ∧ h2 = h)) → (yi_body P L I F g2 k2 m2 h2 ↔ yi_body P L I F (yb_set g x y) j m h)" (by congr))
+				(k1 #"(H ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ s = ym_state g d c e t n k)) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r) → (R ∧ (((g2 = yb_set g x y ∧ k2 = j) ∧ (t2 = t ∧ n2 = n)) ∧ e2 = e)) → ((yi_env g2 ∧ yi_memory m2) ∧ e2 = e) ∧ yi_body P L I F g2 k2 m2 h2" (by taut sa en c1 c2b c3 body))
+				(k2b #"(H ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ s = ym_state g d c e t n k)) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r) → (∃ y (R ∧ (((g2 = yb_set g x y ∧ k2 = j) ∧ (t2 = t ∧ n2 = n)) ∧ e2 = e))) → ((yi_env g2 ∧ yi_memory m2) ∧ e2 = e) ∧ yi_body P L I F g2 k2 m2 h2" (!! opsElim y k1))
+				(!! yi_let_by u g2 d2 c2 e2 t2 n2 k2 m2 h2 o r d c e t n s v b a k some (by taut way k2b))))
 		))
