@@ -1,0 +1,27 @@
+import "../../../model/yair/raw/bodies.mm0";
+import "../../../model/yair/raw/pack.mm0";
+
+def rbe_Clean (M: class) (.a .v: set): wff = $ yi_memory M ∧
+  ∀ a ∀ v (bytes_at M a v → word_below word_mod64 a ∧ word_below word_mod8 v) $;
+--| Each space write, including an exclusive store, covers only addresses still mapped
+def rbe_Past (T M: class) (.i .z .o .b .e .d .a .c: set): wff = $ ym_domain empty_class ⊆ ym_domain M ∧
+  ∀ i ∀ z ∀ o ∀ b ∀ e ∀ d ∀ a ∀ c ((bytes_at T i z ∧ z = ym_action (pair kind_write (pair ym_space (pair o (pair b e)))) d a c) → b ⊆ ym_domain M) $;
+
+--| The same sequential configuration supplies the history and the state of the raw body
+def rbe_Raw (W L: class) (s g d c t n k m h: set): wff = $
+  ((s = ym_state g d c mz t n k ∧ ym_inv s) ∧ (yq_at W L mz empty_class s m h ∧ ym_running h)) ∧
+  (rbe_Clean m ∧ rbe_Past t m) $;
+theorem rbe_rawI (G: wff) (W L: class) (s g d c t n k m h: set)
+  (hs: $ G → s = ym_state g d c mz t n k $) (hi: $ G → ym_inv s $)
+  (ha: $ G → yq_at W L mz empty_class s m h $) (hr: $ G → ym_running h $)
+  (hm: $ G → rbe_Clean m $) (hp: $ G → rbe_Past t m $):
+  $ G → rbe_Raw W L s g d c t n k m h $;
+theorem rbe_rawState (W L: class) (s g d c t n k m h: set):
+  $ rbe_Raw W L s g d c t n k m h → s = ym_state g d c mz t n k ∧ ym_inv s $;
+theorem rbe_rawReached (W L: class) (s g d c t n k m h: set):
+  $ rbe_Raw W L s g d c t n k m h → yq_at W L mz empty_class s m h ∧ ym_running h $;
+theorem rbe_rawMemory (W L: class) (s g d c t n k m h: set):
+  $ rbe_Raw W L s g d c t n k m h → rbe_Clean m ∧ rbe_Past t m $;
+
+theorem rbe_rawStart (W L: class) (k s z h: set):
+  $ (pr mz (pr mz k) ∈ W ∧ s = ym_start k) ∧ (z = empty_class ∧ h = mz) → rbe_Raw W L s z z z z h k z h $;
