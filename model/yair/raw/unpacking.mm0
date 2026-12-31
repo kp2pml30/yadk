@@ -1,0 +1,5 @@
+import "packing.mm0";
+
+--| Equal little-endian representations of words give equal values
+theorem yp_inj (K X Y: class):
+  $ pNat K → yb_bits (pMul u8 K) X → yb_bits (pMul u8 K) Y → mem_raw_le K X = mem_raw_le K Y → X = Y $;
