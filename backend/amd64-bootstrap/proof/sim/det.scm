@@ -909,7 +909,7 @@
 					(read (el-and (reads 8))) (list-dir (el-and (el-ex '(d2) (list 'abpD_andL (reads 9)))))
 					(write (el-and (list 'abpD_andL (el-and (el-and (el-or (lx 7 7) (lx 7 7)))))))
 					(ask (el-ex '(k1 j1 y1) (el-and (el-and (list 'abpD_andL (list 'abpD_andL (el-or (el-or (lx 7 7) (lx 7 7)) (el-and (lx 8 8)))))))))
-					(mmap (el-and (list 'abpD_andL (el-or (el-and (lx 5 4)) (el-and (lx 5 4))))))
+					(mmap (el-and (list 'abpD_andL (el-or (el-and (lx 5 4)) (el-and (leaf (val w64 (snd (at 5 1)) (fst (fst (at 5 4))))))))))
 					(linux (el-ex '(n1 c1 r1) (el-and (el-or (el-ex '(f1 a1 x1 p1) (el-and (el-or (el-or read write) (el-or list-dir ask)))) mmap))))
 					# a call of WASIp1: its value is an error, or the count of a reply
 					(fx (λ (d nat) (leaf (val w64 (snd (snd (at d 1))) nat))))
