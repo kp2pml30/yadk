@@ -1,0 +1,35 @@
+(define-library (model yair raw cutstart)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(prefix (only (model yair raw cutreach) F) model/yair/raw/cutreach:))
+	(export F)
+	(begin
+		(define F (unit "model/yair/raw/cutstart"))
+		(import-unit F model/yair/raw/cutreach:F)
+		# The empty action list gives a cut at the start of the block
+		(theorem F yc_cut_start ((P M class) (l b k s w n set))
+			#"pr b (pr mz k) ∈ P → s = ym_start k → w = empty_class ∧ n = mz → yc_cut P l M b s w n"
+			(proof
+				(g #"w = empty_class ∧ n = mz → (s = ym_state w w w n w n k ↔ s = ym_state empty_class empty_class empty_class mz empty_class mz k)" (by congr))
+				(e #"w = empty_class ∧ n = mz → (s = ym_state w w w n w n k ↔ s = ym_start k)" g)
+				(q #"s = ym_state w w w n w n k → yq_target s w n" yq_target_of)
+				(i #"s = ym_start k → ym_inv s" ym_inv_start)
+				(a #"yc_shape empty_class mz" yc_shape_empty)
+				(d #"w = empty_class ∧ n = mz → (yc_shape w n ↔ yc_shape empty_class mz)" (by congr))
+				(r #"pr b (pr mz k) ∈ P → s = ym_start k → yc_replay P l M b s w" yc_replay_start)
+				(c #"yc_canonical M w mz" yc_canonical_zero)
+				(f #"n = mz → (yc_canonical M w n ↔ yc_canonical M w mz)" (by congr))
+				(by taut e q i a d r c f (yc_cut P l M b s w n))))
+		(theorem F yc_reached_start ((P M class) (l b k x set) (hm #"is_set M"))
+			#"pr b (pr mz k) ∈ P ∧ x = pair (ym_start k) (pair M mz) → yc_reached P l M b x"
+			(proof
+				(c #"pr b (pr mz k) ∈ P → s = ym_start k → w = empty_class ∧ n = mz → yc_cut P l M b s w n" yc_cut_start)
+				(a #"pr b (pr mz k) ∈ P → s = ym_start k → m = M ∧ n = mz → yq_at P l b M s m n" yq_at_start)
+				(e #"s = ym_start k ∧ m = M ∧ n = mz → (x = pair s (pair m n) ↔ x = pair (ym_start k) (pair M mz))" (by congr))
+				(r #"x = pair s (pair m n) ∧ yq_at P l b M s m n ∧ yc_cut P l M b s w n → yc_reached P l M b x" yc_reached_intro)
+				(p #"w = empty_class ∧ n = mz → s = ym_start k ∧ m = M → pr b (pr mz k) ∈ P ∧ x = pair (ym_start k) (pair M mz) → yc_reached P l M b x" (by taut a c e r))
+				(h #"s = ym_start k ∧ m = M → pr b (pr mz k) ∈ P ∧ x = pair (ym_start k) (pair M mz) → yc_reached P l M b x" (ax_mp (iani empty_is_set ym_no_set) (!! yq_end_sets w n p)))
+				(u #"is_set (ym_start k)" ym_pair_set)
+				(ax_mp (iani u hm) (!! yq_end_sets s m h))))
+	))
