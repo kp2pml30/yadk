@@ -1,0 +1,17 @@
+import "raw-elf-rows.mm0";
+import "../../amd64-baseline/proof/hops.mm0";
+
+--| The target supplies the word and the jump supplies the row
+theorem rbe_rejoin (W E L Ls Z Y A: class) (g w j: set) {s u i: set} (ha: $ xSet A $):
+  $ (yb_layout W L ∧ rbe_rows W E L Ls Z) ∧
+    (rbe_target W L Ls Z Y w ∧ pr (natv Y) (pr (yb_types (yb_args g A)) j) ∈ W) → ∃ s ∃ u ∃ i (
+    (s = yb_types (yb_args g A) ∧ pr (natv Y) w ∈ L) ∧
+    ((rbe_sig u (yb_types (yb_args g A)) ∧ (pNat i ∧ w = x_addr i)) ∧
+      rbe_Code W E L Ls Z j (bl_enter u) (ab_params u (sx_B1 sx_Z)) i)) $;
+--| The pointer carries the same raw types as the arguments
+theorem rbe_rejoinInd (W E L Ls Z B A: class) (g w j: set) {s u i: set} (ha: $ xSet A $):
+  $ (yb_layout W L ∧ rbe_rows W E L Ls Z) ∧
+    (yb_at g B (yb_code (yb_types (yb_args g A))) w ∧ yb_blockAt W L (yb_types (yb_args g A)) w j) → ∃ s ∃ u ∃ i (
+    (s = yb_types (yb_args g A) ∧ yb_at g B (yb_code s) w) ∧
+    ((rbe_sig u (yb_types (yb_args g A)) ∧ (pNat i ∧ w = x_addr i)) ∧
+      rbe_Code W E L Ls Z j (bl_enter u) (ab_params u (sx_B1 sx_Z)) i)) $;
