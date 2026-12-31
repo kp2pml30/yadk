@@ -222,4 +222,103 @@
 				(t #"is_set M → is_set (adjoin_class M (pair a x))" ym_adjoin_set)
 				(u #"is_set (adjoin_class M (pair a x)) → seq_write M a (bytes_one x) u1 ⊆ adjoin_class M (pair a x) → is_set (seq_write M a (bytes_one x) u1)" sub_is_set)
 				(by taut s t u)))
+		# The address of an atomic access is a number
+		(theorem F yq_access_base ((A K L O class)) #"ym_access A K L O → pNat A"
+			(proof
+				(h #"ym_access A K L O → (ym_size K ∧ ym_size L) ∧ (¬ O = ord_na → L = K) ∧ ∃ n (finiteNat n ∧ A = pMul L n) ∧ ¬ paLT word_mod64 (pAdd A K)" Lid)
+				(s #"ym_size L → pNat L" ym_size_nat)
+				(f #"finiteNat n → pNat n" indNatCv)
+				(p #"pNat L → pNat n → pNat (pMul L n)" pMulNat)
+				(c #"A = pMul L n → (pNat A ↔ pNat (pMul L n))" (by congr))
+				(k #"pNat L → finiteNat n ∧ A = pMul L n → pNat A" (by taut f p c))
+				(g #"pNat L → ∃ n (finiteNat n ∧ A = pMul L n) → pNat A" (!! opsElim n k))
+				(by taut h s g)))
+		(theorem F yq_bits_nat ((N X class)) #"yb_bits N X → pNat X" 'anrl)
+		(theorem F yq_mapped_at ((M A K class) (i set)) #"ym_mapped M A K → word_below K i → value_defined M (pAdd A i)"
+			(proof (h #"ym_mapped M A K → ∀ j (word_below K j → value_defined M (pAdd A j))" Lid) (by inst h i)))
+		(theorem F yq_mapped_window ((M A K class) (i set)) #"ym_mapped M A K → seq_win A K i → value_defined M i"
+			(proof
+				(m #"ym_mapped M A K → word_below K j → value_defined M (pAdd A j)" yq_mapped_at)
+				(c #"pAdd A j = i → (value_defined M (pAdd A j) ↔ value_defined M i)" (by congr))
+				(k #"ym_mapped M A K → word_below K j ∧ pAdd A j = i → value_defined M i" (by taut m c))
+				(!! opsElim j k)))
+		(theorem F yq_seq_defined ((W K V class) (i set)) #"seq_of W K V → word_below K i → value_defined W i"
+			(proof
+				(t #"seq_of W K V → word_below K i → ∃ x bytes_at W i x" (!! seq_total x))
+				(u #"seq_of W K V → bytes_at W i b → bytes_at W i x → b =s x" seq_unique)
+				(e #"b = x ↔ b =s x" mSetEq)
+				(c #"b = x → (bytes_at W i b ↔ bytes_at W i x)" (by subst))
+				(k #"seq_of W K V ∧ bytes_at W i x → (bytes_at W i b ↔ b = x)" (by taut u e c))
+				(s #"seq_of W K V → ∃ x bytes_at W i x → value_defined W i" (!! opsElim x (exp (!! yq_defined_one b k))))
+				(by taut s t)))
+		(theorem F yq_seq_write_defined ((M A W K class) (i set)) #"pNat A ∧ bytes_seq W K → seq_win A K i → value_defined (seq_write M A W K) i"
+			(proof
+				(t #"bytes_seq W K ↔ seq_of W K seq_octets" seq_bytes)
+				(u #"seq_of W K seq_octets → word_below K j → value_defined W j" yq_seq_defined)
+				(w #"pNat A → word_below K j → pAdd A j = i → (bytes_at (seq_write M A W K) i b ↔ bytes_at W j b)" seq_writeIn)
+				(c #"(pNat A ∧ bytes_seq W K) ∧ (word_below K j ∧ pAdd A j = i) → (bytes_at (seq_write M A W K) i b ↔ bytes_at W j b)" (by taut w))
+				(d #"(pNat A ∧ bytes_seq W K) ∧ (word_below K j ∧ pAdd A j = i) → (value_defined (seq_write M A W K) i ↔ value_defined W j)" (!! yq_defined_copy b c))
+				(k #"pNat A ∧ bytes_seq W K → word_below K j ∧ pAdd A j = i → value_defined (seq_write M A W K) i" (by taut t u d))
+				(!! opsElim j k)))
+		# The little-endian sequence works at all four widths
+		(theorem F yq_word_seq ((K X class)) #"pNat K ∧ pNat X → bytes_seq (mem_raw_le K X) K"
+			'(!! opsUseNat y anr (Lsyl xLeSeq (iand (iand anll anrl) anrr))))
+		(theorem F yq_word_at ((K class) (x j b set)) #"bytes_at (mem_raw_le K x) j b ↔ word_below K j ∧ word_octet x j b"
+			(proof
+				(h #"x = x → (iterEdge j b (mem_raw_le K x) ↔ word_below K j ∧ word_octet x j b)" xLeAt)
+				(ax_mp mEqId h)))
+		(theorem F yq_word_in ((M A K class) (x i j b set))
+			#"pNat A → word_below K j → pAdd A j = i → (bytes_at (seq_write M A (mem_raw_le K x) K) i b ↔ word_octet x j b)"
+			(proof
+				(s #"pNat A → word_below K j → pAdd A j = i → (bytes_at (seq_write M A (mem_raw_le K x) K) i b ↔ bytes_at (mem_raw_le K x) j b)" seq_writeIn)
+				(w #"bytes_at (mem_raw_le K x) j b ↔ word_below K j ∧ word_octet x j b" yq_word_at)
+				(by taut s w)))
+		(theorem F yq_word_functional ((M A K X class)) #"pNat A ∧ pNat K ∧ pNat X → yq_functional M → yq_functional (seq_write M A (mem_raw_le K X) K)"
+			(proof
+				(s #"pNat K ∧ pNat X → bytes_seq (mem_raw_le K X) K" yq_word_seq)
+				(r #"pNat A ∧ bytes_seq (mem_raw_le K X) K → yq_functional M → yq_functional (seq_write M A (mem_raw_le K X) K)" (!! yq_write_functional i yq_seq_write_defined))
+				(by taut s r)))
+		(theorem F yq_word_domain ((M A K X class)) #"pNat A ∧ pNat K ∧ pNat X → ym_mapped M A K → ym_domain (seq_write M A (mem_raw_le K X) K) = ym_domain M"
+			(proof
+				(s #"pNat K ∧ pNat X → bytes_seq (mem_raw_le K X) K" yq_word_seq)
+				(w #"pNat A ∧ bytes_seq (mem_raw_le K X) K → seq_win A K i → value_defined (seq_write M A (mem_raw_le K X) K) i" yq_seq_write_defined)
+				(h #"pNat A ∧ pNat K ∧ pNat X ∧ ym_mapped M A K → seq_win A K i → value_defined (seq_write M A (mem_raw_le K X) K) i" (by taut s w))
+				(exp (!! yq_write_domain i h (Lsyl yq_mapped_window anr)))))
+		# A new pair consists of two numbers
+		(theorem F yq_cross_set ((o set)) #"is_set (cross_class o o)"
+			(proof
+				(h #"T. ∧ (i ∈ o ∧ b ∈ o) → i ∈ o ∧ b ∈ o" anr)
+				(r #"T. → relation_on o (cross_class o o)" (!! relation_on_relation i b h))
+				(ax_mp (ax_mp tru r) (ax_mp set_is_set relation_on_is_set))))
+		(theorem F yq_number ((o i set)) #"zOmega o → (i ∈ o ↔ finiteNat i)"
+			(proof
+				(c #"zOmega o → (j ∈ o ↔ finiteNat j)" (bitrd (La1i (bitr set_mem mMember)) (!! omegaFinite j)))
+				(d #"zOmega o → ∀ j (j ∈ o ↔ finiteNat j)" (!! iald j c))
+				(by inst d i)))
+		(theorem F yq_write_bound ((M A W K class) (o i b set))
+			#"pNat A ∧ bytes_seq W K ∧ zOmega o → bytes_at (seq_write M A W K) i b → pair i b ∈ union_class M (cross_class o o)"
+			(proof
+				(w #"bytes_at (seq_write M A W K) i b ↔ ∃ j (word_below K j ∧ pAdd A j = i ∧ bytes_at W j b) ∨ (¬ seq_win A K i ∧ bytes_at M i b)" (!! seq_writeAt j))
+				(f #"pNat A ∧ word_below K j ∧ pAdd A j = i → finiteNat i" (bytes_catFin (sylc pAddNat anll (word_belowNat anlr)) anr))
+				(t #"seq_of W K seq_octets → bytes_at W j b → word_below K j ∧ b ∈_class seq_octets" seq_bound)
+				(y #"bytes_seq W K ↔ seq_of W K seq_octets" seq_bytes)
+				(d #"b ∈_class seq_octets → finiteNat b" (Lsyl anl (bi1i seq_octetsAt)))
+				(a #"zOmega o → (i ∈ o ↔ finiteNat i)" yq_number)
+				(c #"zOmega o → (b ∈ o ↔ finiteNat b)" yq_number)
+				(x #"related (cross_class o o) i b ↔ i ∈ o ∧ b ∈ o" related_cross)
+				(k #"pNat A ∧ bytes_seq W K ∧ zOmega o → word_below K j ∧ pAdd A j = i ∧ bytes_at W j b → related (cross_class o o) i b" (by taut f t y d a c x))
+				(g #"pNat A ∧ bytes_seq W K ∧ zOmega o → ∃ j (word_below K j ∧ pAdd A j = i ∧ bytes_at W j b) → related (cross_class o o) i b" (!! opsElim j k))
+				(p #"bytes_at M i b ↔ related M i b" yq_pair_at)
+				(u #"related (union_class M (cross_class o o)) i b ↔ related M i b ∨ related (cross_class o o) i b" related_union)
+				(r #"pNat A ∧ bytes_seq W K ∧ zOmega o → bytes_at (seq_write M A W K) i b → related (union_class M (cross_class o o)) i b" (by taut w g p u))
+				r))
+		(theorem F yq_word_set ((M A K X class)) #"is_set M → pNat A ∧ pNat K ∧ pNat X → is_set (seq_write M A (mem_raw_le K X) K)"
+			(proof
+				(s #"pNat K ∧ pNat X → bytes_seq (mem_raw_le K X) K" yq_word_seq)
+				(k #"pNat A ∧ bytes_seq (mem_raw_le K X) K ∧ zOmega o → seq_write M A (mem_raw_le K X) K ⊆ union_class M (cross_class o o)" (!! yq_pairs_sub i b yq_write_pairs yq_write_bound))
+				(c #"is_set (cross_class o o)" yq_cross_set)
+				(u #"is_set M → is_set (cross_class o o) → is_set (union_class M (cross_class o o))" yq_union_set)
+				(v #"is_set (union_class M (cross_class o o)) → seq_write M A (mem_raw_le K X) K ⊆ union_class M (cross_class o o) → is_set (seq_write M A (mem_raw_le K X) K)" sub_is_set)
+				(f #"zOmega o → is_set M → pNat A ∧ pNat K ∧ pNat X → is_set (seq_write M A (mem_raw_le K X) K)" (by taut s k c u v))
+				(ax_mp (!! omegaExists o) (!! eex o f))))
 	))
