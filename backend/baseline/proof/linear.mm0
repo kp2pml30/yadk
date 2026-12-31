@@ -1,4 +1,5 @@
 import "bounds.mm0";
+import "digits.mm0";
 
 --| Sums of multiples, for proofs of linear facts that are written without a search: of each step only a few terms are looked at
 --| `A` if it is a number, else 0
@@ -16,6 +17,8 @@ theorem yl_sum_n (M N K: class) (m: $ pNat M $) (n: $ pNat N $) (e: $ pAdd M N =
 theorem yl_sum_two (J K L A R S U: class) (j: $ pNat J $) (k: $ pNat K $) (e: $ pAdd J K = L $) (h: $ yl_sum R S U $): $ yl_sum (yl_m J A R) (yl_m K A S) (yl_m L A U) $;
 theorem yl_sum_left (K A R S U: class) (k: $ pNat K $) (h: $ yl_sum R S U $): $ yl_sum (yl_m K A R) S (yl_m K A U) $;
 theorem yl_sum_right (K A R S U: class) (k: $ pNat K $) (h: $ yl_sum R S U $): $ yl_sum R (yl_m K A S) (yl_m K A U) $;
+theorem yl_mul_none (A: class) (a: $ pNat A $): $ pMul A mz = mz $;
+theorem yl_mul1 (A B C D: class) (a: $ pNat A $) (b: $ pNat B $) (h: $ pMul A B = C $) (s: $ pAdd (Tb0 C) A = D $): $ pMul A (Tb1 B) = D $;
 theorem yl_times_n (K M N: class) (k: $ pNat K $) (m: $ pNat M $) (e: $ pMul K M = N $): $ yl_times K M N $;
 theorem yl_times_m (K J L A R S: class) (j: $ pNat J $) (e: $ pMul K J = L $) (h: $ yl_times K R S $): $ yl_times K (yl_m J A R) (yl_m L A S) $;
 
@@ -38,6 +41,8 @@ theorem yl_is_times (Q: wff) (A K N P X Y: class) (x: $ yl_times K N X $) (y: $ 
 theorem yl_is_less (Q: wff) (T N P C X Y: class) (x: $ yl_sum N C X $) (y: $ yl_sum P C Y $) (h: $ Q → yl_is T X Y $): $ Q → yl_is T N P $;
 theorem yl_is_eq (Q: wff) (T S N P: class) (e: $ Q → T = S $) (h: $ Q → yl_is S N P $): $ Q → yl_is T N P $;
 theorem yl_is_same (Q: wff) (T S N P: class) (t: $ Q → yl_is T N P $) (s: $ Q → yl_is S N P $): $ Q → T = S $;
+theorem yl_is_m (Q: wff) (K A R N P M S X Y V W: class) (x: $ yl_times K N X $) (y: $ yl_times K P Y $) (v: $ yl_sum X M V $) (w: $ yl_sum Y S W $)
+  (a: $ Q → yl_is A N P $) (r: $ Q → yl_is R M S $): $ Q → yl_is (yl_m K A R) V W $;
 
 --| Comparisons of terms as facts, and facts as comparisons
 theorem yl_of_lt (Q: wff) (A B N P M R W X Y: class) (w: $ yl_sum P M W $) (x: $ yl_sum W u1 X $) (y: $ yl_sum R N Y $)
@@ -48,6 +53,8 @@ theorem yl_of_ge (Q: wff) (A B N P M R X Y: class) (x: $ yl_sum R N X $) (y: $ y
   (a: $ Q → yl_is A N P $) (b: $ Q → yl_is B M R $) (h: $ Q → ¬ paLT A B $): $ Q → yl_le X Y $;
 theorem yl_to_ge (Q: wff) (A B N P M R X Y: class) (x: $ yl_sum R N X $) (y: $ yl_sum P M Y $)
   (a: $ Q → yl_is A N P $) (b: $ Q → yl_is B M R $) (h: $ Q → yl_le X Y $): $ Q → ¬ paLT A B $;
+theorem yl_to_le (Q: wff) (A B N P M R X Y: class) (x: $ yl_sum M P X $) (y: $ yl_sum R N Y $)
+  (a: $ Q → yl_is A N P $) (b: $ Q → yl_is B M R $) (h: $ Q → yl_le X Y $): $ Q → yl_le A B $;
 theorem yl_of_eq (Q: wff) (A B N P M R X Y: class) (x: $ yl_sum R N X $) (y: $ yl_sum P M Y $)
   (a: $ Q → yl_is A N P $) (b: $ Q → yl_is B M R $) (h: $ Q → A = B $): $ Q → yl_le X Y ∧ yl_le Y X $;
 theorem yl_to_eq (Q: wff) (A B N P M R X Y: class) (x: $ yl_sum R N X $) (y: $ yl_sum P M Y $)

@@ -3,11 +3,13 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(prefix (only (backend baseline proof bounds) F) backend/baseline/proof/bounds:))
+		(prefix (only (backend baseline proof bounds) F) backend/baseline/proof/bounds:)
+		(prefix (only (backend baseline proof digits) F) backend/baseline/proof/digits:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/linear"))
 		(import-unit F backend/baseline/proof/bounds:F)
+		(import-unit F backend/baseline/proof/digits:F)
 		(def F yl_n ((A class) (dummy x set)) class #"{x | pNat A ∧ x ∈ A}")
 		(def F yl_m ((K A R class)) class #"pAdd (pMul K (yl_n A)) R")
 		(def F yl_sum ((X Y Z class)) wff #"(pNat X ∧ pNat Y) ∧ pAdd X Y = Z")
@@ -95,6 +97,12 @@
 				(o #"pNat K ∧ yl_sum R S U → pAdd (yl_m K A R) S = yl_m K A U ∧ pAdd R (yl_m K A S) = yl_m K A U" yl_sum_one)
 				(n #"pNat K → pNat S → pNat (yl_m K A S)" yl_m_nat)
 				(by taut o n k h (yl_sum R S U) (yl_sum R (yl_m K A S) (yl_m K A U)))))
+		(theorem F pub yl_mul_none ((A class) (a #"pNat A")) #"pMul A mz = mz" (proof (Tmul02 a)))
+		(theorem F pub yl_mul1 ((A B C D class) (a #"pNat A") (b #"pNat B") (h #"pMul A B = C") (s #"pAdd (Tb0 C) A = D")) #"pMul A (Tb1 B) = D"
+			(proof
+				(e #"pMul A (Tb0 B) = Tb0 C" (yk_mul0 a b h))
+				(k #"pMul A (Tb1 B) = pAdd (pMul A (Tb0 B)) A" (TmulS2 a (yk_nat0 b)))
+				(Teqtr k (Teqtr (ax_mp e Taddeq1) s))))
 		(theorem F pub yl_times_n ((K M N class) (k #"pNat K") (m #"pNat M") (e #"pMul K M = N")) #"yl_times K M N" (proof (by taut k m e (yl_times K M N))))
 		(theorem F pub yl_times_m ((K J L A R S class) (j #"pNat J") (e #"pMul K J = L") (h #"yl_times K R S")) #"yl_times K (yl_m J A R) (yl_m L A S)"
 			(proof
@@ -218,6 +226,19 @@
 		(theorem F pub yl_is_same ((Q wff) (T S N P class) (t #"Q → yl_is T N P") (s #"Q → yl_is S N P")) #"Q → T = S"
 			(proof (l #"((pNat T ∧ pNat S) ∧ (pNat N ∧ pNat P)) ∧ (pAdd T N = P ∧ pAdd S N = P) → T = S" yl_same_at) (by taut l t s (yl_is T N P) (yl_is S N P))))
 
+		(theorem F pub yl_is_m ((Q wff) (K A R N P M S X Y V W class) (x #"yl_times K N X") (y #"yl_times K P Y") (v #"yl_sum X M V") (w #"yl_sum Y S W")
+				(a #"Q → yl_is A N P") (r #"Q → yl_is R M S")) #"Q → yl_is (yl_m K A R) V W"
+			(proof
+				(e #"pNat A → yl_n A = A" (!! yl_n_is i))
+				(c #"yl_n A = A → (yl_is (yl_n A) N P ↔ yl_is A N P)" (by congr))
+				(n #"Q → yl_is (yl_n A) N P" (by taut e c a (yl_is A N P)))
+				(m #"pNat K ∧ pNat (yl_n A) → pMul K (yl_n A) = pMul (yl_n A) K" (Dmulcom anl anr))
+				(nn #"pNat (yl_n A)" yl_n_nat)
+				(t #"Q → yl_is (pMul (yl_n A) K) X Y" (yl_is_times x y n))
+				(q #"Q → pMul K (yl_n A) = pMul (yl_n A) K" (by taut m nn x (yl_times K N X)))
+				(s #"Q → yl_is (pMul K (yl_n A)) X Y" (yl_is_eq q t))
+				(yl_is_sum v w s r)))
+
 		# --Comparisons
 		(theorem F yl_lt_at ((A B N P M R W X Y class))
 			#"(((pNat A ∧ pNat B) ∧ ((pNat N ∧ pNat P) ∧ (pNat M ∧ pNat R))) ∧ ((pNat W ∧ pNat X) ∧ pNat Y)) ∧ ((pAdd A N = P ∧ pAdd B M = R) ∧ ((pAdd P M = W ∧ pAdd W u1 = X) ∧ pAdd R N = Y)) → (paLT A B → ¬ paLT Y X) ∧ (¬ paLT Y X → paLT A B)"
@@ -260,6 +281,13 @@
 			(proof
 				(l #"(((pNat A ∧ pNat B) ∧ ((pNat N ∧ pNat P) ∧ (pNat M ∧ pNat R))) ∧ (pNat X ∧ pNat Y)) ∧ ((pAdd A N = P ∧ pAdd B M = R) ∧ (pAdd R N = X ∧ pAdd P M = Y)) → (¬ paLT A B → ¬ paLT Y X) ∧ (¬ paLT Y X → ¬ paLT A B)" yl_ge_at)
 				(by taut l x y a b h (yl_sum R N X) (yl_sum P M Y) (yl_is A N P) (yl_is B M R) (yl_le X Y))))
+		(theorem F pub yl_to_le ((Q wff) (A B N P M R X Y class) (x #"yl_sum M P X") (y #"yl_sum R N Y")
+				(a #"Q → yl_is A N P") (b #"Q → yl_is B M R") (h #"Q → yl_le X Y")) #"Q → yl_le A B"
+			(proof
+				(l #"(((pNat B ∧ pNat A) ∧ ((pNat M ∧ pNat R) ∧ (pNat N ∧ pNat P))) ∧ (pNat X ∧ pNat Y)) ∧ ((pAdd B M = R ∧ pAdd A N = P) ∧ (pAdd P M = X ∧ pAdd R N = Y)) → (¬ paLT B A → ¬ paLT Y X) ∧ (¬ paLT Y X → ¬ paLT B A)" yl_ge_at)
+				(c #"pNat P ∧ pNat M → pAdd P M = pAdd M P" (Daddcom anl anr))
+				(t #"pAdd P M = pAdd M P ∧ pAdd M P = X → pAdd P M = X" (mEqTrd anl anr))
+				(by taut l c t x y a b h (yl_sum M P X) (yl_sum R N Y) (yl_is A N P) (yl_is B M R) (yl_le X Y) (yl_le A B))))
 		(theorem F pub yl_of_eq ((Q wff) (A B N P M R X Y class) (x #"yl_sum R N X") (y #"yl_sum P M Y")
 				(a #"Q → yl_is A N P") (b #"Q → yl_is B M R") (h #"Q → A = B")) #"Q → yl_le X Y ∧ yl_le Y X"
 			(proof
