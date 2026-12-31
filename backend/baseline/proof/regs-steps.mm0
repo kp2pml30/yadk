@@ -1,0 +1,23 @@
+import "regs.mm0";
+
+--| The register `D` holds the name `X` in the old compiler where `about` and `value-of` say it here
+theorem rl_holds_is (E D X W V: class): $ ((sx_isPlaces E ∧ sx_isNat D) ∧ sx_isNat X) ∧ rl_place W V (bl_place E X) →
+  (bl_holds E D X = sx_True ↔ yw_trunc u40 u8 W = u1 ∧ V = natv D) $;
+
+--| `evict` is `bl_evict`, for the slot `S` of which `W` is the word
+theorem rl_regs_evict (Q: wff) (M N A R S W: class) (mm: $ Q → yi_memory M $) (c: $ Q → rl_can M A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) $) (r: $ Q → rl_regs M A R $)
+  (d: $ Q → S ∈ sxt_Slot ∧ rl_slot W S $) (s: $ Q → rl_evicted M N A W $):
+  $ Q → rl_regs N A (sx_regs (bl_evict (sx_arg1 R) (sx_arg1 S) (sx_arg2 S)) (sx_arg2 R)) $;
+--| `take` frees the register of the queue's first slot
+def rl_head_of (R: class): class = $ sx_arg1 (sx_arg2 R) $;
+def rl_freed (R: class): class = $ sx_regs (bl_evict (sx_arg1 R) (sx_arg1 (rl_head_of R)) (sx_arg2 (rl_head_of R))) (sx_arg2 R) $;
+theorem rl_first_is (Q: wff) (M A R: class) (mm: $ Q → yi_memory M ∧ ya_area M A blc_size_arena $) (r: $ Q → rl_regs M A R $):
+  $ Q → rl_head_of R ∈ sxt_Slot ∧ rl_slot (rl_first M A) (rl_head_of R) $;
+theorem rl_regs_take (Q: wff) (M N A R: class) (mm: $ Q → yi_memory M $) (c: $ Q → rl_can M A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) $) (r: $ Q → rl_regs M A R $)
+  (s: $ Q → rl_taken M N A $): $ Q → rl_regs N A (rl_freed R) $;
+--| `given` gives it the name `X` and puts it behind the others, and both together are `bl_take`
+def rl_used (R X: class): class =
+  $ sx_regs (bl_put (sx_arg1 R) X (sx_pReg (sx_arg1 (rl_head_of R)))) (list_append (sx_arg2 (sx_arg2 R)) (sx_Cons (sx_slot (sx_arg1 (rl_head_of R)) X) sx_Nil)) $;
+theorem rl_regs_given (Q: wff) (M N A R X B K: class) (mm: $ Q → yi_memory M $) (c: $ Q → rl_can M A K (Tb0 (Tb0 (Tb0 (Tb1 u1)))) $) (r: $ Q → rl_regs M A R $)
+  (x: $ Q → sx_isNat X ∧ paLT (natv X) u1000 $) (b: $ Q → pNat B ∧ paLT B u100 $) (s: $ Q → rl_given_to M N A (natv X) B $): $ Q → rl_regs N A (rl_used R X) $;
+theorem rl_take_is (M A R X: class): $ rl_regs M A R → bl_take R X = rl_used (rl_freed R) X $;
