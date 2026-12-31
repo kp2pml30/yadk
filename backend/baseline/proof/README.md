@@ -10,6 +10,23 @@
 - `rank-0.scm`: what the walks take as given for an input of rank 0 whose output is an ELF: the fields of the arena that have 1 value then, and the parameters that are addresses in
   the arena
 - `walk-*.{mm0,scm}`: these theorems, by groups of blocks. **Each `.mm0` is written by `../tests/walks.sh YA-ELAB --write`**
+- `shape.scm`: what holds at the start of each block between the first record and the end of a run: tables by hand, and the search for the rest. `facts.scm` reads the theorems of
+  `walk-*.mm0` as data and decides sums. `shape-facts.scm` is the result, **written by `../tests/shape.sh YA-ELAB --write`** in 3 minutes; without `--write` that says in 1 whether
+  these facts follow at all jumps, calls and returns, and give all that the walks ask for. A check on the host, not a proof
+
+## What holds at a block
+
+The facts of `shape-facts.scm` are on sums of the parameters, the words of memory at such a sum (`(W . SUM)`) and the ends of the parts of memory: the arena, `Blocks`, `Opens`,
+`Opens-end`, `Out`, `End`, the input from `In` to `Stop`. In a procedure `octets` and `changes` are what its caller still needs behind the return.
+
+By these facts an item with `e` more names needs at most the larger one of 161 and 34e + 56 octets behind `enter`, with what `flush` writes, and `enter` asks for 34e + 172.
+
+Taken as given, not checked:
+
+- The fixed fields and the parts of memory at the first `next`, as `compile` leaves them
+- `free+43`: the registers in `ring` are those in `order`. `to-a-page`: a page ends where the offset has 12 zeros
+- The loop in `save` writes all of an entry of `opens`
+- The rows 117 to 120 and 140, which have no walk
 
 ## The blocks that are walked
 

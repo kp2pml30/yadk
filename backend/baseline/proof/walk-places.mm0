@@ -627,7 +627,7 @@ theorem yw_locked_46 (Q: wff) (P L I F E M H X1 A X3 X4 X5 X6 Pos: class) {n: se
   (to_locked_44_12: $ Q ∧ X4 = u1 → pair bln_locked_44 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X5) (sxd_cons (pr (yb_bv u40) X6) (sxd_cons (pr (yb_bv u40) Pos) (sxd_cons (pr (yb_bv u40) (yw_add u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))))))))))))))))) (yw_shl u40 u8 X1))) mz))))))) (pair M H)) ∈ I $)
   (to_locked_44_13: $ Q ∧ ¬ X4 = u1 → pair bln_locked_44 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) (yw_add u40 X3 u1)) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X5) (sxd_cons (pr (yb_bv u40) X6) (sxd_cons (pr (yb_bv u40) Pos) (sxd_cons (pr (yb_bv u40) (yw_add u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))))))))))))))))) (yw_shl u40 u8 X1))) mz))))))) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_locked_46 M H $;
-theorem yw_locked_44 (Q: wff) (P L I F E M H X1 A X3 X4 X5 X6 Pos Locked_frame B1: class) {n: set} (has: $ blb_has P $)
+theorem yw_locked_44 (Q: wff) (P L I F E M H X1 A X3 X4 X5 X6 Locked_frame B1: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u40 X1 $)
@@ -637,13 +637,10 @@ theorem yw_locked_44 (Q: wff) (P L I F E M H X1 A X3 X4 X5 X6 Pos Locked_frame B
   (p4: $ Q → yz_is E u4 u40 X4 $)
   (p5: $ Q → yz_is E (Tb1 u2) u40 X5 $)
   (p6: $ Q → yz_is E (Tb0 (Tb1 u1)) u40 X6 $)
-  (r11: $ Q → ya_area M X5 u8 $)
-  (w12: $ Q → ya_word M (pAdd A blf_pos) u8 Pos $)
-  (o13: $ Q → ya_apart X5 u8 A blc_size_arena $)
-  (r14: $ Q → ya_area M Pos (Tb0 (Tb0 (Tb1 u1))) $)
-  (o15: $ Q → ya_apart (pAdd Pos u4) u8 A blc_size_arena $)
-  (w16: $ Q → ya_word M (pAdd A blf_locked_frame) u8 Locked_frame $)
-  (t17: $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) B1 Locked_frame $)
-  (o18: $ Q → ya_apart (pAdd Pos u4) u8 X5 u8 $)
-  (to_word_19: $ Q ∧ (yi_memory n ∧ (ya_same_but M n (union_class (ym_window (pAdd Pos u4) u8) (union_class (ym_window (pAdd A blf_pos) u8) (union_class (ym_window X5 u8) empty_class))) ∧ (ya_word n X5 u8 (yw_add u40 X6 (yw_shl u40 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) X1)) ∧ (ya_word n (pAdd Pos u4) u8 (pAdd (pAdd (pMul (yw_trunc u40 (Tb1 u1) X3) u8) u40) (yw_trunc u40 (Tb1 u1) X4)) ∧ ya_word n (pAdd A blf_pos) u8 (pAdd Pos (Tb0 (Tb1 u1))))))) → pair B1 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair n H)) ∈ I $):
+  (r11: $ Q → ya_area M X5 (Tb0 (Tb0 (Tb1 u1))) $)
+  (w12: $ Q → ya_word M (pAdd A blf_pos) u8 X5 $)
+  (o13: $ Q → ya_apart X5 (Tb0 (Tb0 (Tb1 u1))) A blc_size_arena $)
+  (w14: $ Q → ya_word M (pAdd A blf_locked_frame) u8 Locked_frame $)
+  (t15: $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) B1 Locked_frame $)
+  (to_word_16: $ Q ∧ (yi_memory n ∧ (ya_same_but M n (union_class (ym_window (pAdd A blf_pos) u8) (union_class (ym_window X5 (Tb0 (Tb0 (Tb1 u1)))) empty_class)) ∧ (ya_word n (pAdd X5 u4) u8 (pAdd (pAdd (pMul (yw_trunc u40 (Tb1 u1) X3) u8) u40) (yw_trunc u40 (Tb1 u1) X4)) ∧ (ya_word n (pAdd A blf_pos) u8 (pAdd X5 (Tb0 (Tb1 u1))) ∧ yw_low n X5 u4 (yw_add u40 X6 (yw_shl u40 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) X1)))))) → pair B1 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair n H)) ∈ I $):
   $ Q → yi_body P L I F E blb_locked_44 M H $;
