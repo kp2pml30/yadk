@@ -1,0 +1,11 @@
+import "raw-elf-rwpre.mm0";
+import "raw-elf-wrong.mm0";
+import "../../../model/yair/raw/composeops.mm0";
+
+--| The word names a block at the raw signature and keeps the dependencies of its old name
+def rbe_castFx (W L A Y G D U H: class) (.j .l: set): wff = $
+  (yb_at G Y (yb_bv u40) U ∧ yi_block W L A U) ∧ H = {j | ∃ l (ym_ptr_name (code_ptr_code A Y) l ∧ pair l j ∈ D)} $;
+theorem rbe_invertCast (W L M: class) (s u g d c e t n i x A a b: set) {w h v r: set}:
+  $ (s = ym_state g d c e t n i ∧ related (ym_step W L M) s u) ∧ i = yb_let x (code_ptr_code A a) b →
+    (∃ w ∃ h (u = ym_state (yb_set g x (pr (yb_code A) w)) (ym_deps_set d x h) c e t n b ∧ rbe_castFx W L A a g d w h)) ∨
+    ∃ v ∃ r ((rbe_falseFx W L (code_ptr_code A a) g d v r ∧ u = ym_state (yb_set g x v) (ym_deps_set d x r) c u1 t n b) ∧ ym_wrong u) $;
