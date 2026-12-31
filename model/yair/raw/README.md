@@ -29,7 +29,8 @@ In `NAME.mm0` is what each unit defines and proves
 | `tests/message` | A whole run of 2 threads, message passing by `rel` and `acq`, that is without a race, `raw_reuse` and `ym_loose` |
 | `tests/fresh` | A whole run from the empty memory that maps 1 octet by `mmap` and loads its 0, and is not `ym_loose` |
 
-`elab/corpus/check.sh --test yair-raw` proves all of them
+`elab/corpus/check.sh --test yair-raw` proves all of them but `bodies`, `values`, `names`, `stored`, `leword` and `tests/bodies`: `ya-prove model/yair/raw/tests/bodies.scm model/yair/raw/tests/bodies.mm0`
+proves these. `bodies` and `tests/raw` both have `congr_ym_actions`, so no unit can import both
 
 ## Accesses
 
