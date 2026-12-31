@@ -241,7 +241,7 @@
 	(let much (call pick (d 32)))
 	(let r (call pick (d (if (= much 0) 30000 9))))
 	(let b (call pick (d (if (= much 1) 200000 70))))
-	(set a actor klass 0) (set a actor shape (shape 0 r b)) (set a actor plain 1)
+	(set a actor klass 0) (set a actor shape (shape 7 r b)) (set a actor plain 1)
 	(save a th end)
 	(jump heap-make-plain (th r b end (addr made))))
 (block made (th born o)
