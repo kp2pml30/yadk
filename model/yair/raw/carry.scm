@@ -11,10 +11,15 @@
 		(import-unit F model/yair/raw/sequential:F)
 		(import-unit F model/yair/raw/bodies:F)
 		(import-unit F model/endless:F)
+		(theorem F yk_set_in ((C class) (t set)) #"t ∈ C ↔ t ec. C"
+			'(ibii (!! eex aux1 @ sylc ax_8b (Lsyl (bi1i mSetEq) anl) anr) (!! put aux1 @ exp @ iand (Lsyl (bi2i mSetEq) anl) (sylc ax_8b (Lsyl eqcom anl) anr))))
 		(theorem F yk_refines_at ((T S class) (h set)) #"refines T S → h ∈ T → h ∈ S"
 			(proof
-				(a #"refines T S → ∀ h (h ∈ T → h ∈ S)" anr)
-				(by inst a h)))
+				(a #"refines T S → ∀ g (g ec. T → g ec. S)" anr)
+				(i #"refines T S → h ec. T → h ec. S" (by inst a h))
+				(it #"h ∈ T ↔ h ec. T" yk_set_in)
+				(is #"h ∈ S ↔ h ec. S" yk_set_in)
+				(by taut i it is)))
 		(def F yk_sure ((T class) (dummy h e set)) wff #"∀ h ¬ ∀ e pr e h ∈ T")
 		(theorem F pub yk_sure_refines ((T S class)) #"refines T S → yk_sure S → yk_sure T"
 			(proof
@@ -32,22 +37,25 @@
 		(theorem F yk_wild_step ((T class) (x y s h e k set))
 			#"run_ub T s ∧ (x = pr s h ∧ (y = pr s k ∧ k = pr e h)) → iterEdge x y (run_step T)"
 			(proof
-				(e1 #"s = s" mEqId)
-				(i #"run_ub T s ∧ (x = pr s h ∧ (y = pr s k ∧ k = pr e h)) → (x = pr s h ∧ y = pr s k) ∧ (pr s (pr e s) ∈ T ∧ (e = mz ∧ k = h ∨ ¬ e = mz ∧ k = pr e h) ∨ run_ub T s ∧ (s = s ∧ k = pr e h))" (by taut e1))
+				(same #"s = s" mEqId)
+				(i #"run_ub T s ∧ (x = pr s h ∧ (y = pr s k ∧ k = pr e h)) → (x = pr s h ∧ y = pr s k) ∧ (pr s (pr e s) ∈ T ∧ (e = mz ∧ k = h ∨ ¬ e = mz ∧ k = pr e h) ∨ run_ub T s ∧ (s = s ∧ k = pr e h))" (by taut same))
 				(o #"run_ub T s ∧ (x = pr s h ∧ (y = pr s k ∧ k = pr e h)) → ∃ s1 ∃ h1 ∃ e1 ∃ t1 ∃ k1 ((x = pr s1 h1 ∧ y = pr t1 k1) ∧ (pr s1 (pr e1 t1) ∈ T ∧ (e1 = mz ∧ k1 = h1 ∨ ¬ e1 = mz ∧ k1 = pr e1 h1) ∨ run_ub T s1 ∧ (t1 = s1 ∧ k1 = pr e1 h1)))" (by exi i s h e s k))
 				(r #"iterEdge x y (run_step T) ↔ ∃ s1 ∃ h1 ∃ e1 ∃ t1 ∃ k1 ((x = pr s1 h1 ∧ y = pr t1 k1) ∧ (pr s1 (pr e1 t1) ∈ T ∧ (e1 = mz ∧ k1 = h1 ∨ ¬ e1 = mz ∧ k1 = pr e1 h1) ∨ run_ub T s1 ∧ (t1 = s1 ∧ k1 = pr e1 h1)))"
 					(!! relationAt a b @ exp @ !! exeqd s1 @ !! exeqd h1 @ !! exeqd e1 @ !! exeqd t1 @ !! exeqd k1 @ aneq1d @ aneqd (Lsyl Teqeq1 (Lsyl (bi2i mSetEq) anl)) (Lsyl Teqeq1 (Lsyl (bi2i mSetEq) anr))))
 				(by taut o r)))
-		(theorem F yk_wild_trace ((I T class) (a s h x y n e k w m set))
+		(theorem F yk_wild_trace ((I T class) (a s h x e k set) (bound y n w m set))
 			#"(((a ∈ I ∧ (x = pr a mz ∧ y = pr s h)) ∧ foldVal x (run_step T) n y) ∧ run_ub T s) ∧ (k = pr e h ∧ (w = pr s k ∧ zSucc n m)) → k ∈ traces I T"
 			(proof
 				(g #"run_ub T s ∧ (y = pr s h ∧ (w = pr s k ∧ k = pr e h)) → iterEdge y w (run_step T)" yk_wild_step)
 				(f #"foldVal x (run_step T) n y → zSucc n m → iterEdge y w (run_step T) → foldVal x (run_step T) m w" foldSucc)
 				(i #"(((a ∈ I ∧ (x = pr a mz ∧ y = pr s h)) ∧ foldVal x (run_step T) n y) ∧ run_ub T s) ∧ (k = pr e h ∧ (w = pr s k ∧ zSucc n m)) → (a ∈ I ∧ (x = pr a mz ∧ w = pr s k)) ∧ foldVal x (run_step T) m w" (by taut g f))
-				(o #"(((a ∈ I ∧ (x = pr a mz ∧ y = pr s h)) ∧ foldVal x (run_step T) n y) ∧ run_ub T s) ∧ (k = pr e h ∧ (w = pr s k ∧ zSucc n m)) → ∃ a1 ∃ s1 ∃ x1 ∃ y1 ∃ n1 ((a1 ∈ I ∧ (x1 = pr a1 mz ∧ y1 = pr s1 k)) ∧ foldVal x1 (run_step T) n1 y1)" (by exi i a s x w m))
-				(r #"k ∈ traces I T ↔ ∃ a1 ∃ s1 ∃ x1 ∃ y1 ∃ n1 ((a1 ∈ I ∧ (x1 = pr a1 mz ∧ y1 = pr s1 k)) ∧ foldVal x1 (run_step T) n1 y1)" xTracesAt)
-				(by taut o r)))
-		(theorem F pub yk_sure_defined ((I T class) (a s h x y n set))
+				(ia #"a ∈ I ↔ a ec. I" yk_set_in)
+				(j #"(((a ∈ I ∧ (x = pr a mz ∧ y = pr s h)) ∧ foldVal x (run_step T) n y) ∧ run_ub T s) ∧ (k = pr e h ∧ (w = pr s k ∧ zSucc n m)) → (a ec. I ∧ (x = pr a mz ∧ w = pr s k)) ∧ foldVal x (run_step T) m w" (by taut i ia))
+				(o #"(((a ∈ I ∧ (x = pr a mz ∧ y = pr s h)) ∧ foldVal x (run_step T) n y) ∧ run_ub T s) ∧ (k = pr e h ∧ (w = pr s k ∧ zSucc n m)) → ∃ a1 ∃ s1 ∃ x1 ∃ y1 ∃ n1 ((a1 ec. I ∧ (x1 = pr a1 mz ∧ y1 = pr s1 k)) ∧ foldVal x1 (run_step T) n1 y1)" (by exi j a s x w m))
+				(r #"k ec. traces I T ↔ ∃ a1 ∃ s1 ∃ x1 ∃ y1 ∃ n1 ((a1 ec. I ∧ (x1 = pr a1 mz ∧ y1 = pr s1 k)) ∧ foldVal x1 (run_step T) n1 y1)" xTracesAt)
+				(it #"k ∈ traces I T ↔ k ec. traces I T" yk_set_in)
+				(by taut o r it)))
+		(theorem F pub yk_sure_defined ((I T class) (a s h x set) (bound y n set))
 			#"yk_sure (traces I T) → (a ∈ I ∧ (x = pr a mz ∧ y = pr s h)) ∧ foldVal x (run_step T) n y → ¬ run_ub T s"
 			(proof
 				(t #"(((a ∈ I ∧ (x = pr a mz ∧ y = pr s h)) ∧ foldVal x (run_step T) n y) ∧ run_ub T s) ∧ (k = pr e h ∧ (w = pr s k ∧ zSucc n m)) → k ∈ traces I T" yk_wild_trace)
@@ -88,7 +96,7 @@
 				(exp all)))
 		# --The raw machine
 		(def F yk_refines ((Q U N P T M class)) wff #"¬ ym_ub P T M → ¬ ym_ub Q U N ∧ refines (ym_traces Q U N) (ym_traces P T M)")
-		(theorem F yk_refines_use ((Q U N P T M class)) #"yk_refines Q U N P T M → ¬ ym_ub P T M → ¬ ym_ub Q U N ∧ refines (ym_traces Q U N) (ym_traces P T M)" Lid)
+		(theorem F yk_refines_use ((Q U N P T M class)) #"yk_refines Q U N P T M → ¬ ym_ub P T M → ¬ ym_ub Q U N ∧ refines (ym_traces Q U N) (ym_traces P T M)" 'Lid)
 		(theorem F pub yk_refines_id ((P T M class)) #"yk_refines P T M P T M"
 			(proof
 				(r #"refines (ym_traces P T M) (ym_traces P T M)" refines_id)

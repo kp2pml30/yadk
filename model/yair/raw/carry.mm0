@@ -8,7 +8,7 @@ import "../../endless.mm0";
 def yk_sure (T: class) (.h .e: set): wff = $ ∀ h ¬ ∀ e pr e h ∈ T $;
 theorem yk_sure_refines (T S: class): $ refines T S → yk_sure S → yk_sure T $;
 --| Then no state that a run reaches is undefined
-theorem yk_sure_defined (I T: class) (a s h x y n: set): $ yk_sure (traces I T) →
+theorem yk_sure_defined (I T: class) (a s h x: set) {y n: set}: $ yk_sure (traces I T) →
   (a ∈ I ∧ (x = pr a mz ∧ y = pr s h)) ∧ foldVal x (run_step T) n y → ¬ run_ub T s $;
 --| At most 1 history of `T` is one of `R`, such as those with some input that end in an exit
 def yk_one (R T: class) (.g .h: set): wff = $ ∀ g ∀ h ((g ∈ T ∧ g ∈ R) ∧ (h ∈ T ∧ h ∈ R) → g = h) $;
