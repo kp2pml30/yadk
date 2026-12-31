@@ -1,0 +1,6 @@
+import "bitpack.mm0";
+import "../../../logic/nat/peano/ops/addend.mm0";
+
+--| An update can take a different word as the value read
+theorem yp_recombine (T N Y B Z X: class) {w: set}:
+  $ ym_combine T N Y B Z → yb_bits N X → ∃ w ym_combine T N X B w $;
