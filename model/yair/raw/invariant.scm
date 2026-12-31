@@ -5,11 +5,13 @@
 		(only (core form) assert-text)
 		(only (logic nat peano logic cong) congr-lemmas)
 		(prefix (only (model yair raw alone) F) model/yair/raw/alone:)
+		(prefix (only (model yair raw octets) F) model/yair/raw/octets:)
 		(prefix (only (model yair raw cases) F) model/yair/raw/cases:))
 	(export F)
 	(begin
 		(define F (unit "model/yair/raw/invariant"))
 		(import-unit F model/yair/raw/alone:F)
+		(import-unit F model/yair/raw/octets:F)
 		(import-unit F model/yair/raw/cases:F)
 		(def F yi_env ((G class) (dummy x v w set)) wff
 			#"∀ x ∀ v ∀ w (pr x v ∈ G ∧ pr x w ∈ G → v = w)")
@@ -35,7 +37,7 @@
 			#"∃ x ∃ y ((x = pair mz (pair M H) ∧ y = pair J (pair N Q)) ∧ reaches (yq_acts S) x y)")
 		(define F (congr-lemmas F '((ym_step 3 #f) (yq_step 2 #f) (yq_acts 1 #f) (yq_act 5 #t) (yq_remap 2 #f) (ym_wrong 1 #t)
 			(yb_set 3 #f) (yb_at 4 #t) (yb_args 2 #f) (yb_types 1 #f) (seq_write 4 #f) (bytes_cat 3 #f) (bytes_slice 3 #f) (mem_raw_le 2 #f) (ym_deps_set 3 #f)
-			(yi_env 1 #t) (yi_memory 1 #t) (yi_block 4 #t) (yi_goes 6 #t) (yi_jumps 1 #t) (yi_fine 5 #t) (yi_body 8 #t))))
+			(yi_env 1 #t) (yi_memory 1 #t) (yi_block 4 #t) (ym_actions 10 #t) (yi_goes 6 #t) (yi_jumps 1 #t) (yi_fine 5 #t) (yi_body 8 #t))))
 		# --Points inside of a body
 		(theorem F yi_reaches_first ((R class) (a b c set)) #"related R a b ∧ reaches R b c → reaches R a c"
 			(proof
@@ -1529,4 +1531,254 @@
 				(exp z)))
 		(define F (classed F 'yi_int 'yi_int_at '((x . X) (j . J) (y . Y)) '() '(P L I F (bound v set))
 			"(∃ v yb_int (pr u1 Y) G v) → ∀ v (yb_int (pr u1 Y) G v → yi_body P L I F (yb_set G X v) J M H) → yi_body P L I F G (yb_let X (pr u1 Y) J) M H"))
+		# --Loads and stores of octets
+		(theorem F yi_octet_one ((y i e f set)) #"word_octet y i e ∧ word_octet y i f → e = f"
+			(proof
+				(u0 #"word_octet y j e ∧ word_octet y j f → e =s f" (!! xOctetOne j))
+				(uc #"j = i → ((word_octet y j e ∧ word_octet y j f → e =s f) ↔ (word_octet y i e ∧ word_octet y i f → e =s f))" (by subst))
+				(u1 #"j = i → (word_octet y i e ∧ word_octet y i f → e =s f)" (by taut u0 uc))
+				(u #"word_octet y i e ∧ word_octet y i f → e =s f" (ax_mp set_is_set (!! eex j u1)))
+				(k #"e = f ↔ e =s f" mSetEq)
+				(by taut u k)))
+		(theorem F yi_octet_some ((K class) (y i set) (bound e set)) #"pNat y → word_below K i → ∃ e word_octet y i e"
+			(proof
+				(o0 #"finiteNat y ∧ finiteNat j → ∃ e word_octet y j e" (!! xOctet j e))
+				(oc #"j = i → ((finiteNat y ∧ finiteNat j → ∃ e word_octet y j e) ↔ (finiteNat y ∧ finiteNat i → ∃ e word_octet y i e))" (by subst))
+				(o1 #"j = i → (finiteNat y ∧ finiteNat i → ∃ e word_octet y i e)" (by taut o0 oc))
+				(o #"finiteNat y ∧ finiteNat i → ∃ e word_octet y i e" (ax_mp set_is_set (!! eex j o1)))
+				(fy #"pNat y → finiteNat y" lit_fin)
+				(fi #"word_below K i → finiteNat i" anl)
+				(by taut o fy fi)))
+		(theorem F yi_le_at ((K class) (y i b set)) #"bytes_at (mem_raw_le K y) i b ↔ word_below K i ∧ word_octet y i b"
+			(proof
+				(c1 #"x = y → (word_octet x i b ↔ word_octet y i b)" (by subst))
+				(f1 #"x = y ∧ word_octet x i b → word_octet y i b" (by taut c1))
+				(f2 #"(∃ x (x = y ∧ word_octet x i b)) → word_octet y i b" (!! eex x f1))
+				(r0 #"y = y" mEqId)
+				(g #"word_octet y i b → y = y ∧ word_octet y i b" (by taut r0))
+				(g2 #"word_octet y i b → ∃ x (x = y ∧ word_octet x i b)" (by exi g y))
+				(r #"j = i ∧ d = b → ((word_below K j ∧ ∃ x (x = y ∧ word_octet x j d)) ↔ (word_below K i ∧ ∃ x (x = y ∧ word_octet x i b)))" (by subst))
+				(k1 #"pair i b ∈ relationClass j d (word_below K j ∧ ∃ x (x = y ∧ word_octet x j d)) ↔ word_below K i ∧ ∃ x (x = y ∧ word_octet x i b)" (!! ym_rel_class j d r))
+				(k2 #"pair i b ∈ mem_raw_le K y ↔ word_below K i ∧ ∃ x (x = y ∧ word_octet x i b)" k1)
+				(k3 #"bytes_at (mem_raw_le K y) i b ↔ pair i b ∈ mem_raw_le K y" xEdge)
+				(by taut f2 g2 k2 k3)))
+		(theorem F yi_le_seq ((K class) (y set)) #"pNat K ∧ pNat y → seq_of (mem_raw_le K y) K seq_univ"
+			(proof
+				(s0 #"t ∈_class relationClass i b (word_below K i ∧ ∃ x (x = y ∧ word_octet x i b)) → ∃ i ∃ b zOp i b t" (!! lit_relPairs i b))
+				(s1 #"t ∈_class mem_raw_le K y → ∃ i ∃ b zOp i b t" s0)
+				(s2 #"pNat K ∧ pNat y → ∀ t (t ∈_class mem_raw_le K y → ∃ i ∃ b zOp i b t)" (La1i (!! ax_gen t s1)))
+				(at #"bytes_at (mem_raw_le K y) i b ↔ word_below K i ∧ word_octet y i b" yi_le_at)
+				(at2 #"bytes_at (mem_raw_le K y) i c ↔ word_below K i ∧ word_octet y i c" yi_le_at)
+				(o #"pNat y → word_below K i → ∃ b word_octet y i b" (!! yi_octet_some b))
+				(oa #"word_below K i → word_octet y i b → bytes_at (mem_raw_le K y) i b" (by taut at))
+				(ob #"word_below K i → (∃ b word_octet y i b) → ∃ b bytes_at (mem_raw_le K y) i b" (!! eximd b oa))
+				(o1 #"pNat K ∧ pNat y → (word_below K i → ∃ b bytes_at (mem_raw_le K y) i b)" (by taut o ob))
+				(o2 #"pNat K ∧ pNat y → ∀ i (word_below K i → ∃ b bytes_at (mem_raw_le K y) i b)" (!! iald i o1))
+				(v #"b ∈_class seq_univ" seq_univAt)
+				(b1 #"pNat K ∧ pNat y → (bytes_at (mem_raw_le K y) i b → word_below K i ∧ b ∈_class seq_univ)" (by taut at v))
+				(b2 #"pNat K ∧ pNat y → ∀ i ∀ b (bytes_at (mem_raw_le K y) i b → word_below K i ∧ b ∈_class seq_univ)" (!! iald i (!! iald b b1)))
+				(u0 #"word_octet y i b ∧ word_octet y i c → b = c" yi_octet_one)
+				(se #"b = c ↔ b =s c" mSetEq)
+				(u #"pNat K ∧ pNat y → (bytes_at (mem_raw_le K y) i b → bytes_at (mem_raw_le K y) i c → b =s c)" (by taut at at2 u0 se))
+				(u2 #"pNat K ∧ pNat y → ∀ i ∀ b ∀ c (bytes_at (mem_raw_le K y) i b → bytes_at (mem_raw_le K y) i c → b =s c)" (!! iald i (!! iald b (!! iald c u))))
+				(e #"pNat K ∧ ∀ t (t ∈_class mem_raw_le K y → ∃ i ∃ b zOp i b t) ∧ ∀ i (word_below K i → ∃ b bytes_at (mem_raw_le K y) i b) ∧ ∀ i ∀ b (bytes_at (mem_raw_le K y) i b → word_below K i ∧ b ∈_class seq_univ) ∧ ∀ i ∀ b ∀ c (bytes_at (mem_raw_le K y) i b → bytes_at (mem_raw_le K y) i c → b =s c) → seq_of (mem_raw_le K y) K seq_univ" Lid)
+				(by taut s2 o2 b2 u2 e)))
+		(theorem F yi_octets_do ((T P K D A C class) (y set)) #"yi_accesses T P (mem_raw_le K y) (ym_octets T P K ord_na y D A C) D A C"
+			(proof
+				(a #"bytes_at (ym_octets T P K ord_na y D A C) i v ↔ word_below K i ∧ ∃ b (word_octet y i b ∧ v = ym_action (ym_label T (ym_octet (pAdd P i)) ord_na b) D A C)" (!! ym_octets_at b))
+				(at #"bytes_at (mem_raw_le K y) i b ↔ word_below K i ∧ word_octet y i b" yi_le_at)
+				(c #"word_below K i → word_octet y i b ∧ v = ym_action (ym_label T (ym_octet (pAdd P i)) ord_na b) D A C → bytes_at (mem_raw_le K y) i b ∧ v = ym_action (ym_label T (ym_octet (pAdd P i)) ord_na b) D A C" (by taut at))
+				(d #"word_below K i → (∃ b (word_octet y i b ∧ v = ym_action (ym_label T (ym_octet (pAdd P i)) ord_na b) D A C)) → ∃ b (bytes_at (mem_raw_le K y) i b ∧ v = ym_action (ym_label T (ym_octet (pAdd P i)) ord_na b) D A C)" (!! eximd b c))
+				(e #"bytes_at (ym_octets T P K ord_na y D A C) i v → ∃ b (bytes_at (mem_raw_le K y) i b ∧ v = ym_action (ym_label T (ym_octet (pAdd P i)) ord_na b) D A C)" (by taut a d))
+				(f #"∀ i ∀ v (bytes_at (ym_octets T P K ord_na y D A C) i v → ∃ b (bytes_at (mem_raw_le K y) i b ∧ v = ym_action (ym_label T (ym_octet (pAdd P i)) ord_na b) D A C))" (!! ax_gen i (!! ax_gen v e)))
+				f))
+		(theorem F yi_filled_do ((T P K Z A C class)) #"yi_accesses T P Z (ym_filled T P K Z A C) empty_class A C"
+			(proof
+				(a #"bytes_at (ym_filled T P K Z A C) i v ↔ word_below K i ∧ ∃ b (bytes_at Z i b ∧ v = ym_action (ym_label T (ym_octet (pAdd P i)) ord_na b) empty_class A C)" (!! ym_filled_at b))
+				(e #"bytes_at (ym_filled T P K Z A C) i v → ∃ b (bytes_at Z i b ∧ v = ym_action (ym_label T (ym_octet (pAdd P i)) ord_na b) empty_class A C)" (by taut a))
+				(f #"∀ i ∀ v (bytes_at (ym_filled T P K Z A C) i v → ∃ b (bytes_at Z i b ∧ v = ym_action (ym_label T (ym_octet (pAdd P i)) ord_na b) empty_class A C))" (!! ax_gen i (!! ax_gen v e)))
+				f))
+		(theorem F yi_acc_eq ((T P Z W U D A C class)) #"W = U ∧ yi_accesses T P Z U D A C → yi_accesses T P Z W D A C"
+			(proof
+				(c #"W = U → (∀ i ∀ a (bytes_at W i a → ∃ b (bytes_at Z i b ∧ a = ym_action (ym_label T (ym_octet (pAdd P i)) ord_na b) D A C)) ↔ ∀ i ∀ a (bytes_at U i a → ∃ b (bytes_at Z i b ∧ a = ym_action (ym_label T (ym_octet (pAdd P i)) ord_na b) D A C)))" (by congr))
+				(c2 #"W = U → (yi_accesses T P Z W D A C ↔ yi_accesses T P Z U D A C)" c)
+				(by taut c2)))
+		(theorem F yi_seq_eq ((W U K V class)) #"W = U ∧ seq_of U K V → seq_of W K V" (proof (c #"W = U → (seq_of W K V ↔ seq_of U K V)" (by congr)) (by taut c)))
+		# The actions of an access that is not atomic
+		(theorem F yi_na ((T P K D A C class) (y w n set))
+			#"ym_actions T P K ord_na y D A C w n → n = K ∧ w = ym_octets T P K ord_na y D A C"
+			(proof
+				(e #"ord_na = ord_na" mEqId)
+				(a #"(ord_na = ord_na ∧ n = K ∧ w = ym_octets T P K ord_na y D A C) ∨ (¬ ord_na = ord_na ∧ n = u1 ∧ w = bytes_one (ym_action (ym_label T (ym_word P K) ord_na y) D A C)) → n = K ∧ w = ym_octets T P K ord_na y D A C" (by taut e))
+				a))
+		(theorem F yi_na_of ((T P K D A C W N class) (y set))
+			#"N = K ∧ W = ym_octets T P K ord_na y D A C → ym_actions T P K ord_na y D A C W N"
+			(proof
+				(e #"ord_na = ord_na" mEqId)
+				(a #"N = K ∧ W = ym_octets T P K ord_na y D A C → (ord_na = ord_na ∧ N = K ∧ W = ym_octets T P K ord_na y D A C) ∨ (¬ ord_na = ord_na ∧ N = u1 ∧ W = bytes_one (ym_action (ym_label T (ym_word P K) ord_na y) D A C))" (by taut e))
+				a))
+		(theorem F yi_na_does ((T P K D A C class) (y w n set))
+			#"(pNat K ∧ pNat y) ∧ ym_actions T P K ord_na y D A C w n → n = K ∧ ((seq_of w K seq_univ ∧ seq_of (mem_raw_le K y) K seq_univ) ∧ yi_accesses T P (mem_raw_le K y) w D A C)"
+			(proof
+				(a #"ym_actions T P K ord_na y D A C w n → n = K ∧ w = ym_octets T P K ord_na y D A C" yi_na)
+				(b #"pNat K ∧ pNat y → seq_of (ym_octets T P K ord_na y D A C) K seq_univ" ym_octets_seq)
+				(c #"pNat K ∧ pNat y → seq_of (mem_raw_le K y) K seq_univ" yi_le_seq)
+				(d #"yi_accesses T P (mem_raw_le K y) (ym_octets T P K ord_na y D A C) D A C" yi_octets_do)
+				(e #"w = ym_octets T P K ord_na y D A C ∧ yi_accesses T P (mem_raw_le K y) (ym_octets T P K ord_na y D A C) D A C → yi_accesses T P (mem_raw_le K y) w D A C" yi_acc_eq)
+				(f #"w = ym_octets T P K ord_na y D A C ∧ seq_of (ym_octets T P K ord_na y D A C) K seq_univ → seq_of w K seq_univ" yi_seq_eq)
+				(by taut a b c d e f)))
+		(theorem F yi_ne24 () #"¬ u2 = u4" (proof (a #"u2 = u4 → ¬ T." (by cases)) (by taut a)))
+		(theorem F yi_ne21 () #"¬ u2 = u1" (proof (a #"u2 = u1 → ¬ T." (by cases)) (by taut a)))
+		(theorem F yi_ne23 () #"¬ u2 = Tb1 u1" (proof (a #"u2 = Tb1 u1 → ¬ T." (by cases)) (by taut a)))
+		(theorem F yi_load_no_pure ((P L O class) (Q wff) (g d a k l v r set) (ho #"is_set O")) #"ym_pure P L (ym_load a k l O) g d v r → Q"
+			(proof
+				(a1 #"yb_int (pr u2 (pr mz (pr a (pr k (pr l O))))) g v → u2 = u1" (yi_head_int yi_set2 ym_pair_set))
+				(a2 #"code_ptr_op P L (pr u2 (pr mz (pr a (pr k (pr l O))))) g v → u2 = Tb1 u1" (yi_head_ptr yi_set2 ym_pair_set))
+				(n1 #"¬ u2 = u1" yi_ne21)
+				(n2 #"¬ u2 = Tb1 u1" yi_ne23)
+				(b1 #"yb_int (pr u2 (pr mz (pr a (pr k (pr l O))))) g v → Q" (by taut a1 n1))
+				(b2 #"code_ptr_op P L (pr u2 (pr mz (pr a (pr k (pr l O))))) g v → Q" (by taut a2 n2))
+				(c1 #"yb_int (ym_load a k l O) g v → Q" b1)
+				(c2 #"code_ptr_op P L (ym_load a k l O) g v → Q" b2)
+				(by cases (open ym_pure) c1 c2)))
+		(theorem F yi_load_no_false ((P L O class) (Q wff) (g a k l v set) (ho #"is_set O")) #"ym_false P L (ym_load a k l O) g v → Q"
+			(proof (by cases (open ym_false))))
+		(theorem F yi_load_only ((P L M class) (u g d c e t n x a k l o j set)) #"yi_lets P L M g d c e t n x (ym_load a k l o) j u → ym_let_step P L M g d c e t n x (ym_load a k l o) j u"
+			(proof
+				(n4 #"¬ u2 = u4" yi_ne24)
+				(b #"ym_update_step M g d c e t n x (ym_load a k l o) j u → ym_let_step P L M g d c e t n x (ym_load a k l o) j u" (by cases (open ym_update_step)))
+				(q4 #"u2 = u4 → ym_let_step P L M g d c e t n x (pr u2 (pr mz (pr a (pr k (pr l o))))) j u" (by taut n4))
+				(c1 #"ym_mmap_step g d c e t n x (pr u2 (pr mz (pr a (pr k (pr l o))))) j u → ym_let_step P L M g d c e t n x (pr u2 (pr mz (pr a (pr k (pr l o))))) j u" (yi_no_mmap yi_set2 ym_pair_set q4))
+				(d1 #"ym_munmap_step g d c e t n x (pr u2 (pr mz (pr a (pr k (pr l o))))) j u → ym_let_step P L M g d c e t n x (pr u2 (pr mz (pr a (pr k (pr l o))))) j u" (yi_no_munmap yi_set2 ym_pair_set q4))
+				(e1 #"ym_read_step M g d c e t n x (pr u2 (pr mz (pr a (pr k (pr l o))))) j u → ym_let_step P L M g d c e t n x (pr u2 (pr mz (pr a (pr k (pr l o))))) j u" (yi_no_read yi_set2 ym_pair_set q4))
+				(f1 #"ym_write_step M g d c e t n x (pr u2 (pr mz (pr a (pr k (pr l o))))) j u → ym_let_step P L M g d c e t n x (pr u2 (pr mz (pr a (pr k (pr l o))))) j u" (yi_no_write yi_set2 ym_pair_set q4))
+				(c2 #"ym_mmap_step g d c e t n x (ym_load a k l o) j u → ym_let_step P L M g d c e t n x (ym_load a k l o) j u" c1)
+				(d2 #"ym_munmap_step g d c e t n x (ym_load a k l o) j u → ym_let_step P L M g d c e t n x (ym_load a k l o) j u" d1)
+				(e2 #"ym_read_step M g d c e t n x (ym_load a k l o) j u → ym_let_step P L M g d c e t n x (ym_load a k l o) j u" e1)
+				(f2 #"ym_write_step M g d c e t n x (ym_load a k l o) j u → ym_let_step P L M g d c e t n x (ym_load a k l o) j u" f1)
+				(by taut b c2 d2 e2 f2 (yi_lets P L M g d c e t n x (ym_load a k l o) j u))))
+		(theorem F yi_load_way ((P L M O class) (u g d c e t n x a k l j g2 d2 c2 e2 t2 n2 k2 set) (bound p y w i set) (Q wff) (ho #"is_set O")
+				(h #"(((yb_at g a (yb_bv u40) p ∧ yb_bits (pMul u8 k) y) ∧ ym_actions kind_read p k O y empty_class (ym_deps d a) c w i)) ∧ (((g2 = yb_set g x (pr (yb_bv (pMul u8 k)) y) ∧ k2 = j) ∧ (t2 = bytes_cat t n w ∧ n2 = pAdd n i)) ∧ e2 = e) → Q"))
+			#"ym_let_step P L M g d c e t n x (ym_load a k l O) j u ∧ u = ym_state g2 d2 c2 e2 t2 n2 k2 → Q"
+			(proof
+				(a1 #"ym_pure P L (ym_load a k l O) g d v r → Q" (yi_load_no_pure ho))
+				(a2 #"ym_false P L (ym_load a k l O) g v → Q" (yi_load_no_false ho))
+				(by cases (open ym_let_step) a1 a2 h)))
+		(theorem F yi_word_nat ((K X class)) #"yb_bits K X → pNat X" (proof (a #"(pNat K ∧ paLT mz K ∧ ¬ paLT u40 K) ∧ (pNat X ∧ paLT X (pow2 K)) → pNat X" anrl) a))
+		# What a step of a plain load finds and does
+		(theorem F yi_load_does ((P L M class) (Q wff) (u g d c e t n x a k l j g2 d2 c2 e2 t2 n2 k2 s m h m2 h2 o r p v set) (bound y set)
+				(q #"((yb_bits (pMul u8 k) y ∧ bytes_slice m p k = mem_raw_le k y) ∧ (m2 = m ∧ h2 = h)) ∧ ((g2 = yb_set g x (pr (yb_bv (pMul u8 k)) y) ∧ k2 = j) ∧ e2 = e) → Q"))
+			#"(((yb_at g a (yb_bv u40) p ∧ (pNat p ∧ pNat k)) ∧ (ym_mapped m p k ∧ yi_env g)) ∧ (ym_inv s ∧ s = ym_state g d c e t n v)) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r) → ym_let_step P L M g d c e t n x (ym_load a k l ord_na) j u ∧ u = ym_state g2 d2 c2 e2 t2 n2 k2 → Q"
+			(proof
+				(e1 #"yi_env g → yb_at g a (yb_bv u40) p ∧ yb_at g a (yb_bv u40) p1 → p1 = p" yi_at_word)
+				(nt #"yb_bits (pMul u8 k) y → pNat y" yi_word_nat)
+				(d1 #"(pNat k ∧ pNat y) ∧ ym_actions kind_read p1 k ord_na y empty_class (ym_deps d a) c w i → i = k ∧ ((seq_of w k seq_univ ∧ seq_of (mem_raw_le k y) k seq_univ) ∧ yi_accesses kind_read p1 (mem_raw_le k y) w empty_class (ym_deps d a) c)" yi_na_does)
+				(c1 #"p1 = p → (yi_accesses kind_read p1 (mem_raw_le k y) w empty_class (ym_deps d a) c ↔ yi_accesses kind_read p (mem_raw_le k y) w empty_class (ym_deps d a) c)" (by congr))
+				(ca #"i = k → pAdd n i = pAdd n k" (by congr))
+				(c3 #"n2 = pAdd n i ∧ i = k → n2 = pAdd n k" (mEqTrd anl (Lsyl ca anr)))
+				(w1 #"(ym_inv s ∧ s = ym_state g d c e t n v) ∧ (seq_of w k seq_univ ∧ (t2 = bytes_cat t n w ∧ n2 = pAdd n k)) → (o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r → yi_does w m h k m2 h2" yi_new)
+				(l1 #"((seq_of (mem_raw_le k y) k seq_univ ∧ yi_accesses kind_read p (mem_raw_le k y) w empty_class (ym_deps d a) c) ∧ pNat p) ∧ ym_mapped m p k → yi_does w m h k m2 h2 → (m2 = m ∧ h2 = h) ∧ bytes_slice m p k = mem_raw_le k y" yi_loads)
+				(z #"(((yb_at g a (yb_bv u40) p1 ∧ yb_bits (pMul u8 k) y) ∧ ym_actions kind_read p1 k ord_na y empty_class (ym_deps d a) c w i)) ∧ (((g2 = yb_set g x (pr (yb_bv (pMul u8 k)) y) ∧ k2 = j) ∧ (t2 = bytes_cat t n w ∧ n2 = pAdd n i)) ∧ e2 = e) → (((yb_at g a (yb_bv u40) p ∧ (pNat p ∧ pNat k)) ∧ (ym_mapped m p k ∧ yi_env g)) ∧ (ym_inv s ∧ s = ym_state g d c e t n v)) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r) → Q" (by taut e1 nt d1 c1 c3 w1 l1 q))
+				(way #"ym_let_step P L M g d c e t n x (ym_load a k l ord_na) j u ∧ u = ym_state g2 d2 c2 e2 t2 n2 k2 → (((yb_at g a (yb_bv u40) p ∧ (pNat p ∧ pNat k)) ∧ (ym_mapped m p k ∧ yi_env g)) ∧ (ym_inv s ∧ s = ym_state g d c e t n v)) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r) → Q" (!! yi_load_way p1 y w i yi_set0 z))
+				(by taut way)))
+		(theorem F yi_octets_set ((T P K O D A C class) (y set) (bound w set)) #"pNat K ∧ pNat y → ∃ w w = ym_octets T P K O y D A C"
+			(proof
+				(a #"pNat K ∧ pNat y → seq_of (ym_octets T P K O y D A C) K seq_univ" ym_octets_seq)
+				(b #"seq_of (ym_octets T P K O y D A C) K seq_univ → ∃ w w = ym_octets T P K O y D A C" (!! seq_materialize w))
+				(by taut a b)))
+		(theorem F yi_load_make ((P L M class) (u g d c e t n x a k l o j p y w set))
+			#"(((yb_at g a (yb_bv u40) p ∧ ym_access p k l o) ∧ (ym_mapped M p k ∧ ym_load_order o)) ∧ (yb_bits (pMul u8 k) y ∧ ym_actions kind_read p k o y empty_class (ym_deps d a) c w k)) ∧ u = ym_state (yb_set g x (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set d x (ym_new n k)) c e (bytes_cat t n w) (pAdd n k) j → ym_let_step P L M g d c e t n x (ym_load a k l o) j u"
+			(proof (by builds (open ym_let_step))))
+		(theorem F yi_load_ways ((P L M class) (g d c e t n x a k l o j p y w set) (bound u set))
+			#"((yb_at g a (yb_bv u40) p ∧ ym_access p k l o) ∧ (ym_mapped M p k ∧ ym_load_order o)) ∧ (yb_bits (pMul u8 k) y ∧ ym_actions kind_read p k o y empty_class (ym_deps d a) c w k) → ∃ u yi_lets P L M g d c e t n x (ym_load a k l o) j u"
+			(proof
+				(a1 #"(((yb_at g a (yb_bv u40) p ∧ ym_access p k l o) ∧ (ym_mapped M p k ∧ ym_load_order o)) ∧ (yb_bits (pMul u8 k) y ∧ ym_actions kind_read p k o y empty_class (ym_deps d a) c w k)) ∧ u = ym_state (yb_set g x (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set d x (ym_new n k)) c e (bytes_cat t n w) (pAdd n k) j → ym_let_step P L M g d c e t n x (ym_load a k l o) j u" yi_load_make)
+				(a2 #"u = ym_state (yb_set g x (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set d x (ym_new n k)) c e (bytes_cat t n w) (pAdd n k) j → ((yb_at g a (yb_bv u40) p ∧ ym_access p k l o) ∧ (ym_mapped M p k ∧ ym_load_order o)) ∧ (yb_bits (pMul u8 k) y ∧ ym_actions kind_read p k o y empty_class (ym_deps d a) c w k) → yi_lets P L M g d c e t n x (ym_load a k l o) j u" (by taut a1 (yi_lets P L M g d c e t n x (ym_load a k l o) j u)))
+				(!! yi_made u ym_pair_set a2)))
+		(theorem F yi_load_some ((P L M class) (g d c e t n x a k l j p y set) (bound u set))
+			#"((yb_at g a (yb_bv u40) p ∧ ym_access p k l ord_na) ∧ ym_mapped M p k) ∧ (yb_bits (pMul u8 k) y ∧ pNat k) → ∃ u yi_lets P L M g d c e t n x (ym_load a k l ord_na) j u"
+			(proof
+				(nt #"yb_bits (pMul u8 k) y → pNat y" yi_word_nat)
+				(m1 #"k = k ∧ w = ym_octets kind_read p k ord_na y empty_class (ym_deps d a) c → ym_actions kind_read p k ord_na y empty_class (ym_deps d a) c w k" yi_na_of)
+				(ke #"k = k" mEqId)
+				(c1 #"o = ord_na → (ym_actions kind_read p k o y empty_class (ym_deps d a) c w k ↔ ym_actions kind_read p k ord_na y empty_class (ym_deps d a) c w k)" (by congr))
+				(cc2 #"o = ord_na → (ym_access p k l o ↔ ym_access p k l ord_na)" (by congr))
+				(or1 #"o = ord_na → ym_load_order o" (by taut (ym_load_order o)))
+				(c3 #"o = ord_na → ((∃ u yi_lets P L M g d c e t n x (ym_load a k l o) j u) ↔ (∃ u yi_lets P L M g d c e t n x (ym_load a k l ord_na) j u))" (by congr))
+				(wy #"((yb_at g a (yb_bv u40) p ∧ ym_access p k l o) ∧ (ym_mapped M p k ∧ ym_load_order o)) ∧ (yb_bits (pMul u8 k) y ∧ ym_actions kind_read p k o y empty_class (ym_deps d a) c w k) → ∃ u yi_lets P L M g d c e t n x (ym_load a k l o) j u" (!! yi_load_ways u))
+				(k1 #"o = ord_na → w = ym_octets kind_read p k ord_na y empty_class (ym_deps d a) c → ((yb_at g a (yb_bv u40) p ∧ ym_access p k l ord_na) ∧ ym_mapped M p k) ∧ (yb_bits (pMul u8 k) y ∧ pNat k) → ∃ u yi_lets P L M g d c e t n x (ym_load a k l ord_na) j u" (by taut m1 ke c1 cc2 or1 c3 wy))
+				(k2 #"w = ym_octets kind_read p k ord_na y empty_class (ym_deps d a) c → ((yb_at g a (yb_bv u40) p ∧ ym_access p k l ord_na) ∧ ym_mapped M p k) ∧ (yb_bits (pMul u8 k) y ∧ pNat k) → ∃ u yi_lets P L M g d c e t n x (ym_load a k l ord_na) j u" (ax_mp yi_set0 (!! yi_val0 o k1)))
+				(k3 #"(∃ w w = ym_octets kind_read p k ord_na y empty_class (ym_deps d a) c) → ((yb_at g a (yb_bv u40) p ∧ ym_access p k l ord_na) ∧ ym_mapped M p k) ∧ (yb_bits (pMul u8 k) y ∧ pNat k) → ∃ u yi_lets P L M g d c e t n x (ym_load a k l ord_na) j u" (!! eex w k2))
+				(s #"pNat k ∧ pNat y → ∃ w w = ym_octets kind_read p k ord_na y empty_class (ym_deps d a) c" (!! yi_octets_set w))
+				(by taut k3 s nt)))
+		(theorem F yi_size_nat ((P K L O class)) #"ym_access P K L O → pNat K"
+			(proof
+				(a #"ym_access P K L O → (ym_size K ∧ ym_size L) ∧ (¬ O = ord_na → L = K) ∧ ∃ n (finiteNat n ∧ P = pMul L n) ∧ ¬ paLT word_mod64 (pAdd P K)" Lid)
+				(b #"ym_size K → K = u1 ∨ K = u2 ∨ K = u4 ∨ K = u8" Lid)
+				(c1 #"K = u1 → (pNat K ↔ pNat u1)" (by congr))
+				(c2 #"K = u2 → (pNat K ↔ pNat u2)" (by congr))
+				(c3 #"K = u4 → (pNat K ↔ pNat u4)" (by congr))
+				(c4 #"K = u8 → (pNat K ↔ pNat u8)" (by congr))
+				(n1 #"pNat u1" tu1)
+				(n2 #"pNat u2" tu2)
+				(n4 #"pNat u4" tu4)
+				(n8 #"pNat u8" tu8)
+				(by taut a b c1 c2 c3 c4 n1 n2 n4 n8)))
+		(theorem F yi_na_only ((P L M class) (u g d c e t n x a k l j set)) #"yi_lets P L M g d c e t n x (ym_load a k l ord_na) j u → ym_let_step P L M g d c e t n x (ym_load a k l ord_na) j u"
+			(proof
+				(a1 #"yi_lets P L M g d c e t n x (ym_load a k l o) j u → ym_let_step P L M g d c e t n x (ym_load a k l o) j u" yi_load_only)
+				(c1 #"o = ord_na → ((yi_lets P L M g d c e t n x (ym_load a k l o) j u → ym_let_step P L M g d c e t n x (ym_load a k l o) j u) ↔ (yi_lets P L M g d c e t n x (ym_load a k l ord_na) j u → ym_let_step P L M g d c e t n x (ym_load a k l ord_na) j u))" (by congr))
+				(q #"o = ord_na → (yi_lets P L M g d c e t n x (ym_load a k l ord_na) j u → ym_let_step P L M g d c e t n x (ym_load a k l ord_na) j u)" (by taut a1 c1))
+				(ax_mp yi_set0 (!! yi_val0 o q))))
+		(theorem F yi_let_op ((bound u g2 d2 c2 e2 t2 n2 k2 m2 h2 o r d c e t n s v b a k f set) (O P L I F class) (g x j m h set) (H wff) (ho #"is_set O")
+				(some #"H → ∃ u yi_lets P L m g d c e t n x O j u")
+				(next #"((H ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ s = ym_state g d c e t n k)) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r)) → yi_lets P L m g d c e t n x O j u ∧ u = ym_state g2 d2 c2 e2 t2 n2 k2 → ((yi_env g2 ∧ yi_memory m2) ∧ e2 = e) ∧ yi_body P L I F g2 k2 m2 h2"))
+			#"H → yi_body P L I F g (yb_let x O j) m h"
+			(proof
+				(c1 #"f = O → (yi_lets P L m g d c e t n x f j u ↔ yi_lets P L m g d c e t n x O j u)" (by congr))
+				(cc2 #"f = O → ((∃ u yi_lets P L m g d c e t n x f j u) ↔ (∃ u yi_lets P L m g d c e t n x O j u))" (by congr))
+				(so #"f = O ∧ H → ∃ u yi_lets P L m g d c e t n x f j u" (by taut cc2 some))
+				(ne #"((f = O ∧ H) ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ s = ym_state g d c e t n k)) ∧ ((yi_lets P L m g d c e t n x f j u ∧ u = ym_state g2 d2 c2 e2 t2 n2 k2) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r)) → ((yi_env g2 ∧ yi_memory m2) ∧ e2 = e) ∧ yi_body P L I F g2 k2 m2 h2" (by taut c1 next))
+				(z #"f = O ∧ H → yi_body P L I F g (yb_let x f j) m h" (!! yi_let_by u g2 d2 c2 e2 t2 n2 k2 m2 h2 o r d c e t n s v b a k so ne))
+				(c3 #"f = O → (yi_body P L I F g (yb_let x f j) m h ↔ yi_body P L I F g (yb_let x O j) m h)" (by congr))
+				(z2 #"f = O → H → yi_body P L I F g (yb_let x O j) m h" (by taut z c3))
+				(ax_mp ho (!! yi_val0 f z2))))
+		(theorem F yi_do_op ((bound u g2 d2 c2 e2 t2 n2 k2 m2 h2 o r d c e t n s v b a k f set) (O P L I F class) (g j m h set) (H wff) (ho #"is_set O")
+				(some #"H → ∃ u yi_dos m g d c e t n O j u")
+				(next #"((H ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ s = ym_state g d c e t n k)) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r)) → yi_dos m g d c e t n O j u ∧ u = ym_state g2 d2 c2 e2 t2 n2 k2 → ((yi_env g2 ∧ yi_memory m2) ∧ e2 = e) ∧ yi_body P L I F g2 k2 m2 h2"))
+			#"H → yi_body P L I F g (yb_do O j) m h"
+			(proof
+				(c1 #"f = O → (yi_dos m g d c e t n f j u ↔ yi_dos m g d c e t n O j u)" (by congr))
+				(cc2 #"f = O → ((∃ u yi_dos m g d c e t n f j u) ↔ (∃ u yi_dos m g d c e t n O j u))" (by congr))
+				(so #"f = O ∧ H → ∃ u yi_dos m g d c e t n f j u" (by taut cc2 some))
+				(ne #"((f = O ∧ H) ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ s = ym_state g d c e t n k)) ∧ ((yi_dos m g d c e t n f j u ∧ u = ym_state g2 d2 c2 e2 t2 n2 k2) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r)) → ((yi_env g2 ∧ yi_memory m2) ∧ e2 = e) ∧ yi_body P L I F g2 k2 m2 h2" (by taut c1 next))
+				(z #"f = O ∧ H → yi_body P L I F g (yb_do f j) m h" (!! yi_do_by u g2 d2 c2 e2 t2 n2 k2 m2 h2 o r d c e t n s v b a k so ne))
+				(c3 #"f = O → (yi_body P L I F g (yb_do f j) m h ↔ yi_body P L I F g (yb_do O j) m h)" (by congr))
+				(z2 #"f = O → H → yi_body P L I F g (yb_do O j) m h" (by taut z c3))
+				(ax_mp ho (!! yi_val0 f z2))))
+		(theorem F yi_load_next ((P L I F class) (g x j m h a k l p w u g2 d2 c2 e2 t2 n2 k2 m2 h2 o r d c e t n s v set))
+			#"(((((yb_at g a (yb_bv u40) p ∧ ym_access p k l ord_na) ∧ (ym_mapped m p k ∧ pNat p)) ∧ (yb_bits (pMul u8 k) w ∧ bytes_slice m p k = mem_raw_le k w)) ∧ yi_body P L I F (yb_set g x (pr (yb_bv (pMul u8 k)) w)) j m h) ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ s = ym_state g d c e t n v)) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r) → yi_lets P L m g d c e t n x (ym_load a k l ord_na) j u ∧ u = ym_state g2 d2 c2 e2 t2 n2 k2 → ((yi_env g2 ∧ yi_memory m2) ∧ e2 = e) ∧ yi_body P L I F g2 k2 m2 h2"
+			(proof
+				(sn #"ym_access p k l ord_na → pNat k" yi_size_nat)
+				(i1 #"pNat k → yb_bits (pMul u8 k) y → yb_bits (pMul u8 k) w → mem_raw_le k y = mem_raw_le k w → y = w" yo_leInj)
+				(i2 #"bytes_slice m p k = mem_raw_le k y ∧ bytes_slice m p k = mem_raw_le k w → mem_raw_le k y = mem_raw_le k w" (mEqTrd (opsSym anl) anr))
+				(c1 #"y = w → yb_set g x (pr (yb_bv (pMul u8 k)) y) = yb_set g x (pr (yb_bv (pMul u8 k)) w)" (by congr))
+				(cc2 #"g2 = yb_set g x (pr (yb_bv (pMul u8 k)) y) ∧ y = w → g2 = yb_set g x (pr (yb_bv (pMul u8 k)) w)" (mEqTrd anl (Lsyl c1 anr)))
+				(en #"yi_env g → yi_env (yb_set g x (pr (yb_bv (pMul u8 k)) w))" yi_set_env)
+				(c3 #"g2 = yb_set g x (pr (yb_bv (pMul u8 k)) w) → (yi_env g2 ↔ yi_env (yb_set g x (pr (yb_bv (pMul u8 k)) w)))" (by congr))
+				(c4 #"m2 = m → (yi_memory m2 ↔ yi_memory m)" (by congr))
+				(c5 #"((g2 = yb_set g x (pr (yb_bv (pMul u8 k)) w) ∧ k2 = j) ∧ (m2 = m ∧ h2 = h)) → (yi_body P L I F g2 k2 m2 h2 ↔ yi_body P L I F (yb_set g x (pr (yb_bv (pMul u8 k)) w)) j m h)" (by congr))
+				(q #"((yb_bits (pMul u8 k) y ∧ bytes_slice m p k = mem_raw_le k y) ∧ (m2 = m ∧ h2 = h)) ∧ ((g2 = yb_set g x (pr (yb_bv (pMul u8 k)) y) ∧ k2 = j) ∧ e2 = e) → (((((yb_at g a (yb_bv u40) p ∧ ym_access p k l ord_na) ∧ (ym_mapped m p k ∧ pNat p)) ∧ (yb_bits (pMul u8 k) w ∧ bytes_slice m p k = mem_raw_le k w)) ∧ yi_body P L I F (yb_set g x (pr (yb_bv (pMul u8 k)) w)) j m h) ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ s = ym_state g d c e t n v)) → ((yi_env g2 ∧ yi_memory m2) ∧ e2 = e) ∧ yi_body P L I F g2 k2 m2 h2" (by taut sn i1 i2 cc2 en c3 c4 c5))
+				(w0 #"(((yb_at g a (yb_bv u40) p ∧ (pNat p ∧ pNat k)) ∧ (ym_mapped m p k ∧ yi_env g)) ∧ (ym_inv s ∧ s = ym_state g d c e t n v)) ∧ ((o = pair n (pair m h) ∧ r = pair n2 (pair m2 h2)) ∧ reaches (yq_acts t2) o r) → ym_let_step P L m g d c e t n x (ym_load a k l ord_na) j u ∧ u = ym_state g2 d2 c2 e2 t2 n2 k2 → (((((yb_at g a (yb_bv u40) p ∧ ym_access p k l ord_na) ∧ (ym_mapped m p k ∧ pNat p)) ∧ (yb_bits (pMul u8 k) w ∧ bytes_slice m p k = mem_raw_le k w)) ∧ yi_body P L I F (yb_set g x (pr (yb_bv (pMul u8 k)) w)) j m h) ∧ (((ym_inv s ∧ yi_env g) ∧ yi_memory m) ∧ s = ym_state g d c e t n v)) → ((yi_env g2 ∧ yi_memory m2) ∧ e2 = e) ∧ yi_body P L I F g2 k2 m2 h2" (!! yi_load_does y q))
+				(on #"yi_lets P L m g d c e t n x (ym_load a k l ord_na) j u → ym_let_step P L m g d c e t n x (ym_load a k l ord_na) j u" yi_na_only)
+				(by taut w0 on sn)))
+		(theorem F yi_load_at ((P L I F class) (g x j m h a k l p w set))
+			#"((yb_at g a (yb_bv u40) p ∧ ym_access p k l ord_na) ∧ (ym_mapped m p k ∧ pNat p)) ∧ (yb_bits (pMul u8 k) w ∧ bytes_slice m p k = mem_raw_le k w) → yi_body P L I F (yb_set g x (pr (yb_bv (pMul u8 k)) w)) j m h → yi_body P L I F g (yb_let x (ym_load a k l ord_na) j) m h"
+			(proof
+				(sn #"ym_access p k l ord_na → pNat k" yi_size_nat)
+				(s1 #"((yb_at g a (yb_bv u40) p ∧ ym_access p k l ord_na) ∧ ym_mapped m p k) ∧ (yb_bits (pMul u8 k) w ∧ pNat k) → ∃ u yi_lets P L m g d c e t n x (ym_load a k l ord_na) j u" (!! yi_load_some u))
+				(some #"(((yb_at g a (yb_bv u40) p ∧ ym_access p k l ord_na) ∧ (ym_mapped m p k ∧ pNat p)) ∧ (yb_bits (pMul u8 k) w ∧ bytes_slice m p k = mem_raw_le k w)) ∧ yi_body P L I F (yb_set g x (pr (yb_bv (pMul u8 k)) w)) j m h → ∃ u yi_lets P L m g d c e t n x (ym_load a k l ord_na) j u" (by taut sn s1))
+				(exp (!! yi_let_op u g2 d2 c2 e2 t2 n2 k2 m2 h2 o r d c e t n s v b a1 k1 f ym_pair_set some yi_load_next))))
+		(define F (classed F 'yi_load 'yi_load_at '((x . X) (j . J) (a . A)) '((k . K) (l . N) (p . R) (w . W)) '(P L I F)
+			"((yb_at G A (yb_bv u40) R ∧ ym_access R K N ord_na) ∧ (ym_mapped M R K ∧ pNat R)) ∧ (yb_bits (pMul u8 K) W ∧ bytes_slice M R K = mem_raw_le K W) → yi_body P L I F (yb_set G X (pr (yb_bv (pMul u8 K)) W)) J M H → yi_body P L I F G (yb_let X (ym_load A K N ord_na) J) M H"))
 		))
