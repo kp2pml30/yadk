@@ -264,4 +264,20 @@
 				(m #"yq_regular (ex_loc G r) → is_set (ex_loc G r)" yq_regular_set)
 				(s #"is_set (ex_loc G w) ∧ is_set (ex_loc G r) → ym_overlap (ex_loc G w) (ex_loc G r) → related ym_shared (ex_loc G w) (ex_loc G r)" yq_shared)
 				(by taut a b h l m s (raw_overlap ym_shared (ex_loc G w) (ex_loc G r)))))
+		# If no other write touches the octet in between, the read takes this write
+		(theorem F yq_touch_between ((G class) (w r i set) (bound v u set))
+			#"ym_touches G i r → ∃ v ((v ∈ ex_W G ∧ ex_loc G v = ex_loc G r) ∧ (related (ex_po G) w v ∧ related (ex_po G) v r)) → ∃ u ((u ∈ ex_W G ∧ ym_touches G i u) ∧ (related (ex_po G) w u ∧ related (ex_po G) u r))"
+			(proof
+				(t #"ex_loc G v = ex_loc G r → (ym_touches G i v ↔ ym_touches G i r)" yq_touch_loc)
+				(h #"ym_touches G i r ∧ ((v ∈ ex_W G ∧ ex_loc G v = ex_loc G r) ∧ (related (ex_po G) w v ∧ related (ex_po G) v r)) → (v ∈ ex_W G ∧ ym_touches G i v) ∧ (related (ex_po G) w v ∧ related (ex_po G) v r)" (by taut t))
+				(e #"ym_touches G i r ∧ ((v ∈ ex_W G ∧ ex_loc G v = ex_loc G r) ∧ (related (ex_po G) w v ∧ related (ex_po G) v r)) → ∃ u ((u ∈ ex_W G ∧ ym_touches G i u) ∧ (related (ex_po G) w u ∧ related (ex_po G) u r))" (by exi h v))
+				(!! opsElim v (exp e))))
+		(theorem F yq_touch_rf ((G class) (w r i set) (bound v set))
+			#"single_consistent G ∧ imm_wf G → ¬ raw_reuse G ym_shared → ((raw_own G w ∧ w ∈ ex_W G) ∧ (raw_own G r ∧ r ∈ ex_R G)) ∧ related (ex_po G) w r → (yq_regular (ex_loc G w) ∧ yq_regular (ex_loc G r)) ∧ (ym_touches G i w ∧ ym_touches G i r) → ¬ ∃ v ((v ∈ ex_W G ∧ ym_touches G i v) ∧ (related (ex_po G) w v ∧ related (ex_po G) v r)) → related (ex_rf G) w r"
+			(proof
+				(t #"ym_touches G i r → ∃ u ((u ∈ ex_W G ∧ ex_loc G u = ex_loc G r) ∧ (related (ex_po G) w u ∧ related (ex_po G) u r)) → ∃ v ((v ∈ ex_W G ∧ ym_touches G i v) ∧ (related (ex_po G) w v ∧ related (ex_po G) v r))" (!! yq_touch_between u v))
+				(o #"(yq_regular (ex_loc G w) ∧ yq_regular (ex_loc G r)) ∧ (ym_touches G i w ∧ ym_touches G i r) → ¬ ex_loc G w = ex_loc G r → raw_overlap ym_shared (ex_loc G w) (ex_loc G r)" yq_touch_overlap)
+				(f #"single_consistent G ∧ imm_wf G → ¬ raw_reuse G ym_shared → ((raw_own G w ∧ w ∈ ex_W G) ∧ (raw_own G r ∧ r ∈ ex_R G)) ∧ raw_overlap ym_shared (ex_loc G w) (ex_loc G r) ∧ related (ex_po G) w r → ∃ u ((u ∈ ex_W G ∧ ex_loc G u = ex_loc G r) ∧ (related (ex_po G) w u ∧ related (ex_po G) u r))" (!! yq_fresh_between u))
+				(l #"single_consistent G → (w ∈ ex_W G ∧ r ∈ ex_R G) ∧ ex_loc G w = ex_loc G r ∧ related (ex_po G) w r → ¬ ∃ u ((u ∈ ex_W G ∧ ex_loc G u = ex_loc G r) ∧ (related (ex_po G) w u ∧ related (ex_po G) u r)) → related (ex_rf G) w r" (!! yq_last_rf u))
+				(by taut t o f l)))
 	))
