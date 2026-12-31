@@ -1,0 +1,73 @@
+import "bounds.mm0";
+import "digits.mm0";
+
+--| Sums of multiples, for proofs of linear facts that are written without a search: of each step only a few terms are looked at
+--| `A` if it is a number, else 0
+def yl_n (A: class) (.x: set): class = $ {x | pNat A ∧ x ∈ A} $;
+--| `K` times `A` and the sum `R`
+def yl_m (K A R: class): class = $ pAdd (pMul K (yl_n A)) R $;
+def yl_sum (X Y Z: class): wff = $ (pNat X ∧ pNat Y) ∧ pAdd X Y = Z $;
+def yl_times (K X Z: class): wff = $ (pNat K ∧ pNat X) ∧ pMul K X = Z $;
+def yl_le (N P: class): wff = $ (pNat N ∧ pNat P) ∧ ¬ paLT P N $;
+--| `T` is the difference of `P` and `N`
+def yl_is (T N P: class): wff = $ (pNat T ∧ (pNat N ∧ pNat P)) ∧ pAdd T N = P $;
+
+--| Sums and multiples
+theorem yl_sum_n (M N K: class) (m: $ pNat M $) (n: $ pNat N $) (e: $ pAdd M N = K $): $ yl_sum M N K $;
+theorem yl_sum_two (J K L A R S U: class) (j: $ pNat J $) (k: $ pNat K $) (e: $ pAdd J K = L $) (h: $ yl_sum R S U $): $ yl_sum (yl_m J A R) (yl_m K A S) (yl_m L A U) $;
+theorem yl_sum_left (K A R S U: class) (k: $ pNat K $) (h: $ yl_sum R S U $): $ yl_sum (yl_m K A R) S (yl_m K A U) $;
+theorem yl_sum_right (K A R S U: class) (k: $ pNat K $) (h: $ yl_sum R S U $): $ yl_sum R (yl_m K A S) (yl_m K A U) $;
+theorem yl_mul_none (A: class) (a: $ pNat A $): $ pMul A mz = mz $;
+theorem yl_mul1 (A B C D: class) (a: $ pNat A $) (b: $ pNat B $) (h: $ pMul A B = C $) (s: $ pAdd (Tb0 C) A = D $): $ pMul A (Tb1 B) = D $;
+theorem yl_times_n (K M N: class) (k: $ pNat K $) (m: $ pNat M $) (e: $ pMul K M = N $): $ yl_times K M N $;
+theorem yl_times_m (K J L A R S: class) (j: $ pNat J $) (e: $ pMul K J = L $) (h: $ yl_times K R S $): $ yl_times K (yl_m J A R) (yl_m L A S) $;
+
+--| Sums of facts, and what follows from one: `N` is not above `P` if the difference is that of a fact and something more, `T`
+theorem yl_le_add (Q: wff) (N P L R X Y: class) (x: $ yl_sum N L X $) (y: $ yl_sum P R Y $) (h: $ Q → yl_le N P $) (k: $ Q → yl_le L R $): $ Q → yl_le X Y $;
+theorem yl_le_times (Q: wff) (K N P X Y: class) (x: $ yl_times K N X $) (y: $ yl_times K P Y $) (h: $ Q → yl_le N P $): $ Q → yl_le X Y $;
+theorem yl_le_to (Q: wff) (N P L R T G F: class) (f: $ yl_sum P L F $) (g: $ yl_sum R N G $) (t: $ yl_sum G T F $) (h: $ Q → yl_le L R $): $ Q → yl_le N P $;
+theorem yl_le_none (Q: wff) (N P T: class) (t: $ yl_sum N T P $): $ Q → yl_le N P $;
+--| The same for `D` times the goal, where a rest `E` below `D` may be missing
+theorem yl_le_div (Q: wff) (D E N P N1 P1 L R T G F F1: class) (n: $ yl_times D N N1 $) (p: $ yl_times D P P1 $) (e: $ paLT E D $)
+  (f: $ yl_sum P1 L F1 $) (f1: $ yl_sum F1 E F $) (g: $ yl_sum R N1 G $) (t: $ yl_sum G T F $) (h: $ Q → yl_le L R $): $ Q → yl_le N P $;
+theorem yl_absurd (Q A: wff) (N P: class) (l: $ paLT P N $) (h: $ Q → yl_le N P $): $ Q → A $;
+
+--| Terms as differences of sums
+theorem yl_is_num (Q: wff) (M: class) (m: $ pNat M $): $ Q → yl_is M mz M $;
+theorem yl_is_atom (Q: wff) (A: class) (a: $ Q → pNat A $): $ Q → yl_is A mz (yl_m u1 A mz) $;
+theorem yl_is_sum (Q: wff) (A B N P M R X Y: class) (x: $ yl_sum N M X $) (y: $ yl_sum P R Y $) (a: $ Q → yl_is A N P $) (b: $ Q → yl_is B M R $): $ Q → yl_is (pAdd A B) X Y $;
+theorem yl_is_times (Q: wff) (A K N P X Y: class) (x: $ yl_times K N X $) (y: $ yl_times K P Y $) (a: $ Q → yl_is A N P $): $ Q → yl_is (pMul A K) X Y $;
+--| without what is on both sides
+theorem yl_is_less (Q: wff) (T N P C X Y: class) (x: $ yl_sum N C X $) (y: $ yl_sum P C Y $) (h: $ Q → yl_is T X Y $): $ Q → yl_is T N P $;
+theorem yl_is_eq (Q: wff) (T S N P: class) (e: $ Q → T = S $) (h: $ Q → yl_is S N P $): $ Q → yl_is T N P $;
+theorem yl_is_same (Q: wff) (T S N P: class) (t: $ Q → yl_is T N P $) (s: $ Q → yl_is S N P $): $ Q → T = S $;
+theorem yl_is_m (Q: wff) (K A R N P M S X Y V W: class) (x: $ yl_times K N X $) (y: $ yl_times K P Y $) (v: $ yl_sum X M V $) (w: $ yl_sum Y S W $)
+  (a: $ Q → yl_is A N P $) (r: $ Q → yl_is R M S $): $ Q → yl_is (yl_m K A R) V W $;
+
+--| Comparisons of terms as facts, and facts as comparisons
+theorem yl_of_lt (Q: wff) (A B N P M R W X Y: class) (w: $ yl_sum P M W $) (x: $ yl_sum W u1 X $) (y: $ yl_sum R N Y $)
+  (a: $ Q → yl_is A N P $) (b: $ Q → yl_is B M R $) (h: $ Q → paLT A B $): $ Q → yl_le X Y $;
+theorem yl_to_lt (Q: wff) (A B N P M R W X Y: class) (w: $ yl_sum P M W $) (x: $ yl_sum W u1 X $) (y: $ yl_sum R N Y $)
+  (a: $ Q → yl_is A N P $) (b: $ Q → yl_is B M R $) (h: $ Q → yl_le X Y $): $ Q → paLT A B $;
+theorem yl_of_ge (Q: wff) (A B N P M R X Y: class) (x: $ yl_sum R N X $) (y: $ yl_sum P M Y $)
+  (a: $ Q → yl_is A N P $) (b: $ Q → yl_is B M R $) (h: $ Q → ¬ paLT A B $): $ Q → yl_le X Y $;
+theorem yl_to_ge (Q: wff) (A B N P M R X Y: class) (x: $ yl_sum R N X $) (y: $ yl_sum P M Y $)
+  (a: $ Q → yl_is A N P $) (b: $ Q → yl_is B M R $) (h: $ Q → yl_le X Y $): $ Q → ¬ paLT A B $;
+theorem yl_to_le (Q: wff) (A B N P M R X Y: class) (x: $ yl_sum M P X $) (y: $ yl_sum R N Y $)
+  (a: $ Q → yl_is A N P $) (b: $ Q → yl_is B M R $) (h: $ Q → yl_le X Y $): $ Q → yl_le A B $;
+theorem yl_of_eq (Q: wff) (A B N P M R X Y: class) (x: $ yl_sum R N X $) (y: $ yl_sum P M Y $)
+  (a: $ Q → yl_is A N P $) (b: $ Q → yl_is B M R $) (h: $ Q → A = B $): $ Q → yl_le X Y ∧ yl_le Y X $;
+theorem yl_to_eq (Q: wff) (A B N P M R X Y: class) (x: $ yl_sum R N X $) (y: $ yl_sum P M Y $)
+  (a: $ Q → yl_is A N P $) (b: $ Q → yl_is B M R $) (h: $ Q → yl_le X Y $) (k: $ Q → yl_le Y X $): $ Q → A = B $;
+theorem yl_ne_lt (Q: wff) (A B: class) (a: $ Q → pNat A $) (h: $ Q → paLT A B $): $ Q → ¬ A = B $;
+theorem yl_ne_gt (Q: wff) (A B: class) (b: $ Q → pNat B $) (h: $ Q → paLT B A $): $ Q → ¬ A = B $;
+
+--| Words: what an op gives if nothing is carried, and the bounds of a word
+theorem yl_word_nat (Q: wff) (W A: class) (a: $ Q → yb_bits W A $): $ Q → pNat A $;
+theorem yl_word_top (Q: wff) (W A U: class) (u: $ pNat U $) (p: $ pow2 W = ms U $) (a: $ Q → yb_bits W A $): $ Q → yl_le (yl_m u1 A mz) U $;
+theorem yl_word_bits (Q: wff) (W A N P U Z: class) (u: $ pNat U $) (w: $ pNat W ∧ (paLT mz W ∧ ¬ paLT u40 W) $) (p: $ pow2 W = ms U $) (z: $ yl_sum N U Z $)
+  (a: $ Q → yl_is A N P $) (h: $ Q → yl_le P Z $): $ Q → yb_bits W A $;
+theorem yl_word_add (Q: wff) (W A B U X Y Z: class) (u: $ pNat U $) (p: $ pow2 W = ms U $) (z: $ yl_sum X U Z $)
+  (a: $ Q → yb_bits W A $) (b: $ Q → yb_bits W B $) (s: $ Q → yl_is (pAdd A B) X Y $) (h: $ Q → yl_le Y Z $): $ Q → yl_is (yw_add W A B) X Y $;
+theorem yl_word_sub (Q: wff) (W A B N P M R X Y: class) (x: $ yl_sum N R X $) (y: $ yl_sum P M Y $)
+  (a: $ Q → yb_bits W A $) (b: $ Q → yb_bits W B $) (i: $ Q → yl_is A N P $) (j: $ Q → yl_is B M R $) (h: $ Q → yl_le X Y $): $ Q → yl_is (yw_sub W A B) X Y $;

@@ -1,0 +1,63 @@
+import "ops.mm0";
+
+--| Ranges of the memory that a store leaves as they were, and tables: what holds of each entry of a range
+--| The `K` octets from `R` are between `P` and `J`
+def yv_inside (R K P J: class): wff = $ pNat R ∧ (¬ paLT R P ∧ ¬ paLT J (pAdd R K)) $;
+theorem yv_inside_is (Q: wff) (R K P J: class) (n: $ Q → pNat R $) (l: $ Q → ¬ paLT R P $) (u: $ Q → ¬ paLT J (pAdd R K) $): $ Q → yv_inside R K P J $;
+--| `M` and `N` have the same words between `P` and `J`
+def yv_alike (M N P J: class) (.r: set): wff = $ ∀ r (yv_inside r u8 P J → yw_get N r = yw_get M r) $;
+theorem yv_alike_at (Q: wff) (M N P J R: class) (h: $ Q → yv_alike M N P J $) (i: $ Q → yv_inside R u8 P J $): $ Q → yw_get N R = yw_get M R $;
+theorem yv_alike_then (Q: wff) (L M N P J: class) (h: $ Q → yv_alike L M P J $) (k: $ Q → yv_alike M N P J $): $ Q → yv_alike L N P J $;
+theorem yv_alike_in (Q: wff) (M N P J X Y: class) (n: $ Q → (pNat X ∧ pNat Y) ∧ (pNat P ∧ pNat J) $) (h: $ Q → yv_alike M N X Y $) (l: $ Q → ¬ paLT P X $) (u: $ Q → ¬ paLT Y J $): $ Q → yv_alike M N P J $;
+--| No word between `P` and `J` has an address in `S`
+def yv_clear (S P J: class) (.r: set): wff = $ ∀ r (yv_inside r u8 P J → ya_out S r u8) $;
+theorem yv_clear_none (Q: wff) (P J: class): $ Q → yv_clear empty_class P J $;
+theorem yv_clear_below (Q: wff) (S P J R K: class) (k: $ pNat K $) (n: $ Q → pNat R ∧ pNat P $) (l: $ Q → ¬ paLT P (pAdd R K) $) (h: $ Q → yv_clear S P J $): $ Q → yv_clear (union_class (ym_window R K) S) P J $;
+theorem yv_clear_above (Q: wff) (S P J R K: class) (k: $ pNat K $) (n: $ Q → pNat R ∧ pNat J $) (l: $ Q → ¬ paLT R J $) (h: $ Q → yv_clear S P J $): $ Q → yv_clear (union_class (ym_window R K) S) P J $;
+--| What is from `A` to `E` is apart from what is from `P` to `J`
+def yv_beside (A E P J: class): wff = $ ¬ paLT P E ∨ ¬ paLT A J $;
+theorem yv_clear_beside (Q: wff) (S P J R K A E: class) (k: $ pNat K $) (n: $ Q → (pNat A ∧ pNat E) ∧ (pNat P ∧ pNat J) $) (r: $ Q → pNat R $) (b: $ Q → yv_beside A E P J $)
+  (l: $ Q → ¬ paLT R A $) (u: $ Q → ¬ paLT E (pAdd R K) $) (h: $ Q → yv_clear S P J $): $ Q → yv_clear (union_class (ym_window R K) S) P J $;
+theorem yv_apart_beside (Q: wff) (P K R L A E I J: class) (k: $ pNat K $) (g: $ pNat L $) (n: $ Q → (pNat A ∧ pNat E) ∧ (pNat I ∧ pNat J) $) (p: $ Q → pNat P $) (r: $ Q → pNat R $) (b: $ Q → yv_beside A E I J $)
+  (l: $ Q → ¬ paLT P A $) (u: $ Q → ¬ paLT E (pAdd P K) $) (v: $ Q → ¬ paLT R I $) (z: $ Q → ¬ paLT J (pAdd R L) $): $ Q → ya_apart P K R L $;
+theorem yv_beside_apart (Q: wff) (P K R L A E I J: class) (k: $ pNat K $) (g: $ pNat L $) (n: $ Q → (pNat A ∧ pNat E) ∧ (pNat I ∧ pNat J) $) (p: $ Q → pNat P $) (r: $ Q → pNat R $) (b: $ Q → yv_beside A E I J $)
+  (l: $ Q → ¬ paLT P A $) (u: $ Q → ¬ paLT E (pAdd P K) $) (v: $ Q → ¬ paLT R I $) (z: $ Q → ¬ paLT J (pAdd R L) $): $ Q → ya_apart R L P K $;
+theorem yv_alike_of (Q: wff) (M N S P J X Y: class) (m: $ Q → yi_memory M $) (o: $ Q → yi_memory N $) (s: $ Q → ya_same_but M N S $) (p: $ Q → yv_piece M X Y $) (n: $ Q → (pNat X ∧ pNat Y) ∧ (pNat P ∧ pNat J) $)
+  (l: $ Q → ¬ paLT P X $) (u: $ Q → ¬ paLT Y J $) (c: $ Q → yv_clear S P J $): $ Q → yv_alike M N P J $;
+theorem yv_div_by (Q: wff) (K N P T: class) (n: $ Q → pNat T $) (e: $ Q → pAdd N (pMul T K) = P $): $ Q → yl_div K N P $;
+--| From a multiple to one that differs by `T` more and `U` less
+theorem yv_div_go_8 (Q: wff) (A B N P T U: class) (a: $ Q → pNat A $) (b: $ Q → pNat B $) (n: $ Q → pNat N $) (p: $ Q → pNat P $) (t: $ pNat T $) (u: $ pNat U $) (l: $ Q → ¬ paLT B A $)
+  (e: $ Q → pAdd (pAdd A P) (pMul T u8) = pAdd (pAdd B N) (pMul U u8) $) (h: $ Q → yl_div u8 N P $): $ Q → yl_div u8 A B $;
+theorem yv_div_go_16 (Q: wff) (A B N P T U: class) (a: $ Q → pNat A $) (b: $ Q → pNat B $) (n: $ Q → pNat N $) (p: $ Q → pNat P $) (t: $ pNat T $) (u: $ pNat U $) (l: $ Q → ¬ paLT B A $)
+  (e: $ Q → pAdd (pAdd A P) (pMul T u10) = pAdd (pAdd B N) (pMul U u10) $) (h: $ Q → yl_div u10 N P $): $ Q → yl_div u10 A B $;
+theorem yv_div_go_24 (Q: wff) (A B N P T U: class) (a: $ Q → pNat A $) (b: $ Q → pNat B $) (n: $ Q → pNat N $) (p: $ Q → pNat P $) (t: $ pNat T $) (u: $ pNat U $) (l: $ Q → ¬ paLT B A $)
+  (e: $ Q → pAdd (pAdd A P) (pMul T (Tb0 (Tb0 (Tb0 (Tb1 u1))))) = pAdd (pAdd B N) (pMul U (Tb0 (Tb0 (Tb0 (Tb1 u1))))) $) (h: $ Q → yl_div (Tb0 (Tb0 (Tb0 (Tb1 u1)))) N P $): $ Q → yl_div (Tb0 (Tb0 (Tb0 (Tb1 u1)))) A B $;
+theorem yv_div_go_160 (Q: wff) (A B N P T U: class) (a: $ Q → pNat A $) (b: $ Q → pNat B $) (n: $ Q → pNat N $) (p: $ Q → pNat P $) (t: $ pNat T $) (u: $ pNat U $) (l: $ Q → ¬ paLT B A $)
+  (e: $ Q → pAdd (pAdd A P) (pMul T (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) = pAdd (pAdd B N) (pMul U (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) $)
+  (h: $ Q → yl_div (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) N P $): $ Q → yl_div (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) A B $;
+theorem yv_div_same (Q: wff) (K: class) (k: $ pNat K $): $ Q → yl_div K mz mz $;
+theorem yv_div_next_160 (Q: wff) (N P: class) (n: $ Q → pNat N ∧ pNat P $) (l: $ Q → paLT N P $) (d: $ Q → yl_div (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) N P $):
+  $ Q → ¬ paLT P (pAdd N (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) $;
+--| Each word of the table from `P` to `J` is at most `B`
+def yv_table (M P J B: class) (.r: set): wff = $ ∀ r (yv_inside r u8 P J ∧ yl_div u8 P r → ¬ paLT B (yw_get M r)) $;
+theorem yv_table_at (Q: wff) (M P J B R: class) (h: $ Q → yv_table M P J B $) (i: $ Q → yv_inside R u8 P J $) (d: $ Q → yl_div u8 P R $): $ Q → ¬ paLT B (yw_get M R) $;
+theorem yv_table_same (Q: wff) (M N P J B: class) (a: $ Q → yv_alike M N P J $) (h: $ Q → yv_table M P J B $): $ Q → yv_table N P J B $;
+theorem yv_table_put (Q: wff) (M N P J B X: class) (a: $ Q → yv_alike M N P X $) (b: $ Q → yv_alike M N (pAdd X u8) J $) (n: $ Q → pNat P $) (d: $ Q → yl_div u8 P X $)
+  (v: $ Q → ¬ paLT B (yw_get N X) $) (h: $ Q → yv_table M P J B $): $ Q → yv_table N P J B $;
+theorem yv_table_part (Q: wff) (M P J I B: class) (n: $ Q → (pNat P ∧ pNat J) ∧ pNat I $) (l: $ Q → ¬ paLT J I $) (h: $ Q → yv_table M P J B $): $ Q → yv_table M P I B $;
+theorem yv_table_none (Q: wff) (M P J B: class) (n: $ Q → pNat P ∧ pNat J $) (l: $ Q → ¬ paLT P J $): $ Q → yv_table M P J B $;
+theorem yv_table_more (Q: wff) (M P J X B: class) (n: $ Q → (pNat P ∧ pNat J) ∧ pNat X $) (e: $ Q → pAdd X u8 = J $) (d: $ Q → yl_div u8 P X $) (v: $ Q → ¬ paLT B (yw_get M X) $)
+  (h: $ Q → yv_table M P X B $): $ Q → yv_table M P J B $;
+theorem yv_top_at (Q: wff) (M N P J B R: class) (a: $ Q → yv_alike M N P J $) (i: $ Q → yv_inside R u8 P J $) (h: $ Q → ¬ paLT B (yw_get N R) $): $ Q → ¬ paLT B (yw_get M R) $;
+theorem yv_top_of (Q: wff) (M N P J B R: class) (a: $ Q → yv_alike M N P J $) (i: $ Q → yv_inside R u8 P J $) (h: $ Q → ¬ paLT B (yw_get M R) $): $ Q → ¬ paLT B (yw_get N R) $;
+theorem yv_table_is (Q: wff) (M P J R K B: class) (e: $ Q → P = R $) (f: $ Q → J = K $) (h: $ Q → yv_table M R K B $): $ Q → yv_table M P J B $;
+
+--| The value `V` may stand with the kind `K`, modulo 256: that of a register, 1, is below 16, that of a label, neither 0, 1 nor 2, below `C`
+def yv_kind (K V C: class): wff = $ (¬ yw_eq u40 (yw_trunc u40 u8 K) u1 = mz → yl_le V (Tb1 (Tb1 (Tb1 u1)))) ∧ (¬ yw_ltu u40 u2 (yw_trunc u40 u8 K) = mz → yl_le (pAdd V u1) C) $;
+theorem yv_when_le (Q C: wff) (A B N P M R X Y: class) (x: $ yl_sum N R X $) (y: $ yl_sum P M Y $) (a: $ Q → yl_is A N P $) (b: $ Q → yl_is B M R $) (h: $ Q → C → yl_le A B $): $ Q → C → yl_le Y X $;
+--| Each place from `P` to `J`, of 16 octets, has a kind and a value for it
+def yv_places (M P J C: class) (.r: set): wff = $ ∀ r (yv_inside r u10 P J ∧ yl_div u10 P r → yv_kind (yw_get M r) (yw_get M (pAdd r u8)) C) $;
+theorem yv_places_at (Q: wff) (M P J C R: class) (h: $ Q → yv_places M P J C $) (i: $ Q → yv_inside R u10 P J $) (d: $ Q → yl_div u10 P R $): $ Q → yv_kind (yw_get M R) (yw_get M (pAdd R u8)) C $;
+theorem yv_places_same (Q: wff) (M N P J C: class) (n: $ Q → pNat P ∧ pNat J $) (a: $ Q → yv_alike M N P J $) (h: $ Q → yv_places M P J C $): $ Q → yv_places N P J C $;
+theorem yv_places_put (Q: wff) (M N P J C X: class) (a: $ Q → yv_alike M N P X $) (b: $ Q → yv_alike M N (pAdd X u10) J $) (n: $ Q → pNat P ∧ pNat J $) (x: $ Q → pNat X $) (d: $ Q → yl_div u10 P X $)
+  (v: $ Q → yv_kind (yw_get N X) (yw_get N (pAdd X u8)) C $) (h: $ Q → yv_places M P J C $): $ Q → yv_places N P J C $;

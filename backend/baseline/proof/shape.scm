@@ -10,7 +10,7 @@
 		(backend baseline proof facts)
 		(only (backend baseline proof terms) mm0-name)
 		(only (backend baseline proof code) compiler-tables))
-	(export shape-of by-hand-in? believed completes not-walked)
+	(export shape-of by-hand-in? believed completes not-walked run-facts core-facts fixed-fields the-tables the-pointers)
 	(begin
 		(define str string-append)
 		(define at vector-ref)
@@ -68,6 +68,7 @@
 				(cons "arguments_226" (kind-in 'x6))
 				# x2 - x1 registers are still to be saved
 				(list "each" '(<= x1 x2) '(<= x2 12) (octets '(* 8 (- x2 x1))) (changes '(- x2 x1)))
+				(list "free_48" '(<= x1 11))
 				(list "arguments" fits (octets (list '* 34 words)))
 				(list "out" (list '<= 'x1 words) (list 'names names 'x1) fits
 					(list 'when (list 'lt words 12) (octets (list '* 32 words)))
@@ -211,7 +212,8 @@
 		(define the-believed (by-name believed))
 		(define the-records (map (λ (r) (ilist (car r) (expression (cadr r)) (caddr r) (map (λ (w) (cons (car w) (all-facts (cdr w)))) (cdddr r)))) records))
 		(define core-facts (all-facts moving))
-		(define core (with-facts context (append (all-facts run) core-facts)))
+		(define run-facts (all-facts run))
+		(define core (with-facts context (append run-facts core-facts)))
 
 		# --1 block
 		# an atom for a word that a store has changed
@@ -523,7 +525,7 @@
 		# whether the facts that are given by hand and believed are all among those of the table FACTS, by the name of a block
 		(define (by-hand-in? facts) (ff-fold (λ (r n fs) (and r (all (λ (f) (any (λ (g) (equal? f g)) (get facts n '()))) fs))) #true the-hand))
 		# BLOCKS are of `walked`, and a run starts at ROOTS. (NAMES FACTS FAILURES): the blocks that it gets to, and by the name of a block its facts and the list of
-		# (FACT TEXT) that don't follow at it, where TEXT is the name of a hypothesis. The facts are those of GIVEN, or are inferred if it is #false
+		# (FACT TEXT) that don't follow at it, where TEXT is the name of a hypothesis; and the procedures, see `called`. The facts are those of GIVEN, or are inferred if it is #false
 		(define (shape-of blocks roots given)
 			(define block-by-name (fold (λ (ff b) (put ff (string->symbol (at b 0)) b)) empty blocks))
 			(define first-ends (ff-fold (λ (ff n b) (put ff n (cdr (walk-block b (get the-hand n '()) '())))) empty block-by-name))
@@ -573,6 +575,14 @@
 			# whether P keeps the words of G: fields that it doesn't store, and the input
 			(define (kept-by? p g)
 				(all (λ (a) (let ((n (offset-in-arena (cdr a)))) (if n (all (λ (r) (or (<= (+ n 8) (car r)) (<= (cdr r) n))) (get stored p '())) (eq? 'input (part-of '() (cdr a)))))) (words-of g)))
+			# (P OFFSET (BLOCK ...) ((RETURN FACT ...) ...)) for each procedure: the frame with the block to return to, and what holds there and P doesn't touch, as nothing at P has it
+			(define (called facts)
+				(ff-fold
+					(λ (r p body)
+						(define cs (filter (λ (c) (eq? p (cadddr c))) calls))
+						(define returns (foldr (λ (c r) (if (assq (caddr c) r) r (cons (cons (caddr c) (filter (λ (g) (and (not (budget-of (bare g))) (null? (parameters-of g)) (kept-by? p g))) (get facts (caddr c) '()))) r))) '() cs))
+						(cons (list p (cadar cs) body returns) r))
+					'() procedures))
 			(define preds
 				(let ((add (λ (ff to from) (if (memq from (get ff to '())) ff (put ff to (cons from (get ff to '())))))))
 					(fold
@@ -665,14 +675,15 @@
 			(let loop ((todo (reverse order)) (facts (or given the-hand)) (failures empty) (times empty) (done empty) (round (if given 3 1)))
 				(define last-round (= round 3))
 				(cond
-					((and (null? todo) last-round) (list names facts failures))
+					((and (null? todo) last-round) (list names facts failures (called facts)))
 					((null? todo) (loop (reverse order) facts failures empty (if (= round 1) done empty) (+ round 1)))
 					(else
 						(lets
 							((n (car todo)) (todo (cdr todo)) (mine (get facts n '())) (known (get done n '()))
 								(result (walk-block (get block-by-name n #false) mine (get kinds n '())))
 								(asks
-									(append (map (λ (a) (cons (car a) (cons (caddr a) (cons 'own (λ () (list (cadr a))))))) (car result))
+									# a hypothesis may ask for more than 1 fact, so what is known of it is by the place here
+									(append (cdr (foldr (λ (a r) (cons (- (car r) 1) (cons (cons (car a) (cons (caddr a) (cons (car r) (λ () (list (cadr a)))))) (cdr r)))) (cons (length (car result)) '()) (car result)))
 										(foldr (λ (e r) (append (asks-of facts n e) r)) '() (cdr result))))
 								(inside (get procedure-of n #false)) (count (get times n 0)) (fixed (or last-round (memq n roots) (>= count 60)))
 								# (FACT TEXT CONTEXT) of those that don't hold

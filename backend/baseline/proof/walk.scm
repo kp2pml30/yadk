@@ -32,7 +32,7 @@
 		(only (backend baseline proof number-proofs) num number-proof number-fact?)
 		(only (backend baseline proof terms) mm0-name types-text body-text labels)
 		(only (backend baseline proof code) compiler-numbers compiler-blocks))
-	(export walks walk-specs walk-theorems walks-text)
+	(export walks walk-specs walk-theorems walks-text in-lines joined term->text arena-parameters)
 	(begin
 		(define str string-append)
 		(define (sym . parts) (string->symbol (foldr str "" parts)))
@@ -61,7 +61,7 @@
 								(else (lets ((cs t (term cs))) (loop cs (cons t r)))))))
 					(lets ((cs w (word cs '()))) (values cs (list w)))))
 			(lets ((_ t (term (append (string->list s) '(#\space))))) t))
-		(define infix '((wi " → " 1) (wa " ∧ " 2) (wceq " = " 4) (wcel " ∈ " 4)))
+		(define infix '((wi " → " 1) (or " ∨ " 3/2) (wa " ∧ " 2) (wceq " = " 4) (wcel " ∈ " 4)))
 		(define (term->text t)
 			# the strings of T in front of R, where only what binds more than LEVEL needs no parentheses
 			(define (text t level r)
@@ -1177,6 +1177,7 @@
 							(at used 1))))
 				(put F 'decls (append ds (append on-numbers (get F 'decls '()))))))
 		# a statement with 1 line for each hypothesis
+		(define (joined strings) (list->string (foldr (λ (s r) (append (string->list s) r)) '() strings)))
 		(define (in-lines s)
 			(list->string
 				(let loop ((cs (string->list s)))
@@ -1188,6 +1189,6 @@
 						(else (cons (car cs) (loop (cdr cs))))))))
 		(define (walks-text F imports groups)
 			(define (text name) (in-lines (list-ref (find (λ (d) (eq? (cadr d) name)) (get F 'decls '())) 3)))
-			(foldr str ""
+			(joined
 				(append (map (λ (i) (str "import \"" i "\";\n")) imports)
 					(append-all (map (λ (g) (cons (str "\n--| " (car g) "\n") (append-all (map (λ (n) (list (text n) "\n")) (cdr g))))) groups)))))))
