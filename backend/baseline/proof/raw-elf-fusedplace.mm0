@@ -1,0 +1,17 @@
+import "raw-elf-branch.mm0";
+import "../../amd64-baseline/proof/knownops.mm0";
+import "../../amd64-baseline/proof/letbody.mm0";
+
+--| Each arm knows the bit as a constant. The test leaves the memory and other names in place
+theorem rbe_fusedOne (N V Ls S D X g M R K r v: class):
+  $ (((abl_regsOk S ∧ abl_now N V Ls (sx_arg1 S) g M R K) ∧ (sx_isList sxt_Bind D ∧ abl_widths D g)) ∧ rbe_name X) ∧
+    (abl_spare x_rax R r ∧ v = pr (yb_bv u1) u1) →
+    (abl_regsOk (bl_set S X (sx_pConst (sx_B1 sx_Z))) ∧ (sx_isList sxt_Bind (sx_Cons (sx_bind X (sx_B1 sx_Z)) D) ∧
+      abl_widths (sx_Cons (sx_bind X (sx_B1 sx_Z)) D) (yb_set g (natv X) v))) ∧
+    abl_now N V Ls (sx_arg1 (bl_set S X (sx_pConst (sx_B1 sx_Z)))) (yb_set g (natv X) v) M r K $;
+theorem rbe_fusedZero (N V Ls S D X g M R K r v: class):
+  $ (((abl_regsOk S ∧ abl_now N V Ls (sx_arg1 S) g M R K) ∧ (sx_isList sxt_Bind D ∧ abl_widths D g)) ∧ rbe_name X) ∧
+    (abl_spare x_rax R r ∧ v = pr (yb_bv u1) mz) →
+    (abl_regsOk (bl_set S X (sx_pConst sx_Z)) ∧ (sx_isList sxt_Bind (sx_Cons (sx_bind X (sx_B1 sx_Z)) D) ∧
+      abl_widths (sx_Cons (sx_bind X (sx_B1 sx_Z)) D) (yb_set g (natv X) v))) ∧
+    abl_now N V Ls (sx_arg1 (bl_set S X (sx_pConst sx_Z))) (yb_set g (natv X) v) M r K $;

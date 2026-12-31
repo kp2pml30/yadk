@@ -1,0 +1,46 @@
+(define-library (backend baseline proof raw-elf-fusedtest)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (backend object proof tac) snd same)
+		(prefix (only (backend baseline proof raw-elf-fusededge) F) backend/baseline/proof/raw-elf-fusededge:)
+		(prefix (only (backend baseline proof raw-elf-fusedplace) F) backend/baseline/proof/raw-elf-fusedplace:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/raw-elf-fusedtest"))
+		(import-unit F backend/baseline/proof/raw-elf-fusededge:F)
+		(import-unit F backend/baseline/proof/raw-elf-fusedplace:F)
+
+		(theorem F rbe_cmpResult ((P A B wff) (v s class))
+			#"(v = pr (yb_bv u1) s ∧ ((P ∧ s = u1) ∨ (¬ P ∧ s = mz))) ∧ ((A ∨ B) ∧ ((A → ¬ P) ∧ (B → P))) → (A ∨ B) ∧ ((A → v = pr (yb_bv u1) mz) ∧ (B → v = pr (yb_bv u1) u1))"
+			(proof
+				(one #"v = pr (yb_bv u1) s ∧ s = u1 → v = pr (yb_bv u1) u1" (mEqTrd anl (Lsyl xEq2 anr)))
+				(zero #"v = pr (yb_bv u1) s ∧ s = mz → v = pr (yb_bv u1) mz" (mEqTrd anl (Lsyl xEq2 anr)))
+				(by taut one zero)))
+
+		(define (compare invert test jump)
+			(let* ((nums '(iand (Lsyl natvNat (Lsyl anl ht)) (Lsyl natvNat (Lsyl anr ht))))
+					(op '(Lsyl (! rbe_intOp mz mz _ _ M _) (Lsyl rbe_intValue hv)))
+					(inv `(Lsyl (!! ,invert w a b s) (iand ,nums ,op)))
+					(known '(anwl (Lsyl anll hr)))
+					(sets '(La1i (iani (xSetP (xSetN pZeroNat) xSetS) xSetS)))
+					(held (λ (side) `(Lsyl anr (Lsyl abl_knownAt (iand ,known (iand (iand (anwl (Lsyl ,side ht)) ,sets) (Lsyl ,side (Lsyl anrl anr))))))))
+					(value '(iand anrl (Lsyl anrr anr)))
+					(flags `(Lsyl rbe_cmpResult (iand (anwl ,value) (Lsyl ,jump (iand ,same anrr))))))
+				`(Lmpd ,(snd inv) @ !! opsElim w @ !! opsElim a @ !! opsElim b @ !! opsElim s @ exp
+					@ !! ,test r (iand ,(held 'anl) ,(held 'anr)) @ Lsyl hx (iand anll (iand anrl ,flags)))))
+		(theorem F pub rbe_testEq ((G wff) (N C V J Ls S Y B g M d v h class) (R K set) (bound r set)
+				(ht #"G → sx_isNat Y ∧ sx_isNat B")
+				(hr #"G → abl_now N V Ls (sx_arg1 S) g M R K")
+				(hv #"G → rbe_intFx (yb_eq (natv Y) (natv B)) g d v h")
+				(hx #"G ∧ (abl_spare x_rax R r ∧ ((cpu_taken cpu_x85 (x_reg r x_flags) ∨ cpu_kept cpu_x85 (x_reg r x_flags)) ∧ ((cpu_taken cpu_x85 (x_reg r x_flags) → v = pr (yb_bv u1) mz) ∧ (cpu_kept cpu_x85 (x_reg r x_flags) → v = pr (yb_bv u1) u1)))) → abl_does N C V J Ls sx_Nil sx_Nil r K"))
+			#"G → abl_does N C V J Ls sx_Nil (bl_test S (sx_bEq Y B)) R K"
+			(compare 'abl_invEq 'abj_doEq 'abj_jumpNe))
+		(theorem F pub rbe_testLtu ((G wff) (N C V J Ls S Y B g M d v h class) (R K set) (bound r set)
+				(ht #"G → sx_isNat Y ∧ sx_isNat B")
+				(hr #"G → abl_now N V Ls (sx_arg1 S) g M R K")
+				(hv #"G → rbe_intFx (yb_ltu (natv Y) (natv B)) g d v h")
+				(hx #"G ∧ (abl_spare x_rax R r ∧ ((cpu_taken cpu_x83 (x_reg r x_flags) ∨ cpu_kept cpu_x83 (x_reg r x_flags)) ∧ ((cpu_taken cpu_x83 (x_reg r x_flags) → v = pr (yb_bv u1) mz) ∧ (cpu_kept cpu_x83 (x_reg r x_flags) → v = pr (yb_bv u1) u1)))) → abl_does N C V J Ls sx_Nil sx_Nil r K"))
+			#"G → abl_does N C V J Ls sx_Nil (bl_test S (sx_bLtu Y B)) R K"
+			(compare 'abl_invLtu 'abj_doLtu 'abj_jumpAe))
+	))
