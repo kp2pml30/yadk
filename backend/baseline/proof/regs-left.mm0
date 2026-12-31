@@ -1,0 +1,27 @@
+import "regs-rest.mm0";
+
+--| `free` in the middle of its loop, as lists: from the slot `I` on the queue of `S` has `Q` left. `K` is where the next kept slot goes, `R` slots of `Q` are lost.
+--| `E` are the places now, and `O` are the octets that are written
+def rl_new_queue (S: class): class = $ bl_spare bl_lost (bl_kept (sx_arg2 S)) $;
+def rl_all_spills (S T: class): class = $ ab_puts (bl_spills (sx_arg1 S) (sx_arg2 S) sx_Nil) T sx_Nil $;
+def rl_left (S T I K E O R Q: class): wff = $
+  (((pNat I ∧ (pNat K ∧ pNat R)) ∧ ws_isSet T) ∧ (pAdd I (natv (list_len Q)) = Tb0 (Tb0 (Tb1 u1)) ∧
+    (pAdd K (natv (list_len (bl_kept Q))) = Tb0 (Tb0 (Tb1 u1)) ∧ natv (list_len Q) = pAdd R (natv (list_len (bl_kept Q)))))) ∧
+  ((rl_tail (sx_arg2 S) I Q ∧ rl_tail (rl_new_queue S) K (bl_kept Q)) ∧ (((sx_isList sxt_Slot Q ∧ abl_queue Q) ∧ (sx_isPlaces E ∧ sx_isList abs_byte O)) ∧
+    (bl_evicts E Q = bl_evicts (sx_arg1 S) (sx_arg2 S) ∧ list_append O (ab_puts (bl_spills E Q sx_Nil) T sx_Nil) = rl_all_spills S T))) $;
+theorem rl_left_start (S T: class): $ (abl_regsOk S ∧ natv (list_len (sx_arg2 S)) = Tb0 (Tb0 (Tb1 u1))) ∧ ws_isSet T →
+  rl_left S T mz (Tb1 (Tb1 u1)) (sx_arg1 S) sx_Nil (Tb1 (Tb1 u1)) (sx_arg2 S) $;
+--| The slot `H`: its register is lost, and the octets `A` are written for it, or it is kept
+theorem rl_left_some (S T I K E O R H Q: class): $ (H ∈ sxt_Slot ∧ sx_isList sxt_Slot Q) ∧ (rl_left S T I K E O R (sx_Cons H Q) ∧ bl_has bl_lost (sx_arg1 H) = sx_True) → ¬ R = mz $;
+theorem rl_left_lost (S T I K E O A R H Q: class): $ ((H ∈ sxt_Slot ∧ sx_isList sxt_Slot Q) ∧ (rl_left S T I K E O (ms R) (sx_Cons H Q) ∧ pNat R)) ∧
+  (bl_has bl_lost (sx_arg1 H) = sx_True ∧ (A = ab_puts (bl_spill E (sx_arg1 H) (sx_arg2 H) sx_Nil) T sx_Nil ∧ sx_isList abs_byte A)) →
+  rl_left S T (ms I) K (bl_evict E (sx_arg1 H) (sx_arg2 H)) (list_append O A) R Q $;
+theorem rl_left_kept (S T I K E O R H Q: class): $ (H ∈ sxt_Slot ∧ sx_isList sxt_Slot Q) ∧ (rl_left S T I K E O R (sx_Cons H Q) ∧ ¬ bl_has bl_lost (sx_arg1 H) = sx_True) →
+  rl_left S T (ms I) (ms K) E O R Q $;
+--| What is known of `H` there
+theorem rl_left_here (S T I K E O R H Q: class): $ (H ∈ sxt_Slot ∧ sx_isList sxt_Slot Q) ∧ rl_left S T I K E O R (sx_Cons H Q) → (paLT I (Tb0 (Tb0 (Tb1 u1))) ∧ pr I H ∈ sxd_elems (sx_arg2 S)) ∧ abl_home (sx_arg1 H) $;
+theorem rl_left_place (S T I K E O R H Q: class) (s: set): $ ((H ∈ sxt_Slot ∧ sx_isList sxt_Slot Q) ∧ rl_left S T I K E O R (sx_Cons H Q)) ∧ ¬ bl_has bl_lost (sx_arg1 H) = sx_True →
+  paLT K (Tb0 (Tb0 (Tb1 u1))) ∧ (pr K s ∈ sxd_elems (rl_new_queue S) → s = H) $;
+--| All is done
+theorem rl_left_end (S T I K E O R: class): $ rl_left S T I K E O R sx_Nil →
+  (I = Tb0 (Tb0 (Tb1 u1)) ∧ K = Tb0 (Tb0 (Tb1 u1))) ∧ (E = bl_evicts (sx_arg1 S) (sx_arg2 S) ∧ O = rl_all_spills S T) $;

@@ -1,0 +1,20 @@
+import "regs-back.mm0";
+
+theorem rl_index_low (Q: class) (i s: set): $ sx_isList sxt_Slot Q → pr i s ∈ sxd_elems Q → pNat i ∧ paLT i (natv (list_len Q)) $;
+--| `Q` is what `N` has from the index `K` on
+def rl_tail (N K Q: class) (.j .s: set): wff = $ ∀ j ∀ s (pNat j → (pr j s ∈ sxd_elems Q ↔ pr (pAdd K j) s ∈ sxd_elems N)) $;
+theorem rl_tail_all (Q: class): $ rl_tail Q mz Q $;
+theorem rl_tail_first (N K H R: class) (s: set): $ (H ∈ sxt_Slot ∧ sx_isList sxt_Slot R) ∧ (pNat K ∧ rl_tail N K (sx_Cons H R)) → (pr K s ∈ sxd_elems N ↔ s = H) $;
+theorem rl_tail_next (N K H R: class): $ (H ∈ sxt_Slot ∧ sx_isList sxt_Slot R) ∧ (pNat K ∧ rl_tail N K (sx_Cons H R)) → rl_tail N (ms K) R $;
+
+--| The table `order` of the arena: 3, 5, 13, 14, 15, and those that a system call loses
+def rl_ordered (M A J: class): class = $ yw_get M (pAdd (pAdd A blf_order) (pMul J u8)) $;
+def rl_order_ok (M A: class): wff = $
+  ((rl_ordered M A mz = Tb1 u1 ∧ (rl_ordered M A u1 = Tb1 u2 ∧ rl_ordered M A u2 = Tb1 (Tb0 (Tb1 u1)))) ∧
+    (rl_ordered M A (Tb1 u1) = Tb0 (Tb1 (Tb1 u1)) ∧ (rl_ordered M A u4 = Tb1 (Tb1 (Tb1 u1)) ∧ rl_ordered M A (Tb1 u2) = Tb0 (Tb1 u1)))) ∧
+  ((rl_ordered M A (Tb0 (Tb1 u1)) = Tb1 (Tb1 u1) ∧ (rl_ordered M A (Tb1 (Tb1 u1)) = u2 ∧ rl_ordered M A u8 = u8)) ∧
+    (rl_ordered M A (Tb1 u4) = Tb1 u4 ∧ (rl_ordered M A (Tb0 (Tb1 u2)) = Tb0 (Tb1 u2) ∧ rl_ordered M A (Tb1 (Tb1 u2)) = Tb1 (Tb1 u2)))) $;
+--| The new queue of `free`: 7 slots without a name, from the table, and then those that were kept
+theorem rl_spare_rest (Q: class): $ sx_isList sxt_Slot Q → rl_tail (bl_spare bl_lost Q) (Tb1 (Tb1 u1)) Q $;
+theorem rl_spare_low (M A Q: class) (j s: set): $ (sx_isList sxt_Slot Q ∧ rl_order_ok M A) ∧ ((pNat j ∧ paLT j (Tb1 (Tb1 u1))) ∧ pr j s ∈ sxd_elems (bl_spare bl_lost Q)) →
+  rl_slot (yw_shl u40 (Tb0 (Tb0 (Tb1 u1))) (rl_ordered M A (pAdd j (Tb1 u2)))) s $;

@@ -12,7 +12,7 @@
 		(only (backend baseline proof regs-fetch) term)
 		(prefix (only (backend amd64-baseline proof regs) F) backend/amd64-baseline/proof/regs:)
 		(prefix (only (backend baseline proof regs-alu) F) backend/baseline/proof/regs-alu:))
-	(export F)
+	(export F by-items by-slots)
 	(begin
 		(define F (unit "backend/baseline/proof/regs-frees"))
 		(import-unit F backend/baseline/proof/regs-alu:F)
@@ -23,23 +23,25 @@
 		(define slots #"(H ∈ sxt_Slot ∧ sx_isList sxt_Slot R)")
 		(define refl '(La1i mEqId))
 
-		# --Induction over the slots: NAME says SAYS of a list, from NAME_nil and NAME_cons
-		(define (by-slots F name vars says)
+		# --Induction over the lists of TYPE: NAME says SAYS of a list, from NAME_nil and NAME_cons
+		(define (by-items F type name vars says)
+			(define type-list (cat "sx_isList " type " "))
 			(define (sub s) (string->symbol (cat (symbol->string name) s)))
 			(define vs `(,@vars class))
 			(let* ((F (stated F 'local (sub "_cg") `((,@vars A B class)) (cat "A = B → (" (says "A") " ↔ " (says "B") ")") '((by congr))))
 					(into `(!! sx_abI w u ,(sub "_cg"))) (out `(!! sx_abE w u ,(sub "_cg"))) (all (cat "{w | " (says "w") "}"))
-					(F (stated F 'local (sub "_at") `((,@vars Z class) (bound x l w u set)) (cat slot-list "Z → " (says "Z"))
+					(F (stated F 'local (sub "_at") `((,@vars Z class) (bound x l w u set)) (cat type-list "Z → " (says "Z"))
 							`((n ,(says "sx_Nil") ,(sub "_nil"))
 								(hn ,(cat #"sx_Nil ∈ " all) (ax_mp n (ax_mp sx_Nil_set ,into)))
-								(a #"x ∈_class sxt_Slot → x ∈ sxt_Slot" sx_elOf)
+								(a ,(cat "x ∈_class " type #" → x ∈ " type) sx_elOf)
 								(b ,(cat #"l ∈_class " all " → " (says "l")) (Lsyl ,out sx_elOf))
-								(c ,(cat #"(x ∈ sxt_Slot ∧ sx_isList sxt_Slot l) ∧ " (says "l") " → " (says "(sx_Cons x l)")) ,(sub "_cons"))
+								(c ,(cat #"(x ∈ " type #" ∧ " type-list "l) ∧ " (says "l") " → " (says "(sx_Cons x l)")) ,(sub "_cons"))
 								(f #"ws_isSet (sx_Cons x l)" (ax_mp ws_setSet (ax_mp ws_setSet sx_Cons_set)))
 								(g ,(cat #"ws_isSet (sx_Cons x l) → " (says "(sx_Cons x l)") #" → sx_Cons x l ∈ " all) ,into)
-								(hc ,(cat #"x ∈_class sxt_Slot → sx_isList sxt_Slot l → l ∈_class " all #" → sx_Cons x l ∈ " all) (by taut a b c f g))
+								(hc ,(cat "x ∈_class " type " → " type-list #"l → l ∈_class " all #" → sx_Cons x l ∈ " all) (by taut a b c f g))
 								(Lsyl ,out (!! sx_isListInd x l hn hc))))))
-				(stated F 'local name `((,@vars Z class)) (cat slot-list "Z → " (says "Z")) `((!! ,(sub "_at") x l w u)))))
+				(stated F 'local name `((,@vars Z class)) (cat type-list "Z → " (says "Z")) `((!! ,(sub "_at") x l w u)))))
+		(define (by-slots F name vars says) (by-items F "sxt_Slot" name vars says))
 
 		# --The registers by their numbers
 		(define homes '(2 3 5 6 7 8 9 10 11 13 14 15))
