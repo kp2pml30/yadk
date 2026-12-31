@@ -1,0 +1,17 @@
+import "regs-moves.mm0";
+
+--| A step that adds nothing
+theorem rl_adds_none (Q: wff) (M A W R K: class) (m: $ Q → yi_memory M $) (c: $ Q → rl_room M A K $): $ Q → rl_adds M M A W R K mz sx_Nil $;
+--| The word of `emit-shift` for the operation `G`: the register `D`, by what the width `N` lacks of 64
+theorem rl_shift_starts (G X D N: class): $ (abl_num G ∧ X = natv G) ∧ (abl_num D ∧ (sx_isNat N ∧ paLT (natv N) u40)) →
+  rl_starts u8 (yw_add u40 (yw_add u40 (yw_add u40 (yw_add u40 (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (yw_lshr u40 (Tb1 u1) (natv D))) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))))
+    (pMul (pAdd (pAdd (pMul (yw_trunc u40 (Tb1 u1) X) u8) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))) (yw_trunc u40 (Tb1 u1) (natv D))) u10000)) (yw_shl u40 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) (yw_sub u40 u40 (natv N)))) u4
+    (rl_op sx_Z (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z)))))))) G D (sx_Cons (bl_mask_m N) sx_Nil)) $;
+
+--| `narrow` of the register `R` to `N` bits writes the octets of `bl_mask`
+def rl_narrow_in: class = $ union_class (yp_in bln_narrow) (yp_in bln_narrow_7) $;
+theorem rl_does_narrow (D: wff) (P L E J M H A S R N T B: class) {m n: set} (has: $ blb_has P $) (l: $ D → yw_links P L $) (hm: $ D → is_set M ∧ is_set H $) (mm: $ D → yi_memory M $)
+  (c: $ D → rl_room M A (Tb0 (Tb0 (Tb1 u1))) $) (r: $ D → rl_regs M A S $) (x: $ D → abl_num R ∧ (sx_isNat N ∧ paLT (natv N) u10000000000000000) $) (g: $ D → ws_isSet T $)
+  (t: $ D → yp_returns P L M A blf_narrow_frame B $)
+  (h: $ D ∧ ((rl_added M n A empty_class empty_class (Tb0 (Tb0 (Tb1 u1))) (ab_puts (bl_mask N R sx_Nil) T sx_Nil) ∧ rl_wrote M n A (bl_mask N R sx_Nil) T) ∧ rl_regs n A S) → yp_at B (yp_1 A) n H ∈ J $):
+  $ D → yp_at bln_narrow (rl_3 A (natv R) (natv N)) M H ∈ yk_until P L rl_narrow_in E J $;
