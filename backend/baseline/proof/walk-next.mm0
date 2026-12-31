@@ -1,0 +1,34 @@
+import "lists.mm0";
+import "code.mm0";
+
+--| Written by `../tests/walks.sh` from walk-next.scm
+--| The end of a body: none is open, and the next item is due
+theorem yw_ended (Q: wff) (P L I F E M H A: class) {n: set} (has: $ blb_has P $)
+  (e: $ Q → yi_env E $)
+  (m: $ Q → yi_memory M $)
+  (p1: $ Q → yz_is E u1 u40 A $)
+  (r1: $ Q → ya_area M A blc_size_arena $)
+  (to_next6: $ Q ∧ (yi_memory n ∧ (ya_same_but M n (union_class (ym_window (pAdd A blf_body) u8) empty_class) ∧ ya_word n (pAdd A blf_body) u8 mz)) → pair bln_next (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair n H)) ∈ I $):
+  $ Q → yi_body P L I F E blb_ended M H $;
+
+--| The next item: the end, a record that isn't read yet, or the topmost one of the stack, which is at work where it is if its op is below `final`, and as a copy
+--| with no front else
+theorem yw_next (Q: wff) (P L I F E M H A T R S Z: class) {n: set} (has: $ blb_has P $)
+  (e: $ Q → yi_env E $)
+  (m: $ Q → yi_memory M $)
+  (p1: $ Q → yz_is E u1 u40 A $)
+  (r1: $ Q → ya_area M A blc_size_arena $)
+  (w6: $ Q → ya_word M (pAdd A blf_top) u8 T $)
+  (w7: $ Q → ya_word M (pAdd A blf_next) u8 R $)
+  (w8: $ Q → ya_word M A u8 S $)
+  (w9: $ Q → ya_word M (pAdd A blf_final) u8 Z $)
+  (to_finish10: $ (Q ∧ T = pAdd A blf_stack) ∧ R = S → pair bln_finish (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ I $)
+  (to_next_record11: $ (Q ∧ T = pAdd A blf_stack) ∧ ¬ R = S → pair bln_next_record (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ I $)
+  (r12: $ Q ∧ ¬ T = pAdd A blf_stack → ya_area M (yw_sub u40 T u80) u8 $)
+  (o13: $ Q ∧ ¬ T = pAdd A blf_stack → ya_apart (pAdd A blf_top) u8 (yw_sub u40 T u80) u8 $)
+  (to_enter14: $ ((Q ∧ ¬ T = pAdd A blf_stack) ∧ paLT (yw_get M (yw_sub u40 T u80)) Z) ∧ (yi_memory n ∧ (ya_same_but M n (union_class (ym_window (pAdd A blf_item) u8) (union_class (ym_window (pAdd A blf_top) u8) empty_class)) ∧ (ya_word n (pAdd A blf_top) u8 (yw_sub u40 T u80) ∧ ya_word n (pAdd A blf_item) u8 (yw_sub u40 T u80)))) → pair bln_enter (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair n H)) ∈ I $)
+  (r15: $ (Q ∧ ¬ T = pAdd A blf_stack) ∧ ¬ paLT (yw_get M (yw_sub u40 T u80)) Z → ya_area M (yw_sub u40 T u80) (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))) $)
+  (o16: $ (Q ∧ ¬ T = pAdd A blf_stack) ∧ ¬ paLT (yw_get M (yw_sub u40 T u80)) Z → ya_apart (pAdd A blf_top) u8 (pAdd (yw_sub u40 T u80) u8) (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))))) $)
+  (o17: $ (Q ∧ ¬ T = pAdd A blf_stack) ∧ ¬ paLT (yw_get M (yw_sub u40 T u80)) Z → ya_apart (pAdd A blf_current) (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))))) (pAdd (yw_sub u40 T u80) u8) (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))))) $)
+  (to_enter18: $ ((Q ∧ ¬ T = pAdd A blf_stack) ∧ ¬ paLT (yw_get M (yw_sub u40 T u80)) Z) ∧ (yi_memory n ∧ (ya_same_but M n (union_class (ym_window (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))))) u10) (union_class (ym_window (pAdd A blf_item) (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) (union_class (ym_window (pAdd A blf_top) u8) empty_class))) ∧ (ya_word n (pAdd A blf_top) u8 (yw_sub u40 T u80) ∧ (ya_word n (pAdd A blf_current) u8 (yw_get M (yw_sub u40 T u80)) ∧ (ya_word n (pAdd A u20) u8 (yw_get M (pAdd (yw_sub u40 T u80) u8)) ∧ (ya_word n (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u2))))) u8 (yw_get M (pAdd (yw_sub u40 T u80) u10)) ∧ (ya_word n (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) u8 (yw_get M (pAdd (yw_sub u40 T u80) (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) ∧ (ya_word n (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))) u8 (yw_get M (pAdd (yw_sub u40 T u80) u20)) ∧ (ya_word n (pAdd A u40) u8 (yw_get M (pAdd (yw_sub u40 T u80) (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) ∧ (ya_word n (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u4))))) u8 (yw_get M (pAdd (yw_sub u40 T u80) (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) ∧ (ya_word n (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) u8 (yw_get M (pAdd (yw_sub u40 T u80) (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))))) ∧ (ya_word n (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))))) u8 (yw_get M (pAdd (yw_sub u40 T u80) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))) ∧ (ya_word n (pAdd A u80) u8 (yw_get M (pAdd (yw_sub u40 T u80) (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))))))) ∧ (ya_word n (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2)))))) u8 mz ∧ ya_word n (pAdd A blf_item) u8 (pAdd A blf_current))))))))))))))) → pair bln_enter (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair n H)) ∈ I $):
+  $ Q → yi_body P L I F E blb_next M H $;
