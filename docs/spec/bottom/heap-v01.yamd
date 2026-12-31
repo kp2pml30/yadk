@@ -5,9 +5,9 @@
 #section{Heap v01}::
 
 Version 01 of a heap for a bottom, 1 of those possible: the first collector that marks and sweeps, with the allocator of objects below it, and a layout of the objects of #doc-ref("yair/ref") for the
-generic bottom, in raw memory over the pages of #doc-ref("yart/index") (#ref{YT8}). It takes the place of the copying collector in
-#code{libs/yair/yart/heap}. Objects never move in it, which #ref{YR11.3} still allows another one to do. A direction: nothing of it is
-written or proven, and the names are proposed. A word is 8 octets. Terms are those of #doc-ref("yair/core")
+generic bottom, in raw memory over the pages of #doc-ref("yart/index") (#ref{YT8}). It is in
+#code{libs/yair/yart/heap_v01}, tested with 1 real thread. Objects never move in it, which #ref{YR11.3} still allows another one to do. Nothing of it is
+proven, and the names are proposed. A word is 8 octets. Terms are those of #doc-ref("yair/core")
 
 #index-sections
 
@@ -87,7 +87,7 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 			cells of the span at that time, sees a free cell or a whole object. On amd64 a plain store is enough; another machine needs more, which is its lowering's
 		#item
 			The fixed Klasses (#ref{Y2.8}) are in the image, outside of the range of #ref{YH1.1}, each with its header and its shape: the root, whose header names itself, the Klass of plain Klasses
-			(#ref{YR8.8}), and those of #code{code} values, of small integers and of sealed objects, the last 3 with the counts 0. They are in 1 range, so the test of #ref{YH1.2} tells them from #code{code} values. The collector skips them, and their addresses are
+			(#ref{YR8.8}), and those of #code{code} values and of small integers, with the counts 0, and of sealed objects, with 2 slots, as the collector finds slots by the shape. They are in 1 range, so the test of #ref{YH1.2} tells them from #code{code} values. The collector skips them, and their addresses are
 			constants of the program
 			#list(style: "-")
 				#item
@@ -149,9 +149,6 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 			To scan a grey object: #code{scanned} is set, and who has set it shades the word of its header without the low 3 bits and each of
 			its slots, of which the shape of its Klass says how many (#ref{YH2.3}). The slots are read 1 word at a time, atomically, so the value is 1 that was written (#ref{Y9.6})
 		#item: Octets are never read by the collector
-		#item
-			Proposed: 2 bitmaps in the header of the span take the place of the 2 bits, 1 bit per cell. Then no header of an object is written by the collector, and
-			#ref{YH5.4} and #ref{YH9.3} read words of bits and no cells
 
 #section{Queue}
 	#list(indexed: #t)
@@ -186,8 +183,10 @@ written or proven, and the names are proposed. A word is 8 octets. Terms are tho
 			Each time a span comes out of the queue, a cell of it has become grey since the last time. So it comes out at most as often as
 			it has cells
 		#item
-			Known cost: a span of many cells whose objects are reached 1 by 1 is gone through once for each. #ref{YH4.6} makes each
-			of these a few words
+			A thread keeps what it shades while it scans in a buffer of its own state, 56 KiB made with the thread, and scans it next. When it is full, spans go to the queue as above. So a list costs the same in any order, and a collection never asks
+			for memory
+		#item
+			Known cost: a span of many cells whose objects are reached 1 by 1 from roots, by writes or with a full buffer is gone through once for each
 
 #section{Phases}
 	#list(indexed: #t)
