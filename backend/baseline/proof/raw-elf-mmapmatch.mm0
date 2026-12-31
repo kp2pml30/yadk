@@ -1,0 +1,22 @@
+import "raw-elf-rwmatch.mm0";
+import "raw-elf-mmapeffect.mm0";
+
+--| The incoming edge supplies the length, not the choice of address
+theorem rbe_invertMmap (W L M: class) (s u g d c e t n i x a j: set) {k: set}:
+  $ (s = ym_state g d c e t n i ∧ related (ym_step W L M) s u) ∧ i = yb_let x (linux_amd64_mmap a) j →
+    ∃ k yb_at g a (yb_bv u40) k $;
+
+theorem rbe_liftMmap (W L M: class) (s u g d c e t n i x a j: set):
+  $ (s = ym_state g d c e t n i ∧ i = yb_let x (linux_amd64_mmap a) j) ∧
+    ym_mmap_step g d c e t n x (linux_amd64_mmap a) j u → related (ym_step W L M) s u $;
+
+--| Every machine outcome has an empty event and a matching step from the same source
+theorem rbe_matchMmap (W L N V: class) (s g d c e t n i x a j m k pc R K: set) {o l c2 s2 k2 m2 r u: set}:
+  $ ((s = ym_state g d c e t n i ∧ i = yb_let x (linux_amd64_mmap a) j) ∧
+    (yb_at g a (yb_bv u40) k ∧ pNat k)) ∧
+    ((abl_atSys N V m pc K ∧ pNat N) ∧ ((x_reg R x_rax = Tb1 u4 ∧ elf_mmapAsk R) ∧ x_reg R x_rsi = k)) →
+    (∃ o pr (elf_state pc R K) o ∈ elf_regStep N) ∧
+    ∀ o (pr (elf_state pc R K) o ∈ elf_regStep N → ∃ l ∃ c2 (o = pr l c2 ∧
+      ∃ s2 ∃ k2 ∃ m2 (abl_back N V pc R K c2 s2 k2 m2 ∧ (l = mz ∧
+        ∃ r (r = x_reg s2 x_rax ∧ (linux_amd64_mmapRel m k r m2 ∧
+          ∃ u (related (ym_step W L m) s u ∧ rbe_mmapEffect g d c e t n x j a k r m m2 u))))))) $;
