@@ -87,4 +87,19 @@
 				(o #"(pNat X ∧ pNat V) ∧ paLT X (ms V) → ¬ paLT V X ∧ ¬ paLT X mz" (by lia :cert (((1 1)) #false)))
 				(c #"ms V = C → (paLT X (ms V) ↔ paLT X C)" (by congr))
 				(z #"pNat mz" pZeroNat)
-				(by taut o c z n s b h (yb_bits W X) (ya_range X mz V))))))
+				(by taut o c z n s b h (yb_bits W X) (ya_range X mz V))))
+		(theorem F pub yz_range_gt ((Q wff) (X L U C V class) (n #"pNat C") (s #"ms C = V") (x #"Q → ya_range X L U") (h #"Q → paLT C X")) #"Q → ya_range X V U"
+			(proof
+				(o #"(pNat X ∧ pNat C) ∧ paLT C X → ¬ paLT X (ms C)" (by lia :cert ((1 1))))
+				(c #"ms C = V → (paLT X (ms C) ↔ paLT X V)" (by congr))
+				(d #"ms C = V → (pNat (ms C) ↔ pNat V)" (by congr))
+				(m #"pNat C → pNat (ms C)" pSuccNat)
+				(by taut o c d m n s x h (ya_range X L U) (ya_range X V U))))
+		(theorem F pub yz_range_le ((Q wff) (X L U C class) (n #"pNat C") (x #"Q → ya_range X L U") (h #"Q → ¬ paLT C X")) #"Q → ya_range X L C"
+			(proof (by taut n x h (ya_range X L U) (ya_range X L C))))
+
+		(theorem F pub yz_add_zero ((Q wff) (R class) (n #"Q → pNat R")) #"Q → pAdd R mz = R" (proof (z #"pNat R → pAdd R mz = R" pAdd0) (by taut z n)))
+
+		# --Arms that no run takes
+		(theorem F pub yz_absurd ((A B C wff) (h #"A → B")) #"A ∧ ¬ B → C" (proof (by taut h)))
+		(theorem F pub yz_absurd_no ((A B C wff) (h #"A → ¬ B")) #"A ∧ B → C" (proof (by taut h)))))

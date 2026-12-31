@@ -71,6 +71,7 @@
 				(s #"yb_bits u40 W → (is_set u40 ∧ is_set W) ∧ (pNat u40 ∧ pNat W)" yz_sets)
 				(d #"yw_target P L S B W → yb_bits u40 W ∧ yi_block P L S W" yw_target_is)
 				(by taut r s d hs a t h (yz_is G A u40 W))))
+		(theorem F pub yz_set_jump_ind ((X A class)) #"is_set (yb_jumpInd X A)" (proof ym_pair_set))
 		(theorem F pub yz_jump_ind ((Q wff) (P L I F X A G M H S B V W class) (hx #"is_set X") (ha #"is_set A") (x #"Q → yz_code G X S W") (t #"Q → yw_target P L S B W")
 				(v #"Q → yz_vals G A V S") (h #"Q → pair B (pair V (pair M H)) ∈ I"))
 			#"Q → yi_body P L I F G (yb_jumpInd X A) M H"
@@ -228,17 +229,19 @@
 				(b #"(∃ z ((bytes_seq z K ∧ yi_got K z I E) ∧ N = seq_write M R z K)) → yi_result K I" (!! eex z a))
 				(c #"yw_got M R K N I E → yi_result K I" b)
 				(by taut r c k h)))
-		(theorem F pub yz_error_range ((Q wff) (R C D class) (c #"pNat C ∧ pNat D") (e #"pAdd C (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) = word_mod64")
-				(d #"ms D = word_mod64") (h #"Q → linux_amd64_error R"))
+		(theorem F pub yz_error_range ((Q wff) (R C D class) (c #"pNat C ∧ pNat D") (e #"pAdd C (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) = u10000000000000000")
+				(d #"ms D = u10000000000000000") (h #"Q → linux_amd64_error R"))
 			#"Q → ya_range R C D"
 			(proof
+				(e1 #"pAdd C (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) = word_mod64" e)
+				(d1 #"ms D = word_mod64" d)
 				(n #"pNat (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))" yz_errors)
 				(s #"ms (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) = u1000" yz_errors_end)
 				(o #"((pNat C ∧ pNat (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))) ∧ (ms (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) = u1000 ∧ pAdd C (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) = word_mod64)) ∧ linux_amd64_error R → pNat R ∧ (paLT R word_mod64 ∧ ¬ paLT R C)"
 					yz_error_word)
 				(b #"(pNat R ∧ pNat D) ∧ paLT R (ms D) → ¬ paLT D R" ya_below_top)
 				(x #"ms D = word_mod64 → (paLT R (ms D) ↔ paLT R word_mod64)" (by congr))
-				(by taut n s o b x c e d h (ya_range R C D))))
+				(by taut n s o b x c e1 d1 h (ya_range R C D))))
 		(theorem F yz_fresh_end () #"pNat u800000000000" (bkM-nat (expt 2 47)))
 		(theorem F pub yz_fresh_range ((Q wff) (M K N I class) (k #"Q → yb_bits u40 K") (h #"Q → yw_fresh M K N I")) #"Q → ya_range I mz u800000000000"
 			(proof

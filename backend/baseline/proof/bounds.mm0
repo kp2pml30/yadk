@@ -14,3 +14,9 @@ theorem yz_range_sub (Q: wff) (W X K L U A B: class) (n: $ pNat A ∧ pNat B $) 
   (x: $ Q → ya_range X L U $) (b: $ Q → yb_bits W X $) (k: $ Q → yb_bits W K $): $ Q → ya_range (yw_sub W X K) A B $;
 --| A hypothesis that is a comparison with a constant, as a range
 theorem yz_range_below (Q: wff) (W X C V: class) (n: $ pNat V $) (s: $ ms V = C $) (b: $ Q → yb_bits W X $) (h: $ Q → paLT X C $): $ Q → ya_range X mz V $;
+theorem yz_range_gt (Q: wff) (X L U C V: class) (n: $ pNat C $) (s: $ ms C = V $) (x: $ Q → ya_range X L U $) (h: $ Q → paLT C X $): $ Q → ya_range X V U $;
+theorem yz_range_le (Q: wff) (X L U C: class) (n: $ pNat C $) (x: $ Q → ya_range X L U $) (h: $ Q → ¬ paLT C X $): $ Q → ya_range X L C $;
+theorem yz_add_zero (Q: wff) (R: class) (n: $ Q → pNat R $): $ Q → pAdd R mz = R $;
+--| Arms that no run takes
+theorem yz_absurd (A B C: wff) (h: $ A → B $): $ A ∧ ¬ B → C $;
+theorem yz_absurd_no (A B C: wff) (h: $ A → ¬ B $): $ A ∧ B → C $;
