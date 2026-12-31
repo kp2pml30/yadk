@@ -1,0 +1,10 @@
+import "regs-entry.mm0";
+import "../../amd64-baseline/proof/enterat.mm0";
+
+--| The places that a block starts with: the name `J` + 1 is in the register `J` of the table while there is one and it is a parameter
+theorem rl_place_none (X: class): $ sx_isNat X → bl_place sx_noPlace X = sx_pCell $;
+theorem rl_enter_seats (M A T X J: class): $ ((sx_isList sxt_BTy T ∧ rl_order_ok M A) ∧ sx_isNat X) ∧ (pNat J ∧ natv X = ms J) →
+  (¬ (paLT J (natv (list_len T)) ∧ paLT J (Tb0 (Tb0 (Tb1 u1)))) → bl_place (sx_arg1 (bl_enter T)) X = sx_pCell) ∧
+  (paLT J (natv (list_len T)) ∧ paLT J (Tb0 (Tb0 (Tb1 u1))) →
+    (sx_head (bl_place (sx_arg1 (bl_enter T)) X) = sym_pReg ∧ natv (sx_arg1 (bl_place (sx_arg1 (bl_enter T)) X)) = rl_ordered M A J) ∧ paLT (rl_ordered M A J) u10) $;
+theorem rl_enter_zero (M A T X: class): $ ((sx_isList sxt_BTy T ∧ rl_order_ok M A) ∧ sx_isNat X) ∧ natv X = mz → bl_place (sx_arg1 (bl_enter T)) X = sx_pCell $;
