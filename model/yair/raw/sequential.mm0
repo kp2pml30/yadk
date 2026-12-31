@@ -1,5 +1,7 @@
 import "simulate.mm0";
 import "cutinduction.mm0";
+import "traceunique.mm0";
+import "tracethread.mm0";
 
 --| A run of 1 thread without reuse or loose accesses reaches the same state and trace sequentially
 theorem yq_sequential (P L M G: class) (t b s: set) {m h: set} (hm: $ is_set M $):
@@ -11,3 +13,8 @@ theorem yq_sequential (P L M G: class) (t b s: set) {m h: set} (hm: $ is_set M $
 theorem yq_converse (P M: class) (L t b s m h: set) (hm: $ is_set M $):
   $ ym_wf P (adjoin_class empty_class (pair t b)) M ∧ yb_layout P L → yq_at P L b M s m h →
     h ∈ ym_traces P (adjoin_class empty_class (pair t b)) M ∨ ym_ub P (adjoin_class empty_class (pair t b)) M $;
+
+--| Without undefined behaviour the traces of 1 thread are exactly its sequential traces
+theorem yq_trace_iff (P M: class) (t b h: set) {l s m: set} (hm: $ is_set M $):
+  $ ym_wf P (adjoin_class empty_class (pair t b)) M → ¬ ym_ub P (adjoin_class empty_class (pair t b)) M →
+    (h ∈ ym_traces P (adjoin_class empty_class (pair t b)) M ↔ ∃ l ∃ s ∃ m (yb_layout P l ∧ yq_at P l b M s m h)) $;
