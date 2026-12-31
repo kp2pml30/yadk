@@ -8,7 +8,7 @@
 		(only (logic nat peano logic cong) congr-lemmas)
 		(only (model yair raw bodies) stated)
 		(prefix (only (backend baseline proof contracts) F) backend/baseline/proof/contracts:))
-	(export F not-below field-at place-at ring-at apart outs in-arena field-area block-steps then-steps)
+	(export F not-below field-at place-at ring-at apart outs in-arena field-area word-bits block-steps-to block-steps then-steps)
 	(begin
 		(define F (unit "backend/baseline/proof/regs-calls"))
 		(import-unit F backend/baseline/proof/contracts:F)
@@ -45,17 +45,18 @@
 		(theorem F rl_3_2 ((A B C class)) #"yb_bits u40 B → yz_is (rl_3 A B C) u2 u40 B" `(ax_mp ,(argument 2) yp_is))
 		(theorem F rl_3_3 ((A B C class)) #"yb_bits u40 C → yz_is (rl_3 A B C) (Tb1 u1) u40 C" `(ax_mp ,(argument 3) yp_is))
 		(theorem F rl_3_set ((A B C class)) #"is_set (rl_3 A B C)" `(yz_set_from1 ,(set-list 3 'ym_pair_set)))
-		(define (types-of k) (cat "(sxd_from1 " (foldr (λ (i s) (cat "(sxd_cons (yb_bv u40) " s ")")) "mz" (iota 0 1 k)) ")"))
+		(define (types-of widths) (cat "(sxd_from1 " (foldr (λ (w s) (cat "(sxd_cons (yb_bv " w ") " s ")")) "mz" widths) ")"))
 		(define types-set
 			(λ (k) `(yz_set_from1 ,(set-list k 'ym_pair_set))))
 
-		# The last steps of the contract of the block NAME, number N, with K parameters: it is in IN by INSIDE, and `y` walks through it in M from the arguments ARGS
-		(define (block-steps name n k args args-set in inside m)
-			(define until (cat "(yk_until P L " in " E J)"))
+		# The last steps of the contract of the block NAME, number N, with parameters of WIDTHS: it is in IN by INSIDE, and `y` walks through it in M from the arguments ARGS to TARGET
+		(define (block-steps-to target name n widths args args-set in inside m)
+			(define k (length widths))
+			(define until (cat "(yk_until P L " in " E " target ")"))
 			(define body (cat "blb_" name))
 			(define at (cat "yp_at bln_" name " " args " " m " H"))
 			(define said (cat "yi_env " args " ∧ yi_memory " m " → yk_body P L " until " E " args " " body " " m " H"))
-			(define has (cat "pr bln_" name " (pr " (types-of k) " " body ") ∈ P"))
+			(define has (cat "pr bln_" name " (pr " (types-of widths) " " body ") ∈ P"))
 			`((k9 ,(cat "yi_body P L " until " E " args " " body " " m " H → yk_body P L " until " E " args " " body " " m " H") yk_of_safe)
 				(p9 ,(cat "blb_has P → " has) ,(string->symbol (cat "blb_at_" name)))
 				(i9 ,(cat at " ∈ " in) ,inside)
@@ -63,6 +64,8 @@
 					(yk_until_block (ax_mp ,(bkM-nat n) yn_number) ,args-set ,(types-set k) ym_pair_set))
 				(e9 #"yw_links P L → yi_env P" yp_links)
 				(by taut has l hm y k9 p9 i9 u9 e9)))
+		# the same with K parameters that are words
+		(define (block-steps name n k args args-set in inside m) (block-steps-to "J" name n (map (λ (i) "u40") (iota 0 1 k)) args args-set in inside m))
 
 		# `then`: X, from where runs through IN reach where those through OUT reach J, reaches J through OUT, of which IN is a part by PART
 		(define (then-steps part in out x)
