@@ -21,7 +21,7 @@ runs() { limited "$@" </dev/null || fail "exit $? of $(basename "${*: -1}")"; }
 program() {
 	local name=$1 records
 	"$lisp" -I elab -I . frontend/myair/main.scm "$2" >"$dir/$name.yair"
-	"$lisp" -I elab -I . libs/yair/yart/heap/tests/records.scm "$dir/$name.yair" none "$dir/$name.1"
+	"$lisp" -I elab -I . backend/baseline/tests/encode.scm "$dir/$name.yair" none "$dir/$name.1"
 	to 0 "$dir/$name.1" "$dir/$name"
 	runs "$dir/$name"
 	to 3 "$dir/$name.1" "$dir/$name.wasm"

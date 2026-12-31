@@ -30,7 +30,7 @@ made() {
 	local h=$2 to=0 name=$dir/$1-$2 host=()
 	[[ $h == none ]] || h=$dir/$1-$2.yair
 	[[ $1 != wasip1 ]] || { to=3; host=(wasip1); }
-	"$lisp" -I elab -I . $yart/heap/tests/records.scm "$dir/$1.yair" "$h" "$name.1" "${host[@]}"
+	"$lisp" -I elab -I . backend/baseline/tests/encode.scm "$dir/$1.yair" "$h" "$name.1" "${host[@]}"
 	{ head -c 24 "$name.1"; printf '%b' "\\x0$to"; tail -c +26 "$name.1"; } | "$baseline" >"$name"
 	chmod +x "$name"
 }

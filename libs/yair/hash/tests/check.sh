@@ -27,7 +27,7 @@ build records "$dir/run.yair" "$dir/records"
 "$baseline" <"$dir/records" >"$dir/run"
 chmod +x "$dir/run"
 # with the collector, as a module without one keeps all memory for objects, and nothing is left for `mmap`
-"$lisp" -I elab -I . libs/yair/yart/heap/tests/records.scm "$dir/run.yair" libs/yair/yart/heap_v01/wasip1.yair "$dir/records"
+"$lisp" -I elab -I . backend/baseline/tests/encode.scm "$dir/run.yair" libs/yair/yart/heap_v01/wasip1.yair "$dir/records"
 { head -c 24 "$dir/records"; printf '\x03'; tail -c +26 "$dir/records"; } | "$baseline" >"$dir/run.wasm"
 if [[ $what == speed ]]; then
 	echo "ELF:" && check speed "$dir/run"

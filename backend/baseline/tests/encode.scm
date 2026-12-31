@@ -1,6 +1,6 @@
 # The YAIR text IN, a program with objects, as records of rank 1 for the baseline compiler, with the collector of the text HEAP, or `none`. `wasip1` is for a program with
 # that dialect
-# Usage: records.scm IN HEAP OUT [wasip1]
+# Usage: encode.scm IN HEAP OUT [wasip1]
 (import (owl toplevel) (ya sys) (only (backend baseline tests seal) read-with-seals) (only (backend baseline tests host) wasip1-text wasip1-data)
 	(backend baseline tests records) (backend baseline tests heap))
 

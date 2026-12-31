@@ -15,7 +15,7 @@ if [[ -z ${2:-} ]]; then
 	chmod +x "$baseline"
 fi
 expand "$dir/run.yair" libs/yair/bigint/tests/run.myair libs/yair/bigint/digits.myair
-"$lisp" -I elab -I . libs/yair/yart/heap/tests/records.scm "$dir/run.yair" none "$dir/records"
+"$lisp" -I elab -I . backend/baseline/tests/encode.scm "$dir/run.yair" none "$dir/records"
 "$baseline" <"$dir/records" >"$dir/run"
 chmod +x "$dir/run"
 got=0

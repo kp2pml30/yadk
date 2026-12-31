@@ -20,7 +20,7 @@ for p in objects tight klass seal smallint; do expand "$dir/$p.yair" $tests/$p.m
 expand "$dir/kept.yair" "$dir/kept.myair"
 
 # PROGRAM HEAP: the records as $dir/PROGRAM-HEAP
-records() { "$lisp" -I elab -I . $yart/heap/tests/records.scm "$dir/$1.yair" "$dir/$2.yair" "$dir/$1-$2"; }
+records() { "$lisp" -I elab -I . backend/baseline/tests/encode.scm "$dir/$1.yair" "$dir/$2.yair" "$dir/$1-$2"; }
 to() { { head -c 24 "$2"; printf '%b' "\\x0$1"; tail -c +26 "$2"; } | "$compiler" >"$3" 2>"$dir/err" || fail "$(basename "$2") with the output $1 is refused: $(<"$dir/err")"; }
 # STATUS COMMAND ...
 ends() {
@@ -67,9 +67,19 @@ for name in eqv strings symbols; do
 	limited_to 1G 60 "$dir/$name" | cmp - "$programs/$name.out" || fail "$name.scm: other output"
 	limited_to 1G 60 "$wasmtime" "$dir/$name.wasm" | cmp - "$programs/$name.out" || fail "$name.scm as a module: other output"
 done
+made files linux_amd64-often "$dir/files"
+mkdir "$dir/in"
+: >"$dir/in/closed"
+chmod 0 "$dir/in/closed"
+(cd "$dir/in" && printf 'from stdin' | limited_to 1G 60 "$dir/files" 2>/dev/null) | cmp - $programs/files.out || fail "files.scm: other output"
+for h in none "$dir/linux_amd64-often.yair"; do
+	YA_ELAB=$lisp BASELINE=$compiler HEAP=$h backend/baseline/lisp.sh $tests/arithmetic.scm "$dir/arithmetic" 2>"$dir/err" || fail "arithmetic: $(<"$dir/err")"
+	limited_to 1G 60 "$dir/arithmetic" >"$dir/arithmetic-$(basename "$h")" || fail "arithmetic.scm: exit $?"
+done
+cmp "$dir/arithmetic-none" "$dir/arithmetic-linux_amd64-often.yair" || fail "arithmetic.scm: other output than without a collector"
 # about 18 GiB of objects
 made garbage linux_amd64 "$dir/garbage"
 [[ $(limited_to 64M 120 "$dir/garbage") == "all is what it was" ]] || fail "garbage.scm: exit $? or other output"
 made garbage wasip1 "$dir/garbage.wasm" --wasm
 [[ $(limited_to 256M 120 "$wasmtime" "$dir/garbage.wasm") == "all is what it was" ]] || fail "garbage.scm as a module: exit $? or other output"
-echo "baseline: 6 programs with objects and 4 of the Lisp with the collector, as ELFs and modules: OK"
+echo "baseline: 6 programs with objects and 6 of the Lisp with the collector, as ELFs and modules: OK"
