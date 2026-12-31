@@ -70,10 +70,18 @@
 		(theorem F bwd_mmapFresh ((B M C class) (bound i b j set)) #"bwd_mem B M /\ bytes_at M i b -> ~ seq_win (w32_len B) C i"
 			(let ((seq `(Lsyl ,octets-of anl)))
 				`(Lsyl (!! bwd_winNot j) (iand (Lsyl seq_nat ,seq) (Lsyl anr (Lsyl anl (Lmpd (Lsyl anl (Lmpd anr (Lsyl (!! bwd_memOf i b) anl))) (Lsyl seq_bound ,seq))))))))
+		# A page of the module is 16 pages of Linux
+		(theorem F bwd_pageScale ((P class)) "pNat P -> pMul P u10000 = pMul u1000 (pMul u10 P)" (proof (by lia)))
+		(theorem F bwd_pageOf ((B P class) (bound j set)) "w32_memPages B P -> linux_amd64_page (w32_len B)"
+			(let ((nP '(Lsyl anrl anl)))
+				`(!! opsUseNat j (sylc pMulNat (La1i ,(lia-nat 16)) ,nP)
+					(Lsyl (!! iex j) (iand (Lsyl indNatCv anrl)
+						(mEqTrd anlr (mEqTrd (Lsyl bwd_pageScale ,(old nP)) (Lsyl Tmuleq2 (opsSym anrr)))))))))
 		(theorem F pub bwd_mmapHere ((B M C class))
 			(s #"(bwd_mem B M /\ pNat C) /\ ~ paLT u800000000000 (pAdd (w32_len B) C) -> linux_amd64_mmapRel M C (w32_len B) " mapped)
-			(let ((nL `(Lsyl seq_nat (Lsyl ,octets-of ,(pth 'anl 'anl)))))
-				(named `(orrd (iand (iand ,nL anr) (iand (!! iald i (!! iald b (exp (Lsyl (!! bwd_mmapFresh i b j) (iand ,(old (pth 'anl 'anl)) anr))))) ,same))))))
+			(lets ((mem (pth 'anl 'anl)) (nL `(Lsyl seq_nat (Lsyl ,octets-of ,mem)))
+					(aligned `(Lsyl (!! eex p (!! bwd_pageOf j1)) (Lsyl anrl ,mem))))
+				(named `(orrd (iand (iand (iand ,nL ,aligned) anr) (iand (!! iald i (!! iald b (exp (Lsyl (!! bwd_mmapFresh i b j) (iand ,(old mem) anr))))) ,same))))))
 		(theorem F bwd_twelveLow () "paLT (Tb0 (Tb0 (Tb1 u1))) u1000" (proof (by lia :cert ())))
 		(theorem F pub bwd_mmapNone ((M C E class)) #"pNat E /\ pAdd E (Tb0 (Tb0 (Tb1 u1))) = word_mod64 -> linux_amd64_mmapRel M C E M"
 			(let ((is '(mEqTrd anr (Lsyl anr anlr))))
