@@ -8,7 +8,7 @@
 		(only (backend amd64-bootstrap proof sx lits) nat suc add mul)
 		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
 		(prefix (only (backend baseline proof regs-parts) F) backend/baseline/proof/regs-parts:))
-	(export F)
+	(export F numeral literal num chain bytes sets value-of byte-lit sum-to total sum-steps octet k72 w64)
 	(begin
 		(define F (unit "backend/baseline/proof/regs-emits"))
 		(import-unit F backend/baseline/proof/regs-parts:F)

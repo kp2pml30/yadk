@@ -1,0 +1,21 @@
+import "regs-emits.mm0";
+
+--| The words of the other instructions: REX, an opcode, ModRM and what is behind them. `X` and `Y` are the registers `D` and `E`, `O` the opcode
+def rl_op (Z O D E T: class): class = $ sx_Cons (bl_rex Z E) (sx_Cons O (sx_Cons (bl_modrm (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z)))))))) D E) T)) $;
+def rl_op_can (X Y Z O D E C: class): wff = $ ((abl_num D ∧ X = natv D) ∧ (abl_num E ∧ Y = natv E)) ∧ (abl_num Z ∧ (O ∈ abs_byte ∧ C = pMul (natv O) u100)) $;
+--| `op X, Y`
+theorem rl_op_registers (X Y O D E C: class): $ rl_op_can X Y D O D E C →
+  rl_starts u8 (yw_add u40 (yw_add u40 (yw_add u40 (yw_add u40 (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (yw_shl u40 u2 (yw_lshr u40 (Tb1 u1) X))) (yw_lshr u40 (Tb1 u1) Y)) C)
+    (pMul (pAdd (pAdd (pMul (yw_trunc u40 (Tb1 u1) X) u8) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))) (yw_trunc u40 (Tb1 u1) Y)) u10000)) (Tb1 u1) (rl_op D O D E sx_Nil) $;
+--| The same where `Y` is known to be below 8
+theorem rl_op_known (X Y O D E C: class): $ rl_op_can X Y D O D E C ∧ abl_hi E = mz →
+  rl_starts u8 (yw_add u40 (yw_add u40 (yw_add u40 (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (yw_shl u40 u2 (yw_lshr u40 (Tb1 u1) X))) C)
+    (pMul (pAdd (pAdd (pMul (yw_trunc u40 (Tb1 u1) X) u8) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))) (yw_trunc u40 (Tb1 u1) Y)) u10000)) (Tb1 u1) (rl_op D O D E sx_Nil) $;
+--| An operation `X` of the register `Y`, and with the octets of `T` behind it
+theorem rl_op_group (X Y Z O D E C: class): $ rl_op_can X Y Z O D E C ∧ abl_hi Z = mz →
+  rl_starts u8 (yw_add u40 (yw_add u40 (yw_add u40 (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (yw_lshr u40 (Tb1 u1) Y)) C)
+    (pMul (pAdd (pAdd (pMul (yw_trunc u40 (Tb1 u1) X) u8) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))) (yw_trunc u40 (Tb1 u1) Y)) u10000)) (Tb1 u1) (rl_op Z O D E sx_Nil) $;
+theorem rl_op_behind (X Y Z O D E C U T N I S: class) (i: $ ms (ms (ms N)) = I $):
+  $ (rl_op_can X Y Z O D E C ∧ abl_hi Z = mz) ∧ (((pNat T ∧ paLT T u100000000) ∧ U = pMul T u1000000) ∧ rl_starts (Tb1 u2) T N S) →
+  rl_starts u8 (yw_add u40 (yw_add u40 (yw_add u40 (yw_add u40 (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (yw_lshr u40 (Tb1 u1) Y)) C)
+    (pMul (pAdd (pAdd (pMul (yw_trunc u40 (Tb1 u1) X) u8) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))) (yw_trunc u40 (Tb1 u1) Y)) u10000)) U) I (rl_op Z O D E S) $;
