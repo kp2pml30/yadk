@@ -1,0 +1,6 @@
+import "raw-elf-code.mm0";
+
+--| The jump has one outcome: no event, PC `w` and the same registers and memory
+theorem rbe_transfer (N V: class) (p q t w: set) {u: set}:
+  $ abl_jumps N V p q t w → pr (elf_state p q t) (pr mz (elf_state w q t)) ∈ elf_regStep N ∧
+    ∀ u (pr (elf_state p q t) u ∈ elf_regStep N → u = pr mz (elf_state w q t)) $;
