@@ -377,6 +377,10 @@
 		(in-bottom 6 '(125 3 0 2 1 1 1 9)) (in-bottom 6 '(125 4 0 2 1 1 1 9)) (in-bottom 6 '(125 8 0 2 1 1 3 9)) (in-bottom 6 '(126 3 0 2 1 1 0 1)) (in-bottom 6 '(126 1 0 2 1 1 0 1))
 		(in-body-of-objects 6 '(128 3 0 2 1 1 1 9)) (in-body-of-objects 6 '(129 4 0 2 1 1 0 1))))
 # more of them, as `list` takes at most 256
+(define (in-the-widest r)
+	(cons '(5 5) (raw-records 3 1
+		(list '(37 0 0 0 0 0 0 0) '(38 64 0 1 0 0 0 1) (append '(57 0 4093 0 1 0 0 0) (map (λ (_) 1) (iota 0 1 4093)))
+			(append '(37 0 4093 0 1 0 0 0) (wide 4093)) r '(59 0 0 0 1 0 0 0) '(37 0 1 0 2 0 0 0 64) '(59 0 0 0 1 0 0 0)))))
 (define odd-objects
 	(list
 		# objects: ops of another rank, a 2nd name that is too high, no such way to count the octets of an access
@@ -386,6 +390,16 @@
 		# the image: no such entry, a shape for a fixed one, none for another one, and 2 for 1
 		(in-bottom 8 '(140 0 0 2 512 0 0 8)) (in-bottom 8 '(140 0 0 2 1 0 0 8)) (in-bottom 8 '(140 0 0 2 8 0 0 0))
 		(cons '(4 8) (raw-records 1 0 (list '(0 0 0 0 0 0 0 0) '(1 64 0 1 0 0 0 1) '(140 0 0 2 8 0 0 8) '(140 0 0 2 8 0 0 9) '(22 0 0 0 1 0 0 0))))
+		# the collector's block takes the entry that a new object with 1 slot and 8 octets gets, for another shape
+		(cons '(10 8) (heaped 4 (raw-records 24 1
+			(append
+				(list '(37 0 0 0 0 0 0 0) '(57 0 0 0 2 0 0 0) '(0 0 0 0 1 0 0 0) '(140 0 0 2 8 0 0 5) '(1 64 0 1 0 0 0 1) '(22 0 0 0 1 0 0 0)
+					'(37 0 0 0 2 0 0 0) '(38 64 0 1 0 0 0 1) '(38 64 0 2 0 0 0 8) '(79 0 0 1 2 3 0 0) (list 37 0 1 0 3 0 0 0 any) '(38 64 0 2 0 0 0 0) '(59 0 0 0 2 0 0 0))
+				(a-heap 4)))))
+		# names from 4093 on, which the lowering uses in the middle of a body: new ones, and the last one of 4093 parameters
+		(in-body-of-objects 5 '(38 64 0 4093 0 0 0 7)) (in-body-of-objects 5 '(77 8 0 4093 1 1 0 0)) (in-body-of-objects 5 '(131 0 0 4093 1 0 0 0))
+		(in-the-widest '(59 0 0 0 4093 0 0 0)) (in-the-widest '(40 64 0 1 1 4093 0 0)) (in-the-widest '(57 0 1 0 2 0 0 0 4093)) (in-the-widest '(58 0 1 0 1 0 0 0 4093))
+		(in-the-widest '(53 0 1 1 1 1 1 0 4093))
 		# the compiler's own op for the start
 		(cons '(1 2) (raw-records 2 1 (list '(80 0 0 0 0 0 0 0) '(37 0 0 0 0 0 0 0) '(38 64 0 1 0 0 0 1) '(59 0 0 0 1 0 0 0))))
 		(cons '(4 6) (raw-records 2 0 (list '(0 0 0 0 0 0 0 0) '(1 64 0 1 0 0 0 1) '(20 0 1 0 1 0 0 0 1) (list 0 0 1 0 1 0 0 0 any) '(3 64 0 2 1 1 0 0) '(22 0 0 0 2 0 0 0))))))

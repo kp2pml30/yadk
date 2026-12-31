@@ -290,7 +290,7 @@
 (define bad-order 3)
 # a block that is not there, or is there twice; in rank 2 a start, a lambda or a frame with the number of one of the runtime's blocks
 (define bad-block 4)
-# a name that is not below `names`; in rank 1, 0 or one of the last 2, for `op-new` of the last 3, or 6 with a collector; in rank 2, one that
+# a name that is not below `names`; in rank 1, one of the last 3, 0 for a new one, and for `op-new` one of the last 6 with a collector; in rank 2, one that
 # is not set, or that isn't the next one or below 4086
 (define bad-name 5)
 # an operand's width that isn't that of the op; a width that is not 1 to 64, though a parameter may have more; an access of octets other than 1, 2, 4 or 8
@@ -334,6 +334,11 @@
 # else it is refused for the reason WHY
 (macro (wanted c why) (unless c (jump refused (A why))))
 (macro (a-name x) (wanted (< x names) bad-name))
+# X is word I of the item's list. One of a higher rank is `shift` or more, and not the last name, which is `scratch` in rank 1
+(macro (a-name-in-the-list x i)
+	(if (if (< i (item front)) 1 (= (item shift) 0))
+		(a-name x)
+		(wanted (< (- x (item shift)) (- (- names 1) (item shift))) bad-name)))
 (macro (a-width n) (wanted (< (- n 1) 64) bad-width))
 (macro (an-access n) (wanted (if (<= (- n 1) 1) 1 (if (= n 4) 1 (= n 8))) bad-width))
 # The orders of memory as numbers, those of `model/memory/exec`: 0 `na`, 1 `rlx`, 2 `acq`, 3 `rel`, 4 `acq_rel`, 5 `sc`. 1 bit for each that the op can have

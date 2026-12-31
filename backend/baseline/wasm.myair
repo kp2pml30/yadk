@@ -305,7 +305,7 @@
 	(loop host-operands ((i 0))
 		(when (< i (item e))
 			(let x (item-word i))
-			(a-name x)
+			(a-name-in-the-list x i)
 			(call get-name (A x))
 			# the rights of path_open, the offset of fd_seek and the cookie of fd_readdir have 64 bits
 			(unless (if (= f 3) (< (- i 5) 2) (if (= f 6) (= i 1) (if (= f 11) (= i 3) (const 1 0)))) (emit #xA7 1))
@@ -442,8 +442,7 @@
 	(loop give ((i 0))
 		(when (< i (item e))
 			(let x (item-word i))
-			(a-name x)
-			(wanted (if (< i (item front)) 1 (>= x (item shift))) bad-name)
+			(a-name-in-the-list x i)
 			(call get-name (A x))
 			(give (+ i 1))))
 	(return))

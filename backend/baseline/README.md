@@ -24,18 +24,18 @@ and from the root of the repository
 
 prints
 
-	336392 octets of records to 180679 octets of ELF in 3.070 ms
+	714776 octets of records to 324232 octets of ELF in 3.870 ms
 	Hello, world!
 
-The time is that of the baseline alone, with its start and all input and output; the middle one of 7 runs, 3.0 to 3.5 ms. The program, its library, the runtime and the
+The time is that of the baseline alone, with its start and all input and output; the middle one of 7 runs, 3.7 to 4.5 ms. The program, its library, the runtime and the
 [collector](../../libs/yair/yart/heap_v01/README.md) are all in there. The first run also builds the compiler as the file `BASELINE`, which takes about 20 s; delete that file when the sources change.
-`example/lisp/queens.scm` works as well. With `HEAP=none` there is no collector: `hello` has 98943 octets then, and memory only grows.
+`example/lisp/queens.scm` works as well. With `HEAP=none` there is no collector: `hello` has 225928 octets then, and memory only grows.
 
 With `--wasm` in front of the other arguments it is a module, with the runtime for WASIp1, to run as `wasmtime /tmp/hello.wasm`:
 
-	367992 octets of records to 131020 octets of WASM in 3.189 ms
+	753064 octets of records to 222218 octets of WASM in 3.407 ms
 
-That is the middle one of 7 runs too, 2.5 to 3.5 ms. Without a collector it has 75617 octets.
+That is the middle one of 7 runs too, 3.4 to 3.7 ms. Without a collector it has 149832 octets.
 
 `wasmtime --dir=. FILE.wasm` lets a module use the files of the current directory. Paths are as in wasi-libc: the current directory is `/`, so `a`, `./a` and `/a` are
 the same, and of the directories that the host gives, as `--dir=HOST::NAME`, the one with the longest name that the path starts with counts. A path below none of
@@ -179,7 +179,7 @@ of a module has addresses as low as its blocks have words.
 **Klasses:** objects are as in [heap-v01](../../docs/spec/bottom/heap-v01.yamd). The address is that of the header, which is the address of the Klass and has the marks in its low 3 bits; the slots are behind it, then the
 octets. The 2nd word of a Klass is the shape of its instances: the flags times 2^61, the slots times 2^32, the octets. An object without slots and octets is one of its own, not the empty one.
 
-An access of octets has to know the number of slots. The compiler has it for an object that is made in the same body with counts that are constants there, and else loads the header and the shape.
+An access of octets has to know the number of slots, so each one loads the header and the shape, unless `v` is 1. Names from 4093 on are refused: the ops use them in the middle of a body.
 
 **The image** is up to 512 entries of 2 words, only to read, at an address that is known from the start: behind the cells in an ELF, below 1 MiB in a module. It has the Klass of all Klasses, that of plain Klasses, those of
 addresses in the code, of small integers and of sealed objects, and stand-ins for the empty object, an address in the code and a small integer, so that 131 reads a header of each. From entry 8 on it has 1 plain Klass
@@ -279,10 +279,11 @@ Refused although `ol-program` takes it: `forget` in rank 1 (52) with a name from
 
 The steps are linear in the octets of the input. This is by the counts below and not
 proved here. A step is 1 op or jump of the compiler's own code after the lowering of M-YAIR, not an instruction of the processor and no
-time. For `N` octets of input there are at most `(6000 + 512 * r) * N` steps, and a constant for the start and the end:
+time. For `N` octets of input there are at most `(6600 + 512 * r) * N` steps, and a constant for the start and the end:
 
 - 6000 for the items: a row takes at most 2048 steps and 256 for each word of its item, a call of Linux 4096, and a jump 8192 and 512 for each word. The
   record pays for all items that are made of it
+- 600 for the image: a record makes at most 1 object, which looks for its entry up to 3 times, each time past at most 504 others with 25 steps for each. That is 37,875 for 64 octets
 - `r` is 1 turn of the loop that patches the places which wait for a block. An octet of input becomes at most 256 octets of ELF, and each of these is counted
   as 2 places
 
@@ -290,7 +291,7 @@ For WASM nothing waits for a block, and `r` is 0. The end takes a constant for e
 2 turns of loops for each 8 octets of code.
 
 This is a bound for the worst input, with round numbers, and far from what a program takes: most rows have 60 to 800 steps, and a place that waits has 4
-octets of its own. Only times were measured, no steps: the 4.162 ms above are 14 ns for each octet of records.
+octets of its own. Only times were measured, no steps: the 3.870 ms of `hello` are 5 ns for each octet of records.
 
 ## Files
 
@@ -298,8 +299,8 @@ octets of its own. Only times were measured, no steps: the 4.162 ms above are 14
 - `loop.myair`: the loop, the blocks and arms, and the output as records
 - `amd64.myair` or `wasm.myair`, `objects.myair`, `lisp.myair`: the rows of rank 0, 1 and 2
 - `start.myair`: stdin; `alone.myair`: from there to the compiler; `main.myair`: stdout, exits
-- `parts.myair`: the sizes of the arena's parts, written by `parts.scm` from the rows. An ELF from rank 0 or 1 gets 144 octets of address space for each octet of
-  the input, all else 400
+- `parts.myair`: the sizes of the arena's parts, written by `parts.scm` from the rows. An ELF from rank 0 or 1 gets 105 octets of address space for each octet of
+  the input, all else 265
 - `lisp.sh`, `records.scm`, `hello.scm`: a program of the Lisp through all of it. `records.scm` takes the encoder of the tests
 - `tests/atomics.myair`, `tests/contended.myair`, `tests/atomics.sh`: each atomic op with 1 thread, in an ELF and in a module, and with 2 processes that share memory, in an ELF
 - `tests/check.sh [YA-ELAB [COUNT [SEED [all]]]]`: all tests but that of the sizes, which is `tests/parts.sh`. They need a wasmtime, `WASMTIME` or
