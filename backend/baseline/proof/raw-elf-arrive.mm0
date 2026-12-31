@@ -1,0 +1,8 @@
+import "raw-elf-pos.mm0";
+import "../../amd64-baseline/proof/arrive.mm0";
+
+--| The landed arguments occupy the homes of the parameters at this raw signature
+theorem rbe_arrive (Ls Q R K G X S H U: class):
+  $ ((abl_known Ls Q R K G ∧ (sx_isList sxt_Nat X ∧ paLT (natv (list_len X)) u1000)) ∧ abj_landed Ls Q R K X S H) ∧
+    rbe_sig U (yb_types (yb_args G (sxd_from1 (sxd_nats X)))) →
+    abl_names Ls (bl_enter U) S H (yb_args G (sxd_from1 (sxd_nats X))) ∧ abl_words (sx_arg1 (bl_enter U)) S $;
