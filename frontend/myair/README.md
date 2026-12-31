@@ -47,7 +47,7 @@ program with them has `(dialect span)`
   `(mem_raw_cas A K OLD NEW O F)`, which stores NEW if they were OLD, with the order F, `rlx` or `acq`, if not. `(mem_raw_fence O)` is an item, with `acq`, `rel`, `acq_rel` or `sc`. `get` and `set` have no order: `(mem_raw_load (field P S F) 8 acq)`.
   Only the baseline compiler takes updates, fences and orders other than `na`, through `backend/baseline/tests/seal.scm`
 - A span is 3 values in the output, with names that a program can't use. The start of a `(span)` counts from the address of its owner, so for an object it has `any-octets-start` in it. The owner of raw
-  memory is `(ref_empty)`, whose address is 0. The accesses are `span-read-octets` and `span-write-octets` in the output, at owner + start + I for both. Only the baseline compiler takes them, through
+  memory is `(ref_empty)`, whose address and `any-octets-start` are 0, so `(any-span (ref_empty) A N)` is raw memory from the address A on. The accesses are `span-read-octets` and `span-write-octets` in the output, at owner + start + I for both. Only the baseline compiler takes them, through
   `backend/baseline/tests/seal.scm`
 - An `if` can't give a span, and a call of a procedure can't keep one
 

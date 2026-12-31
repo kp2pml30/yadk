@@ -188,7 +188,7 @@
 	(jump heap-make-plain (th 0 0 (+ th saved) (addr limit-6))))
 (block limit-6 (th born o)
 	(check 58 (!= o 0))
-	(check 59 (= (at (+ (at o) 8)) 0))
+	(check 59 (= (at (+ (at o) 8)) (shape 7 0 0)))
 	(jump heap-collect (th (+ th saved) (addr limited))))
 (block limited (th born)
 	(let did (call help-sweep (th)))

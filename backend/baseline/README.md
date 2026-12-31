@@ -33,9 +33,9 @@ The time is that of the baseline alone, with its start and all input and output;
 
 With `--wasm` in front of the other arguments it is a module, with the runtime for WASIp1, to run as `wasmtime /tmp/hello.wasm`:
 
-	753064 octets of records to 222218 octets of WASM in 3.407 ms
+	753064 octets of records to 223861 octets of WASM in 3.407 ms
 
-That is the middle one of 7 runs too, 3.4 to 3.7 ms. Without a collector it has 149832 octets.
+That is the middle one of 7 runs too, 3.4 to 3.7 ms. Without a collector it has 151475 octets.
 
 `wasmtime --dir=. FILE.wasm` lets a module use the files of the current directory. Paths are as in wasi-libc: the current directory is `/`, so `a`, `./a` and `/a` are
 the same, and of the directories that the host gives, as `--dir=HOST::NAME`, the one with the longest name that the path starts with counts. A path below none of
@@ -167,7 +167,7 @@ the type of objects, 49 takes such an address back.
 | 132 | `a b` | Whether `b` is an address in the code, 1 bit |
 | 133 | `a b` | The flags of the Klass `b`, 3 bits |
 | 134, 135 | `a b` | How many slots and how many octets `b` has |
-| 136 | `a b` | How many octets the first octet of `b` is behind its address |
+| 136 | `a b` | How many octets the first octet of `b` is behind its address, 0 for the empty object |
 | 137 | `a` | The Klass of all plain Klasses |
 | 138 | `a b c d v` list | As 79, but what is made is a plain Klass for such objects |
 | 139 | `a c d v` list | As 79, for an object of the plain Klass `a` |
