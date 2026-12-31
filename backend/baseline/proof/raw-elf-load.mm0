@@ -1,0 +1,26 @@
+import "raw-elf-loadmatch.mm0";
+import "raw-elf-store.mm0";
+
+--| The original edge gives the address. The child follows the read of the current octets
+theorem rbe_cutLoad (G: wff) (W L M N C V Ls Z I J S D X Y B: class) (s u0 g d c e t n i l o j R K: set) {x a k p y m w u r h q f v: set}
+  (hs: $ G → s = ym_state g d c e t n i ∧ related (ym_step W L M) s u0 $)
+  (hi: $ G → i = yb_let (natv X) (ym_load (natv Y) (natv B) l o) j ∧ rbe_name X $)
+  (ht: $ G → sx_isNat Y ∧ sx_isNat B $)
+  (hfit: $ G → ab_fits_op (sx_bLoad Y B) Z D = sx_True $)
+  (ha: $ G → rbe_access B l $)
+  (hc: $ G → rbe_Chunk V Ls I (bl_op S (sx_bLoad Y B)) J ∧
+    rbe_Code W V L Ls Z j (bl_after S X (sx_bLoad Y B)) (sx_Cons (sx_bind X (ab_ty (sx_bLoad Y B) D)) D) J $)
+  (hr: $ G → abl_regsOk S ∧ abl_now N V Ls (sx_arg1 S) g M R K $)
+  (hw: $ G → sx_isList sxt_Bind D ∧ abl_widths D g $)
+  (hf: $ G → abl_set N V Ls sx_Nil K $)
+  (hb: $ G ∧ ((x = natv X ∧ a = natv Y ∧ k = natv B) ∧ rbe_loadArgs M g a k l o p) → mem_raw_readable M p k $)
+  (hchild: $ ((G ∧ related (ym_step W L M) s u0) ∧
+    (((related (ym_step W L M) s u ∧ ((s = ym_state g d c e t n i ∧ i = yb_let (natv X) (ym_load a k l o) j) ∧
+      (((x = natv X ∧ a = natv Y ∧ k = natv B) ∧ rbe_loadArgs M g a k l o p) ∧ rbe_loadFx M d c a k l o p y w m))) ∧
+      (u = ym_state (yb_set g (natv X) (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set d (natv X) (ym_new n m)) c e (bytes_cat t n w) (pAdd n m) j ∧
+        rbe_Code W V L Ls Z j (bl_after S X (sx_bLoad Y B)) (sx_Cons (sx_bind X (ab_ty (sx_bLoad Y B) D)) D) J)) ∧
+      (abl_regsOk (bl_after S X (sx_bLoad Y B)) ∧ (sx_isList sxt_Bind (sx_Cons (sx_bind X (ab_ty (sx_bLoad Y B) D)) D) ∧
+        abl_widths (sx_Cons (sx_bind X (ab_ty (sx_bLoad Y B) D)) D) (yb_set g (natv X) (pr (yb_bv (pMul u8 k)) y)))))) ∧
+    (abl_now N V Ls (sx_arg1 (bl_after S X (sx_bLoad Y B))) (yb_set g (natv X) (pr (yb_bv (pMul u8 k)) y)) M r h ∧
+      (abl_set N V Ls sx_Nil h ∧ (pNat q ∧ q = x_addr J))) → abl_go N C q r h $):
+  $ G → abl_go N C (x_addr I) R K $;
