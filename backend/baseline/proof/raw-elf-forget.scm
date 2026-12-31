@@ -1,0 +1,57 @@
+(define-library (backend baseline proof raw-elf-forget)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (backend object proof tac) at up fst snd same)
+		(only (backend amd64-bootstrap proof sx lits) nat)
+		(prefix (only (backend baseline proof raw-elf-forgetmatch) F) backend/baseline/proof/raw-elf-forgetmatch:)
+		(prefix (only (backend baseline proof raw-elf-noncall) F) backend/baseline/proof/raw-elf-noncall:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/raw-elf-forget"))
+		(import-unit F backend/baseline/proof/raw-elf-forgetmatch:F)
+		(import-unit F backend/baseline/proof/raw-elf-noncall:F)
+
+		(theorem F rbe_forgetBody ((a b Y B j class))
+			#"a = natv Y ∧ b = natv B → yb_do (ym_forget a b) j = yb_do (ym_forget (natv Y) (natv B)) j" (proof (by congr)))
+		(theorem F rbe_forgetFit ((Z D Y B class))
+			#"(sx_isNat Y ∧ sx_isNat B) ∧ ab_fits_op (sx_bForget Y B) Z D = sx_True → rbe_fit Z D (sx_bForget Y B)"
+			'(iand (sylc sx_isBOp_bForget anll anlr) anr))
+		(theorem F rbe_forgetNat ((Ls S R K g M Y a b k class) (p set))
+			#"abl_known Ls (sx_arg1 S) R K g ∧ ((sx_isNat Y ∧ a = natv Y) ∧ rbe_forgetArgs M g a b p k) → pNat p"
+			(let ((sets `(La1i (iani (xSetP (xSetN pZeroNat) (xSetN ,(nat 64))) xSetS)))
+					(ptr `(mpbid (Lsyl abl_atOf (iand (iand (Lsyl anr anrl) ,same) ,same)) (Lsyl anll anrr))))
+				`(Lsyl anl (Lsyl anrl (Lsyl abl_knownAt (iand anl (iand (iand (Lsyl anl anrl) ,sets) ,ptr)))))))
+		(theorem F rbe_lessRefl ((M class)) #"abl_less M M"
+			'(ax_mp tru (Lsyl (bi2i (!! abl_lessIs i o)) (!! iald i (!! iald o (La1i Lid))))))
+
+		(theorem F pub rbe_cutForget ((G wff) (W L M N C V Ls Z I J S D Y B class) (s u0 g d c e t n i j R K set) (bound a b p k z w u r h q set)
+				(hs #"G → s = ym_state g d c e t n i ∧ related (ym_step W L M) s u0")
+				(hi #"G → i = yb_do (ym_forget (natv Y) (natv B)) j")
+				(ht #"G → sx_isNat Y ∧ sx_isNat B")
+				(hfit #"G → ab_fits_op (sx_bForget Y B) Z D = sx_True")
+				(hc #"G → rbe_Chunk V Ls I (bl_op S (sx_bForget Y B)) J ∧ rbe_Code W V L Ls Z j S D J")
+				(hr #"G → abl_regsOk S ∧ abl_now N V Ls (sx_arg1 S) g M R K")
+				(hw #"G → sx_isList sxt_Bind D ∧ abl_widths D g")
+				(hf #"G → abl_set N V Ls sx_Nil K")
+				(hm #"G → yi_pairs M")
+				(hb #"G ∧ ((a = natv Y ∧ b = natv B) ∧ rbe_forgetArgs M g a b p k) → mem_raw_readable M p k")
+				(hchild #"(((G ∧ related (ym_step W L M) s u0) ∧ ((a = natv Y ∧ b = natv B) ∧ rbe_forgetArgs M g a b p k)) ∧ (((related (ym_step W L M) s u ∧ ((s = ym_state g d c e t n i ∧ i = yb_do (ym_forget a b) j) ∧ rbe_forgetEffect M c p k z w)) ∧ (u = ym_state g d c e (bytes_cat t n w) (pAdd n k) j ∧ rbe_Code W V L Ls Z j S D J)) ∧ (abl_regsOk S ∧ (sx_isList sxt_Bind D ∧ abl_widths D g)))) ∧ (abl_now N V Ls (sx_arg1 S) g M r h ∧ (abl_set N V Ls sx_Nil h ∧ (pNat q ∧ q = x_addr J))) → abl_go N C q r h"))
+			#"G → abl_go N C (x_addr I) R K"
+			(let* ((body `(mEqTrd (Lsyl hi ,(up 2)) (opsSym (Lsyl rbe_forgetBody (iand anlr anr)))))
+					(args `(iand (iand ,(at 3 1) anlr) anr))
+					(known `(Lsyl anll (Lsyl (Lsyl anr hr) ,(up 3))))
+					(ptr `(Lsyl rbe_forgetNat (iand ,known (iand (iand (Lsyl (Lsyl anl ht) ,(up 3)) ,(at 3 1)) anr))))
+					(mem `(iand (Lsyl hm ,(up 3)) (iand ,ptr (Lsyl hb (iand ,(up 3) ,args)))))
+					(step `(Lsyl (!! rbe_matchForget z w u) (iand (iand (iand (Lsyl (Lsyl anl hs) ,(up 3)) (anwl ,body)) anr) ,mem)))
+					(old (λ (fact) `(Lsyl ,fact ,(up 4))))
+					(leaf `(Lsyl abl_runForget (iand (iand (anwl ,(old (snd 'hr))) (La1i rbe_lessRefl)) anrr)))
+					(before `(iand (iand ,(up 3) (Lsyl (Lsyl anr hs) ,(up 3))) ,args)))
+				`(!! opsUse a (La1i sxd_natvSet) @ !! opsUse b (La1i sxd_natvSet)
+					@ Lmpd (Lsyl (!! rbe_invertForget p k) (iand (Lsyl hs ,(up 2)) ,body))
+					@ !! opsElim p @ !! opsElim k @ exp
+					@ Lmpd ,step @ !! opsElim z @ !! opsElim w @ !! opsElim u @ exp
+					@ !! rbe_noncallDo r h q (iand ,(old (fst 'hs)) anrl) (Lsyl ,body ,(up 2))
+					,(old '(Lsyl rbe_forgetFit (iand ht hfit))) ,(old 'hc) ,(old 'hr) ,(old 'hw) ,(old 'hf) anrr ,leaf
+					(Lsyl hchild (iand (iand (Lsyl ,before ,(up 3)) anlr) anr)))))
+	))
