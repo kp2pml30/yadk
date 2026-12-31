@@ -60,4 +60,39 @@
 				(s #"yq_graph G M W N F → bytes_at F i v → yq_reads G F i U → ex_loc G v = ym_space → yq_reads G F (ms i) U" (!! yq_reads_same a n))
 				(c #"yq_reads G F (ms i) U → yq_functional U → yq_covered G F (ms i) U z → yq_reads G F (ms i) (yq_remap U z)" yq_reads_covered)
 				(by taut s c)))
+		# Where the store touches the read, it is its source; elsewhere the lookup stays the same
+		(theorem F yq_reads_store ((G M W N F U V class) (i v set) (bound a b set) (H wff)
+				(s #"H → yq_regular (ex_loc G v)") (w #"H → yq_byte G V v a")
+				(o #"H ∧ ¬ ym_touches G a v → (bytes_at V a b ↔ bytes_at U a b)"))
+			#"yq_graph G M W N F → bytes_at F i v → yq_reads G F i U → v ∈ ex_W G → H → yq_reads G F (ms i) V"
+			(proof
+				(d #"v ∈ yq_affects G a ↔ v ∈ ex_W G ∧ ym_touches G a v" yq_affects_at)
+				(f #"yq_graph G M W N F → bytes_at F i v → v ∈ yq_affects G a → yq_regular (ex_loc G v) → yq_future F (ms i) r ∧ r ∈ ex_R G ∧ yq_regular (ex_loc G r) ∧ ym_touches G a r ∧ yq_clear G F (ms i) (yq_affects G a) r → ex_loc G v = ex_loc G r ∧ ex_val G v = ex_val G r" yq_affects_source)
+				(l #"ex_loc G v = ex_loc G r ∧ ex_val G v = ex_val G r → yq_byte G V v a → yq_byte G V r a" yq_byte_source)
+				(t #"yq_graph G M W N F → bytes_at F i v → yq_reads G F i U → ¬ v ∈ yq_affects G a → yq_future F (ms i) r ∧ r ∈ ex_R G ∧ yq_regular (ex_loc G r) ∧ ym_touches G a r ∧ value_defined U a ∧ yq_clear G F (ms i) (yq_affects G a) r → yq_byte G U r a" yq_reads_keeps)
+				(e #"H ∧ ¬ ym_touches G a v → (value_defined V a ↔ value_defined U a)" (!! yq_defined_copy b o))
+				(c #"H ∧ ¬ ym_touches G a v → yq_byte G U r a → yq_byte G V r a" (!! yq_byte_copy b (bicomd o)))
+				(k #"yq_graph G M W N F ∧ bytes_at F i v ∧ yq_reads G F i U ∧ v ∈ ex_W G ∧ H → yq_future F (ms i) r ∧ r ∈ ex_R G ∧ yq_regular (ex_loc G r) ∧ ym_touches G a r ∧ value_defined V a ∧ yq_clear G F (ms i) (yq_affects G a) r → yq_byte G V r a" (by taut d f s l w t e c))
+				(exp (exp (exp (exp (!! iald r (!! iald a k))))))))
+		(theorem F yq_byte_store_octet ((G U class) (v p x a set))
+			#"ex_loc G v = ym_octet p ∧ ex_val G v = x → yq_byte G (seq_write U p (bytes_one x) u1) v a"
+			(proof
+				(t #"ex_loc G v = ym_octet a → ex_loc G v = ym_octet p → ym_octet a = ym_octet p" Teqtr3)
+				(i #"ym_octet a = ym_octet p → a = p" yq_octet_inj)
+				(e #"ex_val G v = y → ex_val G v = x → y = x" Teqtr3)
+				(d #"a = p → (bytes_at (seq_write U p (bytes_one x) u1) a y ↔ y = x)" yq_octet_in)
+				(o #"ex_loc G v = ym_octet p ∧ ex_val G v = x → ex_val G v = y ∧ ex_loc G v = ym_octet a → bytes_at (seq_write U p (bytes_one x) u1) a y" (by taut t i e d))
+				(l #"ex_loc G v = ym_octet p → ex_loc G v = ym_word q n → ym_octet p = ym_word q n" Teqtr3)
+				(m #"¬ ym_octet p = ym_word q n" yq_octet_no_word)
+				(w #"ex_loc G v = ym_octet p ∧ ex_val G v = x → ex_val G v = y ∧ ex_loc G v = ym_word q n ∧ word_below n j ∧ pAdd q j = a ∧ bytes_at (seq_write U p (bytes_one x) u1) a b → word_octet y j b" (by taut l m))
+				(!! yq_byte_intro y q n j b o w)))
+		(theorem F yq_reads_store_octet ((G M W N F U class) (i v p x set))
+			#"yq_graph G M W N F → bytes_at F i v → yq_reads G F i U → v ∈ ex_W G → ex_loc G v = ym_octet p → ex_val G v = x → yq_reads G F (ms i) (seq_write U p (bytes_one x) u1)"
+			(proof
+				(s #"ex_loc G v = ym_octet p ∧ ex_val G v = x → yq_regular (ex_loc G v)" (Lsyl yq_regular_octet anl))
+				(t #"ex_loc G v = ym_octet p → (ym_touches G a v ↔ a = p)" yq_touch_octet)
+				(d #"¬ a = p → (bytes_at (seq_write U p (bytes_one x) u1) a b ↔ bytes_at U a b)" yq_octet_out)
+				(o #"(ex_loc G v = ym_octet p ∧ ex_val G v = x) ∧ ¬ ym_touches G a v → (bytes_at (seq_write U p (bytes_one x) u1) a b ↔ bytes_at U a b)" (by taut t d))
+				(h #"yq_graph G M W N F → bytes_at F i v → yq_reads G F i U → v ∈ ex_W G → ex_loc G v = ym_octet p ∧ ex_val G v = x → yq_reads G F (ms i) (seq_write U p (bytes_one x) u1)" (!! yq_reads_store a b s yq_byte_store_octet o))
+				(by taut h)))
 	))
