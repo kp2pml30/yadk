@@ -1,0 +1,7 @@
+import "simulate.mm0";
+
+--| A run of 1 thread without reuse or loose accesses reaches the same state and trace sequentially
+theorem yq_sequential (P L M G: class) (t b s: set) {m h: set} (hm: $ is_set M $):
+  $ ym_wf P (adjoin_class empty_class (pair t b)) M → ym_runs P L (adjoin_class empty_class (pair t b)) M G →
+    ¬ raw_reuse G ym_shared → ¬ ym_loose G M → ym_thread_at P L (ym_ever G M) G t b s →
+    ∃ m ∃ h (yq_at P L b M s m h ∧ ym_trace G h) $;

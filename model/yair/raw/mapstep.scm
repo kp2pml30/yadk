@@ -1,0 +1,47 @@
+(define-library (model yair raw mapstep)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(prefix (only (model yair raw targets) F) model/yair/raw/targets:))
+	(export F)
+	(begin
+		(define F (unit "model/yair/raw/mapstep"))
+		(import-unit F model/yair/raw/targets:F)
+		(def F local yq_window_result ((G D C E X R B S J L class)) class
+			#"ym_state (yb_set G X (pr (yb_bv u40) R)) (ym_deps_set D X B) C E S J L")
+		(def F local yq_space_pair ((Y Z A C class)) class
+			#"ym_two (ym_space_load Y A C) (ym_space_store Z A C)")
+		(theorem F yq_from_mmap ((G M W N F class) (i m h u s j g d c e t x f l set))
+			#"yq_from G M W N F i m h u s j → ym_mmap_step g d c e t i x f l u → yq_done G F s i m h j"
+			(proof
+				(q #"yq_from G M W N F i m h u s j → u = yq_window_result g d c e x r empty_class t i l → yq_done G F s i m h j" (yq_from_quiet set_is_set))
+				(b #"yq_from G M W N F i m h u s j → yq_ready G M W N F s i m h" yq_from_ready)
+				(p #"yq_from G M W N F i m h u s j → u = yq_window_result g d c e x r (ym_new i u1) (bytes_cat t i (bytes_cat (yq_space_pair y z (ym_deps d a) c) u2 w)) (pAdd i (pAdd u2 k)) l → yq_part s i (bytes_cat (yq_space_pair y z (ym_deps d a) c) u2 w) ∧ pAdd i (pAdd u2 k) = j" (yq_from_cat set_is_set))
+				(o #"ym_fill r k (seq_rep mz k) (ym_new i u1) c w → bytes_seq (seq_rep mz k) k ∧ w = ym_filled kind_write r k (seq_rep mz k) (ym_new i u1) c" Lid)
+				(n #"bytes_seq (seq_rep mz k) k → pNat k" bytes_nat)
+				(v #"yq_ready G M W N F s i m h → yq_part s i (bytes_cat (yq_space_pair y z (ym_deps d a) c) u2 w) → z = union_class y (ym_window r k) → ym_fill r k (seq_rep mz k) (ym_new i u1) c w → pNat k → yq_done G F s i m h (pAdd i (pAdd u2 k))" yq_map)
+				(end #"pAdd i (pAdd u2 k) = j → yq_done G F s i m h (pAdd i (pAdd u2 k)) → yq_done G F s i m h j" yq_done_eq)
+				(add #"yq_from G M W N F i m h u s j → ((ym_page r ∧ ¬ paLT u800000000000 (pAdd r k)) ∧ inter_class y (ym_window r k) = empty_class ∧ z = union_class y (ym_window r k)) ∧ ym_fill r k (seq_rep mz k) (ym_new i u1) c w ∧ u = yq_window_result g d c e x r (ym_new i u1) (bytes_cat t i (bytes_cat (yq_space_pair y z (ym_deps d a) c) u2 w)) (pAdd i (pAdd u2 k)) l → yq_done G F s i m h j" (by taut b p o n v end))
+				(ok #"yq_from G M W N F i m h u s j → ∃ y ∃ z ∃ w (((ym_page r ∧ ¬ paLT u800000000000 (pAdd r k)) ∧ inter_class y (ym_window r k) = empty_class ∧ z = union_class y (ym_window r k)) ∧ ym_fill r k (seq_rep mz k) (ym_new i u1) c w ∧ u = yq_window_result g d c e x r (ym_new i u1) (bytes_cat t i (bytes_cat (yq_space_pair y z (ym_deps d a) c) u2 w)) (pAdd i (pAdd u2 k)) l) → yq_done G F s i m h j" (!! opsElim y (!! opsElim z (!! opsElim w add))))
+				(step #"yq_from G M W N F i m h u s j → (f = linux_amd64_mmap a ∧ yb_at g a (yb_bv u40) k) ∧ ((linux_amd64_error r ∧ u = yq_window_result g d c e x r empty_class t i l) ∨ ∃ y ∃ z ∃ w (((ym_page r ∧ ¬ paLT u800000000000 (pAdd r k)) ∧ inter_class y (ym_window r k) = empty_class ∧ z = union_class y (ym_window r k)) ∧ ym_fill r k (seq_rep mz k) (ym_new i u1) c w ∧ u = yq_window_result g d c e x r (ym_new i u1) (bytes_cat t i (bytes_cat (yq_space_pair y z (ym_deps d a) c) u2 w)) (pAdd i (pAdd u2 k)) l)) → yq_done G F s i m h j" (by taut q ok))
+				(!! opsElim a (!! opsElim k (!! opsElim r step)))))
+		# A wrong munmap still loads the domain
+		(theorem F yq_from_munmap ((G M W N F class) (i m h u s j g d c e t x f l set))
+			#"yq_from G M W N F i m h u s j → ym_munmap_step g d c e t i x f l u → yq_done G F s i m h j"
+			(proof
+				(q #"yq_from G M W N F i m h u s j → u = yq_window_result g d c e x r empty_class t i l → yq_done G F s i m h j" (yq_from_quiet set_is_set))
+				(b #"yq_from G M W N F i m h u s j → yq_ready G M W N F s i m h" yq_from_ready)
+				(p1 #"yq_from G M W N F i m h u s j → u = yq_window_result g d c u1 x r (ym_new i u1) (bytes_cat t i (bytes_one (ym_space_load y (union_class (ym_deps d a) (ym_deps d n)) c))) (pAdd i u1) l → yq_part s i (bytes_one (ym_space_load y (union_class (ym_deps d a) (ym_deps d n)) c)) ∧ pAdd i u1 = j" (yq_from_cat set_is_set))
+				(v1 #"yq_ready G M W N F s i m h → yq_part s i (bytes_one (ym_space_load y (union_class (ym_deps d a) (ym_deps d n)) c)) → yq_same G F s i m h (pAdd i u1)" yq_space_one)
+				(end1 #"pAdd i u1 = j → yq_same G F s i m h (pAdd i u1) → yq_done G F s i m h j" yq_same_done_eq)
+				(wrong #"yq_from G M W N F i m h u s j → u = yq_window_result g d c u1 x r (ym_new i u1) (bytes_cat t i (bytes_one (ym_space_load y (union_class (ym_deps d a) (ym_deps d n)) c))) (pAdd i u1) l → yq_done G F s i m h j" (by taut b p1 v1 end1))
+				(p2 #"yq_from G M W N F i m h u s j → u = yq_window_result g d c e x r (ym_new i u1) (bytes_cat t i (yq_space_pair y z (union_class (ym_deps d a) (ym_deps d n)) c)) (pAdd i u2) l → yq_part s i (yq_space_pair y z (union_class (ym_deps d a) (ym_deps d n)) c) ∧ pAdd i u2 = j" (yq_from_cat set_is_set))
+				(v2 #"yq_ready G M W N F s i m h → yq_part s i (yq_space_pair y z (union_class (ym_deps d a) (ym_deps d n)) c) → z = minus_class y (ym_window p k) → yq_done G F s i m h (pAdd i u2)" yq_unmap)
+				(end2 #"pAdd i u2 = j → yq_done G F s i m h (pAdd i u2) → yq_done G F s i m h j" yq_done_eq)
+				(del #"yq_from G M W N F i m h u s j → z = minus_class y (ym_window p k) ∧ u = yq_window_result g d c e x r (ym_new i u1) (bytes_cat t i (yq_space_pair y z (union_class (ym_deps d a) (ym_deps d n)) c)) (pAdd i u2) l → yq_done G F s i m h j" (by taut b p2 v2 end2))
+				(ok #"yq_from G M W N F i m h u s j → ∃ z (z = minus_class y (ym_window p k) ∧ u = yq_window_result g d c e x r (ym_new i u1) (bytes_cat t i (yq_space_pair y z (union_class (ym_deps d a) (ym_deps d n)) c)) (pAdd i u2) l) → yq_done G F s i m h j" (!! opsElim z del))
+				(load #"yq_from G M W N F i m h u s j → r = mz ∧ ((ym_window p k ⊆ y ∧ ∃ z (z = minus_class y (ym_window p k) ∧ u = yq_window_result g d c e x r (ym_new i u1) (bytes_cat t i (yq_space_pair y z (union_class (ym_deps d a) (ym_deps d n)) c)) (pAdd i u2) l)) ∨ (¬ ym_window p k ⊆ y ∧ u = yq_window_result g d c u1 x r (ym_new i u1) (bytes_cat t i (bytes_one (ym_space_load y (union_class (ym_deps d a) (ym_deps d n)) c))) (pAdd i u1) l)) → yq_done G F s i m h j" (by taut ok wrong))
+				(act #"yq_from G M W N F i m h u s j → ∃ y (r = mz ∧ ((ym_window p k ⊆ y ∧ ∃ z (z = minus_class y (ym_window p k) ∧ u = yq_window_result g d c e x r (ym_new i u1) (bytes_cat t i (yq_space_pair y z (union_class (ym_deps d a) (ym_deps d n)) c)) (pAdd i u2) l)) ∨ (¬ ym_window p k ⊆ y ∧ u = yq_window_result g d c u1 x r (ym_new i u1) (bytes_cat t i (bytes_one (ym_space_load y (union_class (ym_deps d a) (ym_deps d n)) c))) (pAdd i u1) l))) → yq_done G F s i m h j" (!! opsElim y load))
+				(step #"yq_from G M W N F i m h u s j → ((f = ym_munmap a n ∧ yb_at g a (yb_bv u40) p ∧ yb_at g n (yb_bv u40) k) ∧ (ym_page p ∧ ym_page k)) ∧ ((linux_amd64_error r ∧ u = yq_window_result g d c e x r empty_class t i l) ∨ ∃ y (r = mz ∧ ((ym_window p k ⊆ y ∧ ∃ z (z = minus_class y (ym_window p k) ∧ u = yq_window_result g d c e x r (ym_new i u1) (bytes_cat t i (yq_space_pair y z (union_class (ym_deps d a) (ym_deps d n)) c)) (pAdd i u2) l)) ∨ (¬ ym_window p k ⊆ y ∧ u = yq_window_result g d c u1 x r (ym_new i u1) (bytes_cat t i (bytes_one (ym_space_load y (union_class (ym_deps d a) (ym_deps d n)) c))) (pAdd i u1) l)))) → yq_done G F s i m h j" (by taut q act))
+				(!! opsElim a (!! opsElim n (!! opsElim p (!! opsElim k (!! opsElim r step)))))))
+	))

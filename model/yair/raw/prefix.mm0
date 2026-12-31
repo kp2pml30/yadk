@@ -1,0 +1,10 @@
+import "deps.mm0";
+import "alone.mm0";
+
+--| Each step keeps every action already present
+theorem ym_step_keeps (P L M: class) (s u g d c e t n k f l o b w r j i a: set):
+  $ s = ym_state g d c e t n k → u = ym_state f l o b w r j → related (ym_step P L M) s u → bytes_at t i a → bytes_at w i a $;
+
+--| The current action sequence reaches the current memory and trace
+theorem yq_at_reaches (P L B M: class) (s m h g d c e w n k q z: set) (hm: $ is_set M $):
+  $ q = pair mz (pair M mz) → z = pair n (pair m h) → s = ym_state g d c e w n k → yq_at P L B M s m h → reaches (yq_acts w) q z $;

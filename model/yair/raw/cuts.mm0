@@ -1,0 +1,34 @@
+import "order.mm0";
+
+--| A run of 1 thread with actions `W` and the numbering `F` of its events
+def yq_graph (G M W N F: class) (.t .x: set): wff = $
+  ((single_consistent G ∧ imm_wf G) ∧ ym_init G M ∧ (¬ raw_reuse G ym_shared ∧ ¬ ym_loose G M)) ∧
+  (seq_of W N seq_univ ∧ ∃ t ((¬ t = tid_init ∧ ∀ x (x ∈ ex_E G ∧ ¬ x ∈ ex_init G → x ∈ ex_thread G t)) ∧ ym_fits G t W N F)) $;
+theorem yq_state_seq (P L M B: class) (s g d c e w n k: set): $ ym_at P L M B s → s = ym_state g d c e w n k → seq_of w n seq_univ $;
+theorem yq_runs_graph (P L M G W N F: class) (t b: set): $ ym_runs P L (adjoin_class empty_class (pair t b)) M G →
+  ¬ raw_reuse G ym_shared → ¬ ym_loose G M → ym_fits G t W N F → seq_of W N seq_univ → yq_graph G M W N F $;
+theorem yq_graph_single (G M W N F: class): $ yq_graph G M W N F → single_consistent G ∧ imm_wf G $;
+theorem yq_graph_wf (G M W N F: class): $ yq_graph G M W N F → ex_wf G ∧ ex_complete G $;
+theorem yq_graph_init (G M W N F: class): $ yq_graph G M W N F → ym_init G M $;
+theorem yq_graph_safe (G M W N F: class): $ yq_graph G M W N F → ¬ raw_reuse G ym_shared ∧ ¬ ym_loose G M $;
+theorem yq_graph_seq (G M W N F: class): $ yq_graph G M W N F → seq_of W N seq_univ $;
+theorem yq_graph_fits (G M W N F: class) {t: set}: $ yq_graph G M W N F → ∃ t ym_fits G t W N F $;
+theorem yq_graph_number (G M W N F: class) (i: set) {a: set}: $ yq_graph G M W N F → word_below N i → ∃ a bytes_at F i a $;
+theorem yq_graph_bound (G M W N F: class) (i a: set): $ yq_graph G M W N F → bytes_at F i a → word_below N i $;
+theorem yq_graph_po (G M W N F: class) (i j a b: set): $ yq_graph G M W N F → bytes_at F i a ∧ bytes_at F j b → (paLT i j ↔ related (ex_po G) a b) $;
+
+--| The events from number `I` on
+def yq_future (F I: class) (x .j: set): wff = $ ∃ j (bytes_at F j x ∧ ¬ paLT j I) $;
+theorem yq_future_here (G M W N F: class) (i a: set): $ yq_graph G M W N F → bytes_at F i a → yq_future F i a $;
+theorem yq_future_event (G M W N F I: class) (x: set): $ yq_graph G M W N F → yq_future F I x → x ∈ ex_E G ∧ ¬ x ∈ ex_init G $;
+theorem yq_future_zero (G M W N F: class) (x: set): $ yq_graph G M W N F → (yq_future F mz x ↔ x ∈ ex_E G ∧ ¬ x ∈ ex_init G) $;
+theorem yq_future_end (G M W N F: class) (x: set): $ yq_graph G M W N F → ¬ yq_future F N x $;
+theorem yq_future_step (G M W N F: class) (i a x: set): $ yq_graph G M W N F → bytes_at F i a → (yq_future F i x ↔ x = a ∨ yq_future F (ms i) x) $;
+theorem yq_future_po (G M W N F: class) (i a x: set): $ yq_graph G M W N F → bytes_at F i a → (yq_future F (ms i) x ↔ related (ex_po G) a x) $;
+
+--| No event in `D` from number `I` on comes before `x`
+def yq_clear (G F I D: class) (x .y: set): wff = $ ¬ ∃ y (yq_future F I y ∧ y ∈ D ∧ related (ex_po G) y x) $;
+theorem yq_clear_here (G M W N F D: class) (i a: set): $ yq_graph G M W N F → bytes_at F i a → yq_clear G F i D a $;
+theorem yq_clear_step (G M W N F D: class) (i a x: set): $ yq_graph G M W N F → bytes_at F i a → ¬ a ∈ D → yq_clear G F (ms i) D x → yq_clear G F i D x $;
+theorem yq_clear_po (G M W N F D: class) (i a x: set) {y: set}: $ yq_graph G M W N F → bytes_at F i a →
+  (yq_clear G F (ms i) D x ↔ ¬ ∃ y (y ∈ D ∧ (related (ex_po G) a y ∧ related (ex_po G) y x))) $;

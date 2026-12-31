@@ -1,0 +1,24 @@
+import "live.mm0";
+
+--| A read before any store of its location takes the value of an init write
+theorem yq_read_init (G M W N F L: class) (r: set) {u: set}: $ yq_graph G M W N F → r ∈ ex_R G → ex_loc G r = L →
+  yq_clear G F mz (yq_stores G L) r → ∃ u (u ∈ ex_init G ∧ ex_loc G u = ex_loc G r ∧ ex_val G u = ex_val G r) $;
+--| From number `I` on the reads of `L` before the next store of `L` give `X`
+def yq_special (G F I L X: class) (.x: set): wff = $ ∀ x (yq_future F I x ∧ x ∈ ex_R G ∧ ex_loc G x = L ∧ yq_clear G F I (yq_stores G L) x → ex_val G x = X) $;
+theorem yq_special_space (G M W N F: class): $ yq_graph G M W N F → yq_special G F mz ym_space (ym_domain M) $;
+theorem yq_special_io (G M W N F: class): $ yq_graph G M W N F → yq_special G F mz ym_io mz $;
+theorem yq_special_here (G M W N F L X: class) (i a: set): $ yq_graph G M W N F → bytes_at F i a → yq_special G F i L X →
+  a ∈ ex_R G ∧ ex_loc G a = L → ex_val G a = X $;
+theorem yq_special_step (G M W N F L X: class) (i a: set): $ yq_graph G M W N F → bytes_at F i a → ¬ a ∈ yq_stores G L →
+  yq_special G F i L X → yq_special G F (ms i) L X $;
+theorem yq_special_store (G M W N F L: class) (i a: set): $ yq_graph G M W N F → bytes_at F i a → a ∈ yq_stores G L →
+  yq_special G F (ms i) L (ex_val G a) $;
+
+--| When no store of `ym_io` remains, `H` is the trace of the run
+def yq_final (G F I H: class) (.x: set): wff = $ ¬ ∃ x (yq_future F I x ∧ x ∈ yq_stores G ym_io) → ym_trace G H $;
+theorem yq_final_zero (G M W N F: class): $ yq_graph G M W N F → yq_final G F mz mz $;
+theorem yq_final_step (G M W N F H: class) (i a: set): $ yq_graph G M W N F → bytes_at F i a → ¬ a ∈ yq_stores G ym_io →
+  yq_final G F i H → yq_final G F (ms i) H $;
+theorem yq_final_store (G M W N F: class) (i a: set): $ yq_graph G M W N F → bytes_at F i a → a ∈ yq_stores G ym_io →
+  yq_final G F (ms i) (ex_val G a) $;
+theorem yq_final_end (G M W N F H: class): $ yq_graph G M W N F → yq_final G F N H → ym_trace G H $;

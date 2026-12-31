@@ -1,0 +1,27 @@
+import "run.mm0";
+
+--| A program with 1 thread as a sequential one: its steps are those of `ym_step`, and each action works on a memory `M`, a class of
+--| pairs of an address and an octet, and on the trace `H`, the last event first. No graph is here
+--| The memory `M` once `Z` is what is mapped: octets that were not mapped are 0
+def yq_remap (M Z: class) (.a .v: set): class = $ relationClass a v (a ∈ Z ∧ (bytes_at M a v ∨ (¬ value_defined M a ∧ v = mz))) $;
+--| The action `A` with the memory `M` and the trace `H` leaves `N` and `J`: a load gives what is there, and an access is of mapped octets
+def yq_act (A M H N J: class) (.t .l .o .x .e .d .a .k: set): wff = $
+  ∃ t ∃ l ∃ o ∃ x ∃ e ∃ d (A = pair (pair t (pair l (pair o (pair x e)))) d ∧ ((
+    (t = kind_fence ∧ (N = M ∧ J = H)) ∨
+    ∃ a ((l = ym_octet a ∧ (value_defined M a ∧ J = H)) ∧
+      ((t = kind_read ∧ (bytes_at M a x ∧ N = M)) ∨ (t = kind_write ∧ N = seq_write M a (bytes_one x) u1))) ∨
+    ∃ a ∃ k ((l = ym_word a k ∧ (ym_mapped M a k ∧ J = H)) ∧
+      ((t = kind_read ∧ (bytes_slice M a k = mem_raw_le k x ∧ N = M)) ∨ (t = kind_write ∧ N = seq_write M a (mem_raw_le k x) k)))) ∨
+    ((l = ym_space ∧ J = H) ∧ ((t = kind_read ∧ (x = ym_domain M ∧ N = M)) ∨ (t = kind_write ∧ N = yq_remap M x))) ∨
+    ((l = ym_io ∧ N = M) ∧ ((t = kind_read ∧ (x = H ∧ J = H)) ∨ (t = kind_write ∧ J = x))))) $;
+--| From the number `i` of an action of `S`, a memory and a trace to those behind it
+def yq_acts (S: class) (.x .y .i .a .m .h .n .j: set): class = $ relation x y (∃ i ∃ a ∃ m ∃ h ∃ n ∃ j (
+  (x = pair i (pair m h) ∧ y = pair (ms i) (pair n j)) ∧ (bytes_at S i a ∧ yq_act a m h n j))) $;
+--| A step of the thread and all of its new actions. What is mapped is so at the step, unlike in `ym_runs`
+def yq_step (P L: class) (.x .y .s .m .h .u .n .j .g .d .c .e .w .i .k .v .q .z: set): class = $ relation x y (
+  ∃ s ∃ m ∃ h ∃ u ∃ n ∃ j (((x = pair s (pair m h) ∧ y = pair u (pair n j)) ∧ related (ym_step P L m) s u) ∧
+    ∃ w ∃ i ∃ q ∃ z (((∃ g ∃ d ∃ c ∃ e ∃ v ∃ k s = ym_state g d c e v i k) ∧ (∃ g ∃ d ∃ c ∃ e ∃ v ∃ k (u = ym_state g d c e w v k ∧ z = pair v (pair n j)))) ∧
+      (q = pair i (pair m h) ∧ reaches (yq_acts w) q z)))) $;
+--| The thread that starts with the block `B` and the memory `M` comes to the state `s` with the memory `m` and the trace `h`
+def yq_at (P L B M: class) (s m h .k .x .y: set): wff = $ ∃ k ∃ x ∃ y ((pr B (pr mz k) ∈ P ∧ x = pair (ym_start k) (pair M mz)) ∧
+  (y = pair s (pair m h) ∧ reaches (yq_step P L) x y)) $;

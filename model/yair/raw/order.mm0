@@ -1,0 +1,24 @@
+import "fits.mm0";
+import "../../memory/single/raw.mm0";
+
+--| In a graph of 1 thread the order of reuse is the program order
+theorem yq_seen_po (G: class) (a b: set): $ single_consistent G ∧ imm_wf G → related (raw_seen G) a b → related (ex_po G) a b $;
+theorem yq_po_seen (G: class) (a b: set): $ related (ex_po G) a b → related (raw_seen G) a b $;
+--| All events of a run of 1 thread are init or of that thread
+theorem yq_runs_tid (P L M G: class) (t b: set) {x: set}: $ ym_runs P L (adjoin_class empty_class (pair t b)) M G →
+  ∀ x (x ∈ ex_E G → ex_tid G x = tid_init ∨ ex_tid G x = t) $;
+theorem yq_runs_not_init (P L M G: class) (t b: set): $ ym_runs P L (adjoin_class empty_class (pair t b)) M G → ¬ t = tid_init $;
+theorem yq_runs_thread (P L M G: class) (t b x: set): $ ym_runs P L (adjoin_class empty_class (pair t b)) M G →
+  x ∈ ex_E G ∧ ¬ x ∈ ex_init G → x ∈ ex_thread G t $;
+--| In a run of 1 thread all of `rf`, `mo` and `fr` go along `po`
+theorem yq_runs_single (P L M G: class) (t b: set): $ ym_runs P L (adjoin_class empty_class (pair t b)) M G → single_consistent G ∧ imm_wf G $;
+--| Writes of a location follow `po` in `mo`, and a read takes the last write
+theorem yq_po_mo (G: class) (a b: set): $ single_consistent G →
+  (a ∈ ex_W G ∧ b ∈ ex_W G) ∧ ex_loc G a = ex_loc G b ∧ related (ex_po G) a b → related (ex_mo G) a b $;
+theorem yq_last_rf (G: class) (w r: set) {v: set}: $ single_consistent G →
+  (w ∈ ex_W G ∧ r ∈ ex_R G) ∧ ex_loc G w = ex_loc G r ∧ related (ex_po G) w r →
+  ¬ ∃ v ((v ∈ ex_W G ∧ ex_loc G v = ex_loc G r) ∧ (related (ex_po G) w v ∧ related (ex_po G) v r)) → related (ex_rf G) w r $;
+--| A read after a write of an overlapping location has a write of its own location in between
+theorem yq_fresh_between (G O: class) (w r: set) {v: set}: $ single_consistent G ∧ imm_wf G → ¬ raw_reuse G O →
+  ((raw_own G w ∧ w ∈ ex_W G) ∧ (raw_own G r ∧ r ∈ ex_R G)) ∧ raw_overlap O (ex_loc G w) (ex_loc G r) ∧ related (ex_po G) w r →
+  ∃ v ((v ∈ ex_W G ∧ ex_loc G v = ex_loc G r) ∧ (related (ex_po G) w v ∧ related (ex_po G) v r)) $;
