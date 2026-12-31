@@ -1,0 +1,16 @@
+import "cuts.mm0";
+import "locations.mm0";
+
+def yq_stores (G L: class) (.v: set): class = $ {v | v ∈ ex_W G ∧ ex_loc G v = L} $;
+theorem yq_stores_at (G L: class) (v: set): $ v ∈ yq_stores G L ↔ v ∈ ex_W G ∧ ex_loc G v = L $;
+theorem yq_clear_init (G M W N F D: class) (x v: set): $ yq_graph G M W N F → yq_clear G F mz D x →
+  v ∈ D ∧ related (ex_po G) v x → v ∈ ex_init G $;
+
+--| From number `I` until the next store of `ym_space`, every access is of mapped octets
+def yq_live (G F I U: class) (.x .a: set): wff = $ ∀ x ∀ a (yq_future F I x ∧ raw_own G x ∧ ym_touches G a x ∧
+  yq_clear G F I (yq_stores G ym_space) x → value_defined U a) $;
+theorem yq_live_at (G F I U: class) (x a: set): $ yq_live G F I U → yq_future F I x ∧ raw_own G x ∧ ym_touches G a x ∧
+  yq_clear G F I (yq_stores G ym_space) x → value_defined U a $;
+theorem yq_live_zero (G M W N F: class): $ yq_graph G M W N F → yq_live G F mz M $;
+theorem yq_live_step (G M W N F U V: class) (i v: set): $ yq_graph G M W N F → bytes_at F i v →
+  yq_live G F i U → ¬ v ∈ yq_stores G ym_space → ym_domain V = ym_domain U → yq_live G F (ms i) V $;
