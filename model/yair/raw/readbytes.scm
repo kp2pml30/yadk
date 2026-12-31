@@ -95,4 +95,69 @@
 				(o #"ym_init G M ∧ w ∈ ex_init G ∧ value_defined M a → ex_val G w = x ∧ ex_loc G w = ym_octet a → bytes_at M a x" (by taut t))
 				(d #"ym_init G M ∧ w ∈ ex_init G ∧ value_defined M a → ex_val G w = x ∧ ex_loc G w = ym_word p k ∧ word_below k j ∧ pAdd p j = a ∧ bytes_at M a b → word_octet x j b" (by taut u))
 				(exp (exp (!! yq_byte_intro x p k j b o d)))))
+		# Until another store touches the address, the read agrees there if it is mapped
+		(def F local yq_reads ((G F I U class) (dummy r a set)) wff
+			#"∀ r ∀ a (yq_future F I r ∧ r ∈ ex_R G ∧ yq_regular (ex_loc G r) ∧ ym_touches G a r ∧ value_defined U a ∧ yq_clear G F I (yq_affects G a) r → yq_byte G U r a)")
+		(theorem F yq_reads_at ((G F I U class) (r a set))
+			#"yq_reads G F I U → yq_future F I r ∧ r ∈ ex_R G ∧ yq_regular (ex_loc G r) ∧ ym_touches G a r ∧ value_defined U a ∧ yq_clear G F I (yq_affects G a) r → yq_byte G U r a"
+			(proof
+				(h #"yq_reads G F I U → ∀ x ∀ b (yq_future F I x ∧ x ∈ ex_R G ∧ yq_regular (ex_loc G x) ∧ ym_touches G b x ∧ value_defined U b ∧ yq_clear G F I (yq_affects G b) x → yq_byte G U x b)" Lid)
+				(by inst h r a)))
+		(theorem F yq_reads_zero ((G M W N F class)) #"yq_graph G M W N F → yq_reads G F mz M"
+			(proof
+				(i #"yq_graph G M W N F → ym_init G M" yq_graph_init)
+				(c #"ym_touches G a r → yq_clear G F mz (yq_affects G a) r → yq_clear G F mz (yq_stores G (ex_loc G r)) r" yq_clear_loc)
+				(s #"yq_graph G M W N F → r ∈ ex_R G → ex_loc G r = ex_loc G r → yq_clear G F mz (yq_stores G (ex_loc G r)) r → ∃ u (u ∈ ex_init G ∧ ex_loc G u = ex_loc G r ∧ ex_val G u = ex_val G r)" (!! yq_read_init u))
+				(l #"ex_loc G r = ex_loc G r" mEqId)
+				(h #"ym_init G M → u ∈ ex_init G → value_defined M a → yq_byte G M u a" yq_byte_init)
+				(t #"ex_loc G u = ex_loc G r ∧ ex_val G u = ex_val G r → yq_byte G M u a → yq_byte G M r a" yq_byte_source)
+				(f #"u ∈ ex_init G ∧ ex_loc G u = ex_loc G r ∧ ex_val G u = ex_val G r → ym_init G M → value_defined M a → yq_byte G M r a" (by taut h t))
+				(e #"∃ u (u ∈ ex_init G ∧ ex_loc G u = ex_loc G r ∧ ex_val G u = ex_val G r) → ym_init G M → value_defined M a → yq_byte G M r a" (!! eex u f))
+				(k #"yq_graph G M W N F → yq_future F mz r ∧ r ∈ ex_R G ∧ yq_regular (ex_loc G r) ∧ ym_touches G a r ∧ value_defined M a ∧ yq_clear G F mz (yq_affects G a) r → yq_byte G M r a" (by taut i c s l e))
+				(!! iald r (!! iald a k))))
+		(theorem F yq_reads_here ((G M W N F U class) (i r a set))
+			#"yq_graph G M W N F → bytes_at F i r → yq_reads G F i U → r ∈ ex_R G → yq_regular (ex_loc G r) → ym_touches G a r → value_defined U a → yq_byte G U r a"
+			(proof
+				(f #"yq_graph G M W N F → bytes_at F i r → yq_future F i r" yq_future_here)
+				(c #"yq_graph G M W N F → bytes_at F i r → yq_clear G F i (yq_affects G a) r" yq_clear_here)
+				(h #"yq_reads G F i U → yq_future F i r ∧ r ∈ ex_R G ∧ yq_regular (ex_loc G r) ∧ ym_touches G a r ∧ value_defined U a ∧ yq_clear G F i (yq_affects G a) r → yq_byte G U r a" yq_reads_at)
+				(by taut f c h)))
+		(theorem F yq_reads_octet ((G M W N F U class) (i r a x set))
+			#"yq_graph G M W N F → bytes_at F i r → yq_reads G F i U → r ∈ ex_R G → ex_loc G r = ym_octet a → ex_val G r = x → value_defined U a → bytes_at U a x"
+			(proof
+				(h #"yq_graph G M W N F → bytes_at F i r → yq_reads G F i U → r ∈ ex_R G → yq_regular (ex_loc G r) → ym_touches G a r → value_defined U a → yq_byte G U r a" yq_reads_here)
+				(o #"ex_loc G r = ym_octet a → yq_regular (ex_loc G r)" yq_regular_octet)
+				(t #"ex_loc G r = ym_octet a → (ym_touches G a r ↔ a = a)" yq_touch_octet)
+				(e #"a = a" mEqId)
+				(d #"yq_byte G U r a → ex_val G r = x ∧ ex_loc G r = ym_octet a → bytes_at U a x" yq_byte_octet)
+				(by taut h o t e d)))
+		# Name the address of each octet to recover the whole word
+		(theorem F yq_agrees_of ((bound a j b set) (H wff) (U class) (p k x set)
+				(h #"H → word_below k j ∧ pAdd p j = a ∧ bytes_at U a b → word_octet x j b")) #"H → yq_agrees U p k x"
+			(proof
+				(n #"word_below k j → pNat j" (word_belowNat Lid))
+				(s #"pNat j → is_set (pAdd p j)" (ax_mp set_is_set yq_add_set))
+				(e #"a = pAdd p j → pAdd p j = a" Teqcom)
+				(c #"a = pAdd p j → (pair a b ∈ U ↔ pair (pAdd p j) b ∈ U)" (by congr))
+				(t #"bytes_at U a b ↔ pair a b ∈ U" yq_pair_at)
+				(f #"a = pAdd p j → H → word_below k j ∧ pair (pAdd p j) b ∈ U → word_octet x j b" (by taut h e c t))
+				(g #"is_set (pAdd p j) → H → word_below k j ∧ pair (pAdd p j) b ∈ U → word_octet x j b" (!! eex a f))
+				(d #"H → word_below k j ∧ pair (pAdd p j) b ∈ U → word_octet x j b" (by taut n s g))
+				(!! iald j (!! iald b d))))
+		(theorem F yq_reads_word ((G M W N F U class) (i r p k x set))
+			#"yq_graph G M W N F → bytes_at F i r → yq_reads G F i U → r ∈ ex_R G → ex_loc G r = ym_word p k → ex_val G r = x → pNat p ∧ pNat k → ym_mapped U p k → bytes_slice U p k = mem_raw_le k x"
+			(proof
+				(h #"yq_graph G M W N F → bytes_at F i r → yq_reads G F i U → r ∈ ex_R G → yq_regular (ex_loc G r) → ym_touches G a r → value_defined U a → yq_byte G U r a" yq_reads_here)
+				(o #"ex_loc G r = ym_word p k → pNat p ∧ pNat k → yq_regular (ex_loc G r)" yq_regular_word)
+				(t #"ex_loc G r = ym_word p k → (ym_touches G a r ↔ a ∈ ym_window p k)" yq_touch_word)
+				(e #"a ∈ ym_window p k ↔ seq_win p k a" yq_window_at)
+				(m #"ym_mapped U p k → seq_win p k a → value_defined U a" yq_mapped_window)
+				(l #"word_below k j ∧ pAdd p j = a → word_below k j ∧ pAdd p j = a" Lid)
+				(w #"word_below k j ∧ pAdd p j = a → seq_win p k a" (by exi l j))
+				(d #"yq_byte G U r a → ex_val G r = x ∧ ex_loc G r = ym_word p k ∧ word_below k j ∧ pAdd p j = a ∧ bytes_at U a b → word_octet x j b" yq_byte_word)
+				(f #"yq_graph G M W N F ∧ bytes_at F i r ∧ yq_reads G F i U ∧ r ∈ ex_R G ∧ ex_loc G r = ym_word p k ∧ ex_val G r = x ∧ (pNat p ∧ pNat k) ∧ ym_mapped U p k → word_below k j ∧ pAdd p j = a ∧ bytes_at U a b → word_octet x j b" (by taut h o t e m w d))
+				(g #"yq_graph G M W N F ∧ bytes_at F i r ∧ yq_reads G F i U ∧ r ∈ ex_R G ∧ ex_loc G r = ym_word p k ∧ ex_val G r = x ∧ (pNat p ∧ pNat k) ∧ ym_mapped U p k → yq_agrees U p k x" (!! yq_agrees_of a j b f))
+				(p1 #"is_set p" set_is_set)
+				(s #"is_set p ∧ ym_mapped U p k ∧ yq_agrees U p k x → bytes_slice U p k = mem_raw_le k x" yq_word_slice)
+				(by taut g p1 s)))
 	))
