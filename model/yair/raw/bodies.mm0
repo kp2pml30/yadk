@@ -36,6 +36,8 @@ def yi_block (P L S W: class) (.k: set): wff = $ ∃ k yb_blockAt P L S W k $;
 def yi_does (S M H J N Q: class) (.x .y: set): wff = $ ∃ x ∃ y ((x = pair mz (pair M H) ∧ y = pair J (pair N Q)) ∧ reaches (yq_acts S) x y) $;
 --| `R` is a result of a transfer of at most `K` octets: a count or an error
 def yi_result (K R: class): wff = $ linux_amd64_count K R ∨ linux_amd64_error R $;
+--| `R` is a result of a `read` of at most `K` octets that left the octets `Z` in the buffer, and `D` the octets of its event
+def yi_got (K Z R D: class): wff = $ (linux_amd64_count K R ∧ D = bytes_slice Z mz R) ∨ (linux_amd64_error R ∧ D = bytes_empty) $;
 --| For each block and each member of `I` at it, with values of the types of its parameters, its body is as `yi_body` says
 def yi_program (P L I F: class) (.b .k .a .m .h: set): wff = $ ∀ b ∀ k ∀ a ∀ m ∀ h (
   pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ I → yi_body P L I F a k m h) $;
