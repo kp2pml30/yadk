@@ -17,6 +17,7 @@ theorem rl_shl_24 (G: class): $ yb_bits u40 G ∧ paLT (pMul G u1000000) u100000
 theorem rl_cut_24 (W G T: class): $ (yb_bits u40 W ∧ (pNat G ∧ pNat T)) ∧ (paLT T u1000000 ∧ pAdd (pMul G u1000000) T = W) → yw_lshr u40 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) W = G ∧ yw_trunc u40 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) W = T $;
 --| What `trunc` gives is a rest: each word is a sum again
 theorem rl_whole_8 (W: class): $ yb_bits u40 W → (pNat (yw_lshr u40 u8 W) ∧ pNat (yw_trunc u40 u8 W)) ∧ (paLT (yw_trunc u40 u8 W) u100 ∧ pAdd (pMul (yw_lshr u40 u8 W) u100) (yw_trunc u40 u8 W) = W) $;
+theorem rl_whole_32 (W: class): $ yb_bits u40 W → (pNat (yw_lshr u40 u20 W) ∧ pNat (yw_trunc u40 u20 W)) ∧ (paLT (yw_trunc u40 u20 W) u100000000 ∧ pAdd (pMul (yw_lshr u40 u20 W) u100000000) (yw_trunc u40 u20 W) = W) $;
 
 --| The word of `about` for a place of kind `K` and width `B` in the generation `G`, as `narrow`, `given` and `evict` put it together
 theorem rl_about_word (G T: class): $ (yb_bits u40 G ∧ paLT G u1000000000000) ∧ (pNat T ∧ paLT T u10000) →
