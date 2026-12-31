@@ -1,0 +1,17 @@
+import "cuts.mm0";
+import "actions.mm0";
+
+--| The event of an action has the fields of its label
+theorem yq_label_at (G M W N F T L O X E D Q C: class) (i a z: set)
+  (ht: $ is_set T $) (hl: $ is_set L $) (ho: $ is_set O $) (hx: $ is_set X $) (he: $ is_set E $):
+  $ yq_graph G M W N F → bytes_at F i a → bytes_at W i z → z = ym_action (pair T (pair L (pair O (pair X E)))) D Q C →
+    ex_kind G a = T ∧ ex_loc G a = L ∧ ex_ord G a = O ∧ ex_val G a = X ∧ ex_excl G a = E $;
+theorem yq_label_event (G M W N F T L O X E D Q C: class) (i z: set) {a: set}
+  (ht: $ is_set T $) (hl: $ is_set L $) (ho: $ is_set O $) (hx: $ is_set X $) (he: $ is_set E $):
+  $ yq_graph G M W N F → bytes_at W i z → z = ym_action (pair T (pair L (pair O (pair X E)))) D Q C →
+    ∃ a (bytes_at F i a ∧ ex_kind G a = T ∧ ex_loc G a = L ∧ ex_ord G a = O ∧ ex_val G a = X ∧ ex_excl G a = E) $;
+
+theorem yq_graph_read (G M W N F: class) (i a: set):
+  $ yq_graph G M W N F → bytes_at F i a → ex_kind G a = kind_read → a ∈ ex_R G ∧ raw_own G a $;
+theorem yq_graph_write (G M W N F: class) (i a: set):
+  $ yq_graph G M W N F → bytes_at F i a → ex_kind G a = kind_write → a ∈ ex_W G ∧ raw_own G a $;

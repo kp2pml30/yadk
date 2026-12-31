@@ -1,0 +1,9 @@
+import "preserve.mm0";
+import "labels.mm0";
+
+--| The actions of `S` occur in `W` from number `I` on
+def yq_part (W I S: class) (.j .v .t: set): wff = $ ∀ j ∀ v ∀ t (pNat j ∧ bytes_at S j v ∧ pAdd I j = t → bytes_at W t v) $;
+theorem yq_part_at (W I S: class) (j v t: set):
+  $ yq_part W I S → pNat j ∧ bytes_at S j v ∧ pAdd I j = t → bytes_at W t v $;
+theorem yq_part_lookup (W I S: class) (j v t: set):
+  $ yq_part W I S → pNat j → bytes_at S j v → pAdd I j = t → bytes_at W t v $;
