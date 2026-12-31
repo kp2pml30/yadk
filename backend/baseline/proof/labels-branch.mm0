@@ -1,0 +1,40 @@
+import "labels-arms.mm0";
+import "walk-control.mm0";
+
+--| The blocks of `first-arm` and `sink-arm` that write to the output, as contracts. Between them the loops `save` and `restore` write only elsewhere, so that `ll_still` has them
+--| `first-arm` opened the record at `F`: the jump without its 4 octets is there, and the record has where they come
+def ll_opened (M N A O B C Z S F: class): wff = $ (yi_memory N ∧ ya_same_but M N (union_class (ym_window (pAdd A blf_open) u8) (union_class (ym_window F u40)
+    (union_class (ym_window (pAdd A blf_pos) u8) (union_class (ym_window (yp_field M A blf_pos) u8) empty_class))))) ∧
+  ((yp_field N A blf_pos = pAdd (yp_field M A blf_pos) u2 ∧ ya_word N (pAdd F (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) u8 (yp_field N A blf_pos)) ∧
+    (ll_state N A O B C Z S ∧ ll_less N (yp_field N A blf_pos) S M (yp_field M A blf_pos) S O B C Z)) $;
+--| The room of a record at `F`, between the entries and the output
+def ll_record (M A O C Z F: class): wff = $ (ya_area M F u40 ∧ ya_apart F u40 A blc_size_arena) ∧ (¬ paLT F (pAdd C (pMul Z u8)) ∧ ¬ paLT O (pAdd F u40)) $;
+theorem ll_first_arm (D: wff) (P L E J M H A O B C Z S X Y: class) {n: set} (has: $ blb_has P $) (l: $ D → yw_links P L $) (hm: $ D → is_set M ∧ is_set H $) (m: $ D → yi_memory M $)
+  (st: $ D → ya_area M A blc_size_arena ∧ ll_state M A O B C Z S $) (rm: $ D → rl_room M A u8 $) (g: $ D → ll_near O (pAdd (yp_field M A blf_pos) u2) $)
+  (xb: $ D → yb_bits u40 X ∧ yb_bits u40 Y $) (ob: $ D → ya_word M (pAdd A blf_lowest) u8 mz ∧ ya_word M (pAdd A blf_ops) u8 (Tb1 (Tb0 (Tb1 u4))) $)
+  (rc: $ D → ¬ paLT (yp_field M A blf_opens_end) (yw_add u40 (yp_field M A blf_open) blc_size_branch) → ll_record M A O C Z (yp_field M A blf_open) $)
+  (h0: $ (D ∧ paLT (yp_field M A blf_opens_end) (yw_add u40 (yp_field M A blf_open) blc_size_branch)) ∧ yi_memory n → yp_at bln_refused (rl_2 A (Tb0 (Tb1 u2))) n H ∈ J $)
+  (h: $ (D ∧ ¬ paLT (yp_field M A blf_opens_end) (yw_add u40 (yp_field M A blf_open) blc_size_branch)) ∧ ll_opened M n A O B C Z S (yp_field M A blf_open) →
+    yp_at bln_save (yp_4 mz A Y (yp_field M A blf_open)) n H ∈ J $): $ D → yp_at bln_first_arm (rl_3 A X Y) M H ∈ yk_until P L (yp_in bln_first_arm) E J $;
+--| Behind `save` the 4 octets are there, and a site with `L`. `V` is what else was written
+def ll_branched (M N A O B C Z S L V: class): wff = $ (yi_memory N ∧ ya_same_but M N V) ∧ (yp_field N A blf_pos = pAdd (yp_field M A blf_pos) u4 ∧
+  (ll_state N A O B C Z (adjoin_class S (pair (yp_field M A blf_pos) (pair L mz))) ∧
+    ll_less N (yp_field N A blf_pos) (adjoin_class S (pair (yp_field M A blf_pos) (pair L mz))) M (yp_field M A blf_pos) S O B C Z)) $;
+def ll_puts (M A: class): class = $ union_class (ym_window (pAdd A blf_pos) u8) (union_class (ym_window (yp_field M A blf_pos) u8) empty_class) $;
+theorem ll_saved (D: wff) (P L E J M H A O B C Z S I Y F G: class) {n: set} (has: $ blb_has P $) (l: $ D → yw_links P L $) (hm: $ D → is_set M ∧ is_set H $) (m: $ D → yi_memory M $)
+  (st: $ D → ya_area M A blc_size_arena ∧ ll_state M A O B C Z S $) (rm: $ D → rl_room M A u8 $) (g: $ D → ll_near O (pAdd (yp_field M A blf_pos) u4) $)
+  (xb: $ D → (yb_bits u40 I ∧ yb_bits u40 Y) ∧ yb_bits u40 F $) (il: $ D → ¬ paLT I (Tb0 (Tb0 (Tb1 u1))) $) (yl: $ D ∧ ¬ Y = mz → paLT (yw_sub u40 Y u1) u1000 $) (x: $ D → pNat G ∧ ¬ paLT G Z $)
+  (h0: $ (D ∧ Y = mz) ∧ ll_branched M n A O B C Z S G (ll_puts M A) → yp_at bln_first_arm_100 (yp_1 A) n H ∈ J $)
+  (h1: $ (D ∧ ¬ Y = mz) ∧ (ll_branched M n A O B C Z S G (union_class (ym_window (pAdd A blf_assign_frame) u8) (ll_puts M A)) ∧ ya_word n (pAdd A blf_assign_frame) u8 (yw_word L bln_first_arm_113)) →
+    yp_at bln_assign (yp_4 A (pAdd (pAdd A blf_places) (pMul (yw_sub u40 Y u1) u10)) (yw_add u40 (Tb0 (Tb1 u40)) (yw_shl u40 u10 (yp_field M A blf_gen))) u1) n H ∈ J $):
+  $ D → yp_at bln_save (yp_4 I A Y F) M H ∈ yk_until P L (yp_in bln_save) E J $;
+--| `sink-arm` for the site at `I`, which the record of the last open branch has
+def ll_joined (M N A O B C Z S I G: class): wff = $ (yi_memory N ∧ ya_same_but M N (ym_window I u8)) ∧ ((ll_state N A O B C Z (remove_class S (pair I (pair G mz))) ∧
+    ll_less N (yp_field N A blf_pos) (remove_class S (pair I (pair G mz))) M (yp_field M A blf_pos) S O B C Z) ∧
+    (yp_field N A blf_pos = yp_field M A blf_pos ∧
+    ll_reaches N (yp_field N A blf_pos) (remove_class S (pair I (pair G mz))) O B C Z I (yp_field M A blf_pos) (yw_sub u40 (yp_field M A blf_pos) (pAdd I u4)))) $;
+theorem ll_sink_arm (D: wff) (P L E J M H A O B C Z S I G: class) {n: set} (has: $ blb_has P $) (l: $ D → yw_links P L $) (hm: $ D → is_set M ∧ is_set H $) (m: $ D → yi_memory M $)
+  (st: $ D → ya_area M A blc_size_arena ∧ ll_state M A O B C Z S $) (po: $ D → yv_piece M O (pAdd (yp_field M A blf_pos) u4) $) (x: $ D → pNat G ∧ ¬ paLT G Z $)
+  (rc: $ D → ya_area M (yp_field M A blf_open) (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))) ∧ ya_word M (pAdd (yp_field M A blf_open) (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) u8 I $)
+  (i: $ D → pNat I ∧ pair I (pair G mz) ∈ S $) (h: $ D ∧ ll_joined M n A O B C Z S I G → yp_at bln_restore (rl_3 mz A (yp_field M A blf_open)) n H ∈ J $):
+  $ D → yp_at bln_sink_arm (yp_1 A) M H ∈ yk_until P L (yp_in bln_sink_arm) E J $;
