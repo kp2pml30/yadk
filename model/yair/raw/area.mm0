@@ -1,0 +1,49 @@
+import "stored.mm0";
+
+--| Areas of memory, for walks through bodies: what is mapped where, and how far addresses are from each other
+--| The `N` octets of `M` from `P` are there and are octets, and the address behind them is a word too
+def ya_area (M P N: class) (.i .b: set): wff = $ ((pNat P ∧ pNat N) ∧ paLT (pAdd P N) word_mod64) ∧
+  ∀ i (word_below N i → ∃ b (word_below word_mod8 b ∧ pr (pAdd P i) b ∈ M)) $;
+--| `N` is as `M` but at the addresses `S`, and still has an octet where `M` has one
+def ya_same_but (M N S: class) (.a .b .c: set): wff = $ ∀ a ∀ b (¬ a ∈ S → (pr a b ∈ N ↔ pr a b ∈ M)) ∧
+  ∀ a ∀ b (word_below word_mod8 b ∧ pr a b ∈ M → ∃ c (word_below word_mod8 c ∧ pr a c ∈ N)) $;
+--| `R` is from `L` to `U` behind `P`
+def ya_off (R P L U: class): wff = $ ((pNat R ∧ pNat P) ∧ (pNat L ∧ pNat U)) ∧ (¬ paLT R (pAdd P L) ∧ ¬ paLT (pAdd P U) R) $;
+--| `X` is from `L` to `U`
+def ya_range (X L U: class): wff = $ (pNat X ∧ (pNat L ∧ pNat U)) ∧ (¬ paLT X L ∧ ¬ paLT U X) $;
+--| The `K` octets from `P` and the `L` octets from `Q` have none in common
+def ya_apart (P K Q L: class): wff = $ ((pNat P ∧ pNat K) ∧ (pNat Q ∧ pNat L)) ∧ (¬ paLT Q (pAdd P K) ∨ ¬ paLT P (pAdd Q L)) $;
+
+--| Numbers with bounds, and sums and products of them
+theorem ya_range_num (G: wff) (N: class) (n: $ pNat N $): $ G → ya_range N N N $;
+theorem ya_range_bits (G: wff) (W X U: class) (n: $ pNat U $) (p: $ pow2 W = ms U $) (h: $ G → yb_bits W X $): $ G → ya_range X mz U $;
+theorem ya_range_lt (G: wff) (X L U C V: class) (n: $ pNat V $) (s: $ ms V = C $) (h: $ G → ya_range X L U $) (k: $ G → paLT X C $): $ G → ya_range X L V $;
+theorem ya_range_ge (G: wff) (X L U C: class) (n: $ pNat C $) (h: $ G → ya_range X L U $) (k: $ G → ¬ paLT X C $): $ G → ya_range X C U $;
+theorem ya_range_add (G: wff) (X Y L U A B V W: class) (l: $ pAdd L A = V $) (u: $ pAdd U B = W $)
+  (h: $ G → ya_range X L U $) (k: $ G → ya_range Y A B $): $ G → ya_range (pAdd X Y) V W $;
+theorem ya_range_mul (G: wff) (X L U C V W: class) (n: $ pNat C $) (l: $ pMul L C = V $) (u: $ pMul U C = W $) (h: $ G → ya_range X L U $):
+  $ G → ya_range (pMul X C) V W $;
+--| A number with a bound that is a word is one
+theorem ya_range_word (G: wff) (W X L U: class) (b: $ yb_bits W U $) (h: $ G → ya_range X L U $): $ G → yb_bits W X $;
+--| Distances
+theorem ya_off_here (G: wff) (P: class) (h: $ G → pNat P $): $ G → ya_off P P mz mz $;
+theorem ya_off_add (G: wff) (R P X L U A B V W: class) (l: $ pAdd L A = V $) (u: $ pAdd U B = W $)
+  (h: $ G → ya_off R P L U $) (k: $ G → ya_range X A B $): $ G → ya_off (pAdd R X) P V W $;
+theorem ya_off_base (G: wff) (R A B L U V W: class) (n: $ pNat B ∧ (pNat V ∧ pNat W) $) (l: $ pAdd B V = L $) (u: $ pAdd B W = U $)
+  (h: $ G → ya_off R A L U $): $ G → ya_off R (pAdd A B) V W $;
+--| Windows that are apart: those of 1 place by their distances, and those inside of 2 that are
+theorem ya_apart_off (G: wff) (P K Q L R A B C D E: class) (n: $ pNat K ∧ pNat L $) (u: $ pAdd B K = E $) (c: $ ¬ paLT C E $)
+  (h: $ G → ya_off P R A B $) (k: $ G → ya_off Q R C D $): $ G → ya_apart P K Q L $;
+theorem ya_apart_swap (G: wff) (P K Q L: class) (h: $ G → ya_apart P K Q L $): $ G → ya_apart Q L P K $;
+theorem ya_apart_in (G: wff) (P K Q L R I S J A B C D E F: class) (n: $ pNat I ∧ pNat J $) (e: $ pAdd B I = E $) (f: $ pAdd D J = F $)
+  (k: $ ¬ paLT K E $) (l: $ ¬ paLT L F $)
+  (h: $ G → ya_apart P K Q L $) (r: $ G → ya_off R P A B $) (s: $ G → ya_off S Q C D $): $ G → ya_apart R I S J $;
+--| Areas: a part of one, what a load and a store owe, and addresses in one as words
+theorem ya_area_in (G: wff) (M P N R L U K E: class) (n: $ pNat K $) (e: $ pAdd U K = E $) (l: $ ¬ paLT N E $)
+  (h: $ G → ya_area M P N $) (r: $ G → ya_off R P L U $): $ G → ya_area M R K $;
+theorem ya_area_access (M P K: class): $ ym_size K → ya_area M P K → ym_access P K u1 ord_na $;
+theorem ya_area_mapped (M P K: class): $ yi_memory M → ya_area M P K → ym_mapped M P K $;
+theorem ya_area_address (G: wff) (M P N R L U: class) (k: $ ¬ paLT N U $) (h: $ G → ya_area M P N $) (r: $ G → ya_off R P L U $): $ G → yb_bits u40 R $;
+--| An area stays one
+theorem ya_area_same (G: wff) (M N S P K: class) (h: $ G → ya_same_but M N S $) (r: $ G → ya_area M P K $): $ G → ya_area N P K $;
+theorem ya_same_here (G: wff) (M: class): $ G → ya_same_but M M empty_class $;
