@@ -1,0 +1,14 @@
+import "raw-elf-node.mm0";
+
+def rbe_head (E S D I: class): wff = $
+  (rbe_Regs S ∧ sx_isList sxt_Bind D) ∧ (pNat I ∧ paLT I (x_len E) ∧ paLT (x_addr I) elf_codeEnd) $;
+--| The support `R` is used only for the immediate subterms
+def rbe_cases (W E L Ls Z R K S D I: class): wff = $
+  (rbe_let W E L Ls Z R K S D I ∨ rbe_do E Ls Z R K S D I) ∨
+  (rbe_branch E Ls R K S D I ∨ rbe_fused W E L Ls Z R K S D I) ∨
+  (rbe_jump W E L Ls Z K S I ∨ rbe_exit E Ls K S I) $;
+theorem rbe_casesMono (W E L Ls Z R Q K S D I: class):
+  $ R ⊆ Q → rbe_cases W E L Ls Z R K S D I → rbe_cases W E L Ls Z Q K S D I $;
+theorem rbe_ruleAt (W E L Ls Z: class) (r y: set) {k s d i: set}:
+  $ iterEdge r y (rbe_Rules W E L Ls Z) ↔ ∃ k ∃ s ∃ d ∃ i (
+    (y = rbe_node k s d i ∧ rbe_head E s d i) ∧ rbe_cases W E L Ls Z r k s d i) $;
