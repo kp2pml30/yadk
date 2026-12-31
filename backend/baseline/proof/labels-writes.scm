@@ -8,7 +8,7 @@
 		(only (backend baseline proof regs-adds) rule stated-as)
 		(prefix (only (backend baseline proof labels-words) F) backend/baseline/proof/labels-words:)
 		(prefix (only (backend baseline proof state) F) backend/baseline/proof/state:))
-	(export F)
+	(export F field-low field-nats field-end)
 	(begin
 		(define F (unit "backend/baseline/proof/labels-writes"))
 		(import-unit F backend/baseline/proof/labels-words:F)

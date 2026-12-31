@@ -88,6 +88,9 @@
 				(ea ,(cat q " → ya_area M " e1 " u8") (yv_piece_in e8 pc nr m4 m3))
 				(ew ,(cat q " → ya_word M " e1 " u8 " old) (yz_get m ea))
 				(eb ,(cat q " → yb_bits u40 " old) (yz_word_bits ew))))
+		(rule F ll_entry_there ((Q wff) (M A O B C Z X class) (m "Q → yi_memory M") (gr "Q → ya_area M A blc_size_arena ∧ ll_ground M A O B C Z") (x "Q → pNat X ∧ paLT X Z"))
+			(cat "Q → (ya_area M " e1 " u8 ∧ pNat " e1 ") ∧ ¬ paLT " pos " (pAdd " e1 " u8)")
+			`(:steps ,@(entry-steps "Q") (iand (iand ea nr) (yz_left hi))))
 		(define put-hyps
 			`((m2 "Q → yi_memory M ∧ yi_memory N") (gr "Q → ya_area M A blc_size_arena ∧ ll_ground M A O B C Z") (st ,(cat "Q → ll_near O " pos " → ll_state M A O B C Z S"))
 				(x "Q → pNat X ∧ paLT X Z") (k "Q → K = mz ∨ K = u1") (p ,(cat "Q → " npos " = " p4))))
