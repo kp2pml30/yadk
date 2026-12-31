@@ -124,4 +124,13 @@
 					(sm ,(cat "Q → ya_same_but M R " wide) (ya_same_then ss d))
 					(k3 ,(cat "Q → (yi_memory R ∧ ya_same_but M R " wide ") ∧ (ll_set (ll_entry R C X) Y ∧ ∃ s ((is_set s ∧ ll_inv R O G C Z s Z) ∧ ((∀ r ¬ r ∈ ll_site s X ∧ ll_others s S X) ∧ ll_less R G s M G S O B C Z)))") (iand (iand rm sm) (iand s1 k2)))
 					k3)))
+		(define end-hyps
+			`(,@in-loop (x0 "Q → paLT F u2") (rm "Q → yi_memory R")
+				(d0 ,(cat "Q → ya_same_but N R (union_class (ym_window " e1 " u8) empty_class)")) (w ,(cat "Q → ya_word R " e1 " u8 (yw_add u40 (yw_shl u40 u1 Y) u1)"))))
+		(rule F ll_loop_sunk ((Q wff) (M A O G B C Z X Y N V S F R class) (bound v b2 l x r2 q y k u t s r set) ,@end-hyps) "Q → ll_sunk M R O G B C Z S X Y"
+			`(:steps
+				,@(opened "Q") (ld "ll_left N O G C Z V X F → (is_set V ∧ ll_inv N O G C Z V X) ∧ (ll_unset N C X ∧ ll_waits O V X F)" Lid)
+				(r1 "v = V ∧ Q → ll_sunk M R O G B C Z S X Y" (!! ll_loop_sunk_at b2 l x r2 q y k u t s r ,@(map (λ (h) `(Lsyl ,h anr)) '(bf du)) anl ,@(map (λ (h) `(Lsyl ,h anr)) '(x0 rm d0 w))))
+				(r2a "v = V → Q → ll_sunk M R O G B C Z S X Y" (by taut r1)) (r3 "is_set V → Q → ll_sunk M R O G B C Z S X Y" (!! yi_val0 v r2a))
+				(by taut r3 lf ld)))
 ))
