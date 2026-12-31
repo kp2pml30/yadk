@@ -188,8 +188,9 @@
 				(r1 "Q → ll_state N A O B C Z S" (!! ll_known_state a l ,@given-names s v w))
 				(r2 ,(cat "Q → ll_less N " npos " S M " pos " S O B C Z") (!! ll_known_less a l y u t ,@given-names s v w))
 				(r3 ,(cat "Q → ll_has N " npos " S O B C Z " pos " L K") (!! ll_known_has a b i j u t ,@given-names s v w))
-				(f ,(cat "is_set S → (ll_state N A O B C Z S ∧ ll_less N " npos " S M " pos " S O B C Z) ∧ ll_has N " npos " S O B C Z " pos " L K → ll_after M N A O B C Z S L K") ll_after_of)
-				(by taut d r1 r2 r3 f st)))
+				(f ,(cat "is_set S → (ll_state N A O B C Z S ∧ ll_less N " npos " S M " pos " S O B C Z) ∧ (S ⊆ S ∧ ll_has N " npos " S O B C Z " pos " L K) → ll_after M N A O B C Z S L K") ll_after_of)
+				(r4 "Q → S ⊆ S" rl_refl)
+				(by taut d r1 r2 r3 r4 f st)))
 		(rule F pub ll_known ((Q wff) (M N A O B C Z S L K V class) ,@known) "Q → ll_after M N A O B C Z S L K" '(!! ll_known_at a b i j l y u t mm st x p g s v w))
 
 		# --It isn't known: the 4 octets link to the last site, and are the new last one
@@ -285,7 +286,8 @@
 				(r1 ,(cat "Q → ll_state N A O B C Z " added) (!! ll_unknown_state a l q z ,@all))
 				(r2 ,(cat "Q → ll_less N " npos " " added " M " pos " S O B C Z") (!! ll_unknown_less a l y u t ,@all))
 				(r3 ,(cat "Q → ll_has N " npos " " added " O B C Z " pos " L K") (!! ll_unknown_has q l z u t ,@all))
-				(f ,(cat "is_set " added " → (ll_state N A O B C Z " added " ∧ ll_less N " npos " " added " M " pos " S O B C Z) ∧ ll_has N " npos " " added " O B C Z " pos " L K → ll_after M N A O B C Z S L K") ll_after_of)
-				(by taut d as ps r1 r2 r3 f st)))
+				(f ,(cat "is_set " added " → (ll_state N A O B C Z " added " ∧ ll_less N " npos " " added " M " pos " S O B C Z) ∧ (S ⊆ " added " ∧ ll_has N " npos " " added " O B C Z " pos " L K) → ll_after M N A O B C Z S L K") ll_after_of)
+				(j0 ,(cat "is_set a → (a ∈ " added " ↔ a ∈ S ∨ a = " this ")") ll_in_add) (j1 "is_set a" set_is_set) (j2 ,(cat "Q → a ∈ S → a ∈ " added) (by taut j0 j1)) (r4 ,(cat "Q → S ⊆ " added) (!! yk_sub a j2))
+				(by taut d as ps r1 r2 r3 r4 f st)))
 		(rule F pub ll_unknown ((Q wff) (M N A O B C Z S L K class) ,@unknown) "Q → ll_after M N A O B C Z S L K" '(!! ll_unknown_at a l q z y u t mm st x p g s k kl w v))
 ))

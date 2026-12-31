@@ -23,15 +23,16 @@
 		(def F ll_state ((M A O B C Z S class)) wff "(is_set S ∧ ll_ground M A O B C Z) ∧ (ll_near O (yp_field M A blf_pos) ∧ ll_inv M O (yp_field M A blf_pos) C Z S Z)")
 		(def F ll_has ((N R V O B C Z I L K class) (dummy u t set)) wff "∀ u ∀ t (ll_fits N O R B C Z V u t → ll_filled u B Z t I L K)")
 		(def F ll_after ((M N A O B C Z S L K class) (dummy s set)) wff
-			"∃ s ((ll_state N A O B C Z s ∧ ll_less N (yp_field N A blf_pos) s M (yp_field M A blf_pos) S O B C Z) ∧ ll_has N (yp_field N A blf_pos) s O B C Z (yp_field M A blf_pos) L K)")
+			"∃ s ((ll_state N A O B C Z s ∧ ll_less N (yp_field N A blf_pos) s M (yp_field M A blf_pos) S O B C Z) ∧ (S ⊆ s ∧ ll_has N (yp_field N A blf_pos) s O B C Z (yp_field M A blf_pos) L K))")
 		(theorem F ll_has_of ((Q wff) (N R V O B C Z I L K class) (bound u t set) (h "Q → ll_fits N O R B C Z V u t → ll_filled u B Z t I L K")) "Q → ll_has N R V O B C Z I L K"
 			(proof (a "Q → ∀ u ∀ t (ll_fits N O R B C Z V u t → ll_filled u B Z t I L K)" (!! iald u (!! iald t h))) a))
-		(define after "((ll_state N A O B C Z s ∧ ll_less N (yp_field N A blf_pos) s M (yp_field M A blf_pos) S O B C Z) ∧ ll_has N (yp_field N A blf_pos) s O B C Z (yp_field M A blf_pos) L K)")
-		(define after-v "((ll_state N A O B C Z V ∧ ll_less N (yp_field N A blf_pos) V M (yp_field M A blf_pos) S O B C Z) ∧ ll_has N (yp_field N A blf_pos) V O B C Z (yp_field M A blf_pos) L K)")
+		(define (after-with s) (cat "((ll_state N A O B C Z " s " ∧ ll_less N " npos " " s " M " pos " S O B C Z) ∧ (S ⊆ " s " ∧ ll_has N " npos " " s " O B C Z " pos " L K))"))
+		(define after (after-with "s"))
+		(define after-v (after-with "V"))
 		(rule F ll_after_at ((M N A O B C Z S L K V class) (v set) (bound s set)) (cat "v = V → " after-v " → ll_after M N A O B C Z S L K")
 			`(:steps
-				(c "v = V → (((ll_state N A O B C Z v ∧ ll_less N (yp_field N A blf_pos) v M (yp_field M A blf_pos) S O B C Z) ∧ ll_has N (yp_field N A blf_pos) v O B C Z (yp_field M A blf_pos) L K) ↔ ((ll_state N A O B C Z V ∧ ll_less N (yp_field N A blf_pos) V M (yp_field M A blf_pos) S O B C Z) ∧ ll_has N (yp_field N A blf_pos) V O B C Z (yp_field M A blf_pos) L K))" (by congr))
-				(i ,(cat "v = V ∧ " after-v " → ((ll_state N A O B C Z v ∧ ll_less N (yp_field N A blf_pos) v M (yp_field M A blf_pos) S O B C Z) ∧ ll_has N (yp_field N A blf_pos) v O B C Z (yp_field M A blf_pos) L K)") (by taut c))
+				(c ,(cat "v = V → (" (after-with "v") " ↔ " after-v ")") (by congr))
+				(i ,(cat "v = V ∧ " after-v " → " (after-with "v")) (by taut c))
 				(j ,(cat "v = V ∧ " after-v " → ∃ s " after) (by exi i v))
 				(k ,(cat "v = V ∧ " after-v " → ll_after M N A O B C Z S L K") j)
 				(by taut k)))

@@ -6,7 +6,7 @@ def ll_last (A: class) (.a .n: set): class = $ relationClass a n (pNat a ∧ (pa
 --| The memories where those octets are for the block `L`, with `K`, and what else was left of `M`
 def ll_labelled (M A O B C Z S L K: class) (.n .s .i: set): class = $ {n | ll_ground n A O B C Z ∧ (ll_near O (yp_field n A blf_pos) →
   ∃ s ∃ i ((ll_state n A O B C Z s ∧ ll_less n (yp_field n A blf_pos) s M (yp_field M A blf_pos) S O B C Z) ∧
-    (pAdd i u4 = yp_field n A blf_pos ∧ ll_has n (yp_field n A blf_pos) s O B C Z i L K)))} $;
+    (S ⊆ s ∧ (pAdd i u4 = yp_field n A blf_pos ∧ ll_has n (yp_field n A blf_pos) s O B C Z i L K))))} $;
 --| What `emit-label` writes beside the output
 def ll_entry_window (C X: class): class = $ ym_window (pAdd C (pMul (natv X) u8)) u8 $;
 theorem ll_entry_outer (Q: wff) (M A O B C Z X I: class) (n: $ pNat I $) (m: $ Q → yi_memory M $) (g0: $ Q → ya_area M A blc_size_arena ∧ ll_ground M A O B C Z $)

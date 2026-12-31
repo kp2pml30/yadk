@@ -21,7 +21,7 @@
 		# --What the callers see
 		(define last-of (cat "pNat a ∧ (paLT a " pn " ∧ ¬ paLT (pAdd a u4) " pn ")"))
 		(def F ll_last ((A class) (dummy a n set)) class (cat "relationClass a n (" last-of ")"))
-		(define (left i) (cat "((ll_state n A O B C Z s ∧ ll_less n " pn " s M " pos " S O B C Z) ∧ (pAdd " i " u4 = " pn " ∧ ll_has n " pn " s O B C Z " i " L K))"))
+		(define (left i) (cat "((ll_state n A O B C Z s ∧ ll_less n " pn " s M " pos " S O B C Z) ∧ (S ⊆ s ∧ (pAdd " i " u4 = " pn " ∧ ll_has n " pn " s O B C Z " i " L K)))"))
 		(define labelled (cat "ll_ground n A O B C Z ∧ (ll_near O " pn " → ∃ s ∃ i " (left "i") ")"))
 		(def F ll_labelled ((M A O B C Z S L K class) (dummy n s i set)) class (cat "{n | " labelled "}"))
 		(def F ll_entry_window ((C X class)) class (cat "ym_window " e1 " u8"))
@@ -77,7 +77,7 @@
 				(by taut j2)))
 		(rule F ll_left_2 ((M A O B C Z S L K V class) (n set) (bound v s i set)) (cat "is_set V → " (left "V") " → ∃ s ∃ i " (left "i")) '(!! yi_val0 v (!! ll_left_1 s i)))
 		(define put-of (cat "(yi_memory n ∧ ya_same_but N n (union_class (ym_window " e1 " u8) (union_class (ym_window (pAdd A blf_pos) u8) (union_class (ym_window " pN " u8) empty_class)))) ∧ (" pn " = pAdd " pN " u4 ∧ (ll_ground n A O B C Z ∧ (ll_near O (pAdd " pN " u4) → ll_after N n A O B C Z S (natv X) mz)))"))
-		(define after (cat "((ll_state n A O B C Z s ∧ ll_less n " pn " s N " pN " S O B C Z) ∧ ll_has n " pn " s O B C Z " pN " L K)"))
+		(define after (cat "((ll_state n A O B C Z s ∧ ll_less n " pn " s N " pN " S O B C Z) ∧ (S ⊆ s ∧ ll_has n " pn " s O B C Z " pN " L K))"))
 		(define facts (cat "(pNat " pN " ∧ " pn " = pAdd " pN " u4)"))
 		(define nears (cat "ll_near O (pAdd " pN " u4)"))
 		(rule F ll_labelled_in ((Q wff) (M N A O B C Z S L K class) (n set) (bound s i v set) (p ,(cat "Q → " facts)) (g "Q → ll_ground n A O B C Z")

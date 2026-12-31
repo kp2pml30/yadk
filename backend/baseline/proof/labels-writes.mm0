@@ -8,8 +8,8 @@ def ll_ground (M A O B C Z: class): wff = $ ((pNat C ∧ pNat Z) ∧ ((¬ paLT C
 def ll_state (M A O B C Z S: class): wff = $ (is_set S ∧ ll_ground M A O B C Z) ∧ (ll_near O (yp_field M A blf_pos) ∧ ll_inv M O (yp_field M A blf_pos) C Z S Z) $;
 --| Each file that fits has at `I` what a site for `L` with `K` waits for
 def ll_has (N R V O B C Z I L K: class) (.u .t: set): wff = $ ∀ u ∀ t (ll_fits N O R B C Z V u t → ll_filled u B Z t I L K) $;
---| From `M` to `N` 4 octets for `L` were added, and fewer files fit
+--| From `M` to `N` 4 octets for `L` were added, all sites are still there, and fewer files fit
 def ll_after (M N A O B C Z S L K: class) (.s: set): wff = $ ∃ s ((ll_state N A O B C Z s ∧
-  ll_less N (yp_field N A blf_pos) s M (yp_field M A blf_pos) S O B C Z) ∧ ll_has N (yp_field N A blf_pos) s O B C Z (yp_field M A blf_pos) L K) $;
+  ll_less N (yp_field N A blf_pos) s M (yp_field M A blf_pos) S O B C Z) ∧ (S ⊆ s ∧ ll_has N (yp_field N A blf_pos) s O B C Z (yp_field M A blf_pos) L K)) $;
 def ll_lay (A C Z O P: class): wff = $ (((pNat A ∧ pNat C) ∧ (pNat Z ∧ pNat O)) ∧ pNat P) ∧
   ((¬ paLT C (pAdd A blc_size_arena) ∧ ¬ paLT O (pAdd C (pMul Z u8))) ∧ paLT O P) $;
