@@ -95,4 +95,28 @@
 				(o #"(ex_loc G v = ym_octet p ∧ ex_val G v = x) ∧ ¬ ym_touches G a v → (bytes_at (seq_write U p (bytes_one x) u1) a b ↔ bytes_at U a b)" (by taut t d))
 				(h #"yq_graph G M W N F → bytes_at F i v → yq_reads G F i U → v ∈ ex_W G → ex_loc G v = ym_octet p ∧ ex_val G v = x → yq_reads G F (ms i) (seq_write U p (bytes_one x) u1)" (!! yq_reads_store a b s yq_byte_store_octet o))
 				(by taut h)))
+		(theorem F yq_byte_store_word ((G U class) (v p k x a set))
+			#"ex_loc G v = ym_word p k ∧ ex_val G v = x ∧ (pNat p ∧ pNat k ∧ pNat x) → yq_byte G (seq_write U p (mem_raw_le k x) k) v a"
+			(proof
+				(l #"ex_loc G v = ym_octet a → ex_loc G v = ym_word p k → ym_octet a = ym_word p k" Teqtr3)
+				(m #"¬ ym_octet a = ym_word p k" yq_octet_no_word)
+				(o #"ex_loc G v = ym_word p k ∧ ex_val G v = x ∧ (pNat p ∧ pNat k ∧ pNat x) → ex_val G v = y ∧ ex_loc G v = ym_octet a → bytes_at (seq_write U p (mem_raw_le k x) k) a y" (by taut l m))
+				(t #"ex_loc G v = ym_word q n → ex_loc G v = ym_word p k → ym_word q n = ym_word p k" Teqtr3)
+				(i #"ym_word q n = ym_word p k → q = p ∧ n = k" yq_word_inj)
+				(c #"q = p ∧ n = k → (word_below n j ∧ pAdd q j = a ↔ word_below k j ∧ pAdd p j = a)" (by congr))
+				(e #"ex_val G v = y → ex_val G v = x → y = x" Teqtr3)
+				(f #"y = x → (word_octet y j b ↔ word_octet x j b)" (by subst))
+				(d #"pNat p → word_below k j → pAdd p j = a → (bytes_at (seq_write U p (mem_raw_le k x) k) a b ↔ word_octet x j b)" yq_word_in)
+				(w #"ex_loc G v = ym_word p k ∧ ex_val G v = x ∧ (pNat p ∧ pNat k ∧ pNat x) → ex_val G v = y ∧ ex_loc G v = ym_word q n ∧ word_below n j ∧ pAdd q j = a ∧ bytes_at (seq_write U p (mem_raw_le k x) k) a b → word_octet y j b" (by taut t i c e f d))
+				(!! yq_byte_intro y q n j b o w)))
+		(theorem F yq_reads_store_word ((G M W N F U class) (i v p k x set))
+			#"yq_graph G M W N F → bytes_at F i v → yq_reads G F i U → v ∈ ex_W G → ex_loc G v = ym_word p k → ex_val G v = x → pNat p ∧ pNat k ∧ pNat x → yq_reads G F (ms i) (seq_write U p (mem_raw_le k x) k)"
+			(proof
+				(r #"ex_loc G v = ym_word p k → pNat p ∧ pNat k → yq_regular (ex_loc G v)" yq_regular_word)
+				(s #"ex_loc G v = ym_word p k ∧ ex_val G v = x ∧ (pNat p ∧ pNat k ∧ pNat x) → yq_regular (ex_loc G v)" (by taut r))
+				(t #"ex_loc G v = ym_word p k → (ym_touches G a v ↔ a ∈ ym_window p k)" yq_touch_word)
+				(d #"¬ a ∈ ym_window p k → (bytes_at (seq_write U p (mem_raw_le k x) k) a b ↔ bytes_at U a b)" yq_write_out)
+				(o #"(ex_loc G v = ym_word p k ∧ ex_val G v = x ∧ (pNat p ∧ pNat k ∧ pNat x)) ∧ ¬ ym_touches G a v → (bytes_at (seq_write U p (mem_raw_le k x) k) a b ↔ bytes_at U a b)" (by taut t d))
+				(h #"yq_graph G M W N F → bytes_at F i v → yq_reads G F i U → v ∈ ex_W G → ex_loc G v = ym_word p k ∧ ex_val G v = x ∧ (pNat p ∧ pNat k ∧ pNat x) → yq_reads G F (ms i) (seq_write U p (mem_raw_le k x) k)" (!! yq_reads_store a b s yq_byte_store_word o))
+				(by taut h)))
 	))
