@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Whether ../proof/invariant.mm0 and each ../proof/safe-*.mm0 are what their .scm says, or with --write writes them
+# Whether the .mm0 of ../proof/{targets,invariant,members,whole} and of each ../proof/safe-* is what its .scm says, or with --write writes them
 # Usage: safe.sh [YA-ELAB [--write]]
 set -euo pipefail
 lisp=${1:-ya-elab} write=${2:-}
@@ -7,7 +7,7 @@ lisp=${1:-ya-elab} write=${2:-}
 cd "$(dirname "$0")/../../.."
 dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
-for unit in backend/baseline/proof/invariant.scm backend/baseline/proof/safe-*.scm; do
+for unit in backend/baseline/proof/{targets,invariant,members}.scm backend/baseline/proof/safe-*.scm backend/baseline/proof/whole.scm; do
 	unit=${unit%.scm} name=${unit##*/}
 	printf '(import (owl toplevel) (only (backend baseline proof %s) mm0))\n(define main (λ (sys) (write-stdout sys mm0) 0))\n' "$name" >"$dir/$name.scm"
 	"$lisp" -I elab -I . "$dir/$name.scm" >"$dir/$name.mm0"

@@ -31,6 +31,7 @@
 				F (append (iota 1 1 13) '(16 32))))
 
 		(theorem F pub yv_not_same ((Q wff) (A B class) (h #"Q → ¬ A = B")) #"Q → ¬ B = A" (proof (s #"B = A → A = B" (opsSym Lid)) (by taut h s)))
+		(theorem F pub yv_cases ((Q A B C wff) (h #"Q → A ∨ B") (a #"Q ∧ A → C") (b #"Q ∧ B → C")) #"Q → C" (proof (by taut h a b)))
 		# --Differences
 		(def F yx_less ((N P class) (dummy t x set)) class #"{x | ∃ t ((finiteNat t ∧ pAdd t N = P) ∧ x ∈ t)}")
 		(theorem F yx_one ((S T N P class)) #"((pNat S ∧ pNat T) ∧ pNat N) ∧ (pAdd S N = P ∧ pAdd T N = P) → S = T" (proof (by lia :cert ((1 -1) (0 1)))))
@@ -60,6 +61,15 @@
 				(k1 #"(pNat P ∧ pNat N) ∧ (finiteNat k ∧ pAdd N k = P) → yl_is (yx_less N P) N P" (by taut e f m t c (yl_is k N P)))
 				(k2 #"pNat P ∧ pNat N → (∃ k (finiteNat k ∧ pAdd N k = P)) → yl_is (yx_less N P) N P" (!! opsElim k (exp k1)))
 				(by taut h w k2 (yl_le N P))))
+		(theorem F yx_less_by ((T A B N P M R X Y class))
+			#"(((pNat T ∧ (pNat A ∧ pNat B)) ∧ ((pNat N ∧ pNat P) ∧ (pNat M ∧ pNat R))) ∧ (pNat X ∧ pNat Y)) ∧ ((pAdd T A = B ∧ (pAdd A N = P ∧ pAdd B M = R)) ∧ (pAdd M P = X ∧ pAdd R N = Y)) → pAdd T X = Y"
+			(proof (by lia :cert ((4 1) (3 -1) (0 1) (2 1) (1 -1)))))
+		(theorem F pub yx_less_of ((Q wff) (A B N P M R X Y class) (x #"yl_sum M P X") (y #"yl_sum R N Y") (a #"Q → yl_is A N P") (b #"Q → yl_is B M R") (h #"Q → yl_le X Y")) #"Q → yl_is (yx_less A B) X Y"
+			(proof
+				(l #"Q → yl_le A B" (yl_to_le x y a b h))
+				(t #"Q → yl_is (yx_less A B) A B" (yx_less_is l))
+				(s #"(((pNat (yx_less A B) ∧ (pNat A ∧ pNat B)) ∧ ((pNat N ∧ pNat P) ∧ (pNat M ∧ pNat R))) ∧ (pNat X ∧ pNat Y)) ∧ ((pAdd (yx_less A B) A = B ∧ (pAdd A N = P ∧ pAdd B M = R)) ∧ (pAdd M P = X ∧ pAdd R N = Y)) → pAdd (yx_less A B) X = Y" yx_less_by)
+				(by taut x y a b h t s (yl_sum M P X) (yl_sum R N Y) (yl_is A N P) (yl_is B M R) (yl_le X Y) (yl_is (yx_less A B) A B) (yl_is (yx_less A B) X Y))))
 		(theorem F pub yx_sum_nat ((K A R class) (k #"pNat K") (r #"pNat R")) #"pNat (yl_m K A R)" (proof (m #"pNat K → pNat R → pNat (yl_m K A R)" yl_m_nat) (by taut m k r)))
 
 		# --The same words by other names
@@ -74,6 +84,25 @@
 				(by taut v u p t l h w c d b (yb_bits W A) (yb_bits u40 A))))
 		(theorem F pub yx_is_at ((Q wff) (T S class) (e #"Q → T = S") (n #"Q → pNat T")) #"Q → yl_is T mz (yl_m u1 S mz)"
 			(proof (c #"T = S → (pNat T ↔ pNat S)" (by congr)) (n1 #"Q → pNat S" (by taut c e n)) (yl_is_eq e (yl_is_atom n1))))
+		# a difference of words that is at most C didn't wrap
+		(theorem F yx_near_top ((S B C U class)) #"((pNat S ∧ pNat B) ∧ (pNat C ∧ pNat U)) ∧ (¬ paLT C S ∧ ¬ paLT U (pAdd B C)) → paLT (pAdd S B) (ms U)" (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F yx_near_low ((S A B class)) #"((pNat S ∧ pNat A) ∧ pNat B) ∧ A = pAdd S B → ¬ paLT A B" (proof (by lia :cert ((0 -1)))))
+		(theorem F yx_near_high ((S A B C class)) #"((pNat S ∧ pNat A) ∧ (pNat B ∧ pNat C)) ∧ (A = pAdd S B ∧ ¬ paLT C S) → ¬ paLT (pAdd B C) A" (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F pub yx_sub_near ((Q wff) (W A B C U class) (u #"pNat U") (p #"pow2 W = ms U") (n #"pNat C") (l #"Q → ¬ paLT U (pAdd B C)")
+				(a #"Q → yb_bits W A") (b #"Q → yb_bits W B") (h #"Q → ¬ paLT C (yw_sub W A B)")) #"Q → ¬ paLT A B ∧ ¬ paLT (pAdd B C) A"
+			(proof
+				(i #"yb_bits W A ∧ yb_bits W B → yb_bits W (yw_sub W A B) ∧ yv_sub W A B (yw_sub W A B)" yw_sub_is)
+				(t #"((pNat (yw_sub W A B) ∧ pNat B) ∧ (pNat C ∧ pNat U)) ∧ (¬ paLT C (yw_sub W A B) ∧ ¬ paLT U (pAdd B C)) → paLT (pAdd (yw_sub W A B) B) (ms U)" yx_near_top)
+				(c #"pow2 W = ms U → (paLT (pAdd (yw_sub W A B) B) (pow2 W) ↔ paLT (pAdd (yw_sub W A B) B) (ms U))" (by congr))
+				(s #"pNat (yw_sub W A B) ∧ pNat B → pNat (pAdd (yw_sub W A B) B)" (by lia))
+				(m #"pNat (pow2 W)" word_powNat)
+				(r #"(pNat (pow2 W) ∧ pNat (pAdd (yw_sub W A B) B)) ∧ paLT (pAdd (yw_sub W A B) B) (pow2 W) → paRem (pAdd (yw_sub W A B) B) (pow2 W) (pAdd (yw_sub W A B) B)" yw_rem_here)
+				(o #"pNat (pow2 W) → pNat A → pNat (pAdd (yw_sub W A B) B) → paRem (pAdd (yw_sub W A B) B) (pow2 W) A → paRem (pAdd (yw_sub W A B) B) (pow2 W) (pAdd (yw_sub W A B) B) → A = pAdd (yw_sub W A B) B" word_remUnique)
+				(e #"Q → A = pAdd (yw_sub W A B) B" (by taut i t c s m r o u p n l a b h (yb_bits W A) (yb_bits W B) (yb_bits W (yw_sub W A B)) (yv_sub W A B (yw_sub W A B))))
+				(f #"((pNat (yw_sub W A B) ∧ pNat A) ∧ pNat B) ∧ A = pAdd (yw_sub W A B) B → ¬ paLT A B" yx_near_low)
+				(g #"((pNat (yw_sub W A B) ∧ pNat A) ∧ (pNat B ∧ pNat C)) ∧ (A = pAdd (yw_sub W A B) B ∧ ¬ paLT C (yw_sub W A B)) → ¬ paLT (pAdd B C) A" yx_near_high)
+				(by taut e f g i n a b h (yb_bits W A) (yb_bits W B) (yb_bits W (yw_sub W A B)))))
+		(theorem F pub yx_get_at ((Q wff) (M R S class) (e #"Q → R = S")) #"Q → yw_get M R = yw_get M S" (proof (c #"R = S → yw_get M R = yw_get M S" (by congr)) (Lsyl c e)))
 		(theorem F pub yx_add_at ((Q wff) (W A B C D class) (a #"Q → A = C") (b #"Q → B = D")) #"Q → yw_add W A B = yw_add W C D"
 			(proof (c #"A = C ∧ B = D → yw_add W A B = yw_add W C D" (by congr)) (by taut a b c)))
 		(theorem F pub yx_sub_at ((Q wff) (W A B C D class) (a #"Q → A = C") (b #"Q → B = D")) #"Q → yw_sub W A B = yw_sub W C D"

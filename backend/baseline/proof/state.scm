@@ -37,7 +37,7 @@
 				(p #"((ya_area M P N ∧ ya_off R P k k) ∧ (pNat K ∧ (pAdd k K = pAdd k K ∧ ¬ paLT N (pAdd k K)))) ∧ word_below K i → ∃ b (word_below word_mod8 b ∧ pr (pAdd R i) b ∈ M)" (!! ya_area_part l j b))
 				(q #"(ya_area M P N ∧ ya_off R P k k) ∧ (pNat K ∧ ¬ paLT N (pAdd k K)) → word_below K i → ∃ b (word_below word_mod8 b ∧ pr (pAdd R i) b ∈ M)" (by taut e p))
 				(!! ya_area_of i b a q)))
-		(theorem F pub yv_piece_in ((Q wff) (M X Y R K class) (c #"pNat K") (h #"Q → yv_piece M X Y") (r #"Q → pNat R") (l #"Q → ¬ paLT R X") (u #"Q → ¬ paLT Y (pAdd R K)")) #"Q → ya_area M R K"
+		(theorem F pub yv_piece_by ((Q wff) (M X Y R K class) (c #"Q → pNat K") (h #"Q → yv_piece M X Y") (r #"Q → pNat R") (l #"Q → ¬ paLT R X") (u #"Q → ¬ paLT Y (pAdd R K)")) #"Q → ya_area M R K"
 			(proof
 				(s #"ya_area M X n → (pNat X ∧ pNat n) ∧ paLT (pAdd X n) word_mod64" ya_area_size)
 				(w #"(pNat R ∧ pNat X) ∧ ¬ paLT R X → ∃ k (finiteNat k ∧ pAdd X k = R)" (!! ya_behind k))
@@ -50,6 +50,8 @@
 				(k4 #"Q → (∃ n (ya_area M X n ∧ pAdd X n = Y)) → ya_area M R K" (!! opsElim n (exp k3)))
 				(h1 #"Q → ∃ n (ya_area M X n ∧ pAdd X n = Y)" h)
 				(by taut k4 h1)))
+		(theorem F pub yv_piece_in ((Q wff) (M X Y R K class) (c #"pNat K") (h #"Q → yv_piece M X Y") (r #"Q → pNat R") (l #"Q → ¬ paLT R X") (u #"Q → ¬ paLT Y (pAdd R K)")) #"Q → ya_area M R K"
+			(proof (yv_piece_by (La1i c) h r l u)))
 		(theorem F pub yv_piece_same ((Q wff) (M N S X Y class) (s #"Q → ya_same_but M N S") (h #"Q → yv_piece M X Y")) #"Q → yv_piece N X Y"
 			(proof
 				(a #"ya_same_but M N S ∧ ya_area M X n → ya_area N X n" (ya_area_same anl anr))
@@ -86,7 +88,7 @@
 				(λ (F k)
 					(let ((name (string->symbol (string-append "yv_pow_" (number->string k)))) (n (λ (n) (term->text (num n)))))
 						(put F 'decls (cons (list 'theorem name 'local (assert-text "theorem" name '() (string-append "pow2 (" (n k) ") = " (n (expt 2 k)))) (cons (pow2-num k) '())) (get F 'decls '())))))
-				F (append (iota 1 1 13) '(16 32))))
+				F (append (iota 1 1 13) '(16 32 60))))
 		(theorem F pub yv_off ((Q wff) (R P L U class) (r #"Q → pNat R") (p #"Q → pNat P") (l #"pNat L") (u #"pNat U") (h #"Q → ¬ paLT R (pAdd P L)") (k #"Q → ¬ paLT (pAdd P U) R")) #"Q → ya_off R P L U"
 			(proof (by taut r p l u h k (ya_off R P L U))))
 		(theorem F pub yv_width () #"pNat u40 ∧ (paLT mz u40 ∧ ¬ paLT u40 u40)" (proof (w #"(pNat u40 ∧ paLT mz u40) ∧ ¬ paLT u40 u40" ya_width64) (by taut w)))

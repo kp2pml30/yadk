@@ -1,8 +1,9 @@
 import "invariant.mm0";
+import "targets.mm0";
 import "walk-next.mm0";
 
 --| Written by `../tests/safe.sh`: the blocks between 2 items
-theorem yv_next_record_343 (Q: wff) (P L I F E M H X1 A X3 X4 X5 In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_next_record_343 (Q: wff) (P L I F E M H X1 A X3 X4 X5 In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u1 X1 $)
@@ -10,11 +11,11 @@ theorem yv_next_record_343 (Q: wff) (P L I F E M H X1 A X3 X4 X5 In Stop Blocks 
   (p3: $ Q → yz_is E (Tb1 u1) u40 X3 $)
   (p4: $ Q → yz_is E u4 u40 X4 $)
   (p5: $ Q → yz_is E (Tb1 u2) u40 X5 $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (f: $ Q → yv_at_next_record_343 M A In Stop Blocks Count Opens Opens_end Out End X1 A X3 X4 X5 $)
-  (to_next_record_336_9: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_next_record_336 M A In Stop Blocks Count Opens Opens_end Out End X1 A X3 X4 X5)) → pair bln_next_record_336 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) X1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) mz)))))) (pair M H)) ∈ I $):
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_next_record_343 M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 X4 X5 $)
+  (to_next_record_336_9: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_next_record_336 M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 X4 X5 ∧ (yb_bits u1 X1 ∧ (yb_bits u40 A ∧ (yb_bits u40 X3 ∧ (yb_bits u40 X4 ∧ yb_bits u40 X5))))))) → pair bln_next_record_336 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) X1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) mz)))))) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_next_record_343 M H $;
-theorem yv_next_record_266 (Q: wff) (P L I F E M H X1 A X3 X4 X5 In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_next_record_266 (Q: wff) (P L I F E M H X1 A X3 X4 X5 In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u1 X1 $)
@@ -22,11 +23,11 @@ theorem yv_next_record_266 (Q: wff) (P L I F E M H X1 A X3 X4 X5 In Stop Blocks 
   (p3: $ Q → yz_is E (Tb1 u1) u40 X3 $)
   (p4: $ Q → yz_is E u4 u40 X4 $)
   (p5: $ Q → yz_is E (Tb1 u2) u40 X5 $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (f: $ Q → yv_at_next_record_266 M A In Stop Blocks Count Opens Opens_end Out End X1 A X3 X4 X5 $)
-  (to_next_record_259_9: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_next_record_259 M A In Stop Blocks Count Opens Opens_end Out End X1 A X3 X4 X5)) → pair bln_next_record_259 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) X1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) mz)))))) (pair M H)) ∈ I $):
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_next_record_266 M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 X4 X5 $)
+  (to_next_record_259_9: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_next_record_259 M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 X4 X5 ∧ (yb_bits u1 X1 ∧ (yb_bits u40 A ∧ (yb_bits u40 X3 ∧ (yb_bits u40 X4 ∧ yb_bits u40 X5))))))) → pair bln_next_record_259 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) X1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) mz)))))) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_next_record_266 M H $;
-theorem yv_next_record_330 (Q: wff) (P L I F E M H X1 A X3 X4 X5 In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_next_record_330 (Q: wff) (P L I F E M H X1 A X3 X4 X5 In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u1 X1 $)
@@ -34,11 +35,11 @@ theorem yv_next_record_330 (Q: wff) (P L I F E M H X1 A X3 X4 X5 In Stop Blocks 
   (p3: $ Q → yz_is E (Tb1 u1) u40 X3 $)
   (p4: $ Q → yz_is E u4 u40 X4 $)
   (p5: $ Q → yz_is E (Tb1 u2) u40 X5 $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (f: $ Q → yv_at_next_record_330 M A In Stop Blocks Count Opens Opens_end Out End X1 A X3 X4 X5 $)
-  (to_next_record_266_9: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_next_record_266 M A In Stop Blocks Count Opens Opens_end Out End X1 A X3 X4 X5)) → pair bln_next_record_266 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) X1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) mz)))))) (pair M H)) ∈ I $):
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_next_record_330 M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 X4 X5 $)
+  (to_next_record_266_9: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_next_record_266 M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 X4 X5 ∧ (yb_bits u1 X1 ∧ (yb_bits u40 A ∧ (yb_bits u40 X3 ∧ (yb_bits u40 X4 ∧ yb_bits u40 X5))))))) → pair bln_next_record_266 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) X1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) mz)))))) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_next_record_330 M H $;
-theorem yv_next_record_336 (Q: wff) (P L I F E M H X1 A X3 X4 X5 In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_next_record_336 (Q: wff) (P L I F E M H X1 A X3 X4 X5 In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u1 X1 $)
@@ -46,119 +47,204 @@ theorem yv_next_record_336 (Q: wff) (P L I F E M H X1 A X3 X4 X5 In Stop Blocks 
   (p3: $ Q → yz_is E (Tb1 u1) u40 X3 $)
   (p4: $ Q → yz_is E u4 u40 X4 $)
   (p5: $ Q → yz_is E (Tb1 u2) u40 X5 $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (f: $ Q → yv_at_next_record_336 M A In Stop Blocks Count Opens Opens_end Out End X1 A X3 X4 X5 $)
-  (to_next_record_330_9: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_next_record_330 M A In Stop Blocks Count Opens Opens_end Out End X1 A X3 X4 X5)) → pair bln_next_record_330 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) X1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) mz)))))) (pair M H)) ∈ I $):
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_next_record_336 M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 X4 X5 $)
+  (to_next_record_330_9: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_next_record_330 M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 X4 X5 ∧ (yb_bits u1 X1 ∧ (yb_bits u40 A ∧ (yb_bits u40 X3 ∧ (yb_bits u40 X4 ∧ yb_bits u40 X5))))))) → pair bln_next_record_330 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) X1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) mz)))))) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_next_record_336 M H $;
-theorem yv_enter_128 (Q: wff) (P L I F E M H X1 A X3 In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_enter_128 (Q: wff) (P L I F E M H X1 A X3 In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u1 X1 $)
   (p2: $ Q → yz_is E u2 u40 A $)
   (p3: $ Q → yz_is E (Tb1 u1) u40 X3 $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (f: $ Q → yv_at_enter_128 M A In Stop Blocks Count Opens Opens_end Out End X1 A X3 $)
-  (to_enter_123_7: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_enter_123 M A In Stop Blocks Count Opens Opens_end Out End X1 A X3)) → pair bln_enter_123 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) X1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) mz)))) (pair M H)) ∈ I $):
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_enter_128 M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 $)
+  (to_enter_123_7: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_enter_123 M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 ∧ (yb_bits u1 X1 ∧ (yb_bits u40 A ∧ yb_bits u40 X3))))) → pair bln_enter_123 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) X1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) mz)))) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_enter_128 M H $;
-theorem yv_enter_133 (Q: wff) (P L I F E M H X1 A X3 In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_enter_133 (Q: wff) (P L I F E M H X1 A X3 In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u1 X1 $)
   (p2: $ Q → yz_is E u2 u40 A $)
   (p3: $ Q → yz_is E (Tb1 u1) u40 X3 $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (f: $ Q → yv_at_enter_133 M A In Stop Blocks Count Opens Opens_end Out End X1 A X3 $)
-  (to_enter_128_7: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_enter_128 M A In Stop Blocks Count Opens Opens_end Out End X1 A X3)) → pair bln_enter_128 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) X1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) mz)))) (pair M H)) ∈ I $):
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_enter_133 M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 $)
+  (to_enter_128_7: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_enter_128 M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 ∧ (yb_bits u1 X1 ∧ (yb_bits u40 A ∧ yb_bits u40 X3))))) → pair bln_enter_128 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) X1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) mz)))) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_enter_133 M H $;
-theorem yv_enter_119 (Q: wff) (P L I F E M H X1 A X3 In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_enter_119 (Q: wff) (P L I F E M H X1 A X3 In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u1 X1 $)
   (p2: $ Q → yz_is E u2 u40 A $)
   (p3: $ Q → yz_is E (Tb1 u1) u40 X3 $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (f: $ Q → yv_at_enter_119 M A In Stop Blocks Count Opens Opens_end Out End X1 A X3 $)
-  (to_enter_112_7: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_enter_112 M A In Stop Blocks Count Opens Opens_end Out End X1 A X3)) → pair bln_enter_112 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) X1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) mz)))) (pair M H)) ∈ I $):
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_enter_119 M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 $)
+  (to_enter_112_7: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_enter_112 M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 ∧ (yb_bits u1 X1 ∧ (yb_bits u40 A ∧ yb_bits u40 X3))))) → pair bln_enter_112 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) X1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) mz)))) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_enter_119 M H $;
-theorem yv_enter_112 (Q: wff) (P L I F E M H X1 A X3 In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_enter_112 (Q: wff) (P L I F E M H X1 A X3 In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u1 X1 $)
   (p2: $ Q → yz_is E u2 u40 A $)
   (p3: $ Q → yz_is E (Tb1 u1) u40 X3 $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (f: $ Q → yv_at_enter_112 M A In Stop Blocks Count Opens Opens_end Out End X1 A X3 $)
-  (to_enter_105_7: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_enter_105 M A In Stop Blocks Count Opens Opens_end Out End X1 A X3)) → pair bln_enter_105 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) X1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) mz)))) (pair M H)) ∈ I $):
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_enter_112 M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 $)
+  (to_enter_105_7: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_enter_105 M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 ∧ (yb_bits u1 X1 ∧ (yb_bits u40 A ∧ yb_bits u40 X3))))) → pair bln_enter_105 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) X1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) mz)))) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_enter_112 M H $;
-theorem yv_flush_45 (Q: wff) (P L I F E M H A In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_flush_45 (Q: wff) (P L I F E M H A In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u40 A $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (f: $ Q → yv_at_flush_45 M A In Stop Blocks Count Opens Opens_end Out End $)
-  (to_go_5: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_go M A In Stop Blocks Count Opens Opens_end Out End)) → pair bln_go (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ I $):
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_flush_45 M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (to_go_5: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_go M A In Stop Blocks Count Opens Opens_end Out End Source ∧ yb_bits u40 A))) → pair bln_go (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_flush_45 M H $;
-theorem yv_flush_53 (Q: wff) (P L I F E M H A In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_flush_50 (Q: wff) (P L I F E M H X1 X2 A In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
+  (e: $ Q → yi_env E $)
+  (m: $ Q → yi_memory M $)
+  (p1: $ Q → yz_is E u1 u40 X1 $)
+  (p2: $ Q → yz_is E u2 u40 X2 $)
+  (p3: $ Q → yz_is E (Tb1 u1) u40 A $)
+  (links: $ Q → yw_links P L $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_flush_50 M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (to_given_13: $ Q ∧ (yi_memory n ∧ (yv_state n A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_given n A In Stop Blocks Count Opens Opens_end Out End Source (yx_less (yl_m u1 (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb1 (Tb1 u1))) (yl_m u1 End mz)) (yx_less (yl_m u1 (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb0 (Tb1 u1))))) (yl_m u1 Out mz)) A (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) ∧ (yv_back_given L (yw_get n (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 u400)))))) (yw_get n (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) (yw_get n (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) (yw_get n (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) (yw_get n (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_get n (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_get n (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_get n (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))))) A In Stop Blocks Count Opens Opens_end Out End Source (yx_less (yl_m u1 (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb1 (Tb1 u1))) (yl_m u1 End mz)) (yx_less (yl_m u1 (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb0 (Tb1 u1))))) (yl_m u1 Out mz)) ∧ (yb_bits u40 A ∧ (yb_bits u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) ∧ yb_bits u40 u1)))))) → pair bln_given (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))))) (sxd_cons (pr (yb_bv u40) u1) mz)))) (pair n H)) ∈ I $):
+  $ Q → yi_body P L I F E blb_flush_50 M H $;
+theorem yv_flush_53 (Q: wff) (P L I F E M H A In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u40 A $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (f: $ Q → yv_at_flush_53 M A In Stop Blocks Count Opens Opens_end Out End $)
-  (to_flush_50_8: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_flush_50 M A In Stop Blocks Count Opens Opens_end Out End)) → pair bln_flush_50 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u4)))))) (sxd_cons (pr (yb_bv u40) (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u40))))))))))) (sxd_cons (pr (yb_bv u40) A) mz)))) (pair M H)) ∈ I $)
-  (to_flush_50_9: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_flush_50 M A In Stop Blocks Count Opens Opens_end Out End)) → pair bln_flush_50 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u4)))))) (sxd_cons (pr (yb_bv u40) (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u40))))))))))) (sxd_cons (pr (yb_bv u40) A) mz)))) (pair M H)) ∈ I $):
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_flush_53 M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (to_flush_50_8: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_flush_50 M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yb_bits u40 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u4))))) ∧ (yb_bits u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u40)))))))))) ∧ yb_bits u40 A))))) → pair bln_flush_50 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u4)))))) (sxd_cons (pr (yb_bv u40) (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u40))))))))))) (sxd_cons (pr (yb_bv u40) A) mz)))) (pair M H)) ∈ I $)
+  (to_flush_50_9: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_flush_50 M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yb_bits u40 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u4))))) ∧ (yb_bits u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u40)))))))))) ∧ yb_bits u40 A))))) → pair bln_flush_50 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u4)))))) (sxd_cons (pr (yb_bv u40) (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u40))))))))))) (sxd_cons (pr (yb_bv u40) A) mz)))) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_flush_53 M H $;
-theorem yv_enter_94 (Q: wff) (P L I F E M H X1 A In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_flush_62 (Q: wff) (P L I F E M H A X2 In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
+  (e: $ Q → yi_env E $)
+  (m: $ Q → yi_memory M $)
+  (p1: $ Q → yz_is E u1 u40 A $)
+  (p2: $ Q → yz_is E u2 u40 X2 $)
+  (links: $ Q → yw_links P L $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_flush_62 M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (to_compare_8: $ Q ∧ (yi_memory n ∧ (yv_state n A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_compare n A In Stop Blocks Count Opens Opens_end Out End Source (yx_less (yl_m u1 (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb1 (Tb1 (Tb1 u2)))) (yl_m u1 End mz)) (yx_less (yl_m u1 (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) mz) (yl_m u1 Out mz)) ∧ (yv_back_compare L (yw_get n (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u40)))))))))) (yw_get n (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) (yw_get n (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) (yw_get n (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) (yw_get n (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_get n (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))))) A In Stop Blocks Count Opens Opens_end Out End Source (yx_less (yl_m u1 (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb1 (Tb1 (Tb1 u2)))) (yl_m u1 End mz)) (yx_less (yl_m u1 (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) mz) (yl_m u1 Out mz)) ∧ yb_bits u40 A)))) → pair bln_compare (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair n H)) ∈ I $):
+  $ Q → yi_body P L I F E blb_flush_62 M H $;
+theorem yv_flush (Q: wff) (P L I F E M H A In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
+  (e: $ Q → yi_env E $)
+  (m: $ Q → yi_memory M $)
+  (p1: $ Q → yz_is E u1 u40 A $)
+  (links: $ Q → yw_links P L $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_flush M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (to_take_7: $ Q ∧ (yi_memory n ∧ (yv_state n A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_take n A In Stop Blocks Count Opens Opens_end Out End Source (yx_less (yl_m u1 (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) u8) (yl_m u1 End mz)) (yx_less (yl_m u1 (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb0 (Tb1 u1))))) (yl_m u1 Out mz)) ∧ (yv_back_take L (yw_get n (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))))) (yw_get n (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) (yw_get n (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) (yw_get n (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) (yw_get n (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_get n (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))))) (yw_get n (yl_m u1 A u40)) (yw_get n (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) (yw_get n (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 u4)))))) A In Stop Blocks Count Opens Opens_end Out End Source (yx_less (yl_m u1 (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) u8) (yl_m u1 End mz)) (yx_less (yl_m u1 (yw_get M (yl_m u1 A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (Tb0 (Tb0 (Tb0 (Tb1 u1))))) (yl_m u1 Out mz)) ∧ yb_bits u40 A)))) → pair bln_take (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair n H)) ∈ I $):
+  $ Q → yi_body P L I F E blb_flush M H $;
+theorem yv_enter_94 (Q: wff) (P L I F E M H X1 A In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u1 X1 $)
   (p2: $ Q → yz_is E u2 u40 A $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (f: $ Q → yv_at_enter_94 M A In Stop Blocks Count Opens Opens_end Out End X1 $)
-  (to_enter_87_6: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_enter_87 M A In Stop Blocks Count Opens Opens_end Out End)) → pair bln_enter_87 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ I $)
-  (to_flush_7: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_flush M A In Stop Blocks Count Opens Opens_end Out End)) → pair bln_flush (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ I $):
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_enter_94 M A In Stop Blocks Count Opens Opens_end Out End Source X1 $)
+  (to_enter_87_6: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_enter_87 M A In Stop Blocks Count Opens Opens_end Out End Source ∧ yb_bits u40 A))) → pair bln_enter_87 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ I $)
+  (to_flush_7: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_flush M A In Stop Blocks Count Opens Opens_end Out End Source ∧ yb_bits u40 A))) → pair bln_flush (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_enter_94 M H $;
-theorem yv_enter_105 (Q: wff) (P L I F E M H X1 A X3 In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_enter_105 (Q: wff) (P L I F E M H X1 A X3 In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u1 X1 $)
   (p2: $ Q → yz_is E u2 u40 A $)
   (p3: $ Q → yz_is E (Tb1 u1) u40 X3 $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (f: $ Q → yv_at_enter_105 M A In Stop Blocks Count Opens Opens_end Out End X1 A X3 $)
-  (to_enter_94_12: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_enter_94 M A In Stop Blocks Count Opens Opens_end Out End (yw_eq u40 (yw_get M (pAdd (yw_get M (pAdd A u10)) u20)) (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))))))) → pair bln_enter_94 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) (yw_eq u40 (yw_get M (pAdd (yw_get M (pAdd A u10)) u20)) (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))))) (sxd_cons (pr (yb_bv u40) A) mz))) (pair M H)) ∈ I $)
-  (to_enter_94_13: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_enter_94 M A In Stop Blocks Count Opens Opens_end Out End mz)) → pair bln_enter_94 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) mz) (sxd_cons (pr (yb_bv u40) A) mz))) (pair M H)) ∈ I $)
-  (to_enter_87_14: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_enter_87 M A In Stop Blocks Count Opens Opens_end Out End)) → pair bln_enter_87 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ I $):
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_enter_105 M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 $)
+  (to_enter_94_12: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_enter_94 M A In Stop Blocks Count Opens Opens_end Out End Source (yw_eq u40 (yw_get M (pAdd (yw_get M (pAdd A u10)) u20)) (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))))) ∧ (yb_bits u1 (yw_eq u40 (yw_get M (pAdd (yw_get M (pAdd A u10)) u20)) (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))))) ∧ yb_bits u40 A)))) → pair bln_enter_94 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) (yw_eq u40 (yw_get M (pAdd (yw_get M (pAdd A u10)) u20)) (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))))) (sxd_cons (pr (yb_bv u40) A) mz))) (pair M H)) ∈ I $)
+  (to_enter_94_13: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_enter_94 M A In Stop Blocks Count Opens Opens_end Out End Source mz ∧ (yb_bits u1 mz ∧ yb_bits u40 A)))) → pair bln_enter_94 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) mz) (sxd_cons (pr (yb_bv u40) A) mz))) (pair M H)) ∈ I $)
+  (to_enter_87_14: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_enter_87 M A In Stop Blocks Count Opens Opens_end Out End Source ∧ yb_bits u40 A))) → pair bln_enter_87 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_enter_105 M H $;
-theorem yv_enter_87 (Q: wff) (P L I F E M H A In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_enter_87 (Q: wff) (P L I F E M H A In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u40 A $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (f: $ Q → yv_at_enter_87 M A In Stop Blocks Count Opens Opens_end Out End $)
-  (to_go_5: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_go M A In Stop Blocks Count Opens Opens_end Out End)) → pair bln_go (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ I $):
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_enter_87 M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (to_go_5: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_go M A In Stop Blocks Count Opens Opens_end Out End Source ∧ yb_bits u40 A))) → pair bln_go (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_enter_87 M H $;
-theorem yv_ended (Q: wff) (P L I F E M H A In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_ended (Q: wff) (P L I F E M H A In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u40 A $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (f: $ Q → yv_at_ended M A In Stop Blocks Count Opens Opens_end Out End $)
-  (to_next_6: $ Q ∧ (yi_memory n ∧ yv_state n A In Stop Blocks Count Opens Opens_end Out End) → pair bln_next (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair n H)) ∈ I $):
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_ended M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (to_next_6: $ Q ∧ (yi_memory n ∧ (yv_state n A In Stop Blocks Count Opens Opens_end Out End Source ∧ yb_bits u40 A)) → pair bln_next (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair n H)) ∈ I $):
   $ Q → yi_body P L I F E blb_ended M H $;
-theorem yv_enter (Q: wff) (P L I F E M H A In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_enter_123 (Q: wff) (P L I F E M H X1 A X3 In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
+  (e: $ Q → yi_env E $)
+  (m: $ Q → yi_memory M $)
+  (p1: $ Q → yz_is E u1 u1 X1 $)
+  (p2: $ Q → yz_is E u2 u40 A $)
+  (p3: $ Q → yz_is E (Tb1 u1) u40 X3 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_enter_123 M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 $)
+  (to_go_9: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_go M A In Stop Blocks Count Opens Opens_end Out End Source ∧ yb_bits u40 A))) → pair bln_go (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ I $)
+  (to_refused_12: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yb_bits u40 A ∧ yb_bits u40 (Tb1 u1)))) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (Tb1 u1)) mz))) (pair M H)) ∈ I $)
+  (to_second_arm_13: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_second_arm M A In Stop Blocks Count Opens Opens_end Out End Source ∧ yb_bits u40 A))) → pair bln_second_arm (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ I $)
+  (to_refused_14: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yb_bits u40 A ∧ yb_bits u40 (Tb1 u1)))) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (Tb1 u1)) mz))) (pair M H)) ∈ I $)
+  (to_enter_87_16: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_enter_87 M A In Stop Blocks Count Opens Opens_end Out End Source ∧ yb_bits u40 A))) → pair bln_enter_87 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ I $)
+  (to_enter_105_17: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_enter_105 M A In Stop Blocks Count Opens Opens_end Out End Source u1 A X3 ∧ (yb_bits u1 u1 ∧ (yb_bits u40 A ∧ yb_bits u40 X3))))) → pair bln_enter_105 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) u1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) mz)))) (pair M H)) ∈ I $)
+  (to_enter_112_18: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_enter_112 M A In Stop Blocks Count Opens Opens_end Out End Source u1 A X3 ∧ (yb_bits u1 u1 ∧ (yb_bits u40 A ∧ yb_bits u40 X3))))) → pair bln_enter_112 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) u1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) mz)))) (pair M H)) ∈ I $)
+  (to_enter_119_19: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_enter_119 M A In Stop Blocks Count Opens Opens_end Out End Source u1 A X3 ∧ (yb_bits u1 u1 ∧ (yb_bits u40 A ∧ yb_bits u40 X3))))) → pair bln_enter_119 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) u1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) mz)))) (pair M H)) ∈ I $)
+  (to_enter_119_20: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_enter_119 M A In Stop Blocks Count Opens Opens_end Out End Source (yw_eq u40 X3 (Tb0 (Tb0 (Tb1 (Tb1 u8))))) A X3 ∧ (yb_bits u1 (yw_eq u40 X3 (Tb0 (Tb0 (Tb1 (Tb1 u8))))) ∧ (yb_bits u40 A ∧ yb_bits u40 X3))))) → pair bln_enter_119 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) (yw_eq u40 X3 (Tb0 (Tb0 (Tb1 (Tb1 u8)))))) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) mz)))) (pair M H)) ∈ I $):
+  $ Q → yi_body P L I F E blb_enter_123 M H $;
+theorem yv_enter_141 (Q: wff) (P L I F E M H A X2 In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u40 A $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (f: $ Q → yv_at_enter M A In Stop Blocks Count Opens Opens_end Out End $)
-  (to_refused_14: $ Q ∧ (yi_memory M ∧ yv_state M A In Stop Blocks Count Opens Opens_end Out End) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (Tb0 (Tb1 u2))) mz))) (pair M H)) ∈ I $)
-  (to_refused_17: $ Q ∧ (yi_memory M ∧ yv_state M A In Stop Blocks Count Opens Opens_end Out End) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (Tb0 (Tb1 u2))) mz))) (pair M H)) ∈ I $)
-  (to_enter_141_19: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_enter_141 M A In Stop Blocks Count Opens Opens_end Out End A (yw_get M (yw_get M (pAdd A u10))))) → pair bln_enter_141 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (yw_get M (yw_get M (pAdd A u10)))) mz))) (pair M H)) ∈ I $)
-  (to_refused_22: $ Q ∧ (yi_memory M ∧ yv_state M A In Stop Blocks Count Opens Opens_end Out End) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (Tb0 (Tb1 u2))) mz))) (pair M H)) ∈ I $)
-  (to_enter_141_23: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_enter_141 M A In Stop Blocks Count Opens Opens_end Out End A (yw_get M (yw_get M (pAdd A u10))))) → pair bln_enter_141 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (yw_get M (yw_get M (pAdd A u10)))) mz))) (pair M H)) ∈ I $)
-  (to_refused_24: $ Q ∧ (yi_memory M ∧ yv_state M A In Stop Blocks Count Opens Opens_end Out End) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (Tb1 u4)) mz))) (pair M H)) ∈ I $):
+  (p2: $ Q → yz_is E u2 u40 X2 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_enter_141 M A In Stop Blocks Count Opens Opens_end Out End Source A X2 $)
+  (to_enter_123_6: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_enter_123 M A In Stop Blocks Count Opens Opens_end Out End Source u1 A X2 ∧ (yb_bits u1 u1 ∧ (yb_bits u40 A ∧ yb_bits u40 X2))))) → pair bln_enter_123 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) u1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) mz)))) (pair M H)) ∈ I $)
+  (to_enter_128_7: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_enter_128 M A In Stop Blocks Count Opens Opens_end Out End Source u1 A X2 ∧ (yb_bits u1 u1 ∧ (yb_bits u40 A ∧ yb_bits u40 X2))))) → pair bln_enter_128 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) u1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) mz)))) (pair M H)) ∈ I $)
+  (to_enter_133_8: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_enter_133 M A In Stop Blocks Count Opens Opens_end Out End Source u1 A X2 ∧ (yb_bits u1 u1 ∧ (yb_bits u40 A ∧ yb_bits u40 X2))))) → pair bln_enter_133 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) u1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) mz)))) (pair M H)) ∈ I $)
+  (to_enter_133_9: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_enter_133 M A In Stop Blocks Count Opens Opens_end Out End Source (yw_eq u1 (yw_ltu u40 u2 (yw_sub u40 X2 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2))))))) mz) A X2 ∧ (yb_bits u1 (yw_eq u1 (yw_ltu u40 u2 (yw_sub u40 X2 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2))))))) mz) ∧ (yb_bits u40 A ∧ yb_bits u40 X2))))) → pair bln_enter_133 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) (yw_eq u1 (yw_ltu u40 u2 (yw_sub u40 X2 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2))))))) mz)) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) mz)))) (pair M H)) ∈ I $):
+  $ Q → yi_body P L I F E blb_enter_141 M H $;
+theorem yv_enter (Q: wff) (P L I F E M H A In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
+  (e: $ Q → yi_env E $)
+  (m: $ Q → yi_memory M $)
+  (p1: $ Q → yz_is E u1 u40 A $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_enter M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (to_refused_14: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yb_bits u40 A ∧ yb_bits u40 (Tb0 (Tb1 u2))))) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (Tb0 (Tb1 u2))) mz))) (pair M H)) ∈ I $)
+  (to_refused_17: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yb_bits u40 A ∧ yb_bits u40 (Tb0 (Tb1 u2))))) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (Tb0 (Tb1 u2))) mz))) (pair M H)) ∈ I $)
+  (to_enter_141_19: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_enter_141 M A In Stop Blocks Count Opens Opens_end Out End Source A (yw_get M (yw_get M (pAdd A u10))) ∧ (yb_bits u40 A ∧ yb_bits u40 (yw_get M (yw_get M (pAdd A u10))))))) → pair bln_enter_141 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (yw_get M (yw_get M (pAdd A u10)))) mz))) (pair M H)) ∈ I $)
+  (to_refused_22: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yb_bits u40 A ∧ yb_bits u40 (Tb0 (Tb1 u2))))) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (Tb0 (Tb1 u2))) mz))) (pair M H)) ∈ I $)
+  (to_enter_141_23: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_enter_141 M A In Stop Blocks Count Opens Opens_end Out End Source A (yw_get M (yw_get M (pAdd A u10))) ∧ (yb_bits u40 A ∧ yb_bits u40 (yw_get M (yw_get M (pAdd A u10))))))) → pair bln_enter_141 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (yw_get M (yw_get M (pAdd A u10)))) mz))) (pair M H)) ∈ I $)
+  (to_refused_24: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yb_bits u40 A ∧ yb_bits u40 (Tb1 u4)))) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (Tb1 u4)) mz))) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_enter M H $;
-theorem yv_types (Q: wff) (P L I F E M H X1 A X3 X4 X5 X6 In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_next_record_127 (Q: wff) (P L I F E M H A X2 X3 X4 In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
+  (e: $ Q → yi_env E $)
+  (m: $ Q → yi_memory M $)
+  (p1: $ Q → yz_is E u1 u40 A $)
+  (p2: $ Q → yz_is E u2 u40 X2 $)
+  (p3: $ Q → yz_is E (Tb1 u1) u40 X3 $)
+  (p4: $ Q → yz_is E u4 u40 X4 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_next_record_127 M A In Stop Blocks Count Opens Opens_end Out End Source A X2 X3 X4 $)
+  (to_enter_10: $ Q ∧ (yi_memory n ∧ (yv_state n A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_enter n A In Stop Blocks Count Opens Opens_end Out End Source ∧ yb_bits u40 A))) → pair bln_enter (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair n H)) ∈ I $):
+  $ Q → yi_body P L I F E blb_next_record_127 M H $;
+theorem yv_next_record_136 (Q: wff) (P L I F E M H A X2 X3 X4 X5 In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
+  (e: $ Q → yi_env E $)
+  (m: $ Q → yi_memory M $)
+  (p1: $ Q → yz_is E u1 u40 A $)
+  (p2: $ Q → yz_is E u2 u40 X2 $)
+  (p3: $ Q → yz_is E (Tb1 u1) u40 X3 $)
+  (p4: $ Q → yz_is E u4 u40 X4 $)
+  (p5: $ Q → yz_is E (Tb1 u2) u40 X5 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_next_record_136 M A In Stop Blocks Count Opens Opens_end Out End Source A X2 X3 $)
+  (to_next_record_127_20: $ Q ∧ (yi_memory n ∧ (yv_state n A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_next_record_127 n A In Stop Blocks Count Opens Opens_end Out End Source A X2 X3 (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u1))))) ∧ (yb_bits u40 A ∧ (yb_bits u40 X2 ∧ (yb_bits u40 X3 ∧ yb_bits u40 (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))) → pair bln_next_record_127 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz))))) (pair n H)) ∈ I $)
+  (to_next_record_127_22: $ Q ∧ (yi_memory n ∧ (yv_state n A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_next_record_127 n A In Stop Blocks Count Opens Opens_end Out End Source A X2 X3 (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u1))))) ∧ (yb_bits u40 A ∧ (yb_bits u40 X2 ∧ (yb_bits u40 X3 ∧ yb_bits u40 (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))) → pair bln_next_record_127 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz))))) (pair n H)) ∈ I $)
+  (to_next_record_127_23: $ Q ∧ (yi_memory n ∧ (yv_state n A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_next_record_127 n A In Stop Blocks Count Opens Opens_end Out End Source A X2 X3 (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u1))))) ∧ (yb_bits u40 A ∧ (yb_bits u40 X2 ∧ (yb_bits u40 X3 ∧ yb_bits u40 (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))) → pair bln_next_record_127 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz))))) (pair n H)) ∈ I $):
+  $ Q → yi_body P L I F E blb_next_record_136 M H $;
+theorem yv_types (Q: wff) (P L I F E M H X1 A X3 X4 X5 X6 In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u40 X1 $)
@@ -167,13 +253,13 @@ theorem yv_types (Q: wff) (P L I F E M H X1 A X3 X4 X5 X6 In Stop Blocks Count O
   (p4: $ Q → yz_is E u4 u40 X4 $)
   (p5: $ Q → yz_is E (Tb1 u2) u40 X5 $)
   (p6: $ Q → yz_is E (Tb0 (Tb1 u1)) u40 X6 $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (f: $ Q → yv_at_types M A In Stop Blocks Count Opens Opens_end Out End X1 A X3 X4 $)
-  (to_refused_12: $ Q ∧ (yi_memory M ∧ yv_state M A In Stop Blocks Count Opens Opens_end Out End) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (Tb0 (Tb1 u1))) mz))) (pair M H)) ∈ I $)
-  (to_types_13: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_types M A In Stop Blocks Count Opens Opens_end Out End (yw_add u40 X1 u1) A X3 X4)) → pair bln_types (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) (yw_add u40 X1 u1)) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) (sxd_cons (pr (yb_bv u40) X6) mz))))))) (pair M H)) ∈ I $)
-  (to_next_record_136_14: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_next_record_136 M A In Stop Blocks Count Opens Opens_end Out End A X3 X4)) → pair bln_next_record_136 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) (sxd_cons (pr (yb_bv u40) X6) mz)))))) (pair M H)) ∈ I $):
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_types M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 X4 $)
+  (to_refused_12: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yb_bits u40 A ∧ yb_bits u40 (Tb0 (Tb1 u1))))) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (Tb0 (Tb1 u1))) mz))) (pair M H)) ∈ I $)
+  (to_types_13: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_types M A In Stop Blocks Count Opens Opens_end Out End Source (yw_add u40 X1 u1) A X3 X4 ∧ (yb_bits u40 (yw_add u40 X1 u1) ∧ (yb_bits u40 A ∧ (yb_bits u40 X3 ∧ (yb_bits u40 X4 ∧ (yb_bits u40 X5 ∧ yb_bits u40 X6)))))))) → pair bln_types (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) (yw_add u40 X1 u1)) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) (sxd_cons (pr (yb_bv u40) X6) mz))))))) (pair M H)) ∈ I $)
+  (to_next_record_136_14: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_next_record_136 M A In Stop Blocks Count Opens Opens_end Out End Source A X3 X4 ∧ (yb_bits u40 A ∧ (yb_bits u40 X3 ∧ (yb_bits u40 X4 ∧ (yb_bits u40 X5 ∧ yb_bits u40 X6))))))) → pair bln_next_record_136 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) (sxd_cons (pr (yb_bv u40) X6) mz)))))) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_types M H $;
-theorem yv_next_record_148 (Q: wff) (P L I F E M H A X2 X3 X4 X5 In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_next_record_148 (Q: wff) (P L I F E M H A X2 X3 X4 X5 In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u40 A $)
@@ -181,12 +267,12 @@ theorem yv_next_record_148 (Q: wff) (P L I F E M H A X2 X3 X4 X5 In Stop Blocks 
   (p3: $ Q → yz_is E (Tb1 u1) u40 X3 $)
   (p4: $ Q → yz_is E u4 u40 X4 $)
   (p5: $ Q → yz_is E (Tb1 u2) u40 X5 $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (f: $ Q → yv_at_next_record_148 M A In Stop Blocks Count Opens Opens_end Out End A X2 X3 $)
-  (to_types_9: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_types M A In Stop Blocks Count Opens Opens_end Out End mz A X2 X3)) → pair bln_types (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) mz) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) mz))))))) (pair M H)) ∈ I $)
-  (to_next_record_136_10: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_next_record_136 M A In Stop Blocks Count Opens Opens_end Out End A X2 X3)) → pair bln_next_record_136 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) mz)))))) (pair M H)) ∈ I $):
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_next_record_148 M A In Stop Blocks Count Opens Opens_end Out End Source A X2 X3 $)
+  (to_types_9: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_types M A In Stop Blocks Count Opens Opens_end Out End Source mz A X2 X3 ∧ (yb_bits u40 mz ∧ (yb_bits u40 A ∧ (yb_bits u40 X2 ∧ (yb_bits u40 X3 ∧ (yb_bits u40 X4 ∧ yb_bits u40 X5)))))))) → pair bln_types (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) mz) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) mz))))))) (pair M H)) ∈ I $)
+  (to_next_record_136_10: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_next_record_136 M A In Stop Blocks Count Opens Opens_end Out End Source A X2 X3 ∧ (yb_bits u40 A ∧ (yb_bits u40 X2 ∧ (yb_bits u40 X3 ∧ (yb_bits u40 X4 ∧ yb_bits u40 X5))))))) → pair bln_next_record_136 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) mz)))))) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_next_record_148 M H $;
-theorem yv_next_record_228 (Q: wff) (P L I F E M H A X2 X3 X4 X5 In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_next_record_228 (Q: wff) (P L I F E M H A X2 X3 X4 X5 In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u40 A $)
@@ -194,11 +280,11 @@ theorem yv_next_record_228 (Q: wff) (P L I F E M H A X2 X3 X4 X5 In Stop Blocks 
   (p3: $ Q → yz_is E (Tb1 u1) u40 X3 $)
   (p4: $ Q → yz_is E u4 u40 X4 $)
   (p5: $ Q → yz_is E (Tb1 u2) u40 X5 $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (f: $ Q → yv_at_next_record_228 M A In Stop Blocks Count Opens Opens_end Out End A X2 X3 $)
-  (to_next_record_148_11: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_next_record_148 M A In Stop Blocks Count Opens Opens_end Out End A X2 X3)) → pair bln_next_record_148 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) mz)))))) (pair M H)) ∈ I $):
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_next_record_228 M A In Stop Blocks Count Opens Opens_end Out End Source A X2 X3 $)
+  (to_next_record_148_11: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_next_record_148 M A In Stop Blocks Count Opens Opens_end Out End Source A X2 X3 ∧ (yb_bits u40 A ∧ (yb_bits u40 X2 ∧ (yb_bits u40 X3 ∧ (yb_bits u40 X4 ∧ yb_bits u40 X5))))))) → pair bln_next_record_148 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) mz)))))) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_next_record_228 M H $;
-theorem yv_next_record_248 (Q: wff) (P L I F E M H A X2 X3 X4 X5 In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_next_record_248 (Q: wff) (P L I F E M H A X2 X3 X4 X5 In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u40 A $)
@@ -206,14 +292,14 @@ theorem yv_next_record_248 (Q: wff) (P L I F E M H A X2 X3 X4 X5 In Stop Blocks 
   (p3: $ Q → yz_is E (Tb1 u1) u40 X3 $)
   (p4: $ Q → yz_is E u4 u40 X4 $)
   (p5: $ Q → yz_is E (Tb1 u2) u40 X5 $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (f: $ Q → yv_at_next_record_248 M A In Stop Blocks Count Opens Opens_end Out End A X2 X3 $)
-  (to_next_record_228_10: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_next_record_228 M A In Stop Blocks Count Opens Opens_end Out End A X2 X3)) → pair bln_next_record_228 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) mz)))))) (pair M H)) ∈ I $)
-  (to_next_record_228_16: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_next_record_228 M A In Stop Blocks Count Opens Opens_end Out End A X2 X3)) → pair bln_next_record_228 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) mz)))))) (pair M H)) ∈ I $)
-  (to_refused_17: $ Q ∧ (yi_memory M ∧ yv_state M A In Stop Blocks Count Opens Opens_end Out End) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) u4) mz))) (pair M H)) ∈ I $)
-  (to_refused_18: $ Q ∧ (yi_memory M ∧ yv_state M A In Stop Blocks Count Opens Opens_end Out End) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) u4) mz))) (pair M H)) ∈ I $):
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_next_record_248 M A In Stop Blocks Count Opens Opens_end Out End Source A X2 X3 $)
+  (to_next_record_228_10: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_next_record_228 M A In Stop Blocks Count Opens Opens_end Out End Source A X2 X3 ∧ (yb_bits u40 A ∧ (yb_bits u40 X2 ∧ (yb_bits u40 X3 ∧ (yb_bits u40 X4 ∧ yb_bits u40 X5))))))) → pair bln_next_record_228 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) mz)))))) (pair M H)) ∈ I $)
+  (to_next_record_228_16: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_next_record_228 M A In Stop Blocks Count Opens Opens_end Out End Source A X2 X3 ∧ (yb_bits u40 A ∧ (yb_bits u40 X2 ∧ (yb_bits u40 X3 ∧ (yb_bits u40 X4 ∧ yb_bits u40 X5))))))) → pair bln_next_record_228 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) mz)))))) (pair M H)) ∈ I $)
+  (to_refused_17: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yb_bits u40 A ∧ yb_bits u40 u4))) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) u4) mz))) (pair M H)) ∈ I $)
+  (to_refused_18: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yb_bits u40 A ∧ yb_bits u40 u4))) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) u4) mz))) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_next_record_248 M H $;
-theorem yv_next_record_50 (Q: wff) (P L I F E M H A X2 X3 X4 X5 X6 In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_next_record_50 (Q: wff) (P L I F E M H A X2 X3 X4 X5 X6 In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u40 A $)
@@ -222,11 +308,11 @@ theorem yv_next_record_50 (Q: wff) (P L I F E M H A X2 X3 X4 X5 X6 In Stop Block
   (p4: $ Q → yz_is E u4 u40 X4 $)
   (p5: $ Q → yz_is E (Tb1 u2) u40 X5 $)
   (p6: $ Q → yz_is E (Tb0 (Tb1 u1)) u40 X6 $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (f: $ Q → yv_at_next_record_50 M A In Stop Blocks Count Opens Opens_end Out End A X2 X3 X4 X5 $)
-  (to_unused_10: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_unused M A In Stop Blocks Count Opens Opens_end Out End (yw_add u40 X5 u1) (yw_lshr u40 u1 X6) A X2 X3 X4)) → pair bln_unused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) (yw_add u40 X5 u1)) (sxd_cons (pr (yb_bv u40) (yw_lshr u40 u1 X6)) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) mz))))))) (pair M H)) ∈ I $):
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_next_record_50 M A In Stop Blocks Count Opens Opens_end Out End Source A X2 X3 X4 X5 $)
+  (to_unused_10: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_unused M A In Stop Blocks Count Opens Opens_end Out End Source (yw_add u40 X5 u1) (yw_lshr u40 u1 X6) A X2 X3 X4 ∧ (yb_bits u40 (yw_add u40 X5 u1) ∧ (yb_bits u40 (yw_lshr u40 u1 X6) ∧ (yb_bits u40 A ∧ (yb_bits u40 X2 ∧ (yb_bits u40 X3 ∧ yb_bits u40 X4)))))))) → pair bln_unused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) (yw_add u40 X5 u1)) (sxd_cons (pr (yb_bv u40) (yw_lshr u40 u1 X6)) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) mz))))))) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_next_record_50 M H $;
-theorem yv_unused (Q: wff) (P L I F E M H X1 X2 A X4 X5 X6 In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_unused (Q: wff) (P L I F E M H X1 X2 A X4 X5 X6 In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u40 X1 $)
@@ -235,58 +321,132 @@ theorem yv_unused (Q: wff) (P L I F E M H X1 X2 A X4 X5 X6 In Stop Blocks Count 
   (p4: $ Q → yz_is E u4 u40 X4 $)
   (p5: $ Q → yz_is E (Tb1 u2) u40 X5 $)
   (p6: $ Q → yz_is E (Tb0 (Tb1 u1)) u40 X6 $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (f: $ Q → yv_at_unused M A In Stop Blocks Count Opens Opens_end Out End X1 X2 A X4 X5 X6 $)
-  (to_next_record_50_13: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_next_record_50 M A In Stop Blocks Count Opens Opens_end Out End A X4 X5 X6 X1)) → pair bln_next_record_50 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) (sxd_cons (pr (yb_bv u40) X6) (sxd_cons (pr (yb_bv u40) X1) (sxd_cons (pr (yb_bv u40) X2) mz))))))) (pair M H)) ∈ I $)
-  (to_refused_14: $ Q ∧ (yi_memory M ∧ yv_state M A In Stop Blocks Count Opens Opens_end Out End) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (Tb1 (Tb1 u2))) mz))) (pair M H)) ∈ I $)
-  (to_next_record_50_15: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_next_record_50 M A In Stop Blocks Count Opens Opens_end Out End A X4 X5 X6 X1)) → pair bln_next_record_50 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) (sxd_cons (pr (yb_bv u40) X6) (sxd_cons (pr (yb_bv u40) X1) (sxd_cons (pr (yb_bv u40) X2) mz))))))) (pair M H)) ∈ I $)
-  (to_next_record_248_18: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_next_record_248 M A In Stop Blocks Count Opens Opens_end Out End A X4 X5)) → pair bln_next_record_248 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) (sxd_cons (pr (yb_bv u40) X6) (sxd_cons (pr (yb_bv u40) (yw_lshr u40 (Tb1 (Tb1 u1)) (yw_get M (pAdd (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))))))))) (pMul X6 u8))))) mz)))))) (pair M H)) ∈ I $)
-  (to_next_record_248_22: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_next_record_248 M A In Stop Blocks Count Opens Opens_end Out End A X4 X5)) → pair bln_next_record_248 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) (sxd_cons (pr (yb_bv u40) X6) (sxd_cons (pr (yb_bv u40) (yw_lshr u40 (Tb1 (Tb1 u1)) (yw_get M (pAdd (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))))))))) (pMul X6 u8))))) mz)))))) (pair M H)) ∈ I $)
-  (to_refused_23: $ Q ∧ (yi_memory M ∧ yv_state M A In Stop Blocks Count Opens Opens_end Out End) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) u4) mz))) (pair M H)) ∈ I $):
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_unused M A In Stop Blocks Count Opens Opens_end Out End Source X1 X2 A X4 X5 X6 $)
+  (to_next_record_50_13: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_next_record_50 M A In Stop Blocks Count Opens Opens_end Out End Source A X4 X5 X6 X1 ∧ (yb_bits u40 A ∧ (yb_bits u40 X4 ∧ (yb_bits u40 X5 ∧ (yb_bits u40 X6 ∧ (yb_bits u40 X1 ∧ yb_bits u40 X2)))))))) → pair bln_next_record_50 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) (sxd_cons (pr (yb_bv u40) X6) (sxd_cons (pr (yb_bv u40) X1) (sxd_cons (pr (yb_bv u40) X2) mz))))))) (pair M H)) ∈ I $)
+  (to_refused_14: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yb_bits u40 A ∧ yb_bits u40 (Tb1 (Tb1 u2))))) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (Tb1 (Tb1 u2))) mz))) (pair M H)) ∈ I $)
+  (to_next_record_50_15: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_next_record_50 M A In Stop Blocks Count Opens Opens_end Out End Source A X4 X5 X6 X1 ∧ (yb_bits u40 A ∧ (yb_bits u40 X4 ∧ (yb_bits u40 X5 ∧ (yb_bits u40 X6 ∧ (yb_bits u40 X1 ∧ yb_bits u40 X2)))))))) → pair bln_next_record_50 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) (sxd_cons (pr (yb_bv u40) X6) (sxd_cons (pr (yb_bv u40) X1) (sxd_cons (pr (yb_bv u40) X2) mz))))))) (pair M H)) ∈ I $)
+  (to_next_record_248_18: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_next_record_248 M A In Stop Blocks Count Opens Opens_end Out End Source A X4 X5 ∧ (yb_bits u40 A ∧ (yb_bits u40 X4 ∧ (yb_bits u40 X5 ∧ (yb_bits u40 X6 ∧ yb_bits u40 (yw_lshr u40 (Tb1 (Tb1 u1)) (yw_get M (pAdd (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))))))))) (pMul X6 u8))))))))))) → pair bln_next_record_248 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) (sxd_cons (pr (yb_bv u40) X6) (sxd_cons (pr (yb_bv u40) (yw_lshr u40 (Tb1 (Tb1 u1)) (yw_get M (pAdd (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))))))))) (pMul X6 u8))))) mz)))))) (pair M H)) ∈ I $)
+  (to_next_record_248_22: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_next_record_248 M A In Stop Blocks Count Opens Opens_end Out End Source A X4 X5 ∧ (yb_bits u40 A ∧ (yb_bits u40 X4 ∧ (yb_bits u40 X5 ∧ (yb_bits u40 X6 ∧ yb_bits u40 (yw_lshr u40 (Tb1 (Tb1 u1)) (yw_get M (pAdd (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))))))))) (pMul X6 u8))))))))))) → pair bln_next_record_248 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) (sxd_cons (pr (yb_bv u40) X6) (sxd_cons (pr (yb_bv u40) (yw_lshr u40 (Tb1 (Tb1 u1)) (yw_get M (pAdd (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))))))))) (pMul X6 u8))))) mz)))))) (pair M H)) ∈ I $)
+  (to_refused_23: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yb_bits u40 A ∧ yb_bits u40 u4))) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) u4) mz))) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_unused M H $;
-theorem yv_next_record_384 (Q: wff) (P L I F E M H A X2 X3 X4 In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_next_record_259 (Q: wff) (P L I F E M H X1 A X3 X4 X5 In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
+  (e: $ Q → yi_env E $)
+  (m: $ Q → yi_memory M $)
+  (p1: $ Q → yz_is E u1 u1 X1 $)
+  (p2: $ Q → yz_is E u2 u40 A $)
+  (p3: $ Q → yz_is E (Tb1 u1) u40 X3 $)
+  (p4: $ Q → yz_is E u4 u40 X4 $)
+  (p5: $ Q → yz_is E (Tb1 u2) u40 X5 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_next_record_259 M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 X4 X5 $)
+  (to_unused_12: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_unused M A In Stop Blocks Count Opens Opens_end Out End Source u1 (yw_get M (pAdd (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))))))))) (pMul X5 u8))) A X3 X4 X5 ∧ (yb_bits u40 u1 ∧ (yb_bits u40 (yw_get M (pAdd (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))))))))) (pMul X5 u8))) ∧ (yb_bits u40 A ∧ (yb_bits u40 X3 ∧ (yb_bits u40 X4 ∧ yb_bits u40 X5)))))))) → pair bln_unused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) u1) (sxd_cons (pr (yb_bv u40) (yw_get M (pAdd (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))))))))) (pMul X5 u8)))) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) mz))))))) (pair M H)) ∈ I $)
+  (to_refused_13: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yb_bits u40 A ∧ yb_bits u40 u2))) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) u2) mz))) (pair M H)) ∈ I $):
+  $ Q → yi_body P L I F E blb_next_record_259 M H $;
+theorem yv_next_record_372 (Q: wff) (P L I F E M H A X2 X3 X4 In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u40 A $)
   (p2: $ Q → yz_is E u2 u40 X2 $)
   (p3: $ Q → yz_is E (Tb1 u1) u40 X3 $)
   (p4: $ Q → yz_is E u4 u40 X4 $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (f: $ Q → yv_at_next_record_384 M A In Stop Blocks Count Opens Opens_end Out End A X2 X3 X4 $)
-  (to_next_record_372_10: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_next_record_372 M A In Stop Blocks Count Opens Opens_end Out End A X2 X3 X4)) → pair bln_next_record_372 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) mz))))) (pair M H)) ∈ I $):
-  $ Q → yi_body P L I F E blb_next_record_384 M H $;
-theorem yv_refused (Q: wff) (P L I F E M H A X2 In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_next_record_372 M A In Stop Blocks Count Opens Opens_end Out End Source A X2 X3 X4 $)
+  (to_next_record_259_11: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_next_record_259 M A In Stop Blocks Count Opens Opens_end Out End Source u1 A X2 X3 X4 ∧ (yb_bits u1 u1 ∧ (yb_bits u40 A ∧ (yb_bits u40 X2 ∧ (yb_bits u40 X3 ∧ yb_bits u40 X4))))))) → pair bln_next_record_259 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) u1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) mz)))))) (pair M H)) ∈ I $)
+  (to_next_record_336_12: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_next_record_336 M A In Stop Blocks Count Opens Opens_end Out End Source u1 A X2 X3 X4 ∧ (yb_bits u1 u1 ∧ (yb_bits u40 A ∧ (yb_bits u40 X2 ∧ (yb_bits u40 X3 ∧ yb_bits u40 X4))))))) → pair bln_next_record_336 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) u1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) mz)))))) (pair M H)) ∈ I $)
+  (to_next_record_343_13: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_next_record_343 M A In Stop Blocks Count Opens Opens_end Out End Source u1 A X2 X3 X4 ∧ (yb_bits u1 u1 ∧ (yb_bits u40 A ∧ (yb_bits u40 X2 ∧ (yb_bits u40 X3 ∧ yb_bits u40 X4))))))) → pair bln_next_record_343 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) u1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) mz)))))) (pair M H)) ∈ I $)
+  (to_next_record_343_14: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_next_record_343 M A In Stop Blocks Count Opens Opens_end Out End Source (yw_eq u40 X4 (Tb0 (Tb0 (Tb1 (Tb1 u8))))) A X2 X3 X4 ∧ (yb_bits u1 (yw_eq u40 X4 (Tb0 (Tb0 (Tb1 (Tb1 u8))))) ∧ (yb_bits u40 A ∧ (yb_bits u40 X2 ∧ (yb_bits u40 X3 ∧ yb_bits u40 X4))))))) → pair bln_next_record_343 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) (yw_eq u40 X4 (Tb0 (Tb0 (Tb1 (Tb1 u8)))))) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) mz)))))) (pair M H)) ∈ I $):
+  $ Q → yi_body P L I F E blb_next_record_372 M H $;
+theorem yv_next_record_384 (Q: wff) (P L I F E M H A X2 X3 X4 In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u40 A $)
   (p2: $ Q → yz_is E u2 u40 X2 $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (to_digits_8: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_digits M A In Stop Blocks Count Opens Opens_end Out End mz)) → pair bln_digits (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) mz) (sxd_cons (pr (yb_bv u40) (yw_add u40 (yw_shl u40 u8 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4)))))))) X2)) (sxd_cons (pr (yb_bv u40) (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz)))) (pair M H)) ∈ I $):
+  (p3: $ Q → yz_is E (Tb1 u1) u40 X3 $)
+  (p4: $ Q → yz_is E u4 u40 X4 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_next_record_384 M A In Stop Blocks Count Opens Opens_end Out End Source A X2 X3 X4 $)
+  (to_next_record_372_10: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_next_record_372 M A In Stop Blocks Count Opens Opens_end Out End Source A X2 X3 X4 ∧ (yb_bits u40 A ∧ (yb_bits u40 X2 ∧ (yb_bits u40 X3 ∧ yb_bits u40 X4)))))) → pair bln_next_record_372 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) mz))))) (pair M H)) ∈ I $):
+  $ Q → yi_body P L I F E blb_next_record_384 M H $;
+theorem yv_next_record (Q: wff) (P L I F E M H A In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
+  (e: $ Q → yi_env E $)
+  (m: $ Q → yi_memory M $)
+  (p1: $ Q → yz_is E u1 u40 A $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (to_refused_9: $ Q ∧ (yi_memory n ∧ (yv_state n A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yb_bits u40 A ∧ yb_bits u40 u1))) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) u1) mz))) (pair n H)) ∈ I $)
+  (to_refused_13: $ Q ∧ (yi_memory n ∧ (yv_state n A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yb_bits u40 A ∧ yb_bits u40 u1))) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) u1) mz))) (pair n H)) ∈ I $)
+  (to_next_record_384_17: $ Q ∧ (yi_memory n ∧ (yv_state n A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_next_record_384 n A In Stop Blocks Count Opens Opens_end Out End Source A (yw_get M (pAdd A u8)) (yw_get M (pAdd (yw_get M (pAdd A u8)) u10)) (yw_get M (yw_get M (pAdd A u8))) ∧ (yb_bits u40 A ∧ (yb_bits u40 (yw_get M (pAdd A u8)) ∧ (yb_bits u40 (yw_get M (pAdd (yw_get M (pAdd A u8)) u10)) ∧ yb_bits u40 (yw_get M (yw_get M (pAdd A u8))))))))) → pair bln_next_record_384 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (yw_get M (pAdd A u8))) (sxd_cons (pr (yb_bv u40) (yw_get M (pAdd (yw_get M (pAdd A u8)) u10))) (sxd_cons (pr (yb_bv u40) (yw_get M (yw_get M (pAdd A u8)))) mz))))) (pair n H)) ∈ I $):
+  $ Q → yi_body P L I F E blb_next_record M H $;
+theorem yv_refused_18 (Q: wff) (P L I F E M H X1 X2 X3 X4 X5 X6 A In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
+  (e: $ Q → yi_env E $)
+  (m: $ Q → yi_memory M $)
+  (p1: $ Q → yz_is E u1 u40 X1 $)
+  (p2: $ Q → yz_is E u2 u40 X2 $)
+  (p3: $ Q → yz_is E (Tb1 u1) u40 X3 $)
+  (p4: $ Q → yz_is E u4 u40 X4 $)
+  (p5: $ Q → yz_is E (Tb1 u2) u40 X5 $)
+  (p6: $ Q → yz_is E (Tb0 (Tb1 u1)) u40 X6 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_refused_18 M A In Stop Blocks Count Opens Opens_end Out End Source X1 X2 X3 X4 X5 X6 $)
+  (to_digits_11: $ Q ∧ (yi_memory n ∧ (yv_state n A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_digits n A In Stop Blocks Count Opens Opens_end Out End Source (yw_add u40 X3 u1) (yw_shl u40 u4 X4) X2 ∧ (yb_bits u40 (yw_add u40 X3 u1) ∧ (yb_bits u40 (yw_shl u40 u4 X4) ∧ yb_bits u40 X2))))) → pair bln_digits (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) (yw_add u40 X3 u1)) (sxd_cons (pr (yb_bv u40) (yw_shl u40 u4 X4)) (sxd_cons (pr (yb_bv u40) X2) mz)))) (pair n H)) ∈ I $):
+  $ Q → yi_body P L I F E blb_refused_18 M H $;
+theorem yv_digits (Q: wff) (P L I F E M H X1 X2 X3 A In Stop Blocks Count Opens Opens_end Out End Source: class) {i1 n: set} (has: $ blb_has P $)
+  (e: $ Q → yi_env E $)
+  (m: $ Q → yi_memory M $)
+  (p1: $ Q → yz_is E u1 u40 X1 $)
+  (p2: $ Q → yz_is E u2 u40 X2 $)
+  (p3: $ Q → yz_is E (Tb1 u1) u40 X3 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_digits M A In Stop Blocks Count Opens Opens_end Out End Source X1 X2 X3 $)
+  (to_refused_18_8: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_refused_18 M A In Stop Blocks Count Opens Opens_end Out End Source (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) X3 X1 X2 (yw_lshr u40 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))) X2) (pAdd X3 X1) ∧ (yb_bits u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) ∧ (yb_bits u40 X3 ∧ (yb_bits u40 X1 ∧ (yb_bits u40 X2 ∧ (yb_bits u40 (yw_lshr u40 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))) X2) ∧ yb_bits u40 (pAdd X3 X1))))))))) → pair bln_refused_18 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X1) (sxd_cons (pr (yb_bv u40) X2) (sxd_cons (pr (yb_bv u40) (yw_lshr u40 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))) X2)) (sxd_cons (pr (yb_bv u40) (pAdd X3 X1)) mz))))))) (pair M H)) ∈ I $)
+  (to_refused_18_9: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_refused_18 M A In Stop Blocks Count Opens Opens_end Out End Source (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2))))) X3 X1 X2 (yw_lshr u40 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))) X2) (pAdd X3 X1) ∧ (yb_bits u40 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2))))) ∧ (yb_bits u40 X3 ∧ (yb_bits u40 X1 ∧ (yb_bits u40 X2 ∧ (yb_bits u40 (yw_lshr u40 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))) X2) ∧ yb_bits u40 (pAdd X3 X1))))))))) → pair bln_refused_18 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u2)))))) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X1) (sxd_cons (pr (yb_bv u40) X2) (sxd_cons (pr (yb_bv u40) (yw_lshr u40 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))) X2)) (sxd_cons (pr (yb_bv u40) (pAdd X3 X1)) mz))))))) (pair M H)) ∈ I $)
+  (to_exit_11: $ Q ∧ (yi_memory n ∧ yv_state n A In Stop Blocks Count Opens Opens_end Out End Source) → pair u1 (pair n (pr (linux_amd64_writeEvent u2 (bytes_slice (ya_put M (pAdd X3 u10) u8 (Tb0 (Tb1 u2))) X3 (Tb1 u8)) i1) H)) ∈ F $):
+  $ Q → yi_body P L I F E blb_digits M H $;
+theorem yv_refused (Q: wff) (P L I F E M H A X2 In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
+  (e: $ Q → yi_env E $)
+  (m: $ Q → yi_memory M $)
+  (p1: $ Q → yz_is E u1 u40 A $)
+  (p2: $ Q → yz_is E u2 u40 X2 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (to_digits_8: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_digits M A In Stop Blocks Count Opens Opens_end Out End Source mz (yw_add u40 (yw_shl u40 u8 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4)))))))) X2) (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u1))))) ∧ (yb_bits u40 mz ∧ (yb_bits u40 (yw_add u40 (yw_shl u40 u8 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4)))))))) X2) ∧ yb_bits u40 (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))) → pair bln_digits (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) mz) (sxd_cons (pr (yb_bv u40) (yw_add u40 (yw_shl u40 u8 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4)))))))) X2)) (sxd_cons (pr (yb_bv u40) (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) mz)))) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_refused M H $;
-theorem yv_compiled (Q: wff) (P L I F E M H A In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_drain (Q: wff) (P L I F E M H X1 A X3 In Stop Blocks Count Opens Opens_end Out End Source: class) {i1 n: set} (has: $ blb_has P $)
+  (e: $ Q → yi_env E $)
+  (m: $ Q → yi_memory M $)
+  (p1: $ Q → yz_is E u1 u40 X1 $)
+  (p2: $ Q → yz_is E u2 u40 A $)
+  (p3: $ Q → yz_is E (Tb1 u1) u40 X3 $)
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (f: $ Q → yv_at_drain M A In Stop Blocks Count Opens Opens_end Out End Source X1 A X3 $)
+  (to_exit_10: $ Q ∧ (yi_memory M ∧ yv_state M A In Stop Blocks Count Opens Opens_end Out End Source) → pair u2 (pair M (pr (linux_amd64_writeEvent u1 (bytes_slice M (yw_add u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) X1) (yw_sub u40 X3 X1)) i1) H)) ∈ F $)
+  (to_drain_11: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_drain M A In Stop Blocks Count Opens Opens_end Out End Source (yw_add u40 X1 i1) A X3 ∧ (yb_bits u40 (yw_add u40 X1 i1) ∧ (yb_bits u40 A ∧ yb_bits u40 X3))))) → pair bln_drain (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) (yw_add u40 X1 i1)) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) mz)))) (pair M (pr (linux_amd64_writeEvent u1 (bytes_slice M (yw_add u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) X1) (yw_sub u40 X3 X1)) i1) H))) ∈ I $)
+  (to_exit_12: $ Q ∧ (yi_memory M ∧ yv_state M A In Stop Blocks Count Opens Opens_end Out End Source) → pair u2 (pair M (pr (linux_amd64_writeEvent u1 (bytes_slice M (yw_add u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) X1) (yw_sub u40 X3 X1)) i1) H)) ∈ F $)
+  (to_exit_13: $ Q ∧ (yi_memory M ∧ yv_state M A In Stop Blocks Count Opens Opens_end Out End Source) → pair mz (pair M H) ∈ F $):
+  $ Q → yi_body P L I F E blb_drain M H $;
+theorem yv_compiled (Q: wff) (P L I F E M H A In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u40 A $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (to_drain_8: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_drain M A In Stop Blocks Count Opens Opens_end Out End mz A (yw_sub u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))))))) → pair bln_drain (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) mz) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (yw_sub u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))))) mz)))) (pair M H)) ∈ I $):
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (to_drain_8: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_drain M A In Stop Blocks Count Opens Opens_end Out End Source mz A (yw_sub u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))))) ∧ (yb_bits u40 mz ∧ (yb_bits u40 A ∧ yb_bits u40 (yw_sub u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))))))))) → pair bln_drain (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) mz) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (yw_sub u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))))) mz)))) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_compiled M H $;
-theorem yv_finish (Q: wff) (P L I F E M H A In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_finish (Q: wff) (P L I F E M H A In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u40 A $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (to_finish_34_12: $ Q ∧ (yi_memory M ∧ yv_state M A In Stop Blocks Count Opens Opens_end Out End) → pair bln_finish_34 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ I $)
-  (to_refused_13: $ Q ∧ (yi_memory M ∧ yv_state M A In Stop Blocks Count Opens Opens_end Out End) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) u4) mz))) (pair M H)) ∈ I $)
-  (to_refused_14: $ Q ∧ (yi_memory M ∧ yv_state M A In Stop Blocks Count Opens Opens_end Out End) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (Tb1 u1)) mz))) (pair M H)) ∈ I $)
-  (to_refused_15: $ Q ∧ (yi_memory M ∧ yv_state M A In Stop Blocks Count Opens Opens_end Out End) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (Tb1 u1)) mz))) (pair M H)) ∈ I $):
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (to_finish_34_12: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ yb_bits u40 A)) → pair bln_finish_34 (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ I $)
+  (to_refused_13: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yb_bits u40 A ∧ yb_bits u40 u4))) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) u4) mz))) (pair M H)) ∈ I $)
+  (to_refused_14: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yb_bits u40 A ∧ yb_bits u40 (Tb1 u1)))) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (Tb1 u1)) mz))) (pair M H)) ∈ I $)
+  (to_refused_15: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yb_bits u40 A ∧ yb_bits u40 (Tb1 u1)))) → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (Tb1 u1)) mz))) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_finish M H $;
-theorem yv_next (Q: wff) (P L I F E M H A In Stop Blocks Count Opens Opens_end Out End: class) {n: set} (has: $ blb_has P $)
+theorem yv_next (Q: wff) (P L I F E M H A In Stop Blocks Count Opens Opens_end Out End Source: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)
   (m: $ Q → yi_memory M $)
   (p1: $ Q → yz_is E u1 u40 A $)
-  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End $)
-  (to_finish_10: $ Q ∧ (yi_memory M ∧ yv_state M A In Stop Blocks Count Opens Opens_end Out End) → pair bln_finish (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ I $)
-  (to_next_record_11: $ Q ∧ (yi_memory M ∧ yv_state M A In Stop Blocks Count Opens Opens_end Out End) → pair bln_next_record (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ I $)
-  (to_enter_15: $ Q ∧ (yi_memory n ∧ (yv_state n A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_enter n A In Stop Blocks Count Opens Opens_end Out End)) → pair bln_enter (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair n H)) ∈ I $)
-  (to_enter_25: $ Q ∧ (yi_memory n ∧ (yv_state n A In Stop Blocks Count Opens Opens_end Out End ∧ yv_at_enter n A In Stop Blocks Count Opens Opens_end Out End)) → pair bln_enter (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair n H)) ∈ I $):
+  (s: $ Q → yv_state M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (to_finish_10: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ yb_bits u40 A)) → pair bln_finish (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ I $)
+  (to_next_record_11: $ Q ∧ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ yb_bits u40 A)) → pair bln_next_record (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ I $)
+  (to_enter_15: $ Q ∧ (yi_memory n ∧ (yv_state n A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_enter n A In Stop Blocks Count Opens Opens_end Out End Source ∧ yb_bits u40 A))) → pair bln_enter (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair n H)) ∈ I $)
+  (to_enter_25: $ Q ∧ (yi_memory n ∧ (yv_state n A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yv_at_enter n A In Stop Blocks Count Opens Opens_end Out End Source ∧ yb_bits u40 A))) → pair bln_enter (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair n H)) ∈ I $):
   $ Q → yi_body P L I F E blb_next M H $;

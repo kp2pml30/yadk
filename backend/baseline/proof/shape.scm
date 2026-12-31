@@ -10,7 +10,7 @@
 		(backend baseline proof facts)
 		(only (backend baseline proof terms) mm0-name)
 		(only (backend baseline proof code) compiler-tables))
-	(export shape-of by-hand-in? believed completes not-walked run-facts core-facts fixed-fields)
+	(export shape-of by-hand-in? believed completes not-walked run-facts core-facts fixed-fields the-tables the-pointers)
 	(begin
 		(define str string-append)
 		(define at vector-ref)
@@ -68,6 +68,7 @@
 				(cons "arguments_226" (kind-in 'x6))
 				# x2 - x1 registers are still to be saved
 				(list "each" '(<= x1 x2) '(<= x2 12) (octets '(* 8 (- x2 x1))) (changes '(- x2 x1)))
+				(list "free_48" '(<= x1 11))
 				(list "arguments" fits (octets (list '* 34 words)))
 				(list "out" (list '<= 'x1 words) (list 'names names 'x1) fits
 					(list 'when (list 'lt words 12) (octets (list '* 32 words)))
@@ -681,7 +682,8 @@
 							((n (car todo)) (todo (cdr todo)) (mine (get facts n '())) (known (get done n '()))
 								(result (walk-block (get block-by-name n #false) mine (get kinds n '())))
 								(asks
-									(append (map (λ (a) (cons (car a) (cons (caddr a) (cons 'own (λ () (list (cadr a))))))) (car result))
+									# a hypothesis may ask for more than 1 fact, so what is known of it is by the place here
+									(append (cdr (foldr (λ (a r) (cons (- (car r) 1) (cons (cons (car a) (cons (caddr a) (cons (car r) (λ () (list (cadr a)))))) (cdr r)))) (cons (length (car result)) '()) (car result)))
 										(foldr (λ (e r) (append (asks-of facts n e) r)) '() (cdr result))))
 								(inside (get procedure-of n #false)) (count (get times n 0)) (fixed (or last-round (memq n roots) (>= count 60)))
 								# (FACT TEXT CONTEXT) of those that don't hold

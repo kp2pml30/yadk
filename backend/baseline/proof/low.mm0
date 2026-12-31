@@ -1,0 +1,26 @@
+import "tables.mm0";
+import "../../../logic/nat/algebra.mm0";
+
+--| `A` and `B` differ by a multiple of 256, so they have the same lowest 8 bits
+def yx_low (A B: class) (.i .j: set): wff = $ ∃ i ∃ j ((finiteNat i ∧ finiteNat j) ∧ pAdd A (pMul i u100) = pAdd B (pMul j u100)) $;
+theorem yx_low_by (Q: wff) (A B T U: class) (t: $ Q → pNat T $) (u: $ Q → pNat U $) (e: $ Q → pAdd A (pMul T u100) = pAdd B (pMul U u100) $): $ Q → yx_low A B $;
+theorem yx_low_same (Q: wff) (A: class): $ Q → yx_low A A $;
+theorem yx_low_then (Q: wff) (A B D: class) (a: $ Q → pNat A $) (b: $ Q → pNat B $) (d: $ Q → pNat D $) (h: $ Q → yx_low A B $) (k: $ Q → yx_low B D $): $ Q → yx_low A D $;
+theorem yx_low_sum (Q: wff) (A B C D: class) (a: $ Q → pNat A $) (b: $ Q → pNat B $) (c: $ Q → pNat C $) (d: $ Q → pNat D $) (h: $ Q → yx_low A B $) (k: $ Q → yx_low C D $): $ Q → yx_low (pAdd A C) (pAdd B D) $;
+
+--| A number behind a shift of 1, 4, 8, 11, 12, 16, 20, 32 or 56 bits is at most `U`
+theorem yx_shifted_1 (Q: wff) (T U: class) (n: $ Q → pNat T $) (m: $ pNat U $) (h: $ Q → paLT (pMul T u2) (pMul (pAdd U u1) u2) $): $ Q → ¬ paLT U T $;
+theorem yx_shifted_4 (Q: wff) (T U: class) (n: $ Q → pNat T $) (m: $ pNat U $) (h: $ Q → paLT (pMul T u10) (pMul (pAdd U u1) u10) $): $ Q → ¬ paLT U T $;
+theorem yx_shifted_8 (Q: wff) (T U: class) (n: $ Q → pNat T $) (m: $ pNat U $) (h: $ Q → paLT (pMul T u100) (pMul (pAdd U u1) u100) $): $ Q → ¬ paLT U T $;
+theorem yx_shifted_11 (Q: wff) (T U: class) (n: $ Q → pNat T $) (m: $ pNat U $) (h: $ Q → paLT (pMul T u800) (pMul (pAdd U u1) u800) $): $ Q → ¬ paLT U T $;
+theorem yx_shifted_12 (Q: wff) (T U: class) (n: $ Q → pNat T $) (m: $ pNat U $) (h: $ Q → paLT (pMul T u1000) (pMul (pAdd U u1) u1000) $): $ Q → ¬ paLT U T $;
+theorem yx_shifted_16 (Q: wff) (T U: class) (n: $ Q → pNat T $) (m: $ pNat U $) (h: $ Q → paLT (pMul T u10000) (pMul (pAdd U u1) u10000) $): $ Q → ¬ paLT U T $;
+theorem yx_shifted_20 (Q: wff) (T U: class) (n: $ Q → pNat T $) (m: $ pNat U $) (h: $ Q → paLT (pMul T u100000) (pMul (pAdd U u1) u100000) $): $ Q → ¬ paLT U T $;
+theorem yx_shifted_32 (Q: wff) (T U: class) (n: $ Q → pNat T $) (m: $ pNat U $) (h: $ Q → paLT (pMul T u100000000) (pMul (pAdd U u1) u100000000) $): $ Q → ¬ paLT U T $;
+theorem yx_shifted_56 (Q: wff) (T U: class) (n: $ Q → pNat T $) (m: $ pNat U $) (h: $ Q → paLT (pMul T u100000000000000) (pMul (pAdd U u1) u100000000000000) $): $ Q → ¬ paLT U T $;
+
+--| What ops keep of them, where 2 to their width is `D` times 256
+theorem yx_low_trunc (Q: wff) (W K A D: class) (k: $ yb_bits K mz $) (l: $ ¬ paLT W K $) (n: $ pNat D $) (d: $ pow2 K = pMul D u100 $) (a: $ Q → yb_bits W A $): $ Q → yx_low (yw_trunc W K A) A $;
+theorem yx_low_add (Q: wff) (W A B D: class) (n: $ pNat D $) (d: $ pow2 W = pMul D u100 $) (a: $ Q → yb_bits W A $) (b: $ Q → yb_bits W B $): $ Q → yx_low (yw_add W A B) (pAdd A B) $;
+theorem yx_low_shl (Q: wff) (W K A D E: class) (k: $ pNat K $) (n: $ pNat D $) (d: $ pow2 W = pMul D u100 $) (m: $ pNat E $) (e: $ pow2 K = pMul E u100 $) (a: $ Q → yb_bits W A $): $ Q → yx_low (yw_shl W K A) mz $;
+theorem yx_low_end (Q: wff) (W A R: class) (k: $ yb_bits u8 mz $) (l: $ ¬ paLT W u8 $) (p: $ pow2 u8 = u100 $) (a: $ Q → yb_bits W A $) (r: $ Q → yb_bits W R $) (h: $ Q → yx_low A R $): $ Q → yw_trunc W u8 A = yw_trunc W u8 R $;

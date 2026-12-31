@@ -5,7 +5,7 @@
 (define-library (backend baseline proof certificates)
 	(import (owl toplevel)
 		(backend baseline proof facts)
-		(only (backend baseline proof number-proofs) num number-proof))
+		(only (backend baseline proof number-proofs) num power-of-2? number-proof))
 	(export sorted sides side-term merged scaled plus-proof times-proof le-proof absurd-proof with-proof proof-of name-of nat-proof start-proofs all-lets)
 	(begin
 		(define str string-append)
@@ -15,8 +15,14 @@
 		(define (with-proof seen key p)
 			(lets ((n (get (car seen) '%count 0)) (name (string->symbol (str "k" (number->string n)))))
 				(values name (cons (put (put (car seen) '%count (+ n 1)) key name) (cons (cons name p) (cdr seen))))))
-		# BODY behind all of SEEN
-		(define (all-lets seen body) (fold (λ (body l) (list ':let (car l) (cdr l) body)) body (cdr seen)))
+		# BODY behind all of SEEN that it needs
+		(define (all-lets seen body)
+			(define (named ff p) (cond ((symbol? p) (put ff p #true)) ((pair? p) (named (named ff (car p)) (cdr p))) (else ff)))
+			(let loop ((ls (cdr seen)) (needed (named empty body)) (body body))
+				(cond
+					((null? ls) body)
+					((get needed (caar ls) #false) (loop (cdr ls) (named needed (cdar ls)) (list ':let (caar ls) (cdar ls) body)))
+					(else (loop (cdr ls) needed body)))))
 		(define (nat-proof n seen) (number-proof 'nat (list n) seen))
 		(define (hex n) (number->string n 16))
 
@@ -69,7 +75,6 @@
 						(else
 							(lets ((t1 (tail t)) (k (cdadr t)) (p seen (nat-proof k seen)) (h seen (plus-proof term s t1 seen)))
 								(with-proof seen name (list 'yl_sum_right (list (num k) (term (caadr t)) (of s) (of t1) (of (merged s t1))) p h))))))))
-		(define (power-of-2? n) (and (> n 0) (= (band n (- n 1)) 0)))
 		# pMul K J = K * J
 		(define (product-proof k j seen)
 			(define name (name-of "product" k j))

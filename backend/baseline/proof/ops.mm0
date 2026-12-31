@@ -2,15 +2,22 @@ import "state.mm0";
 
 --| What a proof on a block says of ops whose value is no sum: which word they give for other names of the same words, and its bounds
 theorem yv_not_same (Q: wff) (A B: class) (h: $ Q → ¬ A = B $): $ Q → ¬ B = A $;
+theorem yv_cases (Q A B C: wff) (h: $ Q → A ∨ B $) (a: $ Q ∧ A → C $) (b: $ Q ∧ B → C $): $ Q → C $;
 --| The difference of `P` and `N`
 def yx_less (N P: class) (.t .x: set): class = $ {x | ∃ t ((finiteNat t ∧ pAdd t N = P) ∧ x ∈ t)} $;
 theorem yx_less_is (Q: wff) (N P: class) (h: $ Q → yl_le N P $): $ Q → yl_is (yx_less N P) N P $;
+theorem yx_less_of (Q: wff) (A B N P M R X Y: class) (x: $ yl_sum M P X $) (y: $ yl_sum R N Y $)
+  (a: $ Q → yl_is A N P $) (b: $ Q → yl_is B M R $) (h: $ Q → yl_le X Y $): $ Q → yl_is (yx_less A B) X Y $;
 theorem yx_sum_nat (K A R: class) (k: $ pNat K $) (r: $ pNat R $): $ pNat (yl_m K A R) $;
 
 theorem yx_bits_at (Q: wff) (W A B: class) (e: $ Q → A = B $) (h: $ Q → yb_bits W A $): $ Q → yb_bits W B $;
 theorem yx_bits_in (Q: wff) (W V U A: class) (v: $ pNat V $) (u: $ pNat U $) (p: $ pow2 W = ms V $) (t: $ pow2 u40 = ms U $) (l: $ ¬ paLT U V $) (h: $ Q → yb_bits W A $): $ Q → yb_bits u40 A $;
 theorem yx_is_at (Q: wff) (T S: class) (e: $ Q → T = S $) (n: $ Q → pNat T $): $ Q → yl_is T mz (yl_m u1 S mz) $;
 
+--| A difference of words that is at most `C` didn't wrap
+theorem yx_sub_near (Q: wff) (W A B C U: class) (u: $ pNat U $) (p: $ pow2 W = ms U $) (n: $ pNat C $) (l: $ Q → ¬ paLT U (pAdd B C) $)
+  (a: $ Q → yb_bits W A $) (b: $ Q → yb_bits W B $) (h: $ Q → ¬ paLT C (yw_sub W A B) $): $ Q → ¬ paLT A B ∧ ¬ paLT (pAdd B C) A $;
+theorem yx_get_at (Q: wff) (M R S: class) (e: $ Q → R = S $): $ Q → yw_get M R = yw_get M S $;
 theorem yx_add_at (Q: wff) (W A B C D: class) (a: $ Q → A = C $) (b: $ Q → B = D $): $ Q → yw_add W A B = yw_add W C D $;
 theorem yx_sub_at (Q: wff) (W A B C D: class) (a: $ Q → A = C $) (b: $ Q → B = D $): $ Q → yw_sub W A B = yw_sub W C D $;
 theorem yx_ltu_yes (Q: wff) (W A B: class) (h: $ Q → paLT A B $): $ Q → yw_ltu W A B = u1 $;

@@ -1,0 +1,555 @@
+import "calls.mm0";
+import "code.mm0";
+
+--| Written by `../tests/safe.sh`: the words of the blocks to which procedures return. Each says which block it is
+theorem yv_target_at (Q: wff) (P L S B V W: class) (e: $ Q → V = W $)
+  (h: $ Q → yw_target P L S B W $):
+  $ Q → yw_target P L S B V $;
+theorem yv_target_fetch_64 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_fetch_64 (yw_word L bln_fetch_64) $;
+theorem yv_target_fetch_87 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_fetch_87 (yw_word L bln_fetch_87) $;
+theorem yv_target_move_55 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_move_55 (yw_word L bln_move_55) $;
+theorem yv_target_alu_114 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_alu_114 (yw_word L bln_alu_114) $;
+theorem yv_target_alu_177 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_alu_177 (yw_word L bln_alu_177) $;
+theorem yv_target_evict_70 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_evict_70 (yw_word L bln_evict_70) $;
+theorem yv_target_take_13 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_take_13 (yw_word L bln_take_13) $;
+theorem yv_target_given_36 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_given_36 (yw_word L bln_given_36) $;
+theorem yv_target_free_22 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_free_22 (yw_word L bln_free_22) $;
+theorem yv_target_sink_const_39 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_const_39 (yw_word L bln_sink_const_39) $;
+theorem yv_target_sink_addr_32 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_addr_32 (yw_word L bln_sink_addr_32) $;
+theorem yv_target_sink_add_106 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_add_106 (yw_word L bln_sink_add_106) $;
+theorem yv_target_sink_add_97 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_add_97 (yw_word L bln_sink_add_97) $;
+theorem yv_target_sink_add_88 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_add_88 (yw_word L bln_sink_add_88) $;
+theorem yv_target_sink_add_83 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_add_83 (yw_word L bln_sink_add_83) $;
+theorem yv_target_sink_add_78 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_add_78 (yw_word L bln_sink_add_78) $;
+theorem yv_target_sink_sub_106 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_sub_106 (yw_word L bln_sink_sub_106) $;
+theorem yv_target_sink_sub_97 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_sub_97 (yw_word L bln_sink_sub_97) $;
+theorem yv_target_sink_sub_88 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_sub_88 (yw_word L bln_sink_sub_88) $;
+theorem yv_target_sink_sub_83 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_sub_83 (yw_word L bln_sink_sub_83) $;
+theorem yv_target_sink_sub_78 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_sub_78 (yw_word L bln_sink_sub_78) $;
+theorem yv_target_sink_mul_132 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_mul_132 (yw_word L bln_sink_mul_132) $;
+theorem yv_target_sink_mul_123 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_mul_123 (yw_word L bln_sink_mul_123) $;
+theorem yv_target_sink_mul_114 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_mul_114 (yw_word L bln_sink_mul_114) $;
+theorem yv_target_sink_mul_109 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_mul_109 (yw_word L bln_sink_mul_109) $;
+theorem yv_target_sink_mul_104 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_mul_104 (yw_word L bln_sink_mul_104) $;
+theorem yv_target_sink_divide_209 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_divide_209 (yw_word L bln_sink_divide_209) $;
+theorem yv_target_sink_divide_196 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_divide_196 (yw_word L bln_sink_divide_196) $;
+theorem yv_target_sink_divide_183 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_divide_183 (yw_word L bln_sink_divide_183) $;
+theorem yv_target_sink_divide_170 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_divide_170 (yw_word L bln_sink_divide_170) $;
+theorem yv_target_sink_divide_145 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_divide_145 (yw_word L bln_sink_divide_145) $;
+theorem yv_target_signed_36 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_signed_36 (yw_word L bln_signed_36) $;
+theorem yv_target_signed_49 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_signed_49 (yw_word L bln_signed_49) $;
+theorem yv_target_sink_and_84 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_and_84 (yw_word L bln_sink_and_84) $;
+theorem yv_target_sink_and_71 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_and_71 (yw_word L bln_sink_and_71) $;
+theorem yv_target_sink_and_62 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_and_62 (yw_word L bln_sink_and_62) $;
+theorem yv_target_sink_and_57 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_and_57 (yw_word L bln_sink_and_57) $;
+theorem yv_target_sink_or_84 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_or_84 (yw_word L bln_sink_or_84) $;
+theorem yv_target_sink_or_71 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_or_71 (yw_word L bln_sink_or_71) $;
+theorem yv_target_sink_or_62 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_or_62 (yw_word L bln_sink_or_62) $;
+theorem yv_target_sink_or_57 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_or_57 (yw_word L bln_sink_or_57) $;
+theorem yv_target_sink_xor_116 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_xor_116 (yw_word L bln_sink_xor_116) $;
+theorem yv_target_sink_xor_103 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_xor_103 (yw_word L bln_sink_xor_103) $;
+theorem yv_target_sink_xor_90 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_xor_90 (yw_word L bln_sink_xor_90) $;
+theorem yv_target_sink_xor_85 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_xor_85 (yw_word L bln_sink_xor_85) $;
+theorem yv_target_sink_shift_by_211 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_shift_by_211 (yw_word L bln_sink_shift_by_211) $;
+theorem yv_target_sink_shift_by_202 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_shift_by_202 (yw_word L bln_sink_shift_by_202) $;
+theorem yv_target_sink_shift_by_152 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_shift_by_152 (yw_word L bln_sink_shift_by_152) $;
+theorem yv_target_sink_shift_by_165 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_shift_by_165 (yw_word L bln_sink_shift_by_165) $;
+theorem yv_target_sink_shift_by_127 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_shift_by_127 (yw_word L bln_sink_shift_by_127) $;
+theorem yv_target_sink_shift_by_117 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_shift_by_117 (yw_word L bln_sink_shift_by_117) $;
+theorem yv_target_sink_ashr_131 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_ashr_131 (yw_word L bln_sink_ashr_131) $;
+theorem yv_target_sink_ashr_122 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_ashr_122 (yw_word L bln_sink_ashr_122) $;
+theorem yv_target_sink_ashr_111 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_ashr_111 (yw_word L bln_sink_ashr_111) $;
+theorem yv_target_sink_ashr_106 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_ashr_106 (yw_word L bln_sink_ashr_106) $;
+theorem yv_target_sink_less_153 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_less_153 (yw_word L bln_sink_less_153) $;
+theorem yv_target_sink_less_144 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_less_144 (yw_word L bln_sink_less_144) $;
+theorem yv_target_sink_less_135 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_less_135 (yw_word L bln_sink_less_135) $;
+theorem yv_target_sink_less_130 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_less_130 (yw_word L bln_sink_less_130) $;
+theorem yv_target_sink_sext_53 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_sext_53 (yw_word L bln_sink_sext_53) $;
+theorem yv_target_sink_sext_48 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_sext_48 (yw_word L bln_sink_sext_48) $;
+theorem yv_target_sink_sext_43 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_sext_43 (yw_word L bln_sink_sext_43) $;
+theorem yv_target_sink_divide_signed_223 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_divide_signed_223 (yw_word L bln_sink_divide_signed_223) $;
+theorem yv_target_sink_divide_signed_214 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_divide_signed_214 (yw_word L bln_sink_divide_signed_214) $;
+theorem yv_target_sink_divide_signed_205 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_divide_signed_205 (yw_word L bln_sink_divide_signed_205) $;
+theorem yv_target_sink_divide_signed_180 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_divide_signed_180 (yw_word L bln_sink_divide_signed_180) $;
+theorem yv_target_sink_divide_signed_175 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_divide_signed_175 (yw_word L bln_sink_divide_signed_175) $;
+theorem yv_target_copy_54 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_copy_54 (yw_word L bln_copy_54) $;
+theorem yv_target_copy_45 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_copy_45 (yw_word L bln_copy_45) $;
+theorem yv_target_copy_40 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_copy_40 (yw_word L bln_copy_40) $;
+theorem yv_target_copy_80 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_copy_80 (yw_word L bln_copy_80) $;
+theorem yv_target_sink_trunc_66 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_trunc_66 (yw_word L bln_sink_trunc_66) $;
+theorem yv_target_sink_trunc_57 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_trunc_57 (yw_word L bln_sink_trunc_57) $;
+theorem yv_target_sink_trunc_52 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_trunc_52 (yw_word L bln_sink_trunc_52) $;
+theorem yv_target_sink_trunc_47 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_trunc_47 (yw_word L bln_sink_trunc_47) $;
+theorem yv_target_sink_shl_122 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_shl_122 (yw_word L bln_sink_shl_122) $;
+theorem yv_target_sink_shl_113 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_shl_113 (yw_word L bln_sink_shl_113) $;
+theorem yv_target_sink_shl_108 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_shl_108 (yw_word L bln_sink_shl_108) $;
+theorem yv_target_sink_shl_103 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_shl_103 (yw_word L bln_sink_shl_103) $;
+theorem yv_target_sink_shl_144 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_shl_144 (yw_word L bln_sink_shl_144) $;
+theorem yv_target_sink_lshr_102 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_lshr_102 (yw_word L bln_sink_lshr_102) $;
+theorem yv_target_sink_lshr_89 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_lshr_89 (yw_word L bln_sink_lshr_89) $;
+theorem yv_target_sink_lshr_84 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_lshr_84 (yw_word L bln_sink_lshr_84) $;
+theorem yv_target_sink_lshr_128 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_lshr_128 (yw_word L bln_sink_lshr_128) $;
+theorem yv_target_compare_18 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_compare_18 (yw_word L bln_compare_18) $;
+theorem yv_target_compare_13 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_compare_13 (yw_word L bln_compare_13) $;
+theorem yv_target_flush_62 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_flush_62 (yw_word L bln_flush_62) $;
+theorem yv_target_flush_53 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_flush_53 (yw_word L bln_flush_53) $;
+theorem yv_target_flush_45 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_flush_45 (yw_word L bln_flush_45) $;
+theorem yv_target_sink_load_165 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_load_165 (yw_word L bln_sink_load_165) $;
+theorem yv_target_sink_load_156 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_load_156 (yw_word L bln_sink_load_156) $;
+theorem yv_target_sink_load_60 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_load_60 (yw_word L bln_sink_load_60) $;
+theorem yv_target_sink_store_166 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_store_166 (yw_word L bln_sink_store_166) $;
+theorem yv_target_sink_store_157 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_store_157 (yw_word L bln_sink_store_157) $;
+theorem yv_target_sink_cas_217 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_cas_217 (yw_word L bln_sink_cas_217) $;
+theorem yv_target_sink_cas_208 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_cas_208 (yw_word L bln_sink_cas_208) $;
+theorem yv_target_sink_cas_195 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_cas_195 (yw_word L bln_sink_cas_195) $;
+theorem yv_target_sink_cas_178 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_cas_178 (yw_word L bln_sink_cas_178) $;
+theorem yv_target_sink_cas_169 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_cas_169 (yw_word L bln_sink_cas_169) $;
+theorem yv_target_sink_cas_164 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_cas_164 (yw_word L bln_sink_cas_164) $;
+theorem yv_target_sink_update_246 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_update_246 (yw_word L bln_sink_update_246) $;
+theorem yv_target_sink_update_237 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_update_237 (yw_word L bln_sink_update_237) $;
+theorem yv_target_sink_update_224 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_update_224 (yw_word L bln_sink_update_224) $;
+theorem yv_target_sink_update_219 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_update_219 (yw_word L bln_sink_update_219) $;
+theorem yv_target_sink_update_112 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_update_112 (yw_word L bln_sink_update_112) $;
+theorem yv_target_update_loop_129 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_update_loop_129 (yw_word L bln_update_loop_129) $;
+theorem yv_target_update_loop_113 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_update_loop_113 (yw_word L bln_update_loop_113) $;
+theorem yv_target_update_loop_108 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_update_loop_108 (yw_word L bln_update_loop_108) $;
+theorem yv_target_transfer_210 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_transfer_210 (yw_word L bln_transfer_210) $;
+theorem yv_target_transfer_201 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_transfer_201 (yw_word L bln_transfer_201) $;
+theorem yv_target_transfer_162 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_transfer_162 (yw_word L bln_transfer_162) $;
+theorem yv_target_transfer_139 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_transfer_139 (yw_word L bln_transfer_139) $;
+theorem yv_target_transfer_126 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_transfer_126 (yw_word L bln_transfer_126) $;
+theorem yv_target_transfer_113 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_transfer_113 (yw_word L bln_transfer_113) $;
+theorem yv_target_transfer_108 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_transfer_108 (yw_word L bln_transfer_108) $;
+theorem yv_target_sink_mmap_140 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_mmap_140 (yw_word L bln_sink_mmap_140) $;
+theorem yv_target_sink_mmap_135 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_mmap_135 (yw_word L bln_sink_mmap_135) $;
+theorem yv_target_sink_mmap_126 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_mmap_126 (yw_word L bln_sink_mmap_126) $;
+theorem yv_target_sink_mmap_117 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_mmap_117 (yw_word L bln_sink_mmap_117) $;
+theorem yv_target_sink_mmap_108 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_mmap_108 (yw_word L bln_sink_mmap_108) $;
+theorem yv_target_sink_mmap_99 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_mmap_99 (yw_word L bln_sink_mmap_99) $;
+theorem yv_target_sink_mmap_90 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_mmap_90 (yw_word L bln_sink_mmap_90) $;
+theorem yv_target_sink_mmap_81 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_mmap_81 (yw_word L bln_sink_mmap_81) $;
+theorem yv_target_sink_mmap_76 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_mmap_76 (yw_word L bln_sink_mmap_76) $;
+theorem yv_target_sink_branch_49 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_sink_branch_49 (yw_word L bln_sink_branch_49) $;
+theorem yv_target_sink_branch_73 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_branch_73 (yw_word L bln_sink_branch_73) $;
+theorem yv_target_first_arm_113 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_first_arm_113 (yw_word L bln_first_arm_113) $;
+theorem yv_target_sink_arm_48 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_arm_48 (yw_word L bln_sink_arm_48) $;
+theorem yv_target_arguments_64 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_arguments_64 (yw_word L bln_arguments_64) $;
+theorem yv_target_arguments_450 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) bln_arguments_450 (yw_word L bln_arguments_450) $;
+theorem yv_target_sink_jump_40 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_jump_40 (yw_word L bln_sink_jump_40) $;
+theorem yv_target_sink_jump_35 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_jump_35 (yw_word L bln_sink_jump_35) $;
+theorem yv_target_sink_jump_indirect_38 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_jump_indirect_38 (yw_word L bln_sink_jump_indirect_38) $;
+theorem yv_target_sink_jump_indirect_33 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_jump_indirect_33 (yw_word L bln_sink_jump_indirect_33) $;
+theorem yv_target_sink_exit_26 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_exit_26 (yw_word L bln_sink_exit_26) $;
+theorem yv_target_sink_block_139 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_block_139 (yw_word L bln_sink_block_139) $;
+theorem yv_target_sink_block_158 (Q: wff) (P L: class) (has: $ blb_has P $)
+  (l: $ Q → yw_links P L $)
+  (a: $ Q → yw_alone L $):
+  $ Q → yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) bln_sink_block_158 (yw_word L bln_sink_block_158) $;

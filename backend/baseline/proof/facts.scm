@@ -12,7 +12,7 @@
 		(only (backend baseline proof code) compiler-numbers))
 	(export walked tokens formula-by field number-of
 		sum sum+ sum- sum* sum=? sum-number the-atom word-at word-atom? atoms-of substituted
-		context with-fact with-facts with-condition made term->sum provable? certificate true? false? holds? kind-of multiple? linear ops own-facts bit?)
+		context with-fact with-facts with-condition made term->sum provable? certificate true? false? holds? kind-of residue multiple? linear ops own-facts known-of bit?)
 	(begin
 		(define str string-append)
 		(define at vector-ref)
@@ -222,19 +222,23 @@
 						right))
 				(and found (filter car found))))
 		(define (follows? cx s more) (and (certificate cx s more) #true))
-		(define (provable? cx s)
+		# facts on the ops in S, and on those in these facts
+		(define (known-of cx s)
 			(define facts (get cx 'facts '()))
 			# what is at most N is at most N >> K behind the shift
 			(define (shifted a)
 				(define of (and (pair? a) (eq? (car a) 'lshr) (caddr a)))
 				(foldr (λ (f r) (let ((n (and (= (length f) (length of)) (sum-number (sum+ f of))))) (if (and n (>= n 0)) (cons (sum- (sum (quotient n (expt 2 (cadr a)))) (the-atom a)) r) r))) '() (if of facts '())))
 			(define (of-atoms s) (foldr (λ (p r) (append (shifted (car p)) (append (own-facts (car p)) r))) '() (cdr s)))
+			(let ((own (of-atoms s))) (foldr (λ (f r) (append (of-atoms f) r)) own own)))
+		(define (provable? cx s)
+			(define facts (get cx 'facts '()))
 			(cond
 				((null? (cdr s)) (or (>= (car s) 0) (get cx 'false #false)))
 				((and (>= (car s) 0) (all (λ (p) (> (cdr p) 0)) (cdr s))) #true)
 				((any (λ (f) (and (>= (car s) (car f)) (sum=? (cons (car f) (cdr s)) f))) facts) #true)
 				((and (null? (cddr s)) (= -1 (cdadr s)) (>= (car s) word-top)) #true)
-				(else (follows? cx s (let ((own (of-atoms s))) (foldr (λ (f r) (append (of-atoms f) r)) own own))))))
+				(else (follows? cx s (known-of cx s)))))
 		(define (equal-in? cx a b) (or (sum=? a b) (and (provable? cx (sum- a b)) (provable? cx (sum- b a)))))
 
 		(define (small? cx s) (provable? cx (sum- (sum word-top) s)))

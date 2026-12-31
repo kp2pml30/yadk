@@ -4,6 +4,7 @@ import "linear.mm0";
 --| The octets of `M` from `X` to `Y` are there
 def yv_piece (M X Y: class) (.n: set): wff = $ ∃ n (ya_area M X n ∧ pAdd X n = Y) $;
 theorem yv_piece_whole (Q: wff) (M X N Y: class) (n: $ pNat N $) (h: $ Q → ya_area M X N $) (e: $ Q → pAdd X N = Y $): $ Q → yv_piece M X Y $;
+theorem yv_piece_by (Q: wff) (M X Y R K: class) (c: $ Q → pNat K $) (h: $ Q → yv_piece M X Y $) (r: $ Q → pNat R $) (l: $ Q → ¬ paLT R X $) (u: $ Q → ¬ paLT Y (pAdd R K) $): $ Q → ya_area M R K $;
 theorem yv_piece_in (Q: wff) (M X Y R K: class) (c: $ pNat K $) (h: $ Q → yv_piece M X Y $) (r: $ Q → pNat R $) (l: $ Q → ¬ paLT R X $) (u: $ Q → ¬ paLT Y (pAdd R K) $): $ Q → ya_area M R K $;
 theorem yv_piece_same (Q: wff) (M N S X Y: class) (s: $ Q → ya_same_but M N S $) (h: $ Q → yv_piece M X Y $): $ Q → yv_piece N X Y $;
 theorem yv_apart_below (Q: wff) (P K R L: class) (k: $ pNat K $) (l: $ pNat L $) (p: $ Q → pNat P $) (r: $ Q → pNat R $) (h: $ Q → ¬ paLT R (pAdd P K) $): $ Q → ya_apart P K R L $;

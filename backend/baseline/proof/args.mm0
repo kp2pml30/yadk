@@ -1,0 +1,24 @@
+import "calls.mm0";
+
+--| The parameters of a block as the names of its body: the lists that `code.mm0` and the jumps have
+--| Each set and each set
+def yg_all (.x .y: set): class = $ relationClass x y (x = x) $;
+--| Each position of `A` is a number with 1 value
+def yg_list (A: class): wff = $ yb_argsOk yg_all A ∧ yz_list A $;
+theorem yg_none: $ yg_list mz $;
+theorem yg_cons (X A: class) (x: $ is_set X $) (a: $ yg_list A $): $ yg_list (sxd_cons X A) $;
+theorem yg_from1 (A: class) (a: $ yg_list A $): $ yg_list (sxd_from1 A) $;
+theorem yg_env (Q: wff) (A: class) (a: $ yg_list A $): $ Q → yi_env A $;
+--| What a list has at a position
+theorem yg_first (X A: class) (x: $ is_set X $): $ pr mz X ∈ sxd_cons X A $;
+theorem yg_next (N K X Y A: class) (n: $ pNat N $) (k: $ ms N = K $) (x: $ is_set X $) (h: $ pr N X ∈ A $): $ pr K X ∈ sxd_cons Y A $;
+theorem yg_after (N K X A: class) (n: $ pNat N $) (k: $ ms N = K $) (x: $ is_set X $) (h: $ pr N X ∈ A $): $ pr K X ∈ sxd_from1 A $;
+--| A parameter with its width
+theorem yg_is (Q: wff) (A N W X: class) (h: $ pr N (pr (yb_bv W) X) ∈ A $) (b: $ Q → yb_bits W X $): $ Q → yz_is A N W X $;
+--| The types of the list
+theorem yg_types_none: $ yb_types mz = mz $;
+theorem yg_types_cons (Q: wff) (V S U T: class) (s: $ is_set S $) (u: $ Q → is_set U $) (h: $ Q → yb_types V = T $): $ Q → yb_types (sxd_cons (pr S U) V) = sxd_cons S T $;
+theorem yg_types_from1 (Q: wff) (V T: class) (h: $ Q → yb_types V = T $): $ Q → yb_types (sxd_from1 V) = sxd_from1 T $;
+theorem yg_bits_set (Q: wff) (W X: class) (h: $ Q → yb_bits W X $): $ Q → is_set X $;
+--| Each exit is in `yg_all`
+theorem yg_end (Q: wff) (W M H: class) (n: $ pNat W $): $ Q → pair W (pair M H) ∈ yg_all $;
