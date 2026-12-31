@@ -24,7 +24,8 @@ are seen from outside a program. The model is #code{model/yair/bottom/linux_amd6
 			octets, as many as the count says; #code{S2} is as #code{S}. Obligation: #code{S} is any share of the range, or a #code{span_roRange}
 		#item
 			#code{(let (r P) (linux_amd64_mmap n))}: the address of #code{n} octets that were not mapped, all 0, readable and
-			writable, ending by #code{2^47}, and #code{P} is their #code{mem_range}; or an error, and #code{P} is a #code{mem_range} of 0 octets. No obligation
+			writable, ending by #code{2^47}, and #code{P} is their #code{mem_range}; or an error, and #code{P} is a #code{mem_range} of 0 octets. The address
+			is a multiple of 4096. No obligation
 		#item(n: 9)
 			#code{(let (r P2) (linux_amd64_munmap a n P thm))}: 0 and the #code{n} octets at #code{a} are not mapped any more, or an error and nothing changed. Obligation:
 			#code{a} and #code{n} are multiples of 4096, and #code{P} is the #code{mem_range} of these octets with the share 1. #code{P2} is a #code{mem_range} of 0 octets, or #code{P}
