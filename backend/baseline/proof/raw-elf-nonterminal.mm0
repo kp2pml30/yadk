@@ -1,0 +1,7 @@
+import "raw-elf-elim.mm0";
+
+--| Every rule has a body constructor, not the ended body mz
+theorem rbe_nonterminalCases (W E L Ls Z R K S D I: class):
+  $ rbe_cases W E L Ls Z R K S D I → ¬ K = mz $;
+theorem rbe_nonterminal (W E L Ls Z: class) (k s d i: set):
+  $ rbe_Code W E L Ls Z k s d i → ¬ k = mz $;

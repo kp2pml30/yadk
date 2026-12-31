@@ -1,0 +1,9 @@
+import "raw-elf-static.mm0";
+import "../../amd64-baseline/proof/starts.mm0";
+
+--| Both moves preserve the memory and the natural value in RAX
+theorem rbe_moves (G: wff) (W E L Ls Z I X: class) (a: set) {b R K: set}
+  (hs: $ G → rbe_Static W E L Ls Z $)
+  (hp: $ G → pAdd elf_entry (Tb0 (Tb1 u2)) = x_addr I $)
+  (hc: $ G ∧ ((K = elf_memory E ∧ pNat (x_reg R x_rax)) ∧ b = elf_state (x_addr I) R K) → b ∈ X $):
+  $ G ∧ a ∈ elf_start E → abp_simSure (elf_regStep (x_len E)) X a $;
