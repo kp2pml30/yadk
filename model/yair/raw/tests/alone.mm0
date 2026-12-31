@@ -1,5 +1,5 @@
 import "fresh.mm0";
-import "../actions.mm0";
+import "../sequential.mm0";
 
 --| The store and the load with the proposed result X
 def q_word (X: class): class = $ adjoin_class (adjoin_class empty_class (pair mz (ym_action (ym_label kind_write (ym_octet u8) ord_na u1) empty_class empty_class empty_class))) (pair u1 (ym_action (ym_label kind_read (ym_octet u8) ord_na X) empty_class empty_class empty_class)) $;

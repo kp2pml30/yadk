@@ -3,12 +3,12 @@
 		(core file)
 		(core mm1)
 		(prefix (only (model yair raw tests fresh) F) model/yair/raw/tests/fresh:)
-		(prefix (only (model yair raw actions) F) model/yair/raw/actions:))
+		(prefix (only (model yair raw sequential) F) model/yair/raw/sequential:))
 	(export F)
 	(begin
 		(define F (unit "model/yair/raw/tests/alone"))
 		(import-unit F model/yair/raw/tests/fresh:F)
-		(import-unit F model/yair/raw/actions:F)
+		(import-unit F model/yair/raw/sequential:F)
 		(def F local q_here ((P L M B G D C E S N K A H class) (dummy s m h set)) wff #"∃ s ∃ m ∃ h ((s = ym_state G D C E S N K ∧ m = A ∧ h = H) ∧ yq_at P L B M s m h)")
 				(theorem F q_here_sets ((P L M B G D C E S N K A H G2 D2 C2 E2 S2 N2 K2 V J class) (s m h u n j g d c e t i k f l o a1 w r b q z x y set) (bound v g1 d1 c1 e1 k1 x1 y1 s1 m1 h1 u1 n1 j1 w1 i1 q1 z1 s2 m2 h2 q2 z2 set)) #"g = G → d = D → c = C → e = E → t = S → i = N → k = K → f = G2 → l = D2 → o = C2 → a1 = E2 → w = S2 → r = N2 → b = K2 → q = pair N (pair A H) → z = pair N2 (pair V J) → x = pair s (pair m h) → y = pair u (pair n j) → u = ym_state G2 D2 C2 E2 S2 N2 K2 ∧ n = V ∧ j = J → reaches (yq_acts S2) q z → raw_case P L A G D C E S N K u → (s = ym_state G D C E S N K ∧ m = A ∧ h = H) ∧ yq_at P L B M s m h → q_here P L M B G2 D2 C2 E2 S2 N2 K2 V J"
 			(proof
