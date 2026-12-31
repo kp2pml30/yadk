@@ -1,4 +1,4 @@
-import "regs-steps.mm0";
+import "regs-spill.mm0";
 
 --| The contracts of `assign`, `evict`, `take` and `given` with the state of the registers, as `rl_regs` says it
 --| `assign` as `place!`: the name `X` has the place `P`, of the kind and the width `T` and the value `V`
@@ -11,15 +11,15 @@ theorem rl_does_assign (D: wff) (P L E J M H A R X Y T V K B: class) {n: set} (h
   (p: $ D → sx_isPlace Y $) (t: $ D → (pNat T ∧ paLT T u10000) ∧ rl_place T V Y $) (w: $ D → yb_bits u40 (rl_place_word M A T) ∧ yb_bits u40 V $) (b: $ D → yp_returns P L M A blf_assign_frame B $)
   (h: $ D ∧ (yp_assigned M n A (yp_place_of A (natv X)) (rl_place_word M A T) V ∧ rl_regs n A (bl_set R X Y)) → yp_at B (yp_1 A) n H ∈ J $):
   $ D → yp_at bln_assign (yp_4 A (yp_place_of A (natv X)) (rl_place_word M A T) V) M H ∈ yk_until P L yp_assign_in E J $;
---| `evict` of the slot `S` of the queue, of which `W` is the word
-theorem rl_does_evict (D: wff) (P L E J M H A R S W B: class) {m n: set} (has: $ blb_has P $) (l: $ D → yw_links P L ∧ yw_alone L $) (hm: $ D → is_set M ∧ is_set H $) (mm: $ D → yi_memory M $)
-  (c: $ D → rl_can M A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) $) (r: $ D → rl_regs M A R $) (s: $ D → S ∈ sxt_Slot ∧ rl_slot W S $) (t: $ D → yp_returns P L M A blf_evict_frame B $)
-  (h: $ D ∧ (rl_evicted M n A W ∧ rl_regs n A (sx_regs (bl_evict (sx_arg1 R) (sx_arg1 S) (sx_arg2 S)) (sx_arg2 R))) → yp_at B (yp_1 A) n H ∈ J $):
+--| `evict` of the slot `S` of the queue, of which `W` is the word: it writes `bl_spill`. `T` has the labels
+theorem rl_does_evict (D: wff) (P L E J M H A R S W T B: class) {m n: set} (has: $ blb_has P $) (l: $ D → yw_links P L ∧ yw_alone L $) (hm: $ D → is_set M ∧ is_set H $) (mm: $ D → yi_memory M $)
+  (c: $ D → rl_can M A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) $) (r: $ D → rl_regs M A R $) (s: $ D → S ∈ sxt_Slot ∧ rl_slot W S $) (u: $ D → ws_isSet T $) (t: $ D → yp_returns P L M A blf_evict_frame B $)
+  (h: $ D ∧ ((rl_evicted M n A W ∧ rl_wrote M n A (bl_spill (sx_arg1 R) (sx_arg1 S) (sx_arg2 S) sx_Nil) T) ∧ rl_regs n A (sx_regs (bl_evict (sx_arg1 R) (sx_arg1 S) (sx_arg2 S)) (sx_arg2 R))) → yp_at B (yp_1 A) n H ∈ J $):
   $ D → yp_at bln_evict (rl_2 A W) M H ∈ yk_until P L rl_evict_in E J $;
---| `take` returns the register of the first slot
-theorem rl_does_take (D: wff) (P L E J M H A R B: class) {m n u x1 x2 w: set} (has: $ blb_has P $) (l: $ D → yw_links P L ∧ yw_alone L $) (hm: $ D → is_set M ∧ is_set H $) (mm: $ D → yi_memory M $)
-  (c: $ D → rl_can M A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) $) (r: $ D → rl_regs M A R $) (t: $ D → rl_returns_2 P L M A blf_take_frame B $)
-  (h: $ D ∧ (rl_taken M n A ∧ rl_regs n A (rl_freed R)) → yp_at B (rl_2 A (natv (sx_arg1 (rl_head_of R)))) n H ∈ J $):
+--| `take` returns the register of the first slot, and writes the `bl_spill` of it
+theorem rl_does_take (D: wff) (P L E J M H A R T B: class) {m n u x1 x2 w: set} (has: $ blb_has P $) (l: $ D → yw_links P L ∧ yw_alone L $) (hm: $ D → is_set M ∧ is_set H $) (mm: $ D → yi_memory M $)
+  (c: $ D → rl_can M A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) $) (r: $ D → rl_regs M A R $) (g: $ D → ws_isSet T $) (t: $ D → rl_returns_2 P L M A blf_take_frame B $)
+  (h: $ D ∧ ((rl_taken M n A ∧ rl_wrote M n A (rl_take_spill R) T) ∧ rl_regs n A (rl_freed R)) → yp_at B (rl_2 A (natv (sx_arg1 (rl_head_of R)))) n H ∈ J $):
   $ D → yp_at bln_take (yp_1 A) M H ∈ yk_until P L rl_take_in E J $;
 --| `given` behind the `take` of a caller that had the state `R`: `bl_take`. `W` is the width
 theorem rl_does_given (D: wff) (P L E J M H A R X W K B: class) {m n u w x1 x2: set} (has: $ blb_has P $) (l: $ D → yw_links P L ∧ yw_alone L $) (hm: $ D → is_set M ∧ is_set H $) (mm: $ D → yi_memory M $)

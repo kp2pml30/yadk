@@ -6,11 +6,11 @@
 		(only (backend baseline proof regs-calls) field-at place-at outs field-area)
 		(only (backend baseline proof regs) ring-frame)
 		(only (backend baseline proof regs-steps) assign-writes)
-		(prefix (only (backend baseline proof regs-steps) F) backend/baseline/proof/regs-steps:))
+		(prefix (only (backend baseline proof regs-spill) F) backend/baseline/proof/regs-spill:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/regs-contracts"))
-		(import-unit F backend/baseline/proof/regs-steps:F)
+		(import-unit F backend/baseline/proof/regs-spill:F)
 
 		# --`assign`
 		(def F rl_place_word ((M A T class)) class #"yw_add u40 T (yw_shl u40 u10 (yp_field M A blf_gen))")
@@ -49,22 +49,23 @@
 				(!! yp_assign n has l hm can b h2)))
 
 		# --`evict`
-		(theorem F pub rl_does_evict ((D wff) (P L E J M H A R S W B class) (bound m n set) (has #"blb_has P") (l #"D → yw_links P L ∧ yw_alone L") (hm #"D → is_set M ∧ is_set H") (mm #"D → yi_memory M")
-				(c #"D → rl_can M A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1))))") (r #"D → rl_regs M A R") (s #"D → S ∈ sxt_Slot ∧ rl_slot W S") (t #"D → yp_returns P L M A blf_evict_frame B")
-				(h #"D ∧ (rl_evicted M n A W ∧ rl_regs n A (sx_regs (bl_evict (sx_arg1 R) (sx_arg1 S) (sx_arg2 S)) (sx_arg2 R))) → yp_at B (yp_1 A) n H ∈ J"))
+		(theorem F pub rl_does_evict ((D wff) (P L E J M H A R S W T B class) (bound m n set) (has #"blb_has P") (l #"D → yw_links P L ∧ yw_alone L") (hm #"D → is_set M ∧ is_set H") (mm #"D → yi_memory M")
+				(c #"D → rl_can M A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1))))") (r #"D → rl_regs M A R") (s #"D → S ∈ sxt_Slot ∧ rl_slot W S") (u #"D → ws_isSet T") (t #"D → yp_returns P L M A blf_evict_frame B")
+				(h #"D ∧ ((rl_evicted M n A W ∧ rl_wrote M n A (bl_spill (sx_arg1 R) (sx_arg1 S) (sx_arg2 S) sx_Nil) T) ∧ rl_regs n A (sx_regs (bl_evict (sx_arg1 R) (sx_arg1 S) (sx_arg2 S)) (sx_arg2 R))) → yp_at B (yp_1 A) n H ∈ J"))
 			#"D → yp_at bln_evict (rl_2 A W) M H ∈ yk_until P L rl_evict_in E J"
 			(proof
 				(b #"D → yb_bits u40 W" (Lsyl rl_slot_word s))
 				(k #"D ∧ rl_evicted M n A W → rl_regs n A (sx_regs (bl_evict (sx_arg1 R) (sx_arg1 S) (sx_arg2 S)) (sx_arg2 R))" (rl_regs_evict (yz_lift mm) (yz_lift c) (yz_lift r) (yz_lift s) anr))
-				(h2 #"D ∧ rl_evicted M n A W → yp_at B (yp_1 A) n H ∈ J" (by taut h k))
+				(o #"D ∧ rl_evicted M n A W → rl_wrote M n A (bl_spill (sx_arg1 R) (sx_arg1 S) (sx_arg2 S) sx_Nil) T" (rl_spill_wrote (yz_lift mm) (yz_lift c) (yz_lift r) (yz_lift s) (yz_lift u) anr))
+				(h2 #"D ∧ rl_evicted M n A W → yp_at B (yp_1 A) n H ∈ J" (by taut h k o))
 				(!! rl_evict m n has l hm c b t h2)))
 
 		# --`take` and `given`
 		(theorem F rl_head_low ((M A R class)) #"rl_regs M A R → paLT (yp_field M A blf_head) (Tb0 (Tb0 (Tb1 u1)))"
 			(proof (yz_left (Lsyl rl_ring_ends (yz_right (yz_left rl_regs_parts))))))
-		(theorem F pub rl_does_take ((D wff) (P L E J M H A R B class) (bound m n u x1 x2 w set) (has #"blb_has P") (l #"D → yw_links P L ∧ yw_alone L") (hm #"D → is_set M ∧ is_set H") (mm #"D → yi_memory M")
-				(c #"D → rl_can M A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1))))") (r #"D → rl_regs M A R") (t #"D → rl_returns_2 P L M A blf_take_frame B")
-				(h #"D ∧ (rl_taken M n A ∧ rl_regs n A (rl_freed R)) → yp_at B (rl_2 A (natv (sx_arg1 (rl_head_of R)))) n H ∈ J"))
+		(theorem F pub rl_does_take ((D wff) (P L E J M H A R T B class) (bound m n u x1 x2 w set) (has #"blb_has P") (l #"D → yw_links P L ∧ yw_alone L") (hm #"D → is_set M ∧ is_set H") (mm #"D → yi_memory M")
+				(c #"D → rl_can M A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1))))") (r #"D → rl_regs M A R") (g #"D → ws_isSet T") (t #"D → rl_returns_2 P L M A blf_take_frame B")
+				(h #"D ∧ ((rl_taken M n A ∧ rl_wrote M n A (rl_take_spill R) T) ∧ rl_regs n A (rl_freed R)) → yp_at B (rl_2 A (natv (sx_arg1 (rl_head_of R)))) n H ∈ J"))
 			#"D → yp_at bln_take (yp_1 A) M H ∈ yk_until P L rl_take_in E J"
 			(proof
 				(a #"D → ya_area M A blc_size_arena" (by taut c (rl_can M A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))
@@ -72,7 +73,8 @@
 				(d #"D → rl_reg (rl_first M A) = natv (sx_arg1 (rl_head_of R))" (yz_left (Lsyl rl_first_parts (rl_first_is (iand mm a) r))))
 				(e #"rl_reg (rl_first M A) = natv (sx_arg1 (rl_head_of R)) → (yp_at B (rl_2 A (rl_reg (rl_first M A))) n H ∈ J ↔ yp_at B (rl_2 A (natv (sx_arg1 (rl_head_of R)))) n H ∈ J)" (by congr))
 				(k #"D ∧ rl_taken M n A → rl_regs n A (rl_freed R)" (rl_regs_take (yz_lift mm) (yz_lift c) (yz_lift r) anr))
-				(h2 #"D ∧ rl_taken M n A → yp_at B (rl_2 A (rl_reg (rl_first M A))) n H ∈ J" (by taut h k d e))
+				(o #"D ∧ rl_taken M n A → rl_wrote M n A (rl_take_spill R) T" (rl_take_wrote (yz_lift mm) (yz_lift c) (yz_lift r) (yz_lift g) anr))
+				(h2 #"D ∧ rl_taken M n A → yp_at B (rl_2 A (rl_reg (rl_first M A))) n H ∈ J" (by taut h k o d e))
 				(!! rl_take m n u x1 x2 w has l hm c hl t h2)))
 		(theorem F rl_width_bits ((B class)) #"pNat B ∧ paLT B u100 → yb_bits u40 B"
 			(proof

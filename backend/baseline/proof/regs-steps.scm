@@ -9,7 +9,7 @@
 		(only (backend baseline proof regs-calls) not-below field-at place-at ring-at apart outs in-arena field-area)
 		(only (backend baseline proof regs) named ring-says place-of area-of both-areas first-at second-at entry-at entry places-frame ring-frame free-in free-out)
 		(prefix (only (backend baseline proof regs) F) backend/baseline/proof/regs:))
-	(export F assign-writes)
+	(export F assign-writes emit-writes change-frame)
 	(begin
 		(define F (unit "backend/baseline/proof/regs-steps"))
 		(import-unit F backend/baseline/proof/regs:F)
@@ -133,17 +133,22 @@
 				(s2 ,(cat "Q → yp_assigned m N A (yp_place_of A (natv X)) (yw_add u40 (yw_sub u40 " about " u1) (yw_shl u40 u10 (yp_field m A blf_gen))) mz") (by taut s1 c2 n g3))
 				(!! rl_places_put y x1 x2 (iand (yz_left wr) am) r2 o2 x (yz_always sx_isPlace_pCell) pl s2)))
 		(define spilled-to "yp_emitted M m A (yp_store_cell (rl_reg W) (rl_name W)) ∧ yp_assigned m N A (yp_place_of A (rl_name W)) (yp_no_register M A (rl_about M A (rl_name W))) mz")
-		(theorem F rl_places_evict ((Q wff) (M N A E W D X class) (bound m y x1 x2 set) (mm #"Q → yi_memory M") (c #"Q → rl_can M A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1))))") (r #"Q → rl_places M A E")
-				(d #"Q → sx_isNat D ∧ (sx_isNat X ∧ paLT (natv X) u1000)") (n #"Q → rl_reg W = natv D ∧ rl_name W = natv X") (s #"Q → rl_evicted M N A W"))
-			#"Q → rl_places N A (bl_evict E D X)"
+		(theorem F rl_spilled_is ((Q wff) (M A E W D X class) (r #"Q → rl_places M A E")
+				(d #"Q → sx_isNat D ∧ (sx_isNat X ∧ paLT (natv X) u1000)") (n #"Q → rl_reg W = natv D ∧ rl_name W = natv X"))
+			#"Q → (rl_spilled M A W ↔ bl_holds E D X = sx_True)"
 			`(:steps
-				(o ,(cat "rl_evicted M N A W → (rl_spilled M A W ∧ ∃ m (" spilled-to ")) ∨ (¬ rl_spilled M A W ∧ N = M)") Lid)
 				(pe ,(cat "Q → " (place-of "M" "E" "X")) (rl_place_named_ok r (yz_right d)))
 				(ge #"Q → sx_isPlaces E ∧ paLT (yp_field M A blf_gen) u1000000000000" (rl_places_ok r))
 				(ho ,(cat "((sx_isPlaces E ∧ sx_isNat D) ∧ sx_isNat X) ∧ " (place-of "M" "E" "X") " → (bl_holds E D X = sx_True ↔ yw_trunc u40 u8 " about " = u1 ∧ rl_value M A (natv X) = natv D)") rl_holds_is)
 				(c1 ,(cat "rl_reg W = natv D ∧ rl_name W = natv X → (yp_in_register M A (rl_about M A (rl_name W)) (rl_reg W) (rl_name W) ↔ yp_in_register M A " about " (natv D) (natv X))") (by congr))
 				(c2 ,(cat "yp_in_register M A " about " (natv D) (natv X) ↔ yw_trunc u40 u8 " about " = u1 ∧ rl_value M A (natv X) = natv D") Lbiid)
-				(sp #"Q → (rl_spilled M A W ↔ bl_holds E D X = sx_True)" (by taut n pe ge ho c1 c2 d (rl_spilled M A W)))
+				(by taut n pe ge ho c1 c2 d (rl_spilled M A W))))
+		(theorem F rl_places_evict ((Q wff) (M N A E W D X class) (bound m y x1 x2 set) (mm #"Q → yi_memory M") (c #"Q → rl_can M A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1))))") (r #"Q → rl_places M A E")
+				(d #"Q → sx_isNat D ∧ (sx_isNat X ∧ paLT (natv X) u1000)") (n #"Q → rl_reg W = natv D ∧ rl_name W = natv X") (s #"Q → rl_evicted M N A W"))
+			#"Q → rl_places N A (bl_evict E D X)"
+			`(:steps
+				(o ,(cat "rl_evicted M N A W → (rl_spilled M A W ∧ ∃ m (" spilled-to ")) ∨ (¬ rl_spilled M A W ∧ N = M)") Lid)
+				(sp #"Q → (rl_spilled M A W ↔ bl_holds E D X = sx_True)" (rl_spilled_is r d n))
 				(yes #"bl_holds E D X = sx_True → bl_evict E D X = bl_put E X sx_pCell" ws_ifT)
 				(no #"¬ bl_holds E D X = sx_True → bl_evict E D X = E" ws_ifF)
 				(j1 #"bl_evict E D X = bl_put E X sx_pCell → (rl_places N A (bl_evict E D X) ↔ rl_places N A (bl_put E X sx_pCell))" (by congr))
@@ -254,19 +259,28 @@
 			#"Q → rl_head_of R ∈ sxt_Slot ∧ rl_slot (rl_first M A) (rl_head_of R)" (with-dummies (i j s k) '(rl_first_at mm r)))
 		(define (frame-writes base) (list (list 16264 16264 16 (list-ref (field-at 'evict_frame base) 3))))
 		(define called "((yi_memory m ∧ ya_same_but M m (ym_window (pAdd A blf_evict_frame) u10)) ∧ rl_evicted m N A (rl_first M A))")
-		(theorem F rl_regs_take_m ((Q wff) (M N A R class) (m set) (bound x1 x2 set) (mm #"Q → yi_memory M") (c #"Q → rl_can M A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1))))") (r #"Q → rl_regs M A R")
-				(s #"Q → (yi_memory m ∧ ya_same_but M m (ym_window (pAdd A blf_evict_frame) u10)) ∧ rl_evicted m N A (rl_first M A)"))
-			#"Q → rl_regs N A (rl_freed R)"
+		# where `take` calls `evict`, with its frame written
+		(theorem F rl_take_state ((Q wff) (M A R class) (m set) (bound x1 x2 set) (mm #"Q → yi_memory M") (c #"Q → rl_can M A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1))))") (r #"Q → rl_regs M A R")
+				(s #"Q → yi_memory m ∧ ya_same_but M m (ym_window (pAdd A blf_evict_frame) u10)"))
+			#"Q → (rl_can m A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) ∧ rl_regs m A R) ∧ ((rl_head_of R ∈ sxt_Slot ∧ rl_slot (rl_first M A) (rl_head_of R)) ∧ yp_field m A blf_pos = yp_field M A blf_pos)"
 			`(:steps
 				(a #"Q → ya_area M A blc_size_arena" (by taut c (rl_can M A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))
 				(b #"Q → pNat A" (Lsyl yp_base a))
-				(m2 #"Q → yi_memory M ∧ yi_memory m" (iand mm (yz_left (yz_left s))))
-				(s1 #"Q → ya_same_but M m (rl_free A)" (ya_same_wider ,(free-in (car (frame-writes 'b))) (yz_right (yz_left s))))
-				(s2 #"Q → ya_same_but M m (union_class (ym_window (pAdd A blf_evict_frame) u10) empty_class)" (ya_same_wider (yz_always yp_left) (yz_right (yz_left s))))
+				(m2 #"Q → yi_memory M ∧ yi_memory m" (iand mm (yz_left s)))
+				(s1 #"Q → ya_same_but M m (rl_free A)" (ya_same_wider ,(free-in (car (frame-writes 'b))) (yz_right s)))
+				(s2 #"Q → ya_same_but M m (union_class (ym_window (pAdd A blf_evict_frame) u10) empty_class)" (ya_same_wider (yz_always yp_left) (yz_right s)))
 				(r2 #"Q → rl_regs m A R" (rl_regs_same m2 a r s1))
 				(can #"Q → rl_can m A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1))))" (rl_can_same c m2 s2 ,@(map (λ (f) (outs (field-at f 'b) (frame-writes 'b) 'none)) '(open opens change pos))))
 				(d #"Q → rl_head_of R ∈ sxt_Slot ∧ rl_slot (rl_first M A) (rl_head_of R)" (rl_first_is (iand mm a) r))
-				(rl_regs_evict (yz_left (yz_left s)) can r2 d (yz_right s))))
+				(g #"Q → yp_field m A blf_pos = yp_field M A blf_pos" (rl_get_same m2 ,(field-area 'pos 'a 'b) s2 ,(outs (field-at 'pos 'b) (frame-writes 'b) 'none)))
+				(iand (iand can r2) (iand d g))))
+		(theorem F rl_regs_take_m ((Q wff) (M N A R class) (m set) (bound x1 x2 set) (mm #"Q → yi_memory M") (c #"Q → rl_can M A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1))))") (r #"Q → rl_regs M A R")
+				(s #"Q → (yi_memory m ∧ ya_same_but M m (ym_window (pAdd A blf_evict_frame) u10)) ∧ rl_evicted m N A (rl_first M A)"))
+			#"Q → rl_regs N A (rl_freed R)"
+			(proof
+				(t #"Q → (rl_can m A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) ∧ rl_regs m A R) ∧ ((rl_head_of R ∈ sxt_Slot ∧ rl_slot (rl_first M A) (rl_head_of R)) ∧ yp_field m A blf_pos = yp_field M A blf_pos)"
+					(!! rl_take_state x1 x2 mm c r (yz_left s)))
+				(rl_regs_evict (yz_left (yz_left s)) (yz_left (yz_left t)) (yz_right (yz_left t)) (yz_left (yz_right t)) (yz_right s))))
 		(theorem F rl_regs_take_at ((Q wff) (M N A R class) (bound m x1 x2 set) (mm #"Q → yi_memory M") (c #"Q → rl_can M A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1))))") (r #"Q → rl_regs M A R") (s #"Q → rl_taken M N A"))
 			#"Q → rl_regs N A (rl_freed R)"
 			`(:steps

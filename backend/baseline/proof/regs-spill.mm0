@@ -1,0 +1,14 @@
+import "regs-steps.mm0";
+import "regs-emits.mm0";
+
+--| From `M` to `N` the output got the octets of the instructions `I` of the old compiler, with the labels `L`, and `pos` is behind them
+def rl_wrote (M N A I L: class): wff = $ rl_octets empty_class N (yp_field M A blf_pos) (ab_puts I L sx_Nil) ∧
+  yp_field N A blf_pos = pAdd (yp_field M A blf_pos) (natv (list_len (ab_puts I L sx_Nil))) $;
+--| `evict` writes `bl_spill`
+theorem rl_spill_wrote (Q: wff) (M N A R S W L: class) (mm: $ Q → yi_memory M $) (c: $ Q → rl_can M A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) $) (r: $ Q → rl_regs M A R $)
+  (d: $ Q → S ∈ sxt_Slot ∧ rl_slot W S $) (l: $ Q → ws_isSet L $) (s: $ Q → rl_evicted M N A W $):
+  $ Q → rl_wrote M N A (bl_spill (sx_arg1 R) (sx_arg1 S) (sx_arg2 S) sx_Nil) L $;
+--| `take` writes that of the queue's first slot
+def rl_take_spill (R: class): class = $ bl_spill (sx_arg1 R) (sx_arg1 (rl_head_of R)) (sx_arg2 (rl_head_of R)) sx_Nil $;
+theorem rl_take_wrote (Q: wff) (M N A R L: class) (mm: $ Q → yi_memory M $) (c: $ Q → rl_can M A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) $) (r: $ Q → rl_regs M A R $)
+  (l: $ Q → ws_isSet L $) (s: $ Q → rl_taken M N A $): $ Q → rl_wrote M N A (rl_take_spill R) L $;

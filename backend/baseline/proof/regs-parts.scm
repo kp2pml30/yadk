@@ -25,7 +25,7 @@
 				(c #"(pNat mz ∧ paLT mz u2) ∧ (pNat u1 ∧ paLT u1 u2)" (iani (iani ,(bkM-nat 0) ,(bkM-lt 0 2)) (iani ,(bkM-nat 1) ,(bkM-lt 1 2))))
 				(by taut a b c (a64_bit H))))
 		(theorem F rl_small_word ((N class)) #"pNat N → paLT N u10 → paLT N u10000000000000000" (proof (by lia :cert ((0 1)))))
-		(theorem F rl_turn ((H L class)) #"pNat H ∧ pNat L → pAdd (pMul H u8) L = pAdd (pMul u8 H) L" (proof (by lia)))
+		(theorem F rl_eights ((H L class)) #"pNat H ∧ pNat L → pAdd (pMul H u8) L = pAdd (pMul u8 H) L" (proof (by lia)))
 		(theorem F pub rl_halves ((D class)) #"abl_num D → (yw_lshr u40 (Tb1 u1) (natv D) = abl_hi D ∧ yw_trunc u40 (Tb1 u1) (natv D) = abl_lo D) ∧ ((pNat (abl_hi D) ∧ paLT (abl_hi D) u2) ∧ (pNat (abl_lo D) ∧ paLT (abl_lo D) u8))"
 			(proof
 				(p #"abl_num D → (a64_bit (abl_hi D) ∧ a64_low (abl_lo D)) ∧ natv D = a64_gpr (abl_hi D) (abl_lo D)" abl_numParts)
@@ -34,7 +34,7 @@
 				(n #"sx_isNat D → pNat (natv D)" natvNat)
 				(b #"pNat (natv D) → paLT (natv D) u10 → paLT (natv D) u10000000000000000" rl_small_word)
 				(w #"pNat (natv D) ∧ paLT (natv D) u10000000000000000 → yb_bits u40 (natv D)" rl_word)
-				(m #"pNat (abl_hi D) ∧ pNat (abl_lo D) → pAdd (pMul (abl_hi D) u8) (abl_lo D) = pAdd (pMul u8 (abl_hi D)) (abl_lo D)" rl_turn)
+				(m #"pNat (abl_hi D) ∧ pNat (abl_lo D) → pAdd (pMul (abl_hi D) u8) (abl_lo D) = pAdd (pMul u8 (abl_hi D)) (abl_lo D)" rl_eights)
 				(e #"pAdd (pMul (abl_hi D) u8) (abl_lo D) = pAdd (pMul u8 (abl_hi D)) (abl_lo D) ∧ natv D = pAdd (pMul u8 (abl_hi D)) (abl_lo D) → pAdd (pMul (abl_hi D) u8) (abl_lo D) = natv D" (mEqTrd anl (opsSym anr)))
 				(c #"(yb_bits u40 (natv D) ∧ (pNat (abl_hi D) ∧ pNat (abl_lo D))) ∧ (paLT (abl_lo D) u8 ∧ pAdd (pMul (abl_hi D) u8) (abl_lo D) = natv D) → yw_lshr u40 (Tb1 u1) (natv D) = abl_hi D ∧ yw_trunc u40 (Tb1 u1) (natv D) = abl_lo D" rl_cut_3)
 				(p2 #"abl_num D → (a64_bit (abl_hi D) ∧ (pNat (abl_lo D) ∧ paLT (abl_lo D) u8)) ∧ natv D = pAdd (pMul u8 (abl_hi D)) (abl_lo D)" p)
