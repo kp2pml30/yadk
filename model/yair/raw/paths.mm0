@@ -1,0 +1,13 @@
+import "invariant.mm0";
+import "covered.mm0";
+
+--| Each action of `S` has the same number in `W`
+def yq_included (S W: class) (.i .a: set): wff = $ ∀ i ∀ a (bytes_at S i a → bytes_at W i a) $;
+theorem yq_included_at (S W: class) (i a: set): $ yq_included S W → bytes_at S i a → bytes_at W i a $;
+theorem yq_included_refl (S: class): $ yq_included S S $;
+theorem yq_included_trans (S T W: class): $ yq_included S T → yq_included T W → yq_included S W $;
+
+--| What is mapped at the end of a segment was mapped at its start if the domains agree
+theorem yq_domain_defined (U V: class) (a: set): $ ym_domain V = ym_domain U → value_defined V a → value_defined U a $;
+theorem yq_domain_mapped (U V P K: class):
+  $ ym_domain V = ym_domain U → is_set P → ym_mapped V P K → ym_mapped U P K $;
