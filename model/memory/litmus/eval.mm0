@@ -12,11 +12,12 @@ def put_node (G A T K L O V X: class): class = $ put_field (put_field (put_field
   mz A) (ms mz) (pair A T)) (ms (ms mz)) (pair A K)) (ms (ms (ms mz))) (pair A L)) (ms (ms (ms (ms mz)))) (pair A O))
   (ms (ms (ms (ms (ms mz))))) (pair A V)) (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz)))))))))) (pair A X) $;
 --| `G` where `A` and `B` are the read and the write of an update, and where `B` depends on the read `A` by its value,
---| its address or by control
+--| its address or by control, or where the exclusive read `B` is of a compare and swap that compares with what the read `A` got
 def put_rmw (G A B: class): class = $ put_field G (ms (ms (ms (ms (ms (ms (ms (ms (ms mz))))))))) (pair A B) $;
 def put_data (G A B: class): class = $ put_field G (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz))))))))))) (pair A B) $;
 def put_addr (G A B: class): class = $ put_field G (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz)))))))))))) (pair A B) $;
 def put_ctrl (G A B: class): class = $ put_field G (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz))))))))))))) (pair A B) $;
+def put_casdep (G A B: class): class = $ put_field G (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz)))))))))))))) (pair A B) $;
 --| The event `A` of the graph `G`, with all its labels
 def le_event (G A T K L O V X: class): wff = $ A ∈ ex_E G ∧ ((ex_tid G A = T ∧ ex_kind G A = K) ∧ (ex_loc G A = L ∧ ex_ord G A = O)) ∧
   (ex_val G A = V ∧ ex_excl G A = X) $;
@@ -87,10 +88,11 @@ theorem le_wf_rmw (G: class) {x y z: set}: $ relation_on (ex_E G) (ex_rmw G) $ >
   $ x ∈ ex_E G → (ex_excl G x = excl_no ∨ (ex_excl G x = excl_yes ∧ x ∈ ex_access G)) $ > $ wf_rmw G $;
 theorem le_wf_orders (G: class) {x: set}:
   $ x ∈ ex_E G → (is_order (ex_ord G x) ∧ (x ∈ ex_access G → ¬ ex_ord G x = ord_sc)) $ > $ wf_orders G $;
---| An execution of IMM: the dependencies are from a read along `po`, `ctrl` goes on along `po`, there are no `casdep` and no strong writes,
---| an init write is `na` or `rlx`, and a fence is at least `acq` or at least `rel`
+--| An execution of IMM: the dependencies are from a read along `po`, `ctrl` goes on along `po`, `casdep` is into an exclusive read, there are
+--| no strong writes, an init write is `na` or `rlx`, and a fence is at least `acq` or at least `rel`
 theorem le_wf_deps (G: class) {x y z: set}: $ relation_on (ex_E G) (imm_data G) $ > $ relation_on (ex_E G) (imm_addr G) $ >
-  $ relation_on (ex_E G) (imm_ctrl G) $ > $ imm_casdep G = empty_class $ >
+  $ relation_on (ex_E G) (imm_ctrl G) $ > $ relation_on (ex_E G) (imm_casdep G) $ >
+  $ related (imm_casdep G) x y → (x ∈ ex_R G ∧ (related (ex_po G) x y ∧ y ∈ ex_Rex G)) $ >
   $ related (imm_data G) x y → (x ∈ ex_R G ∧ (related (ex_po G) x y ∧ y ∈ ex_W G)) $ >
   $ related (imm_addr G) x y → (x ∈ ex_R G ∧ (related (ex_po G) x y ∧ y ∈ ex_access G)) $ >
   $ related (imm_ctrl G) x y → (x ∈ ex_R G ∧ related (ex_po G) x y) $ >
@@ -150,7 +152,7 @@ theorem le_no_bob (G: class) (x y: set) (c d: wff): $ d → ¬ y ∈ imm_Wrel G 
 --| `ppo` is from a read to a write in a transitive `P` that has the dependencies and `rfi`
 theorem le_ppo (G P: class) (a b: set) {x y z: set}: $ related (imm_data G) x y → related P x y $ >
   $ related (imm_ctrl G) x y → related P x y $ >
-  $ related (imm_addr G) x y → related P x y ∧ (related (ex_po G) y z → related P x z) $ > $ imm_casdep G = empty_class $ >
+  $ related (imm_addr G) x y → related P x y ∧ (related (ex_po G) y z → related P x z) $ > $ related (imm_casdep G) x y → related P x y $ >
   $ related (ex_po G) x y → x ∈ ex_Rex G → related P x y $ > $ related (ex_rf G) x y → related (ex_po G) x y → related P x y $ >
   $ related P x y → related P y z → related P x z $ >
   $ related (imm_ppo G) a b → a ∈ ex_R G ∧ (related P a b ∧ b ∈ ex_W G) $;

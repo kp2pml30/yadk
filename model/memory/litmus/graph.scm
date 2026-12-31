@@ -482,7 +482,7 @@
 		(define (g-name g) (car g))
 		(define (g-prefix g) (cadr g))
 		(define (g-events g) (caddr g))
-		(define (g-relation g f) (let ((i (if (< f 10) (- f 3) (- f 4)))) (if (< i (length g)) (list-ref g i) '())))
+		(define (g-relation g f) (let ((i (cond ((= f 14) 12) ((< f 10) (- f 3)) (else (- f 4))))) (if (< i (length g)) (list-ref g i) '())))
 		(define (g-apart g) (if (> (length g) 10) (list-ref g 10) '()))
 		# EXTRA of `litmus-graph`: each (FIELD MEMBER ..) in the order of the definition, a MEMBER a class (TEXT . PROOF) that it is a set
 		(define (g-extra g) (if (> (length g) 11) (list-ref g 11) '()))
@@ -527,13 +527,13 @@
 			(cond ((= f 1) (event-tid e)) ((= f 2) (event-kind e)) ((= f 3) (event-loc e)) ((= f 4) (event-ord e)) ((= f 5) (event-val e))
 				(else (event-excl e))))
 		(define label-fields '(1 2 3 4 5 10))
-		(define relation-fields '(0 6 7 8 9 11 12 13))
+		(define relation-fields '(0 6 7 8 9 11 12 13 14))
 		# the members of the field f, the first one put first
 		(define (members g f)
 			(cond
 				((= f 0) (map event-id (g-events g)))
 				((memv f label-fields) (map (λ (e) (pair-of (event-id e) (event-label e f))) (g-events g)))
-				((memv f '(6 7 8 9 11 12 13)) (map (λ (p) (pair-of (number (car p)) (number (cadr p)))) (g-relation g f)))
+				((memv f '(6 7 8 9 11 12 13 14)) (map (λ (p) (pair-of (number (car p)) (number (cadr p)))) (g-relation g f)))
 				((assv f (g-extra g)) => cdr)
 				(else '())))
 		(define (chain ms) (fold (λ (s m) (app "adjoin_class" s (car m))) "empty_class" ms))
@@ -545,7 +545,7 @@
 		# all that is put, the last one first: (FIELD . PROOF) that the member is a set
 		(define (puts g)
 			(append
-				(fold append '() (map (λ (f) (reverse (map (λ (m) (cons f (cdr m))) (members g f)))) (append (reverse (extra-fields g)) '(13 12 11 9 8 7 6))))
+				(fold append '() (map (λ (f) (reverse (map (λ (m) (cons f (cdr m))) (members g f)))) (append (reverse (extra-fields g)) '(14 13 12 11 9 8 7 6))))
 				(fold append '() (map (λ (i) (map (λ (f) (cons f (cdr (list-ref (members g f) i)))) '(10 5 4 3 2 1 0))) (reverse (iota 0 1 (length (g-events g))))))))
 		(define (unique xs) (fold (λ (out x) (if (member x out) out (append out (list x)))) '() xs))
 		# proofs that the number of a field is a set, and that 2 such numbers differ: the theorems PREFIX_fsN and PREFIX_fnN_M
@@ -594,7 +594,7 @@
 		(define (related-proof g f a b) (member-proof g f (position (list a b) (g-relation g f))))
 		# a proof of `related (ex_po G) a b` for a pair of the description, and likewise for its other relations
 		(define (litmus-related g r a b)
-			(let ((f (assq r '((po . 6) (rf . 7) (mo . 8) (rmw . 9) (data . 11) (addr . 12) (ctrl . 13)))))
+			(let ((f (assq r '((po . 6) (rf . 7) (mo . 8) (rmw . 9) (data . 11) (addr . 12) (ctrl . 13) (casdep . 14)))))
 				(if (and f (position (list a b) (g-relation g (cdr f)))) (related-proof g (cdr f) a b)
 					(error "litmus-related: the description has no such pair of this relation: " (list (g-name g) r a b)))))
 		(define (id-at g k) (event-id (list-ref (g-events g) k)))
