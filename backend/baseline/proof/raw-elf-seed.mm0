@@ -1,0 +1,11 @@
+import "raw-elf-live.mm0";
+import "raw-elf-nullary.mm0";
+import "../../amd64-baseline/proof/starts.mm0";
+
+--| No name or register placement constrains the initial registers
+theorem rbe_emptyPlaces (Ls S D G R K: class):
+  $ S = bl_enter sx_Nil ∧ G = mz → abl_widths D G ∧ (abl_known Ls (sx_arg1 S) R K G ∧ abl_words (sx_arg1 S) R) $;
+theorem rbe_seedAt (W E L Ls Z: class) (k i S D s z h a R K: set):
+  $ (rbe_Static W E L Ls Z ∧ rbe_Nullary W E L Ls Z k i S D s z h) ∧
+    ((K = elf_memory E ∧ pNat (x_reg R x_rax)) ∧ a = elf_state (x_addr i) R K) →
+    rbe_Live W E L Ls Z s z z z z h k z h S D i a R K $;
