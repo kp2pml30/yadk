@@ -1,0 +1,123 @@
+import "words.mm0";
+
+--| The steps of a walk through a body: what the generator of `walk.scm` puts together. `Q` is what is known on the way there
+--| The name `X` has the word `R` of `W` bits, or the word `R` of a block whose parameters have the types `S`
+def yz_is (G X W R: class): wff = $ yb_at G X (yb_bv W) R ∧ yb_bits W R $;
+def yz_code (G X S W: class): wff = $ yb_at G X (yb_code S) W ∧ yb_bits u40 W $;
+
+theorem yz_always (A B: wff) (h: $ B $): $ A → B $;
+theorem yz_lift (A B C: wff) (h: $ A → C $): $ A ∧ B → C $;
+theorem yz_last (A B: wff): $ A ∧ B → B $;
+theorem yz_left (A B C: wff) (h: $ A → B ∧ C $): $ A → B $;
+theorem yz_right (A B C: wff) (h: $ A → B ∧ C $): $ A → C $;
+theorem yz_both (A B C: wff) (h: $ A → B $) (k: $ A → C $): $ A → B ∧ C $;
+theorem yz_apply (A B C: wff) (h: $ B → C $) (k: $ A → B $): $ A → C $;
+theorem yz_nat (Q: wff) (W R: class) (b: $ Q → yb_bits W R $): $ Q → pNat R $;
+theorem yz_set_let (X O J: class): $ is_set (yb_let X O J) $;
+theorem yz_set_do (O J: class): $ is_set (yb_do O J) $;
+theorem yz_set_branch (X J K: class): $ is_set (yb_branch X J K) $;
+theorem yz_set_jump (B A: class): $ is_set (yb_jump B A) $;
+theorem yz_set_exit (X: class): $ is_set (linux_amd64_exit X) $;
+
+--| Names
+theorem yz_env (Q: wff) (G X V: class) (e: $ Q → yi_env G $): $ Q → yi_env (yb_set G X V) $;
+theorem yz_new (Q: wff) (G X W R: class) (hx: $ is_set X $) (b: $ Q → yb_bits W R $): $ Q → yz_is (yb_set G X (pr (yb_bv W) R)) X W R $;
+theorem yz_keep (Q: wff) (G X V A W R: class) (ha: $ is_set A $) (n: $ ¬ A = X $) (h: $ Q → yz_is G A W R $): $ Q → yz_is (yb_set G X V) A W R $;
+theorem yz_new_code (Q: wff) (G X S R: class) (hx: $ is_set X $) (b: $ Q → yb_bits u40 R $): $ Q → yz_code (yb_set G X (pr (yb_code S) R)) X S R $;
+theorem yz_keep_code (Q: wff) (G X V A S R: class) (ha: $ is_set A $) (n: $ ¬ A = X $) (h: $ Q → yz_code G A S R $): $ Q → yz_code (yb_set G X V) A S R $;
+theorem yz_bits (Q: wff) (G X W R: class) (h: $ Q → yz_is G X W R $): $ Q → yb_bits W R $;
+
+--| Sums of constants
+theorem yz_same (Q: wff) (X: class): $ Q → X = X $;
+theorem yz_assoc (Q: wff) (B M N K: class) (m: $ pNat M $) (n: $ pNat N $) (e: $ pAdd M N = K $) (b: $ Q → pNat B $): $ Q → pAdd (pAdd B M) N = pAdd B K $;
+theorem yz_swap (Q: wff) (R S Z: class) (r: $ Q → pNat R $) (s: $ Q → pNat S $) (h: $ Q → pAdd S R = Z $): $ Q → pAdd R S = Z $;
+
+--| What ops give: `_is` a word that is known, `_any` the term for it
+theorem yz_add_is (Q: wff) (W R S Z: class) (e: $ Q → pAdd R S = Z $) (b: $ Q → yb_bits W Z $): $ Q → yb_bits W Z ∧ yv_add W R S Z $;
+theorem yz_sub_is (Q: wff) (W R S Z: class) (e: $ Q → pAdd Z S = R $) (r: $ Q → yb_bits W R $) (b: $ Q → yb_bits W Z $): $ Q → yb_bits W Z ∧ yv_sub W R S Z $;
+theorem yz_shl_is (Q: wff) (W K R C Z: class) (p: $ pow2 K = C $) (e: $ Q → pMul R C = Z $) (b: $ Q → yb_bits W Z $): $ Q → yb_bits W Z ∧ yv_shl W K R Z $;
+theorem yz_zext_is (Q: wff) (W K R: class) (l: $ ¬ paLT K W $) (b: $ Q → yb_bits K R $): $ Q → yb_bits K R ∧ yv_zext W K R R $;
+theorem yz_add_any (Q: wff) (W R S: class) (r: $ Q → yb_bits W R $) (s: $ Q → yb_bits W S $): $ Q → yb_bits W (yw_add W R S) ∧ yv_add W R S (yw_add W R S) $;
+theorem yz_sub_any (Q: wff) (W R S: class) (r: $ Q → yb_bits W R $) (s: $ Q → yb_bits W S $): $ Q → yb_bits W (yw_sub W R S) ∧ yv_sub W R S (yw_sub W R S) $;
+theorem yz_shl_any (Q: wff) (W K R: class) (k: $ pNat K $) (r: $ Q → yb_bits W R $): $ Q → yb_bits W (yw_shl W K R) ∧ yv_shl W K R (yw_shl W K R) $;
+theorem yz_lshr_any (Q: wff) (W K R: class) (k: $ pNat K $) (l: $ paLT mz (pow2 K) $) (r: $ Q → yb_bits W R $): $ Q → yb_bits W (yw_lshr W K R) ∧ yv_lshr W K R (yw_lshr W K R) $;
+theorem yz_trunc_any (Q: wff) (W K R: class) (z: $ yb_bits K mz $) (l: $ ¬ paLT W K $) (r: $ Q → yb_bits W R $): $ Q → yb_bits K (yw_trunc W K R) ∧ yv_trunc W K R (yw_trunc W K R) $;
+theorem yz_eq_any (Q: wff) (W R S: class): $ Q → yb_bits u1 (yw_eq W R S) ∧ yv_eq W R S (yw_eq W R S) $;
+theorem yz_ltu_any (Q: wff) (W R S: class): $ Q → yb_bits u1 (yw_ltu W R S) ∧ yv_ltu W R S (yw_ltu W R S) $;
+theorem yz_eq_yes (Q: wff) (W R S: class) (e: $ Q → R = S $): $ Q → yb_bits u1 u1 ∧ yv_eq W R S u1 $;
+theorem yz_eq_no (Q: wff) (W R S: class) (e: $ Q → ¬ R = S $): $ Q → yb_bits u1 mz ∧ yv_eq W R S mz $;
+theorem yz_ltu_yes (Q: wff) (W R S: class) (e: $ Q → paLT R S $): $ Q → yb_bits u1 u1 ∧ yv_ltu W R S u1 $;
+theorem yz_ltu_no (Q: wff) (W R S: class) (e: $ Q → ¬ paLT R S $): $ Q → yb_bits u1 mz ∧ yv_ltu W R S mz $;
+
+--| Ops
+theorem yz_const (Q: wff) (P L I F X J G M H K W: class) (hx: $ is_set X $) (hj: $ is_set J $) (b: $ yb_bits K W $)
+  (h: $ Q → yi_body P L I F (yb_set G X (pr (yb_bv K) W)) J M H $): $ Q → yi_body P L I F G (yb_let X (yb_const K W) J) M H $;
+theorem yz_add (Q: wff) (P L I F X J A B G M H W R S Z: class) (hx: $ is_set X $) (hj: $ is_set J $) (ha: $ is_set A $) (hb: $ is_set B $)
+  (a: $ Q → yz_is G A W R $) (b: $ Q → yz_is G B W S $) (z: $ Q → yb_bits W Z ∧ yv_add W R S Z $)
+  (h: $ Q → yi_body P L I F (yb_set G X (pr (yb_bv W) Z)) J M H $): $ Q → yi_body P L I F G (yb_let X (yb_add A B) J) M H $;
+theorem yz_sub (Q: wff) (P L I F X J A B G M H W R S Z: class) (hx: $ is_set X $) (hj: $ is_set J $) (ha: $ is_set A $) (hb: $ is_set B $)
+  (a: $ Q → yz_is G A W R $) (b: $ Q → yz_is G B W S $) (z: $ Q → yb_bits W Z ∧ yv_sub W R S Z $)
+  (h: $ Q → yi_body P L I F (yb_set G X (pr (yb_bv W) Z)) J M H $): $ Q → yi_body P L I F G (yb_let X (yb_sub A B) J) M H $;
+theorem yz_eq (Q: wff) (P L I F X J A B G M H W R S Z: class) (hx: $ is_set X $) (hj: $ is_set J $) (ha: $ is_set A $) (hb: $ is_set B $)
+  (a: $ Q → yz_is G A W R $) (b: $ Q → yz_is G B W S $) (z: $ Q → yb_bits u1 Z ∧ yv_eq W R S Z $)
+  (h: $ Q → yi_body P L I F (yb_set G X (pr (yb_bv u1) Z)) J M H $): $ Q → yi_body P L I F G (yb_let X (yb_eq A B) J) M H $;
+theorem yz_ltu (Q: wff) (P L I F X J A B G M H W R S Z: class) (hx: $ is_set X $) (hj: $ is_set J $) (ha: $ is_set A $) (hb: $ is_set B $)
+  (a: $ Q → yz_is G A W R $) (b: $ Q → yz_is G B W S $) (z: $ Q → yb_bits u1 Z ∧ yv_ltu W R S Z $)
+  (h: $ Q → yi_body P L I F (yb_set G X (pr (yb_bv u1) Z)) J M H $): $ Q → yi_body P L I F G (yb_let X (yb_ltu A B) J) M H $;
+theorem yz_zext (Q: wff) (P L I F X J K A G M H W R Z: class) (hx: $ is_set X $) (hj: $ is_set J $) (hk: $ is_set K $) (ha: $ is_set A $)
+  (a: $ Q → yz_is G A W R $) (z: $ Q → yb_bits K Z ∧ yv_zext W K R Z $)
+  (h: $ Q → yi_body P L I F (yb_set G X (pr (yb_bv K) Z)) J M H $): $ Q → yi_body P L I F G (yb_let X (yb_zext K A) J) M H $;
+theorem yz_trunc (Q: wff) (P L I F X J K A G M H W R Z: class) (hx: $ is_set X $) (hj: $ is_set J $) (hk: $ is_set K $) (ha: $ is_set A $)
+  (a: $ Q → yz_is G A W R $) (z: $ Q → yb_bits K Z ∧ yv_trunc W K R Z $)
+  (h: $ Q → yi_body P L I F (yb_set G X (pr (yb_bv K) Z)) J M H $): $ Q → yi_body P L I F G (yb_let X (yb_trunc K A) J) M H $;
+theorem yz_shl (Q: wff) (P L I F X J K A G M H W R Z: class) (hx: $ is_set X $) (hj: $ is_set J $) (hk: $ is_set K $) (ha: $ is_set A $)
+  (a: $ Q → yz_is G A W R $) (z: $ Q → yb_bits W Z ∧ yv_shl W K R Z $)
+  (h: $ Q → yi_body P L I F (yb_set G X (pr (yb_bv W) Z)) J M H $): $ Q → yi_body P L I F G (yb_let X (yb_shl K A) J) M H $;
+theorem yz_lshr (Q: wff) (P L I F X J K A G M H W R Z: class) (hx: $ is_set X $) (hj: $ is_set J $) (hk: $ is_set K $) (ha: $ is_set A $)
+  (a: $ Q → yz_is G A W R $) (z: $ Q → yb_bits W Z ∧ yv_lshr W K R Z $)
+  (h: $ Q → yi_body P L I F (yb_set G X (pr (yb_bv W) Z)) J M H $): $ Q → yi_body P L I F G (yb_let X (yb_lshr K A) J) M H $;
+
+--| Loads and stores of 8 octets, and what holds behind a store
+theorem yz_get (Q: wff) (M R: class) (m: $ Q → yi_memory M $) (a: $ Q → ya_area M R u8 $): $ Q → ya_word M R u8 (yw_get M R) $;
+theorem yz_word_bits (Q: wff) (M R W: class) (w: $ Q → ya_word M R u8 W $): $ Q → yb_bits u40 W $;
+theorem yz_load (Q: wff) (P L I F X J A G M H R W: class) (hx: $ is_set X $) (hj: $ is_set J $) (ha: $ is_set A $) (a: $ Q → yz_is G A u40 R $)
+  (m: $ Q → yi_memory M $) (r: $ Q → ya_area M R u8 $) (w: $ Q → ya_word M R u8 W $)
+  (h: $ Q → yi_body P L I F (yb_set G X (pr (yb_bv u40) W)) J M H $): $ Q → yi_body P L I F G (yb_let X (ym_load A u8 u1 ord_na) J) M H $;
+theorem yz_store (Q: wff) (P L I F J A B G M H R W: class) (hj: $ is_set J $) (ha: $ is_set A $) (hb: $ is_set B $) (a: $ Q → yz_is G A u40 R $) (b: $ Q → yz_is G B u40 W $)
+  (m: $ Q → yi_memory M $) (r: $ Q → ya_area M R u8 $)
+  (h: $ Q → yi_body P L I F G J (ya_put M R u8 W) H $): $ Q → yi_body P L I F G (yb_do (ym_store A u8 u1 B ord_na) J) M H $;
+theorem yz_put_memory (Q: wff) (M R W: class) (r: $ Q → yb_bits u40 R $) (w: $ Q → yb_bits u40 W $) (m: $ Q → yi_memory M $): $ Q → yi_memory (ya_put M R u8 W) $;
+theorem yz_put_here (Q: wff) (M R W: class) (r: $ Q → yb_bits u40 R $) (w: $ Q → yb_bits u40 W $): $ Q → ya_word (ya_put M R u8 W) R u8 W $;
+theorem yz_put_same (Q: wff) (N M S R W: class) (r: $ Q → yb_bits u40 R $) (w: $ Q → yb_bits u40 W $) (s: $ Q → ya_same_but N M S $):
+  $ Q → ya_same_but N (ya_put M R u8 W) (union_class (ym_window R u8) S) $;
+theorem yz_put_area (Q: wff) (M R W P K: class) (r: $ Q → yb_bits u40 R $) (w: $ Q → yb_bits u40 W $) (a: $ Q → ya_area M P K $): $ Q → ya_area (ya_put M R u8 W) P K $;
+theorem yz_put_word (Q: wff) (M R W P V: class) (r: $ Q → yb_bits u40 R $) (w: $ Q → yb_bits u40 W $) (o: $ Q → ya_apart R u8 P u8 $) (h: $ Q → ya_word M P u8 V $):
+  $ Q → ya_word (ya_put M R u8 W) P u8 V $;
+
+--| The word of a block, which `L` gives it
+theorem yz_word_is (Q: wff) (P L B S K: class) (hb: $ is_set B $) (hk: $ is_set (pr S K) $) (l: $ Q → yw_links P L $) (p: $ pr B (pr S K) ∈ P $): $ Q → yb_bits u40 (yw_word L B) $;
+theorem yz_addr (Q: wff) (P L I F X J B G M H S K: class) (hx: $ is_set X $) (hj: $ is_set J $) (hb: $ is_set B $) (hs: $ is_set S $) (hk: $ is_set K $)
+  (l: $ Q → yw_links P L $) (p: $ pr B (pr S K) ∈ P $)
+  (h: $ Q → yi_body P L I F (yb_set G X (pr (yb_code S) (yw_word L B))) J M H $): $ Q → yi_body P L I F G (yb_let X (yb_addr B) J) M H $;
+theorem yz_ptr_word (Q: wff) (P L I F X J A G M H S W: class) (hx: $ is_set X $) (hj: $ is_set J $) (ha: $ is_set A $) (hs: $ is_set S $) (a: $ Q → yz_code G A S W $)
+  (h: $ Q → yi_body P L I F (yb_set G X (pr (yb_bv u40) W)) J M H $): $ Q → yi_body P L I F G (yb_let X (code_ptr_word A) J) M H $;
+theorem yz_bits_code (Q: wff) (G X S R: class) (h: $ Q → yz_code G X S R $): $ Q → yb_bits u40 R $;
+
+--| Branches: on any bit, on one that is known, and on a comparison
+theorem yz_branch (Q: wff) (P L I F J K X G M H W: class) (hj: $ is_set J $) (hk: $ is_set K $) (hx: $ is_set X $) (x: $ Q → yz_is G X u1 W $)
+  (h: $ Q ∧ W = u1 → yi_body P L I F G J M H $) (k: $ Q ∧ W = mz → yi_body P L I F G K M H $): $ Q → yi_body P L I F G (yb_branch X J K) M H $;
+theorem yz_branch_yes (Q: wff) (P L I F J K X G M H: class) (hj: $ is_set J $) (hk: $ is_set K $) (hx: $ is_set X $) (x: $ Q → yz_is G X u1 u1 $)
+  (h: $ Q → yi_body P L I F G J M H $): $ Q → yi_body P L I F G (yb_branch X J K) M H $;
+theorem yz_branch_no (Q: wff) (P L I F J K X G M H: class) (hj: $ is_set J $) (hk: $ is_set K $) (hx: $ is_set X $) (x: $ Q → yz_is G X u1 mz $)
+  (h: $ Q → yi_body P L I F G K M H $): $ Q → yi_body P L I F G (yb_branch X J K) M H $;
+theorem yz_branch_eq (Q: wff) (P L I F J K X G M H W R S: class) (hj: $ is_set J $) (hk: $ is_set K $) (hx: $ is_set X $) (x: $ Q → yz_is G X u1 (yw_eq W R S) $)
+  (h: $ Q ∧ R = S → yi_body P L I F G J M H $) (k: $ Q ∧ ¬ R = S → yi_body P L I F G K M H $): $ Q → yi_body P L I F G (yb_branch X J K) M H $;
+theorem yz_branch_ltu (Q: wff) (P L I F J K X G M H W R S: class) (hj: $ is_set J $) (hk: $ is_set K $) (hx: $ is_set X $) (x: $ Q → yz_is G X u1 (yw_ltu W R S) $)
+  (h: $ Q ∧ paLT R S → yi_body P L I F G J M H $) (k: $ Q ∧ ¬ paLT R S → yi_body P L I F G K M H $): $ Q → yi_body P L I F G (yb_branch X J K) M H $;
+
+--| Ends. The memory gets the name `x`, and what is known of it holds of `x`
+theorem yz_exit (Q: wff) (P L I F X G M H W: class) (hx: $ is_set X $) (x: $ Q → yz_is G X u40 W $) (h: $ Q → pair W (pair M H) ∈ F $): $ Q → yi_body P L I F G (linux_amd64_exit X) M H $;
+theorem yz_name (Q: wff) (P L I F G K M H: class) {x: set} (h: $ Q ∧ x = M → yi_body P L I F G K x H $): $ Q → yi_body P L I F G K M H $;
+theorem yz_name_memory (Q: wff) (M: class) (x: set) (h: $ Q → yi_memory M $): $ Q ∧ x = M → yi_memory x $;
+theorem yz_name_same (Q: wff) (N M S: class) (x: set) (h: $ Q → ya_same_but N M S $): $ Q ∧ x = M → ya_same_but N x S $;
+theorem yz_name_word (Q: wff) (M R W: class) (x: set) (h: $ Q → ya_word M R u8 W $): $ Q ∧ x = M → ya_word x R u8 W $;
