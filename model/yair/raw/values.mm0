@@ -1,0 +1,96 @@
+import "bodies.mm0";
+
+--| The ops of the dialect `int` in bodies, 1 rule per op
+--| What an op gives: `Z` from the operands `X` and `Y` of `W` bits, as `yb_int2`, `yb_wide2`, `yb_int1` and `yb_wide1` say it
+def yv_add (W X Y Z: class): wff = $ paRem (pAdd X Y) (pow2 W) Z $;
+def yv_sub (W X Y Z: class): wff = $ paRem (pAdd Z Y) (pow2 W) X $;
+def yv_eq (W X Y Z: class): wff = $ X = Y ∧ Z = u1 ∨ ¬ X = Y ∧ Z = mz $;
+def yv_ltu (W X Y Z: class): wff = $ paLT X Y ∧ Z = u1 ∨ ¬ paLT X Y ∧ Z = mz $;
+def yv_mul (W X Y Z: class): wff = $ paRem (pMul X Y) (pow2 W) Z $;
+def yv_divu (W X Y Z: class): wff = $ word_div X Y Z $;
+def yv_remu (W X Y Z: class): wff = $ paRem X Y Z $;
+def yv_and (W X Y Z: class) (.i: set): wff = $ ∀ i (word_below W i → (yb_bit Z i ↔ yb_bit X i ∧ yb_bit Y i)) $;
+def yv_or (W X Y Z: class) (.i: set): wff = $ ∀ i (word_below W i → (yb_bit Z i ↔ yb_bit X i ∨ yb_bit Y i)) $;
+def yv_xor (W X Y Z: class) (.i: set): wff = $ ∀ i (word_below W i → (yb_bit Z i ↔ ¬ (yb_bit X i ↔ yb_bit Y i))) $;
+def yv_shlBy (W X Y Z: class) (.k: set): wff = $ ∃ k ((pNat k ∧ paRem Y W k) ∧ paRem (pMul X (pow2 k)) (pow2 W) Z) $;
+def yv_lshrBy (W X Y Z: class) (.k: set): wff = $ ∃ k ((pNat k ∧ paRem Y W k) ∧ word_div X (pow2 k) Z) $;
+def yv_ashrBy (W X Y Z: class) (.k: set): wff = $ ∃ k ((pNat k ∧ paRem Y W k) ∧ yb_sar W k X Z) $;
+def yv_lts (W X Y Z: class): wff = $ yb_below W X Y ∧ Z = u1 ∨ ¬ yb_below W X Y ∧ Z = mz $;
+def yv_divs (W X Y Z: class): wff = $ ¬ yb_overflows W X Y ∧ yb_quos W X Y Z $;
+def yv_rems (W X Y Z: class): wff = $ ¬ yb_overflows W X Y ∧ yb_rests W X Y Z $;
+--| The same for the ops with a constant `K`, the width of the result or the count of a shift
+def yv_zext (W K X Z: class): wff = $ ¬ paLT K W ∧ Z = X $;
+def yv_trunc (W K X Z: class): wff = $ ¬ paLT W K ∧ paRem X (pow2 K) Z $;
+def yv_shl (W K X Z: class): wff = $ paRem (pMul X (pow2 K)) (pow2 W) Z $;
+def yv_lshr (W K X Z: class): wff = $ word_div X (pow2 K) Z $;
+def yv_ashr (W K X Z: class): wff = $ yb_sar W K X Z $;
+def yv_sext (W K X Z: class): wff = $ (W = u20 ∧ K = u40) ∧ (¬ yb_neg W X ∧ Z = X ∨ yb_neg W X ∧ pAdd Z (pow2 W) = pAdd X (pow2 K)) $;
+--| The rules: the operands have the words `R` and `S`, the op has a result, and the rest holds with each result
+theorem yi_add (P L I F: class) {z: set} (X J A B G M H W R S: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $):
+  $ (is_set W ∧ is_set R) ∧ is_set S → (yb_at G A (yb_bv W) R ∧ yb_at G B (yb_bv W) S → (∃ z (yb_bits W z ∧ yv_add W R S z)) →
+  ∀ z (yb_bits W z ∧ yv_add W R S z → yi_body P L I F (yb_set G X (pr (yb_bv W) z)) J M H) → yi_body P L I F G (yb_let X (yb_add A B) J) M H) $;
+theorem yi_sub (P L I F: class) {z: set} (X J A B G M H W R S: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $):
+  $ (is_set W ∧ is_set R) ∧ is_set S → (yb_at G A (yb_bv W) R ∧ yb_at G B (yb_bv W) S → (∃ z (yb_bits W z ∧ yv_sub W R S z)) →
+  ∀ z (yb_bits W z ∧ yv_sub W R S z → yi_body P L I F (yb_set G X (pr (yb_bv W) z)) J M H) → yi_body P L I F G (yb_let X (yb_sub A B) J) M H) $;
+theorem yi_eq (P L I F: class) {z: set} (X J A B G M H W R S: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $):
+  $ (is_set W ∧ is_set R) ∧ is_set S → (yb_at G A (yb_bv W) R ∧ yb_at G B (yb_bv W) S → (∃ z (yb_bits u1 z ∧ yv_eq W R S z)) →
+  ∀ z (yb_bits u1 z ∧ yv_eq W R S z → yi_body P L I F (yb_set G X (pr (yb_bv u1) z)) J M H) → yi_body P L I F G (yb_let X (yb_eq A B) J) M H) $;
+theorem yi_ltu (P L I F: class) {z: set} (X J A B G M H W R S: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $):
+  $ (is_set W ∧ is_set R) ∧ is_set S → (yb_at G A (yb_bv W) R ∧ yb_at G B (yb_bv W) S → (∃ z (yb_bits u1 z ∧ yv_ltu W R S z)) →
+  ∀ z (yb_bits u1 z ∧ yv_ltu W R S z → yi_body P L I F (yb_set G X (pr (yb_bv u1) z)) J M H) → yi_body P L I F G (yb_let X (yb_ltu A B) J) M H) $;
+theorem yi_mul (P L I F: class) {z: set} (X J A B G M H W R S: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $):
+  $ (is_set W ∧ is_set R) ∧ is_set S → (yb_at G A (yb_bv W) R ∧ yb_at G B (yb_bv W) S → (∃ z (yb_bits W z ∧ yv_mul W R S z)) →
+  ∀ z (yb_bits W z ∧ yv_mul W R S z → yi_body P L I F (yb_set G X (pr (yb_bv W) z)) J M H) → yi_body P L I F G (yb_let X (yb_mul A B) J) M H) $;
+theorem yi_divu (P L I F: class) {z: set} (X J A B G M H W R S: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $):
+  $ (is_set W ∧ is_set R) ∧ is_set S → (yb_at G A (yb_bv W) R ∧ yb_at G B (yb_bv W) S → (∃ z (yb_bits W z ∧ yv_divu W R S z)) →
+  ∀ z (yb_bits W z ∧ yv_divu W R S z → yi_body P L I F (yb_set G X (pr (yb_bv W) z)) J M H) → yi_body P L I F G (yb_let X (yb_divu A B) J) M H) $;
+theorem yi_remu (P L I F: class) {z: set} (X J A B G M H W R S: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $):
+  $ (is_set W ∧ is_set R) ∧ is_set S → (yb_at G A (yb_bv W) R ∧ yb_at G B (yb_bv W) S → (∃ z (yb_bits W z ∧ yv_remu W R S z)) →
+  ∀ z (yb_bits W z ∧ yv_remu W R S z → yi_body P L I F (yb_set G X (pr (yb_bv W) z)) J M H) → yi_body P L I F G (yb_let X (yb_remu A B) J) M H) $;
+--| `K` is a constant, the width of the result or the count of a shift
+theorem yi_zext (P L I F: class) {z: set} (X J K A G M H W R: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hK: $ is_set K $) (hA: $ is_set A $):
+  $ is_set W ∧ is_set R → (yb_at G A (yb_bv W) R → (∃ z (yb_bits K z ∧ yv_zext W K R z)) →
+  ∀ z (yb_bits K z ∧ yv_zext W K R z → yi_body P L I F (yb_set G X (pr (yb_bv K) z)) J M H) → yi_body P L I F G (yb_let X (yb_zext K A) J) M H) $;
+theorem yi_trunc (P L I F: class) {z: set} (X J K A G M H W R: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hK: $ is_set K $) (hA: $ is_set A $):
+  $ is_set W ∧ is_set R → (yb_at G A (yb_bv W) R → (∃ z (yb_bits K z ∧ yv_trunc W K R z)) →
+  ∀ z (yb_bits K z ∧ yv_trunc W K R z → yi_body P L I F (yb_set G X (pr (yb_bv K) z)) J M H) → yi_body P L I F G (yb_let X (yb_trunc K A) J) M H) $;
+theorem yi_shl (P L I F: class) {z: set} (X J K A G M H W R: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hK: $ is_set K $) (hA: $ is_set A $):
+  $ is_set W ∧ is_set R → (yb_at G A (yb_bv W) R → (∃ z (yb_bits W z ∧ yv_shl W K R z)) →
+  ∀ z (yb_bits W z ∧ yv_shl W K R z → yi_body P L I F (yb_set G X (pr (yb_bv W) z)) J M H) → yi_body P L I F G (yb_let X (yb_shl K A) J) M H) $;
+theorem yi_lshr (P L I F: class) {z: set} (X J K A G M H W R: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hK: $ is_set K $) (hA: $ is_set A $):
+  $ is_set W ∧ is_set R → (yb_at G A (yb_bv W) R → (∃ z (yb_bits W z ∧ yv_lshr W K R z)) →
+  ∀ z (yb_bits W z ∧ yv_lshr W K R z → yi_body P L I F (yb_set G X (pr (yb_bv W) z)) J M H) → yi_body P L I F G (yb_let X (yb_lshr K A) J) M H) $;
+--| The ops of 32 and 64 bits
+theorem yi_and (P L I F: class) {z: set} (X J A B G M H W R S: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $):
+  $ (is_set W ∧ is_set R) ∧ is_set S → (yb_wide W ∧ (yb_at G A (yb_bv W) R ∧ yb_at G B (yb_bv W) S) → (∃ z (yb_bits W z ∧ yv_and W R S z)) →
+  ∀ z (yb_bits W z ∧ yv_and W R S z → yi_body P L I F (yb_set G X (pr (yb_bv W) z)) J M H) → yi_body P L I F G (yb_let X (yb_and A B) J) M H) $;
+theorem yi_or (P L I F: class) {z: set} (X J A B G M H W R S: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $):
+  $ (is_set W ∧ is_set R) ∧ is_set S → (yb_wide W ∧ (yb_at G A (yb_bv W) R ∧ yb_at G B (yb_bv W) S) → (∃ z (yb_bits W z ∧ yv_or W R S z)) →
+  ∀ z (yb_bits W z ∧ yv_or W R S z → yi_body P L I F (yb_set G X (pr (yb_bv W) z)) J M H) → yi_body P L I F G (yb_let X (yb_or A B) J) M H) $;
+theorem yi_xor (P L I F: class) {z: set} (X J A B G M H W R S: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $):
+  $ (is_set W ∧ is_set R) ∧ is_set S → (yb_wide W ∧ (yb_at G A (yb_bv W) R ∧ yb_at G B (yb_bv W) S) → (∃ z (yb_bits W z ∧ yv_xor W R S z)) →
+  ∀ z (yb_bits W z ∧ yv_xor W R S z → yi_body P L I F (yb_set G X (pr (yb_bv W) z)) J M H) → yi_body P L I F G (yb_let X (yb_xor A B) J) M H) $;
+theorem yi_shlBy (P L I F: class) {z: set} (X J A B G M H W R S: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $):
+  $ (is_set W ∧ is_set R) ∧ is_set S → (yb_wide W ∧ (yb_at G A (yb_bv W) R ∧ yb_at G B (yb_bv W) S) → (∃ z (yb_bits W z ∧ yv_shlBy W R S z)) →
+  ∀ z (yb_bits W z ∧ yv_shlBy W R S z → yi_body P L I F (yb_set G X (pr (yb_bv W) z)) J M H) → yi_body P L I F G (yb_let X (yb_shlBy A B) J) M H) $;
+theorem yi_lshrBy (P L I F: class) {z: set} (X J A B G M H W R S: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $):
+  $ (is_set W ∧ is_set R) ∧ is_set S → (yb_wide W ∧ (yb_at G A (yb_bv W) R ∧ yb_at G B (yb_bv W) S) → (∃ z (yb_bits W z ∧ yv_lshrBy W R S z)) →
+  ∀ z (yb_bits W z ∧ yv_lshrBy W R S z → yi_body P L I F (yb_set G X (pr (yb_bv W) z)) J M H) → yi_body P L I F G (yb_let X (yb_lshrBy A B) J) M H) $;
+theorem yi_ashrBy (P L I F: class) {z: set} (X J A B G M H W R S: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $):
+  $ (is_set W ∧ is_set R) ∧ is_set S → (yb_wide W ∧ (yb_at G A (yb_bv W) R ∧ yb_at G B (yb_bv W) S) → (∃ z (yb_bits W z ∧ yv_ashrBy W R S z)) →
+  ∀ z (yb_bits W z ∧ yv_ashrBy W R S z → yi_body P L I F (yb_set G X (pr (yb_bv W) z)) J M H) → yi_body P L I F G (yb_let X (yb_ashrBy A B) J) M H) $;
+theorem yi_lts (P L I F: class) {z: set} (X J A B G M H W R S: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $):
+  $ (is_set W ∧ is_set R) ∧ is_set S → (yb_wide W ∧ (yb_at G A (yb_bv W) R ∧ yb_at G B (yb_bv W) S) → (∃ z (yb_bits u1 z ∧ yv_lts W R S z)) →
+  ∀ z (yb_bits u1 z ∧ yv_lts W R S z → yi_body P L I F (yb_set G X (pr (yb_bv u1) z)) J M H) → yi_body P L I F G (yb_let X (yb_lts A B) J) M H) $;
+theorem yi_divs (P L I F: class) {z: set} (X J A B G M H W R S: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $):
+  $ (is_set W ∧ is_set R) ∧ is_set S → (yb_wide W ∧ (yb_at G A (yb_bv W) R ∧ yb_at G B (yb_bv W) S) → (∃ z (yb_bits W z ∧ yv_divs W R S z)) →
+  ∀ z (yb_bits W z ∧ yv_divs W R S z → yi_body P L I F (yb_set G X (pr (yb_bv W) z)) J M H) → yi_body P L I F G (yb_let X (yb_divs A B) J) M H) $;
+theorem yi_rems (P L I F: class) {z: set} (X J A B G M H W R S: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hA: $ is_set A $) (hB: $ is_set B $):
+  $ (is_set W ∧ is_set R) ∧ is_set S → (yb_wide W ∧ (yb_at G A (yb_bv W) R ∧ yb_at G B (yb_bv W) S) → (∃ z (yb_bits W z ∧ yv_rems W R S z)) →
+  ∀ z (yb_bits W z ∧ yv_rems W R S z → yi_body P L I F (yb_set G X (pr (yb_bv W) z)) J M H) → yi_body P L I F G (yb_let X (yb_rems A B) J) M H) $;
+theorem yi_ashr (P L I F: class) {z: set} (X J K A G M H W R: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hK: $ is_set K $) (hA: $ is_set A $):
+  $ is_set W ∧ is_set R → (yb_wide W ∧ (yb_at G A (yb_bv W) R) → (∃ z (yb_bits W z ∧ yv_ashr W K R z)) →
+  ∀ z (yb_bits W z ∧ yv_ashr W K R z → yi_body P L I F (yb_set G X (pr (yb_bv W) z)) J M H) → yi_body P L I F G (yb_let X (yb_ashr K A) J) M H) $;
+theorem yi_sext (P L I F: class) {z: set} (X J K A G M H W R: class) (hX: $ is_set X $) (hJ: $ is_set J $) (hK: $ is_set K $) (hA: $ is_set A $):
+  $ is_set W ∧ is_set R → (yb_wide W ∧ (yb_at G A (yb_bv W) R) → (∃ z (yb_bits K z ∧ yv_sext W K R z)) →
+  ∀ z (yb_bits K z ∧ yv_sext W K R z → yi_body P L I F (yb_set G X (pr (yb_bv K) z)) J M H) → yi_body P L I F G (yb_let X (yb_sext K A) J) M H) $;

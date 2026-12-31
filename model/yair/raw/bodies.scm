@@ -8,7 +8,7 @@
 		(prefix (only (model yair raw alone) F) model/yair/raw/alone:)
 		(prefix (only (model yair raw leword) F) model/yair/raw/leword:)
 		(prefix (only (model yair raw cases) F) model/yair/raw/cases:))
-	(export F)
+	(export F stated classed renamed)
 	(begin
 		(define F (unit "model/yair/raw/bodies"))
 		(import-unit F model/yair/raw/alone:F)
@@ -1308,6 +1308,9 @@
 				(a3 #"(is_set G ∧ is_set M) ∧ is_set H → q" (!! yi_val h a2))
 				(o #"¬ (is_set G ∧ (is_set M ∧ is_set H)) → yi_body P L I F G K M H" yi_none_of)
 				(by taut a3 o n)))
+		# The theorem NAME with the BINDERS, whose proof has the ITEMS of a (proof ..)
+		(define (stated F vis name binders stmt items)
+			(put F 'decls (cons (list 'theorem name vis (assert-text "theorem" name binders stmt) (cons (cons ':steps items) binders)) (get F 'decls '()))))
 		# S with the names of SUB, ((NAME . NEW) ..)
 		(define (renamed s sub)
 			(define (word cs) (let ((w (list->string (reverse cs)))) (let ((v (find (λ (p) (string=? (symbol->string (car p)) w)) sub))) (if v (symbol->string (cdr v)) w))))
@@ -1342,7 +1345,7 @@
 					(list 'zt (string-append tail " → " (chain vals)) '(by taut))
 					(list 'z4 (chain vals) '(!! yi_free g m h z3 zt))
 					(if (null? vals) 'z4 (fold (λ (p v) `(!! yi_val ,(car v) ,p)) `(!! yi_val0 ,(car (car vals)) z4) (cdr vals)))))
-			(put F 'decls (cons (list 'theorem name 'pub (assert-text "theorem" name binders stmt) (cons (cons ':steps items) binders)) (get F 'decls '()))))
+			(stated F 'pub name binders stmt items))
 		# --The rules of the ops without actions
 		(theorem F yi_ne04 () #"¬ mz = u4" (proof (a #"mz = u4 → ¬ T." (by cases)) (by taut a)))
 		(theorem F yi_const_at ((P L I F class) (g x j m h k w set)) #"yb_bits k w → yi_body P L I F (yb_set g x (pr (yb_bv k) w)) j m h → yi_body P L I F g (yb_let x (yb_const k w) j) m h"
