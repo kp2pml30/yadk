@@ -173,4 +173,16 @@
 				(one #"(a = pair (pair t (pair l (pair o (pair v e)))) d ∧ (((t = kind_fence ∧ (n = m ∧ j = h)) ∨ ∃ a9 ((l = ym_octet a9 ∧ (value_defined m a9 ∧ j = h)) ∧ ((t = kind_read ∧ (bytes_at m a9 v ∧ n = m)) ∨ (t = kind_write ∧ n = seq_write m a9 (bytes_one v) u1))) ∨ ∃ a9 ∃ k ((l = ym_word a9 k ∧ (ym_mapped m a9 k ∧ j = h)) ∧ ((t = kind_read ∧ (bytes_slice m a9 k = mem_raw_le k v ∧ n = m)) ∨ (t = kind_write ∧ n = seq_write m a9 (mem_raw_le k v) k)))) ∨ ((l = ym_space ∧ j = h) ∧ ((t = kind_read ∧ (v = ym_domain m ∧ n = m)) ∨ (t = kind_write ∧ n = yq_remap m v))) ∨ ((l = ym_io ∧ n = m) ∧ ((t = kind_read ∧ (v = h ∧ j = h)) ∨ (t = kind_write ∧ j = v))))) → a = ym_action (ym_label kind_read (ym_octet i9) ord_na x9) empty_class empty_class empty_class → bytes_at m i9 x9" (by taut eq0 eq1 eq2 eq3 o1 w1 sp io ks ki kt fe))
 				(all #"∃ t ∃ l ∃ o ∃ v ∃ e ∃ d (a = pair (pair t (pair l (pair o (pair v e)))) d ∧ (((t = kind_fence ∧ (n = m ∧ j = h)) ∨ ∃ a9 ((l = ym_octet a9 ∧ (value_defined m a9 ∧ j = h)) ∧ ((t = kind_read ∧ (bytes_at m a9 v ∧ n = m)) ∨ (t = kind_write ∧ n = seq_write m a9 (bytes_one v) u1))) ∨ ∃ a9 ∃ k ((l = ym_word a9 k ∧ (ym_mapped m a9 k ∧ j = h)) ∧ ((t = kind_read ∧ (bytes_slice m a9 k = mem_raw_le k v ∧ n = m)) ∨ (t = kind_write ∧ n = seq_write m a9 (mem_raw_le k v) k)))) ∨ ((l = ym_space ∧ j = h) ∧ ((t = kind_read ∧ (v = ym_domain m ∧ n = m)) ∨ (t = kind_write ∧ n = yq_remap m v))) ∨ ((l = ym_io ∧ n = m) ∧ ((t = kind_read ∧ (v = h ∧ j = h)) ∨ (t = kind_write ∧ j = v))))) → a = ym_action (ym_label kind_read (ym_octet i9) ord_na x9) empty_class empty_class empty_class → bytes_at m i9 x9" (!! eex t (!! eex l (!! eex o (!! eex v (!! eex e (!! eex d one)))))))
 				(by taut df all)))
+		(theorem F q_lookup ((X class) (i a set)) #"bytes_at (q_word X) i a → (i = mz ∧ a = raw_wrote) ∨ (i = u1 ∧ a = ym_action (ym_label kind_read (ym_octet u8) ord_na X) empty_class empty_class empty_class)"
+			(proof
+				(p #"pair i a ∈ q_word X ↔ pair i a ∈ adjoin_class empty_class (pair mz raw_wrote) ∨ pair i a = pair u1 (ym_action (ym_label kind_read (ym_octet u8) ord_na X) empty_class empty_class empty_class)" (raw_in_adjoin ym_pair_set))
+				(r #"pair i a ∈ adjoin_class empty_class (pair mz raw_wrote) ↔ pair i a ∈ empty_class ∨ pair i a = pair mz raw_wrote" (raw_in_adjoin ym_pair_set))
+				(z #"¬ z0 ∈ empty_class" in_empty)
+				(zz #"z0 = pair i a → (z0 ∈ empty_class ↔ pair i a ∈ empty_class)" (by congr))
+				(z2 #"z0 = pair i a → ¬ pair i a ∈ empty_class" (by taut z zz))
+				(z1 #"¬ pair i a ∈ empty_class" (ax_mp ym_pair_set (!! eex z0 z2)))
+				(l #"pair i a = pair mz raw_wrote ↔ i = mz ∧ a = raw_wrote" (raw_pair_iff ym_action_set))
+				(b #"pair i a = pair u1 (ym_action (ym_label kind_read (ym_octet u8) ord_na X) empty_class empty_class empty_class) ↔ i = u1 ∧ a = ym_action (ym_label kind_read (ym_octet u8) ord_na X) empty_class empty_class empty_class" (raw_pair_iff ym_action_set))
+				(at #"bytes_at (q_word X) i a ↔ pair i a ∈ q_word X" raw_at_pair)
+				(by taut p r z1 l b at)))
 ))
