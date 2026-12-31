@@ -18,14 +18,15 @@
   write `bl-spill`. `regs-words` and `regs-queue`: sums as words, and the ring as a list
 - Those that write instructions: `regs-ops`, `regs-const` and `regs-puts` have the octets, as words and as what the old compiler puts for `bl-rr`, `bl-ri`, `bl-shift`, `bl-low` and
   `bl-const`. `regs-adds` has the relation of 1 step, which adds octets and leaves the registers as they are, and how steps come together. With it `regs-moves` has `emit-constant`,
-  which writes `bl-const`, `regs-narrow` has `narrow` with `bl-mask`, `regs-fetch` has `fetch` with `bl-load` and `move` with `bl-mov`, and `regs-alu` has `alu` with `bl-alu`. **The
-  contract of `emit-label` is a premise of the last 3**, in the form that `regs-labels` gives it: where a label is, the octets have holes
+  which writes `bl-const`, `regs-narrow` has `narrow` with `bl-mask`, `regs-fetch` has `fetch` with `bl-load` and `move` with `bl-mov`, and `regs-alu` has `alu` with `bl-alu`. The
+  contract of `emit-label` is a premise of the last 3, in the form that `regs-labels` gives it: where a label is, the octets have holes. `ll_lab` of `labels-lab` is this premise
 - Those for `free`: `regs-frees` and `regs-left` have its loop `each` as lists, `regs-rooms` the room for several `evict`s, `regs-during` the memory in the middle of the loop, and
   `regs-end` that behind it. `regs-back` has the loop `back`, which writes the ring anew, and `regs-rest` the new queue by its indices. `regs-each` puts them together: `free` writes
   `bl-spills` and leaves the registers of `bl-free`. It takes `abl_regsOk`, which all steps of the old compiler keep, and `rl_order_ok`: the table `order` is as `fill-order` writes it
 - Those for the start of a block, where the registers are those of `bl-enter`: `regs-entry` has its queue as a list, and `regs-enter` the loop `queue`, which writes that as the ring;
   `regs-seats` has its places as a list, and `regs-params` the loop `parameters`, which writes those. `regs-start` puts both loops together. **It takes as given that all names are in
   cells** (`rl_places M A sx_noPlace`), as they are for a new generation, that no arm is open, and `rl_item_ok`: where the item is and how many parameters it has
+- `labels*.{mm0,scm}`: the addresses of blocks that aren't known yet, see below
 - `shape.scm`: what holds at the start of each block between the first record and the end of a run: tables by hand, and the search for the rest. `facts.scm` reads the theorems of
   `walk-*.mm0` as data and decides sums. `shape-facts.scm` is the result, **written by `../tests/shape.sh YA-ELAB --write`** in 3 minutes; without `--write` that says in 1 whether
   these facts follow at all jumps, calls and returns, and give all that the walks ask for. A check on the host, not a proof
@@ -56,10 +57,32 @@ The premises of `yr_keeps`: the program `P` has the blocks of the compiler (`blb
 |---|---|
 | `go`, `finish_34`, `undo` | They jump by the table `rows`: that what is only read, i.e. `rows`, the other constant tables and the input, is as at the start. A 2nd invariant beside `yr_I` |
 | `second_arm`, `restore`, `sink_arm` | What the records in `opens` and `changes` hold. A 2nd invariant too |
-| `resolve`, `sink_block_246` | They follow a chain: the jump sites that have no address yet, as the proof of the code has them |
+| `resolve`, `sink_block_246` | They follow a chain: the sites that have no address yet. `ll_sink_block` has the contract of `resolve`, but `yr_I` doesn't have its `ll_state` |
 | `free_43` | That the registers in `ring` are distinct, and those in `order` |
 | `to_a_page` | It is for an image: no input of the 1st theorem gets there, which will be a premise |
 | `sink_image`, `sink_float_1`, `sink_float_2`, `sink_float_compare`, `sink_float_to` | No walk either, so they aren't among the 362; they would be in `J`. Images and floats are left out by the same premise |
+
+## Labels
+
+A ghost set `S` has the sites: `pair p (pair l f)` for 4 octets at `p` that wait for the block `l`, with 1 for `f` where they get the distance. The site of an open branch has a number behind
+the blocks for `l`. `ll_state M A O B C Z S` says that the memory `M` has the links of `S`: from the entry of a block to its last site, and from each site to the one before it.
+`ll_fits` says which finished files are possible, and `ll_less` that a step left only files that fitted before
+
+| Unit | |
+|---|---|
+| `labels`, `labels-state`, `labels-file` | The definitions, and the lemmas without the compiler: a site more, a site less, writes elsewhere, the end |
+| `labels-words`, `labels-writes`, `labels-put` | Links as words, `ll_state`, and what 4 octets for a label do to it, with the address known or not |
+| `labels-emit`, `labels-calls`, `labels-lab` | `ll_emit_label`, the contract of `emit-label`, and `ll_lab`, as `fetch`, `move` and `alu` ask for it |
+| `labels-still` | `ll_still`: writes that touch no entry, no octet of the output and not `out`, `bias` and `blocks` (`ll_spared`) leave all as it is |
+| `labels-halves`, `labels-resolve`, `labels-loop`, `labels-blocks` | A store to the low half of a word, 1 round of `resolve`, the memory in the middle of it, and `ll_resolve`, the contract of the loop |
+| `labels-arms`, `labels-branch` | The site of a branch: `ll_first_arm` up to `save`, `ll_saved` for the end of `save`, and `ll_sink_arm` up to `restore` |
+| `labels-end` | `ll_start`, `ll_sink_block`, i.e. `resolve` from `ll_state` to `ll_state`, and `ll_all_known`: with all entries odd and no open branch a file that fits has the octets of the memory |
+
+`ll_state` is only for output of less than 2^31 octets. `emit-label` goes on behind that, and `ll_put` says that it writes nowhere else then. The other blocks don't get there: they come
+behind `enter`, which refuses output that is longer than `longest`, and `ll_short` says that this is enough. That they come behind it is read off the source, not proved
+
+Taken as given: 8 octets at each site are mapped, also at the last one (4 behind the output); the item isn't in the output and not in the entry; the address of a block is below 2^32; and
+for `sink-arm`, that the record of the branch has a site of `S`. **Nothing is said of paths that don't end**: `yk_until` is partial correctness
 
 ## What holds at a block
 
