@@ -1,0 +1,16 @@
+import "steps.mm0";
+
+--| Comparisons that bounds decide, and bounds from comparisons
+theorem yz_lt_yes (Q: wff) (X Y L U A B: class) (c: $ paLT U A $) (x: $ Q → ya_range X L U $) (y: $ Q → ya_range Y A B $): $ Q → paLT X Y $;
+theorem yz_lt_no (Q: wff) (X Y L U A B: class) (c: $ ¬ paLT L B $) (x: $ Q → ya_range X L U $) (y: $ Q → ya_range Y A B $): $ Q → ¬ paLT X Y $;
+theorem yz_ne_below (Q: wff) (X Y L U A B: class) (c: $ paLT U A $) (x: $ Q → ya_range X L U $) (y: $ Q → ya_range Y A B $): $ Q → ¬ X = Y $;
+theorem yz_ne_above (Q: wff) (X Y L U A B: class) (c: $ paLT B L $) (x: $ Q → ya_range X L U $) (y: $ Q → ya_range Y A B $): $ Q → ¬ X = Y $;
+theorem yz_eq_point (Q: wff) (X Y C: class) (x: $ Q → ya_range X C C $) (y: $ Q → ya_range Y C C $): $ Q → X = Y $;
+theorem yz_range_eq (Q: wff) (X C: class) (n: $ pNat C $) (h: $ Q → X = C $): $ Q → ya_range X C C $;
+theorem yz_range_up (Q: wff) (X L U V: class) (s: $ ms L = V $) (x: $ Q → ya_range X L U $) (h: $ Q → ¬ X = L $): $ Q → ya_range X V U $;
+theorem yz_range_down (Q: wff) (X L U V: class) (n: $ pNat V $) (s: $ ms V = U $) (x: $ Q → ya_range X L U $) (h: $ Q → ¬ X = U $): $ Q → ya_range X L V $;
+--| The difference of a number and a constant that isn't above it
+theorem yz_range_sub (Q: wff) (W X K L U A B: class) (n: $ pNat A ∧ pNat B $) (l: $ pAdd A K = L $) (u: $ pAdd B K = U $)
+  (x: $ Q → ya_range X L U $) (b: $ Q → yb_bits W X $) (k: $ Q → yb_bits W K $): $ Q → ya_range (yw_sub W X K) A B $;
+--| A hypothesis that is a comparison with a constant, as a range
+theorem yz_range_below (Q: wff) (W X C V: class) (n: $ pNat V $) (s: $ ms V = C $) (b: $ Q → yb_bits W X $) (h: $ Q → paLT X C $): $ Q → ya_range X mz V $;

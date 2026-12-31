@@ -1,0 +1,40 @@
+import "lists.mm0";
+import "bounds.mm0";
+
+--| Jumps to a word, and what Linux does
+--| `B` is the only block of `P` with the parameter types `S` whose word in `L` is `W`, and there is one
+def yw_target (P L S B W: class) (.c .j: set): wff = $ (yb_bits u40 W ∧ yi_block P L S W) ∧ ∀ c ∀ j (pr c W ∈ L ∧ pr c (pr S j) ∈ P → c = B) $;
+--| No 2 blocks have the same word in `L`. Then the word of a block says which one it is
+def yw_alone (L: class) (.b .c .w: set): wff = $ ∀ b ∀ c ∀ w (pr b w ∈ L ∧ pr c w ∈ L → b = c) $;
+theorem yw_target_word (P L S B K: class) (hb: $ is_set B $) (hk: $ is_set K $): $ (yw_links P L ∧ yw_alone L) ∧ pr B (pr S K) ∈ P → yw_target P L S B (yw_word L B) $;
+theorem yz_ptr_code (Q: wff) (P L I F X J A G M H S B W: class) (hx: $ is_set X $) (hj: $ is_set J $) (ha: $ is_set A $) (hs: $ is_set S $)
+  (a: $ Q → yz_is G A u40 W $) (t: $ Q → yw_target P L S B W $)
+  (h: $ Q → yi_body P L I F (yb_set G X (pr (yb_code S) W)) J M H $): $ Q → yi_body P L I F G (yb_let X (code_ptr_code S A) J) M H $;
+theorem yz_jump_ind (Q: wff) (P L I F X A G M H S B V W: class) (hx: $ is_set X $) (ha: $ is_set A $)
+  (x: $ Q → yz_code G X S W $) (t: $ Q → yw_target P L S B W $) (v: $ Q → yz_vals G A V S $)
+  (h: $ Q → pair B (pair V (pair M H)) ∈ I $): $ Q → yi_body P L I F G (yb_jumpInd X A) M H $;
+
+--| `write`: any result, and the event with the octets
+theorem yz_write (Q: wff) (P L I F X J D A B G M H V R K: class) {i: set} (hx: $ is_set X $) (hj: $ is_set J $) (hd: $ is_set D $) (ha: $ is_set A $) (hb: $ is_set B $)
+  (d: $ Q → yz_is G D u40 V $) (a: $ Q → yz_is G A u40 R $) (b: $ Q → yz_is G B u40 K $) (m: $ Q → yi_memory M $) (r: $ Q → ya_area M R K $)
+  (h: $ Q ∧ yi_result K i → yi_body P L I F (yb_set G X (pr (yb_bv u40) i)) J M (pr (linux_amd64_writeEvent V (bytes_slice M R K) i) H) $):
+  $ Q → yi_body P L I F G (yb_let X (linux_amd64_write D A B) J) M H $;
+--| `N` is `M` behind a `read` of at most `K` octets to `R`, whose result is `I` and whose octets are `E`
+def yw_got (M R K N I E: class) (.z: set): wff = $ ∃ z ((bytes_seq z K ∧ yi_got K z I E) ∧ N = seq_write M R z K) $;
+theorem yz_read (Q: wff) (P L I F X J D A B G M H V R K: class) {i n e: set} (hx: $ is_set X $) (hj: $ is_set J $) (hd: $ is_set D $) (ha: $ is_set A $) (hb: $ is_set B $)
+  (d: $ Q → yz_is G D u40 V $) (a: $ Q → yz_is G A u40 R $) (b: $ Q → yz_is G B u40 K $) (m: $ Q → yi_memory M $) (r: $ Q → ya_area M R K $)
+  (h: $ Q ∧ (yi_memory n ∧ yw_got M R K n i e) → yi_body P L I F (yb_set G X (pr (yb_bv u40) i)) J n (pr (linux_amd64_readEvent V K i e) H) $):
+  $ Q → yi_body P L I F G (yb_let X (linux_amd64_read D A B) J) M H $;
+--| `N` is `M` with `K` new octets at `I`, all 0
+def yw_fresh (M K N I: class): wff = $ ((ym_page I ∧ ¬ paLT u800000000000 (pAdd I K)) ∧ inter_class (ym_domain M) (ym_window I K) = empty_class) ∧ N = seq_write M I (seq_rep mz K) K $;
+theorem yz_mmap (Q: wff) (P L I F X J A G M H K: class) {i n: set} (hx: $ is_set X $) (hj: $ is_set J $) (ha: $ is_set A $)
+  (a: $ Q → yz_is G A u40 K $) (m: $ Q → yi_memory M $)
+  (h: $ Q ∧ linux_amd64_error i → yi_body P L I F (yb_set G X (pr (yb_bv u40) i)) J M H $)
+  (k: $ Q ∧ (yi_memory n ∧ yw_fresh M K n i) → yi_body P L I F (yb_set G X (pr (yb_bv u40) i)) J n H $):
+  $ Q → yi_body P L I F G (yb_let X (linux_amd64_mmap A) J) M H $;
+--| The results as words. An error is one of the last 4095
+theorem yz_result_bits (Q: wff) (K R: class) (k: $ Q → yb_bits u40 K $) (h: $ Q → yi_result K R $): $ Q → yb_bits u40 R $;
+theorem yz_got_bits (Q: wff) (M R K N I E: class) (k: $ Q → yb_bits u40 K $) (h: $ Q → yw_got M R K N I E $): $ Q → yb_bits u40 I $;
+theorem yz_error_range (Q: wff) (R C D: class) (c: $ pNat C ∧ pNat D $) (e: $ pAdd C (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) = word_mod64 $) (d: $ ms D = word_mod64 $)
+  (h: $ Q → linux_amd64_error R $): $ Q → ya_range R C D $;
+theorem yz_fresh_range (Q: wff) (M K N I: class) (k: $ Q → yb_bits u40 K $) (h: $ Q → yw_fresh M K N I $): $ Q → ya_range I mz u800000000000 $;
