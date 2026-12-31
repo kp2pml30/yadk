@@ -12,3 +12,6 @@ theorem raw_unmapped_stuck (P L B: class) {s m h y: set}:
 --| The store changes 0 to 1 at address 8 and the load gives 1
 theorem raw_store_load {s m h: set}:
   $ ∃ s ∃ m ∃ h ((s = ym_state (adjoin_class raw_names0 (pair u2 (pr (yb_bv u8) u1))) (adjoin_class empty_class (pair u2 u1)) empty_class mz raw_actions u2 (yb_let (Tb1 u1) (yb_eq u2 u1) (yb_branch (Tb1 u1) mz mz)) ∧ m = seq_write raw_mem u8 (bytes_one u1) u1 ∧ h = mz) ∧ yq_at (raw_prog raw_block) raw_layout mz raw_mem s m h) $;
+--| Mapping one octet at 4096 makes it readable as 0
+theorem raw_mmap_load (P L B: class) {s m h: set}:
+  $ pr B (pr mz raw_fresh_block) ∈ P → ∃ s ∃ m ∃ h ((s = ym_state (adjoin_class (raw_update_names u1000) (pair (Tb1 u1) (pr (yb_bv u8) mz))) (adjoin_class raw_update_deps (pair (Tb1 u1) (Tb1 u1))) empty_class mz (adjoin_class raw_mmap_actions (pair (Tb1 u1) (ym_action (ym_label kind_read (ym_octet u1000) ord_na mz) empty_class (single_class mz) empty_class))) u4 mz ∧ m = (adjoin_class empty_class (pair u1000 mz)) ∧ h = mz) ∧ yq_at P L B empty_class s m h) $;

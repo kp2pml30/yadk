@@ -415,4 +415,128 @@
 				(b #"q_here (raw_prog raw_block) raw_layout raw_mem mz raw_names0 empty_class empty_class mz empty_class mz raw_rest raw_mem mz → q_here (raw_prog raw_block) raw_layout raw_mem mz raw_names0 empty_class empty_class mz raw_actions1 u1 (yb_let u2 (ym_load mz u1 u1 ord_na) raw_tail) raw_written mz" q_at_store)
 				(c #"q_here (raw_prog raw_block) raw_layout raw_mem mz raw_names0 empty_class empty_class mz raw_actions1 u1 (yb_let u2 (ym_load mz u1 u1 ord_na) raw_tail) raw_written mz → q_here (raw_prog raw_block) raw_layout raw_mem mz raw_names3 raw_deps1 empty_class mz raw_actions u2 raw_tail raw_written mz" q_at_load)
 				(d #"q_here (raw_prog raw_block) raw_layout raw_mem mz raw_names3 raw_deps1 empty_class mz raw_actions u2 raw_tail raw_written mz → ∃ s ∃ m ∃ h ((s = ym_state (adjoin_class raw_names0 (pair u2 (pr (yb_bv u8) u1))) (adjoin_class empty_class (pair u2 u1)) empty_class mz raw_actions u2 (yb_let (Tb1 u1) (yb_eq u2 u1) (yb_branch (Tb1 u1) mz mz)) ∧ m = seq_write raw_mem u8 (bytes_one u1) u1 ∧ h = mz) ∧ yq_at (raw_prog raw_block) raw_layout mz raw_mem s m h)" Lid)
-				(by taut p a b c d)))))
+				(by taut p a b c d)))
+		# The first mapping has one octet, initially 0
+		(def F local q_page () class #"adjoin_class empty_class (pair u1000 mz)")
+		(theorem F q_page_set () #"is_set q_page" '(ax_mp empty_is_set ym_adjoin_set))
+		(theorem F q_page_value () #"value_defined q_page u1000 ∧ value q_page u1000 = mz" '(label_put_same ma_set_page raw_set0 not_in_empty label_empty))
+		(theorem F q_page_mapped () #"ym_mapped q_page u1000 u1"
+			(proof
+				(v #"value_defined q_page u1000 ∧ value q_page u1000 = mz" q_page_value)
+				(c #"a = u1000 → (value_defined q_page a ↔ value_defined q_page u1000)" (by congr))
+				(d #"a = u1000 → value_defined q_page a" (by taut v c))
+				(ax_mp ma_set_page (!! eex a (rf_mapped0 ma_nat_page d)))))
+		(theorem F q_remapped () #"q_page = yq_remap empty_class (ym_window u1000 u1)"
+			(proof
+				(c #"i = a ∧ j = b → (i ∈ ym_window u1000 u1 ∧ (bytes_at empty_class i j ∨ (¬ value_defined empty_class i ∧ j = mz)) ↔ a ∈ ym_window u1000 u1 ∧ (bytes_at empty_class a b ∨ (¬ value_defined empty_class a ∧ b = mz)))" (by subst))
+				(m #"pair a b ∈ yq_remap empty_class (ym_window u1000 u1) ↔ a ∈ ym_window u1000 u1 ∧ (bytes_at empty_class a b ∨ (¬ value_defined empty_class a ∧ b = mz))" (!! ym_rel_class i j c))
+				(w #"ym_window u1000 u1 = single_class u1000" raw_window_one)
+				(k #"ym_window u1000 u1 = single_class u1000 → (a ∈ ym_window u1000 u1 ↔ a ∈ single_class u1000)" (by congr))
+				(s #"a ∈ single_class u1000 ↔ a = u1000" in_single)
+				(n #"¬ pair a b ∈ empty_class" not_in_empty)
+				(d #"value_defined empty_class a → pair a (value empty_class a) ∈ empty_class" value_result)
+				(n2 #"¬ pair a (value empty_class a) ∈ empty_class" not_in_empty)
+				(h #"bytes_at empty_class a b ↔ pair a b ∈ empty_class" raw_at_pair)
+				(p #"pair a b ∈ q_page ↔ a = u1000 ∧ b = mz" (rg_one raw_set0))
+				(e #"pair a b ∈ q_page ↔ pair a b ∈ yq_remap empty_class (ym_window u1000 u1)" (by taut m w k s n d n2 h p))
+				(r #"raw_pairs (relationClass i j (i ∈ ym_window u1000 u1 ∧ (bytes_at empty_class i j ∨ (¬ value_defined empty_class i ∧ j = mz))))" (!! raw_rel_all i j))
+				(r0 #"raw_pairs (yq_remap empty_class (ym_window u1000 u1))" r)
+				(!! raw_same_pairs a b (raw_pairs_adjoin ma_set_page raw_set0 raw_pairs_none) r0 e)))
+		(theorem F q_init_fresh ((P L M B class) (bound u q z n j s m h4 g d c e t i k f l o a1 w r b x y v g1 d1 c1 e4 k1 x1 y1 s1 m1 h1 uu1 n1 j1 w1 i1 q1 z1 s2 m2 h2 q2 z2 q3 h set) (hm #"is_set M")) #"pr B (pr mz raw_fresh_block) ∈ P → q_here P L M B (raw_word_names u8) empty_class empty_class mz empty_class mz (yb_let u2 (linux_amd64_mmap u1) (yb_let (Tb1 u1) (ym_load u2 u1 u1 ord_na) mz)) M mz"
+			(proof
+				(a #"pr B (pr mz raw_fresh_block) ∈ P → q_here P L M B empty_class empty_class empty_class mz empty_class mz raw_fresh_block M mz" (!! q_start s m h k x y s1 m1 h1 raw_pr_set hm))
+				(a2 #"q_here P L M B empty_class empty_class empty_class mz empty_class mz raw_fresh_block M mz → q_here P L M B empty_class empty_class empty_class mz empty_class mz (yb_let mz (yb_const u40 u8) (yb_let u1 (yb_const u40 u1) (yb_let u2 (linux_amd64_mmap u1) (yb_let (Tb1 u1) (ym_load u2 u1 u1 ord_na) mz)))) M mz" Lid)
+				(p1 #"ym_pure P L (yb_const u40 u8) empty_class empty_class (pr (yb_bv u40) u8) empty_class" (ax_mp raw_bits_address (raw_const raw_set40 raw_set8)))
+				(e1 #"yb_set empty_class mz (pr (yb_bv u40) u8) = raw_names1" (raw_set_new raw_set0 raw_pr_set raw_pairs_none raw_absent_none))
+				(d9 #"ym_deps_set empty_class mz empty_class = empty_class" (raw_deps_none raw_pairs_none raw_absent_none))
+				(b9 #"q_here P L M B empty_class empty_class empty_class mz empty_class mz (yb_let mz (yb_const u40 u8) (yb_let u1 (yb_const u40 u1) (yb_let u2 (linux_amd64_mmap u1) (yb_let (Tb1 u1) (ym_load u2 u1 u1 ord_na) mz)))) M mz → q_here P L M B raw_names1 empty_class empty_class mz empty_class mz (yb_let u1 (yb_const u40 u1) (yb_let u2 (linux_amd64_mmap u1) (yb_let (Tb1 u1) (ym_load u2 u1 u1 ord_na) mz))) M mz"
+					(!! q_pure u q z n j s m h4 g d c e t i k f l o a1 w r b x y v g1 d1 c1 e4 k1 x1 y1 s1 m1 h1 uu1 n1 j1 w1 i1 q1 z1 s2 m2 h2 q2 z2 q3 raw_is1 empty_is_set hm empty_is_set empty_is_set empty_is_set raw_set0 empty_is_set raw_set0 raw_set0 raw_pr_set raw_pr_set raw_pr_set empty_is_set e1 d9 p1))
+				(p2 #"ym_pure P L (yb_const u40 u1) raw_names1 empty_class (pr (yb_bv u40) u1) empty_class" (ax_mp raw_bits_word (raw_const raw_set40 raw_set1)))
+				(e2 #"yb_set raw_names1 u1 (pr (yb_bv u40) u1) = (raw_word_names u8)" (raw_set_new raw_set1 raw_pr_set raw_ps1 raw_new1))
+				(d2 #"ym_deps_set empty_class u1 empty_class = empty_class" (raw_deps_none raw_pairs_none raw_absent_none))
+				(c9 #"q_here P L M B raw_names1 empty_class empty_class mz empty_class mz (yb_let u1 (yb_const u40 u1) (yb_let u2 (linux_amd64_mmap u1) (yb_let (Tb1 u1) (ym_load u2 u1 u1 ord_na) mz))) M mz → q_here P L M B (raw_word_names u8) empty_class empty_class mz empty_class mz (yb_let u2 (linux_amd64_mmap u1) (yb_let (Tb1 u1) (ym_load u2 u1 u1 ord_na) mz)) M mz"
+					(!! q_pure u q z n j s m h4 g d c e t i k f l o a1 w r b x y v g1 d1 c1 e4 k1 x1 y1 s1 m1 h1 uu1 n1 j1 w1 i1 q1 z1 s2 m2 h2 q2 z2 q3 rg_word_names_set empty_is_set hm raw_is1 empty_is_set empty_is_set raw_set0 empty_is_set raw_set0 raw_set1 raw_pr_set raw_pr_set raw_pr_set empty_is_set e2 d2 p2))
+				(by taut a a2 b9 c9)))
+		(theorem F q_fresh_domain ((bound q z set)) #"∃ q ∃ z (q = pair mz (pair empty_class mz) ∧ z = pair u1 (pair empty_class mz) ∧ reaches (yq_acts raw_mmap_actions) q z)"
+			(proof
+				(d #"empty_class = ym_domain empty_class" (Teqcom rf_domain))
+				(a #"yq_act (ma_loaded empty_class) empty_class mz empty_class mz" (ax_mp d (yq_space_read empty_is_set)))
+				(p #"pair mz (ma_loaded empty_class) ∈ raw_mmap_actions" (raw_still (raw_still (raw_last ym_pair_set))))
+				(e #"ms mz = u1" (by lia))
+				(r #"pair mz (ma_loaded empty_class) ∈ raw_mmap_actions ∧ yq_act (ma_loaded empty_class) empty_class mz empty_class mz → ∃ q ∃ z (q = pair mz (pair empty_class mz) ∧ z = pair u1 (pair empty_class mz) ∧ reaches (yq_acts raw_mmap_actions) q z)" (!! yq_one q z raw_set0 ym_action_set empty_is_set raw_set0 empty_is_set raw_set0 e))
+				(by taut a p r)))
+		(theorem F q_fresh_remap ((bound q z set)) #"∃ q ∃ z (q = pair u1 (pair empty_class mz) ∧ z = pair u2 (pair q_page mz) ∧ reaches (yq_acts raw_mmap_actions) q z)"
+			(proof
+				(a #"yq_act ma_stored empty_class mz q_page mz" (ax_mp q_remapped (yq_space_write ma_window_set)))
+				(p #"pair u1 ma_stored ∈ raw_mmap_actions" (raw_still (raw_last ym_pair_set)))
+				(e #"ms u1 = u2" (by lia))
+				(r #"pair u1 ma_stored ∈ raw_mmap_actions ∧ yq_act ma_stored empty_class mz q_page mz → ∃ q ∃ z (q = pair u1 (pair empty_class mz) ∧ z = pair u2 (pair q_page mz) ∧ reaches (yq_acts raw_mmap_actions) q z)" (!! yq_one q z raw_set1 ym_action_set empty_is_set raw_set0 q_page_set raw_set0 e))
+				(by taut a p r)))
+		(theorem F q_fresh_fill ((bound q z set)) #"∃ q ∃ z (q = pair u2 (pair q_page mz) ∧ z = pair (Tb1 u1) (pair q_page mz) ∧ reaches (yq_acts raw_mmap_actions) q z)"
+			(proof
+				(d #"value_defined q_page u1000 ∧ value q_page u1000 = mz" q_page_value)
+				(e0 #"seq_write q_page u1000 (bytes_one mz) u1 = q_page" (q_overwrite ma_nat_page raw_set0 raw_set0))
+				(c #"seq_write q_page u1000 (bytes_one mz) u1 = q_page → (yq_act ma_zero q_page mz (seq_write q_page u1000 (bytes_one mz) u1) mz ↔ yq_act ma_zero q_page mz q_page mz)" (by congr))
+				(w #"value_defined q_page u1000 → yq_act ma_zero q_page mz (seq_write q_page u1000 (bytes_one mz) u1) mz" (yq_octet_write ma_set_page raw_set0))
+				(a #"yq_act ma_zero q_page mz q_page mz" (by taut d e0 c w))
+				(p #"pair u2 ma_zero ∈ raw_mmap_actions" (raw_last ym_pair_set))
+				(e #"ms u2 = (Tb1 u1)" (by lia))
+				(r #"pair u2 ma_zero ∈ raw_mmap_actions ∧ yq_act ma_zero q_page mz q_page mz → ∃ q ∃ z (q = pair u2 (pair q_page mz) ∧ z = pair (Tb1 u1) (pair q_page mz) ∧ reaches (yq_acts raw_mmap_actions) q z)" (!! yq_one q z raw_set2 ym_action_set q_page_set raw_set0 q_page_set raw_set0 e))
+				(by taut a p r)))
+		(theorem F q_fresh_read ((bound q z set)) #"∃ q ∃ z (q = pair (Tb1 u1) (pair q_page mz) ∧ z = pair u4 (pair q_page mz) ∧ reaches (yq_acts rf_actions) q z)"
+			(proof
+				(d #"value_defined q_page u1000 ∧ value q_page u1000 = mz" q_page_value)
+				(b #"pair u1000 mz ∈ q_page" (raw_last ym_pair_set))
+				(w #"value_defined q_page u1000 ∧ pair u1000 mz ∈ q_page → yq_act rf_read q_page mz q_page mz" (yq_octet_read ma_set_page raw_set0))
+				(a #"yq_act rf_read q_page mz q_page mz" (by taut d b w))
+				(p #"pair (Tb1 u1) rf_read ∈ rf_actions" (raw_last ym_pair_set))
+				(e #"ms (Tb1 u1) = u4" (by lia))
+				(r #"pair (Tb1 u1) rf_read ∈ rf_actions ∧ yq_act rf_read q_page mz q_page mz → ∃ q ∃ z (q = pair (Tb1 u1) (pair q_page mz) ∧ z = pair u4 (pair q_page mz) ∧ reaches (yq_acts rf_actions) q z)" (!! yq_one q z raw_set3 ym_action_set q_page_set raw_set0 q_page_set raw_set0 e))
+				(by taut a p r)))
+		(theorem F q_fresh_actions ((bound q z set)) #"∃ q ∃ z (q = pair mz (pair empty_class mz) ∧ z = pair (Tb1 u1) (pair q_page mz) ∧ reaches (yq_acts raw_mmap_actions) q z)"
+			(proof
+				(a #"∃ q1 ∃ z1 (q1 = pair mz (pair empty_class mz) ∧ z1 = pair u1 (pair empty_class mz) ∧ reaches (yq_acts raw_mmap_actions) q1 z1)" (!! q_fresh_domain q1 z1))
+				(b #"∃ q2 ∃ z2 (q2 = pair u1 (pair empty_class mz) ∧ z2 = pair u2 (pair q_page mz) ∧ reaches (yq_acts raw_mmap_actions) q2 z2)" (!! q_fresh_remap q2 z2))
+				(c #"∃ q3 ∃ z3 (q3 = pair u2 (pair q_page mz) ∧ z3 = pair (Tb1 u1) (pair q_page mz) ∧ reaches (yq_acts raw_mmap_actions) q3 z3)" (!! q_fresh_fill q3 z3))
+				(ab #"∃ q1 ∃ z1 (q1 = pair mz (pair empty_class mz) ∧ z1 = pair u1 (pair empty_class mz) ∧ reaches (yq_acts raw_mmap_actions) q1 z1) → ∃ q2 ∃ z2 (q2 = pair u1 (pair empty_class mz) ∧ z2 = pair u2 (pair q_page mz) ∧ reaches (yq_acts raw_mmap_actions) q2 z2) → ∃ q4 ∃ z4 (q4 = pair mz (pair empty_class mz) ∧ z4 = pair u2 (pair q_page mz) ∧ reaches (yq_acts raw_mmap_actions) q4 z4)" (!! yq_chain q1 z1 q2 z2 q4 z4))
+				(abc #"∃ q4 ∃ z4 (q4 = pair mz (pair empty_class mz) ∧ z4 = pair u2 (pair q_page mz) ∧ reaches (yq_acts raw_mmap_actions) q4 z4) → ∃ q3 ∃ z3 (q3 = pair u2 (pair q_page mz) ∧ z3 = pair (Tb1 u1) (pair q_page mz) ∧ reaches (yq_acts raw_mmap_actions) q3 z3) → ∃ q ∃ z (q = pair mz (pair empty_class mz) ∧ z = pair (Tb1 u1) (pair q_page mz) ∧ reaches (yq_acts raw_mmap_actions) q z)" (!! yq_chain q4 z4 q3 z3 q z))
+				(by taut a b c ab abc)))
+		(theorem F q_does_map ((P L B J class) (hj #"is_set J"))
+			#"q_here P L empty_class B (raw_word_names u8) empty_class empty_class mz empty_class mz (yb_let u2 (linux_amd64_mmap u1) J) empty_class mz → q_here P L empty_class B (raw_update_names u1000) raw_update_deps empty_class mz raw_mmap_actions (Tb1 u1) J q_page mz"
+			(proof
+				(m #"u = ma_mapped J → ym_mmap_step (raw_word_names u8) empty_class empty_class mz empty_class mz u2 (linux_amd64_mmap u1) J u" ma_maps)
+				(c #"ym_mmap_step (raw_word_names u8) empty_class empty_class mz empty_class mz u2 (linux_amd64_mmap u1) J u → raw_case P L empty_class (raw_word_names u8) empty_class empty_class mz empty_class mz (yb_let u2 (linux_amd64_mmap u1) J) u" (ma_case_mmap raw_set2 raw_pr_set hj))
+				(h0 #"u = ma_mapped J → T. → raw_case P L empty_class (raw_word_names u8) empty_class empty_class mz empty_class mz (yb_let u2 (linux_amd64_mmap u1) J) u" (by taut m c))
+				(h #"u = ym_state (raw_update_names u1000) raw_update_deps empty_class mz raw_mmap_actions (Tb1 u1) J → T. → raw_case P L empty_class (raw_word_names u8) empty_class empty_class mz empty_class mz (yb_let u2 (linux_amd64_mmap u1) J) u" h0)
+				(act #"∃ q ∃ z (q = pair mz (pair empty_class mz) ∧ z = pair (Tb1 u1) (pair q_page mz) ∧ reaches (yq_acts raw_mmap_actions) q z)" (!! q_fresh_actions q z))
+				(b #"∃ q ∃ z (q = pair mz (pair empty_class mz) ∧ z = pair (Tb1 u1) (pair q_page mz) ∧ reaches (yq_acts raw_mmap_actions) q z) → q_here P L empty_class B (raw_word_names u8) empty_class empty_class mz empty_class mz (yb_let u2 (linux_amd64_mmap u1) J) empty_class mz → T. → q_here P L empty_class B (raw_update_names u1000) raw_update_deps empty_class mz raw_mmap_actions (Tb1 u1) J q_page mz" (!! q_advance u q z rg_word_names_set empty_is_set empty_is_set raw_set0 empty_is_set raw_set0 raw_pr_set rf_is_names1 rf_is_deps1 empty_is_set raw_set0 rf_is_actions1 raw_set3 hj q_page_set raw_set0 h))
+				(by taut b act)))
+		(theorem F q_does_read ((P L B class))
+			#"q_here P L empty_class B (raw_update_names u1000) raw_update_deps empty_class mz raw_mmap_actions (Tb1 u1) (yb_let (Tb1 u1) (ym_load u2 u1 u1 ord_na) mz) q_page mz → q_here P L empty_class B rf_names rf_deps empty_class mz rf_actions u4 mz q_page mz"
+			(proof
+				(f #"raw_loads q_page (raw_update_names u1000) raw_update_deps empty_class u2 u1 u1 ord_na u1000 mz (bytes_one rf_read) u1" (rr_loads rm_octet_width rf_at_address rf_access q_page_mapped rm_na_load raw_bits_octet0 rf_dep (rf_zero_actions ma_nat_page)))
+				(kw #"pMul u8 u1 = u8" rm_octet_width)
+				(n2 #"pAdd (Tb1 u1) u1 = u4" rr_add3)
+				(a #"u = ym_state (yb_set (raw_update_names u1000) (Tb1 u1) (pr (yb_bv (pMul u8 u1)) mz)) (ym_deps_set raw_update_deps (Tb1 u1) (ym_new (Tb1 u1) u1)) empty_class mz (bytes_cat raw_mmap_actions (Tb1 u1) (bytes_one rf_read)) (pAdd (Tb1 u1) u1) mz → raw_loads q_page (raw_update_names u1000) raw_update_deps empty_class u2 u1 u1 ord_na u1000 mz (bytes_one rf_read) u1 → ym_let_step P L q_page (raw_update_names u1000) raw_update_deps empty_class mz raw_mmap_actions (Tb1 u1) (Tb1 u1) (ym_load u2 u1 u1 ord_na) mz u"
+					(raw_let_load raw_set2 raw_set1 raw_set1 raw_set0 ma_set_page raw_set0 (raw_one_set ym_action_set) raw_set1))
+				(b #"ym_let_step P L q_page (raw_update_names u1000) raw_update_deps empty_class mz raw_mmap_actions (Tb1 u1) (Tb1 u1) (ym_load u2 u1 u1 ord_na) mz u → raw_case P L q_page (raw_update_names u1000) raw_update_deps empty_class mz raw_mmap_actions (Tb1 u1) (yb_let (Tb1 u1) (ym_load u2 u1 u1 ord_na) mz) u" (raw_case_let raw_set3 raw_pr_set raw_set0))
+				(g1 #"T. → yb_set (raw_update_names u1000) (Tb1 u1) (pr (yb_bv (pMul u8 u1)) mz) = yb_set (raw_update_names u1000) (Tb1 u1) (pr (yb_bv u8) mz)" (by congr))
+				(g2 #"yb_set (raw_update_names u1000) (Tb1 u1) (pr (yb_bv u8) mz) = adjoin_class (raw_update_names u1000) (pair (Tb1 u1) (pr (yb_bv u8) mz))" (raw_set_new raw_set3 raw_pr_set rf_names_pairs rf_names_new))
+				(g3 #"yb_set (raw_update_names u1000) (Tb1 u1) (pr (yb_bv (pMul u8 u1)) mz) = adjoin_class (raw_update_names u1000) (pair (Tb1 u1) (pr (yb_bv u8) mz))" (ax_mp tru (mEqTrd g1 (La1i g2))))
+				(e0 #"ym_deps_set raw_update_deps (Tb1 u1) (ym_new (Tb1 u1) u1) = adjoin_class raw_update_deps (pair (Tb1 u1) (Tb1 u1))" (raw_deps_one raw_set3 (raw_nat_set rf_nat3) (at_new_one rf_nat3) rf_deps_pairs rf_deps_new))
+				(e1 #"bytes_cat raw_mmap_actions (Tb1 u1) (bytes_one rf_read) = adjoin_class raw_mmap_actions (pair (Tb1 u1) rf_read)" (raw_cat_one rf_nat3 ym_action_set rf_actions_pairs))
+				(r #"T. → ym_state (yb_set (raw_update_names u1000) (Tb1 u1) (pr (yb_bv (pMul u8 u1)) mz)) (ym_deps_set raw_update_deps (Tb1 u1) (ym_new (Tb1 u1) u1)) empty_class mz (bytes_cat raw_mmap_actions (Tb1 u1) (bytes_one rf_read)) (pAdd (Tb1 u1) u1) mz = ym_state (adjoin_class (raw_update_names u1000) (pair (Tb1 u1) (pr (yb_bv u8) mz))) (adjoin_class raw_update_deps (pair (Tb1 u1) (Tb1 u1))) empty_class mz (adjoin_class raw_mmap_actions (pair (Tb1 u1) rf_read)) u4 mz" (by congr))
+				(t #"u = ym_state (adjoin_class (raw_update_names u1000) (pair (Tb1 u1) (pr (yb_bv u8) mz))) (adjoin_class raw_update_deps (pair (Tb1 u1) (Tb1 u1))) empty_class mz (adjoin_class raw_mmap_actions (pair (Tb1 u1) rf_read)) u4 mz → ym_state (yb_set (raw_update_names u1000) (Tb1 u1) (pr (yb_bv (pMul u8 u1)) mz)) (ym_deps_set raw_update_deps (Tb1 u1) (ym_new (Tb1 u1) u1)) empty_class mz (bytes_cat raw_mmap_actions (Tb1 u1) (bytes_one rf_read)) (pAdd (Tb1 u1) u1) mz = ym_state (adjoin_class (raw_update_names u1000) (pair (Tb1 u1) (pr (yb_bv u8) mz))) (adjoin_class raw_update_deps (pair (Tb1 u1) (Tb1 u1))) empty_class mz (adjoin_class raw_mmap_actions (pair (Tb1 u1) rf_read)) u4 mz → u = ym_state (yb_set (raw_update_names u1000) (Tb1 u1) (pr (yb_bv (pMul u8 u1)) mz)) (ym_deps_set raw_update_deps (Tb1 u1) (ym_new (Tb1 u1) u1)) empty_class mz (bytes_cat raw_mmap_actions (Tb1 u1) (bytes_one rf_read)) (pAdd (Tb1 u1) u1) mz" (exp (mEqTrd anl (opsSym anr))))
+				(h #"u = ym_state (adjoin_class (raw_update_names u1000) (pair (Tb1 u1) (pr (yb_bv u8) mz))) (adjoin_class raw_update_deps (pair (Tb1 u1) (Tb1 u1))) empty_class mz (adjoin_class raw_mmap_actions (pair (Tb1 u1) rf_read)) u4 mz → T. → raw_case P L q_page (raw_update_names u1000) raw_update_deps empty_class mz raw_mmap_actions (Tb1 u1) (yb_let (Tb1 u1) (ym_load u2 u1 u1 ord_na) mz) u" (by taut f a b r t))
+				(act #"∃ q ∃ z (q = pair (Tb1 u1) (pair q_page mz) ∧ z = pair u4 (pair q_page mz) ∧ reaches (yq_acts rf_actions) q z)" (!! q_fresh_read q z))
+				(go #"∃ q ∃ z (q = pair (Tb1 u1) (pair q_page mz) ∧ z = pair u4 (pair q_page mz) ∧ reaches (yq_acts rf_actions) q z) → q_here P L empty_class B (raw_update_names u1000) raw_update_deps empty_class mz raw_mmap_actions (Tb1 u1) (yb_let (Tb1 u1) (ym_load u2 u1 u1 ord_na) mz) q_page mz → T. → q_here P L empty_class B rf_names rf_deps empty_class mz rf_actions u4 mz q_page mz"
+					(!! q_advance u q z rf_is_names1 rf_is_deps1 empty_is_set raw_set0 rf_is_actions1 raw_set3 raw_pr_set rf_is_names rf_is_deps empty_is_set raw_set0 rf_is_actions raw_set4 raw_set0 q_page_set raw_set0 h))
+				(by taut act go)))
+		(theorem F pub raw_mmap_load ((P L B class) (bound s m h set))
+			#"pr B (pr mz raw_fresh_block) ∈ P → ∃ s ∃ m ∃ h ((s = ym_state (adjoin_class (raw_update_names u1000) (pair (Tb1 u1) (pr (yb_bv u8) mz))) (adjoin_class raw_update_deps (pair (Tb1 u1) (Tb1 u1))) empty_class mz (adjoin_class raw_mmap_actions (pair (Tb1 u1) (ym_action (ym_label kind_read (ym_octet u1000) ord_na mz) empty_class (single_class mz) empty_class))) u4 mz ∧ m = (adjoin_class empty_class (pair u1000 mz)) ∧ h = mz) ∧ yq_at P L B empty_class s m h)"
+			(proof
+				(a #"pr B (pr mz raw_fresh_block) ∈ P → q_here P L empty_class B (raw_word_names u8) empty_class empty_class mz empty_class mz (yb_let u2 (linux_amd64_mmap u1) (yb_let (Tb1 u1) (ym_load u2 u1 u1 ord_na) mz)) empty_class mz" (!! q_init_fresh u q z n j t m0 h4 g d0 c0 e v i k f l o a1 w r b0 x v2 v3 g1 d1 c1 e4 k1 x1 y1 s1 m1 h1 uu1 n1 j1 w1 i1 q1 z1 s2 m2 h2 q2 z2 q3 h0 empty_is_set))
+				(b #"q_here P L empty_class B (raw_word_names u8) empty_class empty_class mz empty_class mz (yb_let u2 (linux_amd64_mmap u1) (yb_let (Tb1 u1) (ym_load u2 u1 u1 ord_na) mz)) empty_class mz → q_here P L empty_class B (raw_update_names u1000) raw_update_deps empty_class mz raw_mmap_actions (Tb1 u1) (yb_let (Tb1 u1) (ym_load u2 u1 u1 ord_na) mz) q_page mz" (q_does_map raw_pr_set))
+				(c #"q_here P L empty_class B (raw_update_names u1000) raw_update_deps empty_class mz raw_mmap_actions (Tb1 u1) (yb_let (Tb1 u1) (ym_load u2 u1 u1 ord_na) mz) q_page mz → q_here P L empty_class B rf_names rf_deps empty_class mz rf_actions u4 mz q_page mz" q_does_read)
+				(d #"q_here P L empty_class B rf_names rf_deps empty_class mz rf_actions u4 mz q_page mz → ∃ s ∃ m ∃ h ((s = ym_state (adjoin_class (raw_update_names u1000) (pair (Tb1 u1) (pr (yb_bv u8) mz))) (adjoin_class raw_update_deps (pair (Tb1 u1) (Tb1 u1))) empty_class mz (adjoin_class raw_mmap_actions (pair (Tb1 u1) (ym_action (ym_label kind_read (ym_octet u1000) ord_na mz) empty_class (single_class mz) empty_class))) u4 mz ∧ m = (adjoin_class empty_class (pair u1000 mz)) ∧ h = mz) ∧ yq_at P L B empty_class s m h)" Lid)
+				(by taut a b c d)))))
