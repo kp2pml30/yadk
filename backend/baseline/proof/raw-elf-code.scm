@@ -26,13 +26,13 @@
 		(def F rbe_fit ((Z D F class)) wff
 			#"sx_isBOp F ∧ ab_fits_op F Z D = sx_True")
 		(def F rbe_plain ((H class)) wff
-			#"(H = sym_bConst ∨ H = sym_bAdd ∨ H = sym_bSub ∨ H = sym_bEq ∨ H = sym_bLtu ∨ H = sym_bZext ∨ H = sym_bTrunc) ∨ (H = sym_bShl ∨ H = sym_bLshr ∨ H = sym_bMul ∨ H = sym_bDivu ∨ H = sym_bRemu ∨ H = sym_bAnd ∨ H = sym_bOr ∨ H = sym_bXor) ∨ (H = sym_bShlBy ∨ H = sym_bLshrBy ∨ H = sym_bAshrBy ∨ H = sym_bAshr ∨ H = sym_bLts ∨ H = sym_bSext ∨ H = sym_bDivs ∨ H = sym_bRems) ∨ (H = sym_bWord ∨ H = sym_bCode ∨ H = sym_bRead ∨ H = sym_bWrite ∨ H = sym_bList ∨ H = sym_bMmap)")
+			#"(H = sym_bConst ∨ H = sym_bAdd ∨ H = sym_bSub ∨ H = sym_bEq ∨ H = sym_bLtu ∨ H = sym_bZext ∨ H = sym_bTrunc) ∨ (H = sym_bShl ∨ H = sym_bLshr ∨ H = sym_bMul ∨ H = sym_bDivu ∨ H = sym_bRemu ∨ H = sym_bAnd ∨ H = sym_bOr ∨ H = sym_bXor) ∨ (H = sym_bShlBy ∨ H = sym_bLshrBy ∨ H = sym_bAshrBy ∨ H = sym_bAshr ∨ H = sym_bLts ∨ H = sym_bSext ∨ H = sym_bDivs ∨ H = sym_bRems) ∨ (H = sym_bWord ∨ H = sym_bRead ∨ H = sym_bWrite ∨ H = sym_bList ∨ H = sym_bMmap)")
 		(def F rbe_access ((K A class)) wff
 			#"(natv K = u1 ∨ natv K = u8) ∧ ym_size A")
-		(def F rbe_letOp ((W L Ls Z D F G class) (dummy t a k l o set)) wff
-			#"rbe_fit Z D F ∧ ( (G = sxd_op F ∧ (rbe_plain (sx_head F) ∨ (sx_head F = sym_bAddr ∧ ∃ t rbe_target W L Ls Z (sx_arg1 F) t))) ∨ ∃ a ∃ k ∃ l ∃ o ((F = sx_bLoad a k ∧ G = ym_load (natv a) (natv k) l o) ∧ (rbe_access k l ∧ ym_load_order o)))")
+		(def F rbe_letOp ((W L Ls Z D F G class) (dummy t a k l o s set)) wff
+			#"rbe_fit Z D F ∧ ( (G = sxd_op F ∧ (rbe_plain (sx_head F) ∨ (sx_head F = sym_bAddr ∧ ∃ t rbe_target W L Ls Z (sx_arg1 F) t))) ∨ ∃ a ∃ k ∃ l ∃ o ((F = sx_bLoad a k ∧ G = ym_load (natv a) (natv k) l o) ∧ (rbe_access k l ∧ ym_load_order o)) ∨ ∃ t ∃ a ∃ s (F = sx_bCode t a ∧ G = code_ptr_code s (natv a)))")
 		(def F rbe_doOp ((Z D F G class) (dummy a k v l o set)) wff
-			#"rbe_fit Z D F ∧ ( ∃ a ∃ k ∃ v ∃ l ∃ o ((F = sx_bStore a k v ∧ G = ym_store (natv a) (natv k) l (natv v) o) ∧ (rbe_access k l ∧ ym_store_order o)) ∨ ∃ a ∃ v ((F = sx_bForget a v ∧ G = ym_forget (natv a) (natv v)) ∧ (rbe_name a ∧ rbe_name v)))")
+			#"rbe_fit Z D F ∧ ( ∃ a ∃ k ∃ v ∃ l ∃ o ((F = sx_bStore a k v ∧ G = ym_store (natv a) (natv k) l (natv v) o) ∧ (rbe_access k l ∧ ym_store_order o)) ∨ ∃ a ∃ v (F = sx_bForget a v ∧ G = ym_forget (natv a) (natv v)))")
 
 		(def F rbe_node ((K S D I class)) class
 			#"pair K (pair S (pair D I))")
