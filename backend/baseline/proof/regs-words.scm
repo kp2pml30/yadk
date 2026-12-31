@@ -8,7 +8,7 @@
 		(only (model yair raw bodies) stated)
 		(prefix (only (backend baseline proof contracts) F) backend/baseline/proof/contracts:)
 		(prefix (only (bootstrap sx-compiler decode nat shift) F) bootstrap/sx-compiler/decode/nat/shift:))
-	(export F for-width)
+	(export F for-width whole-width)
 	(begin
 		(define F (unit "backend/baseline/proof/regs-words"))
 		(import-unit F backend/baseline/proof/contracts:F)

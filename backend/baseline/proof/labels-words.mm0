@@ -3,6 +3,7 @@ import "labels-file.mm0";
 --| The words of entries and of links, as the ops of the compiler give them
 theorem rl_shl_1 (G: class): $ yb_bits u40 G ∧ paLT (pMul G u2) u10000000000000000 → yw_shl u40 u1 G = pMul G u2 $;
 theorem rl_cut_1 (W G T: class): $ (yb_bits u40 W ∧ (pNat G ∧ pNat T)) ∧ (paLT T u2 ∧ pAdd (pMul G u2) T = W) → yw_lshr u40 u1 W = G ∧ yw_trunc u40 u1 W = T $;
+theorem rl_whole_1 (W: class): $ yb_bits u40 W → (pNat (yw_lshr u40 u1 W) ∧ pNat (yw_trunc u40 u1 W)) ∧ (paLT (yw_trunc u40 u1 W) u2 ∧ pAdd (pMul (yw_lshr u40 u1 W) u2) (yw_trunc u40 u1 W) = W) $;
 --| The output from `O` to `P` has less than 2^31 octets, and 1 or more
 def ll_near (O P: class): wff = $ paLT O P ∧ paLT (pAdd P P) (pAdd (pAdd O O) u100000000) $;
 --| The lowest bit tells an entry with an address from one that links to a site
