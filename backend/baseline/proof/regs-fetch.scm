@@ -13,7 +13,7 @@
 		(only (backend baseline proof regs-narrow) opcode)
 		(only (backend baseline proof regs-labels) part members kinds-of operand-steps about-steps chosen)
 		(prefix (only (backend baseline proof regs-labels) F) backend/baseline/proof/regs-labels:))
-	(export F)
+	(export F term literal-term called-out in-called place0 x1 value0 about0 is parts-at all-of opened-by post-of ending offset label-call label-goal-to ready-of given-parts joined)
 	(begin
 		(define F (unit "backend/baseline/proof/regs-fetch"))
 		(import-unit F backend/baseline/proof/regs-labels:F)
@@ -136,14 +136,15 @@
 		(define post (post-of 192 10 load))
 		(define (ends n v) (cat "yp_at B (rl_2 A (natv " v ")) " n #" H ∈ J"))
 		(define h-says (cat #"D ∧ " (post "n") " → " (ends "n" back)))
-		# from the octets that there are to what the caller asked for: ENDS says it of a memory and the register BACK, if there is one, else of a memory alone
-		(define (ending F name size room parts instr back ends)
+		# from the octets that there are to what the caller asked for: ENDS says it of a memory and the register BACK, if there is one, else of a memory alone.
+		# MORE are the variables that only the parts and the instructions have
+		(define (ending F name size room parts instr back ends . more)
 			(define post (post-of size room instr))
 			(define called (cat "(rl_called A " (numeral size) " V)"))
 			(define (at n c) (if back (ends n c) (ends n)))
 			(define same (if back (cat #" ∧ " back " = C") ""))
 			(stated-as F 'local name
-				`((D Q wff) (P L M N H A W X I Z O S Y R T V K G B J ,@(if back '(C) '()) class) (bound n set) (z ,(cat "D → " (all-of parts))) (d "Q → D") (ns "Q → is_set N") (i "pNat I") (k ,(cat "¬ paLT " (numeral room) " I"))
+				`((D Q wff) (P L M N H A W X I Z O S Y R T V K G B J ,@more ,@(if back '(C) '()) class) (bound n set) (z ,(cat "D → " (all-of parts))) (d "Q → D") (ns "Q → is_set N") (i "pNat I") (k ,(cat "¬ paLT " (numeral room) " I"))
 					(w ,(cat #"Q → W ⊆ " called)) (p #"Q → X ⊆ rl_holes K N") (s "Q → rl_adds M N A W X I Z O") (e ,(cat "Q → rl_gives T " instr " O" same)) (f ,(cat "Q → " (is "pLab") #" → N ∈ G"))
 					(h ,(cat #"D ∧ " (post "n") " → " (at "n" back))))
 				(cat "Q → " (at "N" "C"))
@@ -259,7 +260,8 @@
 		(define one-low "(sx_Cons (bl_low_o R) sx_Nil)")
 		(define (label-call x) (cat "yp_at bln_emit_label (rl_3 A (natv " x ") mz) m H"))
 		(define (ready at k) (cat "rl_ready P L " at " m A " k " " k192 " bln_fetch_87"))
-		(define (label-goal x) (cat #"yk_until P L rl_label_in E (rl_label_post A m H V K G T " x " bln_fetch_87)"))
+		(define (label-goal-to x to) (cat #"yk_until P L rl_label_in E (rl_label_post A m H V K G T " x " " to ")"))
+		(define (label-goal x) (label-goal-to x "bln_fetch_87"))
 		(define after (cat "(" st #" ∧ (rl_adds m n A V (rl_holes K n) u8 u4 " label #" ∧ n ∈ G))"))
 		(define whole (cat "(sx_Cons (bl_low_o R) " label ")"))
 		(define five "(Tb1 u2)")

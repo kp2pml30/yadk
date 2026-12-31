@@ -1,0 +1,14 @@
+import "regs-fetch.mm0";
+
+--| `alu` of the operation `Gr` on the register `R` and the name `Y` writes the octets of `bl_alu`, for which `Op` is the opcode.
+--| `lab` is the contract of `emit-label`, as for `fetch`
+def rl_alu_in: class = $ union_class rl_const_in (union_class rl_label_in (union_class (yp_in bln_alu) (union_class (yp_in bln_alu_190) (union_class (yp_in bln_alu_114) (union_class (yp_in bln_alu_177) (yp_in bln_alu_26)))))) $;
+theorem rl_does_alu (D: wff) (P L E J M H A S Y R T V K G B Op Gr: class) {m n: set} (has: $ blb_has P $) (l: $ D → yw_links P L ∧ yw_alone L $) (hm: $ D → is_set M ∧ is_set H $) (mm: $ D → yi_memory M $)
+  (c: $ D → rl_room M A (Tb0 (Tb1 u4)) $) (r: $ D → rl_regs M A S $) (x: $ D → abl_num R $) (yn: $ D → sx_isNat Y ∧ paLT (natv Y) u1000 $) (g: $ D → ws_isSet T $)
+  (v: $ D → V ⊆ rl_outer A $) (u: $ D → ya_out V (yp_field M A blf_pos) (Tb0 (Tb1 u4)) $) (t: $ D → yp_returns P L M A blf_alu_frame B $)
+  (gn: $ D → abl_num Gr ∧ (Op ∈ abs_byte ∧ natv Op = pAdd (pMul (natv Gr) u8) (Tb1 u1)) $)
+  (lab: $ (D ∧ sx_head (bl_place (sx_arg1 S) Y) = sym_pLab) ∧ rl_ready P L M m A u8 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) bln_alu_114 →
+    yp_at bln_emit_label (rl_3 A (natv (sx_arg1 (bl_place (sx_arg1 S) Y))) mz) m H ∈ yk_until P L rl_label_in E (rl_label_post A m H V K G T (sx_arg1 (bl_place (sx_arg1 S) Y)) bln_alu_114) $)
+  (h: $ D ∧ ((rl_added M n A (rl_called A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) V) (rl_holes K n) (Tb0 (Tb1 u4)) (ab_puts (bl_alu (sx_arg1 S) Op Gr R Y sx_Nil) T sx_Nil) ∧ rl_regs n A S) ∧
+    (sx_head (bl_place (sx_arg1 S) Y) = sym_pLab → n ∈ G)) → yp_at B (yp_1 A) n H ∈ J $):
+  $ D → yp_at bln_alu (yp_4 A (natv R) (natv Y) (natv Gr)) M H ∈ yk_until P L rl_alu_in E J $;
