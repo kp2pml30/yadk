@@ -1,7 +1,7 @@
 # The states at the start of each block as definitions, and the theorems that a state is one of them. `members.scm` has the unit
 #
-# For the block B: `yr_ok_B` is all that `invariant.scm` says of its start, and of the widths of its parameters; `yr_is_B L B Z` that Z has such parameters and
-# such a memory. `yr_to_B` and `yr_any_B` lead to `yr_at_B`: from what an end gives (`yv_` theorems) to that it is in `yr_I`
+# For the block B: `yr_ok_B` is all that `invariant.scm` says of its start, and of the widths of its parameters; `yr_is_B L RUN B Z` that Z has such parameters and
+# such a memory. `yr_to_B` and `yr_any_B` lead to `yr_at_B`: from what an end gives (`yv_` theorems) to that it is in `yr_R`
 (define-library (backend baseline proof states)
 	(import (owl toplevel)
 		(only (core form) assert-text def-text)
@@ -13,7 +13,7 @@
 		(only (backend baseline proof safe) replaced names-of)
 		(only (backend baseline proof shape-facts) shape-facts)
 		(backend baseline proof formulas))
-	(export members name-of parameters-of number-of-block name-with all-of any-of set-of sets as-sets variables-of arguments-of types-of ok-of parts-of block-name state-pair
+	(export members of-run run-binder name-of parameters-of number-of-block name-with all-of any-of set-of sets as-sets variables-of arguments-of types-of ok-of parts-of block-name state-pair
 		theorem definitions parts-to-congr left reached groups-of tree-of placed joined-up member)
 	(begin
 		(define str string-append)
@@ -39,11 +39,11 @@
 
 		# --Terms. The variables of a state, and what they are called as sets
 		(define set-of
-			(append '((M cv vm) (H cv vh) (A cv va) (In cv vi) (Stop cv vs) (Blocks cv vb) (Count cv vc) (Opens cv vo) (Opens_end cv ve) (Out cv vu) (End cv vz) (Source cv vr) (Octets cv vg) (Changes cv vk))
+			(append '((M cv vm) (H cv vh) (Octets cv vg) (Changes cv vk))
 				(map (λ (i) (list (name-with "X" i) 'cv (name-with "v" i))) (iota 1 1 10))))
 		(define (own-of b) (filter (λ (x) (not (eq? x 'A))) (map cadr (parameters-of b))))
 		(define (state-of b) (cons 'M (append run-names (append (ghost-words (name-of b)) (own-of b)))))
-		(define (variables-of b) (ilist 'M 'H (cdr (state-of b))))
+		(define (variables-of b) (ilist 'M 'H (append (ghost-words (name-of b)) (own-of b))))
 		(define (ok-of b) (ilist (name-with "yr_ok_" (name-of b)) 'L (state-of b)))
 		(define (back-of p) (back-term p (ghosted (atom-term 'M '()) 'Octets 'Changes)))
 		(define (parts-of b)
@@ -60,15 +60,17 @@
 		(define (block-name b) (list (name-with "bln_" (name-of b))))
 		(define (sets xs) (map (λ (x) (caddr (assq x set-of))) xs))
 		(define (as-sets t) (replaced t set-of))
-		(define (is-term b z) (list (name-with "yr_is_" (name-of b)) 'L (block-name b) z))
-		(define (is-any b) (list (name-with "yr_is_" (name-of b)) 'L 'B 'Z))
+		(define (of-run name . xs) (ilist name 'L (append run-names xs)))
+		(define run-binder (append (cons 'L run-names) '(B Z class)))
+		(define (is-term b z) (of-run (name-with "yr_is_" (name-of b)) (block-name b) z))
+		(define (is-any b) (of-run (name-with "yr_is_" (name-of b)) 'B 'Z))
 
 		# --The definitions
 		(define (definitions b)
 			(define vars (sets (variables-of b)))
 			(list
 				(definition (car (ok-of b)) (list (append (cdr (ok-of b)) '(class))) (text (all-of (parts-of b))))
-				(definition (name-with "yr_is_" (name-of b)) (list '(L B Z class) (cons 'dummy (append vars '(set))))
+				(definition (name-with "yr_is_" (name-of b)) (list run-binder (cons 'dummy (append vars '(set))))
 					(str "B = " (text (block-name b)) " ∧ " (foldr (λ (v r) (str "∃ " (symbol->string v) " " r)) (str "(Z = " (text (as-sets (state-pair b))) " ∧ " (text (as-sets (ok-of b))) ")") vars)))))
 		# what `yr_ok_B` is made of, for `congr-lemmas`: else each block unfolds all of the state again
 		(define parts-to-congr
@@ -80,11 +82,10 @@
 			(define words (map (λ (i) (name-with "V" i)) (iota 1 1 (- (length back) (+ 3 (length run-names))))))
 			(define t (ilist (car back) 'L (append words (append run-names '(Octets Changes)))))
 			(theorem (name-with "yr_left_" p) 'local (list (append (cdr t) '(class))) (str (text t) " → yb_bits u40 Octets ∧ yb_bits u40 Changes") (list ':steps (list 'by 'taut t))))
-		(define run-hypotheses (map (λ (x) (list (name-with "r" x) (str "is_set " (symbol->string x)))) run-names))
-		# what a theorem on any state of B has: M, H and the run are sets, and K has the parts
+		# what a theorem on any state of B has: M and H are sets, and K has the parts
 		(define (state-binders b classes)
-			(ilist '(Q wff) (append classes (append (variables-of b) '(class))) (list 'm "is_set M") (list 'h "is_set H")
-				(append run-hypotheses (list (list 'k (text (list 'wi 'Q (all-of (parts-of b)))))))))
+			(list '(Q wff) (append classes (append run-names (append (variables-of b) '(class)))) (list 'm "is_set M") (list 'h "is_set H")
+				(list 'k (text (list 'wi 'Q (all-of (parts-of b)))))))
 		# yr_to_B: such a state, by 1 `yg_put` for each variable
 		(define (reached b)
 			(define xs (variables-of b))
@@ -101,7 +102,7 @@
 				(if w (list (name-with "b" x) (text (list 'wi 'Q (list 'yb_bits (num (cadr w)) x))) '(by taut k)) (list (name-with "b" x) (str "Q → yb_bits u40 " (text x)) '(by taut l j))))
 			(define (set-step x)
 				(list (name-with "s" x) (str "Q → is_set " (text x))
-					(cond ((eq? x 'M) '(La1i m)) ((eq? x 'H) '(La1i h)) ((memq x run-names) (list 'La1i (name-with "r" x))) (else (list 'yg_bits_set (name-with "b" x))))))
+					(cond ((eq? x 'M) '(La1i m)) ((eq? x 'H) '(La1i h)) (else (list 'yg_bits_set (name-with "b" x))))))
 			(define put # for each variable, where the proof Q gives the first context by those so far
 				(let loop ((xs xs) (q 'Lid))
 					(if (null? xs) 'in (list '!! 'yg_put (car (sets (list (car xs)))) q (name-with "s" (car xs)) (loop (cdr xs) (list 'Lsyl q 'anl))))))
@@ -109,7 +110,7 @@
 				(cons ':steps
 					(append
 						(if p (list (list 'l (str (text back) " → yb_bits u40 Octets ∧ yb_bits u40 Changes") (name-with "yr_left_" p)) (list 'j (text (list 'wi 'Q back)) '(by taut k))) '())
-						(append (map bits-step (filter (λ (x) (not (memq x (ilist 'M 'H run-names)))) xs))
+						(append (map bits-step (filter (λ (x) (not (memq x '(M H)))) xs))
 							(append (map set-step xs)
 								(list
 									(list 'c (str all " → (" (text (as-sets (ok-of b))) " ↔ " (text (ok-of b)) ")") '(by congr))
@@ -129,14 +130,14 @@
 				(if (null? bs) (reverse r)
 					(let ((k (min size (length bs)))) (loop (drop bs k) (+ i 1) (cons (cons (name-with prefix i) (take bs k)) r))))))
 		(define (tree-of top groups)
-			(append (map (λ (g) (definition (car g) '((L B Z class)) (text (any-of (map is-any (cdr g)))))) groups)
-				(list (definition top '((L B Z class)) (text (any-of (map (λ (g) (list (car g) 'L 'B 'Z)) groups)))))))
+			(append (map (λ (g) (definition (car g) (list run-binder) (text (any-of (map is-any (cdr g)))))) groups)
+				(list (definition top (list run-binder) (text (any-of (map (λ (g) (of-run (car g) 'B 'Z)) groups)))))))
 		(define (sym-of a b c) (string->symbol (list->string (string->list (str (symbol->string a) b (symbol->string c))))))
 		# TOP_B: a state of B is in the tree
 		(define (placed top groups b)
-			(define group (list (car (find (λ (g) (memq b (cdr g))) groups)) 'L 'B 'Z))
-			(define any (list top 'L 'B 'Z))
-			(theorem (sym-of top "_" (name-of b)) 'local '((L B Z class)) (str (text (is-any b)) " → " (text any))
+			(define group (of-run (car (find (λ (g) (memq b (cdr g))) groups)) 'B 'Z))
+			(define any (of-run top 'B 'Z))
+			(theorem (sym-of top "_" (name-of b)) 'local (list run-binder)(str (text (is-any b)) " → " (text any))
 				(list ':steps (list 'a (str (text (is-any b)) " → " (text group)) (list 'by 'taut group)) (list 'b (str (text group) " → " (text any)) (list 'by 'taut any)) '(Lsyl b a))))
 		# PREFIX_GROUP and PREFIX_TOP: what is so of the states of each block, by the theorem PREFIX_B with the hypotheses HAS, is so of the group, and of all of the tree
 		(define (joined-up prefix binders has state says top groups)
@@ -152,10 +153,10 @@
 		# yr_at_B
 		(define (member b)
 			(define z (state-pair b))
-			(theorem (name-with "yr_at_" (name-of b)) 'pub (state-binders b '(L J)) (str "Q → " (text (list 'wcel (list 'pair (block-name b) z) '(yr_I L J))))
+			(theorem (name-with "yr_at_" (name-of b)) 'pub (state-binders b '(L J)) (str "Q → " (text (list 'wcel (list 'pair (block-name b) z) (ilist 'yr_R 'L 'J run-names))))
 				(list ':steps
 					(list 'n (str "is_set " (text (block-name b))) (list 'ax_mp (bkM-nat (number-of-block (name-of b))) 'yn_number))
-					(list 't (text (list 'wi 'Q (is-term b z))) (append (list '!! (name-with "yr_to_" (name-of b))) (append (sets (variables-of b)) (ilist 'm 'h (append (map car run-hypotheses) '(k))))))
-					(list 'a (text (list 'wi (is-term b z) (list 'yr_any 'L (block-name b) z))) (name-with "yr_any_" (name-of b)))
-					'(yr_I_in n ym_pair_set (Lsyl a t)))))
+					(list 't (text (list 'wi 'Q (is-term b z))) (append (list '!! (name-with "yr_to_" (name-of b))) (append (sets (variables-of b)) '(m h k))))
+					(list 'a (text (list 'wi (is-term b z) (of-run 'yr_any (block-name b) z))) (name-with "yr_any_" (name-of b)))
+					'(yr_R_in n ym_pair_set (Lsyl a t)))))
 ))

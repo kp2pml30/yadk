@@ -1,0 +1,13 @@
+import "whole.mm0";
+import "rowed.mm0";
+import "read-blocks.mm0";
+
+--| Written by `../tests/safe.sh`: from the states of `yr_D`, `go` and `finish_34` that are in `yj_J1`, the compiler goes only to such states of `yr_R`
+theorem yj_part (P L A In Stop Blocks Count Opens Opens_end Out End Source: class) (has: $ blb_has P $)
+  (links: $ yw_links P L ∧ yw_alone L $):
+  $ yk_part P L (inter_class (yr_D L A In Stop Blocks Count Opens Opens_end Out End Source) (yj_J1 A Source)) (yj_J1 A Source) yg_all $;
+theorem yj_keeps_rows (P L J A In Stop Blocks Count Opens Opens_end Out End Source: class) (has: $ blb_has P $)
+  (links: $ yw_links P L ∧ yw_alone L $)
+  (rows: $ yj_rows L Source A $)
+  (rest: $ yj_rest J $):
+  $ yk_safe P L (inter_class (union_class (yr_D L A In Stop Blocks Count Opens Opens_end Out End Source) (yr_E L A In Stop Blocks Count Opens Opens_end Out End Source)) (yj_J1 A Source)) (inter_class (yr_R L J A In Stop Blocks Count Opens Opens_end Out End Source) (yj_J1 A Source)) yg_all $;

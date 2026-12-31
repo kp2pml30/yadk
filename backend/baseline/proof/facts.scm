@@ -48,7 +48,7 @@
 			(define (term ts)
 				(lets ((head ts (primary ts)))
 					(let loop ((ts ts) (args '()))
-						(if (or (null? ts) (has? '(")" "→" "∧" "=" "∈" "$") (car ts))) (values (applied head (reverse args)) ts)
+						(if (or (null? ts) (has? '(")" "→" "∨" "∧" "=" "∈" "$") (car ts))) (values (applied head (reverse args)) ts)
 							(lets ((x ts (primary ts))) (loop ts (cons x args)))))))
 			(define (relation ts)
 				(if (is? ts "¬") (lets ((x ts (relation (cdr ts)))) (values (list 'wn x) ts))
@@ -58,7 +58,8 @@
 							((is? ts "∈") (lets ((b ts (term (cdr ts)))) (values (list 'wcel a b) ts)))
 							(else (values a ts))))))
 			(define (both ts) (lets ((a ts (relation ts))) (if (is? ts "∧") (lets ((b ts (both (cdr ts)))) (values (list 'wa a b) ts)) (values a ts))))
-			(lets ((a ts (both ts))) (if (is? ts "→") (lets ((b ts (formula-by atom-of applied (cdr ts)))) (values (list 'wi a b) ts)) (values a ts))))
+			(define (either ts) (lets ((a ts (both ts))) (let loop ((a a) (ts ts)) (if (is? ts "∨") (lets ((b ts (both (cdr ts)))) (loop (list 'or a b) ts)) (values a ts)))))
+			(lets ((a ts (either ts))) (if (is? ts "→") (lets ((b ts (formula-by atom-of applied (cdr ts)))) (values (list 'wi a b) ts)) (values a ts))))
 		(define (formula ts) (formula-by atom-of applied ts))
 
 		(define (form? x h) (and (pair? x) (eq? (car x) h)))

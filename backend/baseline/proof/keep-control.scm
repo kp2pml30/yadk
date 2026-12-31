@@ -1,0 +1,18 @@
+# What the blocks of walk-control.scm leave as it was
+(define-library (backend baseline proof keep-control)
+	(import (owl toplevel)
+		(core file)
+		(only (backend baseline proof safe) kept-blocks)
+		(only (backend baseline proof formulas) decls-text)
+		(prefix (only (backend baseline proof kept) F) backend/baseline/proof/kept:)
+		(prefix (only (backend baseline proof targets) F) backend/baseline/proof/targets:)
+		(prefix (only (backend baseline proof walk-control) F) backend/baseline/proof/walk-control:))
+	(export F mm0)
+	(begin
+		(define F (unit "backend/baseline/proof/keep-control"))
+		(import-unit F backend/baseline/proof/kept:F)
+		(import-unit F backend/baseline/proof/targets:F)
+		(import-unit F backend/baseline/proof/walk-control:F)
+		(define waiting '(resolve restore sink_arm sink_block_246 to_a_page))
+		(define F (kept-blocks F (get backend/baseline/proof/walk-control:F 'decls '()) waiting))
+		(define mm0 (decls-text F '("kept.mm0" "targets.mm0" "walk-control.mm0") "Written by `../tests/safe.sh`: what the rows for memory, branches, calls and blocks leave as it was"))))

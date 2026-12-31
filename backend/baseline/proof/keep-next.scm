@@ -1,0 +1,18 @@
+# What the blocks of walk-next.scm leave as it was
+(define-library (backend baseline proof keep-next)
+	(import (owl toplevel)
+		(core file)
+		(only (backend baseline proof safe) kept-blocks)
+		(only (backend baseline proof formulas) decls-text)
+		(prefix (only (backend baseline proof kept) F) backend/baseline/proof/kept:)
+		(prefix (only (backend baseline proof targets) F) backend/baseline/proof/targets:)
+		(prefix (only (backend baseline proof walk-next) F) backend/baseline/proof/walk-next:))
+	(export F mm0)
+	(begin
+		(define F (unit "backend/baseline/proof/keep-next"))
+		(import-unit F backend/baseline/proof/kept:F)
+		(import-unit F backend/baseline/proof/targets:F)
+		(import-unit F backend/baseline/proof/walk-next:F)
+		(define waiting '(finish_34 go second_arm undo))
+		(define F (kept-blocks F (get backend/baseline/proof/walk-next:F 'decls '()) waiting))
+		(define mm0 (decls-text F '("kept.mm0" "targets.mm0" "walk-next.mm0") "Written by `../tests/safe.sh`: what the blocks between 2 items leave as it was"))))
