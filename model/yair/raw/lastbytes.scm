@@ -73,4 +73,33 @@
 				(g #"bytes_seq (yc_lastbytes M W N a k) k → ∃ z z = yc_lastbytes M W N a k → ∃ z (bytes_seq z k ∧ z = yc_lastbytes M W N a k)" (!! eximd z f))
 				(t #"is_set a" set_is_set)
 				(by taut s b m g t)))
+		# Pack the octets for a non-atomic load
+		(theorem F yc_lastbytes_pack ((P T M W N class) (a k y set) (bound x set))
+			#"ym_wf P T M → yc_shape W N → pNat a ∧ pNat k → yb_bits (pMul u8 k) y → ∃ x (yb_bits (pMul u8 k) x ∧ mem_raw_le k x = yc_lastbytes M W N a k)"
+			(proof
+				(s #"ym_wf P T M → yc_shape W N → is_set a → pNat k → bytes_seq (yc_lastbytes M W N a k) k" yc_lastbytes_seq)
+				(t #"is_set a" set_is_set)
+				(p #"pNat k → bytes_seq (yc_lastbytes M W N a k) k → ∃ x (word_below (word_pow word_mod8 k) x ∧ mem_raw_le k x = yc_lastbytes M W N a k)" (!! yp_pack x))
+				(b #"pNat k → yb_bits (pMul u8 k) y → word_below (word_pow word_mod8 k) x → yb_bits (pMul u8 k) x" yc_word_bits)
+				(f #"pNat k ∧ yb_bits (pMul u8 k) y → word_below (word_pow word_mod8 k) x ∧ mem_raw_le k x = yc_lastbytes M W N a k → yb_bits (pMul u8 k) x ∧ mem_raw_le k x = yc_lastbytes M W N a k" (by taut b))
+				(g #"pNat k ∧ yb_bits (pMul u8 k) y → ∃ x (word_below (word_pow word_mod8 k) x ∧ mem_raw_le k x = yc_lastbytes M W N a k) → ∃ x (yb_bits (pMul u8 k) x ∧ mem_raw_le k x = yc_lastbytes M W N a k)" (!! eximd x f))
+				(by taut s t p g)))
+		(theorem F yc_lastbytes_lookup ((M W N A K class) (x i b set))
+			#"mem_raw_le K x = yc_lastbytes M W N A K → word_below K i → word_octet x i b → yc_last M W N (ym_octet (pAdd A i)) b"
+			(proof
+				(v #"mem_raw_le K x = yc_lastbytes M W N A K → (bytes_at (mem_raw_le K x) i b ↔ bytes_at (yc_lastbytes M W N A K) i b)" seq_edgeCong)
+				(o #"bytes_at (mem_raw_le K x) i b ↔ word_below K i ∧ word_octet x i b" yq_word_at)
+				(a #"bytes_at (yc_lastbytes M W N A K) i b ↔ word_below K i ∧ yc_last M W N (ym_octet (pAdd A i)) b" yc_lastbytes_at)
+				(by taut v o a)))
+		# An atomic load takes the last value at the word location instead
+		(theorem F yc_lastword_some ((P T M W N class) (a k y set) (bound x set))
+			#"ym_wf P T M → yc_shape W N → pNat a ∧ pNat k → yb_bits (pMul u8 k) y → ∃ x (yb_bits (pMul u8 k) x ∧ yc_last M W N (ym_word a k) x)"
+			(proof
+				(t #"(pNat a ∧ pNat k) ∧ yb_bits (pMul u8 k) y → yc_typed (ym_word a k) y" yc_typed_word_at)
+				(e #"ym_wf P T M → yc_shape W N → yc_typed (ym_word a k) y → ∃ x yc_last M W N (ym_word a k) x" (!! yc_last_some x))
+				(b #"yc_shape W N → yc_last M W N (ym_word a k) x → yc_typed (ym_word a k) x" yc_last_typed)
+				(w #"yc_typed (ym_word a k) x → (pNat a ∧ pNat k) ∧ yb_bits (pMul u8 k) x" yc_word_typed)
+				(f #"yc_shape W N → yc_last M W N (ym_word a k) x → yb_bits (pMul u8 k) x ∧ yc_last M W N (ym_word a k) x" (by taut b w))
+				(g #"yc_shape W N → ∃ x yc_last M W N (ym_word a k) x → ∃ x (yb_bits (pMul u8 k) x ∧ yc_last M W N (ym_word a k) x)" (!! eximd x f))
+				(by taut t e g)))
 	))
