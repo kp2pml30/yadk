@@ -1,0 +1,34 @@
+import "walk-places.mm0";
+import "../../../model/yair/raw/compose.mm0";
+
+--| What procedures of the compiler do, for all their callers: contracts as in `compose.mm0`, from the walks of their blocks
+--| Arguments: words of 64 bits
+def yp_word (W: class): class = $ pr (yb_bv u40) W $;
+def yp_1 (A: class): class = $ sxd_from1 (sxd_cons (yp_word A) mz) $;
+def yp_4 (A B C D: class): class = $ sxd_from1 (sxd_cons (yp_word A) (sxd_cons (yp_word B) (sxd_cons (yp_word C) (sxd_cons (yp_word D) mz)))) $;
+--| The start of the block `B` with the arguments `A`, the memory `M` and the trace `H`, and all states at the start of `B`
+def yp_at (B A M H: class): class = $ pair B (pair A (pair M H)) $;
+def yp_in (B: class) (.x .v: set): class = $ {x | ∃ v x = pair B v} $;
+--| The word of the field `N` of the arena `A`
+def yp_field (M A N: class): class = $ yw_get M (pAdd A N) $;
+--| `X` is in `places` of `A`
+def yp_place (A X: class): wff = $ ya_off X A blf_places (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u4))))))))))))))) $;
+--| The frame at `N` says that a procedure returns to the block `B`, which gets `A`
+def yp_returns (P L M A N B: class): wff = $ yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) mz)) B (yp_field M A N) $;
+--| An arm is open: changes of places are noted
+def yp_open (M A: class): wff = $ ¬ yp_field M A blf_open = yp_field M A blf_opens $;
+
+--| `assign`: the place `X` gets the words `W` and `V`. In an open arm an entry of `changes` gets `X` and what was there before
+def yp_assign_can (M A X W V: class): wff = $ ((ya_area M A blc_size_arena ∧ yp_place A X) ∧ (yb_bits u40 W ∧ yb_bits u40 V)) ∧
+  (yp_open M A → ya_area M (yp_field M A blf_change) (Tb0 (Tb0 (Tb0 (Tb1 u1)))) ∧ ya_apart (yp_field M A blf_change) (Tb0 (Tb0 (Tb0 (Tb1 u1)))) A blc_size_arena) $;
+def yp_noted (M N A X C: class): wff = $ ((ya_word N C u8 X ∧ ya_word N (pAdd C u8) u8 (yw_get M X)) ∧ ya_word N (pAdd C u10) u8 (yw_get M (pAdd X u8))) ∧
+  ya_word N (pAdd A blf_change) u8 (pAdd C (Tb0 (Tb0 (Tb0 (Tb1 u1))))) $;
+def yp_assigned (M N A X W V: class): wff = $ (yi_memory N ∧ (ya_word N X u8 W ∧ ya_word N (pAdd X u8) u8 V)) ∧
+  ((¬ yp_open M A → ya_same_but M N (ym_window X u10)) ∧
+   (yp_open M A → ya_same_but M N (union_class (ym_window X u10) (union_class (ym_window (pAdd A blf_change) u8) (ym_window (yp_field M A blf_change) (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))
+     ∧ yp_noted M N A X (yp_field M A blf_change))) $;
+def yp_assign_in: class = $ union_class (yp_in bln_assign) (yp_in bln_assign_14) $;
+theorem yp_assign (D: wff) (P L E J M H A X W V B: class) {n: set} (has: $ blb_has P $) (l: $ D → yw_links P L $) (hm: $ D → is_set M ∧ is_set H $)
+  (c: $ D → yp_assign_can M A X W V $) (r: $ D → yp_returns P L M A blf_assign_frame B $)
+  (h: $ D ∧ yp_assigned M n A X W V → yp_at B (yp_1 A) n H ∈ J $):
+  $ D → yp_at bln_assign (yp_4 A X W V) M H ∈ yk_until P L yp_assign_in E J $;
