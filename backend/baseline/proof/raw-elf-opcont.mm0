@@ -1,0 +1,26 @@
+import "raw-elf-terminal.mm0";
+import "../../amd64-baseline/proof/opstate.mm0";
+
+--| Every compatible process at the child receives the same raw successor
+theorem rbe_opCont (G Fx: wff) (W L M N C V Ls Z J P D A O d c e t n: class) (s u b: set) {r k p: set}
+  (hsrc: $ G → related (ym_step W L M) s u ∧ Fx $)
+  (hpost: $ G → u = ym_state A d c e t n b ∧ rbe_Code W V L Ls Z b P D J $)
+  (hinv: $ G → abl_regsOk P ∧ (sx_isList sxt_Bind D ∧ abl_widths D A) $)
+  (hchild: $ (G ∧ (((related (ym_step W L M) s u ∧ Fx) ∧
+    (u = ym_state A d c e t n b ∧ rbe_Code W V L Ls Z b P D J)) ∧
+    (abl_regsOk P ∧ (sx_isList sxt_Bind D ∧ abl_widths D A)))) ∧
+    (abl_now N V Ls (sx_arg1 P) A O r k ∧ (abl_set N V Ls sx_Nil k ∧ (pNat p ∧ p = x_addr J))) → abl_go N C p r k $):
+  $ G → abl_cont N C V J Ls sx_Nil (sx_arg1 P) A O $;
+
+--| The op takes the child continuation even when its chunk is empty
+theorem rbe_opChunk (G Fx: wff) (W L M N C V Ls Z J P D A O d c e t n I B R K: class) (s u b: set) {r k p: set}
+  (hsrc: $ G → related (ym_step W L M) s u ∧ Fx $)
+  (hpost: $ G → u = ym_state A d c e t n b ∧ rbe_Code W V L Ls Z b P D J $)
+  (hinv: $ G → abl_regsOk P ∧ (sx_isList sxt_Bind D ∧ abl_widths D A) $)
+  (hframe: $ G → rbe_Chunk V Ls I B J ∧ abl_set N V Ls sx_Nil K $)
+  (hleaf: $ G ∧ abl_cont N C V J Ls sx_Nil (sx_arg1 P) A O → abl_does N C V J Ls sx_Nil B R K $)
+  (hchild: $ (G ∧ (((related (ym_step W L M) s u ∧ Fx) ∧
+    (u = ym_state A d c e t n b ∧ rbe_Code W V L Ls Z b P D J)) ∧
+    (abl_regsOk P ∧ (sx_isList sxt_Bind D ∧ abl_widths D A)))) ∧
+    (abl_now N V Ls (sx_arg1 P) A O r k ∧ (abl_set N V Ls sx_Nil k ∧ (pNat p ∧ p = x_addr J))) → abl_go N C p r k $):
+  $ G → abl_go N C (x_addr I) R K $;
