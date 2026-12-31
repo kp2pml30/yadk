@@ -39,6 +39,19 @@ theorem yw_sink_const_39 (Q: wff) (P L I F E M H A: class) {n: set} (has: $ blb_
   (to_next6: $ Q → pair bln_next (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ I $):
   $ Q → yi_body P L I F E blb_sink_const_39 M H $;
 
+--| A fence: whether its order V is one of `fence-orders`, the bits 2 to 5
+theorem yw_sink_fence (Q: wff) (P L I F E M H A T V: class) {n: set} (has: $ blb_has P $)
+  (e: $ Q → yi_env E $)
+  (m: $ Q → yi_memory M $)
+  (p1: $ Q → yz_is E u1 u40 A $)
+  (r1: $ Q → ya_area M A blc_size_arena $)
+  (w6: $ Q → ya_word M (pAdd A blf_item) u8 T $)
+  (w7: $ Q → ya_word M (pAdd T (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))) u8 V $)
+  (r8: $ Q → ya_area M T u40 $)
+  (to_sink_fence_269: $ Q ∧ paLT V (Tb0 (Tb1 u1)) → pair bln_sink_fence_26 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) (yw_eq u40 (yw_trunc u40 u1 (yw_lshr u40 (yw_mod V u40) (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))))) u1)) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) V) mz)))) (pair M H)) ∈ I $)
+  (to_sink_fence_2610: $ Q ∧ ¬ paLT V (Tb0 (Tb1 u1)) → pair bln_sink_fence_26 (pair (sxd_from1 (sxd_cons (pr (yb_bv u1) mz) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) V) mz)))) (pair M H)) ∈ I $):
+  $ Q → yi_body P L I F E blb_sink_fence M H $;
+
 --| A fence of the order V behind the check O that it is one: only `order-sc` has code, 3 octets at R
 theorem yw_sink_fence_26 (Q: wff) (P L I F E M H O A V R: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)

@@ -1,4 +1,5 @@
 import "steps.mm0";
+import "shifts.mm0";
 import "digits.mm0";
 import "../../amd64-bootstrap/proof/sx/dec.mm0";
 

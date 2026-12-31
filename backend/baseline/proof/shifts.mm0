@@ -1,0 +1,12 @@
+import "steps.mm0";
+
+--| The step of `yb_lshrBy`: a shift by the remainder of a value by the width
+def yw_mod (T M: class) (.k: set): class = $ yw_the {k | pNat k ∧ paRem T M k} $;
+theorem yw_mod_is (T M: class): $ pNat T ∧ (pNat M ∧ paLT mz M) → pNat (yw_mod T M) ∧ paRem T M (yw_mod T M) $;
+theorem yw_lshrBy_is (W X Y: class): $ yb_bits W X ∧ yb_bits W Y → yb_bits W (yw_lshr W (yw_mod Y W) X) ∧ yv_lshrBy W X Y (yw_lshr W (yw_mod Y W) X) $;
+theorem yz_wide64: $ yb_wide u40 $;
+theorem yz_lshrBy_any (Q: wff) (W R S: class) (r: $ Q → yb_bits W R $) (s: $ Q → yb_bits W S $):
+  $ Q → yb_bits W (yw_lshr W (yw_mod S W) R) ∧ yv_lshrBy W R S (yw_lshr W (yw_mod S W) R) $;
+theorem yz_lshrBy (Q: wff) (P L I F X J A B G M H W R S Z: class) (hx: $ is_set X $) (hj: $ is_set J $) (ha: $ is_set A $) (hb: $ is_set B $) (w: $ yb_wide W $)
+  (a: $ Q → yz_is G A W R $) (b: $ Q → yz_is G B W S $) (z: $ Q → yb_bits W Z ∧ yv_lshrBy W R S Z $)
+  (h: $ Q → yi_body P L I F (yb_set G X (pr (yb_bv W) Z)) J M H $): $ Q → yi_body P L I F G (yb_let X (yb_lshrBy A B) J) M H $;

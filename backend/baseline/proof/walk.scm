@@ -8,6 +8,7 @@
 # name of a field, behind another VARIABLE. The variables are none of Q P L I F E M H n. The theorem says for a program with `blb_has`: under what `Q` says of the names E, the
 # memory M, these areas and words, `Q → yi_body P L I F E blb_BLOCK M H`, with these hypotheses, each under the conditions of its path:
 #   r* an area that isn't known          o* 2 windows of different areas are apart          b* the sum of an address and a constant has no carry
+#   links                                L has a word for each block, if the block takes the address of one
 #   to_BLOCK*, to_exit*                  the state at an end is in I or in F, for each memory `n` with the words of the path which is as M elsewhere
 # The unit has to import `lists` and `code`. It gets theorems PREFIX_* on the numbers that occur
 #
@@ -484,6 +485,11 @@
 									(else (values st #false #false #false)))))
 							(if z (values st w z (app 'yz_sub_is (append args (list (value-term z))) e ba p) (list 'yv_sub W R S (value-term z)))
 								(lets ((t (list 'yw_sub W R S)) (stmt (list 'yv_sub W R S t)) (st z p (opaque st x w t stmt (app 'yz_sub_any args ba bb)))) (values st w z p stmt)))))
+					((bLshrBy)
+						(lets
+							((_ (if (= w 64) #true (error "walk: a shift by a value, of other bits than 64: " w))) (t (list 'yw_lshr W (list 'yw_mod S W) R)) (stmt (list 'yv_lshrBy W R S t))
+								(st z p (opaque st x w t stmt (app 'yz_lshrBy_any args ba bb))))
+							(values st w z p stmt)))
 					(else
 						(lets
 							((eq (eq? op 'bEq)) (m (at v 1)) (n (at u 1)) (consts (small-words? v u)) (holds (and consts (if eq (= m n) (< m n))))
@@ -683,9 +689,10 @@
 				# behind an op that gives Z: `Q → yb_bits V Z ∧ STATEMENT` by P
 				(define (then st w z p stmt node)
 					(lets ((st p (let! st p)) (st h (walk (bind st x w z (app 'yz_left (list q (list 'yb_bits (num w) (value-term z)) stmt) p)) k J))) (let! st (node p h))))
-				(define (two op rule a b)
+				# MORE is what the rule wants besides
+				(define (two op rule a b . more)
 					(lets ((W (num (width st a))) (R (value-term (value st a))) (S (value-term (value st b))) (st pa (name-is st a)) (st pb (name-is st b)) (st w z p stmt (binary st x op a b)))
-						(then st w z p stmt (λ (p h) (app rule (args (num a) (num b) g m 'H W R S (value-term z)) hx hj (nums 'set a) (nums 'set b) pa pb p h)))))
+						(then st w z p stmt (λ (p h) (apply app (append (list rule (args (num a) (num b) g m 'H W R S (value-term z)) hx hj (nums 'set a) (nums 'set b)) (append more (list pa pb p h))))))))
 				(define (one op rule i a)
 					(lets ((W (num (width st a))) (R (value-term (value st a))) (st pa (name-is st a)) (st w z p stmt (unary st x op i a)))
 						(then st w z p stmt (λ (p h) (app rule (args (num i) (num a) g m 'H W R (value-term z)) hx hj (nums 'set i) (nums 'set a) pa p h)))))
@@ -695,6 +702,7 @@
 							(let! st (app 'yz_const (args g m 'H (num w) (num c)) hx hj (nums 'bits w c) h))))
 					((bAdd) (two 'bAdd 'yz_add (n 2) (n 3)))
 					((bSub) (two 'bSub 'yz_sub (n 2) (n 3)))
+					((bLshrBy) (two 'bLshrBy 'yz_lshrBy (n 2) (n 3) (app 'yz_wide64 '())))
 					((bEq) (two 'bEq 'yz_eq (n 1) (n 2)))
 					((bLtu) (two 'bLtu 'yz_ltu (n 1) (n 2)))
 					((bZext) (one 'bZext 'yz_zext (n 1) (n 2)))

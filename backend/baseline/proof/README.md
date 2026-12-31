@@ -4,6 +4,9 @@
 - `code.{mm0,scm}`: the compiler itself as a program of `model/yair/raw`, all macros expanded. **Written by `../tests/code.sh YA-ELAB --write`**; without `--write` that says
   whether they still are what the source gives, as `../tests/check.sh` does too
 - `terms.scm`: how a block becomes a term, for both `code.scm` and the tool
+- `walk.scm`: makes a theorem of what a block does from its entry in `compiler-blocks`; its head says how to call it and how to read the theorems. It puts together `words`, `steps`,
+  `shifts` and `lists` (1 theorem for each op, a deduction under what is known on the path), and `number-proofs.scm` with `digits` for the constants
+- `walk-*.{mm0,scm}`: these theorems, by groups of blocks. **Each `.mm0` is written by `../tests/walks.sh YA-ELAB --write`**
 
 ## Names in `code.mm0`
 

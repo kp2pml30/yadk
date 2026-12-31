@@ -9,7 +9,7 @@
 		(prefix (only (model yair raw eight) F) model/yair/raw/eight:)
 		(prefix (only (model yair raw values) F) model/yair/raw/values:)
 		(prefix (only (model yair raw names) F) model/yair/raw/names:))
-	(export F)
+	(export F is-one)
 	(begin
 		(define F (unit "backend/baseline/proof/words"))
 		(import-unit F model/yair/raw/eight:F)
