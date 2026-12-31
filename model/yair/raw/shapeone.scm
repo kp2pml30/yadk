@@ -1,0 +1,20 @@
+(define-library (model yair raw shapeone)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(prefix (only (model yair raw shapecat) F) model/yair/raw/shapecat:))
+	(export F)
+	(begin
+		(define F (unit "model/yair/raw/shapeone"))
+		(import-unit F model/yair/raw/shapecat:F)
+		(theorem F yc_shape_one ((A class)) #"is_set A → yc_valid A ∧ ¬ yc_wex A → yc_shape (bytes_one A) u1"
+			(proof
+				(s #"yc_valid a ∧ ¬ yc_wex a → seq_of (bytes_one a) u1 seq_univ" (La1i (ym_one_seq set_is_set)))
+				(v #"bytes_at (bytes_one a) i b ↔ i = mz ∧ b = a" bytes_oneAt)
+				(e #"b = a → (yc_valid b ∧ ¬ yc_wex b ↔ yc_valid a ∧ ¬ yc_wex a)" (by congr))
+				(n #"¬ yc_wex b → yc_adj (bytes_one a) i b" yc_adj_plain)
+				(h #"yc_valid a ∧ ¬ yc_wex a → bytes_at (bytes_one a) i b → yc_valid b ∧ yc_adj (bytes_one a) i b" (by taut v e n))
+				(g #"yc_valid a ∧ ¬ yc_wex a → yc_shape (bytes_one a) u1" (!! yc_shape_of i b s h))
+				(c #"a = A → ((yc_valid a ∧ ¬ yc_wex a → yc_shape (bytes_one a) u1) ↔ (yc_valid A ∧ ¬ yc_wex A → yc_shape (bytes_one A) u1))" (by congr))
+				(!! eex a (mpbid c (La1i g)))))
+	))
