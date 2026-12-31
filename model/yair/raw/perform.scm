@@ -1,0 +1,36 @@
+(define-library (model yair raw perform)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(prefix (only (model yair raw parts) F) model/yair/raw/parts:))
+	(export F)
+	(begin
+		(define F (unit "model/yair/raw/perform"))
+		(import-unit F model/yair/raw/parts:F)
+		# The action at the cut has an event in the final graph
+		(theorem F yq_perform_at ((bound z a set) (H B wff) (G M W N F S T L O X E D A C class) (i m h set)
+				(ht #"is_set T") (hl #"is_set L") (ho #"is_set O") (hx #"is_set X") (he #"is_set E")
+				(b #"H → yq_ready G M W N F S i m h → bytes_at S i z → z = ym_action (pair T (pair L (pair O (pair X E)))) D A C → bytes_at F i a → ex_kind G a = T → ex_loc G a = L → ex_val G a = X → B"))
+			#"H → yq_ready G M W N F S i m h → pair i (ym_action (pair T (pair L (pair O (pair X E)))) D A C) ∈ S → B"
+			(proof
+				(g #"yq_ready G M W N F S i m h → yq_graph G M W N F" yq_ready_graph)
+				(w #"yq_ready G M W N F S i m h → bytes_at S i z → bytes_at W i z" yq_ready_at)
+				(e #"yq_graph G M W N F → bytes_at W i z → z = ym_action (pair T (pair L (pair O (pair X E)))) D A C → ∃ a (bytes_at F i a ∧ ex_kind G a = T ∧ ex_loc G a = L ∧ ex_ord G a = O ∧ ex_val G a = X ∧ ex_excl G a = E)" (!! yq_label_event a ht hl ho hx he))
+				(r #"H ∧ yq_ready G M W N F S i m h ∧ bytes_at S i z ∧ z = ym_action (pair T (pair L (pair O (pair X E)))) D A C → bytes_at F i a ∧ ex_kind G a = T ∧ ex_loc G a = L ∧ ex_ord G a = O ∧ ex_val G a = X ∧ ex_excl G a = E → B" (by taut b))
+				(k #"H ∧ yq_ready G M W N F S i m h ∧ bytes_at S i z ∧ z = ym_action (pair T (pair L (pair O (pair X E)))) D A C → ∃ a (bytes_at F i a ∧ ex_kind G a = T ∧ ex_loc G a = L ∧ ex_ord G a = O ∧ ex_val G a = X ∧ ex_excl G a = E) → B" (!! opsElim a r))
+				(p #"bytes_at S i z ↔ pair i z ∈ S" yq_pair_at)
+				(c #"z = ym_action (pair T (pair L (pair O (pair X E)))) D A C → (pair i z ∈ S ↔ pair i (ym_action (pair T (pair L (pair O (pair X E)))) D A C) ∈ S)" (by congr))
+				(f #"z = ym_action (pair T (pair L (pair O (pair X E)))) D A C → H → yq_ready G M W N F S i m h → pair i (ym_action (pair T (pair L (pair O (pair X E)))) D A C) ∈ S → B" (by taut g w e k p c))
+				(ax_mp ym_action_set (!! eex z f))))
+		(theorem F yq_perform ((bound i z a set) (H B wff) (G M W N F S I T L O X E D A C class) (m h set)
+				(ht #"is_set T") (hl #"is_set L") (ho #"is_set O") (hx #"is_set X") (he #"is_set E")
+				(b #"H → i = I → yq_ready G M W N F S i m h → bytes_at S i z → z = ym_action (pair T (pair L (pair O (pair X E)))) D A C → bytes_at F i a → ex_kind G a = T → ex_loc G a = L → ex_val G a = X → B"))
+			#"H → yq_ready G M W N F S I m h → pair I (ym_action (pair T (pair L (pair O (pair X E)))) D A C) ∈ S → B"
+			(proof
+				(r #"H ∧ i = I → yq_ready G M W N F S i m h → pair i (ym_action (pair T (pair L (pair O (pair X E)))) D A C) ∈ S → B" (!! yq_perform_at z a ht hl ho hx he (imp b)))
+				(c #"i = I → (pair i (ym_action (pair T (pair L (pair O (pair X E)))) D A C) ∈ S ↔ pair I (ym_action (pair T (pair L (pair O (pair X E)))) D A C) ∈ S)" (by congr))
+				(d #"i = I → (yq_ready G M W N F S i m h ↔ yq_ready G M W N F S I m h)" (by congr))
+				(n #"yq_ready G M W N F S I m h → pNat I" yq_ready_nat)
+				(f #"H ∧ yq_ready G M W N F S I m h → finiteNat i ∧ i = I → pair I (ym_action (pair T (pair L (pair O (pair X E)))) D A C) ∈ S → B" (by taut r c d))
+				(exp (!! opsUseNat i (anwr n) (imp f)))))
+	))
