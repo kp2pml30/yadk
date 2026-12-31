@@ -1,0 +1,30 @@
+import "raw-elf-branchedge.mm0";
+import "raw-elf-jcc.mm0";
+import "../../amd64-baseline/proof/doops.mm0";
+import "../../amd64-baseline/proof/tests.mm0";
+
+--| A test may change the flags and rax without losing any placed name
+theorem rbe_testNow (N V Ls Q g M R K r: class):
+  $ abl_now N V Ls Q g M R K ∧ abl_spare x_rax R r → abl_now N V Ls Q g M r K $;
+
+--| A one falls through and a zero jumps. The selected child keeps the raw edge and its control dependencies
+theorem rbe_cutBranch (G: wff) (W L M N C V Ls Z I J H S D X: class) (s u g d c e t n b i j R K: set) {r p: set}
+  (hs: $ G → s = ym_state g d c e t n b ∧ related (ym_step W L M) s u $)
+  (hi: $ G → b = yb_branch (natv X) i j ∧ rbe_name X $)
+  (hc: $ G → rbe_Chunk V Ls I (bl_test S (sx_bWord X)) J ∧ pNat H $)
+  (ho: $ G → (a64_at V (x_addr J) mz x_escape ∧ a64_at V (x_addr J) u1 cpu_x84) ∧ rbe_Rel V (x_addr J) u2 (x_addr H) $)
+  (ha: $ G → rbe_Code W V L Ls Z i S D (pAdd J (Tb0 (Tb1 u1))) ∧ rbe_Code W V L Ls Z j S D H $)
+  (hr: $ G → abl_regsOk S ∧ abl_now N V Ls (sx_arg1 S) g M R K $)
+  (hw: $ G → sx_isList sxt_Bind D ∧ abl_widths D g $)
+  (hf: $ G → abl_set N V Ls sx_Nil K $)
+  (htrue: $ (G ∧ (((related (ym_step W L M) s u ∧
+    ((s = ym_state g d c e t n b ∧ b = yb_branch (natv X) i j) ∧ yb_at g (natv X) (yb_bv u1) u1)) ∧
+    (u = ym_state g d (union_class c (ym_deps d (natv X))) e t n i ∧ rbe_Code W V L Ls Z i S D (pAdd J (Tb0 (Tb1 u1))))) ∧
+    (abl_regsOk S ∧ (sx_isList sxt_Bind D ∧ abl_widths D g)))) ∧
+    (abl_now N V Ls (sx_arg1 S) g M r K ∧ (abl_set N V Ls sx_Nil K ∧ (pNat p ∧ p = x_addr (pAdd J (Tb0 (Tb1 u1)))))) → abl_go N C p r K $)
+  (hfalse: $ (G ∧ (((related (ym_step W L M) s u ∧
+    ((s = ym_state g d c e t n b ∧ b = yb_branch (natv X) i j) ∧ yb_at g (natv X) (yb_bv u1) mz)) ∧
+    (u = ym_state g d (union_class c (ym_deps d (natv X))) e t n j ∧ rbe_Code W V L Ls Z j S D H)) ∧
+    (abl_regsOk S ∧ (sx_isList sxt_Bind D ∧ abl_widths D g)))) ∧
+    (abl_now N V Ls (sx_arg1 S) g M r K ∧ (abl_set N V Ls sx_Nil K ∧ (pNat p ∧ p = x_addr H))) → abl_go N C p r K $):
+  $ G → abl_go N C (x_addr I) R K $;

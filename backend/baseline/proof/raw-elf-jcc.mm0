@@ -1,0 +1,11 @@
+import "raw-elf-terminal.mm0";
+import "../../amd64-baseline/proof/jccop.mm0";
+
+--| After the test, Jcc either takes the displacement to H or continues six octets past J
+theorem rbe_jcc (G: wff) (N C V J H L O: class) (r k: set) {p: set}
+  (hj: $ G → pNat J $)
+  (ho: $ G → (a64_at V (x_addr J) mz x_escape ∧ a64_at V (x_addr J) u1 O) ∧ rbe_Rel V (x_addr J) u2 (x_addr H) $)
+  (hd: $ G → cpu_taken O (x_reg r x_flags) ∨ cpu_kept O (x_reg r x_flags) $)
+  (ht: $ (G ∧ cpu_taken O (x_reg r x_flags)) ∧ (abl_set N V L sx_Nil k ∧ (pNat p ∧ p = x_addr H)) → abl_go N C p r k $)
+  (hk: $ (G ∧ cpu_kept O (x_reg r x_flags)) ∧ (abl_set N V L sx_Nil k ∧ (pNat p ∧ p = x_addr (pAdd J (Tb0 (Tb1 u1))))) → abl_go N C p r k $):
+  $ G → abl_does N C V J L sx_Nil sx_Nil r k $;

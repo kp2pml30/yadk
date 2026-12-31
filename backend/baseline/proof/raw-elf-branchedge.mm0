@@ -1,0 +1,7 @@
+import "../../../model/yair/raw/bodies.mm0";
+
+--| The selected arm adds the flag dependencies to control and keeps the trace
+theorem rbe_invertBranch (W L M: class) (s u g d c e t n b x i j: set):
+  $ (s = ym_state g d c e t n b ∧ related (ym_step W L M) s u) ∧ b = yb_branch x i j →
+    (yb_at g x (yb_bv u1) u1 ∧ u = ym_state g d (union_class c (ym_deps d x)) e t n i) ∨
+    (yb_at g x (yb_bv u1) mz ∧ u = ym_state g d (union_class c (ym_deps d x)) e t n j) $;
