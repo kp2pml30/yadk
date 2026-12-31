@@ -159,4 +159,109 @@
 				(c #"pAdd p i = a → (pair (pAdd p i) b ∈ M ↔ pair a b ∈ M)" (by congr))
 				(m #"bytes_at M a b ↔ pair a b ∈ M" yq_pair_at)
 				(by taut h j c m)))
+		# Only the bases and sizes of words have to be numbers
+		(def F local yq_regular ((L class) (dummy a p k set)) wff #"∃ a L = ym_octet a ∨ ∃ p ∃ k (L = ym_word p k ∧ (pNat p ∧ pNat k))")
+		(theorem F yq_regular_octet ((G class) (w a set)) #"ex_loc G w = ym_octet a → yq_regular (ex_loc G w)"
+			(proof
+				(i #"ex_loc G w = ym_octet a → ex_loc G w = ym_octet a" Lid)
+				(e #"ex_loc G w = ym_octet a → ∃ b ex_loc G w = ym_octet b" (by exi i a))
+				(r #"∃ b ex_loc G w = ym_octet b ∨ ∃ p ∃ k (ex_loc G w = ym_word p k ∧ (pNat p ∧ pNat k)) → yq_regular (ex_loc G w)" Lid)
+				(by taut e r)))
+		(theorem F yq_regular_word ((G class) (w p k set)) #"ex_loc G w = ym_word p k → pNat p ∧ pNat k → yq_regular (ex_loc G w)"
+			(proof
+				(i #"ex_loc G w = ym_word p k ∧ (pNat p ∧ pNat k) → ex_loc G w = ym_word p k ∧ (pNat p ∧ pNat k)" Lid)
+				(e #"ex_loc G w = ym_word p k ∧ (pNat p ∧ pNat k) → ∃ q ∃ n (ex_loc G w = ym_word q n ∧ (pNat q ∧ pNat n))" (by exi i p k))
+				(r #"∃ b ex_loc G w = ym_octet b ∨ ∃ q ∃ n (ex_loc G w = ym_word q n ∧ (pNat q ∧ pNat n)) → yq_regular (ex_loc G w)" Lid)
+				(by taut e r)))
+		(theorem F yq_regular_set ((L class)) #"yq_regular L → is_set L"
+			(proof
+				(o #"is_set (ym_octet a)" ym_octet_set)
+				(w #"is_set (ym_word p k)" ym_word_set)
+				(c #"L = ym_octet a → (is_set L ↔ is_set (ym_octet a))" (by congr))
+				(d #"L = ym_word p k → (is_set L ↔ is_set (ym_word p k))" (by congr))
+				(f #"L = ym_octet a → is_set L" (by taut o c))
+				(g #"L = ym_word p k ∧ (pNat p ∧ pNat k) → is_set L" (by taut w d))
+				(a1 #"∃ a L = ym_octet a → is_set L" (!! eex a f))
+				(b1 #"∃ p ∃ k (L = ym_word p k ∧ (pNat p ∧ pNat k)) → is_set L" (!! eex p (!! eex k g)))
+				(h #"yq_regular L → ∃ a L = ym_octet a ∨ ∃ p ∃ k (L = ym_word p k ∧ (pNat p ∧ pNat k))" Lid)
+				(by taut h a1 b1)))
+		(theorem F yq_window_bounds ((p k i set)) #"pNat p ∧ pNat k → i ∈ ym_window p k → pNat i ∧ (¬ paLT i p ∧ paLT i (pAdd p k))"
+			(proof
+				(w #"i ∈ ym_window p k ↔ seq_win p k i" yq_window_at)
+				(s #"seq_win p k i → ∃ j (word_below k j ∧ pAdd p j = i)" Lid)
+				(n #"word_below k j → pNat j" (word_belowNat Lid))
+				(l #"word_below k j → paLT j k" anr)
+				(a #"pNat p ∧ pNat j → pNat (pAdd p j)" (sylc pAddNat anl anr))
+				(b #"pNat p ∧ pNat j → ¬ paLT (pAdd p j) p" (by lia))
+				(c #"pNat p ∧ pNat j ∧ pNat k → paLT j k → paLT (pAdd p j) (pAdd p k)" (by lia :cert ((0 1))))
+				(d #"pAdd p j = i → (pNat (pAdd p j) ∧ (¬ paLT (pAdd p j) p ∧ paLT (pAdd p j) (pAdd p k)) ↔ pNat i ∧ (¬ paLT i p ∧ paLT i (pAdd p k)))" (by congr))
+				(f #"pNat p ∧ pNat k → word_below k j ∧ pAdd p j = i → pNat i ∧ (¬ paLT i p ∧ paLT i (pAdd p k))" (by taut n l a b c d))
+				(g #"pNat p ∧ pNat k → ∃ j (word_below k j ∧ pAdd p j = i) → pNat i ∧ (¬ paLT i p ∧ paLT i (pAdd p k))" (!! opsElim j f))
+				(by taut w s g)))
+		(def F local yq_covers ((L class) (i p k set)) wff
+			#"L = ym_word p k ∧ ((pNat p ∧ pNat k) ∧ (pNat i ∧ (¬ paLT i p ∧ paLT i (pAdd p k))))")
+		(theorem F yq_touch_cases ((G class) (i w set) (bound q n set))
+			#"yq_regular (ex_loc G w) ∧ ym_touches G i w → ex_loc G w = ym_octet i ∨ ∃ q ∃ n yq_covers (ex_loc G w) i q n"
+			(proof
+				(h #"yq_regular (ex_loc G w) → ∃ a ex_loc G w = ym_octet a ∨ ∃ p ∃ k (ex_loc G w = ym_word p k ∧ (pNat p ∧ pNat k))" Lid)
+				(t #"ex_loc G w = ym_octet a → (ym_touches G i w ↔ i = a)" yq_touch_octet)
+				(e #"i = a → (ex_loc G w = ym_octet i ↔ ex_loc G w = ym_octet a)" (by congr))
+				(o #"ex_loc G w = ym_octet a → ym_touches G i w → ex_loc G w = ym_octet i" (by taut t e))
+				(o1 #"∃ a ex_loc G w = ym_octet a → ym_touches G i w → ex_loc G w = ym_octet i" (!! eex a o))
+				(r #"ex_loc G w = ym_word p k → (ym_touches G i w ↔ i ∈ ym_window p k)" yq_touch_word)
+				(b #"pNat p ∧ pNat k → i ∈ ym_window p k → pNat i ∧ (¬ paLT i p ∧ paLT i (pAdd p k))" yq_window_bounds)
+				(g #"ym_touches G i w → ex_loc G w = ym_word p k ∧ (pNat p ∧ pNat k) → yq_covers (ex_loc G w) i p k" (by taut r b (yq_covers (ex_loc G w) i p k)))
+				(r1 #"yq_covers (ex_loc G w) i p k → yq_covers (ex_loc G w) i p k" Lid)
+				(j #"yq_covers (ex_loc G w) i p k → ∃ q ∃ n yq_covers (ex_loc G w) i q n" (by exi r1 p k))
+				(m #"ym_touches G i w → ex_loc G w = ym_word p k ∧ (pNat p ∧ pNat k) → ∃ q ∃ n yq_covers (ex_loc G w) i q n" (by taut g j))
+				(u #"ym_touches G i w → ∃ p ∃ k (ex_loc G w = ym_word p k ∧ (pNat p ∧ pNat k)) → ∃ q ∃ n yq_covers (ex_loc G w) i q n" (!! opsElim p (!! opsElim k m)))
+				(by taut h o1 u)))
+		(theorem F yq_mixed_overlap ((L M class) (i p k set))
+			#"(L = ym_octet i ∧ yq_covers M i p k) ∨ (yq_covers L i p k ∧ M = ym_octet i) → ym_overlap L M"
+			(proof
+				(h #"(L = ym_octet i ∧ yq_covers M i p k) ∨ (yq_covers L i p k ∧ M = ym_octet i) → ((L = ym_octet i ∧ M = ym_word p k) ∨ (L = ym_word p k ∧ M = ym_octet i)) ∧ (¬ paLT i p ∧ paLT i (pAdd p k))" (by taut (yq_covers M i p k) (yq_covers L i p k)))
+				(e #"(L = ym_octet i ∧ yq_covers M i p k) ∨ (yq_covers L i p k ∧ M = ym_octet i) → ∃ a ∃ j ∃ b (((L = ym_octet b ∧ M = ym_word a j) ∨ (L = ym_word a j ∧ M = ym_octet b)) ∧ (¬ paLT b a ∧ paLT b (pAdd a j)))" (by exi h p k i))
+				(d #"∃ a ∃ j ∃ b (((L = ym_octet b ∧ M = ym_word a j) ∨ (L = ym_word a j ∧ M = ym_octet b)) ∧ (¬ paLT b a ∧ paLT b (pAdd a j))) ∨ ∃ a ∃ j ∃ b ∃ n ((L = ym_word a j ∧ M = ym_word b n) ∧ (¬ L = M ∧ (paLT a (pAdd b n) ∧ paLT b (pAdd a j)))) → ym_overlap L M" Lid)
+				(by taut d e)))
+		(theorem F yq_word_overlap ((L M class) (i p k q n set))
+			#"yq_covers L i p k ∧ yq_covers M i q n ∧ ¬ L = M → ym_overlap L M"
+			(proof
+				(l #"(pNat p ∧ pNat i ∧ pNat q ∧ pNat n) ∧ (¬ paLT i p ∧ paLT i (pAdd q n)) → paLT p (pAdd q n)" (by lia :cert ((0 1) (1 1))))
+				(r #"(pNat q ∧ pNat i ∧ pNat p ∧ pNat k) ∧ (¬ paLT i q ∧ paLT i (pAdd p k)) → paLT q (pAdd p k)" (by lia :cert ((0 1) (1 1))))
+				(h #"yq_covers L i p k ∧ yq_covers M i q n ∧ ¬ L = M → (L = ym_word p k ∧ M = ym_word q n) ∧ (¬ L = M ∧ (paLT p (pAdd q n) ∧ paLT q (pAdd p k)))" (by taut l r (yq_covers L i p k) (yq_covers M i q n)))
+				(e #"yq_covers L i p k ∧ yq_covers M i q n ∧ ¬ L = M → ∃ a ∃ j ∃ b ∃ m ((L = ym_word a j ∧ M = ym_word b m) ∧ (¬ L = M ∧ (paLT a (pAdd b m) ∧ paLT b (pAdd a j))))" (by exi h p k q n))
+				(d #"∃ a ∃ j ∃ b (((L = ym_octet b ∧ M = ym_word a j) ∨ (L = ym_word a j ∧ M = ym_octet b)) ∧ (¬ paLT b a ∧ paLT b (pAdd a j))) ∨ ∃ a ∃ j ∃ b ∃ m ((L = ym_word a j ∧ M = ym_word b m) ∧ (¬ L = M ∧ (paLT a (pAdd b m) ∧ paLT b (pAdd a j)))) → ym_overlap L M" Lid)
+				(by taut d e)))
+		(theorem F yq_covers_overlap ((L M class) (i set) (bound p k q n set))
+			#"(L = ym_octet i ∨ ∃ p ∃ k yq_covers L i p k) ∧ (M = ym_octet i ∨ ∃ q ∃ n yq_covers M i q n) → ¬ L = M → ym_overlap L M"
+			(proof
+				(s #"L = ym_octet i → M = ym_octet i → L = M" (exp (mEqTrd anl (opsSym anr))))
+				(m #"(L = ym_octet i ∧ yq_covers M i p k) ∨ (yq_covers L i p k ∧ M = ym_octet i) → ym_overlap L M" yq_mixed_overlap)
+				(m1 #"(L = ym_octet i ∧ yq_covers M i q n) ∨ (yq_covers L i q n ∧ M = ym_octet i) → ym_overlap L M" yq_mixed_overlap)
+				(l #"yq_covers M i q n → L = ym_octet i → ym_overlap L M" (by taut m1))
+				(r #"yq_covers L i p k → M = ym_octet i → ym_overlap L M" (by taut m))
+				(l1 #"∃ q ∃ n yq_covers M i q n → L = ym_octet i → ym_overlap L M" (!! eex q (!! eex n l)))
+				(r1 #"∃ p ∃ k yq_covers L i p k → M = ym_octet i → ym_overlap L M" (!! eex p (!! eex k r)))
+				(w #"yq_covers L i p k ∧ yq_covers M i q n ∧ ¬ L = M → ym_overlap L M" yq_word_overlap)
+				(w1 #"yq_covers L i p k → yq_covers M i q n → ¬ L = M → ym_overlap L M" (by taut w))
+				(w2 #"∃ p ∃ k yq_covers L i p k → ∃ q ∃ n yq_covers M i q n → ¬ L = M → ym_overlap L M" (!! eex p (!! eex k (!! opsElim q (!! opsElim n w1)))))
+				(by taut s l1 r1 w2)))
+		(theorem F yq_shared ((L M class)) #"is_set L ∧ is_set M → ym_overlap L M → related ym_shared L M"
+			(proof
+				(c #"x = l ∧ y = m → (ym_overlap x y ↔ ym_overlap l m)" (by congr))
+				(h #"related ym_shared l m ↔ ym_overlap l m" (!! related_relation x y c))
+				(a #"l = L ∧ m = M → (ym_overlap l m ↔ ym_overlap L M)" (by congr))
+				(b #"l = L ∧ m = M → (related ym_shared l m ↔ related ym_shared L M)" (by congr))
+				(g #"l = L ∧ m = M → ym_overlap L M → related ym_shared L M" (by taut h a b))
+				(imp (!! eex l (!! opsElim m (exp g))))))
+		(theorem F yq_touch_overlap ((G class) (w r i set))
+			#"(yq_regular (ex_loc G w) ∧ yq_regular (ex_loc G r)) ∧ (ym_touches G i w ∧ ym_touches G i r) → ¬ ex_loc G w = ex_loc G r → raw_overlap ym_shared (ex_loc G w) (ex_loc G r)"
+			(proof
+				(a #"yq_regular (ex_loc G w) ∧ ym_touches G i w → ex_loc G w = ym_octet i ∨ ∃ p ∃ k yq_covers (ex_loc G w) i p k" (!! yq_touch_cases p k))
+				(b #"yq_regular (ex_loc G r) ∧ ym_touches G i r → ex_loc G r = ym_octet i ∨ ∃ q ∃ n yq_covers (ex_loc G r) i q n" (!! yq_touch_cases q n))
+				(h #"(ex_loc G w = ym_octet i ∨ ∃ p ∃ k yq_covers (ex_loc G w) i p k) ∧ (ex_loc G r = ym_octet i ∨ ∃ q ∃ n yq_covers (ex_loc G r) i q n) → ¬ ex_loc G w = ex_loc G r → ym_overlap (ex_loc G w) (ex_loc G r)" (!! yq_covers_overlap p k q n))
+				(l #"yq_regular (ex_loc G w) → is_set (ex_loc G w)" yq_regular_set)
+				(m #"yq_regular (ex_loc G r) → is_set (ex_loc G r)" yq_regular_set)
+				(s #"is_set (ex_loc G w) ∧ is_set (ex_loc G r) → ym_overlap (ex_loc G w) (ex_loc G r) → related ym_shared (ex_loc G w) (ex_loc G r)" yq_shared)
+				(by taut a b h l m s (raw_overlap ym_shared (ex_loc G w) (ex_loc G r)))))
 	))
