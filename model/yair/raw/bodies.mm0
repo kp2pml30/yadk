@@ -1,5 +1,5 @@
 import "alone.mm0";
-import "octets.mm0";
+import "leword.mm0";
 import "deps.mm0";
 
 --| Partial correctness of programs of blocks with 1 thread, `yq_step`, by an invariant at the starts of blocks. No theorem here says that a program ends
@@ -37,3 +37,16 @@ def yi_does (S M H J N Q: class) (.x .y: set): wff = $ ∃ x ∃ y ((x = pair mz
 --| For each block and each member of `I` at it, with values of the types of its parameters, its body is as `yi_body` says
 def yi_program (P L I F: class) (.b .k .a .m .h: set): wff = $ ∀ b ∀ k ∀ a ∀ m ∀ h (
   pr b (pr (yb_types a) k) ∈ P ∧ pair b (pair a (pair m h)) ∈ I → yi_body P L I F a k m h) $;
+
+--| Soundness: from a start that is in `I`, no state that is reached is stuck or wrong
+theorem yi_safe (P L I F B M: class) (s m h: set): $
+  (yi_program P L I F ∧ (is_set B ∧ (is_set M ∧ yi_memory M))) ∧ pair B (pair empty_class (pair M mz)) ∈ I →
+  yq_at P L B M s m h → ¬ ym_stuck P L m s ∧ ¬ ym_wrong s $;
+--| A thread that has ended did so by an exit whose status, memory and trace before it are in `F`
+theorem yi_exits (P L I F B M: class) (g d c e t n s m h: set) {z y: set}: $
+  (yi_program P L I F ∧ (is_set B ∧ (is_set M ∧ yi_memory M))) ∧ pair B (pair empty_class (pair M mz)) ∈ I →
+  yq_at P L B M s m h ∧ s = ym_state g d c e t n mz → ∃ z ∃ y (h = pr (linux_amd64_exitEvent z) y ∧ pair z (pair m y) ∈ F) $;
+--| Consequence
+theorem yi_more (P L I J F E G K M H: class): $ I ⊆ J ∧ F ⊆ E → yi_body P L I F G K M H → yi_body P L J E G K M H $;
+--| The names and the memory count only by their members
+theorem yi_equal (P L I F G A K M N H: class): $ G = A ∧ M = N → (yi_body P L I F G K M H ↔ yi_body P L I F A K N H) $;

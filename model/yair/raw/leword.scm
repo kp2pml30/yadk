@@ -1,5 +1,5 @@
 # The octets of a word tell it. The lemmas are those of `bottom/access`, which can't be imported while it isn't proved
-(define-library (model yair raw octets)
+(define-library (model yair raw leword)
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
@@ -11,7 +11,7 @@
 		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:))
 	(export F)
 	(begin
-		(define F (unit "model/yair/raw/octets"))
+		(define F (unit "model/yair/raw/leword"))
 		(import-unit F model/yair/raw/deps:F)
 		(import-unit F logic/seq/ops:F)
 		(import-unit F logic/word/pow:F)
