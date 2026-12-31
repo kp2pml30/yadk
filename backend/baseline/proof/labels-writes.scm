@@ -124,6 +124,7 @@
 		(define F (field-same F "out" "blf_out" 12664))
 		(define F (field-same F "bias" "blf_bias" 12688))
 		(define F (field-same F "blocks" "blf_blocks" 12488))
+		(define F (field-same F "frame" "blf_emit_label_frame" 15688))
 		(define (entry-steps q)
 			`(,@ly-facts (nl "pNat l → pNat u8 → pNat (pMul l u8)" pMulNat) (al "pNat C → pNat (pMul l u8) → pNat (pAdd C (pMul l u8))" pAddNat)
 				,@(field-low "blf_pos" fpos) ,@(field-nats "blf_pos")
