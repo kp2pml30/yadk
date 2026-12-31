@@ -49,6 +49,15 @@ theorem yk_until_in (P L I E Q: class): $ yk_until P L I E Q ⊆ union_class I Q
 theorem yk_until_by (P L K W I E Q: class): $ (yk_part P L K K yk_all ∧ W ⊆ I) ∧ yk_part P L (inter_class K W) (yk_until P L I E (union_class W Q)) E →
   inter_class K (yk_until P L I E (union_class W Q)) ⊆ yk_until P L I E Q $;
 theorem yk_until_more (P L I J F E Q R: class): $ (I ⊆ J ∧ F ⊆ E) ∧ Q ⊆ R → yk_until P L I F Q ⊆ yk_until P L J E R $;
+--| Calls one behind the other, and a tail of a procedure behind a call in it
+theorem yk_until_then (P L I J E Q: class): $ I ⊆ J → yk_until P L I E (yk_until P L J E Q) ⊆ yk_until P L J E Q $;
+--| A block of a procedure, for those without loops: its body goes to blocks that are done already, as walks say it
+theorem yk_until_block (P L I E Q B A M H S K: class) (hb: $ is_set B $) (ha: $ is_set A $) (hs: $ is_set S $) (hk: $ is_set K $):
+  $ is_set M ∧ is_set H → ((yi_env P ∧ pr B (pr S K) ∈ P) ∧ pair B (pair A (pair M H)) ∈ I) ∧ (yi_env A ∧ yi_memory M → yk_body P L (yk_until P L I E Q) E A K M H) →
+    pair B (pair A (pair M H)) ∈ yk_until P L I E Q $;
+theorem yk_calls_by (P L I E B C: class) (D: wff) {x y: set} (h: $ D → x ∈ B → x ∈ yk_until P L I E {y | pair x y ∈ C} $): $ D → yk_calls P L I E B C $;
+--| The rule for a call: by the contract it is enough that `J` holds where the call returns
+theorem yk_calls_use (P L I E B C J: class) (x: set) {y: set}: $ yk_calls P L I E B C → x ∈ B ∧ ∀ y (pair x y ∈ C → y ∈ J) → x ∈ yk_until P L I E J $;
 theorem yk_until_part (P L I J E K: class): $ yk_part P L (inter_class K J) (yk_until P L I E J) E →
   yk_part P L (inter_class K (yk_until P L I E J)) (yk_until P L I E J) E $;
 --| The program: `J` says what holds at the blocks that are in no procedure, `N` which states are inside of one, and a block may go to a call that returns to `J`
