@@ -1,0 +1,56 @@
+import "contracts.mm0";
+
+--| `evict`, `take` and `given` whole: contracts as in `contracts.mm0`, of words and memories alone
+def rl_2 (A B: class): class = $ sxd_from1 (sxd_cons (yp_word A) (sxd_cons (yp_word B) mz)) $;
+def rl_3 (A B C: class): class = $ sxd_from1 (sxd_cons (yp_word A) (sxd_cons (yp_word B) (sxd_cons (yp_word C) mz))) $;
+--| What `about` says of the name `X`: its kind in the low 8 bits and its width above them, those of a cell if it is of another generation
+def rl_about (M A X: class): class = $ ws_if (yw_lshr u40 u10 (yw_get M (yp_place_of A X)) = yp_field M A blf_gen) (yw_trunc u40 u10 (yw_get M (yp_place_of A X))) mz $;
+--| The register and the name of the ring's entry `S`
+def rl_reg (S: class): class = $ yw_lshr u40 (Tb0 (Tb0 (Tb1 u1))) S $;
+def rl_name (S: class): class = $ yw_trunc u40 (Tb0 (Tb0 (Tb1 u1))) S $;
+
+--| What the procedures here need of the memory: the arena, `K` octets of the output, and in an open arm `C` octets of `changes`, all apart.
+--| A store of the output is of 8 octets, so `K` counts those behind the last one too
+def rl_can (M A K C: class): wff = $ (ya_area M A blc_size_arena ∧ (ya_area M (yp_field M A blf_pos) K ∧ ya_apart (yp_field M A blf_pos) K A blc_size_arena)) ∧
+  (yp_open M A → (ya_area M (yp_field M A blf_change) C ∧ ya_apart (yp_field M A blf_change) C A blc_size_arena) ∧ ya_apart (yp_field M A blf_pos) K (yp_field M A blf_change) C) $;
+
+--| The name of `S` went to its cell, if it was still in the register of `S`
+def rl_spilled (M A S: class): wff = $ yp_in_register M A (rl_about M A (rl_name S)) (rl_reg S) (rl_name S) $;
+def rl_evicted (M N A S: class) (.m: set): wff = $
+  (rl_spilled M A S ∧ ∃ m (yp_emitted M m A (yp_store_cell (rl_reg S) (rl_name S)) ∧
+    yp_assigned m N A (yp_place_of A (rl_name S)) (yp_no_register M A (rl_about M A (rl_name S))) mz)) ∨ (¬ rl_spilled M A S ∧ N = M) $;
+def rl_evict_in: class = $ union_class (yp_in bln_evict) yp_evict_in $;
+theorem rl_evict (D: wff) (P L E J M H A S B: class) {m n: set} (has: $ blb_has P $) (l: $ D → yw_links P L ∧ yw_alone L $) (hm: $ D → is_set M ∧ is_set H $)
+  (c: $ D → rl_can M A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) $) (b: $ D → yb_bits u40 S $) (t: $ D → yp_returns P L M A blf_evict_frame B $)
+  (h: $ D ∧ rl_evicted M n A S → yp_at B (yp_1 A) n H ∈ J $):
+  $ D → yp_at bln_evict (rl_2 A S) M H ∈ yk_until P L rl_evict_in E J $;
+
+--| What stays, by windows of the arena: all addresses out of it, and what `assign` at `X` and `evict` write
+def rl_outer (A: class) (.a: set): class = $ {a | paLT a A ∨ ¬ paLT a (pAdd A blc_size_arena)} $;
+def rl_assign_writes (A X: class): class = $ union_class (ym_window X u10) (union_class (ym_window (pAdd A blf_change) u8) (rl_outer A)) $;
+def rl_evict_writes (A X: class): class = $ union_class (ym_window (pAdd A blf_assign_frame) u8) (union_class (ym_window (pAdd A blf_pos) u8) (rl_assign_writes A X)) $;
+
+--| `take`: the register of the ring's first entry, which was freed. `m` is the memory with the return address of `evict`
+def rl_returns_2 (P L M A N B: class): wff = $ yw_target P L (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) B (yp_field M A N) $;
+def rl_first (M A: class): class = $ yw_get M (pAdd (pAdd A blf_ring) (pMul (yp_field M A blf_head) u8)) $;
+def rl_taken (M N A: class) (.m: set): wff = $ ∃ m ((yi_memory m ∧ ya_same_but M m (ym_window (pAdd A blf_evict_frame) u10)) ∧ rl_evicted m N A (rl_first M A)) $;
+def rl_take_in: class = $ union_class rl_evict_in (union_class (yp_in bln_take) (yp_in bln_take_13)) $;
+theorem rl_take (D: wff) (P L E J M H A B: class) {m n u x1 x2 w: set} (has: $ blb_has P $) (l: $ D → yw_links P L ∧ yw_alone L $) (hm: $ D → is_set M ∧ is_set H $)
+  (c: $ D → rl_can M A u8 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) $) (r: $ D → paLT (yp_field M A blf_head) (Tb0 (Tb0 (Tb1 u1))) $)
+  (t: $ D → rl_returns_2 P L M A blf_take_frame B $) (h: $ D ∧ rl_taken M n A → yp_at B (rl_2 A (rl_reg (rl_first M A))) n H ∈ J $):
+  $ D → yp_at bln_take (yp_1 A) M H ∈ yk_until P L rl_take_in E J $;
+
+--| `given`: the register of the ring's first entry has the name `X`, of `W` bits, and its entry is the last one then
+def rl_entry (S X: class): class = $ yw_add u40 (yw_shl u40 (Tb0 (Tb0 (Tb1 u1))) (rl_reg S)) X $;
+def rl_next (H: class): class = $ ws_if (H = Tb1 (Tb1 u2)) mz (pAdd H u1) $;
+def rl_what (M A W: class): class = $ yw_add u40 (yw_add u40 (yw_shl u40 u8 W) u1) (yw_shl u40 u10 (yp_field M A blf_gen)) $;
+def rl_ring_at (M A: class): class = $ pAdd (pAdd A blf_ring) (pMul (yp_field M A blf_head) u8) $;
+def rl_turned (M N A X: class): wff = $
+  (yi_memory N ∧ ya_same_but M N (union_class (ym_window (rl_ring_at M A) u8) (union_class (ym_window (pAdd A blf_head) u8) (ym_window (pAdd A blf_assign_frame) u8)))) ∧
+  (ya_word N (rl_ring_at M A) u8 (rl_entry (rl_first M A) X) ∧ ya_word N (pAdd A blf_head) u8 (rl_next (yp_field M A blf_head))) $;
+def rl_given_to (M N A X W: class) (.m: set): wff = $ ∃ m (rl_turned M m A X ∧ yp_assigned m N A (yp_place_of A X) (rl_what M A W) (rl_reg (rl_first M A))) $;
+def rl_given_in: class = $ union_class yp_assign_in (union_class (yp_in bln_given) (union_class (yp_in bln_given_41) (yp_in bln_given_36))) $;
+theorem rl_given (D: wff) (P L E J M H A X W K B: class) {m n u w x1 x2: set} (has: $ blb_has P $) (l: $ D → yw_links P L ∧ yw_alone L $) (hm: $ D → is_set M ∧ is_set H $)
+  (c: $ D → rl_can M A K (Tb0 (Tb0 (Tb0 (Tb1 u1)))) $) (r: $ D → paLT (yp_field M A blf_head) (Tb0 (Tb0 (Tb1 u1))) $) (x: $ D → yb_bits u40 X ∧ paLT X u1000 $) (b: $ D → yb_bits u40 W $)
+  (t: $ D → yp_returns P L M A blf_given_frame B $) (h: $ D ∧ rl_given_to M n A X W → yp_at B (yp_1 A) n H ∈ J $):
+  $ D → yp_at bln_given (rl_3 A X W) M H ∈ yk_until P L rl_given_in E J $;
