@@ -1,0 +1,7 @@
+import "raw-elf-rules.mm0";
+
+theorem rbe_mono (W E L Ls Z: class): $ sx_mono (rbe_Rules W E L Ls Z) $;
+--| Every derived node has a rule whose premises are themselves derived
+theorem rbe_unroll (W E L Ls Z X: class) {k s d i: set}:
+  $ sx_ind (rbe_Rules W E L Ls Z) X → ∃ k ∃ s ∃ d ∃ i (
+    (X = rbe_node k s d i ∧ rbe_head E s d i) ∧ rbe_cases W E L Ls Z (rbe_Derived W E L Ls Z) k s d i) $;
