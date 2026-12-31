@@ -1,0 +1,20 @@
+import "linear.mm0";
+
+--| What a walk needs of the state at the start of a block
+--| The octets of `M` from `X` to `Y` are there
+def yv_piece (M X Y: class) (.n: set): wff = $ ∃ n (ya_area M X n ∧ pAdd X n = Y) $;
+theorem yv_piece_whole (Q: wff) (M X N Y: class) (n: $ pNat N $) (h: $ Q → ya_area M X N $) (e: $ Q → pAdd X N = Y $): $ Q → yv_piece M X Y $;
+theorem yv_piece_in (Q: wff) (M X Y R K: class) (c: $ pNat K $) (h: $ Q → yv_piece M X Y $) (r: $ Q → pNat R $) (l: $ Q → ¬ paLT R X $) (u: $ Q → ¬ paLT Y (pAdd R K) $): $ Q → ya_area M R K $;
+theorem yv_piece_same (Q: wff) (M N S X Y: class) (s: $ Q → ya_same_but M N S $) (h: $ Q → yv_piece M X Y $): $ Q → yv_piece N X Y $;
+theorem yv_apart_below (Q: wff) (P K R L: class) (k: $ pNat K $) (l: $ pNat L $) (p: $ Q → pNat P $) (r: $ Q → pNat R $) (h: $ Q → ¬ paLT R (pAdd P K) $): $ Q → ya_apart P K R L $;
+theorem yv_apart_above (Q: wff) (P K R L: class) (k: $ pNat K $) (l: $ pNat L $) (p: $ Q → pNat P $) (r: $ Q → pNat R $) (h: $ Q → ¬ paLT P (pAdd R L) $): $ Q → ya_apart P K R L $;
+
+--| The word at an address: that of a store, or as before one elsewhere
+theorem yv_get_word (Q: wff) (M R V: class) (m: $ Q → yi_memory M $) (a: $ Q → ya_area M R u8 $) (w: $ Q → ya_word M R u8 V $): $ Q → yw_get M R = V $;
+theorem yv_get_same (Q: wff) (M N S R: class) (m: $ Q → yi_memory M $) (n: $ Q → yi_memory N $) (s: $ Q → ya_same_but M N S $) (a: $ Q → ya_area M R u8 $) (o: $ Q → ya_out S R u8 $): $ Q → yw_get N R = yw_get M R $;
+theorem yv_word_is (Q: wff) (M R V W: class) (e: $ Q → V = W $) (h: $ Q → ya_word M R u8 V $): $ Q → ya_word M R u8 W $;
+
+--| Words as sums: a shift that loses nothing, and a word of memory, whose address becomes a sum too
+theorem yv_word_shl (Q: wff) (W K C A U X Y Z: class) (u: $ pNat U $) (p: $ pow2 W = ms U $) (k: $ pNat K $) (c: $ pow2 K = C $) (z: $ yl_sum X U Z $)
+  (a: $ Q → yb_bits W A $) (s: $ Q → yl_is (pMul A C) X Y $) (h: $ Q → yl_le Y Z $): $ Q → yl_is (yw_shl W K A) X Y $;
+theorem yv_is_get (Q: wff) (M R S: class) (r: $ Q → yl_is R mz S $) (b: $ Q → yb_bits u40 (yw_get M R) $): $ Q → yl_is (yw_get M R) mz (yl_m u1 (yw_get M S) mz) $;
