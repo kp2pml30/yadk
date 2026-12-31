@@ -1,0 +1,10 @@
+import "raw-elf-realize.mm0";
+
+--| A stuck or wrong thread witnesses undefined behaviour of its run
+theorem rbe_threadSafe (P T M: class) (l g t b s: set):
+  $ (yb_layout P l ∧ ¬ ym_ub P T M) ∧ pair t b ∈ T →
+    ym_runs P l T M g ∧ ym_thread_at P l (ym_ever g M) g t b s →
+    ¬ ym_stuck P l (ym_ever g M) s ∧ ¬ ym_wrong s $;
+theorem rbe_notWrong (P M: class) (l t b s m h: set) (hm: $ is_set M $):
+  $ ym_wf P (adjoin_class empty_class (pair t b)) M ∧ yb_layout P l ∧ ¬ ym_ub P (adjoin_class empty_class (pair t b)) M →
+    yq_at P l b M s m h → ¬ ym_wrong s $;

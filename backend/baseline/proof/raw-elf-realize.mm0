@@ -1,0 +1,7 @@
+import "raw-elf-endpoint.mm0";
+
+--| The run fits the log and count of this very state
+theorem rbe_realize (P M: class) (l t b s m h a d c e w n k: set) {g f: set} (hm: $ is_set M $):
+  $ ym_wf P (adjoin_class empty_class (pair t b)) M ∧ yb_layout P l ∧ ¬ ym_ub P (adjoin_class empty_class (pair t b)) M →
+    yq_at P l b M s m h ∧ s = ym_state a d c e w n k →
+    ∃ g ∃ f (ym_runs P l (adjoin_class empty_class (pair t b)) M g ∧ ym_thread_at P l (ym_ever g M) g t b s ∧ ym_fits g t w n f) $;
