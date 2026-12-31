@@ -1,0 +1,34 @@
+import "sequential.mm0";
+import "bodies.mm0";
+import "../../endless.mm0";
+
+--| What `refines` carries over from a program to what is made of it. Several refinements, one after the other, are 1 by `refines_trans`, or by those here
+
+--| After no history anything at all may happen. `traces` has undefined behaviour as that
+def yk_sure (T: class) (.h .e: set): wff = $ ∀ h ¬ ∀ e pr e h ∈ T $;
+theorem yk_sure_refines (T S: class): $ refines T S → yk_sure S → yk_sure T $;
+--| Then no state that a run reaches is undefined
+theorem yk_sure_defined (I T: class) (a s h x y n: set): $ yk_sure (traces I T) →
+  (a ∈ I ∧ (x = pr a mz ∧ y = pr s h)) ∧ foldVal x (run_step T) n y → ¬ run_ub T s $;
+--| At most 1 history of `T` is one of `R`, such as those with some input that end in an exit
+def yk_one (R T: class) (.g .h: set): wff = $ ∀ g ∀ h ((g ∈ T ∧ g ∈ R) ∧ (h ∈ T ∧ h ∈ R) → g = h) $;
+theorem yk_one_refines (R T S: class): $ refines T S → yk_one R S → yk_one R T $;
+
+--| After the history `h` the machine `S` from `I` may run on forever and in silence
+def yk_silent (I S: class) (h .a .x .y .s .n .b .c: set): wff = $ ∃ a ∃ x ∃ y ∃ s ∃ n (
+  (((a ∈ I ∧ x = pr a mz) ∧ (y = pr s h ∧ foldVal x (run_step S) n y)) ∧ run_endless (relationClass b c (pr b (pr mz c) ∈ S)) s)) $;
+--| What has to be proved beside `refines` for halting: `T` does so only where `S` does
+def yk_ends (I T J S: class) (.h: set): wff = $ ∀ h (yk_silent I T h → yk_silent J S h) $;
+theorem yk_ends_silent (I T J S: class) (h: set): $ yk_ends I T J S → ¬ yk_silent J S h → ¬ yk_silent I T h $;
+theorem yk_ends_trans (I T J S K R: class): $ yk_ends I T J S → yk_ends J S K R → yk_ends I T K R $;
+
+--| The raw program `Q` with the threads `U` and the memory `N` refines `P` with `T` and `M`. `ym_traces` hasn't undefined behaviour, so `ym_ub` is beside it
+def yk_refines (Q U N P T M: class): wff = $ ¬ ym_ub P T M → ¬ ym_ub Q U N ∧ refines (ym_traces Q U N) (ym_traces P T M) $;
+theorem yk_refines_id (P T M: class): $ yk_refines P T M P T M $;
+theorem yk_refines_trans (Q U N P T M O V H: class): $ yk_refines Q U N P T M → yk_refines P T M O V H → yk_refines Q U N O V H $;
+theorem yk_refines_one (R Q U N P T M: class): $ yk_refines Q U N P T M → ¬ ym_ub P T M → yk_one R (ym_traces P T M) → yk_one R (ym_traces Q U N) $;
+--| With 1 thread each sequential run of `Q` has the trace of one of `P`
+theorem yk_refines_alone (Q N P M: class) (u c t b h: set) {l s m: set} (hn: $ is_set N $) (hm: $ is_set M $):
+  $ (ym_wf Q (adjoin_class empty_class (pair u c)) N ∧ ym_wf P (adjoin_class empty_class (pair t b)) M) ∧ ¬ ym_ub P (adjoin_class empty_class (pair t b)) M →
+    yk_refines Q (adjoin_class empty_class (pair u c)) N P (adjoin_class empty_class (pair t b)) M →
+    ∃ l ∃ s ∃ m (yb_layout Q l ∧ yq_at Q l c N s m h) → ∃ l ∃ s ∃ m (yb_layout P l ∧ yq_at P l b M s m h) $;
