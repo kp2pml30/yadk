@@ -10,8 +10,21 @@ In `NAME.mm0` is what each unit defines and proves
 | `graph` | `co_rt G H`, the real-time order by a happens-before `H`; `co_linearizable G H D I` |
 | `progress` | `co_runs X`, `never_stuck X`, `wait_free_bounded X`, `wait_free X`, `lock_free X`, `obstruction_free X` |
 | `queue` | A FIFO queue as a specification: `queue_spec`, from the state `bytes_empty`; the calls `q_enq v` and `q_deq`, the results `q_unit`, `q_empty` and `q_some v` |
+| `tests/msqueue` | The Michael-Scott queue as a litmus test, gate `msqueue`: 2 graphs of raw memory, written out, of 1 `enq 5` and 1 `deq` that run at once. `msq_pair`, 19 events, where `deq` gets 5, and `msq_empty`, 16 events, where it finds the queue empty. `msq_op`, `msq_call`, `msq_ret` put the marking. Of each graph: its shape (`msq_pair_reads`, `msq_pair_orders`, `msq_pair_values`, `msq_pair_operations`, `msq_pair_calls`), `msq_pair_allowed`, `msq_pair_no_reuse`, `msq_pair_wf`, `msq_pair_linearizable`, and the same with `msq_empty` |
 
-`elab/corpus/check.sh --test concurrent` proves all of them, by `tests/concurrent`
+`elab/corpus/check.sh --test concurrent` proves the first 5, by `tests/concurrent`
+
+## The Michael-Scott Queue as a Litmus Test
+
+`tests/msqueue` has no program and no proof of the algorithm: it has 2 runs of it, as graphs, and says that the definitions here and raw memory
+allow what the algorithm relies on. The thread 1 writes the new node, links it by an update of the next of the last node, and moves the tail by
+an update; the 2 writes of the updates are `rel`. Each load of both threads is `rlx`. In `msq_pair` the thread 2 reads the tail and the next of the
+dummy node from these updates and then the value of the new node through the address that it has read: happens-before orders nothing between the
+2 threads, and the publication condition of `raw` is what makes the value 5 the only one that this read can get. The graph is linearizable as
+`enq 5`, `deq`; `msq_empty`, where the thread 2 reads only init writes, as `deq`, `enq 5`.
+The graphs are checked by `litmus-graph` of `model/memory/litmus/eval`, which takes the marking as fields that it puts and doesn't read.
+No 2 locations overlap, so `raw_reuse` is stated with the empty class.
+The only dependencies are those of the addresses, and the control dependency from the read of the next in the thread 1, which `imm_wf` closes under `po`
 
 ## Linearizability
 
