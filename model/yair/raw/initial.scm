@@ -104,4 +104,55 @@
 			'(!! yc_initial_case a k (yc_other yq_octet_no_space) (yc_other yq_word_no_space) anr (yc_apart yq_space_no_io)))
 		(theorem F yc_io_initial ((M X class)) #"yc_initial M ym_io X → X = mz"
 			'(!! yc_initial_case a k (yc_other yq_octet_no_io) (yc_other yq_word_no_io) (yc_other yq_space_no_io) anr))
+		(theorem F yc_initial_typed ((M L X class)) #"yc_initial M L X → yc_typed L X"
+			(proof
+				(o #"L = ym_octet a ∧ yc_byte M a X → L = ym_octet a ∧ (pNat X ∧ paLT X word_mod8)" (iand anl anrl))
+				(w #"L = ym_word a k ∧ yc_word M a k X → L = ym_word a k ∧ ((pNat a ∧ pNat k) ∧ yb_bits (pMul u8 k) X)" (iand anl (iand anrl (Lsyl anrl anr))))
+				(ax_mp tru (orimd (orimd (orimd (La1i (!! eximi a o)) (La1i (!! eximi a (!! eximi k w)))) (La1i anl)) (La1i anl)))))
+		(theorem F yc_initial_first ((P T M L class) (v set)) #"ym_wf P T M → yc_initial M L v → yq_first M L v"
+			(proof
+				(o #"L = ym_octet a ∧ yc_byte M a v → L = ym_octet a ∧ (bytes_at M a v ∨ (¬ value_defined M a ∧ word_below word_mod8 v))" (iand anl (Lsyl yc_byte_first anr)))
+				(w #"ym_wf P T M → yc_word M a k v → yq_agrees M a k v" yc_word_agrees)
+				(b #"yc_word M a k v → yb_bits (pMul u8 k) v" anrl)
+				(f #"ym_wf P T M → L = ym_word a k ∧ yc_word M a k v → L = ym_word a k ∧ yb_bits (pMul u8 k) v ∧ yq_agrees M a k v" (by taut b w))
+				(orim1d (orim1d (orimd (La1i (!! eximi a o)) (!! eximd a (!! eximd k f)))))))
+		(theorem F yc_initial_one ((M L X Y class)) #"yc_initial M L X → yc_initial M L Y → X = Y"
+			(proof
+				(co #"L = ym_octet a → (yc_initial M L Y ↔ yc_initial M (ym_octet a) Y)" (by congr))
+				(cw #"L = ym_word a k → (yc_initial M L Y ↔ yc_initial M (ym_word a k) Y)" (by congr))
+				(cs #"L = ym_space → (yc_initial M L Y ↔ yc_initial M ym_space Y)" (by congr))
+				(ci #"L = ym_io → (yc_initial M L Y ↔ yc_initial M ym_io Y)" (by congr))
+				(bo #"yc_initial M (ym_octet a) Y → yc_byte M a Y" yc_octet_initial)
+				(bw #"yc_initial M (ym_word a k) Y → yc_word M a k Y" yc_word_initial)
+				(bs #"yc_initial M ym_space Y → Y = ym_domain M" yc_space_initial)
+				(bi #"yc_initial M ym_io Y → Y = mz" yc_io_initial)
+				(uo #"yc_byte M a X → yc_byte M a Y → X = Y" yc_byte_one)
+				(uw #"yc_word M a k X → yc_word M a k Y → X = Y" yc_word_one)
+				(us #"X = ym_domain M → Y = ym_domain M → X = Y" Teqtr4)
+				(ui #"X = mz → Y = mz → X = Y" Teqtr4)
+				(!! yc_initial_case a k (by taut co bo uo) (by taut cw bw uw) (by taut cs bs us) (by taut ci bi ui))))
+		# A typed read supplies the width bound for packing a word
+		(def F local yc_has_initial ((M L class) (dummy x set)) wff #"∃ x yc_initial M L x")
+		(theorem F yc_initial_some ((P T M L Y class) (bound x set))
+			#"ym_wf P T M → yc_typed L Y → ∃ x yc_initial M L x"
+			(proof
+				(o #"ym_wf P T M → yc_has_initial M (ym_octet a)" (Lsyl (!! eximi x yc_initial_octet) (!! yc_byte_some x)))
+				(w #"ym_wf P T M → pNat a ∧ pNat k → yb_bits (pMul u8 k) Y → ∃ x yc_word M a k x" (!! yc_word_some x))
+				(b #"∃ x yc_word M a k x → yc_has_initial M (ym_word a k)" (!! eximi x yc_initial_word))
+				(cs #"x = ym_domain M → (yc_initial M ym_space x ↔ yc_initial M ym_space (ym_domain M))" (by congr))
+				(ci #"x = mz → (yc_initial M ym_io x ↔ yc_initial M ym_io mz)" (by congr))
+				(s #"ym_wf P T M → yc_has_initial M ym_space" (Lsyl (!! eximi x (mpbird cs (La1i yc_initial_space))) yc_domain_set))
+				(i #"yc_has_initial M ym_io" (ax_mp ym_no_set (!! eximi x (mpbird ci (La1i yc_initial_io)))))
+				(doct #"L = ym_octet a → (yc_has_initial M L ↔ yc_has_initial M (ym_octet a))" (by congr))
+				(dw #"L = ym_word a k → (yc_has_initial M L ↔ yc_has_initial M (ym_word a k))" (by congr))
+				(ds #"L = ym_space → (yc_has_initial M L ↔ yc_has_initial M ym_space)" (by congr))
+				(di #"L = ym_io → (yc_has_initial M L ↔ yc_has_initial M ym_io)" (by congr))
+				(h #"yc_typed L Y → ym_wf P T M → yc_has_initial M L" (!! yc_typed_case a k (by taut o doct) (by taut w b dw) (by taut s ds) (by taut i di)))
+				(Lcom12 h)))
+		(theorem F yc_initial_set ((P T M L X class)) #"ym_wf P T M → yc_initial M L X → is_set X"
+			(proof
+				(t #"yc_initial M L X → yc_typed L X" yc_initial_typed)
+				(e #"ym_wf P T M → yc_typed L X → ∃ x yc_initial M L x" (!! yc_initial_some x))
+				(u #"yc_initial M L X → ∃ x yc_initial M L x → is_set X" (!! eximd x (Lcom12 yc_initial_one)))
+				(by taut t e u)))
 	))
