@@ -1,0 +1,146 @@
+import "../../memory/raw/reuse.mm0";
+import "../../memory/exec/finite_graph.mm0";
+import "../../memory/litmus/eval.mm0";
+import "../graph.mm0";
+import "../queue.mm0";
+
+--| The Michael-Scott queue, a litmus test: 1 `enq 5` and 1 `deq` that run at once, as 2 graphs that raw memory allows, with no
+--| undefined behaviour, and that are linearizable for `queue_spec`. A node at the address `p` has its value at the location `p`
+--| and its next at the location `p + 1`; the queue has the dummy node 2, and the new node is 4. The locations: 0, the head, and
+--| 1, the tail, both with the init value 2 (events 0 and 1); 3, the next of the dummy node, 4 and 5, the value and the next of
+--| the new node, with the init value 0 (events 2, 4 and 8). The other events have the next powers of 2, written in hexadecimal.
+--| `G` with the event `E` in the operation `O`, with the call `C` of the operation `O`, and with its result `R`
+def msq_op (G E O: class): class =
+  $ put_field G (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz)))))))))))))))))))) (pair E O) $;
+def msq_call (G O C: class): class =
+  $ put_field G (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz))))))))))))))))))))) (pair O C) $;
+def msq_ret (G O R: class): class =
+  $ put_field G (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz)))))))))))))))))))))) (pair O R) $;
+--| The init writes and the thread 1, which is `enq 5`. It writes 5 to the value of the new node (event 10) and 0 to its next
+--| (event 20), reads the tail, which is 2 (event 40), reads the next of that node, which is 0 (event 80), updates it from 0 to 4
+--| (the exclusive read 100 and the exclusive write 200) and updates the tail from 2 to 4 (the exclusive read 400 and the
+--| exclusive write 800). The 2 writes of the updates are `rel`, all else is `rlx`
+def msq_enq_events: class = $ put_node (put_node (put_node (put_node (put_node (put_node (put_node (put_node (put_node (put_node
+  (put_node (put_node (put_node empty_class
+  mz tid_init kind_write mz ord_rlx u2 excl_no) u1 tid_init kind_write u1 ord_rlx u2 excl_no)
+  u2 tid_init kind_write (Tb1 u1) ord_rlx mz excl_no) u4 tid_init kind_write u4 ord_rlx mz excl_no)
+  u8 tid_init kind_write (Tb1 u2) ord_rlx mz excl_no) u10 u1 kind_write u4 ord_rlx (Tb1 u2) excl_no)
+  u20 u1 kind_write (Tb1 u2) ord_rlx mz excl_no) u40 u1 kind_read u1 ord_rlx u2 excl_no)
+  u80 u1 kind_read (Tb1 u1) ord_rlx mz excl_no) u100 u1 kind_read (Tb1 u1) ord_rlx mz excl_yes)
+  u200 u1 kind_write (Tb1 u1) ord_rel u4 excl_yes) u400 u1 kind_read u1 ord_rlx u2 excl_yes)
+  u800 u1 kind_write u1 ord_rel u4 excl_yes $;
+--| `po` of the thread 1 in `G`: each init write before its 8 events, and these in their order
+def msq_enq_po (G: class): class = $ put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po
+  (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po
+  (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po
+  (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po
+  (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po G
+  mz u10) mz u20) mz u40) mz u80) mz u100) mz u200) mz u400) mz u800) u1 u10) u1 u20)
+  u1 u40) u1 u80) u1 u100) u1 u200) u1 u400) u1 u800) u2 u10) u2 u20) u2 u40) u2 u80)
+  u2 u100) u2 u200) u2 u400) u2 u800) u4 u10) u4 u20) u4 u40) u4 u80) u4 u100) u4 u200)
+  u4 u400) u4 u800) u8 u10) u8 u20) u8 u40) u8 u80) u8 u100) u8 u200) u8 u400) u8 u800)
+  u10 u20) u10 u40) u10 u80) u10 u100) u10 u200) u10 u400) u10 u800) u20 u40) u20 u80) u20 u100)
+  u20 u200) u20 u400) u20 u800) u40 u80) u40 u100) u40 u200) u40 u400) u40 u800) u80 u100) u80 u200)
+  u80 u400) u80 u800) u100 u200) u100 u400) u100 u800) u200 u400) u200 u800) u400 u800 $;
+--| The events of the thread 1 are those of the operation 1
+def msq_enq_ops (G: class): class = $ msq_op (msq_op (msq_op (msq_op (msq_op (msq_op (msq_op (msq_op G
+  u10 u1) u20 u1) u40 u1) u80 u1) u100 u1) u200 u1) u400 u1) u800 u1 $;
+--| The 1st graph, `msq_pair`: the thread 2 is a `deq` that gets 5. It reads the head, which is 2 (event 1000), the tail, which
+--| is 4 (event 2000), the next of the node 2, which is 4 (event 4000), and the value of the node 4, which is 5 (event 8000), and
+--| updates the head from 2 to 4 (the exclusive read 10000 and the exclusive write 20000, which is `rel`). All its reads are `rlx`
+def msq_pair_events: class = $ put_node (put_node (put_node (put_node (put_node (put_node msq_enq_events
+  u1000 u2 kind_read mz ord_rlx u2 excl_no) u2000 u2 kind_read u1 ord_rlx u4 excl_no)
+  u4000 u2 kind_read (Tb1 u1) ord_rlx u4 excl_no) u8000 u2 kind_read u4 ord_rlx (Tb1 u2) excl_no)
+  u10000 u2 kind_read mz ord_rlx u2 excl_yes) u20000 u2 kind_write mz ord_rel u4 excl_yes $;
+def msq_pair_po: class = $ put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po
+  (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po
+  (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po
+  (msq_enq_po msq_pair_events)
+  mz u1000) mz u2000) mz u4000) mz u8000) mz u10000) mz u20000) u1 u1000) u1 u2000) u1 u4000) u1 u8000)
+  u1 u10000) u1 u20000) u2 u1000) u2 u2000) u2 u4000) u2 u8000) u2 u10000) u2 u20000) u4 u1000) u4 u2000)
+  u4 u4000) u4 u8000) u4 u10000) u4 u20000) u8 u1000) u8 u2000) u8 u4000) u8 u8000) u8 u10000) u8 u20000)
+  u1000 u2000) u1000 u4000) u1000 u8000) u1000 u10000) u1000 u20000) u2000 u4000) u2000 u8000) u2000 u10000)
+  u2000 u20000) u4000 u8000) u4000 u10000) u4000 u20000) u8000 u10000) u8000 u20000) u10000 u20000 $;
+--| `rf`: the reads of the thread 1 read from the init writes; in the thread 2 the read of the tail reads from the update 800, the
+--| read of the next from the update 200, the read of the value from the write 10, and the 2 reads of the head from the init
+--| write. `mo`: each init write before the other write of its location. `rmw`: the 3 updates. The address of the events 80,
+--| 100 and 200 depends on the read 40, that of 4000 on 1000 and that of 8000 on 4000; the control of all that is after the
+--| read 80 in its thread depends on it
+def msq_pair_mem: class = $ put_ctrl (put_ctrl (put_ctrl (put_ctrl (put_addr (put_addr (put_addr (put_addr (put_addr
+  (put_rmw (put_rmw (put_rmw (put_mo (put_mo (put_mo (put_mo (put_mo
+  (put_rf (put_rf (put_rf (put_rf (put_rf (put_rf (put_rf (put_rf (put_rf msq_pair_po
+  u1 u40) u2 u80) u2 u100) u1 u400) mz u1000) u800 u2000) u200 u4000) u10 u8000) mz u10000)
+  mz u20000) u1 u800) u2 u200) u4 u10) u8 u20) u100 u200) u400 u800) u10000 u20000)
+  u40 u80) u40 u100) u40 u200) u1000 u4000) u4000 u8000) u80 u100) u80 u200) u80 u400) u80 u800 $;
+--| The marking: the events of the thread 2 are those of the operation 2; the operation 1 is `enq 5` with the result `q_unit`,
+--| the operation 2 is `deq` with the result `q_some 5`
+def msq_pair: class = $ msq_ret (msq_ret (msq_call (msq_call (msq_op (msq_op (msq_op (msq_op (msq_op (msq_op
+  (msq_enq_ops msq_pair_mem) u1000 u2) u2000 u2) u4000 u2) u8000 u2) u10000 u2) u20000 u2)
+  u1 (q_enq (Tb1 u2))) u2 q_deq) u1 q_unit) u2 (q_some (Tb1 u2)) $;
+--| The 2nd graph, `msq_empty`: the thread 2 is a `deq` that finds the queue empty. It reads the head, which is 2 (event 1000),
+--| the tail, which is 2 (event 2000), and the next of the node 2, which is 0 (event 4000); the address of the last one depends
+--| on the read 1000. The 3 reads are `rlx` and read from the init writes
+def msq_empty_events: class = $ put_node (put_node (put_node msq_enq_events
+  u1000 u2 kind_read mz ord_rlx u2 excl_no) u2000 u2 kind_read u1 ord_rlx u2 excl_no)
+  u4000 u2 kind_read (Tb1 u1) ord_rlx mz excl_no $;
+def msq_empty_po: class = $ put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po (put_po
+  (put_po (put_po (put_po (put_po (put_po (msq_enq_po msq_empty_events)
+  mz u1000) mz u2000) mz u4000) u1 u1000) u1 u2000) u1 u4000) u2 u1000) u2 u2000) u2 u4000) u4 u1000)
+  u4 u2000) u4 u4000) u8 u1000) u8 u2000) u8 u4000) u1000 u2000) u1000 u4000) u2000 u4000 $;
+def msq_empty_mem: class = $ put_ctrl (put_ctrl (put_ctrl (put_ctrl (put_addr (put_addr (put_addr (put_addr
+  (put_rmw (put_rmw (put_mo (put_mo (put_mo (put_mo
+  (put_rf (put_rf (put_rf (put_rf (put_rf (put_rf (put_rf msq_empty_po
+  u1 u40) u2 u80) u2 u100) u1 u400) mz u1000) u1 u2000) u2 u4000)
+  u1 u800) u2 u200) u4 u10) u8 u20) u100 u200) u400 u800)
+  u40 u80) u40 u100) u40 u200) u1000 u4000) u80 u100) u80 u200) u80 u400) u80 u800 $;
+--| The operation 2 is `deq` with the result `q_empty`
+def msq_empty: class = $ msq_ret (msq_ret (msq_call (msq_call (msq_op (msq_op (msq_op
+  (msq_enq_ops msq_empty_mem) u1000 u2) u2000 u2) u4000 u2)
+  u1 (q_enq (Tb1 u2))) u2 q_deq) u1 q_unit) u2 q_empty $;
+
+--| The shape of `msq_pair`. What the reads of the thread 2 read from: the head from its init write, the tail and the next of
+--| the node 2 from the updates of the thread 1, the value of the node 4 from the write of the thread 1; and the 2 address
+--| dependencies of the thread 2
+theorem msq_pair_reads: $ ((((((related (ex_rf msq_pair) mz u1000 ∧ related (ex_rf msq_pair) u800 u2000) ∧
+  related (ex_rf msq_pair) u200 u4000) ∧ related (ex_rf msq_pair) u10 u8000) ∧ related (ex_rf msq_pair) mz u10000) ∧
+  related (imm_addr msq_pair) u1000 u4000) ∧ related (imm_addr msq_pair) u4000 u8000) $;
+--| Each read of the 2 threads is `rlx`
+theorem msq_pair_orders: $ ((((((((ex_ord msq_pair u40 = ord_rlx ∧ ex_ord msq_pair u80 = ord_rlx) ∧
+  ex_ord msq_pair u100 = ord_rlx) ∧ ex_ord msq_pair u400 = ord_rlx) ∧ ex_ord msq_pair u1000 = ord_rlx) ∧
+  ex_ord msq_pair u2000 = ord_rlx) ∧ ex_ord msq_pair u4000 = ord_rlx) ∧ ex_ord msq_pair u8000 = ord_rlx) ∧
+  ex_ord msq_pair u10000 = ord_rlx) $;
+--| What the thread 2 reads: the node 2 as the head, the node 4 as the tail and as the next of the node 2, and the value 5
+theorem msq_pair_values: $ ((((ex_val msq_pair u1000 = u2 ∧ ex_val msq_pair u2000 = u4) ∧ ex_val msq_pair u4000 = u4) ∧
+  ex_val msq_pair u8000 = Tb1 u2) ∧ ex_val msq_pair u10000 = u2) $;
+--| The 2 operations, their calls and their results
+theorem msq_pair_operations: $ co_O msq_pair = adjoin_class (adjoin_class empty_class u1) u2 $;
+theorem msq_pair_calls: $ (value (co_calls msq_pair) u1 = q_enq (Tb1 u2) ∧ value (co_calls msq_pair) u2 = q_deq) ∧
+  (value (co_rets msq_pair) u1 = q_unit ∧ value (co_rets msq_pair) u2 = q_some (Tb1 u2)) $;
+--| Raw memory allows it: the graph is consistent, with no undefined behaviour, and none of reuse, as no 2 locations overlap
+theorem msq_pair_allowed: $ raw_consistent msq_pair ∧ ¬ raw_ub msq_pair $;
+theorem msq_pair_no_reuse: $ ¬ raw_reuse msq_pair empty_class $;
+--| Its operations are well formed, and it is linearizable from the empty queue, with happens-before as real time:
+--| `enq 5` and then `deq`, through the queue of 5 alone
+theorem msq_pair_wf: $ co_wf msq_pair $;
+theorem msq_pair_linearizable: $ co_linearizable msq_pair (imm_hb msq_pair) queue_spec bytes_empty $;
+theorem msq_pair_is_set: $ is_set msq_pair $;
+
+--| The shape of `msq_empty`: the 3 reads of the thread 2 read from the init writes, and its address dependency
+theorem msq_empty_reads: $ (((related (ex_rf msq_empty) mz u1000 ∧ related (ex_rf msq_empty) u1 u2000) ∧
+  related (ex_rf msq_empty) u2 u4000) ∧ related (imm_addr msq_empty) u1000 u4000) $;
+--| Each read of the 2 threads is `rlx`
+theorem msq_empty_orders: $ ((((((ex_ord msq_empty u40 = ord_rlx ∧ ex_ord msq_empty u80 = ord_rlx) ∧
+  ex_ord msq_empty u100 = ord_rlx) ∧ ex_ord msq_empty u400 = ord_rlx) ∧ ex_ord msq_empty u1000 = ord_rlx) ∧
+  ex_ord msq_empty u2000 = ord_rlx) ∧ ex_ord msq_empty u4000 = ord_rlx) $;
+--| What the thread 2 reads: the node 2 as the head and as the tail, and 0 as its next
+theorem msq_empty_values: $ ((ex_val msq_empty u1000 = u2 ∧ ex_val msq_empty u2000 = u2) ∧ ex_val msq_empty u4000 = mz) $;
+theorem msq_empty_operations: $ co_O msq_empty = adjoin_class (adjoin_class empty_class u1) u2 $;
+theorem msq_empty_calls: $ (value (co_calls msq_empty) u1 = q_enq (Tb1 u2) ∧ value (co_calls msq_empty) u2 = q_deq) ∧
+  (value (co_rets msq_empty) u1 = q_unit ∧ value (co_rets msq_empty) u2 = q_empty) $;
+--| Raw memory allows it, with no undefined behaviour and none of reuse
+theorem msq_empty_allowed: $ raw_consistent msq_empty ∧ ¬ raw_ub msq_empty $;
+theorem msq_empty_no_reuse: $ ¬ raw_reuse msq_empty empty_class $;
+--| Its operations are well formed, and it is linearizable from the empty queue: `deq`, which finds it empty, and then `enq 5`
+theorem msq_empty_wf: $ co_wf msq_empty $;
+theorem msq_empty_linearizable: $ co_linearizable msq_empty (imm_hb msq_empty) queue_spec bytes_empty $;
+theorem msq_empty_is_set: $ is_set msq_empty $;

@@ -484,6 +484,9 @@
 		(define (g-events g) (caddr g))
 		(define (g-relation g f) (let ((i (if (< f 10) (- f 3) (- f 4)))) (if (< i (length g)) (list-ref g i) '())))
 		(define (g-apart g) (if (> (length g) 10) (list-ref g 10) '()))
+		# what a description of `litmus-graph` puts after all the rest, in the fields from 16 on, which no model reads: each
+		# (FIELD MEMBER ..) in the order of the definition, a MEMBER a class (TEXT . PROOF) that it is a set
+		(define (g-extra g) (if (> (length g) 11) (list-ref g 11) '()))
 		# a description with more than `po`, `rf` and `mo` is one for `litmus-graph` of `eval.scm`
 		(define (general? g) (> (length g) 6))
 		(define (named g . parts) (string->symbol (fold string-append (g-prefix g) (map (λ (p) (if (number? p) (number->string p) p)) parts))))
@@ -532,18 +535,20 @@
 				((= f 0) (map event-id (g-events g)))
 				((memv f label-fields) (map (λ (e) (pair-of (event-id e) (event-label e f))) (g-events g)))
 				((memv f '(6 7 8 9 11 12 13)) (map (λ (p) (pair-of (number (car p)) (number (cadr p)))) (g-relation g f)))
+				((assv f (g-extra g)) => cdr)
 				(else '())))
 		(define (chain ms) (fold (λ (s m) (app "adjoin_class" s (car m))) "empty_class" ms))
+		(define (unary n) (if (= n 0) "mz" (app "ms" (unary (- n 1)))))
 		(define field-names
 			'("ex_E" "ex_tids" "ex_kinds" "ex_locs" "ex_ords" "ex_vals" "ex_po" "ex_rf" "ex_mo" "ex_rmw" "ex_excls" "imm_data" "imm_addr" "imm_ctrl" "imm_casdep" "imm_Wstrong"))
-		(define (field-text g f) (app (list-ref field-names f) (g-name g)))
+		(define (field-text g f) (if (< f 16) (app (list-ref field-names f) (g-name g)) (app "field" (g-name g) (unary f))))
+		(define (extra-fields g) (map car (g-extra g)))
 		# all that is put, the last one first: (FIELD . PROOF) that the member is a set
 		(define (puts g)
 			(append
-				(fold append '() (map (λ (f) (reverse (map (λ (m) (cons f (cdr m))) (members g f)))) '(13 12 11 9 8 7 6)))
+				(fold append '() (map (λ (f) (reverse (map (λ (m) (cons f (cdr m))) (members g f)))) (append (reverse (extra-fields g)) '(13 12 11 9 8 7 6))))
 				(fold append '() (map (λ (i) (map (λ (f) (cons f (cdr (list-ref (members g f) i)))) '(10 5 4 3 2 1 0))) (reverse (iota 0 1 (length (g-events g))))))))
 		(define (unique xs) (fold (λ (out x) (if (member x out) out (append out (list x)))) '() xs))
-		(define (unary n) (if (= n 0) "mz" (app "ms" (unary (- n 1)))))
 		# proofs that the number of a field is a set, and that 2 such numbers differ: the theorems PREFIX_fsN and PREFIX_fnN_M
 		(define (field-set g n) (named g "_fs" n))
 		(define (field-ne g n m) (named g "_fn" n "_" m))
@@ -555,7 +560,7 @@
 						`(Teqtr (put_field_other ,(field-set g n) ,(field-set g m) ,set ,(field-ne g n m)) ,rest)))))
 		# PREFIX_fN for each field N: what the field is
 		(define (add-fields u g)
-			(lets ((ps (puts g)) (all (iota 0 1 16)) (used (unique (map car ps)))
+			(lets ((ps (puts g)) (all (append (iota 0 1 16) (extra-fields g))) (used (unique (map car ps)))
 					(u (fold (λ (u n) (add-theorem u (field-set g n) '() (string-append "is_set " (unary n)) (unary-set n))) u all))
 					(u (fold
 						(λ (u n)
