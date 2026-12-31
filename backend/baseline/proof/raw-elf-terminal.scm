@@ -1,0 +1,25 @@
+(define-library (backend baseline proof raw-elf-terminal)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (backend object proof tac) fst snd pth)
+		(only (bootstrap sx lib context) tr sym)
+		(only (backend amd64-baseline proof does) c-i c-p c-sets c-code)
+		(prefix (only (backend baseline proof raw-elf-code) F) backend/baseline/proof/raw-elf-code:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/raw-elf-terminal"))
+		(import-unit F backend/baseline/proof/raw-elf-code:F)
+		(theorem F pub rbe_terminal ((G wff) (N C V J L class) (q t set) (bound p set)
+				(h #"G ∧ (abl_set N V L sx_Nil t ∧ (pNat p ∧ p = x_addr J)) → abl_go N C p q t"))
+			#"G → abl_does N C V J L sx_Nil sx_Nil q t"
+			(let* ((text `(mpbid (Lsyl abl_textEq (sylc abs_oxPutsN ,(fst c-sets) (La1i sx_Nil_set))) ,(pth 'anr 'anr 'anr)))
+					(len '(La1i (mEqTr (ax_mp (ax_mp sx_isList_Nil abl_lenNil) natvEq) natv_Z)))
+					(end (tr (sym `(Dadd02 ,c-i)) (sym `(sylc pAddEq (Dadd02 ,c-i) ,len)) (snd (snd text))))
+					(pc (tr c-p `(Lsyl Taddeq2 ,end))))
+				`(!! abl_doesI i p (Lsyl h (iand anl (iand ,(pth 'anr 'anl 'anl) (iand ,(snd c-code) ,pc)))))))
+
+		(theorem F pub rbe_chunkGo ((N C V J L I B Q T class))
+			#"(rbe_Chunk V L I B J ∧ abl_set N V L sx_Nil T) ∧ abl_does N C V J L sx_Nil B Q T → abl_go N C (x_addr I) Q T"
+			`(Lmpd (iand (iand anlr (Lsyl anrl anll)) (iand ,(pth 'anll 'anll 'anll) (Lsyl anrr anll))) (Lsyl abl_doesAt anr)))
+	))

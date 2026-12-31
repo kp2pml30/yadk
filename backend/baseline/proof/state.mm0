@@ -1,0 +1,29 @@
+import "linear.mm0";
+
+--| What a walk needs of the state at the start of a block
+--| The octets of `M` from `X` to `Y` are there
+def yv_piece (M X Y: class) (.n: set): wff = $ ∃ n (ya_area M X n ∧ pAdd X n = Y) $;
+theorem yv_piece_whole (Q: wff) (M X N Y: class) (n: $ pNat N $) (h: $ Q → ya_area M X N $) (e: $ Q → pAdd X N = Y $): $ Q → yv_piece M X Y $;
+theorem yv_piece_by (Q: wff) (M X Y R K: class) (c: $ Q → pNat K $) (h: $ Q → yv_piece M X Y $) (r: $ Q → pNat R $) (l: $ Q → ¬ paLT R X $) (u: $ Q → ¬ paLT Y (pAdd R K) $): $ Q → ya_area M R K $;
+theorem yv_piece_in (Q: wff) (M X Y R K: class) (c: $ pNat K $) (h: $ Q → yv_piece M X Y $) (r: $ Q → pNat R $) (l: $ Q → ¬ paLT R X $) (u: $ Q → ¬ paLT Y (pAdd R K) $): $ Q → ya_area M R K $;
+theorem yv_piece_same (Q: wff) (M N S X Y: class) (s: $ Q → ya_same_but M N S $) (h: $ Q → yv_piece M X Y $): $ Q → yv_piece N X Y $;
+theorem yv_apart_below (Q: wff) (P K R L: class) (k: $ pNat K $) (l: $ pNat L $) (p: $ Q → pNat P $) (r: $ Q → pNat R $) (h: $ Q → ¬ paLT R (pAdd P K) $): $ Q → ya_apart P K R L $;
+theorem yv_apart_above (Q: wff) (P K R L: class) (k: $ pNat K $) (l: $ pNat L $) (p: $ Q → pNat P $) (r: $ Q → pNat R $) (h: $ Q → ¬ paLT P (pAdd R L) $): $ Q → ya_apart P K R L $;
+
+--| The word at an address: that of a store, or as before one elsewhere
+theorem yv_get_word (Q: wff) (M R V: class) (m: $ Q → yi_memory M $) (a: $ Q → ya_area M R u8 $) (w: $ Q → ya_word M R u8 V $): $ Q → yw_get M R = V $;
+theorem yv_get_same (Q: wff) (M N S R: class) (m: $ Q → yi_memory M $) (n: $ Q → yi_memory N $) (s: $ Q → ya_same_but M N S $) (a: $ Q → ya_area M R u8 $) (o: $ Q → ya_out S R u8 $): $ Q → yw_get N R = yw_get M R $;
+theorem yv_word_is (Q: wff) (M R V W: class) (e: $ Q → V = W $) (h: $ Q → ya_word M R u8 V $): $ Q → ya_word M R u8 W $;
+
+--| Words as sums: a shift that loses nothing, and a word of memory, whose address becomes a sum too
+theorem yv_off (Q: wff) (R P L U: class) (r: $ Q → pNat R $) (p: $ Q → pNat P $) (l: $ pNat L $) (u: $ pNat U $) (h: $ Q → ¬ paLT R (pAdd P L) $) (k: $ Q → ¬ paLT (pAdd P U) R $): $ Q → ya_off R P L U $;
+theorem yv_width: $ pNat u40 ∧ (paLT mz u40 ∧ ¬ paLT u40 u40) $;
+theorem yv_word_shl (Q: wff) (W K C A U X Y Z: class) (u: $ pNat U $) (p: $ pow2 W = ms U $) (k: $ pNat K $) (c: $ pow2 K = C $) (z: $ yl_sum X U Z $)
+  (a: $ Q → yb_bits W A $) (s: $ Q → yl_is (pMul A C) X Y $) (h: $ Q → yl_le Y Z $): $ Q → yl_is (yw_shl W K A) X Y $;
+theorem yv_above (Q: wff) (A B: class) (a: $ Q → pNat A $) (b: $ Q → pNat B $) (n: $ Q → ¬ A = B $) (h: $ Q → ¬ paLT A B $): $ Q → paLT B A $;
+theorem yv_is_here (Q: wff) (R S: class) (r: $ Q → yl_is R mz S $): $ Q → R = S $;
+theorem yv_get_at (Q: wff) (M R S: class) (r: $ Q → yl_is R mz S $): $ Q → yw_get M R = yw_get M S $;
+--| `P` is `N` and a multiple of `K`
+def yl_div (K N P: class) (.k: set): wff = $ ∃ k (finiteNat k ∧ pAdd N (pMul k K) = P) $;
+theorem yv_div_is (Q: wff) (K A B N P: class) (a: $ Q → yl_is A mz N $) (b: $ Q → yl_is B mz P $) (h: $ Q → yl_div K N P $): $ Q → yl_div K A B $;
+theorem yv_is_get (Q: wff) (M R S: class) (r: $ Q → yl_is R mz S $) (b: $ Q → yb_bits u40 (yw_get M R) $): $ Q → yl_is (yw_get M R) mz (yl_m u1 (yw_get M S) mz) $;

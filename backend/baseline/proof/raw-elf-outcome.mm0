@@ -1,0 +1,12 @@
+import "../../amd64-baseline/proof/sysop.mm0";
+import "../../../logic/zf/symbols.mm0";
+
+--| Every machine outcome pairs the event with the successor
+theorem rbe_outcome (N S: class) (o: set) {e z: set} (hs: $ xSet S $):
+  $ pr S o ∈ elf_regStep N → ∃ e ∃ z o = pr e z $;
+
+--| The exit syscall emits the status word and ends the process
+theorem rbe_exitTransfer (N V M: class) (p r k w: set) {o: set}:
+  $ abl_atSys N V M p k ∧ (x_reg r x_rax = x_exitNr ∧ x_reg r x_rdi = w) →
+    pr (elf_state p r k) (pr (linux_amd64_exitEvent w) mz) ∈ elf_regStep N ∧
+    ∀ o (pr (elf_state p r k) o ∈ elf_regStep N → o = pr (linux_amd64_exitEvent w) mz) $;

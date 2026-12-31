@@ -23,6 +23,7 @@
 		(def F pub put_data ((G A B class)) class #"put_field G (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz))))))))))) (pair A B)")
 		(def F pub put_addr ((G A B class)) class #"put_field G (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz)))))))))))) (pair A B)")
 		(def F pub put_ctrl ((G A B class)) class #"put_field G (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz))))))))))))) (pair A B)")
+		(def F pub put_casdep ((G A B class)) class #"put_field G (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms (ms mz)))))))))))))) (pair A B)")
 		# --Events
 		(def F pub le_event ((G A T K L O V X class)) wff
 			#"A ∈ ex_E G ∧ ((ex_tid G A = T ∧ ex_kind G A = K) ∧ (ex_loc G A = L ∧ ex_ord G A = O)) ∧ (ex_val G A = V ∧ ex_excl G A = X)")
@@ -207,7 +208,8 @@
 				(a1 #"x ∈ ex_E G → is_order (ex_ord G x) ∧ (x ∈ ex_access G → ¬ ex_ord G x = ord_sc)" (by taut h1))
 				(!! ax_gen x a1)))
 		(theorem F pub le_wf_deps ((G class) (bound x y z set) (h1 #"relation_on (ex_E G) (imm_data G)") (h2 #"relation_on (ex_E G) (imm_addr G)")
-				(h3 #"relation_on (ex_E G) (imm_ctrl G)") (h4 #"imm_casdep G = empty_class")
+				(h3 #"relation_on (ex_E G) (imm_ctrl G)") (h4 #"relation_on (ex_E G) (imm_casdep G)")
+				(h9 #"related (imm_casdep G) x y → (x ∈ ex_R G ∧ (related (ex_po G) x y ∧ y ∈ ex_Rex G))")
 				(h5 #"related (imm_data G) x y → (x ∈ ex_R G ∧ (related (ex_po G) x y ∧ y ∈ ex_W G))")
 				(h6 #"related (imm_addr G) x y → (x ∈ ex_R G ∧ (related (ex_po G) x y ∧ y ∈ ex_access G))")
 				(h7 #"related (imm_ctrl G) x y → (x ∈ ex_R G ∧ related (ex_po G) x y)")
@@ -238,8 +240,13 @@
 				(g5 #"∀ x ∀ y (related (compose (imm_ctrl G) (ex_po G)) x y → related (imm_ctrl G) x y)" (!! ax_gen x (!! ax_gen y k5)))
 				(s5 #"∀ x ∀ y (related (compose (imm_ctrl G) (ex_po G)) x y → related (imm_ctrl G) x y) → compose (imm_ctrl G) (ex_po G) ⊆ imm_ctrl G" (!! compose_sub x y))
 				(r5 #"compose (imm_ctrl G) (ex_po G) ⊆ imm_ctrl G" (by taut s5 g5))
-				(s6 #"imm_casdep G = empty_class → imm_casdep G ⊆ compose (identity_on (ex_R G)) (compose (ex_po G) (identity_on (ex_Rex G)))" pl_sub)
-				(iani (iani (iani r1 r2) (iani r3 r5)) (ax_mp h4 s6))))
+				(p6 #"related (compose (identity_on (ex_R G)) (compose (ex_po G) (identity_on (ex_Rex G)))) x y ↔ x ∈ ex_R G ∧ related (compose (ex_po G) (identity_on (ex_Rex G))) x y" related_identity_compose)
+				(p7 #"related (compose (ex_po G) (identity_on (ex_Rex G))) x y ↔ related (ex_po G) x y ∧ y ∈ ex_Rex G" related_compose_identity)
+				(k6 #"related (imm_casdep G) x y → related (compose (identity_on (ex_R G)) (compose (ex_po G) (identity_on (ex_Rex G)))) x y" (by taut h9 p6 p7))
+				(g6 #"∀ x ∀ y (related (imm_casdep G) x y → related (compose (identity_on (ex_R G)) (compose (ex_po G) (identity_on (ex_Rex G)))) x y)" (!! ax_gen x (!! ax_gen y k6)))
+				(s6 #"relation_on (ex_E G) (imm_casdep G) → ∀ x ∀ y (related (imm_casdep G) x y → related (compose (identity_on (ex_R G)) (compose (ex_po G) (identity_on (ex_Rex G)))) x y) → imm_casdep G ⊆ compose (identity_on (ex_R G)) (compose (ex_po G) (identity_on (ex_Rex G)))" (!! sub_of_related x y))
+				(r6 #"imm_casdep G ⊆ compose (identity_on (ex_R G)) (compose (ex_po G) (identity_on (ex_Rex G)))" (by taut s6 g6 h4))
+				(iani (iani (iani r1 r2) (iani r3 r5)) r6)))
 		(theorem F pub le_imm_wf ((G class) (bound x set) (h1 #"ex_wf G") (h2 #"imm_wf_deps G") (h3 #"imm_Wstrong G = empty_class")
 				(h4 #"x ∈ ex_E G → ((x ∈ ex_init G → ex_ord G x = ord_na ∨ ex_ord G x = ord_rlx) ∧ (x ∈ ex_F G → at_least_acq (ex_ord G x) ∨ at_least_rel (ex_ord G x)))"))
 			#"imm_wf G"
@@ -530,7 +537,7 @@
 				(by taut bb pl sl h1 h2 h3 h4 h5)))
 		(theorem F pub le_ppo ((G P class) (a b set) (bound x y z set) (h1 #"related (imm_data G) x y → related P x y")
 				(h2 #"related (imm_ctrl G) x y → related P x y")
-				(h3 #"related (imm_addr G) x y → related P x y ∧ (related (ex_po G) y z → related P x z)") (h4 #"imm_casdep G = empty_class")
+				(h3 #"related (imm_addr G) x y → related P x y ∧ (related (ex_po G) y z → related P x z)") (h4 #"related (imm_casdep G) x y → related P x y")
 				(h5 #"related (ex_po G) x y → x ∈ ex_Rex G → related P x y") (h6 #"related (ex_rf G) x y → related (ex_po G) x y → related P x y")
 				(h7 #"related P x y → related P y z → related P x z"))
 			#"related (imm_ppo G) a b → a ∈ ex_R G ∧ (related P a b ∧ b ∈ ex_W G)"
@@ -542,7 +549,6 @@
 				(u2 #"related (union_class (union_class (union_class (imm_data G) (imm_ctrl G)) (compose (imm_addr G) (optional (ex_po G)))) (imm_casdep G)) x y ↔ related (union_class (union_class (imm_data G) (imm_ctrl G)) (compose (imm_addr G) (optional (ex_po G)))) x y ∨ related (imm_casdep G) x y" related_union)
 				(u3 #"related (union_class (union_class (imm_data G) (imm_ctrl G)) (compose (imm_addr G) (optional (ex_po G)))) x y ↔ related (union_class (imm_data G) (imm_ctrl G)) x y ∨ related (compose (imm_addr G) (optional (ex_po G))) x y" related_union)
 				(u4 #"related (union_class (imm_data G) (imm_ctrl G)) x y ↔ related (imm_data G) x y ∨ related (imm_ctrl G) x y" related_union)
-				(n4 #"imm_casdep G = empty_class → ¬ related (imm_casdep G) x y" pl_none)
 				(p5 #"related (compose (identity_on (ex_Rex G)) (ex_po G)) x y ↔ x ∈ ex_Rex G ∧ related (ex_po G) x y" related_identity_compose)
 				(ca #"related (compose (imm_addr G) (optional (ex_po G))) x y ↔ ∃ w (related (imm_addr G) x w ∧ related (optional (ex_po G)) w y)" (!! related_compose w))
 				(oo #"related (optional (ex_po G)) w y ↔ w = y ∨ related (ex_po G) w y" related_optional)
@@ -554,7 +560,7 @@
 				(cw #"w = y → (related P x w ↔ related P x y)" (by congr))
 				(ka #"related (imm_addr G) x w ∧ related (optional (ex_po G)) w y → related P x y" (by taut i3 oo cw))
 				(ea #"∃ w (related (imm_addr G) x w ∧ related (optional (ex_po G)) w y) → related P x y" (!! eex w ka))
-				(d3 #"related (union_class (union_class (union_class (imm_data G) (imm_ctrl G)) (compose (imm_addr G) (optional (ex_po G)))) (imm_casdep G)) x y → related P x y" (by taut u2 u3 u4 h1 h2 ca ea n4 h4))
+				(d3 #"related (union_class (union_class (union_class (imm_data G) (imm_ctrl G)) (compose (imm_addr G) (optional (ex_po G)))) (imm_casdep G)) x y → related P x y" (by taut u2 u3 u4 h1 h2 ca ea h4))
 				(dd #"related (imm_deps G) x y → related P x y" (by taut u1 d3 p5 h5))
 				(st #"related (union_class (imm_deps G) (imm_rfi G)) x y → related P x y" (by taut uu ri dd h6))
 				(al #"∀ x ∀ y (related (union_class (imm_deps G) (imm_rfi G)) x y → related P x y)" (!! ax_gen x (!! ax_gen y st)))
@@ -916,7 +922,9 @@
 		# --The generator. Its description is that of `litmus-plain` and goes on: (NAME PREFIX EVENTS PO RF MO RMW DATA ADDR CTRL),
 		# an event (ID THREAD KIND LOCATION VALUE [ORDER [x]]) of the KIND `r`, `w` or `f`, `x` if it is exclusive. A LOCATION or VALUE is
 		# a number or a class (TEXT . PROOF), PROOF that it is a set; then the description may end with APART, each (LOCATION LOCATION . PROOF)
-		# that 2 locations, not both numbers, differ, in one of the 2 orders
+		# that 2 locations, not both numbers, differ, in one of the 2 orders; and, after APART, with EXTRA, each (FIELD MEMBER ..): what the
+		# definition puts last, a FIELD once and from 16 on. PREFIX_fFIELD is what such a field is, and nothing else is proved of it. After
+		# EXTRA goes CASDEP, the pairs of `casdep`, which the definition puts after `ctrl`
 		(define (some? p xs) (cond ((null? xs) #f) ((p (car xs)) #t) (else (some? p (cdr xs)))))
 		(define (order-number o) (caddr (assq o orders)))
 		(define (kind-number k) (caddr (assq k kinds)))
@@ -1075,7 +1083,7 @@
 			(lets ((n (g-name g)) (e (app "ex_E" n)) (thm (λ parts (apply named (cons g parts)))) (all (ids g))
 					(is? (λ (c id) (holds? g c id)))
 					(po (field-rel g 6)) (rf (field-rel g 7)) (mo (field-rel g 8)) (rmw (field-rel g 9))
-					(data (field-rel g 11)) (addr (field-rel g 12)) (ctrl (field-rel g 13))
+					(data (field-rel g 11)) (addr (field-rel g 12)) (ctrl (field-rel g 13)) (casdep (field-rel g 14))
 					(rel (λ (r a b) (string-append "related " (r-text r) " " a " " b)))
 					(named-rel (λ (name a b) (string-append "related (" name " " n ") " a " " b)))
 					(yes (λ (r a b) `(lg_rel ,(r-proof r a b))))
@@ -1101,7 +1109,7 @@
 								((r-has? po d b) `(le_leaf_last ,(r-proof po d b)))
 								(else 'lg_fails))))
 					# --well formed
-					(u (add-on u 9 rmw)) (u (add-on u 11 data)) (u (add-on u 12 addr)) (u (add-on u 13 ctrl))
+					(u (add-on u 9 rmw)) (u (add-on u 11 data)) (u (add-on u 12 addr)) (u (add-on u 13 ctrl)) (u (add-on u 14 casdep))
 					(u (add-theorem u (thm "_rmw_at") vxy
 						(string-append (rel rmw "x" "y") " → ((x ∈ ex_Rex " n " ∧ y ∈ ex_Wex " n ") ∧ (" (rel po "x" "y") " ∧ ex_loc " n " x = ex_loc " n " y))")
 						(r-all rmw
@@ -1148,8 +1156,11 @@
 						(r-all ctrl (λ (a b) `(lg_pair (lg_and (lg_fx ,(lit g "R" a)) ,(yes po a b)))))))
 					(u (add-theorem u (thm "_dep_ctrl_po") xyz (string-append (rel ctrl "x" "y") " → " (rel po "y" "z") " → " (rel ctrl "x" "z"))
 						(r-chain g ctrl po ctrl)))
+					(u (add-theorem u (thm "_dep_cas") vxy
+						(string-append (rel casdep "x" "y") " → (x ∈ ex_R " n " ∧ (" (rel po "x" "y") " ∧ y ∈ ex_Rex " n "))")
+						(r-all casdep (λ (a b) `(lg_pair (lg_and (lg_fx ,(lit g "R" a)) (lg_and ,(yes po a b) (lg_fy ,(lit g "Rex" b)))))))))
 					(u (add-theorem u (thm "_wf_deps") '() (string-append "imm_wf_deps " n)
-						`(!! le_wf_deps x y z ,(thm "_on" 11) ,(thm "_on" 12) ,(thm "_on" 13) ,(thm "_f" 14) ,(thm "_dep_data") ,(thm "_dep_addr")
+						`(!! le_wf_deps x y z ,(thm "_on" 11) ,(thm "_on" 12) ,(thm "_on" 13) ,(thm "_on" 14) ,(thm "_dep_cas") ,(thm "_dep_data") ,(thm "_dep_addr")
 							,(thm "_dep_ctrl") ,(thm "_dep_ctrl_po"))))
 					(u (add-theorem u (thm "_imm_wf") '() (string-append "imm_wf " n)
 						`(!! le_imm_wf x ,wf ,(thm "_wf_deps") ,(thm "_f" 15)
@@ -1251,11 +1262,13 @@
 					# --`ppo`
 					(pp (made-rel g "p"
 						(closure
-							(append (r-pairs data) (r-pairs ctrl) (r-pairs addr) (compose-pairs (r-pairs addr) (r-pairs po))
+							(append (r-pairs data) (r-pairs ctrl) (r-pairs casdep) (r-pairs addr) (compose-pairs (r-pairs addr) (r-pairs po))
 								(filter (λ (p) (is? "Rex" (car p))) (r-pairs po)) (filter (λ (p) (r-has? po (car p) (cadr p))) (r-pairs rf))))))
 					(u (add-made u g pp))
 					(u (add-theorem u (thm "_p_data") vxy (string-append (rel data "x" "y") " → " (rel pp "x" "y")) (r-all data (λ (a b) `(lg_pair ,(yes pp a b))))))
 					(u (add-theorem u (thm "_p_ctrl") vxy (string-append (rel ctrl "x" "y") " → " (rel pp "x" "y")) (r-all ctrl (λ (a b) `(lg_pair ,(yes pp a b))))))
+					(u (add-theorem u (thm "_p_cas") vxy (string-append (rel casdep "x" "y") " → " (rel pp "x" "y"))
+						(r-all casdep (λ (a b) `(lg_pair ,(yes pp a b))))))
 					(u (add-theorem u (thm "_p_addr") xyz
 						(string-append (rel addr "x" "y") " → " (rel pp "x" "y") " ∧ (" (rel po "y" "z") " → " (rel pp "x" "z") ")")
 						(r-all addr
@@ -1274,7 +1287,7 @@
 					(u (add-order u "_p_tr" pp))
 					(u (add-theorem u (thm "_ppo") '((a b set))
 						(string-append (named-rel "imm_ppo" "a" "b") " → a ∈ ex_R " n " ∧ (" (rel pp "a" "b") " ∧ b ∈ ex_W " n ")")
-						`(!! le_ppo x y z ,(thm "_p_data") ,(thm "_p_ctrl") ,(thm "_p_addr") ,(thm "_f" 14) ,(thm "_p_rex") ,(thm "_p_rfi") ,(thm "_p_tr"))))
+						`(!! le_ppo x y z ,(thm "_p_data") ,(thm "_p_ctrl") ,(thm "_p_addr") ,(thm "_p_cas") ,(thm "_p_rex") ,(thm "_p_rfi") ,(thm "_p_tr"))))
 					# --`ar`
 					(bob?
 						(λ (a b)

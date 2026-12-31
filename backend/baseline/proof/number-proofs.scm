@@ -3,18 +3,23 @@
 # (number-proof KIND NUMBERS SEEN) → (values NAME SEEN'), where SEEN has the names so far and (NAME . PROOF) for each, the last one first
 (define-library (backend baseline proof number-proofs)
 	(import (owl toplevel))
-	(export num number-proof number-fact?)
+	(export num power-of-2? number-proof number-fact?)
 	(begin
 		(define str string-append)
 		(define (hex n) (number->string n 16))
-		(define (power-of-2? n) (and (> n 0) (= (band n (- n 1)) 0)))
+		(define most-named (expt 2 64)) # by logic/word/widths
+		(define (power-of-2? n) (and (<= 1 n most-named) (= (band n (- n 1)) 0)))
 		(define (digit n) (if (even? n) 'Tb0 'Tb1))
 		# the term of N as terms.scm has it: `u10` for a power of 2, which is defined as `Tb0 u8`
-		(define (num n)
+		(define (num-by below n)
 			(cond
 				((= n 0) '(mz))
+				((get below n #false) => (λ (t) t))
 				((power-of-2? n) (list (string->symbol (str "u" (hex n)))))
-				(else (list (digit n) (num (quotient n 2))))))
+				(else (list (digit n) (num-by below (quotient n 2))))))
+		# small ones are the same terms everywhere, as proofs have many
+		(define small (fold (λ (ff n) (put ff n (num-by ff n))) empty (iota 1 1 2048)))
+		(define (num n) (num-by small n))
 		# the conversion from it to its last digit and the rest
 		(define (opened n)
 			(if (power-of-2? n) (list ':unfold (car (num n)) '() '() (list (digit n) (num (quotient n 2)))) (num n)))

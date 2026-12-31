@@ -3,7 +3,7 @@
 	(import (owl toplevel) (ya sys)
 		(backend baseline proof facts)
 		(backend baseline proof shape))
-	(export check-shape infer-shape)
+	(export check-shape infer-shape write-calls)
 	(begin
 		(define str string-append)
 		(define units '("next" "places" "numbers" "control"))
@@ -25,14 +25,24 @@
 				(λ (n r) (foldr (λ (f r) (str "shape: " (symbol->string n) ": " (cadr f) ": " (symbol->string (caar f)) (fact->text (car f)) "\n" r)) r (get failures n '())))
 				"" names))
 
-		# TABLE is a list of (NAME FACT ...)
-		(define (check-shape sys table)
+		(define (given-of table) (fold (λ (ff b) (put ff (car b) (cdr b))) empty table))
+		(define (write-calls sys table)
+			(write-stdout sys
+				(str "# The procedures, by shape.scm: (NAME OFFSET (BLOCK ...) ((RETURN FACT ...) ...)), see `called` there. **Written by ../tests/shape.sh YA-ELAB --write**\n"
+					"(define-library (backend baseline proof shape-calls)\n\t(import (owl toplevel))\n\t(export shape-calls)\n\t(begin\n\t\t(define shape-calls\n\t\t\t'("))
+			(for-each (λ (p) (write-stdout sys (str (list->string (render p '())) "\n\t\t\t"))) (cadddr (shape-of (blocks sys) '(next) (given-of table))))
+			(write-stdout sys "))))\n")
+			0)
+
+		# TABLE is a list of (NAME FACT ...), and CALLS what `write-calls` wrote
+		(define (check-shape sys table procedures)
 			(lets
-				((given (fold (λ (ff b) (put ff (car b) (cdr b))) empty table)) (r (shape-of (blocks sys) '(next) given)) (names (car r)) (bad (failures->text names (caddr r))))
+				((given (given-of table)) (r (shape-of (blocks sys) '(next) given)) (names (car r)) (bad (failures->text names (caddr r))))
 				(write-stdout sys bad)
 				(cond
 					((not (by-hand-in? given)) (write-stdout sys "shape: the facts by hand are others\n") 1)
 					((not (equal? bad "")) 1)
+					((not (equal? (render procedures '()) (render (cadddr r) '()))) (write-stdout sys "shape: the procedures are others\n") 1)
 					(else
 						(write-stdout sys
 							(str "shape: " (number->string (length names)) " blocks from the first record to the end, OK. Believed: "

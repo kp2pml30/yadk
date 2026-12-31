@@ -1,0 +1,12 @@
+import "raw-elf-params.mm0";
+
+--| The code after the shuffle receives the landed arguments at the target signature
+theorem rbe_shuffle (G: wff) (N C V E L T J Q X W U: class) (r k g: set) {q t: set}
+  (hq: $ G → (sx_isPlaces Q ∧ ws_isSet J) ∧ (abj_free W ∧ k ∈ W) $)
+  (hb: $ G → (abl_known L Q r k g ∧ abl_typed g) ∧ (sx_isList sxt_Nat X ∧ ab_args X = sx_True) $)
+  (hs: $ G → yb_argsOk g (sxd_from1 (sxd_nats X)) ∧ rbe_sig U (yb_types (yb_args g (sxd_from1 (sxd_nats X)))) $)
+  (h: $ G ∧ ((t ∈ W ∧ abj_landed L Q r k X q t) ∧
+    ((x_reg q x_rcx = x_reg r x_rcx ∧ (pNat (x_reg r x_rax) → pNat (x_reg q x_rax))) ∧
+      ((abl_names L (bl_enter U) q t (yb_args g (sxd_from1 (sxd_nats X))) ∧ abl_words (sx_arg1 (bl_enter U)) q) ∧
+        abl_widths (ab_params U (sx_B1 sx_Z)) (yb_args g (sxd_from1 (sxd_nats X)))))) → abl_does N C V E L T J q t $):
+  $ G → abl_does N C V E L T (bl_args Q X J) r k $;

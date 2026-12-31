@@ -1,0 +1,10 @@
+import "../proof/linear.mm0";
+
+--| Sums of facts, with factors, with a rest that a division leaves, and of facts that contradict each other
+theorem certificate_sum (Q P: wff) (A B C: class) (h0: $ Q → yl_le (yl_m u1 A mz) (yl_m u1 B mz) $) (h1: $ Q → yl_le (yl_m u1 B (Tb1 u1)) (yl_m u1 C mz) $):
+  $ Q → yl_le (yl_m u1 A (Tb1 u1)) (yl_m u1 C mz) $;
+theorem certificate_none (Q P: wff) (A: class): $ Q → yl_le mz (yl_m (Tb1 (Tb1 u1)) A (Tb1 u2)) $;
+theorem certificate_factors (Q P: wff) (A B C: class) (h0: $ Q → yl_le (yl_m (Tb1 u1) A mz) (yl_m u2 B (Tb0 (Tb1 u2))) $) (h1: $ Q → yl_le (yl_m (Tb1 u2) B mz) (yl_m u1 C (Tb1 (Tb1 u1))) $):
+  $ Q → yl_le (yl_m (Tb1 (Tb1 (Tb1 u1))) A mz) (yl_m u2 C u40) $;
+theorem certificate_rest (Q P: wff) (A B: class) (h0: $ Q → yl_le (yl_m u8 A mz) (Tb1 (Tb1 (Tb1 u1))) $): $ Q → yl_le (yl_m u1 A mz) u1 $;
+theorem certificate_never (Q P: wff) (A B: class) (h0: $ Q → yl_le (yl_m u1 B u1) (yl_m u1 A mz) $) (h1: $ Q → yl_le (yl_m u1 A mz) (yl_m u1 B mz) $): $ Q → P $;

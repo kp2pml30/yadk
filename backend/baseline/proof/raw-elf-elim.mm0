@@ -1,0 +1,4 @@
+import "raw-elf-mono.mm0";
+
+theorem rbe_CodeE (W E L Ls Z K S D I: class) (k: $ is_set K $) (s: $ is_set S $) (d: $ is_set D $) (i: $ is_set I $):
+  $ rbe_Code W E L Ls Z K S D I → rbe_head E S D I ∧ rbe_cases W E L Ls Z (rbe_Derived W E L Ls Z) K S D I $;

@@ -1,0 +1,35 @@
+import "raw-elf-rwmatch.mm0";
+
+--| The incoming edge supplies the three words and their dependencies, not the outcome
+theorem rbe_invertList (W L M: class) (s u g d c e t n i x f a b j: set) {v p k q: set}:
+  $ (s = ym_state g d c e t n i ∧ related (ym_step W L M) s u) ∧ i = yb_let x (linux_amd64_list f a b) j →
+    ∃ v ∃ p ∃ k ∃ q rbe_rwArgs M g d f a b v p k q $;
+
+theorem rbe_liftList (W L M: class) (s u g d c e t n i x f a b j: set):
+  $ (s = ym_state g d c e t n i ∧ i = yb_let x (linux_amd64_list f a b) j) ∧
+    ym_read_step M g d c e t n x (linux_amd64_list f a b) j u → related (ym_step W L M) s u $;
+
+--| The list event carries the prefix or no bytes. The fill still covers the whole buffer
+def rbe_listEffect (g d c e t n x j f v p k q y r l m m2 z i h w u: class): wff = $
+  (((((bytes_seq z k ∧ m2 = seq_write m p z k) ∧ l = linux_amd64_listEvent v k r i) ∧
+    ((linux_amd64_count k r ∧ i = bytes_slice z mz r ∧ h = q) ∨ (linux_amd64_error r ∧ i = bytes_empty ∧ h = ym_deps d f))) ∧
+    ym_fill p k z (union_class h (ym_new n u1)) c w) ∧
+    u = ym_state (yb_set g x (pr (yb_bv u40) r)) (ym_deps_set d x (ym_new n u1)) c e
+      (bytes_cat t n (bytes_cat (ym_emit y l q c) u2 w)) (pAdd n (pAdd u2 k)) j) $;
+
+theorem rbe_makeList (m m2: class) (g d c e t n x j f a b v p k q y r l: set) {z i h w u: set}:
+  $ ((rbe_rwArgs m g d f a b v p k q ∧
+    ym_running y) ∧ linux_amd64_listRel m v p k r m2 l) → ∃ z ∃ i ∃ h ∃ w ∃ u (
+    ym_read_step m g d c e t n x (linux_amd64_list f a b) j u ∧ rbe_listEffect g d c e t n x j f v p k q y r l m m2 z i h w u) $;
+
+--| Every machine outcome has a matching list step from the same source
+theorem rbe_matchList (W L N V: class) (s g d c e t n i0 x f a b j m v p k q y pc R K: set) {o l c2 s2 k2 m2 r z i h w u: set}:
+  $ ((s = ym_state g d c e t n i0 ∧ i0 = yb_let x (linux_amd64_list f a b) j) ∧
+    (rbe_rwArgs m g d f a b v p k q ∧ ym_running y)) ∧
+    (abl_ask N V m pc R K v p k linux_amd64_listNr ∧ (mem_raw_readable m p k ∧ pNat p)) →
+    (∃ o pr (elf_state pc R K) o ∈ elf_regStep N) ∧
+    ∀ o (pr (elf_state pc R K) o ∈ elf_regStep N → ∃ l ∃ c2 (o = pr l c2 ∧
+      ∃ s2 ∃ k2 ∃ m2 (abl_back N V pc R K c2 s2 k2 m2 ∧
+        ∃ r (r = x_reg s2 x_rax ∧ (linux_amd64_listRel m v p k r m2 l ∧
+          ∃ z ∃ i ∃ h ∃ w ∃ u (related (ym_step W L m) s u ∧
+            rbe_listEffect g d c e t n x j f v p k q y r l m m2 z i h w u)))))) $;

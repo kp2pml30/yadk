@@ -1,0 +1,5 @@
+import "raw-elf-pos.mm0";
+
+--| A positive parameter width gives the bit width of the raw type
+theorem rbe_paramWidths (U D: class):
+  $ rbe_sig U (yb_types D) ∧ abl_typed D → abl_widths (ab_params U (sx_B1 sx_Z)) D $;

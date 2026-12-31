@@ -1,0 +1,10 @@
+import "raw-elf-code.mm0";
+
+--| With no instructions or trailing bytes left, the PC is at the end of the chunk
+theorem rbe_terminal (G: wff) (N C V J L: class) (q t: set) {p: set}
+  (h: $ G ∧ (abl_set N V L sx_Nil t ∧ (pNat p ∧ p = x_addr J)) → abl_go N C p q t $):
+  $ G → abl_does N C V J L sx_Nil sx_Nil q t $;
+
+--| The chunk supplies the instruction and text premises at its start
+theorem rbe_chunkGo (N C V J L I B Q T: class):
+  $ (rbe_Chunk V L I B J ∧ abl_set N V L sx_Nil T) ∧ abl_does N C V J L sx_Nil B Q T → abl_go N C (x_addr I) Q T $;

@@ -1,0 +1,72 @@
+(define-library (backend baseline proof raw-elf-widths)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (backend object proof tac) at up fst snd same)
+		(only (bootstrap sx enc gen) sx-sym-ne)
+		(only (bootstrap sx lib context) an tr sym mp*)
+		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
+		(only (backend amd64-baseline proof tac) by-list ih)
+		(prefix (only (backend baseline proof raw-elf-pos) F) backend/baseline/proof/raw-elf-pos:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/raw-elf-widths"))
+		(import-unit F backend/baseline/proof/raw-elf-pos:F)
+
+		# The width of a code pointer is zero for every signature
+		(define (width x) (string-append "ws_if (sx_head " x " = sym_bBv) (sx_arg1 " x ") sx_Z"))
+		(theorem F rbe_widthEq ((X Y class)) (string-append "X = Y → " (width "X") " = " (width "Y"))
+			(mp* 'ws_ifEq '(Lsyl Teqeq1 sx_headEq) 'sxx_arg1Eq same))
+		(theorem F rbe_kindWidth ((H T class))
+			(string-append "rbe_kind H T → paLT mz (natv (" (width "H") ")) → T = yb_bv (natv (" (width "H") "))")
+			(let ((bv '(La1i (mEqTr (ax_mp sx_headNode ws_ifT) sx_arg1Node)))
+					(code `(La1i (ax_mp (mtbir (ax_mp sx_headNode Teqeq1) ,(sx-sym-ne 'bCodeOf 'bBv)) ws_ifF))))
+				`(eori
+					(!! eex w (mpbird (Lsyl abj_ofEq (iand anr (mEqTrd (Lsyl rbe_widthEq anl) ,bv))) (La1i ,same)))
+					(!! eex u (!! eex s (mpbird (Lsyl abj_ofEq (iand ,same (mEqTrd (Lsyl rbe_widthEq anl) ,code))) (La1i abj_ofZ)))))))
+
+		# Position j in M gives the width at name K + j
+		(define (body k j)
+			(string-append "(sx_isNat " k " ∧ pNat " j ") ∧ (natv N = pAdd (natv " k ") " j " ∧ pr " j " h ∈ sxd_elems M) → ab_width (ab_params M " k ") N = " (width "h")))
+		(def F local rbe_widthsOn ((M N class) (h set) (dummy k j set)) wff
+			(string-append "∀ k ∀ j (" (body "k" "j") ")"))
+		(theorem F rbe_widthsCg ((N M L class) (h set))
+			#"M = L → (rbe_widthsOn M N h ↔ rbe_widthsOn L N h)" (proof (by congr)))
+		(theorem F rbe_widthBodyCg ((M N K L I J class) (h set))
+			(string-append "K = L ∧ I = J → ((" (body "K" "I") ") ↔ (" (body "L" "J") "))") (proof (by congr)))
+		(theorem F rbe_widthAt ((M N K I class) (h set))
+			(string-append "rbe_widthsOn M N h ∧ (ws_isSet K ∧ xSet I) → (" (body "K" "I") ")")
+			'(!! opsUse k anrl (!! opsUse j (Lsyl anrr anl)
+				(mpbid (Lsyl rbe_widthBodyCg (iand anlr anr)) (Lsyl (!! eal j) (Lsyl (!! eal k) (Lsyl anl anll)))))))
+		(theorem F rbe_widthsAll ((M N class) (h set)) #"sx_isNat N → sx_isList sxt_BTy M → rbe_widthsOn M N h"
+			(let* ((tyk (an 'l 'r 'l 'l)) (sum (an 'l 'r 'r 'l)) (n (up 5))
+					(x `(Lsyl sx_isBTy_elE (Lsyl sx_elOf ,(at 5 1))))
+					(w `(Lsyl abj_widthAt (iand (iand ,x ,(at 5 2)) (iand ,tyk (Lsyl sx_indSet ,n)))))
+					(elems `(sylc rbe_elemsCons (Lsyl sx_elOf ,(at 4 1)) ,(at 4 2)))
+					(test (mp* 'sxa_eqV tyk n))
+					(eq (mp* 'natvInj tyk n (sym `(Lsyl abj_atHere (iand ,tyk (iand ,sum anrl))))))
+					(here (tr w `(Lsyl ws_ifT (mpbird ,test ,eq)) '(opsSym (Lsyl rbe_widthEq anrr))))
+					(i-nat `(Lsyl (!! abp_msNat i n1 i2) (mpbid (Lsyl abj_natCg anrl) ,(an 'l 'r 'l 'r))))
+					(next `(Lsyl abj_atNext (iand (iand ,tyk ,i-nat) (iand ,sum anrl))))
+					(inc `(Lsyl nat_incTy ,tyk))
+					(rest (tr w `(Lsyl ws_ifF (mtbird ,test (mtd ,(snd next) (exp (Lsyl natvEq anr)))))
+						`(Lmpd (iand (iand ,inc ,i-nat) (iand ,(fst next) anrr))
+							(Lsyl rbe_widthAt (iand ,(ih 'rbe_widthsCg 5) (iand (Lsyl sx_indSet ,inc) (La1i xSetS))))))))
+				(by-list 'rbe_widthsCg
+					'(!! iald k (!! ialda j (Lsyl xNone (iand (La1i sxd_elemsNil) (Lsyl anrr anr)))))
+					`(!! iald k (!! ialda j (Lmpd
+						(Lsyl (bi1i (!! sxd_consAt i)) (Lmpd (Lsyl anrr anr) (Lsyl xElR ,elems)))
+						(eord (exp ,here) (!! opsElim i (exp ,rest)))))))))
+
+		(theorem F pub rbe_paramWidths ((U D class))
+			#"rbe_sig U (yb_types D) ∧ abl_typed D → abl_widths (ab_params U (sx_B1 sx_Z)) D"
+			(let* ((n (an 'l 'r 'r 'l)) (is (tr (an 'l 'r 'r 'r) (an 'r 'l 'l))) (first (sxb-isnat 1))
+					(j-nat `(Lsyl (!! abp_msNat j n1 i2) (mpbid (Lsyl abj_natCg ,is) (Lsyl natvNat ,n))))
+					(sum (tr is `(Lsyl abj_first ,j-nat) `(sylc pAddEq ,(sym (sxb-natv 1)) ,same)))
+					(all `(sylc rbe_widthsAll ,n (Lsyl rbe_sigList anll)))
+					(w `(Lmpd (iand (iand (La1i ,first) ,j-nat) (iand ,sum ,(an 'r 'l 'r)))
+						(Lsyl rbe_widthAt (iand ,all (La1i (iani (ax_mp ,first sx_indSet) xSetS)))))))
+				`(ax_mp (!! iald y @ !! iald t @ !! iald x @ !! ialda n @ Lmpd
+					(Lsyl (!! rbe_sigAt j h) (iand anl (Lsyl (!! abj_typeOf x) anrl)))
+					(!! opsElim j @ !! opsElim h @ exp @ mpbird (Lsyl abj_ofEq (iand ,same ,w)) (Lsyl rbe_kindWidth anrr))) anim1)))
+))

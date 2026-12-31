@@ -30,6 +30,37 @@
   `walk-*.mm0` as data and decides sums. `shape-facts.scm` is the result, **written by `../tests/shape.sh YA-ELAB --write`** in 3 minutes; without `--write` that says in 1 whether
   these facts follow at all jumps, calls and returns, and give all that the walks ask for. A check on the host, not a proof
 
+## Layer 1: never stuck, never wrong
+
+The proof that these facts are kept. The `.mm0` of `targets`, `invariant`, `members`, `safe-*` and `whole` are **written by `../tests/safe.sh YA-ELAB --write`**
+
+| Unit | |
+|---|---|
+| `linear`, `certificates.scm` | Sums of multiples, and proofs of linear goals by the multipliers of the simplex in `facts.scm`: no search, 1 step for each fact that is needed |
+| `state`, `ops` | Parts of memory, the words in them and what a store leaves of these; words as sums, and the ops whose value is no sum |
+| `tables`, `low` | The entries of tables, and the lowest octet of a word |
+| `args` | The parameters of a block as the names of its body |
+| `targets` | `yv_target_BLOCK`: the word of a block is one to go to |
+| `formulas.scm`, `invariant` | The rows of `shape.scm` as definitions: `yv_state`, `yv_at_BLOCK` and, for what a procedure returns to, `yv_back_PROCEDURE`; what keeps each |
+| `safe.scm`, `safe-*` | `yv_BLOCK`: a walk whose hypotheses all come from these facts, and whose ends have them again. `shape-calls.scm` has the budgets of calls. `waiting` in a unit are its blocks without a proof. `share.scm` makes equal parts of a proof 1 object: `whole` has all of them in memory |
+| `states.scm`, `members` | `yr_I L J`: the states at the start of each of the 362 blocks, by a tree of 20 groups, and the class `J` for other blocks. `yr_at_BLOCK` puts a state in it without a look at the other blocks |
+| `closed.scm`, `whole` | `yr_W L`: the states of `yr_I` at the blocks with a proof. `yr_keeps`: `yk_safe P L (yr_W L) (yr_I L J) yg_all`, i.e. from `yr_W` the compiler isn't stuck, does nothing wrong and goes only to `yr_I` |
+
+The premises of `yr_keeps`: the program `P` has the blocks of the compiler (`blb_has P`); each name has 1 body in `P` and 1 word in `L`, and no 2 names share a word (`yw_links P L ∧ yw_alone L`).
+`yr_next`: a state at the 1st `next` that has the shape (`yv_state`) is in `yr_W`. That the start of the compiler leads to such a state isn't proved here
+
+`yr_keeps` isn't yet that the compiler is never stuck: a state of `yr_I` may be at a block that isn't in `yr_W`, and nothing is said of what happens there. `yk_safe_union` of
+`model/yair/raw/compose.mm0` adds these blocks, each by a proof of its own. They are
+
+| Blocks | Missing |
+|---|---|
+| `go`, `finish_34`, `undo` | They jump by the table `rows`: that what is only read, i.e. `rows`, the other constant tables and the input, is as at the start. A 2nd invariant beside `yr_I` |
+| `second_arm`, `restore`, `sink_arm` | What the records in `opens` and `changes` hold. A 2nd invariant too |
+| `resolve`, `sink_block_246` | They follow a chain: the jump sites that have no address yet, as the proof of the code has them |
+| `free_43` | That the registers in `ring` are distinct, and those in `order` |
+| `to_a_page` | It is for an image: no input of the 1st theorem gets there, which will be a premise |
+| `sink_image`, `sink_float_1`, `sink_float_2`, `sink_float_compare`, `sink_float_to` | No walk either, so they aren't among the 362; they would be in `J`. Images and floats are left out by the same premise |
+
 ## What holds at a block
 
 The facts of `shape-facts.scm` are on sums of the parameters, the words of memory at such a sum (`(W . SUM)`) and the ends of the parts of memory: the arena, `Blocks`, `Opens`,

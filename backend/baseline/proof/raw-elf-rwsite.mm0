@@ -1,0 +1,15 @@
+import "raw-elf-outcome.mm0";
+
+--| Each read outcome carries its own event and memory
+theorem rbe_readSite (N V: class) (F B L n p r k: set) {o e c s m n2: set}:
+  $ abl_ask N V n p r k F B L mz ∧ (mem_raw_readable n B L ∧ pNat B) →
+    (∃ o pr (elf_state p r k) o ∈ elf_regStep N) ∧
+    ∀ o (pr (elf_state p r k) o ∈ elf_regStep N → ∃ e ∃ c (o = pr e c ∧
+      ∃ s ∃ m ∃ n2 (abl_back N V p r k c s m n2 ∧ linux_amd64_readRel n F B L (x_reg s x_rax) n2 e))) $;
+
+--| A write returns with the same raw memory
+theorem rbe_writeSite (N V: class) (F B L n p r k: set) {o e c s m: set}:
+  $ abl_ask N V n p r k F B L u1 ∧ (mem_raw_readable n B L ∧ pNat B) →
+    (∃ o pr (elf_state p r k) o ∈ elf_regStep N) ∧
+    ∀ o (pr (elf_state p r k) o ∈ elf_regStep N → ∃ e ∃ c (o = pr e c ∧
+      ∃ s ∃ m (abl_back N V p r k c s m n ∧ linux_amd64_writeRel n F B L (x_reg s x_rax) e))) $;

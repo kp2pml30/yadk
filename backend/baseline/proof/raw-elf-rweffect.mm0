@@ -1,0 +1,29 @@
+import "../../../model/yair/raw/bodies.mm0";
+
+--| The event carries the prefix or no bytes. The fill always covers the whole buffer
+def rbe_readEffect (g d c e t n x j f v p k q y r l m m2 z i h w u: class): wff = $
+  (((((bytes_seq z k ∧ m2 = seq_write m p z k) ∧ l = linux_amd64_readEvent v k r i) ∧
+    ((linux_amd64_count k r ∧ i = bytes_slice z mz r ∧ h = q) ∨ (linux_amd64_error r ∧ i = bytes_empty ∧ h = ym_deps d f))) ∧
+    ym_fill p k z (union_class h (ym_new n u1)) c w) ∧
+    u = ym_state (yb_set g x (pr (yb_bv u40) r)) (ym_deps_set d x (ym_new n u1)) c e
+      (bytes_cat t n (bytes_cat (ym_emit y l q c) u2 w)) (pAdd n (pAdd u2 k)) j) $;
+
+--| The write takes every byte before the event, even on error
+def rbe_writeEffect (g d c e t n x j f v p k q y r l m z h w u: class): wff = $
+  (((((bytes_seq z k ∧ z = bytes_slice m p k) ∧ l = linux_amd64_writeEvent v z r) ∧
+    ((linux_amd64_count k r ∧ h = q) ∨ (linux_amd64_error r ∧ h = ym_deps d f))) ∧
+    ym_take p k z h c w) ∧
+    u = ym_state (yb_set g x (pr (yb_bv u40) r)) (ym_deps_set d x (ym_new (pAdd n k) u1)) c e
+      (bytes_cat t n (bytes_cat w k (ym_emit y (linux_amd64_writeEvent v z r) (union_class q (ym_new n k)) c))) (pAdd n (pAdd k u2)) j) $;
+
+theorem rbe_makeRead (m m2: class) (g d c e t n x j f a b v p k q y r l: set) {z i h w u: set}:
+  $ ((((yb_at g f (yb_bv u40) v ∧ yb_at g a (yb_bv u40) p ∧ yb_at g b (yb_bv u40) k) ∧
+    (¬ paLT word_mod64 (pAdd p k) ∧ ym_mapped m p k) ∧ q = union_class (ym_deps d f) (union_class (ym_deps d a) (ym_deps d b))) ∧
+    ym_running y) ∧ linux_amd64_readRel m v p k r m2 l) → ∃ z ∃ i ∃ h ∃ w ∃ u (
+    ym_read_step m g d c e t n x (linux_amd64_read f a b) j u ∧ rbe_readEffect g d c e t n x j f v p k q y r l m m2 z i h w u) $;
+
+theorem rbe_makeWrite (m: class) (g d c e t n x j f a b v p k q y r l: set) {z h w u: set}:
+  $ ((((yb_at g f (yb_bv u40) v ∧ yb_at g a (yb_bv u40) p ∧ yb_at g b (yb_bv u40) k) ∧
+    (¬ paLT word_mod64 (pAdd p k) ∧ ym_mapped m p k) ∧ q = union_class (ym_deps d f) (union_class (ym_deps d a) (ym_deps d b))) ∧
+    ym_running y) ∧ linux_amd64_writeRel m v p k r l) → ∃ z ∃ h ∃ w ∃ u (
+    ym_write_step m g d c e t n x (linux_amd64_write f a b) j u ∧ rbe_writeEffect g d c e t n x j f v p k q y r l m z h w u) $;

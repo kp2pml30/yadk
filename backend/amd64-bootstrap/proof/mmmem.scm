@@ -33,7 +33,7 @@
 					(big `(abp_ltLe ,(nat #x800000000000) ,nM (sylc pAddNat ,(up 4) ,(at 4 1)) (La1i ,(bkM-lt #x800000000000 (expt 2 64))) ,notlt)))
 				(exps 2 `(Lmpd (sylc word_compare ,(up 2) ,nM) (eord (exp (!! opsUse k anr (sylc absurd ,(at 4 2) ,big))) (exp anr))))))
 		(theorem F pub abp_mmWord ((K C V K2 class)) #"pNat C -> linux_amd64_mmapRel K C V K2 -> x_word V"
-			(let ((nV '(Lsyl anl (Lsyl anl anr))) (lt '(Lsyl anr (Lsyl anl anr))))
+			(let ((nV '(Lsyl anll anrl)) (lt '(Lsyl anr (Lsyl anl anr))))
 				(with-dummies (i1 b1) `(exp @ Lmpd anr @ eord (exp @ Lsyl abp_mmErrWord (Lsyl anl anr))
 					(exp (iand ,nV (Lmpd ,lt (Lmpd anll (Lsyl abp_mmLoWord ,nV)))))))))
 		# an index of a window of a memory whose octets are all apart from that of a write reads the same after it
@@ -134,7 +134,7 @@
 		(define same '(La1i mEqId))
 		(theorem F pub abp_mmKeep ((N K M C V K2 class))
 			#"abp_mem N K M -> linux_amd64_mmapRel K C V K2 -> abp_mem N K2 M /\ abp_cellsEq K K2"
-			(let* ((eqK '(Lsyl anr (Lsyl anr anr))) (fr '(Lsyl anl (Lsyl anr anr))) (nV '(Lsyl anl (Lsyl anl anr)))
+			(let* ((eqK '(Lsyl anr (Lsyl anr anr))) (fr '(Lsyl anl (Lsyl anr anr))) (nV '(Lsyl anll anrl))
 					(err `(exp (iand (mpbird (Lsyl abp_mmMemC (iand (Lsyl anr anr) ,same)) anll)
 						(mpbird (Lsyl abp_mmCellsC (Lsyl anr anr)) (La1i abp_cellsId)))))
 					(new `(exp (iand (mpbird (Lsyl abp_mmMemC (iand ,eqK ,same)) (Lmpd ,fr (Lmpd anll (Lsyl abp_mmMemKeep ,nV))))
@@ -155,11 +155,11 @@
 					(put (λ (xs body) `(Lmpd ,xs (!! eximd m2 (exp (mpbird (Lsyl abp_mmOutC anr) (anwl ,body)))))))
 					(err `(exp ,(put '(La1i (! xSetS m)) `(iand (orld (iand ,(fst (h 4)) ,same))
 						(mpbird (Lsyl abp_mmMemC (iand ,(snd (h 4)) ,same)) ,(h 1))))))
-					(eqK (snd (snd (h 4)))) (fr (fst (snd (h 4)))) (nV (fst (fst (h 4)))) (lt (snd (fst (h 4))))
+					(eqK (snd (snd (h 4)))) (fr (fst (snd (h 4)))) (nV (fst (fst (fst (h 4)))))
 					(img `(mEqTrd (Lsyl xSliceC (opsSym ,eqK)) ,(h 2)))
 					(xs `(Lmpd (La1i (!! abp_mmRepFin j b)) (Lsyl (abp_writeSet (! xSetS m)) ,nV)))
 					(mem `(mpbird (Lsyl abp_mmMemC (iand ,eqK ,same))
 						(Lmpd ,img (Lmpd ,fr (Lmpd ,(h 1) (Lmpd ,nV (Lsyl abp_mmMemNew ,(up 4))))))))
-					(new `(exp ,(put xs `(iand (orrd (iand (iand ,nV ,lt) (iand (Lmpd ,fr (Lsyl abp_mmFreshSub ,(h 1))) ,same))) ,mem)))))
+					(new `(exp ,(put xs `(iand (orrd (iand ,(fst (h 4)) (iand (Lmpd ,fr (Lsyl abp_mmFreshSub ,(h 1))) ,same))) ,mem)))))
 				(with-dummies (i1 b1 i2 b2 i3 b3) (exps 3 `(Lmpd ,(at 3 3) (eord ,err ,new))))))
 	))

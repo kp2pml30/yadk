@@ -1,0 +1,51 @@
+import "raw-elf-listmatch.mm0";
+import "raw-elf-listio.mm0";
+import "raw-elf-rwpost.mm0";
+
+--| The list step supplies the three words for the machine prefix
+theorem rbe_openList (G C: wff) (W L M Ls S R K X Y A B: class) (s u g d c e t n i0 j: set) {x f a b v p k q: set}
+  (hs: $ G → s = ym_state g d c e t n i0 ∧ related (ym_step W L M) s u $)
+  (hi: $ G → i0 = yb_let (natv X) (sxd_op (sx_bList Y A B)) j ∧ rbe_name X $)
+  (ht: $ G → sx_isNat Y ∧ sx_isNat A ∧ sx_isNat B $)
+  (hk: $ G → abl_known Ls (sx_arg1 S) R K g $)
+  (h: $ G ∧ (i0 = yb_let x (linux_amd64_list f a b) j ∧ rbe_ioArgs M g d X Y A B x f a b v p k q) → C $):
+  $ G → C $;
+
+--| Each outcome at the syscall has a matching list successor
+theorem rbe_cutList (G: wff) (W L N C V Ls Z S D I H X Y A B: class) (s u0 g d c e t n i0 j m y R0 K0: set)
+  {x f a b v p k q q1 K a1 a2 a3 R i pc o l c2 s2 k2 m2 r z z1 h w u: set}
+  (hs: $ G → s = ym_state g d c e t n i0 ∧ related (ym_step W L m) s u0 $)
+  (hi: $ G → i0 = yb_let (natv X) (sxd_op (sx_bList Y A B)) j ∧ rbe_name X $)
+  (ht: $ G → sx_isNat Y ∧ sx_isNat A ∧ sx_isNat B $)
+  (hc: $ G → rbe_Chunk V Ls I (bl_op S (sx_bList Y A B)) H ∧
+    rbe_Code W V L Ls Z j (bl_after S X (sx_bList Y A B)) (sx_Cons (sx_bind X (ab_ty (sx_bList Y A B) D)) D) H $)
+  (hr: $ G → abl_regsOk S ∧ abl_now N V Ls (sx_arg1 S) g m R0 K0 $)
+  (hw: $ G → sx_isList sxt_Bind D ∧ abl_widths D g $)
+  (hf: $ G → abl_set N V Ls sx_Nil K0 $)
+  (hy: $ G → ym_running y $)
+  (hb: $ G ∧ (i0 = yb_let x (linux_amd64_list f a b) j ∧ rbe_ioArgs m g d X Y A B x f a b v p k q) → mem_raw_readable m p k $)
+  (hcut: $ (((G ∧ (i0 = yb_let x (linux_amd64_list f a b) j ∧ rbe_ioArgs m g d X Y A B x f a b v p k q)) ∧
+    rbe_ioCut W L N V Ls Z H (bl_after S X (sx_bList Y A B)) X (abl_next (bl_free S)) R K g (sx_Cons (sx_bind X (ab_ty (sx_bList Y A B) D)) D) i pc j) ∧
+    (abl_ask N V m pc R K v p k linux_amd64_listNr ∧ mem_raw_readable m p k)) ∧ (
+    (∃ o pr (elf_state pc R K) o ∈ elf_regStep N) ∧
+    ∀ o (pr (elf_state pc R K) o ∈ elf_regStep N → ∃ l ∃ c2 (o = pr l c2 ∧
+      ∃ s2 ∃ k2 ∃ m2 (abl_back N V pc R K c2 s2 k2 m2 ∧
+        ∃ r (r = x_reg s2 x_rax ∧ (linux_amd64_listRel m v p k r m2 l ∧
+          ∃ z ∃ z1 ∃ h ∃ w ∃ u (related (ym_step W L m) s u ∧
+            rbe_listEffect g d c e t n x j f v p k q y r l m m2 z z1 h w u))))))) → elf_state pc R K ∈ C $):
+  $ G → abl_go N C (x_addr I) R0 K0 $;
+
+--| The child receives the matched list effect and the updated names
+theorem rbe_postList (G: wff) (W L N T V Ls Z H P X Y A B J E: class)
+  (s g d c e t n j x f a b v p k q y i pc R K c2 s2 k2 r l m m2 z z1 h w u: set) {t2 p2: set}
+  (hcut: $ G → rbe_ioCut W L N V Ls Z H P X J R K g E i pc j $)
+  (hargs: $ G → rbe_ioArgs m g d X Y A B x f a b v p k q $)
+  (hback: $ G → abl_back N V pc R K c2 s2 k2 m2 $)
+  (hrel: $ G → r = x_reg s2 x_rax ∧ linux_amd64_listRel m v p k r m2 l $)
+  (hraw: $ G → related (ym_step W L m) s u ∧ rbe_listEffect g d c e t n x j f v p k q y r l m m2 z z1 h w u $)
+  (hchild: $ (G ∧ ((rbe_Code W V L Ls Z j P E H ∧ x = natv X) ∧
+    (related (ym_step W L m) s u ∧ rbe_listEffect g d c e t n x j f v p k q y r l m m2 z z1 h w u))) ∧
+    ((x_movEffect s2 t2 (natv J) r ∧ (pNat p2 ∧ p2 = x_addr H)) ∧
+      (abl_set N V Ls sx_Nil k2 ∧ (abl_now N V Ls (sx_arg1 P) (yb_set g x (pr (yb_bv u40) r)) m2 t2 k2 ∧
+        abl_widths E (yb_set g x (pr (yb_bv u40) r))))) → abl_go N T p2 t2 k2 $):
+  $ G → abp_simSure (elf_regStep N) T c2 $;

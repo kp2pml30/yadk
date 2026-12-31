@@ -10,9 +10,9 @@
 	(import (owl toplevel)
 		(only (backend baseline proof terms) mm0-name)
 		(only (backend baseline proof code) compiler-numbers))
-	(export walked field number-of
+	(export walked tokens formula-by field number-of
 		sum sum+ sum- sum* sum=? sum-number the-atom word-at word-atom? atoms-of substituted
-		context with-facts with-condition made term->sum provable? true? false? holds? kind-of multiple? linear ops)
+		context with-fact with-facts with-condition made term->sum provable? certificate true? false? holds? kind-of residue multiple? linear ops own-facts known-of bit?)
 	(begin
 		(define str string-append)
 		(define at vector-ref)
@@ -40,11 +40,11 @@
 				((eq? head 'Tb0) (* 2 (car args)))
 				((eq? head 'Tb1) (+ 1 (* 2 (car args))))
 				(else (cons head args))))
-		# the formula in front of TS, and what is behind it
-		(define (formula ts)
+		# the formula in front of TS, and what is behind it. ATOM-OF makes a word a term, and APPLIED one with its arguments
+		(define (formula-by atom-of applied ts)
 			(define (is? ts s) (and (pair? ts) (equal? (car ts) s)))
 			(define (primary ts)
-				(if (is? ts "(") (lets ((x ts (formula (cdr ts)))) (values x (cdr ts))) (values (atom-of (car ts)) (cdr ts))))
+				(if (is? ts "(") (lets ((x ts (formula-by atom-of applied (cdr ts)))) (values x (cdr ts))) (values (atom-of (car ts)) (cdr ts))))
 			(define (term ts)
 				(lets ((head ts (primary ts)))
 					(let loop ((ts ts) (args '()))
@@ -58,7 +58,8 @@
 							((is? ts "∈") (lets ((b ts (term (cdr ts)))) (values (list 'wcel a b) ts)))
 							(else (values a ts))))))
 			(define (both ts) (lets ((a ts (relation ts))) (if (is? ts "∧") (lets ((b ts (both (cdr ts)))) (values (list 'wa a b) ts)) (values a ts))))
-			(lets ((a ts (both ts))) (if (is? ts "→") (lets ((b ts (formula (cdr ts)))) (values (list 'wi a b) ts)) (values a ts))))
+			(lets ((a ts (both ts))) (if (is? ts "→") (lets ((b ts (formula-by atom-of applied (cdr ts)))) (values (list 'wi a b) ts)) (values a ts))))
+		(define (formula ts) (formula-by atom-of applied ts))
 
 		(define (form? x h) (and (pair? x) (eq? (car x) h)))
 		(define (parts x) (if (form? x 'wa) (append (parts (cadr x)) (parts (caddr x))) (list x)))
@@ -157,28 +158,33 @@
 				(else (let ((n (+ (* k (cdar p)) (cdar q)))) (if (= n 0) (column+ (cdr p) k (cdr q)) (cons (cons (caar p) n) (column+ (cdr p) k (cdr q))))))))
 		(define (entry c row) (cond ((or (null? c) (> (caar c) row)) 0) ((= (caar c) row) (cdar c)) (else (entry (cdr c) row))))
 		# The simplex method: whether the target, less a sum of COLUMNS with factors that aren't negative, gets above -1. Row 0 has what a column adds to it, and in RIGHT the
-		# negative of the target
-		(define (above? columns right)
-			(let loop ((columns columns) (right right) (n 60))
-				(if (< (entry right 0) 1) #true
+		# negative of the target. A column is (TAG . COLUMN), and BASIS has (ROW . TAG) of the one that each row starts with. The factors as (TAG . FACTOR), or #false
+		(define (factors columns basis right)
+			(define (now basis right) (foldr (λ (p r) (let ((k (entry right (car p)))) (if (= k 0) r (cons (cons (cdr p) k) r)))) '() basis))
+			(let loop ((columns columns) (basis basis) (right right) (n 60))
+				(if (< (entry right 0) 1) (now basis right)
 					(lets
-						# (GAIN COLUMN RATIO . ENTRY) of the column with the largest gain, `any` if there is no end to it
+						# (GAIN COLUMN RATIO . ENTRY) of the column with the largest gain, (any COLUMN) if there is no end to it
 						((best
 								(fold
-									(λ (r c)
-										(if (or (eq? r 'any) (null? c) (not (= (caar c) 0)) (<= (cdar c) 0)) r
+									(λ (r tc)
+										(define c (cdr tc))
+										(if (or (and r (eq? (car r) 'any)) (null? c) (not (= (caar c) 0)) (<= (cdar c) 0)) r
 											(let ((out (fold (λ (r p) (if (> (cdr p) 0) (let ((x (/ (entry right (car p)) (cdr p)))) (if (or (not r) (< x (car r))) (cons x p) r)) r)) #false (cdr c))))
-												(if (not out) 'any
-													(let ((gain (* (car out) (cdar c)))) (if (or (not r) (> gain (car r))) (ilist gain c out) r))))))
+												(if (not out) (list 'any tc)
+													(let ((gain (* (car out) (cdar c)))) (if (or (not r) (> gain (car r))) (ilist gain tc out) r))))))
 									#false columns)))
 						(cond
-							((eq? best 'any) #true)
 							((or (not best) (= n 0)) #false)
+							((eq? (car best) 'any)
+								# as much of it as it takes
+								(lets ((tc (cadr best)) (c (cdr tc)) (k (/ (entry right 0) (cdar c))))
+									(cons (cons (car tc) k) (now basis (column+ c (- 0 k) right)))))
 							(else
 								(lets
-									((row (cadddr best)) (v (cdr (cdddr best))) (step (column+ (list (cons row -1)) 1 (cadr best)))
+									((tc (cadr best)) (row (cadddr best)) (v (cdr (cdddr best))) (step (column+ (list (cons row -1)) 1 (cdr tc)))
 										(go (λ (c) (let ((t (entry c row))) (if (= t 0) c (column+ step (- 0 (/ t v)) c))))))
-									(loop (map go columns) (go right) (- n 1)))))))))
+									(loop (map (λ (tc) (cons (car tc) (go (cdr tc)))) columns) (map (λ (p) (if (= (car p) row) (cons row (car tc)) p)) basis) (go right) (- n 1)))))))))
 		# ATOMS has (ATOM . ROW). S as a column, and ATOMS with those of S
 		(define (as-column atoms s)
 			(let loop ((ps (cdr s)) (atoms atoms) (c (if (= 0 (car s)) '() (list (cons 0 (car s))))))
@@ -186,12 +192,15 @@
 					(let ((p (find (λ (p) (atom=? (car p) (caar ps))) atoms)))
 						(if p (loop (cdr ps) atoms (column+ (list (cons (cdr p) (cdar ps))) 1 c))
 							(let ((row (+ 1 (length atoms)))) (loop (cdr ps) (cons (cons (caar ps) row) atoms) (column+ (list (cons row (cdar ps))) 1 c))))))))
-		# whether S is not negative by the facts of CX and MORE, and as all atoms are words: a sum of facts with factors that aren't negative is less than S + 1
-		(define (follows? cx s more)
+		# whether S is not negative by the facts of CX and MORE, and as all atoms are words: a sum of facts with factors that aren't negative is less than S + 1. These are
+		# ((FACT . FACTOR) ...), without those that an atom isn't negative, or #false
+		(define (certificate cx s more)
 			(lets
 				((atoms target (as-column (get cx 'atoms '()) s))
 					(atoms columns
-						(let loop ((fs more) (atoms atoms) (cs (get cx 'columns '()))) (if (null? fs) (values atoms cs) (lets ((atoms c (as-column atoms (car fs)))) (loop (cdr fs) atoms (cons c cs))))))
+						(let loop ((fs more) (atoms atoms) (cs (zip cons (get cx 'facts '()) (get cx 'columns '()))))
+							(if (null? fs) (values atoms cs) (lets ((atoms c (as-column atoms (car fs)))) (loop (cdr fs) atoms (cons (cons (car fs) c) cs))))))
+					(below-top (λ (p) (list word-top (cons (car p) -1))))
 					# the rows that start with their atom at its highest value, and with the sign turned
 					(high (filter (λ (p) (and (> (car p) 0) (< (cdr p) 0))) target)) (low? (λ (row) (not (assv row high)))))
 				(define (start c)
@@ -200,23 +209,36 @@
 				(define right
 					(let ((z (- (fold (λ (n p) (- n (* word-top (cdr p)))) 0 high) (entry target 0))) (c (foldr (λ (p r) (if (= 0 (car p)) r (cons (cons (car p) (abs (cdr p))) r))) '() target)))
 						(if (= z 0) c (cons (cons 0 z) c))))
-				(above?
-					(append (map start columns)
-						(foldr (λ (p r) (let ((row (cdr p))) (if (low? row) (cons (list (cons row 1)) r) (ilist (list (cons row 1)) (list (cons 0 (- 0 word-top)) (cons row -1)) r)))) '() atoms))
-					right)))
-		(define (provable? cx s)
+				(define found
+					(factors
+						(append (map (λ (tc) (cons (car tc) (start (cdr tc)))) columns)
+							(foldr
+								(λ (p r)
+									(let ((row (cdr p)))
+										(if (low? row) (ilist (list #false (cons row 1)) r)
+											(ilist (list (below-top p) (cons row 1)) (list #false (cons 0 (- 0 word-top)) (cons row -1)) r))))
+								'() atoms))
+						(map (λ (p) (cons (cdr p) (if (low? (cdr p)) #false (below-top p)))) atoms)
+						right))
+				(and found (filter car found))))
+		(define (follows? cx s more) (and (certificate cx s more) #true))
+		# facts on the ops in S, and on those in these facts
+		(define (known-of cx s)
 			(define facts (get cx 'facts '()))
 			# what is at most N is at most N >> K behind the shift
 			(define (shifted a)
 				(define of (and (pair? a) (eq? (car a) 'lshr) (caddr a)))
 				(foldr (λ (f r) (let ((n (and (= (length f) (length of)) (sum-number (sum+ f of))))) (if (and n (>= n 0)) (cons (sum- (sum (quotient n (expt 2 (cadr a)))) (the-atom a)) r) r))) '() (if of facts '())))
 			(define (of-atoms s) (foldr (λ (p r) (append (shifted (car p)) (append (own-facts (car p)) r))) '() (cdr s)))
+			(let ((own (of-atoms s))) (foldr (λ (f r) (append (of-atoms f) r)) own own)))
+		(define (provable? cx s)
+			(define facts (get cx 'facts '()))
 			(cond
 				((null? (cdr s)) (or (>= (car s) 0) (get cx 'false #false)))
 				((and (>= (car s) 0) (all (λ (p) (> (cdr p) 0)) (cdr s))) #true)
 				((any (λ (f) (and (>= (car s) (car f)) (sum=? (cons (car f) (cdr s)) f))) facts) #true)
 				((and (null? (cddr s)) (= -1 (cdadr s)) (>= (car s) word-top)) #true)
-				(else (follows? cx s (let ((own (of-atoms s))) (foldr (λ (f r) (append (of-atoms f) r)) own own))))))
+				(else (follows? cx s (known-of cx s)))))
 		(define (equal-in? cx a b) (or (sum=? a b) (and (provable? cx (sum- a b)) (provable? cx (sum- b a)))))
 
 		(define (small? cx s) (provable? cx (sum- (sum word-top) s)))

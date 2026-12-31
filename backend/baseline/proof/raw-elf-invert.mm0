@@ -1,0 +1,13 @@
+import "../../../model/yair/raw/bodies.mm0";
+
+--| A direct step uses the row at b and keeps the control dependencies
+theorem rbe_invertJump (W L M: class) (s u g d c e t n k b a: set) {j: set}:
+  $ (s = ym_state g d c e t n k ∧ related (ym_step W L M) s u) ∧ k = yb_jump b a →
+    ∃ j ((yb_argsOk g a ∧ pr b (pr (yb_types (yb_args g a)) j) ∈ W) ∧
+      u = ym_state (yb_args g a) (ym_deps_args d a) c e t n j) $;
+
+--| An indirect step also depends on the pointer at b
+theorem rbe_invertInd (W L M: class) (s u g d c e t n k b a: set) {j w: set}:
+  $ (s = ym_state g d c e t n k ∧ related (ym_step W L M) s u) ∧ k = yb_jumpInd b a →
+    ∃ j ∃ w ((yb_argsOk g a ∧ (yb_at g b (yb_code (yb_types (yb_args g a))) w ∧ yb_blockAt W L (yb_types (yb_args g a)) w j)) ∧
+      u = ym_state (yb_args g a) (ym_deps_args d a) (union_class c (ym_deps d b)) e t n j) $;

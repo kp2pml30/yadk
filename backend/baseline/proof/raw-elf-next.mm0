@@ -1,0 +1,23 @@
+import "raw-elf-invert.mm0";
+import "raw-elf-rejoin.mm0";
+
+--| The displacement target and the actual successor select the entry
+theorem rbe_nextJump (W E L Ls Z M X Y: class) (s u g d c e t n k w: set) {j z v i: set}:
+  $ ((yb_layout W L ∧ rbe_rows W E L Ls Z) ∧ (s = ym_state g d c e t n k ∧ related (ym_step W L M) s u)) ∧
+    (k = yb_jump (natv Y) (sxd_from1 (sxd_nats X)) ∧ rbe_target W L Ls Z Y w) → ∃ j ∃ z ∃ v ∃ i (
+    ((yb_argsOk g (sxd_from1 (sxd_nats X)) ∧ rbe_sig v (yb_types (yb_args g (sxd_from1 (sxd_nats X))))) ∧
+      u = ym_state (yb_args g (sxd_from1 (sxd_nats X))) (ym_deps_args d (sxd_from1 (sxd_nats X))) c e t n j) ∧
+    ((z = yb_types (yb_args g (sxd_from1 (sxd_nats X))) ∧
+      (pr (natv Y) (pr (yb_types (yb_args g (sxd_from1 (sxd_nats X)))) j) ∈ W ∧ pr (natv Y) w ∈ L)) ∧
+      ((pNat i ∧ w = x_addr i) ∧ rbe_Code W E L Ls Z j (bl_enter v) (ab_params v (sx_B1 sx_Z)) i))) $;
+
+--| The pointer word names the entry at the actual raw signature
+theorem rbe_nextInd (W E L Ls Z M X Y: class) (s u g d c e t n k: set) {j w z v i: set}:
+  $ ((yb_layout W L ∧ rbe_rows W E L Ls Z) ∧ (s = ym_state g d c e t n k ∧ related (ym_step W L M) s u)) ∧
+    k = yb_jumpInd (natv Y) (sxd_from1 (sxd_nats X)) → ∃ j ∃ w ∃ z ∃ v ∃ i (
+    ((yb_argsOk g (sxd_from1 (sxd_nats X)) ∧ rbe_sig v (yb_types (yb_args g (sxd_from1 (sxd_nats X))))) ∧
+      u = ym_state (yb_args g (sxd_from1 (sxd_nats X))) (ym_deps_args d (sxd_from1 (sxd_nats X)))
+        (union_class c (ym_deps d (natv Y))) e t n j) ∧
+    ((z = yb_types (yb_args g (sxd_from1 (sxd_nats X))) ∧
+      (yb_at g (natv Y) (yb_code z) w ∧ yb_blockAt W L (yb_types (yb_args g (sxd_from1 (sxd_nats X)))) w j)) ∧
+      ((pNat i ∧ w = x_addr i) ∧ rbe_Code W E L Ls Z j (bl_enter v) (ab_params v (sx_B1 sx_Z)) i))) $;

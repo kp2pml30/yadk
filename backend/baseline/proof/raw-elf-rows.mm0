@@ -1,0 +1,24 @@
+import "raw-elf.mm0";
+
+--| A block and its layout word select the same row
+theorem rbe_rowAt (W E L Ls Z B D A: class) {l u t k i: set}
+  (hb: $ xSet B $) (hd: $ xSet D $) (ha: $ xSet A $):
+  $ (yb_layout W L ∧ rbe_rows W E L Ls Z) ∧ (pr B D ∈ W ∧ pr B A ∈ L) → ∃ l ∃ u ∃ t ∃ k ∃ i (
+    (((sx_isNat l ∧ paLT (natv l) (natv Z)) ∧ (rbe_sig u t ∧ (natv l = mz → u = sx_Nil))) ∧
+      (B = natv l ∧ D = pr t k)) ∧
+    ((((pNat i ∧ paLT (x_addr i) elf_codeEnd) ∧ A = x_addr i) ∧
+      (natv (bl_address (ab_quad_at Ls l)) = x_addr i ∧ abl_fourI Ls (sx_iLab l) (x_addr i))) ∧
+      rbe_Code W E L Ls Z k (bl_enter u) (ab_params u (sx_B1 sx_Z)) i)) $;
+--| Every typed reference to the block uses that word
+theorem rbe_addrAt (W E L Ls Z X: class) (d w: set):
+  $ (yb_layout W L ∧ rbe_rows W E L Ls Z) ∧ (sx_isNat X ∧ (pr (natv X) d ∈ W ∧ pr (natv X) w ∈ L)) →
+    natv (bl_address (ab_quad_at Ls X)) = w ∧ (x_word w ∧ (abl_fourI Ls (sx_iLab X) w ∧ paLT w elf_codeEnd)) $;
+--| Reentry uses the parameter types and body of the raw block at the word
+theorem rbe_reentry (W E L Ls Z T A K: class) {u i: set}
+  (ht: $ xSet T $) (ha: $ xSet A $) (hk: $ xSet K $):
+  $ (yb_layout W L ∧ rbe_rows W E L Ls Z) ∧ yb_blockAt W L T A K → ∃ u ∃ i (
+    (rbe_sig u T ∧ (pNat i ∧ A = x_addr i)) ∧ rbe_Code W E L Ls Z K (bl_enter u) (ab_params u (sx_B1 sx_Z)) i) $;
+theorem rbe_entryAt (W E L Ls Z: class) {k i: set}:
+  $ (yb_layout W L ∧ rbe_rows W E L Ls Z) ∧ rbe_entry W E L → ∃ k ∃ i (
+    (pr mz (pr mz k) ∈ W ∧ (pNat i ∧ pAdd elf_entry (Tb0 (Tb1 u2)) = x_addr i)) ∧
+    rbe_Code W E L Ls Z k (bl_enter sx_Nil) (ab_params sx_Nil (sx_B1 sx_Z)) i) $;

@@ -370,9 +370,9 @@
 						(Lmpd (iand ,(pth sums 'anl 'anl) (iand (mpbid (Lsyl sklInvC ,nil) ,inv) ,(pth sums 'anl 'anr)))
 							,(all-of '(c k a) `(Lsyl (bi1i (!! sklAllAt c k a)) (Lsyl anl ,q))))))))
 		(theorem F sklMmapAt ((M N R M2 class) (bound i b set))
-			#"linux_amd64_mmapRel M N R M2 <-> linux_amd64_error R /\ M2 = M \/ (pNat R /\ ~ paLT u800000000000 (pAdd R N)) /\ (A. i A. b (bytes_at M i b -> ~ seq_win R N i) /\ M2 = seq_write M R (seq_rep mz N) N)" 'Lbiid)
+			#"linux_amd64_mmapRel M N R M2 <-> linux_amd64_error R /\ M2 = M \/ ((pNat R /\ linux_amd64_page R) /\ ~ paLT u800000000000 (pAdd R N)) /\ (A. i A. b (bytes_at M i b -> ~ seq_win R N i) /\ M2 = seq_write M R (seq_rep mz N) N)" 'Lbiid)
 		(theorem F sklNewNat ((M N R M2 class) (bound i b set)) #"linux_amd64_mmapRel M N R M2 -> pNat R"
-			'(Lsyl (eori (Lsyl sklErrNat anl) (Lsyl anl anl)) (bi1i (!! sklMmapAt i b))))
+			'(Lsyl (eori (Lsyl sklErrNat anl) (Lsyl anll anl)) (bi1i (!! sklMmapAt i b))))
 		# Block 0 until the end of the input: a buffer, then block 4 with it, its start and the end of the octets A, all that was read
 		(theorem F pub skl_input ((bound i u a m f o j set) (F (class i)) (Q (wff i)) (I P R H M G K class) (hK #"xSet K") (dom #"Q -> E. f io_at i F a f")
 				(b1 #"Q -> skv_is P u1 (pr (sxd_from1 mz) skb_1)") (b2 #"Q -> skv_is P u2 (pr (sxd_from1 mz) skb_2)")

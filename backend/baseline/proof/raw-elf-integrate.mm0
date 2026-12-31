@@ -1,0 +1,57 @@
+import "raw-elf-next.mm0";
+import "raw-elf-opcodes.mm0";
+
+--| The direct cut uses the actual successor and the landed arguments
+theorem rbe_goJump (G: wff) (W E L Ls Z M S I N C F X Y H: class) (s u g d c e t n k r m w: set) {j z v i q b p o: set}
+  (hl: $ G → yb_layout W L ∧ rbe_rows W E L Ls Z $)
+  (hs: $ G → s = ym_state g d c e t n k ∧ related (ym_step W L M) s u $)
+  (hq: $ G → sx_isPlaces (sx_arg1 S) ∧ (abj_free F ∧ m ∈ F) $)
+  (hb: $ G → abl_known Ls (sx_arg1 S) r m g ∧ abl_typed g $)
+  (hm: $ G → abl_set N E Ls sx_Nil m $)
+  (hx: $ G → (sx_isList sxt_Nat X ∧ ab_args X = sx_True) ∧
+    ((k = yb_jump (natv Y) (sxd_from1 (sxd_nats X)) ∧ rbe_target W L Ls Z Y w) ∧
+      (rbe_Chunk E Ls I (bl_args (sx_arg1 S) X sx_Nil) H ∧ (a64_at E (x_addr H) mz cpu_xE9 ∧ rbe_Rel E (x_addr H) u1 w))) $)
+  (h: $ (((G ∧ (
+        ((yb_argsOk g (sxd_from1 (sxd_nats X)) ∧ rbe_sig v (yb_types (yb_args g (sxd_from1 (sxd_nats X))))) ∧
+          u = ym_state (yb_args g (sxd_from1 (sxd_nats X))) (ym_deps_args d (sxd_from1 (sxd_nats X))) c e t n j) ∧
+        ((z = yb_types (yb_args g (sxd_from1 (sxd_nats X))) ∧
+          (pr (natv Y) (pr (yb_types (yb_args g (sxd_from1 (sxd_nats X)))) j) ∈ W ∧ pr (natv Y) w ∈ L)) ∧
+          ((pNat i ∧ w = x_addr i) ∧ rbe_Code W E L Ls Z j (bl_enter v) (ab_params v (sx_B1 sx_Z)) i)))) ∧
+      ((b ∈ F ∧ abj_landed Ls (sx_arg1 S) r m X q b) ∧
+        ((x_reg q x_rcx = x_reg r x_rcx ∧ (pNat (x_reg r x_rax) → pNat (x_reg q x_rax))) ∧
+          ((abl_names Ls (bl_enter v) q b (yb_args g (sxd_from1 (sxd_nats X))) ∧ abl_words (sx_arg1 (bl_enter v)) q) ∧
+            abl_widths (ab_params v (sx_B1 sx_Z)) (yb_args g (sxd_from1 (sxd_nats X))))))) ∧
+      (abl_set N E Ls sx_Nil b ∧ (pNat p ∧ p = x_addr H))) ∧
+    (abl_jumps N E p q b w ∧ (pr (elf_state p q b) (pr mz (elf_state w q b)) ∈ elf_regStep N ∧
+      ∀ o (pr (elf_state p q b) o ∈ elf_regStep N → o = pr mz (elf_state w q b)))) → elf_state p q b ∈ C $):
+  $ G → abl_go N C (x_addr I) r m $;
+
+--| The indirect cut uses the moved word and the entry at that word
+theorem rbe_goInd (G: wff) (W E L Ls Z M S I N C F X Y H: class) (s u g d c e t n k r m: set) {j w z v i y q b p o: set}
+  (hl: $ G → yb_layout W L ∧ rbe_rows W E L Ls Z $)
+  (hs: $ G → s = ym_state g d c e t n k ∧ related (ym_step W L M) s u $)
+  (hq: $ G → sx_isPlaces (sx_arg1 S) ∧ (abj_free F ∧ m ∈ F) $)
+  (hb: $ G → abl_known Ls (sx_arg1 S) r m g ∧ abl_typed g $)
+  (hm: $ G → abl_set N E Ls sx_Nil m $)
+  (hw: $ G → abl_words (sx_arg1 S) r $)
+  (hx: $ G → (sx_isList sxt_Nat X ∧ ab_args X = sx_True) ∧
+    ((k = yb_jumpInd (natv Y) (sxd_from1 (sxd_nats X)) ∧ rbe_name Y) ∧
+      rbe_Chunk E Ls I (bl_mov (sx_arg1 S) (sx_B1 sx_Z) Y (bl_args (sx_arg1 S) X sx_Nil)) H ∧
+      ((a64_at E (x_addr H) mz cpu_xFF ∧ a64_at E (x_addr H) u1 cpu_xE1) ∧
+        (¬ paLT (x_len E) (pAdd H u2) ∧ paLT (x_addr (pAdd H u2)) elf_codeEnd))) $)
+  (h: $ ((((G ∧ (
+        ((yb_argsOk g (sxd_from1 (sxd_nats X)) ∧ rbe_sig v (yb_types (yb_args g (sxd_from1 (sxd_nats X))))) ∧
+          u = ym_state (yb_args g (sxd_from1 (sxd_nats X))) (ym_deps_args d (sxd_from1 (sxd_nats X)))
+            (union_class c (ym_deps d (natv Y))) e t n j) ∧
+        ((z = yb_types (yb_args g (sxd_from1 (sxd_nats X))) ∧
+          (yb_at g (natv Y) (yb_code z) w ∧ yb_blockAt W L (yb_types (yb_args g (sxd_from1 (sxd_nats X)))) w j)) ∧
+          ((pNat i ∧ w = x_addr i) ∧ rbe_Code W E L Ls Z j (bl_enter v) (ab_params v (sx_B1 sx_Z)) i)))) ∧
+        x_movEffect r y u1 w) ∧
+      ((b ∈ F ∧ abj_landed Ls (sx_arg1 S) y m X q b) ∧
+        ((x_reg q x_rcx = w ∧ (pNat (x_reg r x_rax) → pNat (x_reg q x_rax))) ∧
+          ((abl_names Ls (bl_enter v) q b (yb_args g (sxd_from1 (sxd_nats X))) ∧ abl_words (sx_arg1 (bl_enter v)) q) ∧
+            abl_widths (ab_params v (sx_B1 sx_Z)) (yb_args g (sxd_from1 (sxd_nats X))))))) ∧
+      (abl_set N E Ls sx_Nil b ∧ (pNat p ∧ p = x_addr H))) ∧
+    (abl_jumps N E p q b w ∧ (pr (elf_state p q b) (pr mz (elf_state w q b)) ∈ elf_regStep N ∧
+      ∀ o (pr (elf_state p q b) o ∈ elf_regStep N → o = pr mz (elf_state w q b)))) → elf_state p q b ∈ C $):
+  $ G → abl_go N C (x_addr I) r m $;

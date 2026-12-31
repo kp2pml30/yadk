@@ -1,0 +1,18 @@
+import "raw-elf-ioprefix.mm0";
+import "raw-elf-ioplace.mm0";
+
+--| The list call has its own number in RAX and the same argument registers as read
+theorem rbe_prefixList (G: wff) (N C V H Ls T S Y A B g m: class) (r t v p k: set) {q h a b d s: set}
+  (hr: $ G → abl_regsOk S ∧ abl_now N V Ls (sx_arg1 S) g m r t $)
+  (ht: $ G → sx_isNat Y ∧ sx_isNat A ∧ sx_isNat B $)
+  (hv: $ G → yb_at g (natv Y) (yb_bv u40) v ∧ yb_at g (natv A) (yb_bv u40) p ∧ yb_at g (natv B) (yb_bv u40) k $)
+  (hx: $ G ∧ (abl_now N V Ls (abl_left (bl_free S)) g m s h ∧
+    ((x_reg s x_rdi = v ∧ x_reg s x_rsi = p) ∧ (x_reg s x_rdx = k ∧ x_reg s x_rax = linux_amd64_listNr))) →
+    abl_does N C V H Ls T (abl_sys (abl_next (bl_free S))) s h $):
+  $ G → abl_does N C V H Ls T (bl_op S (sx_bList Y A B)) r t $;
+
+--| The result takes the next register and shadows only X
+theorem rbe_placeList (N V Ls S X D G M R K Y A B: class) {n t v y z: set}:
+  $ ((abl_regsOk S ∧ (sx_isNat X ∧ paLT (natv X) u1000)) ∧ (sx_isList sxt_Bind D ∧ abl_widths D G)) ∧
+    abl_now N V Ls (abl_left (bl_free S)) G M R K → rbe_ioPlace Ls (bl_after S X (sx_bList Y A B)) X (abl_next (bl_free S)) R K G
+    (sx_Cons (sx_bind X (ab_ty (sx_bList Y A B) D)) D) $;

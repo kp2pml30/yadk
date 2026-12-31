@@ -1,0 +1,20 @@
+(define-library (backend baseline proof raw-elf-shuffle)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(prefix (only (backend baseline proof raw-elf-params) F) backend/baseline/proof/raw-elf-params:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/raw-elf-shuffle"))
+		(import-unit F backend/baseline/proof/raw-elf-params:F)
+		(theorem F pub rbe_shuffle ((G wff) (N C V E L T J Q X W U class) (r k g set) (bound q t set)
+				(hq #"G → (sx_isPlaces Q ∧ ws_isSet J) ∧ (abj_free W ∧ k ∈ W)")
+				(hb #"G → (abl_known L Q r k g ∧ abl_typed g) ∧ (sx_isList sxt_Nat X ∧ ab_args X = sx_True)")
+				(hs #"G → yb_argsOk g (sxd_from1 (sxd_nats X)) ∧ rbe_sig U (yb_types (yb_args g (sxd_from1 (sxd_nats X))))")
+				(h #"G ∧ ((t ∈ W ∧ abj_landed L Q r k X q t) ∧ ((x_reg q x_rcx = x_reg r x_rcx ∧ (pNat (x_reg r x_rax) → pNat (x_reg q x_rax))) ∧ ((abl_names L (bl_enter U) q t (yb_args g (sxd_from1 (sxd_nats X))) ∧ abl_words (sx_arg1 (bl_enter U)) q) ∧ abl_widths (ab_params U (sx_B1 sx_Z)) (yb_args g (sxd_from1 (sxd_nats X)))))) → abl_does N C V E L T J q t"))
+			#"G → abl_does N C V E L T (bl_args Q X J) r k"
+			'(!! abj_argsDo q t hq (Lsyl rbe_argsReady (iand hb (Lsyl anl hs)))
+				(Lsyl h (iand anl (iand anr (iand
+					(iand (Lsyl abl_landedRcx anrr) (Lsyl abl_landedRax anrr))
+					(Lsyl rbe_params (iand (Lsyl hb anl) (iand (Lsyl anr (Lsyl hs anl)) anrr)))))))))
+	))

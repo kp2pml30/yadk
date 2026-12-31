@@ -1,0 +1,19 @@
+import "raw-elf-terminal.mm0";
+import "raw-elf-transfer.mm0";
+import "raw-elf-indirect.mm0";
+
+--| At the end of the shuffle the relative jump reaches the displacement target
+theorem rbe_e9 (G: wff) (N C V J L: class) (q t w: set) {p u: set}
+  (ho: $ G → a64_at V (x_addr J) mz cpu_xE9 ∧ rbe_Rel V (x_addr J) u1 w $)
+  (h: $ (G ∧ (abl_set N V L sx_Nil t ∧ (pNat p ∧ p = x_addr J))) ∧
+    (abl_jumps N V p q t w ∧ (pr (elf_state p q t) (pr mz (elf_state w q t)) ∈ elf_regStep N ∧
+      ∀ u (pr (elf_state p q t) u ∈ elf_regStep N → u = pr mz (elf_state w q t)))) → elf_state p q t ∈ C $):
+  $ G → abl_does N C V J L sx_Nil sx_Nil q t $;
+
+--| The indirect jump uses the pointer in rcx after the shuffle
+theorem rbe_ff (G: wff) (N C V J L: class) (q t w: set) {p u: set}
+  (ho: $ G → (a64_at V (x_addr J) mz cpu_xFF ∧ a64_at V (x_addr J) u1 cpu_xE1) ∧ x_reg q x_rcx = w $)
+  (h: $ (G ∧ (abl_set N V L sx_Nil t ∧ (pNat p ∧ p = x_addr J))) ∧
+    (abl_jumps N V p q t w ∧ (pr (elf_state p q t) (pr mz (elf_state w q t)) ∈ elf_regStep N ∧
+      ∀ u (pr (elf_state p q t) u ∈ elf_regStep N → u = pr mz (elf_state w q t)))) → elf_state p q t ∈ C $):
+  $ G → abl_does N C V J L sx_Nil sx_Nil q t $;

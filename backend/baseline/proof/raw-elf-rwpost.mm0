@@ -1,0 +1,31 @@
+import "raw-elf-rwcut.mm0";
+import "raw-elf-ioreturn.mm0";
+
+--| The child receives this outcome's raw step and the result at its raw name x
+theorem rbe_postRead (G: wff) (W L N T V Ls Z H P X Y A B J E: class)
+  (s g d c e t n j x f a b v p k q y i pc R K c2 s2 k2 r l m m2 z z1 h w u: set) {t2 p2: set}
+  (hcut: $ G → rbe_ioCut W L N V Ls Z H P X J R K g E i pc j $)
+  (hargs: $ G → rbe_ioArgs m g d X Y A B x f a b v p k q $)
+  (hback: $ G → abl_back N V pc R K c2 s2 k2 m2 $)
+  (hrel: $ G → r = x_reg s2 x_rax ∧ linux_amd64_readRel m v p k r m2 l $)
+  (hraw: $ G → related (ym_step W L m) s u ∧ rbe_readEffect g d c e t n x j f v p k q y r l m m2 z z1 h w u $)
+  (hchild: $ (G ∧ ((rbe_Code W V L Ls Z j P E H ∧ x = natv X) ∧
+    (related (ym_step W L m) s u ∧ rbe_readEffect g d c e t n x j f v p k q y r l m m2 z z1 h w u))) ∧
+    ((x_movEffect s2 t2 (natv J) r ∧ (pNat p2 ∧ p2 = x_addr H)) ∧
+      (abl_set N V Ls sx_Nil k2 ∧ (abl_now N V Ls (sx_arg1 P) (yb_set g x (pr (yb_bv u40) r)) m2 t2 k2 ∧
+        abl_widths E (yb_set g x (pr (yb_bv u40) r))))) → abl_go N T p2 t2 k2 $):
+  $ G → abp_simSure (elf_regStep N) T c2 $;
+
+theorem rbe_postWrite (G: wff) (W L N T V Ls Z H P X Y A B J E: class)
+  (s g d c e t n j x f a b v p k q y i pc R K c2 s2 k2 r l m z h w u: set) {t2 p2: set}
+  (hcut: $ G → rbe_ioCut W L N V Ls Z H P X J R K g E i pc j $)
+  (hargs: $ G → rbe_ioArgs m g d X Y A B x f a b v p k q $)
+  (hback: $ G → abl_back N V pc R K c2 s2 k2 m $)
+  (hrel: $ G → r = x_reg s2 x_rax ∧ linux_amd64_writeRel m v p k r l $)
+  (hraw: $ G → related (ym_step W L m) s u ∧ rbe_writeEffect g d c e t n x j f v p k q y r l m z h w u $)
+  (hchild: $ (G ∧ ((rbe_Code W V L Ls Z j P E H ∧ x = natv X) ∧
+    (related (ym_step W L m) s u ∧ rbe_writeEffect g d c e t n x j f v p k q y r l m z h w u))) ∧
+    ((x_movEffect s2 t2 (natv J) r ∧ (pNat p2 ∧ p2 = x_addr H)) ∧
+      (abl_set N V Ls sx_Nil k2 ∧ (abl_now N V Ls (sx_arg1 P) (yb_set g x (pr (yb_bv u40) r)) m t2 k2 ∧
+        abl_widths E (yb_set g x (pr (yb_bv u40) r))))) → abl_go N T p2 t2 k2 $):
+  $ G → abp_simSure (elf_regStep N) T c2 $;

@@ -1,0 +1,18 @@
+# The blocks of walk-places.scm need nothing but what holds at their start, and leave the same of the next ones
+(define-library (backend baseline proof safe-places)
+	(import (owl toplevel)
+		(core file)
+		(only (backend baseline proof safe) safe-blocks)
+		(only (backend baseline proof formulas) decls-text)
+		(prefix (only (backend baseline proof invariant) F) backend/baseline/proof/invariant:)
+		(prefix (only (backend baseline proof targets) F) backend/baseline/proof/targets:)
+		(prefix (only (backend baseline proof walk-places) F) backend/baseline/proof/walk-places:))
+	(export F mm0)
+	(begin
+		(define F (unit "backend/baseline/proof/safe-places"))
+		(import-unit F backend/baseline/proof/invariant:F)
+		(import-unit F backend/baseline/proof/targets:F)
+		(import-unit F backend/baseline/proof/walk-places:F)
+		(define waiting '(free_43))
+		(define F (safe-blocks F (get backend/baseline/proof/walk-places:F 'decls '()) waiting))
+		(define mm0 (decls-text F '("invariant.mm0" "targets.mm0" "walk-places.mm0") "Written by `../tests/safe.sh`: the procedures for places, registers and constants"))))

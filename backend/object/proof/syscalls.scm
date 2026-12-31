@@ -26,7 +26,7 @@
 				(sylc (!! abp_writeSet j b hM) anll (Lsyl (!! obl_seqFin j b) anrl)))))))))
 		(theorem F pub obl_mmapSet ((M K R X class) (hM #"xSet M")) #"linux_amd64_mmapRel M K R X -> xSet X"
 			(named `(eori (sylc obl_isSet anr (La1i hM))
-				(sylc obl_isSet anrr (sylc (!! abp_writeSet j b hM) anll (La1i (!! obl_repFin j b)))))))
+				(sylc obl_isSet anrr (sylc (!! abp_writeSet j b hM) (Lsyl anl anll) (La1i (!! obl_repFin j b)))))))
 
 		# --An op done in N, in M: the octets are the same
 		(theorem F obl_forgetAt ((N M A K X class) (bound w set))
@@ -103,7 +103,7 @@
 		(theorem F obl_mmapLt ((K R class)) #"(pNat K /\ pNat R) -> ~ paLT u800000000000 (pAdd R K) -> paLT R u10000000000000000" (proof (by lia :cert ((0 1)))))
 		(theorem F pub obl_mmapBits ((M K R X class)) #"yb_bits u40 K -> linux_amd64_mmapRel M K R X -> yb_bits u40 R"
 			(named `(exp (Lmpd anr (eord (exp (Lsyl obl_errorBits anrl))
-				(exp (Lsyl obl_ltBits (iand (Lsyl anl anrl) (sylc obl_mmapLt (iand (Lsyl anl (Lsyl obl_bitsWord anll)) (Lsyl anl anrl)) (Lsyl anr anrl))))))))))
+				(exp (Lsyl obl_ltBits (iand (Lsyl anll anrl) (sylc obl_mmapLt (iand (Lsyl anl (Lsyl obl_bitsWord anll)) (Lsyl anll anrl)) (Lsyl anr anrl))))))))))
 
 		# --An mmap may always fail
 		(theorem F obl_errorAny ((bound r set)) #"E. r linux_amd64_error r"

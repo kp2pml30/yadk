@@ -1,0 +1,16 @@
+import "raw-elf-arrive.mm0";
+import "raw-elf-widths.mm0";
+import "../../amd64-baseline/proof/jumpargs.mm0";
+
+--| The argument list meets the requirements of the shuffle
+theorem rbe_argsReady (Ls Q R K X: class) (g: set):
+  $ ((abl_known Ls Q R K g ∧ abl_typed g) ∧ (sx_isList sxt_Nat X ∧ ab_args X = sx_True)) ∧
+    yb_argsOk g (sxd_from1 (sxd_nats X)) →
+    sx_isList (abj_arg Ls Q R K) X ∧ paLT (natv (list_len X)) u1000 $;
+
+--| The target starts with the arguments in place at their raw types
+theorem rbe_params (Ls Q R K X U S H: class) (g: set):
+  $ ((abl_known Ls Q R K g ∧ abl_typed g) ∧ (sx_isList sxt_Nat X ∧ ab_args X = sx_True)) ∧
+    (rbe_sig U (yb_types (yb_args g (sxd_from1 (sxd_nats X)))) ∧ abj_landed Ls Q R K X S H) →
+    (abl_names Ls (bl_enter U) S H (yb_args g (sxd_from1 (sxd_nats X))) ∧ abl_words (sx_arg1 (bl_enter U)) S) ∧
+    abl_widths (ab_params U (sx_B1 sx_Z)) (yb_args g (sxd_from1 (sxd_nats X))) $;
