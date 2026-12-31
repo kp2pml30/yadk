@@ -1,0 +1,65 @@
+(define-library (backend baseline proof raw-elf-store)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (backend object proof tac) at up snd same)
+		(prefix (only (backend baseline proof raw-elf-storeedge) F) backend/baseline/proof/raw-elf-storeedge:)
+		(prefix (only (backend baseline proof raw-elf-noncall) F) backend/baseline/proof/raw-elf-noncall:)
+		(prefix (only (backend amd64-bootstrap proof ops) F) backend/amd64-bootstrap/proof/ops:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/raw-elf-store"))
+		(import-unit F backend/baseline/proof/raw-elf-storeedge:F)
+		(import-unit F backend/baseline/proof/raw-elf-noncall:F)
+		(import-unit F backend/amd64-bootstrap/proof/ops:F)
+
+		(theorem F rbe_storeBody ((a k l b o Y X B j class))
+			#"a = natv Y ∧ k = natv X ∧ b = natv B → yb_do (ym_store a k l b o) j = yb_do (ym_store (natv Y) (natv X) l (natv B) o) j" (proof (by congr)))
+		(theorem F rbe_storeFit ((Z D Y X B class))
+			#"(sx_isNat Y ∧ (sx_isNat X ∧ sx_isNat B)) ∧ ab_fits_op (sx_bStore Y X B) Z D = sx_True → rbe_fit Z D (sx_bStore Y X B)"
+			'(iand (Lmpd (Lsyl anrr anl) (sylc sx_isBOp_bStore anll (Lsyl anrl anl))) anr))
+		(theorem F rbe_accessSize ((X l k class))
+			#"rbe_access X l ∧ k = natv X → mem_raw_size k"
+			(proof
+				(eq #"k = natv X → (k = u1 ∨ k = u8 ↔ natv X = u1 ∨ natv X = u8)" (by congr))
+				(mpbird (Lsyl eq anr) anll)))
+		(theorem F rbe_storeDecode ((a k b Y X B class))
+			#"a = natv Y ∧ k = natv X ∧ b = natv B → sxd_op (sx_bStore Y X B) = mem_raw_store a k b"
+			(proof
+				(eq #"a = natv Y ∧ k = natv X ∧ b = natv B → mem_raw_store a k b = mem_raw_store (natv Y) (natv X) (natv B)" (by congr))
+				(mEqTrd (La1i sxd_opStore) (opsSym eq))))
+		(theorem F rbe_storeSilent ((W L M Y X B g d c l o w m class) (a k b p y set))
+			#"((a = natv Y ∧ k = natv X ∧ b = natv B) ∧ rbe_storeFx M g d c a k l b o p y w m) ∧ (rbe_access X l ∧ mem_raw_writable M p k) → mem_raw_storeRel M p k y (seq_write M p (mem_raw_le k y) k) ∧ yb_op W L (sxd_op (sx_bStore Y X B)) g M mz (seq_write M p (mem_raw_le k y) k) mz"
+			(let* ((values '(Lsyl anll anlr))
+					(size '(Lsyl rbe_accessSize (iand anrl (Lsyl anlr anll))))
+					(rel `(iand (iand ,size anrr) (iand (Lsyl anr ,values) ,same))))
+				`(iand ,rel (mpbird (Lsyl abl_opOf (Lsyl rbe_storeDecode anll))
+					(Lsyl abp_opStore (iand (Lsyl anll ,values) (iand (Lsyl anlr ,values) ,rel)))))))
+
+		(theorem F pub rbe_cutStore ((G wff) (W L M N C V Ls Z I J S D Y X B class) (s u g d c e t n i l o j R K set) (bound a k b p y w m r h q set)
+				(hs #"G → s = ym_state g d c e t n i ∧ related (ym_step W L M) s u")
+				(hi #"G → i = yb_do (ym_store (natv Y) (natv X) l (natv B) o) j")
+				(ht #"G → sx_isNat Y ∧ (sx_isNat X ∧ sx_isNat B)")
+				(hfit #"G → ab_fits_op (sx_bStore Y X B) Z D = sx_True")
+				(ha #"G → rbe_access X l")
+				(hc #"G → rbe_Chunk V Ls I (bl_op S (sx_bStore Y X B)) J ∧ rbe_Code W V L Ls Z j S D J")
+				(hr #"G → abl_regsOk S ∧ abl_now N V Ls (sx_arg1 S) g M R K")
+				(hw #"G → sx_isList sxt_Bind D ∧ abl_widths D g")
+				(hf #"G → abl_set N V Ls sx_Nil K")
+				(hb #"G ∧ ((a = natv Y ∧ k = natv X ∧ b = natv B) ∧ rbe_storeFx M g d c a k l b o p y w m) → mem_raw_writable M p k")
+				(hchild #"(G ∧ (((related (ym_step W L M) s u ∧ ((s = ym_state g d c e t n i ∧ i = yb_do (ym_store a k l b o) j) ∧ (((a = natv Y ∧ k = natv X ∧ b = natv B) ∧ rbe_storeFx M g d c a k l b o p y w m) ∧ (mem_raw_storeRel M p k y (seq_write M p (mem_raw_le k y) k) ∧ yb_op W L (sxd_op (sx_bStore Y X B)) g M mz (seq_write M p (mem_raw_le k y) k) mz)))) ∧ (u = ym_state g d c e (bytes_cat t n w) (pAdd n m) j ∧ rbe_Code W V L Ls Z j S D J)) ∧ (abl_regsOk S ∧ (sx_isList sxt_Bind D ∧ abl_widths D g)))) ∧ (abl_now N V Ls (sx_arg1 S) g (seq_write M p (mem_raw_le k y) k) r h ∧ (abl_set N V Ls sx_Nil h ∧ (pNat q ∧ q = x_addr J))) → abl_go N C q r h"))
+			#"G → abl_go N C (x_addr I) R K"
+			(let* ((names `(iand (iand ,(at 3 1) anlr) anr))
+					(body `(mEqTrd (Lsyl hi ,(up 3)) (opsSym (Lsyl rbe_storeBody ,names))))
+					(old (λ (fact) `(Lsyl ,fact ,(up 4))))
+					(args `(iand (anwl ,names) anrl))
+					(write `(Lsyl hb (iand ,(up 4) ,args)))
+					(op `(Lsyl (! rbe_storeSilent W L M Y X B g d c l o w m a k b p y) (iand ,args (iand ,(old 'ha) ,write))))
+					(leaf `(Lsyl abl_runStore (iand (iand (anwl ,(old 'ht)) anrl) (iand (anwl ,(snd op)) anrr)))))
+				`(!! opsUse a (La1i sxd_natvSet) @ !! opsUse k (La1i sxd_natvSet) @ !! opsUse b (La1i sxd_natvSet)
+					@ Lmpd (Lsyl (!! rbe_invertStore p y w m) (iand (Lsyl hs ,(up 3)) ,body))
+					@ !! opsElim p @ !! opsElim y @ !! opsElim w @ !! opsElim m @ exp
+					@ !! rbe_noncallDo r h q ,(old 'hs) (anwl ,body) ,(old '(Lsyl rbe_storeFit (iand ht hfit)))
+					,(old 'hc) ,(old 'hr) ,(old 'hw) ,(old 'hf) (iand anrr (iand ,args ,op)) ,leaf
+					(Lsyl hchild (iand (iand (Lsyl ,(up 4) anll) anlr) anr)))))
+	))
