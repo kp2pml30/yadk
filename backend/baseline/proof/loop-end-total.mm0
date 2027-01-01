@@ -1,0 +1,12 @@
+import "loop-end-known.mm0";
+
+--| Once every label has been seen, it has both a payload and an address
+theorem lce_total (Q: wff) (W M C Z D I K: class) {b x: set}
+  (known: $ Q → lc_known W M C Z D I K $)
+  (all: $ Q → ∀ b (pr b mz ∈ D ↔ word_below (natv Z) b) $):
+  $ Q → word_below (natv Z) b → ∃ x pr b x ∈ W $;
+theorem lce_address (Q: wff) (W M C Z D I K L: class) {b v: set}
+  (known: $ Q → lc_known W M C Z D I K $)
+  (all: $ Q → ∀ b (pr b mz ∈ D ↔ word_below (natv Z) b) $)
+  (graph: $ Q → ∀ b ∀ v (pr b v ∈ L ↔ word_below (natv Z) b ∧ ll_set (ll_entry M C b) v) $):
+  $ Q → word_below (natv Z) b → ∃ v pr b v ∈ L $;
