@@ -13,6 +13,8 @@
 		(prefix (only (backend baseline proof loop-enter) F) backend/baseline/proof/loop-enter:)
 		(prefix (only (backend baseline proof args-clear) F) backend/baseline/proof/args-clear:)
 		(prefix (only (backend baseline proof loop-end-guarded) F) backend/baseline/proof/loop-end-guarded:)
+		(prefix (only (backend baseline proof loop-end-patched) F) backend/baseline/proof/loop-end-patched:)
+		(prefix (only (backend baseline proof loop-fresh) F) backend/baseline/proof/loop-fresh:)
 		(prefix (only (backend baseline proof raw-elf-final) F) backend/baseline/proof/raw-elf-final:))
 	(export F)
 	(begin
@@ -27,5 +29,7 @@
 		(import-unit F backend/baseline/proof/loop-enter:F)
 		(import-unit F backend/baseline/proof/args-clear:F)
 		(import-unit F backend/baseline/proof/loop-end-guarded:F)
+		(import-unit F backend/baseline/proof/loop-end-patched:F)
+		(import-unit F backend/baseline/proof/loop-fresh:F)
 		(import-unit F backend/baseline/proof/raw-elf-final:F)
 ))
