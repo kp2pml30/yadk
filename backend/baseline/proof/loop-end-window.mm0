@@ -1,0 +1,14 @@
+import "../../../model/yair/raw/changes.mm0";
+import "../../../logic/relation/basic.mm0";
+
+--| Keep exactly the output addresses of the memory before the length stores
+def lce_window (M H P: class) (.a .b: set): class =
+  $ relation a b ((pNat a ∧ (¬ paLT a H ∧ paLT a P)) ∧ pr a b ∈ M) $;
+theorem lce_window_sub (M H P: class): $ lce_window M H P ⊆ M $;
+theorem lce_window_set (M H P: class): $ is_set M → is_set (lce_window M H P) $;
+theorem lce_window_at (M H P: class) (a b: set):
+  $ pr a b ∈ lce_window M H P ↔ (pNat a ∧ (¬ paLT a H ∧ paLT a P)) ∧ pr a b ∈ M $;
+
+theorem lce_window_shift (M H P K: class) (i b: set):
+  $ (pNat H ∧ pNat K) ∧ P = pAdd H K → pNat i →
+    (pr (pAdd H i) b ∈ lce_window M H P ↔ word_below K i ∧ pr (pAdd H i) b ∈ M) $;
