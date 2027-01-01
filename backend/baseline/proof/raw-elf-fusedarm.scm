@@ -1,0 +1,30 @@
+(define-library (backend baseline proof raw-elf-fusedarm)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (backend object proof tac) fst snd pth same)
+		(prefix (only (backend baseline proof raw-elf-fusededge) F) backend/baseline/proof/raw-elf-fusededge:)
+		(prefix (only (backend baseline proof raw-elf-armchild) F) backend/baseline/proof/raw-elf-armchild:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/raw-elf-fusedarm"))
+		(import-unit F backend/baseline/proof/raw-elf-fusededge:F)
+		(import-unit F backend/baseline/proof/raw-elf-armchild:F)
+
+		(theorem F rbe_fusedControl ((G F g d c X e t n b u class))
+			#"G = g ∧ F = d → (u = ym_state G F (union_class c (ym_deps F (natv X))) e t n b ↔ u = ym_state g d (union_class c (ym_deps d (natv X))) e t n b)"
+			(proof (by congr)))
+		(theorem F pub rbe_fusedArm ((W E L Ls Z P S D I X G F B class) (mid c e k p set) (bound u g d t n b m h R K set))
+			#"((P ⊆ rbe_Good W E L Ls Z ∧ rbe_node b S D I ∈ P) ∧ (rbe_Basis W E L Ls Z ∧ rbe_Raw W L mid g d c t n k m h)) ∧ (((e = mz ∧ mid = ym_state G F c e t n B) ∧ (related (ym_step W L m) mid u ∧ u = ym_state G F (union_class c (ym_deps F (natv X))) e t n b)) ∧ ((xSet I ∧ (abl_regsOk S ∧ (sx_isList sxt_Bind D ∧ abl_widths D G))) ∧ (abl_now (x_len E) E Ls (sx_arg1 S) G m R K ∧ (abl_set (x_len E) E Ls sx_Nil K ∧ (pNat p ∧ p = x_addr I))))) → abl_go (x_len E) (rbe_Cut W E L Ls Z h) p R K"
+			(let* ((raw `(anld (Lsyl rbe_rawState ,(snd 'anlr)))) (before (fst 'anrl)) (edge (snd 'anrl))
+					(named `(mpbird (Lsyl rbe_setFlag ,(fst before)) ,raw))
+					(maps `(Lsyl rbe_stateMaps (mEqTrd (opsSym ,(snd before)) ,named)))
+					(next `(mpbid (Lsyl rbe_fusedControl ,maps) ,(snd edge)))
+					(post `(iand ,(fst before) (iand ,(fst edge) ,next)))
+					(typed (pth 'anrr 'anlr)) (machine (snd 'anrr))
+					(eq `(Lsyl rbe_childMachineEq (iand (iand ,same ,same) (iand ,(fst maps) ,same))))
+					(placed `(mpbid ,eq (iand ,(fst machine) ,(pth typed 'anrr))))
+					(regs `(iand ,(fst typed) (iand ,(pth typed 'anrl) ,(snd placed)))))
+				`(Lsyl (!! rbe_armChild u g d t n b m h R K) (iand anl (iand ,post
+					(iand (iand ,(pth 'anrr 'anll) ,regs) (iand ,(fst placed) ,(snd machine))))))))
+	))
