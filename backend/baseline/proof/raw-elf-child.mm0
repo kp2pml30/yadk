@@ -1,0 +1,15 @@
+import "raw-elf-ih.mm0";
+import "raw-elf-source.mm0";
+
+theorem rbe_childMachineEq (N E Ls S D G M R K T C F V: class):
+  $ (S = T ∧ D = C) ∧ (G = F ∧ M = V) →
+    ((abl_now N E Ls (sx_arg1 S) G M R K ∧ abl_widths D G) ↔
+     (abl_now N E Ls (sx_arg1 T) F V R K ∧ abl_widths C F)) $;
+
+--| Name the computed fields without changing the support or the child's history
+theorem rbe_childGo (W E L Ls Z P S D I: class) (p: set) {s g d c t n k m h R K: set}:
+  $ ((P ⊆ rbe_Good W E L Ls Z ∧ rbe_node k S D I ∈ P) ∧
+    (rbe_Basis W E L Ls Z ∧ rbe_Raw W L s g d c t n k m h)) ∧
+    ((xSet I ∧ (abl_regsOk S ∧ (sx_isList sxt_Bind D ∧ abl_widths D g))) ∧
+      (abl_now (x_len E) E Ls (sx_arg1 S) g m R K ∧ (abl_set (x_len E) E Ls sx_Nil K ∧ (pNat p ∧ p = x_addr I)))) →
+    abl_go (x_len E) (rbe_Cut W E L Ls Z h) p R K $;
