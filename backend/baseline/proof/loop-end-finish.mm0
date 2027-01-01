@@ -1,0 +1,14 @@
+import "loop-end-row.mm0";
+import "loop-end-refusal.mm0";
+import "loop-end-fixed.mm0";
+
+--| Keep the three successful checks for the continuation at `sink_finish`
+theorem lce_finish (Q: wff) (P L E J M H A In Stop Blocks Count Opens Opens_end Out End Source: class)
+  (has: $ blb_has P $) (links: $ yw_links P L ∧ yw_alone L $) (exit: $ ys_refused ⊆ E $)
+  (m: $ is_set M $) (h: $ is_set H $)
+  (ok: $ Q → yr_ok_finish L M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (rows: $ Q → yj_rows L Source A $) (tables: $ Q → yj_tables Source M A $)
+  (sink: $ (((Q ∧ yp_field M A blf_body = mz) ∧ yp_field M A blf_open = Opens) ∧ yp_field M A blf_blocks_seen = Count) ∧
+    yr_ok_sink_finish L M A In Stop Blocks Count Opens Opens_end Out End Source →
+    yp_at bln_sink_finish (yp_1 A) M H ∈ yk_until P L (ob_K A Out End) E J $):
+  $ Q → yp_at bln_finish (yp_1 A) M H ∈ yk_until P L (ob_K A Out End) E J $;
