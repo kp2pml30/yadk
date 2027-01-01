@@ -49,7 +49,7 @@ The proof that these facts are kept. The `.mm0` of `targets`, `invariant`, `memb
 | `closed.scm`, `whole` | `yr_R L J RUN` and `yr_D L RUN`: the states of all blocks, and of those with a proof, in 1 run: the arena, the input, the parts of the output and the memory `Source` at the start. `yr_keeps_run`: from `yr_D` only to `yr_R`. `yr_I L J` and `yr_W L` are the same of any run. `yr_keeps`: `yk_safe P L (yr_W L) (yr_I L J) yg_all`, i.e. from `yr_W` the compiler isn't stuck, does nothing wrong and goes only to `yr_I` |
 
 The premises of `yr_keeps`: the program `P` has the blocks of the compiler (`blb_has P`); each name has 1 body in `P` and 1 word in `L`, and no 2 names share a word (`yw_links P L ∧ yw_alone L`).
-`yr_next`: a state at the 1st `next` that has the shape (`yv_state`) is in `yr_W`. That the start of the compiler leads to such a state isn't proved here
+`yr_next`: a state at the 1st `next` that has the shape (`yv_state`) is in `yr_W`. `start-whole`, below, leads to such a state
 
 What holds beside `yr_R`, in the same run:
 
@@ -67,8 +67,7 @@ What holds beside `yr_R`, in the same run:
 | `recorded`, `logged-blocks` | `second_arm`, `undo`, `sink_arm` and `restore`, the class `yr_G`, go only to `yr_R`, and stay in `yj_J1` and `yj_J2`; the 354 other blocks stay in `yj_J2` too |
 | `logged-all` | **`yh_keeps_all`: from the 358 blocks, `yr_D`, `yr_E` and `yr_G`, in `yj_J1` and `yj_J2` only to `yr_R`, `yj_J1` and `yj_J2`** |
 
-That the 1st `next` is in `yj_J1` and `yj_J2` isn't proved here. The op of the item is 0 there, `blc_op_block`, as the memory is fresh; `open` is `Opens` and `change` is `Opens-end`,
-and then `yj_log` is on no record. `yj_rest J`: the 5 blocks of `rows` without a walk are in `J`
+`yj_rest J`: the 5 blocks of `rows` without a walk are in `J`
 
 This isn't yet that the compiler is never stuck: a state of `yr_R` may be at a block without a proof, and nothing is said of what happens there. `yk_safe_union` of
 `model/yair/raw/compose.mm0` adds these blocks, each by a proof of its own. They are
@@ -108,6 +107,40 @@ for `sink-arm`, that the record of the branch has a site of `S`. **Nothing is sa
 part of `br_program`, the registers and labels as `rl_regs` and `ll_state`, the open branches by their records, and the open statement `lc_open`: in each finished file that fits the output
 so far, all blocks that were seen have their `rbe_row`, if what is still to be written gets its `rbe_Code`
 
+## From `compile` to the 1st `next`
+
+For an input of rank 0 whose output is an ELF. The same generator, with the state `ys_state` instead of `yv_state`: the arena is zeros from `mmap`, which each store of the start keeps within
+what `yv_tables` says. The `.mm0` are written by `../tests/safe.sh` too
+
+| Unit | |
+|---|---|
+| `start-shape.scm`, `start-state` | What holds at each block of the start, a table by hand: `ys_state` and `yv_at_BLOCK`, among them how far each loop that clears or fills is |
+| `start-blocks` | `yv_BLOCK`: a walk whose ends have these facts again |
+| `start-keeps` | `ys_until`: from these states (`ys_D`) the compiler comes to the 1st `next` (`ys_N`), or exits with 1. On no way it is stuck or does anything undefined |
+| `start-entry` | `ys_given M A In N Room`: what `compile` needs of its arguments. `ys_entry`: then `ys_state` and `yv_at_compile` hold |
+| `start-next` | At the 1st `next`: `yv_state` with the memory there for `Source`, the input as it was given, `yj_rows`, `yj_all`, the op 0 of the item, and `ys_header M Out`, the octets of `head` |
+| `start-arena` | `ys_arena`: the tables `order`, `gen` and `places` there, in words of memory |
+| `start-tables` | From `ys_arena`, for the proofs on registers: `rl_order_ok`, and `rl_places M A sx_noPlace`, i.e. no name has a place |
+| `start-registers` | `ys_ready_registers`: both hold in a state of `ys_first`. It imports the walks and the units on registers, whose names must differ |
+| `start-memory` | For the blocks in front of `compile`: `ys_reads`, the events of the reads and the octets they gave in all, which each `read` of the loop makes longer; and a word of a new area is 0 |
+| `start-way` | **`ys_to_next`: from `compile` with `ys_given` the compiler comes to the 1st `next` in a state of `ys_first`, or exits with 1.** `ys_first` is `ys_ready`: all of `start-next`, and `ys_arena` |
+| `start-whole` | `ys_ready_goes`: such a state is one that `yh_keeps_all` starts from |
+
+`ys_header` has all words of the ELF header, of its 2 program headers and the first 2 moves of the code but those at 152 and 160, the sizes that `sink-finish` writes. It is no `elf_file` yet.
+
+## From `start` to `compile`
+
+For any input. Its octets are what the calls of `read` gave, and they may give anything, so nothing is asked of them but at `compile`
+
+| Unit | |
+|---|---|
+| `start-areas` | Areas from `mmap`, which may be at address 0: what was there before is beside them, and keeps its octets |
+| `start-front` | `ys_front_safe`: from `start` the compiler comes to `compile`, or exits with 2: an area isn't given, a `read` fails, or the input has 2^32 octets or more. There `ys_input T M In N H` holds: the input in memory is what the reads gave, and `H` is the trace `T`, these reads, and a last one that gave nothing. If the input has a header (`ys_headed`: at least 64 octets, rank 0, an ELF), `ys_given` holds too |
+| `start-trace` | `ys_trace_safe`: between `compile` and the 1st `next` no block adds to the trace, but those of a refusal |
+| `start-program` | **`ys_from_start`: from `start` the compiler comes to the 1st `next` in a state of `ys_begun`, or to `compile` with an input that has no such header (`ys_foreign`), or exits with 1 or 2, or doesn't end.** `ys_begun` is `ys_ready` with the trace of the reads. `ys_start_safe`: it is never stuck on the way |
+
+What the compiler does with an input of `ys_foreign` isn't proved here. That the input has a header is for its author to prove. Of the trace at an exit nothing is said
+
 ## What holds at a block
 
 The facts of `shape-facts.scm` are on sums of the parameters, the words of memory at such a sum (`(W . SUM)`) and the ends of the parts of memory: the arena, `Blocks`, `Opens`,
@@ -117,7 +150,6 @@ By these facts an item with `e` more names needs at most the larger one of 161 a
 
 Taken as given, not checked:
 
-- The fixed fields and the parts of memory at the first `next`, as `compile` leaves them
 - `free+43`: the registers in `ring` are those in `order`. `to-a-page`: a page ends where the offset has 12 zeros
 - The loop in `save` writes all of an entry of `opens`
 - The rows 117 to 120 and 140, which have no walk

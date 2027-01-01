@@ -1,0 +1,16 @@
+import "start-keeps.mm0";
+
+--| Written by `../tests/safe.sh`: the trace `T` at `compile` is that at the first `next` too. Only the blocks of a refusal add to it
+def ys_loud (B: class) : wff = $ B = bln_refused ∨ (B = bln_digits ∨ B = bln_refused_18) $;
+def ys_traced (T: class) (.p .b .a .m .h: set) : class = $ {p | ∀ b ∀ a ∀ m ∀ h (p = pair b (pair a (pair m h)) → (ys_loud b ∨ h = T))} $;
+theorem ys_traced_at (T B X N H: class) (b: $ is_set B $)
+  (x: $ is_set X $)
+  (n: $ is_set N $)
+  (h: $ is_set H $):
+  $ pair B (pair X (pair N H)) ∈ ys_traced T ↔ (ys_loud B ∨ H = T) $;
+theorem ys_trace_run (P L T A In Stop Blocks Count Opens Opens_end Out End Source: class) (has: $ blb_has P $)
+  (links: $ yw_links P L ∧ yw_alone L $):
+  $ yk_safe P L (inter_class (ys_D L A In Stop Blocks Count Opens Opens_end Out End Source) (ys_traced T)) (ys_traced T) ys_refused $;
+theorem ys_trace_safe (P L T A In Stop Blocks Count Opens Opens_end Out End Source: class) (has: $ blb_has P $)
+  (links: $ yw_links P L ∧ yw_alone L $):
+  $ yk_safe P L (inter_class (ys_D L A In Stop Blocks Count Opens Opens_end Out End Source) (ys_traced T)) (union_class (inter_class (ys_D L A In Stop Blocks Count Opens Opens_end Out End Source) (ys_traced T)) (inter_class (ys_N L A In Stop Blocks Count Opens Opens_end Out End Source) (ys_traced T))) ys_refused $;

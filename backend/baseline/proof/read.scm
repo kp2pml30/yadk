@@ -32,7 +32,7 @@
 				(list
 					(list 'def 'yj_over 'pub (str "def yj_over (B: class): wff = $ " (over-text "B") " $;") #false)
 					(list 'def 'yj_good 'pub (str "def yj_good (B M A Source: class): wff = $ yj_tables Source M A ∧ (yj_over B ∨ yv_op (" item ")) $;") #false))))
-		(define F (add-decls F (state-class 'yj_J1 '(A Source) (λ (b a m) (str "yj_good " b " " m " A Source")))))
+		(define F (add-decls F (state-class 'yj_J1 '(A Source) (λ (b a m _) (str "yj_good " b " " m " A Source")))))
 		(theorem F yj_good_same ((B C X Y M N A Source class)) #"B = C ∧ (X = Y ∧ M = N) → (yj_good B M A Source ↔ yj_good C N A Source)" (proof (by congr)))
 		(theorem F yj_good_tables ((B M A Source class)) #"yj_good B M A Source → yj_tables Source M A" (proof anl))
 		(theorem F yj_same_tables ((M N A Opens Out class)) #"yj_same M N A Opens Out → yj_tables M N A" (proof anl))

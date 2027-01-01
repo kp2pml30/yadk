@@ -1,0 +1,36 @@
+import "../../../model/wasm/core/pair.mm0";
+import "start-state.mm0";
+
+--| Written by `../tests/safe.sh`: what `compile` needs of its arguments for an input of rank 0 that becomes an ELF, and that the invariant of the start holds then
+def ys_zeros (M A: class) (.r: set) : wff = $ ∀ r (yv_inside r u8 A (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))))))))))))) → yw_get M r = mz) $;
+def ys_need (N: class) : class = $ pAdd (pMul (yw_lshr u40 (Tb0 (Tb1 u1)) N) (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))))))))))) (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))))))) $;
+def ys_records (N: class) : class = $ yw_lshr u40 (Tb0 (Tb1 u1)) N $;
+def ys_count (M In N: class) : class = $ ws_if (paLT (yw_sub u40 (yw_get M (pAdd In u8)) u1) (yw_lshr u40 (Tb0 (Tb1 u1)) N)) (yw_get M (pAdd In u8)) u1 $;
+def ys_opens (A N: class) : class = $ pAdd (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))))))))))))) (pMul (yw_lshr u40 (Tb0 (Tb1 u1)) N) u10) $;
+def ys_opens_end (A N: class) : class = $ pAdd (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))))))))))))) (pMul (yw_lshr u40 (Tb0 (Tb1 u1)) N) (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u10)))))) $;
+def ys_out (A N: class) : class = $ pAdd (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))))))))))))))) (pMul (yw_lshr u40 (Tb0 (Tb1 u1)) N) (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u4))))))))))) $;
+def ys_given (M A In N Room: class) : wff = $ ((yi_memory M ∧ (ya_area M A Room ∧ ya_area M In N)) ∧ (yv_beside A (pAdd A Room) In (pAdd In N) ∧ ys_zeros M A)) ∧ ((¬ paLT u800000000000 (pAdd A Room) ∧ ¬ paLT u800000000000 (pAdd In N)) ∧ (((¬ paLT N u40 ∧ ¬ paLT u100000000 N) ∧ ¬ paLT Room (ys_need N)) ∧ (yw_get M (pAdd In u10) = mz ∧ yw_get M (pAdd In (Tb0 (Tb0 (Tb0 (Tb1 u1))))) = mz))) $;
+theorem ys_zero_at (Q: wff) (M A R: class) (z: $ Q → ys_zeros M A $)
+  (m: $ Q → pNat R $)
+  (l: $ Q → ¬ paLT R A $)
+  (u: $ Q → ¬ paLT (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))))))))))))) (pAdd R u8) $):
+  $ Q → yw_get M R = mz $;
+theorem ys_table_none (Q: wff) (M A P J B: class) (z: $ Q → ys_zeros M A $)
+  (a: $ Q → pNat A $)
+  (p: $ Q → pNat P $)
+  (j: $ Q → pNat J $)
+  (l: $ Q → ¬ paLT P A $)
+  (u: $ Q → ¬ paLT (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))))))))))))) J $)
+  (b: $ pNat B $):
+  $ Q → yv_table M P J B $;
+theorem ys_places_none (Q: wff) (M A P J C: class) (z: $ Q → ys_zeros M A $)
+  (a: $ Q → pNat A $)
+  (p: $ Q → pNat P $)
+  (j: $ Q → pNat J $)
+  (l: $ Q → ¬ paLT P A $)
+  (u: $ Q → ¬ paLT (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))))))))))))) J $):
+  $ Q → yv_places M P J C $;
+theorem ys_given_bits (Q: wff) (M A In N Room: class) (g: $ Q → ys_given M A In N Room $):
+  $ Q → yb_bits u40 A ∧ (yb_bits u40 In ∧ (yb_bits u40 N ∧ yb_bits u40 Room)) $;
+theorem ys_entry (Q: wff) (L M A In N Room: class) {x1 x2 x3: set} (g: $ Q → ys_given M A In N Room $):
+  $ Q → ys_state M A In (pAdd In N) (pAdd A blc_size_arena) (ys_count M In N) (ys_opens A N) (ys_opens_end A N) (ys_out A N) (pAdd A Room) M ∧ yv_at_compile L M A In (pAdd In N) (pAdd A blc_size_arena) (ys_count M In N) (ys_opens A N) (ys_opens_end A N) (ys_out A N) (pAdd A Room) M A In N Room $;

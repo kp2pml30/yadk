@@ -1,0 +1,31 @@
+import "start-areas.mm0";
+import "regs-words.mm0";
+import "members.mm0";
+import "../../../model/yair/raw/compose.mm0";
+import "walk-start.mm0";
+
+--| Written by `../tests/safe.sh`: from `start` to `compile`
+def ys_arena_part (N: class) : class = $ yw_add u40 (yw_add u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1))))))))))))))))) (yw_add u40 (yw_shl u40 u4 (yw_add u40 (yw_lshr u40 (Tb0 (Tb1 u1)) N) u1)) u20)) (yw_add u40 (yw_shl u40 (Tb1 u4) (yw_add u40 (yw_lshr u40 (Tb0 (Tb1 u1)) N) u1)) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))) $;
+def ys_changes_part (N: class) : class = $ yw_add u40 (yw_shl u40 (Tb0 (Tb0 (Tb1 u1))) (yw_add u40 (yw_lshr u40 (Tb0 (Tb1 u1)) N) u1)) (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1))))))))) $;
+def ys_code_part (N: class) : class = $ yw_add u40 (yw_shl u40 (Tb1 (Tb1 u2)) (yw_add u40 (yw_lshr u40 (Tb0 (Tb1 u1)) N) u1)) (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))))))))))) $;
+def ys_room (N: class) : class = $ yw_add u40 (yw_add u40 (ys_arena_part N) (ys_changes_part N)) (ys_code_part N) $;
+def ys_holds (B M In N H: class) : wff = $ (yi_memory M ∧ ya_area M In u100000000) ∧ ((¬ paLT u800000000000 (pAdd In u100000000) ∧ ¬ paLT u100000000 N) ∧ ys_reads B N (bytes_slice M In N) H) $;
+def ys_input (B M In N H: class) (.h .e: set) : wff = $ ∃ h ∃ e (H = pr (linux_amd64_readEvent mz (yw_sub u40 u100000000 N) mz e) h ∧ ys_holds B M In N h) $;
+def ys_headed (M In N: class) : wff = $ ¬ paLT N u40 ∧ (yw_get M (pAdd In u10) = mz ∧ yw_get M (pAdd In (Tb0 (Tb0 (Tb0 (Tb1 u1))))) = mz) $;
+def ys_front_is_start (T B Z: class) (.vm .vh: set) : wff = $ B = bln_start ∧ ∃ vm ∃ vh (Z = pair mz (pair vm vh) ∧ (yi_memory vm ∧ vh = T)) $;
+def ys_front_is_fill (T B Z: class) (.vm .vh .v1 .v2: set) : wff = $ B = bln_fill ∧ ∃ vm ∃ vh ∃ v1 ∃ v2 (Z = pair (sxd_from1 (sxd_cons (pr (yb_bv u40) v1) (sxd_cons (pr (yb_bv u40) v2) mz))) (pair vm vh) ∧ (yb_bits u40 v1 ∧ (yb_bits u40 v2 ∧ ys_holds T vm v2 v1 vh))) $;
+def ys_front_is_loaded (T B Z: class) (.vm .vh .v1 .v2: set) : wff = $ B = bln_loaded ∧ ∃ vm ∃ vh ∃ v1 ∃ v2 (Z = pair (sxd_from1 (sxd_cons (pr (yb_bv u40) v1) (sxd_cons (pr (yb_bv u40) v2) mz))) (pair vm vh) ∧ (yb_bits u40 v1 ∧ (yb_bits u40 v2 ∧ ys_input T vm v1 v2 vh))) $;
+def ys_front_is_loaded_61 (T B Z: class) (.vm .vh .v1 .v2 .v3 .v4: set) : wff = $ B = bln_loaded_61 ∧ ∃ vm ∃ vh ∃ v1 ∃ v2 ∃ v3 ∃ v4 (Z = pair (sxd_from1 (sxd_cons (pr (yb_bv u1) v1) (sxd_cons (pr (yb_bv u40) v2) (sxd_cons (pr (yb_bv u40) v3) (sxd_cons (pr (yb_bv u40) v4) mz))))) (pair vm vh) ∧ (yb_bits u1 v1 ∧ (yb_bits u40 v2 ∧ (yb_bits u40 v3 ∧ (yb_bits u40 v4 ∧ (ys_input T vm v2 v3 vh ∧ (ys_headed vm v2 v3 → v1 = mz ∧ v4 = mz))))))) $;
+def ys_front_is_loaded_50 (T B Z: class) (.vm .vh .v1 .v2 .v3 .v4 .v5 .v6: set) : wff = $ B = bln_loaded_50 ∧ ∃ vm ∃ vh ∃ v1 ∃ v2 ∃ v3 ∃ v4 ∃ v5 ∃ v6 (Z = pair (sxd_from1 (sxd_cons (pr (yb_bv u40) v1) (sxd_cons (pr (yb_bv u40) v2) (sxd_cons (pr (yb_bv u40) v3) (sxd_cons (pr (yb_bv u40) v4) (sxd_cons (pr (yb_bv u1) v5) (sxd_cons (pr (yb_bv u40) v6) mz))))))) (pair vm vh) ∧ (yb_bits u40 v1 ∧ (yb_bits u40 v2 ∧ (yb_bits u40 v3 ∧ (yb_bits u40 v4 ∧ (yb_bits u1 v5 ∧ (yb_bits u40 v6 ∧ (ys_input T vm v2 v3 vh ∧ (ys_headed vm v2 v3 → v4 = mz ∧ (v5 = mz ∧ (v1 = ys_changes_part v3 ∧ v6 = ys_arena_part v3))))))))))) $;
+def ys_front_is_loaded_39 (T B Z: class) (.vm .vh .v1 .v2 .v3 .v4: set) : wff = $ B = bln_loaded_39 ∧ ∃ vm ∃ vh ∃ v1 ∃ v2 ∃ v3 ∃ v4 (Z = pair (sxd_from1 (sxd_cons (pr (yb_bv u40) v1) (sxd_cons (pr (yb_bv u40) v2) (sxd_cons (pr (yb_bv u40) v3) (sxd_cons (pr (yb_bv u40) v4) mz))))) (pair vm vh) ∧ (yb_bits u40 v1 ∧ (yb_bits u40 v2 ∧ (yb_bits u40 v3 ∧ (yb_bits u40 v4 ∧ (ys_input T vm v2 v3 vh ∧ (ys_headed vm v2 v3 → v1 = ys_code_part v3 ∧ v4 = yw_add u40 (ys_arena_part v3) (ys_changes_part v3)))))))) $;
+def ys_front_is_loaded_32 (T B Z: class) (.vm .vh .v1 .v2 .v3 .v4: set) : wff = $ B = bln_loaded_32 ∧ ∃ vm ∃ vh ∃ v1 ∃ v2 ∃ v3 ∃ v4 (Z = pair (sxd_from1 (sxd_cons (pr (yb_bv u40) v1) (sxd_cons (pr (yb_bv u40) v2) (sxd_cons (pr (yb_bv u40) v3) (sxd_cons (pr (yb_bv u40) v4) mz))))) (pair vm vh) ∧ (yb_bits u40 v1 ∧ (yb_bits u40 v2 ∧ (yb_bits u40 v3 ∧ (yb_bits u40 v4 ∧ (ys_input T vm v2 v3 vh ∧ (ys_headed vm v2 v3 → v1 = ys_code_part v3 ∧ v4 = yw_add u40 (ys_arena_part v3) (ys_changes_part v3)))))))) $;
+def ys_front_is_compile (T B Z: class) (.vm .vh .v1 .v2 .v3 .v4: set) : wff = $ B = bln_compile ∧ ∃ vm ∃ vh ∃ v1 ∃ v2 ∃ v3 ∃ v4 (Z = pair (sxd_from1 (sxd_cons (pr (yb_bv u40) v1) (sxd_cons (pr (yb_bv u40) v2) (sxd_cons (pr (yb_bv u40) v3) (sxd_cons (pr (yb_bv u40) v4) mz))))) (pair vm vh) ∧ (yb_bits u40 v1 ∧ (yb_bits u40 v2 ∧ (yb_bits u40 v3 ∧ (yb_bits u40 v4 ∧ (ys_input T vm v2 v3 vh ∧ (ys_headed vm v2 v3 → ys_given vm v1 v2 v3 v4))))))) $;
+def ys_front_any (T B Z: class) : wff = $ ys_front_is_start T B Z ∨ (ys_front_is_fill T B Z ∨ (ys_front_is_loaded T B Z ∨ (ys_front_is_loaded_61 T B Z ∨ (ys_front_is_loaded_50 T B Z ∨ (ys_front_is_loaded_39 T B Z ∨ ys_front_is_loaded_32 T B Z))))) $;
+def ys_front (T: class) (.x .y: set) : class = $ relationClass x y (ys_front_any T x y) $;
+def ys_compiles (T: class) (.x .y: set) : class = $ relationClass x y (ys_front_is_compile T x y) $;
+def ys_failed (.x .y: set) : class = $ relationClass x y (x = u2) $;
+theorem ys_failed_in (Q: wff) (M H: class) : $ Q → pair u2 (pair M H) ∈ ys_failed $;
+def ys_front_does (P L T: class) (q t y v w: set) : wff = $ yi_env P → pr q (pr (yb_types y) t) ∈ P → yi_body P L (union_class (ys_front T) (ys_compiles T)) ys_failed y t v w $;
+theorem ys_front_safe (P L T: class) (has: $ blb_has P $)
+  (env: $ yi_env P $):
+  $ yk_safe P L (ys_front T) (union_class (ys_front T) (ys_compiles T)) ys_failed $;

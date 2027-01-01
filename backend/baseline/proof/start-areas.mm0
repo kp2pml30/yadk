@@ -1,0 +1,4 @@
+import "start-memory.mm0";
+import "start-entry.mm0";
+
+--| Written by `../tests/safe.sh`: where an area of `mmap` is, and what a `read` and a `mmap` leave as it was
