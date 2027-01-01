@@ -1,0 +1,17 @@
+import "loop-undone.mm0";
+import "loop-restore.mm0";
+import "loop-branched.mm0";
+import "labels-branch.mm0";
+
+--| What the blocks from `second-arm` to `go` write, and `place!` of a fused comparison too. `I` is where the octets of the jump are
+def lc_rejoins (A I: class): class = $ union_class (ym_window (pAdd A blf_places) u10000) (union_class (ym_window (pAdd A blf_body) u8) (union_class (ym_window (pAdd A blf_open) u8)
+  (union_class (ym_window (pAdd A blf_gen) (Tb0 (Tb0 (Tb0 (Tb1 u1))))) (union_class (ym_window (pAdd A blf_change) u8) (union_class (ym_window I u8) (union_class (ym_window (pAdd A blf_ring) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))
+    (union_class (ym_window (pAdd A blf_head) u8) (union_class (ym_window (pAdd A blf_assign_frame) u8) empty_class)))))))) $;
+--| The 4 octets at `I` have the distance to `T` in each file that fits `N`
+def lc_lands (N H B C Z S I T: class) (.u .t: set): wff = $ ((pNat (yw_sub u40 T (pAdd I u4)) ∧ paLT (yw_sub u40 T (pAdd I u4)) u100000000) ∧ pAdd (yw_sub u40 T (pAdd I u4)) (pAdd I u4) = T) ∧
+  ∀ u ∀ t (ll_fits N H T B C (natv Z) S u t → yw_low u I u4 (yw_sub u40 T (pAdd I u4))) $;
+--| The record at `T` was taken back: `M` is the memory in front of `second-arm` and `N` that with its registers, without the name of a fused comparison. `I` was a site for the number `G`
+def lc_rejoined (M N A H B C Z J S T G I: class): wff = $
+  ((yi_memory N ∧ ya_same_but M N (lc_rejoins A I)) ∧ ((yp_field N A blf_body = u1 ∧ yp_field N A blf_open = T) ∧ (yp_field N A blf_gen = yw_get M (pAdd T blf_branch_gen) ∧ yp_field N A blf_change = yw_get M T))) ∧
+  ((lc_undone M N A J (yp_field M A blf_change) (yw_get M T) ∧ (lc_restored N M A T (Tb0 (Tb0 (Tb1 u1))) ∧ yp_field N A blf_head = mz)) ∧
+    ((ll_state N A H B C (natv Z) (remove_class S (pair I (pair G mz))) ∧ lc_less N (remove_class S (pair I (pair G mz))) M S A H B C Z) ∧ lc_lands N H B C Z (remove_class S (pair I (pair G mz))) I (yp_field N A blf_pos))) $;
