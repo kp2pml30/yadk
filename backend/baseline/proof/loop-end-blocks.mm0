@@ -1,0 +1,12 @@
+import "open-fill.mm0";
+
+--| From the last `next` through refusal or drain, none of the blocks needs more for `ob_K`
+theorem lce_in_next (A H End: class): $ yp_in bln_next ⊆ ob_K A H End $;
+theorem lce_in_finish (A H End: class): $ yp_in bln_finish ⊆ ob_K A H End $;
+theorem lce_in_finish_34 (A H End: class): $ yp_in bln_finish_34 ⊆ ob_K A H End $;
+theorem lce_in_sink_finish (A H End: class): $ yp_in bln_sink_finish ⊆ ob_K A H End $;
+theorem lce_in_refused (A H End: class): $ yp_in bln_refused ⊆ ob_K A H End $;
+theorem lce_in_refused_18 (A H End: class): $ yp_in bln_refused_18 ⊆ ob_K A H End $;
+theorem lce_in_digits (A H End: class): $ yp_in bln_digits ⊆ ob_K A H End $;
+theorem lce_in_compiled (A H End: class): $ yp_in bln_compiled ⊆ ob_K A H End $;
+theorem lce_in_drain (A H End: class): $ yp_in bln_drain ⊆ ob_K A H End $;
