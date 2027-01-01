@@ -1,0 +1,11 @@
+import "raw-elf-writefields.mm0";
+
+theorem rbe_mmapErrorSets (R: class) (g d x: set):
+  $ is_set (yb_set g x (pr (yb_bv u40) R)) ∧ is_set (ym_deps_set d x empty_class) $;
+
+--| The two space actions precede the fill, including when the length is zero
+theorem rbe_mmapFields (W L: class) (s g d c t n i m h x a k r y z w: set):
+  $ rbe_Raw W L s g d c t n i m h ∧ ym_fill r k (seq_rep mz k) (ym_new n u1) c w →
+    (is_set (yb_set g x (pr (yb_bv u40) r)) ∧ is_set (ym_deps_set d x (ym_new n u1))) ∧
+    (is_set (bytes_cat t n (bytes_cat (ym_two (ym_space_load y (ym_deps d a) c) (ym_space_store z (ym_deps d a) c)) u2 w)) ∧
+      is_set (pAdd n (pAdd u2 k))) $;

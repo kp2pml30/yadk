@@ -1,0 +1,6 @@
+import "../../amd64-bootstrap/proof/export/syntax.mm0";
+import "../../../logic/zf/symbols.mm0";
+
+--| A lower bound on the symbol selects every preceding suffix of the classifier
+theorem rbe_rowLower (A B T: class) (h: $ paLT A B $):
+  $ pNat T ∧ ¬ paLT T B → ¬ paLT T A $;

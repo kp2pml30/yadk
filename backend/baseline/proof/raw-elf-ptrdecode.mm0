@@ -1,0 +1,10 @@
+import "raw-elf-constdecode.mm0";
+
+--| Both pointer conversions have one natural argument and no trailing fields
+theorem rbe_ptrUnary (F: class):
+  $ sx_isBOp F → (sx_head F = sym_bWord ∨ sx_head F = sym_bAddr) →
+    sx_isNat (sx_arg1 F) ∧ F = sx_node (sx_head F) (ws_pr (sx_arg1 F) mz) $;
+theorem rbe_decodeWord (F: class):
+  $ sx_isBOp F ∧ sx_head F = sym_bWord → sx_isNat (sx_arg1 F) ∧ F = sx_bWord (sx_arg1 F) $;
+theorem rbe_decodeAddr (F: class):
+  $ sx_isBOp F ∧ sx_head F = sym_bAddr → sx_isNat (sx_arg1 F) ∧ F = sx_bAddr (sx_arg1 F) $;

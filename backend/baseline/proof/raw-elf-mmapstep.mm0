@@ -1,0 +1,9 @@
+import "raw-elf-mmapdecode.mm0";
+import "raw-elf-mmapmatchcut.mm0";
+
+--| Progress fixes the length while each machine outcome selects its own mmap edge
+theorem rbe_stepMmap (W E: set) {l ls Z r s g d c t n k m h S D I a R K x f v b j: set}:
+  $ (r ⊆ rbe_Good W E l ls Z ∧ (rbe_head E S D I ∧
+      (rbe_LetSite E ls r k S D I x f v b j ∧ (rbe_fit Z D f ∧ (v = sxd_op f ∧ sx_head f = sym_bMmap))))) ∧
+    (rbe_Basis W E l ls Z ∧ rbe_Live W E l ls Z s g d c t n k m h S D I a R K) →
+    abp_simSure (elf_regStep (x_len E)) (rbe_Cut W E l ls Z h) a $;

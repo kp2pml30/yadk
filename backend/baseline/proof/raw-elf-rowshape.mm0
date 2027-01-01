@@ -1,0 +1,14 @@
+import "raw-elf-rowclass.mm0";
+
+--| Recover the entire node including the exact end of its argument list
+theorem rbe_rowNode2 (S T Y B: class):
+  $ (sx_isNat Y ∧ sx_isNat B) ∧ sx_head (sx_node S (ws_pr Y (ws_pr B mz))) = T →
+    (sx_isNat (sx_arg1 (sx_node S (ws_pr Y (ws_pr B mz)))) ∧ sx_isNat (sx_arg2 (sx_node S (ws_pr Y (ws_pr B mz))))) ∧
+    sx_node S (ws_pr Y (ws_pr B mz)) = sx_node T (ws_pr (sx_arg1 (sx_node S (ws_pr Y (ws_pr B mz))))
+      (ws_pr (sx_arg2 (sx_node S (ws_pr Y (ws_pr B mz)))) mz)) $;
+theorem rbe_rowNode3 (S T H Y B: class):
+  $ (sx_isNat H ∧ (sx_isNat Y ∧ sx_isNat B)) ∧ sx_head (sx_node S (ws_pr H (ws_pr Y (ws_pr B mz)))) = T →
+    (sx_isNat (sx_arg1 (sx_node S (ws_pr H (ws_pr Y (ws_pr B mz))))) ∧
+      (sx_isNat (sx_arg2 (sx_node S (ws_pr H (ws_pr Y (ws_pr B mz))))) ∧ sx_isNat (sx_arg3 (sx_node S (ws_pr H (ws_pr Y (ws_pr B mz))))))) ∧
+    sx_node S (ws_pr H (ws_pr Y (ws_pr B mz))) = sx_node T (ws_pr (sx_arg1 (sx_node S (ws_pr H (ws_pr Y (ws_pr B mz)))))
+      (ws_pr (sx_arg2 (sx_node S (ws_pr H (ws_pr Y (ws_pr B mz))))) (ws_pr (sx_arg3 (sx_node S (ws_pr H (ws_pr Y (ws_pr B mz))))) mz))) $;

@@ -1,0 +1,9 @@
+import "raw-elf-source.mm0";
+import "raw-elf-exit.mm0";
+import "raw-elf-exitcut.mm0";
+
+--| Progress supplies the status; the exit cut reselects the edge at h
+theorem rbe_stepExit (W E: set) {l ls Z r s g d c t n k m h S D I a R K: set}:
+  $ (r ⊆ rbe_Good W E l ls Z ∧ (rbe_head E S D I ∧ rbe_exit E ls k S I)) ∧
+    (rbe_Basis W E l ls Z ∧ rbe_Live W E l ls Z s g d c t n k m h S D I a R K) →
+    abp_simSure (elf_regStep (x_len E)) (rbe_Cut W E l ls Z h) a $;
