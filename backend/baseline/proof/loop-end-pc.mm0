@@ -1,0 +1,11 @@
+import "loop-end-positive.mm0";
+import "loop-state.mm0";
+
+--| Block zero is present, so its address is the PC after the prologue
+theorem lce_first (O W Y F Z A C U J M V N S D P I K: class):
+  $ lc_rest O W Y F Z A C U J M V N S D P I K → lc_first M A C D P I K $;
+theorem lce_pc (Q: wff) (M A C D P I K Count L: class) {r b v: set}
+  (first: $ Q → lc_first M A C D P I K $) (positive: $ Q → paLT mz Count $)
+  (all: $ Q → ∀ r (pr r mz ∈ D ↔ word_below Count r) $)
+  (graph: $ Q → ∀ b ∀ v (pr b v ∈ L ↔ word_below Count b ∧ ll_set (ll_entry M C b) v) $):
+  $ Q → pr mz (pAdd elf_entry (Tb0 (Tb1 u2))) ∈ L $;
