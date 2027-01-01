@@ -1,0 +1,6 @@
+import "loop-save.mm0";
+import "loop-arm-steps.mm0";
+
+--| The ring in `N` has the slots below `I` of the record that is at `T` in `M`
+def lc_restored (N M A T I: class) (.i: set): wff = $ ∀ i (pNat i ∧ paLT i I →
+  yw_get N (pAdd (pAdd A blf_ring) (pMul i u8)) = yw_get M (pAdd (pAdd T blf_branch_ring) (pMul i u8))) $;
