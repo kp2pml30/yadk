@@ -1,0 +1,10 @@
+import "labels-end.mm0";
+
+--| Each valid entry is a word, and if set, it is odd and gives just one address
+theorem lce_entry_bits (Q: wff) (M A H B C Z S L: class)
+  (m: $ Q → yi_memory M $) (st: $ Q → ya_area M A blc_size_arena ∧ ll_state M A H B C Z S $):
+  $ Q → pNat L ∧ paLT L Z → yb_bits u40 (ll_entry M C L) $;
+theorem lce_odd (E: class) {v: set}:
+  $ yb_bits u40 E ∧ ∃ v ll_set E v → yw_trunc u40 u1 E = u1 $;
+theorem lce_same_address (E V W: class):
+  $ yb_bits u40 E ∧ (ll_set E V ∧ ll_set E W) → V = W $;
