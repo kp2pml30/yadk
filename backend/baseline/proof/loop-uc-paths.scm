@@ -1,0 +1,18 @@
+# Zero extension and both pointer conversions share the same copy blocks. Truncation has its own path.
+(define-library (backend baseline proof loop-uc-paths)
+	(import (owl toplevel)
+		(core file)
+		(only (backend baseline proof safe) path-blocks)
+		(prefix (only (backend baseline proof invariant) F) backend/baseline/proof/invariant:)
+		(prefix (only (backend baseline proof targets) F) backend/baseline/proof/targets:)
+		(prefix (only (backend baseline proof walk-numbers) F) backend/baseline/proof/walk-numbers:))
+	(export F uc-roots uc-returns uc-blocks)
+	(begin
+		(define F (unit "backend/baseline/proof/loop-uc-paths"))
+		(import-unit F backend/baseline/proof/invariant:F)
+		(import-unit F backend/baseline/proof/targets:F)
+		(import-unit F backend/baseline/proof/walk-numbers:F)
+		(define uc-roots '(sink_zext sink_to_word sink_to_code sink_trunc))
+		(define uc-returns '(copy_54 copy_45 copy_40 copy_80 sink_trunc_66 sink_trunc_57 sink_trunc_52 sink_trunc_47))
+		(define uc-blocks (append uc-roots '(copy copy_85) uc-returns))
+		(define F (path-blocks F (get backend/baseline/proof/walk-numbers:F 'decls '()) uc-blocks))))
