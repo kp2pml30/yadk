@@ -1,0 +1,9 @@
+import "raw-elf-segment.mm0";
+import "raw-elf-remap.mm0";
+import "../../../model/yair/raw/parts.mm0";
+
+--| The exclusive write covers the union read back as the new domain
+theorem rbe_spacePair (W N I A C P K: class) (m h y z: set):
+  $ (((seq_of W N seq_univ ∧ pNat I) ∧ rbe_Clean m) ∧ (y = ym_domain m ∧ z = union_class y (ym_window P K))) ∧
+    ((pNat P ∧ pNat K ∧ ¬ paLT u800000000000 (pAdd P K)) ∧ yq_part W I (ym_two (ym_space_load y A C) (ym_space_store z A C))) →
+    rbe_Segment W I m h (pAdd I u2) (yq_remap m z) h $;
