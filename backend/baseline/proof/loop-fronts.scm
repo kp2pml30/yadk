@@ -147,6 +147,7 @@
 					(lemma 'lc_same_not 'local (list '(P S T wff) '(X L K class)) (cat "((((P ∨ S) ∨ T) ∧ ¬ P) ∧ ¬ S) ∧ ¬ T → (" (same "X") ")") '(by taut))
 					(same-of 'lc_same_mov '(E D Y) "bl_mov E D Y" (cat kinds " → ") (same-if '(La1i (lc_same_rr h)) (same-if '(La1i (lc_same_rc h)) (same-if '(La1i (lc_same_const h)) 'lc_same_not))))
 					(same-of 'lc_same_alu '(E O G D Y) "bl_alu E O G D Y" (cat kinds " → ") (same-if '(La1i (lc_same_rr h)) (same-if '(La1i (lc_same_rc h)) (same-if '(lc_same_if (La1i (lc_same_ri h)) (La1i (lc_same_const (lc_same_rr h)))) 'lc_same_not))))
+					(same-of 'lc_same_spill '(E D X) "bl_spill E D X" "" '(ax_mp tru (lc_same_if (La1i (lc_same_rc h)) (La1i h))))
 					(let ((two "(sx_Cons (sx_iRaw A) (sx_Cons (sx_iLab X) sx_Nil))") (four "(rl_label_octets L X)") (head "(sx_arg1 (sx_arg1 G))"))
 						# The octets before the label are those of the first instruction
 						(lemma 'lc_waits 'local '((G A X L class)) (cat "G = " two " ∧ (" (code "G") " ∧ ws_isSet L) → " (puts "G" "L") " = list_append " head " " four)

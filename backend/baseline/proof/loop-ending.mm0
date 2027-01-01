@@ -1,0 +1,4 @@
+import "loop-after.mm0";
+
+--| The addresses that the end of a body may write: below `blocks`, `body`, and all from `G` on
+def lc_ending (A G: class) (.a: set): class = $ {a | pNat a → (paLT a (pAdd A blf_blocks) ∨ ((¬ paLT a (pAdd A blf_body) ∧ paLT a (pAdd A blf_last_block)) ∨ ¬ paLT a G))} $;

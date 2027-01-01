@@ -21,7 +21,7 @@
 		(only (backend baseline proof loop-gone) run-text)
 		(prefix (only (backend baseline proof loop-row) F) backend/baseline/proof/loop-row:)
 		(prefix (only (backend baseline proof loop-const) F) backend/baseline/proof/loop-const:))
-	(export F)
+	(export F returns returns-as)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-const-walk"))
 		(import-unit F backend/baseline/proof/loop-row:F)
@@ -44,19 +44,20 @@
 				'(mEqTrd (yx_get_at (mEqTrd (Lsyl c (Lsyl d it)) (Lsyl a nb))) (Lsyl v it))))
 
 		# --Where a call returns to
-		(define (returns block frame)
+		# PREDICATE says that the word is the address of a block with these TYPES
+		(define (returns-as block frame predicate types)
 			(define B (cat "bln_" block))
-			(define types "(sxd_from1 (sxd_cons (yb_bv u40) mz))")
 			(define field-of (cat "blf_" frame))
 			(lemma (sym "lc_returns_" block) 'local
 				(list '(Q wff) '(P L N A class) '(has "blb_has P") '(links "Q → yw_links P L") '(alone "Q → yw_alone L") '(m "Q → yi_memory N") '(b "Q → pNat A") '(ar "Q → ya_area N A blc_size_arena") (list 'w (cat "Q → ya_word N (pAdd A " field-of ") u8 (yw_word L " B ")")))
-				(cat "Q → yp_returns P L N A " field-of " " B)
-				(list 'af (cat "Q → ya_area N (pAdd A " field-of ") u8") (field-area (string->symbol frame) 'ar 'b))
+				(cat "Q → " predicate " P L N A " field-of " " B)
+				(list 'af (cat "Q → ya_area N (pAdd A " field-of ") u8") (field-area (field frame) 'ar 'b))
 				(list 'e (cat "yi_memory N ∧ ya_area N (pAdd A " field-of ") u8 → ya_word N (pAdd A " field-of ") u8 (yw_word L " B ") → yp_field N A " field-of " = yw_word L " B) 'yp_get)
 				(list 'q (cat "pr " B " (pr " types " blb_" block ") ∈ P") (list 'ax_mp 'has (sym "blb_at_" block)))
 				(list 't (cat "(yw_links P L ∧ yw_alone L) ∧ pr " B " (pr " types " blb_" block ") ∈ P → yw_target P L " types " " B " (yw_word L " B ")") (list 'yw_target_word (list 'ax_mp (bkM-nat (number-of-block (string->symbol block))) 'yn_number) 'ym_pair_set))
 				(list 'c (cat "yp_field N A " field-of " = yw_word L " B " → (yw_target P L " types " " B " (yp_field N A " field-of ") ↔ yw_target P L " types " " B " (yw_word L " B "))") '(by congr))
-				(list 'z (cat "Q → yw_target P L " types " " B " (yp_field N A " field-of ")") '(by taut links alone q t c m af e w)) (list 'out (cat "Q → yp_returns P L N A " field-of " " B) 'z) 'out))
+				(list 'z (cat "Q → yw_target P L " types " " B " (yp_field N A " field-of ")") '(by taut links alone q t c m af e w)) (list 'out (cat "Q → " predicate " P L N A " field-of " " B) 'z) 'out))
+		(define (returns block frame) (returns-as block frame "yp_returns" "(sxd_from1 (sxd_cons (yb_bv u40) mz))"))
 
 		# --What is so at `next`, in M, and of the record there
 		(define let-node "(rbe_node (yb_let (natv y) (yb_const (natv w) (natv a)) h) r x i)")

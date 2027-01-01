@@ -13,7 +13,7 @@
 		(prefix (only (backend amd64-baseline proof natlists) F) backend/amd64-baseline/proof/natlists:)
 		(prefix (only (backend baseline proof loop-read) F) backend/baseline/proof/loop-read:)
 		(prefix (only (backend baseline proof loop-words) F) backend/baseline/proof/loop-words:))
-	(export F closed)
+	(export F closed small at-sets record-vars is here word-at words-theorems let-theorem kinds-classes small-reading let-body is-nat lift nats-2 Q1 Q2 R0)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-kinds"))
 		(import-unit F backend/amd64-baseline/proof/natlists:F)

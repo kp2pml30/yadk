@@ -11,7 +11,7 @@
 		(only (backend baseline proof formulas) add-decls)
 		(prefix (only (backend amd64-baseline proof countnum) F) backend/amd64-baseline/proof/countnum:)
 		(prefix (only (backend baseline proof loop-open) F) backend/baseline/proof/loop-open:))
-	(export F alus)
+	(export F alus set-of binary-unfold binary-is goal all-binary number-list not-these record-vars reads is)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-ops"))
 		(import-unit F backend/amd64-baseline/proof/countnum:F)

@@ -12,7 +12,7 @@
 		(only (backend baseline proof loop-loose) in-A arena-end off-le nat-field le within e8 loose)
 		(only (backend baseline proof loop-calm) change lay-parts)
 		(prefix (only (backend baseline proof loop-was) F) backend/baseline/proof/loop-was:))
-	(export F)
+	(export F past-of)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-past"))
 		(import-unit F backend/baseline/proof/loop-was:F)
