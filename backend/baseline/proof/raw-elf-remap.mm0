@@ -1,0 +1,13 @@
+import "raw-elf-window.mm0";
+
+--| The space write covers its entire payload, not just the old mappings
+theorem rbe_remapDomain (M Z: class): $ rbe_Clean M → ym_domain (yq_remap M Z) = Z $;
+theorem rbe_remapGrow (M Z P K: class):
+  $ rbe_Clean M ∧ Z = union_class (ym_domain M) (ym_window P K) → ym_domain M ⊆ ym_domain (yq_remap M Z) $;
+theorem rbe_remapWindow (M Z P K: class):
+  $ rbe_Clean M ∧ Z = union_class (ym_domain M) (ym_window P K) → ym_window P K ⊆ ym_domain (yq_remap M Z) $;
+theorem rbe_remapMapped (M Z P K: class):
+  $ (rbe_Clean M ∧ Z = union_class (ym_domain M) (ym_window P K)) ∧ pNat P → ym_mapped (yq_remap M Z) P K $;
+theorem rbe_remapClean (M Z P K: class):
+  $ (rbe_Clean M ∧ Z = union_class (ym_domain M) (ym_window P K)) ∧
+    (pNat P ∧ pNat K ∧ ¬ paLT u800000000000 (pAdd P K)) → rbe_Clean (yq_remap M Z) $;

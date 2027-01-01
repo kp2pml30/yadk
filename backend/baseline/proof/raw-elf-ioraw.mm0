@@ -1,0 +1,14 @@
+import "raw-elf-io.mm0";
+import "raw-elf-accessraw.mm0";
+
+--| Only a running extended history gives another Raw state
+theorem rbe_rawEmitFill (P L E D A C S B K Z: class) (q g d c t i k m h u f a b w j l v r: set):
+  $ ((rbe_Raw P L q g d c t i k m h ∧ related (ym_step P L m) q u ∧ u = ym_state f a b mz w j l) ∧
+    (w = bytes_cat t i (bytes_cat (ym_emit h E D C) u2 S) ∧ j = pAdd i (pAdd u2 K))) ∧
+    ((pNat B ∧ ym_mapped m B K ∧ ym_fill B K Z A C S) ∧ (v = seq_write m B Z K ∧ (r = pr E h ∧ ym_running r))) →
+    rbe_Raw P L u f a b w j l v r $;
+theorem rbe_rawTakeEmit (P L E D A C S B K Z: class) (q g d c t i k m h u f a b w j l r: set):
+  $ ((rbe_Raw P L q g d c t i k m h ∧ related (ym_step P L m) q u ∧ u = ym_state f a b mz w j l) ∧
+    (w = bytes_cat t i (bytes_cat S K (ym_emit h E D C)) ∧ j = pAdd i (pAdd K u2))) ∧
+    ((pNat B ∧ Z = bytes_slice m B K ∧ ym_take B K Z A C S) ∧ (r = pr E h ∧ ym_running r)) →
+    rbe_Raw P L u f a b w j l m r $;

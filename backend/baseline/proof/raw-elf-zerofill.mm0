@@ -1,0 +1,10 @@
+import "raw-elf-spacepair.mm0";
+import "raw-elf-fill.mm0";
+
+--| The fill overwrites the entire window, so the final write uses the original memory
+theorem rbe_zeroFill (W N I A C S: class) (m h y z r k: set):
+  $ (((seq_of W N seq_univ ∧ pNat I) ∧ rbe_Clean m) ∧ (y = ym_domain m ∧ z = union_class y (ym_window r k))) ∧
+    ((pNat r ∧ pNat k ∧ ¬ paLT u800000000000 (pAdd r k)) ∧
+      (yq_part W I (bytes_cat (ym_two (ym_space_load y A C) (ym_space_store z A C)) u2 S) ∧
+       ym_fill r k (seq_rep mz k) (ym_new I u1) C S)) →
+    rbe_Segment W I m h (pAdd I (pAdd u2 k)) (seq_write m r (seq_rep mz k) k) h $;
