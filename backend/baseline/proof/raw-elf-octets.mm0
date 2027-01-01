@@ -1,0 +1,20 @@
+import "raw-elf-octet.mm0";
+import "../../../model/yair/raw/covered.mm0";
+
+--| Each relative byte has a matching action at its absolute log index
+def rbe_Octets (T W I P K Z D A C: class) (.r .t .z .b: set): wff = $
+  seq_of Z K seq_octets ∧ ∀ r ∀ t (word_below K r ∧ pAdd I r = t →
+    ∃ z ∃ b (bytes_at W t z ∧ (bytes_at Z r b ∧ z = ym_action (ym_label T (ym_octet (pAdd P r)) ord_na b) D A C))) $;
+theorem rbe_octetsSeq (T W I P K Z D A C: class):
+  $ rbe_Octets T W I P K Z D A C → seq_of Z K seq_octets $;
+theorem rbe_octetsAt (T W I P K Z D A C: class) (r t: set) {z b: set}:
+  $ rbe_Octets T W I P K Z D A C → word_below K r ∧ pAdd I r = t →
+    ∃ z ∃ b (bytes_at W t z ∧ (bytes_at Z r b ∧ z = ym_action (ym_label T (ym_octet (pAdd P r)) ord_na b) D A C)) $;
+
+theorem rbe_takeOctets (W I S P K Z A C: class):
+  $ yq_part W I S ∧ ym_take P K Z A C S → rbe_Octets kind_read W I P K Z empty_class A C $;
+theorem rbe_fillOctets (W I S P K Z A C: class):
+  $ yq_part W I S ∧ ym_fill P K Z A C S → rbe_Octets kind_write W I P K Z empty_class A C $;
+theorem rbe_naOctets (T W I P K D A C: class) (x s n: set):
+  $ yq_part W I s ∧ ((pNat K ∧ pNat x) ∧ ym_actions T P K ord_na x D A C s n) →
+    n = K ∧ rbe_Octets T W I P K (mem_raw_le K x) D A C $;
