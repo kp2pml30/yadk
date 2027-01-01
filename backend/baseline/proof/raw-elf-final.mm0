@@ -1,0 +1,7 @@
+import "raw-elf-casestep.mm0";
+import "raw-elf-support.mm0";
+
+theorem rbe_rawFileRefines (W E: set):
+  $ ym_wf W (adjoin_class empty_class (pair u1 mz)) empty_class ∧
+    ¬ ym_ub W (adjoin_class empty_class (pair u1 mz)) empty_class ∧ rawFile W E →
+    refines (elf_regTraces E) (ym_traces W (adjoin_class empty_class (pair u1 mz)) empty_class) $;
