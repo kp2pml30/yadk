@@ -1,7 +1,7 @@
 # Paths of several blocks, from the theorems yu_BLOCK on 1 block each
 #
 #   (path-theorem NAME START THROUGH)   lw_NAME: the state at the block START is in `lc_to` if those are at the ends of the paths that go on only over the blocks THROUGH.
-#                                       An end is a premise `to_BLOCK_N` with all that the path says behind Q, but for a refusal, which `lw_refused` has
+#                                       For `next` it is what its body does, as the states there are at the end already. An end is a premise `to_BLOCK_N` with all that the path says behind Q, but for a refusal, which `lw_refused` has
 # lw_digits, lw_unused and lw_types are the same for the loops on the way: what holds where they are left needs nothing of the rounds
 (define-library (backend baseline proof loop-path)
 	(import (owl toplevel)
@@ -12,7 +12,7 @@
 		(rename (only (backend baseline proof states) name-with theorem all-of parameters-of arguments-of block-name parts-of) (theorem named))
 		(only (backend baseline proof closed) block-of)
 		(prefix (only (backend baseline proof loop-steps) F) backend/baseline/proof/loop-steps:))
-	(export F path-theorem)
+	(export F path-theorem used-of)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-path"))
 		(import-unit F backend/baseline/proof/loop-steps:F)
@@ -92,12 +92,15 @@
 		(define (state-of b) (list 'pair (block-name b) (list 'pair (arguments-of b) '(pair M H))))
 		(define (classes-at b) (let loop ((xs (append '(P L K E J M H) (append (names-of b) run-names))) (r '())) (if (null? xs) (reverse (cons 'class r)) (loop (cdr xs) (if (memq (car xs) r) r (cons (car xs) r))))))
 		(define (path-theorem name start through)
+			(define body? (eq? start 'next))
 			(define b (block-of start))
 			(define r (ends-of start 'Q (names-of b) 'M 'J through refused-leaf 1 'links 'sets 'k))
 			(named (name-with "lw_" name) 'local
 				(append (list '(Q wff) (classes-at b) (cons 'bound (append (reverse (list-ref r 3)) '(set)))) (append (given-at (all-of (parts-of b))) (reverse (caddr r))))
-				(text (list 'wi 'Q (list 'wcel (state-of b) '(lc_to P L K E J))))
-				(cons ':steps (append (reverse (cadr r)) (list (ilist '!! (name-with "yu_" start) (append (list-ref r 5) (ilist 'has 'keeps 'links 'sets 'k (list-ref r 4)))))))))
+				(text (list 'wi 'Q (if body? (list 'yi_body 'P 'L '(lc_to P L K E J) 'E (arguments-of b) (list (name-with "blb_" start)) 'M 'H) (list 'wcel (state-of b) '(lc_to P L K E J)))))
+				(cons ':steps
+					(append (reverse (cadr r))
+						(list (ilist '!! (name-with (if body? "yd_" "yu_") start) (append (list-ref r 5) (append (if body? '(has links k) '(has keeps links sets k)) (list-ref r 4)))))))))
 
 		# --Loops. NAME is the head with the parameters VARYING, W the class of its states by loop-steps.scm
 		(define set-names '((X1 . v1) (X2 . v2) (X3 . v3) (M . vm)))
