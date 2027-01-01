@@ -1,0 +1,26 @@
+import "raw-elf-live.mm0";
+
+def rbe_Reached (W L: class) (h .s .m: set): wff = $ ∃ s ∃ m yq_at W L mz empty_class s m h $;
+theorem rbe_reachedI (W L: class) (s m h: set): $ yq_at W L mz empty_class s m h → rbe_Reached W L h $;
+theorem rbe_reachedAt (W L: class) (h: set) {s m: set}:
+  $ rbe_Reached W L h → ∃ s ∃ m yq_at W L mz empty_class s m h $;
+
+--| The raw state has body mz; only the process itself is mz
+def rbe_Ended (W L: class) (h .s .m .g .d .c .e .t .n: set): wff = $
+  ∃ s ∃ m ∃ g ∃ d ∃ c ∃ e ∃ t ∃ n (yq_at W L mz empty_class s m h ∧ s = ym_state g d c e t n mz) $;
+theorem rbe_endedI (W L: class) (s m h g d c e t n: set):
+  $ yq_at W L mz empty_class s m h ∧ s = ym_state g d c e t n mz → rbe_Ended W L h $;
+theorem rbe_endedReached (W L: class) (h: set): $ rbe_Ended W L h → rbe_Reached W L h $;
+
+def rbe_Ready (W E L Ls Z: class) (h .a .s .g .d .c .t .n .k .m .S .D .I .R .K: set): class = $
+  {a | (a = mz ∧ rbe_Ended W L h) ∨ ∃ s ∃ g ∃ d ∃ c ∃ t ∃ n ∃ k ∃ m ∃ S ∃ D ∃ I ∃ R ∃ K
+    rbe_Live W E L Ls Z s g d c t n k m h S D I a R K} $;
+theorem rbe_readyIs (W E L Ls Z: class) (h a: set) {s g d c t n k m S D I R K: set}:
+  $ a ∈ rbe_Ready W E L Ls Z h ↔ (a = mz ∧ rbe_Ended W L h) ∨ ∃ s ∃ g ∃ d ∃ c ∃ t ∃ n ∃ k ∃ m ∃ S ∃ D ∃ I ∃ R ∃ K
+    rbe_Live W E L Ls Z s g d c t n k m h S D I a R K $;
+theorem rbe_endedReady (W E L Ls Z: class) (h a: set):
+  $ a = mz ∧ rbe_Ended W L h → a ∈ rbe_Ready W E L Ls Z h $;
+theorem rbe_liveReady (W E L Ls Z: class) (s g d c t n k m h S D I a R K: set):
+  $ rbe_Live W E L Ls Z s g d c t n k m h S D I a R K → a ∈ rbe_Ready W E L Ls Z h $;
+theorem rbe_readyReached (W E L Ls Z: class) (h a: set):
+  $ a ∈ rbe_Ready W E L Ls Z h → rbe_Reached W L h $;
