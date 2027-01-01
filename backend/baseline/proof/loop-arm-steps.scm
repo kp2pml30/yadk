@@ -1,0 +1,18 @@
+# The steps of the blocks between the end of a 1st arm and the row of a 2nd one, in the form of `loop-steps`: lg_, yd_ and yu_ for each of them
+(define-library (backend baseline proof loop-arm-steps)
+	(import (owl toplevel)
+		(core file)
+		(only (backend baseline proof safe) path-blocks)
+		(only (backend baseline proof formulas) add-decls)
+		(only (backend baseline proof regs-inside) block-inside)
+		(only (backend baseline proof loop-steps) step-theorems)
+		(prefix (only (backend baseline proof walk-next) F) backend/baseline/proof/walk-next:)
+		(prefix (only (backend baseline proof loop-steps) F) backend/baseline/proof/loop-steps:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/loop-arm-steps"))
+		(import-unit F backend/baseline/proof/loop-steps:F)
+		(define blocks '(second_arm undo))
+		(define F (path-blocks F (get backend/baseline/proof/walk-next:F 'decls '()) blocks))
+		(define F (add-decls F (map block-inside blocks)))
+		(define F (add-decls F (step-theorems (get F 'decls '()) blocks)))))

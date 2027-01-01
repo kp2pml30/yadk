@@ -106,7 +106,7 @@
 						(list 'a (was-at "M" "S") 'anr) (list 'z (undone "M" "S") '(iani (!! ax_gen t (!! ax_gen x (!! ax_gen k (!! ax_gen v a)))) (!! ax_gen g Lid))) 'z)
 					(lemma 'lc_below_more 'local '((X Y class)) "(pNat X ∧ pNat Y) ∧ ¬ paLT X Y → ¬ paLT (pAdd X #24) Y" '(by lia :cert ((0 1))))
 					(lemma 'lc_undone_step 'local
-						(append '((Q wff) (M N O A J S class) (w set) (bound t x k v g e j r set)) undone-hyps)
+						(append '((Q wff) (M N O A J S w class) (bound t x k v g e j r set)) undone-hyps)
 						"Q → lc_undone M O A J S w"
 						(list 'u (cat "lc_undone M N A J S " W " → " (undone "N" W)) 'Lid)
 						'(gl "pNat J → yl_div #24 J w → pNat w ∧ ¬ paLT w J" (!! lc_div_low j)) '(tl "pNat J → yl_div #24 J t → pNat t ∧ ¬ paLT t J" (!! lc_div_low j)) '(dt "yl_div blc_size_change J t → yl_div #24 J t" Lid)
@@ -132,7 +132,7 @@
 						(list 'wg (cat "e = w → (paLT g " (born "N" (what "e")) " ↔ paLT g " (born "N" (what "w")) ")") '(by congr))
 						(list 'q20 (cat in-gens " ∧ e = w → ¬ paLT g " (born "N" (what "w"))) '(by taut g0 ae me wg))
 						'(ew "is_set w → ∃ e e = w" Lid)
-						(list 'q2 (cat in-gens " → ¬ paLT g " (born "N" (what "w"))) '(!! opsUse e (La1i (ax_mp set_is_set ew)) q20))
+						(list 'q2 (cat in-gens " → ¬ paLT g " (born "N" (what "w"))) '(!! opsUse e (Lsyl ew (Lsyl yn_number (Lsyl anl (Lsyl nw anl)))) q20))
 						(list 'b1 (cat (at "O" (place "x")) " = " (at "N" (what "w")) " → (paLT g " (born "O" (place "x")) " ↔ paLT g " (born "N" (what "w")) ")") '(by congr))
 						(list 'b2 (cat (at "O" (place "x")) " = " (at "N" (place "x")) " → (paLT g " (born "O" (place "x")) " ↔ paLT g " (born "N" (place "x")) ")") '(by congr))
 						(list 'q3 (cat in-gens " → " (low-place "O" "g")) '(by taut g0 ax n1 o1 b1 b2 q2))
