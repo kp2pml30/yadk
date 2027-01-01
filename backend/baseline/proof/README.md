@@ -116,13 +116,18 @@ for `sink-arm`, that the record of the branch has a site of `S`. **Nothing is sa
 ## The arguments of a jump
 
 The way to a contract of `arguments` with the code of `bl_args`. In the middle of each loop the rest of that code is a function of the lists the loop has, so each round says: what was
-written, and behind it the rest, is the same as before. The contract itself isn't proved yet, nor any block of the procedure
+written, and behind it the rest, is the same as before. Of the loops only `clear-reads` has its invariant yet, and the contract itself isn't proved
 
 | Unit | |
 |---|---|
 | `args-lists` | The functions for the rest: `ag_first` and `ag_again` in `sort` and `sort-late`, `ag_pend` for `unkeep`, `ag_tally` for the table `reads`, `ag_at` for `moves` and `late`, each with its equations |
 | `args-steps` | 1 round of `sort`, `sort-late`, `keep` and `unkeep`, and the ends of the loops, on the lists |
 | `args-tally` | `ag_sum`: what `reads` holds while the moves are sorted. It changes as the code changes it, and it is 0 just where `bl_sort` does a move in its turn |
+| `args-cells` | Stores to `reads`, `moves` and `late`: what is in the cell, and that the other cells stay. `ag_tables`, all that the loops write beside the output, and what the tables have of a list |
+| `args-to` | `ag_in`, the states of a call, and generators for blocks and loops in `ob_to`, where a loop may have an invariant beside layer 1 |
+| `args-walks` | Each block but `bring`, which returns: `ag_u_BLOCK`, that its state is in `ob_to` if those it goes to are |
+| `args-paths` | `round-theorems`: a loop over several blocks, with the invariant at its start, after a round and where it is left as premises |
+| `args-clear` | `ag_clearing`, the invariant of `clear-reads`: it holds at the start and is kept by the store of a round; `ag_r_clear_reads`, the rule for the loop with it, where these are still premises |
 
 ## From the input to the code
 
