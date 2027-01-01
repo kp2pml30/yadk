@@ -2,9 +2,9 @@ import "labels-end.mm0";
 import "log.mm0";
 import "regs-contracts.mm0";
 
---| The addresses that any block of a row in an open body may write: below `blocks`, `pos`, from `order` up to `places`, and all from `G` on, where the changes end
-def lc_idle (A G: class) (.a: set): class = $ {a | pNat a → (paLT a (pAdd A blf_blocks) ∨ ((¬ paLT a (pAdd A blf_pos) ∧ paLT a (pAdd A blf_out_end)) ∨
+--| The addresses that any block of a row in an open body may write: below `next`, `pos`, from `order` up to `places`, and all from `G` on, where the changes end
+def lc_idle (A G: class) (.a: set): class = $ {a | pNat a → (paLT a (pAdd A blf_next) ∨ ((¬ paLT a (pAdd A blf_pos) ∧ paLT a (pAdd A blf_out_end)) ∨
   ((¬ paLT a (pAdd A blf_order) ∧ paLT a (pAdd A blf_places)) ∨ ¬ paLT a G)))} $;
 --| And those with what `assign` writes: `change` and the places
-def lc_loose (A G: class) (.a: set): class = $ {a | pNat a → (paLT a (pAdd A blf_blocks) ∨ ((¬ paLT a (pAdd A blf_change) ∧ paLT a (pAdd A blf_changes_end)) ∨
+def lc_loose (A G: class) (.a: set): class = $ {a | pNat a → (paLT a (pAdd A blf_next) ∨ ((¬ paLT a (pAdd A blf_change) ∧ paLT a (pAdd A blf_changes_end)) ∨
   ((¬ paLT a (pAdd A blf_pos) ∧ paLT a (pAdd A blf_out_end)) ∨ ((¬ paLT a (pAdd A blf_order) ∧ paLT a (pAdd A blf_known)) ∨ ¬ paLT a G))))} $;

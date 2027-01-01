@@ -31,7 +31,7 @@
 		(def F lc_seen ((M N C Z class) (dummy l v set)) wff (cat "∀ l ∀ v " (seen "M" "N")))
 		(define (calm-parts m n)
 			(define (in f t) (alike-in m n (in-A f) (in-A t)))
-			(cat "((" (in "blocks" "change") " ∧ " (in "out" "pos") ") ∧ (" (in "out_end" "order") " ∧ " (in "entry_count" "next_entry") ")) ∧ (lc_seen " m " " n " C Z ∧ " (alike-in m n "U" records-end) ")"))
+			(cat "((" (in "next" "change") " ∧ " (in "out" "pos") ") ∧ (" (in "out_end" "order") " ∧ " (in "entry_count" "next_entry") ")) ∧ (lc_seen " m " " n " C Z ∧ " (alike-in m n "U" records-end) ")"))
 		(def F lc_calm ((M N A C U Z K class)) wff (calm-parts "M" "N"))
 		(define lay-nats (cat "((pNat A ∧ pNat C) ∧ (pNat U ∧ pNat J)) ∧ (pNat (natv Z) ∧ (pNat K ∧ pNat " G "))"))
 		(define lay-order (cat "(¬ paLT C " arena-end " ∧ ¬ paLT U " entries-end ") ∧ (¬ paLT J " records-end " ∧ ¬ paLT " G " J)"))
@@ -140,7 +140,7 @@
 									(list 'a1 (cat "Q → " (alike "C" entries-end)) '(!! lc_loose_keeps p a l mm s r1)) (list 'a2 (cat "Q → " (alike "U" records-end)) '(!! lc_loose_keeps p a l mm s r2))
 									'(a3 "Q → lc_seen M N C Z" (!! lc_seen_of j v (by taut l o) a1))
 									(list 'z (cat "Q → " (calm-parts "M" "N"))
-										'(iand (iand (iand (!! lc_loose_keeps_blocks p a l mm s) (!! lc_loose_keeps_out p a l mm s)) (iand (!! lc_loose_keeps_order p a l mm s) (!! lc_loose_keeps_count p a l mm s))) (iand a3 a2)))
+										'(iand (iand (iand (!! lc_loose_keeps_fields p a l mm s) (!! lc_loose_keeps_out p a l mm s)) (iand (!! lc_loose_keeps_order p a l mm s) (!! lc_loose_keeps_count p a l mm s))) (iand a3 a2)))
 									'z)
 								(lemma 'lc_calm_then 'local '((Q wff) (M N O A C U Z K class) (bound l v set) (h "Q → lc_calm M N A C U Z K") (k "Q → lc_calm N O A C U Z K")) "Q → lc_calm M O A C U Z K"
 									(list 'x (cat "Q → " (calm-parts "M" "N")) 'h) (list 'y (cat "Q → " (calm-parts "N" "O")) 'k)

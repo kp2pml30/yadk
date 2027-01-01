@@ -1,0 +1,7 @@
+import "loop-was.mm0";
+
+--| What a place had at an earlier time `t` it still had then: new changes note it. And no word is of a later generation than one that is there or that of now
+def lc_past (M N A J: class) (.t .x .k .v .g: set): wff = $ ¬ paLT (yp_field N A blf_change) (yp_field M A blf_change) ∧
+  ((yp_open M A → ∀ t ∀ x ∀ k ∀ v ((word_below u1000 x ∧ (yl_div blc_size_change J t ∧ ¬ paLT (yp_field M A blf_change) t)) ∧
+      lc_was N t (yp_field N A blf_change) (yp_place_of A x) k v → lc_was M t (yp_field M A blf_change) (yp_place_of A x) k v)) ∧
+    ∀ g (¬ paLT g (yp_field M A blf_gen) ∧ lc_aged M A J g → lc_aged N A J g)) $;
