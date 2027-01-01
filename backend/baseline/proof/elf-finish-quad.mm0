@@ -1,0 +1,9 @@
+import "elf-finish-octets.mm0";
+import "elf-finish-digits.mm0";
+import "regs-words.mm0";
+
+--| A complete word of memory reads back as a quad of the file
+theorem ef_file_quad (Q: wff) (M P N I W: class)
+  (m: $ Q → yi_memory M $) (a: $ Q → ya_area M P N $)
+  (i: $ Q → pNat I $) (u: $ Q → ¬ paLT N (pAdd I u8) $)
+  (g: $ Q → yw_get M (pAdd P I) = W $): $ Q → x_elfQuad (bytes_slice M P N) I = W $;

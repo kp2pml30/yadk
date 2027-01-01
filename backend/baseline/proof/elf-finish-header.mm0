@@ -1,0 +1,29 @@
+import "elf-finish-get.mm0";
+import "start-next.mm0";
+
+--| The sizes at 152 and 160 remain open, and code can start at 186
+def ef_header (M Out: class): wff = $
+  yw_get M Out = Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u80)))))))))))))))))))))))))))))))))))))))) ∧
+  (yw_get M (pAdd Out u8) = mz ∧
+  (yw_get M (pAdd Out u10) = Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u400))))))))))))))))))))) ∧
+  (yw_get M (pAdd Out (Tb0 (Tb0 (Tb0 (Tb1 u1))))) = Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u4000))))))) ∧
+  (yw_get M (pAdd Out u20) = u40 ∧
+  (yw_get M (pAdd Out (Tb0 (Tb0 (Tb0 (Tb1 u2))))) = mz ∧
+  (yw_get M (pAdd Out (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) = Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))))))))))))))))))))))))))))))))))))))))))))))) ∧
+  (yw_get M (pAdd Out (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))) = u2 ∧
+  (yw_get M (pAdd Out u40) = Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))))))))))))))))))))) ∧
+  (yw_get M (pAdd Out (Tb0 (Tb0 (Tb0 (Tb1 u4))))) = mz ∧
+  (yw_get M (pAdd Out (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) = u200000 ∧
+  (yw_get M (pAdd Out (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2)))))) = u200000 ∧
+  (yw_get M (pAdd Out (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) = mz ∧
+  (yw_get M (pAdd Out (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))))) = u10000 ∧
+  (yw_get M (pAdd Out (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))))) = u1000 ∧
+  (yw_get M (pAdd Out (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))))) = Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))))))))))))))))))))))))))) ∧
+  (yw_get M (pAdd Out u80) = mz ∧
+  (yw_get M (pAdd Out (Tb0 (Tb0 (Tb0 (Tb1 u8))))) = u400000 ∧
+  (yw_get M (pAdd Out (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u4)))))) = u400000 ∧
+  (yw_get M (pAdd Out (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2))))))) = u1000 ∧
+  (yw_get M (pAdd Out (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2))))))) = Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u2))))))))))))))))))))))))))))))))))))))))))))) ∧
+  yw_low M (pAdd Out (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u2))))))) u2 (Tb1 u10))))))))))))))))))))) $;
+
+theorem ef_header_of_start (M Out: class): $ ys_header M Out → ef_header M Out $;

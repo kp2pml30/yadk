@@ -1,0 +1,10 @@
+import "octets.mm0";
+import "state.mm0";
+
+--| A missing word would give the empty class
+theorem ef_get_nonzero_is (M R: class):
+  $ ¬ yw_get M R = mz → ya_word M R u8 (yw_get M R) $;
+
+--| Only the low two bytes of the last initial word belong to the prologue
+theorem ef_low_tail (M R: class):
+  $ yw_get M R = Tb1 u10 → yw_low M R u2 (Tb1 u10) $;

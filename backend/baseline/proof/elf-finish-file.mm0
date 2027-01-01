@@ -1,0 +1,15 @@
+import "elf-finish-prologue.mm0";
+
+--| The two size patches and the surviving header suffice for the file and its entry
+theorem ef_file (M Out N: class):
+  $ ((yi_memory M ∧ ya_area M Out N) ∧ (¬ paLT N (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2)))))) ∧ ¬ paLT blc_most N)) ∧
+    (ef_header M Out ∧ (yw_get M (pAdd Out (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4)))))) = N ∧
+     yw_get M (pAdd Out (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) = N)) →
+    elf_file (bytes_slice M Out N) ∧ abp_kPro (bytes_slice M Out N) elf_entry $;
+
+--| The original header supplies the same facts, even when the slice ends at 186
+theorem ef_file_of_start (M Out N: class):
+  $ ((yi_memory M ∧ ya_area M Out N) ∧ (¬ paLT N (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2)))))) ∧ ¬ paLT blc_most N)) ∧
+    (ys_header M Out ∧ (yw_get M (pAdd Out (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4)))))) = N ∧
+     yw_get M (pAdd Out (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) = N)) →
+    elf_file (bytes_slice M Out N) ∧ abp_kPro (bytes_slice M Out N) elf_entry $;

@@ -1,0 +1,13 @@
+import "../../../logic/algebra/operation.mm0";
+import "../../object/proof/leword.mm0";
+
+--| Peel one octet of a little-endian word, then index either part
+theorem ef_digit_step (Q: wff) (K L W D R: class) (k: $ pNat K $) (s: $ ms K = L $)
+  (d: $ Q → pNat D $) (r: $ Q → pNat R ∧ paLT R u100 $)
+  (e: $ Q → pAdd (pMul D u100) R = W $):
+  $ Q → mem_raw_le L W = seq_cons R (mem_raw_le K D) $;
+theorem ef_digit_head (Q: wff) (S R T: class)
+  (e: $ Q → S = seq_cons R T $) (r: $ Q → pNat R $): $ Q → pr mz R ∈ S $;
+theorem ef_digit_tail (Q: wff) (S R T J I V: class) (j: $ pNat J $) (s: $ ms J = I $)
+  (e: $ Q → S = seq_cons R T $) (v: $ Q → pNat V $) (h: $ Q → pr J V ∈ T $):
+  $ Q → pr I V ∈ S $;
