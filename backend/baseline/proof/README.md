@@ -136,15 +136,15 @@ written, and behind it the rest, is the same as before. Of the loops only `clear
 part of `br_program`, the registers and labels as `rl_regs` and `ll_state`, the open branches by their records, and the open statement `lc_open`: in each finished file that fits the output
 so far, all blocks that were seen have their `rbe_row`, if what is still to be written gets its `rbe_Code`
 
-That an op keeps it, from `next` to `next` in an open body when no comparison waits, is `lc_const`, `lc_add`, `lc_sub`, `lc_and`, `lc_or` and `lc_exit`, in the form `ob_to` with `ob_K` for its class. Their premises
+That an op keeps it, from `go` with the record read (`lc_go`) to `next` in an open body when no comparison waits, is `lc_const`, `lc_add`, `lc_sub`, `lc_and`, `lc_or` and `lc_exit`, in the form `ob_to` with `ob_K` for its class. Their premises
 `lc_layer` and `keeps` are `ob_layer` and `ob_layer_keeps`. The units `loop-*`, each with its theorems in its first lines:
 
 - **The form without the compiler:** `open`, `read`, `octets`
-- **From `next` to a row, for all ops:** `to`, `inside`, `walks`, `steps`, `known`, `path`, `item`, `way`, `row`, `kinds`, `words`, `start`
+- **From `next` to a row, for all ops:** `to`, `inside`, `walks`, `steps`, `known`, `path`, `item`, `way`, `row`, `kinds`, `words`
 - **What a row leaves as it was:** `loose`, `calm`, `was`, `past`, `rest`, `facts`, `writes`, `quiet`, `gone`, `marks`, `slots`
 - **What a row writes:** `fronts`, `sizes`, `label`, `told`, `piece`, `grow`, `calls`, `ran`, `does`
 - **The invariant behind a row:** `let` and `after` for any `let`, `ending` and `close` for the end of a body
-- **At `go` and `flush`, for all ops:** `go` has the invariant where the record is read, `lc_go`. `enter`: from `next` the run comes to `go`, where no comparison waits or the record is the branch on it, or to `flush`, where one waits, and `lc_go` holds there. The ops don't use it yet
+- **At `go` and `flush`, for all ops:** `go` has the invariant where the record is read, `lc_go`. `enter`: from `next` the run comes to `go`, where no comparison waits or the record is the branch on it, or to `flush`, where one waits, and `lc_go` holds there
 - **The ops:** `ops`, `forms`, `binary`, `codes`, `sum`, `body`, `add`; `const-walk`, `const-next`, `const`; `exits`, `leave`, `exit-walk`, `exit`
 
 ## From `compile` to the 1st `next`

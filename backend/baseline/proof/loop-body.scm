@@ -1,8 +1,7 @@
 # What a row with a body open has of `next`, for any op
 #
-#   lc_open_case               what follows from the state and the open body follows from the invariant
-#   lc_rec_N                   the word N of the record, as the row reads it
-#   lc_not_end_at, lc_behind_op that the record isn't the end, and where the next one is
+#   lc_held_free               when no comparison waits, the open statement is the rest of the body
+#   lc_not_end_at              the record isn't the end
 #   lc_code_start, lc_short_out the output is from 168 to `blc_most` octets long
 #   lc_head_facts              what `take` takes is a register, and the places are places with it and without
 #   lc_width_up                a width that the row has checked
@@ -20,72 +19,50 @@
 		(only (backend baseline proof regs-calls) field-area)
 		(only (backend baseline proof loop-gone) laid-text run-text)
 		(prefix (only (backend baseline proof loop-sum) F) backend/baseline/proof/loop-sum:)
-		(prefix (only (backend baseline proof loop-const-next) F) backend/baseline/proof/loop-const-next:))
-	(export F state-text open-text node)
+		(prefix (only (backend baseline proof loop-const-walk) F) backend/baseline/proof/loop-const-walk:))
+	(export F state-text open-text)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-body"))
 		(import-unit F backend/baseline/proof/loop-sum:F)
-		(import-unit F backend/baseline/proof/loop-const-next:F)
+		(import-unit F backend/baseline/proof/loop-const-walk:F)
 		(define cat string-append)
-		(define dec number->string)
-		(define (sym . s) (string->symbol (apply cat s)))
 		(define (hidden d) (ilist (car d) (cadr d) 'local (cdddr d)))
 		(define (f m x) (cat "(yp_field " m " A blf_" x ")"))
 		(define state-text "lc_state O W Y F Z In A H B C U J M v c e d p i u1")
 		(define (node l) (cat "lc_open W M A H B C U Z e v d (single_class (rbe_node " l " r x i))"))
 		(define (regs-and l) (cat "((rl_regs M A r ∧ rbe_Regs r) ∧ " (node l) ")"))
 		(define open-text (cat "((lc_body O W Y F v c k g p d ∧ lc_types g x) ∧ " (regs-and "k") ")"))
-		(define inside (cat "((lc_body O W Y F v c k g p d ∧ lc_held M A k g s1 x) ∧ " (regs-and "s1") ")"))
-		(define Q1 (cat "((Q ∧ " state-text ") ∧ " inside ")"))
-		(define between "lc_between O W Y F Z In A H B C U J M v c e d p i")
-		(define within "lc_inside O W Y F Z In A H B C U J M v c e d p i")
-		(define either (cat "(" between " ∨ " within ")"))
-		(define (over vs s) (foldr (λ (v s) (list '!! 'opsElim v s)) (list 'exp s) vs))
+		(define held-2 "((((rbe_name x ∧ rbe_name y) ∧ rbe_name z) ∧ ((yp_field M A blf_held_x = natv x ∧ yp_field M A blf_held_y = natv y) ∧ yp_field M A blf_held_z = natv z)) ∧ (((yp_field M A blf_held = Tb1 u2 ∧ f = sx_bEq y z) ∨ (yp_field M A blf_held = Tb0 (Tb1 u1) ∧ f = sx_bLtu y z)) ∧ ((L = yb_let (natv x) (sxd_op f) K ∧ sx_isList sxt_Bind X) ∧ lc_types G (sx_Cons (sx_bind x (sx_B1 sx_Z)) X))))")
 		(define (rest-of body) (cat "((yp_field M A blf_open = lc_record_at U c ∧ yp_field M A blf_body = " body ") ∧ (yp_field M A blf_entry_count = mz ∧ yp_field M A blf_longest = blc_most)) ∧ (((lc_waiting v c ∧ lc_arms_read O W Y F v) ∧ (lc_records M A U v ∧ lc_gens M A U J c p)) ∧ (lc_sites M U Z e c ∧ (lc_known W M C Z d i " body " ∧ lc_first M A C d p i " body ")))"))
-		(define at-record "yw_get M (pAdd A #8)")
-		(define (rec n) (cat "yw_get M (pAdd (" at-record ") #" n ")"))
-		(define (record-word k)
-			(define n (dec k))
-			(lemma (sym "lc_rec_" n) 'local (list '(Q wff) '(M A X V class) '(nx "Q → yw_get M (pAdd A #8) = X") (list 'v (cat "Q → yw_get M (pAdd X #" n ") = V"))) (cat "Q → " (rec n) " = V")
-				(list 'c (cat at-record " = X → pAdd (" at-record ") #" n " = pAdd X #" n) '(by congr)) (list 'g (cat "Q → " (rec n) " = yw_get M (pAdd X #" n ")") '(yx_get_at (Lsyl c nx))) '(mEqTrd g v)))
 		(define D0 "(sx_arg1 (rl_head_of R))")
 		(define X0 "(sx_arg2 (rl_head_of R))")
 		(define E0 "(sx_arg1 R)")
 		(define Ef "(sx_arg1 (rl_freed R))")
 		(define F
 			(add-decls F
-				(append (map record-word '(8 16 24 32 40))
 					(list
-						(lemma 'lc_open_case 'local
-							(list '(Q R wff) '(O W Y F Z In A H B C U J M class) '(bound v c e d p i k g s1 r x set) '(hm "Q → yp_field M A blf_held = mz") '(iv "Q → lc_next O W Y F Z In A H B C U J M") '(bo "Q → yp_field M A blf_body = u1") (list 'to (cat "(Q ∧ " state-text ") ∧ " open-text " → R")))
-							"Q → R"
-							'(hx "lc_held M A k g s1 x → yp_field M A blf_held = mz → s1 = k ∧ lc_types g x" lc_held_free) (list 'hi (cat Q1 " → lc_held M A k g s1 x") '(Lsyl (Lsyl anr anl) anr)) (list 'hf (cat Q1 " → s1 = k ∧ lc_types g x") '(by taut hi hx hm))
-							(list 'op (cat Q1 " → " (node "k")) '(mpbid (Lsyl lc_node_as (Lsyl anl hf)) (Lsyl (Lsyl anr anr) anr)))
-							(list 'g2 (cat Q1 " → R") '(Lsyl to (iand anl (iand (iand (Lsyl (Lsyl anl anl) anr) (Lsyl anr hf)) (iand (Lsyl (Lsyl anl anr) anr) op)))))
-							(list 'g3 (cat "(Q ∧ " state-text ") → ∃ k ∃ g ∃ s1 ∃ r ∃ x " inside " → R") (over '(k g s1 r x) 'g2))
-							(list 'iu (cat within " → " state-text " ∧ ∃ k ∃ g ∃ s1 ∃ r ∃ x " inside) 'Lid)
-							# with no body open `body` is 0
-							(list 'bu (cat between " → lc_state O W Y F Z In A H B C U J M v c e d p i mz ∧ (yp_field M A blf_held = mz ∧ (lc_after O W Y F v c p d ∧ lc_open W M A H B C U Z e v d empty_class))") 'Lid)
-							'(bs "lc_state O W Y F Z In A H B C U J M v c e d p i mz → ((pNat p ∧ yp_field M A blf_next = pAdd In p) ∧ (pNat i ∧ yp_field M A blf_pos = pAdd H i)) ∧ (ll_state M A H B C (natv Z) e ∧ lc_rest O W Y F Z A C U J M v c e d p i mz)" Lid)
-							(list 'br (cat "lc_rest O W Y F Z A C U J M v c e d p i mz → " (rest-of "mz")) 'Lid)
-							(list 'b0 (cat between " → yp_field M A blf_body = mz") '(Lsyl (Lsyl anr (Lsyl anl anl)) (Lsyl br (Lsyl (Lsyl anr anr) (Lsyl bs (Lsyl anl bu))))))
-							(list 'n1 "¬ u1 = mz" (bkM-ne 1 0)) '(c1 "yp_field M A blf_body = u1 → (yp_field M A blf_body = mz ↔ u1 = mz)" Teqeq1) (list 'nb (cat "Q → ¬ " between) '(by taut bo n1 c1 b0))
-							(list 'g4 (cat "Q ∧ " either " → R") '(by taut nb iu g3)) (list 'g5 (cat "Q → ∃ v ∃ c ∃ e ∃ d ∃ p ∃ i " either " → R") (over '(v c e d p i) 'g4))
-							(list 'iw (cat "lc_next O W Y F Z In A H B C U J M → ∃ v ∃ c ∃ e ∃ d ∃ p ∃ i " either) 'Lid) '(by taut iv iw g5))
+						(hidden (fact-theorem 'lc_stop 'next '((1 A 64)) '() (list '(wceq (yw_get M A) Stop))))
+						(hidden (fact-theorem 'lc_in_nat 'next '((1 A 64)) '() (list '(pNat In))))
+						# --Where no comparison waits, the rest of the body is what is left of it
+						(lemma 'lc_held_free_1 'local '((M A K G L X class) (bound x y z f set)) "lc_held M A K G L X → yp_field M A blf_held = mz → L = K ∧ lc_types G X"
+							(list 'un (cat "lc_held M A K G L X → (yp_field M A blf_held = mz ∧ (L = K ∧ lc_types G X)) ∨ ∃ x ∃ y ∃ z ∃ f " held-2) 'Lid)
+							(list 'n5 "¬ mz = Tb1 u2" (bkM-ne 0 5)) (list 'n6 "¬ mz = Tb0 (Tb1 u1)" (bkM-ne 0 6))
+							'(c5 "yp_field M A blf_held = mz → (yp_field M A blf_held = Tb1 u2 ↔ mz = Tb1 u2)" Teqeq1) '(c6 "yp_field M A blf_held = mz → (yp_field M A blf_held = Tb0 (Tb1 u1) ↔ mz = Tb0 (Tb1 u1))" Teqeq1)
+							(list 'no (cat held-2 " → ¬ yp_field M A blf_held = mz") '(by taut n5 n6 c5 c6))
+							(list 'ns (cat "∃ x ∃ y ∃ z ∃ f " held-2 " → ¬ yp_field M A blf_held = mz") '(!! eex x (!! eex y (!! eex z (!! eex f no)))))
+							'(by taut un ns))
+						(lemma 'lc_held_free 'local '((M A K G L X class)) "lc_held M A K G L X → yp_field M A blf_held = mz → L = K ∧ lc_types G X" '(!! lc_held_free_1 x1 y1 z1 f1))
+						(lemma 'lc_node_as 'local '((W M A H B C U Z S V D K L R X I class)) "L = K → (lc_open W M A H B C U Z S V D (single_class (rbe_node L R X I)) ↔ lc_open W M A H B C U Z S V D (single_class (rbe_node K R X I)))"
+							'(c "L = K → single_class (rbe_node L R X I) = single_class (rbe_node K R X I)" (by congr)) '(Lsyl lc_open_cg c))
 						(lemma 'lc_state_is 'local '((O W Y F Z In A H B C U J M class) (v c e d p i set)) (cat state-text " → ((pNat p ∧ yp_field M A blf_next = pAdd In p) ∧ (pNat i ∧ yp_field M A blf_pos = pAdd H i)) ∧ (ll_state M A H B C (natv Z) e ∧ (" (rest-of "u1") "))") 'Lid)
 						# --The record
+						(lemma 'lc_not_end 'local '((I P S class)) "(pNat I ∧ pNat P) ∧ ¬ paLT S (pAdd (pAdd I P) #64) → ¬ pAdd I P = S"
+							'(z1 "pNat I ∧ pNat P → paLT (pAdd I P) (pAdd (pAdd I P) #64)" (by lia)) '(c "pAdd I P = S → (paLT (pAdd I P) (pAdd (pAdd I P) #64) ↔ paLT S (pAdd (pAdd I P) #64))" (by congr)) '(by taut z1 c))
 						(lemma 'lc_not_end_at 'local
 							(list '(Q wff) '(M A In Stop C Z U J H End Source P class) '(m "Q → yi_memory M") '(ab "Q → yb_bits u40 A") (list 'sm (cat "Q → yv_state M A" run-text)) '(nx "Q → yw_get M (pAdd A #8) = pAdd In P") '(np "Q → pNat P") '(st "Q → ¬ paLT Stop (pAdd (pAdd In P) #64)"))
 							"Q → ¬ yw_get M (pAdd A #8) = yw_get M A"
 							'(ps "Q → yw_get M A = Stop" (lc_stop m ab sm)) '(mo "Q → ¬ pAdd In P = Stop" (Lsyl lc_not_end (iand (iand (lc_in_nat m ab sm) np) st)))
 							'(c2 "yw_get M (pAdd A #8) = pAdd In P ∧ yw_get M A = Stop → (yw_get M (pAdd A #8) = yw_get M A ↔ pAdd In P = Stop)" (by congr anl anr)) '(by taut nx ps mo c2))
-						(lemma 'lc_behind_op 'local
-							(list '(Q wff) '(M A In P T class) '(nn "Q → pNat In ∧ pNat P") '(nx "Q → yw_get M (pAdd A #8) = pAdd In P") (list 'g2 (cat "Q → " (rec "16") " = mz")) '(uq "Q → T = pAdd P #64"))
-							(cat "Q → pAdd (pAdd (yw_get M (pAdd A #8)) #64) (pMul (" (rec "16") ") #8) = pAdd In T")
-							'(nl "pNat In ∧ pNat P → pAdd (pAdd (pAdd In P) #64) mz = pAdd In (pAdd P #64)" (by lia)) '(mu "pMul mz #8 = mz" (by lia))
-							(list 'pc (cat "yw_get M (pAdd A #8) = pAdd In P ∧ " (rec "16") " = mz → pAdd (pAdd (yw_get M (pAdd A #8)) #64) (pMul (" (rec "16") ") #8) = pAdd (pAdd (pAdd In P) #64) (pMul mz #8)") '(by congr anl anr))
-							'(pz "pMul mz #8 = mz → pAdd (pAdd (pAdd In P) #64) (pMul mz #8) = pAdd (pAdd (pAdd In P) #64) mz" (by congr)) '(ue "T = pAdd P #64 → pAdd In (pAdd P #64) = pAdd In T" (by congr (opsSym Lid)))
-							'(mEqTrd (Lsyl pc (iand nx g2)) (mEqTrd (La1i (ax_mp mu pz)) (mEqTrd (Lsyl nl nn) (Lsyl ue uq)))))
 						# --The output
 						(hidden (fact-theorem 'lc_code_start 'next '((1 A 64)) '() (list (list 'wn (list 'paLT (list 'yw_get 'M (list 'pAdd 'A (num (field "pos")))) (list 'pAdd 'Out (num 168)))))))
 						(lemma 'lc_code_low 'local '((H I P class)) "(pNat H ∧ pNat I) ∧ (P = pAdd H I ∧ ¬ paLT P (pAdd H #168)) → ¬ paLT I #168"
@@ -121,5 +98,5 @@
 							'(r "(pNat (pAdd (yw_sub u40 X u1) u1) ∧ paLT (pAdd (yw_sub u40 X u1) u1) #18446744073709551616) ∧ (pNat X ∧ paRem (pAdd (yw_sub u40 X u1) u1) (pow2 u40) X) → X = pAdd (yw_sub u40 X u1) u1" rl_rem_small)
 							'(e "yb_bits u40 X ∧ paLT (yw_sub u40 X u1) #64 → X = pAdd (yw_sub u40 X u1) u1" (by taut k1 a u lx lz n m1 r))
 							'(c1 "X = pAdd (yw_sub u40 X u1) u1 → (paLT mz X ↔ paLT mz (pAdd (yw_sub u40 X u1) u1))" (by congr)) '(c2 "X = pAdd (yw_sub u40 X u1) u1 → (paLT #64 X ↔ paLT #64 (pAdd (yw_sub u40 X u1) u1))" (by congr))
-							'(by taut k1 a lz e c1 c2 m2 m3))))))
+							'(by taut k1 a lz e c1 c2 m2 m3)))))
 		))

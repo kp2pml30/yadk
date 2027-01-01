@@ -18,7 +18,7 @@
 		(only (backend baseline proof loop-way) V layer found facts-at state-at at off same never place end-terms bits-A)
 		(only (backend baseline proof loop-gone) run-text)
 		(only (backend baseline proof loop-body) state-text)
-		(only (backend baseline proof loop-go) rename all-sets inside in-place)
+		(only (backend baseline proof loop-go) rename letters mine all-sets inside in-place)
 		(prefix (only (backend baseline proof loop-go) F) backend/baseline/proof/loop-go:))
 	(export F)
 	(begin
@@ -54,8 +54,6 @@
 		# --With the invariant, in its letters
 		(define (of s p) (list 'Lsyl s p))
 		(define (path . ps) (let loop ((ps ps)) (if (null? (cdr ps)) (car ps) (of (car ps) (loop (cdr ps))))))
-		(define letters '(("K" "All") ("E" "Exit") ("J" "Ends") ("H" "Tr") ("Blocks" "C") ("Count" "(natv Z)") ("Opens" "U") ("Opens_end" "J") ("Out" "H")))
-		(define (mine t) (rename letters (text t)))
 		(define held (at 'n (field "held")))
 		(define (state m) (cat "yv_state " m " A" run-text))
 		(define (at-block b m) (cat "pair bln_" b " (pair (yp_1 A) (pair " m " Tr))"))
