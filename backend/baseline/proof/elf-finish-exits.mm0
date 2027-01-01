@@ -1,0 +1,38 @@
+import "elf-finish-file.mm0";
+import "elf-finish-writes.mm0";
+
+--| Only the two size words can change before the writes
+def ef_patch (M B Out N: class): wff = $
+  yi_memory B ∧ (ya_same_but M B (union_class (ym_window (pAdd Out (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4)))))) u10) empty_class) ∧
+    (ya_word B (pAdd Out (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4)))))) u8 N ∧
+     ya_word B (pAdd Out (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) u8 N)) $;
+def ef_ready (M B Out N: class): wff = $
+  ef_patch M B Out N ∧ ((¬ paLT N (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2)))))) ∧ paLT N blc_most) ∧
+    (bytes_seq (bytes_slice B Out N) N ∧ (elf_file (bytes_slice B Out N) ∧ abp_kPro (bytes_slice B Out N) elf_entry))) $;
+
+--| T ends with the last write, before the exit event
+def ef_failed (X N H T: class) (.i .h .r: set): wff = $
+  ∃ i ∃ h ∃ r ((ef_writes X N H i h ∧ paLT i N) ∧
+    ((r = mz ∨ linux_amd64_error r) ∧ T = pr (linux_amd64_writeEvent u1 (ef_suffix X N i) r) h)) $;
+def ef_status (X N H C T: class): wff = $
+  (C = mz ∧ ef_writes X N H N T) ∨ (C = u2 ∧ ef_failed X N H T) $;
+def ef_short (M H Out N C B T: class): wff = $
+  ef_ready M B Out N ∧ ef_status (bytes_slice B Out N) N H C T $;
+
+--| Refusal at the limit constrains the status alone
+def ef_exits (M H Out N: class) (.c .z .m .t: set): class = $
+  relationClass c z ((¬ paLT N blc_most ∧ c = u1) ∨
+    ∃ m ∃ t (z = pair m t ∧ ef_short M H Out N c m t)) $;
+theorem ef_exits_at (M H Out N: class) (c z: set) {m t: set}:
+  $ pair c z ∈ ef_exits M H Out N ↔ (¬ paLT N blc_most ∧ c = u1) ∨
+    ∃ m ∃ t (z = pair m t ∧ ef_short M H Out N c m t) $;
+theorem ef_exit_refused (M H Out N: class) (c z: set):
+  $ ¬ paLT N blc_most ∧ c = u1 → pair c z ∈ ef_exits M H Out N $;
+theorem ef_exits_tuple (M H Out N: class) (c m t: set):
+  $ pair c (pair m t) ∈ ef_exits M H Out N ↔ (¬ paLT N blc_most ∧ c = u1) ∨ ef_short M H Out N c m t $;
+theorem ef_exit_ok (M H Out N: class) (m t: set):
+  $ ef_ready M m Out N ∧ ef_writes (bytes_slice m Out N) N H N t → pair mz (pair m t) ∈ ef_exits M H Out N $;
+theorem ef_exit_failed (M H Out N T: class) (m i h r: set):
+  $ (ef_ready M m Out N ∧ (ef_writes (bytes_slice m Out N) N H i h ∧ paLT i N)) ∧
+    ((r = mz ∨ linux_amd64_error r) ∧ T = pr (linux_amd64_writeEvent u1 (ef_suffix (bytes_slice m Out N) N i) r) h) →
+    pair u2 (pair m T) ∈ ef_exits M H Out N $;
