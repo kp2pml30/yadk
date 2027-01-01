@@ -1,0 +1,25 @@
+(define-library (backend baseline proof raw-elf-letstep)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(prefix (only (backend baseline proof raw-elf-plainstep) F) backend/baseline/proof/raw-elf-plainstep:)
+		(prefix (only (backend baseline proof raw-elf-loadstep) F) backend/baseline/proof/raw-elf-loadstep:)
+		(prefix (only (backend baseline proof raw-elf-codestep) F) backend/baseline/proof/raw-elf-codestep:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/raw-elf-letstep"))
+		(import-unit F backend/baseline/proof/raw-elf-plainstep:F)
+		(import-unit F backend/baseline/proof/raw-elf-loadstep:F)
+		(import-unit F backend/baseline/proof/raw-elf-codestep:F)
+
+		(theorem F pub rbe_stepLet ((W E set) (bound l ls Z r s g d c t n k m h S D I a R K set))
+			#"(r ⊆ rbe_Good W E l ls Z ∧ (rbe_head E S D I ∧ rbe_let W E l ls Z r k S D I)) ∧ (rbe_Basis W E l ls Z ∧ rbe_Live W E l ls Z s g d c t n k m h S D I a R K) → abp_simSure (elf_regStep (x_len E)) (rbe_Cut W E l ls Z h) a"
+			(let* ((names '(l ls Z r s g d c t n k m h S D I a R K x f v b j))
+					(site '(iand (anrd anll) (iand anlr anr)))
+					(branch `(iand (iand (Lsyl anll an3l) (iand (Lsyl (anld anlr) an3l) ,site)) (anrd an3l)))
+					(decoded `(rbe_plainCase (!! rbe_stepPlain ,@names) (!! rbe_stepAddr ,@names z0))))
+				`(!! rbe_openLet x f v b j (anrd anlr) @ imp @ impd @ exp @ impd @ exp @ eord
+					(eord (exp (Lsyl ,decoded ,branch))
+						(!! opsElim Y @ !! opsElim A @ !! opsElim T @ !! opsElim O @ exp @ Lsyl (!! rbe_stepLoad ,@names Y A T O) ,branch))
+					(!! opsElim z0 @ !! opsElim Y @ !! opsElim C @ exp @ Lsyl (!! rbe_stepCode ,@names z0 Y C) ,branch))))
+	))
