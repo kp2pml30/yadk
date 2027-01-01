@@ -1,0 +1,19 @@
+import "raw-elf-ih.mm0";
+
+--| Keep the chunk and the supported child together while decoding the operation
+def rbe_LetSite (E Ls P K S D I X F V B J: class): wff = $
+  (K = yb_let (natv X) V B ∧ rbe_name X) ∧
+  (rbe_Chunk E Ls I (bl_op S F) J ∧ rbe_node B (bl_after S X F) (sx_Cons (sx_bind X (ab_ty F D)) D) J ∈ P) $;
+theorem rbe_openLet (G A: wff) (W E L Ls Z P K S D I: class) {x f v b j: set}
+  (hs: $ G → rbe_let W E L Ls Z P K S D I $)
+  (h: $ G ∧ (rbe_LetSite E Ls P K S D I x f v b j ∧ rbe_letOp W L Ls Z D f v) → A $):
+  $ G → A $;
+theorem rbe_siteEq (E Ls P K S D I X F V B J U T: class):
+  $ F = U ∧ V = T → (rbe_LetSite E Ls P K S D I X F V B J ↔ rbe_LetSite E Ls P K S D I X U T B J) $;
+theorem rbe_siteBody (E Ls P K S D I X F V B J: class):
+  $ rbe_LetSite E Ls P K S D I X F V B J → K = yb_let (natv X) V B ∧ rbe_name X $;
+theorem rbe_siteNode (E Ls P K S D I X F V B J: class):
+  $ rbe_LetSite E Ls P K S D I X F V B J → rbe_node B (bl_after S X F) (sx_Cons (sx_bind X (ab_ty F D)) D) J ∈ P $;
+theorem rbe_siteCode (W E L Ls Z P K S D I X F V B J: class):
+  $ P ⊆ rbe_Good W E L Ls Z ∧ rbe_LetSite E Ls P K S D I X F V B J →
+    rbe_Chunk E Ls I (bl_op S F) J ∧ rbe_Code W E L Ls Z B (bl_after S X F) (sx_Cons (sx_bind X (ab_ty F D)) D) J $;
