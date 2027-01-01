@@ -1,0 +1,12 @@
+import "raw-elf-mmapfacts.mm0";
+import "raw-elf-mmapfields.mm0";
+import "raw-elf-writeraw.mm0";
+import "raw-elf-remapraw.mm0";
+
+--| Both returns join the tail j with the matched memory and unchanged history
+theorem rbe_mmapRaw (G A: wff) (W L: class) (s g d c t n i m h e x j a k r m2 u: set) {g2 d2 t2 n2: set}
+  (hs: $ G → rbe_Raw W L s g d c t n i m h ∧ e = mz $)
+  (hk: $ G → pNat k $)
+  (hu: $ G → related (ym_step W L m) s u ∧ rbe_mmapEffect g d c e t n x j a k r m m2 u $)
+  (ha: $ G ∧ (g2 = yb_set g x (pr (yb_bv u40) r) ∧ rbe_Raw W L u g2 d2 c t2 n2 j m2 h) → A $):
+  $ G → A $;

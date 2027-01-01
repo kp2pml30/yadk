@@ -1,0 +1,30 @@
+(define-library (backend baseline proof raw-elf-jumpframe)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (backend object proof tac) fst snd pth)
+		(prefix (only (backend baseline proof raw-elf-source) F) backend/baseline/proof/raw-elf-source:)
+		(prefix (only (backend amd64-baseline proof jumpargs) F) backend/amd64-baseline/proof/jumpargs:)
+		(prefix (only (backend amd64-baseline proof knownops) F) backend/amd64-baseline/proof/knownops:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/raw-elf-jumpframe"))
+		(import-unit F backend/baseline/proof/raw-elf-source:F)
+		(import-unit F backend/amd64-baseline/proof/jumpargs:F)
+		(import-unit F backend/amd64-baseline/proof/knownops:F)
+
+		(def F rbe_jumpBank ((N E M R class) (dummy k set)) class #"{k | abl_mem N E M R k}")
+		(theorem F pub rbe_jumpFrame ((N E Ls S D G M R class) (K set))
+			#"((abl_regsOk S ∧ abl_now N E Ls (sx_arg1 S) G M R K) ∧ (sx_isList sxt_Bind D ∧ abl_widths D G)) ∧ abl_set N E Ls sx_Nil K → (sx_isPlaces (sx_arg1 S) ∧ (abj_free (rbe_jumpBank N E M R) ∧ K ∈ rbe_jumpBank N E M R)) ∧ ((abl_known Ls (sx_arg1 S) R K G ∧ abl_typed G) ∧ abl_words (sx_arg1 S) R)"
+			(let* ((now (snd 'anll)) (length (pth 'anr 'anlr 'anr))
+					(typed `(anrd (Lsyl (bi1i (!! abj_widthsIs y t v n)) ,(snd 'anlr)))))
+				`(iand (iand (Lsyl abl_placesOf ,(fst 'anll)) (iand (Lsyl abl_memsFree ,length)
+					(sylc abl_memsI (La1i ws_setSet) ,(snd now))))
+					(iand (iand (Lsyl anll ,now) ,typed) (Lsyl anlr ,now)))))
+
+		(theorem F pub rbe_jumpNow ((N E Ls S G M R Q B class))
+			#"(B ∈ rbe_jumpBank N E M R ∧ (pNat (x_reg R x_rax) → pNat (x_reg Q x_rax))) ∧ (abl_names Ls S Q B G ∧ abl_words (sx_arg1 S) Q) → abl_now N E Ls (sx_arg1 S) G M Q B"
+			(let ((mem '(Lsyl abj_memE (Lsyl abl_memsE anll))))
+				`(iand (iand (Lsyl (bi1i abl_knownNames) anrl) anrr)
+					(Lsyl abj_memI (iand ,(fst mem) (Lmpd ,(snd mem) anlr))))))
+	))

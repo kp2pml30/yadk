@@ -1,0 +1,7 @@
+import "raw-elf-window.mm0";
+import "../../../model/yair/raw/stored.mm0";
+
+--| The exclusive end can equal the address limit, and the write can add mappings
+theorem rbe_cleanWrite (M P Z K: class):
+  $ (rbe_Clean M ∧ pNat P) ∧ (bytes_seq Z K ∧ ¬ paLT word_mod64 (pAdd P K)) →
+    rbe_Clean (seq_write M P Z K) ∧ ym_domain M ⊆ ym_domain (seq_write M P Z K) $;

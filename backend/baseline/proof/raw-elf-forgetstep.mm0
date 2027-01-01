@@ -1,0 +1,11 @@
+import "raw-elf-forgetdecode.mm0";
+import "raw-elf-forgetchild.mm0";
+import "raw-elf-forget.mm0";
+
+--| The progress edge fixes the operands; the write-back edge supplies the child
+theorem rbe_stepForget (W E: set) {l ls Z r s g d c t n k m h S D I a R K f v b j Y H: set}:
+  $ (r ⊆ rbe_Good W E l ls Z ∧ (rbe_head E S D I ∧
+      (rbe_DoSite E ls r k S D I f v b j ∧ (rbe_fit Z D f ∧
+        (f = sx_bForget Y H ∧ v = ym_forget (natv Y) (natv H)))))) ∧
+    (rbe_Basis W E l ls Z ∧ rbe_Live W E l ls Z s g d c t n k m h S D I a R K) →
+    abp_simSure (elf_regStep (x_len E)) (rbe_Cut W E l ls Z h) a $;

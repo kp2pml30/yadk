@@ -1,0 +1,21 @@
+import "raw-elf-landing.mm0";
+
+theorem rbe_actualCut (G: wff) (W E L Ls Z A: class) (h: set) {o e c: set}
+  (ha: $ xSet A $) (hp: $ G → ∃ o pr A o ∈ elf_regStep (x_len E) $)
+  (ho: $ G ∧ pr A (pr e c) ∈ elf_regStep (x_len E) → rbe_Outcome W E L Ls Z h e c $):
+  $ G → A ∈ rbe_Cut W E L Ls Z h $;
+
+--| Each actual syscall outcome supplies its own evidence P
+theorem rbe_matchCut (G: wff) (W E L Ls Z A: class) (h: set) {o f b: set} (P: wff f b)
+  (ha: $ xSet A $)
+  (hm: $ G → (∃ o pr A o ∈ elf_regStep (x_len E)) ∧
+    ∀ o (pr A o ∈ elf_regStep (x_len E) → ∃ f ∃ b (o = pr f b ∧ P)) $)
+  (ho: $ G ∧ P → rbe_Outcome W E L Ls Z h f b $):
+  $ G → A ∈ rbe_Cut W E L Ls Z h $;
+
+--| A unique transfer fixes both the event and the entire successor
+theorem rbe_uniqueCut (G: wff) (W E L Ls Z A F B: class) (h: set) {o f b: set}
+  (ha: $ xSet A $) (hf: $ xSet F $) (hb: $ xSet B $)
+  (hm: $ G → pr A (pr F B) ∈ elf_regStep (x_len E) ∧ ∀ o (pr A o ∈ elf_regStep (x_len E) → o = pr F B) $)
+  (ho: $ G ∧ (f = F ∧ b = B) → rbe_Outcome W E L Ls Z h f b $):
+  $ G → A ∈ rbe_Cut W E L Ls Z h $;

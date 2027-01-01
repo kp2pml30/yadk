@@ -1,0 +1,13 @@
+import "raw-elf-ordered.mm0";
+import "raw-elf-word.mm0";
+import "raw-elf-fill.mm0";
+
+--| The action count n, not the width k, determines the successor index
+theorem rbe_accessRead (W N I O D A C: class) (p k x s n m h: set) (ho: $ is_set O $):
+  $ ((seq_of W N seq_univ ∧ yq_part W I s) ∧ ym_actions kind_read p k O x D A C s n) ∧
+    ((pNat I ∧ pNat p ∧ pNat k ∧ pNat x) ∧ ((rbe_Clean m ∧ ym_mapped m p k) ∧ bytes_slice m p k = mem_raw_le k x)) →
+    rbe_Segment W I m h (pAdd I n) m h $;
+theorem rbe_accessWrite (W N I O D A C: class) (p k x s n m h: set) (ho: $ is_set O $):
+  $ ((seq_of W N seq_univ ∧ yq_part W I s) ∧ ym_actions kind_write p k O x D A C s n) ∧
+    ((pNat I ∧ pNat p ∧ pNat k ∧ pNat x) ∧ ((rbe_Clean m ∧ ym_mapped m p k) ∧ ¬ paLT word_mod64 (pAdd p k))) →
+    rbe_Segment W I m h (pAdd I n) (seq_write m p (mem_raw_le k x) k) h $;

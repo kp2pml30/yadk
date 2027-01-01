@@ -1,0 +1,10 @@
+import "raw-elf-segment.mm0";
+import "raw-elf-maps.mm0";
+
+--| Before the offset, every lookup in the full log comes from the old log
+def rbe_Prefix (T I W: class) (.x .z: set): wff = $
+  ∀ x ∀ z (paLT x I ∧ bytes_at W x z → bytes_at T x z) $;
+theorem rbe_pastAt (T M: class) (x z: set): $ rbe_Past T M ∧ bytes_at T x z → rbe_Covered z M $;
+theorem rbe_appendPast (T I W J M H V R: class):
+  $ (rbe_Past T M ∧ (seq_of W J seq_univ ∧ rbe_Prefix T I W)) ∧ rbe_Segment W I M H J V R →
+    rbe_Past W V ∧ rbe_Clean V $;

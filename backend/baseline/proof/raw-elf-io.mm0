@@ -1,0 +1,12 @@
+import "raw-elf-emit.mm0";
+import "raw-elf-fill.mm0";
+
+--| The event and the full buffer use the same log even on an error
+theorem rbe_emitFill (W N I E D C S P K Z A: class) (m h: set):
+  $ ((seq_of W N seq_univ ∧ (pNat I ∧ pNat P)) ∧ (rbe_Clean m ∧ ym_mapped m P K)) ∧
+    (yq_part W I (bytes_cat (ym_emit h E D C) u2 S) ∧ ym_fill P K Z A C S) →
+    rbe_Segment W I m h (pAdd I (pAdd u2 K)) (seq_write m P Z K) (pr E h) $;
+theorem rbe_takeEmit (W N I E D C S P K Z A: class) (m h: set):
+  $ ((seq_of W N seq_univ ∧ (pNat I ∧ pNat P)) ∧ (rbe_Clean m ∧ Z = bytes_slice m P K)) ∧
+    (yq_part W I (bytes_cat S K (ym_emit h E D C)) ∧ ym_take P K Z A C S) →
+    rbe_Segment W I m h (pAdd I (pAdd K u2)) m (pr E h) $;

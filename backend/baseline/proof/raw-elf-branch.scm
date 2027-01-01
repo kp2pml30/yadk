@@ -27,13 +27,13 @@
 		(define (arms x)
 			(string-append "(yb_at g " x #" (yb_bv u1) u1 ∧ u = ym_state g d (union_class c (ym_deps d " x #")) e t n i) ∨ "
 				"(yb_at g " x #" (yb_bv u1) mz ∧ u = ym_state g d (union_class c (ym_deps d " x ")) e t n j)"))
-		(theorem F rbe_branchEq ((X Y i j class)) #"X = Y → yb_branch X i j = yb_branch Y i j" (proof (by congr)))
-		(theorem F rbe_armsEq ((X Y g d c e t n i j u class))
+		(theorem F rbe_branchFlagEq ((X Y i j class)) #"X = Y → yb_branch X i j = yb_branch Y i j" (proof (by congr)))
+		(theorem F rbe_branchFlagArmsEq ((X Y g d c e t n i j u class))
 			(string-append #"X = Y → (" (arms "X") #" ↔ " (arms "Y") ")") (proof (by congr)))
 		(theorem F rbe_wordEdge ((W L M X class) (s u g d c e t n b i j set))
 			(string-append #"(s = ym_state g d c e t n b ∧ related (ym_step W L M) s u) ∧ b = yb_branch (natv X) i j → " (arms "(natv X)"))
-			'(!! opsUse x (La1i sxd_natvSet) @ mpbid (Lsyl rbe_armsEq anr) @ Lsyl rbe_invertBranch
-				@ iand anll (mEqTrd anlr (opsSym (Lsyl rbe_branchEq anr)))))
+			'(!! opsUse x (La1i sxd_natvSet) @ mpbid (Lsyl rbe_branchFlagArmsEq anr) @ Lsyl rbe_invertBranch
+				@ iand anll (mEqTrd anlr (opsSym (Lsyl rbe_branchFlagEq anr)))))
 
 		(define jump `(Lsyl abj_jumpE (iand ,same anrr)))
 		(define (child h code)

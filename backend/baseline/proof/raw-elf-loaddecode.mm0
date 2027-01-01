@@ -1,0 +1,12 @@
+import "raw-elf-letsite.mm0";
+
+theorem rbe_replaceFit (Z D F U: class):
+  $ rbe_fit Z D F ∧ F = U → sx_isBOp U ∧ ab_fits_op U Z D = sx_True $;
+
+--| The explicit load alternative supplies both the syntax and the raw access
+theorem rbe_decodeLoad (E Ls Z P K S D I X F V B J Y A T O: class):
+  $ rbe_LetSite E Ls P K S D I X F V B J ∧ (rbe_fit Z D F ∧
+    ((F = sx_bLoad Y A ∧ V = ym_load (natv Y) (natv A) T O) ∧ (rbe_access A T ∧ ym_load_order O))) →
+    (sx_isNat Y ∧ sx_isNat A) ∧
+    (rbe_LetSite E Ls P K S D I X (sx_bLoad Y A) (ym_load (natv Y) (natv A) T O) B J ∧
+      ab_fits_op (sx_bLoad Y A) Z D = sx_True) $;

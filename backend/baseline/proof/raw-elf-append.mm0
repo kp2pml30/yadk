@@ -1,0 +1,10 @@
+import "raw-elf-prefix.mm0";
+import "raw-elf-advance.mm0";
+
+--| The chosen edge and its segment share the same successor log and count
+theorem rbe_rawAppend (P L: class) (s g d c t i k m h u f a b w j l v r: set):
+  $ (rbe_Raw P L s g d c t i k m h ∧ related (ym_step P L m) s u ∧ u = ym_state f a b mz w j l) ∧
+    (rbe_Segment w i m h j v r ∧ ym_running r) → rbe_Raw P L u f a b w j l v r $;
+theorem rbe_rawQuiet (P L: class) (s g d c t i k m h u f a b l: set):
+  $ rbe_Raw P L s g d c t i k m h ∧ related (ym_step P L m) s u ∧ u = ym_state f a b mz t i l →
+    rbe_Raw P L u f a b t i l m h $;

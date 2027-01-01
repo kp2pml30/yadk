@@ -1,0 +1,10 @@
+import "raw-elf-window.mm0";
+import "raw-elf-rwopen.mm0";
+
+theorem rbe_ioRegion (M G D X Y A B x f a b v p k q: class):
+  $ rbe_ioArgs M G D X Y A B x f a b v p k q → ym_mapped M p k ∧ (pNat p ∧ pNat k) $;
+
+--| The mapped buffer in raw memory supports either direction of IO
+theorem rbe_ioWindow (W L X Y A B x f a b v p k q: class) (s g d c t n i m h: set):
+  $ rbe_Raw W L s g d c t n i m h ∧ rbe_ioArgs m g d X Y A B x f a b v p k q →
+    mem_raw_readable m p k ∧ mem_raw_writable m p k $;

@@ -1,0 +1,8 @@
+import "raw-elf-emit.mm0";
+import "raw-elf-accessraw.mm0";
+
+--| The ended thread reaches the extended history without requiring it to run
+theorem rbe_exitHistory (P L E D: class) (s g d c t i k m h u r: set):
+  $ (rbe_Raw P L s g d c t i k m h ∧ related (ym_step P L m) s u) ∧
+    (u = ym_state g d c mz (bytes_cat t i (ym_emit h E D c)) (pAdd i u2) mz ∧ r = pr E h) →
+    yq_at P L mz empty_class u m r $;

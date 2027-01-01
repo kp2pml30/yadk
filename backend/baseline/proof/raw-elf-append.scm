@@ -1,0 +1,31 @@
+(define-library (backend baseline proof raw-elf-append)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(prefix (only (backend baseline proof raw-elf-prefix) F) backend/baseline/proof/raw-elf-prefix:)
+		(prefix (only (backend baseline proof raw-elf-advance) F) backend/baseline/proof/raw-elf-advance:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/raw-elf-append"))
+		(import-unit F backend/baseline/proof/raw-elf-prefix:F)
+		(import-unit F backend/baseline/proof/raw-elf-advance:F)
+
+		(theorem F rbe_setFlag ((s g d c e t i k set))
+			#"e = mz → (s = ym_state g d c e t i k ↔ s = ym_state g d c mz t i k)"
+			(proof (by congr)))
+		(theorem F pub rbe_rawAppend ((P L class) (s g d c t i k m h u f a b w j l v r set))
+			#"(rbe_Raw P L s g d c t i k m h ∧ related (ym_step P L m) s u ∧ u = ym_state f a b mz w j l) ∧ (rbe_Segment w i m h j v r ∧ ym_running r) → rbe_Raw P L u f a b w j l v r"
+			(let* ((raw '(anwl an3l)) (edge '(anwl anllr)) (next '(anwl anlr)) (segment '(anwl anrl))
+					(state `(Lsyl rbe_rawState ,raw))
+					(shapes `(iand (mpbird (Lsyl rbe_setFlag anr) (anld ,state)) (mpbird (Lsyl rbe_setFlag anr) ,next)))
+					(log `(Lsyl rbe_stepPrefix (iand (iand (anrd ,state) ,edge) ,shapes)))
+					(past `(anrd (Lsyl rbe_rawMemory ,raw)))
+					(memory `(Lsyl rbe_appendPast (iand (iand ,past (anrd ,log)) ,segment)))
+					(at `(anld (Lsyl rbe_rawReached ,raw)))
+					(path `(Lsyl (!! rbe_pathAt q z) (Lsyl rbe_segmentPath ,segment)))
+					(reached `(sylc (!! opsElim q (!! opsElim z rbe_advance)) (iand (iand ,at ,edge) ,shapes) ,path)))
+				`(!! opsUse e (La1i ym_no_set) @ rbe_rawI ,next (anld ,log) ,reached (anwl anrr) (anrd ,memory) (anld ,memory))))
+		(theorem F pub rbe_rawQuiet ((P L class) (s g d c t i k m h u f a b l set))
+			#"rbe_Raw P L s g d c t i k m h ∧ related (ym_step P L m) s u ∧ u = ym_state f a b mz t i l → rbe_Raw P L u f a b t i l m h"
+			'(Lsyl rbe_rawAppend (iand Lid (iand (Lsyl rbe_segmentEmpty (anld (Lsyl rbe_rawMemory anll))) (anrd (Lsyl rbe_rawReached anll))))))
+	))

@@ -1,0 +1,22 @@
+import "raw-elf-forgetmatch.mm0";
+import "raw-elf-rwopen.mm0";
+import "raw-elf-storechild.mm0";
+import "../../../model/yair/raw/shapelist.mm0";
+
+--| Known placement supplies natural values for both names
+theorem rbe_forgetRegion (M Ls S R K G Y H A B: class) (p k: set):
+  $ ((sx_isNat Y ∧ sx_isNat H) ∧ abl_known Ls (sx_arg1 S) R K G) ∧
+    ((A = natv Y ∧ B = natv H) ∧ rbe_forgetArgs M G A B p k) → ym_mapped M p k ∧ (pNat p ∧ pNat k) $;
+theorem rbe_forgetWindow (W L: class) (s g d c t n i m h p k: set):
+  $ rbe_Raw W L s g d c t n i m h ∧ (ym_mapped m p k ∧ (pNat p ∧ pNat k)) → mem_raw_readable m p k $;
+
+--| The fill appends k writes to the matched edge, leaving memory and history unchanged
+theorem rbe_forgetChild (W E L Ls Z P S D: class) (s e t n i j p k z w q: set) {u g d c b m h R K: set}:
+  $ ((P ⊆ rbe_Good W E L Ls Z ∧ rbe_node b S D j ∈ P) ∧
+    (rbe_Basis W E L Ls Z ∧ rbe_Raw W L s g d c t n i m h)) ∧
+    ((e = mz ∧ ((related (ym_step W L m) s u ∧ u = ym_state g d c e (bytes_cat t n w) (pAdd n k) b) ∧
+      ((ym_mapped m p k ∧ (pNat p ∧ pNat k)) ∧ rbe_forgetEffect m c p k z w))) ∧
+     ((abl_regsOk S ∧ (sx_isList sxt_Bind D ∧ abl_widths D g)) ∧
+      (abl_now (x_len E) E Ls (sx_arg1 S) g m R K ∧
+        (abl_set (x_len E) E Ls sx_Nil K ∧ (pNat q ∧ q = x_addr j))))) →
+    abl_go (x_len E) (rbe_Cut W E L Ls Z h) q R K $;

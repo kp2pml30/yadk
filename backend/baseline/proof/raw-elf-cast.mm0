@@ -1,0 +1,25 @@
+import "raw-elf-castedge.mm0";
+import "raw-elf-castcopy.mm0";
+
+--| Safety excludes the flagged edge. The copy keeps the raw signature A, independent of T
+theorem rbe_cutCode (G: wff) (W L M N C V Ls Z I J S D X T Y: class) (s u g d c e t n i A b R K: set) {x a w h v f r k p q y: set}
+  (hs: $ G → s = ym_state g d c e t n i ∧ related (ym_step W L M) s u $)
+  (hi: $ G → i = yb_let (natv X) (code_ptr_code A (natv Y)) b ∧ rbe_name X $)
+  (ht: $ G → sx_isList sxt_BTy T ∧ sx_isNat Y $)
+  (hfit: $ G → ab_fits_op (sx_bCode T Y) Z D = sx_True $)
+  (hc: $ G → rbe_Chunk V Ls I (bl_op S (sx_bCode T Y)) J ∧
+    rbe_Code W V L Ls Z b (bl_after S X (sx_bCode T Y)) (sx_Cons (sx_bind X (ab_ty (sx_bCode T Y) D)) D) J $)
+  (hr: $ G → abl_regsOk S ∧ abl_now N V Ls (sx_arg1 S) g M R K $)
+  (hw: $ G → sx_isList sxt_Bind D ∧ abl_widths D g $)
+  (hf: $ G → abl_set N V Ls sx_Nil K $)
+  (hsafe: $ G ∧ (related (ym_step W L M) s u ∧ ((a = natv Y ∧ rbe_falseFx W L (code_ptr_code A a) g d v f) ∧
+    u = ym_state (yb_set g (natv X) v) (ym_deps_set d (natv X) f) c u1 t n b)) → ¬ ym_wrong u $)
+  (hchild: $ (G ∧ (((related (ym_step W L M) s u ∧
+    ((s = ym_state g d c e t n i ∧ i = yb_let (natv X) (code_ptr_code A (natv Y)) b) ∧ (a = natv Y ∧ rbe_castFx W L A a g d w h))) ∧
+    (u = ym_state (yb_set g (natv X) (pr (yb_code A) w)) (ym_deps_set d (natv X) h) c e t n b ∧
+      rbe_Code W V L Ls Z b (bl_after S X (sx_bCode T Y)) (sx_Cons (sx_bind X (ab_ty (sx_bCode T Y) D)) D) J)) ∧
+    (abl_regsOk (bl_after S X (sx_bCode T Y)) ∧ (sx_isList sxt_Bind (sx_Cons (sx_bind X (ab_ty (sx_bCode T Y) D)) D) ∧
+      abl_widths (sx_Cons (sx_bind X (ab_ty (sx_bCode T Y) D)) D) (yb_set g (natv X) (pr (yb_code A) w)))))) ∧
+    (abl_now N V Ls (sx_arg1 (bl_after S X (sx_bCode T Y))) (yb_set g (natv X) (pr (yb_code A) w)) M r k ∧
+      (abl_set N V Ls sx_Nil k ∧ (pNat p ∧ p = x_addr J))) → abl_go N C p r k $):
+  $ G → abl_go N C (x_addr I) R K $;

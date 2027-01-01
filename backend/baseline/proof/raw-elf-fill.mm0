@@ -1,0 +1,9 @@
+import "raw-elf-take.mm0";
+
+--| The prefix ends in the exact sequence write, including when K is zero
+theorem rbe_writeOctets (W N I P K Z D A C: class) (m h: set):
+  $ ((seq_of W N seq_univ ∧ rbe_Octets kind_write W I P K Z D A C) ∧ (pNat I ∧ pNat P)) ∧
+    (rbe_Clean m ∧ ym_mapped m P K) → rbe_Segment W I m h (pAdd I K) (seq_write m P Z K) h $;
+theorem rbe_fillSegment (W N I S P K Z A C: class) (m h: set):
+  $ ((seq_of W N seq_univ ∧ (yq_part W I S ∧ ym_fill P K Z A C S)) ∧ (pNat I ∧ pNat P)) ∧
+    (rbe_Clean m ∧ ym_mapped m P K) → rbe_Segment W I m h (pAdd I K) (seq_write m P Z K) h $;

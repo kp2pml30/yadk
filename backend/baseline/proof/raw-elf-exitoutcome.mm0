@@ -1,0 +1,7 @@
+import "raw-elf-exitreselect.mm0";
+import "raw-elf-landing.mm0";
+
+--| Keep the status but emit against the reached history, not the progress witness
+theorem rbe_exitOutcome (W E L Ls Z X: class) (s g d c t n k m h w f b: set):
+  $ (rbe_Raw W L s g d c t n k m h ∧ (k = linux_amd64_exit (natv X) ∧ yb_at g (natv X) (yb_bv u40) w)) ∧
+    (f = linux_amd64_exitEvent w ∧ b = mz) → rbe_Outcome W E L Ls Z h f b $;

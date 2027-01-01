@@ -1,0 +1,10 @@
+import "raw-elf-runstep.mm0";
+
+theorem rbe_runFold (W E L Ls Z: class) (x y n: set):
+  $ (rbe_Closed W E L Ls Z ∧ x ∈_class rbe_Runs W E L Ls Z) ∧
+    foldVal x (run_step (elf_regStep (x_len E))) n y → y ∈_class rbe_Runs W E L Ls Z $;
+
+--| A finite prefix can stop before the next cut, including at the initial state
+theorem rbe_runHistory (W E L Ls Z: class) (a z b h x y n: set):
+  $ (rbe_Closed W E L Ls Z ∧ (z = mz ∧ rbe_Inv W E L Ls Z a z)) ∧
+    ((x = pr a mz ∧ y = pr b h) ∧ foldVal x (run_step (elf_regStep (x_len E))) n y) → rbe_Reached W L h $;

@@ -1,0 +1,10 @@
+import "raw-elf-dosite.mm0";
+import "raw-elf-loaddecode.mm0";
+
+--| The store witnesses determine the address, width and value names
+theorem rbe_decodeStore (E Ls Z P K S D I F V B J Y A X T O: class):
+  $ rbe_DoSite E Ls P K S D I F V B J ∧ (rbe_fit Z D F ∧
+    ((F = sx_bStore Y A X ∧ V = ym_store (natv Y) (natv A) T (natv X) O) ∧ (rbe_access A T ∧ ym_store_order O))) →
+    (sx_isNat Y ∧ (sx_isNat A ∧ sx_isNat X)) ∧
+    (rbe_DoSite E Ls P K S D I (sx_bStore Y A X) (ym_store (natv Y) (natv A) T (natv X) O) B J ∧
+      ab_fits_op (sx_bStore Y A X) Z D = sx_True) $;

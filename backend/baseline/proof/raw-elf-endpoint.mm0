@@ -1,0 +1,6 @@
+import "../../../model/yair/raw/cutinduction.mm0";
+
+--| The invariant holds at this sequential endpoint, not just at some state with its trace
+theorem rbe_endpointInv (P M: class) (l t b s m h: set) (hm: $ is_set M $):
+  $ ym_wf P (adjoin_class empty_class (pair t b)) M ∧ yb_layout P l ∧ ¬ ym_ub P (adjoin_class empty_class (pair t b)) M →
+    yq_at P l b M s m h → ym_inv s $;

@@ -1,0 +1,9 @@
+import "raw-elf-arms.mm0";
+import "raw-elf-armchild.mm0";
+import "raw-elf-branch.mm0";
+
+--| The true arm follows the Jcc and the false arm starts at its independent target
+theorem rbe_stepBranch (W E: set) {l ls Z r s g d c t n k m h S D I a R K: set}:
+  $ (r ⊆ rbe_Good W E l ls Z ∧ (rbe_head E S D I ∧ rbe_branch E ls r k S D I)) ∧
+    (rbe_Basis W E l ls Z ∧ rbe_Live W E l ls Z s g d c t n k m h S D I a R K) →
+    abp_simSure (elf_regStep (x_len E)) (rbe_Cut W E l ls Z h) a $;

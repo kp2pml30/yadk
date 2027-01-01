@@ -1,0 +1,19 @@
+import "raw-elf-seed.mm0";
+import "raw-elf-moves.mm0";
+
+--| Only the process and its registers vary across landings
+def rbe_Seed (W E L Ls Z: class) (k i S D s z h .b .R .K: set): class = $
+  {b | ∃ R ∃ K (K = elf_memory E ∧ rbe_Live W E L Ls Z s z z z z h k z h S D i b R K)} $;
+theorem rbe_seedIs (W E L Ls Z: class) (k i S D s z h b: set) {R K: set}:
+  $ b ∈ rbe_Seed W E L Ls Z k i S D s z h ↔
+    ∃ R ∃ K (K = elf_memory E ∧ rbe_Live W E L Ls Z s z z z z h k z h S D i b R K) $;
+theorem rbe_seedSure (W E L Ls Z: class) (k i S D s z h: set) {a: set}:
+  $ rbe_Static W E L Ls Z ∧ rbe_Nullary W E L Ls Z k i S D s z h →
+    ∀ a (a ∈ elf_start E → abp_simSure (elf_regStep (x_len E)) (rbe_Seed W E L Ls Z k i S D s z h) a) $;
+
+--| Choose the layout and the body of row zero once for every start of the process
+theorem rbe_Entry (W E: set) {l ls Z k i S D s z h a b: set}:
+  $ rawFile W E → ∃ l ∃ ls ∃ Z ∃ k ∃ i ∃ S ∃ D ∃ s ∃ z ∃ h (
+    (rbe_Static W E l ls Z ∧ rbe_Nullary W E l ls Z k i S D s z h) ∧
+    ((∃ a a ∈ elf_start E) ∧ ∀ b (b ∈ elf_start E →
+      abp_simSure (elf_regStep (x_len E)) (rbe_Seed W E l ls Z k i S D s z h) b))) $;

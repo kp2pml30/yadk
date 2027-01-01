@@ -1,0 +1,42 @@
+(define-library (backend baseline proof raw-elf-exithistory)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(prefix (only (backend baseline proof raw-elf-emit) F) backend/baseline/proof/raw-elf-emit:)
+		(prefix (only (backend baseline proof raw-elf-accessraw) F) backend/baseline/proof/raw-elf-accessraw:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/raw-elf-exithistory"))
+		(import-unit F backend/baseline/proof/raw-elf-emit:F)
+		(import-unit F backend/baseline/proof/raw-elf-accessraw:F)
+
+		(theorem F rbe_exitEnd ((W I M H J R E class))
+			#"J = pAdd I u2 ∧ R = pr E H → (rbe_Segment W I M H J M R ↔ rbe_Segment W I M H (pAdd I u2) M (pr E H))"
+			(proof (by congr)))
+		(theorem F rbe_exitNamed ((P L E D class) (s g d c t i k m h u w j l r set))
+			#"(rbe_Raw P L s g d c t i k m h ∧ related (ym_step P L m) s u ∧ u = ym_state g d c mz w j l) ∧ (w = bytes_cat t i (ym_emit h E D c) ∧ (j = pAdd i u2 ∧ r = pr E h)) → yq_at P L mz empty_class u m r"
+			(let* ((raw 'an3l) (part '(Lsyl rbe_rawPart (iand anl anrl)))
+					(log `(iand (Lsyl anll ,part) (anrd ,part)))
+					(clean `(anld (Lsyl rbe_rawMemory ,raw)))
+					(emit `(Lsyl rbe_emitSegment (iand (iand ,log ,clean) (Lsyl anlr ,part))))
+					(segment `(mpbird (Lsyl rbe_exitEnd anrr) ,emit))
+					(path `(Lsyl (!! rbe_pathAt q z) (Lsyl rbe_segmentPath ,segment)))
+					(at `(anld (Lsyl rbe_rawReached ,raw)))
+					(source `(anld (Lsyl rbe_rawState ,raw)))
+					(shapes `(iand (mpbird (Lsyl rbe_setFlag anr) (anwl ,source)) (mpbird (Lsyl rbe_setFlag anr) (anwl anlr)))))
+				`(!! opsUse e (La1i ym_no_set) @ sylc (!! opsElim q (!! opsElim z rbe_advance))
+					(iand (anwl (iand ,at anllr)) ,shapes) (anwl ,path))))
+		(theorem F rbe_exitLog ((P L S class) (s g d c t i k m h set) (hs #"seq_of S u2 seq_univ"))
+			#"rbe_Raw P L s g d c t i k m h → seq_of (bytes_cat t i S) (pAdd i u2) seq_univ"
+			(let* ((state '(anwl rbe_rawState))
+					(old `(mpbird (Lsyl rbe_setFlag anr) (anld ,state)))
+					(seq `(Lsyl (anld ym_ok_seq) (sylc ym_inv_at (anrd ,state) ,old))))
+				`(!! opsUse e (La1i ym_no_set) @ sylc seq_catSeq ,seq (La1i hs))))
+		(theorem F pub rbe_exitHistory ((P L E D class) (s g d c t i k m h u r set))
+			#"(rbe_Raw P L s g d c t i k m h ∧ related (ym_step P L m) s u) ∧ (u = ym_state g d c mz (bytes_cat t i (ym_emit h E D c)) (pAdd i u2) mz ∧ r = pr E h) → yq_at P L mz empty_class u m r"
+			(proof
+				(a #"w = bytes_cat t i (ym_emit h E D c) ∧ j = pAdd i u2 ∧ l = mz → (u = ym_state g d c mz w j l ↔ u = ym_state g d c mz (bytes_cat t i (ym_emit h E D c)) (pAdd i u2) mz)" (by congr))
+				(b #"rbe_Raw P L s g d c t i k m h → seq_of (bytes_cat t i (ym_emit h E D c)) (pAdd i u2) seq_univ" (rbe_exitLog (ym_two_seq ym_pair_set ym_pair_set)))
+				(!! opsUse w (Lsyl (!! seq_materialize w) (Lsyl b anll)) @ !! opsUse j (Lsyl (!! eximi j anr) (Lsyl seq_nat (anwl (Lsyl b anll)))) @ !! opsUse l (La1i ym_no_set)
+					@ Lsyl rbe_exitNamed (iand (iand (anw3l anl) (mpbird (Lsyl a (iand (iand anllr anlr) anr)) (anw3l anrl))) (iand anllr (iand anlr (anw3l anrr)))))))
+	))

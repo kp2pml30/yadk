@@ -1,0 +1,13 @@
+import "raw-elf-loadpost.mm0";
+
+theorem rbe_storeWindow (W L A K T B O P Y V N: class) (s g d c t n i m h: set):
+  $ rbe_Raw W L s g d c t n i m h ∧ rbe_storeFx m g d c A K T B O P Y V N → mem_raw_writable m P K $;
+theorem rbe_storeFacts (M G D C A K T B O P Y V N: class):
+  $ rbe_storeFx M G D C A K T B O P Y V N →
+    (ym_actions kind_write P K O Y (ym_deps D B) (ym_deps D A) C V N ∧ (pNat P ∧ pNat K ∧ pNat Y)) ∧
+    (ym_mapped M P K ∧ ¬ paLT word_mod64 (pAdd P K)) $;
+
+--| The log grows by z actions while the store replaces k octets
+theorem rbe_storeFields (W L: class) (s g d c t n i m h a k l b o p y w z: set):
+  $ rbe_Raw W L s g d c t n i m h ∧ rbe_storeFx m g d c a k l b o p y w z →
+    (is_set (bytes_cat t n w) ∧ is_set (pAdd n z)) ∧ is_set (seq_write m p (mem_raw_le k y) k) $;

@@ -1,0 +1,9 @@
+import "raw-elf-exithistory.mm0";
+import "../../amd64-bootstrap/proof/sx/dec.mm0";
+
+--| The status comes from the exit argument, the history from the reached thread
+theorem rbe_exitReselect (P L X: class) (s g d c t n k m h w: set) {u r: set}:
+  $ rbe_Raw P L s g d c t n k m h ∧ (k = linux_amd64_exit (natv X) ∧ yb_at g (natv X) (yb_bv u40) w) →
+    ∃ u ∃ r ((related (ym_step P L m) s u ∧
+      u = ym_state g d c mz (bytes_cat t n (ym_emit h (linux_amd64_exitEvent w) (ym_deps d (natv X)) c)) (pAdd n u2) mz) ∧
+      (r = pr (linux_amd64_exitEvent w) h ∧ yq_at P L mz empty_class u m r)) $;

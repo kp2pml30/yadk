@@ -1,0 +1,16 @@
+import "raw-elf-writeraw.mm0";
+import "raw-elf-listmatch.mm0";
+
+--| Both events precede the full fill at the matched post-memory, even on error
+theorem rbe_readRaw (G A: wff) (W L: class) (s g d c t n i m h e x j f v p k q r l m2 z z1 a w u h2: set) {g2 d2 t2 n2: set}
+  (hs: $ G → rbe_Raw W L s g d c t n i m h ∧ e = mz $)
+  (hp: $ G → (pNat p ∧ ym_mapped m p k) ∧ h2 = pr l h $)
+  (hu: $ G → related (ym_step W L m) s u ∧ rbe_readEffect g d c e t n x j f v p k q h r l m m2 z z1 a w u $)
+  (ha: $ G ∧ (¬ l = mz ∧ (g2 = yb_set g x (pr (yb_bv u40) r) ∧ rbe_Raw W L u g2 d2 c t2 n2 j m2 h2)) → A $):
+  $ G → A $;
+theorem rbe_listRaw (G A: wff) (W L: class) (s g d c t n i m h e x j f v p k q r l m2 z z1 a w u h2: set) {g2 d2 t2 n2: set}
+  (hs: $ G → rbe_Raw W L s g d c t n i m h ∧ e = mz $)
+  (hp: $ G → (pNat p ∧ ym_mapped m p k) ∧ h2 = pr l h $)
+  (hu: $ G → related (ym_step W L m) s u ∧ rbe_listEffect g d c e t n x j f v p k q h r l m m2 z z1 a w u $)
+  (ha: $ G ∧ (¬ l = mz ∧ (g2 = yb_set g x (pr (yb_bv u40) r) ∧ rbe_Raw W L u g2 d2 c t2 n2 j m2 h2)) → A $):
+  $ G → A $;

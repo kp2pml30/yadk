@@ -1,0 +1,19 @@
+import "raw-elf-loadwindow.mm0";
+import "raw-elf-loadmatch.mm0";
+import "raw-elf-append.mm0";
+import "../../../model/yair/raw/shapeacts.mm0";
+
+--| The selected actions read the current octets using the old address dependencies
+theorem rbe_loadFacts (M G D C A K T O P Y W N: class):
+  $ rbe_loadArgs M G A K T O P ∧ rbe_loadFx M D C A K T O P Y W N →
+    (ym_actions kind_read P K O Y empty_class (ym_deps D A) C W N ∧ (pNat P ∧ pNat K ∧ pNat Y)) ∧
+    (ym_mapped M P K ∧ bytes_slice M P K = mem_raw_le K Y) $;
+theorem rbe_rawLog (W L: class) (s g d c t n i m h: set):
+  $ rbe_Raw W L s g d c t n i m h → seq_of t n seq_univ $;
+theorem rbe_logSets (T I W N: class):
+  $ seq_of T I seq_univ ∧ seq_of W N seq_univ → is_set (bytes_cat T I W) ∧ is_set (pAdd I N) $;
+
+--| Count actions, not octets, for the suffix and its new dependencies
+theorem rbe_loadFields (W L: class) (s g d c t n i m h a k l o p y w z: set):
+  $ rbe_Raw W L s g d c t n i m h ∧ (rbe_loadArgs m g a k l o p ∧ rbe_loadFx m d c a k l o p y w z) →
+    (is_set (bytes_cat t n w) ∧ is_set (pAdd n z)) ∧ is_set (ym_new n z) $;

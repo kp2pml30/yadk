@@ -1,0 +1,17 @@
+import "raw-elf-child.mm0";
+import "raw-elf-wrong.mm0";
+
+theorem rbe_bindDeps (X H: class) (d: set):
+  $ xSet H → xSet (ym_deps_set d (natv X) H) $;
+
+--| A quiet binding changes the two environments but keeps the raw memory and history
+theorem rbe_quietLet (W E L Ls Z P S D X V H: class) (s g d e k j p: set) {u c t n b m h R K: set}
+  (hh: $ xSet H $):
+  $ ((P ⊆ rbe_Good W E L Ls Z ∧ rbe_node b S D j ∈ P) ∧
+    (rbe_Basis W E L Ls Z ∧ rbe_Raw W L s g d c t n k m h)) ∧
+    ((e = mz ∧ (related (ym_step W L m) s u ∧
+      u = ym_state (yb_set g (natv X) V) (ym_deps_set d (natv X) H) c e t n b)) ∧
+     ((abl_regsOk S ∧ (sx_isList sxt_Bind D ∧ abl_widths D (yb_set g (natv X) V))) ∧
+      (abl_now (x_len E) E Ls (sx_arg1 S) (yb_set g (natv X) V) m R K ∧
+        (abl_set (x_len E) E Ls sx_Nil K ∧ (pNat p ∧ p = x_addr j))))) →
+    abl_go (x_len E) (rbe_Cut W E L Ls Z h) p R K $;

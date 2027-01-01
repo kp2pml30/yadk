@@ -1,0 +1,24 @@
+import "raw-elf-static.mm0";
+import "raw-elf-rows.mm0";
+import "raw-elf-raw.mm0";
+
+--| The raw start and the first code node share the body of row zero
+def rbe_Nullary (W E L Ls Z: class) (k i S D s z h: set): wff = $
+  ((pr mz (pr mz k) ∈ W ∧ (pNat i ∧ pAdd elf_entry (Tb0 (Tb1 u2)) = x_addr i)) ∧
+    (S = bl_enter sx_Nil ∧ D = ab_params sx_Nil (sx_B1 sx_Z))) ∧
+  ((s = ym_start k ∧ (z = empty_class ∧ h = mz)) ∧ (rbe_Raw W L s z z z z h k z h ∧ rbe_Code W E L Ls Z k S D i)) $;
+theorem rbe_nullaryRow (W E L Ls Z: class) (k i S D s z h: set):
+  $ rbe_Nullary W E L Ls Z k i S D s z h →
+    (pr mz (pr mz k) ∈ W ∧ (pNat i ∧ pAdd elf_entry (Tb0 (Tb1 u2)) = x_addr i)) ∧
+    (S = bl_enter sx_Nil ∧ D = ab_params sx_Nil (sx_B1 sx_Z)) $;
+theorem rbe_nullaryStart (W E L Ls Z: class) (k i S D s z h: set):
+  $ rbe_Nullary W E L Ls Z k i S D s z h → s = ym_start k ∧ (z = empty_class ∧ h = mz) $;
+theorem rbe_nullaryBody (W E L Ls Z: class) (k i S D s z h: set):
+  $ rbe_Nullary W E L Ls Z k i S D s z h → rbe_Raw W L s z z z z h k z h ∧ rbe_Code W E L Ls Z k S D i $;
+
+theorem rbe_nullaryAt (W E L Ls Z: class) (k i: set) {S D s z h: set}:
+  $ (pr mz (pr mz k) ∈ W ∧ (pNat i ∧ pAdd elf_entry (Tb0 (Tb1 u2)) = x_addr i)) ∧
+    rbe_Code W E L Ls Z k (bl_enter sx_Nil) (ab_params sx_Nil (sx_B1 sx_Z)) i →
+    ∃ S ∃ D ∃ s ∃ z ∃ h rbe_Nullary W E L Ls Z k i S D s z h $;
+theorem rbe_nullary (W E L Ls Z: class) {k i S D s z h: set}:
+  $ rbe_Static W E L Ls Z → ∃ k ∃ i ∃ S ∃ D ∃ s ∃ z ∃ h rbe_Nullary W E L Ls Z k i S D s z h $;

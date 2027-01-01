@@ -1,0 +1,35 @@
+(define-library (backend baseline proof raw-elf-fuseddecode)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (backend object proof tac) fst snd)
+		(only (bootstrap sx enc gen) sx-sym-ne)
+		(prefix (only (backend baseline proof raw-elf-loaddecode) F) backend/baseline/proof/raw-elf-loaddecode:)
+		(prefix (only (backend baseline proof raw-elf-rowshape) F) backend/baseline/proof/raw-elf-rowshape:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/raw-elf-fuseddecode"))
+		(import-unit F backend/baseline/proof/raw-elf-loaddecode:F)
+		(import-unit F backend/baseline/proof/raw-elf-rowshape:F)
+
+		(theorem F rbe_fusedPlain ((W L Ls Z D F V T class) (hl #"¬ T = sym_bLoad") (hc #"¬ T = sym_bCode"))
+			#"rbe_letOp W L Ls Z D F V ∧ sx_head F = T → rbe_fit Z D F ∧ V = sxd_op F"
+			(let ((exclude (λ (ne eq) `(sylc absurd (La1i ,ne)
+					(mEqTrd (opsSym anlr) (mEqTrd (Lsyl sx_headEq ,eq) (La1i sx_headNode)))))))
+				(with-dummies (y i j p q z)
+					`(iand anll (Lmpd anlr @ eord
+						(eord (exp anrl) (!! opsElim a @ !! opsElim k @ !! opsElim l @ !! opsElim o @ exp ,(exclude 'hl '(anld anrl))))
+						(!! opsElim t @ !! opsElim a @ !! opsElim s @ exp ,(exclude 'hc 'anrl)))))))
+		(define (decode tag cert)
+			(let* ((plain `(rbe_fusedPlain ,(sx-sym-ne tag 'bLoad) ,(sx-sym-ne tag 'bCode)))
+					(form `(Lsyl (rbe_rowDecode2 ,cert) (iand (Lsyl anll ,plain) anr)))
+					(value `(mEqTrd ,(snd plain) (Lsyl sxd_opCong ,(snd form))))
+					(fit `(Lsyl rbe_replaceFit (iand ,(fst plain) ,(snd form)))))
+				`(iand ,form (iand ,value ,(snd fit)))))
+		(theorem F pub rbe_decodeFusedEq ((W L Ls Z D F V class))
+			#"rbe_letOp W L Ls Z D F V ∧ sx_head F = sym_bEq → ((sx_isNat (sx_arg1 F) ∧ sx_isNat (sx_arg2 F)) ∧ F = sx_bEq (sx_arg1 F) (sx_arg2 F)) ∧ (V = sxd_op (sx_bEq (sx_arg1 F) (sx_arg2 F)) ∧ ab_fits_op (sx_bEq (sx_arg1 F) (sx_arg2 F)) Z D = sx_True)"
+			(decode 'bEq 'rbe_rowTagEq))
+		(theorem F pub rbe_decodeFusedLtu ((W L Ls Z D F V class))
+			#"rbe_letOp W L Ls Z D F V ∧ sx_head F = sym_bLtu → ((sx_isNat (sx_arg1 F) ∧ sx_isNat (sx_arg2 F)) ∧ F = sx_bLtu (sx_arg1 F) (sx_arg2 F)) ∧ (V = sxd_op (sx_bLtu (sx_arg1 F) (sx_arg2 F)) ∧ ab_fits_op (sx_bLtu (sx_arg1 F) (sx_arg2 F)) Z D = sx_True)"
+			(decode 'bLtu 'rbe_rowTagLtu))
+	))

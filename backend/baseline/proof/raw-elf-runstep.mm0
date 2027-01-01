@@ -1,0 +1,10 @@
+import "raw-elf-invstep.mm0";
+
+--| The fold carries a single set pairing the process with its actual history
+def rbe_Runs (W E L Ls Z: class) (.x .a .h: set): class = $
+  {x | ∃ a ∃ h (x = pr a h ∧ rbe_Inv W E L Ls Z a h)} $;
+theorem rbe_runsAt (W E L Ls Z: class) (x a h: set):
+  $ x = pr a h → (x ∈_class rbe_Runs W E L Ls Z ↔ rbe_Inv W E L Ls Z a h) $;
+theorem rbe_runStep (W E L Ls Z: class) (x y: set):
+  $ (rbe_Closed W E L Ls Z ∧ x ∈_class rbe_Runs W E L Ls Z) ∧
+    iterEdge x y (run_step (elf_regStep (x_len E))) → y ∈_class rbe_Runs W E L Ls Z $;

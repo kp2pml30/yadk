@@ -1,0 +1,38 @@
+(define-library (backend baseline proof raw-elf-live)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(prefix (only (backend baseline proof raw-elf-raw) F) backend/baseline/proof/raw-elf-raw:)
+		(prefix (only (backend baseline proof raw-elf-nonterminal) F) backend/baseline/proof/raw-elf-nonterminal:)
+		(prefix (only (backend amd64-baseline proof opstate) F) backend/amd64-baseline/proof/opstate:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/raw-elf-live"))
+		(import-unit F backend/baseline/proof/raw-elf-raw:F)
+		(import-unit F backend/baseline/proof/raw-elf-nonterminal:F)
+		(import-unit F backend/amd64-baseline/proof/opstate:F)
+
+		(def F rbe_Head ((W E L Ls Z class) (k S D I g m a R K set)) wff
+			#"((a = elf_state (x_addr I) R K ∧ rbe_Code W E L Ls Z k S D I) ∧ abl_widths D g) ∧ (abl_now (x_len E) E Ls (sx_arg1 S) g m R K ∧ abl_set (x_len E) E Ls sx_Nil K)")
+		(theorem F pub rbe_headI ((G wff) (W E L Ls Z class) (k S D I g m a R K set)
+				(ha #"G → a = elf_state (x_addr I) R K") (hc #"G → rbe_Code W E L Ls Z k S D I")
+				(hw #"G → abl_widths D g") (hn #"G → abl_now (x_len E) E Ls (sx_arg1 S) g m R K")
+				(hf #"G → abl_set (x_len E) E Ls sx_Nil K"))
+			#"G → rbe_Head W E L Ls Z k S D I g m a R K" '(iand (iand (iand ha hc) hw) (iand hn hf)))
+		(theorem F pub rbe_headPC ((W E L Ls Z class) (k S D I g m a R K set))
+			#"rbe_Head W E L Ls Z k S D I g m a R K → a = elf_state (x_addr I) R K" '(Lsyl anl anll))
+		(theorem F pub rbe_headCode ((W E L Ls Z class) (k S D I g m a R K set))
+			#"rbe_Head W E L Ls Z k S D I g m a R K → rbe_Code W E L Ls Z k S D I ∧ abl_widths D g" '(iand (Lsyl anr anll) anlr))
+		(theorem F pub rbe_headMachine ((W E L Ls Z class) (k S D I g m a R K set))
+			#"rbe_Head W E L Ls Z k S D I g m a R K → abl_now (x_len E) E Ls (sx_arg1 S) g m R K ∧ abl_set (x_len E) E Ls sx_Nil K" 'anr)
+
+		(def F rbe_Live ((W E L Ls Z class) (s g d c t n k m h S D I a R K set)) wff
+			#"(rbe_Raw W L s g d c t n k m h ∧ ¬ k = mz) ∧ rbe_Head W E L Ls Z k S D I g m a R K")
+		(theorem F pub rbe_Join ((W E L Ls Z class) (s g d c t n k m h S D I a R K set))
+			#"rbe_Raw W L s g d c t n k m h ∧ rbe_Head W E L Ls Z k S D I g m a R K → rbe_Live W E L Ls Z s g d c t n k m h S D I a R K"
+			'(iand (iand anl (Lsyl rbe_nonterminal (Lsyl anl (Lsyl rbe_headCode anr)))) anr))
+		(theorem F pub rbe_liveRaw ((W E L Ls Z class) (s g d c t n k m h S D I a R K set))
+			#"rbe_Live W E L Ls Z s g d c t n k m h S D I a R K → rbe_Raw W L s g d c t n k m h ∧ ¬ k = mz" 'anl)
+		(theorem F pub rbe_liveHead ((W E L Ls Z class) (s g d c t n k m h S D I a R K set))
+			#"rbe_Live W E L Ls Z s g d c t n k m h S D I a R K → rbe_Head W E L Ls Z k S D I g m a R K" 'anr)
+	))

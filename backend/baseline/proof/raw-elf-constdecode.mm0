@@ -1,0 +1,15 @@
+import "raw-elf-letsite.mm0";
+
+--| Replace the operation and its decoding together, keeping the supported child
+theorem rbe_plainSite (E Ls Z P K S D I X F V B J U: class):
+  $ rbe_LetSite E Ls P K S D I X F V B J ∧ (rbe_fit Z D F ∧ (V = sxd_op F ∧ F = U)) →
+    rbe_LetSite E Ls P K S D I X U (sxd_op U) B J ∧ ab_fits_op U Z D = sx_True $;
+
+theorem rbe_constTag (F: class):
+  $ sx_isBOp F → sx_head F = sym_bConst →
+    (sx_isNat (sx_arg1 F) ∧ sx_isNat (sx_arg2 F)) ∧ F = sx_bConst (sx_arg1 F) (sx_arg2 F) $;
+theorem rbe_decodeConst (E Ls Z P K S D I X F V B J: class):
+  $ rbe_LetSite E Ls P K S D I X F V B J ∧ (rbe_fit Z D F ∧ (V = sxd_op F ∧ sx_head F = sym_bConst)) →
+    (sx_isNat (sx_arg1 F) ∧ sx_isNat (sx_arg2 F)) ∧
+    (rbe_LetSite E Ls P K S D I X (sx_bConst (sx_arg1 F) (sx_arg2 F)) (sxd_op (sx_bConst (sx_arg1 F) (sx_arg2 F))) B J ∧
+      ab_fits_op (sx_bConst (sx_arg1 F) (sx_arg2 F)) Z D = sx_True) $;
