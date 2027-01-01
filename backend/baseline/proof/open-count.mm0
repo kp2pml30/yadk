@@ -1,0 +1,11 @@
+import "bounds.mm0";
+import "records.mm0";
+
+--| `C` of the numbers below `K` are in `D`, a set of blocks as in `br_rule`; then it's `J` of those below `I`, the next number
+def ob_goes (D K C I J: class): wff = $ I = ms K ∧ ((pr K mz ∈ D ∧ J = ms C) ∨ (¬ pr K mz ∈ D ∧ J = C)) $;
+def ob_tick (D: class) (.v .w .k .c .i .j: set): class = $ relationClass v w (∃ k ∃ c ∃ i ∃ j ((v = pr k c ∧ w = pr i j) ∧
+  ((finiteNat k ∧ finiteNat c) ∧ ob_goes D k c i j))) $;
+--| `D` has `C` of the numbers below `N`
+def ob_count (D N C: class) (.a .b: set): wff = $ ∃ a ∃ b ((a = pr mz mz ∧ b = pr N C) ∧ reaches (ob_tick D) a b) $;
+--| `C` or 1 more
+def ob_most (E N C: class) (.y: set): wff = $ ob_count E N C ∨ ∃ y ((finiteNat y ∧ y = ms C) ∧ ob_count E N y) $;

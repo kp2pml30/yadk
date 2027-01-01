@@ -139,7 +139,17 @@ For any input. Its octets are what the calls of `read` gave, and they may give a
 | `start-trace` | `ys_trace_safe`: between `compile` and the 1st `next` no block adds to the trace, but those of a refusal |
 | `start-program` | **`ys_from_start`: from `start` the compiler comes to the 1st `next` in a state of `ys_begun`, or to `compile` with an input that has no such header (`ys_foreign`), or exits with 1 or 2, or doesn't end.** `ys_begun` is `ys_ready` with the trace of the reads. `ys_start_safe`: it is never stuck on the way |
 
-What the compiler does with an input of `ys_foreign` isn't proved here. That the input has a header is for its author to prove. Of the trace at an exit nothing is said
+What the compiler does with an input of `ys_foreign` isn't proved here. Of the trace at an exit nothing is said
+
+`ys_foreign` is empty if each input that may be read is a program for an ELF, in the sense of `br_program` (`ob_given T`):
+
+| Unit | |
+|---|---|
+| `open-count` | `ob_count D N C`: `D` has `C` of the numbers below `N`; and what 1 block more does to it |
+| `open-kept`, `open-places` | `ob_blocks_room`, by the induction over `br_rule`: between the 2 places of `br_is_blocks` there are 64 octets for each block that was seen |
+| `open-header` | **`ob_headed`: where the octets of a program of `n` blocks for an ELF are, `ys_headed` holds and `ys_count` is `n`. `ob_from_start`: `ys_from_start` without the end `ys_foreign`, by `ob_given`** |
+
+`ob_given T` is left to who says what the reads of the trace `T` may give
 
 ## What holds at a block
 
