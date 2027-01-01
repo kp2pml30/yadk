@@ -143,7 +143,7 @@ That an op keeps it, from `go` with the record read (`lc_go`) to `next` in an op
 - **From `next` to a row, for all ops:** `to`, `inside`, `walks`, `steps`, `known`, `path`, `item`, `way`, `row`, `kinds`, `words`
 - **What a row leaves as it was:** `loose`, `calm`, `was`, `past`, `rest`, `facts`, `writes`, `quiet`, `gone`, `marks`, `slots`
 - **What a row writes:** `fronts`, `sizes`, `label`, `told`, `piece`, `grow`, `calls`, `ran`, `does`
-- **The invariant behind a row:** `let` and `after` for any `let`, `ending` and `close` for the end of a body
+- **The invariant behind a row:** `let` and `after` for any `let`, `ending` and `close` for the end of a body, `split` for a new open branch
 - **At `go` and `flush`, for all ops:** `go` has the invariant where the record is read, `lc_go`. `enter`: from `next` the run comes to `go`, where no comparison waits or the record is the branch on it, or to `flush`, where one waits, and `lc_go` holds there
 - **The ops:** `ops`, `forms`, `binary`, `codes`, `sum`, `body`, `add`; `const-walk`, `const-next`, `const`; `exits`, `leave`, `exit-walk`, `exit`
 
