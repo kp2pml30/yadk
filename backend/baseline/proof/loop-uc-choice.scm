@@ -1,0 +1,73 @@
+# copy_85 receives the about word and both names. Keep its parameter facts on both arms.
+(define-library (backend baseline proof loop-uc-choice)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (backend baseline proof log) lemma)
+		(only (backend baseline proof formulas) add-decls)
+		(only (backend baseline proof loop-gone) run-text)
+		(only (backend baseline proof loop-ran) ran)
+		(only (backend baseline proof loop-does) lift-by)
+		(only (backend baseline proof loop-go) rename)
+		(only (backend baseline proof loop-sum) goal at)
+		(only (backend baseline proof loop-uc-select) uc-known)
+		(only (backend baseline proof loop-uc-specs) uc-specs args-of)
+		(only (backend baseline proof loop-uc-calls) uc-row-hyps uc-classes D0 path)
+		(only (backend baseline proof loop-uc-tail) uc-bounds tail-end take-by)
+		(only (backend baseline proof loop-uc-kinds) about-of value-of kind-of known-tags)
+		(only (backend baseline proof loop-uc-frame) frame-bounds frame-hyps assign-end)
+		(prefix (only (backend baseline proof loop-uc-frame) F) backend/baseline/proof/loop-uc-frame:))
+	(export F choice-bounds choice-hyps choice-ends choice-at choice-facts choice-known)
+	(begin
+		(define F (unit "backend/baseline/proof/loop-uc-choice"))
+		(import-unit F backend/baseline/proof/loop-uc-frame:F)
+		(define cat string-append)
+		(define about (about-of "D" "NA"))
+		(define choice-known (rename '(("Y" "NA")) uc-known))
+		(define choice-at (at "copy_85" (rename (list (list "X1" about)) (args-of (car (uc-specs #false)) D0)) "D"))
+		(define choice-facts
+			(cat "(yi_memory D ∧ (yv_state D A" run-text " ∧ (yv_at_copy_85 D A" run-text " " about " A W0 (natv NY) (natv NA) ∧ (yb_bits u40 " about
+				" ∧ (yb_bits u40 A ∧ (yb_bits u40 W0 ∧ (yb_bits u40 (natv NY) ∧ yb_bits u40 (natv NA))))))))"))
+		(define choice-bounds (cons 'm8 (cons 'n9 (uc-bounds #false))))
+		(define choice-ends
+			(list (list 'ta (rename (list (list "Q" (cat "(Q ∧ ¬ " choice-known ")"))) (cadr (tail-end #false))))
+				(list 'ga (rename (list (list "Q" (cat "(Q ∧ " choice-known ")"))) (cadr assign-end)))))
+		(define choice-hyps
+			(append (uc-row-hyps #false)
+				(append (list '(su "is_set D") (list 'kn (cat "Q → " choice-facts)) (list 'rn (cat "Q → " (ran "D" "sx_Nil" "mz" "R")))
+					(list 'xr (cat "Q → abl_num " D0)) '(wb "Q → pNat W0 ∧ paLT W0 u100")) choice-ends)))
+
+		# Each arm gets the guard under the frame facts and the facts of the called procedure.
+		(define guard (path 'anl 'anl))
+		(define by (path 'anl guard))
+		(define (resume end known) (path end (list 'iand (path (list 'iand by (path known guard)) 'anl) 'anr)))
+		(define (take-hyp h)
+			(if (eq? (car h) 'to) (resume 'ta 'unknown) (lift-by by h)))
+		(define (assign-hyp h)
+			(case (car h)
+				((si) 'set_is_set) ((mn) (path 'anl 'anr 'anl)) ((sn) (path 'anl 'anr))
+				((sm) (path 'anl 'anr 'anr 'anl)) ((wf) (path 'anr 'anr 'anr 'anl))
+				((tg) (path 'anr 'high guard)) ((to) (resume 'ga (path 'anl 'high)))
+				(else (lift-by by h))))
+		(define (bit i)
+			(define bits (path 'anr 'anr 'anr 'kn))
+			(let loop ((j i) (p bits)) (if (= j 1) (if (= i 5) p (path 'anl p)) (loop (- j 1) (path 'anr p)))))
+		(define low (cat "paLT " (kind-of about) " u2"))
+		(define high (cat choice-known " ∧ " (known-tags (kind-of about))))
+		(define F
+			(add-decls F (list
+				(lemma 'lco_copy_85 'local
+					(append (list '(Q wff) (append (uc-classes #false) '(W0 R class)) (append '(bound) (append choice-bounds '(set)))) choice-hyps)
+					(cat "Q → " choice-at " ∈ " goal)
+					'(m "Q → yi_memory D" (Lsyl anl kn))
+					(list 's (cat "Q → yv_state D A" run-text) (path 'anl 'anr 'kn))
+					'(rg "Q → rl_regs D A R" (Lsyl (Lsyl (Lsyl anl anl) (!! lc_ran_is c9 d9)) rn))
+					(list 'rp (cat "Q → rl_place " about " " (value-of "D" "NA") " (bl_place (sx_arg1 R) NA)") '(lco_copy_place rg (Lsyl anr nm)))
+					(list 'kd (cat "Q → (" low " → ¬ " choice-known ") ∧ (¬ " low " → " high ")") '(Lsyl lco_kind_at rp))
+					(list 'unknown (cat "Q ∧ " low " → ¬ " choice-known) '(by taut kd))
+					(list 'high (cat "Q ∧ ¬ " low " → " high) '(by taut kd))
+					(list 'ro "Q → ¬ paLT H (pAdd (yp_field D A blf_change) #24)"
+						(list 'lco_rows_copy 'm (bit 1) 'b (bit 3) (bit 4) (bit 5) 's (path 'anl 'anr 'anr 'kn)))
+					(list '!! 'yu_copy_85 'm8 'has 'keeps 'links '(La1i (iani su sh)) 'kn
+						(take-by #false take-hyp) (ilist '!! 'lco_assign_frame (append frame-bounds (map assign-hyp frame-hyps))))))))
+		))
