@@ -2,6 +2,8 @@ import "raw-elf-rowshape.mm0";
 import "raw-elf-rowquiet.mm0";
 import "raw-elf-total.mm0";
 import "raw-elf-alu.mm0";
+import "raw-elf-partial.mm0";
+import "raw-elf-partialsafe.mm0";
 
 theorem rbe_stepBOpEq (W E: set) {l ls Z r s g d c t n k m h S D I a R K x f v b j: set}:
   $ (r ⊆ rbe_Good W E l ls Z ∧ (rbe_head E S D I ∧
@@ -12,5 +14,11 @@ theorem rbe_stepBOpEq (W E: set) {l ls Z r s g d c t n k m h S D I a R K x f v b
 theorem rbe_stepBOpAdd (W E: set) {l ls Z r s g d c t n k m h S D I a R K x f v b j: set}:
   $ (r ⊆ rbe_Good W E l ls Z ∧ (rbe_head E S D I ∧
       (rbe_LetSite E ls r k S D I x f v b j ∧ (rbe_fit Z D f ∧ (v = sxd_op f ∧ sx_head f = sym_bAdd))))) ∧
+    (rbe_Basis W E l ls Z ∧ rbe_Live W E l ls Z s g d c t n k m h S D I a R K) →
+    abp_simSure (elf_regStep (x_len E)) (rbe_Cut W E l ls Z h) a $;
+
+theorem rbe_stepBOpRemu (W E: set) {l ls Z r s g d c t n k m h S D I a R K x f v b j: set}:
+  $ (r ⊆ rbe_Good W E l ls Z ∧ (rbe_head E S D I ∧
+      (rbe_LetSite E ls r k S D I x f v b j ∧ (rbe_fit Z D f ∧ (v = sxd_op f ∧ sx_head f = sym_bRemu))))) ∧
     (rbe_Basis W E l ls Z ∧ rbe_Live W E l ls Z s g d c t n k m h S D I a R K) →
     abp_simSure (elf_regStep (x_len E)) (rbe_Cut W E l ls Z h) a $;
